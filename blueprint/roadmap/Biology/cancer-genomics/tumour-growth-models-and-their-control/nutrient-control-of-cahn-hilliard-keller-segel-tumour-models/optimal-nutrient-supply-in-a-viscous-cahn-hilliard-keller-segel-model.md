@@ -10,7 +10,7 @@ $$F(s)=(1+s)\ln(1+s)+(1-s)\ln(1-s)-c_0s^2\quad(|s|\le1),\qquad c_0>1 .$$
 
 The nutrient equation couples logistic nutrient dynamics with a Keller–Segel cross-diffusion term driven by the phase field; the distributed control $u$ is a nutrient supply.
 
-**Theorem (well-posedness, separation, stability).** For smooth initial data with $\|\phi_0\|_\infty<1$, $\sigma_0\ge0$ bounded, and $u\in L^\infty(Q)$ with $\|u\|_\infty\le M$, there is a unique solution with $\phi\in W^{1,\infty}(0,T;H^1)\cap H^1(0,T;H^2)\cap L^\infty(0,T;H^3)$, $\mu\in L^\infty(0,T;H^2)$, $\sigma\in H^1(0,T;L^2)\cap C^0([0,T];H^1)\cap L^2(0,T;H^2)\cap L^\infty(Q)$, $\sigma\ge0$, satisfying bounds independent of $u$ and the **separation property**
+**Theorem (well-posedness, separation, stability).** For initial data $\phi_0\in H^3(\Omega)$ with $\partial_n\phi_0=0$ on $\partial\Omega$ and $\|\phi_0\|_\infty<1$, and $\sigma_0\in H^1(\Omega)\cap L^\infty(\Omega)$ with $\sigma_0\ge0$ (the source's (2.6)–(2.7)), and $u\in L^\infty(Q)$ with $\|u\|_\infty\le M$, there is a unique solution with $\phi\in W^{1,\infty}(0,T;H^1)\cap H^1(0,T;H^2)\cap L^\infty(0,T;H^3)$, $\mu\in L^\infty(0,T;H^2)$, $\sigma\in H^1(0,T;L^2)\cap C^0([0,T];H^1)\cap L^2(0,T;H^2)\cap L^\infty(Q)$, $\sigma\ge0$, satisfying bounds independent of $u$ and the **separation property**
 
 $$|\phi|\le1-\delta_0\quad\text{a.e. in }Q$$
 

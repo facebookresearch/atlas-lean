@@ -6,13 +6,19 @@
 
 $$\star_k(z) = z\,\frac{\tilde a_k^{[\star]}(z^2) - \tilde b_k^{[\star]}(z^2)\sqrt{1 - 2z^2}}{(1 - 2z^2)^{2k - 1/2}},$$
 
-with $\tilde a_1^{[T]} = \tilde b_1^{[T]} = z$; $\tilde a_2^{[T]} = -z^4 + 8z^3$, $\tilde b_2^{[T]} = 8z^3$; $\tilde a_3^{[T]} = -35z^6 + 175z^5$, $\tilde b_3^{[T]} = 34z^6 + 175z^5$; and $\tilde a_1^{[N]} = 2 - 3z$, $\tilde b_1^{[N]} = 2 - z$; $\tilde a_2^{[N]} = 11z^4 - 66z^3 + 50z^2 - 8z$, $\tilde b_2^{[N]} = -28z^3 + 42z^2 - 8z$ (with corresponding degree-6 polynomials for $k = 3$). These correct the expressions for $k = 2, 3$ in the earlier asymptotic study, without changing its first-order asymptotics.
+with $\tilde a_1^{[T]} = \tilde b_1^{[T]} = z$; $\tilde a_2^{[T]} = -z^4 + 8z^3$, $\tilde b_2^{[T]} = 8z^3$; $\tilde a_3^{[T]} = -35z^6 + 175z^5$, $\tilde b_3^{[T]} = 34z^6 + 175z^5$; and $\tilde a_1^{[N]} = 2 - 3z$, $\tilde b_1^{[N]} = 2 - z$; $\tilde a_2^{[N]} = 11z^4 - 66z^3 + 50z^2 - 8z$, $\tilde b_2^{[N]} = -28z^3 + 42z^2 - 8z$; $\tilde a_3^{[N]} = 877z^6 - 3065z^5 + 2392z^4 - 628z^3 + 64z^2$, $\tilde b_3^{[N]} = 110z^6 - 1455z^5 + 1860z^4 - 564z^3 + 64z^2$ (the source's Theorems 1–2). These correct the expressions for $k = 2, 3$ in the earlier asymptotic study, without changing its first-order asymptotics.
 
 **Corollary (explicit formulas).** Extracting coefficients,
 
 $$T_{k,2n+1} = (2n+1)!\Big(2^{-n}\binom{2n}{n}\tilde r_k^{[T]}(n) - 2^n\,\tilde p_k^{[T]}(n)\Big), \qquad \tilde T_{k,\ell} = \frac{\ell!}{(2\ell + 2k - 1)!}\,T_{k,\,2\ell + 2k - 1},$$
 
-and likewise for normal networks, with $\tilde r_1^{[T]}(n) = n$, $\tilde p_1^{[T]}(n) = \tfrac12$, $\tilde r_2^{[T]}(n) = \frac{n(n-1)(n-2)(3n-1)}{3(2n-1)}$, $\tilde p_2^{[T]}(n) = \tfrac12(n-1)(n-2)$, and $\tilde r_1^{[N]}(n) = n + 2$, $\tilde p_1^{[N]}(n) = \tfrac32$, $\tilde r_2^{[N]}(n) = \frac{n(3n-7)(n^2+9n-4)}{3(2n-1)}$, $\tilde p_2^{[N]}(n) = \tfrac12(n+1)(3n-7)$. For one reticulation this gives
+and likewise for normal networks, with $\tilde r_1^{[T]}(n) = n$, $\tilde p_1^{[T]}(n) = \tfrac12$, $\tilde r_2^{[T]}(n) = \frac{n(n-1)(n-2)(3n-1)}{3(2n-1)}$, $\tilde p_2^{[T]}(n) = \tfrac12(n-1)(n-2)$, and $\tilde r_1^{[N]}(n) = n + 2$, $\tilde p_1^{[N]}(n) = \tfrac32$, $\tilde r_2^{[N]}(n) = \frac{n(3n-7)(n^2+9n-4)}{3(2n-1)}$, $\tilde p_2^{[N]}(n) = \tfrac12(n+1)(3n-7)$, and for $k = 3$ (the source's Theorems 3(iii) and 4(iii))
+
+$$\tilde r_3^{[T]}(n) = \frac{n^2(n-1)(n-2)(n-3)(n-4)}{3(2n-1)}, \qquad \tilde p_3^{[T]}(n) = \tfrac{1}{192}(n-2)(n-3)(n-4)(48n-65),$$
+
+$$\tilde r_3^{[N]}(n) = \frac{n(n-1)\,(n^4 + 15n^3 - 158n^2 + 324n + 40)}{3(2n-1)}, \qquad \tilde p_3^{[N]}(n) = \tfrac{1}{192}\big(144n^4 - 751n^3 - 1089n^2 + 9106n - 7080\big).$$
+
+The coefficient formula holds for $n \ge 1$ when $k = 1, 2$ and for $n \ge 2$ when $k = 3$; this covers every count of a network with $k$ reticulations, which has $2n + 1 = 2\ell + 2k - 1$ vertices, so $n \ge k$. (The source's (4) and (6) are printed without a range of $n$; at $n = 1$ the $k = 3$ right-hand sides equal $-\tfrac{17}{16}\cdot3!$ and $-\tfrac{55}{16}\cdot3!$ instead of the coefficient $0$, while for $n \ge 2$ they agree with the generating functions above, as direct series expansion confirms.) For one reticulation this gives
 
 $$\tilde T_{1,\ell} = \ell!\Big(\frac{\ell}{2^\ell}\binom{2\ell}{\ell} - 2^{\ell - 1}\Big),$$
 

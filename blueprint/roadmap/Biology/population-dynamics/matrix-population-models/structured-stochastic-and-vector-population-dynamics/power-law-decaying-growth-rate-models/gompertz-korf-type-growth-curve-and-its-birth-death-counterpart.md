@@ -10,14 +10,16 @@ with carrying capacity $C = \lim_{t\to\infty} N(t) = y\,e^{\alpha/\beta}$. Near 
 
 $$t_N = \Big(\frac{\alpha}{\beta + 1}\Big)^{1/\beta} - 1, \qquad N(t_N) = C\,e^{-1 - 1/\beta}.$$
 
-**Birth–death counterpart.** Let $X(t)$ be a linear birth–death process on $\mathbb{N}_0$ with time-dependent per-capita birth and death rates $\lambda(t)$, $\mu(t)$, $X(0) = y \in \mathbb{N}$, and put $\psi(t) = \exp\{-\int_0^t(\lambda - \mu)\}$, $\phi(t) = \int_0^t \lambda(\tau)\psi(\tau)\, d\tau$.
+**Birth–death counterpart.** Let $X(t)$ be a linear birth–death process on $\mathbb{N}_0$ with time-dependent per-capita birth and death rates $\lambda(t)$, $\mu(t)$, positive and integrable on $(0,t)$ for every finite $t > 0$ (the source's (26)), $X(0) = y \in \mathbb{N}$, and put $\psi(t) = \exp\{-\int_0^t(\lambda - \mu)\}$, $\phi(t) = \int_0^t \lambda(\tau)\psi(\tau)\, d\tau$.
 
 1. The extinction probability is $P_{y,0}(t) = \big(1 - \frac{1}{\psi(t) + \phi(t)}\big)^y$, and all transition probabilities $P_{y,x}(t)$ have explicit finite-sum forms in $\psi$ and $\phi$; the probability of ultimate extinction is $\big(1 - 1/(\tilde\psi + \tilde\phi)\big)^y$ with $\tilde\psi, \tilde\phi$ the limits as $t \to \infty$.
 2. The conditional mean is $\mathbb{E}[X(t) \mid X(0) = y] = N(t)$ for all $t \ge 0$ if and only if
 
-$$\lambda(t) - \mu(t) = \alpha(1 + t)^{-(\beta + 1)}, \qquad t \ge 0.$$
+$$\lambda(t) - \mu(t) = \alpha(1 + t)^{-(\beta + 1)} \quad \text{for almost every } t \ge 0,$$
 
-3. For a pure birth process ($\mu \equiv 0$) the mean equals $N(t)$ if and only if $\lambda(t) = \alpha(1 + t)^{-(\beta + 1)}$.
+and then for every $t \ge 0$ if $\lambda$ and $\mu$ are continuous. (The source's Proposition 2 prints the identity for all $t \ge 0$; its proof shows that the mean is $y\exp\int_0^t(\lambda - \mu)$, which determines the integrable net rate only up to a null set, so changing $\lambda$ at a single time changes neither the process nor its mean.)
+
+3. For a pure birth process ($\mu \equiv 0$) whose birth rate $\lambda$ is continuous and positive, integrable on $(0,t)$ for every finite $t$ (the source's Section 5), the mean equals $N(t)$ for all $t \ge 0$ if and only if $\lambda(t) = \alpha(1 + t)^{-(\beta + 1)}$ for all $t \ge 0$ (Proposition 3).
 
 ## Expansion
 

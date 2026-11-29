@@ -10,7 +10,7 @@ which keeps the Caputo kernel but only remembers the window $[t-L, t]$.
 
 $$ \int_0^T {}^{\mathrm{MC}}_{L}D_t^{\alpha} s(t)\, dt = 0 . $$
 
-**Fractional Contois chemostat.** With substrate $s(t)$, biomass $x(t)$, inlet concentration $s_{\mathrm{in}} > 0$, yield $Y > 0$, time-scaling constant $\vartheta > 0$, $T$-periodic dilution rate $D(t)$ and Contois growth $\mu(s,x) = \mu_{\max} s / (K x + s)$ with $\mu_{\max}, K > 0$, consider the $T$-periodic solutions of
+**Fractional Contois chemostat.** With substrate $s(t)$, biomass $x(t)$, inlet concentration $s_{\mathrm{in}} > 0$, yield $Y > 0$, time-scaling constant $\vartheta > 0$, $T$-periodic dilution rate $D(t)$ with $D_{\min} \le D(t) \le D_{\max}$ for constants $0 < D_{\min} \le D_{\max}$ (the source's bound (1e), with a positive lower bound; for $D \equiv 0$ every constant $z = c \ne 0$ below would be a nontrivial $T$-periodic solution) and Contois growth $\mu(s,x) = \mu_{\max} s / (K x + s)$ with $\mu_{\max}, K > 0$, consider the $T$-periodic solutions of
 
 $$ {}^{\mathrm{MC}}_{L}D_t^{\alpha} s = \vartheta^{1-\alpha}\Big[-\tfrac{1}{Y}\mu(s,x)\,x + D(t)(s_{\mathrm{in}} - s)\Big], \qquad {}^{\mathrm{MC}}_{L}D_t^{\alpha} x = \vartheta^{1-\alpha}\big[\mu(s,x) - D(t)\big] x . $$
 
@@ -18,7 +18,7 @@ The combination $z = Y(s_{\mathrm{in}} - s) - x$ satisfies ${}^{\mathrm{MC}}_{L}
 
 $$ {}^{\mathrm{MC}}_{L}D_t^{\alpha} s = \vartheta^{1-\alpha}\big(D(t) - \nu(s)\big)(s_{\mathrm{in}} - s), \qquad \nu(s) = \frac{\mu_{\max} s}{K Y (s_{\mathrm{in}} - s) + s} . $$
 
-For a constant dilution rate $D \equiv \bar D < \mu_{\max}$ the nontrivial equilibrium is
+For a constant dilution rate $D \equiv \bar D$ with $0 < \bar D < \mu_{\max}$ the nontrivial equilibrium is
 
 $$ \bar s = \frac{\bar D K Y s_{\mathrm{in}}}{\bar D K Y + \mu_{\max} - \bar D}, $$
 

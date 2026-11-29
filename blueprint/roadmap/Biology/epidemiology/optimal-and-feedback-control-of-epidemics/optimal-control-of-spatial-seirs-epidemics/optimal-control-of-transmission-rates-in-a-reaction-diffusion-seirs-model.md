@@ -6,7 +6,7 @@ $$\partial_t s - \nabla\cdot(\kappa_s\nabla s) + (u_i\,s\,i + u_e\,s\,e) - \gamm
 
 $$\partial_t i - \nabla\cdot(\kappa_i\nabla i) + \phi_r\,i - \sigma e = 0, \qquad \partial_t r - \nabla\cdot(\kappa_r\nabla r) - (\phi_r i + \phi_e e) + \gamma r = 0,$$
 
-with constants $\sigma, \phi_e, \phi_r > 0$, loss of immunity $\gamma(t) \ge 0$, nonnegative bounded initial data, and space-time dependent transmission rates $u_i, u_e \in L^\infty(Q)$, $0 \le u_i, u_e \le M$, acting as controls. The cost penalises the excess of the total infectious population over a threshold $\Lambda > 0$ at the final time and the control effort:
+with constants $\sigma, \phi_e, \phi_r > 0$, loss of immunity $\gamma \in L^\infty(0,T)$, $\gamma \ge 0$ (the source's (2.4)), nonnegative bounded initial data, and space-time dependent transmission rates $u_i, u_e \in L^\infty(Q)$, $0 \le u_i, u_e \le M$, acting as controls. The cost penalises the excess of the total infectious population over a threshold $\Lambda > 0$ at the final time and the control effort:
 
 $$\mathcal{J}(u_i,u_e) = \frac12\int_\Omega \Big(\big((e+i)(T) - \Lambda\big)^+\Big)^2 + \frac12\int_Q \big(u_i^2 + u_e^2\big),$$
 

@@ -4,7 +4,7 @@ A **block transposition** of $\pi = \pi_1\cdots\pi_n$ exchanges two adjacent fac
 
 $$B_k^{(td)} = \{\pi : d_{td}(\pi) \le k\}, \qquad B_k^{(ptd)} = \{\pi : d_{ptd}(\pi) \le k\}.$$
 
-These sets are permutation classes (closed under taking patterns). A permutation is **plus irreducible** if $\pi_{i+1} \ne \pi_i + 1$ for all $i$, i.e. all its strips (maximal runs of consecutive increasing values in consecutive positions) have length one. $MI(\pi)$ denotes the set of **monotone inflations** of $\pi$ (replace each entry by a monotone run), and $\pi$ is **generating** for $B_k$ if it is a maximal plus irreducible permutation of $B_k$ in the pattern order. Then $B_k$ is the union of $MI(\pi)$ over its generating permutations.
+These sets are permutation classes (closed under taking patterns). A permutation is **plus irreducible** if $\pi_{i+1} \ne \pi_i + 1$ for all $i$, i.e. all its strips (maximal runs of consecutive increasing values in consecutive positions) have length one. $MI(\pi)$ denotes the set of **monotone inflations** $\pi[v] = \pi[\mathrm{id}_{v_1},\dots,\mathrm{id}_{v_n}]$ of $\pi \in S_n$ over all $v = (v_1,\dots,v_n)$ of nonnegative integers: each entry $\pi_i$ is replaced by an increasing run of $v_i \ge 0$ consecutive values (possibly empty), rescaled to keep the relative order of the entries of $\pi$; e.g. $41352[0,2,1,3,2] = 12567834$, and $\pi$ is **generating** for $B_k$ if it is a maximal plus irreducible permutation of $B_k$ in the pattern order. Then $B_k$ is the union of $MI(\pi)$ over its generating permutations.
 
 **Theorem (block transpositions).** For every $k \ge 1$:
 

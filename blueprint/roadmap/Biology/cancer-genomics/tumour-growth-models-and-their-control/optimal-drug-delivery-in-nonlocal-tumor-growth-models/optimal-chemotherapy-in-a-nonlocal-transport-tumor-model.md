@@ -12,7 +12,7 @@ with $p(0)=p_0$, $d(0)=d_0$. The cost balances cumulative tumor burden, toxicity
 
 $$J(I)=\int_0^T\Bigl[\alpha\int_{\mathbb{R}^N}p(t,x)\,dx+\beta I(t)^2\Bigr]dt+\gamma\int_{\mathbb{R}^N}p(T,x)\,dx .$$
 
-**Hypotheses.** $D\in C^1_b$ is uniformly elliptic ($0<D_0\le D\le D_1$); $d_0\in H^2\cap L^\infty$, $p_0\in L^\infty\cap W^{1,1}$; $F$, $C$, $\Gamma$ are Lipschitz with linear-growth bounds; $K\in C^2_b\cap L^1$; $\mathrm V\in C^2_b(\mathbb{R};\mathbb{R}^N)$ (assumptions (A1)–(A9)); for the optimality system additionally $F,C,\Gamma\in C^1_b$, $K$ vanishes on $\partial\Omega$ and $\mathrm V(0)=\mathrm V'(0)=0$ ((A10)–(A12)).
+**Hypotheses.** $D\in C^1_b$ is uniformly elliptic ($0<D_0\le D\le D_1$); $d_0\in H^2\cap L^\infty$, $p_0\in L^\infty\cap W^{1,1}$; $\Gamma:\mathbb{R}\times\mathbb{R}\to\mathbb{R}$ is Lipschitz in its second variable, and there is $g\in L^2(\mathbb{R}^N)\cap L^\infty(\mathbb{R}^N)$ with $|\Gamma(I(t),d(t,x))|\le g(x)\,(1+|I(t)|+|d(t,x)|)$ for all $(t,x)\in[0,T]\times\mathbb{R}^N$; $F:\mathbb{R}\to\mathbb{R}$ and $C:\mathbb{R}\times\mathbb{R}\to\mathbb{R}$ are Lipschitz ($C$ in its second variable), and there is $h\in L^1(\mathbb{R}^N)\cap L^\infty(\mathbb{R}^N)$ with $|F(p(t,x))-C(d(t,x),p(t,x))|\le h(x)\,(1+|p(t,x)|)$ for all $(t,x)\in[0,T]\times\mathbb{R}^N$ (the source's (A3)–(A4) and (A6)–(A7)); $K\in C^2_b\cap L^1$; $\mathrm V\in C^2_b(\mathbb{R};\mathbb{R}^N)$ (assumptions (A1)–(A9)); for the optimality system additionally $F,C,\Gamma\in C^1_b$, $K$ vanishes on $\partial\Omega$ and $\mathrm V(0)=\mathrm V'(0)=0$ ((A10)–(A12)).
 
 **Theorem.**
 

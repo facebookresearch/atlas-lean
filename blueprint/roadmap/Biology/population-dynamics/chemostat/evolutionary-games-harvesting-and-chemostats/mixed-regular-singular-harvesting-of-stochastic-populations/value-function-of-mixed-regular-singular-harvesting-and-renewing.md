@@ -6,11 +6,13 @@ $$
 X(t) = x + \int_0^t b(X, \Lambda)\, ds + \int_0^t \sigma(X, \Lambda)\, dw - \int_0^t f(X, C)\, ds - Y(t) + Z(t),
 $$
 
-where $C(t)$ is a regular control with values in a compact set $\mathcal{U}$ (bounded-rate harvesting if $f > 0$, renewing if $f < 0$), and $Y, Z$ are nondecreasing impulsive controls for instantaneous harvesting and renewing. Let $\lambda \ge 0$ be a state-constraint level, $\tau = \inf\{t : X(t) < \lambda\}$, and let $a_1$ be the unit price. Let $a_2, a_3$ be the unit costs of instantaneous harvesting and renewing, with $q = a_1 - a_2$ and $r = a_1 + a_3$. Let $p(x,\alpha,c) = a_1 f(x,c) - g(x,\alpha,c)$ be the running price-minus-cost and $\delta > 0$ the discount rate. The value function is
+where $C(t)$ is a regular control with values in a compact set $\mathcal{U}$ (bounded-rate harvesting if $f > 0$, renewing if $f < 0$), and $Y, Z$ are nondecreasing impulsive controls for instantaneous harvesting and renewing. Let $\lambda \ge 0$ be a state-constraint level, $\tau = \inf\{t : X(t) < \lambda\}$, and let $a_1$ be the unit price. Let $a_2, a_3$ be the unit costs of instantaneous harvesting and renewing, with $q = a_1 - a_2$ and $r = a_1 + a_3$. Let $p(x,\alpha,c) = a_1 f(x,c) - g(x,\alpha,c)$ be the running price-minus-cost and $\delta > 0$ the discount rate. For a strategy $\Psi = (C,Y,Z)$ write $J(x,\alpha,\Psi)$ for the expectation below, with $X(0^-) = x$ and $\Lambda(0) = \alpha$. The strategy is **admissible**, $\Psi \in \mathcal{A}_{x,\alpha}$, if (the source's conditions (a)–(c)): $C, Y, Z$ are adapted to $\sigma\{w(s), \Lambda(s) : s \le t\}$, $C$ takes values in $\mathcal{U}$, and $Y, Z$ have nonnegative, nondecreasing, piecewise constant, right-continuous sample paths that never jump together ($\Delta Y(s)\Delta Z(s) = 0$) and do not jump at or after $\tau$ ($\Delta Y(s) = \Delta Z(s) = 0$ for $s \ge \tau$); the controlled equation has a unique solution with $X(t) \ge \lambda$ for all $t \in [0,\tau]$; and $0 \le J(x,\alpha,\Psi) < \infty$. The value function is
 
 $$
-V(x,\alpha) = \sup_{(C,Y,Z)} \mathbb{E}_{x,\alpha}\Big[ \int_0^\tau e^{-\delta s} p(X, \Lambda, C)\, ds + \int_0^\tau e^{-\delta s} q\, dY - \int_0^\tau e^{-\delta s} r\, dZ \Big].
+V(x,\alpha) = \sup_{\Psi \in \mathcal{A}_{x,\alpha}} J(x,\alpha,\Psi), \qquad J(x,\alpha,\Psi) = \mathbb{E}_{x,\alpha}\Big[ \int_0^\tau e^{-\delta s} p(X, \Lambda, C)\, ds + \int_0^\tau e^{-\delta s} q\, dY - \int_0^\tau e^{-\delta s} r\, dZ \Big].
 $$
+
+The admissibility conditions matter: without them, for $\lambda > 0$ and $x > \lambda$ one could harvest the whole population at time $0$, getting $\tau = 0$ and payoff $qx > q(x - \lambda)$, against item 5.
 
 **Theorem.** Assume (the source's assumption (A)): (a) the coefficients are locally Lipschitz and the controlled equation has unique nonnegative solutions; (b) $\mathcal{U}$ is compact with $0 \in \mathcal{U}$, $a_1 > a_2 > 0$, $a_3 > 0$, and $f$, $g$ are continuous and bounded with $f(\cdot, 0) = 0$.
 

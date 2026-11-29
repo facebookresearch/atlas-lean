@@ -20,7 +20,11 @@ $$ \frac{v_u}{v_w} r^2 + \Bigl( \frac{v_u}{v_w} - 1 \Bigr) r + \frac{1 - \mathca
 
 For perfect transmission ($v_w = 1$) the unique root is $r^* = (1 - \mathcal{R}_0)/\mathcal{R}_0$ for $0 < \mathcal{R}_0 < 1$; for $1/2 < v_w < 1$ the roots are $r^\pm = \frac{1}{2 v_u}\bigl( 2 v_w - 1 \pm \sqrt{1 - 4 v_u v_w / \mathcal{R}_0} \bigr)$, giving no endemic equilibrium for $\mathcal{R}_0 < 4 v_u v_w$, two ($EE^+$, $EE^-$) for $4 v_u v_w < \mathcal{R}_0 < 1$, and only $EE^+$ for $\mathcal{R}_0 \ge 1$.
 
-**Theorem (stability of the boundary equilibria).** The system has a unique solution remaining in the biologically feasible domain. The Wolbachia-free equilibrium is locally asymptotically stable if $\mathbb{G}_{0u} > 1$ and $\mathcal{R}_0 < 1$. The complete-infection equilibrium (possible only for $v_w = 1$) is locally asymptotically stable if $\mathbb{G}_{0w} > 1$.
+**Theorem (stability of the boundary equilibria).** Let
+
+$$ \mathcal{D} = \Big\{ A_u, A_w, F_u, F_w, F_{pu}, F_{pw}, F_{ps}, M_u, M_w \ge 0 :\ A_u + A_w \le K_a,\ F_u + F_w \le \frac{b_f \psi K_a}{\sigma + \mu_{fu}},\ F_{pu} + F_{pw} + F_{ps} \le \frac{\sigma}{\sigma + \mu_{fu}} \frac{b_f \psi K_a}{\mu_{fu}},\ M_u + M_w \le \frac{b_m \psi K_a}{\mu_{mu}} \Big\}. $$
+
+If Wolbachia does not lower the death rates, $\mu_{fw} \ge \mu_{fu}$ and $\mu_{mw} \ge \mu_{mu}$, then for initial data in $\mathcal{D}$ the system has a unique solution, and it remains in $\mathcal{D}$ for all $t > 0$. (The source's Theorem 2.1 prints "Assuming that the initial condition lies in domain D, the system ... has a unique solution that remains in D for all time t > 0" without the death-rate inequalities; its proof uses "the fact that Wolbachia bacteria increases the death rates of infected mosquitoes, µfw ≥ µfu and µmw ≥ µmu", and the inequalities are needed: at the point of $\mathcal{D}$ with $A_u = 0$, $A_w = K_a$, $F_u = 0$, $F_w = b_f\psi K_a/(\sigma + \mu_{fu})$, one gets $(F_u + F_w)' = b_f\psi K_a(\mu_{fu} - \mu_{fw})/(\sigma + \mu_{fu}) > 0$ when $\mu_{fw} < \mu_{fu}$, so the solution leaves $\mathcal{D}$.) The Wolbachia-free equilibrium is locally asymptotically stable if $\mathbb{G}_{0u} > 1$ and $\mathcal{R}_0 < 1$. The complete-infection equilibrium (possible only for $v_w = 1$) is locally asymptotically stable if $\mathbb{G}_{0w} > 1$.
 
 ## Expansion
 
