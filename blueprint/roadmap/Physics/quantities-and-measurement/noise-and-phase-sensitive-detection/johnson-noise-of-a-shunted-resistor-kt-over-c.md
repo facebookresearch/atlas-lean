@@ -20,7 +20,7 @@ So $\tfrac12 C\langle V^2\rangle = \tfrac12 k_BT$: the total is fixed by the cap
 
 ## Depends on
 
-None.
+- [Johnson–Nyquist noise spectral density](johnson-nyquist-noise-spectral-density.md): the classical one-sided density and its convention for integrating noise over a frequency band.
 
 ## Proof depends on
 
