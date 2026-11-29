@@ -25,6 +25,7 @@ two characters (§8.1).
 - [Eisenstein series congruent to 1 modulo ℓ](eisenstein-series-congruent-to-one-modulo-l.md)
 - [Lifting common eigenvalues from the residue field of a discrete valuation ring](lifting-common-eigenvalues-over-a-discrete-valuation-ring.md)
 - [Realizability of a semisimple representation over a finite subfield](realizability-of-a-semisimple-representation-over-a-finite-subfield.md)
+- [Proof of the representations modulo λ attached to eigenforms modulo λ](proof-of-the-representations-mod-lambda/README.md)
 - [Representations modulo λ attached to eigenforms modulo λ](representations-mod-lambda-of-eigenforms-mod-lambda.md)
 - [Semisimple subgroups of GL₂ over a prime field](semisimple-subgroups-of-gl2-over-a-prime-field.md)
 - [Bounded order of semisimple subgroups of GL₂(F_ℓ) with few characteristic polynomials](bounded-semisimple-subgroups-of-gl2-with-few-characteristic-polynomials.md)
