@@ -136,7 +136,8 @@ theorem diff_neg (n : ℕ) (φ : G → ℝ) (x : Fin n → G) :
     diff n (fun t => -φ t) x = -diff n φ x := by
   simp [diff, sum_neg_distrib]
 
-/-- $\mathcal{D}_n(\varphi)$ is continuous when $\varphi$ is. -/
+/-- If addition on the commutative group $G$ is continuous and $\varphi \colon G \to \mathbb{R}$
+is continuous, then $\mathcal{D}_n(\varphi)$ is continuous. -/
 theorem continuous_diff [TopologicalSpace G] [ContinuousAdd G] (n : ℕ) {φ : G → ℝ}
     (hφ : Continuous φ) : Continuous (diff n φ) :=
   continuous_finsetSum _ fun _ _ =>
@@ -163,7 +164,11 @@ theorem eq_zero_of_diff_eq_zero [TopologicalSpace G] [IsTopologicalAddGroup G] [
 end Diff
 
 /-- The **iterated integral** $\int \cdots \int f(u_1, \dots, u_n) \, d\mu(u_1) \cdots
-d\mu(u_n)$ of $f \colon G^n \to \mathbb{R}$, integrating first over $u_1$. -/
+d\mu(u_n)$ of $f \colon G^n \to \mathbb{R}$, integrating first over $u_1$.
+
+It is iterated rather than an integral for `Measure.pi` to keep the proofs simple: each step is a
+one-variable integral of a continuous function, so no measurability of $f$ for the product
+$\sigma$-algebra has to be proved. -/
 noncomputable def iteratedIntegral [MeasurableSpace G] (μ : Measure G) :
     (n : ℕ) → ((Fin n → G) → ℝ) → ℝ
   | 0, f => f Fin.elim0
