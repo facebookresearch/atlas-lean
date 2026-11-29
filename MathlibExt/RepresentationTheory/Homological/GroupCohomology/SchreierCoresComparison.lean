@@ -61,7 +61,8 @@ def toRightTransversal : H.RightTransversal :=
       exact (τ.lam_mul_σ_inv g).symm
     exact mul_left_cancel hp⟩
 
-private lemma inverseRepresentative_injective :
+/-- Taking inverses preserves injectivity of the representative function of a left-coset section. -/
+theorem inverseRepresentative_injective :
     Function.Injective (fun q : G ⧸ H => (τ.σ q)⁻¹) := by
   intro q q' h
   have hσ : τ.σ q = τ.σ q' := by
