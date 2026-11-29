@@ -38,9 +38,15 @@ This node is still to be broken down. A good expansion states and links:
 
 - the transformation of the coefficients under a variable change, and with it
   $\Delta_{W'} = u^{-12} \Delta_W$ (Tate's formulary, to which Silverman refers for the invariance
-  of $\beta$, p. 255);
+  of $\beta$, p. 255), which Mathlib's `WeierstrassCurve.variableChange_Δ` states;
+- the defining identities of $\omega_W$ on the affine curve, the freeness of the differentials of the
+  affine curve on $\omega_W$, and its transformation under a variable change, which
+  `WeierstrassCurve.invariantDifferential_spec` and `WeierstrassCurve.invariantDifferential_variableChange`
+  state, for item 2;
 - the regular differentials of a smooth projective curve, and the regularity and nonvanishing of
-  $\omega_W$ on the affine part and at the point at infinity, for item 1.
+  $\omega_W$ on the affine part and, through the
+  [steps at the point at infinity](../invariant-differential-at-infinity-proof/README.md), at the point
+  at infinity, for item 1.
 
 ## Sources
 

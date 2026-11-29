@@ -33,9 +33,12 @@ invariant differential $dx / 2y = dX / Y$. Since $\beta$ does not depend on the 
 $\beta_\sigma = \Delta(\tau) (dX/Y)^{\otimes 12}$, and $dX/Y$ pulls back to $dz$, so
 $\beta_\sigma = \Delta(\tau) (dz)^{\otimes 12}$. Then $\alpha = c \, dz$ with $|c| = |\Delta(\tau)|^{1/12}$,
 and since $dz \wedge d\bar z = -2i \, dx \wedge dy$,
-$\frac{i}{2} \int \alpha \wedge \bar\alpha = |\Delta(\tau)|^{1/6} \int dx \wedge dy$, the integral
-being over a fundamental parallelogram of $\mathbb{Z} + \mathbb{Z}\tau$, whose area is
-$\operatorname{Im} \tau$. Finally $\| \beta_E \|_\sigma = \| \alpha \|_\sigma^{12}$ and
+$\frac{i}{2} \int \alpha \wedge \bar\alpha = |\Delta(\tau)|^{1/6} \int dx \wedge dy$. The translates
+$P + \lambda$, $\lambda \in \mathbb{Z} + \mathbb{Z}\tau$, of the fundamental parallelogram
+$P = \{t_1 + t_2 \tau : t_1, t_2 \in [0, 1)\}$ are pairwise disjoint and cover $\mathbb{C}$ (write
+$z = s_1 + s_2 \tau$ with $s_1, s_2$ real; then $z \in P + m_1 + m_2 \tau$ exactly when
+$m_k = \lfloor s_k \rfloor$), so $P$ maps bijectively onto $\mathbb{C}/(\mathbb{Z} + \mathbb{Z}\tau)$ and
+the integral is the area of $P$, which is $|\operatorname{Im}(\bar 1 \cdot \tau)| = \operatorname{Im} \tau$. Finally $\| \beta_E \|_\sigma = \| \alpha \|_\sigma^{12}$ and
 $\| \alpha \|_\sigma^2 = \frac{i}{2} \int \alpha \wedge \bar\alpha$.
 
 ## Depends on
@@ -56,8 +59,10 @@ $\| \alpha \|_\sigma^2 = \frac{i}{2} \int \alpha \wedge \bar\alpha$.
 - [Complex uniformization of elliptic curves](complex-uniformization.md), item 1, for the pullback of
   $dX/Y$ to $dz$
 - [Area of a fundamental parallelogram](../../../Analysis/special-functions/elliptic-functions/fundamental-parallelograms-of-complex-lattices/area-of-fundamental-parallelogram.md),
-  for the area $\operatorname{Im} \tau$ and the reduction of the integral over
-  $\mathbb{C}/(\mathbb{Z} + \mathbb{Z}\tau)$ to one over a fundamental parallelogram
+  with $\omega_1 = 1$ and $\omega_2 = \tau$, for the area $\operatorname{Im} \tau$
+- [Membership in a fundamental parallelogram](../../../Analysis/special-functions/elliptic-functions/fundamental-parallelograms-of-complex-lattices/mem-fundamental-parallelogram-iff.md)
+  and [coordinates in the period basis](../../../Analysis/special-functions/elliptic-functions/fundamental-parallelograms-of-complex-lattices/basis-repr-omega.md),
+  for the tiling of $\mathbb{C}$ by the translates of the fundamental parallelogram
 
 ## Sources
 

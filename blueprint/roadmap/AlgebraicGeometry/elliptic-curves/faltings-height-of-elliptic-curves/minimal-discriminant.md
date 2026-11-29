@@ -1,46 +1,18 @@
 # Minimal discriminant of an elliptic curve over a number field
 
-Let $L$ be a number field with ring of integers $\mathcal{O}_L$, and let $E$ be an elliptic curve
-over $L$, given by a Weierstrass equation
+Let $L$ be a number field with ring of integers $\mathcal{O}_L$, and let $W$ be a Weierstrass equation
+over $L$. For a maximal ideal $\mathfrak{p}$ of $\mathcal{O}_L$, let $\delta_\mathfrak{p}(W)$ be the
+least order $\operatorname{ord}_\mathfrak{p}(\Delta_{C \cdot W})$ of the discriminant among the
+Weierstrass equations $C \cdot W$ obtained from $W$ by the variable changes $C$
+($x = u^2 x' + r$, $y = u^3 y' + u^2 s x' + t$, $u \in L^\times$, $r, s, t \in L$) that are integral
+at $\mathfrak{p}$; for $\Delta_W \ne 0$ this set of orders is nonempty, and for $\Delta_W = 0$ it is
+empty and $\delta_\mathfrak{p}(W) = 0$. The **minimal discriminant** of $W$ is the ideal
 
-$$y^2 + a_1 x y + a_3 y = x^3 + a_2 x^2 + a_4 x + a_6, \qquad a_1, \dots, a_6 \in L,$$
+$$\Delta_{W/L} = \prod_{\mathfrak{p}} \mathfrak{p}^{\delta_\mathfrak{p}(W)}$$
 
-with nonzero discriminant $\Delta = \Delta(a_1, \dots, a_6)$, a polynomial with integer coefficients
-in the $a_i$. The Weierstrass equations of $E$ are those obtained from this one by the
-[variable changes](../weierstrass-curves/equation-map-affine-coordinates-iff.md)
-$x = u^2 x' + r$, $y = u^3 y' + u^2 s x' + t$ with $u \in L^\times$ and $r, s, t \in L$.
-
-Let $\mathfrak{p}$ be a maximal ideal of $\mathcal{O}_L$, with normalized valuation $v_\mathfrak{p}$
-and local ring $\mathcal{O}_{L,\mathfrak{p}}$. A Weierstrass equation of $E$ is **integral at
-$\mathfrak{p}$** if its coefficients lie in $\mathcal{O}_{L,\mathfrak{p}}$, and **minimal at
-$\mathfrak{p}$** if it is integral at $\mathfrak{p}$ and the valuation $v_\mathfrak{p}$ of its
-discriminant is the least among the Weierstrass equations of $E$ that are integral at $\mathfrak{p}$.
-Let $\delta_\mathfrak{p}(E) \ge 0$ be that least valuation. It exists: the change with $u = c^{-1}$
-and $r = s = t = 0$ multiplies $a_i$ by $c^i$, so for a suitable nonzero $c \in \mathcal{O}_L$ it
-gives an equation with coefficients in $\mathcal{O}_L$, whose discriminant lies in
-$\mathcal{O}_L \setminus \{0\}$, and the valuations of the discriminants of integral equations are
-nonnegative integers. Since the discriminant of an equation with coefficients in $\mathcal{O}_L$ lies
-in only finitely many maximal ideals, $\delta_\mathfrak{p}(E) = 0$ for all but finitely many
-$\mathfrak{p}$.
-
-The **minimal discriminant** of $E/L$ is the nonzero integral ideal
-
-$$\Delta_{E/L} = \prod_{\mathfrak{p}} \mathfrak{p}^{\delta_\mathfrak{p}(E)} \subseteq \mathcal{O}_L,$$
-
-so that $v_\mathfrak{p}(\Delta_{E/L})$ is the valuation of the discriminant of any Weierstrass equation
-of $E$ minimal at $\mathfrak{p}$. Its norm is
-$N_{L/\mathbb{Q}}(\Delta_{E/L}) = \#(\mathcal{O}_L / \Delta_{E/L}) = \prod_\mathfrak{p} \#(\mathcal{O}_L/\mathfrak{p})^{\delta_\mathfrak{p}(E)}$.
-It depends only on $E$ up to isomorphism over $L$: an isomorphism over $L$ is a variable change, and
-it carries the Weierstrass equations of one curve to those of the other.
-
-## Depends on
-
-- [Ring of integers](../../../NumberTheory/algebraic-number-theory/number-fields-embeddings/ring-of-integers.md), for $\mathcal{O}_L$, in which the ideal
-  $\Delta_{E/L}$ is formed
-- [Absolute norm of an ideal](../../../RingTheory/dedekind-domains/ideal-absolute-norm.md), for
-  $N_{L/\mathbb{Q}}(\Delta_{E/L}) = \#(\mathcal{O}_L / \Delta_{E/L})$ and its product formula
-- [Variable changes transform the Weierstrass equation](../weierstrass-curves/equation-map-affine-coordinates-iff.md),
-  for the Weierstrass equations of $E$ and the variable changes between them
+of $\mathcal{O}_L$, the product running over the maximal ideals of $\mathcal{O}_L$. It is meant for
+$\Delta_W \ne 0$; for $\Delta_W = 0$ every $\delta_\mathfrak{p}(W)$ is $0$ and the product is the unit
+ideal.
 
 ## Sources
 
