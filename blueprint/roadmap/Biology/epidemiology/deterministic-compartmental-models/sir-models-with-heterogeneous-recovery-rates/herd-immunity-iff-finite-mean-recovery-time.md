@@ -25,7 +25,7 @@ In particular the mean recovery *rate* $\mathbb{E}[\gamma]$ does not decide herd
 
 ## Depends on
 
-- [Final-size equation (Kermack–McKendrick 1927)](../../kermack-mckendrick-sir-model/final-size-eq.md)
+- [Final-size equation (Kermack–McKendrick 1927)](../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/final-size-eq.md)
 
 ## Proof sketch
 

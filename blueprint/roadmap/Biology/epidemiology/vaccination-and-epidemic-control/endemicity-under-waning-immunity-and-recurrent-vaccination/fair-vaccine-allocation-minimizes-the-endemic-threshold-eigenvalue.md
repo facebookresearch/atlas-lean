@@ -35,7 +35,7 @@ the analogue of the classical critical coverage $(1 - 1/R_0)/E$ with vaccine eff
 ## Depends on
 
 - [Endemic threshold of a reinfection model with waning immunity and recurrent vaccination](endemic-threshold-and-mean-stationary-susceptibility.md)
-- [Basic reproduction number of the next-generation matrix](../../next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Proof sketch
 

@@ -4,15 +4,17 @@
 
 **Example.** For $A + B \xrightarrow{\alpha} 2B$, $B \xrightarrow{\beta} A$ with total $M = c_A + c_B$, every positive equilibrium has $\bar c_A = \beta/\alpha$ (ACR), and it is stable. In the stochastic model, however, the state $(X_A, X_B) = (M, 0)$ is absorbing and is reached with probability one.
 
-**Definitions.** A complex $y$ is *dominated* by $y'$ ($y \ll y'$) if $y'_i \le y_i$ for every species $i$. A network is *conservative* if some $w \in \mathbb R^m_{>0}$ satisfies $w\cdot(y' - y) = 0$ for every reaction $y \to y'$. Propensities are *stoichiometrically admissible* if a reaction has positive rate exactly when enough reactant molecules are present.
-
-**Theorem (Anderson–Enciso–Johnston).** Consider a conservative network with deficiency one whose deterministic mass-action model admits a positive equilibrium for some rate constants, and suppose two non-terminal complexes satisfy $y_1 \ll y_2$. Then for every choice of stoichiometrically admissible kinetics, all non-terminal complexes are turned off at every positive recurrent state of the stochastic model. Consequently every conservative network guaranteed to be ACR by the Shinar–Feinberg theorem undergoes, in its stochastic version, an **extinction event**: the chain is absorbed in a set of boundary states where the reactions that sustain robustness can no longer fire.
+**Corollary (extinction of ACR networks; Anderson–Enciso–Johnston).** Let a conservative network satisfy the hypotheses of the Shinar–Feinberg theorem: deficiency one, a positive equilibrium of its deterministic mass-action model for some rate constants, and two non-terminal complexes $y_1, y_2$ that differ only in $X_i$, say $y_1 - y_2 = k e_i$ with $k > 0$. Then, for every choice of stoichiometrically admissible kinetics, the stochastic model undergoes an **extinction event**: with probability one the chain is absorbed in a set of boundary states at which every non-terminal complex is turned off, so the reactions that sustain robustness can no longer fire.
 
 **Timescales.** When absorption is slow relative to the observation window, the relevant object is the quasi-stationary distribution; for the activation/deactivation example the quasi-stationary distribution of $X_A$ converges to a Poisson distribution as $M \to \infty$, recovering the robust deterministic value in the large-copy limit.
 
+## Depends on
+
+- [Non-terminal complexes are turned off at positive recurrent states](../../not-yet-classified/stochastic-absolute-concentration-robustness/is-turned-off-of-is-recurrent.md)
+
 ## Proof sketch
 
-In the conservative network the chain lives on a finite set, so it is eventually absorbed in a closed communication class. Domination $y_1 \ll y_2$ means that whenever $y_1$ can react, so can $y_2$; combined with the deficiency-one kernel structure this forces any closed class with positive probability flux through non-terminal complexes to be transient. Deterministic ACR and stochastic extinction are therefore two faces of the same structural condition, separated by the large-number limit.
+Since $y_2 \le y_1$ componentwise, $y_1 \ll y_2$, so the cited theorem (Theorem 2 of Anderson, Enciso and Johnston) applies: every non-terminal complex is turned off at every positive recurrent state. The network is conservative, so the chain lives on a finite set and is eventually absorbed in a closed communication class, all of whose states are positive recurrent. In that class no non-terminal complex can react. Deterministic ACR and stochastic extinction are therefore two faces of the same structural condition, separated by the large-number limit.
 
 ## Sources
 

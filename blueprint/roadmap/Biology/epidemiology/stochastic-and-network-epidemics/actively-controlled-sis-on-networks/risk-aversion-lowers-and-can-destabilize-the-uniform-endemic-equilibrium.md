@@ -36,7 +36,7 @@ Thus, unlike network SIS, where the endemic equilibrium is unique and stable abo
 ## Depends on
 
 - [Transcritical onset of endemic equilibria in the network actSIS model](transcritical-onset-of-endemic-equilibria-in-the-network-actsis-model.md)
-- [For $R_0 > 1$, global asymptotic stability of the endemic equilibrium of the SIS model](../../sis-epidemic-model/endemic-globally-asymptotically-stable.md)
+- [For $R_0 > 1$, global asymptotic stability of the endemic equilibrium of the SIS model](../../sir-seir-and-sis-models/sis-epidemic-model/endemic-globally-asymptotically-stable.md)
 
 ## Proof sketch
 

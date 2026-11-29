@@ -35,7 +35,7 @@ where $I_z^*$ solves the $I_z$-equation of the equilibrium system (20) after the
 
 ## Depends on
 
-- [Basic reproduction number of the next-generation matrix](../../next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Proof sketch
 

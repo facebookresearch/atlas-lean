@@ -32,7 +32,7 @@ $$d + cM_1 - b_1K_3 > 0 \quad\text{and}\quad rL_1 - rL_2 + d_1 - (b + b_1)K_4 > 
 
 ## Depends on
 
-- [Basic reproduction number of the next-generation matrix](../../next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Proof sketch
 

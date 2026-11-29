@@ -33,7 +33,7 @@ Taking $z$-transforms turns the convolution into $\bar b(z) = \bar g(z)/(1 - \ba
 
 ## Related topics
 
-- [Euler–Lotka equation and the reproduction number](../../../../epidemiology/euler-lotka-equation-and-the-reproduction-number/README.md)
+- [Euler–Lotka equation and the reproduction number](../../../../epidemiology/reproduction-numbers/euler-lotka-equation-and-the-reproduction-number/README.md)
 
 ## Sources
 

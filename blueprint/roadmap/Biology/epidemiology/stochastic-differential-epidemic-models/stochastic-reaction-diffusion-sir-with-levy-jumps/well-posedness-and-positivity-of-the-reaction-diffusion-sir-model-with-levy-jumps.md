@@ -25,7 +25,7 @@ Writing the system as an abstract evolution equation $du = (\mathcal{A}u + \math
 
 ## Related topics
 
-- [Kermack–McKendrick SIR model](../../kermack-mckendrick-sir-model/README.md)
+- [Kermack–McKendrick SIR model](../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/README.md)
 
 ## Sources
 

@@ -25,7 +25,7 @@ The disease-free equilibrium $(\lambda/\mu, 0,0,0,0,0)$ is locally asymptoticall
 
 ## Proof depends on
 
-- [Basic reproduction number of the next-generation matrix](../../next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Proof sketch
 

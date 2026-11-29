@@ -32,8 +32,8 @@ In particular the communication graph $\hat A$ does not affect the epidemic thre
 
 ## Depends on
 
-- [Basic reproduction number of the next-generation matrix](../../next-generation-matrix-and-the-basic-reproductio/r0.md)
-- [Threshold theorem for the SIS model](../../sis-epidemic-model/deriv-infected-pos-iff.md)
+- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Threshold theorem for the SIS model](../../sir-seir-and-sis-models/sis-epidemic-model/deriv-infected-pos-iff.md)
 
 ## Proof sketch
 

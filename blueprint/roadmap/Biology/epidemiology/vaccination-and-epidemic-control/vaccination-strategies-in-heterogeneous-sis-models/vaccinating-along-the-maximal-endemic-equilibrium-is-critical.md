@@ -20,7 +20,7 @@ Example: in an age-structured population with $R_0=2$ and contact rates fitted t
 
 ## Depends on
 
-- [Spectral bound and reproduction number for infinite-dimensional structured models](../../next-generation-matrix-and-the-basic-reproductio/spectral-bound-and-reproduction-number-for-infinite-dimensional-structure.md)
+- [Spectral bound and reproduction number for infinite-dimensional structured models](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/spectral-bound-and-reproduction-number-for-infinite-dimensional-structure.md)
 
 ## Proof sketch
 

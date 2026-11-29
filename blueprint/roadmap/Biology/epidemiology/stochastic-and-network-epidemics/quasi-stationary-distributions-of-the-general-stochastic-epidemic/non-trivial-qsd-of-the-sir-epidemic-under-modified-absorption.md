@@ -31,7 +31,7 @@ The condition says the removal rate must exceed the total initial infection pres
 
 ## Depends on
 
-- [Almost-sure existence of the SIR chain](../../stochastic-sir-epidemic-and-its-law-of-large-num/ae-is-chain-path-sir.md)
+- [Almost-sure existence of the SIR chain](../../stochastic-epidemic-models/stochastic-sir-epidemic-and-its-law-of-large-num/ae-is-chain-path-sir.md)
 
 ## Proof sketch
 

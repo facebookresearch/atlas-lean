@@ -25,7 +25,7 @@ So trajectories reach an $O(\varepsilon\lambda_Z)$ neighbourhood of the QSS mani
 
 ## Depends on
 
-- [Michaelis constant](../../michaelis-menten-kinetics-and-the-quasi-steady-s/michaelis-constant.md)
+- [Michaelis constant](../../enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/michaelis-constant.md)
 
 ## Proof sketch
 

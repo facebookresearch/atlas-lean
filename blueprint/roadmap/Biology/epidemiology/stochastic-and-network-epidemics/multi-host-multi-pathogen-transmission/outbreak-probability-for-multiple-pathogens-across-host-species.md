@@ -33,7 +33,7 @@ where $\mathbf{z}$ is the minimal fixed point of the generating functions in $[0
 
 ## Depends on
 
-- [Basic reproduction number of the next-generation matrix](../../next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Proof sketch
 
@@ -41,7 +41,7 @@ While susceptibles are near $S^0_p$, infected individuals act independently, so 
 
 ## Related topics
 
-- [Branching process approximation of early epidemics](../../branching-process-approximation-of-early-epidemi/README.md)
+- [Branching process approximation of early epidemics](../../stochastic-epidemic-models/branching-process-approximation-of-early-epidemi/README.md)
 
 ## Sources
 

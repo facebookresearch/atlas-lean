@@ -25,7 +25,7 @@ The bracket is the mean of the Coxian time $\min(\text{infectious period}, \text
 
 ## Depends on
 
-- [Basic reproduction number of the next-generation matrix](../../next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 - [Generalized linear chain trick for phase-type dwell times](generalized-linear-chain-trick-for-phase-type-dwell-times.md)
 
 ## Proof sketch
