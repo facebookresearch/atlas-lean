@@ -97,32 +97,32 @@ private theorem horseshoeCrossZero_comp :
       (P := P₃.complex.X 1) (X := S.X₁) (E := P₁.complex.X 0)
       (-horseshoeLiftOne hS P₃) e
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem horseshoeCrossOne_cycle :
     ((-P₃.complex.d 2 1) ≫
       horseshoeCrossZero (P₁ := P₁) (P₃ := P₃) hS) ≫
         P₁.π.f 0 = 0 := by
+  let π₁ : P₁.complex.X 0 ⟶ S.X₁ := P₁.π.f 0
   change (((-P₃.complex.d 2 1) ≫
       horseshoeCrossZero (P₁ := P₁) (P₃ := P₃) hS) ≫
-        (P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁)) =
+        π₁) =
       (0 : P₃.complex.X 2 ⟶ S.X₁)
   have hAssoc :
       ((-P₃.complex.d 2 1) ≫
         horseshoeCrossZero (P₁ := P₁) (P₃ := P₃) hS) ≫
-          (P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁) =
+          π₁ =
         (-P₃.complex.d 2 1) ≫
           (horseshoeCrossZero (P₁ := P₁) (P₃ := P₃) hS ≫
-            (P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁)) :=
+            π₁) :=
     Category.assoc _ _ _
   have hCross :
       horseshoeCrossZero (P₁ := P₁) (P₃ := P₃) hS ≫
-          (P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁) =
+          π₁ =
         -horseshoeLiftOne hS P₃ :=
     horseshoeCrossZero_comp (P₁ := P₁) (P₃ := P₃) hS
   have hCrossPre :
       (-P₃.complex.d 2 1) ≫
           (horseshoeCrossZero (P₁ := P₁) (P₃ := P₃) hS ≫
-            (P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁)) =
+            π₁) =
         (-P₃.complex.d 2 1) ≫ (-horseshoeLiftOne hS P₃) :=
     congrArg (fun k : P₃.complex.X 1 ⟶ S.X₁ =>
       (-P₃.complex.d 2 1) ≫ k) hCross
@@ -134,10 +134,10 @@ private theorem horseshoeCrossOne_cycle :
   calc
     (((-P₃.complex.d 2 1) ≫
         horseshoeCrossZero (P₁ := P₁) (P₃ := P₃) hS) ≫
-          (P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁)) =
+          π₁) =
       (-P₃.complex.d 2 1) ≫
         (horseshoeCrossZero (P₁ := P₁) (P₃ := P₃) hS ≫
-          (P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁)) := hAssoc
+          π₁) := hAssoc
     _ = (-P₃.complex.d 2 1) ≫ (-horseshoeLiftOne hS P₃) := hCrossPre
     _ = P₃.complex.d 2 1 ≫ horseshoeLiftOne hS P₃ := by simp
     _ = 0 := hDLift
@@ -275,7 +275,6 @@ private noncomputable def horseshoeMiddleAugmentationZero :
     ((P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁) ≫ S.f)
     (horseshoeLiftZero hS P₃)
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem horseshoeMiddleAugmentationZero_condition :
     (horseshoeMiddleComplex (P₁ := P₁) (P₃ := P₃) hS).d 1 0 ≫
       horseshoeMiddleAugmentationZero hS P₁ P₃ = 0 := by
@@ -292,10 +291,12 @@ private theorem horseshoeMiddleAugmentationZero_condition :
       simp [Category.assoc]
     · rw [← Category.assoc, Biprod.inr_ofComponents]
       simp [horseshoeCross, horseshoeCrossAux, Category.assoc]
-  rw [horseshoeMiddleComplex_d]
-  exact h
+  have hd := horseshoeMiddleComplex_d (P₁ := P₁) (P₃ := P₃) hS 0
+  have hz : horseshoeMiddleDifferential (P₁ := P₁) (P₃ := P₃) hS 0 ≫
+      horseshoeMiddleAugmentationZero hS P₁ P₃ = 0 := h
+  exact (congrArg (fun d : P₁.complex.X 1 ⊞ P₃.complex.X 1 ⟶
+      P₁.complex.X 0 ⊞ P₃.complex.X 0 => d ≫ horseshoeMiddleAugmentationZero hS P₁ P₃) hd).trans hz
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem horseshoeMiddleAugmentationZero_comp_g :
     horseshoeMiddleAugmentationZero hS P₁ P₃ ≫ S.g =
       biprod.snd ≫ (P₃.π.f 0 : P₃.complex.X 0 ⟶ S.X₃) := by
@@ -349,7 +350,6 @@ private noncomputable def horseshoeMiddleAugmented : ChainComplex C ℕ :=
     (horseshoeMiddleAugmentationZero hS P₁ P₃)
     (horseshoeMiddleAugmentationZero_condition hS P₁ P₃)
 
-set_option backward.isDefEq.respectTransparency false in
 private noncomputable def horseshoeAugmentedInclusion :
     P₁.augmented ⟶
       horseshoeMiddleAugmented hS P₁ P₃ :=
@@ -371,7 +371,6 @@ private noncomputable def horseshoeAugmentedInclusion :
             (horseshoeInclusion (P₁ := P₁) (P₃ := P₃) hS).comm
               (n + 1) n)
 
-set_option backward.isDefEq.respectTransparency false in
 private noncomputable def horseshoeAugmentedProjection :
     horseshoeMiddleAugmented hS P₁ P₃ ⟶
       P₃.augmented :=
@@ -399,7 +398,6 @@ private theorem horseshoeAugmentedInclusion_comp_projection :
   · exact S.zero
   · exact biprod.inl_snd
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem horseshoeAugmentedShortExact :
     (ShortComplex.mk
       (horseshoeAugmentedInclusion hS P₁ P₃)
