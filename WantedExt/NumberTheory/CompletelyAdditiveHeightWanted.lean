@@ -34,6 +34,7 @@ public import MathlibExt.NumberTheory.CompletelyAdditiveHeightIsGreatestPrimeInd
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeightExistsHeightFunctionWithProfile
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeightSumHeightAsymptotic
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeight.ProfileSimplePole
+public import MathlibExt.NumberTheory.CompletelyAdditiveHeightMatulaMin
 
 namespace MetaMathlibExt
 
@@ -53,22 +54,6 @@ and Inverse Growth*, INTEGERS 26 (2026), Article A116, Proposition 5
 public theorem_wanted matula_isGreatest_level {H : ℕ → ℕ} (hH : IsCompletelyAdditiveNat H)
     (hM : ∀ i, 1 ≤ i → H (nthPrimeOne i) = H i + 1) {n : ℕ} (hn : 4 ≤ n) :
     IsGreatest {m : ℕ | 0 < m ∧ H m = n} (matulaMax n)
-
-/-- **Smallest number at a given Matula height.** Write $p_i$ for the $i$-th prime, indexed from
-one ($p_1 = 2$), and let $H$ be a function from the natural numbers to themselves that is
-completely additive on the positive integers and satisfies $H(p_i) = H(i) + 1$ for every $i \ge 1$
-(Matula's height function). Then for every $n > 1$ the smallest positive integer $m$ with
-$H(m) = n$ is $3 \cdot 5^{(n-2)/3}$ if $n \equiv 2 \pmod 3$, $5^{n/3}$ if $n \equiv 0 \pmod 3$, and
-$9 \cdot 5^{(n-4)/3}$ if $n \equiv 1 \pmod 3$.
-
-Source: Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds,
-and Inverse Growth*, INTEGERS 26 (2026), Article A116, Proposition 6
-(`integers-2026-A116-prop-6`). -/
-public theorem_wanted matula_isLeast_level {H : ℕ → ℕ} (hH : IsCompletelyAdditiveNat H)
-    (hM : ∀ i, 1 ≤ i → H (nthPrimeOne i) = H i + 1) {n : ℕ} (hn : 1 < n) :
-    IsLeast {m : ℕ | 0 < m ∧ H m = n}
-      (if n % 3 = 2 then 3 * 5 ^ ((n - 2) / 3)
-        else if n % 3 = 0 then 5 ^ (n / 3) else 9 * 5 ^ ((n - 4) / 3))
 
 /-- **Rosser–Schoenfeld bounds for the $k$-th prime.** Write $p_k$ for the $k$-th prime, indexed
 from one ($p_1 = 2$). There is a natural number $k_0$ such that every $k \ge k_0$ satisfies
