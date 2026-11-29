@@ -10,6 +10,7 @@ module
 public import MathlibExt.CategoryTheory.Abelian.LeftDerived.BoundaryIsomorphism
 public import MathlibExt.CategoryTheory.Abelian.LeftDerived.PrecompositionCoherence
 public import MathlibExt.CategoryTheory.Abelian.LeftDerived.TransportComparison
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.Data.ZMod.Basic
@@ -67,17 +68,17 @@ example : tensorTwo ≠ 0 := by
 
 example : (3 : ℤ) • tensorTwo = 0 := by
   apply (TensorProduct.rid ℤ (ZMod 6)).injective
-  simp [tensorTwo]
+  simpa [tensorTwo] using (by decide : (3 : ℤ) • (2 : ZMod 6) = 0)
 
 example : (TensorProduct.rid ℤ (ZMod 6)) (((scalarMap 2).app Z).hom tensorTwo) =
     (4 : ZMod 6) := by
   change (TensorProduct.rid ℤ (ZMod 6)) ((2 : ℤ) • tensorTwo) = 4
-  simp [tensorTwo]
+  simpa [tensorTwo] using (by decide : (2 : ℤ) • (2 : ZMod 6) = 4)
 
 example : (TensorProduct.rid ℤ (ZMod 6)) ((negation.hom.app Z).hom tensorTwo) =
     (4 : ZMod 6) := by
   change (TensorProduct.rid ℤ (ZMod 6)) ((-1 : ℤ) • tensorTwo) = 4
-  simp [tensorTwo]
+  simpa [tensorTwo] using (by decide : (-1 : ℤ) • (2 : ZMod 6) = 4)
 
 example (n : ℕ) :
     HomologicalDeltaFunctor.Hom.app (NatTrans.leftDerivedDeltaFunctorMap (scalarMap 2)) n =

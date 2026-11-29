@@ -39,8 +39,8 @@ private abbrev AId := AdditiveFunctor.of (𝟭 C)
 private def scalar (k : ℤ) : (𝟭 C) ⟶ (𝟭 C) where
   app X := k • 𝟙 X
   naturality {X Y} f := by
-    simp only [Preadditive.comp_zsmul, Preadditive.zsmul_comp, Category.comp_id,
-      Category.id_comp]
+    simp only [Functor.id_map, Preadditive.comp_zsmul, Preadditive.zsmul_comp,
+      Category.comp_id, Category.id_comp]
 
 private abbrev Phi : J ⥤ (C ⥤+ C) :=
   cospan (ObjectProperty.homMk (scalar 2) : AId ⟶ AId)
@@ -59,6 +59,14 @@ private def terminalOne : IsTerminal WalkingCospan.one :=
       | some j => cases j <;> cases f <;> rfl)
 
 private instance : IsFiltered J := IsFiltered.of_isTerminal J terminalOne
+
+private instance (j : J) : ((RightDerivedColimit.underlying Phi).obj j).Additive := by
+  change (Phi.obj j).obj.Additive
+  infer_instance
+
+private instance : (colim.obj (Phi ⋙ AdditiveFunctor.forget C C)).Additive := by
+  change (colimit (RightDerivedColimit.underlying Phi)).Additive
+  exact RightDerivedColimit.underlying_colimit_additive Phi
 
 private abbrev D := RightDerivedDiagram.diagram Phi 0
 private abbrev zeroIso := (𝟭 C).rightDerivedZeroIsoSelf
@@ -79,11 +87,11 @@ example : (zeroIso.hom.app B).hom y = (2 : ZMod 6) :=
 
 example : y ≠ 0 := by
   intro h
-  have hv := congrArg (zeroIso.hom.app B).hom h
-  rw [map_zero] at hv
   have hy := ModuleCat.hom_inv_apply (zeroIso.app B) (2 : ZMod 6)
   change (zeroIso.hom.app B).hom y = (2 : ZMod 6) at hy
-  rw [hy] at hv
+  have hv : (2 : ZMod 6) = 0 :=
+    hy.symm.trans ((congrArg (zeroIso.hom.app B).hom h).trans
+      (zeroIso.hom.app B).hom.map_zero)
   exact (by decide : (2 : ZMod 6) ≠ 0) hv
 
 example : D.map WalkingCospan.Hom.inl =

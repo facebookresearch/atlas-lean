@@ -108,13 +108,23 @@ private lemma productSquare (n : ℕ) :
   have hLeft :
       (((scalarComparison 2).app n ⊗ₘ (scalarComparison 3).app n) ≫ productPiece n).hom
         ((1 : ℤ) ⊗ₜ[ℤ] (1 : ℤ)) = (6 : ℤ) := by
-    rw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_tensorHom]
-    erw [TensorProduct.map_tmul]
-    rw [h2, h3]
-    exact h23
+    change (productPiece n).hom
+      ((TensorProduct.map ((scalarComparison 2).app n).hom ((scalarComparison 3).app n).hom)
+        ((1 : ℤ) ⊗ₜ[ℤ] (1 : ℤ))) = (6 : ℤ)
+    calc
+      _ = (productPiece n).hom
+          ((((scalarComparison 2).app n).hom (1 : ℤ)) ⊗ₜ[ℤ]
+            (((scalarComparison 3).app n).hom (1 : ℤ))) :=
+        congrArg (productPiece n).hom
+          (TensorProduct.map_tmul ((scalarComparison 2).app n).hom
+            ((scalarComparison 3).app n).hom (1 : ℤ) (1 : ℤ))
+      _ = (productPiece n).hom ((2 : ℤ) ⊗ₜ[ℤ] (3 : ℤ)) := by rw [h2, h3]
+      _ = (6 : ℤ) := h23
   have hRight : (productPiece n ≫ (scalarComparison 6).app n).hom
       ((1 : ℤ) ⊗ₜ[ℤ] (1 : ℤ)) = (6 : ℤ) := by
-    rw [ModuleCat.hom_comp, LinearMap.comp_apply, h11]
+    change ((scalarComparison 6).app n).hom
+      ((productPiece n).hom ((1 : ℤ) ⊗ₜ[ℤ] (1 : ℤ))) = (6 : ℤ)
+    rw [h11]
     exact h6
   apply ModuleCat.hom_ext
   apply TensorProduct.ext
