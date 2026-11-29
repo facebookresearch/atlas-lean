@@ -46,7 +46,7 @@ private abbrev L := HomogeneousLocalizationModule (𝒜 := A) regular S
 
 private def fractionOne : HomogeneousFraction (𝒜 := A) regular S where
   deg := 0
-  m := 1
+  m := (1 : R)
   m_mem := by
     change (1 : R) ∈ GradedModuleCat.gradedRingObjectGrade (𝒜 := A) 0
     rw [GradedModuleCat.gradedRingObject_grade_of_nonneg 0 (by norm_num)]
@@ -71,7 +71,7 @@ private abbrev classTwo : L := HomogeneousLocalizationModule.mk fractionTwo
 
 private lemma two_ne_zero : two ≠ 0 := by
   intro h
-  have hc := congrArg (MvPolynomial.coeff (0 : Fin 2 →₀ ℕ)) h
+  have hc := congrArg (fun p : R => p.coeff (0 : Fin 2 →₀ ℕ)) h
   norm_num [two] at hc
 
 private lemma denominator_ne_zero (t : R) (ht : t ∈ S) : t ≠ 0 := by
@@ -81,6 +81,7 @@ private lemma denominator_ne_zero (t : R) (ht : t ∈ S) : t ≠ 0 := by
 private lemma classes_equal : classOne = classTwo := by
   apply Quotient.sound
   refine ⟨1, S.one_mem, ?_⟩
+  dsimp only [fractionOne, fractionTwo]
   change (1 : R) • (two • (1 : R) - (1 : R) • two) = 0
   simp only [smul_eq_mul, mul_one, one_mul, sub_self]
 
@@ -89,6 +90,7 @@ private lemma classOne_ne_zero : classOne ≠ 0 := by
   have hrel := Quotient.exact h
   obtain ⟨t, ht, hz⟩ := hrel
   have ht0 : t = 0 := by
+    dsimp only [fractionOne] at hz
     change t • ((1 : R) • (1 : R) - (1 : R) • (0 : R)) = 0 at hz
     simpa only [smul_eq_mul, one_mul, mul_zero, sub_zero, mul_one] using hz
   exact denominator_ne_zero t ht ht0
@@ -125,7 +127,7 @@ example : (multiplyX0.val : R →ₗ[R] R) x1 ≠ 0 := by
 example : fractionOne ≠ fractionTwo := by
   intro h
   have hs := congrArg HomogeneousFraction.s h
-  have hc := congrArg (MvPolynomial.coeff (0 : Fin 2 →₀ ℕ)) hs
+  have hc := congrArg (fun p : R => p.coeff (0 : Fin 2 →₀ ℕ)) hs
   norm_num [fractionOne, fractionTwo, two] at hc
 
 example : classOne = classTwo ∧ classOne ≠ 0 := ⟨classes_equal, classOne_ne_zero⟩

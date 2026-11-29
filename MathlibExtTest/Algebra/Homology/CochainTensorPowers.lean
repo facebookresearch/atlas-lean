@@ -81,21 +81,47 @@ private def degreeTwoDetector : (K ⊗ K).X 2 ⟶ ModuleCat.of ℤ ℤ :=
 private def oddInput : (K ⊗ K).X 1 :=
   (HomologicalComplex.ιTensorObj K K 1 0 1 (by norm_num)) (a ⊗ₜ[ℤ] a)
 
+private lemma K_d_zero_one : K.d 0 1 = nilpotent := by
+  change CochainComplex.of.d (fun _ : ℤ => V)
+    (fun i => if i = 0 then nilpotent else 0) 0 (0 + 1) = nilpotent
+  rw [CochainComplex.of_d]
+  rfl
+
+private lemma K_d_one_two : K.d 1 2 = 0 := by
+  change CochainComplex.of.d (fun _ : ℤ => V)
+    (fun i => if i = 0 then nilpotent else 0) 1 (1 + 1) = 0
+  rw [CochainComplex.of_d]
+  rfl
+
+private lemma nilpotent_value : nilpotent.hom a = b := rfl
+
+private lemma degreeTwoDetector_ι :
+    HomologicalComplex.ιTensorObj K K 1 1 2 (by norm_num) ≫ degreeTwoDetector =
+      productDetector := by
+  dsimp only [degreeTwoDetector]
+  rw [HomologicalComplex.ι_mapBifunctorDesc]
+  rfl
+
 private lemma oddDifferential :
     (HomologicalComplex.ιTensorObj K K 1 0 1 (by norm_num)) ≫ (K ⊗ K).d 1 2 =
       -((𝟙 V ⊗ₘ nilpotent) ≫
         HomologicalComplex.ιTensorObj K K 1 1 2 (by norm_num)) := by
   have h := HomologicalComplex.ι_tensorObj_d K K 1 0 1 (by norm_num)
-  simpa [K, CochainComplex.of_d, tensorHom_def, tensorHom_def', nilpotent] using h
+  rw [K_d_one_two, K_d_zero_one] at h
+  simp only [CategoryTheory.Functor.map_zero, NatTrans.app_zero, zero_comp, zero_add,
+    Int.negOnePow_one, Units.smul_def, Units.val_neg, Units.val_one, neg_one_smul] at h
+  simpa only [Preadditive.neg_comp, MonoidalCategory.id_tensorHom] using! h
 
 example : K.d 0 1 a = b := by
-  simp [K, CochainComplex.of_d, nilpotent, a, b]
+  rw [K_d_zero_one]
+  exact nilpotent_value
 
 example : K.d 0 1 a ≠ 0 := by
-  rw [show K.d 0 1 a = b by simp [K, CochainComplex.of_d, nilpotent, a, b]]
+  rw [K_d_zero_one]
   intro h
-  have hs := congrArg Prod.snd h
-  norm_num [b] at hs
+  have hs := congrArg (fun z : ℤ × ℤ => z.2) h
+  change (1 : ℤ) = 0 at hs
+  exact one_ne_zero hs
 
 example : (CochainComplex.binaryTensorPower (R := ℤ) 0).obj K =
     HomologicalComplex.tensorUnit (ModuleCat ℤ) (ComplexShape.up ℤ) := rfl
@@ -123,11 +149,19 @@ example :
         ((tensorPowAddIso K 1 1).hom ▷ tensorPowObj K 1) ≫ (α_ _ _ _).hom :=
   tensorPowAddIso_hom_assoc K 1 1 1
 
+private lemma pure_product :
+    productDetector.hom ((𝟙 V ⊗ₘ nilpotent).hom (a ⊗ₜ[ℤ] a)) = 1 := by
+  simp [productDetector, first, second, nilpotent, a, ModuleCat.hom_tensorHom,
+    TensorProduct.map_tmul, TensorProduct.lid_tmul]
+
 example : degreeTwoDetector ((K ⊗ K).d 1 2 oddInput) = -1 := by
-  have h := congrArg (fun f : K.X 1 ⊗ K.X 0 ⟶ ModuleCat.of ℤ ℤ =>
-    f (a ⊗ₜ[ℤ] a)) (congrArg (fun f => f ≫ degreeTwoDetector) oddDifferential)
-  simpa [oddInput, degreeTwoDetector, productDetector, first, second, nilpotent, a, b,
-    HomologicalComplex.ι_mapBifunctorDesc] using h
+  have h : (HomologicalComplex.ιTensorObj K K 1 0 1 (by norm_num) ≫
+      (K ⊗ K).d 1 2) ≫ degreeTwoDetector =
+        -((𝟙 V ⊗ₘ nilpotent) ≫ productDetector) := by
+    rw [oddDifferential, Preadditive.neg_comp, Category.assoc, degreeTwoDetector_ι]
+  have hv := congrArg (fun f : V ⊗ V ⟶ ModuleCat.of ℤ ℤ => f.hom (a ⊗ₜ[ℤ] a)) h
+  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_neg,
+    LinearMap.neg_apply, pure_product, oddInput] using! hv
 
 example : (-1 : ℤ) ≠ 1 := by norm_num
 
