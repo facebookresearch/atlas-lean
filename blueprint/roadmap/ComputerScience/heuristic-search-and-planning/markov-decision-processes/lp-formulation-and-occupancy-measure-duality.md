@@ -1,6 +1,6 @@
 # LP formulation and occupancy-measure duality
 
-Let $(S, A, P, r, \gamma)$ be a finite discounted MDP with $S$ and $A$ nonempty and $0 \le \gamma < 1$, and let $w : S \to \mathbb{R}$
+Let $(S, A, P, r, \gamma)$ be a finite discounted MDP: finite sets $S$ of states, which may be empty, and $A$ of actions, with $A$ nonempty; transition probabilities $P(s, a, s') \ge 0$ with $\sum_{s'} P(s, a, s') = 1$ for every $s$ and $a$; real rewards $r(s, a)$; and $0 \le \gamma < 1$. Let $V^*$ be its optimal value, and let $w : S \to \mathbb{R}$
 be a weighting with $w(s) > 0$ for every $s$. Consider the linear program
 
 $$\text{minimize } \sum_s w(s) V(s) \quad \text{subject to} \quad V(s) \ge r(s,a) + \gamma \sum_{s'} P(s, a, s')\, V(s') \text{ for all } s, a,$$
@@ -11,31 +11,15 @@ $$\text{maximize } \sum_{s,a} d(s,a)\, r(s,a) \quad \text{subject to} \quad d \g
 
 Then:
 
-1. the optimal value $V^*$ is the unique optimal solution of the primal;
-2. the dual feasible set is exactly the set of functions $d^\pi_w/(1-\gamma)$, where $d^\pi_w$ is the discounted
-   state-action occupancy of a stationary randomized policy $\pi$ from the initial weighting $w$, and
-   $\pi \mapsto d^\pi_w/(1-\gamma)$ is a bijection onto it, with inverse $\pi(s, a) = d(s,a) / \sum_{a'} d(s,a')$ (the
-   denominator is at least $w(s) > 0$);
-3. strong duality holds with the same scaling on both sides:
-   $\max_d \sum_{s,a} d(s,a) r(s,a) = \sum_s w(s) V^*(s)$.
-
-Every dual feasible $d$ has total mass $\sum_s w(s)/(1-\gamma)$. For a probability distribution $\mu = w/\sum_s w(s)$, the
-dual solutions for $w$ are $\sum_s w(s)$ times those for $\mu$, and both objectives scale by the same factor. Mixing
-scalings is wrong: with one state, one action, $r = 1$, $\gamma = 1/2$ and $w = 1$, the primal value is $2$, the dual
-value is $2$, and the normalized occupancy $(1-\gamma)d$ has value $1$.
-
-## Depends on
-
-- [Optimal value of a discounted Markov decision process](../value-iteration/optimal-value.md)
-- [Stochastic policy](../../machine-learning/reinforcement-learning/stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
-- [Discounted state-action occupancy of a row-stochastic policy](../../machine-learning/reinforcement-learning/stochastic-policies-and-discounted-occupancy/occupancy.md)
-
-## Proof depends on
-
-- [Bellman's operator is a contraction](../value-iteration/bellman-contracting.md)
-- [No stochastic policy beats the optimal value](../../machine-learning/reinforcement-learning/stochastic-policies-and-discounted-occupancy/stoch-value-le-optimal-value.md)
-- [A greedy policy for the optimal value is optimal](../value-iteration/policy-value-greedy.md)
-- [Total mass of the state-action occupancy of a row-stochastic policy](../../machine-learning/reinforcement-learning/stochastic-policies-and-discounted-occupancy/sum-occupancy.md)
+1. $V^*$ is feasible for the primal, and every other feasible $V$ has $\sum_s w(s) V^*(s) < \sum_s w(s) V(s)$, so $V^*$
+   is the unique optimal solution of the primal;
+2. the map $\pi \mapsto d^\pi_w/(1-\gamma)$ is a bijection from the stationary randomized policies, the matrices
+   $\pi(s, a) \ge 0$ with $\sum_a \pi(s, a) = 1$ for every $s$, onto the dual feasible set, where $d^\pi_w$ is the
+   [discounted state-action occupancy](../../machine-learning/reinforcement-learning/stochastic-policies-and-discounted-occupancy/occupancy.md)
+   of $\pi$ from the initial weighting $w$; every dual feasible $d$ has $\sum_{a} d(s, a) \ge w(s) > 0$ for every $s$,
+   and the inverse map sends $d$ to the policy $\pi(s, a) = d(s,a) / \sum_{a'} d(s,a')$;
+3. the dual objective attains its maximum over the dual feasible set, and that maximum is $\sum_s w(s) V^*(s)$:
+   strong duality holds with the same scaling on both sides.
 
 ## Sources
 
