@@ -181,7 +181,7 @@ private theorem clusters_triple' (t : ℝ) :
 
 -- On the three-species tree `((0, 1), 2)` with one lineage per species, the gene tree
 -- `((0, 1), 2)` has two histories (the cherry on the branch `{0, 1}` or on the root branch), and
--- Degnan and Salter's sum is `(1 - e^{-t}) + e^{-t} / 3`, the matching probability
+-- the coalescent-history sum is `(1 - e^{-t}) + e^{-t} / 3`, the matching probability
 -- `geneTreeProb_triple_matching`.
 def tripleG : PlaneTree (Fin 3) := .node (.node (.leaf 0) (.leaf 1)) (.leaf 2)
 
@@ -209,7 +209,7 @@ example (t : ℝ) (leafLength : Fin 3 → ℝ) :
   ring
 
 -- The discordant gene tree `((0, 2), 1)` has one history, both coalescences on the root branch,
--- and Degnan and Salter's sum is `e^{-t} / 3`, as `geneTreeProb_triple_cherry_02`.
+-- and the coalescent-history sum is `e^{-t} / 3`, as `geneTreeProb_triple_cherry_02`.
 def tripleG₀₂ : PlaneTree (Fin 3) := .node (.node (.leaf 0) (.leaf 2)) (.leaf 1)
 
 private theorem histories_triple₀₂ (t : ℝ) :
@@ -262,7 +262,7 @@ example (t : ℝ) : History.node {0, 1} (.leaf 0) (.leaf 1) ∈
   rw [histories_unsampled, h]
   decide
 
--- Degnan and Salter's sum is `(1 - e^{-t}) + e^{-t} = 1`: the branch `{2}`, which no lineage
+-- The coalescent-history sum is `(1 - e^{-t}) + e^{-t} = 1`: the branch `{2}`, which no lineage
 -- enters, contributes `p₀₀ = 1` (Tavaré's closed form would give `tavareProb 0 0 = -1`).
 example (t : ℝ) (leafLength : Fin 3 → ℝ) :
     ∑ h ∈ histories (triple t) unsampledPop unsampledG,
@@ -346,5 +346,17 @@ example : (compactHistories (triple 0) unsampledPop unsampledG).card = 2 ∧
   have h₁ : Multiset.card unsampledG.leaves = 2 := by decide
   have h₂ : (triple 0).clusters.card = 5 := by decide
   rwa [h₁, h₂] at h
+
+/-! ### Counts off the branches -/
+
+-- `restrictedCoeff` reads its counts on every set of species: on the one-leaf species tree with
+-- one sampled lineage, the zero counts give `1` on the leaf branch, while counts that are zero
+-- on the branch `{0}` but `1` on the empty set, which is not a branch, give `0`.
+example : restrictedCoeff (.leaf 0 : SpeciesTree 1) id (.leaf 0) {0} 0 = 1 := by
+  simp (config := { decide := true }) [restrictedCoeff]
+
+example : restrictedCoeff (.leaf 0 : SpeciesTree 1) id (.leaf 0) {0}
+    (fun x => if x = ∅ then 1 else 0) = 0 :=
+  restrictedCoeff_eq_zero_of_notMem_clusters (x := ∅) _ _ (by decide) (by simp)
 
 end CompactCoalescentHistoriesTest
