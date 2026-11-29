@@ -57,12 +57,16 @@ does not depend. Densities, the likelihood and the normalizing constant take val
 * `powerPosterior_zero`: for `ξ = 0` and a prior with `∫ π₀ dν = 1`, the power posterior is the
   prior density.
 * `powerPosterior_one`: for `ξ = 1` it is the quotient `p(X | θ) π₀(θ) / Z(X)` of the standard
-  posterior (Eq. 6), for every `X`. For `0 < Z(X) < ∞`, with `par` and `π₀` measurable, this is
-  the usual posterior density; otherwise it is only that quotient, with the conventions of
-  `[0, ∞]`. `withDensity_powerPosterior_one` identifies the measure it defines with
-  the Bayes posterior of the model (`Cslib.MachineLearning.Bayesian.bayesPosterior`), with that
-  definition's conventions, and `posterior_eq_withDensity_powerPosterior_one` with Mathlib's
-  posterior kernel at every `X` of nonzero evidence.
+  posterior (Eq. 6), for every `X`. Together with the results above, for `0 < Z(X) < ∞` and
+  measurable `par` and `π₀` this quotient is the usual posterior density; otherwise it is only
+  that quotient, with the conventions of `[0, ∞]`. For measurable `par` and `π₀`,
+  `withDensity_powerPosterior_one` identifies the measure it defines with the Bayes posterior of
+  the model (`Cslib.MachineLearning.Bayesian.bayesPosterior`), with that definition's conventions,
+  for every `X`. At zero evidence that Bayes posterior is the zero measure, since the
+  likelihood-weighted prior it rescales has total mass equal to the evidence, and so then is the
+  power posterior's measure, although the quotient itself can be infinite on a null set.
+  `posterior_eq_withDensity_powerPosterior_one` identifies it with Mathlib's posterior kernel at
+  every `X` of nonzero evidence.
 * `log_powerPosterior`: the log density (Eq. 8), in `[-∞, ∞]`, with constant `-log Z_ξ(X)`.
 
 Out of scope: the paper's prior (Eqs. 3–5), its MCMC sampler and its simulation-based choice of
@@ -302,13 +306,12 @@ $$\pi_\xi(\theta \mid X) = \frac{p(X \mid \theta)^\xi \, \pi_0(\theta)}{Z_\xi(X)
   Z_\xi(X) = \int_\Theta p(X \mid \theta')^\xi \, \pi_0(\theta') \, d\nu(\theta'),$$
 where $p(X \mid \theta) = \prod_{j \in J} \prod_{i \in I}
 \mathrm{Poisson}(X_{ji} \mid \sum_{k \in K} L_{jk} R_{ki})$ is the Poisson NMF likelihood of
-$\mathrm{par}(\theta)$ and $0^0 = 1$. When $\mathrm{par}$ and $\pi_0$ are measurable and
-$0 < Z_\xi(X) < \infty$, it is a probability density with respect to $\nu$: a measurable function
-with integral $1$. For arbitrary $\mathrm{par}$ and $\pi_0$ the integrals are lower Lebesgue
-integrals; when $0 < Z_\xi(X) < \infty$ the lower integral of $\pi_\xi(\cdot \mid X)$ is still
-$1$, but $\pi_\xi(\cdot \mid X)$ need not be measurable. The quotient is taken in
-$[0, \infty]$, so outside $0 < Z_\xi(X) < \infty$ its values are conventions: $a / 0 = \infty$
-for $a \ne 0$, $0 / 0 = 0$ and $a / \infty = 0$. -/
+$\mathrm{par}(\theta)$ and $0^0 = 1$. The integral is the Lebesgue integral of a
+$[0, \infty]$-valued function, the lower integral when the integrand is not measurable, and the
+quotient is taken in $[0, \infty]$, so outside $0 < Z_\xi(X) < \infty$ its values are
+conventions: $a / 0 = \infty$ for $a \ne 0$, $0 / 0 = 0$ and $a / \infty = 0$. The definition
+gives only this quotient; whether $\pi_\xi(\cdot \mid X)$ is measurable and integrates to one
+is not part of it. -/
 noncomputable def powerPosterior (ν : Measure Θ) (π₀ : Θ → ℝ≥0∞) (par : Θ → Params J K I)
     (X : J → I → ℕ) (ξ : unitInterval) (θ : Θ) : ℝ≥0∞ :=
   likelihood X (par θ) ^ (ξ : ℝ) * π₀ θ / normConst ν π₀ par X ξ
@@ -335,8 +338,9 @@ matrix $X$ and a power $\xi \in [0, 1]$ whose normalizing constant satisfies
 $0 < Z_\xi(X) < \infty$, the power posterior integrates to one:
 $\int_\Theta \pi_\xi(\theta \mid X) \, d\nu(\theta) = 1$, where the integrals, here and in
 $Z_\xi(X)$, are Lebesgue integrals of $[0, \infty]$-valued functions, lower integrals for
-non-measurable ones. This makes $\pi_\xi(\cdot \mid X)$ a probability density only when it is
-measurable, as it is when the prior density and the map to the parameters are measurable. -/
+non-measurable ones. This theorem proves only this integral identity, for an arbitrary map to
+the parameters; it does not assert that $\pi_\xi(\cdot \mid X)$ is measurable, so it does not by
+itself make $\pi_\xi(\cdot \mid X)$ a probability density. -/
 theorem lintegral_powerPosterior (h0 : normConst ν π₀ par X ξ ≠ 0)
     (htop : normConst ν π₀ par X ξ ≠ ∞) :
     ∫⁻ θ, powerPosterior ν π₀ par X ξ θ ∂ν = 1 := by
@@ -376,11 +380,10 @@ count matrix $X$, the power posterior with power $\xi = 1$ is the quotient of th
 posterior,
 $$\pi_{\xi = 1}(\theta \mid X) = \frac{p(X \mid \theta) \, \pi_0(\theta)}{Z(X)}, \qquad
   Z(X) = \int_\Theta p(X \mid \theta') \, \pi_0(\theta') \, d\nu(\theta'),$$
-with $p(X \mid \theta)$ the Poisson NMF likelihood and the quotient taken in $[0, \infty]$. For
-$0 < Z(X) < \infty$, with a measurable prior density and a measurable map to the parameters, this
-is the usual posterior density; otherwise the identity is one of quotients with the conventions of
-$[0, \infty]$ ($a / 0 = \infty$ for $a \ne 0$, $0 / 0 = 0$, $a / \infty = 0$), and the quotient
-need not be a posterior density. -/
+with $p(X \mid \theta)$ the Poisson NMF likelihood and the quotient taken in $[0, \infty]$
+($a / 0 = \infty$ for $a \ne 0$, $0 / 0 = 0$, $a / \infty = 0$). This theorem proves only this
+identity of functions, for every $X$, zero evidence $Z(X) = 0$ included; it does not assert that
+the quotient is a posterior density. -/
 theorem powerPosterior_one (ν : Measure Θ) (π₀ : Θ → ℝ≥0∞) (par : Θ → Params J K I)
     (X : J → I → ℕ) :
     powerPosterior ν π₀ par X 1 =
@@ -413,8 +416,8 @@ $\pi_{\xi = 1}(\cdot \mid X)$ with respect to $\nu$, the power posterior with po
 Bayes posterior after observing $X$ for the prior $\pi_0 \nu$ and the
 likelihood kernel $\theta \mapsto P_{\mathrm{par}(\theta)}$, the Poisson NMF model: the prior
 reweighted by $\theta \mapsto P_{\mathrm{par}(\theta)}(\{X\})$ and divided by the evidence of
-$X$, the inverse taken in $[0, \infty]$. When the evidence of $X$ is zero, both sides are the zero
-measure. -/
+$X$, the inverse taken in $[0, \infty]$. This theorem proves only this equality of measures, for
+every $X$, zero evidence included. -/
 theorem withDensity_powerPosterior_one (hpar : Measurable par) (hπ₀ : Measurable π₀) :
     ν.withDensity (powerPosterior ν π₀ par X 1) =
       MachineLearning.Bayesian.bayesPosterior (modelKernel.comap par hpar)
