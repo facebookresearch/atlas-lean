@@ -404,7 +404,7 @@ private lemma pairing_five :
       (sourceFive.f p ⊗ₘ 𝟙 (source.X q)) ≫
         ιTensorObj source source p q 2 h := by
     simpa only [HomologicalComplex.tensorHom, HomologicalComplex.ιTensorObj,
-      HomologicalComplex.id_f, CategoryTheory.MonoidalCategory.tensorHom_def_assoc] using
+      HomologicalComplex.id_f, CategoryTheory.MonoidalCategory.tensorHom_def_assoc] using!
       HomologicalComplex.ι_mapBifunctorMap sourceFive (𝟙 source)
         (CategoryTheory.MonoidalCategory.curriedTensor C) shape p q 2 h
   rw [← Category.assoc, hι, Category.assoc]
