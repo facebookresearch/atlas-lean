@@ -157,8 +157,9 @@ private theorem kernel_eq_mellinInv (d M σ x : ℝ) :
   simp only [smul_eq_mul]
   ring
 
--- `d^{s-1/2} M^{s+1/2} x^{-s} = d^{-1/2} M^{1/2} (x/(dM))^{-s}` for positive reals.
-private theorem cpow_split {d M x : ℝ} (hd : 0 < d) (hM : 0 < M) (hx : 0 ≤ x) (s : ℂ) :
+-- `d^{s-1/2} M^{s+1/2} x^{-s} = d^{-1/2} M^{1/2} (x/(dM))^{-s}` for positive reals; public for
+-- the comparisons of (3.4.3).
+theorem cpow_split {d M x : ℝ} (hd : 0 < d) (hM : 0 < M) (hx : 0 ≤ x) (s : ℂ) :
     (d : ℂ) ^ (s - 1 / 2) * (M : ℂ) ^ (s + 1 / 2) * (x : ℂ) ^ (-s) =
       ((d ^ (-(1 / 2 : ℝ)) * M ^ (1 / 2 : ℝ) : ℝ) : ℂ) * ((x * (d * M)⁻¹ : ℝ) : ℂ) ^ (-s) := by
   have hd0 : (d : ℂ) ≠ 0 := ofReal_ne_zero.2 hd.ne'
