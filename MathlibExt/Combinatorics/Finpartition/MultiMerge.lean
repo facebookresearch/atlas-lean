@@ -32,8 +32,8 @@ parts leaves `b + 1 - k` parts. Merging two parts is `Finpartition.IsPairMerge`
 * `Finpartition.le_mergeParts`: merging coarsens the partition.
 * `Finpartition.mergeParts_sdiff`: for `2 ≤ #K`, the union of `K` is the only new part.
 * `Finpartition.card_mergeParts`: merging `k ≥ 2` of `b` parts leaves `b + 1 - k` parts.
-* `Finpartition.subset_sup_iff_mem`: a part lies in the union of `K` only if it belongs to `K`,
-  so `K` is recovered from the merger.
+* `Finpartition.subset_sup_iff_mem`: a part lies in the union of `K` only if it belongs to `K`;
+  with `Finpartition.mergeParts_sdiff`, `K` is recovered from the merger when `2 ≤ #K`.
 * `Finpartition.eq_mergeParts`: a coarsening with exactly one new part `C` merges the parts
   inside `C`, at least two of them.
 -/
@@ -48,8 +48,9 @@ variable {α : Type*} [DecidableEq α] {s : Finset α}
 
 /-- **Merging a set of blocks into one.** For a nonempty set `K` of parts of the partition `P`,
 the partition whose parts are the union `K.sup id` of the parts in `K` and the parts of `P` not in
-`K`. It coarsens `P` (`le_mergeParts`). For `2 ≤ #K`, `K.sup id` is its only part that is not a
-part of `P` (`mergeParts_sdiff`) and it has `#P.parts + 1 - #K` parts (`card_mergeParts`); every
+`K`. Its properties are separate results, not part of the definition: it coarsens `P`
+(`le_mergeParts`); for `2 ≤ #K`, `K.sup id` is its only part that is not a part of `P`
+(`mergeParts_sdiff`) and it has `#P.parts + 1 - #K` parts (`card_mergeParts`); and every
 partition that coarsens `P` and has exactly one part that is not a part of `P` is of this form
 (`eq_mergeParts`). -/
 def mergeParts (P : Finpartition s) (K : Finset (Finset α)) (hK : K ⊆ P.parts)
@@ -71,8 +72,9 @@ def mergeParts (P : Finpartition s) (K : Finset (Finset α)) (hK : K ⊆ P.parts
     exact P.bot_notMem (mem_sdiff.1 h).1
 
 /-- A part of `P` lies in the union of a set `K` of parts of `P` if and only if it belongs to
-`K`. So the merged set `K` is recovered from its union, and, for `2 ≤ #K`, `mergeParts P K`
-determines `K`. -/
+`K`. As a consequence, not stated here, `K` is recovered from its union `K.sup id`; for `2 ≤ #K`
+that union is the only part of `mergeParts P K` that is not a part of `P` (`mergeParts_sdiff`),
+so `mergeParts P K` determines `K`. -/
 theorem subset_sup_iff_mem {P : Finpartition s} {K : Finset (Finset α)} (hK : K ⊆ P.parts)
     {A : Finset α} (hA : A ∈ P.parts) : A ⊆ K.sup id ↔ A ∈ K := by
   refine ⟨fun h => by_contra fun hAK => P.ne_bot hA ?_, fun h => le_sup (f := id) h⟩

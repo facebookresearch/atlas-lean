@@ -94,8 +94,7 @@ open KingmanBlockCounting
 /-- The set partitions of a sample of `n` labeled genes `{0, …, n - 1}`. -/
 abbrev SamplePartition (n : ℕ) : Type := Finpartition (univ : Finset (Fin n))
 
-/-- The set partitions of a sample carry the discrete σ-algebra, so that partition-valued
-processes, such as the path process of a coalescent, are random variables. -/
+/-- The set partitions of a sample carry the discrete σ-algebra. -/
 instance (n : ℕ) : MeasurableSpace (SamplePartition n) := ⊤
 
 instance (n : ℕ) : DiscreteMeasurableSpace (SamplePartition n) := ⟨fun _ => trivial⟩
