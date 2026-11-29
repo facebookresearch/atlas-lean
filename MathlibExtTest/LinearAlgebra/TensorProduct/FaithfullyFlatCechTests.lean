@@ -64,8 +64,7 @@ private lemma overlap_tmul (b c : B) (x : M) :
 
 private lemma overlap_difference (b : B) (x : M) :
     overlap (δ (b ⊗ₜ[ℤ] x)) = (b.1 - b.2) • x := by
-  rw [TensorProduct.cechDifference_tmul, map_sub]
-  simp only [overlap_tmul]
+  erw [TensorProduct.cechDifference_tmul, map_sub, overlap_tmul, overlap_tmul]
   change b.1 • ((1 : ℤ) • x) - (1 : ℤ) • (b.2 • x) = (b.1 - b.2) • x
   simp only [one_smul, sub_smul]
 
@@ -101,11 +100,8 @@ private lemma negative_contraction :
   have h := LinearMap.congr_fun
     (TensorProduct.cechScalarAction_comp_lTensor_difference ℤ B M)
     (e₁ ⊗ₜ[ℤ] (e₂ ⊗ₜ[ℤ] m))
-  change TensorProduct.cechScalarAction ℤ B (B ⊗[ℤ] M)
-      (δ.lTensor B (e₁ ⊗ₜ[ℤ] (e₂ ⊗ₜ[ℤ] m))) =
-    η.lTensor B (TensorProduct.cechScalarAction ℤ B M
-      (e₁ ⊗ₜ[ℤ] (e₂ ⊗ₜ[ℤ] m))) - (e₁ ⊗ₜ[ℤ] (e₂ ⊗ₜ[ℤ] m)) at h
-  rw [disjoint_contraction, map_zero, zero_sub] at h
+  dsimp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.id_apply] at h
+  erw [disjoint_contraction, map_zero, zero_sub] at h
   exact h
 
 private abbrev coefficientMap : M →ₗ[ℤ] M :=
@@ -139,12 +135,12 @@ example : η m ≠ 0 := by
   exact (TensorProduct.cechUnit_injective ℤ B M) (h.trans (map_zero η).symm)
 
 example : (first (η m)).down = (1 : ZMod 6) := by
-  simpa only [η, TensorProduct.cechUnit, TensorProduct.mk_apply, one_smul] using
-    (congrArg ULift.down (first_tmul (1 : B) m))
+  exact (congrArg ULift.down (first_tmul (1 : B) m)).trans
+    (congrArg ULift.down (one_smul ℤ m))
 
 example : (second (η m)).down = (1 : ZMod 6) := by
-  simpa only [η, TensorProduct.cechUnit, TensorProduct.mk_apply, one_smul] using
-    (congrArg ULift.down (second_tmul (1 : B) m))
+  exact (congrArg ULift.down (second_tmul (1 : B) m)).trans
+    (congrArg ULift.down (one_smul ℤ m))
 
 example : (overlap (δ (e₁ ⊗ₜ[ℤ] m))).down = (1 : ZMod 6) := overlap_first
 
@@ -153,7 +149,7 @@ example : (overlap (δ (e₂ ⊗ₜ[ℤ] m))).down = (5 : ZMod 6) := overlap_sec
 example : δ (e₁ ⊗ₜ[ℤ] m) ≠ 0 := by
   intro h
   have hv := congrArg (fun z => (overlap z).down) h
-  rw [overlap_first, map_zero] at hv
+  erw [overlap_first, map_zero] at hv
   exact (by decide : (1 : ZMod 6) ≠ 0) hv
 
 example : δ ((e₁ ⊗ₜ[ℤ] m) + (e₂ ⊗ₜ[ℤ] m)) = 0 := by
@@ -166,7 +162,9 @@ example : TensorProduct.cechScalarAction ℤ B M (e₁ ⊗ₜ[ℤ] (e₂ ⊗ₜ[
 
 example : TensorProduct.cechScalarAction ℤ B M (e₁ ⊗ₜ[ℤ] (e₁ ⊗ₜ[ℤ] m)) =
     e₁ ⊗ₜ[ℤ] m := by
-  simpa only [e₁] using (TensorProduct.cechScalarAction_tmul ℤ B M e₁ e₁ m)
+  have h : e₁ * e₁ = e₁ := rfl
+  exact (TensorProduct.cechScalarAction_tmul ℤ B M e₁ e₁ m).trans
+    (congrArg (fun b : B => b ⊗ₜ[ℤ] m) h)
 
 example : (overlap (TensorProduct.cechScalarAction ℤ B (B ⊗[ℤ] M)
     (δ.lTensor B (e₁ ⊗ₜ[ℤ] (e₂ ⊗ₜ[ℤ] m))))).down = (5 : ZMod 6) := by
@@ -182,7 +180,8 @@ example : TensorProduct.map (LinearMap.id : B →ₗ[ℤ] B) coefficientMap (η 
 example : (first (η (coefficientMap m))).down = (2 : ZMod 6) := by
   calc
     (first (η (coefficientMap m))).down = (coefficientMap m).down := by
-      simp only [η, TensorProduct.cechUnit, TensorProduct.mk_apply, first_tmul, one_smul]
+      exact (congrArg ULift.down (first_tmul (1 : B) (coefficientMap m))).trans
+        (congrArg ULift.down (one_smul ℤ (coefficientMap m)))
     _ = 2 := by decide
 
 example : (coefficientMap.lTensor B).lTensor B (δ (e₁ ⊗ₜ[ℤ] m)) =
