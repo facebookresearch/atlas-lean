@@ -14,7 +14,7 @@ public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Filter.Extr
 import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.Tactic.Linarith
+import MathlibExt.Geometry.LinearProgrammingHalfspace
 
 /-!
 # A violated constraint contains the new optimum
@@ -83,40 +83,18 @@ theorem dot_product_eq_of_violated_constraint {d n : ℕ}
   obtain ⟨_, _, hunique⟩ := (hprogram _ hfirst).2.1 ⟨old, hold⟩
   obtain ⟨new, ⟨hnew, hnewMax⟩, hnewUnique⟩ :=
     (hprogram _ (hfirst.trans Iio_subset_Iic_self)).2.1 hfeas
-  have hnew_le : A i ⬝ᵥ new ≤ b i := mem_iInter₂.1 hnew i (mem_Iic.mpr le_rfl)
-  refine ⟨new, hnew, hnewMax, le_antisymm hnew_le ?_, fun x hx hmax => hnewUnique x ⟨hx, hmax⟩⟩
-  by_contra hnle
-  have hslack : A i ⬝ᵥ new < b i := lt_of_not_ge hnle
-  have hbetter : c ⬝ᵥ new < c ⬝ᵥ old := by
-    refine lt_of_le_of_ne (isMaxOn_iff.mp holdMax _ (hsub hnew)) fun heq => ?_
-    have hmax : IsMaxOn (dotProduct c) (P (Iio i)) new := isMaxOn_iff.2 fun x hx => by
-      rw [heq]
-      exact isMaxOn_iff.mp holdMax x hx
-    have he : new = old :=
-      (hunique new ⟨hsub hnew, hmax⟩).trans (hunique old ⟨hold, holdMax⟩).symm
-    exact hviol.not_ge (he ▸ hnew_le)
+  have hregion : P (Iic i) = P (Iio i) ∩ {x | A i ⬝ᵥ x ≤ b i} := by
+    ext x
+    refine ⟨fun hx => ⟨hsub hx, mem_iInter₂.1 hx i (mem_Iic.mpr le_rfl)⟩, fun hx => ?_⟩
+    refine mem_iInter₂.2 fun j hj => ?_
+    rcases lt_or_eq_of_le (mem_Iic.mp hj) with hlt | rfl
+    · exact mem_iInter₂.1 hx.1 j hlt
+    · exact hx.2
   have hconv : Convex ℝ (P (Iio i)) := convex_iInter₂ fun j _ =>
     (convex_Iic (𝕜 := ℝ) (b j)).linear_preimage (dotProductBilin ℝ ℝ (A j))
-  have hden : 0 < A i ⬝ᵥ old - A i ⬝ᵥ new := sub_pos.mpr (hslack.trans hviol)
-  let t := (b i - A i ⬝ᵥ new) / (A i ⬝ᵥ old - A i ⬝ᵥ new)
-  have ht : 0 < t := div_pos (sub_pos.mpr hslack) hden
-  have ht1 : t ≤ 1 := (div_le_one₀ hden).2 (sub_le_sub_right hviol.le _)
-  let w := t • old + (1 - t) • new
-  have hw : w ∈ P (Iio i) := hconv hold (hsub hnew) ht.le (sub_nonneg.mpr ht1) (by simp)
-  have hline (a : Fin d → ℝ) : a ⬝ᵥ w = t * (a ⬝ᵥ old) + (1 - t) * (a ⬝ᵥ new) := by
-    simp only [w, dotProduct_add, dotProduct_smul, smul_eq_mul]
-  have hface : A i ⬝ᵥ w = b i := by
-    have ht_mul : t * (A i ⬝ᵥ old - A i ⬝ᵥ new) = b i - A i ⬝ᵥ new :=
-      div_mul_cancel₀ _ hden.ne'
-    rw [hline]
-    linarith only [ht_mul]
-  have hw' : w ∈ P (Iic i) := mem_iInter₂.2 fun j hj => by
-    rcases lt_or_eq_of_le (mem_Iic.mp hj) with hlt | rfl
-    · exact mem_iInter₂.1 hw j hlt
-    · exact hface.le
-  have hgain : c ⬝ᵥ new < c ⬝ᵥ w := by
-    rw [hline]
-    linarith only [mul_pos ht (sub_pos.mpr hbetter)]
-  exact (isMaxOn_iff.mp hnewMax _ hw').not_gt hgain
+  have hboundary := dot_product_eq_of_isMaxOn_inter_halfspace hconv c (A i) hold holdMax
+    (fun x hx hm => (hunique x ⟨hx, hm⟩).trans (hunique old ⟨hold, holdMax⟩).symm) hviol
+    (hregion ▸ hnew) (hregion ▸ hnewMax)
+  exact ⟨new, hnew, hnewMax, hboundary, fun x hx hmax => hnewUnique x ⟨hx, hmax⟩⟩
 
 end MathlibExt.Geometry.LinearProgramming
