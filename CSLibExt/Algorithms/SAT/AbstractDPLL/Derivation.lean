@@ -199,8 +199,8 @@ private theorem entails_decisionClause {trail : Trail} {formula : Finset CNFClau
 any of the three rule sets reaches an active state with a false current clause. If its trail
 splits at the last decision, then a step keeps the earlier prefix, drops that decision and the
 following nondecisions, and appends the complement of the decision as a nondecision. The
-clause set is unchanged. The negated decisions give an entailed reason, and the variable of
-the last decision is fresh on the prefix, by invariants of the derivation.
+clause set is unchanged. The proof uses entailment of the negated decisions and freshness on
+the prefix; the theorem states only the resulting transition.
 
 Source: Nieuwenhuis, Oliveras, and Tinelli, §2.4 and the proofs of Lemmas 2.7 and 2.8. -/
 theorem Reachable.backtrack {rules : RuleSet} {initial formula : Finset CNFClause}
