@@ -105,10 +105,14 @@ Taking spectra of the inverse field-spectrum residue isomorphism gives the canon
 the residue-field spectrum to `Spec k`. -/
 theorem fieldSpecResidueIso_inv_map (k : Type u) [Field k] (x : Spec (.of k)) :
     Spec.map (Spec.residueFieldIsoOfField x).inv = (Spec (.of k)).fromSpecResidueField x := by
+  haveI : x.asIdeal.IsPrime := x.isPrime
+  have hm :
+      ((Ideal.algEquivResidueFieldOfField x.asIdeal).symm.toRingEquiv.toCommRingCatIso).inv =
+        CommRingCat.ofHom (algebraMap k x.asIdeal.ResidueField) := by
+    ext a
+    simp [Ideal.algEquivResidueFieldOfField_apply]
   rw [Spec.residueFieldIsoOfField_eq]
-  rw [Iso.trans_inv, Spec.map_comp]
-  change Spec.map (Spec.residueFieldIso (.of k) x).inv ≫
-      Spec.map (CommRingCat.ofHom (algebraMap k x.asIdeal.ResidueField)) = _
+  rw [Iso.trans_inv, Spec.map_comp, hm]
   exact Spec.map_residueFieldIso_inv_eq_fromSpecResidueField (.of k) x
 
 /-- Canonical closure algebra map gives the canonical geometric morphism.
