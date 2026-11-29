@@ -217,7 +217,7 @@ theorem left_unitality_inv (C : LiftedUnitChain R) :
       ιTensorObj (toNative.obj (𝟙_ (LiftedUnitChain R))) (toNative.obj C)
         0 n n (zero_add n) ≫
           (HomologicalComplex.tensorHom (unitIso (R := R)).inv (𝟙 (toNative.obj C))).f n =
-      ((unitIso (R := R)).inv.f 0 ⊗ₘ (𝟙 (toNative.obj C)).f n) ≫
+      ((unitIso (R := R)).inv.f 0 ⊗ₘ 𝟙 ((toNative.obj C).X n)) ≫
         ιTensorObj (𝟙_ (ChainComplex (ModuleCat.{u} R) ℕ)) (toNative.obj C)
           0 n n (zero_add n) := by
     simpa only [tensorHom_def] using HomologicalComplex.ι_mapBifunctorMap
@@ -270,7 +270,7 @@ theorem right_unitality_inv (C : LiftedUnitChain R) :
       ιTensorObj (toNative.obj C) (toNative.obj (𝟙_ (LiftedUnitChain R)))
         n 0 n (add_zero n) ≫
           (HomologicalComplex.tensorHom (𝟙 (toNative.obj C)) (unitIso (R := R)).inv).f n =
-      ((𝟙 (toNative.obj C)).f n ⊗ₘ (unitIso (R := R)).inv.f 0) ≫
+      (𝟙 ((toNative.obj C).X n) ⊗ₘ (unitIso (R := R)).inv.f 0) ≫
         ιTensorObj (toNative.obj C) (𝟙_ (ChainComplex (ModuleCat.{u} R) ℕ))
           n 0 n (add_zero n) := by
     simpa only [tensorHom_def] using HomologicalComplex.ι_mapBifunctorMap
