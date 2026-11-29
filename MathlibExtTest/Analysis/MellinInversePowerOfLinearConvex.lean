@@ -11,7 +11,7 @@ module
 public import MathlibExt.Analysis.MellinInversePowerOfLinearConvex
 
 /-!
-# The inverse Mellin transform of `(s - a)^{-m}` is nonnegative, decreasing and convex: API checks
+# Inverse Mellin transform of `(s - a)^{-m}`, nonnegative and for `a ≥ 0` decreasing, convex: tests
 
 Instances with `m = 2`, `a = 0`, `σ = 1`, where `I(x) = max(-log x, 0)`, and with `a = -1`, where
 only nonnegativity is asserted.
