@@ -20,11 +20,11 @@ example (τ : Matrix (Fin g) (Fin g) ℂ) (r : ℕ) [NeZero r] : Siegel.torsionP
   ext i
   simp [Siegel.torsionPoint, mulVec, dotProduct]
 
--- For `g = 0`, David's constant is `1`.
+-- For `g = 0`, the constant `c_D(g)` is `1`.
 example : Siegel.davidThetaConst 0 = 1 := by
   simp [Siegel.davidThetaConst]
 
--- David's constant is the constant of `Siegel.thetaNorm_sq_le_pow_mul_det_rpow`.
+-- `c_D(g)` is the constant of `Siegel.thetaNorm_sq_le_pow_mul_det_rpow`.
 example {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ Siegel.fundamentalDomain g) (z : Fin g → ℂ) :
     Siegel.thetaNorm τ z ^ 2 ≤ Siegel.davidThetaConst g * (τ.map im).det ^ (1 / 2 : ℝ) :=
   Siegel.thetaNorm_sq_le_pow_mul_det_rpow hτ z
