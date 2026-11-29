@@ -202,8 +202,8 @@ private theorem trace_hasSum (lo hi : ℝ) {s t : ℝ≥0} (hst : s ≤ t) (j i 
     simpa only [heq] using h₁₀.sub h₄
   · simp [trace]
 
-private theorem validTrace : IsTotallyAsynchronousRun id univ update trace writes := by
-  apply isTotallyAsynchronousRun_iff.mpr
+private theorem validTrace : IsAbsolutelySummableAsynchronousRun id univ update trace writes := by
+  apply isAbsolutelySummableAsynchronousRun_iff.mpr
   refine ⟨writes_pos, writes_separated, ?_, ?_, ?_, ?_, ?_⟩
   · intro j m h p hp q hq
     fin_cases j <;> fin_cases m
@@ -287,17 +287,17 @@ example : trace 9 1 0 = ⊥ ∧ trace 9 0 0 = ⊤ ∧ trace 10 1 0 = ⊤ := by
   norm_num [trace]
 
 -- No-dropout requires activity on every link, not just perpetual local computation.
-example : ¬ IsTotallyAsynchronousRun id univ update trace
+example : ¬ IsAbsolutelySummableAsynchronousRun id univ update trace
     (fun j m ↦ if j = 1 ∧ m = 0 then ∅ else writes j m) := by
   intro h
   obtain ⟨t, ht, _⟩ := h.update_times_unbounded 1 0 0
   simp at ht
 
 -- Moving the change at time 2 earlier would write a remote buffer without any arrival.
-example : ¬ IsTotallyAsynchronousRun id univ update
+example : ¬ IsAbsolutelySummableAsynchronousRun id univ update
     (fun t j i ↦ if t = 1 ∧ j = 0 ∧ i = 1 then ⊤ else trace t j i) writes := by
   intro h
-  obtain ⟨_, _, _, _, _, hstable, _⟩ := isTotallyAsynchronousRun_iff.mp h
+  obtain ⟨_, _, _, _, _, hstable, _⟩ := isAbsolutelySummableAsynchronousRun_iff.mp h
   have hgap : Disjoint (Ioc (0 : ℝ≥0) 1) (Prod.snd '' writes 0 1) := by
     rw [Set.disjoint_left]
     rintro _ hu ⟨p, ⟨k, rfl⟩, rfl⟩
@@ -309,19 +309,19 @@ example : ¬ IsTotallyAsynchronousRun id univ update
 
 -- A different mapping cannot declare the first computation's output to be the new remote
 -- estimate. The computation takes its snapshot at time 1, not at time 3.
-example : ¬ IsTotallyAsynchronousRun id univ
+example : ¬ IsAbsolutelySummableAsynchronousRun id univ
     (fun _ ↦ ⟨fun _ ↦ (⊤ : EReal), mem_univ _⟩) trace writes := by
   intro h
-  obtain ⟨_, _, _, hcompute, _, _, _⟩ := isTotallyAsynchronousRun_iff.mp h
+  obtain ⟨_, _, _, hcompute, _, _, _⟩ := isAbsolutelySummableAsynchronousRun_iff.mp h
   obtain ⟨_, heq⟩ := hcompute 0 1 3 (show (1, 3) ∈ writes 0 0 from ⟨0, by norm_num⟩)
   have hbad := heq 0 rfl
   norm_num [trace] at hbad
 
 -- A receiver cannot keep its initial value when a completed transmission delivers another.
-example : ¬ IsTotallyAsynchronousRun id univ update
+example : ¬ IsAbsolutelySummableAsynchronousRun id univ update
     (fun t j i ↦ if j = 1 ∧ i = 0 then ⊤ else trace t j i) writes := by
   intro h
-  obtain ⟨_, _, _, _, hreceive, _, _⟩ := isTotallyAsynchronousRun_iff.mp h
+  obtain ⟨_, _, _, _, hreceive, _, _⟩ := isAbsolutelySummableAsynchronousRun_iff.mp h
   have hbad := hreceive 1 0 3 4 (by decide) (show (3, 4) ∈ writes 1 0 from ⟨0, by norm_num⟩) 0 rfl
   norm_num [trace] at hbad
 
@@ -399,8 +399,8 @@ example (p : ℝ≥0 × ℝ≥0) (hp : p ∈ accumulatingWrites 0 0) :
     simp only [jumpTrace, ite_eq_left hs, ite_eq_left ht]
 
 -- Accumulation by itself is allowed: this schedule works with an unchanged buffer.
-example : IsTotallyAsynchronousRun id univ id (fun _ _ _ ↦ (⊥ : EReal)) accumulatingWrites := by
-  apply isTotallyAsynchronousRun_iff.mpr
+example : IsAbsolutelySummableAsynchronousRun id univ id (fun _ _ _ ↦ (⊥ : EReal)) accumulatingWrites := by
+  apply isAbsolutelySummableAsynchronousRun_iff.mpr
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro j m p hp
     rcases hp with ⟨k, rfl⟩ | ⟨k, rfl⟩
@@ -440,9 +440,9 @@ example : IsTotallyAsynchronousRun id univ id (fun _ _ _ ↦ (⊥ : EReal)) accu
     exact ⟨_, hk.trans_le ht, fun j ↦ ⟨_, Or.inr ⟨k, rfl⟩, hk.le.trans hs, le_rfl⟩⟩
 
 -- At 1 the preceding values tend to ⊥, but the proposed buffer contains ⊤.
-example : ¬ IsTotallyAsynchronousRun id univ id jumpTrace accumulatingWrites := by
+example : ¬ IsAbsolutelySummableAsynchronousRun id univ id jumpTrace accumulatingWrites := by
   intro h
-  obtain ⟨_, _, _, _, _, hhold, _⟩ := isTotallyAsynchronousRun_iff.mp h
+  obtain ⟨_, _, _, _, _, hhold, _⟩ := isAbsolutelySummableAsynchronousRun_iff.mp h
   have hnot : (1 : ℝ≥0) ∉ Prod.snd '' {p ∈ accumulatingWrites 0 0 |
       jumpTrace p.1 0 0 ≠ jumpTrace p.2 0 0} := by
     rintro ⟨p, ⟨hp, _⟩, hfinish⟩

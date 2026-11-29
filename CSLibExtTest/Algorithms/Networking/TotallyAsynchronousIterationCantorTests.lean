@@ -300,9 +300,9 @@ example :
     have ht : (k : ℝ≥0) ≤ ↑(k + 2 : ℕ) := by exact_mod_cast (show k ≤ k + 2 by omega)
     exact ⟨_, hk.trans_le ht, _, Or.inr ⟨k, rfl⟩, hk.le.trans hs, le_rfl⟩
 
-example : ¬ IsTotallyAsynchronousRun id univ id cantorTrace cantorWrites := by
+example : ¬ IsAbsolutelySummableAsynchronousRun id univ id cantorTrace cantorWrites := by
   intro h
-  obtain ⟨_, _, _, _, _, hhold, _⟩ := isTotallyAsynchronousRun_iff.mp h
+  obtain ⟨_, _, _, _, _, hhold, _⟩ := isAbsolutelySummableAsynchronousRun_iff.mp h
   have hgap : Disjoint (Ioc (0 : ℝ≥0) 1)
       (Prod.snd '' {p ∈ cantorWrites 0 0 | cantorTrace p.1 0 0 ≠ cantorTrace p.2 0 0}) := by
     rw [Set.disjoint_left]
@@ -466,9 +466,9 @@ example (s t : ℝ≥0) (hst : s ≤ t)
 -- Regardless of the chosen self-map, the mixed trace fails the pure-jump law:
 -- its genuine jumps sum to the completed gap mass, but the staircase adds another unit.
 example (f : ↑(univ : Set (Fin 1 → EReal)) → ↑(univ : Set (Fin 1 → EReal))) :
-    ¬ IsTotallyAsynchronousRun id univ f mixedTrace cantorWrites := by
+    ¬ IsAbsolutelySummableAsynchronousRun id univ f mixedTrace cantorWrites := by
   intro h
-  obtain ⟨_, _, _, _, _, hh, _⟩ := isTotallyAsynchronousRun_iff.mp h
+  obtain ⟨_, _, _, _, _, hh, _⟩ := isAbsolutelySummableAsynchronousRun_iff.mp h
   have hs := (hh 0 0).2.2.2 0 2 (by norm_num) 0 1 (by norm_num)
   have hsum : HasSum (fun p : FirstWindow ↦ mixed p.val.2 - mixed p.val.1)
       (mixed (1 : ℝ) - mixed (0 : ℝ)) := by

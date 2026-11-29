@@ -20,11 +20,11 @@ public import Mathlib.Topology.Instances.NNReal.Lemmas
 /-!
 # The totally asynchronous iteration model: absolutely summable variant
 
-`IsTotallyAsynchronousRun` is the absolutely summable variant of Bertsekas's continuous-time
-buffer model for a self-map of a set of extended-real vectors. After clipping a coordinate to
-any finite real interval, its jumps over each `(s, t]` must be absolutely summable and sum to
-its change. Rule (3) in Bertsekas's §2 does not impose summability, so the variant excludes
-runs with write jumps that converge only conditionally after clipping.
+`IsAbsolutelySummableAsynchronousRun` is the absolutely summable variant of Bertsekas's
+continuous-time buffer model for a self-map of a set of extended-real vectors. After clipping
+a coordinate to any finite real interval, its jumps over each `(s, t]` must be absolutely
+summable and sum to its change. Rule (3) in Bertsekas's §2 does not impose summability, so the
+variant excludes runs with write jumps that converge only conditionally after clipping.
 
 The schedule records the start and finish of each buffer write. Immediately before Assumption A
 (p. 112), Bertsekas says there are no other assumptions on the length, timing, or sequencing
@@ -33,11 +33,23 @@ completion times of each buffer are unbounded, and the input times of its writes
 bound as the completion times tend to infinity. Neither condition bounds the duration of
 individual operations. No convergence of the vector estimates is asserted.
 
+## Relation to the convergence theorem
+
+This variant cannot replace the run hypothesis of Bertsekas's convergence proposition in §3.
+The one-node, one-coordinate run in `TotallyAsynchronousIterationRightAccumulationTests`
+starts with value zero under the map $x \mapsto \min(2x, 1)$ on finite values, which fixes zero.
+Its computations on $[t_{n+1}, t_n]$, where $t_n = 1 + 2^{-n}$, write $2^{-n}$ at $t_n$.
+These changes have no first completion. Unit-length computations from time 2 onward satisfy
+Assumption A while keeping the value at one. Taking every $X^k$ to be the singleton containing
+zero satisfies Assumption B: all such sequences converge to zero, and computing, copying,
+and synchronous rounds preserve zero. With this variant as the run hypothesis, the proposition
+would incorrectly predict convergence to zero from the initial zero buffer.
+
 ## References
 
 * Dimitri P. Bertsekas, *Distributed asynchronous computation of fixed points*,
-  Mathematical Programming **27** (1983), 107–120, §2, pp. 110–112, equations (7)–(8) and
-  Assumption A.
+  Mathematical Programming **27** (1983), 107–120, §2, pp. 110–112, equations (7)–(8),
+  rule (3) and Assumption A; §3, Assumption B and the convergence proposition.
 -/
 
 public section
@@ -93,7 +105,7 @@ transmitting. Time outside a node's computations and outgoing transmissions is i
 Source: Dimitri P. Bertsekas, *Distributed asynchronous computation of fixed points*,
 Mathematical Programming **27** (1983), 107–120, §2, pp. 110–112, equations (7)–(8) and
 Assumption A. This defines a run, not the existence of or convergence to a fixed point. -/
-def IsTotallyAsynchronousRun (owner : I → Fin n) (X : Set (I → EReal)) (f : X → X)
+def IsAbsolutelySummableAsynchronousRun (owner : I → Fin n) (X : Set (I → EReal)) (f : X → X)
     (x : ℝ≥0 → Fin n → I → EReal) (writes : Fin n → Fin n → Set (ℝ≥0 × ℝ≥0)) : Prop :=
   (∀ j m p, p ∈ writes j m → p.1 < p.2) ∧
   (∀ j m, (writes j m).Pairwise fun p q ↦ p.2 ≤ q.1 ∨ q.2 ≤ p.1) ∧
@@ -112,10 +124,15 @@ def IsTotallyAsynchronousRun (owner : I → Fin n) (X : Set (I → EReal)) (f : 
         read p.val.2 - read p.val.1) (read t - read s)) ∧
   ∀ m a, ∃ b > a, ∀ j, ∃ p ∈ writes j m, a ≤ p.1 ∧ p.2 ≤ b
 
-/- Public introduction and elimination interface for the run predicate. -/
-theorem isTotallyAsynchronousRun_iff {owner : I → Fin n} {X : Set (I → EReal)} {f : X → X}
-    {x : ℝ≥0 → Fin n → I → EReal} {writes : Fin n → Fin n → Set (ℝ≥0 × ℝ≥0)} :
-    IsTotallyAsynchronousRun owner X f x writes ↔
+/-- **Run laws for the absolutely summable variant.** For a given ownership map, self-map,
+buffer trace and schedule, `IsAbsolutelySummableAsynchronousRun` holds exactly when the
+intervals have positive length, satisfy the per-buffer and compute/send separation rules,
+and obey the computation and delivery equations at their endpoints. Each buffer coordinate
+must also satisfy the holding, one-sided limit and clipped jump-sum rules, and the schedule
+must satisfy the common future window in Assumption A. -/
+theorem isAbsolutelySummableAsynchronousRun_iff {owner : I → Fin n} {X : Set (I → EReal)}
+    {f : X → X} {x : ℝ≥0 → Fin n → I → EReal} {writes : Fin n → Fin n → Set (ℝ≥0 × ℝ≥0)} :
+    IsAbsolutelySummableAsynchronousRun owner X f x writes ↔
       (∀ j m p, p ∈ writes j m → p.1 < p.2) ∧
       (∀ j m, (writes j m).Pairwise fun p q ↦ p.2 ≤ q.1 ∨ q.2 ≤ p.1) ∧
       (∀ j m, m ≠ j → ∀ p ∈ writes j j, ∀ q ∈ writes m j, p.2 ≤ q.1 ∨ q.2 ≤ p.1) ∧
@@ -134,26 +151,26 @@ theorem isTotallyAsynchronousRun_iff {owner : I → Fin n} {X : Set (I → EReal
       ∀ m a, ∃ b > a, ∀ j, ∃ p ∈ writes j m, a ≤ p.1 ∧ p.2 ≤ b :=
   Iff.rfl
 
-namespace IsTotallyAsynchronousRun
+namespace IsAbsolutelySummableAsynchronousRun
 
 variable {owner : I → Fin n} {X : Set (I → EReal)} {f : X → X}
   {x : ℝ≥0 → Fin n → I → EReal} {writes : Fin n → Fin n → Set (ℝ≥0 × ℝ≥0)}
 
-/-- **Updates occur infinitely often.** In a totally asynchronous run, each buffer has a write
-completion strictly later than any nonnegative real time. -/
-theorem update_times_unbounded (h : IsTotallyAsynchronousRun owner X f x writes)
+/-- **Updates occur infinitely often.** In a run of the absolutely summable variant, each
+buffer has a write completion strictly later than any given nonnegative real time. -/
+theorem update_times_unbounded (h : IsAbsolutelySummableAsynchronousRun owner X f x writes)
     (j m : Fin n) (a : ℝ≥0) : ∃ t ∈ Prod.snd '' writes j m, a < t := by
-  obtain ⟨hpos, _, _, _, _, _, hactive⟩ := isTotallyAsynchronousRun_iff.mp h
+  obtain ⟨hpos, _, _, _, _, _, hactive⟩ := isAbsolutelySummableAsynchronousRun_iff.mp h
   obtain ⟨b, _, hb⟩ := hactive m a
   obtain ⟨p, hp, hap, _⟩ := hb j
   exact ⟨p.2, ⟨p, hp, rfl⟩, hap.trans_lt (hpos j m p hp)⟩
 
-/-- **Uniqueness of the input time of a write.** In a totally asynchronous run, the completion
-of a write to a given buffer determines that write's input time uniquely. -/
-theorem existsUnique_input_time (h : IsTotallyAsynchronousRun owner X f x writes)
+/-- **Uniqueness of the input time of a write.** In a run of the absolutely summable variant,
+if a time is a write completion for a given buffer, it determines the input time uniquely. -/
+theorem existsUnique_input_time (h : IsAbsolutelySummableAsynchronousRun owner X f x writes)
     {j m : Fin n} {t : ℝ≥0} (ht : t ∈ Prod.snd '' writes j m) :
     ∃! s, (s, t) ∈ writes j m := by
-  obtain ⟨hpos, hsep, _, _, _, _, _⟩ := isTotallyAsynchronousRun_iff.mp h
+  obtain ⟨hpos, hsep, _, _, _, _, _⟩ := isAbsolutelySummableAsynchronousRun_iff.mp h
   obtain ⟨⟨s, t'⟩, hp, rfl⟩ := ht
   refine ⟨s, hp, fun r hr ↦ ?_⟩
   by_contra hne
@@ -162,14 +179,14 @@ theorem existsUnique_input_time (h : IsTotallyAsynchronousRun owner X f x writes
   · exact (hpos j m (s, t') hp).not_ge hrs
   · exact (hpos j m (r, t') hr).not_ge hsr
 
-/-- **Input times diverge with write times.** For each buffer in a totally asynchronous run
-and each lower bound `a`, there is a finite cutoff `b > a` such that every write finishing at
-or after `b` reads at time at least `a`. This is divergence of the sampled timestamps, not
-of the elapsed delays. -/
-theorem input_times_eventually_ge (h : IsTotallyAsynchronousRun owner X f x writes)
+/-- **Input times diverge with write times.** For each buffer in a run of the absolutely
+summable variant and each lower bound `a`, there is a finite cutoff `b > a` such that every
+write finishing at or after `b` reads at time at least `a`. This is divergence of the sampled
+timestamps, not of the elapsed delays. -/
+theorem input_times_eventually_ge (h : IsAbsolutelySummableAsynchronousRun owner X f x writes)
     (j m : Fin n) (a : ℝ≥0) :
     ∃ b > a, ∀ p ∈ writes j m, b ≤ p.2 → a ≤ p.1 := by
-  obtain ⟨hpos, hsep, _, _, _, _, hactive⟩ := isTotallyAsynchronousRun_iff.mp h
+  obtain ⟨hpos, hsep, _, _, _, _, hactive⟩ := isAbsolutelySummableAsynchronousRun_iff.mp h
   obtain ⟨b, hab, hb⟩ := hactive m a
   obtain ⟨q, hq, haq, hqb⟩ := hb j
   refine ⟨b, hab, fun p hp hbp ↦ ?_⟩
@@ -179,5 +196,5 @@ theorem input_times_eventually_ge (h : IsTotallyAsynchronousRun owner X f x writ
     · exact ((hpos j m q hq).not_ge (hqb.trans (hbp.trans hpq))).elim
     · exact (haq.trans (hpos j m q hq).le).trans hqp
 
-end IsTotallyAsynchronousRun
+end IsAbsolutelySummableAsynchronousRun
 end Cslib.Algorithms.Networking.AsynchronousIteration
