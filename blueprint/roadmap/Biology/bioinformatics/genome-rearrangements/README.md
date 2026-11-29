@@ -1,7 +1,14 @@
 # Genome rearrangements
 
-- [Double-cut-and-join distance formula](double-cut-and-join-distance-formula.md)
-- [Greedy breakpoint algorithm for sorting by reversals](greedy-breakpoint-bound-for-unsigned-sorting-by-reversals.md)
-- [Counting complexity of single-cut genome rearrangement scenarios and medians](counting-complexity-of-single-cut-genome-rearrangement-scenarios-and-medians.md)
+Distances between genomes under rearrangement operations (signed and unsigned reversals, transpositions and double cut and join), the breakpoint, cycle and adjacency graphs that bound them, and algorithms that sort one genome into another.
+
+- [Approximation ratio for sorting by transpositions](approximation-ratio-for-sorting-by-transpositions.md)
+- [Collinear block detection](collinear-block-detection/README.md)
+- [Double-cut-and-join distance](double-cut-and-join-distance/README.md)
+- [Greedy sorting by reversals](greedy-sorting-by-reversals/README.md)
+- [Signed reversal distance](signed-reversal-distance/README.md)
+- [Sorting by transpositions](sorting-by-transpositions/README.md)
+- [Transposition diameter of the symmetric group](transposition-diameter-of-the-symmetric-group.md)
 - [Cost-constrained double-cut-and-join scenarios](cost-constrained-double-cut-and-join-scenarios/README.md)
+- [Counting complexity of single-cut genome rearrangement scenarios and medians](counting-complexity-of-single-cut-genome-rearrangement-scenarios-and-medians.md)
 - [Counting single cut-and-join sorting scenarios](counting-single-cut-and-join-sorting-scenarios/README.md)

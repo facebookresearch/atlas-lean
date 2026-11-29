@@ -4,3 +4,7 @@ Nonlocal adhesion and chemotaxis models in which a gradient in the taxis flux is
 
 - [Adhesion velocity as an averaged gradient](adhesion-velocity-as-averaged-gradient.md)
 - [Local limit of nonlocal hapto- and chemotaxis systems](local-limit-of-nonlocal-taxis-systems.md)
+- [Hybrid alignment–chemotaxis particle models](hybrid-alignment-chemotaxis-particle-models/README.md)
+- [Hydrodynamic limit of chemotactic zero-range processes](hydrodynamic-limit-of-chemotactic-zero-range-processes/README.md)
+- [Parabolic–elliptic limit of Keller–Segel](parabolic-elliptic-limit-of-keller-segel/README.md)
+- [Reconstruction of kinetic chemotaxis kernels](reconstruction-of-kinetic-chemotaxis-kernels/README.md)
