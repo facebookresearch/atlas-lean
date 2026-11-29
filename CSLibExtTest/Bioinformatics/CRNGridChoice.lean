@@ -495,6 +495,12 @@ theorem select_trailing_zero :
     simp only [gridPoint]
     norm_num
 
+/-- Grid point value at `b = 0`. -/
+theorem gridPoint_zero_zero : gridPoint 0 0 = 1 := by norm_num [gridPoint]
+
+/-- Last grid point at `b = 1`. -/
+theorem gridPoint_one_one : gridPoint 1 1 = 1 := by norm_num [gridPoint]
+
 #print axioms select_eq_iff
 
 #print axioms card_select_eq_floor_sub

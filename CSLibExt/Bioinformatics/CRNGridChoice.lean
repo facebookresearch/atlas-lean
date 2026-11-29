@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import MathlibExt.Probability.FiniteTransport
 public import MathlibExt.Probability.MarkovMixing
 public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
 public import Mathlib.Algebra.BigOperators.Field
@@ -534,22 +535,6 @@ theorem tvDist_normalized_le {R : ℕ} (a a' : Fin R → ℝ)
   change (∑ j : Fin R, |a' j / (∑ r, a' r) - a j / (∑ r, a r)|) / 2 ≤ η
   linarith [hS]
 
-/-- Triangle inequality for finite total variation distance. -/
-theorem tvDist_triangle {S : Type*} [Fintype S] (μ ν ρ : S → ℝ) :
-    MathlibExt.Probability.MarkovMixing.tvDist μ ρ ≤
-      MathlibExt.Probability.MarkovMixing.tvDist μ ν +
-        MathlibExt.Probability.MarkovMixing.tvDist ν ρ := by
-  rw [MathlibExt.Probability.MarkovMixing.tvDist_eq_sum_abs_sub_div_two,
-    MathlibExt.Probability.MarkovMixing.tvDist_eq_sum_abs_sub_div_two,
-    MathlibExt.Probability.MarkovMixing.tvDist_eq_sum_abs_sub_div_two]
-  have h_each : ∀ y : S, |μ y - ρ y| ≤ |μ y - ν y| + |ν y - ρ y| :=
-    fun y => abs_sub_le _ _ _
-  have h_sum : (∑ y : S, |μ y - ρ y|)
-      ≤ ∑ y : S, (|μ y - ν y| + |ν y - ρ y|) :=
-    Finset.sum_le_sum (fun y _ => h_each y)
-  rw [Finset.sum_add_distrib] at h_sum
-  linarith [h_sum]
-
 /-- Relative error below one keeps approximate propensities nonnegative. -/
 theorem nonneg_of_rel_le {R : ℕ} (a a' : Fin R → ℝ) (η : ℝ)
     (ha : ∀ r, 0 ≤ a r) (hη1 : η < 1)
@@ -595,7 +580,7 @@ theorem tvDist_gridLaw_approx_le {R b : ℕ} [NeZero R] (a a' : Fin R → ℝ)
     sum_pos_of_rel_le a a' η ha0 hη1 hrel
   have h1 := tvDist_gridLaw_le (b := b) a' ha' ha'0
   have h2 := tvDist_normalized_le a a' η ha' ha0 ha'0 hrel
-  have htri := tvDist_triangle (gridLaw (b := b) a' ha')
+  have htri := MathlibExt.Probability.FiniteTransport.tvDist_triangle (gridLaw (b := b) a' ha')
     (fun j => a' j / (∑ r, a' r)) (fun j => a j / (∑ r, a r))
   exact le_trans htri (add_le_add h1 h2)
 
