@@ -164,7 +164,6 @@ section DescHom
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- In an abelian category `C`, a map `f : X → Y` lifts to an
 augmentation-compatible cochain comparison between any chosen
 injective resolution of `X` and injective resolution of `Y`. -/
@@ -174,8 +173,9 @@ noncomputable def descHom
     InjectiveResolution.Hom I J f where
   hom := InjectiveResolution.desc f J I
   ι_f_zero_comp_hom_f_zero := by
-    simpa only [CochainComplex.single₀_map_f_zero] using
+    have h : I.ι.f 0 ≫ (InjectiveResolution.desc f J I).f 0 = f ≫ J.ι.f 0 :=
       InjectiveResolution.desc_commutes_zero f J I
+    simpa only [CochainComplex.single₀_map_f_zero] using h
 
 @[simp]
 theorem descHom_hom {X Y : C} (f : X ⟶ Y)
