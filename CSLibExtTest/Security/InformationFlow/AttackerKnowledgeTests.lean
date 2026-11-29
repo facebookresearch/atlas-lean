@@ -61,10 +61,41 @@ private theorem high_write_complete (s : Nat → Nat) :
 example : [.terminate] ∈ traceLanguage policy (.assign (x := 1) (e := .const 7) true) (store 4 0) :=
   mem_traceLanguage_iff.mpr ⟨store 4 9, _, (lowEquiv_store _ _).mpr rfl, high_write_complete _⟩
 
+-- Invert an arbitrary complete run: the first step must be the silent write, and the
+-- remaining run starts at `skip`, so its only event is termination.
+example (trace : List (LowEvent policy))
+    (h : trace ∈ traceLanguage policy (.assign (x := 1) (e := .const 7) true) (store 4 0)) :
+    trace = [.terminate] := by
+  obtain ⟨_, _, _, hcomplete⟩ := mem_traceLanguage_iff.mp h
+  obtain ⟨_, hrun, rfl⟩ := emits_iff.mp hcomplete
+  cases hrun with
+  | stepL hstep hrest =>
+    rename_i event q rest
+    cases q with
+    | terminated _ => cases (tr_terminated_iff.mp hstep).1
+    | running _ _ =>
+      obtain ⟨_, hmarked⟩ := tr_running_iff.mp hstep
+      cases hmarked
+      have htail := (emits_skip_terminated_iff.mp (emits_iff.mpr ⟨rest, hrest, rfl⟩)).1
+      rw [ite_eq_right (show policy 1 ≠ false by decide)]
+      exact htail
+
 example : store 4 9 ∈ initialKnowledge policy (.assign (x := 1) (e := .const 7) true) (store 4 0) :=
   mem_initialKnowledge_iff.mpr ⟨(lowEquiv_store _ _).mpr rfl, _, _, high_write_complete _⟩
 
--- The complete language contains no other trace, and no further condition on the secret is needed.
+-- Check both directions using membership and the explicit two-step run, not the theorem
+-- for initial knowledge of a high assignment.
+example (s : Nat → Nat) :
+    s ∈ initialKnowledge policy (.assign (x := 1) (e := .const 7) true) (store 4 0) ↔
+      LowEquiv policy false s (store 4 0) := by
+  rw [mem_initialKnowledge_iff]
+  exact ⟨And.left, fun hlow => ⟨hlow, _, [.terminate], high_write_complete s⟩⟩
+
+example : store 5 9 ∉ initialKnowledge policy (.assign (x := 1) (e := .const 7) true) (store 4 0) := by
+  intro h
+  exact (by decide : (5 : Nat) ≠ 4) ((lowEquiv_store _ _).mp (mem_initialKnowledge_iff.mp h).1)
+
+-- Client checks of the characterization lemmas.
 example : traceLanguage policy (.assign (x := 1) (e := .const 7) true) (store 4 0) =
     {([.terminate] : List (LowEvent policy))} :=
   traceLanguage_assign_high policy (by decide : policy 1 = true) (.const 7) true (store 4 0)
