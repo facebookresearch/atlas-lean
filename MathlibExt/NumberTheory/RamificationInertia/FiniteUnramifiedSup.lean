@@ -18,8 +18,8 @@ import Mathlib.RingTheory.Localization.Integral
 /-!
 # Composita of finite unramified extensions
 
-Let `A` be a discrete valuation ring with fraction field `K` and `Ω / K` a field
-extension in which the integral closure `𝒪_E` of `A` in every finite intermediate field `E` is a
+Let `A` be a discrete valuation ring with fraction field `K`, `Ω / K` a field extension, and
+`E₁`, `E₂` intermediate fields such that the integral closure `𝒪_{E₂}` of `A` in `E₂` is a
 discrete valuation ring and a finite `A`-module. If `E₁` and `E₂` are finite unramified relative to
 `A` (`IntermediateField.IsFiniteUnramified`), then so is their compositum `E₁ ⊔ E₂`
 (`IntermediateField.IsFiniteUnramified.sup`).
@@ -49,7 +49,7 @@ is a root of `g` with `g'(β)⁻¹` integral, so
 
 @[expose] public section
 
-open IsLocalRing Polynomial IntermediateField
+open Polynomial IntermediateField
 
 namespace IntermediateField
 
@@ -100,28 +100,22 @@ private theorem formallyUnramified_integralClosure_of_adjoin {A R F L : Type*} [
 variable {A K Ω : Type*} [CommRing A] [Field K] [Field Ω] [Algebra A K] [Algebra K Ω]
   [Algebra A Ω] [IsScalarTower A K Ω]
 
-omit [IsScalarTower A K Ω] in
-private theorem coe_algebraMap_base [IsScalarTower A K Ω] (E : IntermediateField K Ω) (a : A) :
+private theorem coe_algebraMap_base (E : IntermediateField K Ω) (a : A) :
     ((algebraMap A E a : E) : Ω) = algebraMap A Ω a := by
   rw [IsScalarTower.algebraMap_apply A K E, IsScalarTower.algebraMap_apply A K Ω]
   rfl
 
 /-- **Composita of finite unramified extensions.** Let `A` be a discrete valuation ring with
-fraction field `K`, and `Ω / K` a field extension such that for every finite intermediate field
-`E` the integral closure of `A` in `E` is a discrete valuation ring and a finite `A`-module. If `E₁`
-and `E₂` are finite unramified relative to `A`, then so is `E₁ ⊔ E₂`. -/
+fraction field `K`, `Ω / K` a field extension, and `E₁`, `E₂` intermediate fields such that the
+integral closure of `A` in `E₂` is a discrete valuation ring and a finite `A`-module. If `E₁` and
+`E₂` are finite unramified relative to `A`, then so is `E₁ ⊔ E₂`. -/
 theorem IsFiniteUnramified.sup [IsDomain A] [IsDiscreteValuationRing A] [IsFractionRing A K]
-    (hD : ∀ (E : IntermediateField K Ω) [FiniteDimensional K E],
-      IsDiscreteValuationRing (integralClosure A E))
-    (hF : ∀ (E : IntermediateField K Ω) [FiniteDimensional K E],
-      Module.Finite A (integralClosure A E))
-    {E₁ E₂ : IntermediateField K Ω} (h₁ : IsFiniteUnramified A E₁)
+    {E₁ E₂ : IntermediateField K Ω} [IsDiscreteValuationRing (integralClosure A E₂)]
+    [Module.Finite A (integralClosure A E₂)] (h₁ : IsFiniteUnramified A E₁)
     (h₂ : IsFiniteUnramified A E₂) : IsFiniteUnramified A (E₁ ⊔ E₂) := by
   classical
   have : FiniteDimensional K E₁ := h₁.1
   have : FiniteDimensional K E₂ := h₂.1
-  have := hD E₂
-  have := hF E₂
   -- `𝒪_{E₂} = A[β]` with `g'(β)` a unit; write `b` for `β` in `Ω`.
   obtain ⟨β, hβ, hu⟩ := h₂.exists_adjoin_eq_top_isUnit_aeval_derivative
   set g := minpoly A β
