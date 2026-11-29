@@ -100,7 +100,7 @@ theorem postcomp_equivHomShift_rightUnshift
   rw [Cochain.rightUnshift_comp _ _ (add_zero q) (q + 1) rfl 1 (zero_add 1)]
   have h := congrArg Subtype.val (equivHomShift.apply_symm_apply a)
   have h' : (Cochain.ofHom (equivHomShift.symm a)).rightUnshift 1 (zero_add 1) = a.val := by
-    simpa only [equivHomShift_apply, Cocycle.rightUnshift] using h
+    simpa only [equivHomShift_apply, Cocycle.rightUnshift, Cocycle.mk, Cocycle.ofHom] using h
   rw [h']
 
 end Cocycle
@@ -202,7 +202,7 @@ theorem fromSingleMk_rightUnshift (Z : C) (K : CochainComplex C ℤ) (a q : ℤ)
   apply (fromSingleEquiv (X := Z) (K := K) (p := 0) (q := q + a)
     (n := q + a) (zero_add (q + a))).injective
   rw [fromSingleEquiv_fromSingleMk]
-  dsimp only [fromSingleEquiv]
+  rw [fromSingleEquiv_apply]
   rw [rightUnshift_v _ (q + a) rfl 0 (q + a) (zero_add (q + a)) q (zero_add q)]
   rw [fromSingleMk_v]
   simp [CochainComplex.shiftFunctorObjXIso]
