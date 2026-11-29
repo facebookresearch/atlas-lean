@@ -28,8 +28,11 @@ A proper cover has its centres inside the covered set.
 Primary source: M. Telgarsky, *Deep learning theory* lecture notes, version 2021-10-27,
 Section 15, Definition 15.1 (proper cover and covering number) and Theorem 15.1
 (single-scale bound). The Atlas complexity is the unnormalized quantity divided by `n`, so
-the divided bound is `r / √n + B * √(2 * log V.ncard) / n`; with empirical `L2` radius
-`α` and empirical `L2` norm at most one this is `α + √(2 * log N / n)`. Shalev-Shwartz
+the divided bound is `r / √n + B * √(2 * log V.ncard) / n`; with empirical `L2`
+radius `α`, empirical `L2` norm at most a nonnegative bound `b` (the average of
+squared coordinates at most `b ^ 2`), and `N` any natural upper bound on the
+empirical covering number at scale `α`, the bound is `α + b * √(2 * log N / n)`,
+and with empirical `L2` norm at most one this is `α + √(2 * log N / n)`. Shalev-Shwartz
 and Ben-David, Chapter 27, is a cross-check only: it states no standalone single-scale
 lemma and uses improper covers.
 
@@ -38,9 +41,11 @@ Main results:
 * `rademacherComplexity_le_of_finiteCover`: the finite-cover form.
 * `rademacherComplexity_le_add_mul_sqrt_log_of_coveringNumber_le`: the general
   covering-number form.
-* `rademacherComplexity_le_add_sqrt_log_coveringNumber`: the covering-number form.
+* `rademacherComplexity_le_add_sqrt_log_coveringNumber`: the covering-number form, a
+  corollary of the general covering-number form.
 * `rademacherComplexity_sampleValues_le_of_le`: the general function-class form.
-* `rademacherComplexity_sampleValues_le`: the function-class form.
+* `rademacherComplexity_sampleValues_le`: the function-class form, a corollary of the
+  general function-class form.
 * `sqrt_mul_empiricalL2Dist`: the empirical-distance bridge.
 -/
 
@@ -201,10 +206,11 @@ theorem sqrt_mul_empiricalL2Dist (a b : Fin n → ℝ) :
     rw [← mul_assoc, mul_inv_cancel₀ hnne, one_mul]
 
 /-- **Single-scale bound, general covering-number form**: for a set of empirical `L2` norm
-at most `B`, with `B` nonnegative, the complexity is at most `α + B * √(2 * log N / n)`.
-Scale zero is allowed; at sample size zero the complexity is zero and the root-log term
-vanishes by the division-by-zero convention, but the scale term remains, so the bound reads
-zero at most the scale. -/
+at most `B`, with `B` nonnegative, the complexity is at most `α + B * √(2 * log N / n)`,
+where `N` is any natural upper bound on the empirical covering number of the vector set
+at scale `α`. Scale zero is allowed; at sample size zero the complexity is zero and the
+root-log term vanishes by the division-by-zero convention, but the scale term remains, so
+the bound reads zero at most the scale. -/
 theorem rademacherComplexity_le_add_mul_sqrt_log_of_coveringNumber_le
     {A : Set (Fin n → ℝ)} {α : ℝ≥0} {B : ℝ} (hB : 0 ≤ B)
     (hnorm : ∀ a ∈ A, (n : ℝ)⁻¹ * ∑ i, a i ^ 2 ≤ B ^ 2) {N : ℕ}
@@ -367,7 +373,9 @@ theorem rademacherComplexity_le_add_sqrt_log_coveringNumber {A : Set (Fin n → 
 
 /-- **Single-scale bound for function classes, general form**: the general covering-number
 form applied to the value vectors of a class of functions bounded by `B` in absolute value
-on the sample, with `B` nonnegative. The complexity is at most `α + B * √(2 * log N / n)`. -/
+on the sample, with `B` nonnegative. The complexity is at most `α + B * √(2 * log N / n)`,
+where `N` is any natural upper bound on the empirical covering number of the sample-value
+set at scale `α`. -/
 theorem rademacherComplexity_sampleValues_le_of_le {Z : Type*} {F : Set (Z → ℝ)}
     {S : Fin n → Z} {α : ℝ≥0} {B : ℝ} (hB : 0 ≤ B)
     (hF : ∀ f ∈ F, ∀ i, |f (S i)| ≤ B) {N : ℕ}
