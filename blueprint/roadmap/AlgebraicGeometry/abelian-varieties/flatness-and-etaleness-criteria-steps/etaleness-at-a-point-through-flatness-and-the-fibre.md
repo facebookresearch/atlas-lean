@@ -1,20 +1,29 @@
 # Étaleness at a point through flatness and the fibre
 
+This node is still to be broken down: the statement is precise, but its proof is not.
+
 Let $f \colon X \to Y$ be a morphism of schemes locally of finite presentation, $x \in X$ and
 $y = f(x)$. Then $f$ is étale at $x$ if and only if the local ring map
 $\mathcal{O}_{Y,y} \to \mathcal{O}_{X,x}$ is flat and the fibre $X_y \to \operatorname{Spec}
 \kappa(y)$ is étale at $x$.
-
-On an affine neighbourhood $\operatorname{Spec} B \to \operatorname{Spec} A$, being étale at the
-prime $\mathfrak q$ of $x$ is being formally étale after localization at $\mathfrak q$; a morphism
-locally of finite presentation that is flat and unramified at $\mathfrak q$ is étale there, and it
-is unramified at $\mathfrak q$ exactly when its fibre is.
 
 ## Depends on
 
 - [Étale morphisms of schemes](../../schemes-and-morphisms/etale-morphism-of-schemes.md), for
   étaleness
 - [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphism-of-schemes.md), for flatness
+
+## Proof depends on
+
+Its proof uses the inputs listed under Expansion.
+
+## Expansion
+
+A good expansion has pages for: the openness of the flat locus of a ring map of finite presentation
+(the Stacks project, Algebra, Theorem 10.129.4, Tag 00RC; the Noetherian case is
+[openness of the flat locus](../../../RingTheory/not-yet-classified/is-open-set-of-flat-localization-at-prim.md)),
+which makes $f$ flat on a neighbourhood of $x$, where
+[étaleness of a flat algebra at a prime](etaleness-of-a-flat-algebra-at-a-prime.md) applies.
 
 ## Sources
 
