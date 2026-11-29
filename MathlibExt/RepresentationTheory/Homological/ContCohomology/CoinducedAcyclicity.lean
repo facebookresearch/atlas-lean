@@ -120,9 +120,9 @@ theorem coindOneDiagonalIter_succ
         (coindOneDiagonalIter X n) :=
   rfl
 
-@[reassoc (attr := simp)]
 /-- The coinduction unit followed by diagonal evaluation is the identity on the coinduced
 coefficient. -/
+@[reassoc (attr := simp)]
 theorem coindOneIota_comp_diagonal
     (X : TopRep.{max v w, u, v} k G) :
     TopRep.ofHom X.ρ.coind₁.coind₁ι ≫ coindOneDiagonal X = 𝟙 X.coind₁ := by
@@ -188,7 +188,13 @@ theorem coindOneDiagonalIter_d_sub
       rw [hcomp₁, hcomp₂]
       have hsub {A : Type*} [AddCommGroup A] (a b d : A) :
           a - b - (a - d) = d - b := by abel
-      rw [hsub]
+      refine (hsub
+        (TopRep.ofHom (TopRep.resolutionX X.coind₁ n).ρ.coind₁.coind₁.coind₁ι ≫
+          TopRep.ofHom (ContRepresentation.coind₁Map
+            (TopRep.ofHom (ContRepresentation.coind₁Map
+              (coindOneDiagonalIter X n).hom)).hom))
+        (C.map (coindOneDiagonalIter X n ≫ TopRep.d X.coind₁ n))
+        (C.map (TopRep.d X.coind₁ (n + 1) ≫ C.map (coindOneDiagonalIter X n)))).trans ?_
       rw [← C.map_sub]
       have ih' :
           TopRep.d X.coind₁ (n + 1) ≫
