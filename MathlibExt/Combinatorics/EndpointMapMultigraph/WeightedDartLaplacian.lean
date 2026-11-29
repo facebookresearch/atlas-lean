@@ -325,7 +325,7 @@ theorem ker_mulVecLin_laplacian_dart {w : Sym2 V → ℝ} (hw : ∀ e ∈ G.edge
   · rw [Submodule.span_le]
     intro g hg
     obtain ⟨c, rfl⟩ := hg
-    show Set.indicator {v | Gp.connectedComponentMk v = c} 1 ∈ LinearMap.ker
+    change Set.indicator {v | Gp.connectedComponentMk v = c} 1 ∈ LinearMap.ker
       (laplacian (fun d : G.Dart => d.fst) (fun d => d.snd)
         (fun d => w d.edge / 2)).mulVecLin
     rw [hker]
