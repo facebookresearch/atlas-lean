@@ -48,6 +48,25 @@ namespace HeapGraph
 
 variable {Addr : Type*}
 
+/- Constructor equation for the allocated addresses. -/
+theorem mk_cells (cells : Finset Addr) (graph : Digraph {a // a ∈ cells})
+    (roots : Set {a // a ∈ cells}) : (HeapGraph.mk cells graph roots).cells = cells := rfl
+
+/- Constructor equation for pointer edges, transporting the allocation proofs to `cells`. -/
+theorem mk_adj_iff (cells : Finset Addr) (graph : Digraph {a // a ∈ cells})
+    (roots : Set {a // a ∈ cells}) (u v : {a // a ∈ (HeapGraph.mk cells graph roots).cells}) :
+    (HeapGraph.mk cells graph roots).graph.Adj u v ↔
+      graph.Adj
+        ⟨u.val, Eq.mp (congrArg (u.val ∈ ·) (mk_cells cells graph roots)) u.property⟩
+        ⟨v.val, Eq.mp (congrArg (v.val ∈ ·) (mk_cells cells graph roots)) v.property⟩ := Iff.rfl
+
+/- Constructor equation for membership in the root set. -/
+theorem mem_roots_mk_iff (cells : Finset Addr) (graph : Digraph {a // a ∈ cells})
+    (roots : Set {a // a ∈ cells}) (v : {a // a ∈ (HeapGraph.mk cells graph roots).cells}) :
+    v ∈ (HeapGraph.mk cells graph roots).roots ↔
+      (⟨v.val, Eq.mp (congrArg (v.val ∈ ·) (mk_cells cells graph roots)) v.property⟩ :
+        {a // a ∈ cells}) ∈ roots := Iff.rfl
+
 /-- **Reachability from heap roots.** An allocated cell `v` of `H` is reachable if there is a root
 `r ∈ H.roots` such that `(r, v)` belongs to the reflexive-transitive closure of the successor
 relation. Each root is reachable by a walk of length zero; no cell is reachable if the root set is
