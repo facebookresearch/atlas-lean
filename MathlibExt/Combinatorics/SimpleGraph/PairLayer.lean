@@ -94,7 +94,7 @@ construction are the two vertices of layer $i$ that it consists of. -/
 def parents {i : ℕ} (y : PairLayer α (i + 1)) : Finset (PairLayer α i) :=
   Subtype.val (p := fun s : Finset (PairLayer α i) ↦ #s = 2) y
 
-/-- **Every pair-layer vertex has two parents.** Every vertex of a positive layer of the
+/-- **Every vertex above layer zero has two parents.** Every vertex of a positive layer of the
 pair-layer construction has exactly two parents. -/
 @[simp]
 theorem card_parents {i : ℕ} (y : PairLayer α (i + 1)) : #y.parents = 2 :=
@@ -243,8 +243,7 @@ theorem pairLayerGraph_isBipartiteWith (α : Type u) (d : ℕ) :
       rcases Nat.even_or_odd (u.1 : ℕ) with he | ho
     all_goals grind
 
-/-- **Pair-layer graphs are bipartite.** Every pair-layer graph is $2$-colourable, a colouring
-being given by the parity of the layer index. -/
+/-- **Pair-layer graphs are bipartite.** Every pair-layer graph is $2$-colourable. -/
 theorem pairLayerGraph_isBipartite (α : Type u) (d : ℕ) : (pairLayerGraph α d).IsBipartite :=
   (pairLayerGraph_isBipartiteWith α d).isBipartite
 
@@ -287,8 +286,9 @@ theorem Iso.pairLayerGraph_apply_zero (e : α ≃ β) (d : ℕ) (a : α) :
     Iso.pairLayerGraph e d ⟨0, a⟩ = ⟨0, e a⟩ :=
   rfl
 
-/-- **Pair-layer graphs depend only on the initial order.** Pair-layer graphs of the same depth
-over finite types of base labels with the same number of elements are isomorphic. -/
+/-- **Finite pair-layer graphs of fixed depth and equal initial order are isomorphic.**
+Two pair-layer graphs of the same depth over finite base types of equal cardinality are
+isomorphic. -/
 theorem nonempty_iso_pairLayerGraph [Fintype α] [Fintype β]
     (h : Fintype.card α = Fintype.card β) (d : ℕ) :
     Nonempty (pairLayerGraph α d ≃g pairLayerGraph β d) :=

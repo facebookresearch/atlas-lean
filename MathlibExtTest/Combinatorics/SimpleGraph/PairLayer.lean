@@ -45,7 +45,7 @@ example (i : ℕ) : Fintype.card (PairLayer (Fin 3) i) = 3 := by
   | zero => simp [PairLayer.card_zero]
   | succ i ih => rw [PairLayer.card_succ, ih]; decide
 
-/-- Two base labels give one vertex in layer `1` and none from layer `2` on. -/
+/-- Two base labels give one vertex in layer `1` and none in layer `2`. -/
 example : Fintype.card (PairLayer (Fin 2) 1) = 1 ∧ IsEmpty (PairLayer (Fin 2) 2) := by
   refine ⟨?_, Fintype.card_eq_zero_iff.mp ?_⟩ <;>
     rw [PairLayer.card_eq_iterate, Fintype.card_fin] <;> decide
