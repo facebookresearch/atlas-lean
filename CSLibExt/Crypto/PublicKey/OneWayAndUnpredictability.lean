@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Crypto.PublicKey.PKEWithCoins
+import CSLibExt.Crypto.Framework.Negligible
 
 /-!
 # One-way and unpredictable public-key encryption
@@ -42,7 +43,8 @@ messages and non-error ciphertexts. No decryption correctness is assumed by thes
 namespace Cslib.Crypto.PublicKey
 
 open Framework (AsymptoticallySecure NegligibleAdv PKEScheme winProb)
-open Cslib.Probability.PMF (uniformOfFintype)
+open Cslib.Probability.PMF (uniformOfFintype uniformOfFintype_apply)
+open scoped BigOperators ENNReal
 
 section OneWay
 
@@ -65,18 +67,32 @@ def IsOneWay (S : (n : ℕ) → PKEScheme (M n) (PK n) (SK n) (C n))
       ((S n).enc kp.1 m).bind fun c => (A kp.1 c).map fun guess => decide (guess = some m))
     Admissible
 
-/-- **One-wayness in terms of key generation and encryption.** With finite nonempty message
-spaces and decidable message equality, a family built from `gen`, `enc` and `dec` is one-way
-exactly when each admissible adversary's success in the displayed sampling experiment is
-negligible. The experiment does not use `dec`. -/
-theorem isOneWay_mk_iff (gen : (n : ℕ) → PMF (PK n × SK n))
-    (enc : (n : ℕ) → PK n → M n → PMF (C n)) (dec : (n : ℕ) → SK n → C n → Option (M n))
+/-- **One-wayness with deterministic keys and encryption.** With finite nonempty message spaces
+and decidable message equality, when `kp n` is the fixed key pair and `enc n` is a deterministic
+encryption function, the family is one-way exactly when the average, over messages, of the
+adversary's probability of guessing `some m` on input `(pk, enc n pk m)` is negligible for every
+admissible adversary. -/
+theorem isOneWay_pure_iff (kp : (n : ℕ) → PK n × SK n)
+    (enc : (n : ℕ) → PK n → M n → C n) (dec : (n : ℕ) → SK n → C n → Option (M n))
     (Admissible : ((n : ℕ) → PK n → C n → PMF (Option (M n))) → Prop) :
-    IsOneWay (fun n => ⟨gen n, enc n, dec n⟩) Admissible ↔
-      ∀ A, Admissible A → NegligibleAdv fun n => winProb <| (gen n).bind fun kp =>
-        (uniformOfFintype (M n)).bind fun m =>
-          (enc n kp.1 m).bind fun c => (A n kp.1 c).map fun guess => decide (guess = some m) :=
-  Iff.rfl
+    IsOneWay (fun n => ⟨PMF.pure (kp n), fun pk m => PMF.pure (enc n pk m), dec n⟩) Admissible ↔
+      ∀ A, Admissible A → NegligibleAdv fun n =>
+        (∑ m, A n (kp n).1 (enc n (kp n).1 m) (some m)).toReal / Fintype.card (M n) := by
+  unfold IsOneWay AsymptoticallySecure
+  refine forall_congr' fun A => imp_congr_right fun _ => ?_
+  apply Iff.of_eq
+  apply congrArg NegligibleAdv
+  funext n
+  simp only [PMF.pure_bind, winProb, PMF.bind_apply]
+  have hmass (p : PMF (Option (M n))) (m : M n) :
+      (p.map fun g => decide (g = some m)) true = p (some m) := by
+    rw [PMF.map_apply, tsum_eq_single (some m)]
+    · simp
+    · intro g hg
+      have hg' : decide (g = some m) = false := by simp [hg]
+      simp [hg']
+  simp only [hmass, uniformOfFintype_apply, tsum_fintype, ← Finset.mul_sum, ENNReal.toReal_mul,
+    ENNReal.toReal_inv, ENNReal.toReal_natCast, div_eq_mul_inv, mul_comm]
 
 end OneWay
 
@@ -122,16 +138,30 @@ See Boneh and Shoup, Section 21.4.1, p. 872. -/
 def IsStronglyUnpredictable (S : (n : ℕ) → PKEScheme (M n) (PK n) (SK n) (Option (C n))) : Prop :=
   ∃ ε : ℕ → ℝ, NegligibleAdv ε ∧ ∀ n pk m c, ((S n).enc pk m (some c)).toReal ≤ ε n
 
-/-- **Strong unpredictability in terms of encryption.** For schemes built from `gen`, `enc`
-and `dec`, strong unpredictability is exactly the existence of a single negligible bound on
-the non-error output masses of `enc` at all sizes, public keys, messages and non-error
-ciphertexts. Neither `gen` nor `dec` is used in this condition. -/
-theorem isStronglyUnpredictable_mk_iff (gen : (n : ℕ) → PMF (PK n × SK n))
+/-- **Strong unpredictability by worst-case mass.** For a family built from `gen`, `enc` and
+`dec`, strong unpredictability holds exactly when the supremum of non-error ciphertext masses
+at each size, taken over all public keys, messages and non-error ciphertexts, is negligible.
+The supremum is taken in the extended nonnegative reals (and is zero on an empty product),
+and is then converted to a real number. -/
+theorem isStronglyUnpredictable_iff_worst_mass (gen : (n : ℕ) → PMF (PK n × SK n))
     (enc : (n : ℕ) → PK n → M n → PMF (Option (C n)))
     (dec : (n : ℕ) → SK n → Option (C n) → Option (M n)) :
     IsStronglyUnpredictable (fun n => ⟨gen n, enc n, dec n⟩) ↔
-      ∃ ε : ℕ → ℝ, NegligibleAdv ε ∧ ∀ n pk m c, (enc n pk m (some c)).toReal ≤ ε n :=
-  Iff.rfl
+      NegligibleAdv fun n => (⨆ x : PK n × M n × C n, enc n x.1 x.2.1 (some x.2.2)).toReal := by
+  constructor
+  · rintro ⟨ε, hε, h⟩
+    apply NegligibleAdv.of_eventually_le
+    intro d
+    obtain ⟨N, hN⟩ := hε.eventually_le d
+    refine ⟨N, fun n hn => ENNReal.toReal_le_of_le_ofReal (by positivity) (iSup_le fun x => ?_)⟩
+    exact (ENNReal.le_ofReal_iff_toReal_le ((enc n x.1 x.2.1).apply_ne_top _) (by positivity)).2
+      ((h n x.1 x.2.1 x.2.2).trans (hN n hn))
+  · intro h
+    refine ⟨_, h, fun n pk m c => ?_⟩
+    have hle : (⨆ x : PK n × M n × C n, enc n x.1 x.2.1 (some x.2.2)) ≤ 1 :=
+      iSup_le fun x => (enc n x.1 x.2.1).coe_le_one _
+    exact ENNReal.toReal_mono (hle.trans_lt ENNReal.one_lt_top).ne
+      (le_iSup (fun x : PK n × M n × C n => enc n x.1 x.2.1 (some x.2.2)) (pk, m, c))
 
 end StrongUnpredictability
 
