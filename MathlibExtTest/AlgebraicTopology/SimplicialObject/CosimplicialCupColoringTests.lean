@@ -183,11 +183,35 @@ private lemma cup_assoc : leftCup = rightCup := by
 
 private lemma leftCup_value :
     (leftCup.hom ((φ ⊗ₜ[ℤ] ψ) ⊗ₜ[ℤ] χ)) coloring₄ = (238 : ℤ) := by
-  have ht : leftCup ((φ ⊗ₜ[ℤ] ψ) ⊗ₜ[ℤ] χ) =
+  have ht : leftCup.hom ((φ ⊗ₜ[ℤ] ψ) ⊗ₜ[ℤ] χ) =
       (awPair A A A m 2 1 3 (by decide)).hom
         ((awPair A A A m 1 1 2 rfl).hom (φ ⊗ₜ[ℤ] ψ) ⊗ₜ[ℤ] χ) := by
-    simp only [leftCup, ModuleCat.comp_apply,
-      ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply]
+    let ab : A.obj (SimplexCategory.mk 1) ⊗ A.obj (SimplexCategory.mk 1) ⟶
+        A.obj (SimplexCategory.mk 2) := awPair A A A m 1 1 2 rfl
+    let step : A.obj (SimplexCategory.mk 2) ⊗ A.obj (SimplexCategory.mk 1) ⟶
+        A.obj (SimplexCategory.mk 3) := awPair A A A m 2 1 3 (by decide)
+    let t : (A.obj (SimplexCategory.mk 1) ⊗ A.obj (SimplexCategory.mk 1)) ⊗
+        A.obj (SimplexCategory.mk 1) ⟶
+        A.obj (SimplexCategory.mk 2) ⊗ A.obj (SimplexCategory.mk 1) :=
+      ab ⊗ₘ 𝟙 (A.obj (SimplexCategory.mk 1))
+    let z : (Coeff (SimplexCategory.mk 1) ⊗[ℤ] Coeff (SimplexCategory.mk 1)) ⊗[ℤ]
+        Coeff (SimplexCategory.mk 1) := (φ ⊗ₜ[ℤ] ψ) ⊗ₜ[ℤ] χ
+    have hcomp : leftCup.hom z =
+        (step ≫ 𝟙 (A.obj (SimplexCategory.mk 3))).hom (t.hom z) := by
+      change (t ≫ (step ≫ 𝟙 (A.obj (SimplexCategory.mk 3)))).hom z = _
+      exact congrArg
+        (fun f : ((Coeff (SimplexCategory.mk 1) ⊗[ℤ] Coeff (SimplexCategory.mk 1)) ⊗[ℤ]
+          Coeff (SimplexCategory.mk 1)) →ₗ[ℤ] Coeff (SimplexCategory.mk 3) => f z)
+        (ModuleCat.hom_comp t (step ≫ 𝟙 (A.obj (SimplexCategory.mk 3))))
+    have hid : (step ≫ 𝟙 (A.obj (SimplexCategory.mk 3))).hom (t.hom z) =
+        step.hom (t.hom z) := by
+      rw [ModuleCat.hom_comp, ModuleCat.hom_id, LinearMap.comp_apply, LinearMap.id_apply]
+    have htensor : t.hom z = ab.hom (φ ⊗ₜ[ℤ] ψ) ⊗ₜ[ℤ] χ := by
+      change (ab ⊗ₘ 𝟙 (A.obj (SimplexCategory.mk 1))).hom
+        ((φ ⊗ₜ[ℤ] ψ) ⊗ₜ[ℤ] χ) = _
+      rw [ModuleCat.hom_tensorHom, TensorProduct.map_tmul,
+        ModuleCat.hom_id, LinearMap.id_apply]
+    exact hcomp.trans (hid.trans (congrArg step.hom htensor))
   calc
     (leftCup.hom ((φ ⊗ₜ[ℤ] ψ) ⊗ₜ[ℤ] χ)) coloring₄ =
         ((awPair A A A m 2 1 3 (by decide)).hom
