@@ -144,19 +144,21 @@ noncomputable def kaehlerDerivationRestrict :
     rw [constToPresheaf_comp_app_eq_appIso, CommRingCat.comp_apply, Iso.hom_inv_id_apply]
     exact Derivation'.d_app f.kaehlerDerivation (X := op (j ''ᵁ V.unop)) r
 
-/-- (Implementation) The morphism `Ω_{Y/R} ⟶ j^* Ω_{X/R}` induced by
-`kaehlerDerivationRestrict`. -/
+/-- (Implementation) For an open immersion `j : Y ⟶ X`, the map from `(j ≫ f).kaehler` to
+`f.kaehler.restrict j` induced, through the universal property of `(j ≫ f).kaehler`, by
+`kaehlerDerivationRestrict f j`. -/
 noncomputable def kaehlerRestrictInv : (j ≫ f).kaehler ⟶ f.kaehler.restrict j :=
   ((j ≫ f).kaehlerHomEquiv _).symm (f.kaehlerDerivationRestrict j)
 
-/-- `kaehlerRestrictInv f j` sends `d x` to `d ((j^♯)⁻¹ x)`. -/
+-- `kaehlerRestrictInv f j` sends `d x` to `d ((j^♯)⁻¹ x)`.
 lemma kaehlerRestrictInv_d {V : Y.Opens} (x : Γ(Y, V)) :
     (f.kaehlerRestrictInv j).val.app (op V) ((j ≫ f).kaehlerDerivation.d (X := op V) x) =
       f.kaehlerDerivation.d (X := op (j ''ᵁ V)) ((j.appIso V).inv x) := by
   rw [kaehlerRestrictInv, kaehlerHomEquiv_symm_d]
   rfl
 
-/-- (Implementation) The morphism `j^* Ω_{X/R} ⟶ Ω_{Y/R}` adjoint to `kaehlerToPushforward`. -/
+/-- (Implementation) For an open immersion `j : Y ⟶ X`, the map from `f.kaehler.restrict j` to
+`(j ≫ f).kaehler` adjoint to `kaehlerToPushforward f j` (under `Modules.restrictAdjunction j`). -/
 noncomputable def kaehlerRestrictHom : f.kaehler.restrict j ⟶ (j ≫ f).kaehler :=
   ((Modules.restrictAdjunction j).homEquiv _ _).symm (f.kaehlerToPushforward j)
 
@@ -273,7 +275,7 @@ noncomputable def kaehlerDerivationOfEq (h : f = f') :
 noncomputable def kaehlerCongrHom (h : f = f') : f.kaehler ⟶ f'.kaehler :=
   (f.kaehlerHomEquiv _).symm (kaehlerDerivationOfEq h)
 
-/-- `kaehlerCongrHom h` sends `d s` to `d s`. -/
+-- `kaehlerCongrHom h` sends `d s` to `d s`.
 lemma kaehlerCongrHom_d (h : f = f') {U : X.Opens} (s : Γ(X, U)) :
     (kaehlerCongrHom h).val.app (op U) (f.kaehlerDerivation.d (X := op U) s) =
       f'.kaehlerDerivation.d (X := op U) s := by
@@ -329,7 +331,7 @@ lemma kaehlerSpecΓAddEquiv_smul (a : A) (y : Γ((Spec.map g).kaehler, ⊤)) :
     kaehlerSpecΓAddEquiv g ((ΓSpecIso A).inv a • y) = a • kaehlerSpecΓAddEquiv g y :=
   (kaehlerSpecΓIso g).hom.hom.map_smul a y
 
-/-- `kaehlerSpecΓAddEquiv g` sends the universal derivation of `a ∈ A` to `d a`. -/
+-- `kaehlerSpecΓAddEquiv g` sends the universal derivation of `a ∈ A` to `d a`.
 lemma kaehlerSpecΓAddEquiv_d (a : A) :
     kaehlerSpecΓAddEquiv g ((Spec.map g).kaehlerDerivation.d (X := op ⊤) ((ΓSpecIso A).inv a)) =
       CommRingCat.KaehlerDifferential.d (f := g) a :=
@@ -354,7 +356,9 @@ lemma _root_.AlgebraicGeometry.IsAffineOpen.fromSpec_appTop :
 lemma _root_.AlgebraicGeometry.IsAffineOpen.fromSpec_image_top : hU.fromSpec ''ᵁ ⊤ = U :=
   (hU.fromSpec.image_top_eq_opensRange).trans hU.opensRange_fromSpec
 
-/-- Under `hU.fromSpec`, the isomorphism `Γ(X, U) ≅ Γ(Spec Γ(X, U), ⊤)` is `ΓSpecIso`. -/
+/-- After identifying `hU.fromSpec ''ᵁ ⊤` with `U`, the map on sections
+`(hU.fromSpec.appIso ⊤).hom : Γ(X, U) ⟶ Γ(Spec Γ(X, U), ⊤)` is `(ΓSpecIso Γ(X, U)).inv`, the
+inverse of `ΓSpecIso Γ(X, U) : Γ(Spec Γ(X, U), ⊤) ≅ Γ(X, U)`. -/
 lemma _root_.AlgebraicGeometry.IsAffineOpen.fromSpec_appIso_top_hom (a : Γ(X, U)) :
     (hU.fromSpec.appIso ⊤).hom (X.presheaf.map (eqToHom hU.fromSpec_image_top).op a) =
       (ΓSpecIso Γ(X, U)).inv a := by
@@ -401,7 +405,7 @@ lemma kaehlerAffineSectionsIso_hom_apply (x : Γ(f.kaehler, U)) :
   rfl
 
 /-- `kaehlerAffineSectionsIso f hU` sends `d s` to the universal derivation of the image of `s`
-under `ΓSpecIso`. -/
+under `(ΓSpecIso Γ(X, U)).inv`, the inverse of `ΓSpecIso Γ(X, U) : Γ(Spec Γ(X, U), ⊤) ≅ Γ(X, U)`. -/
 lemma kaehlerAffineSectionsIso_hom_d (s : Γ(X, U)) :
     (f.kaehlerAffineSectionsIso hU).hom (f.kaehlerDerivation.d (X := op U) s) =
       (Spec.map (f.constToPresheaf.app (op U))).kaehlerDerivation.d (X := op ⊤)
@@ -452,10 +456,10 @@ lemma kaehlerAffineOpenEquiv_d (s : Γ(X, U)) :
     (f.kaehlerAffineSectionsIso_hom_d hU s)).trans (kaehlerSpecΓAddEquiv_d _ s)
 
 /-- The restriction of `Ω_{X/R}` along `hU.fromSpec : Spec Γ(X, U) ⟶ X`, for an affine open `U`,
-is quasi-coherent (it is isomorphic to `Ω[Γ(X, U)⁄R]^~` by `kaehlerRestrictIso` and
-`kaehlerSpecIso`). -/
+is quasi-coherent. -/
 theorem isQuasicoherent_kaehler_restrict_fromSpec :
     (f.kaehler.restrict hU.fromSpec).IsQuasicoherent :=
+  -- It is isomorphic to `Ω[Γ(X, U)⁄R]^~` by `kaehlerRestrictIso` and `kaehlerSpecIso`.
   (SheafOfModules.isQuasicoherent (Spec Γ(X, U)).ringCatSheaf).prop_of_iso
     (f.kaehlerRestrictIso hU.fromSpec ≪≫ kaehlerCongr (hU.fromSpec_comp_eq_Spec_map f)).symm
     (inferInstance : (Spec.map (f.constToPresheaf.app (op U))).kaehler.IsQuasicoherent)
