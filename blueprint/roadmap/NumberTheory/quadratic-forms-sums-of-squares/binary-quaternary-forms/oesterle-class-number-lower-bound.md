@@ -22,7 +22,7 @@ for the maximal order.
 
 Oesterlé's Théorème 1 gives an effectively computable constant $C$ with
 $\vartheta(d) \log d \le C\, h(D)$ for every such $D$
-([the bound with an effectively computable constant](oesterle-class-number-bound-effective.md)); his
+([the bound up to a constant](oesterle-class-number-bound-effective.md)); his
 §5.1 states that $C = 7000$ is admissible for the modular form $f_1$ of his §4.3, referring the
 computation to his announced article *Résolution effective du problème du nombre de classes des corps
 quadratiques imaginaires*. His later survey (1988, II §9) gives the consequences
@@ -32,8 +32,8 @@ $h(-d) = 3 \Rightarrow \log d \le 21000$ and $h(-d) = 5 \Rightarrow \log d \le 3
 
 This node is still to be broken down. A good expansion states and links:
 
-- the inequality with some effectively computable constant,
-  [Oesterlé's class number bound with an effectively computable constant](oesterle-class-number-bound-effective.md),
+- the inequality with some constant,
+  [Oesterlé's class number bound up to a constant](oesterle-class-number-bound-effective.md),
   whose proof uses [Oesterlé's form of Goldfeld's criterion](goldfeld-oesterle-class-number-criterion.md),
   [Goldfeld's conditions for newforms](../../modular-forms-q-series/modular-forms/newform-goldfeld-oesterle-conditions.md),
   [Gross and Zagier's triple zero](../../arithmetic-geometry/gross-zagier-triple-zero-twist-37.md),
@@ -54,7 +54,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
-- [Oesterlé's class number bound with an effectively computable constant](oesterle-class-number-bound-effective.md), whose constants the value $C = 7000$ evaluates
+- [Oesterlé's class number bound up to a constant](oesterle-class-number-bound-effective.md), whose constants the value $C = 7000$ evaluates
 
 ## Sources
 
