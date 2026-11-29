@@ -35,6 +35,8 @@ placements (`map_eq_uniformOn`). The load of a bin is the unit-weight case of
   `C(n, k) m ^ (n - k)` placements.
 * `uniformOn_le_load_le`: under the uniform law on placements, a fixed bin receives at least
   `k` balls with probability at most `C(n, k) / m ^ k`.
+* `uniformOn_exists_le_load_le`: under the uniform law, some bin receives at least `k`
+  balls with probability at most `m C(n, k) / m ^ k` (union bound over the bins).
 
 The tail bounds complete the packet in later parts of this module.
 
@@ -225,5 +227,26 @@ theorem uniformOn_le_load_le (n m k : ℕ) (j : Fin m) :
       exact Nat.le_zero.mp h
     rw [hE, Nat.cast_zero, ENNReal.zero_div]
     exact bot_le
+
+/-- **Union bound over the bins.** Under the uniform law on placements of `n` balls into `m` bins,
+some bin receives at least `k` balls with probability at most `m C(n, k) / m ^ k`. -/
+theorem uniformOn_exists_le_load_le (n m k : ℕ) :
+    uniformOn (Set.univ : Set (Fin n → Fin m)) {f | ∃ j, k ≤ load f j} ≤
+      m * (n.choose k / (m : ℝ≥0∞) ^ k) := by
+  have heq : {f : Fin n → Fin m | ∃ j, k ≤ load f j}
+      = ⋃ j, {f : Fin n → Fin m | k ≤ load f j} := by
+    ext f
+    simp
+  rw [heq]
+  calc uniformOn (Set.univ : Set (Fin n → Fin m)) (⋃ j, {f | k ≤ load f j})
+        ≤ ∑' j, uniformOn (Set.univ : Set (Fin n → Fin m)) {f | k ≤ load f j} :=
+        measure_iUnion_le _
+      _ ≤ ∑' _ : Fin m, (n.choose k / (m : ℝ≥0∞) ^ k) := by
+        apply ENNReal.tsum_le_tsum
+        intro j
+        exact uniformOn_le_load_le n m k j
+      _ = m * (n.choose k / (m : ℝ≥0∞) ^ k) := by
+        rw [tsum_fintype, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+          nsmul_eq_mul]
 
 end MathlibExt.Probability.Combinatorics.BallsIntoBins
