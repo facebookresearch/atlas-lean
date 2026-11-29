@@ -36,8 +36,11 @@ namespace NumberField
 
 variable {K : Type*} [Field K] [NumberField K]
 
-/-- The index of the residue unit groups of `ℤ + f𝒪_K` in a quadratic field:
-`[(𝒪_K/f𝒪_K)ˣ : (O/f𝒪_K)ˣ] = f ∏_{p ∣ f} (1 - χ(p)/p)`. -/
+/-- **The index of the residue unit groups of `ℤ + f𝒪_K`.** Let `K` be a quadratic field
+(`[K : ℚ] = 2`), `f ≥ 1` an integer and `O = ℤ + f𝒪_K` the order of conductor `f`. Then
+`[(𝒪_K/f𝒪_K)ˣ : (O/f𝒪_K)ˣ] = f ∏_{p ∣ f} (1 - χ(p)/p)`, where
+`χ(p) = NumberField.quadraticSplittingSign K p` is `1`, `-1` or `0` as `p` splits, is inert or
+ramifies in `K`. -/
 theorem index_range_residueUnitsMap_orderOfConductor (hK : Module.finrank ℚ K = 2) (f : ℕ)
     (hf : 0 < f) :
     ((isOrder_orderOfConductor (K := K) f hf).residueUnitsMap.range.index : ℚ) =
@@ -140,9 +143,15 @@ theorem index_units_orderOfConductor (hK : Module.finrank ℚ K = 2) [IsTotallyC
     h3 (orderOfConductor_ne_integralClosure hK hf2)⟩
 
 /-- **Cox's Theorem 7.24 for imaginary quadratic orders, with the unit index evaluated.** Let `K`
-be an imaginary quadratic field, `f ≥ 1` and `O = ℤ + f𝒪_K`. Then
-`h(O) · e = h(𝒪_K) · f ∏_{p ∣ f} (1 - χ(p)/p)`, where `e = [𝒪_Kˣ : Oˣ] ∈ {1, 2, 3}`, `e = 1` for
-`f = 1` and `2e = #𝒪_Kˣ` for `f ≥ 2`, and `χ(p) = NumberField.quadraticSplittingSign K p`. -/
+be an imaginary quadratic field, `f ≥ 1` and `O = ℤ + f𝒪_K`. Then there is a natural number
+`e ∈ {1, 2, 3}`, with `e = 1` for `f = 1` and `2e = #𝒪_Kˣ` for `f ≥ 2`, such that
+`h(O) · e = h(𝒪_K) · f ∏_{p ∣ f} (1 - χ(p)/p)`, where
+`χ(p) = NumberField.quadraticSplittingSign K p`.
+
+The statement asserts only that such an `e` exists. The proof takes for `e` the unit index
+`[𝒪_Kˣ : Oˣ]`; that this index satisfies the formula is
+`NumberField.natCard_classGroup_orderOfConductor`, and that it has the three properties is
+`NumberField.index_units_orderOfConductor`. -/
 theorem natCard_classGroup_orderOfConductor_of_isTotallyComplex (hK : Module.finrank ℚ K = 2)
     [IsTotallyComplex K] (f : ℕ) (hf : 0 < f) :
     ∃ e : ℕ, (e = 1 ∨ e = 2 ∨ e = 3) ∧ (f = 1 → e = 1) ∧
