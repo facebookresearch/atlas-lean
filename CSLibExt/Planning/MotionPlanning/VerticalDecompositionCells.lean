@@ -16,8 +16,10 @@ public import CSLibExt.Planning.MotionPlanning.VerticalDecompositionWalls
 
 Vertical slices of free space, the first step toward assembling the trapezoidal
 cells of LaValle's vertical decomposition (Planning Algorithms, Sec. 6.2.2)
-from the vertex walls; this module proves only slice foundations (cells and
-the count come later).
+from the vertex walls.
+This module proves slice foundations and packages slab regions between two
+edges as trapezoidal cells; the full cell enumeration, exact coverage, and
+the uniform count come later.
 -/
 
 @[expose] public section
@@ -232,10 +234,11 @@ theorem mem_crossingEdges {W : Workspace} {x : ℝ} {e : plane × plane} :
 /-- Frontier points of a slice lie on crossing edges at `x`, when no vertex
 lies on the line at `x`. -/
 theorem frontier_slice_subset_crossing (W : Workspace) (x : ℝ)
-    (hx : ∀ e ∈ edges W, e.1 0 ≠ x ∨ e.2 0 ≠ x)
     (hv : ∀ v ∈ W.allVertices, v 0 ≠ x) :
     frontier (slice W x) ⊆
       (fun e => edgeY e x) '' {e | e ∈ crossingEdges W x} := by
+  have hx : ∀ e ∈ edges W, e.1 0 ≠ x ∨ e.2 0 ≠ x :=
+    fun e he => Or.inl (hv e.1 (mem_allVertices_of_mem_edges he).1)
   intro y hy
   obtain ⟨e, he_mem, hy_eq, hbounds⟩ := frontier_slice_subset W x hx hy
   have hcross : e ∈ crossingEdges W x := by
@@ -255,7 +258,9 @@ theorem frontier_slice_subset_crossing (W : Workspace) (x : ℝ)
         · exact Or.inr ⟨lt_of_le_of_ne h1 hleft, lt_of_le_of_ne h2 hright⟩
   exact ⟨e, hcross, hy_eq.symm⟩
 
-/-- The affine map of the line through edge `e`. -/
+/-- The affine map of the line through edge `e`. For a vertical edge there
+is no such graph; the formula totalizes to the constant map `e.1 1`, as for
+`edgeY`. -/
 noncomputable def affineEdge (e : plane × plane) : ℝ →ᵃ[ℝ] ℝ where
   toFun x := e.1 1 + (x - e.1 0) * ((e.2 1 - e.1 1) / (e.2 0 - e.1 0))
   linear := ((e.2 1 - e.1 1) / (e.2 0 - e.1 0)) • LinearMap.id
