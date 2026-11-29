@@ -42,7 +42,7 @@ private def nilpotent : V ⟶ V := ModuleCat.ofHom
     map_add' := by intro x y; simp
     map_smul' := by intro r x; simp }
 
-private def K : CochainComplex (ModuleCat ℤ) ℤ :=
+private abbrev K : CochainComplex (ModuleCat ℤ) ℤ :=
   CochainComplex.of (fun _ => V) (fun i => if i = 0 then nilpotent else 0) (by
     intro i
     by_cases h : i = 0
@@ -107,7 +107,9 @@ private lemma oddDifferential :
       -((𝟙 V ⊗ₘ nilpotent) ≫
         HomologicalComplex.ιTensorObj K K 1 1 2 (by norm_num)) := by
   have h := HomologicalComplex.ι_tensorObj_d K K 1 0 1 (by norm_num)
-  rw [K_d_one_two, K_d_zero_one] at h
+  have h12 : K.d 1 (1 + 1) = 0 := K_d_one_two
+  have h01 : K.d 0 (0 + 1) = nilpotent := K_d_zero_one
+  erw [h12, h01] at h
   simp only [CategoryTheory.Functor.map_zero, NatTrans.app_zero, zero_comp, zero_add,
     Int.negOnePow_one, Units.smul_def, Units.val_neg, Units.val_one, neg_one_smul] at h
   simpa only [Preadditive.neg_comp, MonoidalCategory.id_tensorHom] using! h
@@ -151,15 +153,22 @@ example :
 
 private lemma pure_product :
     productDetector.hom ((𝟙 V ⊗ₘ nilpotent).hom (a ⊗ₜ[ℤ] a)) = 1 := by
-  simp [productDetector, first, second, nilpotent, a, ModuleCat.hom_tensorHom,
-    TensorProduct.map_tmul, TensorProduct.lid_tmul]
+  have hn := ModuleCat.MonoidalCategory.whiskerLeft_apply V nilpotent a a
+  change (V ◁ nilpotent).hom (a ⊗ₜ[ℤ] a) = a ⊗ₜ[ℤ] nilpotent.hom a at hn
+  erw [nilpotent_value] at hn
+  have hw : (𝟙 V ⊗ₘ nilpotent).hom (a ⊗ₜ[ℤ] a) = a ⊗ₜ[ℤ] b := by
+    simpa only [MonoidalCategory.id_tensorHom] using! hn
+  erw [hw]
+  simp [productDetector, first, second, a, b, TensorProduct.map_tmul, TensorProduct.lid_tmul]
 
 example : degreeTwoDetector ((K ⊗ K).d 1 2 oddInput) = -1 := by
   have h : (HomologicalComplex.ιTensorObj K K 1 0 1 (by norm_num) ≫
       (K ⊗ K).d 1 2) ≫ degreeTwoDetector =
         -((𝟙 V ⊗ₘ nilpotent) ≫ productDetector) := by
-    rw [oddDifferential, Preadditive.neg_comp, Category.assoc, degreeTwoDetector_ι]
-  have hv := congrArg (fun f : V ⊗ V ⟶ ModuleCat.of ℤ ℤ => f.hom (a ⊗ₜ[ℤ] a)) h
+    erw [oddDifferential]
+    simp only [Preadditive.neg_comp, Category.assoc, degreeTwoDetector_ι]
+  have hv := congrArg
+    (fun f : MonoidalCategory.tensorObj V V ⟶ ModuleCat.of ℤ ℤ => f.hom (a ⊗ₜ[ℤ] a)) h
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_neg,
     LinearMap.neg_apply, pure_product, oddInput] using! hv
 
