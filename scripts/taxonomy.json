@@ -19256,7 +19256,7 @@
   "WantedExt/GroupTheory/UniqueProductNotLeftOrderableKourovka15Problem49Wanted": {"to": "GroupTheory/orderable-groups", "title": "Unique product groups"},
   "WantedExt/GroupTheory/UniqueProductPresentationPolycyclicKourovka13Problem11Wanted": {"to": "GroupTheory/commutators-and-engel-conditions", "title": "Groups with unique ordered-product normal forms"},
   "WantedExt/GroupTheory/UnitriangularOneRelatorLinearKourovka18Problem86Wanted": {"to": "GroupTheory/linear-groups", "title": "Linearity of one-relator groups"},
-  "WantedExt/GroupTheory/UniversalTheorySolubleGroupsKourovka1Problem30Wanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Universal theories of classes of groups"},
+  "WantedExt/GroupTheory/UniversalTheorySolubleGroupsKourovka1Problem30Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Universal theories of classes of groups"},
   "WantedExt/GroupTheory/UpperCompositionFactorsKourovka11Problem57Wanted": {"to": "GroupTheory/profinite-and-topological-groups", "title": "Upper composition factors of finitely generated groups"},
   "WantedExt/GroupTheory/WeakChainConditionsKourovka10Problem14Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Weak chain conditions on subgroups"},
   "WantedExt/GroupTheory/WordMapsSurjectivityKourovka16Problem68Wanted": {"to": "GroupTheory/commutators-and-engel-conditions", "title": "Word maps on Lie groups"},
