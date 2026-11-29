@@ -17,9 +17,10 @@ When a surface is the graph of a smooth height $h$, changing $h$ without changin
 
 ## Proof depends on
 
-- [Fubini’s theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md) (integrate each compactly supported divergence term in its differentiation variable first)
+- [Interchanging the coordinate integrations](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): Fubini first identifies the plane integral of each compactly supported partial derivative with its iterated integral; choose the order with the differentiated variable innermost, where the fundamental theorem of calculus applies.
 - [Smooth localised test functions](../../../../Analysis/distributions/test-function-partition-of-unity.md) (apply the construction to a one-point compact set in a sign neighbourhood)
 
 ## Sources
 
+- The mathlib Community, [Fubini’s product-integral formulas](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/Prod.lean#L438-L468), for the passage from planar measure to the two possible orders of integration.
 - Frédéric Paulin, [*Introduction topologique à la géométrie*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf), M1, 2025–26, §8.5, pp. 336–338, equation (62); p. 340, example (4). The boundary limits follow from the height formula on the indicated open square.
