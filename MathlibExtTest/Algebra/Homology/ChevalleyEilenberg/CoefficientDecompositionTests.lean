@@ -76,10 +76,12 @@ private lemma bracket_value :
     detector ((differential ℤ A 1).rTensor A (word ⊗ₜ[ℤ] x)) = -1 := by
   rw [LinearMap.rTensor_tmul, detector_tmul, word, differential_apply_ιMulti]
   have hi : Finset.Ici (0 : Fin 1) = {0} := by decide
-  simp only [bracketBoundary, pair, hi, Finset.sum_singleton, Fintype.sum_unique,
-    exteriorPower.oneEquiv_ιMulti, map_sum, map_smul]
-  norm_num [coordinate, x, y, h, Matrix.single, LieRing.of_associative_ring_bracket,
-    Matrix.mul_apply, Fin.sum_univ_two]
+  unfold bracketBoundary
+  rw [Fin.sum_univ_one, hi, Finset.sum_singleton, map_smul,
+    exteriorPower.oneEquiv_ιMulti]
+  change coordinate ((-1 : ℤ) • ⁅x, y⁆) * coordinate x = -1
+  rw [commutator, map_smul]
+  norm_num [coordinate, x, h, Matrix.single]
 
 private lemma action_value :
     detector (coefficientActionBoundary ℤ A A 1 (word ⊗ₜ[ℤ] x)) = -1 := by
