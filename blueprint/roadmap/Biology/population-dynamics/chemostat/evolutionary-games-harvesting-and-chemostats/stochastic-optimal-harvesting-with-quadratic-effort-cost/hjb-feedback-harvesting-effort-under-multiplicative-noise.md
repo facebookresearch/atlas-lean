@@ -4,7 +4,7 @@
 
 $$dX(t) = \big[f(X(t))X(t) - qE(t)X(t)\big]\,dt + \sigma X(t)\,dW(t),$$
 
-where $f$ is the per-capita growth rate (locally Lipschitz, with $|f(x)x| \le C_f(1+x)$), $q > 0$ the catchability and $\sigma > 0$ the environmental volatility. The instantaneous profit is
+where $f$ is the per-capita growth rate (locally Lipschitz), $q > 0$ the catchability and $\sigma > 0$ the environmental volatility. The instantaneous profit is
 
 $$\Pi(t) = p\,q\,E(t)X(t) - c_1E(t) - c_2E(t)^2,$$
 
@@ -28,7 +28,7 @@ $$-\partial_t J^* = f(X)XJ_X + \tfrac12\sigma^2X^2J_{XX} - \delta J^* + h_{\bar 
 
 **Verification (Proposition 3).** Suppose $f$ is locally Lipschitz and, for every admissible control, the state equation has a non-explosive pathwise unique strong solution with the polynomial moment bounds the argument needs. If $V \in C^{1,2}([0,T)\times\mathbb{R}_+) \cap C([0,T]\times\mathbb{R}_+)$ solves the constrained reduced HJB equation with $V(T,\cdot) = 0$ and polynomial growth, and the closed-loop equation driven by the feedback $E_s^* = \Pi_{[0,\bar E]}\big((pqX_s - c_1 - qX_sV_X(s,X_s))/(2c_2)\big)$ has a non-explosive pathwise unique strong solution, then $V = J^*$ and this feedback is optimal among admissible controls.
 
-**Existence and uniqueness (Proposition 4).** Suppose moreover that $J^*$ is a classical solution of the constrained reduced HJB equation with polynomial growth, and that $J^*_X(s,\cdot)$ is Lipschitz and bounded on each $[0,R]$, uniformly in $s \in [0,T)$. Then the closed-loop equation driven by
+**Existence and uniqueness (Proposition 4).** Suppose moreover that $|f(x)x| \le C_f(1+x)$ for all $x > 0$ and some constant $C_f$, that $J^*$ is a classical solution of the constrained reduced HJB equation with polynomial growth, and that $J^*_X(s,\cdot)$ is Lipschitz and bounded on each $[0,R]$, uniformly in $s \in [0,T)$. Then the closed-loop equation driven by
 
 $$E_s^* = \Pi_{[0,\bar E]}\Big(\frac{pqX_s^* - c_1 - qX_s^*J_X^*(s,X_s^*)}{2c_2}\Big)$$
 

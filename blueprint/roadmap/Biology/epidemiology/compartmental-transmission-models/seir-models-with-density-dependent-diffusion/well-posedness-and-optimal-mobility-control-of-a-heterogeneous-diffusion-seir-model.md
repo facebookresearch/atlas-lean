@@ -8,7 +8,7 @@ $$\partial_t e - \beta_i s\,i - \beta_e s\,e + \sigma e + \phi_e e - \operatorna
 
 $$\partial_t i + \phi_r i - \operatorname{div}(\kappa_i\nabla i) - \sigma e = 0, \qquad \partial_t r - \phi_r i - \phi_e e - \operatorname{div}(\kappa_r\nabla r) + \gamma r = 0,$$
 
-with homogeneous Neumann conditions and nonnegative initial data. Here $\sigma$ is the incubation rate, $\phi_e, \phi_r$ recovery rates of exposed and infectious individuals, $\gamma(t) \in [0,\gamma_{\max}]$ the loss of immunity, and the transmission rates $\beta_i, \beta_e \in [0,\beta_{\max}]$ and diffusion coefficients $\kappa_s,\kappa_e,\kappa_i,\kappa_r \in [\kappa_{\min},\kappa_{\max}]$ ($\kappa_{\min} > 0$) are Carathéodory functions of $(x,t)$ and the total density $n$.
+with homogeneous Neumann conditions and nonnegative initial data $s_0, e_0, i_0, r_0 \in L^\infty(\Omega)$. Here the positive constants $\sigma$ and $\phi_e, \phi_r$ are the incubation rate and the recovery rates of exposed and infectious individuals, $\gamma(t) \in [0,\gamma_{\max}]$ the loss of immunity, and the transmission rates $\beta_i, \beta_e \in [0,\beta_{\max}]$ and diffusion coefficients $\kappa_s,\kappa_e,\kappa_i,\kappa_r \in [\kappa_{\min},\kappa_{\max}]$ ($\kappa_{\min} > 0$) are Carathéodory functions of $(x,t)$ and the total density $n$.
 
 **Theorem (existence).** There is a weak solution $(s,e,i,r)$ in $H^1(0,T;V') \cap C^0([0,T];H) \cap L^2(0,T;V) \cap L^\infty(Q)$ ($H = L^2(\Omega)$, $V = H^1(\Omega)$), nonnegative, with a norm bound depending only on $\Omega$, $T$, $\kappa_{\min},\kappa_{\max},\beta_{\max},\gamma_{\max},\phi_e,\phi_r,\sigma$ and the initial data.
 
