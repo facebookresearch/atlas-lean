@@ -13,7 +13,7 @@ import MathlibExt.Analysis.Complex.RiemannThetaPazukiConstant
 open Complex Matrix
 open scoped Real
 
--- David's constant is at most Pazuki's for `g = 7`, the first case covered.
+-- `c_D(g)` is at most Pazuki's constant for `g = 7`, the first case covered.
 example : Siegel.davidThetaConst 7 ≤
     (2 + 2 / (3 : ℝ) ^ (1 / 4 : ℝ) * (2 : ℝ) ^ (((7 : ℕ) : ℝ) ^ 3 / 4)) ^ 7 :=
   Siegel.davidThetaConst_le le_rfl

@@ -17,9 +17,11 @@ F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012
 arXiv:0907.1458v2, Proposition 5.5 (ii), p. 19, states that for `τ` in Siegel's fundamental
 domain `𝔉_g` and `z ∈ ℂ^g`, `‖θ‖²(τ, z) ≤ c(g) (det Im τ)^{1/2}`, where one can take
 `c(g) = (2 + (2/3^{1/4}) 2^{g³/4})^g`, citing Graftieaux. This file proves the bound with this
-constant for `g ≥ 7`, by comparing it with David's constant
-`c_D(g) = (2 / (1 - exp(-π c₀ √3/2)))^{2g}` of `Siegel.thetaNorm_sq_le_pow_mul_det_rpow`
-(`Siegel.davidThetaConst`), with `c₀ = (g μ_g)⁻¹` and `μ_g = g^g (9/4)^{(g-1)(g-2)/2}`.
+constant for `g ≥ 7`, by comparing it with the constant
+`c_D(g) = (2 / (1 - exp(-π c₀ √3/2)))^{2g}` (`Siegel.davidThetaConst`) of the unconditional bound
+`Siegel.thetaNorm_sq_le_pow_mul_det_rpow`, the constant of its proof (David's argument with
+`c₀ = (g μ_g)⁻¹` and the bound `2/(1 - e^{-πcκ})` for each Gaussian sum), where
+`μ_g = g^g (9/4)^{(g-1)(g-2)/2}`.
 
 With `x = π c₀ √3/2 ∈ (0, 1]`, `1 - e^{-x} ≥ x/(1 + x)` gives
 `2 / (1 - e^{-x}) ≤ 2 + 2/x ≤ 4/x ≤ 4 g μ_g`, and
@@ -108,7 +110,7 @@ private theorem one_le_minkowskiReducedConst (hg : 1 ≤ g) : 1 ≤ minkowskiRed
   exact one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by exact_mod_cast hg))
     (one_le_pow₀ (by norm_num))
 
-/-- **David's constant is at most Pazuki's for `g ≥ 7`**:
+/-- **The constant of the unconditional bound is at most Pazuki's for `g ≥ 7`**:
 `(2 / (1 - exp(-π c₀ √3/2)))^{2g} ≤ (2 + (2/3^{1/4}) 2^{g³/4})^g` for `g ≥ 7`, with
 `c₀ = (g μ_g)⁻¹` (`Siegel.davidC₀`). With `x = π c₀ √3/2`, which lies in `(0, 1]`,
 `2 / (1 - e^{-x}) ≤ 2 (1 + 1/x)` (`Javanpeykar.tsum_exp_neg_pi_mul_add_sq_le`) gives
@@ -178,12 +180,12 @@ theorem davidThetaConst_le (hg : 7 ≤ g) :
 
 /-- **Pazuki's upper bound for the theta norm with his constant, for `g ≥ 7`**: for `g ≥ 7`,
 `τ ∈ 𝔉_g` and `z ∈ ℂ^g`, `‖θ‖²(τ, z) ≤ c(g) (det Im τ)^{1/2}` with
-`c(g) = (2 + (2/3^{1/4}) 2^{g³/4})^g`. It follows from David's bound
+`c(g) = (2 + (2/3^{1/4}) 2^{g³/4})^g`. It follows from the unconditional bound
 `Siegel.thetaNorm_sq_le_pow_mul_det_rpow` and `Siegel.davidThetaConst_le`.
 
 Source: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012),
 19–49, read in arXiv:0907.1458v2, Proposition 5.5 (ii), p. 19, where the constant is credited to
-Graftieaux; the comparison with David's constant, and so the restriction `g ≥ 7`, is derived
+Graftieaux; the comparison with `c_D(g)`, and so the restriction `g ≥ 7`, is derived
 here. -/
 theorem thetaNorm_sq_le_pazuki_const_mul_det_rpow (hg : 7 ≤ g) {τ : Matrix (Fin g) (Fin g) ℂ}
     (hτ : τ ∈ fundamentalDomain g) (z : Fin g → ℂ) :
