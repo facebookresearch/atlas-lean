@@ -13,6 +13,7 @@ module
 
 public import MathlibExt.Algebra.Category.ModuleCat.TorBalancedNaturality
 public import MathlibExt.CategoryTheory.Abelian.LeftDerived.ParameterMap
+public import MathlibExt.CategoryTheory.Iso
 public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
