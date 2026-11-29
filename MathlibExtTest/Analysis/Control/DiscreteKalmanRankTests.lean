@@ -185,9 +185,38 @@ example (N : ℕ) (u : ℕ → Fin 1 → ℚ) :
   | zero => simp [tvTraj_eq_orderedProd, orderedProd_self]
   | succ N => exact zero_system_endpoint N u 0
 
--- Client: use the rank criterion to steer from any initial state to any target at step two.
+local notation "I₁" => (1 : Matrix (Fin 1) (Fin 1) ℝ)
+local notation "B₀" => (0 : Matrix (Fin 1) (Fin 1) ℝ)
+
+-- A = I, B = 0: at horizon one the state 1 stays at 1, regardless of the input.
+example (u : ℕ → Fin 1 → ℝ) : tvTraj (fun _ => I₁) (fun _ => B₀) u 1 1 = 1 := by
+  rw [tvTraj_eq_orderedProd, orderedProd_const]
+  simp
+
+-- The reachability image is zero, while the image of A contains the nonzero vector 1.
+-- This fails if the containment is tested in the opposite direction.
+private theorem identity_system_image_not_le :
+    ¬ Submodule.span ℝ (Set.range (Matrix.col I₁)) ≤
+      Submodule.span ℝ (Set.range (reachabilityMatrix I₁ B₀ 1).col) := by
+  rw [← Matrix.range_mulVecLin, ← Matrix.range_mulVecLin]
+  intro h
+  have hOne : (1 : Fin 1 → ℝ) ∈ LinearMap.range (Matrix.mulVecLin I₁) := ⟨1, by simp⟩
+  obtain ⟨v, hv⟩ := h hOne
+  rw [Matrix.mulVecLin_apply, reachabilityMatrix_mulVec] at hv
+  have h01 := congrFun hv 0
+  simp at h01
+
+-- Client: the page-facing null-controllability test rejects this real system at step one.
+example : ¬ (∀ x : Fin 1 → ℝ, ∃ u, tvTraj (fun _ => I₁) (fun _ => B₀) u x 1 = 0) := by
+  obtain ⟨_, _, _, _, _, _, _, _, h⟩ :=
+    discrete_reachability_and_null_controllability I₁ B₀ (by decide)
+  apply (not_congr (h 1)).mpr
+  simpa only [pow_one] using identity_system_image_not_le
+
+-- Client: use the general rank criterion over ℚ to steer to any target at step two.
 example (x z : Fin 2 → ℚ) : ∃ u, tvTraj (fun _ => swap) (fun _ => actuator) u x 2 = z := by
-  obtain ⟨_, _, _, _, h, _, _, _, _⟩ := discrete_reachability_and_null_controllability swap actuator
+  obtain ⟨_, _, _, _, h, _, _, _, _⟩ :=
+    discrete_reachability_and_null_controllability_of_field swap actuator
   exact (h 2).mpr (by simpa using Matrix.mulVec_surjective_iff_rank_eq_card.mp swap_R_two_surjective) x z
 
 end MathlibExt.Analysis.Control
