@@ -154,7 +154,7 @@ structure IsLegalMove (c : Fin n → Fin n → ℕ) (s t : Fin n) (f : Flow n) (
 /-- **Integral preflow criterion.** For natural capacities `c` and integer entries `f` on
 `Fin n`, `f` is a preflow from `s` exactly when every entry is in `[0,c(u,v)]` and inflow is
 at least outflow at every vertex other than `s`. -/
-theorem preflow_iff {c : Fin n → Fin n → ℕ} {s : Fin n} {f : Flow n} :
+theorem isPreflow_iff {c : Fin n → Fin n → ℕ} {s : Fin n} {f : Flow n} :
     IsPreflow c s f ↔ (∀ u v, 0 ≤ f u v ∧ f u v ≤ (c u v : ℤ)) ∧
       ∀ u, u ≠ s → (∑ v, f u v) ≤ ∑ v, f v u := by
   simp only [IsPreflow, excess, sub_nonneg]
@@ -166,12 +166,12 @@ whose inflow equals its outflow at each nonterminal vertex if and only if the en
 casts of `c` and `f` give a feasible `s`–`t` flow whose sink inflow is at least its sink
 outflow (equivalently, the integer sink excess is nonnegative). The capacity diagonal need
 not vanish. -/
-theorem preflow_conserved_iff_feasible {c : Fin n → Fin n → ℕ} {s t : Fin n} {f : Flow n}
-    (hst : s ≠ t) :
+theorem isPreflow_and_conserved_iff_isFeasibleFlow {c : Fin n → Fin n → ℕ}
+    {s t : Fin n} {f : Flow n} (hst : s ≠ t) :
     (IsPreflow c s f ∧ ∀ v, v ≠ s → v ≠ t → (∑ u, f u v) = ∑ u, f v u) ↔
       IsFeasibleFlow (fun u v => (c u v : ℝ)) s t (fun u v => (f u v : ℝ)) ∧
         (∑ u, f t u) ≤ ∑ u, f u t := by
-  rw [preflow_iff]
+  rw [isPreflow_iff]
   constructor
   · rintro ⟨⟨hb, he⟩, hc⟩
     refine ⟨⟨fun u v => ?_, fun u v => ?_, fun v hs ht => ?_⟩, he t hst.symm⟩
@@ -203,14 +203,14 @@ theorem preflow_conserved_iff_feasible {c : Fin n → Fin n → ℕ} {s t : Fin 
 entries `f` on `Fin n`, the natural heights `h` are valid exactly when they are `n` at `s`,
 zero at `t`, and satisfy `h(u) ≤ h(v) + 1` whenever unused forward capacity plus reverse
 flow is positive. -/
-theorem valid_iff {c : Fin n → Fin n → ℕ} {s t : Fin n} {f : Flow n} {h : Fin n → ℕ} :
+theorem isValidLabeling_iff {c : Fin n → Fin n → ℕ} {s t : Fin n} {f : Flow n} {h : Fin n → ℕ} :
     IsValidLabeling c s t f h ↔ h s = n ∧ h t = 0 ∧
       ∀ u v, 0 < (c u v : ℤ) - f u v + f v u → h u ≤ h v + 1 := by
   simp only [IsValidLabeling, edge_iff, residual]
 
 /-- **Active-vertex criterion.** For any integer arc matrix on `Fin n`, a vertex is active
 exactly when it differs from both terminals and its outflow is strictly less than its inflow. -/
-theorem active_iff {s t u : Fin n} {f : Flow n} :
+theorem isActive_iff {s t u : Fin n} {f : Flow n} :
     IsActive s t f u ↔ u ≠ s ∧ u ≠ t ∧ (∑ v, f u v) < ∑ v, f v u := by
   simp only [IsActive, excess, sub_pos]
 
@@ -221,7 +221,7 @@ drops by one. The amount `d` is the smaller of the net inflow at `u` and `r`, an
 saturation flag is true exactly when `d = r`. The resulting arc matrix cancels `min d (f v u)`
 on the reverse entry, adds the remainder on the forward entry, and leaves every other entry
 unchanged. The move does not change the heights. -/
-theorem push_iff {c : Fin n → Fin n → ℕ} {s t u v : Fin n} {f g : Flow n}
+theorem isLegalMove_push_iff {c : Fin n → Fin n → ℕ} {s t u v : Fin n} {f g : Flow n}
     {h : Fin n → ℕ} {d : ℤ} {saturating : Bool} :
     IsLegalMove c s t f h (.push u v d saturating g) ↔
       let r := (c u v : ℤ) - f u v + f v u
@@ -248,7 +248,7 @@ theorem push_amount_and_saturation {c : Fin n → Fin n → ℕ} {s t u v : Fin 
     (step : IsLegalMove c s t f h (.push u v d saturating g)) :
     let r := (c u v : ℤ) - f u v + f v u
     d = min ((∑ w, f w u) - ∑ w, f u w) r ∧ (saturating = true ↔ d = r) := by
-  obtain ⟨_, _, _, _, _, amount, saturated, _⟩ := push_iff.mp step
+  obtain ⟨_, _, _, _, _, amount, saturated, _⟩ := isLegalMove_push_iff.mp step
   exact ⟨amount, saturated⟩
 
 /-- **Relabel criterion.** For natural capacities `c`, integer arc entries `f`, and natural
@@ -258,7 +258,7 @@ other than `u` are unchanged, and the new height at `u` is one more than the old
 an attaining neighbor whose height is no greater than that of any outgoing residual neighbor.
 In particular, a positive residual loop at `u` includes the old height `h u` in that comparison,
 and an empty outgoing residual neighborhood admits no relabel. The move does not change the flow. -/
-theorem relabel_iff {c : Fin n → Fin n → ℕ} {s t u : Fin n} {f : Flow n}
+theorem isLegalMove_relabel_iff {c : Fin n → Fin n → ℕ} {s t u : Fin n} {f : Flow n}
     {h k : Fin n → ℕ} :
     IsLegalMove c s t f h (.relabel u k) ↔
       let edge := fun i j => 0 < (c i j : ℤ) - f i j + f j i
