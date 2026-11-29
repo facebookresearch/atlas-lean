@@ -1,0 +1,11 @@
+# Electromagnetism
+
+Electric and magnetic fields, electromagnetic boundary conditions, material response, radiation, and the relation between field descriptions and lumped circuits.
+
+- [Dielectrics](dielectrics/README.md)
+- [Electrodynamics](electrodynamics/README.md)
+- [Electromagnetic waves in matter](electromagnetic-waves-in-matter/README.md)
+- [Electrostatics](electrostatics/README.md)
+- [Magnetic materials](magnetic-materials/README.md)
+- [Magnetostatics and induction](magnetostatics-and-induction/README.md)
+- [Motion of charges in electromagnetic fields](charged-particle-motion/README.md)
