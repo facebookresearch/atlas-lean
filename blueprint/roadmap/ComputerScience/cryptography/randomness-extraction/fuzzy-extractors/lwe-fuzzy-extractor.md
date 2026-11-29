@@ -9,6 +9,10 @@ The helper is an LWE sample with the reading as error. Hybrid: replace $As_{k+1.
 ## Depends on
 
 - [Fuzzy extractor and secure sketch](fuzzy-extractor.md)
+- [Efficient adversaries](../../security-games/asymptotic-security/efficient-adversaries.md)
+- [Distinguishing advantage](../../security-games/games-and-advantages/advantage.md)
+- [Negligible advantage](../../security-games/asymptotic-security/negligible-adv.md)
+- [Computational indistinguishability of distribution ensembles](../../security-games/computational-indistinguishability-of-ensembles/computational-indistinguishability-of-ensembles.md)
 
 ## Sources
 
