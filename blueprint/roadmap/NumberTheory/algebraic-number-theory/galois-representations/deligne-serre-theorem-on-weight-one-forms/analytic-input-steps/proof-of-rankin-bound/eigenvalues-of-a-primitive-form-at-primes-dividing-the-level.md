@@ -25,7 +25,9 @@ $\varepsilon(p)$ the value at $p$ of $\varepsilon$ as a character modulo $N/p$.
 
 ## Proof depends on
 
-Its proof uses the inputs listed under Expansion.
+- [Hecke relations and Euler product of a primitive form](euler-product-of-a-primitive-form.md), for the operators $U_p$, $p \mid N$, and $f|U_p = a_p f$
+
+Its proof also uses the inputs listed under Expansion.
 
 ## Expansion
 
