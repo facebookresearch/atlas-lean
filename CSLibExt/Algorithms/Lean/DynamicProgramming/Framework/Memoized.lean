@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.Basic
 public import Cslib.Algorithms.Lean.TimeM
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Tactic
 
 @[expose] public section
@@ -19,7 +20,7 @@ import Mathlib.Tactic
 
 Memoized top-down evaluation: a cache hit is free, while a miss
 computes the dependencies first, charges the transition cost, and
-stores the value (the CLRS chapter 15 memoized method).
+stores the value (the CLRS chapter 14 memoized method).
 
 This module proves cache-validity correctness: from a valid cache,
 memoized evaluation returns the solution and keeps the cache valid.
@@ -207,7 +208,8 @@ private theorem memo_saved [DecidableEq S] [Inhabited V] (x : S)
   · simp only [TimeM.ret_pure]
     exact hCx
 
-/-- Memoized evaluation returns the solution and keeps the cache valid. -/
+/-- From a valid cache, memoized evaluation ends with a valid cache
+that holds the solution at `x`. -/
 theorem memo_valid [DecidableEq S] [Inhabited V] (x : S) {C : S → Option V}
     (hC : P.CacheValid C) :
     CacheValid P (P.memo x C).ret.2 ∧ (P.memo x C).ret.2 x = some (P.solution x) :=
@@ -382,8 +384,7 @@ private theorem memo_computed_aux [DecidableEq S] [Inhabited V] (x : S)
                     | refl => exact absurd rfl hwx
                     | tail h1 h2 => exact Or.inr ⟨_, h2, h1⟩
 
-/-- Memoized evaluation only ever fills reachable subproblems, and
-fills every reachable one. -/
+/-- From the empty cache, memoized evaluation fills exactly the reachable subproblems. -/
 theorem memo_computed [DecidableEq S] [Inhabited V] [Fintype S] (q y : S) :
     ((P.memo q fun _ => none).ret.2 y).isSome ↔ y ∈ P.reach q := by
   have hvalid : P.CacheValid (fun _ => none) := fun x v hx => by simp at hx
@@ -415,7 +416,7 @@ private theorem not_transGen_self (a : S) :
       | tail h1 h2 =>
           exact ih _ h2 (Relation.TransGen.trans (Relation.TransGen.single h2) h1)
 
-/-- A subproblem never reaches itself through a dependency chain. -/
+/-- No subproblem has a dependency chain to one of its own dependencies. -/
 theorem not_mem_reach_of_mem_deps [Fintype S] {x y : S} (hy : y ∈ P.deps x) :
     x ∉ P.reach y := by
   intro hx

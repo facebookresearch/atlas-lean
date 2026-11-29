@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 module
-public import Mathlib
+public import Mathlib.Data.Nat.Notation
+public import Mathlib.Basic.ExistsUnique
 
 @[expose] public section
 
@@ -15,7 +16,7 @@ public import Mathlib
 # Dynamic programming over well-founded dependencies
 
 Generic dynamic programming over a well-founded dependency relation, following
-the method of CLRS (*Introduction to Algorithms*, chapter 15): decompose a
+the method of CLRS (*Introduction to Algorithms*, fourth edition, chapter 14): decompose a
 problem into subproblems with explicit dependencies, then solve each
 subproblem once from the solutions of its dependencies via a recurrence.
 
@@ -36,7 +37,7 @@ modules and are not developed here.
 
 The field `cost x` is the charged evaluation cost of one transition at `x`, in
 `TimeM` ticks. The evaluator theorems in sibling modules sum these charges
-over the executed subproblems. See CLRS, chapter 15.
+over the executed subproblems. See CLRS, fourth edition, chapter 14.
 -/
 
 namespace Cslib.Algorithms.Lean.DynamicProgramming
@@ -73,6 +74,7 @@ theorem wf_of_size {deps : S → List S} (size : S → ℕ)
 noncomputable def solution : S → V :=
   P.wf.fix fun x rec => P.step x fun y hy => rec y hy
 
+/-- The solution satisfies the recurrence at every subproblem. -/
 theorem solution_eq (x : S) :
     P.solution x = P.step x fun y _ => P.solution y :=
   WellFounded.fix_eq P.wf _ _

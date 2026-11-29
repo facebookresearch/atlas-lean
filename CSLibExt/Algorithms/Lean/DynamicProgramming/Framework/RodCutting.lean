@@ -57,6 +57,7 @@ def dpProblem [AddCommMonoid α] [LinearOrder α] (prices : Vector α n) :
             exact ⟨i, trivial, Fin.ext (by simp)⟩)
   cost j := j.val
 
+/-- The provider's revenue table, indexed by rod length. -/
 abbrev table [AddCommMonoid α] [LinearOrder α] (prices : Vector α n) :
     Fin (n + 1) → α :=
   fun j => (extendedBottomUpCutRod prices).ret.1[j.val]
@@ -119,7 +120,7 @@ theorem dpProblem_solution [AddCommMonoid α] [LinearOrder α]
           have hmain : table prices x =
               (fun i : Fin x.val => prices[i.val]'(by omega) +
                 table prices ⟨x.val - (i.val + 1), by omega⟩) i := by
-            show (extendedBottomUpCutRod prices).ret.1[x.val] =
+            change (extendedBottomUpCutRod prices).ret.1[x.val] =
               prices[i.val]'(by omega) +
                 (extendedBottomUpCutRod prices).ret.1[x.val - (i.val + 1)]
             exact hi.symm
@@ -161,10 +162,10 @@ private theorem reach_last_aux [AddCommMonoid α] [LinearOrder α]
         simp only [dpProblem, List.mem_map]
         refine ⟨⟨0, by omega⟩, List.mem_finRange _, ?_⟩
         refine Fin.ext ?_
-        show y.val + 1 - (0 + 1) = y.val
+        change y.val + 1 - (0 + 1) = y.val
         omega
       have hz : (⟨y.val + 1, by omega⟩ : Fin (n + 1)).val + d = n := by
-        show y.val + 1 + d = n
+        change y.val + 1 + d = n
         omega
       exact Relation.ReflTransGen.head hyz (ih _ hz)
 
@@ -176,7 +177,7 @@ theorem dpProblem_bottomUp_time [AddCommMonoid α] [LinearOrder α]
       = (bottomUpCutRod prices).time := by
   rw [(dpProblem prices).bottomUp_time_univ (List.nodup_finRange (n + 1))
     (fun x => List.mem_finRange x) T]
-  show (∑ x : Fin (n + 1), ((x : ℕ))) = (bottomUpCutRod prices).time
+  change (∑ x : Fin (n + 1), ((x : ℕ))) = (bottomUpCutRod prices).time
   rw [Fin.sum_univ_eq_sum_range (fun i => i)]
   exact (bottomUpCutRod_time_sum prices).symm
 
@@ -194,7 +195,7 @@ theorem dpProblem_memo_time [AddCommMonoid α] [LinearOrder α]
     exact reach_last_aux prices (n - y.val) y
       (Nat.add_sub_cancel' (Fin.is_le y))
   rw [hreach]
-  show (∑ x : Fin (n + 1), ((x : ℕ))) = (bottomUpCutRod prices).time
+  change (∑ x : Fin (n + 1), ((x : ℕ))) = (bottomUpCutRod prices).time
   rw [Fin.sum_univ_eq_sum_range (fun i => i)]
   exact (bottomUpCutRod_time_sum prices).symm
 
