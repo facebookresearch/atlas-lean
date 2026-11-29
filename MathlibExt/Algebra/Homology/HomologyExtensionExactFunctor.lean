@@ -206,18 +206,7 @@ private theorem homologyExtensionMapFunctor_left_square (hS : S.ShortExact) (F :
     inverse_homology_naturality F S.f i
   change eL.hom ≫ ET.f = F.map ES.f ≫ e₂.inv
   apply (@cancel_epi D _ _ _ _ q hq _ _).1
-  calc
-    q ≫ (eL.hom ≫ ET.f) = (q ≫ eL.hom) ≫ ET.f :=
-      (Category.assoc _ _ _).symm
-    _ = (e₁.inv ≫ cokernel.π (hT.δ k i hki)) ≫ ET.f :=
-      congrArg (fun m => m ≫ ET.f) hL
-    _ = e₁.inv ≫ (cokernel.π (hT.δ k i hki) ≫ ET.f) := Category.assoc _ _ _
-    _ = e₁.inv ≫ HomologicalComplex.homologyMap T.f i :=
-      congrArg (fun m => e₁.inv ≫ m) hπT
-    _ = F.map (HomologicalComplex.homologyMap S.f i) ≫ e₂.inv := hN.symm
-    _ = (q ≫ F.map ES.f) ≫ e₂.inv :=
-      congrArg (fun m => m ≫ e₂.inv) hπF.symm
-    _ = q ≫ (F.map ES.f ≫ e₂.inv) := Category.assoc _ _ _
+  rw [← Category.assoc, hL, Category.assoc, hπT, ← hN, ← hπF, Category.assoc]
 
 private theorem homologyExtensionMapFunctor_right_square (hS : S.ShortExact) (F : C ⥤ D)
     [F.PreservesZeroMorphisms] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
@@ -254,18 +243,7 @@ private theorem homologyExtensionMapFunctor_right_square (hS : S.ShortExact) (F 
     inverse_homology_naturality F S.g i
   change e₂.inv ≫ ET.g = F.map ES.g ≫ eR.hom
   apply (@cancel_mono D _ _ _ _ r hr _ _).1
-  calc
-    (e₂.inv ≫ ET.g) ≫ r = e₂.inv ≫ (ET.g ≫ r) := Category.assoc _ _ _
-    _ = e₂.inv ≫ HomologicalComplex.homologyMap T.g i :=
-      congrArg (fun m => e₂.inv ≫ m) hgT
-    _ = F.map (HomologicalComplex.homologyMap S.g i) ≫ e₃.inv := hN.symm
-    _ = (F.map ES.g ≫ F.map (kernel.ι (hS.δ i j hij))) ≫ e₃.inv :=
-      congrArg (fun m => m ≫ e₃.inv) hgF.symm
-    _ = F.map ES.g ≫ (F.map (kernel.ι (hS.δ i j hij)) ≫ e₃.inv) :=
-      Category.assoc _ _ _
-    _ = F.map ES.g ≫ (eR.hom ≫ r) :=
-      congrArg (fun m => F.map ES.g ≫ m) hR.symm
-    _ = (F.map ES.g ≫ eR.hom) ≫ r := (Category.assoc _ _ _).symm
+  rw [Category.assoc, hgT, ← hN, ← hgF, Category.assoc, ← hR, ← Category.assoc]
 
 /-- Let S be a short exact sequence of c-complexes in abelian C and F : C→D
 preserve zero morphisms and finite limits and colimits, with D abelian. For
