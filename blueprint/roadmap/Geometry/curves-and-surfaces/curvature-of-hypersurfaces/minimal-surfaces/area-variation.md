@@ -2,12 +2,14 @@
 
 Let $X$ immerse a compact smooth surface with smooth boundary in Euclidean three-space. Measure area on the parameter surface with its induced metric, so distinct sheets count separately. A variation is a smooth family of immersions $X_t$ with $X_0=X$ and $X_t=X$ on the boundary. Only the normal component of its velocity $V=\partial_t X_t|_0$ contributes to the derivative of the total area.
 
+The cancellation works for densities, including on a nonorientable parameter surface. Split $V^\top$ by a smooth partition of unity in interior and boundary charts. In each chart the divergence times the area density is $\sum_i\partial_i(\sqrt{\det g}\,(V^\top)^i)$ in the coordinate density. Apply this identity to each localised field: integration in the $i$th variable leaves only a boundary value, zero because the velocity vanishes there. Summing the localised divergences recovers the original one.
+
 ## Expansion
 
 - In local coordinates set $g_{ij}=\langle X_i,X_j\rangle$ and $b_{ij}=\langle X_{ij},N\rangle$ for a local unit normal $N$. The averaged scalar $H=\tfrac12 g^{ij}b_{ij}$ (summed indices) changes sign with $N$, but $HN$ does not. For the gradient normal of a regular defining function the level-set convention takes the trace of $+dN$, so that trace equals $-2H$.
 - Differentiating the area density gives $\partial_t dA_t|_0=(\operatorname{div}_S V^\top-2\langle HN,V\rangle)dA$: differentiating $\sqrt{\det g_t}$ contracts $\partial_t g_{ij}$ with $\tfrac12 g^{ij}$, and differentiating $\langle N,X_i\rangle=0$ gives the normal term. The tangential divergence need not vanish pointwise.
 - For a boundary-fixed variation the integral of that divergence is the boundary flux of $V^\top$, which vanishes. Hence $A'(0)=-2\int_S\langle HN,V\rangle\,dA$. The same computation on a compact patch applies to variations supported in its interior, without varying the rest of a noncompact surface.
-- Stationarity for every such variation is equivalent to $HN=0$ in the interior. For the nontrivial direction take a compactly supported velocity $\eta N$ on an interior chart: if $H$ is nonzero there, a nonnegative bump supported where its sign is constant detects it. No global choice of normal is needed.
+- Stationarity for every such variation is equivalent to $HN=0$ in the interior. For the nontrivial direction take a compactly supported velocity $\eta N$ on an interior chart: if $H$ is nonzero there, a nonnegative bump supported where its sign is constant detects it. Extend $\eta N$ by zero off the chart and take $X_t=X+t\eta N$; rank two persists for sufficiently small $|t|$ by compactness of the support. No global choice of normal is needed.
 - A smooth area minimiser for a prescribed boundary is stationary, since both signs of the variation parameter are allowed. The first derivative test alone does not compare its area with that of other spanning surfaces. Nor is minimality flatness: at a minimal point the principal curvatures are $k,-k$, so their product is $-k^2$, not necessarily zero.
 
 ## Depends on
@@ -15,6 +17,10 @@ Let $X$ immerse a compact smooth surface with smooth boundary in Euclidean three
 - [Second form of a regular level set](../level-set-second-fundamental-form.md)
 - [Trace for the gradient normal](../level-set-mean-curvature.md)
 - [The induced volume measure and its coordinate density](../../../riemannian-geometry/riemannian-volume/riemannian-volume.md)
+
+## Proof depends on
+
+- [Smooth partitions of unity on a manifold with boundary](../../../differential-topology/partition-of-unity-existence.md) (localise the tangential divergence and choose interior normal tests)
 
 ## Sources
 

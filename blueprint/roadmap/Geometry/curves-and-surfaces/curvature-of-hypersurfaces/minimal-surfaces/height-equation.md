@@ -5,7 +5,7 @@ When a surface is the graph of a smooth height $h$, changing $h$ without changin
 ## Expansion
 
 - On the closure of a bounded smooth planar domain $D$, prescribe $h|_{\partial D}$ and put $W=(1+|\nabla h|^2)^{1/2}$. For a smooth height the area is $\int_D W\,dx\,dy$; in a direction $\eta\in C_c^\infty(D)$ its derivative is $\int_D (\nabla h/W)\cdot\nabla\eta\,dx\,dy$.
-- Integrating by parts gives stationarity under all these tests if and only if $\operatorname{div}(\nabla h/W)=0$ throughout $D$. For the upward unit normal and $b_{ij}=\langle X_{ij},N\rangle$, this divergence is $2H$, not $H$. Thus vertical tests suffice to detect minimality of a graph.
+- Integrating by parts gives stationarity under all these tests if and only if $\operatorname{div}(\nabla h/W)=0$ throughout $D$. Indeed, extend the compactly supported product $\eta\nabla h/W$ by zero: each partial derivative in its divergence integrates to zero by one-variable integration along lines. If the continuous divergence of $\nabla h/W$ had a strict sign near a point, a nonnegative bump positive there would give a nonzero pairing. For the upward unit normal and $b_{ij}=\langle X_{ij},N\rangle$, this divergence is $2H$, not $H$. Thus vertical tests suffice to detect minimality of a graph.
 - Clearing the positive denominator $W^3$ gives $(1+h_y^2)h_{xx}-2h_xh_yh_{xy}+(1+h_x^2)h_{yy}=0$. It is this equation, rather than the linear Laplace equation on the height, that applies in horizontal coordinates.
 - On $Q=(-\pi/2,\pi/2)^2$, the level equation $e^z\cos x=\cos y$ has the single height $h=\log(\cos y/\cos x)$. Its graph is embedded by projection onto $Q$. The slopes $(\tan x,-\tan y)$ give $h_{xy}=0$, $h_{xx}=\sec^2 x$ and $h_{yy}=-\sec^2 y$, so the two pure-derivative terms cancel.
 - At an interior point of an $x=\pm\pi/2$ side the height tends to $+\infty$; on the open $y=\pm\pi/2$ sides it tends to $-\infty$. At each corner the ratio of the two cosines can tend to any prescribed positive number. The finite limits there fill a vertical line in the closure, not in the graph over $Q$.
@@ -14,6 +14,11 @@ When a surface is the graph of a smooth height $h$, changing $h$ without changin
 
 - [Area variation with the boundary held fixed](area-variation.md)
 - [Smooth compactly supported test functions](../../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
+
+## Proof depends on
+
+- [Fubini’s theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md) (integrate each compactly supported divergence term in its differentiation variable first)
+- [Smooth localised test functions](../../../../Analysis/distributions/test-function-partition-of-unity.md) (apply the construction to a one-point compact set in a sign neighbourhood)
 
 ## Sources
 
