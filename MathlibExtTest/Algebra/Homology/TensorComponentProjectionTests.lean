@@ -33,7 +33,7 @@ private abbrev C := ModuleCat.{0} ℤ
 private abbrev V : C := ModuleCat.of ℤ ℤ
 private abbrev K : ChainComplex C ℕ := { X := fun _ => V, d := fun _ _ => 0 }
 private abbrev pure : (V ⊗ V : C) := TensorProduct.tmul ℤ (2 : ℤ) (3 : ℤ)
-private abbrev total := (tensorObj K K).X 1
+private abbrev total := (HomologicalComplex.tensorObj K K).X 1
 private abbrev i10 := ιTensorObj K K 1 0 1 rfl
 private abbrev i01 := ιTensorObj K K 0 1 1 rfl
 private abbrev first := tensorComponentProjection K K 1 0

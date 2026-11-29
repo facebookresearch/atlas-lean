@@ -47,38 +47,42 @@ private def twice : A ⟶ A :=
 
 private lemma twice_apply (x : ℤ) : twice x = 2 * x := by
   change (2 : ℤ) • x = 2 * x
-  simp only [zsmul_eq_mul]
+  simp [zsmul_eq_mul]
 
 example : factor.hom (q 14) = (2 : ZMod 6) := by
   rw [factor_mk]
-  norm_num
+  decide
 
 example : q 5 ≠ 0 := by
   intro h
   have hh := congrArg factor.hom h
   rw [factor_mk, map_zero] at hh
-  norm_num at hh
+  exact (by decide : (5 : ZMod 6) ≠ 0) hh
 
 example : factor.hom ((modQuotientMap twice 6).hom (q 5)) = (4 : ZMod 6) := by
   rw [modQuotientMap_mk, factor_mk, twice_apply]
-  norm_num
+  decide
 
 example : factor.hom
     ((modQuotientMap twice 6 ≫ modQuotientMap twice 6).hom (q 5)) =
       (2 : ZMod 6) := by
   change factor.hom (modQuotientMap twice 6 (modQuotientMap twice 6 (q 5))) = 2
   rw [modQuotientMap_mk, modQuotientMap_mk, factor_mk, twice_apply, twice_apply]
-  norm_num
+  decide
 
 example : (modQuotientMap twice 6).hom (q 5) ≠ q 5 := by
   intro h
   have hh := congrArg factor.hom h
   rw [modQuotientMap_mk, factor_mk, factor_mk, twice_apply] at hh
-  norm_num at hh
+  exact (by decide : (10 : ZMod 6) ≠ 5) hh
 
 example : (modQuotientAdjunction 6).homEquiv A M factor = reduction := by
-  simpa only [modQuotientAdjunction, Adjunction.mkOfHomEquiv_homEquiv] using
-    (modQuotientHomEquiv 6 A M).apply_symm_apply reduction
+  rw [modQuotientAdjunction, Adjunction.mkOfHomEquiv_homEquiv]
+  dsimp only [modQuotientHomEquiv]
+  apply AddCommGrpCat.hom_ext
+  apply AddMonoidHom.ext
+  intro x
+  exact modQuotientDesc_mk 6 reduction x
 
 private abbrev M0 := ModuleCat.of (ZMod 0) (ZMod 0)
 private def reduction0 :
