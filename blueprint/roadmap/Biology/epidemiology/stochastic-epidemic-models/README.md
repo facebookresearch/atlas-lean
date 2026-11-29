@@ -18,6 +18,8 @@ Epidemics driven by random transmission, movement or immunity: stochastic differ
 - [Stress-structured epidemic models](stress-structured-epidemic-models/README.md)
 - [Superspreading and negative-binomial offspring](superspreading-and-negative-binomial-offspring/README.md)
 - [Varying-infectivity epidemics with infection memory](varying-infectivity-epidemics-with-infection-memory/README.md)
+- [Stratonovich SIS model with noisy transmission](stratonovich-sis-model-with-noisy-transmission/README.md)
+- [Branching processes with lagged Poisson offspring](branching-processes-with-lagged-poisson-offspring/README.md)
 - [Chain-binomial SVIR model with contact-driven vaccination](chain-binomial-svir-model-with-contact-driven-vaccination/README.md)
 - [Contact tracing with delay](contact-tracing-with-delay/README.md)
 - [Multiscale limits of stochastic vector-borne epidemics](multiscale-limits-of-stochastic-vector-borne-epidemics/README.md)
