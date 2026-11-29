@@ -9,8 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Polynomial.BigOperators
-import Mathlib.Algebra.BigOperators.NatAntidiagonal
-import Mathlib.Data.Nat.Factorial.Basic
 
 /-!
 # Finite free additive convolution
@@ -27,8 +25,6 @@ The symmetric additive convolution of two polynomials at a fixed degree bound.
 @[expose] public section
 
 namespace Polynomial
-
-open scoped BigOperators
 
 /-- **Finite free additive convolution of polynomials.** For polynomials $p,q$ over a
 characteristic-zero field of degree at most $d$, the coefficient of $X^{d-k}$ for
