@@ -42,6 +42,10 @@ private abbrev S := standardSimplicial ℤ G
 private abbrev Q := complex ℤ G
 private abbrev B := Rep.barComplex ℤ G
 
+private abbrev rawSection (n : ℕ) : Q.X n ⟶ B.X n := by
+  change degree ℤ G n ⟶ fullDegree ℤ G n
+  exact rawInclusion ℤ G n
+
 private def oneTuple : Tuple G 1 := ⟨![g], by intro i; fin_cases i; exact g_ne_one⟩
 private def twoTuple : Tuple G 2 :=
   ⟨![g, g], by intro i; fin_cases i <;> exact g_ne_one⟩
@@ -57,17 +61,30 @@ private def identity1 (u : G) : (B.X 1).V :=
 private def raw2 : (B.X 2).V :=
   Finsupp.single ![g, g] (MonoidAlgebra.single (1 : G) (1 : ℤ))
 
+private def readCoefficient (a : Fin 1 → G) (u : G) : (B.X 1).V →+ ℤ where
+  toFun x := ((show (Fin 1 → G) →₀ MonoidAlgebra ℤ G from x) a).coeff u
+  map_zero' := rfl
+  map_add' _ _ := rfl
+
 private def coefficient (x : (B.X 1).V) (a : Fin 1 → G) (u : G) : ℤ :=
-  (show (Fin 1 → G) →₀ MonoidAlgebra ℤ G from x) a u
+  readCoefficient a u x
+
+private lemma coefficient_add (x y : (B.X 1).V) (a : Fin 1 → G) (u : G) :
+    coefficient (x + y) a u = coefficient x a u + coefficient y a u :=
+  (readCoefficient a u).map_add x y
+
+private lemma coefficient_sub (x y : (B.X 1).V) (a : Fin 1 → G) (u : G) :
+    coefficient (x - y) a u = coefficient x a u - coefficient y a u :=
+  map_sub (readCoefficient a u) x y
 
 private lemma tuple_ne_identity : (![g] : Fin 1 → G) ≠ (fun _ => 1) := by
   intro hh
   exact g_ne_one (congrFun hh 0)
 
-private lemma raw_inclusion_one (u : G) : (rawInclusion ℤ G 1).hom (z1 u) = raw1 u :=
+private lemma raw_inclusion_one (u : G) : (rawSection 1).hom (z1 u) = raw1 u :=
   rawInclusion_single_single ℤ G 1 oneTuple u 1
 
-private lemma raw_inclusion_two : (rawInclusion ℤ G 2).hom z2 = raw2 :=
+private lemma raw_inclusion_two : (rawSection 2).hom z2 = raw2 :=
   rawInclusion_single_single ℤ G 2 twoTuple 1 1
 
 private def vertices (u : G) : Fin 2 → G := ![u, u * g]
@@ -81,9 +98,14 @@ private lemma standard_raw_one (u : G) :
   change (basisIso ℤ G 1).inv.hom
     (Finsupp.single ![g] (MonoidAlgebra.single u (1 : ℤ))) = _
   rw [basisIso_inv_single_single]
+  have hp1 : Fin.partialProd (![g] : Fin 1 → G) (1 : Fin 2) = g := by
+    simpa only [Fin.partialProd_zero, one_mul] using
+      (Fin.partialProd_succ (![g] : Fin 1 → G) (0 : Fin 1))
   have hp : u • Fin.partialProd (![g] : Fin 1 → G) = vertices u := by
     funext i
-    fin_cases i <;> simp [vertices, Fin.partialProd_zero, Fin.partialProd_succ]
+    fin_cases i
+    · simp [vertices, Fin.partialProd_zero]
+    · simp [vertices, hp1]
   rw [hp]
 
 private lemma delta_one (u : G) :
@@ -101,23 +123,26 @@ private lemma delta_one (u : G) :
 
 private lemma projector_one : (projector ℤ G).f 1 =
     𝟙 (S.obj (op ⦋1⦌)) - (S.δ (1 : Fin 2) ≫ S.σ (0 : Fin 1)) := by
+  let C := AlgebraicTopology.AlternatingFaceMapComplex.obj S
+  let d : C.X 1 ⟶ C.X 1 := S.δ (1 : Fin 2) ≫ S.σ (0 : Fin 1)
   have hv : AlgebraicTopology.DoldKan.HigherFacesVanish (n := 0) (X := S) 0
       (𝟙 (S.obj (op ⦋1⦌))) := by
     intro j hj
     fin_cases j
     exact False.elim ((by decide : ¬ (1 : ℕ) ≤ 0) hj)
-  have hh : (AlgebraicTopology.DoldKan.Hσ (X := S) 0).f 1 =
-      -(S.δ (1 : Fin 2) ≫ S.σ (0 : Fin 1)) := by
-    simpa only [Category.id_comp, Preadditive.neg_comp] using
+  have hh : (AlgebraicTopology.DoldKan.Hσ (X := S) 0).f 1 = -d := by
+    simpa only [d, Category.id_comp, Preadditive.neg_comp] using!
       hv.comp_Hσ_eq (a := 0) rfl
   change (AlgebraicTopology.DoldKan.PInfty (X := S)).f 1 = _
   rw [AlgebraicTopology.DoldKan.PInfty_f (X := S) 1]
   have hp : (AlgebraicTopology.DoldKan.P (X := S) 1).f 1 =
-      𝟙 (S.obj (op ⦋1⦌)) + (AlgebraicTopology.DoldKan.Hσ (X := S) 0).f 1 := by
+      𝟙 (C.X 1) + (AlgebraicTopology.DoldKan.Hσ (X := S) 0).f 1 := by
     rw [AlgebraicTopology.DoldKan.P_succ (X := S) 0, AlgebraicTopology.DoldKan.P_zero,
       HomologicalComplex.comp_f, HomologicalComplex.add_f_apply, HomologicalComplex.id_f,
       Category.id_comp]
-  rw [hp, hh, sub_eq_add_neg]
+  rw [hp, hh]
+  change 𝟙 (C.X 1) + -d = 𝟙 (C.X 1) - d
+  exact (sub_eq_add_neg _ _).symm
 
 private lemma rep_sub_apply {A D : Rep ℤ G} (f g : A ⟶ D) (a : A.V) :
     (f - g).hom a = f.hom a - g.hom a := rfl
@@ -132,6 +157,10 @@ private lemma projector_value (u : G) :
   simp only [Rep.hom_id, Representation.IntertwiningMap.id_apply,
     Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
   rw [delta_one, standard_sigma_single, hr]
+  have hid : (𝟙 (S.obj (op ⦋1⦌))).hom
+      (standardSymbol ℤ G 1 (vertices u) 1) = standardSymbol ℤ G 1 (vertices u) 1 := rfl
+  rw [hid]
+  rfl
 
 private lemma native_to_standard (u : G) :
     ((Rep.barComplex.isoStandardComplex ℤ G).hom.f 1).hom
@@ -156,57 +185,96 @@ private lemma native_to_standard (u : G) :
 
 private lemma native_one_value (u : G) :
     ((nativeInclusion ℤ G).f 1).hom (z1 u) = raw1 u - identity1 u := by
-  have hstd := congrArg (basisIso ℤ G 1).hom.hom (native_to_standard u)
-  have hc := congrArg (fun f : fullDegree ℤ G 1 ⟶ fullDegree ℤ G 1 =>
-      f.hom (((nativeInclusion ℤ G).f 1).hom (z1 u)))
+  let e1 : B.X 1 ⟶ (standardComplex ℤ G).X 1 :=
+    (Rep.barComplex.isoStandardComplex ℤ G).hom.f 1
+  let b1 : (standardComplex ℤ G).X 1 ⟶ B.X 1 := (basisIso ℤ G 1).hom
+  let x : (B.X 1).V := ((nativeInclusion ℤ G).f 1).hom (z1 u)
+  have hstd := congrArg b1.hom (native_to_standard u)
+  have hc := congrArg (fun f : B.X 1 ⟶ B.X 1 => f.hom x)
     (nativeBarToStandard_comp_basisIso ℤ G 1)
-  have hleft : (basisIso ℤ G 1).hom.hom
-      (((Rep.barComplex.isoStandardComplex ℤ G).hom.f 1).hom
-        (((nativeInclusion ℤ G).f 1).hom (z1 u))) =
-      ((nativeInclusion ℤ G).f 1).hom (z1 u) := by
-    simpa only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
-      Rep.hom_id, Representation.IntertwiningMap.id_apply] using hc
-  rw [hleft, map_sub, basisIso_hom_single, basisIso_hom_single] at hstd
-  have hvertices : (fun i : Fin 1 =>
-      ((vertices u) i.castSucc)⁻¹ * (vertices u) i.succ) = ![g] := by
-    funext i
-    fin_cases i
-    simp [vertices]
-  have hrepeated : (fun i : Fin 1 =>
-      ((repeated u) i.castSucc)⁻¹ * (repeated u) i.succ) = (fun _ => 1) := by
-    funext i
-    fin_cases i
-    simp [repeated]
-  simpa only [hvertices, hrepeated, vertices, repeated, raw1, identity1] using hstd
+  have hleft : b1.hom (e1.hom x) = x := by
+    change (e1 ≫ b1).hom x = x at hc
+    exact (Rep.comp_apply e1 b1 x).symm.trans hc
+  have hvalue : b1.hom (standardSymbol ℤ G 1 (vertices u) 1) = raw1 u := by
+    have hb := basisIso_hom_single ℤ G 1 (vertices u) 1
+    have hvertices : (fun i : Fin 1 =>
+        ((vertices u) i.castSucc)⁻¹ * (vertices u) i.succ) = ![g] := by
+      funext i
+      fin_cases i
+      simp [vertices]
+    have hu : (vertices u) 0 = u := rfl
+    exact hb.trans (congrArg₂ Finsupp.single hvertices
+      (congrArg (fun a => MonoidAlgebra.single a 1) hu))
+  have hidentity : b1.hom (standardSymbol ℤ G 1 (repeated u) 1) = identity1 u := by
+    have hb := basisIso_hom_single ℤ G 1 (repeated u) 1
+    have hrepeated : (fun i : Fin 1 =>
+        ((repeated u) i.castSucc)⁻¹ * (repeated u) i.succ) = (fun _ => 1) := by
+      funext i
+      fin_cases i
+      simp [repeated]
+    have hu : (repeated u) 0 = u := rfl
+    exact hb.trans (congrArg₂ Finsupp.single hrepeated
+      (congrArg (fun a => MonoidAlgebra.single a 1) hu))
+  change b1.hom (e1.hom x) = _ at hstd
+  rw [hleft, map_sub] at hstd
+  exact hstd.trans (congrArg₂ (· - ·) hvalue hidentity)
+
+private lemma coefficient_raw_one (u v : G) : coefficient (raw1 u) (fun _ => 1) v = 0 := by
+  change ((Finsupp.single ![g] (MonoidAlgebra.single u (1 : ℤ)) :
+    (Fin 1 → G) →₀ MonoidAlgebra ℤ G) (fun _ => 1)).coeff v = 0
+  simp [Finsupp.single_apply, tuple_ne_identity, Ne.symm tuple_ne_identity]
+
+private lemma coefficient_identity (u v : G) : coefficient (identity1 u) (fun _ => 1) v =
+    (MonoidAlgebra.single u (1 : ℤ)).coeff v := by
+  change ((Finsupp.single (fun _ : Fin 1 => (1 : G)) (MonoidAlgebra.single u (1 : ℤ)) :
+    (Fin 1 → G) →₀ MonoidAlgebra ℤ G) (fun _ => 1)).coeff v = _
+  rw [Finsupp.single_eq_same]
+
+private lemma coefficient_native_one (u v : G) : coefficient
+    (((nativeInclusion ℤ G).f 1).hom (z1 u)) (fun _ => 1) v =
+      -(MonoidAlgebra.single u (1 : ℤ)).coeff v := by
+  rw [native_one_value, coefficient_sub, coefficient_raw_one, coefficient_identity, zero_sub]
 
 example : ((nativeInclusion ℤ G).f 1).hom (z1 h) = raw1 h - identity1 h := native_one_value h
 
 example : coefficient (((nativeInclusion ℤ G).f 1).hom (z1 h)) (fun _ => 1) h = -1 := by
-  rw [native_one_value]
-  simp [coefficient, raw1, identity1, tuple_ne_identity, Ne.symm tuple_ne_identity]
+  rw [coefficient_native_one]
+  simp
 
 example : coefficient ((rawInclusion ℤ G 1).hom (z1 h)) (fun _ => 1) h = 0 := by
-  rw [raw_inclusion_one]
-  simp [coefficient, raw1, tuple_ne_identity, Ne.symm tuple_ne_identity]
+  change coefficient ((rawSection 1).hom (z1 h)) (fun _ => 1) h = 0
+  exact (congrArg (fun x => coefficient x (fun _ => 1) h) (raw_inclusion_one h)).trans
+    (coefficient_raw_one h h)
 
 example : (nativeInclusion ℤ G).f 1 ≠ rawInclusion ℤ G 1 := by
   intro hh
+  change (nativeInclusion ℤ G).f 1 = rawSection 1 at hh
   have hx := congrArg (fun f : Q.X 1 ⟶ B.X 1 => coefficient (f.hom (z1 h)) (fun _ => 1) h) hh
-  rw [native_one_value, raw_inclusion_one] at hx
-  have hbad : (-1 : ℤ) = 0 := by
-    simpa [coefficient, raw1, identity1, tuple_ne_identity, Ne.symm tuple_ne_identity] using hx
-  exact (by decide : (-1 : ℤ) ≠ 0) hbad
+  have hn : coefficient (((nativeInclusion ℤ G).f 1).hom (z1 h)) (fun _ => 1) h = -1 := by
+    rw [coefficient_native_one]
+    simp
+  have hr : coefficient ((rawSection 1).hom (z1 h)) (fun _ => 1) h = 0 :=
+    (congrArg (fun x => coefficient x (fun _ => 1) h) (raw_inclusion_one h)).trans
+      (coefficient_raw_one h h)
+  exact (by decide : (-1 : ℤ) ≠ 0) (hn.symm.trans (hx.trans hr))
 
 private lemma projection_one (u : G) : ((nativeProjection ℤ G).f 1).hom (raw1 u) = z1 u := by
   rw [nativeProjection_f]
   have hh := rawProjection_single_single ℤ G 1 ![g] u 1
-  rw [dite_eq_left oneTuple.property] at hh
+  have hng : IsNondegenerate G (![g] : Fin 1 → G) := by
+    intro i
+    fin_cases i
+    exact g_ne_one
+  rw [dite_eq_left hng] at hh
   exact hh
 
 private lemma projection_two : ((nativeProjection ℤ G).f 2).hom raw2 = z2 := by
   rw [nativeProjection_f]
   have hh := rawProjection_single_single ℤ G 2 ![g, g] 1 1
-  rw [dite_eq_left twoTuple.property] at hh
+  have hng : IsNondegenerate G (![g, g] : Fin 2 → G) := by
+    intro i
+    fin_cases i <;> exact g_ne_one
+  rw [dite_eq_left hng] at hh
   exact hh
 
 private lemma projection_identity (u : G) (r : ℤ) :
@@ -249,6 +317,8 @@ private lemma raw_boundary_two : (B.d 2 1).hom raw2 =
   have hs0 : (-1 : ℤ) ^ ((0 : Fin 2).val + 1) = -1 := rfl
   have hs1 : (-1 : ℤ) ^ ((1 : Fin 2).val + 1) = 1 := by decide
   rw [hfirst, hzero, hone, hs0, hs1] at hd
+  have hhead : (![g, g] : Fin 2 → G) 0 = g := rfl
+  rw [hhead] at hd
   simpa only [raw2, raw1, add_assoc] using hd
 
 private lemma normalized_boundary_two : (Q.d 2 1).hom z2 = z1 g + z1 1 := by
@@ -262,14 +332,16 @@ private lemma normalized_boundary_two : (Q.d 2 1).hom z2 = z1 g + z1 1 := by
   exact hvalue
 
 private lemma raw_boundary_identity_coefficient : coefficient
-    ((B.d 2 1).hom ((rawInclusion ℤ G 2).hom z2)) (fun _ => 1) 1 = -1 := by
+    ((B.d 2 1).hom ((rawSection 2).hom z2)) (fun _ => 1) 1 = -1 := by
   rw [raw_inclusion_two, raw_boundary_two]
-  simp [coefficient, raw1, tuple_ne_identity, Ne.symm tuple_ne_identity]
+  rw [coefficient_add, coefficient_add, coefficient_raw_one, coefficient_raw_one]
+  change 0 + (MonoidAlgebra.single (1 : G) (-1 : ℤ)).coeff 1 + 0 = -1
+  simp
 
 private lemma raw_normalized_boundary_identity_coefficient : coefficient
-    ((rawInclusion ℤ G 1).hom ((Q.d 2 1).hom z2)) (fun _ => 1) 1 = 0 := by
+    ((rawSection 1).hom ((Q.d 2 1).hom z2)) (fun _ => 1) 1 = 0 := by
   rw [normalized_boundary_two, map_add, raw_inclusion_one, raw_inclusion_one]
-  simp [coefficient, raw1, tuple_ne_identity, Ne.symm tuple_ne_identity]
+  rw [coefficient_add, coefficient_raw_one, coefficient_raw_one, add_zero]
 
 example : coefficient ((B.d 2 1).hom ((rawInclusion ℤ G 2).hom z2))
     (fun _ => 1) 1 = -1 := raw_boundary_identity_coefficient
@@ -279,9 +351,9 @@ example : coefficient ((rawInclusion ℤ G 1).hom ((Q.d 2 1).hom z2))
 
 private lemma native_normalized_boundary_identity_coefficient : coefficient
     (((nativeInclusion ℤ G).f 1).hom ((Q.d 2 1).hom z2)) (fun _ => 1) 1 = -1 := by
-  rw [normalized_boundary_two, map_add, native_one_value, native_one_value]
-  simp [coefficient, raw1, identity1, tuple_ne_identity, Ne.symm tuple_ne_identity,
-    g_ne_one, Ne.symm g_ne_one]
+  rw [normalized_boundary_two, map_add, coefficient_add,
+    coefficient_native_one, coefficient_native_one]
+  simp [MonoidAlgebra.coeff_single, Finsupp.single_apply, g_ne_one, Ne.symm g_ne_one]
 
 example : coefficient (((nativeInclusion ℤ G).f 1).hom ((Q.d 2 1).hom z2))
     (fun _ => 1) 1 = -1 := native_normalized_boundary_identity_coefficient
@@ -290,16 +362,25 @@ example : coefficient ((B.d 2 1).hom (((nativeInclusion ℤ G).f 2).hom z2))
     (fun _ => 1) 1 = -1 := by
   have hc := congrArg (fun f : Q.X 2 ⟶ B.X 1 => coefficient (f.hom z2) (fun _ => 1) 1)
     ((nativeInclusion ℤ G).comm 2 1)
-  simpa only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
-    native_normalized_boundary_identity_coefficient] using hc
+  have hleft := Rep.comp_apply ((nativeInclusion ℤ G).f 2) (B.d 2 1) z2
+  have hright := Rep.comp_apply (Q.d 2 1) ((nativeInclusion ℤ G).f 1) z2
+  exact (congrArg (fun x => coefficient x (fun _ => 1) 1) hleft.symm).trans
+    (hc.trans ((congrArg (fun x => coefficient x (fun _ => 1) 1) hright).trans
+      native_normalized_boundary_identity_coefficient))
 
 example : (rawInclusion ℤ G 2) ≫ B.d 2 1 ≠ Q.d 2 1 ≫ rawInclusion ℤ G 1 := by
   intro hh
+  change rawSection 2 ≫ B.d 2 1 = Q.d 2 1 ≫ rawSection 1 at hh
   have hx := congrArg (fun f : Q.X 2 ⟶ B.X 1 => coefficient (f.hom z2) (fun _ => 1) 1) hh
-  have hbad : (-1 : ℤ) = 0 := by
-    simpa only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
-      raw_boundary_identity_coefficient, raw_normalized_boundary_identity_coefficient] using hx
-  exact (by decide : (-1 : ℤ) ≠ 0) hbad
+  have hl := Rep.comp_apply (rawSection 2) (B.d 2 1) z2
+  have hr := Rep.comp_apply (Q.d 2 1) (rawSection 1) z2
+  have he : coefficient ((B.d 2 1).hom ((rawSection 2).hom z2)) (fun _ => 1) 1 =
+      coefficient ((rawSection 1).hom ((Q.d 2 1).hom z2)) (fun _ => 1) 1 :=
+    (congrArg (fun x => coefficient x (fun _ => 1) 1) hl.symm).trans
+      (hx.trans (congrArg (fun x => coefficient x (fun _ => 1) 1) hr))
+  exact (by decide : (-1 : ℤ) ≠ 0)
+    (raw_boundary_identity_coefficient.symm.trans
+      (he.trans raw_normalized_boundary_identity_coefficient))
 
 example : (nativeInclusion ℤ G).f 2 ≫ B.d 2 1 = Q.d 2 1 ≫ (nativeInclusion ℤ G).f 1 :=
   (nativeInclusion ℤ G).comm 2 1
