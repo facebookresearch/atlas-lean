@@ -32,9 +32,9 @@ namespace PeriodPair
 
 /-- **Complex conjugation on the `j`-invariants of products.** Let `𝔞` and `𝔟` be the lattices of
 period pairs `A` and `B`, let `L₁` be a period pair with lattice the product `𝔞𝔟`, and `L₂` one
-with lattice `𝔞̄𝔟̄`. Then `conj j(𝔞𝔟) = j(𝔞̄𝔟̄)`. For proper ideals of an imaginary quadratic order,
-where `[𝔞̄] = [𝔞]⁻¹` and `[𝔞] · j(𝔟) = j(𝔞⁻¹𝔟)`, this says that complex conjugation inverts the class
-group action on CM `j`-invariants.
+with lattice `𝔞̄𝔟̄`. Then `conj j(𝔞𝔟) = j(𝔞̄𝔟̄)`. For proper ideals of an imaginary quadratic
+order, where `[𝔞̄] = [𝔞]⁻¹` and `[𝔞] · j(𝔟) = j(𝔞⁻¹𝔟)`, this says that complex conjugation inverts
+the class group action on CM `j`-invariants.
 
 Source: A. V. Sutherland, *18.783 Elliptic Curves*, MIT OpenCourseWare, Fall 2025, Lecture 17,
 §17.4, p. 5 (the action `[𝔞]j(𝔟) := j(𝔞⁻¹𝔟)`), and Lecture 15, Definition 15.2, p. 3; the
@@ -55,6 +55,7 @@ theorem conj_jInvariant_of_lattice_eq_mul {A B L₁ L₂ : PeriodPair}
   have hlat : L₁.conj.lattice = L₂.lattice := by
     rw [hmap, h₁, Submodule.map_mul, h₂, hmap, hmap]
   rw [← jInvariant_conj]
-  exact jInvariant_eq_iff_isHomothetic.mpr ⟨1, one_ne_zero, by rw [hlat]; exact (one_smul ℂ (L₂.lattice : Set ℂ)).symm⟩
+  exact jInvariant_eq_iff_isHomothetic.mpr
+    ⟨1, one_ne_zero, by rw [hlat]; exact (one_smul ℂ (L₂.lattice : Set ℂ)).symm⟩
 
 end PeriodPair
