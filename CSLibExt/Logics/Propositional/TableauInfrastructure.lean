@@ -97,13 +97,14 @@ inductive Rule (Atom : Type*) where
   | beta (F G : Formula Atom)
 
 /-- **Addressed tableau data.** The labels record pairs of an address and a formula occurring
-there. The expansion records pair the address of an expanded leaf with the premise used there.
-The empty address is the implicit, unlabelled root in trees constructed by the calculus. -/
+there. A raw expansion record is just an address–formula pair; in a tree obtained by legal
+expansion, it records an expanded leaf and a premise on its path. The empty address is the
+implicit, unlabelled root in trees constructed by the calculus. -/
 @[ext] structure Tree (Atom : Type*) where
   /-- **Formula labels.** Pairs of a binary address and the formula at that address. -/
   labels : Set (List Bool × Formula Atom)
-  /-- **Expansion records.** Pairs of the address of a leaf at the time of expansion and the
-  formula selected on the path to that leaf. -/
+  /-- **Expansion records.** Address–formula pairs. In a tree obtained by legal expansion, each
+  records the address of a leaf at the time of expansion and the premise selected on its path. -/
   expansions : Set (List Bool × Formula Atom)
 
 variable (T : Tree Atom)
