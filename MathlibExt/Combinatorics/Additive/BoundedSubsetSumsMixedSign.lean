@@ -30,6 +30,10 @@ consecutive integers from `-n` through `p` with zero removed.
   INTEGERS 24 (2024), Article A116, pp. 1–35, Lemmas 1 and 3 and Theorems 2 and 7.
 * Quan-Hui Yang and Yong-Gao Chen, *On the cardinality of general h-fold sumsets*,
   European Journal of Combinatorics 47 (2015), pp. 103–114, Section 2 (sharp lower bound).
+* Himanshu Kumar Dwivedi and Raj Kumar Mistri, *Direct and inverse problems for subset sums with
+  certain restrictions*, INTEGERS 22 (2022), Article A112, Lemma 3 (p. 7): permuting the set and
+  the multiplicities together does not change the generalized h-fold sumset. The proof applies it
+  through `generalizedHFoldSumset_comp_perm` when reordering the padded set.
 -/
 
 namespace MetaMathlibExt
