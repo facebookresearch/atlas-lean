@@ -52,6 +52,15 @@ private lemma tensorHom_comp_local
       (ComplexShape.up ℤ) (ComplexShape.up ℤ))
   let f : (K₁, K₂) ⟶ (L₁, L₂) := (f₁, f₂)
   let g : (L₁, L₂) ⟶ (M₁, M₂) := (g₁, g₂)
+  letI : (T.obj (K₁, K₂)).HasTotal (ComplexShape.up ℤ) := by
+    change K₁.HasTensor K₂
+    infer_instance
+  letI : (T.obj (L₁, L₂)).HasTotal (ComplexShape.up ℤ) := by
+    change L₁.HasTensor L₂
+    infer_instance
+  letI : (T.obj (M₁, M₂)).HasTotal (ComplexShape.up ℤ) := by
+    change M₁.HasTensor M₂
+    infer_instance
   have h := T.map_comp f g
   have hTotal := congrArg
     (fun φ : T.obj (K₁, K₂) ⟶ T.obj (M₁, M₂) =>
@@ -501,7 +510,8 @@ theorem rawIntervalMultiply_naturality
     _ = finiteMultiply F G H hMonoH μ hμ b d ≫ u ≫ intervalComplexπ H s t hst ≫
         intervalComplexMap H s t s' t' hst hst' hs ht := by
       rw [← hπ]
-    _ = _ := rfl
+    _ = _ := by
+      simp only [rawIntervalMultiply, u, Category.assoc]
 
 /-- The raw degree products commute with upper input maps and the output interval map.
 This is the component equation of the proved raw chain-map naturality square. -/
@@ -780,9 +790,17 @@ theorem intervalCyclesProduct_left_boundary
         ((n - 1).negOnePow : ℤ) •
           ((𝟙 (K.X (n - 1)) ⊗ₘ L.d m (m + 1)) ≫
             p (n - 1) (m + 1) k (by omega)) := by
-    simpa only [p, K, L, M, sub_add_cancel] using
-      intervalComponentProduct_leibniz F G H hMonoH μ hμ a b c d s t
-        hab hcd hst hleft hright hupper (n - 1) m (k - 1) (by omega)
+    have aux (i j l l' : ℤ) (hij : i + 1 = j) (hll : l + 1 = l')
+        (hil : i + m = l) :
+        p i m l hil ≫ M.d l l' =
+          (K.d i j ⊗ₘ 𝟙 (L.X m)) ≫ p j m l' (by omega) +
+            (i.negOnePow : ℤ) •
+              ((𝟙 (K.X i) ⊗ₘ L.d m (m + 1)) ≫ p i (m + 1) l' (by omega)) := by
+      subst j
+      subst l'
+      exact intervalComponentProduct_leibniz F G H hMonoH μ hμ a b c d s t
+        hab hcd hst hleft hright hupper i m l hil
+    exact aux (n - 1) n (k - 1) k (sub_add_cancel n 1) (sub_add_cancel k 1) (by omega)
   have hkill : (𝟙 (K.X (n - 1)) ⊗ₘ L.iCycles m) ≫
       (𝟙 (K.X (n - 1)) ⊗ₘ L.d m (m + 1)) = 0 := by
     rw [tensorHom_comp_tensorHom, L.iCycles_d m (m + 1)]
@@ -844,9 +862,17 @@ theorem intervalCyclesProduct_right_boundary
       (K.d n (n + 1) ⊗ₘ 𝟙 (L.X (m - 1))) ≫ p (n + 1) (m - 1) k (by omega) +
         (n.negOnePow : ℤ) •
           ((𝟙 (K.X n) ⊗ₘ L.d (m - 1) m) ≫ p n m k hnm) := by
-    simpa only [p, K, L, M, sub_add_cancel] using
-      intervalComponentProduct_leibniz F G H hMonoH μ hμ a b c d s t
-        hab hcd hst hleft hright hupper n (m - 1) (k - 1) (by omega)
+    have aux (j j' l l' : ℤ) (hjj : j + 1 = j') (hll : l + 1 = l')
+        (hnj : n + j = l) :
+        p n j l hnj ≫ M.d l l' =
+          (K.d n (n + 1) ⊗ₘ 𝟙 (L.X j)) ≫ p (n + 1) j l' (by omega) +
+            (n.negOnePow : ℤ) •
+              ((𝟙 (K.X n) ⊗ₘ L.d j j') ≫ p n j' l' (by omega)) := by
+      subst j'
+      subst l'
+      exact intervalComponentProduct_leibniz F G H hMonoH μ hμ a b c d s t
+        hab hcd hst hleft hright hupper n j l hnj
+    exact aux (m - 1) m (k - 1) k (sub_add_cancel m 1) (sub_add_cancel k 1) (by omega)
   have hkill : (K.iCycles n ⊗ₘ 𝟙 (L.X (m - 1))) ≫
       (K.d n (n + 1) ⊗ₘ 𝟙 (L.X (m - 1))) = 0 := by
     rw [tensorHom_comp_tensorHom, K.iCycles_d n (n + 1)]
@@ -887,7 +913,7 @@ theorem intervalCyclesProduct_right_homology_zero
       hab hcd hst hleft hright hupper n m k hnm) ≫
     (intervalComplex H s t hst).homologyπ k
   have hUnit : n.negOnePow • z = 0 := by
-    simpa only [Units.smul_def] using h
+    simpa only [z, Units.smul_def, Category.assoc] using h
   have hInv := congrArg (fun q => n.negOnePow⁻¹ • q) hUnit
   simpa only [inv_smul_smul, smul_zero] using hInv
 
@@ -1057,6 +1083,7 @@ theorem intervalCyclesProduct_naturality
     intervalComponentProduct_naturality F G H hMonoH μ hμ
       a b c d s t a' b' c' d' s' t' hab hcd hst hab' hcd' hst'
       hleft hright hupper hleft' hright' hupper' ha hb hc hd hs ht n m k hnm]
+  exact Category.assoc _ _ _
 
 /-- The constructed interval homology products are natural in all endpoint maps.
 The proof descends the already-proved cycle square through the two homology cokernels. -/
@@ -1160,23 +1187,27 @@ private lemma intervalBoundary_representative
   let π₃ := intervalComplexπ J a₁ a₂ ha₁₂
   have hπ₂ : π₂ ≫ S.g = π₃ := by
     change cokernel.π (J.map (f ≫ g)) ≫
-      cokernel.map (J.map (f ≫ g)) (J.map g) (J.map f) (𝟙 _) _ = cokernel.π (J.map g)
+      cokernel.map (J.map (f ≫ g)) (J.map g) (J.map f) (𝟙 _)
+        (by rw [Category.comp_id, J.map_comp]) = cokernel.π (J.map g)
     simp only [cokernel.map, cokernel.π_desc, Category.id_comp]
   have hπ₁ : π₁ ≫ S.f = J.map g ≫ π₂ := by
     change cokernel.π (J.map f) ≫
-      cokernel.map (J.map f) (J.map (f ≫ g)) (𝟙 _) (J.map g) _ =
+      cokernel.map (J.map f) (J.map (f ≫ g)) (𝟙 _) (J.map g)
+        (by rw [Category.id_comp, J.map_comp]) =
         J.map g ≫ cokernel.π (J.map (f ≫ g))
     exact cokernel.π_desc _ _ _
   have h₂ : (x ≫ π₂.f n) ≫ S.g.f n = x ≫ π₃.f n := by
     have h : π₂.f n ≫ S.g.f n = π₃.f n := by
-      simpa only [HomologicalComplex.comp_f] using HomologicalComplex.congr_hom hπ₂ n
+      exact (HomologicalComplex.comp_f π₂ S.g n).symm.trans
+        (HomologicalComplex.congr_hom hπ₂ n)
     exact (Category.assoc _ _ _).trans (congrArg (fun q => x ≫ q) h)
   have h₁ : (dx ≫ π₁.f (n + 1)) ≫ S.f.f (n + 1) =
       (x ≫ π₂.f n) ≫ S.X₂.d n (n + 1) := by
     have h : π₁.f (n + 1) ≫ S.f.f (n + 1) =
         (J.map g).f (n + 1) ≫ π₂.f (n + 1) := by
-      simpa only [HomologicalComplex.comp_f] using
-        HomologicalComplex.congr_hom hπ₁ (n + 1)
+      exact (HomologicalComplex.comp_f π₁ S.f (n + 1)).symm.trans
+        ((HomologicalComplex.congr_hom hπ₁ (n + 1)).trans
+          (HomologicalComplex.comp_f (J.map g) π₂ (n + 1)))
     calc
       _ = dx ≫ (π₁.f (n + 1) ≫ S.f.f (n + 1)) := Category.assoc _ _ _
       _ = dx ≫ ((J.map g).f (n + 1) ≫ π₂.f (n + 1)) := congrArg (fun q => dx ≫ q) h
@@ -1190,7 +1221,7 @@ private lemma intervalBoundary_representative
       hS.δ n (n + 1) rfl =
     S.X₁.liftCycles (dx ≫ π₁.f (n + 1)) (n + 1 + 1) (by simp) _ ≫
       S.X₁.homologyπ (n + 1)
-  exact hδ
+  exact (Category.assoc _ _ _).trans hδ
 
 private def cutMultiply
     (hMonoH : ∀ {i j : EInt} (f : i ⟶ j), Mono (H.map f))
@@ -1566,8 +1597,19 @@ private lemma intervalHomologyProduct_boundary_representatives
   change ((cx ⊗ₘ cy) ≫ _) ≫ _ = ((cx ≫ _) ⊗ₘ cy) ≫ _ +
     (n.negOnePow : ℤ) • ((cx ⊗ₘ (cy ≫ _)) ≫ _)
   rw [hTop', hδz, hLift, Preadditive.add_comp, Preadditive.zsmul_comp, hδx, hδy]
-  simpa only [cdx, cy, cx, cdy, K₀, L₀, K, L, M₀, u₁, u₂] using
-    congrArg₂ (fun f g => f + (n.negOnePow : ℤ) • g) hLeft.symm hRight.symm
+  change M₀.liftCycles u₁ (n + m + 1 + 1) (by simp) hz₁ ≫
+      M₀.homologyπ (n + m + 1) +
+    (n.negOnePow : ℤ) • (M₀.liftCycles u₂ (n + m + 1 + 1) (by simp) hz₂ ≫
+      M₀.homologyπ (n + m + 1)) =
+    (cdx ⊗ₘ cy) ≫ intervalHomologyProduct F G H hMonoH μ hμ
+      a₀ a₁ b₁ b₂ s₀ s₁ ha₀₁ hb₁₂ hs₀₁ h₀₂ h₁₁ h₁₂
+        (n + 1) m (n + m + 1) (by omega) +
+    (n.negOnePow : ℤ) • ((cx ⊗ₘ cdy) ≫ intervalHomologyProduct F G H hMonoH μ hμ
+      a₁ a₂ b₀ b₁ s₀ s₁ ha₁₂ hb₀₁ hs₀₁ h₁₁ h₂₀ h₂₁
+        n (m + 1) (n + m + 1) (by omega))
+  exact congrArg₂
+    (fun f g : U ⊗ V ⟶ M₀.homology (n + m + 1) => f + (n.negOnePow : ℤ) • g)
+    hLeft.symm hRight.symm
 
 /-- For three nested input and output intervals, the connecting map of the product is
 the sum of the two input connecting maps, with sign `(-1)^n` on the second one.
@@ -1641,9 +1683,10 @@ theorem intervalHomologyProduct_boundary
     K (n - 1) n (by simp) L (m - 1) m (by simp)
   apply (cancel_epi (pU ⊗ₘ pV)).1
   simp only [Preadditive.comp_add, Preadditive.comp_zsmul,
-    ← Category.assoc, tensorHom_comp_tensorHom, Category.comp_id]
+    Category.assoc, tensorHom_comp_tensorHom, Category.comp_id]
   rw [hxLift, hyLift]
-  simpa only [← Category.assoc] using h
+  simpa only [K, L, πK, πL, Category.assoc, tensorHom_comp_tensorHom_assoc,
+    Preadditive.comp_add, Preadditive.comp_zsmul, Category.comp_id] using h
 
 private lemma intervalδ_diagonal_lower
     (J : EInt ⥤ CochainComplex C ℤ)
@@ -1692,14 +1735,38 @@ def intervalPairingOfFilteredMultiplication
       a b c d s t a' b' c' d' s' t' hab hcd hst hab' hcd' hst'
         hleft hright hupper hleft' hright' hupper' ha hb hc hd hs ht n m k hnm
   boundary_left n m a b ℓ u hu huℓ := by
-    have h := intervalHomologyProduct_boundary F G H hMonoF hMonoG hMonoH μ hμ
-      (a - 1) a (a + u - 1) (b - ℓ) (b - ℓ) b
-        (a + b - 1) (a + b) (a + b + u - 1)
-        (by omega) (by omega) le_rfl (by omega) (by omega) (by omega)
-        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (n - 1) m
-    have hzero := intervalδ_diagonal_lower G hMonoG m (b - ℓ) b (by omega)
-    rw [hzero] at h
-    simp only [tensorHom_zero, zero_comp, smul_zero, add_zero] at h
+    have aux (i j k k' : ℤ) (hij : i + 1 = j) (hkk : k + 1 = k')
+        (hik : i + m = k) :
+        intervalHomologyProduct F G H hMonoH μ hμ
+          a (a + u - 1) (b - ℓ) b (a + b) (a + b + u - 1)
+          (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+            i m k hik ≫
+          (show (intervalComplex H (a + b) (a + b + u - 1) (by omega)).homology k ⟶
+              (intervalComplex H (a + b - 1) (a + b) (by omega)).homology k' from
+            (ofMonicComplexDiagram H hMonoH).intervalδ k k'
+              (a + b - 1) (a + b) (a + b + u - 1)
+                (by omega) (by omega) hkk) =
+        ((show (intervalComplex F a (a + u - 1) (by omega)).homology i ⟶
+            (intervalComplex F (a - 1) a (by omega)).homology j from
+          (ofMonicComplexDiagram F hMonoF).intervalδ i j
+            (a - 1) a (a + u - 1) (by omega) (by omega) hij) ⊗ₘ
+          𝟙 ((intervalComplex G (b - ℓ) b (by omega)).homology m)) ≫
+            intervalHomologyProduct F G H hMonoH μ hμ
+              (a - 1) a (b - ℓ) b (a + b - 1) (a + b)
+              (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+                j m k' (by omega) := by
+      subst k
+      subst j
+      subst k'
+      have h := intervalHomologyProduct_boundary F G H hMonoF hMonoG hMonoH μ hμ
+        (a - 1) a (a + u - 1) (b - ℓ) (b - ℓ) b
+          (a + b - 1) (a + b) (a + b + u - 1)
+          (by omega) (by omega) le_rfl (by omega) (by omega) (by omega)
+          (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) i m
+      have hzero := intervalδ_diagonal_lower G hMonoG m (b - ℓ) b (by omega)
+      simpa only [hzero, tensor_zero, zero_comp, smul_zero, add_zero] using h
+    have h := aux (n - 1) n (n + m - 1) (n + m)
+      (sub_add_cancel n 1) (sub_add_cancel (n + m) 1) (by omega)
     have hNat := intervalHomologyProduct_naturality F G H hMonoH μ hμ
       (a - 1) a (b - ℓ) b (a + b - 1) (a + b)
         (a - 1) a (b - 1) b (a + b - 1) (a + b)
@@ -1717,38 +1784,75 @@ def intervalPairingOfFilteredMultiplication
         (a + b - 1) (a + b) (by omega)
     rw [hFid, hHid, Category.comp_id] at hNat
     have hLeft :
-        ((ofMonicComplexDiagram F hMonoF).intervalδ (n - 1) n
-            (a - 1) a (a + u - 1) (by omega) (by omega) (by omega) ⊗ₘ
-          (ofMonicComplexDiagram G hMonoG).intervalMap m
-            (b - ℓ) b (b - 1) b (by omega) (by omega) (by omega) le_rfl) ≫
+        ((show (intervalComplex F a (a + u - 1) (by omega)).homology (n - 1) ⟶
+            (intervalComplex F (a - 1) a (by omega)).homology n from
+          (ofMonicComplexDiagram F hMonoF).intervalδ (n - 1) n
+            (a - 1) a (a + u - 1) (by omega) (by omega) (by omega)) ⊗ₘ
+          HomologicalComplex.homologyMap
+            (intervalComplexMap G (b - ℓ) b (b - 1) b
+              (by omega) (by omega) (by omega) le_rfl) m) ≫
           intervalHomologyProduct F G H hMonoH μ hμ
             (a - 1) a (b - 1) b (a + b - 1) (a + b)
             (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
               n m (n + m) rfl =
-        ((ofMonicComplexDiagram F hMonoF).intervalδ (n - 1) n
-            (a - 1) a (a + u - 1) (by omega) (by omega) (by omega) ⊗ₘ 𝟙 _) ≫
+        ((show (intervalComplex F a (a + u - 1) (by omega)).homology (n - 1) ⟶
+            (intervalComplex F (a - 1) a (by omega)).homology n from
+          (ofMonicComplexDiagram F hMonoF).intervalδ (n - 1) n
+            (a - 1) a (a + u - 1) (by omega) (by omega) (by omega)) ⊗ₘ 𝟙 _) ≫
           intervalHomologyProduct F G H hMonoH μ hμ
             (a - 1) a (b - ℓ) b (a + b - 1) (a + b)
             (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
               n m (n + m) rfl := by
       have hNat' := congrArg
-        (fun q => ((ofMonicComplexDiagram F hMonoF).intervalδ (n - 1) n
-          (a - 1) a (a + u - 1) (by omega) (by omega) (by omega) ⊗ₘ 𝟙 _) ≫ q) hNat
-      simpa only [Category.id_comp, Category.comp_id,
-        ← Category.assoc, tensorHom_comp_tensorHom] using hNat'
-    rw [hLeft]
-    simpa only [show n - 1 + 1 = n by omega,
-      show n - 1 + m = n + m - 1 by omega,
-      show n - 1 + m + 1 = n + m by omega] using h.symm
+        (fun q => ((show (intervalComplex F a (a + u - 1) (by omega)).homology (n - 1) ⟶
+            (intervalComplex F (a - 1) a (by omega)).homology n from
+          (ofMonicComplexDiagram F hMonoF).intervalδ (n - 1) n
+            (a - 1) a (a + u - 1) (by omega) (by omega) (by omega)) ⊗ₘ
+          𝟙 ((intervalComplex G (b - ℓ) b (by omega)).homology m)) ≫ q) hNat
+      simpa only [Category.assoc, tensorHom_comp_tensorHom_assoc,
+        Category.id_comp, Category.comp_id] using hNat'
+    change (((show (intervalComplex F a (a + u - 1) (by omega)).homology (n - 1) ⟶
+        (intervalComplex F (a - 1) a (by omega)).homology n from
+      (ofMonicComplexDiagram F hMonoF).intervalδ (n - 1) n
+        (a - 1) a (a + u - 1) (by omega) (by omega) (by omega)) ⊗ₘ
+      HomologicalComplex.homologyMap
+        (intervalComplexMap G (b - ℓ) b (b - 1) b
+          (by omega) (by omega) (by omega) le_rfl) m) ≫ _) = _
+    exact hLeft.trans h.symm
   boundary_right n m a b ℓ u hu huℓ := by
-    have h := intervalHomologyProduct_boundary F G H hMonoF hMonoG hMonoH μ hμ
-      (a - ℓ) (a - ℓ) a (b - 1) b (b + u - 1)
-        (a + b - 1) (a + b) (a + b + u - 1)
-        le_rfl (by omega) (by omega) (by omega) (by omega) (by omega)
-        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) n (m - 1)
-    have hzero := intervalδ_diagonal_lower F hMonoF n (a - ℓ) a (by omega)
-    rw [hzero] at h
-    simp only [zero_tensorHom, zero_comp, zero_add] at h
+    have aux (j j' k k' : ℤ) (hjj : j + 1 = j') (hkk : k + 1 = k')
+        (hnj : n + j = k) :
+        intervalHomologyProduct F G H hMonoH μ hμ
+          (a - ℓ) a b (b + u - 1) (a + b) (a + b + u - 1)
+          (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+            n j k hnj ≫
+          (show (intervalComplex H (a + b) (a + b + u - 1) (by omega)).homology k ⟶
+              (intervalComplex H (a + b - 1) (a + b) (by omega)).homology k' from
+            (ofMonicComplexDiagram H hMonoH).intervalδ k k'
+              (a + b - 1) (a + b) (a + b + u - 1)
+                (by omega) (by omega) hkk) =
+        (n.negOnePow : ℤ) •
+          ((𝟙 ((intervalComplex F (a - ℓ) a (by omega)).homology n) ⊗ₘ
+            (show (intervalComplex G b (b + u - 1) (by omega)).homology j ⟶
+                (intervalComplex G (b - 1) b (by omega)).homology j' from
+              (ofMonicComplexDiagram G hMonoG).intervalδ j j'
+                (b - 1) b (b + u - 1) (by omega) (by omega) hjj)) ≫
+            intervalHomologyProduct F G H hMonoH μ hμ
+              (a - ℓ) a (b - 1) b (a + b - 1) (a + b)
+              (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+                n j' k' (by omega)) := by
+      subst k
+      subst j'
+      subst k'
+      have h := intervalHomologyProduct_boundary F G H hMonoF hMonoG hMonoH μ hμ
+        (a - ℓ) (a - ℓ) a (b - 1) b (b + u - 1)
+          (a + b - 1) (a + b) (a + b + u - 1)
+          le_rfl (by omega) (by omega) (by omega) (by omega) (by omega)
+          (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) n j
+      have hzero := intervalδ_diagonal_lower F hMonoF n (a - ℓ) a (by omega)
+      simpa only [hzero, zero_tensor, zero_comp, zero_add] using h
+    have h := aux (m - 1) m (n + m - 1) (n + m)
+      (sub_add_cancel m 1) (sub_add_cancel (n + m) 1) (by omega)
     have hNat := intervalHomologyProduct_naturality F G H hMonoH μ hμ
       (a - ℓ) a (b - 1) b (a + b - 1) (a + b)
         (a - 1) a (b - 1) b (a + b - 1) (a + b)
@@ -1766,31 +1870,43 @@ def intervalPairingOfFilteredMultiplication
         (a + b - 1) (a + b) (by omega)
     rw [hGid, hHid, Category.comp_id] at hNat
     have hRight :
-        ((ofMonicComplexDiagram F hMonoF).intervalMap n
-            (a - ℓ) a (a - 1) a (by omega) (by omega) (by omega) le_rfl ⊗ₘ
-          (ofMonicComplexDiagram G hMonoG).intervalδ (m - 1) m
-            (b - 1) b (b + u - 1) (by omega) (by omega) (by omega)) ≫
+        (HomologicalComplex.homologyMap
+            (intervalComplexMap F (a - ℓ) a (a - 1) a
+              (by omega) (by omega) (by omega) le_rfl) n ⊗ₘ
+          (show (intervalComplex G b (b + u - 1) (by omega)).homology (m - 1) ⟶
+              (intervalComplex G (b - 1) b (by omega)).homology m from
+            (ofMonicComplexDiagram G hMonoG).intervalδ (m - 1) m
+              (b - 1) b (b + u - 1) (by omega) (by omega) (by omega))) ≫
           intervalHomologyProduct F G H hMonoH μ hμ
             (a - 1) a (b - 1) b (a + b - 1) (a + b)
             (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
               n m (n + m) rfl =
-        (𝟙 _ ⊗ₘ (ofMonicComplexDiagram G hMonoG).intervalδ (m - 1) m
-            (b - 1) b (b + u - 1) (by omega) (by omega) (by omega)) ≫
+        (𝟙 _ ⊗ₘ (show (intervalComplex G b (b + u - 1) (by omega)).homology (m - 1) ⟶
+              (intervalComplex G (b - 1) b (by omega)).homology m from
+            (ofMonicComplexDiagram G hMonoG).intervalδ (m - 1) m
+              (b - 1) b (b + u - 1) (by omega) (by omega) (by omega))) ≫
           intervalHomologyProduct F G H hMonoH μ hμ
             (a - ℓ) a (b - 1) b (a + b - 1) (a + b)
             (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
               n m (n + m) rfl := by
       have hNat' := congrArg
-        (fun q => (𝟙 _ ⊗ₘ (ofMonicComplexDiagram G hMonoG).intervalδ (m - 1) m
-          (b - 1) b (b + u - 1) (by omega) (by omega) (by omega)) ≫ q) hNat
-      simpa only [Category.id_comp, Category.comp_id,
-        ← Category.assoc, tensorHom_comp_tensorHom] using hNat'
+        (fun q => (𝟙 ((intervalComplex F (a - ℓ) a (by omega)).homology n) ⊗ₘ
+          (show (intervalComplex G b (b + u - 1) (by omega)).homology (m - 1) ⟶
+              (intervalComplex G (b - 1) b (by omega)).homology m from
+            (ofMonicComplexDiagram G hMonoG).intervalδ (m - 1) m
+              (b - 1) b (b + u - 1) (by omega) (by omega) (by omega))) ≫ q) hNat
+      simpa only [Category.assoc, tensorHom_comp_tensorHom_assoc,
+        Category.id_comp, Category.comp_id] using hNat'
     have hSign := congrArg (fun q => (n.negOnePow : ℤ) • q) h
-    rw [negOnePow_smul_twice] at hSign
-    rw [hRight]
-    simpa only [show m - 1 + 1 = m by omega,
-      show n + (m - 1) = n + m - 1 by omega,
-      show n + (m - 1) + 1 = n + m by omega] using hSign.symm
+    simp only [negOnePow_smul_twice] at hSign
+    change ((HomologicalComplex.homologyMap
+      (intervalComplexMap F (a - ℓ) a (a - 1) a
+        (by omega) (by omega) (by omega) le_rfl) n ⊗ₘ
+      (show (intervalComplex G b (b + u - 1) (by omega)).homology (m - 1) ⟶
+          (intervalComplex G (b - 1) b (by omega)).homology m from
+        (ofMonicComplexDiagram G hMonoG).intervalδ (m - 1) m
+          (b - 1) b (b + u - 1) (by omega) (by omega) (by omega))) ≫ _) = _
+    exact hRight.trans hSign.symm
   boundary_aligned n m a b r hr := by
     exact intervalHomologyProduct_boundary F G H hMonoF hMonoG hMonoH μ hμ
       (a - r - r) (a - r) a (b - r - r) (b - r) b
