@@ -29,8 +29,8 @@ namespace MvPolynomial
 
 variable {R : Type*} [CommRing R]
 
-/-- `h - h(p)` lies in the ideal `(X i - p i)ᵢ` of the point `p`. -/
-private lemma sub_C_eval_mem_span {σ : Type*} (p : σ → R) (h : MvPolynomial σ R) :
+-- `h - h(p)` lies in the ideal `(X i - p i)ᵢ` of the point `p`.
+theorem sub_C_eval_mem_span_X_sub_C {σ : Type*} (p : σ → R) (h : MvPolynomial σ R) :
     h - C (eval p h) ∈ Ideal.span (Set.range fun i => X i - C (p i)) := by
   induction h using MvPolynomial.induction_on with
   | C a => simp
@@ -53,7 +53,7 @@ theorem mem_span_X_sub_C_sq_of_eval_pderiv_eq_zero (f : MvPolynomial (Fin 2) R) 
     (h0 : eval p f = 0) (h1 : ∀ i, eval p (pderiv i f) = 0) :
     f ∈ Ideal.span (Set.range fun i => X i - C (p i)) ^ 2 := by
   set I := Ideal.span (Set.range fun i : Fin 2 => X i - C (p i))
-  have hmem := sub_C_eval_mem_span p
+  have hmem := sub_C_eval_mem_span_X_sub_C p
   -- the derivation `h ↦ [h - h(p)]`
   let L : MvPolynomial (Fin 2) R →ₗ[R] I.Cotangent :=
     (I.toCotangent.restrictScalars R).comp
