@@ -2,6 +2,7 @@
 
 Curvature, tangents and global properties of curves and surfaces in Euclidean space, including knotted curves and inscribed figures.
 
+- [Convex boundaries and inscribed balls](convex-boundaries-and-inscribed-balls/README.md)
 - [Curvature of hypersurfaces](curvature-of-hypersurfaces/README.md)
 - [Doubly ruled surfaces](doubly-ruled-surfaces/README.md)
 - [Fáry–Milnor theorem](f-ry-milnor-theorem/README.md)
