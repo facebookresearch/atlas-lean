@@ -1,16 +1,24 @@
 # Poisson log-linear $k$-mer positional model of chromatin accessibility
 
-Let $c_i$ be the number of sequencing reads (for instance DNase-seq cuts) assigned to genomic base $i$, $i \in [0,N]$, and let $g^k_i$ denote the $k$-mer starting at base $i$, encoded as an integer index. For each $k \in \{1,\dots,K\}$ let $\theta^k$ be a parameter matrix of size $4^k \times 2M$, whose entry $\theta^k_{(s,\,d)}$ is the additive effect, on the log read rate at offset $d \in [-M, M-1]$, of the $k$-mer $s$ occurring at a given position; let $\theta_0$ be a global offset. The model is log-linear in these positional effects:
+Let $c_i$ be the number of sequencing reads (for instance DNase-seq cuts) assigned to genomic base $i$, $i \in [0,N]$, and let $g^k_i$ denote the $k$-mer starting at base $i$, encoded as an integer index; the sequence is given beyond $[0,N]$ wherever the windows below reach outside it. For each $k \in \{1,\dots,K\}$ let $\theta^k$ be a parameter matrix of size $4^k \times 2M$, whose entry $\theta^k_{(s,\,d)}$ is the additive effect, on the log read rate at offset $d \in [1-M, M]$, of the $k$-mer $s$ occurring at a given position; let $\theta_0$ be a global offset. The model is log-linear in these positional effects:
 
 $$\lambda_i = \exp\left[ \left( \sum_{k=1}^{K} \sum_{j=-M}^{M-1} \theta^k_{\left(g^k_{i+j},\, -j\right)} \right) - \theta_0 \right],$$
 
-with reads modelled as Poisson with mean $\lambda_i$. Fitting maximizes the $\ell_1$-penalized Poisson log-likelihood
+with reads modelled as Poisson with mean $\lambda_i$. Fitting maximizes, over the matrices $\theta^k$ and the unpenalized offset $\theta_0$, for a penalty weight $\eta \ge 0$, the $\ell_1$-penalized Poisson log-likelihood
 
 $$\max_{\theta} \;\left( \sum_i c_i \log \lambda_i - \lambda_i \right) - \eta \sum_k \lVert \theta^k \rVert_1 .$$
 
-Because $\log \lambda_i$ is affine in $\theta$, the objective is concave — equivalently its negative is convex — in $\theta$, so the problem has a global optimum that any convergent method attains, independently of the acceleration heuristics used; the gradient with respect to $\theta^k_{(s,j)}$ is the sum of residuals $c_{i+j} - \lambda_{i+j}$ over the positions $i$ at which $k$-mer $s$ occurs, and with respect to $\theta_0$ minus the total residual.
+Here $\lVert \theta^k \rVert_1$ is the sum of the absolute values of the entries of $\theta^k$, and the first sum, over $i \in [0,N]$, is the log-likelihood of independent Poisson counts up to the terms $-\log c_i!$. Because $\log \lambda_i$ is affine in $(\theta, \theta_0)$, the objective is concave in $(\theta, \theta_0)$, so every local maximum is a global maximum, independently of the acceleration heuristics used. A maximum exists when $\eta > 0$ and some count $c_i$ is positive, but not in general: if every $c_i$ is $0$, the objective is negative everywhere and tends to $0$ as $\theta_0 \to \infty$ with every $\theta^k = 0$. The gradient of the unpenalized log-likelihood with respect to $\theta^k_{(s,d)}$ is the sum of the residuals $c_{i+d} - \lambda_{i+d}$ over the starts $i$ of the $k$-mer $s$ with $i + d \in [0, N]$, and its derivative with respect to $\theta_0$ is minus the total residual.
 
 Each $k$-mer thus carries a learned spatial profile of effects on accessibility over a window of $2M$ bases, and effects combine *log-additively*, that is, multiplicatively on the read-rate scale, which is the sense in which sequence features act synergistically rather than additively.
+
+## Depends on
+
+- [Poisson log-likelihood of counts](../../../../Probability/statistical-estimation/likelihood-and-maximum-likelihood-estimators/poisson-log-lik.md)
+
+## Proof depends on
+
+- [Derivative of the Poisson log-likelihood](../../../detecting-selection/distribution-of-fitness-effects/has-fderiv-at-poisson-log-lik.md)
 
 ## Remarks
 
