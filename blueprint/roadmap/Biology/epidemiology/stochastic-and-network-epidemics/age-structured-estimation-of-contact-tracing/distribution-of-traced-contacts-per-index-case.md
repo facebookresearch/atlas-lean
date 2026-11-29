@@ -1,12 +1,12 @@
 # Distribution of traced contacts per index case
 
-**Setting.** Use the tree epidemic with contact tracing of the companion article: downstream degree $K$, infection rate $\beta$ per edge, unobserved recovery rate $\alpha$, diagnosis rate $\sigma$, tracing probability $p$ per edge, one-step tracing. Index cases have age-at-diagnosis density $\varphi(a)$ and each downstream contact is traced with probability $\hat p(a)$. Let $I_a$ indicate that the index case's infector is still infectious when the index case is diagnosed at age $a$; to leading order in $p$, $P(I_a = 1) = e^{-(\alpha+\sigma)a}$.
+**Setting.** Use the tree epidemic with contact tracing of the companion article: downstream degree $K$, infection rate $\beta$ per edge, unobserved recovery rate $\alpha$, diagnosis rate $\sigma$, tracing probability $p$ per edge, one-step tracing. Index cases have age-at-diagnosis density $\varphi(a)$, computed in the model without tracing ($p = 0$), and each downstream contact is traced with probability $\hat p(a)$. For $p > 0$ tracing changes the age structure of index cases, so $\varphi$ is an approximation, appropriate when $p$ or the observed fraction $p_{\mathrm{obs}} = \sigma/(\alpha+\sigma)$ is small; the two Propositions below are approximations in the same sense, not exact laws (the source: "All results are only valid under this assumption"). Let $I_a$ indicate that the index case's infector is still infectious when the index case is diagnosed at age $a$; to leading order in $p$, $P(I_a = 1) = e^{-(\alpha+\sigma)a}$.
 
-**Proposition (forward tracing, fixed degree).** If $K \equiv k$, the number $T$ of individuals traced forward by one index case has
+**Proposition (forward tracing, fixed degree).** If $K \equiv k$, then, with the age density of index cases taken from the model without tracing (an approximation for small $p$ or $p_{\mathrm{obs}}$), the number $T$ of individuals traced forward by one index case has approximately the distribution
 
 $$P(T = i) = \int_0^\infty \binom{k}{i}\hat p(a)^i\big(1 - \hat p(a)\big)^{k-i}\,\beta(k-1)\, e^{-\beta(k-1)a}\, da, \qquad i = 0, \dots, k.$$
 
-**Proposition (full tracing).** With forward and backward tracing, the total number $T_{\mathrm{tot}}$ of traced individuals per index case has
+**Proposition (full tracing).** With forward and backward tracing, in the same approximation (and with $P(I_a = 1)$ to leading order in $p$), the total number $T_{\mathrm{tot}}$ of traced individuals per index case has approximately the distribution
 
 $$P(T_{\mathrm{tot}} = i) = \int_0^\infty \Big[p\,P(I_a = 1)\,P(T = i-1 \mid a) + \big(1 - p\,P(I_a = 1)\big)P(T = i \mid a)\Big]\varphi(a)\, da,$$
 

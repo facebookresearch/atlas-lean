@@ -16,7 +16,7 @@ with $v = \operatorname{Var}(X_1)$, so the first moments are not closed: they de
 
 $$\dot I = \mu - x_2, \qquad k_1(t) = k_c \max\{0, I(t)\},$$
 
-for a reference $\mu > 0$ and gain $k_c > 0$ (for every $\mu > 0$ some constant $k_1 > 0$ gives $\mathbb E[X_2]$ stationary mean $\mu$).
+for a reference $\mu > 0$ and gain $k_c > 0$. If the stationary quantity $S^* = x_1^{*2} - x_1^* + v^*$ depends continuously on $k_1$ (the source's Assumption 4), then for every $\mu > 0$ some constant $k_1 > 0$ gives $\mathbb E[X_2]$ stationary mean $\mu$ (its Proposition 5).
 
 **Theorem (nominal stabilization).** Assume the stationary quantity $S^* = x_1^{*2} - x_1^* + v^*$ depends continuously on $k_1$. If
 
