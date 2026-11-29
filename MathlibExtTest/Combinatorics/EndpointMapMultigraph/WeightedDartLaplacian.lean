@@ -1,0 +1,24 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import MathlibExt.Combinatorics.EndpointMapMultigraph.WeightedDartLaplacian
+
+/-!
+# Tests for the weighted dart Laplacian
+-/
+
+namespace EndpointMapMultigraphWeightedDartLaplacianTest
+
+open EndpointMapMultigraph
+
+#check @laplacian_dart_apply
+#check @laplacian_dart_eq_diagonal_sub
+
+end EndpointMapMultigraphWeightedDartLaplacianTest

@@ -1,0 +1,189 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.Combinatorics.EndpointMapMultigraph.DartLaplacian
+public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
+
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+/-!
+# The weighted dart Laplacian in degree-minus-adjacency form
+
+For a simple graph `G` and edge weights `w : Sym2 V → ℝ`, place weight `w e / 2` on each dart
+over `e`. The resulting `EndpointMapMultigraph.laplacian` is `D - W`: entries
+`∑_{y ~ u} w s(u, y)` on the diagonal and `-w s(u, v)` on adjacent pairs (Spielman,
+*Spectral and Algebraic Graph Theory*, draft of 2 April 2025, §1.2.3 and §3.1). For weights
+nonnegative on the edges it is positive semidefinite, and its kernel and rank are read off the
+components of the graph keeping only the positive-weight edges.
+-/
+
+@[expose] public section
+
+namespace EndpointMapMultigraph
+
+open Matrix SimpleGraph
+
+variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+
+private theorem dart_eq_of_fst_snd {W : Type*} (H : SimpleGraph W) {d : H.Dart} {u v : W}
+    (h1 : d.fst = u) (h2 : d.snd = v) (h : H.Adj u v) : d = ⟨(u, v), h⟩ := by
+  obtain ⟨⟨a, b⟩, hab⟩ := d
+  have ha : a = u := h1
+  have hb : b = v := h2
+  subst ha; subst hb
+  rfl
+
+private theorem sum_fst_snd (c : Sym2 V → ℝ) (u v : V) :
+    (∑ d : G.Dart, (c d.edge / 2) * (if d.fst = u then (1:ℝ) else 0) *
+      (if d.snd = v then 1 else 0)) = if G.Adj u v then c s(u, v) / 2 else 0 := by
+  by_cases h : G.Adj u v
+  · simp only [h, ↓reduceIte]
+    rw [Fintype.sum_eq_single (⟨(u, v), h⟩ : G.Dart)]
+    · simp
+    · intro d hd
+      by_cases h1 : d.fst = u
+      · have h2 : d.snd ≠ v := by
+          intro h2
+          exact hd (dart_eq_of_fst_snd G h1 h2 h)
+        simp [h1, h2]
+      · simp [h1]
+  · simp only [h, ↓reduceIte]
+    apply Finset.sum_eq_zero
+    intro d _
+    by_cases h1 : d.fst = u
+    · have h2 : d.snd ≠ v := fun h2 => h (by rw [← h1, ← h2]; exact d.adj)
+      simp [h1, h2]
+    · simp [h1]
+
+private theorem sum_fst_fst (c : Sym2 V → ℝ) (u v : V) :
+    (∑ d : G.Dart, (c d.edge / 2) * (if d.fst = u then (1:ℝ) else 0) *
+      (if d.fst = v then 1 else 0)) =
+      if u = v then ∑ y ∈ G.neighborFinset u, c s(u, y) / 2 else 0 := by
+  by_cases huv : u = v
+  · subst huv
+    have hstep : (∑ d : G.Dart, (c d.edge / 2) * (if d.fst = u then (1:ℝ) else 0) *
+        (if d.fst = u then 1 else 0)) =
+        ∑ d ∈ Finset.univ.filter (fun d : G.Dart => d.fst = u), c d.edge / 2 := by
+      rw [Finset.sum_filter]
+      refine Finset.sum_congr rfl fun d _ => ?_
+      by_cases h1 : d.fst = u <;> simp [h1]
+    rw [ite_eq_left rfl, hstep]
+    refine Finset.sum_bij (fun d : G.Dart => fun _ => d.snd) ?_ ?_ ?_ ?_
+    · intro d hd
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hd
+      exact (SimpleGraph.mem_neighborFinset G u d.snd).mpr (hd ▸ d.adj)
+    · intro d₁ hd₁ d₂ hd₂ h
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hd₁ hd₂
+      ext <;> simp [hd₁, hd₂, h]
+    · intro y hy
+      rw [SimpleGraph.mem_neighborFinset] at hy
+      exact ⟨⟨(u, y), hy⟩, by simp, rfl⟩
+    · intro d hd
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hd
+      have he : d.edge = s(u, d.snd) := by
+        change s(d.fst, d.snd) = s(u, d.snd)
+        rw [hd]
+      rw [he]
+  · simp only [huv, ↓reduceIte]
+    apply Finset.sum_eq_zero
+    intro d _
+    by_cases h1 : d.fst = u
+    · have h2 : d.fst ≠ v := fun h2 => huv (h1.symm.trans h2)
+      rw [ite_eq_left h1, ite_eq_right h2, mul_one, mul_zero]
+    · rw [ite_eq_right h1]; simp
+
+private theorem sum_snd_snd (c : Sym2 V → ℝ) (u v : V) :
+    (∑ d : G.Dart, (c d.edge / 2) * (if d.snd = u then (1:ℝ) else 0) *
+      (if d.snd = v then 1 else 0)) =
+      if u = v then ∑ y ∈ G.neighborFinset u, c s(u, y) / 2 else 0 := by
+  rw [← sum_fst_fst G c u v]
+  exact Fintype.sum_equiv (SimpleGraph.Dart.symm_involutive (G := G)).toPerm _ _
+    (fun d => by simp [SimpleGraph.Dart.edge_symm])
+
+/-- **Entries of the weighted dart Laplacian.** With weight `w(d.edge) / 2` on each dart, the
+diagonal entry at `u` is `∑_{y ~ u} w s(u, y)`, an entry at adjacent `u ≠ v` is `-w s(u, v)`,
+every other entry is `0`. (Promoted unchanged from the private lemma in
+`KirchhoffEffectiveResistance.lean`.) -/
+theorem laplacian_dart_apply (w : Sym2 V → ℝ) (u v : V) :
+    laplacian (fun d : G.Dart => d.fst) (fun d => d.snd) (fun d => w d.edge / 2) u v =
+      if u = v then ∑ y ∈ G.neighborFinset u, w s(u, y)
+      else if G.Adj u v then -w s(u, v) else 0 := by
+  rw [laplacian_apply]
+  simp only [orientedIncidence_apply]
+  have hexpand : ∀ d : G.Dart, (w d.edge / 2) *
+      ((if d.fst = u then (1:ℝ) else 0) - (if d.snd = u then 1 else 0)) *
+      ((if d.fst = v then (1:ℝ) else 0) - (if d.snd = v then 1 else 0)) =
+      (w d.edge / 2) * (if d.fst = u then (1:ℝ) else 0) * (if d.fst = v then 1 else 0) -
+        (w d.edge / 2) * (if d.fst = u then (1:ℝ) else 0) *
+          (if d.snd = v then 1 else 0) -
+        (w d.edge / 2) * (if d.fst = v then (1:ℝ) else 0) *
+          (if d.snd = u then 1 else 0) +
+        (w d.edge / 2) * (if d.snd = u then (1:ℝ) else 0) *
+          (if d.snd = v then 1 else 0) := fun d => by ring
+  simp_rw [hexpand]
+  rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_sub_distrib,
+    sum_fst_fst G w u v, sum_fst_snd G w u v, sum_fst_snd G w v u, sum_snd_snd G w u v]
+  by_cases huv : u = v
+  · subst huv
+    have hirr : ¬ G.Adj u u := fun h => G.irrefl h
+    simp only [↓reduceIte, hirr, ↓reduceIte, sub_zero]
+    have h2 : (∑ y ∈ G.neighborFinset u, w s(u, y) / 2) +
+        (∑ y ∈ G.neighborFinset u, w s(u, y) / 2) = ∑ y ∈ G.neighborFinset u, w s(u, y) := by
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun y _ => by ring
+    linarith
+  · simp only [huv, ↓reduceIte]
+    by_cases hadj : G.Adj u v
+    · have hadj' : G.Adj v u := G.adj_comm u v |>.mp hadj
+      simp only [hadj, hadj', ↓reduceIte]
+      rw [show s(v, u) = s(u, v) from Sym2.eq_swap]
+      ring
+    · have hadj' : ¬ G.Adj v u := fun h => hadj (G.adj_comm v u |>.mp h)
+      simp only [hadj, hadj', ↓reduceIte]
+      ring
+
+/-- **Degree-minus-adjacency form.** The weighted dart Laplacian is `D - W`, `W u v = w s(u, v)`
+on adjacent pairs and `0` otherwise, `D` the diagonal of weighted degrees `∑_v W u v`
+(Spielman, SAGT draft of 2 April 2025, §1.2.3 and the remark after (3.3)). No sign condition;
+values of `w` off the edges of `G` do not matter. -/
+theorem laplacian_dart_eq_diagonal_sub (w : Sym2 V → ℝ) :
+    laplacian (fun d : G.Dart => d.fst) (fun d => d.snd) (fun d => w d.edge / 2) =
+      diagonal (fun u => ∑ v, if G.Adj u v then w s(u, v) else 0) -
+        of fun u v => if G.Adj u v then w s(u, v) else 0 := by
+  ext u v
+  rw [laplacian_dart_apply]
+  simp only [Matrix.sub_apply, Matrix.diagonal_apply, Matrix.of_apply]
+  by_cases huv : u = v
+  · subst huv
+    have hirr : ¬ G.Adj u u := fun h => G.irrefl h
+    simp only [↓reduceIte, hirr, ↓reduceIte, sub_zero]
+    have h1 : (∑ y ∈ G.neighborFinset u, (if G.Adj u y then w s(u, y) else 0)) =
+        ∑ y ∈ G.neighborFinset u, w s(u, y) := by
+      refine Finset.sum_congr rfl fun y hy => ?_
+      rw [SimpleGraph.mem_neighborFinset] at hy
+      simp [hy]
+    have h2 : (∑ y ∈ G.neighborFinset u, (if G.Adj u y then w s(u, y) else 0)) =
+        ∑ v, if G.Adj u v then w s(u, v) else 0 := by
+      apply Finset.sum_subset (Finset.subset_univ _)
+      intro v _ hv
+      simp only [SimpleGraph.mem_neighborFinset] at hv
+      simp [hv]
+    rw [← h2, ← h1]
+  · simp only [huv, ↓reduceIte]
+    by_cases hadj : G.Adj u v
+    · simp only [hadj, ↓reduceIte]
+      ring
+    · simp only [hadj, ↓reduceIte]
+      ring
+
+end EndpointMapMultigraph
