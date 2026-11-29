@@ -106,4 +106,34 @@ example : zeckAdicVariation 2 (fun i => decide (i = 2 ∨ i = 4 ∨ i = 7)) = 0 
 example {x : ℕ → Bool} (hx : x ∈ zeckAdic ∩ zeckNIZ 2 5) : zeckAdicVariation 2 x = 0 :=
   zeckNIZ_fib_variation_order_add_two (ℓ := 3) le_rfl x hx
 
+-- The stopped carry sets digit 5 and preserves digit 7 when adding 2 to 17.
+example :
+    let x : ℕ → Bool := fun i => decide (i = 2 ∨ i = 4 ∨ i = 7)
+    zeckOdometer^[2] x 5 = true ∧ zeckOdometer^[2] x 7 = true := by
+  intro x
+  have hx : x ∈ zeckAdic := by
+    refine mem_zeckAdic_iff.mpr ⟨by decide, by decide, fun i _ hi => ?_⟩
+    simp only [x, decide_eq_true_eq, decide_eq_false_iff_not] at hi ⊢
+    omega
+  have h5 := zeckOdometer_iterate_eq_of_two_zeros (ℓ := 3) (r := 2) hx
+    (by decide) (by decide) (by decide) (by decide) 5
+  have h7 := zeckOdometer_iterate_eq_of_two_zeros (ℓ := 3) (r := 2) hx
+    (by decide) (by decide) (by decide) (by decide) 7
+  have hs : (∑ i ∈ Finset.Icc 2 (3 + 1), if x i then Nat.fib i else 0) + 2 = 6 := by
+    decide +kernel
+  rw [ite_eq_left (by decide : (5 : ℕ) ≤ 3 + 2), hs] at h5
+  rw [ite_eq_right (by decide : ¬(7 : ℕ) ≤ 3 + 2)] at h7
+  -- Six is F₂ + F₅. Read digit 5 via the zero-step identity on those explicit digits.
+  let y : ℕ → Bool := fun i => decide (i = 2 ∨ i = 5)
+  have hy : y ∈ zeckAdic := by
+    refine mem_zeckAdic_iff.mpr ⟨by decide, by decide, fun i _ hi => ?_⟩
+    simp only [y, decide_eq_true_eq, decide_eq_false_iff_not] at hi ⊢
+    omega
+  have hz := zeckOdometer_iterate_eq_of_two_zeros (ℓ := 4) (r := 0) hy
+    (by decide) (by decide) (by decide) (by decide) 5
+  have hsum : (∑ i ∈ Finset.Icc 2 (4 + 1), if y i then Nat.fib i else 0) + 0 = 6 := by
+    decide +kernel
+  rw [ite_eq_left (by decide : (5 : ℕ) ≤ 4 + 2), hsum] at hz
+  exact ⟨h5.trans hz.symm, h7.trans (by decide)⟩
+
 end ZeckendorfOrderAddTwoTest
