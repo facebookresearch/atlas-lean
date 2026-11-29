@@ -44,10 +44,20 @@ private def homImage : S →ₗ[ℤ] S ⊗[ℤ] S :=
 
 private theorem homImage_value :
     Algebra.TensorProduct.lmul' (S := S) ℤ (homImage (2 : S)) = 2 := by
-  rw [homImage,
-    TensorProduct.homTensorFiniteFactorEquivOfSurjectiveScalars_tmul,
-    Algebra.TensorProduct.lmul'_apply_tmul]
-  norm_num [twice, smul_apply, LinearMap.id_apply, smul_eq_mul]
+  have hvalue : homImage (2 : S) = twice (2 : S) ⊗ₜ[ℤ] (2 : S) :=
+    TensorProduct.homTensorFiniteFactorEquivOfSurjectiveScalars_tmul
+      (R := ℤ) (S := S) (P := S) (N := S) (U := S)
+        quotient_surjective twice (2 : S) (2 : S)
+  calc
+    Algebra.TensorProduct.lmul' (S := S) ℤ (homImage (2 : S)) =
+        Algebra.TensorProduct.lmul' (S := S) ℤ
+          (twice (2 : S) ⊗ₜ[ℤ] (2 : S)) :=
+      congrArg (Algebra.TensorProduct.lmul' (S := S) ℤ) hvalue
+    _ = twice (2 : S) * (2 : S) :=
+      Algebra.TensorProduct.lmul'_apply_tmul _ _
+    _ = 2 := by
+      change ((2 : S) * (2 : S)) * (2 : S) = (2 : S)
+      decide
 
 example : Algebra.TensorProduct.lmul' (S := S) ℤ (homImage (2 : S)) = 2 :=
   homImage_value
@@ -72,9 +82,14 @@ example :
         (TensorProduct.piRightFiniteFactorOfSurjectiveScalars
           (R := ℤ) (S := S) (U := S) (fun _ : Fin 2 => S)
             quotient_surjective ((2 : S) ⊗ₜ[ℤ] values) 1) = 1 := by
-  constructor <;>
-    rw [TensorProduct.piRightFiniteFactorOfSurjectiveScalars_tmul,
-      Algebra.TensorProduct.lmul'_apply_tmul] <;>
-    norm_num [values]
+  constructor
+  · rw [TensorProduct.piRightFiniteFactorOfSurjectiveScalars_tmul,
+      Algebra.TensorProduct.lmul'_apply_tmul]
+    change (2 : S) * (1 : S) = (2 : S)
+    decide
+  · rw [TensorProduct.piRightFiniteFactorOfSurjectiveScalars_tmul,
+      Algebra.TensorProduct.lmul'_apply_tmul]
+    change (2 : S) * (2 : S) = (1 : S)
+    decide
 
 end ScalarQuotientFiniteFactorSmoke

@@ -45,7 +45,6 @@ example :
       LinearMap.extendScalarsOfSurjectiveEquiv
           (R := ℤ) (S := S) (M := S) (N := S) quotient_surjective twiceR =
         twiceS := by
-    ext x
     rfl
   simp [TensorProduct.rTensorHomScalarInputEquiv, TensorProduct.congr_tmul,
     TensorProduct.equivOfCompatibleSMul, hf]
@@ -60,6 +59,8 @@ example :
   norm_num [TensorProduct.rTensorHomScalarOutputEquiv, outputS, twiceS,
     TensorProduct.equivOfCompatibleSMul, LinearEquiv.arrowCongr,
     LinearMap.extendScalarsOfSurjectiveEquiv, smul_eq_mul]
+  change (1 : S) ⊗ₜ[ℤ] (4 : S) = (1 : S) ⊗ₜ[ℤ] (1 : S)
+  exact congrArg (fun x : S => (1 : S) ⊗ₜ[ℤ] x) (by decide : (4 : S) = (1 : S))
 
 example :
     Algebra.TensorProduct.lmul' (S := S) ℤ
@@ -69,5 +70,7 @@ example :
   rw [TensorProduct.rTensorHomEquivOfSurjectiveScalars_tmul,
     Algebra.TensorProduct.lmul'_apply_tmul]
   norm_num [twiceR, smul_apply, LinearMap.id_apply, smul_eq_mul]
+  change (8 : S) = (2 : S)
+  decide
 
 end ScalarHomPureSmoke

@@ -204,6 +204,9 @@ theorem ofSemilinearMap_comp (φ : A →ₐ[k] A') (ψ : B →ₐ[k] B')
         (fun b x => by
           change g (f (b • x)) = ψ' (ψ b) • g (f x)
           rw [hB, hB']) := by
+  let : Module (A ⊗[k] B) M := TensorProduct.Algebra.module
+  let : Module (A' ⊗[k] B') N := TensorProduct.Algebra.module
+  let : Module (A'' ⊗[k] B'') P := TensorProduct.Algebra.module
   apply LinearMap.ext
   intro x
   rfl
