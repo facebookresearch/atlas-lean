@@ -58,6 +58,10 @@ structure KleisliTriple (C : Type u) [Category.{v} C] where
   extend_comp {X Y Z : C} (f : X ⟶ obj Y) (g : Y ⟶ obj Z) :
     extend f ≫ extend g = extend (f ≫ extend g)
 
+attribute [simp] KleisliTriple.extend_unit
+attribute [reassoc (attr := simp)] KleisliTriple.unit_extend
+attribute [reassoc] KleisliTriple.extend_comp
+
 namespace KleisliTriple
 
 variable {C : Type u} [Category.{v} C] (T : KleisliTriple C)
@@ -66,8 +70,9 @@ variable {C : Type u} [Category.{v} C] (T : KleisliTriple C)
 category, as in Moggi, *Notions of computation and monads*, Definition 1.2. -/
 def HasMonoUnit : Prop := ∀ X, Mono (T.unit X)
 
-/- The mono requirement can be introduced and eliminated componentwise. -/
-lemma has_mono_unit_iff : T.HasMonoUnit ↔ ∀ X, Mono (T.unit X) := Iff.rfl
+/-- **Mono requirement, componentwise.** A Kleisli triple has monic units if and only if each
+unit is a monomorphism in the base category. -/
+lemma hasMonoUnit_iff : T.HasMonoUnit ↔ ∀ X, Mono (T.unit X) := Iff.rfl
 
 private lemma extend_comp_of_unit {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ T.obj Z) :
     T.extend (f ≫ T.unit Y) ≫ T.extend g = T.extend (f ≫ g) := by
@@ -77,6 +82,7 @@ private lemma extend_comp_of_unit {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ T.obj Z) 
 `f ↦ T.extend (f ≫ T.unit Y)` for `f : X ⟶ Y`, unit `T.unit`, and multiplication at `X`
 given by `T.extend (𝟙 (T.obj X))`. This is the forward construction in Moggi,
 *Notions of computation and monads*, Proposition 1.6. -/
+@[simps!]
 def toMonad : CategoryTheory.Monad C where
   toFunctor :=
     { obj := T.obj
@@ -103,17 +109,9 @@ def toMonad : CategoryTheory.Monad C where
     change T.extend (T.unit X ≫ T.unit (T.obj X)) ≫ T.extend (𝟙 (T.obj X)) = 𝟙 (T.obj X)
     rw [T.extend_comp_of_unit, Category.comp_id, T.extend_unit]
 
-/- Identify Mathlib's Kleisli homs with the triple's arrows without exposing the implementation
-of `toMonad` to clients. -/
-def kleisliHomEquiv (X Y : Kleisli T.toMonad) : (X ⟶ Y) ≃ (X.of ⟶ T.obj Y.of) where
-  toFun f := f.of
-  invFun f := ⟨f⟩
-  left_inv f := by cases f; rfl
-  right_inv _ := rfl
-
-/- Under the hom equivalence, the defining identity is the triple's unit. -/
-lemma kleisli_id_of (X : Kleisli T.toMonad) :
-    T.kleisliHomEquiv X X (𝟙 X) = T.unit X.of := rfl
+/-- **Kleisli identity.** The base arrow underlying the identity on `X` in `Kleisli T.toMonad`
+is the triple's unit at `X.of`. -/
+lemma kleisli_id_of (X : Kleisli T.toMonad) : Kleisli.Hom.of (𝟙 X) = T.unit X.of := rfl
 
 /-- **Composition in the Kleisli category of a triple.** The underlying arrow in `C` of a
 composite `f ≫ g` in `Kleisli T.toMonad` is the underlying arrow of `f` followed by the
@@ -125,15 +123,6 @@ lemma kleisli_comp_of {X Y Z : Kleisli T.toMonad} (f : X ⟶ Y) (g : Y ⟶ Z) :
       T.extend (k ≫ T.unit (T.obj Z.of)) ≫ T.extend (𝟙 (T.obj Z.of)) = T.extend k := by
     rw [T.extend_comp_of_unit, Category.comp_id]
   exact congrArg (fun k : T.obj Y.of ⟶ T.obj Z.of => f.of ≫ k) (h g.of)
-
-/-- **Kleisli composition through the hom equivalence.** Transported along `kleisliHomEquiv`, a
-composite `f ≫ g` in `Kleisli T.toMonad` is the transported `f` followed by the extension of the
-transported `g`. This is `kleisli_comp_of` stated through the hom equivalence, so clients can
-compute Kleisli composites without unfolding `toMonad`. -/
-lemma kleisli_comp_hom_equiv {X Y Z : Kleisli T.toMonad} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    T.kleisliHomEquiv X Z (f ≫ g) =
-      T.kleisliHomEquiv X Y f ≫ T.extend (T.kleisliHomEquiv Y Z g) :=
-  T.kleisli_comp_of f g
 
 end KleisliTriple
 
