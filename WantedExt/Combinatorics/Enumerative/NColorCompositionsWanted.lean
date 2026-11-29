@@ -63,6 +63,7 @@ public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
 public import MathlibExt.Combinatorics.Enumerative.NColorCompositionBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.NColorCompositions
+public import MathlibExt.Combinatorics.Enumerative.TribonacciAlternateTail
 
 set_option autoImplicit false
 
@@ -242,18 +243,6 @@ Theorem 5. -/
 theorem_wanted nonempty_equiv_colorCompAllowed_two_twoTypeComp
     (n : ℕ) :
     Nonempty (ColorCompAllowed 2 (n + 2) ≃ TwoTypeComp n)
-
-/-- **Tribonacci numbers from $t(n-1)$ and alternate earlier terms.** Let $t$ be the tribonacci
-numbers with $t(0) = 1$, $t(1) = 0$, $t(2) = 1$ and $t(n) = t(n-1) + t(n-2) + t(n-3)$ for
-$n \ge 3$, extended by $t(n) = 0$ for $n < 0$. For every integer $n \ge 3$,
-$$t(n) = t(n-1) + 1 + 2 \sum_{i=1}^{\lfloor n/2 \rfloor - 1} t(n-2i-1).$$
-
-Source: Brian Hopkins and Hua Wang, "Allowing or Prohibiting
-Two Consecutive Colors in `n`-Color Compositions",
-Proposition 7. -/
-theorem_wanted trib_eq_add_one_add_sum (n : ℤ) (hn : 3 ≤ n) :
-    trib n = trib (n - 1) + 1 +
-      2 * ∑ i ∈ Finset.Icc 1 (n / 2 - 1), trib (n - 2 * i - 1)
 
 /-- **Fibonacci identity for n-color compositions with colors 3 and 4.** For a natural number
 $m$, let $\operatorname{cco}_{3,4}(m)$ be the number of $n$-color compositions of $m$ in which
