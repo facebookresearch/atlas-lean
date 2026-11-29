@@ -30,6 +30,8 @@ actual quotient value 2. All homology coordinates are constructed from the compl
 
 noncomputable section
 
+open scoped ZeroObject
+
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ComposableArrows
 open CategoryTheory.Abelian.SpectralObject
 
@@ -52,7 +54,7 @@ private theorem cone_d (i j : ℤ) : P.d i j = 0 := by
   change HomologicalComplex.homotopyCofiber.d u i j = 0
   unfold HomologicalComplex.homotopyCofiber.d
   split <;> simp [u, O, K, HomologicalComplex.zero,
-    HomologicalComplex.single_obj_d]
+    HomologicalComplex.single_obj_d, comp_zero, zero_comp, neg_zero]
 
 private def biprodZeroIso : O.X 1 ⊞ K.X 0 ≅ K.X 0 where
   hom := biprod.snd
@@ -69,10 +71,10 @@ private def coneObjectIso : P.X 0 ≅ Z :=
 
 private def coneHomologyIso : P.homology 0 ≅ P.X 0 :=
   (ShortComplex.HomologyData.ofZeros (P.sc 0)
-    (by change P.d (-1) 0 = 0; exact cone_d (-1) 0)
-    (by change P.d 0 1 = 0; exact cone_d 0 1)).left.homologyIso
+    (by change P.d (c.prev 0) 0 = 0; exact cone_d _ _)
+    (by change P.d 0 (c.next 0) = 0; exact cone_d _ _)).left.homologyIso
 
-private def abutmentIso : Y.stableIntervalAbutment 0 ≅ Z :=
+private abbrev abutmentIso : Y.stableIntervalAbutment 0 ≅ Z :=
   show (H.shift (0 : ℤ)).obj ((HomotopyCategory.quotient C c).obj P) ≅ Z from
   (H.isoShiftZero ℤ).app ((HomotopyCategory.quotient C c).obj P) ≪≫
     (HomotopyCategory.homologyFunctorFactors C c 0).app P ≪≫
@@ -81,9 +83,9 @@ private def abutmentIso : Y.stableIntervalAbutment 0 ≅ Z :=
 private theorem full : (⊥ : Fin 2) ≤ (⊤ : Fin 2) := bot_le
 private abbrev E := Y.E (homOfLE (le_refl (⊥ : Fin 2))) (homOfLE full)
   (homOfLE (le_refl (⊤ : Fin 2))) (-1) 0 1 (by omega) (by omega)
-private def quotientMap : Y.stableIntervalStep 0 (⊤ : Fin 2) ⟶ E :=
+private abbrev quotientMap : Y.stableIntervalStep 0 (⊤ : Fin 2) ⟶ E :=
   Y.stepClassToE 0 (le_refl (⊥ : Fin 2)) full (le_refl (⊤ : Fin 2))
-private def chart : E ≅ Z :=
+private abbrev chart : E ≅ Z :=
   Y.EIsoH (homOfLE full) (-1) 0 1 (by omega) (by omega) ≪≫ abutmentIso
 
 private theorem recovered : quotientMap ≫ chart.hom = abutmentIso.hom := by
@@ -92,7 +94,19 @@ private theorem recovered : quotientMap ≫ chart.hom = abutmentIso.hom := by
       (by subsingleton) = 𝟙 (mk₁ (homOfLE full)) := Subsingleton.elim _ _
   change quotientMap ≫ (Y.EIsoH (homOfLE full) (-1) 0 1 (by omega) (by omega)).hom ≫
       abutmentIso.hom = abutmentIso.hom
-  rw [Y.stepClassToE_identity_hom, h, Functor.map_id, Category.id_comp]
+  have he := Y.stepClassToE_identity_hom 0 full
+  have hr : quotientMap ≫
+      (Y.EIsoH (homOfLE full) (-1) 0 1 (by omega) (by omega)).hom = 𝟙 _ := by
+    change Y.stepClassToE 0 (le_refl (⊥ : Fin 2)) full (le_refl (⊤ : Fin 2)) ≫
+      (Y.EIsoH (homOfLE full) (-1) 0 1 (by omega) (by omega)).hom = 𝟙 _
+    exact he.trans (by rw [h, Functor.map_id])
+  calc
+    quotientMap ≫ (Y.EIsoH (homOfLE full) (-1) 0 1 (by omega) (by omega)).hom ≫
+        abutmentIso.hom =
+      (quotientMap ≫ (Y.EIsoH (homOfLE full) (-1) 0 1 (by omega) (by omega)).hom) ≫
+        abutmentIso.hom := (Category.assoc _ _ _).symm
+    _ = 𝟙 _ ≫ abutmentIso.hom := congrArg (fun f => f ≫ abutmentIso.hom) hr
+    _ = abutmentIso.hom := Category.id_comp _
 
 private def unitStep : ↥(Y.stableIntervalStep 0 (⊤ : Fin 2)) := abutmentIso.inv.hom 1
 
@@ -102,7 +116,8 @@ private theorem class_one : chart.hom.hom (quotientMap.hom unitStep) = 1 := by
   change chart.hom.hom (quotientMap.hom unitStep) = abutmentIso.hom.hom unitStep at h
   rw [h]
   have hunit := congrArg (fun f : Z ⟶ Z => f.hom (1 : ℤ)) abutmentIso.inv_hom_id
-  simpa only [unitStep, ModuleCat.comp_apply, ModuleCat.id_apply] using hunit
+  simpa only [unitStep, ModuleCat.hom_comp, LinearMap.comp_apply,
+    ModuleCat.hom_id, LinearMap.id_apply] using hunit
 
 example : chart.hom.hom (quotientMap.hom unitStep) = 1 := class_one
 

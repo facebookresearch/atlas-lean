@@ -27,6 +27,8 @@ row and passing to homology gives the same nonzero value 2 through the second-pa
 
 noncomputable section
 
+open scoped ZeroObject
+
 open CategoryTheory CategoryTheory.Limits
 
 namespace IntegralFirstPageRowTests
@@ -45,28 +47,30 @@ private def pageHomologyIso (r : ℤ) (pq : ℤ × ℤ) :
     (page r).homology pq ≅ (page r).X pq :=
   (ShortComplex.HomologyData.ofZeros ((page r).sc pq) rfl rfl).left.homologyIso
 
-private def S : CohomologicalSpectralSequence C 1 where
+private abbrev S : CohomologicalSpectralSequence C 1 where
   page r _ := page r
   iso r r' pq _ _ := pageHomologyIso r pq ≪≫ eqToIso (by rfl)
 
-private def twice : S ⟶ S where
-  hom r _ := 𝟙 (page r) + 𝟙 (page r)
+private abbrev twice : S ⟶ S where
+  hom r hr := 𝟙 (S.page r hr) + 𝟙 (S.page r hr)
   comm r r' pq h _ := by
     subst r'
+    change HomologicalComplex.homologyMap (𝟙 (S.page r) + 𝟙 (S.page r)) pq ≫
+        (S.iso r (r + 1) pq rfl).hom =
+      (S.iso r (r + 1) pq rfl).hom ≫ (𝟙 _ + 𝟙 _)
     simp only [HomologicalComplex.homologyMap_add, HomologicalComplex.homologyMap_id,
-      HomologicalComplex.add_f, HomologicalComplex.id_f,
       CategoryTheory.Preadditive.add_comp, CategoryTheory.Preadditive.comp_add,
       Category.id_comp, Category.comp_id]
 
 private theorem rowSupport (p q : ℤ) (hq : q ≠ 0) : IsZero ((S.page 1).X (p, q)) := by
   change IsZero (if q = 0 then Z else (0 : C))
-  simpa only [if_neg hq] using (isZero_zero : IsZero (0 : C))
+  simpa only [ite_eq_right hq] using (isZero_zero : IsZero (0 : C))
 
 private abbrev R := S.firstPageRow 0
 
-private def secondPageIso : (S.page 2).X (0, 0) ≅ Z := eqToIso (by rfl)
-private def rowToSecond := S.firstPageRowSecondPageIso 0 0
-private def rowMap := CategoryTheory.SpectralSequence.firstPageRowMap (twice.hom 1 le_rfl) 0
+private abbrev secondPageIso : (S.page 2).X (0, 0) ≅ Z := eqToIso (by rfl)
+private abbrev rowToSecond := S.firstPageRowSecondPageIso 0 0
+private abbrev rowMap := CategoryTheory.SpectralSequence.firstPageRowMap (twice.hom 1 le_rfl) 0
 
 private theorem rowMap_eq : rowMap = 𝟙 R + 𝟙 R := by
   ext p
@@ -88,7 +92,8 @@ example : HomologicalComplex.homologyMap rowMap 0 ≫ rowToSecond.hom =
 private theorem row_unit : rowToSecond.hom.hom unitRow = secondPageIso.inv.hom (1 : ℤ) := by
   have h := congrArg (fun f : (S.page 2).X (0, 0) ⟶ (S.page 2).X (0, 0) =>
     f.hom (secondPageIso.inv.hom (1 : ℤ))) rowToSecond.inv_hom_id
-  simpa only [unitRow, ModuleCat.comp_apply, ModuleCat.id_apply] using h
+  simpa only [unitRow, ModuleCat.hom_comp, LinearMap.comp_apply,
+    ModuleCat.hom_id, LinearMap.id_apply] using h
 
 private theorem mapped_unit : secondPageIso.hom.hom
     (rowToSecond.hom.hom ((HomologicalComplex.homologyMap rowMap 0).hom unitRow)) = 2 := by
@@ -103,7 +108,8 @@ private theorem mapped_unit : secondPageIso.hom.hom
 example : secondPageIso.hom.hom (rowToSecond.hom.hom unitRow) = 1 := by
   rw [row_unit]
   have h := congrArg (fun f : Z ⟶ Z => f.hom (1 : ℤ)) secondPageIso.inv_hom_id
-  simpa only [ModuleCat.comp_apply, ModuleCat.id_apply] using h
+  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply,
+    ModuleCat.hom_id, LinearMap.id_apply] using h
 
 example : secondPageIso.hom.hom
     (rowToSecond.hom.hom ((HomologicalComplex.homologyMap rowMap 0).hom unitRow)) = 2 :=
