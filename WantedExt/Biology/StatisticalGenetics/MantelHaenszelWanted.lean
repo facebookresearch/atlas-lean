@@ -34,7 +34,7 @@ retrospective studies of disease", J. Natl. Cancer Inst. 22 (1959) 719–748, pp
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.StatisticalGenetics.AssociationTests.MantelHaenszel
+public import MathlibExt.Probability.Statistics.MantelHaenszel
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.AbsoluteValue.Basic
 public import Mathlib.Basic.Real.Basic
