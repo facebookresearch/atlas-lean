@@ -7,6 +7,8 @@ Let $c:[a,b]\to\mathbb R^2$ be $C^2$ with $a<b$, nowhere-zero velocity, $c(a)=c(
 - [Signed bending at arbitrary speed](bending-at-arbitrary-speed.md)
 - [Oriented planar determinant](det2.md)
 
+## The velocity path
+
 Use the ordinary [winding of a closed complex path](https://github.com/facebookresearch/atlas-lean/blob/23beee75d2793dfdd5dcd2abd4d1efca1ed448ba/MathlibExt/Analysis/Complex/WindingNumber.lean#L26-L38) about zero, identifying the oriented plane with $\mathbb C$. The angle lift for a path avoiding zero (Sjamaar, Theorem 4.13 below) applies to $c'$, not to $c$. Normalisation does not change the angle. In coordinates the angle form is $(x\,dy-y\,dx)/(x^2+y^2)$; its pullback along $c'$ gives the time turning rate. Integrating that rate gives the change of the lifted angle by the [fundamental theorem of calculus](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/IntervalIntegral/FundThmCalculus.lean#L1137-L1144).
 
 ## Expansion
