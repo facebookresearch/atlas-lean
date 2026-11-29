@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import MathlibExt.Combinatorics.Additive.BoundedSubsetSumsComputations
 import MathlibExt.Combinatorics.Additive.BoundedSubsetSumsMixedSign
 
 open MetaMathlibExt
@@ -34,3 +35,20 @@ example : 5 ≤ ((boundedSubsetSums 1 1 ({-2, 3, 8} : Finset ℤ)).card : ℤ) :
   exact (card_boundedSubsetSums_ge_mixedSign 1 2 1 1
     (by decide) (by decide) (by decide) (by decide)).1 {-2, 3, 8}
     (by decide) (by decide) (by decide)
+
+private def cutoffFixture : Finset ℤ := {-3, -2, -1, 1, 2, 3, 4}
+
+-- The singleton and distinct-pair sums fill the interval from -3 + -2 to 3 + 4.
+example : boundedSubsetSums 1 5 cutoffFixture = Finset.Icc (-5) 7 ∧
+    (boundedSubsetSums 1 5 cutoffFixture).card = 13 := by
+  rw [boundedSubsetSums_one_eq_union_offDiag _ _ (by decide)]
+  decide
+
+-- The upper cutoff is 2; the two penalties are 3 and 1, leaving 10 + 6 + 1 - 3 - 1 = 13.
+example : (13 : ℤ) ≤ (boundedSubsetSums 1 5 cutoffFixture).card := by
+  have h := (card_boundedSubsetSums_ge_mixedSign 3 4 1 5
+    (by decide) (by decide) (by decide) (by decide)).1 cutoffFixture
+    (by decide) (by decide) (by decide)
+  rw [mixedSignSubsetSumBound_eq_of_cutoff_lt 3 4 1 5
+    (by decide) (by decide) (by decide) (by decide)] at h
+  exact h
