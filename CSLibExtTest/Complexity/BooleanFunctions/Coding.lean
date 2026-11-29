@@ -16,7 +16,8 @@ public import CSLibExtTest.Complexity.BooleanFunctions.OSSS
 Tests for `CSLibExt.Complexity.BooleanFunctions.Coding` on `{0, 1}^Bool` with the ordering
 `finTwoEquiv : Fin 2 ≃ Bool` (`0 ↦ false`, `1 ↦ true`):
 
-* `prefixSet` at small inputs (`decide`);
+* `prefixSet` at small inputs through the arithmetic-coding re-export, using the public prefix
+  lemmas; saturation and repeated values are tested in `MathlibExtTest.Data.Finset.PrefixSet`;
 * `condProbBit` and `condNorm` for the inhomogeneous product weight `μInh = weight νInh`
   (`P(ω true) = 1/3`, `P(ω false) = 3/4`), and `condProbBit_true_add_false`;
 * non-vacuity of the chain rule `codeProb_eq_mass` and of `volume_codeFibre`: the hypotheses
@@ -36,9 +37,16 @@ open StatMech StatMech.OSSS StatMech.OSSS.Monotonic StatMech.OSSS.Coding Measure
 /-- The ordering of the coordinates of `{0, 1}^Bool` used in these tests. -/
 abbrev σTwo : Fin 2 ≃ Bool := finTwoEquiv
 
-example : prefixSet (σTwo : Fin 2 → Bool) 0 = ∅ := by decide
-example : prefixSet (σTwo : Fin 2 → Bool) 1 = {false} := by decide
-example : prefixSet (σTwo : Fin 2 → Bool) 2 = {false, true} := by decide
+example : prefixSet (σTwo : Fin 2 → Bool) 0 = ∅ := prefixSet_zero _
+
+private theorem prefixSet_σTwo_one : prefixSet (σTwo : Fin 2 → Bool) 1 = {false} := by
+  rw [prefixSet_succ_lt _ 0 (by decide), prefixSet_zero]
+  rfl
+
+example : prefixSet (σTwo : Fin 2 → Bool) 1 = {false} := prefixSet_σTwo_one
+
+example : prefixSet (σTwo : Fin 2 → Bool) 2 = {false, true} :=
+  (Finset.prefixSet_self_eq_univ σTwo).trans (by decide)
 
 /-! ## Conditional bit probabilities for an inhomogeneous weight -/
 
@@ -97,14 +105,13 @@ noncomputable abbrev μUnif : ConfigSpace Bool → ℝ := fun _ => 1 / 4
 /-- For the uniform weight every threshold is `1/2`. -/
 lemma thr_μUnif (x : ConfigSpace Bool) (t : Fin 2) :
     thr μUnif (σTwo : Fin 2 → Bool) x t = 1 / 2 := by
-  have h1 : prefixSet (σTwo : Fin 2 → Bool) 1 = {false} := by decide
   fin_cases t
   · change condProbBit μUnif (prefixSet (σTwo : Fin 2 → Bool) 0) x false false = 1 / 2
     rw [prefixSet_zero]
     simp [condProbBit, condNorm, Agree, sum_configSpace_bool]
     norm_num
   · change condProbBit μUnif (prefixSet (σTwo : Fin 2 → Bool) 1) x true false = 1 / 2
-    rw [h1]
+    rw [prefixSet_σTwo_one]
     cases hx : x false <;>
       simp [condProbBit, condNorm, Agree, sum_configSpace_bool, hx] <;> norm_num
 
