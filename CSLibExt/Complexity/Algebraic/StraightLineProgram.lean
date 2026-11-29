@@ -155,6 +155,32 @@ theorem time_run [Add R] [Sub R] [Mul R] {n : ℕ} (p : StraightLineProgram R A 
   | ret _ => rfl
   | step _ _ ih => simp [run, length, ih]; omega
 
+private theorem operandAsInput_evaluate {n m : ℕ} (x : A → R) (env : Fin n → R)
+    (o : ArithmeticOperand R A n) (computed : Fin m → R) :
+    (operandAsInput o).evaluate (Sum.elim x env) computed = o.evaluate x env := by
+  cases o <;> rfl
+
+private theorem gateAsInput_evaluate [Add R] [Sub R] [Mul R] {n m : ℕ} (x : A → R)
+    (env : Fin n → R) (g : ArithmeticGate R A n) (computed : Fin m → R) :
+    (gateAsInput g).evaluate (Sum.elim x env) computed = g.evaluate x env := by
+  cases g <;> simp [gateAsInput, ArithmeticGate.evaluate, operandAsInput_evaluate]
+
+private theorem stepCircuit_evaluate [Add R] [Sub R] [Mul R] {n : ℕ} (x : A → R)
+    (env : Fin n → R) (g : ArithmeticGate R A n) (a : A ⊕ Fin (n + 1)) :
+    (stepCircuit g).evaluate (Sum.elim x env) a =
+      Sum.elim x (Fin.snoc env (g.evaluate x env)) a := by
+  cases a with
+  | inl _ => rfl
+  | inr i =>
+      refine Fin.lastCases ?_ ?_ i
+      · simp only [ArithmeticCircuit.evaluate, stepCircuit, Sum.elim,
+          Fin.lastCases_last, ArithmeticOperand.evaluate, Fin.snoc_last]
+        rw [ArithmeticCircuit.evaluateNode.eq_1]
+        exact gateAsInput_evaluate x env g _
+      · intro i
+        simp only [ArithmeticCircuit.evaluate, stepCircuit, Sum.elim,
+          Fin.lastCases_castSucc, ArithmeticOperand.evaluate, Fin.snoc_castSucc]
+
 /-- **Size of the circuit after $n$ steps.** The circuit of a straight-line program after $n$
 steps has exactly as many gates as the program has steps. -/
 theorem size_contextCircuit {n : ℕ} (p : StraightLineProgram R A B n) :
@@ -165,10 +191,42 @@ theorem size_contextCircuit {n : ℕ} (p : StraightLineProgram R A B n) :
       have h1 : (stepCircuit g).size = 1 := rfl
       simp [contextCircuit, length, ArithmeticCircuit.size_subst, h1, ih]; omega
 
+/-- **Circuit after $n$ steps computes the run.** Let $R$ have addition, subtraction and
+multiplication. For every straight-line program over $R$ after $n$ steps, every input assignment
+$x$, all values $e$ of the earlier steps and every output $b$, the circuit of the program
+evaluated on $x$ and $e$ has the value at $b$ that the run on $x$ and $e$ returns at $b$. -/
+theorem evaluate_contextCircuit [Add R] [Sub R] [Mul R] {n : ℕ}
+    (p : StraightLineProgram R A B n) (x : A → R) (env : Fin n → R) (b : B) :
+    p.contextCircuit.evaluate (Sum.elim x env) b = (p.run x env).ret b := by
+  induction p with
+  | ret _ =>
+      simp [contextCircuit, ArithmeticCircuit.evaluate, run, operandAsInput_evaluate]
+  | step g _ ih =>
+      have hfun : (fun a => (stepCircuit g).evaluate (Sum.elim x env) a) =
+          Sum.elim x (Fin.snoc env (g.evaluate x env)) :=
+        funext (stepCircuit_evaluate x env g)
+      simp only [contextCircuit, ArithmeticCircuit.evaluate_subst, hfun, ih]
+      simp [run]
+
 /-- **Size of the compiled circuit.** The compiled circuit of a straight-line program has exactly
 as many gates as the program has steps. -/
 theorem size_toCircuit (p : StraightLineProgram R A B 0) : p.toCircuit.size = p.length := by
   simp [toCircuit, ArithmeticCircuit.size_subst, inputCircuit, size_contextCircuit]
+
+/-- **The compiled circuit computes the run.** Let $R$ have addition, subtraction and
+multiplication. For every straight-line program over $R$, every input assignment $x$ and every
+output $b$, the compiled circuit evaluated on $x$ has the value at $b$ that the run on $x$ from no
+earlier steps returns at $b$. -/
+theorem evaluate_toCircuit [Add R] [Sub R] [Mul R] (p : StraightLineProgram R A B 0)
+    (x : A → R) (b : B) : p.toCircuit.evaluate x b = (p.run x Fin.elim0).ret b := by
+  simp only [toCircuit, ArithmeticCircuit.evaluate_subst]
+  have hfun : (fun a => inputCircuit.evaluate x a) = Sum.elim x Fin.elim0 := by
+    funext a
+    cases a with
+    | inl _ => rfl
+    | inr i => exact i.elim0
+  rw [hfun]
+  exact evaluate_contextCircuit p x Fin.elim0 b
 
 /-- **Gates equal ticks.** Let $R$ have addition, subtraction and multiplication. For every
 straight-line program over $R$ and every input assignment, the compiled circuit has exactly as

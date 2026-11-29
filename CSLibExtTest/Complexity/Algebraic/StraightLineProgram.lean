@@ -21,7 +21,9 @@ namespace StraightLineProgram
 #check @length_eq_mulCount_add_addSubCount
 #check @time_run
 #check @size_contextCircuit
+#check @evaluate_contextCircuit
 #check @size_toCircuit
+#check @evaluate_toCircuit
 #check @size_toCircuit_eq_time_run
 
 end StraightLineProgram
