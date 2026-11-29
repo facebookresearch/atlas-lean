@@ -83,11 +83,6 @@ section FiniteDimensional
 variable (ρ : Representation ℚ_[p] (Galois p) V) (K : IntermediateField ℚ_[p] (PadicAlgCl p))
   [FiniteDimensional ℚ_[p] K]
 
-/-- `B_dR^{G_K} ≅ K` is finite-dimensional over `ℚ_p`. -/
-private theorem finite_fixedSubalgebra_galoisBDeRhamHom :
-    Module.Finite ℚ_[p] (fixedSubalgebra 𝔹 ⇑(galoisBDeRhamHom p) K.fixingSubgroup) :=
-  Module.Finite.equiv (deRhamFixedSubalgebraEquiv p K).toLinearEquiv
-
 /-- **The filtration of `D_dR(V)` is exhaustive** (Fontaine, *Représentations p-adiques
 semi-stables*, Exposé III, §3.4 p. 140 and §3.7 p. 141): for `K` finite over `ℚ_p` inside `ℚ̄_p`
 and a finite-dimensional `V`, `Fil^i D_dR(V) = D_dR(V)` for `i` small enough. -/
@@ -95,30 +90,24 @@ theorem exists_deRhamFiltration_eq_periods [FiniteDimensional ℚ_[p] V] :
     ∃ a, ∀ i ≤ a,
       ρ.deRhamFiltration K i = ρ.periods (galoisBDeRham p) K.fixingSubgroup :=
   ρ.exists_periodsFiltration_eq_periods (isRegularPeriodRing_galoisBDeRhamHom p K.fixingSubgroup)
-    (fixedSubalgebra_mul_mem_filBDeRham p K) (restrictScalars_filBDeRham_antitone p)
-    (exists_mem_filBDeRham p)
+    (bDeRhamFiltration p) (fixedSubalgebra_mul_mem_filBDeRham p K)
 
 /-- **The filtration of `D_dR(V)` is separated** (Fontaine, *Représentations p-adiques
 semi-stables*, Exposé III, §3.4 p. 140 and §3.7 p. 141): for `K` finite over `ℚ_p` inside `ℚ̄_p`
 and a finite-dimensional `V`, `Fil^i D_dR(V) = 0` for `i` large enough. -/
 theorem exists_deRhamFiltration_eq_bot [FiniteDimensional ℚ_[p] V] :
-    ∃ b, ∀ i, b ≤ i → ρ.deRhamFiltration K i = ⊥ := by
-  have := finite_fixedSubalgebra_galoisBDeRhamHom K
-  exact ρ.exists_periodsFiltration_eq_bot (isRegularPeriodRing_galoisBDeRhamHom p K.fixingSubgroup)
-    (fixedSubalgebra_mul_mem_filBDeRham p K) (restrictScalars_filBDeRham_antitone p)
-    (eq_zero_of_forall_mem_filBDeRham p)
+    ∃ b, ∀ i, b ≤ i → ρ.deRhamFiltration K i = ⊥ :=
+  ρ.exists_periodsFiltration_eq_bot (isRegularPeriodRing_galoisBDeRhamHom p K.fixingSubgroup)
+    (bDeRhamFiltration p) (fixedSubalgebra_mul_mem_filBDeRham p K)
 
 /-- Only finitely many graded pieces `gr^i D_dR(V)` are nonzero, for `K` finite over `ℚ_p` inside
 `ℚ̄_p` and a finite-dimensional `V`: the dimension of `gr^i D_dR(V)` over `B_dR^{G_K} = K` vanishes
 for all but finitely many `i`. -/
 theorem finite_support_finrank_deRhamGraded [FiniteDimensional ℚ_[p] V] :
     (Function.support fun i => Module.finrank
-      (fixedSubalgebra 𝔹 (galoisBDeRham p) K.fixingSubgroup) (ρ.deRhamGraded K i)).Finite := by
-  have := finite_fixedSubalgebra_galoisBDeRhamHom K
-  exact ρ.finite_support_finrank_periodsGraded
-    (isRegularPeriodRing_galoisBDeRhamHom p K.fixingSubgroup)
-    (fixedSubalgebra_mul_mem_filBDeRham p K) (restrictScalars_filBDeRham_antitone p)
-    (exists_mem_filBDeRham p) (eq_zero_of_forall_mem_filBDeRham p)
+      (fixedSubalgebra 𝔹 (galoisBDeRham p) K.fixingSubgroup) (ρ.deRhamGraded K i)).Finite :=
+  ρ.finite_support_finrank_gr (isRegularPeriodRing_galoisBDeRhamHom p K.fixingSubgroup)
+    (bDeRhamFiltration p) (fixedSubalgebra_mul_mem_filBDeRham p K)
 
 /-- **`dim_K D_dR(V) = Σᵢ dim_K gr^i D_dR(V)`**: for `K` finite over `ℚ_p` and a
 finite-dimensional `V`, the dimension of `D_dR(V)` over `B_dR^{G_K} = K` is the sum of the
@@ -129,12 +118,9 @@ theorem finrank_periods_galoisBDeRham_eq_finsum [FiniteDimensional ℚ_[p] V] :
     Module.finrank (fixedSubalgebra 𝔹 (galoisBDeRham p) K.fixingSubgroup)
         (ρ.periods (galoisBDeRham p) K.fixingSubgroup) =
       ∑ᶠ i, Module.finrank (fixedSubalgebra 𝔹 (galoisBDeRham p) K.fixingSubgroup)
-        (ρ.deRhamGraded K i) := by
-  have := finite_fixedSubalgebra_galoisBDeRhamHom K
-  exact ρ.finrank_periods_eq_finsum_finrank_periodsGraded
-    (isRegularPeriodRing_galoisBDeRhamHom p K.fixingSubgroup)
-    (fixedSubalgebra_mul_mem_filBDeRham p K) (restrictScalars_filBDeRham_antitone p)
-    (exists_mem_filBDeRham p) (eq_zero_of_forall_mem_filBDeRham p)
+        (ρ.deRhamGraded K i) :=
+  ρ.finrank_periods_eq_finsum_finrank_gr (isRegularPeriodRing_galoisBDeRhamHom p K.fixingSubgroup)
+    (bDeRhamFiltration p) (fixedSubalgebra_mul_mem_filBDeRham p K)
 
 /-- `(ℂ_p(i) ⊗_{ℚ_p} V)^{G_K}` is finite-dimensional over `ℚ_p`, of dimension `[K : ℚ_p] h_{-i}`. -/
 private theorem finite_twistPeriods_and_finrank [FiniteDimensional ℚ_[p] V] (i : ℤ) :
@@ -165,10 +151,9 @@ private theorem finrank_padic_deRhamGraded (i : ℤ) :
     Module.finrank ℚ_[p] (ρ.deRhamGraded K i) = Module.finrank ℚ_[p] K *
       Module.finrank (fixedSubalgebra 𝔹 (galoisBDeRham p) K.fixingSubgroup)
         (ρ.deRhamGraded K i) := by
-  have := finite_fixedSubalgebra_galoisBDeRhamHom K
   rw [(deRhamFixedSubalgebraEquiv p K).toLinearEquiv.finrank_eq]
-  exact (ρ.finrank_mul_finrank_periodsGraded
-    (isRegularPeriodRing_galoisBDeRhamHom p K.fixingSubgroup)
+  exact (ρ.finrank_mul_finrank_gr (galoisBDeRham p) K.fixingSubgroup
+    (isField_fixedSubalgebra_galoisBDeRham p K.fixingSubgroup) (bDeRhamFiltration p)
     (fixedSubalgebra_mul_mem_filBDeRham p K) i).symm
 
 /-- **`dim_K gr^i D_dR(V) ≤ h_{-i}`** (Fontaine, *Représentations p-adiques semi-stables*,

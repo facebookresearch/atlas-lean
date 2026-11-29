@@ -14,7 +14,8 @@ import MathlibExt.RingTheory.Perfectoid.DeRhamPeriodRingFiltration
 
 `t = log [ε]` is a uniformizer of `B_dR^+` on which `σ` acts by `χ(σ)`; `t^i ∈ Fil^j B_dR`
 exactly for `j ≤ i`; `Fil^0 B_dR = B_dR^+`, the filtration is multiplicative, exhaustive and
-separated; `gr^i B_dR ≅ ℂ_p(i)` intertwines the actions; `B_dR^{G_K} ≅ K`; and the kernel of
+separated, and its steps form the filtered `ℚ_p`-vector space `B_dR`; `gr^i B_dR ≅ ℂ_p(i)`
+intertwines the actions; `B_dR^H` is a field and `B_dR^{G_K} ≅ K`; and the kernel of
 `θ(t^{-i} ·) ⊗ V` on `Fil^i B_dR ⊗ V` is `Fil^{i+1} B_dR ⊗ V`.
 -/
 
@@ -50,6 +51,18 @@ example (i : ℤ) (σ : Galois p) (x : (filBDeRham p i).restrictScalars ℚ_[p])
       cyclotomicScalar p σ ^ i •
         completionGalois p σ (grBDeRhamEquiv p i (Submodule.Quotient.mk x)) := by
   rw [grBDeRhamEquiv_mk, grBDeRhamEquiv_mk, filBDeRhamTheta_filBDeRhamRepresentation]
+
+/-- `Fil^i B_dR` is the step `i` of the filtered `ℚ_p`-vector space `B_dR`, and every element of
+`B_dR` lies in some step. -/
+example (i : ℤ) (x : 𝔹) :
+    (bDeRhamFiltration p).Fil i = (filBDeRham p i).restrictScalars ℚ_[p] ∧
+      ∃ j, x ∈ (bDeRhamFiltration p).Fil j :=
+  ⟨bDeRhamFiltration_fil p i, (bDeRhamFiltration p).exists_mem_fil x⟩
+
+/-- `B_dR^H` is a field for every subgroup `H` of `Gal(ℚ̄_p/ℚ_p)`. -/
+example (H : Subgroup Gal(PadicAlgCl p/ℚ_[p])) :
+    IsField (Representation.fixedSubalgebra 𝔹 (galoisBDeRham p) H) :=
+  isField_fixedSubalgebra_galoisBDeRham p H
 
 /-- `B_dR^{G_K} ≅ K` through `K ⊆ ℚ̄_p ⊆ B_dR^+ ⊆ B_dR`, for `K` finite over `ℚ_p`. -/
 example (K : IntermediateField ℚ_[p] (PadicAlgCl p)) [FiniteDimensional ℚ_[p] K] (y : K) :
