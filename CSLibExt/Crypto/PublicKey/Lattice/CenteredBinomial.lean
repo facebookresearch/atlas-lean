@@ -163,10 +163,11 @@ theorem variance_centeredBinomial (η : ℕ+) :
 
 /-- **Joint coefficient masses.** For positive `n` and `η` and nonzero modulus `q`, take a uniform
 array of `n` pairs of `η`-bit blocks (each encoded by the subset of indices with bit one). Reduce
-each signed difference of counts modulo `q`. The mass at a coefficient vector `x` is the product
-of the reduced `centeredBinomial η` masses at its coordinates. The `Fin n` coordinates index the
-coefficients of the degree-`< n` representative in `ℤ_q[X]/(X^n + 1)`, as in the coefficient
-construction of FIPS 203, §4.2.2, Algorithm 8. -/
+each signed difference of counts modulo `q`. The mass at a residue vector `x : Fin n → ZMod q`
+is the product of the reduced `centeredBinomial η` masses at its coordinates. This models the
+coefficient sampling step of FIPS 203, §4.2.2, Algorithm 8, on residue vectors only: the theorem
+neither identifies them with elements of `ℤ_q[X]/(X^n + 1)` nor formalizes quotient-ring
+operations. -/
 theorem centeredBinomial_coefficients_apply (n η : ℕ+) (q : ℕ) [NeZero q]
     (x : Fin (n : ℕ) → ZMod q) :
     ((uniformOfFintype (Fin (n : ℕ) → CoinBlocks (η : ℕ))).map (fun b i =>
