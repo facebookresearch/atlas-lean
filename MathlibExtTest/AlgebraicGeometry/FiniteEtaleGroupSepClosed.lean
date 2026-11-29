@@ -27,7 +27,7 @@ example (k : Type u) [Field k] [IsSepClosed k] (F : Over (Spec (.of k))) [GrpObj
     [IsFinite F.hom] [Etale F.hom] :
     ∃ (P : Type u) (_ : Group P) (_ : Finite P) (e : F ≅ Scheme.constant (Spec (.of k)) P),
       IsMonHom e.hom :=
-  ⟨_, Scheme.groupOfIso (Scheme.finiteEtaleIsoConstant F), inferInstance,
+  ⟨_, Scheme.groupOfIsoConstant (Scheme.finiteEtaleIsoConstant F), inferInstance,
     Scheme.finiteEtaleIsoConstant F, Scheme.isMonHom_finiteEtaleIsoConstant F⟩
 
 /-- Its `k`-points are its `K`-points for every field extension `K/k`; for `K = k̄`, the map
@@ -38,6 +38,6 @@ example (k K : Type u) [Field k] [IsSepClosed k] [Field K] [Algebra k K]
       toUnit (Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k K)))) ≫ f := by
   have : ConnectedSpace (Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k K)))).left :=
     inferInstanceAs (ConnectedSpace (Spec (.of K)))
-  exact Scheme.bijective_toUnit_comp (Scheme.finiteEtaleIsoConstant F) _
+  exact Scheme.bijective_toUnit_comp_of_iso_constant (Scheme.finiteEtaleIsoConstant F) _
 
 end MathlibExtTest.AlgebraicGeometry.FiniteEtaleGroupSepClosed
