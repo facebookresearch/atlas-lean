@@ -31,6 +31,22 @@ example : (∃ e, (potentialGraph (directedBound 3)).src e = 0 ∧
   simp only [potentialGraph_edge_iff]
   decide
 
+-- Lift the vertex type to a higher universe without lifting integer labels.
+private def liftedBound : Matrix (ULift.{1} (Fin 2)) (ULift.{1} (Fin 2)) (WithTop ℤ) :=
+  fun i j => directedBound 3 i.down j.down
+
+private def liftedEdge : {e : ULift.{1} (Fin 2) × ULift.{1} (Fin 2) × ℤ //
+    liftedBound e.1 e.2.1 = ↑e.2.2} :=
+  ⟨(ULift.up 0, ULift.up 1, 3), by decide⟩
+
+example : ((potentialGraph liftedBound).src liftedEdge, (potentialGraph liftedBound).tgt liftedEdge,
+    (potentialGraph liftedBound).label liftedEdge) = (ULift.up 0, ULift.up 1, 3) :=
+  potentialGraph_edge_data (m := liftedBound) liftedEdge
+
+example : ∃ e, (potentialGraph liftedBound).src e = ULift.up 0 ∧
+    (potentialGraph liftedBound).tgt e = ULift.up 1 ∧ (potentialGraph liftedBound).label e = 3 :=
+  potentialGraph_edge_iff.2 (by decide)
+
 -- Only the single finite entry matters; every other entry is top.
 private theorem mem_directedBound {c : ℤ} {s : Fin 2 → ℤ} :
     s ∈ dbmDomain (directedBound c) ↔ s 1 - s 0 ≤ c := by
@@ -144,8 +160,10 @@ private def noBounds : Matrix (Fin 0 × Bool) (Fin 0 × Bool) (WithTop ℤ) :=
 
 private theorem noBounds_domain : octagonDomain noBounds = Set.univ := by
   ext s
-  refine iff_of_true (mem_octagonDomain_iff.2 ⟨?_, ?_, ?_, ?_⟩) (Set.mem_univ s) <;>
-    intro i <;> exact i.elim0
+  exact iff_of_true (mem_octagonDomain.2 (mem_dbmDomain.2 fun i => i.1.elim0)) (Set.mem_univ s)
+
+example : IsOctagon (Set.univ : Set (Fin 0 → ℤ)) :=
+  isOctagon_def.2 ⟨noBounds, isCoherent_def.2 (fun i => i.1.elim0), noBounds_domain.symm⟩
 
 -- The zero-variable concretization recovers the existing one-point abstract domain.
 example : GaloisConnection (fun _ : Set (Fin 0 → ℤ) => PUnit.unit)

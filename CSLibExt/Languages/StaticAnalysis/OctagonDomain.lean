@@ -45,6 +45,12 @@ of the unique empty assignment.
 public def IsOctagon (S : Set (Fin n → R)) : Prop :=
   ∃ m : Matrix (Fin n × Bool) (Fin n × Bool) (WithTop R), IsCoherent m ∧ S = octagonDomain m
 
+/-- **Octagons as signed concretizations.** A set of assignments is an octagon exactly when
+it equals the signed concretization of some coherent matrix on the doubled indices. -/
+public theorem isOctagon_def {S : Set (Fin n → R)} :
+    IsOctagon S ↔ ∃ m : Matrix (Fin n × Bool) (Fin n × Bool) (WithTop R),
+      IsCoherent m ∧ S = octagonDomain m := .rfl
+
 /-- **Pointwise recognition of an octagon.** A set of assignments is an octagon exactly when
 it has a coherent signed matrix for which membership of every assignment agrees with membership
 in the signed concretization. -/

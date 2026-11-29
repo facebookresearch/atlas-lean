@@ -35,21 +35,26 @@ and flipping their signs. No matrix closure or fixed-point computation is used.
 
 namespace Cslib.StaticAnalysis
 
-universe u
-
 /-- **Potential graph of a difference-bound matrix.** For a square matrix `m` over `WithTop R`,
 its vertices are the row and column indices. Each entry `m i j = ↑c` gives exactly one edge
 from `i` to `j` labelled `c`, including when `i = j`. An entry equal to `⊤` gives no edge.
 (Miné, *The Octagon Abstract Domain*, Section III.B.) -/
-public def potentialGraph {ι R : Type u} (m : Matrix ι ι (WithTop R)) :
+public def potentialGraph {ι R : Type*} (m : Matrix ι ι (WithTop R)) :
     MetaMathlibExt.LabeledDigraph ι {e : ι × ι × R // m e.1 e.2.1 = ↑e.2.2} R where
   src e := e.val.1
   tgt e := e.val.2.1
   label e := e.val.2.2
 
+/-- **Data of a potential edge.** The source, target and label of an edge in the potential
+graph of `m`, in that order, are its underlying triple `(i, j, c)` with `m i j = ↑c`. -/
+public theorem potentialGraph_edge_data {ι R : Type*} {m : Matrix ι ι (WithTop R)}
+    (e : {e : ι × ι × R // m e.1 e.2.1 = ↑e.2.2}) :
+    ((potentialGraph m).src e, (potentialGraph m).tgt e, (potentialGraph m).label e) = e.val := by
+  exact Prod.ext rfl (Prod.ext rfl rfl)
+
 /-- **Edges of the potential graph.** There is an edge from `i` to `j` labelled `c` in the
 potential graph of `m` exactly when the entry `m i j` is the finite bound `↑c`. -/
-public theorem potentialGraph_edge_iff {ι R : Type u} {m : Matrix ι ι (WithTop R)}
+public theorem potentialGraph_edge_iff {ι R : Type*} {m : Matrix ι ι (WithTop R)}
     {i j : ι} {c : R} :
     (∃ e, (potentialGraph m).src e = i ∧ (potentialGraph m).tgt e = j ∧
       (potentialGraph m).label e = c) ↔ m i j = ↑c := by
@@ -71,6 +76,12 @@ type need not be finite; `Fin n` gives the finite-variable case, with no constra
 (Miné, *The Octagon Abstract Domain*, Sections III.A and III.D.) -/
 public def dbmDomain (m : Matrix ι ι (WithTop R)) : Set (ι → R) :=
   {s | ∀ i j, (↑(s j - s i) : WithTop R) ≤ m i j}
+
+/-- **DBM membership as entrywise bounds.** An assignment `s` belongs to the domain of `m`
+exactly when the difference from source to target satisfies the bound at every entry,
+including diagonal and top entries. -/
+public theorem mem_dbmDomain {m : Matrix ι ι (WithTop R)} {s : ι → R} :
+    s ∈ dbmDomain m ↔ ∀ i j, (↑(s j - s i) : WithTop R) ≤ m i j := .rfl
 
 /-- **Finite bounds characterize DBM membership.** An assignment is in the domain of a matrix `m`
 exactly when `s j - s i ≤ c` for each entry `m i j` equal to a finite bound `↑c`. -/
@@ -119,9 +130,15 @@ Sections IV.C–D, Theorem 1.) -/
 public def IsCoherent (m : Matrix (Fin n × Bool) (Fin n × Bool) (WithTop R)) : Prop :=
   ∀ i j, m i j = m (j.1, !j.2) (i.1, !i.2)
 
+/-- **Coherence as equality of paired entries.** A signed matrix is coherent exactly when
+for every pair of signed indices `(i, j)`, the `(i, j)` entry equals the entry with the
+indices reversed and both Booleans flipped. -/
+public theorem isCoherent_def {m : Matrix (Fin n × Bool) (Fin n × Bool) (WithTop R)} :
+    IsCoherent m ↔ ∀ i j, m i j = m (j.1, !j.2) (i.1, !i.2) := .rfl
+
 /-- **Coherence by signs.** A signed matrix is coherent exactly when its positive-to-positive
 block is the transpose of its negative-to-negative block, and each mixed-sign block is
-symmetric. The first Boolean `false` in each index denotes the positive form. -/
+symmetric. In an index `(i, b)`, `b = false` denotes the positive form. -/
 public theorem isCoherent_iff {m : Matrix (Fin n × Bool) (Fin n × Bool) (WithTop R)} :
     IsCoherent m ↔
       (∀ i j, m (i, false) (j, false) = m (j, true) (i, true)) ∧
@@ -149,6 +166,13 @@ are vacuous. (Miné, *The Octagon Abstract Domain*, Sections IV.C and IV.E.) -/
 public def octagonDomain (m : Matrix (Fin n × Bool) (Fin n × Bool) (WithTop R)) :
     Set (Fin n → R) :=
   (fun (s : Fin n → R) (i : Fin n × Bool) => if i.2 then -s i.1 else s i.1) ⁻¹' dbmDomain m
+
+/-- **Octagon membership via the DBM domain.** An assignment belongs to the signed concretization
+of `m` exactly when its extension by its positive and negative forms lies in the DBM domain of
+`m`. The matrix need not be coherent. -/
+public theorem mem_octagonDomain {m : Matrix (Fin n × Bool) (Fin n × Bool) (WithTop R)}
+    {s : Fin n → R} : s ∈ octagonDomain m ↔
+      (fun i : Fin n × Bool => if i.2 then -s i.1 else s i.1) ∈ dbmDomain m := .rfl
 
 /-- **The four sign patterns of an octagonal constraint.** An assignment lies in the signed
 concretization of `m` exactly when it satisfies each of the following bounds for every `i, j`:
