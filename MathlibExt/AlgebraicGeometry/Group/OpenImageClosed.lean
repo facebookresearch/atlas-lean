@@ -39,9 +39,10 @@ variable {k : Type u} [Field k] {G G' : Scheme.{u}} {f : G ⟶ Spec (.of k)}
   {f' : G' ⟶ Spec (.of k)} [GrpObj (Over.mk f)] [GrpObj (Over.mk f')]
 
 -- A morphism `y : S ⟶ G` over `k` whose value at `p` lies in the image of the homomorphism `ψ`
--- lifts through `ψ` after a base change `e : S' ⟶ S` whose image contains `p`.
+-- lifts through `ψ` after a base change `e : S' ⟶ S` whose image contains `p`. Public for the
+-- closed-immersion criterion for immersions of group schemes.
 omit [GrpObj (Over.mk f)] [GrpObj (Over.mk f')] in
-private lemma exists_lift_of_mem_range (ψ : Over.mk f' ⟶ Over.mk f) {S : Over (Spec (.of k))}
+lemma exists_lift_comp_eq_of_mem_range (ψ : Over.mk f' ⟶ Over.mk f) {S : Over (Spec (.of k))}
     (y : S ⟶ Over.mk f) (p : S.left) (hp : y.left p ∈ Set.range ψ.left) :
     ∃ (S' : Over (Spec (.of k))) (e : S' ⟶ S) (y' : S' ⟶ Over.mk f') (p' : S'.left),
       e.left p' = p ∧ y' ≫ ψ = e ≫ y := by
@@ -80,8 +81,8 @@ theorem isClosed_range_of_isOpen_range_of_isMonHom (ψ : Over.mk f' ⟶ Over.mk 
     have huc : uc.left ξ ∈ Set.range ψ.left := by
       change U.ι ((snd (Over.mk (a ≫ f)) (Over.mk (U.ι ≫ f))).left ξ) ∈ (U : Set G)
       exact Subtype.prop _
-    obtain ⟨S₁, e₁, g₁, ξ₁, he₁, hg₁⟩ := exists_lift_of_mem_range ψ uc ξ huc
-    obtain ⟨S₂, e₂, g₂, ξ₂, he₂, hg₂⟩ := exists_lift_of_mem_range ψ (e₁ ≫ Φ) ξ₁ (by
+    obtain ⟨S₁, e₁, g₁, ξ₁, he₁, hg₁⟩ := exists_lift_comp_eq_of_mem_range ψ uc ξ huc
+    obtain ⟨S₂, e₂, g₂, ξ₂, he₂, hg₂⟩ := exists_lift_comp_eq_of_mem_range ψ (e₁ ≫ Φ) ξ₁ (by
       rw [Over.comp_left, Scheme.Hom.comp_apply, he₁]; exact hw)
     have key : e₂ ≫ e₁ ≫ fst _ _ ≫ A = (g₂ * (e₂ ≫ g₁)⁻¹) ≫ ψ := by
       have h1 : e₂ ≫ e₁ ≫ Φ = (e₂ ≫ e₁ ≫ fst _ _ ≫ A) * (e₂ ≫ e₁ ≫ uc) := by
