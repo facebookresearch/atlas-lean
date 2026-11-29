@@ -27,7 +27,12 @@ $\mathbb{Z}_{(\ell)} = \{t \mid |t|_\ell \le 1\}$ (`Rat.integralAtPrimes_singlet
   case for $p \neq 0$ it is that ring or
   $\bigcap_{\ell \in \mathbb{P}^{[k]}(p) \cup \{2\}} \mathbb{Z}_{(\ell)}$
   (`Rat.koenigsmannR3_eq_or`, …); for a prime $p \equiv k \pmod 8$, $R^{[k]}_p = \mathbb{Z}_{(p)}$
-  (`Rat.koenigsmannR3_natCast_prime`, …).
+  (`Rat.koenigsmannR3_natCast_prime`, …);
+* (c) for $p \equiv 1$, $q \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$,
+  $R^{[1]}_{p,q} = \bigcap_{\ell \in \Delta_{-2p,q} \cap \Delta_{2p,q}} \mathbb{Z}_{(\ell)}$
+  (`Rat.koenigsmannR1_eq_of_modEightTwoAdic`); for primes $p \equiv 1$, $q \equiv 3 \pmod 8$ with
+  $\left(\frac{p}{q}\right) = -1$, $R^{[1]}_{p,q} = \mathbb{Z}_{(p)}$
+  (`Rat.koenigsmannR1_natCast_prime`).
 
 Each part composes Remark 8(a) (`Rat.koenigsmannR3_eq`, …) with the Hilbert-symbol computations of
 `MathlibExt.Algebra.Quaternion.RamifiedPrimesModEight`.
@@ -250,6 +255,48 @@ theorem koenigsmannR7_natCast_prime (p : ℕ) [Fact p.Prime] (hp : p % 8 = 7) :
     koenigsmannR7 p = {t : ℚ | padicNorm p t ≤ 1} := by
   rw [koenigsmannR7_eq_of_modEightTwoAdic (modEightTwoAdic_natCast hp),
     oddValuationPrimesMod_natCast_prime ⟨p, Fact.out⟩ hp]
+  exact integralAtPrimes_singleton _
+
+/-! ### Proposition 10(c) -/
+
+/-- **Koenigsmann's Proposition 10(c).** For $p, q \in \mathbb{Q}$ with
+$p \equiv 1 \pmod{8\mathbb{Z}_{(2)}}$ and $q \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$ (so $p, q \neq 0$),
+$R^{[1]}_{p,q} = \bigcap_{\ell \in \mathbb{P}(p,q)} \mathbb{Z}_{(\ell)}$ with
+$\mathbb{P}(p, q) = \Delta_{-2p,q} \cap \Delta_{2p,q}$; the prime $2$ is not in $\mathbb{P}(p, q)$
+(`Rat.two_notMem_quaternionRamifiedPrimes_neg_two_mul`).
+
+Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93,
+read in the preprint arXiv:1011.3424v2 [math.NT] (13 Nov 2013), Proposition 10(c), p. 9: "For
+$p, q \in \mathbb{Q}^\times$ with $p \equiv 1$ ( mod $8\mathbb{Z}_{(2)}$) and $q \equiv 3$
+( mod $8\mathbb{Z}_{(2)}$), $R^{[1]}_{p,q} = \bigcap_{l \in \mathbb{P}(p,q)} \mathbb{Z}_{(l)}$ where
+$\mathbb{P}(p, q) := \Delta_{-2p,q} \cap \Delta_{2p,q}$", with its proof, p. 10: "The first
+statement is immediate from Remark 8(a)". -/
+theorem koenigsmannR1_eq_of_modEightTwoAdic {p q : ℚ} (hp : ModEightTwoAdic p 1)
+    (hq : ModEightTwoAdic q 3) :
+    koenigsmannR1 p q =
+      integralAtPrimes
+        (quaternionRamifiedPrimes (-2 * p) q ∩ quaternionRamifiedPrimes (2 * p) q) :=
+  koenigsmannR1_eq (ne_zero_of_modEightTwoAdic (by decide) hp)
+    (ne_zero_of_modEightTwoAdic (by decide) hq)
+
+/-- **Koenigsmann's Proposition 10(c) for primes.** If $p$ is a prime $\equiv 1 \pmod 8$ and $q$
+is a prime $\equiv 3 \pmod 8$ with $\left(\frac{p}{q}\right) = -1$, then
+$R^{[1]}_{p,q} = \mathbb{Z}_{(p)}$, the rationals $t$ with $|t|_p \le 1$: here
+$\Delta_{-2p,q} \cap \Delta_{2p,q} = \{p\}$
+(`Rat.quaternionRamifiedPrimes_neg_two_mul_inter_two_mul`).
+
+Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93,
+read in the preprint arXiv:1011.3424v2 [math.NT] (13 Nov 2013), Proposition 10(c), p. 9: "In
+particular, if $p$ is a prime $\equiv 1 \bmod 8$ and $q$ is a prime $\equiv 3 \bmod 8$ with
+$\left(\frac{p}{q}\right) = -1$ then $\mathbb{Z}_{(p)} = R^{[1]}_{p,q}$", with its proof, p. 10:
+"by quadratic reciprocity". -/
+theorem koenigsmannR1_natCast_prime (p q : ℕ) [Fact p.Prime] [Fact q.Prime] (hp : p % 8 = 1)
+    (hq : q % 8 = 3) (hpq : legendreSym q p = -1) :
+    koenigsmannR1 p q = {t : ℚ | padicNorm p t ≤ 1} := by
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero
+  have hq0 : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : q.Prime).ne_zero
+  rw [koenigsmannR1_eq hp0 hq0, quaternionRamifiedPrimes_neg_two_mul_inter_two_mul
+    ⟨p, Fact.out⟩ ⟨q, Fact.out⟩ hp hq ((legendreSym.eq_neg_one_iff q).1 hpq)]
   exact integralAtPrimes_singleton _
 
 end Rat
