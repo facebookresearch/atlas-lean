@@ -36,6 +36,13 @@ example : ¬ IsOrdinalPotential (fun _ _ => 0) level := by
     (fun j hj => (hj (Subsingleton.elim j ())).elim)
   norm_num [level] at hst
 
+-- The move from cost 2 to cost 0 leaves a constant potential unchanged, so it is not ordinal.
+example : ¬ IsOrdinalPotential doubledCost (fun _ => 0) := by
+  intro h
+  have hst := isOrdinalPotential_iff_forall_eq_off.mp h () (fun _ => true) (fun _ => false)
+    (fun j hj => (hj (Subsingleton.elim j ())).elim)
+  norm_num [doubledCost, level] at hst
+
 -- A genuine cost improvement from 2 to 0 decreases the potential from 1 to 0.
 example : IsGeneralizedOrdinalPotential doubledCost level := by
   refine isGeneralizedOrdinalPotential_iff_forall_update.mpr ?_
