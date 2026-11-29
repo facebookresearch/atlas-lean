@@ -75,6 +75,18 @@ example :
 example : (vickrey 3).IsNormalized ∧ (vickrey 3).IsIndividuallyRational :=
   ⟨vickrey_isNormalized, vickrey_isIndividuallyRational (by norm_num)⟩
 
+/-- `ofStrategies` reads a negative bid as `0` and a positive bid as itself: with the
+report-echoing outcome function, the allocation at a negative constant profile is `0`
+and at the constant profile `2` is `2`. -/
+example :
+    (QuasilinearMechanism.ofStrategies (X := Set.univ)
+        (fun a : Fin 2 → NNReal => (fun i => (a i : ℝ), fun _ => 0))
+        (fun _ => Set.mem_univ _) (fun _ v => v)).alloc (fun _ => -3) = 0 ∧
+      (QuasilinearMechanism.ofStrategies (X := Set.univ)
+        (fun a : Fin 2 → NNReal => (fun i => (a i : ℝ), fun _ => 0))
+        (fun _ => Set.mem_univ _) (fun _ v => v)).alloc (fun _ => 2) = fun _ => 2 := by
+  constructor <;> funext i <;> simp [QuasilinearMechanism.ofStrategies]
+
 /-- The first-price auction with two bidders is not DSIC. -/
 example : ¬ (firstPrice 2).IsDSIC := firstPrice_not_isDSIC
 
