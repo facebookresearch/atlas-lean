@@ -13,4 +13,4 @@
 
 ## Related topics
 
-- [Soundness and relative completeness of partial-correctness Hoare logic](../hoare-logic/derivable-iff-valid.md): derivability in the IMP calculus is exactly the categorical triple.
+- [Soundness and relative completeness of partial-correctness Hoare logic](../../hoare-logic/derivable-iff-valid.md): derivability in the IMP calculus is exactly the categorical triple.
