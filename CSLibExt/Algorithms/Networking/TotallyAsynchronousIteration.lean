@@ -12,6 +12,9 @@ public import Mathlib.Basic.NNReal.Basic
 public import Mathlib.Data.EReal.Basic
 public import Mathlib.Data.Set.Pairwise.Basic
 public import Mathlib.Order.Interval.Set.Defs
+public import Mathlib.Topology.ContinuousOn
+public import Mathlib.Topology.Instances.EReal.Lemmas
+public import Mathlib.Topology.Instances.NNReal.Lemmas
 
 /-!
 # The totally asynchronous iteration model
@@ -55,9 +58,12 @@ transmitting. Time outside a node's computations and outgoing transmissions is i
 * An off-diagonal interval `(s, t) ∈ writes j m` copies the coordinates owned by `m` from
   `x s m` into `x t j`.
 * A buffer is unchanged between two times if it has no update in the left-open, right-closed
-  interval between them. Values at write completions are the new values, including when a new
-  operation starts at the same time. Initial buffers are not required to match across nodes;
-  membership in `X` is required at computation starts, not at every time.
+  interval between them. Each coordinate is right-continuous, and at a time without a write it
+  also agrees with its left limit if there are times to its left. These requirements rule out
+  jumps at unscheduled times even when write times accumulate; they do not require locally
+  finite schedules. Values at write completions are the new values, including when a new
+  operation starts at the same time. Initial buffers need not match across nodes; membership
+  in `X` is required at computation starts, not at every time.
 * For each sender `m` and time `a`, one window `[a, b]` with `b > a` contains a whole
   computation of `m` and a whole transmission from `m` to each other node (Assumption A).
   Thus every buffer is written at unbounded times, and the sample times of writes to each
@@ -74,8 +80,11 @@ def IsTotallyAsynchronousRun (owner : I → Fin n) (X : Set (I → EReal)) (f : 
   (∀ j s t, (s, t) ∈ writes j j →
     ∃ hs : x s j ∈ X, ∀ i, owner i = j → x t j i = (f ⟨x s j, hs⟩).val i) ∧
   (∀ j m s t, j ≠ m → (s, t) ∈ writes j m → ∀ i, owner i = m → x t j i = x s m i) ∧
-  (∀ j i s t, s ≤ t → Disjoint (Set.Ioc s t) (Prod.snd '' writes j (owner i)) →
-    x t j i = x s j i) ∧
+  ((∀ j i s t, s ≤ t → Disjoint (Set.Ioc s t) (Prod.snd '' writes j (owner i)) →
+      x t j i = x s j i) ∧
+    (∀ j i t, ContinuousWithinAt (fun u ↦ x u j i) (Set.Ici t) t) ∧
+    ∀ j i t, t ∉ Prod.snd '' writes j (owner i) →
+      ContinuousWithinAt (fun u ↦ x u j i) (Set.Iio t) t) ∧
   ∀ m a, ∃ b > a, ∀ j, ∃ p ∈ writes j m, a ≤ p.1 ∧ p.2 ≤ b
 
 /- Public introduction and elimination interface for the run predicate. -/
@@ -88,8 +97,11 @@ theorem isTotallyAsynchronousRun_iff {owner : I → Fin n} {X : Set (I → EReal
       (∀ j s t, (s, t) ∈ writes j j →
         ∃ hs : x s j ∈ X, ∀ i, owner i = j → x t j i = (f ⟨x s j, hs⟩).val i) ∧
       (∀ j m s t, j ≠ m → (s, t) ∈ writes j m → ∀ i, owner i = m → x t j i = x s m i) ∧
-      (∀ j i s t, s ≤ t → Disjoint (Set.Ioc s t) (Prod.snd '' writes j (owner i)) →
-        x t j i = x s j i) ∧
+      ((∀ j i s t, s ≤ t → Disjoint (Set.Ioc s t) (Prod.snd '' writes j (owner i)) →
+          x t j i = x s j i) ∧
+        (∀ j i t, ContinuousWithinAt (fun u ↦ x u j i) (Set.Ici t) t) ∧
+        ∀ j i t, t ∉ Prod.snd '' writes j (owner i) →
+          ContinuousWithinAt (fun u ↦ x u j i) (Set.Iio t) t) ∧
       ∀ m a, ∃ b > a, ∀ j, ∃ p ∈ writes j m, a ≤ p.1 ∧ p.2 ≤ b :=
   Iff.rfl
 
