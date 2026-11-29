@@ -157,7 +157,8 @@ local instance uliftContinuousSMul : ContinuousSMul k (ULift.{w, u} k) :=
 
 For an inhomogeneous cocycle c with jointly continuous homogenization Ψ, this map from ULift k
 to the degree-one continuous cycles sends r to the cycle with included cochain r.down·Ψ. The
-lift and coefficient carrier have the explicitly stated independent universe levels. -/
+lifted scalar module and coefficient carrier both live in
+`Type (max v (max u w))`. -/
 noncomputable def oneCocycleMor (X : TopRep.{max v (max u w), u, v} k G) (c : G → X)
     (hcocycle : ∀ g h : G, c (g * h) = X.ρ g (c h) + c g)
     (hcont : Continuous (fun p : G × G => X.ρ p.1 (c (p.1⁻¹ * p.2)))) :
