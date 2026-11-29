@@ -65,19 +65,18 @@ def complexIsoUnital :
     change a • (b • m) = b • (a • m)
     exact smul_comm a b m
   change complex l r h ≅ ModuleCat.Algebra.Hochschild.chainComplex k A M
-  dsimp only [ModuleCat.Algebra.Hochschild.chainComplex, ChainComplex.of]
   exact HomologicalComplex.Hom.isoOfComponents (fun _ => Iso.refl _) (by
     intro i j hij
     change j + 1 = i at hij
     subst i
     change 𝟙 (chainLevel k A M (j + 1)) ≫
-        ChainComplex.of.d (chainLevel k A M)
-          (ModuleCat.Algebra.Hochschild.boundary k A M) (j + 1) j =
+        (ModuleCat.Algebra.Hochschild.chainComplex k A M).d (j + 1) j =
       (complex l r h).d (j + 1) j ≫ 𝟙 (chainLevel k A M j)
     calc
-      _ = ChainComplex.of.d (chainLevel k A M)
-          (ModuleCat.Algebra.Hochschild.boundary k A M) (j + 1) j := Category.id_comp _
-      _ = ModuleCat.Algebra.Hochschild.boundary k A M j := ChainComplex.of_d _ _ _
+      _ = (ModuleCat.Algebra.Hochschild.chainComplex k A M).d (j + 1) j :=
+        Category.id_comp _
+      _ = ModuleCat.Algebra.Hochschild.boundary k A M j :=
+        ModuleCat.Algebra.Hochschild.chainComplex_d k A M j
       _ = ∑ i : Fin (j + 2), (-1 : ℤ) ^ i.val •
           ModuleCat.Algebra.Hochschild.face k A M j i :=
         ModuleCat.Algebra.Hochschild.boundary_eq_sum k A M j
