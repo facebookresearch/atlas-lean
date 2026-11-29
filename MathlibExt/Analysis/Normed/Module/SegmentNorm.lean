@@ -9,14 +9,12 @@ LICENSE file in the root directory of this source tree.
 /-
 Portions of this file are adapted from:
 
-`openai/math` at revision `3344da59991ed94f9ba711217b29c1d760badfa6`.
-
-* `lean/OAI/Analysis/ForestSpace/Norm.lean`: the squared-test supremum (`rho`) and the proof
-  of the nonempty-segment formula (`testBound_from_source_sup`, `rho_eq_source_sup`).
-
-Licensed under the Apache License, Version 2.0; see `lean/LICENSE` at that revision.
-Authors: OpenAI (project attribution in `lean/formalization.yaml`).
-The cited file and accompanying notices name no copyright holder or individual authors.
+`lean/OAI/Analysis/ForestSpace/Norm.lean` (OpenAI, `openai/math` at `3344da59`):
+Copyright (c): no holder is named in the upstream source or license files.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: OpenAI (no individual authors are named in the source).
+Adapted portion: the squared-test supremum (`rho`) and the nonempty-segment proof
+(`testBound_from_source_sup`, `rho_eq_source_sup`).
 -/
 
 module
