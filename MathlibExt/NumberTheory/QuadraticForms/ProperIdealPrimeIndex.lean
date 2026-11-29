@@ -11,6 +11,7 @@ module
 public import MathlibExt.NumberTheory.QuadraticForms.ProperIdealConj
 public import MathlibExt.NumberTheory.QuadraticForms.ProperIdealRootLattice
 public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
+public import Mathlib.GroupTheory.IndexNSmul
 
 /-!
 # The index of `𝔭𝔟` in `𝔟` for an ideal of prime norm
