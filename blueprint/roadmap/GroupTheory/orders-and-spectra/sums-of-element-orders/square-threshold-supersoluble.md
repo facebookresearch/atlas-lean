@@ -18,11 +18,10 @@ The denominator in $\sigma(G)$ is $|G|^2$, not $\psi(C_{|G|})$.
 ## Proof depends on
 
 - [Normal quotient bound](normal-quotient-bound.md)
-- [Lucchini's cyclic-core bound](cyclic-core-index-bound.md)
 
 ## Expansion
 
-Expand the source's induction using a nontrivial cyclic normal subgroup and the core-free cyclic-subgroup cases of index at most 4, including the subgroups of S₄ and their order sums.
+Separate the averaging step that produces a cyclic subgroup of index at most 4, and the faithful action of G/Core on its cosets. Expand the induction using a nontrivial cyclic normal subgroup, and the core-free cases that embed in S₃ or S₄, including their subgroup structure and order sums. This proof does not require Lucchini's bound.
 
 ## Sources
 

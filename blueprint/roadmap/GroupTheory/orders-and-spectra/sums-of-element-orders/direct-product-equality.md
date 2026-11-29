@@ -17,7 +17,8 @@ Thus the order sum is multiplicative on direct products of coprime orders. The t
 ## Proof depends on
 
 - [Submultiplicativity](direct-product-bound.md)
-- [Sylow existence](../../sylow-and-hall-subgroups/sylow-existence.md)
+- [Cauchy's theorem](../../permutation-groups/symmetric-groups/cauchy-theorem-groups.md)
+- [Lagrange's theorem](../../group-basics/lagrange-theorem.md)
 
 ## Sources
 

@@ -6,7 +6,7 @@ $$
 \psi(C_n)=\prod_{i=1}^r\frac{p_i^{2a_i+1}+1}{p_i+1}.
 $$
 
-The products are evaluated in $\mathbb Q$. The empty product is allowed: $r=0$ means $n=1$ and gives $\psi(C_1)=1$. The Chinese remainder decomposition of a cyclic group and coprime multiplicativity reduce the formula to prime powers.
+The products are evaluated in $\mathbb Q$. The empty product is allowed: $r=0$ means $n=1$ and gives $\psi(C_1)=1$. Factor the divisor sum over the coprime prime powers, using multiplicativity of Euler's totient, and apply the prime-power formula to each factor.
 
 ## Depends on
 
@@ -14,8 +14,8 @@ The products are evaluated in $\mathbb Q$. The empty product is allowed: $r=0$ m
 
 ## Proof depends on
 
+- [Cyclic divisor formula](cyclic-divisor-formula.md)
 - [Prime-power formula](cyclic-prime-power-formula.md)
-- [Coprime multiplicativity](direct-product-equality.md)
 
 ## Sources
 

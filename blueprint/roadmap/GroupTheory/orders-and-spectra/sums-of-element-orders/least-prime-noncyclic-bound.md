@@ -13,7 +13,7 @@ $$
 G\cong(C_q\times C_q)\times C_m.
 $$
 
-The least-prime hypothesis matters: $\gcd(m,q!)=1$ excludes all prime divisors at most $q$, not merely $q$ itself.
+Since $q$ is the least prime divisor of $n=q^2m$, no prime smaller than $q$ divides $m$. Thus the condition $\gcd(m,q!)=1$ says exactly that $q$ does not divide $m$.
 
 ## Depends on
 
@@ -28,7 +28,7 @@ The least-prime hypothesis matters: $\gcd(m,q!)=1$ excludes all prime divisors a
 
 ## Expansion
 
-Separate the large-element reduction, the induction through normal cyclic Sylow subgroups, the remaining noncyclic prime-power cases, and the equality classification from the cited proof. Also isolate the elementary fact that the displayed rational function decreases for real q at least 2, used by the seven-elevenths corollary.
+Separate the large-element reduction, the induction through normal cyclic Sylow subgroups, the remaining noncyclic prime-power cases, and the equality classification, verifying the detailed reductions against the original proof. The elementary estimate used to deduce the seven-elevenths corollary is given on that corollary's page.
 
 ## Sources
 

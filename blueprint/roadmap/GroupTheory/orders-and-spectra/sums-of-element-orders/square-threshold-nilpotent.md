@@ -19,11 +19,12 @@ The denominator in $\sigma(G)$ is $|G|^2$, not $\psi(C_{|G|})$.
 
 - [Small cyclic index](large-normalized-sum-small-index.md)
 - [Normal quotient bound](normal-quotient-bound.md)
-- [Coprime multiplicativity](direct-product-equality.md)
+- [Cyclic prime-power formula](cyclic-prime-power-formula.md)
+- [Sylow existence](../../sylow-and-hall-subgroups/sylow-existence.md)
 
 ## Expansion
 
-Expand Lemmas 2.2 and 2.3 of the source: finite 2-groups with a cyclic maximal subgroup and the nontrivial semidirect products of a cyclic odd-prime-power group by C₂. Record their element-order sums and the normal-complement reduction used in the proof of Theorem 1.1.
+Expand Lemmas 2.2 and 2.3: finite 2-groups with a cyclic maximal subgroup and nontrivial semidirect products of a cyclic odd-prime-power group by C₂. Include the semidirect-product order-sum formula in Lemma 1.2(5), and separate the cyclic normal 2-complement reduction in Theorem 1.1(c).
 
 ## Sources
 
