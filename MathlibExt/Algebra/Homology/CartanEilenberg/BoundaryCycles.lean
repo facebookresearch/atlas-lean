@@ -25,6 +25,9 @@ cycles, terms and homology objects and gives commuting maps of both short exact 
 
 Exactness and sequence maps are transported from the arbitrary-shape CyclesImage API. The
 positive-degree comparison and Abelian.imageIsoImage preserve the outgoing Limits.image model.
+The outgoing objects, their factorization law, the two transported rows and their component
+laws supply the boundary resolutions, bicomplex and functorial comparisons of a
+Cartan–Eilenberg resolution. No separate kernel or cokernel exactness argument is needed.
 -/
 
 @[expose] public section
@@ -41,12 +44,6 @@ open CategoryTheory CategoryTheory.Limits ZeroObject
 namespace HomologicalComplex
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
-
-/-- For every natural number j, the down-ℕ chain-complex shape allows a differential from degree j+1
-to degree j: its relation satisfies Rel(j+1,j). -/
-theorem chainComplexSuccRel (j : ℕ) :
-    (ComplexShape.down ℕ).Rel (j + 1) j :=
-  rfl
 
 private theorem abelianImageIso_inv_ι {X Y : C} (f : X ⟶ Y) :
     (Abelian.imageIsoImage f).inv ≫ Abelian.image.ι f = image.ι f := by
@@ -73,9 +70,9 @@ differential into degree j. -/
 noncomputable def boundaryFromSuccToCanonicalImageIso
     (L : ChainComplex C ℕ) (j : ℕ) :
     L.boundaryFrom (j + 1) ≅ image (L.d (j + 1) j) :=
-  image.eqToIso (L.dFrom_eq (chainComplexSuccRel j)) ≪≫
+  image.eqToIso (L.dFrom_eq (show (ComplexShape.down ℕ).Rel (j + 1) j from rfl)) ≪≫
     (image.compIso (L.d (j + 1) j)
-      (L.xNextIso (chainComplexSuccRel j)).inv).symm
+      (L.xNextIso (show (ComplexShape.down ℕ).Rel (j + 1) j from rfl)).inv).symm
 
 @[reassoc (attr := simp)]
 theorem boundaryFromSuccToCanonicalImageIso_hom_ι
@@ -83,19 +80,19 @@ theorem boundaryFromSuccToCanonicalImageIso_hom_ι
     (L.boundaryFromSuccToCanonicalImageIso j).hom ≫
         image.ι (L.d (j + 1) j) =
       image.ι (L.dFrom (j + 1)) ≫
-        (L.xNextIso (chainComplexSuccRel j)).hom := by
+        (L.xNextIso (show (ComplexShape.down ℕ).Rel (j + 1) j from rfl)).hom := by
   change
-    (image.eqToIso (L.dFrom_eq (chainComplexSuccRel j)) ≪≫
+    (image.eqToIso (L.dFrom_eq (show (ComplexShape.down ℕ).Rel (j + 1) j from rfl)) ≪≫
       (image.compIso (L.d (j + 1) j)
-        (L.xNextIso (chainComplexSuccRel j)).inv).symm).hom ≫
+        (L.xNextIso (show (ComplexShape.down ℕ).Rel (j + 1) j from rfl)).inv).symm).hom ≫
         image.ι (L.d (j + 1) j) = _
   simp only [Iso.trans_hom, Iso.symm_hom]
   rw [Category.assoc]
   rw [image.compIso_inv_comp_image_ι]
   rw [← Category.assoc,
-    ← image.eq_fac (L.dFrom_eq (chainComplexSuccRel j))]
+    ← image.eq_fac (L.dFrom_eq (show (ComplexShape.down ℕ).Rel (j + 1) j from rfl))]
   exact congrArg (image.ι (L.dFrom (j + 1)) ≫ ·)
-    (IsIso.Iso.inv_inv (L.xNextIso (chainComplexSuccRel j)))
+    (IsIso.Iso.inv_inv (L.xNextIso (show (ComplexShape.down ℕ).Rel (j + 1) j from rfl)))
 
 /-- The outgoing successor image identifies with the canonical abelian incoming image.
 
@@ -108,22 +105,11 @@ noncomputable def boundaryFromSuccToAbelianImageIso (L : ChainComplex C ℕ) (j 
 @[reassoc (attr := simp)]
 theorem boundaryFromSuccToAbelianImageIso_hom_ι (L : ChainComplex C ℕ) (j : ℕ) :
     (L.boundaryFromSuccToAbelianImageIso j).hom ≫ Abelian.image.ι (L.d (j + 1) j) =
-      image.ι (L.dFrom (j + 1)) ≫ (L.xNextIso (chainComplexSuccRel j)).hom := by
+      image.ι (L.dFrom (j + 1)) ≫
+        (L.xNextIso (show (ComplexShape.down ℕ).Rel (j + 1) j from rfl)).hom := by
   simp only [boundaryFromSuccToAbelianImageIso, Iso.trans_hom, Iso.symm_hom,
     Category.assoc, abelianImageIso_inv_ι]
   exact L.boundaryFromSuccToCanonicalImageIso_hom_ι j
-
-/-- Let C be abelian and L a natural-number-indexed chain complex. Write Bⱼ⁽out⁾=im(dFrom_L(j)) for
-the image of its outgoing differential, Zⱼ(L) for cycles and Hⱼ(L) for homology. The boundary
-image sourced in degree j+1 is canonically isomorphic to im(dTo_L(j)), the incoming differential
-image used to compute Hⱼ(L). -/
-noncomputable def boundaryFromSuccIso (L : ChainComplex C ℕ) (j : ℕ) :
-    L.boundaryFrom (j + 1) ≅ image (L.dTo j) := by
-  let eTo : image (L.dTo j) ≅ image (L.d (j + 1) j) :=
-    image.eqToIso (L.dTo_eq (chainComplexSuccRel j)) ≪≫
-      asIso (image.preComp (L.xPrevIso (chainComplexSuccRel j)).hom
-        (L.d (j + 1) j))
-  exact L.boundaryFromSuccToCanonicalImageIso j ≪≫ eTo.symm
 
 /-- Let C be abelian and L a natural-number-indexed chain complex. Write Bⱼ⁽out⁾=im(dFrom_L(j)) for
 the image of its outgoing differential, Zⱼ(L) for cycles and Hⱼ(L) for homology. The outgoing
@@ -170,23 +156,6 @@ theorem boundaryFromMap_comp {L L' L'' : ChainComplex C ℕ}
   rw [Hom.sqFrom_comp, image.map_comp]
 
 /-- Let C be abelian and L a natural-number-indexed chain complex. Write Bⱼ⁽out⁾=im(dFrom_L(j)) for
-the image of its outgoing differential, Zⱼ(L) for cycles and Hⱼ(L) for homology. For each j ∈ ℕ,
-the kernel of the actual outgoing differential dFrom_L(j) is canonically isomorphic to Zⱼ(L). -/
-noncomputable def kernelDFromIsoCycles (L : ChainComplex C ℕ) (j : ℕ) :
-    kernel (L.dFrom j) ≅ L.cycles j :=
-  IsLimit.conePointUniqueUpToIso (kernelIsKernel (L.dFrom j))
-    (L.cyclesIsKernel j _ rfl)
-
-@[reassoc (attr := simp)]
-theorem kernelDFromIsoCycles_hom_iCycles
-    (L : ChainComplex C ℕ) (j : ℕ) :
-    (L.kernelDFromIsoCycles j).hom ≫ L.iCycles j =
-      kernel.ι (L.dFrom j) :=
-  IsLimit.conePointUniqueUpToIso_hom_comp
-    (kernelIsKernel (L.dFrom j)) (L.cyclesIsKernel j _ rfl)
-      WalkingParallelPair.zero
-
-/-- Let C be abelian and L a natural-number-indexed chain complex. Write Bⱼ⁽out⁾=im(dFrom_L(j)) for
 the image of its outgoing differential, Zⱼ(L) for cycles and Hⱼ(L) for homology. The incoming
 boundary Bⱼ₊₁⁽out⁾ maps canonically into Zⱼ(L), with composite to Lⱼ equal to its
 differential-image inclusion. -/
@@ -198,7 +167,7 @@ noncomputable def boundaryToCycles (L : ChainComplex C ℕ) (j : ℕ) :
 theorem boundaryToCycles_i (L : ChainComplex C ℕ) (j : ℕ) :
     L.boundaryToCycles j ≫ L.iCycles j =
       image.ι (L.dFrom (j + 1)) ≫
-        (L.xNextIso (chainComplexSuccRel j)).hom := by
+        (L.xNextIso (show (ComplexShape.down ℕ).Rel (j + 1) j from rfl)).hom := by
   rw [boundaryToCycles, Category.assoc, boundaryCyclesMap_i]
   exact L.boundaryFromSuccToAbelianImageIso_hom_ι j
 
@@ -216,13 +185,13 @@ theorem factor_boundaryToCycles (L : ChainComplex C ℕ) (j : ℕ) :
         L.iCycles j =
       factorThruImage (L.dFrom (j + 1)) ≫
         image.ι (L.dFrom (j + 1)) ≫
-          (L.xNextIso (chainComplexSuccRel j)).hom := by
+          (L.xNextIso (show (ComplexShape.down ℕ).Rel (j + 1) j from rfl)).hom := by
             rw [Category.assoc, boundaryToCycles_i]
     _ = L.dFrom (j + 1) ≫
-          (L.xNextIso (chainComplexSuccRel j)).hom := by
+          (L.xNextIso (show (ComplexShape.down ℕ).Rel (j + 1) j from rfl)).hom := by
             rw [image.fac_assoc]
     _ = L.d (j + 1) j :=
-      L.dFrom_comp_xNextIso (chainComplexSuccRel j)
+      L.dFrom_comp_xNextIso (show (ComplexShape.down ℕ).Rel (j + 1) j from rfl)
     _ = L.toCycles (j + 1) j ≫ L.iCycles j := by
       rw [toCycles_i]
 
@@ -237,14 +206,14 @@ theorem boundaryToCycles_naturality {L L' : ChainComplex C ℕ}
         L'.iCycles j =
       boundaryFromMap f (j + 1) ≫
         image.ι (L'.dFrom (j + 1)) ≫
-          (L'.xNextIso (chainComplexSuccRel j)).hom := by
+          (L'.xNextIso (show (ComplexShape.down ℕ).Rel (j + 1) j from rfl)).hom := by
             rw [Category.assoc, L'.boundaryToCycles_i]
     _ = image.ι (L.dFrom (j + 1)) ≫ f.next (j + 1) ≫
-          (L'.xNextIso (chainComplexSuccRel j)).hom := by
+          (L'.xNextIso (show (ComplexShape.down ℕ).Rel (j + 1) j from rfl)).hom := by
             rw [boundaryFromMap_ι_assoc]
     _ = image.ι (L.dFrom (j + 1)) ≫
-          (L.xNextIso (chainComplexSuccRel j)).hom ≫ f.f j := by
-            rw [f.next_eq (chainComplexSuccRel j)]
+          (L.xNextIso (show (ComplexShape.down ℕ).Rel (j + 1) j from rfl)).hom ≫ f.f j := by
+            rw [f.next_eq (show (ComplexShape.down ℕ).Rel (j + 1) j from rfl)]
             simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
     _ = L.boundaryToCycles j ≫ L.iCycles j ≫ f.f j := by
       rw [L.boundaryToCycles_i_assoc]

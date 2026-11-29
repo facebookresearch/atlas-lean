@@ -55,7 +55,7 @@ example : (TensorProduct.rid ℤ M0 ((τ.f 0).hom point).down).down = (3 : ZMod 
     ((ModuleCat.originalTargetTensorIso ℤ M0 X0).hom.hom
       (m ⊗ₜ[ℤ] (ULift.up (7 : ℤ)))).down).down = _
   rw [ModuleCat.originalTargetTensorIso_tmul]
-  simp only [ULift.down_up, TensorProduct.rid_tmul]
+  simp only [TensorProduct.rid_tmul]
   change ((7 : ℤ) • (3 : ZMod 6)) = (3 : ZMod 6)
   simp only [zsmul_eq_mul]
   decide
