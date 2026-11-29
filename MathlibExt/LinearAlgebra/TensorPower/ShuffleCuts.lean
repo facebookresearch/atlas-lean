@@ -11,7 +11,7 @@ module
 
 public import MathlibExt.AlgebraicTopology.SimplicialObject.EilenbergZilber.ShuffleUnit
 public import Mathlib.LinearAlgebra.TensorPower.Basic
-public import Mathlib.Data.Fintype.OfMap
+public import Mathlib.Data.Finset.NatAntidiagonal
 
 /-!
 # Signed shuffle products and degree-cut convolution
@@ -35,7 +35,6 @@ identity term. No rationality assumption is required.
 -/
 
 @[expose] public section
-noncomputable section
 
 open scoped TensorProduct BigOperators
 
@@ -52,25 +51,11 @@ abbrev ShuffleDegreeCut (n : ℕ) := {pq : ℕ × ℕ // pq.1 + pq.2 = n}
 abbrev ProperShuffleDegreeCut (n : ℕ) :=
   {z : ShuffleDegreeCut n // 0 < z.1.1 ∧ 0 < z.1.2}
 
-/-- For a weak cut `(p,q)` of `n`, both lengths lie in
-`Fin(n+1)`; the bounded-pair map records those two lengths. -/
-def cutBound (n : ℕ) (z : ShuffleDegreeCut n) : Fin (n + 1) × Fin (n + 1) :=
-  (⟨z.1.1, by have h := z.2; omega⟩, ⟨z.1.2, by have h := z.2; omega⟩)
-
-/-- For each `n ∈ ℕ`, the map from weak cuts `p+q=n` to their
-bounded pairs in `Fin(n+1) × Fin(n+1)` is injective. -/
-theorem cutBound_injective (n : ℕ) : Function.Injective (cutBound n) := by
-  intro z z' h
-  apply Subtype.ext
-  apply Prod.ext
-  · exact congrArg (fun t : Fin (n + 1) × Fin (n + 1) => t.1.val) h
-  · exact congrArg (fun t : Fin (n + 1) × Fin (n + 1) => t.2.val) h
-
+/-- The computable antidiagonal enumerates the weak degree cuts. -/
 instance shuffleDegreeCutFintype (n : ℕ) : Fintype (ShuffleDegreeCut n) :=
-  Fintype.ofInjective (cutBound n) (cutBound_injective n)
+  Fintype.subtype (Finset.antidiagonal n) (fun _ => Finset.mem_antidiagonal)
 
-instance properShuffleDegreeCutFintype (n : ℕ) : Fintype (ProperShuffleDegreeCut n) :=
-  Fintype.ofFinite _
+noncomputable section
 
 /-- For `n ∈ ℕ`, the left unit degree cut is `(0,n)`, with empty
 first block and the whole degree in the second block. -/
@@ -303,8 +288,9 @@ def properShuffleConvolutionTwo (n : ℕ) : Module.End k (TensorPower k n V) :=
 /-- The only weak degree-zero cut is the empty cut `(0,0)`. -/
 theorem shuffleDegreeCut_zero_eq (z : ShuffleDegreeCut 0) : z = leftUnitDegreeCut 0 := by
   apply Subtype.ext
-  change z.val = (0, 0)
-  apply Prod.ext <;> have hz := z.2 <;> omega
+  have hz : z.val ∈ Finset.antidiagonal 0 := Finset.mem_antidiagonal.mpr z.property
+  rw [Finset.Nat.antidiagonal_zero, Finset.mem_singleton] at hz
+  exact hz
 
 /-- The full cut convolution in degree zero is the identity: its single cut is `(0,0)`. -/
 theorem shuffleConvolutionTwo_zero :
