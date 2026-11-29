@@ -30,7 +30,7 @@ of an invertible lower triangular matrix with ones on the diagonal.
 
 public section
 
-namespace Cslib.CodingTheory
+namespace Matrix
 
 open scoped Matrix
 
@@ -91,4 +91,4 @@ theorem exists_diagonal_add_eq_mul_transpose {n : ℕ} (A : Matrix (Fin n) (Fin 
         simp only [M, Matrix.of_apply, Fin.cons_succ, Fin.cons_zero, hd, ← h]
         rw [← add_assoc, add_comm (v i * v j), sub_add_cancel]
 
-end Cslib.CodingTheory
+end Matrix
