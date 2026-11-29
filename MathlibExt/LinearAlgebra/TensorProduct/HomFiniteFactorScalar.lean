@@ -12,15 +12,19 @@ Author: @toskua
 module
 
 public import MathlibExt.LinearAlgebra.TensorProduct.HomFiniteFactor
-public import MathlibExt.LinearAlgebra.TensorProduct.SurjectiveScalarHom
 
 /-!
-# Hom–tensor comparison through a scalar quotient
+# Finite-projective tensor–Hom comparison under a scalar surjection
 
-Let R,S be commutative rings with surjective algebra map R→S, and let P,N,U be S-modules
-with compatible restricted R-actions. If U is finitely generated projective over S, the
-R-linear coefficient comparison Hom_R(P,N)⊗_R U→Hom_R(P,N⊗_R U) is an isomorphism, with
-pure value (f⊗u)(p)=f(p)⊗u. The Hom source P and target N remain arbitrary.
+Let S be a commutative R-algebra whose algebra map is surjective. Let P be an arbitrary
+R-module, and N,U compatible R,S-modules. If U is finitely generated and projective over S, the
+canonical R-linear map χ:Hom_R(P,N)⊗_R U→Hom_R(P,N⊗_R U), χ(f⊗u)(p)=f(p)⊗u, is an isomorphism.
+
+Compatible scalar actions identify R-linear maps into N with algebra-map-semilinear maps,
+without requiring an S-action on P. Surjectivity identifies the R- and S-balanced tensor
+quotients, and finite projectivity of U over S gives the contraction comparison. The returned
+equivalence has χ as its forward map, with independent universes for both rings and all three
+modules.
 -/
 
 @[expose] public section
@@ -38,49 +42,123 @@ variable {R : Type uR} {S : Type uS} [CommRing R] [CommRing S] [Algebra R S]
   {P : Type uP} {N : Type uN} {U : Type uU}
   [AddCommGroup P] [AddCommGroup N] [AddCommGroup U]
   [Module R P] [Module R N] [Module R U]
-  [Module S P] [Module S N] [Module S U]
-  [IsScalarTower R S P] [IsScalarTower R S N] [IsScalarTower R S U]
+  [Module S N] [Module S U]
+  [IsScalarTower R S N] [IsScalarTower R S U]
 
-/-- For commutative rings R,S with surjective algebra map R→S, S-modules P,N,U with compatible
-restricted R-actions, and U finitely generated projective over S, identify Hom_R(P,N)⊗_R U with
-Hom_R(P,N⊗_R U) by the R-linear coefficient comparison. -/
+/-- Let S be a commutative R-algebra, P an R-module and N an R,S-module with r•n=algebraMap(r)•n.
+The map space Hom_R(P,N) is canonically R-linearly equivalent to the space of
+algebra-map-semilinear maps P→N. Forward and inverse maps retain the same functions; the
+scalar-tower equation identifies their linearity laws. P requires only its R-action, and the
+ring and carrier universes are independent. -/
+private def homTensorAlgebraMapEquiv :
+    (P →ₗ[R] N) ≃ₗ[R] (P →ₛₗ[algebraMap R S] N) where
+  toFun f :=
+    { toFun := f
+      map_add' := f.map_add
+      map_smul' := fun r p => by
+        simpa only [IsScalarTower.algebraMap_smul] using f.map_smul r p }
+  invFun f :=
+    { toFun := f
+      map_add' := f.map_add
+      map_smul' := fun r p => by
+        simpa only [RingHom.id_apply, IsScalarTower.algebraMap_smul]
+          using f.map_smulₛₗ r p }
+  map_add' f g := by
+    apply LinearMap.ext
+    intro p
+    rfl
+  map_smul' r f := by
+    apply LinearMap.ext
+    intro p
+    rfl
+  left_inv f := by
+    apply LinearMap.ext
+    intro p
+    rfl
+  right_inv f := by
+    apply LinearMap.ext
+    intro p
+    rfl
+
+private def homTensorFiniteFactorScalarInputEquiv
+    (h : Function.Surjective (algebraMap R S)) :
+    (P →ₗ[R] N) ⊗[R] U ≃ₗ[R] (P →ₛₗ[algebraMap R S] N) ⊗[S] U := by
+  letI : CompatibleSMul R S (P →ₛₗ[algebraMap R S] N) U :=
+    CompatibleSMul.of_algebraMap_surjective
+      (M := P →ₛₗ[algebraMap R S] N) (N := U) h
+  exact TensorProduct.congr (homTensorAlgebraMapEquiv (R := R) (S := S))
+      (LinearEquiv.refl R U) ≪≫ₗ
+    TensorProduct.equivOfCompatibleSMul S R R (P →ₛₗ[algebraMap R S] N) U
+
+private def homTensorFiniteFactorScalarOutputEquiv
+    (h : Function.Surjective (algebraMap R S)) :
+    (P →ₛₗ[algebraMap R S] N ⊗[S] U) ≃ₗ[R] (P →ₗ[R] N ⊗[R] U) := by
+  letI : CompatibleSMul R S N U :=
+    CompatibleSMul.of_algebraMap_surjective (M := N) (N := U) h
+  let eTensor : N ⊗[S] U ≃ₗ[R] N ⊗[R] U :=
+    TensorProduct.equivOfCompatibleSMul R S R N U
+  exact (homTensorAlgebraMapEquiv (R := R) (S := S) (P := P) (N := N ⊗[S] U)).symm ≪≫ₗ
+    (LinearEquiv.refl R P).arrowCongr eTensor
+
+/-- Let R,S be commutative rings with an R-algebra structure on S. Let P be an R-module and N,U
+modules over R and S with compatible scalar towers r•x=algebraMap(r)•x. All ring and module
+universes are independent. Assume algebraMap:R→S is surjective and U is finitely generated and
+projective as an S-module. Then χ:Hom_R(P,N)⊗_R U→Hom_R(P,N⊗_R U), χ(f⊗u)(p)=f(p)⊗u, is
+bijective. Finite projectivity is required on U over S, with no finiteness or projectivity
+condition on P. -/
+theorem homTensorFiniteFactor_bijective_of_surjective_scalars
+    [Module.Finite S U] [Module.Projective S U]
+    (h : Function.Surjective (algebraMap R S)) :
+    Function.Bijective (rTensorHomToHomRTensor (.id R) P N U) := by
+  let e : (P →ₗ[R] N) ⊗[R] U ≃ₗ[R] P →ₗ[R] N ⊗[R] U :=
+    homTensorFiniteFactorScalarInputEquiv h ≪≫ₗ
+      (LinearEquiv.ofBijective
+        (rTensorHomToHomRTensor (algebraMap R S) P N U)
+        (rTensorHomToHomRTensor_bijective_of_finite_projective
+          (algebraMap R S) P N U)).restrictScalars R ≪≫ₗ
+      homTensorFiniteFactorScalarOutputEquiv h
+  have he : e.toLinearMap = rTensorHomToHomRTensor (.id R) P N U := by
+    apply TensorProduct.ext'
+    intro f u
+    apply LinearMap.ext
+    intro p
+    rfl
+  rw [← he]
+  exact e.bijective
+
+/-- Let R,S be commutative rings with an R-algebra structure on S. Let P be an R-module and N,U
+modules over R and S with compatible scalar towers r•x=algebraMap(r)•x. All ring and module
+universes are independent. If algebraMap:R→S is surjective and U is finitely generated
+projective over S, this is the R-linear equivalence Hom_R(P,N)⊗_R U≅Hom_R(P,N⊗_R U). Its forward
+map is the canonical contraction χ(f⊗u)(p)=f(p)⊗u, with P retaining only its R-module structure. -/
 def homTensorFiniteFactorEquivOfSurjectiveScalars
     [Module.Finite S U] [Module.Projective S U]
     (h : Function.Surjective (algebraMap R S)) :
     (P →ₗ[R] N) ⊗[R] U ≃ₗ[R] P →ₗ[R] N ⊗[R] U :=
-  rTensorHomScalarInputEquiv h ≪≫ₗ
-    (homTensorFiniteFactorEquiv S P N U).restrictScalars R ≪≫ₗ
-      rTensorHomScalarOutputEquiv h
+  LinearEquiv.ofBijective (rTensorHomToHomRTensor (.id R) P N U)
+    (homTensorFiniteFactor_bijective_of_surjective_scalars (P := P) (N := N) (U := U) h)
 
-/-- For commutative rings R,S with surjective algebra map R→S and compatible S- and R-actions on
-P,N,U, with U finitely generated projective over S, the scalar-quotient Hom equivalence
-satisfies (f⊗_R u)(p)↦f(p)⊗_R u for R-linear f:P→N. -/
+/-- Let R,S be commutative rings with an R-algebra structure on S. Let P be an R-module and N,U
+modules over R and S with compatible scalar towers r•x=algebraMap(r)•x. All ring and module
+universes are independent. Assume the algebra map is surjective and U is finitely generated
+projective over S. For f∈Hom_R(P,N), u∈U and p∈P, the comparison sends f⊗u to the map whose
+value at p is f(p)⊗_R u. The result is in N⊗_R U, over the base ring R. -/
 theorem homTensorFiniteFactorEquivOfSurjectiveScalars_tmul
     [Module.Finite S U] [Module.Projective S U]
     (h : Function.Surjective (algebraMap R S)) (f : P →ₗ[R] N) (u : U) (p : P) :
     homTensorFiniteFactorEquivOfSurjectiveScalars (P := P) (N := N) (U := U) h
-        (f ⊗ₜ[R] u) p = f p ⊗ₜ[R] u := by
-  simp [homTensorFiniteFactorEquivOfSurjectiveScalars, homTensorFiniteFactorEquiv,
-    rTensorHomScalarInputEquiv, rTensorHomScalarOutputEquiv,
-    TensorProduct.congr_tmul, TensorProduct.rTensorHomToHomRTensor_apply,
-    TensorProduct.equivOfCompatibleSMul, LinearEquiv.arrowCongr,
-    LinearMap.extendScalarsOfSurjectiveEquiv]
+        (f ⊗ₜ[R] u) p = f p ⊗ₜ[R] u :=
+  rTensorHomToHomRTensor_apply f u p
 
-/-- For commutative rings R,S with surjective algebra map R→S and compatible S- and R-actions on
-P,N,U, with U finitely generated projective over S, the forward linear map of the
-scalar-quotient Hom equivalence is the coefficient comparison f⊗u↦(p↦f(p)⊗u). -/
+/-- Let R,S be commutative rings with an R-algebra structure on S. Let P be an R-module and N,U
+modules over R and S with compatible scalar towers r•x=algebraMap(r)•x. All ring and module
+universes are independent. Under surjectivity of R→S and finite projectivity of U over S, the
+underlying R-linear map of the contraction equivalence is χ:Hom_R(P,N)⊗_R U→Hom_R(P,N⊗_R U),
+with χ(f⊗u)(p)=f(p)⊗u. The scalar comparisons identify this precise map. -/
 theorem homTensorFiniteFactorEquivOfSurjectiveScalars_toLinearMap
     [Module.Finite S U] [Module.Projective S U]
     (h : Function.Surjective (algebraMap R S)) :
     (homTensorFiniteFactorEquivOfSurjectiveScalars (P := P) (N := N) (U := U) h).toLinearMap =
-      rTensorHomToHomRTensor (.id R) P N U := by
-  apply TensorProduct.ext'
-  intro f u
-  apply LinearMap.ext
-  intro p
-  change homTensorFiniteFactorEquivOfSurjectiveScalars (P := P) (N := N) (U := U) h
-      (f ⊗ₜ[R] u) p = rTensorHomToHomRTensor (.id R) P N U (f ⊗ₜ[R] u) p
-  rw [homTensorFiniteFactorEquivOfSurjectiveScalars_tmul,
-    TensorProduct.rTensorHomToHomRTensor_apply]
+      rTensorHomToHomRTensor (.id R) P N U := rfl
 
 end TensorProduct
