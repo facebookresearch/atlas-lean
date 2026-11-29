@@ -62,7 +62,8 @@ example : ¬ ∀ H : ℕ → PMF Bool,
 /-- Identical hybrids: the lemma applies, and the share it guarantees is `0`. -/
 example (G : PMF Bool) {m : ℕ} (hm : 0 < m) :
     ∃ i < m, advantage G G / m ≤ advantage G G ∧ advantage G G / m = 0 := by
-  exact ⟨0, hm, by simp, by simp⟩
+  obtain ⟨i, hi, hle⟩ := exists_advantage_div_le_advantage (fun _ => G) hm
+  exact ⟨i, hi, hle, by simp⟩
 
 /-- Hybrids that switch from `0` to `1` at index `3`. -/
 noncomputable def H (i : ℕ) : PMF Bool := PMF.pure (decide (3 ≤ i))
