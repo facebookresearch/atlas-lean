@@ -14,7 +14,9 @@ public import Mathlib.Combinatorics.Enumerative.DyckWord
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.RingTheory.PowerSeries.Basic
+public import MathlibExt.Combinatorics.Enumerative.DescendingNaplesBinaryTrees
 public import MathlibExt.Combinatorics.Enumerative.DescendingNaplesDyckPath
+public import MathlibExt.Combinatorics.Enumerative.DescendingNaplesPaddedDyckWord
 public import MathlibExt.Combinatorics.Enumerative.KNaplesParking
 public import MathlibExt.Combinatorics.Enumerative.KNaplesParkingInt
 public import MathlibExt.Combinatorics.FineNumber
@@ -85,17 +87,6 @@ public theorem naplesCount_two_one :
       descendingNaplesCount 2 1 = 3 ∧ descendingStrictNaplesCount 2 1 = 1 := by
   decide
 
-/-- **Height of a sequence of Dyck steps.** For a finite sequence $l$ of Up steps $U$ and Down
-steps $D$ and a natural number $j$, the height of $l$ after $j$ steps is the integer obtained as
-the number of $U$ minus the number of $D$ among the first $j$ steps of $l$ (among all of $l$
-when $j$ exceeds its length).
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Section 3. -/
-public def dyckStepHeight (l : List DyckStep) (j : ℕ) : ℤ :=
-  ((l.take j).count DyckStep.U : ℤ) - ((l.take j).count DyckStep.D : ℤ)
-
 /-- **A $1$-Dyck path that is not a $0$-Dyck path.** Write $U$ for an Up step $(1, 1)$ and $D$
 for a Down step $(1, -1)$. The path $DUUD$ is a $1$-Dyck path of semilength $2$ but not a
 $0$-Dyck path, and the path $UUD$ has height $1$ after its three steps.
@@ -132,21 +123,6 @@ public theorem naplesParkInt_example_three :
   decide
 
 open Classical in
-/-- **Descending $k$-Naples parking functions and Dyck paths.** For all natural numbers $n \ge 1$
-and $k \ge 1$, the number of weakly decreasing $k$-Naples parking functions of length $n$ equals
-the number of Dyck paths of semilength $n + k$ (that is, with $2(n + k)$ steps) whose first $k$
-steps are Up and whose last $k + 1$ steps are Down.
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Proposition 3. -/
-public theorem_wanted descendingNaplesCount_eq_card_dyckPath {n k : ℕ} (hn : 1 ≤ n)
-    (hk : 1 ≤ k) :
-    descendingNaplesCount n k = (Finset.univ.filter fun p : {p : DyckWord // p.semilength = n + k} =>
-      List.replicate k DyckStep.U <+: p.1.toList ∧
-        List.replicate (k + 1) DyckStep.D <:+ p.1.toList).card
-
-open Classical in
 /-- **Descending strictly $k$-Naples parking functions and Dyck paths with an early return.**
 For $n \ge 1$ and $k \ge 1$, the number of descending strictly $k$-Naples parking functions of
 length $n$ (descending preferences that are $k$-Naples but not $(k - 1)$-Naples) equals the
@@ -159,10 +135,11 @@ Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vinda
 Article A44, Proposition 4. -/
 public theorem_wanted descendingStrictNaplesCount_eq_card_dyckPath {n k : ℕ} (hn : 1 ≤ n)
     (hk : 1 ≤ k) :
-    descendingStrictNaplesCount n k = (Finset.univ.filter fun p : {p : DyckWord // p.semilength = n + k} =>
-      List.replicate k DyckStep.U <+: p.1.toList ∧
-        List.replicate (k + 1) DyckStep.D <:+ p.1.toList ∧
-        ∃ j < 2 * (n + k), 0 < j ∧ dyckStepHeight p.1.toList j = 0).card
+    descendingStrictNaplesCount n k = (Finset.univ.filter
+      fun p : {p : DyckWord // p.semilength = n + k} =>
+        List.replicate k DyckStep.U <+: p.1.toList ∧
+          List.replicate (k + 1) DyckStep.D <:+ p.1.toList ∧
+          ∃ j < 2 * (n + k), 0 < j ∧ dyckStepHeight p.1.toList j = 0).card
 
 /-- **Recurrence for ascending $k$-Naples parking functions.** Let $I_{n,k}$ be the number of
 weakly increasing $k$-Naples parking functions of length $n$, let $U_{n,k}$ be the number of
@@ -316,16 +293,6 @@ public theorem_wanted ascendingNaplesCount_eq_card_dyckPath {n k : ℕ} (hn : 1 
             ∃ j, i + 1 < j ∧ j ≤ i + 1 + 2 * k ∧ j ≤ 2 * (n + k) ∧
               (k : ℤ) < dyckStepHeight p.1.toList j).card
 
-/-- The number of nodes on the left spine of a binary tree: the root, its left child, that
-child's left child, and so on (`0` for the empty tree).
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Section 4 (Proposition 4.12). -/
-public def leftSpineLength {α : Type*} : BinaryTree α → ℕ
-  | .nil => 0
-  | .node _ l _ => leftSpineLength l + 1
-
 /-- **Left spine lengths of small binary trees.** The empty binary tree has left spine length
 $0$, and the binary tree with three nodes, a root whose left child and right child have no
 children, has left spine length $2$.
@@ -338,20 +305,6 @@ public theorem leftSpineLength_examples :
       leftSpineLength (BinaryTree.node () (BinaryTree.node () .nil .nil)
         (BinaryTree.node () .nil .nil)) = 2 := by
   decide
-
-/-- **Descending strictly $k$-Naples parking functions and binary trees.** For every $n$ and
-every $k \ge 1$, the number of descending strictly $k$-Naples parking functions of length $n$
-(descending preferences that are $k$-Naples but not $(k - 1)$-Naples) equals the number of
-binary trees $t$ with $n + k$ nodes such that the left spine of $t$ (the root, its left child,
-that child's left child, and so on) has at least $k$ nodes and the left spine of the right
-subtree of $t$ has at least $k + 1$ nodes.
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Proposition 4.12 (published as Proposition 5). -/
-public theorem_wanted descendingStrictNaplesCount_eq_card_binaryTree {n k : ℕ} (hk : 1 ≤ k) :
-    descendingStrictNaplesCount n k = ((BinaryTree.treesOfNumNodesEq (n + k)).filter fun t =>
-      k ≤ leftSpineLength t ∧ k + 1 ≤ leftSpineLength t.right).card
 
 /-- **Edges of an inscribed polygon.** Let $R$ be a set of vertices of the convex $s$-gon with
 vertices $0, 1, \dots, s - 1$. The edges of the polygon with vertex set $R$ are the pairs
@@ -441,8 +394,9 @@ Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vinda
 Article A44, Theorem 6.4 (published as Proposition 7). -/
 public theorem_wanted descendingStrictNaplesCount_eq_card_noncrossingPartition {n k : ℕ}
     (hk : 1 ≤ k) :
-    descendingStrictNaplesCount n k = (Finset.univ.filter fun P : NoncrossingPartition (n + k + 1) =>
-      (NoncrossingPartition.block P 0).card = 2 * k + 2).card
+    descendingStrictNaplesCount n k = (Finset.univ.filter
+      fun P : NoncrossingPartition (n + k + 1) =>
+        (NoncrossingPartition.block P 0).card = 2 * k + 2).card
 
 end
 
