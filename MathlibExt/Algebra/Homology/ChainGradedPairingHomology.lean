@@ -52,7 +52,10 @@ P : K₁ ⊗ K₂ → K₃ pair nonnegative chain complexes with the tensor comp
 HomologyDescentData records three laws in every p,q ∈ ℕ: the composite (i_Z₁,p ⊗ i_Z₂,q) ≫
 P_{p,q} is killed by the outgoing differential of K₃; (d_K₁,p+1,p ⊗ i_Z₂,q) ≫ P_{p,q} factors
 through some d_K₃,i′,p+q; and (i_Z₁,p ⊗ d_K₂,q+1,q) ≫ P_{p,q} likewise factors through an
-incoming differential. Each law requires only the cycle objects appearing in it. -/
+incoming differential. The `cycles_d` law requires homology for `K₁` in degree `p` and
+`K₂` in degree `q`; `left_factor` requires only homology for `K₂` in degree `q`, and
+`right_factor` requires only homology for `K₁` in degree `p`. These fields require no
+homology hypothesis on the target `K₃`. -/
 structure HomologyDescentData (P : ChainGradedPairing K₁ K₂ K₃) where
   cycles_d : ∀ p q, [K₁.HasHomology p] → [K₂.HasHomology q] →
     ((K₁.iCycles p ⊗ₘ K₂.iCycles q) ≫ P.pair p q) ≫
