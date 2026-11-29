@@ -70,7 +70,7 @@ homomorphism, and `M` a right `R`-module in universe `m`. Put
 `T=max(u,v,w)` for the left-module resolution carrier world. For `N : ModuleCat_T(R)`, the
 degree-zero balanced bar
 augmentation sends `[a ⊗ (r ⊗ n)]` to `[a ⊗ (r • n)]`, using
-the induction counit on the left factor. -/
+the induction counit on the left-module input `r ⊗ n` (the second outer factor). -/
 theorem balancedFreeBar_augmentation_zero (M : ModuleCat.{m} Rᵐᵒᵖ)
     (N : ModuleCat.{max u v w} R) (a : M) (r : R) (n : N) :
     let : Module ℤ ((CategoryTheory.Adjunction.freeBarResolutionChain

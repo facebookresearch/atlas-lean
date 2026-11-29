@@ -18,7 +18,7 @@ public import Mathlib.Algebra.Homology.Additive
 
 A map of right modules `g : M → M′` over an associative ring induces
 `M ⊗[R] N → M′ ⊗[R] N`, taking `[a ⊗ x]` to `[g(a) ⊗ x]`.
-These maps prolong to arbitrary chain complexes and commute with
+These maps prolong to nonnegative chain complexes and commute with
 chain maps and homology. For an induction–restriction bar resolution,
 they also commute with relative comparison maps and the full counit
 augmentation. Coefficient and resolution worlds are independent.
@@ -105,8 +105,9 @@ abbrev balancedCoefficientChainMap {M M' : ModuleCat.{m} Rᵐᵒᵖ} (g : M ⟶ 
   (NatTrans.mapHomologicalComplex (balancedCoefficientNatTrans.{v, m, z} g) (.down ℕ)).app Q
 
 /-- Let `R` be a ring, `M,M′` right `R`-modules with carriers in `m`,
-and `g : M → M′` a right-module map. For a chain map `f : Q → P`, the coefficient chain maps
-commute with `M ⊗[R] f` and `M′ ⊗[R] f`. -/
+and `g : M → M′` a right-module map. For a chain map `f : Q → P` between nonnegative
+chain complexes of left `R`-modules, the coefficient chain maps commute with
+`M ⊗[R] f` and `M′ ⊗[R] f`. -/
 theorem balancedCoefficientChainMap_naturality {M M' : ModuleCat.{m} Rᵐᵒᵖ} (g : M ⟶ M')
     {Q P : ChainComplex (ModuleCat.{z} R) ℕ} (f : Q ⟶ P) :
     ((ModuleCat.BalancedTensor.functor.{0, v, m, z} ℤ R M).mapHomologicalComplex (.down ℕ)).map f ≫
@@ -117,7 +118,8 @@ theorem balancedCoefficientChainMap_naturality {M M' : ModuleCat.{m} Rᵐᵒᵖ}
   NatTrans.mapHomologicalComplex_naturality (balancedCoefficientNatTrans.{v, m, z} g) f
 
 /-- Let `R` be a ring, `M,M′` right `R`-modules with carriers in `m`,
-and `g : M → M′` a right-module map. For any chain complex `Q` and degree `n`, the coefficient
+and `g : M → M′` a right-module map. For a nonnegative chain complex `Q` of left `R`-modules
+and `n : ℕ`, the coefficient
 chain map induces `H_n(M ⊗[R] Q) → H_n(M′ ⊗[R] Q)`. -/
 abbrev balancedCoefficientHomologyMap {M M' : ModuleCat.{m} Rᵐᵒᵖ} (g : M ⟶ M')
     (Q : ChainComplex (ModuleCat.{z} R) ℕ) (n : ℕ) :
@@ -127,8 +129,9 @@ abbrev balancedCoefficientHomologyMap {M M' : ModuleCat.{m} Rᵐᵒᵖ} (g : M �
   homologyMap (balancedCoefficientChainMap g Q) n
 
 /-- Let `R` be a ring, `M,M′` right `R`-modules with carriers in `m`,
-and `g : M → M′` a right-module map. For any chain map `f : Q → P`, the induced coefficient
-homology maps commute with the tensor images of `f`, in every degree
+and `g : M → M′` a right-module map. For a chain map `f : Q → P` between nonnegative complexes,
+the induced coefficient
+homology maps commute with the tensor images of `f`, in every degree `n : ℕ`
 and without exactness conditions on the complexes. -/
 theorem balancedCoefficientHomologyMap_naturality {M M' : ModuleCat.{m} Rᵐᵒᵖ} (g : M ⟶ M')
     {Q P : ChainComplex (ModuleCat.{z} R) ℕ} (f : Q ⟶ P) (n : ℕ) :

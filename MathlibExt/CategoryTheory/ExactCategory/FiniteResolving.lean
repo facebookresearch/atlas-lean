@@ -62,7 +62,7 @@ preadditive and `A` abelian, the map `ι : K → P₁` becomes the kernel
 inclusion of `i(f) : i(P₁) → i(P₂)` after applying `i`. -/
   ι : K ⟶ P₁
   /-- For a kernel lift of `f : P₁ → P₂` along an additive functor
-`i : P → A`, the source inclusion has zero composite `ι ≫ f = 0`.
+`i : P → A`, the source map has zero composite `ι ≫ f = 0`.
 This is the short-complex relation in the preadditive source category. -/
   zero : ι ≫ f = 0
   /-- For a kernel lift along an additive functor `i : P → A`, where `A`
