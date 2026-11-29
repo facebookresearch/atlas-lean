@@ -455,6 +455,8 @@ section KernelLift
 
 private abbrev kernelZ : C := ModuleCat.of ℤ ℤ
 private abbrev idFunctor : C ⥤ C := 𝟭 C
+local instance : idFunctor.ReflectsAdmissibleExact :=
+  { reflects_admissibleExact := fun _ h => h }
 private theorem idKernelClosure {U V : C} (f : U ⟶ V) [Epi f] :
     idFunctor.essImage U → idFunctor.essImage V → idFunctor.essImage (kernel f) :=
   fun _ _ => ⟨kernel f, ⟨Iso.refl _⟩⟩
