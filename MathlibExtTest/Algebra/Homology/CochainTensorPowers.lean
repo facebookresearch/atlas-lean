@@ -159,7 +159,15 @@ private lemma pure_product :
   have hw : (𝟙 V ⊗ₘ nilpotent).hom (a ⊗ₜ[ℤ] a) = a ⊗ₜ[ℤ] b := by
     simpa only [MonoidalCategory.id_tensorHom] using! hn
   erw [hw]
-  simp [productDetector, first, second, a, b, TensorProduct.map_tmul, TensorProduct.lid_tmul]
+  change (TensorProduct.lid ℤ ℤ)
+    (TensorProduct.map (LinearMap.fst ℤ ℤ ℤ) (LinearMap.snd ℤ ℤ ℤ)
+      ((1, 0) ⊗ₜ[ℤ] (0, 1))) = (1 : ℤ)
+  have hm := TensorProduct.map_tmul
+    (LinearMap.fst ℤ ℤ ℤ) (LinearMap.snd ℤ ℤ ℤ) (1, 0) (0, 1)
+  erw [hm]
+  change (TensorProduct.lid ℤ ℤ) ((1 : ℤ) ⊗ₜ[ℤ] (1 : ℤ)) = 1
+  simpa only [smul_eq_mul, one_mul] using
+    (TensorProduct.lid_tmul (R := ℤ) (M := ℤ) (1 : ℤ) (1 : ℤ))
 
 example : degreeTwoDetector ((K ⊗ K).d 1 2 oddInput) = -1 := by
   have h : (HomologicalComplex.ιTensorObj K K 1 0 1 (by norm_num) ≫
