@@ -32,17 +32,29 @@ namespace Cslib.InstructionSelection
 
 open FirstOrder
 
+/-- **Well-sorted intermediate-code tree.** Relative to the Boolean operator classification
+`returnsValue`, `WellSorted returnsValue t value` holds when the root of `t` has classification
+`value` and every operand subtree is itself well sorted with classification `true`. Thus an
+expression has only expression operands, and a statement may occur only at the root. Nullary
+operators have no operand constraints. -/
+inductive WellSorted {L : Language} (returnsValue : ∀ {n}, L.Functions n → Bool) :
+    L.Term Empty → Bool → Prop
+  /-- **Well-sorted operator application.** The result sort is the operator's classification;
+  every operand must be a well-sorted expression. -/
+  | func {n : Nat} (op : L.Functions n) {args : Fin n → L.Term Empty}
+      (children : ∀ i, WellSorted (@returnsValue) (args i) true) :
+      WellSorted (@returnsValue) (.func op args) (returnsValue op)
+
 /-- **Instruction-selection tile.** A tile over the ranked operators of `L` has a root operator
 `op` of arity `arity` with one pattern per operand. Variables of type `Unit` in those patterns
 are holes; the root itself is not a hole. The tile has a natural-number priority and cost.
-Its instruction template takes the optional result temporary followed by the ordered list of
-optional hole temporaries, where `none` denotes a statement with no value. Temporaries are
-represented by lists of natural numbers. -/
+Its instruction template takes the optional result temporary, `none` for a statement root,
+followed by the ordered list of hole temporaries. Temporaries are lists of natural numbers. -/
 inductive Tile (L : Language) (Instr : Type*) where
   /-- **Rooted instruction template.** Form a tile from a root operator, its ordered operand
   patterns, priority, cost, and a template for the resulting instruction sequence. -/
   | mk {arity : Nat} (op : L.Functions arity) (operands : Fin arity → L.Term Unit)
-      (priority cost : Nat) (emit : Option (List Nat) → List (Option (List Nat)) → List Instr)
+      (priority cost : Nat) (emit : Option (List Nat) → List (List Nat) → List Instr)
 
 /-- **Pattern matching with ordered holes.** `Matches L p t holes` holds when the pattern `p`
 agrees with the closed term `t` at each operator, including its arity, and `holes` is the list of
