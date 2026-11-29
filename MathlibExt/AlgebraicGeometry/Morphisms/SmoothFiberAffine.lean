@@ -6,6 +6,14 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`Mathlib/AlgebraicGeometry/Morphisms/Smooth.lean` (Mathlib):
+Copyright (c) 2024 Christian Merten. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Christian Merten
+-/
 module
 
 public import MathlibExt.AlgebraicGeometry.Morphisms.FiberAffine
@@ -18,7 +26,7 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 Let `R → S` be a flat ring map of finite presentation and `x` a point of `Spec S`. If the fibre of
 `Spec S ⟶ Spec R` through `x` is smooth at `x`, then `Spec S ⟶ Spec R` is smooth at `x`.
 
-This is main's ring-level criterion `Algebra.isSmoothAt_of_isSmoothAt_fiber`, transported to the
+This is the ring-level criterion `Algebra.isSmoothAt_of_isSmoothAt_fiber`, transported to the
 smooth loci of morphisms of affine schemes (Mathlib's `Scheme.Hom.smoothLocus`) through Mathlib's
 identification `Spec.fiberToSpecResidueFieldIso` of the fibre with `Spec (κ(p) ⊗[R] S)`.
 
@@ -26,6 +34,12 @@ identification `Spec.fiberToSpecResidueFieldIso` of the fibre with `Spec (κ(p) 
 
 * `AlgebraicGeometry.Spec.mem_smoothLocus_of_mem_smoothLocus_fiber`: the affine pointwise
   criterion.
+
+## References
+
+* [Stacks Project, Tag 01V9](https://stacks.math.columbia.edu/tag/01V9), (2) ⇒ (1): smoothness at
+  a point from flatness and smoothness of the fibre.
+* [Stacks Project, Tag 00TF](https://stacks.math.columbia.edu/tag/00TF): the ring-level form.
 -/
 
 @[expose] public section
@@ -43,20 +57,6 @@ private theorem smoothLocus_comp_isIso {X Y Z : Scheme.{u}} (g : X ⟶ Y) (h : Y
   rw [Scheme.Hom.mem_smoothLocus, Scheme.Hom.mem_smoothLocus, Scheme.Hom.stalkMap_comp]
   exact RingHom.FormallySmooth.respectsIso.cancel_left_isIso _ _
 
--- The morphism of affine schemes of a ring map of finite presentation is locally of finite
--- presentation.
-instance locallyOfFinitePresentation_specMap (A B : Type u) [CommRing A] [CommRing B]
-    [Algebra A B] [Algebra.FinitePresentation A B] :
-    LocallyOfFinitePresentation (Spec.map (CommRingCat.ofHom (algebraMap A B))) :=
-  HasRingHomProperty.Spec_iff.mpr (RingHom.finitePresentation_algebraMap.mpr inferInstance)
-
--- The smooth locus of a composite with an isomorphism on the source.
-private theorem mem_smoothLocus_isIso_comp_iff {X X' Y : Scheme.{u}} (i : X ⟶ X') [IsIso i]
-    (g : X' ⟶ Y) [LocallyOfFinitePresentation g] (x : X) :
-    x ∈ (i ≫ g).smoothLocus ↔ i x ∈ g.smoothLocus := by
-  rw [Scheme.Hom.mem_smoothLocus, Scheme.Hom.mem_smoothLocus, Scheme.Hom.stalkMap_comp]
-  exact RingHom.FormallySmooth.respectsIso.cancel_right_isIso _ _
-
 -- Membership in the smooth locus along an equality of morphisms.
 private theorem mem_smoothLocus_of_eq {X Y : Scheme.{u}} {f g : X ⟶ Y}
     [LocallyOfFinitePresentation f] [LocallyOfFinitePresentation g] (e : f = g) {x : X}
@@ -65,7 +65,8 @@ private theorem mem_smoothLocus_of_eq {X Y : Scheme.{u}} {f g : X ⟶ Y}
   exact h
 
 -- A point of `Spec B` is in the smooth locus of `Spec B ⟶ Spec A` if and only if `B` is smooth
--- over `A` at the corresponding prime.
+-- over `A` at the corresponding prime. The proof follows Mathlib's
+-- `AlgebraicGeometry.formallySmooth_stalkMap_iff`.
 private theorem mem_smoothLocus_specMap_iff (A B : Type u) [CommRing A] [CommRing B]
     [Algebra A B] [Algebra.FinitePresentation A B] (P : PrimeSpectrum B) :
     (P : Spec (CommRingCat.of B)) ∈ (Spec.map (CommRingCat.ofHom (algebraMap A B))).smoothLocus ↔
@@ -85,29 +86,30 @@ variable (R S : Type u) [CommRing R] [CommRing S] [Algebra R S]
 map of finite presentation and `x` a point of `Spec S`. If the fibre of `Spec S ⟶ Spec R` over the
 image of `x` is smooth at `x`, then `Spec S ⟶ Spec R` is smooth at `x`.
 
-This transports main's `Algebra.isSmoothAt_of_isSmoothAt_fiber` to Mathlib's
-`Scheme.Hom.smoothLocus`. -/
+Source: Stacks Project, Tag 01V9, (2) ⇒ (1), for affine schemes and a flat ring map. -/
 theorem Spec.mem_smoothLocus_of_mem_smoothLocus_fiber [Module.Flat R S]
     [Algebra.FinitePresentation R S] (x : Spec (CommRingCat.of S))
     (h : (Spec.map (CommRingCat.ofHom (algebraMap R S))).asFiber x ∈
         ((Spec.map (CommRingCat.ofHom (algebraMap R S))).fiberToSpecResidueField
           (Spec.map (CommRingCat.ofHom (algebraMap R S)) x)).smoothLocus) :
     x ∈ (Spec.map (CommRingCat.ofHom (algebraMap R S))).smoothLocus := by
-  set F := Spec.map (CommRingCat.ofHom (algebraMap R S)) with hF
+  -- This transports `Algebra.isSmoothAt_of_isSmoothAt_fiber` to `Scheme.Hom.smoothLocus`.
+  set F := Spec.map (CommRingCat.ofHom (algebraMap R S))
   let p : PrimeSpectrum R := F x
   let e := Spec.fiberToSpecResidueFieldIso R S p
   -- the point of `Spec (κ(p) ⊗[R] S)` attached to `x`
-  set Q : PrimeSpectrum (p.asIdeal.Fiber S) := e.hom.left (F.asFiber x) with hQ
+  set Q : PrimeSpectrum (p.asIdeal.Fiber S) := e.hom.left (F.asFiber x)
   have hQs : (Q : Spec (CommRingCat.of (p.asIdeal.Fiber S))) ∈ (Spec.map (CommRingCat.ofHom
       (algebraMap p.asIdeal.ResidueField (p.asIdeal.Fiber S)))).smoothLocus := by
     have : IsIso e.hom.left := inferInstanceAs (IsIso (Arrow.leftFunc.mapIso e).hom)
     have : IsIso e.hom.right := inferInstanceAs (IsIso (Arrow.rightFunc.mapIso e).hom)
     have h1 : F.asFiber x ∈ (F.fiberToSpecResidueField p ≫ e.hom.right).smoothLocus :=
       (smoothLocus_comp_isIso _ _ _).mpr h
-    exact (mem_smoothLocus_isIso_comp_iff _ _ _).mp
-      (@mem_smoothLocus_of_eq _ _ (F.fiberToSpecResidueField p ≫ e.hom.right)
-        (e.hom.left ≫ Spec.map (CommRingCat.ofHom
-          (algebraMap p.asIdeal.ResidueField (p.asIdeal.Fiber S)))) _ _ e.hom.w.symm _ h1)
+    have h2 := @mem_smoothLocus_of_eq _ _ (F.fiberToSpecResidueField p ≫ e.hom.right)
+      (e.hom.left ≫ Spec.map (CommRingCat.ofHom
+        (algebraMap p.asIdeal.ResidueField (p.asIdeal.Fiber S)))) _ _ e.hom.w.symm _ h1
+    rw [← Scheme.Hom.preimage_smoothLocus_eq] at h2
+    exact h2
   have hQ' : Algebra.IsSmoothAt p.asIdeal.ResidueField Q.asIdeal :=
     (mem_smoothLocus_specMap_iff _ _ Q).mp hQs
   let xs : PrimeSpectrum S := x
