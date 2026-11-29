@@ -34,22 +34,27 @@ generations, as in the source.
   holding time `T₂ ~ Exp(1)` of Kingman's coalescent of a pair (`hasLaw_mul_T_two`). For `T ≥ 0`,
   `P(t ≤ T) = 1 - e^{-T/N_e}` (`measureReal_mul_T_two_le`), the integral `∫₀ᵀ N_e⁻¹ e^{-s/N_e} ds`
   of its density, and `P(N T₂ ≤ T) ~ T / N` as `N → ∞` (`isEquivalent_measureReal_mul_T_two_le`).
-* **Unbiasedness of the shared fraction.** For a finite nonempty set `Γ` of sites with coalescence
-  times `t γ`, the fraction `f_T = |Γ|⁻¹ ∑_{γ ∈ Γ} 1[t γ < T]` (`ibdSharedFraction`) has mean
-  `P(t < T)` whenever every `t γ` has the same law (`integral_ibdSharedFraction`), and so mean
-  `P(t ≤ T)` when that law has no atom at `T` (`integral_ibdSharedFraction_of_measure_singleton`),
-  as for every exponential law (`integral_ibdSharedFraction_of_hasLaw_expMeasure_inv`).
-* **Estimator.** The mean `f̄_T` of `f_T` over sampled pairs (`meanIBDSharedFraction`) has the same
-  mean (`integral_meanIBDSharedFraction`), and the aggregate recent effective size is
-  `N̂_e = T / f̄_T` (`recentEffectiveSizeEstimate`), which solves `T / N̂_e = f̄_T`
-  (`div_recentEffectiveSizeEstimate`). Inverting the exact constant-size probability instead gives
-  `T / (1 - e^{-T/N_e}) ~ N_e` (`Real.isEquivalent_div_one_sub_exp_neg_div_atTop`).
-* **Age of a segment from its length.** If a segment's most recent common ancestor lived `g > 0`
-  generations ago, its genetic length `l` (in Morgans) is exponential with rate `2 g`, so the
-  likelihood of `g` is the density `L(g) = 2 g e^{-2 l g}` of that law at `l ≥ 0`
-  (`ibdSegmentAgeLikelihood`). Its derivative is `2 e^{-2 l g} (1 - 2 l g)`
+* **Unbiasedness of the shared fraction.** Let `Γ` be a finite nonempty set of sites with
+  coalescence times `t γ`, and `f_T = |Γ|⁻¹ ∑_{γ ∈ Γ} 1[t γ < T]` the IBD-shared fraction
+  (`ibdSharedFraction`). Under a finite measure `μ` for which every `t γ` has the same law `ν`,
+  `∫ f_T dμ = ν (-∞, T)` (`integral_ibdSharedFraction`), and `∫ f_T dμ = ν (-∞, T]` when `ν` has no
+  atom at `T` (`integral_ibdSharedFraction_of_measure_singleton`), as for every exponential law
+  (`integral_ibdSharedFraction_of_hasLaw_expMeasure_inv`). When `μ` is a probability measure, these
+  say `E[f_T] = P(t < T)` and `E[f_T] = P(t ≤ T)`.
+* **Estimator.** The mean `f̄_T` of `f_T` over a finite nonempty set of sampled pairs
+  (`meanIBDSharedFraction`) satisfies the same identities (`integral_meanIBDSharedFraction`), and
+  the aggregate recent effective size is `N̂_e = T / f̄_T` (`recentEffectiveSizeEstimate`), which
+  solves `T / N̂_e = f̄_T` (`div_recentEffectiveSizeEstimate`). Inverting the exact constant-size
+  probability instead gives `T / (1 - e^{-T/N_e}) ~ N_e`
+  (`Real.isEquivalent_div_one_sub_exp_neg_div_atTop`).
+* **Age of a segment from its length.** The source's model, which this file assumes and does not
+  derive, is that the genetic length `l` (in Morgans) of a randomly chosen IBD segment whose most
+  recent common ancestor lived `g > 0` generations ago is exponential with rate `2 g`. The
+  likelihood of `g` at a length `l ≥ 0` is then the density `L(g) = 2 g e^{-2 l g}` of that law at
+  `l` (`ibdSegmentAgeLikelihood`). Its derivative is `2 e^{-2 l g} (1 - 2 l g)`
   (`hasDerivAt_ibdSegmentAgeLikelihood`), and for `l > 0` it has the unique maximiser
-  `ĝ = 1 / (2 l)` (`ibdSegmentAgeLikelihood_le`, `ibdSegmentAgeLikelihood_eq_iff`).
+  `ĝ = 1 / (2 l)` (`ibdSegmentAgeLikelihood_le`, `ibdSegmentAgeLikelihood_eq_iff`). These results
+  are about the function `L`; how segments are sampled is not modelled.
 
 The source writes `1[t_γ < T]` in `f_T` and `P(t ≤ T)` for its mean; the two agree exactly when the
 common law of the coalescence times has no atom at `T`, which the statements here make explicit.
@@ -158,8 +163,10 @@ private lemma integrable_ibdSharedFraction [IsFiniteMeasure μ] {ι : Type*} {Γ
     Integrable (ibdSharedFraction Γ t T) μ :=
   (integrable_finsetSum _ fun γ hγ => integrable_indicator_Iio_comp (ht γ hγ) T).const_mul _
 
-/-- **Unbiasedness of the shared fraction.** If the coalescence time has the same law `ν` at every
-site of a finite nonempty set `Γ`, the IBD-shared fraction has mean `P(t < T) = ν (-∞, T)`. -/
+/-- **Unbiasedness of the shared fraction.** Let `μ` be a finite measure under which the
+coalescence times `t γ` at the sites of a finite nonempty set `Γ` all have the same law `ν`. Then
+the integral of the IBD-shared fraction is `ν (-∞, T)`. When `μ` is a probability measure, this
+says that the shared fraction has mean `P(t < T)`. -/
 theorem integral_ibdSharedFraction [IsFiniteMeasure μ] {ι : Type*} {Γ : Finset ι}
     (hΓ : Γ.Nonempty) {t : ι → Ω → ℝ} {ν : Measure ℝ} (ht : ∀ γ ∈ Γ, HasLaw (t γ) ν μ)
     (T : ℝ) : μ[ibdSharedFraction Γ t T] = ν.real (Set.Iio T) := by
@@ -169,16 +176,20 @@ theorem integral_ibdSharedFraction [IsFiniteMeasure μ] {ι : Type*} {Γ : Finse
     sum_congr rfl fun γ hγ => integral_indicator_Iio_comp (ht γ hγ) T, sum_const, nsmul_eq_mul,
     ← mul_assoc, inv_mul_cancel₀ (by exact_mod_cast hΓ.card_pos.ne'), one_mul]
 
-/-- **Unbiasedness of the shared fraction**, in the form `E[f_T] = P(t ≤ T)`: this holds when the
-common law `ν` of the coalescence times has no atom at `T`. -/
+/-- **Unbiasedness of the shared fraction**, closed form. Let `μ` be a finite measure under which
+the coalescence times `t γ` at the sites of a finite nonempty set `Γ` all have the same law `ν`,
+and let `ν` have no atom at `T`. Then the integral of the IBD-shared fraction is `ν (-∞, T]`. When
+`μ` is a probability measure, this says `E[f_T] = P(t ≤ T)`. -/
 theorem integral_ibdSharedFraction_of_measure_singleton [IsFiniteMeasure μ] {ι : Type*}
     {Γ : Finset ι} (hΓ : Γ.Nonempty) {t : ι → Ω → ℝ} {ν : Measure ℝ}
     (ht : ∀ γ ∈ Γ, HasLaw (t γ) ν μ) {T : ℝ} (hT : ν {T} = 0) :
     μ[ibdSharedFraction Γ t T] = ν.real (Set.Iic T) := by
   rw [integral_ibdSharedFraction hΓ ht, measureReal_congr (Iio_ae_eq_Iic' hT)]
 
-/-- In a population of constant size, where the coalescence time at every site is exponential
-with mean `N > 0`, the IBD-shared fraction has mean `1 - exp (-T / N)` for `T ≥ 0`. -/
+/-- **Constant size.** Let `μ` be a finite measure under which the coalescence time at every site
+of a finite nonempty set `Γ` is exponential with mean `N > 0`. Then the integral of the IBD-shared
+fraction is `1 - exp (-T / N)` for `T ≥ 0`. Such a `μ` is a probability measure, because its
+image under the coalescence time at any site is one, so this is the mean of the shared fraction. -/
 theorem integral_ibdSharedFraction_of_hasLaw_expMeasure_inv [IsFiniteMeasure μ] {ι : Type*}
     {Γ : Finset ι} (hΓ : Γ.Nonempty) {t : ι → Ω → ℝ} {N : ℝ} (hN : 0 < N)
     (ht : ∀ γ ∈ Γ, HasLaw (t γ) (expMeasure N⁻¹) μ) {T : ℝ} (hT : 0 ≤ T) :
@@ -191,8 +202,10 @@ theorem integral_ibdSharedFraction_of_hasLaw_expMeasure_inv [IsFiniteMeasure μ]
     (ht γ hγ).measureReal_eq (p := fun x => x ≤ T) measurableSet_Iic]
   rfl
 
-/-- The mean of the IBD-shared fraction over a finite nonempty set of sampled pairs has the same
-mean `P(t < T)`, if the coalescence time has the same law `ν` for every pair and every site. -/
+/-- Let `μ` be a finite measure, and let the coalescence times `t p γ` have the same law `ν` under
+`μ` for every pair `p` of a finite nonempty set of sampled pairs and every site `γ` of a finite
+nonempty set `Γ`. Then the integral of the mean IBD-shared fraction over the pairs is `ν (-∞, T)`.
+When `μ` is a probability measure, this says that it has mean `P(t < T)`. -/
 theorem integral_meanIBDSharedFraction [IsFiniteMeasure μ] {κ ι : Type*} {pairs : Finset κ}
     (hpairs : pairs.Nonempty) {Γ : Finset ι} (hΓ : Γ.Nonempty) {t : κ → ι → Ω → ℝ}
     {ν : Measure ℝ} (ht : ∀ p ∈ pairs, ∀ γ ∈ Γ, HasLaw (t p γ) ν μ) (T : ℝ) :
@@ -204,8 +217,10 @@ theorem integral_meanIBDSharedFraction [IsFiniteMeasure μ] {κ ι : Type*} {pai
     nsmul_eq_mul, ← mul_assoc, inv_mul_cancel₀ (by exact_mod_cast hpairs.card_pos.ne'),
     one_mul]
 
-/-- The mean IBD-shared fraction over sampled pairs has mean `P(t ≤ T)` when the common law `ν`
-of the coalescence times has no atom at `T`. -/
+/-- Let `μ` be a finite measure, and let the coalescence times `t p γ` have the same law `ν` under
+`μ` for every pair `p` of a finite nonempty set of sampled pairs and every site `γ` of a finite
+nonempty set `Γ`, with no atom at `T`. Then the integral of the mean IBD-shared fraction over the
+pairs is `ν (-∞, T]`. When `μ` is a probability measure, this says that it has mean `P(t ≤ T)`. -/
 theorem integral_meanIBDSharedFraction_of_measure_singleton [IsFiniteMeasure μ] {κ ι : Type*}
     {pairs : Finset κ} (hpairs : pairs.Nonempty) {Γ : Finset ι} (hΓ : Γ.Nonempty)
     {t : κ → ι → Ω → ℝ} {ν : Measure ℝ} (ht : ∀ p ∈ pairs, ∀ γ ∈ Γ, HasLaw (t p γ) ν μ)
@@ -216,9 +231,10 @@ theorem integral_meanIBDSharedFraction_of_measure_singleton [IsFiniteMeasure μ]
 /-! ### Age of a segment from its length -/
 
 /-- The **likelihood of the age** `g` (in generations) of an IBD segment of genetic length `l` (in
-Morgans), `L(g) = 2 g exp (-2 l g)`. For `g > 0` and `l ≥ 0` it is the density at `l` of the
-exponential law with rate `2 g`, the law of the segment's length when its most recent common
-ancestor lived `g` generations ago. -/
+Morgans), `L(g) = 2 g exp (-2 l g)`. In the source's model, which is assumed here and not derived,
+the length of a randomly chosen IBD segment whose most recent common ancestor lived `g > 0`
+generations ago is exponential with rate `2 g`; for `l ≥ 0`, `L(g)` is the density of that law at
+`l` (`ibdSegmentAgeLikelihood_eq_exponentialPDFReal`). -/
 def ibdSegmentAgeLikelihood (l g : ℝ) : ℝ := 2 * g * Real.exp (-(2 * l * g))
 
 /-- For `l ≥ 0`, the likelihood `ibdSegmentAgeLikelihood l g` is Mathlib's exponential density
@@ -276,27 +292,31 @@ theorem ibdSegmentAgeLikelihood_eq_iff {l : ℝ} (hl : 0 < l) {g : ℝ} :
 /-! ### Main statement -/
 
 /-- **Recent effective size from the IBD-shared genome fraction** (Nait Saada et al. 2020,
-Methods). Let `K` be the Kingman coalescent of a pair, run in generations at constant effective
-size `N_e > 0`, so that the coalescence time at a site is `t = N_e T₂`, and let `T > 0`. Here
-`N_e` is the time scale for which one unit of coalescent time is `N_e` generations: the `2N = M`
-of `Kingman.lean`.
+Methods). Let `K` be the Kingman coalescent of a pair under `μ` (which makes `μ` a probability
+measure), run in generations at constant effective size `N_e > 0`, so that the coalescence time at
+a site is `t = N_e T₂`, and let `T > 0`. Here `N_e` is the time scale for which one unit of
+coalescent time is `N_e` generations: the `2N = M` of `Kingman.lean`.
 
 * *Coalescence before a threshold:* `t` is exponential with mean `N_e`, and
   `P(t ≤ T) = ∫₀ᵀ N_e⁻¹ e^{-s/N_e} ds = 1 - e^{-T/N_e}`, which is asymptotically `T / N_e` as
   `N_e → ∞`.
-* *Unbiasedness of the shared fraction:* in any model (a finite measure `P`) where the coalescence
-  times `t γ` at the sites of a finite nonempty set `Γ` all have the same law `ν`, the
-  IBD-shared fraction `f_T = |Γ|⁻¹ ∑_{γ ∈ Γ} 1[t γ < T]` has mean `ν (-∞, T) = P(t < T)`, which is
-  `ν (-∞, T] = P(t ≤ T)` when `ν` has no atom at `T`.
-* *Estimator:* the same holds for the mean `f̄_T` of `f_T` over a finite nonempty set of sampled
-  pairs; the estimate `N̂_e = T / f̄_T` (`recentEffectiveSizeEstimate`) satisfies `T / N̂_e = f̄_T`,
-  inverting `P(t ≤ T) ≈ T / N_e` at the observed fraction; and inverting the exact constant-size
-  probability instead gives `T / (1 - e^{-T/N}) ~ N` as `N → ∞`.
-* *Age of a segment from its length:* for a segment of length `l ≥ 0`, the likelihood
-  `L(g) = 2 g e^{-2 l g}` of its age `g` is Mathlib's exponential density formula
-  `exponentialPDFReal (2 * g) l`, which for `g > 0` is the density at `l` of the exponential law
-  with rate `2 g`; its derivative is `L'(g) = 2 e^{-2 l g} (1 - 2 l g)`, and for `l > 0` it is
-  maximal exactly at `ĝ = 1 / (2 l)`. -/
+* *Unbiasedness of the shared fraction:* in any model given by a finite measure `P` under which the
+  coalescence times `t γ` at the sites of a finite nonempty set `Γ` all have the same law `ν`, the
+  IBD-shared fraction `f_T = |Γ|⁻¹ ∑_{γ ∈ Γ} 1[t γ < T]` has integral `ν (-∞, T)`, and
+  `ν (-∞, T]` when `ν` has no atom at `T`. When `P` is a probability measure, these say
+  `E[f_T] = P(t < T)` and `E[f_T] = P(t ≤ T)`.
+* *Estimator:* the same identities hold for the mean `f̄_T` of `f_T` over a finite nonempty set of
+  sampled pairs, with `Γ` finite and nonempty; the estimate `N̂_e = T / f̄_T`
+  (`recentEffectiveSizeEstimate`) satisfies `T / N̂_e = f̄_T`, inverting `P(t ≤ T) ≈ T / N_e` at
+  the observed fraction; and inverting the exact constant-size probability instead gives
+  `T / (1 - e^{-T/N}) ~ N` as `N → ∞`.
+* *Age of a segment from its length:* the source models the length of a randomly chosen segment of
+  age `g > 0` as exponential with rate `2 g`; this statement assumes that law and does not derive
+  it. For a length `l ≥ 0`, the likelihood `L(g) = 2 g e^{-2 l g}` of the age `g` is Mathlib's
+  exponential density formula `exponentialPDFReal (2 * g) l`, which for `g > 0` is the density at
+  `l` of that law; its derivative is `L'(g) = 2 e^{-2 l g} (1 - 2 l g)`, and for `l > 0` it is
+  maximal exactly at `ĝ = 1 / (2 l)`. These conclusions are about the function `L`; how segments
+  are sampled is not modelled. -/
 theorem recentEffectiveSize_ibdSharedFraction (K : KingmanTimes μ 2) {Ne T : ℝ} (hNe : 0 < Ne)
     (hT : 0 < T) :
     (HasLaw (fun ω => Ne * K.T 2 ω) (expMeasure Ne⁻¹) μ ∧
