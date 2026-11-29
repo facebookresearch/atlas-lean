@@ -266,24 +266,29 @@ private theorem rawX_augmentation : ε₀.hom rawX = 0 := by
 -- A separate adjunction map detects the raw unit in the regular polynomial module.
 private def coefficientToRing : F.obj M ⟶ F.obj Z :=
   ModuleCat.ofHom (X := F.obj M) (Y := F.obj Z) {
-  toFun := fun a => Polynomial.C (show k from a)
+    toFun := fun a => Polynomial.C (show k from a)
    map_add' := fun a b => Polynomial.C.map_add (show k from a) (show k from b)
-  map_smul' := fun c a => by
+    map_smul' := fun c a => by
      change Polynomial.C (ConcreteCategory.hom ((F.obj M).smul c) a) =
        ConcreteCategory.hom ((F.obj Z).smul c) (Polynomial.C (show k from a))
-    rw [ModuleCat.smul_restrictScalars, ModuleCat.smul_restrictScalars]
+      rw [ModuleCat.smul_restrictScalars, ModuleCat.smul_restrictScalars]
      change Polynomial.C (evaluation (Polynomial.C c) * (show k from a)) =
        Polynomial.C c * Polynomial.C (show k from a)
-    have hc : evaluation (Polynomial.C c) = c := Polynomial.eval_C
+      have hc : evaluation (Polynomial.C c) = c := Polynomial.eval_C
      rw [hc, Polynomial.C.map_mul] }
 private def rawDecoder : P.left.obj (op ⦋0⦌) ⟶ Z :=
   (adj.homEquiv (F.obj M) Z).symm coefficientToRing
 private theorem rawDecoder_unit : rawDecoder.hom rawUnit = (1 : R) := by
   have h := (adj.homEquiv (F.obj M) Z).apply_symm_apply coefficientToRing
   change adj.unit.app (F.obj M) ≫ F.map rawDecoder = coefficientToRing at h
-  have hv := ConcreteCategory.congr_hom h (1 : F.obj M)
-  change rawDecoder.hom rawUnit = Polynomial.C (1 : k) at hv
-  exact hv.trans Polynomial.C.map_one
+  have hv := congrArg (fun f : F.obj M ⟶ F.obj Z => f.hom (1 : F.obj M)) h
+  have hc : (adj.unit.app (F.obj M) ≫ F.map rawDecoder).hom (1 : F.obj M) =
+      (F.map rawDecoder).hom ((adj.unit.app (F.obj M)).hom (1 : F.obj M)) :=
+    ModuleCat.comp_apply _ _ _
+  have hr : (F.map rawDecoder).hom ((adj.unit.app (F.obj M)).hom (1 : F.obj M)) =
+      rawDecoder.hom rawUnit := rfl
+  have hd : coefficientToRing.hom (1 : F.obj M) = Polynomial.C (1 : k) := rfl
+  exact hr.symm.trans (hc.symm.trans (hv.trans (hd.trans Polynomial.C.map_one)))
 private theorem rawDecoder_x : rawDecoder.hom rawX = (Polynomial.X : R) := by
   rw [rawX, rawDecoder.hom.map_smul, rawDecoder_unit]
   change (Polynomial.X : R) * 1 = Polynomial.X

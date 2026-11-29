@@ -13,6 +13,10 @@ public import MathlibExt.AlgebraicTopology.SimplicialObject.NormalizedResolution
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.Algebra.Polynomial.Degree.Domain
+public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Tactic.NormNum
@@ -50,6 +54,13 @@ private abbrev E : D ⥤ C := ModuleCat.extendScalars (Polynomial.C : k →+* R)
 private abbrev adj : E ⊣ F := ModuleCat.extendRestrictScalarsAdj (Polynomial.C : k →+* R)
 private abbrev G := adj.toComonad
 private abbrev P := Comonad.resolutionAugmented G M
+private instance : OfNat (F.obj M) 1 := ⟨show F.obj M from (1 : M)⟩
+private instance : OfNat (((SimplicialObject.const C).obj P.right).obj (op ⦋0⦌)) 1 :=
+  ⟨show ((SimplicialObject.const C).obj P.right).obj (op ⦋0⦌) from (1 : M)⟩
+private instance : OfNat (((ChainComplex.single₀ C).obj P.right).X 0) 1 :=
+  ⟨show ((ChainComplex.single₀ C).obj P.right).X 0 from (1 : M)⟩
+private instance : OfNat (((ChainComplex.single₀ C).obj P.right).X 0) 2 :=
+  ⟨show ((ChainComplex.single₀ C).obj P.right).X 0 from (2 : M)⟩
 
 private def residue : Z ⟶ M := ModuleCat.ofHom {
   toFun := evaluation
@@ -57,7 +68,7 @@ private def residue : Z ⟶ M := ModuleCat.ofHom {
   map_smul' := evaluation.map_mul }
 private theorem residue_epi : Epi residue := (ModuleCat.epi_iff_surjective residue).2 (by
   intro a
-  exact ⟨Polynomial.C a, Polynomial.eval_C a⟩)
+  exact ⟨Polynomial.C a, Polynomial.eval_C⟩)
 private theorem x_torsion : (Polynomial.X : R) • (1 : M) = 0 := by
   change evaluation Polynomial.X * (1 : k) = 0
   simp [evaluation]
@@ -85,11 +96,13 @@ private instance : F.PreservesEpimorphisms where
 private theorem restriction_exact (S : ShortComplex C) (hS : S.Exact) : (S.map F).Exact := by
   rw [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact] at hS ⊢
   exact hS
-private instance : PreservesFiniteColimits F :=
-  (((CategoryTheory.Functor.exact_tfae F).out 2 4).mp restriction_exact).2
+private instance : PreservesFiniteColimits F := by
+  have h : PreservesFiniteLimits F ∧ PreservesFiniteColimits F :=
+    ((CategoryTheory.Functor.exact_tfae F).out 2 4).mp restriction_exact
+  exact h.2
 private theorem raw_projective (n : ℕ) : Projective (P.left.obj (op ⦋n⦌)) := by
   let V := F.obj ((Comonad.comonadPow G n).obj M)
-  have hV : Projective V := ModuleCat.projective_of_free (Module.Free.chooseBasis k V)
+  have hV : Projective V := ModuleCat.projective_of_free (Module.Basis.ofVectorSpace k V)
   rw [Comonad.resolutionAugmented_left, Comonad.resolutionBar_obj,
     Comonad.comonadPow_succ_obj_eq]
   exact adj.map_projective V hV
@@ -108,8 +121,11 @@ private theorem included_unit : ((inclusionOfMooreComplexMap P.left).f 0).hom un
   let A := (alternatingFaceMapComplex C).obj P.left
   have h := congrArg (fun f : A ⟶ A => f.f 0)
     (DoldKan.PInftyToNormalizedMooreComplex_comp_inclusionOfMooreComplexMap P.left)
-  rw [HomologicalComplex.comp_f, DoldKan.PInfty_f_0] at h
-  exact ModuleCat.congr_hom h rawUnit
+  have h' : (DoldKan.PInftyToNormalizedMooreComplex P.left).f 0 ≫
+      (inclusionOfMooreComplexMap P.left).f 0 = 𝟙 (A.X 0) :=
+    (HomologicalComplex.comp_f (DoldKan.PInftyToNormalizedMooreComplex P.left)
+      (inclusionOfMooreComplexMap P.left) 0).symm.trans (h.trans DoldKan.PInfty_f_0)
+  exact ConcreteCategory.congr_hom h' rawUnit
 private theorem augmentation_unit : (resolution.π.f 0).hom unit = 1 := by
   rw [normalizedProjectiveResolutionOfExtraDegeneracy_π, NormalizedAugmentation.augmentation,
     HomologicalComplex.comp_f]
@@ -129,7 +145,7 @@ private theorem twice_involution : twice ≫ twice = 𝟙 M := by
   change evaluation (2 : R) * (evaluation (2 : R) * a) = a
   have h : evaluation (2 : R) = (2 : k) := by simp only [map_ofNat]
   rw [h, ← mul_assoc]
-  have h₂ : (2 : k) * 2 = 1 := by norm_num
+  have h₂ : (2 : k) * 2 = 1 := by decide
   rw [h₂, one_mul]
 private abbrev barTwice := Comonad.resolutionHom G twice
 private def normalizedTwice : resolution.complex ⟶ resolution.complex :=
@@ -139,26 +155,37 @@ private theorem normalized_square : normalizedTwice ≫ resolution.π =
   exact normalizedProjectiveResolutionOfExtraDegeneracy_map_comp_π
     F barTwice raw_projective raw_projective ed ed
 
+private theorem augmentation_map_value (f : resolution.complex ⟶ resolution.complex)
+    (h : f.f 0 ≫ (resolution.π.f 0 : resolution.complex.X 0 ⟶ M) =
+      (resolution.π.f 0 : resolution.complex.X 0 ⟶ M) ≫ twice) :
+    (resolution.π.f 0).hom ((f.f 0).hom unit) = (2 : M) := by
+  let π₀ : resolution.complex.X 0 ⟶ M := resolution.π.f 0
+  have hv := congrArg (fun g : resolution.complex.X 0 ⟶ M => g.hom unit) h
+  have hLeft : (f.f 0 ≫ π₀).hom unit = π₀.hom ((f.f 0).hom unit) :=
+    ModuleCat.comp_apply _ _ _
+  have hRight : (π₀ ≫ twice).hom unit = twice.hom (π₀.hom unit) :=
+    ModuleCat.comp_apply _ _ _
+  exact (hLeft.symm.trans (hv.trans hRight)).trans
+    ((congrArg twice.hom augmentation_unit).trans twice_unit)
 private theorem normalized_value :
     (resolution.π.f 0).hom ((normalizedTwice.f 0).hom unit) = (2 : M) := by
-  have h := congrArg (fun f : resolution.complex ⟶ (ChainComplex.single₀ C).obj P.right => f.f 0)
+  have h₀ := congrArg (fun f : resolution.complex ⟶ (ChainComplex.single₀ C).obj P.right => f.f 0)
     normalized_square
-  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ChainComplex.single₀_map_f_zero] at h
-  have hv := ModuleCat.congr_hom h unit
-  change (resolution.π.f 0).hom ((normalizedTwice.f 0).hom unit) =
-    twice.hom ((resolution.π.f 0).hom unit) at hv
-  rw [augmentation_unit] at hv
-  exact hv.trans twice_unit
+  let π₀ : resolution.complex.X 0 ⟶ M := resolution.π.f 0
+  have h₁ : normalizedTwice.f 0 ≫ resolution.π.f 0 =
+      resolution.π.f 0 ≫ ((ChainComplex.single₀ C).map twice).f 0 :=
+    (HomologicalComplex.comp_f normalizedTwice resolution.π 0).symm.trans
+      (h₀.trans (HomologicalComplex.comp_f resolution.π ((ChainComplex.single₀ C).map twice) 0))
+  have h₂ : ((ChainComplex.single₀ C).map twice).f 0 = twice :=
+    ChainComplex.single₀_map_f_zero twice
+  have h : normalizedTwice.f 0 ≫ π₀ = π₀ ≫ twice :=
+    h₁.trans (congrArg (fun g : M ⟶ M => π₀ ≫ g) h₂)
+  exact augmentation_map_value normalizedTwice h
 private theorem native_lift_value :
     (resolution.π.f 0).hom
         (((ProjectiveResolution.lift twice resolution resolution).f 0).hom unit) = (2 : M) := by
-  have h := ProjectiveResolution.lift_commutes_zero twice resolution resolution
-  have hv := ModuleCat.congr_hom h unit
-  change (resolution.π.f 0).hom
-      (((ProjectiveResolution.lift twice resolution resolution).f 0).hom unit) =
-    twice.hom ((resolution.π.f 0).hom unit) at hv
-  rw [augmentation_unit] at hv
-  exact hv.trans twice_unit
+  exact augmentation_map_value (ProjectiveResolution.lift twice resolution resolution)
+    (ProjectiveResolution.lift_commutes_zero twice resolution resolution)
 
 private def comparisonHomotopy :
     _root_.Homotopy normalizedTwice (ProjectiveResolution.lift twice resolution resolution) :=
@@ -181,8 +208,10 @@ example : (resolution.π.f 0).hom unit = 1 ∧ unit ≠ 0 := by
   refine ⟨augmentation_unit, ?_⟩
   intro h
   have hv := augmentation_unit
-  rw [h, map_zero] at hv
-  exact zero_ne_one hv
+  have hz := (congrArg (resolution.π.f 0).hom h).trans (map_zero (resolution.π.f 0).hom)
+  have hzero := hz.symm.trans hv
+  change (0 : k) = 1 at hzero
+  exact zero_ne_one hzero
 example : (resolution.complex.d 0 0).hom unit = 0 := by
   rw [resolution.complex.shape 0 0 (by decide)]
   rfl
@@ -192,15 +221,18 @@ example : twice.hom (1 : M) = 2 ∧ twice ≠ 𝟙 M := by
   have hv := ConcreteCategory.congr_hom h (1 : M)
   change twice.hom (1 : M) = 1 at hv
   rw [twice_unit] at hv
-  norm_num at hv
+  change (2 : k) = 1 at hv
+  exact (by decide : (2 : k) ≠ 1) hv
 example : normalizedTwice ≫ resolution.π =
     resolution.π ≫ (ChainComplex.single₀ C).map twice := normalized_square
 example : (resolution.π.f 0).hom ((normalizedTwice.f 0).hom unit) = 2 := normalized_value
 example : (normalizedTwice.f 0).hom unit ≠ 0 := by
   intro h
   have hv := normalized_value
-  rw [h, map_zero] at hv
-  norm_num at hv
+  have hz := (congrArg (resolution.π.f 0).hom h).trans (map_zero (resolution.π.f 0).hom)
+  have hzero := hz.symm.trans hv
+  change (0 : k) = 2 at hzero
+  exact (by decide : (0 : k) ≠ 2) hzero
 example : (resolution.π.f 0).hom
     (((ProjectiveResolution.lift twice resolution resolution).f 0).hom unit) = 2 :=
   native_lift_value

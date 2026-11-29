@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.AlgebraicTopology.SimplicialObject.NormalizedResolutionDerivedDiagram
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.CategoryTheory.SingleObj
 public import Mathlib.Data.ZMod.Basic
@@ -41,9 +42,10 @@ private abbrev C := ModuleCat.{0} ℤ
 private abbrev Z : C := ModuleCat.of ℤ ℤ
 private abbrev Q : C := ModuleCat.of ℤ (ZMod 6)
 private abbrev J := SingleObj ℤ
+private instance : Category J := SingleObj.category ℤ
 private abbrev j₀ : J := SingleObj.star ℤ
 
-private def integerAction : J ⥤ C where
+private abbrev integerAction : J ⥤ C where
   obj _ := Z
   map m := ModuleCat.ofHom (m • LinearMap.id)
   map_id _ := by
@@ -65,7 +67,7 @@ private abbrev Y := P.obj j₀
 private lemma raw_projective (j : J) (n : ℕ) :
     Projective ((P.obj j).left.obj (op (SimplexCategory.mk n))) := by
   change Projective Z
-  exact ModuleCat.projective_of_free (Basis.singleton Unit ℤ)
+  exact ModuleCat.projective_of_free (Module.Basis.singleton Unit ℤ)
 
 private def ed (j : J) : SimplicialObject.Augmented.ExtraDegeneracy
     (NormalizedAugmentation.mapped (𝟭 C) (P.obj j)) :=
@@ -81,16 +83,16 @@ private abbrev H : C ⥤ C := tensorLeft Q
 private abbrev K := (H.mapHomologicalComplex (ComplexShape.down ℕ)).obj N
 
 private def normalOne : N.X 0 :=
-  ((DoldKan.PInftyToNormalizedMooreComplex Y.left).f 0).hom (1 : A.X 0)
+  ((DoldKan.PInftyToNormalizedMooreComplex Y.left).f 0).hom (1 : Z)
 
 private lemma inclusion_one : ((inclusionOfMooreComplexMap Y.left).f 0).hom normalOne =
-    (1 : A.X 0) := by
+    (1 : Z) := by
   have h := congrArg (fun f : A ⟶ A => f.f 0)
     (DoldKan.PInftyToNormalizedMooreComplex_comp_inclusionOfMooreComplexMap Y.left)
   have h' : (DoldKan.PInftyToNormalizedMooreComplex Y.left).f 0 ≫
       (inclusionOfMooreComplexMap Y.left).f 0 = 𝟙 (A.X 0) := by
-    simpa only [HomologicalComplex.comp_f, DoldKan.PInfty_f_0] using h
-  exact ConcreteCategory.congr_hom h' (1 : A.X 0)
+    simpa only [HomologicalComplex.comp_f, DoldKan.PInfty_f_0] using! h
+  exact ConcreteCategory.congr_hom h' (1 : Z)
 
 private lemma augmentation_one : (R.π.f 0).hom normalOne = (1 : Z) := by
   dsimp only [R, SimplicialObject.Augmented.normalizedProjectiveResolutionOfExtraDegeneracy,
@@ -143,7 +145,8 @@ private lemma class_zero : classOf (0 : Q) = 0 := by
   simp only [classOf, zero_tmul, map_zero]
 
 private lemma simplicial_scalar (m : ℤ) : (P.map (m : j₀ ⟶ j₀)).left = m • 𝟙 Y.left := by
-  ext i
+  apply NatTrans.ext
+  funext i
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x

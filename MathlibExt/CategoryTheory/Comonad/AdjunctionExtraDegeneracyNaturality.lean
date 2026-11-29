@@ -89,7 +89,11 @@ theorem resolutionExtraDegeneracy_section_naturality {M N : C} (f : M ⟶ N) :
       φ.left.app Δ
   calc
     _ = ((resolutionExtraDegeneracy adj M).s' ≫ φ.left.app (op ⦋0⦌)) ≫
-        (mappedResolutionBar adj N).left.map d := by rw [← Category.assoc, ← hs]
+        (mappedResolutionBar adj N).left.map d := by
+      have hComp := congrArg
+        (fun k : U.obj M ⟶ (mappedResolutionBar adj N).left.obj (op ⦋0⦌) =>
+          k ≫ (mappedResolutionBar adj N).left.map d) hs.symm
+      simpa only [φ, Category.assoc] using! hComp
     _ = (resolutionExtraDegeneracy adj M).s' ≫
         ((mappedResolutionBar adj M).left.map d ≫ φ.left.app Δ) := by
       rw [Category.assoc, ← hn]
@@ -106,6 +110,7 @@ theorem resolutionSectionProjector_naturality {M N : C} (f : M ⟶ N) :
     (mappedResolutionBarMap adj f).left ≫ resolutionSectionProjector adj N =
       resolutionSectionProjector adj M ≫ (mappedResolutionBarMap adj f).left := by
   have hw := (mappedResolutionBarMap adj f).w
+  simp only [Functor.id_map] at hw
   change (mappedResolutionBarMap adj f).left ≫
       ((mappedResolutionBar adj N).hom ≫ (resolutionExtraDegeneracy adj N).section_) = _
   rw [← Category.assoc, hw, Category.assoc]
