@@ -14,7 +14,10 @@ is the reduction modulo $\mathfrak{m}_E$ of $\det(1 - \rho(s) T) \in \mathcal{O}
 $p$, so are $\tilde\rho$ and $\varphi$, and $P_{\varphi,p}(T)$ is the reduction of $P_{\rho,p}(T)$, with the notation of
 [Semisimple Galois representations with the same Frobenius polynomials](../semisimple-galois-representations-with-equal-frobenius-polynomials.md).
 
-This is the step of §6.12 of Deligne–Serre from $\rho_\lambda$ to $\varphi$. The kernel of
+This is the step of §6.12 of Deligne–Serre from $\rho_\lambda$ to $\varphi$. The
+[semisimplification with the same characteristic polynomials](semisimplification-with-the-same-characteristic-polynomials.md)
+gives $\varphi$; Mathlib's `Matrix.charpoly_map` gives the characteristic polynomial of a reduced matrix as the
+reduction of the characteristic polynomial. The kernel of
 $\mathrm{GL}_n(\mathcal{O}_E) \to \mathrm{GL}_n(k_E)$ is open, so $\tilde\rho$ is continuous with finite image, and so is
 $\varphi$, on which $G$ acts through the same finite quotient. The characteristic polynomial of $\tilde\rho(s)$ is the
 reduction of that of $\rho(s)$, and in a basis adapted to a composition series $\tilde\rho(s)$ is block upper triangular
@@ -27,7 +30,7 @@ inertia group that acts trivially through $\rho$ acts trivially on $k_E^n$ and s
 
 ## Proof depends on
 
-This node has no prerequisites.
+- [Semisimplification with the same characteristic polynomials](semisimplification-with-the-same-characteristic-polynomials.md), for $\varphi$ and its characteristic polynomials
 
 ## Sources
 
