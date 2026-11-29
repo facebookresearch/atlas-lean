@@ -11,7 +11,7 @@
 
 ## Subtopics
 
-Term scoring by BM25, the precision, recall and discounted cumulative gain of a ranking at a cutoff, and the probability ranking principle for expected precision are formalised in the topics below.
+The topics below treat term scoring by BM25, the precision, recall and discounted cumulative gain of a ranking at a cutoff, and the probability ranking principle for expected precision.
 
 - [BM25 term scoring](bm25-term-scoring/README.md)
 - [Discounted cumulative gain at a cutoff](discounted-cumulative-gain-at-a-cutoff/README.md)

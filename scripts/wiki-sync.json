@@ -25934,7 +25934,7 @@
 "Cslib.InformationRetrieval.card_postings_inter_le": "d8c1bd109e8f3320",
 "Cslib.InformationRetrieval.card_postings_union_le": "185204a9538f9a9b",
 "Cslib.InformationRetrieval.dcgAt": "90aba019c7b2b5f4",
-"Cslib.InformationRetrieval.dcgAt_le_idealDCGAt": "f6f51ac7c0215c41",
+"Cslib.InformationRetrieval.dcgAt_le_idealDCGAt": "83ebad85f6c5c039",
 "Cslib.InformationRetrieval.docsWith": "3bceb08ab76865c1",
 "Cslib.InformationRetrieval.evalIndex_buildIndex_eq_evalSet": "29a53071350b22dc",
 "Cslib.InformationRetrieval.exists_sortedPerm": "f5915ad1559908fd",
