@@ -56,7 +56,7 @@ example :
   constructor
   · rw [LinearMap.coe_detUnitOfBijectiveQuotientBaseChange, hd]
   · rw [LinearMap.coe_detUnitOfBijectiveQuotientBaseChange, hd]
-    norm_num
+    decide
 
 example :
     Units.map (Ideal.Quotient.mk (IsLocalRing.maximalIdeal R)).toMonoidHom

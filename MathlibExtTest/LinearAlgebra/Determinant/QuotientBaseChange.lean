@@ -66,7 +66,7 @@ example :
     ext i
     fin_cases i <;> norm_num [diagonal, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
   rw [h]
-  apply (Ideal.Quotient.eq _).mpr
+  apply (Ideal.Quotient.eq (I := I.map (algebraMap ℤ S))).mpr
   have h2 : (2 : S) ∈ I.map (algebraMap ℤ S) :=
     Ideal.mem_map_of_mem _ (Ideal.subset_span (by simp [I]))
   convert h2 using 1
@@ -87,11 +87,14 @@ example : diagonal.quotientBaseChange I ≠ LinearMap.id := by
       apply Ideal.span_le.mpr
       intro x hx
       rcases Set.mem_singleton_iff.mp hx with rfl
-      norm_num [RingHom.mem_ker]
+      apply RingHom.mem_ker.mpr
+      change (2 : ZMod 2) = 0
+      decide
     have hm : (algebraMap ℤ (ZMod 2)) (1 : ℤ) = 0 :=
       RingHom.mem_ker.mp (hle h1)
-    norm_num at hm
-  letI : Nontrivial Base := Ideal.Quotient.nontrivial_iff.mpr hI
+    rw [map_one] at hm
+    exact (show (1 : ZMod 2) ≠ 0 by decide) hm
+  let : Nontrivial Base := Ideal.Quotient.nontrivial_iff.mpr hI
   intro h
   have hd := quotient_det
   rw [h, LinearMap.det_id] at hd
@@ -117,7 +120,9 @@ private theorem modulusThree_le_ker :
   apply Ideal.span_le.mpr
   intro x hx
   rcases Set.mem_singleton_iff.mp hx with rfl
-  norm_num [RingHom.mem_ker]
+  apply RingHom.mem_ker.mpr
+  change (3 : ZMod 3) = 0
+  decide
 
 private theorem residueThree_neg_one_ne_one :
     (Ideal.Quotient.mk modulusThree (-1 : ℤ) : BaseThree) ≠ 1 := by
@@ -125,9 +130,10 @@ private theorem residueThree_neg_one_ne_one :
   have heq : Ideal.Quotient.mk modulusThree (-1 : ℤ) =
       Ideal.Quotient.mk modulusThree (1 : ℤ) := by
     simpa only [map_one] using h
-  have hmem := (Ideal.Quotient.eq modulusThree).mp heq
+  have hmem := (Ideal.Quotient.eq (I := modulusThree)).mp heq
   have hkill := RingHom.mem_ker.mp (modulusThree_le_ker hmem)
-  norm_num at hkill
+  rw [map_sub, map_neg, map_one] at hkill
+  exact (show ((-1 : ZMod 3) - 1) ≠ 0 by decide) hkill
 
 example :
     swapIntegral.quotientBaseChange modulusThree

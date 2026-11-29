@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.LinearAlgebra.Charpoly.Lmul
 public import MathlibExt.LinearAlgebra.Charpoly.Tower
+public import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.FieldTheory.Minpoly.Finite
 import Mathlib.FieldTheory.Minpoly.Field
