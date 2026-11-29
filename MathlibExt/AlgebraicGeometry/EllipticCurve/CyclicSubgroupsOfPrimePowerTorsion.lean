@@ -16,10 +16,10 @@ public import MathlibExt.GroupTheory.CyclicAddSubgroupCount
 # Cyclic subgroups of prime-power order on an elliptic curve
 
 Let `W` be an elliptic curve over a field `F`, let `K` be an algebraically closed field over `F`
-and let `ℓ` be a prime with `ℓ ≠ 0` in `K`. For `m ≥ 1`, the group `W(K)` has exactly
-`ψ(ℓ^m) = ℓ^m + ℓ^(m-1)` cyclic subgroups of order `ℓ^m`
-(`WeierstrassCurve.natCard_isAddCyclic_addSubgroup_eq_dedekindPsi`), where `ψ` is the Dedekind psi
-function.
+and let `ℓ` be a prime with `ℓ ≠ 0` in `K`. For `m ≥ 1`, the group `W(K)` has exactly `ψ(ℓ^m)`
+cyclic subgroups of order `ℓ^m` (`WeierstrassCurve.natCard_isAddCyclic_addSubgroup_eq_dedekindPsi`),
+where `ψ` is the Dedekind psi function; separately, `ψ(ℓ^m) = ℓ^m + ℓ^(m-1)`
+(`ArithmeticFunction.dedekindPsi_prime_pow`).
 
 The count is group theory, from two general statements in
 `MathlibExt.GroupTheory.CyclicAddSubgroupCount`: the number of cyclic subgroups of order `n`, times
@@ -68,8 +68,8 @@ private theorem natCard_addOrderOf_eq_prime_pow {ℓ : ℕ} (hℓ : ℓ.Prime) (
 
 /-- **Cyclic subgroups of prime-power order.** Let `W` be an elliptic curve over a field `F`, `K`
 an algebraically closed field over `F`, `ℓ` a prime with `ℓ ≠ 0` in `K`, and `m ≥ 1`. The number
-of cyclic subgroups of order `ℓ^m` of the group `W(K)` of `K`-points of `W` is the value
-`ψ(ℓ^m) = ℓ^m + ℓ^(m-1)` of the Dedekind psi function (`ArithmeticFunction.dedekindPsi`). -/
+of cyclic subgroups of order `ℓ^m` of the group `W(K)` of `K`-points of `W` is
+`ArithmeticFunction.dedekindPsi (ℓ ^ m)`. -/
 theorem natCard_isAddCyclic_addSubgroup_eq_dedekindPsi {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓK : (ℓ : K) ≠ 0)
     {m : ℕ} (hm : 0 < m) :
     Nat.card {H : AddSubgroup (Affine.baseChange W K).Point //
