@@ -8,10 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Data.Int.ModEq
 public import Mathlib.Data.Nat.Prime.Basic
 public import Mathlib.Data.Rat.Floor
 
-import Mathlib.Data.Int.ModEq
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -49,6 +49,14 @@ Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and
 *Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
 Section 2.2 (definition of `[p^k](x)`). -/
 def basePDigit (p : ℕ) (x : ℚ) (k : ℤ) : ℤ := ⌊x / (p : ℚ) ^ k⌋ % p
+
+/-- **Equality of base-$p$ digits by floor congruence.** For $p \in \mathbb N$, $x,y \in \mathbb Q$
+ and $j,k \in \mathbb Z$, $[p^{-j}](x) = [p^{-k}](y)$ if and only if
+ $\lfloor xp^j \rfloor \equiv \lfloor yp^k \rfloor \pmod p$. -/
+public theorem basePDigit_neg_eq_iff (p : ℕ) (x y : ℚ) (j k : ℤ) :
+    basePDigit p x (-j) = basePDigit p y (-k) ↔
+      ⌊x * (p : ℚ) ^ j⌋ ≡ ⌊y * (p : ℚ) ^ k⌋ [ZMOD p] := by
+  simp only [basePDigit, zpow_neg, div_inv_eq_mul, Int.ModEq]
 
 /-- **The ratio $\tau = (p + 1)/d$.** For natural numbers $p$ and $d$, $\tau$ is the rational
 number $(p + 1)/d$, which is $0$ when $d = 0$.
@@ -89,10 +97,8 @@ public theorem basePDigit_towerTau_neg_one_eq_zero_iff (p d : ℕ) [Fact p.Prime
       simp only [x, k, towerTau, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
       field_simp [Nat.cast_ne_zero.mpr hdPos.ne']
   rw [← Int.cast_natCast k] at hstep
-  change basePDigit p x (-1) = basePDigit p x 0 ↔ p ∣ i
-  simp only [basePDigit, zpow_neg_one, div_inv_eq_mul, zpow_zero, div_one, hstep,
-    Int.floor_add_intCast]
-  change (⌊x⌋ + (k : ℤ) ≡ ⌊x⌋ [ZMOD (p : ℤ)]) ↔ p ∣ i
+  change basePDigit p x (-(1 : ℤ)) = basePDigit p x (-(0 : ℤ)) ↔ p ∣ i
+  rw [basePDigit_neg_eq_iff, zpow_one, zpow_zero, mul_one, hstep, Int.floor_add_intCast]
   rw [Int.modEq_comm, Int.modEq_iff_dvd, add_sub_cancel_left, Int.natCast_dvd_natCast]
   have hnext : ¬ p ∣ p + 1 := by
     rw [← Nat.dvd_add_iff_right (dvd_refl p), Nat.dvd_one]
@@ -115,7 +121,8 @@ public theorem basePDigit_div_periodic_one (p d : ℕ) [Fact p.Prime] (hd : d �
     basePDigit p ((m : ℚ) / d) (-(k + 1)) = basePDigit p ((m : ℚ) / d) (-k) := by
   have _ := hm -- The source requires positivity, although the digit calculation does not.
   obtain ⟨n, rfl⟩ : ∃ n : ℕ, k = (n : ℤ) + 1 := ⟨(k - 1).toNat, by omega⟩
-  simp only [basePDigit, zpow_neg, div_inv_eq_mul, ← Int.natCast_succ, zpow_natCast]
+  rw [basePDigit_neg_eq_iff]
+  simp only [← Int.natCast_succ, zpow_natCast]
   have hp : p.Prime := Fact.out
   have hd₀ : (d : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr
     (ne_zero_of_dvd_ne_zero (Nat.sub_pos_of_lt hp.one_lt).ne' hd)
@@ -135,6 +142,7 @@ public theorem basePDigit_div_periodic_one (p d : ℕ) [Fact p.Prime] (hd : d �
       _ = _ := by
         rw [hmul, pow_succ _ n]
         simp only [Nat.cast_mul, Nat.cast_pow, mul_assoc]
+  unfold Int.ModEq
   rw [hstep, Int.floor_add_natCast, Nat.cast_mul, Int.add_mul_emod_self_right]
 
 end
