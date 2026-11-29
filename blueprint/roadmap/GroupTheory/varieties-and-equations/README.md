@@ -6,7 +6,6 @@ Groups defined by laws and quasi-identities: varieties, relatively free groups, 
 - [Automorphisms of categories of relatively free groups](automorphisms-of-categories-of-relatively-free-g/README.md)
 - [Axiomatizable classes of groups](axiomatizable-classes-of-groups/README.md)
 - [Bases of identities and quasi-identities](bases-of-identities-and-quasi-identities/README.md)
-- [Elementary theories of groups and varieties](elementary-theories-of-groups-and-varieties/README.md)
 - [Elementary theory of torsion-free hyperbolic groups](elementary-theory-of-torsion-free-hyperbolic-gro/README.md)
 - [Equationally Noetherian groups](equationally-noetherian-groups/README.md)
 - [Equations over free groups](equations-over-free-groups/README.md)
