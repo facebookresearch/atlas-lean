@@ -11,7 +11,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 public import MathlibExt.InformationTheory.ConditionalMutualInformation
 public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
-import all Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+import MathlibExt.InformationTheory.HammingBallVolume
 
 /-!
 # Finite information measures: agreement with Mathlib and extremal values
@@ -58,9 +58,13 @@ with Mathlib objects and the extremal values of entropy.
   information equals the entropy of the second marginal minus the conditional
   entropy, where the conditional entropy conditions on the first coordinate.
   It holds for every finite joint law.
-* `finiteMutualInformation_nonneg`: finite mutual information is nonnegative.
-  It holds for every law of a pair, with no finiteness hypothesis on the
-  two types.
+* `finiteMutualInformation_nonneg`: the real projection of mutual information
+  is nonnegative. It holds for every law of a pair, with no finiteness
+  hypothesis on the two types. This is a statement about the real projection,
+  not by itself a finiteness assertion about the extended value. When the
+  extended mutual information is finite, the real projection is the mutual
+  information in bits. When the extended mutual information is infinite, the
+  real projection is zero.
 
 ## Results proved elsewhere
 
@@ -79,7 +83,7 @@ the two kernel forms carry a Markov hypothesis or a Markov kernel, while
 inequality is `pinsker_pmf`. Nats crosswalks are
 `shannonEntropyNats_eq_mul_log_two`, `shannonEntropy_mul_log_two` and
 `mutualInfo_eq_finiteMutualInformation`. The binary symmetric channel value
-is `bsc_finiteMutualInformation_uniform`. Data processing and Pinsker are
+with uniform input is `bsc_finiteMutualInformation_uniform`. Data processing and Pinsker are
 cited here, not re-proved. KL divergence is measured in nats on the
 measures, entropy and mutual information in bits, and the Pinsker right
 side in the extended nonnegative reals.
@@ -104,8 +108,9 @@ open scoped ENNReal
 
 private theorem qaryEntropy_eq_mul_log_add_binEntropy (q : ℕ) (p : ℝ) :
     Real.qaryEntropy q p = p * Real.log ((q : ℝ) - 1) + Real.binEntropy p := by
-  unfold Real.qaryEntropy
-  push_cast
+  rw [MathlibExt.InformationTheory.HammingBallVolume.qaryEntropy_eq,
+    Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub]
+  simp only [Real.negMulLog_def]
   ring
 
 /-- **Entropy of a law on two outcomes.** For a probability mass function $r$ on `Bool`, the
@@ -377,8 +382,10 @@ theorem finiteMutualInformation_eq_sub_finiteConditionalEntropy {α β : Type*} 
   have h := shannonEntropy_eq_add_finiteConditionalEntropy p
   linarith
 
-/-- **Mutual information is nonnegative.** For a law `p` of a pair, the mutual information
-of `p` is at least `0`, in bits. -/
+/-- **The real projection of mutual information is nonnegative.** For a law `p` of a pair,
+the value `finiteMutualInformation p` is at least `0`. This value is the `toReal` projection
+of the extended mutual information: it is the mutual information in bits when the extended
+value is finite, and it is `0` when the extended value is infinite. -/
 theorem finiteMutualInformation_nonneg {α β : Type*} (p : PMF (α × β)) :
     0 ≤ finiteMutualInformation p := by
   unfold finiteMutualInformation

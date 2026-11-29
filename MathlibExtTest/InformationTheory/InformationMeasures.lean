@@ -79,7 +79,7 @@ theorem fair_entropy_uniform : shannonEntropy fair = 1 := by
   rw [logb_two_card_bool] at hU
   exact hU
 
-/-- Fair coin nats value is log two not one. -/
+/-- Fair coin binary entropy in nats is log two. -/
 theorem fair_nats_value : Real.binEntropy (fair true).toReal = Real.log 2 := by
   rw [fair_toReal, show (1 / 2 : ℝ) = 2⁻¹ by norm_num, Real.binEntropy_two_inv]
 
@@ -310,7 +310,7 @@ theorem entropy_bound_restate {α : Type*} [Fintype α] (p : PMF α) :
     shannonEntropy p ≤ Real.logb 2 (Fintype.card α) :=
   shannonEntropy_le_logb_card p
 
-/-- Binary symmetric channel output marginal is uniform. -/
+/-- With uniform input, binary symmetric channel output marginal is uniform. -/
 theorem bsc_snd_marginal {δ : ℝ≥0∞} (hδ : δ ≤ 1) :
     (bscJoint δ hδ (PMF.uniformFintype (Fin 2))).map Prod.snd =
       PMF.uniformFintype (Fin 2) := by
@@ -330,7 +330,7 @@ theorem bsc_snd_marginal {δ : ℝ≥0∞} (hδ : δ ≤ 1) :
     simp
     rw [← mul_add, add_comm δ (1 - δ), tsub_add_cancel_of_le hδ, mul_one]
 
-/-- Divergence to product marginals for the symmetric channel. -/
+/-- Divergence to product marginals for the symmetric channel with uniform input. -/
 theorem bsc_klDiv_toReal {δ : ℝ≥0∞} (hδ : δ ≤ 1) :
     (klDiv (bscJoint δ hδ (PMF.uniformFintype (Fin 2))).toMeasure
       (((bscJoint δ hδ (PMF.uniformFintype (Fin 2))).map Prod.fst).toMeasure.prod
@@ -344,7 +344,7 @@ theorem bsc_klDiv_toReal {δ : ℝ≥0∞} (hδ : δ ≤ 1) :
   simp only [sub_mul, one_mul, div_mul_cancel₀ _ log_two_ne_zero] at h2
   exact h2.symm
 
-/-- Noiseless divergence to product is log two in nats. -/
+/-- Noiseless divergence to product with uniform input is log two in nats. -/
 theorem bsc_noiseless_klDiv_toReal (hδ : (0 : ℝ≥0∞) ≤ 1) :
     (klDiv (bscJoint 0 hδ (PMF.uniformFintype (Fin 2))).toMeasure
       (((bscJoint 0 hδ (PMF.uniformFintype (Fin 2))).map Prod.fst).toMeasure.prod
@@ -354,14 +354,14 @@ theorem bsc_noiseless_klDiv_toReal (hδ : (0 : ℝ≥0∞) ≤ 1) :
   rw [hMain]
   simp
 
-/-- Noiseless symmetric channel mutual information is one bit. -/
+/-- Noiseless symmetric channel mutual information with uniform input is one bit. -/
 theorem bsc_noiseless_mi (hδ : (0 : ℝ≥0∞) ≤ 1) :
     finiteMutualInformation (bscJoint 0 hδ (PMF.uniformFintype (Fin 2))) = 1 := by
   have hMI := bsc_finiteMutualInformation_uniform hδ
   rw [hMI]
   simp
 
-/-- Symmetric channel conditional entropy in bits. -/
+/-- Symmetric channel conditional entropy in bits with uniform input. -/
 theorem bsc_condEntropy {δ : ℝ≥0∞} (hδ : δ ≤ 1) :
     finiteConditionalEntropy (bscJoint δ hδ (PMF.uniformFintype (Fin 2))) =
       Real.binEntropy δ.toReal / Real.log 2 := by
@@ -383,7 +383,7 @@ theorem bsc_condEntropy {δ : ℝ≥0∞} (hδ : δ ≤ 1) :
   simp only [sub_sub_cancel] at h4
   exact h4.symm
 
-/-- Symmetric channel conditional entropy at one half is one. -/
+/-- Symmetric channel conditional entropy at one half with uniform input is one. -/
 theorem bsc_condEntropy_half (hδ : (1 / 2 : ℝ≥0∞) ≤ 1) :
     finiteConditionalEntropy
         (bscJoint (1 / 2 : ℝ≥0∞) hδ (PMF.uniformFintype (Fin 2))) = 1 := by
