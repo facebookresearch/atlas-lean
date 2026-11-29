@@ -116,7 +116,53 @@ theorem activeDomain_repeated : activeDomain twoFacts repeated = {1, 2, 3, 4, 7}
 
 /-- The finite answer set, computed over the active domain. -/
 theorem answersFin_repeated : answersFin twoFacts repeated = {[1, 1, 7], [3, 3, 7]} := by
-  decide
+  have hvo : repeated.varOrder = [0, 1] := by decide
+  have hidx0 : ([0, 1] : List ℕ).idxOf? 0 = some 0 := by decide
+  have hidx1 : ([0, 1] : List ℕ).idxOf? 1 = some 1 := by decide
+  have hbody : repeated.body = [(0, [.var 0, .var 1])] := rfl
+  have h2f : twoFacts 0 = {[1, 2], [3, 4]} := by decide
+  have hrec1 : repeated.reconstruct [1] = [1, 1, 7] := by decide
+  have hrec3 : repeated.reconstruct [3] = [3, 3, 7] := by decide
+  have hadom12 : ∀ x ∈ ([1, 2] : List ℕ), x ∈ activeDomain twoFacts repeated := by
+    intro x hx
+    simp at hx
+    rcases hx with rfl | rfl <;> decide
+  have hadom34 : ∀ x ∈ ([3, 4] : List ℕ), x ∈ activeDomain twoFacts repeated := by
+    intro x hx
+    simp at hx
+    rcases hx with rfl | rfl <;> decide
+  ext l
+  simp only [answersFin, headVals, satisfyingTuples, Finset.mem_image, Finset.mem_filter,
+    mem_tuples, Finset.mem_insert, Finset.mem_singleton]
+  constructor
+  · rintro ⟨hv, hmem, hrec⟩
+    obtain ⟨w, hsatmem, hmap⟩ := hmem
+    obtain ⟨⟨-, -⟩, hsat⟩ := hsatmem
+    rw [hvo] at hsat hmap
+    rw [headOrder_repeated] at hmap
+    simp only [Satisfies] at hsat
+    rw [hbody] at hsat
+    have he0 : extend [0, 1] w 0 0 = w.getD 0 0 := by simp only [extend, hidx0]
+    have he1 : extend [0, 1] w 0 1 = w.getD 1 0 := by simp only [extend, hidx1]
+    have h : [extend [0, 1] w 0 0, extend [0, 1] w 0 1] ∈ twoFacts 0 :=
+      hsat (0, [.var 0, .var 1]) (by simp)
+    rw [he0, he1, h2f, Finset.mem_insert, Finset.mem_singleton] at h
+    simp only [List.map_cons, List.map_nil] at hmap
+    rw [he0] at hmap
+    rcases h with h | h <;> rw [List.cons_eq_cons] at h
+    · obtain ⟨hg0, -⟩ := h
+      rw [hg0] at hmap
+      subst hmap
+      rw [hrec1] at hrec
+      exact Or.inl hrec.symm
+    · obtain ⟨hg0, -⟩ := h
+      rw [hg0] at hmap
+      subst hmap
+      rw [hrec3] at hrec
+      exact Or.inr hrec.symm
+  · rintro (rfl | rfl)
+    · exact ⟨[1], ⟨[1, 2], ⟨⟨by decide, hadom12⟩, by decide⟩, by decide⟩, hrec1⟩
+    · exact ⟨[3], ⟨[3, 4], ⟨⟨by decide, hadom34⟩, by decide⟩, by decide⟩, hrec3⟩
 
 /-- The answer set of `Q(x, x, 7) :- R(x, y)` on `twoFacts`, read off `coe_answersFin`. -/
 theorem answers_repeated : answers twoFacts repeated = {[1, 1, 7], [3, 3, 7]} := by
@@ -135,10 +181,14 @@ theorem headOrder_swapped : swapped.headOrder = [0, 1] := by
 theorem reconstruct_swapped : swapped.reconstruct [1, 2] = [2, 1, 2] := by
   decide
 
+/-- Extending no variable gives the default, even with surplus values. -/
+theorem extend_nil_surplus : extend [] [7] 0 42 = 0 := by
+  decide
+
 /-- `Q(7) :-`: a constant head and an empty body. -/
 def constHead : Query := ⟨[.const 7], []⟩
 
-/-- A query with an empty body and no head variable is safe. -/
+/-- `Q(7) :-` is safe as this instance: its head mentions no variable. -/
 theorem safe_constHead : constHead.Safe := by
   decide
 
