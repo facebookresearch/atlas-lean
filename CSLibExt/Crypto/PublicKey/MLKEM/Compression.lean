@@ -103,11 +103,17 @@ noncomputable def compressPolynomial {q n : ℕ} [NeZero q] (d : ℕ) (hn : 0 < 
 
 /-- **ML-KEM decompression of a coefficient vector.** For nonzero `q` and natural width `d`,
 decode each entry of the length-`n` vector of residues modulo `2^d`. Return the class modulo
-`X^n + 1` of the polynomial with these coefficients in ascending degree order. At `n = 0` the
-sum is empty and the result is the zero class. See FIPS 203, §2.4.4 and §4.2.1, Eq. (4.8). -/
+`X^n + 1` of the polynomial with these coefficients in ascending degree order. At `n = 0` this
+uses the empty sum. See FIPS 203, §2.4.4 and §4.2.1, Eq. (4.8). -/
 noncomputable def decompressPolynomial {q n : ℕ} [NeZero q] (d : ℕ) (a : Fin n → ZMod (2 ^ d)) :
     AdjoinRoot (X ^ n + 1 : (ZMod q)[X]) :=
   AdjoinRoot.mk _ (∑ i : Fin n, monomial i ((coefficientCompression q d).2 (a i)))
+
+/-- **Decompression of an empty coefficient vector.** For any nonzero modulus `q` and natural
+width `d`, decompressing a length-zero vector gives the zero class modulo `X^0 + 1`. -/
+lemma decompressPolynomial_empty {q : ℕ} [NeZero q] (d : ℕ) (a : Fin 0 → ZMod (2 ^ d)) :
+    decompressPolynomial (q := q) d a = 0 := by
+  simp [decompressPolynomial]
 
 /-- **Compression from a polynomial representative.** For nonzero `q`, `n > 0`, and natural
 width `d`, compressing the class of any representative `f` at index `i : Fin n` compresses
