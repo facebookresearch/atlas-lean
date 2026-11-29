@@ -57,10 +57,9 @@ inductive Pattern (L : Language) where
   | func {n : Nat} (accepts : L.Functions n → Prop) (args : Fin n → Pattern L)
 
 /-- **Schematic instruction-selection tile.** A tile carries a rooted operator pattern (its
-root is not a hole) and a natural-number priority. Its natural-number cost may depend on
-which closed tree matches the pattern. Its instruction template receives that matched tree,
-the optional result temporary (`none` for a statement), and the ordered list of hole
-addresses. Addresses are lists of natural numbers. -/
+root is not a hole), a natural-number priority, and a fixed natural-number cost. Its
+instruction template receives the matched tree, the optional result temporary (`none` for a
+statement), and the ordered list of hole addresses. Addresses are lists of natural numbers. -/
 structure Tile (L : Language) (Instr : Type*) where
   /-- **Root arity.** The number of operands of the root operator. -/
   arity : Nat
@@ -70,8 +69,8 @@ structure Tile (L : Language) (Instr : Type*) where
   operands : Fin arity → Pattern L
   /-- **Tile priority.** A larger number wins the greedy comparison. -/
   priority : Nat
-  /-- **Instance cost.** The natural-number contribution of the tile at a matched tree. -/
-  cost : L.Term Empty → Nat
+  /-- **Tile cost.** The fixed natural-number contribution for each use of the tile. -/
+  cost : Nat
   /-- **Instruction template.** Instantiate with the matched tree, optional result temporary
   and ordered hole addresses. -/
   emit : L.Term Empty → Option (List Nat) → List (List Nat) → List Instr
@@ -100,26 +99,26 @@ inductive Matches : Pattern L → L.Term Empty → List (L.Term Empty) → Prop
 /-- **Pattern of a constructed tile.** Its pattern has the supplied root predicate and operand
 patterns. -/
 @[simp] theorem Tile.pattern_mk {n : Nat} (accepts : L.Functions n → Prop)
-    (ps : Fin n → Pattern L) (p : Nat) (c : L.Term Empty → Nat)
+    (ps : Fin n → Pattern L) (p c : Nat)
     (e : L.Term Empty → Option (List Nat) → List (List Nat) → List Instr) :
     (Tile.mk n accepts ps p c e).pattern = .func accepts ps := by
   simp only [Tile.pattern]
 
 /-- **Priority of a constructed tile.** The priority equals the supplied priority. -/
 @[simp] theorem Tile.priority_mk {n : Nat} (accepts : L.Functions n → Prop)
-    (ps : Fin n → Pattern L) (p : Nat) (c : L.Term Empty → Nat)
+    (ps : Fin n → Pattern L) (p c : Nat)
     (e : L.Term Empty → Option (List Nat) → List (List Nat) → List Instr) :
     (Tile.mk n accepts ps p c e).priority = p := rfl
 
-/-- **Cost of a constructed tile.** Its cost function is the supplied instance cost. -/
+/-- **Cost of a constructed tile.** Its fixed cost is the supplied natural number. -/
 @[simp] theorem Tile.cost_mk {n : Nat} (accepts : L.Functions n → Prop)
-    (ps : Fin n → Pattern L) (p : Nat) (c : L.Term Empty → Nat)
+    (ps : Fin n → Pattern L) (p c : Nat)
     (e : L.Term Empty → Option (List Nat) → List (List Nat) → List Instr) :
     (Tile.mk n accepts ps p c e).cost = c := rfl
 
 /-- **Emission from a constructed tile.** Its emitter is the supplied instruction template. -/
 @[simp] theorem Tile.emit_mk {n : Nat} (accepts : L.Functions n → Prop)
-    (ps : Fin n → Pattern L) (p : Nat) (c : L.Term Empty → Nat)
+    (ps : Fin n → Pattern L) (p c : Nat)
     (e : L.Term Empty → Option (List Nat) → List (List Nat) → List Instr) :
     (Tile.mk n accepts ps p c e).emit = e := rfl
 
