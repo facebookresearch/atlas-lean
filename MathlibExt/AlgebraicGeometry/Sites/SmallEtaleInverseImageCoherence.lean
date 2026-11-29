@@ -67,8 +67,7 @@ theorem smallEtaleBaseChange_comp_id {X Y : Scheme.{u}} (f : X ⟶ Y) :
   change ((smallEtaleBaseChangeCompTo f (𝟙 Y) f (Category.comp_id f).symm).inv.app U).left =
     ((smallEtaleBaseChange f).map ((smallEtaleBaseChangeId Y).hom.app U)).left ≫ 𝟙 _
   apply pullback.hom_ext <;>
-    simp [smallEtaleBaseChangeCompTo, MorphismProperty.Over.pullbackComp,
-      NatIso.ofComponents, MorphismProperty.Over.isoMk,
+    simp [smallEtaleBaseChangeCompTo, id, MorphismProperty.Over.pullbackComp_inv_app_left,
       MorphismProperty.Over.pullback_map_left, smallEtaleBaseChangeId_hom_app_left,
       Category.assoc]
 
@@ -87,8 +86,7 @@ theorem smallEtaleBaseChange_id_comp {X Y : Scheme.{u}} (f : X ⟶ Y) :
   change ((smallEtaleBaseChangeCompTo (𝟙 X) f f (Category.id_comp f).symm).inv.app U).left =
     ((smallEtaleBaseChangeId X).hom.app ((smallEtaleBaseChange f).obj U)).left ≫ 𝟙 _
   apply pullback.hom_ext <;>
-    simp [smallEtaleBaseChangeCompTo, MorphismProperty.Over.pullbackComp,
-      NatIso.ofComponents, MorphismProperty.Over.isoMk,
+    simp [smallEtaleBaseChangeCompTo, id, MorphismProperty.Over.pullbackComp_inv_app_left,
       smallEtaleBaseChangeId_hom_app_left, Category.assoc, pullback.condition]
 
 /-- Base change composition comparisons are associative.
@@ -114,8 +112,8 @@ theorem smallEtaleBaseChange_assoc {X Y Z T : Scheme.{u}}
         ((smallEtaleBaseChangeCompTo (f ≫ g) h (f ≫ g ≫ h)
           (Category.assoc f g h).symm).inv.app U).left
   apply pullback.hom_ext <;>
-    simp [smallEtaleBaseChangeCompTo, smallEtaleBaseChangeComp,
-      MorphismProperty.Over.pullbackComp, NatIso.ofComponents, MorphismProperty.Over.isoMk,
+    simp [smallEtaleBaseChangeCompTo, smallEtaleBaseChangeComp, id,
+      MorphismProperty.Over.pullbackComp_inv_app_left,
       MorphismProperty.Over.pullback_map_left, Category.assoc]
 
 
@@ -231,7 +229,8 @@ theorem smallEtaleDirectImage_comp_id {X Y : Scheme.{u}} (f : X ⟶ Y) :
   funext U
   have h := congrArg (fun e => Q.obj.map ((e.inv.app U.unop).op))
     (smallEtaleBaseChange_comp_id f)
-  simpa [smallEtaleDirectImageCompTo_hom_app_hom_app,
+  simpa [smallEtaleDirectImageCompTo_hom_app_hom_app, ObjectProperty.lift, id,
+    Functor.isoWhiskerLeft, Functor.rightUnitor,
     smallEtaleDirectImageIdIso_hom_app_hom_app,
     smallEtaleDirectImage_obj_map] using h
 
@@ -252,7 +251,8 @@ theorem smallEtaleDirectImage_id_comp {X Y : Scheme.{u}} (f : X ⟶ Y) :
   funext U
   have h := congrArg (fun e => Q.obj.map ((e.inv.app U.unop).op))
     (smallEtaleBaseChange_id_comp f)
-  simpa [smallEtaleDirectImageCompTo_hom_app_hom_app,
+  simpa [smallEtaleDirectImageCompTo_hom_app_hom_app, ObjectProperty.lift, id,
+    Functor.isoWhiskerRight, Functor.leftUnitor,
     smallEtaleDirectImageIdIso_hom_app_hom_app,
     smallEtaleDirectImage, Functor.sheafPushforwardContinuous] using h
 
@@ -280,7 +280,8 @@ theorem smallEtaleDirectImage_assoc {X Y Z T : Scheme.{u}}
   funext U
   have hh := congrArg (fun e => Q.obj.map ((e.hom.app U.unop).op))
     (smallEtaleBaseChange_assoc f g h)
-  simpa [smallEtaleDirectImageCompTo_hom_app_hom_app,
+  simpa [smallEtaleDirectImageCompTo_hom_app_hom_app, ObjectProperty.lift, id,
+    Functor.isoWhiskerLeft, Functor.isoWhiskerRight, Functor.associator,
     smallEtaleDirectImage, Functor.sheafPushforwardContinuous, Functor.map_comp,
     smallEtaleBaseChangeCompTo, smallEtaleBaseChangeComp] using hh
 
