@@ -1,0 +1,27 @@
+# SIR, SEIR and SIS models
+
+The classical deterministic SIR, SEIR and SIS compartmental models and their multigroup, heterogeneous and seasonally forced variants: existence and positivity of solutions, threshold theorems and final-size relations, critical vaccination coverage, and global stability of the disease-free and endemic equilibria through Lyapunov functions.
+
+- [Kermack–McKendrick SIR model](kermack-mckendrick-sir-model/README.md)
+- [Global behaviour of the SIR model](global-behaviour-of-the-sir-model/README.md)
+- [SEIR epidemic model](seir-epidemic-model/README.md)
+- [Global stability of the SEIR model](global-stability-of-the-seir-model/README.md)
+- [SIS epidemic model](sis-epidemic-model/README.md)
+- [SIS model with leaky vaccination](sis-model-with-leaky-vaccination/README.md)
+- [Global stability with nonlinear incidence](global-stability-with-nonlinear-incidence/README.md)
+- [Global stability of multigroup SIR epidemics](global-stability-of-multigroup-sir-epidemics/README.md)
+- [Multigroup SIS epidemic threshold](multigroup-sis-epidemic-threshold/README.md)
+- [Separable heterogeneity in Kermack–McKendrick models](separable-heterogeneity-in-kermack-mckendrick-models/README.md)
+- [Seasonally forced SIRS model](seasonally-forced-sirs-model/README.md)
+- [Heterogeneous SIS dynamics and early warning signs](heterogeneous-sis-dynamics-and-early-warning-signs/README.md)
+- [Integral input-to-state stability of epidemic models](integral-input-to-state-stability-of-epidemic-models/README.md)
+- [Multi-group SAIRS epidemic models](multi-group-sairs-epidemic-models/README.md)
+- [Multigroup Bailey–Dietz vector-borne model](multigroup-bailey-dietz-vector-borne-model/README.md)
+- [Nonautonomous SIQR model with general incidence](nonautonomous-siqr-model-with-general-incidence/README.md)
+- [Periodic solutions of the seasonally forced SIR model](periodic-solutions-of-the-seasonally-forced-sir-model/README.md)
+- [SAIRS model with asymptomatic transmission and vaccination](sairs-model-with-asymptomatic-transmission-and-vaccination/README.md)
+- [SEAIR model with vaccination and reinfection](seair-model-with-vaccination-and-reinfection/README.md)
+- [SIR model with logistic susceptibles and constant vaccination](sir-model-with-logistic-susceptibles-and-constant-vaccination/README.md)
+- [SIR model with saturated incidence and saturated treatment](sir-model-with-saturated-incidence-and-saturated-treatment/README.md)
+- [SIRS model structured by continuous immune status](sirs-model-structured-by-continuous-immune-status/README.md)
+- [SIRS with immune boosting and delays](sirs-with-immune-boosting-and-delays/README.md)

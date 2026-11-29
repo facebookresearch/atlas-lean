@@ -1,5 +1,15 @@
 # Hall π-subgroups
 
+## Hall's theorems for finite soluble groups
+
+- [Existence of Hall π-subgroups](hall-subgroups-exist-in-soluble-groups.md)
+- [Conjugacy of Hall π-subgroups](hall-subgroups-conjugate-in-soluble-groups.md)
+- [Every π-subgroup lies in a Hall π-subgroup](pi-subgroups-lie-in-hall-subgroups-of-soluble-groups.md)
+- [Hall's characterization of soluble groups](soluble-of-hall-subgroups-for-all-prime-sets.md)
+- [Chunikhin's extension theorem for Cπ-groups](extensions-of-cpi-groups-are-cpi.md)
+
+## Definitions and further results
+
 - [π-numbers (Kourovka 18.31)](is-pi-number.md)
 - [π-subgroups](is-pi-subgroup.md)
 - [Hall π-subgroups (Kourovka 18.31)](is-hall-pi-subgroup.md)

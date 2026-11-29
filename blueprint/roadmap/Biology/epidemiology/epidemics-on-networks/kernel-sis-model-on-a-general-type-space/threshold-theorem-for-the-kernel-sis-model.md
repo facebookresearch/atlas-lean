@@ -24,7 +24,7 @@ When $\inf \gamma > 0$ the convergence in items 2–3 is uniform on $\Omega$. In
 
 ## Depends on
 
-- [Spectral bound and reproduction number for infinite-dimensional population structure](../../next-generation-matrix-and-the-basic-reproductio/spectral-bound-and-reproduction-number-for-infinite-dimensional-structure.md)
+- [Spectral bound and reproduction number for infinite-dimensional population structure](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/spectral-bound-and-reproduction-number-for-infinite-dimensional-structure.md)
 
 ## Expansion
 
