@@ -104,7 +104,8 @@ public theorem exists_taylor_remainder_circleIntegral {f : ℂ → ℂ} {Ω : Se
       ∀ r : ℝ, closedBall a r ⊆ Ω → ∀ z ∈ ball a r,
         fₙ z = (2 * π * I)⁻¹ * ∮ ζ in C(a, r), f ζ / ((ζ - a) ^ n * (ζ - z)) := by
   set g := (swap dslope a)^[n] f
-  have hg : DifferentiableOn ℂ g Ω := differentiableOn_iterate_dslope hΩ ha hf.differentiableOn n
+  have hg : DifferentiableOn ℂ g Ω :=
+    differentiableOn_iterate_dslope (hΩ.mem_nhds ha) hf.differentiableOn n
   have hexp (z : ℂ) : f z = ∑ k ∈ Finset.range n, iteratedDeriv k f a / k ! * (z - a) ^ k +
       g z * (z - a) ^ n := by
     simpa only [iterate_dslope_self (hf a ha)] using sum_iterate_dslope_add f a z n
