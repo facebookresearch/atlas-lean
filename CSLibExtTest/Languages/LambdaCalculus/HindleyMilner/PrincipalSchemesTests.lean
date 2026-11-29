@@ -23,9 +23,15 @@ public import CSLibExt.Languages.LambdaCalculus.HindleyMilner.Principality
 * T2: on `{f : α₀}` and `f (λz. z)`, Algorithm W succeeds at every counter above `α₀`, yet no
   substitution restores the context after any answer of W.
 * T3: `λx. x g` has a type under the unchanged context `{g : α₀}`, yet Algorithm W fails on it at
-  counter `0`, below the free type variable `α₀`.
+  counter `0`, which is not above the free type variable `α₀`.
 * T4: the closed term `(λx. x) (λx. x)` has a type and Algorithm W succeeds on it, yet the
   substitution W returns at counter `0` has no inverse on all type variables.
+* T5: in the context `{f : α₀}`, the substitution `α₀ ↦ α₁` is restored by `α₁ ↦ α₀` but not by
+  the identity, and applying the two in the other order does not fix `α₀`; restoring also
+  succeeds when the substitution sends every other type variable to `nat`, so that it is not a
+  renaming.
+* T6: in the context `{g : α₀}`, the variable `g` has the scheme `α₀` but not the scheme
+  `∀α. α`: a free type variable of the context is never generalized.
 -/
 
 set_option autoImplicit false
@@ -229,5 +235,78 @@ theorem no_global_inverse {s : Subst Base} {τ : Ty Base} {n' : ℕ}
   rw [(Term.node.inj hs₃).1] at h0
   simp only [Term.subst] at h0
   cases h0
+
+/-- The substitution sending `α₀` to `α₁` and fixing every other type variable. -/
+def sF : Subst Base := fun x => if x = 0 then Term.var 1 else Term.var x
+
+/-- The substitution sending `α₁` to `α₀` and fixing every other type variable. -/
+def rF : Subst Base := fun x => if x = 1 then Term.var 0 else Term.var x
+
+/-- **T5.** In the context `{f : α₀}`, the substitution `rF` restores the context after `sF`. -/
+theorem restores_ctxF_sF_rF : Restores ctxF sF rF := by
+  intro x hx
+  rw [ftv_ctxF, Finset.mem_singleton] at hx
+  subst hx
+  rfl
+
+/-- **T5, the identity.** The identity substitution does not restore `{f : α₀}` after `sF`. -/
+theorem not_restores_ctxF_sF_var : ¬ Restores ctxF sF Term.var := by
+  intro h
+  have h0 := h 0 (by rw [ftv_ctxF]; exact Finset.mem_singleton_self 0)
+  simp [sF] at h0
+
+/-- **T5, the other order.** Applying `rF` first and then `sF` does not fix the free type
+variable `α₀` of `{f : α₀}`. -/
+theorem not_restores_ctxF_rF_sF : ¬ ∀ x ∈ ctxF.ftv, (rF x).subst sF = Term.var x := by
+  intro h
+  have h0 := h 0 (by rw [ftv_ctxF]; exact Finset.mem_singleton_self 0)
+  simp [rF, sF] at h0
+
+/-- The substitution sending `α₀` to `α₁` and every other type variable to `nat`. -/
+def sFnat : Subst Base := fun x => if x = 0 then Term.var 1 else const .nat
+
+/-- **T5, a substitution that is not a renaming.** `rF` restores `{f : α₀}` after `sFnat`,
+which sends every type variable other than `α₀` to `nat`. -/
+theorem restores_ctxF_sFnat_rF : Restores ctxF sFnat rF := by
+  intro x hx
+  rw [ftv_ctxF, Finset.mem_singleton] at hx
+  subst hx
+  rfl
+
+/-- **T5, a substitution that is not a renaming, the identity.** The identity substitution does
+not restore `{f : α₀}` after `sFnat`. -/
+theorem not_restores_ctxF_sFnat_var : ¬ Restores ctxF sFnat Term.var := by
+  intro h
+  have h0 := h 0 (by rw [ftv_ctxF]; exact Finset.mem_singleton_self 0)
+  simp [sFnat] at h0
+
+/-- The only free type variable of `{g : α₀}` is `α₀`. -/
+private theorem ftv_ctxG : ctxG.ftv = {0} := by
+  simp [ctxG, Ctx.ftv, Ctx.visibleVars, Ctx.lookup, vars_toScheme, Term.vars]
+
+/-- `g` has the type `α₀` in the context `{g : α₀}`. -/
+private theorem hasType_ctxG_g : HasType ctxG (.var "g") (Term.var 0) := by
+  have h := HasType.var (Γ := ctxG) (x := "g") (σ := toScheme (Term.var 0)) (fun _ => Term.var 0)
+    (by simp [ctxG, Ctx.lookup])
+  rwa [inst_toScheme] at h
+
+/-- **T6.** In the context `{g : α₀}`, the variable `g` has the scheme `α₀`: the free type
+variable `α₀` of the context stays free in the generalization of its type. -/
+theorem hasScheme_ctxG_g : HasScheme ctxG (.var "g") (toScheme (Term.var 0)) := by
+  refine ⟨Term.var 0, hasType_ctxG_g, fun ts => ⟨ts, ?_⟩, ?_⟩
+  · rw [inst_gen, inst_toScheme]
+    simp [ftv_ctxG]
+  · rw [vars_gen, vars_toScheme]
+    exact Finset.filter_subset _ _
+
+/-- **T6, no generalization.** In the context `{g : α₀}`, the variable `g` does not have the
+scheme `∀α. α`, since `α₀` is free in the context. -/
+theorem not_hasScheme_ctxG_g_gen : ¬ HasScheme ctxG (.var "g") (gen [] (Term.var 0)) := by
+  rintro ⟨τ, hτ, -, hvars⟩
+  obtain ⟨σ, ts, hx, rfl⟩ := hasType_var_iff.mp hτ
+  simp only [ctxG, Ctx.lookup, ite_true, Option.some.injEq] at hx
+  subst hx
+  rw [inst_toScheme, vars_gen, vars_gen, ftv_ctxG, ftv_nil] at hvars
+  simp [Term.vars] at hvars
 
 end CSLibExtTest.Languages.LambdaCalculus.HindleyMilner.PrincipalSchemes
