@@ -33,7 +33,7 @@ integral matrices `β` with `det β = p` and `β ≡ (1 *; 0 p) (mod N)`. Follow
   pp. 126–128.
 -/
 
-public section
+@[expose] public section
 
 set_option autoImplicit false
 
