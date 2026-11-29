@@ -15,12 +15,7 @@ import Mathlib.Data.Finset.Card
 import Mathlib.Data.Multiset.MapFold
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import MathlibExt.Combinatorics.BridgeTorchParityInterpolation
-import MathlibExt.Combinatorics.BridgeTorchReturnInequality
-import MathlibExt.Combinatorics.BridgeTorchThreeInitialValues
-import MathlibExt.Combinatorics.BridgeTorchThreeUpperBound
-import MathlibExt.Combinatorics.BridgeTorchWeights
+import Mathlib.Algebra.BigOperators.Group.List.Basic
 
 /-! # Schedules with single-person returns give admissible bags
 
@@ -34,18 +29,8 @@ Statements from Thang Pang Ern and Gerard Sayson, "Some Generalizations of the
 Bridge and Torch Problem", *Journal of Integer Sequences* 29 (2026),
 Article 26.5.6 (<https://cs.uwaterloo.ca/journals/JIS/VOL29/Ern/ern6.html>).
 
-The schedule model is the one of the paper (Theorem 1 proof, Section 3): the
-people are `1, …, n`, person `i` has crossing time `i`, crossings alternate
-between forward moves (left to right) and returns (right to left) starting with
-a forward move, every crossing carries between `1` and `c` people who are on
-the torch's side, a crossing costs the largest crossing time among its people,
-and a schedule ends when everyone is on the right bank with the torch.
-`bridgeTime c n` is the optimal total time (`T(n) = bridgeTime 2 n`,
-`T₃(n) = bridgeTime 3 n`). The model and the capacity-2 and capacity-3 records
-were checked against the arXiv version (arXiv:2608.05190v1) of the paper; the
-admissible bags of Section 3.3 and the star model of Section 5 are taken from
-the journal version (JIS TeX source `ern6.tex`), which is the only version that
-states them.
+This module formalizes Section 3.2: admissible bags are Definition 13 and the proved statement
+is the first assertion of Proposition 14.
 -/
 
 set_option autoImplicit false
@@ -105,26 +90,6 @@ Definition (admissible bag), Section 3 (journal version). -/
 noncomputable def bagWeight (n : ℕ) (F : Multiset (Finset ℕ)) : ℝ :=
   (((F.map fun T => T.sup id + ∑ i ∈ T, i).sum : ℕ) : ℝ) - n * (n + 1) / 2
 
-private theorem list_two_step_induct {α : Type*} {P : List α → Prop} (nil : P [])
-    (single : ∀ a, P [a]) (step : ∀ a b l, P l → P (a :: b :: l)) (l : List α) : P l := by
-  have aux : ∀ (m : ℕ) (l : List α), l.length ≤ m → P l := by
-    intro m
-    induction m with
-    | zero =>
-        intro l hl
-        have h0 : l = [] := List.length_eq_zero_iff.mp (by omega)
-        subst h0
-        exact nil
-    | succ m ih =>
-        intro l hl
-        cases l with
-        | nil => exact nil
-        | cons a t =>
-            cases t with
-            | nil => exact single a
-            | cons b l' => exact step a b l' (ih l' (by simp only [List.length_cons] at hl; omega))
-  exact aux l.length l le_rfl
-
 private theorem forwardCrossings_nil {α : Type*} :
     forwardCrossings ([] : List α) = [] := rfl
 
@@ -145,7 +110,7 @@ private theorem returnCrossings_cons {α : Type*} (a : α) (σ : List α) :
 
 private theorem mem_forwardCrossings {α : Type*} (T : α) (σ : List α)
     (h : T ∈ forwardCrossings σ) : T ∈ σ := by
-  refine list_two_step_induct (P := fun σ => T ∈ forwardCrossings σ → T ∈ σ) ?_ ?_ ?_ σ h
+  refine forwardCrossings.induct (motive := fun σ => T ∈ forwardCrossings σ → T ∈ σ) ?_ ?_ ?_ σ h
   · intro h
     rw [forwardCrossings_nil] at h
     exact h
@@ -167,8 +132,8 @@ private theorem returnCrossings_nil {α : Type*} :
 
 private theorem forwardCrossings_length {α : Type*} (σ : List α) :
     (forwardCrossings σ).length = (σ.length + 1) / 2 := by
-  refine list_two_step_induct
-    (P := fun σ => (forwardCrossings σ).length = (σ.length + 1) / 2) ?_ ?_ ?_ σ
+  refine forwardCrossings.induct
+    (motive := fun σ => (forwardCrossings σ).length = (σ.length + 1) / 2) ?_ ?_ ?_ σ
   · simp [forwardCrossings_nil]
   · intro a
     simp [forwardCrossings_single]
@@ -265,7 +230,7 @@ private theorem returnCrossings_cons_cons {α : Type*} (a b : α) (l : List α) 
 private theorem sum_forward_return {α : Type*} {M : Type*} [AddCommMonoid M]
     (f : α → M) (σ : List α) :
     (σ.map f).sum = ((forwardCrossings σ).map f).sum + ((returnCrossings σ).map f).sum := by
-  refine list_two_step_induct (P := fun σ =>
+  refine forwardCrossings.induct (motive := fun σ =>
     (σ.map f).sum = ((forwardCrossings σ).map f).sum + ((returnCrossings σ).map f).sum) ?_ ?_ ?_ σ
   · simp [forwardCrossings_nil, returnCrossings_nil]
   · intro a
@@ -275,9 +240,6 @@ private theorem sum_forward_return {α : Type*} {M : Type*} [AddCommMonoid M]
     simp only [List.map_cons, List.sum_cons] at ih ⊢
     rw [ih]
     ac_rfl
-
-private theorem card_Icc_one (n : ℕ) : (Icc 1 n).card = n := by
-  simp [Nat.card_Icc]
 
 private theorem sum_Icc_one_mul_two (n : ℕ) :
     2 * ∑ i ∈ Icc 1 n, i = n * (n + 1) := by
@@ -294,14 +256,7 @@ private theorem sum_Icc_one_mul_two (n : ℕ) :
 
 private theorem sum_ite_mem_eq (S T : Finset ℕ) (g : ℕ → ℕ) (h : T ⊆ S) :
     ∑ p ∈ S, (if p ∈ T then g p else 0) = ∑ i ∈ T, g i := by
-  have hcongr : ∀ p ∈ T, (if p ∈ T then g p else 0) = g p := fun p hp => by simp [hp]
-  have hvanish : ∀ p ∈ S, p ∉ T → (if p ∈ T then g p else 0) = 0 :=
-    fun p _ hp => by simp [hp]
-  have hsub := Finset.sum_subset h (fun x hxS hxT => hvanish x hxS hxT)
-  have hsum : ∑ p ∈ T, (if p ∈ T then g p else 0) = ∑ i ∈ T, g i :=
-    Finset.sum_congr rfl (fun p hp => hcongr p hp)
-  rw [← hsum]
-  exact hsub.symm
+  rw [Finset.sum_ite_mem S T g, Finset.inter_eq_right.mpr h]
 
 private theorem sum_list_sum_eq (S : Finset ℕ) (L : List (Finset ℕ)) (g : ℕ → ℕ)
     (h : ∀ T ∈ L, T ⊆ S) :
@@ -397,15 +352,6 @@ private theorem balance_mem {n : ℕ} {σ : List (Finset ℕ)}
   have hbal := schedule_balance hσ' (Subset.rfl) p
   simp [hp] at hbal
   omega
-
-private theorem sup_add_sum_eq (F : List (Finset ℕ)) :
-    (F.map fun T => T.sup id + ∑ i ∈ T, i).sum =
-      (F.map fun T => T.sup id).sum + (F.map fun T => ∑ i ∈ T, i).sum := by
-  induction F with
-  | nil => simp
-  | cons T F ih =>
-      simp only [List.map_cons, List.sum_cons] at ih ⊢
-      omega
 
 private theorem no_schedule_zero {σ : List (Finset ℕ)} (hσ : IsBridgeSchedule 3 0 σ) : False := by
   unfold IsBridgeSchedule at hσ
@@ -506,7 +452,7 @@ public theorem isAdmissibleBag_forwardCrossings_of_single_returns (n : ℕ)
     have hcost_nat : scheduleCost σ + ∑ i ∈ Icc 1 n, i =
         ((forwardCrossings σ).map fun T => T.sup id + ∑ i ∈ T, i).sum := by
       unfold scheduleCost
-      rw [hsplit, hRsup, sup_add_sum_eq]
+      rw [hsplit, hRsup, List.sum_map_add]
       omega
     have hgauss := sum_Icc_one_mul_two n
     have hcost : (scheduleCost σ : ℝ) =
@@ -520,7 +466,6 @@ public theorem isAdmissibleBag_forwardCrossings_of_single_returns (n : ℕ)
       have hnat_cast : (scheduleCost σ : ℝ) + ((∑ i ∈ Icc 1 n, i : ℕ) : ℝ) =
           ((((forwardCrossings σ).map fun T => T.sup id + ∑ i ∈ T, i).sum : ℕ) : ℝ) := by
         exact_mod_cast hcost_nat
-      push_cast at hnat_cast hsumR ⊢
       linarith
     exact ⟨hadm, hcost⟩
 

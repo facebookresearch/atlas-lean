@@ -13,18 +13,9 @@ Statements from Thang Pang Ern and Gerard Sayson, "Some Generalizations of the
 Bridge and Torch Problem", *Journal of Integer Sequences* 29 (2026),
 Article 26.5.6 (<https://cs.uwaterloo.ca/journals/JIS/VOL29/Ern/ern6.html>).
 
-The schedule model is the one of the paper (Theorem 1 proof, Section 3): the
-people are `1, …, n`, person `i` has crossing time `i`, crossings alternate
-between forward moves (left to right) and returns (right to left) starting with
-a forward move, every crossing carries between `1` and `c` people who are on
-the torch's side, a crossing costs the largest crossing time among its people,
-and a schedule ends when everyone is on the right bank with the torch.
-`bridgeTime c n` is the optimal total time (`T(n) = bridgeTime 2 n`,
-`T₃(n) = bridgeTime 3 n`). The model and the capacity-2 and capacity-3 records
-were checked against the arXiv version (arXiv:2608.05190v1) of the paper; the
-admissible bags of Section 3.3 and the star model of Section 5 are taken from
-the journal version (JIS TeX source `ern6.tex`), which is the only version that
-states them.
+The capacity-two case is Section 2 and the capacity-three case is Section 3.
+The admissible bags are those of Section 3.2 (Definition 13 and Proposition 14) and the star
+model is that of Section 4 (Definition 25).
 -/
 module
 
@@ -235,7 +226,7 @@ together is part of the definition of a legal step.
 
 Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
 and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Definition (the star model), Section 5 (journal version). -/
+Definition 25 (the star model), Section 4. -/
 structure StarMove (n k : ℕ) where
   /-- The persons crossing together. -/
   persons : Finset (Fin n)
