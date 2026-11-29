@@ -23,7 +23,7 @@ $$
 ## Depends on
 
 - [Equilibria and backward bifurcation of the SIRS model with secondary infections](equilibria-and-backward-bifurcation-of-the-sirs-model-with-secondary-infections.md)
-- [Final-size equation (Kermack–McKendrick 1927)](../../kermack-mckendrick-sir-model/final-size-eq.md)
+- [Final-size equation (Kermack–McKendrick 1927)](../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/final-size-eq.md)
 
 ## Proof sketch
 

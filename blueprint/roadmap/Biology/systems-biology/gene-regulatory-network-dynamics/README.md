@@ -1,6 +1,10 @@
 # Gene regulatory network dynamics
 
-- [Secant criterion for diagonal stability of cyclic negative feedback](secant-criterion-diagonal-stability-of-cyclic-negative-feedback.md)
+- [Cyclic Matrix](cyclic-matrix.md)
+- [Is Diagonally Stable](is-diagonally-stable.md)
+- [Secant criterion](is-diagonally-stable-cyclic-matrix-iff.md)
+- [Wagner model of transcriptional network development](wagner-model-of-transcriptional-network-development/README.md)
+- [Exact thinning simulation of the bursty PDMP gene network model](exact-thinning-simulation-of-the-bursty-pdmp-gene-network-model.md)
 - [Averaging principle for hybrid gene-regulation models](averaging-principle-for-hybrid-gene-regulation-models/README.md)
 - [Canalizing Boolean networks](canalizing-boolean-networks/README.md)
 - [Degrade-and-fire oscillators with common activator](degrade-and-fire-oscillators-with-common-activator/README.md)
@@ -14,5 +18,3 @@
 - [Stationary densities of noisy operon expression](stationary-densities-of-noisy-operon-expression/README.md)
 - [Steady states of sigmoidal ODEs and multistate networks](steady-states-of-sigmoidal-odes-and-multistate-networks/README.md)
 - [Time-series model rejection for regulatory networks](time-series-model-rejection-for-regulatory-networks/README.md)
-- [Wagner model of transcriptional network development](wagner-model-of-transcriptional-network-development/README.md)
-- [Exact thinning simulation of the bursty PDMP gene network model](exact-thinning-simulation-of-the-bursty-pdmp-gene-network-model.md)

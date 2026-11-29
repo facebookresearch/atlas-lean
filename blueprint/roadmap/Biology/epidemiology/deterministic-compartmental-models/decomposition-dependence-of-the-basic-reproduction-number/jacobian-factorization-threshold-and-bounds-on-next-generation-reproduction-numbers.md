@@ -1,6 +1,6 @@
 # Jacobian factorization threshold and next-generation reproduction numbers
 
-**Setting.** Consider a compartmental epidemic ODE with a disease-free equilibrium (DFE) and a chosen set of disease ("zeroable") compartments, satisfying the hypotheses (A1)–(A5) of van den Driessche and Watmough; in particular the Jacobian of the non-disease compartments at the DFE has all eigenvalues with negative real part. Write the disease equations as $\dot{\mathbf i} = \mathcal F - \mathcal V$ and let $F$, $V$ be the gradients of $\mathcal F$ and $\mathcal V$ at the DFE. The decomposition is **admissible** if $F$ has no negative terms in its expanded symbolic form and $V$ is a nonsingular M-matrix ($-V$ a sub-generator matrix) for nonnegative parameters. Its reproduction number is the [basic reproduction number](../../next-generation-matrix-and-the-basic-reproductio/r0.md) $R_F = \rho(FV^{-1})$ of the next-generation matrix. Every admissible $R_F$ has the threshold property: the Jacobian at the DFE has an eigenvalue with positive real part if and only if $R_F > 1$. Different admissible decompositions can give different values of $R_F$.
+**Setting.** Consider a compartmental epidemic ODE with a disease-free equilibrium (DFE) and a chosen set of disease ("zeroable") compartments, satisfying the hypotheses (A1)–(A5) of van den Driessche and Watmough; in particular the Jacobian of the non-disease compartments at the DFE has all eigenvalues with negative real part. Write the disease equations as $\dot{\mathbf i} = \mathcal F - \mathcal V$ and let $F$, $V$ be the gradients of $\mathcal F$ and $\mathcal V$ at the DFE. The decomposition is **admissible** if $F$ has no negative terms in its expanded symbolic form and $V$ is a nonsingular M-matrix ($-V$ a sub-generator matrix) for nonnegative parameters. Its reproduction number is the [basic reproduction number](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md) $R_F = \rho(FV^{-1})$ of the next-generation matrix. Every admissible $R_F$ has the threshold property: the Jacobian at the DFE has an eigenvalue with positive real part if and only if $R_F > 1$. Different admissible decompositions can give different values of $R_F$.
 
 **Jacobian factorization threshold.** A polynomial with real parametric coefficients is of **Descartes type** if all coefficients except the constant one are sign-definite and of the same sign; by Descartes' rule of signs, such a polynomial with positive leading coefficient has a positive root iff its constant term $c_0$ is negative. Factor the characteristic polynomial of the Jacobian at the DFE over the rationals, normalise the factors to positive leading coefficient, discard linear factors with parameter-independent negative roots, and for each remaining factor of Descartes type write its constant term as $c_0^{(i)} = c_+^{(i)} - c_-^{(i)}$ (positive and negative parts of its expansion). Define
 
@@ -15,11 +15,11 @@ The converse of item 1 can fail, since $R_J$ reads only the factors of Descartes
 
 ## Depends on
 
-- [Basic reproduction number of the next-generation matrix](../../next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Proof depends on
 
-- [Unstable mode of the infected subsystem exactly when $R_0 > 1$](../../next-generation-matrix-and-the-basic-reproductio/exists-re-pos-iff-one-lt-r0.md)
+- [Unstable mode of the infected subsystem exactly when $R_0 > 1$](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/exists-re-pos-iff-one-lt-r0.md)
 
 ## Proof sketch
 

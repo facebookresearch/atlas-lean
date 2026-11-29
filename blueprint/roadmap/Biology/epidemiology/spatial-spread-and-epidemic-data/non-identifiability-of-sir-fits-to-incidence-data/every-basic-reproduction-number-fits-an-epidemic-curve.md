@@ -15,7 +15,7 @@ on the whole time line; the incidence is $-S'$ and the final size depends only o
 
 ## Depends on
 
-- [Final-size equation (Kermack–McKendrick 1927)](../../kermack-mckendrick-sir-model/final-size-eq.md)
+- [Final-size equation (Kermack–McKendrick 1927)](../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/final-size-eq.md)
 
 ## Proof sketch
 

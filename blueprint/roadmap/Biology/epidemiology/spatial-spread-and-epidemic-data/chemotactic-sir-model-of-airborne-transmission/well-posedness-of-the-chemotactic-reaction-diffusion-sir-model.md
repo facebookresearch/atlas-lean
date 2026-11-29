@@ -30,7 +30,7 @@ The cross-diffusion term $\nabla\cdot(\chi(x,t,i)\nabla s)$ is the Keller–Sege
 
 ## Related topics
 
-- [Kermack–McKendrick SIR model](../../kermack-mckendrick-sir-model/README.md)
+- [Kermack–McKendrick SIR model](../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/README.md)
 
 ## Sources
 

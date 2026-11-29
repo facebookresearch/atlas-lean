@@ -14,7 +14,6 @@
 - [Steady-state invariants of glued reaction networks](steady-state-invariants-of-glued-reaction-networks.md)
 - [Topological criterion for autocatalysis in diluted reaction networks](topological-criterion-for-autocatalysis-in-diluted-networks.md)
 - [Linear programming for complex balanced and detailed balanced realizations of reaction networks](linear-programming-for-complex-and-detailed-balanced-realizations.md)
-- [Maximal multistationarity of multisite phosphorylation](maximal-multistationarity-of-multisite-phosphorylation.md)
 - [Complex-linear invariants](complex-linear-invariants/README.md)
 - [Elimination of intermediate species](elimination-of-intermediate-species/README.md)
 - [Kron reduction of reaction networks](kron-reduction-of-reaction-networks/README.md)

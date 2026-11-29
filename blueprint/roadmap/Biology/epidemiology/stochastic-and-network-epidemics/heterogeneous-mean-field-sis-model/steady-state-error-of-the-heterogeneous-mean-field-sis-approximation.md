@@ -29,7 +29,7 @@ Stein's method compares the generator of the $M$-agent chain with the mean-field
 
 ## Related topics
 
-- [SIS epidemic model](../../sis-epidemic-model/README.md)
+- [SIS epidemic model](../../sir-seir-and-sis-models/sis-epidemic-model/README.md)
 
 ## Sources
 

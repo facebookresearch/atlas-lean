@@ -36,7 +36,7 @@ So a stable epidemic on an open network does not die out: replacement keeps rein
 
 ## Depends on
 
-- [Fast die-out, survival probability](../../sis-extinction-times-on-finite-graphs/prob-ne-empty-le.md)
+- [Fast die-out, survival probability](../../stochastic-epidemic-models/sis-extinction-times-on-finite-graphs/prob-ne-empty-le.md)
 
 ## Proof sketch
 

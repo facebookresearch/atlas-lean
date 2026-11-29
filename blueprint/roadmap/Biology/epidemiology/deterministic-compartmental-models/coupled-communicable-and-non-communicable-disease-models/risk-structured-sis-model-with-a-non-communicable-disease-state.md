@@ -26,7 +26,7 @@ At $I=0$ the $(S,W)$ subsystem is a two-state linear exchange with equilibrium $
 
 ## Related topics
 
-- [SIS epidemic model](../../sis-epidemic-model/README.md)
+- [SIS epidemic model](../../sir-seir-and-sis-models/sis-epidemic-model/README.md)
 
 ## Sources
 

@@ -2,7 +2,6 @@
 
 Ancestral-state and posterior consistency, Lie–Markov models, parsimony alignments, consensus trees, and phylogenetic invariants.
 
-- [Phylogenetic invariants](phylogenetic-invariants/README.md)
 - [Asymmetric tropical median consensus trees](asymmetric-tropical-median-consensus-trees/README.md)
 - [Consistency of ancestral state reconstruction](consistency-of-ancestral-state-reconstruction/README.md)
 - [Consistency of continuous trait ancestral state reconstruction](consistency-of-continuous-trait-ancestral-state-reconstruction/README.md)
