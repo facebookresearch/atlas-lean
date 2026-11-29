@@ -20,7 +20,9 @@ and an invertible real square matrix `P` of the same size as `A`, the substituti
 transports termination between the loops with matrices `(A, B)` and `(P⁻¹ A P, B P)`.
 Both guards require every component to be strictly positive. In particular, a choice of `P`
 that puts `A` in real Jordan form reduces the question to a block-diagonal update; existence
-of a real Jordan form is not part of the result.
+of a real Jordan form is not part of the result. Tiwari's Proposition 1 concerns his Program P2,
+whose guard matrix has rational entries; the theorem here generalizes that argument to an
+arbitrary real guard matrix.
 
 ## References
 
@@ -47,7 +49,8 @@ The guards are strict in every row (an empty guard is always true). One step app
 whole update to the current state if its guard holds. Termination from an input means
 there is no infinite sequence of steps from that input (`Relation.SN`).
 
-Ashish Tiwari, *Termination of Linear Programs*, CAV 2004, Section 3, Proposition 1. -/
+This generalizes the argument of Ashish Tiwari, *Termination of Linear Programs*, CAV 2004,
+Section 3, Proposition 1, from Program P2's rational guard matrix to an arbitrary real one. -/
 theorem terminating_iff_change_of_variables {m n : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin m) (Fin n) ℝ)
     (P : (Matrix (Fin n) (Fin n) ℝ)ˣ) :
