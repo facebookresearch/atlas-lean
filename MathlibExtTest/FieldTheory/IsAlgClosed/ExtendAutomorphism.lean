@@ -24,9 +24,10 @@ example (A : Subfield ℂ) : ∃ τ : ℂ ≃+* ℂ, ∀ x : A, τ x = x := by
   obtain ⟨τ, hτ⟩ := IsAlgClosed.exists_ringEquiv_restrict_eq A (RingEquiv.refl A)
   exact ⟨τ, fun x => by simpa using hτ x⟩
 
-/-- Every automorphism of `ℚ̄` fixing a set `K` pointwise extends to an automorphism of `ℂ`
-fixing `K`. -/
+/-- Every automorphism `σ` of `ℚ̄` fixing a set `K` pointwise extends to an automorphism of `ℂ`
+that both agrees with `σ` on `ℚ̄` and fixes `K`. -/
 example (σ : algebraicClosure ℚ ℂ ≃+* algebraicClosure ℚ ℂ) (K : Set (algebraicClosure ℚ ℂ))
-    (hK : ∀ x ∈ K, σ x = x) : ∃ τ : ℂ ≃+* ℂ, ∀ x ∈ K, τ x = x := by
-  obtain ⟨τ, -, hτ⟩ := Complex.exists_ringEquiv_restrict_eq σ
-  exact ⟨τ, hτ K hK⟩
+    (hK : ∀ x ∈ K, σ x = x) :
+    ∃ τ : ℂ ≃+* ℂ, (∀ x : algebraicClosure ℚ ℂ, τ x = σ x) ∧ ∀ x ∈ K, τ x = x := by
+  obtain ⟨τ, hτσ, hτ⟩ := Complex.exists_ringEquiv_restrict_eq σ
+  exact ⟨τ, hτσ, hτ K hK⟩

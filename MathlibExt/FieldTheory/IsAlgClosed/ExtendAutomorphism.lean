@@ -42,9 +42,9 @@ variable {Ω : Type*} [Field Ω] [IsAlgClosed Ω]
 algebraically closed field and `A` a subfield of `Ω`. Every ring automorphism `σ` of `A` is the
 restriction of a ring automorphism `τ` of `Ω`: `τ x = σ x` for every `x ∈ A`.
 
-The source uses this for an isomorphism of subfields of `ℂ`; the proof here, through a
-transcendence basis of `Ω` over `A`, is standard and is written out in the module
-documentation. -/
+Milne uses a related extension between two possibly different subfields of `ℂ`; this theorem
+proves the case of an automorphism of one subfield. The proof, through a transcendence basis of
+`Ω` over `A`, is standard and is written out in the module documentation. -/
 theorem exists_ringEquiv_restrict_eq (A : Subfield Ω) (σ : A ≃+* A) :
     ∃ τ : Ω ≃+* Ω, ∀ x : A, τ x = σ x := by
   obtain ⟨t, ht⟩ := exists_isTranscendenceBasis A Ω
@@ -76,9 +76,10 @@ of a subset `K` of `ℚ̄` (for instance a subfield), so does `τ`.
 This is `IsAlgClosed.exists_ringEquiv_restrict_eq` for the subfield `ℚ̄` of `ℂ`.
 
 Source: J. S. Milne, *Modular Functions and Modular Forms*, version 1.31 (2017), Chapter 12,
-proof of Theorem 12.8, p. 124, which uses the same extension principle for an isomorphism of
+proof of Theorem 12.8, p. 124, which uses a related extension between two possibly different
 subfields of `ℂ` ("there is an isomorphism $\mathbb{Q}[z] \to \mathbb{Q}[z']$ which can be
-extended to an automorphism of $\mathbb{C}$"); the proof here is standard. -/
+extended to an automorphism of $\mathbb{C}$"); this theorem is the case of an automorphism of
+the one subfield `ℚ̄`, and its proof is standard. -/
 theorem exists_ringEquiv_restrict_eq (σ : algebraicClosure ℚ ℂ ≃+* algebraicClosure ℚ ℂ) :
     ∃ τ : ℂ ≃+* ℂ, (∀ x : algebraicClosure ℚ ℂ, τ x = σ x) ∧
       ∀ K : Set (algebraicClosure ℚ ℂ), (∀ x ∈ K, σ x = x) → ∀ x ∈ K, τ x = x := by
