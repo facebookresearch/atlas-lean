@@ -12,7 +12,7 @@ with strict inequality on the right when $S \ne T$.
 
 ## Depends on
 
-- [Robinson–Foulds distance](../../../../phylogenetics/splits-compatibility-ultrametrics-and-upgma/rf-dist.md)
+- [Robinson–Foulds distance](../../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/rf-dist.md)
 
 ## Expansion
 

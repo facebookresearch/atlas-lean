@@ -14,3 +14,5 @@ Predation, competition and mutualism between species: Lotka–Volterra and preda
 - [Predator-mediated apparent competition](predator-mediated-apparent-competition/README.md)
 - [Savanna grazing and browsing dynamics](savanna-grazing-and-browsing-dynamics/README.md)
 - [Stochastic stage-structured predator-prey model](stochastic-stage-structured-predator-prey-model/README.md)
+- [Maximum-entropy species abundance distributions](maximum-entropy-species-abundance-distributions/README.md)
+- [Poissonized prediction of unsampled species coverage](poissonized-prediction-of-unsampled-species-coverage/README.md)
