@@ -18,7 +18,9 @@ in the budgeted model of Definitions 7.1 and 7.2 of Faliszewski and Rothe,
 *Handbook of Computational Social Choice* (2016), Chapter 7: a move changes at
 most `k` candidates or voter occurrences, constructive control asks for the
 target as the unique winner afterwards, and destructive control asks for the
-target outside the winner set afterwards (a tie does not suffice). The
+target outside the winner set afterwards (a tie does not suffice). That
+non-winner goal is this module's destructive variant; the not-unique-winner
+variant is not used. The
 predicates are raw post-state existence statements with no before-state test,
 over a finite winner-set rule that may return no winners; `winnersOn` restricts
 both candidate and voter subtypes before applying the rule. Empty moves and
@@ -33,7 +35,7 @@ polynomial running-time bound) is not supplied here.
 ## Main results
 
 * `mem_winnersOn_iff`: membership in the restricted winner set.
-* `condorcet_no_constructive_addition_flip`: the landed Condorcet immunity
+* `condorcet_no_constructive_candidate_addition_flip`: the landed Condorcet immunity
   theorem, restated for the spoiler-pool predicate: no budgeted candidate
   addition turns a non-unique winner into the unique Condorcet winner.
 -/
@@ -55,49 +57,58 @@ def winnersOn {Alt Voter : Type*} (rule : ElectionRule Alt Voter) (P : Profile A
     (C : Finset Alt) (V : Finset Voter) : Finset Alt :=
   (rule C V (fun i => restrictOrder (P i.1) C)).map ⟨Subtype.val, Subtype.val_injective⟩
 
-/-- Raw constructive candidate addition: add at most `k` spoilers to make `c` win alone. -/
+/-- Raw constructive candidate addition: the target `c` is in `C`, the spoiler pool `D`
+is disjoint from `C`, and at most `k` spoilers are added to make `c` win alone. -/
 def ConstructiveControlByAddingCandidates {Alt Voter : Type*} [DecidableEq Alt]
     (rule : ElectionRule Alt Voter) (P : Profile Alt Voter) (C D : Finset Alt)
     (V : Finset Voter) (c : Alt) (k : ℕ) : Prop :=
   c ∈ C ∧ Disjoint C D ∧ ∃ A ⊆ D, A.card ≤ k ∧ winnersOn rule P (C ∪ A) V = {c}
 
-/-- Raw destructive candidate addition: add at most `k` spoilers to make `c` lose outright. -/
+/-- Raw destructive candidate addition: the target `c` is in `C`, the spoiler pool `D`
+is disjoint from `C`, and at most `k` spoilers are added to make `c` lose outright. -/
 def DestructiveControlByAddingCandidates {Alt Voter : Type*} [DecidableEq Alt]
     (rule : ElectionRule Alt Voter) (P : Profile Alt Voter) (C D : Finset Alt)
     (V : Finset Voter) (c : Alt) (k : ℕ) : Prop :=
   c ∈ C ∧ Disjoint C D ∧ ∃ A ⊆ D, A.card ≤ k ∧ c ∉ winnersOn rule P (C ∪ A) V
 
-/-- Raw constructive candidate deletion: remove at most `k` rivals to make `c` win alone. -/
+/-- Raw constructive candidate deletion: the target `c` is in `C` and is never deleted;
+remove at most `k` rivals to make `c` win alone. -/
 def ConstructiveControlByDeletingCandidates {Alt Voter : Type*} [DecidableEq Alt]
     (rule : ElectionRule Alt Voter) (P : Profile Alt Voter) (C : Finset Alt)
     (V : Finset Voter) (c : Alt) (k : ℕ) : Prop :=
   c ∈ C ∧ ∃ A ⊆ C.erase c, A.card ≤ k ∧ winnersOn rule P (C \ A) V = {c}
 
-/-- Raw destructive candidate deletion: remove at most `k` rivals to make `c` lose outright. -/
+/-- Raw destructive candidate deletion: the target `c` is in `C` and is never deleted;
+remove at most `k` rivals to make `c` lose outright. -/
 def DestructiveControlByDeletingCandidates {Alt Voter : Type*} [DecidableEq Alt]
     (rule : ElectionRule Alt Voter) (P : Profile Alt Voter) (C : Finset Alt)
     (V : Finset Voter) (c : Alt) (k : ℕ) : Prop :=
   c ∈ C ∧ ∃ A ⊆ C.erase c, A.card ≤ k ∧ c ∉ winnersOn rule P (C \ A) V
 
-/-- Raw constructive voter addition: add at most `k` reserve occurrences to make `c` win alone. -/
+/-- Raw constructive voter addition: the target `c` is in `C`, the reserve `W` is disjoint
+from the active voters `V`, and at most `k` reserve occurrences are added to make `c`
+win alone. -/
 def ConstructiveControlByAddingVoters {Alt Voter : Type*} [DecidableEq Voter]
     (rule : ElectionRule Alt Voter) (P : Profile Alt Voter) (C : Finset Alt)
     (V W : Finset Voter) (c : Alt) (k : ℕ) : Prop :=
   c ∈ C ∧ Disjoint V W ∧ ∃ A ⊆ W, A.card ≤ k ∧ winnersOn rule P C (V ∪ A) = {c}
 
-/-- Raw destructive voter addition: add at most `k` reserve occurrences to exclude `c`. -/
+/-- Raw destructive voter addition: the target `c` is in `C`, the reserve `W` is disjoint
+from the active voters `V`, and at most `k` reserve occurrences are added to exclude `c`. -/
 def DestructiveControlByAddingVoters {Alt Voter : Type*} [DecidableEq Voter]
     (rule : ElectionRule Alt Voter) (P : Profile Alt Voter) (C : Finset Alt)
     (V W : Finset Voter) (c : Alt) (k : ℕ) : Prop :=
   c ∈ C ∧ Disjoint V W ∧ ∃ A ⊆ W, A.card ≤ k ∧ c ∉ winnersOn rule P C (V ∪ A)
 
-/-- Raw constructive voter deletion: remove at most `k` occurrences to make `c` win alone. -/
+/-- Raw constructive voter deletion: the target `c` is in `C`; remove at most `k`
+occurrences to make `c` win alone. -/
 def ConstructiveControlByDeletingVoters {Alt Voter : Type*} [DecidableEq Voter]
     (rule : ElectionRule Alt Voter) (P : Profile Alt Voter) (C : Finset Alt)
     (V : Finset Voter) (c : Alt) (k : ℕ) : Prop :=
   c ∈ C ∧ ∃ A ⊆ V, A.card ≤ k ∧ winnersOn rule P C (V \ A) = {c}
 
-/-- Raw destructive voter deletion: remove at most `k` occurrences to make `c` lose outright. -/
+/-- Raw destructive voter deletion: the target `c` is in `C`; remove at most `k`
+occurrences to make `c` lose outright. -/
 def DestructiveControlByDeletingVoters {Alt Voter : Type*} [DecidableEq Voter]
     (rule : ElectionRule Alt Voter) (P : Profile Alt Voter) (C : Finset Alt)
     (V : Finset Voter) (c : Alt) (k : ℕ) : Prop :=
@@ -225,7 +236,7 @@ private theorem winnersOn_eq_of_isCondorcetWinner {Alt Voter : Type*} [Decidable
 /-- The landed Condorcet immunity theorem covers every disjoint spoiler pool:
 no budgeted candidate addition makes a candidate the unique Condorcet winner if
 it was not already one. -/
-theorem condorcet_no_constructive_addition_flip {Alt Voter : Type*}
+theorem condorcet_no_constructive_candidate_addition_flip {Alt Voter : Type*}
     [Finite Alt] [DecidableEq Alt] [Fintype Voter]
     (P : Profile Alt Voter) (C D : Finset Alt) (c : Alt) (k : ℕ) :
     ¬ (winnersOn condorcetRule P C Finset.univ ≠ {c} ∧
