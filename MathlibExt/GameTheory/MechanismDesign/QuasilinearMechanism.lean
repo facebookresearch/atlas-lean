@@ -383,8 +383,9 @@ noncomputable def firstPrice (n : ℕ) [Nonempty (Fin n)] :
   pay b := Pi.single (vickreyWinner b) (b (vickreyWinner b))
   alloc_mem b _ := ⟨vickreyWinner b, rfl⟩
 
-/-- **First-price utilities against zero bids.** If every other bidder bids `0` and bidder
-`i` bids `z > 0`, then `i` wins and pays `z`, so with value `v` its utility is `v - z`. -/
+/-- **First-price utility against zero bids.** If every other bidder bids `0` and bidder
+`i` bids `z > 0`, the utility of `i` with value `v` is `v - z` (the proof shows `i` wins
+and pays `z`). -/
 theorem firstPrice_utility_update_zero {n : ℕ} [Nonempty (Fin n)] (i : Fin n) (v : ℝ) {z : ℝ}
     (hz : 0 < z) : (firstPrice n).utility i v (Function.update 0 i z) = v - z := by
   have hwin : vickreyWinner (Function.update 0 i z) = i := by
@@ -410,7 +411,7 @@ theorem firstPrice_utility_update_zero {n : ℕ} [Nonempty (Fin n)] (i : Fin n) 
   ring
 
 /-- **Underbidding pays in the first-price auction.** A bidder with value `1` facing zero
-bids gets utility `0` from bidding its value and utility `1 / 2` from bidding `1 / 2`. -/
+bids gets strictly less utility from bidding its value than from bidding `1 / 2`. -/
 theorem firstPrice_utility_lt {n : ℕ} [Nonempty (Fin n)] (i : Fin n) :
     (firstPrice n).utility i 1 (Function.update 0 i 1) <
       (firstPrice n).utility i 1 (Function.update 0 i (1 / 2)) := by
@@ -418,9 +419,10 @@ theorem firstPrice_utility_lt {n : ℕ} [Nonempty (Fin n)] (i : Fin n) :
     firstPrice_utility_update_zero i 1 (by positivity : (0 : ℝ) < 1 / 2)]
   linarith
 
-/-- **The first-price auction is not DSIC**, for any positive number of bidders: bidding
-one's value guarantees zero utility, and underbidding against zero bids does better
-(Roughgarden 2013, Lecture 2, Sections 3 and 4, the remark after Claim 4.1). -/
+/-- **The first-price auction is not DSIC**, for any positive number of bidders: against
+zero bids, underbidding does strictly better than bidding one's value
+(`firstPrice_utility_lt`; Roughgarden 2013, Lecture 2, Sections 3 and 4, the remark after
+Claim 4.1). -/
 theorem firstPrice_not_isDSIC {n : ℕ} [Nonempty (Fin n)] : ¬ (firstPrice n).IsDSIC := by
   intro h
   obtain ⟨i⟩ := (inferInstance : Nonempty (Fin n))
