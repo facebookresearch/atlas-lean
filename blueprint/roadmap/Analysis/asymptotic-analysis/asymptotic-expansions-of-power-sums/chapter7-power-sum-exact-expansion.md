@@ -8,5 +8,5 @@ $$\sum_{k=1}^{n} k^r = \zeta(-r) + \frac{n^{r+1}}{r+1} + \frac{n^r}{2}
 - \frac{(r)_{2N+1}}{(2N+1)!} \int_n^\infty x^{r-2N-1}\, B_{2N+1}(\{x\})\, dx,$$
 
 where $(r)_q = r(r-1)\cdots(r-q+1)$ is the falling product, $B_{2j}$ are the Bernoulli numbers, $B_{2N+1}(\{x\})$ is
-the Bernoulli polynomial of degree $2N+1$ at the fractional part of $x$, and the integral converges because
-$\operatorname{Re} r < 2N$.
+the Bernoulli polynomial of degree $2N+1$ at the fractional part of $x$. Under $\operatorname{Re} r < 2N$ the
+integral converges; this theorem does not state that.

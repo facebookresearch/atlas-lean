@@ -79,7 +79,7 @@ P̅_Ω f(x)=+∞.
 
 This defines a value for every dimension and every set; it asserts neither that the class is
 nonempty nor that the infimum is finite. For n = 0 and Ω = ℝ⁰, a bounded domain with empty boundary,
-no function is superharmonic on Ω, so the value is +∞.
+no function is superharmonic on Ω, so the value is +∞ (a separate fact, not proved here).
 -/
 noncomputable def upperPerronSolution
     {n : ℕ}

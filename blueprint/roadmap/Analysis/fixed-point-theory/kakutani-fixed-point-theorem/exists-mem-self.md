@@ -6,4 +6,4 @@ $\{(x, y) \in E \times E : x \in K,\ y \in \Phi(x)\}$ is closed. Then $\Phi$ has
 with $x \in \Phi(x)$.
 
 Since $K$ is compact, the closed graph says the same as: every value $\Phi(x)$ is closed and $\Phi$ is upper
-hemicontinuous.
+hemicontinuous (a standard fact, not proved by this theorem).

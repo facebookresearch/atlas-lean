@@ -6,4 +6,4 @@ $$\overline{P}_\Omega f(x) = \inf_{u \in \mathcal{U}_f} u(x) \in [-\infty, +\inf
 
 which is $+\infty$ when the class is empty.
 
-This is a definition for every dimension and every set; it asserts neither that the class is nonempty nor that the infimum is finite. For $n = 0$ the space is a single point and the bounded domain $\Omega = \mathbb{R}^0$ has empty boundary; no $u$ is superharmonic there (comparison with the constant harmonic function $u(x) + 1$ on $\Omega$ fails), so the value is $+\infty$.
+This is a definition for every dimension and every set; it asserts neither that the class is nonempty nor that the infimum is finite. For $n = 0$ the space is a single point and the bounded domain $\Omega = \mathbb{R}^0$ has empty boundary; no $u$ is superharmonic there (comparison with the constant harmonic function $u(x) + 1$ on $\Omega$ fails), so the value is $+\infty$. This is a separate fact, not proved by this definition.
