@@ -39,11 +39,11 @@ universe u v
 variable {R : Type u} [CommRing R]
 
 /-- Let `R` be a commutative ring, `I : Ideal R` a finitely generated ideal (`I.FG`), and `n : ℕ`.
-The degree-`n` quotient `I.AssociatedGradedPiece n = I^n/I^(n+1)` is a finitely generated
-`R/I`-module: `Module.Finite (R ⧸ I) (I.AssociatedGradedPiece n)`. -/
+The degree-`n` quotient `Ideal.adicGradedPiece I n = I^n/I^(n+1)` is a finitely generated
+`R/I`-module: `Module.Finite (R ⧸ I) (Ideal.adicGradedPiece I n)`. -/
 theorem associatedGradedPiece_finite_of_fg
     (I : Ideal R) (hI : I.FG) (n : ℕ) :
-    Module.Finite (R ⧸ I) (I.AssociatedGradedPiece n) := by
+    Module.Finite (R ⧸ I) (Ideal.adicGradedPiece I n) := by
   let _ : Module.Finite R (I ^ n : Ideal R) :=
     Module.Finite.iff_fg.mpr (Ideal.FG.pow hI)
   infer_instance
