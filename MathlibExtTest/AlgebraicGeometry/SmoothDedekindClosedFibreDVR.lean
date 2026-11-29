@@ -23,11 +23,9 @@ universe u
 
 /-- The scheme statement, in unfolded form. -/
 example {X : Scheme.{u}} {R : CommRingCat.{u}} [IsDedekindDomain R] (f : X ⟶ Spec R) [Smooth f]
-    {η : X} (hmax : (f η).asIdeal.IsMaximal) (hne : (f η).asIdeal ≠ ⊥)
-    (hgen : ∀ y, y ⤳ η → f y = f η → y = η) :
+    {η : X} (hne : (f η).asIdeal ≠ ⊥) (hgen : ∀ y, y ⤳ η → f y = f η → y = η) :
     haveI := isDomain_stalk_of_smooth f η
     IsDiscreteValuationRing (X.presheaf.stalk η) :=
-  (isDiscreteValuationRing_and_isFractionRing_stalk_of_smooth_of_generic_closedFiber f hmax hne
-    hgen).1
+  (isDiscreteValuationRing_and_isFractionRing_stalk_of_smooth_of_generic_closedFiber f hne hgen).1
 
 end MathlibExtTest.AlgebraicGeometry.SmoothDedekindClosedFibreDVR
