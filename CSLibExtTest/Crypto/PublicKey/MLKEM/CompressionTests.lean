@@ -91,15 +91,18 @@ example : AdjoinRoot.modByMonicHom fixtureMonic
     monomial 1 ((coefficientCompression 7 1).2 1) = _
   simp [decompress_zero, decompress_one, ← C_mul_X_pow_eq_monomial]
 
--- For the empty vector and q = 7, X^0 + 1 is the constant unit 2, so its quotient is trivial.
-example : decompressPolynomial (q := 7) 1 (Fin.elim0 : Fin 0 → ZMod (2 ^ 1)) = 0 := by
-  have htwo : IsUnit (2 : ZMod 7) := isUnit_iff_exists_inv.mpr ⟨4, by decide⟩
-  have hunit : IsUnit (X ^ 0 + 1 : (ZMod 7)[X]) := by
-    simpa only [map_ofNat, pow_zero, one_add_one_eq_two] using
-      htwo.map (C : ZMod 7 →+* (ZMod 7)[X])
-  have : Subsingleton (AdjoinRoot (X ^ 0 + 1 : (ZMod 7)[X])) :=
-    Ideal.Quotient.subsingleton_iff.mpr (Ideal.span_singleton_eq_top.mpr hunit)
-  exact Subsingleton.elim _ _
+-- Use q = 2 so the empty-vector target is a quotient by zero, not a trivial quotient by a unit.
+example : decompressPolynomial (q := 2) 1 (Fin.elim0 : Fin 0 → ZMod (2 ^ 1)) = 0 ∧
+    (0 : AdjoinRoot (X ^ 0 + 1 : (ZMod 2)[X])) ≠ 1 := by
+  refine ⟨decompressPolynomial_empty 1 _, ?_⟩
+  have hmod : (X ^ 0 + 1 : (ZMod 2)[X]) = 0 := calc
+    _ = C (1 + 1 : ZMod 2) := by simp [map_add]
+    _ = 0 := by rw [show (1 + 1 : ZMod 2) = 0 by decide, map_zero]
+  have : Fact (1 < 2) := ⟨by decide⟩
+  have : Nontrivial (AdjoinRoot (X ^ 0 + 1 : (ZMod 2)[X])) := by
+    rw [hmod]
+    exact Ideal.Quotient.nontrivial_iff.mpr (by rw [Ideal.span_singleton_zero]; exact bot_ne_top)
+  exact zero_ne_one
 
 -- Client use at the standardized modulus: the tie 3329/2 rounds to 1665.
 example : (coefficientCompression 3329 1).2 1 = 1665 := by
