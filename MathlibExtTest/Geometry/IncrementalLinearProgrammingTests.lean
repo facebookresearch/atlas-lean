@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.Algorithms.Lean.Geometry.IncrementalLinearProgramming
+import MathlibExt.Geometry.IncrementalLinearProgramming
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
@@ -20,7 +20,7 @@ as a set, but both objectives have finite, unique maxima. Compute the optima and
 constraints directly, then apply the public boundary theorem to the same data.
 -/
 
-namespace Cslib.Algorithms.Lean.Geometry
+namespace MathlibExt.Geometry.LinearProgramming
 
 open Set
 
@@ -140,4 +140,4 @@ example : ∃ x ∈ feasible (Iic (1 : Fin 2)), IsMaxOn (· 0) (feasible (Iic (1
 
 #print axioms dot_product_eq_of_violated_constraint
 
-end Cslib.Algorithms.Lean.Geometry
+end MathlibExt.Geometry.LinearProgramming

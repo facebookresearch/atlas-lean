@@ -27,6 +27,9 @@ maximizer is an extreme point on exactly `d` constraint hyperplanes of its subsy
 If the old prefix optimum violates the next halfspace and adding it leaves a feasible system,
 the new optimum is on that halfspace's bounding hyperplane. Otherwise, moving from the new
 optimum toward the old one up to the hyperplane gives a feasible point with larger objective value.
+The boundary argument uses uniqueness of the old maximizer and attainment of the new maximum,
+not global boundedness or general position; uniqueness of the new maximizer gives the
+uniqueness clause.
 
 ## References
 
@@ -38,7 +41,7 @@ optimum toward the old one up to the hyperplane gives a feasible point with larg
 
 public section
 
-namespace Cslib.Algorithms.Lean.Geometry
+namespace MathlibExt.Geometry.LinearProgramming
 
 open Set
 
@@ -54,7 +57,9 @@ For a zero-based index `i` with `d ≤ i.val`, let `old` be the feasible maximiz
 constraints with indices strictly below `i`. If $b_i < A_i \cdot \mathrm{old}$ and the system
 through `i` is feasible, then its unique feasible maximizer `new` satisfies
 $A_i \cdot \mathrm{new}=b_i$. Boundedness is of the objective values, not of the feasible region
-as a set.
+as a set. The boundary argument uses uniqueness of the old maximizer and attainment of the new
+maximum, not global boundedness or general position; uniqueness of the new maximizer gives the
+uniqueness clause.
 
 Source: David M. Mount, *CMSC 754: Computational Geometry*, University of Maryland, Spring 2020,
 Lecture 7, p. 45 ("Feasible" and "Unbounded") and the unnumbered lemma on p. 47. -/
@@ -114,4 +119,4 @@ theorem dot_product_eq_of_violated_constraint {d n : ℕ}
     linarith only [mul_pos ht (sub_pos.mpr hbetter)]
   exact (isMaxOn_iff.mp hnewMax _ hw').not_gt hgain
 
-end Cslib.Algorithms.Lean.Geometry
+end MathlibExt.Geometry.LinearProgramming
