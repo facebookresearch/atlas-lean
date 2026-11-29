@@ -686,7 +686,12 @@ python3 scripts/graph_batch.py make --body ../batch.md
 as for the sync ([Local environment and tests](#local-environment-and-tests)),
 and reads the merged pull requests' descriptions and GitHub's rendering of them
 with `gh`, logged in (`--bodies FILE` gives them as JSON instead; a description
-given unrendered places or links nothing). Write the description outside the
+given unrendered places or links nothing). It also reads those of the ranges of
+the merged batches whose range reaches past its base, to count the pages they
+left for an editor (below) when its description needs to: a `--bodies` file
+lacking one of them makes `make` warn before the sync, and stop after its
+commit if the description does need that range; without the file, `gh`
+fetches them. Write the description outside the
 checkout, as above: a file left in it stops the next `make`. It starts from
 the commit the last batch brought the graph up to, which that batch's commit
 names in a `Graph-sync-through:` trailer (`python3 scripts/graph_batch.py
@@ -718,7 +723,8 @@ later one, which would skip Lean. Then it:
    and baseline with those links, withholding those pages: from a local commit
    that has `main`'s tree, with the links, but the base's Lean;
 5. commits all of it as one commit on top of `main`, with `Graph-sync-base:`
-   and `Graph-sync-through:` trailers, and checks that commit as `verify` does.
+   and `Graph-sync-through:` trailers, and a `Graph-sync-release:` trailer for
+   each release (below), and checks that commit as `verify` does.
 
 When the sync stops, nothing is committed. If it stops on something `main`
 already carries, such as a `held` marker that names a declaration a Lean pull
@@ -805,6 +811,37 @@ many there are when it is too long, and `verify` on the batch prints them all.
 The editor links the page to the one that states it, in a graph pull request,
 and a batch made after that with `--base` set to the base of the batch that
 withheld them gives the others their pages, as the page is no longer planned.
+
+When the editor splits such a page instead, keeping the declaration that states
+it and moving the rest to pages of their own, the split may need pages for some
+of the declarations the batch withholds for it, which its dependents link.
+`make --release AF@PR:STATING=DECL[,DECL...]` gives those pages while the page
+stays planned and left for an editor: `AF` is the page's article id, `PR` the
+open pull request that narrows the page and links it, `STATING` the declaration
+it links the page to, which stays withheld, and each `DECL` a declaration the
+batch withholds for the page that it gives a page all the same. A declaration
+whose name holds a comma or a space cannot be released. `make` refuses, before
+it writes anything, a release of a page it does not leave for an editor, or
+released twice, or whose row at the base is no planned page's (a page created
+after the base is released when the batch leaves it for an editor); of a
+declaration it does not withhold for the page, such as one renamed since; of
+`STATING` itself, or one it does not withhold for the page, or one that
+another release names too or releases, as a declaration has one page; of a
+declaration another page left for an editor withholds, unless it is released
+for that page too; or naming a pull request that has merged already. The commit records each
+release in a `Graph-sync-release:` trailer, which `verify` reads to reproduce
+the batch, and the description lists each page under "Planned pages released
+for a split", with its pull request, the declaration it links the page to, the
+declarations released and those still withheld, or, past the bound, how many
+of each. The split pull request targets
+`main`, and is open and approved before the batch merges: `make` cannot see a
+review, and reminds the batch maker to confirm it. After the batch merges, each
+split pull request is refreshed with `main` merged in, and approved again at its
+new head before it is queued. The split edits the page's row, beside which the
+batch may write a new row, and git takes two such changes as one conflict:
+`make` and `verify` try that merge for each release, reading the links file as
+the sync does, and `make`'s warning and the description name each split whose
+refresh conflicts.
 When a candidate is gone or deprecated on `main` by then, as a later pull
 request in the batch renamed it, the batch also withholds what the pull requests
 that took it away added, in any module, of its sort, in the page's topic or in
@@ -846,20 +883,27 @@ their limit and those past it already that it adds to, which an editor regroups
 in a graph pull request, as a batch is exactly what `make` writes; the pages
 whose declaration's docstring changed while no pull request recorded its digest;
 and the other pages `Graph:` lines name, left as they are. GitHub takes a
-description of at most 65,536 characters: while this one would pass 60,000, the
+description of at most 65,536 characters, and the tools that open the pull
+request may count bytes: while this one would pass 58,000 bytes in UTF-8, the
 list whose short form saves the most gives way to it, one list at a time, which
 says how many entries the list holds and that `verify` prints them all. Before
 any list loses an entry, the folders past Autoform's limit give way to a short
 line each, with how many articles each holds, its limit and how many it held
 before. The planned pages left for an editor give way last, once no other list
-can, and only to a line a page, with the pull requests that name it, the short
+can: first to a line a page, with the pull requests that name it, the short
 names of its reason and how many declarations the batch withholds for it, whose
-names `verify` prints: that list is the only record of the declarations a batch
-withholds, so no page is left out of it. Once the description fits, the lists
-that gave way take back their longer forms, the last to give way first, as far
-as the bound allows. If the description still holds 60,000 characters or more
-once every list has given way as far as it can, `make` stops with an error:
-split the range, making the batch on a checkout of an earlier commit of `main`
+names `verify` prints; then, still too long, the pages that an earlier merged
+batch left the same way, for the same reason, withholding the same declarations
+and named only by pull requests that batch covered, are counted under that
+batch, while pages newly left, pages released for a split and pages whose
+reason changed keep their lines; and last, each page is given by its article id
+and the pull requests that name it, on a line for each kind of reason. That
+list is the only record of the declarations a batch withholds, so no page goes
+unaccounted for in it, and `verify` prints it in full. Once the description
+fits, the lists that gave way take back their longer forms, the last to give
+way first, as far as the bound allows. If the description still passes 58,000
+bytes once every list has given way as far as it can, `make` stops with an
+error: split the range, making the batch on a checkout of an earlier commit of `main`
 (`git reset --hard HEAD^` takes the commit away), and the rest in the next
 batch. Push the commit to a branch of its own and open the pull request with
 that description.
@@ -887,9 +931,12 @@ it, placing each module once, and that the scoped check finds nothing the
 merge breaks, such as a second page for one declaration. Like `make`, it refuses
 a batch with a page that holds a math delimiter that does not pair, and warns of
 a math span that opens or closes on a space. Then it runs the sync as `make`
-does and prints the description it recomputes, every list in full; `--body FILE`
-writes the description as `make` writes it, its longest lists in short form
-when it would be too long for GitHub.
+does and prints the description it recomputes, every list in full, with the
+releases its `Graph-sync-release:` trailers state, each with the declaration
+the split links the page to; `--body FILE` writes the description as `make`
+writes it, its longest lists in short form when it would be too long for
+GitHub. When no form fits, `verify` says so and still passes, as the commit
+checks; with `--body` it writes nothing and fails, as `make` does.
 
 The batch's reviewer runs `verify` on the exact head, from `main`:
 
@@ -902,7 +949,8 @@ python3 scripts/graph_batch.py verify <head commit>
 and reads what it prints, not the pull request's description, which whoever
 opens the pull request can edit: the placements and where each comes from, the
 placements dropped, the planned pages linked and those left for an editor, the
-notes, the sync's items for an editor and the pages to check. The pages are the
+pages released for a split, the notes, the sync's items for an editor and the
+pages to check. The pages are the
 sync's, made from docstrings that the Lean pull requests' reviews covered. For
 each page under "Pages to check", the reviewer compares the page with its
 declaration's new docstring, and opens a page-problem issue for one that no
