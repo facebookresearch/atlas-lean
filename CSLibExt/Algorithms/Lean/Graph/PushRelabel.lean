@@ -24,9 +24,10 @@ positive residual arc. `IsActive` picks out nonterminals with positive net inflo
 
 A preflow weakens conservation away from the terminals in the real
 `MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.IsFeasibleFlow` model and also
-requires nonnegative excess at the sink. The residual graph is the Edmonds–Karp residual
-graph of the signed difference of the two opposing arc flows. A push realizes the signed
-update by canceling reverse flow first and then adding any remainder to the forward entry.
+requires nonnegative excess at the sink when the sink is distinct from the source. The residual
+graph is the Edmonds–Karp residual graph of the signed difference of the two opposing arc
+flows. A push realizes the signed update by canceling reverse flow first and then adding any
+remainder to the forward entry.
 This permits simultaneous flow in both directions, unlike the antisymmetric representation
 in Goldberg and Tarjan. Unlike the loopless networks of Cormen et al., §26.1, this dense
 model allows self-loops. A self-loop cancels from net inflow and cannot be an admissible
