@@ -31,6 +31,8 @@ module
 import Batteries.Util.ProofWanted
 public import Mathlib.Data.Nat.Fib.Basic
 public import MathlibExt.Combinatorics.Enumerative.FloorNonMultiples
+public import MathlibExt.Combinatorics.Enumerative.SchreierParentBBinomial
+public import MathlibExt.Combinatorics.Enumerative.SchreierParentDBinomial
 public import WantedExt.Combinatorics.Enumerative.SchreierTypeSetsWanted
 
 namespace MetaMathlibExt
@@ -145,80 +147,6 @@ theorem schreierAvoidingMultiplesCount_small :
     schreierAvoidingMultiplesCount 2 6 = 12 ∧ schreierAvoidingMultiplesCount 3 6 = 9 := by
   decide
 
-/-- **Parent sequence b for Schreier-type multisets.** For natural numbers $s$ and $p$, the
-sequence $b^{(s)}_{p,n}$, $n \ge 0$, is defined by $b^{(s)}_{p,n} = 0$ for $n \le (p - 1)s$,
-$b^{(s)}_{p,n} = 1$ for $(p - 1)s < n \le ps + 1$, and
-$b^{(s)}_{p,n} = b^{(s)}_{p,n-1} + b^{(s)}_{p,n-1-ps}$ for $n \ge ps + 2$, where $p - 1$ is read
-as $0$ when $p = 0$.
-
-The paper indexes from $n = 1$; here $b^{(s)}_{p,0} = 0$.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Section 3 (definition of `b^{(s)}_{p,n}`). -/
-def schreierParentB (s p : ℕ) (n : ℕ) : ℕ :=
-  if n ≤ (p - 1) * s then 0
-  else if _h : n ≤ p * s + 1 then 1
-  else schreierParentB s p (n - 1) + schreierParentB s p (n - 1 - p * s)
-decreasing_by all_goals omega
-
-/-- **The parent sequence b vanishes for small indices.** For natural numbers $s$ and $p$, let
-$b^{(s)}_{p,n}$ be the parent sequence: $0$ for $n \le (p - 1)s$, $1$ for
-$(p - 1)s < n \le ps + 1$, and $b^{(s)}_{p,n} = b^{(s)}_{p,n-1} + b^{(s)}_{p,n-1-ps}$ for
-$n \ge ps + 2$, where $p - 1$ is read as $0$ when $p = 0$. Then $b^{(s)}_{p,n} = 0$
-for every natural number $n$ with $n \le (p - 1)s$.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Section 3. -/
-theorem schreierParentB_of_le {s p n : ℕ} (hn : n ≤ (p - 1) * s) : schreierParentB s p n = 0 := by
-  rw [schreierParentB]
-  simp [hn]
-
-/-- **The parent sequence b equals one on its initial window.** For natural numbers $s$ and $p$,
-let $b^{(s)}_{p,n}$ be the parent sequence: $0$ for $n \le (p - 1)s$, $1$ for
-$(p - 1)s < n \le ps + 1$, and $b^{(s)}_{p,n} = b^{(s)}_{p,n-1} + b^{(s)}_{p,n-1-ps}$ for
-$n \ge ps + 2$, where $p - 1$ is read as $0$ when $p = 0$. Then $b^{(s)}_{p,n} = 1$ for every
-natural number $n$ with $(p - 1)s < n \le ps + 1$.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Section 3. -/
-theorem schreierParentB_of_mem {s p n : ℕ} (h₁ : (p - 1) * s < n) (h₂ : n ≤ p * s + 1) :
-    schreierParentB s p n = 1 := by
-  rw [schreierParentB]
-  split_ifs <;> first | rfl | omega
-
-/-- **Recurrence for the parent sequence b.** For natural numbers $s$ and $p$, let
-$b^{(s)}_{p,n}$ be the parent sequence: $0$ for $n \le (p - 1)s$, $1$ for
-$(p - 1)s < n \le ps + 1$, and $b^{(s)}_{p,n} = b^{(s)}_{p,n-1} + b^{(s)}_{p,n-1-ps}$ for
-$n \ge ps + 2$, where $p - 1$ is read as $0$ when $p = 0$. Then
-$b^{(s)}_{p,n} = b^{(s)}_{p,n-1} + b^{(s)}_{p,n-1-ps}$ for every natural number $n \ge ps + 2$.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Section 3. -/
-theorem schreierParentB_rec {s p n : ℕ} (hn : p * s + 2 ≤ n) :
-    schreierParentB s p n = schreierParentB s p (n - 1) + schreierParentB s p (n - 1 - p * s) := by
-  have : (p - 1) * s ≤ p * s := Nat.mul_le_mul_right _ (Nat.sub_le _ _)
-  rw [schreierParentB]
-  split_ifs <;> first | rfl | omega
-
-/-- **The parent sequence $d_{u,n}$.** For natural numbers $u$ and $n$, define $d_{u,n}$ by
-recursion on $n$: $d_{u,n} = 1$ if $n < 2u$ or $u = 0$, and otherwise
-$d_{u,n} = d_{u,n-u} + d_{u,n-2u+1}$.
-
-The paper takes $u \ge 2$ and indexes from $n = 1$, with $d_{u,n} = 1$ for $1 \le n \le 2u - 1$;
-here $d_{u,0} = 1$ as well, and the degenerate case $u = 0$ is set to $1$.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Section 4 (definition of `d_{u,n}`). -/
-def schreierParentD (u : ℕ) (n : ℕ) : ℕ :=
-  if _h : n < 2 * u ∨ u = 0 then 1
-  else schreierParentD u (n - u) + schreierParentD u (n - 2 * u + 1)
-decreasing_by all_goals omega
-
 /-- **Initial values of the parent sequence.** For all natural numbers $u$ and $n$ with $n < 2u$,
 the parent sequence $d_{u,n}$ satisfies $d_{u,n} = 1$.
 
@@ -264,7 +192,8 @@ public theorem_wanted schreierMultisetCount_formula_and_recurrence {s p : ℕ} (
       schreierMultisetCount s p n =
         ∑ k ∈ Finset.Icc 1 ((s * n + 1) / (s * p + 1)), (n - p * k + k - 2).choose (k - 1)) ∧
     ∀ n, s * p + 2 ≤ n →
-      schreierMultisetCount s p n = ∑ i ∈ Finset.range (s + 1), schreierMultisetCount s p (n - 1 - i * p)
+      schreierMultisetCount s p n =
+        ∑ i ∈ Finset.range (s + 1), schreierMultisetCount s p (n - 1 - i * p)
 
 /-- **Closed form and recurrence for colored Schreier multiset counts.** Let $s \ge 1$ and
 $p \ge 1$, and write $|B^{(s)}_{p,n}|$ for the number of colored Schreier-type multisets. For
@@ -285,25 +214,6 @@ public theorem_wanted coloredSchreierMultisetCount_formula_and_recurrence {s p :
       coloredSchreierMultisetCount s p n =
         ∑ i ∈ Finset.range (s + 1), s.choose i * coloredSchreierMultisetCount s p (n - 1 - i * p)
 
-/-- **Binomial-sum formula for the parent sequence b.** Let $b^{(s)}_{p,n}$ be the parent
-sequence: $0$ for $n \le (p - 1)s$, $1$ for $(p - 1)s < n \le ps + 1$, and
-$b^{(s)}_{p,n} = b^{(s)}_{p,n-1} + b^{(s)}_{p,n-1-ps}$ for $n \ge ps + 2$. For positive integers
-$s$, $p$ and $n$,
-
-$$b^{(s)}_{p,n} = \sum_{i=0}^{\lfloor (n - s(p-1) - 1)/(sp+1) \rfloor}
-\binom{n - s(p-1) - 1 - spi}{i},$$
-
-where the sum is empty when $n \le s(p - 1)$.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Proposition 1 (`integers-2026-A53-prop-1`). -/
-public theorem_wanted schreierParentB_eq_sum_choose {s p n : ℕ} (hs : 1 ≤ s) (hp : 1 ≤ p)
-    (hn : 1 ≤ n) :
-    schreierParentB s p n =
-      ∑ i ∈ (Finset.range n).filter (fun i => (s * p + 1) * i + s * (p - 1) + 1 ≤ n),
-        (n - s * (p - 1) - 1 - s * p * i).choose i
-
 /-- **Colored Schreier multiset counts are a subsequence of the parent sequence.** For all
 positive integers $s$, $p$ and $n$, the number $|B^{(s)}_{p,n}|$ of colored Schreier-type
 multisets equals the term $b^{(s)}_{p,ns-s+1}$ of the parent sequence $b^{(s)}_{p,m}$.
@@ -314,23 +224,6 @@ Article A53, Lemma 1 (`integers-2026-A53-lem-1`). -/
 public theorem_wanted coloredSchreierMultisetCount_eq_schreierParentB {s p n : ℕ} (hs : 1 ≤ s)
     (hp : 1 ≤ p) (hn : 1 ≤ n) :
     coloredSchreierMultisetCount s p n = schreierParentB s p (n * s - s + 1)
-
-/-- **Binomial sum formula for the parent sequence.** For all natural numbers $u \ge 2$ and
-$n \ge 1$, the parent sequence $d_{u,n}$ satisfies
-$$
-d_{u,n} = \sum_{i=0}^{\lfloor (n-1)/u \rfloor} \binom{\lfloor (n + (u-1)i - u)/(2u-1) \rfloor}{i}.
-$$
-
-The numerator $n + (u-1)i - u$ is negative only when $i = 0$ and $n < u$. There it is read as
-$0$ (truncated subtraction), so the term is $\binom{0}{0} = 1$, which agrees with the paper's
-$\binom{-1}{0} = 1$.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Proposition 2 (`integers-2026-A53-prop-2`). -/
-public theorem_wanted schreierParentD_eq_sum_choose {u n : ℕ} (hu : 2 ≤ u) (hn : 1 ≤ n) :
-    schreierParentD u n =
-      ∑ i ∈ Finset.range ((n - 1) / u + 1), ((n + (u - 1) * i - u) / (2 * u - 1)).choose i
 
 /-- **Schreier sets avoiding multiples are counted by a subsequence of the parent sequence.**
 For every integer $u \ge 2$ and every integer $n \ge 1$, the number $|D_{u,n}|$ of Schreier-type
