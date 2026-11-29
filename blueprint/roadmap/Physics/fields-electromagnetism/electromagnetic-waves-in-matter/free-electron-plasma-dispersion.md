@@ -10,7 +10,7 @@ Let $N > 0$ be the electron density, $q_e > 0$ the elementary charge, so that ea
 
     $$c^2 k^2 = \omega^2 - \omega_p^2, \qquad \text{equivalently} \qquad n^2 := \frac{c^2 k^2}{\omega^2} = 1 - \frac{\omega_p^2}{\omega^2} .$$
 
-    So $k$ is real for $\omega \ge \omega_p$. For $0 < \omega < \omega_p$, $k = \pm i\kappa$ with $\kappa = \sqrt{\omega_p^2 - \omega^2}/c$; neither sign gives a field bounded on all of space, and on the half-space $z > 0$, as for a wave entering a gas that fills $z > 0$, the bounded choice $k = -i\kappa$ decays in amplitude as $e^{-\kappa z}$. The phase velocity $\omega/\operatorname{Re} k$ exceeds $c$ for $\omega > \omega_p$, while the group velocity $d\omega/dk = c^2 k/\omega$ is below $c$.
+    So $k$ is real for $\omega \ge \omega_p$. For $0 < \omega < \omega_p$, $k = \pm i\kappa$ with $\kappa = \sqrt{\omega_p^2 - \omega^2}/c$; neither sign gives a field bounded on all of space, and on the half-space $z > 0$, as for a wave entering a gas that fills $z > 0$, the bounded choice $k = -i\kappa$ decays in amplitude as $e^{-\kappa z}$. For $\omega > \omega_p$ on either real propagating branch ($k\ne0$), the phase speed $|\omega/k|$ exceeds $c$, while the group speed $|d\omega/dk|=c^2|k|/\omega$ is less than $c$. Both signed velocities point along $+z$ for $k>0$ and along $-z$ for $k<0$; the speed comparison excludes the cutoff $k=0$.
 
 ## Depends on
 
