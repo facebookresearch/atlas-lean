@@ -147,7 +147,7 @@ theorem cokernelTriangleSequence_shortExact {A B D : C}
       apply (cancel_epi (cokernel.π (f ≫ g))).1
       simp only [cokernelCompositionSequence, cokernelTriangleSequence, e,
         Iso.refl_hom, cokernel.mapIso_hom, Category.id_comp, Category.comp_id,
-        Category.assoc, cokernel.map, cokernel.π_desc_assoc, cokernel.π_desc])
+        cokernel.map, cokernel.π_desc_assoc, cokernel.π_desc])
   exact ShortComplex.shortExact_of_iso q (cokernelCompositionSequence_shortExact f g)
 
 end CategoryTheory.Abelian
@@ -191,8 +191,7 @@ theorem intervalQuotientFunctor_π_map (F : ι ⥤ C)
       F.map (φ.app 1) ≫ cokernel.π (F.map T.hom) := by
   simp only [intervalQuotientFunctor, cokernel.map, cokernel.π_desc,
     ComposableArrows.app']
-  have hindex : (⟨1, by decide⟩ : Fin 2) = (1 : Fin 2) := by decide
-  simp only [hindex]
+  rfl
 
 /-- A diagram assigns a quotient short complex to every pair of composable interval arrows.
 The three objects are the quotients of the first, composite and second arrow. -/
@@ -224,7 +223,7 @@ def intervalQuotientSequenceMap (F : ι ⥤ C)
       ComposableArrows.mk₁, ComposableArrows.Mk₁.map, ComposableArrows.hom,
       ComposableArrows.map', ComposableArrows.app', ComposableArrows.homMk₁,
       ComposableArrows.homMk, intervalQuotientSequence, Abelian.cokernelTriangleSequence,
-      Category.assoc, cokernel.map, cokernel.π_desc_assoc, cokernel.π_desc, Category.id_comp]
+      Category.assoc, cokernel.map, cokernel.π_desc_assoc, cokernel.π_desc]
     have h : F.map (S.map' 1 2) ≫ F.map (ComposableArrows.app' φ 2) =
         F.map (ComposableArrows.app' φ 1) ≫ F.map (T.map' 1 2) :=
       (F.map_comp _ _).symm.trans
@@ -251,8 +250,7 @@ theorem intervalQuotientSequence_f (F : ι ⥤ C) (S : ComposableArrows ι 2) :
     Abelian.cokernelTriangleSequence, ComposableArrows.functorArrows,
     ComposableArrows.mapFunctorArrows, ComposableArrows.mk₁, ComposableArrows.Mk₁.map,
     ComposableArrows.homMk₁, ComposableArrows.homMk, ComposableArrows.hom,
-    ComposableArrows.map', ComposableArrows.app', cokernel.map, cokernel.π_desc,
-    Category.id_comp]
+    ComposableArrows.map', ComposableArrows.app', cokernel.map, cokernel.π_desc]
 
 /-- The second quotient-sequence map is induced by increasing the lower interval endpoint. -/
 theorem intervalQuotientSequence_g (F : ι ⥤ C) (S : ComposableArrows ι 2) :
@@ -265,10 +263,10 @@ theorem intervalQuotientSequence_g (F : ι ⥤ C) (S : ComposableArrows ι 2) :
     ComposableArrows.mapFunctorArrows, ComposableArrows.mk₁, ComposableArrows.Mk₁.map,
     ComposableArrows.homMk₁, ComposableArrows.homMk, ComposableArrows.hom,
     ComposableArrows.map', ComposableArrows.app', cokernel.map, cokernel.π_desc,
-    CategoryTheory.Functor.map_id, Category.id_comp]
+    Category.id_comp]
   change F.map (S.map' 2 2) ≫ cokernel.π (F.map (S.map' 1 2)) =
     cokernel.π (F.map (S.map' 1 2))
-  rw [S.map'_self, F.map_id, Category.id_comp]
+  rw [S.map'_self 2 (by decide), F.map_id (S.obj' 2), Category.id_comp]
 
 end CategoryTheory.Abelian.SpectralObject
 
