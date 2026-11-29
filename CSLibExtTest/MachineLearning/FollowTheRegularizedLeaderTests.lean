@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.MachineLearning.FollowTheRegularizedLeader
+import MathlibExt.Analysis.Convex.StrongConvexMinimizer
 public import Mathlib.Tactic.NormNum
 
 /-!
@@ -25,6 +26,9 @@ identically.
 -/
 
 namespace Cslib.MachineLearning.FollowTheRegularizedLeader
+
+open MathlibExt.Analysis.Convex.StrongConvexMinimizer
+open scoped InnerProductSpace
 
 /-- Test set: the interval `[-1, 1]`. -/
 private def K1 : Set ℝ := Set.Icc (-1) 1
@@ -375,12 +379,261 @@ example : ∀ y, cumObj (fun _ => 0) ell4 2 y = 0 := by
   intro y
   simp only [cumObj, sum_ell4_two, add_zero]
 
+/-! ## RFTL run on the one-round fixtures -/
+
+/-- One-round RFTL gradient vectors: `1` at round zero, zero after. -/
+private def g1v : ℕ → ℝ := fun s => if s = 0 then 1 else 0
+
+/-- One-round RFTL linear losses: `innerSL` of the gradient vectors. -/
+private noncomputable def g1 : ℕ → ℝ →L[ℝ] ℝ := fun s => innerSL ℝ (g1v s)
+
+private lemma hg1v_0 : g1v 0 = 1 := rfl
+
+private lemma g1v_van (s : ℕ) (hs0 : s ≠ 0) : g1v s = 0 := by simp [g1v, hs0]
+
+private lemma innerSL_one_apply (y : ℝ) : innerSL ℝ 1 y = y := by
+  simp only [coe_innerSL_apply, RCLike.inner_apply, conj_trivial, mul_one]
+
+private lemma g1_0y (y : ℝ) : g1 0 y = y := by
+  simp only [g1, hg1v_0]
+  exact innerSL_one_apply y
+
+private lemma g1_van (s : ℕ) (y : ℝ) (hs0 : s ≠ 0) : g1 s y = 0 := by
+  simp [g1, g1v, hs0]
+
+private lemma nrm_g1_0 : ‖g1 0‖ = 1 := by
+  have e : g1 0 = innerSL ℝ 1 := rfl
+  rw [e, innerSL_apply_norm, norm_one]
+
+private lemma nrm_g1_le (t : ℕ) : ‖g1 t‖ ≤ 1 := by
+  by_cases ht : t = 0
+  · subst ht
+    simp [nrm_g1_0]
+  · have e : g1 t = innerSL ℝ 0 := by
+      have ev : g1v t = 0 := g1v_van t ht
+      simp only [g1]
+      rw [ev]
+    rw [e, innerSL_apply_norm, norm_zero]
+    exact zero_le_one
+
+private lemma sum_g1 (t : ℕ) (ht : t ≠ 0) (y : ℝ) :
+    ∑ s ∈ Finset.range t, g1 s y = y := by
+  have ht1 : 1 ≤ t := by omega
+  have hsub : Finset.range 1 ⊆ Finset.range t := by
+    intro s hs
+    simp only [Finset.mem_range] at hs ⊢
+    omega
+  have hvan : ∀ s ∈ Finset.range t, s ∉ Finset.range 1 → g1 s y = 0 := by
+    intro s _ hs1
+    simp only [Finset.mem_range, not_lt] at hs1
+    exact g1_van s y (by omega)
+  have hsplit := Finset.sum_subset hsub hvan
+  rw [← hsplit, Finset.sum_range_one]
+  exact g1_0y y
+
+private lemma runRFTL1 : IsRFTLRun K1 psi2 1 g1 x1 := by
+  intro t
+  by_cases ht : t = 0
+  · subst ht
+    rw [x1_0]
+    refine ⟨K1_mem0, ?_⟩
+    have hfun : (fun y => (1:ℝ) * ∑ s ∈ Finset.range 0, g1 s y + psi2 y) = psi2 := by
+      funext y
+      simp
+    rw [hfun]
+    exact min_psi2
+  · have hx1 := x1_ne0 t ht
+    rw [hx1]
+    refine ⟨K1_mem_neg1, ?_⟩
+    have hfun : (fun y => (1:ℝ) * ∑ s ∈ Finset.range t, g1 s y + psi2 y) =
+        fun y => psi2 y + y := by
+      funext y
+      rw [sum_g1 t ht y]
+      ring
+    rw [hfun]
+    exact min_plus_id
+
+private lemma runFTRL1 : IsFTRLRun K1 (fun y => psi2 y / 1) (fun t y => g1 t y) x1 :=
+  IsRFTLRun.isFTRLRun one_pos runRFTL1
+
+/-- The FTRL run starts in the set. -/
+example : (0:ℝ) ∈ K1 := (runFTRL1 0).1
+
+/-- The FTRL run minimizes the regularizer at round zero. -/
+example : IsMinOn psi2 K1 0 := by
+  have h0 := (runFTRL1 0).2
+  rw [x1_0] at h0
+  have hfun : cumObj (fun y => psi2 y / 1) (fun t y => g1 t y) 0 = psi2 := by
+    funext y
+    simp [cumObj]
+  rw [hfun] at h0
+  exact h0
+
+private lemma regretRFTL1 :
+    (∑ t ∈ Finset.range 1, g1 t (x1 t - (-1))) = 1 := by
+  have e : (0:ℝ) - (-1) = 1 := by norm_num
+  rw [Finset.sum_range_one, x1_0, e]
+  exact g1_0y 1
+
+private lemma rhs_rftl1 : (psi2 (-1) - psi2 (x1 0)) / 1 +
+    1 / (2 * 1) * ∑ t ∈ Finset.range 1, ‖g1 t‖ ^ 2 = 1 := by
+  rw [Finset.sum_range_one, nrm_g1_0, psi2_neg1, x1_0, psi2_zero]
+  norm_num
+
+/-- The RFTL bound holds with numbers, tightly: `1 ≤ 1`. -/
+example : (1:ℝ) ≤ 1 := by
+  have h := rftl_regret_le one_pos one_pos hpsi2 runRFTL1 K1_mem_neg1 1
+  simp only [regretRFTL1, rhs_rftl1] at h
+  exact h
+
+private lemma regretOGD1 :
+    (∑ t ∈ Finset.range 1, ⟪g1v t, x1 t - (-1)⟫_ℝ) = 1 := by
+  have e1 : (0:ℝ) - (-1) = 1 := by norm_num
+  rw [Finset.sum_range_one, x1_0]
+  show innerSL ℝ (g1v 0) (0 - -1) = 1
+  rw [hg1v_0, e1]
+  exact innerSL_one_apply 1
+
+private lemma rhs_ogd1 : ‖(-1:ℝ) - 0‖ ^ 2 / (2 * 1) +
+    1 / 2 * ∑ t ∈ Finset.range 1, ‖g1v t‖ ^ 2 = 1 := by
+  rw [Finset.sum_range_one, hg1v_0]
+  simp only [sub_zero, norm_neg, norm_one]
+  norm_num
+
+/-- The lazy gradient bound holds with numbers, tightly: `1 ≤ 1`. -/
+example : (1:ℝ) ≤ 1 := by
+  have h := lazyOGD_regret_le one_pos hK1 runRFTL1 K1_mem_neg1 1
+  simp only [regretOGD1, rhs_ogd1] at h
+  exact h
+
+private lemma hpsi2_div1 : StrongConvexOn K1 1 (fun y => psi2 y / 1) := by
+  have hfun : (fun y => psi2 y / 1) = psi2 := by
+    funext y
+    simp
+  rw [hfun]
+  exact hpsi2
+
+private lemma conv_g1 : ∀ t, ConvexOn ℝ K1 (g1 t) := by
+  intro t
+  refine ⟨hK1, fun y hy z hz a b ha hb hab => ?_⟩
+  have hlin : g1 t (a • y + b • z) = a • g1 t y + b • g1 t z := by
+    rw [map_add, map_smul, map_smul]
+  linarith [hlin]
+
+private lemma hL0_g1 : ∀ _ : ℕ, (0:ℝ) ≤ 1 := fun _ => zero_le_one
+
+private lemma lips_g1 :
+    ∀ t, ∀ y ∈ K1, g1 t (x1 t) - g1 t y ≤ 1 * ‖x1 t - y‖ := by
+  intro t y _
+  rw [← map_sub]
+  have hnorm := (g1 t).le_opNorm (x1 t - y)
+  rw [Real.norm_eq_abs] at hnorm
+  have habs := (le_abs_self _).trans hnorm
+  have hle := nrm_g1_le t
+  have h7 : ‖g1 t‖ * ‖x1 t - y‖ ≤ 1 * ‖x1 t - y‖ :=
+    mul_le_mul_of_nonneg_right hle (norm_nonneg _)
+  linarith [habs, h7]
+
+private lemma stab_norm1 : ‖x1 0 - x1 (0 + 1)‖ = 1 := by
+  have e : x1 (0 + 1) = -1 := x1_ne0 _ (by norm_num)
+  rw [x1_0, e, sub_neg_eq_add, zero_add, norm_one]
+
+private lemma stab_cost1 : g1 0 (x1 0) - g1 0 (x1 (0 + 1)) = 1 := by
+  have e : x1 (0 + 1) = -1 := x1_ne0 _ (by norm_num)
+  simp only [x1_0, e, g1_0y]
+  norm_num
+
+/-- The stability bound holds with numbers at round zero: `1 ≤ 1` twice. -/
+example : (1:ℝ) ≤ 1 ∧ (1:ℝ) ≤ 1 := by
+  have hstab := stability runFTRL1 one_pos hpsi2_div1 conv_g1 hL0_g1 lips_g1 0
+  simp only [stab_norm1, stab_cost1, div_one, one_pow] at hstab
+  exact hstab
+
+/-! ## FTRL run existence on the fixtures -/
+
+private lemma K1_compact : IsCompact K1 := isCompact_Icc
+
+private lemma K1_nonempty : K1.Nonempty := ⟨0, K1_mem0⟩
+
+private lemma psi2_cont : ContinuousOn psi2 K1 := by
+  have h : Continuous psi2 := by
+    unfold psi2
+    continuity
+  exact h.continuousOn
+
+private lemma ell1_cont : ∀ t, ContinuousOn (ell1 t) K1 := by
+  intro t
+  by_cases ht : t = 0
+  · subst ht
+    have e0 : ell1 0 = id := rfl
+    rw [e0]
+    exact continuous_id.continuousOn
+  · have hfun : ell1 t = fun _ => 0 := by
+      funext y
+      exact ell1_van t y ht
+    rw [hfun]
+    exact continuous_const.continuousOn
+
+/-- An FTRL run exists on the fixtures, starting in the set. -/
+example : ∃ x, IsFTRLRun K1 psi2 ell1 x ∧ x 0 ∈ K1 := by
+  obtain ⟨x, hx⟩ := exists_isFTRLRun K1_compact K1_nonempty psi2_cont ell1_cont
+  exact ⟨x, hx, (hx 0).1⟩
+
+/-! ## Lazy mirror descent equals RFTL on the reals -/
+
+/-- Derivative selection for the mirror descent check: inner product with
+the point itself. -/
+private noncomputable def Rp3 : ℝ → ℝ →L[ℝ] ℝ := fun y => innerSL ℝ y
+
+/-- Lazy sequence for the mirror descent check: the negated step size
+times the cumulative gradient sum. -/
+private def y3 : ℕ → ℝ := fun t => -((1:ℝ) * ∑ s ∈ Finset.range t, g3 s)
+
+private lemma innerSL_neg2_apply (w : ℝ) : innerSL ℝ (-2) w = -2 * w := by
+  have e : (-2:ℝ) = ((-2):ℝ) • (1:ℝ) := by simp
+  nth_rewrite 1 [e]
+  rw [map_smul, smul_apply, innerSL_one_apply, smul_eq_mul]
+
+private lemma y3_step (t : ℕ) : y3 (t + 1) = y3 t - g3 t := by
+  simp only [y3, Finset.sum_range_succ]
+  ring
+
+private lemma hinit3 : Rp3 (y3 0) = 0 := by simp [Rp3, y3]
+
+private lemma hdual3 :
+    ∀ t, Rp3 (y3 (t + 1)) = Rp3 (y3 t) - (1:ℝ) • innerSL ℝ (g3 t) := by
+  intro t
+  rw [y3_step t]
+  simp only [Rp3]
+  rw [map_sub, one_smul]
+
+private lemma bregman_min3 : IsMinOn (fun z =>
+    MathlibExt.Analysis.Convex.MirrorDescent.bregman (fun x => x ^ 2 / 2) Rp3 (y3 1) z)
+    K1 (-1) := by
+  have hy3 : y3 1 = -2 := by
+    simp only [y3, Finset.sum_range_one, hg3_0]
+    norm_num
+  rw [hy3, isMinOn_iff]
+  intro z hz
+  obtain ⟨hylo, -⟩ := Set.mem_Icc.mp hz
+  simp only [MathlibExt.Analysis.Convex.MirrorDescent.bregman, Rp3, innerSL_neg2_apply]
+  nlinarith [sq_nonneg (z + 1), hylo]
+
+/-- The mirror descent equivalence returns the RFTL minimizer condition. -/
+example : IsMinOn
+    (fun z => (1:ℝ) * ∑ s ∈ Finset.range 1, innerSL ℝ (g3 s) z + z ^ 2 / 2)
+    K1 (-1) := by
+  have hiff := lazyMD_eq_rftl (K := K1) (R := fun x => x ^ 2 / 2) (R' := Rp3) (y := y3)
+    (g := fun s => innerSL ℝ (g3 s)) (η := 1) hinit3 hdual3 0 (-1)
+  exact hiff.mp bregman_min3
+
 /-! Closed checks: axioms of the production theorems -/
 
 #print axioms exists_isFTRLRun
 #print axioms regret_eq
 #print axioms be_the_leader
-#print axioms add_sq_le_of_isMinOn
+#print axioms MathlibExt.Analysis.Convex.StrongConvexMinimizer.strongConvexOn_add_convexOn
+#print axioms MathlibExt.Analysis.Convex.StrongConvexMinimizer.add_sq_le_of_isMinOn
 #print axioms strongConvexOn_cumObj
 #print axioms stability
 #print axioms regret_le_of_strongConvexOn
@@ -393,7 +646,7 @@ example : ∀ y, cumObj (fun _ => 0) ell4 2 y = 0 := by
 #print axioms lazyDual_telescope
 #print axioms lazyMD_eq_rftl
 #print axioms lazyOGD_regret_le
-#print axioms strongConvexOn_half_sq_dist
+#print axioms MathlibExt.Analysis.Convex.StrongConvexMinimizer.strongConvexOn_half_sq_dist
 #print axioms rftl_eq_lazyProjGD
 #print axioms lazyOGD_regret_le_hazan
 
