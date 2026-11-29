@@ -105,7 +105,7 @@ private abbrev sigma := (Algebra.TensorProduct.map phi phi).toRingHom
 private abbrev rho :=
   (Algebra.TensorProduct.map (phi.comp phi) (phi.comp phi)).toRingHom
 
-private def compositionTriple : RingHomCompTriple sigma sigma rho :=
+private theorem compositionTriple : RingHomCompTriple sigma sigma rho :=
   ⟨(congrArg (fun h : Coeff →ₐ[ℝ] Coeff => h.toRingHom)
     (Algebra.TensorProduct.map_comp phi phi phi phi)).symm⟩
 
@@ -113,8 +113,8 @@ example :
     letI : Module Coeff ℂ := TensorProduct.Algebra.module
     letI : RingHomCompTriple sigma sigma rho := compositionTriple
     (fullTwist.comp fullTwist) (1 + Complex.I) = 2 + 2 * Complex.I := by
-  letI : Module Coeff ℂ := TensorProduct.Algebra.module
-  letI : RingHomCompTriple sigma sigma rho := compositionTriple
+  let : Module Coeff ℂ := TensorProduct.Algebra.module
+  let : RingHomCompTriple sigma sigma rho := compositionTriple
   have h := TensorProduct.Algebra.ofSemilinearMap_comp phi phi phi phi twist twist
     twist_equivariant twist_equivariant twist_equivariant twist_equivariant
   have hv := congrArg (fun F : ℂ →ₛₗ[rho] ℂ => F (1 + Complex.I)) h

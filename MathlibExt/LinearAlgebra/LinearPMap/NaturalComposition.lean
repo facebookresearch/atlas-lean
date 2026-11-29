@@ -91,26 +91,17 @@ theorem naturalComp_apply (A : F →ₛₗ.[tau] G) (B : E →ₛₗ.[sigma] F)
   apply congrArg B.toFun
   exact Subtype.ext rfl
 
-end Semilinear
-
-section LinearCompatibility
-
-universe uR uE uF uG
-variable {R : Type uR} [Ring R]
-variable {E : Type uE} [AddCommGroup E] [Module R E]
-variable {F : Type uF} [AddCommGroup F] [Module R F]
-variable {G : Type uG} [AddCommGroup G] [Module R G]
-
-/-- For ordinary partial linear maps between modules over a ring with additive group structures,
-conversion to SemilinearPMap preserves the natural composite as a partial map, including its
-domain and values. -/
-theorem ofLinearPMap_naturalComp (A : F →ₗ.[R] G) (B : E →ₗ.[R] F) :
-    SemilinearPMap.ofLinearPMap (A.naturalComp B) =
-      (SemilinearPMap.ofLinearPMap A).naturalComp (SemilinearPMap.ofLinearPMap B) := by
+/-- For partial σ-semilinear B:E⇀F and τ-semilinear A:F⇀G over rings and additive groups,
+with composition triple σ,τ,ρ, conversion to SemilinearPMap preserves the ρ-semilinear natural
+composite, including its domain and values. -/
+theorem ofLinearPMap_naturalComp (A : F →ₛₗ.[tau] G) (B : E →ₛₗ.[sigma] F) :
+    SemilinearPMap.ofLinearPMap (A.naturalComp (rho := rho) B) =
+      (SemilinearPMap.ofLinearPMap A).naturalComp (rho := rho)
+        (SemilinearPMap.ofLinearPMap B) := by
   apply SemilinearPMap.ext
-  · change (A.naturalComp B).domain =
+  · change (A.naturalComp (rho := rho) B).domain =
       (Submodule.comap B.toFun A.domain).map B.domain.subtype
-    exact domain_naturalComp A B
+    exact domain_naturalComp (rho := rho) A B
   · intro x y hxy
     change A.toFun _ = A.toFun _
     apply congrArg A.toFun
@@ -118,6 +109,6 @@ theorem ofLinearPMap_naturalComp (A : F →ₗ.[R] G) (B : E →ₗ.[R] F) :
     apply congrArg B.toFun
     exact Subtype.ext hxy
 
-end LinearCompatibility
+end Semilinear
 
 end LinearPMap

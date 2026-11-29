@@ -122,11 +122,12 @@ private def scaleN (k : ℕ) : SemilinearPMap (RingHom.id ℕ) N N where
         · simp [smul_eq_mul, mul_left_comm]
         · simp }
 
-private def naturalComposite := (scaleN 3).naturalComp (scaleN 2)
+private def naturalComposite : SemilinearPMap (RingHom.id ℕ) N N :=
+  SemilinearPMap.naturalComp (rho := RingHom.id ℕ) (scaleN 3) (scaleN 2)
 
 private theorem natural_mem (x : N) :
     x ∈ naturalComposite.domain ↔ x ∈ NDomain := by
-  rw [naturalComposite, SemilinearPMap.mem_domain_naturalComp]
+  rw [naturalComposite, SemilinearPMap.mem_domain_naturalComp (rho := RingHom.id ℕ)]
   constructor
   · rintro ⟨hx, _⟩
     exact hx
@@ -155,7 +156,8 @@ example :
   refine ⟨hx, ?_⟩
   have hi : scaleN 2 ⟨(5, 0), hD⟩ ∈ (scaleN 3).domain := rfl
   unfold naturalComposite
-  rw [SemilinearPMap.naturalComp_apply (scaleN 3) (scaleN 2) (5, 0) hx hD hi]
+  rw [SemilinearPMap.naturalComp_apply (rho := RingHom.id ℕ)
+      (scaleN 3) (scaleN 2) (5, 0) hx hD hi]
   change ((3 * (2 * 5), 0) : ℕ × ℕ) = (30, 0)
   norm_num
 
