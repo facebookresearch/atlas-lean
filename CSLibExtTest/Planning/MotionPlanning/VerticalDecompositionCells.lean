@@ -33,16 +33,19 @@ private def testEdge : plane × plane :=
 
 /-- `edgeY` at the midpoint of the diagonal test edge. -/
 theorem test_edgeY_mid : edgeY testEdge 1 = 1 := by
-  unfold testEdge edgeY
+  unfold testEdge
+  rw [edgeY_eq]
   norm_num
 
 /-- `edgeY` at the endpoints of the diagonal test edge. -/
 theorem test_edgeY_ends :
     edgeY testEdge 0 = 0 ∧ edgeY testEdge 2 = 2 := by
   constructor
-  · unfold testEdge edgeY
+  · unfold testEdge
+    rw [edgeY_eq]
     norm_num
-  · unfold testEdge edgeY
+  · unfold testEdge
+    rw [edgeY_eq]
     norm_num
 
 /-- The midpoint lies on the diagonal test segment. -/
@@ -54,7 +57,8 @@ theorem test_mem_mid :
   rw [mem_segment_iff_edgeY hne]
   constructor
   · show (1 : ℝ) = edgeY testEdge 1
-    unfold testEdge edgeY
+    unfold testEdge
+    rw [edgeY_eq]
     norm_num
   · left
     constructor <;> (unfold testEdge; norm_num [pt_apply_zero])
@@ -70,7 +74,8 @@ theorem test_not_mem_off :
   obtain ⟨h1, _⟩ := h
   have h1' : (2 : ℝ) = edgeY testEdge 1 := h1
   have heq : edgeY testEdge 1 = 1 := by
-    unfold testEdge edgeY
+    unfold testEdge
+    rw [edgeY_eq]
     norm_num
   rw [heq] at h1'
   norm_num at h1'
@@ -90,6 +95,61 @@ theorem test_finite_slant :
   · exact Or.inl (by show slA 0 ≠ (1 : ℝ); norm_num [slA_x])
   · exact Or.inl (by show slB 0 ≠ (1 : ℝ); norm_num [slB_x])
   · exact Or.inl (by show slC 0 ≠ (1 : ℝ); norm_num [slC_x])
+
+/-- `edgeY` on a vertical edge totalizes to the first endpoint's height. -/
+theorem test_edgeY_vertical :
+    edgeY ((!₂[(2 : ℝ), 3] : plane), ((!₂[(2 : ℝ), 7] : plane))) 9 = 3 := by
+  rw [edgeY_eq]
+  norm_num [pt_apply_zero, pt_apply_one]
+
+/-- Outside the abscissa range the height can match while the point stays off
+the segment. -/
+theorem test_not_mem_outside_range :
+    edgeY testEdge 3 = 3 ∧
+      ((!₂[(3 : ℝ), 3] : plane)) ∉ segment ℝ testEdge.1 testEdge.2 := by
+  constructor
+  · unfold testEdge
+    rw [edgeY_eq]
+    norm_num [pt_apply_zero, pt_apply_one]
+  · have hne : testEdge.1 0 ≠ testEdge.2 0 := by
+      unfold testEdge
+      norm_num
+    rw [mem_segment_iff_edgeY hne]
+    rintro ⟨-, hbounds⟩
+    unfold testEdge at hbounds
+    norm_num [pt_apply_zero] at hbounds
+
+/-- A point on the reversed diagonal test segment, via the second disjunct. -/
+theorem test_mem_reversed :
+    ((!₂[(1 : ℝ), 1] : plane)) ∈
+      segment ℝ ((!₂[(2 : ℝ), 2] : plane)) ((!₂[(0 : ℝ), 0] : plane)) := by
+  have hne : ((!₂[(2 : ℝ), 2] : plane)) 0 ≠ ((!₂[(0 : ℝ), 0] : plane)) 0 := by
+    norm_num [pt_apply_zero]
+  rw [mem_segment_iff_edgeY
+    (e := (((!₂[(2 : ℝ), 2] : plane)), ((!₂[(0 : ℝ), 0] : plane)))) hne]
+  constructor
+  · rw [edgeY_eq]
+    norm_num [pt_apply_zero, pt_apply_one]
+  · right
+    constructor <;> norm_num [pt_apply_zero]
+
+/-- Slice membership on the slant triangle at `x = 1`, interior height. -/
+theorem test_slice_slant_mem : (1 / 2 : ℝ) ∈ slice slantTriWorkspace 1 := by
+  have hfree : slantTriWorkspace.freeSpace = interior slantTriRegion := by
+    simp [Workspace.freeSpace, slantTriWorkspace, slantTriPoly]
+  rw [mem_slice, hfree, frontier_interior_eq]
+  simp only [slantTriInterior, Set.mem_ofPred_eq]
+  norm_num [pt_apply_zero, pt_apply_one]
+
+/-- Slice non-membership on the slant triangle at `x = 1`, boundary height. -/
+theorem test_slice_slant_not_mem : (1 / 3 : ℝ) ∉ slice slantTriWorkspace 1 := by
+  have hfree : slantTriWorkspace.freeSpace = interior slantTriRegion := by
+    simp [Workspace.freeSpace, slantTriWorkspace, slantTriPoly]
+  rw [mem_slice, hfree, frontier_interior_eq]
+  simp only [slantTriInterior, Set.mem_ofPred_eq]
+  intro h
+  obtain ⟨h1, -, -⟩ := h
+  norm_num [pt_apply_zero, pt_apply_one] at h1
 
 #print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY

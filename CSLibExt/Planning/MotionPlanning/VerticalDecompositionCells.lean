@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Algorithms.Lean.Geometry.AnySegmentsIntersect
 public import CSLibExt.Planning.MotionPlanning.VerticalDecompositionWalls
 
 /-!
@@ -37,27 +38,73 @@ theorem mem_slice {W x y} :
   Iff.rfl
 
 private theorem continuous_slice_line (x : ℝ) :
-    Continuous fun y : ℝ => (!₂[x, y] : plane) := by
-  have hdist : ∀ s t : ℝ,
-      dist (!₂[x, s] : plane) (!₂[x, t] : plane) = dist s t := by
-    intro s t
-    rw [pt_vert_dist, Real.dist_eq]
-  have hlip : LipschitzWith 1 (fun y : ℝ => (!₂[x, y] : plane)) := by
-    apply LipschitzWith.of_dist_le_mul
-    intro s t
-    rw [hdist s t]
-    simp
-  exact hlip.continuous
+    Continuous fun y : ℝ => (!₂[x, y] : plane) :=
+  (Isometry.of_dist_eq (fun s t => by rw [pt_vert_dist, Real.dist_eq])).continuous
 
 /-- Slices of open free space are open, as preimages under a continuous map. -/
 theorem isOpen_slice (W : Workspace) (x : ℝ) : IsOpen (slice W x) :=
   IsOpen.preimage (continuous_slice_line x) W.isOpen_freeSpace
 
-/-- Y-coordinate of the line through edge `e` at x-coordinate `x`. The
+/-- Y-coordinate of the line through edge `e` at x-coordinate `x`, via
+`Cslib.Algorithms.Lean.Geometry.lineY` on the coordinate pairs. The
 geometric reading needs `e.1 0 ≠ e.2 0`; for a vertical edge the formula
 totalizes by division-by-zero and returns `e.1 1` at every `x`. -/
 noncomputable def edgeY (e : plane × plane) (x : ℝ) : ℝ :=
-  e.1 1 + (x - e.1 0) * (e.2 1 - e.1 1) / (e.2 0 - e.1 0)
+  Cslib.Algorithms.Lean.Geometry.lineY (e.1 0, e.1 1) (e.2 0, e.2 1) x
+
+/-- `edgeY` unfolds to the two-point interpolation formula. -/
+theorem edgeY_eq (e : plane × plane) (x : ℝ) :
+    edgeY e x = e.1 1 + (x - e.1 0) * (e.2 1 - e.1 1) / (e.2 0 - e.1 0) := rfl
+
+private theorem lineY_swap {p q : ℝ × ℝ} (h : p.1 ≠ q.1) (x : ℝ) :
+    Cslib.Algorithms.Lean.Geometry.lineY q p x
+      = Cslib.Algorithms.Lean.Geometry.lineY p q x := by
+  have h1 : q.1 - p.1 ≠ 0 := sub_ne_zero.mpr (Ne.symm h)
+  have h2 : p.1 - q.1 ≠ 0 := sub_ne_zero.mpr h
+  unfold Cslib.Algorithms.Lean.Geometry.lineY
+  field_simp
+  ring
+
+private theorem segment_mem_coord {a b p : plane} :
+    p ∈ segment ℝ a b ↔
+      (p 0, p 1) ∈ segment ℝ (a 0, a 1) (b 0, b 1) := by
+  have hprod : ∀ θ : ℝ, ((1 - θ) • (a 0, a 1) + θ • (b 0, b 1) : ℝ × ℝ)
+      = ((1 - θ) * a 0 + θ * b 0, (1 - θ) * a 1 + θ * b 1) := by
+    intro θ
+    simp [Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul]
+  have hplane0 : ∀ θ : ℝ, ((1 - θ) • a + θ • b) 0
+      = (1 - θ) * a 0 + θ * b 0 := by
+    intro θ
+    simp [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+  have hplane1 : ∀ θ : ℝ, ((1 - θ) • a + θ • b) 1
+      = (1 - θ) * a 1 + θ * b 1 := by
+    intro θ
+    simp [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+  rw [segment_eq_image, segment_eq_image]
+  simp only [mem_image, mem_Icc]
+  constructor
+  · rintro ⟨θ, hθ, heq⟩
+    refine ⟨θ, hθ, ?_⟩
+    rw [hprod θ, Prod.mk.injEq]
+    have hc0 := congrArg (fun q : plane => q 0) heq
+    have hc1 := congrArg (fun q : plane => q 1) heq
+    rw [hplane0 θ] at hc0
+    rw [hplane1 θ] at hc1
+    exact ⟨hc0, hc1⟩
+  · rintro ⟨θ, hθ, heq⟩
+    refine ⟨θ, hθ, ?_⟩
+    have hpair : (1 - θ) * a 0 + θ * b 0 = p 0
+        ∧ (1 - θ) * a 1 + θ * b 1 = p 1 := by
+      rw [hprod θ, Prod.mk.injEq] at heq
+      exact heq
+    ext i
+    fin_cases i
+    · change ((1 - θ) • a + θ • b) 0 = p 0
+      rw [hplane0 θ]
+      exact hpair.1
+    · change ((1 - θ) • a + θ • b) 1 = p 1
+      rw [hplane1 θ]
+      exact hpair.2
 
 /-- A point lies on a non-vertical segment iff its line equation holds and its
 x-coordinate lies between the endpoints. -/
@@ -67,74 +114,34 @@ theorem mem_segment_iff_edgeY {e : plane × plane}
       p 1 = edgeY e (p 0) ∧
         (e.1 0 ≤ p 0 ∧ p 0 ≤ e.2 0 ∨
           e.2 0 ≤ p 0 ∧ p 0 ≤ e.1 0) := by
-  have hden : e.2 0 - e.1 0 ≠ 0 := sub_ne_zero.mpr (Ne.symm hne)
-  rw [segment_eq_image]
-  simp only [mem_image, mem_Icc]
-  constructor
-  · rintro ⟨θ, ⟨hθ0, hθ1⟩, hθ⟩
-    have h0 : p 0 = (1 - θ) * e.1 0 + θ * e.2 0 := by
-      have h := congrArg (fun q : plane => q 0) hθ
-      simpa [Pi.add_apply, Pi.smul_apply, smul_eq_mul] using h.symm
-    have h1 : p 1 = (1 - θ) * e.1 1 + θ * e.2 1 := by
-      have h := congrArg (fun q : plane => q 1) hθ
-      simpa [Pi.add_apply, Pi.smul_apply, smul_eq_mul] using h.symm
-    have hsub : p 0 - e.1 0 = θ * (e.2 0 - e.1 0) := by
-      linear_combination h0
-    have hθeq : θ = (p 0 - e.1 0) / (e.2 0 - e.1 0) := by
-      rw [eq_div_iff hden]
-      exact hsub.symm
-    have hsub1 : p 1 - e.1 1 = θ * (e.2 1 - e.1 1) := by
-      linear_combination h1
-    have hy : p 1 = edgeY e (p 0) := by
-      have h1' : p 1 = e.1 1 + θ * (e.2 1 - e.1 1) := by
-        linear_combination hsub1
-      rw [h1', hθeq]
-      unfold edgeY
-      rw [div_mul_eq_mul_div]
-    refine ⟨hy, ?_⟩
-    by_cases hle : e.1 0 ≤ e.2 0
-    · left
-      constructor <;> nlinarith [h0, hθ0, hθ1, hle]
-    · right
-      have hle' : e.2 0 ≤ e.1 0 := le_of_lt (lt_of_not_ge hle)
-      constructor <;> nlinarith [h0, hθ0, hθ1, hle']
-  · rintro ⟨hy, hbounds⟩
-    set θ : ℝ := (p 0 - e.1 0) / (e.2 0 - e.1 0) with hθdef
-    have hθmem : 0 ≤ θ ∧ θ ≤ 1 := by
-      rcases hbounds with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · have hlt : e.1 0 < e.2 0 :=
-          lt_of_le_of_ne (le_trans h1 h2) hne
-        have hden_pos : 0 < e.2 0 - e.1 0 := sub_pos.mpr hlt
-        have hnum_nonneg : 0 ≤ p 0 - e.1 0 := sub_nonneg.mpr h1
-        have hnum_le : p 0 - e.1 0 ≤ e.2 0 - e.1 0 :=
-          sub_le_sub_right h2 _
-        constructor
-        · exact div_nonneg hnum_nonneg hden_pos.le
-        · exact (div_le_one hden_pos).mpr hnum_le
-      · have hlt : e.2 0 < e.1 0 :=
-          lt_of_le_of_ne (le_trans h1 h2) (Ne.symm hne)
-        have hden_neg : e.2 0 - e.1 0 < 0 := sub_neg.mpr hlt
-        have hnum_nonpos : p 0 - e.1 0 ≤ 0 := sub_nonpos.mpr h2
-        have hden_le : e.2 0 - e.1 0 ≤ p 0 - e.1 0 :=
-          sub_le_sub_right h1 _
-        constructor
-        · exact div_nonneg_of_nonpos hnum_nonpos hden_neg.le
-        · exact (div_le_one_of_neg hden_neg).mpr hden_le
-    refine ⟨θ, hθmem, ?_⟩
-    ext i
-    fin_cases i
-    · change ((1 - θ) • e.1 + θ • e.2) 0 = p 0
-      simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hθdef]
-      field_simp
-      ring
-    · change ((1 - θ) • e.1 + θ • e.2) 1 = p 1
-      simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hθdef]
-      rw [hy]
-      unfold edgeY
-      field_simp
-      ring
+  rw [segment_mem_coord]
+  by_cases hlt : e.1 0 < e.2 0
+  · rw [Cslib.Algorithms.Lean.Geometry.mem_segment_iff_lineY hlt]
+    constructor
+    · rintro ⟨h1, h2, h3⟩
+      exact ⟨h3, Or.inl ⟨h1, h2⟩⟩
+    · rintro ⟨h1, ⟨h2, h3⟩ | ⟨h2, h3⟩⟩
+      · exact ⟨h2, h3, h1⟩
+      · exact ((not_le_of_gt hlt (le_trans h2 h3)).elim)
+  · have hlt' : e.2 0 < e.1 0 :=
+      lt_of_le_of_ne (le_of_not_gt hlt) (Ne.symm hne)
+    rw [segment_symm,
+      Cslib.Algorithms.Lean.Geometry.mem_segment_iff_lineY hlt']
+    have hswap : Cslib.Algorithms.Lean.Geometry.lineY (e.2 0, e.2 1)
+          (e.1 0, e.1 1) (p 0)
+        = Cslib.Algorithms.Lean.Geometry.lineY (e.1 0, e.1 1)
+          (e.2 0, e.2 1) (p 0) :=
+      lineY_swap hne _
+    rw [hswap]
+    constructor
+    · rintro ⟨h1, h2, h3⟩
+      exact ⟨h3, Or.inr ⟨h1, h2⟩⟩
+    · rintro ⟨h1, ⟨h2, h3⟩ | ⟨h2, h3⟩⟩
+      · exact ((not_le_of_gt hlt' (le_trans h2 h3)).elim)
+      · exact ⟨h2, h3, h1⟩
 
-/-- Unfolding lemma for `boundary` membership. -/
+/-- A point lies on the boundary iff it lies in the closed segment of a
+listed outer or hole edge. -/
 theorem mem_boundary_iff_exists_edge {W : Workspace} {p : plane} :
     p ∈ boundary W ↔ ∃ e ∈ edges W, p ∈ segment ℝ e.1 e.2 :=
   Iff.rfl
@@ -160,32 +167,10 @@ theorem frontier_slice_subset (W : Workspace) (x : ℝ)
         y = edgeY e x ∧
           (e.1 0 ≤ x ∧ x ≤ e.2 0 ∨ e.2 0 ≤ x ∧ x ≤ e.1 0)} := by
   intro y hy
-  rw [frontier, mem_sdiff] at hy
-  obtain ⟨hycl, hynint⟩ := hy
   have hcont : Continuous fun y : ℝ => (!₂[x, y] : plane) :=
     continuous_slice_line x
-  have hsub_cl : closure (slice W x) ⊆
-      (fun y : ℝ => (!₂[x, y] : plane)) ⁻¹' closure W.freeSpace := by
-    apply closure_minimal
-    · intro z hz
-      simp only [mem_preimage, mem_slice] at hz ⊢
-      exact subset_closure hz
-    · exact IsClosed.preimage hcont isClosed_closure
-  have hmem_cl : (!₂[x, y] : plane) ∈ closure W.freeSpace :=
-    hsub_cl hycl
-  have hinter_sub : (fun y : ℝ => (!₂[x, y] : plane)) ⁻¹'
-      interior W.freeSpace ⊆ interior (slice W x) := by
-    apply interior_maximal
-    · intro z hz
-      simp only [mem_preimage, mem_slice] at hz ⊢
-      exact interior_subset hz
-    · exact IsOpen.preimage hcont isOpen_interior
-  have hmem_nint : (!₂[x, y] : plane) ∉ interior W.freeSpace := by
-    intro hmem
-    exact hynint (hinter_sub hmem)
-  have hfront : (!₂[x, y] : plane) ∈ frontier W.freeSpace := by
-    rw [frontier, mem_sdiff]
-    exact ⟨hmem_cl, hmem_nint⟩
+  have hfront : (!₂[x, y] : plane) ∈ frontier W.freeSpace :=
+    hcont.frontier_preimage_subset W.freeSpace hy
   have hbound := frontier_freeSpace_subset W hfront
   rw [mem_boundary_iff_exists_edge] at hbound
   obtain ⟨e, he_mem, hseg⟩ := hbound
@@ -204,8 +189,9 @@ theorem frontier_slice_subset (W : Workspace) (x : ℝ)
   obtain ⟨hy_eq, hbounds⟩ := hchar
   exact ⟨e, he_mem, hy_eq, hbounds⟩
 
-/-- The frontier of a slice is covered by a finite set of edge heights, of size
-at most the vertex count. -/
+/-- When no workspace edge lies on the vertical line at `x`, the frontier of
+the slice at `x` is covered by a finset of cardinality at most
+`W.vertexCount` (the proof covers it by the edge heights at `x`). -/
 theorem exists_finset_frontier_slice (W : Workspace) (x : ℝ)
     (hx : ∀ e ∈ edges W, e.1 0 ≠ x ∨ e.2 0 ≠ x) :
     ∃ s : Finset ℝ,
