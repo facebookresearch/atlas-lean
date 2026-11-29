@@ -184,6 +184,7 @@ private lemma diagonal_intertwines :
   apply Prod.ext <;>
     simp [LinearMap.dyadicProjectorSum, Fin.sum_univ_two, projectors,
       firstProjector, secondProjector, diagonalMap, LinearMap.comp_apply]
+  ring
 
 example : (projectors 1).comp (diagonalMap.comp (projectors 0)) (3, 5) = 0 := by
   have h := LinearMap.dyadicProjectorIntertwiner_cross_zero_of_orthogonalIdempotents
