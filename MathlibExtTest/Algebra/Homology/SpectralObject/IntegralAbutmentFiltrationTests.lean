@@ -17,7 +17,7 @@ import Mathlib.Algebra.Homology.HomotopyCategory.SpectralObject
 import Mathlib.Algebra.Homology.HomotopyCategory.HomologicalFunctor
 import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
 import Mathlib.Algebra.Homology.Single
-import Mathlib.Algebra.Category.ModuleCat.Basic
+import Mathlib.Algebra.Category.ModuleCat.Abelian
 
 /-!
 # Integral endpoint-filtration coordinates
@@ -30,6 +30,8 @@ isomorphism or nonvanishing result is supplied as a hypothesis.
 -/
 
 noncomputable section
+
+open scoped ZeroObject
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ComposableArrows
 open CategoryTheory.Abelian.SpectralObject
@@ -53,7 +55,7 @@ private theorem cone_d (i j : ℤ) : P.d i j = 0 := by
   change HomologicalComplex.homotopyCofiber.d u i j = 0
   unfold HomologicalComplex.homotopyCofiber.d
   split <;> simp [u, O, K, HomologicalComplex.zero,
-    HomologicalComplex.single_obj_d]
+    HomologicalComplex.single_obj_d, comp_zero, zero_comp, neg_zero]
 
 private def biprodZeroIso : O.X 1 ⊞ K.X 0 ≅ K.X 0 where
   hom := biprod.snd
@@ -70,8 +72,8 @@ private def coneObjectIso : P.X 0 ≅ Z :=
 
 private def coneHomologyIso : P.homology 0 ≅ P.X 0 :=
   (ShortComplex.HomologyData.ofZeros (P.sc 0)
-    (by change P.d (-1) 0 = 0; exact cone_d (-1) 0)
-    (by change P.d 0 1 = 0; exact cone_d 0 1)).left.homologyIso
+    (by change P.d (c.prev 0) 0 = 0; exact cone_d _ _)
+    (by change P.d 0 (c.next 0) = 0; exact cone_d _ _)).left.homologyIso
 
 private def abutmentIso : Y.stableIntervalAbutment 0 ≅ Z :=
   show (H.shift (0 : ℤ)).obj ((HomotopyCategory.quotient C c).obj P) ≅ Z from
@@ -126,12 +128,14 @@ example : Y.stableIntervalKernelFiltration 0 (⊤ : Fin 2) = ⊤ :=
 
 example : abutmentIso.hom.hom (abutmentIso.inv.hom (1 : ℤ)) = 1 := by
   have h := congrArg (fun f : Z ⟶ Z => f.hom (1 : ℤ)) abutmentIso.inv_hom_id
-  simpa only [ModuleCat.comp_apply, ModuleCat.id_apply] using h
+  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply,
+    ModuleCat.hom_id, LinearMap.id_apply] using h
 
 example : abutmentIso.inv.hom (1 : ℤ) ≠ 0 := by
   intro h
   have hh := congrArg (fun f : Z ⟶ Z => f.hom (1 : ℤ)) abutmentIso.inv_hom_id
-  simp only [ModuleCat.comp_apply, ModuleCat.id_apply] at hh
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply,
+    ModuleCat.hom_id, LinearMap.id_apply] at hh
   rw [h, map_zero] at hh
   exact (by decide : (0 : ℤ) ≠ 1) hh
 
