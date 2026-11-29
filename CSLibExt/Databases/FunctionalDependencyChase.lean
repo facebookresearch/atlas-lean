@@ -165,8 +165,8 @@ def InfiniteRun (deps : (R : S.Name) → Set (FD (S.Attr R))) (I : AtomSet S C V
   states 0 = I ∧ ∀ n, Step deps (states n) (some (replacements n)) ∧
     states (n + 1) = mapTerms (replace (replacements n)) (states n)
 
-/-- **Every adjacent pair in an infinite run is a non-failing step.** In an infinite run from a
-finite atom set, at any index `n` the indicated replacement is applicable at `states n`. -/
+/-- **The chosen replacement is applicable at each index of an infinite run.** In an infinite run
+from a finite atom set, at any index `n` the indicated replacement is applicable at `states n`. -/
 theorem InfiniteRun.step {deps : (R : S.Name) → Set (FD (S.Attr R))} {I : AtomSet S C V}
     {states : ℕ → AtomSet S C V} {replacements : ℕ → V × (C ⊕ V)}
     (h : InfiniteRun deps I states replacements) (n : ℕ) :
