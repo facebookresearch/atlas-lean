@@ -16,9 +16,10 @@ public import MathlibExt.AlgebraicGeometry.EllipticCurve.ProjectiveSchemeChartAt
 # Global functions on the projective scheme of a Weierstrass curve over a field
 
 For a Weierstrass curve `W` over a field `K`, the structure map `K → Γ(W.ProjectiveScheme, O)` is an
-isomorphism: the projective scheme is integral and proper over `K`, with the `K`-rational point
-`[0 : 1 : 0]` (`AlgebraicGeometry.isIso_appTop_of_isIntegral_of_isProper`). For an elliptic curve
-`E` over `K`, this is `H⁰(E, O_E) = K`.
+isomorphism: the projective scheme is integral and universally closed (for example proper) over
+`K`, with the `K`-rational point `[0 : 1 : 0]`
+(`AlgebraicGeometry.isIso_appTop_of_isIntegral_of_universallyClosed`). For an elliptic curve `E`
+over `K`, this is `H⁰(E, O_E) = K`.
 
 ## Main results
 
@@ -45,8 +46,7 @@ curve `E` over `K` this is `H⁰(E, O_E) = K`, as used in the proof of Theorem 2
 *Minimal models for elliptic curves* (21 November 2015), p. 3. -/
 theorem isIso_appTop_projectiveSchemeToSpec {K : Type u} [Field K] (W : WeierstrassCurve K) :
     IsIso ((Scheme.ΓSpecIso (CommRingCat.of K)).inv ≫ W.projectiveSchemeToSpec.appTop) :=
-  have := W.isIntegral_projectiveScheme_of_field
-  isIso_appTop_of_isIntegral_of_isProper W.projectiveSchemeToSpec W.zeroSection
+  isIso_appTop_of_isIntegral_of_universallyClosed W.projectiveSchemeToSpec W.zeroSection
     W.zeroSection_projectiveSchemeToSpec
 
 end WeierstrassCurve
