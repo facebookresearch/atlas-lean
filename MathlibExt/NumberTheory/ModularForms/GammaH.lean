@@ -107,7 +107,8 @@ public theorem gamma1_le_gammaH (M : ℕ) (H : Subgroup (ZMod M)ˣ) :
 /-- **`Γ₁(M)` is normal in `Γ₀(M)`.** For `σ ∈ Γ₀(M)` and `γ ∈ Γ₁(M)`, `σ γ σ⁻¹ ∈ Γ₁(M)`: in
 Mathlib, `Γ₁(M)` is the image of the kernel `Gamma1' M` of `Gamma0Map M`, and a kernel is normal.
 
-Source: W. A. Stein, *Explicitly Computing Modular Forms*, §9.1, Lemma 9.1, p. 157. -/
+Source: W. A. Stein, *Explicitly Computing Modular Forms* (2006 draft of *Modular Forms, a
+Computational Approach*), §9.1, Lemma 9.1, p. 158. -/
 public theorem conj_mem_Gamma1_of_mem_Gamma0 {M : ℕ} (σ : Gamma0 M) {γ : SL(2, ℤ)}
     (hγ : γ ∈ Gamma1 M) : (σ : SL(2, ℤ)) * γ * (σ : SL(2, ℤ))⁻¹ ∈ Gamma1 M := by
   obtain ⟨⟨y, hy⟩, -, rfl⟩ := Subgroup.mem_map.1 hγ
