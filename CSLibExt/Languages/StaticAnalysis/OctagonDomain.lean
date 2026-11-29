@@ -18,6 +18,10 @@ The scalar type is an additive commutative group equipped with a linear order, s
 `ℤ`, `ℚ`, or `ℝ`. The signed matrix has `(2 * n) ^ 2` positions. This is a representation of
 constraints, not a storage implementation or an algorithm for closure or satisfiability.
 
+Background, not stated by the declarations here: over `ℤ`, `ℚ`, or `ℝ`, a unary bound
+`v_i ≤ c` is encoded by the bound `2c` from the negative to the positive form of `i`, and when
+`n = 0` the bounds are vacuous, so the only octagon consists of the unique empty assignment.
+
 ## References
 
 - Antoine Miné, *The Octagon Abstract Domain*, Proceedings of the Eighth Working Conference
@@ -37,10 +41,8 @@ positive and negative form of every variable, written `(i, false)` and `(i, true
 top means no constraint. Coherence means that reversing the pair and flipping both signs
 leaves its bound unchanged. The signed concretization checks those bounds with values `s i`
 and `-s i` in the two forms. In particular `v_i + v_j ≤ c` is encoded from the negative form of
-`j` to the positive form of `i` and at its coherent counterpart. Over `ℤ`, `ℚ`, or `ℝ`, `v_i ≤ c`
-uses the bound `2c` from the negative to the positive form of `i`. The same signed differences
-encode the other sign choices. When `n = 0` the bounds are vacuous, so the only octagon consists
-of the unique empty assignment.
+`j` to the positive form of `i` and at its coherent counterpart; the same signed differences
+encode the other sign choices.
 (Miné, *The Octagon Abstract Domain*, Sections III.A–D and IV.B–E.) -/
 public def IsOctagon (S : Set (Fin n → R)) : Prop :=
   ∃ m : Matrix (Fin n × Bool) (Fin n × Bool) (WithTop R), IsCoherent m ∧ S = octagonDomain m
