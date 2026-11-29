@@ -9,7 +9,7 @@ Let $E$ be an elliptic curve over a field $K$, given by a nonsingular Weierstras
 $O$ at infinity, and let $\bar K$ be an algebraic closure of $K$.
 
 1. $E$, with the chord-and-tangent group law, is an
-   [abelian variety](../abelian-varieties/abelian-scheme.md) of dimension $1$ over $K$ with zero $O$.
+   [abelian variety](../abelian-varieties/abelian-schemes/abelian-scheme.md) of dimension $1$ over $K$ with zero $O$.
 2. The line bundle $L = \mathcal{O}_E((O))$ of the $K$-rational divisor $(O)$ is ample, and the homomorphism
    $\varphi_L \colon E \to E^\vee$ to the [dual abelian variety](../abelian-varieties/dual-abelian-variety.md),
    $P \mapsto t_P^* L \otimes L^{-1}$, is an isomorphism of abelian varieties over $K$: a principal
@@ -43,7 +43,7 @@ A good expansion has pages for:
 
 ## Depends on
 
-- [Abelian scheme](../abelian-varieties/abelian-scheme.md), for abelian varieties
+- [Abelian scheme](../abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties
 - [Dual abelian variety](../abelian-varieties/dual-abelian-variety.md), for $E^\vee$, $E^\vee(\bar K) = \operatorname{Pic}^0(E_{\bar K})$ and $\varphi_L$ (its items 1 and 2)
 - [Polarization](../abelian-varieties/polarization.md), for principal polarizations
 

@@ -4,7 +4,7 @@ This node is still to be broken down. It covers the theorem of Cassels and Tate 
 [Cassels–Tate pairing](cassels-tate-pairing-of-an-abelian-variety.md) are the maximal divisible subgroups, following
 the proof in Milne's *Arithmetic Duality Theorems*, Chapter I, §6.
 
-Let $K$ be a number field, $A$ an [abelian variety](../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md)
+Let $K$ be a number field, $A$ an [abelian variety](../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md)
 over $K$ and $A^\vee$ its [dual abelian variety](../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md),
 and let $\langle\,,\rangle \colon \text{Ш}(K, A) \times \text{Ш}(K, A^\vee) \to \mathbb{Q}/\mathbb{Z}$ be the Cassels–Tate
 pairing. Then:

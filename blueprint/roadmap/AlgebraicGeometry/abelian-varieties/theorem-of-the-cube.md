@@ -1,7 +1,7 @@
 # Theorem of the cube, theorem of the square and the seesaw principle
 
 This node is still to be broken down. It covers the first results on line bundles on an
-[abelian variety](abelian-scheme.md) $A$ over a field $k$, those that come before
+[abelian variety](abelian-schemes/abelian-scheme.md) $A$ over a field $k$, those that come before
 [projectivity](abelian-varieties-are-projective.md) and the construction of the
 [dual abelian variety](dual-abelian-variety.md). The targets are:
 
@@ -53,7 +53,7 @@ later version, referring to Mumford's *Abelian Varieties*, pp. 57–58.
 
 ## Depends on
 
-- [Abelian scheme](abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](abelian-schemes/abelian-scheme.md), for abelian varieties over a field
 
 ## Proof depends on
 

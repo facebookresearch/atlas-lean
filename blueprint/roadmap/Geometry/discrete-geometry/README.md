@@ -21,6 +21,7 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 - [Point–line incidences](part-01/point-line-incidences/README.md)
 - [Steiner ratio](part-01/steiner-ratio/README.md)
 - [A discrete subgroup is a lattice iff it has full rank](part-01/discrete-full-rank-iff-is-zlattice.md)
+- [Discrete subgroups of a finite-dimensional real normed space are lattices in their real spans](part-01/exists-continuous-linear-equiv-prod-mem.md)
 - [Erdős–Anning theorem](part-01/erdos-anning.md)
 - [Euler's polyhedron formula](part-01/euler-polyhedron-formula.md)
 - [Monsky's theorem](part-01/monsky-theorem.md)

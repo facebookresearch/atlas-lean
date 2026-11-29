@@ -6,7 +6,6 @@ Algebras over commutative rings: étale algebras and the trace form, norm and tr
 - [Conormal bases from finite weakly regular sequences](conormal-bases-from-finite-weakly-regular-sequen/README.md)
 - [Exterior presentations of the de Rham differential](exterior-presentations-of-the-de-rham-differenti/README.md)
 - [Flat base change for conormal modules](flat-base-change-for-conormal-modules/README.md)
-- [Descent coface maps](descent-coface-maps/README.md)
 - [Iterated derivations and the Leibniz rule](iterated-derivations-and-the-leibniz-rule/README.md)
 - [Kähler differentials](k-hler-differentials/README.md)
 - [Localizations of smooth and étale algebras](localizations-of-smooth-and-tale-algebras/README.md)

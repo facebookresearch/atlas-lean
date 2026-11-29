@@ -1,5 +1,7 @@
 # Weierstrass curves
 
+Weierstrass equations, their changes of variables and points, including the tangent line of a Weierstrass curve over the dual numbers.
+
 - [Coordinate map of a Weierstrass variable change](map-affine-coordinates.md)
 - [Variable changes act bijectively on affine coordinates](affine-coordinates-equiv.md)
 - [Variable changes transform the Weierstrass equation](equation-map-affine-coordinates-iff.md)
@@ -37,3 +39,4 @@
 - [Singular points of Weierstrass cubics, part 1, over `F̄`](map-nonsingular-iff-ne-zero.md)
 - [Singular points of Weierstrass cubics, part 2, over `F̄`](exists-unique-is-singular-point-map.md)
 - [Singular points of Weierstrass cubics](singular-points-of-weierstrass-cubic.md)
+- [Tangent line of a Weierstrass curve over the dual numbers](exists-ne-zero-forall-equation-dual-numb.md)

@@ -5,7 +5,6 @@ Projective, free and finitely generated modules over commutative rings and modul
 - [Direct summand theorem](direct-summand-theorem/README.md)
 - [Euler identities for finite exact module chains](euler-identities-for-finite-exact-module-chains/README.md)
 - [Finite length from an annihilating quotient](finite-length-from-an-annihilating-quotient/README.md)
-- [Discrete subgroups of a finite-dimensional real normed space are lattices in their real spans](exists-continuous-linear-equiv-prod-mem.md)
 - [Eakin–Nagata theorem](eakin-nagata.md)
 - [Faithfully flat algebras inside a localization equal the base ring](bijective-algebra-map-of-faithfully-flat.md)
 - [Finite projective modules of fiberwise rank one are invertible](of-projective-of-forall-finrank-eq-one.md)
@@ -17,3 +16,4 @@ Projective, free and finitely generated modules over commutative rings and modul
 - [Finitely generated module](finitely-generated-module.md)
 - [Support of the quotient M/IM of a finitely generated module](support-quotient-by-ideal-times-module.md)
 - [Tensoring with a flat module preserves exactness](tensor-with-a-flat-module-preserves-exactness.md)
+- [Descent coface maps](descent-coface-maps/README.md)
