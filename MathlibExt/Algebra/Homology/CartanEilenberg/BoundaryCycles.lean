@@ -339,9 +339,9 @@ noncomputable def cyclesTermBoundaryMap
 @[simp]
 theorem boundaryCyclesHomologyMap_τ₂ {L L' : ChainComplex C ℕ}
     (f : L ⟶ L') (j : ℕ) : (boundaryCyclesHomologyMap f j).τ₂ = cyclesMap f j := by
-  change ((𝟙 (L.cycles j)) ≫
+  change (𝟙 (L.cycles j)) ≫ (
     ((boundariesCyclesHomologySequenceFunctor (C := C) (c := ComplexShape.down ℕ)
-      (j + 1) j).map f).τ₂) ≫ (𝟙 (L'.cycles j)) = cyclesMap f j
+      (j + 1) j).map f).τ₂ ≫ (𝟙 (L'.cycles j))) = cyclesMap f j
   simpa only [Category.id_comp, Category.comp_id] using
     boundariesCyclesHomologySequenceFunctor_map_τ₂ f (j + 1) j
 
@@ -349,9 +349,9 @@ theorem boundaryCyclesHomologyMap_τ₂ {L L' : ChainComplex C ℕ}
 @[simp]
 theorem boundaryCyclesHomologyMap_τ₃ {L L' : ChainComplex C ℕ}
     (f : L ⟶ L') (j : ℕ) : (boundaryCyclesHomologyMap f j).τ₃ = homologyMap f j := by
-  change ((𝟙 (L.homology j)) ≫
+  change (𝟙 (L.homology j)) ≫ (
     ((boundariesCyclesHomologySequenceFunctor (C := C) (c := ComplexShape.down ℕ)
-      (j + 1) j).map f).τ₃) ≫ (𝟙 (L'.homology j)) = homologyMap f j
+      (j + 1) j).map f).τ₃ ≫ (𝟙 (L'.homology j))) = homologyMap f j
   simpa only [Category.id_comp, Category.comp_id] using
     boundariesCyclesHomologySequenceFunctor_map_τ₃ f (j + 1) j
 
@@ -371,9 +371,9 @@ theorem boundaryCyclesHomologyMap_τ₁ {L L' : ChainComplex C ℕ}
 @[simp]
 theorem cyclesTermBoundaryMap_τ₂ {L L' : ChainComplex C ℕ}
     (f : L ⟶ L') (j : ℕ) : (cyclesTermBoundaryMap f j).τ₂ = f.f j := by
-  change ((𝟙 (L.X j)) ≫
+  change (𝟙 (L.X j)) ≫ (
     ((cyclesImageSequenceFunctor (C := C) (c := ComplexShape.down ℕ)
-      j ((ComplexShape.down ℕ).next j)).map f).τ₂) ≫ (𝟙 (L'.X j)) = f.f j
+      j ((ComplexShape.down ℕ).next j)).map f).τ₂ ≫ (𝟙 (L'.X j))) = f.f j
   simpa only [Category.id_comp, Category.comp_id] using
     cyclesImageSequenceFunctor_map_τ₂ f j ((ComplexShape.down ℕ).next j)
 
