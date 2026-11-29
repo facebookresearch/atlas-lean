@@ -21,6 +21,8 @@ There is also a cylinder proof of mixing. Distortion for a fixed initial cylinde
 
 ## Proof depends on
 
+The cylinder proof also uses two general measure results: [weak convergence gives convergence on sets whose boundary has zero limiting mass](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Portmanteau.lean#L348-L355), and [an invariant probability dominated in the sense of absolute continuity by an ergodic probability equals it](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Dynamics/Ergodic/Extreme.lean#L90-L92). They apply to the continuity rectangles and the product law, respectively.
+
 - [Continuous approximation on a compact interval](../../../MeasureTheory/lp-spaces/dense-subspaces-of-lp-spaces/exists-continuous-vanishing-endpoints-e.md) (linear interpolation then gives Lipschitz approximants).
 - [One-dimensional substitution with absolute Jacobian](../../../Analysis/real-functions/integration/change-of-variables-on-an-interval.md)
 - [Monotone convergence for the branch sums](../../../MeasureTheory/integration/monotone-convergence-theorem/lintegral-i-sup.md)
