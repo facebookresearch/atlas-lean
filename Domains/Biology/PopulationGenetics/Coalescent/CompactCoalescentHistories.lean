@@ -26,7 +26,8 @@ the upper lineage counts `v_b` of the non-root branches: these determine all lin
 (Lemma 3.1), so the factors `p_{u_b v_b}(λ_b) / d_b` come out of the sum over the histories with a
 given compact history, and what is left, the coalescent coefficient `C(ch)`, satisfies a
 recurrence over the nodes of `T_g` (eqs. (5)–(9)). There are polynomially many compact histories
-in the number of lineages for a fixed species tree, against exponentially many histories.
+in the number of lineages for a fixed species tree, against a number of histories that can grow
+exponentially.
 
 The species tree is a `SpeciesTree s` of the multispecies coalescent in which each species labels
 at most one leaf (`T.shape.leaves.Nodup`); its branches are named by their clusters, the set of
