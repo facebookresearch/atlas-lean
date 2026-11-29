@@ -1,4 +1,4 @@
-# Extinction and geometric ergodicity of a stochastic SEIQR model with general incidence
+# Well-posedness, permanence and extinction of a stochastic SEIQR model with general incidence
 
 **Model.** Susceptible $S$, exposed $E$, infectious $I$, quarantined $Q$ and recovered $R$ individuals evolve under independent Brownian perturbations $B_1, \dots, B_5$:
 
