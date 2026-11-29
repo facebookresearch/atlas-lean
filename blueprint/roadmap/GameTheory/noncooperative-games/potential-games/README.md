@@ -1,6 +1,6 @@
 # Potential games
 
-A game has an exact potential when one function on strategy profiles tracks every player's unilateral change of cost. Its minimisers are pure Nash equilibria and improvement paths are finite. Rosenthal's theorem makes every congestion game a potential game, and in fair cost-sharing network design the potential sandwiches the network cost within a factor $H(k)$, so the price of stability is at most $H(k)$.
+A game has an exact potential when one function on strategy profiles tracks every player's unilateral change of cost. Its minimisers are pure Nash equilibria and improvement paths are finite. Rosenthal's theorem makes every congestion game a potential game, and in fair cost-sharing network design the potential sandwiches the network cost within a factor $H(k)$, so the price of stability is at most $H(k)$. Improvement paths in exact potential games are listed here too.
 
 - [Pure Nash equilibrium](is-pure-nash.md)
 - [Exact potential](is-exact-potential.md)
@@ -39,3 +39,4 @@ A game has an exact potential when one function on strategy profiles tracks ever
 - [Atomic congestion games with affine delays](../atomic-congestion-games-with-affine-delays/README.md): price of anarchy $5/2$ of the equilibria given by Rosenthal's theorem.
 - [Nash's theorem](../nash-s-theorem/README.md): existence of mixed equilibria in every finite game.
 - [Mean field games](../mean-field-games/README.md): with a continuum of players, minimisers of a potential in the distribution are mean field equilibria.
+- [Improvement paths in exact potential games](improvement-paths-in-exact-potential-games/README.md)
