@@ -38,7 +38,9 @@ $\mathfrak{p}$ gives $\log \prod_\mathfrak{p} \#(\mathcal{O}_L/\mathfrak{p})^{v_
 ## Depends on
 
 - [Faltings height of an elliptic curve over its field of definition](faltings-height-over-the-field-of-definition.md),
-  for $\omega$ and $\operatorname{ord}_\mathfrak{p}$
+  for $\omega$
+- [The Faltings height of an elliptic curve computed with a rational section](faltings-height-with-a-rational-section.md),
+  for $\operatorname{ord}_\mathfrak{p}$
 - [The invariant differential of a Weierstrass equation](invariant-differential-of-a-weierstrass-equation.md),
   for $\beta_E$
 - [Minimal discriminant of an elliptic curve over a number field](minimal-discriminant.md), for

@@ -53,7 +53,8 @@ that Deligne gives for the minimum of $h_{\mathrm{geom}}$.
   $h_F(E) = h_{\mathrm{Fal}}(E_{k'}/k')$ over an extension $k'$ with semistable reduction everywhere
 - [Minimal Weierstrass models and the identity component of the Néron model](minimal-weierstrass-model-and-neron-model.md),
   item 2, for $\Delta_{E/k} = \mathcal{O}_k$ under good reduction everywhere
-- [Complex uniformization of elliptic curves](complex-uniformization.md), items 3 and 4, and
+- [Complex uniformization of elliptic curves](complex-uniformization.md), item 3,
+  [homothety of the lattices of two points of the upper half-plane](../../../NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/binary-quadratic-forms/is-homothetic-of-tau-iff.md), and
   [invariance of $|\Delta(\tau)| (\operatorname{Im} \tau)^6$ under the modular group](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-and-congruence-subgroups/discriminant-im-pow-six-invariant.md),
   for the independence of the archimedean terms from the choice of $\tau_\iota$, so that the terms of
   the embeddings of $k'$ above $\iota$ all equal that of $\iota$

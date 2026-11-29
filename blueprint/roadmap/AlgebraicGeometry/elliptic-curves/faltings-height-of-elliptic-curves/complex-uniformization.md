@@ -29,9 +29,6 @@ and $\Delta(\tau) = g_2(\tau)^3 - 27 g_3(\tau)^2$.
    [homothetic](../../../Analysis/special-functions/elliptic-functions/homothetic-complex-period-lattices/is-homothetic.md),
    if and only if $j(\Lambda) = j(\Lambda')$, where $j(\Lambda) = 1728\, g_2(\Lambda)^3 / \Delta(\Lambda)$
    is the $j$-invariant of $E_\Lambda$.
-4. For $\tau, \tau' \in \mathbb{H}$, $\Lambda_\tau$ and $\Lambda_{\tau'}$ are homothetic if and only if
-   $\tau' = (a\tau + b)/(c\tau + d)$ for some integers $a, b, c, d$ with $ad - bc = 1$, that is, for
-   some element of $\mathrm{SL}_2(\mathbb{Z})$.
 
 ## Depends on
 
@@ -39,6 +36,11 @@ and $\Delta(\tau) = g_2(\tau)^3 - 27 g_3(\tau)^2$.
   for homothety of lattices
 - [Jacobi's product formula for the discriminant of a lattice](../../../NumberTheory/modular-forms-q-series/modular-forms/lattice-discriminant-eta-product.md),
   for $g_2(\tau)$, $g_3(\tau)$ and $\Delta(\tau)$
+
+## Proof depends on
+
+- [Every lattice is homothetic to the lattice of a point of the upper half-plane](../../../NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/form-classes-and-proper-ideal-classes/exists-is-homothetic-of-tau.md),
+  for the $\tau \in \mathbb{H}$ of item 2
 
 ## Expansion
 
@@ -50,14 +52,16 @@ This node is still to be broken down. A good expansion states and links:
   that show that $\wp$ takes each value twice on $\mathbb{C}/\Lambda$, counted with multiplicity;
 - the Laurent expansion of $\wp$ at $0$ and the differential equation
   $\wp'^2 = 4\wp^3 - g_2 \wp - g_3$;
-- the nonvanishing of $\Delta(\Lambda)$: the values of $\wp$ at the three half-periods are the three
-  distinct roots of $4X^3 - g_2 X - g_3$;
-- the bijectivity of $z \mapsto (\wp(z), \wp'(z))$ and the addition law, for item 1;
+- the nonvanishing of $\Delta(\Lambda)$, which `PeriodPair.discriminant_ne_zero` states, through the
+  three distinct values of $\wp$ at the half-periods, roots of $4X^3 - g_2 X - g_3$;
+- the bijectivity of $z \mapsto (\wp(z), \wp'(z))$ from $\mathbb{C}/\Lambda$ onto the points of
+  $E_\Lambda$, which `PeriodPair.bijective_weierstrassParamQuot` states, and the addition law, for
+  item 1;
 - the surjectivity of $j$ on lattices, or on $\mathbb{H}$, and the classification of elliptic curves
-  over $\mathbb{C}$ by their $j$-invariant, for items 2 and 3;
+  over $\mathbb{C}$ by their $j$-invariant, for items 2 and 3; that $j$ determines the homothety class
+  of a lattice is `PeriodPair.jInvariant_eq_iff_isHomothetic` and `PeriodPair.jInvariant_ofTau_eq_iff`;
 - the lifting of a holomorphic homomorphism $\mathbb{C}/\Lambda \to \mathbb{C}/\Lambda'$ to
-  $z \mapsto cz$ with $c\Lambda \subseteq \Lambda'$, and the change of basis of a lattice, for items 3
-  and 4.
+  $z \mapsto cz$ with $c\Lambda \subseteq \Lambda'$, for item 3.
 
 ## Sources
 

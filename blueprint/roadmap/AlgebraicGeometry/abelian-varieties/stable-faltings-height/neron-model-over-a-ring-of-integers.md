@@ -52,6 +52,8 @@ up to unique isomorphism.
   embedding of $A$, which spreads out with the group law over some $\mathcal{O}_L[1/f]$
 - [Representing objects are unique up to isomorphism](../../../CategoryTheory/categories-and-functors/uniqueness-of-representing-objects.md),
   for the uniqueness of the Néron model
+- [The group structure of a Néron model](../../arithmetic-geometry/neron-model-group-laws/group-structure.md),
+  for the extension of the group law of $A$ to the Néron model over $\mathcal{O}_L$
 
 ## Expansion
 
@@ -67,11 +69,9 @@ This node is still to be broken down. A good expansion states and links:
   maximal ideals that contain $f$, and the local criterion: a smooth separated group scheme of finite
   type over $\mathcal{O}_L$ whose base change to every $\mathcal{O}_{L,\mathfrak{p}}$ is a Néron model
   is a Néron model over $\mathcal{O}_L$;
-- the existence, over $\mathcal{O}_L$, of the finite-type Néron model with its group structure: the
-  group law, inverse and unit of $A$ extend to $\mathcal{A}$ by the mapping property, applied to the
-  smooth $\mathcal{O}_L$-schemes $\mathcal{A} \times_{\mathcal{O}_L} \mathcal{A}$, $\mathcal{A}$ and
-  $\operatorname{Spec} \mathcal{O}_L$, and the group axioms and commutativity hold because they hold
-  on generic fibres and extensions are unique;
+- the existence, over $\mathcal{O}_L$, of the finite-type Néron model; its group structure then comes
+  from the extension of the group law of a Néron model over any base ring with its fraction field,
+  which `MathlibExt.AlgebraicGeometry.NeronModels.NeronModel.groupStructure` states;
 - for item 4, the identification of $\varepsilon^* \Omega^g$ of a smooth group scheme of relative
   dimension $g$ with the top exterior power of the dual of its Lie algebra, and of the latter, over a
   field, with the invariant $g$-forms (Deligne, §1.2).

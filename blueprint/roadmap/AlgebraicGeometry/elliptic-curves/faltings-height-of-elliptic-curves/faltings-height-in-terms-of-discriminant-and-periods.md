@@ -67,14 +67,16 @@ The theorem computes the height over $L$, not the stable height; the two are com
 - [Jacobi's product formula for the discriminant of a lattice](../../../NumberTheory/modular-forms-q-series/modular-forms/lattice-discriminant-eta-product.md),
   for $\Delta(\tau) = g_2(\tau)^3 - 27 g_3(\tau)^2 = (2\pi)^{12} \eta(\tau)^{24}$
 - [Complex uniformization of elliptic curves](complex-uniformization.md), for the existence of the
-  $\tau_\sigma$ and for items 3 and 4, by which they differ by elements of $\mathrm{SL}_2(\mathbb{Z})$
+  $\tau_\sigma$ and for item 3, by which their lattices are homothetic
+- [Homothety of the lattices of two points of the upper half-plane](../../../NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/binary-quadratic-forms/is-homothetic-of-tau-iff.md), by which
+  the $\tau_\sigma$ differ by elements of $\mathrm{SL}_2(\mathbb{Z})$
 - [Invariance of $|\Delta(\tau)| (\operatorname{Im} \tau)^6$ under the modular group](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-and-congruence-subgroups/discriminant-im-pow-six-invariant.md),
   for the independence of the right-hand side from the $\tau_\sigma$
 
 ## Proof depends on
 
-- [Faltings height of an elliptic curve over its field of definition](faltings-height-over-the-field-of-definition.md),
-  for $12 [L : \mathbb{Q}] \, h_{\mathrm{Fal}}(E/L) = \widehat{\deg}(\bar\omega^{\otimes 12})$ computed
+- [The Faltings height of an elliptic curve computed with a rational section](faltings-height-with-a-rational-section.md),
+  item 2, for $12 [L : \mathbb{Q}] \, h_{\mathrm{Fal}}(E/L) = \widehat{\deg}(\bar\omega^{\otimes 12})$ computed
   with a rational section
 - [The invariant differential of a Weierstrass equation](invariant-differential-of-a-weierstrass-equation.md),
   for the rational section $\beta_E$

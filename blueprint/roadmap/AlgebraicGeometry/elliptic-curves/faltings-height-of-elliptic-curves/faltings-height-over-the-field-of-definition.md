@@ -17,20 +17,10 @@ $\bar\omega = (\omega, (\| \cdot \|_\sigma)_\sigma)$ is a
 $\operatorname{Spec} \mathcal{O}_L$, and the **Faltings height of $E/L$** is its normalized
 [arithmetic degree](../../arakelov-geometry/arithmetic-intersection-numbers.md):
 
-$$h_{\mathrm{Fal}}(E/L) = \frac{\widehat{\deg}(\bar\omega)}{[L : \mathbb{Q}]}
-  = \frac{1}{[L : \mathbb{Q}]} \Bigl( \log \# \bigl( \omega / s \mathcal{O}_L \bigr)
-  - \frac{1}{2} \sum_{\sigma : L \to \mathbb{C}} \log \Bigl( \frac{i}{2} \int_{E_\sigma(\mathbb{C})} s \wedge \bar s \Bigr) \Bigr)$$
+$$h_{\mathrm{Fal}}(E/L) = \frac{\widehat{\deg}(\bar\omega)}{[L : \mathbb{Q}]} .$$
 
-for any nonzero $s \in \omega$; it does not depend on $s$, by the product formula. More generally, let
-$n \ge 1$, give $\omega^{\otimes n}$ the metrics with $\| s^{\otimes n} \|_\sigma = \| s \|_\sigma^n$,
-and let $t$ be a nonzero element of $(\omega \otimes_{\mathcal{O}_L} L)^{\otimes n}$. For a maximal
-ideal $\mathfrak{p}$ of $\mathcal{O}_L$ let $\operatorname{ord}_\mathfrak{p}(t)$ be the integer $k$
-such that $t$ generates $\mathfrak{p}^k \, (\omega^{\otimes n} \otimes_{\mathcal{O}_L} \mathcal{O}_{L,\mathfrak{p}})$;
-it is $0$ for all but finitely many $\mathfrak{p}$. Then
-
-$$n \, [L : \mathbb{Q}] \, h_{\mathrm{Fal}}(E/L) = \widehat{\deg}(\bar\omega^{\otimes n})
-  = \sum_{\mathfrak{p}} \operatorname{ord}_\mathfrak{p}(t) \log \#(\mathcal{O}_L / \mathfrak{p})
-  - \sum_{\sigma : L \to \mathbb{C}} \log \| t \|_\sigma .$$
+Its computation with a rational section of $\omega$ or of its powers is
+[the Faltings height computed with a rational section](faltings-height-with-a-rational-section.md).
 
 The metric is Faltings' normalization, the one of the
 [stable Faltings height](../../abelian-varieties/stable-faltings-height/faltings-height.md) in dimension one,
@@ -47,15 +37,6 @@ $h_{\mathrm{Fal}}(E/L) + \frac{1}{2} \log \pi$.
   for hermitian line bundles on $\operatorname{Spec} \mathcal{O}_L$
 - [Arithmetic degree and arithmetic intersection numbers](../../arakelov-geometry/arithmetic-intersection-numbers.md),
   for $\widehat{\deg}$ on $\operatorname{Spec} \mathcal{O}_L$
-
-## Proof depends on
-
-- [Arithmetic degree and arithmetic intersection numbers](../../arakelov-geometry/arithmetic-intersection-numbers.md),
-  for the class $\hat c_1(\bar\omega^{\otimes n}) = [(\operatorname{div}(t), -\log \| t \|^2)]$ of any
-  nonzero rational section $t$, the additivity of $\hat c_1$ and $\widehat{\deg}$ under tensor
-  products, and the vanishing of $\widehat{\deg}$ on principal arithmetic divisors
-- [Principal Arakelov divisors have size one](../../arakelov-geometry/arakelov-divisors/size-principal.md),
-  for the product formula behind the independence of $s$
 
 ## Sources
 
