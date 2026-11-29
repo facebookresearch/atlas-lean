@@ -262,6 +262,42 @@ example : (3, 3) ∈ wedgeInput.walls ∧ (3, 4) ∉ wedgeInput.walls := by
         (diagonal_segment (by norm_num)).2 ⟨by norm_num, rfl⟩⟩
     · norm_num at hxe
 
+-- The joining segment at y = 4 crosses x = 3 above the wall's first hit (3, 3).
+example : ∃ F ∈ (trapezoidalMap wedgeInput).val, (5 / 2, 4) ∈ F ∧ (7 / 2, 4) ∈ F := by
+  classical
+  let joining : Set Plane := Icc (5 / 2) (7 / 2) ×ˢ {4}
+  have hfree : joining ⊆ wedgeInput.freeRegion := by
+    rintro ⟨x, y⟩ ⟨hx, hy⟩
+    have hy' : y = 4 := hy
+    subst y
+    refine wedgeInput.mem_freeRegion_iff.2 ⟨?_, ?_, ?_⟩
+    · change (x, (4 : ℝ)) ∈ Rect[0, 5, 0, 5]
+      exact ⟨⟨by linarith [hx.1], by linarith [hx.2]⟩, by norm_num⟩
+    · intro s hs hp
+      simp only [wedgeInput, Finset.mem_insert, Finset.mem_singleton] at hs
+      rcases hs with rfl | rfl
+      · rw [horizontal_segment (by norm_num)] at hp
+        have h : (4 : ℝ) = 1 := hp.2
+        norm_num at h
+      · have h : (4 : ℝ) = x := ((diagonal_segment (by norm_num)).1 hp).2
+        linarith [hx.2]
+    · intro e he hxe
+      rcases (wedge_endpoints e).1 he with rfl | rfl | rfl
+      · change x = 1 at hxe
+        linarith [hx.1]
+      · change x = 3 at hxe
+        subst x
+        exact ⟨((1, 1), (4, 4)), by simp [wedgeInput], 3, by norm_num,
+          (diagonal_segment (by norm_num)).2 ⟨by norm_num, rfl⟩⟩
+      · change x = 4 at hxe
+        linarith [hx.2]
+  have hp : (5 / 2, 4) ∈ joining := by norm_num [joining, mem_prod, mem_Icc]
+  have hq : (7 / 2, 4) ∈ joining := by norm_num [joining, mem_prod, mem_Icc]
+  have hconn : IsPreconnected joining := isPreconnected_Icc.prod isPreconnected_singleton
+  refine ⟨connectedComponentIn wedgeInput.freeRegion (5 / 2, 4),
+    mem_trapezoidalMap_iff.2 ⟨(5 / 2, 4), hfree hp, rfl⟩, mem_connectedComponentIn (hfree hp), ?_⟩
+  exact hconn.subset_connectedComponentIn hp hfree hq
+
 -- With no lower hit the wall includes the box edge, even at a shared launch point.
 example : (1, 0) ∈ wedgeInput.walls ∧ (1, 1) ∈ wedgeInput.walls := by
   classical
