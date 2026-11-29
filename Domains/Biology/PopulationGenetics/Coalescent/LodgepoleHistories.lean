@@ -14,10 +14,10 @@ public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Stirling
 import Mathlib.Combinatorics.Enumerative.Catalan.Basic
-import Mathlib.Data.Nat.Choose.Central
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 import Mathlib.Topology.Algebra.Order.Floor
+import MathlibExt.Combinatorics.Enumerative.Catalan.Bounds
 
 /-!
 # Coalescent histories of lodgepole species trees
@@ -38,7 +38,10 @@ Species trees are represented by their unlabeled shapes, `BinaryTree Unit`, draw
 as Disanto and Rosenberg note, matching histories do not depend on the labels. A node is given by
 its address, the path to it from the root; a node descends from (or is) another exactly when the
 latter's address is a prefix of its own. The branch of a node is the one immediately above it,
-and the root's is the root branch.
+and the root's is the root branch. `maxNumMatchingHistories` and `minNumMatchingHistories` range
+over plane shapes. Exchanging the two children of a node carries the matching histories of one
+drawing bijectively to those of the other, so these are the extremes over rooted binary trees;
+this invariance is not formalised here.
 
 ## Main definitions
 
@@ -47,8 +50,8 @@ and the root's is the root branch.
 * `lodgepole n`: the lodgepole tree `λₙ`; `caterpillar k`: the caterpillar with `k + 1` leaves.
 * `lodgepoleVectors n`: Disanto and Rosenberg's vectors `Vₙ` (`a₀ = 2`, `2 ≤ aᵢ₊₁ ≤ aᵢ + 1`).
 * `maxNumMatchingHistories m`, `minNumMatchingHistories m`, `historiesRatio m`: the largest and
-  the smallest numbers of matching histories among the species trees with `m` leaves, and their
-  ratio `R(m)`.
+  the smallest numbers of matching histories among the plane shapes with `m ≥ 1` leaves, and
+  their ratio `R(m)` (all `0` for `m = 0`, where there is no tree).
 
 ## Main results
 
@@ -64,8 +67,8 @@ and the root's is the root branch.
   statement adds `(2 n + 1)‼ ∼ √2 (2 (n + 1) / e)^(n + 1)`, from Stirling's formula.
 * `numMatchingHistories_lodgepole_isEquivalent_odd`: for odd `m`,
   `h_{(m-1)/2} ∼ m‼ ∼ √2 (√((m + 1) / e))^(m + 1)` (Corollary 1), and
-  `eventually_pow_le_numMatchingHistories_lodgepole`: `hₙ` eventually exceeds every exponential of
-  the number of taxa.
+  `eventually_pow_le_numMatchingHistories_lodgepole`: for every `b`, `hₙ` is eventually at least
+  `b^m`, with `m` the number of taxa.
 * `numMatchingHistories_caterpillar`: the caterpillar with `k + 1` leaves has `cₖ` matching
   histories (Degnan and Salter).
 * `pow_le_historiesRatio`: for odd `m ≥ 7`, `R(m) ≥ (√(m - 1) / (4 √e))^m` (Corollary 2).
@@ -85,7 +88,8 @@ bound follows from eq. 6 with `h_{n-1-k} ≤ (2 (n - 1 - k) + 1)‼` and `n Sₙ
 (Disanto and Rosenberg, eqs. 15–17 and the appendix). Stirling's formula and
 `(2 n + 1)‼ = (2 n + 2)! / (2^(n + 1) (n + 1)!)` give the asymptotics. For Corollary 2 the proof
 bounds the smallest count by the caterpillar's `c_{m-1} ≤ 4^(m-1)` rather than by Disanto and
-Rosenberg's bicaterpillar `cₙ cₙ₊₁`, and uses `(2 n + 1)‼ ≥ 2^n n!` with the Stirling lower bound
+Rosenberg's bicaterpillar `cₙ cₙ₊₁`, bounds the largest count below by `h_{(m-1)/2}` through
+`le_numMatchingHistories_lodgepole`, and uses `(2 n + 1)‼ ≥ 2^n n!` with the Stirling lower bound
 `n! ≥ √(2 π n) (n / e)^n`.
 
 ## References
@@ -560,9 +564,8 @@ private theorem sum_lodgepoleVectors (n : ℕ) :
     dsimp only
     omega
 
-/-- **The vector formula** (Disanto and Rosenberg, eq. 2): the number of matching coalescent
-histories of `λₙ` is `∑_{a ∈ Vₙ} ∏ᵢ aᵢ`. The `i`-th node of the main branch is mapped `aᵢ - 2`
-nodes above itself, and the cherry node attached to it then has `aᵢ` admissible images. -/
+/-- **The vector formula** (Disanto and Rosenberg, eq. 2): for every `n`, the number of matching
+coalescent histories of `λₙ` is `∑_{a ∈ Vₙ} ∏ᵢ aᵢ`. -/
 theorem numMatchingHistories_lodgepole (n : ℕ) :
     numMatchingHistories (lodgepole n) = ∑ a ∈ lodgepoleVectors n, ∏ i, a i := by
   rw [numMatchingHistories_lodgepole_eq_sum, sum_lodgepoleVectors]
@@ -863,8 +866,8 @@ private theorem two_pow_mul_factorial_le_doubleFactorial (n : ℕ) : 2 ^ n * n !
     nlinarith [ih, Nat.zero_le (2 ^ n * n !)]
 
 /-- **Super-exponential growth** (Disanto and Rosenberg, Corollary 1): for every base `b`, the
-number of matching coalescent histories of `λₙ` eventually exceeds `b^m`, where `m = 2 n + 1` is
-the number of taxa. -/
+number of matching coalescent histories of `λₙ` is eventually at least `b^m`, where `m = 2 n + 1`
+is the number of taxa. -/
 theorem eventually_pow_le_numMatchingHistories_lodgepole (b : ℝ) :
     ∀ᶠ n in atTop, b ^ (lodgepole n).numLeaves ≤ numMatchingHistories (lodgepole n) := by
   have ht := FloorSemiring.tendsto_pow_div_factorial_atTop (b ^ 2 / 2)
@@ -933,25 +936,27 @@ theorem numMatchingHistories_lodgepole_isEquivalent_odd :
 
 /-! ### The spread of history counts across species trees -/
 
-/-- The largest number of matching coalescent histories `h⁺ₘ` among the species trees with `m`
-leaves. Trees are taken unlabeled and drawn in the plane: the number of matching histories does
-not depend on the labels or on the order of the children. -/
+/-- The largest number of matching coalescent histories `h⁺ₘ` among the plane shapes
+`BinaryTree Unit` with `m` leaves, for `1 ≤ m`. Every tree has at least one leaf, so for `m = 0`
+the supremum is over the empty set and is `0` by convention. -/
 noncomputable def maxNumMatchingHistories (m : ℕ) : ℕ :=
   sSup (numMatchingHistories '' {t : BinaryTree Unit | t.numLeaves = m})
 
-/-- The smallest number of matching coalescent histories `h⁻ₘ` among the species trees with `m`
-leaves. -/
+/-- The smallest number of matching coalescent histories `h⁻ₘ` among the plane shapes
+`BinaryTree Unit` with `m` leaves, for `1 ≤ m`. For `m = 0` the infimum is over the empty set and
+is `0` by convention. -/
 noncomputable def minNumMatchingHistories (m : ℕ) : ℕ :=
   sInf (numMatchingHistories '' {t : BinaryTree Unit | t.numLeaves = m})
 
 /-- The ratio `R(m) = h⁺ₘ / h⁻ₘ` of the largest to the smallest number of matching coalescent
-histories among the species trees with `m` leaves. -/
+histories among the plane shapes `BinaryTree Unit` with `m` leaves, for `1 ≤ m` (where
+`h⁻ₘ ≥ 1`). For `m = 0` both counts are `0` and the ratio is `0 / 0 = 0`. -/
 noncomputable def historiesRatio (m : ℕ) : ℝ :=
   maxNumMatchingHistories m / minNumMatchingHistories m
 
-/-- Every species tree has a matching coalescent history: map every internal node to the root
-branch. -/
+/-- Every species tree has at least one matching coalescent history. -/
 theorem one_le_numMatchingHistories (t : BinaryTree α) : 1 ≤ numMatchingHistories t := by
+  -- the map sending every internal node to the root branch is a history
   have hroot : ([] : List Bool) ∈ nodeAddrs t := by cases t <;> simp [nodeAddrs]
   exact Nat.one_le_iff_ne_zero.2 (Nat.card_pos_iff.2 ⟨⟨⟨fun _ => ⟨[], hroot⟩,
     fun _ _ _ _ => List.nil_prefix, fun _ _ _ => List.nil_prefix⟩⟩, inferInstance⟩).ne'
@@ -980,9 +985,7 @@ private theorem one_le_minNumMatchingHistories {m : ℕ} (hm : 1 ≤ m) :
   exact one_le_numMatchingHistories t
 
 /-- **The spread of history counts** (Disanto and Rosenberg, Corollary 2, eq. 23): for odd
-`m ≥ 7`, `R(m) ≥ (√(m - 1) / (4 √e))^m`. The lodgepole tree `λ_{(m-1)/2}` bounds `h⁺ₘ` below
-through `le_numMatchingHistories_lodgepole`; the caterpillar with `m` leaves, which has
-`c_{m-1} ≤ 4^(m-1)` histories, bounds `h⁻ₘ` above. -/
+`m ≥ 7`, `R(m) ≥ (√(m - 1) / (4 √e))^m`. -/
 theorem pow_le_historiesRatio (m : ℕ) (hm : Odd m) (h7 : 7 ≤ m) :
     (√((m : ℝ) - 1) / (4 * √(Real.exp 1))) ^ m ≤ historiesRatio m := by
   obtain ⟨n, rfl⟩ := hm
@@ -996,12 +999,9 @@ theorem pow_le_historiesRatio (m : ℕ) (hm : Odd m) (h7 : 7 ≤ m) :
   have hmin : (minNumMatchingHistories (2 * n + 1) : ℝ) ≤ 16 ^ n := by
     have h1 := minNumMatchingHistories_le (numLeaves_caterpillar (2 * n))
     rw [numMatchingHistories_caterpillar] at h1
-    have h2 : catalan (2 * n) ≤ (2 * n).centralBinom := by
-      rw [← succ_mul_catalan_eq_centralBinom]
-      exact Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
-    have h3 := Nat.centralBinom_le_four_pow (2 * n)
-    rw [pow_mul, show (4 : ℕ) ^ 2 = 16 by norm_num] at h3
-    exact_mod_cast h1.trans (h2.trans h3)
+    have h2 := catalan_le_four_pow (2 * n)
+    rw [pow_mul, show (4 : ℕ) ^ 2 = 16 by norm_num] at h2
+    exact_mod_cast h1.trans h2
   have hR : (h : ℝ) / 16 ^ n ≤ historiesRatio (2 * n + 1) := by
     rw [historiesRatio]
     calc (h : ℝ) / 16 ^ n ≤ h / minNumMatchingHistories (2 * n + 1) :=
@@ -1062,9 +1062,9 @@ matching coalescent histories of the lodgepole tree `λₙ` (with `2 n + 1` taxa
 * for `n ≥ 1`, `hₙ = ∑_{a ∈ Vₙ} ∏ᵢ aᵢ`, and `hₙ` is the number of indecomposable histoires
   d'Hermite of size `n + 1`;
 * `h₁ = 2` and `h₂ = 10`;
-* for odd `m`, `h_{(m-1)/2} ∼ m‼ ∼ √2 (√((m + 1) / e))^(m + 1)`; `hₙ` eventually exceeds every
-  exponential `b^m` of the number of taxa, whereas the caterpillar with `k + 1` taxa has the
-  Catalan number `cₖ` of matching histories;
+* for odd `m`, `h_{(m-1)/2} ∼ m‼ ∼ √2 (√((m + 1) / e))^(m + 1)`; for every `b`, `hₙ` is
+  eventually at least `b^m`, with `m` the number of taxa, whereas the caterpillar with `k + 1`
+  taxa has the Catalan number `cₖ` of matching histories;
 * for odd `m ≥ 7`, the ratio `R(m)` of the largest to the smallest number of matching
   coalescent histories among the species trees with `m` taxa is at least
   `(√(m - 1) / (4 √e))^m`. -/

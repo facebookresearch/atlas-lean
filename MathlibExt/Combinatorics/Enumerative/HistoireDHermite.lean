@@ -24,15 +24,15 @@ import Mathlib.Tactic.Ring
 
 A *histoire d'Hermite* of size `n` is a Dyck path of semilength `n` whose `i`-th up-step carries
 a label in `[1, yᵢ]`, where `yᵢ` is the height reached by that up-step (Roblet and Viennot,
-Section 1.2). Histoires d'Hermite are in bijection with the perfect matchings of `2 n` points,
-and there are `(2 n - 1)‼` of them. A histoire is *indecomposable* when its Dyck path touches the
-axis only at its two ends.
+Section 1.2). There are `(2 n - 1)‼` of them, as many as the perfect matchings of `2 n` points;
+the bijection with perfect matchings is not formalised here. A histoire is *indecomposable* when
+its Dyck path touches the axis only at its two ends.
 
 ## Main definitions
 
 * `DyckWord.upStepHeight p i`: the height `yᵢ` reached by the `i`-th up-step of `p` (from `0`).
 * `DyckWord.upStepHeightSeqs n`: the sequences `(y₀, …, y_{n-1})` with `y₀ = 1` and
-  `1 ≤ yᵢ₊₁ ≤ yᵢ + 1`, which encode the Dyck paths of semilength `n` by their up-step heights.
+  `1 ≤ yᵢ₊₁ ≤ yᵢ + 1`.
 * `HistoireDHermite n`: the histoires d'Hermite of size `n`, a Dyck path of semilength `n` with
   a label `ℓᵢ ∈ [1, yᵢ]` on each up-step.
 * `HistoireDHermite.IsIndecomposable`: the Dyck path returns to the axis only at its end.
@@ -41,18 +41,23 @@ axis only at its two ends.
 
 * `DyckWord.sum_prod_upStepHeight`: a weighted sum over Dyck paths of semilength `n` of a
   product over their up-step heights is the same sum over `DyckWord.upStepHeightSeqs n`. This is
-  the encoding of a Dyck path by its up-step heights (Disanto and Rosenberg, eq. 3), in the form
-  used for counting.
+  the counting form of the encoding of a Dyck path by its up-step heights (Disanto and Rosenberg,
+  eq. 3); the encoding itself, path by path, is not proved here.
 * `card_histoireDHermite`: there are `(2 n - 1)‼` histoires d'Hermite of size `n`
   (Roblet and Viennot, Section 1.2).
 * `card_indecomposable_histoireDHermite`: the indecomposable histoires of size `n + 1` number
-  `∑_{y ∈ DyckWord.upStepHeightSeqs n} ∏ᵢ (yᵢ + 1)`: removing the first and the last step of the
-  path gives a Dyck path of semilength `n` whose up-step `i` may carry any label in `[1, yᵢ + 1]`.
-* `doubleFactorial_eq_sum_card_indecomposable`: decomposing a histoire at the first return of
-  its path, `(2 n + 1)‼ = ∑_{k ≤ n} h'_{k+1} (2 (n - k) - 1)‼`, where `h'_j` is the number of
-  indecomposable histoires of size `j`.
+  `∑_{y ∈ DyckWord.upStepHeightSeqs n} ∏ᵢ (yᵢ + 1)`.
+* `doubleFactorial_eq_sum_card_indecomposable`: `(2 n + 1)‼ = ∑_{k ≤ n} h'_{k+1} (2 (n - k) - 1)‼`,
+  where `h'_j` is the number of indecomposable histoires of size `j`.
 
 ## Proof sketch
+
+Disanto and Rosenberg obtain the last two counts bijectively: removing the first and the last
+step of an indecomposable histoire of size `n + 1` leaves a Dyck path of semilength `n` whose
+`i`-th up-step carries a label in `[1, yᵢ + 1]` (eqs. 9–10), and a histoire of size `n + 1` splits
+at the first return of its path into an indecomposable one of size `k + 1` and any histoire of size
+`n - k` (Section 3.3). These decompositions of individual histoires are not formalised here; the
+identities are proved by counting.
 
 All counts are evaluated through the weighted path numbers `pw g n r` (private): the sum, over
 the lattice paths from height `r` down to `0` with `n` up-steps, of the product of `g` over the
@@ -94,9 +99,10 @@ end DyckWord
 
 /-- The sequences `(y₀, …, y_{n-1})` of positive integers with `y₀ = 1` and `yᵢ₊₁ ≤ yᵢ + 1`
 (`DyckWord.mem_upStepHeightSeqs`); each `yᵢ` is at most `i + 1`, which makes the set finite.
-They encode the Dyck paths of semilength `n` by their up-step heights:
-`DyckWord.sum_prod_upStepHeight` turns a sum over these paths of a product over their up-step
-heights into the same sum over these sequences. -/
+Disanto and Rosenberg (eq. 3) encode each Dyck path of semilength `n` by the sequence of its
+up-step heights, one of these sequences; that path-by-path encoding is not proved here. What is
+proved is its counting form, `DyckWord.sum_prod_upStepHeight`: a sum over these paths of a product
+over their up-step heights equals the same sum over these sequences. -/
 def DyckWord.upStepHeightSeqs (n : ℕ) : Finset (Fin n → ℕ) :=
   (Fintype.piFinset fun i : Fin n => Finset.Icc 1 ((i : ℕ) + 1)).filter fun y =>
     (∀ i : Fin n, (i : ℕ) = 0 → y i = 1) ∧ ∀ i j : Fin n, (j : ℕ) = i + 1 → y j ≤ y i + 1
@@ -470,9 +476,10 @@ theorem DyckWord.mem_upStepHeightSeqs {n : ℕ} (y : Fin n → ℕ) :
   · rintro ⟨h1, h0, hs⟩
     exact ⟨h1, fun i hi => (h0 i hi).le, hs⟩
 
-/-- **Encoding a Dyck path by its up-step heights**, in the form used for counting: a sum over
-the Dyck paths of semilength `n` of a product of `g` over their up-step heights equals the same
-sum over the sequences `y₀ = 1`, `1 ≤ yᵢ₊₁ ≤ yᵢ + 1` (Disanto and Rosenberg, eq. 3). -/
+/-- **Sums over the up-step heights of Dyck paths**: for every weight `g`, the sum over the Dyck
+paths of semilength `n` of the product of `g` over their up-step heights equals the same sum over
+the sequences `y₀ = 1`, `1 ≤ yᵢ₊₁ ≤ yᵢ + 1`. This is the counting form of Disanto and Rosenberg's
+encoding of a Dyck path by its up-step heights (eq. 3), not the encoding path by path. -/
 theorem DyckWord.sum_prod_upStepHeight (g : ℕ → ℕ) (n : ℕ) :
     ∑ p : {p : DyckWord // p.semilength = n}, ∏ i : Fin n, g (p.1.upStepHeight i) =
       ∑ y ∈ DyckWord.upStepHeightSeqs n, ∏ i, g (y i) := by
@@ -486,8 +493,8 @@ private theorem card_eq_sum (n : ℕ) :
       ∑ p : {p : DyckWord // p.semilength = n}, ∏ i : Fin n, p.1.upStepHeight i := by
   simp [Fintype.card_sigma, Fintype.card_pi]
 
-/-- **The number of histoires d'Hermite** of size `n` is `(2 n - 1)‼`, the number of perfect
-matchings of `2 n` points (Roblet and Viennot, Section 1.2). -/
+/-- **The number of histoires d'Hermite** of size `n` is `(2 n - 1)‼` (Roblet and Viennot,
+Section 1.2). -/
 theorem card_histoireDHermite (n : ℕ) : Fintype.card (HistoireDHermite n) = (2 * n - 1)‼ := by
   rw [card_eq_sum, show (fun p : {p : DyckWord // p.semilength = n} =>
     ∏ i : Fin n, p.1.upStepHeight i) = fun p => ∏ i : Fin n, id (p.1.upStepHeight i) from rfl,
@@ -530,20 +537,18 @@ private theorem card_indecomposable_eq_pw (n : ℕ) :
   simp [List.map_map, Function.comp_def]
 
 /-- **Indecomposable histoires d'Hermite.** Those of size `n + 1` number
-`∑_{y ∈ DyckWord.upStepHeightSeqs n} ∏ᵢ (yᵢ + 1)`: removing the first up-step (whose label must
-be `1`) and the last down-step of the path leaves a Dyck path of semilength `n` whose `i`-th
-up-step carries a label in `[1, yᵢ + 1]` (Disanto and Rosenberg, eqs. 9–10). -/
+`∑_{y ∈ DyckWord.upStepHeightSeqs n} ∏ᵢ (yᵢ + 1)` (the count of Disanto and Rosenberg,
+eqs. 9–10). -/
 theorem card_indecomposable_histoireDHermite (n : ℕ) :
     Nat.card {x : HistoireDHermite (n + 1) // x.IsIndecomposable} =
       ∑ y ∈ DyckWord.upStepHeightSeqs n, ∏ i, (y i + 1) := by
   rw [card_indecomposable_eq_pw, upStepHeightSeqs_eq_hsr]
   exact (sum_prod_hsr (· + 1) n 0).symm
 
-/-- **First-return decomposition of histoires d'Hermite.** Writing `h'_j` for the number of
-indecomposable histoires of size `j`, `(2 n + 1)‼ = ∑_{k = 0}^{n} h'_{k+1} (2 (n - k) - 1)‼`: a
-histoire of size `n + 1` is an indecomposable one of size `k + 1`, ending at the first return
-of its path to the axis, followed by any histoire of size `n - k` (Disanto and Rosenberg,
-Section 3.3). -/
+/-- **First-return identity for histoires d'Hermite.** Writing `h'_j` for the number of
+indecomposable histoires of size `j`, `(2 n + 1)‼ = ∑_{k = 0}^{n} h'_{k+1} (2 (n - k) - 1)‼`
+(Disanto and Rosenberg, Section 3.3, where it counts the decomposition of a histoire at the first
+return of its path; that decomposition is not stated here). -/
 theorem doubleFactorial_eq_sum_card_indecomposable (n : ℕ) :
     (2 * n + 1)‼ = ∑ k ∈ range (n + 1),
       Nat.card {x : HistoireDHermite (k + 1) // x.IsIndecomposable} * (2 * (n - k) - 1)‼ := by
