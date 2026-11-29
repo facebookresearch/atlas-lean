@@ -23,12 +23,15 @@ special case, and to Langlands in general (Remarque 6.2). For a primitive form i
 
 ## Proof depends on
 
-- [Galois representations attached to eigenforms (Diamond–Shurman, Theorem 9.6.5)](../../../../not-yet-classified/exists-galois-rep-charpoly-frob.md), for the representation of a primitive form
+Its proof uses the inputs listed under Expansion.
 
 ## Expansion
 
 This node is still to be broken down. A good expansion states and links:
 
+- the representations of the primitive forms of weight $k = 2$ and of weight $k \ge 3$, which are the cases $k \ge 2$ of
+  [Diamond–Shurman's Theorem 9.6.5](../../../../not-yet-classified/exists-galois-rep-charpoly-frob.md); its case $k = 1$ is
+  Théorème 4.1, whose planned proof goes through Théorème 6.1 and so through this page;
 - the reduction to a primitive form: by the decomposition of §1.9 of Deligne–Serre, a cusp form that is an
   eigenvector of the $T_p$, $p \nmid N$, has the eigenvalues $a_p$, $p \nmid N$, of a primitive form of type
   $(k, \varepsilon_M)$ on $\Gamma_0(M)$ for a divisor $M$ of $N$ modulo which $\varepsilon$ is defined;

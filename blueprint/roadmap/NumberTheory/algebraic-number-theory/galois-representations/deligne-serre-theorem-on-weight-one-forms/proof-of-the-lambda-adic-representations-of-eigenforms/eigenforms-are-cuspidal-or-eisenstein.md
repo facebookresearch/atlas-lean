@@ -12,8 +12,8 @@ Hecke operators $T_p$, $p \nmid N$, with eigenvalues $a_p$. Then at least one of
 The space of forms of type $(k, \varepsilon)$ is the direct sum of the cusp forms and the space spanned by Eisenstein
 series, both stable under the $T_p$, $p \nmid N$; the components of $f$ are eigenvectors with the eigenvalues $a_p$, and
 when its cuspidal component vanishes, $f$ has the eigenvalues of one of the Eisenstein series of a $T_p$-eigenbasis,
-whose eigenvalues are $\psi(p) + \psi'(p)\, p^{k-1}$ by Hecke's results, as Deligne and Serre recall in their
-Remarque 6.2.
+whose eigenvalues are $\psi(p) + \psi'(p)\, p^{k-1}$ by Hecke's results ([9], p. 690, which Deligne and Serre cite for
+this case in their Remarque 6.2).
 
 ## Depends on
 
