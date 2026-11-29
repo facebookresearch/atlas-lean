@@ -19,7 +19,8 @@ The reals are not computable, so the fixtures are checked by proof. On the line,
 `0, 1, 10, 11` with the split `{0, 1} | {10, 11}` have centroids `1/2` and `21/2` and cost `1`;
 the centers `0` and `10` cost `2`, and the update step moves them to the centroids, cost `1`.
 The assignment `{0} | {1, 10, 11}` is not nearest for the centers `1/2, 21/2`, and its cost is
-higher. Two points indexed by `Bool`, one per cluster, cost `0` after the update step. Closed
+higher. Two points indexed by `Bool`, one per cluster, cost `0` after the update step. An
+alternating two-point run fixture cycles its assignments forever at constant cost `2`. Closed
 checks instantiate the theorems.
 -/
 
