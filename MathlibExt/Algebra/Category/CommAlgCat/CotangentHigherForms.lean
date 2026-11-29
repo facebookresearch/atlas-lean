@@ -58,7 +58,7 @@ For every `n`, the canonical `A`-module isomorphism identifies `A ⊗[P] ⋀ⁿ[
 `⋀ⁿ[A] (A ⊗[P] Ω[P/k])`. -/
 def cotangentHigherExteriorIso (n : ℕ) (P : Over A) :
     cotangentHigherLevel k A n P ≅
-      (ModuleCat.exteriorPowerFunctorAt.{max u v, max u v} A n).obj
+      (ModuleCat.exteriorPower.functor.{max u v, max u v} A n).obj
         (cotangent.{u, v} k A P) := by
   cases n with
   | zero =>
@@ -76,7 +76,7 @@ factor after exterior base change. -/
 def cotangentHigherMap (n : ℕ) {P Q : Over A} (f : P ⟶ Q) :
     cotangentHigherLevel k A n P ⟶ cotangentHigherLevel k A n Q :=
   (cotangentHigherExteriorIso k A n P).hom ≫
-    (ModuleCat.exteriorPowerFunctorAt.{max u v, max u v} A n).map (cotangentMap k A f) ≫
+    (ModuleCat.exteriorPower.functor.{max u v, max u v} A n).map (cotangentMap k A f) ≫
       (cotangentHigherExteriorIso k A n Q).inv
 
 /-- The higher cotangent map of an identity.
@@ -87,7 +87,7 @@ cotangent forms. -/
 theorem cotangentHigherMap_id (n : ℕ) (P : Over A) :
     cotangentHigherMap k A n (𝟙 P) = 𝟙 (cotangentHigherLevel k A n P) := by
   let F : ModuleCat.{max u v} A ⥤ ModuleCat.{max u v} A :=
-    ModuleCat.exteriorPowerFunctorAt.{max u v, max u v} A n
+    ModuleCat.exteriorPower.functor.{max u v, max u v} A n
   let e : cotangentHigherLevel.{u, v} k A n P ≅ F.obj (cotangent.{u, v} k A P) :=
     cotangentHigherExteriorIso.{u, v} k A n P
   have hId : F.map (𝟙 (cotangent.{u, v} k A P)) =
@@ -105,7 +105,7 @@ theorem cotangentHigherMap_comp (n : ℕ) {P Q T : Over A}
     cotangentHigherMap k A n (f ≫ g) =
       cotangentHigherMap k A n f ≫ cotangentHigherMap k A n g := by
   let F : ModuleCat.{max u v} A ⥤ ModuleCat.{max u v} A :=
-    ModuleCat.exteriorPowerFunctorAt.{max u v, max u v} A n
+    ModuleCat.exteriorPower.functor.{max u v, max u v} A n
   let eP : cotangentHigherLevel.{u, v} k A n P ≅ F.obj (cotangent.{u, v} k A P) :=
     cotangentHigherExteriorIso.{u, v} k A n P
   let eQ : cotangentHigherLevel.{u, v} k A n Q ≅ F.obj (cotangent.{u, v} k A Q) :=
@@ -146,11 +146,11 @@ followed by the `n`th exterior-power functor over `A`. -/
 def cotangentHigherExteriorNatIso (n : ℕ) :
     cotangentHigherFunctor k A n ≅
       cotangentFunctor.{u, v} k A ⋙
-         ModuleCat.exteriorPowerFunctorAt.{max u v, max u v} A n :=
+         ModuleCat.exteriorPower.functor.{max u v, max u v} A n :=
   NatIso.ofComponents (cotangentHigherExteriorIso k A n) (by
     intro P Q f
     let F : ModuleCat.{max u v} A ⥤ ModuleCat.{max u v} A :=
-      ModuleCat.exteriorPowerFunctorAt.{max u v, max u v} A n
+      ModuleCat.exteriorPower.functor.{max u v, max u v} A n
     let eP : cotangentHigherLevel.{u, v} k A n P ≅ F.obj (cotangent.{u, v} k A P) :=
       cotangentHigherExteriorIso.{u, v} k A n P
     let eQ : cotangentHigherLevel.{u, v} k A n Q ≅ F.obj (cotangent.{u, v} k A Q) :=
@@ -200,7 +200,7 @@ theorem cotangentHigherMap_tensor (n : ℕ) {P Q : Over A} (f : P ⟶ Q)
         (cotangentHigherTensor k A n P a p) =
       cotangentHigherTensor k A n Q a (fun i => f.left.hom (p i)) := by
   let F : ModuleCat.{max u v} A ⥤ ModuleCat.{max u v} A :=
-    ModuleCat.exteriorPowerFunctorAt.{max u v, max u v} A (n + 1)
+    ModuleCat.exteriorPower.functor.{max u v, max u v} A (n + 1)
   let eP : cotangentHigherLevel.{u, v} k A (n + 1) P ≅
       F.obj (cotangent.{u, v} k A P) := cotangentHigherExteriorIso.{u, v} k A (n + 1) P
   let eQ : cotangentHigherLevel.{u, v} k A (n + 1) Q ≅
@@ -247,7 +247,7 @@ through the regular tensor unitors. -/
 theorem cotangentHigherMap_zero_eq_weightZero {P Q : Over A} (f : P ⟶ Q) :
     cotangentHigherMap k A 0 f = cotangentWeightZeroTransport k A f := by
   let F : ModuleCat.{max u v} A ⥤ ModuleCat.{max u v} A :=
-    ModuleCat.exteriorPowerFunctorAt.{max u v, max u v} A 0
+    ModuleCat.exteriorPower.functor.{max u v, max u v} A 0
   let cP : cotangentHigherLevel.{u, v} k A 0 P ≅ F.obj (cotangent.{u, v} k A P) :=
     cotangentHigherExteriorIso.{u, v} k A 0 P
   let cQ : cotangentHigherLevel.{u, v} k A 0 Q ≅ F.obj (cotangent.{u, v} k A Q) :=
