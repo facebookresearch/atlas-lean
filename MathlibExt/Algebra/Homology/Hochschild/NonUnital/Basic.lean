@@ -176,6 +176,14 @@ theorem inclusion_retraction (n : ℕ) :
   rw [inclusion_tprod, retraction_tprod]
   rfl
 
+private theorem unitization_lift_inr_apply
+    (l : A →ₙₐ[k] Module.End k M) (a : A) (m : M) :
+    Unitization.lift l (Unitization.inr a) m = l a m := by
+  have h := (Unitization.lift (R := k) (A := A) (C := Module.End k M)).symm_apply_apply l
+  have ha := congrArg (fun f : A →ₙₐ[k] Module.End k M => f a) h
+  change Unitization.lift l (Unitization.inr a) = l a at ha
+  exact congrArg (fun f : Module.End k M => f m) ha
+
 section Bar
 
 variable (l : A →ₙₐ[k] Module.End k M)
@@ -305,11 +313,7 @@ theorem face_last_tprod (n : ℕ) (m : M) (a : Fin (n + 1) → A) :
         PiTensorProduct.tprod k (ModuleCat.Algebra.Hochschild.hochschildDropLast a) := by
   simp only [face, ModuleCat.hom_comp, LinearMap.comp_apply]
   rw [inclusion_tprod, ambient_face_last]
-  have hlift : Unitization.lift l (Unitization.inr (a (Fin.last n))) m =
-      l (a (Fin.last n)) m := by
-    change (0 : k) • m + l (a (Fin.last n)) m = l (a (Fin.last n)) m
-    simp only [zero_smul, zero_add]
-  rw [hlift]
+  rw [unitization_lift_inr_apply l (a (Fin.last n)) m]
   change (retraction n).hom
       (l (a (Fin.last n)) m ⊗ₜ[k]
         PiTensorProduct.tprod k (fun i => Unitization.inr (a i.castSucc))) = _
@@ -321,10 +325,6 @@ private theorem inclusion_face (n : ℕ) (i : Fin (n + 2)) :
   apply ModuleCat.hom_ext
   apply ModuleCat.Algebra.Hochschild.tensorPower_ext
   intro m a
-  have hlift : Unitization.lift l (Unitization.inr (a (Fin.last n))) m =
-      l (a (Fin.last n)) m := by
-    change (0 : k) • m + l (a (Fin.last n)) m = l (a (Fin.last n)) m
-    simp only [zero_smul, zero_add]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
   change (inclusion n).hom ((face l r h n i).hom (m ⊗ₜ[k] PiTensorProduct.tprod k a)) =
     ((ambient l r h).δ i).hom
@@ -335,7 +335,7 @@ private theorem inclusion_face (n : ℕ) (i : Fin (n + 2)) :
     rfl
   · simp only [Fin.succ_last]
     rw [face_last_tprod, inclusion_tprod, inclusion_tprod, ambient_face_last,
-      hlift]
+      unitization_lift_inr_apply l (a (Fin.last n)) m]
     rfl
   · rw [face_inner_tprod, inclusion_tprod, inclusion_tprod, ambient_face_inner]
     congr 2
