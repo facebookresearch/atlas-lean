@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.Polynomial.OfFn
 public import MathlibExt.Analysis.Numerical.LinearMultistepData
 public import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.Polynomial.Coeff
 
 /-!
 # Linear multistep methods
@@ -51,8 +51,8 @@ Differential Equations*, 2 March 2022, §3, equation (37) and Example 3(a–b), 
 noncomputable def linearMultistepMethod (k : ℕ) (_hk : 0 < k) (α β : Fin (k + 1) → ℝ)
     (_hα : α (Fin.last k) ≠ 0) (_h₀ : α 0 ≠ 0 ∨ β 0 ≠ 0) : LinearMultistepData k where
   IsExplicit := β (Fin.last k) = 0
-  rho := ∑ j, Polynomial.monomial j.val (α j)
-  sigma := ∑ j, Polynomial.monomial j.val (β j)
+  rho := Polynomial.ofFn (k + 1) α
+  sigma := Polynomial.ofFn (k + 1) β
   IsTrace f x₀ X h start y := x₀ ≤ X ∧ 0 < h ∧ (∀ i : Fin k, y i.val = start i) ∧
     ∀ n : ℕ, x₀ + ((n + k : ℕ) : ℝ) * h ≤ X →
       (∑ j, α j * y (n + j.val)) = h * ∑ j, β j * f (x₀ + ((n + j.val : ℕ) : ℝ) * h) (y (n + j.val))
@@ -67,30 +67,23 @@ explicit exactly when the last right-hand coefficient $\beta_k$ vanishes. -/
 theorem isExplicit_iff : (linearMultistepMethod k hk α β hα h₀).IsExplicit ↔
     β (Fin.last k) = 0 := Iff.rfl
 
-private theorem coeff_sum_monomials (a : Fin (k + 1) → ℝ) (i : ℕ) :
-    (∑ j, Polynomial.monomial j.val (a j)).coeff i =
-      if hi : i < k + 1 then a ⟨i, hi⟩ else 0 := by
-  classical
-  simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_monomial_apply]
-  split_ifs with hi
-  · rw [Finset.sum_eq_single (⟨i, hi⟩ : Fin (k + 1))]
-    · simp
-    · intro j _ hj
-      exact ite_eq_right (fun he ↦ hj (Fin.ext he))
-    · simp
-  · exact Finset.sum_eq_zero fun j _ ↦ ite_eq_right (show j.val ≠ i from fun he ↦ hi (he ▸ j.isLt))
-
 /-- **First characteristic coefficients.** The coefficient at index $i$ is $\alpha_i$ for
 $i \le k$, and zero above $k$. -/
 theorem coeff_rho (i : ℕ) : (linearMultistepMethod k hk α β hα h₀).rho.coeff i =
-    if hi : i < k + 1 then α ⟨i, hi⟩ else 0 :=
-  coeff_sum_monomials α i
+    if hi : i < k + 1 then α ⟨i, hi⟩ else 0 := by
+  change (Polynomial.ofFn (k + 1) α).coeff i = _
+  split_ifs with hi
+  · exact Polynomial.ofFn_coeff_eq_val_of_lt α hi
+  · exact Polynomial.ofFn_coeff_eq_zero_of_ge α (Nat.le_of_not_gt hi)
 
 /-- **Second characteristic coefficients.** The coefficient at index $i$ is $\beta_i$ for
 $i \le k$, and zero above $k$. -/
 theorem coeff_sigma (i : ℕ) : (linearMultistepMethod k hk α β hα h₀).sigma.coeff i =
-    if hi : i < k + 1 then β ⟨i, hi⟩ else 0 :=
-  coeff_sum_monomials β i
+    if hi : i < k + 1 then β ⟨i, hi⟩ else 0 := by
+  change (Polynomial.ofFn (k + 1) β).coeff i = _
+  split_ifs with hi
+  · exact Polynomial.ofFn_coeff_eq_val_of_lt β hi
+  · exact Polynomial.ofFn_coeff_eq_zero_of_ge β (Nat.le_of_not_gt hi)
 
 variable {f : ℝ → ℝ → ℝ} {x₀ X h : ℝ} {start : Fin k → ℝ} {y : ℕ → ℝ}
 
