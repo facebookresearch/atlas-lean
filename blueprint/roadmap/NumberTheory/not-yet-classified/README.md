@@ -39,3 +39,4 @@ Topics added since this subject's fields were last revised.
 - [Galois representations attached to normalized eigenforms](exists-galois-rep-charpoly-frob.md)
 - [Galois representations attached to weight-one eigenforms (Deligne–Serre)](exists-galois-rep-trace-det-frob-of-weig.md)
 - [Integrability of the Weyl intertwining integrand](weyl-intertwining-integrand-integrable-o.md)
+- [Semilocal Coinduced](semilocal-coinduced/README.md)
