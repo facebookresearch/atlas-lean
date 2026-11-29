@@ -5,3 +5,7 @@
 - [The elementary theory of a variety of groups](elementary-theory.md)
 - [Kourovka Problem 4.63 (non-abelian varieties with decidable elementary theory)](exists-non-abelian-variety-with-decidabl.md)
 - [Every non-abelian variety of groups has undecidable elementary theory](exists-non-abelian-variety-with-decidabl-2.md)
+
+A further topic treats solvability of equations over groups, and algebraically closed groups.
+
+- [Equations over groups and algebraically closed groups](equations-over-groups-and-algebraically-closed-g/README.md)
