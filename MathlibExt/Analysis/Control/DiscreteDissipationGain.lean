@@ -67,13 +67,15 @@ public theorem dissipationMatrix_quadratic (x : n → ℝ) (u : m → ℝ) :
   simp only [dotProduct_comm]
   ring
 
+variable {A B C D P γ}
+
 local notation "S" => ofMatrix A B C D
 local notation "M" => dissipationMatrix A B C D P γ
 
 /-- Discrete-time dissipation inequality: on every finite horizon the output energy is at most
 `γ²` times the input energy plus the initial storage minus the terminal storage. Only the
 sign of the block form is needed for this telescoping inequality. -/
-public theorem discreteTimeDissipationInequality (hM : (-M).PosSemidef)
+public theorem discrete_time_dissipation_inequality (hM : (-M).PosSemidef)
     (u : ℕ → m → ℝ) (x₀ : n → ℝ) (N : ℕ) :
     ∑ k ∈ Finset.range N, ‖toLp 2 ((S).dtOutput u x₀ k)‖ ^ 2 ≤
       γ ^ 2 * ∑ k ∈ Finset.range N, ‖toLp 2 (u k)‖ ^ 2 + x₀ ⬝ᵥ (P *ᵥ x₀) -
@@ -92,23 +94,23 @@ public theorem discreteTimeDissipationInequality (hM : (-M).PosSemidef)
 
 /-- Dropping the nonnegative terminal storage gives the zero-state energy estimate for
 arbitrary inputs, whether or not they have finite total energy. -/
-public theorem discreteTimeZeroStateEnergy (hP : P.PosSemidef) (hM : (-M).PosSemidef)
+public theorem discrete_time_zero_state_energy (hP : P.PosSemidef) (hM : (-M).PosSemidef)
     (u : ℕ → m → ℝ) (N : ℕ) :
     ∑ k ∈ Finset.range N, ‖toLp 2 ((S).dtOutput u 0 k)‖ ^ 2 ≤
       γ ^ 2 * ∑ k ∈ Finset.range N, ‖toLp 2 (u k)‖ ^ 2 := by
-  have h := discreteTimeDissipationInequality A B C D P γ hM u 0 N
+  have h := discrete_time_dissipation_inequality hM u 0 N
   have hs := hP.dotProduct_mulVec_nonneg ((S).dtTraj u 0 N)
   rw [star_trivial] at hs
   simpa using h.trans (sub_le_self _ hs)
 
 /-- A square-summable input gives a square-summable zero-state output, and the output's
 ℓ² norm (the square root of its total Euclidean energy) is at most `γ` times the input's. -/
-public theorem discreteTimeL2Gain (hP : P.PosSemidef) (hγ : 0 ≤ γ) (hM : (-M).PosSemidef)
+public theorem discrete_time_l2_gain (hP : P.PosSemidef) (hγ : 0 ≤ γ) (hM : (-M).PosSemidef)
     (u : ℕ → m → ℝ) (hu : Summable fun k => ‖toLp 2 (u k)‖ ^ 2) :
     Summable (fun k => ‖toLp 2 ((S).dtOutput u 0 k)‖ ^ 2) ∧
       Real.sqrt (∑' k, ‖toLp 2 ((S).dtOutput u 0 k)‖ ^ 2) ≤
         γ * Real.sqrt (∑' k, ‖toLp 2 (u k)‖ ^ 2) := by
-  have hb (N : ℕ) := (discreteTimeZeroStateEnergy A B C D P γ hP hM u N).trans
+  have hb (N : ℕ) := (discrete_time_zero_state_energy hP hM u N).trans
     (mul_le_mul_of_nonneg_left (hu.sum_le_tsum (Finset.range N) (fun i _ => sq_nonneg _))
       (sq_nonneg γ))
   refine ⟨summable_of_sum_range_le (fun k => sq_nonneg _) hb, ?_⟩
@@ -119,13 +121,13 @@ open scoped lp ENNReal
 
 /-- For an input in Mathlib's Hilbert sequence space, the actual output belongs to the
 corresponding Hilbert sequence space and satisfies the norm bound there. -/
-public theorem discreteTimeHilbertGain (hP : P.PosSemidef) (hγ : 0 ≤ γ) (hM : (-M).PosSemidef)
+public theorem discrete_time_hilbert_gain (hP : P.PosSemidef) (hγ : 0 ≤ γ) (hM : (-M).PosSemidef)
     (u : ℓ²(ℕ, EuclideanSpace ℝ m)) :
     ∃ y : ℓ²(ℕ, EuclideanSpace ℝ p),
       (∀ k, ofLp (y k) = (S).dtOutput (fun j => ofLp (u j)) 0 k) ∧ ‖y‖ ≤ γ * ‖u‖ := by
   have htwo : 0 < (2 : ℝ≥0∞).toReal := by norm_num
   have hu := (memℓp_gen_iff htwo).mp (lp.memℓp u)
-  obtain ⟨hs, hb⟩ := discreteTimeL2Gain A B C D P γ hP hγ hM (fun j => ofLp (u j))
+  obtain ⟨hs, hb⟩ := discrete_time_l2_gain hP hγ hM (fun j => ofLp (u j))
     (by simpa using hu)
   let y : ℓ²(ℕ, EuclideanSpace ℝ p) := ⟨_, (memℓp_gen_iff htwo).mpr (by simpa using hs)⟩
   refine ⟨y, fun _ => rfl, ?_⟩
@@ -211,7 +213,7 @@ private theorem unitBlock_prefix (N k : ℕ) (hk : k ≤ N) :
     rw [Finset.sum_range_succ, hy, Nat.cast_succ, pow_succ]
     nlinarith [ih hk', sq_nonneg ((1 / 2 : ℝ) ^ k)]
 
-local notation "energy" => fun (v : ℕ → F → ℝ) => ∑' k, ‖toLp 2 (v k)‖ ^ 2
+local notation "energy " v:max => ∑' k, ‖toLp 2 (v k)‖ ^ 2
 
 /-- Every proposed gain `g` strictly below `2` (and nonnegative) fails on a finite block
 of ones. The ratio uses the entire output, including the tail after the block. -/
@@ -226,7 +228,7 @@ public theorem halfPole_unitBlock_exceeds {g : ℝ} (hg : 0 ≤ g) (hlt : g < 2)
   refine ⟨N, by exact_mod_cast hN', unitBlock_energy N, ?_⟩
   let y := halfPoleSystem.dtOutput (unitBlock N) 0
   have hs : Summable fun k => ‖toLp 2 (y k)‖ ^ 2 :=
-    (discreteTimeL2Gain H I₁ I₁ 0 2 2 (.ofNat 2) (by norm_num) halfPole_certificate _
+    (discrete_time_l2_gain (.ofNat 2) (by norm_num) halfPole_certificate _
       (unitBlock_energy N).summable).1
   have hlow := (unitBlock_prefix N N le_rfl).trans (hs.sum_le_tsum _ (fun _ _ => sq_nonneg _))
   have henergy : g ^ 2 * N < energy y := by
@@ -238,14 +240,14 @@ public theorem halfPole_unitBlock_exceeds {g : ℝ} (hg : 0 ≤ g) (hlt : g < 2)
 
 /-- The supremum of the actual zero-state output/input ℓ² norm ratios over nonzero
 finite-energy inputs to the scalar filter is exactly `2`. No maximizer is asserted. -/
-public theorem halfPole_sharpL2Gain :
+public theorem half_pole_sharp_l2_gain :
     IsLUB {r : ℝ | ∃ u : ℕ → F → ℝ, Summable (fun k => ‖toLp 2 (u k)‖ ^ 2) ∧
       0 < energy u ∧ r = Real.sqrt (energy (halfPoleSystem.dtOutput u 0)) /
         Real.sqrt (energy u)} 2 := by
   constructor
   · rintro r ⟨u, hu, hp, rfl⟩
     exact (div_le_iff₀ (Real.sqrt_pos.mpr hp)).mpr
-      (discreteTimeL2Gain H I₁ I₁ 0 2 2 (.ofNat 2) (by norm_num) halfPole_certificate u hu).2
+      (discrete_time_l2_gain (.ofNat 2) (by norm_num) halfPole_certificate u hu).2
   · intro b hb
     by_contra! h
     obtain ⟨N, hN, hs, hgt⟩ := halfPole_unitBlock_exceeds (le_max_right b 0)
@@ -258,7 +260,7 @@ public theorem halfPole_sharpL2Gain :
 
 /-- On the unit circle the scalar transfer function `1 / (z - 1/2)` has maximum modulus
 `2`, achieved at `z = 1`. This frequency-domain maximum is not an ℓ² input witness. -/
-public theorem halfPole_transferMaximum :
+public theorem half_pole_transfer_maximum :
     IsGreatest {r : ℝ | ∃ z : ℂ, ‖z‖ = 1 ∧ r = ‖(z - 1 / 2)⁻¹‖} 2 := by
   constructor
   · refine ⟨1, norm_one, ?_⟩
@@ -269,6 +271,41 @@ public theorem halfPole_transferMaximum :
     norm_num at h
     rw [norm_inv]
     exact (inv_le_comm₀ (by linarith) (by norm_num)).2 (by norm_num; linarith)
+
+/-- The discrete-time dissipation inequality and ℓ² gain certificate. For any realization
+satisfying the storage LMI, the finite-horizon bound keeps both endpoint storage terms.
+From zero state this gives finite-horizon gain, square summability, and the Hilbert norm
+bound. For the scalar filter with pole `1/2`, the displayed block matrix is nonpositive,
+`2` is the supremum of the finite-energy gain ratios, and its transfer modulus attains
+its unit-circle maximum at `1`. -/
+public theorem discrete_time_dissipation_gain_certificate :
+    (∀ {n m p : Type*} [Fintype n] [Fintype m] [Fintype p] [DecidableEq m]
+        {A : Matrix n n ℝ} {B : Matrix n m ℝ} {C : Matrix p n ℝ} {D : Matrix p m ℝ}
+        {P : Matrix n n ℝ} {γ : ℝ},
+      P.PosSemidef → 0 ≤ γ → (-(dissipationMatrix A B C D P γ)).PosSemidef →
+      let s := ofMatrix A B C D
+      (∀ (u : ℕ → m → ℝ) (x₀ : n → ℝ) (N : ℕ),
+        ∑ k ∈ Finset.range N, ‖toLp 2 (s.dtOutput u x₀ k)‖ ^ 2 ≤
+          γ ^ 2 * ∑ k ∈ Finset.range N, ‖toLp 2 (u k)‖ ^ 2 + x₀ ⬝ᵥ (P *ᵥ x₀) -
+            s.dtTraj u x₀ N ⬝ᵥ (P *ᵥ s.dtTraj u x₀ N)) ∧
+      (∀ (u : ℕ → m → ℝ) (N : ℕ), ∑ k ∈ Finset.range N, ‖toLp 2 (s.dtOutput u 0 k)‖ ^ 2 ≤
+        γ ^ 2 * ∑ k ∈ Finset.range N, ‖toLp 2 (u k)‖ ^ 2) ∧
+      (∀ (u : ℕ → m → ℝ), Summable (fun k => ‖toLp 2 (u k)‖ ^ 2) →
+        Summable (fun k => ‖toLp 2 (s.dtOutput u 0 k)‖ ^ 2) ∧
+          Real.sqrt (energy (s.dtOutput u 0)) ≤ γ * Real.sqrt (energy u)) ∧
+      (∀ u : ℓ²(ℕ, EuclideanSpace ℝ m), ∃ y : ℓ²(ℕ, EuclideanSpace ℝ p),
+        (∀ k, ofLp (y k) = s.dtOutput (fun j => ofLp (u j)) 0 k) ∧ ‖y‖ ≤ γ * ‖u‖)) ∧
+    M₂ = fromBlocks (-H) I₁ I₁ (-2) ∧ (-M₂).PosSemidef ∧
+    IsLUB {r : ℝ | ∃ u : ℕ → F → ℝ, Summable (fun k => ‖toLp 2 (u k)‖ ^ 2) ∧
+      0 < energy u ∧ r = Real.sqrt (energy (halfPoleSystem.dtOutput u 0)) /
+        Real.sqrt (energy u)} 2 ∧
+    ‖((1 : ℂ) - 1 / 2)⁻¹‖ = 2 ∧
+    IsGreatest {r : ℝ | ∃ z : ℂ, ‖z‖ = 1 ∧ r = ‖(z - 1 / 2)⁻¹‖} 2 := by
+  refine ⟨?_, halfPole_dissipationMatrix, halfPole_certificate, half_pole_sharp_l2_gain,
+    by norm_num, half_pole_transfer_maximum⟩
+  intro n m p _ _ _ _ A B C D P γ hP hγ hM
+  exact ⟨discrete_time_dissipation_inequality hM, discrete_time_zero_state_energy hP hM,
+    discrete_time_l2_gain hP hγ hM, discrete_time_hilbert_gain hP hγ hM⟩
 
 end Scalar
 
