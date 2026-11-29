@@ -56,9 +56,10 @@ theorem isRegularRing_quotient_map_maximalIdeal :
     ((Algebra.TensorProduct.quotIdealMapEquivTensorQuot B (maximalIdeal R)).toRingEquiv.trans
       (Algebra.TensorProduct.comm R B (R ⧸ maximalIdeal R)).toRingEquiv).symm
 
-/-- Let `q` be a prime of a smooth `R`-algebra `B`, minimal over `m_R B`. Then every `x ∈ q` has a
-multiple `t * x ∈ m_R B` with `t ∉ q`: the localization of the regular ring `B / m_R B` at its
-minimal prime `q / m_R B` is a regular local ring of dimension `0`, hence a field. -/
+/-- Let `R` be a discrete valuation ring, `B` a smooth `R`-algebra, and `q` a prime of `B` minimal
+over `m_R B`. Then every `x ∈ q` has a multiple `t * x ∈ m_R B` with `t ∉ q`: the localization of
+the regular ring `B / m_R B` at its minimal prime `q / m_R B` is a regular local ring of dimension
+`0`, hence a field. -/
 theorem exists_notMem_mul_mem_of_mem_minimalPrimes {q : Ideal B} [q.IsPrime]
     (hq : q ∈ (Ideal.map (algebraMap R B) (maximalIdeal R)).minimalPrimes) {x : B} (hx : x ∈ q) :
     ∃ t ∉ q, t * x ∈ Ideal.map (algebraMap R B) (maximalIdeal R) := by
@@ -186,8 +187,8 @@ variable {X : Scheme.{u}} {R : CommRingCat.{u}} [IsDomain R] [IsDiscreteValuatio
   (f : X ⟶ Spec R) [Smooth f]
 
 omit [IsDomain R] [IsDiscreteValuationRing R] [Smooth f] in
-/-- On an affine open `U` of `X`, the morphism `f : X ⟶ Spec R` is `Spec` of the ring map
-`R → Γ(X, U)`. -/
+/-- For an affine open `U` of `X` and `x : Spec Γ(X, U)`, the morphism `f : X ⟶ Spec R` sends the
+point corresponding to `x` to the contraction of `x` along `R → Γ(X, U)`. -/
 lemma apply_fromSpec_eq_comap {U : X.Opens} (hU : IsAffineOpen U) (x : Spec Γ(X, U)) :
     f (hU.fromSpec x) =
       PrimeSpectrum.comap ((Scheme.ΓSpecIso R).inv ≫ f.appLE ⊤ U le_top).hom x := by
