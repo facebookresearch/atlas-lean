@@ -42,7 +42,10 @@ noncomputable def precision (X : Matrix n p ℝ) (V : Matrix n n ℝ) : Matrix n
 
 /-- Gaussian restricted log likelihood with the parameter-independent additive constant omitted.
 Its two log determinants account for covariance and estimation of the fixed effects respectively.
-It is a likelihood criterion only for positive definite covariance and full column rank design. -/
+It is a likelihood criterion for positive definite covariance and full column rank design.
+Compare `MathlibExt.Probability.Statistics.LinearModel.remlLogLik`: for an error contrast `A`
+with positive definite `A V Aᵀ`, that definition evaluates the centred Gaussian log density at
+`A y`. The expression here uses the full design rather than a choice of contrasts. -/
 noncomputable def logLikelihood (X : Matrix n p ℝ) (V : Matrix n n ℝ) (y : n → ℝ) : ℝ :=
   -(Real.log V.det + Real.log (Xᵀ * V⁻¹ * X).det + y ⬝ᵥ precision X V *ᵥ y) / 2
 

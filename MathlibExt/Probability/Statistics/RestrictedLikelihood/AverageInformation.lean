@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Statistics.RestrictedLikelihood.Derivatives
-public import MathlibExt.Probability.Distributions.GaussianQuadratic
+public import MathlibExt.InformationTheory.VectorGaussianKL
 
 /-!
 # Average information for the Gaussian restricted log likelihood
@@ -192,6 +192,7 @@ noncomputable def fisher (X : Matrix n p ℝ) (A : r → Matrix n n ℝ) (σ : r
     (b : p → ℝ) (i j : r) : ℝ :=
   ∫ y, observed X A σ (ofLp y) i j ∂multivariateGaussian (toLp 2 (X *ᵥ b)) (covarianceAt A σ)
 
+open MathlibExt.InformationTheory.VectorGaussianKL in
 /-- For full-column-rank `X`, symmetric components and positive definite covariance
 `V = ∑ σᵢ Aᵢ` at the point, the expectation under `N(X b, V)` of the negative mixed Hessian
 of the restricted log likelihood is `tr(P Aᵢ P Aⱼ)/2`. The fixed-effect mean drops out because
@@ -212,8 +213,9 @@ theorem fisher_eq (X : Matrix n p ℝ) (A : r → Matrix n n ℝ) (σ : r → �
            rw [Matrix.mul_assoc, pvp, trace_mul_comm]; simp only [T, Matrix.mul_assoc]
   have hm : (T * P) *ᵥ (X *ᵥ b) = 0 := by
     rw [mulVec_mulVec, Matrix.mul_assoc, px, Matrix.mul_zero, zero_mulVec]
-  obtain ⟨hint, hq⟩ :=
-    integral_quadratic_multivariateGaussian (toLp 2 (X *ᵥ b)) hv.posSemidef (T * P)
+  have hint := integrable_quadratic_multivariateGaussian (toLp 2 (X *ᵥ b)) 0 V (T * P) hv.posSemidef
+  have hq := integral_quadratic_multivariateGaussian (toLp 2 (X *ᵥ b)) 0 V (T * P) hv.posSemidef
+  simp only [sub_zero] at hint hq
   simp only [fisher, observed_eq X A σ hv hx hs]
   rw [integral_sub hint (integrable_const _), hq, integral_const]
   change (T * P * V).trace + (X *ᵥ b) ⬝ᵥ (T * P) *ᵥ (X *ᵥ b) - _ =
