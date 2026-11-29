@@ -21,6 +21,7 @@ open Finset
 #check @le_maxLoad_iff
 #check @natCast_load_eq
 #check @natCast_maxLoad_eq
+#check @card_le_load_le
 
 example : load (fun _ : Fin 3 => (0 : Fin 3)) 0 = 3 := by decide
 example : maxLoad (fun _ : Fin 3 => (0 : Fin 3)) = 3 := by decide
@@ -43,5 +44,10 @@ example : (3 ≤ maxLoad (id : Fin 3 → Fin 3)) ↔
   le_maxLoad_iff (by decide) _
 example : 2 ≤ maxLoad (fun _ : Fin 3 => (0 : Fin 3)) := by decide
 example : ¬3 ≤ maxLoad (id : Fin 3 → Fin 3) := by decide
+example : #{f : Fin 3 → Fin 3 | 2 ≤ load f 0} = 7 := by decide
+example : 7 ≤ Nat.choose 3 2 * 3 ^ (3 - 2) := by decide
+example : #{f : Fin 2 → Fin 2 | 2 ≤ load f 0} = 1 := by decide
+example : #{f : Fin 3 → Fin 3 | 2 ≤ load f 0} ≤ Nat.choose 3 2 * 3 ^ (3 - 2) :=
+  card_le_load_le 3 3 2 0
 
 end MathlibExt.Probability.Combinatorics.BallsIntoBins

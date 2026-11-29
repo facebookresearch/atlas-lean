@@ -31,8 +31,10 @@ placements (`map_eq_uniformOn`). The load of a bin is the unit-weight case of
   load at least `k`.
 * `natCast_load_eq`, `natCast_maxLoad_eq`: the load and the maximum load are the unit-weight
   case of `MathlibExt.GameTheory.LoadBalancing.load` and `makespan`.
+* `card_le_load_le`: a fixed bin receives at least `k` balls for at most
+  `C(n, k) m ^ (n - k)` placements.
 
-The counting and tail bounds complete the packet in later parts of this module.
+The tail bounds complete the packet in later parts of this module.
 
 ## References
 
@@ -99,5 +101,79 @@ theorem natCast_maxLoad_eq {n m : ℕ} [NeZero m] (f : Fin n → Fin m) :
     intro j _
     rw [← natCast_load_eq f j]
     exact Nat.cast_le.mpr (Finset.le_sup (Finset.mem_univ j))
+
+/-- **First-moment count for one bin.** At most `C(n, k) m ^ (n - k)` placements of `n` balls into
+`m` bins put at least `k` balls into bin `j`. -/
+theorem card_le_load_le (n m k : ℕ) (j : Fin m) :
+    #{f : Fin n → Fin m | k ≤ load f j} ≤ n.choose k * m ^ (n - k) := by
+  have hcard : #{f : Fin n → Fin m | k ≤ load f j}
+      = (univ.filter (fun f : Fin n → Fin m => k ≤ load f j)).card := rfl
+  rw [hcard]
+  have hsub : univ.filter (fun f : Fin n → Fin m => k ≤ load f j)
+      ⊆ (powersetCard k univ).biUnion
+        (fun S : Finset (Fin n) =>
+          univ.filter (fun f : Fin n → Fin m => ∀ i ∈ S, f i = j)) := by
+    intro f hf
+    rw [mem_filter] at hf
+    obtain ⟨-, hle⟩ := hf
+    have hfib : (univ.filter (fun i : Fin n => f i = j)).card = load f j := rfl
+    rw [← hfib] at hle
+    obtain ⟨S, hSsub, hScard⟩ := exists_subset_card_eq hle
+    simp only [mem_biUnion]
+    refine ⟨S, mem_powersetCard.mpr ⟨hSsub.trans (subset_univ _), hScard⟩, ?_⟩
+    rw [mem_filter]
+    exact ⟨mem_univ f, fun i hi => (mem_filter.mp (hSsub hi)).2⟩
+  have hcardB : ∀ S ∈ powersetCard k (univ : Finset (Fin n)),
+      (univ.filter (fun f : Fin n → Fin m => ∀ i ∈ S, f i = j)).card
+        = m ^ (n - k) := by
+    intro S hS
+    have hSk : S.card = k := (mem_powersetCard.mp hS).2
+    have hsub2 : (univ.filter
+        (fun f : Fin n → Fin m => ∀ i ∈ S, f i = j)).card
+        = Fintype.card {f : Fin n → Fin m // ∀ i ∈ S, f i = j} :=
+      (Fintype.card_subtype _).symm
+    have hpi : Fintype.card (↥(Sᶜ) → Fin m) = m ^ (Sᶜ).card := by
+      rw [Fintype.card_pi]
+      simp [Finset.prod_const, Fintype.card_fin]
+    have key : Fintype.card {f : Fin n → Fin m // ∀ i ∈ S, f i = j}
+        = Fintype.card (↥(Sᶜ) → Fin m) := Fintype.card_congr
+      { toFun := fun f x => f.val x.val
+        invFun := fun g =>
+          ⟨fun i => if h : i ∈ Sᶜ then g ⟨i, h⟩ else j, fun i hi => by
+            have hni : i ∉ Sᶜ := fun h => (mem_compl.mp h) hi
+            simp only [dite_eq_right hni]⟩
+        left_inv := fun f => by
+          apply Subtype.ext
+          funext i
+          dsimp only
+          by_cases hi : i ∈ Sᶜ
+          · simp only [dite_eq_left hi]
+          · have hiS : i ∈ S := by by_contra hcon; exact hi (mem_compl.mpr hcon)
+            simp only [dite_eq_right hi]
+            exact (f.property i hiS).symm
+        right_inv := fun g => by
+          funext x
+          obtain ⟨x, hx⟩ := x
+          dsimp only
+          simp only [dite_eq_left hx] }
+    calc (univ.filter (fun f : Fin n → Fin m => ∀ i ∈ S, f i = j)).card
+        = Fintype.card {f : Fin n → Fin m // ∀ i ∈ S, f i = j} := hsub2
+      _ = Fintype.card (↥(Sᶜ) → Fin m) := key
+      _ = m ^ (Sᶜ).card := hpi
+      _ = m ^ (n - k) := by rw [card_compl, Fintype.card_fin, hSk]
+  calc (univ.filter (fun f : Fin n → Fin m => k ≤ load f j)).card
+      ≤ (((powersetCard k univ).biUnion
+        (fun S : Finset (Fin n) =>
+          univ.filter (fun f : Fin n → Fin m => ∀ i ∈ S, f i = j))).card) :=
+        card_le_card hsub
+    _ ≤ ∑ S ∈ powersetCard k univ,
+        (univ.filter (fun f : Fin n → Fin m => ∀ i ∈ S, f i = j)).card :=
+        card_biUnion_le
+    _ = ∑ S ∈ powersetCard k univ, m ^ (n - k) :=
+        sum_congr rfl (fun S hS => hcardB S hS)
+    _ = (powersetCard k univ).card * m ^ (n - k) := by
+        rw [sum_const, nsmul_eq_mul, Nat.cast_id]
+    _ = n.choose k * m ^ (n - k) := by
+        rw [card_powersetCard, card_univ, Fintype.card_fin]
 
 end MathlibExt.Probability.Combinatorics.BallsIntoBins
