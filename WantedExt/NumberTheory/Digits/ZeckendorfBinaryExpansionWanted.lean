@@ -112,26 +112,6 @@ public theorem_wanted isZeckendorfCollection_periodic (L : List ℕ) (hL : 2 ≤
       ∀ m, 1 ≤ m → IsImmediatePredecessor (periodicZeckendorfCollection L)
         (Finsupp.single m 1) (periodicTheta L m)
 
-/-- **Fundamental sequences of Zeckendorf collections.** Let $E$ be a Zeckendorf collection and
-index coefficient functions and sequences from $0$. Suppose that, for each $m \ge 1$,
-$\theta^{(m)}$ is the immediate predecessor in $E$ of the coefficient function with entry $1$ at
-index $m$ and $0$ elsewhere. For a sequence $H$ write $\mathrm{eval}_H(\mu) = \sum_k \mu_k H_k$.
-Then there is a unique strictly increasing sequence $H$ of positive integers such that
-$\mathrm{eval}_H$ is a bijection from $E$ onto $\mathbb N$. Moreover, every such $H$ satisfies
-$H_m = H_0 + \mathrm{eval}_H(\theta^{(m)})$ for all $m \ge 1$, and for all $\mu, \nu \in E$,
-$\mu <_a \nu$ (that is, $\mu_k < \nu_k$ at the largest index $k$ where $\mu$ and $\nu$ differ)
-if and only if $\mathrm{eval}_H(\mu) < \mathrm{eval}_H(\nu)$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Theorem 5 (`integers-2025-A25-thm-5`; arXiv:2308.12872v1, Section 2.2, quoting Chang 2021). -/
-public theorem_wanted existsUnique_zeckendorf_fundamentalSequence {E : Set (ℕ →₀ ℕ)}
-    (hE : IsZeckendorfCollection E) (θ : ℕ → ℕ →₀ ℕ)
-    (hθ : ∀ m, 1 ≤ m → IsImmediatePredecessor E (Finsupp.single m 1) (θ m)) :
-    (∃! H : ℕ → ℕ, StrictMono H ∧ (∀ k, 0 < H k) ∧ Set.BijOn (zeckendorfEval H) E Set.univ) ∧
-      ∀ H : ℕ → ℕ, StrictMono H → (∀ k, 0 < H k) → Set.BijOn (zeckendorfEval H) E Set.univ →
-        (∀ m, 1 ≤ m → H m = H 0 + zeckendorfEval H (θ m)) ∧
-          ∀ μ ∈ E, ∀ ν ∈ E, (AscLexLT μ ν ↔ zeckendorfEval H μ < zeckendorfEval H ν)
-
 /-- **Criterion for one Zeckendorf collection to contain another.** Let $E$ and $\tilde E$ be
 Zeckendorf collections. For $n \ge 2$ let $\beta^n$ be the basis coefficient function with entry
 $1$ at position $n$ (positions counted from $1$) and $0$ elsewhere, and let $\hat\beta^n$ be the
