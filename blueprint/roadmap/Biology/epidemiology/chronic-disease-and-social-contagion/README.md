@@ -5,3 +5,4 @@ Models of non-communicable health states: multistate and lifetime risks of chron
 - [Age-indexed multistate risk models](age-indexed-multistate-risk-models/README.md)
 - [Latent signature models of multimorbidity](latent-signature-models-of-multimorbidity/README.md)
 - [SIS model with spontaneous infection](sis-model-with-spontaneous-infection/README.md)
+- [Opioid use disorder transmission models](opioid-use-disorder-transmission-models/README.md)

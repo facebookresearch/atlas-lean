@@ -21,3 +21,4 @@
 - [Timing of a single-copy gain](single-gain-timing.md)
 - [Timing of a copy-neutral loss of heterozygosity](cn-loh-timing.md)
 - [Timing of a whole-genome doubling](wgd-timing.md)
+- [Zero-agnostic copy number transformations](zero-agnostic-copy-number-transformations/README.md)

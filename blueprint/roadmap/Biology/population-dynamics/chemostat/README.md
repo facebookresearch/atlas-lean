@@ -13,3 +13,4 @@
 - [Unconditional exponential stability of chemostat washout](unconditional-exponential-stability-of-chemostat-washout.md)
 - [Global convergence of the chemostat](global-convergence-of-the-chemostat.md)
 - [Steady states of a three-tiered microbial food web in the chemostat](steady-states-of-a-three-tiered-microbial-food-web-in-the-chemostat.md)
+- [Continuum biofilm models](continuum-biofilm-models/README.md)

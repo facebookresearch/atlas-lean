@@ -5,3 +5,4 @@ Epidemic models in which infected individuals are structured by the time since t
 - [Decorated age-of-infection model and compartment counts](decorated-age-of-infection-model-and-compartment-counts.md)
 - [Rank-one transmission criterion for compartmental ODE models](rank-one-transmission-criterion-for-compartmental-odes.md)
 - [Law of large numbers for a Crump–Mode–Jagers epidemic](law-of-large-numbers-for-a-crump-mode-jagers-epidemic.md)
+- [Class-age-structured epidemic models](class-age-structured-epidemic-models/README.md)
