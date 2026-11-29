@@ -35,7 +35,7 @@ and the distinguished kernel class are nonzero.
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
-open scoped TensorProduct BigOperators
+open scoped TensorProduct BigOperators ZeroObject
 
 namespace ModuleCat.RingEquivMonoidalScalarKernelTests
 
@@ -73,7 +73,7 @@ example : TensorProduct.lid R R (Functor.LaxMonoidal.μ F M M tensorPoint) =
     ((2, 0) : R) := by
   rw [← ModuleCat.restrictScalarsTensorIsoOfRingEquiv_hom_eq_μ swap M M]
   unfold tensorPoint
-  rw [ModuleCat.RingEquivUniverse.tensorIso_hom_tmul, TensorProduct.lid_tmul]
+  erw [ModuleCat.RingEquivUniverse.tensorIso_hom_tmul, TensorProduct.lid_tmul]
   change ((1, 0) : R) * ((2, 3) : R) = ((2, 0) : R)
   norm_num
 
@@ -84,9 +84,10 @@ example : Functor.LaxMonoidal.μ F M M tensorPoint ≠ 0 := by
       ((2, 0) : R) by
     rw [← ModuleCat.restrictScalarsTensorIsoOfRingEquiv_hom_eq_μ swap M M]
     unfold tensorPoint
-    rw [ModuleCat.RingEquivUniverse.tensorIso_hom_tmul, TensorProduct.lid_tmul]
+    erw [ModuleCat.RingEquivUniverse.tensorIso_hom_tmul, TensorProduct.lid_tmul]
     change ((1, 0) : R) * ((2, 3) : R) = ((2, 0) : R)
-    norm_num, map_zero] at hh
+    norm_num] at hh
+  erw [map_zero] at hh
   have := congrArg Prod.fst hh
   norm_num at this
 
@@ -96,7 +97,7 @@ example : TensorProduct.lid R R
   change TensorProduct.lid R R
     ((ModuleCat.RingEquivUniverse.tensorIso.{0, 0, 0} swap M M).hom tensorPoint) = _
   unfold tensorPoint
-  rw [ModuleCat.RingEquivUniverse.tensorIso_hom_tmul, TensorProduct.lid_tmul]
+  erw [ModuleCat.RingEquivUniverse.tensorIso_hom_tmul, TensorProduct.lid_tmul]
   change ((1, 0) : R) * ((2, 3) : R) = ((2, 0) : R)
   norm_num
 
@@ -122,13 +123,15 @@ private lemma split (j : ℕ) : inclusion j ≫ projection j = 𝟙 (summand j) 
   cases j with
   | zero =>
     apply ModuleCat.hom_ext
-    ext x
+    apply LinearMap.ext
+    intro x
     rfl
   | succ j =>
     cases j with
     | zero =>
       apply ModuleCat.hom_ext
-      ext x
+      apply LinearMap.ext
+      intro x
       rfl
     | succ j => simp [inclusion, projection, summand]
 
@@ -141,7 +144,8 @@ private lemma cross (j k : ℕ) (hne : j ≠ k) : inclusion j ≫ projection k =
       cases k with
       | zero =>
         apply ModuleCat.hom_ext
-        ext x
+        apply LinearMap.ext
+        intro x
         rfl
       | succ k => simp [projection]
   | succ j =>
@@ -150,7 +154,8 @@ private lemma cross (j k : ℕ) (hne : j ≠ k) : inclusion j ≫ projection k =
       cases k with
       | zero =>
         apply ModuleCat.hom_ext
-        ext x
+        apply LinearMap.ext
+        intro x
         rfl
       | succ k =>
         cases k with
@@ -170,7 +175,8 @@ private lemma decomposition :
     (∑ j : Fin (1 + 1), projection j.val ≫ inclusion j.val) = 𝟙 X := by
   rw [Fin.sum_univ_two]
   apply ModuleCat.hom_ext
-  ext x
+  apply LinearMap.ext
+  intro x
   change (x.1, 0) + (0, x.2) = x
   simp
 
@@ -186,14 +192,16 @@ private lemma weighted (j : ℕ) (hj : j ≤ 1) :
   cases j with
   | zero =>
     apply ModuleCat.hom_ext
-    ext x
+    apply LinearMap.ext
+    intro x
     change (0, (2 : ℤ) • (0 : ℤ)) = (0 : ℤ) • (x, 0)
     simp
   | succ j =>
     cases j with
     | zero =>
       apply ModuleCat.hom_ext
-      ext x
+      apply LinearMap.ext
+      intro x
       change (0, (2 : ℤ) • x) = (2 : ℤ) • (0, x)
       simp
     | succ j => omega
@@ -204,13 +212,13 @@ private lemma complementaryRegular (j : ℕ) (hj : j ≤ 1) (hne : j ≠ 0) :
   subst j
   apply (ModuleCat.mono_iff_injective _).mpr
   intro x y h
-  change (2 : ℤ) • x = (2 : ℤ) • y at h
-  simp only [zsmul_eq_mul] at h
+  change (2 : ℤ) * x = (2 : ℤ) * y at h
   omega
 
 private lemma distinguishedZero : inclusion 0 ≫ d = 0 := by
   apply ModuleCat.hom_ext
-  ext x
+  apply LinearMap.ext
+  intro x
   change (2 : ℤ) • (0 : ℤ) = 0
   simp
 
@@ -218,7 +226,9 @@ private def kernelIso : Z ≅ kernel d :=
   finiteSplitScalarKernelIso summand inclusion projection split cross 1 support decomposition
     d m weight weighted 0 complementaryRegular distinguishedZero
 
-example : d ((3, 5) : ℤ × ℤ) = (10 : ℤ) := by norm_num [d]
+example : d ((3, 5) : ℤ × ℤ) = (10 : ℤ) := by
+  change (2 : ℤ) * (5 : ℤ) = (10 : ℤ)
+  norm_num
 
 example : d ≠ 0 := by
   intro h

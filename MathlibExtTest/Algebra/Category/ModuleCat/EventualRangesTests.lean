@@ -12,6 +12,7 @@ import MathlibExt.Algebra.Category.ModuleCat.EventualRanges
 import Mathlib.CategoryTheory.Functor.OfSequence
 import Mathlib.CategoryTheory.Category.ULift
 import Mathlib.CategoryTheory.Filtered.Basic
+import Mathlib.CategoryTheory.Whiskering
 import Mathlib.Algebra.Module.ULift
 import Mathlib.Algebra.Group.Prod
 import Mathlib.Tactic.NormNum
@@ -80,7 +81,8 @@ private def step (n : ℕ) : node (n + 1) ⟶ node n :=
 
 private lemma tower_map_step (n : ℕ) : tower.map (step n) = dropSecond := by
   change smallTower.map (homOfLE (n.le_add_right 1)).op = dropSecond
-  exact Functor.ofOpSequence_map_homOfLE_succ (fun _ => dropSecond) n
+  exact Functor.ofOpSequence_map_homOfLE_succ
+    (X := fun _ : ℕ => term) (fun _ => dropSecond) n
 
 private def smallAxisCone : Cone smallTower where
   pt := axis
@@ -129,26 +131,31 @@ private lemma eventualRange_iff (j : J) (x : Carrier) :
     rw [← h]
     exact axis_mem j x.down.1
 
-private lemma tower_mittagLeffler :
-    (tower ⋙ forget (ModuleCat.{2} ℤ)).IsMittagLeffler := by
-  apply (Functor.isMittagLeffler_iff_eventualRange _).mpr
-  intro j
-  refine ⟨node (j.down.unop + 1), step j.down.unop, ?_⟩
-  ext x
-  change x ∈ ModuleCat.eventualRange tower j ↔
-    x ∈ Set.range (tower.map (step j.down.unop)).hom
-  rw [eventualRange_iff, tower_map_step]
+private lemma dropSecond_range_iff (x : Carrier) :
+    x ∈ Set.range dropSecond.hom ↔ x.down.2 = 0 := by
   constructor
+  · rintro ⟨y, rfl⟩
+    rfl
   · intro hx
     refine ⟨x, ?_⟩
     apply ULift.ext
     apply Prod.ext
     · rfl
     · exact hx.symm
-  · rintro ⟨y, rfl⟩
-    rfl
 
-private def point (z : ℤ) : limit tower :=
+private lemma tower_mittagLeffler :
+    (tower ⋙ forget (ModuleCat.{2} ℤ)).IsMittagLeffler := by
+  apply (Functor.isMittagLeffler_iff_eventualRange _).mpr
+  intro j
+  refine ⟨node (j.down.unop + 1), step j.down.unop, ?_⟩
+  ext x
+  change (show Carrier from x) ∈ ModuleCat.eventualRange tower j ↔
+    (show Carrier from x) ∈ Set.range (tower.map (step j.down.unop)).hom
+  rw [tower_map_step]
+  exact (eventualRange_iff j (show Carrier from x)).trans
+    (dropSecond_range_iff (show Carrier from x)).symm
+
+private def point (z : ℤ) : ↑(limit (C := ModuleCat.{2} ℤ) tower) :=
   (limit.lift tower axisCone).hom (ULift.up z)
 
 private lemma point_projection (z : ℤ) (j : J) :
@@ -156,7 +163,8 @@ private lemma point_projection (z : ℤ) (j : J) :
   have h := ConcreteCategory.congr_hom (limit.lift_π axisCone j) (ULift.up z)
   exact h
 
-private def rangePoint (z : ℤ) : limit (ModuleCat.eventualRanges tower) :=
+private def rangePoint (z : ℤ) :
+    ↑(limit (C := ModuleCat.{2} ℤ) (ModuleCat.eventualRanges tower)) :=
   (limit.lift (ModuleCat.eventualRanges tower)
     (ModuleCat.eventualRangesLimitCone tower)).hom (point z)
 
@@ -165,7 +173,7 @@ private lemma rangePoint_projection (z : ℤ) (j : J) :
       ModuleCat.eventualRange tower j).val = (ULift.up (z, 0) : Carrier) := by
   have h := ConcreteCategory.congr_hom
     (limit.lift_π (ModuleCat.eventualRangesLimitCone tower) j) (point z)
-  have hv := congrArg (fun y : ModuleCat.eventualRange tower j => (y : Carrier)) h
+  have hv := congrArg (fun y : ModuleCat.eventualRange tower j => y.val) h
   change ((limit.π (ModuleCat.eventualRanges tower) j).hom (rangePoint z) :
       ModuleCat.eventualRange tower j).val = (limit.π tower j).hom (point z) at hv
   exact hv.trans (point_projection z j)
@@ -196,7 +204,7 @@ private def smallDoubling : smallTower ⟶ smallTower :=
     exact (dropSecond.hom.map_smul (2 : ℤ) x).symm)
 
 private abbrev doubling : tower ⟶ tower :=
-  whiskerLeft (CategoryTheory.ULift.downFunctor : J ⥤ ℕᵒᵖ) smallDoubling
+  Functor.whiskerLeft (CategoryTheory.ULift.downFunctor : J ⥤ ℕᵒᵖ) smallDoubling
 
 private lemma doubling_apply (j : J) (x : Carrier) :
     (doubling.app j).hom x = (2 : ℤ) • x := rfl
@@ -223,7 +231,7 @@ private lemma naturality_projection (j : J) :
     (doubling.app j).hom
       ((limit.π tower j).hom
         ((ModuleCat.eventualRangesLimitIso tower).hom.hom (rangePoint 1))) at h
-  rw [comparison_projection, doubling_apply] at h
+  rw [comparison_projection 1 j, doubling_apply] at h
   refine h.trans ?_
   apply ULift.ext
   apply Prod.ext <;> norm_num
@@ -252,9 +260,11 @@ example : (ULift.up (0, 1) : Carrier) ∉ ModuleCat.eventualRange tower (node 4)
 example : Epi ((ModuleCat.eventualRanges tower).map (step 0)) :=
   ModuleCat.epi_eventualRanges_map tower tower_mittagLeffler (step 0)
 
-example : (point 1 : limit tower) ≠ 0 := by
+example : (point 1 : ↑(limit (C := ModuleCat.{2} ℤ) tower)) ≠ 0 := by
   intro h
-  have hp := congrArg (fun x : limit tower => ((limit.π tower (node 0)).hom x).down.1) h
+  have hp := congrArg
+    (fun x : ↑(limit (C := ModuleCat.{2} ℤ) tower) =>
+      ((limit.π tower (node 0)).hom x).down.1) h
   rw [point_projection, map_zero] at hp
   change (1 : ℤ) = 0 at hp
   exact (by decide : (1 : ℤ) ≠ 0) hp
@@ -270,7 +280,12 @@ example :
       (⟨ULift.up (1, 0), axis_mem (node 0) 1⟩ : ModuleCat.eventualRange tower (node 0)) =
     (⟨ULift.up (2, 0), axis_mem (node 0) 2⟩ : ModuleCat.eventualRange tower (node 0)) := by
   apply Subtype.ext
-  change (2 : ℤ) • (ULift.up (1, 0) : Carrier) = ULift.up (2, 0)
+  change Subtype.val
+      (show ModuleCat.eventualRange tower (node 0) from
+        ((ModuleCat.eventualRangesMap doubling).app (node 0)).hom
+          (⟨ULift.up (1, 0), axis_mem (node 0) 1⟩ :
+            ModuleCat.eventualRange tower (node 0))) = (ULift.up (2, 0) : Carrier)
+  rw [ModuleCat.eventualRangesMap_app_val, doubling_apply]
   apply ULift.ext
   apply Prod.ext <;> norm_num
 
