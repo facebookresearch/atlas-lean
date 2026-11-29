@@ -59,7 +59,8 @@ private def σ : Functor.AugmentationSplit U P N β where
     change (𝟙 (U.obj N)) ≫ U.map (𝟙 N) = 𝟙 (U.obj N)
     rw [U.map_id, Category.id_comp]
   zero := by
-    change U.map (𝟙 N) ≫ 𝟙 (U.obj N) + 0 ≫ U.map (P.d 1 0) = 𝟙 (U.obj N)
+    change U.map (𝟙 (P.X 0)) ≫ 𝟙 (U.obj (P.X 0)) +
+      (0 : U.obj (P.X 0) ⟶ U.obj (P.X 1)) ≫ U.map (P.d 1 0) = 𝟙 (U.obj (P.X 0))
     simp only [U.map_id, Category.id_comp, Limits.zero_comp, add_zero]
   succ n := by
     simp only [Limits.zero_comp, Limits.comp_zero, add_zero]
@@ -126,11 +127,20 @@ private abbrev comparison : bar.homology 0 ⟶ K.homology 0 :=
 
 private lemma comparison_eq_augmentation : comparison = homologyMap tensorAug 0 :=
   balancedBarComparisonHomologyMap_eq_of_augmentation φ M N N P β σ (𝟙 N) ε
-    (by simp only [β, Category.comp_id, Functor.map_id]) 0
+    (by
+      have h : (ChainComplex.single₀ C).map (𝟙 N) = (𝟙 P : P ⟶ P) :=
+        (ChainComplex.single₀ C).map_id N
+      change ε ≫ 𝟙 P = ε ≫ (ChainComplex.single₀ C).map (𝟙 N)
+      exact congrArg (fun f : P ⟶ P => ε ≫ f) h.symm) 0
 
 private lemma augmentation_word (a : ZMod 6) :
     (tensorAug.f 0).hom (word a) = TensorProduct.Balanced.mk ℤ ℤ M N a (1 : ℤ) := by
-  simpa only [one_smul] using balancedFreeBar_augmentation_zero φ M N a (1 : ℤ) (1 : ℤ)
+  have h := balancedFreeBar_augmentation_zero φ M N a (1 : ℤ) (1 : ℤ)
+  dsimp only at h
+  change (tensorAug.f 0).hom (word a) =
+    TensorProduct.Balanced.mk ℤ ℤ M N a ((1 : ℤ) • (1 : ℤ)) at h
+  exact h.trans (congrArg (fun x : ℤ => TensorProduct.Balanced.mk ℤ ℤ M N a x)
+    (one_smul ℤ (1 : ℤ)))
 
 private lemma comparison_word (a : ZMod 6) :
     targetIso.hom.hom (comparison.hom (barClass a)) =
@@ -138,20 +148,31 @@ private lemma comparison_word (a : ZMod 6) :
   rw [comparison_eq_augmentation]
   have hmap : bar.homologyπ 0 ≫ homologyMap tensorAug 0 ≫ targetIso.hom =
       bar.iCycles 0 ≫ tensorAug.f 0 := by
-    calc
-      _ = cyclesMap tensorAug 0 ≫ K.homologyπ 0 ≫ targetIso.hom := by
-        rw [← Category.assoc, homologyπ_naturality tensorAug 0, Category.assoc]
-      _ = cyclesMap tensorAug 0 ≫ K.iCycles 0 := by rw [target_π_iso]
-      _ = _ := cyclesMap_i tensorAug 0
+    have hπ : bar.homologyπ 0 ≫ homologyMap tensorAug 0 =
+        cyclesMap tensorAug 0 ≫ K.homologyπ 0 := homologyπ_naturality tensorAug 0
+    exact (Category.assoc (bar.homologyπ 0) (homologyMap tensorAug 0) targetIso.hom).symm.trans
+      ((congrArg (fun f : bar.cycles 0 ⟶ K.homology 0 => f ≫ targetIso.hom) hπ).trans
+        ((Category.assoc (cyclesMap tensorAug 0) (K.homologyπ 0) targetIso.hom).trans
+          ((congrArg (fun f : K.cycles 0 ⟶ K.X 0 => cyclesMap tensorAug 0 ≫ f)
+            target_π_iso).trans (cyclesMap_i tensorAug 0))))
   have hcycle : (bar.iCycles 0).hom (cyclesIso.inv.hom (word a)) = word a := by
-    have h := congrArg (fun f : bar.X 0 ⟶ bar.X 0 => f.hom (word a)) cyclesIso.inv_hom_id
-    simpa only [ModuleCat.hom_comp, LinearMap.comp_apply,
-      ModuleCat.hom_id, LinearMap.id_apply] using h
-  have h := congrArg
-    (fun f : bar.cycles 0 ⟶ T.obj N => f.hom (cyclesIso.inv.hom (word a))) hmap
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
-  rw [hcycle] at h
-  exact h.trans (augmentation_word a)
+    have hi : cyclesIso.inv ≫ bar.iCycles 0 = 𝟙 (bar.X 0) :=
+      bar.iCyclesIso_inv_hom_id 0 ((ComplexShape.down ℕ).next 0) rfl (bar_d_zero _)
+    have hx : (cyclesIso.inv ≫ bar.iCycles 0) (word a) = word a :=
+      (congrArg (fun f : bar.X 0 ⟶ bar.X 0 => f (word a)) hi).trans
+        (ModuleCat.id_apply (bar.X 0) (word a))
+    exact (ModuleCat.comp_apply cyclesIso.inv (bar.iCycles 0) (word a)).symm.trans hx
+  let z := cyclesIso.inv.hom (word a)
+  have hleft : (bar.homologyπ 0 ≫ homologyMap tensorAug 0 ≫ targetIso.hom) z =
+      targetIso.hom.hom ((homologyMap tensorAug 0).hom ((bar.homologyπ 0).hom z)) :=
+    (ModuleCat.comp_apply (bar.homologyπ 0) (homologyMap tensorAug 0 ≫ targetIso.hom) z).trans
+      (ModuleCat.comp_apply (homologyMap tensorAug 0) targetIso.hom ((bar.homologyπ 0).hom z))
+  have hpoint := congrArg (fun f : bar.cycles 0 ⟶ T.obj N => f z) hmap
+  have hright : (bar.iCycles 0 ≫ tensorAug.f 0) z =
+      (tensorAug.f 0).hom ((bar.iCycles 0).hom z) :=
+    ModuleCat.comp_apply (bar.iCycles 0) (tensorAug.f 0) z
+  exact hleft.symm.trans (hpoint.trans (hright.trans
+    ((congrArg (tensorAug.f 0).hom hcycle).trans (augmentation_word a))))
 
 private lemma comparison_value (a : ZMod 6) :
     evaluation.hom (targetIso.hom.hom (comparison.hom (barClass a))) = a := by
@@ -218,6 +239,7 @@ example : evaluation.hom (targetIso.hom.hom
       ((balancedCoefficientHomologyMap (coefficientMap 2) P 0).hom
         (comparison.hom (barClass (1 : ZMod 6))))) = (2 : ZMod 6) := by
     rw [coefficient_word, evaluation_mk, one_smul, coefficientMap_apply, nsmul_eq_mul, mul_one]
+    decide
   refine ⟨hv, ?_⟩
   intro h
   have h0 := congrArg (fun x : K.homology 0 => evaluation.hom (targetIso.hom.hom x)) h
@@ -231,8 +253,13 @@ example : (balancedCoefficientHomologyMap (coefficientMap 3) P 0).hom
     ((balancedCoefficientHomologyMap (coefficientMap 2) P 0).hom
       (comparison.hom (barClass (1 : ZMod 6))))
   have hcoef : (coefficientMap 3).hom ((coefficientMap 2).hom (1 : ZMod 6)) = 0 := by
-    simpa only [coefficientMap_apply, nsmul_eq_mul] using
-      (by decide : (3 : ZMod 6) * ((2 : ZMod 6) * 1) = 0)
+    have h2 : (coefficientMap 2).hom (1 : ZMod 6) = (2 : ℕ) • (1 : ZMod 6) :=
+      coefficientMap_apply 2 (1 : ZMod 6)
+    have h3 : (coefficientMap 3).hom ((coefficientMap 2).hom (1 : ZMod 6)) =
+        (3 : ℕ) • (coefficientMap 2).hom (1 : ZMod 6) :=
+      coefficientMap_apply 3 ((coefficientMap 2).hom (1 : ZMod 6))
+    exact h3.trans ((congrArg (fun x : ZMod 6 => (3 : ℕ) • x) h2).trans
+      (by decide : (3 : ℕ) • ((2 : ℕ) • (1 : ZMod 6)) = 0))
   have hy : targetIso.hom.hom y = 0 := by
     dsimp only [y]
     rw [coefficient_coordinates, coefficient_word, balancedCoefficientNatTrans_mk, hcoef]

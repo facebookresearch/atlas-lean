@@ -35,17 +35,15 @@ variable {C : Type uC} [Category.{vC} C] [Preadditive C] [HasZeroObject C]
   {D : Type uD} [Category.{vD} D] [Preadditive D] [HasZeroObject D] [HasKernels D]
   {F : C ⥤ D} {U : D ⥤ C} [U.Additive]
 
-/-- Let `C,D` be preadditive with zero objects, let `D` have kernels,
-and let `F : C → D` be left adjoint to additive `U : D → C`. The free bar is the nonnegative
-alternating-face chain
-complex in `D` of the adjunction comonad, with degree-`n` object
-`(F ∘ U)^(n+1)(M)`. -/
+/-- Let `D` be preadditive and let `F : C → D` be left adjoint to
+`U : D → C`. The nonnegative alternating-face bar chain complex in `D` has degree-`n`
+object `(F ∘ U)^(n+1)(M)`, with the comonad counit faces and their alternating signs. -/
 abbrev freeBarResolutionChain (adj : F ⊣ U) (M : D) : ChainComplex D ℕ :=
   (alternatingFaceMapComplex D).obj (adj.freeBar M)
 
-/-- Let `C,D` be preadditive with zero objects, let `D` have kernels,
-and let `F : C → D` be left adjoint to additive `U : D → C`. The counit gives the chain augmentation
-`Bar(M) → M[0]` of the free bar complex. -/
+/-- Let `D` be preadditive with a zero object and let `F : C → D` be left
+adjoint to `U : D → C`. The counit augmentation of the free bar gives the chain map
+`Bar(M) → M[0]`; its degree-zero component is `ε_M : F(U(M)) → M`. -/
 def freeBarResolutionAugmentation (adj : F ⊣ U) (M : D) :
     freeBarResolutionChain adj M ⟶ (ChainComplex.single₀ D).obj M :=
   AlternatingFaceMapComplex.ε.app (adj.freeBarAugmented M)
@@ -71,10 +69,10 @@ theorem freeBarResolution_mapped_d (adj : F ⊣ U) (M : D) (n : ℕ) :
     U.map ((freeBarResolutionChain adj M).d (n + 1) n) ≫ 𝟙 _ at h
   simpa only [Category.id_comp, Category.comp_id] using h.symm
 
-/-- Let `C,D` be preadditive with zero objects, let `D` have kernels,
-and let `F : C → D` be left adjoint to additive `U : D → C`. The adjunction unit and restricted
-extra-degeneracy operators
-give a contracting splitting of the augmentation `U(Bar(M)) → U(M)[0]`. -/
+/-- Let `C,D` be preadditive with zero objects and let `F : C → D` be left
+adjoint to additive `U : D → C`. The adjunction unit and restricted extra-degeneracy
+operators give a contracting splitting of the counit augmentation after applying `U`.
+The section is `η_(U(M))` and the higher operators are the restricted bar operators. -/
 def freeBarResolutionSplit (adj : F ⊣ U) (M : D) :
     Functor.AugmentationSplit U (freeBarResolutionChain adj M) M
       (freeBarResolutionAugmentation adj M) where
@@ -90,11 +88,10 @@ def freeBarResolutionSplit (adj : F ⊣ U) (M : D) :
     rw [freeBarResolution_mapped_d, freeBarResolution_mapped_d]
     exact adj.restrictedFreeBar_split_succ M n
 
-/-- Let `C,D` be preadditive with zero objects, let `D` have kernels,
-and let `F : C → D` be left adjoint to additive `U : D → C`. For an augmentation `P → Y[0]`
-contractingly split after
-`U` and `f : M → Y`, there is a comparison chain map `Bar(M) → P`
-lifting `f`. -/
+/-- Let `C,D` be preadditive, let `D` have a zero object and kernels, and let
+`F : C → D` be left adjoint to additive `U : D → C`. For an augmentation `β : P → Y[0]`
+with a contracting splitting after `U` and `f : M → Y`, the relative-projectivity of
+the free bar terms gives a comparison chain map `Bar(M) → P` lifting `f`. -/
 def freeBarResolutionComparison (adj : F ⊣ U) (M Y : D) (P : ChainComplex D ℕ)
     (β : P ⟶ (ChainComplex.single₀ D).obj Y) (σ : Functor.AugmentationSplit U P Y β)
     (f : M ⟶ Y) : freeBarResolutionChain adj M ⟶ P := by
@@ -106,7 +103,7 @@ def freeBarResolutionComparison (adj : F ⊣ U) (M Y : D) (P : ChainComplex D �
 omit [HasZeroObject C] in
 /-- Let `C,D` be preadditive, let `D` have a zero object and kernels, and let
 `F : C → D` be left adjoint to additive `U : D → C`.
- For a `U`-split augmentation `β : P → Y[0]` and `f : M → Y`,
+For a `U`-split augmentation `β : P → Y[0]` and `f : M → Y`,
 the comparison satisfies `comparison_f ≫ β = ε_M ≫ f[0]` for the full bar counit augmentation
 `ε_M`. -/
 @[reassoc]
@@ -120,9 +117,10 @@ theorem freeBarResolutionComparison_augmentation (adj : F ⊣ U) (M Y : D) (P : 
     (freeBarResolutionAugmentation adj M) β σ (adj.freeBar_isRelativeProjective M)
     (fun _ => inferInstance) f
 
-/-- Let `C,D` be preadditive with zero objects, let `D` have kernels, and let `F : C → D` be left
-adjoint to additive `U : D → C`. For a `U`-split augmentation `P → Y[0]`, any two chain maps
-`Bar(M) → P` over the same `f : M → Y` are chain homotopic. -/
+/-- Let `C,D` be preadditive, let `D` have a zero object and kernels, and let
+`F : C → D` be left adjoint to additive `U : D → C`. For a contractingly `U`-split
+augmentation `β : P → Y[0]`, two chain maps `g,h : Bar(M) → P` satisfying
+`g ≫ β = ε_M ≫ f[0]` and `h ≫ β = ε_M ≫ f[0]` are joined by a chain homotopy. -/
 def freeBarResolutionComparisonHomotopy (adj : F ⊣ U) (M Y : D) (P : ChainComplex D ℕ)
     (β : P ⟶ (ChainComplex.single₀ D).obj Y) (σ : Functor.AugmentationSplit U P Y β)
     (f : M ⟶ Y) (g h : freeBarResolutionChain adj M ⟶ P)
