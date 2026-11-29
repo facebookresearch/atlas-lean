@@ -36,8 +36,11 @@ set_option autoImplicit false
 
 /-! ## The multiply-controlled NOT permutation -/
 
-/-- **Multiply-controlled NOT on basis indices:** flip qubit `t` exactly when every qubit in
-`ctrls` reads `1`. With no control it flips `t`; for `t` outside `ctrls` it is an involution
+/-- **Multiply-controlled NOT on basis indices:** when every qubit in `ctrls` reads `1`, apply
+the bit flip at `t`; when some control does not read `1`, the index is left unchanged. That flip
+changes bit `t` when `t < N` and is the identity when `t` is at or beyond `N` (for example at
+`N = 1`, no controls, `t = 1`, state `0`, it does not flip). With no controls the condition is
+vacuous, so it applies that flip. For `t` outside `ctrls` it is an involution
 (`mcnotIndex_mcnotIndex`), hence a permutation of basis indices. -/
 def mcnotIndex (N : ℕ) (ctrls : List ℕ) (t : ℕ) (s : Fin (2 ^ N)) : Fin (2 ^ N) :=
   if ∀ q ∈ ctrls, qBit q s.val = 1 then flipBit N t s else s
@@ -105,7 +108,11 @@ processed so far (at the start, the first control), `c :: cs` are the remaining 
 the target and `ws` the unused ancillas. With no control after `c` it is the five-gate Toffoli
 list from `a, c` to `t`. Otherwise a Toffoli list writes `a ∧ c` into the first ancilla `w`, the
 ladder continues from `w`, and the same Toffoli list returns `w` to its value. It is meant for
-`ws.length = cs.length`; when the ancillas run out it is `[]`. -/
+`ws.length = cs.length`; any call, top-level or recursive, which still has a control after `c`
+(the list `cs` is nonempty) but has no ancilla left (the list `ws` is empty) returns the empty
+list; Toffoli pairs already emitted by outer calls remain, so the whole list need not be empty,
+and one outer pair around an empty inner call still has ten gates. The AND, write and uncompute
+reading assumes clean, distinct, in-range wires. -/
 def mcnotLadder : ℕ → ℕ → List ℕ → ℕ → List ℕ → List QGate
   | a, c, [], t, _ => toffoliGates a c t
   | a, c, c' :: cs, t, w :: ws =>
@@ -640,8 +647,8 @@ theorem mcnotGates_wellFormed {N : ℕ} {ctrls ws : List ℕ} {t : ℕ}
     simp only [mcnotGates]
     exact mcnotLadder_wellFormed hnd hN
 
-/-- **Gate count:** for `k ≥ 2` controls and `k - 2` ancillas the list has `10 k - 15` encoded
-2-local gates, `2 k - 3` five-gate Toffoli lists. -/
+/-- **Gate count:** for `k ≥ 2` controls and `k - 2` ancillas the flat gate list has length
+`10 k - 15` encoded 2-local gates. -/
 theorem mcnotGates_length {ctrls ws : List ℕ} (t : ℕ) (h2 : 2 ≤ ctrls.length)
     (hws : ws.length = ctrls.length - 2) :
     (mcnotGates ctrls t ws).length = 10 * ctrls.length - 15 := by
@@ -753,9 +760,13 @@ theorem applyCircuit_mcnotGates {N : ℕ} {ctrls ws : List ℕ} {t : ℕ} (hne :
           exact absurd hw1 (by decide : (0 : Fin 2) ≠ 1)
         rw [hLHS, hRHS]
 
-/-- **Basis states:** under the same hypotheses, a basis state whose ancillas read `0` goes to
-the basis state `mcnotIndex N ctrls t s`, whose ancillas again read `0`
-(`qBit_mcnotIndex_of_ne`). -/
+/-- **Basis states:** when the control list is nonempty, the ancilla list has `ctrls.length - 2`
+entries, with none for one or two controls, the controls, target and ancillas are pairwise
+distinct and below `N`, and the basis index has every ancilla bit equal to `0`, the basis vector
+goes to the basis vector at the multiply-controlled NOT index. This basis case follows from the
+general state theorem `applyCircuit_mcnotGates` and the involution `mcnotIndex_mcnotIndex`. The
+ancilla bits of that index are separately `0` since the index changes no qubit other than the
+target, by `qBit_mcnotIndex_of_ne` with distinctness and the clean hypothesis. -/
 theorem applyCircuit_mcnotGates_single {N : ℕ} {ctrls ws : List ℕ} {t : ℕ} (hne : ctrls ≠ [])
     (hws : ws.length = ctrls.length - 2) (hnd : (ctrls ++ t :: ws).Nodup)
     (hN : ∀ q ∈ ctrls ++ t :: ws, q < N) (s : Fin (2 ^ N))
@@ -793,8 +804,11 @@ theorem applyCircuit_mcnotGates_single {N : ℕ} {ctrls ws : List ℕ} {t : ℕ}
       rwa [hinv] at hcon2
     simp [h, h']
 
-/-- **Ancillas return to `0`:** under the same hypotheses, the image of a state vanishing
-wherever some ancilla reads `1` again vanishes wherever some ancilla reads `1`. -/
+/-- **Ancillas return to `0`:** when the control list is nonempty, the ancilla list has
+`ctrls.length - 2` entries, with none for one or two controls, the controls, target and ancillas
+are pairwise distinct and below `N`, and the input state vanishes wherever some ancilla reads
+`1`, the output state also vanishes wherever some ancilla reads `1`, by the action theorem
+`applyCircuit_mcnotGates`. -/
 theorem applyCircuit_mcnotGates_eq_zero_of_ancilla {N : ℕ} {ctrls ws : List ℕ} {t : ℕ}
     (hne : ctrls ≠ []) (hws : ws.length = ctrls.length - 2) (hnd : (ctrls ++ t :: ws).Nodup)
     (hN : ∀ q ∈ ctrls ++ t :: ws, q < N) (ψ : Fin (2 ^ N) → ℂ)
