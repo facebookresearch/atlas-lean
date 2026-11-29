@@ -1,6 +1,6 @@
 # Recovering a roll from its initial position
 
-Prescribing both tracks is a different problem from drawing just one. For two given tracks there is exactly one way to carry the initial ambient alignment along them without rotating inside the tangent or normal spaces. This motion may still slide. When just one track is drawn, the requirement of no sliding instead helps determine the missing track.
+Throughout, the two embedded surfaces are smooth and without boundary. Prescribing both tracks is a different problem from drawing just one. For two given tracks there is exactly one way to carry the initial ambient alignment along them without rotating inside the tangent or normal spaces. This motion may still slide. When just one track is drawn, the requirement of no sliding instead helps determine the missing track.
 
 ## Expansion
 
@@ -14,6 +14,8 @@ Prescribing both tracks is a different problem from drawing just one. For two gi
 
 - [Velocity matching at contact](contact-velocities.md)
 - [Intertwining transport in the two orthogonal spaces](rotation-tests.md)
+
+The two-track construction uses the existence, uniqueness and isometry of both tangent and normal parallel transport (Robbin–Salamon, §3.1). These are inputs to the reconstruction, not consequences of prescribing the two paths. For one track, Theorem 3.38 supplies the missing path and its tangent development, including continuation on a complete source; the normal extension then fixes the ambient motion.
 
 ## Sources
 

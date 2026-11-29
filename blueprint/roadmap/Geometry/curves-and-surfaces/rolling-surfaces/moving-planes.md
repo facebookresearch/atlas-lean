@@ -12,9 +12,13 @@ Translate all tangent vectors into one copy of Euclidean three-space. Two paths 
 ## Depends on
 
 - [The tangent rotation test for a contact motion](rotation-tests.md)
+
+## Proof depends on
+
+- [Existence and uniqueness for a globally Lipschitz ODE](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md): in a tangent frame the parallel equation has bounded linear coefficients on compact subintervals. Uniqueness for each initial vector turns the common field equation into equality of transports.
 - [A local defining function for a hypersurface](../curvature-of-hypersurfaces/is-local-defining-function.md)
 
 ## Sources
 
-- Anton Petrunin and Sergio Zamora Barrera, [*What is differential geometry?: curves and surfaces*, v7](https://arxiv.org/pdf/2012.11814v7), §§16A–B, pp. 134–136, Observation 16.3 and Exercise 16.4 (hint p. 202); §16C, pp. 136–137 (successive projections); §17D, p. 144 (comparison with the spherical normal path).
+- Anton Petrunin and Sergio Zamora Barrera, [*What is differential geometry?: curves and surfaces*, v7](https://arxiv.org/pdf/2012.11814v7), §§16A–B, pp. 134–136, Observation 16.3 and Exercise 16.4 (hint p. 202); §16C, pp. 136–137 (successive projections and Exercise 16.5; octant-loop hint p. 202); §17D, p. 144 (comparison with the spherical normal path).
 - Frédéric Paulin, [*Introduction topologique à la géométrie*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf), 2025–26, §8.2, p. 320, immediately before Proposition 8.8: the equality of the two translated tangent spaces. This identification is the input, not a formula involving the derivative of the Gauss map.
