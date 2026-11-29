@@ -187,4 +187,23 @@ theorem infDist_eq_sSup_norm_apply (S : Submodule 𝕜 E) (x : E) :
   · exact le_csSup ⟨Metric.infDist x (S : Set E), hbound⟩ hmem
   · exact csSup_le ⟨0, ⟨0, by simp, fun s _ => by simp, by simp⟩⟩ hbound
 
+/-- **Normalized closed-subspace separator with exact norm.**
+Let `E` be a real or complex normed space, `S` a closed subspace, and `x ∉ S`.
+There is a continuous linear functional that vanishes on `S`, takes value one at `x`,
+and has operator norm exactly the reciprocal of the distance from `x` to `S`.
+No completeness or dimension assumption on `E` is needed. -/
+theorem exists_annihilating_apply_eq_one_norm_eq_inv_infDist
+    (S : Submodule 𝕜 E) (hS : IsClosed (S : Set E)) {x : E} (hx : x ∉ S) :
+    ∃ f : E →L[𝕜] 𝕜, (∀ s ∈ S, f s = 0) ∧ f x = 1 ∧
+      ‖f‖ = (Metric.infDist x (S : Set E))⁻¹ := by
+  obtain ⟨g, hgS, hgnorm, hgx⟩ := exists_annihilating_of_notMem S hS hx
+  have hd : 0 < Metric.infDist x (S : Set E) :=
+    (hS.notMem_iff_infDist_pos ⟨0, zero_mem S⟩).mp hx
+  refine ⟨((Metric.infDist x (S : Set E) : 𝕜)⁻¹) • g, ?_, ?_, ?_⟩
+  · intro s hs
+    simp only [smul_apply, hgS s hs, smul_zero]
+  · rw [smul_apply, hgx, smul_eq_mul,
+      inv_mul_cancel₀ (RCLike.ofReal_ne_zero.mpr hd.ne')]
+  · rw [norm_smul, hgnorm, mul_one, norm_inv, RCLike.norm_ofReal, abs_of_pos hd]
+
 end MathlibExt.Analysis.Normed.Module.DualDistanceFormula
