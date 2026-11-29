@@ -64,7 +64,8 @@ This node is still to be broken down. A good expansion states and links:
   (2.3.2), the holomorphy of $\Lambda(\mathrm{Sym}^2 f, s)$ (Shimura; Gelbart–Jacquet), Ogg's formula (2.3.3) for
   $\Lambda(\mathrm{Sym}^2 f, 2)$ as a Petersson norm, and the functional equation (2.3.4), which give (C4)
   and the simple zero of $\Psi$ at $s = 1$. Oesterlé states (2.3.4), $\Lambda(\mathrm{Sym}^2 f, 3 - s) = \Lambda(\mathrm{Sym}^2 f, s)$,
-  for squarefree $N$ (Gelbart–Jacquet, Theorem 6); for a level with square factors, such as
+  for squarefree $N$ (Ogg, Invent. Math. 7 (1969), Theorem 6, as Oesterlé cites it; Gelbart–Jacquet
+  for the extension to levels with square factors); for a level with square factors, such as
   $N = 37 \cdot 139^2$, it holds only after the Euler factors at the primes dividing $N$ are suitably
   modified (his §2.3), and the expansion must state that version;
 - the verification of (C1)–(C3) from these, the sign of the functional equation of

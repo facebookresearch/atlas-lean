@@ -1,4 +1,4 @@
-# Oesterlé's class number bound with an effectively computable constant
+# Oesterlé's class number bound up to a constant
 
 There is a real number $C > 0$ such that for every fundamental discriminant $D < 0$, with $d = |D|$,
 
@@ -7,10 +7,11 @@ $$\vartheta(d) \log d \le C\, h(D), \qquad \vartheta(d) = \prod_{p \in P(d)} \le
 where $P(d)$ is the set of primes dividing $d$ other than the largest one (the empty product being
 $1$), $\log$ is the natural logarithm and $h(D)$ is the Gauss class number of $D$.
 
-This is Oesterlé's Théorème 1, which asserts moreover that $C$ is effectively computable: his proof
-produces $C$ from the constants of [Goldfeld's criterion](goldfeld-oesterle-class-number-criterion.md)
-for finitely many explicit data. The value $C = 7000$ is
-[Oesterlé's admissible constant](oesterle-class-number-lower-bound.md).
+This is Oesterlé's Théorème 1 without its effectivity clause. Théorème 1 asserts moreover that $C$ is
+effectively computable: his proof produces $C$ from the constants of [Goldfeld's
+criterion](goldfeld-oesterle-class-number-criterion.md) for finitely many explicit data. The statement
+above asserts only that $C$ exists. Effectivity is a property of Oesterlé's proof, recorded by
+[Oesterlé's admissible constant](oesterle-class-number-lower-bound.md) $C = 7000$.
 
 ## Expansion
 
