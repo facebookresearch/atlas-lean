@@ -10,6 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.JosephusFunction
+public import MathlibExt.Combinatorics.MaximumNimFloorIterate
 public import MathlibExt.Combinatorics.MaximumNimFloorReduction
 public import MathlibExt.Combinatorics.MaximumNimIterates
 public import MathlibExt.Combinatorics.MaximumNimGrundyPPositions
@@ -293,23 +294,8 @@ public theorem_wanted maximumNimGrundy_mul_sub_eq_decomposition (k n t u i : ℕ
     maximumNimGrundy (· / k) (n * k - i) =
       maximumNimGrundy (· / k) ((n - t) * k - (u + i - i / k))
 
-/-- **Floor-rule Maximum Nim: t-step Grundy reduction when k = nt + h.** Let $n$, $t$, $h$ be
-natural numbers with $t \ge 1$ and $1 \le h \le n$, and let $k = nt + h$. Write $G(x)$ for the
-Grundy number of a pile of $x$ stones in Maximum Nim with rule function
-$f(y) = \lfloor y/k \rfloor$, let $F(x) = \lfloor (k-1)x/k \rfloor$, and let $F^t$ be the $t$-fold
-iterate of $F$. Then for every natural number $i$ with $1 \le i \le n$,
-$$G(nk - i) = G(F^t(nk - i)) = G(n(k - t) - i).$$
-
-Source: Shoei Takahashi, Hikaru Manabe, Ryohei Miyadera, *Maximum Nim and the Josephus Problem*,
-        INTEGERS 24 (2024), Article G5, Lemma 5(ii.2) (`integers-2024-G5-lem-5`). -/
-public theorem_wanted maximumNimGrundy_mul_sub_eq_iterate_F (k n t h i : ℕ)
-    (ht : 1 ≤ t) (hh : 1 ≤ h)
-    (hdecomp : k = n * t + h) (hhn : h ≤ n) (hi : 1 ≤ i) (hin : i ≤ n) :
-    let F := fun x => (k - 1) * x / k
-    maximumNimGrundy (· / k) (n * k - i) =
-        maximumNimGrundy (· / k) (Nat.iterate F t (n * k - i)) ∧
-      maximumNimGrundy (· / k) (Nat.iterate F t (n * k - i)) =
-        maximumNimGrundy (· / k) (n * (k - t) - i)
+-- Lemma 5(ii.2) is proved in `MathlibExt.Combinatorics.MaximumNimFloorIterate`,
+-- which this module publicly imports.
 
 /-- **Floor-rule Maximum Nim: (t+1)-step Grundy reduction when k = nt + h.** Let $n$, $t$, $h$ be
 natural numbers with $t \ge 1$ and $1 \le h \le n$, and let $k = nt + h$. Write $G(x)$ for the
