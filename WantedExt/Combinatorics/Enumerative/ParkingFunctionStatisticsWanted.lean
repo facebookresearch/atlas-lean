@@ -18,6 +18,7 @@ public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Multiset.Powerset
 public import Mathlib.Order.Interval.Finset.Nat
 public import MathlibExt.Combinatorics.Enumerative.AscentToDescentRearrangement
+public import MathlibExt.Combinatorics.Enumerative.NondecreasingParkingFunctionDyckWord
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionEnds
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionLastEntry
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionPeaklessTieless
@@ -436,26 +437,6 @@ public theorem_wanted exists_dyckWord_standardYoungTableau_bijOn (n : ℕ) :
         {T | (∀ c ∈ twoRowShape n,
             ∀ c' ∈ twoRowShape n, T c.1 c.2 = T c'.1 c'.2 → c = c') ∧
           ∀ c ∈ twoRowShape n, 1 ≤ T c.1 c.2 ∧ T c.1 c.2 ≤ 2 * n}
-
-/-- **Dyck words and nondecreasing parking functions.** For every $n$ there is a map $g$ from Dyck
-words to maps $\{0, \dots, n-1\} \to \{0, \dots, n-1\}$ such that, for every Dyck word $w$ of
-semilength $n$ and every $i < n$, $g(w)(i)$ is the number of down steps $D$ of $w$ before its
-$(i+1)$st up step $U$, and $g$ restricts to a bijection from the Dyck words of semilength $n$
-onto the nondecreasing parking functions of length $n$.
-
-With one-based entries, the $i$th entry of the parking function is one plus the number of $D$s
-before the $i$th $U$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6,
-Lemma 23 (`jis-2024-24.8.6-lem-23`). -/
-public theorem_wanted exists_dyckWord_nondecreasing_parkingFunction_bijOn (n : ℕ) :
-    ∃ g : DyckWord → Fin n → Fin n,
-      (∀ w : DyckWord, w.semilength = n → ∀ (i : Fin n) (k : ℕ),
-        w.toList[k]? = some DyckStep.U → (w.toList.take k).count DyckStep.U = i.val →
-        ((g w i : Fin n) : ℕ) = (w.toList.take k).count DyckStep.D) ∧
-      Set.BijOn g {w | w.semilength = n} ↑(ndpfSet n)
 
 /-- **Peakless parking functions with $n - 2$ ties.** For every $n \ge 2$, the number of parking
 functions $(a_1, \dots, a_n)$ of length $n$ that have no peaks (no $i$ with $a_{i-1} < a_i$ and
