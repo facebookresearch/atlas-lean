@@ -9920,7 +9920,7 @@
   "MathlibExt/AlgebraicGeometry/EllipticCurve/DivisionPolynomialMulFormula": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Multiplication formula predicates for division polynomials"},
   "MathlibExt/AlgebraicGeometry/EllipticCurve/DualNumberDeformation": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Weierstrass curves"},
   "MathlibExt/AlgebraicGeometry/EllipticCurve/FifteenA1SelmerBound": {"to": "NumberTheory/arithmetic-geometry", "title": "Selmer bound for the elliptic curve 15a1"},
-  "MathlibExt/AlgebraicGeometry/EllipticCurve/FreyCurve": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Frey curves, modularity and level lowering"},
+  "MathlibExt/AlgebraicGeometry/EllipticCurve/FreyCurve": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Frey curves and modularity"},
   "MathlibExt/AlgebraicGeometry/EllipticCurve/GaloisRepresentation": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Galois action on torsion points"},
   "MathlibExt/AlgebraicGeometry/EllipticCurve/GenusOnePic0": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Genus-one place gate and the point class equivalence"},
   "MathlibExt/AlgebraicGeometry/EllipticCurve/GenusOnePlaceGateCentred": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Centred genus-one place gate"},
