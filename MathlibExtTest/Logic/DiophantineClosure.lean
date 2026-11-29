@@ -37,6 +37,7 @@ open MetaMathlibExt MvPolynomial
 #check @IsDiophantine.exists_proj
 #check @IsDiophantine.iff_single
 #check @isDiophantine_setOf_ne_zero
+#check @isDiophantineSet_compl_setOf_not_exists_mul_eq_one
 
 /-- The diagonal $\{(x, y) \mid x = y\} \subseteq \mathbb{Q}^2$ is a zero set. -/
 example : IsDiophantine (Int.castRingHom ℚ) {x : Fin 2 → ℚ | eval₂ (Int.castRingHom ℚ) x
@@ -82,5 +83,12 @@ example (S : Set (Fin 1 → ℤ)) (hS : IsDiophantine (RingHom.id ℤ) S) :
     ∃ (n : ℕ) (p : MvPolynomial (Fin 1 ⊕ Fin n) ℤ), ∀ x : Fin 1 → ℤ,
       x ∈ S ↔ ∃ y : Fin n → ℤ, eval₂ (RingHom.id ℤ) (Sum.elim x y) p = 0 :=
   (IsDiophantine.iff_single _ S).1 hS
+
+/-- With $J = \mathbb{Q}$ (Diophantine), the set of $x$ with an inverse in $J$ is Diophantine. -/
+example : IsDiophantineSet (RingHom.id ℚ)
+    {x : ℚ | ¬∃ y ∈ (Set.univ : Set ℚ), x * y = 1}ᶜ := by
+  refine isDiophantineSet_compl_setOf_not_exists_mul_eq_one _ ?_
+  have := isDiophantine_univ (RingHom.id ℚ) 1
+  simpa [IsDiophantineSet] using this
 
 end DiophantineClosureTest
