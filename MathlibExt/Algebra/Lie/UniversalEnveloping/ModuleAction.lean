@@ -106,7 +106,10 @@ theorem universalEnvelopingAction_map (f : M →ₗ⁅R,L⁆ N)
       f (LieModule.universalEnvelopingAction R L M a m) =
         LieModule.universalEnvelopingAction R L N a (f m) := by
     intro a
-    apply UniversalEnvelopingAlgebra.induction R L
+    refine UniversalEnvelopingAlgebra.induction R L
+      (C := fun b => ∀ m : M,
+        f (LieModule.universalEnvelopingAction R L M b m) =
+          LieModule.universalEnvelopingAction R L N b (f m)) ?_ ?_ ?_ ?_ a
     · intro r m
       rw [LieModule.universalEnvelopingAction_algebraMap,
         LieModule.universalEnvelopingAction_algebraMap]
@@ -154,7 +157,7 @@ def ofUniversalEnvelopingLinearMap :
           (algebraMap R (UniversalEnvelopingAlgebra R L) r) m) =
           LieModule.universalEnvelopingAction R L N
             (algebraMap R (UniversalEnvelopingAlgebra R L) r) (f m) at h
-        simpa only [LieModule.universalEnvelopingAction_algebraMap] using h
+        simpa only [LieModule.universalEnvelopingAction_algebraMap, RingHom.id_apply] using h
       map_lie' := by
         intro x m
         have h := f.map_smul (UniversalEnvelopingAlgebra.ι R x) m
