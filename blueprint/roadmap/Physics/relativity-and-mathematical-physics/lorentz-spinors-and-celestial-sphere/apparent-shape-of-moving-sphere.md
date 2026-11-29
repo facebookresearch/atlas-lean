@@ -8,7 +8,7 @@ Claim. For every inertial observer at $O$, whatever its velocity relative to the
 
 ## Depends on
 
-- [Lorentz transformations act on the celestial sphere by Möbius maps](celestial-sphere-mobius.md)
+None.
 
 ## Proof depends on
 
@@ -16,7 +16,7 @@ Claim. For every inertial observer at $O$, whatever its velocity relative to the
 
 ## Expansion
 
-In the rest frame $W$ is static, so a past null ray from $O$ meets $W$ exactly when its spatial projection, a straight line from $\mathbf{x}'_0$, meets the ball; the directions of such lines form a round cap of angular radius $\arcsin(R/d)$. Another observer at $O$ is related to the rest frame by a restricted Lorentz transformation, which acts on fields of view by a Möbius transformation ([celestial sphere](celestial-sphere-mobius.md)). Möbius transformations send circles to circles, so the outline stays a circle. What changes is the apparent position and angular size (aberration), and the visible surface appears rotated rather than contracted. The statement concerns an instantaneous image formed at one event, not a measurement of the sphere's shape on a hypersurface of simultaneity, where the contraction is real.
+In the rest frame $W$ is static, so a past null ray from $O$ meets $W$ exactly when its spatial projection, a straight line from $\mathbf{x}'_0$, meets the ball; the directions of such lines form a round cap of angular radius $\arcsin(R/d)$. Another observer at $O$ is related to the rest frame by a restricted Lorentz transformation, which acts on fields of view by a Möbius transformation ([celestial sphere](celestial-sphere-mobius.md)). That page uses future null directions; a past null direction $-k$ corresponds to the future direction $k$, and this antipodal identification commutes with every Lorentz transformation, so past fields of view are also acted on by Möbius maps. Möbius transformations send circles to circles, so the outline stays a circle. What changes is the apparent position and angular size (aberration), and the visible surface appears rotated rather than contracted. The statement concerns an instantaneous image formed at one event, not a measurement of the sphere's shape on a hypersurface of simultaneity, where the contraction is real.
 
 ## Sources
 

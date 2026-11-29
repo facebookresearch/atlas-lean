@@ -6,9 +6,9 @@ Setting. $(M, g)$ is a smooth time-oriented Lorentzian manifold of dimension $n 
 
 1. (Raychaudhuri) Along each geodesic of the congruence,
 
-$$
-\frac{d\theta}{d\lambda} = -\frac{\theta^2}{n-2} - \sigma_{ab}\sigma^{ab} - R_{ab} k^a k^b \le -\frac{\theta^2}{n-2}.
-$$
+    $$
+    \frac{d\theta}{d\lambda} = -\frac{\theta^2}{n-2} - \sigma_{ab}\sigma^{ab} - R_{ab} k^a k^b \le -\frac{\theta^2}{n-2}.
+    $$
 
 2. If $\theta$ is finite on $[\lambda_0, \lambda_1)$ along such a geodesic and $\theta(\lambda_0) = \theta_0 < 0$, then $\lambda_1 - \lambda_0 \le (n-2)/|\theta_0|$, and $\theta \to -\infty$ as $\lambda \to \lambda_1$ when $\lambda_1$ is the largest such parameter and the geodesic is defined at $\lambda_1$.
 
@@ -31,3 +31,4 @@ The shear term is nonnegative because $\sigma_{ab}$ is a real symmetric tensor o
 - A. Raychaudhuri, "Relativistic cosmology. I", Physical Review 98 (1955), 1123–1126. https://doi.org/10.1103/PhysRev.98.1123
 - S. W. Hawking and G. F. R. Ellis, *The Large Scale Structure of Space-Time*, Cambridge University Press, 1973, Chapter 4. https://doi.org/10.1017/CBO9780511524646
 - R. M. Wald, *General Relativity*, University of Chicago Press, 1984, Chapter 9. https://doi.org/10.7208/chicago/9780226870373.001.0001
+- E. Witten, "Light rays, singularities, and all that", Reviews of Modern Physics 92 (2020), 045004; arXiv:1901.03928v6, Section 5.4 (the null Raychaudhuri equation in $D$ dimensions and focusing). https://doi.org/10.1103/RevModPhys.92.045004

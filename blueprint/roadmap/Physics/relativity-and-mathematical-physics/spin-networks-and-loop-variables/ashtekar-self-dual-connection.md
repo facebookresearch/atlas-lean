@@ -29,3 +29,4 @@ In these variables the constraints of vacuum general relativity are the Gauss co
 - J. F. Barbero G., "Real Ashtekar variables for Lorentzian signature space-times", Physical Review D 51 (1995), 5507–5510. https://doi.org/10.1103/PhysRevD.51.5507
 - G. Immirzi, "Real and complex connections for canonical gravity", Classical and Quantum Gravity 14 (1997), L177–L181. https://doi.org/10.1088/0264-9381/14/10/002
 - C. Rovelli and L. Smolin, "Loop space representation of quantum general relativity", Nuclear Physics B 331 (1990), 80–152. https://doi.org/10.1016/0550-3213(90)90019-A
+- A. Ashtekar and J. Lewandowski, "Background independent quantum gravity: a status report", Classical and Quantum Gravity 21 (2004), R53–R152; arXiv:gr-qc/0404018v2, eqs. (2.4)–(2.6) and (2.17)–(2.21) (the Holst normalization, the connection $\Gamma + \gamma K$ and the bracket). https://doi.org/10.1088/0264-9381/21/15/R01

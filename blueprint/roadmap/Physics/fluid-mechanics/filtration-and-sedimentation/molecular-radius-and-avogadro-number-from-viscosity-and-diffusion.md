@@ -15,11 +15,16 @@ More generally, if the coefficient $\tfrac52$ in hypothesis 1 is replaced by any
 
 ## Depends on
 
-- [Effective viscosity of a dilute suspension of rigid spheres](effective-viscosity-of-a-dilute-suspension-of-spheres.md)
+None.
 
 ## Proof depends on
 
-- [Effective viscosity of a dilute suspension of rigid spheres](effective-viscosity-of-a-dilute-suspension-of-spheres.md)
+None.
+
+## Informally uses
+
+- [Effective viscosity of a dilute suspension of rigid spheres](effective-viscosity-of-a-dilute-suspension-of-spheres.md), the source of hypothesis 1.
+- [Stokes–Einstein diffusivity of a sphere](../../../Biology/biochemistry/biomaterials-and-transport/solute-transport-in-gels-and-tissue/stokes-einstein-diffusivity-of-a-sphere.md), the source of hypothesis 2.
 
 ## Expansion
 

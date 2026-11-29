@@ -28,4 +28,4 @@ Both formulas are the specialization of the Kauffman–Lins evaluations in Tempe
 ## Sources
 
 - L. H. Kauffman and S. L. Lins, *Temperley-Lieb Recoupling Theory and Invariants of 3-Manifolds*, Annals of Mathematics Studies 134, Princeton University Press, 1994. https://doi.org/10.1515/9781400882533
-- S. A. Major, "A spin network primer", American Journal of Physics 67 (1999), 972–980; arXiv:gr-qc/9905020v2. https://doi.org/10.1119/1.19175
+- S. A. Major, "A spin network primer", American Journal of Physics 67 (1999), 972–980; arXiv:gr-qc/9905020v2, Appendix A, eq. (16) (the theta evaluation) and the loop value $\Delta_n = (-1)^n (n+1)$. https://doi.org/10.1119/1.19175
