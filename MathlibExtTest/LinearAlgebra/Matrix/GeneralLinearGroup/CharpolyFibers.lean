@@ -15,6 +15,13 @@ open Matrix Matrix.GeneralLinearGroup
 #check @card_le_four_of_isCartanSubalgebra
 #check @card_le_two_mul_card_inf_of_le_normalizer
 
+-- The normalizer bound has the factor `2`.
+example {F : Type*} [Field F] [Fintype F] (hF : 2 < Fintype.card F)
+    {T : Subgroup (GL (Fin 2) F)} (hT : IsCartanSubgroup T) {G : Subgroup (GL (Fin 2) F)}
+    (hG : G ≤ Subgroup.normalizer (T : Set (GL (Fin 2) F))) :
+    Nat.card G ≤ 2 * Nat.card (G ⊓ T : Subgroup (GL (Fin 2) F)) :=
+  card_le_two_mul_card_inf_of_le_normalizer hF hT hG
+
 -- At most `2 · 3² = 18` matrices over `𝔽₃` have trace `0` and determinant `1`.
 example : (Finset.univ.filter fun M : Matrix (Fin 2) (Fin 2) (ZMod 3) =>
     M.trace = 0 ∧ M.det = 1).card ≤ 18 := by
