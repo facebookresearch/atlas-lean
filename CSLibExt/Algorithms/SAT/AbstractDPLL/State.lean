@@ -17,6 +17,9 @@ public import Mathlib.Data.Finset.Insert
 The trail stores annotated literals in chronological order, without permitting opposite
 polarities of the same variable. The clause database is a finite set of CSLib CNF clauses.
 Entailment quantifies over partial assignments with a true literal in every database clause.
+Consequences of the definitions, not stated by them: the empty clause is falsified on every
+trail; entries before the first decision have decision level zero; and an index past the end of
+the trail has the total decision count as its level.
 
 ## References
 
@@ -118,7 +121,7 @@ theorem entries_push (trail : Trail) (literal : Nat × Bool) (decision : Bool)
     (trail.push literal decision hfree).entries = trail.entries ++ [(literal, decision)] := rfl
 
 /-- **Falsified clause.** Every literal of the clause has its complement on the trail,
-regardless of the decision annotation. The empty clause is false on every trail. -/
+regardless of the decision annotation. -/
 def Falsifies (trail : Trail) (clause : CNFClause) : Prop :=
   ∀ literal ∈ clause, (literal.1, !literal.2) ∈ trail.entries.map Prod.fst
 
@@ -137,8 +140,7 @@ theorem falsifies_iff {trail : Trail} {clause : CNFClause} :
     exact ⟨_, he, rfl⟩
 
 /-- **Decision level at an index.** At zero-based index `i`, count the decisions in the prefix
-through `i`, including the entry at `i` if it is a decision. Entries before the first decision
-are at level zero. An index past the end gives the total decision count. -/
+through `i`, including the entry at `i` if it is a decision. -/
 def decisionLevelAt (trail : Trail) (i : Nat) : Nat :=
   (trail.entries.take (i + 1)).countP Prod.snd
 
