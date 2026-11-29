@@ -40,8 +40,7 @@ namespace Matrix
 real square matrices indexed by the same finite type, with $0 \le A \le B$ entrywise. Then
 $A^k \le B^k$ entrywise for every natural $k$, including $k=0$, and $\rho(A) \le \rho(B)$.
 The radii are those of the complexified matrices, taken in $[0,+\infty]$ with empty supremum
-$0$. The empty index type is allowed: the entrywise comparisons are vacuous and both radii are
-$0$.
+$0$. No nonempty-index assumption is needed.
 
 See Yousef Saad, *Iterative Methods for Sparse Linear Systems*, 2nd ed., §1.10,
 Corollary 1.27 and Theorem 1.28. -/
