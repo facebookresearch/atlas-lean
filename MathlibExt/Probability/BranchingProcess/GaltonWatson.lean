@@ -379,10 +379,10 @@ private lemma convPow_dirac_one (k : ℕ) :
   | zero => rfl
   | succ k ih => rw [Measure.convPow_succ, ih, Measure.conv_dirac, Measure.map_dirac]
 
-/-- **Branching property at the root.** The generation `n + 1` of a Galton–Watson process
-started from one individual consists of the generation-`n` descendants of the root's `ξ ∼ ν`
-children, which are independent copies of `Z_n`: `law ν (n + 1)` is the `ν`-mixture of the
-convolution powers of `law ν n`. -/
+/-- **Branching property at the root.** `law ν (n + 1)` is the `ν`-mixture of the convolution
+powers of `law ν n`. In a Galton–Watson tree, generation `n + 1` consists of the generation-`n`
+descendants of the root's `ξ ∼ ν` children, independent copies of `Z_n`; `law` describes the
+process only through its generation laws, and the theorem states the identity of laws. -/
 theorem law_succ_eq_bind_convPow (ν : Measure ℕ) [IsProbabilityMeasure ν] (n : ℕ) :
     law ν (n + 1) = ν.bind (Measure.convPow (law ν n)) := by
   have hm : ∀ ρ : Measure ℕ, Measurable (Measure.convPow ρ) := fun _ => measurable_from_nat

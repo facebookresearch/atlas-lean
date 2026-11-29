@@ -35,8 +35,8 @@ the concatenation of the children's lists, each with its first entry `T` replace
 
 ## Main definitions
 
-* `concatPow g d k`: the law of `L₁' ++ ⋯ ++ L_k'` for independent `L₁, …, L_k` with law `g`,
-  where `L'` is `L` with its first entry replaced by `d`.
+* `concatPow g d k`: by construction, the law of `L₁' ++ ⋯ ++ L_k'` for independent `L₁, …, L_k`
+  with law `g`, where `L'` is `L` with its first entry replaced by `d`.
 * `genealogy ν keep T`: the law of the genealogy of the kept tips of generation `T`.
 
 ## Main results
@@ -61,8 +61,10 @@ open scoped ENNReal
 
 namespace MathlibExt.Probability.GaltonWatson
 
-/-- `concatPow g d k` is the law of `L₁' ++ ⋯ ++ L_k'`, where `L₁, …, L_k` are independent with
-law `g` and `L'` is `L` with its first entry (if any) replaced by `d`. -/
+/-- `concatPow g d k` is built by `k` iterated `PMF.bind`s to be the law of `L₁' ++ ⋯ ++ L_k'`,
+where `L₁, …, L_k` are independent with law `g` and `L'` is `L` with its first entry (if any)
+replaced by `d`. No theorem here states this reading for random variables on a probability
+space. -/
 noncomputable def concatPow (g : PMF (List ℕ)) (d : ℕ) : ℕ → PMF (List ℕ)
   | 0 => PMF.pure []
   | k + 1 => g.bind fun a => (concatPow g d k).map fun b => a.modifyHead (fun _ => d) ++ b
@@ -75,7 +77,9 @@ list `[T, H₁, …, H_{K-1}]`, where `K` is the number of kept tips, read from 
 the `i`-th kept tip. At depth `0` the root is the only tip. At depth `T + 1` the root has `k`
 children with probability `ν k`, each the root of an independent tree of depth `T`, and the list is
 the concatenation of their lists, each with its first entry replaced by `T + 1`: consecutive kept
-tips in different children's trees coalesce at the root. -/
+tips in different children's trees coalesce at the root. The law is defined by this recursion; no
+space of planar trees is constructed, so its reading as the law of the genealogy of a random tree
+is the model, not a theorem. -/
 noncomputable def genealogy (ν : PMF ℕ) (keep : PMF Bool) : ℕ → PMF (List ℕ)
   | 0 => keep.map fun b => if b then [0] else []
   | T + 1 => ν.bind (concatPow (genealogy ν keep T) (T + 1))
