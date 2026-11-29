@@ -117,14 +117,14 @@ private theorem input_mem (v : Fin 3) : Id.input v ∈ catalog := by
   fin_cases v <;> decide
 
 private theorem input_unrestricted (v : Fin 3) (addr : List Nat) :
-    Tiles catalog tile returnsValue false addr (input v) (some addr) [.load v (some addr)] 1 :=
-  Tiles.cover (tile := tile) (input_mem v) rfl (input_match v) (input_sorted v) (by simp)
+    StructuralTiles catalog tile returnsValue false addr (input v) (some addr) [.load v (some addr)] 1 :=
+  StructuralTiles.cover (tile := tile) (input_mem v) rfl (input_match v) (input_sorted v) (by simp)
     Fin.elim0 Fin.elim0 (fun i ↦ i.elim0)
 
 private theorem product_unrestricted :
-    Tiles catalog tile returnsValue false [0] product (some [0])
+    StructuralTiles catalog tile returnsValue false [0] product (some [0])
       [.load 0 (some [0, 0]), .load 1 (some [0, 1]), .mul (some [0]) [ [0, 0], [0, 1] ] ] 4 :=
-  Tiles.cover (catalog := catalog) (tile := tile) (id := .mul) (by decide) rfl product_match
+  StructuralTiles.cover (catalog := catalog) (tile := tile) (id := .mul) (by decide) rfl product_match
     product_sorted (by simp) ![[.load 0 (some [0, 0])], [.load 1 (some [0, 1])] ] ![1, 1] (by
       intro i
       fin_cases i
@@ -133,10 +133,10 @@ private theorem product_unrestricted :
 
 -- Primitive tiling, even though the catalog also admits a larger root match.
 -- The three loads cost 1 each, MUL costs 2, and ADD costs 3.
-example : Tiles catalog tile returnsValue false [] tree (some [])
+example : StructuralTiles catalog tile returnsValue false [] tree (some [])
     [.load 0 (some [0, 0]), .load 1 (some [0, 1]), .mul (some [0]) [ [0, 0], [0, 1] ],
       .load 2 (some [1]), .add (some []) [ [0], [1] ] ] 8 :=
-  Tiles.cover (catalog := catalog) (tile := tile) (id := .add) (by decide) rfl
+  StructuralTiles.cover (catalog := catalog) (tile := tile) (id := .add) (by decide) rfl
     (add_match product (input 2)) tree_sorted (by simp)
     ![[.load 0 (some [0, 0]), .load 1 (some [0, 1]), .mul (some [0]) [ [0, 0], [0, 1] ] ],
       [.load 2 (some [1])] ] ![4, 1] (by
@@ -146,17 +146,17 @@ example : Tiles catalog tile returnsValue false [] tree (some [])
       · exact input_unrestricted 2 [1])
 
 private theorem input_greedy (v : Fin 3) (addr : List Nat) :
-    Tiles catalog tile returnsValue true addr (input v) (some addr) [.load v (some addr)] 1 :=
-  Tiles.cover (tile := tile) (input_mem v) rfl (input_match v) (input_sorted v) (by
+    StructuralTiles catalog tile returnsValue true addr (input v) (some addr) [.load v (some addr)] 1 :=
+  StructuralTiles.cover (tile := tile) (input_mem v) rfl (input_match v) (input_sorted v) (by
     intro _ other _ _ _ _ _ _ _ _ he hm
     cases other <;> cases he <;> first | exact Nat.le_refl 1 | cases hm)
     Fin.elim0 Fin.elim0 (fun i ↦ i.elim0)
 
 -- Greedy chooses the wider tile with priority 2. Its total cost is 3 + 9 = 12, not 8.
-example : Tiles catalog tile returnsValue true [] tree (some [])
+example : StructuralTiles catalog tile returnsValue true [] tree (some [])
     [.load 0 (some [0]), .load 1 (some [1]), .load 2 (some [2]),
       .fused (some []) [ [0], [1], [2] ] ] 12 :=
-  Tiles.cover (catalog := catalog) (tile := tile) (id := .fused) (by decide) rfl fused_match
+  StructuralTiles.cover (catalog := catalog) (tile := tile) (id := .fused) (by decide) rfl fused_match
     tree_sorted (by
       intro _ other _ _ _ _ _ _ _ _ he _
       cases other <;> cases he <;> decide)
@@ -170,7 +170,7 @@ example : Tiles catalog tile returnsValue true [] tree (some [])
 -- The primitive cost cannot be achieved greedily: the matching fused tile has higher
 -- priority than every other entry, and costs 9 before counting any holes.
 example {result : Option (List Nat)} {code : List Instr} :
-    ¬ Tiles catalog tile returnsValue true [] tree result code 8 := by
+    ¬ StructuralTiles catalog tile returnsValue true [] tree result code 8 := by
   intro h
   generalize hc : (8 : Nat) = cost at h
   cases h
@@ -181,14 +181,14 @@ example {result : Option (List Nat)} {code : List Instr} :
   exact (by decide : ¬ 9 ≤ 8) (hc.symm ▸ hle)
 
 -- A statement takes the value from its one hole but returns no temporary.
-example : Tiles catalog tile returnsValue false [] writeTree none
+example : StructuralTiles catalog tile returnsValue false [] writeTree none
     [.load 0 (some [0]), .write [ [0] ] ] 5 := by
   have hm : Matches ir (.func Op.write (fun _ ↦ .var ())) writeTree [input 0] :=
     Matches.func Op.write ![[input 0] ] (by
       intro i
       fin_cases i
       exact Matches.hole (input 0))
-  exact Tiles.cover (catalog := catalog) (tile := tile) (id := .write) (by decide) rfl hm
+  exact StructuralTiles.cover (catalog := catalog) (tile := tile) (id := .write) (by decide) rfl hm
     write_sorted (by simp) ![[.load 0 (some [0])] ] ![1] (by
       intro i
       fin_cases i
@@ -207,14 +207,14 @@ private theorem statement_operand_not_sorted {value : Bool} :
   cases hwrite
 
 example {greedy : Bool} {addr : List Nat} {result : Option (List Nat)} {code : List Instr}
-    {cost : Nat} : ¬ Tiles catalog tile returnsValue greedy addr statementOperand result code cost := by
+    {cost : Nat} : ¬ StructuralTiles catalog tile returnsValue greedy addr statementOperand result code cost := by
   intro h
   cases h
   exact statement_operand_not_sorted (by assumption)
 
 -- Keeping only ADD supplies no match for a nullary input and is not complete.
 example {result : Option (List Nat)} {code : List Instr} {cost : Nat} :
-    ¬ Tiles ({.add} : Finset Id) tile returnsValue false [] (input 0) result code cost := by
+    ¬ StructuralTiles ({.add} : Finset Id) tile returnsValue false [] (input 0) result code cost := by
   intro h
   cases h
   rename_i id _ _ _ _ _ _ _ mem he _ _ _ hm _ _
@@ -225,9 +225,9 @@ example {result : Option (List Nat)} {code : List Instr} {cost : Nat} :
 
 -- Client of the completeness theorem: every operator in this small IR has its one-node tile.
 example {t : ir.Term Empty} {value : Bool} (sorted : WellSorted returnsValue t value) :
-    ∃ code cost, Tiles catalog tile returnsValue false [] t
+    ∃ code cost, StructuralTiles catalog tile returnsValue false [] t
       (if value then some [] else none) code cost := by
-  refine Tiles.of_primitive_tiles ?_ sorted []
+  refine StructuralTiles.of_primitive_tiles ?_ sorted []
   intro n op
   change Op n at op
   cases op with
@@ -235,5 +235,109 @@ example {t : ir.Term Empty} {value : Bool} (sorted : WellSorted returnsValue t v
   | mul => exact ⟨.mul, by decide, _, _, _, rfl⟩
   | add => exact ⟨.add, by decide, _, _, _, rfl⟩
   | write => exact ⟨.write, by decide, _, _, _, rfl⟩
+
+-- The toy semantics below interprets just literals and WRITE. Source state is an output cell.
+private def testValue : ir.Term Empty → Nat → Nat
+  | .func op _, _ => match op with
+    | .input v => v.val
+    | _ => 0
+  | .var v, _ => nomatch v
+
+private def testEffect : ir.Term Empty → Nat → Nat
+  | .func op args, s => match op with
+    | .write => testValue (args 0) s
+    | _ => s
+  | .var v, _ => nomatch v
+
+private def testStep (cfg : Nat × (List Nat → Nat)) : Instr → Nat × (List Nat → Nat)
+  | .load v (some dst) => (cfg.1, fun t ↦ if t = dst then v.val else cfg.2 t)
+  | .write (src :: _) => (cfg.2 src, cfg.2)
+  | _ => cfg
+
+private theorem load_valid (v : Fin 3) :
+    Tile.Valid returnsValue testValue testEffect testStep (tile (.input v)) := by
+  apply Tile.Valid.intro (L := ir) (op := Op.input v)
+  intro tree holes matched _ addr s reg _
+  cases matched
+  refine ⟨⟨rfl, ?_⟩, ?_⟩
+  · simp [testStep, testValue, returnsValue]
+  · intro t houtside
+    have hne : t ≠ addr := fun h ↦ houtside (h ▸ List.prefix_rfl)
+    simp [testStep, returnsValue, hne]
+
+private theorem hole_outputs {t : ir.Term Empty} {holes : List (ir.Term Empty)}
+    (m : Matches ir (.var ()) t holes) : holes = [t] := by
+  cases m
+  rfl
+
+private theorem write_valid : Tile.Valid returnsValue testValue testEffect testStep (tile .write) := by
+  apply Tile.Valid.intro (L := ir) (op := Op.write)
+  intro tree holes matched _ addr s reg ready
+  cases matched
+  rename_i args groups children ready
+  have same : groups = fun _ ↦ [args 0] := by
+    funext i
+    fin_cases i
+    exact hole_outputs (children 0)
+  subst groups
+  exact ⟨ready ⟨0, Nat.zero_lt_succ 0⟩, fun _ _ ↦ rfl⟩
+
+private def semanticCatalog : Finset Id := {.input 0, .input 1, .write}
+
+private theorem demo_valid (id : Id) (h : id ∈ semanticCatalog) :
+    Tile.Valid returnsValue testValue testEffect testStep (tile id) := by
+  simp only [semanticCatalog, Finset.mem_insert, Finset.mem_singleton] at h
+  rcases h with h | h | h
+  · rw [h]; exact load_valid 0
+  · rw [h]; exact load_valid 1
+  · rw [h]; exact write_valid
+
+-- The real literal tile writes 1 into a destination that initially holds 0.
+example : Tiles semanticCatalog tile returnsValue testValue testEffect testStep false [] (input 1)
+    (some []) [.load 1 (some [])] 1 := by
+  apply Tiles.intro demo_valid
+  exact StructuralTiles.cover (catalog := semanticCatalog) (tile := tile) (id := .input 1)
+    (by decide) rfl (input_match 1) (input_sorted 1) (by simp) Fin.elim0 Fin.elim0 (fun i ↦ i.elim0)
+
+example : ([Instr.load 1 (some [])].foldl testStep (7, fun _ ↦ 0)).2 [] = 1 := rfl
+
+-- WRITE reads the hole temporary to update the output cell and returns no value.
+example : Tiles semanticCatalog tile returnsValue testValue testEffect testStep false [] writeTree
+    none [.load 0 (some [0]), .write [ [0] ] ] 5 := by
+  have hm : Matches ir (.func Op.write (fun _ ↦ .var ())) writeTree [input 0] :=
+    Matches.func Op.write ![[input 0] ] (by
+      intro i
+      fin_cases i
+      exact Matches.hole (input 0))
+  apply Tiles.intro demo_valid
+  refine StructuralTiles.cover (catalog := semanticCatalog) (tile := tile) (id := .write)
+    (by decide) rfl hm write_sorted (by simp) ![[.load 0 (some [0])] ] ![1] ?_
+  intro i
+  fin_cases i
+  exact StructuralTiles.cover (catalog := semanticCatalog) (tile := tile) (id := .input 0)
+    (by decide) rfl (input_match 0) (input_sorted 0) (by simp) Fin.elim0 Fin.elim0 (fun i ↦ i.elim0)
+
+example : ([Instr.load 0 (some [0]), .write [ [0] ] ].foldl testStep (7, fun _ ↦ 5)).1 = 0 := rfl
+
+private def emptyTile (_ : Unit) : Tile ir Instr :=
+  .mk (Op.input 1) (fun _ ↦ .var ()) 1 1 (fun _ _ ↦ [])
+
+-- The invalid literal has a structural cover but no semantic tiling, including with other code.
+example : StructuralTiles ({()} : Finset Unit) emptyTile returnsValue false [] (input 1)
+    (some []) [] 1 :=
+  StructuralTiles.cover (catalog := {()}) (tile := emptyTile) (id := ()) (by decide) rfl
+    (input_match 1) (input_sorted 1) (by simp) Fin.elim0 Fin.elim0 (fun i ↦ i.elim0)
+
+example {result : Option (List Nat)} {code : List Instr} {cost : Nat} :
+    ¬ Tiles ({()} : Finset Unit) emptyTile returnsValue testValue testEffect testStep false
+      [] (input 1) result code cost := by
+  intro tiled
+  cases tiled with
+  | intro valid _ =>
+    have hv := valid () (by decide)
+    cases hv with
+    | intro correct =>
+      have hr := correct (input_match 1) (input_sorted 1) [] 0 (fun _ ↦ 0) (fun i ↦ i.elim0)
+      exact Nat.zero_ne_one hr.1.2
 
 end Cslib.InstructionSelection
