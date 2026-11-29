@@ -24,7 +24,8 @@ resulting clade. Only the tree topology enters.
 conditions on the first pair, not on independence of nested clades. A fixed set of `m` current
 reference blocks can be the eventual partner after an internal or an external reference merger,
 or immediately if it consists of one block. Summing the resulting weights for all sets with
-`u` descendants gives the law. The endpoint also follows from the single-clade probability (1).
+`u` descendants gives the law. The probability that all references form a clade, computed
+from (1), has the same value as the endpoint mass in (2).
 This is the topology law of random joining; no demographic time-change result is needed.
 
 Source: Y. Si, B. Vanderwerff and S. Zöllner, *Why are rare variants hard to impute?*,
@@ -39,9 +40,9 @@ open scoped Topology
 
 namespace Domains.Biology.PopulationGenetics.Coalescent.ClosestReferenceHaplotypes
 
-/-- The finite mass in Si et al., (2), with `n` reference leaves. It vanishes outside
-`1 ≤ u ≤ n`; the formula at the upper endpoint is different from the interior formula.
-The empty panel has no closest reference and is assigned zero mass everywhere. -/
+/-- For `n` reference leaves the mass at count `u` in Si et al., (2), is `4 / (u(u+1)(u+2))`
+for `1 ≤ u < n` and `2 / (n(n+1))` for `u = n ≥ 1`. All other counts have mass zero;
+in particular, the empty panel is assigned zero mass everywhere. -/
 noncomputable def mass (n u : ℕ) : ℝ :=
   if u = 0 then 0 else if u < n then 4 / (u * (u + 1) * (u + 2) : ℝ)
   else if u = n then 2 / (u * (u + 1) : ℝ) else 0
@@ -63,7 +64,7 @@ private lemma sum_interior (n : ℕ) (hn : 1 ≤ n) :
     field_simp
     ring
 
-/-- The finite masses sum to one for every nonempty reference panel. -/
+/-- For `n ≥ 1` reference leaves, the masses `mass n u` sum to one over `1 ≤ u ≤ n`. -/
 theorem sum_mass {n : ℕ} (hn : 1 ≤ n) : ∑ u ∈ Icc 1 n, mass n u = 1 := by
   rw [← insert_right_Ico hn, sum_insert (by simp)]
   have hi : ∀ u ∈ Ico 1 n, mass n u = 4 / (u * (u + 1) * (u + 2) : ℝ) := by
@@ -83,7 +84,8 @@ private lemma firstMoment_interior (n : ℕ) (hn : 1 ≤ n) :
     field_simp
     ring
 
-/-- The first moment of the finite distribution, Si et al., (3). -/
+/-- For `n ≥ 1` references, the sum of `u * mass n u` over `1 ≤ u ≤ n` is `2n/(n+1)`,
+the first moment in Si et al., (3). -/
 theorem sum_mul_mass {n : ℕ} (hn : 1 ≤ n) :
     ∑ u ∈ Icc 1 n, (u : ℝ) * mass n u = 2 * n / (n + 1 : ℝ) := by
   rw [← insert_right_Ico hn, sum_insert (by simp)]
@@ -99,7 +101,7 @@ theorem sum_mul_mass {n : ℕ} (hn : 1 ≤ n) :
   field_simp
   ring
 
-/-- The mean number of templates for the finite mass function tends to two. -/
+/-- The sum of `u * mass n u` over `1 ≤ u ≤ n` tends to two as `n` tends to infinity. -/
 theorem tendsto_firstMoment : Tendsto (fun n : ℕ => ∑ u ∈ Icc 1 n, (u : ℝ) * mass n u)
     atTop (𝓝 2) := by
   have h := tendsto_const_nhds (x := (2 : ℝ)) |>.sub
@@ -114,8 +116,9 @@ theorem tendsto_firstMoment : Tendsto (fun n : ℕ => ∑ u ∈ Icc 1 n, (u : �
 open MathlibExt.Biology.PopulationGenetics.Coalescent
 open MathlibExt.Biology.PopulationGenetics.MultispeciesCoalescent
 
-/-- Probability that `S` forms a clade before meeting an outsider, in the factorial form
-of Si et al., (1). The full sample is always a clade and is excluded from this formula. -/
+/-- For a fixed set `S` of `k` among `m` labeled leaves with `1 ≤ k < m`, the probability
+under random joining that `S` forms a clade is `2 (k−1)! (m−k)! / ((k+1) (m−1)!)`
+(Si et al., (1)). -/
 theorem randomJoining_clade_factorials {m k : ℕ} (S : Finset (Fin m)) (hS : S.card = k)
     (hk : 1 ≤ k) (hkm : k < m) :
     (randomJoining m).real {h | IsClade h S} =
@@ -133,9 +136,8 @@ theorem randomJoining_clade_factorials {m k : ℕ} (S : Finset (Fin m)) (hS : S.
   field_simp
   linear_combination -hf
 
-/-- The whole panel is the target's sister clade just when all reference leaves form a
-clade. Its probability under the ranked-history law is the endpoint of (2), even for `n = 1`.
-The target can be any of the `n + 1` labeled leaves. -/
+/-- For `n ≥ 1` and any target among `n + 1` labeled leaves, the probability under random
+joining that the other `n` leaves form a clade is `mass n n`, the endpoint in Si et al., (2). -/
 theorem randomJoining_all_references {n : ℕ} (hn : 1 ≤ n) (target : Fin (n + 1)) :
     (randomJoining (n + 1)).real {h | IsClade h (univ.erase target)} = mass n n := by
   have hc : (univ.erase target).card = n := by simp
@@ -145,11 +147,12 @@ theorem randomJoining_all_references {n : ℕ} (hn : 1 ≤ n) (target : Fin (n +
   field_simp
 
 open SiteFrequencySpectrum in
-/-- Probability that the target first joins a reference block of size `u`. With `k+1`
-reference blocks `b` and one still-singleton target, each of the `choose (k+2) 2` pairs
-is equally likely. Exactly `b.count u` pairs give an immediate hit; reference-reference
-pairs merge their two blocks and continue. The starting state for `n` references is
-`firstJoinProb n (List.replicate n 1) u`. No waiting times or allele states enter. -/
+/-- Let `b` list the positive descendant counts of the current reference blocks. When the
+target is still a singleton and `b.length = r` with `r ≥ 1`, `firstJoinProb r b u` is the
+probability under uniform pair joining that the target's first partner has `u` reference leaves.
+Of the `(r + 1).choose 2` possible pairs, `b.count u` give an immediate hit; a pair of reference
+blocks merges and the recursion continues. The recursion is defined for arbitrary lists and
+returns zero when `r = 0`. -/
 noncomputable def firstJoinProb : ℕ → List ℕ → ℕ → ℝ
   | 0, _, _ => 0
   | k + 1, b, u =>
@@ -298,8 +301,9 @@ private lemma partnerStat_singletons (n u : ℕ) :
   · have hnu : n < u := by simpa using hu
     simp [mass, hnu.asymm, hnu.ne']
 
-/-- Starting with singleton references, uniform pair joining gives exactly (2) at every
-count, including the exceptional endpoint and the off-support zeros. -/
+/-- For every `n` and `u`, the recursion started with `n` singleton references equals
+`mass n u`. For `n ≥ 1` this gives (2), including the endpoint and off-support zeros; for
+`n = 0` both sides are zero by definition. -/
 theorem firstJoinProb_singletons (n u : ℕ) :
     firstJoinProb n (List.replicate n 1) u = mass n u := by
   rw [firstJoinProb_eq_stat n _ (List.length_replicate ..)]
@@ -435,9 +439,9 @@ private lemma integral_firstPartner (n : ℕ) (b : List ℕ) (hb : b.length = n)
         Multiset.coe_eq_coe.mpr perm]
 
 open MeasureTheory in
-/-- **Law of the number of most closely related references** (Si et al., (2)). On a random
-ranked history of the `n + 1` sampled leaves, the first partner of leaf zero has `u`
-reference descendants with probability `mass n u`. -/
+/-- **Law of the number of most closely related references** (Si et al., (2)). For `n ≥ 1`
+reference leaves and target leaf zero, the probability under random joining that the target's
+first partner has exactly `u` reference descendants is `mass n u`, for every natural `u`. -/
 theorem randomJoining_closestCount {n : ℕ} (hn : 1 ≤ n) (u : ℕ) :
     (randomJoining (n + 1)).real {h | closestCount n h = u} = mass n u := by
   rw [← integral_indicator_one (.of_discrete)]
@@ -446,7 +450,8 @@ theorem randomJoining_closestCount {n : ℕ} (hn : 1 ≤ n) (u : ℕ) :
       (firstJoinProb_singletons n u)
 
 open MeasureTheory in
-/-- **Expected number of closest references** in the random-joining genealogy, Si et al., (3). -/
+/-- With `n ≥ 1` reference leaves and leaf zero as target, the expected number of closest
+references under random joining is `2n/(n+1)` (Si et al., (3)). -/
 theorem integral_closestCount {n : ℕ} (hn : 1 ≤ n) :
     (∫ h, (closestCount n h : ℝ) ∂randomJoining (n + 1)) = 2 * n / (n + 1 : ℝ) := by
   classical
