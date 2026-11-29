@@ -66,22 +66,20 @@ example (m : ℤ) : (m : ℚ) ∈ reducedTraceSet ℚ 2 3 + reducedTraceSet ℚ 
   exact ⟨Rat.intCast_mem_integralAtPrimes _ m, fun h => absurd h.1 (by norm_num)⟩
 
 /-- Koenigsmann's $\mathbb{Z}_{(\infty)}$. -/
-example : Rat.integralAtPlace ⊤ = Set.Icc (-4) 4 := rfl
+example : Rat.koenigsmannIntegralAtPlace ⊤ = Set.Icc (-4) 4 := by simp
 
 /-- The form over the places of $\Delta_{a,b}$. -/
 example : reducedTraceSet ℚ (-1) (-1) + reducedTraceSet ℚ (-1) (-1) =
-    ⋂ v ∈ Rat.quaternionNonsplitPlaces (-1) (-1), Rat.integralAtPlace v :=
+    ⋂ v ∈ Rat.quaternionNonsplitPlaces (-1) (-1), Rat.koenigsmannIntegralAtPlace v :=
   Rat.reducedTraceSet_add_reducedTraceSet_eq_iInter (by norm_num) (by norm_num)
 
 #check @Rat.reducedTraceSet_subset
 #check @Rat.reducedTraceSet_add_reducedTraceSet_subset
 #check @Rat.mem_reducedTraceSet_of_not_isSquare
-#check @Rat.not_isSquare_of_norm_eq_zpow
-#check @Rat.not_isSquare_sq_sub_four_of_toZModPow
 #check @Rat.exists_forall_norm_sub_lt_mem_reducedTraceSet
 #check @Rat.subset_reducedTraceSet_add_reducedTraceSet
 #check @Rat.reducedTraceSet_add_reducedTraceSet
-#check @Rat.integralAtPlace
+#check @Rat.koenigsmannIntegralAtPlace
 #check @Rat.reducedTraceSet_add_reducedTraceSet_eq_iInter
 
 end QuaternionicSemilocalRingsTest

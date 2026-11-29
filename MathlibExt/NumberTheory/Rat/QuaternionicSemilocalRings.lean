@@ -16,14 +16,16 @@ public import MathlibExt.FieldTheory.Finite.SumsOfTwoTracesLargeFields
 public import MathlibExt.NumberTheory.Rat.LocalGlobal
 
 /-!
-# Koenigsmann's Proposition 6: $S_{a,b} + S_{a,b}$ is a semilocal ring
+# Koenigsmann's Proposition 6: $S_{a,b} + S_{a,b}$ as an intersection over $\Delta_{a,b}$
 
 For $a, b \in \mathbb{Q}^\times$ let $S_{a,b}$ = `QuaternionAlgebra.reducedTraceSet ℚ a b` be the
 set of reduced traces of the elements of reduced norm $1$ of the quaternion algebra $H_{a,b}$, and
 $T_{a,b} = S_{a,b} + S_{a,b}$. J. Koenigsmann's Proposition 6 states
 $T_{a,b} = \bigcap_{p \in \Delta_{a,b}} \mathbb{Z}_{(p)}$, where $\Delta_{a,b}$ is the set of
 places (primes and $\infty$) at which $H_{a,b}$ does not split and
-$\mathbb{Z}_{(\infty)} = [-4, 4] \cap \mathbb{Q}$.
+$\mathbb{Z}_{(\infty)} = [-4, 4] \cap \mathbb{Q}$, Koenigsmann's notation for an interval, which
+is not a ring. When $\infty \notin \Delta_{a,b}$, $T_{a,b}$ is the semilocal ring
+$\bigcap_{p \in \Delta_{a,b}} \mathbb{Z}_{(p)}$ of $\mathbb{Q}$.
 
 The main results:
 
@@ -31,7 +33,7 @@ The main results:
   `Rat.integralAtPrimes (Rat.quaternionRamifiedPrimes a b)` (the primes of $\Delta_{a,b}$),
   intersected with $[-4, 4]$ when $a < 0$ and $b < 0$, which is when $\infty \in \Delta_{a,b}$;
 * `Rat.reducedTraceSet_add_reducedTraceSet_eq_iInter`: the same as an intersection over
-  `Rat.quaternionNonsplitPlaces a b` of the sets `Rat.integralAtPlace v`.
+  `Rat.quaternionNonsplitPlaces a b` of the sets `Rat.koenigsmannIntegralAtPlace v`.
 
 The steps:
 
@@ -62,7 +64,8 @@ open QuaternionAlgebra
 
 variable {a b : ℚ}
 
-/-- **$S_{a,b}$ lies in the semilocal ring.** Let $a, b \in \mathbb{Q}^\times$. Every
+/-- **$S_{a,b}$ lies in $\mathbb{Z}_{(p)}$ for $p \in \Delta_{a,b}$, and in $[-2, 2]$ when
+$\infty \in \Delta_{a,b}$.** Let $a, b \in \mathbb{Q}^\times$. Every
 $s \in S_{a,b}$ satisfies $|s|_p \le 1$ for every prime $p \in \Delta_{a,b}$, and
 $s \in [-2, 2]$ when $a < 0$ and $b < 0$, that is, when $\infty \in \Delta_{a,b}$
 (`Rat.top_mem_quaternionNonsplitPlaces_iff`).
@@ -154,7 +157,7 @@ Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 1
 read in the preprint arXiv:1011.3424v2 [math.NT] (13 Nov 2013), proof of Proposition 6, p. 6, the
 "easy direct calculation" behind $(\pm 2 + p\mathbb{Z}_p) \setminus (\pm 2 + p^2 \mathbb{Z}_p)
 \subseteq S_{a,b}(\mathbb{Q}_p)$: there $s^2 - 4$ has valuation $1$. -/
-theorem not_isSquare_of_norm_eq_zpow {x : ℚ_[p]} {m : ℤ} (hm : Odd m)
+private theorem not_isSquare_of_norm_eq_zpow {x : ℚ_[p]} {m : ℤ} (hm : Odd m)
     (h : ‖x‖ = (p : ℝ) ^ (-m)) : ¬IsSquare x := by
   rintro ⟨r, rfl⟩
   have hp1 : (1 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).one_lt
@@ -176,7 +179,7 @@ Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 1
 read in the preprint arXiv:1011.3424v2 [math.NT] (13 Nov 2013), proof of Proposition 6, p. 6, the
 inclusions $V_p \subseteq S_{a,b}(\mathbb{Q}_p)$ on residue classes: for
 $\varphi_p(s) \in U_p$ the residue of $s^2 - 4$ is a non-square in $\mathbb{F}_p$. -/
-theorem not_isSquare_sq_sub_four_of_toZModPow {u : ℤ_[p]} (k : ℕ)
+private theorem not_isSquare_sq_sub_four_of_toZModPow {u : ℤ_[p]} (k : ℕ)
     (h : ∀ r : ZMod (p ^ k), r * r ≠ PadicInt.toZModPow k u ^ 2 - 4) :
     ¬IsSquare ((u : ℚ_[p]) ^ 2 - 4) := by
   rintro ⟨r, hr⟩
@@ -534,22 +537,32 @@ theorem reducedTraceSet_add_reducedTraceSet (ha : a ≠ 0) (hb : b ≠ 0) :
   (reducedTraceSet_add_reducedTraceSet_subset ha hb).antisymm
     (subset_reducedTraceSet_add_reducedTraceSet ha hb)
 
-/-- **Koenigsmann's local rings $\mathbb{Z}_{(p)}$, including $p = \infty$.** For a place $v$ of
-$\mathbb{Q}$, modelled as `WithTop Nat.Primes` with `⊤` the infinite place as in
-`Rat.quaternionNonsplitPlaces`: for a prime $p$, the rationals $t$ with $|t|_p \le 1$, that is,
-$\mathbb{Z}_{(p)}$; for $\infty$, the rationals in $[-4, 4]$.
+/-- **Koenigsmann's sets $\mathbb{Z}_{(v)}$.** For a place $v$ of $\mathbb{Q}$, modelled as
+`WithTop Nat.Primes` with `⊤` the infinite place as in `Rat.quaternionNonsplitPlaces`: for a prime
+$p$, the local ring $\mathbb{Z}_{(p)}$ of the rationals $t$ with $|t|_p \le 1$; for $\infty$, the
+interval $[-4, 4] \cap \mathbb{Q}$, which is not a ring.
 
 Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93,
 read in the preprint arXiv:1011.3424v2 [math.NT] (13 Nov 2013), Proposition 6, p. 5: "where
 $\mathbb{Z}_{(\infty)} := \{x \in \mathbb{Q} \mid -4 \le x \le 4\}$". -/
-def integralAtPlace (v : WithTop Nat.Primes) : Set ℚ :=
+def koenigsmannIntegralAtPlace (v : WithTop Nat.Primes) : Set ℚ :=
   WithTop.recTopCoe (Set.Icc (-4) 4) (fun q => {t : ℚ | padicNorm (q : ℕ) t ≤ 1}) v
+
+-- At the infinite place, Koenigsmann's set is the interval `[-4, 4]`.
+@[simp]
+theorem koenigsmannIntegralAtPlace_top : koenigsmannIntegralAtPlace ⊤ = Set.Icc (-4) 4 := rfl
+
+-- At a prime `q`, Koenigsmann's set is `ℤ_(q)`, the rationals of `q`-adic norm at most one.
+@[simp]
+theorem koenigsmannIntegralAtPlace_coe (q : Nat.Primes) :
+    koenigsmannIntegralAtPlace (q : WithTop Nat.Primes) = {t : ℚ | padicNorm (q : ℕ) t ≤ 1} :=
+  rfl
 
 /-- **Koenigsmann's Proposition 6, over the places of $\Delta_{a,b}$.** For
 $a, b \in \mathbb{Q}^\times$,
 $S_{a,b} + S_{a,b} = \bigcap_{v \in \Delta_{a,b}} \mathbb{Z}_{(v)}$, with
 $\Delta_{a,b}$ = `Rat.quaternionNonsplitPlaces a b` and
-$\mathbb{Z}_{(v)}$ = `Rat.integralAtPlace v`; the intersection over the empty set is
+$\mathbb{Z}_{(v)}$ = `Rat.koenigsmannIntegralAtPlace v`; the intersection over the empty set is
 $\mathbb{Q}$ (`Set.iInter` over an empty index).
 
 Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93,
@@ -558,7 +571,7 @@ $a, b \in \mathbb{Q}^\times$, $T_{a,b} = \bigcap_{p \in \Delta_{a,b}} \mathbb{Z}
 $\mathbb{Z}_{(\infty)} := \{x \in \mathbb{Q} \mid -4 \le x \le 4\}$." -/
 theorem reducedTraceSet_add_reducedTraceSet_eq_iInter (ha : a ≠ 0) (hb : b ≠ 0) :
     reducedTraceSet ℚ a b + reducedTraceSet ℚ a b =
-      ⋂ v ∈ quaternionNonsplitPlaces a b, integralAtPlace v := by
+      ⋂ v ∈ quaternionNonsplitPlaces a b, koenigsmannIntegralAtPlace v := by
   rw [reducedTraceSet_add_reducedTraceSet ha hb]
   ext t
   simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_iInter]
