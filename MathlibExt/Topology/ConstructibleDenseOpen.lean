@@ -24,8 +24,8 @@ union of irreducible closed sets; their generic points lie in `H`, and removing 
 from such neighbourhoods gives `W`.
 
 Main's `IsIrreducible.exists_isOpen_dense_subset_iff` (Stacks project, Tag 005K) treats finite
-unions of locally closed subsets of an irreducible closed set; a constructible set does not come with
-such a decomposition here, so the argument works with generic points instead.
+unions of locally closed subsets of an irreducible closed set; a constructible set does not come
+with such a decomposition here, so the argument works with generic points instead.
 -/
 
 @[expose] public section
