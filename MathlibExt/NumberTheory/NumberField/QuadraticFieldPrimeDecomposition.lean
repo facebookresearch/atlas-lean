@@ -19,6 +19,9 @@ Kronecker symbol `(D/p)` (`MetaMathlibExt.kroneckerSym`), `p` ramifies if `(D/p)
 two conjugate primes of norm `p` if `(D/p) = 1`, and is inert if `(D/p) = -1`. In particular the
 splitting sign `NumberField.quadraticSplittingSign K p` is `(D/p)`.
 
+`NumberField.primeDecomposition_kroneckerSym_discr` states the three cases together, for the ring
+of integers `𝓞 K`; the theorems for the single cases are stated for `integralClosure ℤ K`.
+
 The ring of integers is `ℤ[ω]` (`NumberField.mem_integralClosure_iff_of_sq_eq`), and the
 decomposition of `p` in a monogenic quadratic field is
 `NumberField.quadraticPrimeDecomposition_ramified` and its companions.
@@ -122,5 +125,86 @@ theorem primeDecomposition_inert_of_kroneckerSym_discr (hK : finrank ℚ K = 2) 
   obtain ⟨ω, b, c, hω, hroot⟩ := exists_adjoin_eq_top hK
   rw [discr_eq_of_adjoin_eq_top hK hω hroot] at h
   exact quadraticPrimeDecomposition_inert hK hω hroot hp h
+
+private theorem absNorm_map_ringEquiv {R S : Type*} [CommRing R] [CommRing S] [IsDedekindDomain R]
+    [IsDedekindDomain S] [Infinite R] [Infinite S] (e : R ≃+* S) (I : Ideal R) :
+    Ideal.absNorm (I.map e) = Ideal.absNorm I := by
+  rw [Ideal.absNorm_apply, Ideal.absNorm_apply, Submodule.cardQuot_apply, Submodule.cardQuot_apply]
+  exact Nat.card_congr (Ideal.quotientEquiv I (I.map e) e rfl).toEquiv.symm
+
+/-- The ring isomorphism from `integralClosure ℤ K` to `𝓞 K` over `K`. -/
+private noncomputable abbrev toRingOfIntegers : integralClosure ℤ K ≃+* 𝓞 K :=
+  (IsIntegralClosure.equiv ℤ (integralClosure ℤ K) K (𝓞 K)).toRingEquiv
+
+omit [NumberField K] in
+private theorem map_toRingOfIntegers_span (p : ℕ) :
+    (Ideal.span {(p : integralClosure ℤ K)}).map (toRingOfIntegers (K := K)) =
+      Ideal.span {(p : 𝓞 K)} := by
+  rw [Ideal.map_span, Set.image_singleton, map_natCast]
+
+private theorem map_toRingOfIntegers_galRestrict (σ : K ≃ₐ[ℚ] K) (P : Ideal (integralClosure ℤ K)) :
+    (P.map (galRestrict ℤ ℚ K (integralClosure ℤ K) σ)).map (toRingOfIntegers (K := K)) =
+      (P.map (toRingOfIntegers (K := K))).map (galRestrict ℤ ℚ K (𝓞 K) σ) := by
+  change Ideal.map (toRingOfIntegers (K := K) : integralClosure ℤ K →+* 𝓞 K)
+      (Ideal.map ((galRestrict ℤ ℚ K (integralClosure ℤ K) σ : integralClosure ℤ K ≃ₐ[ℤ] _) :
+        integralClosure ℤ K →+* integralClosure ℤ K) P) =
+    Ideal.map ((galRestrict ℤ ℚ K (𝓞 K) σ : 𝓞 K ≃ₐ[ℤ] 𝓞 K) : 𝓞 K →+* 𝓞 K)
+      (Ideal.map (toRingOfIntegers (K := K) : integralClosure ℤ K →+* 𝓞 K) P)
+  rw [Ideal.map_map, Ideal.map_map]
+  congr 1
+  ext x
+  change algebraMap (𝓞 K) K _ = algebraMap (𝓞 K) K _
+  simp only [RingHom.coe_comp, RingHom.coe_coe, Function.comp_apply]
+  rw [algebraMap_galRestrict_apply]
+  simp only [toRingOfIntegers, AlgEquiv.coe_toRingEquiv,
+    IsIntegralClosure.algebraMap_equiv]
+  rw [algebraMap_galRestrict_apply]
+
+/-- **Decomposition of rational primes in a quadratic field.** Let `K` be a quadratic field of
+discriminant `D = NumberField.discr K`, with ring of integers `𝓞 K`, let `p` be a prime number and
+let `(D/p)` be the Kronecker symbol `MetaMathlibExt.kroneckerSym`. Then:
+
+- if `(D/p) = 0`, then `p` ramifies: `p𝒪_K = 𝔭²` for a prime ideal `𝔭` of absolute norm `p`;
+- if `(D/p) = 1`, then `p` splits: `p𝒪_K = 𝔭𝔮` for prime ideals `𝔭 ≠ 𝔮` of absolute norm `p`,
+  and `𝔮` is the image of `𝔭` under the nontrivial automorphism of `K`;
+- if `(D/p) = -1`, then `p` is inert: `p𝒪_K` is a prime ideal, of absolute norm `p²`.
+
+The three cases are `NumberField.primeDecomposition_ramified_of_kroneckerSym_discr`,
+`NumberField.primeDecomposition_split_of_kroneckerSym_discr` and
+`NumberField.primeDecomposition_inert_of_kroneckerSym_discr`, stated for `integralClosure ℤ K`,
+carried to `𝓞 K` along the ring isomorphism between them over `K`.
+
+Source: F. Keune, *Number Fields*, Radboud University Press, 2023, Theorem 1.9 (p. 7) for
+`𝒪_K = ℤ[ω]`, and Theorems 3.6 (p. 51) and 3.7 (pp. 52–53) for the factorization of `p`. -/
+theorem primeDecomposition_kroneckerSym_discr (hK : finrank ℚ K = 2) {p : ℕ} (hp : p.Prime) :
+    (MetaMathlibExt.kroneckerSym (discr K) p = 0 →
+      ∃ P : Ideal (𝓞 K), P.IsPrime ∧ Ideal.span {(p : 𝓞 K)} = P ^ 2 ∧ Ideal.absNorm P = p) ∧
+    (MetaMathlibExt.kroneckerSym (discr K) p = 1 →
+      ∃ P Q : Ideal (𝓞 K), P ≠ Q ∧ P.IsPrime ∧ Q.IsPrime ∧
+        Ideal.span {(p : 𝓞 K)} = P * Q ∧ Ideal.absNorm P = p ∧ Ideal.absNorm Q = p ∧
+        ∀ σ : K ≃ₐ[ℚ] K, σ ≠ 1 → Q = P.map (galRestrict ℤ ℚ K (𝓞 K) σ)) ∧
+    (MetaMathlibExt.kroneckerSym (discr K) p = -1 →
+      (Ideal.span {(p : 𝓞 K)}).IsPrime ∧ Ideal.absNorm (Ideal.span {(p : 𝓞 K)}) = p ^ 2) := by
+  set e := toRingOfIntegers (K := K)
+  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
+  · obtain ⟨P, hP, hspan, hnorm⟩ := primeDecomposition_ramified_of_kroneckerSym_discr hK hp h
+    refine ⟨P.map e, Ideal.map_isPrime_of_equiv e, ?_, ?_⟩
+    · rw [← map_toRingOfIntegers_span, hspan, Ideal.map_pow]
+    · rw [absNorm_map_ringEquiv, hnorm]
+  · obtain ⟨P, Q, hPQ, hP, hQ, hspan, hnP, hnQ, hσ⟩ :=
+      primeDecomposition_split_of_kroneckerSym_discr hK hp h
+    refine ⟨P.map e, Q.map e, ?_, Ideal.map_isPrime_of_equiv e, Ideal.map_isPrime_of_equiv e, ?_,
+      ?_, ?_, fun σ hσ1 => ?_⟩
+    · intro hEq
+      apply hPQ
+      rw [← Ideal.comap_map_of_bijective e e.bijective (I := P), hEq,
+        Ideal.comap_map_of_bijective e e.bijective]
+    · rw [← map_toRingOfIntegers_span, hspan, Ideal.map_mul]
+    · rw [absNorm_map_ringEquiv, hnP]
+    · rw [absNorm_map_ringEquiv, hnQ]
+    · rw [hσ σ hσ1, map_toRingOfIntegers_galRestrict]
+  · obtain ⟨hprime, hnorm⟩ := primeDecomposition_inert_of_kroneckerSym_discr hK hp h
+    rw [← map_toRingOfIntegers_span]
+    exact ⟨Ideal.map_isPrime_of_equiv e, by rw [absNorm_map_ringEquiv, hnorm]⟩
 
 end NumberField

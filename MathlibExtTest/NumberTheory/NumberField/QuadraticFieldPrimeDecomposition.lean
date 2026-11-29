@@ -36,6 +36,16 @@ example (hK : Module.finrank ℚ K = 2) {p : ℕ} (hp : p.Prime)
     Ideal.absNorm (Ideal.span {(p : integralClosure ℤ K)}) = p ^ 2 :=
   (primeDecomposition_inert_of_kroneckerSym_discr hK hp h).2
 
+/-- In `𝓞 K`, a prime with Kronecker symbol `1` is the product of two distinct conjugate prime
+ideals of norm `p`. -/
+example (hK : Module.finrank ℚ K = 2) {p : ℕ} (hp : p.Prime)
+    (h : MetaMathlibExt.kroneckerSym (discr K) p = 1) :
+    ∃ P Q : Ideal (𝓞 K), P ≠ Q ∧ Ideal.span {(p : 𝓞 K)} = P * Q ∧
+      Ideal.absNorm P = p ∧ Ideal.absNorm Q = p := by
+  obtain ⟨P, Q, hPQ, -, -, hspan, hP, hQ, -⟩ := (primeDecomposition_kroneckerSym_discr hK hp).2.1 h
+  exact ⟨P, Q, hPQ, hspan, hP, hQ⟩
+
+#check @primeDecomposition_kroneckerSym_discr
 #check @quadraticSplittingSign_eq_kroneckerSym_discr
 #check @primeDecomposition_ramified_of_kroneckerSym_discr
 #check @primeDecomposition_split_of_kroneckerSym_discr
