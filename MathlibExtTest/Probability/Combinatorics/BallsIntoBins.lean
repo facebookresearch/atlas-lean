@@ -22,6 +22,7 @@ open Finset
 #check @natCast_load_eq
 #check @natCast_maxLoad_eq
 #check @card_le_load_le
+#check @uniformOn_le_load_le
 
 example : load (fun _ : Fin 3 => (0 : Fin 3)) 0 = 3 := by decide
 example : maxLoad (fun _ : Fin 3 => (0 : Fin 3)) = 3 := by decide
@@ -49,5 +50,13 @@ example : 7 ≤ Nat.choose 3 2 * 3 ^ (3 - 2) := by decide
 example : #{f : Fin 2 → Fin 2 | 2 ≤ load f 0} = 1 := by decide
 example : #{f : Fin 3 → Fin 3 | 2 ≤ load f 0} ≤ Nat.choose 3 2 * 3 ^ (3 - 2) :=
   card_le_load_le 3 3 2 0
+example : ProbabilityTheory.uniformOn (Set.univ : Set (Fin 2 → Fin 3))
+    {f | 2 ≤ load f 0} ≤ Nat.choose 2 2 / (3 : ENNReal) ^ 2 :=
+  uniformOn_le_load_le 2 3 2 0
+example : ProbabilityTheory.uniformOn (Set.univ : Set (Fin 2 → Fin 3))
+    {f | 2 ≤ load f 0} ≤ 1 / 9 := by
+  calc ProbabilityTheory.uniformOn (Set.univ : Set (Fin 2 → Fin 3)) {f | 2 ≤ load f 0}
+      ≤ Nat.choose 2 2 / (3 : ENNReal) ^ 2 := uniformOn_le_load_le 2 3 2 0
+    _ = 1 / 9 := by norm_num
 
 end MathlibExt.Probability.Combinatorics.BallsIntoBins
