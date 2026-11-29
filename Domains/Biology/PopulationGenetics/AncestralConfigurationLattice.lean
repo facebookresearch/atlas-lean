@@ -500,8 +500,8 @@ from the lower sets of non-root internal nodes (`RootConfig.orderIso`). -/
 noncomputable instance instBoundedOrder : BoundedOrder (RootConfig t) :=
   (orderIso t).symm.toGaloisInsertion.liftBoundedOrder
 
-/-- The join of two root configurations is the cut of the union of their lower sets of non-root
-internal nodes: coalesce, below the root, every node that either configuration has coalesced. -/
+-- The join of two root configurations is the cut of the union of their lower sets of non-root
+-- internal nodes: coalesce, below the root, every node that either configuration has coalesced.
 theorem coe_sup (a b : RootConfig t) :
     (a ⊔ b).1 = cutOf (lowerSetOf (t := t) a.1 ⊔ lowerSetOf b.1) :=
   rfl
