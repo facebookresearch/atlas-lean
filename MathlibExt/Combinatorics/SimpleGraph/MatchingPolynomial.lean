@@ -44,7 +44,8 @@ neighbor in `M`. Such a subgraph is determined by its edge set
 * `SimpleGraph.card_isMatching_ncard_edgeSet_zero`: `m 0 = 1`.
 * `SimpleGraph.card_isMatching_ncard_edgeSet_one`: `m 1` is the number of edges.
 * `SimpleGraph.card_isMatching_ncard_edgeSet_eq_zero_of_lt`: `m i = 0` when `N < 2 * i`, so
-  the sum may run over every `i ≥ 0` (`SimpleGraph.matchingPolynomial_eq_sum_range`).
+  the sum may run over any `range n` with `N / 2 < n`
+  (`SimpleGraph.matchingPolynomial_eq_sum_range`).
 * `SimpleGraph.coeff_matchingPolynomial`: for `2 * i ≤ N`, the coefficient of `X ^ (N - 2 * i)`
   is `(-1) ^ i * m i`.
 * `SimpleGraph.matchingPolynomial_monic`, `SimpleGraph.natDegree_matchingPolynomial`: `μ_G` is
@@ -113,8 +114,8 @@ end Subgraph
 
 variable (G : SimpleGraph V)
 
-/-- **The only matching with no edges is the empty one** (`m 0 = 1`). On a finite vertex type,
-exactly one matching of `G` has no edges, namely the empty subgraph `⊥`. -/
+/-- **The number of matchings with no edges is one.** On a finite vertex type, exactly one
+matching of `G` has no edges. -/
 theorem card_isMatching_ncard_edgeSet_zero [Finite V] :
     Nat.card {M : G.Subgraph // M.IsMatching ∧ M.edgeSet.ncard = 0} = 1 := by
   rw [Nat.card_eq_one_iff_exists]
