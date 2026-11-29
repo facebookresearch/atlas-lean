@@ -183,7 +183,8 @@ private lemma diagonal_intertwines :
   intro x
   apply Prod.ext <;>
     simp [LinearMap.dyadicProjectorSum, Fin.sum_univ_two, projectors,
-      firstProjector, secondProjector, diagonalMap, LinearMap.comp_apply] <;> ring
+      firstProjector, secondProjector, diagonalMap, LinearMap.comp_apply]
+  ring
 
 example : (projectors 1).comp (diagonalMap.comp (projectors 0)) (3, 5) = 0 := by
   have h := LinearMap.dyadicProjectorIntertwiner_cross_zero_of_orthogonalIdempotents
@@ -201,7 +202,7 @@ example : diagonalMap (projectors 1 (3, 5)) = (0, 25) := by
     _ = projectors 1 (diagonalMap (3, 5)) := LinearMap.congr_fun h (3, 5)
     _ = (0, 25) := by norm_num [projectors, secondProjector, diagonalMap]
 
-example : Fintype.card (TensorPower.ShuffleDegreeCut 2) = 3 := by decide
+example : Fintype.card (DoubleComplex.Diag 2) = 3 := by decide
 
 example : Fintype.card (TensorPower.ProperShuffleDegreeCut 2) = 1 := by decide
 
