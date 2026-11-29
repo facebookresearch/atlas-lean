@@ -92,8 +92,7 @@ def WellFormed (i : PureNashGraphicalGamesInstance) : Prop :=
     ((table i p).map Prod.fst).Perm (combinedStrategies i p)
 
 /-- The actions of a global strategy, as natural numbers indexed by player. An index `q ≥ n`
-is not a player and gets action `0`, so a neighbour index that is not a player contributes
-action `0` to the key that `utility` looks up. -/
+is not a player and gets action `0`. -/
 def profileActions (i : PureNashGraphicalGamesInstance)
     (σ : ∀ p : Fin i.length, Fin (numActions i p)) (q : ℕ) : ℕ :=
   if h : q < i.length then (σ ⟨q, h⟩ : ℕ) else 0
@@ -105,7 +104,9 @@ def utility (i : PureNashGraphicalGamesInstance) (p : ℕ) (x : ℕ → ℕ) : �
   ((table i p).lookup ((scope i p).map x)).getD 0
 
 /-- The instance as a strategic game: player `p` chooses an action in `Fin |Act(p)|` and receives
-its table utility. -/
+its table utility, `utility i p (profileActions i σ)` for the global strategy `σ`. Since
+`profileActions` gives every index `q ≥ n` action `0`, in this call a neighbour index that is
+not a player contributes action `0` to the key that `utility` looks up. -/
 noncomputable def game (i : PureNashGraphicalGamesInstance)
     (h : ∀ p : Fin i.length, 0 < numActions i p) :
     MathlibExt.GameTheory.StrategicGame (Fin i.length) (fun p => Fin (numActions i p)) where
