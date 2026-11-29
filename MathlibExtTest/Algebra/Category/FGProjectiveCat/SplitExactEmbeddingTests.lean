@@ -30,6 +30,8 @@ instances, without asserting categorical projectivity inside the finite-projecti
 set_option autoImplicit false
 noncomputable section
 
+universe w
+
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ExactCategory
 
 namespace MathlibExtTest.FiniteProjectiveSplit
@@ -154,10 +156,10 @@ example : (𝟭 (ModuleCat R)).IsExact :=
   (CategoryTheory.Functor.isExact_iff_preservesFiniteLimits_and_colimits _).mpr
     ⟨inferInstance, inferInstance⟩
 
-example : (𝟭 (ModuleCat R)).IsExact ↔ CategoryTheory.exactFunctor (ModuleCat R) (ModuleCat R)
-    (𝟭 (ModuleCat R)) := by
-  rw [CategoryTheory.exactFunctor_iff]
-  exact CategoryTheory.Functor.isExact_iff_preservesFiniteLimits_and_colimits
-    (𝟭 (ModuleCat R))
+example : (𝟭 (ModuleCat.{w} R)).IsExact ↔
+    CategoryTheory.exactFunctor (ModuleCat.{w} R) (ModuleCat.{w} R)
+      (𝟭 (ModuleCat.{w} R)) := by
+  exact CategoryTheory.Functor.isExact_iff_exactFunctor
+    (C := ModuleCat.{w} R) (D := ModuleCat.{w} R) (𝟭 (ModuleCat.{w} R))
 
 end MathlibExtTest.FiniteProjectiveSplit
