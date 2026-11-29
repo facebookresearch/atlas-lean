@@ -71,7 +71,9 @@ theorem idempotentHomology_sum (n : ι) :
       (hsum n)
   change (∑ j : Fin (N n + 1), (homologyFunctor C c n).map (e j.val)) = _
   rw [← Functor.map_sum]
-  exact homologyMap_eq_id_of_component n s hs
+  have hHom : homologyMap s n = homologyMap (𝟙 K) n :=
+    homologyMap_eq_of_iCycles_comp (by rw [hs]; rfl)
+  exact hHom.trans (homologyMap_id K n)
 
 include he in
 omit [Linear R C] in
@@ -104,7 +106,7 @@ its image factorization. Let N:I→ℕ and assume (e_j)_n=0 whenever j>N(n). For
 H_n(p_j):H_nK→H_n(E_j) is zero. -/
 theorem imageHomology_support (n : ι) (j : ℕ) (hj : N n < j) :
     homologyMap (factorThruImage (e j)) n = 0 :=
-  homologyMap_eq_zero_of_component n (factorThruImage (e j))
+  homologyMap_eq_zero_of_f_eq_zero (factorThruImage (e j)) n
     (idempotentImage_factor_support K e N hsupport n j hj)
 
 include hsum in
