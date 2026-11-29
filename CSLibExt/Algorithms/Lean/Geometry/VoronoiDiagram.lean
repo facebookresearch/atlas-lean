@@ -42,11 +42,10 @@ local notation "Plane" => EuclideanSpace ℝ (Fin 2)
 
 /-- **Voronoi diagram of a planar point set.** Let `sites` index `n ≥ 2` distinct sites in the
 Euclidean plane. The diagram consists of the closed cells `Vᵢ = {q | dist q (sites i) ≤
-dist q (sites j) for every j}`, including ties in every nearest site's cell. Each cell is the
-intersection of the `n - 1` closed bisector half-planes for the other sites. Exactly two
-nearest sites give an open edge between their cells when the locus is nonempty; the closed
-edge is its closure, and points with at least three nearest sites are vertices. No general
-position assumption is made.
+dist q (sites j) for every j}`, including ties in every nearest site's cell. This definition
+supplies only the cells: their half-plane form is `voronoiDiagram_eq_iInter`, and edges and
+vertices are `voronoiEdge`, `voronoiClosedEdge` and `voronoiVertices`. No general position
+assumption is made.
 
 See David M. Mount, *CMSC 754: Computational Geometry*, Lecture 11, pp. 67–69, Figs. 58 and 60;
 the notes start with strict cells and take their closures for the diagram. -/
@@ -55,7 +54,8 @@ def voronoiDiagram {n : ℕ} (sites : Fin n ↪ Plane) (_ : 2 ≤ n) : Fin n →
 
 variable {n : ℕ} {sites : Fin n ↪ Plane} {hn : 2 ≤ n} {q : Plane} {i j : Fin n}
 
-/- Membership in a closed cell is its defining weak distance comparison. -/
+/-- A point lies in the closed cell of `i` exactly when it is at least as close to `sites i` as
+to every site. -/
 theorem mem_voronoiDiagram_iff : q ∈ voronoiDiagram sites hn i ↔
     ∀ j, dist q (sites i) ≤ dist q (sites j) := Iff.rfl
 
@@ -86,7 +86,7 @@ and is empty if there is no open edge for the pair. -/
 def voronoiClosedEdge (sites : Fin n ↪ Plane) (hn : 2 ≤ n) (i j : Fin n) : Set Plane :=
   closure (voronoiEdge sites hn i j)
 
-/- The closed edge can be passed to the usual topological closure API. -/
+/-- The closed edge of `i` and `j` is the topological closure of their open edge. -/
 theorem voronoiClosedEdge_eq_closure :
     voronoiClosedEdge sites hn i j = closure (voronoiEdge sites hn i j) := by rfl
 
@@ -159,8 +159,7 @@ private theorem dist_lt_iff_inner_lt (x a b : Plane) :
 
 /-- **Voronoi cells as intersections of bisector half-planes.** For `n ≥ 2` distinct planar
 sites, the closed cell of `i` is the intersection over `j ≠ i` of the closed half-planes
-`⟪sites j - sites i, q⟫ ≤ (‖sites j‖² - ‖sites i‖²) / 2`. Equality is the perpendicular bisector
-of the two sites. -/
+`⟪sites j - sites i, q⟫ ≤ (‖sites j‖² - ‖sites i‖²) / 2`. -/
 theorem voronoiDiagram_eq_iInter : voronoiDiagram sites hn i =
     ⋂ (j : Fin n) (_ : j ≠ i),
       {q : Plane | ⟪sites j - sites i, q⟫ ≤ (‖sites j‖ ^ 2 - ‖sites i‖ ^ 2) / 2} := by
