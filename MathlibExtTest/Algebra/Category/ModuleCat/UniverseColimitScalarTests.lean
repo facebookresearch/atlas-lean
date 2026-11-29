@@ -124,7 +124,7 @@ example : (Matrix.single 0 1 1 : R) * (Matrix.single 1 0 1 : R) ≠
 example : reduction (Matrix.single 0 1 (7 : ℤ)) = Matrix.single 0 1 (1 : ZMod 6) := by
   apply Matrix.ext
   intro i j
-  simp only [reduction, RingHom.mapMatrix_apply, Matrix.single_apply]
+  simp only [reduction, RingHom.mapMatrix_apply, Matrix.single, Matrix.of_apply]
   split_ifs <;> norm_num
 
 end MatrixLength
@@ -167,6 +167,9 @@ end QuotientSupport
 namespace OrdinaryModules
 
 private abbrev Z : ModuleCat ℤ := ModuleCat.of ℤ ℤ
+
+private instance : HasLimitsOfSize.{1, 1} (ModuleCat.{1} ℤ) :=
+  ModuleCat.hasLimitsOfSize.{1, 1, 1, 0} (R := ℤ)
 
 example : AB4Star (ModuleCat.{1} ℤ) := ModuleCat.ab4StarOfAnyUniverse ℤ
 
