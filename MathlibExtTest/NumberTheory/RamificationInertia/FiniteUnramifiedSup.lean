@@ -19,7 +19,7 @@ itself.
 open IsLocalRing IntermediateField
 
 variable {A K Ω : Type*} [CommRing A] [IsDomain A] [IsDiscreteValuationRing A]
-  [IsAdicComplete (maximalIdeal A) A] [Field K] [Field Ω] [Algebra A K] [IsFractionRing A K]
+  [Field K] [Field Ω] [Algebra A K] [IsFractionRing A K]
   [Algebra K Ω] [Algebra A Ω] [IsScalarTower A K Ω]
 
 /-- Three finite unramified extensions have a finite unramified compositum. -/

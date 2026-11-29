@@ -18,7 +18,7 @@ import Mathlib.RingTheory.Localization.Integral
 /-!
 # Composita of finite unramified extensions
 
-Let `A` be a complete discrete valuation ring with fraction field `K` and `Ω / K` a field
+Let `A` be a discrete valuation ring with fraction field `K` and `Ω / K` a field
 extension in which the integral closure `𝒪_E` of `A` in every finite intermediate field `E` is a
 discrete valuation ring and a finite `A`-module. If `E₁` and `E₂` are finite unramified relative to
 `A` (`IntermediateField.IsFiniteUnramified`), then so is their compositum `E₁ ⊔ E₂`
@@ -106,13 +106,11 @@ private theorem coe_algebraMap_base [IsScalarTower A K Ω] (E : IntermediateFiel
   rw [IsScalarTower.algebraMap_apply A K E, IsScalarTower.algebraMap_apply A K Ω]
   rfl
 
-/-- **Composita of finite unramified extensions.** Let `A` be a discrete valuation ring, complete
-with respect to its maximal ideal, with fraction field `K`, and `Ω / K` a field extension such that
-for every finite intermediate field `E` the integral closure of `A` in `E` is a discrete valuation
-ring and a finite `A`-module. If `E₁` and `E₂` are finite unramified relative to `A`, then so is
-`E₁ ⊔ E₂`. -/
-theorem IsFiniteUnramified.sup [IsDomain A] [IsDiscreteValuationRing A]
-    [IsAdicComplete (maximalIdeal A) A] [IsFractionRing A K]
+/-- **Composita of finite unramified extensions.** Let `A` be a discrete valuation ring with
+fraction field `K`, and `Ω / K` a field extension such that for every finite intermediate field
+`E` the integral closure of `A` in `E` is a discrete valuation ring and a finite `A`-module. If `E₁`
+and `E₂` are finite unramified relative to `A`, then so is `E₁ ⊔ E₂`. -/
+theorem IsFiniteUnramified.sup [IsDomain A] [IsDiscreteValuationRing A] [IsFractionRing A K]
     (hD : ∀ (E : IntermediateField K Ω) [FiniteDimensional K E],
       IsDiscreteValuationRing (integralClosure A E))
     (hF : ∀ (E : IntermediateField K Ω) [FiniteDimensional K E],
