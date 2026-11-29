@@ -299,22 +299,105 @@ theorem vickrey_utility {n : ℕ} [Nonempty (Fin n)] (i : Fin n) (v : ℝ) (b : 
   · rw [Pi.single_eq_of_ne (Ne.symm h), Pi.single_eq_of_ne (Ne.symm h), ite_eq_right h]
     ring
 
-/-- **The Vickrey auction is DSIC** for at least two bidders: `vickrey_truthful_dominant`
-restated over the record (Vickrey 1961; Roughgarden 2013, Lecture 2, Claim 4.1). -/
-theorem vickrey_isDSIC {n : ℕ} [Nonempty (Fin n)] (hn : 2 ≤ n) : (vickrey n).IsDSIC := by
-  intro i v b' b hv hb' hb
-  have h := vickrey_truthful_dominant hn i v (Function.update b i b')
-  rw [Function.update_idem] at h
-  rw [vickrey_utility, vickrey_utility]
-  exact h
+/-- **The winner's bid is maximal.** Every bid is at most the bid of `vickreyWinner b`. -/
+theorem vickreyWinner_max {n : ℕ} [Nonempty (Fin n)] (b : Fin n → ℝ) (j : Fin n) :
+    b j ≤ b (vickreyWinner b) := by
+  have hm : vickreyWinner b ∈ Finset.univ.filter (fun k => ∀ j, b j ≤ b k) :=
+    Finset.min'_mem _ _
+  exact (Finset.mem_filter.mp hm).2 j
 
-/-- **The Vickrey auction is individually rational** for at least two bidders: `vickrey_ir`
-restated over the record (Roughgarden 2013, Lecture 2, Claim 4.2). -/
-theorem vickrey_isIndividuallyRational {n : ℕ} [Nonempty (Fin n)] (hn : 2 ≤ n) :
+/-- **Sole positive bidder wins.** If every other bidder bids `0` and bidder `i` bids `z > 0`,
+then `i` is the winner `vickreyWinner (Function.update 0 i z)`. -/
+theorem vickreyWinner_update_zero {n : ℕ} [Nonempty (Fin n)] (i : Fin n) {z : ℝ}
+    (hz : 0 < z) : vickreyWinner (Function.update 0 i z) = i := by
+  by_contra hne
+  have h1 : (Function.update (0 : Fin n → ℝ) i z)
+      (vickreyWinner (Function.update 0 i z)) = 0 := by
+    simp only [Function.update_of_ne hne, Pi.zero_apply]
+  have h2 : (Function.update (0 : Fin n → ℝ) i z) i = z := Function.update_self _ _ _
+  have h3 := vickreyWinner_max (Function.update 0 i z) i
+  rw [h2, h1] at h3
+  exact absurd h3 (not_le_of_gt hz)
+
+/-- **Zero other bids mean a zero price.** If every bid other than the winner's is `0`, the
+Vickrey price is `0`. -/
+theorem vickreyPrice_eq_zero_of_forall_eq_zero {n : ℕ} [Nonempty (Fin n)] (b : Fin n → ℝ)
+    (h : ∀ j, j ≠ vickreyWinner b → b j = 0) : vickreyPrice b = 0 := by
+  have hall : ∀ y ∈ ((Finset.univ.erase (vickreyWinner b)).image b), y = 0 := by
+    intro y hy
+    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hy
+    exact h j (Finset.mem_erase.mp hj).1
+  unfold vickreyPrice
+  by_cases hne : ((Finset.univ.erase (vickreyWinner b)).image b).Nonempty
+  · rw [dite_eq_left hne]
+    exact hall _ (Finset.max'_mem _ hne)
+  · rw [dite_eq_right hne]
+
+/-- **Price against zero bids.** If every other bidder bids `0` and bidder `i` bids `z > 0`,
+the Vickrey price at `Function.update 0 i z` is `0`. -/
+theorem vickreyPrice_update_zero {n : ℕ} [Nonempty (Fin n)] (i : Fin n) {z : ℝ}
+    (hz : 0 < z) : vickreyPrice (Function.update 0 i z) = 0 := by
+  have hwin : vickreyWinner (Function.update 0 i z) = i := vickreyWinner_update_zero i hz
+  apply vickreyPrice_eq_zero_of_forall_eq_zero
+  intro j hj
+  rw [hwin] at hj
+  simp only [Function.update_of_ne hj, Pi.zero_apply]
+
+/-- **The Vickrey auction is DSIC** for any positive number of bidders:
+`vickrey_truthful_dominant` restated over the record (Vickrey 1961; Roughgarden 2013,
+Lecture 2, Claim 4.1). -/
+theorem vickrey_isDSIC {n : ℕ} [Nonempty (Fin n)] : (vickrey n).IsDSIC := by
+  by_cases hn1 : n = 1
+  · subst hn1
+    intro i v b' b hv hb' hb
+    have hwin : ∀ c : Fin 1 → ℝ, vickreyWinner c = i := fun c => Subsingleton.elim _ _
+    have hprice : ∀ c : Fin 1 → ℝ, vickreyPrice c = 0 := by
+      intro c
+      apply vickreyPrice_eq_zero_of_forall_eq_zero
+      intro j hj
+      exact absurd (Subsingleton.elim j (vickreyWinner c)) hj
+    have hutil : ∀ c : Fin 1 → ℝ, vickreyUtility v c i = v := by
+      intro c
+      unfold vickreyUtility
+      rw [ite_eq_left (hwin c), hprice c, sub_zero]
+    have e : vickreyUtility v (Function.update b i b') i
+        = vickreyUtility v (Function.update b i v) i := by rw [hutil, hutil]
+    rw [vickrey_utility, vickrey_utility]
+    exact le_of_eq e
+  · intro i v b' b hv hb' hb
+    have hn : 2 ≤ n := by
+      have hlt := i.isLt
+      omega
+    have h := vickrey_truthful_dominant hn i v (Function.update b i b')
+    rw [Function.update_idem] at h
+    rw [vickrey_utility, vickrey_utility]
+    exact h
+
+/-- **The Vickrey auction is individually rational** for any positive number of bidders:
+`vickrey_ir` restated over the record (Roughgarden 2013, Lecture 2, Claim 4.2). -/
+theorem vickrey_isIndividuallyRational {n : ℕ} [Nonempty (Fin n)] :
     (vickrey n).IsIndividuallyRational := by
-  intro i v b hv hb
-  rw [vickrey_utility]
-  exact vickrey_ir hn i hv b
+  by_cases hn1 : n = 1
+  · subst hn1
+    intro i v b hv hb
+    have hwin : ∀ c : Fin 1 → ℝ, vickreyWinner c = i := fun c => Subsingleton.elim _ _
+    have hprice : ∀ c : Fin 1 → ℝ, vickreyPrice c = 0 := by
+      intro c
+      apply vickreyPrice_eq_zero_of_forall_eq_zero
+      intro j hj
+      exact absurd (Subsingleton.elim j (vickreyWinner c)) hj
+    have hutil : ∀ c : Fin 1 → ℝ, vickreyUtility v c i = v := by
+      intro c
+      unfold vickreyUtility
+      rw [ite_eq_left (hwin c), hprice c, sub_zero]
+    rw [vickrey_utility, hutil]
+    exact hv
+  · intro i v b hv hb
+    have hn : 2 ≤ n := by
+      have hlt := i.isLt
+      omega
+    rw [vickrey_utility]
+    exact vickrey_ir hn i hv b
 
 /-- **The Vickrey auction is normalized:** with a positive number of bidders, a bidder who
 bids `0` against nonnegative bids pays `0`. -/
@@ -323,52 +406,22 @@ theorem vickrey_isNormalized {n : ℕ} [Nonempty (Fin n)] : (vickrey n).IsNormal
   change (Pi.single (vickreyWinner (Function.update b i 0))
       (vickreyPrice (Function.update b i 0)) : Fin n → ℝ) i = 0
   by_cases h : vickreyWinner (Function.update b i 0) = i
-  · have hmax : ∀ j, (Function.update b i 0) j
-        ≤ (Function.update b i 0) (vickreyWinner (Function.update b i 0)) := by
-      intro j
-      have hm : vickreyWinner (Function.update b i 0) ∈ Finset.univ.filter
-          (fun k => ∀ j, (Function.update b i 0) j ≤ (Function.update b i 0) k) :=
-        Finset.min'_mem _ _
-      exact (Finset.mem_filter.mp hm).2 j
-    have h0 : (Function.update b i 0) (vickreyWinner (Function.update b i 0)) = 0 := by
+  · have h0 : (Function.update b i 0) (vickreyWinner (Function.update b i 0)) = 0 := by
       rw [h]
       exact Function.update_self _ _ _
-    have hle : vickreyPrice (Function.update b i 0) ≤ 0 := by
-      by_cases hne : ((Finset.univ.erase (vickreyWinner (Function.update b i 0))).image
-          (Function.update b i 0)).Nonempty
-      · unfold vickreyPrice
-        rw [dite_eq_left hne]
-        apply Finset.max'_le
-        intro y hy
-        obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hy
-        calc (Function.update b i 0) j
-            ≤ (Function.update b i 0) (vickreyWinner (Function.update b i 0)) := hmax j
-          _ = 0 := h0
-      · have hzero : vickreyPrice (Function.update b i 0) = 0 := by
-          unfold vickreyPrice
-          rw [dite_eq_right hne]
-        rw [hzero]
-    have hge : 0 ≤ vickreyPrice (Function.update b i 0) := by
-      by_cases hne : ((Finset.univ.erase (vickreyWinner (Function.update b i 0))).image
-          (Function.update b i 0)).Nonempty
-      · unfold vickreyPrice
-        rw [dite_eq_left hne]
-        have hmem : ((Finset.univ.erase (vickreyWinner (Function.update b i 0))).image
-            (Function.update b i 0)).max' hne ∈
-            ((Finset.univ.erase (vickreyWinner (Function.update b i 0))).image
-            (Function.update b i 0)) := Finset.max'_mem _ _
-        rw [Finset.mem_image] at hmem
-        obtain ⟨j, hj, hjeq⟩ := hmem
-        have hjne : j ≠ i := by
-          have hne' := (Finset.mem_erase.mp hj).1
-          rwa [h] at hne'
-        rw [← hjeq, Function.update_of_ne hjne]
-        exact hb j
-      · have hzero : vickreyPrice (Function.update b i 0) = 0 := by
-          unfold vickreyPrice
-          rw [dite_eq_right hne]
-        rw [hzero]
-    have hprice : vickreyPrice (Function.update b i 0) = 0 := le_antisymm hle hge
+    have hprice : vickreyPrice (Function.update b i 0) = 0 := by
+      apply vickreyPrice_eq_zero_of_forall_eq_zero
+      intro j hj
+      have hle : (Function.update b i 0) j ≤ 0 := by
+        have hmax := vickreyWinner_max (Function.update b i 0) j
+        rw [h0] at hmax
+        exact hmax
+      have hge : 0 ≤ (Function.update b i 0) j := by
+        by_cases hji : j = i
+        · rw [hji, Function.update_self]
+        · rw [Function.update_of_ne hji]
+          exact hb j
+      exact le_antisymm hle hge
     rw [h, Pi.single_eq_same]
     exact hprice
   · exact Pi.single_eq_of_ne (Ne.symm h) _
@@ -388,20 +441,7 @@ noncomputable def firstPrice (n : ℕ) [Nonempty (Fin n)] :
 and pays `z`). -/
 theorem firstPrice_utility_update_zero {n : ℕ} [Nonempty (Fin n)] (i : Fin n) (v : ℝ) {z : ℝ}
     (hz : 0 < z) : (firstPrice n).utility i v (Function.update 0 i z) = v - z := by
-  have hwin : vickreyWinner (Function.update 0 i z) = i := by
-    have hm : vickreyWinner (Function.update 0 i z) ∈ Finset.univ.filter
-        (fun k => ∀ j, (Function.update (0 : Fin n → ℝ) i z) j ≤
-          (Function.update (0 : Fin n → ℝ) i z) k) :=
-      Finset.min'_mem _ _
-    have hmax := (Finset.mem_filter.mp hm).2
-    by_contra hne
-    have h1 : (Function.update (0 : Fin n → ℝ) i z)
-        (vickreyWinner (Function.update 0 i z)) = 0 := by
-      simp only [Function.update_of_ne hne, Pi.zero_apply]
-    have h2 : (Function.update (0 : Fin n → ℝ) i z) i = z := Function.update_self _ _ _
-    have h3 := hmax i
-    rw [h2, h1] at h3
-    exact absurd h3 (not_le_of_gt hz)
+  have hwin : vickreyWinner (Function.update 0 i z) = i := vickreyWinner_update_zero i hz
   change v * (Pi.single (vickreyWinner (Function.update 0 i z)) (1 : ℝ) : Fin n → ℝ) i
       - (Pi.single (vickreyWinner (Function.update 0 i z))
         ((Function.update (0 : Fin n → ℝ) i z)
@@ -419,8 +459,8 @@ theorem firstPrice_utility_lt {n : ℕ} [Nonempty (Fin n)] (i : Fin n) :
     firstPrice_utility_update_zero i 1 (by positivity : (0 : ℝ) < 1 / 2)]
   linarith
 
-/-- **The first-price auction is not DSIC**, for any positive number of bidders: against
-zero bids, underbidding does strictly better than bidding one's value
+/-- **The first-price auction is not DSIC**, for any positive number of bidders: a bidder
+with value `1` facing zero opposing bids can gain by bidding `1 / 2` instead
 (`firstPrice_utility_lt`; Roughgarden 2013, Lecture 2, Sections 3 and 4, the remark after
 Claim 4.1). -/
 theorem firstPrice_not_isDSIC {n : ℕ} [Nonempty (Fin n)] : ¬ (firstPrice n).IsDSIC := by
