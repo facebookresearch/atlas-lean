@@ -8,11 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.Ring.Defs
 import MathlibExt.CategoryTheory.Abelian.LeftDerived.Linear
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Category.ModuleCat.Projective
 import Mathlib.Algebra.Category.ModuleCat.Ulift
 import Mathlib.Algebra.Field.Rat
+import Mathlib.Tactic.NormNum
 
 /-!
 # Scalar action on derived functors across module universes
@@ -80,9 +82,11 @@ private def x : LF.obj V := (e.inv.app V).hom (ULift.up (3 : ℚ))
 
 private lemma class_value : (e.hom.app V).hom x = ULift.up (3 : ℚ) := by
   have h := e.inv_hom_id_app V
-  have h' := congrArg (fun f : F.obj V ⟶ F.obj V => f.hom (ULift.up (3 : ℚ))) h
-  simpa only [x, ModuleCat.hom_comp, ModuleCat.hom_id, LinearMap.comp_apply,
-    LinearMap.id_apply] using h'
+  calc
+    _ = (e.inv.app V ≫ e.hom.app V).hom (ULift.up (3 : ℚ)) := rfl
+    _ = (𝟙 (F.obj V)).hom (ULift.up (3 : ℚ)) :=
+      congrArg (fun f : F.obj V ⟶ F.obj V => f.hom (ULift.up (3 : ℚ))) h
+    _ = ULift.up (3 : ℚ) := ModuleCat.id_apply (F.obj V) _
 
 example : LF.Linear ℚ := inferInstance
 
@@ -104,7 +108,7 @@ example : (e.hom.app V).hom ((LF.map ((2 : ℚ) • 𝟙 V)).hom x) =
     change (F.map ((2 : ℚ) • 𝟙 V)).hom ((e.hom.app V).hom x) = ULift.up (6 : ℚ)
     rw [class_value, F.map_smul, F.map_id]
     change ULift.up ((2 : ℚ) * 3) = ULift.up (6 : ℚ)
-    rfl
+    exact congrArg (ULift.up : ℚ → ULift.{1, 0} ℚ) (by norm_num)
   exact hleft.symm.trans (he.trans hright)
 
 private abbrev alpha : F ⟶ F := (2 : ℚ) • 𝟙 F
@@ -119,7 +123,7 @@ example : (e.hom.app V).hom (((NatTrans.leftDerived alpha 0).app V).hom x) =
   change (e.hom.app V).hom ((2 : ℚ) • x) = ULift.up (6 : ℚ)
   rw [(e.hom.app V).hom.map_smul, class_value]
   change ULift.up ((2 : ℚ) * 3) = ULift.up (6 : ℚ)
-  rfl
+  exact congrArg (ULift.up : ℚ → ULift.{1, 0} ℚ) (by norm_num)
 
 example : NatTrans.leftDerivedHomLinearMap ℚ (F := F) (G := F) 0 alpha =
     (2 : ℚ) • 𝟙 LF := derived_alpha
