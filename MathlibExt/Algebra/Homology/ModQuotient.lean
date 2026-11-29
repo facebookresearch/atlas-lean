@@ -40,9 +40,10 @@ universe u
 
 variable {I : Type*} {c : ComplexShape I}
 
-/-- Quotient coefficients preserve homology at a zero outgoing differential.
-The scalar modulus is arbitrary, including zero; the complex shape and coefficient universe
-remain independent. No zero-object hypothesis is imposed on the outgoing target. -/
+/-- For `ell : ℕ` and a `c`-shaped complex `K` of abelian groups, if
+`K.d i (c.next i) = 0`, this gives a `ZMod ell`-module isomorphism
+`H_i(K/ell K) ≅ H_i(K)/ell H_i(K)`. Here `K/ell K` is the termwise native `ModN` quotient.
+The modulus may be zero; no zero-object hypothesis on the outgoing target is required. -/
 noncomputable def modQuotientHomologyIsoOfOutgoingZero
     (ell : ℕ) (K : HomologicalComplex AddCommGrpCat.{u} c) (i : I)
     (hg : K.d i (c.next i) = 0) :
@@ -53,7 +54,9 @@ noncomputable def modQuotientHomologyIsoOfOutgoingZero
   letI : Q.PreservesLeftHomologyOf S := Q.preservesLeftHomology_of_zero_g S hg
   exact S.mapHomologyIso Q
 
-/-- A zero outgoing target is one way to obtain the zero-differential comparison. -/
+/-- For `ell : ℕ` and a `c`-shaped complex `K` of abelian groups with
+`K.X (c.next i)` a zero object, this is the `ZMod ell`-module isomorphism
+`H_i(K/ell K) ≅ H_i(K)/ell H_i(K)`. The quotient is termwise `ModN`, and `ell = 0` is allowed. -/
 noncomputable def modQuotientHomologyIsoOfNextIsZero
     (ell : ℕ) (K : HomologicalComplex AddCommGrpCat.{u} c) (i : I)
     (hnext : IsZero (K.X (c.next i))) :
@@ -61,7 +64,10 @@ noncomputable def modQuotientHomologyIsoOfNextIsZero
       AddCommGrpCat.modQuotientObj (K.homology i) ell :=
   modQuotientHomologyIsoOfOutgoingZero ell K i (hnext.eq_of_tgt _ _)
 
-/-- If the shape has no outgoing edge at this index, its differential vanishes by shape. -/
+/-- For `ell : ℕ` and a `c`-shaped complex `K` of abelian groups, if
+`¬ c.Rel i (c.next i)`, this is the `ZMod ell`-module isomorphism
+`H_i(K/ell K) ≅ H_i(K)/ell H_i(K)`. Here the quotient is termwise `ModN`, including modulus zero;
+the shape condition forces the outgoing differential at `i` to vanish. -/
 noncomputable def modQuotientHomologyIsoOfNoOutgoing
     (ell : ℕ) (K : HomologicalComplex AddCommGrpCat.{u} c) (i : I)
     (hi : ¬ c.Rel i (c.next i)) :
@@ -75,8 +81,9 @@ namespace ChainComplex
 
 universe u
 
-/-- In degree zero, every nonnegative chain complex has the canonical quotient-homology
-comparison, even when its degree-zero coefficient object is nonzero. -/
+/-- For every `ell : ℕ` and `K : ChainComplex AddCommGrpCat ℕ`, the termwise native `ModN`
+quotient gives a `ZMod ell`-module isomorphism `H₀(K/ell K) ≅ H₀(K)/ell H₀(K)`.
+There is no hypothesis on `K`, and both modulus zero and nonzero degree-zero terms are allowed. -/
 noncomputable def modQuotientHomologyZeroIso (ell : ℕ)
     (K : ChainComplex AddCommGrpCat.{u} ℕ) :
     (((AddCommGrpCat.modQuotientFunctor ell).mapHomologicalComplex (.down ℕ)).obj K).homology 0 ≅
