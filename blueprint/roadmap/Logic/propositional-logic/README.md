@@ -1,6 +1,6 @@
 # Propositional logic and satisfiability
 
-Classical propositional logic: truth-table semantics, natural deduction and its completeness, functional completeness, normal forms and CNF transformations, resolution, interpolation, SAT-solving procedures (Davis–Putnam, DPLL, 2-SAT, Horn-SAT) and binary decision diagrams.
+Propositional logics: classical truth-table semantics, natural deduction and its completeness, functional completeness, normal forms and CNF transformations, resolution, interpolation, SAT-solving procedures (Davis–Putnam, DPLL, 2-SAT, Horn-SAT) and binary decision diagrams; intuitionistic, many-valued and substructural propositional logics and the decision problems of their calculi.
 
 - [Propositional natural deduction](propositional-natural-deduction/README.md)
 - [Binary decision diagrams](binary-decision-diagrams/README.md)
