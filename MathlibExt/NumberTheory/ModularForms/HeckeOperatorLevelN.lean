@@ -141,7 +141,7 @@ theorem det_pos_of_eq {q : ℕ} (hq : q ≠ 0) {β : Matrix (Fin 2) (Fin 2) ℤ}
   rw [h]
   exact_mod_cast Nat.pos_of_ne_zero hq
 
-/-- **The operator $T_q$ (Shimura's $T_q$ for $q$ prime to the level).** Let $N \geq 1$,
+/-- **The operator $T_q$ (Shimura's $T_q$ in weight 2 for $q$ prime to the level).** Let $N \geq 1$,
 $\Gamma$ a subgroup of $\mathrm{SL}_2(\mathbb{Z})$ containing $\Gamma_1(N)$ (for a group of level
 $N$, $\Gamma_1(N) \subseteq \Gamma \subseteq \Gamma_0(N)$), and $q \geq 1$. On cusp forms of
 weight $k$ for (the image in $\mathrm{GL}_2(\mathbb{R})$ of) $\Gamma$,
@@ -286,8 +286,9 @@ private theorem coprime_levelPart_of_coprime (N n : ℕ) {d : ℕ} (hd : Nat.Cop
   · exact (Nat.Coprime.coprime_dvd_right h hd).pow_right _
   · exact Nat.coprime_one_right d
 
-/-- **`primeToPart N n` is the largest divisor of $n$ prime to $N$**: for $n \neq 0$, every divisor
-$d$ of $n$ prime to $N$ divides `primeToPart N n`. -/
+/-- **Maximality of `primeToPart`.** For $n \neq 0$, every divisor $d$ of $n$ prime to $N$ divides
+`primeToPart N n`. With `primeToPart_dvd` and `coprime_primeToPart` (proved separately),
+`primeToPart N n` is the largest divisor of $n$ prime to $N$. -/
 theorem dvd_primeToPart (N : ℕ) {n d : ℕ} (hn : n ≠ 0) (hd : d ∣ n) (hdN : Nat.Coprime d N) :
     d ∣ primeToPart N n := by
   rw [← levelPart_mul_primeToPart N hn] at hd
@@ -297,11 +298,11 @@ section Hecke
 
 variable (N : ℕ) [NeZero N] {Γ : Subgroup SL(2, ℤ)} (hΓ : CongruenceSubgroup.Gamma1 N ≤ Γ)
 
-/-- **Hecke operators $T_n$ (Shimura's, for a group of level $N$).** Let $N \geq 1$, $\Gamma$ a
-subgroup of $\mathrm{SL}_2(\mathbb{Z})$ containing $\Gamma_1(N)$ (a group of level $N$ when
-moreover $\Gamma \subseteq \Gamma_0(N)$), and $n \geq 1$. Let $q$ = `primeToPart N n` be the
-largest divisor of $n$ prime to $N$ (`dvd_primeToPart`) and $m$ = `levelPart N n` $= n / q$. On
-cusp forms of weight $k$ for $\Gamma$,
+/-- **Hecke operators $T_n$ (Shimura's in weight 2, for a group of level $N$).** Let $N \geq 1$,
+$\Gamma$ a subgroup of $\mathrm{SL}_2(\mathbb{Z})$ containing $\Gamma_1(N)$ (a group of level $N$
+when moreover $\Gamma \subseteq \Gamma_0(N)$), and $n \geq 1$. Let $q$ = `primeToPart N n` be the
+largest divisor of $n$ prime to $N$ (`primeToPart_dvd`, `coprime_primeToPart`, `dvd_primeToPart`)
+and $m$ = `levelPart N n` $= n / q$. On cusp forms of weight $k$ for $\Gamma$,
 
 $$T_n = T_m T_q, \qquad f \mid T_n = (f \mid T_m) \mid T_q,$$
 
