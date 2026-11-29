@@ -44,6 +44,13 @@ private def d₂ : D := ULift.up 2
 private abbrev powers := Submonoid.powers (2 : ℤ)
 private abbrev L := Module.AwayDirectLimit M (2 : ℤ)
 private abbrev LM := LocalizedModule.Away (2 : ℤ) M
+
+local instance : Module ℤ L :=
+  Module.DirectLimit.module (R := ℤ) (G := fun _ : ℕ => M)
+    (f := Module.awayTransition M (2 : ℤ))
+
+local instance : Module ℤ LM :=
+  OreLocalization.instModuleOfIsScalarTower (R₀ := ℤ) (R := ℤ) (X := M) (S := powers)
 private def stage (n : ℕ) : M →ₗ[ℤ] L :=
   Module.DirectLimit.of ℤ ℕ (fun _ => M) (Module.awayTransition M (2 : ℤ)) n
 private def denominator : powers := ⟨2, ⟨1, by simp⟩⟩
@@ -59,7 +66,7 @@ private lemma double_squared (x : D) : (2 : ℤ) • ((2 : ℤ) • x) = x := by
   change (2 : ℤ) • ((2 : ℤ) • x.down) = x.down
   rw [smul_smul]
   change (4 : ℤ) • x.down = x.down
-  simpa only [zsmul_eq_mul, Int.cast_ofNat] using (one_mul x.down)
+  rw [zsmul_eq_mul, show ((4 : ℤ) : ZMod 3) = 1 by norm_num, one_mul]
 private lemma two_unit : IsUnit (algebraMap ℤ (Module.End ℤ D) (2 : ℤ)) := by
   rw [Module.End.isUnit_iff]
   change Function.Bijective (fun x : D => (2 : ℤ) • x)
@@ -76,13 +83,13 @@ private def fractionDetector : LM →ₗ[ℤ] D := LocalizedModule.lift powers r
 private def limitDetector : L →ₗ[ℤ] D := fractionDetector.comp e.toLinearMap
 
 private lemma fraction_value : fractionDetector fraction = d₂ := by
-  rw [fractionDetector, fraction, LocalizedModule.lift_mk,
+  erw [fractionDetector, fraction, LocalizedModule.lift_mk,
     Module.End.algebraMap_isUnit_inv_apply_eq_iff]
   apply ULift.ext
   change (1 : ZMod 3) = (2 : ℤ) • (2 : ZMod 3)
   decide
 private lemma forward_value : e (stage 1 m₁) = fraction := by
-  simpa only [stage, fraction, denominator, pow_one] using
+  simpa only [e, stage, fraction, denominator, pow_one] using
     Module.awayDirectLimitLinearEquiv_of M (2 : ℤ) 1 m₁
 private lemma d₂_ne_zero : d₂ ≠ 0 := by
   intro h
@@ -106,14 +113,16 @@ private lemma killed_three : stage 0 m₃ = 0 := by
 private lemma six_smul (x : M) : (6 : ℤ) • x = 0 := by
   apply ULift.ext
   change (6 : ℤ) • x.down = 0
-  simpa only [zsmul_eq_mul, Int.cast_ofNat] using (zero_mul x.down)
+  rw [zsmul_eq_mul, show ((6 : ℤ) : ZMod 6) = 0 by norm_num, zero_mul]
 private lemma six_operator : LinearMap.lsmul ℤ M (6 : ℤ) = 0 := by
-  ext x
+  apply LinearMap.ext
+  intro x
   exact six_smul x
 private lemma finite_length : Module.length ℤ M ≠ ⊤ := by
-  letI : IsArtinian ℤ M := isArtinian_of_finite (R := ℤ) (M := M)
+  let : IsArtinian ℤ M := isArtinian_of_finite (R := ℤ) (M := M)
   exact Module.length_ne_top (R := ℤ) (M := M)
-private def eulerData := Module.ElementEulerFiniteLength.of_module_length ℤ M 6 finite_length
+private theorem eulerData : Module.ElementEulerFiniteLength ℤ M 6 :=
+  Module.ElementEulerFiniteLength.of_module_length ℤ M 6 finite_length
 
 private abbrev I := ULift.{1} Unit
 private def family (_ : I) : ℤ := 6
@@ -128,6 +137,7 @@ private lemma quotientMapBase_six : quotientMapBase 6 = 0 := by
   change (2 : ℤ) • (6 : ZMod 6) = 0
   decide
 private lemma ideal_killed : J ≤ LinearMap.ker quotientMapBase := by
+  dsimp only [J]
   rw [KoszulComplex.familyIdeal_eq_span]
   apply Ideal.span_le.mpr
   rintro _ ⟨i, rfl⟩
@@ -154,7 +164,7 @@ private lemma lifted_unit_value :
     quotientMap.hom
       (((KoszulComplex.augmentation ℤ (I → ℤ)
         (KoszulComplex.familyFunctional ℤ family)).f 0).hom exteriorUnit) at h
-  rw [h, KoszulComplex.augmentation_f_zero_apply,
+  erw [h, KoszulComplex.augmentation_f_zero_apply,
     KoszulComplex.augmentationLinearLifted_apply]
   change quotientMap.hom (ULift.up (KoszulComplex.augmentationLinear ℤ (I → ℤ)
     (KoszulComplex.familyFunctional ℤ family)
@@ -188,13 +198,13 @@ example : m₃ ≠ 0 ∧ stage 0 m₃ = 0 := ⟨m₃_ne_zero, killed_three⟩
 
 /-- Multiplication clears the stage of the actual nonzero direct-limit unit. -/
 example : (2 : ℤ) • stage 1 m₁ = stage 0 m₁ := by
-  simpa only [stage, pow_one, Module.awayDirectLimitMap] using
+  simpa only [L, stage, pow_one, Module.awayDirectLimitMap] using
     Module.pow_smul_of_eq_awayDirectLimitMap M (2 : ℤ) 1 m₁
 
 /-- The torsion coefficient is genuinely nonflat over the integer ring. -/
 example : ¬Module.Flat ℤ M := by
   intro hflat
-  letI := hflat
+  let := hflat
   have hr : IsRegular (6 : ℤ) := IsRegular.of_ne_zero (by decide : (6 : ℤ) ≠ 0)
   have hz : (6 : ℤ) • m₁ = (6 : ℤ) • (0 : M) :=
     (six_smul m₁).trans ((smul_zero (6 : ℤ)).symm)
