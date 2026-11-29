@@ -33,3 +33,5 @@
 - [Length run Out](length-run-out.md)
 - [Conforms of passes](conforms-of-passes.md)
 - [M Complete iff forall in Fault Domain](m-complete-iff-forall-in-fault-domain.md)
+- [Satisfiability of data-free nfer specifications is undecidable](satisfiability-of-data-free-nfer-undecidable.md)
+- [Supervisory control of discrete-event systems](supervisory-control-of-discrete-event-systems/README.md)
