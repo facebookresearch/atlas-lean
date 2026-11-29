@@ -30,7 +30,8 @@ its point is dense: `Proj 𝒜` is irreducible. Every stalk of `Proj 𝒜` is a 
 ## References
 
 * B. Conrad, "Minimal models for elliptic curves", notes (version of 21 November 2015), §2, p. 2.
-* J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, Chapter II, §1, p. 46.
+* J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, Chapter II, §1,
+  equation (9), p. 45: the Weierstrass cubic.
 -/
 
 @[expose] public section
@@ -100,7 +101,8 @@ theorem isReduced_of_isReduced [_root_.IsReduced A] : IsReduced (Proj 𝒜) := b
 /-- **`Proj` of a graded domain is integral.** Let `𝒜` be an `ℕ`-grading of a commutative ring
 `A`. If `A` is a domain and some homogeneous element of positive degree is nonzero, then `Proj 𝒜` is
 an integral scheme. (Used for the Weierstrass cubic of B. Conrad, "Minimal models for elliptic
-curves", §2, p. 2, and J. S. Milne, *Elliptic Curves*, 2nd ed., Ch. II, §1, p. 46.) -/
+curves", §2, p. 2; the cubic is J. S. Milne, *Elliptic Curves*, 2nd ed., Ch. II, §1, equation (9),
+p. 45.) -/
 theorem isIntegral_of_isDomain [IsDomain A] (h : ∃ i, 0 < i ∧ ∃ a ∈ 𝒜 i, a ≠ 0) :
     IsIntegral (Proj 𝒜) := by
   have := isReduced_of_isReduced 𝒜

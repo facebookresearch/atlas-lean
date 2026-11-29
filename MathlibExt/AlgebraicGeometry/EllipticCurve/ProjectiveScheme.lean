@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.RingTheory.HomogeneousIdealQuotient
 public import MathlibExt.AlgebraicGeometry.EllipticCurve.ProjectiveWeierstrassPrime
+public import MathlibExt.AlgebraicGeometry.ProjectiveSpace
 public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Proper
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 
@@ -92,7 +93,7 @@ noncomputable abbrev ProjectiveScheme : Scheme.{u} :=
 /-- **The structure morphism of the projective Weierstrass curve.** The morphism
 `Proj S_W → Spec R`, the composite of the structure morphism `Proj S_W → Spec (S_W)₀` with the
 morphism induced by `R → (S_W)₀`. -/
-noncomputable def projectiveSchemeToSpec : W.ProjectiveScheme ⟶ Spec (CommRingCat.of R) :=
-  Proj.toSpecZero W.projectiveGrading ≫ Spec.map (CommRingCat.ofHom (algebraMap R _))
+noncomputable abbrev projectiveSchemeToSpec : W.ProjectiveScheme ⟶ Spec (CommRingCat.of R) :=
+  MathlibExt.AlgebraicGeometry.ProjectiveSpace.projToSpec W.projectiveGrading
 
 end WeierstrassCurve

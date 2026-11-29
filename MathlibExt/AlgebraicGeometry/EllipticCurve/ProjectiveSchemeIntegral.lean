@@ -35,7 +35,8 @@ Let `W` be a Weierstrass curve over a commutative ring `R`, with homogeneous coo
 ## References
 
 * B. Conrad, "Minimal models for elliptic curves", notes (version of 21 November 2015), §2, p. 2.
-* J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, Chapter II, §1, p. 46.
+* J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, Chapter II, §1,
+  equation (9), p. 45: the Weierstrass cubic.
 -/
 
 @[expose] public section
@@ -94,12 +95,13 @@ instance finiteType_gradeZero :
 ring `R`, the structure morphism `Proj S_W → Spec R` is proper: `Proj S_W → Spec (S_W)₀` is proper
 since `S_W` is of finite type over `(S_W)₀`, and `Spec (S_W)₀ → Spec R` is a closed immersion
 (indeed an isomorphism, `WeierstrassCurve.gradeZeroEquiv`). (B. Conrad, "Minimal models for
-elliptic curves", §2, p. 2; J. S. Milne, *Elliptic Curves*, 2nd ed., Ch. II, §1, p. 46.) -/
+elliptic curves", §2, p. 2; for the cubic `F`, J. S. Milne, *Elliptic Curves*, 2nd ed., Ch. II,
+§1, equation (9), p. 45.) -/
 instance isProper_projectiveSchemeToSpec : IsProper W.projectiveSchemeToSpec := by
   have : IsClosedImmersion
       (Spec.map (CommRingCat.ofHom (algebraMap R (W.projectiveGrading 0)))) :=
     IsClosedImmersion.spec_of_surjective _ W.bijective_algebraMap_gradeZero.2
-  unfold projectiveSchemeToSpec
+  unfold projectiveSchemeToSpec MathlibExt.AlgebraicGeometry.ProjectiveSpace.projToSpec
   infer_instance
 
 /-- Over a nontrivial ring, the coordinate `Y` is nonzero in `S_W`: evaluating at the point
@@ -122,7 +124,8 @@ discriminant) over a domain `R` with unique factorization, in particular over a 
 `Proj S_W` is integral: `S_W` is a domain
 (`WeierstrassCurve.Projective.isDomain_quotient_span_polynomial`) with the nonzero degree one
 element `Y`. (B. Conrad, "Minimal models for elliptic curves", §2, p. 2: the special fiber is
-irreducible and reduced; J. S. Milne, *Elliptic Curves*, 2nd ed., Ch. II, §1, p. 46.) The
+irreducible and reduced; for the cubic `F`, J. S. Milne, *Elliptic Curves*, 2nd ed., Ch. II, §1,
+equation (9), p. 45.) The
 density of the affine chart over a field is
 `WeierstrassCurve.isIntegral_isProper_dim_one_dense_affineChart`; geometric integrality is not
 asserted here. -/
@@ -309,8 +312,8 @@ any discriminant) over a field `F`, the topological Krull dimension of `Proj S_W
 bound: `S_W` is integral over `F[Y, Z]`, so `dim S_W ≤ 2`, and every chain of relevant homogeneous
 primes extends by one in `S_W`; lower bound: the zero ideal is strictly contained in the relevant
 homogeneous prime `(X, Z)` (the point `(0 : 1 : 0)`). (B. Conrad, "Minimal models for elliptic
-curves", §2, p. 2, "the 1-dimensional special fiber"; J. S. Milne, *Elliptic Curves*, 2nd ed.,
-Ch. II, §1, p. 46.) -/
+curves", §2, p. 2, "the 1-dimensional special fiber"; for the cubic `F`, J. S. Milne, *Elliptic
+Curves*, 2nd ed., Ch. II, §1, equation (9), p. 45.) -/
 theorem topologicalKrullDim_projectiveScheme {F : Type u} [Field F] (W : WeierstrassCurve F) :
     topologicalKrullDim W.ProjectiveScheme = 1 := by
   have : IsDomain W.HomogeneousCoordinateRing :=
