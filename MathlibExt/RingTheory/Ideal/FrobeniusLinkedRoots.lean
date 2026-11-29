@@ -12,13 +12,13 @@ public import Mathlib.FieldTheory.Minpoly.Basic
 public import Mathlib.RingTheory.Ideal.Quotient.Defs
 
 /-!
-# Roots linked by a Frobenius congruence
+# Elements linked by a Frobenius congruence
 
-`Ideal.frobenius_linked_eq_or_eq`: let `σ` be an `R`-algebra automorphism of a commutative
-`R`-algebra `A` and `𝔮` a prime ideal of `A` with `σ a ≡ a ^ p (mod 𝔮)` for every `a`. Let `S ⊆ A`
-be stable under `σ`, with its elements pairwise distinct modulo `𝔮`. If `x, y ∈ S` satisfy
-`(x ^ p - y) (x - y ^ p) ∈ 𝔮`, then `σ x = y` or `σ y = x`, and so `x` and `y` have the same
-minimal polynomial over `R`.
+`Ideal.frobenius_linked_eq_or_eq`: let `R` be a commutative ring, `σ` an `R`-algebra automorphism
+of a commutative `R`-algebra `A` and `𝔮` a prime ideal of `A` with `σ a ≡ a ^ p (mod 𝔮)` for every
+`a`. Let `S ⊆ A` be stable under `σ`, with its elements pairwise distinct modulo `𝔮`. If `x, y ∈ S`
+satisfy `(x ^ p - y) (x - y ^ p) ∈ 𝔮`, then `σ x = y` or `σ y = x`, and so
+`minpoly R x = minpoly R y`, where `minpoly` is zero on elements not integral over `R`.
 
 As `𝔮` is prime, `x ^ p - y ∈ 𝔮` or `x - y ^ p ∈ 𝔮`. In the first case `σ x ≡ x ^ p ≡ y`, and
 `σ x ∈ S`, so `σ x = y`; the second case is the same with `x` and `y` exchanged.
@@ -35,11 +35,12 @@ As `𝔮` is prime, `x ^ p - y ∈ 𝔮` or `x - y ^ p ∈ 𝔮`. In the first c
 
 namespace Ideal
 
-/-- **Frobenius-linked roots.** Let `A` be a commutative `R`-algebra, `𝔮` a prime ideal of `A`,
-`p` a natural number and `σ` an `R`-algebra automorphism of `A` with `σ a - a ^ p ∈ 𝔮` for every
-`a ∈ A`. Let `S ⊆ A` be a set with `σ(S) ⊆ S` whose elements are pairwise distinct modulo `𝔮`. If
-`x, y ∈ S` satisfy `(x ^ p - y) * (x - y ^ p) ∈ 𝔮`, then `σ x = y` or `σ y = x`, and `x` and `y`
-have the same minimal polynomial over `R`. -/
+/-- **Frobenius-linked elements.** Let `R` be a commutative ring, `A` a commutative `R`-algebra,
+`𝔮` a prime ideal of `A`, `p` a natural number and `σ` an `R`-algebra automorphism of `A` with
+`σ a - a ^ p ∈ 𝔮` for every `a ∈ A`. Let `S ⊆ A` be a set with `σ(S) ⊆ S` whose elements are
+pairwise distinct modulo `𝔮`. If `x, y ∈ S` satisfy `(x ^ p - y) * (x - y ^ p) ∈ 𝔮`, then
+`σ x = y` or `σ y = x`, and `minpoly R x = minpoly R y`, where `minpoly` is zero on elements not
+integral over `R`. -/
 theorem frobenius_linked_eq_or_eq {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
     (q : Ideal A) [q.IsPrime] {p : ℕ} (σ : A ≃ₐ[R] A) (hσ : ∀ a : A, σ a - a ^ p ∈ q)
     (S : Set A) (hσS : ∀ s ∈ S, σ s ∈ S) (hS : S.InjOn (Ideal.Quotient.mk q)) {x y : A}
