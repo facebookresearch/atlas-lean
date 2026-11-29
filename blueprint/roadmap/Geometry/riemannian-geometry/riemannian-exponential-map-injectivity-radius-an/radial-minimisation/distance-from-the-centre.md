@@ -35,6 +35,8 @@ In the intrinsic extended distance, for $0\le t_1\le t_2\le1$ the triangle inequ
 - [Gauss’s lemma on the domain of the exponential](radial-gauss-lemma.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [Heine–Borel in a proper metric space](../../../../Topology/metric-spaces/heine-borel.md)
+- [The continuous image of a compact space is compact](../../../../Topology/compactness/compact-image.md)
+- [A compact subset of a Hausdorff space is closed](../../../../Topology/general-topology/hausdorff-separation/compact-in-hausdorff-closed.md)
 
 ## Sources
 

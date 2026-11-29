@@ -4,11 +4,11 @@ Let $M$ be a finite-dimensional Hausdorff, second-countable smooth Riemannian ma
 
 $$g_{E(v)}(dE_v v,dE_v w)=g_p(v,w).$$
 
-In particular $\|dE_v v\|=\|v\|$, and $w\perp v$ implies $dE_v w\perp dE_v v$. The formula holds even at a singular differential: it does not preserve arbitrary pairings in two nonradial directions. Along the entire ray segment it gives $g_{E(tv)}(dE_{tv}v,dE_{tv}w)=g_p(v,w)$ for $0\le t\le1$.
+In particular $\|dE_v v\|=\|v\|$, and $w\perp v$ implies $dE_v w\perp dE_v v$. The formula holds even at a singular differential: other pairings need not be preserved. Along the entire ray segment it gives $g_{E(tv)}(dE_{tv}v,dE_{tv}w)=g_p(v,w)$ for $0\le t\le1$.
 
 ## Proof
 
-Vary the launch velocity: $F(t,s)=E(t(v+sw))$. Openness and star-shapedness supply a neighbourhood of $[0,1]\times\{0\}$ where this expression is smooth. Put $T=\partial_tF$ and $S=\partial_sF$, fields along $F$. In target coordinates the difference $D_tS-D_sT$ has the mixed ordinary partials as its derivative terms and $\Gamma^k_{ij}(T^iS^j-S^iT^j)$ as its connection terms. Both vanish: mixed partials commute, and the canonical connection has zero torsion. This computation requires no immersion. Metric compatibility gives the product rule for the pulled-back metric: the coordinate identity for the derivatives of $g_{ij}$, applied along $F$, absorbs the connection terms from differentiating the two fields.
+Vary the launch velocity: $F(t,s)=E(t(v+sw))$. Openness and star-shapedness supply a neighbourhood of $[0,1]\times\{0\}$ where this expression is smooth. Put $T=\partial_tF$ and $S=\partial_sF$, fields along $F$. In target coordinates the difference $D_tS-D_sT$ has the mixed ordinary partials as its derivative terms and $\Gamma^k_{ij}(T^iS^j-S^iT^j)$ as its connection terms. Both differences vanish. For the first, apply symmetry of ordinary mixed partials to each scalar coordinate of $F$ near the parameter point: multiply the component by a smooth cutoff supported in this coordinate patch in the parameter plane and equal to one near the point, then extend by zero. For the second, zero torsion gives $\Gamma^k_{ij}=\Gamma^k_{ji}$ in a coordinate frame. This computation requires no immersion. Metric compatibility gives the product rule for the pulled-back metric: the coordinate identity for the derivatives of $g_{ij}$, applied along $F$, absorbs the connection terms from differentiating the two fields.
 
 Each $t$-curve is the geodesic with initial velocity $v+sw$. Thus $D_t T=0$ and $g(T,T)=\|v+sw\|^2$ at every $t$, by the product rule. It follows that
 
@@ -23,6 +23,7 @@ All members of the family start at $p$, hence $S(0,s)=0$. Integrating in $t$ and
 ## Proof depends on
 
 - [Metric compatibility and zero torsion of the canonical connection](../../levi-civita-connection/canonical-connection-laws.md)
+- [Symmetry of ordinary mixed partials](../../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
 
 ## Sources
 
