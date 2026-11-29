@@ -301,14 +301,18 @@ def limitingValue (a : Allele d → (Allele d → ℝ) → ℝ)
 
 open MathlibExt.Probability.PoissonPointProcess in
 /-- **Large-sample limit of coalescent cost functionals** (Favero–Koskela, Theorem 3.3).
-Let `θ > 0`, let `P` be irreducible, and let the initial count vector divided by `n` tend to
-`y₀`, with positive entries summing to one. Under `HasCostAsymptotics`, the joint step process
-at event index `⌊ns⌋` converges weakly on `D([0,T])` with the joint J1 topology, for `0 ≤ T < 1`.
-The scale `n = 0` and any finitely many empty initial configurations are immaterial to the limit.
+Let `θ > 0` and let `P` be irreducible. The true backward event law `markedChainLaw` uses
+`q`, the stationary ordered sampling probabilities specified by `IsOrderedSamplingLaw`.
+This is a finite-sample condition, independent of the costs and the limit. For example, with
+one type, `P₀₀ = 1` and `q x = 1`: at size `m ≥ 2` the recursion is
+`m (m - 1) + θ m = m (m - 1 + θ)`.
 
-The theorem also asserts the existence of the ordered sampling law used in the finite
-transition probabilities; this law is characterized by its stationary singleton boundary
-values and its recursion, not by any large-sample property.
+Let the initial count vector divided by `n` tend to `y₀`, with positive entries summing to
+one. Under `HasCostAsymptotics`, the joint step process at event index `⌊ns⌋` converges weakly
+on `D([0,T])` with the joint J1 topology, for `0 ≤ T < 1`. Since the initial total divided by
+`n` tends to one and each event removes at most one lineage, for all sufficiently large `n`
+the observation window ends before one lineage remains. The absorbing extension does not
+enter the limit.
 
 The limit has deterministic state `y₀ (1-s)`. The mutation counts count points of independent
 inhomogeneous Poisson processes, one for each mark `(i,j)`, with intensity
@@ -318,19 +322,18 @@ for each point `(u,(i,j))` by time `s`. In `limitingValue` this product is expre
 exponential of the integral of `log b` against the finite counting measure. -/
 theorem_wanted tendstoInDistribution_cost_state_mutations
     (θ : ℝ) (hθ : 0 < θ) (P : StochasticMatrix d) (hP : P.IsIrreducible)
+    (q : Counts d → ℝ) (hq : IsOrderedSamplingLaw θ P q)
     (initial : ℕ → Counts d) (y₀ : Allele d → ℝ) (hy₀ : ∀ i, 0 < y₀ i)
     (hsum : ∑ i, y₀ i = 1) (hinitial : Tendsto (fun n ↦ scaled n (initial n)) atTop (𝓝 y₀))
     (c : OneStepCost d) (a : Allele d → (Allele d → ℝ) → ℝ)
     (b : Allele d × Allele d → (Allele d → ℝ) → ℝ) (hcost : HasCostAsymptotics c a b)
     (T : ℝ) (hT₀ : 0 ≤ T) (hT₁ : T < 1) :
-    ∃ (q : Counts d → ℝ) (hq : IsOrderedSamplingLaw θ P q),
-      (∀ r, IsOrderedSamplingLaw θ P r → r = q) ∧
-      ∃ (X : ℕ → (ℕ → MarkedState d) → JointPath T (Value d))
-        (Z : Measure (Point d) → JointPath T (Value d)),
-        (∀ n w s, (X n w).1 s = finiteValue c n w (Nat.floor ((n : ℝ) * s.1))) ∧
-        (∀ᵐ η ∂poissonPointProcess (mutationIntensity θ P y₀ T),
-          ∀ s, (Z η).1 s = limitingValue a b y₀ η s.1) ∧
-        TendstoInDistribution X atTop Z (fun n ↦ markedChainLaw hθ hq (initial n))
-          (poissonPointProcess (mutationIntensity θ P y₀ T))
+    ∃ (X : ℕ → (ℕ → MarkedState d) → JointPath T (Value d))
+      (Z : Measure (Point d) → JointPath T (Value d)),
+      (∀ n w s, (X n w).1 s = finiteValue c n w (Nat.floor ((n : ℝ) * s.1))) ∧
+      (∀ᵐ η ∂poissonPointProcess (mutationIntensity θ P y₀ T),
+        ∀ s, (Z η).1 s = limitingValue a b y₀ η s.1) ∧
+      TendstoInDistribution X atTop Z (fun n ↦ markedChainLaw hθ hq (initial n))
+        (poissonPointProcess (mutationIntensity θ P y₀ T))
 
 end WantedExt.Biology.PopulationGenetics.Coalescent.CostFunctionalLimit
