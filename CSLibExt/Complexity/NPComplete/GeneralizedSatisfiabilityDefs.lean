@@ -22,6 +22,36 @@ module
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 
+/-!
+# GENERALIZED SATISFIABILITY: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.GeneralizedSatisfiabilityWanted` uses, moved here from that module
+so that its proof can import them from `CSLibExt`.
+
+INSTANCE: positive integers `k₁, ..., kₘ`, a sequence `S = ⟨R₁, ..., Rₘ⟩` of subsets
+`Rᵢ ⊆ {T, F}^{kᵢ}`, a set `U` of variables, and, for `1 ≤ i ≤ m`, a collection `Cᵢ` of
+`kᵢ`-tuples of variables from `U`. QUESTION: is there a truth assignment `t : U → {T, F}` such
+that for all `i` and all `(u[1], ..., u[kᵢ]) ∈ Cᵢ`, `(t(u[1]), ..., t(u[kᵢ])) ∈ Rᵢ`?
+
+The relations are part of the instance and are given explicitly, each as the list of its
+tuples, with `true` for `T` and `false` for `F`. The variables are `0, ..., n - 1`; a tuple of
+variables is a list of variable indices (a variable may repeat within a tuple). An assignment is
+a function `t : ℕ → Bool`; only its values on `0, ..., n - 1` matter under `WellFormed`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [LO6] GENERALIZED
+SATISFIABILITY;
+T. J. Schaefer, "The complexity of satisfiability problems", Proceedings of the
+Tenth Annual ACM Symposium on Theory of Computing (STOC 1978), 216-226,
+doi:10.1145/800133.804350.
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.GeneralizedSatisfiability

@@ -26,6 +26,45 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Basic.Real.Basic
 
+/-!
+# ALLEN INTERVAL ALGEBRA SATISFIABILITY: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.AllenIntervalAlgebraSatisfiabilityWanted` uses, moved here from
+that module so that its proof can import them from `CSLibExt`.
+
+INSTANCE: interval variables `I₀, …, I_{n-1}` and a finite set of assertions `Iᵢ (R) Iⱼ`, where
+each `R` is a set of Allen's thirteen simple relations, read as their disjunction.
+QUESTION: is there an assignment of a real interval `[sᵢ, eᵢ]` with `sᵢ < eᵢ` to every variable
+such that, for every assertion `Iᵢ (R) Iⱼ`, the intervals `Iᵢ` and `Iⱼ` stand in one of the
+simple relations of `R`?
+
+The thirteen simple relations (`simpleRel`, codes `0, …, 12`) compare the endpoints of `Iᵢ` and
+`Iⱼ`, as in Allen (1983): before, after, meets, met-by, overlaps, overlapped-by, starts,
+started-by, during, contains, finishes, finished-by, and equals. For intervals of positive
+length exactly one of them holds. An assertion is a triple `(i, j, R)` with `R` a list of codes;
+the empty list is the empty disjunction, which no assignment satisfies. Several assertions may
+concern the same pair; they all have to hold. The problem is in NP: a variable that occurs in no
+assertion can take any interval of positive length, and for the at most `2m` variables occurring
+in the `m` assertions only the relative order of their endpoints matters, so a certificate
+assigns them endpoints in `{0, …, 4m - 1}`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. Vilain and H. Kautz, "Constraint propagation algorithms for temporal reasoning",
+Proceedings of the Fifth National Conference on Artificial Intelligence (AAAI-86), 1986,
+377-382, Theorem 2 ("Determining the satisfiability of a set of assertions in the interval
+algebra is NP-hard", by a reduction from 3SAT); revised version: M. Vilain, H. Kautz and
+P. van Beek, "Constraint propagation algorithms for temporal reasoning: a revised report", in
+*Readings in Qualitative Reasoning about Physical Systems*, Morgan Kaufmann (1990), 373-381,
+doi:10.1016/B978-1-4832-1447-4.50034-1. The interval algebra is that of J. F. Allen,
+"Maintaining knowledge about temporal intervals", Communications of the ACM 26(11) (1983),
+832-843, doi:10.1145/182.358434.
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.AllenIntervalAlgebraSatisfiability

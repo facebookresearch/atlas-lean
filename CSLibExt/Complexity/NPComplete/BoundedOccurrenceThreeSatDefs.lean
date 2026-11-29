@@ -20,6 +20,27 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Logics.Propositional.CNF.Semantics
 
+/-!
+# 3-SAT WITH BOUNDED OCCURRENCES: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.BoundedOccurrenceThreeSatWanted` uses, moved here from that module
+so that its proof can import them from `CSLibExt`.
+
+A 3-CNF formula in which every variable occurs at most four times in total (counting positive
+and negative occurrences). The question is whether the formula is satisfiable. The bound is
+four: with at most three occurrences per variable, every such 3-CNF formula is satisfiable.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-
+Completeness* (1979), 3-SAT with bounded occurrences; C. A. Tovey, "A simplified NP-complete
+satisfiability problem" (1984).
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.BoundedOccurrenceThreeSat

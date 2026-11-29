@@ -18,6 +18,25 @@ module
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 
+/-!
+# BETWEENNESS: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.BetweennessWanted` uses, moved here from that module so that its
+proof can import them from `CSLibExt`.
+
+A list of triples of distinct elements. The question is whether there is a total ordering in
+which the middle element of every triple lies strictly between the other two.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), BETWEENNESS; M. Opatrny,
+"Total ordering problem" (1979).
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.Betweenness

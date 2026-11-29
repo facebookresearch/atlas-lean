@@ -23,6 +23,41 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Logics.Modal.Kripke
 
+/-!
+# MODAL LOGIC S5-SATISFIABILITY: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.ModalLogicS5SatisfiabilityWanted` uses, moved here from that module
+so that its proof can import them from `CSLibExt`.
+
+INSTANCE: a set `U` of variables and a modal formula `A` over `U`, built from the variables
+with `∧`, `¬` and the necessity operator `□`. QUESTION: is `A` S5-satisfiable, that is, true at
+some world of a Kripke model whose accessibility relation is an equivalence relation?
+
+The variables are `u₀, ..., u_{n-1}`. The formula is written in postfix (reverse Polish)
+notation as a list of tokens: `0` is `∧` (binary), `1` is `¬`, `2` is `□` (unary), and `k + 3`
+is the variable `uₖ`. `parse` reads the tokens with a stack into the repository's modal
+formulas `Cslib.Modal.Formula ℕ`, with `∧` and `¬` as `Formula.and` and `Formula.neg`; a
+token list is a formula exactly when `parse` returns one. Satisfaction is
+`Cslib.Modal.KripkeModel.Satisfies`, and the models of S5 are those whose relation is an
+`Equivalence`, as in `Cslib.Modal.satisfiable_S5`.
+
+Ladner proves that non-provability in S5 is NP-complete; by the completeness of S5 for
+equivalence models, `A` is S5-satisfiable exactly when `¬A` is not S5-provable.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [LO13] MODAL LOGIC
+S5-SATISFIABILITY;
+R. E. Ladner, "The computational complexity of provability in systems of modal
+propositional logic", SIAM Journal on Computing 6 (1977), 467-480,
+doi:10.1137/0206033.
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ModalLogicS5Satisfiability

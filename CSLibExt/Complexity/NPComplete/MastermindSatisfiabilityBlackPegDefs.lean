@@ -20,6 +20,34 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.MastermindSatisfiabilityDefs
 
+/-!
+# MASTERMIND SATISFIABILITY with black-peg results: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.MastermindSatisfiabilityBlackPegWanted` uses, moved here from that
+module so that its proof can import them from `CSLibExt`.
+
+Goodrich's single-count (black-peg) Mastermind satisfiability. Codes are vectors of length
+`N` over an alphabet of `K` colors, and a guess `Vᵢ` is scored only by its black count
+`b(Vᵢ) = |{j : Vᵢ[j] = V[j]}|`, the number of positions where it matches the hidden vector
+`V` (`MastermindSatisfiability.blackPegs`, the black half of the double-count score).
+
+INSTANCE: a sequence of guesses `V₁, …, V_m` of length `N` over `K` colors, with responses
+`b(V₁), …, b(V_m)`. QUESTION: is there a vector `V` that satisfies all of these responses?
+
+Colors are `0, …, K - 1`. A guess is a list of `N` colors; the hidden vector is a function
+`Fin N → Fin K`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. T. Goodrich, "On the algorithmic complexity of the Mastermind game with black-peg
+results", Information Processing Letters 109(13) (2009), 675-678,
+doi:10.1016/j.ipl.2009.02.021, arXiv:0904.4911 (Section 2, Theorem 1).
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.MastermindSatisfiabilityBlackPeg

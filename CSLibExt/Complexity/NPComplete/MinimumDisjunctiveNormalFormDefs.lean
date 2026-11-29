@@ -26,6 +26,41 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.KeyTheorems.KarpLubyDefs
 
+/-!
+# MINIMUM DISJUNCTIVE NORMAL FORM: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.MinimumDisjunctiveNormalFormWanted` uses, moved here from that
+module so that its proof can import them from `CSLibExt`.
+
+INSTANCE: a set `U = {u₁, …, uₙ}` of variables, a set `A ⊆ {T, F}ⁿ` of truth assignments, and
+a positive integer `K`. QUESTION: is there a disjunctive normal form expression `E` over `U`,
+having no more than `K` disjuncts, which is true for precisely those truth assignments in `A`,
+and no others?
+
+Variables are `u₀, …, u_{n-1}`; a truth assignment is a list of `n` Booleans, and `A` is given
+explicitly as a list of such lists (Allender et al. call this the `A` version, `Min-DNF(A)`). A
+DNF expression is a list of disjuncts, each a list of literals `(x, b)` (`uₓ` if `b`, `¬uₓ`
+otherwise); its truth value is the repository's existing DNF semantics
+`MetaMathlibExt.Complexity.KeyTheorems.KarpLuby.dnfSat` (some disjunct has every literal
+`(x, b)` with `σ x = b`), evaluated at `σ x = a.getD x false` for an assignment `a`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [LO9] MINIMUM
+DISJUNCTIVE NORMAL FORM;
+J. F. Gimpel, "A method of producing a Boolean function having an arbitrarily
+prescribed prime implicant table", IEEE Transactions on Electronic Computers
+EC-14 (1965), 485-488, doi:10.1109/PGEC.1965.264175;
+E. Allender, L. Hellerstein, P. McCabe, T. Pitassi, and M. Saks, "Minimizing
+disjunctive normal form formulas and AC⁰ circuits given a truth table", SIAM
+Journal on Computing 38 (2008), 63-84, doi:10.1137/060664537.
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.MinimumDisjunctiveNormalForm

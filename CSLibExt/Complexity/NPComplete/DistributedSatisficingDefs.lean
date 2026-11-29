@@ -19,6 +19,40 @@ module
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 
+/-!
+# ZERO-COMMUNICATION DISTRIBUTED PROTOCOL DESIGN (DISTRIBUTED SATISFICING): definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.DistributedSatisficingWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`.
+
+Two distant agents I and II observe `y_I ∈ Y_I` and `y_II ∈ Y_II` and must each decide,
+without any communication, `u_I ∈ U_I` and `u_II ∈ U_II`; the pair of decisions must belong to a
+prescribed set `S(y_I, y_II) ⊆ U_I × U_II`.
+
+INSTANCE: finite sets `Y_I`, `U_I`, `Y_II`, `U_II` and a function
+`S : Y_I × Y_II → 2^(U_I × U_II)`.
+QUESTION: are there functions `γ_I : Y_I → U_I` and `γ_II : Y_II → U_II` such that
+`(γ_I(y_I), γ_II(y_II)) ∈ S(y_I, y_II)` for all `y_I ∈ Y_I` and `y_II ∈ Y_II`?
+
+This is Papadimitriou and Tsitsiklis's DISTRIBUTED SATISFICING problem (Section 2). Their
+Theorem 1 proves it NP-complete when the decision sets have at least two and at least three
+elements (it is polynomial when both have at most two), so the general problem is NP-complete.
+
+Encoding: the four finite sets are `Fin a`, `Fin b`, `Fin c`, `Fin d` for `a = |Y_I|`,
+`b = |Y_II|`, `c = |U_I|`, `d = |U_II|`, and `S` is the list of the allowed quadruples
+`(y_I, y_II, u_I, u_II)`, that is, `(u_I, u_II) ∈ S(y_I, y_II)` exactly when the quadruple is
+listed (repetitions are harmless). Well-formedness asks that every listed entry is in range.
+The instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
+instances, are no-instances.
+
+Source:
+C. H. Papadimitriou and J. Tsitsiklis, "On the complexity of designing distributed protocols",
+Information and Control 53 (1982), 211-218, doi:10.1016/S0019-9958(82)91034-8, Section 2
+(DISTRIBUTED SATISFICING) and Theorem 1.
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.DistributedSatisficing

@@ -22,6 +22,43 @@ module
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 
+/-!
+# CONJUNCTIVE SATISFIABILITY WITH OFFSETS: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.ConjunctiveSatisfiabilityOffsetsWanted` uses, moved here from that
+module so that its proof can import them from `CSLibExt`.
+
+The variant of CONJUNCTIVE SATISFIABILITY WITH FUNCTIONS AND INEQUALITIES ([LO16],
+`ConjunctiveSatisfiabilityFunctionsInequalitiesDefs`) "in which `W` and `V` are either of the
+form `u` or `u + c` for some `u ∈ U` and `c ∈ ℤ`", with all four relations allowed.
+
+INSTANCE: a set `U` of variables and a collection `C` of "clauses" of the form `W * V`, where `*`
+is one of `≤`, `>`, `=`, `≠`, and each of `W` and `V` is of the form `u` or `u + c` for some
+`u ∈ U` and `c ∈ ℤ`.
+QUESTION: is there an assignment of integer values to the variables `u ∈ U` such that all the
+clauses in `C` are satisfied under the usual interpretations of `≤`, `>`, `=` and `≠`?
+
+The variables are `0, …, n - 1`. A term `(u, (p, q))` is `u + (p - q)`, so the term `u` is
+`(u, (0, 0))` and `u + c` is `(u, (p, q))` with `p - q = c`. A clause `(W, r, V)` is `W ≤ V`,
+`W > V`, `W = V` or `W ≠ V` for `r = 0, 1, 2, 3`. Garey and Johnson note that the problem is
+solvable in polynomial time when only `≤` and `>`, or only `=` and `≠`, are allowed [Chan, 1977].
+Chan's Theorems 2 and 4 show that satisfiability of such relations (which he writes as a weighted
+digraph of relations `x ≥ y + c` with the `≠`-relations kept as constraints) is NP-complete.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
+NP-Completeness*, W. H. Freeman (1979), problem [LO16] CONJUNCTIVE SATISFIABILITY WITH FUNCTIONS
+AND INEQUALITIES, comment (the variant with terms `u` and `u + c`, attributed to [Chan, 1977]);
+T.-H. Chan, "An algorithm for checking PL/CV arithmetic inferences", Technical Report 77-326,
+Department of Computer Science, Cornell University (1977), Section 4, Theorems 2 and 4,
+hdl:1813/7447.
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ConjunctiveSatisfiabilityOffsets

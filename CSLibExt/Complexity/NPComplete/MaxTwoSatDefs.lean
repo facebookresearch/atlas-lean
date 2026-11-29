@@ -19,6 +19,25 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Logics.Propositional.CNF.Semantics
 
+/-!
+# MAXIMUM 2-SATISFIABILITY: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.MaxTwoSatWanted` uses, moved here from that module so that its
+proof can import them from `CSLibExt`.
+
+A 2-CNF formula (every clause has at most two literals) and a bound `K`. The question is
+whether some assignment satisfies at least `K` clauses.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-
+Completeness* (1979), MAXIMUM 2-SATISFIABILITY.
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.MaxTwoSat

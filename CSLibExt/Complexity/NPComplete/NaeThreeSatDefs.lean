@@ -20,6 +20,27 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Logics.Propositional.CNF.Semantics
 
+/-!
+# NOT-ALL-EQUAL 3-SAT: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.NaeThreeSatWanted` uses, moved here from that module so that its
+proof can import them from `CSLibExt`.
+
+A 3-CNF formula: every clause has exactly three literals. The question is whether some
+assignment makes every clause not-all-equal, that is, each clause has both a true and a false
+literal.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-
+Completeness* (1979), NOT-ALL-EQUAL 3-SAT; T. J. Schaefer, "The complexity of satisfiability
+problems" (1978).
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.NaeThreeSat

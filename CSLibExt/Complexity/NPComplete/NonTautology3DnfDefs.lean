@@ -22,6 +22,37 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.KeyTheorems.KarpLubyDefs
 
+/-!
+# NON-TAUTOLOGY OF 3DNF: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.NonTautology3DnfWanted` uses, moved here from that module so that
+its proof can import them from `CSLibExt`.
+
+Given a Boolean expression `E` over a set `U` of variables that is in disjunctive normal form,
+each disjunct of three literals, is `E` not a tautology, i.e., is there a truth assignment for
+`U` that makes `E` false?
+
+This is the restriction of NON-TAUTOLOGY
+(`WantedExt.Complexity.NPComplete.NonTautologyWanted`) to 3DNF expressions. The expression is
+given directly as its list of disjuncts, each a list of literals `(x, b)` (`uₓ` if `b = true`,
+`¬uₓ` if `b = false`), with the DNF semantics `KarpLuby.dnfSat` that
+`MinimumDisjunctiveNormalFormDefs` also uses: an assignment satisfies `E` when all literals of
+some disjunct hold. `U = {u₀, …, u_{n-1}}`; `E` has at least one disjunct, and every disjunct is
+a list of three literals (`WellFormed`).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [LO8] NON-TAUTOLOGY, comment: remains
+NP-complete for `E` in disjunctive normal form with three literals per disjunct;
+S. A. Cook, "The complexity of theorem-proving procedures", Proceedings of the 3rd Annual ACM
+Symposium on Theory of Computing (1971), 151-158, doi:10.1145/800157.805047.
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.NonTautology3Dnf

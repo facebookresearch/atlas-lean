@@ -18,6 +18,26 @@ module
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 
+/-!
+# BINARY CONSTRAINT SATISFACTION: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.BinaryCspWanted` uses, moved here from that module so that its
+proof can import them from `CSLibExt`.
+
+Variables with finite explicit domains, and binary constraints given by lists of allowed value
+pairs. The question is whether there is an assignment giving every variable a value in its
+domain and satisfying every constraint.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-
+Completeness* (1979), CONSTRAINT SATISFACTION; R. Dechter, *Constraint Processing* (2003).
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.BinaryCsp

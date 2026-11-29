@@ -23,6 +23,35 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.KeyTheorems.KarpLubyDefs
 
+/-!
+# CONSISTENT 2-TERM DNF: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.ConsistentTwoTermDNFWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`.
+
+INSTANCE: a number `n` of Boolean variables `x₀, …, x_{n-1}`, a list of positive examples and a
+list of negative examples, each a vector in `{0,1}ⁿ`. QUESTION: is there a DNF formula over
+`x₀, …, x_{n-1}` with at most two terms that is true on every positive example and false on
+every negative example?
+
+A DNF formula is a list of terms, each term a list of literals `(variable, polarity)`, and is
+true under an assignment iff all literals of some term hold (`dnfSat`, reused from
+`WantedExt.Complexity.KeyTheorems.KarpLubyWanted`, where the same representation is used).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+L. Pitt and L. G. Valiant, "Computational limitations on learning from examples", Journal of
+the ACM 35(4) (1988), 965-984, doi:10.1145/48014.63140 (disjunctions of two monomials, i.e.
+2-term DNF, cannot be learned by 2-term DNF hypotheses unless RP = NP; the reduction shows that
+deciding whether some 2-term DNF is consistent with given examples is NP-complete);
+S. Ghoshal and R. Saket, "Hardness of learning DNFs using halfspaces", arXiv:1911.06358
+(Section 1: "it is NP-hard to properly learn a t-term DNF [PV88], for any t ≥ 2").
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ConsistentTwoTermDNF
