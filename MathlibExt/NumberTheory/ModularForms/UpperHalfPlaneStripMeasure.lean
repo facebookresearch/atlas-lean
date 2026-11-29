@@ -20,7 +20,8 @@ it in the coordinates `z = x + iy`:
 * `MetaMathlibExt.map_toRealProd_restrict_strip`: its image under `z ↦ (x, y)` is the Lebesgue
   measure on `[0, 1) × (0, ∞)` with density `y^{-2}`;
 * `MetaMathlibExt.setLIntegral_strip_eq`, `MetaMathlibExt.setIntegral_strip_eq`:
-  `∫_strip φ dμ = ∫_{y > 0} ∫_0^1 y^{-2} φ(x + iy) dx dy`, for nonnegative and for integrable `φ`.
+  `∫_strip φ dμ = ∫_{y > 0} ∫_0^1 y^{-2} φ(x + iy) dx dy`, for measurable nonnegative and for
+  integrable `φ`.
 -/
 
 @[expose] public section
@@ -81,10 +82,10 @@ theorem map_toRealProd_restrict_strip :
   refine setLIntegral_congr_fun hS fun p hp => ?_
   exact nnnorm_inv_sq_eq hp.2.2
 
-/-- `x + iy = z` for `(x, y) = toRealProd z`. -/
-theorem toRealProd_symm (z : ℍ) :
-    (((toRealProd z).1 : ℂ) + (toRealProd z).2 * Complex.I) = (z : ℂ) := by
-  simpa [toRealProd] using Complex.re_add_im (z : ℂ)
+-- `x + iy = z` for `(x, y) = toRealProd z`: Mathlib's `UpperHalfPlane.re_add_im` in coordinates.
+private theorem toRealProd_symm (z : ℍ) :
+    (((toRealProd z).1 : ℂ) + (toRealProd z).2 * Complex.I) = (z : ℂ) :=
+  UpperHalfPlane.re_add_im z
 
 /-- **Integrals over the strip in coordinates, nonnegative functions.** For a measurable
 `φ : ℂ → [0, ∞]`, `∫_strip φ dμ = ∫_{y > 0} ∫_{0 ≤ x < 1} y^{-2} φ(x + iy) dx dy`, by Tonelli's
@@ -109,9 +110,9 @@ theorem setLIntegral_strip_eq {φ : ℂ → ENNReal} (hφ : Measurable φ) :
             ENNReal.ofReal (p.2 ^ (-2 : ℝ))).mul hm).aemeasurable]
         rfl
 
-/-- **Integrals over the strip in coordinates.** For `φ : ℂ → E` integrable on the strip for the
-hyperbolic measure, `∫_strip φ dμ = ∫_{y > 0} ∫_{0 ≤ x < 1} y^{-2} φ(x + iy) dx dy`, by Fubini's
-theorem. -/
+/-- **Integrals over the strip in coordinates.** For a real normed space `E` and `φ : ℂ → E`
+integrable on the strip for the hyperbolic measure,
+`∫_strip φ dμ = ∫_{y > 0} ∫_{0 ≤ x < 1} y^{-2} φ(x + iy) dx dy`, by Fubini's theorem. -/
 theorem setIntegral_strip_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {φ : ℂ → E}
     (hφ : IntegrableOn (fun z : ℍ => φ z) ModularGroup.strip) :
     ∫ z in ModularGroup.strip, φ z =
@@ -139,14 +140,14 @@ theorem setIntegral_strip_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
         simp only [ψ]
         rw [NNReal.smul_def, Real.coe_toNNReal _ (Real.rpow_nonneg (le_of_lt hy) _)]
 
-/-- `setLIntegral_strip_eq` with the inner integral over `0 < x ≤ 1`, which differs from `0 ≤ x < 1`
-by a null set. -/
+/-- `setLIntegral_strip_eq` with the inner integral over `0 < x ≤ 1`. -/
 theorem setLIntegral_strip_eq_Ioc {φ : ℂ → ENNReal} (hφ : Measurable φ) :
     ∫⁻ z in ModularGroup.strip, φ z =
       ∫⁻ y in Ioi (0 : ℝ), ∫⁻ x in Ioc (0 : ℝ) 1,
         ENNReal.ofReal (y ^ (-2 : ℝ)) * φ (x + y * Complex.I) := by
   rw [setLIntegral_strip_eq hφ]
   refine lintegral_congr fun y => ?_
+  -- `0 ≤ x < 1` and `0 < x ≤ 1` differ by a null set
   exact setLIntegral_congr Ico_ae_eq_Ioc
 
 /-- `setIntegral_strip_eq` with the inner integral written as the interval integral over `[0, 1]`.
