@@ -42,8 +42,8 @@ open Complex Real
 namespace MetaMathlibExt
 
 /-- **The positive definite binary form of $z$.** The function
-$Q_z(m, n) = |m + nz|^2 / \operatorname{Im} z$; for $z$ in the upper half-plane it is a positive
-definite binary quadratic form of determinant $1$ (`le_binaryQuadForm`). -/
+$Q_z(m, n) = |m + nz|^2 / \operatorname{Im} z$; for $z$ in the upper half-plane it is positive
+definite (`le_binaryQuadForm`). -/
 noncomputable def binaryQuadForm (z : ℂ) (p : ℤ × ℤ) : ℝ :=
   Complex.normSq ((p.1 : ℂ) + (p.2 : ℂ) * z) / z.im
 
@@ -300,8 +300,7 @@ theorem binaryTheta_one_div (z : ℂ) {t : ℝ} (ht : 0 < t) (hz : 0 < z.im) :
   push_cast
   field_simp
 
-/-- For $\operatorname{Im} z > 0$, $\Theta_z$ is continuous on $(0, \infty)$: the series converges
-uniformly on $[t_0, \infty)$ for $t_0 > 0$. -/
+/-- For $\operatorname{Im} z > 0$, $\Theta_z$ is continuous on $(0, \infty)$. -/
 theorem continuousOn_binaryTheta {z : ℂ} (hz : 0 < z.im) :
     ContinuousOn (binaryTheta z) (Set.Ioi 0) := by
   refine continuousOn_of_forall_continuousAt fun t ht => ?_
@@ -330,10 +329,11 @@ by
   exact_mod_cast this
 
 /-- **Decay of $\Theta_z - 1$.** For $\operatorname{Im} z > 0$, $\Theta_z(t) - 1 = O(t^r)$ as
-$t \to \infty$ for every real $r$; indeed $|\Theta_z(t) - 1| \le K e^{-\pi c t}$ for $t \ge 1$, with
-$c = r(z)^2/(2y)$ and a constant $K$ that depends on $z$ but not on $t$. -/
+$t \to \infty$ for every real $r$. -/
 theorem binaryTheta_sub_one_isBigO {z : ℂ} (hz : 0 < z.im) (r : ℝ) :
     (fun t => binaryTheta z t - 1) =O[Filter.atTop] fun t => t ^ r := by
+  -- The proof bounds `|Θ_z(t) - 1|` by `K e^{-π c t}` for `t ≥ 1`, with `c = r(z)^2/(2y)` and a
+  -- constant `K` depending on `z` but not on `t`; that estimate is not part of the statement.
   set c := binaryQuadFormConst z hz
   have hc := binaryQuadFormConst_pos hz
   set K := ∑' p : ℤ × ℤ, Real.exp (-π * 1 * binaryQuadForm z p)
