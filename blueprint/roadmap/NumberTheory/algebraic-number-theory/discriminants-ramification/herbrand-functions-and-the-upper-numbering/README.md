@@ -47,13 +47,13 @@ Developments in Mathematics, 1995*, International Press, 1995, §2.1, pp. 50–5
 Texts in Mathematics 67, Springer, 1979, Chapter IV, §3 (cited by Darmon, Diamond and Taylor; not consulted for these
 pages).
 
-The function $i_G$ and the Herbrand function $\varphi$ are declarations of `MathlibExt/RingTheory/RamificationInertia/HerbrandFunction` and `MathlibExt/RingTheory/RamificationInertia/HerbrandPhi`, and their pages sit with those modules in "Decomposition and inertia groups":
-[The function i_G of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/the-function-i-g.md) and
-[The Herbrand function of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/the-herbrand-function.md).
+The function $i_G$, the Herbrand function $\varphi$ and $\varphi$ through $i_G$ are declarations of `MathlibExt/RingTheory/RamificationInertia/HerbrandFunction`, `MathlibExt/RingTheory/RamificationInertia/HerbrandPhi` and `MathlibExt/RingTheory/RamificationInertia/HerbrandPhiIG`, and their pages sit with those modules in "Decomposition and inertia groups":
+[The function i_G of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/the-function-i-g.md),
+[The Herbrand function of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/the-herbrand-function.md) and
+[The Herbrand function through i_G](../../../../RingTheory/ramification/decomposition-and-inertia-groups/the-herbrand-function-through-i-g.md).
 
 - [The function i_G of a quotient](the-function-i-g-of-a-quotient.md)
 - [Properties of the Herbrand function](properties-of-the-herbrand-function.md)
-- [The Herbrand function through i_G](the-herbrand-function-through-i-g.md)
 - [Herbrand's theorem](herbrand-s-theorem.md)
 - [Transitivity of the Herbrand functions](transitivity-of-the-herbrand-functions.md)
 - [Upper numbering of the ramification groups of a finite Galois extension](upper-numbering-of-a-finite-galois-extension.md)
