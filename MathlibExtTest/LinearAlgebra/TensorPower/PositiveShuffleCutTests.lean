@@ -12,7 +12,6 @@ import MathlibExt.LinearAlgebra.TensorPower.ShuffleCuts
 import Mathlib.LinearAlgebra.Pi
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Omega
 
 /-!
 # Positive signed shuffles and degree-two cut values over the integers
@@ -31,6 +30,12 @@ open AlgebraicTopology.EilenbergZilber
 open scoped TensorProduct BigOperators
 
 namespace PositiveShuffleCutTests
+
+local instance : DecidableEq (Shuffle 1 2) := fun s t =>
+  decidable_of_iff (s.perm = t.perm) ⟨Shuffle.ext, fun h => h ▸ rfl⟩
+
+local instance : DecidableEq (Shuffle 1 1) := fun s t =>
+  decidable_of_iff (s.perm = t.perm) ⟨Shuffle.ext, fun h => h ▸ rfl⟩
 
 private abbrev V := Fin 3 → ℤ
 private def e (i : Fin 3) : V := fun j => if j = i then 1 else 0
@@ -180,7 +185,7 @@ private lemma signed12 :
     Finset.sum_insert (by simp [sh0_ne_sh1, sh0_ne_sh2]),
     Finset.sum_insert (by simp [sh1_ne_sh2]), Finset.sum_singleton]
   rw [sign0, sign1, sign2, inverse0, inverse1, inverse2]
-  simp only [one_smul, neg_one_smul, sub_eq_add_neg]
+  simp only [one_smul, neg_one_smul, sub_eq_add_neg, add_assoc]
 
 private lemma shuffle11_any (σ : Equiv.Perm (Fin 2)) : IsShuffle (p := 1) (q := 1) σ := by
   constructor <;> intro i j hij <;> fin_cases i <;> fin_cases j <;> simp at hij
@@ -255,6 +260,7 @@ private def proper11 : TensorPower.ProperShuffleDegreeCut 2 :=
 private lemma proper2_eq (z : TensorPower.ProperShuffleDegreeCut 2) : z = proper11 := by
   apply Subtype.ext
   apply Subtype.ext
+  change (z.val.val : ℕ × ℕ) = (1, 1)
   apply Prod.ext <;> have hsum := z.val.property <;> have hpos := z.property <;> omega
 
 private lemma proper_value :

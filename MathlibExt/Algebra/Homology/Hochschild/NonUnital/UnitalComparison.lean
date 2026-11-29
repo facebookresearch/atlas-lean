@@ -81,8 +81,11 @@ def complexIsoUnital :
         face_eq_unital (k := k) (B := A) (M := M) j i
       exact congrArg (fun d : chainLevel k A M (j + 1) ⟶ chainLevel k A M j =>
         (-1 : ℤ) ^ i.val • d) hf.symm
-    simpa only [Category.id_comp, Category.comp_id] using
-      (ModuleCat.Algebra.Hochschild.chainComplex_d k A M j).trans hboundary)
+    apply ModuleCat.hom_ext
+    change ((ModuleCat.Algebra.Hochschild.chainComplex k A M).d (j + 1) j).hom =
+      ((complex l r h).d (j + 1) j).hom
+    exact congrArg (fun f : chainLevel k A M (j + 1) ⟶ chainLevel k A M j => f.hom)
+      ((ModuleCat.Algebra.Hochschild.chainComplex_d k A M j).trans hboundary))
 
 @[simp]
 theorem complexIsoUnital_hom_f (n : ℕ) :
