@@ -122,6 +122,29 @@ example : (∏ i, ((centeredBinomial 1).map (fun z : ℤ => (z : ZMod 7))) (targ
 example : (∏ i, ((centeredBinomial 1).map (fun z : ℤ => (z : ZMod 7))) (target i)) = 1 / 16 :=
   (centeredBinomial_coefficients_apply 2 1 7 target).symm.trans joint_mass
 
+-- Modulo two, the two unequal bit pairs give residue 1 and the two equal pairs give
+-- residue 0. Thus four of the sixteen arrays attain the vector (1, 0).
+private def targetModTwo : Fin 2 → ZMod 2 := fun i => if i = 0 then 1 else 0
+
+private def reduceModTwo (b : TwoBlocks) (i : Fin 2) : ZMod 2 :=
+  (↑((b i).1.card - ((b i).2.card : ℤ)) : ZMod 2)
+
+private lemma joint_mass_modTwo :
+    (uniformOfFintype TwoBlocks).map reduceModTwo targetModTwo = 1 / 4 := by
+  have hcard : ((Finset.univ : Finset TwoBlocks).filter
+      (fun b => targetModTwo = reduceModTwo b)).card = 4 := by decide
+  classical
+  rw [PMF.map_apply, tsum_fintype]
+  simp only [uniformOfFintype_apply]
+  rw [← Finset.sum_filter, Finset.sum_const, hcard, nsmul_eq_mul]
+  norm_num [TwoBlocks, Fintype.card_fun, Fintype.card_prod, Fintype.card_finset, div_eq_mul_inv]
+  rw [show (16 : ℝ≥0∞) = 4 * 4 by norm_num, ENNReal.mul_inv, ← mul_assoc,
+    ENNReal.mul_inv_cancel (by norm_num) (by simp), one_mul] <;> simp
+
+-- The public factorization must also match the exact count with modular collisions.
+example : (∏ i, ((centeredBinomial 1).map (fun z : ℤ => (z : ZMod 2))) (targetModTwo i)) = 1 / 4 :=
+  (centeredBinomial_coefficients_apply 2 1 2 targetModTwo).symm.trans joint_mass_modTwo
+
 -- The residue 6 has centered representative -1 modulo 7. At the even boundary q = 2,
 -- the residue of -1 instead has representative +1, so the strict no-wrap hypothesis matters.
 example : (6 : ZMod 7).valMinAbs = -1 := by decide
