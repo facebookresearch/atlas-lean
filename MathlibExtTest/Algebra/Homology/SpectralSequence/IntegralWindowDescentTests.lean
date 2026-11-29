@@ -101,13 +101,13 @@ private abbrev coneHomologyIso : P.homology 0 ≅ P.X 0 :=
     (by change P.d 0 (c.next 0) = 0; exact cone_d _ _)).left.homologyIso
 
 private theorem intervalCone :
-    T.ω₁.obj (mk₁ (homOfLE (show ((-1 : ℤ) : EInt) ≤ (0 : EInt) by simp))) =
+    T.ω₁.obj (mk₁ (homOfLE (show ((-1 : ℤ) : EInt) ≤ (0 : EInt) by decide))) =
       (HomotopyCategory.quotient C c).obj P := by
-  have hmap : F.map (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by simp)) = u := by
+  have hmap : F.map (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by decide)) = u := by
     change (mk₁ u).map (homOfLE (show (0 : Fin 2) ≤ 1 by decide)) = u
     rfl
   change (HomotopyCategory.quotient C c).obj
-      (CochainComplex.mappingCone (F.map (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by simp)))) = _
+      (CochainComplex.mappingCone (F.map (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by decide)))) = _
   rw [hmap]
   rfl
 
@@ -123,21 +123,24 @@ private abbrev lift := Y.windowToCycles 0 0 1 (by omega)
 private abbrev π := Y.windowπ 0 0 1 1 (by omega) (by omega)
 private abbrev boundary := Y.windowBoundary 0 0 1 1 (by omega) (by omega)
 
-private abbrev chart : W ≅ Z :=
-  Y.EIsoH (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by simp)) (-1) 0 1 (by omega) (by omega) ≪≫
-    intervalIso
+private abbrev chart : W ≅ Z := by
+  change Y.E (𝟙 ((-1 : ℤ) : EInt))
+      (homOfLE (show ((-1 : ℤ) : EInt) ≤ (0 : EInt) by decide)) (𝟙 (0 : EInt))
+      (-1) 0 1 (by omega) (by omega) ≅ Z
+  exact Y.EIsoH (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by decide))
+    (-1) 0 1 (by omega) (by omega) ≪≫ intervalIso
 
 private theorem representative_chart : lift ≫ π ≫ chart.hom = intervalIso.hom := by
   have hπ := Y.πE_EIsoH_hom
-    (homOfLE (show ((-1 : ℤ) : EInt) ≤ (0 : EInt) by simp)) (-1) 0 1 (by omega) (by omega)
+    (homOfLE (show ((-1 : ℤ) : EInt) ≤ (0 : EInt) by decide)) (-1) 0 1 (by omega) (by omega)
   have hc := Y.cyclesIsoH_inv_hom_id
-    (homOfLE (show ((-1 : ℤ) : EInt) ≤ (0 : EInt) by simp)) 0 1 (by omega)
-  change π ≫ (Y.EIsoH (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by simp))
+    (homOfLE (show ((-1 : ℤ) : EInt) ≤ (0 : EInt) by decide)) 0 1 (by omega)
+  change π ≫ (Y.EIsoH (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by decide))
     (-1) 0 1 (by omega) (by omega)).hom =
-      (Y.cyclesIsoH (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by simp)) 0 1 (by omega)).hom at hπ
+      (Y.cyclesIsoH (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by decide)) 0 1 (by omega)).hom at hπ
   change lift ≫
-      (Y.cyclesIsoH (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by simp)) 0 1 (by omega)).hom = 𝟙 _ at hc
-  have h : lift ≫ π ≫ (Y.EIsoH (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by simp))
+      (Y.cyclesIsoH (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by decide)) 0 1 (by omega)).hom = 𝟙 _ at hc
+  have h : lift ≫ π ≫ (Y.EIsoH (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by decide))
       (-1) 0 1 (by omega) (by omega)).hom = 𝟙 _ := by
     rw [hπ]
     exact hc
@@ -152,15 +155,13 @@ private theorem detector_boundary : boundary ≫ detector = 0 := by
   exact (Category.assoc boundary π chart.hom).symm.trans
     ((congrArg (fun f => f ≫ chart.hom) hb).trans CategoryTheory.Limits.zero_comp)
 
-private abbrev cofork := Y.windowCofork 0 0 1 1 (by omega) (by omega)
-private abbrev hc := Y.windowCoforkIsColimit 0 0 1 1 (by omega) (by omega)
-private abbrev descended : W ⟶ Z := (hc.desc' detector detector_boundary).val
+private abbrev cofork : CokernelCofork boundary := Y.windowCofork 0 0 1 1 (by omega) (by omega)
+private abbrev hc : IsColimit cofork := Y.windowCoforkIsColimit 0 0 1 1 (by omega) (by omega)
+private abbrev descended : W ⟶ Z := hc.desc (CokernelCofork.ofπ detector detector_boundary)
 
 private theorem descended_chart : descended = chart.hom := by
   apply (cancel_epi π).1
-  have h := (hc.desc' detector detector_boundary).property
-  change π ≫ descended = detector at h
-  exact h
+  exact hc.fac (CokernelCofork.ofπ detector detector_boundary) WalkingParallelPair.one
 
 private abbrev unitInterval : ↥(Y.intervalH 0 (-1) 0 (by omega)) := intervalIso.inv.hom 1
 private abbrev unitWindow : ↥W := (lift ≫ π).hom unitInterval
