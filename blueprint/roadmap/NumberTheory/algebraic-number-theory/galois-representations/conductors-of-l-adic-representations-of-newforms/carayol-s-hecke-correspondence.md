@@ -2,7 +2,7 @@
 
 Let $F$ be a finite extension of $\mathbb{Q}_p$ with Weil group $W_F$, and identify characters of $F^\times$ with
 characters of $W_F$ through the isomorphism $\mathrm{Art}_F$ of
-[Weil group of a p-adic field](weil-deligne-representations/weil-group-of-a-p-adic-field.md), which sends
+[Weil group of a p-adic field](../weil-deligne-representations/weil-group-of-a-p-adic-field.md), which sends
 uniformizers to geometric Frobenius elements. Write $\omega = \lvert \cdot \rvert_F$ and $\omega^s$ for its complex
 powers, and, for a character $\chi$ of $F^\times$, $\chi.\pi = \pi \otimes (\chi \circ \det)$ for a representation
 $\pi$ of $\mathrm{GL}_2(F)$ and $\chi.\sigma = \sigma \otimes \chi$ for a Weil–Deligne representation $\sigma$ of
@@ -10,15 +10,15 @@ $W_F$; $\check\sigma$ is the contragredient and $\chi_\pi$ the central character
 
 For an irreducible admissible infinite-dimensional representation $\pi$ of $\mathrm{GL}_2(F)$, Carayol's
 **Hecke correspondence** attaches the Frobenius-semisimple two-dimensional complex
-[Weil–Deligne representation](weil-deligne-representations/weil-deligne-representations.md) $\sigma(\pi)$ of
+[Weil–Deligne representation](../weil-deligne-representations/weil-deligne-representations.md) $\sigma(\pi)$ of
 $W_F$ characterized by
 
 $$L(\chi.\check\sigma(\pi), s) = L(\chi.\omega^{1/2}.\pi, s), \qquad
 \varepsilon(\chi.\check\sigma(\pi), s, \psi) = \varepsilon(\chi.\omega^{1/2}.\pi, s, \psi)$$
 
 for every character $\chi$ of $F^\times$ and every nontrivial additive character $\psi$ of $F$, with the factors of
-[L- and ε-factors of pairs for GLₙ and of Weil–Deligne representations](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/l-and-epsilon-factors-of-pairs.md).
-It differs from the [local Langlands correspondence](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/local-langlands-correspondence-for-gl-n.md)
+[L- and ε-factors of pairs for GLₙ and of Weil–Deligne representations](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/l-and-epsilon-factors-of-pairs.md).
+It differs from the [local Langlands correspondence](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/local-langlands-correspondence-for-gl-n.md)
 by the twist by $\omega^{1/2}$ followed by the contragredient:
 
 $$\sigma(\pi) \cong \bigl(\mathrm{rec}_2(\pi) \otimes \omega^{1/2}\bigr)^{\vee}.$$
@@ -27,7 +27,7 @@ It satisfies:
 
 1. for an irreducible principal series $\pi = \mathrm{Ind}(\xi_1, \xi_2)$,
    $\sigma(\pi) = \xi_1^{-1}\omega^{-1/2} \oplus \xi_2^{-1}\omega^{-1/2}$, with $N = 0$; here $\mathrm{Ind}(\xi_1, \xi_2)$, Carayol's
-   unitary induction, is the [normalized parabolic induction](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/parabolic-induction-and-jacquet-functors.md)
+   unitary induction, is the [normalized parabolic induction](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/parabolic-induction-and-jacquet-functors.md)
    from the upper triangular Borel subgroup of the character
    $\left(\begin{smallmatrix} a & 0 \\ 0 & b \end{smallmatrix}\right) \mapsto \xi_1(a)\xi_2(b)$ of the diagonal torus;
 2. $\det \sigma(\pi) = \chi_\pi^{-1} \omega^{-1}$;
@@ -55,7 +55,7 @@ This node is still to be broken down. A good expansion states and links:
    §1.3, p. 538); its uniqueness: if $\sigma'$ also satisfies the two identities, the preimage $\Pi'$ of $\check\sigma'$ under
    $\mathrm{rec}_2$ has the $L$- and $\varepsilon$-factors of the twists of $\omega^{1/2}.\pi$, so that $\Pi' \cong \omega^{1/2}.\pi$, hence
    $\sigma' \cong \sigma(\pi)$, by the bijectivity of $\mathrm{rec}_2$ and the
-   [local converse theorem for GLₙ](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/local-converse-theorem-for-gl-n.md)
+   [local converse theorem for GLₙ](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/local-converse-theorem-for-gl-n.md)
    with $n = 2$, once $\Pi'$ is known to be generic, the converse theorem comparing generic representations. A
    non-generic irreducible $\Pi'$ is a character $\chi \circ \det$; its twist by $\chi^{-1}$, the trivial representation, has
    the $L$-factor $L(\lvert\cdot\rvert^{1/2}, s)\,L(\lvert\cdot\rvert^{-1/2}, s)$ of $\lvert\cdot\rvert^{1/2} \oplus \lvert\cdot\rvert^{-1/2}$, which no twist of
@@ -66,9 +66,9 @@ This node is still to be broken down. A good expansion states and links:
    uniformizers;
 3. the value of $\mathrm{rec}_2$ on an irreducible principal series, $\mathrm{rec}_2(\mathrm{Ind}(\xi_1, \xi_2)) = \xi_1
    \oplus \xi_2$ for unitary induction: in the
-   [Langlands classification for GLₙ](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/langlands-classification-for-gl-n.md)
+   [Langlands classification for GLₙ](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/langlands-classification-for-gl-n.md)
    an irreducible $\mathrm{Ind}(\xi_1, \xi_2)$ is $L(\{\xi_1\}, \{\xi_2\})$, for two segments of length one, and the
-   [construction of the correspondence](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/construction-of-the-local-langlands-correspondence.md)
+   [construction of the correspondence](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/construction-of-the-local-langlands-correspondence.md)
    gives $\mathrm{rec}(L(\Delta_1, \dots, \Delta_r)) = \bigoplus_i \mathrm{rec}(\pi_i) \otimes \mathrm{Sp}(m_i)$ for
    $\Delta_i = [\pi_i, \nu^{m_i - 1}\pi_i]$, here with $m_1 = m_2 = 1$; this gives item 1, and the determinant and twist identities 2 and 3, from those of $\mathrm{rec}_2$;
 4. the rationality of $\sigma(\pi)$ when $\pi$ is defined over a number field, which Carayol takes from Waldspurger
@@ -79,19 +79,19 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Local Langlands correspondence for GLₙ](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/local-langlands-correspondence-for-gl-n.md), for $\mathrm{rec}_2$
-- [L- and ε-factors of pairs for GLₙ and of Weil–Deligne representations](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/l-and-epsilon-factors-of-pairs.md), for the $L$- and $\varepsilon$-factors on both sides
-- [Weil–Deligne representations](weil-deligne-representations/weil-deligne-representations.md), for Frobenius-semisimple Weil–Deligne representations, twists, contragredients and determinants
-- [Weil group of a p-adic field](weil-deligne-representations/weil-group-of-a-p-adic-field.md), for $W_F$, $I_F$, the geometric Frobenius and $\mathrm{Art}_F$
-- [Smooth and admissible representations of p-adic groups](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/smooth-representations-of-p-adic-groups.md), for irreducible admissible representations of $\mathrm{GL}_2(F)$, their twists and central characters
-- [Parabolic induction and Jacquet functors](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/parabolic-induction-and-jacquet-functors.md), for the normalized induction $\mathrm{Ind}(\xi_1, \xi_2)$ from the upper triangular Borel subgroup of $\mathrm{GL}_2(F)$
+- [Local Langlands correspondence for GLₙ](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/local-langlands-correspondence-for-gl-n.md), for $\mathrm{rec}_2$
+- [L- and ε-factors of pairs for GLₙ and of Weil–Deligne representations](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/l-and-epsilon-factors-of-pairs.md), for the $L$- and $\varepsilon$-factors on both sides
+- [Weil–Deligne representations](../weil-deligne-representations/weil-deligne-representations.md), for Frobenius-semisimple Weil–Deligne representations, twists, contragredients and determinants
+- [Weil group of a p-adic field](../weil-deligne-representations/weil-group-of-a-p-adic-field.md), for $W_F$, $I_F$, the geometric Frobenius and $\mathrm{Art}_F$
+- [Smooth and admissible representations of p-adic groups](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/smooth-representations-of-p-adic-groups.md), for irreducible admissible representations of $\mathrm{GL}_2(F)$, their twists and central characters
+- [Parabolic induction and Jacquet functors](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/parabolic-induction-and-jacquet-functors.md), for the normalized induction $\mathrm{Ind}(\xi_1, \xi_2)$ from the upper triangular Borel subgroup of $\mathrm{GL}_2(F)$
 
 ## Proof depends on
 
-- [Local Langlands correspondence for GLₙ](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/local-langlands-correspondence-for-gl-n.md), for the properties of $\mathrm{rec}_2$: preservation of the factors of pairs, bijectivity, and compatibility with twists, determinants and contragredients
-- [Local converse theorem for GLₙ](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/local-converse-theorem-for-gl-n.md), for $n = 2$, which with the bijectivity of $\mathrm{rec}_2$ gives the uniqueness of $\sigma(\pi)$ (expansion item 1)
-- [Langlands classification for GLₙ](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/langlands-classification-for-gl-n.md), for an irreducible $\mathrm{Ind}(\xi_1, \xi_2)$ being $L(\{\xi_1\}, \{\xi_2\})$ (expansion item 3)
-- [Construction of the local Langlands correspondence for GLₙ](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/construction-of-the-local-langlands-correspondence.md), for $\mathrm{rec}(L(\Delta_1, \dots, \Delta_r)) = \bigoplus_i \mathrm{rec}(\pi_i) \otimes \mathrm{Sp}(m_i)$, which gives $\mathrm{rec}_2(\mathrm{Ind}(\xi_1, \xi_2)) = \xi_1 \oplus \xi_2$ (expansion item 3)
+- [Local Langlands correspondence for GLₙ](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/local-langlands-correspondence-for-gl-n.md), for the properties of $\mathrm{rec}_2$: preservation of the factors of pairs, bijectivity, and compatibility with twists, determinants and contragredients
+- [Local converse theorem for GLₙ](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/local-converse-theorem-for-gl-n.md), for $n = 2$, which with the bijectivity of $\mathrm{rec}_2$ gives the uniqueness of $\sigma(\pi)$ (expansion item 1)
+- [Langlands classification for GLₙ](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/langlands-classification-for-gl-n.md), for an irreducible $\mathrm{Ind}(\xi_1, \xi_2)$ being $L(\{\xi_1\}, \{\xi_2\})$ (expansion item 3)
+- [Construction of the local Langlands correspondence for GLₙ](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/construction-of-the-local-langlands-correspondence.md), for $\mathrm{rec}(L(\Delta_1, \dots, \Delta_r)) = \bigoplus_i \mathrm{rec}(\pi_i) \otimes \mathrm{Sp}(m_i)$, which gives $\mathrm{rec}_2(\mathrm{Ind}(\xi_1, \xi_2)) = \xi_1 \oplus \xi_2$ (expansion item 3)
 
 ## Sources
 

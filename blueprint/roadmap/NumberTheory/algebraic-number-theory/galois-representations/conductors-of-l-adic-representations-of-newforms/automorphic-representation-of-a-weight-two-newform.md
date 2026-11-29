@@ -3,14 +3,14 @@
 Let $N \ge 1$ and let $f = \sum_{n \ge 1} a_n q^n$ be a newform of weight $2$ and level $N$ in the sense of
 Darmon, Diamond and Taylor: an element of $S_2(\Gamma_1(N))$ with $a_1 = 1$ that is an eigenvector of the Hecke
 operators $T_p$ ($p \nmid N$) and $U_q$ ($q \mid N$), which are the
-[Hecke operators](../../modular-forms-q-series/modular-forms/hecke-operators-of-level-n.md) $T_p$ and $T_q$ on $S_2(\Gamma_1(N))$, and of the
+[Hecke operators](../../../modular-forms-q-series/modular-forms/hecke-operators-of-level-n.md) $T_p$ and $T_q$ on $S_2(\Gamma_1(N))$, and of the
 diamond operators $\langle d \rangle f(\tau) = (c\tau + d)^{-2} f\bigl(\tfrac{a\tau + b}{c\tau + d}\bigr)$ for
 $\left(\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}\right) \in \Gamma_0(N)$, and that lies in the new subspace,
 the orthogonal complement, for the Petersson scalar product
 $\langle f, g \rangle = \int_{\mathcal{H}/\Gamma_1(N)} f(\tau)\overline{g(\tau)}\,dx\,dy$ ($\tau = x + iy$), of the span of the
 forms $g(a\tau)$ with $g \in S_2(\Gamma_1(M))$, $M < N$ and $aM \mid N$. Let $\psi \colon (\mathbb{Z}/N\mathbb{Z})^\times \to \mathbb{C}^\times$
 send $d$ to the eigenvalue of $\langle d \rangle$ on $f$, so that $f$ has nebentypus $\psi$ in the convention of
-[Galois representations attached to normalized eigenforms](../../not-yet-classified/exists-galois-rep-charpoly-frob.md):
+[Galois representations attached to normalized eigenforms](../../../not-yet-classified/exists-galois-rep-charpoly-frob.md):
 $f\bigl(\tfrac{a\tau + b}{c\tau + d}\bigr) = \psi(d)(c\tau + d)^2 f(\tau)$ for
 $\left(\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}\right) \in \Gamma_0(N)$.
 
@@ -39,7 +39,7 @@ with $\det(g_\infty) > 0$, and $k \in K_0(N)$. Then:
    [Casselman's theorem on local newforms](local-newforms-for-gl-2.md) is $\mathfrak{c}(\pi_p) = p^{v_p(N)}\mathbb{Z}_p$;
 3. for every prime $p \nmid N$, $\pi_p \cong \mathrm{Ind}(\xi_1, \xi_2)$ for unramified characters $\xi_1, \xi_2$ of
    $\mathbb{Q}_p^\times$ such that $\xi_1(p)p^{1/2}$ and $\xi_2(p)p^{1/2}$ are the roots of $X^2 - a_p X + \psi(p)\,p$, where
-   $\mathrm{Ind}(\xi_1, \xi_2)$ is the [normalized parabolic induction](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/parabolic-induction-and-jacquet-functors.md)
+   $\mathrm{Ind}(\xi_1, \xi_2)$ is the [normalized parabolic induction](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/parabolic-induction-and-jacquet-functors.md)
    from the upper triangular Borel subgroup of the character
    $\left(\begin{smallmatrix} a & 0 \\ 0 & b \end{smallmatrix}\right) \mapsto \xi_1(a)\xi_2(b)$ of the diagonal torus: the
    smooth functions $\phi$ on $\mathrm{GL}_2(\mathbb{Q}_p)$ with
@@ -84,18 +84,18 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Automorphic forms, cusp forms and automorphic representations](../../../RepresentationTheory/automorphic-representations/automorphic-forms-on-reductive-groups/automorphic-forms-and-automorphic-representations.md), for automorphic forms on $\mathrm{GL}_2(\mathbb{A}_{\mathbb{Q}})$, the global Hecke algebra $\mathcal{H}$ acting on them by right convolution, and automorphic representations
-- [Tensor product theorem for automorphic representations](../../../RepresentationTheory/automorphic-representations/automorphic-forms-on-reductive-groups/tensor-product-theorem.md), for the local components $\pi_v$, irreducible admissible representations of $\mathrm{GL}_2(\mathbb{Q}_p)$ at the primes and a $(\mathfrak{g}, K_\infty)$-module at the real place
-- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../modular-forms-q-series/modular-forms/hecke-operators-of-level-n.md), for the operators $T_p$ ($p \nmid N$) and $U_q = T_q$ ($q \mid N$) on $S_2(\Gamma_1(N))$
-- [Galois representations attached to normalized eigenforms](../../not-yet-classified/exists-galois-rep-charpoly-frob.md), for the nebentypus convention $f \mid_2 \gamma = \psi(d) f$, $\gamma \in \Gamma_0(N)$
+- [Automorphic forms, cusp forms and automorphic representations](../../../../RepresentationTheory/automorphic-representations/automorphic-forms-on-reductive-groups/automorphic-forms-and-automorphic-representations.md), for automorphic forms on $\mathrm{GL}_2(\mathbb{A}_{\mathbb{Q}})$, the global Hecke algebra $\mathcal{H}$ acting on them by right convolution, and automorphic representations
+- [Tensor product theorem for automorphic representations](../../../../RepresentationTheory/automorphic-representations/automorphic-forms-on-reductive-groups/tensor-product-theorem.md), for the local components $\pi_v$, irreducible admissible representations of $\mathrm{GL}_2(\mathbb{Q}_p)$ at the primes and a $(\mathfrak{g}, K_\infty)$-module at the real place
+- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../../modular-forms-q-series/modular-forms/hecke-operators-of-level-n.md), for the operators $T_p$ ($p \nmid N$) and $U_q = T_q$ ($q \mid N$) on $S_2(\Gamma_1(N))$
+- [Galois representations attached to normalized eigenforms](../../../not-yet-classified/exists-galois-rep-charpoly-frob.md), for the nebentypus convention $f \mid_2 \gamma = \psi(d) f$, $\gamma \in \Gamma_0(N)$
 - [Casselman's theorem on local newforms for GL₂](local-newforms-for-gl-2.md), for the new vectors and the conductor $\mathfrak{c}(\pi_p)$
-- [Parabolic induction and Jacquet functors](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/parabolic-induction-and-jacquet-functors.md), for the normalized induction $\mathrm{Ind}(\xi_1, \xi_2)$ from the upper triangular Borel subgroup of $\mathrm{GL}_2(\mathbb{Q}_p)$
+- [Parabolic induction and Jacquet functors](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/parabolic-induction-and-jacquet-functors.md), for the normalized induction $\mathrm{Ind}(\xi_1, \xi_2)$ from the upper triangular Borel subgroup of $\mathrm{GL}_2(\mathbb{Q}_p)$
 
 ## Proof depends on
 
 - [Casselman's theorem on local newforms for GL₂](local-newforms-for-gl-2.md), for the dimensions of the spaces of vectors of level $\mathfrak{c}(\pi_p)p^i$ behind Casselman's Theorem 4 (expansion item 3)
-- [Multiplicity one for GLₙ](../../../RepresentationTheory/automorphic-representations/automorphic-representations-of-gl-n/multiplicity-one-for-gl-n.md), for the decomposition of the space of cusp forms into irreducible representations occurring once each (expansion item 2)
-- [Strong multiplicity one for GLₙ](../../../RepresentationTheory/automorphic-representations/automorphic-representations-of-gl-n/strong-multiplicity-one-for-gl-n.md), for Casselman's Theorem 2, which puts the forms with the same components at almost all places in one irreducible representation (expansion item 2)
+- [Multiplicity one for GLₙ](../../../../RepresentationTheory/automorphic-representations/automorphic-representations-of-gl-n/multiplicity-one-for-gl-n.md), for the decomposition of the space of cusp forms into irreducible representations occurring once each (expansion item 2)
+- [Strong multiplicity one for GLₙ](../../../../RepresentationTheory/automorphic-representations/automorphic-representations-of-gl-n/strong-multiplicity-one-for-gl-n.md), for Casselman's Theorem 2, which puts the forms with the same components at almost all places in one irreducible representation (expansion item 2)
 
 ## Sources
 

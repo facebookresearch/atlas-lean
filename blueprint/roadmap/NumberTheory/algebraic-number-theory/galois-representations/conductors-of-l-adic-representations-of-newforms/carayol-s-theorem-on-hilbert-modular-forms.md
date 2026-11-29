@@ -56,25 +56,25 @@ This node is still to be broken down. A good expansion states and links:
    global argument, and the lemma of §12.1.3;
 4. the proof of Théorème (A) in §12.3, pp. 458–459: at an extraordinary cuspidal place $\mathfrak{p} \ne v_0$ (§12.3.1),
    a totally real cubic extension $L/F$ with a single place $\mathfrak{p}'$ over $\mathfrak{p}$, over which $\sigma(\pi_\mathfrak{p})$
-   becomes monomial, Théorème (B) for the lift of $\pi$ to $L$, the [Chebotarev density theorem](../adeles-class-field-theory/chebotarev-density-theorem.md)
+   becomes monomial, Théorème (B) for the lift of $\pi$ to $L$, the [Chebotarev density theorem](../../adeles-class-field-theory/chebotarev-density-theorem.md)
    and the equality of determinants (§5.6.1); and, when $d$ is even and $v$ is the only finite place where $\pi_v$ is
    essentially square-integrable, the place $\mathfrak{p} = v$ by a totally real quadratic extension split at $v$
    (§12.3.2).
 
 ## Depends on
 
-- [Automorphic forms, cusp forms and automorphic representations](../../../RepresentationTheory/automorphic-representations/automorphic-forms-on-reductive-groups/automorphic-forms-and-automorphic-representations.md), for cuspidal automorphic representations of $\mathrm{GL}_2(\mathbb{A}_F)$
-- [Tensor product theorem for automorphic representations](../../../RepresentationTheory/automorphic-representations/automorphic-forms-on-reductive-groups/tensor-product-theorem.md), for the local components $\pi_v$
-- [Discrete series representations and formal degrees](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-real-reductive-groups/discrete-series-and-formal-degrees.md), for the essentially square-integrable representations $D_{k,w}$ of $\mathrm{GL}_2(\mathbb{R})$
-- [Characters, principal series and the Langlands classification for real reductive groups](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-real-reductive-groups/principal-series-of-real-reductive-groups.md), for the unitarily induced representations $\mathrm{Ind}(\mu, \nu)$ of $\mathrm{GL}_2(\mathbb{R})$
-- [Essentially square-integrable representations of GLₙ](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/essentially-square-integrable-representations-of-gl-n.md), for the essentially square-integrable local components at finite places
+- [Automorphic forms, cusp forms and automorphic representations](../../../../RepresentationTheory/automorphic-representations/automorphic-forms-on-reductive-groups/automorphic-forms-and-automorphic-representations.md), for cuspidal automorphic representations of $\mathrm{GL}_2(\mathbb{A}_F)$
+- [Tensor product theorem for automorphic representations](../../../../RepresentationTheory/automorphic-representations/automorphic-forms-on-reductive-groups/tensor-product-theorem.md), for the local components $\pi_v$
+- [Discrete series representations and formal degrees](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-real-reductive-groups/discrete-series-and-formal-degrees.md), for the essentially square-integrable representations $D_{k,w}$ of $\mathrm{GL}_2(\mathbb{R})$
+- [Characters, principal series and the Langlands classification for real reductive groups](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-real-reductive-groups/principal-series-of-real-reductive-groups.md), for the unitarily induced representations $\mathrm{Ind}(\mu, \nu)$ of $\mathrm{GL}_2(\mathbb{R})$
+- [Essentially square-integrable representations of GLₙ](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/essentially-square-integrable-representations-of-gl-n.md), for the essentially square-integrable local components at finite places
 - [Carayol's Hecke correspondence for GL₂](carayol-s-hecke-correspondence.md), for $\sigma(\pi_\mathfrak{p})$ and its $\lambda$-adic realizations
-- [Weil group of a p-adic field](weil-deligne-representations/weil-group-of-a-p-adic-field.md), for the local Weil groups $W_{F_\mathfrak{p}}$
+- [Weil group of a p-adic field](../weil-deligne-representations/weil-group-of-a-p-adic-field.md), for the local Weil groups $W_{F_\mathfrak{p}}$
 
 ## Proof depends on
 
-- [Chebotarev density theorem](../adeles-class-field-theory/chebotarev-density-theorem.md), for the comparison of the restriction of $\sigma^\lambda$ to $\operatorname{Gal}(\overline{F}/L)$ with the representation attached to the lift of $\pi$ to $L$ (expansion item 4)
-- [Base change and automorphic induction for GLₙ](../../../RepresentationTheory/automorphic-representations/automorphic-representations-of-gl-n/base-change-and-automorphic-induction-for-gl-n.md), for the base change of $\pi$ to the totally real quadratic extension $L/F$ split at $v$ of §12.3.2, a cyclic extension of prime degree (expansion item 4); the cubic extension of §12.3.1 need not be Galois, and its base change is that of Jacquet, Piatetski-Shapiro and Shalika (§12.2.1)
+- [Chebotarev density theorem](../../adeles-class-field-theory/chebotarev-density-theorem.md), for the comparison of the restriction of $\sigma^\lambda$ to $\operatorname{Gal}(\overline{F}/L)$ with the representation attached to the lift of $\pi$ to $L$ (expansion item 4)
+- [Base change and automorphic induction for GLₙ](../../../../RepresentationTheory/automorphic-representations/automorphic-representations-of-gl-n/base-change-and-automorphic-induction-for-gl-n.md), for the base change of $\pi$ to the totally real quadratic extension $L/F$ split at $v$ of §12.3.2, a cyclic extension of prime degree (expansion item 4); the cubic extension of §12.3.1 need not be Galois, and its base change is that of Jacquet, Piatetski-Shapiro and Shalika (§12.2.1)
 
 ## Sources
 

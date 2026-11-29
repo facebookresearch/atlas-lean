@@ -26,7 +26,7 @@ $\psi \colon (\mathbb{Z}/N\mathbb{Z})^\times \to K_f^\times$ send $d$ to the eig
 $f$. Let $\ell$ be a prime, $\lambda$ a prime of $K_f$ above $\ell$, and $K_{f,\lambda}$ the completion, into
 which $K_f$ embeds, so that $a_p$ and $\psi(p)$ are elements of $K_{f,\lambda}$. In particular $f$ is a
 normalized eigenform of weight $2$ with nebentypus $\psi$, in the convention of
-[Galois representations attached to normalized eigenforms](../../not-yet-classified/exists-galois-rep-charpoly-frob.md),
+[Galois representations attached to normalized eigenforms](../../../not-yet-classified/exists-galois-rep-charpoly-frob.md),
 which gives an irreducible continuous representation $\rho \colon G_{\mathbb{Q}} \to \mathrm{GL}_2(K_{f,\lambda})$,
 unramified at every prime $p \nmid \ell N$, such that every arithmetic Frobenius at a prime above such a $p$
 has characteristic polynomial $X^2 - a_p X + \psi(p)\,p$.
@@ -34,7 +34,7 @@ has characteristic polynomial $X^2 - a_p X + \psi(p)\,p$.
 **Theorem.** Let $\rho \colon G_{\mathbb{Q}} \to \mathrm{GL}_2(K_{f,\lambda})$ be any representation with
 these three properties: continuous, irreducible over $K_{f,\lambda}$, and unramified at every prime
 $p \nmid \ell N$ with that characteristic polynomial of Frobenius. Then the
-[conductor](conductor-of-an-l-adic-representation.md) $N(\rho) = \prod_{p \neq \ell} p^{m_p(\rho)}$ of $\rho$
+[conductor](../conductor-of-an-l-adic-representation.md) $N(\rho) = \prod_{p \neq \ell} p^{m_p(\rho)}$ of $\rho$
 is the prime-to-$\ell$ part of $N$, and indeed
 
 $$m_p(\rho) = v_p(N) \qquad \text{for every prime } p \neq \ell.$$
@@ -64,7 +64,7 @@ The proof follows Carayol. Fix a prime $p \neq \ell$.
    $X^2 - a_{p'} X + \psi(p')\,p'$, and it is absolutely irreducible. So $\rho$ and $\rho_f$ have the same
    characteristic polynomials of Frobenius at the primes not dividing $\ell N$, and both are semisimple, $\rho$ being
    irreducible; hence $\rho$ is
-   [isomorphic to $\rho_f$](deligne-serre-theorem-on-weight-one-forms/semisimple-galois-representations-with-equal-frobenius-polynomials.md)
+   [isomorphic to $\rho_f$](../deligne-serre-theorem-on-weight-one-forms/semisimple-galois-representations-with-equal-frobenius-polynomials.md)
    (as in Darmon–Diamond–Taylor, Proposition 2.6 (c)) and absolutely irreducible.
 2. Let $\pi$ be the [automorphic representation of $f$](automorphic-representation-of-a-weight-two-newform.md),
    with $\pi_q \cong \mathrm{Ind}(\xi_1, \xi_2)$ for $q \nmid N$, where
@@ -82,20 +82,20 @@ The proof follows Carayol. Fix a prime $p \neq \ell$.
    $\sigma(\pi_q) = \xi_1^{-1}\omega_q^{-1/2} \oplus \xi_2^{-1}\omega_q^{-1/2}$, so $\sigma^{\lambda'}$ is unramified at $q$ and a
    geometric Frobenius element acts on it with eigenvalues $q/\alpha_q$ and $q/\beta_q$; an arithmetic Frobenius
    element acts with eigenvalues $\alpha_q/q$ and $\beta_q/q$, as on $\rho \otimes \epsilon^{-1}$, where $\epsilon$ is the
-   [$\ell$-adic cyclotomic character](cyclotomic-character-and-tate-twists.md), which is unramified at $q$ and takes
+   [$\ell$-adic cyclotomic character](../cyclotomic-character-and-tate-twists.md), which is unramified at $q$ and takes
    the value $q$ on $\mathrm{Frob}_q$. So $\sigma^{\lambda'} \otimes L$ and $(\rho \otimes \epsilon^{-1}) \otimes L$ have the
    same Frobenius traces at all primes $q \nmid \ell N$. The second is irreducible by step 1, hence semisimple,
    so the semisimplification of the first is
-   [isomorphic to the second](deligne-serre-theorem-on-weight-one-forms/semisimple-galois-representations-with-equal-frobenius-polynomials.md) and irreducible; hence
+   [isomorphic to the second](../deligne-serre-theorem-on-weight-one-forms/semisimple-galois-representations-with-equal-frobenius-polynomials.md) and irreducible; hence
    $\sigma^{\lambda'} \otimes L$ is irreducible and $\sigma^{\lambda'} \otimes L \cong (\rho \otimes \epsilon^{-1}) \otimes L$.
 4. Since $\epsilon$ is trivial on $I_p$, the representations $\rho$ and $\rho \otimes \epsilon^{-1}$ agree on the groups
    $I_p^u$, and extension of scalars changes no codimension of a fixed subspace, so $m_p(\rho) = m_p(\sigma^{\lambda'})$.
-   By [the comparison of conductors](weil-deligne-representations/conductor-through-the-weil-deligne-representation.md), $m_p(\sigma^{\lambda'})$ is
+   By [the comparison of conductors](../weil-deligne-representations/conductor-through-the-weil-deligne-representation.md), $m_p(\sigma^{\lambda'})$ is
    the conductor of the Weil–Deligne representation of $\sigma^{\lambda'}|_{G_p}$. That representation is determined
    by $\sigma^{\lambda'}|_{W_p} \cong \sigma^{\lambda'}(\pi_p)$, the $\lambda'$-adic realization of a model of $\sigma(\pi_p)$
    over $E$, so it is that model with scalars extended to $\overline{\mathbb{Q}}_\ell$, by the uniqueness of the
-   [Weil–Deligne representation of an ℓ-adic representation](weil-deligne-representations/weil-deligne-representation-of-an-l-adic-representation.md);
-   its [conductor](weil-deligne-representations/conductor-of-a-weil-deligne-representation.md) is $a(\sigma(\pi_p))$.
+   [Weil–Deligne representation of an ℓ-adic representation](../weil-deligne-representations/weil-deligne-representation-of-an-l-adic-representation.md);
+   its [conductor](../weil-deligne-representations/conductor-of-a-weil-deligne-representation.md) is $a(\sigma(\pi_p))$.
 5. Finally $a(\sigma(\pi_p))$ is the exponent $f(\pi_p)$ of the $\varepsilon$-factor of $\pi_p$ (expansion item 2);
    by [Casselman's theorem](local-newforms-for-gl-2.md) that exponent is the exponent of $\mathfrak{c}(\pi_p)$, which is
    $v_p(N)$ by step 2. So $m_p(\rho) = v_p(N)$.
@@ -128,9 +128,9 @@ that states them in the form used. A good expansion states and links:
 
 ## Depends on
 
-- [Galois representations attached to normalized eigenforms](../../not-yet-classified/exists-galois-rep-charpoly-frob.md), for the conventions in which the properties of $\rho$ are stated (continuity for the Krull topology, irreducibility, unramifiedness and arithmetic Frobenius elements at the primes of $\overline{\mathbb{Z}}$, the nebentypus), at weight $k = 2$, and for the existence of such a $\rho$
-- [Conductor of an ℓ-adic representation](conductor-of-an-l-adic-representation.md), for $m_p(\rho)$ and $N(\rho)$
-- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../modular-forms-q-series/modular-forms/hecke-operators-of-level-n.md), for Shimura's operators $T_p$ ($p \nmid N$) and $T_q$ ($q \mid N$) on $S_2(\Gamma_1(N))$, which are the operators $T_p$ and $U_q$ above
+- [Galois representations attached to normalized eigenforms](../../../not-yet-classified/exists-galois-rep-charpoly-frob.md), for the conventions in which the properties of $\rho$ are stated (continuity for the Krull topology, irreducibility, unramifiedness and arithmetic Frobenius elements at the primes of $\overline{\mathbb{Z}}$, the nebentypus), at weight $k = 2$, and for the existence of such a $\rho$
+- [Conductor of an ℓ-adic representation](../conductor-of-an-l-adic-representation.md), for $m_p(\rho)$ and $N(\rho)$
+- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../../modular-forms-q-series/modular-forms/hecke-operators-of-level-n.md), for Shimura's operators $T_p$ ($p \nmid N$) and $T_q$ ($q \mid N$) on $S_2(\Gamma_1(N))$, which are the operators $T_p$ and $U_q$ above
 
 ## Proof depends on
 
@@ -138,11 +138,11 @@ that states them in the form used. A good expansion states and links:
 - [Automorphic representation of a newform of weight two](automorphic-representation-of-a-weight-two-newform.md), for the automorphic representation $\pi$, its unramified components normalized by the roots of $X^2 - a_q X + \psi(q)\,q$, and its conductors $\mathfrak{c}(\pi_p) = p^{v_p(N)}\mathbb{Z}_p$
 - [Carayol's theorem on the ℓ-adic representations of Hilbert modular forms](carayol-s-theorem-on-hilbert-modular-forms.md), for the representations $\sigma^{\lambda'}$ with $\sigma^{\lambda'}|_{W_q} \cong \sigma^{\lambda'}(\pi_q)$ at every prime $q$
 - [Carayol's Hecke correspondence for GL₂](carayol-s-hecke-correspondence.md), for $\sigma(\pi_q)$ on the unramified principal series and the $\lambda'$-adic realizations
-- [Cyclotomic character and Tate twists](cyclotomic-character-and-tate-twists.md), for the cyclotomic character $\epsilon$, unramified at every $q \neq \ell$ with $\epsilon(\mathrm{Frob}_q) = q$
-- [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](deligne-serre-theorem-on-weight-one-forms/semisimple-galois-representations-with-equal-frobenius-polynomials.md), for the isomorphism of $\rho$ with $\rho_f$ (step 1 and the remark on Darmon, Diamond and Taylor's form), and for the isomorphism of the semisimplification of $\sigma^{\lambda'} \otimes L$ with $(\rho \otimes \epsilon^{-1}) \otimes L$ (step 3)
-- [Conductor of an ℓ-adic representation through its Weil–Deligne representation](weil-deligne-representations/conductor-through-the-weil-deligne-representation.md), for $m_p(\sigma^{\lambda'})$ being the conductor of the Weil–Deligne representation of $\sigma^{\lambda'}|_{G_p}$
-- [Weil–Deligne representation of an ℓ-adic representation](weil-deligne-representations/weil-deligne-representation-of-an-l-adic-representation.md), for the uniqueness of the Weil–Deligne representation, which identifies that of $\sigma^{\lambda'}|_{G_p}$ with a model of $\sigma(\pi_p)$
-- [Conductor of a Weil–Deligne representation](weil-deligne-representations/conductor-of-a-weil-deligne-representation.md), for the invariance of the conductor under isomorphism and extension of scalars
+- [Cyclotomic character and Tate twists](../cyclotomic-character-and-tate-twists.md), for the cyclotomic character $\epsilon$, unramified at every $q \neq \ell$ with $\epsilon(\mathrm{Frob}_q) = q$
+- [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](../deligne-serre-theorem-on-weight-one-forms/semisimple-galois-representations-with-equal-frobenius-polynomials.md), for the isomorphism of $\rho$ with $\rho_f$ (step 1 and the remark on Darmon, Diamond and Taylor's form), and for the isomorphism of the semisimplification of $\sigma^{\lambda'} \otimes L$ with $(\rho \otimes \epsilon^{-1}) \otimes L$ (step 3)
+- [Conductor of an ℓ-adic representation through its Weil–Deligne representation](../weil-deligne-representations/conductor-through-the-weil-deligne-representation.md), for $m_p(\sigma^{\lambda'})$ being the conductor of the Weil–Deligne representation of $\sigma^{\lambda'}|_{G_p}$
+- [Weil–Deligne representation of an ℓ-adic representation](../weil-deligne-representations/weil-deligne-representation-of-an-l-adic-representation.md), for the uniqueness of the Weil–Deligne representation, which identifies that of $\sigma^{\lambda'}|_{G_p}$ with a model of $\sigma(\pi_p)$
+- [Conductor of a Weil–Deligne representation](../weil-deligne-representations/conductor-of-a-weil-deligne-representation.md), for the invariance of the conductor under isomorphism and extension of scalars
 - [Casselman's theorem on local newforms for GL₂](local-newforms-for-gl-2.md), for $f(\pi_p)$ being the exponent of the conductor $\mathfrak{c}(\pi_p)$
 
 ## Sources

@@ -49,18 +49,18 @@ This node is still to be broken down. A good expansion states and links:
    ramified $\mu$ and $\mathfrak{p}$ for unramified $\mu$ (pp. 304–306);
 3. the identification of $\mathfrak{c}(\varrho)$ with the ideal $\mathfrak{p}^\delta$ read off the $\varepsilon$-factor, by comparison
    with Jacquet–Langlands (Remark, pp. 306–307, which states it without proof), using the
-   [L- and ε-factors](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/l-and-epsilon-factors-of-pairs.md)
+   [L- and ε-factors](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/l-and-epsilon-factors-of-pairs.md)
    of $\varrho$.
 
 ## Depends on
 
-- [Smooth and admissible representations of p-adic groups](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/smooth-representations-of-p-adic-groups.md), for irreducible admissible representations and central characters
-- [L- and ε-factors of pairs for GLₙ and of Weil–Deligne representations](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/l-and-epsilon-factors-of-pairs.md), for $\varepsilon(\varrho, \psi, s)$
+- [Smooth and admissible representations of p-adic groups](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/smooth-representations-of-p-adic-groups.md), for irreducible admissible representations and central characters
+- [L- and ε-factors of pairs for GLₙ and of Weil–Deligne representations](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/l-and-epsilon-factors-of-pairs.md), for $\varepsilon(\varrho, \psi, s)$
 
 ## Proof depends on
 
-- [Mirabolic restriction and Bernstein–Zelevinsky derivatives](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/bernstein-zelevinsky-derivatives.md), for the Kirillov model of an infinite-dimensional irreducible representation of $\mathrm{GL}_2(F)$ (expansion item 1)
-- [Parabolic induction and Jacquet functors](../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/parabolic-induction-and-jacquet-functors.md), for the principal series $\varrho(\mu_1, \mu_2)$ on the induced space $\mathcal{B}(\mu_1, \mu_2)$ of functions on $\mathrm{GL}_2(F)$ (Casselman, p. 304), whose vectors of level $\mathfrak{p}^n$ are computed through the restriction to $\mathrm{GL}_2(\mathcal{O})$ and the double cosets of the Borel subgroup (expansion item 2)
+- [Mirabolic restriction and Bernstein–Zelevinsky derivatives](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/bernstein-zelevinsky-derivatives.md), for the Kirillov model of an infinite-dimensional irreducible representation of $\mathrm{GL}_2(F)$ (expansion item 1)
+- [Parabolic induction and Jacquet functors](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/parabolic-induction-and-jacquet-functors.md), for the principal series $\varrho(\mu_1, \mu_2)$ on the induced space $\mathcal{B}(\mu_1, \mu_2)$ of functions on $\mathrm{GL}_2(F)$ (Casselman, p. 304), whose vectors of level $\mathfrak{p}^n$ are computed through the restriction to $\mathrm{GL}_2(\mathcal{O})$ and the double cosets of the Borel subgroup (expansion item 2)
 
 ## Sources
 
