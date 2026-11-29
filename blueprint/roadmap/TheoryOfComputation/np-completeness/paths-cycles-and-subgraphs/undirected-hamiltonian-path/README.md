@@ -10,7 +10,6 @@
 - [HAMILTONIAN PATH on strongly chordal split graphs: `G` is strongly chordal](is-strongly-chordal.md)
 - [The HAMILTONIAN PATH on strongly chordal split graphs decision problem](strongly-chordal-split-hamiltonian-path.md)
 - [HAMILTONIAN PATH on strongly chordal split graphs is NP-complete](strongly-chordal-split-hamiltonian-path-2.md)
-- [Well-formed instances of HAMILTONIAN PATH on strongly chordal split graphs](well-formed-3.md)
 - [Line graphs of bipartite graphs](is-bipartite-line-graph.md)
 - [Well-formed HAMILTONIAN PATH on line graphs of bipartite graphs instances](well-formed-2.md)
 - [HAMILTONIAN PATH on line graphs of bipartite graphs as a decision problem](bipartite-line-graph-hamiltonian-path-de.md)
