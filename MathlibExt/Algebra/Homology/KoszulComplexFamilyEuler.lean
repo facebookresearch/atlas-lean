@@ -73,8 +73,8 @@ noncomputable def familyEulerCharacteristicOfQuotient
 /-- For a finite family `a : I → R` over a Noetherian commutative ring `R`, assume
 `R / Ideal.span (Set.range a)` has finite composition length over `R`. Its Euler
 invariant, computed with chosen cutoff `|I| + 1`, equals the alternating sum of
-`length_R(H_j(K(a)))` for `0 ≤ j ≤ |I|`. All these lengths are finite, so taking their
-natural values retains their composition lengths. -/
+`length_R(H_j(K(a)))` for `0 ≤ j ≤ |I|`. Finiteness of these homology lengths is supplied by
+`familyHomology_length_ne_top_of_quotient`; this equality only unfolds the invariant. -/
 theorem familyEulerCharacteristicOfQuotient_eq
     (a : I → R)
     (hquot : Module.length R (R ⧸ Ideal.span (Set.range a)) ≠ ⊤) :
