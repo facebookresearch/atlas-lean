@@ -20,6 +20,7 @@ public import Mathlib.Topology.Instances.EReal.Lemmas
 public import MathlibExt.Combinatorics.InfiniteWord.FibonacciWord
 public import MathlibExt.Combinatorics.InfiniteWord.ThueMorse
 public import MathlibExt.Combinatorics.Words.AntitoneRelativePosition
+public import MathlibExt.Combinatorics.Words.BalancedPrefixPositions
 public import MathlibExt.Combinatorics.Words.BoundedRunPositions
 public import MathlibExt.Combinatorics.Words.ClonedWordPositions
 public import MathlibExt.Combinatorics.Words.EquilibriousWord
@@ -35,6 +36,7 @@ public import MathlibExt.Combinatorics.Words.RelativePositionBinaryWords
 public import MathlibExt.Combinatorics.Words.RelativePositionFrequency
 public import MathlibExt.Combinatorics.Words.RelativePositionIncrements
 public import MathlibExt.Combinatorics.Words.RelativePositionInjective
+public import MathlibExt.Combinatorics.Words.RelativePositionRuns
 
 /-!
 # Relative position in binary words (Coons–Ramsey–Strungaru)
@@ -61,49 +63,6 @@ The Fibonacci word `f = abaab⋯` is `fun i => !fibInf i` (`fibInf` encodes `a` 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Characterization of the position functions.** Let $p$ be a function from the natural
-numbers to the natural numbers. There is an infinite word $w$ over the letters $a$ and $b$ that
-starts with $a$, in which both letters occur infinitely often, and whose position function for
-$a$ satisfies $p_a(n) = p(n)$ for all $n \ge 1$, if and only if $p(n) < p(n+1)$ for all $n \ge 1$,
-$p(1) = 0$, and $p(n+1) - p(n) > 1$ for infinitely many $n \ge 1$. Likewise, there is an infinite
-word over $a$ and $b$ that starts with $a$, in which both letters occur infinitely often, and
-whose position function for $b$ satisfies $p_b(n) = p(n)$ for all $n \ge 1$, if and only if
-$p(n) < p(n+1)$ for all $n \ge 1$, $p(1) > 0$, and $p(n+1) - p(n) > 1$ for infinitely many
-$n \ge 1$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Lemma 4
-(`jis-2025-25.1.5-lem-4`). -/
-public theorem_wanted exists_word_letterPosition_eq_iff (p : ℕ → ℕ) :
-    ((∃ w, BothLettersInfinite w ∧ w 0 = true ∧ ∀ n, 1 ≤ n → letterPosition w true n = p n) ↔
-      (∀ n, 1 ≤ n → p n < p (n + 1)) ∧ p 1 = 0 ∧
-        {n | 1 ≤ n ∧ 1 < p (n + 1) - p n}.Infinite) ∧
-    ((∃ w, BothLettersInfinite w ∧ w 0 = true ∧ ∀ n, 1 ≤ n → letterPosition w false n = p n) ↔
-      (∀ n, 1 ≤ n → p n < p (n + 1)) ∧ 0 < p 1 ∧
-        {n | 1 ≤ n ∧ 1 < p (n + 1) - p n}.Infinite)
-
-/-- **Monotonicity of the relative position function and runs of letters.** Let $w$ be an
-infinite word over $\{a, b\}$ that starts with $a$ and in which both letters occur infinitely
-often, let $r$ be its relative position function, and write $\Delta r(n) = r(n+1) - r(n)$. A
-factor of $w$ is a block of consecutive letters. (a) If $r(n) < r(n+1)$ for all $n \ge 1$, then
-$bb$ is not a factor of $w$. (b) If $bb$ is not a factor of $w$, then $r(n) \le r(n+1)$ for all
-$n \ge 1$. (c) For every $k \ge 0$, if $b^k$ is a factor of $w$, then there is $n \ge 0$ with
-$\Delta r(n+j) \le 0$ for all $1 \le j \le k - 1$. (d) For every $k \ge 0$, if $a^k$ is a factor
-of $w$, then there is $n \ge 0$ with $\Delta r(n+j) \ge 0$ for all $1 \le j \le k - 1$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Lemma 14
-(`jis-2025-25.1.5-lem-14`). -/
-public theorem_wanted relativePosition_monotonicity_runs {w : ℕ → Bool}
-    (hw : BothLettersInfinite w) (h₀ : w 0 = true) :
-    let r := relativePosition w
-    ((∀ n, 1 ≤ n → r n < r (n + 1)) → ¬ ∃ i, w i = false ∧ w (i + 1) = false) ∧
-      ((¬ ∃ i, w i = false ∧ w (i + 1) = false) → ∀ n, 1 ≤ n → r n ≤ r (n + 1)) ∧
-      (∀ k, (∃ i, ∀ j < k, w (i + j) = false) →
-        ∃ n, ∀ j, 1 ≤ j → j ≤ k - 1 → r (n + j + 1) - r (n + j) ≤ 0) ∧
-      (∀ k, (∃ i, ∀ j < k, w (i + j) = true) →
-        ∃ n, ∀ j, 1 ≤ j → j ≤ k - 1 → 0 ≤ r (n + j + 1) - r (n + j))
 
 /-- **Periodicity of a word and of the gaps between occurrences of its letters.** Let
 $w = w_0 w_1 w_2 \cdots$ be an infinite binary word over $\{a, b\}$ that starts with $a$ and in
@@ -183,24 +142,6 @@ public theorem_wanted isEquilibriousWord_iff_deletion_iterate_prepend (u : List 
     (hu : u.length = 2 * k) :
     IsEquilibriousWord (u.map fun x => if x then 0 else 1) ↔
       ∀ w, BothLettersInfinite w → deletion^[k] (u ++ₛ w) = w
-
-/-- **Prepending an equilibrious word shifts the position functions.** Let $u$ be a finite word
-over $\{a, b\}$ of length $2k$ that is equilibrious (it contains as many letters $a$ as letters
-$b$), and let $w$ be an infinite binary word in which both letters occur infinitely often. For a
-word $v$, write $p_{\alpha,v}(n)$ for the position (counted from $0$) of the $n$-th occurrence of
-the letter $\alpha$ in $v$, and $r_v(n) = p_{b,v}(n) - p_{a,v}(n)$. Then for every $n \ge 1$ the
-concatenation $uw$ satisfies $p_{a,uw}(n+k) = p_{a,w}(n) + 2k$, $p_{b,uw}(n+k) = p_{b,w}(n) + 2k$
-and $r_{uw}(n+k) = r_w(n)$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Lemma 22
-(`jis-2025-25.1.5-lem-22`). -/
-public theorem_wanted letterPosition_prepend_equilibrious (u : List Bool) {k : ℕ}
-    (hu : u.length = 2 * k) (hequi : IsEquilibriousWord (u.map fun x => if x then 0 else 1))
-    {w : ℕ → Bool} (hw : BothLettersInfinite w) (n : ℕ) (hn : 1 ≤ n) :
-    letterPosition (u ++ₛ w) true (n + k) = letterPosition w true n + 2 * k ∧
-      letterPosition (u ++ₛ w) false (n + k) = letterPosition w false n + 2 * k ∧
-      relativePosition (u ++ₛ w) (n + k) = relativePosition w n
 
 open Filter in
 /-- **Upper and lower densities of a letter from its position function.** Let $w$ be an infinite
