@@ -82,7 +82,7 @@ private def rightPath : F.obj N ⟶ F.obj N :=
 private theorem paths_equal : leftPath = rightPath := by
   have h := congrArg (fun f : F.obj (sequentialProduct A) ⟶ sequentialProduct (A ⋙ F) =>
     F.map vector ≫ f ≫ πF 0) (sequentialDifference_piComparison F A)
-  simpa only [leftPath, rightPath, Category.assoc] using h
+  simpa only [leftPath, rightPath, κ, Category.assoc] using h
 
 private theorem left_value : leftPath.hom (ULift.up (1 : ℤ)) =
     (ULift.up (-3 : ℤ) : F.obj N) := by
