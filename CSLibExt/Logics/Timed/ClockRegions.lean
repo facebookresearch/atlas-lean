@@ -72,7 +72,7 @@ noncomputable def intvClass (m : ℕ) (t : ℝ) : IntvClass :=
   else .openIvl (Nat.floor t)
 
 open Classical in
-theorem intvClass_atNat (m d : ℕ) (t : ℝ) (_ht : 0 ≤ t) :
+theorem intvClass_atNat (m d : ℕ) (t : ℝ) :
     intvClass m t = .atNat d ↔ t = (d : ℝ) ∧ d ≤ m := by
   by_cases h : (m : ℝ) < t
   · have hval : intvClass m t = .above := by
@@ -177,7 +177,7 @@ theorem intvClass_openIvl (m d : ℕ) (t : ℝ) (ht : 0 ≤ t) :
         rw [hfloor]
 
 open Classical in
-theorem intvClass_above (m : ℕ) (t : ℝ) (_ht : 0 ≤ t) :
+theorem intvClass_above (m : ℕ) (t : ℝ) :
     intvClass m t = .above ↔ (m : ℝ) < t := by
   by_cases h : (m : ℝ) < t
   · have hval : intvClass m t = .above := by
@@ -263,7 +263,7 @@ def regionEquiv {X : Type u} (c : X → ℕ) (v w : ClockInterp X) : Prop :=
 open Classical in
 /-- Agreement with the region description after Example 4.4:
 `regionEquiv` coincides with `sigEquiv`. -/
-theorem regionEquiv_iff_sigEquiv (X : Type u) (c : X → ℕ)
+theorem regionEquiv_iff_sigEquiv {X : Type u} (c : X → ℕ)
     (v w : ClockInterp X) : regionEquiv c v w ↔ sigEquiv c v w := by
   have natFloor_of_floor : ∀ {s t : ℝ}, 0 ≤ s → 0 ≤ t →
       Int.floor s = Int.floor t → Nat.floor s = Nat.floor t := by
@@ -326,7 +326,7 @@ theorem regionEquiv_iff_sigEquiv (X : Type u) (c : X → ℕ)
   have fract_of_atNat : ∀ {m d : ℕ} {s : ℝ}, 0 ≤ s →
       intvClass m s = .atNat d → Int.fract s = 0 := by
     intro m d s hs hC
-    have e := (intvClass_atNat _ _ _ hs).mp hC
+    have e := (intvClass_atNat _ _ _).mp hC
     rw [e.1]
     exact Int.fract_natCast _
   have open_ne_zero : ∀ {m d : ℕ} {s : ℝ}, 0 ≤ s →
@@ -345,8 +345,8 @@ theorem regionEquiv_iff_sigEquiv (X : Type u) (c : X → ℕ)
       (s ≤ (m : ℝ) ∨ t ≤ (m : ℝ)) → C ≠ .above := by
     intro m s t C hs ht hCs hCt hgd hCeq
     rw [hCeq] at hCs hCt
-    have hvA := (intvClass_above _ _ hs).mp hCs
-    have hwA := (intvClass_above _ _ ht).mp hCt
+    have hvA := (intvClass_above _ _).mp hCs
+    have hwA := (intvClass_above _ _).mp hCt
     rcases hgd with h | h
     · exact absurd h (not_le.mpr hvA)
     · exact absurd h (not_le.mpr hwA)
@@ -384,7 +384,7 @@ theorem regionEquiv_iff_sigEquiv (X : Type u) (c : X → ℕ)
         · have hnw : ¬ w.1 x = (Nat.floor (w.1 x) : ℝ) :=
             fun h => hnv (hnat.mpr h)
           rw [ite_eq_right hnv, ite_eq_right hnw, hnfl]
-      · rw [(intvClass_above _ _ hs).mpr hsm, (intvClass_above _ _ ht).mpr htm]
+      · rw [(intvClass_above _ _).mpr hsm, (intvClass_above _ _).mpr htm]
     · intro x y d1 d2 hx hy
       exact hB x y (Or.inl (le_of_open (v.2 x) hx))
         (Or.inl (le_of_open (v.2 y) hy))
@@ -396,16 +396,16 @@ theorem regionEquiv_iff_sigEquiv (X : Type u) (c : X → ℕ)
       have hCw : intvClass (c x) (w.1 x) = C := hcx.symm.trans hC
       cases C with
       | atNat d =>
-        have hv := (intvClass_atNat _ _ _ (v.2 x)).mp hC
-        have hw := (intvClass_atNat _ _ _ (w.2 x)).mp hCw
+        have hv := (intvClass_atNat _ _ _).mp hC
+        have hw := (intvClass_atNat _ _ _).mp hCw
         left
         rw [hv.1, hw.1]
       | openIvl d =>
         left
         rw [floor_of_open (v.2 x) hC, floor_of_open (w.2 x) hCw]
       | above =>
-        have hv := (intvClass_above _ _ (v.2 x)).mp hC
-        have hw := (intvClass_above _ _ (w.2 x)).mp hCw
+        have hv := (intvClass_above _ _).mp hC
+        have hw := (intvClass_above _ _).mp hCw
         exact Or.inr ⟨hv, hw⟩
     · intro x y gx gy
       obtain ⟨Cx, hCx⟩ : ∃ C, intvClass (c x) (v.1 x) = C := ⟨_, rfl⟩
@@ -440,8 +440,8 @@ theorem regionEquiv_iff_sigEquiv (X : Type u) (c : X → ℕ)
       have hCw : intvClass (c x) (w.1 x) = C := (hcls x).symm.trans hC
       cases C with
       | above =>
-        have hvA := (intvClass_above _ _ (v.2 x)).mp hC
-        have hwA := (intvClass_above _ _ (w.2 x)).mp hCw
+        have hvA := (intvClass_above _ _).mp hC
+        have hwA := (intvClass_above _ _).mp hCw
         rcases gx with h | h
         · exact absurd h (not_le.mpr hvA)
         · exact absurd h (not_le.mpr hwA)
@@ -451,10 +451,10 @@ theorem regionEquiv_iff_sigEquiv (X : Type u) (c : X → ℕ)
         exact iff_of_false (open_ne_zero (v.2 x) hC) (open_ne_zero (w.2 x) hCw)
 
 /-- Region equivalence is an equivalence relation. -/
-theorem regionEquiv_equivalence (X : Type u) (c : X → ℕ) :
+theorem regionEquiv_equivalence {X : Type u} (c : X → ℕ) :
     Equivalence (regionEquiv c) := by
   have hs := sigEquiv_equivalence c
-  have e := regionEquiv_iff_sigEquiv X c
+  have e := regionEquiv_iff_sigEquiv c
   exact ⟨fun v => (e v v).mpr (hs.refl v),
     fun h => (e _ _).mpr (hs.symm ((e _ _).mp h)),
     fun h1 h2 => (e _ _).mpr (hs.trans ((e _ _).mp h1) ((e _ _).mp h2))⟩
@@ -462,29 +462,29 @@ theorem regionEquiv_equivalence (X : Type u) (c : X → ℕ) :
 /-- Regions as a setoid: clock interpretations identified by
 `regionEquiv`. -/
 def regionSetoid (X : Type u) (c : X → ℕ) : Setoid (ClockInterp X) :=
-  ⟨regionEquiv c, regionEquiv_equivalence X c⟩
+  ⟨regionEquiv c, regionEquiv_equivalence c⟩
 
 /-- Regions: the quotient of clock interpretations by `regionEquiv`. -/
 def Region (X : Type u) (c : X → ℕ) : Type u := Quotient (regionSetoid X c)
 
 /-- Remark after Example 4.4: equivalent interpretations agree on all
 comparisons of `x` against `k` for `k ≤ c x`. -/
-theorem regionEquiv_cmp_nat (X : Type u) (x : X) (k : ℕ) (c : X → ℕ)
-    (v w : ClockInterp X) (h : regionEquiv c v w) (hkm : k ≤ c x) :
+theorem regionEquiv_cmp_nat {X : Type u} (x : X) (k : ℕ) {c : X → ℕ}
+    {v w : ClockInterp X} (h : regionEquiv c v w) (hkm : k ≤ c x) :
     ((v.1 x ≤ (k : ℝ) ↔ w.1 x ≤ (k : ℝ)) ∧
       ((k : ℝ) ≤ v.1 x ↔ (k : ℝ) ≤ w.1 x) ∧
       (v.1 x < (k : ℝ) ↔ w.1 x < (k : ℝ)) ∧
       ((k : ℝ) < v.1 x ↔ (k : ℝ) < w.1 x) ∧
       (v.1 x = (k : ℝ) ↔ w.1 x = (k : ℝ))) := by
-  have hcls := ((regionEquiv_iff_sigEquiv X c v w).mp h).1 x
+  have hcls := ((regionEquiv_iff_sigEquiv c v w).mp h).1 x
   have hs : 0 ≤ v.1 x := v.2 x
   have ht : 0 ≤ w.1 x := w.2 x
   obtain ⟨C, hC⟩ : ∃ C, intvClass (c x) (v.1 x) = C := ⟨_, rfl⟩
   have hCw : intvClass (c x) (w.1 x) = C := hcls.symm.trans hC
   cases C with
   | atNat d =>
-    have hv := (intvClass_atNat _ _ _ hs).mp hC
-    have hw := (intvClass_atNat _ _ _ ht).mp hCw
+    have hv := (intvClass_atNat _ _ _).mp hC
+    have hw := (intvClass_atNat _ _ _).mp hCw
     rw [hv.1, hw.1]
     exact ⟨Iff.rfl, Iff.rfl, Iff.rfl, Iff.rfl, Iff.rfl⟩
   | openIvl d =>
@@ -526,8 +526,8 @@ theorem regionEquiv_cmp_nat (X : Type u) (x : X) (k : ℕ) (c : X → ℕ)
       cv.2.2.2.2, cw.2.2.2.2]
     exact ⟨Iff.rfl, Iff.rfl, Iff.rfl, Iff.rfl, Iff.rfl⟩
   | above =>
-    have hv := (intvClass_above _ _ hs).mp hC
-    have hw := (intvClass_above _ _ ht).mp hCw
+    have hv := (intvClass_above _ _).mp hC
+    have hw := (intvClass_above _ _).mp hCw
     have hkm' : (k : ℝ) ≤ ((c x : ℕ) : ℝ) := Nat.cast_le.mpr hkm
     have gtv : (k : ℝ) < v.1 x := lt_of_le_of_lt hkm' hv
     have gtw : (k : ℝ) < w.1 x := lt_of_le_of_lt hkm' hw
@@ -541,28 +541,28 @@ theorem regionEquiv_cmp_nat (X : Type u) (x : X) (k : ℕ) (c : X → ℕ)
 `d ≤ m`; `.openIvl d` is `2 * d + 1` when `d < m`; `.above` and every
 out-of-range tag are `2 * m + 1` (e.g. at ceiling `1`, `.atNat 2` and
 `.openIvl 2` both code to `3`). -/
-def intvClassCode (m : ℕ) : IntvClass → Fin (2 * m + 2)
+private def intvClassCode (m : ℕ) : IntvClass → Fin (2 * m + 2)
   | .atNat d => if h : d ≤ m then ⟨2 * d, by omega⟩ else ⟨2 * m + 1, by omega⟩
   | .openIvl d => if h : d < m then ⟨2 * d + 1, by omega⟩ else ⟨2 * m + 1, by omega⟩
   | .above => ⟨2 * m + 1, by omega⟩
 
-theorem intvClassCode_atNat (m d : ℕ) (h : d ≤ m) :
+private theorem intvClassCode_atNat (m d : ℕ) (h : d ≤ m) :
     intvClassCode m (.atNat d) = ⟨2 * d, by omega⟩ := by
   simp [intvClassCode, h]
 
-theorem intvClassCode_openIvl (m d : ℕ) (h : d < m) :
+private theorem intvClassCode_openIvl (m d : ℕ) (h : d < m) :
     intvClassCode m (.openIvl d) = ⟨2 * d + 1, by omega⟩ := by
   simp [intvClassCode, h]
 
-theorem intvClassCode_above (m : ℕ) :
+private theorem intvClassCode_above (m : ℕ) :
     intvClassCode m .above = ⟨2 * m + 1, by omega⟩ := by
   simp [intvClassCode]
 
 /-- Interval code of a clock value against ceiling `m`. -/
-noncomputable def intvCode (m : ℕ) (t : ℝ) : Fin (2 * m + 2) :=
+private noncomputable def intvCode (m : ℕ) (t : ℝ) : Fin (2 * m + 2) :=
   intvClassCode m (intvClass m t)
 
-theorem intvCode_eq_iff (m : ℕ) (s t : ℝ) (hs : 0 ≤ s) (ht : 0 ≤ t) :
+private theorem intvCode_eq_iff (m : ℕ) (s t : ℝ) (hs : 0 ≤ s) (ht : 0 ≤ t) :
     intvCode m s = intvCode m t ↔ intvClass m s = intvClass m t := by
   constructor
   · intro hcode
@@ -575,20 +575,20 @@ theorem intvCode_eq_iff (m : ℕ) (s t : ℝ) (hs : 0 ≤ s) (ht : 0 ≤ t) :
     | atNat d1 =>
       cases Ct with
       | atNat d2 =>
-        have e1 := (intvClass_atNat m d1 s hs).mp hCs
-        have e2 := (intvClass_atNat m d2 t ht).mp hCt
+        have e1 := (intvClass_atNat m d1 s).mp hCs
+        have e2 := (intvClass_atNat m d2 t).mp hCt
         rw [intvClassCode_atNat m d1 e1.2, intvClassCode_atNat m d2 e2.2] at hcode
         have h2d : 2 * d1 = 2 * d2 := congrArg Fin.val hcode
         have hd : d1 = d2 := by omega
         rw [hd]
       | openIvl d2 =>
-        have e1 := (intvClass_atNat m d1 s hs).mp hCs
+        have e1 := (intvClass_atNat m d1 s).mp hCs
         have e2 := (intvClass_openIvl m d2 t ht).mp hCt
         rw [intvClassCode_atNat m d1 e1.2, intvClassCode_openIvl m d2 e2.2.2] at hcode
         have h2d : 2 * d1 = 2 * d2 + 1 := congrArg Fin.val hcode
         exact absurd h2d (by omega)
       | above =>
-        have e1 := (intvClass_atNat m d1 s hs).mp hCs
+        have e1 := (intvClass_atNat m d1 s).mp hCs
         rw [intvClassCode_atNat m d1 e1.2, intvClassCode_above m] at hcode
         have h2d : 2 * d1 = 2 * m + 1 := congrArg Fin.val hcode
         exact absurd h2d (by omega)
@@ -596,7 +596,7 @@ theorem intvCode_eq_iff (m : ℕ) (s t : ℝ) (hs : 0 ≤ s) (ht : 0 ≤ t) :
       cases Ct with
       | atNat d2 =>
         have e1 := (intvClass_openIvl m d1 s hs).mp hCs
-        have e2 := (intvClass_atNat m d2 t ht).mp hCt
+        have e2 := (intvClass_atNat m d2 t).mp hCt
         rw [intvClassCode_openIvl m d1 e1.2.2, intvClassCode_atNat m d2 e2.2] at hcode
         have h2d : 2 * d1 + 1 = 2 * d2 := congrArg Fin.val hcode
         exact absurd h2d (by omega)
@@ -616,7 +616,7 @@ theorem intvCode_eq_iff (m : ℕ) (s t : ℝ) (hs : 0 ≤ s) (ht : 0 ≤ t) :
     | above =>
       cases Ct with
       | atNat d2 =>
-        have e2 := (intvClass_atNat m d2 t ht).mp hCt
+        have e2 := (intvClass_atNat m d2 t).mp hCt
         rw [intvClassCode_above m, intvClassCode_atNat m d2 e2.2] at hcode
         have h2d : 2 * m + 1 = 2 * d2 := congrArg Fin.val hcode
         exact absurd h2d (by omega)
@@ -632,30 +632,30 @@ theorem intvCode_eq_iff (m : ℕ) (s t : ℝ) (hs : 0 ≤ s) (ht : 0 ≤ t) :
 
 /-- Synthetic fractional value: the actual fractional part, except
 `1` for clocks above their ceiling. -/
-noncomputable def synFract {X : Type u} (c : X → ℕ) (v : ClockInterp X)
+private noncomputable def synFract {X : Type u} (c : X → ℕ) (v : ClockInterp X)
     (x : X) : ℝ :=
   if intvClass (c x) (v.1 x) = .above then 1 else Int.fract (v.1 x)
 
-theorem synFract_atNat {X : Type u} (c : X → ℕ) (v : ClockInterp X) (x : X)
+private theorem synFract_atNat {X : Type u} (c : X → ℕ) (v : ClockInterp X) (x : X)
     (d : ℕ) (hx : intvClass (c x) (v.1 x) = .atNat d) :
     synFract c v x = 0 := by
-  have e := (intvClass_atNat (c x) d (v.1 x) (v.2 x)).mp hx
+  have e := (intvClass_atNat (c x) d (v.1 x)).mp hx
   unfold synFract
   rw [ite_eq_right (by rw [hx]; simp), e.1]
   exact Int.fract_natCast d
 
-theorem synFract_openIvl {X : Type u} (c : X → ℕ) (v : ClockInterp X) (x : X)
+private theorem synFract_openIvl {X : Type u} (c : X → ℕ) (v : ClockInterp X) (x : X)
     (d : ℕ) (hx : intvClass (c x) (v.1 x) = .openIvl d) :
     synFract c v x = Int.fract (v.1 x) := by
   unfold synFract
   rw [ite_eq_right (by rw [hx]; simp)]
 
-theorem synFract_above {X : Type u} (c : X → ℕ) (v : ClockInterp X) (x : X)
+private theorem synFract_above {X : Type u} (c : X → ℕ) (v : ClockInterp X) (x : X)
     (hx : intvClass (c x) (v.1 x) = .above) : synFract c v x = 1 := by
   unfold synFract
   rw [ite_eq_left hx]
 
-theorem fract_ne_zero_of_openIvl {X : Type u} (c : X → ℕ) (v : ClockInterp X)
+private theorem fract_ne_zero_of_openIvl {X : Type u} (c : X → ℕ) (v : ClockInterp X)
     (x : X) (d : ℕ) (hx : intvClass (c x) (v.1 x) = .openIvl d) :
     Int.fract (v.1 x) ≠ 0 := by
   have o := (intvClass_openIvl (c x) d (v.1 x) (v.2 x)).mp hx
@@ -674,7 +674,7 @@ theorem fract_ne_zero_of_openIvl {X : Type u} (c : X → ℕ) (v : ClockInterp X
   rw [hflr] at heq
   exact absurd heq (ne_of_gt hlt)
 
-theorem sigEquiv_synFract_le {X : Type u} {c : X → ℕ} {v w : ClockInterp X}
+private theorem sigEquiv_synFract_le {X : Type u} {c : X → ℕ} {v w : ClockInterp X}
     (h : sigEquiv c v w) (x y : X) :
     synFract c v x ≤ synFract c v y ↔ synFract c w x ≤ synFract c w y := by
   obtain ⟨hcls, hfr⟩ := h
@@ -728,7 +728,7 @@ theorem sigEquiv_synFract_le {X : Type u} {c : X → ℕ} {v w : ClockInterp X}
       rw [synFract_above c v x hCx, synFract_above c v y hCy,
         synFract_above c w x hCxw, synFract_above c w y hCyw]
 
-theorem sigEquiv_synFract_eq {X : Type u} {c : X → ℕ} {v w : ClockInterp X}
+private theorem sigEquiv_synFract_eq {X : Type u} {c : X → ℕ} {v w : ClockInterp X}
     (h : sigEquiv c v w) (x y : X) :
     synFract c v x = synFract c v y ↔ synFract c w x = synFract c w y := by
   obtain ⟨hcls, hfr⟩ := h
@@ -784,7 +784,7 @@ theorem sigEquiv_synFract_eq {X : Type u} {c : X → ℕ} {v w : ClockInterp X}
       rw [synFract_above c v x hCx, synFract_above c v y hCy,
         synFract_above c w x hCxw, synFract_above c w y hCyw]
 
-theorem sigEquiv_synFract_lt {X : Type u} {c : X → ℕ} {v w : ClockInterp X}
+private theorem sigEquiv_synFract_lt {X : Type u} {c : X → ℕ} {v w : ClockInterp X}
     (h : sigEquiv c v w) (x y : X) :
     synFract c v x < synFract c v y ↔ synFract c w x < synFract c w y := by
   rw [lt_iff_le_and_ne, lt_iff_le_and_ne]
@@ -793,11 +793,11 @@ theorem sigEquiv_synFract_lt {X : Type u} {c : X → ℕ} {v w : ClockInterp X}
 
 /-- Lexicographic sort key of a clock: synthetic fraction, then
 enumeration index to break ties. -/
-noncomputable def sortKey {X : Type u} [Fintype X] (c : X → ℕ)
+private noncomputable def sortKey {X : Type u} [Fintype X] (c : X → ℕ)
     (v : ClockInterp X) (x : X) : Lex (ℝ × Fin (Fintype.card X)) :=
   toLex (synFract c v x, Fintype.equivFin X x)
 
-theorem sortKey_injective {X : Type u} [Fintype X] (c : X → ℕ)
+private theorem sortKey_injective {X : Type u} [Fintype X] (c : X → ℕ)
     (v : ClockInterp X) : Function.Injective (sortKey c v) := by
   intro x y h
   have h2 := toLex_inj.mp h
@@ -805,14 +805,14 @@ theorem sortKey_injective {X : Type u} [Fintype X] (c : X → ℕ)
     congrArg Prod.snd h2
   exact (Fintype.equivFin X).injective h3
 
-theorem sigEquiv_sortKey_lt {X : Type u} [Fintype X] {c : X → ℕ}
+private theorem sigEquiv_sortKey_lt {X : Type u} [Fintype X] {c : X → ℕ}
     {v w : ClockInterp X} (h : sigEquiv c v w) (x y : X) :
     sortKey c v x < sortKey c v y ↔ sortKey c w x < sortKey c w y := by
   simp only [sortKey, Prod.Lex.toLex_lt_toLex, sigEquiv_synFract_lt h,
     sigEquiv_synFract_eq h]
 
 open Classical in
-theorem card_filter_key_lt {X : Type u} [Fintype X] (c : X → ℕ)
+private theorem card_filter_key_lt {X : Type u} [Fintype X] (c : X → ℕ)
     (v : ClockInterp X) (x : X) :
     (Finset.univ.filter (fun y => sortKey c v y < sortKey c v x)).card <
       Fintype.card X := by
@@ -824,12 +824,12 @@ theorem card_filter_key_lt {X : Type u} [Fintype X] (c : X → ℕ)
   rwa [Finset.card_univ] at h
 
 /-- Rank of a clock: number of clocks with smaller sort key. -/
-noncomputable def clockRank {X : Type u} [Fintype X] (c : X → ℕ)
+private noncomputable def clockRank {X : Type u} [Fintype X] (c : X → ℕ)
     (v : ClockInterp X) (x : X) : Fin (Fintype.card X) :=
   ⟨_, card_filter_key_lt c v x⟩
 
 open Classical in
-theorem clockRank_lt_of_key_lt {X : Type u} [Fintype X] (c : X → ℕ)
+private theorem clockRank_lt_of_key_lt {X : Type u} [Fintype X] (c : X → ℕ)
     (v : ClockInterp X) (x y : X) (h : sortKey c v x < sortKey c v y) :
     clockRank c v x < clockRank c v y := by
   have hss : Finset.univ.filter (fun z => sortKey c v z < sortKey c v x) ⊂
@@ -845,7 +845,7 @@ theorem clockRank_lt_of_key_lt {X : Type u} [Fintype X] (c : X → ℕ)
   rw [clockRank, clockRank]
   exact Fin.mk_lt_mk.mpr hcard
 
-theorem clockRank_injective {X : Type u} [Fintype X] (c : X → ℕ)
+private theorem clockRank_injective {X : Type u} [Fintype X] (c : X → ℕ)
     (v : ClockInterp X) : Function.Injective (clockRank c v) := by
   intro x y h
   rcases lt_trichotomy (sortKey c v x) (sortKey c v y) with hlt | heq | hgt
@@ -857,23 +857,23 @@ theorem clockRank_injective {X : Type u} [Fintype X] (c : X → ℕ)
     rw [h] at hgt'
     exact (lt_irrefl _ hgt').elim
 
-theorem clockRank_bijective {X : Type u} [Fintype X] (c : X → ℕ)
+private theorem clockRank_bijective {X : Type u} [Fintype X] (c : X → ℕ)
     (v : ClockInterp X) : Function.Bijective (clockRank c v) := by
   rw [Fintype.bijective_iff_injective_and_card]
   exact ⟨clockRank_injective c v, by rw [Fintype.card_fin]⟩
 
 /-- Sorted enumeration of clocks by their sort keys. -/
-noncomputable def clockEnum {X : Type u} [Fintype X] (c : X → ℕ)
+private noncomputable def clockEnum {X : Type u} [Fintype X] (c : X → ℕ)
     (v : ClockInterp X) : Fin (Fintype.card X) ≃ X :=
   (Equiv.ofBijective (clockRank c v) (clockRank_bijective c v)).symm
 
-theorem clockRank_enum {X : Type u} [Fintype X] (c : X → ℕ)
+private theorem clockRank_enum {X : Type u} [Fintype X] (c : X → ℕ)
     (v : ClockInterp X) (i : Fin (Fintype.card X)) :
     clockRank c v (clockEnum c v i) = i := by
   unfold clockEnum
   exact Equiv.ofBijective_apply_symm_apply _ _ i
 
-theorem clockEnum_key_strictMono {X : Type u} [Fintype X] (c : X → ℕ)
+private theorem clockEnum_key_strictMono {X : Type u} [Fintype X] (c : X → ℕ)
     (v : ClockInterp X) :
     StrictMono (fun i => sortKey c v (clockEnum c v i)) := by
   intro i j hij
@@ -893,7 +893,7 @@ theorem clockEnum_key_strictMono {X : Type u} [Fintype X] (c : X → ℕ)
     rw [hri, hrj] at hlt
     exact (not_lt.mpr (le_of_lt hij)) hlt
 
-theorem clockEnum_syn_le {X : Type u} [Fintype X] (c : X → ℕ)
+private theorem clockEnum_syn_le {X : Type u} [Fintype X] (c : X → ℕ)
     (v : ClockInterp X) (i j : Fin (Fintype.card X)) (h : i ≤ j) :
     synFract c v (clockEnum c v i) ≤ synFract c v (clockEnum c v j) := by
   have hmono := (clockEnum_key_strictMono c v).monotone h
@@ -904,13 +904,13 @@ successor records equality of the adjacent synthetic (`synFract`) values, so
 all above-ceiling clocks tie with each other (e.g. at ceiling `0`, readings
 `5 / 4` and `7 / 4` both have synthetic value `1` though their actual
 fractional parts `1 / 4` and `3 / 4` differ). -/
-noncomputable def tieBits {X : Type u} [Fintype X] (c : X → ℕ)
+private noncomputable def tieBits {X : Type u} [Fintype X] (c : X → ℕ)
     (v : ClockInterp X) (i : Fin (Fintype.card X)) : Bool :=
   if i.val = 0 then false
   else decide (synFract c v (clockEnum c v i) =
     synFract c v (clockEnum c v ⟨i.val - 1, by have := i.isLt; omega⟩))
 
-theorem tieBits_succ_eq {X : Type u} [Fintype X] (c : X → ℕ)
+private theorem tieBits_succ_eq {X : Type u} [Fintype X] (c : X → ℕ)
     (v : ClockInterp X) (k : ℕ) (h : k + 1 < Fintype.card X) :
     tieBits c v ⟨k + 1, h⟩ = true ↔
       synFract c v (clockEnum c v ⟨k + 1, h⟩) =
@@ -920,7 +920,7 @@ theorem tieBits_succ_eq {X : Type u} [Fintype X] (c : X → ℕ)
   rw [ite_eq_right hne]
   exact ⟨fun h' => of_decide_eq_true h', fun h' => decide_eq_true h'⟩
 
-theorem tieChain_aux {X : Type u} [Fintype X] (c : X → ℕ)
+private theorem tieChain_aux {X : Type u} [Fintype X] (c : X → ℕ)
     (v : ClockInterp X) : ∀ (b a : ℕ) (hb : b < Fintype.card X)
     (ha : a < Fintype.card X) (_hab : a ≤ b),
     (∀ (k : ℕ) (_hk1 : a < k) (_hk2 : k ≤ b) (hkn : k < Fintype.card X),
@@ -947,7 +947,7 @@ theorem tieChain_aux {X : Type u} [Fintype X] (c : X → ℕ)
       have hss := (tieBits_succ_eq c v b hb).mp htie
       exact hlow.trans hss.symm
 
-theorem tieChain_eq {X : Type u} [Fintype X] (c : X → ℕ)
+private theorem tieChain_eq {X : Type u} [Fintype X] (c : X → ℕ)
     (v : ClockInterp X) (i j : Fin (Fintype.card X)) (hji : j ≤ i)
     (ht : ∀ k : Fin (Fintype.card X), j < k → k ≤ i →
       tieBits c v k = true) :
@@ -958,7 +958,7 @@ theorem tieChain_eq {X : Type u} [Fintype X] (c : X → ℕ)
       (Fin.mk_le_mk.mpr hk2))
   exact hmain.symm
 
-theorem syn_le_iff_tieChain {X : Type u} [Fintype X] (c : X → ℕ)
+private theorem syn_le_iff_tieChain {X : Type u} [Fintype X] (c : X → ℕ)
     (v : ClockInterp X) (i j : Fin (Fintype.card X)) :
     synFract c v (clockEnum c v i) ≤ synFract c v (clockEnum c v j) ↔
       (i ≤ j ∨ (j < i ∧ ∀ k : Fin (Fintype.card X), j < k → k ≤ i →
@@ -994,14 +994,14 @@ theorem syn_le_iff_tieChain {X : Type u} [Fintype X] (c : X → ℕ)
 
 /-- Finite signature code of a clock interpretation: per-clock
 interval codes, sorted enumeration, and tie bits. -/
-noncomputable def sigCode {X : Type u} [Fintype X] (c : X → ℕ)
+private noncomputable def sigCode {X : Type u} [Fintype X] (c : X → ℕ)
     (v : ClockInterp X) :
     (∀ x, Fin (2 * c x + 2)) × (Fin (Fintype.card X) ≃ X) ×
       (Fin (Fintype.card X) → Bool) :=
   ((fun x => intvCode (c x) (v.1 x)), clockEnum c v, tieBits c v)
 
 open Classical in
-theorem sigEquiv_clockRank_eq {X : Type u} [Fintype X] {c : X → ℕ}
+private theorem sigEquiv_clockRank_eq {X : Type u} [Fintype X] {c : X → ℕ}
     {v w : ClockInterp X} (h : sigEquiv c v w) :
     clockRank c v = clockRank c w := by
   funext x
@@ -1014,14 +1014,14 @@ theorem sigEquiv_clockRank_eq {X : Type u} [Fintype X] {c : X → ℕ}
   have hval : (clockRank c v x).val = (clockRank c w x).val := hcard
   exact Fin.val_inj.mp hval
 
-theorem sigEquiv_clockEnum_eq {X : Type u} [Fintype X] {c : X → ℕ}
+private theorem sigEquiv_clockEnum_eq {X : Type u} [Fintype X] {c : X → ℕ}
     {v w : ClockInterp X} (h : sigEquiv c v w) :
     clockEnum c v = clockEnum c w := by
   have hrank := sigEquiv_clockRank_eq h
   unfold clockEnum
   simp only [hrank]
 
-theorem sigEquiv_tieBits_eq {X : Type u} [Fintype X] {c : X → ℕ}
+private theorem sigEquiv_tieBits_eq {X : Type u} [Fintype X] {c : X → ℕ}
     {v w : ClockInterp X} (h : sigEquiv c v w) :
     tieBits c v = tieBits c w := by
   have henum := sigEquiv_clockEnum_eq h
@@ -1032,7 +1032,7 @@ theorem sigEquiv_tieBits_eq {X : Type u} [Fintype X] {c : X → ℕ}
   · rw [ite_eq_right h0, ite_eq_right h0, henum]
     simp only [sigEquiv_synFract_eq h]
 
-theorem sigCode_eq_iff {X : Type u} [Fintype X] (c : X → ℕ)
+private theorem sigCode_eq_iff {X : Type u} [Fintype X] (c : X → ℕ)
     (v w : ClockInterp X) :
     sigCode c v = sigCode c w ↔ sigEquiv c v w := by
   constructor
@@ -1085,54 +1085,52 @@ theorem sigCode_eq_iff {X : Type u} [Fintype X] (c : X → ℕ)
     rw [hintv, henum, hties]
 
 /-- Code of a region: the signature code of any representative. -/
-noncomputable def regionCode {X : Type u} [Fintype X] (c : X → ℕ) :
+private noncomputable def regionCode {X : Type u} [Fintype X] (c : X → ℕ) :
     Region X c →
     (∀ x, Fin (2 * c x + 2)) × (Fin (Fintype.card X) ≃ X) ×
       (Fin (Fintype.card X) → Bool) :=
   Quotient.lift (sigCode c) (fun v w h => by
-    have hs : sigEquiv c v w := (regionEquiv_iff_sigEquiv X c v w).mp h
+    have hs : sigEquiv c v w := (regionEquiv_iff_sigEquiv c v w).mp h
     exact (sigCode_eq_iff c v w).mpr hs)
 
-theorem regionCode_injective {X : Type u} [Fintype X] (c : X → ℕ) :
+private theorem regionCode_injective {X : Type u} [Fintype X] (c : X → ℕ) :
     Function.Injective (regionCode c) := by
   intro q1 q2
   refine Quotient.inductionOn₂ q1 q2 ?_
   intro a b h
   simp only [regionCode, Quotient.lift_mk] at h
   have hs := (sigCode_eq_iff c a b).mp h
-  have hr : regionEquiv c a b := (regionEquiv_iff_sigEquiv X c a b).mpr hs
+  have hr : regionEquiv c a b := (regionEquiv_iff_sigEquiv c a b).mpr hs
   exact Quotient.sound hr
 
 /-- There are finitely many regions. -/
-theorem regions_finite (X : Type u) [Fintype X] [DecidableEq X] (c : X → ℕ) :
-    let _ : Fintype X := inferInstance; let _ : DecidableEq X := inferInstance;
-    Finite (Region X c) :=
-  Finite.of_injective (regionCode c) (regionCode_injective c)
+instance regions_finite (X : Type u) [Finite X] (c : X → ℕ) : Finite (Region X c) := by
+  let _fint := Fintype.ofFinite X
+  let _deceq := Classical.decEq X
+  exact Finite.of_injective (regionCode c) (regionCode_injective c)
 
-theorem intvCode_pi_card (X : Type u) [Fintype X] (c : X → ℕ) :
+private theorem intvCode_pi_card (X : Type u) [Fintype X] (c : X → ℕ) :
     Nat.card (∀ x, Fin (2 * c x + 2)) = ∏ x, (2 * c x + 2) := by
   rw [Nat.card_pi]
   exact Finset.prod_congr rfl fun x _ => Nat.card_fin _
 
-theorem clockEnum_equiv_card (X : Type u) [Fintype X] :
+private theorem clockEnum_equiv_card (X : Type u) [Fintype X] :
     Nat.card (Fin (Fintype.card X) ≃ X) = (Fintype.card X).factorial := by
   classical
   rw [Nat.card_eq_fintype_card,
     Fintype.card_equiv (Fintype.equivFin X).symm, Fintype.card_fin]
 
-theorem tieBits_fun_card (X : Type u) [Fintype X] :
+private theorem tieBits_fun_card (X : Type u) [Fintype X] :
     Nat.card (Fin (Fintype.card X) → Bool) = 2 ^ Fintype.card X := by
   rw [Nat.card_fun, Nat.card_fin, Nat.card_eq_fintype_card,
     Fintype.card_bool]
 
 /-- Lemma 4.5: at most `(Fintype.card X).factorial * 2 ^ Fintype.card X *
 ∏ x, (2 * c x + 2)` regions. -/
-theorem regions_finite_index (X : Type u) [Fintype X] [DecidableEq X]
-    (c : X → ℕ) :
-    let _ : Fintype X := inferInstance; let _ : DecidableEq X := inferInstance;
+theorem regions_finite_index (X : Type u) [Fintype X] (c : X → ℕ) :
     Finite (Region X c) ∧ Nat.card (Region X c) ≤
       (Fintype.card X).factorial * 2 ^ Fintype.card X * ∏ x, (2 * c x + 2) := by
-  refine ⟨regions_finite X c, ?_⟩
+  refine ⟨inferInstance, ?_⟩
   calc Nat.card (Region X c)
       ≤ Nat.card ((∀ x, Fin (2 * c x + 2)) × (Fin (Fintype.card X) ≃ X) ×
         (Fin (Fintype.card X) → Bool)) :=

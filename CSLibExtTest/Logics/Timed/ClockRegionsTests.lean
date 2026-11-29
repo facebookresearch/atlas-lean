@@ -364,7 +364,7 @@ noncomputable def t3b_equiv :
   toFun := Quotient.lift (fun v => decide (v.1 0 = 0)) (fun v w h => by
     have hkm : 0 ≤ (![0] : Fin 1 → ℕ) 0 := by simp
     have hcmp :=
-      regionEquiv_cmp_nat (Fin 1) 0 0 (![0] : Fin 1 → ℕ) v w h hkm
+      regionEquiv_cmp_nat 0 0 h hkm
     have hiff : v.1 0 = 0 ↔ w.1 0 = 0 := by
       have e := hcmp.2.2.2.2
       simpa using e
@@ -427,9 +427,9 @@ theorem t3_fin_two_bound :
 25:A/O0 26:A/N1 27:A/A. -/
 
 /-- Classifier for `atNat` values. -/
-theorem t2_atNat {m d : ℕ} {t : ℝ} (ht : 0 ≤ t) (hval : t = (d : ℝ))
+theorem t2_atNat {m d : ℕ} {t : ℝ} (_ht : 0 ≤ t) (hval : t = (d : ℝ))
     (hle : d ≤ m) : intvClass m t = .atNat d :=
-  (intvClass_atNat m d t ht).mpr ⟨hval, hle⟩
+  (intvClass_atNat m d t).mpr ⟨hval, hle⟩
 
 /-- Classifier for `openIvl` values. -/
 theorem t2_openIvl {m d : ℕ} {t : ℝ} (ht : 0 ≤ t)
@@ -438,9 +438,9 @@ theorem t2_openIvl {m d : ℕ} {t : ℝ} (ht : 0 ≤ t)
   (intvClass_openIvl m d t ht).mpr ⟨hlo, hhi, hlt⟩
 
 /-- Classifier for `above` values. -/
-theorem t2_above {m : ℕ} {t : ℝ} (ht : 0 ≤ t) (hgt : (m : ℝ) < t) :
+theorem t2_above {m : ℕ} {t : ℝ} (_ht : 0 ≤ t) (hgt : (m : ℝ) < t) :
     intvClass m t = .above :=
-  (intvClass_above m t ht).mpr hgt
+  (intvClass_above m t).mpr hgt
 
 /-- Fractional part of a value in `(1, 2)`. -/
 theorem t2_fract_shift {r : ℝ} (h0 : 0 ≤ r) (h1 : r < 1) :
@@ -862,7 +862,7 @@ theorem t2_ne_of_cls {v w : ClockInterp (Fin 2)} {x : Fin 2} {m : ℕ}
     (hne : intvClass m (v.1 x) ≠ intvClass m (w.1 x)) :
     ¬ regionEquiv (![2, 1] : Fin 2 → ℕ) v w := by
   intro h
-  have hs := (regionEquiv_iff_sigEquiv _ _ _ _).mp h
+  have hs := (regionEquiv_iff_sigEquiv _ _ _).mp h
   have e := hs.1 x
   rw [hc] at e
   exact hne e
@@ -877,7 +877,7 @@ theorem t2_ne_of_fract_pos {v w : ClockInterp (Fin 2)} {x y : Fin 2}
     (hw : ¬ Int.fract (w.1 x) ≤ Int.fract (w.1 y)) :
     ¬ regionEquiv (![2, 1] : Fin 2 → ℕ) v w := by
   intro h
-  have hs := (regionEquiv_iff_sigEquiv _ _ _ _).mp h
+  have hs := (regionEquiv_iff_sigEquiv _ _ _).mp h
   obtain ⟨-, hfr⟩ := hs
   have hx0 : intvClass ((![2, 1] : Fin 2 → ℕ) x) (v.1 x) = .openIvl d := by
     rw [hcx]; exact hxv
@@ -896,7 +896,7 @@ theorem t2_ne_of_fract_neg {v w : ClockInterp (Fin 2)} {x y : Fin 2}
     (hw : Int.fract (w.1 x) ≤ Int.fract (w.1 y)) :
     ¬ regionEquiv (![2, 1] : Fin 2 → ℕ) v w := by
   intro h
-  have hs := (regionEquiv_iff_sigEquiv _ _ _ _).mp h
+  have hs := (regionEquiv_iff_sigEquiv _ _ _).mp h
   obtain ⟨-, hfr⟩ := hs
   have hx0 : intvClass ((![2, 1] : Fin 2 → ℕ) x) (v.1 x) = .openIvl d := by
     rw [hcx]; exact hxv
@@ -1028,7 +1028,7 @@ theorem t2_cover_of_rep (v w : ClockInterp (Fin 2)) (hmem : w ∈ t2Reps)
     (h1 : intvClass 1 (v.1 1) = intvClass 1 (w.1 1))
     (hf : t2FractAgree v w) :
     ∃ r ∈ t2Reps, regionEquiv (![2, 1] : Fin 2 → ℕ) v r :=
-  ⟨w, hmem, (regionEquiv_iff_sigEquiv _ _ _ _).mpr
+  ⟨w, hmem, (regionEquiv_iff_sigEquiv _ _ _).mpr
     (t2_sig_of_cls_fract v w h0 h1 hf)⟩
 
 /-- Fractional agreement when both sides are ordered `(<)`. -/
@@ -1069,7 +1069,7 @@ theorem t2_cls0_cases (v : ClockInterp (Fin 2)) :
   obtain ⟨C, hC⟩ : ∃ C, intvClass 2 (v.1 0) = C := ⟨_, rfl⟩
   cases C with
   | atNat d =>
-    have hd : d ≤ 2 := ((intvClass_atNat 2 d (v.1 0) (v.2 0)).mp hC).2
+    have hd : d ≤ 2 := ((intvClass_atNat 2 d (v.1 0)).mp hC).2
     interval_cases d
     · exact Or.inl hC
     · exact Or.inr (Or.inl hC)
@@ -1091,7 +1091,7 @@ theorem t2_cls1_cases (v : ClockInterp (Fin 2)) :
   obtain ⟨C, hC⟩ : ∃ C, intvClass 1 (v.1 1) = C := ⟨_, rfl⟩
   cases C with
   | atNat e =>
-    have he : e ≤ 1 := ((intvClass_atNat 1 e (v.1 1) (v.2 1)).mp hC).2
+    have he : e ≤ 1 := ((intvClass_atNat 1 e (v.1 1)).mp hC).2
     interval_cases e
     · exact Or.inl hC
     · exact Or.inr (Or.inl hC)
@@ -1199,11 +1199,6 @@ theorem t2_coverage (v : ClockInterp (Fin 2)) :
     · exact t2_cover_of_rep v t2_r27 (by simp [t2Reps])
         (by simp only [t2_cls_all, hC0]) (by simp only [t2_cls_all, hC1])
         (by intro _ _ hx _; rw [hC0] at hx; simp at hx)
-
-/-- Finiteness of regions at `![2, 1]`, as an instance. -/
-noncomputable instance t2_finite_regions :
-    Finite (Region (Fin 2) (![2, 1] : Fin 2 → ℕ)) :=
-  regions_finite (Fin 2) (![2, 1] : Fin 2 → ℕ)
 
 /-- The regions at `![2, 1]` form a fintype. -/
 noncomputable instance t2_fintype_regions :
