@@ -4,6 +4,7 @@ Curvature, tangents and global properties of curves and surfaces in Euclidean sp
 
 - [Curvature of hypersurfaces](curvature-of-hypersurfaces/README.md)
 - [Doubly ruled surfaces](doubly-ruled-surfaces/README.md)
+- [Total bending of traversed curves](total-bending/README.md)
 - [Fáry–Milnor theorem](f-ry-milnor-theorem/README.md)
 - [Hopf's Umlaufsatz](hopf-s-umlaufsatz/README.md)
 - [Inscribed rectangle problem](inscribed-rectangle-problem/README.md)
