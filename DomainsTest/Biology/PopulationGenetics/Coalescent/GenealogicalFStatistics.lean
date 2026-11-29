@@ -23,9 +23,9 @@ of three generations, and on the sister topology `xy|uv`, where `f4` vanishes in
 open MeasureTheory ProbabilityTheory Finset
 open scoped NNReal
 
-namespace MathlibExtTest.Biology.PopulationGenetics.Coalescent.GenealogicalFStatistics
+namespace DomainsTest.Biology.PopulationGenetics.Coalescent.GenealogicalFStatistics
 
-open MathlibExt.Biology.PopulationGenetics.Coalescent.GenealogicalFStatistics
+open Domains.Biology.PopulationGenetics.Coalescent.GenealogicalFStatistics
 
 /-! ### The canonical model -/
 
@@ -151,4 +151,4 @@ example : infiniteSitesF4 quartetInh (fun i => if i.1 = 4 then 1 else 0) {0} {1}
 
 end Quartet
 
-end MathlibExtTest.Biology.PopulationGenetics.Coalescent.GenealogicalFStatistics
+end DomainsTest.Biology.PopulationGenetics.Coalescent.GenealogicalFStatistics
