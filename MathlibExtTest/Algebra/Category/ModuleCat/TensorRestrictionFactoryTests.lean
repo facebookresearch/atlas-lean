@@ -46,10 +46,10 @@ private abbrev L : ModuleCat.{2} R := ModuleCat.of R (ULift.{2} ℤ)
 
 private instance : Module R M := restrictModule R S M
 private instance : Module R N := restrictModule R S N
-private instance : IsScalarTower R S M := restrictTower R S M
-private instance : IsScalarTower R S N := restrictTower R S N
-private instance : SMulCommClass R S M := restrictCommute R S M
-private instance : SMulCommClass R S N := restrictCommute R S N
+private instance : IsScalarTower R S M := inferInstance
+private instance : IsScalarTower R S N := inferInstance
+private instance : SMulCommClass R S M := inferInstance
+private instance : SMulCommClass R S N := inferInstance
 
 private abbrev coefficientMap : M ⟶ N := ModuleCat.ofHom
   { toFun m := ULift.up ((2 : S) * m.down.2)
@@ -83,6 +83,7 @@ private abbrev extendedTensor : (extended.obj N).obj L := n ⊗ₜ[S] ((2 : S) �
 private abbrev extendedM : (extended.obj M).obj L := m ⊗ₜ[S] ((2 : S) ⊗ₜ[R] l1)
 
 private abbrev detector : N ⊗[R] L →ₗ[R] N :=
+  letI : Module R (N ⊗[R] R) := TensorProduct.leftModule
   (TensorProduct.rid R N).toLinearMap.comp
     (TensorProduct.map (LinearMap.id : N →ₗ[R] N)
       (ULift.moduleEquiv : L ≃ₗ[R] ℤ).toLinearMap)
@@ -182,8 +183,11 @@ example : (detector ((cN.hom.app L).hom extendedTensor)).down = (4 : S) := by
   change (2 : S) * (2 : S) = (4 : S)
   decide
 
-example : (cN.inv.app L).hom targetTensor = n ⊗ₜ[S] ((1 : S) ⊗ₜ[R] l1) :=
-  cancellationNatIso_inv_tmul R S N L n l1
+example : (cN.inv.app L).hom targetTensor =
+    (let φ : R →+* S := algebraMap R S
+     letI : Algebra R S := φ.toAlgebra
+     n ⊗ₜ[S] ((1 : S) ⊗ₜ[R] l1)) := by
+  simpa only [targetTensor] using! (cancellationNatIso_inv_tmul R S N L n l1)
 
 example : (((cancellationFactoryIso.{0, 0, 1, 2} R S).hom.app N).app L).hom
     extendedTensor = ((2 : S) • n) ⊗ₜ[R] l1 := cancel_value

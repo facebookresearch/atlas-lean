@@ -58,7 +58,7 @@ private theorem square : diagonal.comp γ = δ.comp diagonal := by
 
 private theorem localizedR :
     letI : Algebra R R := γ.toAlgebra; IsLocalization T R :=
-  IsLocalization.self R (M := T) (le_refl _)
+  IsLocalization.self (M := T) (le_refl _)
 
 private theorem imageUnits : T.map diagonal ≤ IsUnit.submonoid A := by
   rintro a ⟨r, hr, rfl⟩
@@ -66,7 +66,7 @@ private theorem imageUnits : T.map diagonal ≤ IsUnit.submonoid A := by
 
 private theorem localizedA :
     letI : Algebra A A := δ.toAlgebra; IsLocalization (T.map diagonal) A :=
-  IsLocalization.self A (M := T.map diagonal) imageUnits
+  IsLocalization.self (M := T.map diagonal) imageUnits
 
 private def comparison : E ≅ NR :=
   ModuleCat.localizationScalarSquareIso R A R A diagonal γ δ diagonal T square
@@ -140,8 +140,9 @@ example : diagonal (2 : R) = ((2, 2) : A) := rfl
 example : input ≠ 0 ∧ detector (comparison.hom input) = ((4, 3) : A) :=
   ⟨input_ne_zero, comparison_coordinate⟩
 
-example : detector ((naturalComparison.hom.app M) input) = ((4, 3) : A) :=
-  comparison_coordinate
+example : detector ((naturalComparison.hom.app M) input) = ((4, 3) : A) := by
+  have h : naturalComparison.hom.app M = comparison.hom := by rfl
+  exact (congrArg (fun f : E ⟶ NR => detector (f input)) h).trans comparison_coordinate
 
 example : coefficientMap ((2, 3) : A) = ((4, 3) : A) := by decide
 
@@ -237,11 +238,17 @@ example : (7 : A) ≠ 0 ∧ restrictionMap (7 : A) = (1 : B) := ⟨by decide, re
 example : input ≠ 0 ∧ comparison.hom input = (5 : B) :=
   ⟨input_ne_zero, comparison_coordinate⟩
 
-example : restrictionMap (7 : A) = ψ (γ 7) :=
-  restriction_seven.trans (by decide)
+example : restrictionMap (7 : A) = ψ (γ 7) := by
+  have h : ψ (γ (7 : R)) = (1 : B) := by
+    change (7 : ZMod 6) = 1
+    decide
+  exact restriction_seven.trans h.symm
 
-example : restrictionMap (6 : A) = ψ (γ 6) :=
-  restriction_six.trans (by decide)
+example : restrictionMap (6 : A) = ψ (γ 6) := by
+  have h : ψ (γ (6 : R)) = (0 : B) := by
+    change (6 : ZMod 6) = 0
+    decide
+  exact restriction_six.trans h.symm
 
 example : comparison.hom ((5 : S) ⊗ₜ[R, γ] (6 : A)) = 0 :=
   (ModuleCat.surjectiveScalarBaseChangeIso_hom_tmul R S A B φ ψ γ
