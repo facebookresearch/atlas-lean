@@ -27,7 +27,9 @@ open scoped BigOperators
 
 namespace MathlibExt.Probability.FiniteDist
 
-/-- A probability vector on a finite type: nonnegative entries summing to 1. -/
+/-- **Probability distributions on a finite latent space.** A function $q : Z \to \mathbb{R}$ on a
+finite set $Z$ is a probability distribution when $q(z) \ge 0$ for every $z \in Z$ and
+$\sum_{z \in Z} q(z) = 1$. -/
 def IsDist {α : Type*} [Fintype α] (p : α → ℝ) : Prop :=
   (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1
 
