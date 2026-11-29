@@ -26,14 +26,15 @@ The symmetric additive convolution of two polynomials at a fixed degree bound.
 
 namespace Polynomial
 
-/-- **Finite free additive convolution of polynomials.** For polynomials $p,q$ over a
-characteristic-zero field of degree at most $d$, the coefficient of $X^{d-k}$ for
-$0 \le k \le d$ in the symmetric additive convolution is
+/-- **Finite free additive convolution of polynomials.** For polynomials $p,q$ over a field
+of degree at most $d$, the coefficient of $X^{d-k}$ for $0 \le k \le d$ is
 $$\sum_{i+j=k} \frac{(d-i)!(d-j)!}{d!(d-k)!}\,[X^{d-i}]p\,[X^{d-j}]q.$$
+The weights are those of the source whenever $d!$ has nonzero image in the field, in particular
+in characteristic zero. Otherwise the formula uses the field's totalized division.
 The inputs need not be monic. The operation uses the supplied bound $d$, not the maximum of
 the two degrees. Using ordinary coefficients incorporates the alternating signs in the source,
 since $(-1)^{i+j}=(-1)^k$. -/
-noncomputable def finiteFreeAdditiveConvolution {K : Type*} [Field K] [CharZero K]
+noncomputable def finiteFreeAdditiveConvolution {K : Type*} [Field K]
     (d : ℕ) (p q : Polynomial K) : Polynomial K :=
   ∑ k ∈ Finset.range (d + 1),
     C (∑ ij ∈ Finset.antidiagonal k,
