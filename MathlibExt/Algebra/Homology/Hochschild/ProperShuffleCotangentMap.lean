@@ -76,7 +76,7 @@ k-action, regarded as a symmetric A-bimodule. Restrict the proper quotient P alo
 natural-number embedding n ↦ n+1. This defines properCotangentComplex, with degree-n term Pₙ₊₁
 and consecutive differential inherited from P without an additional sign. -/
 abbrev properCotangentComplex : ChainComplex (ModuleCat.{max u v w} k) ℕ :=
-  (positiveQuotient k A M).restriction ComplexShape.positiveNatEmbedding
+  (positiveQuotient k A M).restriction ChainComplex.kernelTailEmbedding
 
 omit [SMulCommClass k A M] in
 /-- Let k be a commutative ring, A a commutative k-algebra and M an A-module with compatible
