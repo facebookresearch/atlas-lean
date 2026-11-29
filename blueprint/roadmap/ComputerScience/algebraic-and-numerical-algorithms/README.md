@@ -6,6 +6,7 @@ Algorithms on numbers, polynomials and matrices: integer and polynomial multipli
 - [Communication lower bounds](communication-lower-bounds/README.md)
 - [Binary polynomial arithmetic on bitvectors](binary-polynomial-arithmetic-on-bitvectors/README.md)
 - [Fast Fourier transform](fast-fourier-transform/README.md)
+- [Overlap-add block convolution with a finite FFT size](overlap-add-block-convolution-with-a-finite-fft/README.md)
 - [Fixed-width binary encodings](fixed-width-binary-encodings/README.md)
 - [Floating-point rounding](floating-point-rounding/README.md)
 - [Horner's method](horner-s-method/README.md)
@@ -24,3 +25,4 @@ Algorithms on numbers, polynomials and matrices: integer and polynomial multipli
 - [Reductions for 3SUM](three-sum-reductions/README.md)
 - [Simplex Dictionaries and Pivot Rules](simplex-dictionaries-and-pivot-rules/README.md)
 - [The AKS Primality Test on the Word RAM](aks-primality-on-the-word-ram/README.md)
+- [Word-size modular arithmetic and number-theoretic transforms](word-size-modular-arithmetic-and-ntt/README.md)
