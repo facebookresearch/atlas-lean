@@ -20,7 +20,7 @@ difference form), and non-vacuity witnesses for the three models. The site model
 on `ℝ × (ℝ × ℝ)` as the coalescence-time law with density `e^{-t}` (constant size `N_e = 1`)
 composed with the kernel `t ↦ Exp(2t) ⊗ Exp(2t)`; the genome model has one site; the Poisson
 model is a product of a Poisson law and an i.i.d. sequence. The main theorem is then applied to
-the witnesses, with its universes given explicitly. -/
+the witnesses. -/
 
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped ENNReal NNReal Topology
@@ -169,7 +169,7 @@ theorem genomeModel :
 /-- The main theorem applied to the witness: the probability that a site lies in a shared
 segment with length in `[1, 2]` is `44 / 225` when `N_e = 1`. -/
 example : siteMeasure.real {ω | ω.2.1 + ω.2.2 ∈ Icc 1 2} = 44 / 225 := by
-  rw [(expected_ibd_sharing.{0, 0, 0} genomeModel 1 2 1).2.1 (),
+  rw [(expected_ibd_sharing genomeModel 1 2 1).2.1 (),
     ibdSharingProb_const_size one_pos (fun t _ => piOne_eq t) zero_le_one one_le_two]
   norm_num
 
@@ -178,7 +178,7 @@ probabilities that two lineages have not coalesced, so it is `e^{-1}`. -/
 example : siteMeasure.real {ω | 1 < ω.1} = Real.exp (-1) := by
   have h : Tendsto (fun M : ℕ => noCoalProb M 2 ^ ⌊(1 : ℝ) / 1 * M⌋₊) atTop
       (𝓝 (siteMeasure.real {ω | 1 < ω.1})) :=
-    ((expected_ibd_sharing.{0, 0, 0} genomeModel 1 2 1).2.2.2.1 1 one_pos
+    ((expected_ibd_sharing genomeModel 1 2 1).2.2.2.1 1 one_pos
       (fun t _ => piOne_eq t)).1 () 1 zero_le_one
   rw [tendsto_nhds_unique h (tendsto_noCoalProb_pow_floor 2 (by norm_num))]
   norm_num
@@ -186,7 +186,7 @@ example : siteMeasure.real {ω | 1 < ω.1} = Real.exp (-1) := by
 /-! ### A Poisson model of shared segments -/
 
 instance : IsProbabilityMeasure (sampledLengthLaw piOne 1 2) :=
-  ((expected_ibd_sharing.{0, 0, 0} genomeModel 1 2 1).2.2.2.2.2.1 one_pos one_lt_two).1
+  ((expected_ibd_sharing genomeModel 1 2 1).2.2.2.2.2.1 one_pos one_lt_two).1
 
 /-- A Poisson number of segments and an independent i.i.d. sequence of segment lengths, over a
 region of genetic length `1` with `R = [1, 2]`. -/
@@ -225,7 +225,7 @@ theorem poissonSegmentModel :
 /-- The main theorem applied to the witness: the expected shared fraction under the Poisson
 model is the per-site probability `44 / 225`. -/
 example : ∫ q, (∑ i ∈ Finset.range q.1, q.2 i) / 1 ∂segmentSpace = 44 / 225 := by
-  have h := (expected_ibd_sharing.{0, 0, 0} genomeModel 1 2 1).2.2.2.2.2.2 one_pos one_lt_two
+  have h := (expected_ibd_sharing genomeModel 1 2 1).2.2.2.2.2.2 one_pos one_lt_two
     one_pos segmentSpace (fun q => q.1) (fun i q => q.2 i) poissonSegmentModel
   rw [h.2, ibdSharingProb_const_size one_pos (fun t _ => piOne_eq t) zero_le_one one_le_two]
   norm_num

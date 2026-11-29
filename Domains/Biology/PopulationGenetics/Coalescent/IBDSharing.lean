@@ -89,7 +89,7 @@ namespace Domains.Biology.PopulationGenetics.Coalescent.IBDSharing
 
 open MathlibExt.Biology.PopulationGenetics.Coalescent
 
-universe u w
+universe u
 
 variable {Ω : Type u} {S : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
 
@@ -178,9 +178,10 @@ noncomputable def segmentCountMean (π : ℝ → ℝ) (u v γ : ℝ) : ℝ≥0 :
 /-- **Poisson model of shared segments.** Over a region of genetic length `γ`, the number `N`
 of shared segments with length in `[u, v]` is Poisson with mean `segmentCountMean π u v γ`,
 and the segment lengths `L 0, L 1, …` are independent, independent of `N`, and have the
-sampled-segment law `sampledLengthLaw π u v`. These are the page's quantities when `π` is the
-coalescence-time density of a site model, `0 < u < v` and `0 < γ`, as in
-`expected_ibd_sharing`. -/
+sampled-segment law `sampledLengthLaw π u v`. The mean is `γ` times the per-site probability
+`ibdSharingProb π u v` divided by the mean of `sampledLengthLaw π u v`; these are the per-site
+probability, sampled-segment law and mean count of `expected_ibd_sharing` when `π` is the
+coalescence-time density of a site model, `0 < u < v` and `0 < γ`. -/
 structure IsPoissonSegmentModel (Q : Measure Ω) (π : ℝ → ℝ) (u v γ : ℝ) (N : Ω → ℕ)
     (L : ℕ → Ω → ℝ) : Prop where
   /-- The number of segments is Poisson. -/
@@ -909,7 +910,8 @@ segment covering `x`, `f(ℓ | t) = gammaPDFReal 2 (2t) ℓ = (2t)² ℓ e^{-2t�
    and it is the only probability law `μ` on `[u, v]` whose length-biased law
    `(ℓ / ∫ ℓ' dμ(ℓ')) μ(dℓ)` is the law of `ℓ` given `ℓ ∈ [u, v]`;
 7. for `0 < u < v` and `γ > 0`, under the Poisson model of the number of shared segments over a
-   region of genetic length `γ` (`IsPoissonSegmentModel`), the shared genome fraction
+   region of genetic length `γ` (`IsPoissonSegmentModel`, on any probability space in the
+   universe of `Ω`), the shared genome fraction
    `(L 0 + ⋯ + L (N - 1)) / γ` has a law determined by `π`, the image of
    `Po(segmentCountMean π u v γ) ⊗ sampledLengthLaw π u v ^ ℕ` under
    `(n, l) ↦ (l 0 + ⋯ + l (n - 1)) / γ`, and its mean is `p`. -/
@@ -937,7 +939,7 @@ theorem expected_ibd_sharing {ν : Measure S} [IsFiniteMeasure ν] [NeZero ν]
             (P.map fun ω => X x ω + Y x ω)[|Icc u v] ↔
           μ = sampledLengthLaw π u v)) ∧
     (0 < u → u < v → 0 < γ →
-      ∀ {Ω' : Type w} [MeasurableSpace Ω'] (Q : Measure Ω') [IsProbabilityMeasure Q]
+      ∀ {Ω' : Type u} [MeasurableSpace Ω'] (Q : Measure Ω') [IsProbabilityMeasure Q]
         (N : Ω' → ℕ) (L : ℕ → Ω' → ℝ), IsPoissonSegmentModel Q π u v γ N L →
         Q.map (fun ω => (∑ i ∈ Finset.range (N ω), L i ω) / γ) =
             ((poissonMeasure (segmentCountMean π u v γ)).prod
