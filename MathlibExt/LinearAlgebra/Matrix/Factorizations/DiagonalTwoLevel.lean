@@ -29,15 +29,14 @@ elsewhere on the diagonal. -/
 def diagonalPairFactor {d : ℕ} (u : Fin d → ℂ) (t : ℕ) : Matrix (Fin d) (Fin d) ℂ :=
   diagonal fun i => if i.val / 2 = t then u i else 1
 
-/-- On the diagonal, the factor retains precisely the two prescribed entries (even if one or
-both happen to be `1`). -/
+/-- At `i : Fin d`, the diagonal entry of factor `t` is `u i` if `i.val` is `2 * t` or
+`2 * t + 1`, and `1` otherwise. -/
 lemma diagonalPairFactor_apply_diag {d : ℕ} (u : Fin d → ℂ) (t : ℕ) (i : Fin d) :
     diagonalPairFactor u t i i = if i.val = 2 * t ∨ i.val = 2 * t + 1 then u i else 1 := by
   simp only [diagonalPairFactor, diagonal_apply_eq]
   simp only [show i.val / 2 = t ↔ i.val = 2 * t ∨ i.val = 2 * t + 1 by omega]
 
-/-- Unit-modulus entries make each pair factor unitary, without any restriction on its
-determinant. -/
+/-- Unit-modulus entries make each pair factor unitary. No determinant condition is assumed. -/
 lemma diagonalPairFactor_mem_unitaryGroup {d : ℕ} {u : Fin d → ℂ} (hu : ∀ i, ‖u i‖ = 1)
     (t : ℕ) : diagonalPairFactor u t ∈ unitaryGroup (Fin d) ℂ := by
   apply diagonal_mem_unitary.mpr
@@ -61,8 +60,7 @@ lemma diagonalPairFactor_isTwoLevel {d : ℕ} (u : Fin d → ℂ) {t : ℕ} (ht 
     simp [diagonalPairFactor_apply_diag, hne.1, hne.2]
   · rw [diagonalPairFactor, diagonal_apply_ne _ h, one_apply_ne h]
 
-/-- Distinct slots in dimension `2 * k` have disjoint designated coordinate pairs. The actual
-set of entries changed by a factor can be smaller when a phase is `1`. -/
+/-- Distinct slots in dimension `2 * k` have disjoint designated coordinate pairs. -/
 lemma diagonalPairFactor_disjoint {k : ℕ} {s t : Fin k} (hst : s ≠ t) :
     Disjoint ({⟨2 * s.val, by omega⟩, ⟨2 * s.val + 1, by omega⟩} : Finset (Fin (2 * k)))
       {⟨2 * t.val, by omega⟩, ⟨2 * t.val + 1, by omega⟩} := by
@@ -71,8 +69,7 @@ lemma diagonalPairFactor_disjoint {k : ℕ} {s t : Fin k} (hst : s ≠ t) :
   simp only [Finset.mem_insert, Finset.mem_singleton, Fin.ext_iff] at hi hj
   exact hst (Fin.ext (by omega))
 
-/-- The sets of diagonal coordinates actually changed from `1` by distinct factors are
-disjoint. This includes empty supports, for instance when both selected phases are `1`. -/
+/-- The sets of diagonal coordinates actually changed from `1` by distinct factors are disjoint. -/
 lemma diagonalPairFactor_disjoint_mulSupport {d : ℕ} (u : Fin d → ℂ) {s t : ℕ} (hst : s ≠ t) :
     Disjoint (Function.mulSupport fun i => diagonalPairFactor u s i i)
       (Function.mulSupport fun i => diagonalPairFactor u t i i) := by
@@ -84,7 +81,7 @@ lemma diagonalPairFactor_disjoint_mulSupport {d : ℕ} (u : Fin d → ℂ) {s t 
   · exact ht (by simp [diagonalPairFactor, h, hst])
   · exact hs (by simp [diagonalPairFactor, h])
 
-/-- Pair factors commute as matrices: their diagonal entries multiply in `ℂ`. -/
+/-- Pair factors commute as matrices. -/
 lemma diagonalPairFactor_commute {d : ℕ} (u : Fin d → ℂ) (s t : ℕ) :
     Commute (diagonalPairFactor u s) (diagonalPairFactor u t) := by
   simp only [Commute, SemiconjBy, diagonalPairFactor, diagonal_mul_diagonal, mul_comm]
