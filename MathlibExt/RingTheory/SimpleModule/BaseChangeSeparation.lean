@@ -23,7 +23,8 @@ structures are those of `TensorProduct.BaseChange`.
 ## References
 
 * G. Wiese, *Galois Representations*, lecture notes, Universität Duisburg-Essen, 2008, version of
-  13 February 2012, Lemma 2.2.6, p. 28, which assumes `K ⊗[k] S` and `K ⊗[k] S'` semisimple.
+  13 February 2012, Lemma 2.2.6, p. 28, which takes `K` a field extension of `k` and assumes
+  `K ⊗[k] S` and `K ⊗[k] S'` semisimple.
 -/
 
 @[expose] public section
@@ -45,8 +46,8 @@ The proof takes `a ∈ A` acting as the identity on `S` and as `0` on `S'`
 `Submodule.subsingleton_of_linearEquiv_of_smul_eq_self_of_smul_eq_zero`.
 
 Source: G. Wiese, *Galois Representations*, lecture notes, Universität Duisburg-Essen, 2008,
-version of 13 February 2012, Lemma 2.2.6, p. 28, which assumes `K ⊗[k] S` and `K ⊗[k] S'`
-semisimple. -/
+version of 13 February 2012, Lemma 2.2.6, p. 28, which takes `K` a field extension of `k` and
+assumes `K ⊗[k] S` and `K ⊗[k] S'` semisimple. -/
 theorem IsSimpleModule.subsingleton_of_surjective_baseChange {k K A S S' T : Type*}
     [Field k] [CommRing K] [Algebra k K] [Ring A] [Algebra k A] [AddCommGroup S] [Module A S]
     [Module k S] [IsScalarTower k A S] [FiniteDimensional k S] [IsSimpleModule A S]
