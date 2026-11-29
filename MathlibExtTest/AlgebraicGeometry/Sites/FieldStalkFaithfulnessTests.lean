@@ -62,18 +62,21 @@ private lemma projected_neg : f.hom.app (op U) ≫ projection =
 private lemma diagonal_neg : diagonal ≫ f.hom.app (op U) ≫ projection =
     coefficientNeg.hom := by
   rw [projected_neg, ← Category.assoc]
-  simp only [diagonal, projection, Pi.lift_π, Category.id_comp]
+  have hd : diagonal ≫ projection = 𝟙 Z :=
+    Limits.Pi.lift_comp_π (f := values) (fun _ => 𝟙 Z) point
+  rw [hd, Category.id_comp]
 
 private lemma neg_not_identity : f ≠ 𝟙 Q := by
   intro h
-  have hv := congrArg (fun g : Q ⟶ Q => diagonal ≫ g.hom.app (op U) ≫ projection) h
-  rw [diagonal_neg] at hv
-  have hid : diagonal ≫
-      ((sheafToPresheaf X.smallEtaleTopology AddCommGrpCat.{1}).map (𝟙 Q)).app (op U) ≫
-        projection = 𝟙 Z := by
-    simp only [Functor.map_id, NatTrans.id_app, Category.id_comp, diagonal, projection,
-      Pi.lift_π]
-  rw [hid] at hv
+  let I := sheafToPresheaf X.smallEtaleTopology AddCommGrpCat.{1}
+  have hp : I.map f = 𝟙 Q.obj := (congrArg I.map h).trans (I.map_id Q)
+  have hc : f.hom.app (op U) = 𝟙 (Q.obj.obj (op U)) :=
+    NatTrans.congr_app hp (op U)
+  have hv := diagonal_neg.symm
+  rw [hc, Category.id_comp] at hv
+  have hd : diagonal ≫ projection = 𝟙 Z :=
+    Limits.Pi.lift_comp_π (f := values) (fun _ => 𝟙 Z) point
+  rw [hd] at hv
   have he := ConcreteCategory.congr_hom hv (ULift.up (3 : ℤ))
   have hn := congrArg ULift.down he
   change (-3 : ℤ) = 3 at hn
