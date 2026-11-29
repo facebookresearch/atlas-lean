@@ -23,7 +23,7 @@ public import Mathlib.Algebra.Module.Equiv.Basic
 
 Let R be an arbitrary ring and a a left-regular element. The right-module
 presentation R --a·→ R → R/aR is the degree-zero and degree-one part of
-the finite projective resolution of the principal right quotient.
+the projective presentation resolution of the principal right quotient.
 
 For every right R-module M, evaluation at one identifies Hom_R(R,M) with
 the additive group of M. Precomposition with left multiplication by a
@@ -57,10 +57,8 @@ variable (R : Type u) [Ring R]
 
 /-- Right multiplication by a on an arbitrary right R-module, as an
 additive map. In left Rᵐᵒᵖ-module notation it is m ↦ op(a) • m. -/
-def coefficientRightAction (a : R) (M : ModuleCat.{w} Rᵐᵒᵖ) : M →+ M where
-  toFun m := MulOpposite.op a • m
-  map_zero' := smul_zero _
-  map_add' := smul_add _
+abbrev coefficientRightAction (a : R) (M : ModuleCat.{w} Rᵐᵒᵖ) : M →+ M :=
+  DistribSMul.toAddMonoidHom M (MulOpposite.op a)
 
 /-- The additive cokernel of right multiplication by a on M. -/
 abbrev coefficientRightCokernel (a : R) (M : ModuleCat.{w} Rᵐᵒᵖ) : AddCommGrpCat.{w} :=
@@ -156,8 +154,8 @@ theorem regularExtZeroIso_mk₀ (f : rightRegular.{u, v} R ⟶ M) :
   congrArg (fun g : rightRegular.{u, v} R ⟶ M =>
     g.hom (ULift.up (1 : Rᵐᵒᵖ))) (Ext.addEquiv₀.right_inv f)
 
-/-- The degree-zero Ext presentation arrow for R/aR becomes right
-multiplication by a on M. Its target is an additive group. -/
+/-- For left-regular a, the degree-zero Ext arrow of its short exact right-quotient
+presentation becomes right multiplication by a on M. Its target is an additive group. -/
 @[reassoc]
 theorem regularExtZeroIso_leftMultiplication (a : R) (ha : IsLeftRegular a) :
     ((sequence_shortExact.{u, v} R a ha).extPresentationSequence M).f ≫
@@ -189,15 +187,16 @@ def quotientExtOneIso (a : R) (ha : IsLeftRegular a) :
       (AddCommGrpCat.ofHom (coefficientRightAction R a M)) E E
       (regularExtZeroIso_leftMultiplication R M a ha)
 
-/-- The Yoneda pushout of R → R → R/aR along the right-linear map
-with value m at one is the Ext¹ class represented by m. -/
+/-- For a left-regular element a, push out the short exact presentation
+R --a·→ R → R/aR along the right-linear map with value m at one.
+The resulting Yoneda extension is the Ext¹ class represented by m. -/
 def quotientExtOneClass (a : R) (ha : IsLeftRegular a) (m : M) :
     Ext.{max u v} (quotient.{u, v} R a) M 1 :=
   (sequence_shortExact.{u, v} R a ha).extClass.comp
     (Ext.mk₀ (regularHomFrom R M m)) (add_zero 1)
 
-/-- The first Ext comparison sends its Yoneda representative m to the
-class of m in the additive coefficient cokernel. -/
+/-- For left-regular a, the first Ext comparison for its short exact presentation
+sends the Yoneda pushout represented by m to the additive coefficient cokernel class of m. -/
 theorem quotientExtOneIso_class (a : R) (ha : IsLeftRegular a) (m : M) :
     (quotientExtOneIso R M a ha).hom.hom (quotientExtOneClass R M a ha m) =
       (cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction R a M))).hom m := by
@@ -229,8 +228,8 @@ theorem quotientExtOneIso_class (a : R) (ha : IsLeftRegular a) (m : M) :
   rw [regularExtZeroIso_mk₀, regularHomFrom_apply, one_smul] at h
   exact h
 
-/-- The inverse comparison sends an additive cokernel representative
-m to its prescribed Yoneda pushout class. -/
+/-- For left-regular a, the inverse Ext comparison of its short exact presentation
+sends the additive cokernel representative m to its prescribed Yoneda pushout class. -/
 theorem quotientExtOneIso_inv_mk (a : R) (ha : IsLeftRegular a) (m : M) :
     (quotientExtOneIso R M a ha).inv.hom
         ((cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction R a M))).hom m) =
@@ -240,9 +239,9 @@ theorem quotientExtOneIso_inv_mk (a : R) (ha : IsLeftRegular a) (m : M) :
 
 end CommonCarrier
 
-/-- Lift a right coefficient M in universe w to T=max(u,w,t).
-First Ext from the principal right quotient at that same height is the
-additive cokernel of right multiplication by a on the lifted M.
+/-- For a left-regular element a, lift a right coefficient M in universe w
+to T=max(u,w,t). First Ext from the principal right quotient R/aR at that same
+height is the additive cokernel of right multiplication by a on the lifted M.
 The ring and original coefficient universes are independent. -/
 def quotientExtOneIsoAt (a : R) (ha : IsLeftRegular a) (M : ModuleCat.{w} Rᵐᵒᵖ) :
     let L := ModuleCat.uliftFunctor.{max u w t, w} Rᵐᵒᵖ
