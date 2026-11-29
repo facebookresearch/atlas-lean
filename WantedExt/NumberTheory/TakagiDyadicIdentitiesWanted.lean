@@ -19,6 +19,7 @@ public import MathlibExt.NumberTheory.TakagiDNodeEvenSuccessor
 public import MathlibExt.NumberTheory.TakagiDNodeOddSuccessor
 public import MathlibExt.NumberTheory.TakagiDNodeSuccessor
 public import MathlibExt.NumberTheory.TakagiDNodeLevelPred
+public import MathlibExt.NumberTheory.TakagiDyadicDigitWeights
 public import MathlibExt.NumberTheory.TakagiDNodeDyadicValue
 public import MathlibExt.NumberTheory.TakagiDyadicIdentities
 public import MathlibExt.NumberTheory.TakagiDyadicLevelSum
@@ -91,33 +92,6 @@ public theorem_wanted takagi_dyadic_succ (k r : ℕ) (hr : r < 2 ^ k) :
     takagiNewdef (r + 1) ((k : ℤ) - 1) =
       takagiNewdef r ((k : ℤ) - 1) +
         ((k : ℝ) - 2 * (Nat.digits 2 (2 ^ k + r)).sum + 2) / 2 ^ k
-
-/-- **Takagi values at dyadic rationals from binary digits.** Let $k$ and $r$ be natural
-numbers with $r < 2^k$ and put $n = 2^k + r$. Write $\tau(r, k-1)$ for the Takagi value of the
-dyadic presentation $r/2^k$, write $n_j = \lfloor n/2^j \rfloor \bmod 2$ for the binary digit of
-$n$ at position $j$, and write $s_1(m)$ for the number of ones in the binary expansion of $m$.
-Then
-
-$$\tau(r, k-1) = 2^{-k} \sum_{i=0}^{k-1} 2^i n_i (k - i - 2 \sum_{j=i}^{k} n_j + 4)$$
-
-and
-
-$$\tau(r, k-1) = 2^{-k} \sum_{i=0}^{k-1} 2^i n_i (k - i - 2 s_1(\lfloor n/2^i \rfloor) + 4).$$
-
-The paper prints the inner sum as $\sum_{j=i}^{k} n_i$; it is read here as $\sum_{j=i}^{k} n_j$.
-
-Source: Laura Monroe, *Takagi Function Identities on Dyadic Rationals*, Journal of Integer
-Sequences 27 (2024), Article 24.2.7, Theorem 27 (`jis-2024-24.2.7-thm-27`). -/
-public theorem_wanted takagi_dyadic_eq_sum_digit_weight (k r : ℕ) (hr : r < 2 ^ k) :
-    takagiNewdef r ((k : ℤ) - 1) =
-        (∑ i ∈ range k,
-          2 ^ i * (((2 ^ k + r) / 2 ^ i % 2 : ℕ) : ℝ) *
-            ((k : ℝ) - i - 2 * ∑ j ∈ Icc i k, (((2 ^ k + r) / 2 ^ j % 2 : ℕ) : ℝ) + 4)) /
-          2 ^ k ∧
-      takagiNewdef r ((k : ℤ) - 1) =
-        (∑ i ∈ range k,
-          2 ^ i * (((2 ^ k + r) / 2 ^ i % 2 : ℕ) : ℝ) *
-            ((k : ℝ) - i - 2 * (Nat.digits 2 ((2 ^ k + r) / 2 ^ i)).sum + 4)) / 2 ^ k
 
 /-- **Trollope's formula via the Takagi function.** For a natural number $m$, write $s_1(m)$ for
 the sum of the binary digits of $m$ and $S_1(m) = \sum_{i=0}^{m-1} s_1(i)$. Let $k$ and $r$ be
