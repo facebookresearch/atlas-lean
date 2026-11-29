@@ -26,6 +26,11 @@ a DBM on `Fin n × Bool` to the valuation whose positive and negative forms are 
 Coherence equates each bound to its counterpart obtained by reversing the two endpoints
 and flipping their signs. No matrix closure or fixed-point computation is used.
 
+Background, not stated by the declarations here: the paired entries of a coherent matrix
+represent the same inequality, and for an order compatible with addition, such as the usual
+orders on `ℤ`, `ℚ`, or `ℝ`, the diagonal pair of opposite forms encodes upper or lower unary
+bounds by doubling.
+
 ## References
 
 - Antoine Miné, *The Octagon Abstract Domain*, Proceedings of the Eighth Working Conference
@@ -177,11 +182,8 @@ public theorem mem_octagonDomain {m : Matrix (Fin n × Bool) (Fin n × Bool) (Wi
 /-- **The four sign patterns of an octagonal constraint.** An assignment lies in the signed
 concretization of `m` exactly when it satisfies each of the following bounds for every `i, j`:
 `s j - s i` from positive to positive, `s i + s j` from negative to positive, `-(s i + s j)`
-from positive to negative, and `s i - s j` from negative to negative. The paired entries of a
-coherent matrix represent the same inequality. For an order compatible with addition, such
-as the usual orders on `ℤ`, `ℚ`, or `ℝ`, the diagonal pair of opposite forms therefore
-encodes upper or lower unary bounds by doubling. No coherence hypothesis is needed for the
-equivalence. (Miné, *The Octagon Abstract Domain*, Section IV.B, Figure 5.) -/
+from positive to negative, and `s i - s j` from negative to negative. No coherence hypothesis
+is needed. (Miné, *The Octagon Abstract Domain*, Section IV.B, Figure 5.) -/
 public theorem mem_octagonDomain_iff {m : Matrix (Fin n × Bool) (Fin n × Bool) (WithTop R)}
     {s : Fin n → R} : s ∈ octagonDomain m ↔
       (∀ i j, (↑(s j - s i) : WithTop R) ≤ m (i, false) (j, false)) ∧
