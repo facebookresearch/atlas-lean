@@ -144,7 +144,7 @@ theorem div_recentEffectiveSizeEstimate {κ ι : Type*} (pairs : Finset κ) (Γ 
     T / recentEffectiveSizeEstimate pairs Γ t T ω = meanIBDSharedFraction pairs Γ t T ω :=
   div_div_cancel₀ hT
 
-/-- The indicator `1[t < T]` of one site has mean `P(t < T)`. -/
+/-- The indicator `1[t < T]` of one site has integral `ν (-∞, T)`. -/
 private lemma integral_indicator_Iio_comp {X : Ω → ℝ} {ν : Measure ℝ} (hX : HasLaw X ν μ)
     (T : ℝ) : μ[fun ω => (Set.Iio T).indicator (1 : ℝ → ℝ) (X ω)] = ν.real (Set.Iio T) := by
   rw [show (fun ω => (Set.Iio T).indicator (1 : ℝ → ℝ) (X ω)) =
@@ -188,8 +188,8 @@ theorem integral_ibdSharedFraction_of_measure_singleton [IsFiniteMeasure μ] {ι
 
 /-- **Constant size.** Let `μ` be a finite measure under which the coalescence time at every site
 of a finite nonempty set `Γ` is exponential with mean `N > 0`. Then the integral of the IBD-shared
-fraction is `1 - exp (-T / N)` for `T ≥ 0`. Such a `μ` is a probability measure, because its
-image under the coalescence time at any site is one, so this is the mean of the shared fraction. -/
+fraction is `1 - exp (-T / N)` for `T ≥ 0`. This is its mean, as `μ` is a probability measure: its
+image under the coalescence time at any site is the exponential law, a probability measure. -/
 theorem integral_ibdSharedFraction_of_hasLaw_expMeasure_inv [IsFiniteMeasure μ] {ι : Type*}
     {Γ : Finset ι} (hΓ : Γ.Nonempty) {t : ι → Ω → ℝ} {N : ℝ} (hN : 0 < N)
     (ht : ∀ γ ∈ Γ, HasLaw (t γ) (expMeasure N⁻¹) μ) {T : ℝ} (hT : 0 ≤ T) :
