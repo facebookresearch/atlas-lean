@@ -17,8 +17,13 @@ Nonzero velocity gives a coordinate along a small piece of a curve in Euclidean 
 
 ## Depends on
 
+- [Velocity of a parametrised space curve](../f-ry-milnor-theorem/velocity.md)
 - [Local graph coordinates for regular levels](../../differential-topology/regular-level-sets/regular-level-set-local-graph.md)
 - [The two-sided oriented secant condition](../space-curves-with-a-tangent-line-at-every-point/has-tangent-line-at.md)
+
+## Proof depends on
+
+- [Local inversion of the coordinate with nonzero derivative](../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md)
 
 ## Sources
 
