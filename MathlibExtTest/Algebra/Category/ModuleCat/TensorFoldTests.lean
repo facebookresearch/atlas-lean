@@ -83,12 +83,13 @@ def coefficientIso :=
   ModuleCat.TensorFold.isoAt.{0,v,0} ℤ (Iso.refl P) factors factors factorIsos
 
 theorem probe_value : evaluate probe = 6 := by
-  simp [evaluate, probe, multiplication, down]
+  simp [evaluate, probe, multiplication, down, TensorProduct.lift.tmul]
 
 theorem negative_prefix_value :
     evaluate ((ModuleCat.TensorFold.mapAt.{0,v,0} ℤ negPrefix [Z, Z]).hom probe) = -6 := by
   simp [evaluate, probe, negPrefix, multiplication, down,
-    ModuleCat.TensorFold.mapAt_cons, ModuleCat.TensorFold.mapAt_nil]
+    ModuleCat.TensorFold.mapAt_cons, ModuleCat.TensorFold.mapAt_nil,
+    ModuleCat.tensorBifunctorAt, ModuleCat.tensorHomAt, TensorProduct.lift.tmul]
 
 theorem negative_prefix_nonzero :
     (ModuleCat.TensorFold.mapAt.{0,v,0} ℤ negPrefix [Z, Z]).hom probe ≠ 0 := by
@@ -99,7 +100,8 @@ theorem negative_prefix_nonzero :
 
 theorem negative_factor_value : evaluate (coefficientIso.hom probe) = -6 := by
   simp [coefficientIso, ModuleCat.TensorFold.isoAt, factors, factorIsos, negIso,
-    evaluate, probe, multiplication, down]
+    evaluate, probe, multiplication, down, TensorProduct.lift.tmul,
+    TensorProduct.congr_tmul]
 
 theorem coefficient_square :
     ModuleCat.TensorFold.mapAt.{0,v,0} ℤ negPrefix (List.ofFn factors) ≫ coefficientIso.hom =
