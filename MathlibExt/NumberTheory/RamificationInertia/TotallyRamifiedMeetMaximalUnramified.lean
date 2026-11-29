@@ -99,8 +99,12 @@ theorem inf_maximalUnramifiedSubextension_eq_bot_of_ramificationIdx_eq_finrank
   · rw [hs, sSup_empty] at hNU
     exact le_bot_iff.mp hNU
   -- They form a directed family, so `N` lies in one of them.
-  have hdir : DirectedOn (· ≤ ·) s := fun E₁ h₁ E₂ h₂ =>
-    ⟨E₁ ⊔ E₂, IsFiniteUnramified.sup hD hF h₁ h₂, le_sup_left, le_sup_right⟩
+  have hdir : DirectedOn (· ≤ ·) s := fun E₁ h₁ E₂ h₂ => by
+    have h₂' : IsFiniteUnramified A E₂ := h₂
+    have := h₂'.1
+    have := hD E₂
+    have := hF E₂
+    exact ⟨E₁ ⊔ E₂, IsFiniteUnramified.sup h₁ h₂', le_sup_left, le_sup_right⟩
   obtain ⟨E, hE, hNE⟩ := (isCompactElement_iff_le_of_directed_sSup_le N).mp
     (isCompactElement_of_finiteDimensional N) s hs hdir hNU
   have hLE := inf_eq_bot_of_ramificationIdx_eq_finrank_of_isFiniteUnramified hD hF hL hE
