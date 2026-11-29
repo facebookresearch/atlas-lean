@@ -157,6 +157,7 @@ example : (𝟭 (ModuleCat R)).IsExact :=
 example : (𝟭 (ModuleCat R)).IsExact ↔ CategoryTheory.exactFunctor (ModuleCat R) (ModuleCat R)
     (𝟭 (ModuleCat R)) := by
   rw [CategoryTheory.exactFunctor_iff]
-  exact CategoryTheory.Functor.isExact_iff_preservesFiniteLimits_and_colimits _
+  exact CategoryTheory.Functor.isExact_iff_preservesFiniteLimits_and_colimits
+    (𝟭 (ModuleCat R))
 
 end MathlibExtTest.FiniteProjectiveSplit
