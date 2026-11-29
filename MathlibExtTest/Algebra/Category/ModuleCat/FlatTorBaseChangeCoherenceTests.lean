@@ -79,8 +79,9 @@ private abbrev point : F.obj (MonoidalCategory.tensorObj M M) :=
 private abbrev ordered : MonoidalCategory.tensorObj (F.obj M) (F.obj M) :=
   (f two ⊗ₜ[R,f] oneM) ⊗ₜ[S] ((1 : S) ⊗ₜ[R,f] oneM)
 
-private def product : M ⊗[R] M →ₗ[R] A := LinearMap.mul' R A
-private def detector : S ⊗[R] (M ⊗[R] M) →ₗ[R] A :=
+private def product : TensorProduct R (M : Type) (M : Type) →ₗ[R] A :=
+  LinearMap.mul' R A
+private def detector : TensorProduct R S (TensorProduct R (M : Type) (M : Type)) →ₗ[R] A :=
   TensorProduct.lift
     (((LinearMap.lsmul R A).compl₂ product).comp (LinearMap.fst R R R))
 
@@ -90,9 +91,15 @@ private lemma detector_value : (detector point).unop = (2 : ZMod 6) := by
 
 private lemma point_ne_zero : point ≠ 0 := by
   intro h
-  have hz := congrArg (fun p => (detector p).unop) h
-  rw [detector_value, map_zero] at hz
-  exact (by decide : (2 : ZMod 6) ≠ 0) hz
+  have hraw : (point : TensorProduct R S (TensorProduct R (M : Type) (M : Type))) = 0 := h
+  have hz : (detector point).unop = 0 := by
+    calc
+      _ = (detector (0 : TensorProduct R S
+          (TensorProduct R (M : Type) (M : Type)))).unop :=
+        congrArg (fun p : TensorProduct R S (TensorProduct R (M : Type) (M : Type)) =>
+          (detector p).unop) hraw
+      _ = 0 := congrArg MulOpposite.unop detector.map_zero
+  exact (by decide : (2 : ZMod 6) ≠ 0) (detector_value.symm.trans hz)
 
 private lemma tensor_coordinate : χ.hom.hom point = ordered := by
   exact ModuleCat.UniverseTensor.scalarExtensionTensorIso_hom_tmul
@@ -161,7 +168,7 @@ example (q : ℕ) :
           ((ModuleCat.extendScalarsComp f g).hom.app M) ≫
         ((Tor (ModuleCat.{0} T) q).map
           ((ModuleCat.extendScalarsComp f g).hom.app M)).app (G.obj (F.obj M)) :=
-  ModuleCat.UniverseTensor.flatScalarExtensionTorBaseChangeIso_hom_trans f g hf hg M M q
+  ModuleCat.UniverseTensor.flatScalarExtensionTorBaseChangeIso_hom_trans R S T f g hf hg M M q
 
 example (q : ℕ) :
     letI : Algebra R R := (RingHom.id R).toAlgebra
