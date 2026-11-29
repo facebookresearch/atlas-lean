@@ -55,7 +55,7 @@ private theorem inverse_ne_product : k⁻¹ ≠ k := by decide
 
 -- The actual modular character is one; no replacement character or norm is installed.
 private theorem modular_eq_one (s : G) : Measure.modularCharacter s = 1 :=
-  IsOfFinOrder.eq_one (zero_le _)
+  IsOfFinOrder.eq_one (show 0 ≤ Measure.modularCharacter s from zero_le)
     ((Measure.modularCharacter (G := G)).isOfFinOrder (isOfFinOrder_of_finite s))
 
 private def impulse (a : ℂ) : C_c(G, ℂ) where
@@ -88,7 +88,8 @@ private theorem left_coefficient_apply (a : ℂ) (s t : G) :
 
 private theorem right_coefficient_apply (a : ℂ) (s t : G) :
     R s (coefficient a) t = if t = s then a else 0 := by
-  rw [right_apply, coefficient_apply, mul_inv_eq_one]
+  rw [right_apply, coefficient_apply]
+  simp only [mul_inv_eq_one]
 
 private theorem reverse_order (f : Core) : R k f = R h (R g f) :=
   congrArg (fun T : Core →ₗ[ℂ] Core => T f)
@@ -108,16 +109,26 @@ example :
     R h (R g (coefficient 1)) k = 1 ∧
     R g (R h (coefficient 1)) k = 0 ∧
     R g (R h (coefficient 1)) (h * g) = 1 := by
-  simp only [← reverse_order, ← forward_order]
-  simp [right_coefficient_apply, product_ne_reverse, product_ne_reverse.symm]
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · exact (right_coefficient_apply (1 : ℂ) k k).trans (ite_eq_left rfl)
+  · exact (right_coefficient_apply (1 : ℂ) k (h * g)).trans
+      (ite_eq_right product_ne_reverse.symm)
+  · exact (congrArg (fun f : Core => f k) (reverse_order (coefficient 1))).symm.trans
+      ((right_coefficient_apply (1 : ℂ) k k).trans (ite_eq_left rfl))
+  · exact (congrArg (fun f : Core => f k) (forward_order (coefficient 1))).symm.trans
+      ((right_coefficient_apply (1 : ℂ) (h * g) k).trans (ite_eq_right product_ne_reverse))
+  · exact (congrArg (fun f : Core => f (h * g)) (forward_order (coefficient 1))).symm.trans
+      ((right_coefficient_apply (1 : ℂ) (h * g) (h * g)).trans (ite_eq_left rfl))
 
 example : R k (coefficient 1) ≠ R g (R h (coefficient 1)) := by
   intro heq
-  rw [← forward_order] at heq
-  have hvalue : (1 : ℂ) = 0 := by
-    simpa [right_coefficient_apply, product_ne_reverse] using
-      congrArg (fun f : Core => f k) heq
-  exact one_ne_zero hvalue
+  have hleft : R k (coefficient 1) k = (1 : ℂ) :=
+    (right_coefficient_apply (1 : ℂ) k k).trans (ite_eq_left rfl)
+  have hright : R g (R h (coefficient 1)) k = (0 : ℂ) :=
+    (congrArg (fun f : Core => f k) (forward_order (coefficient 1))).symm.trans
+      ((right_coefficient_apply (1 : ℂ) (h * g) k).trans (ite_eq_right product_ne_reverse))
+  have hvalue := congrArg (fun f : Core => f k) heq
+  exact one_ne_zero ((hleft.symm.trans hvalue).trans hright)
 
 private theorem star_apply (f : Core) (s : G) : (star f : Core) s = star (f s⁻¹) := by
   change HaarTwistedCore.crossedStar (Measure.count : Measure G) action f s = _
@@ -139,7 +150,14 @@ example :
     (star (L k (coefficient (1 + Complex.I))) : Core) k⁻¹ = 1 - Complex.I ∧
     R k⁻¹ (star (coefficient (1 + Complex.I))) k⁻¹ = 1 - Complex.I ∧
     (star (L k (coefficient (1 + Complex.I))) : Core) k = 0 := by
-  rw [← inverse_right_star]
-  simp [star_apply, left_coefficient_apply, nonreal_star, inverse_ne_product]
+  have hleft :
+      (star (L k (coefficient (1 + Complex.I))) : Core) k⁻¹ = 1 - Complex.I := by
+    rw [star_apply, inv_inv, left_coefficient_apply]
+    rw [ite_eq_left (rfl : k = k), nonreal_star]
+  refine ⟨hleft, ?_, ?_⟩
+  · exact (congrArg (fun f : Core => f k⁻¹)
+      (inverse_right_star (coefficient (1 + Complex.I)))).symm.trans hleft
+  · rw [star_apply, left_coefficient_apply]
+    rw [ite_eq_right inverse_ne_product, star_zero]
 
 end HaarGroupActionsS3Smoke
