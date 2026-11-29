@@ -31,10 +31,10 @@ private def returnsValue : ∀ {n}, ir.Functions n → Bool
 
 private inductive Instr where
   | load (value : Fin 3) (dst : Option (List Nat))
-  | mul (dst : Option (List Nat)) (src : List (Option (List Nat)))
-  | add (dst : Option (List Nat)) (src : List (Option (List Nat)))
-  | fused (dst : Option (List Nat)) (src : List (Option (List Nat)))
-  | write (src : List (Option (List Nat)))
+  | mul (dst : Option (List Nat)) (src : List (List Nat))
+  | add (dst : Option (List Nat)) (src : List (List Nat))
+  | fused (dst : Option (List Nat)) (src : List (List Nat))
+  | write (src : List (List Nat))
 
 private inductive Id where
   | input (value : Fin 3)
@@ -58,6 +58,31 @@ private def catalog : Finset Id := {.input 0, .input 1, .input 2, .mul, .add, .f
 private def input (value : Fin 3) : ir.Term Empty := .func (Op.input value) Fin.elim0
 private def product : ir.Term Empty := .func Op.mul ![input 0, input 1]
 private def tree : ir.Term Empty := .func Op.add ![product, input 2]
+private def writeTree : ir.Term Empty := .func Op.write ![input 0]
+private def statementOperand : ir.Term Empty := .func Op.add ![writeTree, input 2]
+
+private theorem input_sorted (v : Fin 3) : WellSorted returnsValue (input v) true :=
+  WellSorted.func (L := ir) (Op.input v) (fun i ↦ i.elim0)
+
+private theorem product_sorted : WellSorted returnsValue product true :=
+  WellSorted.func (L := ir) Op.mul (by
+    intro i
+    fin_cases i
+    · exact input_sorted 0
+    · exact input_sorted 1)
+
+private theorem tree_sorted : WellSorted returnsValue tree true :=
+  WellSorted.func (L := ir) Op.add (by
+    intro i
+    fin_cases i
+    · exact product_sorted
+    · exact input_sorted 2)
+
+private theorem write_sorted : WellSorted returnsValue writeTree false :=
+  WellSorted.func (L := ir) Op.write (by
+    intro i
+    fin_cases i
+    exact input_sorted 0)
 
 private theorem product_match :
     Matches ir (.func Op.mul (fun _ ↦ .var ())) product [input 0, input 1] :=
@@ -66,6 +91,14 @@ private theorem product_match :
     fin_cases i
     · exact Matches.hole (input 0)
     · exact Matches.hole (input 1))
+
+private theorem add_match (a b : ir.Term Empty) :
+    Matches ir (.func Op.add (fun _ ↦ .var ())) (.func Op.add ![a, b]) [a, b] :=
+  Matches.func Op.add ![[a], [b] ] (by
+    intro i
+    fin_cases i
+    · exact Matches.hole a
+    · exact Matches.hole b)
 
 -- The fused pattern cuts two holes under MUL and then the right operand of ADD.
 private theorem fused_match :
@@ -85,15 +118,14 @@ private theorem input_mem (v : Fin 3) : Id.input v ∈ catalog := by
 
 private theorem input_unrestricted (v : Fin 3) (addr : List Nat) :
     Tiles catalog tile returnsValue false addr (input v) (some addr) [.load v (some addr)] 1 :=
-  Tiles.cover (tile := tile) (input_mem v) rfl (input_match v) (by simp)
-    Fin.elim0 Fin.elim0 Fin.elim0 (fun i ↦ i.elim0)
+  Tiles.cover (tile := tile) (input_mem v) rfl (input_match v) (input_sorted v) (by simp)
+    Fin.elim0 Fin.elim0 (fun i ↦ i.elim0)
 
 private theorem product_unrestricted :
     Tiles catalog tile returnsValue false [0] product (some [0])
-      [.load 0 (some [0, 0]), .load 1 (some [0, 1]), .mul (some [0]) [some [0, 0], some [0, 1] ] ] 4 :=
+      [.load 0 (some [0, 0]), .load 1 (some [0, 1]), .mul (some [0]) [ [0, 0], [0, 1] ] ] 4 :=
   Tiles.cover (catalog := catalog) (tile := tile) (id := .mul) (by decide) rfl product_match
-    (by simp) ![some [0, 0], some [0, 1] ] ![[.load 0 (some [0, 0])], [.load 1 (some [0, 1])] ]
-    ![1, 1] (by
+    product_sorted (by simp) ![[.load 0 (some [0, 0])], [.load 1 (some [0, 1])] ] ![1, 1] (by
       intro i
       fin_cases i
       · exact input_unrestricted 0 [0, 0]
@@ -102,17 +134,11 @@ private theorem product_unrestricted :
 -- Primitive tiling, even though the catalog also admits a larger root match.
 -- The three loads cost 1 each, MUL costs 2, and ADD costs 3.
 example : Tiles catalog tile returnsValue false [] tree (some [])
-    [.load 0 (some [0, 0]), .load 1 (some [0, 1]), .mul (some [0]) [some [0, 0], some [0, 1] ],
-      .load 2 (some [1]), .add (some []) [some [0], some [1] ] ] 8 := by
-  have hm : Matches ir (.func Op.add (fun _ ↦ .var ())) tree [product, input 2] :=
-    Matches.func Op.add ![[product], [input 2] ] (by
-      intro i
-      fin_cases i
-      · exact Matches.hole product
-      · exact Matches.hole (input 2))
-  exact Tiles.cover (catalog := catalog) (tile := tile) (id := .add) (by decide) rfl hm
-    (by simp) ![some [0], some [1] ]
-    ![[.load 0 (some [0, 0]), .load 1 (some [0, 1]), .mul (some [0]) [some [0, 0], some [0, 1] ] ],
+    [.load 0 (some [0, 0]), .load 1 (some [0, 1]), .mul (some [0]) [ [0, 0], [0, 1] ],
+      .load 2 (some [1]), .add (some []) [ [0], [1] ] ] 8 :=
+  Tiles.cover (catalog := catalog) (tile := tile) (id := .add) (by decide) rfl
+    (add_match product (input 2)) tree_sorted (by simp)
+    ![[.load 0 (some [0, 0]), .load 1 (some [0, 1]), .mul (some [0]) [ [0, 0], [0, 1] ] ],
       [.load 2 (some [1])] ] ![4, 1] (by
       intro i
       fin_cases i
@@ -121,19 +147,19 @@ example : Tiles catalog tile returnsValue false [] tree (some [])
 
 private theorem input_greedy (v : Fin 3) (addr : List Nat) :
     Tiles catalog tile returnsValue true addr (input v) (some addr) [.load v (some addr)] 1 :=
-  Tiles.cover (tile := tile) (input_mem v) rfl (input_match v) (by
+  Tiles.cover (tile := tile) (input_mem v) rfl (input_match v) (input_sorted v) (by
     intro _ other _ _ _ _ _ _ _ _ he hm
     cases other <;> cases he <;> first | exact Nat.le_refl 1 | cases hm)
-    Fin.elim0 Fin.elim0 Fin.elim0 (fun i ↦ i.elim0)
+    Fin.elim0 Fin.elim0 (fun i ↦ i.elim0)
 
 -- Greedy chooses the wider tile with priority 2. Its total cost is 3 + 9 = 12, not 8.
 example : Tiles catalog tile returnsValue true [] tree (some [])
     [.load 0 (some [0]), .load 1 (some [1]), .load 2 (some [2]),
-      .fused (some []) [some [0], some [1], some [2] ] ] 12 :=
-  Tiles.cover (catalog := catalog) (tile := tile) (id := .fused) (by decide) rfl fused_match (by
-    intro _ other _ _ _ _ _ _ _ _ he _
-    cases other <;> cases he <;> decide)
-    ![some [0], some [1], some [2] ]
+      .fused (some []) [ [0], [1], [2] ] ] 12 :=
+  Tiles.cover (catalog := catalog) (tile := tile) (id := .fused) (by decide) rfl fused_match
+    tree_sorted (by
+      intro _ other _ _ _ _ _ _ _ _ he _
+      cases other <;> cases he <;> decide)
     ![[.load 0 (some [0])], [.load 1 (some [1])], [.load 2 (some [2])] ] ![1, 1, 1] (by
       intro i
       fin_cases i
@@ -148,41 +174,60 @@ example {result : Option (List Nat)} {code : List Instr} :
   intro h
   generalize hc : (8 : Nat) = cost at h
   cases h
-  rename_i id _ _ _ _ _ _ _ _ he _ _ costs _ _ highest
+  rename_i id _ _ _ _ _ _ _ _ he _ costs _ _ _ highest
   have hp := highest rfl (other := Id.fused) (by decide) rfl fused_match
   cases id <;> cases he <;> try exact (by decide : ¬ 2 ≤ 1) hp
   have hle : 9 ≤ (List.ofFn costs).sum + 9 := Nat.le_add_left _ _
   exact (by decide : ¬ 9 ≤ 8) (hc.symm ▸ hle)
 
 -- A statement takes the value from its one hole but returns no temporary.
-example : Tiles catalog tile returnsValue false [] (.func Op.write ![input 0]) none
-    [.load 0 (some [0]), .write [some [0] ] ] 5 := by
-  have hm : Matches ir (.func Op.write (fun _ ↦ .var ())) (.func Op.write ![input 0]) [input 0] :=
+example : Tiles catalog tile returnsValue false [] writeTree none
+    [.load 0 (some [0]), .write [ [0] ] ] 5 := by
+  have hm : Matches ir (.func Op.write (fun _ ↦ .var ())) writeTree [input 0] :=
     Matches.func Op.write ![[input 0] ] (by
       intro i
       fin_cases i
       exact Matches.hole (input 0))
   exact Tiles.cover (catalog := catalog) (tile := tile) (id := .write) (by decide) rfl hm
-    (by simp) ![some [0] ] ![[.load 0 (some [0])] ] ![1] (by
+    write_sorted (by simp) ![[.load 0 (some [0])] ] ![1] (by
       intro i
       fin_cases i
       exact input_unrestricted 0 [0])
+
+-- ADD's primitive tile matches structurally, but WRITE cannot supply an expression operand.
+example : Matches ir (.func Op.add (fun _ ↦ .var ())) statementOperand [writeTree, input 2] :=
+  add_match writeTree (input 2)
+
+private theorem statement_operand_not_sorted {value : Bool} :
+    ¬ WellSorted returnsValue statementOperand value := by
+  intro h
+  cases h
+  rename_i hchildren
+  have hwrite : WellSorted returnsValue writeTree true := hchildren (0 : Fin 2)
+  cases hwrite
+
+example {greedy : Bool} {addr : List Nat} {result : Option (List Nat)} {code : List Instr}
+    {cost : Nat} : ¬ Tiles catalog tile returnsValue greedy addr statementOperand result code cost := by
+  intro h
+  cases h
+  exact statement_operand_not_sorted (by assumption)
 
 -- Keeping only ADD supplies no match for a nullary input and is not complete.
 example {result : Option (List Nat)} {code : List Instr} {cost : Nat} :
     ¬ Tiles ({.add} : Finset Id) tile returnsValue false [] (input 0) result code cost := by
   intro h
   cases h
-  rename_i id _ _ _ _ _ _ _ mem he _ _ _ _ hm _
+  rename_i id _ _ _ _ _ _ _ mem he _ _ _ hm _ _
   rw [Finset.mem_singleton] at mem
   subst id
   cases he
   cases hm
 
 -- Client of the completeness theorem: every operator in this small IR has its one-node tile.
-example (t : ir.Term Empty) : ∃ result code cost,
-    Tiles catalog tile returnsValue false [] t result code cost := by
-  apply Tiles.of_primitive_tiles
+example {t : ir.Term Empty} {value : Bool} (sorted : WellSorted returnsValue t value) :
+    ∃ code cost, Tiles catalog tile returnsValue false [] t
+      (if value then some [] else none) code cost := by
+  refine Tiles.of_primitive_tiles ?_ sorted []
   intro n op
   change Op n at op
   cases op with
