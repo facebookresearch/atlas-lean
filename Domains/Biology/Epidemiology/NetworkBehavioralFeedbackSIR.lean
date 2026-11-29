@@ -31,8 +31,9 @@ The recovery rate `γ` is the same in all groups, with units of inverse time.
 The groups are indexed by `Fin n`. The equations also make sense for `n = 0`, although the
 source uses `n ≥ 1`. Feasible states satisfy `0 ≤ x`, `0 ≤ y` and `x i + y i ≤ 1` in
 each group; the recovered fraction is `1 - x i - y i`. The matrix `A` is defined on the full
-ambient space, not on a subtype of the cube. `IsSolution` uses two-sided derivatives at `t ≥ 0`,
-including at zero. The source assumes `γ > 0` and `A` nonnegative and `C¹` on `[0,1]^{2n}`.
+ambient space, not on a subtype of the cube. `IsSolution` uses derivatives within `[0, ∞)` at
+all `t ≥ 0`, so at zero it uses only the right derivative. The source assumes `γ > 0` and `A`
+nonnegative and `C¹` on `[0,1]^{2n}`.
 The predicate states only the equations. The results use sign, boundedness, or differentiability
 hypotheses where needed.
 
@@ -74,18 +75,18 @@ open scoped Topology
 namespace Domains.Biology.Epidemiology.NetworkBehavioralFeedbackSIR
 
 /-- `x` and `y` solve the network behavioral-feedback SIR equations with interaction matrix `A`
-and recovery rate `γ`: at each `t ≥ 0` the derivative of each susceptible fraction is minus its
+and recovery rate `γ`. Within `[0, ∞)`, the derivative of each susceptible fraction is minus its
 rate of new infections, and the derivative of each infected fraction is that rate minus `γ`
 times the infected fraction. Only the differential equations are imposed. -/
 structure IsSolution {n : ℕ}
     (A : (Fin n → ℝ) → (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
     (γ : ℝ) (x y : ℝ → Fin n → ℝ) : Prop where
-  /-- The susceptible fraction decreases at the rate of new infections in its group. -/
-  hasDerivAt_susceptible : ∀ t, 0 ≤ t → ∀ i,
-    HasDerivAt (fun s => x s i) (-(x t i * (A (x t) (y t) *ᵥ y t) i)) t
-  /-- The infected fraction gains new infections and loses recoveries at rate `γ * y t i`. -/
-  hasDerivAt_infected : ∀ t, 0 ≤ t → ∀ i,
-    HasDerivAt (fun s => y s i) (x t i * (A (x t) (y t) *ᵥ y t) i - γ * y t i) t
+  /-- The susceptible derivative is minus the rate of new infections in its group. -/
+  hasDerivWithinAt_susceptible : ∀ t, 0 ≤ t → ∀ i,
+    HasDerivWithinAt (fun s => x s i) (-(x t i * (A (x t) (y t) *ᵥ y t) i)) (Ici 0) t
+  /-- The infected derivative is incidence minus recovery at rate `γ * y t i`. -/
+  hasDerivWithinAt_infected : ∀ t, 0 ≤ t → ∀ i,
+    HasDerivWithinAt (fun s => y s i) (x t i * (A (x t) (y t) *ᵥ y t) i - γ * y t i) (Ici 0) t
 
 variable {n : ℕ} {A : (Fin n → ℝ) → (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ}
   {γ : ℝ}
@@ -97,15 +98,16 @@ theorem isSolution_const_iff (hγ : 0 < γ) (x y : Fin n → ℝ) :
   constructor
   · intro h
     ext i
-    have hx := h.hasDerivAt_susceptible 0 le_rfl i
-    have hy := h.hasDerivAt_infected 0 le_rfl i
+    have hx := h.hasDerivWithinAt_susceptible 0 le_rfl i
+    have hy := h.hasDerivWithinAt_infected 0 le_rfl i
     have hsum := (hx.add hy).congr_deriv (show
       -(x i * (A x y *ᵥ y) i) + (x i * (A x y *ᵥ y) i - γ * y i) = -(γ * y i) by ring)
-    have hz := hsum.unique (hasDerivAt_const 0 (x i + y i))
+    have hz := (uniqueDiffWithinAt_Ici 0).eq_deriv _ hsum
+      (hasDerivWithinAt_const 0 (Ici 0) (x i + y i))
     exact (mul_eq_zero.mp (neg_eq_zero.mp hz)).resolve_left hγ.ne'
   · rintro rfl
-    exact ⟨fun t _ i => by simpa using hasDerivAt_const t (x i),
-      fun t _ _ => by simpa using hasDerivAt_const t (0 : ℝ)⟩
+    exact ⟨fun t _ i => by simpa using hasDerivWithinAt_const t (Ici 0) (x i),
+      fun t _ _ => by simpa using hasDerivWithinAt_const t (Ici 0) (0 : ℝ)⟩
 
 /-- At zero infection and fixed `x`, the derivative of the infected vector field in `y` within
 `[0,1]^n` is the linear map with matrix `diagonal x * A x 0 - γ • 1`. It is enough that each
@@ -139,15 +141,17 @@ namespace IsSolution
 
 variable {x y : ℝ → Fin n → ℝ}
 
-private theorem hasDerivAt_total (h : IsSolution A γ x y) {t : ℝ} (ht : 0 ≤ t) (i : Fin n) :
-    HasDerivAt (fun s => x s i + y s i) (-(γ * y t i)) t :=
-  ((h.hasDerivAt_susceptible t ht i).add (h.hasDerivAt_infected t ht i)).congr_deriv (by ring)
+private theorem hasDerivWithinAt_total (h : IsSolution A γ x y) {t : ℝ}
+    (ht : 0 ≤ t) (i : Fin n) :
+    HasDerivWithinAt (fun s => x s i + y s i) (-(γ * y t i)) (Ici 0) t :=
+  ((h.hasDerivWithinAt_susceptible t ht i).add
+    (h.hasDerivWithinAt_infected t ht i)).congr_deriv (by ring)
 
 private theorem incidence_nonneg {t : ℝ} (hx : 0 ≤ x t) (hy : 0 ≤ y t)
     (hA : ∀ i j, 0 ≤ A (x t) (y t) i j) (i : Fin n) :
     0 ≤ x t i * (A (x t) (y t) *ᵥ y t) i := by
-  rw [Matrix.mulVec, dotProduct]
-  exact mul_nonneg (hx i) (Finset.sum_nonneg fun j _ => mul_nonneg (hA i j) (hy j))
+  rw [Matrix.mulVec]
+  exact mul_nonneg (hx i) (dotProduct_nonneg_of_nonneg (hA i) hy)
 
 /-- The susceptible fraction of every group is non-increasing on `[0, ∞)` if all susceptible
 and infected fractions and all entries of `A` along the solution are nonnegative there. -/
@@ -155,31 +159,23 @@ theorem antitoneOn_susceptible (h : IsSolution A γ x y)
     (hx : ∀ t ≥ 0, 0 ≤ x t) (hy : ∀ t ≥ 0, 0 ≤ y t)
     (hA : ∀ t ≥ 0, ∀ i j, 0 ≤ A (x t) (y t) i j) (i : Fin n) :
     AntitoneOn (fun t => x t i) (Ici 0) := by
-  refine antitoneOn_of_deriv_nonpos (convex_Ici 0)
-    (fun t ht => (h.hasDerivAt_susceptible t ht i).continuousAt.continuousWithinAt) ?_ ?_
-  · intro t ht
-    rw [interior_Ici] at ht
-    exact (h.hasDerivAt_susceptible t (le_of_lt ht) i).differentiableAt.differentiableWithinAt
-  · intro t ht
-    rw [interior_Ici] at ht
-    have ht' : 0 ≤ t := le_of_lt ht
-    rw [(h.hasDerivAt_susceptible t ht' i).deriv]
-    exact neg_nonpos.mpr (incidence_nonneg (hx t ht') (hy t ht') (hA t ht') i)
+  refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici 0)
+    (fun t ht => (h.hasDerivWithinAt_susceptible t ht i).continuousWithinAt)
+    (fun t ht => (h.hasDerivWithinAt_susceptible t (interior_subset ht) i).mono interior_subset)
+    ?_
+  intro t ht
+  have ht' : 0 ≤ t := interior_subset ht
+  exact neg_nonpos.mpr (incidence_nonneg (hx t ht') (hy t ht') (hA t ht') i)
 
 /-- The sum of susceptible and infected fractions in each group is non-increasing on `[0, ∞)`
 if the recovery rate and the infected fractions are nonnegative there. -/
 theorem antitoneOn_susceptible_add_infected (h : IsSolution A γ x y) (hγ : 0 ≤ γ)
     (hy : ∀ t ≥ 0, 0 ≤ y t) (i : Fin n) : AntitoneOn (fun t => x t i + y t i) (Ici 0) := by
-  refine antitoneOn_of_deriv_nonpos (convex_Ici 0)
-    (fun t ht => (h.hasDerivAt_total ht i).continuousAt.continuousWithinAt) ?_ ?_
-  · intro t ht
-    rw [interior_Ici] at ht
-    exact (h.hasDerivAt_total (le_of_lt ht) i).differentiableAt.differentiableWithinAt
-  · intro t ht
-    rw [interior_Ici] at ht
-    have ht' : 0 ≤ t := le_of_lt ht
-    rw [(h.hasDerivAt_total ht' i).deriv]
-    exact neg_nonpos.mpr (mul_nonneg hγ (hy t ht' i))
+  refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici 0)
+    (fun t ht => (h.hasDerivWithinAt_total ht i).continuousWithinAt)
+    (fun _ ht => (h.hasDerivWithinAt_total (interior_subset ht) i).mono interior_subset) ?_
+  intro t ht
+  exact neg_nonpos.mpr (mul_nonneg hγ (hy t (interior_subset ht) i))
 
 /-- If the susceptible fraction in group `i` is nonnegative on `[0, ∞)` and the interaction
 pressure there is bounded above by `K`, then `x T i ≥ x 0 i * exp (-K * T)` for `T ≥ 0`. -/
@@ -187,7 +183,7 @@ theorem susceptible_mul_exp_le (h : IsSolution A γ x y) {T K : ℝ} (hT : 0 ≤
     (hx : ∀ t ≥ 0, 0 ≤ x t i) (hK : ∀ t ≥ 0, (A (x t) (y t) *ᵥ y t) i ≤ K) :
     x 0 i * Real.exp (-K * T) ≤ x T i := by
   have hbound := le_exp_mul_of_hasDerivWithinAt_Ici (a := K)
-    (u := fun t => -x t i) (fun t ht => (h.hasDerivAt_susceptible t ht i).neg.hasDerivWithinAt)
+    (u := fun t => -x t i) (fun t ht => (h.hasDerivWithinAt_susceptible t ht i).neg)
     (fun t ht => by
       simpa only [neg_neg, neg_mul_neg, mul_comm K] using
         mul_le_mul_of_nonneg_left (hK t ht) (hx t ht)) hT
@@ -201,7 +197,7 @@ theorem infected_mul_exp_le (h : IsSolution A γ x y)
     (hA : ∀ t ≥ 0, ∀ i j, 0 ≤ A (x t) (y t) i j) (i : Fin n) {t : ℝ} (ht : 0 ≤ t) :
     y 0 i * Real.exp (-γ * t) ≤ y t i := by
   have hbound := le_exp_mul_of_hasDerivWithinAt_Ici (a := γ)
-    (u := fun s => -y s i) (fun s hs => (h.hasDerivAt_infected s hs i).neg.hasDerivWithinAt)
+    (u := fun s => -y s i) (fun s hs => (h.hasDerivWithinAt_infected s hs i).neg)
     (fun s hs => by linarith [incidence_nonneg (hx s hs) (hy s hs) (hA s hs) i]) ht
   rw [mul_neg, mul_comm (Real.exp (-γ * t))] at hbound
   exact neg_le_neg_iff.mp hbound
@@ -243,24 +239,20 @@ theorem tendsto_infectionFree (h : IsSolution A γ x y) (hγ : 0 < γ)
       have hd : 0 < d := mul_pos hγ hε
       have hT0 : 0 ≤ T := le_max_right a 0
       have hw (t : ℝ) (ht : T ≤ t) :
-          HasDerivAt (fun t => total t + d * (t - T)) (-(γ * y t i) + d) t := by
-        convert (h.hasDerivAt_total (hT0.trans ht) i).add
-          (((hasDerivAt_id t).sub_const T).const_mul d) using 1
+          HasDerivWithinAt (fun t => total t + d * (t - T)) (-(γ * y t i) + d) (Ici T) t := by
+        convert ((h.hasDerivWithinAt_total (hT0.trans ht) i).mono (Ici_subset_Ici.mpr hT0)).add
+          (((hasDerivAt_id t).sub_const T).const_mul d).hasDerivWithinAt using 1
         · funext v
           rw [Pi.add_apply]
           rfl
         · rw [mul_one]
       have hanti : AntitoneOn (fun t => total t + d * (t - T)) (Ici T) := by
-        refine antitoneOn_of_deriv_nonpos (convex_Ici T)
-          (fun t ht => (hw t ht).continuousAt.continuousWithinAt) ?_ ?_
-        · intro t ht
-          rw [interior_Ici] at ht
-          exact (hw t (le_of_lt ht)).differentiableAt.differentiableWithinAt
-        · intro t ht
-          rw [interior_Ici] at ht
-          rw [(hw t (le_of_lt ht)).deriv]
-          have hle : ε ≤ y t i := (ha t ((le_max_left a 0).trans (le_of_lt ht))).le
-          linarith [mul_le_mul_of_nonneg_left hle hγ.le]
+        refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici T)
+          (fun t ht => (hw t ht).continuousWithinAt)
+          (fun t ht => (hw t (interior_subset ht)).mono interior_subset) ?_
+        intro t ht
+        have hle : ε ≤ y t i := (ha t ((le_max_left a 0).trans (interior_subset ht))).le
+        linarith [mul_le_mul_of_nonneg_left hle hγ.le]
       let t := T + (total T + 1) / d
       have hTt : T ≤ t := le_add_of_nonneg_right (div_nonneg (by linarith [htotal T hT0]) hd.le)
       have hle := hanti (self_mem_Ici (a := T)) hTt hTt
