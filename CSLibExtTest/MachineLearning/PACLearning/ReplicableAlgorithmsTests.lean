@@ -15,8 +15,9 @@ import CSLibExt.Probability.PMF
 # Replicable learning tests
 
 A fair bit used as a shared seed gives disagreement zero; a fair bit read from a fresh sample,
-or drawn privately, gives disagreement one half. The one-run law, distribution-family bounds,
-and closed estimation interval are checked separately.
+or drawn privately, gives disagreement one half. A seed that gates a sample bit distinguishes
+sharing just the seed from sharing neither draw or sharing both. The one-run law,
+distribution-family bounds, and closed estimation interval are checked separately.
 -/
 
 namespace Cslib.MachineLearning.PACLearning
@@ -40,14 +41,19 @@ private def mismatch : Set (Bool × Bool) := {y | y.1 ≠ y.2}
 private theorem measurableSet_mismatch : MeasurableSet mismatch :=
   MeasurableSet.of_discrete
 
-private theorem fair_prod_mismatch : (fair : Measure Bool).prod fair mismatch = 2⁻¹ := by
+private theorem bool_prod_mismatch (μ : Measure Bool) [SFinite μ] :
+    μ.prod μ mismatch = 2 * (μ {false} * μ {true}) := by
   have h : mismatch = ({(false, true)} : Set (Bool × Bool)) ∪ {(true, false)} := by
     ext ⟨b, c⟩
     cases b <;> cases c <;> simp [mismatch]
   rw [h, measure_union (by simp) (measurableSet_singleton _)]
   rw [← Set.singleton_prod_singleton, ← Set.singleton_prod_singleton (a := true) (b := false)]
-  simp only [Measure.prod_prod, fair_singleton]
-  rw [← add_mul, ← two_mul, ENNReal.mul_inv_cancel (by norm_num) (by simp), one_mul]
+  simp only [Measure.prod_prod]
+  rw [mul_comm (μ {true}), two_mul]
+
+private theorem fair_prod_mismatch : (fair : Measure Bool).prod fair mismatch = 2⁻¹ := by
+  rw [bool_prod_mismatch, fair_singleton, fair_singleton, ← mul_assoc,
+    ENNReal.mul_inv_cancel (by norm_num) (by simp), one_mul]
 
 private noncomputable def seedBit : SeededSampleAlgorithm Bool Bool Bool 0 :=
   ⟨fair, Kernel.deterministic Prod.fst measurable_fst⟩
@@ -85,6 +91,69 @@ example (D : ProbabilityMeasure Bool) : (sampleBit.outputLaw D : Measure Bool) =
       from rfl,
     ← Measure.map_map hproj measurable_snd, ← Measure.snd, Measure.snd_prod,
     (measurePreserving_eval (fun _ : Fin 1 => (D : Measure Bool)) 0).map_eq]
+
+/- The conditional output is constant false for seed false, and the sole sample bit for seed true. -/
+private def gatedOutput (p : Bool × (Fin 1 → Bool)) : Bool := p.1 && p.2 0
+
+private noncomputable def gatedBit : SeededSampleAlgorithm Bool Bool Bool 1 :=
+  ⟨fair, Kernel.deterministic gatedOutput Measurable.of_discrete⟩
+
+private theorem gated_conditional (ω : Bool) :
+    ((Kernel.deterministic gatedOutput Measurable.of_discrete) ∘ₖ
+        (Kernel.id ×ₖ Kernel.const Bool (Measure.pi fun _ : Fin 1 => (fair : Measure Bool)))) ω =
+      if ω then (fair : Measure Bool) else Measure.dirac false := by
+  rw [Kernel.deterministic_comp_eq_map, Kernel.map_apply _ Measurable.of_discrete,
+    Kernel.prod_apply, Kernel.id_apply, Kernel.const_apply, Measure.dirac_prod,
+    Measure.map_map Measurable.of_discrete measurable_prodMk_left]
+  cases ω
+  · simp [Function.comp_def, gatedOutput]
+  · exact (measurePreserving_eval (fun _ : Fin 1 => (fair : Measure Bool)) 0).map_eq
+
+private theorem half_mul_half : (2 : ℝ≥0∞)⁻¹ * 2⁻¹ = 4⁻¹ := by
+  rw [← ENNReal.mul_inv (by simp) (by simp)]
+  congr 1
+  norm_num
+
+-- Half the shared seeds give zero disagreement, and half give two independent fair draws.
+example : (gatedBit.sharedSeedOutputLaw fair : Measure (Bool × Bool)) mismatch = 4⁻¹ := by
+  rw [sharedSeedOutputLaw_apply _ _ measurableSet_mismatch]
+  simp only [gatedBit, mk_seedLaw_outputKernel, gated_conditional, lintegral_fintype, Fintype.sum_bool,
+    Bool.false_eq_true, eq_self, ite_false, ite_true, Measure.dirac_prod_dirac,
+    fair_prod_mismatch, fair_singleton]
+  have h : Measure.dirac (false, false) mismatch = 0 := by simp [mismatch]
+  rw [h, zero_mul, add_zero]
+  exact half_mul_half
+
+-- Independently sampled seeds give two independent one-run outputs of bias 1/4.
+example :
+    (gatedBit.outputLaw fair : Measure Bool).prod (gatedBit.outputLaw fair : Measure Bool)
+      mismatch = 3 / 8 := by
+  have htrue : (gatedBit.outputLaw fair : Measure Bool) {true} = 4⁻¹ := by
+    rw [coe_outputLaw]
+    simp only [gatedBit, mk_seedLaw_outputKernel, Measure.deterministic_comp_eq_map]
+    rw [Measure.map_apply Measurable.of_discrete (measurableSet_singleton true)]
+    have hpre : gatedOutput ⁻¹' {true} =
+        ({true} : Set Bool) ×ˢ
+          ((Function.eval (0 : Fin 1) : (Fin 1 → Bool) → Bool) ⁻¹' ({true} : Set Bool)) := by
+      ext ⟨b, s⟩
+      cases b <;> simp [gatedOutput, Function.eval]
+    rw [hpre, Measure.prod_prod, fair_singleton, ← Measure.map_apply (measurable_pi_apply 0)
+      (measurableSet_singleton true),
+      (measurePreserving_eval (fun _ : Fin 1 => (fair : Measure Bool)) 0).map_eq, fair_singleton]
+    exact half_mul_half
+  have hc : ({true} : Set Bool)ᶜ = {false} := by ext b; cases b <;> simp
+  rw [bool_prod_mismatch, ← hc, prob_compl_eq_one_sub (measurableSet_singleton true), htrue]
+  apply (ENNReal.toReal_eq_toReal_iff' (by finiteness) (by finiteness)).1
+  rw [ENNReal.toReal_mul, ENNReal.toReal_mul,
+    ENNReal.toReal_sub_of_le (ENNReal.inv_le_one.2 (by norm_num)) (by simp)]
+  norm_num
+
+-- Reusing both the seed and sample forces the two outputs to coincide.
+example :
+    (((fair : Measure Bool).prod (Measure.pi fun _ : Fin 1 => (fair : Measure Bool))).map
+      (fun p => (gatedOutput p, gatedOutput p))) mismatch = 0 := by
+  rw [Measure.map_apply Measurable.of_discrete measurableSet_mismatch]
+  simp [mismatch]
 
 private noncomputable def privateBit : SeededSampleAlgorithm Bool Bool Bool 0 :=
   ⟨point false, Kernel.const _ (fair : Measure Bool)⟩
