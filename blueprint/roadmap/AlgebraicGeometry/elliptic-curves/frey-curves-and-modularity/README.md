@@ -1,4 +1,4 @@
-# Frey curves, modularity and level lowering
+# Frey curves and modularity
 
 The torsion, trace and level statements used for Frey curves and semistable integral models. The Frey curves topic defines the objects themselves: the Frey package of a normalized solution of the Fermat equation, its Frey curve, semistable integral Weierstrass models and peu ramifiée curves.
 
