@@ -6,11 +6,13 @@ $$D_tD_s Z-D_sD_t Z=R(T,S)Z,$$
 
 where $R(X,Y)=[\nabla_X,\nabla_Y]-\nabla_{[X,Y]}$ uses the usual vector-field bracket. The map $F$ need not be an immersion; in particular it is not legitimate to assume $S,T$ are coordinate fields on $M$.
 
-**Proof.** Work in a target chart and let $A_i$ be the connection matrix in the $i$-th coordinate direction: $(A_i)^k{}_j=\Gamma^k_{ij}$. If $z$ is the column of components of $Z$, then $D_t z=\partial_t z+\sum_i T^i(A_i\circ F)z$, and likewise for $s$. Expand the commutator. The mixed second derivatives of $z$ cancel, as do the derivatives $\partial_t S^i-\partial_s T^i$ of the coordinate functions of $F$. The four terms containing one derivative of $z$ cancel in pairs. What remains is
+## Proof
+
+Work in a target chart and let $A_i$ be the connection matrix in the $i$-th coordinate direction: $(A_i)^k{}_j=\Gamma^k_{ij}$. If $z$ is the column of components of $Z$, then $D_t z=\partial_t z+\sum_i T^i(A_i\circ F)z$, and likewise for $s$. Expand the commutator. The mixed second derivatives of $z$ cancel, as do the derivatives $\partial_t S^i-\partial_s T^i$ of the coordinate functions of $F$. The four terms containing one derivative of $z$ cancel in pairs. What remains is
 
 $$\sum_{i,j}T^iS^j\bigl(\partial_i A_j-\partial_j A_i+A_iA_j-A_jA_i\bigr)(F)z.$$
 
-The matrix in parentheses is the coordinate curvature in the ordered directions $i,j$. This computes the right side using only $T,S,Z$ at the point. In using symmetry of ordinary mixed partials here or for a variation field, it suffices to work componentwise near the parameter point: a smooth cutoff supported in the coordinate domain and equal to one nearby reduces to functions on the whole parameter plane.
+The matrix in parentheses is the coordinate curvature in the ordered directions $i,j$. This computes the right side using only $T,S,Z$ at the point. In using symmetry of ordinary mixed partials here or for a variation field, it suffices to work componentwise near the parameter point: take a closed ball around the point inside a larger open ball in the parameter chart. A smooth partition on the closed ball subordinate to the single larger ball gives a cutoff equal to one near the point. Multiply each component by this function and extend by zero to apply mixed-partial symmetry on the whole plane.
 
 ## Depends on
 
@@ -19,6 +21,7 @@ The matrix in parentheses is the coordinate curvature in the ordered directions 
 
 ## Proof depends on
 
+- [Smooth partitions of unity, applied to one closed parameter ball](../../../differential-topology/partition-of-unity-existence.md)
 - [Coordinate curvature of a connection](../../levi-civita-connection/curvature.md)
 - [Symmetry of mixed partial derivatives](../../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
 
