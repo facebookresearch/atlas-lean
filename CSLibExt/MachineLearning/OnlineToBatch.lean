@@ -11,6 +11,7 @@ module
 public import CSLibExt.MachineLearning.GeneralizationBounds.FiniteClass
 public import MathlibExt.Analysis.Convex.OnlineGradientDescent
 import MathlibExt.Probability.AzumaInequality
+import MathlibExt.Probability.Independence.IteratedIntegral
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.Normed.Group.Basic
@@ -42,7 +43,7 @@ iterate is at most the risk of one fixed comparator in the convex decision set p
 against it over the positive horizon `T` plus `√(8 * log (2 / δ) / T)` for losses in `[0, 1]`,
 where the jointly measurable loss is convex in the decision on the set. In expectation the
 same conversion holds without the deviation term under a uniform absolute loss bound on the
-set; the probability form assumes a loss range on the set and a tolerance between zero and one.
+set; the probability form assumes a loss range on the set and a positive tolerance.
 
 The online algorithm itself is arbitrary: the generic bounds assume only that each iterate
 stays in the set, depends on past examples (measurability with respect to `pastSigma`), and
@@ -65,8 +66,6 @@ with per-step difference bound `2 * (b - a) / T`, slightly sharper than the prim
 
 ## Main results
 
-* `integral_comp_eq_integral_integral_of_indepFun`: expectation over an independent pair as an
-  iterated integral.
 * `integral_risk_average_le`: expected risk of the average iterate.
 * `integral_risk_ogd_average_le`: the projected-gradient corollary in expectation.
 * `measureReal_risk_average_gt_le`: the high-probability form.
@@ -95,50 +94,22 @@ may depend only on these examples. -/
 def pastSigma (Z : ℕ → Ω → 𝒵) (t : ℕ) : MeasurableSpace Ω :=
   ⨆ i ∈ Set.Iio t, MeasurableSpace.comap (Z i) inferInstance
 
-/-- If the measurable random variables `X` and `Y` are independent and `Y` has law `ν`, the
-expectation of `F (X ω) (Y ω)` is the iterated integral: the outer expectation over `X` of
-the `ν`-expectation of `F`. The integrand is jointly measurable and uniformly bounded;
-independence alone does not justify the identity. -/
-theorem integral_comp_eq_integral_integral_of_indepFun {α : Type*} [MeasurableSpace α]
-    {ν : Measure 𝒵} [IsProbabilityMeasure ν] {X : Ω → α} {Y : Ω → 𝒵}
-    (hX : Measurable X) (hY : Measurable Y) (hind : IndepFun X Y μ) (hlaw : μ.map Y = ν)
-    {F : α → 𝒵 → ℝ} (hF : Measurable (Function.uncurry F)) {M : ℝ} (hFb : ∀ a z, |F a z| ≤ M) :
-    ∫ ω, F (X ω) (Y ω) ∂μ = ∫ ω, ∫ z, F (X ω) z ∂ν ∂μ := by
-  have hjoint : μ.map (fun ω => (X ω, Y ω)) = (μ.map X).prod ν := by
-    have h := (indepFun_iff_map_prod_eq_prod_map_map hX.aemeasurable
-      hY.aemeasurable).mp hind
-    rwa [hlaw] at h
-  have hFs : StronglyMeasurable (Function.uncurry F) := hF.stronglyMeasurable
-  have hXY : AEMeasurable (fun ω => (X ω, Y ω)) μ := (hX.prodMk hY).aemeasurable
-  have hint : Integrable (Function.uncurry F) ((μ.map X).prod ν) := by
-    apply Integrable.of_bound hFs.aestronglyMeasurable |M|
-    filter_upwards with p
-    obtain ⟨a, z⟩ := p
-    exact (hFb a z).trans (le_abs_self M)
-  calc ∫ ω, F (X ω) (Y ω) ∂μ
-      = ∫ p, Function.uncurry F p ∂(μ.map fun ω => (X ω, Y ω)) :=
-        (integral_map hXY hFs.aestronglyMeasurable).symm
-    _ = ∫ p, Function.uncurry F p ∂((μ.map X).prod ν) := by rw [hjoint]
-    _ = ∫ x, ∫ z, F x z ∂ν ∂(μ.map X) := integral_prod _ hint
-    _ = ∫ ω, ∫ z, F (X ω) z ∂ν ∂μ :=
-        integral_map hX.aemeasurable hFs.integral_prod_right.aestronglyMeasurable
-
 /-- The past σ-algebra is a sub-σ-algebra of the ambient one. -/
-private theorem pastSigma_le {Z : ℕ → Ω → 𝒵} (hZ : ∀ t, Measurable (Z t))
+theorem pastSigma_le {Z : ℕ → Ω → 𝒵} (hZ : ∀ t, Measurable (Z t))
     (t : ℕ) : pastSigma Z t ≤ ‹MeasurableSpace Ω› := by
   change (⨆ i ∈ Set.Iio t, MeasurableSpace.comap (Z i) inferInstance) ≤ _
   exact iSup_le fun i => iSup_le fun _ => (hZ i).comap_le
 
 omit [MeasurableSpace Ω] in
 /-- The past σ-algebras are monotone in time. -/
-private theorem pastSigma_mono {Z : ℕ → Ω → 𝒵} {s t : ℕ} (h : s ≤ t) :
+theorem pastSigma_mono {Z : ℕ → Ω → 𝒵} {s t : ℕ} (h : s ≤ t) :
     pastSigma Z s ≤ pastSigma Z t :=
   biSup_mono fun _ hi => lt_of_lt_of_le hi h
 
 omit [IsProbabilityMeasure μ] in
 /-- A past-measurable random variable is independent of the current example,
 since the strict past is independent of the current example. -/
-private theorem indepFun_of_measurable_past {α : Type*} [MeasurableSpace α]
+theorem indepFun_of_measurable_past {α : Type*} [MeasurableSpace α]
     {Z : ℕ → Ω → 𝒵} (hZ : ∀ t, Measurable (Z t)) (hind : iIndepFun Z μ) (t : ℕ)
     {X : Ω → α} (hX : Measurable[pastSigma Z t] X) : IndepFun X (Z t) μ := by
   have hindep : Indep (pastSigma Z t) (MeasurableSpace.comap (Z t) inferInstance)
@@ -263,6 +234,7 @@ section GenericExpectation
 variable [NormedSpace ℝ E]
 
 /-- Expected risk of the average iterate: at most the comparator risk plus the regret over `T`.
+The decision space is a second-countable real normed space with its Borel σ-algebra.
 The examples are measurable, independent, and share the common law; the jointly measurable
 loss is convex in the decision on the convex set; the horizon is positive; the comparison is
 with one fixed comparator in the set, which need not be best in class. The expectation form
@@ -373,7 +345,7 @@ end GenericExpectation
 
 omit [MeasurableSpace Ω] in
 /-- Each example is measurable with respect to any strictly later past. -/
-private theorem measurable_past_Z {Z : ℕ → Ω → 𝒵} {t s : ℕ} (hts : t < s) :
+theorem measurable_past_of_lt {Z : ℕ → Ω → 𝒵} {t s : ℕ} (hts : t < s) :
     Measurable[pastSigma Z s] (Z t) := by
   apply (comap_measurable (Z t)).mono _ le_rfl
   change MeasurableSpace.comap (Z t) inferInstance ≤
@@ -415,15 +387,15 @@ private theorem ogdIter_measurable_past [InnerProductSpace ℝ E]
     · have hY : Measurable[pastSigma Z (t + 1)] (fun ω =>
           g (ogdIter proj (fun s x => g x (Z s ω)) η x0 t) (Z t ω)) :=
         hg.comp ((ih.mono (pastSigma_mono (Nat.le_succ t)) le_rfl).prodMk
-          (measurable_past_Z (Nat.lt_succ_self t)))
+          (measurable_past_of_lt (Nat.lt_succ_self t)))
       exact hY.const_smul _
 
 omit [MeasurableSpace Ω] [MeasurableSpace 𝒵] [MeasurableSpace E] [BorelSpace E]
   [SecondCountableTopology E] in
-/-- Regret of projected gradient descent at the tuned step size. The supplier
-subgradient hypothesis is global, while the pin assumes it only on the decision
-set: the costs and gradients are adapted off the set, where the iterates, which
-never leave the set, never evaluate them. -/
+/-- Regret of projected gradient descent at the tuned step size. The underlying
+regret lemma assumes the subgradient inequality everywhere, while this one assumes it
+only on the decision set: off the set, the costs are replaced by the comparator loss
+and the directions by zero, which iterates staying in the set never use. -/
 private theorem ogdIter_regret_le [InnerProductSpace ℝ E] {K : Set E}
     {ℓ : E → 𝒵 → ℝ} {Z : ℕ → Ω → 𝒵}
     {proj : E → E} (hproj : LipschitzWith 1 proj) (hprojK : ∀ x, proj x ∈ K)
@@ -532,8 +504,9 @@ section OGDExpectation
 variable [InnerProductSpace ℝ E]
 
 /-- Projected-gradient corollary in expectation: the regret hypothesis is discharged by
-`ogd_regret` at step size `D / (G * √T)` with positive gradient and distance bounds. The
-examples are measurable, independent, and share the common law; the jointly measurable loss
+`ogd_regret` at step size `D / (G * √T)` with positive gradient and distance bounds.
+The decision space is a second-countable real inner-product space with its Borel σ-algebra.
+The examples are measurable, independent, and share the common law; the jointly measurable loss
 is convex in the decision on the convex set; the horizon is positive; the comparison is with
 one fixed comparator in the set, which need not be best in class. The expectation form
 assumes a uniform absolute loss bound on the set. The start point lies in the set at distance
@@ -690,23 +663,24 @@ variable [NormedSpace ℝ E]
 /-- High-probability form: with `μ`-measure at least `1 - δ`, the risk of the average iterate
 is at most the comparator risk plus the regret over `T` plus the deviation term
 `(b - a) * √(8 * log (1 / δ) / T)`. The constant is fixed by
-`MathlibExt.Probability.AzumaInequalityWanted.azuma_inequality`. The examples are measurable,
-independent, and share the common law; the jointly measurable loss is convex in the decision
-on the convex set; the horizon is positive; the comparison is with one fixed comparator in
-the set, which need not be best in class. The probability form assumes a loss range on the
-set and a tolerance between zero and one. The iterates stay in the set, are measurable with
-respect to the strict past, and have cumulative regret at most `R` against the comparator on
-every path. -/
+`MathlibExt.Probability.AzumaInequalityWanted.azuma_inequality`.
+The decision space is a second-countable real normed space with its Borel σ-algebra.
+The examples are measurable, independent, and share the common law; the jointly measurable
+loss is convex in the decision on the convex set; the horizon is positive; the comparison
+is with one fixed comparator in the set, which need not be best in class. The probability
+form assumes a loss range on the set and a positive tolerance. The iterates stay in the
+set, are measurable with respect to the strict past, and have cumulative regret at most `R`
+against the comparator on every path. -/
 theorem measureReal_risk_average_gt_le {ν : Measure 𝒵} [IsProbabilityMeasure ν]
     {K : Set E} (hK : Convex ℝ K) {ℓ : E → 𝒵 → ℝ} (hℓ : Measurable (Function.uncurry ℓ))
     (hconv : ∀ z, ConvexOn ℝ K fun w => ℓ w z)
-    {a b : ℝ} (hab : a ≤ b) (hIcc : ∀ w ∈ K, ∀ z, ℓ w z ∈ Set.Icc a b)
+    {a b : ℝ} (hIcc : ∀ w ∈ K, ∀ z, ℓ w z ∈ Set.Icc a b)
     {Z : ℕ → Ω → 𝒵} (hZ : ∀ t, Measurable (Z t)) (hind : iIndepFun Z μ)
     (hlaw : ∀ t, μ.map (Z t) = ν)
     {w : ℕ → Ω → E} (hwK : ∀ t ω, w t ω ∈ K) (hwpast : ∀ t, Measurable[pastSigma Z t] (w t))
     {u : E} (hu : u ∈ K) {R : ℝ} {T : ℕ} (hT : 0 < T)
     (hreg : ∀ ω, ∑ t ∈ Finset.range T, (ℓ (w t ω) (Z t ω) - ℓ u (Z t ω)) ≤ R)
-    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) :
+    {δ : ℝ} (hδ0 : 0 < δ) :
     μ.real {ω | risk ℓ ν u + R / T + (b - a) * √(8 * Real.log (1 / δ) / T)
       < risk ℓ ν ((T : ℝ)⁻¹ • ∑ t ∈ Finset.range T, w t ω)} ≤ δ := by
   classical
@@ -723,8 +697,15 @@ theorem measureReal_risk_average_gt_le {ν : Measure 𝒵} [IsProbabilityMeasure
   have hwm : ∀ t, Measurable (w t) := fun t => measurable_of_past hZ t (hwpast t)
   have havg : Measurable fun ω => (T : ℝ)⁻¹ • ∑ t ∈ Finset.range T, w t ω :=
     (Finset.measurable_sum _ fun t _ => hwm t).const_smul _
+  have hab : a ≤ b := by
+    obtain ⟨z⟩ := nonempty_of_isProbabilityMeasure ν
+    have h := Set.mem_Icc.mp (hIcc u hu z)
+    exact h.1.trans h.2
+  rcases le_total 1 δ with h1δ | hδle
+  · exact measureReal_le_one.trans h1δ
   rcases eq_or_ne δ 1 with rfl | hδne
   · exact measureReal_le_one
+  have hδ1' : δ < 1 := lt_of_le_of_ne hδle hδne
   rcases eq_or_ne a b with hab_eq | habne
   · rw [hab_eq] at hIcc ⊢
     have hall : ∀ v ∈ K, ∀ z, ℓ v z = b := by
@@ -758,7 +739,6 @@ theorem measureReal_risk_average_gt_le {ν : Measure 𝒵} [IsProbabilityMeasure
     rw [hempty, measureReal_empty]
     exact hδ0.le
   have hab : a < b := lt_of_le_of_ne hab habne
-  have hδ1' : δ < 1 := lt_of_le_of_ne hδ1 hδne
   have hba : (0 : ℝ) < b - a := sub_pos.mpr hab
   have hlog : 0 < Real.log (1 / δ) := by
     have h1 : (1 : ℝ) < 1 / δ := by
@@ -833,7 +813,7 @@ theorem measureReal_risk_average_gt_le {ν : Measure 𝒵} [IsProbabilityMeasure
     have hkle : pastSigma Z t ≤ pastSigma Z k := pastSigma_mono (le_of_lt htk)
     have hwk : Measurable[pastSigma Z k] (w t) :=
       (hwpast t).mono hkle le_rfl
-    have hZk : Measurable[pastSigma Z k] (Z t) := measurable_past_Z htk
+    have hZk : Measurable[pastSigma Z k] (Z t) := measurable_past_of_lt htk
     simp only [hDdef]
     apply Measurable.sub
     · apply Measurable.sub
@@ -854,21 +834,11 @@ theorem measureReal_risk_average_gt_le {ν : Measure 𝒵} [IsProbabilityMeasure
   have hcond_sum : ∀ (i : ℕ) (s : Finset ℕ),
       μ[fun ω => ∑ t ∈ s, D t ω | ℱ i] =ᵐ[μ] ∑ t ∈ s, μ[D t | ℱ i] := by
     intro i s
-    refine Finset.induction ?_ ?_ s
-    · simp only [Finset.sum_empty]
-      have h0 : μ[fun _ : Ω => (0 : ℝ) | ℱ i] = 0 := condExp_zero
-      rw [h0]
-    · intro a s ha ih
-      have hfun : (fun ω => ∑ t ∈ insert a s, D t ω)
-          = fun ω => D a ω + ∑ t ∈ s, D t ω :=
-        funext fun ω => Finset.sum_insert ha
-      rw [hfun, Finset.sum_insert ha]
-      have h1 := condExp_add (intD a)
-        (integrable_finsetSum s (fun t _ => intD t)) (ℱ i)
-      have h2 : μ[D a | ℱ i] + μ[fun ω => ∑ t ∈ s, D t ω | ℱ i]
-          =ᵐ[μ] μ[D a | ℱ i] + ∑ t ∈ s, μ[D t | ℱ i] :=
-        Filter.EventuallyEq.rfl.add ih
-      exact h1.trans h2
+    have hfun : (fun ω => ∑ t ∈ s, D t ω) = ∑ t ∈ s, D t := by
+      funext ω
+      simp only [Finset.sum_apply]
+    rw [hfun]
+    exact condExp_finsetSum (fun t _ => intD t) (ℱ i)
   have hper : ∀ (i t : ℕ),
       μ[D t | ℱ i] =ᵐ[μ] (if t < i then D t else 0) := by
     intro i t
@@ -1119,12 +1089,14 @@ theorem measureReal_risk_average_gt_le {ν : Measure 𝒵} [IsProbabilityMeasure
 /-- Primary-source form for `[0, 1]` losses: with `μ`-measure at least `1 - δ`, the risk of the
 average iterate is at most the comparator risk plus the regret over `T` plus
 `√(8 * log (2 / δ) / T)`, recovering Hazan, *Introduction to Online Convex Optimization*,
-second edition, Section 9.2. The examples are measurable, independent, and share the common
-law; the jointly measurable loss is convex in the decision on the convex set; the horizon is
-positive; the comparison is with one fixed comparator in the set, which need not be best in
-class. The probability form assumes the `[0, 1]` loss range on the set and a tolerance
-between zero and one. The iterates stay in the set, are measurable with respect to the strict
-past, and have cumulative regret at most `R` against the comparator on every path. -/
+second edition, Section 9.2.
+The decision space is a second-countable real normed space with its Borel σ-algebra.
+The examples are measurable, independent, and share the common law; the jointly measurable
+loss is convex in the decision on the convex set; the horizon is positive; the comparison
+is with one fixed comparator in the set, which need not be best in class. The probability
+form assumes the `[0, 1]` loss range on the set and a positive tolerance. The
+iterates stay in the set, are measurable with respect to the strict past, and have cumulative
+regret at most `R` against the comparator on every path. -/
 theorem measureReal_risk_average_gt_le_zero_one {ν : Measure 𝒵} [IsProbabilityMeasure ν]
     {K : Set E} (hK : Convex ℝ K) {ℓ : E → 𝒵 → ℝ} (hℓ : Measurable (Function.uncurry ℓ))
     (hconv : ∀ z, ConvexOn ℝ K fun w => ℓ w z)
@@ -1134,7 +1106,7 @@ theorem measureReal_risk_average_gt_le_zero_one {ν : Measure 𝒵} [IsProbabili
     {w : ℕ → Ω → E} (hwK : ∀ t ω, w t ω ∈ K) (hwpast : ∀ t, Measurable[pastSigma Z t] (w t))
     {u : E} (hu : u ∈ K) {R : ℝ} {T : ℕ} (hT : 0 < T)
     (hreg : ∀ ω, ∑ t ∈ Finset.range T, (ℓ (w t ω) (Z t ω) - ℓ u (Z t ω)) ≤ R)
-    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) :
+    {δ : ℝ} (hδ0 : 0 < δ) :
     μ.real {ω | risk ℓ ν u + R / T + √(8 * Real.log (2 / δ) / T)
       < risk ℓ ν ((T : ℝ)⁻¹ • ∑ t ∈ Finset.range T, w t ω)} ≤ δ := by
   have h12 : (1 : ℝ) / (δ / 2) = 2 / δ := by
@@ -1143,8 +1115,8 @@ theorem measureReal_risk_average_gt_le_zero_one {ν : Measure 𝒵} [IsProbabili
       = √(8 * Real.log (2 / δ) / T) := by
     rw [sub_zero, one_mul, h12]
   have h := measureReal_risk_average_gt_le (a := 0) (b := 1) (δ := δ / 2)
-    hK hℓ hconv zero_le_one h01 hZ hind hlaw hwK hwpast hu hT hreg
-    (half_pos hδ0) (by linarith)
+    hK hℓ hconv h01 hZ hind hlaw hwK hwpast hu hT hreg
+    (half_pos hδ0)
   simp only [hthr] at h
   linarith [h, hδ0.le]
 
@@ -1157,18 +1129,20 @@ variable [InnerProductSpace ℝ E]
 the averaged projected-gradient iterates is at most the comparator risk plus `G * D / √T`
 plus the deviation term `(b - a) * √(8 * log (1 / δ) / T)`. The regret hypothesis is
 discharged by `ogd_regret` at step size `D / (G * √T)` with positive gradient and distance
-bounds. The examples are measurable, independent, and share the common law; the jointly
-measurable loss is convex in the decision on the convex set; the horizon is positive; the
-comparison is with one fixed comparator in the set, which need not be best in class. The
-probability form assumes a loss range on the set and a tolerance between zero and one. The
-start point lies in the set at distance at most `D` from the comparator; the update map is
-nonexpansive, takes values in the set, and fixes the comparator; the measurable update
-direction satisfies the supporting inequality toward the comparator and the norm bound on the
-set. No diameter bound on the set is needed. -/
+bounds.
+The decision space is a second-countable real inner-product space with its Borel σ-algebra.
+The examples are measurable, independent, and share the common law; the jointly measurable
+loss is convex in the decision on the convex set; the horizon is positive; the comparison
+is with one fixed comparator in the set, which need not be best in class. The probability
+form assumes a loss range on the set and a positive tolerance. The start point lies in the
+set at distance at most `D` from the comparator; the update map is nonexpansive, takes values
+in the set, and fixes the comparator; the measurable update direction satisfies the supporting
+inequality toward the comparator and the norm bound on the set. No diameter bound on the set
+is needed. -/
 theorem measureReal_risk_ogd_average_gt_le {ν : Measure 𝒵} [IsProbabilityMeasure ν]
     {K : Set E} (hK : Convex ℝ K) {ℓ : E → 𝒵 → ℝ} (hℓ : Measurable (Function.uncurry ℓ))
     (hconv : ∀ z, ConvexOn ℝ K fun w => ℓ w z)
-    {a b : ℝ} (hab : a ≤ b) (hIcc : ∀ w ∈ K, ∀ z, ℓ w z ∈ Set.Icc a b)
+    {a b : ℝ} (hIcc : ∀ w ∈ K, ∀ z, ℓ w z ∈ Set.Icc a b)
     {Z : ℕ → Ω → 𝒵} (hZ : ∀ t, Measurable (Z t)) (hind : iIndepFun Z μ)
     (hlaw : ∀ t, μ.map (Z t) = ν)
     {proj : E → E} (hproj : LipschitzWith 1 proj) (hprojK : ∀ x, proj x ∈ K)
@@ -1177,17 +1151,17 @@ theorem measureReal_risk_ogd_average_gt_le {ν : Measure 𝒵} [IsProbabilityMea
     (hsub : ∀ x ∈ K, ∀ z, ℓ x z + ⟪g x z, u - x⟫ ≤ ℓ u z)
     {G D : ℝ} (hG : 0 < G) (hD : 0 < D) (hgb : ∀ x ∈ K, ∀ z, ‖g x z‖ ≤ G)
     {x0 : E} (hx0 : x0 ∈ K) (hdist : ‖x0 - u‖ ≤ D) {T : ℕ} (hT : 0 < T)
-    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) :
+    {δ : ℝ} (hδ0 : 0 < δ) :
     μ.real {ω | risk ℓ ν u + G * D / √T + (b - a) * √(8 * Real.log (1 / δ) / T)
       < risk ℓ ν ((T : ℝ)⁻¹ • ∑ t ∈ Finset.range T,
         ogdIter proj (fun s x => g x (Z s ω)) (D / (G * √T)) x0 t)} ≤ δ := by
   have h := measureReal_risk_average_gt_le (w := fun t ω =>
       ogdIter proj (fun s x => g x (Z s ω)) (D / (G * √T)) x0 t)
-    (R := G * D * √T) hK hℓ hconv hab hIcc hZ hind hlaw
+    (R := G * D * √T) hK hℓ hconv hIcc hZ hind hlaw
     (fun t ω => ogdIter_mem_K hprojK hx0 t)
     (fun t => ogdIter_measurable_past (η := D / (G * √T)) hproj hg t) hu hT
     (fun ω => ogdIter_regret_le hproj hprojK hu hprojstar hsub hG hD hgb hx0
-      hdist hT ω) hδ0 hδ1
+      hdist hT ω) hδ0
   have hRT : G * D * √(T : ℝ) / T = G * D / √(T : ℝ) := by
     set s : ℝ := √(T : ℝ) with hsdef
     have e2 : (T : ℝ) = s * s := by
