@@ -30,7 +30,7 @@ sequence (`consecutivePairs_tour`). Two rerooted tours are spliced by `ettLink`
 (`ettLink_length`, `ettLink_head`).
 
 The structural correctness theorem (the rotated list is the tour of a valid
-retree rooted at the new root, with the same vertices and edges) is the goal of
+rerooted tree rooted at the new root, with the same vertices and edges) is the goal of
 this module family and comes in a later part.
 
 ## Cost model
@@ -90,10 +90,9 @@ theorem rotateTour_head [DecidableEq V] {l : List V} {x : V} (hx : x ∈ l) :
     rw [List.head?_append, List.head?_append, hdrop, hor, hor]
 
 /-- The rotated tour ends at the new root if the input starts and ends together. -/
-theorem rotateTour_getLast [DecidableEq V] {l : List V} {x : V} (hx : x ∈ l)
+theorem rotateTour_getLast [DecidableEq V] {l : List V} {x : V}
     (hends : l.head? = l.getLast?) :
     (rotateTour l x).getLast? = some x := by
-  have _mem := hx
   unfold rotateTour
   by_cases h : l.head? = some x
   · rw [ite_eq_left h]
