@@ -18,7 +18,8 @@ namespace MathlibExtTest.SaturatedChain
 
 /-- The chain statement, in the generality of its hypotheses. -/
 example {R M : Type*} (K : Type*) [CommRing R] [IsDomain R] [Field K] [Algebra R K]
-    [IsFractionRing R K] [AddCommGroup M] [Module R M] [FiniteDimensional K (K ⊗[R] M)] (N : ℕ → Submodule R M) (hN : Antitone N)
+    [IsFractionRing R K] [AddCommGroup M] [Module R M] [FiniteDimensional K (K ⊗[R] M)]
+    (N : ℕ → Submodule R M) (hN : Antitone N)
     (hsat : ∀ n, Module.IsTorsionFree R (M ⧸ N n)) (hinf : ⨅ n, N n = ⊥) :
     ∃ n₀, ∀ n ≥ n₀, N n = ⊥ :=
   Submodule.exists_eq_bot_of_antitone_of_isTorsionFree_quotient K N hN hsat hinf

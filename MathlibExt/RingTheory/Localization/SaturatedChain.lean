@@ -8,12 +8,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Module.LocalizedModule.Submodule
-public import Mathlib.Algebra.Module.Submodule.Pointwise
-public import Mathlib.Algebra.Module.Torsion.Free
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.RingTheory.Artinian.Module
 public import Mathlib.RingTheory.Localization.BaseChange
-public import Mathlib.RingTheory.Localization.FractionRing
 
 /-!
 # Saturated decreasing chains in a module of finite generic rank
@@ -36,21 +33,21 @@ torsion free.
 
 ## References
 
-* L. Moret-Bailly, *Pinceaux de variétés abéliennes*, Astérisque 129 (1985), proof of
-  Lemme 1.4.2 of the chapter « L'image directe », p. 129, where the injectivity of a coherent
-  module into the restrictions to a decreasing family of closed subschemes is reached at a
-  finite stage.
+* L. Moret-Bailly, *Pinceaux de variétés abéliennes*, Astérisque 129 (1985), proof (credited to
+  Raynaud) of Lemme 1.4.2 of the chapter « L'image directe », p. 129, where the map from the
+  coherent module `(f_U)_* L_U` to its restrictions to the infinitesimal neighbourhoods `A_n` of
+  the unit section (an increasing family of closed subschemes) becomes injective at a finite
+  stage.
 -/
 
 @[expose] public section
 
 open TensorProduct
-open scoped Pointwise
 
 namespace Submodule
 
-variable {R M V : Type*} (A : Type*) [CommRing R] [CommRing A] [Algebra R A] [AddCommGroup M]
-  [Module R M] [AddCommGroup V] [Module R V] [Module A V] [IsScalarTower R A V]
+variable {R M V : Type*} (A : Type*) [CommSemiring R] [CommSemiring A] [Algebra R A]
+  [AddCommMonoid M] [Module R M] [AddCommMonoid V] [Module R V] [Module A V] [IsScalarTower R A V]
   (S : Submonoid R) [IsLocalization S A] (f : M →ₗ[R] V) [IsLocalizedModule S f]
 
 /-- Let `f : M → V` be a localization of `M` at `S`, and `P` a submodule of `M` that contains
@@ -77,8 +74,9 @@ finite-dimensional `K`-vector space. Let `N 0 ≥ N 1 ≥ N 2 ≥ ⋯` be submod
 `M` such that every quotient `M ⧸ N n` is torsion free and `⨅ n, N n = ⊥`. Then `N n = ⊥` for
 all large `n`.
 
-This is the finite stage reached in the proof of Lemme 1.4.2 of the chapter « L'image directe »
-of Moret-Bailly, *Pinceaux de variétés abéliennes*, Astérisque 129 (1985), p. 129. -/
+It gives, over an integral base, the finite stage reached in the proof (credited to Raynaud) of
+Lemme 1.4.2 of the chapter « L'image directe » of Moret-Bailly, *Pinceaux de variétés
+abéliennes*, Astérisque 129 (1985), p. 129, whose §1 assumes only a locally noetherian base. -/
 theorem exists_eq_bot_of_antitone_of_isTorsionFree_quotient {R M : Type*} (K : Type*)
     [CommRing R] [IsDomain R] [Field K] [Algebra R K] [IsFractionRing R K] [AddCommGroup M]
     [Module R M] [FiniteDimensional K (K ⊗[R] M)] (N : ℕ → Submodule R M) (hN : Antitone N)
@@ -97,7 +95,7 @@ theorem exists_eq_bot_of_antitone_of_isTorsionFree_quotient {R M : Type*} (K : T
     rw [smul_zero, ← Quotient.mk_smul, (Quotient.mk_eq_zero (N n)).2 hm]
   let W : ℕ →o (Submodule K (K ⊗[R] M))ᵒᵈ :=
     ⟨fun n => OrderDual.toDual ((N n).localized' K S f),
-      fun _ _ h => localized'_le_localized'_of_smul_le K S f 1 (by rw [one_smul]; exact hN h)⟩
+      fun _ _ h => (localized'gi K S f).gc.monotone_l (hN h)⟩
   obtain ⟨n₀, hn₀⟩ := IsArtinian.monotone_stabilizes W
   have hle : ∀ n, N n₀ ≤ N n := by
     intro n
