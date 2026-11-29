@@ -84,14 +84,19 @@ theorem splitConnectingRepresentative_lift (S : ShortComplex (CochainComplex C �
         congrArg (fun a : Z ⟶ S.X₃.X n => a ≫ S.X₃.d n (n + 1))
           (splitCycleLift_project S s n f)
       _ = 0 := hf
-  have hr : (s (n + 1)).r ≫ S.f.f (n + 1) =
-      𝟙 (S.X₂.X (n + 1)) - S.g.f (n + 1) ≫ (s (n + 1)).s := (s (n + 1)).r_f
-  change (x ≫ (s (n + 1)).r) ≫ S.f.f (n + 1) = x
+  let r : S.X₂.X (n + 1) ⟶ S.X₁.X (n + 1) := (s (n + 1)).r
+  let t : S.X₃.X (n + 1) ⟶ S.X₂.X (n + 1) := (s (n + 1)).s
+  have hr : r ≫ S.f.f (n + 1) = 𝟙 (S.X₂.X (n + 1)) - S.g.f (n + 1) ≫ t :=
+    (s (n + 1)).r_f
+  change (u ≫ S.X₂.d n (n + 1) ≫ r) ≫ S.f.f (n + 1) = x
   calc
-    _ = x ≫ ((s (n + 1)).r ≫ S.f.f (n + 1)) := Category.assoc _ _ _
-    _ = x ≫ (𝟙 (S.X₂.X (n + 1)) - S.g.f (n + 1) ≫ (s (n + 1)).s) :=
+    _ = (x ≫ r) ≫ S.f.f (n + 1) :=
+      congrArg (fun a : Z ⟶ S.X₁.X (n + 1) => a ≫ S.f.f (n + 1))
+        (Category.assoc u (S.X₂.d n (n + 1)) r).symm
+    _ = x ≫ (r ≫ S.f.f (n + 1)) := Category.assoc _ _ _
+    _ = x ≫ (𝟙 (S.X₂.X (n + 1)) - S.g.f (n + 1) ≫ t) :=
       congrArg (fun a : S.X₂.X (n + 1) ⟶ S.X₂.X (n + 1) => x ≫ a) hr
-    _ = x - (x ≫ S.g.f (n + 1)) ≫ (s (n + 1)).s := by
+    _ = x - (x ≫ S.g.f (n + 1)) ≫ t := by
       simp only [Preadditive.comp_sub, Category.comp_id, Category.assoc]
     _ = x := by rw [hp, zero_comp, sub_zero]
 
@@ -227,14 +232,19 @@ theorem representative_lift (S : ShortComplex (HomologicalComplex C c))
         congrArg (fun a : Z ⟶ S.X₃.X i => a ≫ S.X₃.d i j)
           (cycleLift_project S s i f)
       _ = 0 := hf
-  have hr : (s j).r ≫ S.f.f j =
-      𝟙 (S.X₂.X j) - S.g.f j ≫ (s j).s := (s j).r_f
-  change (x ≫ (s j).r) ≫ S.f.f j = x
+  let r : S.X₂.X j ⟶ S.X₁.X j := (s j).r
+  let t : S.X₃.X j ⟶ S.X₂.X j := (s j).s
+  have hr : r ≫ S.f.f j = 𝟙 (S.X₂.X j) - S.g.f j ≫ t :=
+    (s j).r_f
+  change (u ≫ S.X₂.d i j ≫ r) ≫ S.f.f j = x
   calc
-    _ = x ≫ ((s j).r ≫ S.f.f j) := Category.assoc _ _ _
-    _ = x ≫ (𝟙 (S.X₂.X j) - S.g.f j ≫ (s j).s) :=
+    _ = (x ≫ r) ≫ S.f.f j :=
+      congrArg (fun a : Z ⟶ S.X₁.X j => a ≫ S.f.f j)
+        (Category.assoc u (S.X₂.d i j) r).symm
+    _ = x ≫ (r ≫ S.f.f j) := Category.assoc _ _ _
+    _ = x ≫ (𝟙 (S.X₂.X j) - S.g.f j ≫ t) :=
       congrArg (fun a : S.X₂.X j ⟶ S.X₂.X j => x ≫ a) hr
-    _ = x - (x ≫ S.g.f j) ≫ (s j).s := by
+    _ = x - (x ≫ S.g.f j) ≫ t := by
       simp only [Preadditive.comp_sub, Category.comp_id, Category.assoc]
     _ = x := by rw [hp, zero_comp, sub_zero]
 
@@ -444,9 +454,21 @@ theorem derived_SES_original_cocycle_boundary
   have : IsIso (DerivedCategory.Q.map (CochainComplex.mappingCone.descShortComplex S)) := by
     have := CochainComplex.mappingCone.quasiIso_descShortComplex hS
     infer_instance
-  rw [Pretriangulated.preadditiveCoyoneda_homologySequenceδ_apply]
+  let ψ : DerivedCategory.Q.obj ((CochainComplex.singleFunctor C 0).obj Z) ⟶
+      (DerivedCategory.Q.obj S.X₃)⟦q⟧ :=
+    Cocycle.mappedShiftedHom (D := DerivedCategory C) DerivedCategory.Q
+      (Cocycle.fromSingleMk f (zero_add q) (q + 1) rfl hf)
+  have hδ := Pretriangulated.preadditiveCoyoneda_homologySequenceδ_apply
+    (C := DerivedCategory C) (DerivedCategory.triangleOfSES hS) q (q + 1) rfl
+    (A := op (DerivedCategory.Q.obj ((CochainComplex.singleFunctor C 0).obj Z))) ψ
+  refine hδ.trans ?_
+  change ψ ≫ (DerivedCategory.triangleOfSESδ hS)⟦q⟧' ≫
+    (shiftFunctorAdd' (DerivedCategory C) 1 q (q + 1) hdeg).inv.app
+      (DerivedCategory.Q.obj S.X₁) =
+        Cocycle.mappedShiftedHom DerivedCategory.Q (representativeCocycle S s q f hf)
+  dsimp only [ψ]
   rw [hp]
-  dsimp only [DerivedCategory.triangleOfSES, Triangle.mk_mor₃, DerivedCategory.triangleOfSESδ]
+  dsimp only [DerivedCategory.triangleOfSESδ]
   rw [Functor.map_comp, Functor.map_comp]
   have hc : (shiftFunctor (DerivedCategory C) q).map
       (DerivedCategory.Q.map (CochainComplex.mappingCone.descShortComplex S)) ≫
