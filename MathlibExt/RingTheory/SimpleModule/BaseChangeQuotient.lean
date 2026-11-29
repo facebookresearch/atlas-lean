@@ -16,9 +16,10 @@ import Mathlib.RingTheory.Artinian.Module
 /-!
 # Simple modules over an extension of scalars are quotients of base changes
 
-For a field extension `K/k` and a `k`-algebra `A`, an `A`-module `W` with a commuting `K`-vector
-space structure is a module over `K ⊗[k] A`, with `(c ⊗ a) • w = c • a • w`: Mathlib's
-`TensorProduct.Algebra.module`, used here as a local instance.
+For a field extension `K/k`, or more generally a commutative `k`-algebra `K`, and a `k`-algebra
+`A`, an `A`-module `W` with a commuting `K`-module structure is a module over `K ⊗[k] A`, with
+`(c ⊗ a) • w = c • a • w`: Mathlib's `TensorProduct.Algebra.module`, used here as a local
+instance.
 
 * `IsSimpleModule.exists_baseChange_surjective`: for a simple `K ⊗[k] A`-module `W` and a nonzero
   `A`-submodule `V` of `W`, the map `K ⊗[k] V → W`, `c ⊗ v ↦ c • v`, is onto;
@@ -43,10 +44,11 @@ open scoped TensorProduct TensorProduct.BaseChange
 
 attribute [local instance] TensorProduct.Algebra.module
 
-/-- **A nonzero submodule of a simple module over an extension of scalars generates it.** Let `K/k`
-be a field extension, `A` a `k`-algebra, `W` an `A`-module with a commuting `K`-vector space
-structure, simple as a module over `K ⊗[k] A`, and `V` a nonzero `A`-submodule of `W`. Then the
-`K ⊗[k] A`-linear map `K ⊗[k] V → W`, `c ⊗ v ↦ c • v`, is onto. -/
+/-- **A nonzero submodule of a simple module over an extension of scalars generates it.** Let `k`
+be a commutative ring, `K` a commutative `k`-algebra (a field extension of `k`, for instance), `A`
+a `k`-algebra, `W` an `A`-module with a commuting `K`-module structure, simple as a module over
+`K ⊗[k] A`, and `V` a nonzero `A`-submodule of `W`. Then the `K ⊗[k] A`-linear map
+`K ⊗[k] V → W`, `c ⊗ v ↦ c • v`, is onto. -/
 theorem IsSimpleModule.exists_baseChange_surjective (k K : Type*) {A W : Type*} [CommRing k]
     [CommRing K] [Algebra k K] [Ring A] [Algebra k A] [AddCommGroup W] [Module k W] [Module K W]
     [Module A W] [IsScalarTower k K W] [IsScalarTower k A W] [SMulCommClass K A W]
