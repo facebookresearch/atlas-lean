@@ -114,6 +114,36 @@ example : ¬ SetShatters
   rw [h0] at h1
   exact (by decide : (0 : Fin 3) ≠ 1) h1
 
+-- The two Boolean labelings of a one-point domain realize both agreement patterns.
+example : graphDim (Set.univ : ConceptClass Unit Bool) = 1 := by
+  classical
+  apply le_antisymm
+  · refine graphDim_le_iff.mpr fun W _ => ?_
+    exact_mod_cast (show W.card ≤ 1 by simpa using Finset.card_le_univ W)
+  · have h := graphDim_le_iff.mp (le_refl (graphDim (Set.univ : ConceptClass Unit Bool)))
+      {()} ⟨fun _ => true, fun B _ =>
+        ⟨fun x => decide (x ∈ B), Set.mem_univ _, fun x _ => by simp⟩⟩
+    simpa using h
+
+-- Independently compute CSLib's binary VC dimension from the positive traces.
+example : vcDim (Set.univ : ConceptClass Unit Bool) = 1 := by
+  classical
+  have hs : SetShatters (Set.univ : ConceptClass Unit Bool) ↑({()} : Finset Unit) := by
+    intro B hB
+    refine ⟨fun x => decide (x ∈ B), Set.mem_univ _, Set.ext fun x => ?_⟩
+    simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_singleton_iff, decide_eq_true_eq]
+    exact ⟨And.left, fun hx => ⟨hx, hB hx⟩⟩
+  have h1 : (1 : ℕ) ∈ {n : ℕ | ∃ W : Finset Unit,
+      W.card = n ∧ SetShatters (Set.univ : ConceptClass Unit Bool) ↑W} :=
+    ⟨{()}, Finset.card_singleton (), hs⟩
+  have hbound (W : Finset Unit) : W.card ≤ 1 := by simpa using Finset.card_le_univ W
+  have hfin : HasFiniteVCDim (Set.univ : ConceptClass Unit Bool) :=
+    hasFiniteVCDim_iff.mpr ⟨1, fun W _ => hbound W⟩
+  unfold vcDim
+  refine le_antisymm (csSup_le ⟨1, h1⟩ ?_) (le_csSup hfin h1)
+  rintro _ ⟨W, rfl, _⟩
+  exact hbound W
+
 -- A client can convert to the canonical VC dimension for Boolean labels.
 example : graphDim (Set.univ : ConceptClass Unit Bool) =
     (vcDim (Set.univ : ConceptClass Unit Bool) : ℕ∞) :=
