@@ -55,8 +55,9 @@ example : ∀ x : M, (6 : ℤ) • x = 0 := by
   intro x
   apply ULift.ext
   change (6 : ℤ) • x.down = (0 : ZMod 6)
-  simpa only [natCast_zsmul] using
-    (ZModModule.char_nsmul_eq_zero 6 (x.down : ZMod 6))
+  simp only [zsmul_eq_mul]
+  have h6 : ((6 : ℤ) : ZMod 6) = 0 := by decide
+  rw [h6, zero_mul]
 
 example : ∃ (Q : FGModuleCat.{1} ℤ) (f : Q ⟶ N),
     Module.Free ℤ Q ∧ ∃ x : Q, f.hom.hom x = oneM := by
