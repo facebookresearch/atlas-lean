@@ -9,3 +9,4 @@
 - [The unit geodesic flow of Euclidean space is the straight-line flow](is-unit-geodesic-flow-vector-space-iff.md)
 
 - [A three-manifold without conjugate points and without a nonpositively curved metric](no-conjugate-points-no-nonpositively-curved-metric.md)
+- [Maximal geodesics and smooth dependence on initial data](maximal-geodesic-from-initial-data.md)

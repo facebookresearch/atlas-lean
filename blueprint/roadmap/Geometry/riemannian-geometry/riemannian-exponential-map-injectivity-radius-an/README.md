@@ -6,3 +6,5 @@
 - [Injectivity Radius](injectivity-radius.md)
 - [Injectivity Domain](injectivity-domain.md)
 - [Zero mem injectivity Domain](zero-mem-injectivity-domain.md)
+- [Normal coordinates at a point](normal-coordinates/README.md)
+- [Radial minimisation in a normal ball](radial-minimisation/README.md)
