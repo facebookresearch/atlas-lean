@@ -28,7 +28,7 @@ example {K : Type*} [Field K] {B : IntermediateField K (AlgebraicClosure K)}
 
 /-- With `A` finite as well, the theorem gives `[A ⊔ B : F] = [A : F] [B : F]`. -/
 example {F E : Type*} [Field F] [Field E] [Algebra F E] {A B : IntermediateField F E}
-    [IsGalois F A] [FiniteDimensional F B] (h : A ⊓ B = ⊥) :
+    [IsGalois F A] [FiniteDimensional F A] [FiniteDimensional F B] (h : A ⊓ B = ⊥) :
     Module.finrank F (A ⊔ B : IntermediateField F E) =
       Module.finrank F A * Module.finrank F B :=
   (LinearDisjoint.of_inf_eq_bot_of_isGalois h).finrank_sup
