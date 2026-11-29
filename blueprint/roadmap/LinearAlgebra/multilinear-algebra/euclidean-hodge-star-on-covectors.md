@@ -1,9 +1,11 @@
 # The Euclidean Hodge star in an oriented orthonormal coframe
 
 Let $E=\mathbb R^n$ have its standard metric and orientation. Apply the algebraic Hodge star to $M=E^*$, with the **dual** Euclidean metric. If $\theta^1,\ldots,\theta^n$ is a positively oriented orthonormal coframe, take $v:\bigwedge^n E^*\to\mathbb R$ to send $\omega=\theta^1\wedge\cdots\wedge\theta^n$ to $1$. For an increasing $k$-subset $I$ of $\{1,\ldots,n\}$, write $\theta^I$ for its ordered wedge and $I^c$ for its increasing complement. Then
+
 $$
 \star\theta^I=\varepsilon_I\theta^{I^c},\qquad \varepsilon_I=\operatorname{sgn}(I,I^c),
 $$
+
 where the sign belongs to the permutation listing $I$ first and $I^c$ second. Consequently $\star 1=\omega$, $\star\omega=1$, and for all $\alpha,\beta\in\bigwedge^k E^*$ one has $\alpha\wedge\star\beta=\langle\alpha,\beta\rangle_k\,\omega$.
 
 ## Proof
