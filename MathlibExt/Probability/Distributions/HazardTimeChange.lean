@@ -70,7 +70,7 @@ def hazardTime (h : ℝ → ℝ) (τ e : ℝ) : ℝ≥0∞ :=
 
 variable {h : ℝ → ℝ}
 
-/-- A locally integrable function on `ℝ` is interval integrable on every interval. -/
+/- A locally integrable function on `ℝ` is interval integrable on every interval. -/
 theorem _root_.MeasureTheory.LocallyIntegrable.intervalIntegrable {E : Type*}
     [NormedAddCommGroup E] {μ : Measure ℝ} {f : ℝ → E} (hf : LocallyIntegrable f μ) (a b : ℝ) :
     IntervalIntegrable f μ a b :=

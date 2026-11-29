@@ -10,7 +10,7 @@ module
 
 public import MathlibExt.Probability.Process.HazardMarkedPointProcess
 public import Domains.Biology.PopulationGenetics.Coalescent.BetaCoalescent
-public import Domains.Biology.PopulationGenetics.Coalescent.LambdaSFS
+import Domains.Biology.PopulationGenetics.Coalescent.LambdaSFS
 
 /-!
 # The heterochronous Λ-coalescent likelihood with variable effective population size
