@@ -132,8 +132,8 @@ example : law (linearFractional (1 / 2) (3 / 5)).toMeasure 1 {3} = ENNReal.ofRea
   rw [law_linearFractional (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
   norm_num [cppTail]
 
-/-- Geometric offspring numbers (`r = 1`) are the integer skeleton of a Yule process: the death
-rate `(1 - r) (log p - log r) / (p - r)` is `0`. -/
+/-- For geometric offspring numbers (`r = 1`) the death rate `(1 - r) (log p - log r) / (p - r)` is
+`0`: `Z_n` has the law at time `n` of a Yule process started from one individual. -/
 example (n k : ℕ) : (law (linearFractional (1 / 2) 1).toMeasure n).real {k} =
     LinearBirthDeath.prob ((1 - 1 / 2) * (Real.log (1 / 2) - Real.log 1) / (1 / 2 - 1)) 0 n k := by
   rw [law_linearFractional_real_eq_prob (by norm_num) (by norm_num) one_pos le_rfl (by norm_num)]
