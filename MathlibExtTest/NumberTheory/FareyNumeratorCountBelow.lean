@@ -29,3 +29,8 @@ private theorem formula_five_two_two :
 example : (fareyNumeratorCountBelow 5 2 (1 / 2) : ℚ) = 1 :=
   (fareyNumeratorCountBelow_inv_formula 2 5 2 (by decide) (by decide) (by decide) (by decide)).trans
     formula_five_two_two
+
+-- The denominator 2 is coprime to 1, so a weak cutoff would give 4 instead of 3.
+example : (fareyNumeratorCountBelow 5 1 (1 / 2) : ℚ) = 3 :=
+  (fareyNumeratorCountBelow_inv_formula 1 5 2 (by decide) (by decide) (by decide) (by decide)).trans
+    (by decide +kernel)
