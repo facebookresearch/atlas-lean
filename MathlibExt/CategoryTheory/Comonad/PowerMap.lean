@@ -84,6 +84,7 @@ theorem powerMap_comp (φ : G ⟶ H) (ψ : H ⟶ J) (n : ℕ) :
   | succ n ih =>
     apply NatTrans.ext
     funext X
+    rw [NatTrans.comp_app]
     rw [powerMap_succ_app, powerMap_succ_app, powerMap_succ_app, ih]
     change (comonadPow G n).map (φ.app X ≫ ψ.app X) ≫
         ((powerMap φ n).app (J.obj X) ≫ (powerMap ψ n).app (J.obj X)) =
@@ -136,6 +137,7 @@ theorem powerMap_epsilonAtPos (φ : G ⟶ H) (n : ℕ) (i : Fin (n + 1)) (X : C)
       rw [powerMap_succ_app, Category.assoc,
         ← (powerMap φ (n + 1)).naturality (H.ε.app X), ← Category.assoc,
         ← (comonadPow G (n + 1)).map_comp, φ.app_ε X]
+      rfl
     · change (powerMap φ (n + 2)).app X ≫ epsilonAtPos H n j (H.obj X) =
         epsilonAtPos G n j (G.obj X) ≫ (powerMap φ (n + 1)).app X
       calc
@@ -169,6 +171,7 @@ theorem powerMap_deltaAtPos (φ : G ⟶ H) (n : ℕ) (i : Fin n) (X : C) :
         ← (powerMap φ n).naturality (H.δ.app X), ← Category.assoc,
         ← (comonadPow G n).map_comp, φ.app_δ X, powerMap_succ_succ_app]
       rw [(comonadPow G n).map_comp, Category.assoc]
+      rfl
     · change (powerMap φ (n + 1)).app X ≫ deltaAtPos H n j (H.obj X) =
         deltaAtPos G n j (G.obj X) ≫ (powerMap φ (n + 2)).app X
       calc
@@ -185,7 +188,9 @@ theorem powerMap_deltaAtPos (φ : G ⟶ H) (n : ℕ) (i : Fin n) (X : C) :
             (powerMap φ (n + 1)).app (H.obj X) :=
           congrArg (fun f => f ≫ (powerMap φ (n + 1)).app (H.obj X))
             (deltaAtPos_naturality G n j (φ.app X))
-        _ = _ := by rw [powerMap_succ_app, Category.assoc]
+        _ = _ := (Category.assoc _ _ _).trans
+          (congrArg (fun f => deltaAtPos G n j (G.obj X) ≫ f)
+            (powerMap_succ_app φ (n + 1) X).symm)
 
 /-- The actual reversed counit indexing of the bar is preserved. -/
 @[reassoc]
