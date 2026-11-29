@@ -155,9 +155,8 @@ theorem fieldDerivedSectionsInvariantsIso_resolution_formula (q : ℕ)
     let c := I'.isoRightDerivedObj G q
     let τ : K₀ ⟶ K₁ :=
       (NatTrans.mapHomologicalComplex α.hom (ComplexShape.up ℕ)).app I.cocomplex
-    (e.hom.app Q : (P.rightDerived q).obj Q ⟶ (G.rightDerived q).obj (T.obj Q)) =
-      (a.hom ≫ H.map τ ≫ b.hom ≫ c.inv :
-        (P.rightDerived q).obj Q ⟶ (G.rightDerived q).obj (T.obj Q)) := by
+    (e.hom.app Q) =
+      (a.hom ≫ H.map τ ≫ b.hom ≫ c.inv) := by
   intro C D A T G P hTAdd hTInject hTHomology hPAdd hGAdd α H I' K₀ K₁ K₂ e a b c τ
   letI : T.Additive := hTAdd
   letI : T.PreservesInjectiveObjects := hTInject
@@ -189,10 +188,8 @@ theorem fieldDerivedSectionsInvariantsIso_toRightDerivedZero
     let e :=
       Functor.rightDerivedPrecompIsoOfIso
         (C := C) (D := D) (A := A) (P := P) T G α 0
-    (P.toRightDerivedZero.app Q ≫ e.hom.app Q :
-        P.obj Q ⟶ (G.rightDerived 0).obj (T.obj Q)) =
-      (α.hom.app Q ≫ G.toRightDerivedZero.app (T.obj Q) :
-        P.obj Q ⟶ (G.rightDerived 0).obj (T.obj Q)) := by
+    (P.toRightDerivedZero.app Q ≫ e.hom.app Q) =
+      (α.hom.app Q ≫ G.toRightDerivedZero.app (T.obj Q)) := by
   intro C D A T G P hTAdd hTInject hTHomology hPAdd hGAdd α e
   letI : T.Additive := hTAdd
   letI : T.PreservesInjectiveObjects := hTInject
@@ -231,7 +228,7 @@ theorem fieldDerivedSectionsInvariantsIso_zero
   let α : P ≅ T ⋙ G := fieldGlobalSectionsInvariantsIso.{u, w} k Ω
   have h := Functor.rightDerivedPrecompIsoOfIso_zeroIsoSelf
     (C := C) (D := D) (A := A) (P := P) T G α Q
-  simpa only [fieldDerivedSectionsInvariantsIso] using h
+  exact h
 
 /-- Section and invariant resolution cohomology comparison.
 
@@ -280,10 +277,9 @@ theorem fieldDerivedSectionsInvariantsResolutionIso_naturality (q : ℕ)
     let eJ :=
       Functor.rightDerivedPrecompHomologyIsoOfIso
         (C := C) (D := D) (A := A) (P := P) T G α q J
-    (H.map ((P.mapHomologicalComplex (ComplexShape.up ℕ)).map φ.hom) ≫ eJ.hom :
-        H.obj K₀ ⟶ H.obj K₁') =
+    (H.map ((P.mapHomologicalComplex (ComplexShape.up ℕ)).map φ.hom) ≫ eJ.hom) =
       (eI.hom ≫ H.map ((G.mapHomologicalComplex (ComplexShape.up ℕ)).map
-        (T.mapInjectiveResolutionHom φ).hom) : H.obj K₀ ⟶ H.obj K₁') := by
+        (T.mapInjectiveResolutionHom φ).hom)) := by
   intro C D A T G P hTAdd hTInject hTHomology hPAdd hGAdd α H I' J' K₀ K₀' K₁ K₁' eI eJ
   letI : T.Additive := hTAdd
   letI : T.PreservesInjectiveObjects := hTInject
@@ -331,8 +327,8 @@ theorem fieldDerivedSectionsInvariantsResolutionIso_comparison (q : ℕ)
         (C := C) (D := D) (A := A) (P := P) T G α q J
     let a := InjectiveResolution.cohomologyComparisonIso I J P q
     let b := InjectiveResolution.cohomologyComparisonIso I' J' G q
-    (a.hom ≫ eJ.hom : H.obj K₀ ⟶ H.obj K₁') =
-      (eI.hom ≫ b.hom : H.obj K₀ ⟶ H.obj K₁') := by
+    (a.hom ≫ eJ.hom) =
+      (eI.hom ≫ b.hom) := by
   intro C D A T G P hTAdd hTInject hTHomology hPAdd hGAdd α H I' J' K₀ K₀' K₁ K₁' eI eJ a b
   letI : T.Additive := hTAdd
   letI : T.PreservesInjectiveObjects := hTInject
@@ -376,9 +372,8 @@ theorem fieldDerivedSectionsInvariantsIso_resolution_iso (q : ℕ)
       Functor.rightDerivedPrecompHomologyIsoOfIso
         (C := C) (D := D) (A := A) (P := P) T G α q I
     let c := I'.isoRightDerivedObj G q
-    (e.hom.app Q : (P.rightDerived q).obj Q ⟶ (G.rightDerived q).obj (T.obj Q)) =
-      (a.hom ≫ b.hom ≫ c.inv :
-        (P.rightDerived q).obj Q ⟶ (G.rightDerived q).obj (T.obj Q)) := by
+    (e.hom.app Q) =
+      (a.hom ≫ b.hom ≫ c.inv) := by
   intro C D A T G P hTAdd hTInject hTHomology hPAdd hGAdd α H I' K₀ K₂ e a b c
   letI : T.Additive := hTAdd
   letI : T.PreservesInjectiveObjects := hTInject
@@ -725,9 +720,8 @@ and invariant cohomology coordinates. -/
       Functor.rightDerivedPrecompHomologyIsoOfIso
         (C := C) (D := D) (A := A) (P := P) T G α q I
     let c := I'.isoRightDerivedObj G q
-    (e.hom.app Q : (P.rightDerived q).obj Q ⟶ (G.rightDerived q).obj (T.obj Q)) =
-      (a.hom ≫ b.hom ≫ c.inv :
-        (P.rightDerived q).obj Q ⟶ (G.rightDerived q).obj (T.obj Q))
+    (e.hom.app Q) =
+      (a.hom ≫ b.hom ≫ c.inv)
 /-- Derived section law retains every resolution map square.
 
 Every resolution morphism commutes with the section-to-invariant cohomology comparison. -/
@@ -763,10 +757,9 @@ Every resolution morphism commutes with the section-to-invariant cohomology comp
     let eJ :=
       Functor.rightDerivedPrecompHomologyIsoOfIso
         (C := C) (D := D) (A := A) (P := P) T G α q J
-    (H.map ((P.mapHomologicalComplex (ComplexShape.up ℕ)).map φ.hom) ≫ eJ.hom :
-        H.obj K₀ ⟶ H.obj K₁') =
+    (H.map ((P.mapHomologicalComplex (ComplexShape.up ℕ)).map φ.hom) ≫ eJ.hom) =
       (eI.hom ≫ H.map ((G.mapHomologicalComplex (ComplexShape.up ℕ)).map
-        (T.mapInjectiveResolutionHom φ).hom) : H.obj K₀ ⟶ H.obj K₁')
+        (T.mapInjectiveResolutionHom φ).hom))
 /-- Derived section law retains every resolution choice square.
 
 The comparison commutes with the canonical cohomology isomorphisms of any pair of resolutions. -/
@@ -803,8 +796,8 @@ The comparison commutes with the canonical cohomology isomorphisms of any pair o
         (C := C) (D := D) (A := A) (P := P) T G α q J
     let a := InjectiveResolution.cohomologyComparisonIso I J P q
     let b := InjectiveResolution.cohomologyComparisonIso I' J' G q
-    (a.hom ≫ eJ.hom : H.obj K₀ ⟶ H.obj K₁') =
-      (eI.hom ≫ b.hom : H.obj K₀ ⟶ H.obj K₁')
+    (a.hom ≫ eJ.hom) =
+      (eI.hom ≫ b.hom)
 /-- Derived section law fixes the zero degree identification.
 
 The zeroth derived comparison agrees with the underived section-invariant coordinate through
