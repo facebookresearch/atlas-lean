@@ -36,7 +36,7 @@ example (k : Type u) [Field k] (X : Scheme.{u}) (f : X ⟶ Spec (.of k)) [Smooth
     connectedComponent x = irreducibleComponent x :=
   connectedComponent_eq_irreducibleComponent_of_smooth f x
 
-/-- Over a smooth scheme, two irreducible components through a point coincide. -/
+/-- In a scheme smooth over a field, two irreducible components through a point coincide. -/
 example (k : Type u) [Field k] (X : Scheme.{u}) (f : X ⟶ Spec (.of k)) [Smooth f] (Z Z' : Set X)
     (hZ : Z ∈ irreducibleComponents X) (hZ' : Z' ∈ irreducibleComponents X) (x : X) (hx : x ∈ Z)
     (hx' : x ∈ Z') : Z = Z' :=
