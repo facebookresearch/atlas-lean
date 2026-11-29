@@ -15,11 +15,12 @@ public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 /-!
 # Locality-sensitive hash families
 
-A probability mass function on hashes into a finite type is locality-sensitive when its
-collision probabilities have a lower bound on all pairs at distance at most `d₁` and an
-upper bound on all pairs at distance at least `d₂`, with `d₁ < d₂`. Both thresholds are
-inclusive; the definition imposes no bound between them. The input type need not be finite,
-and the distance is a supplied real-valued function, without metric axioms.
+A probability measure on seeds for hashes into a finite type is locality-sensitive when all
+collision events are measurable, and their probabilities have a lower bound on pairs at
+distance at most `d₁` and an upper bound on pairs at distance at least `d₂`, with `d₁ < d₂`.
+Both thresholds are inclusive; the definition imposes no probability bound between them.
+The seed law need not be discrete and the input type need not be finite. The distance is a
+supplied real-valued function, without metric axioms.
 
 On the nonempty subsets of a finite linearly ordered universe, the hash obtained from a
 uniform permutation is sensitive for Jaccard distance with bounds `1 - d₁` and `1 - d₂`
@@ -42,20 +43,36 @@ namespace Cslib.Algorithms.Lean.LocalitySensitiveHashing
 open Finset MeasureTheory ProbabilityTheory
 open Cslib.Bioinformatics.Sketching.MinHash (minHash uniformOn_minHash_collision)
 
-variable {X Y : Type*}
+variable {Ω X Y : Type*}
 
-/-- **Locality-sensitive hash family.** For a real-valued distance function `d` on `X` and a
-probability mass function `H` on hashes `X → Y` into a finite type `Y`, sensitivity requires
-`d₁ < d₂`. For every pair `x, y`, if `d x y ≤ d₁` the mass of the collision event
-`{h | h x = h y}` is at least `p₁`, and if `d₂ ≤ d x y` it is at most `p₂`. The event mass
-is read as a real number. No bound is required in the open gap, and no metric axioms or
-additional restrictions on the parameters are imposed. If `X` is empty only `d₁ < d₂` remains.
+/-- **Locality-sensitive hash family.** Let `d` be a real-valued distance function on `X`,
+`μ` a probability measure on a measurable seed space `Ω`, and `h : Ω → X → Y` a family of
+hashes into a finite type `Y`. Sensitivity requires `d₁ < d₂` and the measurability of every
+collision event `{ω | h ω x = h ω y}`. Its `μ`-probability, read as a real number, must be
+at least `p₁` if `d x y ≤ d₁` and at most `p₂` if `d₂ ≤ d x y`. No bound is required in the
+open gap. No metric axioms, discreteness of the seed law, or other parameter restrictions
+are imposed. If `X` is empty only `d₁ < d₂` remains.
 This is the hash-collision case of Leskovec, Rajaraman and Ullman, §3.6.1. -/
-def IsLocalitySensitive [Finite Y]
-    (d : X → X → ℝ) (H : PMF (X → Y)) (d₁ d₂ p₁ p₂ : ℝ) : Prop :=
+def IsLocalitySensitive [MeasurableSpace Ω] [Finite Y]
+    (d : X → X → ℝ) (μ : Measure Ω) [IsProbabilityMeasure μ] (h : Ω → X → Y)
+    (d₁ d₂ p₁ p₂ : ℝ) : Prop :=
   d₁ < d₂ ∧ ∀ x y,
-    let p := (H.toOuterMeasure {h | h x = h y}).toReal
-    (d x y ≤ d₁ → p₁ ≤ p) ∧ (d₂ ≤ d x y → p ≤ p₂)
+    let s := {ω | h ω x = h ω y}
+    MeasurableSet s ∧ (d x y ≤ d₁ → p₁ ≤ (μ s).toReal) ∧ (d₂ ≤ d x y → (μ s).toReal ≤ p₂)
+
+/-- **Separate criteria for locality sensitivity.** For a probability measure `μ` on a
+measurable seed space and hashes `h` into a finite type, with real-valued distance `d`,
+sensitivity is equivalent to the strict order of the cutoffs, measurability of all
+collision events, and the two real-valued probability bounds tested separately on near
+and far pairs, including the cutoff distances. -/
+theorem isLocalitySensitive_iff [MeasurableSpace Ω] [Finite Y]
+    (d : X → X → ℝ) (μ : Measure Ω) [IsProbabilityMeasure μ] (h : Ω → X → Y)
+    (d₁ d₂ p₁ p₂ : ℝ) :
+    IsLocalitySensitive d μ h d₁ d₂ p₁ p₂ ↔ d₁ < d₂ ∧
+      (∀ x y, MeasurableSet {ω | h ω x = h ω y}) ∧
+      (∀ x y, d x y ≤ d₁ → p₁ ≤ (μ {ω | h ω x = h ω y}).toReal) ∧
+      (∀ x y, d₂ ≤ d x y → (μ {ω | h ω x = h ω y}).toReal ≤ p₂) := by
+  simp only [IsLocalitySensitive, forall_and]
 
 private theorem collision_mass_eq_map_apply [DecidableEq Y] (H : PMF (X → Y)) (x y : X) :
     H.toOuterMeasure {h | h x = h y} = (H.map fun h => decide (h x = h y)) true := by
@@ -65,46 +82,48 @@ private theorem collision_mass_eq_map_apply [DecidableEq Y] (H : PMF (X → Y)) 
       {h | h x = h y} := by ext h; simp
   rw [he]
 
-/-- **Sensitivity via the Boolean collision law.** For hashes into a finite type with
-decidable equality, the near and far bounds can be tested separately on the mass at `true`
-in the pushforward of `H` by the collision indicator, together with `d₁ < d₂`. -/
-theorem isLocalitySensitive_iff [Finite Y] [DecidableEq Y]
+/-- **Locality sensitivity for a probability mass function.** For a PMF `H` on hash
+functions into a finite type with decidable equality, give the functions the discrete
+measurable structure and use the sampled function itself as the hash. Every collision
+event is then measurable. For the supplied real-valued distance, sensitivity is equivalent
+to `d₁ < d₂` and the inclusive near and far bounds on the real mass at `true` in the
+pushforward of `H` by the collision indicator. -/
+theorem isLocalitySensitive_pmf_iff [Finite Y] [DecidableEq Y]
     (d : X → X → ℝ) (H : PMF (X → Y)) (d₁ d₂ p₁ p₂ : ℝ) :
-    IsLocalitySensitive d H d₁ d₂ p₁ p₂ ↔ d₁ < d₂ ∧
+    (letI : MeasurableSpace (X → Y) := ⊤
+     IsLocalitySensitive d H.toMeasure id d₁ d₂ p₁ p₂) ↔ d₁ < d₂ ∧
       (∀ x y, d x y ≤ d₁ → p₁ ≤ ((H.map fun h => decide (h x = h y)) true).toReal) ∧
       (∀ x y, d₂ ≤ d x y → ((H.map fun h => decide (h x = h y)) true).toReal ≤ p₂) := by
-  simp only [IsLocalitySensitive, collision_mass_eq_map_apply, forall_and]
+  let _ : MeasurableSpace (X → Y) := ⊤
+  let _ : MeasurableSingletonClass (X → Y) := ⟨fun _ => MeasurableSpace.measurableSet_top⟩
+  change IsLocalitySensitive d H.toMeasure id d₁ d₂ p₁ p₂ ↔ _
+  have hc (x y : X) :
+      H.toMeasure {h | h x = h y} = (H.map fun h => decide (h x = h y)) true := by
+    rw [PMF.toMeasure_apply_eq_toOuterMeasure, collision_mass_eq_map_apply]
+  simp only [isLocalitySensitive_iff, id_eq, MeasurableSpace.measurableSet_top, forall_true_iff,
+    true_and, hc]
 
 /-- **MinHash is locality-sensitive for Jaccard distance.** On the nonempty subsets of a
 finite linearly ordered universe `U`, draw a permutation uniformly and hash each subset
 by the minimum of its permuted image, represented in `WithTop U`. For Jaccard distance
 `1 - |A ∩ B| / |A ∪ B|` and `0 ≤ d₁ < d₂ ≤ 1`, this law is
 `(d₁, d₂, 1 - d₁, 1 - d₂)`-sensitive. The union is nonempty, so the denominator is never
-zero. The PMF is the pushforward of the uniform law on the permutations with the discrete
-measurable structure; no probability assumption on the input subsets is needed.
+zero. The permutation seed space has the discrete measurable structure; no probability
+assumption on the input subsets is needed.
 This is the example in Leskovec, Rajaraman and Ullman, §3.6.2. -/
 theorem isLocalitySensitive_minHash {U : Type*} [Finite U] [LinearOrder U] {d₁ d₂ : ℝ}
     (_h₁ : 0 ≤ d₁) (h₁₂ : d₁ < d₂) (_h₂ : d₂ ≤ 1) :
     letI : MeasurableSpace (Equiv.Perm U) := ⊤
-    letI : MeasurableSingletonClass (Equiv.Perm U) := ⟨fun _ => MeasurableSpace.measurableSet_top⟩
     IsLocalitySensitive (X := {A : Finset U // A.Nonempty})
       (fun A B => 1 - ((A.val ∩ B.val).card : ℝ) / (A.val ∪ B.val).card)
-      ((uniformOn (Set.univ : Set (Equiv.Perm U))).toPMF.map fun π A => minHash π A.val)
+      (uniformOn (Set.univ : Set (Equiv.Perm U))) (fun π A => minHash π A.val)
       d₁ d₂ (1 - d₁) (1 - d₂) := by
   let _ : MeasurableSpace (Equiv.Perm U) := ⊤
   let _ : MeasurableSingletonClass (Equiv.Perm U) := ⟨fun _ => MeasurableSpace.measurableSet_top⟩
-  let μ := uniformOn (Set.univ : Set (Equiv.Perm U))
-  have hcoll (A B : {A : Finset U // A.Nonempty}) :
-      ((μ.toPMF.map fun π (C : {C : Finset U // C.Nonempty}) => minHash π C.val).toOuterMeasure
-        {h | h A = h B}).toReal = ((A.val ∩ B.val).card : ℝ) / (A.val ∪ B.val).card := by
-    rw [PMF.toOuterMeasure_map_apply, ← PMF.toMeasure_apply_eq_toOuterMeasure,
-      Measure.toPMF_toMeasure]
-    change (uniformOn Set.univ {π : Equiv.Perm U | minHash π A.val = minHash π B.val}).toReal = _
-    rw [uniformOn_minHash_collision A.val B.val (A.property.mono subset_union_left)]
-    simp
-  refine ⟨h₁₂, fun A B => ?_⟩
+  refine ⟨h₁₂, fun A B => ⟨MeasurableSpace.measurableSet_top, ?_⟩⟩
   dsimp only
-  rw [hcoll]
+  rw [uniformOn_minHash_collision A.val B.val (A.property.mono subset_union_left)]
+  simp only [ENNReal.toReal_div, ENNReal.toReal_natCast]
   exact ⟨fun h => by linarith only [h], fun h => by linarith only [h]⟩
 
 end Cslib.Algorithms.Lean.LocalitySensitiveHashing
