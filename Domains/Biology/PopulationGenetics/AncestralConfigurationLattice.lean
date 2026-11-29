@@ -75,7 +75,8 @@ list.
   the relationship between gene trees and species trees", Discrete Appl. Math. 343 (2024) 65–81;
   numbering as in arXiv:2111.10456v3, Section 2, Proposition 1, Proposition 2 and Theorem 3.
 * F. Disanto and N. A. Rosenberg, "Enumeration of ancestral configurations for matching gene trees
-  and species trees", J. Comput. Biol. 24 (2017) 831–850.
+  and species trees", J. Comput. Biol. 24 (2017) 831–850; Section 2.3.1 (no configuration at a
+  leaf), as in arXiv:1610.07549v1.
 * J. H. Degnan and L. A. Salter, "Gene tree distributions under the coalescent process",
   Evolution 59 (2005) 24–37.
 * M. Steel, *Phylogeny: Discrete and Random Processes in Evolution*, SIAM, 2016, p. 45 (labeled
@@ -147,8 +148,8 @@ noncomputable def rootConfig {t : PlaneTree α} (R : Realization t) : Finset (Li
 the common labeled topology of a species tree $S$ and a gene tree $G$. This is the set of root
 configurations of all realizations of $G$ in $S$. When the root of $t$ is internal (at least two
 leaves), it is the set $C(S)$ of root ancestral configurations of $(G, S)$. For a single leaf it is
-$\{\emptyset\}$, one empty configuration, whereas the literature counts no configuration at a
-leaf. -/
+$\{\emptyset\}$, one empty configuration, whereas Disanto and Rosenberg count no configuration at
+a leaf (Section 2.3.1). -/
 noncomputable def rootConfigs (t : PlaneTree α) : Set (Finset (List Bool)) :=
   Set.range (rootConfig (t := t))
 

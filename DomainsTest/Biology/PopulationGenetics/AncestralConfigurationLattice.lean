@@ -123,7 +123,7 @@ example : (⊥ : RootConfig cherry) = ⊤ := by
   exact RootConfig.ext (hbot.trans (htop.trans (by decide)).symm)
 
 /-- Boundary case: for a single leaf the construction gives one root configuration, the empty one
-(`{∅}`, not the empty set of configurations that the literature uses at a leaf). -/
+(`{∅}`, not the empty set of configurations that Disanto and Rosenberg use at a leaf). -/
 example : rootConfigs (PlaneTree.leaf (0 : Fin 1)) = {∅} := by
   ext c
   rw [mem_rootConfigs_iff, Set.mem_singleton_iff]
