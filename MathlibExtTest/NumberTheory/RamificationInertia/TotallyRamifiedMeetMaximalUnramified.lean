@@ -20,7 +20,7 @@ unramified one.
 open IsLocalRing IntermediateField
 
 variable {A K Ω : Type*} [CommRing A] [IsDomain A] [IsDiscreteValuationRing A]
-  [IsAdicComplete (maximalIdeal A) A] [Field K] [Field Ω] [Algebra A K] [IsFractionRing A K]
+  [Field K] [Field Ω] [Algebra A K] [IsFractionRing A K]
   [Algebra K Ω] [Algebra A Ω] [IsScalarTower A K Ω]
 
 /-- An element of a totally ramified `L` in the maximal unramified subextension lies in `K`. -/
