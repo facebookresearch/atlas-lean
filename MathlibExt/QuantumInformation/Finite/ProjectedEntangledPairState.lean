@@ -38,8 +38,8 @@ namespace MathlibExt.QuantumInformation.Finite
 variable {h w d D : ℕ}
 
 /-- **Projected entangled pair state.** On a patch with `h + 1` rows and `w + 1` columns,
-use one tensor `A` at every site, with positive physical dimension `d` and positive virtual
-dimension `D`. Its arguments are the physical, left, up, right and down indices in that order.
+use one tensor `A` at every site, with natural-number physical dimension `d` and virtual dimension
+`D`. Its arguments are the physical, left, up, right and down indices in that order.
 In each row the horizontal bond labels are indexed by the column of their left endpoint;
 in each column the vertical labels are indexed by the row of their upper endpoint.
 
@@ -49,16 +49,18 @@ one-site patch). The vector can be chosen separately for each patch size.
 For each physical assignment, sum the product of the site entries over all internal and boundary
 labels, multiplying each summand by the corresponding computational-basis coefficient of `b`
 without conjugating it. The resulting coefficients give the physical tensor in the product basis.
-When `d = 1` there is just one coefficient. No normalization or nonvanishing is required.
+When `d = 1` there is just one coefficient. If `d = 0`, there are no physical assignments;
+if `D = 0`, there are no boundary assignments. In either case the result is zero.
+No normalization or nonvanishing is required.
 
 Source: Scarpa et al., Phys. Rev. Lett. 125, 210504 (2020), Fig. 1 and the review of the PEPS
 formalism immediately before the tiling problem. -/
-noncomputable def projectedEntangledPairState [NeZero d] [NeZero D]
+noncomputable def projectedEntangledPairState
     (A : Fin d → Fin D → Fin D → Fin D → Fin D → ℂ)
     (b : ⨂[ℂ] _ : Fin (h + 1) ⊕ Fin (w + 1) ⊕ Fin (h + 1) ⊕ Fin (w + 1), Fin D → ℂ) :
     ⨂[ℂ] _ : Fin (h + 1) × Fin (w + 1), Fin d → ℂ :=
   (Basis.piTensorProduct fun _ ↦ Pi.basisFun ℂ (Fin d)).equivFun.symm fun i ↦
-    ∑ a, (Basis.piTensorProduct fun _ ↦ Pi.basisFun ℂ (Fin D)).equivFun b a *
+    ∑ a, (Basis.piTensorProduct fun _ ↦ Pi.basisFun ℂ (Fin D)).repr b a *
       ∑ x : Fin (h + 1) × Fin w → Fin D, ∑ y : Fin h × Fin (w + 1) → Fin D,
         ∏ p : Fin (h + 1) × Fin (w + 1), A (i p)
           (Fin.cons (α := fun _ ↦ Fin D) (a (.inl p.1)) (fun j ↦ x (p.1, j)) p.2)
@@ -71,13 +73,12 @@ bases, a coefficient is a sum over the boundary labeling `a`, weighted by the co
 boundary coefficient, of the contraction over horizontal labels `x` and vertical labels `y`.
 Prepending the incident boundary label gives the left or up legs, and appending it gives
 the right or down legs. -/
-theorem projectedEntangledPairState_equivFun [NeZero d] [NeZero D]
+theorem repr_projectedEntangledPairState
     (A : Fin d → Fin D → Fin D → Fin D → Fin D → ℂ)
     (b : ⨂[ℂ] _ : Fin (h + 1) ⊕ Fin (w + 1) ⊕ Fin (h + 1) ⊕ Fin (w + 1), Fin D → ℂ)
     (i : Fin (h + 1) × Fin (w + 1) → Fin d) :
-    (Basis.piTensorProduct fun _ ↦ Pi.basisFun ℂ (Fin d)).equivFun
-        (projectedEntangledPairState A b) i =
-      ∑ a, (Basis.piTensorProduct fun _ ↦ Pi.basisFun ℂ (Fin D)).equivFun b a *
+    (Basis.piTensorProduct fun _ ↦ Pi.basisFun ℂ (Fin d)).repr (projectedEntangledPairState A b) i =
+      ∑ a, (Basis.piTensorProduct fun _ ↦ Pi.basisFun ℂ (Fin D)).repr b a *
         ∑ x : Fin (h + 1) × Fin w → Fin D, ∑ y : Fin h × Fin (w + 1) → Fin D,
           ∏ p : Fin (h + 1) × Fin (w + 1), A (i p)
             (Fin.cons (α := fun _ ↦ Fin D) (a (.inl p.1)) (fun j ↦ x (p.1, j)) p.2)
@@ -85,6 +86,7 @@ theorem projectedEntangledPairState_equivFun [NeZero d] [NeZero D]
             (Fin.snoc (α := fun _ ↦ Fin D) (fun j ↦ x (p.1, j)) (a (.inr (.inr (.inl p.1)))) p.2)
             (Fin.snoc (α := fun _ ↦ Fin D) (fun j ↦ y (j, p.2))
               (a (.inr (.inr (.inr p.2)))) p.1) := by
+  rw [← Basis.equivFun_apply]
   simp only [projectedEntangledPairState, LinearEquiv.apply_symm_apply]
 
 end MathlibExt.QuantumInformation.Finite
