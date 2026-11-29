@@ -125,9 +125,9 @@ example {K : Type*} [NontriviallyNormedField K] [IsUltrametricDist K] [CompleteS
   exact AxSenTate.forall_mem_map_eq_iff_mem_closure_fixedField_of_isUltrametricDist H p hp1 x
 
 /-- Every `ℚ_[p]`-automorphism of `ℚ̄_p` preserves the norm, from the general
-`AxSenTate.norm_map_eq_of_completeSpace`. -/
+`NormedAlgebra.norm_algEquiv`. -/
 example (σ : PadicAlgCl p ≃ₐ[ℚ_[p]] PadicAlgCl p) (y : PadicAlgCl p) : ‖σ y‖ = ‖y‖ :=
-  AxSenTate.norm_map_eq_of_completeSpace σ y
+  NormedAlgebra.norm_algEquiv σ y
 
 /-- `C_p ^ Gal(ℚ̄_p / ℚ_p) = ℚ_p` from the hypothesis-free general form. -/
 example (x : ℂ_[p]) :
