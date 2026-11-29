@@ -1,6 +1,6 @@
 # Einstein's scientific publications: a chronological index
 
-This index covers 359 bibliographic records from 1901 to 1955, including Einstein's scientific publications, accounts of his talks and one interview with him. It follows the numbered scientific bibliography of P. A. Schilpp as a public secondary list transmits it, adds the separately printed corrections and addenda to those papers, and checks titles and venues against the Princeton edition's list of writings, publisher records, scans and library catalogues where those could be read. 226 records are articles in journals, proceedings or magazines and 8 are newspaper contributions; the others are reviews, books, chapters, translations, corrections and addenda, talk summaries, a meeting notice and one interview. The index is a bibliography, not a list of everything Einstein published, and it makes no claim about which results are formalized.
+This index covers 359 bibliographic records from 1901 to 1955, including Einstein's scientific publications, accounts of his talks and one interview with him. It follows the numbered scientific bibliography of P. A. Schilpp as a public secondary list transmits it, adds the separately printed corrections and addenda to those papers, and checks titles and venues against the Princeton edition's list of writings, publisher records, scans and library catalogues where those could be read. 226 records are articles in journals, proceedings or magazines and 8 are newspaper contributions; the others are reviews, books, chapters, translations, corrections and addenda, talk summaries, meeting notices and one interview. The index is a bibliography, not a list of everything Einstein published, and it makes no claim about which results are formalized.
 
 ## Periods
 
@@ -16,7 +16,7 @@ This index covers 359 bibliographic records from 1901 to 1955, including Einstei
 - For a separately printed work, one record identifies one text: a paper, a book, a chapter, a review, a newspaper contribution, a translation that Schilpp numbers, or a separately printed correction, supplement or comment on one of Einstein's own papers. Each correction or addendum has its own record, which names the record it corrects; its pages are not repeated in the venue of that record.
 - Discussion remarks printed after a lecture, and notes added in proof, belong to the record of the lecture or paper; their pages are given separately in its venue where known. Remarks in other speakers' discussions are not listed.
 - Year is the publication year of the edition cited, not the date of writing or of the lecture. For Schilpp 72 and 73 the volume is dated by the 1913 meeting, as in the Princeton edition list for Schilpp 73; the scanned title pages give no separate printing year. A reprint or later edition is a record only when Schilpp numbers it; otherwise it is mentioned in the venue.
-- Talk summaries are the short session reports of the Prussian Academy that Schilpp numbers; the cited page carries the report of a talk, not a paper. Schilpp 72 is a meeting notice, not another paper: its separate roster number is kept so that readers can follow the minutes on p. 146 to Schilpp 73.
+- A *talk summary* gives some of the speaker’s argument or results. A *meeting notice* records that a talk took place and may point to its printed text without summarizing the argument. Schilpp 72 points to Schilpp 73; Schilpp 125 names the topics and refers to Schilpp 123. Both notices retain their roster numbers but neither counts as a separate article.
 - Within each publication year, entries with Schilpp numbers come first, then Collected Papers numbers in numeric volume and document order, then Weil numbers and unnumbered entries. This order does not imply a month or day of publication.
 - Authors other than Einstein are listed under *With*. An interviewer is named in the title, not as a coauthor.
 
@@ -64,9 +64,9 @@ The *Checked against* column names, for title and venue (or date, for a newspape
 | book | 17 |
 | correction | 13 |
 | newspaper | 8 |
-| talk summary | 4 |
+| talk summary | 3 |
+| meeting notice | 2 |
 | interview | 1 |
-| meeting notice | 1 |
 
 | Identifiers and coauthors | Records |
 |---|---|
