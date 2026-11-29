@@ -160,8 +160,7 @@ private theorem pi_absolutelyContinuous_fin :
 
 /-- **Absolute continuity of finite products of probability measures.** Let `ν k` and `μ k`
 be probability measures on measurable spaces `Y k` indexed by a finite type `κ`. If
-`ν k ≪ μ k` for every `k`, then `Measure.pi ν ≪ Measure.pi μ`. This includes an empty
-index type, when both products are the point mass on the empty tuple. -/
+`ν k ≪ μ k` for every `k`, then `Measure.pi ν ≪ Measure.pi μ`. The index type may be empty. -/
 theorem pi_absolutelyContinuous_fintype {κ : Type*} [Fintype κ] {Y : κ → Type*}
     [∀ k, MeasurableSpace (Y k)] (ν μ : (k : κ) → Measure (Y k))
     [∀ k, IsProbabilityMeasure (μ k)] [∀ k, IsProbabilityMeasure (ν k)]

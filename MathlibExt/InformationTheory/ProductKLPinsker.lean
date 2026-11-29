@@ -103,10 +103,12 @@ the product laws is at most `√((∑ᵢ D(pᵢ ‖ qᵢ)) / 2)`. In particular,
 finite alphabet with measurable singletons and `supp p ⊆ supp q`, the `n`-fold product laws
 have divergence `n * D(p ‖ q)` and statistical distance at most `√(n * D(p ‖ q) / 2)`.
 
-The divergence is finite and in nats. Terms with zero first mass are zero, including at shared
-zeros. Statistical distance is the supremum of absolute differences of event probabilities
-(half the `L1` distance on a finite alphabet). For empty `ι` or `n = 0`, both products are the
-point mass on the empty tuple, and both the divergence and distance are zero.
+Background, not further conclusions of this theorem: the hypotheses make the divergence finite,
+so its `toReal` loses no information; divergences are in nats, and terms with zero first mass
+are zero, including at shared zeros. Statistical distance is the supremum of absolute
+differences of event probabilities (half the `L1` distance on a finite alphabet). For empty `ι`
+or `n = 0`, the formulas give divergence and distance zero; that both products are then the
+point mass on the empty tuple is `Measure.pi_of_empty`.
 
 Sources: Cover and Thomas, *Elements of Information Theory*, 2nd ed., Theorem 2.5.3, eq. (2.67)
 (product case in nats); Tsybakov, *Introduction to Nonparametric Estimation*, §2.3, Lemma 2.5,
