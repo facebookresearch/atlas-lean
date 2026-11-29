@@ -16,7 +16,7 @@ public import CSLibExt.Databases.Datalog.Fixpoint
 Transitive closure, `T(x, y) ← E(x, y)` and `T(x, z) ← E(x, y), T(y, z)` with `E = 0`, `T = 1`,
 on the path `0 → 1 → 2 → 3`: the least fixpoint is the input plus `T(i, j)` for `i < j`, naive
 iteration needs exactly three steps, and the stabilization bound is `16`. An unsafe rule derives
-a fact outside every finite candidate set.
+a fact outside the input and the possible intensional facts over `[0, 1, 2, 3]`.
 -/
 
 @[expose] public section
@@ -106,7 +106,7 @@ theorem tc_safe : tc.Safe := by
   simp [tc, tcBase, tcStep] at hR
   rcases hR with rfl | rfl <;> simp at hv ⊢ <;> omega
 
-/-- The input mentions only the extensional relation `E`. -/
+/-- The input mentions only the relation `E`, which heads no rule of `tc`. -/
 theorem path4_edb : ∀ f ∈ (path4 : Set Fact), ¬ tc.IsIDB f.1 := by
   intro f hf hIDB
   obtain ⟨R, hR, hrel⟩ := hIDB
@@ -380,14 +380,13 @@ theorem lfp_immConseq_eq_iSup_iterate_tc_path4 :
 /-- `S(x) ← E(x, 7)`, with `S = 3`: the body mentions the constant `7`. -/
 def constBodyRule : Rule := ⟨3, ⟨[.var 0], [(0, [.var 0, .const 7])]⟩⟩
 
-/-- The database with the facts `E(1, 7)` and `E(1, 9)`: the second agrees with the first
-on the variable position, so only the constant `7` excludes it. -/
+/-- The database with the facts `E(1, 7)` and `E(2, 9)`: the rule derives `S(1)` from the first
+and, since `9` is not the constant `7`, nothing from the second. -/
 def constDB : Cslib.Databases.ConjunctiveQueries.DB :=
-  fun r => if r = 0 then {[1, 7], [1, 9]} else ∅
+  fun r => if r = 0 then {[1, 7], [2, 9]} else ∅
 
 /-- On `constDB`, the rule derives `S(1)`: `(3, [1])` is an immediate consequence through
-`Rule.conseq_ofDB` and `bodyHolds_ofDB`; the `E(1, 9)` fact, excluded only by the constant,
-shows the constant `7` is really checked. -/
+`Rule.conseq_ofDB` and `bodyHolds_ofDB`. -/
 theorem mem_conseq_ofDB_constBody :
     ((3, [1]) : Fact) ∈ constBodyRule.conseq (ofDB constDB) := by
   rw [Rule.conseq_ofDB]
@@ -401,5 +400,17 @@ theorem mem_conseq_ofDB_constBody :
   show ((0, [1, 7]) : Fact) ∈ ofDB constDB
   show [1, 7] ∈ constDB 0
   simp [constDB]
+
+/-- On `constDB`, the rule does not derive `S(2)`: the only fact of `E` whose first entry is `2`
+is `E(2, 9)`, and `9` is not the constant `7`, so the constant in the body is really checked. -/
+theorem not_mem_conseq_ofDB_constBody :
+    ((3, [2]) : Fact) ∉ constBodyRule.conseq (ofDB constDB) := by
+  rw [Rule.conseq_ofDB]
+  rintro ⟨-, h⟩
+  rw [mem_answers] at h
+  obtain ⟨σ, hσ, hhead⟩ := h
+  have h0 := hσ (0, [.var 0, .const 7]) (by simp [constBodyRule])
+  simp [constBodyRule, Term.eval] at hhead
+  simp [constDB, Term.eval, hhead] at h0
 
 end Cslib.Databases.DatalogFixpointTests
