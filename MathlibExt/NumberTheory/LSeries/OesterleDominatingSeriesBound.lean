@@ -52,9 +52,14 @@ private noncomputable def kernel (d M σ x : ℝ) : ℂ :=
 -- The density `e^{-1/t} t^{-3/2}` of the image of `e^{-u} u^{-1/2} du` under `u ↦ u⁻¹`.
 private noncomputable def rho (t : ℝ) : ℝ := Real.exp (-t⁻¹) * t⁻¹ ^ (3 / 2 : ℝ)
 
--- The image of `e^{-u} u^{-1/2} du` under `u ↦ u⁻¹`, as a measure on `ℝ`.
-private noncomputable def gammaMeasure : Measure ℝ :=
-  volume.withDensity fun t => ENNReal.ofReal (rho t)
+-- The image of `e^{-u} u^{-1/2} du` under `u ↦ u⁻¹`, as a measure on `ℝ`: the measure of
+-- density `e^{-1/t} t^{-3/2}`, whose transform `∫ t^{-s} dμ` is `Γ(s + 1/2)`
+-- (`transform_gammaMeasure`); public for the comparisons of (3.4.3).
+noncomputable def gammaMeasure : Measure ℝ :=
+  volume.withDensity fun t => ENNReal.ofReal (Real.exp (-t⁻¹) * t⁻¹ ^ (3 / 2 : ℝ))
+
+private theorem gammaMeasure_eq :
+    gammaMeasure = volume.withDensity fun t => ENNReal.ofReal (rho t) := rfl
 
 private theorem measurable_rho : Measurable rho := by
   unfold rho; fun_prop
@@ -102,9 +107,10 @@ private theorem mellinConvergent_rho {s : ℂ} (hs : -1 / 2 < s.re) :
   refine h.congr_fun (fun t ht => ?_) measurableSet_Ioi
   simp only [rho_eq, Real.rpow_neg_one]
 
-private theorem transform_gammaMeasure {s : ℂ} (hs : -1 / 2 < s.re) :
+-- `∫_{(0, ∞)} t^{-s} dμ_Γ(t) = Γ(s + 1/2)` for `Re s > -1/2`.
+theorem transform_gammaMeasure {s : ℂ} (hs : -1 / 2 < s.re) :
     ∫ t in Ioi 0, (t : ℂ) ^ (-s) ∂gammaMeasure = Gamma (s + 1 / 2) := by
-  rw [gammaMeasure, setIntegral_withDensity_eq_setIntegral_toReal_smul
+  rw [gammaMeasure_eq, setIntegral_withDensity_eq_setIntegral_toReal_smul
     (measurable_rho.ennreal_ofReal) (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top) _
     measurableSet_Ioi]
   have h : ∫ t in Ioi 0, (ENNReal.ofReal (rho t)).toReal • (t : ℂ) ^ (-s) =
@@ -116,9 +122,10 @@ private theorem transform_gammaMeasure {s : ℂ} (hs : -1 / 2 < s.re) :
   simp only [rho_eq]
   rw [mellin_comp_inv, show -(1 - s) = s - 1 by ring, mellin_hC hs]
 
-private theorem integrableOn_gammaMeasure {σ : ℝ} (hσ : -1 / 2 < σ) :
+-- `t^{-σ}` is integrable on `(0, ∞)` for `μ_Γ` when `σ > -1/2`.
+theorem integrableOn_gammaMeasure {σ : ℝ} (hσ : -1 / 2 < σ) :
     IntegrableOn (fun t : ℝ => t ^ (-σ)) (Ioi 0) gammaMeasure := by
-  rw [IntegrableOn, gammaMeasure, restrict_withDensity measurableSet_Ioi,
+  rw [IntegrableOn, gammaMeasure_eq, restrict_withDensity measurableSet_Ioi,
     integrable_withDensity_iff measurable_rho.ennreal_ofReal
       (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
   have h : IntegrableOn (fun t : ℝ => ‖(t : ℂ) ^ (1 - (σ : ℂ) - 1) • ((rho t : ℝ) : ℂ)‖) (Ioi 0) :=
