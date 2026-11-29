@@ -25,6 +25,7 @@ acts on the points $J[\ell^n](\overline{\mathbb{Q}})$ and so on $V_\ell(N)$. The
 
 - [Hecke operators on the Jacobian of X₁(N) over Z[1/N]](hecke-operators-on-the-jacobian-of-x1-n.md), for $J$, $\mathbb{T}_1(N)$, $(T_p)_*$ and $\langle p \rangle_*$
 - [The rational Tate module of J₁(N) is free of rank two over the Hecke algebra](tate-module-of-j1-n-is-free-over-the-hecke-algebra.md), for $V_\ell(N)$ and the coordinates in $\mathrm{GL}_2(\mathbb{Q}_\ell \otimes \mathbb{T}_1(N))$
+- [Comparison of X₁(N) and its Hecke operators with the analytic modular curve](comparison-of-x1-n-with-the-analytic-modular-curve.md), for the commutativity of $\mathbb{T}_1(N)$, over which the characteristic polynomial in 2 is taken
 
 ## Proof depends on
 

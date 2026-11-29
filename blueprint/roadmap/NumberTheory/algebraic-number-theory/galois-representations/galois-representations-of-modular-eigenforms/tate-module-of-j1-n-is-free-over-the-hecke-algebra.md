@@ -43,7 +43,10 @@ This node is still to be broken down. A good expansion states and links:
   adjointness on $H^1(X_1(N)^{\mathrm{an}}, \mathbb{Z})$ (Corollary 5.3);
 - the isomorphism $T_\ell(\operatorname{Pic}^0_{X_1(N)^{\mathrm{an}}}) \cong H^1(X_1(N)^{\mathrm{an}}, \mathbb{Z}) \otimes \mathbb{Z}_\ell$ from the
   exponential sequence (Conrad, (5.3) and (5.4)), the anticommutativity of cup product with the Weil pairing
-  (Lemma 5.7), and the comparison $\varprojlim_n J[\ell^n](\overline{\mathbb{Q}}) \cong T_\ell(\operatorname{Pic}^0_{X_1(N)^{\mathrm{an}}})$
+  (Lemma 5.7), the duality of Albanese and $\operatorname{Pic}^0$ functoriality for the canonical principal polarizations
+  (Conrad, Lemma 5.4) and the resulting claim after Conrad's Definition 5.6 that the $(\ )_*$-operators are the duals of
+  the $(\ )^*$-operators $T_p^* = \operatorname{Alb}(\pi_1) \circ \operatorname{Pic}^0(\pi_2)$ and $\langle n \rangle^* = \operatorname{Pic}^0(I_n)$,
+  which carries the adjointness of Corollary 5.3 over to the $(\ )_*$-operators of item 3, and the comparison $\varprojlim_n J[\ell^n](\overline{\mathbb{Q}}) \cong T_\ell(\operatorname{Pic}^0_{X_1(N)^{\mathrm{an}}})$
   (Conrad, (5.6)), equivariant for $\mathbb{T}_1(N)$ through
   [Comparison of X₁(N) and its Hecke operators with the analytic modular curve](comparison-of-x1-n-with-the-analytic-modular-curve.md);
 - the perfect $\mathbb{C} \otimes \mathbb{T}_1(N)$-equivariant pairing
