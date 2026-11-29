@@ -249,4 +249,58 @@ theorem uniformOn_exists_le_load_le (n m k : ℕ) :
         rw [tsum_fintype, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
           nsmul_eq_mul]
 
+/-- Elementary factorial lower bound used for the exponential tail bound:
+`((k : ℝ) / exp 1) ^ k ≤ (Nat.factorial k : ℝ)` for every natural `k` (at `k = 0` both
+sides are `1`). -/
+private theorem pow_div_exp_one_le_factorial (k : ℕ) :
+    ((k : ℝ) / exp 1) ^ k ≤ (k.factorial : ℝ) := by
+  induction k with
+  | zero => simp
+  | succ k IH =>
+    rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
+    by_cases hk : k = 0
+    · subst hk
+      simp only [Nat.cast_zero, zero_add, pow_one, one_mul, Nat.factorial_zero,
+        Nat.cast_one]
+      rw [div_le_one (Real.exp_pos 1)]
+      exact Real.one_le_exp zero_le_one
+    · have hkpos : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero hk
+      have hkne : (k : ℝ) ≠ 0 := ne_of_gt hkpos
+      have hepos : (0 : ℝ) < exp 1 := Real.exp_pos 1
+      have hene : (exp 1 : ℝ) ≠ 0 := ne_of_gt hepos
+      have hsplit : ((k : ℝ) + 1) / k = 1 / (k : ℝ) + 1 := by
+        field_simp
+        ring
+      have hbase : 1 / (k : ℝ) + 1 ≤ exp (1 / (k : ℝ)) :=
+        Real.add_one_le_exp _
+      have hpow : (1 / (k : ℝ) + 1) ^ k ≤ (exp (1 / (k : ℝ))) ^ k :=
+        pow_le_pow_left₀ (by positivity) hbase k
+      have hexp : (exp (1 / (k : ℝ))) ^ k = exp 1 := by
+        rw [← Real.exp_nat_mul, mul_one_div_cancel hkne]
+      have hstep : (((k : ℝ) + 1) / k) ^ k ≤ exp 1 := by
+        rw [hsplit]
+        exact hpow.trans_eq hexp
+      have hfactor : ((k : ℝ) + 1) / exp 1 =
+          (((k : ℝ) + 1) / k) * ((k : ℝ) / exp 1) := by
+        field_simp
+      have hpowk : (((k : ℝ) + 1) / exp 1) ^ k =
+          (((k : ℝ) + 1) / k) ^ k * (((k : ℝ) / exp 1) ^ k) := by
+        rw [hfactor, mul_pow]
+      have hnonneg : (0 : ℝ) ≤ ((k : ℝ) / exp 1) ^ k := by positivity
+      have hA : (((k : ℝ) + 1) / k) ^ k * (((k : ℝ) + 1) / exp 1) ≤
+          (k : ℝ) + 1 := by
+        calc (((k : ℝ) + 1) / k) ^ k * (((k : ℝ) + 1) / exp 1)
+            ≤ exp 1 * (((k : ℝ) + 1) / exp 1) :=
+              mul_le_mul_of_nonneg_right hstep (by positivity)
+          _ = (k : ℝ) + 1 := by field_simp
+      rw [pow_succ, hpowk]
+      calc (((k : ℝ) + 1) / k) ^ k * (((k : ℝ) / exp 1) ^ k) *
+              (((k : ℝ) + 1) / exp 1)
+          = ((((k : ℝ) + 1) / k) ^ k * (((k : ℝ) + 1) / exp 1)) *
+              (((k : ℝ) / exp 1) ^ k) := by ring
+        _ ≤ ((k : ℝ) + 1) * (((k : ℝ) / exp 1) ^ k) :=
+            mul_le_mul_of_nonneg_right hA hnonneg
+        _ ≤ ((k : ℝ) + 1) * (k.factorial : ℝ) :=
+            mul_le_mul_of_nonneg_left IH (by positivity)
+
 end MathlibExt.Probability.Combinatorics.BallsIntoBins
