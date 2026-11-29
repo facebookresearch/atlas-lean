@@ -7,7 +7,7 @@ particular of the absolute Galois group of a $p$-adic field.
 Here a local field is a field complete for a discrete valuation, with perfect residue field of characteristic
 $p > 0$. Let $L/K$ be a finite Galois extension of local fields, $G = \operatorname{Gal}(L/K)$, and $G_i$
 ($i \ge -1$ an integer) its ramification groups in the lower numbering, as in
-[Ramification groups of a finite Galois extension of local fields](../lower-numbering-of-ramification-groups/ramification-groups-of-a-finite-galois-extension.md). For a real number $u \ge -1$ put
+[Ramification groups of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/ramification-groups-of-a-finite-galois-extension.md). For a real number $u \ge -1$ put
 $G_u = G_i$, where $i$ is the smallest integer $\ge u$, and
 
 $$\varphi_{L/K}(u) = \int_0^u \frac{dt}{(G_0 : G_t)},$$
@@ -47,9 +47,11 @@ Developments in Mathematics, 1995*, International Press, 1995, §2.1, pp. 50–5
 Texts in Mathematics 67, Springer, 1979, Chapter IV, §3 (cited by Darmon, Diamond and Taylor; not consulted for these
 pages).
 
-- [The function i_G of a finite Galois extension of local fields](the-function-i-g.md)
+The function $i_G$ and the Herbrand function $\varphi$ are declarations of `MathlibExt/RingTheory/RamificationInertia/HerbrandFunction` and `MathlibExt/RingTheory/RamificationInertia/HerbrandPhi`, and their pages sit with those modules in "Decomposition and inertia groups":
+[The function i_G of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/the-function-i-g.md) and
+[The Herbrand function of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/the-herbrand-function.md).
+
 - [The function i_G of a quotient](the-function-i-g-of-a-quotient.md)
-- [The Herbrand function of a finite Galois extension of local fields](the-herbrand-function.md)
 - [Properties of the Herbrand function](properties-of-the-herbrand-function.md)
 - [The Herbrand function through i_G](the-herbrand-function-through-i-g.md)
 - [Herbrand's theorem](herbrand-s-theorem.md)

@@ -13,7 +13,7 @@ $$\varphi_{L/K} = \varphi_{K'/K} \circ \varphi_{L/K'}, \qquad \psi_{L/K} = \psi_
 ## Proof depends on
 
 - [Herbrand's theorem](herbrand-s-theorem.md), for $G_u/H_u = (G/H)_v$ with $v = \varphi_{L/K'}(u)$
-- [Ramification groups of a subgroup](../lower-numbering-of-ramification-groups/ramification-groups-of-a-subgroup.md), for $H_u = G_u \cap H$
+- [Ramification groups of a subgroup](../../../../RingTheory/ramification/decomposition-and-inertia-groups/ramification-groups-of-a-subgroup.md), for $H_u = G_u \cap H$
 - [Order of the inertia group](../card-inertia-eq-ramification-idx-in-mul.md), for $|G_0| = e_{L/K}$, $|H_0| = e_{L/K'}$ and $|(G/H)_0| = e_{K'/K}$, with $e_{L/K} = e_{K'/K} e_{L/K'}$ (Mathlib's `Ideal.ramificationIdx_tower` for the multiplicativity), so that $\frac{1}{e_{L/K}}|G_u| = \frac{1}{e_{K'/K}}|(G/H)_v| \cdot \frac{1}{e_{L/K'}}|H_u|$
 - [Properties of the Herbrand function](properties-of-the-herbrand-function.md), for the derivatives of the $\varphi$ functions and their values at $0$
 

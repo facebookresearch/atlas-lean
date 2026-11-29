@@ -46,7 +46,7 @@ gives $\kappa(g) = \bar\zeta_3 \ne \bar\zeta_3^{2}$ in $\mathbb{F}_4$; indeed $\
 
 ## Depends on
 
-- [Ramification groups of a finite Galois extension of local fields](ramification-groups-of-a-finite-galois-extension.md), for $G_0$, $G_1$, $L_0$ and $L_1$
+- [Ramification groups of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/ramification-groups-of-a-finite-galois-extension.md), for $G_0$, $G_1$, $L_0$ and $L_1$
 - [Embeddings of the quotients of the ramification filtration into the unit filtration](embeddings-of-the-ramification-quotients.md), for $\theta_0$
 
 ## Proof depends on
@@ -54,8 +54,8 @@ gives $\kappa(g) = \bar\zeta_3 \ne \bar\zeta_3^{2}$ in $\mathbb{F}_4$; indeed $\
 - [Structure of the quotients of the ramification filtration](structure-of-the-ramification-quotients.md), for $G_0/G_1$ cyclic of order $N$ prime to $p$ embedded in $\mu(k_L)$ by $\theta_0$
 - [Hensel's lemma for complete discrete valuation rings](../../../../RingTheory/valuation-rings/henselian-rings-and-hensel-s-lemma/exists-is-root-sub-mem-maximal-ideal-of.md), for the roots of unity $[\varepsilon]$ in $L_0$, the polynomial $X^N - 1$ being separable modulo $\mathfrak{m}_{L_0}$ as $N$ is prime to $p$
 - [Kummer theory for abelian extensions of exponent dividing n](../../../../FieldTheory/galois-theory/kummer-theory.md), for $L_1 = L_0(\alpha)$ with $\alpha^N \in L_0$ for the cyclic extension $L_1/L_0$ of degree $N$
-- [Residue Galois group as the quotient by inertia](residue-galois-group-as-the-quotient-by-inertia.md), for $\operatorname{Gal}(L_1/K)/\operatorname{Gal}(L_1/L_0) \cong \operatorname{Aut}(k_L/k_K)$ in item 5
-- [Ramification groups of a subgroup](ramification-groups-of-a-subgroup.md), for the ramification groups of $L/L_0$, whose quotient $\operatorname{Gal}(L_1/L_0)$ is totally and tamely ramified of degree $N$, which makes $\alpha^N$ a uniformizer after scaling by a unit, and for the inertia group $G_1 \cap G_0 = G_1$ of $L/L_1$
+- [Residue Galois group as the quotient by inertia](../../../../RingTheory/ramification/decomposition-and-inertia-groups/residue-galois-group-as-the-quotient-by-inertia.md), for $\operatorname{Gal}(L_1/K)/\operatorname{Gal}(L_1/L_0) \cong \operatorname{Aut}(k_L/k_K)$ in item 5
+- [Ramification groups of a subgroup](../../../../RingTheory/ramification/decomposition-and-inertia-groups/ramification-groups-of-a-subgroup.md), for the ramification groups of $L/L_0$, whose quotient $\operatorname{Gal}(L_1/L_0)$ is totally and tamely ramified of degree $N$, which makes $\alpha^N$ a uniformizer after scaling by a unit, and for the inertia group $G_1 \cap G_0 = G_1$ of $L/L_1$
 - [Order of the inertia group](../card-inertia-eq-ramification-idx-in-mul.md), for $e(L/L_1) = (G_1 : 1)$ in item 4, and $(G_0 : 1) = e(L/K)$, which makes $\operatorname{Aut}(k_L/k_K)$ of order $[k_L : k_K]$, so that it is $\operatorname{Gal}(k_L/k_K)$ in item 5
 - [Wild inertia is a p-group with a cyclic complement in the inertia group](wild-inertia-and-a-tame-complement.md), for $(G_1 : 1)$ a power of $p$ in item 4
 - [Embeddings of the quotients of the ramification filtration into the unit filtration](embeddings-of-the-ramification-quotients.md), for $\theta_0$ independent of the uniformizer, applied to $L/K$ with $\pi_L$ and to $L_1/L_0$ with $\alpha$, in item 4
@@ -64,9 +64,9 @@ gives $\kappa(g) = \bar\zeta_3 \ne \bar\zeta_3^{2}$ in $\mathbb{F}_4$; indeed $\
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
   archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
-  §1.3.1, pp. 23–24, Remark 1.65 (b) ("By Hensel's lemma, $L_0$ contains a primitive $N$-th root of unity. By Kummer
+  §1.3.1, pp. 23–24, the passage after Remark 1.65 ("By Hensel's lemma, $L_0$ contains a primitive $N$-th root of unity. By Kummer
   theory, there exists a uniformizing parameter $\varpi$ of $L_0$ such that $L_1 = L_0(\alpha)$ with $\alpha$ a root
   of $X^N - \varpi$", the isomorphism $g \mapsto \varepsilon$ if $g\alpha = [\varepsilon]\alpha$, and the action of
   $\operatorname{Gal}(k_L/k)$ through the exact sequence on p. 24); the sentence identifying this isomorphism with
-  $\theta_0$, printed on p. 23 after Remark 1.65, is corrected above by the computation from the map (1.34) of
+  $\theta_0$, printed on p. 23 in the same passage, is corrected above by the computation from the map (1.34) of
   Proposition 1.64, p. 23.

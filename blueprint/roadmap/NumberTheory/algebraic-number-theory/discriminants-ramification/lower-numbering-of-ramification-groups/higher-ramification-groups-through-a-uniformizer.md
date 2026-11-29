@@ -9,14 +9,14 @@ $$s \in G_i \iff s(\pi_L)/\pi_L \equiv 1 \pmod{\mathfrak{m}_L^i} \iff s(\pi_L)/\
 
 ## Depends on
 
-- [Ramification groups of a finite Galois extension of local fields](ramification-groups-of-a-finite-galois-extension.md), for the groups $G_i$
+- [Ramification groups of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/ramification-groups-of-a-finite-galois-extension.md), for the groups $G_i$
 
 ## Proof depends on
 
-- [Ramification groups of a subgroup](ramification-groups-of-a-subgroup.md), for $G_i = (G_0)_i$ ($i \ge 0$), which replaces $L/K$ by $L/L_0$
-- [Residue Galois group as the quotient by inertia](residue-galois-group-as-the-quotient-by-inertia.md), applied to $L/L_0$, whose group is its own inertia group, so that $k_L = k_{L_0}$ and $L/L_0$ is totally ramified
+- [Ramification groups of a subgroup](../../../../RingTheory/ramification/decomposition-and-inertia-groups/ramification-groups-of-a-subgroup.md), for $G_i = (G_0)_i$ ($i \ge 0$), which replaces $L/K$ by $L/L_0$
+- [Order of the inertia group](../card-inertia-eq-ramification-idx-in-mul.md), for $e(L/L_0) = |G_0| = [L : L_0]$, $G_0$ being the group of $L/L_0$ and its own inertia group, so that $L/L_0$ is totally ramified
 - [Eisenstein criterion for total ramification of discrete valuation rings](../../../../RingTheory/ramification/totally-ramified-extensions-and-eisenstein-polyn/ramification-idx-eq-finrank-iff-eisenste.md), for $\mathcal{O}_L = \mathcal{O}_{L_0}[\pi_L]$ for the totally ramified extension $L/L_0$
-- [Ramification groups through a generator of the ring of integers](ramification-groups-through-a-generator.md), for $s \in G_i \iff v_L(s(\pi_L) - \pi_L) \ge i + 1$ with the generator $\pi_L$; then $v_L(s(\pi_L) - \pi_L) = 1 + v_L(s(\pi_L)/\pi_L - 1)$
+- [Ramification groups through a generator of the ring of integers](../../../../RingTheory/ramification/decomposition-and-inertia-groups/ramification-groups-through-a-generator.md), for $s \in G_i \iff v_L(s(\pi_L) - \pi_L) \ge i + 1$ with the generator $\pi_L$; then $v_L(s(\pi_L) - \pi_L) = 1 + v_L(s(\pi_L)/\pi_L - 1)$
 
 ## Sources
 

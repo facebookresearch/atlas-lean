@@ -18,9 +18,10 @@ of Fontaine–Ouyang, $v_L$ being the normalized valuation of $L$: in a discrete
 if and only if $v(y) \ge n$ (`IsDiscreteValuationRing.mem_maximalIdeal_pow_iff_le_addVal`). Following them, $G_0$ is
 called the **inertia subgroup** $I(L/K)$, with fixed field $L_0 = (L/K)^{\mathrm{ur}}$, and $G_1$ the **wild inertia
 subgroup** $P(L/K)$, with fixed field $L_1 = (L/K)^{\mathrm{tame}}$. The equality $G_{-1} = G$ and the equality of
-$G_0$ with `Ideal.inertia G P` are `Ideal.ramificationGroup_neg_one` and `Ideal.ramificationGroup_zero`, and
-`Ideal.mem_ramificationGroup` and `Ideal.mem_ramificationGroup_iff_mk_eq` say that $\sigma \in G_i$ exactly when
-$\sigma$ acts trivially on the quotient ring $B/P^{i+1}$.
+$G_0$ with `Ideal.inertia G P` are `Ideal.ramificationGroup_neg_one` and `Ideal.ramificationGroup_zero`;
+`Ideal.mem_ramificationGroup` says that $\sigma \in G_i$ exactly when $\sigma(b) - b \in P^{\max(i+1, 0)}$ for every
+$b \in B$, and `Ideal.mem_ramificationGroup_iff_mk_eq` that $\sigma \in G_i$ exactly when $\sigma$ acts trivially on
+the quotient ring $B/P^{\max(i+1, 0)}$.
 
 ## Sources
 

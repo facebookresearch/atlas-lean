@@ -13,17 +13,17 @@ is not needed.
 
 ## Depends on
 
-- [Ramification groups of a finite Galois extension of local fields](ramification-groups-of-a-finite-galois-extension.md), for $G_0$ and $G_1$
+- [Ramification groups of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/ramification-groups-of-a-finite-galois-extension.md), for $G_0$ and $G_1$
 
 ## Proof depends on
 
 - [Ramification groups form a decreasing filtration by normal subgroups](ramification-groups-form-a-decreasing-filtration.md), for $G_1$ normal in $G$ and $G_i = \{1\}$ for large $i$, so that $|G_1| = \prod_{i \ge 1} |G_i/G_{i+1}|$
 - [Structure of the quotients of the ramification filtration](structure-of-the-ramification-quotients.md), for $G_0/G_1$ cyclic of order prime to $p$ and $G_i/G_{i+1}$ of $p$-power order for $i \ge 1$
-- [Residue Galois group as the quotient by inertia](residue-galois-group-as-the-quotient-by-inertia.md), for $G/G_0 \cong \operatorname{Gal}(k_L/k_K)$, cyclic when $k_K$ is finite, in the solvability of $G$
+- [Residue Galois group as the quotient by inertia](../../../../RingTheory/ramification/decomposition-and-inertia-groups/residue-galois-group-as-the-quotient-by-inertia.md), for $G/G_0 \cong \operatorname{Gal}(k_L/k_K)$, cyclic when $k_K$ is finite, in the solvability of $G$
 
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
   archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
-  §1.3.1, p. 23, Proposition 1.64 (3) and Remark 1.65 (b), first sentence ("$G_0$ is solvable, and so is $G$ if $k$ is
-  finite").
+  §1.3.1, p. 23, Proposition 1.64 (3) and Remark 1.65 (b) ("Proposition 1.64 also implies that $G_0$ is solvable, and
+  so is $G$ if $k$ is finite").
