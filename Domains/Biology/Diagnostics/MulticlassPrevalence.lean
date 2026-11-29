@@ -19,8 +19,11 @@ public import Mathlib.Probability.Moments.Variance
 A measurement has a density with respect to a common reference measure. Its class is unobserved.
 Prevalence estimation uses a measurable bin label, whereas classification uses the largest
 prior-weighted density. These two partitions need not agree. The real-valued inverse estimate
-is not projected onto the simplex. The intended setting is a Borel measurement region in real
-coordinate space with Lebesgue reference measure; the arguments also work on measurable spaces.
+is not projected onto the simplex. The source uses a continuous measurement region with Lebesgue
+reference measure; Appendix A assumes bounded densities and zero singleton mass. Neither condition
+is needed here: normalized integrable densities suffice, including on spaces with atoms.
+Labels are zero-based: where the paper has `N ≥ 2` classes, take `N = n + 1` here. The reference
+class `Fin.last n` has index `n` and corresponds to the paper's one-based label `N`.
 
 Source: R. A. Luke, A. J. Kearsley and P. N. Patrone, *Optimal classification and generalized
 prevalence estimates for diagnostic settings with more than two classes*, §3.1–3.2, equations
@@ -38,16 +41,13 @@ namespace Domains.Biology.Diagnostics.MulticlassPrevalence
 
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} {n : ℕ}
 
-/-- Class-conditional measurement densities relative to `μ`. The boundedness and null-singleton
-conditions retain the continuous diagnostic model of Luke, Kearsley and Patrone, Appendix A. -/
+/-- Normalized class-conditional densities for `n + 1` labels relative to `μ`. -/
 structure ClassDensities (μ : Measure X) (n : ℕ) where
   density : Fin (n + 1) → X → ℝ
   measurable : ∀ k, Measurable (density k)
   nonneg : ∀ k x, 0 ≤ density k x
   integrable : ∀ k, Integrable (density k) μ
   integral_eq_one : ∀ k, ∫ x, density k x ∂μ = 1
-  bounded : ∀ k, ∃ C : ℝ, ∀ x, density k x ≤ C
-  singleton_null : ∀ k x, (μ.withDensity fun y ↦ ENNReal.ofReal (density k y)) {x} = 0
 
 variable (P : ClassDensities μ n) (q : Convexity.StdSimplex ℝ (Fin (n + 1)))
 
@@ -413,8 +413,11 @@ theorem loss_strict_of_unique_ae
 
 /-- Multiclass prevalence estimation and optimal diagnostic classification. The inverse recovers
 the prior from bin integrals. Replacing the integrals by observed frequencies is unbiased and
-mean-square consistent, including the last coordinate. Separately, the measurable least maximizer
-minimizes error among partitions that classify uniquely up to common class-null sets. -/
+mean-square consistent, including the last coordinate. Independently of the bins, the measurable
+least maximizer and every other measurable maximizing assignment minimize loss among partitions
+up to common class-null sets. Strict-winner cells attain that same minimum if the maximum is
+unique almost everywhere under each class law. In particular a reference-null set of maximal
+ties is null for every class law, since each has a density relative to the reference measure. -/
 theorem multiclassPrevalenceEstimation_and_optimalDiagnosticClassification :
     (∀ b : X → Fin (n + 1), Measurable b → (contrast P b).det ≠ 0 →
       recover P b (fun j ↦ (observationLaw P q).real {x | b x = j.castSucc}) = q.weights ∧
@@ -423,11 +426,19 @@ theorem multiclassPrevalenceEstimation_and_optimalDiagnosticClassification :
         Tendsto (fun S : ℕ ↦ ∫ s : Fin S → X, (estimate P b s k - q.weights k) ^ 2
           ∂Measure.pi (fun _ ↦ observationLaw P q)) atTop (𝓝 0)) ∧
     Measurable (classify P q) ∧
-    ∀ D : Fin (n + 1) → Set X, (∀ j, MeasurableSet (D j)) →
+    (∀ D : Fin (n + 1) → Set X, (∀ j, MeasurableSet (D j)) →
       (∀ l, ∀ᵐ x ∂μ.withDensity (fun y ↦ ENNReal.ofReal (P.density l y)), ∃! j, x ∈ D j) →
-      loss P q (fun j ↦ {x | classify P q x = j}) ≤ loss P q D :=
+      loss P q (fun j ↦ {x | classify P q x = j}) ≤ loss P q D ∧
+      ∀ a : X → Fin (n + 1), Measurable a →
+        (∀ x j, q.weights j * P.density j x ≤ q.weights (a x) * P.density (a x) x) →
+        loss P q (fun j ↦ {x | a x = j}) ≤ loss P q D) ∧
+    ((∀ l, ∀ᵐ x ∂μ.withDensity (fun y ↦ ENNReal.ofReal (P.density l y)),
+      ∃! j, ∀ i, q.weights i * P.density i x ≤ q.weights j * P.density j x) →
+      loss P q (fun j ↦ {x | ∀ i ≠ j, q.weights i * P.density i x < q.weights j * P.density j x}) =
+        loss P q (fun j ↦ {x | classify P q x = j})) :=
   ⟨fun b hb hd ↦ ⟨recover_binProbabilities P q b hb hd, fun k ↦
     ⟨fun _ hS ↦ estimate_unbiased P q b hb hd hS k, estimate_tendsto_meanSquare P q b hb hd k⟩⟩,
-    measurable_classify P q, classify_minimizes_loss P q⟩
+    measurable_classify P q, fun D hD hp ↦ ⟨classify_minimizes_loss P q D hD hp,
+      fun a ha hm ↦ loss_minimal_of_maximizes P q a ha hm D hD hp⟩, loss_strict_of_unique_ae P q⟩
 
 end Domains.Biology.Diagnostics.MulticlassPrevalence

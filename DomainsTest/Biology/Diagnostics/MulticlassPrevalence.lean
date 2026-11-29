@@ -12,8 +12,9 @@ import Domains.Biology.Diagnostics.MulticlassPrevalence
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Tactic.FinCases
 
-/-! Three unit intervals with Lebesgue reference measure. All probabilities below are
-computed from densities on real measurements, not postulated transition probabilities. -/
+/-! Continuous and atomic diagnostic models. The Lebesgue examples integrate genuine densities
+on three unit intervals. The finite counting example separates positive-mass maximal ties from
+ties that matter to the reference measure but to none of the class laws. -/
 
 noncomputable section
 
@@ -68,8 +69,6 @@ private def three : ClassDensities ref 2 where
       (measurableSet_eq_fun mbin measurable_const)), integral_const, refMass,
       integral_indicator_const _ (measurableSet_eq_fun mbin measurable_const), mass]
     norm_num
-  bounded k := ⟨1, fun x ↦ by rw [density_value]; split <;> norm_num⟩
-  singleton_null _ x := measure_singleton x
 
 private def prior : Convexity.StdSimplex ℝ (Fin 3) where
   weights := Finsupp.equivFunOnFinite.symm ![1/2, 1/3, 1/6]
@@ -158,10 +157,8 @@ private def twins : ClassDensities ref 1 where
   density _ _ := 1 / 3
   nonneg _ _ := by norm_num
   measurable _ := measurable_const
-  bounded _ := ⟨_, fun _ ↦ le_rfl⟩
   integrable _ := integrable_const _
   integral_eq_one _ := by rw [integral_const, refMass]; norm_num
-  singleton_null _ x := measure_singleton x
 
 private def halves : Convexity.StdSimplex ℝ (Fin 2) where
   weights := Finsupp.equivFunOnFinite.symm (fun _ ↦ 1/2)
@@ -192,5 +189,82 @@ example : loss twins halves (fun j ↦ {x | classify twins halves x = j}) = 1/2 
     loss twins halves (fun j ↦ {x : ℝ | (fun _ : ℝ ↦ (1 : Fin 2)) x = j}) = 1/2 := by
   simp_rw [all_tie]
   norm_num [loss, halves, twins, Fin.sum_univ_succ, integral_const, refMass]
+
+private def atomDensity (k : Fin 2) : Fin 3 → ℝ :=
+  if k = 0 then ![3/4, 1/4, 0] else ![1/4, 3/4, 0]
+
+/-- The first two atoms carry both classes, and the third is invisible to either class law. -/
+private def atomic : ClassDensities (Measure.count : Measure (Fin 3)) 1 where
+  density := atomDensity
+  measurable _ := Measurable.of_discrete
+  nonneg k x := by fin_cases k <;> fin_cases x <;> norm_num [atomDensity]
+  integrable _ := integrable_count_iff.mpr (hasSum_fintype _).summable
+  integral_eq_one k := by fin_cases k <;> norm_num [integral_count, Fin.sum_univ_succ, atomDensity]
+
+/-- This model is not covered by a hypothesis of zero singleton mass for every class. -/
+private lemma positive_atom : 0 < (Measure.count.withDensity (fun x ↦ ENNReal.ofReal
+    (atomic.density 0 x))) ({0} : Set (Fin 3)) := by
+  rw [withDensity_apply _ (measurableSet_singleton _), lintegral_singleton, Measure.count_singleton]
+  norm_num [atomic, atomDensity]
+
+private def quarters : Convexity.StdSimplex ℝ (Fin 2) where
+  weights := Finsupp.equivFunOnFinite.symm ![1/4, 3/4]
+  nonneg j := by fin_cases j <;> norm_num
+  total := by norm_num [Finsupp.sum_fintype, Fin.sum_univ_succ]
+
+/-- At the first atom both labels maximize; the second label is a maximizer everywhere.
+The headline gives both directions of the risk comparison even though the labels disagree. -/
+example : 0 < (Measure.count.withDensity (fun x ↦ ENNReal.ofReal (atomic.density 0 x)))
+      {y | classify atomic quarters y ≠ 1} ∧
+    (∑ j, quarters.weights j * ∫ x in {y | classify atomic quarters y ≠ j},
+      atomic.density j x ∂Measure.count) =
+    ∑ j, quarters.weights j * ∫ x in {(_ : Fin 3) | (1 : Fin 2) ≠ j},
+      atomic.density j x ∂Measure.count := by
+  have h := multiclassPrevalenceEstimation_and_optimalDiagnosticClassification atomic quarters
+  have cells (a : Fin 3 → Fin 2) (l : Fin 2) : ∀ᵐ x ∂Measure.count.withDensity
+      (fun y ↦ ENNReal.ofReal (atomic.density l y)), ∃! j, x ∈ {y | a y = j} :=
+    ae_of_all _ fun x ↦ ⟨a x, rfl, fun _ hj ↦ hj.symm⟩
+  have hm (x : Fin 3) (j : Fin 2) : quarters.weights j * atomic.density j x ≤
+      quarters.weights 1 * atomic.density 1 x := by
+    fin_cases x <;> fin_cases j <;> norm_num [quarters, atomic, atomDensity]
+  constructor
+  · have hzero : classify atomic quarters 0 = 0 := by
+      apply (classify_eq_iff ..).mpr
+      constructor
+      · intro j; fin_cases j <;> norm_num [quarters, atomic, atomDensity]
+      · simp
+    apply positive_atom.trans_le (measure_mono _)
+    exact singleton_subset_iff.mpr (by simp [hzero])
+  · apply le_antisymm
+    · exact (h.2.2.1 _ (fun _ ↦ MeasurableSet.of_discrete) (cells (fun _ ↦ 1))).1
+    · exact (h.2.2.1 _ (fun _ ↦ MeasurableSet.of_discrete) (cells (classify atomic quarters))).2
+        (fun _ ↦ 1) measurable_const hm
+
+private lemma unique_on_class (l : Fin 2) :
+    ∀ᵐ x ∂Measure.count.withDensity (fun y ↦ ENNReal.ofReal (atomic.density l y)),
+      ∃! j, ∀ i, halves.weights i * atomic.density i x ≤ halves.weights j * atomic.density j x := by
+  apply (ae_withDensity_iff (atomic.measurable l).ennreal_ofReal).mpr
+  apply ae_of_all
+  intro x hx
+  fin_cases x
+  · refine ⟨0, ?_, ?_⟩
+    · intro i; fin_cases i <;> norm_num [halves, atomic, atomDensity]
+    · intro j hj; fin_cases j <;> norm_num [halves, atomic, atomDensity, Fin.forall_fin_two] at *
+  · refine ⟨1, ?_, ?_⟩
+    · intro i; fin_cases i <;> norm_num [halves, atomic, atomDensity]
+    · intro j hj; fin_cases j <;> norm_num [halves, atomic, atomDensity, Fin.forall_fin_two] at *
+  · fin_cases l <;> norm_num [atomic, atomDensity] at hx
+
+/-- Both weighted densities vanish at the third atom, which has counting mass one. Thus the tie
+is not reference-null; strict cells still minimize the integrated loss under equal priors. -/
+example (D : Fin 2 → Set (Fin 3))
+    (hc : ∀ l, ∀ᵐ x ∂Measure.count.withDensity (fun y ↦ ENNReal.ofReal (atomic.density l y)),
+      ∃! j, x ∈ D j) :
+    ∑ j, halves.weights j * (∫ x in {y | ∀ i ≠ j, halves.weights i * atomic.density i y <
+      halves.weights j * atomic.density j y}ᶜ, atomic.density j x ∂Measure.count) ≤
+      ∑ j, halves.weights j * ∫ x in (D j)ᶜ, atomic.density j x ∂Measure.count := by
+  obtain ⟨_, _, hmin, hstrict⟩ :=
+    multiclassPrevalenceEstimation_and_optimalDiagnosticClassification atomic halves
+  exact (hstrict unique_on_class).le.trans (hmin D (fun _ ↦ MeasurableSet.of_discrete) hc).1
 
 end DomainsTest.Biology.Diagnostics.MulticlassPrevalence
