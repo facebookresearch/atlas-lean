@@ -19,3 +19,4 @@ Commutator calculus and nilpotency in (often infinite) groups: basic commutators
 - [A nontrivial nilpotent group has nontrivial centre](nilpotent-group-nontrivial-center.md)
 - [Commutator subgroup of a group](commutator-subgroup.md)
 - [Abelianization of a group](abelianization.md)
+- [Nilpotent group](nilpotent-group.md)
