@@ -35,40 +35,23 @@ open scoped Pointwise
 
 namespace PeriodPair
 
-/-- `p L` has index `p²` in a period lattice `L`. -/
-private theorem relIndex_smul_lattice (L : PeriodPair) (p : ℕ) [hp : Fact p.Prime] :
+/-- `p L` has index `p²` in a period lattice `L` (Mathlib's `AddSubgroup.relIndex_map_nsmul`). -/
+private theorem relIndex_smul_lattice (L : PeriodPair) (p : ℕ) :
     ((p : ℤ) • L.lattice).toAddSubgroup.relIndex L.lattice.toAddSubgroup = p ^ 2 := by
-  set e := L.latticeEquivProd
-  let φ : L.lattice.toAddSubgroup →+ ZMod p × ZMod p :=
-    AddMonoidHom.mk' (fun x => ((((e x).1 : ℤ) : ZMod p), (((e x).2 : ℤ) : ZMod p))) (fun x y => by
-      simp only [map_add, Prod.fst_add, Prod.snd_add, Int.cast_add, Prod.mk_add_mk])
-  have hker : ((p : ℤ) • L.lattice).toAddSubgroup.addSubgroupOf L.lattice.toAddSubgroup =
-      φ.ker := by
+  let e : L.lattice.toAddSubgroup.toIntSubmodule ≃ₗ[ℤ] ℤ × ℤ := L.latticeEquivProd
+  have : Module.Free ℤ L.lattice.toAddSubgroup.toIntSubmodule := Module.Free.of_equiv e.symm
+  have : Module.Finite ℤ L.lattice.toAddSubgroup.toIntSubmodule := Module.Finite.equiv e.symm
+  have hrank : Module.finrank ℤ L.lattice.toAddSubgroup = 2 := by
+    rw [show Module.finrank ℤ L.lattice.toAddSubgroup =
+      Module.finrank ℤ L.lattice.toAddSubgroup.toIntSubmodule from rfl, e.finrank_eq]
+    simp
+  have hmap : ((p : ℤ) • L.lattice).toAddSubgroup =
+      L.lattice.toAddSubgroup.map (nsmulAddMonoidHom p) := by
     ext x
-    rw [AddSubgroup.mem_addSubgroupOf, Submodule.mem_toAddSubgroup,
-      Submodule.mem_smul_pointwise_iff_exists, AddMonoidHom.mem_ker]
-    simp only [φ, AddMonoidHom.mk'_apply, Prod.mk_eq_zero, ZMod.intCast_zmod_eq_zero_iff_dvd]
-    constructor
-    · rintro ⟨y, hy, hxy⟩
-      have hx : x = (p : ℤ) • (⟨y, hy⟩ : L.lattice) := Subtype.ext hxy.symm
-      have : e x = (p : ℤ) • e ⟨y, hy⟩ := by rw [hx, map_zsmul]
-      rw [this]
-      exact ⟨⟨_, rfl⟩, ⟨_, rfl⟩⟩
-    · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩
-      refine ⟨(e.symm (a, b) : ℂ), (e.symm (a, b)).2, ?_⟩
-      have : (p : ℤ) • e.symm (a, b) = (x : L.lattice) := by
-        apply e.injective
-        rw [map_zsmul, LinearEquiv.apply_symm_apply]
-        ext
-        · simp [ha]
-        · simp [hb]
-      rw [← this]
-      rfl
-  rw [AddSubgroup.relIndex, hker, AddSubgroup.index_ker, AddMonoidHom.range_eq_top.mpr,
-    AddSubgroup.card_top, Nat.card_prod, Nat.card_zmod, sq]
-  intro ⟨a, b⟩
-  refine ⟨⟨e.symm (a.val, b.val), (e.symm (a.val, b.val)).2⟩, ?_⟩
-  simp [φ]
+    rw [Submodule.mem_toAddSubgroup, Submodule.mem_smul_pointwise_iff_exists,
+      AddSubgroup.mem_map]
+    simp
+  rw [hmap, AddSubgroup.relIndex_map_nsmul, hrank]
 
 /-- For a proper ideal `L` of `𝒪 = ℤ + ℤω`, `L 𝒪 = L`. -/
 private theorem lattice_mul_eq_self {𝒪 : Subring ℂ} {ω : ℂ} (hω : ω.im ≠ 0)
