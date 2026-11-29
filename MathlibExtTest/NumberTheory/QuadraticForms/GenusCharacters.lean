@@ -57,8 +57,8 @@ character at $2$ is $\chi_8(3) = -1$. -/
 example : genusCharacterHom (D := -56) (by norm_num) isFundamental_neg_fiftysix
     ⟨_, mem_posDefSubgroup_three_two_five⟩
     ⟨2, Nat.mem_primeFactors.2 ⟨Nat.prime_two, by decide, by decide⟩⟩ = -1 := by
-  change genusSignUnit (genusCharacter (mk (D := -56) 3 2 5 (by norm_num [discrim])
-    (by norm_num)) 2) = -1
+  rw [← Units.val_inj, coe_genusCharacterHom_apply, Units.val_neg, Units.val_one]
+  change genusCharacter (mk (D := -56) 3 2 5 (by norm_num [discrim]) (by norm_num)) 2 = -1
   rw [genusCharacter_eq isFundamental_neg_fiftysix (r := 3)
     (mem_intValues_mk.2 ⟨1, 0, by ring⟩)
     (Int.isCoprime_iff_gcd_eq_one.2 (by norm_num))
@@ -69,6 +69,7 @@ example : genusCharacterHom (D := -56) (by norm_num) isFundamental_neg_fiftysix
 #check @genusCharacter_eq
 #check @genusCharacter_mul
 #check @genusCharacterHom
+#check @coe_genusCharacterHom_apply
 #check @ker_genusCharacterHom
 #check @sameGenus_iff_genusCharacter_eq
 #check @ratProperlyEquivalent_iff_genusChar_eq
