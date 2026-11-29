@@ -13,6 +13,7 @@ passes from the fibres to $S$.
 - [Fibrewise criterion of flatness for Noetherian local rings](fibrewise-criterion-of-flatness-noetherian-case.md)
 - [Fibrewise criterion of flatness for local rings, finite presentation case](fibrewise-criterion-of-flatness-finite-presentation-case.md)
 - [Fibrewise criterion of flatness](fibrewise-criterion-of-flatness.md)
+- [Fibrewise criterion of flatness over a locally Noetherian base](fibrewise-criterion-of-flatness-over-a-locally-noetherian-base.md)
 - [Étaleness at a point through flatness and the fibre](etaleness-at-a-point-through-flatness-and-the-fibre.md)
 - [Étaleness of a flat algebra at a prime](etaleness-of-a-flat-algebra-at-a-prime.md)
 - [Étaleness through the fibres](etaleness-through-the-fibres.md)
