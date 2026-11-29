@@ -30,7 +30,8 @@ fixes it, as in Boneh and Shoup's Definition 8.3, where the scheme is defined ov
   the two claimed leaf-to-root paths in lockstep, returns two distinct inputs of `H` with the
   same output.
 * `reduction`, `positionBindingAdvantage_le` (**position binding from collision resistance**,
-  Boneh and Shoup, Theorem 8.8): for a keyed hash family `F` whose key is the only public
+  the concrete analogue of Boneh and Shoup, Theorem 8.8): for a keyed hash family `F` whose key is
+  the only public
   parameter, the position-binding advantage of every adversary against the family
   `fun s => scheme (F.hash s) n` is at most the collision-finding advantage
   `Framework.collAdvantage F (reduction F n A)` (the experiment `Hash-coll` of Katz and Lindell,
@@ -77,59 +78,6 @@ private theorem root_ne_none {A : Type*} (h : A → A → A) (l : List A)
   | cons hd tl =>
     simp
 
-private theorem findCollisionAux_complete {A : Type*} [DecidableEq A]
-    (h : A → A → A) :
-    ∀ (k n i : ℕ) (x : A) (p : List A) (y : A) (q : List A) (r : A),
-      x ≠ y → MerkleTree.recompute h k n i x p = some r →
-        MerkleTree.recompute h k n i y q = some r →
-        ∃ c, MerkleTree.findCollisionAux h k n i x p y q = some c ∧
-          IsCollision (Function.uncurry h) c
-  | 0, _, _, x, p, y, q, _, hxy, hx, hy => by
-      rcases p with _ | ⟨_, _⟩
-      · rcases q with _ | ⟨_, _⟩
-        · simp only [MerkleTree.recompute, Option.some.injEq] at hx hy
-          exact (hxy (hx.trans hy.symm)).elim
-        · simp [MerkleTree.recompute] at hy
-      · simp [MerkleTree.recompute] at hx
-  | k + 1, n, i, x, p, y, q, r, hxy, hx, hy => by
-      simp only [MerkleTree.recompute] at hx hy
-      by_cases hodd : i % 2 = 1
-      · simp only [hodd, ↓reduceIte] at hx hy
-        rcases p with _ | ⟨sx, px⟩
-        · simp at hx
-        rcases q with _ | ⟨sy, py⟩
-        · simp at hy
-        have hpair : (sx, x) ≠ (sy, y) := fun heq => hxy (Prod.mk.inj heq).2
-        by_cases hout : h sx x = h sy y
-        · refine ⟨((sx, x), (sy, y)), ?_, hpair, hout⟩
-          simp [MerkleTree.findCollisionAux, hodd, hpair, hout]
-        · obtain ⟨c, hc, hcoll⟩ :=
-            findCollisionAux_complete h k ((n + 1) / 2) (i / 2) (h sx x) px
-              (h sy y) py r hout hx hy
-          refine ⟨c, ?_, hcoll⟩
-          simp [MerkleTree.findCollisionAux, hodd, hpair, hout, hc]
-      · simp only [hodd, ↓reduceIte] at hx hy
-        by_cases hnext : i + 1 < n
-        · simp only [hnext, ↓reduceIte] at hx hy
-          rcases p with _ | ⟨sx, px⟩
-          · simp at hx
-          rcases q with _ | ⟨sy, py⟩
-          · simp at hy
-          have hpair : (x, sx) ≠ (y, sy) := fun heq => hxy (Prod.mk.inj heq).1
-          by_cases hout : h x sx = h y sy
-          · refine ⟨((x, sx), (y, sy)), ?_, hpair, hout⟩
-            simp [MerkleTree.findCollisionAux, hodd, hnext, hpair, hout]
-          · obtain ⟨c, hc, hcoll⟩ :=
-              findCollisionAux_complete h k ((n + 1) / 2) (i / 2) (h x sx) px
-                (h y sy) py r hout hx hy
-            refine ⟨c, ?_, hcoll⟩
-            simp [MerkleTree.findCollisionAux, hodd, hnext, hpair, hout, hc]
-        · simp only [hnext, ↓reduceIte] at hx hy
-          obtain ⟨c, hc, hcoll⟩ :=
-            findCollisionAux_complete h k ((n + 1) / 2) (i / 2) x p y q r hxy
-              hx hy
-          exact ⟨c, by simp [MerkleTree.findCollisionAux, hodd, hnext, hc], hcoll⟩
-
 /-- The **Merkle vector commitment** with node hash `H` for vectors of `n` leaves: commit to the
 Merkle root of `T 0, …, T (n - 1)`, prove position `i` with the authentication path of leaf `i`,
 and verify a claimed leaf with the Merkle verifier for `n` leaves, rejecting the commitment
@@ -173,7 +121,8 @@ def extract {D : Type*} [DecidableEq D] (H : D × D → D) (n : ℕ)
       out.2.2.1.2 out.2.2.2.1 out.2.2.2.2).getD
     ((out.2.2.1.1, out.2.2.1.1), (out.2.2.1.1, out.2.2.1.1))
 
-/-- **Collision extraction** (the argument behind Boneh and Shoup, Theorem 8.8): if two openings
+/-- **Collision extraction** (the extraction step in the proof of Boneh and Shoup,
+Theorem 8.8): if two openings
 at position `i` verify distinct leaves `x ≠ x'` against one commitment `c`, then `extract` returns
 a collision of `H`: two distinct inputs with the same output. -/
 theorem collision_of_openings {D : Type*} [DecidableEq D] {H : D × D → D} {n : ℕ}
@@ -190,16 +139,17 @@ theorem collision_of_openings {D : Type*} [DecidableEq D] {H : D × D → D} {n 
     obtain ⟨_, hrec₁⟩ := h₁
     obtain ⟨_, hrec₂⟩ := h₂
     obtain ⟨c', hc', hcoll⟩ :=
-      findCollisionAux_complete (Function.curry H) _ _ _ _ _ _ _ _ hne hrec₁
+      MerkleTree.findCollisionAux_complete (Function.curry H) _ _ _ _ _ _ _ _ hne hrec₁
         hrec₂
     have hext : extract H n (some r, i, (x, p), (x', p')) = c' := by
       simp [extract, hc']
     rw [hext]
     exact hcoll
 
-/-- The collision finder built from a position-binding adversary against Merkle vector
-commitments: on the same key and the same coins, run the adversary and extract a collision of the
-node hash from its two openings. -/
+/-- The collision candidate built from a position-binding adversary against Merkle vector
+commitments: on the same key and the same coins, run the adversary and apply `extract` to its
+output. The candidate is returned on every run; it is a collision of the node hash whenever the
+run wins (`win_implies_collision`). -/
 def reduction {K D R : Type*} [DecidableEq D] (F : HashFamily K (D × D) D) (n : ℕ)
     (A : PositionBindingAdversary K n D (Option D) (List D) R) : CollisionFinder K (D × D) R where
   coins := A.coins
@@ -214,8 +164,9 @@ private theorem win_implies_collision {D : Type*} [DecidableEq D] (H : D × D �
   obtain ⟨h₁, h₂, hne⟩ := hwin
   exact collision_of_openings hne h₁ h₂
 
-/-- **Position binding of Merkle trees from collision resistance** (Boneh and Shoup,
-Theorem 8.8): for every keyed node hash family `F` (an arbitrary key distribution `F.gen`) and
+/-- **Position binding of Merkle trees from collision resistance** (the concrete analogue of
+Boneh and Shoup, Theorem 8.8): for every keyed node hash family `F` (an arbitrary key distribution
+`F.gen`) and
 every position-binding adversary `A` (with arbitrary coins), the success probability in the
 position-binding experiment for the Merkle vector commitments `scheme (F.hash s) n` under a key
 `s ← F.gen` is at most the collision-finding advantage of `reduction F n A` against `F`. -/

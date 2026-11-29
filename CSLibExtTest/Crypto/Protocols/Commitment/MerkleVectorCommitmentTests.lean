@@ -22,8 +22,8 @@ rejected.
 
 **Non-vacuity.** With a constant node hash on `Bool`, every two distinct inputs collide. An
 adversary then wins the position-binding game at length `2` with probability `1`, and the
-reduction turns it into a collision finder with advantage `1`. So the bound needs collision
-resistance, and the reduction does extract collisions.
+reduction turns it into a collision finder with advantage `1`. So the bound need not be small, and
+the reduction does extract collisions.
 
 **Edge cases.** A one-leaf tree is perfectly position binding for every node hash: its commitment
 is the leaf and only the empty proof verifies. The injective node hash `Nat.pair` gives advantage
@@ -128,8 +128,8 @@ private theorem no_win_one {D : Type*} [DecidableEq D] (H : D × D → D)
       · simp [MerkleTree.recompute] at hrec'
     · simp [MerkleTree.recompute] at hrec
 
-/-- **One leaf.** For every node hash family, a one-leaf tree is perfectly position binding: its
-commitment is the leaf, and only the empty proof verifies. -/
+/-- **One leaf.** For every node hash family, a one-leaf tree has position-binding advantage
+`0` for every adversary. Its commitment is the leaf, and only the empty proof verifies. -/
 theorem positionBindingAdvantage_one_leaf {K D R : Type*} [DecidableEq D]
     (F : HashFamily K (D × D) D) (A : PositionBindingAdversary K 1 D (Option D) (List D) R) :
     positionBindingAdvantage F.gen (fun s => scheme (F.hash s) 1) A = 0 := by
@@ -137,44 +137,6 @@ theorem positionBindingAdvantage_one_leaf {K D R : Type*} [DecidableEq D]
     bind_map_const_pure _ _ false (fun k r => ?h), winProb_pure]
   · rfl
   · exact decide_eq_false (no_win_one (F.hash k) (A.run k r))
-
-/-- For an injective node hash, two leaf-to-root recomputations reaching one root start from
-one leaf. This is the lockstep argument of the private `findCollisionAux_complete`. -/
-private theorem recompute_eq_of_injective {A : Type*} (h : A → A → A)
-    (hinj : Function.Injective (Function.uncurry h)) :
-    ∀ (k n i : ℕ) (x : A) (p : List A) (y : A) (q : List A) (r : A),
-      MerkleTree.recompute h k n i x p = some r →
-      MerkleTree.recompute h k n i y q = some r → x = y
-  | 0, _, _, _, p, _, q, _, hx, hy => by
-    rcases p with _ | ⟨_, _⟩
-    · rcases q with _ | ⟨_, _⟩
-      · simp only [MerkleTree.recompute, Option.some.injEq] at hx hy
-        exact hx.trans hy.symm
-      · simp [MerkleTree.recompute] at hy
-    · simp [MerkleTree.recompute] at hx
-  | k + 1, n, i, x, p, y, q, _, hx, hy => by
-    simp only [MerkleTree.recompute] at hx hy
-    by_cases hodd : i % 2 = 1
-    · simp only [hodd, ↓reduceIte] at hx hy
-      rcases p with _ | ⟨sx, px⟩
-      · simp at hx
-      rcases q with _ | ⟨sy, py⟩
-      · simp at hy
-      have heq := recompute_eq_of_injective h hinj k _ _ _ _ _ _ _ hx hy
-      have heq' : Function.uncurry h (sx, x) = Function.uncurry h (sy, y) := heq
-      exact congrArg Prod.snd (hinj heq')
-    · simp only [hodd, ↓reduceIte] at hx hy
-      by_cases hnext : i + 1 < n
-      · simp only [hnext, ↓reduceIte] at hx hy
-        rcases p with _ | ⟨sx, px⟩
-        · simp at hx
-        rcases q with _ | ⟨sy, py⟩
-        · simp at hy
-        have heq := recompute_eq_of_injective h hinj k _ _ _ _ _ _ _ hx hy
-        have heq' : Function.uncurry h (x, sx) = Function.uncurry h (y, sy) := heq
-        exact congrArg Prod.fst (hinj heq')
-      · simp only [hnext, ↓reduceIte] at hx hy
-        exact recompute_eq_of_injective h hinj k _ _ _ _ _ _ _ hx hy
 
 /-- The uncurried node hash built from `Nat.pair` is injective. -/
 private theorem pairHash_injective :
@@ -185,34 +147,14 @@ private theorem pairHash_injective :
   rw [Nat.unpair_pair, Nat.unpair_pair] at h
   exact h
 
-/-- Against `pairHash`, no output wins: two verifying openings start from one leaf. -/
-private theorem no_win_pairHash (n : ℕ)
-    (out : Option ℕ × Fin n × (ℕ × List ℕ) × (ℕ × List ℕ)) :
-    ¬ PositionBindingWin (scheme pairHash n) out := by
-  intro hwin
-  obtain ⟨c, i, ⟨x, p⟩, ⟨x', p'⟩⟩ := out
-  obtain ⟨h1, h2, hne⟩ := hwin
-  cases c with
-  | none => simp [scheme] at h1
-  | some r =>
-    have h1' : MerkleTree.verify (Function.curry pairHash) n (i : ℕ) x p r = true := h1
-    have h2' : MerkleTree.verify (Function.curry pairHash) n (i : ℕ) x' p' r = true := h2
-    rw [MerkleTree.verify_eq_true_iff] at h1' h2'
-    obtain ⟨-, hrec⟩ := h1'
-    obtain ⟨-, hrec'⟩ := h2'
-    have heq : x = x' :=
-      recompute_eq_of_injective _ pairHash_injective _ _ _ _ _ _ _ _ hrec hrec'
-    exact hne heq
-
 /-- **An injective node hash.** With `Nat.pair` as the node hash, every position-binding
 adversary has advantage `0`, at every length. -/
 theorem positionBindingAdvantage_pairHash {R : Type*} (n : ℕ)
     (A : PositionBindingAdversary Unit n ℕ (Option ℕ) (List ℕ) R) :
     positionBindingAdvantage (PMF.pure ()) (fun _ => scheme pairHash n) A = 0 := by
-  rw [positionBindingAdvantage, positionBindingGame,
-    bind_map_const_pure _ _ false (fun k r => ?h), winProb_pure]
-  · rfl
-  · exact decide_eq_false (no_win_pairHash n (A.run k r))
+  exact positionBindingAdvantage_eq_zero_of_injective
+    ({ gen := PMF.pure (), hash := fun _ => pairHash } : HashFamily Unit (ℕ × ℕ) ℕ)
+    (fun _ => pairHash_injective) n A
 
 /-- The **identity vector commitment** ("send the vector"): the commitment is the vector itself,
 proofs are empty, and the verifier reads the claimed position off the commitment. -/
@@ -250,8 +192,8 @@ theorem positionBindingAdvantage_identity {K R : Type*} (n : ℕ) (X : Type*) [D
   · rfl
   · exact decide_eq_false (no_win_identity n X (A.run k r))
 
-/-- **Not succinct.** Over `Bool` the identity vector commitment takes `2 ^ n` values at length
-`n`, so no bound on its number of commitments holds at every length. -/
+/-- **Not succinct.** No bound on the number of commitments of the identity vector commitment
+over `Bool` holds at every length: at length `n` it takes `2 ^ n` values. -/
 theorem identity_commitments_unbounded :
     ¬ ∃ B : ℕ, ∀ n, Nat.card (Set.range (identity n Bool).commit) ≤ B := by
   rintro ⟨B, hB⟩

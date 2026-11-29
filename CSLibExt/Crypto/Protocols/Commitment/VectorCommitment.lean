@@ -13,20 +13,24 @@ public import CSLibExt.Crypto.Framework.Advantage
 /-!
 # Vector commitments and the position-binding game
 
-A **vector commitment scheme** for vectors `T : Fin n → X` of a fixed length `n` is Boneh and
-Shoup's authenticated data structure scheme `D = (H, P, V)` over `(Xⁿ, Y)` (Definition 8.3):
+A **vector commitment scheme** for vectors `T : Fin n → X` of a fixed length `n` adapts the
+deterministic syntax of Boneh and Shoup's authenticated data structure scheme `D = (H, P, V)`
+over `(Xⁿ, Y)` (Definition 8.3), with correctness kept separate and efficiency not modelled:
 `commit` computes the commitment `H(T)`, `prove T i` computes a proof that position `i` of `T`
 holds `T i`, and `verify i x c π` checks the claim that position `i` of the vector committed in
-`c` holds `x`. All three are deterministic. The source's prover also receives the claimed entry,
-which is `T i`, so `prove` takes only `T` and `i`.
+`c` holds `x`. All three are deterministic. The source's prover takes the claimed entry as an
+argument in general; the honest correctness call proves the entry `T i`, so `prove` takes only
+`T` and `i`.
 
 * `VectorCommitmentScheme`, `VectorCommitmentScheme.Correct`: the syntax and the correctness
   requirement of Definition 8.3 (every honest proof verifies against the honest commitment).
 * `PositionBindingAdversary`, `PositionBindingWin`, `positionBindingGame`,
-  `positionBindingAdvantage`: Attack Game 8.2 for a keyed family `S : K → VectorCommitmentScheme`
+  `positionBindingAdvantage`: a keyed analogue of Attack Game 8.2, for a keyed family
+  `S : K → VectorCommitmentScheme`
   with key generation `gen`. A key `k ← gen` is published; the adversary outputs a commitment
   `c`, a position `i` and two pairs `(x, π)` and `(x', π')`, and wins when both pairs verify at
-  position `i` against `c` and `x ≠ x'`. The advantage is the source's `ADSadv[A, D]`; for vector
+  position `i` against `c` and `x ≠ x'`. For a constant family the advantage is the source's
+  `ADSadv[A, D]`; for vector
   commitments this property is called *position binding*. Definition 8.4 (security: negligible
   advantage for every efficient adversary) is not restated.
 
@@ -51,8 +55,10 @@ namespace Cslib.Crypto.Protocols.Commitment
 
 open Cslib.Crypto.Framework
 
-/-- A **vector commitment scheme** for vectors of `n` entries in `X`, with commitments in `C` and
-position proofs in `P` (Boneh and Shoup, Definition 8.3). -/
+/-- A **vector commitment scheme** for vectors of `n` entries in `X`, with commitments in `C`
+and position proofs in `P`: the deterministic syntax adapted from Boneh and Shoup,
+Definition 8.3. Correctness is the separate `VectorCommitmentScheme.Correct`; the efficiency
+of the three algorithms is not modelled. -/
 structure VectorCommitmentScheme (n : ℕ) (X C P : Type*) where
   /-- The commitment `H(T)` to a vector `T`. -/
   commit : (Fin n → X) → C
@@ -69,7 +75,8 @@ def VectorCommitmentScheme.Correct {n : ℕ} {X C P : Type*}
   ∀ (T : Fin n → X) (i : Fin n), S.verify i (T i) (S.commit T) (S.prove T i) = true
 
 /-- A position-binding adversary against a keyed family of vector commitment schemes with keys in
-`K` (Boneh and Shoup, Attack Game 8.2): with coins `r ← coins`, from the key it outputs a
+`K` (keyed analogue of Boneh and Shoup, Attack Game 8.2): with coins `r ← coins`, from the
+key it outputs a
 commitment, a position and two entry-proof pairs. -/
 structure PositionBindingAdversary (K : Type*) (n : ℕ) (X C P R : Type*) where
   /-- The distribution of the adversary's random coins. -/
@@ -88,7 +95,8 @@ instance {n : ℕ} {X C P : Type*} [DecidableEq X] (S : VectorCommitmentScheme n
     (out : C × Fin n × (X × P) × (X × P)) : Decidable (PositionBindingWin S out) := by
   unfold PositionBindingWin; infer_instance
 
-/-- **The position-binding experiment** (Boneh and Shoup, Attack Game 8.2) for the keyed family
+/-- **The position-binding experiment** (keyed analogue of Boneh and Shoup, Attack Game 8.2)
+for the keyed family
 `S` with key generation `gen`: `k ← gen`, `r ← A.coins`, and the experiment outputs `1` when
 `A.run k r` opens one position of one commitment of `S k` to two different entries. -/
 noncomputable def positionBindingGame {K : Type*} {n : ℕ} {X C P R : Type*} [DecidableEq X]
@@ -96,7 +104,8 @@ noncomputable def positionBindingGame {K : Type*} {n : ℕ} {X C P R : Type*} [D
     (A : PositionBindingAdversary K n X C P R) : PMF Bool :=
   gen.bind fun k => A.coins.map fun r => decide (PositionBindingWin (S k) (A.run k r))
 
-/-- The position-binding advantage, Boneh and Shoup's `ADSadv[A, D]`: the success probability in
+/-- The position-binding advantage, the keyed analogue of Boneh and Shoup's `ADSadv[A, D]`: the
+success probability in
 `positionBindingGame`. -/
 noncomputable def positionBindingAdvantage {K : Type*} {n : ℕ} {X C P R : Type*}
     [DecidableEq X] (gen : PMF K) (S : K → VectorCommitmentScheme n X C P)
