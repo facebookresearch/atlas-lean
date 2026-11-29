@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.PopulationGenetics.Diffusion.TwoLocusSelection
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -17,13 +16,14 @@ import Mathlib.Tactic.NormNum
 
 The four components of the drift are the formulas of the page, and on the simplex those of
 He, Dai, Beaumont and Yu (2020, Eq. 2), which write `x₃ + x₄` and `x₂ + x₄` for `1 - p_A` and
-`1 - p_B`. Each column of `σ` has nonzero entries only in the rows of its two haplotypes, with
-opposite signs; the entries at the uniform point and at a boundary point. At a vertex (one
-haplotype fixed) `σ`, `Σ` and the drift vanish. Without selection the drift is the recombination
-drift of `twoLocusGenerator`, and in general the drift minus the selection drift is `2 N` times the
-per-generation change under `recombine r` (`twoLocusGenerator_X`), read off the generator identity
-of the main theorem. At a point with a negative frequency `σ σᵀ ≠ Σ`, so the nonnegativity
-hypothesis is needed.
+`1 - p_B`. Without selection the drift is the recombination drift of `twoLocusGenerator`, and in
+general the drift minus the selection drift is `2 N` times the per-generation change under
+`recombine r` (`twoLocusGenerator_X`), read off the generator identity of the main theorem. For
+every `x`, each column of `σ` has nonzero entries only in the rows of its two haplotypes, with
+opposite signs. At the uniform point every entry of `σ` is `1/4`, `-1/4` or `0`; on the boundary
+face `x₃ = x₄ = 0` the columns of `{1, 2}` and `{1, 3}` are computed and `σ σᵀ = Σ`. At the vertex
+where haplotype `1` is fixed, `σ`, `Σ` and the drift vanish. At a point with a negative frequency
+`σ σᵀ ≠ Σ`, so the nonnegativity hypothesis is needed.
 -/
 
 @[expose] public section
@@ -122,11 +122,13 @@ example (x : Bool × Bool → ℝ) :
       diffusionCoeff x (false, true) p12 = 0 ∧ diffusionCoeff x (false, false) p12 = 0 := by
   simp [diffusionCoeff, HaplotypePair.fst, HaplotypePair.snd]
 
-/-- The column of `{3, 4}` moves mass between haplotypes `3` and `4` only. -/
-example (x : Bool × Bool → ℝ) :
-    diffusionCoeff x (false, false) p34 = -diffusionCoeff x (false, true) p34 ∧
-      diffusionCoeff x (true, true) p34 = 0 ∧ diffusionCoeff x (true, false) p34 = 0 := by
-  simp [diffusionCoeff, HaplotypePair.fst, HaplotypePair.snd]
+/-- For every `x`, each column of `σ` has nonzero entries only in the rows of its two
+haplotypes, and the entry in the row of the second is minus the entry in the row of the first. -/
+example (x : Bool × Bool → ℝ) (k : HaplotypePair) :
+    diffusionCoeff x k.snd k = -diffusionCoeff x k.fst k ∧
+      ∀ g, g ≠ k.fst → g ≠ k.snd → diffusionCoeff x g k = 0 := by
+  refine ⟨?_, fun g h1 h2 => by simp [diffusionCoeff, h1, h2]⟩
+  cases k <;> simp [diffusionCoeff, HaplotypePair.fst, HaplotypePair.snd]
 
 /-- The uniform point. -/
 noncomputable abbrev uniform : Bool × Bool → ℝ := fun _ => 1 / 4
@@ -136,30 +138,38 @@ theorem uniform_nonneg : ∀ g, 0 ≤ uniform g := fun _ => by norm_num
 theorem sum_uniform : ∑ g, uniform g = 1 := by
   rw [sum_four]; norm_num
 
-/-- At the uniform point every nonzero entry of `σ` is `±1/4`. -/
-example : diffusionCoeff uniform (true, true) p14 = 1 / 4 ∧
-    diffusionCoeff uniform (false, false) p14 = -(1 / 4) := by
-  simp [diffusionCoeff, HaplotypePair.fst, HaplotypePair.snd]
+/-- At the uniform point the column of `{i, j}` has `1/4` in row `i`, `-1/4` in row `j` and `0`
+in the other two rows. -/
+example (g : Bool × Bool) (k : HaplotypePair) :
+    diffusionCoeff uniform g k =
+      if g = k.fst then 1 / 4 else if g = k.snd then -(1 / 4) else 0 := by
+  have h : Real.sqrt (1 / 4 * (1 / 4)) = 1 / 4 := Real.sqrt_mul_self (by norm_num)
+  simp only [diffusionCoeff, of_apply, uniform, h]
+  split_ifs <;> norm_num
 
-/-- At the uniform point there is a `4 × 3` square root of `Σ`, and every increment keeps the
-frequencies summing to `1`. -/
+/-- At the uniform point there is a `4 × 3` square root of `Σ`, and, with `αA = 1`, `αB = 2`,
+`hA = 1/2`, `hB = 0` and `ρ = 3`, every increment `μ dt + σ dW` keeps the frequencies summing to
+`1`. -/
 example : (∃ ν : Matrix (Bool × Bool) (Fin 3) ℝ,
       ν * νᵀ = diagonal uniform - vecMulVec uniform uniform) ∧
-    ∑ g, (uniform g + drift 1 2 (1 / 2) 0 3 uniform g * 5 +
-      (diffusionCoeff uniform *ᵥ fun _ => 1) g) = 1 :=
+    ∀ (dt : ℝ) (dW : HaplotypePair → ℝ), ∑ g, (uniform g + drift 1 2 (1 / 2) 0 3 uniform g * dt +
+      (diffusionCoeff uniform *ᵥ dW) g) = 1 :=
   ⟨(diffusionCoeff_mul_transpose_and_generator 1 2 (1 / 2) 0 3 uniform_nonneg sum_uniform).2.1,
     (diffusionCoeff_mul_transpose_and_generator 1 2 (1 / 2) 0 3 uniform_nonneg
-      sum_uniform).2.2.2.2.2.2 5 _⟩
+      sum_uniform).2.2.2.2.2.2⟩
 
-/-- On the boundary face `x₃ = x₄ = 0` (allele `A₁` fixed), `σ` is finite there: the column of
-`{1, 2}` has entries `±1/2` and the column of `{1, 3}` is `0`. -/
+/-- On the boundary face `x₃ = x₄ = 0` (allele `A₁` fixed), at `x = (1/2, 1/2, 0, 0)`, the column
+of `{1, 2}` is `(1/2, -1/2, 0, 0)`, the column of `{1, 3}` is `0`, and `σ σᵀ = Σ`. -/
 example :
     let x : Bool × Bool → ℝ := fun g => if g.1 then 1 / 2 else 0
-    diffusionCoeff x (true, true) p12 = 1 / 2 ∧ diffusionCoeff x (true, true) p13 = 0 ∧
+    (∀ g, diffusionCoeff x g p12 =
+        if g = (true, true) then 1 / 2 else if g = (true, false) then -(1 / 2) else 0) ∧
+      (∀ g, diffusionCoeff x g p13 = 0) ∧
       diffusionCoeff x * (diffusionCoeff x)ᵀ = diagonal x - vecMulVec x x := by
   intro x
-  refine ⟨by simp [x, diffusionCoeff, HaplotypePair.fst, HaplotypePair.snd],
-    by simp [x, diffusionCoeff, HaplotypePair.fst, HaplotypePair.snd], ?_⟩
+  refine ⟨fun g => ?_, fun g => ?_, ?_⟩
+  · rcases g with ⟨_ | _, _ | _⟩ <;> simp [x, diffusionCoeff, HaplotypePair.fst, HaplotypePair.snd]
+  · rcases g with ⟨_ | _, _ | _⟩ <;> simp [x, diffusionCoeff, HaplotypePair.fst, HaplotypePair.snd]
   refine (diffusionCoeff_mul_transpose_and_generator 0 0 0 0 0 (fun g => ?_) ?_).1
   · simp only [x]; split_ifs <;> norm_num
   · rw [sum_four]; norm_num [x]
@@ -182,18 +192,23 @@ example (αA αB hA hB ρ : ℝ) :
       simp [e, drift, selectionDrift, alleleFreqFst, alleleFreqSnd, linkageDiseq]
 
 /-- The nonnegativity hypothesis is needed: at `x = (2, -1, 0, 0)`, whose entries sum to `1`,
-`σ σᵀ` and `Σ` differ in the entry `(1, 2)`, which is `0` for `σ σᵀ` (as `√(-2) = 0`) and
-`-x₁ x₂ = 2` for `Σ`. -/
+the entry `(1, 2)` is `0` for `σ σᵀ` (as `√(-2) = 0`) and `-x₁ x₂ = 2` for `Σ`, so `σ σᵀ ≠ Σ`. -/
 example :
     let x : Bool × Bool → ℝ := fun g =>
       if g = (true, true) then 2 else if g = (true, false) then -1 else 0
-    (∑ g, x g = 1) ∧ diffusionCoeff x * (diffusionCoeff x)ᵀ ≠ diagonal x - vecMulVec x x := by
+    (∑ g, x g = 1) ∧ (diffusionCoeff x * (diffusionCoeff x)ᵀ) (true, true) (true, false) = 0 ∧
+      (diagonal x - vecMulVec x x) (true, true) (true, false) = 2 ∧
+      diffusionCoeff x * (diffusionCoeff x)ᵀ ≠ diagonal x - vecMulVec x x := by
   intro x
-  refine ⟨by rw [sum_four]; norm_num [x], fun h => ?_⟩
-  have h12 := congrFun (congrFun h (true, true)) (true, false)
   have hneg : Real.sqrt (-2) = 0 := Real.sqrt_eq_zero'.2 (by norm_num)
-  simp only [Matrix.mul_apply, transpose_apply, HaplotypePair.sum_univ, diffusionCoeff, of_apply,
-    HaplotypePair.fst, HaplotypePair.snd, Matrix.sub_apply, diagonal_apply, vecMulVec_apply] at h12
-  norm_num [x, hneg] at h12
+  have h12 : (diffusionCoeff x * (diffusionCoeff x)ᵀ) (true, true) (true, false) = 0 := by
+    simp only [Matrix.mul_apply, transpose_apply, HaplotypePair.sum_univ, diffusionCoeff, of_apply,
+      HaplotypePair.fst, HaplotypePair.snd]
+    norm_num [x, hneg]
+  have hS : (diagonal x - vecMulVec x x) (true, true) (true, false) = 2 := by
+    norm_num [x, Matrix.sub_apply, diagonal_apply, vecMulVec_apply]
+  refine ⟨by rw [sum_four]; norm_num [x], h12, hS, fun h => ?_⟩
+  rw [h] at h12
+  linarith
 
 end DomainsTest.Biology.PopulationGenetics.Diffusion.TwoLocusSelection

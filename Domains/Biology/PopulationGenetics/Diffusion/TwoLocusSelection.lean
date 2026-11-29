@@ -21,11 +21,11 @@ Two loci `A` and `B`, with alleles `A₁, A₂` and `B₁, B₂`, in a diploid, 
 population of `N` individuals, at recombination fraction `r`. Viability selection is
 multiplicative across loci; at `A` the genotypes `A₁A₁`, `A₁A₂`, `A₂A₂` have relative viabilities
 `1`, `1 - h_A s_A`, `1 - s_A`, and likewise at `B`. With time in units of `2 N` generations and
-`α_A = 2 N s_A`, `α_B = 2 N s_B`, `ρ = 4 N r`, He, Dai, Beaumont and Yu (2020, Section 2.1)
-write the frequencies `X = (X₁, X₂, X₃, X₄)` of the haplotypes `1 = A₁B₁`, `2 = A₁B₂`,
-`3 = A₂B₁`, `4 = A₂B₂` as a solution of `dX = μ(X) dt + σ(X) dW`, with `W` a six-dimensional
-standard Brownian motion and an explicit `4 × 6` diffusion coefficient `σ` that has one column per
-pair of haplotypes (their Eqs. 2, 4 and 5).
+`α_A = 2 N s_A`, `α_B = 2 N s_B`, `ρ = 4 N r`, He, Dai, Beaumont and Yu (2020, Materials and
+Methods, *Wright–Fisher diffusion*) write the frequencies `X = (X₁, X₂, X₃, X₄)` of the haplotypes
+`1 = A₁B₁`, `2 = A₁B₂`, `3 = A₂B₁`, `4 = A₂B₂` as a solution of `dX = μ(X) dt + σ(X) dW`, with
+`W` a six-dimensional standard Brownian motion and an explicit `4 × 6` diffusion coefficient `σ`
+that has one column per pair of haplotypes (their Eqs. 2, 4 and 5).
 
 Haplotypes are gametes `g : Bool × Bool` in the encoding of
 `Domains.Biology.PopulationGenetics.Linkage` (`true` for `A₁` at the first locus and for `B₁` at
@@ -61,7 +61,7 @@ operator `f ↦ ∑_g μ_g ∂_g f + ½ ∑_{g,h} (s sᵀ)_{gh} ∂_g ∂_h f`; 
 
 * Z. He, X. Dai, M. Beaumont and F. Yu, *Detecting and quantifying natural selection at two
   linked loci from time series data of allele frequencies with forward-in-time simulations*,
-  Genetics 216 (2020), 521–541, Section 2.1, Eqs. 1–5.
+  Genetics 216 (2020), 521–541, Materials and Methods, *Wright–Fisher diffusion*, Eqs. 1–5.
 -/
 
 @[expose] public section
@@ -300,10 +300,11 @@ theorem sum_add_drift_add_mulVec (αA αB hA hB ρ : ℝ) {x : Bool × Bool → 
   ring
 
 /-- **Two-locus Wright–Fisher diffusion with selection and an explicit diffusion coefficient**
-(He, Dai, Beaumont and Yu 2020, Section 2.1, Eqs. 1–5). Let `x` be haplotype frequencies on the
-simplex (`0 ≤ x g` for every `g` and `∑ g, x g = 1`), let `αA`, `αB`, `hA`, `hB` and `ρ` be any
-real numbers, and let `Σ(x) = diagonal x - vecMulVec x x`, the Wright–Fisher infinitesimal
-covariance, with `Σ_{gg} = x_g (1 - x_g)` and `Σ_{gh} = -x_g x_h` for `g ≠ h`. Then:
+(He, Dai, Beaumont and Yu 2020, Materials and Methods, *Wright–Fisher diffusion*, Eqs. 1–5). Let
+`x` be haplotype frequencies on the simplex (`0 ≤ x g` for every `g` and `∑ g, x g = 1`), let
+`αA`, `αB`, `hA`, `hB` and `ρ` be any real numbers, and let `Σ(x) = diagonal x - vecMulVec x x`,
+the Wright–Fisher infinitesimal covariance, with `Σ_{gg} = x_g (1 - x_g)` and `Σ_{gh} = -x_g x_h`
+for `g ≠ h`. Then:
 
 1. `σ(x) σ(x)ᵀ = Σ(x)`, for the diffusion coefficient `σ = diffusionCoeff`;
 2. `Σ(x)` has a `4 × 3` square root `ν`, `ν νᵀ = Σ(x)`;
