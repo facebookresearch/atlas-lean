@@ -54,8 +54,8 @@ def voronoiDiagram {n : ℕ} (sites : Fin n ↪ Plane) (_ : 2 ≤ n) : Fin n →
 
 variable {n : ℕ} {sites : Fin n ↪ Plane} {hn : 2 ≤ n} {q : Plane} {i j : Fin n}
 
-/-- A point lies in the closed cell of `i` exactly when it is at least as close to `sites i` as
-to every site. -/
+/-- For `n ≥ 2` distinct planar sites, a point lies in the closed cell of `i` exactly when it is
+at least as close to `sites i` as to every site. -/
 theorem mem_voronoiDiagram_iff : q ∈ voronoiDiagram sites hn i ↔
     ∀ j, dist q (sites i) ≤ dist q (sites j) := Iff.rfl
 
@@ -86,7 +86,8 @@ and is empty if there is no open edge for the pair. -/
 def voronoiClosedEdge (sites : Fin n ↪ Plane) (hn : 2 ≤ n) (i j : Fin n) : Set Plane :=
   closure (voronoiEdge sites hn i j)
 
-/-- The closed edge of `i` and `j` is the topological closure of their open edge. -/
+/-- For `n ≥ 2` distinct planar sites, the closed edge of `i` and `j` is the topological
+closure of their open edge. -/
 theorem voronoiClosedEdge_eq_closure :
     voronoiClosedEdge sites hn i j = closure (voronoiEdge sites hn i j) := by rfl
 
