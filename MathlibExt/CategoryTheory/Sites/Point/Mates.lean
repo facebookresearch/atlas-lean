@@ -58,16 +58,18 @@ lemma toPresheafFiber_skyscraperSheafAdjunction_counit (Φ : Point.{w} J)
     exact (congrArg (fun f : S.obj Q ⟶ S.obj Q => f ≫ adj.counit.app M)
       (S.map_id Q)).trans (Category.id_comp (adj.counit.app M))
   have hg : g = 𝟙 Q.obj := (sheafToPresheaf J A).map_id Q
-  change Φ.toPresheafFiber U x Q.obj ≫ adj.counit.app M = _
-  calc
-    _ = Φ.toPresheafFiber U x Q.obj ≫ (adj.homEquiv Q M).symm (𝟙 Q) :=
-      congrArg (fun f : S.obj Q ⟶ M => Φ.toPresheafFiber U x Q.obj ≫ f) hc.symm
-    _ = Φ.toPresheafFiber U x Q.obj ≫ Φ.skyscraperPresheafHomEquiv.symm g :=
-      congrArg (fun f : S.obj Q ⟶ M => Φ.toPresheafFiber U x Q.obj ≫ f) he
-    _ = g.app (op U) ≫ Pi.π (fun (_ : Φ.fiber.obj U) => M) x :=
-      Φ.toPresheafFiber_skyscraperPresheafHomEquiv_symm (P := Q.obj) g U x
-    _ = Pi.π (fun (_ : Φ.fiber.obj U) => M) x := by
-      rw [hg, NatTrans.id_app, Category.id_comp]
+  have hs : Φ.toPresheafFiber U x Q.obj ≫ adj.counit.app M =
+      Φ.toPresheafFiber U x Q.obj ≫ Φ.skyscraperPresheafHomEquiv.symm g :=
+    (congrArg (fun f : S.obj Q ⟶ M => Φ.toPresheafFiber U x Q.obj ≫ f) hc.symm).trans
+      (congrArg (fun f : S.obj Q ⟶ M => Φ.toPresheafFiber U x Q.obj ≫ f) he)
+  have hp : Φ.toPresheafFiber U x Q.obj ≫ Φ.skyscraperPresheafHomEquiv.symm g =
+      g.app (op U) ≫ Pi.π (fun (_ : Φ.fiber.obj U) => M) x :=
+    Φ.toPresheafFiber_skyscraperPresheafHomEquiv_symm (P := Q.obj) (M := M) g U x
+  have hgU : g.app (op U) = 𝟙 (Q.obj.obj (op U)) := NatTrans.congr_app hg (op U)
+  have hi : g.app (op U) ≫ Pi.π (fun (_ : Φ.fiber.obj U) => M) x =
+      Pi.π (fun (_ : Φ.fiber.obj U) => M) x := by
+    rw [hgU, Category.id_comp]
+  exact hs.trans (hp.trans hi)
 
 /-- Let J be a topology on C and A have w-sized products and colimits of size (w,w). For points
 Φ,Ψ and j : Φ → Ψ, write j_U : Ψ(U) → Φ(U) for its fiber map. The adjoint mate on skyscrapers
@@ -94,8 +96,22 @@ lemma conjugateEquiv_sheafFiber_app_π {Φ Ψ : Point.{w} J} (j : Φ ⟶ Ψ)
     conjugateEquiv_counit adjΦ adjΨ α M
   have h := congrArg (fun f : Ψ.presheafFiber.obj Q.obj ⟶ M =>
     Ψ.toPresheafFiber U y Q.obj ≫ f) hm
-  rw [Ψ.toPresheafFiber_naturality_assoc,
-    toPresheafFiber_skyscraperSheafAdjunction_counit] at h
+  have hn : Ψ.toPresheafFiber U y Q.obj ≫ Ψ.presheafFiber.map β.hom =
+      β.hom.app (op U) ≫ Ψ.toPresheafFiber U y ((RΨ.obj M).obj) :=
+    Ψ.toPresheafFiber_naturality (P := Q.obj) (Q := (RΨ.obj M).obj) β.hom U y
+  have hpΨ : Ψ.toPresheafFiber U y ((RΨ.obj M).obj) ≫ adjΨ.counit.app M =
+      Pi.π (fun (_ : Ψ.fiber.obj U) => M) y :=
+    toPresheafFiber_skyscraperSheafAdjunction_counit Ψ M U y
+  have hleft : Ψ.toPresheafFiber U y Q.obj ≫
+      Ψ.presheafFiber.map β.hom ≫ adjΨ.counit.app M =
+        β.hom.app (op U) ≫ Pi.π (fun (_ : Ψ.fiber.obj U) => M) y :=
+    (Category.assoc (Ψ.toPresheafFiber U y Q.obj)
+      (Ψ.presheafFiber.map β.hom) (adjΨ.counit.app M)).symm.trans
+        ((congrArg (fun f : Q.obj.obj (op U) ⟶ Ψ.presheafFiber.obj ((RΨ.obj M).obj) =>
+          f ≫ adjΨ.counit.app M) hn).trans
+            ((Category.assoc (β.hom.app (op U))
+              (Ψ.toPresheafFiber U y ((RΨ.obj M).obj)) (adjΨ.counit.app M)).trans
+                (congrArg (fun f => β.hom.app (op U) ≫ f) hpΨ)))
   have hj : Ψ.toPresheafFiber U y Q.obj ≫ j.presheafFiber.app Q.obj =
       Φ.toPresheafFiber U (j.hom.app U y) Q.obj := by
     simpa only [Hom.presheafFiber] using
@@ -107,9 +123,17 @@ lemma conjugateEquiv_sheafFiber_app_π {Φ Ψ : Point.{w} J} (j : Φ ⟶ Ψ)
           exact congrArg
             (fun z => Φ.toPresheafFiber Y z Q.obj)
             (j.hom.naturality_apply f x).symm) U y)
-  rw [← Category.assoc, hj] at h
-  rw [toPresheafFiber_skyscraperSheafAdjunction_counit] at h
-  exact h
+  have hpΦ : Φ.toPresheafFiber U (j.hom.app U y) Q.obj ≫ adjΦ.counit.app M =
+      Pi.π (fun (_ : Φ.fiber.obj U) => M) (j.hom.app U y) :=
+    toPresheafFiber_skyscraperSheafAdjunction_counit Φ M U (j.hom.app U y)
+  have hright : Ψ.toPresheafFiber U y Q.obj ≫
+      j.presheafFiber.app Q.obj ≫ adjΦ.counit.app M =
+        Pi.π (fun (_ : Φ.fiber.obj U) => M) (j.hom.app U y) :=
+    (Category.assoc (Ψ.toPresheafFiber U y Q.obj)
+      (j.presheafFiber.app Q.obj) (adjΦ.counit.app M)).symm.trans
+        ((congrArg (fun f : Q.obj.obj (op U) ⟶ Φ.presheafFiber.obj Q.obj =>
+          f ≫ adjΦ.counit.app M) hj).trans hpΦ)
+  exact hleft.symm.trans (h.trans hright)
 
 end CategoryTheory.GrothendieckTopology.Point
 

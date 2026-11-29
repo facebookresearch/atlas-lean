@@ -121,7 +121,7 @@ theorem fieldClosurePointHom_app_surjective (σ : Ω →ₐ[k] Ψ)
   have hrange : Set.range z0.base ⊆ Set.range j.base := by
     rintro _ ⟨a, rfl⟩
     rwa [Subsingleton.elim a default]
-  let y : Spec R ⟶ U.left := IsOpenImmersion.lift j z0 hrange
+  let y : Spec (.of Ψ) ⟶ Spec R := IsOpenImmersion.lift j z0 hrange
   have hy : y ≫ j = z0 := IsOpenImmersion.lift_fac j z0 hrange
   let f : Spec R ⟶ Spec (.of k) := j ≫ U.hom
   letI : Algebra k R := (Spec.preimage f).hom.toAlgebra
