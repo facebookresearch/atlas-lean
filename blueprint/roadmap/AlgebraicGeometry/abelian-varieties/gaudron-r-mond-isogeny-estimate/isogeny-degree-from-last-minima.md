@@ -15,12 +15,22 @@ $$\Lambda = \Lambda\bigl(\operatorname{Hom}_K(Z(A''), Z(A))\bigr), \quad \Lambda
 \Lambda\bigl(\operatorname{End}_K(Z(A_i))\bigr)$$
 
 be the last minima for the [Rosati metrics](rosati-metric-on-homomorphisms.md) of these principal
-polarizations. Then:
+polarizations. Fix also auxiliary [polarizations](../polarization.md) $L_i$ of $A_i$ and
+$\widehat L_i$ of $\widehat A_i$ over $K$ such that $\phi_{L_i} \circ \phi_{\widehat L_i}$ is
+multiplication by an integer, and put
+
+$$V_i = \operatorname{vol}(\operatorname{End}_K A_i), \qquad W_i = \Bigl(\frac{h^0(A_i,
+L_i)}{h^0(\widehat A_i, \widehat L_i)}\Bigr)^{d_i / 2g_i}
+\operatorname{vol}\bigl(\operatorname{Hom}_K(A_i, \widehat A_i)\bigr),$$
+
+and let $\widehat W_i$ be the quantity obtained from $W_i$ by exchanging $A_i$ and $\widehat A_i$.
+Then:
 
 1. There is an [isogeny](../isogenies-of-abelian-schemes.md) $A \to A''$ defined over $K$ of degree
    at most
 
-    $$(16g)^{2g}\, \Lambda^{4g} \prod_{i=1}^t \Lambda_i^{8 n_i^2 g_i d_i}.$$
+    $$(16g)^{2g}\, \Lambda^{4g} \prod_{i=1}^t V_i^{\,g_i n_i \min(2n_i, 4)}\,
+    \widehat W_i^{\,2 g_i n_i / d_i}.$$
 
 2. There is a pair of isogenies $\varphi_1 \colon A \to A'$ and $\varphi_2 \colon A' \to A$ defined
    over $K$ with
@@ -28,19 +38,22 @@ polarizations. Then:
     $$\max(\deg \varphi_1, \deg \varphi_2) \le (16g)^{4g}\, (\Lambda \Lambda')^{4g} \prod_{i=1}^t
     \Lambda_i^{8 n_i^2 g_i d_i}.$$
 
-Item 2 is Gaudron and Rémond's Proposition 6.3 (3). Item 1 is their Proposition 6.2, an isogeny $A
-\to A''$ of degree at most $(16g)^{2g} \Lambda^{4g} \prod_i V_i^{g_i n_i \min(2n_i, 4)}
-\widehat{W}_i^{\,2 g_i n_i / d_i}$, combined with their Lemme 6.1, $V_i^a W_i^b \widehat{W}_i^{\,c}
-\le \Lambda_i^{4 d_i \max(a/2, b, c)}$, for $a = g_i n_i \min(2n_i, 4)$, $b = 0$ and $c = 2 g_i n_i /
-d_i$: then $\max(a/2, c) \le 2 g_i n_i^2$. Here (p. 2084) $V_i = \operatorname{vol}(\operatorname{End}_K
-A_i)$ is an ordinary covolume, while $W_i = (h^0(A_i, L_i) / h^0(\widehat A_i,
-\widehat L_i))^{d_i/2g_i} \operatorname{vol}(\operatorname{Hom}_K(A_i, \widehat A_i))$ and
-$\widehat W_i$, obtained by exchanging $A_i$ and $\widehat A_i$, are covolumes multiplied by ratios
-of the dimensions $h^0$ for auxiliary polarizations $L_i$ of $A_i$ and $\widehat L_i$ of $\widehat
-A_i$; none of them appears in the bound. They use item 1 for the height of $A''$ in the
-last step of the isogeny estimate (Lemme 9.4, p. 2100), noting that Proposition 6.2 gives a bound
-smaller than the final bound of their §6, $(10g)^{5g} (\Lambda \Lambda')^{4g} \prod_i
-\Lambda_i^{8 n_i^2 g_i d_i}$.
+3. For every $1 \le i \le t$ and all real numbers $a, b, c \ge 0$,
+
+    $$V_i^{\,a}\, W_i^{\,b}\, \widehat W_i^{\,c} \le \Lambda_i^{4 d_i \max(a/2, b, c)}.$$
+
+Item 1 is Gaudron and Rémond's Proposition 6.2, item 2 their Proposition 6.3 (3) and item 3 their
+Lemme 6.1. Here $V_i$ is an ordinary covolume, while $W_i$ and $\widehat W_i$ are covolumes
+multiplied by ratios of the dimensions $h^0$ for the auxiliary polarizations; the right-hand sides
+of items 2 and 3 do not involve them.
+
+Combining items 1 and 3, with $a = g_i n_i \min(2n_i, 4)$, $b = 0$ and $c = 2 g_i n_i / d_i$, so
+that $\max(a/2, c) \le 2 g_i n_i^2$, and using $\Lambda_i \ge 1$ (p. 2070), gives an isogeny $A \to
+A''$ defined over $K$ of degree at most $(16g)^{2g}\, \Lambda^{4g} \prod_{i=1}^t \Lambda_i^{8 n_i^2
+g_i d_i}$. This combined bound is derived here; the paper does not display it. Gaudron and Rémond
+use item 1 for the height of $A''$ in the last step of the isogeny estimate (Lemme 9.4, p. 2100),
+noting that Proposition 6.2 gives a bound smaller than the final bound of their §6,
+$(10g)^{5g} (\Lambda \Lambda')^{4g} \prod_i \Lambda_i^{8 n_i^2 g_i d_i}$.
 
 ## Expansion
 
@@ -63,7 +76,9 @@ This node is still to be broken down. A good expansion states and links:
 - the class index lemma and the isogenies between an abelian subvariety of $A^N$ and a power of $A$
   (Lemmes 4.8 and 5.3, Proposition 5.4, pp. 2079–2083, after Masser and Wüstholz, *Factorization
   estimates*, and Reiner's *Maximal orders*);
-- Lemme 6.1 (p. 2084), with the Hadamard inequality $\operatorname{vol}(\Gamma) \le
+- the proof of item 3 (Lemme 6.1, p. 2084): $V_i \ge 1$ (Proposition 2.9), $W_i, \widehat W_i \ge
+  1$ (Proposition 4.1 (1)), $V_i^2 W_i \widehat W_i = \operatorname{vol}(\operatorname{End}_K
+  Z(A_i))^{1/16}$ (Corollaire 2.10), and the Hadamard inequality $\operatorname{vol}(\Gamma) \le
   \Lambda(\Gamma)^n$ for a lattice of rank $n$.
 
 ## Depends on
@@ -75,6 +90,7 @@ This node is still to be broken down. A good expansion states and links:
 - [Dual abelian variety](../dual-abelian-variety.md), for $\widehat C$
 - [Isogenies of abelian schemes](../isogenies-of-abelian-schemes.md), for isogenies and their degree
 - [Abelian scheme](../abelian-scheme.md), for abelian varieties over $K$
+- [Polarization](../polarization.md), for the auxiliary polarizations $L_i$ and $\widehat L_i$
 
 ## Proof depends on
 
@@ -83,7 +99,7 @@ This node is still to be broken down. A good expansion states and links:
 - [Zarhin's trick](../zarhin-trick.md), for the principal polarizations, which make the bounds
   independent of the polarizations of $A$ and $A'$
 - [Hadamard's determinant inequality](../../../LinearAlgebra/positive-definite-matrices/hadamard-s-inequality-and-determinant-bounds-for/hadamard-s-determinant-inequality/hadamard-determinant-inequality.md),
-  for $\operatorname{vol}(\Gamma) \le \Lambda(\Gamma)^n$ in Lemme 6.1
+  for $\operatorname{vol}(\Gamma) \le \Lambda(\Gamma)^n$ in item 3 (Lemme 6.1)
 
 ## Sources
 
