@@ -19,6 +19,7 @@ import Mathlib.Algebra.Module.Opposite
 import Mathlib.Algebra.Ring.Opposite
 import Mathlib.CategoryTheory.Filtered.Basic
 import Mathlib.CategoryTheory.Category.Preorder
+import Mathlib.CategoryTheory.Limits.Shapes.BinaryBiproducts
 import Mathlib.Data.ZMod.Basic
 meta import Lean.Elab.Tactic.Omega
 
@@ -308,5 +309,254 @@ example : coefficientColimitComparison.inv.hom
   have h := F.ι_leftDerivedBifunctorCoefficientColimitIso_inv
     (hF := hF) ℕ Y 1 coefficients 0
   exact congrArg (fun f : T ⟶ G.obj (colimit coefficients) => f.hom xi) h
+
+/-!
+The pair diagram has transitions `diag(1, 2)`. The first inclusion carries the
+already computed kernel-of-two class `3` to `(3, 0)`, which survives. The second
+inclusion carries it to `(0, 3)`, which the next transition kills. Projection
+onto the first coordinate defines actual cocones, and hence maps out of both
+colimits. Their detectors read the surviving class as `1` in `ZMod 2`.
+-/
+
+namespace ProductDiagram
+
+private abbrev pairCoefficient : C := X ⊞ X
+private abbrev pairTor : C := G.obj pairCoefficient
+private abbrev inl : X ⟶ pairCoefficient := biprod.inl
+private abbrev inr : X ⟶ pairCoefficient := biprod.inr
+private abbrev fst : pairCoefficient ⟶ X := biprod.fst
+private abbrev snd : pairCoefficient ⟶ X := biprod.snd
+
+private def diagram : ℕ ⥤ C where
+  obj _ := pairCoefficient
+  map f := biprod.map (𝟙 X) (coefficients.map f)
+  map_id n := by
+    apply biprod.hom_ext
+    · simp only [biprod.map_fst, Category.id_comp, Category.comp_id]
+    · simp only [Functor.map_id, biprod.map_snd, Category.id_comp, Category.comp_id]
+  map_comp f g := by
+    apply biprod.hom_ext
+    · simp only [Category.assoc, biprod.map_fst, biprod.map_fst_assoc,
+        Category.comp_id]
+    · simp only [Category.assoc, biprod.map_snd, biprod.map_snd_assoc, Functor.map_comp]
+
+private def survivor : pairTor := (G.map inl).hom xi
+private def dying : pairTor := (G.map inr).hom xi
+
+private lemma first_survivor : (G.map fst).hom survivor = xi := by
+  have h : G.map inl ≫ G.map fst = 𝟙 T :=
+    (G.map_comp inl fst).symm.trans
+      ((congrArg (fun f : X ⟶ X => G.map f) biprod.inl_fst).trans (G.map_id X))
+  exact ConcreteCategory.congr_hom h xi
+
+private lemma second_survivor : (G.map snd).hom survivor = 0 := by
+  have h : G.map inl ≫ G.map snd = 0 :=
+    (G.map_comp inl snd).symm.trans
+      ((congrArg (fun f : X ⟶ X => G.map f) biprod.inl_snd).trans (by
+        simp only [Functor.map_zero]))
+  exact ConcreteCategory.congr_hom h xi
+
+private lemma first_dying : (G.map fst).hom dying = 0 := by
+  have h : G.map inr ≫ G.map fst = 0 :=
+    (G.map_comp inr fst).symm.trans
+      ((congrArg (fun f : X ⟶ X => G.map f) biprod.inr_fst).trans (by
+        simp only [Functor.map_zero]))
+  exact ConcreteCategory.congr_hom h xi
+
+private lemma second_dying : (G.map snd).hom dying = xi := by
+  have h : G.map inr ≫ G.map snd = 𝟙 T :=
+    (G.map_comp inr snd).symm.trans
+      ((congrArg (fun f : X ⟶ X => G.map f) biprod.inr_snd).trans (G.map_id X))
+  exact ConcreteCategory.congr_hom h xi
+
+private def coordinates (z : pairTor) : ZMod 6 × ZMod 6 :=
+  ((detector.hom ((G.map fst).hom z)).unop,
+    (detector.hom ((G.map snd).hom z)).unop)
+
+private lemma survivor_coordinates : coordinates survivor = (3, 0) := by
+  change ((detector.hom ((G.map fst).hom survivor)).unop,
+    (detector.hom ((G.map snd).hom survivor)).unop) = _
+  rw [first_survivor, second_survivor, detector_xi, detector.hom.map_zero]
+  rfl
+
+private lemma dying_coordinates : coordinates dying = (0, 3) := by
+  change ((detector.hom ((G.map fst).hom dying)).unop,
+    (detector.hom ((G.map snd).hom dying)).unop) = _
+  rw [first_dying, second_dying, detector_xi, detector.hom.map_zero]
+  rfl
+
+private lemma survivor_step : ((diagram ⋙ G).map step).hom survivor = survivor := by
+  have h : inl ≫ diagram.map step = inl :=
+    (biprod.inl_map (𝟙 X) (coefficients.map step)).trans (Category.id_comp inl)
+  have hm : G.map inl ≫ G.map (diagram.map step) = G.map inl :=
+    (G.map_comp inl (diagram.map step)).symm.trans
+      (congrArg (fun f : X ⟶ pairCoefficient => G.map f) h)
+  exact ConcreteCategory.congr_hom hm xi
+
+private lemma dying_step : ((diagram ⋙ G).map step).hom dying = 0 := by
+  have h : inr ≫ diagram.map step = coefficients.map step ≫ inr :=
+    biprod.inr_map (𝟙 X) (coefficients.map step)
+  have hm : G.map inr ≫ G.map (diagram.map step) = G.map (coefficients.map step) ≫ G.map inr :=
+    (G.map_comp inr (diagram.map step)).symm.trans
+      ((congrArg (fun f : X ⟶ pairCoefficient => G.map f) h).trans
+        (G.map_comp (coefficients.map step) inr))
+  have hv := ConcreteCategory.congr_hom hm xi
+  exact hv.trans ((congrArg (G.map inr).hom tor_step).trans (G.map inr).hom.map_zero)
+
+private def reduceRing : ZMod 6 →+* ZMod 2 := ZMod.castHom (by decide : 2 ∣ 6) (ZMod 2)
+
+private lemma first_coefficient_value :
+    fst.hom ((diagram.map step).hom (inl.hom oneX)) = oneX := by
+  have h : inl ≫ diagram.map step = inl :=
+    (biprod.inl_map (𝟙 X) (coefficients.map step)).trans (Category.id_comp inl)
+  have hi : inl ≫ fst = 𝟙 X := biprod.inl_fst
+  exact (congrArg fst.hom (ConcreteCategory.congr_hom h oneX)).trans
+    (ConcreteCategory.congr_hom hi oneX)
+
+private lemma second_coefficient_value :
+    snd.hom ((diagram.map step).hom (inr.hom oneX)) = op (2 : ZMod 6) := by
+  have hs : inr ≫ snd = 𝟙 X := biprod.inr_snd
+  have h := ConcreteCategory.congr_hom
+    (biprod.map_snd (𝟙 X) (coefficients.map step)) (inr.hom oneX)
+  exact h.trans ((congrArg (coefficients.map step).hom
+    (ConcreteCategory.congr_hom hs oneX)).trans coefficient_step_value)
+
+private def reduction : X →+ ZMod 2 where
+  toFun x := reduceRing x.unop
+  map_zero' := reduceRing.map_zero
+  map_add' x y := reduceRing.map_add x.unop y.unop
+
+private def normalDetector : T →+ ZMod 2 := reduction.comp detector.hom.toAddMonoidHom
+
+private lemma normal_xi : normalDetector xi = 1 := by
+  have h := congrArg reduction detector_xi
+  have hthree : reduction three = 1 :=
+    (map_natCast reduceRing 3).trans (by decide)
+  exact h.trans hthree
+
+private def projectionCocone : Cocone diagram where
+  pt := X
+  ι :=
+    { app _ := fst
+      naturality f := biprod.map_fst (𝟙 X) (coefficients.map f) }
+
+private def coefficientProjection : colimit diagram ⟶ X :=
+  colimit.desc diagram projectionCocone
+
+private def torProjection : colimit (diagram ⋙ G) ⟶ T :=
+  colimit.desc (diagram ⋙ G) (G.mapCocone projectionCocone)
+
+private def originalImage : G.obj (colimit diagram) :=
+  (G.map (colimit.ι diagram 0)).hom survivor
+
+private def torImage : colimit (diagram ⋙ G) :=
+  (colimit.ι (diagram ⋙ G) 0).hom survivor
+
+private def originalDetector : G.obj (colimit diagram) →+ ZMod 2 :=
+  normalDetector.comp (G.map coefficientProjection).hom.toAddMonoidHom
+
+private def colimitDetector : colimit (diagram ⋙ G) →+ ZMod 2 :=
+  normalDetector.comp torProjection.hom.toAddMonoidHom
+
+private lemma original_projection : (G.map coefficientProjection).hom originalImage = xi := by
+  have h : colimit.ι diagram 0 ≫ coefficientProjection = fst :=
+    colimit.ι_desc projectionCocone 0
+  have hm : G.map (colimit.ι diagram 0) ≫ G.map coefficientProjection = G.map fst :=
+    (G.map_comp (colimit.ι diagram 0) coefficientProjection).symm.trans
+      (congrArg (fun f : pairCoefficient ⟶ X => G.map f) h)
+  exact (ConcreteCategory.congr_hom hm survivor).trans first_survivor
+
+private lemma colimit_projection : torProjection.hom torImage = xi := by
+  have h : colimit.ι (diagram ⋙ G) 0 ≫ torProjection = G.map fst :=
+    colimit.ι_desc (G.mapCocone projectionCocone) 0
+  exact (ConcreteCategory.congr_hom h survivor).trans first_survivor
+
+private lemma original_detected : originalDetector originalImage = 1 :=
+  (congrArg normalDetector original_projection).trans normal_xi
+
+private lemma colimit_detected : colimitDetector torImage = 1 :=
+  (congrArg normalDetector colimit_projection).trans normal_xi
+
+private lemma original_ne_zero : originalImage ≠ 0 := by
+  intro h
+  exact one_ne_zero (original_detected.symm.trans
+    ((congrArg originalDetector h).trans originalDetector.map_zero))
+
+private lemma colimit_ne_zero : torImage ≠ 0 := by
+  intro h
+  exact one_ne_zero (colimit_detected.symm.trans
+    ((congrArg colimitDetector h).trans colimitDetector.map_zero))
+
+private def comparison : G.obj (colimit diagram) ≅ colimit (diagram ⋙ G) :=
+  F.leftDerivedBifunctorCoefficientColimitIso (hF := hF) ℕ Y 1 diagram
+
+private lemma comparison_survivor : comparison.hom.hom originalImage = torImage :=
+  ConcreteCategory.congr_hom
+    (F.map_ι_leftDerivedBifunctorCoefficientColimitIso_hom (hF := hF) ℕ Y 1 diagram 0) survivor
+
+private lemma dying_colimit : (colimit.ι (diagram ⋙ G) 0).hom dying = 0 := by
+  have h := ConcreteCategory.congr_hom (colimit.w (diagram ⋙ G) step) dying
+  change (colimit.ι (diagram ⋙ G) 1).hom (((diagram ⋙ G).map step).hom dying) =
+    (colimit.ι (diagram ⋙ G) 0).hom dying at h
+  rw [dying_step, map_zero] at h
+  exact h.symm
+
+private lemma dying_original : (G.map (colimit.ι diagram 0)).hom dying = 0 := by
+  have h := colimit.w diagram step
+  have hm : G.map (diagram.map step) ≫ G.map (colimit.ι diagram 1) =
+      G.map (colimit.ι diagram 0) :=
+    (G.map_comp (diagram.map step) (colimit.ι diagram 1)).symm.trans
+      (congrArg (fun f : pairCoefficient ⟶ colimit diagram => G.map f) h)
+  have hv := ConcreteCategory.congr_hom hm dying
+  exact hv.symm.trans
+    ((congrArg (G.map (colimit.ι diagram 1)).hom dying_step).trans
+      (G.map (colimit.ι diagram 1)).hom.map_zero)
+
+example : coordinates survivor = (3, 0) ∧ coordinates dying = (0, 3) :=
+  ⟨survivor_coordinates, dying_coordinates⟩
+
+example : ((diagram ⋙ G).map step).hom survivor = survivor := survivor_step
+
+example : ((diagram ⋙ G).map step).hom dying = 0 := dying_step
+
+example : originalImage ≠ 0 ∧ originalDetector originalImage = 1 :=
+  ⟨original_ne_zero, original_detected⟩
+
+example : torImage ≠ 0 ∧ colimitDetector torImage = 1 := ⟨colimit_ne_zero, colimit_detected⟩
+
+example : comparison.hom.hom originalImage = torImage := comparison_survivor
+
+example : colimitDetector (comparison.hom.hom originalImage) = 1 :=
+  (congrArg colimitDetector comparison_survivor).trans colimit_detected
+
+example : comparison.inv.hom torImage = originalImage := by
+  have h := ConcreteCategory.congr_hom
+    (F.ι_leftDerivedBifunctorCoefficientColimitIso_inv (hF := hF) ℕ Y 1 diagram 0) survivor
+  exact h
+
+example : (G.map (colimit.ι diagram 0)).hom dying = 0 := dying_original
+
+example : (colimit.ι (diagram ⋙ G) 0).hom dying = 0 := dying_colimit
+
+example : comparison.hom.hom ((G.map (colimit.ι diagram 0)).hom dying) = 0 :=
+  (congrArg comparison.hom.hom dying_original).trans comparison.hom.hom.map_zero
+
+example : fst.hom ((diagram.map step).hom (inl.hom oneX)) = op (1 : ZMod 6) :=
+  first_coefficient_value
+
+example : snd.hom ((diagram.map step).hom (inr.hom oneX)) = op (2 : ZMod 6) :=
+  second_coefficient_value
+
+example : diagram.map step ≠ 𝟙 pairCoefficient := by
+  intro h
+  have hs : snd.hom (inr.hom oneX) = oneX :=
+    ConcreteCategory.congr_hom (show inr ≫ snd = 𝟙 X from biprod.inr_snd) oneX
+  have hv := congrArg
+    (fun f : pairCoefficient ⟶ pairCoefficient => snd.hom (f.hom (inr.hom oneX))) h
+  have he : op (2 : ZMod 6) = op (1 : ZMod 6) :=
+    second_coefficient_value.symm.trans (hv.trans hs)
+  exact (by decide : (2 : ZMod 6) ≠ 1) (congrArg MulOpposite.unop he)
+
+end ProductDiagram
 
 end MathlibExtTest.FilteredTorOne

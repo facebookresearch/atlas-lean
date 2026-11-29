@@ -23,8 +23,10 @@ and commuting comparison maps `P → Q`, `Q → R`, `P₁ → Q₁`.
 Its diagonal `P → Q → R → P₁ → Q₁` is exact, with the third map
 factoring through `R → A₁ → P₁`.
 
-The general formulation and proof are due to Avocado. The proof uses the abelian
-refinement lemmas of Joël Riou in `Mathlib.CategoryTheory.Abelian.Refinements`.
+The classical braid lemma is due to C. T. C. Wall, *On the exactness of interlocking
+sequences*, L'Enseignement Mathématique 12 (1966), 95–100. Avocado authored this
+formalization, using the abelian refinement lemmas of Joël Riou in
+`Mathlib.CategoryTheory.Abelian.Refinements`.
 -/
 
 @[expose] public section

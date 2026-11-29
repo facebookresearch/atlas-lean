@@ -44,7 +44,7 @@ private def homological : HomologicalDeltaFunctor Ah C :=
   HomologicalDeltaFunctor.ofNonnegativeChains Ah C (𝟭 Ah) identityExact
 
 private def cohomological : CohomologicalDeltaFunctor Ac C :=
-  CohomologicalDeltaFunctor.ofNonnegativeCochainsDirect Ac C (𝟭 Ac) identityExact
+  CohomologicalDeltaFunctor.ofNonnegativeCochains Ac C (𝟭 Ac) identityExact
 
 private abbrev Xh := (ChainComplex.single₀ C).obj Z
 private abbrev Xc := (CochainComplex.single₀ C).obj Z
@@ -71,7 +71,7 @@ example (n : ℕ) (S : ShortComplex.ShortExactSequences Ah) :
 
 example (n : ℕ) (S : ShortComplex.ShortExactSequences Ac) :
     (cohomological.connecting n).app S = (identityExact S).δ n (n + 1) (by rfl) :=
-  CohomologicalDeltaFunctor.ofNonnegativeCochainsDirect_connecting_app
+  CohomologicalDeltaFunctor.ofNonnegativeCochains_connecting_app
     Ac C (𝟭 Ac) identityExact n S
 
 private def splitSequence {D : Type*} [Category* D] [Abelian D] (K : D) :

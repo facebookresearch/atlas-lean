@@ -98,7 +98,7 @@ private lemma pair_coface (n : ℕ) (i : Fin (n + 2)) :
       (congrArg (m (n + 1)).hom (ModuleCat.MonoidalCategory.tensorHom_tmul (A.δ i) (A.δ i) φ ψ))
   have hr : (m n ≫ A.δ i) (φ ⊗ₜ[ℤ] ψ) = (A.δ i).hom ((m n).hom (φ ⊗ₜ[ℤ] ψ)) :=
     ModuleCat.comp_apply (m n) (A.δ i) (φ ⊗ₜ[ℤ] ψ)
-  simp only [m_tmul] at hl hr
+  simp only at hl hr
   have hp : (A.δ i).hom φ * (A.δ i).hom ψ = (A.δ i).hom (φ * ψ) := rfl
   exact hl.trans (hp.trans hr.symm)
 
@@ -111,8 +111,7 @@ private lemma product_assoc (n : ℕ) :
   apply ModuleCat.hom_ext
   apply TensorProduct.ext_threefold
   intro φ ψ χ
-  simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
-    ModuleCat.MonoidalCategory.associator_hom_apply, ModuleCat.id_apply, m_tmul]
+  simp only
   exact mul_assoc φ ψ χ
 
 private lemma aw_apply (p q n : ℕ) (h : p + q = n)
