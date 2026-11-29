@@ -49,6 +49,7 @@ private abbrev C := ModuleCat.{2} R
 private abbrev D := ModuleCat.{2} S
 private abbrev f : R →+* S := (RingHom.id R).prod (RingHom.id R)
 private instance : Algebra R S := f.toAlgebra
+private instance : Module R S := Algebra.toModule
 private instance : Module.Free R S :=
   Module.Free.of_basis ((Module.Basis.singleton Unit R).prod (Module.Basis.singleton Unit R))
 private instance : Module.Flat R S := inferInstance
@@ -58,6 +59,9 @@ private abbrev N : D :=
   letI : Module S (ULift.{2} (ZMod 6)ᵐᵒᵖ) := Module.compHom _ σ
   ModuleCat.of S (ULift.{2} (ZMod 6)ᵐᵒᵖ)
 local instance : Module S N := N.isModule
+private instance : Module R N := ModuleCat.TensorRestriction.restrictModule R S N
+private instance : IsScalarTower R S N := ModuleCat.TensorRestriction.restrictTower R S N
+private instance : SMulCommClass R S N := ModuleCat.TensorRestriction.restrictCommute R S N
 private abbrev H : D ⥤ C := ModuleCat.restrictScalars f
 private abbrev X : C := H.obj N
 
@@ -217,12 +221,14 @@ example : (coefficient (op (3 : ℤ))).hom (ULift.up (op (1 : ZMod 6))) ≠ 0 :=
 
 example : ¬Module.Flat R X := by
   intro hflat
-  let := hflat
+  letI : Module R X := X.isModule
+  letI : Module.Flat R X := hflat
+  let a : X := ULift.up (op (1 : ZMod 6))
   have hr : IsRegular (op (6 : ℤ) : R) := IsRegular.of_ne_zero (by
     intro h
     have hz := congrArg MulOpposite.unop h
     exact (by decide : (6 : ℤ) ≠ 0) hz)
-  have hzero : (op (6 : ℤ) : R) • (ULift.up (op (1 : ZMod 6)) : X) = 0 := by
+  have hzero : (op (6 : ℤ) : R) • a = 0 := by
     apply ULift.ext
     apply MulOpposite.unop_injective
     decide
@@ -259,16 +265,18 @@ example : Module.Flat R S := inferInstance
 
 example : Nontrivial TS := cancellation.toLinearEquiv.toEquiv.nontrivial
 
+open ModuleCat.UniverseTensor in
 example : H.map (sourceTorCoefficient (op (2 : ℤ))) ≫ cancellation.hom =
     cancellation.hom ≫ torCoefficient (op (2 : ℤ)) := by
   simpa only [H, sourceTorCoefficient, cancellation, restrictedCoefficient, torCoefficient] using!
-    (ModuleCat.UniverseTensor.flatScalarExtensionTorCancellationIso_hom_naturality_coefficient
+    (flatScalarExtensionTorCancellationIso_hom_naturality_coefficient.{0,0,2}
       R S (sourceCoefficient (op (2 : ℤ))) Y 1)
 
+open ModuleCat.UniverseTensor in
 example : torCoefficient (op (3 : ℤ)) ≫ cancellation.inv =
     cancellation.inv ≫ H.map (sourceTorCoefficient (op (3 : ℤ))) := by
   simpa only [H, sourceTorCoefficient, cancellation, restrictedCoefficient, torCoefficient] using!
-    (ModuleCat.UniverseTensor.flatScalarExtensionTorCancellationIso_inv_naturality_coefficient
+    (flatScalarExtensionTorCancellationIso_inv_naturality_coefficient.{0,0,2}
       R S (sourceCoefficient (op (3 : ℤ))) Y 1)
 
 example : sourceCoefficient (op (2 : ℤ)) ≠ 0 := by
