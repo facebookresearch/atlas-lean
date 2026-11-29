@@ -23,3 +23,7 @@ example : ∃ S : Finset (ZMod 1), IsPerfectCover S :=
 -- In the order-four cyclic group, prescribing 3 requires lifting the nonzero quotient class.
 example : ∃ S : Finset (ZMod 4), IsPerfectCover S ∧ (3 : ZMod 4) ∈ S :=
   (exists_isPerfectCover_mem (n := 2) (ZMod.card 4)).2 3 (by decide)
+
+-- The nonzero element 2 lies in the kernel of the quotient by {0, 2}.
+example : ∃ S : Finset (ZMod 4), IsPerfectCover S ∧ (2 : ZMod 4) ∈ S :=
+  (exists_isPerfectCover_mem (n := 2) (ZMod.card 4)).2 2 (by decide)
