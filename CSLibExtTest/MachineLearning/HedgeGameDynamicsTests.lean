@@ -75,9 +75,9 @@ example (t : ℕ) :
   funext i
   exact i.elim0
 
--- A pays 1 only at (1,1); B pays 1 whenever it plays 1. Their rates are 2 and 1 respectively.
-private noncomputable def coupledCost (i : Fin 2) (s : Fin 2 → Fin 2) : Set.Icc (-1 : ℝ) 1 :=
-  ⟨if s 1 = 1 ∧ (i = 1 ∨ s 0 = 1) then 1 else 0, by
+-- Both players pay 1 only at (1,1), and their rates are 2 and 1 respectively.
+private noncomputable def coupledCost (_ : Fin 2) (s : Fin 2 → Fin 2) : Set.Icc (-1 : ℝ) 1 :=
+  ⟨if s 0 = 1 ∧ s 1 = 1 then 1 else 0, by
     split_ifs <;> norm_num [Set.mem_Icc]⟩
 
 private noncomputable def coupledRate (i : Fin 2) : Set.Ioi (0 : ℝ) :=
@@ -87,42 +87,72 @@ private noncomputable def coupledRate (i : Fin 2) : Set.Ioi (0 : ℝ) :=
 private noncomputable abbrev coupledRun :=
   gameDynamics (n := fun _ : Fin 2 => 2) (fun _ => by decide) coupledCost coupledRate
 
-private theorem cost_a (p : Fin 2 → Fin 2 → ℝ) :
-    pureCost (fun i s => (coupledCost i s).val) p 0 1 = p 1 1 := by
-  have he : (univ : Finset (Fin 2)).erase 0 = {1} := by decide
+-- Enumerating the four profiles gives loss zero on action 0, and the opponent's
+-- probability of action 1 on action 1.
+private theorem coupled_cost (p : Fin 2 → Fin 2 → ℝ) (i a : Fin 2) :
+    pureCost (fun j s => (coupledCost j s).val) p i a =
+      if a = 1 then p (if i = 0 then 1 else 0) 1 else 0 := by
+  have ha : (univ : Finset (Fin 2)).erase 0 = {1} := by decide
+  have hb : (univ : Finset (Fin 2)).erase 1 = {0} := by decide
   rw [pureCost_eq_sum_filter, sum_filter,
     ← (piFinTwoEquiv fun _ => Fin 2).symm.sum_comp, Fintype.sum_prod_type]
-  norm_num [Fin.sum_univ_two, piFinTwoEquiv, he, coupledCost]
+  fin_cases i <;> fin_cases a <;>
+    norm_num [Fin.sum_univ_two, piFinTwoEquiv, ha, hb, coupledCost]
 
-private theorem cost_b (p : Fin 2 → StdSimplex ℝ (Fin 2)) (a : Fin 2) :
-    pureCost (fun i s => (coupledCost i s).val) (fun i => (p i).weights) 1 a =
-      if a = 1 then 1 else 0 := by
-  have he : (univ : Finset (Fin 2)).erase 1 = {0} := by decide
-  rw [pureCost_eq_sum_filter, sum_filter,
-    ← (piFinTwoEquiv fun _ => Fin 2).symm.sum_comp, Fintype.sum_prod_type]
-  have hp := StdSimplex.total_of_fintype (p 0)
-  fin_cases a <;> norm_num [Fin.sum_univ_two, piFinTwoEquiv, he, coupledCost] at hp ⊢
+private theorem coupled_weight_action_zero (t : ℕ) (i : Fin 2) :
+    (coupledRun t i).1.val 0 = 1 := by
+  induction t with
+  | zero => rw [gameDynamics_weight_zero]
+  | succ t ih =>
+    rw [gameDynamics_weight_succ, ih, coupled_cost]
+    norm_num
 
-private theorem prob_b_zero : (coupledRun 0 1).2.weights 1 = 1 / 2 := by
+private theorem coupled_prob_zero (i : Fin 2) : (coupledRun 0 i).2.weights 1 = 1 / 2 := by
   rw [gameDynamics_probability]
   norm_num [gameDynamics_weight_zero, Fin.sum_univ_two]
 
-private theorem prob_b_one : (coupledRun 1 1).2.weights 1 = exp (-1) / (1 + exp (-1)) := by
-  rw [gameDynamics_probability, Fin.sum_univ_two]
-  simp only [gameDynamics_weight_succ, gameDynamics_weight_zero, cost_b]
-  norm_num [coupledRate]
-
--- A first sees B's uniform mix, so its action 1 has cost 1/2 and gets factor exp(-2 * 1/2).
+-- From the uniform profile both players see cost 1/2 on action 1. Their round-one
+-- weights on that action are exp(-2 * 1/2) and exp(-1 * 1/2), respectively.
 private theorem weight_a_one : (coupledRun 1 0).1.val 1 = exp (-1) := by
-  rw [gameDynamics_weight_succ, gameDynamics_weight_zero, cost_a, prob_b_zero]
-  norm_num [coupledRate]
+  rw [gameDynamics_weight_succ, gameDynamics_weight_zero, coupled_cost]
+  norm_num [coupledRate, coupled_prob_zero]
 
--- In round 1 it instead sees B's updated probability on action 1. The old weight is retained
--- and multiplied by the second factor. The expected value would differ with stale or sequential
--- updates.
+private theorem weight_b_one : (coupledRun 1 1).1.val 1 = exp (-(1 / 2)) := by
+  rw [gameDynamics_weight_succ, gameDynamics_weight_zero, coupled_cost]
+  norm_num [coupledRate, coupled_prob_zero]
+
+private theorem prob_a_one : (coupledRun 1 0).2.weights 1 = exp (-1) / (1 + exp (-1)) := by
+  rw [gameDynamics_probability, Fin.sum_univ_two, coupled_weight_action_zero, weight_a_one]
+
+private theorem prob_b_one :
+    (coupledRun 1 1).2.weights 1 = exp (-(1 / 2)) / (1 + exp (-(1 / 2))) := by
+  rw [gameDynamics_probability, Fin.sum_univ_two, coupled_weight_action_zero, weight_b_one]
+
+-- The next update uses the opponent's round-one probability, not the initial 1/2.
 example : (coupledRun 2 0).1.val 1 =
-    exp (-1) * exp (-2 * (exp (-1) / (1 + exp (-1)))) := by
-  rw [gameDynamics_weight_succ, weight_a_one, cost_a, prob_b_one]
+    exp (-1) * exp (-2 * (exp (-(1 / 2)) / (1 + exp (-(1 / 2))))) := by
+  rw [gameDynamics_weight_succ, weight_a_one, coupled_cost]
   norm_num [coupledRate]
+  exact prob_b_one
+
+example : (coupledRun 2 1).1.val 1 =
+    exp (-(1 / 2)) * exp (-(exp (-1) / (1 + exp (-1)))) := by
+  rw [gameDynamics_weight_succ, weight_b_one, coupled_cost]
+  norm_num [coupledRate]
+  exact prob_a_one
+
+-- An A-first sequential update would expose B to A's reduced action-1 probability.
+-- With unit initial weight and rate 1, this would leave B with strictly more weight.
+example : (coupledRun 1 1).1.val 1 <
+    exp (-pureCost (fun i s => (coupledCost i s).val)
+      (fun i a => if i = 0 then (coupledRun 1 i).2.weights a else (coupledRun 0 i).2.weights a)
+      1 1) := by
+  rw [weight_b_one, coupled_cost]
+  norm_num [prob_a_one, exp_lt_exp]
+  have he : exp (-1 : ℝ) < 1 := exp_lt_one_iff.mpr (by norm_num)
+  have hd : 0 < 1 + exp (-1 : ℝ) := by positivity
+  have h : exp (-1) / (1 + exp (-1)) < (1 : ℝ) / 2 :=
+    (div_lt_iff₀ hd).mpr (by linarith)
+  linarith
 
 end Cslib.MachineLearning.Hedge
