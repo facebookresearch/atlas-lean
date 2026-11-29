@@ -68,6 +68,8 @@ This node is still to be broken down. A good expansion states and links:
   a model over a field over which a good choice is defined
 - [Riemann theta functions with characteristics](../riemann-theta-functions.md), for the
   orthogonality of the images
+- [Eq one of finite to units quotient torsion](../../../../GroupTheory/abelian-groups/units-of-a-field-modulo-roots-of-unity/eq-one-of-finite-to-units-quotient-torsi.md),
+  for the triviality of $x \mapsto [\lambda_x]$ from $A_{r^2}$ to $K^\times / \mu_\infty(K)$
 
 ## Sources
 
