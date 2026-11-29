@@ -20,3 +20,4 @@
 - [SIR vaccination on configuration-model networks](sir-vaccination-on-configuration-model-networks/README.md)
 - [SIS spreading on aggregated-Markovian temporal networks](sis-spreading-on-aggregated-markovian-temporal-networks/README.md)
 - [SIS vaccination on random-walk contact networks](sis-vaccination-on-random-walk-contact-networks/README.md)
+- [Traveling waves of lattice vaccination epidemic models](traveling-waves-of-lattice-vaccination-epidemic-models/README.md)
