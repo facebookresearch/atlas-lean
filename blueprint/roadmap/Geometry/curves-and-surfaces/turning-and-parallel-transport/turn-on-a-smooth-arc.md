@@ -7,6 +7,7 @@ Indeed, $JE=n\times E$ is also parallel: $n'\times E$ is normal since both facto
 
 ## Depends on
 
+- [Orientation and positive quarter-turn of the tangent plane](../orientation-of-an-embedded-surface.md)
 - [Geodesic curvature in the positive tangent direction](signed-geodesic-curvature.md)
 - [Parallel tangent field](parallel-tangent-field.md)
 

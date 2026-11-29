@@ -8,6 +8,7 @@ To see the sign, first take a unit field. Measure the tangent angle from $(E,JE)
 
 ## Depends on
 
+- [Orientation and positive quarter-turn of the tangent plane](../orientation-of-an-embedded-surface.md)
 - [Real total turn of a cyclic chain](total-signed-geodesic-curvature.md)
 - [Parallel tangent field along the traversal](parallel-tangent-field.md)
 
