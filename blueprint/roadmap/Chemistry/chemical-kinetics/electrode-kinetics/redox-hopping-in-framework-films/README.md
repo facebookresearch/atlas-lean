@@ -8,5 +8,5 @@ Diffusive electron self-exchange and potential-step charge models for redox-acti
 ## Related topics
 
 - [Arrhenius conductance law](../../arrhenius-law/arrhenius-conductance-law.md)
-- [Mott variable-range hopping law](../../../../Physics/quantum-mechanics/localized-carrier-transport/mott-variable-range-hopping-law.md)
+- [Mott variable-range hopping law](../../../../Physics/quantum-mechanics/electronic-models-in-solids/localized-carrier-transport/mott-variable-range-hopping-law.md)
 - [Cottrell equation](../cottrell-equation.md)
