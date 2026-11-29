@@ -27,6 +27,8 @@ correctness theorems when an operand is zero. This is about Lean's bit model, no
   https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Data/Float/Model/Unpacked/Operations/Fma.lean#L38-L55
 * IEEE Standard for Floating-Point Arithmetic, IEEE Std 754-2019, §5.4.1 (`fusedMultiplyAdd`).
   https://doi.org/10.1109/IEEESTD.2019.8766229
+* The all-nonzero case adapts the exponent-alignment and normalization argument of
+  `Float.Model.toRat?_add` in `CSLibExt.Algorithms.Lean.Numerical.FloatModel`.
 -/
 
 namespace Float.Model
