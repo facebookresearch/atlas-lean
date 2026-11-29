@@ -37,17 +37,13 @@ open CategoryTheory
 
 namespace CategoryTheory.Adjunction
 
-set_option backward.isDefEq.respectTransparency.types false in
-/-- Let C,D be categories with independent object and morphism universes (u₁,v₁),(u₂,v₂). For
-L,L':C→D and R,R':D→C, natural isomorphisms e:L≅L' and s:R≅R' induce i:RL≅R'L'. Its component at
-X is R(e_X)≫s_{L'X}:R(LX)→R'(L'X). This construction requires functor isomorphisms, without an
-adjunction hypothesis. -/
-def comparisonEndofunctorIso
+private theorem comparison_hcomp_hom_app
     {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
-    {L L' : C ⥤ D} {R R' : D ⥤ C} (e : L ≅ L') (s : R ≅ R') :
-    L ⋙ R ≅ L' ⋙ R' :=
-  Functor.isoWhiskerRight e R ≪≫ Functor.isoWhiskerLeft L' s
-
+    {L L' : C ⥤ D} {R R' : D ⥤ C} (e : L ≅ L') (s : R ≅ R') (X : C) :
+    (NatIso.hcomp e s).hom.app X = R.map (e.hom.app X) ≫ s.hom.app (L'.obj X) := by
+  change (e.hom ◫ s.hom).app X = _
+  rw [NatTrans.hcomp_app]
+  exact (s.hom.naturality (e.hom.app X)).symm
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Let C,D be categories with independent object and morphism universes (u₁,v₁),(u₂,v₂). Let a:L⊣R
@@ -61,10 +57,10 @@ theorem comparisonEndofunctorIso_mul
     (hε : ∀ Y : D, L'.map (s.hom.app Y) ≫ b.counit.app Y =
       e.inv.app (R.obj Y) ≫ a.counit.app Y)
     (X : C) :
-    a.toMonad.μ.app X ≫ (comparisonEndofunctorIso e s).hom.app X =
-      (a.toMonad.map ((comparisonEndofunctorIso e s).hom.app X) ≫
-        (comparisonEndofunctorIso e s).hom.app (b.toMonad.obj X)) ≫ b.toMonad.μ.app X := by
-  let i := comparisonEndofunctorIso e s
+    a.toMonad.μ.app X ≫ (NatIso.hcomp e s).hom.app X =
+      (a.toMonad.map ((NatIso.hcomp e s).hom.app X) ≫
+        (NatIso.hcomp e s).hom.app (b.toMonad.obj X)) ≫ b.toMonad.μ.app X := by
+  simp only [comparison_hcomp_hom_app]
   let Y := L'.obj X
   let c := R.map (e.hom.app X) ≫ s.hom.app Y
   have hnε : e.hom.app (R.obj Y) ≫ L'.map (s.hom.app Y) ≫ b.counit.app Y =
@@ -112,8 +108,9 @@ def comparisonMonadIso
     (hη : ∀ X : C, a.unit.app X ≫ R.map (e.hom.app X) ≫ s.hom.app (L'.obj X) = b.unit.app X)
     (hε : ∀ Y : D, L'.map (s.hom.app Y) ≫ b.counit.app Y =
       e.inv.app (R.obj Y) ≫ a.counit.app Y) : a.toMonad ≅ b.toMonad :=
-  MonadIso.mk (comparisonEndofunctorIso e s)
-    hη
+  MonadIso.mk (NatIso.hcomp e s)
+    (fun X => (congrArg (fun q => a.unit.app X ≫ q)
+      (comparison_hcomp_hom_app e s X)).trans (hη X))
     (comparisonEndofunctorIso_mul a b e s hε)
 
 set_option backward.isDefEq.respectTransparency.types false in
@@ -184,8 +181,8 @@ theorem rightAdjointMonadIso_hom_app
     {L : C ⥤ D} {R R' : D ⥤ C} (a : L ⊣ R) (b : L ⊣ R') (X : C) :
     (rightAdjointMonadIso a b).hom.app X =
       (Adjunction.rightAdjointUniq a b).hom.app (L.obj X) := by
-  change R.map (𝟙 (L.obj X)) ≫ (Adjunction.rightAdjointUniq a b).hom.app (L.obj X) = _
-  rw [R.map_id, Category.id_comp]
+  change (NatIso.hcomp (Iso.refl L) (Adjunction.rightAdjointUniq a b)).hom.app X = _
+  rw [comparison_hcomp_hom_app, Iso.refl_hom, NatTrans.id_app, R.map_id, Category.id_comp]
 
 /-- Let C be a category with independent object and morphism universes u₁,v₁. For a monad T, an
 endofunctor F, and a natural isomorphism i:T≅F of underlying functors, the canonical monad
