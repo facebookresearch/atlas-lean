@@ -49,11 +49,11 @@ are measurable, pointwise nonnegative, independent and identically distributed, 
 
 The `n`-th epoch `PoissonProcess.arrivalTime gap n` is the sum of the first `n` gaps, starting with
 `S₀ = 0`. For `t ≥ 0`, `PoissonProcess.count gap t` counts all `n ≥ 1` with `Sₙ ≤ t`, including
-all renewals at zero but not `S₀`. The epochs tend to infinity almost surely; the natural-valued
-count defaults to zero if the set being counted is infinite. The rate is the reciprocal of the
-extended mean `E[X₁]`, zero when that mean is infinite. Positive recurrence means finite positive
-mean, and null recurrence means infinite mean. With exponential gaps of rate `r > 0` (mean `1/r`),
-the count is a Poisson process of rate `r`.
+all renewals at zero but not `S₀`. The natural-valued count defaults to zero if the set being
+counted is infinite. The structure records only the gap data above. Separate theorems prove
+that the epochs tend to infinity almost surely (`RenewalProcess.ae_tendsto_arrivalTime`) and
+that exponential gaps of rate `r > 0` make the count a Poisson process of rate `r`
+(`RenewalProcess.rate_eq_and_isPoissonProcess_count`).
 
 See Karl Sigman, *Some basic renewal theory: The Renewal Reward Theorem* (2018), §1.1 and Remark 1,
 and J. F. C. Kingman, *Poisson Processes* (1993), ch. 4. -/
@@ -80,7 +80,8 @@ infinite even though every gap is real-valued. -/
 noncomputable def meanGap : ℝ≥0∞ := ∫⁻ ω, ENNReal.ofReal (p.gap 0 ω) ∂μ
 
 /-- **Renewal rate.** Take the reciprocal of the extended mean gap, then project to `ℝ`.
-In particular, an infinite mean gives rate zero; the mean cannot be zero. -/
+In particular, an infinite mean gives rate zero. That the mean is never zero is the separate
+theorem `RenewalProcess.meanGap_pos`. -/
 noncomputable def rate : ℝ := (p.meanGap⁻¹).toReal
 
 /-- **Positive recurrence.** The mean interarrival time is strictly positive and finite. -/
