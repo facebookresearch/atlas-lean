@@ -55,21 +55,24 @@ private abbrev GaloisStalk := fieldGeometricStalkGaloisFunctor.{0, 1} ℂ ℂ
 
 private lemma projected_neg : f.hom.app (op U) ≫ projection =
     projection ≫ coefficientNeg.hom := by
-  change Pi.map (fun _ : Φ.fiber.obj U => coefficientNeg.hom) ≫ Pi.π values point =
+  change Limits.Pi.map (fun _ : Φ.fiber.obj U => coefficientNeg.hom) ≫ Pi.π values point =
     Pi.π values point ≫ coefficientNeg.hom
   simp
 
 private lemma diagonal_neg : diagonal ≫ f.hom.app (op U) ≫ projection =
     coefficientNeg.hom := by
-  rw [Category.assoc, projected_neg, ← Category.assoc]
+  rw [projected_neg, ← Category.assoc]
   simp only [diagonal, projection, Pi.lift_π, Category.id_comp]
 
 private lemma neg_not_identity : f ≠ 𝟙 Q := by
   intro h
   have hv := congrArg (fun g : Q ⟶ Q => diagonal ≫ g.hom.app (op U) ≫ projection) h
   rw [diagonal_neg] at hv
-  have hid : diagonal ≫ (𝟙 Q).hom.app (op U) ≫ projection = 𝟙 Z := by
-    simp [diagonal, projection]
+  have hid : diagonal ≫
+      ((sheafToPresheaf X.smallEtaleTopology AddCommGrpCat.{1}).map (𝟙 Q)).app (op U) ≫
+        projection = 𝟙 Z := by
+    simp only [Functor.map_id, NatTrans.id_app, Category.id_comp, diagonal, projection,
+      Pi.lift_π]
   rw [hid] at hv
   have he := ConcreteCategory.congr_hom hv (ULift.up (3 : ℤ))
   have hn := congrArg ULift.down he
