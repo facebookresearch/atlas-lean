@@ -110,7 +110,7 @@ example : ∃ C ∈ family, (⌈(1 / 32 : ℝ) * 2⌉₊ : ℕ∞) ≤ minDist C
 
 -- A client uses the uniform-family result with the three binary lines and d = 2.
 example : ∃ C ∈ family, (2 : ℕ∞) ≤ minDist C := by
-  refine GilbertVarshamov.uniform_family_min_dist.1 (k := 1) (d := 2) (W := 1) family
+  refine GilbertVarshamov.exists_le_minDist_of_uniform_family.1 (k := 1) (d := 2) (W := 1) family
     ⟨_, repetition_mem⟩ le_rfl ?_ ?_ (by decide)
   · intro C hC
     obtain ⟨v, hv, rfl⟩ := mem_family.mp hC
@@ -143,8 +143,8 @@ example {δ r : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ < 1 / 2) (hr₀ : 0 < r)
       (∀ v : Fin n → ZMod 2, v ≠ 0 →
         (F.filter fun C ↦ v ∈ Submodule.span (ZMod 2) (Set.range (G C).row)).card = W) →
       ∃ C ∈ F, (⌈δ * n⌉₊ : ℕ∞) ≤ minDist C := by
-  obtain ⟨N, hN⟩ := GilbertVarshamov.uniform_family_min_dist.2 hδ₀ hδ₁ hr₀ hr
-  refine ⟨N, fun n hn F W G hF hG hDim hUniform ↦ hN n hn F W hF ?_ ?_⟩
+  obtain ⟨N, hN⟩ := GilbertVarshamov.exists_le_minDist_of_uniform_family.2 hδ₀ hδ₁ hr₀ hr
+  refine ⟨N, fun n hn F W G hF hG hDim hUniform ↦ hN n hn F (W := W) hF ?_ ?_⟩
   · intro C hC
     rw [← hG C hC, finrank_ofGenerator]
     exact hDim C hC

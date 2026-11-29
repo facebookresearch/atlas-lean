@@ -43,7 +43,7 @@ namespace Cslib.CodingTheory.GilbertVarshamov
 open Finset LinearCode Module
 
 open Classical in
-private theorem exists_min_dist_ge_of_uniform_family {n k d W : ℕ}
+private theorem exists_le_minDist_of_uniform_family_of_lt {n k d W : ℕ}
     (F : Finset (LinearCode (ZMod 2) (Fin n))) (hF : F.Nonempty) (hk : 1 ≤ k)
     (hDim : ∀ C ∈ F, finrank (ZMod 2) C = k)
     (hUniform : ∀ v, v ≠ 0 → (F.filter fun C ↦ v ∈ C).card = W)
@@ -129,18 +129,18 @@ of minimum distance at least `⌈δ n⌉₊`. Here `H₂(δ) = Real.binEntropy �
 Source: A. R. Calderbank and Peter W. Shor, *Good quantum error-correcting codes exist*,
 Phys. Rev. A 54 (1996), Section V, Lemma 3 and equations (23)–(26). The finite criterion omits
 zero from the bad-word count, unlike the sufficient bound in equation (26). -/
-public theorem uniform_family_min_dist :
+public theorem exists_le_minDist_of_uniform_family :
     (∀ {n k d W : ℕ} (F : Finset (LinearCode (ZMod 2) (Fin n))),
       F.Nonempty → 1 ≤ k → (∀ C ∈ F, finrank (ZMod 2) C = k) →
       (∀ v, v ≠ 0 → (F.filter fun C ↦ v ∈ C).card = W) →
       (∑ j ∈ Ico 1 d, n.choose j) * (2 ^ k - 1) < 2 ^ n - 1 →
       ∃ C ∈ F, (d : ℕ∞) ≤ C.minDist) ∧
     (∀ {δ r : ℝ}, 0 < δ → δ < 1 / 2 → 0 < r → r < 1 - Real.binEntropy δ / Real.log 2 →
-      ∃ N : ℕ, ∀ n ≥ N, ∀ (F : Finset (LinearCode (ZMod 2) (Fin n))) (W : ℕ),
+      ∃ N : ℕ, ∀ n ≥ N, ∀ (F : Finset (LinearCode (ZMod 2) (Fin n))) {W : ℕ},
         F.Nonempty → (∀ C ∈ F, finrank (ZMod 2) C = ⌊r * n⌋₊) →
         (∀ v, v ≠ 0 → (F.filter fun C ↦ v ∈ C).card = W) →
         ∃ C ∈ F, (⌈δ * n⌉₊ : ℕ∞) ≤ C.minDist) := by
-  refine ⟨exists_min_dist_ge_of_uniform_family, ?_⟩
+  refine ⟨exists_le_minDist_of_uniform_family_of_lt, ?_⟩
   intro δ r hδ₀ hδ₁ hr₀ hr
   refine ⟨max 1 ⌈1 / r⌉₊, ?_⟩
   intro n hn F W hF hDim hUniform
@@ -181,7 +181,7 @@ public theorem uniform_family_min_dist :
   have hSplit : volume = 1 + ∑ j ∈ Ico 1 d, n.choose j := by
     dsimp only [volume]
     rw [sum_range_eq_add_Ico _ hd, Nat.choose_zero_right]
-  refine exists_min_dist_ge_of_uniform_family F hF hk hDim hUniform ?_
+  refine exists_le_minDist_of_uniform_family_of_lt F hF hk hDim hUniform ?_
   calc
     (∑ j ∈ Ico 1 d, n.choose j) * (2 ^ k - 1) ≤ (∑ j ∈ Ico 1 d, n.choose j) * 2 ^ k :=
       Nat.mul_le_mul_left _ (Nat.sub_le _ _)
