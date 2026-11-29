@@ -28,7 +28,8 @@ Let $d\ge 1$, $X=\mathbb R^d/\mathbb Z^d$, and $m$ be Haar probability: integrat
 - [Smith normal form](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/smith-normal-form/exists-smith-normal-form-dvd-chain.md): the index is the product of the invariant factors.
 - [Mixing implies ergodicity](../ergodic.md), for one direction of the character criterion.
 - [Stone–Weierstrass](../../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md): character polynomials form a unital algebra closed under conjugation and separating points. Their span is uniformly dense in $C(X)$, hence dense in $L^p(m)$ for $1\le p<\infty$ by regularity. Orthogonality follows by integrating the exponentials one coordinate at a time.
-- [The spectral radius formula](../../../../Analysis/operator-algebras/spectral-radius-formula.md), applied to the complexified inverse matrix. The mean value inequality bounds oscillation on each lifted segment; Hölder's inequality controls products after pullback.
+- [The spectral radius formula](../../../../Analysis/operator-algebras/spectral-radius-formula.md), applied to the complexified inverse matrix. The mean value inequality bounds oscillation on each lifted segment.
+- [Hölder's inequality](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md), applied successively to absolute values, controls the integral of a product of $k$ factors by the product of their $L^k$ norms.
 
 ## Sources
 
