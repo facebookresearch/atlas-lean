@@ -58,7 +58,7 @@ private theorem det_swap : (β_ V V).hom ≫ det = (-1 : ℤ) • (det ≫ 𝟙 
   change det ((β_ V V).hom (a ⊗ₜ[ℤ] b)) = (-1 : ℤ) • det (a ⊗ₜ[ℤ] b)
   rw [ModuleCat.MonoidalCategory.braiding_hom_apply]
   change b.1 * a.2 - b.2 * a.1 = (-1 : ℤ) • (a.1 * b.2 - a.2 * b.1)
-  simp only [Int.smul_eq_mul]
+  simp only [neg_one_zsmul]
   ring
 
 example : det.hom (e₁ ⊗ₜ[ℤ] e₂) = (1 : ℤ) := by
