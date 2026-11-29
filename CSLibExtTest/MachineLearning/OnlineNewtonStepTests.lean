@@ -25,6 +25,7 @@ namespace Cslib.MachineLearning.OnlineNewtonStepTests
 
 open Cslib.MachineLearning.LinearBandit
 open Cslib.MachineLearning.OnlineNewtonStep
+open MathlibExt.Analysis.Convex.GeneralizedProjection
 
 /-- Point of the one-dimensional Euclidean space with coordinate `r`. -/
 noncomputable def pt (r : ℝ) : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![r]
@@ -328,6 +329,188 @@ example : ∑ t ∈ Finset.range 2, (tf t (tx t) - tf t (pt 2))
   rw [hsum] at hreg
   rw [hsum]
   exact hreg.trans_eq hbound
+
+/-- First-play gradients: the `-log` slope `-1 / 2` at `2`, then zero. -/
+noncomputable def tg2 : ℕ → EuclideanSpace ℝ (Fin 1) :=
+  fun s => if s = 0 then pt (-1 / 2) else 0
+
+/-- First-play run: start at `2`, then the post-update value `14 / 5`. -/
+noncomputable def tx2 : ℕ → EuclideanSpace ℝ (Fin 1) :=
+  fun s => if s = 0 then pt 2 else pt (14 / 5)
+
+/-- The Gram matrices of the first-play run: seed `1` plus rank-one updates. -/
+noncomputable def tgram2 (n : ℕ) : Matrix (Fin 1) (Fin 1) ℝ :=
+  ellipticalGram ((1 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ))
+    (fun s => WithLp.ofLp (tg2 s)) n
+
+/-- The Newton point before projection at round `t`, with `γ = 1 / 2`. -/
+noncomputable def tnewton2 (t : ℕ) : EuclideanSpace ℝ (Fin 1) :=
+  tx2 t - ((1 / 2 : ℝ))⁻¹ • WithLp.toLp 2 ((tgram2 (t + 1))⁻¹ *ᵥ WithLp.ofLp (tg2 t))
+
+private theorem htg2_zero : tg2 0 = pt (-1 / 2) := by simp [tg2]
+
+private theorem htg2_ne (s : ℕ) (hs : s ≠ 0) : tg2 s = 0 := by simp [tg2, hs]
+
+private theorem htx2_zero : tx2 0 = pt 2 := by simp [tx2]
+
+private theorem htx2_ne (s : ℕ) (hs : s ≠ 0) : tx2 s = pt (14 / 5) := by
+  simp [tx2, hs]
+
+private theorem hof2 : WithLp.ofLp (tg2 0) = ![-1 / 2] := by
+  rw [htg2_zero]
+  rfl
+
+private theorem otx2 : WithLp.ofLp (tx2 0) = ![2] := by
+  rw [htx2_zero]
+  rfl
+
+private theorem hsum2 (t : ℕ) :
+    ∑ s ∈ Finset.range (t + 1),
+      Matrix.vecMulVec (WithLp.ofLp (tg2 s)) (WithLp.ofLp (tg2 s))
+      = Matrix.vecMulVec ![-1 / 2] ![-1 / 2] := by
+  have h0 : ∀ s ∈ Finset.range (t + 1), s ≠ 0 →
+      Matrix.vecMulVec (WithLp.ofLp (tg2 s)) (WithLp.ofLp (tg2 s)) = 0 := by
+    intro s _ hs0
+    rw [htg2_ne s hs0, WithLp.ofLp_zero]
+    exact Matrix.zero_vecMulVec 0
+  have h1 : 0 ∉ Finset.range (t + 1) →
+      Matrix.vecMulVec (WithLp.ofLp (tg2 0)) (WithLp.ofLp (tg2 0)) = 0 := by
+    intro hcon
+    exact absurd (Finset.mem_range.mpr (Nat.zero_lt_succ t)) hcon
+  trans Matrix.vecMulVec (WithLp.ofLp (tg2 0)) (WithLp.ofLp (tg2 0))
+  · exact Finset.sum_eq_single 0 h0 h1
+  · rw [hof2]
+
+private theorem hAmul2 (t : ℕ) (w : Fin 1 → ℝ) :
+    tgram2 (t + 1) *ᵥ w = ![5 / 4 * w 0] := by
+  have hop : ∀ c : ℝ, ∀ u : Fin 1 → ℝ, MulOpposite.op c • u = c • u := by
+    intro c u
+    simp
+  have hgram : tgram2 (t + 1)
+      = (1 : ℝ) • 1 + ∑ s ∈ Finset.range (t + 1),
+        Matrix.vecMulVec (WithLp.ofLp (tg2 s)) (WithLp.ofLp (tg2 s)) := rfl
+  rw [hgram, hsum2, Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec]
+  ext i
+  rw [Subsingleton.elim i 0]
+  simp only [Pi.add_apply, Matrix.vecMulVec_mulVec, hop,
+    dotProduct, Fin.sum_univ_one, Matrix.cons_val_zero, Pi.smul_apply,
+    smul_eq_mul]
+  ring
+
+private theorem hNewton_dir2 (t : ℕ) :
+    (tgram2 (t + 1))⁻¹ *ᵥ ![-1 / 2] = ![(-1 / 2) / (5 / 4)] := by
+  have hAv : tgram2 (t + 1) *ᵥ ![(-1 / 2) / (5 / 4)] = ![-1 / 2] := by
+    rw [hAmul2]
+    ext i
+    rw [Subsingleton.elim i 0]
+    simp only [Matrix.cons_val_zero]
+    norm_num
+  have hdet : IsUnit (tgram2 (t + 1)).det :=
+    (ellipticalGram_posDef hseed _ (t + 1)).det_pos.ne'.isUnit
+  conv_lhs => rw [← hAv]
+  rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hdet, Matrix.one_mulVec]
+
+private theorem hγinv2 : ((1 / 2 : ℝ))⁻¹ = 2 := by norm_num
+
+private theorem hN2 : WithLp.ofLp (tnewton2 0)
+    = ![2] - (2 : ℝ) • ![(-1 / 2) / (5 / 4)] := by
+  simp only [tnewton2, WithLp.ofLp_sub, WithLp.ofLp_smul, otx2, hof2,
+    hNewton_dir2, hγinv2]
+
+private theorem hNvec2 : WithLp.ofLp (tnewton2 0) = ![14 / 5] := by
+  ext i
+  rw [Subsingleton.elim i 0]
+  simp only [hN2, Pi.sub_apply, Pi.smul_apply, smul_eq_mul,
+    Matrix.cons_val_zero]
+  norm_num
+
+/-- Post-update first play: the round-zero Newton point is `14 / 5`. -/
+private theorem hpost : tnewton2 0 = pt (14 / 5) := by
+  have h := congrArg (WithLp.toLp 2) hNvec2
+  rw [WithLp.toLp_ofLp] at h
+  exact h
+
+/-- Pre-update first play: with the seed Gram matrix the value is `3`. -/
+private theorem hpre :
+    (WithLp.ofLp (pt 2 - ((1 / 2 : ℝ))⁻¹ •
+      WithLp.toLp 2 ((tgram2 0)⁻¹ *ᵥ ![-1 / 2]))) 0 = 3 := by
+  have hA0 : tgram2 0 = 1 := by
+    simp only [tgram2, ellipticalGram_zero, one_smul]
+  rw [hA0, inv_one, Matrix.one_mulVec, hγinv2]
+  simp only [WithLp.ofLp_sub, WithLp.ofLp_smul, pt, Pi.sub_apply, Pi.smul_apply,
+    smul_eq_mul, Matrix.cons_val_zero]
+  norm_num
+
+private theorem hmem145 : pt (14 / 5) ∈ tK := by
+  have h : pt (14 / 5) ∈ Metric.closedBall (pt 2) 1 := by
+    rw [Metric.mem_closedBall, dist_pt]
+    norm_num
+  exact h
+
+private theorem hmem2 : tx2 0 ∈ tK := by
+  rw [htx2_zero]
+  have h : pt 2 ∈ Metric.closedBall (pt 2) 1 := by
+    rw [Metric.mem_closedBall, dist_pt]
+    norm_num
+  exact h
+
+private theorem hself2 (t : ℕ) :
+    IsGenProj tK (tgram2 (t + 1)) (pt (14 / 5)) (pt (14 / 5)) := by
+  have hpd : (tgram2 (t + 1)).PosDef := ellipticalGram_posDef hseed _ (t + 1)
+  have h0 : Matrix.toQuadraticForm' (tgram2 (t + 1))
+      (WithLp.ofLp (pt (14 / 5) - pt (14 / 5))) = 0 := by
+    rw [sub_self, toQuadraticForm'_apply, WithLp.ofLp_zero, zero_dotProduct]
+  refine ⟨hmem145, fun z _ => ?_⟩
+  rw [h0]
+  have h := hpd.posSemidef.dotProduct_mulVec_nonneg
+    (WithLp.ofLp (z - pt (14 / 5)))
+  simpa [toQuadraticForm'_apply] using h
+
+private theorem hgen2_zero :
+    IsGenProj tK (tgram2 (0 + 1)) (tnewton2 0) (tx2 (0 + 1)) := by
+  rw [hpost, htx2_ne _ (by norm_num)]
+  exact hself2 0
+
+private theorem hgen2_succ (n : ℕ) :
+    IsGenProj tK (tgram2 (n + 1 + 1)) (tnewton2 (n + 1))
+      (tx2 (n + 1 + 1)) := by
+  have hs0 : n + 1 ≠ 0 := by omega
+  have hz : WithLp.ofLp (tg2 (n + 1)) = 0 := by
+    rw [htg2_ne _ hs0, WithLp.ofLp_zero]
+  have hNt : tnewton2 (n + 1) = pt (14 / 5) := by
+    have hA0 : (tgram2 (n + 1 + 1))⁻¹ *ᵥ (0 : Fin 1 → ℝ) = 0 :=
+      Matrix.mulVec_zero _
+    simp only [tnewton2, hz, hA0, WithLp.toLp_zero, smul_zero, sub_zero,
+      htx2_ne _ hs0]
+  rw [hNt, htx2_ne _ (by omega)]
+  exact hself2 (n + 1)
+
+private theorem hgen2 (t : ℕ) :
+    IsGenProj tK (tgram2 (t + 1)) (tnewton2 t) (tx2 (t + 1)) := by
+  cases t with
+  | zero => exact hgen2_zero
+  | succ n => exact hgen2_succ n
+
+/-- The first-play run is an Online Newton Step run with `γ = 1 / 2`. -/
+private theorem hrun2 : IsONSRun tK (1 / 2) 1 tg2 tx2 := by
+  refine ⟨hmem2, ?_⟩
+  intro t
+  exact hgen2 t
+
+/-- Post-update first play through the run API: `14 / 5`. -/
+example : tnewton2 0 = pt (14 / 5) := hpost
+
+/-- Pre-update first play through the run API: `3`. -/
+example : (WithLp.ofLp (pt 2 - ((1 / 2 : ℝ))⁻¹ •
+    WithLp.toLp 2 ((tgram2 0)⁻¹ *ᵥ ![-1 / 2]))) 0 = 3 := hpre
+
+/-- The two Gram conventions disagree at the first play. -/
+example : (14 / 5 : ℝ) ≠ 3 := by norm_num
+
+/-- The run uses the post-update value at round one. -/
+example : IsONSRun tK (1 / 2) 1 tg2 tx2 := hrun2
+
+example : tx2 1 = pt (14 / 5) := htx2_ne 1 (by norm_num)
 
 #print axioms Cslib.MachineLearning.OnlineNewtonStep.ons_regret_le
 #print axioms Cslib.MachineLearning.OnlineNewtonStep.ons_regret_le_hazan

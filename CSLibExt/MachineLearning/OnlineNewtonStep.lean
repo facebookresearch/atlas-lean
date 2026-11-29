@@ -65,6 +65,7 @@ open scoped Matrix
 namespace Cslib.MachineLearning.OnlineNewtonStep
 
 open LinearBandit
+open MathlibExt.Analysis.Convex.GeneralizedProjection
 
 variable {ι : Type*} [Fintype ι]
 
