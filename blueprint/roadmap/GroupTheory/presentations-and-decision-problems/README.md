@@ -10,7 +10,6 @@ Combinatorial group theory: presentations, one-relator groups, HNN extensions an
 - [Finite quotients of one-relator groups](finite-quotients-of-one-relator-groups/README.md)
 - [Finitely presented soluble groups](finitely-presented-soluble-groups/README.md)
 - [Free subgroups of one-relator groups](free-subgroups-of-one-relator-groups/README.md)
-- [Generators, relations and presentations of groups](generators-relations-and-presentations-of-groups/README.md)
 - [Generic properties of group presentations](generic-properties-of-group-presentations/README.md)
 - [Involutions in quotient groups](involutions-in-quotient-groups/README.md)
 - [Just finite presentations](just-finite-presentations/README.md)

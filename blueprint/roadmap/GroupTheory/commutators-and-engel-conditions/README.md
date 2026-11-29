@@ -15,7 +15,6 @@ Commutator calculus and nilpotency in (often infinite) groups: basic commutators
 - [Localization of nilpotent groups](localization-of-nilpotent-groups/README.md)
 - [Locally nilpotent groups](locally-nilpotent-groups/README.md)
 - [Locally soluble radicals](locally-soluble-radicals/README.md)
-- [Nilpotent completions](nilpotent-completions/README.md)
 - [Non-commutators in finite groups](non-commutators-in-finite-groups/README.md)
 - [Perfect groups](perfect-groups/README.md)
 - [Perfect locally nilpotent p-groups](perfect-locally-nilpotent-p-groups/README.md)

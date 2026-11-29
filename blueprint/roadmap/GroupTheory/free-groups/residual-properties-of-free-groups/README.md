@@ -2,6 +2,8 @@
 
 Subgroup separability, residual finiteness, and the Hopf property for finitely generated free groups.
 
+Kourovka Problem 6.18 asks whether a free group of rank 2 is residually, with surjections, in every family of 2-generator groups that generates the variety of all groups; it is refuted.
+
 - [Finitely generated free groups are Hopfian](finitely-generated-free-groups-hopfian.md)
 - [Free groups are residually finite](free-groups-residually-finite.md)
 - [Free groups are subgroup separable](free-groups-subgroup-separable.md)
