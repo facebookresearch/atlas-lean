@@ -16,7 +16,8 @@ import Mathlib.Probability.Kernel.WithDensity
 
 /-! Tests for expected IBD sharing from coalescence times and Erlang segment lengths: the Erlang
 density, the constant-size closed form (its boundary `u = v`, a numerical value and its
-difference form), and non-vacuity witnesses for the three models. The site model is realised
+difference form), the sampled-segment law at the zero endpoint `u = 0` for constant size, and
+non-vacuity witnesses for the three models. The site model is realised
 on `ℝ × (ℝ × ℝ)` as the coalescence-time law with density `e^{-t}` (constant size `N_e = 1`)
 composed with the kernel `t ↦ Exp(2t) ⊗ Exp(2t)`; the genome model has one site; the Poisson
 model is a product of a Poisson law and an i.i.d. sequence. The main theorem is then applied to
@@ -32,7 +33,7 @@ open MathlibExt.Biology.PopulationGenetics.Coalescent (noCoalProb tendsto_noCoal
 
 /-! ### The Erlang density and the constant-size closed form -/
 
-/-- `f(ℓ | t) = (2t)² ℓ e^{-2tℓ}`: at `t = 1/2` and `ℓ = 1` it is `e^{-1}`. -/
+/-- `f(ℓ | t) = (2t)² ℓ e^{-2tℓ}` for `ℓ ≥ 0`: at `t = 1/2` and `ℓ = 1` it is `e^{-1}`. -/
 example : gammaPDFReal 2 (2 * (1 / 2)) 1 = Real.exp (-1) := by
   have hΓ : Real.Gamma 2 = 1 := by
     rw [show (2 : ℝ) = (1 : ℕ) + 1 by norm_num, Real.Gamma_nat_eq_factorial]
@@ -183,10 +184,72 @@ example : siteMeasure.real {ω | 1 < ω.1} = Real.exp (-1) := by
   rw [tendsto_nhds_unique h (tendsto_noCoalProb_pow_floor 2 (by norm_num))]
   norm_num
 
+/-! ### Sampled segments at the zero endpoint -/
+
+/-- For `N_e = 1`, the covering density is `h(ℓ) = 8 ℓ / (1 + 2ℓ)³` for `ℓ ≥ 0`. -/
+lemma coveringLengthDensity_piOne {ℓ : ℝ} (hℓ : 0 ≤ ℓ) :
+    coveringLengthDensity piOne ℓ = 8 * ℓ / (1 + 2 * ℓ) ^ 3 := by
+  rw [coveringLengthDensity_const_size one_pos (fun t _ => piOne_eq t) hℓ]
+  ring
+
+lemma div_eq_ae : (fun ℓ => 8 / (1 + 2 * ℓ) ^ 3) =ᵐ[volume.restrict (Icc (0 : ℝ) 1)]
+    fun ℓ => coveringLengthDensity piOne ℓ / ℓ := by
+  have hne : ∀ᵐ ℓ : ℝ, ℓ ≠ 0 := compl_mem_ae_iff.2 (measure_singleton 0)
+  filter_upwards [ae_restrict_mem measurableSet_Icc, ae_restrict_of_ae hne] with ℓ hℓ hℓ0
+  rw [coveringLengthDensity_piOne hℓ.1]
+  have : 0 < 1 + 2 * ℓ := by linarith [hℓ.1]
+  field_simp
+
+/-- At `u = 0` the normalising integrand `ℓ⁻¹ h(ℓ)` is integrable on `[0, 1]` for `N_e = 1`. -/
+lemma integrableOn_zero_one :
+    IntegrableOn (fun ℓ => coveringLengthDensity piOne ℓ / ℓ) (Icc 0 1) := by
+  have hc : ContinuousOn (fun ℓ : ℝ => 8 / (1 + 2 * ℓ) ^ 3) (Icc 0 1) :=
+    continuousOn_const.div (by fun_prop) fun ℓ hℓ => by
+      have : 0 < 1 + 2 * ℓ := by linarith [hℓ.1]
+      positivity
+  exact hc.integrableOn_Icc.congr_fun_ae div_eq_ae
+
+/-- The normaliser `∫_{[0, 1]} ℓ⁻¹ h(ℓ) dℓ = ∫_{[0, 1]} 8 / (1 + 2ℓ)³ dℓ = 16 / 9` for
+`N_e = 1`. -/
+lemma normaliser_zero_one :
+    ∫ ℓ in Icc (0 : ℝ) 1, coveringLengthDensity piOne ℓ / ℓ = 16 / 9 := by
+  rw [← setIntegral_congr_ae₀ measurableSet_Icc.nullMeasurableSet
+    ((ae_restrict_iff' measurableSet_Icc).1 div_eq_ae), integral_Icc_eq_integral_Ioc,
+    ← intervalIntegral.integral_of_le zero_le_one,
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun ℓ => -2 / (1 + 2 * ℓ) ^ 2)]
+  · norm_num
+  · intro x hx
+    rw [uIcc_of_le zero_le_one] at hx
+    have hpos : 0 < 1 + 2 * x := by linarith [hx.1]
+    have hg : HasDerivAt (fun y => 1 + 2 * y) 2 x := by
+      simpa using ((hasDerivAt_id x).const_mul 2).const_add 1
+    have hp : HasDerivAt (fun y => (1 + 2 * y) ^ 2) (((2 : ℕ) : ℝ) * (1 + 2 * x) ^ (2 - 1) * 2)
+        x := hg.pow 2
+    convert (hasDerivAt_const x (-2 : ℝ)).div hp (pow_pos hpos 2).ne' using 1
+    field_simp
+    ring
+  · exact (continuousOn_const.div (by fun_prop) fun ℓ hℓ => by
+      rw [uIcc_of_le zero_le_one] at hℓ
+      have : 0 < 1 + 2 * ℓ := by linarith [hℓ.1]
+      positivity : ContinuousOn (fun ℓ : ℝ => 8 / (1 + 2 * ℓ) ^ 3) (uIcc 0 1)).intervalIntegrable
+
+/-- The main theorem at `u = 0` (Palamara et al. 2012, constant size): for `N_e = 1` and
+`R = [0, 1]` the sampled-segment law is a probability law, and its mean is
+`p / Z = (4 / 9) / (16 / 9) = 1 / 4`. -/
+example : IsProbabilityMeasure (sampledLengthLaw piOne 0 1) ∧
+    ∫ ℓ, ℓ ∂sampledLengthLaw piOne 0 1 = 1 / 4 := by
+  obtain ⟨-, -, -, hprob, -, hmean, -⟩ :=
+    (expected_ibd_sharing genomeModel 0 1 1).2.2.2.2.2.2.1 le_rfl zero_lt_one integrableOn_zero_one
+  refine ⟨hprob, ?_⟩
+  rw [hmean, normaliser_zero_one,
+    ibdSharingProb_const_size one_pos (fun t _ => piOne_eq t) le_rfl zero_le_one]
+  norm_num
+
 /-! ### A Poisson model of shared segments -/
 
 instance : IsProbabilityMeasure (sampledLengthLaw piOne 1 2) :=
-  ((expected_ibd_sharing genomeModel 1 2 1).2.2.2.2.2.1 one_pos one_lt_two).1
+  ((expected_ibd_sharing genomeModel 1 2 1).2.2.2.2.2.2.1 zero_le_one one_lt_two
+    ((expected_ibd_sharing genomeModel 1 2 1).2.2.2.2.2.1 one_pos)).2.2.2.1
 
 /-- A Poisson number of segments and an independent i.i.d. sequence of segment lengths, over a
 region of genetic length `1` with `R = [1, 2]`. -/
@@ -225,8 +288,9 @@ theorem poissonSegmentModel :
 /-- The main theorem applied to the witness: the expected shared fraction under the Poisson
 model is the per-site probability `44 / 225`. -/
 example : ∫ q, (∑ i ∈ Finset.range q.1, q.2 i) / 1 ∂segmentSpace = 44 / 225 := by
-  have h := (expected_ibd_sharing genomeModel 1 2 1).2.2.2.2.2.2 one_pos one_lt_two
-    one_pos segmentSpace (fun q => q.1) (fun i q => q.2 i) poissonSegmentModel
+  have h := (expected_ibd_sharing genomeModel 1 2 1).2.2.2.2.2.2.2 zero_le_one one_lt_two
+    ((expected_ibd_sharing genomeModel 1 2 1).2.2.2.2.2.1 one_pos) one_pos segmentSpace
+    (fun q => q.1) (fun i q => q.2 i) poissonSegmentModel
   rw [h.2, ibdSharingProb_const_size one_pos (fun t _ => piOne_eq t) zero_le_one one_le_two]
   norm_num
 

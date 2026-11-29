@@ -33,11 +33,12 @@ If that ancestor lived `t` generations ago (continuous time), the two genomes ar
 `2t` meioses, and the distances (in Morgans) from the site to the first recombination
 breakpoint on its left and on its right are independent exponential variables of rate `2t`.
 Their sum, the genetic length `ℓ` of the shared segment covering the site, then has the Erlang
-law with shape `2` and rate `2t`, of density `f(ℓ | t) = (2t)² ℓ e^{-2tℓ}`. If the coalescence
-time `T` at the site has density `π` on `(0, ∞)`, the site lies in a shared segment whose
-length falls in `R = [u, v]` with probability
-`∫₀^∞ π(t) ∫_u^v f(ℓ | t) dℓ dt` (Palamara–Pe'er 2013, Equation (1)), and by linearity of
-expectation this is also the expected fraction of the genome shared through such segments.
+law with shape `2` and rate `2t`, of density `f(ℓ | t) = gammaPDFReal 2 (2t) ℓ`, which is
+`(2t)² ℓ e^{-2tℓ}` for `ℓ ≥ 0` and `0` for `ℓ < 0`. If the coalescence time `T` at the site has
+density `π` on `(0, ∞)`, the site lies in a shared segment whose length falls in `R = [u, v]`
+with probability `∫₀^∞ π(t) ∫_{[u, v]} f(ℓ | t) dℓ dt` (Palamara–Pe'er 2013, Equation (1)), and
+by linearity of expectation this is also the expected fraction of the genome shared through such
+segments.
 
 Units: coalescence times are in generations, genetic lengths in Morgans. In a Wright–Fisher
 population of constant size `N_e`, `N_e` counts haploid genomes (gene copies, `M` in this
@@ -52,15 +53,20 @@ library's convention), so two lineages coalesce with probability `1 / N_e` per g
 * `IsGenomeModel ν P π T X Y`: every site of a genome, with genetic measure `ν`, follows the
   site model with the same `π`, and the breakpoint distances are jointly measurable in the site
   and the outcome.
-* `ibdSharingProb π u v`: the double integral `∫₀^∞ π(t) ∫_u^v f(ℓ | t) dℓ dt`.
-* `coveringLengthDensity π`: `ℓ ↦ ∫₀^∞ π(t) f(ℓ | t) dt`, the density of the length of the
-  segment covering a site.
-* `sampledLengthDensity π u v`, `sampledLengthLaw π u v`: the density proportional to
-  `ℓ⁻¹ ∫₀^∞ π(t) f(ℓ | t) dt` on `[u, v]`, and its law (for `0 < u < v`).
-* `segmentCountMean π u v γ`: `γ` times the per-site probability divided by the mean of the
-  sampled-segment law.
-* `IsPoissonSegmentModel Q π u v γ N L`: a Poisson number `N` of independent segments of
-  lengths `L i` with the sampled-segment law.
+* `ibdSharingProb π u v`: the double integral `∫₀^∞ π(t) ∫_{[u, v]} f(ℓ | t) dℓ dt`.
+* `coveringLengthDensity π`: the function `ℓ ↦ ∫₀^∞ π(t) f(ℓ | t) dt`.
+* `sampledLengthDensity π u v`: `ℓ⁻¹ ∫₀^∞ π(t) f(ℓ | t) dt` on `[u, v]`, divided by its integral
+  over `[u, v]`, and `0` elsewhere.
+* `sampledLengthLaw π u v`: the measure whose density is the positive part of
+  `sampledLengthDensity π u v`.
+* `segmentCountMean π u v γ`: `γ` times `ibdSharingProb π u v` divided by the mean of
+  `sampledLengthLaw π u v`, truncated at `0`.
+* `IsPoissonSegmentModel Q π u v γ N L`: the model in which a Poisson number `N` of segments,
+  of mean `segmentCountMean π u v γ`, have independent lengths `L i` of law
+  `sampledLengthLaw π u v`.
+
+The definitions are formulas; the results below say when they are probabilities, densities,
+laws and means.
 
 ## Main results
 
@@ -68,6 +74,8 @@ library's convention), so two lineages coalesce with probability `1 / N_e` per g
   `π(t) = e^{-t/N_e} / N_e`, and the double integral equals
   `4 N_e² (v - u) (u + v + 4 N_e u v) / ((1 + 2 N_e u)² (1 + 2 N_e v)²)`
   (Palamara–Pe'er 2013, Equation (2)).
+* `coveringLengthDensity_const_size`: there, `∫₀^∞ π(t) f(ℓ | t) dt = 8 N_e² ℓ / (1 + 2 N_e ℓ)³`
+  for `ℓ ≥ 0`.
 * `expected_ibd_sharing`: the statement of the page, with the length-biasing of covering
   segments, the Poisson model of segment counts and the law of the shared fraction.
 
@@ -98,8 +106,7 @@ two genomes, `X` and `Y` are the genetic distances (in Morgans) from the site to
 recombination breakpoint on its left and on its right. The function `π` is measurable and
 nonnegative on `(0, ∞)`, and the joint law says that `T` has density `π` on `(0, ∞)` and that,
 given `T = t`, the pair `(X, Y)` has the law `Exp(2t) ⊗ Exp(2t)`: for measurable `A` and `B`,
-`P(T ∈ A, (X, Y) ∈ B) = ∫_{A ∩ (0, ∞)} π(t) (Exp(2t) ⊗ Exp(2t))(B) dt`. When `P` is a
-probability measure, `π` therefore integrates to `1` over `(0, ∞)`. -/
+`P(T ∈ A, (X, Y) ∈ B) = ∫_{A ∩ (0, ∞)} π(t) (Exp(2t) ⊗ Exp(2t))(B) dt`. -/
 structure IsSiteModel (P : Measure Ω) (π : ℝ → ℝ) (T X Y : Ω → ℝ) : Prop where
   /-- The coalescence-time density is measurable. -/
   measurable_density : Measurable π
@@ -129,59 +136,78 @@ structure IsGenomeModel (ν : Measure S) (P : Measure Ω) (π : ℝ → ℝ) (T 
   /-- Every site follows the site model. -/
   site : ∀ x, IsSiteModel P π (T x) (X x) (Y x)
 
-/-- The double integral `∫₀^∞ π(t) ∫_{[u, v]} f(ℓ | t) dℓ dt`, where
-`f(ℓ | t) = gammaPDFReal 2 (2t) ℓ = (2t)² ℓ e^{-2tℓ}` is the Erlang density of shape `2` and rate
-`2t`. When `π` is the coalescence-time density of a site model (`IsSiteModel`) under a
-probability measure, it is the probability that the site lies in a shared segment whose length is
-in `[u, v]` (`expected_ibd_sharing`). For other `π` it need not be a probability: it is `≤ 0`
-when `π ≤ 0`, for example. -/
+/-- The double integral `∫₀^∞ π(t) ∫_{[u, v]} f(ℓ | t) dℓ dt` (Bochner integrals, which are `0`
+when the integrand is not integrable), where `f(ℓ | t) = gammaPDFReal 2 (2t) ℓ` is the Erlang
+density of shape `2` and rate `2t`: `(2t)² ℓ e^{-2tℓ}` for `ℓ ≥ 0` and `0` for `ℓ < 0`.
+
+This is a formula in `π`, `u` and `v`. `expected_ibd_sharing` proves that, when `π` is the
+coalescence-time density of a site model (`IsSiteModel`) under a probability measure, it is the
+probability that the site lies in a shared segment whose length is in `[u, v]`. For other `π` it
+need not be a probability: it is `≤ 0` when `π ≤ 0`, for example. -/
 noncomputable def ibdSharingProb (π : ℝ → ℝ) (u v : ℝ) : ℝ :=
   ∫ t in Ioi 0, π t * ∫ ℓ in Icc u v, gammaPDFReal 2 (2 * t) ℓ
 
 /-- The function `ℓ ↦ ∫₀^∞ π(t) f(ℓ | t) dt`, where `f(ℓ | t) = gammaPDFReal 2 (2t) ℓ` is the
-Erlang density of shape `2` and rate `2t`. When `π` is the coalescence-time density of a site
-model (`IsSiteModel`) under a probability measure, it is a density of the length of the shared
-segment covering the site (`expected_ibd_sharing`); for other `π` it need not be a density. -/
+Erlang density of shape `2` and rate `2t` (`0` for `ℓ < 0`).
+
+`expected_ibd_sharing` proves that, when `π` is the coalescence-time density of a site model
+(`IsSiteModel`) under a probability measure, it is a density of the length of the shared segment
+covering the site; for other `π` it need not be a density. -/
 noncomputable def coveringLengthDensity (π : ℝ → ℝ) (ℓ : ℝ) : ℝ :=
   ∫ t in Ioi 0, π t * gammaPDFReal 2 (2 * t) ℓ
 
-/-- The function equal to `ℓ⁻¹ h(ℓ) / ∫_{[u, v]} ℓ'⁻¹ h(ℓ') dℓ'` on `[u, v]` and to `0`
-elsewhere, where `h = coveringLengthDensity π`. When `π` is the coalescence-time density of a
-site model (`IsSiteModel`) under a probability measure and `0 < u < v`, the normalising integral
-is positive and finite, and this is the probability density of the length of a randomly sampled
-shared segment with length in `[u, v]`, proportional to `ℓ⁻¹ ∫₀^∞ π(t) f(ℓ | t) dt` there
-(`expected_ibd_sharing`). Otherwise it need not be a probability density: when the normalising
-integral is `0` or diverges (Lean's integral is then `0`), as for `u = v`, it is the zero
-function. -/
+/-- The function equal to `ℓ⁻¹ h(ℓ) / Z` on `[u, v]` and to `0` elsewhere, where
+`h = coveringLengthDensity π` and `Z = ∫_{[u, v]} ℓ'⁻¹ h(ℓ') dℓ'`, with Lean's conventions: the
+quotient by `ℓ = 0` or by `Z = 0` is `0`, and `Z` is `0` when `ℓ⁻¹ h(ℓ)` is not integrable on
+`[u, v]`. It is a formula in `π`, `u` and `v`: when `Z > 0` it is negative at the points of
+`[u, v] ∩ (0, ∞)` where `h` is, and when `Z = 0`, as for `u = v`, it is the zero function.
+
+`expected_ibd_sharing` proves that, when `π` is the coalescence-time density of a site model
+(`IsSiteModel`) under a probability measure, `0 ≤ u < v` and `ℓ⁻¹ h(ℓ)` is integrable on
+`[u, v]` (which holds whenever `0 < u`), `Z` is positive, this function is nonnegative, and it is
+the probability density of the length of a randomly sampled shared segment with length in
+`[u, v]`. -/
 noncomputable def sampledLengthDensity (π : ℝ → ℝ) (u v : ℝ) (ℓ : ℝ) : ℝ :=
   (Icc u v).indicator (fun ℓ => coveringLengthDensity π ℓ / ℓ) ℓ /
     ∫ ℓ in Icc u v, coveringLengthDensity π ℓ / ℓ
 
-/-- The measure of density `sampledLengthDensity π u v`. When `π` is the coalescence-time
-density of a site model (`IsSiteModel`) under a probability measure and `0 < u < v`, it is a
-probability law on `[u, v]`, the law of the length of a randomly sampled shared segment with
-length in `[u, v]` (`expected_ibd_sharing`). Otherwise it need not be a probability law: for
-`u = v` it is the zero measure. -/
+/-- The measure on `ℝ` whose density is the positive part `max (sampledLengthDensity π u v ℓ) 0`
+of `sampledLengthDensity π u v` (through `ENNReal.ofReal`): it gives no mass where that function
+is negative. For `u = v` it is the zero measure.
+
+`expected_ibd_sharing` proves that, under the conditions given for `sampledLengthDensity`, that
+function is nonnegative, so it is the density of this measure, and this measure is a probability
+law on `[u, v] ∩ (0, ∞)`, the law of the length of a randomly sampled shared segment with length
+in `[u, v]`. -/
 noncomputable def sampledLengthLaw (π : ℝ → ℝ) (u v : ℝ) : Measure ℝ :=
   volume.withDensity fun ℓ => ENNReal.ofReal (sampledLengthDensity π u v ℓ)
 
 /-- `γ` times `ibdSharingProb π u v`, divided by the mean `∫ ℓ d(sampledLengthLaw π u v)`, and
 truncated to `ℝ≥0` by `Real.toNNReal` (a negative value becomes `0`; so does a division by a
-zero mean). When `π` is the coalescence-time density of a site model (`IsSiteModel`) under a
-probability measure, `0 < u < v` and `0 < γ`, the quotient is positive, no truncation occurs, and
-this is the mean number of shared segments with length in `[u, v]` over a region of genetic
-length `γ`: `γ` times the per-site probability divided by the mean length of a randomly sampled
-segment in `[u, v]` (`IsPoissonSegmentModel`, `expected_ibd_sharing`). -/
+zero mean).
+
+This is the mean that the Poisson model `IsPoissonSegmentModel` assumes for the number of shared
+segments with length in `[u, v]` over a region of genetic length `γ`: `γ` times the per-site
+probability divided by the mean length of a randomly sampled segment. The site model has no
+count, so it does not make this the mean of one. Under the conditions of items 6 and 7 of
+`expected_ibd_sharing`, that theorem gives `0 < ibdSharingProb π u v`, a positive normaliser `Z`
+and the mean `ibdSharingProb π u v / Z` of `sampledLengthLaw π u v`, so the quotient is
+`γ Z > 0` for `0 < γ` and no truncation occurs. -/
 noncomputable def segmentCountMean (π : ℝ → ℝ) (u v γ : ℝ) : ℝ≥0 :=
   (γ * ibdSharingProb π u v / ∫ ℓ, ℓ ∂sampledLengthLaw π u v).toNNReal
 
-/-- **Poisson model of shared segments.** Over a region of genetic length `γ`, the number `N`
-of shared segments with length in `[u, v]` is Poisson with mean `segmentCountMean π u v γ`,
-and the segment lengths `L 0, L 1, …` are independent, independent of `N`, and have the
-sampled-segment law `sampledLengthLaw π u v`. The mean is `γ` times the per-site probability
-`ibdSharingProb π u v` divided by the mean of `sampledLengthLaw π u v`; these are the per-site
-probability, sampled-segment law and mean count of `expected_ibd_sharing` when `π` is the
-coalescence-time density of a site model, `0 < u < v` and `0 < γ`. -/
+/-- **Poisson model of shared segments.** A model of the segments themselves, which the site
+model does not describe: over a region of genetic length `γ`, the number `N` of shared segments
+with length in `[u, v]` is Poisson with mean `segmentCountMean π u v γ` (`γ` times
+`ibdSharingProb π u v` divided by the mean of `sampledLengthLaw π u v`), and the segment lengths
+`L 0, L 1, …` are independent, independent of `N`, and have the law `sampledLengthLaw π u v`.
+
+The model's shared fraction `(L 0 + ⋯ + L (N - 1)) / γ` is its approximation to the fraction of
+the genome shared through such segments; it is not an occupancy fraction and can exceed `1`.
+Item 7 of `expected_ibd_sharing` proves that its mean is the per-site probability, the mean of
+the genome fraction of item 3, when `π` is the coalescence-time density of a site model under a
+probability measure, `0 ≤ u < v`, `ℓ⁻¹ coveringLengthDensity π ℓ` is integrable on `[u, v]` and
+`0 < γ`. -/
 structure IsPoissonSegmentModel (Q : Measure Ω) (π : ℝ → ℝ) (u v γ : ℝ) (N : Ω → ℕ)
     (L : ℕ → Ω → ℝ) : Prop where
   /-- The number of segments is Poisson. -/
@@ -283,6 +309,9 @@ private lemma ibdSharingProb_nonneg {π : ℝ → ℝ} (hπ0 : ∀ t, 0 < t → 
 private lemma coveringLengthDensity_nonneg {π : ℝ → ℝ} (hπ0 : ∀ t, 0 < t → 0 ≤ π t) (ℓ : ℝ) :
     0 ≤ coveringLengthDensity π ℓ :=
   setIntegral_nonneg measurableSet_Ioi fun t ht => mul_nonneg (hπ0 t ht) (erlang_nonneg ht ℓ)
+
+private lemma coveringLengthDensity_zero (π : ℝ → ℝ) : coveringLengthDensity π 0 = 0 := by
+  simp [coveringLengthDensity, gammaPDFReal_two (le_refl (0 : ℝ))]
 
 private lemma measurable_coveringLengthDensity {π : ℝ → ℝ} (hπ : Measurable π) :
     Measurable (coveringLengthDensity π) :=
@@ -508,7 +537,7 @@ private lemma const_size_term {Ne c : ℝ} (hNe : 0 < Ne) (hc : 0 ≤ c) :
 
 /-- **Constant population size** (Palamara–Pe'er 2013, Equation (2)). If the coalescence-time
 density is `π(t) = e^{-t/N_e} / N_e` on `(0, ∞)`, then for `0 ≤ u ≤ v`
-`∫₀^∞ π(t) ∫_u^v f(ℓ | t) dℓ dt =
+`∫₀^∞ π(t) ∫_{[u, v]} f(ℓ | t) dℓ dt =
   4 N_e² (v - u) (u + v + 4 N_e u v) / ((1 + 2 N_e u)² (1 + 2 N_e v)²)`. -/
 theorem ibdSharingProb_const_size {π : ℝ → ℝ} {Ne : ℝ} (hNe : 0 < Ne)
     (hπ : ∀ t, 0 < t → π t = Real.exp (-t / Ne) / Ne) {u v : ℝ} (hu : 0 ≤ u) (huv : u ≤ v) :
@@ -529,6 +558,39 @@ theorem ibdSharingProb_const_size {π : ℝ → ℝ} {Ne : ℝ} (hNe : 0 < Ne)
   have h2 : 0 < 1 + 2 * Ne * v := by nlinarith
   rw [div_sub_div _ _ (by positivity) (by positivity), div_eq_div_iff (by positivity)
     (by positivity)]
+  ring
+
+private lemma gamma_three : Real.Gamma 3 = 2 := by
+  rw [show (3 : ℝ) = (2 : ℕ) + 1 by norm_num, Real.Gamma_nat_eq_factorial]
+  simp [Nat.factorial]
+
+/-- **Covering-segment density in a constant population.** If the coalescence-time density is
+`π(t) = e^{-t/N_e} / N_e` on `(0, ∞)`, then for `ℓ ≥ 0`
+`∫₀^∞ π(t) f(ℓ | t) dt = 8 N_e² ℓ / (1 + 2 N_e ℓ)³`, where `f(ℓ | t) = (2t)² ℓ e^{-2tℓ}` (for
+`ℓ ≥ 0`) is the Erlang density of shape `2` and rate `2t`. -/
+theorem coveringLengthDensity_const_size {π : ℝ → ℝ} {Ne : ℝ} (hNe : 0 < Ne)
+    (hπ : ∀ t, 0 < t → π t = Real.exp (-t / Ne) / Ne) {ℓ : ℝ} (hℓ : 0 ≤ ℓ) :
+    coveringLengthDensity π ℓ = 8 * Ne ^ 2 * ℓ / (1 + 2 * Ne * ℓ) ^ 3 := by
+  have ha : 0 < 1 / Ne + 2 * ℓ := by positivity
+  have heq : EqOn (fun t => π t * gammaPDFReal 2 (2 * t) ℓ)
+      (fun t => 4 * ℓ / Ne * (t ^ ((3 : ℝ) - 1) * Real.exp (-((1 / Ne + 2 * ℓ) * t))))
+      (Ioi 0) := by
+    intro t ht
+    have he : Real.exp (-t / Ne) * Real.exp (-(2 * t * ℓ)) =
+        Real.exp (-((1 / Ne + 2 * ℓ) * t)) := by
+      rw [← Real.exp_add]
+      congr 1
+      field_simp
+      ring
+    simp only
+    rw [hπ t ht, gammaPDFReal_two hℓ, show (3 : ℝ) - 1 = 2 by norm_num, Real.rpow_two, ← he]
+    ring
+  rw [coveringLengthDensity, setIntegral_congr_fun measurableSet_Ioi heq, integral_const_mul,
+    Real.integral_rpow_mul_exp_neg_mul_Ioi (by norm_num) ha, gamma_three,
+    show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+  have h1 : 0 < 1 + 2 * Ne * ℓ := by positivity
+  rw [show 1 / Ne + 2 * ℓ = (1 + 2 * Ne * ℓ) / Ne by field_simp]
+  field_simp
   ring
 
 /-! ### The survival function in a constant population -/
@@ -607,16 +669,17 @@ private lemma integral_sharedFraction {ν : Measure S} [IsFiniteMeasure ν] [NeZ
 
 private lemma ibdSharingProb_pos {P : Measure Ω} [IsProbabilityMeasure P]
     {π : ℝ → ℝ} {T X Y : Ω → ℝ} (h : IsSiteModel P π T X Y) (hπ : Measurable π)
-    (hπ0 : ∀ t, 0 < t → 0 ≤ π t) {u v : ℝ} (hu : 0 < u) (huv : u < v) :
+    (hπ0 : ∀ t, 0 < t → 0 ≤ π t) {u v : ℝ} (hu : 0 ≤ u) (huv : u < v) :
     0 < ibdSharingProb π u v := by
   have hI : ∀ t, 0 < t → 0 < ∫ ℓ in Icc u v, gammaPDFReal 2 (2 * t) ℓ := by
     intro t ht
     rw [setIntegral_pos_iff_support_of_nonneg_ae (ae_of_all _ fun ℓ => erlang_nonneg ht ℓ)
       (integrable_erlang ht).integrableOn]
-    have hsub : Icc u v ⊆ Function.support (gammaPDFReal 2 (2 * t)) ∩ Icc u v := fun ℓ hℓ =>
-      ⟨(gammaPDFReal_pos (by norm_num) (by positivity) (hu.trans_le hℓ.1)).ne', hℓ⟩
+    have hsub : Ioo u v ⊆ Function.support (gammaPDFReal 2 (2 * t)) ∩ Icc u v := fun ℓ hℓ =>
+      ⟨(gammaPDFReal_pos (by norm_num) (by positivity) (hu.trans_lt hℓ.1)).ne',
+        Ioo_subset_Icc_self hℓ⟩
     refine lt_of_lt_of_le ?_ (measure_mono hsub)
-    rw [Real.volume_Icc]
+    rw [Real.volume_Ioo]
     exact ENNReal.ofReal_pos.2 (by linarith)
   have hπpos : 0 < volume (Function.support π ∩ Ioi 0) := by
     have := h.integral_pi hπ hπ0
@@ -630,42 +693,50 @@ private lemma ibdSharingProb_pos {P : Measure Ω} [IsProbabilityMeasure P]
   refine lt_of_lt_of_le hπpos (measure_mono fun t ht => ⟨?_, ht.2⟩)
   exact mul_ne_zero ht.1 (hI t ht.2).ne'
 
-/-- Facts about the normalising constant `Z = ∫_{[u, v]} h(ℓ) / ℓ dℓ` of the sampled-segment
-density. -/
+/-- For `0 < u`, the normalising integrand `h(ℓ) / ℓ` of the sampled-segment density is
+integrable on `[u, v]`. -/
+private lemma integrableOn_div_of_pos {P : Measure Ω} [IsProbabilityMeasure P]
+    {π : ℝ → ℝ} {T X Y : Ω → ℝ} (h : IsSiteModel P π T X Y) (hπ : Measurable π)
+    (hπ0 : ∀ t, 0 < t → 0 ≤ π t) {u : ℝ} (hu : 0 < u) (v : ℝ) :
+    IntegrableOn (fun ℓ => coveringLengthDensity π ℓ / ℓ) (Icc u v) := by
+  have hcov := h.integrable_coveringLengthDensity hπ hπ0
+  refine Integrable.mono' (hcov.integrableOn.div_const u)
+    ((measurable_coveringLengthDensity hπ).div measurable_id).aestronglyMeasurable ?_
+  refine (ae_restrict_iff' measurableSet_Icc).2 (ae_of_all _ fun ℓ hℓ => ?_)
+  have hℓ0 : 0 < ℓ := hu.trans_le hℓ.1
+  rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg (coveringLengthDensity_nonneg hπ0 ℓ)
+    hℓ0.le)]
+  exact div_le_div_of_nonneg_left (coveringLengthDensity_nonneg hπ0 ℓ) hu hℓ.1
+
+/-- The normalising constant `Z = ∫_{[u, v]} h(ℓ) / ℓ dℓ` of the sampled-segment density is
+positive when it is finite. -/
 private lemma sampled_norm {P : Measure Ω} [IsProbabilityMeasure P]
     {π : ℝ → ℝ} {T X Y : Ω → ℝ} (h : IsSiteModel P π T X Y) (hπ : Measurable π)
-    (hπ0 : ∀ t, 0 < t → 0 ≤ π t) {u v : ℝ} (hu : 0 < u) (huv : u < v) :
-    IntegrableOn (fun ℓ => coveringLengthDensity π ℓ / ℓ) (Icc u v) ∧
-      0 < ∫ ℓ in Icc u v, coveringLengthDensity π ℓ / ℓ := by
+    (hπ0 : ∀ t, 0 < t → 0 ≤ π t) {u v : ℝ} (hu : 0 ≤ u) (huv : u < v)
+    (hint : IntegrableOn (fun ℓ => coveringLengthDensity π ℓ / ℓ) (Icc u v)) :
+    0 < ∫ ℓ in Icc u v, coveringLengthDensity π ℓ / ℓ := by
   have hcov := h.integrable_coveringLengthDensity hπ hπ0
-  have hint : IntegrableOn (fun ℓ => coveringLengthDensity π ℓ / ℓ) (Icc u v) := by
-    refine Integrable.mono' (hcov.integrableOn.div_const u)
-      ((measurable_coveringLengthDensity hπ).div measurable_id).aestronglyMeasurable ?_
-    refine (ae_restrict_iff' measurableSet_Icc).2 (ae_of_all _ fun ℓ hℓ => ?_)
-    have hℓ0 : 0 < ℓ := hu.trans_le hℓ.1
-    rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg (coveringLengthDensity_nonneg hπ0 ℓ)
-      hℓ0.le)]
-    exact div_le_div_of_nonneg_left (coveringLengthDensity_nonneg hπ0 ℓ) hu hℓ.1
-  refine ⟨hint, ?_⟩
   have hp := ibdSharingProb_pos h hπ hπ0 hu huv
   have hle : ∫ ℓ in Icc u v, coveringLengthDensity π ℓ / v ≤
       ∫ ℓ in Icc u v, coveringLengthDensity π ℓ / ℓ := by
     refine setIntegral_mono_on (hcov.integrableOn.div_const v) hint measurableSet_Icc
       fun ℓ hℓ => ?_
-    exact div_le_div_of_nonneg_left (coveringLengthDensity_nonneg hπ0 ℓ) (hu.trans_le hℓ.1)
-      hℓ.2
+    rcases (hu.trans hℓ.1).eq_or_lt with hℓ0 | hℓ0
+    · simp [← hℓ0, coveringLengthDensity_zero]
+    · exact div_le_div_of_nonneg_left (coveringLengthDensity_nonneg hπ0 ℓ) hℓ0 hℓ.2
   rw [integral_div, h.integral_Icc_coveringLengthDensity hπ hπ0] at hle
-  exact lt_of_lt_of_le (div_pos hp (hu.trans huv)) hle
+  exact lt_of_lt_of_le (div_pos hp (hu.trans_lt huv)) hle
 
 private lemma sampledLengthDensity_facts {P : Measure Ω} [IsProbabilityMeasure P]
     {π : ℝ → ℝ} {T X Y : Ω → ℝ} (h : IsSiteModel P π T X Y) (hπ : Measurable π)
-    (hπ0 : ∀ t, 0 < t → 0 ≤ π t) {u v : ℝ} (hu : 0 < u) (huv : u < v) :
+    (hπ0 : ∀ t, 0 < t → 0 ≤ π t) {u v : ℝ} (hu : 0 ≤ u) (huv : u < v)
+    (hint : IntegrableOn (fun ℓ => coveringLengthDensity π ℓ / ℓ) (Icc u v)) :
     Measurable (sampledLengthDensity π u v) ∧ (∀ ℓ, 0 ≤ sampledLengthDensity π u v ℓ) ∧
-      (∀ ℓ ∉ Icc u v, sampledLengthDensity π u v ℓ = 0) ∧
+      (∀ ℓ ∉ Icc u v ∩ Ioi 0, sampledLengthDensity π u v ℓ = 0) ∧
       Integrable (sampledLengthDensity π u v) ∧ ∫ ℓ, sampledLengthDensity π u v ℓ = 1 ∧
       ∫ ℓ, sampledLengthDensity π u v ℓ * ℓ =
         ibdSharingProb π u v / ∫ ℓ in Icc u v, coveringLengthDensity π ℓ / ℓ := by
-  obtain ⟨hint, hZ⟩ := sampled_norm h hπ hπ0 hu huv
+  have hZ := sampled_norm h hπ hπ0 hu huv hint
   set Z := ∫ ℓ in Icc u v, coveringLengthDensity π ℓ / ℓ with hZdef
   have hZ0 : Z ≠ 0 := hZ.ne'
   have hm : Measurable (sampledLengthDensity π u v) :=
@@ -673,9 +744,12 @@ private lemma sampledLengthDensity_facts {P : Measure Ω} [IsProbabilityMeasure 
       measurableSet_Icc).div_const Z
   have hnn : ∀ ℓ, 0 ≤ sampledLengthDensity π u v ℓ := fun ℓ => by
     refine div_nonneg (indicator_nonneg (fun ℓ hℓ => ?_) ℓ) hZ.le
-    exact div_nonneg (coveringLengthDensity_nonneg hπ0 ℓ) (hu.trans_le hℓ.1).le
-  have hzero : ∀ ℓ ∉ Icc u v, sampledLengthDensity π u v ℓ = 0 := fun ℓ hℓ => by
-    simp [sampledLengthDensity, indicator_of_notMem hℓ]
+    exact div_nonneg (coveringLengthDensity_nonneg hπ0 ℓ) (hu.trans hℓ.1)
+  have hzero : ∀ ℓ ∉ Icc u v ∩ Ioi 0, sampledLengthDensity π u v ℓ = 0 := fun ℓ hℓ => by
+    by_cases hℓI : ℓ ∈ Icc u v
+    · have hℓ0 : ℓ = 0 := le_antisymm (not_lt.1 fun hpos => hℓ ⟨hℓI, hpos⟩) (hu.trans hℓI.1)
+      simp [sampledLengthDensity, hℓ0]
+    · simp [sampledLengthDensity, indicator_of_notMem hℓI]
   have hi : Integrable (sampledLengthDensity π u v) :=
     ((integrable_indicator_iff measurableSet_Icc).2 hint).div_const Z
   refine ⟨hm, hnn, hzero, hi, ?_, ?_⟩
@@ -687,7 +761,8 @@ private lemma sampledLengthDensity_facts {P : Measure Ω} [IsProbabilityMeasure 
         fun ℓ => (Icc u v).indicator (coveringLengthDensity π) ℓ / Z := by
       funext ℓ
       by_cases hℓ : ℓ ∈ Icc u v
-      · have hℓ0 : ℓ ≠ 0 := (hu.trans_le hℓ.1).ne'
+      · by_cases hℓ0 : ℓ = 0
+        · simp [sampledLengthDensity, hℓ0, coveringLengthDensity_zero, indicator_apply]
         simp only [sampledLengthDensity, indicator_of_mem hℓ]
         rw [← hZdef]
         field_simp
@@ -697,16 +772,19 @@ private lemma sampledLengthDensity_facts {P : Measure Ω} [IsProbabilityMeasure 
 
 private lemma sampledLengthLaw_facts {P : Measure Ω} [IsProbabilityMeasure P]
     {π : ℝ → ℝ} {T X Y : Ω → ℝ} (h : IsSiteModel P π T X Y) (hπ : Measurable π)
-    (hπ0 : ∀ t, 0 < t → 0 ≤ π t) {u v : ℝ} (hu : 0 < u) (huv : u < v) :
-    IsProbabilityMeasure (sampledLengthLaw π u v) ∧ sampledLengthLaw π u v (Icc u v)ᶜ = 0 ∧
+    (hπ0 : ∀ t, 0 < t → 0 ≤ π t) {u v : ℝ} (hu : 0 ≤ u) (huv : u < v)
+    (hint : IntegrableOn (fun ℓ => coveringLengthDensity π ℓ / ℓ) (Icc u v)) :
+    IsProbabilityMeasure (sampledLengthLaw π u v) ∧
+      sampledLengthLaw π u v (Icc u v ∩ Ioi 0)ᶜ = 0 ∧
       ∫ ℓ, ℓ ∂sampledLengthLaw π u v =
         ibdSharingProb π u v / ∫ ℓ in Icc u v, coveringLengthDensity π ℓ / ℓ := by
-  obtain ⟨hm, hnn, hzero, hi, hone, hmean⟩ := sampledLengthDensity_facts h hπ hπ0 hu huv
+  obtain ⟨hm, hnn, hzero, hi, hone, hmean⟩ := sampledLengthDensity_facts h hπ hπ0 hu huv hint
+  have hS : MeasurableSet (Icc u v ∩ Ioi 0)ᶜ := (measurableSet_Icc.inter measurableSet_Ioi).compl
   refine ⟨⟨?_⟩, ?_, ?_⟩
   · rw [sampledLengthLaw, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
       ← ofReal_integral_eq_lintegral_ofReal hi (ae_of_all _ hnn), hone, ENNReal.ofReal_one]
-  · rw [sampledLengthLaw, withDensity_apply _ measurableSet_Icc.compl]
-    refine (setLIntegral_congr_fun measurableSet_Icc.compl fun ℓ hℓ => ?_).trans lintegral_zero
+  · rw [sampledLengthLaw, withDensity_apply _ hS]
+    refine (setLIntegral_congr_fun hS fun ℓ hℓ => ?_).trans lintegral_zero
     simp [hzero ℓ hℓ]
   · have hf : Measurable fun ℓ => (sampledLengthDensity π u v ℓ).toNNReal :=
       hm.real_toNNReal
@@ -718,7 +796,7 @@ private lemma sampledLengthLaw_facts {P : Measure Ω} [IsProbabilityMeasure P]
 
 private lemma cond_map_add {P : Measure Ω} [IsProbabilityMeasure P]
     {π : ℝ → ℝ} {T X Y : Ω → ℝ} (h : IsSiteModel P π T X Y) (hπ : Measurable π)
-    (hπ0 : ∀ t, 0 < t → 0 ≤ π t) {u v : ℝ} (hu : 0 < u) (huv : u < v) :
+    (hπ0 : ∀ t, 0 < t → 0 ≤ π t) {u v : ℝ} (hu : 0 ≤ u) (huv : u < v) :
     (P.map fun ω => X ω + Y ω)[|Icc u v] = volume.withDensity fun ℓ =>
       ENNReal.ofReal ((Icc u v).indicator (coveringLengthDensity π) ℓ / ibdSharingProb π u v) := by
   have hp := ibdSharingProb_pos h hπ hπ0 hu huv
@@ -737,14 +815,15 @@ private lemma cond_map_add {P : Measure Ω} [IsProbabilityMeasure P]
 
 private lemma lengthBiased_iff {P : Measure Ω} [IsProbabilityMeasure P]
     {π : ℝ → ℝ} {T X Y : Ω → ℝ} (h : IsSiteModel P π T X Y) (hπ : Measurable π)
-    (hπ0 : ∀ t, 0 < t → 0 ≤ π t) {u v : ℝ} (hu : 0 < u) (huv : u < v) (μ : Measure ℝ)
-    [IsProbabilityMeasure μ] (hμ : μ (Icc u v)ᶜ = 0) :
+    (hπ0 : ∀ t, 0 < t → 0 ≤ π t) {u v : ℝ} (hu : 0 ≤ u) (huv : u < v)
+    (hint : IntegrableOn (fun ℓ => coveringLengthDensity π ℓ / ℓ) (Icc u v)) (μ : Measure ℝ)
+    [IsProbabilityMeasure μ] (hμ : μ (Icc u v ∩ Ioi 0)ᶜ = 0) :
     μ.withDensity (fun ℓ => ENNReal.ofReal (ℓ / ∫ ℓ', ℓ' ∂μ)) =
         (P.map fun ω => X ω + Y ω)[|Icc u v] ↔
       μ = sampledLengthLaw π u v := by
-  obtain ⟨hint, hZ⟩ := sampled_norm h hπ hπ0 hu huv
-  obtain ⟨hm, hnn, hzero, hi, hone, -⟩ := sampledLengthDensity_facts h hπ hπ0 hu huv
-  obtain ⟨-, -, hmean⟩ := sampledLengthLaw_facts h hπ hπ0 hu huv
+  have hZ := sampled_norm h hπ hπ0 hu huv hint
+  obtain ⟨hm, hnn, hzero, hi, hone, -⟩ := sampledLengthDensity_facts h hπ hπ0 hu huv hint
+  obtain ⟨-, -, hmean⟩ := sampledLengthLaw_facts h hπ hπ0 hu huv hint
   have hp := ibdSharingProb_pos h hπ hπ0 hu huv
   set p := ibdSharingProb π u v with hpdef
   set Z := ∫ ℓ in Icc u v, coveringLengthDensity π ℓ / ℓ with hZdef
@@ -756,18 +835,17 @@ private lemma lengthBiased_iff {P : Measure Ω} [IsProbabilityMeasure P]
   constructor
   · intro hbias
     set m := ∫ ℓ', ℓ' ∂μ
-    have hae : ∀ᵐ ℓ ∂μ, ℓ ∈ Icc u v := by
-      rw [ae_iff]
-      simpa [compl_def] using hμ
+    have hae : ∀ᵐ ℓ ∂μ, ℓ ∈ Icc u v ∩ Ioi 0 := mem_ae_iff.2 hμ
     have hμint : Integrable (fun ℓ : ℝ => ℓ) μ := by
       refine Integrable.of_bound measurable_id.aestronglyMeasurable v (hae.mono fun ℓ hℓ => ?_)
-      rw [Real.norm_eq_abs, abs_of_nonneg (hu.le.trans hℓ.1)]
-      exact hℓ.2
+      rw [Real.norm_eq_abs, abs_of_nonneg hℓ.2.le]
+      exact hℓ.1.2
     have hm_pos : 0 < m := by
-      have : u ≤ m := by
-        have := integral_mono_ae (integrable_const u) hμint (hae.mono fun ℓ hℓ => hℓ.1)
-        simpa using this
-      linarith
+      have hS : μ (Icc u v ∩ Ioi 0) = 1 :=
+        (prob_compl_eq_zero_iff (measurableSet_Icc.inter measurableSet_Ioi)).1 hμ
+      rw [integral_pos_iff_support_of_nonneg_ae (hae.mono fun ℓ hℓ => hℓ.2.le) hμint]
+      refine lt_of_lt_of_le (by rw [hS]; exact one_pos) (measure_mono fun ℓ hℓ => ?_)
+      exact ne_of_gt hℓ.2
     have hinv : Measurable fun ℓ : ℝ => ENNReal.ofReal (m / ℓ) :=
       (measurable_const.div measurable_id).ennreal_ofReal
     have hrec : μ = (μ.withDensity fun ℓ => ENNReal.ofReal (ℓ / m)).withDensity
@@ -775,7 +853,7 @@ private lemma lengthBiased_iff {P : Measure Ω} [IsProbabilityMeasure P]
       rw [← withDensity_mul _ hdiv hinv]
       conv_lhs => rw [← withDensity_one (μ := μ)]
       refine withDensity_congr_ae (hae.mono fun ℓ hℓ => ?_)
-      have hℓ0 : 0 < ℓ := hu.trans_le hℓ.1
+      have hℓ0 : 0 < ℓ := hℓ.2
       simp only [Pi.one_apply, Pi.mul_apply]
       rw [← ENNReal.ofReal_mul (by positivity), div_mul_div_comm, mul_comm ℓ m,
         div_self (by positivity), ENNReal.ofReal_one]
@@ -785,7 +863,8 @@ private lemma lengthBiased_iff {P : Measure Ω} [IsProbabilityMeasure P]
         fun ℓ => ENNReal.ofReal (c * sampledLengthDensity π u v ℓ) := by
       funext ℓ
       by_cases hℓ : ℓ ∈ Icc u v
-      · have hℓ0 : 0 < ℓ := hu.trans_le hℓ.1
+      · rcases (hu.trans hℓ.1).eq_or_lt with hℓ0 | hℓ0
+        · simp [← hℓ0, sampledLengthDensity, coveringLengthDensity_zero, indicator_apply]
         simp only [Pi.mul_apply, indicator_of_mem hℓ, sampledLengthDensity]
         rw [← ENNReal.ofReal_mul (div_nonneg (coveringLengthDensity_nonneg hπ0 ℓ) hp.le), ← hZdef]
         congr 1
@@ -815,7 +894,8 @@ private lemma lengthBiased_iff {P : Measure Ω} [IsProbabilityMeasure P]
     congr 1
     funext ℓ
     by_cases hℓ : ℓ ∈ Icc u v
-    · have hℓ0 : 0 < ℓ := hu.trans_le hℓ.1
+    · rcases (hu.trans hℓ.1).eq_or_lt with hℓ0 | hℓ0
+      · simp [← hℓ0, sampledLengthDensity, coveringLengthDensity_zero, indicator_apply]
       simp only [Pi.mul_apply, indicator_of_mem hℓ, sampledLengthDensity]
       rw [← ENNReal.ofReal_mul (div_nonneg (div_nonneg (coveringLengthDensity_nonneg hπ0 ℓ)
         hℓ0.le) hZ.le), ← hpdef]
@@ -827,7 +907,8 @@ private lemma lengthBiased_iff {P : Measure Ω} [IsProbabilityMeasure P]
 
 private lemma poisson_fraction {P : Measure Ω} [IsProbabilityMeasure P]
     {π : ℝ → ℝ} {T X Y : Ω → ℝ} (h : IsSiteModel P π T X Y) (hπ : Measurable π)
-    (hπ0 : ∀ t, 0 < t → 0 ≤ π t) {u v γ : ℝ} (hu : 0 < u) (huv : u < v) (hγ : 0 < γ)
+    (hπ0 : ∀ t, 0 < t → 0 ≤ π t) {u v γ : ℝ} (hu : 0 ≤ u) (huv : u < v)
+    (hint : IntegrableOn (fun ℓ => coveringLengthDensity π ℓ / ℓ) (Icc u v)) (hγ : 0 < γ)
     {Ω' : Type*} [MeasurableSpace Ω'] {Q : Measure Ω'} [IsProbabilityMeasure Q]
     {N : Ω' → ℕ} {L : ℕ → Ω' → ℝ} (hM : IsPoissonSegmentModel Q π u v γ N L) :
     Q.map (fun ω => (∑ i ∈ Finset.range (N ω), L i ω) / γ) =
@@ -835,8 +916,8 @@ private lemma poisson_fraction {P : Measure Ω} [IsProbabilityMeasure P]
           (Measure.infinitePi fun _ : ℕ => sampledLengthLaw π u v)).map
           (fun q : ℕ × (ℕ → ℝ) => (∑ i ∈ Finset.range q.1, q.2 i) / γ) ∧
       ∫ ω, (∑ i ∈ Finset.range (N ω), L i ω) / γ ∂Q = ibdSharingProb π u v := by
-  obtain ⟨-, hZ⟩ := sampled_norm h hπ hπ0 hu huv
-  obtain ⟨hprob, hcompl, hmean⟩ := sampledLengthLaw_facts h hπ hπ0 hu huv
+  have hZ := sampled_norm h hπ hπ0 hu huv hint
+  obtain ⟨hprob, hcompl, hmean⟩ := sampledLengthLaw_facts h hπ hπ0 hu huv hint
   have hp := ibdSharingProb_pos h hπ hπ0 hu huv
   have hNm : AEMeasurable N Q := hM.hasLaw_count.aemeasurable
   have hLm : ∀ i, AEMeasurable (L i) Q := fun i => (hM.hasLaw_length i).aemeasurable
@@ -862,14 +943,14 @@ private lemma poisson_fraction {P : Measure Ω} [IsProbabilityMeasure P]
         exact (memLp_two_iff_integrable_sq (by fun_prop)).2
           (integrable_natCast_sq_poissonMeasure _)
       exact (memLp_map_measure_iff (by fun_prop) hNm).1 hmem
-    have hae : ∀ᵐ ω ∂Q, L 0 ω ∈ Icc u v := by
+    have hae : ∀ᵐ ω ∂Q, L 0 ω ∈ Icc u v ∩ Ioi 0 := by
       refine ae_of_ae_map (hLm 0) ?_
-      rw [(hM.hasLaw_length 0).map_eq, ae_iff]
-      simpa [compl_def] using hcompl
+      rw [(hM.hasLaw_length 0).map_eq]
+      exact mem_ae_iff.2 hcompl
     have hL2 : MemLp (L 0) 2 Q := by
       refine MemLp.of_bound (hLm 0).aestronglyMeasurable v (hae.mono fun ω hω => ?_)
-      rw [Real.norm_eq_abs, abs_of_nonneg (hu.le.trans hω.1)]
-      exact hω.2
+      rw [Real.norm_eq_abs, abs_of_nonneg hω.2.le]
+      exact hω.1.2
     have hid : ∀ i, IdentDistrib (L i) (L 0) Q Q := fun i =>
       ⟨hLm i, hLm 0, by rw [(hM.hasLaw_length i).map_eq, (hM.hasLaw_length 0).map_eq]⟩
     obtain ⟨-, hS, -⟩ := MathlibExt.Probability.compoundSum_moments hNm hN2 hL2
@@ -891,11 +972,13 @@ Take a genome with sites `x` measured by the finite, nonzero genetic map `ν`, a
 a coalescence time `T x` with density `π` on `(0, ∞)` (measurable, nonnegative) and left and
 right breakpoint distances `X x`, `Y x` that, given `T x = t`, are independent `Exp(2t)`, under
 a probability measure `P` (`IsGenomeModel`). Write `ℓ = X x + Y x` for the length of the shared
-segment covering `x`, `f(ℓ | t) = gammaPDFReal 2 (2t) ℓ = (2t)² ℓ e^{-2tℓ}` and
-`p = ibdSharingProb π u v = ∫₀^∞ π(t) ∫_u^v f(ℓ | t) dℓ dt`. Then:
+segment covering `x`, `f(ℓ | t) = gammaPDFReal 2 (2t) ℓ`, which is `(2t)² ℓ e^{-2tℓ}` for
+`ℓ ≥ 0` and `0` for `ℓ < 0`, `h = coveringLengthDensity π`,
+`p = ibdSharingProb π u v = ∫₀^∞ π(t) ∫_{[u, v]} f(ℓ | t) dℓ dt` and
+`Z = ∫_{[u, v]} ℓ⁻¹ h(ℓ) dℓ`. Then:
 
-1. given `T x = t`, `ℓ` has the Erlang density `f(· | t)` of shape `2` and rate `2t`:
-   `P(T x ∈ A, ℓ ∈ C) = ∫_{A ∩ (0, ∞)} π(t) ∫_C f(ℓ | t) dℓ dt`;
+1. given `T x = t`, `ℓ` has the Erlang density `f(· | t)` of shape `2` and rate `2t`: for
+   measurable `A` and `C`, `P(T x ∈ A, ℓ ∈ C) = ∫_{A ∩ (0, ∞)} π(t) ∫_C f(ℓ | t) dℓ dt`;
 2. `P(ℓ ∈ [u, v]) = p` at every site;
 3. the expected fraction `E[ν{x : ℓ(x) ∈ [u, v]} / ν(genome)]` of the genome shared through
    segments with length in `[u, v]` is `p`;
@@ -904,17 +987,22 @@ segment covering `x`, `f(ℓ | t) = gammaPDFReal 2 (2t) ℓ = (2t)² ℓ e^{-2t�
    Wright–Fisher probability that two lineages do not coalesce in `⌊(s / N_e) M⌋` generations
    (`s / N_e` coalescent time units), and `p` has the closed form of
    `ibdSharingProb_const_size` when `0 ≤ u ≤ v`;
-5. the covering length `ℓ` has density `coveringLengthDensity π = ∫₀^∞ π(t) f(· | t) dt`;
-6. for `0 < u < v` the covering segment is length-biased: `sampledLengthLaw π u v`, of density
-   proportional to `ℓ⁻¹ ∫₀^∞ π(t) f(ℓ | t) dt` on `[u, v]`, is a probability law on `[u, v]`,
-   and it is the only probability law `μ` on `[u, v]` whose length-biased law
-   `(ℓ / ∫ ℓ' dμ(ℓ')) μ(dℓ)` is the law of `ℓ` given `ℓ ∈ [u, v]`;
-7. for `0 < u < v` and `γ > 0`, under the Poisson model of the number of shared segments over a
+5. the covering length `ℓ` has density `h = ∫₀^∞ π(t) f(· | t) dt`;
+6. the covering segment is length-biased. If `0 < u`, then `ℓ⁻¹ h(ℓ)` is integrable on
+   `[u, v]`. If `0 ≤ u < v` and `ℓ⁻¹ h(ℓ)` is integrable on `[u, v]` (at `u = 0` this is an
+   assumption; it holds in a constant population, for example), then `p > 0`, `Z > 0`,
+   `sampledLengthDensity π u v` (`ℓ⁻¹ h(ℓ) / Z` on `[u, v]`) is nonnegative,
+   `sampledLengthLaw π u v` is a probability law on `[u, v] ∩ (0, ∞)` with mean `p / Z`, and it
+   is the only probability law `μ` on `[u, v] ∩ (0, ∞)` whose length-biased law
+   `(ℓ / ∫ ℓ' dμ(ℓ')) μ(dℓ)` is the law of `ℓ` given `ℓ ∈ [u, v]` (an atom at `0` would leave
+   the length-biased law unchanged, so laws on `[u, v]` with mass at `0` are excluded);
+7. under the same conditions and `γ > 0`, the Poisson model of the shared segments over a
    region of genetic length `γ` (`IsPoissonSegmentModel`, on any probability space in the
-   universe of `Ω`), the shared genome fraction
-   `(L 0 + ⋯ + L (N - 1)) / γ` has a law determined by `π`, the image of
+   universe of `Ω`) has a shared fraction `(L 0 + ⋯ + L (N - 1)) / γ`, its approximation to the
+   genome fraction of item 3, whose law is determined by `π`, the image of
    `Po(segmentCountMean π u v γ) ⊗ sampledLengthLaw π u v ^ ℕ` under
-   `(n, l) ↦ (l 0 + ⋯ + l (n - 1)) / γ`, and its mean is `p`. -/
+   `(n, l) ↦ (l 0 + ⋯ + l (n - 1)) / γ`, and whose mean is `p`, the mean of the genome fraction
+   of item 3. The two fractions have the same mean, not the same law. -/
 theorem expected_ibd_sharing {ν : Measure S} [IsFiniteMeasure ν] [NeZero ν]
     {P : Measure Ω} [IsProbabilityMeasure P] {π : ℝ → ℝ} {T X Y : S → Ω → ℝ}
     (hG : IsGenomeModel ν P π T X Y) (u v γ : ℝ) :
@@ -932,13 +1020,18 @@ theorem expected_ibd_sharing {ν : Measure S} [IsFiniteMeasure ν] [NeZero ν]
           ((1 + 2 * Ne * u) ^ 2 * (1 + 2 * Ne * v) ^ 2))) ∧
     (∀ x, P.map (fun ω => X x ω + Y x ω) =
       volume.withDensity fun ℓ => ENNReal.ofReal (coveringLengthDensity π ℓ)) ∧
-    (0 < u → u < v →
-      IsProbabilityMeasure (sampledLengthLaw π u v) ∧ sampledLengthLaw π u v (Icc u v)ᶜ = 0 ∧
-      ∀ x (μ : Measure ℝ), IsProbabilityMeasure μ → μ (Icc u v)ᶜ = 0 →
+    (0 < u → IntegrableOn (fun ℓ => coveringLengthDensity π ℓ / ℓ) (Icc u v)) ∧
+    (0 ≤ u → u < v → IntegrableOn (fun ℓ => coveringLengthDensity π ℓ / ℓ) (Icc u v) →
+      0 < ibdSharingProb π u v ∧ 0 < ∫ ℓ in Icc u v, coveringLengthDensity π ℓ / ℓ ∧
+      (∀ ℓ, 0 ≤ sampledLengthDensity π u v ℓ) ∧ IsProbabilityMeasure (sampledLengthLaw π u v) ∧
+      sampledLengthLaw π u v (Icc u v ∩ Ioi 0)ᶜ = 0 ∧
+      ∫ ℓ, ℓ ∂sampledLengthLaw π u v =
+        ibdSharingProb π u v / ∫ ℓ in Icc u v, coveringLengthDensity π ℓ / ℓ ∧
+      ∀ x (μ : Measure ℝ), IsProbabilityMeasure μ → μ (Icc u v ∩ Ioi 0)ᶜ = 0 →
         (μ.withDensity (fun ℓ => ENNReal.ofReal (ℓ / ∫ ℓ', ℓ' ∂μ)) =
             (P.map fun ω => X x ω + Y x ω)[|Icc u v] ↔
           μ = sampledLengthLaw π u v)) ∧
-    (0 < u → u < v → 0 < γ →
+    (0 ≤ u → u < v → IntegrableOn (fun ℓ => coveringLengthDensity π ℓ / ℓ) (Icc u v) → 0 < γ →
       ∀ {Ω' : Type u} [MeasurableSpace Ω'] (Q : Measure Ω') [IsProbabilityMeasure Q]
         (N : Ω' → ℕ) (L : ℕ → Ω' → ℝ), IsPoissonSegmentModel Q π u v γ N L →
         Q.map (fun ω => (∑ i ∈ Finset.range (N ω), L i ω) / γ) =
@@ -956,15 +1049,18 @@ theorem expected_ibd_sharing {ν : Measure S} [IsFiniteMeasure ν] [NeZero ν]
   refine ⟨fun x A C hA hC => (hG.site x).measure_mem_add_mem hA hC, fun x => ?_,
     integral_sharedFraction hπ hπ0 hG u v, fun Ne hNe hπN => ⟨fun x s hs => ?_,
       fun hu huv => ibdSharingProb_const_size hNe hπN hu huv⟩,
-    fun x => (hG.site x).map_add hπ hπ0, fun hu huv => ?_, ?_⟩
+    fun x => (hG.site x).map_add hπ hπ0, fun hu => integrableOn_div_of_pos h₀ hπ hπ0 hu v,
+    fun hu huv hint => ?_, ?_⟩
   · rw [measureReal_def, (hG.site x).measure_add_mem_Icc hπ hπ0,
       ENNReal.toReal_ofReal (ibdSharingProb_nonneg hπ0 u v)]
   · rw [(hG.site x).measureReal_lt_T hNe hπN hs]
     convert tendsto_noCoalProb_pow_floor 2 (div_nonneg hs hNe.le) using 2
     simp
-  · obtain ⟨hprob, hcompl, -⟩ := sampledLengthLaw_facts h₀ hπ hπ0 hu huv
-    exact ⟨hprob, hcompl, fun x μ _ hμ => lengthBiased_iff (hG.site x) hπ hπ0 hu huv μ hμ⟩
-  · intro hu huv hγ Ω' _ Q _ N L hM
-    exact poisson_fraction h₀ hπ hπ0 hu huv hγ hM
+  · obtain ⟨-, hnn, -⟩ := sampledLengthDensity_facts h₀ hπ hπ0 hu huv hint
+    obtain ⟨hprob, hcompl, hmean⟩ := sampledLengthLaw_facts h₀ hπ hπ0 hu huv hint
+    exact ⟨ibdSharingProb_pos h₀ hπ hπ0 hu huv, sampled_norm h₀ hπ hπ0 hu huv hint, hnn, hprob,
+      hcompl, hmean, fun x μ _ hμ => lengthBiased_iff (hG.site x) hπ hπ0 hu huv hint μ hμ⟩
+  · intro hu huv hint hγ Ω' _ Q _ N L hM
+    exact poisson_fraction h₀ hπ hπ0 hu huv hint hγ hM
 
 end Domains.Biology.PopulationGenetics.Coalescent.IBDSharing
