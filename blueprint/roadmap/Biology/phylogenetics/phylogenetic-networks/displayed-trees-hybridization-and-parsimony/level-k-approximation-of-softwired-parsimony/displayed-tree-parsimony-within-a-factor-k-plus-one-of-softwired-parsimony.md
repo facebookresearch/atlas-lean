@@ -14,7 +14,7 @@ and the factor $k+1$ is sharp.
 
 ## Depends on
 
-- [Fitch's algorithm computes the small-parsimony score](../../../small-parsimony-problem/fitch-score-eq.md)
+- [Fitch's algorithm computes the small-parsimony score](../../../likelihood-and-parsimony/small-parsimony-problem/fitch-score-eq.md)
 - [Softwired parsimony score of a phylogenetic network](../../../displayed-tree-measures-on-phylogenetic-networks/softwired-parsimony-score-of-a-phylogenetic-network.md)
 
 ## Expansion

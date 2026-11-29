@@ -21,12 +21,12 @@ and $\mathcal V$ is a Lyapunov function for the ODE above at $\tilde c$. With $d
 ## Depends on
 
 - [Product-form stationary measures under non-mass-action kinetics force complex balance](product-form-stationary-measures-under-non-mass-action-kinetics-force-complex-balance.md)
-- [Complex-balanced concentrations](../../complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
+- [Complex-balanced concentrations](../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
 - [Mass-action vector field](../../../../Dynamics/smooth-dynamics/mass-action-field.md)
 
 ## Proof depends on
 
-- [Horn–Jackson inequality](../../complex-balancing-and-the-deficiency-zero-theore/helmholtz-rate-nonpos.md)
+- [Horn–Jackson inequality](../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/helmholtz-rate-nonpos.md)
 
 ## Expansion
 

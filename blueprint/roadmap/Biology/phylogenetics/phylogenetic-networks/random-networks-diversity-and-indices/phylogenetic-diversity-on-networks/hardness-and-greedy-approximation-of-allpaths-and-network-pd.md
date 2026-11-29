@@ -22,7 +22,7 @@ So on trees PD is maximized exactly by greedy, but as soon as reticulation lets 
 
 ## Depends on
 
-- [Greedy maximization of phylogenetic diversity](../../../tree-shapes-characters-and-parsimony/phylogenetic-diversity/greedy-maximization-of-phylogenetic-diversity.md)
+- [Greedy maximization of phylogenetic diversity](../../../phylogenetic-diversity/greedy-maximization-of-phylogenetic-diversity.md)
 
 ## Expansion
 

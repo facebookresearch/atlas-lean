@@ -15,7 +15,7 @@ with $c^{\tilde y}=\prod_ic_i^{\tilde y_i}$; classical mass action is $\tilde y=
 
 ## Depends on
 
-- [Horn–Jackson: one equilibrium per compatibility class](../../complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium-of-is-complex.md)
+- [Horn–Jackson: one equilibrium per compatibility class](../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium-of-is-complex.md)
 - [Weakly reversible reaction network](../../../../Dynamics/smooth-dynamics/is-weakly-reversible.md)
 
 ## Expansion

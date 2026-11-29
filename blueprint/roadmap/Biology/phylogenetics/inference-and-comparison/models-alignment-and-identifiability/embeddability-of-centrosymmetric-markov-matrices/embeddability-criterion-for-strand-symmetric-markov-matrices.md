@@ -24,7 +24,7 @@ In particular such an $M$ is embeddable iff it has a strand-symmetric generator 
 
 ## Depends on
 
-- [Jukes–Cantor transition matrix as a stochastic matrix](../../../jukes-cantor-model/jc-stochastic-matrix.md)
+- [Jukes–Cantor transition matrix as a stochastic matrix](../../../substitution-models/jukes-cantor-model/jc-stochastic-matrix.md)
 
 ## Expansion
 

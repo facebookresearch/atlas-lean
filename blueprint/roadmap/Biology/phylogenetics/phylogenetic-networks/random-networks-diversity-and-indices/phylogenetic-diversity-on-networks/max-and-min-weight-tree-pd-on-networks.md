@@ -23,7 +23,7 @@ When features at a reticulation are replaced rather than added, true Network-PD 
 ## Depends on
 
 - [Hardness and greedy approximation of AllPaths-PD and Network-PD](hardness-and-greedy-approximation-of-allpaths-and-network-pd.md)
-- [Tree-child networks](../../../classes-of-phylogenetic-networks/tree-child-networks.md)
+- [Tree-child networks](../../classes-of-phylogenetic-networks/tree-child-networks.md)
 
 ## Expansion
 
