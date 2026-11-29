@@ -6,9 +6,30 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`Definitions/Def_EllipticCurve_FunctionFieldPullback.lean`
+in https://github.com/anthropics/fermats-last-theorem
+at commit 6e837e75355538c7f80bab5b956861e86c4eacc2:
+Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+The upstream NOTICE also credits Mathlib as a whole:
+https://github.com/leanprover-community/mathlib4
+Copyright (c) the respective Mathlib authors, as recorded in the headers of the
+Mathlib source files.
+Released under the Apache License, Version 2.0.
+The adapted portions are `evalEval_baseChange_polynomial'`, `eval₂_polynomial_of_ne_zero` and
+`Isogeny.map_pullback_genericPoint`, which generalize `WeierstrassCurve.Affine`'s
+`evalEval_baseChange_polynomial`, `eval₂_polynomial_of_point` and `map_pointPull_genericPoint`
+(in `MathlibExt/AlgebraicGeometry/EllipticCurve/FunctionFieldPullback.lean`, adapted from that
+source) from points over the function field of `W` to points over any field over `F`.
+-/
+
 module
 
 public import MathlibExt.AlgebraicGeometry.EllipticCurve.Isogeny
+public import Mathlib.RingTheory.Valuation.IsTrivialOn
 import Mathlib.RingTheory.Norm.Basic
 
 /-!
@@ -26,8 +47,6 @@ image of `φ^*` (`WeierstrassCurve.Isogeny.degree`, with `degree 0 = 0`).
 * `WeierstrassCurve.coordinateRingEval_injective`: for a point `(f, g)` of `W` over a field
   `L ⊇ F` with `f` transcendental over `F`, the `F`-algebra map `F[W] → L`, `x ↦ f`, `y ↦ g`, is
   injective.
-* `WeierstrassCurve.transcendental_of_one_lt_valuationAtInfinity`: a function with a pole at the
-  origin is transcendental over `F`.
 * `WeierstrassCurve.Isogeny.map_pullback_genericPoint`: `φ^*` sends the generic point `(x, y)` of
   `W₂` to the point `(f, g)` that encodes `φ`.
 * `WeierstrassCurve.Isogeny.pullback_id`, `WeierstrassCurve.Isogeny.degree_id`: the identity
@@ -41,8 +60,9 @@ image of `φ^*` (`WeierstrassCurve.Isogeny.degree`, with `degree 0 = 0`).
 For injectivity, write an element of `F[W]` as `p(x) + q(x) y`. If it maps to `0`, the norm
 `N = p² - p q (a₁ x + a₃) - q² (x³ + a₂ x² + a₄ x + a₆)` vanishes at `f`, since
 `N(f) = (p(f) + q(f) g) (p(f) - q(f) (g + a₁ f + a₃))` by the equation of `W`; as `f` is
-transcendental, `N = 0`, so `p = q = 0`. A function `f` with a pole of order `k > 0` at the origin
-is transcendental, since `p(f)` has a pole of order `k deg p` for every nonzero polynomial `p`.
+transcendental, `N = 0`, so `p = q = 0`. A function `f` with a pole at the origin is transcendental
+by Mathlib's `Valuation.transcendental_of_ne_one`, as the valuation at the origin
+(`WeierstrassCurve.valuationAtInfinity`) is trivial on the constants.
 -/
 
 @[expose] public noncomputable section
@@ -87,23 +107,31 @@ theorem eval₂_polynomial_of_ne_zero {Q : (Affine.baseChange W L).Point} (hQ : 
 /-- **Evaluation at a point over a field extension.** For a Weierstrass curve `W` over a field `F`,
 a field `L` over `F` and a nonzero point `Q` of `W` over `L`, that is, a nonsingular affine point
 `(f, g)` with `f, g ∈ L`, the `F`-algebra map from the coordinate ring `F[W]` of `W` to `L` sending
-`x` to `f` and `y` to `g`. -/
+`x` to `f` and `y` to `g` (Mathlib's `AdjoinRoot.liftAlgHom`). It generalizes
+`WeierstrassCurve.Affine.pointHom`, which is stated for a point over the function field of `W`, to
+a point over any field over `F`. -/
 def coordinateRingEval (Q : (Affine.baseChange W L).Point) (hQ : Q ≠ 0) :
     (Affine.baseChange W F).CoordinateRing →ₐ[F] L :=
-  { AdjoinRoot.lift (aeval (R := F) Q.xc).toRingHom Q.yc (eval₂_polynomial_of_ne_zero W hQ) with
-    commutes' := fun c => by
-      simp only [RingHom.toMonoidHom_eq_coe, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe,
-        MonoidHom.coe_ofClass]
-      rw [IsScalarTower.algebraMap_apply F (Polynomial F) (Affine.baseChange W F).CoordinateRing,
-        AdjoinRoot.algebraMap_eq, AdjoinRoot.lift_of, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
-        Polynomial.algebraMap_apply, aeval_C, Algebra.algebraMap_self, RingHom.id_apply] }
+  AdjoinRoot.liftAlgHom _ (aeval (R := F) Q.xc) Q.yc (eval₂_polynomial_of_ne_zero W hQ)
 
 /-- `coordinateRingEval` on the class of a polynomial `G(X, Y)`: the value is `G(f, g)`. -/
 theorem coordinateRingEval_mk (Q : (Affine.baseChange W L).Point) (hQ : Q ≠ 0)
     (g : F[X][X]) :
     coordinateRingEval W Q hQ (Affine.CoordinateRing.mk (Affine.baseChange W F) g) =
       g.eval₂ (aeval (R := F) Q.xc).toRingHom Q.yc :=
-  AdjoinRoot.lift_mk (eval₂_polynomial_of_ne_zero W hQ) g
+  AdjoinRoot.liftAlgHom_mk _ _ _ _ g
+
+/-- `coordinateRingEval` sends `x` to `f`. -/
+@[simp]
+theorem coordinateRingEval_mk_C_X (Q : (Affine.baseChange W L).Point) (hQ : Q ≠ 0) :
+    coordinateRingEval W Q hQ (Affine.CoordinateRing.mk (Affine.baseChange W F) (C X)) = Q.xc := by
+  rw [coordinateRingEval_mk, eval₂_C, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_X]
+
+/-- `coordinateRingEval` sends `y` to `g`. -/
+@[simp]
+theorem coordinateRingEval_mk_Y (Q : (Affine.baseChange W L).Point) (hQ : Q ≠ 0) :
+    coordinateRingEval W Q hQ (Affine.CoordinateRing.mk (Affine.baseChange W F) X) = Q.yc := by
+  rw [coordinateRingEval_mk, eval₂_X]
 
 /-- `coordinateRingEval` on `p(x) + q(x) y`: the value is `p(f) + q(f) g`. -/
 theorem coordinateRingEval_smul_basis (Q : (Affine.baseChange W L).Point) (hQ : Q ≠ 0)
@@ -150,37 +178,16 @@ theorem coordinateRingEval_injective (Q : (Affine.baseChange W L).Point) (hQ : Q
 
 end Eval
 
-/-- **A function with a pole at the origin is transcendental.** Let `W` be a Weierstrass curve over
-a field `F` and `f` an element of its function field with a pole at the origin, that is, with
-valuation above `1` at the point at infinity (`WeierstrassCurve.valuationAtInfinity`). Then `f` is
-transcendental over `F`: for a nonzero polynomial `p`, `p(f)` has a pole of order `k deg p`, where
-`k` is the order of the pole of `f`. -/
-theorem transcendental_of_one_lt_valuationAtInfinity (W : WeierstrassCurve F)
-    {f : (Affine.baseChange W F).FunctionField} (hf : 1 < W.valuationAtInfinity f) :
-    Transcendental F f := by
-  rintro ⟨p, hp0, hpf⟩
-  have hf0 : W.valuationAtInfinity f ≠ 0 := ne_of_gt (lt_trans zero_lt_one hf)
-  have hk : W.valuationAtInfinity f = WithZero.exp (W.valuationAtInfinity f).log :=
-    (WithZero.exp_log hf0).symm
-  have hk0 : 0 < (W.valuationAtInfinity f).log := by
-    have h1 := hf
-    rwa [hk, WithZero.one_lt_exp_iff] at h1
-  let g : F[X] →+* (Affine.baseChange W F).FunctionField :=
-    eval₂RingHom (algebraMap F (Affine.baseChange W F).FunctionField) f
-  have hC : ∀ c : F, c ≠ 0 → W.valuationAtInfinity (g (C c)) = 1 := fun c hc => by
-    rw [coe_eval₂RingHom, eval₂_C]
-    exact W.valuationAtInfinity_algebraMap_constant hc
-  have hX : W.valuationAtInfinity (g X) = WithZero.exp (W.valuationAtInfinity f).log := by
-    rw [coe_eval₂RingHom, eval₂_X]
-    exact hk
-  have hvp := valuation_map_polynomial W.valuationAtInfinity g hC hX hk0 hp0
-  have hgp : g p = 0 := by
-    rw [coe_eval₂RingHom, ← aeval_def]
-    exact hpf
-  have h0 : W.valuationAtInfinity (g p) = 0 := by
-    rw [hgp]
-    exact Valuation.map_zero _
-  exact WithZero.exp_ne_zero (hvp.symm.trans h0)
+/-- The valuation at the origin of a Weierstrass curve `W` over `F` is trivial on the constants
+`F`. -/
+instance isTrivialOn_valuationAtInfinity (W : WeierstrassCurve F) :
+    W.valuationAtInfinity.IsTrivialOn F :=
+  Valuation.IsTrivialOn.of_le_one _ fun c => by
+    rcases eq_or_ne c 0 with rfl | hc
+    · rw [map_zero, Valuation.map_zero]
+      exact zero_le_one
+    · rw [IsScalarTower.algebraMap_apply F W.toAffine.CoordinateRing,
+        W.valuationAtInfinity_algebraMap_constant hc]
 
 namespace Isogeny
 
@@ -203,7 +210,9 @@ pole at the origin of `W₁` and is therefore transcendental over `F`. -/
 def pullback (φ : Isogeny W₁ W₂) (hφ : φ ≠ 0) :
     (Affine.baseChange W₂ F).FunctionField →ₐ[F] (Affine.baseChange W₁ F).FunctionField :=
   IsFractionRing.liftAlgHom (coordinateRingEval_injective W₂ φ.point (point_ne_zero hφ)
-    (transcendental_of_one_lt_valuationAtInfinity W₁ (one_lt_valuationAtInfinity_xc hφ)))
+    (Valuation.transcendental_of_ne_one F (v := W₁.valuationAtInfinity) _
+      ((Valuation.ne_zero_iff _).mp (zero_lt_one.trans (one_lt_valuationAtInfinity_xc hφ)).ne')
+      (one_lt_valuationAtInfinity_xc hφ).ne'))
 
 /-- On the coordinate ring, `φ^*` is `coordinateRingEval`. -/
 theorem pullback_algebraMap (φ : Isogeny W₁ W₂) (hφ : φ ≠ 0)
@@ -219,15 +228,17 @@ theorem map_pullback_genericPoint (φ : Isogeny W₁ W₂) (hφ : φ ≠ 0) :
   conv_rhs => rw [Affine.Point.eq_some_xc_yc (point_ne_zero hφ)]
   rw [Affine.genericPoint, Affine.Point.map_some]
   congr 1
-  · rw [Affine.genericX, pullback_algebraMap, coordinateRingEval_mk, eval₂_C,
-      AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_X]
-  · rw [Affine.genericY, pullback_algebraMap, coordinateRingEval_mk, eval₂_X]
+  · rw [Affine.genericX, pullback_algebraMap, coordinateRingEval_mk_C_X]
+  · rw [Affine.genericY, pullback_algebraMap, coordinateRingEval_mk_Y]
 
 open scoped Classical in
 /-- **The degree of an isogeny.** For an isogeny `φ : W₁ → W₂` of elliptic curves over a field
 `F`, the dimension of the function field `F(W₁)` over the image of `φ^* : F(W₂) → F(W₁)`
 (`Module.finrank`, which is `0` if the extension is infinite); the zero isogeny has degree `0`.
-That the extension is finite is not proved here. -/
+
+Silverman (*The Arithmetic of Elliptic Curves*, 2nd ed., §II.2 and §III.4; cited as stated) defines
+the degree over an algebraic closure `F̄`, as `[F̄(W₁) : φ^* F̄(W₂)]`; here the function fields are
+taken over `F` itself. -/
 def degree (φ : Isogeny W₁ W₂) : ℕ :=
   if h : φ = 0 then 0
   else Module.finrank (φ.pullback h).fieldRange (Affine.baseChange W₁ F).FunctionField

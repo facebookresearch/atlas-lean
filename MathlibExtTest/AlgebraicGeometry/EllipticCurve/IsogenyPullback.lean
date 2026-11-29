@@ -15,9 +15,11 @@ open WeierstrassCurve
 #check @WeierstrassCurve.eval₂_polynomial_of_ne_zero
 #check @WeierstrassCurve.coordinateRingEval
 #check @WeierstrassCurve.coordinateRingEval_mk
+#check @WeierstrassCurve.coordinateRingEval_mk_C_X
+#check @WeierstrassCurve.coordinateRingEval_mk_Y
 #check @WeierstrassCurve.coordinateRingEval_smul_basis
 #check @WeierstrassCurve.coordinateRingEval_injective
-#check @WeierstrassCurve.transcendental_of_one_lt_valuationAtInfinity
+#check @WeierstrassCurve.isTrivialOn_valuationAtInfinity
 #check @WeierstrassCurve.Isogeny.point_ne_zero
 #check @WeierstrassCurve.Isogeny.one_lt_valuationAtInfinity_xc
 #check @WeierstrassCurve.Isogeny.pullback
@@ -37,9 +39,14 @@ open WeierstrassCurve
 example {F : Type*} [Field F] (W₁ W₂ : WeierstrassCurve F) [W₁.IsElliptic] [W₂.IsElliptic] :
     (0 : Isogeny W₁ W₂).degree = 0 := Isogeny.degree_zero
 
+/-- `y² + y = x³ - x` (Cremona `37a1`) is elliptic over `ℚ`: its discriminant is `37`. -/
+instance : (⟨0, 0, 1, -1, 0⟩ : WeierstrassCurve ℚ).IsElliptic :=
+  ⟨isUnit_iff_ne_zero.mpr (by
+    norm_num [WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
+      WeierstrassCurve.b₆, WeierstrassCurve.b₈])⟩
+
 /-- The identity of `y² + y = x³ - x` (Cremona `37a1`) over `ℚ` has degree `1`. -/
-example [(⟨0, 0, 1, -1, 0⟩ : WeierstrassCurve ℚ).IsElliptic] :
-    (Isogeny.id (⟨0, 0, 1, -1, 0⟩ : WeierstrassCurve ℚ)).degree = 1 :=
+example : (Isogeny.id (⟨0, 0, 1, -1, 0⟩ : WeierstrassCurve ℚ)).degree = 1 :=
   Isogeny.degree_id _
 
 /-- Over an algebraically closed field of characteristic zero, `[2]` has degree at most `4`. -/
@@ -51,5 +58,6 @@ example {F : Type*} [Field F] [IsAlgClosed F] [DecidableEq F] [CharZero F]
 /-- A function with a pole at the origin, here the coordinate `x`, is transcendental. -/
 example {F : Type*} [Field F] (W : WeierstrassCurve F) [W.IsElliptic] :
     Transcendental F (Affine.genericX W F) :=
-  transcendental_of_one_lt_valuationAtInfinity W
-    (Isogeny.one_lt_valuationAtInfinity_xc (Isogeny.id_ne_zero W))
+  have h := Isogeny.one_lt_valuationAtInfinity_xc (Isogeny.id_ne_zero W)
+  Valuation.transcendental_of_ne_one F (v := W.valuationAtInfinity) _
+    ((Valuation.ne_zero_iff _).mp (zero_lt_one.trans h).ne') h.ne'
