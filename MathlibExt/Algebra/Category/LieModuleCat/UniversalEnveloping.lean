@@ -184,14 +184,6 @@ theorem restrict_represent_smul (M : LieModuleCat.{w} R L) (r : R)
   change representation R L M (algebraMap R U r) (show M from m) = _
   exact representation_algebraMap R L M r (show M from m)
 
-/-- Enveloping-algebra induction through the scalar, generator, sum, and product cases. -/
-private theorem native_induction {P : U → Prop}
-    (hR : ∀ r : R, P (algebraMap R U r))
-    (hι : ∀ x : L, P (UniversalEnvelopingAlgebra.ι R x))
-    (hMul : ∀ a b : U, P a → P b → P (a * b))
-    (hAdd : ∀ a b : U, P a → P b → P (a + b)) (a : U) : P a :=
-  UniversalEnvelopingAlgebra.induction R L hR hι hMul hAdd a
-
 /-- Intertwining of lifted enveloping-algebra representations.
 
 For a Lie-module map `f : M → N`, every `a ∈ U_R(L)` satisfies `f(ρ_M(a)(m)) = ρ_N(a)(f(m))`. -/
@@ -201,7 +193,7 @@ theorem representation_map {M N : LieModuleCat.{w} R L} (f : M ⟶ N) (a : U) (m
   change f' (representation R L M a m) = representation R L N a (f' m)
   have h : ∀ a : U, ∀ m : M,
       f' (representation R L M a m) = representation R L N a (f' m) :=
-    fun a => native_induction R L (P := fun a => ∀ m : M,
+    fun a => UniversalEnvelopingAlgebra.induction R L (P := fun a => ∀ m : M,
       f' (representation R L M a m) = representation R L N a (f' m))
       (by
         intro r m

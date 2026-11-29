@@ -292,7 +292,7 @@ def coefficientRestrictionNatTrans :
     LieModuleCat.restrict f ⋙ coefficientComplexFunctor R L ⟶
       coefficientComplexFunctor R L' where
   app N := coefficientRestrictionMap R L f N
-  naturality N P g := (coefficientRestrictionMap_naturality R L f N g).symm
+  naturality N _ g := (coefficientRestrictionMap_naturality R L f N g).symm
 
 /-- Let R be commutative, f : L →ₗ⁅R⁆ L' and h : L' →ₗ⁅R⁆ L'' Lie homomorphisms in the same Lie
 carrier universe, and P an L''-module. The restriction map CE(L,f*(h*P)) → CE(L',h*P) followed

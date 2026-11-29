@@ -151,7 +151,7 @@ example : coefficientLieAmbientMap ℤ Mat (0 : Mat →ₗ⁅ℤ⁆ Mat) T T col
 
 private abbrev canonical := (canonicalChainData ℤ Mat).complex
 private def signedCoordinates (n : ℕ) : canonical.X n ≅ chainObject ℤ Mat n :=
-  (-1 : ℤˣ) • Iso.refl _
+  ((-1 : ℤˣ) ^ n) • Iso.refl _
 example : ((ChainData.ofComplexIso ℤ Mat canonical signedCoordinates).hom.f 1).hom
     (exteriorPower.ιMulti ℤ 1 (fun _ => e01)) =
       -exteriorPower.ιMulti ℤ 1 (fun _ => e01) := by
@@ -161,5 +161,75 @@ example : ((ChainData.ofComplexIso ℤ Mat canonical signedCoordinates).hom.f 1)
       -exteriorPower.ιMulti ℤ 1 (fun _ => e01)
   rw [neg_one_zsmul, ModuleCat.hom_neg, ModuleCat.hom_id,
     LinearMap.neg_apply, LinearMap.id_apply]
+
+private def transportWord : ⋀[ℤ]^2 Mat :=
+  exteriorPower.ιMulti ℤ 2 ![e01, e10]
+
+private abbrev decodeOne := exteriorPower.oneEquiv ℤ Mat
+private abbrev transportedData := ChainData.ofComplex ℤ Mat canonical signedCoordinates
+
+private lemma canonical_word_boundary :
+    decodeOne ((canonical.d 2 1).hom transportWord) = -diagonal := by
+  rw [ChainData.complex_d_succ]
+  change decodeOne (differential ℤ Mat 1 transportWord) = -diagonal
+  rw [transportWord, differential_apply_ιMulti]
+  have hi : Finset.Ici (0 : Fin 1) = {0} := by decide
+  simp [bracketBoundary, decodeOne, Fin.sum_univ_one, hi, matrixBracket]
+
+private lemma coordinate_one (a : ⋀[ℤ]^1 Mat) :
+    (signedCoordinates 1).hom.hom a = -a := by
+  change ((-1 : ℤ) • (𝟙 (chainObject ℤ Mat 1))).hom a = -a
+  rw [neg_one_zsmul, ModuleCat.hom_neg, ModuleCat.hom_id,
+    LinearMap.neg_apply, LinearMap.id_apply]
+
+private lemma coordinate_two_inv (a : ⋀[ℤ]^2 Mat) :
+    (signedCoordinates 2).inv.hom a = a := by
+  have hp : (-1 : ℤˣ) ^ 2 = 1 := by decide
+  have he : signedCoordinates 2 = Iso.refl (chainObject ℤ Mat 2) := by
+    rw [signedCoordinates, hp, one_smul]
+  have hv := congrArg
+    (fun e : canonical.X 2 ≅ chainObject ℤ Mat 2 => e.inv.hom a) he
+  exact hv
+
+private lemma transported_word :
+    transportedData.d 1 transportWord = -((canonical.d 2 1).hom transportWord) := by
+  change (signedCoordinates 1).hom.hom
+      ((canonical.d 2 1).hom ((signedCoordinates 2).inv.hom transportWord)) = _
+  have h := congrArg
+    (fun a : ⋀[ℤ]^2 Mat => (signedCoordinates 1).hom.hom ((canonical.d 2 1).hom a))
+      (coordinate_two_inv transportWord)
+  exact h.trans (coordinate_one ((canonical.d 2 1).hom transportWord))
+
+private lemma transported_boundary_value : decodeOne (transportedData.d 1 transportWord) =
+    diagonal := by
+  have h := congrArg decodeOne transported_word
+  have hn : decodeOne (-((canonical.d 2 1).hom transportWord)) = diagonal :=
+    (map_neg decodeOne _).trans
+      ((congrArg Neg.neg canonical_word_boundary).trans (neg_neg diagonal))
+  exact h.trans hn
+
+example : decodeOne (transportedData.d 1 transportWord) = diagonal :=
+  transported_boundary_value
+
+example : decodeOne (transportedData.d 1 transportWord) 0 0 = 1 ∧
+    decodeOne (transportedData.d 1 transportWord) 1 1 = -1 := by
+  rw [transported_boundary_value]
+  decide
+
+example : transportedData.d 1 transportWord ≠ 0 := by
+  intro hz
+  have h := congrArg (fun a : ⋀[ℤ]^1 Mat => decodeOne a 0 0) hz
+  have h1 := congrArg (fun a : Mat => a 0 0) transported_boundary_value
+  have hzero : decodeOne (0 : ⋀[ℤ]^1 Mat) 0 0 = 0 := by simp
+  exact (by decide : (1 : ℤ) ≠ 0) (h1.symm.trans (h.trans hzero))
+
+example : transportedData.d 1 ≠ differential ℤ Mat 1 := by
+  intro h
+  have hv := congrArg (fun a : ⋀[ℤ]^1 Mat => decodeOne a 0 0)
+    (LinearMap.congr_fun h transportWord)
+  have hpos := congrArg (fun a : Mat => a 0 0) transported_boundary_value
+  have hneg := congrArg (fun a : Mat => a 0 0) canonical_word_boundary
+  have hbad : (1 : ℤ) = -1 := hpos.symm.trans (hv.trans hneg)
+  exact (by decide : (1 : ℤ) ≠ -1) hbad
 
 end MathlibExtTest.CoefficientRepresentation
