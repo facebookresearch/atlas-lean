@@ -54,7 +54,7 @@ reduction from every language in `NP`
 -/
 
 /-- An instance: the dimension `d`, the points (each a list of `d` coordinates), and the bound
-`B`. -/
+`B`; the points are the entries of the list, so a point listed twice counts as two points. -/
 abbrev EuclideanTwoMeansInstance := ℕ × List (List RatCode) × RatCode
 
 /-- The points of the instance, `Fin n` for `n` listed points. -/
@@ -64,7 +64,9 @@ abbrev Point (i : EuclideanTwoMeansInstance) : Type := Fin i.2.1.length
 def coord (i : EuclideanTwoMeansInstance) (x : Point i) (c : Fin i.1) : ℚ :=
   ratVal ((i.2.1.get x).getD c ((0, 0), 1))
 
-/-- Coordinate `c` of the centroid `(1 / |C|) ∑_{x ∈ C} x` of the cluster `C`. -/
+/-- Coordinate `c` of the centroid `(1 / |C|) ∑_{x ∈ C} x` of the cluster `C`, where a
+coordinate missing from a point reads as `0` and, with `x / 0 = 0`, the empty cluster has
+centroid `0`. -/
 def centroid (i : EuclideanTwoMeansInstance) (C : Finset (Point i)) (c : Fin i.1) : ℚ :=
   (∑ x ∈ C, coord i x c) / C.card
 
@@ -73,13 +75,13 @@ centroid. -/
 def clusterCost (i : EuclideanTwoMeansInstance) (C : Finset (Point i)) : ℚ :=
   ∑ x ∈ C, ∑ c, (coord i x c - centroid i C c) ^ 2
 
-/-- Well-formedness of an instance: at least two points, every point has `d` coordinates, and
-every encoded rational has a positive denominator. -/
+/-- Well-formedness of an instance: at least two listed points, every point has `d`
+coordinates, and every encoded rational has a positive denominator. -/
 def WellFormed (i : EuclideanTwoMeansInstance) : Prop :=
   2 ≤ i.2.1.length ∧ (∀ x ∈ i.2.1, x.length = i.1 ∧ ∀ q ∈ x, 0 < q.2) ∧ 0 < i.2.2.2
 
-/-- Some partition of the points into two nonempty clusters `S`, `Sᶜ` has total
-within-cluster sum of squares at most `B`. -/
+/-- Some partition of the entries of the list of points into two nonempty clusters `S`, `Sᶜ`
+has total within-cluster sum of squares at most `B`. -/
 def EuclideanTwoMeansFeasible (i : EuclideanTwoMeansInstance) : Prop :=
   ∃ S : Finset (Point i), S.Nonempty ∧ Sᶜ.Nonempty ∧
     clusterCost i S + clusterCost i Sᶜ ≤ ratVal i.2.2
