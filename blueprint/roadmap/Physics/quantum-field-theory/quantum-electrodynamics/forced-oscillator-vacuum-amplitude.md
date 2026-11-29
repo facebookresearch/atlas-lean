@@ -1,0 +1,36 @@
+# Vacuum persistence amplitude of a linearly forced harmonic oscillator
+
+A quantum harmonic oscillator of frequency $\omega$, driven by a force $\gamma(t)$ that acts only for a finite time, returns to its ground state with amplitude $\exp\!\big(-\tfrac{1}{4\omega}\iint e^{-i\omega|t-s|}\gamma(t)\gamma(s)\,dt\,ds\big)$, up to the free phase. Feynman eliminates each field oscillator of QED this way.
+
+**Setting.** Units $\hbar = 1$, unit mass. Let $\omega > 0$, let $a$ and $a^\dagger$ be the annihilation and creation operators of the oscillator on $L^2(\mathbb{R})$, $q = (a + a^\dagger)/\sqrt{2\omega}$, and let $\varphi_0$ be the normalized ground state of $H_0 = \omega(a^\dagger a + \tfrac12)$. Let $\gamma : \mathbb{R} \to \mathbb{R}$ be continuous and zero outside $[t', t'']$, and let $U(t'', t')$ be the unitary propagator of the time-dependent Hamiltonian
+
+$$
+H(t) = H_0 - \gamma(t)\, q ,
+$$
+
+which corresponds to the Lagrangian $\tfrac12(\dot q^2 - \omega^2 q^2) + q\,\gamma(t)$.
+
+**Theorem.**
+
+$$
+e^{\,i\omega(t'' - t')/2}\, \langle \varphi_0, U(t'', t')\,\varphi_0 \rangle = \exp\!\left( -\frac{1}{4\omega} \int_{\mathbb{R}}\int_{\mathbb{R}} e^{-i\omega|t - s|}\, \gamma(t)\,\gamma(s)\, dt\, ds \right).
+$$
+
+The left factor removes the free ground-state phase (Feynman's footnote 8 attaches it to the states instead). The modulus of the right side is $\exp\!\big(-\tfrac{1}{4\omega}\,|\hat\gamma(\omega)|^2\big) \le 1$ with $\hat\gamma(\omega) = \int e^{-i\omega t}\gamma(t)\,dt$, so the probability of staying in the ground state is $\exp\!\big(-|\hat\gamma(\omega)|^2/(2\omega)\big)$.
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
+## Expansion
+
+A good expansion adds, as pages, (i) the existence and uniqueness of $U(t'', t')$ for a continuous, compactly supported linear drive, constructed from Weyl (displacement) operators since $H(t)$ is unbounded; (ii) the interaction-picture factorization $U(t'', t') = e^{-iH_0 t''}\, W\, e^{iH_0 t'}$ with $W$ a displacement operator times a phase; (iii) the ground-state expectation of a displacement operator, $\langle \varphi_0, D(\alpha)\varphi_0\rangle = e^{-|\alpha|^2/2}$. The phase of the result comes from the commutator term in the Magnus expansion, which stops at second order because $[q_I(t), q_I(s)]$ is a scalar. Feynman obtains the same formula by Gaussian integration of his path integral, his Eqs. (10)–(14); that route needs a path-integral measure and is not proposed here. Physlib has the oscillator's ladder operators and eigenstates but no driven oscillator. Summing the formula over the transverse field oscillators gives the $\delta_{+}$ interaction of QED; that step involves infinitely many oscillators and is not part of this page.
+
+## Sources
+
+- R. P. Feynman, "Mathematical Formulation of the Quantum Theory of Electromagnetic Interaction", Physical Review 80 (1950), 440–457, Sec. 3, Eqs. (7)–(15) and footnote 8, pp. 442–443. https://doi.org/10.1103/PhysRev.80.440
+- R. P. Feynman, "Space-Time Approach to Non-Relativistic Quantum Mechanics", Reviews of Modern Physics 20 (1948), 367–387 (the forced-oscillator kernel the 1950 paper cites). https://doi.org/10.1103/RevModPhys.20.367

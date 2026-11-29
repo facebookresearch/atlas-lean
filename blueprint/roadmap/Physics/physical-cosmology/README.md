@@ -6,3 +6,8 @@ Relativistic gravitation, horizons, homogeneous cosmologies and model-dependent 
 - [Plane gravitational waves in linearized gravity](plane-gravitational-waves-in-linearized-gravity.md)
 - [The expanding universe](expanding-universe/README.md)
 - [General relativity: geometry, matter and free fall](general-relativity-foundations/README.md)
+- [Binary black-hole coalescence](binary-black-hole-coalescence/README.md)
+- [Binary pulsar timing](binary-pulsar-timing/README.md)
+- [Relativistic orbits](relativistic-orbits/README.md)
+- [Relativistic stellar collapse](relativistic-stellar-collapse/README.md)
+- [Rotating black holes](rotating-black-holes/README.md)

@@ -91,6 +91,8 @@ Leonard Susskind and Art Friedman, Basic Books, 2017, ISBN 978-0-465-09334-2.
 
 ### General Relativity: The Theoretical Minimum
 
+**Worked applications:** [Mercury’s anomalous perihelion advance and Einstein’s solar light bending](physics-mercury.md), [rotating Kerr black holes](physics-kerr.md), and [binary black-hole inspiral, merger and ringdown](physics-binary-black-holes.md). See also the distinct paper guides for [Oppenheimer’s neutron cores and gravitational collapse](physics-oppenheimer.md) and [Feynman’s QED and parton/QCD research](physics-feynman-qed-qcd.md).
+
 **General relativity roadmap.** Begin with the [field equation, local conservation, proper time and tidal acceleration](../../blueprint/roadmap/Physics/physical-cosmology/general-relativity-foundations/README.md). Then compare [black-hole solutions](../../blueprint/roadmap/Physics/physical-cosmology/black-holes/README.md), [linearized gravitational waves](../../blueprint/roadmap/Physics/physical-cosmology/plane-gravitational-waves-in-linearized-gravity.md) and [cosmological models](../../blueprint/roadmap/Physics/physical-cosmology/expanding-universe/README.md). The four foundations are planned and explicitly need Lorentzian prerequisites; the links do not give proof credit.
 
 Leonard Susskind and André Cabannes, Basic Books, 2023, ISBN 978-1-5416-0177-2.
