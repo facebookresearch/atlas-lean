@@ -145,9 +145,11 @@ infinite where `F[s, ∞) = 0`, a set of `F`-measure zero (`ae_measure_Ici_ne_ze
 noncomputable def hazardMeasure (F : Measure ℝ) : Measure ℝ :=
   F.withDensity fun s => (F (Ici s))⁻¹
 
-/-- The **compensator** `A(t) = ∫_{(-∞, t]} Y(s) dΛ(s)` of the counting process for a hazard
-measure `Λ`, as a real number (`ENNReal.toReal`; the extended value is finite almost surely
-under the model, `lintegral_hazardMeasure_Iic_obsTime_lt_top`). -/
+/-- The **compensator** `A(t) = ∫_{(-∞, t]} Y(s) dΛ(s)` of the counting process for any measure
+`Λ` on `ℝ` (in the model, the hazard measure of the failure-time law). The integral is computed
+in `[0, ∞]` and read as a real number (`ENNReal.toReal`), so `A(t) = 0` when it is infinite; under
+the model the extended value is finite almost surely
+(`lintegral_hazardMeasure_Iic_obsTime_lt_top`). -/
 noncomputable def compensator (T C : Ω → ℝ) (Λ : Measure ℝ) (t : ℝ) (ω : Ω) : ℝ :=
   (∫⁻ s in Iic t, ENNReal.ofReal (atRiskProcess T C s ω) ∂Λ).toReal
 
@@ -227,7 +229,9 @@ theorem countingProcess_of_obsTime_le {t : ℝ} {ω : Ω} (h : obsTime T C ω �
     simp [hTC, h]
   · simp [hTC]
 
-/-- The compensator is the real number `Λ((-∞, t ∧ X])`, read as `0` if this mass is infinite. -/
+/-- For any measure `Λ` on `ℝ` (in the model, the hazard measure of the failure-time law; nothing
+here requires that), the compensator `A(t) = ∫_{(-∞, t]} Y dΛ` is the real number
+`Λ((-∞, t ∧ X])`: the mass is computed in `[0, ∞]` and read as `0` if it is infinite. -/
 theorem compensator_eq (Λ : Measure ℝ) (t : ℝ) (ω : Ω) :
     compensator T C Λ t ω = (Λ (Iic (min t (obsTime T C ω)))).toReal := by
   simp only [compensator, atRiskProcess_eq_indicator]
@@ -499,7 +503,10 @@ theorem measurable_atRiskProcess_strictPast (t : ℝ) :
   exact (Measurable.ite measurableSet_Ici measurable_const measurable_const).comp
     (measurable_min_obsTime_strictPast hT hC t)
 
-/-- The compensator is **predictable** in the same sense: `A(t)` is determined by `ℱ_{t-}`. -/
+/-- The compensator is **predictable** in the same sense: for any measure `Λ` on `ℝ` (in the
+model, the hazard measure of the failure-time law; nothing here requires that), `A(t)` is
+determined by `ℱ_{t-}`. Here `A(t) = ∫_{(-∞, t]} Y dΛ` is computed in `[0, ∞]` and read as a real
+number, with `A(t) = 0` if it is infinite. -/
 theorem measurable_compensator_strictPast (Λ : Measure ℝ) (t : ℝ) :
     Measurable[⨆ s < t, historyFiltration hT hC s] (compensator T C Λ t) := by
   have : compensator T C Λ t = (fun y => (Λ (Iic y)).toReal) ∘
@@ -550,8 +557,9 @@ theorem history_inter_or_subset {a : ℝ} {A : Set Ω}
 
 /-! ### The compensated counting process is a martingale -/
 
-/-- The **compensated counting process** `M(t) = N(t) - A(t) = N(t) - ∫_{(-∞, t]} Y dΛ`, the
-integral read as a real number (`0` if infinite). -/
+/-- The **compensated counting process** `M(t) = N(t) - A(t) = N(t) - ∫_{(-∞, t]} Y dΛ` for any
+measure `Λ` on `ℝ` (in the model, the hazard measure of the failure-time law). The integral is
+computed in `[0, ∞]` and read as a real number, `0` if it is infinite, so then `M(t) = N(t)`. -/
 noncomputable def compensatedProcess (T C : Ω → ℝ) (Λ : Measure ℝ) (t : ℝ) (ω : Ω) : ℝ :=
   countingProcess T C t ω - compensator T C Λ t ω
 
@@ -561,7 +569,10 @@ theorem integrable_compensatedProcess [IsProbabilityMeasure μ] (hind : IndepFun
     Integrable (compensatedProcess T C (hazardMeasure (μ.map T)) t) μ :=
   (integrable_countingProcess hT hC t).sub (integrable_compensator hT hC hind t)
 
-/-- The compensated process is adapted to the history filtration. -/
+/-- The compensated process is adapted to the history filtration: for any measure `Λ` on `ℝ` (in
+the model, the hazard measure of the failure-time law; nothing here requires that),
+`M(t) = N(t) - A(t)` is `ℱₜ`-measurable, where `A(t) = ∫_{(-∞, t]} Y dΛ` is computed in `[0, ∞]`
+and read as a real number, with `A(t) = 0` if it is infinite. -/
 theorem measurable_compensatedProcess_history (Λ : Measure ℝ) (t : ℝ) :
     Measurable[historyFiltration hT hC t] (compensatedProcess T C Λ t) :=
   (measurable_countingProcess_history hT hC le_rfl).sub
