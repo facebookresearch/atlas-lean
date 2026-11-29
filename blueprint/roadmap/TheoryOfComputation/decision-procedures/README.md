@@ -18,3 +18,4 @@ Algorithms deciding questions about finite automata, regular expressions and con
 - [Word equations with length and regular constraints](word-equations-with-length/README.md)
 - [Regular intersection emptiness](regular-intersection-emptiness/README.md)
 - [Array theories](array-theories/README.md)
+- [String program constraints](string-program-constraints/README.md)
