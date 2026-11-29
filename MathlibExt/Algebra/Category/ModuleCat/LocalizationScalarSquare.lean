@@ -211,4 +211,17 @@ def localizationScalarSquareNatIso
   NatIso.ofComponents (fun M => localizationScalarSquareIso R A R' A' φ γ δ ψ T h hR hA M)
     (fun f => localizationScalarSquareIso_hom_naturality R A R' A' φ γ δ ψ T h hR hA f)
 
+/-- The component of the localization-square natural isomorphism at an `A`-module `M`.
+For the specified commuting square and its two localization hypotheses, this component is
+the canonical module isomorphism `R′ ⊗_R M ≅ (A′ ⊗_A M)` restricted along `ψ`. -/
+@[simp]
+theorem localizationScalarSquareNatIso_app
+    (hR : letI : Algebra R R' := γ.toAlgebra; IsLocalization T R')
+    (hA : letI : Algebra A A' := δ.toAlgebra; IsLocalization (T.map φ) A')
+    (M : ModuleCat.{u} A) :
+    (localizationScalarSquareNatIso R A R' A' φ γ δ ψ T h hR hA).app M =
+      localizationScalarSquareIso R A R' A' φ γ δ ψ T h hR hA M := by
+  unfold localizationScalarSquareNatIso
+  exact NatIso.ofComponents.app _ _ M
+
 end ModuleCat
