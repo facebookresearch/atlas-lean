@@ -60,15 +60,6 @@ private theorem floor_two_mul_sqrt_sq_le (n : ℕ) :
   rw [mul_pow, Real.sq_sqrt (by positivity)] at hsq
   exact_mod_cast (show ((⌊2 * Real.sqrt n⌋ : ℝ)) ^ 2 ≤ 4 * (n : ℝ) by linarith)
 
-/-- Oesterlé's factor is nonnegative. -/
-private theorem factor_nonneg (n : ℕ) :
-    0 ≤ 1 - (⌊2 * Real.sqrt n⌋ : ℝ) / ((n : ℝ) + 1) := by
-  obtain ⟨hk0, hk⟩ := floor_two_mul_sqrt_sq_le n
-  have hle : ⌊2 * Real.sqrt n⌋ ≤ (n : ℤ) + 1 := by nlinarith
-  have hle' : (⌊2 * Real.sqrt n⌋ : ℝ) ≤ (n : ℝ) + 1 := by exact_mod_cast hle
-  rw [sub_nonneg, div_le_one (by positivity)]
-  exact hle'
-
 /-- Oesterlé's factor is at least `1/2` for `n ≥ 11`. -/
 private theorem half_le_factor (n : ℕ) (hn : 11 ≤ n) :
     1 / 2 ≤ 1 - (⌊2 * Real.sqrt n⌋ : ℝ) / ((n : ℝ) + 1) := by
@@ -173,9 +164,9 @@ $2^{-v_2(h(D))}$ is written $(1/2)^{v_2(h(D))}$ and $v_2(h(D))$ is
 The proof: $P(|D|)$ has $\omega(D) - 1 \le v_2(h(D))$ elements by genus theory
 (`MetaMathlibExt.card_primeFactors_sub_one_le_padicValNat_gaussClassNumber`); the factors are
 $\tfrac13$, $\tfrac14$, $\tfrac13$, $\tfrac38$ at $p = 2, 3, 5, 7$ and at least $\tfrac12$ at every
-other prime, so the product over any set of at most $v$ primes is at least
-$\tfrac13 \cdot \tfrac14 \cdot \tfrac13 \cdot \tfrac38 \cdot 2^{4 - v} = \tfrac16\, 2^{-v}$ when
-$v \ge 4$, and more when $v < 4$.
+other prime, and $\tfrac13 \cdot \tfrac14 \cdot \tfrac13 \cdot \tfrac38 \cdot 2^{4 - v} =
+\tfrac16\, 2^{-v}$. Thus the product over any set of at most $v$ primes is at least
+$\tfrac16\, 2^{-v}$.
 
 Source: Guy Fowler, *Some uniform effective results on André–Oort for sums of powers in*
 $\mathbb{C}^n$, Math. Proc. Cambridge Philos. Soc. 180 (2026), 607–641, proof of Proposition 2.6,
