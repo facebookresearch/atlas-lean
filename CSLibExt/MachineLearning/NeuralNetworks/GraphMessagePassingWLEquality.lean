@@ -94,7 +94,8 @@ variable {W : Type*} [Fintype W] (H : SimpleGraph W) [DecidableRel H.Adj]
 /-- Node-level injectivity transfer: equal GNN node features at depth `k` force equal exact
 1-WL colors when the initial encoder `φ0` is injective and every layer `i < k` has injective
 `aggregate` and jointly injective `combine` (jointly in both arguments; separate injectivity
-in each curried argument is insufficient). Both graphs use the same layers, with initial
+in each curried argument is insufficient, as shown by
+the separate two-vertex witness in the tests). Both graphs use the same layers, with initial
 features from one fixed encoder `φ0` applied to the initial WL colors. Applies across
 possibly distinct graphs `G` and `H`. -/
 theorem wlColor_eq_of_nodeFeatures_eq {C : Type u} {F : ℕ → Type u}
@@ -116,7 +117,8 @@ theorem wlColor_eq_of_nodeFeatures_eq {C : Type u} {F : ℕ → Type u}
 /-- Graph-level embedding transfer: equal GNN graph embeddings at fixed `depth` force equal
 1-WL color multisets when the initial encoder `φ0` is injective, every layer `i < depth`
 has injective `aggregate` and jointly injective `combine` (jointly in both arguments;
-separate injectivity in each curried argument is insufficient), and `readout` is injective.
+separate injectivity in each curried argument is insufficient, as shown by
+the separate four-cycle witness in the tests), and `readout` is injective.
 Both graphs use the same layers, the same fixed encoder `φ0` on initial colors, and the
 same `readout`. -/
 theorem wlColors_eq_of_graphEmbedding_eq {C : Type u} {F : ℕ → Type u} {O : Type*}

@@ -216,6 +216,11 @@ private theorem cons_agg : consLayer.aggregate = id := rfl
 
 private theorem cons_comb : consLayer.combine = fun x m => x ::ₘ m := rfl
 
+-- The cons-layer aggregate is injective.
+private theorem cons_agg_inj : Function.Injective consLayer.aggregate := by
+  rw [cons_agg]
+  exact Function.injective_id
+
 -- The cons combine is separately injective in each argument ...
 private theorem cons_combine_sepL (m : Multiset ℕ) :
     Function.Injective (fun x => consLayer.combine x m) := by
@@ -262,6 +267,21 @@ private theorem cons_colors1 :
   simp only [wlDistinguishesAt, wlColors, wlColor, nodeFeatures, Layer.step,
     neighborFeatures, id, WLColor, altLabel, blockLabel]
   decide
+
+-- Node-level witness: vertex `0` under the alternating labelling and vertex `2` under
+-- the block labelling share a round-one node feature, while their round-one WL colours
+-- (`(0, [1, 1])` against `(1, [0, 1])`) differ.
+example :
+    nodeFeatures cycle4 consLayers (id ∘ altLabel) 1 0 =
+      nodeFeatures cycle4 consLayers (id ∘ blockLabel) 1 2 ∧
+    wlColor cycle4 altLabel 1 0 ≠ wlColor cycle4 blockLabel 1 2 := by
+  constructor
+  · simp only [nodeFeatures, Layer.step, neighborFeatures, consLayers, consLayer,
+      altLabel, blockLabel, Function.comp_apply, id, FCons]
+    decide
+  · simp only [wlColor, nodeFeatures, Layer.step, neighborFeatures, id, WLColor,
+      altLabel, blockLabel]
+    decide
 
 -- The complete graph on four vertices.
 private def k4 : SimpleGraph (Fin 4) := ⊤
