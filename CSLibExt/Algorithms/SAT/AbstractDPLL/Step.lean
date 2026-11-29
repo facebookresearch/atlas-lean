@@ -45,13 +45,14 @@ consistent annotated trail and a finite clause set. For every rule set, Basic DP
   occurs in the old trail or current clauses. There must be an entailed reason clause
   containing the appended literal, with every other literal false on the retained prefix.
 
-Both learning systems also permit Learn, which adds an entailed clause mentioning only
-variables of the current clauses or trail, and Forget, which drops a clause entailed by the
-retained database. Clause-set insertion can leave the set unchanged. Only the restart-enabled
-system permits Restart, which clears the trail without changing the clauses, even if the
-trail is already empty. There are no steps out of failure. A clause is falsified when every
-literal has its complement on the trail, including vacuously for the empty clause. Entailment
-means satisfaction by every total Boolean assignment satisfying the relevant database.
+Both learning systems also permit Learn, which inserts an entailed clause mentioning only
+variables of the current clauses or trail, and Forget, which reverses a clause insertion when
+the retained database entails that clause. Either rule can leave the database unchanged when
+the clause is already present. Only the restart-enabled system permits Restart, which clears
+the trail without changing the clauses, even if the trail is already empty. There are no steps
+out of failure. A clause is falsified when every literal has its complement on the trail,
+including vacuously for the empty clause. Entailment means satisfaction by every total Boolean
+assignment satisfying the relevant database.
 
 Source: Nieuwenhuis, Oliveras, and Tinelli, J. ACM 53(6), 2006, Definitions 2.1, 2.4, 2.5,
 and 2.14. -/
@@ -93,8 +94,10 @@ inductive Step (rules : RuleSet) : State → State → Prop where
         (∃ c ∈ formula, x ∈ c.vars) ∨ x ∈ trail.entries.map (fun e ↦ e.1.1))
       (hentails : ∀ v, (∀ c ∈ formula, CNFClause.Satisfies v c) → CNFClause.Satisfies v clause) :
       Step rules (.active trail formula) (.active trail (insert clause formula))
-  /-- **Forgetting.** In a learning system, remove a clause provided the retained database
-  entails it. The input database is the retained one with that clause inserted. -/
+  /-- **Forgetting.** In a learning system, step from the retained database with a clause
+  inserted to the retained database itself, provided the retained database entails that clause.
+  If the retained database already contains the clause, insertion leaves it unchanged and the
+  rule is a self-loop. -/
   | forget {trail : Trail} {formula : Finset CNFClause} {clause : CNFClause}
       (henabled : rules ≠ .basic)
       (hentails : ∀ v, (∀ c ∈ formula, CNFClause.Satisfies v c) → CNFClause.Satisfies v clause) :
