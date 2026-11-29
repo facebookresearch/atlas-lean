@@ -71,7 +71,7 @@ private lemma inverseRepresentative_injective :
 
 /-- Reindex a left-coset quotient by the inverse representatives in its right transversal. -/
 def rightTransversalEquiv : (G ⧸ H) ≃ (τ.toRightTransversal : Set G) :=
-  Equiv.ofInjective (fun q : G ⧸ H => (τ.σ q)⁻¹) τ.inverseRepresentative_injective
+  Equiv.ofInjective (fun q : G ⧸ H => (τ.σ q)⁻¹) (inverseRepresentative_injective τ)
 
 @[simp]
 theorem rightTransversalEquiv_coe (q : G ⧸ H) :

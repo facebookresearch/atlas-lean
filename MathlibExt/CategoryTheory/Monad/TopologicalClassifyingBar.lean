@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Author: @toskua, Avocado
+Authors: @toskua, Avocado
 -/
 
 module
@@ -165,21 +165,6 @@ theorem topAugmentation_compat :
       MonObj.mul (X := GTop G) ≫ topAugmentation G :=
   ClassifyingBar.augmentation_compat (GTopMon G)
 
-/-- The one-point bar evaluation index.
-
-This is the distinguished object of the discrete one-point category used to evaluate the
-point-module bar. -/
-def topBarIndex : Discrete PUnit.{1} :=
-  ClassifyingBar.index
-
-/-- Evaluation of topological point-module diagrams.
-
-Evaluate a functor from the discrete one-point index category to TopCat at its distinguished
-point. -/
-noncomputable def topBarEvaluation :
-    (Discrete PUnit.{1} ⥤ TopCat.{u}) ⥤ TopCat.{u} :=
-  ClassifyingBar.pointEvaluation TopCat.{u}
-
 /-- The topological classifying bar of a monoid.
 
 For a topological monoid G with continuous multiplication, this is the two-sided simplicial
@@ -230,7 +215,7 @@ point. The construction applies to any topological monoid with continuous multip
 noncomputable def EBarExtraDegeneracy :
     SimplicialObject.Augmented.ExtraDegeneracy (EBarAugmented G) :=
   (BarRegularContraction.extraDegeneracySimplicial
-    (leftPointModule (GTop G) topPoint.{u})).map topBarEvaluation
+    (leftPointModule (GTop G) topPoint.{u})).map (ClassifyingBar.pointEvaluation TopCat.{u})
 
 /-- The degree-minus-one extra degeneracy of the universal bar.
 
@@ -240,7 +225,7 @@ bar contraction map s′. -/
 theorem EBarExtraDegeneracy_s' :
     (EBarExtraDegeneracy G).s' =
       (BarRegularContraction.s'
-        (leftPointModule (GTop G) topPoint.{u})).app topBarIndex :=
+        (leftPointModule (GTop G) topPoint.{u})).app ClassifyingBar.index :=
   rfl
 
 /-- The higher extra degeneracies of the universal bar.
@@ -251,7 +236,7 @@ contraction map sₙ. -/
 theorem EBarExtraDegeneracy_s (n : ℕ) :
     (EBarExtraDegeneracy G).s n =
       (BarRegularContraction.s
-        (leftPointModule (GTop G) topPoint.{u}) n).app topBarIndex :=
+        (leftPointModule (GTop G) topPoint.{u}) n).app ClassifyingBar.index :=
   rfl
 
 /-- A splitting of the universal-bar augmentation.
@@ -765,7 +750,7 @@ theorem EBarDegreeHomeomorph_apply (n : ℕ)
 /-- Removal of a finite tuple coordinate.
 
 For i : Fin (n+1), remove entry i from a tuple of length n+1 to obtain a tuple of length n. -/
-def topTupleRemove {n : ℕ} (i : Fin (n + 1)) (t : Fin (n + 1) → G) :
+abbrev topTupleRemove {n : ℕ} (i : Fin (n + 1)) (t : Fin (n + 1) → G) :
     Fin n → G :=
   Fin.removeNth i t
 
@@ -773,14 +758,14 @@ def topTupleRemove {n : ℕ} (i : Fin (n + 1)) (t : Fin (n + 1) → G) :
 
 For i : Fin n, replace entries i and i+1 of a tuple of length n+1 by their ordered product,
 producing a tuple of length n. -/
-def topTupleContract {n : ℕ} (i : Fin n) (t : Fin (n + 1) → G) :
+abbrev topTupleContract {n : ℕ} (i : Fin n) (t : Fin (n + 1) → G) :
     Fin n → G :=
   Fin.contractNth i.castSucc (fun x y => x * y) t
 
 /-- Insertion of a monoid unit into a finite tuple.
 
 For i : Fin (n+1), insert 1 at position i of a tuple of length n. -/
-def topTupleInsert {n : ℕ} (i : Fin (n + 1)) (t : Fin n → G) :
+abbrev topTupleInsert {n : ℕ} (i : Fin (n + 1)) (t : Fin n → G) :
     Fin (n + 1) → G :=
   Fin.insertNth i 1 t
 
@@ -1614,9 +1599,9 @@ theorem BBar_d0 (n : ℕ) :
         (R := rightModuleOfRightAction topPoint.{u} (GTop G)
           (topPointRightAction G) (topPointRightAction_one G)
           (topPointRightAction_assoc G))
-        (L := leftPointModule (GTop G) topPoint.{u}) n 0 topBarIndex := by
+        (L := leftPointModule (GTop G) topPoint.{u}) n 0 ClassifyingBar.index := by
   exact classifyingBar_d0 (GTop G) topPoint.{u} (topPointRightAction G)
-    (topPointRightAction_one G) (topPointRightAction_assoc G) n topBarIndex
+    (topPointRightAction_one G) (topPointRightAction_assoc G) n ClassifyingBar.index
 
 /-- The terminal face of the topological classifying bar.
 
@@ -1629,9 +1614,9 @@ theorem BBar_dLast (n : ℕ) :
           (topPointRightAction G) (topPointRightAction_one G)
           (topPointRightAction_assoc G))
         (L := leftPointModule (GTop G) topPoint.{u}) n (Fin.last (n + 1))
-          topBarIndex := by
+          ClassifyingBar.index := by
   exact classifyingBar_dLast (GTop G) topPoint.{u} (topPointRightAction G)
-    (topPointRightAction_one G) (topPointRightAction_assoc G) n topBarIndex
+    (topPointRightAction_one G) (topPointRightAction_assoc G) n ClassifyingBar.index
 
 /-- Interior faces of the topological classifying bar.
 
@@ -1641,9 +1626,9 @@ theorem BBar_dInterior (n : ℕ) (k : Fin n) :
     (BBar G).map (SimplexCategory.δ (k.succ.castSucc : Fin (n + 2))).op =
       (tensorLeft topPoint.{u}).map
         (barMuAtPos (tensorMonad (GTop G)) n k
-          ((leftPointModule (GTop G) topPoint.{u}).functor.obj topBarIndex)) := by
+          ((leftPointModule (GTop G) topPoint.{u}).functor.obj ClassifyingBar.index)) := by
   exact classifyingBar_dInterior (GTop G) topPoint.{u} (topPointRightAction G)
-    (topPointRightAction_one G) (topPointRightAction_assoc G) n k topBarIndex
+    (topPointRightAction_one G) (topPointRightAction_assoc G) n k ClassifyingBar.index
 
 /-- Degeneracies of the topological classifying bar.
 
@@ -1654,7 +1639,7 @@ theorem BBar_s (n : ℕ) (i : Fin (n + 1)) :
       (tensorLeft topPoint.{u}).map
         (barEtaAtPos (tensorMonad (GTop G)) n i topPoint.{u}) := by
   exact classifyingBar_s (GTop G) topPoint.{u} (topPointRightAction G)
-    (topPointRightAction_one G) (topPointRightAction_assoc G) n i topBarIndex
+    (topPointRightAction_one G) (topPointRightAction_assoc G) n i ClassifyingBar.index
 
 /-- The initial face of the topological universal bar.
 
@@ -1665,8 +1650,8 @@ theorem EBar_d0 (n : ℕ) :
       barFaceApp
         (R := rightModuleOfRightAction (GTop G) (GTop G) MonObj.mul
           (MonObj.mul_one (GTop G)) ((MonObj.mul_assoc (GTop G)).symm))
-        (L := leftPointModule (GTop G) topPoint.{u}) n 0 topBarIndex := by
-  exact universalBar_d0 (GTop G) topPoint.{u} n topBarIndex
+        (L := leftPointModule (GTop G) topPoint.{u}) n 0 ClassifyingBar.index := by
+  exact universalBar_d0 (GTop G) topPoint.{u} n ClassifyingBar.index
 
 /-- The terminal face of the topological universal bar.
 
@@ -1678,8 +1663,8 @@ theorem EBar_dLast (n : ℕ) :
         (R := rightModuleOfRightAction (GTop G) (GTop G) MonObj.mul
           (MonObj.mul_one (GTop G)) ((MonObj.mul_assoc (GTop G)).symm))
         (L := leftPointModule (GTop G) topPoint.{u}) n (Fin.last (n + 1))
-          topBarIndex := by
-  exact universalBar_dLast (GTop G) topPoint.{u} n topBarIndex
+          ClassifyingBar.index := by
+  exact universalBar_dLast (GTop G) topPoint.{u} n ClassifyingBar.index
 
 /-- Interior faces of the topological universal bar.
 
@@ -1689,8 +1674,8 @@ theorem EBar_dInterior (n : ℕ) (k : Fin n) :
     (EBar G).map (SimplexCategory.δ (k.succ.castSucc : Fin (n + 2))).op =
       (tensorLeft (GTop G)).map
         (barMuAtPos (tensorMonad (GTop G)) n k
-          ((leftPointModule (GTop G) topPoint.{u}).functor.obj topBarIndex)) := by
-  exact universalBar_dInterior (GTop G) topPoint.{u} n k topBarIndex
+          ((leftPointModule (GTop G) topPoint.{u}).functor.obj ClassifyingBar.index)) := by
+  exact universalBar_dInterior (GTop G) topPoint.{u} n k ClassifyingBar.index
 
 /-- Degeneracies of the topological universal bar.
 
@@ -1700,7 +1685,7 @@ theorem EBar_s (n : ℕ) (i : Fin (n + 1)) :
     (EBar G).map (SimplexCategory.σ i).op =
       (tensorLeft (GTop G)).map
         (barEtaAtPos (tensorMonad (GTop G)) n i topPoint.{u}) := by
-  exact universalBar_s (GTop G) topPoint.{u} n i topBarIndex
+  exact universalBar_s (GTop G) topPoint.{u} n i ClassifyingBar.index
 
 /-- Components of the universal-to-classifying bar map.
 
@@ -1708,7 +1693,7 @@ Each component is the evaluation of the canonical two-sided bar map obtained by 
 regular outer G-factor to the point. -/
 @[simp]
 theorem EBarToBBar_app (Δ : SimplexCategoryᵒᵖ) :
-    (EBarToBBar G).app Δ = topBarEvaluation.map
+    (EBarToBBar G).app Δ = (ClassifyingBar.pointEvaluation TopCat.{u}).map
       ((universalBundle (GTop G) topPoint.{u} (topPointRightAction G)
         (topPointRightAction_one G) (topPointRightAction_assoc G)
         (topAugmentation G) (topAugmentation_compat G)).app Δ) :=
@@ -1756,9 +1741,9 @@ theorem BBarDegreeHomeomorph_dLast (n : ℕ)
   rw [BBarDegreeHomeomorph_apply, BBarDegreeHomeomorph_apply]
   change (topMonadPowTupleHomeomorph (G := G) topPoint.{u} n
       (((monadPow (tensorMonad (GTop G)) n).map
-        ((leftPointModule (GTop G) topPoint.{u}).action.app topBarIndex)) x.2)).1 = _
+        ((leftPointModule (GTop G) topPoint.{u}).action.app ClassifyingBar.index)) x.2)).1 = _
   exact topMonadPowTupleHomeomorph_map_last_fst G n
-    ((leftPointModule (GTop G) topPoint.{u}).action.app topBarIndex) x.2
+    ((leftPointModule (GTop G) topPoint.{u}).action.app ClassifyingBar.index) x.2
 
 /-- The terminal classifying-bar face as coordinate removal.
 
@@ -1859,7 +1844,7 @@ theorem EBarDegreeHomeomorph_dLast (n : ℕ)
       Fin.init (EBarDegreeHomeomorph G (n + 1) x) := by
   change G × ((monadPow (tensorMonad (GTop G)) (n + 1)).obj topPoint.{u} : Type _) at x
   let f : (tensorMonad (GTop G)).obj topPoint.{u} ⟶ topPoint.{u} :=
-    (leftPointModule (GTop G) topPoint.{u}).action.app topBarIndex
+    (leftPointModule (GTop G) topPoint.{u}).action.app ClassifyingBar.index
   rw [EBar_dLast]
   rw [barFaceApp_of_val_last (hi := rfl)]
   change Fin.cons (α := fun _ => G) x.1
