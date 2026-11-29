@@ -165,7 +165,7 @@ example : QuasiIso (homFixedCoefficientMap minusIdentity.hom (𝟙 M)) := by
   letI : QuasiIso minusIdentity.hom := inferInstance
   exact homFixedCoefficientMap_quasiIso minusIdentity.hom M
 
-local instance : HasExt.{1} C := HasExt.standard C
+local instance : HasExt.{1} (ModuleCat.{0} ℤ) := HasExt.standard (ModuleCat.{0} ℤ)
 
 private abbrev UCT : ShortComplex AddCommGrpCat.{1} :=
   homFixedCoefficientUniversalCoefficientSequence.{1, 0, 1} (C := C) P M 1
