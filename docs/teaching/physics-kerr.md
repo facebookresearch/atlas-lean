@@ -12,26 +12,27 @@ A short guide to the planned roadmap pages on Kerr black holes and to what the L
 
 | Page | Kind | Status |
 |---|---|---|
-| [Kerr metric in Boyer–Lindquist coordinates](../../blueprint/roadmap/Physics/physical-cosmology/rotating-black-holes/kerr-metric-boyer-lindquist.md) | definition | ready to state |
-| [Horizons and extremality](../../blueprint/roadmap/Physics/physical-cosmology/rotating-black-holes/kerr-horizons-and-extremality.md) | theorem | ready to state |
-| [Ergosurface and ergoregion](../../blueprint/roadmap/Physics/physical-cosmology/rotating-black-holes/kerr-ergoregion.md) | theorem | ready to state |
-| [Frame dragging](../../blueprint/roadmap/Physics/physical-cosmology/rotating-black-holes/kerr-frame-dragging.md) | theorem | ready to state |
-| [Innermost stable circular orbit](../../blueprint/roadmap/Physics/physical-cosmology/rotating-black-holes/kerr-equatorial-isco.md) | theorem | still to break down: needs geodesic first integrals for Killing fields and the equatorial radial equation |
+| [Kerr metric in Boyer–Lindquist coordinates](../../blueprint/roadmap/Physics/physical-cosmology/rotating-black-holes/kerr-metric-boyer-lindquist.md) | definition | planned |
+| [Horizons and extremality](../../blueprint/roadmap/Physics/physical-cosmology/rotating-black-holes/kerr-horizons-and-extremality.md) | theorem | planned |
+| [Ergosurface and ergoregion](../../blueprint/roadmap/Physics/physical-cosmology/rotating-black-holes/kerr-ergoregion.md) | theorem | planned |
+| [Frame dragging](../../blueprint/roadmap/Physics/physical-cosmology/rotating-black-holes/kerr-frame-dragging.md) | theorem | planned |
+| [Innermost stable circular orbit](../../blueprint/roadmap/Physics/physical-cosmology/rotating-black-holes/kerr-equatorial-isco.md) | theorem | planned, still to break down: needs geodesic first integrals for Killing fields and the equatorial radial equation |
+| [Christodoulou irreducible mass](../../blueprint/roadmap/Physics/physical-cosmology/rotating-black-holes/kerr-irreducible-mass.md) | theorem | planned; uses the metric and horizon pages |
+| [Negative Killing energy where the Killing field is spacelike](../../blueprint/roadmap/Physics/physical-cosmology/rotating-black-holes/negative-killing-energy.md) | lemma | planned; a sign lemma in a Lorentzian vector space, applied to Kerr in the ergoregion |
 
-The orbit page's proof also uses [proper time and freely falling test particles](../../blueprint/roadmap/Physics/physical-cosmology/general-relativity-foundations/geodesic-motion-proper-time.md) from the general-relativity foundations.
+The orbit page's statement and proof also use [proper time and freely falling test particles](../../blueprint/roadmap/Physics/physical-cosmology/general-relativity-foundations/geodesic-motion-proper-time.md) from the general-relativity foundations, itself still to break down. The comparison of the $a = 0$ case with the [Schwarzschild metric](../../blueprint/roadmap/Physics/physical-cosmology/black-holes/schwarzschild-metric.md) is context on the metric and horizon pages, not a statement edge.
 
 ## Existing library material
 
 - No Lean library at the checked revisions states the Kerr metric, its horizons, ergoregion or circular orbits.
 - Related: [Physlib (Alpha) Schwarzschild interior of an incompressible sphere](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/PhyslibAlpha/Relativity/General/Schwarzschild/IncompressibleSphere.lean) (static, non-rotating); [Mathlib Levi-Civita connection](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean) (connection of a metric, the starting point for curvature).
-- Separate planned pages, not duplicated here: the Penrose-process kinematics (negative Killing energy where the Killing field is spacelike) and the Christodoulou irreducible mass with the Kerr horizon area.
 
 ## Follow-ups
 
 - The Kerr metric is Ricci-flat, as a theorem page depending on the Einstein field equation page.
 - Carter's constant and separability of Kerr geodesics; non-equatorial and spherical photon orbits.
 - Global structure: identification of $r = r_+$ as the event horizon and $r = r_-$ as a Cauchy horizon in the maximal analytic extension.
-- Hawking's area theorem, after which the extractable rotational energy bound follows from the irreducible mass.
+- Energy extraction beyond the two pages above: Hawking's area theorem, which with the [irreducible mass](../../blueprint/roadmap/Physics/physical-cosmology/rotating-black-holes/kerr-irreducible-mass.md) bounds the rotational energy extractable from a Kerr black hole, and a page stating the Penrose process itself, splitting a body in the [ergoregion](../../blueprint/roadmap/Physics/physical-cosmology/rotating-black-holes/kerr-ergoregion.md) by the [negative Killing energy](../../blueprint/roadmap/Physics/physical-cosmology/rotating-black-holes/negative-killing-energy.md) lemma.
 
 ## Sources
 

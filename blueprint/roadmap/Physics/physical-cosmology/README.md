@@ -1,6 +1,6 @@
 # General relativity and physical cosmology
 
-Applied general relativity: physical models of gravitation, horizons, gravitational radiation and homogeneous cosmologies on Lorentzian spacetimes with stated units and assumptions, and the model-dependent observables they predict. The differential geometry of pseudo-Riemannian manifolds as mathematics (connections, curvature, geodesics and Jacobi fields) is under Geometry.
+Applied general relativity: physical models of gravitation, horizons, gravitational radiation and homogeneous cosmologies on Lorentzian spacetimes with stated units and assumptions, and the model-dependent observables they predict. The general-relativity foundations topic states the Lorentzian curvature, geodesic and geodesic-deviation equations used in these models.
 
 - [Black holes](black-holes/README.md)
 - [Plane gravitational waves in linearized gravity](plane-gravitational-waves-in-linearized-gravity.md)

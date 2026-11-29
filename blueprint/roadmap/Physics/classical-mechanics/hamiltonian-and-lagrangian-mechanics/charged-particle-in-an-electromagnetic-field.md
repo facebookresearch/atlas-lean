@@ -24,7 +24,7 @@ $$
     whose Hamilton equations are equivalent to the equation of part 1.
 
 3. For $\lambda \colon \mathbb{R}^3 \times \mathbb{R} \to \mathbb{R}$ of class $C^3$, the potentials $A' = A + \nabla \lambda$ and $\phi' = \phi - \partial \lambda / \partial t$ give the same $E$ and $B$, and $L' = L + e\, \frac{d}{dt} \lambda(x(t), t)$ along every path. The equations of motion are unchanged, while the canonical momentum shifts to $p' = p + e \nabla \lambda$.
-4. For a uniform static field $B = B_0 \hat z$ with $B_0 \neq 0$ and $\phi = 0$ (for instance $A = \tfrac12 B_0(-y, x, 0)$), every solution moves uniformly along $\hat z$ while its projection on the $xy$-plane runs around a circle (a point if the transverse velocity vanishes) at the angular frequency $|e B_0| / m$.
+4. For $e \ne 0$, a time-independent vector potential $A$ with uniform curl $B = B_0 \hat z$, $B_0 \neq 0$, and $\phi = 0$ (for instance $A = \tfrac12 B_0(-y, x, 0)$), every solution moves uniformly along $\hat z$ while its projection on the $xy$-plane runs around a circle (a point if the transverse velocity vanishes) at the angular frequency $|e B_0| / m$.
 
 ## Depends on
 

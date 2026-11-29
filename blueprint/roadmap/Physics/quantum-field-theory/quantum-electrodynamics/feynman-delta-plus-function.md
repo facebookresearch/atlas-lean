@@ -42,7 +42,7 @@ Scope: the page is the one-variable distribution. Feynman applies it to $x = s^2
 
 ## Expansion
 
-Identity 1 is the Sokhotski–Plemelj formula $(x - i\varepsilon)^{-1} \to \mathrm{p.v.}\,x^{-1} + i\pi\delta$: split $(x - i\varepsilon)^{-1} = x/(x^2+\varepsilon^2) + i\varepsilon/(x^2+\varepsilon^2)$; the second term is $\pi$ times a Poisson kernel, which tends to $\pi\delta$, and the first tends to the principal value. Identity 2 follows from $\int_0^\infty e^{-i\omega x - \varepsilon\omega}\, d\omega = (i(x - i\varepsilon))^{-1}$ and Fubini, then $\varepsilon \to 0^+$ by dominated convergence. Atlas already has the existence of both limits; the explicit values here are new. In Feynman's paper the function appears as the photon propagator, the amplitude for exchanging a quantum of positive energy.
+Identity 1 is the Sokhotski–Plemelj formula $(x - i\varepsilon)^{-1} \to \mathrm{p.v.}\,x^{-1} + i\pi\delta$: split $(x - i\varepsilon)^{-1} = x/(x^2+\varepsilon^2) + i\varepsilon/(x^2+\varepsilon^2)$; the second term is $\pi$ times a Poisson kernel, which tends to $\pi\delta$, and the first tends to the principal value. Identity 2 follows from $\int_0^\infty e^{-i\omega x - \varepsilon\omega}\, d\omega = (i(x - i\varepsilon))^{-1}$ and Fubini, then $\varepsilon \to 0^+$ by dominated convergence. In Feynman's paper the function appears as the photon propagator, the amplitude for exchanging a quantum of positive energy.
 
 ## Sources
 

@@ -7,10 +7,6 @@
 - [For m ≠ 0, the energy is conserved along x′ = v, v′ = −(k/m) x](oscillator-energy-const.md)
 - [For m, k > 0, A cos(ωt) solves the oscillator with energy k A² / 2](oscillator-explicit-solution.md)
 
-## Numerical integration of the harmonic oscillator
-
-- [Numerical dispersion of the leapfrog oscillator](leapfrog-scheme-for-the-harmonic-oscillator.md)
-
 ## Resultant force and action–reaction
 
 - [Resultant of a finite family of forces](resultant-force.md)

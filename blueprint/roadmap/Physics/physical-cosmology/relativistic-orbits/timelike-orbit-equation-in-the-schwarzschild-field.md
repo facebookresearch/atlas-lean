@@ -24,7 +24,7 @@ Dropping $3Mu^2$ gives the Newtonian conic $u = (1+e\cos(\varphi-\varphi_0))/p$ 
 
 ## Expansion
 
-This node needs pages the graph lacks. A good expansion adds: (1) the Christoffel symbols of the Schwarzschild metric, or equivalently the Euler–Lagrange equations of $\tfrac12g(\dot\gamma,\dot\gamma)$ for an affinely parametrized geodesic; (2) the conservation of $g(K,\dot\gamma)$ along a geodesic for a Killing field $K$, applied to $\partial_t$ and $\partial_\varphi$, which gives item 1; (3) planarity of geodesics from the rotational symmetry. Item 2 is then the normalization $g(\dot\gamma,\dot\gamma) = -1$, and item 3 follows from $du/d\varphi = -\dot r/L$; differentiating the first-order equation gives the second-order one where $u'\ne0$, and the radial geodesic equation gives it everywhere, circular orbits included.
+A good expansion of this node adds these pages: (1) the Christoffel symbols of the Schwarzschild metric, or equivalently the Euler–Lagrange equations of $\tfrac12g(\dot\gamma,\dot\gamma)$ for an affinely parametrized geodesic; (2) the conservation of $g(K,\dot\gamma)$ along a geodesic for a Killing field $K$, applied to $\partial_t$ and $\partial_\varphi$, which gives item 1; (3) planarity of geodesics from the rotational symmetry. Item 2 is then the normalization $g(\dot\gamma,\dot\gamma) = -1$, and item 3 follows from $du/d\varphi = -\dot r/L$; differentiating the first-order equation gives the second-order one where $u'\ne0$, and the radial geodesic equation gives it everywhere, circular orbits included.
 
 ## Sources
 

@@ -25,6 +25,7 @@ Setting: the Kerr metric of [Kerr metric in Boyer–Lindquist coordinates](kerr-
 
 - [Kerr metric in Boyer–Lindquist coordinates](kerr-metric-boyer-lindquist.md)
 - [Horizons and extremality of the Kerr metric](kerr-horizons-and-extremality.md)
+- [Proper time and freely falling test particles](../general-relativity-foundations/geodesic-motion-proper-time.md)
 
 ## Proof depends on
 

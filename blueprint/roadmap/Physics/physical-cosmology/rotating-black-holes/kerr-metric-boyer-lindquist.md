@@ -11,8 +11,7 @@ $$
 Further conventions fixed by this page:
 
 1. $\partial_t$ and $\partial_\phi$ are Killing fields; $a > 0$ means rotation in the direction of increasing $\phi$, and $a \mapsto -a$ together with $\phi \mapsto -\phi$ leaves $g$ unchanged.
-2. $\Sigma = 0$ only at $r = 0$, $\theta = \pi/2$ (the ring singularity when $a \neq 0$); the zeros of $\Delta$ are coordinate singularities of this chart, treated on [horizons and extremality](kerr-horizons-and-extremality.md).
-3. For $a = 0$ the metric is the Schwarzschild metric of mass $M$; for $M = 0$ (excluded here) it is flat space in oblate spheroidal coordinates.
+2. For $a \neq 0$, $\Sigma = 0$ exactly at $r = 0$, $\theta = \pi/2$ (the ring singularity); for $a = 0$, $\Sigma = r^2$ vanishes at $r = 0$ for every $\theta$. The zeros of $\Delta$ are coordinate singularities of this chart, treated on [horizons and extremality](kerr-horizons-and-extremality.md).
 
 ## Depends on
 
@@ -24,7 +23,7 @@ None.
 
 ## Expansion
 
-Direct computation gives the identities used by the other pages of this topic: $g(dr, dr) = g^{rr} = \Delta/\Sigma$, $g_{\phi\phi} = \big((r^2 + a^2)^2 - a^2 \Delta \sin^2\theta\big)\sin^2\theta / \Sigma$, and $g_{t\phi}^2 - g_{tt}\, g_{\phi\phi} = \Delta \sin^2\theta$. Kerr found the metric as a vacuum solution, $\mathrm{Ric} = 0$ (the Einstein equation with zero stress-energy and $\Lambda = 0$), and Boyer and Lindquist introduced these coordinates; the statement that the metric is Ricci-flat is a separate theorem page for a fuller expansion, depending on the general-relativity foundations page for the field equation. Model assumptions: an isolated, uncharged, stationary rotating body in vacuum with zero cosmological constant. Using Kerr for astrophysical black holes rests on the black-hole uniqueness theorems and their hypotheses (connected horizon, analyticity or non-degeneracy, vacuum), which are research inputs, not claims of this page.
+Direct computation gives the identities used by the other pages of this topic: $g(dr, dr) = g^{rr} = \Delta/\Sigma$, $g_{\phi\phi} = \big((r^2 + a^2)^2 - a^2 \Delta \sin^2\theta\big)\sin^2\theta / \Sigma$, and $g_{t\phi}^2 - g_{tt}\, g_{\phi\phi} = \Delta \sin^2\theta$. Kerr found the metric as a vacuum solution, $\mathrm{Ric} = 0$ (the Einstein equation with zero stress-energy and $\Lambda = 0$), and Boyer and Lindquist introduced these coordinates; that the metric is Ricci-flat is a separate theorem, whose proof needs the curvature of a Lorentzian metric. For $a = 0$ the formula reduces to the [Schwarzschild metric](../black-holes/schwarzschild-metric.md) of mass $M$, and for $M = 0$ (excluded here) to flat space in oblate spheroidal coordinates; these comparisons are not part of the definition. Model assumptions: an isolated, uncharged, stationary rotating body in vacuum with zero cosmological constant. Using Kerr for astrophysical black holes rests on the black-hole uniqueness theorems and their hypotheses (connected horizon, analyticity or non-degeneracy, vacuum), which are research inputs, not claims of this page.
 
 ## Sources
 

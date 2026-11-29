@@ -32,7 +32,7 @@ None.
 
 ## Expansion
 
-For $t > 0$ close the contour in the lower half plane, where $e^{-ip_4 t}$ decays, and pick up the residue at $E_\delta$ (clockwise, factor $-2\pi i$); for $t < 0$ close above and pick up $-E_\delta$. Jordan's lemma applies since the rational factor is $O(|p_4|^{-2})$; at $t = 0$ either closure works. Convergence as $\delta \to 0^+$ follows from the closed form. Physlib states the Clifford relation for its chiral-basis $\gamma$ matrices; the matrix identity above is a direct consequence. Physlib's Klein–Gordon library already treats the retarded kernel as a boundary value of the resolvent; this page is the time-ordered (Feynman) choice of poles, which it does not yet contain.
+For $t > 0$ close the contour in the lower half plane, where $e^{-ip_4 t}$ decays, and pick up the residue at $E_\delta$ (clockwise, factor $-2\pi i$); for $t < 0$ close above and pick up $-E_\delta$. Jordan's lemma applies since the rational factor is $O(|p_4|^{-2})$; at $t = 0$ either closure works. Convergence as $\delta \to 0^+$ follows from the closed form. The matrix identity above is a direct consequence of the Clifford relation. The retarded kernel is the boundary value with both poles below the real axis; this page is the time-ordered (Feynman) choice.
 
 ## Sources
 

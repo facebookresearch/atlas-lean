@@ -29,10 +29,12 @@ Let $G, c > 0$, $m_1, m_2 > 0$, $M = m_1 + m_2$, $\mu = m_1 m_2 / M$, and let $f
 ## Depends on
 
 - [Gravitational radiation from an eccentric Keplerian binary](eccentric-binary-gravitational-radiation.md): the orbit-averaged losses that define the model
+- [Leading-order quadrupole chirp of a quasi-circular binary](../binary-black-hole-coalescence/leading-order-quadrupole-chirp.md): the separation and chirp laws that part 4 identifies as the case $e = 0$
 
 ## Proof depends on
 
 - [Gravitational radiation from an eccentric Keplerian binary](eccentric-binary-gravitational-radiation.md): the closed forms of the energy and angular-momentum losses
+- [Leading-order quadrupole chirp of a quasi-circular binary](../binary-black-hole-coalescence/leading-order-quadrupole-chirp.md): the circular laws compared in part 4
 
 ## Expansion
 

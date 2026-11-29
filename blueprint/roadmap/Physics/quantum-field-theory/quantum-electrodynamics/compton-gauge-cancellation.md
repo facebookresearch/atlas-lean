@@ -24,11 +24,11 @@ No mass-shell condition on $q_1, q_2$ is needed, and the result holds for each p
 
 ## Depends on
 
-- [Feynman's pole prescription sends positive energies forward and negative energies backward in time](feynman-pole-prescription.md)
+None.
 
 ## Proof depends on
 
-- [Feynman's pole prescription sends positive energies forward and negative energies backward in time](feynman-pole-prescription.md)
+None.
 
 ## Expansion
 
@@ -38,7 +38,7 @@ $$
 (\not p + \not q - m)^{-1}\, \not q\, (\not p - m)^{-1} = (\not p - m)^{-1} - (\not p + \not q - m)^{-1},
 $$
 
-which is $\not q = (\not p + \not q - m) - (\not p - m)$ multiplied by the two inverses. With $e_2 = q_2$, the second term acts on $u_1$ through $(\not p_1 + \not q_2 - m)^{-1}\not q_2 u_1 = u_1$, and the first term, using $\not q_2 = (\not p_2 - m) - (\not p_1 + \not q_1 - m)$ and $\bar u_2(\not p_2 - m) = 0$, gives $-\bar u_2 \not e_1 u_1$. The two cancel. The matrix inverse formula $(\not p - m)^{-1} = (\not p + m)(p^2 - m^2)^{-1}$ on the dependency page supplies the invertibility hypotheses. Feynman states the cancellation for all orders of external potentials and suggests the Compton case as the example; the general $N$-potential telescoping argument is a natural follow-up page. The identity is about the free amplitude at fixed order only; it says nothing about a construction of interacting QED. Ward's identity for the full vertex is a separate, later result.
+which is $\not q = (\not p + \not q - m) - (\not p - m)$ multiplied by the two inverses. With $e_2 = q_2$, the second term acts on $u_1$ through $(\not p_1 + \not q_2 - m)^{-1}\not q_2 u_1 = u_1$, and the first term, using $\not q_2 = (\not p_2 - m) - (\not p_1 + \not q_1 - m)$ and $\bar u_2(\not p_2 - m) = 0$, gives $-\bar u_2 \not e_1 u_1$. The two cancel. Only the invertibility of the two denominators, assumed in the setting, is used; no explicit inverse formula is needed. Feynman states the cancellation for all orders of external potentials and suggests the Compton case as the example; the general $N$-potential telescoping argument is a natural follow-up page. The identity is about the free amplitude at fixed order only; it says nothing about a construction of interacting QED. Ward's identity for the full vertex is a separate, later result.
 
 ## Sources
 

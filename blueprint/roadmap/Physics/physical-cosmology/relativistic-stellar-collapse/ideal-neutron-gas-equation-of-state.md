@@ -37,5 +37,5 @@ The model's assumptions are the point of the page: zero temperature, a pure neut
 
 ## Sources
 
-- J. R. Oppenheimer and G. M. Volkoff, "On Massive Neutron Cores", *Physical Review* 55 (1939), 374–381 (the cold Fermi-gas equation of state in the parametric variable $t$). [doi:10.1103/PhysRev.55.374](https://doi.org/10.1103/PhysRev.55.374)
+- J. R. Oppenheimer and G. M. Volkoff, "On Massive Neutron Cores", *Physical Review* 55 (1939), 374–381, abstract (the cold Fermi-gas model). [doi:10.1103/PhysRev.55.374](https://doi.org/10.1103/PhysRev.55.374)
 - R. R. Silbar and S. Reddy, "Neutron stars for undergraduates", *American Journal of Physics* 72 (2004), 892–905, arXiv:nucl-th/0309041v2, Eqs. (10) and (14) (the Fermi-gas energy density and pressure in the variable $x$, written there for electrons; Section IV C uses the neutron mass) and Section VI D (pure neutron matter with nuclear interactions). [arXiv:nucl-th/0309041v2](https://arxiv.org/abs/nucl-th/0309041v2)
