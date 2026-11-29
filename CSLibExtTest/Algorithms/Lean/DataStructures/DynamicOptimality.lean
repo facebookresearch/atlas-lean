@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.Algorithms.Lean.DataStructures.BinarySearchTree.DynamicOptimality
+import CSLibExt.Algorithms.Lean.DataStructures.DynamicOptimality
 
 /-! # Regression checks for dynamic optimality -/
 
@@ -20,13 +20,22 @@ private def singleton : Tree 1 where
   ordered := ordered_fromList
   full key := mem_fromList.mpr (by simp [Fin.eq_zero key])
 
-private theorem one_key_offline_minimum_iff (start : Tree 1) (m cost : ℕ) :
-    IsOfflineMinimum start (List.replicate m 0) cost ↔ cost = m := by
+private theorem one_key_root (start : Tree 1) :
+    ∃ left right, start.tree = .node 0 left right := by
   cases hroot : start.tree with
   | nil => exact (mem_nil.mp (hroot ▸ start.full 0)).elim
   | node key left right =>
-    rw [Fin.eq_zero key] at hroot
-    exact isOfflineMinimum_replicate_iff_cost_eq hroot
+    exact ⟨left, right, congrArg (fun k => BinaryTree.node k left right) (Fin.eq_zero key)⟩
+
+-- The requests hit the root for free, then each pays the one-unit access charge.
+example : Serves singleton [0, 0] [[], []] singleton 2 := by
+  obtain ⟨_, _, hroot⟩ := one_key_root singleton
+  exact serves_replicate_nil_of_root (m := 2) hroot
+
+private theorem one_key_offline_minimum_iff (start : Tree 1) (m cost : ℕ) :
+    IsOfflineMinimum start (List.replicate m 0) cost ↔ cost = m := by
+  obtain ⟨_, _, hroot⟩ := one_key_root start
+  exact isOfflineMinimum_replicate_iff_cost_eq hroot
 
 -- The sole key is always at the root. No moves are needed; each request pays one unit.
 private theorem one_key_best_start_cost (m : ℕ) :
