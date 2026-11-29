@@ -42,8 +42,6 @@ example : IsProper (⟨1, 0, 0, 0, 1⟩ : WeierstrassCurve (ZMod 4)).projectiveS
   inferInstance
 
 #check @WeierstrassCurve.X_two_not_mem_span
-#check @WeierstrassCurve.isPrime_span_X_zero_X_two
-#check @WeierstrassCurve.X_one_not_mem_span_X_zero_X_two
 #check @WeierstrassCurve.polynomial_mem_span_X_zero_X_two
 #check @WeierstrassCurve.yzHom
 #check @WeierstrassCurve.isIntegral_X0

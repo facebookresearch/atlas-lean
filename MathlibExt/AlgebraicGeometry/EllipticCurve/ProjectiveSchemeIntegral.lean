@@ -155,17 +155,8 @@ theorem X_two_not_mem_span [Nontrivial R] :
     rw [map_add, Finsupp.degree_single] at hd
     rw [(Projective.isHomogeneous_polynomial _).coeff_eq_zero (by omega), mul_zero]
 
-/-- Over a domain, `(X, Z)` is a prime ideal of `R[X, Y, Z]`: the kernel of `X, Z ↦ 0`. -/
-theorem isPrime_span_X_zero_X_two [IsDomain R] :
-    (Ideal.span {X 0, X 2} : Ideal (MvPolynomial (Fin 3) R)).IsPrime := by
-  classical
-  have := MvPolynomial.span_X_image_eq_ker_aeval_ite_mem (R := R) ({0, 2} : Set (Fin 3))
-  rw [Set.image_pair] at this
-  rw [this]
-  exact RingHom.ker_isPrime _
-
-/-- Over a nontrivial ring, `Y ∉ (X, Z)` in `R[X, Y, Z]`. -/
-theorem X_one_not_mem_span_X_zero_X_two [Nontrivial R] :
+-- Over a nontrivial ring, `Y ∉ (X, Z)` in `R[X, Y, Z]`.
+private theorem X_one_not_mem_span_X_zero_X_two [Nontrivial R] :
     (X 1 : MvPolynomial (Fin 3) R) ∉ Ideal.span {X 0, X 2} := by
   classical
   have := MvPolynomial.span_X_image_eq_ker_aeval_ite_mem (R := R) ({0, 2} : Set (Fin 3))
@@ -267,7 +258,8 @@ noncomputable def pointO [IsDomain R] : ProjectiveSpectrum W.projectiveGrading :
       rw [Ideal.map_span, Set.image_pair]; rfl
     change (Ideal.span {W.projectiveCoordinate 0, W.projectiveCoordinate 2}).IsPrime
     rw [hmap]
-    have := isPrime_span_X_zero_X_two (R := R)
+    have := MvPolynomial.span_X_image_isPrime (R := R) ({0, 2} : Set (Fin 3))
+    rw [Set.image_pair] at this
     refine Ideal.map_isPrime_of_surjective Ideal.Quotient.mk_surjective ?_
     rw [Ideal.mk_ker, Ideal.span_le, Set.singleton_subset_iff]
     exact W.polynomial_mem_span_X_zero_X_two, by

@@ -16,7 +16,7 @@ public import MathlibExt.AlgebraicGeometry.BaseChangeOver
 
 @[expose] public section
 
-open AlgebraicGeometry
+open AlgebraicGeometry CategoryTheory
 
 #check @baseChangeSection
 #check @baseChangeSection_fst
@@ -26,3 +26,10 @@ open AlgebraicGeometry
 #check @baseChangeMap_snd
 #check @baseChangeMap_id
 #check @baseChangeMap_comp
+
+/-- The base change of the identity of `Spec ℤ` along a morphism `b : T ⟶ Spec ℤ` is the
+identity. -/
+example (T : Scheme) (b : T ⟶ Spec (CommRingCat.of ℤ)) :
+    baseChangeMap (𝟙 _) (𝟙 _) (𝟙 (Spec (CommRingCat.of ℤ))) (Category.id_comp _) b =
+      𝟙 _ :=
+  baseChangeMap_id _ b
