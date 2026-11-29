@@ -14,9 +14,16 @@ public import MathlibExt.Combinatorics.Additive.BoundedSubsetSums
 /-!
 # The Yang–Chen lower bound for generalized sumsets
 
-Moving one summand to the next index gives the sharp Yang–Chen lower bound for the
-cardinality of a generalized `h`-fold sumset of integers. The proof follows the adjacent
-steps of Yang and Chen, *On the cardinality of general h-fold sumsets*, Section 2.
+For positive multiplicities `r` and `0 < h ≤ ∑ i, r i`, moving one summand to the next index
+proves the Yang–Chen lower bound on the cardinality of the generalized `h`-fold sumset of any
+strictly increasing tuple of integers. The consecutive tuple starting at zero attains the bound.
+
+## References
+
+* Quan-Hui Yang and Yong-Gao Chen, *On the cardinality of general h-fold sumsets*,
+  European Journal of Combinatorics 47 (2015), pp. 103–114, Section 2.
+* Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*,
+  INTEGERS 24 (2024), Article A116, pp. 1–35, Theorem 2.
 -/
 
 namespace MetaMathlibExt
@@ -225,21 +232,15 @@ end YangChen
 
 open YangChen
 
-/-- **Yang–Chen lower bound for generalized $h$-fold sumsets.** Let $k, h \in \mathbb{N}$ and let
-$\bar r = (r_0, \dots, r_{k-1})$ be positive integers with $2 \le h \le r_0 + \dots + r_{k-1}$, and
-let $L(\bar r, h)$ be the Yang–Chen bound. For all integers $a_0 < a_1 < \dots < a_{k-1}$, the
-generalized $h$-fold sumset $h^{(\bar r)}A$ of $A = (a_0, \dots, a_{k-1})$ has at least
-$L(\bar r, h)$ elements; and there exist integers $a_0 < a_1 < \dots < a_{k-1}$ for which
-$h^{(\bar r)}A$ has exactly $L(\bar r, h)$ elements.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 2 (Yang and Chen) (`integers-2024-A116-thm-2`). -/
-public theorem yangChen_card_generalizedHFoldSumset_ge {k : ℕ} (r : Fin k → ℕ)
-    (hr : ∀ i, 0 < r i) (h : ℕ) (hh : 2 ≤ h) (hhr : h ≤ ∑ i, r i) :
+/-- **Sharp Yang–Chen bound with a consecutive extremizer.** For positive multiplicities `r` and
+`0 < h ≤ ∑ i, r i`, the generalized `h`-fold sumset of any strictly increasing integer tuple
+has at least `yangChenBound r h` elements. The tuple `a i = i.val` attains equality, including in
+the one-term case `h = 1`. -/
+public theorem yangChen_card_generalizedHFoldSumset_ge_and_eq_indices {k : ℕ} (r : Fin k → ℕ)
+    (hr : ∀ i, 0 < r i) (h : ℕ) (hh : 0 < h) (hhr : h ≤ ∑ i, r i) :
     (∀ a : Fin k → ℤ, StrictMono a →
       yangChenBound r h ≤ (generalizedHFoldSumset a r h).card) ∧
-    ∃ a : Fin k → ℤ, StrictMono a ∧
-      ((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h := by
+    ((generalizedHFoldSumset (fun i => (i.val : ℤ)) r h).card : ℤ) = yangChenBound r h := by
   let m := cutoff (Equiv.refl _) r h
   let n := cutoff Fin.revPerm r h
   obtain ⟨lo, hlo, hlo_val, hlo_min⟩ := exists_packed (Equiv.refl _) r h hhr idx 0 (by simp)
@@ -277,12 +278,13 @@ public theorem yangChen_card_generalizedHFoldSumset_ge {k : ℕ} (r : Fin k → 
   have lower (a : Fin k → ℤ) (ha : StrictMono a) :
       yangChenBound r h ≤ (generalizedHFoldSumset a r h).card := by
     have hle := hlo_min hi hhi
-    have hsteps := count_steps hr (by omega) ha hhi (weight idx hi - weight idx lo).toNat lo hlo
+    have hsteps := count_steps hr hh ha hhi (weight idx hi - weight idx lo).toNat lo hlo
       (by omega)
     have hcard := Finset.card_filter_le (generalizedHFoldSumset a r h) (fun x => weight a lo ≤ x)
     omega
   have hmono : StrictMono (idx (k := k)) := fun _ _ hij => by exact_mod_cast hij
-  refine ⟨lower, idx, hmono, le_antisymm ?_ (lower idx hmono)⟩
+  refine ⟨lower, le_antisymm ?_ (lower idx hmono)⟩
+  change ((generalizedHFoldSumset idx r h).card : ℤ) ≤ yangChenBound r h
   have hsub : generalizedHFoldSumset idx r h ⊆ Finset.Icc (weight idx lo) (weight idx hi) := by
     intro x hx
     obtain ⟨s, hs, rfl⟩ := mem_sumset.mp hx
@@ -291,5 +293,25 @@ public theorem yangChen_card_generalizedHFoldSumset_ge {k : ℕ} (r : Fin k → 
   rw [Int.card_Icc] at hcard
   have := hlo_min hi hhi
   omega
+
+/-- **Yang–Chen lower bound for generalized $h$-fold sumsets.** Let $k, h \in \mathbb{N}$ and let
+$\bar r = (r_0, \dots, r_{k-1})$ be positive integers with $2 \le h \le r_0 + \dots + r_{k-1}$, and
+let $L(\bar r, h)$ be the Yang–Chen bound. For all integers $a_0 < a_1 < \dots < a_{k-1}$, the
+generalized $h$-fold sumset $h^{(\bar r)}A$ of $A = (a_0, \dots, a_{k-1})$ has at least
+$L(\bar r, h)$ elements; and there exist integers $a_0 < a_1 < \dots < a_{k-1}$ for which
+$h^{(\bar r)}A$ has exactly $L(\bar r, h)$ elements.
+
+Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
+(2024), Article A116, Theorem 2 (Yang and Chen) (`integers-2024-A116-thm-2`). -/
+public theorem yangChen_card_generalizedHFoldSumset_ge {k : ℕ} (r : Fin k → ℕ)
+    (hr : ∀ i, 0 < r i) (h : ℕ) (hh : 2 ≤ h) (hhr : h ≤ ∑ i, r i) :
+    (∀ a : Fin k → ℤ, StrictMono a →
+      yangChenBound r h ≤ (generalizedHFoldSumset a r h).card) ∧
+    ∃ a : Fin k → ℤ, StrictMono a ∧
+      ((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h := by
+  obtain ⟨hlower, heq⟩ :=
+    yangChen_card_generalizedHFoldSumset_ge_and_eq_indices r hr h (by omega) hhr
+  have hmono : StrictMono (idx (k := k)) := fun _ _ hij => by exact_mod_cast hij
+  exact ⟨hlower, idx, hmono, heq⟩
 
 end MetaMathlibExt
