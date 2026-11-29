@@ -9,6 +9,7 @@ The proof has two independent parts: [H-DECOMPOSITION belongs to NP for every fi
 ## Depends on
 
 - [H-DECOMPOSITION as a decision problem](hdecomposition-h-decomposition-dec.md)
+- [Patterns with a component of at least three edges](hdecomposition-valid-pattern.md)
 - [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
