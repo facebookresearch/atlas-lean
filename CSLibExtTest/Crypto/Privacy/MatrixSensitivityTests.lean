@@ -105,6 +105,16 @@ example (Q : Matrix (Fin 0) (Fin 1) ℝ) :
   intro h
   simpa using congrFun h (0 : Fin 1)
 
+-- A zero-row client gets the distinct witnesses from the theorem, not from a fixture.
+example (Q : Matrix (Fin 0) (Fin 1) ℝ) :
+    ∃ x y : Fin 1 → ℕ, histogramAdj x y ∧ x ≠ y ∧
+      ‖WithLp.toLp 1 (Q *ᵥ (fun j ↦ (x j : ℝ)) - Q *ᵥ (fun j ↦ (y j : ℝ)))‖ = 0 := by
+  obtain ⟨x, y, hxy, hne, hattains⟩ := (query_matrix_l1_sensitivity Q (by decide)).2
+  have hmax : (Finset.univ : Finset (Fin 1)).sup' Finset.univ_nonempty
+      (fun j ↦ ‖WithLp.toLp 1 (Q.col j)‖) = 0 :=
+    Finset.sup'_eq_of_forall _ _ fun _ _ ↦ by simp [PiLp.norm_eq_of_L1]
+  exact ⟨x, y, hxy, hne, hattains.symm.trans hmax⟩
+
 -- A client uses `IsGreatest` to bound the change in answers by the computed column maximum.
 example (x y : Fin 2 → ℕ) (h : histogramAdj x y) : change₂ x y ≤ 7 := by
   have hle := (query_matrix_l1_sensitivity Q₂ (by decide)).1.2
