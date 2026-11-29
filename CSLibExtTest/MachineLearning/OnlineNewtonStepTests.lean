@@ -16,10 +16,9 @@ open scoped Matrix
 /-!
 # Online Newton Step tests
 
-Concrete checks of the Online Newton Step regret bound in one dimension:
-quadratic-form evaluation, an explicit generalized projection with the
-non-expansiveness inequality and existence, and a two-round run on the
-logarithmic loss whose realized regret is checked against the explicit bound.
+Concrete checks of the Online Newton Step regret bound in one dimension: a
+two-round run on the logarithmic loss whose realized regret is checked
+against the explicit bound.
 -/
 
 namespace Cslib.MachineLearning.OnlineNewtonStepTests
@@ -94,80 +93,6 @@ private theorem dist_pt (r s : ℝ) : dist (pt r) (pt s) = |r - s| := by
     _ = Real.sqrt ((r - s) ^ 2) := by rw [hsq]
     _ = |r - s| := Real.sqrt_sq_eq_abs _
 
-private theorem coord_pt_sub (r s : ℝ) :
-    (WithLp.ofLp (pt r - pt s)) 0 = r - s := rfl
-
-private theorem coord_sub_pt (z : EuclideanSpace ℝ (Fin 1)) (s : ℝ) :
-    (WithLp.ofLp (z - pt s)) 0 = (WithLp.ofLp z) 0 - s := rfl
-
-/-- The quadratic form on a concrete diagonal matrix and vector. -/
-example : quadForm (Matrix.diagonal (fun _ : Fin 1 => (2 : ℝ))) (pt 3) = 18 := by
-  simp only [quadForm, pt, WithLp.ofLp_toLp, Matrix.mulVec_diagonal, dotProduct,
-    Fin.sum_univ_one, Matrix.cons_val_zero]
-  norm_num
-
-private theorem hA2_psd :
-    (Matrix.diagonal (fun _ : Fin 1 => (2 : ℝ))).PosSemidef := by
-  have hpd : (Matrix.diagonal (fun _ : Fin 1 => (2 : ℝ))).PosDef := by
-    rw [Matrix.posDef_diagonal_iff]
-    intro _
-    norm_num
-  exact hpd.posSemidef
-
-private theorem hqdiag (v : EuclideanSpace ℝ (Fin 1)) :
-    quadForm (Matrix.diagonal (fun _ : Fin 1 => (2 : ℝ))) v
-      = 2 * ((WithLp.ofLp v) 0) ^ 2 := by
-  simp only [quadForm, Matrix.mulVec_diagonal, dotProduct, Fin.sum_univ_one]
-  ring
-
-private theorem hmem0 : pt 0 ∈ Metric.closedBall (pt 0) 1 := by
-  rw [Metric.mem_closedBall, dist_pt]
-  norm_num
-
-/-- An explicit generalized projection onto the unit interval. -/
-private theorem hproj23 : IsGenProj (Metric.closedBall (pt 0) 1)
-    (Matrix.diagonal (fun _ : Fin 1 => (2 : ℝ))) (pt 3) (pt 1) := by
-  have hmem1 : pt 1 ∈ Metric.closedBall (pt 0) 1 := by
-    rw [Metric.mem_closedBall, dist_pt]
-    norm_num
-  refine ⟨hmem1, ?_⟩
-  intro z hz
-  have hz0 : (WithLp.ofLp z) 0 ≤ 1 := by
-    have h2 := (coord_mem_ball 0 z hz).2
-    linarith
-  rw [hqdiag, hqdiag, coord_pt_sub 1 3, coord_sub_pt z 3]
-  have hsq : ((1 : ℝ) - 3) ^ 2 ≤ ((WithLp.ofLp z) 0 - 3) ^ 2 := by
-    have h2 : (2 : ℝ) ≤ -((WithLp.ofLp z) 0 - 3) := by linarith [hz0]
-    have h3 := pow_le_pow_left₀ (show (0 : ℝ) ≤ 2 by norm_num) h2 2
-    rw [neg_sq] at h3
-    have h4 : ((1 : ℝ) - 3) ^ 2 = (2 : ℝ) ^ 2 := by norm_num
-    rw [h4]
-    exact h3
-  exact mul_le_mul_of_nonneg_left hsq (by norm_num)
-
-example : IsGenProj (Metric.closedBall (pt 0) 1)
-    (Matrix.diagonal (fun _ : Fin 1 => (2 : ℝ))) (pt 3) (pt 1) := hproj23
-
-/-- Non-expansiveness on concrete numbers through the projection lemma. -/
-example : (2 : ℝ) ≤ 18 := by
-  have h := quadForm_le_of_isGenProj hA2_psd (convex_closedBall (pt 0) 1)
-    hproj23 hmem0
-  have hqv10 : quadForm (Matrix.diagonal (fun _ : Fin 1 => (2 : ℝ)))
-      (pt 1 - pt 0) = 2 := by
-    rw [hqdiag, coord_pt_sub 1 0]
-    norm_num
-  have hqv30 : quadForm (Matrix.diagonal (fun _ : Fin 1 => (2 : ℝ)))
-      (pt 3 - pt 0) = 18 := by
-    rw [hqdiag, coord_pt_sub 3 0]
-    norm_num
-  rw [hqv10, hqv30] at h
-  exact h
-
-/-- Existence of a generalized projection on a compact interval. -/
-example : ∃ x, IsGenProj (Metric.closedBall (pt 0) 1)
-    (Matrix.diagonal (fun _ : Fin 1 => (2 : ℝ))) (pt 3) x :=
-  exists_isGenProj _ (isCompact_closedBall (pt 0) 1) ⟨pt 0, hmem0⟩ (pt 3)
-
 private theorem hmem3 : pt 3 ∈ tK := by
   have h : pt 3 ∈ Metric.closedBall (pt 2) 1 := by
     rw [Metric.mem_closedBall, dist_pt]
@@ -213,9 +138,16 @@ private theorem hNewton_dir (n : ℕ) :
   conv_lhs => rw [← hAv]
   rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hdet, Matrix.one_mulVec]
 
+private theorem toQuadraticForm'_apply (A : Matrix (Fin 1) (Fin 1) ℝ)
+    (w : Fin 1 → ℝ) :
+    Matrix.toQuadraticForm' A w = w ⬝ᵥ (A *ᵥ w) := by
+  simp only [Matrix.toQuadraticForm', LinearMap.BilinMap.toQuadraticMap_apply,
+    Matrix.toLinearMap₂'_apply']
+
 private theorem hqform (n : ℕ) (v : EuclideanSpace ℝ (Fin 1)) :
-    quadForm (tgram n) v = dd n * ((WithLp.ofLp v) 0) ^ 2 := by
-  simp only [quadForm]
+    Matrix.toQuadraticForm' (tgram n) (WithLp.ofLp v) =
+      dd n * ((WithLp.ofLp v) 0) ^ 2 := by
+  simp only [toQuadraticForm'_apply]
   rw [hAmul]
   simp only [dotProduct, Fin.sum_univ_one, Matrix.cons_val_zero]
   ring
@@ -397,8 +329,6 @@ example : ∑ t ∈ Finset.range 2, (tf t (tx t) - tf t (pt 2))
   rw [hsum]
   exact hreg.trans_eq hbound
 
-#print axioms Cslib.MachineLearning.OnlineNewtonStep.exists_isGenProj
-#print axioms Cslib.MachineLearning.OnlineNewtonStep.quadForm_le_of_isGenProj
 #print axioms Cslib.MachineLearning.OnlineNewtonStep.ons_regret_le
 #print axioms Cslib.MachineLearning.OnlineNewtonStep.ons_regret_le_hazan
 
