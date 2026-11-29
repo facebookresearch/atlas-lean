@@ -11,16 +11,23 @@ module
 public import CSLibExt.Algorithms.Lean.Online.MarkingPaging
 
 /-!
+# Paging miss-count API
+
 One counting vocabulary across the paging modules: a miss is a request outside
-the cache before the step; any legal online pager has a cache-system trace with
-the same requests and miss count; FIFO has such a trace; at capacity one every
-legal trace's misses equal the LRU count.
+the cache before the step; any online pager whose steps are legal transitions
+has a cache-system trace with the same requests and miss count; FIFO has such a
+trace from every cache of at most `k` pages; at capacity one every legal trace
+from a cache of at most one page has the LRU miss count.
 
 Sources: Sleator and Tarjan 1985 (LRU/FIFO competitiveness); Borodin and
-El-Yaniv, chapter 3.
+El-Yaniv, *Online Computation and Competitive Analysis*, chapter 3.
 
 Note: `optTrace` is deliberately not part of this API (it disagrees with the
 trace semantics at zero capacity; see the test file).
+
+## Cost model
+
+The cost is the number of misses; there is no computation to charge.
 -/
 
 @[expose] public section
@@ -77,7 +84,8 @@ theorem exists_trace_of_tr {k : ℕ} (A : OnlinePager α k)
           rw [h1, ite_eq_left rfl]
           omega
 
-/-- Every FIFO step is justified by a cache-system transition for the request. -/
+/-- Every FIFO step from a cache of at most `k` pages is justified by a cache-system
+transition for the request. -/
 theorem exists_tr_fifoStep {k : ℕ} {c : List α} (hck : c.length ≤ k) (p : α) :
     ∃ e : CacheEvent α, e.request = p ∧ (cacheLTS k).Tr c e (fifoStep k c p) := by
   by_cases hp : p ∈ c
@@ -107,17 +115,22 @@ theorem exists_tr_fifoStep {k : ℕ} {c : List α} (hck : c.length ≤ k) (p : �
         rw [List.erase_cons_head]
         exact List.perm_append_singleton p tl
 
-/-- FIFO has a cache-system trace with the same requests and miss count. -/
-theorem exists_trace_fifoStep {k : ℕ} {c : List α} (hnd : c.Nodup) (hck : c.length ≤ k)
-    (σ : List α) :
+/-- From a cache of at most `k` pages, FIFO has a cache-system trace with the same
+requests and miss count. -/
+theorem exists_trace_fifoStep {k : ℕ} {c : List α} (hck : c.length ≤ k) (σ : List α) :
     ∃ events : List (CacheEvent α), (cacheLTS k).MTr c events (σ.foldl (fifoStep k) c) ∧
       events.map CacheEvent.request = σ ∧ misses events = policyMisses (fifoStep k) c σ := by
   induction σ generalizing c with
   | nil => exact ⟨[], .refl, rfl, rfl⟩
   | cons p σ ih =>
       obtain ⟨e, hreq, htr⟩ := exists_tr_fifoStep hck p
-      obtain ⟨hnd', hck'⟩ := fifoStep_legal hnd hck p
-      obtain ⟨events, hMTr, hmap, hmiss⟩ := ih hnd' hck'
+      have hck' : (fifoStep k c p).length ≤ k := by
+        unfold fifoStep
+        split_ifs
+        · exact hck
+        · simp; omega
+        · simp; omega
+      obtain ⟨events, hMTr, hmap, hmiss⟩ := ih hck'
       refine ⟨e :: events, .stepL htr hMTr, ?_, ?_⟩
       · simp only [List.map_cons, hreq, hmap]
       · simp only [misses, policyMisses, List.countP_cons] at hmiss ⊢
@@ -132,7 +145,7 @@ theorem exists_trace_fifoStep {k : ℕ} {c : List α} (hnd : c.Nodup) (hck : c.l
           rw [h1, ite_eq_left rfl]
           omega
 
-/-- At capacity one every legal trace's misses equal the LRU count. -/
+/-- At capacity one, every legal trace from a cache of at most one page has the LRU miss count. -/
 theorem misses_eq_lruMisses_one {c c' : List α} {events : List (CacheEvent α)}
     (h : (cacheLTS 1).MTr c events c') (hck : c.length ≤ 1) :
     misses events = lruMisses 1 c (events.map CacheEvent.request) := by
