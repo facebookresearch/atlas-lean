@@ -46,8 +46,9 @@ of the representatives, is not proved here.
 ## Main definitions
 
 * `Siegel.torsionPoint τ r a b`: the point `(1/r)(τa + b) ∈ ℂ^g` for `a, b ∈ {0, …, r-1}^g`.
-* `Siegel.davidThetaConst g`: the constant `c_D(g) = (2 / (1 - exp(-π c₀ √3/2)))^{2g}` of the
-  unconditional bound.
+
+The constant `c_D(g)` is `Siegel.davidThetaConst g`, defined with the unconditional bound in
+`MathlibExt.Analysis.Complex.RiemannThetaDavidBound`.
 
 ## Main results
 
@@ -79,25 +80,6 @@ each exactly once; that identification is not proved here. -/
 noncomputable def torsionPoint (τ : Matrix (Fin g) (Fin g) ℂ) (r : ℕ) (a b : Fin g → Fin r) :
     Fin g → ℂ :=
   (1 / r : ℂ) • (τ *ᵥ (fun i ↦ ((a i : ℕ) : ℂ)) + fun i ↦ ((b i : ℕ) : ℂ))
-
-/-- The constant `c_D(g) = (2 / (1 - exp(-π c₀ √3/2)))^{2g}`, with `c₀ = (g μ_g)⁻¹`
-(`Siegel.davidC₀`), of the unconditional bound `Siegel.thetaNorm_sq_le_pow_mul_det_rpow`: the
-constant of its proof (David's argument with `c₀ = (g μ_g)⁻¹` and the bound `2/(1 - e^{-πcκ})` for
-each Gaussian sum). It is `1` for `g = 0`. -/
-noncomputable def davidThetaConst (g : ℕ) : ℝ :=
-  (2 / (1 - Real.exp (-π * (davidC₀ g * (√3 / 2))))) ^ (2 * g)
-
-/-- `c_D(g) > 0`. -/
-theorem davidThetaConst_pos (g : ℕ) : 0 < davidThetaConst g := by
-  rcases Nat.eq_zero_or_pos g with rfl | hg
-  · simp [davidThetaConst]
-  · have hc := davidC₀_pos hg
-    have hκ : (0 : ℝ) < √3 / 2 := by positivity
-    have hlt : Real.exp (-π * (davidC₀ g * (√3 / 2))) < 1 :=
-      Real.exp_lt_one_iff.mpr (by nlinarith [Real.pi_pos, mul_pos hc hκ])
-    have h1 : 0 < 1 - Real.exp (-π * (davidC₀ g * (√3 / 2))) := by linarith
-    unfold davidThetaConst
-    positivity
 
 /-- A nonnegative integer `n` and the natural number `n.toNat` have the same image in `ℂ`. -/
 private theorem natCast_toNat_eq {n : ℤ} (hn : 0 ≤ n) : ((n.toNat : ℕ) : ℂ) = (n : ℂ) := by
@@ -133,7 +115,7 @@ its maximum over the points `e(a, b)`. This does not say that distinct `a', b'` 
 classes of `Z_r(τ) = (1/r)(ℤ^g + τℤ^g) / (ℤ^g + τℤ^g)`; that identification, which would make a sum
 over `Z_r(τ)` the sum over the points `e(a, b)`, is not proved here. -/
 theorem exists_thetaNorm_eq_thetaNorm_torsionPoint {τ : Matrix (Fin g) (Fin g) ℂ}
-    (hτ : τ ∈ upperHalfSpace g) {r : ℕ} [NeZero r] (a b : Fin g → ℤ) :
+    (hτ : τ ∈ upperHalfSpace g) (r : ℕ) [NeZero r] (a b : Fin g → ℤ) :
     ∃ a' b' : Fin g → Fin r,
       thetaNorm τ ((1 / r : ℂ) • (τ *ᵥ (fun i ↦ (a i : ℂ)) + fun i ↦ (b i : ℂ))) =
         thetaNorm τ (torsionPoint τ r a' b') := by
@@ -309,7 +291,7 @@ Sources: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 
 19–49, read in arXiv:0907.1458v2, Proposition 5.5 and its proof, pp. 18–19; S. David,
 *Fonctions thêta et points de torsion des variétés abéliennes*, Compositio Math. 78 (1991),
 121–160, Lemma 3.4, p. 128, and §6, Lemme 6.1, p. 157. -/
-theorem pazuki_thetaNorm_bounds {r : ℕ} (hr : Even r) [NeZero r] :
+theorem pazuki_thetaNorm_bounds (g : ℕ) {r : ℕ} (hr : Even r) [NeZero r] :
     (∀ τ ∈ upperHalfSpace g, (τ.map im).det ^ (1 / 2 : ℝ) ≤
       Finset.univ.sup' Finset.univ_nonempty
         fun p : (Fin g → Fin r) × (Fin g → Fin r) ↦

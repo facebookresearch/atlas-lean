@@ -47,7 +47,7 @@ example {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ Siegel.upperHalfSpace g)
     ∃ a' b' : Fin g → Fin 2,
       Siegel.thetaNorm τ ((1 / 2 : ℂ) • (τ *ᵥ (fun i ↦ (a i : ℂ)) + fun i ↦ (b i : ℂ))) =
         Siegel.thetaNorm τ (Siegel.torsionPoint τ 2 a' b') := by
-  simpa using Siegel.exists_thetaNorm_eq_thetaNorm_torsionPoint hτ (r := 2) a b
+  simpa using Siegel.exists_thetaNorm_eq_thetaNorm_torsionPoint hτ 2 a b
 
 -- The two bounds for the sum, for `r = 2`: `(det Y)^{1/2} ≤ S ≤ 2^{2g} c_D(g) (det Y)^{1/2}`.
 example {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ Siegel.fundamentalDomain g) :
@@ -71,7 +71,7 @@ example {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ Siegel.fundamentalDomain
 -- Item 2 of the whole statement, for `r = 2`.
 example {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ Siegel.fundamentalDomain g) (z : Fin g → ℂ) :
     Siegel.thetaNorm τ z ^ 2 ≤ Siegel.davidThetaConst g * (τ.map im).det ^ (1 / 2 : ℝ) :=
-  (Siegel.pazuki_thetaNorm_bounds (g := g) even_two).2.1 τ hτ z
+  (Siegel.pazuki_thetaNorm_bounds g even_two).2.1 τ hτ z
 
 -- `c_D(g) > 0`, so `log c_D(g)` is a real bound.
 example : 0 < Siegel.davidThetaConst g := Siegel.davidThetaConst_pos g
