@@ -22,11 +22,11 @@ $$\Theta^+(A)=\sum_{\{A_1,A_2\}\in\mathcal P(\bar{\mathcal N}\setminus A)}K_3(A,
 
 (an empty sum is $0$).
 
-**Theorem (complete convergence with coexistence).** Suppose $d=2$ and $\xi^{[\varepsilon]}$ is cancellative, monotone and a finite range voter model perturbation with $\Theta_3>0$. Then there is $\varepsilon_1>0$ such that for $0<\varepsilon<\varepsilon_1$ there is a translation-invariant stationary law $\nu$ with infinitely many sites of each type, and for every initial configuration $\xi_0$,
+**Theorem (complete convergence with coexistence).** Suppose $d=2$ and $\xi^{[\varepsilon]}$ is cancellative, monotone and a finite range voter model perturbation with $\Theta_3>0$. Then there is $\varepsilon_1>0$ such that for $0<\varepsilon<\varepsilon_1$ there is a translation-invariant, symmetric stationary law $\nu=\nu_{1/2}$ with density $1/2$ and infinitely many sites of each type, and for every initial configuration $\xi_0$,
 
 $$\xi_t\Rightarrow\beta_0(\xi_0)\,\delta_{\mathbf 0}+\beta_\infty(\xi_0)\,\nu+\beta_1(\xi_0)\,\delta_{\mathbf 1}\qquad(t\to\infty),$$
 
-with $\beta_\infty(\xi_0)>0$ unless $\xi_0\in\{\mathbf 0,\mathbf 1\}$. In particular $\{\delta_{\mathbf 0},\nu,\delta_{\mathbf 1}\}$ are the only extremal invariant laws. For the $q$-voter model with $|\mathcal N|\le8$ in $d=2,3,4$ this holds for all $q\in(q_c,1)$ with some $q_c<1$, and $\nu=\nu_{1/2}$ is symmetric with density $1/2$.
+with $\beta_\infty(\xi_0)>0$ unless $\xi_0\in\{\mathbf 0,\mathbf 1\}$. In particular $\{\delta_{\mathbf 0},\nu,\delta_{\mathbf 1}\}$ are the only extremal invariant laws. For the $q$-voter model with $|\mathcal N|\le8$ in $d=2,3,4$ this holds for all $q\in(q_c,1)$ with some $q_c<1$.
 
 ## Expansion
 
