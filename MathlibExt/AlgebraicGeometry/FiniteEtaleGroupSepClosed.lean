@@ -32,8 +32,9 @@ public import Mathlib.RingTheory.Finiteness.Basic
   not change under base change to a connected `S`-scheme;
 * `AlgebraicGeometry.Scheme.finiteEtaleIsoConstant`: a finite étale scheme `F` over a separably
   closed field `k` is the constant scheme on the primes of its ring of functions, through Mathlib's
-  `Algebra.FormallyEtale.equivPiOfIsSepClosed` (its ring of functions is `k^{F(k)}`, as a
-  `k`-algebra for `Scheme.Hom.sectionsAlgebra`);
+  `Algebra.FormallyEtale.equivPiOfIsSepClosed` (its ring of functions is the algebra of `k`-valued
+  functions on those primes, as a `k`-algebra for `Scheme.Hom.sectionsAlgebra`; together with
+  `pointsEquivOfIsoConstant`, the primes are the `k`-points `F(k)`);
 * `AlgebraicGeometry.Scheme.isMonHom_finiteEtaleIsoConstant`: so a finite étale group scheme over
   a separably closed field is the constant group scheme on its group of `k`-points.
 
@@ -65,15 +66,21 @@ are the elements of `P`. -/
 noncomputable def pointsEquivOfIsoConstant : P ≃ (𝟙_ (Over S) ⟶ F) :=
   (constantHomEquivOfConnected (G := P) (𝟙_ (Over S))).symm.trans e.homToEquiv.symm
 
+/-- Under an isomorphism `e : F ≅ constant S P` over a connected base, the point `p` of `F` that
+`pointsEquivOfIsoConstant e` gives composes with `e.hom` to the constant point `p`. -/
 lemma pointsEquivOfIsoConstant_comp_hom (p : P) :
     pointsEquivOfIsoConstant e p ≫ e.hom = constantPoint S P p := by
   apply (constantHomEquiv S P _).injective
   ext x
   simp [pointsEquivOfIsoConstant, constantHomEquivOfConnected, constantPoint, Iso.homToEquiv]
 
-/-- The group structure on `P` transported from the group of points of `F`. -/
+/-- For a group object `F` over a connected base `S` and an isomorphism `e : F ≅ constant S P`,
+the group of `S`-points of `F` transported to `P` along `pointsEquivOfIsoConstant e`. -/
 noncomputable abbrev groupOfIsoConstant [GrpObj F] : Group P := (pointsEquivOfIsoConstant e).group
 
+/-- Under an isomorphism `e : F ≅ constant S P` over a connected base, a morphism `f : T ⟶ F`
+whose composite with `e.hom` takes the value `p` on an open `V` of `T` restricts on `V` to the
+constant point `pointsEquivOfIsoConstant e p`. -/
 lemma comp_hom_eq_toUnit_comp_of_iso_constant {T : Over S} (f : T ⟶ F) (V : T.left.Opens) (p : P)
     (hV : ∀ x ∈ V, constantHomEquiv S P T (f ≫ e.hom) x = p) :
     (Over.homMk V.ι : Over.mk (V.ι ≫ T.hom) ⟶ T) ≫ f =
@@ -87,6 +94,8 @@ lemma comp_hom_eq_toUnit_comp_of_iso_constant {T : Over S} (f : T ⟶ F) (V : T.
   exact hV _ v.2
 
 omit [ConnectedSpace S] in
+/-- A morphism from a connected `S`-scheme `T` to the constant scheme on `P` is the constant point
+at its value. -/
 lemma eq_toUnit_comp_constantPoint {T : Over S} [ConnectedSpace T.left]
     (c : T ⟶ constant S P) :
     c = toUnit T ≫ constantPoint S P (constantHomEquivOfConnected T c) := by
@@ -223,8 +232,10 @@ lemma finite_sectionsAlgebra :
 
 variable [IsSepClosed k]
 
-/-- The `k`-points of a finite étale `k`-scheme `F`, over a separably closed field: the primes of
-its ring of functions. -/
+/-- The prime spectrum of the ring of global sections of a finite étale `k`-scheme `F`, over a
+separably closed field `k`. It indexes the factors of `finiteEtaleSectionsEquivPi`; the separate
+equivalence `pointsEquivOfIsoConstant (finiteEtaleIsoConstant F)` identifies it with the `k`-points
+of `F`. -/
 abbrev finiteEtalePoints : Type u := PrimeSpectrum Γ(F.left, ⊤)
 
 instance : Finite (finiteEtalePoints F) := by
@@ -233,8 +244,9 @@ instance : Finite (finiteEtalePoints F) := by
   have := IsArtinianRing.of_finite k Γ(F.left, ⊤)
   infer_instance
 
-/-- The ring of functions of a finite étale scheme over a separably closed field `k` is
-`k^{F(k)}`, as a `k`-algebra for `F.hom.sectionsAlgebra ⊤`. -/
+/-- The ring of global sections of a finite étale scheme `F` over a separably closed field `k` is,
+as a `k`-algebra for `F.hom.sectionsAlgebra ⊤`, the algebra of functions
+`finiteEtalePoints F → k` on the prime spectrum of that ring. -/
 noncomputable def finiteEtaleSectionsEquivPi :
     letI := F.hom.sectionsAlgebra ⊤
     Γ(F.left, ⊤) ≃ₐ[k] (finiteEtalePoints F → k) :=
@@ -247,6 +259,8 @@ noncomputable def finiteEtaleSectionsRingEquiv : Γ(F.left, ⊤) ≃+* (finiteEt
   letI := F.hom.sectionsAlgebra ⊤
   (finiteEtaleSectionsEquivPi F).toRingEquiv
 
+/-- The inverse of `finiteEtaleSectionsRingEquiv F`, composed with the constant functions
+`k → (finiteEtalePoints F → k)`, is the structure map `k → Γ(F.left, ⊤)` of `F`. -/
 lemma finiteEtaleSectionsRingEquiv_symm_comp_algebraMap :
     (finiteEtaleSectionsRingEquiv F).symm.toRingHom.comp
         (algebraMap k (finiteEtalePoints F → k)) =
