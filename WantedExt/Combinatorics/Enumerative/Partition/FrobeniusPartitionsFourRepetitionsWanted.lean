@@ -10,10 +10,7 @@ LICENSE file in the root directory of this source tree.
 # Congruences for generalized Frobenius partitions with 4 repetitions
 
 Statements from Bipul Kumar Sarmah and Satyajit Gayan, *Congruences for F-partitions with 4
-Repetitions*, INTEGERS 25 (2025), Article A17. The statement
-`frobeniusPartitionRepCount_four_four_mul_add_three_mod_two` is proved in
-`MathlibExt.Combinatorics.Enumerative.Partition.FrobeniusPartitionsFourRepetitionsFrobeniusPartitionRepCountFourFourMulAddThreeModTwo`,
-where `frobeniusPartitionRepCount` is defined.
+Repetitions*, INTEGERS 25 (2025), Article A17.
 
 A generalized Frobenius partition (F-partition) of `n` is a two-rowed array of nonnegative
 integers with `r` columns whose rows are nonincreasing and with `n = r + Σ aᵢ + Σ bᵢ`.
