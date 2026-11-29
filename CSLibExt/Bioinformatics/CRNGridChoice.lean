@@ -26,7 +26,6 @@ public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Int.Interval
 public import Mathlib.Data.Nat.Find
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
-public import Mathlib.Tactic
 public import Mathlib.Topology.Algebra.InfiniteSum.Basic
 
 /-!
