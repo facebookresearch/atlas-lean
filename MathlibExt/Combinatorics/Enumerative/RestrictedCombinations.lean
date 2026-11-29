@@ -29,15 +29,19 @@ generating function of the restricted-overlap tilings.
 For forbidden differences 1 and 4, the next membership bit depends only on the last four
 bits. The eight reachable windows give a system of linear equations for the generating series.
 For differences 1 and 5, recording only the future positions blocked by those bits gives eleven
-reachable states and a corresponding system of linear equations.
+reachable states and a corresponding system of linear equations. The same blocked-position
+recurrence gives eighteen reachable states for forbidden differences 1 and 6.
 
 ## References
 
 - Michael A. Allen, *Connections Between Combinations Without Specified Separations and
   Strongly Restricted Permutations, Compositions, and Bit Strings*, Journal of Integer
-  Sequences 28 (2025), Article 25.3.7, Theorem 1 and Corollary 7.
+  Sequences 28 (2025), Article 25.3.7, pp. 1–27; Theorem 1, Corollary 7, and Propositions 9–11.
 - Michael A. Allen, *Combinations without specified separations*, Communications in
   Combinatorics and Optimization 11(2) (2026), pp. 695–711, Section 2, Theorems 1 and 2.
+- The proof for differences 1 and 6 adapts `OneFive.transfer_elimination` and
+  `restrictedCombinationTotal_one_five_genFun` from this module
+  (`MathlibExt.Combinatorics.Enumerative.RestrictedCombinations`).
 -/
 
 namespace MetaMathlibExt
@@ -932,5 +936,125 @@ public theorem restrictedCombinationTotal_one_five_genFun :
     (series_eq_of_blocked (Q := Q) (B := {1}) (B₀ := ∅) (by decide) (by decide))
     (series_eq_of_blocked (Q := Q) (B := {1, 4}) (B₀ := {3}) (by decide) (by decide))
     (series_eq_of_blocked (Q := Q) (B := {1, 3}) (B₀ := {2}) (by decide) (by decide))
+
+namespace OneSix
+
+-- With A the transition matrix and D = ∑ dⱼ xʲ the denominator, the row of multipliers
+-- has coefficients wⱼ = dⱼ e₀ + wⱼ₋₁ A, starting with w₋₁ = 0. The combination cancels
+-- all nonempty states; the numerator is the sum of the multipliers.
+private theorem transfer_elimination {R : Type*} [CommRing R]
+    (x s0 s16 s5 s4 s146 s3 s136 s35 s2 s126 s25 s24 s1246 s1 s15 s14 s13 s135 : R)
+    (h0 : s0 = 1 + x * (s0 + s16))
+    (h16 : s16 = 1 + x * s5)
+    (h5 : s5 = 1 + x * (s4 + s146))
+    (h4 : s4 = 1 + x * (s3 + s136))
+    (h146 : s146 = 1 + x * s35)
+    (h3 : s3 = 1 + x * (s2 + s126))
+    (h136 : s136 = 1 + x * s25)
+    (h35 : s35 = 1 + x * (s24 + s1246))
+    (h2 : s2 = 1 + x * (s1 + s16))
+    (h126 : s126 = 1 + x * s15)
+    (h25 : s25 = 1 + x * (s14 + s146))
+    (h24 : s24 = 1 + x * (s13 + s136))
+    (h1246 : s1246 = 1 + x * s135)
+    (h1 : s1 = 1 + x * s0)
+    (h15 : s15 = 1 + x * s4)
+    (h14 : s14 = 1 + x * s3)
+    (h13 : s13 = 1 + x * s2)
+    (h135 : s135 = 1 + x * s24) :
+    s0 * (1 - x - x ^ 4 - x ^ 5 + 2 * x ^ 6 - 4 * x ^ 7 + 2 * x ^ 8 - 2 * x ^ 10 +
+      2 * x ^ 11 - 4 * x ^ 12 + 3 * x ^ 13 - x ^ 14 + 2 * x ^ 16 - x ^ 17 + x ^ 18) =
+      1 + x + x ^ 2 + 2 * x ^ 3 + 2 * x ^ 4 + 2 * x ^ 5 + 5 * x ^ 6 + 3 * x ^ 8 + 2 * x ^ 9 -
+        x ^ 10 + x ^ 11 - 4 * x ^ 12 - x ^ 13 - 2 * x ^ 14 - 2 * x ^ 15 - x ^ 17 := by
+  linear_combination
+    (1 - x ^ 4 - 2 * x ^ 5 - 3 * x ^ 7 - x ^ 8 - x ^ 10 + 2 * x ^ 11 -
+      x ^ 12 + x ^ 13 + x ^ 14 + x ^ 16) * h0 +
+    (x - x ^ 5 - x ^ 6 - 2 * x ^ 8 + x ^ 10 + x ^ 12) * h16 +
+    (x ^ 2 - x ^ 6 - x ^ 7 - 2 * x ^ 9 + x ^ 11 + x ^ 13) * h5 +
+    (x ^ 3 - x ^ 8 - x ^ 10 + x ^ 12 + x ^ 14) * h4 +
+    (x ^ 3 + x ^ 6 - x ^ 7 - x ^ 10) * h146 +
+    (x ^ 4 + x ^ 7) * h3 +
+    (x ^ 4 + x ^ 6 + x ^ 8 - x ^ 10 - x ^ 12) * h136 +
+    (x ^ 4 + x ^ 7 - x ^ 8 - x ^ 11) * h35 +
+    (x ^ 5 + x ^ 7 + x ^ 8 + x ^ 9 + x ^ 10 - x ^ 11 + x ^ 12 - x ^ 13 - x ^ 14 - x ^ 16) * h2 +
+    (x ^ 5 + x ^ 8) * h126 +
+    (x ^ 5 + x ^ 7 + x ^ 9 - x ^ 11 - x ^ 13) * h25 +
+    (x ^ 5 + x ^ 7 + x ^ 8 - x ^ 9 + x ^ 10 - x ^ 11 - x ^ 12 - x ^ 14) * h24 +
+    (x ^ 5 + x ^ 8 - x ^ 9 - x ^ 12) * h1246 +
+    (x ^ 6 + x ^ 8 + x ^ 9 + x ^ 10 + x ^ 11 - x ^ 12 + x ^ 13 - x ^ 14 - x ^ 15 - x ^ 17) * h1 +
+    (x ^ 6 + x ^ 9) * h15 +
+    (x ^ 6 + x ^ 8 + x ^ 10 - x ^ 12 - x ^ 14) * h14 +
+    (x ^ 6 + x ^ 8 + x ^ 9 - x ^ 10 + x ^ 11 - x ^ 12 - x ^ 13 - x ^ 15) * h13 +
+    (x ^ 6 + x ^ 9 - x ^ 10 - x ^ 13) * h135
+
+end OneSix
+
+open RestrictedTransfer OneSix in
+/-- **Generating function for subsets avoiding differences 1 and 6.** Let $S^{\{1,6\}}_n$ be the
+number of subsets of $\{1, \dots, n\}$ in which no two elements differ by $1$ or by $6$. Then,
+in the ring $\mathbb{Z}[[x]]$ of formal power series,
+$$\Bigl(\sum_{n \ge 0} S^{\{1,6\}}_n x^n\Bigr)
+(1 - x - x^4 - x^5 + 2x^6 - 4x^7 + 2x^8 - 2x^{10} + 2x^{11} - 4x^{12} + 3x^{13} - x^{14} +
+2x^{16} - x^{17} + x^{18}) =
+1 + x + x^2 + 2x^3 + 2x^4 + 2x^5 + 5x^6 + 3x^8 + 2x^9 - x^{10} + x^{11} - 4x^{12} - x^{13} -
+2x^{14} - 2x^{15} - x^{17}.$$
+
+This is the paper's formula for $\sum_{n \ge 0} S^{\{1,6\}}_n x^n$ as a quotient of a polynomial
+of degree $17$ by a polynomial of degree $18$, with the denominator cleared.
+
+Source: Michael A. Allen, *Connections Between Combinations Without Specified Separations and
+Strongly Restricted Permutations, Compositions, and Bit Strings*, Journal of Integer
+Sequences 28 (2025), Article 25.3.7, Proposition 11. -/
+public theorem restrictedCombinationTotal_one_six_genFun :
+    PowerSeries.mk (fun n => (restrictedCombinationTotal {1, 6} n : ℤ)) *
+        (1 - PowerSeries.X - PowerSeries.X ^ 4 - PowerSeries.X ^ 5 + 2 * PowerSeries.X ^ 6 -
+          4 * PowerSeries.X ^ 7 + 2 * PowerSeries.X ^ 8 - 2 * PowerSeries.X ^ 10 +
+          2 * PowerSeries.X ^ 11 - 4 * PowerSeries.X ^ 12 + 3 * PowerSeries.X ^ 13 -
+          PowerSeries.X ^ 14 + 2 * PowerSeries.X ^ 16 - PowerSeries.X ^ 17 +
+          PowerSeries.X ^ 18) =
+      1 + PowerSeries.X + PowerSeries.X ^ 2 + 2 * PowerSeries.X ^ 3 + 2 * PowerSeries.X ^ 4 +
+        2 * PowerSeries.X ^ 5 + 5 * PowerSeries.X ^ 6 + 3 * PowerSeries.X ^ 8 +
+        2 * PowerSeries.X ^ 9 - PowerSeries.X ^ 10 + PowerSeries.X ^ 11 -
+        4 * PowerSeries.X ^ 12 - PowerSeries.X ^ 13 - 2 * PowerSeries.X ^ 14 -
+        2 * PowerSeries.X ^ 15 - PowerSeries.X ^ 17 := by
+  let Q : Finset ℕ := {1, 6}
+  let S := series Q
+  have hS : PowerSeries.mk (fun n => (restrictedCombinationTotal Q n : ℤ)) = S ∅ := by
+    simp_rw [total_eq_card_words]
+    rfl
+  change PowerSeries.mk (fun n => (restrictedCombinationTotal Q n : ℤ)) * _ = _
+  rw [hS]
+  -- Each equation comes from dropping a free or blocked first position.
+  exact transfer_elimination PowerSeries.X
+    (S ∅) (S {1, 6}) (S {5}) (S {4}) (S {1, 4, 6}) (S {3}) (S {1, 3, 6}) (S {3, 5})
+    (S {2}) (S {1, 2, 6}) (S {2, 5}) (S {2, 4}) (S {1, 2, 4, 6}) (S {1}) (S {1, 5})
+    (S {1, 4}) (S {1, 3}) (S {1, 3, 5})
+    (series_eq_of_free (Q := Q) (B := ∅) (B₀ := ∅) (B₁ := {1, 6})
+      (by decide) (by decide) (by decide))
+    (series_eq_of_blocked (Q := Q) (B := {1, 6}) (B₀ := {5}) (by decide) (by decide))
+    (series_eq_of_free (Q := Q) (B := {5}) (B₀ := {4}) (B₁ := {1, 4, 6})
+      (by decide) (by decide) (by decide))
+    (series_eq_of_free (Q := Q) (B := {4}) (B₀ := {3}) (B₁ := {1, 3, 6})
+      (by decide) (by decide) (by decide))
+    (series_eq_of_blocked (Q := Q) (B := {1, 4, 6}) (B₀ := {3, 5}) (by decide) (by decide))
+    (series_eq_of_free (Q := Q) (B := {3}) (B₀ := {2}) (B₁ := {1, 2, 6})
+      (by decide) (by decide) (by decide))
+    (series_eq_of_blocked (Q := Q) (B := {1, 3, 6}) (B₀ := {2, 5}) (by decide) (by decide))
+    (series_eq_of_free (Q := Q) (B := {3, 5}) (B₀ := {2, 4}) (B₁ := {1, 2, 4, 6})
+      (by decide) (by decide) (by decide))
+    (series_eq_of_free (Q := Q) (B := {2}) (B₀ := {1}) (B₁ := {1, 6})
+      (by decide) (by decide) (by decide))
+    (series_eq_of_blocked (Q := Q) (B := {1, 2, 6}) (B₀ := {1, 5}) (by decide) (by decide))
+    (series_eq_of_free (Q := Q) (B := {2, 5}) (B₀ := {1, 4}) (B₁ := {1, 4, 6})
+      (by decide) (by decide) (by decide))
+    (series_eq_of_free (Q := Q) (B := {2, 4}) (B₀ := {1, 3}) (B₁ := {1, 3, 6})
+      (by decide) (by decide) (by decide))
+    (series_eq_of_blocked (Q := Q) (B := {1, 2, 4, 6}) (B₀ := {1, 3, 5})
+      (by decide) (by decide))
+    (series_eq_of_blocked (Q := Q) (B := {1}) (B₀ := ∅) (by decide) (by decide))
+    (series_eq_of_blocked (Q := Q) (B := {1, 5}) (B₀ := {4}) (by decide) (by decide))
+    (series_eq_of_blocked (Q := Q) (B := {1, 4}) (B₀ := {3}) (by decide) (by decide))
+    (series_eq_of_blocked (Q := Q) (B := {1, 3}) (B₀ := {2}) (by decide) (by decide))
+    (series_eq_of_blocked (Q := Q) (B := {1, 3, 5}) (B₀ := {2, 4}) (by decide) (by decide))
 
 end MetaMathlibExt
