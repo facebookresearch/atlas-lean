@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Computability.Automata.Transducers.AutomatonSemigroup
+meta import CSLibExt.Computability.Automata.Transducers.AutomatonWordProblem
+meta import Mathlib.Data.Fintype.Defs
 
 /-! # Tests for automaton semigroups and monoids -/
 
@@ -220,5 +222,19 @@ example : @decide (([()].map noLetters.stateAction).prod =
       change noLetters.stateAction () (some []) = some []
       simp [SynchronousAutomaton.stateAction_apply]
     | cons a _ => exact nomatch a
+
+-- Run the public solver as well as checking the expected answers independently above.
+
+/-- info: false -/
+#guard_msgs in
+#eval @decide _ (shift.decideWordProblem [false, true] [true, false])
+
+/-- info: false -/
+#guard_msgs in
+#eval @decide _ (partialTable.decideWordProblem [()] [])
+
+/-- info: true -/
+#guard_msgs in
+#eval @decide _ (noLetters.decideWordProblem [()] [])
 
 end Cslib.Automata

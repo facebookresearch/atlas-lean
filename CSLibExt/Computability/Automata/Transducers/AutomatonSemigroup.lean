@@ -15,8 +15,8 @@ public import CSLibExt.Computability.Automata.Transducers.AutomatonWordProblem
 
 A finite deterministic synchronous transducer presents a semigroup by composing its partial state
 actions on finite words. The corresponding monoid also allows the empty composition. A complete
-presentation is a table whose steps all come from a Mealy machine, so its state actions are total.
-The state set is nonempty; the alphabet may be empty.
+presentation is a table whose steps all come from a Mealy machine. The state set is nonempty;
+the alphabet may be empty.
 
 ## References
 
@@ -36,10 +36,10 @@ for these finite types are taken in `Type`; `S` can live in any universe. Each s
 to right, emits one letter per step, and fixes the empty word. The output is undefined if a
 step is missing. Composition applies the right factor first. With `withIdentity := false` this
 gives the semigroup closure of the actions; with `withIdentity := true` it gives the monoid
-closure, also admitting
-the identity. For a monoid `S` the multiplicative isomorphism then preserves the unit.
-With `requireComplete := true` the steps must agree with a Mealy machine on all states and letters,
-so all state actions are total; with `requireComplete := false` partial steps are allowed.
+closure, also admitting the identity. For a monoid `S` the isomorphism preserves the unit.
+With `requireComplete := true` the steps must agree with a Mealy machine on all states and letters;
+with `requireComplete := false` partial steps are allowed. For the totality of state actions of a
+complete table, see `SynchronousAutomaton.complete_iff_runOut_ne_none`.
 
 See Daniele D’Angeli, Emanuele Rodaro and Jan Philipp Wächter, §2 and Remark 2.1 of
 *Automaton semigroups and groups: on the undecidability of problems related to freeness and
