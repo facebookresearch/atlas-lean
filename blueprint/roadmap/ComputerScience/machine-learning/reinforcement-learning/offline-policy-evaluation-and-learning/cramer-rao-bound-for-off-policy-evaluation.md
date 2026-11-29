@@ -17,14 +17,18 @@ The bound is the constrained Cramér–Rao bound for the parameterization $\thet
 ## Depends on
 
 - [Importance-sampling estimators for off-policy evaluation](importance-sampling-estimators-for-off-policy.md)
+- [Sequential doubly robust estimator](sequential-doubly-robust-estimator.md)
 
 ## Proof depends on
 
 - [Cramér–Rao inequality for a real estimand of a vector parameter](../../../../Probability/statistical-estimation/fisher-information-and-the-cram-r-rao-bound/cramer-rao-multiparameter.md)
+- [Unbiasedness and variance of the sequential doubly robust estimator](doubly-robust-estimator-is-unbiased.md)
 
 ## Expansion
 
 The normalization constraints $F\theta=\mathbf 1$ are affine, so the feasible parameters near $\theta$ are exactly $\theta+U\alpha$ for $\alpha$ near $0$, where the columns of $U$ form an orthonormal basis of the null space of $F$. In the free coordinates $\alpha$ the trajectory law is a smooth family on a finite sample space, the Fisher information is $U^{\top}IU$, positive definite under the positivity hypotheses, and the gradient of the estimand is $U^{\top}K^{\top}$; the multiparameter Cramér–Rao inequality then gives the constrained bound $KU(U^{\top}IU)^{-1}U^{\top}K^{\top}$, which is the form Jiang and Li take from Moore (2010). Index matrices by histories. The Fisher information of one trajectory, whose likelihood under $\pi_0$ is $\mu(o_1)\pi_0(a_1\mid o_1)P(o_2\mid o_1,a_1)\cdots P(o_{H+1}\mid h_H,a_H)$, has entries $I_{hao,h'a'o'}=P_0(ha)/P(o'\mid h',a')$ when $h'a'o'$ is a prefix of $hao$, where $P_0$ is the probability of a prefix under $\pi_0$. Adding terms that vanish on the null space of the constraint Jacobian replaces $I$ by a diagonal matrix, so the constrained inverse is block diagonal, each block $1/P_0(ha)$ times the multinomial bound $\operatorname{diag}(p)-pp^{\top}$ for $p=P(\cdot\mid h,a)$. The gradient of $v^{\pi_1,H}$ has entries $P_1(ha)V(hao)$, with $P_1$ the prefix probability under $\pi_1$. The constrained bound $KU(U^{\top}IU)^{-1}U^{\top}K^{\top}$ becomes $\sum_{ha}\frac{P_1(ha)^2}{P_0(ha)}\operatorname{Var}\big(V(hao)\mid h,a\big)$, and $P_1(ha)/P_0(ha)$ is the cumulative ratio.
+
+The attainment remark reads the tree's rewards as $r_t=0$ for $t<H$ and $r_H=R(h_{H+1})$, as the source does, and uses the [unbiasedness and variance theorem](doubly-robust-estimator-is-unbiased.md) through one reduction: $r_H$ is a function of the next state $s_{H+1}=h_{H+1}$, not conditionally independent of it as the theorem assumes. Append a step from $s_{H+1}$ on which $\pi_0=\pi_1$ and every action has reward $R(h_{H+1})$, followed by an absorbing state, with all earlier rewards $0$. The extended trajectory meets the theorem's hypotheses and has the same value, and with the model $\widehat Q^{h+1}$ equal to the tree's $\widehat Q^{h}$ and $\widehat Q^{1}\equiv0$ its doubly robust estimate equals the tree's. So the tree's estimate is unbiased for every fixed model, and with the action values under $\theta_0$ every variance term other than $\mathbb E\big[\rho_{1:t-1}^{2}\,\mathbb V_t[V(s_t)]\big]$ vanishes at $\theta=\theta_0$, the last step's action term included, since there the model error does not depend on the action.
 
 ## Sources
 
