@@ -17,8 +17,8 @@ import Mathlib.NumberTheory.Padics.Complex
 The lemma applies to an algebraic closure with the spectral norm and to `ℚ̄_p` over `ℚ_p`.
 -/
 
-/-- Every automorphism of an algebraic closure `K̄` of a complete ultrametric field `K`, with the
-spectral norm, preserves the norm. -/
+/-- Every automorphism of an algebraic closure `K̄` of a complete nontrivially normed ultrametric
+field `K`, with the spectral norm, preserves the norm. -/
 example {K : Type*} [NontriviallyNormedField K] [IsUltrametricDist K] [CompleteSpace K] :
     letI := spectralNorm.normedField K (AlgebraicClosure K)
     letI := spectralNorm.normedAlgebra K (AlgebraicClosure K)

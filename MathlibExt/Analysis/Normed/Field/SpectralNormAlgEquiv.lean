@@ -11,7 +11,7 @@ module
 public import Mathlib.Analysis.Normed.Unbundled.SpectralNorm
 
 /-!
-# Automorphisms preserve the norm over a complete nontrivially normed ultrametric field
+# Automorphisms of algebraic extensions of complete nontrivially normed ultrametric fields
 
 Let `K` be a complete nontrivially normed field with an ultrametric norm and `L` a normed field that
 is a normed `K`-algebra, algebraic over `K`. By Mathlib's `NormedAlgebra.norm_eq_spectralNorm`
