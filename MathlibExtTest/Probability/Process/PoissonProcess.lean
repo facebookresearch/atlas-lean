@@ -17,7 +17,7 @@ import Mathlib.Probability.Independence.InfinitePi
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory ProbabilityTheory.PoissonProcess
-open scoped NNReal ENNReal
+open scoped NNReal ENNReal ProbabilityTheory
 
 namespace MathlibExtTest.Probability.Process.PoissonProcess
 
@@ -207,5 +207,107 @@ example {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {T : ℕ → Ω
   rw [this]
   congr 1
   ring
+
+/-! ### Thinning with a time-dependent acceptance probability -/
+
+/-- From the start `⊤` nothing is ever kept. -/
+example {Ω : Type*} (p : ℝ → ℝ) (T U : ℕ → Ω → ℝ) (ω : Ω) :
+    firstAccepted p (fun _ ↦ ⊤) T U ω = ⊤ :=
+  top_unique (le_firstAccepted p (fun _ ↦ ⊤) T U ω)
+
+/-- With acceptance probability `0` and positive marks, no proposal is kept. -/
+example {Ω : Type*} (s : Ω → ℝ≥0∞) (T U : ℕ → Ω → ℝ) (ω : Ω) (hU : ∀ j, 0 < U j ω) :
+    firstAccepted (fun _ ↦ 0) s T U ω = ⊤ := by
+  simp [firstAccepted, fun j ↦ not_le.2 (hU j)]
+
+/-- With acceptance probability `1`, marks at most `1` and nonnegative interarrival times, the
+first proposal is kept. -/
+theorem firstAccepted_one {Ω : Type*} (s : ℝ≥0) (T U : ℕ → Ω → ℝ) (ω : Ω)
+    (hT : ∀ i, 0 ≤ T i ω) (hU : ∀ j, U j ω ≤ 1) :
+    firstAccepted (fun _ ↦ 1) (fun _ ↦ (s : ℝ≥0∞)) T U ω = s + ENNReal.ofReal (T 0 ω) := by
+  have h1 : arrivalTime T 1 ω = T 0 ω := by simp [arrivalTime]
+  refine le_antisymm ?_ (le_iInf fun j ↦ ?_)
+  · refine (iInf_le _ 0).trans ?_
+    simp [hU 0, h1]
+  · simp only [hU j, ↓reduceIte]
+    gcongr
+    rw [← h1]
+    exact arrivalTime_mono T ω hT (by omega)
+
+/-- With acceptance probability `1 / 2` and proposals at rate `2`, the first kept point after `0`
+exceeds `x` with probability `e^{-x}`: it is exponential of rate `1`. -/
+example {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {T U : ℕ → Ω → ℝ}
+    (hTm : ∀ i, Measurable (T i)) (hUm : ∀ i, Measurable (U i))
+    (hT : ∀ i, HasLaw (T i) (expMeasure ((2 : ℝ≥0) : ℝ)) P)
+    (hU : ∀ i, pdf.IsUniform (U i) (Set.Icc 0 1) P) (hind : iIndepFun (Sum.elim T U) P)
+    (x : ℝ≥0) :
+    P {ω | (x : ℝ≥0∞) < firstAccepted (fun _ ↦ 1 / 2) (fun _ ↦ ((0 : ℝ≥0) : ℝ≥0∞)) T U ω} =
+      ENNReal.ofReal (Real.exp (-x)) := by
+  rw [measure_lt_firstAccepted (by norm_num) hTm hUm hT hU hind measurable_const
+    (fun _ _ ↦ ⟨by norm_num, by norm_num⟩) (zero_le (a := x))]
+  simp only [intervalIntegral.integral_const, NNReal.coe_zero, sub_zero, smul_eq_mul]
+  congr 2
+  push_cast
+  ring
+
+/-- At `x = s` the survival probability is `1`. -/
+example {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {T U : ℕ → Ω → ℝ} {r : ℝ≥0}
+    (hr : 0 < r) (hTm : ∀ i, Measurable (T i)) (hUm : ∀ i, Measurable (U i))
+    (hT : ∀ i, HasLaw (T i) (expMeasure r) P) (hU : ∀ i, pdf.IsUniform (U i) (Set.Icc 0 1) P)
+    (hind : iIndepFun (Sum.elim T U) P) {p : ℝ → ℝ} (hp : Measurable p)
+    (hp01 : ∀ y, 0 ≤ y → p y ∈ Set.Icc 0 1) (s : ℝ≥0) :
+    P {ω | (s : ℝ≥0∞) < firstAccepted p (fun _ ↦ s) T U ω} = 1 := by
+  rw [measure_lt_firstAccepted hr hTm hUm hT hU hind hp hp01 le_rfl]
+  simp
+
+/-- The conditional version with the trivial σ-algebra and the start `0`. -/
+example {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {T U : ℕ → Ω → ℝ} {r : ℝ≥0}
+    (hr : 0 < r) (hTm : ∀ i, Measurable (T i)) (hUm : ∀ i, Measurable (U i))
+    (hT : ∀ i, HasLaw (T i) (expMeasure r) P) (hU : ∀ i, pdf.IsUniform (U i) (Set.Icc 0 1) P)
+    (hind : iIndepFun (Sum.elim T U) P) {p : ℝ → ℝ} (hp : Measurable p)
+    (hp01 : ∀ y, 0 ≤ y → p y ∈ Set.Icc 0 1) (x : ℝ≥0) :
+    P⟦{ω | (x : ℝ≥0∞) < firstAccepted p (fun _ ↦ 0) T U ω} | ⊥⟧ =ᵐ[P]
+      fun _ ↦ Real.exp (-(r * ∫ y in (0 : ℝ)..x, p y)) := by
+  have := hind.isProbabilityMeasure
+  filter_upwards [condExp_lt_firstAccepted (m := ⊥) hr hTm hUm hT hU hind hp hp01 bot_le
+    (S := fun _ ↦ 0) measurable_const (indep_bot_left _) x] with ω hω
+  simpa using hω
+
+/-! ### Independent exponential interarrival times and uniform marks on a concrete space -/
+
+/-- The laws of the coordinates `inl i` (exponential of rate `2`) and `inr i` (uniform on
+`[0, 1]`). -/
+noncomputable def thinLaw : ℕ ⊕ ℕ → Measure ℝ
+  | Sum.inl _ => expMeasure 2
+  | Sum.inr _ => cond volume (Set.Icc (0 : ℝ) 1)
+
+instance (i : ℕ ⊕ ℕ) : IsProbabilityMeasure (thinLaw i) := by
+  rcases i with i | i
+  · exact isProbabilityMeasure_expMeasure (by norm_num)
+  · exact cond_isProbabilityMeasure_of_finite (by simp [Real.volume_Icc])
+      (by simp [Real.volume_Icc])
+
+/-- **Non-vacuity of the thinning hypotheses**: on the product of the laws `thinLaw`, the
+coordinates `inl i` and `inr i` are measurable, mutually independent, exponential of rate `2`
+and uniform on `[0, 1]`. -/
+theorem thinCoord_hyps :
+    (∀ i, Measurable fun ω : ℕ ⊕ ℕ → ℝ ↦ ω (Sum.inl i)) ∧
+    (∀ i, Measurable fun ω : ℕ ⊕ ℕ → ℝ ↦ ω (Sum.inr i)) ∧
+    (∀ i, HasLaw (fun ω : ℕ ⊕ ℕ → ℝ ↦ ω (Sum.inl i)) (expMeasure ((2 : ℝ≥0) : ℝ))
+      (Measure.infinitePi thinLaw)) ∧
+    (∀ i, pdf.IsUniform (fun ω : ℕ ⊕ ℕ → ℝ ↦ ω (Sum.inr i)) (Set.Icc 0 1)
+      (Measure.infinitePi thinLaw)) ∧
+    iIndepFun (Sum.elim (fun i (ω : ℕ ⊕ ℕ → ℝ) ↦ ω (Sum.inl i))
+      (fun i (ω : ℕ ⊕ ℕ → ℝ) ↦ ω (Sum.inr i))) (Measure.infinitePi thinLaw) := by
+  refine ⟨fun i ↦ measurable_pi_apply _, fun i ↦ measurable_pi_apply _, fun i ↦ ?_, fun i ↦ ?_,
+    ?_⟩
+  · exact ⟨(measurable_pi_apply _).aemeasurable, by
+      simpa [thinLaw] using Measure.infinitePi_map_eval thinLaw (Sum.inl i)⟩
+  · exact ⟨(measurable_pi_apply _).aemeasurable, by
+      simpa [thinLaw] using Measure.infinitePi_map_eval thinLaw (Sum.inr i)⟩
+  · have h := iIndepFun_infinitePi (P := thinLaw) (X := fun _ (x : ℝ) ↦ x) fun _ ↦ measurable_id
+    convert h using 1
+    funext i
+    rcases i with i | i <;> rfl
 
 end MathlibExtTest.Probability.Process.PoissonProcess
