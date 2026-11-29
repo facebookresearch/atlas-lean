@@ -147,14 +147,14 @@ private theorem module_pos {K : Set ℝ} {μ ρ : ℕ}
   have hle := hM _ (hmem j)
   linarith
 
-private theorem mem_layer_div {K : Set ℝ} {μ : ℕ} {ρ x : ℝ}
-    (hK : IsSelfSimilarCompactSet K μ ρ) {v : ℕ} (hx : x ∈ selfSimilarLayer K v) :
-    x / ρ ∈ selfSimilarLayer K (v + μ) := by
+private theorem layer_mem_smul_iff {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
+    (hK : IsSelfSimilarCompactSet K μ ρ) (v : ℕ) (y : ℝ) :
+    ρ * y ∈ selfSimilarLayer K v ↔ y ∈ selfSimilarLayer K (v + μ) := by
   have hρ : ρ ≠ 0 := (zero_lt_one.trans hK.1).ne'
   let e := Homeomorph.mulLeft₀ ρ hρ
   have comm : Function.Commute (Set.preimage e) derivedSet := by
     intro A
-    ext y
+    ext z
     simp only [Set.mem_preimage, mem_derivedSet, ← Filter.comap_principal,
       e.isOpenEmbedding.accPt_comap_iff]
   have he : e '' derivedSet^[μ] K = K := hK.smul_derivedSet_iterate
@@ -165,12 +165,10 @@ private theorem mem_layer_div {K : Set ℝ} {μ : ℕ} {ρ x : ℝ}
     exact comm.iterate_right i K
   have hlayer : e ⁻¹' selfSimilarLayer K v = selfSimilarLayer K (v + μ) := by
     simp only [selfSimilarLayer, Set.preimage_sdiff, shift, Nat.add_right_comm v 1 μ]
-  rw [← hlayer]
-  have hdiv : ρ * (x / ρ) = x := by
-    rw [mul_comm]
-    exact div_mul_cancel₀ _ hρ
-  change ρ * (x / ρ) ∈ selfSimilarLayer K v
-  rwa [hdiv]
+  have hmem : y ∈ e ⁻¹' selfSimilarLayer K v ↔ y ∈ selfSimilarLayer K (v + μ) := by
+    rw [hlayer]
+  rw [Set.mem_preimage] at hmem
+  exact hmem
 
 private theorem mem_layer_div_pow {K : Set ℝ} {μ : ℕ} {ρ x : ℝ}
     (hK : IsSelfSimilarCompactSet K μ ρ) {v : ℕ} (hx : x ∈ selfSimilarLayer K v) (j : ℕ) :
@@ -178,25 +176,25 @@ private theorem mem_layer_div_pow {K : Set ℝ} {μ : ℕ} {ρ x : ℝ}
   induction j with
   | zero => simpa using hx
   | succ j ih =>
-    simpa [pow_succ, ← div_div, Nat.succ_mul, Nat.add_assoc] using mem_layer_div hK ih
+    have hρ : ρ ≠ 0 := (zero_lt_one.trans hK.1).ne'
+    have h1 : x / ρ ^ (j + 1) ∈ selfSimilarLayer K (v + j * μ + μ) := by
+      refine (layer_mem_smul_iff hK (v + j * μ) (x / ρ ^ (j + 1))).mp ?_
+      have e : ρ * (x / ρ ^ (j + 1)) = x / ρ ^ j := by
+        rw [pow_succ]
+        field_simp
+      rw [e]
+      exact ih
+    have hidx : v + (j + 1) * μ = v + j * μ + μ := by rw [Nat.succ_mul]; omega
+    rw [hidx]
+    exact h1
 
-private theorem layer_unique {K : Set ℝ} (hK : IsClosed K) {x : ℝ} {v w : ℕ}
-    (hv : x ∈ selfSimilarLayer K v) (hw : x ∈ selfSimilarLayer K w) : v = w := by
-  have hmono : Monotone (derivedSet : Set ℝ → Set ℝ) := fun _ _ => derivedSet_mono _ _
-  have hanti := hmono.antitone_iterate_of_map_le ((isClosed_iff_derivedSet_subset K).mp hK)
-  exact le_antisymm (le_of_not_gt fun h => hw.2 (hanti h hv.1))
-    (le_of_not_gt fun h => hv.2 (hanti h hw.1))
-
-private theorem layer_index_add {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
-    (hK : IsSelfSimilarCompactSet K μ ρ) {n : ℝ} {p q v w : ℕ}
-    (hv : n / ρ ^ p ∈ selfSimilarLayer K v)
-    (hw : n / ρ ^ q ∈ selfSimilarLayer K w) :
-    v + q * μ = w + p * μ := by
-  have hv' := mem_layer_div_pow hK hv q
-  have hw' := mem_layer_div_pow hK hw p
-  rw [div_div, ← pow_add] at hv' hw'
-  rw [Nat.add_comm q p] at hw'
-  exact layer_unique (isClosed_of_isSelfSimilar hK) hv' hw'
+/-- The natural-number form of the layer-index invariant, from the existing integer form. -/
+private theorem layer_index_nat {K : Set ℝ} {μ ρ : ℕ} (hK : IsQuasiArithmeticalCompactSet K μ ρ)
+    {n p q v w : ℕ} (hv : (n : ℝ) / (ρ : ℝ) ^ p ∈ selfSimilarLayer K v)
+    (hw : (n : ℝ) / (ρ : ℝ) ^ q ∈ selfSimilarLayer K w) : v + q * μ = w + p * μ := by
+  have h := isQuasiArithmeticalCompactSet_layer_index hK hv hw
+  have hz : (v : ℤ) + q * μ = w + p * μ := by linarith
+  exact_mod_cast hz
 
 private theorem layer_shift {K : Set ℝ} (j w : ℕ) :
     selfSimilarLayer (derivedSet^[j] K) w = selfSimilarLayer K (w + j) := by
@@ -324,7 +322,7 @@ private theorem zero_mem_iterate {K : Set ℝ} {μ ρ : ℕ}
     obtain ⟨u₀, hu₀⟩ := exists_layer hK (hmemK _ le_rfl) (hneK _)
     have hkκ : κ 1 ≤ κ 1 + m + k := by omega
     obtain ⟨u₁, hu₁⟩ := exists_layer hK (hmemK _ hkκ) (hneK _)
-    have hcore := layer_index_add hS hu₀ hu₁
+    have hcore := layer_index_nat hK hu₀ hu₁
     rw [add_mul, add_mul] at hcore
     have hle : m ≤ m * μ := Nat.le_mul_of_pos_right _ hμpos
     have hum : m ≤ u₁ := by omega
@@ -432,7 +430,7 @@ private theorem gaugeIndex_eq {K : Set ℝ} {μ ρ : ℕ}
       exact h
     rw [hr0] at hU₀
     rw [hr1] at hUstar
-    have hcore := layer_index_add hS hU₀ hUstar
+    have hcore := layer_index_nat hK hU₀ hUstar
     rw [add_mul] at hcore
     have hle : j ≤ j * μ := Nat.le_mul_of_pos_right _ (module_pos hK)
     have hum : j ≤ Ustar := by omega
@@ -465,7 +463,7 @@ private theorem gaugeIndex_eq {K : Set ℝ} {μ ρ : ℕ}
   have hUmem : (m : ℝ) / (ρ : ℝ) ^ ℓ' ∈ selfSimilarLayer K (uS' + j) := by
     rw [layer_shift j uS'] at hvK'
     exact hvK'
-  have hcore := layer_index_add hS hvK hUmem
+  have hcore := layer_index_nat hK hvK hUmem
   have hgK : stabilityGaugeIndex K μ ρ m = ((ℓ * μ : ℕ) : ℤ) - (uS : ℤ) := rfl
   have hgK' : stabilityGaugeIndex (derivedSet^[j] K) μ ρ m
       = ((ℓ' * μ : ℕ) : ℤ) - (uS' : ℤ) := rfl
@@ -548,7 +546,7 @@ private theorem quasi_transfer {K : Set ℝ} {μ ρ : ℕ}
         apply div_ne_zero _ (pow_ne_zero _ (scalar_ne_zero hK))
         exact_mod_cast hn0
       obtain ⟨U, hU⟩ := exists_layer hK hmem1 hne1
-      have hcore := layer_index_add hS hU₀ hU
+      have hcore := layer_index_nat hK hU₀ hU
       rw [add_mul] at hcore
       have hle : j ≤ j * μ := Nat.le_mul_of_pos_right _ (module_pos hK)
       have hum : j ≤ U := by omega
@@ -563,36 +561,13 @@ private theorem quasi_transfer {K : Set ℝ} {μ ρ : ℕ}
       apply div_ne_zero _ (pow_ne_zero _ (scalar_ne_zero hK))
       exact_mod_cast hn0
     obtain ⟨U₁, hU₁⟩ := exists_layer hK hmemKk hneKk
-    have hcore2 := layer_index_add hS huSmem hU₁
+    have hcore2 := layer_index_nat hK huSmem hU₁
     have hle2 : κ' n * μ ≤ k * μ := by gcongr
     have hum2 : j ≤ U₁ := by omega
     refine ⟨?_, ?_⟩
     · exact (antitone_iterate hS hum2) hU₁.1
     · rw [Set.mem_singleton_iff]
       exact hneKk
-
-private theorem layer_mem_smul_iff {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
-    (hK : IsSelfSimilarCompactSet K μ ρ) (v : ℕ) (y : ℝ) :
-    ρ * y ∈ selfSimilarLayer K v ↔ y ∈ selfSimilarLayer K (v + μ) := by
-  have hρ : ρ ≠ 0 := (zero_lt_one.trans hK.1).ne'
-  let e := Homeomorph.mulLeft₀ ρ hρ
-  have comm : Function.Commute (Set.preimage e) derivedSet := by
-    intro A
-    ext z
-    simp only [Set.mem_preimage, mem_derivedSet, ← Filter.comap_principal,
-      e.isOpenEmbedding.accPt_comap_iff]
-  have he : e '' derivedSet^[μ] K = K := hK.smul_derivedSet_iterate
-  have pre : e ⁻¹' K = derivedSet^[μ] K := by
-    conv_lhs => rw [← he, e.preimage_image]
-  have shift (i : ℕ) : e ⁻¹' derivedSet^[i] K = derivedSet^[i + μ] K := by
-    rw [Function.iterate_add_apply, ← pre]
-    exact comm.iterate_right i K
-  have hlayer : e ⁻¹' selfSimilarLayer K v = selfSimilarLayer K (v + μ) := by
-    simp only [selfSimilarLayer, Set.preimage_sdiff, shift, Nat.add_right_comm v 1 μ]
-  have hmem : y ∈ e ⁻¹' selfSimilarLayer K v ↔ y ∈ selfSimilarLayer K (v + μ) := by
-    rw [hlayer]
-  rw [Set.mem_preimage] at hmem
-  exact hmem
 
 private theorem mem_layer_mul_pow {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
     (hK : IsSelfSimilarCompactSet K μ ρ) {v j : ℕ} {y : ℝ}
