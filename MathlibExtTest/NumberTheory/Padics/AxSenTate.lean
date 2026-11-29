@@ -18,8 +18,9 @@ The image of an element of `E` is fixed; `C_p ^ Gal(ℚ̄_p / ℚ_p) = ℚ_p` fo
 `ℚ̄_p`, first given that `Gal(ℚ̄_p / ℚ_p)` preserves the norm and then with no hypothesis (also
 for the Galois action on `ℂ_p`); the form for a closed subgroup; and `C_p ^ Gal(ℚ̄_p / K) = K` for
 a finite extension `K` of `ℚ_p`. Then the forms with no norm hypothesis over a complete
-nontrivially normed field `K` with an ultrametric norm: for an algebraic closure of `K` with the
-spectral norm (fixed points of `Gal(K̄ / K)` and of a closed subgroup), and for `ℂ_p`.
+nontrivially normed field `K` of characteristic `0` with an ultrametric norm and `‖p‖ < 1` for a
+prime `p`: for an algebraic closure of `K` with the spectral norm (fixed points of `Gal(K̄ / K)` and
+of a closed subgroup), and for `ℂ_p`.
 -/
 
 open UniformSpace
