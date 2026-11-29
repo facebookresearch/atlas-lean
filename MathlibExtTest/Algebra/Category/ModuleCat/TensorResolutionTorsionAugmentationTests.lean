@@ -93,6 +93,7 @@ private lemma multiplication_tmul (x y : U) :
     (TensorProduct.map unlift.toLinearMap unlift.toLinearMap (x ⊗ₜ[R] y))) =
       unlift.symm (unlift x * unlift y)
   rw [TensorProduct.map_tmul, LinearMap.mul'_apply]
+  simp only [LinearEquiv.coe_coe]
 
 private lemma detector_one : (detector.hom oneTensor).down.unop = (1 : ZMod 6) := by
   change (multiplication (oneM ⊗ₜ[R] oneM)).down.unop = 1
