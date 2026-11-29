@@ -46,13 +46,15 @@ consistent annotated trail and a finite clause set. For every rule set, Basic DP
   containing the appended literal, with every other literal false on the retained prefix.
 
 Both learning systems also permit Learn, which inserts an entailed clause mentioning only
-variables of the current clauses or trail, and Forget, which reverses a clause insertion when
-the retained database entails that clause. Either rule can leave the database unchanged when
-the clause is already present. Only the restart-enabled system permits Restart, which clears
-the trail without changing the clauses, even if the trail is already empty. There are no steps
-out of failure. A clause is falsified when every literal has its complement on the trail,
-including vacuously for the empty clause. Entailment means satisfaction by every total Boolean
-assignment satisfying the relevant database.
+variables of the current clauses or trail, and Forget, which goes from the retained database
+with an inserted clause to the retained database when it entails that clause. After Forget,
+Learn may not add the clause back, since Learn also checks variable occurrence. Either rule
+can leave the database unchanged when the clause is already present. Only the restart-enabled
+system permits Restart, which clears the trail without changing the clauses, even if the
+trail is already empty. There are no steps out of failure. A clause is falsified when every
+literal has its complement on the trail, including vacuously for the empty clause. Entailment
+quantifies over all consistent partial assignments that contain a true literal of every clause
+of the relevant database.
 
 Source: Nieuwenhuis, Oliveras, and Tinelli, J. ACM 53(6), 2006, Definitions 2.1, 2.4, 2.5,
 and 2.14. -/
@@ -75,12 +77,13 @@ inductive Step (rules : RuleSet) : State → State → Prop where
       (hnoDecision : ∀ e ∈ trail.entries, e.2 = false) :
       Step rules (.active trail formula) .fail
   /-- **Backjump.** From a conflict, cut the trail at a decision and force a literal on the
-  retained prefix using an entailed clause. The clause set does not change. -/
+  retained prefix using an entailed clause. The new literal's variable must occur in the old
+  trail or current clauses. The clause set does not change. -/
   | backjump {trail kept : Trail} {formula : Finset CNFClause} {conflict reason : CNFClause}
       {decision literal : Nat × Bool} {suffix : List ((Nat × Bool) × Bool)}
       (hsplit : trail.entries = kept.entries ++ (decision, true) :: suffix)
       (hconflict : conflict ∈ formula) (hfalse : trail.Falsifies conflict)
-      (hentails : ∀ v, (∀ c ∈ formula, CNFClause.Satisfies v c) → CNFClause.Satisfies v reason)
+      (hentails : Entails formula reason)
       (hmem : literal ∈ reason) (hrest : kept.Falsifies (reason.filter (· != literal)))
       (hfree : literal.1 ∉ kept.entries.map (fun e ↦ e.1.1))
       (hvar : (∃ c ∈ formula, literal.1 ∈ c.vars) ∨
@@ -92,7 +95,7 @@ inductive Step (rules : RuleSet) : State → State → Prop where
       (henabled : rules ≠ .basic)
       (hvars : ∀ x ∈ clause.vars,
         (∃ c ∈ formula, x ∈ c.vars) ∨ x ∈ trail.entries.map (fun e ↦ e.1.1))
-      (hentails : ∀ v, (∀ c ∈ formula, CNFClause.Satisfies v c) → CNFClause.Satisfies v clause) :
+      (hentails : Entails formula clause) :
       Step rules (.active trail formula) (.active trail (insert clause formula))
   /-- **Forgetting.** In a learning system, step from the retained database with a clause
   inserted to the retained database itself, provided the retained database entails that clause.
@@ -100,7 +103,7 @@ inductive Step (rules : RuleSet) : State → State → Prop where
   rule is a self-loop. -/
   | forget {trail : Trail} {formula : Finset CNFClause} {clause : CNFClause}
       (henabled : rules ≠ .basic)
-      (hentails : ∀ v, (∀ c ∈ formula, CNFClause.Satisfies v c) → CNFClause.Satisfies v clause) :
+      (hentails : Entails formula clause) :
       Step rules (.active trail (insert clause formula)) (.active trail formula)
   /-- **Restart.** In the restart-enabled system, discard the entire trail and keep the
   current clause set. -/
@@ -118,8 +121,7 @@ theorem Step.backtrack {rules : RuleSet} {trail kept : Trail} {formula : Finset 
     (hsplit : trail.entries = kept.entries ++ (decision, true) :: suffix)
     (hlast : ∀ e ∈ suffix, e.2 = false)
     (hconflict : conflict ∈ formula) (hfalse : trail.Falsifies conflict)
-    (hentails : ∀ v, (∀ c ∈ formula, CNFClause.Satisfies v c) →
-      CNFClause.Satisfies v trail.decisionClause)
+    (hentails : Entails formula trail.decisionClause)
     (hfree : decision.1 ∉ kept.entries.map (fun e ↦ e.1.1)) :
     Step rules (.active trail formula)
       (.active (kept.push (decision.1, !decision.2) false hfree) formula) := by

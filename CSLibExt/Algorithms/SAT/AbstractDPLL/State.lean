@@ -16,6 +16,7 @@ public import Mathlib.Data.Finset.Insert
 
 The trail stores annotated literals in chronological order, without permitting opposite
 polarities of the same variable. The clause database is a finite set of CSLib CNF clauses.
+Entailment quantifies over partial assignments with a true literal in every database clause.
 
 ## References
 
@@ -31,6 +32,31 @@ namespace Cslib.Algorithms.SAT.AbstractDPLL
 
 open Cslib.Logic.LegacyPL
 
+/-- **Clause satisfaction by a partial assignment.** A consistent partial assignment `σ`
+assigns `none` to unset variables and `some b` to a variable assigned Boolean value `b`.
+It satisfies a clause if the clause contains a literal `(x, b)` with `σ x = some b`. The
+empty clause is not satisfied; a clause containing both polarities of an unset variable
+is not satisfied by that pair alone. This is the model semantics of §2.1. -/
+def SatisfiesClause (σ : Nat → Option Bool) (clause : CNFClause) : Prop :=
+  ∃ literal ∈ clause, σ literal.1 = some literal.2
+
+/-- **Signed witness of partial satisfaction.** A clause is satisfied precisely when it
+contains a literal whose polarity is assigned to its variable. -/
+theorem satisfiesClause_iff {σ : Nat → Option Bool} {clause : CNFClause} :
+    SatisfiesClause σ clause ↔ ∃ literal ∈ clause, σ literal.1 = some literal.2 := Iff.rfl
+
+/-- **Entailment over partial models.** The database entails a clause if every partial
+assignment satisfying every clause in the database also satisfies that clause. This includes
+assignments that leave variables unset, as in §2.1 and Definitions 2.4 and 2.5. -/
+def Entails (formula : Finset CNFClause) (clause : CNFClause) : Prop :=
+  ∀ σ, (∀ c ∈ formula, SatisfiesClause σ c) → SatisfiesClause σ clause
+
+/-- **Entailment test over partial models.** Every partial model of the database must
+satisfy the indicated clause. -/
+theorem entails_iff {formula : Finset CNFClause} {clause : CNFClause} :
+    Entails formula clause ↔
+      ∀ σ, (∀ c ∈ formula, SatisfiesClause σ c) → SatisfiesClause σ clause := Iff.rfl
+
 /-- **Abstract DPLL rule sets.** Basic DPLL, Basic DPLL with learning and forgetting, or the
 latter system with restarts also enabled. -/
 inductive RuleSet where
@@ -43,7 +69,8 @@ inductive RuleSet where
   deriving DecidableEq
 
 /-- **Abstract DPLL trail.** A sequence of literals `(variable, polarity)` with a decision bit
-for each entry. Any two entries for the same variable must have the same polarity. -/
+for each entry. Raw trails allow repeated entries for a variable if every occurrence has the
+same polarity. In contrast, `Trail.push` requires a variable not yet present. -/
 @[ext]
 structure Trail where
   /-- **Annotated entries.** Entries run oldest first; a true annotation denotes a decision. -/
