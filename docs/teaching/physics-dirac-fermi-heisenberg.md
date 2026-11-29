@@ -4,7 +4,7 @@ This guide maps representative original papers of P. A. M. Dirac, E. Fermi and W
 
 **Attribution and support are separate.** The original papers are listed for attribution only: their full texts were not consulted for this guide, and no historical equation or section numbers are claimed. Each planned page rests on the support source named in its row, read in the cited revision; where a page goes beyond its support, the page labels that part a proposed specialization.
 
-Library revisions: Physlib links point at the revision Atlas pins (`7d983883c51c`); Mathlib links point at the pinned `fc4f59e577fe`.
+Library revisions: the Physlib links use `7d983883c51c`; the Mathlib links use `fc4f59e577fe`.
 
 Status legend:
 
