@@ -18,7 +18,9 @@ complexity zero. At scale zero on a three-point set in dimension two, the coveri
 number is the cardinality and the bound is the Massart root form. At scale two a
 two-point set of empirical diameter at most two has covering number at most one, so
 the complexity is at most two. A constant-function class exercises the value-vector
-adapter, and a direct computation exercises the empirical `L2` distance.
+adapter, and a direct computation exercises the empirical `L2` distance. The empty-sample
+bound, the general-form bound at norm bound two, and the tight-scaling check at scale
+one are covered as well.
 -/
 
 namespace Cslib.MachineLearning.Rademacher
@@ -254,8 +256,9 @@ private lemma twoPoints_ediam_one : Metric.ediam (WithLp.toLp 2 '' twoPoints) �
   rw [hpair, Metric.ediam_pair, edist_dist, hdist, ← ENNReal.ofReal_coe_nnreal]
   exact ENNReal.ofReal_le_ofReal hle
 
-/-- At scale one the two-point set has covering number one: the radius `√2` meets the
-Euclidean distance exactly, so this check fails without the `√n` factor in the radius. -/
+/-- At scale one the two-point set has covering number at most one: the radius `√2`
+meets the Euclidean distance exactly, so this check fails without the `√n` factor in the
+radius. -/
 example : empiricalCoveringNumber 1 twoPoints ≤ 1 := by
   have hle : Metric.coveringNumber ((1 : ℝ≥0) * NNReal.sqrt (↑(2 : ℕ)))
       (WithLp.toLp 2 '' twoPoints) ≤ 1 :=
