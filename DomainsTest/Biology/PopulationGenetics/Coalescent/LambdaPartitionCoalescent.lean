@@ -16,7 +16,8 @@ public import Domains.Biology.PopulationGenetics.Coalescent.LambdaPartitionCoale
 Concrete rates for Kingman's coalescent (`Λ = δ₀`) and the Bolthausen–Sznitman coalescent
 (`Λ` uniform): the exit rates `b.choose 2` and `b - 1`, the rates of the binary and triple
 mergers of two and three singletons, and the four mergers of three singletons. For the branch
-lengths: `I + E = L`, no branch at all for a single gene, and no internal branch for two genes.
+lengths: `I + E = L`, no branch at all for a single gene, no internal branch for two genes, and
+`L = E = 2` for two Bolthausen–Sznitman genes that merge after time `1` and stay at the root.
 For the mutations: the genealogy keeps its law, and a zero mutation rate puts no mutation
 anywhere.
 -/
@@ -118,7 +119,7 @@ example (Λ : Measure I) [IsFiniteMeasure Λ] (ω) : totalLength Λ 1 ω = 0 := 
   rw [ite_eq_right (by omega)]
 
 /-- Two genes have no internal branch: both branches are external until the root. -/
-example (Λ : Measure I) [IsFiniteMeasure Λ] (ω) : internalLength Λ 2 ω = 0 := by
+theorem internalLength_two (Λ : Measure I) [IsFiniteMeasure Λ] (ω) : internalLength Λ 2 ω = 0 := by
   refine tsum_eq_zero_iff.2 fun k => ?_
   split_ifs with h
   · set π := ctmcJumpChain ⊥ ω k
@@ -133,6 +134,56 @@ example (Λ : Measure I) [IsFiniteMeasure Λ] (ω) : internalLength Λ 2 ω = 0 
       exact sum_le_sum_of_subset (insert_subset hB (singleton_subset_iff.2 hB'))
     omega
   · rfl
+
+/-- Steps for two genes that send every partition to the one-block partition, with unit clocks:
+the two singletons merge after time `1`, and the chain then stays at the root. -/
+def rootSteps : ℕ → (SamplePartition 2 → SamplePartition 2) × ℝ :=
+  fun _ => (fun _ => oneBlock 2, 1)
+
+theorem ctmcJumpChain_rootSteps_succ (k : ℕ) :
+    ctmcJumpChain ⊥ rootSteps (k + 1) = oneBlock 2 :=
+  rfl
+
+/-- Bolthausen–Sznitman: two singletons are left at rate `1`, so the first holding time under
+`rootSteps` is `1`. -/
+theorem ctmcHoldingTime_rootSteps_zero :
+    ctmcHoldingTime (rateMatrix volume 2) ⊥ rootSteps 0 = 1 := by
+  have h : rateMatrix volume 2 ⊥ ⊥ = -1 := by
+    rw [rateMatrix_self, Finpartition.card_bot, card_univ, Fintype.card_fin,
+      totalMergerRate_volume (by norm_num)]
+    norm_num
+  simp [ctmcHoldingTime, ctmcJumpChain, rootSteps, h]
+
+/-- Bolthausen–Sznitman, two genes, `rootSteps`: total length `L = 2 · 1 = 2`. -/
+example : totalLength volume 2 rootSteps = 2 := by
+  rw [totalLength, tsum_eq_single 0]
+  · have h0 : #(ctmcJumpChain ⊥ rootSteps 0).parts = 2 := by
+      change #(⊥ : SamplePartition 2).parts = 2
+      rw [Finpartition.card_bot, card_univ, Fintype.card_fin]
+    rw [ite_eq_left (by omega), h0, ctmcHoldingTime_rootSteps_zero]
+    norm_num
+  · intro k hk
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk
+    rw [ctmcJumpChain_rootSteps_succ, ite_eq_right (by simp [oneBlock])]
+
+/-- Bolthausen–Sznitman, two genes, `rootSteps`: both branches are external, so the external
+length is `E = 2` too. -/
+example : externalLength volume 2 rootSteps = 2 := by
+  rw [externalLength, tsum_eq_single 0]
+  · have h0 : #(ctmcJumpChain ⊥ rootSteps 0).parts = 2 := by
+      change #(⊥ : SamplePartition 2).parts = 2
+      rw [Finpartition.card_bot, card_univ, Fintype.card_fin]
+    have h1 : #{B ∈ (ctmcJumpChain ⊥ rootSteps 0).parts | #B = 1} = 2 := by
+      change #{B ∈ (⊥ : SamplePartition 2).parts | #B = 1} = 2
+      decide
+    rw [ite_eq_left (by omega), h1, ctmcHoldingTime_rootSteps_zero]
+    norm_num
+  · intro k hk
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk
+    rw [ctmcJumpChain_rootSteps_succ, ite_eq_right (by simp [oneBlock])]
+
+/-- Bolthausen–Sznitman, two genes, `rootSteps`: no internal length. -/
+example : internalLength volume 2 rootSteps = 0 := internalLength_two volume rootSteps
 
 /-! ### Mutations -/
 

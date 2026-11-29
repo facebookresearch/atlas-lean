@@ -25,7 +25,8 @@ For a finite measure `Λ` on `[0, 1]`, the **Λ-coalescent** of a sample of `n` 
 each particular set of `k ≥ 2` of them merges into one block at rate `λ_{b,k}`
 (`LambdaCoalescent.mergerRate`), and no two mergers happen at once. We encode "`π'` arises from
 `π` by merging one set of blocks" as `IsMultiMerge π π'`: `π` refines `π'` and exactly one block
-of `π'` is not a block of `π`. That block is then the union of the
+of `π'` is not a block of `π`. As consequences, not part of the definition
+(`Finpartition.eq_mergeParts`, `Finpartition.card_mergeParts`), that block is the union of the
 `k = #π.parts + 1 - #π'.parts ≥ 2` merged blocks of `π`, and the other blocks are unchanged.
 `rateMatrix Λ n` is the rate matrix of the chain, and the chain started from the partition
 into singletons is the path process of
@@ -42,10 +43,20 @@ and `S k` its holding time, the total, external and internal branch lengths are
 * `E = ∑_k #{singleton blocks of Y k} * S k` (`externalLength`),
 * `I = ∑_k #{blocks of Y k with at least two genes} * S k` (`internalLength`),
 
-the sums running over the `k` with at least two blocks, so that `L = I + E`. If mutations fall
-on the tree as a Poisson process of rate `μ` per unit branch length, then given the genealogy the
-numbers of mutations on the internal and on the external branches are independent Poisson counts
-with means `μ I` and `μ E` (`mutationKernel`, `mutationMeasure`).
+the sums running over the `k` with at least two blocks, so that `L = I + E`
+(`internalLength_add_externalLength`). The sums are defined for every sequence of steps `ω`. They
+are the branch lengths of a genealogy when the jump chain moves by mergers and stays at its root
+once one block remains, which holds for almost every `ω` under `inputMeasure Λ n`, since the
+jump matrix gives every other move probability zero. For other `ω` the sums still count every
+state with at least two blocks, for instance the states after a path leaves its root again.
+
+Given `ω`, `mutationKernel Λ n μ` draws independent Poisson counts with means
+`μ * (I ω).toNNReal` and `μ * (E ω).toNNReal`, where `ENNReal.toNNReal` sends `∞` to `0`. When
+the lengths are finite, these are the numbers of mutations on the internal and on the external
+branches if mutations fall on the tree as a Poisson process of rate `μ` per unit branch length;
+so `mutationMeasure Λ n μ` is the joint law of the genealogy and its mutation counts when the
+lengths are finite almost surely under `inputMeasure Λ n`. An infinite length, as for `Λ = 0`
+and `n ≥ 2`, receives no mutation, unlike under a Poisson process of positive rate.
 
 ## Main definitions
 
@@ -101,7 +112,8 @@ local notation "Steps" n => ℕ → (SamplePartition n → SamplePartition n) ×
 variable {n : ℕ}
 
 /-- `π'` arises from `π` by merging one set of blocks into one block: `π` refines `π'` and
-exactly one block of `π'` is not a block of `π`. That block is the union of the
+exactly one block of `π'` is not a block of `π`. As consequences, not part of the definition
+(`Finpartition.eq_mergeParts`, `Finpartition.card_mergeParts`), that block is the union of the
 `#π.parts + 1 - #π'.parts ≥ 2` blocks of `π` it contains, and the other blocks of `π'` are blocks
 of `π`. A partition is never a merger of itself. -/
 def IsMultiMerge (π π' : SamplePartition n) : Prop :=
@@ -114,8 +126,8 @@ open scoped Classical in
 partition `π` with `b` blocks, the rate of moving to a partition `π'` obtained by merging one set
 of `k ≥ 2` blocks (`IsMultiMerge π π'`, with `k = b + 1 - #π'.parts`) is Pitman's merger rate
 `λ_{b,k}` (`LambdaCoalescent.mergerRate Λ b k`); every other off-diagonal entry is `0`, and the
-diagonal entry is minus the sum of the off-diagonal entries of its row, which is `-λ_b`
-(`rateMatrix_self`). -/
+diagonal entry is minus the sum of the off-diagonal entries of its row. That this diagonal entry
+is `-λ_b` is a consequence, `rateMatrix_self`. -/
 def rateMatrix (n : ℕ) : Matrix (SamplePartition n) (SamplePartition n) ℝ :=
   Matrix.of fun π π' =>
     if π = π' then
@@ -237,7 +249,10 @@ while it sits at its `k`-th state `Y k` (`ProbabilityTheory.ctmcJumpChain`), for
 tree. The tree ends at its root, when one block remains, so `L = ∑_k #(Y k).parts * S k`, the sum
 over the `k` for which `Y k` has at least two blocks. The value is in `ℝ≥0∞`; a holding time is
 `∞` at a state the chain never leaves, such as every state with at least two blocks when
-`Λ = 0`. -/
+`Λ = 0`. The sum is defined for every `ω`. It is the total branch length of a genealogy for almost
+every `ω` under `inputMeasure Λ n`, for which the jump chain moves by mergers and stays at its
+root once one block remains; for other `ω` it counts every state with at least two blocks, also
+after the path leaves its root again. -/
 def totalLength (n : ℕ) (ω : Steps n) : ℝ≥0∞ :=
   ∑' k, if 2 ≤ #(ctmcJumpChain ⊥ ω k).parts then
     (#(ctmcJumpChain ⊥ ω k).parts : ℝ≥0∞) * ctmcHoldingTime (rateMatrix Λ n) ⊥ ω k else 0
@@ -246,7 +261,8 @@ def totalLength (n : ℕ) (ω : Steps n) : ℝ≥0∞ :=
 Λ-coalescent driven by the steps `ω`. The external branch of gene `i` runs from the leaf `i` to
 the first merger involving `i`; while it lasts, `{i}` is a block of the partition. So, with `Y k`
 and `S k` as in `totalLength`, `E = ∑_k #{B ∈ (Y k).parts | #B = 1} * S k`, the sum over the `k`
-for which `Y k` has at least two blocks. -/
+for which `Y k` has at least two blocks. As for `totalLength`, the sum is defined for every `ω`
+and is a branch length of a genealogy for almost every `ω` under `inputMeasure Λ n`. -/
 def externalLength (n : ℕ) (ω : Steps n) : ℝ≥0∞ :=
   ∑' k, if 2 ≤ #(ctmcJumpChain ⊥ ω k).parts then
     (#{B ∈ (ctmcJumpChain ⊥ ω k).parts | #B = 1} : ℝ≥0∞) *
@@ -256,7 +272,9 @@ def externalLength (n : ℕ) (ω : Steps n) : ℝ≥0∞ :=
 Λ-coalescent driven by the steps `ω`: the total length of the branches that subtend at least two
 genes, the blocks that have already taken part in a merger. With `Y k` and `S k` as in
 `totalLength`, `I = ∑_k #{B ∈ (Y k).parts | 2 ≤ #B} * S k`, the sum over the `k` for which `Y k`
-has at least two blocks, so that `I + E = L` (`internalLength_add_externalLength`). -/
+has at least two blocks. As for `totalLength`, the sum is defined for every `ω` and is a branch
+length of a genealogy for almost every `ω` under `inputMeasure Λ n`. The identity `I + E = L` is
+`internalLength_add_externalLength`. -/
 def internalLength (n : ℕ) (ω : Steps n) : ℝ≥0∞ :=
   ∑' k, if 2 ≤ #(ctmcJumpChain ⊥ ω k).parts then
     (#{B ∈ (ctmcJumpChain ⊥ ω k).parts | 2 ≤ #B} : ℝ≥0∞) *
@@ -304,11 +322,13 @@ theorem measurable_externalLength (n : ℕ) : Measurable (externalLength Λ n) :
 theorem measurable_internalLength (n : ℕ) : Measurable (internalLength Λ n) :=
   measurable_tsum_ite Λ fun π => #{B ∈ π.parts | 2 ≤ #B}
 
-/-- **Poisson mutation on the genealogy.** Given the steps `ω`, and so the genealogy, the numbers
-of mutations on the internal and on the external branches, when mutations fall on the tree as a
-Poisson process of rate `μ` per unit branch length: independent Poisson counts with means
-`μ I(ω)` and `μ E(ω)` (`internalLength`, `externalLength`). The lengths enter through
-`ENNReal.toNNReal`, which sends an infinite length to `0`. -/
+/-- **Poisson counts on the genealogy.** Given the steps `ω`, independent Poisson counts with means
+`μ * (internalLength Λ n ω).toNNReal` and `μ * (externalLength Λ n ω).toNNReal`, where
+`ENNReal.toNNReal` sends an infinite length to `0`. Where both lengths are finite, these are the
+laws of the numbers of mutations on the internal and on the external branches when mutations fall
+on the tree as a Poisson process of rate `μ` per unit branch length. An infinite length, as for
+`Λ = 0` and `n ≥ 2`, gets mean `0` and so no mutation, whereas a Poisson process of positive rate
+would put infinitely many mutations on it. -/
 def mutationKernel (n : ℕ) (μ : ℝ≥0) : Kernel (Steps n) (ℕ × ℕ) :=
   poissonMeasureKernel.comap (fun ω => μ * (internalLength Λ n ω).toNNReal)
       (measurable_const.mul (measurable_internalLength Λ n).ennreal_toNNReal) ×ₖ
@@ -319,10 +339,12 @@ instance (n : ℕ) (μ : ℝ≥0) : IsMarkovKernel (mutationKernel Λ n μ) := b
   unfold mutationKernel
   infer_instance
 
-/-- The joint law of the genealogy and its mutations: the steps `ω` driving the Λ-coalescent of a
-sample of `n` genes (`inputMeasure Λ n`) and, given them, the pair `(M_I, M_E)` of the numbers of
-mutations on the internal and on the external branches, under Poisson mutation of rate `μ` per
-unit branch length (`mutationKernel`). A point is `(ω, (M_I, M_E))`. -/
+/-- The steps `ω` driving the Λ-coalescent of a sample of `n` genes (`inputMeasure Λ n`) together
+with, given them, the pair of Poisson counts of `mutationKernel Λ n μ`; a point is
+`(ω, (M_I, M_E))`. When the internal and external lengths are finite almost surely under
+`inputMeasure Λ n`, it is the joint law of the genealogy and of the numbers `M_I` and `M_E` of
+mutations on its internal and on its external branches, under Poisson mutation of rate `μ` per
+unit branch length. -/
 def mutationMeasure (n : ℕ) (μ : ℝ≥0) : Measure ((Steps n) × (ℕ × ℕ)) :=
   inputMeasure Λ n ⊗ₘ mutationKernel Λ n μ
 
