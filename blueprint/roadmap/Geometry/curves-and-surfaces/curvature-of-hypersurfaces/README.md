@@ -1,6 +1,6 @@
 # Curvature of hypersurfaces
 
-A defining function measures the bending of a regular level locally. On a closed surface in three-space the derivative of the unit normal also has a global meaning: its signed sheets measure degree, while counting all sheets measures absolute curvature.
+A defining function measures the bending of a regular level locally. On a closed surface in three-space, count the sheets of the unit normal map with the signs of their Jacobians to obtain its degree. Counting the same sheets without signs measures absolute curvature instead.
 
 - [Local defining function](is-local-defining-function.md)
 - [A point with a local defining function lies in the set](mem.md)
