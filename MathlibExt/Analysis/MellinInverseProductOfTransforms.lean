@@ -9,9 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.MellinInversePowerOfLinearConvex
-public import Mathlib.MeasureTheory.Constructions.Pi
-public import Mathlib.MeasureTheory.Integral.Pi
-public import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.Integral.Pi
 
 /-!
 # Inverse Mellin transforms of products of transforms of positive measures
@@ -60,12 +58,9 @@ private theorem sigmaFinite_restrict_Ioi {μ : Measure ℝ} {σ : ℝ}
     isFiniteMeasure_withDensity (Integrable.lintegral_lt_top hμ).ne
   have hne : ∀ᵐ t ∂ν, g t ≠ 0 ∧ g t ≠ ⊤ := hpos.mono fun t ht =>
     ⟨ENNReal.ofReal_pos.2 (Real.rpow_pos_of_pos ht _) |>.ne', ENNReal.ofReal_ne_top⟩
-  have heq : (ν.withDensity g).withDensity g⁻¹ = ν := by
-    rw [← withDensity_mul ν hg hg.inv]
-    conv_rhs => rw [← withDensity_one (μ := ν)]
-    refine withDensity_congr_ae (hne.mono fun t ht => ?_)
-    simp [ENNReal.mul_inv_cancel ht.1 ht.2]
-  have htop : ∀ᵐ t ∂(ν.withDensity g), g⁻¹ t ≠ ⊤ :=
+  have heq : (ν.withDensity g).withDensity (fun t => (g t)⁻¹) = ν :=
+    withDensity_inv_same hg (hne.mono fun _ h => h.1) (hne.mono fun _ h => h.2)
+  have htop : ∀ᵐ t ∂(ν.withDensity g), (g t)⁻¹ ≠ ⊤ :=
     (withDensity_absolutelyContinuous ν g).ae_le
       (hne.mono fun t ht => by simpa using ht.1)
   rw [← heq]
@@ -100,7 +95,8 @@ Here the `μ_j` are measures `μ j` on `ℝ` restricted to `Ioi 0`, `μ̂_j(s)` 
 `∫ t in Ioi 0, (t : ℂ) ^ (-s) ∂μ j`, `J(x)` is Mathlib's
 `mellinInv σ (fun s => (∏ j, μ̂_j s) * ((s - a) ^ m)⁻¹) x` and `I(x)` is
 `mellinInv σ (fun s => ((s - a) ^ m)⁻¹) x`. The conjuncts are, in order: absolute convergence (for
-each `x > 0`), the formula (for each `x > 0`), `0 ≤ J(x)` in `ComplexOrder` (so `J(x)` is real),
+each `x > 0`), the integrability of `t ↦ I(x t_1 ⋯ t_r)` for the product measure together with the
+formula (for each `x > 0`), `0 ≤ J(x)` in `ComplexOrder` (so `J(x)` is real),
 and, for `a ≥ 0`, monotonicity and convexity of the real part of `J` on `(0, ∞)`. Oesterlé prints
 the hypothesis as the integrability of `t ↦ t^σ`; the integrability of `t ↦ t^{-σ}` is what
 defines `μ̂_j` on `Re s = σ`.
@@ -113,9 +109,11 @@ theorem mellinInv_prod_transform_inv_sub_pow {r m : ℕ} (hm : 2 ≤ m) {a σ : 
         ((∏ j, ∫ t in Ioi 0, (t : ℂ) ^ (-((σ : ℂ) + y * I)) ∂μ j) *
           (((σ : ℂ) + y * I - a) ^ m)⁻¹))) ∧
       (∀ x : ℝ, 0 < x →
-        mellinInv σ (fun s => (∏ j, ∫ t in Ioi 0, (t : ℂ) ^ (-s) ∂μ j) * ((s - a) ^ m)⁻¹) x =
-          ∫ t, mellinInv σ (fun s => ((s - a) ^ m)⁻¹) (x * ∏ j, t j)
-            ∂Measure.pi (fun j => (μ j).restrict (Ioi 0))) ∧
+        Integrable (fun t => mellinInv σ (fun s => ((s - a) ^ m)⁻¹) (x * ∏ j, t j))
+            (Measure.pi (fun j => (μ j).restrict (Ioi 0))) ∧
+          mellinInv σ (fun s => (∏ j, ∫ t in Ioi 0, (t : ℂ) ^ (-s) ∂μ j) * ((s - a) ^ m)⁻¹) x =
+            ∫ t, mellinInv σ (fun s => ((s - a) ^ m)⁻¹) (x * ∏ j, t j)
+              ∂Measure.pi (fun j => (μ j).restrict (Ioi 0))) ∧
       (∀ x : ℝ, 0 < x →
         0 ≤ mellinInv σ (fun s => (∏ j, ∫ t in Ioi 0, (t : ℂ) ^ (-s) ∂μ j) * ((s - a) ^ m)⁻¹) x) ∧
       (0 ≤ a →
@@ -197,7 +195,8 @@ theorem mellinInv_prod_transform_inv_sub_pow {r m : ℕ} (hm : 2 ≤ m) {a σ : 
     fun x hx => by simpa using (hKint x hx).re
   have hmulpos : ∀ x : ℝ, 0 < x → ∀ t : Fin r → ℝ, (∀ j, 0 < t j) → 0 < x * ∏ j, t j :=
     fun x hx t ht => mul_pos hx (Finset.prod_pos fun j _ => ht j)
-  refine ⟨fun x hx => ?_, fun x hx => hformula x hx, fun x hx => ?_, fun ha0 => ⟨?_, ?_⟩⟩
+  refine ⟨fun x hx => ?_, fun x hx => ⟨hKint x hx, hformula x hx⟩, fun x hx => ?_,
+    fun ha0 => ⟨?_, ?_⟩⟩
   · simp only [hline x]
     exact (hFint x hx).integral_prod_left
   · have him : (J x).im = 0 := by
