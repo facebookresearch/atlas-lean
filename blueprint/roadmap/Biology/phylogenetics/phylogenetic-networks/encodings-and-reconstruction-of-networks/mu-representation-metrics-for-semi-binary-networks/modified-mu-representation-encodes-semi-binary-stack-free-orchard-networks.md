@@ -16,6 +16,10 @@ the cardinality of the multiset symmetric difference (each element counted with 
 
 **Theorem (non-binary failure).** Non-binary stack-free orchard networks are *not* encoded by their modified μ-representation: there exist two non-isomorphic stack-free orchard networks with equal $\mu^\ast$-representations (and equal out-degrees at corresponding nodes), differing only at a tree-node of out-degree $3$.
 
+## Depends on
+
+- [Orchard networks and cherry picking](../../../orchard-phylogenetic-networks/orchard-networks-and-cherry-picking.md)
+
 ## Expansion
 
 Leaves have unit μ-vectors and every internal node's μ-vector is the sum of its children's. In a stack-free network the μ-representation reveals whether $(a,b)$ is a cherry (the vector $\mu(a)+\mu(b)$ is present as the parent) or a reticulated cherry, and the in-degree coordinate of $\mu^\ast$ tells whether $p_b$ has in-degree $2$ (it disappears on reduction) or more (its in-degree drops by one). Each reduction therefore has a unique counterpart acting on the multiset $\mu^\ast(N)$, which commutes with the network reduction. Because $N_1$ is orchard, the same reduction sequence applies step by step to $N_2$ and ends at the same single leaf; since a network is recovered uniquely from its reduced network by reversing one reduction, induction backwards along the sequence gives $N_1\cong N_2$. Without the in-degree coordinate the plain μ-representation fails even for semi-binary stack-free networks, and in the non-binary case a node of out-degree $3$ can have its μ-vector written as two different sums of children's vectors, so reticulated cherries are no longer determined.

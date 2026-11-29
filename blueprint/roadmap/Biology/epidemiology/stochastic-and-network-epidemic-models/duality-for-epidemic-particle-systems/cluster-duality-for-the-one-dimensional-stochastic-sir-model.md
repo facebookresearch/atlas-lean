@@ -33,7 +33,7 @@ $$
 G^\eta(r,n,t) = e^{-2(\gamma+\beta)t}\sum_{0 \le a \le b}\binom{b}{a}2^{-b}\frac{(2\beta t)^b}{b!}\,G^\eta(r-a,n+b,0),
 $$
 
-with an analogous closed formula for $J^\eta$. These give the time decay of susceptible clusters for arbitrary initial states.
+giving the time decay of susceptible clusters for arbitrary initial states (the source's Theorem 5 also derives a closed series for $J^\eta$ by the same dual walk).
 
 ## Expansion
 

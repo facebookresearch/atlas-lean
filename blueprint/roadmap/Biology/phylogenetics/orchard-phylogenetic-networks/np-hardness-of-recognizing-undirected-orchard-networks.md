@@ -1,6 +1,6 @@
 # NP-hardness of recognizing undirected orchard networks
 
-**Definitions.** In a rooted binary phylogenetic network a *cherry* is an ordered pair of leaves $(x,y)$ with a common parent, and a *reticulated cherry* is a pair $(x,y)$ in which the parent $p$ of $x$ is a reticulation and $p$ and $y$ have a common parent. *Reducing* by a cherry deletes $x$; reducing by a reticulated cherry deletes the arc from $y$'s parent to $x$'s parent; degree-$2$ vertices are then suppressed. A network is an *orchard* if some sequence of such reductions brings it down to a single arc (rooted case) or a single vertex (undirected case, with the analogous undirected reductions). Orchards model tree-like evolution with horizontal gene transfer. An *orientation* of an undirected network subdivides one edge, attaches a root there and directs all edges; an *orchard orientation* is an orientation that is a rooted orchard.
+**Definitions.** Rooted binary orchard networks (defined via cherry and reticulated-cherry reductions) are as in [Orchard networks and cherry picking](orchard-networks-and-cherry-picking.md). In an undirected binary phylogenetic network, an ordered pair of leaves $(x,y)$ is *reducible* if (i) $x$ and $y$ have a common neighbour (*cherry*; reducing deletes $x$), (ii) the neighbours of $x$ and $y$ are joined by an edge that is not a cut edge (*2-chain*; reducing deletes that edge), or (iii) $\{x,y\}$ is the network's only edge (reducing deletes $x$); degree-$2$ vertices are then suppressed. An undirected binary network is an *orchard* if some sequence of such reductions leaves a single leaf. Orchards model tree-like evolution with horizontal gene transfer. An *orientation* of an undirected network subdivides one edge, attaches a root there and directs all edges; an *orchard orientation* is an orientation that is a rooted orchard.
 
 **Theorem.**
 
@@ -8,6 +8,10 @@
 2. **Orchard Recognition** (is a given undirected binary network an orchard?) and **Orchard Orientation** (does it have an orchard orientation?) are NP-hard.
 
 By contrast, recognizing whether a *directed* network is an orchard takes polynomial time, since cherries and reticulated cherries can be reduced greedily in any order.
+
+## Depends on
+
+- [Orchard networks and cherry picking](orchard-networks-and-cherry-picking.md)
 
 ## Expansion
 
