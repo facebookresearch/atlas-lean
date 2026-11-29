@@ -64,8 +64,15 @@ example : coefficient ![2, 0, 1]
 
 example : coefficient ![0, 2, 1]
     (TensorPower.insert ℂ (1 : Fin 3) (e 2) (PiTensorProduct.tprod ℂ word2)) = 1 := by
-  rw [TensorPower.insert_tprod, coefficient_tprod]
-  norm_num [word2, e, Fin.prod_univ_succ, Fin.insertNth]
+  have hword :
+      Fin.insertNth (α := fun _ : Fin 3 => V) (1 : Fin 3) (e 2) word2 =
+        ![e 0, e 2, e 1] := by
+    apply Fin.insertNth_eq_iff.mpr
+    refine ⟨rfl, ?_⟩
+    funext j
+    exact Fin.cases rfl (fun k => Fin.cases rfl (fun i : Fin 0 => Fin.elim0 i) k) j
+  rw [TensorPower.insert_tprod, coefficient_tprod, hword]
+  norm_num [e, Fin.prod_univ_succ]
 
 example : coefficient ![0, 1, 2]
     (TensorPower.snocEquiv ℂ V 2 (PiTensorProduct.tprod ℂ word2 ⊗ₜ[ℂ] e 2)) = 1 := by
@@ -78,15 +85,17 @@ private def emptyWord : TensorPower ℂ 0 V :=
 
 example : TensorPower.zeroEquiv ℂ (V ⧸ Top)
     (TensorPower.quotientEquiv Top 0 (Submodule.Quotient.mk emptyWord)) = 1 := by
+  unfold emptyWord
   rw [TensorPower.quotientEquiv_mk_tprod]
-  simp [emptyWord, TensorPower.zeroEquiv, PiTensorProduct.isEmptyEquiv_apply_tprod]
+  simp [TensorPower.zeroEquiv, PiTensorProduct.isEmptyEquiv_apply_tprod]
 
 example : TensorPower.quotientEquiv Top 0 (Submodule.Quotient.mk emptyWord) ≠ 0 := by
   intro h
   have hv : TensorPower.zeroEquiv ℂ (V ⧸ Top)
       (TensorPower.quotientEquiv Top 0 (Submodule.Quotient.mk emptyWord)) = 1 := by
+    unfold emptyWord
     rw [TensorPower.quotientEquiv_mk_tprod]
-    simp [emptyWord, TensorPower.zeroEquiv, PiTensorProduct.isEmptyEquiv_apply_tprod]
+    simp [TensorPower.zeroEquiv, PiTensorProduct.isEmptyEquiv_apply_tprod]
   rw [h, map_zero] at hv
   exact zero_ne_one hv
 
