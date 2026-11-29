@@ -275,14 +275,12 @@ theorem step_eq {S ρ : Type*} [Fintype S]
             some (Real.log (1 / u1) / totalPropensity N k rs x, r,
               N.fire r x)) := rfl
 
-/-- Soundness core: a successful step with `0 < u1 ≤ 1` and `0 < u2 ≤ 1`
-yields a nonnegative waiting time and a reaction with positive propensity.
-(The `u2` bounds are part of the interface, since `u2` is an upper-inclusive
-inverse-CDF draw; soundness only needs selection to have succeeded.) -/
+/-- Soundness core: a successful step with `0 < u1 ≤ 1`
+yields a nonnegative waiting time and a reaction with positive propensity. -/
 theorem step_some_sound {S ρ : Type*} [Fintype S]
     (N : ReactionNetwork S ρ) (k : ρ → ℝ) (hk : ∀ r, 0 ≤ k r)
     (rs : List ρ) (x : S → ℕ) (u1 u2 τ : ℝ) (r : ρ) (x' : S → ℕ)
-    (h1 : 0 < u1) (hu1 : u1 ≤ 1) (_h2a : 0 < u2) (_h2b : u2 ≤ 1)
+    (h1 : 0 < u1) (hu1 : u1 ≤ 1)
     (hstep : step N k rs x u1 u2 = some (τ, r, x')) :
     0 ≤ τ ∧ 0 < N.propensity k r x ∧ x' = N.fire r x := by
   rw [step_eq] at hstep
@@ -317,12 +315,12 @@ theorem step_some_sound {S ρ : Type*} [Fintype S]
       rw [← hτ]
       exact ⟨hdiv, hpos, hx.symm⟩
 
-/-- For nonnegative rates, in-range uniforms with a positive total always
+/-- For nonnegative rates and `0 < u2 ≤ 1`, a positive total always
 step: some waiting time, reaction, and fired state. -/
 theorem step_some_of_pos {S ρ : Type*} [Fintype S]
     (N : ReactionNetwork S ρ) (k : ρ → ℝ) (hk : ∀ r, 0 ≤ k r)
     (rs : List ρ) (x : S → ℕ) (u1 u2 : ℝ)
-    (_h1 : 0 < u1) (_hu1 : u1 ≤ 1) (h2a : 0 < u2) (h2b : u2 ≤ 1)
+    (h2a : 0 < u2) (h2b : u2 ≤ 1)
     (ha0 : 0 < totalPropensity N k rs x) :
     ∃ τ r, step N k rs x u1 u2 = some (τ, r, N.fire r x) := by
   rw [step_eq]
