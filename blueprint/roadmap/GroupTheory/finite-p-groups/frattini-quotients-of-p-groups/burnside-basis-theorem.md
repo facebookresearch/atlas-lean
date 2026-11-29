@@ -8,10 +8,11 @@ The trivial group has $d=0$ and the empty generating tuple.
 
 - [Frattini subgroup](frattini-subgroup.md)
 - [Minimal number of generators of a subgroup](../coclass-and-rank-of-p-groups/min-generators.md)
+- [The Frattini quotient of a finite p-group is elementary abelian](frattini-quotient-elementary-abelian.md)
 
 ## Proof depends on
 
-- [The Frattini quotient of a finite p-group is elementary abelian](frattini-quotient-elementary-abelian.md)
+The remaining prerequisites to separate are described under Expansion.
 
 ## Expansion
 

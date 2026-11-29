@@ -8,6 +8,12 @@ $$
 
 Equality holds if and only if $G\cong(C_2\times C_2)\times C_m$ for some odd positive integer $m$ (so $n=4m$). In particular, $C_2\times C_2$ has order sum $7$, whereas $\psi(C_4)=11$.
 
+For the least-prime bound, write $f(q)=(q^3-q+1)(q+1)/(q^5+1)$. We have $f(2)=7/11$. For $q\ge3$, the elementary inequality $2q^3-q^2-q+2>0$ gives
+
+$$f(q) < \frac{1}{q-1}\le\frac12 < \frac7{11}.$$
+
+Thus equality in the seven-elevenths bound forces the least prime divisor to be $2$, and its equality cases are exactly those of the least-prime theorem at $q=2$.
+
 ## Depends on
 
 - [Sum of element orders](sum-of-element-orders.md)

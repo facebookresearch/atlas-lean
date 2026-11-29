@@ -14,7 +14,7 @@ The prerequisites to separate are described under Expansion.
 
 ## Expansion
 
-Separate the Hall Frattini argument from existence and conjugacy lifting through a normal Cπ subgroup. Do not replace Cπ by mere existence of Hall subgroups.
+Separate the Hall Frattini argument from existence and conjugacy lifting through a normal Cπ subgroup. In a proof using general Schur–Zassenhaus conjugacy, record how its solvability hypothesis is discharged, including the odd-order/Feit–Thompson input. Do not replace Cπ by mere existence of Hall subgroups.
 
 ## Sources
 

@@ -8,7 +8,7 @@ $$
 
 Equivalently, $\sigma(G)\leq\sigma(G/N)$. For each $g\in G$, the order of $g$ is at most $|N|$ times the order of its image in $G/N$; every quotient element has $|N|$ preimages. The endpoints $N=1$ and $N=G$ are included.
 
-This is a **normal quotient** inequality. It does not assert the generally false inequality $\psi(G)\leq [G:H]^2\psi(H)$ for an arbitrary subgroup $H$.
+This is a **normal quotient** inequality. It does not assert the generally false inequality $\psi(G)\leq [G:H]^2\psi(H)$ for an arbitrary subgroup $H$; a counterexample is given in [Section 3 of Baniasad Azad–Khosravi](https://arxiv.org/abs/1905.00815).
 
 ## Depends on
 

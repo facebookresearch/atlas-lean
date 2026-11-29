@@ -1,4 +1,4 @@
-# Hall's characterisation of soluble groups
+# Hall's characterization of soluble groups
 
 Let $G$ be a finite group. If $G$ has a Hall $\pi$-subgroup for every set of primes $\pi$, then $G$ is soluble.
 

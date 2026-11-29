@@ -19,6 +19,7 @@ The denominator in $\sigma(G)$ is $|G|^2$, not $\psi(C_{|G|})$.
 
 - [Normal quotient bound](normal-quotient-bound.md)
 - [Lucchini's cyclic-core bound](cyclic-core-index-bound.md)
+- [Submultiplicativity](direct-product-bound.md)
 
 ## Expansion
 

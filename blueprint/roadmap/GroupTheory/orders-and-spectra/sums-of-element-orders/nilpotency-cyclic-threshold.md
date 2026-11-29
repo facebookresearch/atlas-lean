@@ -17,10 +17,13 @@ then $G$ is nilpotent (its upper central series reaches $G$). The strict inequal
 
 - [Cyclic prime-factorization formula](cyclic-factorization-formula.md)
 - [Normal cyclic Sylow bound](normal-cyclic-sylow-bound.md)
+- [Sharp cyclic-comparison criterion for solvability](solvability-cyclic-threshold.md)
+- [Least-prime bound](least-prime-noncyclic-bound.md)
+- [Hall subgroup existence in soluble groups](../../sylow-and-hall-subgroups/hall-subgroups/hall-subgroups-exist-in-soluble-groups.md)
 
 ## Expansion
 
-Expand the proof of Theorem 1.1 into its largest-prime/Sylow reduction and its finite 2-group cases. The sharp endpoint is a separate classification in the source; it is not assumed as a prerequisite here.
+Expand Theorem 1.1 through its largest-prime/Sylow reduction and its finite 2-group cases. Separate the elementary estimate on the least-prime bound, the cyclic lower estimate in Lemma 1.4(3), the semidirect-product order-sum formula in Lemma 1.4(5), and Lemma 2.3. The proof uses the solvability criterion and Hall subgroup existence to obtain a p-complement. The sharp endpoint is a separate classification in the source, not a prerequisite here.
 
 ## Sources
 

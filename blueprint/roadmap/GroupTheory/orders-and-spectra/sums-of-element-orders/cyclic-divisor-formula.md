@@ -17,7 +17,8 @@ Partition the elements of $C_n$ by their orders: for each divisor $d$ of $n$, ex
 ## Proof depends on
 
 - [Elements of a given order in a finite cyclic group](../counts-of-elements-of-each-order/cyclic-order-count.md)
+- [Lagrange's theorem](../../group-basics/lagrange-theorem.md)
 
 ## Sources
 
-- M. Tărnăuceanu, *Detecting structural properties of finite groups by the sum of element orders*, [arXiv:1904.03340](https://arxiv.org/abs/1904.03340), Lemma 1.2(1),(4), with the cyclic order-counting identity; the displayed divisor sum is its elementary counting form.
+- The order-counting identity is Mathlib's [`IsCyclic.card_orderOf_eq_totient`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/Cyclic.lean#L155 "IsCyclic.card_orderOf_eq_totient"). Summing this count weighted by the element order gives the displayed divisor formula.
