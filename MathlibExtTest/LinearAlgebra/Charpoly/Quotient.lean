@@ -19,7 +19,7 @@ import Mathlib.Tactic.NormNum
 /-!
 # Quotient and scalar-transport characteristic polynomials
 
-Modulo (2), the integral diagonal map (3,5) has polynomial (X-1)². Its
+Modulo (2), the integral diagonal map (2,3) has polynomial X(X-1). Its
 left-multiplication presentation gives the same result. Rational scalar
 transport to ULift ℚ is tested with caller-provided algebra and module
 instances, and a concrete characteristic polynomial.
@@ -33,24 +33,25 @@ namespace MathlibExtTest.QuotientCharpoly
 open MathlibExtTest.QuotientBaseChange
 
 theorem quotient_charpoly :
-    (diagonal.quotientBaseChange I).charpoly = (X - C (1 : Base)) ^ 2 := by
+    (diagonal.quotientBaseChange I).charpoly = X * (X - C (1 : Base)) := by
   rw [LinearMap.charpoly_quotientBaseChange, diagonal_charpoly]
   simp only [Polynomial.map_mul, Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C]
   have h3 : Ideal.Quotient.mk I (3 : ℤ) = 1 := by simpa using residue_odd 1
-  have h5 : Ideal.Quotient.mk I (5 : ℤ) = 1 := by simpa using residue_odd 2
-  rw [h3, h5, pow_two]
+  rw [residue_two, h3]
+  simp
+
 
 example :
     (Algebra.lmul Base Quot
-      (Ideal.Quotient.mk (I.map (algebraMap ℤ S)) ![(3 : ℤ), 5])).charpoly =
-        (X - C (1 : Base)) ^ 2 := by
-  have hm : Algebra.lmul ℤ S ![(3 : ℤ), 5] = diagonal := by
+      (Ideal.Quotient.mk (I.map (algebraMap ℤ S)) ![(2 : ℤ), 3])).charpoly =
+        X * (X - C (1 : Base)) := by
+  have hm : Algebra.lmul ℤ S ![(2 : ℤ), 3] = diagonal := by
     ext x i
     fin_cases i <;>
       simp [Algebra.coe_lmul_eq_mul, diagonal, Matrix.mulVec, dotProduct,
         Fin.sum_univ_two]
   calc
-    _ = (Algebra.lmul ℤ S ![(3 : ℤ), 5]).charpoly.map (Ideal.Quotient.mk I) :=
+    _ = (Algebra.lmul ℤ S ![(2 : ℤ), 3]).charpoly.map (Ideal.Quotient.mk I) :=
       Algebra.charpoly_lmul_quotient_map _ _
     _ = diagonal.charpoly.map (Ideal.Quotient.mk I) := by rw [hm]
     _ = _ := by rw [← LinearMap.charpoly_quotientBaseChange]; exact quotient_charpoly

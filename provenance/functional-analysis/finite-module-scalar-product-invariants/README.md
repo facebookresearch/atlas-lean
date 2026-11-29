@@ -3,8 +3,11 @@
 Nine MathlibExt modules normalize chosen basis columns, clear lattice denominators,
 transport determinant and characteristic polynomial through compatible scalar
 actions and quotients, and compute invariants of dependent products and towers.
-Five Atlas consumers use unequal ranks, empty blocks/products, a concrete quotient
-modulo (2), compatible ULift scalar actions, and scalar 2 and zero column cases.
+Eight Atlas consumers cover unequal ranks, empty blocks/products, nonidentity
+quotients modulo (2) and (3), compatible ULift scalar actions, and column cases.
+They also clear denominators 1/2 and 1/3, distinguish the ℝ→ℂ tower exponent from
+the real dimension, test a noncommutative matrix target, and detect a determinant
+unit whose value is −1 rather than 1.
 
 This contribution requires the finite-filtration characteristic-polynomial module
 and its determinant-filtration provider from the finite-filtration contribution.
