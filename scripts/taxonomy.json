@@ -16422,6 +16422,7 @@
   "MathlibExt/RingTheory/DiscreteValuationRing/FiniteExtensionComplete": {"to": "RingTheory/valuation-rings", "title": "Finite extensions of complete discrete valuation rings"},
   "MathlibExt/RingTheory/DiscreteValuationRing/Hensel": {"to": "RingTheory/valuation-rings", "title": "Henselian rings and Hensel's lemma"},
   "MathlibExt/RingTheory/DiscreteValuationRing/IntegralClosureComplete": {"to": "RingTheory/valuation-rings", "title": "Finite extensions of complete discrete valuation rings"},
+  "MathlibExt/RingTheory/DiscreteValuationRing/LiftEigenvalues": {"to": "RingTheory/valuation-rings", "title": "Lifting eigenvalues over discrete valuation rings"},
   "MathlibExt/RingTheory/DiscreteValuationRing/LenstraDifferentBound": {"to": "NumberTheory/algebraic-number-theory/discriminants-ramification", "title": "Bounds for the different"},
   "MathlibExt/RingTheory/DiscreteValuationRing/MaximalIdealGradedPiece": {"to": "RingTheory/ramification", "title": "Tame ramification and the different"},
   "MathlibExt/RingTheory/DiscreteValuationRing/MaximalIdealGradedPieceMul": {"to": "RingTheory/ramification", "title": "Tame ramification and the different"},
