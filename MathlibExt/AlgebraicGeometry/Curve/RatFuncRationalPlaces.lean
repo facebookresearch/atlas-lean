@@ -21,10 +21,11 @@ Mathlib — https://github.com/leanprover-community/mathlib4
 Copyright (c) the respective Mathlib authors, as recorded in the headers of the
 Mathlib source files.
 Released under the Apache License, Version 2.0.
-The injectivity argument in `card_places_deg_eq_one` is the one of
-`AlgebraicCurve.RationalFunctionField.ofOption_bijective` in
+The classification of the places of degree one,
+`AlgebraicCurve.RationalFunctionField.eq_placeOfPoint_or_eq_placeInfty_of_deg_eq_one`, follows
+`AlgebraicCurve.RationalFunctionField.exists_eq_placeOfPoint` in
 `MathlibExt/AlgebraicGeometry/Curve/RatFuncPlaceClassification.lean`, which carries the same
-notice; that lemma assumes an algebraically closed field, so the argument is repeated here.
+notice, with a degree-one place in place of an algebraically closed field.
 -/
 
 module
@@ -36,8 +37,9 @@ import MathlibExt.AlgebraicGeometry.Curve.RatFuncPlaceInftyDeg
 # The places of degree one of $K(x)$
 
 For a finite field $K$ with $q$ elements, the rational function field $K(x)$ has exactly $q + 1$
-places of degree one (`AlgebraicCurve.RationalFunctionField.card_places_deg_eq_one`). The proof
-shows that they are the zeros of $x - a$ for $a \in K$ and the place at infinity.
+places of degree one (`AlgebraicCurve.RationalFunctionField.ncard_places_deg_eq_one`). Over any
+field, the places of degree one are the zeros of $x - a$ for $a \in K$ and the place at infinity
+(`AlgebraicCurve.RationalFunctionField.eq_placeOfPoint_or_eq_placeInfty_of_deg_eq_one`).
 -/
 
 set_option autoImplicit false
@@ -50,9 +52,17 @@ namespace AlgebraicCurve.RationalFunctionField
 
 variable {K : Type*} [Field K]
 
--- A place of degree one is the zero of some `x - a` or the place at infinity: a finite place
--- `Place.ofHeightOneSpectrum w` with `w = (p)` has degree `natDegree p`, so `p` has a root.
-private theorem eq_placeOfPoint_or_eq_placeInfty_of_deg_eq_one [DecidableEq (RatFunc K)]
+/-- **The places of degree one of $K(x)$.** Over any field $K$, a place of the rational function
+field $K(x)$ of degree one is the zero of $x - a$ for some $a \in K$
+(`AlgebraicCurve.RationalFunctionField.placeOfPoint`) or the place at infinity
+(`AlgebraicCurve.RationalFunctionField.placeInfty`).
+
+The proof: a finite place, at a prime $(p)$ of $K[x]$, has degree `natDegree p`
+(`AlgebraicCurve.RationalFunctionField.deg_ofHeightOneSpectrum`), so $p$ has degree one and a root.
+
+Source: H. Stichtenoth, *Algebraic Function Fields and Codes*, 2nd ed., Graduate Texts in
+Mathematics 254, Springer, 2009, Section 1.2 ("The Rational Function Field"). -/
+theorem eq_placeOfPoint_or_eq_placeInfty_of_deg_eq_one [DecidableEq (RatFunc K)]
     {v : Place K (RatFunc K)} (hv : v.deg = 1) :
     (∃ a : K, v = placeOfPoint K a) ∨ v = placeInfty K := by
   rcases eq_ofHeightOneSpectrum_or_eq_placeInfty v with ⟨w, rfl⟩ | h
@@ -77,17 +87,10 @@ classification nor the correspondence with the points of the projective line.
 This is the standard description of the places of $K(x)$: H. Stichtenoth, *Algebraic Function
 Fields and Codes*, 2nd ed., Graduate Texts in Mathematics 254, Springer, 2009, Section 1.2 ("The
 Rational Function Field"). -/
-theorem card_places_deg_eq_one [Fintype K] :
-    {v : Place K (RatFunc K) | v.deg = 1}.ncard = Fintype.card K + 1 := by
+theorem ncard_places_deg_eq_one [Finite K] :
+    {v : Place K (RatFunc K) | v.deg = 1}.ncard = Nat.card K + 1 := by
   classical
-  -- As in the proof of `ofOption_bijective` (`RatFuncPlaceClassification.lean`), without
-  -- algebraic closedness, which only its surjectivity half uses.
-  have hinj : Function.Injective (ofOption K) := by
-    rintro (_ | a) (_ | b) h
-    · rfl
-    · exact absurd h.symm (placeOfPoint_ne_placeInfty K b)
-    · exact absurd h (placeOfPoint_ne_placeInfty K a)
-    · exact congrArg some (placeOfPoint_injective K h)
+  have := Fintype.ofFinite K
   have hrange : Set.range (ofOption K) = {v | v.deg = 1} := by
     ext v
     refine ⟨?_, fun hv => ?_⟩
@@ -97,6 +100,7 @@ theorem card_places_deg_eq_one [Fintype K] :
     · rcases eq_placeOfPoint_or_eq_placeInfty_of_deg_eq_one hv with ⟨a, rfl⟩ | rfl
       · exact ⟨some a, rfl⟩
       · exact ⟨none, rfl⟩
-  rw [← hrange, Set.ncard_range_of_injective hinj, Nat.card_eq_fintype_card, Fintype.card_option]
+  rw [← hrange, Set.ncard_range_of_injective (ofOption_injective K), Nat.card_eq_fintype_card,
+    Fintype.card_option, Nat.card_eq_fintype_card]
 
 end AlgebraicCurve.RationalFunctionField
