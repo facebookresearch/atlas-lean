@@ -25,7 +25,7 @@ collision check, then the compiled audit of trust and dependency policies, which
 longer than the collision check. Every check runs and every failure is reported, unless
 `ATLAS_CHECK_FAIL_FAST=1`, which CI sets for merge groups: `scripts/check.sh` then stops
 at the first failing check.
-With `ATLAS_TOOL_TESTS=skip`, `scripts/test_scripts.sh` leaves out the nine tool test suites at
+With `ATLAS_TOOL_TESTS=skip`, `scripts/test_scripts.sh` leaves out the tool test suites at
 its end, whose tests read only scripts, workflows and the pins. CI sets it only on a pull request
 whose every changed path is graph data, documentation, a Lean file of the nine libraries or under
 `provenance/` (`scripts/ci_scope.py`); every other run, merge groups and pushes included, runs
@@ -49,6 +49,11 @@ For the regular quality review, which scores a sample of public statements on fa
 tactics, Mathlib conventions and code quality with an LLM judge, see
 [`quality_review/RUBRICS.md`](quality_review/RUBRICS.md) and `scripts/quality_review.py --help`.
 Its tests run in preflight; repository CI never calls the judge.
+
+For deterministic source measures of the same libraries (proof length, inline claims, long
+`simp only` lists, technical-debt options, repeated code, docstrings), against the
+pinned Mathlib and per pull request, see [`QUALITY_METRICS.md`](QUALITY_METRICS.md) and
+`scripts/quality_metrics.py --help`. It runs no Lean and no model; its tests run in preflight.
 
 For the reproducible, opt-in Tau Ceti quality evaluation of maintained Atlas
 libraries, see [`QUALITY_EVAL.md`](QUALITY_EVAL.md). Its deterministic tests run
