@@ -41,6 +41,19 @@ def Line.monotoneReal {n k : ℕ} (f : ℝ × ℝ →o ℝ) (a b : Wire n k) :
     Line monotoneRealSignature n k :=
   ⟨f, Fin.cases a (fun _ => b)⟩
 
+/-- **Decomposition of a binary monotone real line.** Every line of the binary monotone real
+signature consists of a monotone real map and two ordered wires among the inputs and preceding
+gates. The wires are not required to be distinct. -/
+theorem Line.exists_monotoneReal {n k : ℕ} (l : Line monotoneRealSignature n k) :
+    ∃ (f : ℝ × ℝ →o ℝ) (a b : Wire n k), l = Line.monotoneReal f a b := by
+  let w : Fin 2 → Wire n k := l.wires
+  refine ⟨l.op, w 0, w 1, Line.ext rfl ?_⟩
+  change w = Fin.cases (w 0) (fun _ => w 1)
+  funext i
+  refine Fin.cases rfl (fun j => ?_) i
+  rw [Fin.eq_zero j]
+  rfl
+
 /-- **Value of a binary monotone real line.** Given values for the input and preceding gate wires,
 a line with map $f$ and argument wires $a,b$ evaluates to $f$ of the value on $a$ followed by
 that on $b$. -/

@@ -15,14 +15,16 @@ public import Cslib.Computability.Circuit.Boolean.Basic
 # Monotone real circuits
 
 All gates have two real inputs and can compute any coordinatewise nondecreasing real function.
-Boolean inputs enter as $0$ and $1$, and the Boolean output is true at or above the circuit's
-real threshold. This output is monotone in the input bits. Substituting minimum and maximum for
-binary AND and OR gives a circuit of the same size with threshold $1$.
+Boolean inputs enter as $0$ and $1$. Here, a real output is converted to a bit by an inclusive
+threshold: the output is true at or above that threshold. Haken and Cook instead use a
+Boolean-valued final gate. Evaluation is monotone in the input bits. Substituting minimum and
+maximum for binary AND and OR gives a circuit of the same size with threshold $1$.
 
 ## References
 
 * Armin Haken and Stephen A. Cook, *An Exponential Lower Bound for the Size of Monotone Real
-  Circuits*, Journal of Computer and System Sciences 58(2) (1999), 326–335, abstract (p. 326).
+  Circuits*, Journal of Computer and System Sciences 58(2) (1999), 326–335, §2 (author copy)
+  for the binary gates, $0/1$ inputs, and Boolean-valued final gate.
 * Pavel Pudlák, *Lower bounds for resolution and cutting plane proofs and monotone computations*,
   Journal of Symbolic Logic 62(3) (1997), 981–998, abstract (p. 981), for the connection to cutting
   planes. The interpolation construction itself is not formalized here.
@@ -32,19 +34,18 @@ public section
 
 namespace Cslib.Circuits
 
-/-- **Monotone real circuit.** A finite acyclic circuit on $n$ Boolean inputs has arbitrary
-coordinatewise nondecreasing gates $\mathbb R^2 \to \mathbb R$ and one designated output wire.
-A gate may read either input wires or earlier gates, with repetitions allowed. The designated wire
-may itself be an input. With no inputs there is no circuit, because neither a first gate nor an
-output wire can be supplied. Input bits are interpreted as $0$ for false and $1$ for true;
-the Boolean output is true exactly when the designated wire has real value at least the circuit's
-threshold.
-See Haken and Cook, *An Exponential Lower Bound for the Size of Monotone Real Circuits*, p. 326
-(abstract), for the gate model. -/
+/-- **Monotone real circuit.** A finite acyclic circuit with $n$ input wires, one designated
+output wire, and a real threshold. Its gates compute arbitrary coordinatewise nondecreasing maps
+$\mathbb R^2 \to \mathbb R$. Each gate reads two input or earlier gate wires, with repetitions
+allowed. The designated output wire may itself be an input. With no inputs there is no circuit,
+because neither a first gate nor an output wire can be supplied.
+
+For evaluation on Boolean inputs, `MonotoneRealCircuit.apply_eq_true_iff` gives the inclusive
+threshold rule on the $0/1$ encoding. -/
 structure MonotoneRealCircuit (n : ℕ) where
   /-- The circuit of binary monotone real gates with a single designated output. -/
   circuit : Circuit monotoneRealSignature n 1
-  /-- The real threshold, with equality counted as true. -/
+  /-- The real threshold used in Boolean evaluation. -/
   threshold : ℝ
 
 namespace MonotoneRealCircuit
@@ -83,8 +84,9 @@ private theorem trace_mono {n k : ℕ} (p : Program monotoneRealSignature n k)
     intro w
     refine Wire.lastCases ?_ (fun w => ?_) w
     · simp only [Program.trace_gateWire, Program.gateFunction_apply, Program.eval_gate_last]
-      exact (show ℝ × ℝ →o ℝ from line.op).monotone
-        ⟨ih (line.wires (0 : Fin 2)), ih (line.wires (1 : Fin 2))⟩
+      obtain ⟨f, a, b, rfl⟩ := line.exists_monotoneReal
+      rw [Line.eval_monotoneReal, Line.eval_monotoneReal]
+      exact f.monotone ⟨ih a, ih b⟩
     · simpa only [Program.trace_gate_castSucc] using ih w
 
 private theorem bit_mono : Monotone bit := by
