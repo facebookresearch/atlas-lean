@@ -72,23 +72,17 @@ def complexIsoUnital :
     change 𝟙 (chainLevel k A M (j + 1)) ≫
         (ModuleCat.Algebra.Hochschild.chainComplex k A M).d (j + 1) j =
       (complex l r h).d (j + 1) j ≫ 𝟙 (chainLevel k A M j)
-    calc
-      _ = (ModuleCat.Algebra.Hochschild.chainComplex k A M).d (j + 1) j :=
-        Category.id_comp _
-      _ = ModuleCat.Algebra.Hochschild.boundary k A M j :=
-        ModuleCat.Algebra.Hochschild.chainComplex_d k A M j
-      _ = ∑ i : Fin (j + 2), (-1 : ℤ) ^ i.val •
-          ModuleCat.Algebra.Hochschild.face k A M j i :=
-        ModuleCat.Algebra.Hochschild.boundary_eq_sum k A M j
-      _ = ∑ i : Fin (j + 2), (-1 : ℤ) ^ i.val • face l r h j i := by
-        apply Finset.sum_congr rfl
-        intro i _
-        have hf : face l r h j i = ModuleCat.Algebra.Hochschild.face k A M j i := by
-          exact face_eq_unital (k := k) (B := A) (M := M) j i
-        exact congrArg (fun d : chainLevel k A M (j + 1) ⟶ chainLevel k A M j =>
-          (-1 : ℤ) ^ i.val • d) hf.symm
-      _ = (complex l r h).d (j + 1) j := (complex_d (l := l) (r := r) (h := h) j).symm
-      _ = _ := (Category.comp_id ((complex l r h).d (j + 1) j)).symm)
+    have hboundary : ModuleCat.Algebra.Hochschild.boundary k A M j =
+        (complex l r h).d (j + 1) j := by
+      rw [ModuleCat.Algebra.Hochschild.boundary_eq_sum, complex_d (l := l) (r := r) (h := h)]
+      apply Finset.sum_congr rfl
+      intro i _
+      have hf : face l r h j i = ModuleCat.Algebra.Hochschild.face k A M j i :=
+        face_eq_unital (k := k) (B := A) (M := M) j i
+      exact congrArg (fun d : chainLevel k A M (j + 1) ⟶ chainLevel k A M j =>
+        (-1 : ℤ) ^ i.val • d) hf.symm
+    simpa only [Category.id_comp, Category.comp_id] using
+      (ModuleCat.Algebra.Hochschild.chainComplex_d k A M j).trans hboundary)
 
 @[simp]
 theorem complexIsoUnital_hom_f (n : ℕ) :
