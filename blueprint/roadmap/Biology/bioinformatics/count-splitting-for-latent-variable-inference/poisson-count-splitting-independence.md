@@ -20,4 +20,4 @@ Because the test array is independent of the training array, a latent variable e
 
 ## Sources
 
-- A. Neufeld, L. L. Gao, J. Popp, A. Battle, and D. Witten, "Inference after latent variable estimation for single-cell RNA sequencing data", *Biostatistics* 25(1), §4.1, Algorithm 1 and Proposition 1 (count splitting), §4.2 (testing), and §5 (simulations), <https://doi.org/10.1093/biostatistics/kxac047>.
+- A. Neufeld, L. L. Gao, J. Popp, A. Battle, and D. Witten, "Inference after latent variable estimation for single-cell RNA sequencing data", *Biostatistics* 25(1), §4.1, Algorithm 1 and Proposition 1 (count splitting and testing), and §5 (simulations), <https://doi.org/10.1093/biostatistics/kxac047>.
