@@ -20,7 +20,8 @@ and allow arbitrary formulas, including quantified ones, as instances and witnes
 ## References
 
 - Morten Heine B. Sørensen and Paweł Urzyczyn, *Lectures on the Curry-Howard Isomorphism*,
-  May 1998 lecture notes, §12.1, pp. 191–193, especially Definition 12.1.2 (natural deduction).
+  May 1998 lecture notes, §2.2, Definition 2.2.4 and Figure 2.1, pp. 26–27 (finite contexts and
+  propositional rules), and §12.1, pp. 191–193, especially Definition 12.1.2 (quantifier rules).
 -/
 
 public section
@@ -44,8 +45,9 @@ disjuncts to `Γ`. The remaining rules are:
 - Existential elimination derives `C` from `∃p. P` and a derivation of the shifted `C` in the
   shifted context extended by `P`. The shift makes `p` fresh for both the other assumptions and `C`.
 
-Source: Sørensen and Urzyczyn, *Lectures on the Curry-Howard Isomorphism*, §12.1,
-Definition 12.1.2 and the preceding discussion (May 1998 lecture notes, p. 193). -/
+Source: Sørensen and Urzyczyn, *Lectures on the Curry-Howard Isomorphism* (May 1998 lecture notes),
+§2.2, Definition 2.2.4 and Figure 2.1 (pp. 26–27) for finite contexts and propositional rules;
+§12.1, Definition 12.1.2 and the preceding discussion (p. 193) for quantifier rules. -/
 inductive Derives : {n : Nat} → Finset (Formula n) → Formula n → Prop where
   /-- **Assumption.** Derive a formula already in the context. -/
   | ax {n : Nat} {Γ : Finset (Formula n)} {A : Formula n} : A ∈ Γ → Derives Γ A

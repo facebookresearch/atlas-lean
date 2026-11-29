@@ -25,7 +25,7 @@ weakens its images under either quantifier so they do not capture the new variab
   (the matching binding conventions for the arrow–universal fragment).
 -/
 
-public section
+@[expose] public section
 
 namespace Cslib.Logic.QuantifiedPL
 
@@ -83,11 +83,47 @@ def rename {n k : Nat} (ρ : Fin n → Fin k) : Formula n → Formula k
 
 /-- **Renaming a variable.** Relabelling the variable `i` by `ρ` gives the variable `ρ i`. -/
 @[simp] theorem rename_var {n k : Nat} (ρ : Fin n → Fin k) (i : Fin n) :
-    (var i).rename ρ = var (ρ i) := (rfl)
+    (var i).rename ρ = var (ρ i) := rfl
 
-/- Under a quantifier, preserve the bound variable and weaken the substitution images. -/
-private def liftSub {n k : Nat} (σ : Fin n → Formula k) : Fin (n + 1) → Formula (k + 1) :=
+/-- **Renaming falsum.** Relabelling variables leaves falsum unchanged. -/
+@[simp] theorem rename_falsum {n k : Nat} (ρ : Fin n → Fin k) :
+    (⊥ : Formula n).rename ρ = ⊥ := rfl
+
+/-- **Renaming an implication.** Relabel variables on both sides of the implication. -/
+@[simp] theorem rename_imp {n k : Nat} (ρ : Fin n → Fin k) (A B : Formula n) :
+    (A → B).rename ρ = (A.rename ρ → B.rename ρ) := rfl
+
+/-- **Renaming a conjunction.** Relabel variables in both conjuncts. -/
+@[simp] theorem rename_and {n k : Nat} (ρ : Fin n → Fin k) (A B : Formula n) :
+    (A ∧ B).rename ρ = (A.rename ρ ∧ B.rename ρ) := rfl
+
+/-- **Renaming a disjunction.** Relabel variables in both disjuncts. -/
+@[simp] theorem rename_or {n k : Nat} (ρ : Fin n → Fin k) (A B : Formula n) :
+    (A ∨ B).rename ρ = (A.rename ρ ∨ B.rename ρ) := rfl
+
+/-- **Renaming under a universal quantifier.** Relabel the body using the lifted renaming, which
+fixes index zero and maps each older variable `i.succ` to `(ρ i).succ`. -/
+@[simp] theorem rename_all {n k : Nat} (ρ : Fin n → Fin k) (A : Formula (n + 1)) :
+    (all A).rename ρ = all (A.rename (liftRen ρ)) := rfl
+
+/-- **Renaming under an existential quantifier.** Relabel the body using the lifted renaming, which
+fixes index zero and maps each older variable `i.succ` to `(ρ i).succ`. -/
+@[simp] theorem rename_ex {n k : Nat} (ρ : Fin n → Fin k) (A : Formula (n + 1)) :
+    (ex A).rename ρ = ex (A.rename (liftRen ρ)) := rfl
+
+/-- **Lifting a substitution under a binder.** Send index zero to itself and apply the renaming
+`Fin.succ` to `σ i` for each older variable `i.succ`. -/
+def liftSub {n k : Nat} (σ : Fin n → Formula k) : Fin (n + 1) → Formula (k + 1) :=
   Fin.cases (.var 0) (fun i => (σ i).rename Fin.succ)
+
+/-- **Lifted substitution at zero.** The newest variable stays at index zero. -/
+@[simp] theorem liftSub_zero {n k : Nat} (σ : Fin n → Formula k) :
+    liftSub σ 0 = .var 0 := rfl
+
+/-- **Lifted substitution at a successor.** The image of an older variable is renamed by
+`Fin.succ` to avoid capture by the binder. -/
+@[simp] theorem liftSub_succ {n k : Nat} (σ : Fin n → Formula k) (i : Fin n) :
+    liftSub σ i.succ = (σ i).rename Fin.succ := rfl
 
 /-- **Capture-avoiding substitution.** Simultaneously replace each free propositional variable
 `i` by the arbitrary formula `σ i`. Under a quantifier, index zero is preserved and the images of
@@ -104,32 +140,32 @@ def subst {n k : Nat} (σ : Fin n → Formula k) : Formula n → Formula k
 variable {n k : Nat} (σ : Fin n → Formula k)
 
 /-- **Substituting a variable.** Substitution sends the variable `i` to `σ i`. -/
-@[simp] theorem subst_var (i : Fin n) : (var i).subst σ = σ i := (rfl)
+@[simp] theorem subst_var (i : Fin n) : (var i).subst σ = σ i := rfl
 
 /-- **Substituting into falsum.** Substitution leaves falsum unchanged. -/
-@[simp] theorem subst_falsum : (⊥ : Formula n).subst σ = ⊥ := (rfl)
+@[simp] theorem subst_falsum : (⊥ : Formula n).subst σ = ⊥ := rfl
 
 /-- **Substituting into an implication.** Substitute into both sides of the implication. -/
 @[simp] theorem subst_imp (A B : Formula n) :
-    (A → B).subst σ = (A.subst σ → B.subst σ) := (rfl)
+    (A → B).subst σ = (A.subst σ → B.subst σ) := rfl
 
 /-- **Substituting into a conjunction.** Substitute into both conjuncts. -/
 @[simp] theorem subst_and (A B : Formula n) :
-    (A ∧ B).subst σ = (A.subst σ ∧ B.subst σ) := (rfl)
+    (A ∧ B).subst σ = (A.subst σ ∧ B.subst σ) := rfl
 
 /-- **Substituting into a disjunction.** Substitute into both disjuncts. -/
 @[simp] theorem subst_or (A B : Formula n) :
-    (A ∨ B).subst σ = (A.subst σ ∨ B.subst σ) := (rfl)
+    (A ∨ B).subst σ = (A.subst σ ∨ B.subst σ) := rfl
 
 /-- **Substitution under a universal quantifier.** Keep the quantifier, fix its bound variable,
 and rename each older variable's substitution image by `Fin.succ` in the body. -/
 @[simp] theorem subst_all (A : Formula (n + 1)) :
-    (all A).subst σ = all (A.subst (Fin.cases (var 0) (fun i => (σ i).rename Fin.succ))) := (rfl)
+    (all A).subst σ = all (A.subst (liftSub σ)) := rfl
 
 /-- **Substitution under an existential quantifier.** Keep the quantifier, fix its bound variable,
 and rename each older variable's substitution image by `Fin.succ` in the body. -/
 @[simp] theorem subst_ex (A : Formula (n + 1)) :
-    (ex A).subst σ = ex (A.subst (Fin.cases (var 0) (fun i => (σ i).rename Fin.succ))) := (rfl)
+    (ex A).subst σ = ex (A.subst (liftSub σ)) := rfl
 
 /-- **Binder instantiation.** Discharge the newest variable of `A` by replacing index zero with
 `B` by capture-avoiding substitution and decrementing the other free indices by one. `B` may itself
@@ -140,7 +176,7 @@ def instantiate (A : Formula (n + 1)) (B : Formula n) : Formula n :=
 /-- **Instantiation by simultaneous substitution.** The substitution sends index zero to `B`
 and `i.succ` to the variable `i`. -/
 theorem instantiate_eq_subst (A : Formula (n + 1)) (B : Formula n) :
-    A.instantiate B = A.subst (Fin.cases B var) := (rfl)
+    A.instantiate B = A.subst (Fin.cases B var) := rfl
 
 end Formula
 
