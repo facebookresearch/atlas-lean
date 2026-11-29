@@ -1,10 +1,10 @@
 # p-th powers of principal units
 
-Let $K$ be a complete discretely valued field of characteristic $0$ whose residue field has characteristic $p > 0$, $v_K$ its normalized valuation, and $e = v_K(p)$. For a real number $v > 0$ put $U_v = \{u \in \mathcal{O}_K : v_K(u - 1) \ge v\}$, a subgroup of $\mathcal{O}_K^\times$, and $U_v^p = \{u^p : u \in U_v\}$. Then
+Let $B$ be a complete discrete valuation ring with maximal ideal $\mathfrak{m}$, $p$ a prime with $(p) = \mathfrak{m}^e$, and for a real number $v$ let $U_v = \{u \in B^\times : u - 1 \in \mathfrak{m}^{\lceil v \rceil_+}\}$. Then
 
 $$\begin{cases} U_v^p \subseteq U_{pv}, & \text{if } v \le \dfrac{e}{p-1}, \\ U_v^p = U_{v + e}, & \text{if } v > \dfrac{e}{p-1}. \end{cases}$$
 
-For $u = 1 + y$ with $v_K(y) \ge v$, the binomial expansion $(1 + y)^p - 1 = py + \sum_{1 < j < p} \binom{p}{j} y^j + y^p$, whose middle terms have valuation at least $e + 2v_K(y)$, gives $v_K((1 + y)^p - 1) \ge \min(e + v_K(y), p\,v_K(y))$, hence the inclusions $U_v^p \subseteq U_{pv}$ and $U_v^p \subseteq U_{v+e}$ in the two cases, with $v_K((1 + y)^p - 1) = e + v_K(y)$ when $v_K(y) > e/(p-1)$. The reverse inclusion $U_{v+e} \subseteq U_v^p$ in the second case follows by successive approximation, using that $K$ is complete. Fontaine–Ouyang use these facts, which they call well known, in the proof of their Proposition 1.85.
+As background, not proved here: for the ring of integers $B$ of a complete discretely valued field $K$ with normalized valuation $v_K$, the hypothesis says $e = v_K(p)$, and $U_v$ is the group of units $u$ with $v_K(u - 1) \ge v$, the form in which Fontaine–Ouyang use these facts.
 
 ## Sources
 
