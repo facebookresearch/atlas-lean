@@ -1835,7 +1835,7 @@ def intervalPairingOfFilteredMultiplication
             (Y := L.homology m) (Z := L₀.homology (m + 1)) eK)
       have hzComp : (eK ⊗ₘ δG) ≫ p₂ = 0 :=
         (congrArg (fun f : K.homology i ⊗ L.homology m ⟶
-            K.homology i ⊗ L₀.homology (m + 1) => f ≫ p₂) hzTensor).trans (zero_comp p₂)
+            K.homology i ⊗ L₀.homology (m + 1) => f ≫ p₂) hzTensor).trans zero_comp
       have hzScalar : (i.negOnePow : ℤ) • ((eK ⊗ₘ δG) ≫ p₂) = 0 :=
         (congrArg (fun f : K.homology i ⊗ L.homology m ⟶ M₀.homology (i + m + 1) =>
           (i.negOnePow : ℤ) • f) hzComp).trans (smul_zero (i.negOnePow : ℤ))
@@ -1991,7 +1991,7 @@ def intervalPairingOfFilteredMultiplication
             (W := K.homology n) (X := K₀.homology (n + 1)) eL)
       have hzComp : (δF ⊗ₘ eL) ≫ p₁ = 0 :=
         (congrArg (fun f : K.homology n ⊗ L.homology j ⟶
-          K₀.homology (n + 1) ⊗ L.homology j => f ≫ p₁) hzTensor).trans (zero_comp p₁)
+          K₀.homology (n + 1) ⊗ L.homology j => f ≫ p₁) hzTensor).trans zero_comp
       change p ≫ δH = (n.negOnePow : ℤ) • ((eK ⊗ₘ δG) ≫ p₂)
       exact hh.trans ((congrArg (fun f : K.homology n ⊗ L.homology j ⟶
         M₀.homology (n + j + 1) => f + (n.negOnePow : ℤ) • ((eK ⊗ₘ δG) ≫ p₂))
