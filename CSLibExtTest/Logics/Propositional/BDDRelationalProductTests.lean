@@ -73,10 +73,12 @@ example :
     Proposition.evalBool_and, Proposition.evalBool_atom]
   cases h₀ : σ 0 <;> simp [Function.update_of_ne, h₀]
 
--- A client can use the specification with concrete dependency sets and a hand-picked witness.
+-- A client can use the semantics with a hand-picked witness and supply ROBDD certificates
+-- for the separate reducedness and ordering guarantee.
 example :
-    ([1, 2].foldr existsVar (apply (· && ·) (ofProposition (x ∧ p : Proposition Nat))
-      (ofProposition (p ∧ q : Proposition Nat)))).eval (fun i ↦ i == 0) = true := by
+    let r := [1, 2].foldr existsVar (apply (· && ·) (ofProposition (x ∧ p : Proposition Nat))
+      (ofProposition (p ∧ q : Proposition Nat)))
+    r.eval (fun i ↦ i == 0) = true ∧ IsROBDD r := by
   have hf : DependsOn (ofProposition (x ∧ p : Proposition Nat)).eval
       {i : Nat | i ∈ ([0] : List Nat) ∨ i ∈ ([1, 2] : List Nat)} := by
     intro σ τ h
@@ -87,10 +89,10 @@ example :
     intro σ τ h
     simp only [eval_ofProposition, p, q, Proposition.evalBool_and, Proposition.evalBool_atom]
     rw [h 1 (by simp), h 2 (by simp)]
-  have h := relational_product_spec [0] [1, 2] (by simp)
-    (isROBDD_ofProposition (x ∧ p : Proposition Nat)).orderedFrom
-    (isROBDD_ofProposition (p ∧ q : Proposition Nat)).orderedFrom hf hg
-  refine (h.1 _).mpr ⟨fun _ ↦ true, ?_, ?_, ?_⟩
+  have htf := isROBDD_ofProposition (x ∧ p : Proposition Nat)
+  have htg := isROBDD_ofProposition (p ∧ q : Proposition Nat)
+  have h := relational_product_spec [0] [1, 2] (by simp) htf.orderedFrom htg.orderedFrom hf hg
+  refine ⟨(h.1 _).mpr ⟨fun _ ↦ true, ?_, ?_, ?_⟩, (h.2 htf htg).1⟩
   · simp
   · simp [eval_ofProposition, x, p]
   · simp [eval_ofProposition, p, q]
