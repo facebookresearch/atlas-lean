@@ -80,7 +80,7 @@ local instance : ∀ k : I, Mono (e k) := fun k => by
   dsimp only [e]
   infer_instance
 
-local instance : ∀ k : I, Epi (e k) := fun k => by
+local instance : ∀ k : I, @Epi Type _ (A k) (F.obj k) (e k) := fun k => by
   dsimp only [e]
   infer_instance
 
