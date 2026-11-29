@@ -63,7 +63,7 @@ def SyGuSInstance.SatisfiedIn {L : Language.{u, v}} {k m : ℕ}
   ∀ x : Fin m → M, I.φ.Realize x
 
 /-- `e` solves `I`: it lies in the grammar and `φ[f/e]` (read as in
-`SatisfiedIn`) holds in every `Type (max u v)` model of `T`. -/
+`SatisfiedIn`) holds in every nonempty `Type (max u v)` model of `T`. -/
 def SyGuSInstance.IsSolution {L : Language.{u, v}} {k m : ℕ}
     (I : SyGuSInstance L k m) (e : L.Term (Fin k)) : Prop :=
   e ∈ I.G ∧ ∀ (M : Type (max u v)) [L.Structure M] [Nonempty M], M ⊨ I.T → I.SatisfiedIn M e
