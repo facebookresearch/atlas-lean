@@ -127,8 +127,8 @@ theorem RatProperlyEquivalent.symm {f g : ℚ × ℚ × ℚ} (h : RatProperlyEqu
   · linear_combination (-(c * (p * s - q * r)) - c) * hd
 
 /-- Every rational value represented by $g$ is represented by $f$, for forms $f$ and $g$ properly
-equivalent over $\mathbb{Q}$; by symmetry (`RatProperlyEquivalent.symm`) the two forms take the same
-values at rational points. -/
+equivalent over $\mathbb{Q}$. This lemma proves only the inclusion from $g$ to $f$; applying it
+again to `RatProperlyEquivalent.symm h` gives equality of the value sets. -/
 theorem RatProperlyEquivalent.exists_ratEval_eq {f g : ℚ × ℚ × ℚ}
     (h : RatProperlyEquivalent f g) {x y : ℚ} : ∃ x' y' : ℚ, ratEval f x' y' = ratEval g x y := by
   obtain ⟨p, q, r, s, -, rfl⟩ := h
