@@ -9,9 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Causality.CausalIdentification
+public import Mathlib.Order.Filter.Extr
 public import Mathlib.Probability.Independence.Conditional
 import MathlibExt.MeasureTheory.Function.ConditionalExpectation.BestPredictor
-import Mathlib.Probability.Independence.Integration
+import MathlibExt.Probability.Causality.MissingData.MARBridge
 
 /-!
 # Robinson decomposition and the population R-loss
@@ -59,17 +60,12 @@ private lemma condExp_indicator_factor [IsFiniteMeasure μ] [StandardBorelSpace 
     (hind : CondIndepFun m hm (T.indicator (1 : Ω → ℝ)) f μ) :
     μ[T.indicator f | m] =ᵐ[μ] μ[T.indicator 1 | m] * μ[f | m] := by
   have hW : Measurable (T.indicator (1 : Ω → ℝ)) := measurable_const.indicator hT
-  have hind' := ae_of_ae_trim hm
-    ((condIndepFun_iff_map_prod_eq_prod_map_map hW hf).mp hind)
   have hWi : Integrable (T.indicator (1 : Ω → ℝ)) μ := (integrable_const 1).indicator hT
-  filter_upwards [hind', condExp_ae_eq_integral_condExpKernel hm (hfi.indicator hT),
-    condExp_ae_eq_integral_condExpKernel hm hWi,
-    condExp_ae_eq_integral_condExpKernel hm hfi] with ω hprod hTf hWω hfω
-  rw [Kernel.map_apply _ (hW.prodMk hf), Kernel.prod_apply, Kernel.map_apply _ hW,
-    Kernel.map_apply _ hf] at hprod
-  have hi := (indepFun_iff_map_prod_eq_prod_map_map hW.aemeasurable hf.aemeasurable).mpr hprod
-  rw [Pi.mul_apply, hTf, hWω, hfω, indicator_mul]
-  exact hi.integral_fun_mul_eq_mul_integral hW.aestronglyMeasurable hf.aestronglyMeasurable
+  have hprod : Integrable (T.indicator (1 : Ω → ℝ) * f) μ := by
+    rw [← indicator_mul]
+    exact hfi.indicator hT
+  rw [indicator_mul T f]
+  exact MissingData.condExp_mul_of_condIndepFun hm hW hf hind hWi hfi hprod
 
 private lemma measurableSet_join_cases {T s : Set Ω}
     (hs : MeasurableSet[m ⊔ generateFrom {T}] s) :
@@ -252,14 +248,18 @@ outcomes is conditionally independent of treatment given the covariate σ-algebr
 * `E[Y | m] = E[Y₀ | m] + p τ*` and `Y - E[Y | m] = (1_T - p) τ* + ε` almost surely,
   where `ε = Y - {E[Y₀ | m] + 1_T τ*}` almost surely and `E[ε | m,T] = 0` almost surely;
 * the excess R-loss of any square-integrable `m`-measurable candidate `τ` is
-  `E[((1_T - p)(τ - τ*))²]`, hence nonnegative (no overlap needed);
-* if `η ≤ p ≤ 1 - η` almost surely for `η > 0`, then `τ* ∈ L²` and it uniquely minimizes the
-  R-loss up to almost-sure equality, with the two-sided comparison of regret and mean square
-  error using `(1 - η)⁻²` and `η⁻²`.
+  `E[((1_T - p)(τ - τ*))²]`, hence nonnegative (no overlap needed). `IsMinOn` records the
+  loss comparison to every candidate; `τ*` itself belongs to the candidate class if and
+  only if it is square-integrable;
+* if `η ≤ p ≤ 1 - η` almost surely for `η > 0`, then `τ*` belongs to the candidate class and
+  uniquely minimizes the R-loss up to almost-sure equality, with the two-sided comparison of
+  regret and mean square error using `(1 - η)⁻²` and `η⁻²`.
 
-Without overlap, `τ*` is an admissible minimizer in the `L²` class whenever it is itself in
-`L²` (e.g. if both potential outcomes are square-integrable); observed `Y ∈ L²` need not imply
-this without overlap. No sample or fitted nuisance functions enter this population result.
+Without overlap, `τ*` is an admissible minimizer whenever it is itself square-integrable
+(e.g. if both potential outcomes are square-integrable). Observed `Y ∈ L²` alone cannot
+ensure this: take nobody treated, `Y₀ = 0`, and `Y₁` an `m`-measurable integrable variable
+with infinite second moment. Then `Y = 0` but the CATE is `Y₁` almost surely. No sample or
+fitted nuisance functions enter this population result.
 
 Source: X. Nie and S. Wager, *Quasi-oracle estimation of heterogeneous treatment effects*,
 Biometrika **108** (2021), 299–319. <https://doi.org/10.1093/biomet/asaa076> -/
@@ -279,8 +279,9 @@ theorem robinson_decomposition_and_r_loss [IsProbabilityMeasure μ] [StandardBor
     μ[ε | mT] =ᵐ[μ] 0 ∧
     (∀ τ : Ω → ℝ, StronglyMeasurable[m] τ → MemLp τ 2 μ →
       rLoss μ m T Y τ - rLoss μ m T Y τstar =
-        (∫ ω, ((W ω - p ω) * (τ ω - τstar ω)) ^ 2 ∂μ) ∧
-      rLoss μ m T Y τstar ≤ rLoss μ m T Y τ) ∧
+        (∫ ω, ((W ω - p ω) * (τ ω - τstar ω)) ^ 2 ∂μ)) ∧
+    IsMinOn (rLoss μ m T Y) {τ | StronglyMeasurable[m] τ ∧ MemLp τ 2 μ} τstar ∧
+    (τstar ∈ {τ | StronglyMeasurable[m] τ ∧ MemLp τ 2 μ} ↔ MemLp τstar 2 μ) ∧
     ∀ η : ℝ, 0 < η → (∀ᵐ ω ∂μ, η ≤ p ω ∧ p ω ≤ 1 - η) →
       MemLp τstar 2 μ ∧
       ∀ τ : Ω → ℝ, StronglyMeasurable[m] τ → MemLp τ 2 μ →
@@ -362,8 +363,11 @@ theorem robinson_decomposition_and_r_loss [IsProbabilityMeasure μ] [StandardBor
       ring
     rw [hloss, hbase, hdiff] at heq
     linarith
-  refine ⟨hmean, hdecomp, hε, fun τ ht hti => ⟨hregret τ ht hti, ?_⟩, ?_⟩
-  · have hnn : 0 ≤ ∫ ω, ((W ω - p ω) * (τ ω - τstar ω)) ^ 2 ∂μ :=
+  have hmτ : StronglyMeasurable[m] τstar := stronglyMeasurable_condExp
+  refine ⟨hmean, hdecomp, hε, hregret, isMinOn_iff.mpr ?_,
+    ⟨fun h => h.2, fun h => ⟨hmτ, h⟩⟩, ?_⟩
+  · intro τ ⟨ht, hti⟩
+    have hnn : 0 ≤ ∫ ω, ((W ω - p ω) * (τ ω - τstar ω)) ^ 2 ∂μ :=
       integral_nonneg fun _ => sq_nonneg _
     linarith [hregret τ ht hti]
   · intro η hη hov
@@ -376,7 +380,6 @@ theorem robinson_decomposition_and_r_loss [IsProbabilityMeasure μ] [StandardBor
         simpa [W, h, abs_of_nonneg hp] using hle
       · simpa [W, h, abs_of_nonneg (hη.le.trans hv.1)] using hv.1
     have hτi : MemLp τstar 2 μ := by
-      have hmτ : StronglyMeasurable[m] τstar := stronglyMeasurable_condExp
       refine (hwτstar.norm.const_mul η⁻¹).mono' (hmτ.mono hm).aestronglyMeasurable ?_
       filter_upwards [hres] with ω hw
       simp only [Pi.mul_apply, Pi.sub_apply, norm_mul]

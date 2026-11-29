@@ -21,7 +21,8 @@ nuisances and a nonzero penalty, and check which observations each fit sees.
 
 open MeasureTheory ProbabilityTheory Set
 open MathlibExt.Probability.Causality
-open MathlibExt.Probability.Causality.AugmentedIPW.CrossFitting (trainFold mem_trainFold)
+open MathlibExt.Probability.Causality.AugmentedIPW.CrossFitting
+  (crossFitEstimator trainData trainFold mem_trainFold)
 open scoped ENNReal
 
 namespace MathlibExtTest.Probability.Causality.Robinson
@@ -70,8 +71,9 @@ example : rLoss coin ⊥ treated Y (fun _ => 2) < rLoss coin ⊥ treated Y (fun 
   have hτ : coin[(fun _ : Bool => (3 : ℝ)) - (fun _ => 1) | ⊥] = fun _ => 2 := by
     rw [condExp_bot, coinIntegral]
     norm_num
-  have hmin := (h.2.2.2.1 (fun _ => 0) stronglyMeasurable_const (memLp_const 0)).2
-  have huniq := ((h.2.2.2.2 (1 / 4) (by norm_num) hOv).2
+  obtain ⟨_, _, _, _, hcompare, _, hoverlap⟩ := h
+  have hmin := isMinOn_iff.mp hcompare (fun _ => 0) ⟨stronglyMeasurable_const, memLp_const 0⟩
+  have huniq := ((hoverlap (1 / 4) (by norm_num) hOv).2
     (fun _ => 0) stronglyMeasurable_const (memLp_const 0)).1
   change rLoss coin ⊥ treated Y coin[(fun _ : Bool => (3 : ℝ)) - (fun _ => 1) | ⊥] ≤
     rLoss coin ⊥ treated Y (fun _ => 0) at hmin
@@ -107,7 +109,7 @@ example : rLearnerObjective sample fold 2
     (fun k _ _ => if k = 0 then 2 else 3)
     (fun k _ _ => if k = 0 then 1 / 2 else 1 / 2)
     (fun _ => 3) (fun _ => 2) () = 5 := by
-  norm_num [rLearnerObjective, sample, fold, Finset.sum_range_succ]
+  norm_num [rLearnerObjective, crossFitEstimator, sample, fold, Finset.sum_range_succ]
 
 -- The fitted nuisance really can inspect the other unit's outcome, but not its own.
 private def other (k : Fin 2) : trainFold fold 2 k :=
@@ -116,7 +118,33 @@ private def other (k : Fin 2) : trainFold fold 2 k :=
 example : rLearnerObjective sample fold 2
     (fun k data _ => (data (other k)).2.1)
     (fun _ _ _ => 1 / 2) (fun _ => 0) (fun _ => 2) () = 4 := by
-  norm_num [rLearnerObjective, sample, fold, other, Finset.sum_range_succ,
-    MathlibExt.Probability.Causality.AugmentedIPW.CrossFitting.trainData]
+  norm_num [rLearnerObjective, crossFitEstimator, sample, fold, other, Finset.sum_range_succ,
+    trainData]
+
+-- At `n = 0` the objective is just the penalty. On constants 0 and 1 with penalty `τ ()`,
+-- only the constant 0 minimizes. A point with a lower penalty outside the class is excluded.
+private def candidates : Set (Unit → ℝ) := {τ | τ () = 0 ∨ τ () = 1}
+
+example : (fun _ : Unit => (0 : ℝ)) ∈
+      rLearnerMinimizers sample fold 0 (fun _ _ _ => 0) (fun _ _ _ => 0)
+        (fun τ => τ ()) candidates () ∧
+    (fun _ : Unit => (1 : ℝ)) ∉
+      rLearnerMinimizers sample fold 0 (fun _ _ _ => 0) (fun _ _ _ => 0)
+        (fun τ => τ ()) candidates () ∧
+    (fun _ : Unit => (-1 : ℝ)) ∉
+      rLearnerMinimizers sample fold 0 (fun _ _ _ => 0) (fun _ _ _ => 0)
+        (fun τ => τ ()) candidates () := by
+  simp only [rLearnerMinimizers, candidates, Set.mem_ofPred_eq, isMinOn_iff, rLearnerObjective,
+    crossFitEstimator, Nat.cast_zero, inv_zero, zero_mul, zero_add]
+  refine ⟨⟨by norm_num, ?_⟩, ?_, ?_⟩
+  · intro τ h
+    rcases h with h | h
+    · rw [h]
+    · rw [h]; norm_num
+  · intro h
+    have := h.2 (fun _ => 0) (Or.inl rfl)
+    norm_num at this
+  · intro h
+    rcases h.1 with h | h <;> norm_num at h
 
 end MathlibExtTest.Probability.Causality.Robinson
