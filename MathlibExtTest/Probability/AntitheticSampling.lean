@@ -11,7 +11,7 @@ module
 import Mathlib.Probability.Distributions.Bernoulli
 import MathlibExt.Probability.AntitheticSampling
 
-/-! # Antithetic variance on two evaluations -/
+/-! # Antithetic variance at equal evaluation counts -/
 
 noncomputable section
 
@@ -38,6 +38,21 @@ private lemma var_independent : Var[fun p : Bool × Bool ↦ (bit p.1 + bit p.2)
     1 / 8 := by
   rw [variance_eq_sub MemLp.of_discrete, integral_two_coins, integral_two_coins]
   norm_num [Pi.pow_apply, bit]
+
+private def meanFourBits (p : (Bool × Bool) × (Bool × Bool)) : ℝ :=
+  (bit p.1.1 + bit p.1.2 + bit p.2.1 + bit p.2.2) / 4
+
+-- Enumerate all 16 outcomes by integrating over two independent two-bit blocks.
+private lemma var_four_independent :
+    Var[meanFourBits; (coin.prod coin).prod (coin.prod coin)] = 1 / 16 := by
+  let μ := coin.prod coin
+  have split (g : (Bool × Bool) × (Bool × Bool) → ℝ) :
+      (μ.prod μ)[g] = μ[fun p ↦ μ[fun q ↦ g (p, q)]] := by
+    have hg : MemLp g 2 (μ.prod μ) := .of_discrete
+    exact integral_prod g (hg.integrable one_le_two)
+  rw [variance_eq_sub MemLp.of_discrete, split, split]
+  simp only [μ, integral_two_coins, Pi.pow_apply]
+  norm_num [meanFourBits, bit]
 
 private lemma var_bit : Var[bit; coin] = 1 / 4 := by
   rw [variance_eq_sub MemLp.of_discrete]
@@ -104,6 +119,20 @@ example :
   have hbit : MemLp bit 2 coin := .of_discrete
   have h := variance_antithetic_sampling.1 hbit (.refl hbit.aemeasurable) (by decide : 0 < 1)
   rw [h.1, covariance_self hbit.aemeasurable, var_bit]
+  norm_num
+
+-- Two pairs, each repeating its bit, average to the mean of two independent bits.
+-- Four unpaired evaluations instead average four independent bits. Check both
+-- public formulas against those separately enumerated product-law variances.
+example :
+    Var[Stratification.plainMean (fun b ↦ (bit b + bit b) / 2) 2;
+      Measure.pi (fun _ : Fin 2 ↦ coin)] =
+      Var[fun p : Bool × Bool ↦ (bit p.1 + bit p.2) / 2; coin.prod coin] ∧
+    Var[Stratification.plainMean bit 4; Measure.pi (fun _ : Fin 4 ↦ coin)] =
+      Var[meanFourBits; (coin.prod coin).prod (coin.prod coin)] := by
+  have hbit : MemLp bit 2 coin := .of_discrete
+  have h := variance_antithetic_sampling.1 hbit (.refl hbit.aemeasurable) (by decide : 0 < 2)
+  rw [h.1, h.2.1, covariance_self hbit.aemeasurable, var_bit, var_independent, var_four_independent]
   norm_num
 
 -- Client: the second clause also handles a nonincreasing integrand.
