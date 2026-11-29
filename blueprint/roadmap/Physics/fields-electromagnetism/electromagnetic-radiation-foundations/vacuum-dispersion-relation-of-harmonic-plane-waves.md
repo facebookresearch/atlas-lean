@@ -12,10 +12,11 @@ The names radio, microwave, infrared, visible light and so on are conventional b
 
 ## Depends on
 
-None.
+- [Maxwell's equations in a homogeneous linear medium](../../waves-and-acoustics/rectangular-waveguides/maxwell-equations-in-a-homogeneous-linear-medium.md)
 
 ## Proof depends on
 
+- [Maxwell's equations in a homogeneous linear medium](../../waves-and-acoustics/rectangular-waveguides/maxwell-equations-in-a-homogeneous-linear-medium.md)
 - [Source-free fields in a homogeneous medium obey the wave or telegraph equation](wave-and-telegraph-equations-in-a-homogeneous-medium.md)
 
 ## Expansion

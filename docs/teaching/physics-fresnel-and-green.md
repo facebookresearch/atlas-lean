@@ -8,7 +8,7 @@ Two pre-1900 results that this graph states as precise tasks: the bright spot on
 
 1. [Fresnel diffraction field of a planar screen](../../blueprint/roadmap/Physics/waves-and-acoustics/fresnel-diffraction/fresnel-diffraction-field-of-a-planar-screen.md) fixes the model: a scalar field, Kirchhoff's boundary values, the paraxial kernel, and illumination by a coherent collimated beam of Gaussian profile. Its width is sent to infinity to obtain plane-wave results, so that integrals over unbounded screens have a meaning.
 2. [Babinet complementarity and the on-axis field of a circular aperture](../../blueprint/roadmap/Physics/waves-and-acoustics/fresnel-diffraction/babinet-complementarity-and-the-circular-aperture.md): complementary screens add up to the free beam, and the on-axis intensity of a circular aperture is $4\sin^2(\pi N/2)$ in terms of the Fresnel number $N$.
-3. [The Poisson–Arago spot behind an opaque disk](../../blueprint/roadmap/Physics/waves-and-acoustics/fresnel-diffraction/poisson-arago-spot-behind-an-opaque-disk.md): on the axis the shadow of a disk is as bright as the unobstructed beam; for a Gaussian beam the ratio is exactly $e^{-2\varepsilon a^2}$.
+3. [The Poisson–Arago spot behind an opaque disk](../../blueprint/roadmap/Physics/waves-and-acoustics/fresnel-diffraction/poisson-arago-spot-behind-an-opaque-disk.md): In the special case of plane-wave illumination, the on-axis spot behind the disk is as bright as the unobstructed beam. For a Gaussian beam the corresponding intensity ratio is $e^{-2\varepsilon a^2}$.
 
 **Green's reciprocity**, in [electrostatics](../../blueprint/roadmap/Physics/fields-electromagnetism/electrostatics/README.md):
 
@@ -18,12 +18,12 @@ Two pre-1900 results that this graph states as precise tasks: the bright spot on
 
 ## Limits
 
-- The spot theorem is a statement about the paraxial scalar model on the axis, at one wavelength, with perfectly coherent collimated light. It says nothing about the field off the axis, about a source of finite angular size (which lowers the spot's intensity), about partial coherence, or about an edge that is not exactly circular. It does not say how accurately the model describes a real screen.
+- In the plane-wave limit the on-axis spot has the unobstructed intensity; for a finite Gaussian profile use the explicit attenuation factor above. The statement assumes monochromatic coherent illumination and a circular disk in the scalar paraxial model. It makes no claim about off-axis intensity, finite source size, edge imperfections or the accuracy of this model for a real screen.
 - The reciprocity pages assume a $C^1$ symmetric permittivity without jumps at interfaces, conductor potentials referred to a fixed reference, and, for the capacitance matrix, that the unit-potential solutions exist. The signs of the off-diagonal capacitance coefficients and that existence are separate targets.
 
 ## Reuse
 
-- The Fresnel pages reuse nothing in Lean yet. The Gaussian integral in the plane is their main analytic prerequisite.
+- The unobstructed Fresnel beam uses Mathlib’s [`GaussianFourier.integral_cexp_neg_mul_sq_norm_add`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Gaussian/FourierTransform.lean#L315). It evaluates the complex Gaussian integral with the required linear term on the transverse plane. It does not by itself give complementarity or the field behind the disk.
 - The reciprocity pages derive uniqueness from the energy identity rather than restating [uniqueness for the Dirichlet problem](../../blueprint/roadmap/Analysis/potential-theory/maximum-principle-for-harmonic-functions/eq-on-closure-of-neg-laplacian-eq.md). They sit beside the [field energy of a charge distribution](../../blueprint/roadmap/Physics/fields-electromagnetism/electrostatics/electrostatic-field-energy.md).
 
 ## Sources

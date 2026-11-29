@@ -14,7 +14,7 @@ the distance at which a particle aimed at the origin stops.
 
 2. The least distance from the origin is $r_{\min} = \dfrac{b}{2} + \sqrt{\dfrac{b^2}{4} + p^2} = \dfrac{b}{2}\left(1 + \csc\dfrac{\varphi}{2}\right)$, and the speed there is $u p / r_{\min} = u\sqrt{1 - b / r_{\min}}$.
 3. The map $p \mapsto \varphi$ is a decreasing bijection from $(0, \infty)$ onto $(0, \pi)$: $\varphi \to \pi$ as $p \to 0$ and $\varphi \to 0$ as $p \to \infty$.
-4. For an attractive force, $\kappa < 0$, part 1 holds with $b = 2|\kappa| / (m u^2)$: the deflection has the same magnitude.
+4. For attraction ($\kappa<0$) at the same incoming speed and impact parameter, the unsigned deflection still satisfies $\cot(\varphi/2)=2p/b$ with $b=2|\kappa|/(mu^2)$. The centre of attraction is at the **inner** focus of the occupied hyperbolic branch; the particle turns toward the centre rather than away from it. Here $b$ is a length scale, not a head-on stopping distance.
 
 The scattering centre is fixed, as for a target much heavier than the particle. For a target of finite mass $M$ the same relations hold in the centre-of-mass frame with $m$ replaced by $mM/(m + M)$, $u$ the relative speed and $\varphi$ the centre-of-mass angle.
 

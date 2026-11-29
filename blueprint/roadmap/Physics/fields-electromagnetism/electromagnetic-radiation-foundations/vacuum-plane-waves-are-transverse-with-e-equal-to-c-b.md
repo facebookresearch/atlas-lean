@@ -1,14 +1,28 @@
-# Vacuum plane waves are transverse, with $E = cB$ and energy flux $c$ times energy density
+# Transversality, field magnitudes and energy flux of a vacuum plane wave
 
-A source-free vacuum field depending only on $s\cdot x - ct$ that vanishes far ahead has $E$ and $B$ perpendicular to $s$ and to each other, $B = s\times E/c$, equal electric and magnetic energy densities, and Poynting vector $c\,u\,s$.
+A source-free vacuum field depending only on $s\cdot x - ct$ that vanishes far ahead has $E$ and $B$ perpendicular to $s$ and to each other, $B = s\times E/c$, equal electric and magnetic energy densities, and Poynting vector $c\,u\,s$; a harmonic wave with $B = s\times E/c$ carries the mean flux $\tfrac12 c\epsilon_0|E_0|^2$.
 
-Let $\epsilon_0, \mu_0 > 0$, $c = 1/\sqrt{\epsilon_0\mu_0}$, $s \in \mathbb R^3$ a unit vector, and $e, b \in C^1(\mathbb R; \mathbb R^3)$ with $e(\xi), b(\xi) \to 0$ as $\xi \to +\infty$. Suppose $E(x, t) = e(s\cdot x - ct)$ and $B(x, t) = b(s\cdot x - ct)$ satisfy the source-free vacuum Maxwell equations ($\nabla\cdot E = \nabla\cdot B = 0$, $\nabla\times E = -\partial_t B$, $\nabla\times B = \epsilon_0\mu_0\,\partial_t E$). Then for all $x, t$:
+Let $\epsilon_0, \mu_0 > 0$, $c = 1/\sqrt{\epsilon_0\mu_0}$ and $s \in \mathbb R^3$ a unit vector. For fields $E, B$ write the energy density and the Poynting vector
 
-$$s\cdot E = s\cdot B = 0, \qquad B = \frac{1}{c}\, s\times E, \qquad |B| = \frac{|E|}{c}, \qquad E\cdot B = 0,$$
+$$u = \frac{\epsilon_0}{2}|E|^2 + \frac{1}{2\mu_0}|B|^2, \qquad S = \frac{1}{\mu_0}\, E\times B .$$
 
-the energy densities agree, $\tfrac{\epsilon_0}{2}|E|^2 = \tfrac{1}{2\mu_0}|B|^2$, so $u = \epsilon_0 |E|^2$, and the Poynting vector is $S = E\times B/\mu_0 = c\,u\,s$. For the linearly polarized harmonic wave $e(\xi) = E_0\cos(k\xi + \delta)$ with $E_0 \perp s$ and $k > 0$, the time averages over a period are $\langle u\rangle = \tfrac12\epsilon_0|E_0|^2$ and $\langle S\rangle = \tfrac12 c\,\epsilon_0|E_0|^2\, s$.
+1. (Decaying profiles.) Let $e, b \in C^1(\mathbb R; \mathbb R^3)$ with $e(\xi), b(\xi) \to 0$ as $\xi \to +\infty$, and suppose $E(x, t) = e(s\cdot x - ct)$ and $B(x, t) = b(s\cdot x - ct)$ satisfy the source-free vacuum Maxwell equations ($\nabla\cdot E = \nabla\cdot B = 0$, $\nabla\times E = -\partial_t B$, $\nabla\times B = \epsilon_0\mu_0\,\partial_t E$). Then for all $x, t$
 
-Without the decay hypothesis, the conclusions hold after subtracting constant fields: $s\cdot e$ and $b - s\times e/c$ are constant, and constant uniform fields solve the equations.
+    $$s\cdot E = s\cdot B = 0, \qquad B = \frac{1}{c}\, s\times E, \qquad |B| = \frac{|E|}{c}, \qquad E\cdot B = 0,$$
+
+    the electric and magnetic energy densities agree, so $u = \epsilon_0 |E|^2$, and $S = c\,u\,s$.
+
+2. (Without decay.) For profiles as in part 1 without the decay condition, $a=s\cdot e$ is a constant scalar and $B_c=b-s\times e/c$ is a constant vector. Removing the uniform fields $a\,s$ and $B_c$ leaves transverse fields $E-a\,s$ and $B-B_c$ satisfying the identities in part 1. More generally, adding uniform fields $E_c,B_c$ to the zero-mean harmonic wave of part 3 increases its mean energy density by $\tfrac{\epsilon_0}{2}|E_c|^2+\tfrac{1}{2\mu_0}|B_c|^2$.
+
+3. (Harmonic waves.) Let $k > 0$, $\delta \in \mathbb R$ and $E_0 \in \mathbb R^3$ with $E_0 \perp s$, and put
+
+    $$E = E_0\cos\big(k(s\cdot x - ct) + \delta\big), \qquad B = \frac{1}{c}\, s\times E .$$
+
+    These fields solve the source-free vacuum Maxwell equations, satisfy the identities of part 1, and are periodic in $t$ with period $T = 2\pi/(kc)$. At every $x$, the averages over any interval of length $T$ are
+
+    $$\langle u\rangle = \tfrac12\epsilon_0|E_0|^2, \qquad \langle S\rangle = \tfrac12 c\,\epsilon_0|E_0|^2\, s .$$
+
+    For $E_0=0$ both fields vanish. At $k=0$ the fields are constant; there is no oscillation frequency or distinguished period, and the factor $1/2$ from averaging a varying cosine squared does not apply.
 
 ## Depends on
 
@@ -20,7 +34,7 @@ Without the decay hypothesis, the conclusions hold after subtracting constant fi
 
 ## Expansion
 
-Write $\xi = s\cdot x - ct$. The divergence equations give $s\cdot e' = s\cdot b' = 0$ and Faraday's law gives $s\times e' = c\, b'$; integrating, with the decay condition removing the constants, gives $s\cdot e = s\cdot b = 0$ and $b = s\times e/c$. The remaining identities are vector algebra with $|s| = 1$ and $\epsilon_0\mu_0 c^2 = 1$, and the averages over a period of $\cos^2$ equal $\tfrac12$. Transversality is derived from the divergence equations, not assumed.
+Write $\xi = s\cdot x - ct$. The divergence equations give $s\cdot e' = s\cdot b' = 0$ and Faraday's law gives $s\times e' = c\, b'$; integrating gives part 2, and the decay condition sets the constants to zero, which gives part 1. The identities are vector algebra with $|s| = 1$ and $\epsilon_0\mu_0 c^2 = 1$. For part 3, substitute into the four equations, using $s\times(s\times E_0) = -E_0$; then $u = \epsilon_0|E_0|^2\cos^2(\cdot)$, and the mean of $\cos^2$ over a period is $\tfrac12$. Transversality is derived from the divergence equations, not assumed.
 
 ## Sources
 

@@ -22,10 +22,12 @@ The sources state the deterministic law $N(t) = N_0 e^{-\lambda t}$, obtained fr
 ## Proof depends on
 
 - [Half-life of exponential decay](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/half-life.md): $e^{-\lambda t_{1/2}} = 1/2$ for $\lambda > 0$
+- [Distribution of a sum of independent Bernoulli variables](../../../Probability/distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/bernoulli-sum-pmf.md): specialize to equal success probabilities for the survivor and interval counts.
+- [The memoryless property characterizes the exponential law](../../../Probability/distributions/continuous/exponential-distribution/memoryless-property-characterizes-the-exponential-law.md): use the exponential-to-memoryless direction for conditional survival.
 
 ## Expansion
 
-Part 1: the events $\{T_i > t\}$ are independent, each of probability $e^{-\lambda t}$, so $S(t)$ is a sum of $N_0$ independent Bernoulli variables. Part 2 is the binomial mean and variance, and $(1 - p)/p = e^{\lambda t} - 1$ for $p = e^{-\lambda t}$. Part 3 uses independence and the memoryless property $P(T_i > t \mid T_i > s) = e^{-\lambda (t - s)}$. Part 4: $S(s) - S(t)$ counts the $i$ with $s < T_i \le t$. Subgoals: the law of a sum of independent Bernoulli variables, and memorylessness of the exponential law.
+Part 1: the events $\{T_i > t\}$ are independent, each of probability $e^{-\lambda t}$, so $S(t)$ is a sum of $N_0$ independent Bernoulli variables. Part 2 is the binomial mean and variance, and $(1 - p)/p = e^{\lambda t} - 1$ for $p = e^{-\lambda t}$. Part 3 uses independence and the memoryless property $P(T_i > t \mid T_i > s) = e^{-\lambda (t - s)}$. Part 4: $S(s) - S(t)$ counts the $i$ with $s < T_i \le t$. For part 3, first condition on the identities of the $k$ survivors at time $s$: their independent remaining lifetimes have the same exponential law. The distribution of the count at $t$ depends only on $k$, not on their identities.
 
 ## Sources
 

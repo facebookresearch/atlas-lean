@@ -42,7 +42,7 @@ The Fresnel fields of complementary screens add up to the unobstructed beam; on 
 
 ## Expansion
 
-Item 1 is linearity of the integral in the indicator of $A$. Item 2 is the two-dimensional Gaussian integral $\int_{\mathbb R^2}e^{-\alpha|\xi|^2+b\cdot\xi}d\xi=(\pi/\alpha)e^{b\cdot b/(4\alpha)}$ for $\operatorname{Re}\alpha>0$ and $b\in\mathbb C^2$, applied with $\alpha=\varepsilon-ik/(2z)$ and $b=-ikx/z$; the limit is immediate. Item 3 uses polar coordinates on the axis: with $\alpha$ as before, $\int_{D_a}e^{-\alpha|\xi|^2}d\xi=\pi(1-e^{-\alpha a^2})/\alpha$, and $\frac{k}{2\pi iz}\cdot\frac{\pi}{\alpha}=\frac1{1+2i\varepsilon z/k}$. The intensity follows from $|1-e^{i\theta}|^2=4\sin^2(\theta/2)$ with $\theta=ka^2/(2z)=\pi N$.
+Item 1 is linearity of the integral in the indicator of $A$. Item 2 uses [the Gaussian integral with a linear term](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Gaussian/FourierTransform.lean#L315) (`GaussianFourier.integral_cexp_neg_mul_sq_norm_add`) on $\mathbb R^2$. Take the quadratic coefficient $\alpha=\varepsilon-ik/(2z)$, which has positive real part, and the linear term $(-ik/z)\langle x,\xi\rangle$; the dimension-two prefactor is $\pi/\alpha$. Item 3 uses polar coordinates on the axis: with $\alpha$ as before, $\int_{D_a}e^{-\alpha|\xi|^2}d\xi=\pi(1-e^{-\alpha a^2})/\alpha$, and $\frac{k}{2\pi iz}\cdot\frac{\pi}{\alpha}=\frac1{1+2i\varepsilon z/k}$. The intensity follows from $|1-e^{i\theta}|^2=4\sin^2(\theta/2)$ with $\theta=ka^2/(2z)=\pi N$.
 
 ## Sources
 

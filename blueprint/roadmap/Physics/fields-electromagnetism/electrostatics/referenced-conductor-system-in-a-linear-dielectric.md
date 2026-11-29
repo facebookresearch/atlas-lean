@@ -2,7 +2,7 @@
 
 A system of conductors at fixed potentials in a charge-free linear dielectric with symmetric permittivity, with potentials referred to zero at infinity or on a grounded enclosure; it defines the conductors' charges, the field energy and, when the unit-potential solutions exist, the capacitance matrix.
 
-**Definition.** Let $n\ge1$ and let $K_1,\dots,K_n\subset\mathbb R^3$ be pairwise disjoint compact sets with $C^1$ boundaries (the conductors). Fix one of two references:
+**Definition.** Let $n\ge1$ and let the conductors $K_1,\dots,K_n\subset\mathbb R^3$ be pairwise disjoint. Each $K_i$ is the closure of a nonempty bounded open set with $C^1$ boundary. In particular each contains a ball and has positive Newtonian capacity; an empty electrode or a set of zero capacity is not a conductor in this model. Fix one of two references:
 
 - *(reference at infinity)* $\Omega=\mathbb R^3\setminus\bigcup_iK_i$;
 - *(grounded enclosure)* a bounded open set $G\subset\mathbb R^3$ with $C^1$ boundary containing every $K_i$, and $\Omega=G\setminus\bigcup_iK_i$.

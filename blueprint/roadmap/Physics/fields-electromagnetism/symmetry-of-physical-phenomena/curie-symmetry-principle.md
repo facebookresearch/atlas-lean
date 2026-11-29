@@ -4,10 +4,9 @@ If an effect depends equivariantly on its cause, every symmetry of the cause is 
 
 Let a group $G$ act on sets $X$ (causes) and $Y$ (effects), and let $\Phi \colon X \to Y$ be equivariant: $\Phi(g \cdot x) = g \cdot \Phi(x)$ for all $g \in G$ and $x \in X$. Write $G_x = \{g \in G : g \cdot x = x\}$ for the stabilizer.
 
+In parts 2 to 5, $O(3)$ acts on polar vectors by $g \cdot E = gE$ and on axial vectors by $g \cdot B = (\det g)\, gB$.
+
 1. $G_x \le G_{\Phi(x)}$ for every $x \in X$. Equivalently, if $g \cdot \Phi(x) \neq \Phi(x)$ then $g \cdot x \neq x$: an asymmetry of the effect is present in the cause. The inclusion can be strict.
-
-Let $O(3)$ act on polar vectors by $g \cdot E = gE$ and on axial vectors by $g \cdot B = (\det g)\, gB$.
-
 2. For $E \neq 0$, the stabilizer of the polar vector $E$ is $\{g \in O(3) : gE = E\}$: the rotations about the axis of $E$ and the reflections in planes containing it, a group isomorphic to $O(2)$ that contains neither $-I$ nor the reflection in the plane perpendicular to $E$ (Curie's symmetry of a truncated cone).
 3. For $B \neq 0$, the stabilizer of the axial vector $B$ is $\{\pm R : R \in SO(3),\ RB = B\}$: the rotations about the axis of $B$ together with their products with the inversion $-I$, among them the reflection in the plane perpendicular to $B$; it is isomorphic to $SO(2) \times \mathbb{Z}/2$ and contains no reflection in a plane containing $B$ (Curie's symmetry of a rotating cylinder).
 4. If a response $P \colon \mathbb{R}^3 \to \mathbb{R}^3$ from axial vectors to polar vectors is $O(3)$-equivariant, $P\big((\det g)\, gB\big) = g P(B)$, then $P = 0$. If a response $M$ from polar vectors to axial vectors is $O(3)$-equivariant, $M(gE) = (\det g)\, g M(E)$, then $M = 0$.
