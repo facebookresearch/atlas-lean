@@ -161,7 +161,7 @@ of `V^⊗n`, since there is only one shuffle with an empty first block. -/
 theorem signedShuffleEnd_left_zero (n : ℕ) :
     signedShuffleEnd (k := k) (V := V) 0 n = LinearMap.id := by
   classical
-  letI : Unique (AlgebraicTopology.EilenbergZilber.Shuffle 0 n) :=
+  let : Unique (AlgebraicTopology.EilenbergZilber.Shuffle 0 n) :=
     { default := AlgebraicTopology.EilenbergZilber.Shuffle.leftUnitShuffle n
       uniq := AlgebraicTopology.EilenbergZilber.Shuffle.eq_leftUnitShuffle }
   have hdefault : (default : AlgebraicTopology.EilenbergZilber.Shuffle 0 n) =
@@ -187,7 +187,7 @@ of `V^⊗n`, since there is only one shuffle with an empty second block. -/
 theorem signedShuffleEnd_right_zero (n : ℕ) :
     signedShuffleEnd (k := k) (V := V) n 0 = LinearMap.id := by
   classical
-  letI : Unique (AlgebraicTopology.EilenbergZilber.Shuffle n 0) :=
+  let : Unique (AlgebraicTopology.EilenbergZilber.Shuffle n 0) :=
     { default := AlgebraicTopology.EilenbergZilber.Shuffle.rightUnitShuffle n
       uniq := AlgebraicTopology.EilenbergZilber.Shuffle.eq_rightUnitShuffle }
   have hdefault : (default : AlgebraicTopology.EilenbergZilber.Shuffle n 0) =
