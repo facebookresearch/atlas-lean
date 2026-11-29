@@ -51,7 +51,10 @@ private abbrev e₂ : V := (0, 1)
 private theorem det_swap : (β_ V V).hom ≫ det = (-1 : ℤ) • (det ≫ 𝟙 Z) := by
   apply ModuleCat.hom_ext
   apply TensorProduct.ext
-  intro a b
+  apply LinearMap.ext
+  intro a
+  apply LinearMap.ext
+  intro b
   change det ((β_ V V).hom (a ⊗ₜ[ℤ] b)) = (-1 : ℤ) • det (a ⊗ₜ[ℤ] b)
   rw [ModuleCat.MonoidalCategory.braiding_hom_apply]
   change b.1 * a.2 - b.2 * a.1 = (-1 : ℤ) • (a.1 * b.2 - a.2 * b.1)
@@ -97,14 +100,20 @@ private abbrev q : Z ⟶ Z := 30 • 𝟙 Z
 private theorem first_square : μ ≫ x = (a ⊗ₘ b) ≫ μ := by
   apply ModuleCat.hom_ext
   apply TensorProduct.ext
-  intro r s
+  apply LinearMap.ext
+  intro r
+  apply LinearMap.ext
+  intro s
   change 6 * (r * s) = (2 * r) * (3 * s)
   ring
 
 private theorem second_square : μ ≫ l = (x ⊗ₘ d) ≫ μ := by
   apply ModuleCat.hom_ext
   apply TensorProduct.ext
-  intro r s
+  apply LinearMap.ext
+  intro r
+  apply LinearMap.ext
+  intro s
   change 30 * (r * s) = (6 * r) * (5 * s)
   ring
 
