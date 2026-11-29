@@ -15,7 +15,7 @@ recovers the convergence in Brun's theorem.
 
 ## Depends on
 
-- [Harmonic sum of a set up to a bound](../reciprocal-lcm-sums-of-integer-sets/recip-sum-up-to.md).
+All terminology is defined in the statement.
 
 ## Proof depends on
 
