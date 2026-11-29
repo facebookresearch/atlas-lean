@@ -7,6 +7,7 @@ The different through the upper numbering, Sen's filtration theorem, and Tate's 
 - [The different in a tower through the upper numbering](different-in-a-tower-through-the-upper-numbering.md)
 - [p-th powers of the upper ramification groups of a finite abelian p-extension](p-th-powers-of-upper-ramification-groups.md)
 - [Ramification groups after completed unramified base change](ramification-groups-after-completed-unramified-base-change.md)
+- [Completed unramified base change](completed-unramified-base-change/README.md), the steps of the previous page
 - [Reduction of a totally ramified extension to a quasi-finite residue field](reduction-to-a-quasi-finite-residue-field.md)
 - [Units and the upper ramification groups under the reciprocity map](units-and-upper-ramification-groups-under-the-reciprocity-map.md)
 - [p-th powers of principal units](p-th-powers-of-principal-units.md)

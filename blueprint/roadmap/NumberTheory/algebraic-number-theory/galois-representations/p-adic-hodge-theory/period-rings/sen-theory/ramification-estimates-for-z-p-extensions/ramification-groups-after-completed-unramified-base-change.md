@@ -1,25 +1,22 @@
 # Ramification groups after completed unramified base change
 
-This node is still to be broken down. Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang, a complete discretely valued field of characteristic $0$ whose residue field $k$ is perfect of characteristic $p$, and $L/K$ a totally ramified finite Galois extension with group $G$. Fix a separable closure $K^s$ of $K$ containing $L$, let $K^{\mathrm{ur}}$ be the maximal unramified extension of $K$ in $K^s$, $K' = \widehat{K^{\mathrm{ur}}}$ its completion and $L' = LK'$. Then $L$ and $K^{\mathrm{ur}}$ are linearly disjoint over $K$, restriction to $L$ is an isomorphism $\operatorname{Gal}(L'/K') \cong \operatorname{Gal}(L/K) = G$, the residue field of $K'$ is algebraically closed, and under this isomorphism the ramification groups of $L'/K'$ are those of $L/K$, in the lower numbering of [Ramification groups of local fields](../../../../../discriminants-ramification/ramification-groups-of-local-fields.md) and hence in the upper numbering of [Upper numbering of ramification groups](../../../../../discriminants-ramification/upper-numbering-of-ramification-groups.md): an element $x$ generating $\mathcal{O}_L$ as an $\mathcal{O}_K$-algebra also generates $\mathcal{O}_{L'}$ as an $\mathcal{O}_{K'}$-algebra. This is Fontaine–Ouyang's Lemma 1.84.
+Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang, a complete discretely valued field of characteristic $0$ whose residue field $k$ is perfect of characteristic $p$, and $L/K$ a totally ramified finite Galois extension with group $G$. Fix a separable closure $K^s$ of $K$ containing $L$, let $K^{\mathrm{ur}}$ be the maximal unramified extension of $K$ in $K^s$, $K' = \widehat{K^{\mathrm{ur}}}$ its completion and $L' = LK'$. Then $L$ and $K^{\mathrm{ur}}$ are linearly disjoint over $K$, restriction to $L$ is an isomorphism $\operatorname{Gal}(L'/K') \cong \operatorname{Gal}(L/K) = G$, the residue field of $K'$ is algebraically closed, and under this isomorphism the ramification groups of $L'/K'$ are those of $L/K$, in the lower numbering of [Ramification groups of local fields](../../../../../discriminants-ramification/ramification-groups-of-local-fields.md) and hence in the upper numbering of [Upper numbering of ramification groups](../../../../../discriminants-ramification/upper-numbering-of-ramification-groups.md): an element $x$ generating $\mathcal{O}_L$ as an $\mathcal{O}_K$-algebra also generates $\mathcal{O}_{L'}$ as an $\mathcal{O}_{K'}$-algebra. This is Fontaine–Ouyang's Lemma 1.84.
+
+The proof follows the steps in [Completed unramified base change](completed-unramified-base-change/README.md). $L$ and $K^{\mathrm{ur}}$ are linearly disjoint, and $K'$ is complete and discretely valued with uniformizer $\pi_K$ and residue field $\bar k$. A uniformizer $x$ of $L$ has an Eisenstein minimal polynomial over $\mathcal{O}_K$, which stays Eisenstein over $\mathcal{O}_{K'}$; so $L' = K'(x)$ has degree $[L : K]$ over $K'$, restriction $\operatorname{Gal}(L'/K') \to G$ is an isomorphism, $\mathcal{O}_{L'} = \mathcal{O}_{K'}[x]$, and $x$ is a uniformizer of $L'$, so that $v_{L'}$ restricts to $v_L$ on $L$. The common generator $x$ then identifies the lower and the upper ramification groups.
 
 ## Depends on
 
 - [Ramification groups of local fields](../../../../../discriminants-ramification/ramification-groups-of-local-fields.md), for the groups $G_i$
 - [Upper numbering of ramification groups](../../../../../discriminants-ramification/upper-numbering-of-ramification-groups.md), for the groups $G^v$
+- [Completion of the maximal unramified extension](completed-unramified-base-change/completion-of-the-maximal-unramified-extension.md), for $K'$
 
 ## Proof depends on
 
-- [Ramification groups of local fields](../../../../../discriminants-ramification/ramification-groups-of-local-fields.md), for $s \in G_i \iff v_L(s(x) - x) \ge i + 1$ when $x$ generates $\mathcal{O}_L$, applied to $L/K$ and to $L'/K'$
-- [Monogenicity of extensions with separable residue field extension](../../../../../../../RingTheory/ramification/monogenic-extensions-of-discrete-valuation-rings/exists-adjoin-eq-top-of-separable-residu.md), for the generator $x$
-- the steps listed under Expansion
-
-## Expansion
-
-A good expansion states and links:
-
-1. a totally ramified finite extension $L/K$ and the maximal unramified extension $K^{\mathrm{ur}}$ are linearly disjoint over $K$, so that $\operatorname{Gal}(LK^{\mathrm{ur}}/K^{\mathrm{ur}}) \cong \operatorname{Gal}(L/K)$;
-2. the completion $K' = \widehat{K^{\mathrm{ur}}}$ is a complete discretely valued field with the same value group as $K$ and residue field the separable closure of $k$, algebraically closed as $k$ is perfect, and $L' = L \otimes_K K'$ is a field with $\operatorname{Gal}(L'/K') \cong G$;
-3. for a uniformizer $x$ of $L$, whose minimal polynomial over $K$ is Eisenstein and stays Eisenstein over $K'$, $\mathcal{O}_{L'} = \mathcal{O}_{K'}[x]$.
+- [A totally ramified extension is linearly disjoint from the maximal unramified extension](completed-unramified-base-change/linear-disjointness-from-the-maximal-unramified-extension.md), for the linear disjointness of $L$ and $K^{\mathrm{ur}}$
+- [Completion of the maximal unramified extension](completed-unramified-base-change/completion-of-the-maximal-unramified-extension.md), for $K'$ complete and discretely valued, with uniformizer $\pi_K$ and algebraically closed residue field
+- [An Eisenstein uniformizer after completed unramified base change](completed-unramified-base-change/eisenstein-generator-after-completed-unramified-base-change.md), for $L' = K'(x)$ with $[L' : K'] = [L : K]$, so that restriction $\operatorname{Gal}(L'/K') \to G$, injective as $L'$ is generated by $L$ over $K'$, is an isomorphism, and for $\mathcal{O}_{L'} = \mathcal{O}_{K'}[x]$ with $x$ a uniformizer of both $L$ and $L'$
+- [Ramification groups through a common generator](completed-unramified-base-change/ramification-groups-through-a-common-generator.md), for the lower ramification groups
+- [Upper ramification groups through a common generator](completed-unramified-base-change/upper-ramification-groups-through-a-common-generator.md), for the upper ramification groups
 
 ## Sources
 
