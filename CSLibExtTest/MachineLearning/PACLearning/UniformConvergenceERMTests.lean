@@ -16,7 +16,7 @@ import Mathlib.Tactic.Ring
 
 /-! # Tests for uniform convergence implies ERM learnability
 
-Tightness and necessity probes for the nine theorems of
+Tightness and necessity probes for the theorems of
 `CSLibExt.MachineLearning.PACLearning.UniformConvergenceERM`, using only the
 public production API: the halved-accuracy bound is tight, the infimum form
 needs no minimizer, ERM existence and nonnegativity cannot be dropped, and the
@@ -397,7 +397,7 @@ example : (Set.univ : ConceptClass ℕ Bool).Infinite ∧
   exact exists_isERM_zeroOneLoss (X := ℕ) (Y := Bool) (m := 1)
     (C := (Set.univ : ConceptClass ℕ Bool)) Set.univ_nonempty infSample
 
-/-! ### Axiom audit for the nine production theorems -/
+/-! ### Axiom audit for the production theorems -/
 
 #print axioms risk_le_add_of_isRepresentative_isERM
 #print axioms risk_le_approximationError_add_of_isRepresentative_isERM
