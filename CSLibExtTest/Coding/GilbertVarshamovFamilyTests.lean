@@ -132,4 +132,28 @@ example : ∃ C ∈ family, (2 : ℕ∞) ≤ minDist C := by
       rw [mem_ofGenerator_iff_mem_span_rows, rows_generator, mem_word_span]
       exact Or.inr rfl
 
+-- A client of the rate form takes the family as input. The chosen generators let it
+-- state dimension and uniformity via matrix rank and row span, without unfolding LinearCode.
+open Classical in
+example {δ r : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ < 1 / 2) (hr₀ : 0 < r)
+    (hr : r < 1 - Real.binEntropy δ / Real.log 2) :
+    ∃ N : ℕ, ∀ n ≥ N, ∀ (F : Finset (LinearCode (ZMod 2) (Fin n))) (W : ℕ)
+      (G : LinearCode (ZMod 2) (Fin n) → Matrix (Fin ⌊r * n⌋₊) (Fin n) (ZMod 2)),
+      F.Nonempty → (∀ C ∈ F, ofGenerator (G C) = C) → (∀ C ∈ F, (G C).rank = ⌊r * n⌋₊) →
+      (∀ v : Fin n → ZMod 2, v ≠ 0 →
+        (F.filter fun C ↦ v ∈ Submodule.span (ZMod 2) (Set.range (G C).row)).card = W) →
+      ∃ C ∈ F, (⌈δ * n⌉₊ : ℕ∞) ≤ minDist C := by
+  obtain ⟨N, hN⟩ := GilbertVarshamov.uniform_family_min_dist.2 hδ₀ hδ₁ hr₀ hr
+  refine ⟨N, fun n hn F W G hF hG hDim hUniform ↦ hN n hn F W hF ?_ ?_⟩
+  · intro C hC
+    rw [← hG C hC, finrank_ofGenerator]
+    exact hDim C hC
+  · intro v hv
+    refine (congrArg Finset.card ?_).trans (hUniform v hv)
+    ext C
+    simp only [mem_filter]
+    refine and_congr_right fun hC ↦ ?_
+    conv_lhs => rw [← hG C hC]
+    exact mem_ofGenerator_iff_mem_span_rows
+
 end Cslib.CodingTheory.GilbertVarshamovFamilyTests
