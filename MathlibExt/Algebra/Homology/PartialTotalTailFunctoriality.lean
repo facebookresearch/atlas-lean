@@ -19,15 +19,16 @@ public import Mathlib.CategoryTheory.Whiskering
 
 For a first-quadrant bicomplex K, the outer tail at s retains its horizontal columns s,s+1,… in
 their given degrees. In a preadditive category with a zero object and finite coproducts, tail
-totalization and totalization of the reindexed restriction followed by zero extension through s
+totalization and totalization of the reindexed restriction followed by zero extension below s
 are functors on bicomplexes. The projection Tot K→Tot(tail_{p+1}K) is natural.
 
 When the category is abelian, the cokernel of P_p(K)→Tot K is naturally isomorphic to
 Tot(tail_{p+1}K), and its quotient projection agrees with the tail projection through this
 isomorphism. For p=1, the offset is two. Its even parity preserves the vertical totalization
 sign (-1)^a under horizontal translation a↦a+2, giving a natural isomorphism with the total of
-the restricted bicomplex extended by zero through two degrees. Applying H_n gives the same
-comparison in homology degree n, without changing that degree. Category universes are arbitrary.
+the restricted bicomplex extended by zero in degrees 0 and 1. Its degree n+2 is degree n of
+the restricted total. Applying H_n gives the comparison in the same homology degree n.
+Category universes are arbitrary.
 -/
 
 @[expose] public section
@@ -110,10 +111,10 @@ theorem partialTotalCokernelπ_comp_tailNatIso (p : ℕ) :
   exact K.partialTotalCokernelTailIso_π p
 
 /-- Let C be abelian. On bicomplexes K of shape (down ℕ,down ℕ), this natural isomorphism sends
-coker(P_1(K)→Tot K) to the total of the horizontal restriction a↦a+2, extended by zero through
-total degree two. It is the initial-column cokernel-to-tail comparison followed by the
-even-offset extension–total isomorphism. Translation by two preserves the totalization sign
-(-1)^a. -/
+coker(P_1(K)→Tot K) to the total of the horizontal restriction a↦a+2, extended by zero in
+degrees 0 and 1; degree n+2 is degree n of the restricted total. It is the initial-column
+cokernel-to-tail comparison followed by the even-offset extension–total isomorphism.
+Translation by two preserves the totalization sign (-1)^a. -/
 def firstTwoColumnCokernelTailNatIso :
     partialTotalCokernelFunctor (A := C) 1 ≅ outerRestrictedTotalExtendFunctor (C := C) 2 :=
   NatIso.ofComponents (fun K => K.firstTwoColumnCokernelTailIso) (by
