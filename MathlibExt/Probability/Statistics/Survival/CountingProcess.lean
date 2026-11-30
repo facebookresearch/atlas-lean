@@ -137,17 +137,25 @@ just before `t`. It is left-continuous, so `Y(t)` is `ℱ_{t-}`-measurable
 noncomputable def atRiskProcess (T C : Ω → ℝ) (t : ℝ) (ω : Ω) : ℝ :=
   if t ≤ T ω ∧ t ≤ C ω then 1 else 0
 
-/-- The **hazard measure** `dΛ(s) = dF(s) / F[s, ∞)` of a law `F` on `ℝ`, i.e. the cumulative
-hazard `Λ(t) = ∫_{(-∞, t]} dF(s) / F([s, ∞))` as a measure. For a law with a density `f` it is
-`λ(s) ds` with hazard rate `λ = f / S(s-)` (`hazardMeasure_withDensity`); an atom of `F` at `s`
-gives `Λ` the atom `F{s} / F[s, ∞) ≤ 1`. Convention `0⁻¹ = ∞`: the density is infinite where
-`F[s, ∞) = 0`, a set of `F`-measure zero (`ae_measure_Ici_ne_zero`). -/
+/-- The **hazard measure** `dΛ(s) = dF(s) / F[s, ∞)` of a measure `F` on `ℝ`, i.e. the cumulative
+hazard `Λ(t) = ∫_{(-∞, t]} dF(s) / F([s, ∞))` as a measure. For a measure with a density `f` it
+is `λ(s) ds` with hazard rate `λ = f / F[s, ∞)` (`hazardMeasure_withDensity`); an atom of `F` at
+`s` gives `Λ` the atom `F{s} / F[s, ∞) ≤ 1`. Conventions `0⁻¹ = ∞` and `∞⁻¹ = 0`: the density is
+infinite where `F[s, ∞) = 0`, a set of `F`-measure zero (`ae_measure_Ici_ne_zero`). -/
 noncomputable def hazardMeasure (F : Measure ℝ) : Measure ℝ :=
   F.withDensity fun s => (F (Ici s))⁻¹
 
-/-- The **compensator** `A(t) = ∫_{(-∞, t]} Y(s) dΛ(s)` of the counting process for a hazard
-measure `Λ`, as a real number (`ENNReal.toReal`; the extended value is finite almost surely
-under the model, `lintegral_hazardMeasure_Iic_obsTime_lt_top`). -/
+/-- The **at-risk integral** `A(t) = ∫_{(-∞, t]} Y(s) dΛ(s)` for any measure `Λ` on `ℝ`, as a real
+number: the integral is computed in `[0, ∞]` and read with `ENNReal.toReal`, so `A(t) = 0` when it
+is infinite. For a general `Λ`, `N - A` need not be a martingale. This definition only constructs
+`A`. The martingale, strict-past measurability and almost-sure finiteness properties are proved
+separately. In the independent-censoring probability model, with measurable `T` and `C`
+independent under a probability measure `μ` and `Λ = hazardMeasure (μ.map T)`,
+`martingale_compensatedProcess` proves that `N - A` is a martingale for the history filtration
+and `lintegral_hazardMeasure_Iic_obsTime_lt_top` that the extended value has finite mean, hence
+is finite almost surely. For measurable `T` and `C` and any `Λ`,
+`measurable_compensator_strictPast` proves that `A(t)` is `ℱ_{t-}`-measurable. Together, in that
+model `A` is a compensator of the counting process. -/
 noncomputable def compensator (T C : Ω → ℝ) (Λ : Measure ℝ) (t : ℝ) (ω : Ω) : ℝ :=
   (∫⁻ s in Iic t, ENNReal.ofReal (atRiskProcess T C s ω) ∂Λ).toReal
 
@@ -227,7 +235,9 @@ theorem countingProcess_of_obsTime_le {t : ℝ} {ω : Ω} (h : obsTime T C ω �
     simp [hTC, h]
   · simp [hTC]
 
-/-- The compensator is `Λ((-∞, t ∧ X])`. -/
+/-- For any measure `Λ` on `ℝ` (in the model, the hazard measure of the failure-time law; nothing
+here requires that), the compensator `A(t) = ∫_{(-∞, t]} Y dΛ` is the real number
+`Λ((-∞, t ∧ X])`: the mass is computed in `[0, ∞]` and read as `0` if it is infinite. -/
 theorem compensator_eq (Λ : Measure ℝ) (t : ℝ) (ω : Ω) :
     compensator T C Λ t ω = (Λ (Iic (min t (obsTime T C ω)))).toReal := by
   simp only [compensator, atRiskProcess_eq_indicator]
@@ -263,8 +273,9 @@ theorem ae_measure_Ici_ne_zero (F : Measure ℝ) [IsFiniteMeasure F] :
   · refine le_antisymm ((measure_mono fun x hx => ?_).trans_eq (hKS (hK.sInf_mem hne))) bot_le
     exact (hK.bddBelow.mono le_rfl |> fun hb => csInf_le hb hx)
 
-/-- The hazard measure of a law with density `f` has density `λ(s) = f(s) / F[s, ∞)`, the
-**hazard rate**: `dΛ = λ(s) ds`. -/
+/-- The hazard measure of the measure `F` with Lebesgue density `f` (any measurable
+`f : ℝ → ℝ≥0∞`) has density `λ(s) = f(s) / F[s, ∞)` in `[0, ∞]`, with `0⁻¹ = ∞`, `∞⁻¹ = 0` and
+`0 * ∞ = 0`, the **hazard rate**: `dΛ = λ(s) ds`. -/
 theorem hazardMeasure_withDensity {f : ℝ → ℝ≥0∞} (hf : Measurable f) :
     hazardMeasure (volume.withDensity f) =
       volume.withDensity fun s => f s * ((volume.withDensity f) (Ici s))⁻¹ := by
@@ -376,7 +387,8 @@ theorem measurable_censoringProcess (hT : Measurable T) (hC : Measurable C) (t :
   Measurable.ite ((measurableSet_lt hC hT).inter (measurableSet_le hC measurable_const))
     measurable_const measurable_const
 
-/-- The compensator is `Λ((-∞, t] ∩ (-∞, X])`. -/
+/-- The compensator is the real number `Λ((-∞, t] ∩ (-∞, X])`, read as `0` if this mass is
+infinite. -/
 theorem compensator_eq_toReal (Λ : Measure ℝ) (t : ℝ) (ω : Ω) :
     compensator T C Λ t ω = (Λ (Iic t ∩ Iic (obsTime T C ω))).toReal := by
   rw [compensator_eq, Iic_inter_Iic]
@@ -497,7 +509,11 @@ theorem measurable_atRiskProcess_strictPast (t : ℝ) :
   exact (Measurable.ite measurableSet_Ici measurable_const measurable_const).comp
     (measurable_min_obsTime_strictPast hT hC t)
 
-/-- The compensator is **predictable** in the same sense: `A(t)` is determined by `ℱ_{t-}`. -/
+/-- For measurable failure and censoring times `T` and `C`, and any measure `Λ` on `ℝ` (in the
+model, the hazard measure of the failure-time law; nothing here requires that), the at-risk
+integral `A` (`compensator`) is **predictable** in the same sense: `A(t)` is determined by
+`ℱ_{t-}`. Here `A(t) = ∫_{(-∞, t]} Y dΛ` is computed in `[0, ∞]` and read as a real number, with
+`A(t) = 0` if it is infinite. -/
 theorem measurable_compensator_strictPast (Λ : Measure ℝ) (t : ℝ) :
     Measurable[⨆ s < t, historyFiltration hT hC s] (compensator T C Λ t) := by
   have : compensator T C Λ t = (fun y => (Λ (Iic y)).toReal) ∘
@@ -548,7 +564,12 @@ theorem history_inter_or_subset {a : ℝ} {A : Set Ω}
 
 /-! ### The compensated counting process is a martingale -/
 
-/-- The **compensated counting process** `M(t) = N(t) - A(t) = N(t) - ∫_{(-∞, t]} Y dΛ`. -/
+/-- The **compensated counting process** `M(t) = N(t) - A(t) = N(t) - ∫_{(-∞, t]} Y dΛ` for any
+measure `Λ` on `ℝ` (in the model, the hazard measure of the failure-time law). The integral is
+computed in `[0, ∞]` and read as a real number, `0` if it is infinite, so then `M(t) = N(t)`. This
+definition only forms `N - A`; `martingale_compensatedProcess` separately proves it is a
+martingale for the history filtration in the independent-censoring probability model with
+`Λ = hazardMeasure (μ.map T)`, not for every `Λ`. -/
 noncomputable def compensatedProcess (T C : Ω → ℝ) (Λ : Measure ℝ) (t : ℝ) (ω : Ω) : ℝ :=
   countingProcess T C t ω - compensator T C Λ t ω
 
@@ -558,7 +579,11 @@ theorem integrable_compensatedProcess [IsProbabilityMeasure μ] (hind : IndepFun
     Integrable (compensatedProcess T C (hazardMeasure (μ.map T)) t) μ :=
   (integrable_countingProcess hT hC t).sub (integrable_compensator hT hC hind t)
 
-/-- The compensated process is adapted to the history filtration. -/
+/-- For measurable failure and censoring times `T` and `C`, and any measure `Λ` on `ℝ` (in the
+model, the hazard measure of the failure-time law; nothing here requires that), the compensated
+process is adapted to the history filtration: `M(t) = N(t) - A(t)` is `ℱₜ`-measurable, where
+`A(t) = ∫_{(-∞, t]} Y dΛ` is computed in `[0, ∞]` and read as a real number, with `A(t) = 0` if it
+is infinite. -/
 theorem measurable_compensatedProcess_history (Λ : Measure ℝ) (t : ℝ) :
     Measurable[historyFiltration hT hC t] (compensatedProcess T C Λ t) :=
   (measurable_countingProcess_history hT hC le_rfl).sub
@@ -622,7 +647,8 @@ theorem martingale_compensatedProcess [IsProbabilityMeasure μ] (hind : IndepFun
     fun _ _ hab _ hA => setIntegral_compensatedProcess_sub_eq_zero hT hC hind hab hA
 
 omit hT hC in
-/-- The history of one subject is generated by its pair `(T, C)` of latent times. -/
+/-- The history of one subject is contained in the σ-field generated by its pair `(T, C)` of
+latent times. -/
 theorem historyFiltration_le_comap (hT : Measurable T) (hC : Measurable C) (t : ℝ) :
     historyFiltration hT hC t ≤
       MeasurableSpace.comap (fun ω => (T ω, C ω)) inferInstance := by
@@ -742,9 +768,11 @@ noncomputable def totalCountingProcess (Ts Cs : ι → Ω → ℝ) (t : ℝ) (ω
 noncomputable def totalAtRiskProcess (Ts Cs : ι → Ω → ℝ) (t : ℝ) (ω : Ω) : ℝ :=
   ∑ i, atRiskProcess (Ts i) (Cs i) t ω
 
-/-- The **aggregated compensator** `A(t) = ∑ᵢ ∫_{(-∞, t]} Yᵢ dΛᵢ`, with `Λᵢ` the hazard measure of
-the law of `Tᵢ`. For a common law, `A(t) = ∫_{(-∞, t]} Y dΛ` (`totalCompensator_eq_of_map_eq`):
-Aalen's multiplicative intensity `Y(t) dΛ(t)`. -/
+/-- The **aggregated compensator** `A(t) = ∑ᵢ ∫_{(-∞, t]} Yᵢ dΛᵢ`, each integral read as a real
+number (`0` if infinite), with `Λᵢ` the hazard measure of the image measure `μ.map Tᵢ` (the law of
+`Tᵢ` when `μ` is a probability measure). For a common image measure and finite integrals,
+`A(t) = ∫_{(-∞, t]} Y dΛ` (`totalCompensator_eq_of_map_eq`): Aalen's multiplicative intensity
+`Y(t) dΛ(t)`. -/
 noncomputable def totalCompensator (μ : Measure Ω) (Ts Cs : ι → Ω → ℝ) (t : ℝ) (ω : Ω) : ℝ :=
   ∑ i, compensator (Ts i) (Cs i) (hazardMeasure (μ.map (Ts i))) t ω
 
@@ -762,10 +790,11 @@ theorem lintegral_totalAtRiskProcess (Λ : Measure ℝ) (t : ℝ) (ω : Ω) :
     funext fun s => atRiskProcess_eq_indicator s ω
   exact (Measurable.ennreal_ofReal (this ▸ measurable_one.indicator measurableSet_Iic)).aemeasurable
 
-/-- **Multiplicative intensity** for a common law: if every `Tᵢ` has law `F`, the aggregated
-compensator is `∫_{(-∞, t]} Y dΛ` with `Y` the number at risk and `Λ` the hazard measure of `F`
-(Aalen's model). The finiteness hypothesis holds almost surely under the model
-(`lintegral_hazardMeasure_Iic_obsTime_lt_top`). -/
+/-- **Multiplicative intensity** for a common law: for any measure `μ`, if every image measure
+`μ.map Tᵢ` is `F` (the law of `Tᵢ` when `μ` is a probability measure) and each `∫_{(-∞, t]} Yᵢ dΛ`
+is finite, the aggregated compensator is the real number `∫_{(-∞, t]} Y dΛ` with `Y` the number
+at risk and `Λ` the hazard measure of `F` (Aalen's model). The finiteness hypothesis holds almost
+surely in the independent probability model (`lintegral_hazardMeasure_Iic_obsTime_lt_top`). -/
 theorem totalCompensator_eq_of_map_eq {μ : Measure Ω} {F : Measure ℝ}
     (hlaw : ∀ i, μ.map (Ts i) = F) (t : ℝ) (ω : Ω)
     (hfin : ∀ i, ∫⁻ s in Iic t, ENNReal.ofReal (atRiskProcess (Ts i) (Cs i) s ω)
