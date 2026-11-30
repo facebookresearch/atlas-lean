@@ -10,4 +10,4 @@ The term at $n=0$ is zero under the totalized division convention $1/0=0$. Equiv
 
 ## Sources
 
-- Mathlib, [`zeta_nat_eq_tsum_of_gt_one`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/LSeries/RiemannZeta.lean#L221-L227), at revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
+- Mathlib, [`zeta_nat_eq_tsum_of_gt_one`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/LSeries/RiemannZeta.lean#L223 "zeta_nat_eq_tsum_of_gt_one"), at revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
