@@ -1,19 +1,20 @@
 # Imported code: sources and notices
 
-This library copies 423 Lean files from `formal-math`, snapshot
+This library copies 526 Lean files from `formal-math`, snapshot
 `d68020c2f7426dcf6cff29bffc63cd1ed5c50415`, at the same repository-relative
 `OpenConjectures/` paths. The source project is not changed.
 
 ATLAS adds Meta copyright/license headers, restores upstream notices omitted
-by earlier ports, and removes the `Atlas.` adapter prefix from five imports
+by earlier ports, and removes the `Atlas.` adapter prefix from twelve imports
 whose providers already exist here. Five author comments use a generic
 "automated assistance" label while retaining the human credit. Sequence titles
-and other non-license prose are omitted from 338 OEIS modules, and an OEIS
-quotation is omitted from `BailliePSWConjecture`. Two helper documentation
-directives receive new descriptions instead. Their code, author credits,
-source URLs, and original notices remain. No mathematical
-declaration or proof is changed. The new integration and tests use ATLAS's root
-license; the original code retains the third-party notices below.
+and other non-license prose are omitted from 421 OEIS modules and
+`PellNumberPrimesInfinite`, and an OEIS quotation is omitted from
+`BailliePSWConjecture`. Two helper documentation directives receive new
+descriptions instead. Code, author credits, source citations, and original
+notices remain. No mathematical declaration or proof is changed. The new
+integration and tests use ATLAS's root license; the original code retains the
+third-party notices below.
 
 [The per-file manifest](../provenance/open-conjectures.json) records source and
 imported SHA-256 hashes, immutable public upstream URLs and hashes, original
@@ -23,12 +24,12 @@ the statement's mathematical faithfulness or its current open status.
 
 ## Upstream ports
 
-- 51 files have Apache-2.0 upstream code from
+- 148 files have Apache-2.0 upstream code from
   [Formal Conjectures](https://github.com/google-deepmind/formal-conjectures).
   Original 2025/2026 Formal Conjectures Authors notices are restored in the
   corresponding files; the original [Apache license](LICENSES/formal-conjectures.txt)
   is retained verbatim.
-- 368 files additionally pass through
+- 374 files additionally pass through
   [LeanOpenProblems](https://github.com/epoch-research/LeanOpenProblems).
   Its [complete original license](LICENSES/LeanOpenProblems.txt) retains the
   MIT notice, `Copyright (c) 2026 Epoch AI`, and its separate Apache-2.0
@@ -40,9 +41,12 @@ the statement's mathematical faithfulness or its current open status.
   is also provided in [LICENSE.Apache-2.0](LICENSE.Apache-2.0).
 
 This is a selected import, not a repository-wide license declaration for the
-source project. Of 534 candidate upstream ports, 115 are withheld because
-source-provenance/source-text flags remain unresolved or their dependency
-closure requires other unadmitted code. Files without demonstrated source terms,
+source project. Of 534 candidate upstream ports, 520 are included and 14 remain
+withheld because source provenance or dependency provenance is unresolved.
+Two additional helper files supply the Vaught and Bateman–Horn ports' required
+definitions and retain their Formal Conjectures notices. Declaration mappings
+and comment-only source-prose omissions are recorded where they resolved an
+earlier provenance or source-text flag. Files without demonstrated source terms,
 raw problem prompts, archives, reviews, and execution records are not copied.
 The license of a paper, dataset, or dependency is not treated as the license of
 an entry's Lean code. Public source citations remain where available.

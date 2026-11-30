@@ -26,16 +26,18 @@ usual axiom, safety, and proof-hole checks. Tests belong in `OpenConjecturesTest
 ## Source and license information
 
 See [SOURCES.md](SOURCES.md) and the
-[per-file manifest](../provenance/open-conjectures.json) for the 423 imported
+[per-file manifest](../provenance/open-conjectures.json) for the 526 imported
 Lean files, immutable sources, and retained copyright/license notices. The
 selected code has Apache-2.0 or MIT upstream terms. Unresolved source-provenance
 and source-text cases, and dependencies outside that selected set, are excluded.
 A dependency's license does not establish the license of code that imports it.
 
-The collection includes 419 upstream ports in addition to the three entries
-outlined above. The manifest preserves their historical adequacy/status labels:
-362 of those ports still say `needs_review`, 23 `partial_scope`, and 34
-`source_faithful`. This import checks code fidelity and compilation, not those
+The collection includes 520 upstream ports and two additional dependency helpers
+in addition to the three entries outlined above. The manifest preserves the
+ports' historical adequacy/status labels: 368 still say `needs_review`,
+39 `partial_scope`, and 113 `source_faithful`. Some recorded propositions are
+resolved or disproved; importing them does not assert their truth or a current
+open status. This import checks code fidelity and compilation, not the
 statements' equivalence to their mathematical sources. No label is promoted.
 
 Original notices are preserved or restored beneath the Meta integration header.
