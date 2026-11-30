@@ -7,7 +7,7 @@
 ## Depends on
 
 - [Context-dependent trinucleotide substitution rates from a close outgroup](context-dependent-trinucleotide-substitution-rates-from-a-close-outgroup.md)
-- [The site likelihood by pruning](../../phylogenetics/felsenstein-s-pruning-algorithm/likelihood-eq-sum-prune.md)
+- [The site likelihood by pruning](../../phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/likelihood-eq-sum-prune.md)
 
 ## Remarks
 
