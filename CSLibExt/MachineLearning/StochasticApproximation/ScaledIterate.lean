@@ -246,7 +246,8 @@ theorem runMax_le (v : ι → ℝ) (x : ℕ → ι → ℝ) {t : ℕ} {r : ℝ}
 
 end RunMax
 
-/-- Eq. (11) from Assumption 6 (eq. (9)): on the box of radius `(1 + ε) g` with `g ≥ G₀`, under
+/-- For finitely many coordinates, positive weights `v`, `G₀ > 0` and `ε > 0`: eq. (11) from
+Assumption 6 (eq. (9)): on the box of radius `(1 + ε) g` with `g ≥ G₀`, under
 the admissibility condition `(1 + ε) (β G₀ + D) ≤ G₀`, each `|F_i|` is at most `v_i g`. `D ≥ 0`
 follows from (9) at `0`. -/
 theorem abs_apply_le_of_growth [Finite ι] {v : ι → ℝ} (hv : ∀ i, 0 < v i)
@@ -331,7 +332,8 @@ private theorem sa_s3_abs_le {a v_ g R ε : ℝ} (hv_ : 0 < v_)
 
 /-- **Lemma 3** (p. 192), pathwise and without the source's vacuous "x unbounded" premise: for
 the stated asynchronous update with nonfuture reads, the growth bound, positive weights, steps
-in `[0, 1]` and the admissibility condition `(1 + ε) (β G₀ + D) ≤ G₀`, from a time `t₀` with
+in `[0, 1]`, `G₀ > 0`, `ε > 0` and the admissibility condition `(1 + ε) (β G₀ + D) ≤ G₀`, from a
+time `t₀` with
 `M(t₀) ≤ G(t₀)` after which every rescaled restarted noise stays within `ε`, the rescaled
 iterate stays within `1` of the rescaled noise and the box radius never changes. -/
 theorem box_invariant [Finite ι] {F : (ι → ℝ) → ι → ℝ} {α w : ι → ℕ → Ω → ℝ}
@@ -484,7 +486,8 @@ theorem box_invariant [Finite ι] {F : (ι → ℝ) → ι → ℝ} {α w : ι �
       exact boxRadius_succ_of_le (M := runMax v fun s => x s ω) (t := t₀ + n) hle
     exact ⟨hbox1.trans hBn, hstep⟩
 
-/-- The triangle-inequality step used with Lemma 3: at one coordinate and time, if `|R| ≤ ε`
+/-- The triangle-inequality step used with Lemma 3: at one coordinate and time, for a positive
+weight `vᵢ`, if `|R| ≤ ε`
 and `|xᵢ / vᵢ - g R| ≤ g`, then `|xᵢ| ≤ vᵢ (1 + ε) g`. The all-later-times application is in the
 main theorem below. -/
 theorem abs_le_of_box_invariant [Finite ι] {x : ℕ → Ω → ι → ℝ} {v : ι → ℝ} {g R ε : ℝ}
@@ -589,7 +592,8 @@ theorem isCenteredNoise_scaledNoise [Finite ι] {m0 : MeasurableSpace Ω} {μ : 
   unfold scaledNoise
   exact IsCenteredNoise.div hwm hGm hG₀' hle (hw i t)
 
-/-- For each path and coordinate the rescaled envelope is bounded above over time. -/
+/-- For positive weights, `G₀ > 0` and `ε > 0`, for each path and coordinate the rescaled
+envelope is bounded above over time. -/
 theorem bddAbove_scaledEnvelope [Finite ι] {x : ℕ → Ω → ι → ℝ} {v : ι → ℝ} {A B G₀ ε : ℝ}
     (hv : ∀ i, 0 < v i) (hG₀ : 0 < G₀) (hε : 0 < ε) (ω : Ω) (i : ι) :
     BddAbove (Set.range fun t => (A + B * runMax (fun _ => 1) (fun s => x s ω) t ^ 2) /
@@ -704,8 +708,8 @@ variable {m0 : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ] {
   {x : ℕ → Ω → ι → ℝ} {v : ι → ℝ} {β D A B C G₀ ε : ℝ}
 
 /-- **Uniform tail bound for restarted averages of the rescaled noise** (Lemma 2 with eq. (15)):
-almost surely, for every `δ > 0`, every rescaled restarted noise stays within `δ` after one
-common late time. -/
+for positive weights, `G₀ > 0` and `ε > 0`, almost surely, for every `δ > 0`, every rescaled
+restarted noise stays within `δ` after one common late time. -/
 theorem ae_uniform_tail_scaledNoise
     (hx : IsAsyncIteration F α w τ x) (hτ_le : ∀ i j t ω, τ i j t ω ≤ t)
     (hx0 : StronglyMeasurable[ℱ 0] (x 0)) (hw_meas : ∀ i t, StronglyMeasurable[ℱ (t + 1)] (w i t))
