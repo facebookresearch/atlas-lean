@@ -4,6 +4,7 @@ Fourier analysis on finite abelian groups and the Boolean cube: DFT and FFT, Pla
 
 - [Fourier analysis on the Boolean cube](fourier-analysis-on-the-boolean-cube/README.md)
 - [Fourier transform on finite abelian groups](fourier-transform-on-finite-abelian-groups/README.md)
+- [Discrete Carleson operators](discrete-carleson-operators/README.md)
 - [Donoho–Stark uncertainty principle](donoho-stark-uncertainty-principle/README.md)
 - [Influences and the noise operator on the Boolean cube](influences-and-the-noise-operator-on-the-boolean/README.md)
 - [Riesz–Thorin interpolation theorem](riesz-thorin-interpolation-theorem/README.md)
@@ -11,3 +12,4 @@ Fourier analysis on finite abelian groups and the Boolean cube: DFT and FFT, Pla
 - [Young's convolution inequality on finite groups](young-s-convolution-inequality-on-finite-groups/README.md)
 - [Convolution theorem for the discrete Fourier transform](inv-dft-mul-dft.md)
 - [Spectral structure of Boolean functions](spectral-structure-of-boolean-functions/README.md)
+- [Structure factors of finite crystals](structure-factors-of-finite-crystals/README.md)

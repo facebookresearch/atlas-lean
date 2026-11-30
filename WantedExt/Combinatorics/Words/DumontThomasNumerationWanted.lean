@@ -9,98 +9,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.Words.DumontThomasAcceptedWords
 public import MathlibExt.Combinatorics.Words.DumontThomasNumeration
+public import MathlibExt.Combinatorics.Words.DumontThomasProperPrefix
+public import MathlibExt.Combinatorics.Words.DumontThomasRightNumeration
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Dumont–Thomas numeration.** Let $\eta$ be a substitution on an alphabet $A$, extended
-to finite words by concatenation, and let $u_0 u_1 u_2 \cdots$ be a right-infinite word over
-$A$ that is a fixed point of $\eta$ in the sense that $\eta(u_0 \cdots u_{n-1})$ is a prefix of
-$u_0 u_1 u_2 \cdots$ for every $n$. Suppose that $a = u_0$ is a growing letter, i.e.
-$|\eta^k(a)| \to \infty$. Then for every $n \ge 1$ there are a natural number $k$ and an
-$a$-admissible sequence $(m_i, a_i)_{0 \le i \le k}$ of pairs of a finite word and a letter
-such that $m_k$ is nonempty and $u_0 \cdots u_{n-1} = \eta^k(m_k) \cdots \eta^0(m_0)$.
-Moreover, if $k'$ and an $a$-admissible sequence $(m'_i, a'_i)_{0 \le i \le k'}$ have the
-same properties, then $k' = k$ and $(m'_i, a'_i) = (m_i, a_i)$ for every $i \le k$.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Theorem 3.2 (Dumont and Thomas, Theorem 1.5). -/
-public theorem_wanted dumontThomas_numeration {A : Type*} (η : A → List A)
-    (hη : IsSubstitution η) (a : A) (u : ℕ → A)
-    (hfix : ∀ n i (hi : i < (morphExtend η ((List.range n).map u)).length),
-      (morphExtend η ((List.range n).map u))[i] = u i)
-    (hu₀ : u 0 = a)
-    (hgrow : Filter.Tendsto (fun k => (morphIterate η k [a]).length) Filter.atTop
-      Filter.atTop)
-    (n : ℕ) (hn : 1 ≤ n) :
-    ∃ k s, (IsLetterAdmissibleSequence η a s k ∧ (s k).1 ≠ [] ∧
-        (List.range n).map u =
-          ((List.range (k + 1)).reverse.map fun j => morphIterate η j (s j).1).flatten) ∧
-      ∀ k' s', (IsLetterAdmissibleSequence η a s' k' ∧ (s' k').1 ≠ [] ∧
-        (List.range n).map u =
-          ((List.range (k' + 1)).reverse.map fun j => morphIterate η j (s' j).1).flatten) →
-        k' = k ∧ ∀ i ≤ k, s' i = s i
-
-/-- **Admissible sequences are determined by their weighted length.** Let $\eta$ be a
-substitution on an alphabet $A$, let $b \in A$ and $k \in \mathbb{N}$, and let
-$(m_i, a_i)_{i = 0, \dots, k}$ and $(m'_i, a'_i)_{i = 0, \dots, k}$ be two $b$-admissible
-sequences with $\sum_{j=0}^{k} |\eta^j(m_j)| = \sum_{j=0}^{k} |\eta^j(m'_j)|$. Then
-$(m_i, a_i) = (m'_i, a'_i)$ for every $i \le k$.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Lemma 3.4 (Dumont and Thomas, Lemma 1.3). -/
-public theorem_wanted letterAdmissibleSequence_eq_of_weightedLength_eq {A : Type*}
-    (η : A → List A) (hη : IsSubstitution η) (k : ℕ) (b : A) (s s' : ℕ → List A × A)
-    (hs : IsLetterAdmissibleSequence η b s k) (hs' : IsLetterAdmissibleSequence η b s' k)
-    (hsum : ∑ j ∈ Finset.range (k + 1), (morphIterate η j (s j).1).length =
-      ∑ j ∈ Finset.range (k + 1), (morphIterate η j (s' j).1).length) :
-    ∀ i ≤ k, s i = s' i
-
-/-- **Decomposition of a proper prefix of an iterated image.** Let $\eta$ be a substitution on
-an alphabet $A$, let $\ell \ge 1$ and $a \in A$, and let $m$ be a proper prefix of
-$\eta^\ell(a)$, that is, a prefix of strictly smaller length. Then there are words $m'$ and
-$m''$ over $A$ and a letter $a' \in A$ such that $m'a'$ is a prefix of $\eta(a)$, $m''$ is a
-proper prefix of $\eta^{\ell-1}(a')$, and $m = \eta^{\ell-1}(m')\,m''$.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Lemma 3.5 (Dumont and Thomas, Lemma 1.4). -/
-public theorem_wanted properPrefix_morphIterate_decomposition {A : Type*} (η : A → List A)
-    (hη : IsSubstitution η) (ℓ : ℕ) (hℓ : 1 ≤ ℓ) (a : A) (m : List A)
-    (hm : m <+: morphIterate η ℓ [a]) (hlt : m.length < (morphIterate η ℓ [a]).length) :
-    ∃ (m' : List A) (a' : A) (m'' : List A), m' ++ [a'] <+: η a ∧
-      m'' <+: morphIterate η (ℓ - 1) [a'] ∧
-      m''.length < (morphIterate η (ℓ - 1) [a']).length ∧
-      m = morphIterate η (ℓ - 1) m' ++ m''
-
-/-- **The automaton reads off the letters of an admissible sequence.** Let $\eta$ be a
-substitution, let $x$ be a letter, let $k \ge 1$, and let $(m_i, a_i)_{i = 0, \dots, k-1}$ be an
-$x$-admissible sequence. Then for every $i < k$, the substitution automaton started at $x$ ends in
-the state $a_i$ after reading the digit word $|m_{k-1}|\,|m_{k-2}| \cdots |m_i|$, whose digits are
-the lengths of $m_{k-1}, \dots, m_i$ in this order.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Lemma 3.6. -/
-public theorem_wanted substitutionAutomaton_admissibleSequence {A : Type*} (η : A → List A)
-    (hη : IsSubstitution η) (k : ℕ) (hk : 1 ≤ k) (x : A) (s : ℕ → List A × A)
-    (hs : IsLetterAdmissibleSequence η x s (k - 1)) :
-    ∀ i < k,
-      substitutionAutomaton η x ((List.range (k - i)).map fun t => (s (k - 1 - t)).1.length) =
-        some (s i).2
-
-/-- **Accepted digit words come from admissible sequences.** Let $\eta$ be a substitution on an
-alphabet $A$, let $x \in A$, let $k \ge 1$, and let $v_0, v_1, \dots, v_{k-1}$ be natural
-numbers. If the digit word $v_{k-1} v_{k-2} \cdots v_0$ is accepted by the automaton
-$\mathcal{A}_{\eta,x}$ (that is, its run from $x$ is defined), then there is an $x$-admissible
-sequence $(m_i, a_i)_{0 \le i \le k-1}$ with $|m_i| = v_i$ for every $i < k$.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Lemma 3.8. -/
-public theorem_wanted exists_letterAdmissibleSequence_of_accepted {A : Type*}
-    (η : A → List A) (hη : IsSubstitution η) (k : ℕ) (hk : 1 ≤ k) (x : A) (v : ℕ → ℕ)
-    (hv : (substitutionAutomaton η x ((List.range k).map fun t => v (k - 1 - t))).isSome) :
-    ∃ s, IsLetterAdmissibleSequence η x s (k - 1) ∧ ∀ i < k, (s i).1.length = v i
 
 /-- **Proper prefixes of iterated images have unique admissible expansions.** Let $\eta$ be a
 substitution on an alphabet $A$, let $x \in A$, let $p \ge 1$, and let $m$ be a proper prefix
@@ -120,29 +36,6 @@ public theorem_wanted existsUnique_letterAdmissibleSequence_of_properPrefix {A :
         m.length = ∑ j ∈ Finset.range p, (morphIterate η j (s' j).1).length →
         ∀ i < p, s' i = s i) ∧
       m = ((List.range p).reverse.map fun j => morphIterate η j (s j).1).flatten
-
-/-- **Tails are injective and order-preserving.** Let $\eta$ be a substitution, let $x$ be a
-letter, let $p \ge 1$, and let $(m_j, a_j)_{j = 0, \dots, p-1}$ and
-$(m'_j, a'_j)_{j = 0, \dots, p-1}$ be $x$-admissible sequences. Put
-$n = \sum_{j<p} |\eta^j(m_j)|$ and $n' = \sum_{j<p} |\eta^j(m'_j)|$, and let $t$ and $t'$ be the
-digit words $|m_{p-1}| \cdots |m_0|$ and $|m'_{p-1}| \cdots |m'_0|$. Then $n = n'$ if and only if
-$t = t'$, and $n < n'$ if and only if $t$ is lexicographically smaller than $t'$, with digits
-compared as natural numbers.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Lemma 3.12. -/
-public theorem_wanted tail_injective_and_strictMono {A : Type*} (η : A → List A)
-    (hη : IsSubstitution η) (p : ℕ) (hp : 1 ≤ p) (x : A) (s s' : ℕ → List A × A)
-    (hs : IsLetterAdmissibleSequence η x s (p - 1))
-    (hs' : IsLetterAdmissibleSequence η x s' (p - 1)) :
-    ((∑ j ∈ Finset.range p, (morphIterate η j (s j).1).length =
-        ∑ j ∈ Finset.range p, (morphIterate η j (s' j).1).length) ↔
-      (List.range p).reverse.map (fun j => (s j).1.length) =
-        (List.range p).reverse.map (fun j => (s' j).1.length)) ∧
-    ((∑ j ∈ Finset.range p, (morphIterate η j (s j).1).length <
-        ∑ j ∈ Finset.range p, (morphIterate η j (s' j).1).length) ↔
-      (List.range p).reverse.map (fun j => (s j).1.length) <
-        (List.range p).reverse.map (fun j => (s' j).1.length))
 
 /-- **Dumont–Thomas numeration for right-infinite periodic points.** Let $\eta$ be a
 substitution on an alphabet $A$, let $a \in A$ be a growing letter, i.e.
@@ -214,43 +107,6 @@ public theorem_wanted dumontThomas_numeration_leftPeriodic {A : Type*} (η : A �
           ((List.range k').reverse.map fun j => morphIterate η j (s' j).1).flatten) →
         k' = k ∧ ∀ i < k, s' i = s i
 
-/-- **Quotient and remainder for positive Dumont–Thomas representations.** Let $\eta$ be a
-substitution and let $u$ be a two-sided periodic point of $\eta$ with least period $p$ whose
-seed letters $u_{-1}$ and $u_0$ are growing, that is, $|\eta^j(u_{-1})|$ and $|\eta^j(u_0)|$
-tend to infinity with $j$. Let $N \ge 1$, let $k$ be a multiple of $p$, and let
-$(m_i, a_i)_{0 \le i \le k-1}$ be a $u_0$-admissible sequence (admissible with respect to
-$\eta$, with $m_{k-1} a_{k-1}$ a prefix of $\eta(u_0)$) such that the word
-$m_{k-1} m_{k-2} \cdots m_{k-p}$ is nonempty and
-$u_0 u_1 \cdots u_{N-1} = \eta^{k-1}(m_{k-1}) \cdots \eta^1(m_1) \eta^0(m_0)$. Put
-$q = \sum_{j=0}^{k-p-1} |\eta^j(m_{j+p})|$ and $r = \sum_{j=0}^{p-1} |\eta^j(m_j)|$. Then
-$r < |\eta^p(u_q)|$ and the letter of $\eta^p(u_q)$ at position $r$ (counting from $0$) is
-$u_N$; the digit word $0\,|m_{k-1}|\,|m_{k-2}| \cdots |m_p|$ is the Dumont–Thomas complement
-representation $\operatorname{rep}_u(q)$ of $q$ for $\eta$, $u$ and $p$; and the sequence
-$(m_i, a_i)_{0 \le i \le p-1}$ is $u_q$-admissible.
-
-The hypotheses on $N$, $k$ and $(m_i, a_i)$ say that $0\,|m_{k-1}| \cdots |m_0|$ is
-$\operatorname{rep}_u(N)$; in the source, $q$ and $r$ are the $u$-quotient and the
-$u$-remainder of $N$.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Lemma 4.9 (with the `u`-quotient and `u`-remainder of
-Section 4). -/
-public theorem_wanted dumontThomasRep_quotient_remainder_pos {A : Type*} (η : A → List A)
-    (u : ℤ → A) (p : ℕ) (hu : IsPeriodicPointWithGrowingSeed η u p) (N k : ℕ)
-    (s : ℕ → List A × A) (hN : 1 ≤ N) (hk : p ∣ k)
-    (hs : IsLetterAdmissibleSequence η (u 0) s (k - 1))
-    (htop : ((List.range p).map fun t => (s (k - 1 - t)).1).flatten ≠ [])
-    (hpre : (List.range N).map (fun j : ℕ => u j) =
-      ((List.range k).reverse.map fun j => morphIterate η j (s j).1).flatten) :
-    (morphIterate η p [u (∑ j ∈ Finset.range (k - p),
-        (morphIterate η j (s (j + p)).1).length : ℕ)])[
-        ∑ j ∈ Finset.range p, (morphIterate η j (s j).1).length]? = some (u N) ∧
-      IsDumontThomasRep η u p
-        (∑ j ∈ Finset.range (k - p), (morphIterate η j (s (j + p)).1).length : ℕ)
-        (0 :: (List.range (k - p)).reverse.map fun j => (s (j + p)).1.length) ∧
-      IsLetterAdmissibleSequence η
-        (u (∑ j ∈ Finset.range (k - p), (morphIterate η j (s (j + p)).1).length : ℕ)) s (p - 1)
-
 /-- **Quotient and remainder for negative positions.** Let $\eta$ be a substitution on an
 alphabet $A$ and let $u : \mathbb{Z} \to A$ be a two-sided periodic point of $\eta$ with least
 period $p$ whose seed letters $u_{-1}$ and $u_0$ are both growing. Let $N \ge 2$ and $k$ be
@@ -303,29 +159,6 @@ public theorem_wanted seedAutomaton_dumontThomasRep {A : Type*} (η : A → List
     (p : ℕ) (hu : IsPeriodicPointWithGrowingSeed η u p) (n : ℤ) :
     (∃ w, IsDumontThomasRep η u p n w) ∧
       ∀ w, IsDumontThomasRep η u p n w → seedAutomaton η (u (-1)) (u 0) w = some (u n)
-
-/-- **Neutral words of the seed automaton.** Let $\eta$ be a substitution on an alphabet $A$,
-and let $u : \mathbb{Z} \to A$ be a two-sided periodic point of $\eta$ whose least period is
-$p$ and whose seed letters $u_{-1}$ and $u_0$ are growing ($|\eta^k(u_{-1})| \to \infty$ and
-$|\eta^k(u_0)| \to \infty$ as $k \to \infty$). Let $\mathcal{A}_{\eta,s}$ be the automaton of
-the seed $s = u_{-1}|u_0$, let $W_{\min} = 0^p$, and let
-$W_{\max} = \mathrm{last}_{\eta,p}(u_{-1})$ be the digit word along last letters with $p$ steps
-starting from $u_{-1}$. Then for every word $v$ of natural numbers and every $i \in \mathbb{N}$:
-if $\mathcal{A}_{\eta,s}$ accepts $0v$, then it accepts $0\,W_{\min}^i\,v$ with the same output;
-and if $\mathcal{A}_{\eta,s}$ accepts $1v$, then it accepts $1\,W_{\max}^i\,v$ with the same
-output.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Lemma 7.1. -/
-public theorem_wanted seedAutomaton_neutral_padding {A : Type*} (η : A → List A) (u : ℤ → A)
-    (p : ℕ) (hu : IsPeriodicPointWithGrowingSeed η u p) (v : List ℕ) (i : ℕ) :
-    ((seedAutomaton η (u (-1)) (u 0) (0 :: v)).isSome →
-        seedAutomaton η (u (-1)) (u 0) (0 :: (List.replicate (i * p) 0 ++ v)) =
-          seedAutomaton η (u (-1)) (u 0) (0 :: v)) ∧
-      ((seedAutomaton η (u (-1)) (u 0) (1 :: v)).isSome →
-        seedAutomaton η (u (-1)) (u 0)
-            (1 :: ((List.replicate i (lastLetterDigits η p (u (-1)))).flatten ++ v)) =
-          seedAutomaton η (u (-1)) (u 0) (1 :: v))
 
 /-- **The Dumont–Thomas representation is increasing.** Let $\eta$ be a substitution and let $u$
 be a two-sided periodic point of $\eta$ with least period $p$ whose seed letters $u_{-1}$ and

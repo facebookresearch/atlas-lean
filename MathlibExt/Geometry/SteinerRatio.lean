@@ -288,9 +288,9 @@ over finite sets $V$ of at least two points in the Euclidean plane of the length
 minimal tree for $V$ divided by the length of a minimum spanning tree of $V$, is at most
 $\sqrt{3}/2$.
 
-Source: Gilbert and Pollak, *Steiner minimal trees* (1968): the
-equilateral triangle gives the upper bound `√3 / 2`. Known literature
-result; the triangle computation is not supplied here. -/
+Source: Gilbert and Pollak, *Steiner minimal trees* (1968). For the three vertices of an
+equilateral triangle of side $\sqrt{3}$, a minimum spanning tree has length $2\sqrt{3}$.
+The three unit edges to the center form a Steiner tree of length $3$, giving the upper bound. -/
 theorem gilbertPollakUpperBound_wanted : steinerRatioConstant ≤ Real.sqrt 3 / 2 := by
   have hbounded : BddBelow {r : ℝ | ∃ V : Finset Plane, 2 ≤ V.card ∧
       r = steinerLength V / mstLength V} := by

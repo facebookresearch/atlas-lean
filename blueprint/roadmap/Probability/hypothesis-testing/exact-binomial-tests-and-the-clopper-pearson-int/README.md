@@ -1,5 +1,6 @@
 # Exact binomial tests and the Clopper–Pearson interval
 
+- [Conditional binomial tests](conditional-binomial-tests/README.md)
 - [Upper tail of the binomial law](upper-tail-binomial.md)
 - [Exact binomial test of a one-sided null p ≤ p₀](is-valid-pvalue-upper-tail-pvalue-binomi.md)
 - [Lower tail of the binomial law](binomial-real-iic.md)
@@ -26,3 +27,5 @@
 - [One-sided coverage of the Clopper–Pearson lower limit](clopper-pearson-lower-coverage.md)
 - [One-sided coverage of the Clopper–Pearson upper limit](clopper-pearson-upper-coverage.md)
 - [Coverage of the Clopper–Pearson interval](clopper-pearson-coverage.md)
+
+- [Statistical certification of simulators by exact finite-sample tests](statistical-certification-of-simulators-by-exact.md)
