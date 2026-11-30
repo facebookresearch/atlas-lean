@@ -41,6 +41,7 @@ operators `unitary (E →L[𝕜] E)` of a finite-dimensional inner product space
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013),
   Examples 7.27 and 7.28 (the compactness of `O(n)` and `SO(n)`).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
