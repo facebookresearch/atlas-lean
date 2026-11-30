@@ -158,10 +158,10 @@ private theorem coe_list_prod_one_sub_avgUpper {N : ℕ} [NeZero N] (l : List �
       one_apply_eq_self, FunLike.coe_sub, avgUpper, coe_averageMap_gammaNRep hp hpN ih', ih',
       List.foldr_cons, SlashAction.sub_slash]
 
-/-- **Atkin-Lehner main lemma** (Carlton, Theorem 1, cusp forms). If `f ∈ S_k(Γ₀(N))` has
-`a_n(f) = 0` for every `n` coprime to `N`, then `f` lies in the span of the images of
-`rescaleLin` with `d = p`, `R = N / p` over the primes `p ∣ N`. As `rescaleLin` sends `g` to
-`g ∣[k] diag(p, 1)`, that is `τ ↦ p ^ (k - 1) * g (p * τ)`, this says
+/-- **Atkin-Lehner main lemma** (Carlton, Theorem 1, cusp forms). If `N ≥ 1` and
+`f ∈ S_k(Γ₀(N))` has `a_n(f) = 0` for every `n` coprime to `N`, then `f` lies in the span of the
+images of `rescaleLin` with `d = p`, `R = N / p` over the primes `p ∣ N`. As `rescaleLin` sends
+`g` to `g ∣[k] diag(p, 1)`, that is `τ ↦ p ^ (k - 1) * g (p * τ)`, this says
 `f = ∑_{p ∣ N} p ^ (k - 1) * g_p (p * τ)` with `g_p ∈ S_k(Γ₀(N / p))`. For `N = 1` the
 supremum is `⊥` and `f = 0`. -/
 theorem mem_iSup_range_rescaleLin_of_qCoeff_eq_zero {N : ℕ} [NeZero N] {k : ℤ}
