@@ -6,3 +6,5 @@ Models of transcription-factor binding and gene regulation: position weight matr
 - [GPS model of ChIP-seq binding events](gps-model-of-chip-seq-binding-events/README.md)
 - [ChromHMM chromatin-state model](chromhmm-chromatin-state-model/README.md)
 - [Activity-by-contact model of enhancer–gene regulation](activity-by-contact-enhancer-gene-model/README.md)
+- [Exact p-values of position weight matrix scores](exact-p-values-of-position-weight-matrix-scores/README.md)
+- [Jaccard distance between PWM binding-site models](jaccard-distance-between-pwm-binding-site-models/README.md)

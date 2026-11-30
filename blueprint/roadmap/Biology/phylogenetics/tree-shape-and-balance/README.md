@@ -10,3 +10,7 @@ Shape statistics of rooted trees: balance indices and their metaconcepts, extrem
 - [Sackin and colless building blocks](sackin-and-colless-building-blocks/README.md)
 - [Tree balance indices](tree-balance-indices/README.md)
 - [Tree balance metaconcepts](tree-balance-metaconcepts/README.md)
+- [Anagenetic and cladogenetic trait change on Yule trees](anagenetic-and-cladogenetic-trait-change-on-yule-trees/README.md)
+- [Multi-type ERM and Yule trees](multi-type-erm-and-yule-trees/README.md)
+- [Protracted speciation](protracted-speciation/README.md)
+- [Sampled trees of epidemics with age-dependent removal](sampled-trees-of-epidemics-with-age-dependent-removal/README.md)

@@ -5,3 +5,12 @@ Trees described by their splits, clusters, triplets and quartets: compatibility 
 - [Splits, compatibility, ultrametrics and UPGMA](splits-compatibility-ultrametrics-and-upgma/README.md)
 - [Quartet support and determination of trees by quartets](quartet-support-and-determination-of-trees-by-qu/README.md)
 - [ASTRAL weighted-quartet species-tree estimation](astral-weighted-quartet-species-tree-estimation/README.md)
+- [Fixing taxon traceability](fixing-taxon-traceability/README.md)
+- [Lassos for phylogenetic trees](lassos-for-phylogenetic-trees/README.md)
+- [Phylogenetic groves](phylogenetic-groves/README.md)
+- [Topological lassos for dendrograms](topological-lassos-for-dendrograms/README.md)
+- [UPGMA cones](upgma-cones/README.md)
+
+- [RF-optimal gene tree refinement and completion](rf-optimal-gene-tree-refinement-and-completion/README.md)
+- [Split-incompatibility scores for majority-rule supertrees](split-incompatibility-scores-for-majority-rule-supertrees/README.md)
+- [Guide tree merger for disjoint tree merging](guide-tree-merger-for-disjoint-tree-merging/README.md)

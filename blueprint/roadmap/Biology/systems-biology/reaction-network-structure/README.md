@@ -21,3 +21,8 @@ Deterministic mass-action reaction networks: steady-state varieties and their bo
 - [Oscillatory cores of reaction networks](oscillatory-cores-of-reaction-networks/README.md)
 - [Quasi-chemical maps](quasi-chemical-maps/README.md)
 - [Weakly reversible deficiency-zero realizations](weakly-reversible-deficiency-zero-realizations/README.md)
+- [Analytic steady states of reaction-network ODEs](analytic-steady-states-of-reaction-network-odes/README.md)
+- [Semidefinite classification of parameter regions](semidefinite-classification-of-parameter-regions/README.md)
+- [Monotone systems and sign consistency](monotone-systems-and-sign-consistency/README.md)
+- [Emergence of autocatalytic sets in random catalysis](emergence-of-autocatalytic-sets-in-random-catalysis/README.md)
+- [Pseudo-RAF sets of catalytic reaction systems](pseudo-raf-sets-of-catalytic-reaction-systems/README.md)
