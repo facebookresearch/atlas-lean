@@ -10,6 +10,7 @@ module
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Probability.Distributions.Pareto
+import MathlibExt.Probability.Distributions.ExponentialMemoryless
 import MathlibExt.Probability.Distributions.ExponentialMoments
 import MathlibExt.Probability.Queueing.EquilibriumResidualService
 
@@ -26,6 +27,18 @@ private theorem dirac_two_mean :
 -- For constant service 2 the strict tail jumps at 2, including at the atom itself.
 example : Measure.dirac (2 : ℝ) (Ioi 0) = 1 ∧ Measure.dirac (2 : ℝ) (Ioi 2) = 0 := by
   norm_num [Measure.dirac_apply' _ measurableSet_Ioi]
+
+-- Independently compute the CDF complement at the atom, then pin the public clause's endpoint.
+private theorem dirac_two_survival_at_atom :
+    ENNReal.ofReal (1 - cdf (Measure.dirac (2 : ℝ)) 2) = 0 := by
+  rw [cdf_eq_real]
+  norm_num [Measure.real, Measure.dirac_apply' _ measurableSet_Iic]
+
+example : Measure.dirac (2 : ℝ) (Ioi 2) = 0 := by
+  calc
+    _ = ENNReal.ofReal (1 - cdf (Measure.dirac (2 : ℝ)) 2) :=
+      ((equilibrium_residual_service (Measure.dirac (2 : ℝ))).1 2).symm
+    _ = 0 := dirac_two_survival_at_atom
 
 -- The residual law has constant density 1/2 on [0, 2), with no mass elsewhere.
 private theorem dirac_two_residual :
@@ -91,11 +104,7 @@ example :
       (∫⁻ x, ENNReal.ofReal x ∂expMeasure 2)) = expMeasure 2 := by
   have hr : (0 : ℝ) < 2 := by norm_num
   let _ := isProbabilityMeasure_expMeasure hr
-  have hae : ∀ᵐ x ∂expMeasure 2, 0 ≤ x := by
-    simp only [ae_iff, not_le]
-    change expMeasure 2 (Iio 0) = 0
-    rw [expMeasure, gammaMeasure, withDensity_apply _ measurableSet_Iio]
-    exact lintegral_exponentialPDF_of_nonpos le_rfl
+  have hae : ∀ᵐ x ∂expMeasure 2, 0 ≤ x := ae_nonneg_gammaMeasure 1 2
   have hm : (∫⁻ x, ENNReal.ofReal x ∂expMeasure 2) = ENNReal.ofReal (1 / 2) := by
     have hi : Integrable (fun x : ℝ ↦ x) (expMeasure 2) := integrable_id_expMeasure hr
     rw [← ofReal_integral_eq_lintegral_ofReal hi hae, integral_id_expMeasure hr, one_div]
@@ -107,8 +116,7 @@ example :
   by_cases ht : 0 ≤ t
   · rw [indicator_of_mem ht, exponentialPDF_of_nonneg ht]
     have htail : (expMeasure 2).real (Ioi t) = Real.exp (-(2 * t)) := by
-      rw [← compl_Iic, measureReal_compl measurableSet_Iic, probReal_univ, ← cdf_eq_real,
-        cdf_expMeasure_eq hr, ite_eq_left ht, sub_sub_cancel]
+      rw [survival_eq_one_sub_cdf, cdf_expMeasure_eq hr, ite_eq_left ht, sub_sub_cancel]
     rw [← ENNReal.ofReal_toReal (measure_ne_top (expMeasure 2) (Ioi t)), ← measureReal_def,
       htail, ← ENNReal.ofReal_div_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
     congr 1
