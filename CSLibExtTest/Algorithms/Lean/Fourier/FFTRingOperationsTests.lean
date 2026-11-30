@@ -83,11 +83,67 @@ example : (fft 3 (2 : ZMod 17) x3).time = 175 := by decide
 example : (fft 1 (16 : ZMod 17) x1).time - (fftR 1 16 x1).time = 10 := by decide
 example : (fft 3 (2 : ZMod 17) x3).time - (fftR 3 2 x3).time = 120 := by decide
 
+-- The same values from the theorems.
+example : (fftR 3 (2 : ZMod 17) x3).time = 55 := by
+  have h := fftR_time_add_one 3 (2 : ZMod 17) x3
+  simp at h
+  omega
+
+example : (fft 3 (2 : ZMod 17) x3).time = (fftR 3 2 x3).time + 120 := by
+  simpa using fft_time_eq_fftR_time_add 3 (2 : ZMod 17) x3
+
+example : (fftR 1 (16 : ZMod 17) x1).time ≤ (fft 1 16 x1).time :=
+  fftR_time_le_fft_time 1 16 x1
+
+example : (fftR 1 (16 : ZMod 17) x1).time ≤ 6 := fftR_time_le 1 16 x1
+
 -- A pass of four butterflies costs `16`; its last twiddle advance computes `2 ^ 4 = 16`, which
 -- `fftR` discards, and is charged.
 example : (fftButterfliesR (2 : ZMod 17) (⟨#[1, 2, 3, 4], rfl⟩ : Vector (ZMod 17) 4)
     ⟨#[5, 6, 7, 8], rfl⟩ (Vector.replicate (4 * 2) 0)).time = 16 := by decide
 example : (fftButterfliesR (2 : ZMod 17) (⟨#[1, 2, 3, 4], rfl⟩ : Vector (ZMod 17) 4)
     ⟨#[5, 6, 7, 8], rfl⟩ (Vector.replicate (4 * 2) 0)).ret.1 = 16 := by decide
+
+/-! ### Forms of the count -/
+
+-- The subtraction forms, at every `d`.
+example {R : Type*} [CommRing R] (d : Nat) (omega : R) (xs : Vector R (2 ^ d)) :
+    (fft d omega xs).time - (fftR d omega xs).time = 5 * d * 2 ^ d := by
+  have h := fft_time_eq_fftR_time_add d omega xs
+  omega
+
+example {R : Type*} [CommRing R] (d : Nat) (omega : R) (xs : Vector R (2 ^ d)) :
+    (fftR d omega xs).time = (2 * d + 1) * 2 ^ d - 1 :=
+  Nat.eq_sub_of_add_eq (fftR_time_add_one d omega xs)
+
+-- At `d = 0` the bound forces no operations; with constant `2` it fails at `d = 1`.
+example {R : Type*} [CommRing R] (omega : R) (xs : Vector R (2 ^ 0)) :
+    (fftR 0 omega xs).time = 0 := by
+  simpa using fftR_time_le 0 omega xs
+
+example : ¬ (fftR 1 (16 : ZMod 17) x1).time ≤ 2 * 2 ^ 1 * 1 := by decide
+
+/-! ### Several depths, by compiled evaluation -/
+
+private def checkDepths : IO Unit := do
+  for d in List.range 9 do
+    let xs : Vector (ZMod 17) (2 ^ d) := Vector.ofFn fun i => ((i.val * 7 + 3 : Nat) : ZMod 17)
+    for w in ([0, 2, 3, 4, 16] : List Nat) do
+      let a := fftR d (w : ZMod 17) xs
+      let b := fft d (w : ZMod 17) xs
+      unless a.ret == b.ret do
+        throw (IO.userError s!"returned vectors differ at d = {d}, omega = {w}")
+      unless a.time + 1 == (2 * d + 1) * 2 ^ d do
+        throw (IO.userError s!"wrong ring-operation count at d = {d}")
+      unless b.time == a.time + 5 * d * 2 ^ d do
+        throw (IO.userError s!"wrong remainder at d = {d}")
+
+#eval checkDepths
+
+#print axioms fftR_ret
+#print axioms fftR_time_add_one
+#print axioms fft_time_eq_fftR_time_add
+#print axioms fftR_time_le_fft_time
+#print axioms fftR_time_le
 
 end Cslib.Algorithms.Lean.TimeM
