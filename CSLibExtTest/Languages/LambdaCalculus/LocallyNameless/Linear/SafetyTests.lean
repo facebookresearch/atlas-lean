@@ -14,12 +14,18 @@ public import CSLibExt.Languages.LambdaCalculus.LocallyNameless.Linear.Safety
 
 Statement pins restate every public declaration of `Linear.Safety` (each theorem with exactly the
 instance assumptions of its declaration, and each rule of `Value`, `Step` and `AffineTyping`), so
-an added hypothesis or a drifted statement fails here.
+an added hypothesis or a drifted statement fails here; dropping an instance assumption from a
+declaration need not.
 
 Boundary tests:
-* affine typing accepts `λx. ⟨⟩ : A ⊸ 1`, and linear typing rejects it;
-* the notes' example `λx. λy. x : A ⊸ B ⊸ A` is affine and not linear;
+* affine typing accepts `λx. ⟨⟩ : A ⊸ 1`, and linear typing rejects it (with inexhaustible
+  names);
+* the notes' example `λx. λy. x : A ⊸ B ⊸ A` is affine and, with inexhaustible names, not
+  linear;
 * each kind of redex takes its step;
+* an open tensor elimination with distinct resources `x`, `y` in the two pair components and `z`
+  in the body puts the second component first and keeps `z`, and the public preservation theorem
+  types the result in an ambient context ordered differently from the premises;
 * call by value does not substitute an argument that is not a value, and reduces the function of
   an application before its argument;
 * an additive pair of non-values is a value and does not step; a variable is not a value;
@@ -159,7 +165,8 @@ example (A : Ty Base) : AffineTyping ([] : Context Var (Ty Base)) (.abs .unit) (
   .abs ∅ fun x _ => .weaken (Γ₁ := []) (Δ := [⟨x, A⟩])
     ⟨List.nodupKeys_singleton _, List.Perm.refl _⟩ .unit
 
-/-- Linear typing rejects `λx. ⟨⟩ : A ⊸ 1`. -/
+/-- Linear typing rejects `λx. ⟨⟩ : A ⊸ 1`, when outside every finite set of names there is
+another name. -/
 example [HasFresh Var] (A : Ty Base) :
     ¬ ([] : Context Var (Ty Base)) ⊢ .abs .unit ∶ (lolli A one) := by
   intro h
@@ -178,7 +185,8 @@ example (A B : Ty Base) :
         simpa [List.NodupKeys, List.keys] using hy,
        List.Perm.swap _ _ _⟩ .var
 
-/-- The notes' example `λx. λy. x : A ⊸ B ⊸ A` is not linear. -/
+/-- The notes' example `λx. λy. x : A ⊸ B ⊸ A` is not linear, when outside every finite set of
+names there is another name. -/
 example [HasFresh Var] (A B : Ty Base) :
     ¬ ([] : Context Var (Ty Base)) ⊢ .abs (.abs (.bvar 1)) ∶ (lolli A (lolli B A)) := by
   intro h
@@ -200,6 +208,52 @@ example : Step (.proj₁ (.lpair .unit .lunit) : Term Var) .unit := .proj₁Pair
 example : Step (.proj₂ (.lpair .unit .lunit) : Term Var) .lunit := .proj₂Pair
 example : Step (.casePlus (.inl .unit) (.bvar 0) .lunit : Term Var) .unit := .casePlusInl .unit
 example : Step (.casePlus (.inr .unit) .lunit (.bvar 0) : Term Var) .unit := .casePlusInr .unit
+
+/-- An open tensor elimination. With `vx = ⟨x, x⟩` and `vy = ⟨y, y⟩` lazy additive pairs (values
+built from distinct resources `x` and `y`), `case ⟨vx, vy⟩ of ⟨a, b⟩ => ⟨⟨b, a⟩, z⟩` steps to
+`⟨⟨vy, vx⟩, z⟩`: bound index `0` is the second component and index `1` the first, and `z` is kept.
+With `x : A`, `y : B` and `z : C`, preservation types the result in the ambient context
+`z, x, y`, while the premises split it as `x, y` (for the pair) and `z` (for the body). -/
+example [DecidableEq Var] [HasFresh Var] (x y z : Var) (hxy : x ≠ y) (hxz : x ≠ z)
+    (hyz : y ≠ z) (A B C : Ty Base) :
+    Step (.casePair (.pair (.lpair (.fvar x) (.fvar x)) (.lpair (.fvar y) (.fvar y)))
+        (.pair (.pair (.bvar 0) (.bvar 1)) (.fvar z)) : Term Var)
+      (.pair (.pair (.lpair (.fvar y) (.fvar y)) (.lpair (.fvar x) (.fvar x))) (.fvar z)) ∧
+    ([⟨z, C⟩, ⟨x, A⟩, ⟨y, B⟩] : Context Var (Ty Base)) ⊢
+      .pair (.pair (.lpair (.fvar y) (.fvar y)) (.lpair (.fvar x) (.fvar x))) (.fvar z) ∶
+      (tensor (tensor (.with B B) (.with A A)) C) := by
+  have hstep : Step (.casePair (.pair (.lpair (.fvar x) (.fvar x)) (.lpair (.fvar y) (.fvar y)))
+      (.pair (.pair (.bvar 0) (.bvar 1)) (.fvar z)) : Term Var)
+      (.pair (.pair (.lpair (.fvar y) (.fvar y)) (.lpair (.fvar x) (.fvar x))) (.fvar z)) :=
+    .casePairPair (.lpair (LC.lpair (LC.fvar x) (LC.fvar x)))
+      (.lpair (LC.lpair (LC.fvar y) (LC.fvar y)))
+  refine ⟨hstep, hstep.preservation ?_⟩
+  have hperm : ([⟨z, C⟩, ⟨x, A⟩, ⟨y, B⟩] : Context Var (Ty Base)).Perm
+      ([⟨x, A⟩, ⟨y, B⟩] ++ [⟨z, C⟩]) :=
+    List.perm_append_comm (l₁ := ([⟨z, C⟩] : Context Var (Ty Base)))
+      (l₂ := [⟨x, A⟩, ⟨y, B⟩])
+  refine Typing.casePair (A := .with A A) (B := .with B B)
+    (Γ₁ := [⟨x, A⟩, ⟨y, B⟩]) (Δ := [⟨z, C⟩]) {x, y, z} ⟨?_, hperm⟩
+    (Typing.pair (Γ₁ := [⟨x, A⟩]) (Γ₂ := [⟨y, B⟩]) ⟨?_, List.Perm.refl _⟩
+      (.lpair .var .var) (.lpair .var .var)) ?_
+  · change List.NodupKeys ([⟨z, C⟩, ⟨x, A⟩, ⟨y, B⟩] : Context Var (Ty Base))
+    simp [List.NodupKeys, List.keys, hxy, hxz.symm, hyz.symm]
+  · change List.NodupKeys ([⟨x, A⟩, ⟨y, B⟩] : Context Var (Ty Base))
+    simp [List.NodupKeys, List.keys, hxy]
+  · intro a ha b hb hab
+    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ha hb
+    change ([⟨b, .with B B⟩, ⟨a, .with A A⟩, ⟨z, C⟩] : Context Var (Ty Base)) ⊢
+      .pair (.pair (.fvar b) (.fvar a)) (.fvar z) ∶
+      (tensor (tensor (.with B B) (.with A A)) C)
+    refine Typing.pair (Γ₁ := [⟨b, .with B B⟩, ⟨a, .with A A⟩]) (Γ₂ := [⟨z, C⟩])
+      ⟨?_, List.Perm.refl _⟩
+      (Typing.pair (Γ₁ := [⟨b, .with B B⟩]) (Γ₂ := [⟨a, .with A A⟩]) ⟨?_, List.Perm.refl _⟩
+        .var .var) .var
+    · change List.NodupKeys ([⟨b, .with B B⟩, ⟨a, .with A A⟩, ⟨z, C⟩] :
+        Context Var (Ty Base))
+      simp [List.NodupKeys, List.keys, Ne.symm hab, ha.2.2, hb.2.2]
+    · change List.NodupKeys ([⟨b, .with B B⟩, ⟨a, .with A A⟩] : Context Var (Ty Base))
+      simp [List.NodupKeys, List.keys, Ne.symm hab]
 
 /-- Call by value does not substitute an argument that is not a value:
 `(λx. ⟨x, ⟨⟩⟩) ((λy. y) ⟨⟩)` steps only to `(λx. ⟨x, ⟨⟩⟩) ⟨⟩`. -/
@@ -258,7 +312,7 @@ example (A : Ty Base) : ¬ ([] : Context Var (Ty Base)) ⊢ .app .unit .unit ∶
 
 /-- The structural safety schema's substitution rule fails for linear typing: with
 `Γ = [y : A]`, the term `⟨x, y⟩` has type `A ⊗ A` in `x : A, Γ` and `y` has type `A` in `Γ`, but
-`⟨y, y⟩`, the result of substituting `y` for `x`, has no type in `Γ`. -/
+`⟨y, y⟩`, the result of substituting `y` for `x`, does not have type `A ⊗ A` in `Γ`. -/
 example [DecidableEq Var] (x y : Var) (hxy : x ≠ y) (A : Ty Base) :
     ((⟨x, A⟩ :: [⟨y, A⟩] : Context Var (Ty Base)) ⊢ .pair (.fvar x) (.fvar y) ∶ (tensor A A)) ∧
     (([⟨y, A⟩] : Context Var (Ty Base)) ⊢ .fvar y ∶ A) ∧
