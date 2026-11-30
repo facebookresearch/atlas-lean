@@ -203,6 +203,11 @@ public theorem_wanted lucas_degenerate_cases (P Q : ℤ) (α β : ℂ) (hsum : �
 
 The definitions below follow Section 2 and Definitions 3.1–3.13 of the source. -/
 
+
+
+
+
+
 /-- **Super pseudoprime.** Let $P, Q$ be integers with $Q \neq 0$, let $D = P^2 - 4Q$, and let $S$
 be a property of natural numbers. A natural number $N$ is a super pseudoprime of type $S$ with
 parameters $(P, Q)$ when $N$ is odd, $N > 1$, $N$ is not prime, $\gcd(N, QD) = 1$, and every
@@ -231,6 +236,7 @@ public theorem isLucasPseudoprime_one_five_nine :
   refine ⟨by decide, by norm_num, by norm_num, by decide, ?_⟩
   simp only [lucasPseudoprimeIndex, hj]
   decide
+
 
 /-- **9 is an Euler–Lucas pseudoprime for P = 1, Q = 5.** For the Lucas sequences $U$ and $V$
 with parameters $P = 1$ and $Q = 5$, the number $9$ is an Euler–Lucas pseudoprime.
@@ -374,6 +380,7 @@ public theorem_wanted isStrongLucasPseudoprime_iff_padicValNat_two_eq
       lucasRankOfAppearance L (p ^ N.factorization p) = lucasRankOfAppearance L p) ∧
     (IsStrongLucasPseudoprime L N ↔ ∀ p ∈ N.primeFactors, ∀ q ∈ N.primeFactors,
       padicValNat 2 (lucasRankOfAppearance L p) = padicValNat 2 (lucasRankOfAppearance L q))
+
 
 /-- **Rank of appearance and super Lucas pseudoprimes.** Let $P, Q$ be integers with $Q \neq 0$
 such that the pair $(P, Q)$ is nondegenerate, let $D = P^2 - 4Q$, and write $\rho(m)$ for the rank
