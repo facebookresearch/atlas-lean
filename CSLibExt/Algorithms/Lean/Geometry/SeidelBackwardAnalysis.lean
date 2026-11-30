@@ -74,8 +74,8 @@ private theorem tight_of_optimum_change {d n : ℕ} (lp : LinearProgram d n)
 
 /-- **The optimum changes with probability at most `d / i`.** Let `lp` supply the coefficients
 of a linear objective and `d + n` indexed inequalities in `ℝ^d`, with no sign restriction on
-the coordinates. The theorem allows arbitrary constraint rows, including the roadmap page's
-closed halfspaces with nonzero normals. For every subset of rows containing the first `d`,
+the coordinates. The theorem allows arbitrary constraint rows, including closed halfspaces with
+nonzero normals. For every subset of rows containing the first `d`,
 assume that if its feasible region is nonempty, it has a unique maximizer at which exactly
 `d` of the subset's rows are tight, counted by index. A row is tight when its inequality is an
 equality. No separate boundedness assumption is needed: a maximizer bounds the objective
@@ -88,7 +88,7 @@ optimal point and do not count as changes. The probability is the total PMF mass
 
 Source: David M. Mount, *CMSC 754: Computational Geometry*, Spring 2020, Lecture 7,
 “Backwards Analysis for Randomized LP,” pp. 51–52 (adapted to a fixed seed). -/
-public theorem prob_optimum_changes_le {d n i : ℕ} (lp : LinearProgram d (d + n))
+public theorem prob_optimum_changes_le_of_unique_optimum {d n i : ℕ} (lp : LinearProgram d (d + n))
     (hi : 1 ≤ i) (hin : i ≤ n) :
     let seed := (univ : Finset (Fin (d + n))).filter (fun j => j.val < d)
     let P (s : Finset (Fin (d + n))) : Set (Fin d → ℝ) := ⋂ j ∈ (s : Set (Fin (d + n))),
