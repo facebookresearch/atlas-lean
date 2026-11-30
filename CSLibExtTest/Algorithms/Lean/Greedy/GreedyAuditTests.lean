@@ -117,5 +117,70 @@ example {ι : Type u} {τ : Type v} [LinearOrder τ] (start finish : ι → τ) 
         ys.length ≤ (intervalSchedule start finish xs).ret.length :=
   intervalSchedule_correct start finish xs hproper
 
+/-! ### Huffman coding -/
+
+example {α : Type u} {β : Type v} (code : α → List β) :
+    MathlibExt.InformationTheory.IsPrefixFree code ↔
+      ∀ ⦃a₁ a₂ : α⦄, a₁ ≠ a₂ → ¬ code a₁ <+: code a₂ :=
+  Iff.rfl
+
+example {α : Type u} [DecidableEq α] {input : List (α × ℕ)} (hne : input ≠ [])
+    (hnd : (input.map Prod.fst).Nodup) :
+    (huffman input).isSome :=
+  huffman_isSome hne hnd
+
+example {α : Type u} [DecidableEq α] {input : List (α × ℕ)} :
+    huffman input = none ↔ input = [] ∨ ¬(input.map Prod.fst).Nodup :=
+  huffman_eq_none_iff
+
+example {α : Type u} [DecidableEq α] {input : List (α × ℕ)} {tree competitor : HuffmanTree α}
+    (hresult : huffman input = some tree) (hcompetitor : competitor.Admissible input) :
+    tree.weightedPathLength ≤ competitor.weightedPathLength :=
+  huffman_optimal hresult hcompetitor
+
+example {α : Type u} [DecidableEq α] {input : List (α × ℕ)} {tree competitor : HuffmanTree α}
+    (hresult : huffman input = some tree) (hcompetitor : competitor.Admissible input) :
+    tree.encodedLength ≤ competitor.encodedLength :=
+  huffman_encodedLength_optimal hresult hcompetitor
+
+example {α : Type u} [DecidableEq α] {input : List (α × ℕ)} {tree : HuffmanTree α}
+    {code : α → List Bool} (hresult : huffman input = some tree)
+    (hcode : MathlibExt.InformationTheory.IsPrefixFree
+      fun symbol : {a // a ∈ input.map Prod.fst} => code symbol.1) :
+    tree.weightedPathLength ≤ (input.map fun pair => pair.2 * (code pair.1).length).sum :=
+  huffman_optimal_prefixFree hresult hcode
+
+example {α : Type u} [DecidableEq α] {input : List (α × ℕ)} {tree : HuffmanTree α}
+    {code : α → List Bool} (hresult : huffman input = some tree)
+    (hcode : MathlibExt.InformationTheory.IsPrefixFree
+      fun symbol : {a // a ∈ input.map Prod.fst} => code symbol.1)
+    (hnonempty : ∀ pair ∈ input, 0 < pair.2 → code pair.1 ≠ []) :
+    tree.encodedLength ≤ (input.map fun pair => pair.2 * (code pair.1).length).sum :=
+  huffman_encodedLength_optimal_prefixFree hresult hcode hnonempty
+
+/-! ### Offline caching -/
+
+example {α : Type u} (events : List (CacheEvent α)) :
+    misses events = events.countP CacheEvent.isMiss :=
+  rfl
+
+example {α : Type u} [DecidableEq α] (capacity : ℕ) (requests initialCache : List α)
+    (hnodup : initialCache.Nodup) (hcapacity : initialCache.length ≤ capacity)
+    (events : List (CacheEvent α)) (finalCache : List α)
+    (hlegal : (cacheLTS capacity).MTr initialCache events finalCache)
+    (hrequests : events.map CacheEvent.request = requests) :
+    misses (furthestInFuture capacity requests initialCache).1 ≤ misses events :=
+  furthestInFuture_misses_le capacity requests initialCache hnodup hcapacity events finalCache
+    hlegal hrequests
+
+example {α : Type u} [DecidableEq α] (capacity : ℕ) (requests initialCache : List α)
+    (hnodup : initialCache.Nodup) (hcapacity : initialCache.length ≤ capacity) :
+    let output := furthestInFuture capacity requests initialCache
+    (cacheLTS capacity).MTr initialCache output.1 output.2 ∧
+      output.1.map (fun event => match event with
+        | .hit request => request | .miss request _ => request) = requests ∧
+      output.2.Nodup ∧ output.2.length ≤ capacity :=
+  furthestInFuture_legal capacity requests initialCache hnodup hcapacity
+
 
 end Cslib.Algorithms.Lean.GreedyAuditTests
