@@ -23,7 +23,8 @@ import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 
 namespace MathlibExtTest.Probability.Statistics.DerSimonianLairdBias
 
-open MeasureTheory WantedExt.Probability.Statistics.DerSimonianLairdWanted
+open MeasureTheory MathlibExt.Probability.Statistics.MetaAnalysis
+open WantedExt.Probability.Statistics.DerSimonianLairdWanted
 open scoped ENNReal
 
 private abbrev Outcomes := Fin 2 × Fin 2
@@ -59,7 +60,8 @@ example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasur
     (∫ ω, momentEstimator (fun _ => 1) (fun i => δ i ω + e i ω) ∂μ) = 0 ∧
       (∀ ω, 0 ≤ dlEstimator (fun _ => 1) (fun i => δ i ω + e i ω)) ∧
       0 ≤ ∫ ω, dlEstimator (fun _ => 1) (fun i => δ i ω + e i ω) ∂μ := by
-  simpa only [zero_add] using momentEstimator_unbiased_dlEstimator_bias μ le_rfl (fun _ => 1)
-    (fun _ => one_pos) 0 0 le_rfl δ e hmodel
+  simpa only [zero_add] using
+    momentEstimator_unbiased_dlEstimator_bias_of_randomEffectsModel μ le_rfl (fun _ => 1)
+      (fun _ => one_pos) 0 0 le_rfl δ e hmodel
 
 end MathlibExtTest.Probability.Statistics.DerSimonianLairdBias
