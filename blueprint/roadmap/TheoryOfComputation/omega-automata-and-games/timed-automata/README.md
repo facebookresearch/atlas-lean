@@ -27,3 +27,6 @@ all Boolean operations. Emptiness is decided by the region construction, in
 - [Priced and weighted timed automata](priced-and-weighted-timed-automata/README.md)
 - [Probabilistic timed automata](probabilistic-timed-automata/README.md)
 - [Quantitative reachability in stochastic timed games is undecidable](quantitative-reachability-in-stochastic-timed-ga.md)
+- [Recursive timed and hybrid automata](recursive-timed-and-hybrid-automata/README.md)
+- [Timed synthesis games](timed-synthesis-games/README.md)
+- [Weak detectability of labeled timed automata is undecidable](weak-detectability-of-labeled-timed-automata.md)
