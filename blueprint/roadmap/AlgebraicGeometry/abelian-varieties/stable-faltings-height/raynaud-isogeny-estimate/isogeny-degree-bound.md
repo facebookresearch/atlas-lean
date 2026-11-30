@@ -29,6 +29,8 @@ If $d = p^n$, then $\operatorname{N}_{\mathcal{O}/\mathbb{Z}}(\mathcal{D}_u) = p
 - [Degree formula for an isogeny](degree-formula-for-an-isogeny.md), item 1
 - [Different of an isogeny and of its dual](different-times-dual-different.md), for $\mathcal{D}_u
   \supseteq (d)$
+- [Norm of an ideal dividing an integer](norm-of-an-ideal-dividing-an-integer.md), for the bounds on
+  $\log \operatorname{N}_{\mathcal{O}/\mathbb{Z}}(\mathcal{D}_u)$ and $m = 2h - [K:\mathbb{Q}]\, n$
 
 ## Sources
 
