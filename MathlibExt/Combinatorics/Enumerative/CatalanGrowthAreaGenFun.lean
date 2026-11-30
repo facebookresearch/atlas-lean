@@ -49,6 +49,22 @@ public noncomputable def catalanGrowthDen : ℕ → PowerSeries ℤ[X]
   | j + 3 => (1 - PowerSeries.C (X ^ (j + 3)) * PowerSeries.X) * catalanGrowthDen (j + 2) -
       PowerSeries.C (X ^ (2 * j + 5)) * PowerSeries.X ^ 2 * catalanGrowthDen j
 
+/-- **The area denominators have constant term one.** For every $j \ge 0$, the power series
+$d_j(x; q)$ in $x$ over $\mathbb{Z}[q]$ defined by $d_0 = 1$, $d_1 = 1 - xq$, $d_2 = 1 - xq - xq^2$
+and $d_j = (1 - xq^j) d_{j-1} - x^2 q^{2j-1} d_{j-3}$ for $j \ge 3$ has constant term $1$.
+
+Consequently every $d_j(x; q)$ is invertible as a power series in $x$.
+
+Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
+to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 3, recurrence (4). -/
+public theorem constantCoeff_catalanGrowthDen :
+    ∀ j, PowerSeries.constantCoeff (catalanGrowthDen j) = 1
+  | 0 => by simp [catalanGrowthDen]
+  | 1 => by simp [catalanGrowthDen]
+  | 2 => by simp [catalanGrowthDen]
+  | j + 3 => by
+    simp [catalanGrowthDen, constantCoeff_catalanGrowthDen (j + 2)]
+
 end
 
 open Finset
@@ -241,16 +257,9 @@ public theorem catalanGrowthAreaDist_genFun (j i : ℕ) (hi : 1 ≤ i) (hij : i 
   have hnumerator : growthSeries j i * catalanGrowthDen j = areaNumerator j i :=
     eq_of_growthSeries_rec (fun h => if j = h then catalanGrowthDen j else 0)
       (fun _ => scaled_growthSeries_rec) (fun _ => areaNumerator_rec) hi hij
-  have hunit : ∀ k, PowerSeries.constantCoeff (catalanGrowthDen k) = 1 := by
-    intro k
-    induction k with
-    | zero => simp [catalanGrowthDen]
-    | succ k ih =>
-      cases k with
-      | zero => simp [catalanGrowthDen]
-      | succ k => simp [growthDen_step, riseWeight, ih]
   change growthSeries j i = _
-  have hinv := PowerSeries.mul_invOfUnit (catalanGrowthDen j) 1 (by simpa using hunit j)
+  have hinv := PowerSeries.mul_invOfUnit (catalanGrowthDen j) 1
+    (by simpa using constantCoeff_catalanGrowthDen j)
   calc
     growthSeries j i = (growthSeries j i * catalanGrowthDen j) *
         PowerSeries.invOfUnit (catalanGrowthDen j) 1 := by rw [mul_assoc, hinv, mul_one]
