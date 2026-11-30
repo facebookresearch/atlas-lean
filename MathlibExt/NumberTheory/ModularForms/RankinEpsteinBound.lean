@@ -225,8 +225,7 @@ equals, in absolute value, its value at `q⁻¹ τ` for the representative `q` o
 uniform bound for `Λ₀` (`exists_norm_binaryThetaFEPair_Λ₀_le`) gives
 `|Λ₀(Nz/d, s)| ≤ C ((N/d) Im τ)^A`. The exponential decay beats this polynomial growth.
 
-Source: A. P. Ogg, *On a convolution of L-series*, Invent. Math. 7 (1969), 297–312, §2, p. 304
-(cited, not read); the proof here is worked out from the bounds above. -/
+Source: worked out from the bounds above. -/
 theorem exists_norm_mul_binaryThetaΛ₀_le_of_gamma1 {N : ℕ} (hN : 0 < N) {k : ℤ}
     (f g : CuspForm (CongruenceSubgroup.Gamma1 N) k)
     (hinv : ∀ γ ∈ CongruenceSubgroup.Gamma0 N, ∀ z : ℍ,
