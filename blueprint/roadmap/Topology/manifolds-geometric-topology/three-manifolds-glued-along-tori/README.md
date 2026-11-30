@@ -1,0 +1,6 @@
+# Closed three-manifolds glued along tori
+
+A torus can separate two solid tori, or it can be a fibre that one meets again after a trip around a circle. In the first construction, the meridians on the common boundary tell us which core loops die. In the second, the return map tells us which fibre cycles are identified and which can be carried around the base. These give different calculations of the integral homology of the closed three-manifold.
+
+- [Meridians in a genus-one gluing](meridians-in-a-genus-one-gluing.md)
+- [Integral homology of torus mapping tori](integral-homology-of-torus-mapping-tori.md)
