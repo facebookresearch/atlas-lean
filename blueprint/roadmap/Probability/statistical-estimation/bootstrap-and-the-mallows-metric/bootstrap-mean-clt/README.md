@@ -1,0 +1,17 @@
+# Empirical laws for the bootstrap of the mean
+
+- [Empirical law as an average of point masses](empirical-law-eq.md)
+- [Empirical law of the first n terms of a sequence](empirical-law.md)
+- [Empirical mean of the first n terms](empirical-mean.md)
+- [Empirical mean as a scaled sum](empirical-mean-eq.md)
+- [The empirical law is a probability measure](is-probability-measure-empirical-law.md)
+- [Canonical bootstrap coupling](bootstrap-measure.md)
+- [Bootstrap triangular array](bootstrap-row.md)
+- [Each bootstrap draw has the empirical row law](measure-preserving-bootstrap-coord.md)
+- [Integrals against the empirical law](integral-empirical-law.md)
+- [Every function is integrable for the empirical law](integrable-empirical-law.md)
+- [Total variance of a bootstrap row](sum-integral-bootstrap-row-sq.md)
+- [Lindeberg condition for the bootstrap array from the data](lindeberg-condition-triangular-bootstrap.md)
+- [A bootstrap row sum with vanishing variance tends to zero](tendsto-in-measure-sum-bootstrap-row-zer.md)
+- [Central limit theorem for bootstrap rows with positive variance](tendsto-integral-map-sum-bootstrap-row-o.md)
+- [Central limit theorem for bootstrap rows](tendsto-in-distribution-sum-bootstrap-ro.md)
