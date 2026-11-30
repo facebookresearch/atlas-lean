@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Databases.PhysicalJoins
+-- Reuse the private sorted-list helpers of the set-semantics file instead of copying them.
+import all CSLibExt.Databases.PhysicalJoins
 
 /-!
 # Physical join operators: output multiplicities
@@ -24,14 +26,19 @@ multisets of untyped tuples, not a type of bag relations). Its multiplicities ar
 producing pairs (`count_occurrenceJoin`); for inputs over `S` and `S'` they are products of the
 multiplicities of the restrictions (`count_occurrenceJoin_of_isOver`), and zero off `S ∪ S'`
 (`count_occurrenceJoin_of_not_isOver`). Each operator's output, as a multiset, equals
-`occurrenceJoin` of its inputs under the hypotheses of its set-semantics theorem; the
-`count_*_of_isOver` theorems state the product law per operator on lists.
+`occurrenceJoin` of its inputs under the hypotheses of its set-semantics theorem. For
+nested-loop, block nested-loop, sort-merge and hash join, the `count_*_of_isOver` theorems
+state the product law on lists; merge join has `coe_mergeJoin` only.
 
 ## References
 
 * A. Silberschatz, H. F. Korth and S. Sudarshan, *Database System Concepts*, 7th edition,
   McGraw-Hill, 2019, Chapter 15 (Query Processing): nested-loop join, block nested-loop join,
   merge join and hash join.
+* T. J. Green, G. Karvounarakis and V. Tannen, *Provenance semirings*, Proceedings of the 26th
+  ACM SIGMOD-SIGACT-SIGART Symposium on Principles of Database Systems (PODS), 2007, 31–40,
+  doi:10.1145/1265530.1265535, Definition 3.2: the natural join of K-relations, which over the
+  natural numbers is the bag natural join that `occurrenceJoin` specifies.
 
 The Lean definitions and proofs here are original.
 -/
@@ -280,60 +287,6 @@ theorem coe_blockNestedLoopJoin {A D : Type*} [Fintype A] [DecidableEq D]
       rw [hhead, ← Multiset.coe_add, ih, List.flatten_cons, ← Multiset.coe_add,
         occurrenceJoin_add_left, coe_blockNestedLoopJoin_single]
 
-/-- The head of a list sorted by `key` has the least key. Needs a linear order on `κ`. -/
-private theorem pairwise_head_le {A D κ : Type*} [LinearOrder κ] {key : Tuple A D → κ}
-    {a x : Tuple A D} {l : List (Tuple A D)}
-    (h : (a :: l).Pairwise fun t t' => key t ≤ key t') (hx : x ∈ a :: l) :
-    key a ≤ key x := by
-  rcases List.mem_cons.mp hx with rfl | hx
-  · exact le_rfl
-  · exact (List.pairwise_cons.mp h).1 x hx
-
-/-- Every element of the `takeWhile (key · = k)` prefix has key `k`. Needs a linear order on
-the key type `κ`. -/
-private theorem key_eq_of_mem_takeWhile {A D κ : Type*} [LinearOrder κ]
-    {key : Tuple A D → κ} {k : κ} {l : List (Tuple A D)} {x : Tuple A D}
-    (hx : x ∈ l.takeWhile fun y => decide (key y = k)) : key x = k := by
-  induction l with
-  | nil => simp at hx
-  | cons a l' ih =>
-    by_cases hpa : key a = k
-    · have htw : (a :: l').takeWhile (fun y => decide (key y = k)) =
-          a :: l'.takeWhile (fun y => decide (key y = k)) := by simp [hpa]
-      rw [htw] at hx
-      rcases List.mem_cons.mp hx with rfl | hx
-      · exact hpa
-      · exact ih hx
-    · have htw : (a :: l').takeWhile (fun y => decide (key y = k)) = [] := by simp [hpa]
-      rw [htw] at hx
-      simp at hx
-
-/-- In a list sorted by `key` where every key is at least `k`, every element past the
-`takeWhile (key · = k)` prefix has key different from `k`. Needs a linear order on `κ`. -/
-private theorem key_ne_of_mem_dropWhile {A D κ : Type*} [LinearOrder κ]
-    {key : Tuple A D → κ} {k : κ} {l : List (Tuple A D)} {x : Tuple A D}
-    (hord : l.Pairwise fun t t' => key t ≤ key t') (hge : ∀ y ∈ l, k ≤ key y)
-    (hx : x ∈ l.dropWhile fun y => decide (key y = k)) : key x ≠ k := by
-  induction l with
-  | nil => simp at hx
-  | cons a l' ih =>
-    by_cases hpa : key a = k
-    · have htw : (a :: l').dropWhile (fun y => decide (key y = k)) =
-          l'.dropWhile (fun y => decide (key y = k)) := by simp [hpa]
-      rw [htw] at hx
-      exact ih (List.pairwise_cons.mp hord).2
-        (fun y hy => hge y (List.mem_cons_of_mem a hy)) hx
-    · have htw : (a :: l').dropWhile (fun y => decide (key y = k)) = a :: l' := by
-        simp [hpa]
-      rw [htw] at hx
-      rcases List.mem_cons.mp hx with rfl | hx
-      · exact hpa
-      · have hkle : k ≤ key a := hge a (List.mem_cons.mpr (Or.inl rfl))
-        have hklt : k < key a := lt_of_le_of_ne hkle (Ne.symm hpa)
-        have hle : key a ≤ key x := (List.pairwise_cons.mp hord).1 x hx
-        have hlt : k < key x := lt_of_lt_of_le hklt hle
-        exact ne_of_gt hlt
-
 /-- The merge-join auxiliary function computes the occurrence join when the fuel covers both
 inputs, both inputs are sorted by `key`, and `key` is a join key for them. Needs
 `[Fintype A]`, `[DecidableEq D]` and a linear order on the key type `κ`. -/
@@ -509,22 +462,6 @@ theorem coe_mergeJoin {A D κ : Type*} [Fintype A] [DecidableEq D] [LinearOrder 
     (mergeJoin key r s : Multiset (Tuple A D)) = occurrenceJoin r s := by
   unfold mergeJoin
   exact coe_mergeJoinAux _ _ _ le_rfl hr hs hkey
-
-/-- Sorting by `key` with `List.mergeSort` produces a list sorted by `key`. Needs a linear
-order on the key type `κ`. -/
-private theorem pairwise_mergeSort_key {A D κ : Type*} [LinearOrder κ]
-    {key : Tuple A D → κ} (r : List (Tuple A D)) :
-    (r.mergeSort fun t t' => decide (key t ≤ key t')).Pairwise fun t t' => key t ≤ key t' := by
-  have htrans : ∀ a b c : Tuple A D, key a ≤ key b → key b ≤ key c → key a ≤ key c :=
-    fun _ _ _ hab hbc => le_trans hab hbc
-  have h := List.pairwise_mergeSort (le := fun t t' => decide (key t ≤ key t'))
-    (fun a b c hab hbc => by
-      have hab' : key a ≤ key b := by simpa using hab
-      have hbc' : key b ≤ key c := by simpa using hbc
-      simpa using htrans a b c hab' hbc')
-    (fun a b => by simpa using le_total (key a) (key b))
-    r
-  exact h.imp fun hab => by simpa using hab
 
 /-- **Sort-merge join computes the occurrence join (bag semantics).** Hypotheses: a linear
 order on the key type `κ`, and `key` is a join key for the inputs (`hkey`): compatible tuples
