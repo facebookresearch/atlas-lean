@@ -165,14 +165,6 @@ theorem mem_mul_conj_iff {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) (a x : GL (Fi
     calc g⁻¹ * δ * g * (g⁻¹ * a * g) = g⁻¹ * (δ * a) * g := by group
       _ = x := by rw [hx]; group
 
--- The slash action of a finite sum.
-theorem sum_slash {ι : Type*} (s : Finset ι) (F : ι → ℍ → ℂ) (g : GL (Fin 2) ℝ) :
-    (∑ i ∈ s, F i) ∣[k] g = ∑ i ∈ s, F i ∣[k] g := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih => rw [Finset.sum_insert hi, Finset.sum_insert hi, SlashAction.add_slash, ih]
-
 -- The Hecke operator `T_p` on modular forms on `Γ₁(N)`, for a prime `p`: the double coset
 -- operator of `(1 0; 0 p)`.
 noncomputable def heckeTGamma1 [NeZero N] (hp : p.Prime)
@@ -257,7 +249,7 @@ theorem HasNebentypus.heckeTGamma1 [NeZero N] (hp : p.Prime) (hpN : ¬ p ∣ N)
   change ⇑(doubleCosetMap _ α f) ∣[k] g = ε ((γ 1 1 : ℤ) : ZMod N) • ⇑(doubleCosetMap _ α f)
   conv_lhs => rw [h1]
   conv_rhs => rw [h2]
-  rw [sum_slash, Finset.smul_sum]
+  rw [SlashAction.sum_slash, Finset.smul_sum]
   refine Finset.sum_congr rfl fun a ha => ?_
   rw [← SlashAction.slash_mul, hterm a ha]
 
