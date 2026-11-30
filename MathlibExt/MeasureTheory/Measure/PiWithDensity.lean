@@ -26,6 +26,15 @@ For finitely many σ-finite measures `μ i` and measurable functions `g i`, `f i
   observations with densities has the product density. The extra hypothesis is not automatic:
   Lebesgue measure with the density `∞` is not σ-finite. It holds for probability densities and
   for any finite-valued density (`SigmaFinite.withDensity_of_ne_top`).
+
+For finite products of probability measures, `pi_absolutelyContinuous_fintype` shows that
+coordinatewise absolute continuity implies absolute continuity of the product laws. This also
+holds for the empty product.
+
+## References
+
+* The finite-product absolute-continuity proof comes from `pi_absolutelyContinuous_fintype` and
+  its induction helper in `MathlibExt.Probability.Percolation.BurtonKeane.FiniteModification`.
 -/
 
 @[expose] public section
@@ -36,6 +45,8 @@ open Finset
 open scoped ENNReal
 
 namespace MeasureTheory
+
+section WithDensity
 
 variable {ι : Type*} {X : ι → Type*} [∀ i, MeasurableSpace (X i)] {μ : ∀ i, Measure (X i)}
   [∀ i, SigmaFinite (μ i)]
@@ -109,5 +120,58 @@ theorem Measure.pi_withDensity [Fintype ι] {f : ∀ i, X i → ℝ≥0∞} (hf 
   rw [withDensity_apply _ (MeasurableSet.univ_pi hs), Measure.restrict_pi_pi,
     lintegral_fintype_prod_eq_prod hf]
   exact Finset.prod_congr rfl fun i _ ↦ (withDensity_apply _ (hs i)).symm
+
+end WithDensity
+
+private theorem pi_absolutelyContinuous_fin :
+    ∀ (n : ℕ) {Y : Fin n → Type*} [∀ k, MeasurableSpace (Y k)]
+      (ν μ : (k : Fin n) → Measure (Y k))
+      [∀ k, IsProbabilityMeasure (μ k)] [∀ k, IsProbabilityMeasure (ν k)],
+      (∀ k, ν k ≪ μ k) → Measure.pi ν ≪ Measure.pi μ := by
+  intro n
+  induction n with
+  | zero =>
+    intro Y _ ν μ _ _ _
+    have heq : Measure.pi ν = Measure.pi μ := by
+      ext s _
+      rcases Set.eq_empty_or_nonempty s with rfl | ⟨x, hx⟩
+      · simp
+      · have hsu : s = Set.univ := by
+          ext y; simp only [Set.mem_univ, iff_true]; rwa [Subsingleton.elim y x]
+        rw [hsu, measure_univ, measure_univ]
+    rw [heq]
+  | succ n ih =>
+    intro Y _ ν μ _ _ h
+    set e := MeasurableEquiv.piFinSuccAbove Y 0 with he
+    have hμ : Measure.pi μ
+        = ((μ 0).prod (Measure.pi fun j => μ (Fin.succAbove 0 j))).map e.symm := by
+      rw [← (measurePreserving_piFinSuccAbove μ 0).map_eq, ← he,
+        Measure.map_map e.symm.measurable e.measurable, MeasurableEquiv.symm_comp_self,
+        Measure.map_id]
+    have hν : Measure.pi ν
+        = ((ν 0).prod (Measure.pi fun j => ν (Fin.succAbove 0 j))).map e.symm := by
+      rw [← (measurePreserving_piFinSuccAbove ν 0).map_eq, ← he,
+        Measure.map_map e.symm.measurable e.measurable, MeasurableEquiv.symm_comp_self,
+        Measure.map_id]
+    rw [hμ, hν]
+    exact (Measure.AbsolutelyContinuous.prod (h 0)
+      (ih (fun j => ν (Fin.succAbove 0 j)) (fun j => μ (Fin.succAbove 0 j))
+        (fun j => h _))).map e.symm.measurable
+
+/-- **Absolute continuity of finite products of probability measures.** Let `ν k` and `μ k`
+be probability measures on measurable spaces `Y k` indexed by a finite type `κ`. If
+`ν k ≪ μ k` for every `k`, then `Measure.pi ν ≪ Measure.pi μ`. The index type may be empty. -/
+theorem pi_absolutelyContinuous_fintype {κ : Type*} [Fintype κ] {Y : κ → Type*}
+    [∀ k, MeasurableSpace (Y k)] (ν μ : (k : κ) → Measure (Y k))
+    [∀ k, IsProbabilityMeasure (μ k)] [∀ k, IsProbabilityMeasure (ν k)]
+    (h : ∀ k, ν k ≪ μ k) : Measure.pi ν ≪ Measure.pi μ := by
+  classical
+  set ee := Fintype.equivFin κ with hee
+  have hmpμ := measurePreserving_piCongrLeft (fun k => μ k) ee.symm
+  have hmpν := measurePreserving_piCongrLeft (fun k => ν k) ee.symm
+  have hfin := pi_absolutelyContinuous_fin (Fintype.card κ)
+    (fun n => ν (ee.symm n)) (fun n => μ (ee.symm n)) (fun n => h _)
+  rw [← hmpμ.map_eq, ← hmpν.map_eq]
+  exact hfin.map (MeasurableEquiv.piCongrLeft Y ee.symm).measurable
 
 end MeasureTheory

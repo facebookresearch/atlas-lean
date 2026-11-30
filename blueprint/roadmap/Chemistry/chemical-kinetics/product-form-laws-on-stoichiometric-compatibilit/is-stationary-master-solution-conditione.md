@@ -3,7 +3,7 @@
 Let `N` be a [chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md) with
 finite species set `S` and finite reaction set `ρ`, let `κ ∈ ℝ^ρ` be rate constants and let
 `c ∈ ℝ^S` be
-[complex balanced](../../../Biology/systems-biology/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
+[complex balanced](../../../Biology/systems-biology/reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
 for `κ`. For every [reaction-closed](is-reaction-closed.md) set `Γ ⊆ ℕ^S`, the
 [conditioned law](conditioned-law.md) `π_c(· | Γ)` solves the
 [stationary master equation](../ergodic-theorem-for-complex-balanced-reaction-ne/is-stationary-master-solution.md)

@@ -19,13 +19,19 @@ public import Mathlib.RingTheory.PowerSeries.Inverse
 public import MathlibExt.NumberTheory.ChooseAddModEqPrime
 public import MathlibExt.NumberTheory.FourRegularPartitionParity
 public import MathlibExt.NumberTheory.GeneralizedTau
+public import MathlibExt.NumberTheory.GeneralizedTauPartitionSum
+public import MathlibExt.NumberTheory.GeneralizedTauPentagonalVanishing
 public import MathlibExt.NumberTheory.GeneralizedTauPrimeSquare
+public import MathlibExt.NumberTheory.GeneralizedTauTwoMulPrime
 public import MathlibExt.NumberTheory.NineRegularPartitionIteration
 public import MathlibExt.NumberTheory.PartitionConvolutionModThree
 public import MathlibExt.NumberTheory.RamanujanTauModNineteen
 public import MathlibExt.NumberTheory.RamanujanTauModSeventeen
 public import MathlibExt.NumberTheory.RamanujanTauModThree
 public import MathlibExt.NumberTheory.GeneralizedTauRegularPartitionCardPrimeRegularModEqGeneralizedTauPred
+public import MathlibExt.NumberTheory.GeneralizedTauCoprime
+public import MathlibExt.NumberTheory.GeneralizedTauPrimePower
+public import MathlibExt.NumberTheory.GeneralizedTauTwoMulPrimeAddOne
 
 /-!
 # Regular partition functions and a generalized tau function
@@ -44,29 +50,6 @@ and the generalized pentagonal numbers `(3r² ± r)/2` are Mathlib's `pentagonal
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Partition formulas for the generalized tau function.** Let $k \ge 1$ and $n \ge 0$ be natural
-numbers. For a partition $\lambda$ of $n$ and a part $a$ of $\lambda$, write $f_a$ for the number
-of times $a$ occurs in $\lambda$. Then
-$$\tau_k(n + 1) = \sum_{\lambda} \prod_{a} (-1)^{f_a} \binom{k}{f_a},$$
-where $\lambda$ runs over the partitions of $n$ with $f_a \le k$ for every part $a$ and the
-product runs over the distinct parts $a$ of $\lambda$, and
-$$\tau_{-k}(n + 1) = \sum_{\lambda} \prod_{a} \binom{f_a + k - 1}{k - 1},$$
-where $\lambda$ runs over all partitions of $n$ and the product again runs over the distinct parts
-$a$ of $\lambda$.
-
-Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
-Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Theorem 1 (`integers-2024-A39-thm-1`). -/
-public theorem_wanted generalizedTau_succ_eq_partition_sum (k : ℕ) (hk : 0 < k) (n : ℕ) :
-    (generalizedTau k (n + 1) =
-        ∑ p ∈ Finset.univ.filter
-            (fun p : Nat.Partition n => ∀ a ∈ p.parts, p.parts.count a ≤ k),
-          ∏ a ∈ p.parts.toFinset,
-            (-1 : ℤ) ^ p.parts.count a * (k.choose (p.parts.count a) : ℤ)) ∧
-      (generalizedTau (-(k : ℤ)) (n + 1) =
-        ∑ p : Nat.Partition n,
-          ∏ a ∈ p.parts.toFinset, ((p.parts.count a + k - 1).choose (k - 1) : ℤ))
 
 /-- **Parity of the generalized tau function via part frequencies.** Let $k \ge 1$ and $n \ge 0$ be
 natural numbers, and let $A$ be the set of integers $a$ with $1 \le a \le k$ and $\binom{k}{a}$
@@ -95,18 +78,6 @@ Article A39, Theorem 4 (`integers-2024-A39-thm-4`). -/
 public theorem_wanted generalizedTau_fourteen_six_odd_index_mod_two (n : ℕ) (hn : 0 < n) :
     generalizedTau 14 (2 * n + 1) ≡ ((Nat.Partition.restricted (n) (¬ 8 ∣ ·)).card : ℤ) [ZMOD 2] ∧
       (Odd (generalizedTau 6 (2 * n + 1)) ↔ ∃ m : ℕ, n = m * (m + 1) / 2)
-
-/-- **$2^s$-regular partitions and the generalized tau function modulo 2.** Let $s$ be a positive
-integer and $n$ a natural number. Let $R_{2^s}(n)$ be the number of partitions of $n$ in which no
-part is divisible by $2^s$, and let $\tau_k(m)$ be the generalized tau function, the coefficient
-of $q^m$ in $q \prod_{j \ge 1} (1 - q^j)^k$. Then $R_{2^s}(n) \equiv \tau_{2^s - 1}(n + 1) \pmod 2$.
-
-Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
-Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Theorem 5 (`integers-2024-A39-thm-5`). -/
-public theorem_wanted card_two_pow_regular_modEq_generalizedTau (s : ℕ) (hs : 0 < s) (n : ℕ) :
-    ((Nat.Partition.restricted (n) (¬ 2 ^ s ∣ ·)).card : ℤ)
-        ≡ generalizedTau ((2 : ℤ) ^ s - 1) (n + 1) [ZMOD 2]
 
 /-- **Ramanujan's $\tau$ modulo $3$ via $9$-regular partitions.** Let $\tau = \tau_{24}$ be
 Ramanujan's tau function, where $\tau_k$ is the generalized tau function, and let $R_9(m)$ be
@@ -242,75 +213,6 @@ public theorem_wanted ramanujanTau_succ_modEq_five_regular_sum_twentyfive (n : �
                 (¬ 5 ∣ ·)).card : ℤ)
         else 0 [ZMOD 25]
 
-/-- **Generalized tau at a prime power modulo the prime.** Let $p$ be a prime, let $s \ge 1$ and
-$n \ge 0$ be natural numbers, and for an integer $t$ let $P(t) = t(3t - 1)/2$ be the generalized
-pentagonal number. Then $\tau_{p^s}(n + 1)$ is congruent modulo $p$ to the sum of $(-1)^t$ over
-the integers $t$ with $-n \le t \le n$ and $n = p^s P(t)$.
-
-Since $P$ is injective, this sum has at most one term: $\tau_{p^s}(n + 1) \equiv (-1)^t \pmod{p}$
-if $n = p^s P(t)$, and $\tau_{p^s}(n + 1) \equiv 0 \pmod{p}$ if $n$ is not of this form.
-
-Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
-Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Theorem 15 (`integers-2024-A39-thm-15`). -/
-public theorem_wanted generalizedTau_prime_pow_succ_modEq (p : ℕ) (hp : p.Prime) (s : ℕ)
-    (hs : 0 < s) (n : ℕ) :
-    generalizedTau ((p ^ s : ℕ) : ℤ) (n + 1) ≡
-      ∑ t ∈ Finset.Icc (-(n : ℤ)) n,
-          if n = p ^ s * pentagonal t then (t.negOnePow : ℤ) else 0 [ZMOD p]
-
-/-- **Generalized tau function $\tau_{2p}$ modulo $p$.** Let $p$ be an odd prime, let $\tau_k$ be
-the generalized tau function, and for an integer $r$ let $P(r) = r(3r - 1)/2$ be the generalized
-pentagonal number. For every integer $n \ge 0$,
-$$\tau_{2p}(n + 1) \equiv \sum (-1)^{r + s} \pmod p,$$
-the sum running over the pairs of integers $r, s$ with $|r| \le n$, $|s| \le n$ and
-$n = p\,(P(r) + P(s))$.
-
-The paper prints the side condition as $n + 1 = p(P(r) + P(s))$, which is false: at $n = 0$ the
-left side is $\tau_{2p}(1) = 1$ while that sum is empty. The identity
-$\sum_{n \ge 0} \tau_{2p}(n + 1) q^n \equiv \prod_{m \ge 1} (1 - q^{pm})^2 \pmod p$ from the
-paper's proof gives $n = p(P(r) + P(s))$.
-
-Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
-Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Theorem 16 (`integers-2024-A39-thm-16`). -/
-public theorem_wanted generalizedTau_two_mul_prime_succ_modEq (p : ℕ) (hp : p.Prime) (hodd : Odd p)
-    (n : ℕ) :
-    generalizedTau (2 * p) (n + 1) ≡
-      ∑ r ∈ Finset.Icc (-(n : ℤ)) n, ∑ s ∈ Finset.Icc (-(n : ℤ)) n,
-        if n = p * (pentagonal r + pentagonal s) then ((r + s).negOnePow : ℤ) else 0
-      [ZMOD p]
-
-/-- **Generalized tau at $2p + 1$ modulo $p$.** Let $p$ be an odd prime and $n$ a natural number,
-and for an integer $j$ let $P(j) = j(3j - 1)/2$ be the generalized pentagonal number. Then
-$\tau_{2p + 1}(n + 1)$ is congruent modulo $p$ to the sum of $(-1)^{r + s + t}$ over the triples
-of integers $(r, s, t)$ with $-n \le r, s, t \le n$ and $n = P(r) + p(P(s) + P(t))$.
-
-The record prints the condition as $n + 1 = P(r) + p(P(s) + P(t))$; that is false, and the
-proof's identity $\sum \tau_{2p+1}(n + 1) q^n \equiv \prod (1 - q^m)(1 - q^{pm})^2 \pmod{p}$
-gives the index $n$.
-
-Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
-Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Theorem 17 (`integers-2024-A39-thm-17`). -/
-public theorem_wanted generalizedTau_two_mul_prime_add_one_succ_modEq (p : ℕ) (hp : p.Prime)
-    (hodd : Odd p) (n : ℕ) :
-    generalizedTau (2 * p + 1) (n + 1) ≡
-      ∑ r ∈ Finset.Icc (-(n : ℤ)) n, ∑ s ∈ Finset.Icc (-(n : ℤ)) n, ∑ t ∈ Finset.Icc (-(n : ℤ)) n,
-        if n = pentagonal r + p * (pentagonal s + pentagonal t) then
-          ((r + s + t).negOnePow : ℤ)
-        else 0 [ZMOD p]
-
-/-- **A congruence for 9-regular partitions at $4n + 1$.** Let $R_9(m)$ denote the number of
-partitions of $m$ in which no part is divisible by $9$. For every positive integer $n$,
-$R_9(4n + 1) \equiv R_9(n) \pmod 3$.
-
-Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
-Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Theorem 19 (`integers-2024-A39-thm-19`). -/
-public theorem_wanted card_nine_regular_four_mul_add_one_modEq (n : ℕ) (hn : 0 < n) :
-    ((Nat.Partition.restricted (4 * n + 1) (¬ 9 ∣ ·)).card : ℤ)
-    ≡ ((Nat.Partition.restricted (n) (¬ 9 ∣ ·)).card : ℤ) [ZMOD 3]
 
 /-- **$\tau_{-k}$ and partition convolutions modulo a prime.** Let $l$ be an odd prime, let $k$ be a
 natural number with $2 \le k < l$, let $n$ be a natural number, and write $p(s)$ for the number of
@@ -369,33 +271,6 @@ Generalized Tau Function, and Partition Function Weighted Composition Sums*, INT
 Article A39, Corollary 8 (`integers-2024-A39-cor-8`). -/
 public theorem_wanted ramanujanTau_seven_mul_modEq_zero (n : ℕ) (hn : 0 < n) :
     generalizedTau 24 (7 * n) ≡ 0 [ZMOD 7]
-
-/-- **Vanishing of $\tau_k(n)$ modulo the prime $k - 1$.** Let $n \ge 1$ and let $k$ be a natural
-number such that $k - 1$ is prime. For an integer $t$ let $P(t) = t(3t - 1)/2$ be the generalized
-pentagonal number. If $k - 1$ does not divide $n - 1 - P(t)$ for any integer $t$ with
-$P(t) \le n - 1$, then the generalized tau function satisfies $\tau_k(n) \equiv 0 \pmod{k - 1}$.
-
-Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
-Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Proposition 1 (`integers-2024-A39-prop-1`). -/
-public theorem_wanted generalizedTau_modEq_zero_of_pentagonal (n : ℕ) (hn : 0 < n) (k : ℕ)
-    (hk : (k - 1).Prime)
-    (h : ∀ t : ℤ, pentagonal t ≤ n - 1 → ¬ (k - 1) ∣ n - 1 - pentagonal t) :
-    generalizedTau k n ≡ 0 [ZMOD ((k - 1 : ℕ) : ℤ)]
-
-/-- **Vanishing of the generalized tau function modulo $|k|/d$.** Let $\tau_k(n)$ be the
-generalized tau function, the coefficient of $q^n$ in $q \prod_{j \ge 1} (1 - q^j)^k$. Let $k$ be
-an integer with $|k| \ge 2$ and $d$ a natural number dividing $|k|$ with $d < |k|$. Then for all
-natural numbers $m$ and $r$ with $\gcd(r, |k|/d) = 1$,
-$\tau_k(|k| m + d r + 1) \equiv 0 \pmod{|k|/d}$.
-
-Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
-Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Proposition 3 (`integers-2024-A39-prop-3`). -/
-public theorem_wanted generalizedTau_modEq_zero_of_coprime (m : ℕ) (k : ℤ) (hk : 2 ≤ |k|) (d : ℕ)
-    (hd : d ∣ k.natAbs) (hdk : d < k.natAbs) (r : ℕ)
-    (hr : Nat.gcd r (k.natAbs / d) = 1) :
-    generalizedTau k (k.natAbs * m + d * r + 1) ≡ 0 [ZMOD ((k.natAbs / d : ℕ) : ℤ)]
 
 /-- **Ramanujan's tau function modulo divisors of $24$.** Let $\tau(n) = \tau_{24}(n)$ be
 Ramanujan's tau function, the generalized tau function with $k = 24$. For every integer

@@ -11,6 +11,8 @@ module
 import Batteries.Util.ProofWanted
 public import MathlibExt.Topology.ArithmeticalSelfSimilarCompactSetDerived
 public import MathlibExt.Topology.ArithmeticalSelfSimilarCompactSetLayerEnumTendsto
+public import MathlibExt.Topology.ArithmeticalSelfSimilarCompactSetIsArithmeticalCompactSetDerivedSetIterate
+public import MathlibExt.Topology.ArithmeticalSelfSimilarCompactSetUnionLayers
 
 namespace MetaMathlibExt
 
@@ -33,20 +35,6 @@ public theorem_wanted isSelfSimilarCompactSet_enumeration {K : Set ℝ} {μ : �
     (hμ : 0 < μ) (hK : IsSelfSimilarCompactSet K μ ρ) :
     ∃ f : Ordinal.{0} → ℝ, StrictAntiOn f (Set.Iic (ω ^ ω)) ∧ f '' Set.Iic (ω ^ ω) = K ∧
       f (ω ^ ω) = 0 ∧ 0 < f 0 ∧ K ⊆ Set.Icc 0 (f 0)
-
-/-- **Decomposition of a self-similar compact set into layers.** Let $K$ be a self-similar
-compact set of module $\mu$ and ratio $\rho$, and for $u \ge 0$ let
-$T_u = K^{(u)} \setminus K^{(u+1)}$, where $K^{(u)}$ is the $u$-th derived set of $K$. Then
-
-$$K = \{0\} \cup \bigcup_{n \ge 0} \bigcup_{0 \le u < \mu} \rho^{-n} T_u,$$
-
-where $\rho^{-n} T_u = \{\rho^{-n} x : x \in T_u\}$.
-
-Source: J. Arias de Reyna, *Arithmetical Self-Similar Compact Sets*, INTEGERS 24
-(2024), Article A21, Proposition 2, equation (2). -/
-public theorem_wanted isSelfSimilarCompactSet_eq_union_layers {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
-    (hK : IsSelfSimilarCompactSet K μ ρ) :
-    K = {0} ∪ ⋃ n : ℕ, ⋃ u ∈ Finset.range μ, (ρ ^ n)⁻¹ • selfSimilarLayer K u
 
 /-- **Enumerating the isolated points of a self-similar compact set.** Let $K$ be a self-similar
 compact set of module $\mu$ and ratio $\rho$, and let $T_0 = K \setminus K'$ be the set of
@@ -107,36 +95,6 @@ public theorem_wanted isSelfSimilarCompactSet_layer_enum_tendsto_last {K : Set �
     (htK : ∀ u, t u '' Set.Iio (ω ^ ω) = selfSimilarLayer K u)
     {α : Ordinal.{0}} (hα : α < ω ^ ω) :
     Tendsto (fun n : ℕ => t (μ - 1) (ω * α + n)) atTop (𝓝 (t 0 α / ρ))
-
-/-- **Multiplying by the ratio raises the gauge index by the module (Proposition 6).** Let
-$K \subseteq \mathbb{R}$ be a quasi-arithmetical compact set of module $\mu$ and ratio $\rho$. For
-each natural number $j$ let $K^{(j)}$ be the $j$-th iterated derived set of $K$ and
-$T_j = K^{(j)} \setminus K^{(j+1)}$ its $j$-th layer. If $n, \ell, u, \ell', u'$ are natural
-numbers with $n / \rho^\ell \in T_u$ and $\rho n / \rho^{\ell'} \in T_{u'}$, then
-$\ell' \mu - u' = \ell \mu - u + \mu$ as integers.
-
-The stability gauge of Definition 3 is $\lVert m \rVert_K = \ell \mu + d - u$ whenever
-$m / \rho^\ell \in T_u$, with a displacement $d$ independent of $m$; so this is the identity
-$\lVert \rho n \rVert_K = \lVert n \rVert_K + \mu$.
-
-Source: J. Arias de Reyna, *Arithmetical Self-Similar Compact Sets*, INTEGERS 24
-(2024), Article A21, Proposition 6. -/
-public theorem_wanted isQuasiArithmeticalCompactSet_gauge_ratio_mul {K : Set ℝ} {μ ρ : ℕ}
-    (hK : IsQuasiArithmeticalCompactSet K μ ρ) {n ℓ u ℓ' u' : ℕ}
-    (h : (n : ℝ) / (ρ : ℝ) ^ ℓ ∈ selfSimilarLayer K u)
-    (h' : ((ρ * n : ℕ) : ℝ) / (ρ : ℝ) ^ ℓ' ∈ selfSimilarLayer K u') :
-    (ℓ' * μ - u' : ℤ) = ℓ * μ - u + μ
-
-/-- **Derived sets of an arithmetical compact set are arithmetical (Proposition 7).** Let $K$ be
-an arithmetical compact set of module $\mu$ and ratio $\rho$. For every natural number $n$, the
-$n$-th derived set $K^{(n)}$ of $K$ (the set of accumulation points, iterated $n$ times, so that
-$K^{(0)} = K$) is an arithmetical compact set of module $\mu$ and ratio $\rho$.
-
-Source: J. Arias de Reyna, *Arithmetical Self-Similar Compact Sets*, INTEGERS 24
-(2024), Article A21, Proposition 7. -/
-public theorem_wanted isArithmeticalCompactSet_derivedSet_iterate {K : Set ℝ} {μ ρ : ℕ}
-    (hK : IsArithmeticalCompactSet K μ ρ) (n : ℕ) :
-    IsArithmeticalCompactSet (derivedSet^[n] K) μ ρ
 
 /-- **The closure of $T_0$ is an arithmetical compact set (Theorem 2).** Let $T_0$ be the set of
 reals $n / 3^k$, where $n$ and $k$ are natural numbers, $n$ is stable and
