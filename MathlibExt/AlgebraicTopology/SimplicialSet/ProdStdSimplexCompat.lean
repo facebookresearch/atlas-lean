@@ -14,18 +14,20 @@ Authors: Joël Riou
 -/
 module
 
--- BACKPORT (partially retired for Mathlib v4.34.1): Extracted from PR
+-- BACKPORT (one retained lemma): Extracted from PR
 -- leanprover-community/mathlib4#42435 head
 -- `e09070f786c9fc0a688e6239d71230b618b045ff`, file
 -- `Mathlib/AlgebraicTopology/SimplicialSet/ProdStdSimplex.lean`,
 -- blob `542f70ab67214aac96e30fd0acb210d0eb3d6a64`. See `BACKPORTS.md`
--- for adaptations and upgrade-removal steps. Seven of eight declarations are
--- now upstream in pinned Mathlib `v4.34.1`
+-- for the retained lemma, adaptations and removal condition. Seven of eight
+-- declarations were already upstream in the historical Mathlib `v4.34.1` pin
 -- (`d13f23b723b8a846827a245b89c10fc7d3f11612`) at
--- `Mathlib/AlgebraicTopology/SimplicialSet/ProdStdSimplex.lean`; local copies
--- removed. `SSet.prodStdSimplex.mem_ofSimplex_obj_iff` has no upstream
--- counterpart there and is retained (original statement/proof) for downstream
--- `ProdStdSimplexOneCompat` and `SSetRealizationProductCellComparison`.
+-- `Mathlib/AlgebraicTopology/SimplicialSet/ProdStdSimplex.lean`; those local copies
+-- were removed. The current Mathlib pin is `v4.36.0`
+-- (`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`). Its native
+-- `Subcomplex.ofSimplex_le_iff` and `SSet.prodStdSimplex.ofSimplex_le_ofSimplex_iff`
+-- prove the single retained `SSet.prodStdSimplex.mem_ofSimplex_obj_iff` below.
+-- The original membership/range statement and proof are preserved.
 
 public import Mathlib.AlgebraicTopology.SimplicialSet.ProdStdSimplex
 

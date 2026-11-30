@@ -362,7 +362,7 @@ example : Projective (NX.X 0) := by
   let _ : Projective (X.obj (op ⦋0⦌)) := by
     change Projective A
     exact ModuleCat.projective_of_free (Module.Basis.singleton Unit ℤ)
-  exact SimplicialObject.normalizedDegree_projective X 0
+  exact SimplicialObject.normalizedDegree_projective_of_projective X 0
 
 private def negA : A ≅ A where
   hom := -𝟙 A
@@ -374,6 +374,6 @@ private abbrev negX := (SimplicialObject.const C).mapIso negA
 
 example : QuasiIso ((normalizedMooreComplex D).map (whiskerRight negX.hom F)) := by
   let _ : F.PreservesHomology := by infer_instance
-  exact quasiIso_normalizedMap_of_preservesHomology F negX.hom (by infer_instance)
+  exact quasiIso_normalizedMap_of_quasiIso_of_preservesHomology F negX.hom (by infer_instance)
 
 end FunctorHomologyValueTests

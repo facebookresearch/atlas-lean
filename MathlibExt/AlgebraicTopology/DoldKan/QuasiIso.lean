@@ -97,7 +97,7 @@ theorem quasiIso_normalizedMap_iff_alternatingMap {X Y : SimplicialObject C} (f 
 For a simplicial object X in an abelian category and n : ℕ, if X_n is a projective object,
 then N(X)_n is projective. Moore inclusion and normalization projection exhibit N(X)_n as a
 retract of X_n. -/
-theorem normalizedDegree_projective (X : SimplicialObject C) (n : ℕ)
+theorem normalizedDegree_projective_of_projective (X : SimplicialObject C) (n : ℕ)
     [Projective (X.obj (op ⦋n⦌))] :
     Projective (((normalizedMooreComplex C).obj X).X n) := by
   let R : Retract ((normalizedMooreComplex C).obj X)

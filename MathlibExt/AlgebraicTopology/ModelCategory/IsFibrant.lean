@@ -23,8 +23,9 @@ Let C have a terminal object and a specified class of fibrations that respects i
 An object X is fibrant when its map X → terminal C is a fibration.
 
 An isomorphism X ≅ Y induces an isomorphism of their terminal arrows. Therefore X is fibrant
-if and only if Y is fibrant, and fibrancy can be transported in either direction. Only the
-category with fibrations and its terminal object are used.
+if and only if Y is fibrant, and fibrancy can be transported in either direction. These
+transfers require a terminal object and `(fibrations C).RespectsIso` for the specified
+fibration class.
 -/
 
 @[expose] public section
@@ -44,7 +45,7 @@ variable [CategoryWithFibrations C] [HasTerminal C]
 In a category with terminal object and fibrations respecting isomorphisms, an isomorphism e :
 X ≅ Y gives IsFibrant X ↔ IsFibrant Y. The terminal arrows are isomorphic as objects of the
 arrow category. -/
-theorem isFibrant_iff_of_iso [(fibrations C).RespectsIso] {X Y : C}
+theorem isFibrant_iff_of_iso_of_respectsIso [(fibrations C).RespectsIso] {X Y : C}
     (e : X ≅ Y) : IsFibrant X ↔ IsFibrant Y := by
   simp only [fibration_iff]
   exact (fibrations C).arrow_mk_iso_iff
@@ -55,9 +56,9 @@ theorem isFibrant_iff_of_iso [(fibrations C).RespectsIso] {X Y : C}
 
 If fibrations respect isomorphisms and C has a terminal object, an isomorphism X ≅ Y and
 fibrancy of X imply fibrancy of Y. -/
-theorem isFibrant_of_iso [(fibrations C).RespectsIso] {X Y : C}
-    (e : X ≅ Y) (h : IsFibrant X) : IsFibrant Y :=
-  (isFibrant_iff_of_iso e).mp h
+theorem IsFibrant.of_iso_of_respectsIso [(fibrations C).RespectsIso] {X Y : C}
+    (h : IsFibrant X) (e : X ≅ Y) : IsFibrant Y :=
+  (isFibrant_iff_of_iso_of_respectsIso e).mp h
 
 end
 

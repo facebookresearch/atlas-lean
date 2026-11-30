@@ -90,13 +90,7 @@ theorem lodayBCColumnIso_inv_f (p q : ℕ) :
     (M.lodayBCColumnIso p).inv.f q = lodayCellSign p q • 𝟙 ((M.connesBicomplex.X p).X q) := by
   change (lodayColumnSign p)⁻¹ •
       ((((ComplexShape.down ℕ).ε p) ^ q)⁻¹ • 𝟙 ((M.connesBicomplex.X p).X q)) = _
-  have he : ((((ComplexShape.down ℕ).ε p) ^ q)⁻¹) = ((ComplexShape.down ℕ).ε p) ^ q := by
-    apply (mul_left_cancel (a := ((ComplexShape.down ℕ).ε p) ^ q))
-    rw [mul_inv_cancel]
-    rw [ComplexShape.ε_down_ℕ, ← pow_mul]
-    rw [← pow_add]
-    exact (show Even (p * q + p * q) from ⟨p * q, rfl⟩).neg_one_pow |>.symm
-  rw [lodayColumnSign_inv, he, smul_smul]
+  rw [Int.units_inv_eq_self, Int.units_inv_eq_self, smul_smul]
   rfl
 
 /-- Let C be preadditive with a zero object, in object/morphism universes u,v, and M a mixed complex

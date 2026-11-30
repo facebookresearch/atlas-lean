@@ -46,10 +46,12 @@ F. -/
 abbrev mappedNormalizedFunctor : SimplicialObject C ⥤ ChainComplex D ℕ :=
   normalizedMooreComplex C ⋙ F.mapHomologicalComplex (ComplexShape.down ℕ)
 
+omit [Abelian C] [F.Additive] in
 /-- Normalize a simplicial object after applying its coefficient functor.
 
-For additive F : C ⥤ D between abelian categories, whiskeredNormalizedFunctor sends Y to N(Y ⋙
-F), the Moore complex of the simplicial diagram obtained by applying F degreewise. -/
+For any F : C ⥤ D with D abelian, whiskeredNormalizedFunctor sends Y to N(Y ⋙ F), the Moore
+complex of the diagram obtained by applying F degreewise. This needs neither abelianness of C
+nor additivity of F. -/
 abbrev whiskeredNormalizedFunctor : SimplicialObject C ⥤ ChainComplex D ℕ :=
   (SimplicialObject.whiskering C D).obj F ⋙ normalizedMooreComplex D
 
@@ -70,17 +72,18 @@ def mappedNormalizedHomotopyEquiv (Y : SimplicialObject C) :
 
 /-- Moore inclusion after degreewise additive transport.
 
-For additive F : C ⥤ D, the natural Moore inclusion N(Y) → A(Y) induces a natural chain map
-F(N(Y)) → F(A(Y)) by applying F degreewise. -/
+For additive F : C ⥤ D between abelian categories, the chosen natural Moore inclusion
+N(Y) → A(Y) in C induces a natural chain map F(N(Y)) → F(A(Y)) by applying F degreewise. -/
 def mappedNormalizationInclusion :
     mappedNormalizedFunctor F ⟶
       alternatingFaceMapComplex C ⋙ F.mapHomologicalComplex (ComplexShape.down ℕ) :=
   whiskerRight (inclusionOfMooreComplex C) (F.mapHomologicalComplex (ComplexShape.down ℕ))
 
+omit [Abelian C] [F.Additive] in
 /-- Moore inclusion of a transported simplicial diagram.
 
-For additive F : C ⥤ D, apply the Moore inclusion to Y ⋙ F. This gives a natural chain map N(Y
-⋙ F) → A(Y ⋙ F). -/
+For any F : C ⥤ D with D abelian, apply the chosen Moore inclusion in D to Y ⋙ F. This gives
+a natural chain map N(Y ⋙ F) → A(Y ⋙ F), without additivity of F or abelianness of C. -/
 def whiskeredNormalizationInclusion :
     whiskeredNormalizedFunctor F ⟶
       (SimplicialObject.whiskering C D).obj F ⋙ alternatingFaceMapComplex D :=
@@ -103,10 +106,12 @@ def mappedInclusionHomologyIso (i : ℕ) :
       exact (whiskerRight (mappedNormalizationInclusion F)
         (HomologicalComplex.homologyFunctor D (ComplexShape.down ℕ) i)).naturality φ)
 
+omit [Abelian C] [F.Additive] in
 /-- Homology isomorphism of the whiskered Moore inclusion.
 
-For a simplicial object Y and additive F between abelian categories, Moore inclusion on Y ⋙ F
-gives H_i(N(Y ⋙ F)) ≅ H_i(A(Y ⋙ F)), naturally in Y for every natural degree i. -/
+For a simplicial object Y and any F : C ⥤ D with D abelian, Moore inclusion on Y ⋙ F gives
+H_i(N(Y ⋙ F)) ≅ H_i(A(Y ⋙ F)), naturally in Y for every natural degree i. This target-side
+comparison needs neither additivity of F nor abelianness of C. -/
 def whiskeredInclusionHomologyIso (i : ℕ) :
     whiskeredNormalizedFunctor F ⋙ HomologicalComplex.homologyFunctor D (ComplexShape.down ℕ) i ≅
       ((SimplicialObject.whiskering C D).obj F ⋙ alternatingFaceMapComplex D) ⋙
@@ -193,7 +198,7 @@ theorem mappedNormalizedHomology_naturality {Y Z : SimplicialObject C} (φ : Y �
 Let F : C ⥤ D be additive between abelian categories and preserve homology. If N(φ) is a
 quasi-isomorphism for a simplicial map φ : Y → Z in C, then N(φ ⋙ F) is a quasi-isomorphism in
 D. -/
-theorem quasiIso_normalizedMap_of_preservesHomology [F.PreservesHomology]
+theorem quasiIso_normalizedMap_of_quasiIso_of_preservesHomology [F.PreservesHomology]
     {Y Z : SimplicialObject C} (φ : Y ⟶ Z)
     (hφ : QuasiIso ((normalizedMooreComplex C).map φ)) :
     QuasiIso ((normalizedMooreComplex D).map (whiskerRight φ F)) := by

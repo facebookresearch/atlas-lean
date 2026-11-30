@@ -57,7 +57,7 @@ namespace π₀
 K` is a coproduct cofan with `hc : IsColimit c`, then `SSet.π₀Functor.mapCocone c` is a
 colimit cocone in types. Its legs are the maps on connected components induced by the
 coproduct inclusions. -/
-noncomputable opaque isColimitMapCoconeOfConnected
+noncomputable opaque isColimitMapCoconeOfIsColimitOfConnected
     {J : Type u} (K : J → SSet.{u})
     [∀ j, SSet.IsConnected (K j)]
     (c : Cofan K) (hc : IsColimit c) :
