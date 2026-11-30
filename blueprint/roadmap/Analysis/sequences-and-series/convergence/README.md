@@ -18,3 +18,4 @@ Convergence tests (root test, rearrangement theorem, Stolz–Cesàro), normal an
 - [Tail bound for sums of inverse powers](tsum-inv-pow-succ-lt.md)
 - [Uniform convergence of $\sum (1 - \cos(x/n))$ on compact intervals](tendsto-uniformly-on-sum-one-sub-cos-div.md)
 - [Śleszyński–Pringsheim convergence criterion](cont-fract-tendsto-of-pringsheim.md)
+- [Single-cue error-correction convergence](single-cue-error-correction-convergence/README.md)
