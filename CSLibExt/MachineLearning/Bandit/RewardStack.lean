@@ -80,7 +80,7 @@ section Measurability
 
 /- Reading a stack at a position and an arm is measurable in the stack, the position and the
 arm. -/
-private theorem measurable_stack_apply :
+theorem measurable_stack_apply :
     Measurable (fun p : (ℕ → Fin k → ℝ) × (ℕ × Fin k) ↦ p.1 p.2.1 p.2.2) :=
   measurable_from_prod_countable_left fun q ↦
     (measurable_pi_apply q.2).comp (measurable_pi_apply q.1)
@@ -96,7 +96,7 @@ private theorem measurable_stack_next (t : ℕ) :
 
 /- The step of round `t + 1`: the stacks are kept, and the chosen arm and the next unused entry
 of its stack are appended to the history. -/
-private theorem measurable_step (t : ℕ) :
+theorem measurable_step (t : ℕ) :
     Measurable (fun p : ((ℕ → Fin k → ℝ) × History k t) × Fin k ↦
       (p.1.1, (Fin.snoc p.1.2 (p.2, p.1.1 (pullCount p.2 p.1.2) p.2) : History k (t + 1)))) :=
   measurable_fst.fst.prodMk ((History.measurable_snoc t).comp
