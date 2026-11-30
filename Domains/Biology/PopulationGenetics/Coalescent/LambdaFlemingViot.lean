@@ -11,7 +11,7 @@ module
 public import Mathlib.Algebra.MvPolynomial.PDeriv
 public import Mathlib.MeasureTheory.Constructions.UnitInterval
 public import Mathlib.MeasureTheory.Measure.Hausdorff
-public import Mathlib.Probability.Kernel.Invariance
+public import Mathlib.Probability.Kernel.Basic
 public import MathlibExt.Probability.Distributions.Multinomial
 
 /-!
@@ -30,33 +30,28 @@ Markov process on the simplex of type frequencies
 Its genealogy is the Λ-coalescent with mutation: a sample of `n` individuals drawn from the
 population at a time has the law of the leaves of the coalescent tree, whose blocks merge at
 Pitman's rates `λ_{b,k}` (`LambdaCoalescent.mergerRate`). The source writes the sum over `i`
-outside the integral; for a general `Λ` only the sum inside is integrable, and for the
-measures `Λ(dr) = φ(r) dr` on `[η, 1]` of the source's Theorem 2 the two agree.
+outside the integral; for a general `Λ` only the sum inside is integrable, and for a `Λ` that
+charges no neighbourhood of `0` the two agree.
 
 This file sets up the objects of the source's statements; it constructs no process.
 
 * `generator θ M Λ p x`: `𝒢` applied to a polynomial `p` (polynomials are `C²`).
 * `IsTransitionSemigroup θ M Λ κ`: `κ t` is the transition kernel `P_t` of the process at time
-  `t ≥ 0`: Markov kernels with `κ 0 x = δₓ` whose moments solve the backward equation
-  `d/dt ∫ p d(κ t x) = ∫ 𝒢 p d(κ t x)` for every polynomial `p` (Dynkin's formula). As `𝒢`
-  maps polynomial functions of degree at most `n` on `S_d` to such functions, these equations
-  form, for each `n`, a closed linear system, so they determine every moment of `κ t x`, hence
-  `κ t x` (a measure on a compact set is determined by its moments).
+  `t ≥ 0`: Markov kernels with `κ 0 x = δₓ` whose moments solve the Kolmogorov forward
+  equation `P_t' = P_t 𝒢` on polynomials, `d/dt ∫ p d(κ t x) = ∫ 𝒢 p d(κ t x)` for every
+  polynomial `p` (Dynkin's formula). As `𝒢` maps polynomial functions of degree at most `n`
+  on `S_d` to such functions, these equations form, for each `n`, a closed linear system, so
+  they determine every moment of `κ t x`, hence `κ t x` (a measure on a compact set is
+  determined by its moments).
 * `simplexVolume d`: the `(d - 1)`-dimensional Hausdorff measure on `S_d`, a constant multiple
   of its Lebesgue measure, against which the source takes its densities.
 * `sampleCounts ξ n`: the type counts of the first `n` sampled individuals.
 * `IsTypeSample μ X ξ P`: `X` has law `μ`, and given `X` the types `ξ j` of the sampled
   individuals are independent with law `X` (a sample from the population at one time).
-* `chainWeight`, `IsSampledChain μ κ X ξ P`: `(X k)` is a Markov chain with initial law `μ`
-  and transition kernel `κ` (the population observed at times `0, Δ, 2Δ, …`), and given the
-  chain, the types `ξ k j` of the individuals sampled at time `k` are independent with law
-  `X k`.
 * `sampleLikelihood`, `samplePosterior`: the likelihood `E[q(n | X)]` of the type counts `n`
   of a sample from a population at stationarity (law `μ`), where `q(n | x)` is the multinomial
   probability (`ProbabilityTheory.multinomialReal`), and the posterior `Q(A | n)` of a prior
   `Q` on measures.
-* `seriesLikelihood`, `seriesPosterior`: the same for samples of size `n` taken at times
-  `0, Δ, …, mΔ` from the stationary process.
 
 By the moment duality between the Λ-Fleming–Viot process and the Λ-coalescent (Bertoin and
 Le Gall 2003; equation (2) of the source), `E[q(n | X)]` is the probability `P^Λ_n(n)` that the
@@ -237,7 +232,8 @@ at `x`, that is `P_t f(x) = ∫ f d(κ t x)` (Koskela, Jenkins and Spanò 2018, 
 characterized by its generator (`generator`) on polynomials: each `κ t` (`t ≥ 0`) is a Markov
 kernel, `κ 0 x = δₓ`, and for every polynomial `p` and every `x`, the moment
 `t ↦ ∫ p d(κ t x)` has derivative `∫ 𝒢 p d(κ t x)` on `[0, ∞)` (Dynkin's formula for the
-process). These conditions determine `κ t x` for `t ≥ 0`: `𝒢` maps the polynomial functions on
+process, that is the Kolmogorov forward equation `P_t' = P_t 𝒢` on polynomials). These
+conditions determine `κ t x` for `t ≥ 0`: `𝒢` maps the polynomial functions on
 the simplex of degree at most `n` to themselves, so the moments of `κ t x` of degree at most
 `n` solve a linear system of differential equations with initial values the moments of `δₓ`,
 and the moments determine a measure on the compact simplex. Values at `t < 0` are not
@@ -272,34 +268,6 @@ def IsTypeSample (μ : Measure (freqSimplex d)) (X : Ω → freqSimplex d) (ξ :
       P (X ⁻¹' B ∩ {ω | ∀ j < n, ξ j ω = t j}) =
         ∫⁻ x in B, ∏ j ∈ Finset.range n, ENNReal.ofReal ((x : Fin d → ℝ) (t j)) ∂μ
 
-/-- The backward recursion of a Markov chain `(X k)` with transition kernel `κ` and weights
-`g k` at the times `k`:
-`chainWeight κ g j k x = E[g k (X k) ⋯ g (k + j) (X (k + j)) | X k = x]`, computed as
-`chainWeight κ g 0 k x = g k x` and
-`chainWeight κ g (j + 1) k x = g k x · ∫ chainWeight κ g j (k + 1) dκ(x)`. -/
-def chainWeight (κ : Kernel (freqSimplex d) (freqSimplex d)) (g : ℕ → freqSimplex d → ℝ≥0∞) :
-    ℕ → ℕ → freqSimplex d → ℝ≥0∞
-  | 0, k, x => g k x
-  | j + 1, k, x => g k x * ∫⁻ y, chainWeight κ g j (k + 1) y ∂(κ x)
-
-/-- **Samples of individuals from a population observed at equally spaced times.** `X k` is the
-vector of type frequencies at the `k`-th sampling time and `ξ k j` the type of the `j`-th
-individual sampled then. `(X k)` is a Markov chain with initial law `μ` and transition kernel
-`κ` (for the population at times `0, Δ, 2Δ, …`, `κ` is the transition kernel at time `Δ`), and
-given the chain, the `ξ k j` are independent with `P(ξ k j = i | X) = (X k)ᵢ`. In terms of the
-joint law: for all measurable weights `g k`, all `m`, `n` and every assignment `t` of types,
-`E[∏_{k≤m} g k (X k) ; ξ k j = t k j for all k ≤ m, j < n]` is the chain expectation
-`E[∏_{k≤m} g k (X k) ∏_{j<n} (X k)_{t k j}]` (`chainWeight`). -/
-def IsSampledChain (μ : Measure (freqSimplex d)) (κ : Kernel (freqSimplex d) (freqSimplex d))
-    (X : ℕ → Ω → freqSimplex d) (ξ : ℕ → ℕ → Ω → Fin d) (P : Measure Ω) : Prop :=
-  (∀ k, Measurable (X k)) ∧ (∀ k j, Measurable (ξ k j)) ∧
-    ∀ (g : ℕ → freqSimplex d → ℝ≥0∞), (∀ k, Measurable (g k)) →
-      ∀ (m n : ℕ) (t : ℕ → ℕ → Fin d),
-        ∫⁻ ω, (∏ k ∈ Finset.range (m + 1), g k (X k ω)) *
-            {ω | ∀ k ≤ m, ∀ j < n, ξ k j ω = t k j}.indicator 1 ω ∂P =
-          ∫⁻ x, chainWeight κ (fun k y => g k y *
-            ∏ j ∈ Finset.range n, ENNReal.ofReal ((y : Fin d → ℝ) (t k j))) m 0 x ∂μ
-
 /-- The **likelihood of the type counts** `c` of a sample of size `n = ∑ᵢ cᵢ` from a population
 whose type frequencies have law `μ`: `E[q(c | X)]`, with `q(c | x) = n! / ∏ᵢ cᵢ! ∏ᵢ xᵢ^{cᵢ}`
 the multinomial probability (Koskela, Jenkins and Spanò 2018, proof of Theorem 1). For the
@@ -315,63 +283,5 @@ and Spanò 2018, Section 3). It is `0` when the denominator is `0` (`ENNReal` di
 def samplePosterior (Q : Measure (Measure I)) (μ : Measure I → Measure (freqSimplex d))
     (c : Fin d → ℕ) (A : Set (Measure I)) : ℝ≥0∞ :=
   (∫⁻ Λ in A, sampleLikelihood (μ Λ) c ∂Q) / ∫⁻ Λ, sampleLikelihood (μ Λ) c ∂Q
-
-/-- The **likelihood of a time series of samples**: the probability of the type counts
-`c 0, …, c m` of samples of size `n` taken at the times `0, …, m` of a Markov chain of type
-frequencies with initial law `μ` and transition kernel `κ`,
-`E[∏_{k≤m} q(c k | X k)]` (`chainWeight`), where `q` is the multinomial probability. -/
-def seriesLikelihood (μ : Measure (freqSimplex d)) (κ : Kernel (freqSimplex d) (freqSimplex d))
-    (n : ℕ) (c : ℕ → Fin d → ℕ) (m : ℕ) : ℝ≥0∞ :=
-  ∫⁻ x, chainWeight κ (fun k y => ENNReal.ofReal (multinomialReal n (y : Fin d → ℝ) (c k))) m 0
-    x ∂μ
-
-/-- The **posterior given a time series of samples**: for the prior `Q` on measures `Λ`, the
-initial laws `μ Λ` and the transition kernels `κ Λ`, the posterior of `A` given the type counts
-`c 0, …, c m` of samples of size `n`,
-`∫_A L(Λ) Q(dΛ) / ∫ L(Λ) Q(dΛ)` with `L(Λ) = seriesLikelihood (μ Λ) (κ Λ) n c m` (Koskela,
-Jenkins and Spanò 2018, Definition 3). It is `0` when the denominator is `0`. -/
-def seriesPosterior (Q : Measure (Measure I)) (μ : Measure I → Measure (freqSimplex d))
-    (κ : Measure I → Kernel (freqSimplex d) (freqSimplex d)) (n : ℕ) (c : ℕ → Fin d → ℕ)
-    (m : ℕ) (A : Set (Measure I)) : ℝ≥0∞ :=
-  (∫⁻ Λ in A, seriesLikelihood (μ Λ) (κ Λ) n c m ∂Q) /
-    ∫⁻ Λ, seriesLikelihood (μ Λ) (κ Λ) n c m ∂Q
-
-/-! ### The setting of the time-series theorem -/
-
-/-- `Λ` is a **probability measure with a density on `[η, 1]` bounded above and away from `0`**
-(Koskela, Jenkins and Spanò 2018, Definition 1): `Λ(dr) = φ(r) dr` for a Lebesgue probability
-density `φ` on `[η, 1]` with `inf_{[η,1]} φ > 0` and `sup_{[η,1]} φ < ∞`. Such a `Λ` charges no
-neighbourhood of `0`, so the Λ-coalescent has no Kingman part and the Λ-Fleming–Viot process
-jumps at the finite rate `∫ r⁻² Λ(dr) ≤ η⁻²`. -/
-def IsBoundedDensityOn (η : ℝ) (Λ : Measure I) : Prop :=
-  IsProbabilityMeasure Λ ∧ ∃ φ : I → ℝ, Measurable φ ∧
-    (∃ a b : ℝ, 0 < a ∧ ∀ r : I, η ≤ (r : ℝ) → a ≤ φ r ∧ φ r ≤ b) ∧
-    Λ = (volume.restrict {r : I | η ≤ (r : ℝ)}).withDensity fun r => ENNReal.ofReal (φ r)
-
-/-- The quantity of the **Kullback–Leibler-type prior condition** (Koskela, Jenkins and Spanò
-2018, condition (3) of Theorem 2): for `Λ₀(dr) = φ₀(r) dr` and `Λ(dr) = φ(r) dr`,
-`∫ (|log (φ₀(r) / φ(r))| + |φ₀(r) / φ(r) - 1|) r⁻² φ₀(r) dr`, with `φ₀ / φ` the Radon–Nikodym
-derivative `dΛ₀ / dΛ`. -/
-def klPriorFunctional (Λ₀ Λ : Measure I) : ℝ≥0∞ :=
-  ∫⁻ r, ENNReal.ofReal ((|Real.log (Λ₀.rnDeriv Λ r).toReal| + |(Λ₀.rnDeriv Λ r).toReal - 1|) /
-    (r : ℝ) ^ 2) ∂Λ₀
-
-/-- The distance `‖P^{Λ'} f - P^Λ f‖_{L¹(ν)} = ∫ |∫ f d(κ Λ' x) - ∫ f d(κ Λ x)| ν(dx)` between
-the actions on a test function `f` of the transition kernels `κ Λ` and `κ Λ'` (Koskela, Jenkins
-and Spanò 2018, Definition 2). -/
-def semigroupDist (κ : Measure I → Kernel (freqSimplex d) (freqSimplex d))
-    (ν : Measure (freqSimplex d)) (f : C(freqSimplex d, ℝ)) (Λ Λ' : Measure I) : ℝ≥0∞ :=
-  ∫⁻ x, ‖(∫ y, f y ∂(κ Λ' x)) - ∫ y, f y ∂(κ Λ x)‖ₑ ∂ν
-
-/-- The **weak topology** on a set `D` of measures (Koskela, Jenkins and Spanò 2018,
-Definition 2), for the transition kernels `κ Λ` at the sampling interval and a finite measure
-`ν` on the simplex: the topology generated by the sets
-`U^φ_{f,ε} = {φ' : ‖P^{φ'} f - P^φ f‖_{L¹(ν)} < ε}` (`semigroupDist`) for `φ ∈ D`, `ε > 0` and
-`f` continuous on the simplex (so bounded, as the simplex is compact). -/
-@[instance_reducible]
-def weakTopology (κ : Measure I → Kernel (freqSimplex d) (freqSimplex d))
-    (ν : Measure (freqSimplex d)) (D : Set (Measure I)) : TopologicalSpace D :=
-  TopologicalSpace.generateFrom {U | ∃ (φ : D) (f : C(freqSimplex d, ℝ)) (ε : ℝ), 0 < ε ∧
-    U = {φ' : D | semigroupDist κ ν f φ φ' < ENNReal.ofReal ε}}
 
 end MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaFlemingViot
