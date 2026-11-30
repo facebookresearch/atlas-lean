@@ -21,6 +21,8 @@ splitting data and exactness wherever homology exists. Conversely, a
 split acyclic complex has a normalized contracting homotopy. Thus, for
 complexes with homology in every degree, split exactness is equivalent
 to null-homotopy of the identity.
+
+The source orientation is Charles A. Weibel, *An Introduction to Homological Algebra*.
 -/
 
 @[expose] public section
