@@ -73,3 +73,5 @@ state.
 - [Minimal Keller–Segel: k ≠ 0 is unstable iff d_u d_v k² < αχu₀ − βd_u](minimal-keller-segel-is-cross-unstable-m.md)
 - [For β > 0, the minimal Keller–Segel homogeneous mode is not unstable](minimal-keller-segel-not-is-cross-unstab.md)
 - [Minimal Keller–Segel on an interval: some n ≥ 1 unstable iff n = 1 is](minimal-keller-segel-exists-neumann-iff.md)
+
+- [Inverse design of cross-diffusion instabilities](inverse-design-of-cross-diffusion-instabilities/README.md)
