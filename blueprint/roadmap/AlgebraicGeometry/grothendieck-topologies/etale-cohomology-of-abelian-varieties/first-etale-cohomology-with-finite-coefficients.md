@@ -22,7 +22,7 @@ with homomorphisms from $\pi_1(A, 0)$ is natural in the coefficients.
 ## Depends on
 
 - [Abelian scheme](../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
-- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group-and-first-cohomology.md),
+- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
   for $H^1(A_{\mathrm{et}}, \mathbb{Z}/\ell^m\mathbb{Z})$
 - [Multiplication by n as a Galois covering](multiplication-by-n-as-a-galois-covering.md), for the
   maps $\iota_m$ and the homomorphisms $\rho_{\ell^m}$
@@ -31,7 +31,7 @@ with homomorphisms from $\pi_1(A, 0)$ is natural in the coefficients.
 
 - [Multiplication by n as a Galois covering](multiplication-by-n-as-a-galois-covering.md), for
   $\rho_{\ell^m} = \ell \rho_{\ell^{m+1}}$ (its item 2)
-- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group-and-first-cohomology.md),
+- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
   for $H^1 = \operatorname{Hom}_{\mathrm{cont}}(\pi_1(A, 0), -)$, natural in the coefficients (its item
   2)
 - [Isogenies of abelian schemes](../../abelian-varieties/isogenies-of-abelian-schemes.md), for the $\ell^{2gm}$ points of
