@@ -19,9 +19,13 @@ public import CSLibExt.Algorithms.Lean.DynamicProgramming.RodCutting
 # Rod cutting as a dynamic-programming instance
 
 Rod cutting (CLRS §14.1) as an instance of the dynamic-programming
-framework over rod lengths. The framework instance reproduces the
-extended bottom-up revenue table, and its bottom-up and memoized
-evaluation costs agree with the library's bottom-up algorithm.
+framework over rod lengths. When addition preserves the order
+(`IsOrderedAddMonoid α`), the framework instance reproduces the extended
+bottom-up revenue table and its solution is the greatest composition revenue; every
+revenue result below assumes this hypothesis. The cost results need no order
+hypothesis: bottom-up evaluation from any initial table, and memoized evaluation of
+the full rod from the empty cache, cost the same as the library's bottom-up
+algorithm.
 -/
 
 namespace Cslib.Algorithms.Lean.RodCutting
@@ -62,7 +66,8 @@ abbrev table [AddCommMonoid α] [LinearOrder α] (prices : Vector α n) :
     Fin (n + 1) → α :=
   fun j => (extendedBottomUpCutRod prices).ret.1[j.val]
 
-/-- The table entry for the empty rod is zero. -/
+/-- If addition preserves the order (`IsOrderedAddMonoid α`), the table entry for the
+empty rod is zero. -/
 theorem table_zero [AddCommMonoid α] [LinearOrder α] [IsOrderedAddMonoid α]
     (prices : Vector α n) : table prices 0 = 0 := by
   obtain ⟨c, hc⟩ := (extendedBottomUpCutRod_correct prices 0 (Nat.zero_le n)).1
@@ -70,8 +75,9 @@ theorem table_zero [AddCommMonoid α] [LinearOrder α] [IsOrderedAddMonoid α]
   simp only [table, h0]
   exact hc.symm.trans (compositionRevenue_zero prices c)
 
-/-- Every first-cut candidate is attained by a composition, so the
-table bounds every candidate. -/
+/-- If addition preserves the order (`IsOrderedAddMonoid α`), the table entry at length `j`
+bounds every first-cut candidate `prices[i] + table (j - (i + 1))`. The proof builds a
+composition attaining each candidate; the theorem itself states only the inequality. -/
 theorem candidate_le_table [AddCommMonoid α] [LinearOrder α] [IsOrderedAddMonoid α]
     (prices : Vector α n) (j : Fin (n + 1)) (i : Fin j.val) :
     prices[i.val]'(by omega) + table prices ⟨j.val - (i.val + 1), by omega⟩
@@ -87,7 +93,8 @@ theorem candidate_le_table [AddCommMonoid α] [LinearOrder α] [IsOrderedAddMono
     hc] at hle
   simpa only [table, Nat.add_sub_cancel] using hle
 
-/-- The framework instance reproduces the extended bottom-up revenue table. -/
+/-- If addition preserves the order (`IsOrderedAddMonoid α`), the framework instance
+reproduces the extended bottom-up revenue table. -/
 theorem dpProblem_solution [AddCommMonoid α] [LinearOrder α]
     [IsOrderedAddMonoid α] (prices : Vector α n) (j : Fin (n + 1)) :
     (dpProblem prices).solution j
@@ -130,7 +137,8 @@ theorem dpProblem_solution [AddCommMonoid α] [LinearOrder α]
   have h : table prices j = (dpProblem prices).solution j := congrFun heq j
   exact h.symm
 
-/-- The framework solution for rod cutting is the greatest composition revenue. -/
+/-- If addition preserves the order (`IsOrderedAddMonoid α`), the framework solution for rod
+cutting is the greatest composition revenue. -/
 theorem dpProblem_solution_isGreatest [AddCommMonoid α] [LinearOrder α]
     [IsOrderedAddMonoid α] (prices : Vector α n) (j : Fin (n + 1)) :
     IsGreatest (Set.range fun parts : Composition j.val =>
@@ -139,7 +147,8 @@ theorem dpProblem_solution_isGreatest [AddCommMonoid α] [LinearOrder α]
   rw [dpProblem_solution]
   exact extendedBottomUpCutRod_correct prices j.val (Fin.is_le j)
 
-/-- At the full rod, the instance returns the bottom-up revenue. -/
+/-- If addition preserves the order (`IsOrderedAddMonoid α`), the instance returns the
+bottom-up revenue at the full rod. -/
 theorem dpProblem_solution_last [AddCommMonoid α] [LinearOrder α]
     [IsOrderedAddMonoid α] (prices : Vector α n) :
     (dpProblem prices).solution (Fin.last n) = (bottomUpCutRod prices).ret := by
@@ -169,8 +178,8 @@ private theorem reach_last_aux [AddCommMonoid α] [LinearOrder α]
         omega
       exact Relation.ReflTransGen.head hyz (ih _ hz)
 
-/-- Bottom-up evaluation of the instance in increasing order costs the
-same as the library's bottom-up algorithm. -/
+/-- From any initial table, bottom-up evaluation of the instance in increasing order of
+length incurs the same candidate cost as the library's bottom-up algorithm. -/
 theorem dpProblem_bottomUp_time [AddCommMonoid α] [LinearOrder α]
     [Inhabited α] (prices : Vector α n) (T : Fin (n + 1) → Option α) :
     ((dpProblem prices).bottomUp (List.finRange (n + 1)) T).time
@@ -181,8 +190,8 @@ theorem dpProblem_bottomUp_time [AddCommMonoid α] [LinearOrder α]
   rw [Fin.sum_univ_eq_sum_range (fun i => i)]
   exact (bottomUpCutRod_time_sum prices).symm
 
-/-- Memoized evaluation of the full rod costs the same: every
-subproblem is reachable from the full rod. -/
+/-- From the empty cache, evaluating the full rod incurs the same candidate cost as
+`bottomUpCutRod`: every length is reachable from the full rod. -/
 theorem dpProblem_memo_time [AddCommMonoid α] [LinearOrder α]
     [Inhabited α] (prices : Vector α n) :
     ((dpProblem prices).memo (Fin.last n) fun _ => none).time

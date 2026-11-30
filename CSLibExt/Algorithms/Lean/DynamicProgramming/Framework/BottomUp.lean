@@ -18,10 +18,19 @@ import Mathlib.Tactic
 /-!
 # Bottom-up dynamic programming evaluation
 
-Bottom-up evaluation in a topological order returns the solution, at cost
-the sum of transition costs: each entry of the order is processed once, left to
-right, after all of its dependencies (the CLRS chapter 14 bottom-up
-method). The memoized evaluator is a sibling module, not claimed here.
+Bottom-up evaluation along a dependency schedule (the CLRS chapter 14 bottom-up
+method). A dependency schedule is a list in which every dependency of each
+occurrence appears strictly earlier; repetitions are allowed and the empty list is a
+schedule. A topological order is the special case of a duplicate-free schedule that
+enumerates the intended subproblems.
+
+Evaluation processes the list left to right and charges the transition cost once
+per occurrence, so a repeated subproblem is charged again. Starting from the empty
+table, it returns the solution at every listed subproblem (`bottomUp_ret`); from any
+table, its cost is the sum of transition costs over the occurrences (`bottomUp_time`),
+and over a duplicate-free list covering a finite subproblem type it is the sum over all
+subproblems (`bottomUp_time_univ`). The memoized evaluator is a sibling module, not
+claimed here.
 -/
 
 namespace Cslib.Algorithms.Lean.DynamicProgramming
@@ -34,16 +43,19 @@ namespace Problem
 
 variable (P : Problem S V)
 
-/-- A topological order: every dependency of each listed subproblem
-appears strictly earlier in the list. -/
-def IsTopoOrder (deps : S → List S) (order : List S) : Prop :=
+/-- **Dependency schedule.** A list in which every dependency of each occurrence
+appears strictly earlier. Repetitions are allowed and the empty list is a schedule, so
+this is weaker than a topological order, which is a duplicate-free schedule enumerating
+the intended subproblems. -/
+def IsDependencySchedule (deps : S → List S) (order : List S) : Prop :=
   ∀ l₁ x l₂, order = l₁ ++ x :: l₂ → ∀ y ∈ deps x, y ∈ l₁
 
-/-- A dependency-closed list in which no entry depends on a later entry is a topological order. -/
-theorem isTopoOrder_of_pairwise {order : List S}
+/-- A dependency-closed list in which no entry depends on a later entry is a dependency
+schedule. -/
+theorem isDependencySchedule_of_pairwise {order : List S}
     (hclosed : ∀ x ∈ order, ∀ y ∈ P.deps x, y ∈ order)
     (hpw : order.Pairwise fun a b => b ∉ P.deps a) :
-    IsTopoOrder P.deps order := by
+    IsDependencySchedule P.deps order := by
   intro l₁ x l₂ h y hy
   subst h
   have hmem : y ∈ l₁ ++ x :: l₂ := hclosed x (by simp) y hy
@@ -61,8 +73,8 @@ theorem isTopoOrder_of_pairwise {order : List S}
     obtain ⟨hxb, -⟩ := h2
     exact absurd hy (hxb y hmem)
 
-/-- Bottom-up evaluation: process the order left to right, charging
-`P.cost x` per subproblem and writing each computed value into the table. -/
+/-- Bottom-up evaluation: process the list left to right, charging `P.cost x` for each
+occurrence of `x` and writing each computed value into the table. -/
 def bottomUp [DecidableEq S] [Inhabited V] :
     List S → (S → Option V) → TimeM ℕ (S → Option V)
   | [], T => pure T
@@ -74,7 +86,7 @@ def bottomUp [DecidableEq S] [Inhabited V] :
 when the incoming table is already correct on `l₁`. -/
 private theorem bottomUp_ret_aux [DecidableEq S] [Inhabited V]
     (l₁ l₂ : List S) (T : S → Option V)
-    (h : IsTopoOrder P.deps (l₁ ++ l₂))
+    (h : IsDependencySchedule P.deps (l₁ ++ l₂))
     (hT : ∀ y ∈ l₁, T y = some (P.solution y)) :
     ∀ z ∈ l₁ ++ l₂, (P.bottomUp l₂ T).ret z = some (P.solution z) := by
   revert l₁ T h hT
@@ -107,22 +119,24 @@ private theorem bottomUp_ret_aux [DecidableEq S] [Inhabited V]
           · exact hy
           · exact absurd hy hyx
       have heq : (l₁ ++ [x]) ++ xs = l₁ ++ x :: xs := by simp
-      have h' : IsTopoOrder P.deps ((l₁ ++ [x]) ++ xs) := by rwa [heq]
+      have h' : IsDependencySchedule P.deps ((l₁ ++ [x]) ++ xs) := by rwa [heq]
       have hmem : z ∈ (l₁ ++ [x]) ++ xs := by rwa [heq]
       have hfin := ih (l₁ ++ [x]) _ h' hT' z hmem
       simp only [Problem.bottomUp, TimeM.ret_bind]
       exact hfin
 
-/-- Bottom-up evaluation in a topological order computes the solution
-at every listed subproblem. -/
+/-- Bottom-up evaluation along a dependency schedule, starting from the empty table,
+computes the solution at every listed subproblem. -/
 theorem bottomUp_ret [DecidableEq S] [Inhabited V] {order : List S}
-    (h : IsTopoOrder P.deps order) :
+    (h : IsDependencySchedule P.deps order) :
     ∀ x ∈ order, (P.bottomUp order fun _ => none).ret x = some (P.solution x) := by
   intro x hx
   exact P.bottomUp_ret_aux [] order (fun _ => none) h
     (fun y hy => by simp at hy) x hx
 
-/-- Bottom-up evaluation costs exactly the sum of transition costs. -/
+/-- From any initial table, bottom-up evaluation costs exactly the sum of transition costs
+over the occurrences of the list: a repeated subproblem is charged once per occurrence. No
+schedule hypothesis is needed. -/
 theorem bottomUp_time [DecidableEq S] [Inhabited V] (order : List S) (T : S → Option V) :
     (P.bottomUp order T).time = (order.map P.cost).sum := by
   induction order generalizing T with
@@ -133,8 +147,8 @@ theorem bottomUp_time [DecidableEq S] [Inhabited V] (order : List S) (T : S → 
         List.sum_cons]
       rw [ih]
 
-/-- Over a list covering the whole subproblem type without repetition,
-the cost is the sum over all subproblems. -/
+/-- Over a duplicate-free list covering a finite subproblem type, from any initial table,
+the cost is the sum of transition costs over all subproblems. -/
 theorem bottomUp_time_univ [DecidableEq S] [Inhabited V] [Fintype S] {order : List S}
     (hnd : order.Nodup) (hall : ∀ x, x ∈ order) (T : S → Option V) :
     (P.bottomUp order T).time = ∑ x, P.cost x := by

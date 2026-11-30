@@ -23,10 +23,13 @@ computes the dependencies first, charges the transition cost, and
 stores the value (the CLRS chapter 14 memoized method).
 
 This module proves cache-validity correctness: from a valid cache,
-memoized evaluation returns the solution and keeps the cache valid.
-It also characterizes the computed set as the reachable subproblems,
-and proves the exact reachable-set cost: from the empty cache, cost
-is the sum of transition costs over the reachable subproblems.
+memoized evaluation returns the solution and keeps the cache valid. The evaluator
+itself works for any well-founded, list-valued dependencies. On a finite subproblem
+type (`[Fintype S]`, used to form the reachable set as a filter of `Finset.univ`), it
+also characterizes the set filled from the empty cache as the subproblems reachable
+from the query, and proves the exact reachable-set cost: from the empty cache, the
+cost is the sum of transition costs over the reachable subproblems, each occurring
+once in the sum. This is a total-cost equality, not a per-subproblem execution count.
 -/
 
 namespace Cslib.Algorithms.Lean.DynamicProgramming
@@ -225,8 +228,8 @@ theorem memo_ret [DecidableEq S] [Inhabited V] (x : S) {C : S → Option V}
   exact Option.some.inj h2
 
 open Classical in
-/-- The reachable subproblems of `q`: those that reach `q` by
-dependency steps. -/
+/-- **Reachable subproblems.** On a finite subproblem type, the subproblems reachable
+from `q` by following dependency lists: `q` itself and its transitive dependencies. -/
 noncomputable def reach [Fintype S] (q : S) : Finset S :=
   Finset.univ.filter fun y => Relation.ReflTransGen (DependsOn P.deps) y q
 
@@ -384,7 +387,8 @@ private theorem memo_computed_aux [DecidableEq S] [Inhabited V] (x : S)
                     | refl => exact absurd rfl hwx
                     | tail h1 h2 => exact Or.inr ⟨_, h2, h1⟩
 
-/-- From the empty cache, memoized evaluation fills exactly the reachable subproblems. -/
+/-- On a finite subproblem type, memoized evaluation from the empty cache fills exactly the
+subproblems reachable from the query. -/
 theorem memo_computed [DecidableEq S] [Inhabited V] [Fintype S] (q y : S) :
     ((P.memo q fun _ => none).ret.2 y).isSome ↔ y ∈ P.reach q := by
   have hvalid : P.CacheValid (fun _ => none) := fun x v hx => by simp at hx
@@ -392,18 +396,6 @@ theorem memo_computed [DecidableEq S] [Inhabited V] [Fintype S] (q y : S) :
   have h := (P.memo_computed_aux q hvalid hclosed).2 y
   rw [P.mem_reach]
   simpa using h
-
-/-- A reachability chain closed by a return step cycles. -/
-private theorem transGen_of_reflTransGen {a b : S}
-    (h : Relation.ReflTransGen (DependsOn P.deps) a b)
-    (hba : Relation.TransGen (DependsOn P.deps) b a) :
-    Relation.TransGen (DependsOn P.deps) a a := by
-  revert hba
-  induction h with
-  | refl => intro hba; exact hba
-  | tail _ hbc ih =>
-      intro hba
-      exact ih (Relation.TransGen.trans (Relation.TransGen.single hbc) hba)
 
 /-- Well-founded dependencies have no dependency cycles. -/
 private theorem not_transGen_self (a : S) :
@@ -416,15 +408,13 @@ private theorem not_transGen_self (a : S) :
       | tail h1 h2 =>
           exact ih _ h2 (Relation.TransGen.trans (Relation.TransGen.single h2) h1)
 
-/-- No subproblem has a dependency chain to one of its own dependencies. -/
+/-- On a finite subproblem type, if `y` is a dependency of `x`, then `x` is neither `y` nor
+a transitive dependency of `y`. -/
 theorem not_mem_reach_of_mem_deps [Fintype S] {x y : S} (hy : y ∈ P.deps x) :
     x ∉ P.reach y := by
   intro hx
   rw [P.mem_reach] at hx
-  have hstep : Relation.TransGen (DependsOn P.deps) y x :=
-    Relation.TransGen.single hy
-  have hcycle := P.transGen_of_reflTransGen hx hstep
-  exact P.not_transGen_self x hcycle
+  exact P.not_transGen_self x (Relation.TransGen.tail' hx hy)
 
 /-- Reachability unfolds one step: `x` plus the reach of its deps. -/
 private theorem reach_insert [DecidableEq S] [Fintype S] (x : S) :
@@ -557,9 +547,10 @@ private theorem memo_time_aux [DecidableEq S] [Inhabited V] [Fintype S]
           Finset.sdiff_eq_empty_iff_subset.mpr hsub
         rw [hempty, Finset.sum_empty]
 
-/-- Memoized evaluation from the empty cache costs exactly the sum of
-transition costs over the reachable subproblems: every reachable
-subproblem is computed and charged exactly once. -/
+/-- On a finite subproblem type, memoized evaluation from the empty cache costs exactly the
+sum of transition costs over the subproblems reachable from the query, each reachable
+subproblem's cost occurring once in the sum. This is a total-cost equality, not a count of
+executions per subproblem. -/
 theorem memo_time [DecidableEq S] [Inhabited V] [Fintype S] (q : S) :
     (P.memo q fun _ => none).time = ∑ y ∈ P.reach q, P.cost y := by
   have hvalid : P.CacheValid (fun _ => none) := fun x v hx => by simp at hx

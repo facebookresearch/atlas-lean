@@ -20,10 +20,12 @@ public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.RodCutting
 
 Generic dynamic programming over a well-founded dependency relation with
 explicit dependency lists: the unique solution (`Problem.existsUnique_solution`,
-Basic), bottom-up evaluation in a topological order with exact `TimeM` cost
-(BottomUp), memoized top-down evaluation with exact cost over the reachable
-subproblems (Memoized), and rod cutting as the worked instance reproducing
-the library's revenue table at the same cost (Framework/RodCutting).
+Basic), bottom-up evaluation along a dependency schedule with exact `TimeM` cost
+charged per occurrence (BottomUp), memoized top-down evaluation with exact cost from
+the empty cache over the reachable subproblems of a finite subproblem type
+(Memoized), and rod cutting as the worked instance, which reproduces the library's
+revenue table when addition preserves the order and matches its cost
+(Framework/RodCutting).
 
 Sources: CLRS, fourth edition, chapter 14, for the method.
 -/
