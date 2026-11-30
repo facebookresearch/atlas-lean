@@ -149,8 +149,8 @@ private def chickenHullScore : ((Fin 2 → Fin 2) → ℝ) →ₗ[ℝ] ℝ where
     ring
 
 /-- Hart's Chicken distribution is a correlated equilibrium and is strictly separated from
-all Nash equilibrium outcome distributions by a linear functional. In particular, it is not
-in their convex hull. -/
+all Nash equilibrium outcome distributions by a linear functional. This declaration proves
+the separation certificate; it does not state the resulting convex-hull nonmembership. -/
 theorem chickenCE_separates_mixedNash :
     IsCorrelatedEq chickenCost chickenCE 0 ∧
       ∃ L : ((Fin 2 → Fin 2) → ℝ) →ₗ[ℝ] ℝ, 0 < L chickenCE ∧
