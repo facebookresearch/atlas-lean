@@ -4,7 +4,7 @@ This node is still to be broken down. Its statement is exact; its proof is most 
 article.
 
 Let $g \ge 1$ be an integer and $r \ge 2$ an even integer. Let $K$ be a number field, $A$ an
-[abelian variety](../abelian-scheme.md) of dimension $g$ over $K$, and $L$ an ample line bundle on
+[abelian variety](../abelian-schemes/abelian-scheme.md) of dimension $g$ over $K$, and $L$ an ample line bundle on
 $A$ that is [symmetric](../../not-yet-classified/canonical-polarization-data/is-symmetric.md),
 $[-1]^* L \cong L$, and defines a principal [polarization](../polarization.md): $\varphi_L \colon A
 \to A^\vee$ is an isomorphism. Let $h_\Theta(A, L)$ be the [theta height](theta-height.md) of level
@@ -57,7 +57,7 @@ item (1) into item (2).
 - [Is Symmetric](../../not-yet-classified/canonical-polarization-data/is-symmetric.md), for
   symmetric line bundles
 - [Polarization](../polarization.md), for principal polarizations
-- [Abelian scheme](../abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over a field
 
 ## Proof depends on
 

@@ -16,6 +16,8 @@ public import MathlibExt.GameTheory.SlowANimEvenParity
 public import MathlibExt.GameTheory.SlowANimGeneralReduction
 public import MathlibExt.GameTheory.SlowANimParity
 public import MathlibExt.GameTheory.SlowANimReducedMin
+public import MathlibExt.GameTheory.SlowANimReductionCap
+public import MathlibExt.GameTheory.SlowANimReductionOutcome
 public import MathlibExt.GameTheory.SlowANimThreeStacks
 public import MathlibExt.Combinatorics.SlowANimIsPPositionSetExtend
 
@@ -63,19 +65,6 @@ public theorem_wanted slowANim_one_two_five_isP_iff (p : Fin 5 → ℕ) (hp : Mo
       (Odd (p 0) ∧ Odd (p 1) ∧ Even (p 2) ∧ Even (p 3) ∧ Odd (p 4)) ∨
       (Odd (p 0) ∧ Odd (p 1) ∧ Odd (p 2) ∧ Odd (p 3) ∧ Even (p 4))
 
-/-- **NIRB criterion for reduced positions.** Let $A \subseteq \{1, \dots, n\}$ be nonempty with
-least element $a$, and let $p$ be a position of Slow $A$-Nim on $n$ stacks. Then $p$ is reduced
-if and only if $a \cdot M \le \sum_i p_i$, where $M$ is the largest stack height of $p$ (taken
-to be $0$ when $n = 0$).
-
-The source assumes $n \ge 3$; the statement here is made for every $n$.
-
-Source: Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of
-Slow`A`-Nim*, INTEGERS 26 (2026), Article G3, Theorem 4. -/
-public theorem_wanted slowANimReduced_iff_nirb (n : ℕ) (A : Finset ℕ)
-    (hA : A ⊆ Finset.Icc 1 n) (hAne : A.Nonempty) (p : Fin n → ℕ) :
-    SlowANimReduced A p ↔ A.min' hAne * Finset.univ.sup p ≤ ∑ i, p i
-
 /-- **Legal move sequences depend only on the reduction.** Let $A \subseteq \{1, \dots, n\}$ and
 let $p$ be a position of Slow$A$-Nim on $n$ stacks, with reduction $r(p)$. A finite sequence of
 moves, each given by its set of stacks, is legal from $r(p)$ if and only if it is legal from $p$.
@@ -85,33 +74,6 @@ Slow`A`-Nim*, INTEGERS 26 (2026), Article G3, Lemma 1. -/
 public theorem_wanted slowANimLegalSeq_reduction_iff (n : ℕ) (A : Finset ℕ)
     (hA : A ⊆ Finset.Icc 1 n) (p : Fin n → ℕ) (ss : List (Finset (Fin n))) :
     SlowANimLegalSeq A (slowANimReduction A p) ss ↔ SlowANimLegalSeq A p ss
-
-/-- **Positions with the same reduction have the same outcome.** Let
-$A \subseteq \{1, \dots, n\}$. If two positions $p$ and $q$ of Slow$A$-Nim $\mathrm{SN}(n, A)$
-have the same reduction, $r(p) = r(q)$, then $p$ is a P-position if and only if $q$ is a
-P-position.
-
-Source: Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of
-Slow`A`-Nim*, INTEGERS 26 (2026), Article G3, Corollary 1. -/
-public theorem_wanted slowANim_isP_iff_of_reduction_eq (n : ℕ) (A : Finset ℕ)
-    (hA : A ⊆ Finset.Icc 1 n) (p q : Fin n → ℕ)
-    (h : slowANimReduction A p = slowANimReduction A q) :
-    SpragueGrundy.IsP (slowANimGame n A) p ↔ SpragueGrundy.IsP (slowANimGame n A) q
-
-/-- **The reduction chops at the largest reduced height.** Let $A \subseteq \{1, \dots, n\}$ and
-let $p$ be a position of Slow$A$-Nim on $n$ stacks, with largest stack height $M = \max_i p_i$
-($M = 0$ when $n = 0$). For $m \in \mathbb{N}$ write $\mathrm{ctt}(p, m)$ for the position whose
-stack $i$ has height $\min(p_i, m)$. If $m \le M$, the position $\mathrm{ctt}(p, m)$ is reduced,
-and $\mathrm{ctt}(p, m')$ is not reduced for any $m'$ with $m < m' \le M$, then the reduction of
-$p$ is $r(p) = \mathrm{ctt}(p, m)$.
-
-Source: Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of
-Slow`A`-Nim*, INTEGERS 26 (2026), Article G3, Lemma 3. -/
-public theorem_wanted slowANimReduction_eq_min (n : ℕ) (A : Finset ℕ) (hA : A ⊆ Finset.Icc 1 n)
-    (p : Fin n → ℕ) (m : ℕ) (hm : m ≤ Finset.univ.sup p)
-    (hred : SlowANimReduced A fun i => min (p i) m)
-    (hmax : ∀ m', m < m' → m' ≤ Finset.univ.sup p → ¬ SlowANimReduced A fun i => min (p i) m') :
-    slowANimReduction A p = fun i => min (p i) m
 
 /-- **P-positions of Slow $A$-Nim via the playable game graph.** Let $n \in \mathbb{N}$ and
 $A \subseteq \{1, \dots, n\}$. Let $\tilde P$ be a set of P-positions for the moves of the
