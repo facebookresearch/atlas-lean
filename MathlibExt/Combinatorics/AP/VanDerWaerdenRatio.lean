@@ -80,7 +80,7 @@ The proof is Berlekamp's construction: for a set `S` of distinct primes one buil
 a two-colouring of `{1, ..., M * Q}`, where `M = ∑ p ∈ S, p` and
 `Q = ∏ p ∈ S, (2 ^ p - 1)`, out of the m-sequences of primitive elements of the
 fields `GF(2 ^ p)`, and shows it has no monochromatic arithmetic progression of
-length `k`.
+any length `k ≥ M + 1`.
 
 ## Source and provenance
 

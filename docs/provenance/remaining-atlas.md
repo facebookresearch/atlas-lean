@@ -52,7 +52,8 @@ module-by-module destinations or archive are pending in #5408.
 
 ## Completion boundary
 
-Keep #5408 open until both remaining directories have documented destinations
+Keep #5408 open until, after both migrations, the two remaining directories
+(`Atlas/StatisticalMechanics/` and `Atlas/CDISProbability/`) have documented destinations
 or archival dispositions and `Atlas/` is retired as a development directory.
 Approval or completion of the Formal Conjectures or CPython batches alone does not meet
 that boundary.
