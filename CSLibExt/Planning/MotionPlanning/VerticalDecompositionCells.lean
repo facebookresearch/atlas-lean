@@ -3037,4 +3037,301 @@ theorem exists_min_frontier_gt {W : Workspace} {x y : ℝ}
   have hiff := mem_slice_iff_of_no_frontier_between hy_nfront ht_nfront hbet
   exact hiff.mp hy
 
+/-- A height outside a slice but approximable from inside lies on the
+slice frontier. -/
+theorem mem_frontier_slice_of_notMem {W : Workspace} {c h : ℝ}
+    (hh : h ∉ slice W c)
+    (hseq : ∀ ε : ℝ, 0 < ε → ∃ s ∈ slice W c, |s - h| < ε) :
+    h ∈ frontier (slice W c) := by
+  rw [frontier_eq_closure_inter_closure]
+  constructor
+  · rw [Metric.mem_closure_iff]
+    intro ε hε
+    obtain ⟨s, hs_mem, hs_lt⟩ := hseq ε hε
+    refine ⟨s, hs_mem, ?_⟩
+    rw [Real.dist_eq, abs_sub_comm]
+    exact hs_lt
+  · exact subset_closure hh
+
+/-- A frontier height off the vertex on a general-position critical line
+lies on a strictly straddling edge. -/
+theorem exists_straddle_of_mem_frontier {W : Workspace}
+    (hGP : W.GeneralPosition) {c z : ℝ}
+    (hx : ∀ e ∈ edges W, e.1 0 ≠ c ∨ e.2 0 ≠ c)
+    (hz : z ∈ frontier (slice W c)) {v : plane}
+    (hv : v ∈ W.allVertices) (hvc : v 0 = c) (hzne : z ≠ v 1) :
+    ∃ e ∈ edges W, edgeY e c = z ∧
+      (e.1 0 < c ∧ c < e.2 0 ∨ e.2 0 < c ∧ c < e.1 0) := by
+  obtain ⟨e, he, hz_eq, hbounds⟩ := frontier_slice_subset W c hx hz
+  have hverts := mem_allVertices_of_mem_edges he
+  have hleft : e.1 0 ≠ c := by
+    intro h1c
+    have heq : e.1 = v :=
+      eq_of_x_eq_of_gp hGP hverts.1 hv (h1c.trans hvc.symm)
+    have hzero : c - e.1 0 = 0 := by
+      rw [h1c]
+      exact sub_self c
+    have hE : edgeY e c = e.1 1 := by
+      rw [edgeY_eq, hzero]
+      ring
+    have hzz : z = v 1 := by
+      rw [hz_eq, hE, heq]
+    exact hzne hzz
+  have hright : e.2 0 ≠ c := by
+    intro h2c
+    have heq : e.2 = v :=
+      eq_of_x_eq_of_gp hGP hverts.2 hv (h2c.trans hvc.symm)
+    have hne : e.1 0 ≠ e.2 0 := by
+      intro hcontra
+      rcases hx e he with h | h
+      · exact h (hcontra.trans h2c)
+      · exact h h2c
+    have hseg : e.2 ∈ segment ℝ e.1 e.2 := by
+      rw [segment_symm]
+      exact left_mem_segment ℝ e.2 e.1
+    have hchar := (mem_segment_iff_edgeY hne).mp hseg
+    rw [h2c] at hchar
+    have hzz : z = v 1 := by
+      rw [hz_eq, ← hchar.1, heq]
+    exact hzne hzz
+  refine ⟨e, he, hz_eq.symm, ?_⟩
+  rcases hbounds with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · exact Or.inl ⟨lt_of_le_of_ne h1 hleft,
+      lt_of_le_of_ne h2 (fun h => hright h.symm)⟩
+  · exact Or.inr ⟨lt_of_le_of_ne h1 hright,
+      lt_of_le_of_ne h2 (fun h => hleft h.symm)⟩
+
+private theorem dist_mkPoint_horizontal (x₁ : ℝ) (p : plane) :
+    dist (!₂[x₁, p 1] : plane) p = |x₁ - p 0| := by
+  rw [EuclideanSpace.dist_eq, Fin.sum_univ_two]
+  simp only [Real.dist_eq]
+  change √(|x₁ - p 0| ^ 2 + |p 1 - p 1| ^ 2) = |x₁ - p 0|
+  simp [Real.sqrt_sq_eq_abs]
+
+/-- A free-space point has a nearby free sample to the right preserving
+all strict edge-height comparisons. -/
+theorem exists_sample_right {W : Workspace} {p : plane}
+    (hp : p ∈ W.freeSpace) {eR : ℝ} (hR : p 0 < eR) :
+    ∃ x₁ : ℝ, p 0 < x₁ ∧ x₁ < eR ∧ (!₂[x₁, p 1] : plane) ∈ W.freeSpace ∧
+      (∀ e ∈ edges W, edgeY e (p 0) < p 1 → edgeY e x₁ < p 1) ∧
+      ∀ e ∈ edges W, p 1 < edgeY e (p 0) → p 1 < edgeY e x₁ := by
+  classical
+  have hcont : ∀ e : plane × plane,
+      ContinuousAt (fun x : ℝ => edgeY e x) (p 0) := by
+    intro e
+    have h : Continuous ⇑(affineEdge e) :=
+      AffineMap.continuous_of_finiteDimensional _
+    have hfun : (fun x : ℝ => edgeY e x) = ⇑(affineEdge e) :=
+      funext fun x => (affineEdge_apply e x).symm
+    have h' : Continuous fun x : ℝ => edgeY e x := by
+      rw [hfun]
+      exact h
+    exact h'.continuousAt
+  have hev : ∀ e ∈ (edges W).toFinset, ∀ᶠ x in nhds (p 0),
+      (edgeY e (p 0) < p 1 → edgeY e x < p 1) ∧
+        (p 1 < edgeY e (p 0) → p 1 < edgeY e x) := by
+    intro e _
+    by_cases hlo : edgeY e (p 0) < p 1
+    · filter_upwards
+        [Filter.Tendsto.eventually_lt_const hlo (hcont e)] with x hx
+      exact ⟨fun _ => hx, fun hcon => absurd hcon (not_lt_of_gt hlo)⟩
+    · by_cases hhi : p 1 < edgeY e (p 0)
+      · filter_upwards
+          [Filter.Tendsto.eventually_const_lt hhi (hcont e)] with x hx
+        exact ⟨fun hcon => absurd hcon hlo, fun _ => hx⟩
+      · exact Filter.Eventually.of_forall fun x =>
+          ⟨fun hcon => absurd hcon hlo, fun hcon => absurd hcon hhi⟩
+  have hall : ∀ᶠ x in nhds (p 0), ∀ e ∈ (edges W).toFinset,
+      (edgeY e (p 0) < p 1 → edgeY e x < p 1) ∧
+        (p 1 < edgeY e (p 0) → p 1 < edgeY e x) :=
+    (Finset.eventually_all _).mpr hev
+  rw [Metric.eventually_nhds_iff_ball] at hall
+  obtain ⟨δe, hδe_pos, hball_e⟩ := hall
+  obtain ⟨δo, hδo_pos, hball_o⟩ :=
+    Metric.isOpen_iff.mp W.isOpen_freeSpace p hp
+  have hRpos : 0 < eR - p 0 := sub_pos.mpr hR
+  obtain ⟨δ, hδ_pos, hδ_le_e, hδ_le_o, hδ_le_R⟩ :
+      ∃ δ : ℝ, 0 < δ ∧ δ ≤ δe ∧ δ ≤ δo ∧ δ ≤ eR - p 0 :=
+    ⟨min (min δe δo) (eR - p 0), lt_min (lt_min hδe_pos hδo_pos) hRpos,
+      le_trans (min_le_left _ _) (min_le_left _ _),
+      le_trans (min_le_left _ _) (min_le_right _ _), min_le_right _ _⟩
+  have habs : ∀ d : ℝ, |p 0 + d - p 0| = |d| := by
+    intro d
+    congr 1
+    ring
+  have hpos2 : (0 : ℝ) < δ / 2 := by linarith
+  refine ⟨p 0 + δ / 2, by linarith, by linarith, ?_, ?_, ?_⟩
+  · apply hball_o
+    rw [Metric.mem_ball]
+    have h := dist_mkPoint_horizontal (p 0 + δ / 2) p
+    rw [habs (δ / 2), abs_of_pos hpos2] at h
+    rw [h]
+    linarith
+  · intro e he hlt
+    have hmem : p 0 + δ / 2 ∈ Metric.ball (p 0) δe := by
+      rw [Metric.mem_ball, Real.dist_eq, habs (δ / 2), abs_of_pos hpos2]
+      linarith
+    have hP := hball_e _ hmem e (List.mem_toFinset.mpr he)
+    exact hP.1 hlt
+  · intro e he hlt
+    have hmem : p 0 + δ / 2 ∈ Metric.ball (p 0) δe := by
+      rw [Metric.mem_ball, Real.dist_eq, habs (δ / 2), abs_of_pos hpos2]
+      linarith
+    have hP := hball_e _ hmem e (List.mem_toFinset.mpr he)
+    exact hP.2 hlt
+
+/-- A free-space point has a nearby free sample to the left preserving
+all strict edge-height comparisons. -/
+theorem exists_sample_left {W : Workspace} {p : plane}
+    (hp : p ∈ W.freeSpace) {d : ℝ} (hd : d < p 0) :
+    ∃ x₀ : ℝ, d < x₀ ∧ x₀ < p 0 ∧ (!₂[x₀, p 1] : plane) ∈ W.freeSpace ∧
+      (∀ e ∈ edges W, edgeY e (p 0) < p 1 → edgeY e x₀ < p 1) ∧
+      ∀ e ∈ edges W, p 1 < edgeY e (p 0) → p 1 < edgeY e x₀ := by
+  classical
+  have hcont : ∀ e : plane × plane,
+      ContinuousAt (fun x : ℝ => edgeY e x) (p 0) := by
+    intro e
+    have h : Continuous ⇑(affineEdge e) :=
+      AffineMap.continuous_of_finiteDimensional _
+    have hfun : (fun x : ℝ => edgeY e x) = ⇑(affineEdge e) :=
+      funext fun x => (affineEdge_apply e x).symm
+    have h' : Continuous fun x : ℝ => edgeY e x := by
+      rw [hfun]
+      exact h
+    exact h'.continuousAt
+  have hev : ∀ e ∈ (edges W).toFinset, ∀ᶠ x in nhds (p 0),
+      (edgeY e (p 0) < p 1 → edgeY e x < p 1) ∧
+        (p 1 < edgeY e (p 0) → p 1 < edgeY e x) := by
+    intro e _
+    by_cases hlo : edgeY e (p 0) < p 1
+    · filter_upwards
+        [Filter.Tendsto.eventually_lt_const hlo (hcont e)] with x hx
+      exact ⟨fun _ => hx, fun hcon => absurd hcon (not_lt_of_gt hlo)⟩
+    · by_cases hhi : p 1 < edgeY e (p 0)
+      · filter_upwards
+          [Filter.Tendsto.eventually_const_lt hhi (hcont e)] with x hx
+        exact ⟨fun hcon => absurd hcon hlo, fun _ => hx⟩
+      · exact Filter.Eventually.of_forall fun x =>
+          ⟨fun hcon => absurd hcon hlo, fun hcon => absurd hcon hhi⟩
+  have hall : ∀ᶠ x in nhds (p 0), ∀ e ∈ (edges W).toFinset,
+      (edgeY e (p 0) < p 1 → edgeY e x < p 1) ∧
+        (p 1 < edgeY e (p 0) → p 1 < edgeY e x) :=
+    (Finset.eventually_all _).mpr hev
+  rw [Metric.eventually_nhds_iff_ball] at hall
+  obtain ⟨δe, hδe_pos, hball_e⟩ := hall
+  obtain ⟨δo, hδo_pos, hball_o⟩ :=
+    Metric.isOpen_iff.mp W.isOpen_freeSpace p hp
+  have hdpos : 0 < p 0 - d := sub_pos.mpr hd
+  obtain ⟨δ, hδ_pos, hδ_le_e, hδ_le_o, hδ_le_d⟩ :
+      ∃ δ : ℝ, 0 < δ ∧ δ ≤ δe ∧ δ ≤ δo ∧ δ ≤ p 0 - d :=
+    ⟨min (min δe δo) (p 0 - d), lt_min (lt_min hδe_pos hδo_pos) hdpos,
+      le_trans (min_le_left _ _) (min_le_left _ _),
+      le_trans (min_le_left _ _) (min_le_right _ _), min_le_right _ _⟩
+  have habs : ∀ d : ℝ, |p 0 - d - p 0| = |d| := by
+    intro d
+    have hneg : p 0 - d - p 0 = -d := by ring
+    rw [hneg, abs_neg]
+  have hpos2 : (0 : ℝ) < δ / 2 := by linarith
+  refine ⟨p 0 - δ / 2, by linarith, by linarith, ?_, ?_, ?_⟩
+  · apply hball_o
+    rw [Metric.mem_ball]
+    have h := dist_mkPoint_horizontal (p 0 - δ / 2) p
+    rw [habs (δ / 2), abs_of_pos hpos2] at h
+    rw [h]
+    linarith
+  · intro e he hlt
+    have hmem : p 0 - δ / 2 ∈ Metric.ball (p 0) δe := by
+      rw [Metric.mem_ball, Real.dist_eq, habs (δ / 2), abs_of_pos hpos2]
+      linarith
+    have hP := hball_e _ hmem e (List.mem_toFinset.mpr he)
+    exact hP.1 hlt
+  · intro e he hlt
+    have hmem : p 0 - δ / 2 ∈ Metric.ball (p 0) δe := by
+      rw [Metric.mem_ball, Real.dist_eq, habs (δ / 2), abs_of_pos hpos2]
+      linarith
+    have hP := hball_e _ hmem e (List.mem_toFinset.mpr he)
+    exact hP.2 hlt
+
+/-- A straddling edge at a slab's left end crosses at every interior
+sample. -/
+theorem mem_crossingEdges_of_straddle_right {W : Workspace} {c eR x₁ : ℝ}
+    (hslab : IsSlab W c eR) (hc : c < x₁) (hxR : x₁ < eR)
+    {e : plane × plane} (he : e ∈ edges W)
+    (hstr : e.1 0 < c ∧ c < e.2 0 ∨ e.2 0 < c ∧ c < e.1 0) :
+    e ∈ crossingEdges W x₁ := by
+  rw [mem_crossingEdges]
+  refine ⟨he, ?_⟩
+  obtain ⟨-, -, -, hnone⟩ := hslab
+  have hverts := mem_allVertices_of_mem_edges he
+  rcases hstr with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · have h2crit : e.2 0 ∈ critX W := mem_critX.mpr ⟨e.2, hverts.2, rfl⟩
+    have he2 : eR ≤ e.2 0 := by
+      by_contra hcon
+      exact hnone _ h2crit ⟨h2, lt_of_not_ge hcon⟩
+    exact Or.inl ⟨lt_trans h1 hc, lt_of_lt_of_le hxR he2⟩
+  · have h1crit : e.1 0 ∈ critX W := mem_critX.mpr ⟨e.1, hverts.1, rfl⟩
+    have he1 : eR ≤ e.1 0 := by
+      by_contra hcon
+      exact hnone _ h1crit ⟨h2, lt_of_not_ge hcon⟩
+    exact Or.inr ⟨lt_trans h1 hc, lt_of_lt_of_le hxR he1⟩
+
+/-- A straddling edge at a slab's right end crosses at every interior
+sample. -/
+theorem mem_crossingEdges_of_straddle_left {W : Workspace} {d c x₀ : ℝ}
+    (hslab : IsSlab W d c) (hd : d < x₀) (hxc : x₀ < c)
+    {e : plane × plane} (he : e ∈ edges W)
+    (hstr : e.1 0 < c ∧ c < e.2 0 ∨ e.2 0 < c ∧ c < e.1 0) :
+    e ∈ crossingEdges W x₀ := by
+  rw [mem_crossingEdges]
+  refine ⟨he, ?_⟩
+  obtain ⟨-, -, -, hnone⟩ := hslab
+  have hverts := mem_allVertices_of_mem_edges he
+  rcases hstr with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · have h1crit : e.1 0 ∈ critX W := mem_critX.mpr ⟨e.1, hverts.1, rfl⟩
+    have he1 : e.1 0 ≤ d := by
+      by_contra hcon
+      exact hnone _ h1crit ⟨lt_of_not_ge hcon, h1⟩
+    exact Or.inl ⟨lt_of_le_of_lt he1 hd, lt_trans hxc h2⟩
+  · have h2crit : e.2 0 ∈ critX W := mem_critX.mpr ⟨e.2, hverts.2, rfl⟩
+    have he2 : e.2 0 ≤ d := by
+      by_contra hcon
+      exact hnone _ h2crit ⟨lt_of_not_ge hcon, h1⟩
+    exact Or.inr ⟨lt_of_le_of_lt he2 hd, lt_trans hxc h2⟩
+
+/-- A crossing edge's closed x-range covers each slab endpoint. -/
+theorem closed_range_of_mem_crossingEdges {W : Workspace} {a b x c : ℝ}
+    (hslab : IsSlab W a b) (hax : a < x) (hxb : x < b)
+    (hc : c = a ∨ c = b) {e : plane × plane}
+    (he : e ∈ crossingEdges W x) :
+    e.1 0 ≤ c ∧ c ≤ e.2 0 ∨ e.2 0 ≤ c ∧ c ≤ e.1 0 := by
+  rw [mem_crossingEdges] at he
+  obtain ⟨he_edges, hstr⟩ := he
+  obtain ⟨-, -, -, hnone⟩ := hslab
+  have hverts := mem_allVertices_of_mem_edges he_edges
+  rcases hc with hca | hcb
+  · rw [hca]
+    rcases hstr with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · have h1crit : e.1 0 ∈ critX W := mem_critX.mpr ⟨e.1, hverts.1, rfl⟩
+      have he1 : e.1 0 ≤ a := by
+        by_contra hcon
+        exact hnone _ h1crit ⟨lt_of_not_ge hcon, lt_trans h1 hxb⟩
+      exact Or.inl ⟨he1, le_of_lt (lt_trans hax h2)⟩
+    · have h2crit : e.2 0 ∈ critX W := mem_critX.mpr ⟨e.2, hverts.2, rfl⟩
+      have he2 : e.2 0 ≤ a := by
+        by_contra hcon
+        exact hnone _ h2crit ⟨lt_of_not_ge hcon, lt_trans h1 hxb⟩
+      exact Or.inr ⟨he2, le_of_lt (lt_trans hax h2)⟩
+  · rw [hcb]
+    rcases hstr with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · have h2crit : e.2 0 ∈ critX W := mem_critX.mpr ⟨e.2, hverts.2, rfl⟩
+      have he2 : b ≤ e.2 0 := by
+        by_contra hcon
+        exact hnone _ h2crit ⟨lt_trans hax h2, lt_of_not_ge hcon⟩
+      exact Or.inl ⟨le_of_lt (lt_trans h1 hxb), he2⟩
+    · have h1crit : e.1 0 ∈ critX W := mem_critX.mpr ⟨e.1, hverts.1, rfl⟩
+      have he1 : b ≤ e.1 0 := by
+        by_contra hcon
+        exact hnone _ h1crit ⟨lt_trans hax h2, lt_of_not_ge hcon⟩
+      exact Or.inr ⟨le_of_lt (lt_trans h1 hxb), he1⟩
+
 end Cslib.Planning.MotionPlanning.VerticalDecomposition
