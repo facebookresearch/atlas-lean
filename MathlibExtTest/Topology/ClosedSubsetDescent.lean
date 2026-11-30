@@ -21,9 +21,9 @@ open TopologicalSpace
 
 /-- The glued subset has the prescribed inverse image. -/
 example {X Y : Type} [TopologicalSpace X] {p : Y → X} (hp : Function.Surjective p) {ι : Type}
-    {U : ι → Opens X} (hU : IsOpenCover U) {S : Set Y} {T : ι → Set X} (hTU : ∀ i, T i ⊆ U i)
+    {U : ι → Opens X} (hU : IsOpenCover U) {S : Set Y} {T : ι → Set X}
     (hTc : ∀ i, IsClosed ((↑) ⁻¹' T i : Set (U i))) (hTp : ∀ i, p ⁻¹' T i = S ∩ p ⁻¹' U i) :
     p ⁻¹' (⋃ i, T i) = S :=
-  (isClosed_iUnion_and_preimage_iUnion_eq_of_surjective hp hU hTU hTc hTp).2
+  (hU.isClosed_iUnion_and_preimage_iUnion_eq_of_surjective hp hTc hTp).2
 
 end MathlibExtTest.Topology.ClosedSubsetDescent
