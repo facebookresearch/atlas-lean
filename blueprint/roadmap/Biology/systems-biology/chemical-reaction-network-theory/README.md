@@ -13,6 +13,7 @@
 - [Monomolecular networks are not nondegenerately multistationary](monomolecular-networks-are-not-nondegenerately-multistationary.md)
 - [Steady-state invariants of glued reaction networks](steady-state-invariants-of-glued-reaction-networks.md)
 - [Topological criterion for autocatalysis in diluted reaction networks](topological-criterion-for-autocatalysis-in-diluted-networks.md)
+- [Robust Lyapunov functions of biochemical networks](robust-lyapunov-functions-of-biochemical-networks/README.md)
 - [Global determinant criterion for a unique positive equilibrium in every class](determinant-criterion-for-unique-and-multiple-equilibria.md)
 - [Parameter regions for multistationarity via positive parameterizations](parameter-regions-for-multistationarity-via-positive-parameterizations.md)
 - [Chemical organization theory](chemical-organization-theory/README.md)

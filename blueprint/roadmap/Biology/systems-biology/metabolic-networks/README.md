@@ -12,6 +12,8 @@ Steady-state flux analysis of metabolic networks: flux cones with their elementa
 - [Specific flux optimization by enzyme expression control](specific-flux-optimization-by-enzyme-expression-control/README.md)
 - [Thermodynamic loop law in constraint-based models](thermodynamic-loop-law-in-constraint-based-models/README.md)
 - [Yield optimization in constraint-based models](yield-optimization-in-constraint-based-models/README.md)
+
+- [Sets of organizational reactions](sets-of-organizational-reactions/README.md)
 - [Basis-tracking dynamic flux balance analysis](basis-tracking-dynamic-flux-balance-analysis/README.md)
 - [Context-specific metabolic network reconstruction](context-specific-metabolic-network-reconstruction/README.md)
 - [Elementary flux modes](elementary-flux-modes/README.md)
