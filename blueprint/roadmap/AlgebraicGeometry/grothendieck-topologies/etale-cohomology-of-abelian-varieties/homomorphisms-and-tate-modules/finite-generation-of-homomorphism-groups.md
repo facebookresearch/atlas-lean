@@ -1,6 +1,6 @@
 # Homomorphism groups of abelian varieties are finitely generated
 
-For [abelian varieties](../../../not-yet-classified/abelian-schemes/abelian-scheme.md) $A$ and $B$ over a field $k$, the group
+For [abelian varieties](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) $A$ and $B$ over a field $k$, the group
 $\operatorname{Hom}(A, B)$ of [homomorphisms](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md) is a finitely
 generated abelian group.
 
@@ -33,7 +33,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Abelian scheme](../../../not-yet-classified/abelian-schemes/abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
 - [Homomorphisms of abelian schemes and commutativity](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md), for
   the group $\operatorname{Hom}(A, B)$
 
