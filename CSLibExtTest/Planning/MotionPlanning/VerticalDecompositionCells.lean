@@ -1694,6 +1694,47 @@ theorem test_faceTrapList_nodup_slant :
     (faceTrapList slantTriWorkspace).Nodup :=
   faceTrapList_nodup
 
+/-- Off-critical coverage on the slant triangle at `x = 1`. -/
+theorem test_consecFreeAt_of_mem_freeSpace_slant :
+    ∃ e₁ e₂, ConsecFreeAt slantTriWorkspace e₁ e₂ 1 ∧ edgeY e₁ 1 < 1 / 2 ∧
+      1 / 2 < edgeY e₂ 1 ∧ e₁ = (slA, slB) ∧ e₂ = (slC, slA) := by
+  have hp : ((!₂[1, 1 / 2] : plane)) ∈ slantTriWorkspace.freeSpace :=
+    mem_slice.mp test_slice_slant_mem
+  have hx : ((!₂[1, 1 / 2] : plane)) 0 ∉ critX slantTriWorkspace := by
+    have hp0 : ((!₂[1, 1 / 2] : plane)) 0 = 1 := rfl
+    rw [hp0, test_critX_slantTri]
+    simp only [List.mem_cons, List.not_mem_nil, or_false]
+    norm_num
+  obtain ⟨e₁, e₂, hconsec, hlo, hhi⟩ := consecFreeAt_of_mem_freeSpace hp hx
+  have hEq := test_consecFreeAt_pair_unique_slant e₁ e₂ hconsec hlo hhi
+  exact ⟨e₁, e₂, hconsec, hlo, hhi, hEq.1, hEq.2⟩
+
+/-- The face trap through `!₂[1, 1 / 2]` is the known slant trap. -/
+theorem test_mem_faceTrapList_carrier_slant :
+    ∀ T ∈ faceTrapList slantTriWorkspace, (!₂[1, 1 / 2] : plane) ∈ T.carrier →
+      T = faceTrapOf slantTriWorkspace (slA, slB) (slC, slA) 0 3
+        test_isFaceTrap_slant := by
+  intro T hT hmem
+  rw [mem_faceTrapList] at hT
+  obtain ⟨e₁', e₂', a', b', h', rfl⟩ := hT
+  have hEq := test_eq_of_mem_faceTrap_carriers_slant e₁' e₂' a' b' h' hmem
+  obtain ⟨rfl, rfl, rfl, rfl⟩ := hEq
+  rfl
+
+/-- Off-critical coverage on the holed workspace at `x = 29 / 10`. -/
+theorem test_mem_faceTrapList_carrier_gpHole :
+    ∃ T ∈ faceTrapList gpHoleWorkspace, (!₂[29 / 10, 2] : plane) ∈ T.carrier := by
+  have hx : ((!₂[29 / 10, 2] : plane)) 0 ∉ critX gpHoleWorkspace := by
+    have hp0 : ((!₂[29 / 10, 2] : plane)) 0 = 29 / 10 := rfl
+    rw [hp0]
+    intro hcon
+    obtain ⟨v, hv, heq⟩ := mem_critX.mp hcon
+    rw [allVertices_gpHole] at hv
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
+    rcases hv with rfl | rfl | rfl | rfl | rfl | rfl <;>
+      norm_num [slA_x, slB_x, slC_x, h2A_x, h2B_x, h2C_x] at heq
+  exact mem_faceTrapList_carrier_of_notMem_critX sample_free_gpHole hx
+
 #print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY
 #print axioms frontier_slice_subset
@@ -1737,5 +1778,7 @@ theorem test_faceTrapList_nodup_slant :
 #print axioms eq_of_mem_faceTrap_carriers
 #print axioms faceTrapOf_carrier_disjoint
 #print axioms faceTrapList_nodup
+#print axioms consecFreeAt_of_mem_freeSpace
+#print axioms mem_faceTrapList_carrier_of_notMem_critX
 
 end Cslib.Planning.MotionPlanning.VerticalDecompositionCellsTests
