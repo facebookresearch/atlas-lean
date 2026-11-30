@@ -625,8 +625,8 @@ theorem bddBelow_slice (W : Workspace) (x : ℝ) : BddBelow (slice W x) := by
     linarith
   · exact ⟨0, fun y hy => absurd ⟨y, hy⟩ hne⟩
 
-/-- Slice membership is constant across heights with no frontier height
-strictly between them. -/
+/-- Slice membership agrees at two heights that avoid the frontier and
+have no frontier height strictly between them. -/
 theorem mem_slice_iff_of_no_frontier_between {W : Workspace} {x y₁ y₂ : ℝ}
     (h₁ : y₁ ∉ frontier (slice W x)) (h₂ : y₂ ∉ frontier (slice W x))
     (hbetween : ∀ h ∈ frontier (slice W x),
@@ -756,7 +756,9 @@ theorem exists_frontier_gt_of_mem_slice {W : Workspace} {x y : ℝ}
   have hiff := mem_slice_iff_of_no_frontier_between hy_nfront hz_nfront hbet
   exact hz_nmem (hiff.mp hy)
 
-/-- Every slice height lies strictly between consecutive crossing-edge heights. -/
+/-- When no vertex lies on the line at `x`, every slice height has a
+greatest crossing-edge height below it and a least crossing-edge height
+above it. -/
 theorem exists_consecutive_crossing_around {W : Workspace} {x : ℝ}
     (hv : ∀ v ∈ W.allVertices, v 0 ≠ x) {y : ℝ} (hy : y ∈ slice W x) :
     ∃ e₁ ∈ crossingEdges W x, ∃ e₂ ∈ crossingEdges W x,
