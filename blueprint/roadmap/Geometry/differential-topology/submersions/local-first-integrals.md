@@ -20,6 +20,7 @@ There is an indexing point in the higher-codimension form test. For $c>0$ it is 
 
 ## Proof depends on
 
+- [The fundamental matrix of a linear system](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md) supplies the invertible matrix in the transport argument. On a closed time segment in one frame neighbourhood, write $A(t)=C(\phi_t(p))$ and extend $A$ constantly past each endpoint. Transposing the principal solution for the left coefficient $A(t)^{\mathsf T}$ gives an invertible $P$ with $P'=PA$ and $P(t_0)=I$ at the starting time. Since $B'=BA$, the derivative of $BP^{-1}$ is zero on the segment. Thus $B(t)=B(t_0)P(t)$, which preserves the column space.
 - [The inverse function theorem](../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md) turns the map made from local flows into coordinates. Smooth dependence on time and starting point is the local flow theorem; differentiating its equation in the starting point gives the variational equation used above.
 - [The exterior derivative of a one-form evaluated on fields](../../complex-and-symplectic-geometry/weinstein-conjecture/is-exterior-derivative.md) gives the bracket test. The full wedge test uses the graded product rule and the Lie derivative identities for contraction.
 
