@@ -28,6 +28,17 @@ For `N ≥ 1` and a weight `k`, this file defines
 The new subspace meets the old one only in `0` (`CuspForm.eq_zero_of_mem_oldSubmoduleGamma0`), by
 the positivity of the Petersson pairing (`CuspForm.petersson_self_pos`).
 
+## Relation to the forms of type `(k, ε)` on `Γ₁(N)`
+
+`MathlibExt.NumberTheory.ModularForms.PrimitiveFormsTypeKEpsilon` defines, inside the cusp forms on
+`Γ₁(N)`, the old forms `CuspForm.oldSubmodule N k ε` of the type submodule `S_k(N, ε)` (spanned by
+the `CuspForm.levelRaise` images), the pairing `CuspForm.peterssonGamma1`, the new subspace
+`CuspForm.MemNewSubspace ε` and the primitive forms `CuspForm.IsNormalizedNewform ε`. The notions
+here are the trivial-character case of those, stated on a different ambient space: the cusp forms
+on `Γ₀(N)` themselves, with `CuspForm.rescaleLin` in the role of `levelRaise`, main's `Γ₀`
+pairing `CuspForm.petersson`, and the `Γ₀` Hecke operators `CuspForm.heckeTLin`, as used by the
+weight-two consumers on `Γ₀(N)`.
+
 ## References
 
 * D. Carlton, *On a Result of Atkin and Lehner*, arXiv:math/9903131, §2 (the maps `i_d`) and §3.
