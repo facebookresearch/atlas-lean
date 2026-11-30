@@ -59,7 +59,7 @@ with an auxiliary section in place of an auxiliary function (§4.4, p. 364).
 
 ## Proof depends on
 
-- [Autissier's lower bound for the height by the injectivity diameters](autissier-matrix-lemma/height-lower-bound-by-injectivity-diameters.md),
+- [Autissier's lower bound for the height by the injectivity diameters](autissier-matrix-lemma-proof/height-lower-bound-by-injectivity-diameters.md),
   for the matrix lemma of §3 (Théorème 3.1 and
   Proposition 3.6) used in the proof
 

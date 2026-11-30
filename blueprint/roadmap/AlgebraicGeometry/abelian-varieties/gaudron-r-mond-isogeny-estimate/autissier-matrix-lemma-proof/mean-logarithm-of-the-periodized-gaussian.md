@@ -1,8 +1,9 @@
 # Bound for the mean logarithm of the periodized Gaussian
 
-Let $g \ge 1$, $Y$ a real symmetric positive definite $g \times g$ matrix, $\lambda_1(Y^{-1})$ the
-first minimum of its inverse
-([Minima of the integer lattice for a positive definite matrix](lattice-minima-of-a-positive-definite-matrix.md)),
+Let $g \ge 1$, $Y$ a real symmetric positive definite $g \times g$ matrix, $\lambda_1(Y^{-1}) =
+\min_{m \in \mathbb{Z}^g \setminus \{0\}} \sqrt{{}^t m Y^{-1} m}$ the
+[first minimum](../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum.md)
+of $\mathbb{Z}^g$ for the norm of its inverse,
 $f_Y$ the [periodized Gaussian](periodized-gaussian.md), $\nu$ the Lebesgue measure on
 $\mathbb{R}^g$ and $F = [0, 1]^g$. Put $\lambda = \min\bigl(\lambda_1(Y^{-1}),
 \sqrt{\pi/(3g)}\bigr)$. Then
@@ -30,7 +31,7 @@ both sides vanish.
 
 ## Depends on
 
-- [Minima of the integer lattice for a positive definite matrix](lattice-minima-of-a-positive-definite-matrix.md),
+- [First minimum](../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum.md),
   for $\lambda_1(Y^{-1})$
 - [The periodized Gaussian of a positive definite matrix](periodized-gaussian.md)
 
@@ -39,6 +40,9 @@ both sides vanish.
 - [Monotonicity and mean logarithm of the periodized Gaussian](periodized-gaussian-monotonicity-and-mean-logarithm.md)
 - [Mean square distance to the integer lattice](mean-square-distance-to-the-integer-lattice.md)
 - [Inhomogeneous minimum and the first minimum of the inverse matrix](inhomogeneous-minimum-and-first-minimum-of-the-inverse.md)
+- [Distance to the integer lattice for a positive definite matrix](distance-to-the-integer-lattice.md),
+  for $\psi_Y$
+- [Inhomogeneous minimum of a positive definite matrix](inhomogeneous-minimum.md), for $\mu(Y)$
 
 ## Sources
 

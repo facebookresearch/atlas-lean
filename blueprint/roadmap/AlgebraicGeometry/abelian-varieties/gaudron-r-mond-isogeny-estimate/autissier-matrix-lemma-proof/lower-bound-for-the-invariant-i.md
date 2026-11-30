@@ -49,7 +49,7 @@ The normalization step gets a dependency link once the page of
 - [Bound for the mean logarithm of the periodized Gaussian](mean-logarithm-of-the-periodized-gaussian.md)
 - [The injectivity diameter of a reduced period matrix](injectivity-diameter-in-coordinates.md)
 - [The periodized Gaussian of a positive definite matrix](periodized-gaussian.md)
-- [Minima of the integer lattice for a positive definite matrix](lattice-minima-of-a-positive-definite-matrix.md),
+- [First minimum](../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum.md),
   for $\lambda_1(Y^{-1})$
 
 ## Sources
