@@ -51,7 +51,8 @@ def DirichletCharOfGalois : Prop :=
 
 /-- **Rankin's bound (5.1.1) in weight one**, as an explicit hypothesis: for a nonzero cusp form `f`
 of weight one on `Γ₁(N)` with Nebentypus `ε` that is an eigenvector of the `T_p`, `p ∤ N`, with
-eigenvalues `a p` (written through the action of `T_p` on `q`-expansions), there is `C` with
+eigenvalues `a p` (written through the action of `T_p` on `q`-expansions), the series
+`∑_{p ∤ N} |a_p|² p^{-s}` converges for `s > 1` and there is `C` with
 `∑_{p ∤ N} |a_p|² p^{-s} ≤ log (1/(s-1)) + C` for `s` near `1`, `s > 1`.
 
 This is (5.1.1) of Deligne–Serre for `k = 1`, deduced there from the analytic properties of the
@@ -64,6 +65,8 @@ def Rankin511 : Prop :=
     (∃ g : CuspForm (Gamma1 N) 1, ⇑g = ⇑f) → f ≠ 0 → ModularForm.HasNebentypus ε f →
     ∀ a : ℕ → ℂ, (∀ p : ℕ, p.Prime → ¬p ∣ N → ∀ n, qCoeff f (p * n) + ε (p : ZMod N) *
       (if p ∣ n then qCoeff f (n / p) else 0) = a p * qCoeff f n) →
+    (∀ x : ℝ, 1 < x →
+      Summable fun p : {p : ℕ // p.Prime ∧ ¬p ∣ N} ↦ ‖a p‖ ^ 2 * ((p : ℕ) : ℝ) ^ (-x)) ∧
     ∃ C : ℝ, ∀ᶠ x in nhdsWithin (1 : ℝ) (Set.Ioi 1),
       ∑' p : {p : ℕ // p.Prime ∧ ¬p ∣ N}, ‖a p‖ ^ 2 * ((p : ℕ) : ℝ) ^ (-x) ≤ -Real.log (x - 1) + C
 
@@ -204,7 +207,7 @@ theorem not_stable_line_of_weight_one (hKW : DirichletCharOfGalois) (hR : Rankin
   -- the analytic estimates, eventually as `x → 1⁺`
   obtain ⟨hS₀, hchar⟩ := prime_sums_near_one
   obtain ⟨C₀, hC₀⟩ := hS₀.bound
-  obtain ⟨CR, hCR⟩ := hR N ε f hcusp hf0 hfε a ha
+  obtain ⟨-, CR, hCR⟩ := hR N ε f hcusp hf0 hfε a ha
   -- a lower bound for the real parts of `∑_{p ∤ N} ψ(p) p^{-x}`
   have hRe : ∃ C₁ : ℝ, ∀ᶠ x in nhdsWithin (1 : ℝ) (Set.Ioi 1), -C₁ ≤
       ∑' p : {p : ℕ // p.Prime ∧ ¬p ∣ N}, (ψ (p : ZMod M)).re * ((p : ℕ) : ℝ) ^ (-x) := by
