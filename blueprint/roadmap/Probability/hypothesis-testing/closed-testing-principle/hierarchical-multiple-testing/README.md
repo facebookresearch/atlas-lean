@@ -43,7 +43,7 @@
 - [Hierarchical consistency](hier-rejections-upward-closed.md)
 - [A cluster is tested only if its parent is rejected](mem-hier-rejections-iff-parent.md)
 - [Roots are tested unconditionally](mem-hier-rejections-iff-root.md)
-- [Every non-root cluster of a tree has a parent](exists-is-parent.md)
+- [Every nonempty non-root cluster of a finite tree has a parent](exists-is-parent.md)
 - [Maximal clusters of a family](maximal-clusters.md)
 - [Every cluster lies in a maximal cluster](exists-maximal-clusters-superset.md)
 - [Maximal clusters form a subfamily](maximal-clusters-subset.md)
