@@ -1,0 +1,32 @@
+# Tangent lengths of an excircle
+
+Let $A$, $B$, $C$ be affinely independent points of a two-dimensional real Euclidean affine space, so that $ABC$ is a nondegenerate triangle. Write $|XY|$ for the distance between points $X$ and $Y$, $\angle XYZ \in [0, \pi]$ for the unoriented angle at $Y$ between distinct points $X \ne Y \ne Z$, and $a = |BC|$, $b = |CA|$, $c = |AB|$ for the side lengths. Let $s = (a + b + c)/2$ be the semiperimeter. The excircle opposite $A$ is the circle tangent to the three side lines whose center lies on the internal bisector of the angle at $A$ and on the other side of the line $BC$ from $A$; let it touch the line $BC$ at $E_A$. Then $E_A$ lies strictly between $B$ and $C$, and
+
+$$
+|AB| + |BE_A| = |AC| + |CE_A| = s, \qquad \text{that is,} \qquad |BE_A| = s - c, \quad |CE_A| = s - b.
+$$
+
+Consequently the excircle touches the lines $AB$ and $AC$ at the points $X$ beyond $B$ on the ray from $A$ through $B$ and $Y$ beyond $C$ on the ray from $A$ through $C$ with
+
+$$
+|AX| = |AY| = s,
+$$
+
+since $|BX| = |BE_A|$ and $|CY| = |CE_A|$ (equal tangent segments). The same holds for the excircles opposite $B$ and $C$ with the letters permuted. Comparing with the incircle, $|BE_A| = |CT_A|$ for the incircle's touch point $T_A$ on $BC$: the two touch points on $BC$ are symmetric about its midpoint.
+
+## Proof sketch
+
+The two tangent segments from a point to the excircle are equal (Mathlib, listed in the [triangle geometry reading guide](../reading-guide.md)). The tangent segments from $A$ therefore have total length $|AB| + |BE_A| + |E_A C| + |CA| = 2s$ and are equal, so each is $s$, which gives $|BE_A| = s - c$ and $|CE_A| = s - b$.
+
+## Depends on
+
+None among the graph's pages: the statement uses only the excircle opposite $A$ and its touch points, defined in its opening.
+
+## Proof depends on
+
+None among the graph's pages; the proof sketch above names the classical facts and the Mathlib results the proof uses.
+
+## Sources
+
+- Wikipedia, *Incircle and excircles*, revision 1373073045, section on the Nagel triangle and Nagel point (the splitting identity), https://en.wikipedia.org/w/index.php?title=Incircle_and_excircles&oldid=1373073045.
+- Wikipedia, *Nagel point*, revision 1338623414, section on the construction, https://en.wikipedia.org/w/index.php?title=Nagel_point&oldid=1338623414.
