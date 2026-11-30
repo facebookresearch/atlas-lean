@@ -25,8 +25,8 @@ The [revelation principle](revelation-principle/README.md) reduces the design pr
 - [Online Mechanism Design](online-mechanism-design/README.md)
 - [Prior-Free Digital Goods and Position Auctions](prior-free-and-position-auctions/README.md)
 - [Single-Parameter Auctions](single-parameter-auctions/README.md)
-- [Standard Proper Scoring Rules](standard-scoring-rules/README.md)
-- [Truthful Scheduling and Budget-Constrained Auctions](truthful-scheduling-and-budgets/README.md)
+- [Standard scoring rules](standard-scoring-rules/README.md)
+- [Truthful scheduling and budgets](truthful-scheduling-and-budgets/README.md)
 
 ## Related topics
 
