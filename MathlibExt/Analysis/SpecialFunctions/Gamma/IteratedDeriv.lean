@@ -127,6 +127,19 @@ theorem iteratedDeriv_Gamma (k : ℕ) {s : ℂ} (hs : 0 < s.re) :
   rw [iteratedDeriv_eq_mellin k hs, mellin]
   rfl
 
+/-- **Integrability of the logarithmic moments.** For every natural number `k`,
+`t ↦ (log t)^k e^{-t}` is integrable on `(0, ∞)`. -/
+theorem integrableOn_log_pow_mul_exp_neg (k : ℕ) :
+    IntegrableOn (fun t : ℝ => Real.log t ^ k * Real.exp (-t)) (Ioi 0) := by
+  have h := mellinConvergent_of_isBigO_rpow (s := 1) (locallyIntegrableOn_f k)
+    (isBigO_atTop k 2) (by norm_num) (isBigO_zero k (b := 1 / 2) (by norm_num)) (by norm_num)
+  have hn : IntegrableOn (fun t : ℝ => ‖Real.log t ^ k * Real.exp (-t)‖) (Ioi 0) := by
+    have h' : IntegrableOn (fun t : ℝ => ‖(t : ℂ) ^ ((1 : ℂ) - 1) • f k t‖) (Ioi 0) := h.norm
+    refine h'.congr_fun (fun t _ => ?_) measurableSet_Ioi
+    simp only [sub_self, cpow_zero, one_smul, f, norm_real]
+  exact (integrable_norm_iff (by fun_prop : Measurable fun t : ℝ =>
+    Real.log t ^ k * Real.exp (-t)).aestronglyMeasurable).1 hn
+
 /-- **The derivatives of `Γ` at `1`.** For every natural number `k`,
 $$\Gamma^{(k)}(1) = \int_0^\infty (\log t)^k e^{-t}\,dt.$$ -/
 theorem iteratedDeriv_Gamma_one (k : ℕ) :
