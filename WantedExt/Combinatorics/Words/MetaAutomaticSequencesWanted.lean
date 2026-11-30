@@ -24,6 +24,7 @@ public import MathlibExt.Combinatorics.Words.MetaAutomaticTwoDigitMask
 public import MathlibExt.Combinatorics.Words.RegularSequence
 public import MathlibExt.Combinatorics.Words.RightSpecialFactors
 public import MathlibExt.Combinatorics.Words.ThueMorseQuarto
+public import MathlibExt.Combinatorics.Words.MetaAutomaticTwoDigitFormula
 public import MathlibExt.Combinatorics.Words.ThueMorseQuartoFactors
 
 namespace MetaMathlibExt
@@ -142,21 +143,6 @@ public theorem_wanted metaAutomaticTwo_dfao (n : ℕ) :
       (fun q d => ([[0, 1, 3, 2], [2, 3, 1, 0], [3, 2, 0, 1], [1, 0, 2, 3]].getD q []).getD d 0)
       0) % 2 = 1)
 
-/-- **Digit formula for $\mathcal{M}_2$.** For a natural number $n$ and $k \ge 0$, let
-$d_k = \lfloor n / 4^k \rfloor \bmod 4$ be the $k$-th base-$4$ digit of $n$, and write
-$d_k = 2 j_k + i_k$ with $i_k, j_k \in \{0, 1\}$. Let $c_k = i_k + j_k$ if $k \equiv 0 \pmod 3$,
-$c_k = j_k$ if $k \equiv 1 \pmod 3$, and $c_k = i_k$ if $k \equiv 2 \pmod 3$. Then the
-meta-automatic sequence $\mathcal{M}_2$, read as taking values in $\{0, 1\}$, satisfies
-$\mathcal{M}_2(n) = (c_0 + c_1 + \cdots + c_n) \bmod 2$.
-
-The digits $d_k$ with $k > n$ vanish, so the sum runs over all base-$4$ digits of $n$.
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Theorem 25 (`jis-2026-26.4.1-thm-25`). -/
-public theorem_wanted metaAutomaticTwo_digit_formula (n : ℕ) :
-    metaAutomaticTwo n = decide ((∑ k ∈ Finset.range (n + 1),
-      (if k % 3 = 0 then n / 4 ^ k % 4 % 2 + n / 4 ^ k % 4 / 2
-        else if k % 3 = 1 then n / 4 ^ k % 4 / 2 else n / 4 ^ k % 4 % 2)) % 2 = 1)
 
 /-- **Right-special factor counts of automatic sequences are regular.** Let $k$ be a natural
 number and $a$ an infinite binary word that is $k$-automatic, and for each $n$ let
