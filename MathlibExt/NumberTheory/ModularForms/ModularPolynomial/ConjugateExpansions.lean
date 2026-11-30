@@ -28,10 +28,10 @@ the series over a cyclotomic field in a private lemma.
 
 ## References
 
-* A. V. Sutherland, *18.783 Elliptic Curves*, MIT OpenCourseWare, Fall 2025, Lecture 19, proof
-  of Theorem 19.17, pp. 8–9 (cited as stated).
-* D. A. Cox, *Primes of the Form x² + ny²*, 3rd ed., 2022, p. 180, (11.13) (cited as stated, as
-  in the docstring of `ModularCurve.cosetSubst`).
+* A. V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Fall 2025, Lecture 19, proof
+  of Theorem 19.17, pp. 8–9.
+* The coset substitution is the one of `ModularCurve.cosetSubst`, whose docstring gives its
+  source.
 -/
 
 @[expose] public section
@@ -40,7 +40,7 @@ open UpperHalfPlane
 
 namespace ModularCurve.PhiGen
 
-/-- The primitive `ℓ`-th root of unity `e^{2πi/ℓ}`, as a unit of `ℂ`. -/
+/-- The complex unit with value `e^{2πi/ℓ}`. -/
 noncomputable def expRootUnit (ℓ : ℕ) : ℂˣ :=
   Units.mk0 (Complex.exp (2 * Real.pi * Complex.I / ℓ)) (Complex.exp_ne_zero _)
 
@@ -53,8 +53,8 @@ expansions `j(ℓτ) = ∑ cₘ t^{ℓ²m}` and `j((τ + b)/ℓ) = ∑ ζ^{bm} c
 of `ModularCurve.RealL ℓ`. Here `ℓτ` is `ModularForm.heckeDiagMatrix ℓ • τ` and `(τ + b)/ℓ` is
 `ModularForm.heckeUpperMatrix ℓ b • τ`.
 
-Source: A. V. Sutherland, *18.783 Elliptic Curves*, MIT OpenCourseWare, Fall 2025, Lecture 19,
-proof of Theorem 19.17, pp. 8–9 (cited as stated). -/
+Source: A. V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Fall 2025, Lecture 19,
+proof of Theorem 19.17, pp. 8–9. -/
 theorem realL_conj_jFunction (ℓ : ℕ) [Fact ℓ.Prime] :
     RealL ℓ (conj ℓ (expRootUnit ℓ) 0)
         (fun τ => WLight.jFunction (ModularForm.heckeDiagMatrix ℓ • τ)) ∧
