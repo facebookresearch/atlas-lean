@@ -84,34 +84,9 @@ lemma rankinConvolutionCont_entire_iff (hN : 0 < N) (hk : 1 ≤ k)
   simp only [CuspForm.coe_restrict] at h
   exact h
 
-/-- **Rankin's theorem on the convolution of two cusp forms on `Γ₀(N)`.** Let `N ≥ 1`, let `k ≥ 1`,
-let `f = ∑ aₙ qⁿ` and `g = ∑ bₙ qⁿ` be cusp forms of weight `k` on `Γ₀(N)`, let
-`ζ_N(s) = ∑_{(n, N) = 1} n^{-s}`, and let `⟨f, g⟩ = ∫_D f(z) \overline{g(z)} yᵏ dμ` over the
-fundamental set `D` of `Γ₀(N)` (`rankinPetersson`; it is `CuspForm.petersson g f`). Then
-`L_{f,g}(s) = ζ_N(2s) ∑ aₙ b̄ₙ n^{-(s+k-1)}`, for `Re s > 1`, is the restriction of the function
-`L = rankinConvolutionCont N f g`, which is analytic on `ℂ` except at `s = 1`, where
-$$\lim_{s \to 1} (s - 1) L(s) = \frac{2\pi^2 (4\pi)^{k-1} \varphi(N)}{N^2 (k-1)!}\,
-  \langle f, g \rangle;$$
-so `L` extends to an entire function exactly when `⟨f, g⟩ = 0`. More precisely, away from the
-poles `0, -1, -2, …` of `Γ`,
-$$\left(\frac{2\pi}{\sqrt N}\right)^{-2s} \Gamma(s)\, \Gamma(s + k - 1)\, L(s) =
-  \frac{(4\pi)^{k-1}}{2} \sum_{d \mid N} \mu(d)\, d^{-s} \int_D f(z)\, \overline{g(z)}\, y^k\,
-  \Lambda(Nz/d, s)\, d\mu(z),$$
-with `Λ(w, s)` the completed Epstein zeta function (`completedEpsteinZeta'`), and each integral is
-`I⁰_d(s) - ⟨f, g⟩/s - ⟨f, g⟩/(1 - s)` with `I⁰_d` entire, so its only possible poles are simple, at
-`s = 1` and `s = 0`, with residues `⟨f, g⟩` and `-⟨f, g⟩`. For `f ≠ 0`, `⟨f, f⟩` is a positive real
-number, so for `g = f` the pole is there and its residue is positive.
-
-`L(s) = c(s) [Γ(s)⁻¹ ∑ μ(d) d^{-s} (I⁰_d(s) + ⟨f, g⟩/(s - 1)) - ⟨f, g⟩ Γ(s + 1)⁻¹ ∑ μ(d) d^{-s}]`
-with `c(s) = ((4π)^{k-1}/2) (2π/√N)^{2s} / Γ(s + k - 1)`. Ogg's identity on `Re s > 1`
-(`rankin_identity_of_one_lt_re`) identifies it with `L_{f,g}`; the integrals `I⁰_d` are entire
-(`rankinEpsteinIntegral_properties`), `1/Γ` is entire, and `∑_{d ∣ N} μ(d)/d = φ(N)/N`
-(`sum_moebius_div`) gives the residue; positivity is `CuspForm.petersson_self_pos`. The page states
-the theorem for even `k ≥ 2`; it holds for every `k ≥ 1`.
-
-Source: A. P. Ogg, *On a convolution of L-series*, Invent. Math. 7 (1969), 297–312, §2, p. 304,
-Theorem 3 (Rankin), and W.-C. W. Li, *Newforms and functional equations*, Math. Ann. 212 (1975),
-§4, pp. 312–313 (both cited, not read); the proof here is worked out from the identity. -/
+-- Rankin's theorem for cusp forms on `Γ₀(N)`: the case `Γ₀(N)` of
+-- `RankinGamma1.rankin_convolution_continuation`, with `⟨f, g⟩ = CuspForm.petersson g f`, and for
+-- `f ≠ 0` the residue at `s = 1` of `L_{f,f}` is positive (`CuspForm.petersson_self_pos`).
 theorem rankin_convolution_continuation [NeZero N] (hk : 1 ≤ k)
     (f g : CuspForm (CongruenceSubgroup.Gamma0 N) k) :
     (∀ s : ℂ, 1 < s.re → rankinConvolutionCont N f g s =
