@@ -16,10 +16,10 @@ where $\beta > 0$ is the infection rate and $\mu > 0$ the removal rate. States w
 2. *Modified absorption.* Let $\hat\Xi = \inf\{t > 0 : I_t \ne I_0\}$ be the first jump time and declare the process absorbed at
 
 $$
-\tau^* = \inf\{t > \hat\Xi : I_t = 1\},
+\tau^* = \inf\{t > \hat\Xi : I_t \le 1\},
 $$
 
-i.e. on returning to a single infective after leaving the initial state, with transient set $\{(N,1)\} \cup \{(s,i) : i \ge 2\}$. Then there is a non-trivial QSD $\nu_{\mathrm{SIR}}$ for $\tau^*$, positive on every transient state, if and only if
+i.e. when the number of infectives first drops to at most one after leaving the initial state (so a direct removal $(N,1) \to (N,0)$ is absorption too), with transient set $\{(N,1)\} \cup \{(s,i) : i \ge 2,\ s + i \le N + 1\}$. The source's (5.5) prints $\inf\{t > \Xi : I_t = 1\}$, which omits absorption at $I = 0$: from $(N,1)$ the chain moves to $(N,0)$ with probability $\mu/(\beta N + \mu) > 0$, after which $I_t = 1$ never occurs, so an extinct path would count as surviving for ever and no law charging $(N,1)$ could be quasi-stationary. With this corrected absorption time, there is a non-trivial QSD $\nu_{\mathrm{SIR}}$ for $\tau^*$, positive on every transient state, if and only if
 
 $$
 \mu > \beta N .

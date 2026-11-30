@@ -10,19 +10,19 @@ $$
 \end{aligned}
 $$
 
-At the disease-free equilibrium the susceptible fractions $S_P^0,S_U^0$ solve the linear balance of vaccination, attitude switching at $\Psi(0),\Omega(0)$, waning and demography. The disease-free equilibrium is stable if and only if the vaccine-reduced reproduction number
+At the disease-free equilibrium the susceptible fractions $S_P^0,S_U^0$ solve the linear balance of vaccination, attitude switching at $\Psi(0),\Omega(0)$, waning and demography. The disease-free equilibrium is linearly stable (all eigenvalues of the Jacobian there have negative real part) if and only if the vaccine-reduced reproduction number
 
 $$
 R_v=\frac{\beta}{\gamma+\mu}\,(S_P^0+S_U^0)
 $$
 
-is less than $1$. Scale time by the lifespan, scale infection and vaccination by the disease time scale and immunity loss and attitude switching by the demographic one: write $R_0=\beta/(\gamma+\mu)$, $\varepsilon=\mu/(\gamma+\mu)$, $v=\phi/(\gamma+\mu)$, $h=\theta/\mu$, $\omega=\Omega/\mu$, $\psi=\Psi/\mu$, $\Sigma=\psi+\omega$, a bar for adding $1$ ($\bar h=h+1$, $\bar\Sigma=\Sigma+1$), $r=R_0-1$ and $\rho=\bar\Sigma+R_0h$. To leading order in $\varepsilon$ (the source's reduced model (2.8), in which demography is slow), the vaccine-reduced reproduction number is
+is less than $1$, and unstable if $R_v>1$. This is the linear criterion the source computes from the Jacobian (its Appendix A); at $R_v=1$ the Jacobian has a zero eigenvalue and the equilibrium can still be asymptotically stable (for example $\Psi=\Omega=0$, $\phi=\theta=0$ and $\beta=\gamma+\mu$, where a Lyapunov function and LaSalle's principle give convergence to it). Scale time by the lifespan, scale infection and vaccination by the disease time scale and immunity loss and attitude switching by the demographic one: write $R_0=\beta/(\gamma+\mu)$, $\varepsilon=\mu/(\gamma+\mu)$, $v=\phi/(\gamma+\mu)$, $h=\theta/\mu$, $\omega=\Omega/\mu$, $\psi=\Psi/\mu$, $\Sigma=\psi+\omega$, a bar for adding $1$ ($\bar h=h+1$, $\bar\Sigma=\Sigma+1$), $r=R_0-1$ and $\rho=\bar\Sigma+R_0h$. To leading order in $\varepsilon$ (the source's reduced model (2.8), in which demography is slow), the vaccine-reduced reproduction number is
 
 $$
 R_v=\frac{\bar\Sigma\bar h-h\omega}{\bar\Sigma\bar h+\bar\Sigma\omega}\,R_0 ,
 $$
 
-with $\omega$ and $\Sigma$ at zero prevalence. Equivalently, the disease-free equilibrium of the reduced model is stable if and only if the scaled baseline switching rate exceeds a critical value,
+with $\omega$ and $\Sigma$ at zero prevalence. Equivalently, the disease-free equilibrium of the reduced model is linearly stable if and only if the scaled baseline switching rate exceeds a critical value,
 
 $$
 \frac{\Omega(0)}{\mu}>\omega_{\rm cr}:=\frac{\bar\Sigma(0)\,r\bar h}{\rho(0)} .

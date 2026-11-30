@@ -22,8 +22,10 @@ The infection-free equilibrium $(\mathbf 0, \mathbf 0)$ is locally exponentially
 3. *Bifurcation.* Let $\mathbf v^* \succ \mathbf 0$ and $\mathbf w^* \succ \mathbf 0$ be right and left null vectors of the irreducible Metzler matrix $-D + \bar\beta^* \tilde A$, and
 
 $$
-K_1 = \sum_{i=1}^N w_i^* \Bigl( (\hat\Delta^{-1}\hat A \mathbf v^*)_i\, \alpha_i'(0)\, (A\mathbf v^*)_i - 2 v_i^*\, \alpha_i(0)\, (A \mathbf v^*)_i \Bigr), \qquad \hat\Delta = \operatorname{diag}(\hat d_1,\dots,\hat d_N).
+K_1 = \sum_{i=1}^N w_i^* \Bigl( (\hat\Delta^{-1}\hat A \mathbf v^*)_i\, \alpha_i'(0)\, (A\mathbf v^*)_i - v_i^*\, \alpha_i(0)\, (A \mathbf v^*)_i \Bigr), \qquad \hat\Delta = \operatorname{diag}(\hat d_1,\dots,\hat d_N).
 $$
+
+The source's Theorem IV.2 and its appendix print the second term as $-2v_i^*\alpha_i(0)(A\mathbf v^*)_i$; the quadratic coefficient of $(1-p_i)\bar\beta\alpha_i(p_{si})(A\mathbf p)_i$ along $(\mathbf v^*, \hat\Delta^{-1}\hat A\mathbf v^*)$ contains $-v_i^*\alpha_i(0)(A\mathbf v^*)_i$ once, so the page drops the factor $2$. With the factor $2$ the sign of $K_1$ can come out wrong: for one node ($A = \hat A = (1)$) and $\alpha(p) = 0.4 + 0.6p$ the printed coefficient is $0.6 - 0.8 = -0.2 < 0$, yet the equilibria satisfy $\bar\beta = \delta/(0.4 + 0.2p - 0.6p^2) < \bar\beta^* = 2.5\,\delta$ for $0 < p < 1/3$, so the branch is subcritical, as the corrected $K_1 = 0.6 - 0.4 = 0.2 > 0$ says.
 
 If $K_1 \ne 0$, a branch of endemic equilibria $\mathbf p^* \succ \mathbf 0$, $\mathbf p_s^* = \hat\Delta^{-1}\hat A\mathbf p^*$ emerges from $(\mathbf 0,\mathbf 0)$ at $\bar\beta = \bar\beta^*$ in a transcritical bifurcation, along a center manifold tangent to $(\mathbf v^*, \hat\Delta^{-1}\hat A \mathbf v^*)$. If $K_1 < 0$ the branch exists for $\bar\beta > \bar\beta^*$ and is locally exponentially stable.
 4. *Special cases.* If $\alpha_j'(0) \le 0$ for all $j$ (no population increases contacts as perceived risk first rises), then $K_1 < 0$, so a locally exponentially stable endemic branch appears for $\bar\beta > \bar\beta^*$. If moreover $\delta_j = \delta$ and $\alpha_j(0) = 1$ for all $j$, then $\bar\beta^* = \delta/\lambda_{\max}(A)$ and $\mathbf v^*$ is the Perron–Frobenius eigenvector of $A$.
