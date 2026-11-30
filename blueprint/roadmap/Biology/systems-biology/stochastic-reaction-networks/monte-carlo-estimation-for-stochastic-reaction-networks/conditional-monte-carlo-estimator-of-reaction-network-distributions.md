@@ -20,15 +20,15 @@ where $X_{11}, X_{12}$ are two continuations sharing the path up to $t-h$.
 
 $$\mathbb{E}_\nu\Big[\int_0^{t-h}\lambda_0(X(s))\,ds\Big] + m\,\mathbb{E}_\nu\Big[\int_{t-h}^t \lambda_0(X(s))\,ds\Big].$$
 
-**Theorem (coalescence probability).** Let $S = [\zeta_1 \cdots \zeta_R]$ be the $d \times R$ stoichiometric matrix and $\mathrm{null}(S) = \{k \in \mathbb{Z}^R : Sk = 0\}$ its integer right null space. Let $X$ be non-explosive and
+**Skellam approximation of the coalescence probability (heuristic, not a theorem).** Let $S = [\zeta_1 \cdots \zeta_R]$ be the $d \times R$ stoichiometric matrix and $\mathrm{null}(S) = \{k \in \mathbb{Z}^R : Sk = 0\}$ its integer right null space. Let $X$ be non-explosive and
 
 $$Z(t) = X(0) + \sum_{r=1}^R Y_r^Z\Big(\int_0^t \lambda_r(X(s))\,ds\Big)\zeta_r,$$
 
-with unit-rate Poisson processes $Y_r^Z$ independent of the $Y_r$ driving $X$, so that $Z$ uses the intensity path of $X$. Write $\Lambda_r^{0,t} = \int_0^t \lambda_r(X(s))\,ds$ and, given $\Lambda_r^{0,t}$, let $K_r^{0,t}$ have the Skellam$(\Lambda_r^{0,t}, \Lambda_r^{0,t})$ law, that of the difference of two independent Poisson variables with mean $\Lambda_r^{0,t}$. Then
+with unit-rate Poisson processes $Y_r^Z$ independent of the $Y_r$ driving $X$, so that $Z$ uses the intensity path of $X$. Write $\Lambda_r^{0,t} = \int_0^t \lambda_r(X(s))\,ds$ and, given $\Lambda_r^{0,t}$, let $K_r^{0,t}$ have the Skellam$(\Lambda_r^{0,t}, \Lambda_r^{0,t})$ law, that of the difference of two independent Poisson variables with mean $\Lambda_r^{0,t}$. The source's Theorem 3.2 prints, as an exact identity,
 
-$$P_\nu(X(t) = Z(t)) = \sum_{k \in \mathrm{null}(S)} \mathbb{E}_\nu\Big[\prod_{r=1}^R P\big(K_r^{0,t} = k_r \,\big|\, \Lambda_r^{0,t}\big)\Big],$$
+$$P_\nu(X(t) = Z(t)) = \sum_{k \in \mathrm{null}(S)} \mathbb{E}_{\nu,0}\Big[\prod_{r=1}^R P\big(K_r^{0,t} = k_r \,\big|\, \Lambda_r^{0,t}\big)\Big],$$
 
-where the expectation is over the random intensity integrals $\Lambda^{0,t} = (\Lambda_r^{0,t})_r$. Applied on $[t-h, t]$, under the approximation that the two continuations have nearly equal intensity integrals there (valid for small $h$), this yields a computable approximation of the collision term in the error formula.
+with the expectation over the random intensity integrals $\Lambda^{0,t} = (\Lambda_r^{0,t})_r$. This page does not state it as a theorem, because the identity is false. Its proof treats $Y_r(\Lambda_r^{0,t})$ given $\Lambda_r^{0,t}$ as a Poisson$(\Lambda_r^{0,t})$ variable, but $\Lambda_r^{0,t}$ is computed from the path that $Y_r$ drives. Counterexample: one species, one reaction $X \to \emptyset$ with $\lambda(x) = x$ and $X(0) = 1$. Then $S = [-1]$, $\mathrm{null}(S) = \{0\}$ and $\Lambda^{0,t} = \min(t, \tau)$, where $\tau \sim \mathrm{Exp}(1)$ is the first jump time of the Poisson process driving $X$. As $t \to \infty$ the right side tends to $\int_0^\infty e^{-u}e^{-2u}I_0(2u)\,du = 1/\sqrt5$, while for $t > \tau$ one has $X(t) = 0$ and $Z(t) = 1 - Y^Z(\tau)$, so the left side tends to $P(Y^Z(\tau) = 1) = \mathbb{E}[\tau e^{-\tau}] = 1/4$. The source uses the right side, applied on $[t-h, t]$ and under the further assumption that the two continuations have nearly equal intensity integrals there ("which should be valid for small $h$"), as a computable approximation of the collision term in the error formula; it is a heuristic, with no error bound given in the source.
 
 ## Proof sketch
 

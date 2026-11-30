@@ -14,7 +14,15 @@ $$
 \lambda_Z=\begin{cases}\tfrac12\big(K_M+E_T-\sqrt{K_M(K_M+2E_T)}\big), & e_0<z_0,\\ \tfrac12\big(K_M+E_T-\sqrt{(K_M+E_T)^2-4e_0z_0}\big), & z_0\le e_0.\end{cases}
 $$
 
-**Proposition.** For every solution starting in the trapping region $\Lambda^*$ of the phase plane, the distance $\mathcal E_Z=c-h^-(w)$ to the QSS manifold satisfies
+Let
+
+$$
+\Lambda=\{(w,c)\in\mathbb R_{\ge0}^2:\ c\le E_T/2,\ c\le e_0+w,\ c\le z_0-w\},\qquad \Lambda^*=\Lambda\cap\{(w,c):\ c\le\lambda_Z\}.
+$$
+
+By the conservation laws $\Lambda$ is positively invariant, and so is $\Lambda^*$.
+
+**Proposition.** For every solution starting in $\Lambda^*$, the distance $\mathcal E_Z=c-h^-(w)$ to the QSS manifold satisfies
 
 $$
 \mathcal E_Z^2(t)\le\mathcal E_Z^2(0)\,e^{-k_1\varphi t}+\varepsilon^2\lambda_Z^2,\qquad

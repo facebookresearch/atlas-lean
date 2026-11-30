@@ -10,9 +10,11 @@ $$\pi_U(x) = 1 - \exp\Big[-k_BL_\vee\Big(x^a\!\int y^{b}\pi_U\,d\beta + x^{b+1}\
 
 The expected numbers infected and isolated are $I_P = \int p_\vee x\,\pi_P\,d\beta$, $I_U = \int L_\vee\pi_U\,d\beta$ and $Q_\bullet = \int x\,\pi_\bullet\,d\beta$.
 
-**Proposition (basic reproduction number).** $R_0 = \lim_k \mathbb{E}_x[X_k]^{1/k}$, with $X_k$ the number of cities infected in generation $k$, does not depend on $x$ and equals the dominant eigenvalue of a $2\times 2$ inbound/outbound matrix; explicitly
+**Proposition (basic reproduction number).** $R_0 = \lim_k \mathbb{E}_x[X_k]^{1/k}$, with $X_k$ the number of cities infected in generation $k$, does not depend on $x$ and equals the dominant eigenvalue of a $2\times 2$ inbound/outbound matrix; explicitly $R_0^{(U)} = k_BL_\vee\,r_0^U$ and $R_0^{(P)} = k_Bp_\vee\,r_0^P$, where
 
-$$R_0^{(U)} = k_BL_\vee\big(\mathcal{Z}_{a+b} + \sqrt{\mathcal{Z}_{2a-1}\mathcal{Z}_{2b+1}}\big), \qquad R_0^{(P)} = k_Bp_\vee\big(\mathcal{Z}_{1+a+b} + \sqrt{\mathcal{Z}_{2a}\mathcal{Z}_{2b+2}}\big).$$
+$$r_0^U = \mathcal{Z}_{a+b} + \sqrt{\mathcal{Z}_{2a-1}\mathcal{Z}_{2b+1}}, \qquad r_0^P = \mathcal{Z}_{1+a+b} + \sqrt{\mathcal{Z}_{2a}\mathcal{Z}_{2b+2}}.$$
+
+The factors $r_0^U$ and $r_0^P$ depend only on $a$, $b$ and $\beta$, not on the thresholds $L_\vee$ and $p_\vee$.
 
 **Proposition (which strategy isolates fewer people).** Let $\beta$ be non-degenerate, $a = b + 1$, and tune $L_\vee$, $p_\vee$ so that both strategies give the same number of infected people $I_U = I_P = I_\star$. Then: if $a = 1$, $Q_U = Q_P$; if $a < 1$, $Q_U > Q_P$ (proportional isolation is more efficient); if $a > 1$, $Q_U < Q_P$ (uniform isolation is more efficient). Moreover, with $\gamma = 2a \vee (2+2b)$ and $\delta \le (2a-1)\wedge(2b+1)$, if $\mathcal{Z}_\gamma < \infty$ then $\mathcal{Z}_{\delta+1}r_0^U \le \mathcal{Z}_\delta r_0^P$, so at equal $R_0$ one has $p_\vee \le L_\vee\mathcal{Z}_\delta/\mathcal{Z}_{\delta+1}$.
 

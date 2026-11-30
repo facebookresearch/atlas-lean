@@ -1,10 +1,10 @@
 # Redundancy of birth and death rates for fractional dynamics of SIR-type models
 
-**Projection formula.** Let $\dot Y = V(Y)$ be a compartment model on $Y \in \mathbb{R}^n_{\ge0}$ with constant per-capita demographic rates, i.e. the total $N = \sum_i Y_i$ satisfies $\dot N = \sum_i \nu_i Y_i$ ($\nu_i$ = birth minus death rate of compartment $i$). With $Q_{ijk} = \frac12[\delta_{ij}(\nu_k - \nu_j) + \delta_{ik}(\nu_j - \nu_k)]$ and $Q_i(Y) = \sum_{j,k}Q_{ijk}Y_jY_k$,
+**Projection formula.** Let $\dot Y = V(Y)$ be a compartment model on $Y \in \mathbb{R}^n_{\ge0} \setminus \{0\}$ with constant per-capita demographic rates, i.e. the total $N = \sum_i Y_i$ satisfies $\dot N = \sum_i \nu_i Y_i$ ($\nu_i$ = birth minus death rate of compartment $i$). With $Q_{ijk} = \frac12[\delta_{ij}(\nu_k - \nu_j) + \delta_{ik}(\nu_j - \nu_k)]$ and $Q_i(Y) = \sum_{j,k}Q_{ijk}Y_jY_k$,
 
 $$\frac{\dot N}{N}Y_i = \nu_iY_i + \frac1N Q_i(Y),$$
 
-so the fractions $y = Y/N$ obey $\dot y_i = F_i(y)$ with $F_i(Y) = V_i(Y) - \nu_iY_i - Q_i(Y)/N$, the projection of $V$ onto the leaves of constant population.
+so the fractions $y = Y/N$ obey $\dot y_i = F_i(Y)/N$ with $F_i(Y) = V_i(Y) - \nu_iY_i - Q_i(Y)/N$, the projection of $V$ onto the leaves of constant population. If moreover $V$ is homogeneous of degree one, $V(\lambda Y) = \lambda V(Y)$ for $\lambda > 0$ (the source's standing hypothesis in its Section 2; standard incidence satisfies it), then $F$ is homogeneous of degree one as well and $\dot y_i = F_i(y)$. Without homogeneity this last form fails: with no births or deaths and mass-action incidence, $V = (-\beta Y_1Y_2,\ \beta Y_1Y_2)$, one has $F = V$ and $N \equiv N_0$, so $\dot y_1 = -\beta N_0y_1y_2 \ne F_1(y) = -\beta y_1y_2$ whenever $N_0 \ne 1$ and $y_1y_2 \ne 0$.
 
 **Master model.** Two susceptible classes $\mathbb{S}_1, \mathbb{S}_2$ and infected $\mathbb{I}$: births $B = \delta_1\mathbb{S}_1 + \delta_2\mathbb{S}_2 + (1 - p_I)\delta_I\mathbb{I}$ enter $\mathbb{S}_i$ in proportions $q_i$ (a fraction $p_I$ of births to infected are infected), deaths at rates $\mu_1, \mu_2, \mu_I$, switching $\mathbb{S}_1 \leftrightarrow \mathbb{S}_2$ at rates $\alpha_1, \alpha_2$, standard incidence $\beta_i\mathbb{S}_i\mathbb{I}/N$, recovery from $\mathbb{I}$ into $\mathbb{S}_i$ at rates $\gamma_i$. Let $\nu_i = \delta_i - \mu_i$, $\nu_I = \delta_I - \mu_I$.
 
