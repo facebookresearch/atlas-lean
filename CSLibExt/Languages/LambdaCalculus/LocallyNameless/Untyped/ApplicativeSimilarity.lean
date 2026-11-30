@@ -44,14 +44,16 @@ the instantiating arguments `P` range over closed terms.
 
 - `appSimilar_iff`, `IsAppSimulation.le_appSimilar` and `isAppSimulation_appSimilar` :
   similarity is a fixed point of `simOp`, contains every applicative simulation, and is one.
-- `appSimilar_refl`, `appSimilar_trans` and `appSimilar_closed` : similarity is a preorder on
-  closed terms and relates only closed terms.
+- `appSimilar_refl`, `appSimilar_trans` and `appSimilar_closed` : when names have decidable
+  equality and a fresh name outside every finite set, similarity is a preorder on closed terms;
+  it relates only closed terms.
 - `appBisimilar_iff`, `IsAppBisimulation.le_appBisimilar`, `appBisimilar_refl`,
-  `appBisimilar_symm` and `appBisimilar_trans` : the same for bisimilarity, which is an
-  equivalence on closed terms.
+  `appBisimilar_symm` and `appBisimilar_trans` : the same for bisimilarity, which under those
+  name assumptions is an equivalence on closed terms.
 - `appBisimilar_iff_appSimilar` : bisimilarity is mutual similarity.
 - `appSimilar_of_not_converges` : a closed divergent term is below every closed term.
-- `appSimilar_of_eval_imp` : a closed term is below every closed term that has all of its values.
+- `appSimilar_of_eval_imp` : under the same name assumptions, a closed term is below every
+  closed term that has all of its values.
 
 ## References
 
