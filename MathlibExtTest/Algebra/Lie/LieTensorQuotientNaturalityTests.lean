@@ -310,4 +310,3 @@ example : TensorProduct.LieModule.bilinearQuotientPullback S T ((doubleP.comp de
     negateN.toLieModuleHom doubleP S T S T desc hg hh
 
 end MathlibExtTest.LieTensorQuotientNaturality
-
