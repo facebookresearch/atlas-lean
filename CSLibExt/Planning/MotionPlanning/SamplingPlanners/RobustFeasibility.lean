@@ -48,9 +48,9 @@ the point-goal robustness of Solovey, Janson, Schmerling, Frazzoli and Pavone,
   planner every edge segment lies in the free set.
 * Success events: KF Definition 14's event for each native planner at raw sample
   size `N`; their measurability under measurable oracles, a measurable goal, and a
-  standard Borel configuration space (the closure-of-goal forms drop the goal
-  hypothesis); the liminf form of the limit clause; and the free-set sampling law
-  of the box domain.
+  standard Borel configuration space (a closed goal, such as a goal closure, meets
+  the goal hypothesis through `isClosed_closure.measurableSet`); the liminf form of
+  the limit clause; and the free-set sampling law of the box domain.
 
 No planner completeness or optimality theorem is proved here, and no path-returning
 planner answer is decoded from the native graphs.
