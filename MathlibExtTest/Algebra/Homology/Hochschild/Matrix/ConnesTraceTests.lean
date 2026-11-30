@@ -152,7 +152,8 @@ private lemma representative_zero_ne_zero (a : A) (ha : a ≠ 0) :
   have hw : word0 A a = 0 :=
     projection_zero_injective A (h.trans (connesProjection ℤ A 0).hom.map_zero.symm)
   have hz := congrArg (zeroEval A) hw
-  have hz' : a = 0 := by simpa only [zeroEval_word0, map_zero] using hz
+  have hz' : a = 0 := (zeroEval_word0 A a).symm.trans
+    (hz.trans (zeroEval A).map_zero)
   exact ha hz'
 
 private lemma first_face_pair (C : Type) [Ring C] [Algebra ℤ C] (a b : C) :
@@ -237,8 +238,14 @@ private lemma cyclic_xy_ne_reverse :
   have hd := congrArg ((NonUnital.connesComplex ℤ A).d 1 0).hom hz
   rw [map_neg, projected_xy_boundary, ← map_neg] at hd
   have hw := projection_zero_injective A hd
-  have he := congrArg (fun z => zeroEval A z 0 0) hw
-  simp only [zeroEval_word0, map_neg, Matrix.neg_apply, diagonal_entry] at he
+  have hword : zeroEval A (word0 A diagonalDifference) = diagonalDifference :=
+    zeroEval_word0 A diagonalDifference
+  have hneg : zeroEval A (-word0 A diagonalDifference) = -diagonalDifference :=
+    ((zeroEval A).map_neg _).trans (congrArg Neg.neg hword)
+  have hvalue : diagonalDifference = -diagonalDifference :=
+    hword.symm.trans ((congrArg (zeroEval A) hw).trans hneg)
+  have he := congrArg (fun z : A => z 0 0) hvalue
+  simp only [Matrix.neg_apply, diagonal_entry] at he
   norm_num at he
 
 private lemma trace_outer_pair (Q : B) :
@@ -384,8 +391,10 @@ example : ((connesTrace ℤ A 2).f 0).hom ((connesProjection ℤ B 0).hom (word0
   rw [traced_identity_zero]
   intro h
   have hw := projection_zero_injective A h
-  have he := congrArg (fun z => zeroEval A z 0 0) hw
-  simp only [zeroEval_word0] at he
+  have hvalue : (2 : ℤ) • (1 : A) = 1 :=
+    (zeroEval_word0 A ((2 : ℤ) • (1 : A))).symm.trans
+      ((congrArg (zeroEval A) hw).trans (zeroEval_word0 A (1 : A)))
+  have he := congrArg (fun z : A => z 0 0) hvalue
   norm_num [Matrix.smul_apply, Matrix.one_apply] at he
 
 end MathlibExtTest.Algebra.Homology.Hochschild.Matrix.ConnesTraceTests
