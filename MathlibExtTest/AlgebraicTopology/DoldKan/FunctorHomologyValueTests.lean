@@ -11,6 +11,7 @@ import MathlibExt.AlgebraicTopology.DoldKan.QuasiIso
 import Mathlib.Algebra.Category.ModuleCat.Ulift
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Category.ModuleCat.Projective
+import Mathlib.LinearAlgebra.Basis.Basic
 import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 import Mathlib.Tactic.NormNum
 
@@ -30,6 +31,7 @@ actual quasi-isomorphism for the homology-preservation application.
 noncomputable section
 
 open CategoryTheory Limits AlgebraicTopology AlgebraicTopology.DoldKan Opposite
+open CategoryTheory.Functor
 open scoped Simplicial
 
 namespace FunctorHomologyValueTests
@@ -91,35 +93,45 @@ private lemma projection_inclusion_zero {E : Type u} [Category.{v} E] [Abelian E
     (Z : SimplicialObject E) :
     (PInftyToNormalizedMooreComplex Z).f 0 ≫ (inclusionOfMooreComplexMap Z).f 0 =
       𝟙 (Z.obj (op ⦋0⦌)) := by
-  have h := congrArg
+  let p := PInftyToNormalizedMooreComplex Z
+  let i := inclusionOfMooreComplexMap Z
+  have hc := congrArg
     (fun f : (alternatingFaceMapComplex E).obj Z ⟶
       (alternatingFaceMapComplex E).obj Z => f.f 0)
     (PInftyToNormalizedMooreComplex_comp_inclusionOfMooreComplexMap Z)
-  simpa only [HomologicalComplex.comp_f, PInfty_f_0] using h
+  exact (HomologicalComplex.comp_f p i 0).symm.trans (hc.trans PInfty_f_0)
 
 private lemma inclusion_projection_zero {E : Type u} [Category.{v} E] [Abelian E]
     (Z : SimplicialObject E) :
     (inclusionOfMooreComplexMap Z).f 0 ≫ (PInftyToNormalizedMooreComplex Z).f 0 =
       𝟙 (((normalizedMooreComplex E).obj Z).X 0) := by
-  have h := congrArg
+  let i := inclusionOfMooreComplexMap Z
+  let p := PInftyToNormalizedMooreComplex Z
+  have hi := (splitMonoInclusionOfMooreComplexMap Z).id
+  change i ≫ p = 𝟙 ((normalizedMooreComplex E).obj Z) at hi
+  have hc := congrArg
     (fun f : (normalizedMooreComplex E).obj Z ⟶
-      (normalizedMooreComplex E).obj Z => f.f 0)
-    (splitMonoInclusionOfMooreComplexMap Z).id
-  simpa only [HomologicalComplex.comp_f, HomologicalComplex.id_f] using h
+      (normalizedMooreComplex E).obj Z => f.f 0) hi
+  exact (HomologicalComplex.comp_f i p 0).symm.trans
+    (hc.trans (HomologicalComplex.id_f _ 0))
 
 private lemma normalized_d_zero {E : Type u} [Category.{v} E] [Abelian E]
     (Z : SimplicialObject E)
     (hd : ((alternatingFaceMapComplex E).obj Z).d 1 0 = 0) :
     ((normalizedMooreComplex E).obj Z).d 1 0 = 0 := by
-  let N := (normalizedMooreComplex E).obj Z
-  let i := (inclusionOfMooreComplexMap Z).f 0
+  let N : ChainComplex E ℕ := (normalizedMooreComplex E).obj Z
+  let i : N.X 0 ⟶ ((alternatingFaceMapComplex E).obj Z).X 0 :=
+    (inclusionOfMooreComplexMap Z).f 0
   let p := (PInftyToNormalizedMooreComplex Z).f 0
   have hi : i ≫ p = 𝟙 (N.X 0) := inclusion_projection_zero Z
   have hc : N.d 1 0 ≫ i = 0 := by
     rw [← (inclusionOfMooreComplexMap Z).comm 1 0, hd, comp_zero]
-  calc
-    N.d 1 0 = (N.d 1 0 ≫ i) ≫ p := by rw [Category.assoc, hi, Category.comp_id]
-    _ = 0 := by rw [hc, zero_comp]
+  have he : (N.d 1 0 ≫ i) ≫ p = N.d 1 0 :=
+    (Category.assoc (N.d 1 0) i p).trans
+      ((congrArg (fun f : N.X 0 ⟶ N.X 0 => N.d 1 0 ≫ f) hi).trans
+        (Category.comp_id (N.d 1 0)))
+  have hz : (N.d 1 0 ≫ i) ≫ p = 0 := by rw [hc, zero_comp]
+  exact he.symm.trans hz
 
 private lemma chain_sc_g_zero {E : Type u} [Category.{v} E] [Abelian E]
     (K : ChainComplex E ℕ) : (K.sc 0).g = 0 := by
@@ -136,13 +148,27 @@ private lemma chain_sc_f_zero {E : Type u} [Category.{v} E] [Abelian E]
 
 private lemma NX_d_zero : NX.d 1 0 = 0 := by
   apply normalized_d_zero X
+  have h0 : X.δ (0 : Fin 2) = 𝟙 A := rfl
+  have h1 : X.δ (1 : Fin 2) = 𝟙 A := rfl
   rw [alternatingFaceMapComplex_obj_d]
-  simp [AlternatingFaceMapComplex.objD, Fin.sum_univ_two, X]
+  simp only [AlternatingFaceMapComplex.objD, Fin.sum_univ_two,
+    Fin.val_zero, Fin.val_one, pow_zero, pow_one, one_smul, neg_one_smul,
+    h0, h1, add_neg_cancel]
 
 private lemma NY_d_zero : NY.d 1 0 = 0 := by
   apply normalized_d_zero Y
+  have hx0 : X.δ (0 : Fin 2) = 𝟙 A := rfl
+  have hx1 : X.δ (1 : Fin 2) = 𝟙 A := rfl
+  have h0 : Y.δ (0 : Fin 2) = 𝟙 raw := by
+    change F.map (X.δ (0 : Fin 2)) = 𝟙 raw
+    exact (congrArg (fun f : A ⟶ A => F.map f) hx0).trans (F.map_id A)
+  have h1 : Y.δ (1 : Fin 2) = 𝟙 raw := by
+    change F.map (X.δ (1 : Fin 2)) = 𝟙 raw
+    exact (congrArg (fun f : A ⟶ A => F.map f) hx1).trans (F.map_id A)
   rw [alternatingFaceMapComplex_obj_d]
-  simp [AlternatingFaceMapComplex.objD, Fin.sum_univ_two, Y, X]
+  simp only [AlternatingFaceMapComplex.objD, Fin.sum_univ_two,
+    Fin.val_zero, Fin.val_one, pow_zero, pow_one, one_smul, neg_one_smul,
+    h0, h1, add_neg_cancel]
 
 private lemma MX_d_zero : MX.d 1 0 = 0 := by
   change F.map (NX.d 1 0) = 0
@@ -166,12 +192,21 @@ private abbrev targetDetector : NY.homology 0 ⟶ raw :=
   (ShortComplex.LeftHomologyData.ofZeros SY SY_f SY_g).homologyIso.hom ≫
     (inclusionOfMooreComplexMap Y).f 0
 
+private lemma mapped_projection_inclusion_zero :
+    sourcePointMap ≫ F.map ((inclusionOfMooreComplexMap X).f 0) = 𝟙 raw := by
+  let p : A ⟶ NX.X 0 := (PInftyToNormalizedMooreComplex X).f 0
+  let i : NX.X 0 ⟶ A := (inclusionOfMooreComplexMap X).f 0
+  have h : p ≫ i = 𝟙 A := projection_inclusion_zero X
+  exact (F.map_comp p i).symm.trans
+    ((congrArg (fun f : A ⟶ A => F.map f) h).trans (F.map_id A))
+
 private lemma source_class_detector : sourceClassMap ≫ sourceDetector = 𝟙 raw := by
-  rw [← Category.assoc, projectedClass_detector, ← Functor.map_comp,
-    projection_inclusion_zero, Functor.map_id]
+  rw [← Category.assoc, projectedClass_detector]
+  exact mapped_projection_inclusion_zero
 
 private lemma target_class_detector : targetClassMap ≫ targetDetector = 𝟙 raw := by
-  rw [← Category.assoc, projectedClass_detector, projection_inclusion_zero]
+  rw [← Category.assoc, projectedClass_detector]
+  exact projection_inclusion_zero Y
 
 private abbrev sourceClass (z : ℤ) : MX.homology 0 := sourceClassMap.hom (ULift.up z)
 private abbrev targetClass (z : ℤ) : NY.homology 0 := targetClassMap.hom (ULift.up z)
@@ -179,21 +214,15 @@ private abbrev comparison := mappedNormalizedHomotopyEquiv F X
 private abbrev χ := comparison.toHomologyIso 0
 
 private lemma comparison_point_map : sourcePointMap ≫ comparison.hom.f 0 = targetPointMap := by
-  let i := (inclusionOfMooreComplexMap Y).f 0
-  let p := targetPointMap
-  have hi : i ≫ p = 𝟙 (NY.X 0) := inclusion_projection_zero Y
-  have h : (sourcePointMap ≫ comparison.hom.f 0) ≫ i = targetPointMap ≫ i := by
-    change (F.map ((PInftyToNormalizedMooreComplex X).f 0) ≫
-      (F.map ((inclusionOfMooreComplexMap X).f 0) ≫ (𝟙 raw ≫ p))) ≫ i = p ≫ i
-    dsimp only [p, i]
-    simp only [Category.assoc, Category.id_comp, projection_inclusion_zero, Category.comp_id]
-    rw [← Functor.map_comp, projection_inclusion_zero, Functor.map_id]
-  calc
-    sourcePointMap ≫ comparison.hom.f 0 =
-        ((sourcePointMap ≫ comparison.hom.f 0) ≫ i) ≫ p := by
-      rw [Category.assoc, hi, Category.comp_id]
-    _ = (targetPointMap ≫ i) ≫ p := congrArg (fun f => f ≫ p) h
-    _ = targetPointMap := by rw [Category.assoc, hi, Category.comp_id]
+  let i : MX.X 0 ⟶ raw := F.map ((inclusionOfMooreComplexMap X).f 0)
+  have hhom : comparison.hom.f 0 = i ≫ targetPointMap := by
+    change i ≫ (𝟙 raw ≫ targetPointMap) = i ≫ targetPointMap
+    exact congrArg (fun f : raw ⟶ NY.X 0 => i ≫ f) (Category.id_comp targetPointMap)
+  have hi : sourcePointMap ≫ i = 𝟙 raw := mapped_projection_inclusion_zero
+  exact (congrArg (fun f : MX.X 0 ⟶ NY.X 0 => sourcePointMap ≫ f) hhom).trans
+    ((Category.assoc sourcePointMap i targetPointMap).symm.trans
+      ((congrArg (fun f : raw ⟶ raw => f ≫ targetPointMap) hi).trans
+        (Category.id_comp targetPointMap)))
 
 private lemma comparison_class_map : sourceClassMap ≫ χ.hom = targetClassMap := by
   change projectedClass SX SX_g sourcePointMap ≫
@@ -205,16 +234,19 @@ private lemma comparison_class_map : sourceClassMap ≫ χ.hom = targetClassMap 
   rw [comparison_point_map]
 
 private lemma source_detector_value (z : ℤ) : sourceDetector.hom (sourceClass z) = ULift.up z := by
-  have h := ConcreteCategory.congr_hom source_class_detector (ULift.up z)
-  simpa [sourceClass, ModuleCat.comp_apply] using h
+  have h := congrArg (fun f : raw ⟶ raw => f.hom (ULift.up z)) source_class_detector
+  change sourceDetector.hom (sourceClass z) = ULift.up z at h
+  exact h
 
 private lemma target_detector_value (z : ℤ) : targetDetector.hom (targetClass z) = ULift.up z := by
-  have h := ConcreteCategory.congr_hom target_class_detector (ULift.up z)
-  simpa [targetClass, ModuleCat.comp_apply] using h
+  have h := congrArg (fun f : raw ⟶ raw => f.hom (ULift.up z)) target_class_detector
+  change targetDetector.hom (targetClass z) = ULift.up z at h
+  exact h
 
 private lemma comparison_value (z : ℤ) : χ.hom.hom (sourceClass z) = targetClass z := by
-  have h := ConcreteCategory.congr_hom comparison_class_map (ULift.up z)
-  simpa [sourceClass, targetClass, ModuleCat.comp_apply] using h
+  have h := congrArg (fun f : raw ⟶ NY.homology 0 => f.hom (ULift.up z)) comparison_class_map
+  change χ.hom.hom (sourceClass z) = targetClass z at h
+  exact h
 
 private abbrev scalar (z : ℤ) : A ⟶ A := ModuleCat.ofHom (z • (LinearMap.id : ℤ →ₗ[ℤ] ℤ))
 private abbrev φ (z : ℤ) : X ⟶ X := (SimplicialObject.const C).map (scalar z)
@@ -223,13 +255,14 @@ private abbrev targetCoefficient (z : ℤ) := (whiskeredNormalizedFunctor F).map
 
 private lemma source_coefficient_point (z : ℤ) :
     sourcePointMap ≫ (sourceCoefficient z).f 0 = F.map (scalar z) ≫ sourcePointMap := by
-  have h := congrArg (fun f : (alternatingFaceMapComplex C).obj X ⟶ NX => f.f 0)
+  let p : A ⟶ NX.X 0 := (PInftyToNormalizedMooreComplex X).f 0
+  let f : NX.X 0 ⟶ NX.X 0 := ((normalizedMooreComplex C).map (φ z)).f 0
+  have h := congrArg (fun m : (alternatingFaceMapComplex C).obj X ⟶ NX => m.f 0)
     (PInftyToNormalizedMooreComplex_naturality (φ z))
-  change scalar z ≫ (PInftyToNormalizedMooreComplex X).f 0 =
-    (PInftyToNormalizedMooreComplex X).f 0 ≫ ((normalizedMooreComplex C).map (φ z)).f 0 at h
-  change F.map ((PInftyToNormalizedMooreComplex X).f 0) ≫
-    F.map (((normalizedMooreComplex C).map (φ z)).f 0) = _
-  rw [← Functor.map_comp, ← h, Functor.map_comp]
+  change scalar z ≫ p = p ≫ f at h
+  exact (F.map_comp p f).symm.trans
+    ((congrArg (fun m : A ⟶ NX.X 0 => F.map m) h.symm).trans
+      (F.map_comp (scalar z) p))
 
 private lemma target_coefficient_point (z : ℤ) :
     targetPointMap ≫ (targetCoefficient z).f 0 = F.map (scalar z) ≫ targetPointMap := by
@@ -249,12 +282,19 @@ private lemma source_coefficient_class (z : ℤ) :
   change projectedClass SX SX_g (sourcePointMap ≫ (sourceCoefficient z).f 0) = _
   rw [source_coefficient_point, ← comp_projectedClass]
 
+private lemma mapped_scalar_value (z w : ℤ) :
+    (F.map (scalar z)).hom (ULift.up w) = ULift.up (z * w) := by
+  change ULift.up ((z : ℤ) • w) = ULift.up (z * w)
+  simp only [smul_eq_mul]
+
 private lemma source_coefficient_value (z w : ℤ) :
     (HomologicalComplex.homologyMap (sourceCoefficient z) 0).hom (sourceClass w) =
       sourceClass (z * w) := by
-  have h := ConcreteCategory.congr_hom (source_coefficient_class z) (ULift.up w)
-  simpa [sourceClass, ModuleCat.comp_apply, F, ModuleCat.uliftFunctor, scalar,
-    smul_eq_mul] using h
+  have h := congrArg (fun f : raw ⟶ MX.homology 0 => f.hom (ULift.up w))
+    (source_coefficient_class z)
+  change (HomologicalComplex.homologyMap (sourceCoefficient z) 0).hom (sourceClass w) =
+    sourceClassMap.hom ((F.map (scalar z)).hom (ULift.up w)) at h
+  exact h.trans (congrArg sourceClassMap.hom (mapped_scalar_value z w))
 
 example : sourceDetector.hom (sourceClass 1) = ULift.up 1 := source_detector_value 1
 
@@ -264,15 +304,15 @@ example : sourceClass 1 ≠ 0 := by
   intro h
   have hv := source_detector_value 1
   rw [h, map_zero] at hv
-  have hi := congrArg ULift.down hv
-  norm_num at hi
+  have hi : (0 : ℤ) = 1 := congrArg ULift.down hv
+  exact zero_ne_one hi
 
 example : targetClass 1 ≠ 0 := by
   intro h
   have hv := target_detector_value 1
   rw [h, map_zero] at hv
-  have hi := congrArg ULift.down hv
-  norm_num at hi
+  have hi : (0 : ℤ) = 1 := congrArg ULift.down hv
+  exact zero_ne_one hi
 
 example : χ.hom.hom (sourceClass 1) = targetClass 1 := comparison_value 1
 
@@ -293,7 +333,7 @@ example : targetDetector.hom
     (χ.hom.hom ((HomologicalComplex.homologyMap (sourceCoefficient 2) 0).hom
       (sourceClass 1))) = ULift.up 2 := by
   rw [source_coefficient_value, comparison_value, target_detector_value]
-  norm_num
+  rfl
 
 example : targetDetector.hom
     ((HomologicalComplex.homologyMap (targetCoefficient 2) 0).hom
@@ -306,9 +346,13 @@ example : targetDetector.hom
       (χ.hom.hom (sourceClass 1)) at hv
   rw [← hv, source_coefficient_value,
     comparison_value, target_detector_value]
-  norm_num
+  rfl
 
-example : Projective (NX.X 0) := SimplicialObject.normalizedDegree_projective X 0
+example : Projective (NX.X 0) := by
+  let _ : Projective (X.obj (op ⦋0⦌)) := by
+    change Projective A
+    exact ModuleCat.projective_of_free (Module.Basis.singleton PUnit ℤ)
+  exact SimplicialObject.normalizedDegree_projective X 0
 
 private def negA : A ≅ A where
   hom := -𝟙 A
