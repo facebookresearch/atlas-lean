@@ -31,7 +31,7 @@ estimate to the larger sign class.
 open scoped Pointwise
 open Finset
 
-namespace MathlibExt.Combinatorics.RealSumProductExponentWanted
+namespace MetaMathlibExt
 
 /-- Abscissas of points of the grid on the ray of slope `r`. -/
 private noncomputable def ray (B : Finset ℝ) (r : ℝ) : Finset ℝ :=
@@ -232,4 +232,4 @@ theorem solymosi_sum_product (A : Finset ℝ) (hA : 2 ≤ A.card) :
     _ ≤ (648 * (A * A).card * ((A + A).card : ℝ) ^ 2) * (2 * Real.log A.card) := by gcongr
     _ = _ := by ring
 
-end MathlibExt.Combinatorics.RealSumProductExponentWanted
+end MetaMathlibExt
