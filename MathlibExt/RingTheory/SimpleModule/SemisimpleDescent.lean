@@ -13,6 +13,7 @@ public import Mathlib.FieldTheory.Galois.Basic
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.RingTheory.SimpleModule.Basic
 public import Mathlib.RingTheory.Trace.Basic
+public import Mathlib.RepresentationTheory.Submodule
 
 /-!
 # Semisimplicity descends along a finite Galois extension
@@ -33,17 +34,6 @@ namespace Matrix.GeneralLinearGroup
 
 variable {G n : Type*} [Group G] [Fintype n] [DecidableEq n]
 
--- A subspace stable under every `σ g` is stable under the action of the group algebra.
-theorem asAlgebraHom_mem {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
-    (σ : Representation k G V) (W : Submodule k V) (hW : ∀ g, ∀ w ∈ W, σ g w ∈ W)
-    (r : MonoidAlgebra k G) {w : V} (hw : w ∈ W) : σ.asAlgebraHom r w ∈ W := by
-  induction r using MonoidAlgebra.induction_on with
-  | of g =>
-    rw [MonoidAlgebra.of_apply, Representation.asAlgebraHom_single, one_smul]
-    exact hW g w hw
-  | add a b ha hb => rw [map_add, LinearMap.add_apply]; exact W.add_mem ha hb
-  | smul c a ha => rw [map_smul, LinearMap.smul_apply]; exact W.smul_mem c ha
-
 -- The submodule of the module of a representation given by a stable subspace.
 def subOfStable {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
     (σ : Representation k G V) (W : Submodule k V) (hW : ∀ g, ∀ w ∈ W, σ g w ∈ W) :
@@ -55,7 +45,7 @@ def subOfStable {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
   zero_mem' := by simp
   smul_mem' r x hx := by
     simp only [Set.mem_preimage, Representation.asModuleEquiv_map_smul] at *
-    exact asAlgebraHom_mem σ W hW r hx
+    exact Representation.asAlgebraHom_mem_of_forall_mem σ W hW _ hx r
 
 -- A linear map commuting with a representation is linear over the group algebra.
 def homOfComm {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
