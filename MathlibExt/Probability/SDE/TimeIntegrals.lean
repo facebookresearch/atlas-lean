@@ -26,7 +26,8 @@ open scoped ENNReal NNReal
 namespace ProbabilityTheory
 
 /-- The actual ordinary time integral of a progressive process is adapted to the
-same filtration. No completeness or path continuity is required. -/
+same filtration. No completeness or path continuity is required. Here
+$\int_0^t H_s(\omega)\,ds$ is $0$ when $s \mapsto H_s(\omega)$ is not integrable on $(0, t]$. -/
 theorem IsProgressive.adapted_timeIntegral {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {F : Filtration ℝ≥0 mΩ} {H : ℝ≥0 → Ω → ℝ} (hH : IsProgressive F H) :
     Adapted F (fun t ω ↦ ∫ s in (0 : ℝ)..t, H s.toNNReal ω) := by
@@ -205,8 +206,12 @@ theorem integrandDist_timeIntegral_zero_le {Ω : Type*} [MeasurableSpace Ω]
       simp_rw [he]
       exact lintegral_const_mul' _ _ (by simp : (T : ℝ≥0∞)^2 ≠ ∞)
 
-/-- The actual time integrals of two continuous processes satisfy the squared
-integrand-distance bound. No measurability in the sample variable is needed. -/
+/-- **Difference estimate for ordinary time integrals.** Let $P$ be a measure and $X$, $Y$ real
+processes indexed by nonnegative time whose paths are continuous for every sample. For $t \ge 0$,
+$$\int_\Omega \left|\int_0^t X_s(\omega)\,ds - \int_0^t Y_s(\omega)\,ds\right|^2 dP(\omega) \le
+  t \int_\Omega \int_{(0,t]} |X_s(\omega) - Y_s(\omega)|^2\,ds\,dP(\omega).$$
+Both sides are lower integrals of nonnegative functions, so no measurability in the sample variable
+is required. -/
 theorem lintegral_timeIntegral_sub_sq_le {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) {X Y : ℝ≥0 → Ω → ℝ} (hX : ∀ ω, Continuous (X · ω))
     (hY : ∀ ω, Continuous (Y · ω)) (t : ℝ≥0) :
