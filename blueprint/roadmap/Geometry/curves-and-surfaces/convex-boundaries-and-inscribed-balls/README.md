@@ -11,5 +11,5 @@ The local bending of a smooth surface can determine the global shape of its encl
 
 ## Sources
 
-- [Petrunin and Zamora Barrera, *What is differential geometry?: curves and surfaces*, v7](https://arxiv.org/pdf/2012.11814v7), §§11C, 12C–D and 14C–D; Exercises 15.17–15.19 and their semisolutions.
+- [Petrunin and Zamora Barrera, *What is differential geometry?: curves and surfaces*, v7](https://arxiv.org/pdf/2012.11814v7), §§11C, 12C–D and 14C–D; Exercises 15.17–15.18 and their semisolutions.
 - [Paulin, *Topologie, analyse et calcul différentiel*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_analyseI.pdf), Theorem 6.32, pp.203–204, for the projection used in the exterior-distance comparison.
