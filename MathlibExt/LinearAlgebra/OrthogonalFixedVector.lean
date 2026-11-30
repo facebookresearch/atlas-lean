@@ -42,16 +42,20 @@ vector; in dimension three this is the fixed axis of a rotation.
 
 * `Matrix.det_sub_one_of_transpose_mul_self_eq_one`,
   `Matrix.det_add_one_of_transpose_mul_self_eq_one`: the two determinant identities.
-* `Matrix.exists_mulVec_eq_self_of_mem_specialOrthogonalGroup` and its real unit-vector version
-  `Matrix.exists_dotProduct_self_eq_one_and_mulVec_eq_self_of_mem_specialOrthogonalGroup`.
-* `Matrix.exists_mulVec_eq_neg_self_of_det_eq_neg_one` and
-  `Matrix.exists_mulVec_eq_self_of_det_eq_neg_one`: the cases of determinant `-1`.
+* `Matrix.exists_ne_zero_mulVec_eq_self_of_mem_specialOrthogonalGroup_of_odd_card` and its real
+  unit-vector version (also in the namespace `Matrix`)
+  `exists_dotProduct_self_eq_one_and_mulVec_eq_self_of_mem_specialOrthogonalGroup_of_odd_card`.
+* `Matrix.exists_ne_zero_mulVec_eq_neg_self_of_mem_orthogonalGroup_of_det_eq_neg_one` and
+  `Matrix.exists_ne_zero_mulVec_eq_self_of_mem_orthogonalGroup_of_det_eq_neg_one_of_even_card`: the
+  cases of determinant `-1`.
 * `LinearMap.det_adjoint`: the determinant of the adjoint is the conjugate of the determinant.
-* `LinearIsometry.hasEigenvalue_one_of_det_eq_one` and
-  `LinearIsometry.exists_norm_eq_one_and_apply_eq_self_of_det_eq_one`: a rotation of an
-  odd-dimensional real inner product space has eigenvalue `1` and fixes a unit vector;
-  `LinearIsometry.hasEigenvalue_neg_one_of_det_eq_neg_one` and
-  `LinearIsometry.hasEigenvalue_one_of_det_eq_neg_one` are the cases of determinant `-1`.
+* `LinearIsometry.real_hasEigenvalue_one_of_det_eq_one_of_odd_finrank` and
+  `LinearIsometry.real_exists_norm_eq_one_and_apply_eq_self_of_det_eq_one_of_odd_finrank`: a
+  rotation of an odd-dimensional real inner product space has eigenvalue `1` and fixes a unit
+  vector; `LinearIsometry.real_hasEigenvalue_neg_one_of_det_eq_neg_one` and
+  `LinearIsometry.real_hasEigenvalue_one_of_det_eq_neg_one_of_even_finrank` are the cases of
+  determinant `-1` (the prefix `real_` marks results that need real scalars: they fail for complex
+  linear isometries).
 
 ## References
 
@@ -107,7 +111,7 @@ private theorem eq_zero_of_eq_neg {x : K} (h : x = -x) : x = 0 := by
 
 /-- Let `K` be a field in which `2 ≠ 0`, and let `A` be an orthogonal matrix of determinant `1`
 (`A ∈ Matrix.specialOrthogonalGroup n K`) of odd size. Then `det (A - 1) = 0`. -/
-theorem det_sub_one_eq_zero_of_mem_specialOrthogonalGroup
+theorem det_sub_one_eq_zero_of_mem_specialOrthogonalGroup_of_odd_card
     (hA : A ∈ specialOrthogonalGroup n K) (hn : Odd (Fintype.card n)) : (A - 1).det = 0 := by
   have h := det_sub_one_of_transpose_mul_self_eq_one ((mem_orthogonalGroup_iff' n K).mp hA.1)
   rw [(mem_specialOrthogonalGroup_iff.mp hA).2, hn.neg_one_pow, mul_one, neg_one_mul] at h
@@ -116,18 +120,19 @@ theorem det_sub_one_eq_zero_of_mem_specialOrthogonalGroup
 /-- **Rotations in odd dimension have a fixed vector.** Let `K` be a field in which `2 ≠ 0`, and
 let `A` be an orthogonal matrix of determinant `1` (`A ∈ Matrix.specialOrthogonalGroup n K`) of
 odd size. Then there is a nonzero vector `v` with `A *ᵥ v = v`. -/
-theorem exists_mulVec_eq_self_of_mem_specialOrthogonalGroup
+theorem exists_ne_zero_mulVec_eq_self_of_mem_specialOrthogonalGroup_of_odd_card
     (hA : A ∈ specialOrthogonalGroup n K) (hn : Odd (Fintype.card n)) :
     ∃ v ≠ 0, A *ᵥ v = v := by
   obtain ⟨v, hv, hAv⟩ :=
-    exists_mulVec_eq_zero_iff.mpr (det_sub_one_eq_zero_of_mem_specialOrthogonalGroup hA hn)
+    exists_mulVec_eq_zero_iff.mpr
+      (det_sub_one_eq_zero_of_mem_specialOrthogonalGroup_of_odd_card hA hn)
   exact ⟨v, hv, by rwa [sub_mulVec, one_mulVec, sub_eq_zero] at hAv⟩
 
 /-- Let `K` be a field in which `2 ≠ 0`, and let `A` be an orthogonal matrix of determinant `-1`
 (`A ∈ Matrix.orthogonalGroup n K` and `det A = -1`), of any size. Then there is a nonzero vector
 `v` with `A *ᵥ v = -v`. -/
-theorem exists_mulVec_eq_neg_self_of_det_eq_neg_one (hA : A ∈ orthogonalGroup n K)
-    (hdet : A.det = -1) : ∃ v ≠ 0, A *ᵥ v = -v := by
+theorem exists_ne_zero_mulVec_eq_neg_self_of_mem_orthogonalGroup_of_det_eq_neg_one
+    (hA : A ∈ orthogonalGroup n K) (hdet : A.det = -1) : ∃ v ≠ 0, A *ᵥ v = -v := by
   have h := det_add_one_of_transpose_mul_self_eq_one ((mem_orthogonalGroup_iff' n K).mp hA)
   rw [hdet, neg_one_mul] at h
   obtain ⟨v, hv, hAv⟩ := exists_mulVec_eq_zero_iff.mpr (eq_zero_of_eq_neg h)
@@ -136,8 +141,9 @@ theorem exists_mulVec_eq_neg_self_of_det_eq_neg_one (hA : A ∈ orthogonalGroup 
 /-- Let `K` be a field in which `2 ≠ 0`, and let `A` be an orthogonal matrix of determinant `-1`
 (`A ∈ Matrix.orthogonalGroup n K` and `det A = -1`) of even size. Then there is a nonzero vector
 `v` with `A *ᵥ v = v`. -/
-theorem exists_mulVec_eq_self_of_det_eq_neg_one (hA : A ∈ orthogonalGroup n K)
-    (hdet : A.det = -1) (hn : Even (Fintype.card n)) : ∃ v ≠ 0, A *ᵥ v = v := by
+theorem exists_ne_zero_mulVec_eq_self_of_mem_orthogonalGroup_of_det_eq_neg_one_of_even_card
+    (hA : A ∈ orthogonalGroup n K) (hdet : A.det = -1) (hn : Even (Fintype.card n)) :
+    ∃ v ≠ 0, A *ᵥ v = v := by
   have h := det_sub_one_of_transpose_mul_self_eq_one ((mem_orthogonalGroup_iff' n K).mp hA)
   rw [hdet, hn.neg_one_pow, one_mul, neg_one_mul] at h
   obtain ⟨v, hv, hAv⟩ := exists_mulVec_eq_zero_iff.mpr (eq_zero_of_eq_neg h)
@@ -148,10 +154,11 @@ end Field
 /-- **Rotations in odd dimension fix a unit vector.** Let `A` be a real orthogonal matrix of
 determinant `1` (`A ∈ Matrix.specialOrthogonalGroup n ℝ`) of odd size. Then there is a vector `v`
 with `v ⬝ᵥ v = 1` and `A *ᵥ v = v`. -/
-theorem exists_dotProduct_self_eq_one_and_mulVec_eq_self_of_mem_specialOrthogonalGroup
+theorem exists_dotProduct_self_eq_one_and_mulVec_eq_self_of_mem_specialOrthogonalGroup_of_odd_card
     {A : Matrix n n ℝ} (hA : A ∈ specialOrthogonalGroup n ℝ) (hn : Odd (Fintype.card n)) :
     ∃ v : n → ℝ, v ⬝ᵥ v = 1 ∧ A *ᵥ v = v := by
-  obtain ⟨v, hv, hAv⟩ := exists_mulVec_eq_self_of_mem_specialOrthogonalGroup hA hn
+  obtain ⟨v, hv, hAv⟩ :=
+    exists_ne_zero_mulVec_eq_self_of_mem_specialOrthogonalGroup_of_odd_card hA hn
   have hpos : 0 < v ⬝ᵥ v :=
     lt_of_le_of_ne (Finset.sum_nonneg fun i _ => mul_self_nonneg (v i))
       (Ne.symm (dotProduct_self_eq_zero.not.mpr hv))
@@ -207,8 +214,9 @@ private theorem det_sub_smul_one {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- **Rotations in odd dimension have eigenvalue `1`.** Let `f` be a linear isometry of a
 finite-dimensional real inner product space `E` of odd dimension, with `det f = 1`. Then `1` is an
 eigenvalue of `f`. -/
-theorem hasEigenvalue_one_of_det_eq_one (f : E →ₗᵢ[ℝ] E) (hn : Odd (finrank ℝ E))
-    (hf : LinearMap.det f.toLinearMap = 1) : Module.End.HasEigenvalue f.toLinearMap 1 := by
+theorem real_hasEigenvalue_one_of_det_eq_one_of_odd_finrank (f : E →ₗᵢ[ℝ] E)
+    (hn : Odd (finrank ℝ E)) (hf : LinearMap.det f.toLinearMap = 1) :
+    Module.End.HasEigenvalue f.toLinearMap 1 := by
   set b := stdOrthonormalBasis ℝ E
   set M := LinearMap.toMatrix b.toBasis b.toBasis f.toLinearMap
   refine hasEigenvalue_of_det_eq_zero _ 1 ?_
@@ -217,14 +225,16 @@ theorem hasEigenvalue_one_of_det_eq_one (f : E →ₗᵢ[ℝ] E) (hn : Odd (finr
       ⟨(Matrix.mem_orthogonalGroup_iff' _ ℝ).mpr (toMatrix_transpose_mul_self b f), by
         rw [LinearMap.det_toMatrix, hf]⟩
   rw [det_sub_smul_one b, one_smul]
-  exact Matrix.det_sub_one_eq_zero_of_mem_specialOrthogonalGroup hM (by simpa using hn)
+  exact Matrix.det_sub_one_eq_zero_of_mem_specialOrthogonalGroup_of_odd_card hM (by simpa using hn)
 
 /-- **Rotations in odd dimension fix a unit vector.** Let `f` be a linear isometry of a
 finite-dimensional real inner product space `E` of odd dimension, with `det f = 1`. Then there is
 a vector `v` with `‖v‖ = 1` and `f v = v`. -/
-theorem exists_norm_eq_one_and_apply_eq_self_of_det_eq_one (f : E →ₗᵢ[ℝ] E) (hn : Odd (finrank ℝ E))
-    (hf : LinearMap.det f.toLinearMap = 1) : ∃ v : E, ‖v‖ = 1 ∧ f v = v := by
-  obtain ⟨v, hv⟩ := (hasEigenvalue_one_of_det_eq_one f hn hf).exists_hasEigenvector
+theorem real_exists_norm_eq_one_and_apply_eq_self_of_det_eq_one_of_odd_finrank (f : E →ₗᵢ[ℝ] E)
+    (hn : Odd (finrank ℝ E)) (hf : LinearMap.det f.toLinearMap = 1) :
+    ∃ v : E, ‖v‖ = 1 ∧ f v = v := by
+  obtain ⟨v, hv⟩ :=
+    (real_hasEigenvalue_one_of_det_eq_one_of_odd_finrank f hn hf).exists_hasEigenvector
   have hv0 : v ≠ 0 := hv.2
   have hfv : f v = v := by simpa using Module.End.mem_eigenspace_iff.mp hv.1
   refine ⟨‖v‖⁻¹ • v, ?_, by rw [map_smul, hfv]⟩
@@ -232,7 +242,7 @@ theorem exists_norm_eq_one_and_apply_eq_self_of_det_eq_one (f : E →ₗᵢ[ℝ]
 
 /-- Let `f` be a linear isometry of a finite-dimensional real inner product space `E` with
 `det f = -1`. Then `-1` is an eigenvalue of `f`. -/
-theorem hasEigenvalue_neg_one_of_det_eq_neg_one (f : E →ₗᵢ[ℝ] E)
+theorem real_hasEigenvalue_neg_one_of_det_eq_neg_one (f : E →ₗᵢ[ℝ] E)
     (hf : LinearMap.det f.toLinearMap = -1) : Module.End.HasEigenvalue f.toLinearMap (-1) := by
   set b := stdOrthonormalBasis ℝ E
   set M := LinearMap.toMatrix b.toBasis b.toBasis f.toLinearMap
@@ -245,8 +255,9 @@ theorem hasEigenvalue_neg_one_of_det_eq_neg_one (f : E →ₗᵢ[ℝ] E)
 
 /-- Let `f` be a linear isometry of a finite-dimensional real inner product space `E` of even
 dimension, with `det f = -1`. Then `1` is an eigenvalue of `f`. -/
-theorem hasEigenvalue_one_of_det_eq_neg_one (f : E →ₗᵢ[ℝ] E) (hn : Even (finrank ℝ E))
-    (hf : LinearMap.det f.toLinearMap = -1) : Module.End.HasEigenvalue f.toLinearMap 1 := by
+theorem real_hasEigenvalue_one_of_det_eq_neg_one_of_even_finrank (f : E →ₗᵢ[ℝ] E)
+    (hn : Even (finrank ℝ E)) (hf : LinearMap.det f.toLinearMap = -1) :
+    Module.End.HasEigenvalue f.toLinearMap 1 := by
   set b := stdOrthonormalBasis ℝ E
   set M := LinearMap.toMatrix b.toBasis b.toBasis f.toLinearMap
   have hM := Matrix.det_sub_one_of_transpose_mul_self_eq_one (toMatrix_transpose_mul_self b f)
