@@ -20,7 +20,14 @@ covering sets of size `k`. Are there infinitely many `n` such that the divisors 
 
 module
 
+public import Batteries.Util.ProofWanted
+public import Mathlib.NumberTheory.Divisors
+public import MathlibExt.NumberTheory.CoveringSystem
 public import MathlibExt.NumberTheory.CoveringSystem.IrreducibleDivisorSet
+
+@[expose] public section
+
+namespace MathlibExt.NumberTheory.DivisorIrreducibleCoveringSetErdosProblem1189Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1189, https://www.erdosproblems.com/1189 (status
@@ -31,3 +38,5 @@ classes `(a n, n)` form an `Int.IsCoveringSystem` (MathlibExt). The divisors `> 
 `n.divisors.erase 1`. Only the last question is stated; the other three ask for counts and
 estimates with no conjectured value. formal-conjectures has no statement of this problem.
 -/
+
+end MathlibExt.NumberTheory.DivisorIrreducibleCoveringSetErdosProblem1189Wanted

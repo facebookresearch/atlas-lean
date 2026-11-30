@@ -18,6 +18,7 @@ import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import MathlibExt.NumberTheory.ErdosGrahamCovering
+import MathlibExt.NumberTheory.KleinCoveringSystems
 
 /-!
 # Divisors forming an irreducible covering set
@@ -37,15 +38,18 @@ Their full reciprocal sum is exactly one, so none of the pure moduli can be omit
 
 ## References
 
-* Zhi-Wei Sun, *On covering numbers*, INTEGERS 7(2) (2007), Article A33, Theorem 1.4(i) and
-  Corollary 1.3 (p. 5), <http://maths.nju.edu.cn/~zwsun/84n.pdf>. The book version is in
+* Zhi-Wei Sun, *On covering numbers*, INTEGERS 7(2) (2007), Article A33, Theorem 1.4(i) (p. 4)
+  and Corollary 1.3 (p. 5), <http://maths.nju.edu.cn/~zwsun/84n.pdf>. The book version is in
   *Combinatorial Number Theory*, de Gruyter (2007), pp. 443–453,
   <https://doi.org/10.1515/9783110925098.443>.
 * Sun's proof of Corollary 1.3 uses the lower bound on the size of a minimal cover conjectured by
   Štefan Znám and proved by R. J. Simpson, *Regular coverings of the integers by arithmetic
-  progressions*, Acta Arithmetica 45 (1985), pp. 145–152, Theorem 1. The argument here instead uses
-  `MathlibExt.NumberTheory.ErdosGrahamCoveringWanted.one_le_sum_inv_moduli`, the reciprocal-moduli
-  bound formalized in `MathlibExt.NumberTheory.ErdosGrahamCovering`.
+  progressions*, Acta Arithmetica 45 (1985), pp. 145–152, Corollary 2 to Theorem 2 (p. 151).
+  The argument here instead uses the reciprocal-moduli bound
+  `MathlibExt.NumberTheory.ErdosGrahamCoveringWanted.one_le_sum_inv_moduli` from
+  `MathlibExt.NumberTheory.ErdosGrahamCovering`.
+* The integer Chinese remainder step uses `MetaMathlibExt.exists_lift_modEq` from
+  `MathlibExt.NumberTheory.KleinCoveringSystems`.
 * An earlier formalization using the same witness family and a fibre obstruction is
   `Erdos1189.infinite_irreducible_divisor_sets` in
   <https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/latest/ErdosProblems/Erdos1189/SunDivisors.lean>.
@@ -112,18 +116,6 @@ private theorem mem_divisors_erase_one_iff {p d : ℕ} (hp : p.Prime) :
         apply (Nat.mem_divisors_prime_pow Nat.prime_two _).mpr
         exact ⟨j, by have := j.isLt; omega, rfl⟩, p, by simp, rfl⟩
 
--- A representative of the CRT solution, with the input residues allowed to be negative.
-private theorem exists_int_modEq_pair {m n : ℕ} (h : m.Coprime n) (hm : 0 < m) (hn : 0 < n)
-    (x y : ℤ) : ∃ z : ℤ, z ≡ x [ZMOD m] ∧ z ≡ y [ZMOD n] := by
-  have : NeZero (m * n) := ⟨(Nat.mul_pos hm hn).ne'⟩
-  let e := ZMod.chineseRemainder h
-  obtain ⟨u, hu⟩ := ZMod.natCast_zmod_surjective (e.symm (x, y))
-  have hxy := congrArg e hu
-  rw [RingEquiv.apply_symm_apply, map_natCast] at hxy
-  exact ⟨u, (ZMod.intCast_eq_intCast_iff _ _ _).mp (by
-    simpa using congrArg Prod.fst hxy), (ZMod.intCast_eq_intCast_iff _ _ _).mp (by
-    simpa using congrArg Prod.snd hxy)⟩
-
 private theorem pure_class_or_dvd (k : ℕ) (z : ℤ) :
     (∃ i : Fin k, z ≡ (2 : ℤ) ^ (i : ℕ) [ZMOD (pureModulus i : ℤ)]) ∨ (2 : ℤ) ^ k ∣ z := by
   induction k with
@@ -157,7 +149,7 @@ private theorem divisor_set_covers {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
         (Nat.eq_of_mul_eq_mul_right hp.pos h)))
   have hchoose (j : Fin p) : ∃ b : ℤ, b ≡ 0 [ZMOD ((2 ^ (j : ℕ) : ℕ) : ℤ)] ∧
       b ≡ (j : ℕ) [ZMOD (p : ℤ)] :=
-    exists_int_modEq_pair (hcop.pow_left _) (by positivity) hp.pos _ _
+    MetaMathlibExt.exists_lift_modEq 0 (j : ℕ) (2 ^ (j : ℕ)) p (hcop.pow_left _)
   choose b hb₀ hbp using hchoose
   let v : Fin (p - 1) ⊕ Fin p → ℤ := Sum.elim (fun i => 2 ^ (i : ℕ)) b
   have : Nonempty (Fin (p - 1) ⊕ Fin p) := ⟨.inr ⟨0, hp.pos⟩⟩
@@ -262,13 +254,12 @@ private theorem eq_of_covering_subset {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {
     simp [s] at this
   obtain ⟨x, hx⟩ := hmiss
   have hcop := ((Nat.coprime_primes Nat.prime_two hp).2 hp2.symm).pow_left k
-  have hk : 0 < (2 : ℕ) ^ k := by positivity
   have hpureDvd (i : Fin k) : pureModulus i ∣ 2 ^ k := pow_dvd_pow 2 i.isLt
   have hpdvd (j : Fin p) : p ∣ mixedModulus p j := dvd_mul_left _ _
   let f : Fin p → ZMod p := fun j => (a (mixedModulus p j) : ZMod p)
   -- Over the missed dyadic class, every residue modulo p must occur among the mixed moduli.
   have hsurj (y : ℤ) : ∃ j : Fin p, mixedModulus p j ∈ T ∧ f j = (y : ZMod p) := by
-    obtain ⟨z, hzx, hzy⟩ := exists_int_modEq_pair hcop hk hp.pos x y
+    obtain ⟨z, hzx, hzy⟩ := MetaMathlibExt.exists_lift_modEq x y (2 ^ k) p hcop
     obtain ⟨d, hd, hz⟩ := hcover z
     rcases (mem_divisors_erase_one_iff hp).mp (hsub hd) with ⟨i, rfl⟩ | ⟨j, rfl⟩
     · exact (hx i hd ((hzx.of_dvd (by exact_mod_cast hpureDvd i)).symm.trans hz)).elim
@@ -288,7 +279,7 @@ private theorem eq_of_covering_subset {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {
   let r := a (mixedModulus p j₀)
   -- In the residue of the largest mixed modulus modulo p, no other mixed modulus can help.
   have hs := completedModulus_necessary k (insert none s) (residues r) (fun z => by
-    obtain ⟨w, hwz, hwr⟩ := exists_int_modEq_pair hcop hk hp.pos z r
+    obtain ⟨w, hwz, hwr⟩ := MetaMathlibExt.exists_lift_modEq z r (2 ^ k) p hcop
     obtain ⟨d, hd, hw⟩ := hcover w
     rcases (mem_divisors_erase_one_iff hp).mp (hsub hd) with ⟨i, rfl⟩ | ⟨j, rfl⟩
     · exact ⟨some i, Finset.mem_insert_of_mem (Finset.mem_image_of_mem _
