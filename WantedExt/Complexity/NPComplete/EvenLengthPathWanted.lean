@@ -64,7 +64,10 @@ reduction from every language in `NP`
 -/
 
 /-- An instance: vertex count `n` (vertices `Fin n`), the arc list (an entry `(u, v)` is the arc
-`u → v`), and the vertices `s` and `t`. -/
+`u → v`), and the vertices `s` and `t`. The raw type is any such tuple: the arc list may repeat
+an entry, list a loop `(u, u)` or an endpoint `≥ n`, and `s` and `t` are natural numbers that
+need not be below `n`; `WellFormed` asks for distinct entries, no loop, endpoints below `n`, and
+`s, t < n`. -/
 abbrev EvenLengthPathInstance := ℕ × List (ℕ × ℕ) × ℕ × ℕ
 
 /-- The directed graph of the instance on `Fin n`: `u → v` is an arc when `(u, v)` is listed. -/
