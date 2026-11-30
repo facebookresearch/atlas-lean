@@ -17,8 +17,9 @@ A generic abstract interpreter for the small-step semantics of IMP, with its sou
 
 * **Value domains.** A non-relational value domain `ValueDomain V` is a complete lattice `V`
   with a Galois connection to sets of natural numbers (the IMP values), a concretization of `⊥`
-  that is empty, and monotone sound abstract operations for the constants, `+`, `-` and `*` of
-  `Cslib.IMP.AExp`.
+  that is empty, a sound abstract constant for every `n`, meaning `n ∈ gamma (const n)`, and
+  three sound binary operations for `+`, `-` and `*` of `Cslib.IMP.AExp`, each monotone in both
+  abstract arguments.
 * **Stores and configurations.** Abstract stores `AbsState V` give an abstract value to every
   variable, and abstract configurations `AbsConfig V` give an abstract store to every command.
   Each comes with its Galois connection: `ValueDomain.gc_state` with sets of states and
@@ -35,17 +36,17 @@ A generic abstract interpreter for the small-step semantics of IMP, with its sou
   reachable configuration.
 
 **Strictness.** A command whose abstract store is `⊥` contributes no successors. Together with
-`gamma ⊥ = ∅` this is sound, since no concrete configuration sits at such a command, and it
-keeps commands that no run reaches from polluting the result.
+`gamma ⊥ = ∅` this is sound, since no concrete configuration sits at such a command. The
+transformer therefore ignores sources already assigned `⊥`; it does not by itself eliminate
+every concretely unreachable command.
 
 **What this is not.**
 * The least fixed point here is the lattice-theoretic one. No iteration strategy and no
   termination is claimed.
-* The work-list algorithm of `CSLibExt.Languages.StaticAnalysis.WorkList`, which computes least
-  solutions over finitely many nodes, is neither used nor restated.
-* Program points are IMP commands reached by small steps, not nodes of a control-flow graph.
-  Monotone frameworks over control-flow graphs and Kildall's maximal-fixed-point solution are
-  not covered.
+* The work-list algorithm of `CSLibExt.Languages.StaticAnalysis.WorkList` is not used.
+* Program points are residual IMP command terms, not only reachable ones and not nodes of a
+  control-flow graph. Monotone frameworks over control-flow graphs and Kildall's
+  maximal-fixed-point solution are not covered.
 
 **Not formalized:** widening and narrowing, effective iteration, a denotational or big-step
 bridge for the analysis, filtering by branch conditions, relational domains, and optimality and
@@ -70,10 +71,11 @@ namespace Cslib.IMP.Abstract
 
 /-- A non-relational value domain for IMP values: a complete lattice `V` of abstract values with
 a Galois connection `alpha`/`gamma` to sets of natural numbers, whose bottom element concretizes
-to the empty set, together with an abstract constant for each natural number and abstract
-addition, truncated subtraction and multiplication. Each operation is monotone in both arguments
-and sound: applied to abstract values containing `m` and `n`, it gives an abstract value
-containing the result of the concrete operation on `m` and `n`. -/
+to the empty set, together with a sound abstract constant for every `n`, meaning
+`n ∈ gamma (const n)`, and three sound binary operations (addition, truncated subtraction and
+multiplication), each monotone in both abstract arguments. A binary operation is sound when,
+applied to abstract values containing `m` and `n`, it gives an abstract value containing the
+result of the concrete operation on `m` and `n`. -/
 structure ValueDomain (V : Type*) [CompleteLattice V] where
   /-- Abstraction of a set of natural numbers. -/
   alpha : Set Nat → V
@@ -227,7 +229,7 @@ inductive AbsStep {V : Type*} [CompleteLattice V] (D : ValueDomain V) :
       AbsStep D (.assign x a, s) (.skip, Function.update s x (D.aeval a s))
   /-- A sequence whose first command is `skip` steps to its second command. -/
   | seqSkip (c : Cmd) (s : AbsState V) : AbsStep D (.seq .skip c, s) (c, s)
-  /-- A sequence steps in its first command. -/
+  /-- A step of the first command lifts to the sequence. -/
   | seqStep {c₁ c₁' c₂ : Cmd} {s s' : AbsState V} :
       AbsStep D (c₁, s) (c₁', s') → AbsStep D (.seq c₁ c₂, s) (.seq c₁' c₂, s')
   /-- A conditional steps to its first branch. -/
@@ -238,9 +240,9 @@ inductive AbsStep {V : Type*} [CompleteLattice V] (D : ValueDomain V) :
   | whileStep (b : BExp) (c : Cmd) (s : AbsState V) :
       AbsStep D (.while b c, s) (.ite b (.seq c (.while b c)) .skip, s)
 
-/-- Abstract steps are monotone in the abstract store: if an abstract step leaves a store below
-`t`, then the same command steps from `t` to the same target command, with a target store above
-the original one. -/
+/-- Abstract steps are monotone in the abstract store: if an abstract step starts in a store
+below `t`, then the same command steps from `t` to the same target command, with a target store
+above the original one. -/
 theorem AbsStep.exists_of_le {V : Type*} [CompleteLattice V] {D : ValueDomain V}
     {p q : Cmd × AbsState V} (h : AbsStep D p q) :
     ∀ t : AbsState V, p.2 ≤ t → ∃ t', AbsStep D (p.1, t) (q.1, t') ∧ q.2 ≤ t' := by

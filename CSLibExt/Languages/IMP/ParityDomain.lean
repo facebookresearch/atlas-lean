@@ -48,14 +48,15 @@ are nonempty. -/
 def paritySub (a b : Set Bool) : Set Bool :=
   Set.image2 (· ^^ ·) a b ∪ Set.image2 (fun _ _ => false) a b
 
-/-- The parity of a sum is the exclusive or of the parities of its summands. -/
+/-- If `Nat.bodd m ∈ a` and `Nat.bodd n ∈ b`, then the parity of `m + n` lies in
+`Set.image2 (· ^^ ·) a b`. -/
 theorem bodd_add_mem_image2 {a b : Set Bool} {m n : Nat} (hm : Nat.bodd m ∈ a)
     (hn : Nat.bodd n ∈ b) : Nat.bodd (m + n) ∈ Set.image2 (· ^^ ·) a b := by
   rw [Nat.bodd_add]
   exact Set.mem_image2_of_mem hm hn
 
-/-- The parity of a truncated difference lies in the abstract subtraction of the parities of its
-arguments. -/
+/-- If `Nat.bodd m ∈ a` and `Nat.bodd n ∈ b`, then the parity of the truncated difference
+`m - n` lies in `paritySub a b`. -/
 theorem bodd_sub_mem_paritySub {a b : Set Bool} {m n : Nat} (hm : Nat.bodd m ∈ a)
     (hn : Nat.bodd n ∈ b) : Nat.bodd (m - n) ∈ paritySub a b := by
   rw [paritySub]
@@ -72,7 +73,8 @@ theorem bodd_sub_mem_paritySub {a b : Set Bool} {m n : Nat} (hm : Nat.bodd m ∈
     rw [Nat.sub_eq_zero_of_le h.le]
     exact ⟨Nat.bodd m, hm, Nat.bodd n, hn, rfl⟩
 
-/-- The parity of a product is the conjunction of the parities of its factors. -/
+/-- If `Nat.bodd m ∈ a` and `Nat.bodd n ∈ b`, then the parity of `m * n` lies in
+`Set.image2 (· && ·) a b`. -/
 theorem bodd_mul_mem_image2 {a b : Set Bool} {m n : Nat} (hm : Nat.bodd m ∈ a)
     (hn : Nat.bodd n ∈ b) : Nat.bodd (m * n) ∈ Set.image2 (· && ·) a b := by
   rw [Nat.bodd_mul]
