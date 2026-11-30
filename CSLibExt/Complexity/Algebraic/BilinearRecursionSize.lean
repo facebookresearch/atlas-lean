@@ -11,17 +11,55 @@ module
 public import CSLibExt.Complexity.Algebraic.BilinearRecursion
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import CSLibExt.Complexity.Algebraic.RectangularCircuitExponent
-public import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBounds
+import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBounds
 
 /-!
 # Gate counts for recursive bilinear matrix-multiplication circuits
 
-Exact sizes of the block encoder and decoder, the one-step size recurrence
-for `recursiveCircuit`, its closed form, and an upper-bound invariant. The
-charged primitive is the gate (`add`/`mul` nodes); constants and input
-references are free, and a linear combination is charged per
-(output, source) pair even at zero coefficients, so the counts are exact
-for the construction as written.
+Fix a field $F$, a block side $q$ and a list of $t$ rank-one trilinear terms on $q \times q$
+matrix coordinates, and write $C(k)$ for the number of gates of `recursiveCircuit` at level $k$,
+the circuit for two $q^k \times q^k$ matrices. The charged primitive is the gate (`add`/`mul`
+nodes); constants and input references are free, and a linear combination is charged two gates
+per (output, source) pair even at zero coefficients, so the counts are exact for this
+construction. The counts do not need the list to decompose the matrix multiplication tensor.
+
+* `blockEncoder_size`, `blockDecoder_size`: the block encoder at level $k$ has $4 t q^{2(k+1)}$
+  gates and the block decoder $2 t q^{2(k+1)}$.
+* `recursiveCircuit_size_zero`, `recursiveCircuit_size_succ`: $C(0) = 1$ and
+  $C(k+1) = t\,C(k) + 6 t q^{2(k+1)}$.
+* `recursiveCircuit_size_closed`: the division-free identity
+  $(t - q^2)\,C(k) + 6 t q^2 q^{2k} = (t - q^2 + 6 t q^2)\,t^k$ over $\mathbb{Z}$, which
+  determines $C(k)$ only when $t \ne q^2$; `recursiveCircuit_size_of_length_eq` gives
+  $C(k) = (1 + 6 t k)\,t^k$ when $t = q^2$.
+* `recursiveCircuit_size_le`, `recursiveCircuit_size_le_rpow`: for $t \le r$ and $q^2 < r$,
+  $C(k) + 6 r q^2 q^{2k} \le (1 + 6 r q^2)\,r^k$, and if also $q \ge 2$ then
+  $C(k) \le (1 + 6 r q^2)\,(q^k)^{\log_q r}$.
+* `IsMatrixMultiplication.exists_size_le_of_le`: for $n \le N$, a circuit over $F$ that computes
+  the product of two $N \times N$ matrices yields one that computes the product of two
+  $n \times n$ matrices with no more gates, by zero padding.
+* `exists_circuit_size_le_rpow_of_rank`: if $q \ge 2$, $q^2 < r$ and the $q \times q$ matrix
+  multiplication tensor over $F$ has trilinear rank at most $r$, then for every $n \ge 1$ some
+  circuit computing the product of two $n \times n$ matrices has at most
+  $r (1 + 6 r q^2)\, n^{\log_q r}$ gates.
+* `exists_strassen_recursiveCircuit`: over every field, one list of at most seven terms for
+  $q = 2$ gives, at every level $k$, a circuit computing the product of two $2^k \times 2^k$
+  matrices with $C(k) + 168 \cdot 4^k \le 169 \cdot 7^k$.
+* `squareMatrixMultiplicationCircuitExponent_le_logb`: under the rank hypothesis above, the square
+  matrix multiplication circuit exponent of every field $F$ is at most $\log_q r$;
+  `matrixMultiplicationExponent_le_logb`: for every infinite field $F$, so is the tensor-rank
+  exponent $\omega(F)$.
+
+The seven-product construction is from [S1969]. Passing from a rank bound to an exponent bound
+through this recursion is in [B2013] (the recursion in the proof of Theorem 5.2, and Theorem 5.9
+with $k = m = n = q$). The explicit gate constants are those of the dense encoder and decoder
+here, not counts taken from these sources.
+
+## References
+
+* [S1969] V. Strassen, *Gaussian elimination is not optimal*, Numer. Math. 13 (1969), 354–356,
+  doi:10.1007/BF02165411.
+* [B2013] M. Bläser, *Fast matrix multiplication*, Theory of Computing Graduate Surveys 5 (2013),
+  doi:10.4086/toc.gs.2013.005.
 -/
 
 set_option autoImplicit false
@@ -32,8 +70,11 @@ namespace Cslib.Complexity.Algebraic
 
 @[expose] public section
 
-/-- **Size of the block encoder.** One linear combination over all terms and both
-input blocks, charged per (output, source) pair. -/
+/-- **Size of the block encoder.** For every field $F$, natural numbers $q$ and $k$, and list of
+$t$ rank-one trilinear terms on $q \times q$ matrix coordinates, the block encoder at level $k$
+has exactly $4 t q^{2(k+1)}$ gates. It forms a separate linear combination of $q^2$ input entries
+for each term, each of the two input matrices and each of the $q^{2k}$ entries of a
+$q^k \times q^k$ block, charged two gates per (output, source) pair. -/
 theorem blockEncoder_size {F : Type u} [Field F] {q : ℕ}
     (terms : List (MatrixMultiplicationExponent.RankOneTrilinearTerm F
       (MatrixMultiplicationExponent.MatrixCoordinate q q)
@@ -48,8 +89,10 @@ theorem blockEncoder_size {F : Type u} [Field F] {q : ℕ}
   rw [hpow]
   ring
 
-/-- **Size of the block decoder.** One linear combination reassembling every output
-block from the per-term results. -/
+/-- **Size of the block decoder.** For every field $F$, natural numbers $q$ and $k$, and list of
+$t$ rank-one trilinear terms on $q \times q$ matrix coordinates, the block decoder at level $k$
+has exactly $2 t q^{2(k+1)}$ gates. Each of the $q^{2(k+1)}$ output entries is a separate linear
+combination of the $t$ per-term results, charged two gates per (output, source) pair. -/
 theorem blockDecoder_size {F : Type u} [Field F] {q : ℕ}
     (terms : List (MatrixMultiplicationExponent.RankOneTrilinearTerm F
       (MatrixMultiplicationExponent.MatrixCoordinate q q)
@@ -63,8 +106,9 @@ theorem blockDecoder_size {F : Type u} [Field F] {q : ℕ}
   rw [hpow]
   ring
 
-/-- **Base case of the size recurrence.** The level-zero circuit is the one-gate
-outer-product circuit. -/
+/-- **Base case of the size recurrence.** For every field $F$, natural number $q$ and list of
+rank-one trilinear terms on $q \times q$ matrix coordinates, the recursive circuit at level $0$,
+for $1 \times 1$ matrices, has exactly one gate. -/
 @[simp] theorem recursiveCircuit_size_zero {F : Type u} [Field F] {q : ℕ}
     (terms : List (MatrixMultiplicationExponent.RankOneTrilinearTerm F
       (MatrixMultiplicationExponent.MatrixCoordinate q q)
@@ -73,8 +117,11 @@ outer-product circuit. -/
     (recursiveCircuit terms 0).size = 1 := by
   simp only [recursiveCircuit, outerMatrixCircuit_size, mul_one]
 
-/-- **One-step size recurrence.** Each level adds one recursive copy per term plus
-the encoder and decoder sizes. -/
+/-- **One-step size recurrence.** For every field $F$, natural numbers $q$ and $k$, and list of
+$t$ rank-one trilinear terms on $q \times q$ matrix coordinates, the recursive circuit sizes
+satisfy $C(k+1) = t\,C(k) + 6 t q^{2(k+1)}$: one level-$k$ copy per term, plus the encoder's
+$4 t q^{2(k+1)}$ and the decoder's $2 t q^{2(k+1)}$ gates. The list need not decompose the matrix
+multiplication tensor. -/
 theorem recursiveCircuit_size_succ {F : Type u} [Field F] {q : ℕ}
     (terms : List (MatrixMultiplicationExponent.RankOneTrilinearTerm F
       (MatrixMultiplicationExponent.MatrixCoordinate q q)
@@ -87,8 +134,14 @@ theorem recursiveCircuit_size_succ {F : Type u} [Field F] {q : ℕ}
     blockEncoder_size, blockDecoder_size]
   ring
 
-/-- **Closed form of the size recurrence.** Multiplying the recurrence solution
-through by `terms.length - q ^ 2` clears the division. -/
+/-- **Division-free identity for the size.** For every field $F$, natural numbers $q$ and $k$,
+and list of $t$ rank-one trilinear terms on $q \times q$ matrix coordinates, the recursive circuit
+size $C(k)$ satisfies, over $\mathbb{Z}$,
+$(t - q^2)\,C(k) + 6 t q^2 q^{2k} = (t - q^2 + 6 t q^2)\,t^k$.
+
+The identity determines $C(k)$ only when $t \ne q^2$. When $t = q^2$ both sides equal
+$6 t q^2 q^{2k}$ and the identity says nothing about $C(k)$; that case is
+`recursiveCircuit_size_of_length_eq`. -/
 theorem recursiveCircuit_size_closed {F : Type u} [Field F] {q : ℕ}
     (terms : List (MatrixMultiplicationExponent.RankOneTrilinearTerm F
       (MatrixMultiplicationExponent.MatrixCoordinate q q)
@@ -111,9 +164,28 @@ theorem recursiveCircuit_size_closed {F : Type u} [Field F] {q : ℕ}
     rw [hrecZ, hpow, pow_succ]
     linear_combination (terms.length : ℤ) * ih
 
-/-- **Upper-bound invariant for the size.** With at most `r` terms per level and
-`q ^ 2 < r`, the size plus the scaled geometric term stays below the pure
-exponential. -/
+/-- **Size when the term count is $q^2$.** For every field $F$, natural numbers $q$ and $k$, and
+list of $t$ rank-one trilinear terms on $q \times q$ matrix coordinates with $t = q^2$, the
+recursive circuit at level $k$ has exactly $(1 + 6 t k)\,t^k$ gates. -/
+theorem recursiveCircuit_size_of_length_eq {F : Type u} [Field F] {q : ℕ}
+    (terms : List (MatrixMultiplicationExponent.RankOneTrilinearTerm F
+      (MatrixMultiplicationExponent.MatrixCoordinate q q)
+      (MatrixMultiplicationExponent.MatrixCoordinate q q)
+      (MatrixMultiplicationExponent.MatrixCoordinate q q)))
+    (hlen : terms.length = q ^ 2) (k : ℕ) :
+    (recursiveCircuit terms k).size = (1 + 6 * terms.length * k) * terms.length ^ k := by
+  induction k with
+  | zero => simp [recursiveCircuit_size_zero]
+  | succ k ih =>
+    have hpow : q ^ (2 * (k + 1)) = terms.length ^ (k + 1) := by
+      rw [hlen, ← pow_mul]
+    rw [recursiveCircuit_size_succ, ih, hpow]
+    ring
+
+/-- **Upper-bound invariant for the size.** For every field $F$ and natural numbers $q$, $r$, $k$
+with $q^2 < r$, and every list of at most $r$ rank-one trilinear terms on $q \times q$ matrix
+coordinates, the recursive circuit size satisfies
+$C(k) + 6 r q^2 q^{2k} \le (1 + 6 r q^2)\,r^k$. -/
 theorem recursiveCircuit_size_le {F : Type u} [Field F] {q : ℕ}
     (terms : List (MatrixMultiplicationExponent.RankOneTrilinearTerm F
       (MatrixMultiplicationExponent.MatrixCoordinate q q)
@@ -139,8 +211,10 @@ theorem recursiveCircuit_size_le {F : Type u} [Field F] {q : ℕ}
     nlinarith [mul_le_mul_right ih r, mul_le_mul_right hlen ((recursiveCircuit terms k).size),
       mul_le_mul_right hLr2 (6 * q ^ (2 * k) * q ^ 2)]
 
-/-- **Zero-padding embedding.** Inputs of `n`-by-`n` matrices are embedded into the
-input positions of `N`-by-`N` matrices, padding with zeros outside the range. -/
+/-- **Zero extension of the inputs.** Feeds the input positions of two `N`-by-`N` matrices from
+the inputs of two `n`-by-`n` matrices: entry `(i, j)` with `i, j < n` reads input `(i, j)`, and
+every other entry is the constant `0`. For `n ≤ N` this is zero extension; for `n > N` it
+truncates to the top-left `N`-by-`N` block. -/
 private def padEmbed (F : Type u) [Field F] {n N : ℕ} :
     ArithmeticCircuit F ((Fin n × Fin n) ⊕ (Fin n × Fin n))
       ((Fin N × Fin N) ⊕ (Fin N × Fin N)) where
@@ -156,17 +230,19 @@ private def padEmbed (F : Type u) [Field F] {n N : ℕ} :
         ArithmeticOperand.input (Sum.inr (Fin.castLT i h.1, Fin.castLT j h.2))
       else ArithmeticOperand.constant 0
 
-/-- **Output projection.** Outputs of `N`-by-`N` matrices are projected back to the
-`n`-by-`n` output positions. -/
+/-- **Output projection.** For `n ≤ N`, reads output entry `(i, j)` of an `n`-by-`n` product
+from entry `(i, j)` of the `N`-by-`N` outputs. -/
 private def padProject (F : Type u) [Field F] {n N : ℕ} (hnN : n ≤ N) :
     ArithmeticCircuit F (Fin N × Fin N) (Fin n × Fin n) where
   size := 0
   gate := fun i => nomatch i
   output := fun p => ArithmeticOperand.input (Fin.castLE hnN p.1, Fin.castLE hnN p.2)
 
-/-- **Monotonicity of matrix-multiplication circuit size.** A circuit for `N`-by-`N`
-matrices restricts to one for `n`-by-`n` matrices with no extra gates, by
-zero-padding the inputs and projecting the outputs. -/
+/-- **Restricting a matrix-multiplication circuit to a smaller size.** For every field $F$ and
+natural numbers $n \le N$, if an arithmetic circuit $c$ over $F$ computes the product of two
+$N \times N$ matrices, then some arithmetic circuit over $F$ computes the product of two
+$n \times n$ matrices and has at most as many gates as $c$. It pads the inputs with zeros and
+reads the top-left $n \times n$ block of the outputs. -/
 theorem IsMatrixMultiplication.exists_size_le_of_le {F : Type u} [Field F]
     {n N : ℕ} (hnN : n ≤ N) {c : MatrixArithmeticCircuit F N N N}
     (hc : IsMatrixMultiplication c) :
@@ -242,16 +318,10 @@ theorem IsMatrixMultiplication.exists_size_le_of_le {F : Type u} [Field F]
         = Finset.sum s (fun k => A' u k * B' k v) :=
       (Finset.sum_subset (Finset.subset_univ s)
         (fun k _ hk => hvanish k hk)).symm
-    have hinj : Function.Injective (Fin.castLE hnN) := by
-      intro a b hab
-      have hval : (Fin.castLE hnN a).val = (Fin.castLE hnN b).val :=
-        congrArg Fin.val hab
-      have hval' : a.val = b.val := hval
-      exact Fin.ext hval'
     have hsum2 : Finset.sum s (fun k => A' u k * B' k v)
         = ∑ k : Fin n, A' u (Fin.castLE hnN k) * B' (Fin.castLE hnN k) v := by
       rw [hs_def]
-      exact Finset.sum_image (fun a _ b _ hab => hinj hab)
+      exact Finset.sum_image (fun a _ b _ hab => Fin.castLE_injective hnN hab)
     have hpoint : ∀ k : Fin n, A' u (Fin.castLE hnN k) * B' (Fin.castLE hnN k) v
         = A i k * B k j := by
       intro k
@@ -274,8 +344,10 @@ theorem IsMatrixMultiplication.exists_size_le_of_le {F : Type u} [Field F]
     rw [ArithmeticCircuit.size_subst, ArithmeticCircuit.size_subst, hE, hP,
       zero_add, add_zero]
 
-/-- **Rpow size bound.** The recursive-circuit size is bounded by the
-`r`-exponential rewritten as a power of `q ^ k` through `Real.logb`. -/
+/-- **Size bound as a power of the matrix side.** For every field $F$ and natural numbers $q$, $r$,
+$k$ with $q \ge 2$ and $q^2 < r$, and every list of at most $r$ rank-one trilinear terms on
+$q \times q$ matrix coordinates, the recursive circuit at level $k$, for $q^k \times q^k$
+matrices, has at most $(1 + 6 r q^2)\,(q^k)^{\log_q r}$ gates. -/
 theorem recursiveCircuit_size_le_rpow {F : Type u} [Field F] {q : ℕ}
     (terms : List (MatrixMultiplicationExponent.RankOneTrilinearTerm F
       (MatrixMultiplicationExponent.MatrixCoordinate q q)
@@ -307,8 +379,14 @@ theorem recursiveCircuit_size_le_rpow {F : Type u} [Field F] {q : ℕ}
   rw [hident] at hdrop
   exact hdrop
 
-/-- **Existence bound from trilinear rank.** Padding up to a power of the base
-gives a circuit whose size is controlled by the rank. -/
+/-- **Per-size circuit bound from a trilinear rank bound.** For every field $F$ and natural numbers
+$q$, $r$ with $q \ge 2$ and $q^2 < r$, if the $q \times q$ matrix multiplication tensor over $F$
+has trilinear rank at most $r$, then for every $n \ge 1$ some arithmetic circuit over $F$
+computes the product of two $n \times n$ matrices with at most
+$r (1 + 6 r q^2)\, n^{\log_q r}$ gates.
+
+Source: the recursion in the proof of [B2013, Theorem 5.2]; the constant $r (1 + 6 r q^2)$ is
+that of the dense encoder and decoder here. -/
 theorem exists_circuit_size_le_rpow_of_rank {F : Type u} [Field F] {q r : ℕ}
     (hq : 2 ≤ q) (hqr : q ^ 2 < r)
     (h : MatrixMultiplicationExponent.HasTrilinearRankAtMost
@@ -373,8 +451,17 @@ theorem exists_circuit_size_le_rpow_of_rank {F : Type u} [Field F] {q r : ℕ}
   convert hcomb using 1
   ring
 
-/-- **Strassen recursion.** The rank-seven decomposition yields recursive
-circuits with the classical size bound at every level. -/
+/-- **Recursive circuits from a seven-term decomposition.** For every field $F$ there is one list
+of at most seven rank-one trilinear terms on $2 \times 2$ matrix coordinates such that, for every
+$k \in \mathbb{N}$, its recursive circuit at level $k$ computes the product of two
+$2^k \times 2^k$ matrices over $F$ and its size $C(k)$ satisfies
+$C(k) + 168 \cdot 4^k \le 169 \cdot 7^k$.
+
+These constants count the dense encoder and decoder of `recursiveCircuit`, which charge every
+coordinate pair; Strassen's algorithm, which uses the sparsity of its sums, needs fewer
+operations.
+
+Source: [S1969] for the seven products. -/
 theorem exists_strassen_recursiveCircuit (F : Type u) [Field F] :
     ∃ terms : List (MatrixMultiplicationExponent.RankOneTrilinearTerm F
       (MatrixMultiplicationExponent.MatrixCoordinate 2 2)
@@ -395,8 +482,13 @@ theorem exists_strassen_recursiveCircuit (F : Type u) [Field F] :
   norm_num at h
   exact h
 
-/-- **Circuit exponent from rank.** The square circuit exponent is at most `Real.logb q r`
-when the `q`-tensor has trilinear rank at most `r`. -/
+/-- **Circuit exponent from a trilinear rank bound.** For every field $F$ and natural numbers $q$,
+$r$ with $q \ge 2$ and $q^2 < r$, if the $q \times q$ matrix multiplication tensor over $F$ has
+trilinear rank at most $r$, then the square matrix multiplication circuit exponent of $F$ is at
+most $\log_q r$.
+
+Source: [B2013], the recursion in the proof of Theorem 5.2; Theorem 5.9 there, with
+$k = m = n = q$, is the same bound for the tensor-rank exponent. -/
 theorem squareMatrixMultiplicationCircuitExponent_le_logb {F : Type u} [Field F]
     {q r : ℕ} (hq : 2 ≤ q) (hqr : q ^ 2 < r)
     (h : MatrixMultiplicationExponent.HasTrilinearRankAtMost
@@ -432,8 +524,12 @@ theorem squareMatrixMultiplicationCircuitExponent_le_logb {F : Type u} [Field F]
         * (n : ℝ) ^ (Real.logb (q : ℝ) (r : ℝ) + ε) :=
       mul_le_mul_of_nonneg_left hrpow hCpos.le
 
-/-- **Tensor exponent from rank.** The rank-defined `matrixMultiplicationExponent`
-is at most `Real.logb q r` when the `q`-tensor has trilinear rank at most `r`. -/
+/-- **Tensor-rank exponent from a trilinear rank bound.** For every infinite field $F$ and natural
+numbers $q$, $r$ with $q \ge 2$ and $q^2 < r$, if the $q \times q$ matrix multiplication tensor
+over $F$ has trilinear rank at most $r$, then the matrix multiplication exponent $\omega(F)$ of
+$F$, defined by tensor rank, is at most $\log_q r$.
+
+Source: [B2013], Theorem 5.9 with $k = m = n = q$, which there holds over every field. -/
 theorem matrixMultiplicationExponent_le_logb {F : Type u} [Field F] [Infinite F]
     {q r : ℕ} (hq : 2 ≤ q) (hqr : q ^ 2 < r)
     (h : MatrixMultiplicationExponent.HasTrilinearRankAtMost
