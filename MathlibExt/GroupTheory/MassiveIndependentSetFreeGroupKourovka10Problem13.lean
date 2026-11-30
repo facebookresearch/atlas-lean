@@ -34,6 +34,9 @@ record UM-00700630 (`KOU-10.13`), dataset ulamai/UnsolvedMath v1.8.0.
 Reduced words are the elements of `FreeGroup (Fin 2)` and length is `FreeGroup.norm`. Since there
 are `4 · 3^{n-1}` reduced words of length `n ≥ 1`, `limsup |Eₙ|^{1/n} ≤ 3` always, so condition (2)
 is stated as: for every `0 < c < 3`, `|Eₙ| ≥ cⁿ` for infinitely many `n`.
+
+The proof does not use the `O(3^{n/2})` bound of the cited resolution. It splits each word of `E`
+at its midpoint and shows `|Eₙ| ≤ 4 · 2ⁿ`, so the growth rate is at most 2.
 -/
 
 @[expose] public section
