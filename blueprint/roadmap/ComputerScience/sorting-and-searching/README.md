@@ -8,6 +8,8 @@ Comparison and distribution sorting algorithms (including their expected-cost an
 - [Harmonic and logarithmic expected quicksort comparison bounds](harmonic-and-logarithmic-expected-quicksort-comp/README.md)
 - [Heapsort](heapsort/README.md)
 - [Insertion sort](insertion-sort/README.md)
+- [Ordered insertion and insertion sort](ordered-insertion-and-insertion-sort/README.md)
+- [A relational sorting contract](a-relational-sorting-contract/README.md)
 - [Bucket sort](bucket-sort/README.md)
 - [Linear search](linear-search/README.md)
 - [Lower bound for comparison sorting](lower-bound-for-comparison-sorting/README.md)
