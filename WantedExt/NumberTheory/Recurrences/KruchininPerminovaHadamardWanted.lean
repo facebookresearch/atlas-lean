@@ -39,12 +39,12 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.LucasSequence
-public import MathlibExt.NumberTheory.Recurrences.KruchininPerminovaCatalanLucasU
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import Mathlib.NumberTheory.Harmonic.Defs
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import MathlibExt.NumberTheory.Recurrences.KruchininPerminovaCatalanLucasU
 
 set_option autoImplicit false
 
@@ -129,5 +129,6 @@ theorem_wanted catalan_mul_lucasV_succ_powerSeries
         PowerSeries.mk
             (fun n => ((catalan n : ℚ) * (MetaMathlibExt.lucasV params (n + 1) : ℚ)))) ^ 2 =
       1 - PowerSeries.C (2 * (params.p : ℚ)) * PowerSeries.X + S
+
 
 end MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted
