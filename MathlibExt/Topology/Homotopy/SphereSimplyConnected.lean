@@ -36,6 +36,7 @@ sphere, and it can be contracted in the sphere minus that point.
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
   Springer, 2013, Proposition A.68 (b).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
