@@ -113,6 +113,7 @@ with stated tensor and connectivity hypotheses.
 
 ## Sources
 
-- Jean-Louis Loday and Bruno Vallette, *Algebraic Operads*, Springer, 2012.
-- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge
-  University Press, 1994.
+- Jean-Louis Loday and Bruno Vallette, *Algebraic Operads*, Springer, 2012,
+  [book](https://doi.org/10.1007/978-3-642-30362-3), Chapter 2.
+- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994,
+  [book](https://doi.org/10.1017/CBO9781139644136), Chapters 8 and 10.

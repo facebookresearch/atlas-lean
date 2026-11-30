@@ -26,5 +26,7 @@ a lift or comparison isomorphism is not input data.
 
 ## Sources
 
-- Cartan–Eilenberg, *Homological Algebra*.
-- Gelfand–Manin, *Methods of Homological Algebra*.
+- Henri Cartan and Samuel Eilenberg, *Homological Algebra*, Princeton University Press, 1956,
+  [book](https://doi.org/10.1515/9781400883844), Chapter XIV.
+- Sergei I. Gelfand and Yuri I. Manin, *Methods of Homological Algebra*, Springer, 2003,
+  [book](https://doi.org/10.1007/978-3-662-12492-5).

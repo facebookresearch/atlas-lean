@@ -118,7 +118,7 @@ route; completed or unbounded variants require their own convergence conditions.
 
 ## Sources
 
-- Henri Cartan and Samuel Eilenberg, *Homological Algebra*, Princeton University
-  Press, 1956.
-- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge
-  University Press, 1994.
+- Henri Cartan and Samuel Eilenberg, *Homological Algebra*, Princeton University Press, 1956,
+  [book](https://doi.org/10.1515/9781400883844), Chapters XIII–XIV.
+- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994,
+  [book](https://doi.org/10.1017/CBO9781139644136), Chapter 7.
