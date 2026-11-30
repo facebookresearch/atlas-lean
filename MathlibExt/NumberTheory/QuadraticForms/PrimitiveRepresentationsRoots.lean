@@ -269,7 +269,7 @@ private theorem exists_beta {D : ℤ} (hfund : IsFundamentalDiscriminant D) (hD 
   have hprim := gcd_eq_one_of_isFundamentalDiscriminant (hdq ▸ hfund)
   have haut : substitute (q.1, q.2.1, q.2.2) (δ * T (-k) * gam n D (β'.toNat : ℕ)) =
       (q.1, q.2.1, q.2.2) := by
-    show substitute q _ = q
+    change substitute q _ = q
     rw [← substitute_mul, ← hFq, hFeq, ← gam_spec hn hD0 hdiv', ← hqred]
   obtain ⟨hc0, hc1⟩ := mul_T_col δ (-k)
   rcases automorph hr hprim (hdq ▸ hD) haut with h | h
