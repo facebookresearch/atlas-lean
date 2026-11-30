@@ -15,9 +15,11 @@ import MathlibExt.Probability.ProportionalStratification
 /-!
 # Variance comparison for common random numbers
 
-For two square-integrable real observations under the same probability law and a positive
-sample size, the mean of their paired differences has no larger variance than the difference
-of two independent sample means exactly when the observations have nonnegative covariance.
+For two square-integrable real observations under a probability law `μ`, each sample consists
+of `n` independent draws of law `μ`, with `n > 0`. The paired estimator uses one sample for both
+observations; the separate estimator uses two independent samples, one per observation.
+The paired estimator has no larger variance exactly when the observations have nonnegative
+covariance.
 For square-integrable observations of a shared linearly ordered input, monotonicity in the
 same direction guarantees nonnegative covariance, independently of any sample size.
 
@@ -69,11 +71,13 @@ private lemma covariance_nonneg_of_increments {Ω : Type*} [MeasurableSpace Ω]
   rw [covariance_fun_sub_fun_sub hX₁ hX₂ hY₁ hY₂, hcov₁, hcov₂, hcross₁, hcross₂] at hnonneg
   linarith
 
-/-- **Variance comparison for paired and independent sample means.** For square-integrable real
-observations `f` and `g` under a probability law `μ` and `n > 0`, the paired mean of `f - g`
-has variance `(Var[f; μ] + Var[g; μ] - 2 * cov[f, g; μ]) / n`. The difference of the means from
-two independent samples of the same size has variance `(Var[f; μ] + Var[g; μ]) / n`.
-The paired variance is at most the independent one exactly when the covariance is nonnegative. -/
+/-- **Variance comparison for paired and independent sample means.** Let `f` and `g` be
+square-integrable real observations under a probability law `μ`, and let `n > 0`. Each sample
+consists of `n` independent draws of law `μ`. The paired estimator uses one sample for both
+observations and averages `f - g`; its variance is `(Var[f; μ] + Var[g; μ] - 2 * cov[f, g; μ]) / n`.
+The separate estimator takes the difference of the means from two independent samples, one per
+observation; its variance is `(Var[f; μ] + Var[g; μ]) / n`.
+The paired variance is at most the separate variance exactly when the covariance is nonnegative. -/
 public theorem variance_common_random_numbers_comparison {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {f g : Ω → ℝ} {n : ℕ}
     (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) (hn : 0 < n) :
