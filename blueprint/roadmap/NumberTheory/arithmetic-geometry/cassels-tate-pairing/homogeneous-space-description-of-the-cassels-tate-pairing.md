@@ -5,7 +5,7 @@ This node is still to be broken down. It covers the comparison, due to Poonen an
 homogeneous spaces, which goes back to Cassels for elliptic curves and to Tate in general, and which the proof of
 the [alternating property](alternating-property-of-the-cassels-tate-pairing.md) uses.
 
-Let $K$ be a number field, $A$ an [abelian variety](../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md)
+Let $K$ be a number field, $A$ an [abelian variety](../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md)
 over $K$ with [dual](../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md) $A^\vee$, and let
 $a \in \text{Ш}(K, A)$ and $a' \in \text{Ш}(K, A^\vee)$. Let $X$ be a principal homogeneous space of $A$ over $K$
 whose class in $H^1(K, A)$ is $a$; it has a $K_v$-point for every place $v$. Write $K_s = \bar K$ and $K_s(X)$ for
