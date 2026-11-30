@@ -129,6 +129,7 @@ public theorem_wanted exists_odd_not_dvd_bernoulli_num_le {p : ℕ} (hp : p.Prim
     ∃ k, Odd k ∧ 3 ≤ k ∧ ¬ (p : ℤ) ∣ (bernoulli' (p - k)).num ∧
       k ≤ if p % 4 = 1 then (p - 3) / 2 else (p - 5) / 2
 
+
 /-- **Regular and non-Wieferich primes give non-vanishing finite multiple zeta values.**
 (i) Suppose that infinitely many odd primes $p$ are regular, in the sense that $p$ does not
 divide the class number of any $p$-th cyclotomic field over $\mathbb{Q}$. Then for every
