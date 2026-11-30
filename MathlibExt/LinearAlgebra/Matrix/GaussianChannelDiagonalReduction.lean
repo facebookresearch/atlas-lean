@@ -81,7 +81,11 @@ noncomputable def diagonalizedCovariance {m n : Type*} [Fintype m] [Fintype n] [
     (K : Matrix n n ℝ) : Matrix n n ℝ :=
   inputBasis H hR * diagonal (powerAllocation H hR K) * (inputBasis H hR)ᵀ
 
-/-- Determinant ratio `det (R + H K Hᵀ) / det R`. -/
+/-- Determinant ratio `det (R + H K Hᵀ) / det R`. For the channel `Y = H X + Z` with
+`X ~ N(0, K)` and `Z ~ N(0, R)` independent centred Gaussian vectors, `K` positive
+semidefinite and `R` positive definite, the mutual information of `X` and `Y` is
+`log (detRatio H R K) / (2 log 2)` bits
+(`measureMutualInformation_linearGaussianChannel_gaussianInput`). -/
 noncomputable def detRatio {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
     (H : Matrix m n ℝ) (R : Matrix m m ℝ) (K : Matrix n n ℝ) : ℝ :=
   (R + H * K * Hᵀ).det / R.det
