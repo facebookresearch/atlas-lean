@@ -27,11 +27,13 @@ Write `E` for `∫ z, F i z ∂P`, `emp` for `(n : ℝ)⁻¹ * ∑ k, F i (S k)`
 `R_n` for `populationRademacher P F n`, `R_S` for the empirical
 `rademacherComplexity (sampleValues (Set.range F) S)`, and `Pⁿ` for
 `Measure.pi fun _ : Fin n => P`. Each `highProb` result below concludes
-`1 - δ ≤ Pⁿ.real` of its stated event. The finite-class corollary takes
+`1 - δ ≤ Pⁿ.real` of its stated event, except
+`rademacher_erm_excessRisk_empirical_highProb`. The finite-class corollary takes
 `[0, 1]`-valued losses on a finite index type, with no separability
 hypothesis; the covering corollary assumes `|F i z| ≤ B` and a uniform
-`empiricalCoveringNumber α … ≤ N` bound. The empirical ERM bound is stated
-with the real-valued outer measure `.real`.
+`empiricalCoveringNumber α … ≤ N` bound. The empirical ERM bound instead
+upper-bounds by `δ` the real-valued outer measure `.real` of the bad sample set,
+which need not be measurable.
 
 Main results:
 
@@ -44,7 +46,7 @@ Main results:
 * `populationRademacher_le_empirical_add_highProb`: ≥1-δ,`R_n≤R_S+(b-a)√(log(1/δ)/(2*n))`.
 * `rademacher_generalization_population_highProb`: ≥1-δ,`∀i,E≤emp+2R_n+(b-a)√(log(1/δ)/(2*n))`.
 * `rademacher_generalization_empirical_highProb`: ≥1-δ,`∀i,E≤emp+2R_S+3(b-a)√(log(2/δ)/(2*n))`.
-* `rademacher_erm_excessRisk_empirical_highProb`: ERM `.real`:`Eĥ-Ei₀≤2R_S+4(b-a)√(log(3/δ)/(2*n))`.
+* `rademacher_erm_excessRisk_empirical_highProb`: bad .real≤δ:`Eĥ-Ei₀>2R_S+4(b-a)√(log(3/δ)/(2*n))`.
 * `rademacher_generalization_finite_highProb`: [0,1]fin:`∀i,E≤emp+2√(2log|ι|/n)+√(log(1/δ)/(2*n))`.
 * `rademacher_generalization_covering_highProb`: |F|≤B:`E≤emp+2(α+B√(2logN/n))+2B√(log(1/δ)/(2*n))`.
 -/
@@ -1326,21 +1328,21 @@ theorem rademacher_generalization_empirical_highProb {Z ι : Type*} [MeasurableS
       linarith [hS1, hS2, hle, hsym]
 
 /-- **Data-dependent ERM excess-risk bound** (sharp form of Shalev-Shwartz and Ben-David,
-Theorem 26.5(3)): for any fixed comparator `i₀ : ι`, with probability at least `1 - δ` (stated
-with the real-valued outer measure `.real`, since the ERM event need not be measurable), every
-empirical risk minimizer `ĥ` on `S` satisfies
-`𝔼_P[F ĥ] - 𝔼_P[F i₀] ≤ 2 R(F ∘ S) + 4 (b - a) √(log (3 / δ) / (2 n))`. It assumes a probability
-measure, measurability of every `F i`, the interval bound, pointwise separability, positive sample
-size, a positive confidence parameter and a fixed comparator. -/
+Theorem 26.5(3)): for any fixed comparator `i₀ : ι`, the real-valued outer measure `.real` of the
+bad sample set, where some empirical risk minimizer `ĥ` on `S` violates
+`𝔼_P[F ĥ] - 𝔼_P[F i₀] ≤ 2 R(F ∘ S) + 4 (b - a) √(log (3 / δ) / (2 n))`, is at most `δ`. The bad
+set need not be measurable. It assumes a probability measure, measurability of every `F i`, the
+interval bound, pointwise separability, positive sample size, a positive confidence parameter and a
+fixed comparator. -/
 theorem rademacher_erm_excessRisk_empirical_highProb {Z ι : Type*} [MeasurableSpace Z]
     (P : Measure Z) [IsProbabilityMeasure P] {F : ι → Z → ℝ} {a b : ℝ}
     (hF : ∀ i, Measurable (F i)) (hbound : ∀ i z, F i z ∈ Set.Icc a b)
     (hsep : PointwiseSeparable F) {n : ℕ} (hn : 0 < n) {δ : ℝ} (hδ : 0 < δ) (i₀ : ι) :
-    1 - δ ≤ (Measure.pi fun _ : Fin n => P).real
-      {S | ∀ ĥ : ι, (∀ j, (n : ℝ)⁻¹ * ∑ k, F ĥ (S k) ≤ (n : ℝ)⁻¹ * ∑ k, F j (S k)) →
-        (∫ z, F ĥ z ∂P) - (∫ z, F i₀ z ∂P) ≤
-          2 * rademacherComplexity (sampleValues (Set.range F) S) +
-          4 * (b - a) * √(log (3 / δ) / (2 * n))} := by
+    (Measure.pi fun _ : Fin n => P).real
+      {S | ∃ ĥ : ι, (∀ j, (n : ℝ)⁻¹ * ∑ k, F ĥ (S k) ≤ (n : ℝ)⁻¹ * ∑ k, F j (S k)) ∧
+        2 * rademacherComplexity (sampleValues (Set.range F) S) +
+          4 * (b - a) * √(log (3 / δ) / (2 * n)) <
+          (∫ z, F ĥ z ∂P) - (∫ z, F i₀ z ∂P)} ≤ δ := by
   set μ := Measure.pi fun _ : Fin n => P
   have hι : Nonempty ι := ⟨i₀⟩
   have hab : a ≤ b := le_of_mem_Icc_of_nonempty P hbound
@@ -1356,16 +1358,18 @@ theorem rademacher_erm_excessRisk_empirical_highProb {Z ι : Type*} [MeasurableS
         rademacherComplexity (sampleValues (Set.range F) S) = 0 :=
       fun S => rademacherComplexity_sampleValues_eq_zero_of_const hFconst S
     have hba0 : b - a = 0 := by rw [habeq, sub_self]
-    have hev : {S : Fin n → Z | ∀ ĥ : ι,
-        (∀ j, (n : ℝ)⁻¹ * ∑ k, F ĥ (S k) ≤ (n : ℝ)⁻¹ * ∑ k, F j (S k)) →
-          (∫ z, F ĥ z ∂P) - (∫ z, F i₀ z ∂P) ≤
-            2 * rademacherComplexity (sampleValues (Set.range F) S) +
-            4 * (b - a) * √(log (3 / δ) / (2 * n))} = Set.univ :=
-      Set.eq_univ_of_forall fun S ĥ _ => by
-        show (∫ z, F ĥ z ∂P) - (∫ z, F i₀ z ∂P) ≤ _
-        rw [hE ĥ, hE i₀, hR0 S, hba0]
-        simp only [sub_self, mul_zero, zero_mul, add_zero, le_refl]
-    rw [hev, probReal_univ]
+    have hev : {S : Fin n → Z | ∃ ĥ : ι,
+        (∀ j, (n : ℝ)⁻¹ * ∑ k, F ĥ (S k) ≤ (n : ℝ)⁻¹ * ∑ k, F j (S k)) ∧
+          2 * rademacherComplexity (sampleValues (Set.range F) S) +
+            4 * (b - a) * √(log (3 / δ) / (2 * n)) <
+            (∫ z, F ĥ z ∂P) - (∫ z, F i₀ z ∂P)} = ∅ := by
+      rw [Set.eq_empty_iff_forall_notMem]
+      intro S hS
+      simp only [Set.mem_ofPred_eq] at hS
+      obtain ⟨ĥ, -, hlt⟩ := hS
+      rw [hE ĥ, hE i₀, hR0 S, hba0] at hlt
+      simp only [sub_self, mul_zero, zero_mul, add_zero, lt_self_iff_false] at hlt
+    rw [hev, measureReal_empty]
     linarith [hδ]
   · have hδ3 : (0 : ℝ) < δ / 3 := by linarith [hδ]
     have hGapMeas : Measurable (supOneSidedGap P F (n := n)) :=
@@ -1437,27 +1441,55 @@ theorem rademacher_erm_excessRisk_empirical_highProb {Z ι : Type*} [MeasurableS
     have hsym : (∫ S, supOneSidedGap P F S ∂μ) ≤
         2 * populationRademacher P F n :=
       integral_supOneSidedGap_le_two_mul_populationRademacher P hF hbound hsep hn
-    refine hI.trans (measureReal_mono fun S hS ĥ hERM => ?_)
-    obtain ⟨⟨hS1, hS2⟩, hS3⟩ := hS
-    simp only [Set.mem_ofPred_eq] at hS1 hS2 hS3 ⊢
-    have hub : BddAbove (Set.range fun j =>
-        ((∫ z, F j z ∂P) - (n : ℝ)⁻¹ * ∑ k, F j (S k))) :=
-      bddAbove_range_of_le (B := 2 * (|a| + |b|)) fun j => by
-        have hE : |(∫ z, F j z ∂P)| ≤ |a| + |b| :=
-          abs_le_of_mem_Icc (integral_mem_Icc P hF hbound j)
-        have hemp : |(n : ℝ)⁻¹ * ∑ k, F j (S k)| ≤ |a| + |b| :=
-          abs_empiricalMean_le hbound S j
-        refine (le_abs_self _).trans ((abs_sub _ _).trans ?_)
-        linarith [hE, hemp]
-    have hle : (∫ z, F ĥ z ∂P) - (n : ℝ)⁻¹ * ∑ k, F ĥ (S k) ≤
-        supOneSidedGap P F S := by
-      have hDeq : supOneSidedGap P F S =
-          (⨆ j, ((∫ z, F j z ∂P) - (n : ℝ)⁻¹ * ∑ k, F j (S k))) := rfl
-      rw [hDeq]
-      exact le_ciSup hub ĥ
-    have hERM0 : (n : ℝ)⁻¹ * ∑ k, F ĥ (S k) ≤ (n : ℝ)⁻¹ * ∑ k, F i₀ (S k) :=
-      hERM i₀
-    linarith [hS1, hS2, hS3, hle, hERM0, hsym]
+    have hGmeas : MeasurableSet
+        (({S : Fin n → Z | supOneSidedGap P F S ≤
+          (∫ S', supOneSidedGap P F S' ∂μ) +
+            (b - a) * √(log (3 / δ) / (2 * n))} ∩
+          {S : Fin n → Z | populationRademacher P F n ≤
+          rademacherComplexity (sampleValues (Set.range F) S) +
+            (b - a) * √(log (3 / δ) / (2 * n))}) ∩
+          {S : Fin n → Z | (n : ℝ)⁻¹ * ∑ k, F i₀ (S k) ≤
+          (∫ z, F i₀ z ∂P) + (b - a) * √(log (3 / δ) / (2 * n))}) :=
+      (hA1meas.inter hA2meas).inter hA3meas
+    have hsub : {S : Fin n → Z | ∃ ĥ : ι,
+        (∀ j, (n : ℝ)⁻¹ * ∑ k, F ĥ (S k) ≤ (n : ℝ)⁻¹ * ∑ k, F j (S k)) ∧
+          2 * rademacherComplexity (sampleValues (Set.range F) S) +
+            4 * (b - a) * √(log (3 / δ) / (2 * n)) <
+            (∫ z, F ĥ z ∂P) - (∫ z, F i₀ z ∂P)} ⊆
+        (({S : Fin n → Z | supOneSidedGap P F S ≤
+          (∫ S', supOneSidedGap P F S' ∂μ) +
+            (b - a) * √(log (3 / δ) / (2 * n))} ∩
+          {S : Fin n → Z | populationRademacher P F n ≤
+          rademacherComplexity (sampleValues (Set.range F) S) +
+            (b - a) * √(log (3 / δ) / (2 * n))}) ∩
+          {S : Fin n → Z | (n : ℝ)⁻¹ * ∑ k, F i₀ (S k) ≤
+          (∫ z, F i₀ z ∂P) + (b - a) * √(log (3 / δ) / (2 * n))})ᶜ := by
+      intro S hS hG
+      simp only [Set.mem_ofPred_eq] at hS
+      obtain ⟨ĥ, hERM, hlt⟩ := hS
+      obtain ⟨⟨hS1, hS2⟩, hS3⟩ := hG
+      simp only [Set.mem_ofPred_eq] at hS1 hS2 hS3
+      have hub : BddAbove (Set.range fun j =>
+          ((∫ z, F j z ∂P) - (n : ℝ)⁻¹ * ∑ k, F j (S k))) :=
+        bddAbove_range_of_le (B := 2 * (|a| + |b|)) fun j => by
+          have hE : |(∫ z, F j z ∂P)| ≤ |a| + |b| :=
+            abs_le_of_mem_Icc (integral_mem_Icc P hF hbound j)
+          have hemp : |(n : ℝ)⁻¹ * ∑ k, F j (S k)| ≤ |a| + |b| :=
+            abs_empiricalMean_le hbound S j
+          refine (le_abs_self _).trans ((abs_sub _ _).trans ?_)
+          linarith [hE, hemp]
+      have hle : (∫ z, F ĥ z ∂P) - (n : ℝ)⁻¹ * ∑ k, F ĥ (S k) ≤
+          supOneSidedGap P F S := by
+        have hDeq : supOneSidedGap P F S =
+            (⨆ j, ((∫ z, F j z ∂P) - (n : ℝ)⁻¹ * ∑ k, F j (S k))) := rfl
+        rw [hDeq]
+        exact le_ciSup hub ĥ
+      have hERM0 : (n : ℝ)⁻¹ * ∑ k, F ĥ (S k) ≤ (n : ℝ)⁻¹ * ∑ k, F i₀ (S k) :=
+        hERM i₀
+      linarith [hS1, hS2, hS3, hle, hERM0, hsym, hlt]
+    have hbad : μ.real _ ≤ μ.real _ := measureReal_mono hsub (measure_ne_top _ _)
+    rw [measureReal_compl hGmeas, probReal_univ] at hbad
+    linarith [hI, hbad]
 
 /-- Every finite-index class is pointwise separable. -/
 private theorem pointwiseSeparable_of_finite {Z ι : Type*} [Finite ι]
