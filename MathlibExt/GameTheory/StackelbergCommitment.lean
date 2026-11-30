@@ -16,9 +16,20 @@ In a finite, nonempty, two-player bimatrix game, the row player commits to a mix
 The column player best-responds to the distribution, not to a realized row. Among best responses,
 the follower selects one that maximizes the leader's payoff.
 
-The comparison is the real-payoff consequence of Conitzer and Sandholm, *Computing the Optimal
-Strategy to Commit to*, ACM EC 2006, §§1, 2.1 and the existence part of §2.3, Theorem 2.
+The comparison with Nash payoffs is B. von Stengel and S. Zamir, *Leadership games with
+convex strategy sets*, Games and Economic Behavior 69(2) (2010) 446–457, Proposition 6
+applied to mixed extensions of bimatrix games in Corollary 8: the optimistic commitment
+value is at least the leader's payoff at every Nash equilibrium. The definition and its
+attainment follow Conitzer and Sandholm, *Computing the Optimal Strategy to Commit to*,
+ACM EC 2006, §2.1 and the proof of Theorem 2 in §2.3.
 It makes no claim about pessimistic ties, Bayesian games, input encodings, or LP runtime.
+
+## References
+
+* B. von Stengel and S. Zamir, "Leadership games with convex strategy sets",
+  Games and Economic Behavior 69(2) (2010), 446–457: Proposition 6 and Corollary 8.
+* V. Conitzer and T. Sandholm, "Computing the Optimal Strategy to Commit to",
+  ACM Conference on Electronic Commerce (2006): §2.1 and Theorem 2.
 -/
 
 @[expose] public section
@@ -30,7 +41,7 @@ open Convexity LemkeHowsonWanted
 /-- Leader payoffs feasible when the leader commits to `x` and the follower plays a pure best
 response. Maximizing over this set implements optimistic tie-breaking without selecting a
 particular response when several give the same leader payoff. -/
-def optimisticCommitmentPayoffs {M N : Type*} [Fintype M] [Fintype N]
+def commitmentPayoffs {M N : Type*} [Fintype M] [Fintype N]
     (A B : M → N → ℝ) : Set ℝ :=
   {v | ∃ (x : StdSimplex ℝ M) (j : N),
     j ∈ bestResponses₂ B x ∧ bilinPayoff A x (StdSimplex.single j) = v}
@@ -68,9 +79,9 @@ private theorem bilinPayoff_single_right {M N : Type*} [Fintype M] [Fintype N]
 /-- The greatest optimistic mixed-commitment payoff exists and is at least the leader's payoff
 at every mixed Nash equilibrium of the simultaneous bimatrix game. The same attained optimum
 bounds all equilibria, not just an equilibrium selected in advance. -/
-theorem exists_isGreatest_optimisticCommitmentPayoffs_ge_nash {M N : Type*}
+theorem exists_isGreatest_commitmentPayoffs_ge_nash {M N : Type*}
     [Fintype M] [Fintype N] [Nonempty M] [Nonempty N] (A B : M → N → ℝ) :
-    ∃ v, IsGreatest (optimisticCommitmentPayoffs A B) v ∧
+    ∃ v, IsGreatest (commitmentPayoffs A B) v ∧
       ∀ (x : StdSimplex ℝ M) (y : StdSimplex ℝ N),
         IsBimatrixNash A B x y → bilinPayoff A x y ≤ v := by
   classical
@@ -83,7 +94,7 @@ theorem exists_isGreatest_optimisticCommitmentPayoffs_ge_nash {M N : Type*}
         {x : StdSimplex ℝ M | j ∈ bestResponses₂ B x}) := by
     intro j
     exact (isClosed_bestResponse_preimage B j).isCompact.image (hcont j)
-  have hPEq : optimisticCommitmentPayoffs A B = ⋃ j ∈ (Finset.univ : Finset N),
+  have hPEq : commitmentPayoffs A B = ⋃ j ∈ (Finset.univ : Finset N),
       (fun x : StdSimplex ℝ M => bilinPayoff A x (StdSimplex.single j)) ''
         {x : StdSimplex ℝ M | j ∈ bestResponses₂ B x} := by
     ext v
@@ -95,10 +106,10 @@ theorem exists_isGreatest_optimisticCommitmentPayoffs_ge_nash {M N : Type*}
       simp only [Set.mem_iUnion, Set.mem_image] at h
       obtain ⟨j, _, x, hj, rfl⟩ := h
       exact ⟨x, j, hj, rfl⟩
-  have hPcompact : IsCompact (optimisticCommitmentPayoffs A B) := by
+  have hPcompact : IsCompact (commitmentPayoffs A B) := by
     rw [hPEq]
     exact Finset.isCompact_biUnion Finset.univ fun j _ => hcompact j
-  have hne : (optimisticCommitmentPayoffs A B).Nonempty := by
+  have hne : (commitmentPayoffs A B).Nonempty := by
     obtain ⟨i₀⟩ := (inferInstance : Nonempty M)
     let x₀ : StdSimplex ℝ M := StdSimplex.single i₀
     obtain ⟨j₀, _, hj₀max⟩ := Finset.exists_max_image Finset.univ
@@ -119,7 +130,7 @@ theorem exists_isGreatest_optimisticCommitmentPayoffs_ge_nash {M N : Type*}
         · simp [hj]
         · refine mul_le_mul_of_nonneg_left ?_ (y.weights_nonneg j)
           have hmem : j ∈ bestResponses₂ B x := hcol j hj
-          have hPv : bilinPayoff A x (StdSimplex.single j) ∈ optimisticCommitmentPayoffs A B :=
+          have hPv : bilinPayoff A x (StdSimplex.single j) ∈ commitmentPayoffs A B :=
             ⟨x, j, hmem, rfl⟩
           have hle := hv.2 hPv
           rwa [bilinPayoff_single_right] at hle
