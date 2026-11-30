@@ -27,16 +27,18 @@ Two subgroups of index `p`, one inside the other, are equal.
 
 ## References
 
-* A. V. Sutherland, *18.783 Elliptic Curves*, MIT OpenCourseWare, Fall 2025, Lecture 20,
-  Lemma 20.2 and its proof, p. 2 (cited as stated).
+* A. V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Fall 2025, Lecture 20,
+  Lemma 20.2 and its proof, p. 2.
 -/
 
 @[expose] public section
 
 namespace AddSubgroup
 
-/-- The `p + 1` subgroups of index `p` of `ℤ × ℤ`: `{(m, n) | p ∣ n}` for `none` and
-`{(m, n) | p ∣ m - k n}` for `some k`. -/
+/-- The subgroups `{(m, n) | p ∣ n}` (for `none`) and `{(m, n) | p ∣ m - k n}` (for `some k`) of
+`ℤ × ℤ`, the kernels of `(m, n) ↦ n` and `(m, n) ↦ m - k n` modulo `p`. When `p` is prime, these
+are the `p + 1` subgroups of index `p`, each listed once
+(`AddSubgroup.bijective_primeIndexOfIntProd`). -/
 def primeIndexOfIntProd (p : ℕ) : Option (Fin p) → AddSubgroup (ℤ × ℤ)
   | none => (Int.castAddHom (ZMod p)).comp (AddMonoidHom.snd ℤ ℤ) |>.ker
   | some k => ((Int.castAddHom (ZMod p)).comp
@@ -52,7 +54,7 @@ theorem mem_primeIndexOfIntProd_some {p : ℕ} (k : Fin p) (x : ℤ × ℤ) :
     x ∈ primeIndexOfIntProd p (some k) ↔ (p : ℤ) ∣ x.1 - k * x.2 := by
   simp [primeIndexOfIntProd, ← ZMod.intCast_zmod_eq_zero_iff_dvd]
 
-/-- Each `AddSubgroup.primeIndexOfIntProd p i` has index `p`. -/
+/-- For `p ≠ 0`, each `AddSubgroup.primeIndexOfIntProd p i` has index `p`. -/
 theorem index_primeIndexOfIntProd (p : ℕ) [NeZero p] (i : Option (Fin p)) :
     (primeIndexOfIntProd p i).index = p := by
   cases i with
@@ -81,8 +83,8 @@ private theorem eq_of_le_of_index {S H : AddSubgroup (ℤ × ℤ)} (hSH : S ≤ 
 exactly the subgroups of index `p`, each counted once: `i ↦ primeIndexOfIntProd p i` is a
 bijection from `Option (Fin p)` onto the subgroups of index `p`.
 
-Source: A. V. Sutherland, *18.783 Elliptic Curves*, MIT OpenCourseWare, Fall 2025, Lecture 20,
-Lemma 20.2 and its proof, p. 2 (cited as stated). -/
+Source: A. V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Fall 2025, Lecture 20,
+Lemma 20.2 and its proof, p. 2. -/
 theorem bijective_primeIndexOfIntProd (p : ℕ) [hp : Fact p.Prime] :
     Function.Bijective (fun i : Option (Fin p) =>
       (⟨primeIndexOfIntProd p i, index_primeIndexOfIntProd p i⟩ :

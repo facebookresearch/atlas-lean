@@ -12,7 +12,7 @@ import MathlibExt.GroupTheory.IntProdPrimeIndexSubgroups
 
 open AddSubgroup
 
-/-- `ℤ × ℤ` has exactly `p + 1` subgroups of index `p`. -/
+/-- For prime `p`, `ℤ × ℤ` has exactly `p + 1` subgroups of index `p`. -/
 example (p : ℕ) [Fact p.Prime] :
     Nat.card {H : AddSubgroup (ℤ × ℤ) // H.index = p} = p + 1 := by
   rw [← Nat.card_congr (Equiv.ofBijective _ (bijective_primeIndexOfIntProd p)),
