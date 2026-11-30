@@ -100,8 +100,9 @@ the indices are primitive when their gcd is `1`. -/
 @[expose] def millerIndexGCD (h : Fin 3 → ℤ) : ℕ :=
   Int.gcd (Int.gcd (h 0) (h 1) : ℤ) (h 2)
 
-/-- Level `m` contains a lattice point exactly when the gcd of the Miller indices divides `m`.
-The divisibility is in `ℤ`; for the zero triple, only level `0` is occupied. -/
+/-- For Miller indices `h` relative to the primitive vectors of `Λ`, let `G_h` be the corresponding
+reciprocal vector. The level `m`, the set `{x | ⟪G_h, x⟫ = m}`, contains a lattice point
+exactly when the gcd of `h` divides `m` in `ℤ`. For the zero triple only level `0` is occupied. -/
 lemma latticePlane_occupied_iff_dvd (Λ : BravaisLattice) (h : Fin 3 → ℤ) (m : ℤ) :
     (Λ.latticePlane h m ∩ (Λ.lattice : Set _)).Nonempty ↔ (millerIndexGCD h : ℤ) ∣ m := by
   have hpoint (z : Fin 3 → ℤ) : Λ.latticeVector z ∈ Λ.latticePlane h m ↔
@@ -135,8 +136,9 @@ lemma latticePlane_occupied_iff_dvd (Λ : BravaisLattice) (h : Fin 3 → ℤ) (m
         ring
       _ = m := hq.symm
 
-/-- Every integer level contains a lattice point exactly when the Miller indices are primitive,
-that is, their gcd is `1`. -/
+/-- For Miller indices `h` relative to the primitive vectors of `Λ`, let `G_h` be the corresponding
+reciprocal vector. Every integer level `m`, the set `{x | ⟪G_h, x⟫ = m}`, contains a lattice
+point exactly when `h` is primitive, that is, its gcd is `1`. -/
 lemma latticePlane_all_occupied_iff_primitive (Λ : BravaisLattice) (h : Fin 3 → ℤ) :
     (∀ m : ℤ, (Λ.latticePlane h m ∩ (Λ.lattice : Set _)).Nonempty) ↔ millerIndexGCD h = 1 := by
   simp only [latticePlane_occupied_iff_dvd]
@@ -158,7 +160,9 @@ lemma latticePlane_isLeast_dist_simpleCubic {a : ℝ} (ha : 0 < a) (h : Fin 3 �
   rw [← spacing_simpleCubic a ha h h₀]
   exact (simpleCubic a ha).latticePlane_isLeast_dist h h₀ m
 
-/-- In any Bravais lattice, the occupied levels of `(2, 0, 0)` are exactly the even levels. -/
+/-- For a Bravais lattice `Λ`, take the indices `(2, 0, 0)` relative to its primitive vectors.
+If `G` is their reciprocal vector, the level `m`, the set `{x | ⟪G, x⟫ = m}`, contains a
+lattice point exactly when `m` is even. -/
 lemma latticePlane_200_occupied_iff_even (Λ : BravaisLattice) (m : ℤ) :
     (Λ.latticePlane ![2, 0, 0] m ∩ (Λ.lattice : Set _)).Nonempty ↔ Even m := by
   rw [latticePlane_occupied_iff_dvd, even_iff_two_dvd]

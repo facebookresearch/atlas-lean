@@ -1,3 +1,5 @@
 # Lattice Plane 200 occupied iff even
 
-In any Bravais lattice, the occupied levels of `(2, 0, 0)` are exactly the even levels.
+For a Bravais lattice `Λ`, take the indices `(2, 0, 0)` relative to its primitive vectors.
+If `G` is their reciprocal vector, the level `m`, the set `{x | ⟪G, x⟫ = m}`, contains a
+lattice point exactly when `m` is even.
