@@ -78,14 +78,8 @@ theorem dvd_of_sum_smul_eq_smul {e : ι → N}
 with `p`-saturated span.** Let `p` be a prime, `N` a `ℤ_p`-module with no `p`-torsion
 (`p • x = 0` only for `x = 0`), and `e : ι → N` a finite family such that an integer combination
 `∑ nᵢ eᵢ` lies in `p N` only when every `nᵢ` is divisible by `p`. Then `e` is linearly independent
-over `ℤ_p`, and its `ℤ_p`-span is `p`-saturated: if `p • ψ` lies in the span, so does `ψ`. As every
-nonzero `p`-adic integer is a unit times a power of `p`, the quotient of `N` by the span is then
-torsion-free.
-
-For `e` the images under `α ↦ T_ℓ α` of a `ℤ`-basis of `Hom(A, B)`, for abelian varieties `A` and
-`B` and `N = Hom(T_ℓ A, T_ℓ B)`, the hypothesis is the divisibility of homomorphisms detected on
-Tate modules, and the conclusion is that `Hom(A, B) ⊗ ℤ_ℓ → Hom(T_ℓ A, T_ℓ B)` is injective with
-torsion-free cokernel.
+over `ℤ_p`, and its `ℤ_p`-span is `p`-saturated in `N`: for every `ψ : N`, if `p • ψ` lies in the
+span, then so does `ψ`.
 
 Source: J. S. Milne, *Abelian varieties*, in *Arithmetic Geometry* (Storrs, 1984), Springer, 1986,
 Theorem 12.5, p. 123, and its proof with Lemma 12.6, p. 124; J. S. Milne, *Abelian Varieties*,
