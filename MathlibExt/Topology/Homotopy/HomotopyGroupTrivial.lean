@@ -40,6 +40,7 @@ That all homotopy groups of an arbitrary contractible space vanish is not proved
 
 * A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 4.1 (homotopy groups
   and the maps induced by continuous maps).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
