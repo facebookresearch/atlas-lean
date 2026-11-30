@@ -203,9 +203,9 @@ namespace CuspForm
 
 variable {k : ℤ}
 
-/- `Subgroup.IsArithmetic.exists_finset_mul_singleton_mul_eq_iUnion`, rewritten for
-`coe_doubleCosetMap_eq_sum` with the representatives `α β` in place of the multipliers `β`. -/
-private theorem exists_finset_eq_iUnion (Γ : Subgroup (GL (Fin 2) ℝ)) [Γ.IsArithmetic]
+-- `Subgroup.IsArithmetic.exists_finset_mul_singleton_mul_eq_iUnion`, rewritten for
+-- `coe_doubleCosetMap_eq_sum` with the representatives `α β` in place of the multipliers `β`.
+theorem exists_finset_eq_iUnion (Γ : Subgroup (GL (Fin 2) ℝ)) [Γ.IsArithmetic]
     (α : GL (Fin 2) ℚ) :
     ∃ t : Finset (GL (Fin 2) ℝ),
       (Γ : Set (GL (Fin 2) ℝ)) * {GeneralLinearGroup.map (Rat.castHom ℝ) α} *
