@@ -16,7 +16,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 open Set
-open WantedExt.Biology.Biophysics.GouyChapmanWanted
+open MathlibExt.Biology.Biophysics.GouyChapmanWanted
 
 private theorem tanh_log_three_half : Real.tanh (Real.log 3 / 2) = 1 / 2 := by
   have h : Real.exp (Real.log 3 / 2) ^ 2 = 3 := by

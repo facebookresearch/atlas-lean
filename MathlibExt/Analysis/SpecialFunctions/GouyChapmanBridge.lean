@@ -34,7 +34,7 @@ and a square-root inverse for the second. Their composition is `Φ₀ ↦ 2 sinh
   are algebraic consequences in reduced variables, not a formalization of the differential equation.
 -/
 
-namespace WantedExt.Biology.Biophysics.GouyChapmanWanted
+namespace MathlibExt.Biology.Biophysics.GouyChapmanWanted
 
 open Set
 
@@ -107,4 +107,4 @@ public theorem potential_g_charge_bridge :
     field_simp [hc.ne']
     ring
 
-end WantedExt.Biology.Biophysics.GouyChapmanWanted
+end MathlibExt.Biology.Biophysics.GouyChapmanWanted
