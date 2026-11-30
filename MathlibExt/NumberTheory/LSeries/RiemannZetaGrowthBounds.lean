@@ -59,11 +59,9 @@ theorem exists_norm_riemannZeta_le_rpow {σ₀ : ℝ} (hσ₀ : 0 < σ₀) (σ�
     _ ≤ 2 + (|σ₁| + 1) / σ₀ * |s.im| := by linarith
     _ ≤ (2 + (|σ₁| + 1) / σ₀) * |s.im| := by nlinarith [abs_nonneg s.im]
 
-/-- **A polynomial bound for `ζ'` in vertical strips.** For real `σ₁` there are `C, A ≥ 0` with
-`|ζ'(s)| ≤ C |Im s|^A` for every `s` with `1 ≤ Re s ≤ σ₁` and `|Im s| ≥ 2`.
-
-Source: Cauchy's estimate on the circle of radius `1/2` around `s`, with
-`exists_norm_riemannZeta_le_rpow` on the strip `1/2 ≤ Re s ≤ σ₁ + 1/2`. -/
+-- A polynomial bound for `ζ'` in the strips `1 ≤ Re s ≤ σ₁`, `|Im s| ≥ 2`: Cauchy's estimate on
+-- the circle of radius `1/2` around `s`, with `exists_norm_riemannZeta_le_rpow` on the strip
+-- `1/2 ≤ Re s ≤ σ₁ + 1/2`.
 theorem exists_norm_deriv_riemannZeta_le_rpow (σ₁ : ℝ) :
     ∃ C A : ℝ, 0 ≤ C ∧ 0 ≤ A ∧ ∀ s : ℂ, 1 ≤ s.re → s.re ≤ σ₁ → 2 ≤ |s.im| →
       ‖deriv riemannZeta s‖ ≤ C * |s.im| ^ A := by
