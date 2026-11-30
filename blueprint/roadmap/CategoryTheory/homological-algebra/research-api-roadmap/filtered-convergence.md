@@ -26,5 +26,7 @@ retains its separate route.
 
 ## Sources
 
-- Weibel, *An Introduction to Homological Algebra*.
-- Gelfand–Manin, *Methods of Homological Algebra*.
+- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994,
+  [book](https://doi.org/10.1017/CBO9781139644136), Chapter 5.
+- Sergei I. Gelfand and Yuri I. Manin, *Methods of Homological Algebra*, Springer, 2003,
+  [book](https://doi.org/10.1007/978-3-662-12492-5).
