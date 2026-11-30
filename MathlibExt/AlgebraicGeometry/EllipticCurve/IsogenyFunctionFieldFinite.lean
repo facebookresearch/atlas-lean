@@ -68,8 +68,9 @@ private theorem isIntegral_genericY (W : WeierstrassCurve F) [W.IsElliptic] :
     Affine.baseChange_a₄, Affine.baseChange_a₆] at heq
   linear_combination heq
 
-/-- The function field of an elliptic curve is algebraic over `F(x)`. -/
-private theorem isAlgebraic_adjoin_genericX (W : WeierstrassCurve F) [W.IsElliptic] :
+-- The function field of an elliptic curve is algebraic over `F(x)`; public for reuse by the
+-- invariant differential in the function field.
+theorem isAlgebraic_adjoin_genericX (W : WeierstrassCurve F) [W.IsElliptic] :
     Algebra.IsAlgebraic F⟮Affine.genericX W F⟯ (Affine.baseChange W F).FunctionField := by
   set x := Affine.genericX W F
   set y := Affine.genericY W F
