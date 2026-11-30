@@ -11,7 +11,7 @@ complex Lie groups $J(X) \to J_C(\mathbb{C})$ carrying $\varphi_P$ to $f^P$. In 
 a complex abelian variety.
 
 For a group $\Gamma$ of level $N$ and the
-[modular curve](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curve-of-a-group-of-level-n.md)
+[modular curve](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md)
 $X_\Gamma$, whose complex points form the compact Riemann surface $\mathfrak{H}^*/\Gamma$, this identifies the Jacobian of
 $\mathfrak{H}^*/\Gamma$ with $J(\mathbb{C})$ for the Jacobian $J$ of $X_\Gamma$, through which it is a complex abelian
 variety.
@@ -24,12 +24,12 @@ variety.
   for $J(X)$
 - [Abel–Jacobi map](../../jacobians-of-compact-riemann-surfaces/of-curve.md), for $\varphi_P$
 - [Abelian scheme](../../../abelian-varieties/abelian-scheme.md), for abelian varieties over $\mathbb{C}$
-- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curve-of-a-group-of-level-n.md),
+- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md),
   for $X_\Gamma$ and $J$
 
 ## Proof depends on
 
-- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curve-of-a-group-of-level-n.md),
+- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md),
   for the identification of $X_\Gamma(\mathbb{C})$ with $\mathfrak{H}^*/\Gamma$
 
 ## Expansion

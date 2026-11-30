@@ -3,9 +3,9 @@
 Let $N$ be a positive integer and $\Gamma$ a group of level $N$, that is,
 $\Gamma_1(N) \subset \Gamma \subset \Gamma_0(N)$, a subgroup of finite index of $\mathrm{SL}_2(\mathbb{Z})$; let
 $X = \mathfrak{H}^*/\Gamma$ be the compact Riemann surface of the
-[modular curve page](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curve-of-a-group-of-level-n.md),
+[modular curve page](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md),
 $p \colon \mathfrak{H} \to X$ the restriction of the quotient map, and $S_2(\Gamma)$ the space of weight-two
-[cusp forms](../../../../NumberTheory/modular-forms-q-series/modular-forms/cusp-form.md) for $\Gamma$. A meromorphic modular form
+[cusp forms](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md) for $\Gamma$. A meromorphic modular form
 of weight two for $\Gamma$ is a meromorphic function $f$ on $\mathfrak{H}$, meromorphic at the cusps, with
 $f(\gamma z) = (c z + d)^2 f(z)$ for $\gamma = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in \Gamma$; the elements of
 $S_2(\Gamma)$ are such forms.
@@ -26,17 +26,17 @@ with image $P \in X$, the orders of $f$ and $\omega_f$ are related by:
 
 ## Depends on
 
-- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curve-of-a-group-of-level-n.md),
+- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md),
   for the compact Riemann surface $\mathfrak{H}^*/\Gamma$
-- [Cusp form](../../../../NumberTheory/modular-forms-q-series/modular-forms/cusp-form.md), for $S_2(\Gamma)$
-- [Congruence subgroup $\Gamma_0(N)$](../../../../NumberTheory/modular-forms-q-series/modular-forms/congruence-subgroup-gamma0.md)
-- [Congruence subgroup $\Gamma_1(N)$](../../../../NumberTheory/modular-forms-q-series/modular-forms/congruence-subgroup-gamma1.md)
+- [Cusp form](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for $S_2(\Gamma)$
+- [Congruence subgroup $\Gamma_0(N)$](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
+- [Congruence subgroup $\Gamma_1(N)$](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
 
 ## Proof depends on
 
-- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curve-of-a-group-of-level-n.md),
+- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md),
   for the charts of $\mathfrak{H}^*/\Gamma$ at the elliptic points and the cusps
-- [Cusp form](../../../../NumberTheory/modular-forms-q-series/modular-forms/cusp-form.md), for the invariance
+- [Cusp form](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for the invariance
   $f \mid_2 \gamma = f$, $\gamma \in \Gamma$, and the expansions at the cusps
 
 ## Expansion

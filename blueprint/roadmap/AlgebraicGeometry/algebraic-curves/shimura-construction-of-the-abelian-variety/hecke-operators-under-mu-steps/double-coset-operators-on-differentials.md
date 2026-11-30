@@ -1,19 +1,19 @@
 # Double coset operators on weight-two cusp forms as maps of differentials
 
 Let $N$ be a positive integer, $\Gamma$ a group of level $N$, $X = \mathfrak{H}^*/\Gamma$ the compact Riemann surface of
-the [modular curve page](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curve-of-a-group-of-level-n.md),
+the [modular curve page](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md),
 and, for $f \in S_2(\Gamma)$, $\omega_f$ the meromorphic differential on $X$ whose pullback to $\mathfrak{H}$ is $f(z)\,dz$,
 as in [weight-two modular forms and meromorphic differentials](../cusp-forms-as-one-forms-steps/weight-two-cusp-forms-as-holomorphic-differentials.md).
 Let $\alpha \in \mathrm{GL}_2(\mathbb{Q})$ with $\det \alpha > 0$, let $\Gamma_\alpha = \Gamma \cap \alpha^{-1} \Gamma \alpha$,
 $X_\alpha = \mathfrak{H}^*/\Gamma_\alpha$, and let $\pi_1, \pi_2 \colon X_\alpha \to X$ be the holomorphic maps induced by
 $z \mapsto z$ and $z \mapsto \alpha z$, as on the
-[Hecke endomorphisms page](../../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-endomorphisms-of-the-modular-jacobian.md).
+[Hecke endomorphisms page](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md).
 Write $\pi_2^*$ for the pullback of meromorphic differentials from $X$ to $X_\alpha$ and $\mathrm{Tr}_{\pi_1}$ for the
 trace along $\pi_1$ of meromorphic differentials on $X_\alpha$: if $\Gamma = \bigsqcup_i \Gamma_\alpha \beta_i$ and $\eta$ is a
 meromorphic differential on $X_\alpha$ that pulls back to $\mathfrak{H}$ as $h(z)\,dz$, then $\mathrm{Tr}_{\pi_1} \eta$ is the
 meromorphic differential on $X$ whose pullback to $\mathfrak{H}$ is $\sum_i h(\beta_i z)\, d(\beta_i z)$. Then, for the
 operator $[\Gamma \alpha \Gamma]_2$ of the
-[Hecke operators page](../../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-operators-of-level-n.md),
+[Hecke operators page](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n.md),
 
 $$\omega_{f \mid [\Gamma \alpha \Gamma]_2} = \mathrm{Tr}_{\pi_1}\bigl(\pi_2^* \omega_f\bigr) \qquad (f \in S_2(\Gamma)).$$
 
@@ -25,18 +25,18 @@ where $\Gamma \alpha \Gamma = \bigsqcup_i \Gamma \alpha \beta_i$.
 
 ## Depends on
 
-- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curve-of-a-group-of-level-n.md),
+- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md),
   for the compact Riemann surfaces $\mathfrak{H}^*/\Gamma$ and $\mathfrak{H}^*/\Gamma_\alpha$
 - [Weight-two modular forms and meromorphic differentials on $\mathfrak{H}^*/\Gamma$](../cusp-forms-as-one-forms-steps/weight-two-cusp-forms-as-holomorphic-differentials.md),
   for $\omega_f$
-- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-operators-of-level-n.md),
+- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n.md),
   for $[\Gamma \alpha \Gamma]_2$
-- [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-endomorphisms-of-the-modular-jacobian.md),
+- [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md),
   for $\Gamma_\alpha$, $\pi_1$ and $\pi_2$
 
 ## Proof depends on
 
-- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-operators-of-level-n.md),
+- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n.md),
   for $f \mid [\Gamma \alpha \Gamma]_2 = \sum_\nu f \mid_2 \alpha_\nu$ over any decomposition
   $\Gamma \alpha \Gamma = \bigsqcup_\nu \Gamma \alpha_\nu$
 - [Weight-two modular forms and meromorphic differentials on $\mathfrak{H}^*/\Gamma$](../cusp-forms-as-one-forms-steps/weight-two-cusp-forms-as-holomorphic-differentials.md),
