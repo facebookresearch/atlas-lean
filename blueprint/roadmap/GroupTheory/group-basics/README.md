@@ -3,6 +3,7 @@
 Group axioms and homomorphisms, subgroups and their lattice, cosets and index, normal subgroups, quotient groups and the isomorphism theorems, centres and centralizers, simple groups and particular groups such as cyclic, dihedral and dicyclic groups. Actions, conjugacy classes, commutators, extensions and the structure of abelian groups have their own fields.
 
 - [Group](group.md)
+- [Subgroup](subgroup.md)
 - [Normal subgroup](normal-subgroup.md)
 - [Simple group](simple-group.md)
 - [Abelian group](abelian-group.md)
@@ -15,3 +16,5 @@ Group axioms and homomorphisms, subgroups and their lattice, cosets and index, n
 - [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](lagrange-theorem.md)
 - [First isomorphism theorem for groups](first-isomorphism-groups.md)
 - [The image of a group homomorphism is a subgroup](homomorphism-image-subgroup.md)
+- [Characteristically simple groups](characteristically-simple-groups/README.md)
+- [Congruence modulo an element of an additive commutative monoid](congruence-modulo.md)
