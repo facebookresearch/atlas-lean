@@ -67,7 +67,10 @@ private def zeroEval (C : Type) [Ring C] [Algebra ℤ C] :
     NonUnital.chainLevel ℤ C C 0 →ₗ[ℤ] C := by
   let e := (TensorProduct.congr (LinearEquiv.refl ℤ C) (TensorPower.zeroEquiv ℤ C)).trans
     (TensorProduct.rid ℤ C)
-  exact (e.toAddEquiv.toIntLinearEquiv
+  let a : (C ⊗[ℤ] TensorPower ℤ 0 C) ≃+ C := by
+    letI : Module ℤ (C ⊗[ℤ] TensorPower ℤ 0 C) := TensorProduct.instModule
+    exact e.toAddEquiv
+  exact (a.toIntLinearEquiv
     (modM := AddCommGroup.toIntModule (C ⊗[ℤ] TensorPower ℤ 0 C))
     (modM₂ := Algebra.toModule)).toLinearMap
 
