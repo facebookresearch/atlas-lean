@@ -18,10 +18,10 @@ Their normalized variance contrast is the symmetric proportionality coefficient 
 Notredame, *How should we measure proportionality on relative gene expression data?*,
 Theory in Biosciences 135 (2016), equations (1)–(2) and Proposition 1,
 <https://doi.org/10.1007/s12064-015-0220-8>. The coefficient has a statistical interpretation
-for square-integrable variables when their variances do not both vanish. Its extreme values
-characterize almost-sure relationships, not pointwise identities on null sets. In Proposition
-1(iii) the transformed slope is the square root of a variance ratio: the ratio itself, not
-its square root as in intermediate terms of appendix equation (16), enters the identities.
+under a probability law for square-integrable variables whose variances have positive sum.
+Its extreme values characterize almost-sure relationships, not pointwise identities on null sets.
+In Proposition 1(iii) the transformed slope is the square root of a variance ratio: the ratio,
+not its square root as in intermediate terms of appendix equation (16), enters the identities.
 -/
 
 @[expose] public section
@@ -32,23 +32,27 @@ namespace ProbabilityTheory
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
-/-- The excess of sum variance over difference variance, divided by their total.
-Division is totalized; if both logs are constant almost surely, the value is not a statistical
-coefficient. -/
+/-- For real functions `A` and `B` and any measure, the difference between the variances of
+`A + B` and `A - B`, divided by their sum. On a probability space this is the statistical
+proportionality coefficient for square-integrable logs with `Var(A) + Var(B) > 0`. When both
+variances vanish, division is totalized to zero; that value has no statistical interpretation. -/
 noncomputable def proportionality (μ : Measure Ω) (A B : Ω → ℝ) : ℝ :=
   (Var[A + B; μ] - Var[A - B; μ]) / (Var[A + B; μ] + Var[A - B; μ])
 
 variable {μ : Measure Ω} [IsProbabilityMeasure μ] {A B : Ω → ℝ}
 
-/-- The variance contrast equals covariance divided by the arithmetic mean of the two variances
-(equation (2)), including the algebraic convention at a zero denominator. -/
+/-- For square-integrable real variables `A` and `B` on a probability space, the variance
+contrast equals twice their covariance divided by the sum of their variances (equation (2)). The
+equality also holds when both variances vanish, by totalized division; neither side then
+represents a statistical coefficient. -/
 theorem proportionality_eq_covariance (hA : MemLp A 2 μ) (hB : MemLp B 2 μ) :
     proportionality μ A B = 2 * cov[A, B; μ] / (Var[A; μ] + Var[B; μ]) := by
   rw [proportionality, variance_add hA hB, variance_sub hA hB]
   convert (mul_div_mul_left (2 * cov[A, B; μ]) (Var[A; μ] + Var[B; μ])
     (two_ne_zero : (2 : ℝ) ≠ 0)) using 2 <;> ring
 
-/-- Proposition 1(i): normalized log-ratio variance measures the deficit from one. -/
+/-- Proposition 1(i): for square-integrable real variables on a probability space with
+`U = Var(A) + Var(B) > 0`, the coefficient is `1 - Var(A - B) / U`. -/
 theorem proportionality_eq_one_sub (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
     (h : 0 < Var[A; μ] + Var[B; μ]) : proportionality μ A B =
       1 - Var[A - B; μ] / (Var[A; μ] + Var[B; μ]) := by
@@ -56,7 +60,8 @@ theorem proportionality_eq_one_sub (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
   field_simp [h.ne']
   ring
 
-/-- The excess above minus one is the normalized variance of the sum. -/
+/-- For square-integrable real variables on a probability space with `U = Var(A) + Var(B) > 0`,
+one plus their proportionality coefficient equals `Var(A + B) / U`. -/
 theorem one_add_proportionality (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
     (h : 0 < Var[A; μ] + Var[B; μ]) : 1 + proportionality μ A B =
       Var[A + B; μ] / (Var[A; μ] + Var[B; μ]) := by
@@ -64,7 +69,8 @@ theorem one_add_proportionality (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
   field_simp [h.ne']
   ring
 
-/-- On its statistical domain the coefficient lies between minus one and one, inclusive. -/
+/-- For square-integrable real variables on a probability space whose variances have positive
+sum, the proportionality coefficient belongs to the closed interval `[-1, 1]`. -/
 theorem proportionality_mem_Icc (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
     (h : 0 < Var[A; μ] + Var[B; μ]) : proportionality μ A B ∈ Set.Icc (-1) 1 := by
   constructor
@@ -82,7 +88,9 @@ private theorem variance_zero_iff_constant {X : Ω → ℝ} (hX : MemLp X 2 μ) 
     rw [variance_congr (Y := fun _ ↦ c) hc, ← covariance_self aemeasurable_const,
       covariance_const_left]
 
-/-- Perfect proportionality means a fixed additive offset between the logs, almost surely. -/
+/-- Let `A` and `B` be square-integrable logs on a probability space with `Var(A) + Var(B) > 0`.
+Their proportionality coefficient is `1` if and only if there is a real constant `c` such that
+`A - B = c` almost surely. -/
 theorem proportionality_eq_one_iff (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
     (h : 0 < Var[A; μ] + Var[B; μ]) : proportionality μ A B = 1 ↔
       ∃ c : ℝ, ∀ᵐ ω ∂μ, A ω - B ω = c := by
@@ -95,7 +103,9 @@ theorem proportionality_eq_one_iff (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
   · intro he
     simp [he]
 
-/-- The negative endpoint means a fixed sum of the two logs, almost surely. -/
+/-- Let `A` and `B` be square-integrable logs on a probability space with `Var(A) + Var(B) > 0`.
+Their proportionality coefficient is `-1` if and only if there is a real constant `c` such that
+`A + B = c` almost surely. -/
 theorem proportionality_eq_neg_one_iff (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
     (h : 0 < Var[A; μ] + Var[B; μ]) : proportionality μ A B = -1 ↔
       ∃ c : ℝ, ∀ᵐ ω ∂μ, A ω + B ω = c := by
@@ -110,8 +120,10 @@ theorem proportionality_eq_neg_one_iff (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
     rw [he, zero_div] at hs
     linarith
 
-/-- Proposition 1(ii): unequal standard deviations attenuate the Pearson correlation.
-Here `β` is the unsigned ratio of standard deviations. -/
+/-- Proposition 1(ii): for square-integrable real variables on a probability space with both
+variances positive, let `r` be their Pearson correlation and `β = √(Var(B) / Var(A))` their
+unsigned standard deviation ratio. Then the proportionality coefficient is `2r / (β + 1/β)`: the
+factor multiplying `r` is less than one when the standard deviations differ. -/
 theorem proportionality_eq_pearson (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
     (hu : 0 < Var[A; μ]) (hv : 0 < Var[B; μ]) :
     let β := √(Var[B; μ] / Var[A; μ])
@@ -128,8 +140,9 @@ theorem proportionality_eq_pearson (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
   field_simp
   ring
 
-/-- Equation (1) for the asymmetric statistic, with the same unsigned slope and ordinary
-population Pearson correlation as in Proposition 1(ii). -/
+/-- For square-integrable real variables on a probability space with both variances positive,
+write `β = √(Var(B) / Var(A))` and let `r` denote their Pearson correlation. The asymmetric
+statistic `Var(A - B) / Var(A)` equals `1 + β² - 2βr` (equation (1)). -/
 theorem variance_sub_div_eq_pearson (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
     (hu : 0 < Var[A; μ]) (hv : 0 < Var[B; μ]) :
     let β := √(Var[B; μ] / Var[A; μ])
@@ -145,8 +158,9 @@ theorem variance_sub_div_eq_pearson (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
   field_simp
   ring
 
-/-- The asymmetric variance quotient needs only a positive first variance to be recovered
-from the symmetric coefficient. -/
+/-- For square-integrable real variables on a probability space with `Var(A) > 0`, the asymmetric
+quotient `Var(A - B) / Var(A)` equals `(1 - ρ)(1 + β²)`, where `ρ` is their proportionality
+coefficient and `β = √(Var(B) / Var(A))`. The second variance may be zero. -/
 theorem variance_sub_div_eq_proportionality (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
     (hu : 0 < Var[A; μ]) :
     Var[A - B; μ] / Var[A; μ] = (1 - proportionality μ A B) *
@@ -157,8 +171,9 @@ theorem variance_sub_div_eq_proportionality (hA : MemLp A 2 μ) (hB : MemLp B 2 
   ring
 
 omit [IsProbabilityMeasure μ] in
-/-- Proposition 1(iii) uses the ratio of variances (the **square** of the transformed slope).
-The difference may have zero variance in this form. -/
+/-- For any measure, put `s = Var(A + B)` and `T = Var(A - B) / s`. If `s > 0`, the normalized
+variance contrast equals `(1 - T) / (1 + T)` (Proposition 1(iii)), including when `T = 0`. This
+algebraic identity applies in particular to square-integrable logs under a probability law. -/
 theorem proportionality_eq_variance_ratio (hs : 0 < Var[A + B; μ]) :
     let T := Var[A - B; μ] / Var[A + B; μ]
     proportionality μ A B = (1 - T) / (1 + T) := by
@@ -167,7 +182,9 @@ theorem proportionality_eq_variance_ratio (hs : 0 < Var[A + B; μ]) :
   simp [div_div_div_cancel_right₀, hs.ne']
 
 omit [IsProbabilityMeasure μ] in
-/-- The reciprocal form of Proposition 1(iii) additionally needs a positive variance ratio. -/
+/-- For any measure, let `s = Var(A + B) > 0` and `T = Var(A - B) / s`. If also `T > 0`, the
+normalized variance contrast equals `1 - 2 / (1 + 1/T)` (Proposition 1(iii)). Unlike the direct
+variance-ratio formula, this reciprocal form excludes zero difference variance. -/
 theorem proportionality_eq_reciprocal (hs : 0 < Var[A + B; μ])
     (hT : 0 < Var[A - B; μ] / Var[A + B; μ]) :
     let T := Var[A - B; μ] / Var[A + B; μ]
@@ -178,8 +195,9 @@ theorem proportionality_eq_reciprocal (hs : 0 < Var[A + B; μ])
   field_simp
   ring
 
-/-- Proposition 1(iv) in variance coordinates. The difference is oriented as `A - B`.
-Neither transformed variance is individually required to be positive. -/
+/-- Proposition 1(iv): for square-integrable real variables on a probability space with
+`U = Var(A) + Var(B) > 0`, the coefficient of their sum `A + B` and oriented difference `A - B`
+equals `(Var(A) - Var(B)) / U`. Either transformed variance may vanish. -/
 theorem proportionality_sum_sub (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
     (h : 0 < Var[A; μ] + Var[B; μ]) :
     proportionality μ (A + B) (A - B) = (Var[A; μ] - Var[B; μ]) / (Var[A; μ] + Var[B; μ]) := by
@@ -192,7 +210,9 @@ theorem proportionality_sum_sub (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
   field_simp
   ring
 
-/-- Proposition 1(iv) in the original unsigned slope coordinate. -/
+/-- For square-integrable real variables on a probability space with `Var(A) > 0`, put
+`β = √(Var(B) / Var(A))`. The coefficient of `A + B` and `A - B`, in that orientation, is
+`(1 - β²) / (1 + β²)` (Proposition 1(iv)), even when `Var(B) = 0`. -/
 theorem proportionality_sum_sub_eq_slope (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
     (hu : 0 < Var[A; μ]) :
     let β := √(Var[B; μ] / Var[A; μ])
@@ -205,8 +225,9 @@ theorem proportionality_sum_sub_eq_slope (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
 
 variable {X Y : Ω → ℝ}
 
-/-- The logs of positive amounts have coefficient one precisely when the ratio is almost surely a
-single positive real number. Positivity and equality are only needed almost surely. -/
+/-- On a probability space, suppose `X` and `Y` are almost surely positive, their logarithms are
+square-integrable, and `Var(log X) + Var(log Y) > 0`. The proportionality coefficient of their
+logs is `1` if and only if there is a single `k > 0` such that `X / Y = k` almost surely. -/
 theorem proportionality_log_eq_one_iff
     (hX : ∀ᵐ ω ∂μ, 0 < X ω) (hY : ∀ᵐ ω ∂μ, 0 < Y ω)
     (hA : MemLp (Real.log ∘ X) 2 μ) (hB : MemLp (Real.log ∘ Y) 2 μ)
@@ -225,7 +246,9 @@ theorem proportionality_log_eq_one_iff
     filter_upwards [hX, hY, hk] with ω hx hy he
     simpa only [Function.comp_apply, Real.log_div hx.ne' hy.ne'] using congrArg Real.log he
 
-/-- At the negative endpoint the positive amounts have almost surely constant product. -/
+/-- On a probability space, suppose `X` and `Y` are almost surely positive, their logarithms are
+square-integrable, and `Var(log X) + Var(log Y) > 0`. The proportionality coefficient of their
+logs is `-1` if and only if there is a single `k > 0` such that `X * Y = k` almost surely. -/
 theorem proportionality_log_eq_neg_one_iff
     (hX : ∀ᵐ ω ∂μ, 0 < X ω) (hY : ∀ᵐ ω ∂μ, 0 < Y ω)
     (hA : MemLp (Real.log ∘ X) 2 μ) (hB : MemLp (Real.log ∘ Y) 2 μ)
@@ -245,8 +268,9 @@ theorem proportionality_log_eq_neg_one_iff
     simpa only [Function.comp_apply, Real.log_mul hx.ne' hy.ne'] using congrArg Real.log he
 
 omit [IsProbabilityMeasure μ] in
-/-- Dividing both amounts by the same positive random reference preserves their log difference.
-This does not assert that it preserves either individual variance. -/
+/-- For any measure, if the amounts `X`, `Y` and their shared divisor `Z` are almost everywhere
+positive, then `log(X/Z) - log(Y/Z) = log(X/Y)` almost everywhere. No square-integrability
+assumption is needed for this cancellation. -/
 theorem log_sub_log_div_common {Z : Ω → ℝ} (hX : ∀ᵐ ω ∂μ, 0 < X ω)
     (hY : ∀ᵐ ω ∂μ, 0 < Y ω) (hZ : ∀ᵐ ω ∂μ, 0 < Z ω) :
     ∀ᵐ ω ∂μ, Real.log (X ω / Z ω) - Real.log (Y ω / Z ω) = Real.log (X ω / Y ω) := by
@@ -254,8 +278,11 @@ theorem log_sub_log_div_common {Z : Ω → ℝ} (hX : ∀ᵐ ω ∂μ, 0 < X ω)
   rw [Real.log_div hx.ne' hz.ne', Real.log_div hy.ne' hz.ne', Real.log_div hx.ne' hy.ne']
   ring
 
-/-- Unlike a random reference, a deterministic positive divisor preserves proportionality.
-The two divisors can even be different constants. -/
+/-- On a probability space, let `X` and `Y` be almost surely positive with square-integrable
+logs. Dividing them by strictly positive deterministic constants, possibly different, preserves
+the proportionality of their logs. The equality of totalized quotients holds even when both log
+variances vanish, without assigning the value a statistical interpretation there. A shared random
+divisor need not preserve the coefficient. -/
 theorem proportionality_log_div_const (hX : ∀ᵐ ω ∂μ, 0 < X ω) (hY : ∀ᵐ ω ∂μ, 0 < Y ω)
     (hA : MemLp (Real.log ∘ X) 2 μ) (hB : MemLp (Real.log ∘ Y) 2 μ)
     {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
