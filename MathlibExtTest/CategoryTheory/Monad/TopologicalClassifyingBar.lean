@@ -217,13 +217,13 @@ private theorem universal_bundle_one_coordinate (ga gb : G) :
   have hyb := congrFun hy (Fin.last 0).succ
   rewrite [EBarDegreeHomeomorph_apply, ht] at hyb
   have hinner : y.2.1 = gb := by
-    simpa only [Fin.cons_succ, Fin.snoc_last, Fin.cons_zero] using hyb
-  have hπ : (EBarToBBar G).app (op (SimplexCategory.mk 1)) =
-      ClassifyingBar.augmentation (GTopMon G) ▷
-        ((monadPow (tensorMonad (GTop G)) 1).obj topPoint) := by
-    simpa only [EBarToBBar, ClassifyingBar.universalBundleNatTrans_app] using
-      ClassifyingBar.universalBundleMap_app_op_mk (GTopMon G) 1
-  rewrite [hπ, BBarDegreeHomeomorph_apply]
+    have hcoord : y.2.1 = ![ga, gb] (Fin.last 0).succ := by
+      simpa only [Fin.cons_succ, Fin.snoc_last] using hyb
+    exact hcoord.trans (by rfl)
+  letI instGTopMonObjForBundleClient : MonObj (GTop G) := GTopMonObj G
+  have hπ := ClassifyingBar.universalBundleMap_app_op_mk (GTopMon G) 1
+  rewrite [EBarToBBar, ClassifyingBar.universalBundleNatTrans_app, hπ,
+    BBarDegreeHomeomorph_apply]
   change (topMonadPowTupleHomeomorph (G := G) topPoint 1 y.2).1 = ![gb]
   rewrite [ht]
   change Fin.snoc (fun i : Fin 0 => Fin.elim0 i) y.2.1 = ![gb]
