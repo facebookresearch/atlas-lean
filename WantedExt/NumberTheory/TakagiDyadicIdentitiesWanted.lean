@@ -81,18 +81,6 @@ public theorem_wanted dcDNodes_eq_sum_digit_weight (n : ℕ) (hn : 0 < n) :
           2 ^ i * ((n / 2 ^ i % 2 : ℕ) : ℤ) *
             ((Nat.log 2 n : ℤ) - i - 2 * (Nat.digits 2 (n / 2 ^ i)).sum + 4)
 
-/-- **Consecutive Takagi values at dyadic rationals.** Let $k$ and $r$ be natural numbers with
-$r < 2^k$ and put $n = 2^k + r$. Write $\tau(m, k-1)$ for the Takagi value of the dyadic
-presentation $m/2^k$, and $s_1(n)$ for the number of ones in the binary expansion of $n$. Then
-$\tau(r+1, k-1) = \tau(r, k-1) + (k - 2 s_1(n) + 2)/2^k$.
-
-Source: Laura Monroe, *Takagi Function Identities on Dyadic Rationals*, Journal of Integer
-Sequences 27 (2024), Article 24.2.7, Theorem 26 (`jis-2024-24.2.7-thm-26`). -/
-public theorem_wanted takagi_dyadic_succ (k r : ℕ) (hr : r < 2 ^ k) :
-    takagiNewdef (r + 1) ((k : ℤ) - 1) =
-      takagiNewdef r ((k : ℤ) - 1) +
-        ((k : ℝ) - 2 * (Nat.digits 2 (2 ^ k + r)).sum + 2) / 2 ^ k
-
 /-- **Trollope's formula via the Takagi function.** For a natural number $m$, write $s_1(m)$ for
 the sum of the binary digits of $m$ and $S_1(m) = \sum_{i=0}^{m-1} s_1(i)$. Let $k$ and $r$ be
 natural numbers with $r < 2^k$, and put $n = 2^k + r$ and $x = r / 2^k$. Write $\tau(x)$ for
