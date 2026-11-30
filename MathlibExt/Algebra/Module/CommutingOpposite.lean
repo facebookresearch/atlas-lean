@@ -81,11 +81,4 @@ theorem oppositeOfCommutingAction_smulComm {R : Type z}
   change r • (MulOpposite.unop a • m) = MulOpposite.unop a • (r • m)
   exact smul_comm r (MulOpposite.unop a) m
 
-/-- Let `A` be a semiring and `M` an `A`-semimodule whose scalar operators commute: `a • (b • m)=b
-• (a • m)` for all `a,b,m`. For the constructed `Aᵐᵒᵖ`-action, `SMulCommClass A Aᵐᵒᵖ M` holds. -/
-theorem oppositeOfCommutingAction_actionsComm :
-    letI := oppositeOfCommutingAction A M
-    SMulCommClass A Aᵐᵒᵖ M :=
-  oppositeOfCommutingAction_smulComm A M (R := A)
-
 end Module

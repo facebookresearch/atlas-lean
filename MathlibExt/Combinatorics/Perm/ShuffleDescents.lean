@@ -13,6 +13,7 @@ public import MathlibExt.AlgebraicTopology.SimplicialObject.EilenbergZilber.Shuf
 public import Mathlib.Order.Fin.Basic
 public import Mathlib.Data.Fin.Tuple.Sort
 public import Mathlib.Data.Finset.Card
+public import MathlibExt.Combinatorics.Enumerative.PermutationStatistics
 
 /-!
 # Adjacent descents and the shuffle cut
@@ -42,6 +43,15 @@ def descentPositions {n : ℕ} (σ : Perm (Fin n)) : Finset (Fin n) := by
 /-- Let `n : ℕ` and `σ : Equiv.Perm (Fin n)`. `descentNumber σ = (descentPositions σ).card`,
 counting positions `j` with `j+1<n` and `σ j > σ(j+1)`. -/
 def descentNumber {n : ℕ} (σ : Perm (Fin n)) : ℕ := (descentPositions σ).card
+
+/-- For every n : ℕ and σ : Equiv.Perm (Fin n), the adjacent-descent count agrees with the
+existing permutation statistic: descentNumber σ = MetaMathlibExt.permDescents σ. Both count
+j with j.val+1<n and σ(j+1)<σ(j), omitting the final position and allowing n=0. -/
+theorem descentNumber_eq_permDescents {n : ℕ} (σ : Perm (Fin n)) :
+    descentNumber σ = MetaMathlibExt.permDescents σ := by
+  classical
+  unfold descentNumber descentPositions MetaMathlibExt.permDescents
+  congr 1
 
 /-- For `p,q : ℕ` and `σ ∈ S_(p+q)`, `IsShuffle σ` holds if and only if every adjacent descent `σ
 j > σ(j+1)` with `j+1<p+q` satisfies `j+1=p`. This is equivalent to increasing order inside
