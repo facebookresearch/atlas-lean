@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.Ring.Parity
 public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsum
 import all MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsum
 import MathlibExt.Combinatorics.Words.FibonacciFactorization
@@ -334,6 +335,21 @@ private theorem word_reverse (j : ℕ) :
   rw [hw]
   exact (blocks_spec j _ (List.getElem_mem _)).1
 
+private theorem palindrome_eq_enclosed_from_two (n : ℕ) :
+    upperWythoffUnsumPalindrome (n + 2) = enclosed (central n) := by
+  have hindex : (blocks n).length - 1 = 2 * (n + 2) - 2 := by rw [blocks_length]; omega
+  have hlast : (blocks n).length - 1 < (blocks n).length := by rw [blocks_length]; omega
+  rw [upperWythoffUnsumPalindrome, ← hindex,
+    upperWythoffUnsumPalindrome_tendsto.word_eq_block hlast, List.getElem_length_sub_one_eq_getLast]
+  cases n <;> simp [blocks, central, enclosed]
+
+private theorem ending_eq (n : ℕ) : ending n = if Odd n then [3, 5] else [5, 3] := by
+  induction n with
+  | zero => simp [ending]
+  | succ n ih =>
+    rw [ending, ih]
+    by_cases h : Odd n <;> simp [h, Nat.odd_add_one]
+
 end MetaMathlibExt.upperWythoffUnsumPalindrome_reverse
 
 namespace MetaMathlibExt
@@ -352,5 +368,50 @@ public theorem upperWythoffUnsumPalindrome_reverse {i : ℕ} (hi : 1 ≤ i) :
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hi
   simpa only [upperWythoffUnsumPalindrome, Nat.mul_add, Nat.mul_one, Nat.add_sub_cancel_left]
     using upperWythoffUnsumPalindrome_reverse.word_reverse (2 * k)
+
+/-!
+## References
+
+* Wieb Bosma, René Bruin, Robbert Fokkink, Jonathan Grube, Anniek Reuijl, and Thian Tromp,
+  *Using Walnut to Solve Problems from the OEIS*, Journal of Integer Sequences 28 (2025),
+  Article 25.3.8, Section 2, Lemmas 4 and 7.
+  https://cs.uwaterloo.ca/journals/JIS/VOL28/Fokkink/fokkink9.html
+-/
+
+open upperWythoffUnsumPalindrome_reverse in
+/-- **When one palindrome is a prefix of the next.** Let $g_k$ be the $k$-th gap between
+consecutive unsums (OEIS A260317), counted from zero, and let $m_0 < m_1 < \cdots$ be the
+markers, the indices $k \ge 10$ with $g_k = 2$, in increasing order. For $i \ge 1$ let $W_i$
+be the word of the gaps $g_k$ with $m_{2i-2} < k < m_{2i-1}$, in increasing order of $k$. Then
+for every $i \ge 1$, the word $W_i$ is a prefix of $W_{i+1}$ if and only if $i$ is odd.
+
+Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
+Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
+Lemma 7 (`jis-2025-25.3.8-lem-7`). -/
+public theorem upperWythoffUnsumPalindrome_isPrefix_succ_iff {i : ℕ} (hi : 1 ≤ i) :
+    upperWythoffUnsumPalindrome i <+: upperWythoffUnsumPalindrome (i + 1) ↔ Odd i := by
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hi
+  cases n with
+  | zero =>
+    rw [show 1 + 0 = 1 by rfl, upperWythoffUnsumPalindrome_one, palindrome_eq_enclosed_from_two 0]
+    decide
+  | succ n =>
+    cases n with
+    | zero =>
+      change upperWythoffUnsumPalindrome (0 + 2) <+:
+        upperWythoffUnsumPalindrome (1 + 2) ↔ Odd 2
+      rw [palindrome_eq_enclosed_from_two 0, palindrome_eq_enclosed_from_two 1]
+      decide
+    | succ n =>
+      rw [show 1 + (n + 1 + 1) = n + 1 + 2 by omega, palindrome_eq_enclosed_from_two (n + 1),
+        palindrome_eq_enclosed_from_two (n + 2)]
+      -- Cancel the shared initial three and central word, then compare the next digit.
+      change 3 :: (central (n + 1) ++ [3]) <+:
+        3 :: ((letters (n + 2) ++ central n) ++ [3]) ↔ Odd (n + 1 + 2)
+      rw [letters_ending (n + 1), List.prefix_cons_inj]
+      simp only [List.append_assoc, List.prefix_self_append_iff,
+        List.singleton_prefix_iff_head?_eq_some, ending_eq]
+      have hparity : Odd (n + 1 + 2) ↔ Odd (n + 1) := by simp only [Nat.odd_iff]; omega
+      by_cases h : Odd (n + 1) <;> simp [h, hparity]
 
 end MetaMathlibExt
