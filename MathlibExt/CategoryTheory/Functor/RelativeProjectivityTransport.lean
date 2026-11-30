@@ -11,6 +11,7 @@ module
 
 public import MathlibExt.CategoryTheory.Adjunction.RelativeInjectivity
 public import Mathlib.CategoryTheory.Whiskering
+public import Mathlib.CategoryTheory.Functor.EpiMono
 
 /-!
 # Transport of relative lifting and extension properties
@@ -22,7 +23,7 @@ extend across every arrow whose `U`-image is split mono.
 Natural isomorphisms preserve these properties by conjugating sections
 and retractions. Postcomposition gives one implication in general;
 reflection of the relevant split-image arrows gives the converse,
-in particular for full faithful functors and equivalences. All category
+in particular for fully faithful functors and equivalences. All category
 object and morphism universes are independent.
 -/
 
@@ -43,7 +44,8 @@ variable {C : Type uC} [Category.{vC} C]
 namespace SplitEpi
 
 /-- Let `D,C` be categories, `U,U′ : D → C`, and `e : U ≅ U′`.
-For `g : Y → Z` in `D` and a section `s : U(Z) → U(Y)` of `U(g)`, conjugation gives the section `e_Z⁻¹ ≫ s ≫ e_Y` of
+For `g : Y → Z` in `D` and a section `s : U(Z) → U(Y)` of `U(g)`, conjugation gives the section
+`e_Z⁻¹ ≫ s ≫ e_Y` of
 `U′(g)`. -/
 def ofNatIso {U U' : D ⥤ C} (e : U ≅ U') {Y Z : D} (g : Y ⟶ Z)
     (s : SplitEpi (U.map g)) : SplitEpi (U'.map g) where
@@ -61,7 +63,8 @@ def ofNatIso {U U' : D ⥤ C} (e : U ≅ U') {Y Z : D} (g : Y ⟶ Z)
         rw [s.id, Category.id_comp, e.inv_hom_id_app Z]
 
 /-- Let `D,C` be categories, `U,U′ : D → C`, and `e : U ≅ U′`.
-For `g : Y → Z` in `D` and a section `s : U(Z) → U(Y)` of `U(g)`, the transported section is exactly `e_Z⁻¹ ≫ s ≫ e_Y`,
+For `g : Y → Z` in `D` and a section `s : U(Z) → U(Y)` of `U(g)`, the transported section is
+exactly `e_Z⁻¹ ≫ s ≫ e_Y`,
 with domain `U′(Z)` and codomain `U′(Y)`. -/
 @[simp]
 theorem ofNatIso_section {U U' : D ⥤ C} (e : U ≅ U') {Y Z : D} (g : Y ⟶ Z)
@@ -87,7 +90,8 @@ theorem ofNatIso_trans {U U' U'' : D ⥤ C} (e : U ≅ U') (e' : U' ≅ U'')
   simp [ofNatIso, Category.assoc]
 
 /-- Let `D,C` be categories, `U,U′ : D → C`, and `e : U ≅ U′`.
-For `g : Y → Z` in `D` and a section `s : U(Z) → U(Y)` of `U(g)`, transport first by `e` and then by `e⁻¹` recovers the
+For `g : Y → Z` in `D` and a section `s : U(Z) → U(Y)` of `U(g)`, transport first by `e` and
+then by `e⁻¹` recovers the
 original section of `U(g)`. -/
 @[simp]
 theorem ofNatIso_symm {U U' : D ⥤ C} (e : U ≅ U') {Y Z : D} (g : Y ⟶ Z)
@@ -116,7 +120,8 @@ theorem ofNatIso_whiskerLeft {U U' : D ⥤ C} (e : U ≅ U') (K : E ⥤ D)
   rfl
 
 /-- Let `D,C` be categories, `U,U′ : D → C`, and `e : U ≅ U′`.
-For `g : Y → Z` in `D` and a section `s : U(Z) → U(Y)` of `U(g)`, for any functor `V : C → B`, transporting its image
+For `g : Y → Z` in `D` and a section `s : U(Z) → U(Y)` of `U(g)`, for any functor `V : C → B`,
+transporting its image
 section by the target-whiskered isomorphism equals applying `V`
 to the section transported by `e`. -/
 theorem ofNatIso_whiskerRight {U U' : D ⥤ C} (e : U ≅ U') (V : C ⥤ B)
@@ -126,24 +131,6 @@ theorem ofNatIso_whiskerRight {U U' : D ⥤ C} (e : U ≅ U') (V : C ⥤ B)
   change V.map (e.inv.app Z) ≫ V.map s.section_ ≫ V.map (e.hom.app Y) =
     V.map (e.inv.app Z ≫ s.section_ ≫ e.hom.app Y)
   rw [Functor.map_comp, Functor.map_comp]
-
-/-- Let `C,B` be categories and `V : C → B` full and faithful.
-For `g : X → Y`, any section of `V(g)` lifts through fullness to a
-section of `g`, with its section equation reflected by faithfulness. -/
-noncomputable def ofMap (V : C ⥤ B) [V.Full] [V.Faithful]
-    {X Y : C} (g : X ⟶ Y) (s : SplitEpi (V.map g)) : SplitEpi g where
-  section_ := V.preimage s.section_
-  id := by
-    apply V.map_injective
-    rw [Functor.map_comp, V.map_preimage, s.id, Functor.map_id]
-
-/-- Let `C,B` be categories and `V : C → B` full and faithful.
-The image under `V` of the section lifted from a section of `V(g)`
-is exactly that specified image section. -/
-@[simp]
-theorem map_ofMap_section (V : C ⥤ B) [V.Full] [V.Faithful]
-    {X Y : C} (g : X ⟶ Y) (s : SplitEpi (V.map g)) :
-    V.map (ofMap V g s).section_ = s.section_ := V.map_preimage _
 
 end SplitEpi
 
@@ -161,18 +148,6 @@ theorem isSplitEpi_map_iff_of_natIso {U U' : D ⥤ C} (e : U ≅ U')
   · intro h
     obtain ⟨s⟩ := h.exists_splitEpi
     exact IsSplitEpi.mk' (SplitEpi.ofNatIso e.symm g s)
-
-/-- Let `C,B` be categories and `V : C → B` full and faithful.
-For `g : X → Y`, `V(g)` is split epi if and only if `g` is split epi. -/
-theorem isSplitEpi_map_iff_of_full_faithful (V : C ⥤ B) [V.Full] [V.Faithful]
-    {X Y : C} (g : X ⟶ Y) : IsSplitEpi (V.map g) ↔ IsSplitEpi g := by
-  constructor
-  · intro h
-    obtain ⟨s⟩ := h.exists_splitEpi
-    exact IsSplitEpi.mk' (SplitEpi.ofMap V g s)
-  · intro h
-    obtain ⟨s⟩ := h.exists_splitEpi
-    exact IsSplitEpi.mk' (s.map V)
 
 /-- Let `D,C,B` be categories, `U : D → C`, `U′ : D → B`,
 and `P : D`. If every arrow with split-epi `U`-image also has
@@ -225,7 +200,7 @@ theorem isRelativeProjective_comp_iff_of_full_faithful (U : D ⥤ C) (V : C ⥤ 
     [V.Full] [V.Faithful] (P : D) :
     (U ⋙ V).IsRelativeProjective P ↔ U.IsRelativeProjective P :=
   isRelativeProjective_comp_iff_of_reflects U V P
-    (fun g h => (isSplitEpi_map_iff_of_full_faithful V (U.map g)).mp h)
+    (fun g h => (V.isSplitEpi_iff (U.map g)).mp h)
 
 /-- For categories `D,C,B`, functor `U : D → C`, equivalence
 `e : C ≌ B`, and `P : D`, relative projectivity for `U ⋙ e` is
