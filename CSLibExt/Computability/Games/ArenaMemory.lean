@@ -372,8 +372,187 @@ def condition {C : Type w} (c : A.Edge → C) (Ω : Set (ωSequence C)) : Set A.
 def winsWith (W : Set A.Play) (p : Player) (P : A.Strategy p → Prop) (v : A.Vertex) : Prop :=
   ∃ σ, P σ ∧ WinsFrom W σ v
 
+/-- A change of names for vertices and edges. The two bijections preserve both endpoints
+and the owner, but need not preserve the universe of either carrier. -/
+structure Iso (A B : Arena) where
+  vertex : A.Vertex ≃ B.Vertex
+  edge : A.Edge ≃ B.Edge
+  source_eq (e : A.Edge) : B.source (edge e) = vertex (A.source e)
+  target_eq (e : A.Edge) : B.target (edge e) = vertex (A.target e)
+  owner_eq (x : A.Vertex) : B.owner (vertex x) = A.owner x
+
+namespace Iso
+
+variable {B : Arena} (i : Iso A B)
+
+/-- Undo a change of names. -/
+def symm : Iso B A where
+  vertex := i.vertex.symm
+  edge := i.edge.symm
+  source_eq e := i.vertex.injective <| by simpa using (i.source_eq (i.edge.symm e)).symm
+  target_eq e := i.vertex.injective <| by simpa using (i.target_eq (i.edge.symm e)).symm
+  owner_eq x := by simpa using (i.owner_eq (i.vertex.symm x)).symm
+
+/-- The underlying quiver prefunctor maps arrows by edge identity, not by endpoints alone. -/
+def prefunctor : Prefunctor A.Vertex B.Vertex where
+  obj := i.vertex
+  map e := ⟨i.edge e.val, (i.source_eq _).trans (congrArg i.vertex e.property.1),
+    (i.target_eq _).trans (congrArg i.vertex e.property.2)⟩
+
+/-- Relabel a finite history, including both endpoints. -/
+def history (h : A.History) : B.History :=
+  ⟨i.vertex h.first, i.vertex h.last, i.prefunctor.mapPath h.path⟩
+
+/-- Relabel a legal infinite play, edge for edge. -/
+def play (π : A.Play) : B.Play where
+  start := i.vertex π.start
+  edges := π.edges.map i.edge
+  first_edge := (i.source_eq _).trans (congrArg i.vertex π.first_edge)
+  adjacent n := (i.target_eq _).trans
+    ((congrArg i.vertex (π.adjacent n)).trans (i.source_eq _).symm)
+
+private theorem snoc_as {G : Arena} (h : G.History) (e : G.Move h.last) {y : G.Vertex}
+    (endAt : G.target e.val = y) : h.snoc e =
+    ⟨h.first, y, h.path.cons ⟨e.val, e.property, endAt⟩⟩ := by
+  subst y
+  rfl
+
+/-- Mapping a prefix commutes with taking it. -/
+theorem play_prefix (π : A.Play) (n : ℕ) : (i.play π).prefix n = i.history (π.prefix n) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [Play.prefix_succ, Play.prefix_succ]
+    let f : B.Move (i.history (π.prefix n)).last :=
+      ⟨i.edge (π.edges n), (i.source_eq _).trans (congrArg i.vertex (π.move n).property)⟩
+    exact (snoc_congr ih (f := f) rfl).trans (snoc_as _ f (i.target_eq _))
+
+/-- Pull a strategy back to the original names. Its argument is the relabeled history and
+its result is the inverse image of the edge it selected. -/
+def pull {p : Player} (σ : B.Strategy p) : A.Strategy p := fun h own =>
+  let a := σ (i.history h) ((i.owner_eq h.last).trans own)
+  ⟨i.edge.symm a.val, i.vertex.injective <| by
+    rw [← i.source_eq, Equiv.apply_symm_apply]
+    exact a.property⟩
+
+/-- Every play following the pulled-back strategy follows the original after relabeling. -/
+theorem consistent_play {p : Player} {σ : B.Strategy p} {π : A.Play} (h : Consistent (i.pull σ) π) :
+    Consistent σ (i.play π) := by
+  intro n
+  rw [i.play_prefix]
+  intro owns
+  have own : A.owner (π.prefix n).last = p := (i.owner_eq _).symm.trans owns
+  change _ = i.edge (π.edges n)
+  simpa only [pull, Equiv.apply_symm_apply] using congrArg i.edge (h n own)
+
+/-- Relabeling preserves winning for a pair of colorings that agree on corresponding edges. -/
+theorem winsFrom_pull {C : Type*} {a : A.Edge → C} {b : B.Edge → C}
+    (color : ∀ e, b (i.edge e) = a e) {Ω : Set (ωSequence C)} {p : Player} {σ : B.Strategy p}
+    {v : A.Vertex} (h : WinsFrom (condition b Ω) σ (i.vertex v)) :
+    WinsFrom (condition a Ω) (i.pull σ) v := by
+  intro π start cons
+  have winner := h (i.play π) (congrArg i.vertex start) (i.consistent_play cons)
+  have colors : (i.play π).edges.map b = π.edges.map a :=
+    DFunLike.ext _ _ fun n => color (π.edges n)
+  cases p <;> simpa only [WonBy, condition, Set.mem_ofPred_eq, colors] using winner
+
+/-- Vertex-only dependence survives a change of names. -/
+theorem positional_pull {p : Player} {σ : B.Strategy p} (h : IsPositional σ) :
+    IsPositional (i.pull σ) := by
+  intro j k a b same
+  exact congrArg i.edge.symm (h (i.history j) (i.history k) _ _ (congrArg i.vertex same))
+
+/-- Transport memory by feeding the old update the renamed edge; keep the carrier and
+initial state. In particular there is no increase in the number of states. -/
+def pullMemory {M : Type*} (μ : B.Memory M) : A.Memory M where
+  initial := μ.initial
+  tr m e := μ.tr m (i.edge e)
+
+private theorem list_mapPath {x y : A.Vertex} (h : @Quiver.Path A.Vertex A.quiver x y) :
+    edgeList (i.prefunctor.mapPath h) = (edgeList h).map i.edge := by
+  induction h with
+  | nil => rfl
+  | cons k e ih =>
+    simp only [Prefunctor.mapPath_cons, edgeList, ih, List.map_append, List.map_cons, List.map_nil]
+    rfl
+
+/-- Memory sees exactly the same chronological word after renaming the alphabet. -/
+theorem read_pullMemory {M : Type*} (μ : B.Memory M) (h : A.History) :
+    (i.pullMemory μ).read h = μ.read (i.history h) := by
+  change _ = μ.mtr μ.initial (edgeList (i.prefunctor.mapPath h.path))
+  rw [list_mapPath]
+  simp only [Memory.read, pullMemory, FLTS.mtr, List.foldl_map]
+
+/-- Pulling back a strategy keeps any bound on its memory. -/
+theorem usesAtMost_pull {p : Player} {σ : B.Strategy p} {m : ℕ} (h : UsesAtMost σ m) :
+    UsesAtMost (i.pull σ) m := by
+  obtain ⟨k, hk, μ, f, rfl⟩ := h
+  let g : A.Policy p (Fin k) := fun v a s =>
+    let e := f (i.vertex v) ((i.owner_eq v).trans a) s
+    ⟨i.edge.symm e.val, i.vertex.injective <| by
+      rw [← i.source_eq, Equiv.apply_symm_apply]
+      exact e.property⟩
+  refine ⟨k, hk, i.pullMemory μ, g, ?_⟩
+  funext ρ a
+  apply Subtype.ext
+  change i.edge.symm (f _ _ ((i.pullMemory μ).read ρ)).val = _
+  rw [i.read_pullMemory]
+  rfl
+
+variable {C : Type*} {a : A.Edge → C} {b : B.Edge → C} {Ω : Set (ωSequence C)}
+
+/-- Transport a winning witness and an additional property of that same witness. -/
+theorem winsWith_pull (color : ∀ e, b (i.edge e) = a e) {p : Player} {v : A.Vertex}
+    {P : A.Strategy p → Prop} {Q : B.Strategy p → Prop} (stable : ∀ σ, Q σ → P (i.pull σ))
+    (h : winsWith (condition b Ω) p Q (i.vertex v)) : winsWith (condition a Ω) p P v := by
+  obtain ⟨σ, hs, hw⟩ := h
+  exact ⟨i.pull σ, stable σ hs, i.winsFrom_pull color hw⟩
+
+/-- Corresponding starts belong to the same player's winning region. -/
+theorem winningRegion_iff (color : ∀ e, b (i.edge e) = a e) (p : Player) (v : A.Vertex) :
+    v ∈ winningRegion (condition a Ω) p ↔ i.vertex v ∈ winningRegion (condition b Ω) p := by
+  constructor
+  · rintro ⟨σ, h⟩
+    have back (e : B.Edge) : a (i.symm.edge e) = b e := by
+      simpa [symm] using (color (i.edge.symm e)).symm
+    exact ⟨i.symm.pull σ, i.symm.winsFrom_pull back (by simpa [symm] using h)⟩
+  · rintro ⟨σ, h⟩
+    exact ⟨i.pull σ, i.winsFrom_pull color h⟩
+
+end Iso
+
+/-- Reindex a graph along arbitrary vertex and edge bijections. -/
+def reindex (A : Arena) {V E : Type*} (v : A.Vertex ≃ V) (e : A.Edge ≃ E) : Arena where
+  Vertex := V
+  Edge := E
+  source x := v (A.source (e.symm x))
+  target x := v (A.target (e.symm x))
+  owner x := A.owner (v.symm x)
+  total x := by
+    obtain ⟨a, ha⟩ := A.total (v.symm x)
+    exact ⟨e a, by simp [ha]⟩
+
+/-- The change of carrier in `reindex` is an isomorphism of owned multigraphs. -/
+def reindexIso (A : Arena) {V E : Type*} (v : A.Vertex ≃ V) (e : A.Edge ≃ E) :
+    Iso A (A.reindex v e) where
+  vertex := v
+  edge := e
+  source_eq x := congrArg (fun z => v (A.source z)) (e.symm_apply_apply x)
+  target_eq x := congrArg (fun z => v (A.target z)) (e.symm_apply_apply x)
+  owner_eq x := congrArg A.owner (v.symm_apply_apply x)
+
+private theorem exists_smallIso (A : Arena) [Finite A.Vertex] [Finite A.Edge] :
+    ∃ (B : Arena.{0, 0}), Finite B.Vertex ∧ Finite B.Edge ∧ Nonempty (Iso A B) := by
+  let _ := Fintype.ofFinite A.Vertex
+  let _ := Fintype.ofFinite A.Edge
+  let v := Fintype.equivFin A.Vertex
+  let e := Fintype.equivFin A.Edge
+  exact ⟨A.reindex v e, inferInstanceAs (Finite (Fin _)), inferInstanceAs (Finite (Fin _)),
+    ⟨A.reindexIso v e⟩⟩
+
 /-- Quantification over edge colorings of finite arenas. Both sets must be finite.
-Small carriers suffice for finite graphs: vertices and edges can each be numbered by a `Fin`. -/
+The quantifier uses small representatives. `OnFiniteGames.ofIso` and the objective-specific
+`onArena` lemmas recover witnesses on the supplied finite arena in any two universes. -/
 def OnFiniteGames {C : Type w} (Ω : Set (ωSequence C))
     (P : (G : Arena.{0, 0}) → Set G.Play → G.Vertex → Prop) : Prop :=
   ∀ (G : Arena.{0, 0}), Finite G.Vertex → Finite G.Edge →
@@ -403,6 +582,78 @@ def BiPositionallyDetermined {C : Type w} (Ω : Set (ωSequence C)) : Prop :=
 /-- Only Eve's witness is bounded by `m`; Adam may use arbitrary history. -/
 def DeterminedWithMemory {C : Type w} (Ω : Set (ωSequence C)) (m : ℕ) : Prop :=
   OnFiniteGames Ω fun _ W v => winsWith W .even (UsesAtMost · m) v ∨ v ∈ winningRegion W .odd
+
+/-- Specialize a property of small finite games to a finite arena in any two universes.
+The last argument transports that particular property along vertex and edge bijections;
+arbitrary predicates on the names themselves need not be invariant. -/
+theorem OnFiniteGames.ofIso {C : Type*} {Ω : Set (ωSequence C)}
+    {P : (B : Arena.{0, 0}) → Set B.Play → B.Vertex → Prop} (h : OnFiniteGames Ω P)
+    (A : Arena) [Finite A.Vertex] [Finite A.Edge] (c : A.Edge → C) (x : A.Vertex) {Q : Prop}
+    (transfer : ∀ (B : Arena.{0, 0}) (i : Iso A B),
+      P B (condition (c ∘ i.edge.symm) Ω) (i.vertex x) → Q) : Q := by
+  obtain ⟨B, hv, he, ⟨i⟩⟩ := exists_smallIso A
+  exact transfer B i (h B hv he _ _)
+
+private theorem color_back {C : Type*} {B : Arena} (i : Iso A B) (c : A.Edge → C) (e : A.Edge) :
+    (c ∘ i.edge.symm) (i.edge e) = c e := congrArg c (i.edge.symm_apply_apply e)
+
+/-- Determinacy on the given finite arena, without constraints on its carrier universes. -/
+theorem ObjectiveDetermined.onArena {C : Type*} {Ω : Set (ωSequence C)} (h : ObjectiveDetermined Ω)
+    (A : Arena) [Finite A.Vertex] [Finite A.Edge] (c : A.Edge → C) :
+    Determined (condition c Ω) := by
+  intro x
+  apply OnFiniteGames.ofIso h A c x
+  intro B i win
+  exact win.imp ((i.winningRegion_iff (color_back i c) .even x).mpr)
+    ((i.winningRegion_iff (color_back i c) .odd x).mpr)
+
+/-- Upgrade a winner at the actual start, pulling back a positional witness on a numbered game. -/
+theorem PositionalFor.onArena {C : Type*} {Ω : Set (ωSequence C)} {p : Player}
+    (h : PositionalFor p Ω)
+    (A : Arena) [Finite A.Vertex] [Finite A.Edge] (c : A.Edge → C) (x : A.Vertex)
+    (win : x ∈ winningRegion (condition c Ω) p) : winsWith (condition c Ω) p IsPositional x := by
+  apply OnFiniteGames.ofIso h A c x
+  intro B i upgrade
+  exact i.winsWith_pull (color_back i c) (fun _ => i.positional_pull)
+    (upgrade ((i.winningRegion_iff (color_back i c) p x).mp win))
+
+/-- Either player's conditional upgrade on an arbitrary finite arena. -/
+theorem BiPositional.onArena {C : Type*} {Ω : Set (ωSequence C)} (h : BiPositional Ω)
+    (A : Arena) [Finite A.Vertex] [Finite A.Edge] (c : A.Edge → C) (x : A.Vertex) (p : Player) :
+    x ∈ winningRegion (condition c Ω) p → winsWith (condition c Ω) p IsPositional x := by
+  cases p with
+  | even => exact h.1.onArena A c x
+  | odd => exact h.2.onArena A c x
+
+/-- Specialize the one-sided positional winner alternative to an arbitrary finite arena. -/
+theorem PositionallyDetermined.onArena {C : Type*} {Ω : Set (ωSequence C)}
+    (h : PositionallyDetermined Ω) (A : Arena) [Finite A.Vertex] [Finite A.Edge]
+    (c : A.Edge → C) (x : A.Vertex) : winsWith (condition c Ω) .even IsPositional x ∨
+      x ∈ winningRegion (condition c Ω) .odd := by
+  apply OnFiniteGames.ofIso h A c x
+  intro B i win
+  exact win.imp (i.winsWith_pull (color_back i c) (fun _ => i.positional_pull))
+    ((i.winningRegion_iff (color_back i c) .odd x).mpr)
+
+/-- Specialize the two-sided positional winner alternative to an arbitrary finite arena. -/
+theorem BiPositionallyDetermined.onArena {C : Type*} {Ω : Set (ωSequence C)}
+    (h : BiPositionallyDetermined Ω) (A : Arena) [Finite A.Vertex] [Finite A.Edge]
+    (c : A.Edge → C) (x : A.Vertex) : winsWith (condition c Ω) .even IsPositional x ∨
+      winsWith (condition c Ω) .odd IsPositional x := by
+  apply OnFiniteGames.ofIso h A c x
+  intro B i win
+  exact win.imp (i.winsWith_pull (color_back i c) (fun _ => i.positional_pull))
+    (i.winsWith_pull (color_back i c) (fun _ => i.positional_pull))
+
+/-- Return a bounded Eve witness or an unrestricted Adam witness on the given finite arena. -/
+theorem DeterminedWithMemory.onArena {C : Type*} {Ω : Set (ωSequence C)} {m : ℕ}
+    (h : DeterminedWithMemory Ω m) (A : Arena) [Finite A.Vertex] [Finite A.Edge]
+    (c : A.Edge → C) (x : A.Vertex) : winsWith (condition c Ω) .even (UsesAtMost · m) x ∨
+      x ∈ winningRegion (condition c Ω) .odd := by
+  apply OnFiniteGames.ofIso h A c x
+  intro B i win
+  exact win.imp (i.winsWith_pull (color_back i c) (fun _ => i.usesAtMost_pull))
+    ((i.winningRegion_iff (color_back i c) .odd x).mpr)
 
 private theorem mem_of_winsWith {W : Set A.Play} {p : Player} {P : A.Strategy p → Prop}
     {v : A.Vertex} : winsWith W p P v → v ∈ winningRegion W p :=
@@ -523,7 +774,9 @@ regions are disjoint. The trace reads *every* edge, in order, and executes arbit
 memory policies via `MemoryGameSemantics.strategyOf`. One state is exactly dependence on
 the last vertex. Across finite arenas, positionality upgrades a winner at its given start;
 (bi-)positional determinacy additionally requires a winner everywhere. A bound of `m` states
-in `DeterminedWithMemory` restricts only Eve. No determinacy hypothesis is imposed here. -/
+in `DeterminedWithMemory` restricts only Eve. Its `onArena` lemma, like those for the positional
+properties, returns witnesses on the actual finite arena, independently of its carrier universes.
+No determinacy hypothesis is imposed here. -/
 def memoryGameSemantics (A : Arena) {C : Type w} (c : A.Edge → C) (Ω : Set (ωSequence C)) :
     MemoryGameSemantics A c Ω where
   playFrom σ τ v := ⟨outcome σ τ v, rfl, (outcome_consistent σ τ v).1,
