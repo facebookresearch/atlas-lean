@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Probability.SubsphereRegressionModel
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-! Concrete checks of the affine tests and fixed-horizon execution. -/
@@ -21,38 +22,40 @@ noncomputable section
 
 local notation "E₂" => EuclideanSpace ℝ (Fin 2)
 
-private def axis (i : Fin 2) : E₂ := EuclideanSpace.single i 1
+private def axis {d : ℕ} (i : Fin d) : EuclideanSpace ℝ (Fin d) := EuclideanSpace.single i 1
 
-private theorem norm_axis (i : Fin 2) : ‖axis i‖ = 1 := by
+private theorem norm_axis {d : ℕ} (i : Fin d) : ‖axis i‖ = 1 := by
   simp [axis, EuclideanSpace.single, PiLp.norm_single]
 
--- The horizontal line, with vertical center (0, a).
-private def horizontal (a r : ℝ) (hr : 0 < r) (h : a ^ 2 + r ^ 2 = 1) : AffineTest 2 1 where
+-- The first coordinate line, with center on the j-th axis.
+private def horizontal {d : ℕ} [NeZero d] (j : Fin d) (hj : j ≠ 0)
+    (a r : ℝ) (hr : 0 < r) (h : a ^ 2 + r ^ 2 = 1) : AffineTest d 1 where
   space := ℝ ∙ axis 0
-  dimension := finrank_span_singleton (v := axis 0) (by
+  dimension := finrank_span_singleton (v := axis (0 : Fin d)) (by
     intro hzero
-    have hnorm := norm_axis 0
+    have hnorm := norm_axis (0 : Fin d)
     simp [hzero] at hnorm)
-  center := a • axis 1
+  center := a • axis j
   perpendicular := by
     rw [Submodule.mem_orthogonal_singleton_iff_inner_right, real_inner_smul_right,
       axis, EuclideanSpace.inner_single_left, axis, EuclideanSpace.single, PiLp.single_apply]
-    simp
+    simp [Ne.symm hj]
   radius := r
   radius_pos := hr
   norm_center_sq_add_radius_sq := by simpa [norm_smul, norm_axis, Real.norm_eq_abs, sq_abs] using h
 
-private def centered : AffineTest 2 1 := horizontal 0 1 (by norm_num) (by norm_num)
-private def shifted : AffineTest 2 1 := horizontal (4 / 5) (3 / 5) (by norm_num) (by norm_num)
+private def centered : AffineTest 2 1 := horizontal 1 (by decide) 0 1 (by norm_num) (by norm_num)
+private def shifted : AffineTest 2 1 :=
+  horizontal 1 (by decide) (4 / 5) (3 / 5) (by norm_num) (by norm_num)
 
-private def positivePoint (A : AffineTest 2 1) (ha : axis 0 ∈ A.space) :
+private def positivePoint {d : ℕ} [NeZero d] (A : AffineTest d 1) (ha : axis 0 ∈ A.space) :
     Metric.sphere (0 : A.space) 1 :=
-  ⟨⟨axis 0, ha⟩, mem_sphere_zero_iff_norm.mpr (norm_axis 0)⟩
+  ⟨⟨axis 0, ha⟩, mem_sphere_zero_iff_norm.mpr (norm_axis (0 : Fin d))⟩
 
-private def negativePoint (A : AffineTest 2 1) (ha : axis 0 ∈ A.space) :
+private def negativePoint {d : ℕ} [NeZero d] (A : AffineTest d 1) (ha : axis 0 ∈ A.space) :
     Metric.sphere (0 : A.space) 1 :=
   ⟨⟨-axis 0, A.space.neg_mem ha⟩, mem_sphere_zero_iff_norm.mpr (by
-    change ‖-axis 0‖ = 1
+    change ‖-axis (0 : Fin d)‖ = 1
     rw [norm_neg, norm_axis])⟩
 
 private theorem centered_axis : axis 0 ∈ centered.space := Submodule.mem_span_singleton_self _
@@ -73,29 +76,173 @@ example : (centered.point (negativePoint centered centered_axis) : E₂) = -axis
 example : (shifted.point (positivePoint shifted shifted_axis) : E₂) 0 = 3 / 5 ∧
     (shifted.point (positivePoint shifted shifted_axis) : E₂) 1 = 4 / 5 := by
   rw [AffineTest.coe_point]
-  change ((4 / 5 : ℝ) • axis 1 + (3 / 5 : ℝ) • axis 0) 0 = 3 / 5 ∧
-    ((4 / 5 : ℝ) • axis 1 + (3 / 5 : ℝ) • axis 0) 1 = 4 / 5
+  change (((4 / 5 : ℝ) • axis 1 + (3 / 5 : ℝ) • axis 0) : E₂) 0 = 3 / 5 ∧
+    (((4 / 5 : ℝ) • axis 1 + (3 / 5 : ℝ) • axis 0) : E₂) 1 = 4 / 5
   simp [axis, EuclideanSpace.single]
 
--- The translated law is supported on height 4/5, not on the original horizontal line.
-example : shifted.law {z | (z.val : E₂) 1 = 4 / 5} = 1 := by
-  let S : Set (Metric.sphere (0 : E₂) 1) := {z | (z.val : E₂) 1 = 4 / 5}
-  have hS : MeasurableSet S :=
-    (isClosed_eq ((PiLp.continuous_apply 2 _ 1).comp continuous_subtype_val)
-      continuous_const).measurableSet
-  have hp : shifted.point ⁻¹' S = univ := by
-    apply eq_univ_of_forall
-    intro u
-    change ((shifted.point u).val : E₂) 1 = 4 / 5
-    rw [AffineTest.coe_point]
-    have hu : (u.val : E₂) ∈ ℝ ∙ axis 0 := u.val.property
-    obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hu
-    change ((4 / 5 : ℝ) • axis 1 + (3 / 5 : ℝ) • (u.val : E₂)) 1 = 4 / 5
-    rw [← ha]
-    simp [axis, EuclideanSpace.single]
-  calc shifted.law S = shifted.law univ := by
-        rw [shifted.law_apply hS, shifted.law_apply MeasurableSet.univ, hp, preimage_univ]
-    _ = 1 := (shifted.isProbabilityMeasure_law (by decide)).measure_univ
+-- On a one-dimensional subspace, the ray from 0 to a unit vector has length 1,
+-- while the open unit ball has length 2. Hence each direction has half the normalized mass.
+private theorem line_volume {d : ℕ} (A : AffineTest d 1) (u : Metric.sphere (0 : A.space) 1) :
+    (volume : Measure A.space).toSphere {u} = 1 ∧
+      (volume : Measure A.space).toSphere univ = 2 := by
+  have hu : ‖u.val‖ = 1 := mem_sphere_zero_iff_norm.mp u.property
+  have hu0 : u.val ≠ 0 := by
+    intro h
+    simp [h] at hu
+  let f : ℝ → A.space := fun t ↦ t • u.val
+  have he : MeasurableEmbedding f :=
+    (continuous_id.smul continuous_const).measurableEmbedding (smul_left_injective ℝ hu0)
+  have hvol : (volume : Measure A.space) = (volume : Measure ℝ).map f := by
+    rw [volume_eq_of_finrank_eq_one A.dimension hu0, ← ofReal_norm, hu, ENNReal.ofReal_one,
+      one_smul]
+  constructor
+  · rw [Measure.toSphere_apply' _ (measurableSet_singleton u), A.dimension, Nat.cast_one,
+      one_mul, image_singleton, Set.smul_singleton]
+    change (volume : Measure A.space) (f '' Ioo 0 1) = 1
+    rw [hvol, he.map_apply, preimage_image_eq _ he.injective, Real.volume_Ioo]
+    simp
+  · have hf : f ⁻¹' Metric.ball 0 1 = Metric.ball (0 : ℝ) 1 := by
+      ext t
+      simp [f, Metric.mem_ball, dist_zero_right, norm_smul, hu]
+    rw [Measure.toSphere_apply_univ, A.dimension, Nat.cast_one, one_mul, hvol, he.map_apply,
+      hf, Real.volume_ball]
+    norm_num
+
+private theorem point_injective {d n : ℕ} (A : AffineTest d n) : Function.Injective A.point := by
+  intro u v huv
+  have h := congrArg Subtype.val huv
+  rw [A.coe_point, A.coe_point] at h
+  exact Subtype.ext (Subtype.ext ((smul_right_injective _ A.radius_pos.ne') (add_left_cancel h)))
+
+private theorem line_atom {d : ℕ} (A : AffineTest d 1) (u : Metric.sphere (0 : A.space) 1) :
+    A.law {A.point u} = 1 / 2 := by
+  have hp : A.point ⁻¹' {A.point u} = {u} := by
+    rw [← image_singleton, preimage_image_eq _ (point_injective A)]
+  obtain ⟨h₁, h₂⟩ := line_volume A u
+  rw [A.law_apply (measurableSet_singleton _), hp, h₁, h₂, mul_one, one_div]
+
+private theorem line_atom_off_range {d : ℕ} (A : AffineTest d 1)
+    {z : Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1} (hz : z ∉ range A.point) :
+    A.law {z} = 0 := by
+  rw [A.law_apply (measurableSet_singleton _), preimage_singleton_eq_empty.mpr hz, measure_empty,
+    mul_zero]
+
+private theorem line_atom_le_half {d : ℕ} (A : AffineTest d 1)
+    (z : Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1) : A.law {z} ≤ 1 / 2 := by
+  by_cases hz : z ∈ range A.point
+  · obtain ⟨u, rfl⟩ := hz
+    rw [line_atom A u]
+  · rw [line_atom_off_range A hz]
+    exact zero_le
+
+-- A one-dimensional test with two distinct points has diameter twice its radius.
+private theorem line_point_dist {d : ℕ} (A : AffineTest d 1)
+    {u v : Metric.sphere (0 : A.space) 1} (huv : u ≠ v) :
+    dist (A.point u) (A.point v) = 2 * A.radius := by
+  have hu : ‖u.val‖ = 1 := mem_sphere_zero_iff_norm.mp u.property
+  have hv : ‖v.val‖ = 1 := mem_sphere_zero_iff_norm.mp v.property
+  have hu0 : u.val ≠ 0 := by
+    intro h
+    simp [h] at hu
+  obtain ⟨c, hc⟩ := exists_smul_eq_of_finrank_eq_one A.dimension hu0 v.val
+  have habs : |c| = 1 := by simpa [← hc, norm_smul, Real.norm_eq_abs, hu] using hv
+  have hcneg : c = -1 := by
+    rcases le_total c 0 with h | h
+    · rw [abs_of_nonpos h] at habs
+      linarith
+    · rw [abs_of_nonneg h] at habs
+      exact (huv (Subtype.ext (by simpa [habs] using hc))).elim
+  change dist (A.point u : EuclideanSpace ℝ (Fin d)) (A.point v : EuclideanSpace ℝ (Fin d)) = _
+  have hneg : (v.val : EuclideanSpace ℝ (Fin d)) = -(u.val : EuclideanSpace ℝ (Fin d)) := by
+    rw [← hc, hcneg, neg_one_smul, Submodule.coe_neg]
+  rw [dist_eq_norm, A.coe_point, A.coe_point, hneg, add_sub_add_left_eq_sub, smul_neg,
+    sub_neg_eq_add, ← add_smul, ← two_mul, norm_smul, Real.norm_eq_abs,
+    abs_of_pos (mul_pos (by norm_num : (0 : ℝ) < 2) A.radius_pos), Submodule.norm_coe, hu, mul_one]
+
+local notation "S₈" => Metric.sphere (0 : EuclideanSpace ℝ (Fin 8)) 1
+
+private def shifted8 : AffineTest 8 1 :=
+  horizontal 1 (by decide) (4 / 5) (3 / 5) (by norm_num) (by norm_num)
+private theorem shifted8_axis : axis 0 ∈ shifted8.space := Submodule.mem_span_singleton_self _
+private def leftPoint : S₈ := shifted8.point (negativePoint shifted8 shifted8_axis)
+private def rightPoint : S₈ := shifted8.point (positivePoint shifted8 shifted8_axis)
+
+private theorem endpoint_dist : dist leftPoint rightPoint = 6 / 5 := by
+  have hne : negativePoint shifted8 shifted8_axis ≠ positivePoint shifted8 shifted8_axis := by
+    intro h
+    have ha := congrArg (fun u : Metric.sphere (0 : shifted8.space) 1 ↦
+      (u.val : EuclideanSpace ℝ (Fin 8)) 0) h
+    change (-axis (0 : Fin 8)) 0 = axis (0 : Fin 8) 0 at ha
+    norm_num [axis, EuclideanSpace.single] at ha
+  rw [leftPoint, rightPoint, line_point_dist shifted8 hne]
+  change 2 * (3 / 5 : ℝ) = 6 / 5
+  norm_num
+
+example : shifted8.law {leftPoint} = 1 / 2 := line_atom _ _
+example : shifted8.law {rightPoint} = 1 / 2 := line_atom _ _
+
+private def endpointSet : Set S₈ := {leftPoint} ∪ {rightPoint}
+private theorem endpoints_measurable : MeasurableSet endpointSet :=
+  (measurableSet_singleton _).union (measurableSet_singleton _)
+
+-- A test hitting both endpoints must have radius 3/5, and the displayed line attains it.
+-- Every other test gives the indicator at most half the mass, and its radius is at most 1.
+example : radiusWeightedFunctional (d := 8) 1 (endpointSet.indicator (fun _ ↦ 1)) =
+    ENNReal.ofReal (Real.sqrt (3 / 5)) := by
+  have hmean (A : AffineTest 8 1) :
+      A.lowerMean (endpointSet.indicator (fun _ ↦ 1)) = A.law endpointSet := by
+    rw [A.lowerMean_eq_lintegral_law (measurable_const.indicator endpoints_measurable)]
+    exact lintegral_indicator_one endpoints_measurable
+  have hpow : (ENNReal.ofReal (3 / 5)) ^ ((8 : ℕ) / (16 : ℝ)) =
+      ENNReal.ofReal (Real.sqrt (3 / 5)) := by
+    rw [show ((8 : ℕ) : ℝ) / 16 = 1 / 2 by norm_num,
+      ENNReal.ofReal_rpow_of_pos (show (0 : ℝ) < 3 / 5 by norm_num), Real.sqrt_eq_rpow]
+  have hhalf : (1 / 2 : ℝ≥0∞) ≤ ENNReal.ofReal (Real.sqrt (3 / 5)) := by
+    have hr : (1 / 2 : ℝ) ≤ Real.sqrt (3 / 5) := Real.le_sqrt_of_sq_le (by norm_num)
+    rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_div_of_pos (by norm_num)]
+    exact ENNReal.ofReal_le_ofReal hr
+  have hle (A : AffineTest 8 1) :
+      (ENNReal.ofReal A.radius) ^ ((8 : ℕ) / (16 : ℝ)) ≤ 1 := by
+    have hr : A.radius ≤ 1 := by nlinarith [A.norm_center_sq_add_radius_sq, sq_nonneg ‖A.center‖]
+    exact ENNReal.rpow_le_one (by simpa using ENNReal.ofReal_le_ofReal hr) (by norm_num)
+  have hne : leftPoint ≠ rightPoint := by
+    intro h
+    have hd := endpoint_dist
+    norm_num [h] at hd
+  apply le_antisymm
+  · apply radiusWeightedFunctional_le_iff.mpr
+    intro A
+    rw [hmean]
+    by_cases hl : leftPoint ∈ range A.point
+    · by_cases hr : rightPoint ∈ range A.point
+      · obtain ⟨u, hu⟩ := hl
+        obtain ⟨v, hv⟩ := hr
+        have huv : u ≠ v := fun h ↦ hne (hu.symm.trans (congrArg A.point h |>.trans hv))
+        have hd := line_point_dist A huv
+        rw [hu, hv, endpoint_dist] at hd
+        have hrad : A.radius = 3 / 5 := by linarith
+        rw [hrad, hpow]
+        exact mul_le_of_le_one_right' (by
+          have := A.isProbabilityMeasure_law (by decide)
+          exact prob_le_one)
+      · have hm : A.law endpointSet ≤ 1 / 2 := by
+          calc A.law endpointSet ≤ A.law {leftPoint} + A.law {rightPoint} := measure_union_le _ _
+            _ ≤ 1 / 2 := by rw [line_atom_off_range A hr, add_zero]; exact line_atom_le_half A _
+        exact (mul_le_mul' (hle A) hm).trans (by simpa using hhalf)
+    · have hm : A.law endpointSet ≤ 1 / 2 := by
+        calc A.law endpointSet ≤ A.law {leftPoint} + A.law {rightPoint} := measure_union_le _ _
+          _ ≤ 1 / 2 := by rw [line_atom_off_range A hl, zero_add]; exact line_atom_le_half A _
+      exact (mul_le_mul' (hle A) hm).trans (by simpa using hhalf)
+  · have hh := (radiusWeightedFunctional_le_iff (d := 8) (n := 1)
+      (g := endpointSet.indicator (fun _ ↦ 1))).mp le_rfl shifted8
+    have hm : shifted8.law endpointSet = 1 := by
+      rw [endpointSet, measure_union (disjoint_singleton.mpr hne) (measurableSet_singleton _)]
+      change shifted8.law {shifted8.point (negativePoint shifted8 shifted8_axis)} +
+        shifted8.law {shifted8.point (positivePoint shifted8 shifted8_axis)} = 1
+      rw [line_atom, line_atom, ENNReal.add_halves]
+    rw [hmean, hm, mul_one] at hh
+    change (ENNReal.ofReal (3 / 5)) ^ ((8 : ℕ) / (16 : ℝ)) ≤ _ at hh
+    rwa [hpow] at hh
 
 -- Normalized spherical volume integrates the constant 1 to 1. Among horizontal and all other
 -- line tests, no radius exceeds 1, and the centered horizontal test attains radius 1.

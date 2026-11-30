@@ -201,8 +201,9 @@ noncomputable def rowsLaw (E : Type*) [NormedAddCommGroup E] [InnerProductSpace 
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] (T : ℕ) : Measure (Fin T → E) :=
   Measure.pi fun _ : Fin T ↦ stdGaussian E
 
-/-- **Gaussian row rectangles.** The product row law of a measurable rectangle is the product
-of its individual standard Gaussian masses, including the empty product at horizon zero. -/
+/-- **Gaussian row rectangles.** For a rectangle with arbitrary sides, its mass under the row
+law is the product of the individual standard Gaussian masses. At horizon zero this is the
+empty product. -/
 theorem rowsLaw_pi [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [BorelSpace E] (s : Fin T → Set E) :
     rowsLaw E T (Set.univ.pi s) = ∏ i, stdGaussian E (s i) :=
