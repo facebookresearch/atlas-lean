@@ -12,7 +12,7 @@ $$\det(1 - \varphi(s) T) = \det(1 - \tilde\rho(s) T) \in k_E[T]$$
 
 is the reduction modulo $\mathfrak{m}_E$ of $\det(1 - \rho(s) T) \in \mathcal{O}_E[T]$. If $\rho$ is unramified at a prime
 $p$, so are $\tilde\rho$ and $\varphi$, and $P_{\varphi,p}(T)$ is the reduction of $P_{\rho,p}(T)$, with the notation of
-[Semisimple Galois representations with the same Frobenius polynomials](../semisimple-galois-representations-with-equal-frobenius-polynomials.md).
+[Semisimple Galois representations with the same Frobenius polynomials](../image-of-galois-steps/equal-frobenius-polynomials-proof/semisimple-galois-representations-with-equal-frobenius-polynomials.md).
 
 This is the step of §6.12 of Deligne–Serre from $\rho_\lambda$ to $\varphi$. The
 [semisimplification with the same characteristic polynomials](semisimplification-with-the-same-characteristic-polynomials.md)
@@ -26,7 +26,7 @@ inertia group that acts trivially through $\rho$ acts trivially on $k_E^n$ and s
 
 ## Depends on
 
-- [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](../semisimple-galois-representations-with-equal-frobenius-polynomials.md), for the conventions on unramified representations, Frobenius elements and $P_{\rho,p}$
+- [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](../image-of-galois-steps/equal-frobenius-polynomials-proof/semisimple-galois-representations-with-equal-frobenius-polynomials.md), for the conventions on unramified representations, Frobenius elements and $P_{\rho,p}$
 
 ## Proof depends on
 
