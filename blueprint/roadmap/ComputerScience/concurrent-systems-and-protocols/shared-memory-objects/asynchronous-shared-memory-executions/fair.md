@@ -1,4 +1,4 @@
-# Fair shared-memory executions
+# Fair infinite shared-memory executions
 
 Fairness requires a process to perform atomic operations at arbitrarily late positions
 unless it has halted or crashed. A crash itself is not an atomic operation.

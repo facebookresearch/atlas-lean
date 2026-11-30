@@ -11,6 +11,11 @@ For a mutual exclusion protocol, each process cycles through *trying*, *critical
 ## Depends on
 
 - [The asynchronous shared-memory model](the-asynchronous-shared-memory-model.md)
+- [Shared-memory configurations](asynchronous-shared-memory-executions/configuration.md)
+- [Shared-memory transition rules](asynchronous-shared-memory-executions/step.md)
+- [Infinite shared-memory executions](asynchronous-shared-memory-executions/infinite-execution.md)
+- [Fair finite shared-memory executions](asynchronous-shared-memory-executions/fair-finite-executions.md)
+- [Fair infinite shared-memory executions](asynchronous-shared-memory-executions/fair.md)
 
 ## Sources
 

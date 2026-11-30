@@ -11,6 +11,10 @@ It *solves the mutual exclusion problem* if it satisfies mutual exclusion and de
 
 - [The asynchronous shared-memory model](../shared-memory-objects/the-asynchronous-shared-memory-model.md)
 - [Progress conditions for concurrent implementations](../shared-memory-objects/progress-conditions-for-concurrent.md)
+- [Shared-memory configurations](../shared-memory-objects/asynchronous-shared-memory-executions/configuration.md)
+- [Shared-memory transition rules](../shared-memory-objects/asynchronous-shared-memory-executions/step.md)
+- [Fair finite shared-memory executions](../shared-memory-objects/asynchronous-shared-memory-executions/fair-finite-executions.md)
+- [Fair infinite shared-memory executions](../shared-memory-objects/asynchronous-shared-memory-executions/fair.md)
 
 ## Sources
 

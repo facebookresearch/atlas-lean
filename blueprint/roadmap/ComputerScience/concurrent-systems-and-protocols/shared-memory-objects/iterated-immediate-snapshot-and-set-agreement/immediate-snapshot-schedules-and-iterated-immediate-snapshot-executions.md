@@ -6,6 +6,7 @@ For a finite set $U$ of participating processes, a one-shot *immediate snapshot 
 
 - [Atomic snapshot objects](../atomic-snapshot-objects.md)
 - [The asynchronous shared-memory model](../the-asynchronous-shared-memory-model.md)
+- [Finite shared-memory executions](../asynchronous-shared-memory-executions/finite-execution.md)
 
 ## Sources
 

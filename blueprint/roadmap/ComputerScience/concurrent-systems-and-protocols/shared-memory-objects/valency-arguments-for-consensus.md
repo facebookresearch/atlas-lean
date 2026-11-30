@@ -8,6 +8,9 @@ A configuration is *bivalent* if it can be extended by executions of the protoco
 
 - [The asynchronous shared-memory model](the-asynchronous-shared-memory-model.md)
 - [Progress conditions for concurrent implementations](progress-conditions-for-concurrent.md)
+- [Shared-memory configurations](asynchronous-shared-memory-executions/configuration.md)
+- [Shared-memory transition rules](asynchronous-shared-memory-executions/step.md)
+- [Finite shared-memory executions](asynchronous-shared-memory-executions/finite-execution.md)
 
 ## Sources
 

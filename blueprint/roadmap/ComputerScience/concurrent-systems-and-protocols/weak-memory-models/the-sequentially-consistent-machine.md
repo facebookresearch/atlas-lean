@@ -5,6 +5,10 @@ In the sequentially consistent machine, a finite number of threads execute progr
 ## Depends on
 
 - [The asynchronous shared-memory model](../shared-memory-objects/the-asynchronous-shared-memory-model.md)
+- [Shared-memory configurations](../shared-memory-objects/asynchronous-shared-memory-executions/configuration.md)
+- [Shared-memory transition rules](../shared-memory-objects/asynchronous-shared-memory-executions/step.md)
+- [Finite shared-memory executions](../shared-memory-objects/asynchronous-shared-memory-executions/finite-execution.md)
+- [Infinite shared-memory executions](../shared-memory-objects/asynchronous-shared-memory-executions/infinite-execution.md)
 
 ## Sources
 

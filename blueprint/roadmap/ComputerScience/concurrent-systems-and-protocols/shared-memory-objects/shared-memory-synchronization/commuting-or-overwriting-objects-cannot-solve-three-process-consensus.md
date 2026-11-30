@@ -16,6 +16,9 @@ Take a critical bivalent configuration where the next steps of two processes lea
 - [Valency arguments for consensus](../valency-arguments-for-consensus.md)
 - [Nontrivial read-modify-write registers solve two-process consensus](../nontrivial-read-modify-write-registers-solve.md)
 - [Registers have consensus number one](../registers-have-consensus-number-one.md)
+- [Shared-memory configurations](../asynchronous-shared-memory-executions/configuration.md)
+- [Shared-memory transition rules](../asynchronous-shared-memory-executions/step.md)
+- [Finite shared-memory executions](../asynchronous-shared-memory-executions/finite-execution.md)
 
 ## Sources
 

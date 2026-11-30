@@ -11,6 +11,7 @@ By induction on $k$: of the at most $n - k + 1$ processes that have completed ro
 - [Mutual exclusion in Peterson's algorithm](../../peterson-s-mutual-exclusion-algorithm/mutual-exclusion.md)
 - [The asynchronous shared-memory model](../the-asynchronous-shared-memory-model.md)
 - [Progress conditions for concurrent implementations](../progress-conditions-for-concurrent.md)
+- [Shared-memory transition rules](../asynchronous-shared-memory-executions/step.md)
 
 ## Sources
 
