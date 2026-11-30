@@ -10,7 +10,7 @@ $$A_{ij} \sim \begin{cases} 0, & \text{with probability } p_{ij},\\ \mathrm{Pois
 
 $$\ln \lambda_{ij} = \sum_{k=1}^{K} u_{ik} v_{jk}, \qquad \operatorname{logit}(p_{ij}) = -\tau \ln \lambda_{ij}, \quad \tau > 0,$$
 
-where $\mathrm{Poisson}(\mu)$ is the [Poisson law](../../../Probability/central-limit-theorems/poisson-limit-theorem/poisson-prob-measure.md) of mean $\mu$, so $\Lambda = (\ln\lambda_{ij}) = U V^{\top}$ with scores $U \in \mathbb R^{n \times K}$ and loadings $V \in \mathbb R^{m \times K}$. Equivalently $p_{ij} = 1/(1 + \lambda_{ij}^{\tau})$: the probability of a structural ("true") zero decreases as the normalized Poisson rate increases, with one shape parameter $\tau$ shared by all entries. The probability of observing a zero is
+where $\mathrm{Poisson}(\mu)$ is the [Poisson law](../../../../Probability/central-limit-theorems/poisson-limit-theorem/poisson-prob-measure.md) of mean $\mu$, so $\Lambda = (\ln\lambda_{ij}) = U V^{\top}$ with scores $U \in \mathbb R^{n \times K}$ and loadings $V \in \mathbb R^{m \times K}$. Equivalently $p_{ij} = 1/(1 + \lambda_{ij}^{\tau})$: the probability of a structural ("true") zero decreases as the normalized Poisson rate increases, with one shape parameter $\tau$ shared by all entries. The probability of observing a zero is
 
 $$\Pr(A_{ij} = 0) = p_{ij} + (1 - p_{ij})\, e^{-N_i \lambda_{ij}},$$
 
@@ -26,7 +26,7 @@ The coupling $\operatorname{logit}(p) = -\tau \ln\lambda$ links the two natural 
 
 ## Depends on
 
-- [Poisson law as a probability measure](../../../Probability/central-limit-theorems/poisson-limit-theorem/poisson-prob-measure.md)
+- [Poisson law as a probability measure](../../../../Probability/central-limit-theorems/poisson-limit-theorem/poisson-prob-measure.md)
 
 ## Sources
 
