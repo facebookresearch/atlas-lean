@@ -24,8 +24,9 @@ The code is the range of `encode`: at each point the encoder records a block of 
 iterated derivatives, including order zero. Over a prime field, if the degree cutoff is at most
 the characteristic, agreement of two blocks forces a root of multiplicity at least the block
 size in the difference of the two polynomials. Counting roots with multiplicity proves
-injectivity for distinct points when `k ≤ s * n` and the relative block-distance bound `1 - R`
-for nonempty words and blocks, with rate `R = k / (s * n)`.
+injectivity, the rate `R = k / (s * n)`, and the relative block-distance bound `1 - R`; all
+three assume distinct evaluation points, `k ≤ p` and `k ≤ s * n`, and the rate and distance
+statements also assume `0 < s` and `0 < n`.
 
 ## References
 
@@ -35,6 +36,9 @@ for nonempty words and blocks, with rate `R = k / (s * n)`.
   The source uses Hasse derivatives on the whole field in the univariate case; here we use
   ordinary derivatives at a selected set of points of a prime field, with a degree cutoff that
   lets factorial scaling preserve vanishing.
+* Swastik Kopparty, Shubhangi Saraf, and Sergey Yekhanin, "High-Rate Codes with Sublinear-Time
+  Decoding", *Journal of the ACM* 61 (5), 2014, Article 28, which introduced multiplicity codes
+  and is credited by Kopparty's Definition 2.4 and Lemma 2.5. https://doi.org/10.1145/2629416
 -/
 
 namespace Cslib.CodingTheory.UnivariateMultiplicity
