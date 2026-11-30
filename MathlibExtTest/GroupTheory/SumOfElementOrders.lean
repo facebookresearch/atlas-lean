@@ -42,9 +42,9 @@ private theorem c2_totient_sum : (∑ g : C₂, Nat.totient (orderOf g)) = 2 := 
   decide
 
 -- Clients of the public API, without unfolding the definition.
-private theorem c2_sum : Group.sumOfElementOrders C₂ = 3 := by
-  rw [Group.sum_of_element_orders_eq_sum_erase_add_one C₂, c2_univ,
-    Finset.erase_insert (by simpa using c2_ne_one.symm), Finset.sum_singleton, c2_order]
+private theorem c2_sum : Group.sumOfElementOrders C₂ = 3 :=
+  Group.sum_of_element_orders_eq_three_of_card_eq_two C₂
+    ((Fintype.card_multiplicative (ZMod 2)).trans (ZMod.card 2))
 
 example : Group.sumOfElementOrders C₂ ≠ ∑ g : C₂, Nat.totient (orderOf g) := by
   rw [c2_sum, c2_totient_sum]
