@@ -432,6 +432,7 @@ theorem pc_two_eq_half :
   have h : ((StatMech.Percolation.pc 2 : ℝ≥0) : ℝ) = 1 / 2 := by
     rw [← StatMech.Universality.criticalProbability_eq_pc]
     exact zfe_criticalProbability_eq_half
-  exact_mod_cast h
+  apply NNReal.coe_injective
+  rw [h, NNReal.coe_div, NNReal.coe_one, NNReal.coe_ofNat]
 
 end StatMech.TwoDim
