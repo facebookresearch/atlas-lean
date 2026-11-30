@@ -158,6 +158,12 @@ example : (C₀ * A ^ (0 : ℕ) * B) 0 0 = 1 ∧ (C' * A' ^ (0 : ℕ) * B') 0 0 
     (C₀ * A ^ (1 : ℕ) * B) 0 0 = 2 ∧ (C' * A' ^ (1 : ℕ) * B') 0 0 = 2 := by
   norm_num [A, B, C₀, A', B', C', Matrix.mul_apply, Fin.sum_univ_two]
 
+-- Client: apply the public similarity clause to this change of state coordinates.
+example : rationalTransferMatrix A' B' C' D = rationalTransferMatrix A B C₀ D ∧
+    C' * A' ^ (1 : ℕ) * B' = C₀ * A ^ (1 : ℕ) * B := by
+  obtain ⟨_, hTransfer, _, hMarkov⟩ := (rationalTransferMatrix_spec A B C₀ D).2.2.2 T
+  simpa only [changeA, changeB, changeC] using And.intro hTransfer (hMarkov 1)
+
 -- Zero states: the determinant is 1, all dynamic terms vanish, and two outputs remain.
 example (s : ℚ) :
     (rationalTransferMatrix (0 : Matrix (Fin 0) (Fin 0) ℚ) (0 : Matrix (Fin 0) (Fin 1) ℚ)
