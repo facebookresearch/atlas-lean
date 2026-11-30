@@ -10,6 +10,10 @@ where $C(U)$ is the [straightedge-and-compass closure](straightedge-and-compass-
 
 Indeed, the circle has area $\pi$, so such a square would have side length $\sqrt\pi$. A construction of an arbitrarily oriented square would also construct its side length on the initial axis. The assertion concerns exact finite constructions, not approximation of the area.
 
+## Proof sketch
+
+Every constructible real number is algebraic over $\mathbb Q$. Hermite–Lindemann, applied to $i\pi$ and $e^{i\pi}=-1$, shows that $\pi$ is transcendental. If $\sqrt\pi$ were algebraic, its square would be algebraic too, a contradiction.
+
 ## Depends on
 
 - [Straightedge-and-compass point constructions](straightedge-and-compass-closure.md).
@@ -19,8 +23,6 @@ Indeed, the circle has area $\pi$, so such a square would have side length $\sqr
 - [Coordinates of constructible points](coordinates-of-constructible-points.md).
 - [Algebraicity and degree of a constructible real number](../../../FieldTheory/galois-theory/gauss-wantzel-theorem-on-constructible-polygons/constructible-degree-pow-two.md), using its algebraicity conclusion.
 - [Hermite–Lindemann theorem](../../../NumberTheory/diophantine-approximation/transcendence-irrationality/hermite-lindemann.md).
-
-Every constructible real number is algebraic over $\mathbb Q$. Hermite–Lindemann, applied to $i\pi$ and $e^{i\pi}=-1$, shows that $\pi$ is transcendental. If $\sqrt\pi$ were algebraic, its square would be algebraic too, a contradiction.
 
 ## Sources
 

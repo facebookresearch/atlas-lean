@@ -4,13 +4,17 @@ Let $S$ be a finite set of at least two distinct points in the Euclidean plane. 
 
 The supplied circle may be intersected by constructed lines, but no new circle is drawn. Auxiliary points may be chosen from prescribed nonempty open subsets of an already constructed line, of the supplied circle, or of the plane, outside specified finitely many points and lines. “Open” is relative to the chosen line, circle or plane. For every permitted choice, each step must be defined, with any intersection used to mark a point nonempty and finite, and the procedure must return the same required point. This is not a claim about a bare straightedge, a circle with unknown center, or the ability to draw arbitrary circular arcs with a straightedge.
 
+## Proof sketch
+
+The source first constructs parallels and bisected segments, then uses these to simulate intersections involving circles. The precise auxiliary-choice model and its admissible configurations are part of the expansion below, not additional information secretly supplied about the target point.
+
 ## Depends on
 
 - [Straightedge-and-compass point constructions](straightedge-and-compass-closure.md), for the constructions to be simulated.
 
 ## Proof depends on
 
-None beyond the construction conventions above. The source first constructs parallels and bisected segments, then uses these to simulate intersections involving circles. The precise auxiliary-choice model and its admissible configurations are part of the expansion below, not additional information secretly supplied about the target point.
+None beyond the construction conventions above.
 
 ## Expansion
 
