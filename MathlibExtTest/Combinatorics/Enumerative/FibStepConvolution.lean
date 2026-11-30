@@ -86,4 +86,14 @@ example :
       PowerSeries.X ^ 2 * fibStepGF 2 * fibStepGF 4 - fibStepGF 3 + fibStepGF 2 :=
   fibStepGF_triple_consecutive (m := 2) (hm := by decide)
 
+-- At the smallest order and index, the common convolution value is zero.
+example : ∑ j ∈ Finset.range 2, fibStep 1 j * (fibStep 3 (1 - j) - fibStep 2 (1 - j)) = 0 := by
+  rw [sum_fibStep_sub_eq 3 1 (by decide) (by decide)]
+  decide
+
+-- The 4-, 5- and 6-step sequences give a nonzero value, testing the sign and shift.
+example : ∑ j ∈ Finset.range 11, fibStep 4 j * (fibStep 6 (10 - j) - fibStep 5 (10 - j)) = 9 := by
+  rw [sum_fibStep_sub_eq 6 10 (by decide) (by decide)]
+  decide
+
 end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted

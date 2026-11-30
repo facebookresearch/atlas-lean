@@ -33,6 +33,8 @@ and `sum_trib_mul_tetra` (in `FibStepConvolutionTribonacciTetranacci`).
 * Robert Frontczak and Karol Gryszka, *General Convolution Sums Involving Fibonacci m-Step
   Numbers*, Journal of Integer Sequences 27 (2024), Article 24.8.8, pp. 4–5, Theorem 1 and
   Corollary 2, <https://cs.uwaterloo.ca/journals/JIS/VOL27/Gryszka/gryszka12.html>.
+  The exchange identity is Theorem 10 of the same paper; the proof below uses its
+  generating-function argument via the consecutive-order coefficient identity.
 * Robert Frontczak, *Some Fibonacci-Lucas-Tribonacci-Lucas Identities*, The Fibonacci Quarterly
   56 (2018), pp. 263–274, Theorem 2.1, credited by Frontczak and Gryszka for the
   Fibonacci–tribonacci case of Corollary 2.
@@ -274,6 +276,41 @@ private lemma sum_consecutive_mul_sub_eq (m n : ℕ) (hn : 1 ≤ n) :
   simp only [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, map_sub,
     fibStepGF, coeff_mk] at hc
   exact_mod_cast hc
+
+/-- **Exchange identity for convolutions of $(m-2)$-, $(m-1)$- and $m$-step Fibonacci numbers.**
+Write $F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each
+later term is the sum of the $m$ terms before it, terms at negative indices being $0$). For all
+natural numbers $m \ge 3$ and $n \ge 1$,
+$$\sum_{j=0}^{n} F^{(m-2)}_j \bigl(F^{(m)}_{n-j} - F^{(m-1)}_{n-j}\bigr) =
+\sum_{j=0}^{n-1} F^{(m)}_j \bigl(F^{(m-1)}_{n-1-j} - F^{(m-2)}_{n-1-j}\bigr).$$
+
+Source: Robert Frontczak and Karol Gryszka, "General
+Convolution Sums Involving Fibonacci `m`-Step Numbers",
+Theorem 10. -/
+theorem sum_fibStep_sub_eq (m n : ℕ) (hm : 3 ≤ m)
+    (hn : 1 ≤ n) :
+    ∑ j ∈ Finset.range (n + 1), fibStep (m - 2) j *
+        (fibStep m (n - j) - fibStep (m - 1) (n - j)) =
+      ∑ j ∈ Finset.range n, fibStep m j *
+        (fibStep (m - 1) (n - 1 - j) - fibStep (m - 2) (n - 1 - j)) := by
+  have h := sum_consecutive_mul_sub_eq (m - 2) n hn
+  rw [show m - 2 + 1 = m - 1 by omega, show m - 2 + 2 = m by omega] at h
+  calc
+    _ = -(∑ j ∈ Finset.range (n + 1), fibStep (m - 2) j *
+        (fibStep (m - 1) (n - j) - fibStep m (n - j))) := by
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      ring
+    _ = -(∑ j ∈ Finset.range n, (fibStep (m - 2) j - fibStep (m - 1) j) *
+        fibStep m (n - 1 - j)) := congrArg (fun z : ℤ => -z) h
+    _ = _ := by
+      obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+      rw [show k.succ - 1 = k by omega]
+      rw [← Finset.sum_neg_distrib, ← Finset.sum_flip (fun j =>
+        -((fibStep (m - 2) j - fibStep (m - 1) j) * fibStep m (k - j)))]
+      refine Finset.sum_congr rfl fun j hj => ?_
+      rw [Nat.sub_sub_self (Nat.le_of_lt_succ (Finset.mem_range.mp hj))]
+      ring
 
 /-- **Convolution of the Fibonacci numbers with tribonacci minus tetranacci.** Write $F_n$, $T_n$
 and $Q_n$ for the Fibonacci, tribonacci and tetranacci numbers, that is, the Fibonacci $m$-step
