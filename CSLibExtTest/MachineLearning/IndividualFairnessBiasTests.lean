@@ -22,6 +22,8 @@ Two points `0, 1`, `S = δ₀`, `T = δ₁`.
 * `d01` (distance 1): `maximalBias = 1 = earthmover` (independent check of Theorem 3.3).
 * `d02` (distance 2): `maximalBias ≤ 1 < 2 ≤ earthmover`, so inequality (10) is false without
   the hypothesis `d ≤ 1` (necessity control).
+* `dHalf` (distance 1/2): the binding case `maximalBias = earthmover = 1/2` on both sides.
+* A negative-`d` fixture: no classifier is fair, and the bias is the junk value `0`.
 -/
 
 open Cslib.MachineLearning.IndividualFairness MathlibExt.Probability.FiniteTransport

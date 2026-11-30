@@ -21,7 +21,8 @@ For a task metric `d` on a finite set `V` of individuals and weight vectors `S T
 `maximalBias d S T` is the supremum of `μ_S(0) - μ_T(0)` over all binary randomized
 classifiers `M : V → Fin 2 → ℝ` that are Lipschitz from `d` to total variation distance
 (`IsLipschitzFair d M`). Here `μ_S = S ᵥ* Matrix.of M`, with entries `∑ x, S x * M x o`, is
-the outcome distribution of `M` on the population `S`, and the outcome `0 : Fin 2` plays the
+the weighted outcome mass of `M` under the weights `S` — the outcome distribution on the
+population `S` when `S` is a probability distribution — and the outcome `0 : Fin 2` plays the
 role of the paper's outcome `0`.
 
 Correspondence with the paper (arXiv:1104.3913v2):
@@ -78,7 +79,8 @@ noncomputable section
 open MathlibExt.Probability.FiniteTransport
 open MathlibExt.Probability.MarkovMixing (tvDist)
 
-/-- Each statistical-parity value of a fair binary classifier is at most `1`. -/
+/-- Each statistical-parity value of a fair binary classifier between two probability
+distributions is at most `1`. -/
 private theorem biasVal_le_one {V : Type*} [Fintype V] (d : V → V → ℝ)
     {S T : V → ℝ} (hS : IsDist S) (hT : IsDist T)
     (M : {M : V → Fin 2 → ℝ // IsLipschitzFair d M}) :
@@ -129,12 +131,14 @@ individuals and weight vectors `S T : V → ℝ`, `maximalBias d S T` is the sup
 binary randomized classifiers `M : V → Fin 2 → ℝ` that are individually fair with respect to
 `d` (`IsLipschitzFair d M`: every row a probability distribution on `Fin 2` and
 `tvDist (M x) (M y) ≤ d x y`), of the difference `(S ᵥ* Matrix.of M) 0 - (T ᵥ* Matrix.of M) 0`
-between the probabilities of outcome `0` on the populations `S` and `T`, that is of
+between the weighted outcome-`0` masses under `S` and `T` — probabilities of outcome `0` when
+`S` and `T` are probability distributions — that is of
 `∑ x, S x * M x 0 - ∑ x, T x * M x 0`. This is the bias `bias_{D_tv, d}(S, T)` of Dwork et al.
 (2012), Definition 3.2. For a nonnegative `d` the family is nonempty (it contains the
-constant classifiers) and bounded above, and for probability distributions `S` and `T` the
-supremum is the quantity the paper writes as a maximum (attainment is not proved here);
-when some `d x y < 0` no classifier is individually fair
+constant classifiers), and for probability distributions `S` and `T` it is bounded above by
+`1` and the supremum is the quantity the paper writes as a maximum (attainment is not proved
+here); boundedness for general weights is not proved here. When some `d x y < 0` no classifier
+is individually fair
 and the value is the junk value `sSup ∅ = 0`. -/
 def maximalBias {V : Type*} [Fintype V] (d : V → V → ℝ) (S T : V → ℝ) : ℝ :=
   ⨆ M : {M : V → Fin 2 → ℝ // IsLipschitzFair d M},
@@ -675,7 +679,8 @@ private theorem col_sum_neg' {V : Type*} [Fintype V] [DecidableEq V]
   simp_rw [h]
   rw [Finset.sum_neg_distrib]
 
-/-- **The earthmover distance is at most the maximal bias for metrics bounded by `1`.** Let
+/-- **The earthmover distance is at most the maximal bias for pseudometrics bounded by
+`1`.** Let
 `d` be a pseudometric on a finite set of individuals (`d x x = 0`, `d x y = d y x` and
 `d x z ≤ d x y + d y z` for all `x, y, z`) with `d x y ≤ 1` for all `x, y`, and let `S` and
 `T` be probability distributions on it (nonnegative entries summing to `1`). Then the
@@ -904,7 +909,8 @@ theorem earthmover_le_maximalBias {V : Type*} [Fintype V] {d : V → V → ℝ}
     _ ≤ (∑ v, S v * f v) - (∑ v, T v * f v) := hgap_f
     _ ≤ maximalBias d S T := hg_le
 
-/-- **The maximal bias equals the earthmover distance for metrics bounded by `1`.** For a
+/-- **The maximal bias equals the earthmover distance for pseudometrics bounded by `1`.**
+For a
 pseudometric `d` on a finite set of individuals (`d x x = 0`, `d x y = d y x` and
 `d x z ≤ d x y + d y z` for all `x, y, z`) with `d x y ≤ 1` for all `x, y`, and probability
 distributions `S` and `T` on it (nonnegative entries summing to `1`), the maximal
