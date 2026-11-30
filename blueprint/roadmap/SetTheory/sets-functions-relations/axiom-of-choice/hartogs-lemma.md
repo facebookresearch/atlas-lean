@@ -8,7 +8,7 @@ Use the first-order language of set theory with equality and membership, and Zer
 
 ## Proof depends on
 
-- In ZF: every well-ordered set is order-isomorphic to a unique von Neumann ordinal (by replacement), and a transitive set of von Neumann ordinals is a von Neumann ordinal.
+- In ZF: every well-ordered set is order-isomorphic to a unique von Neumann ordinal (by replacement), a transitive set of von Neumann ordinals is a von Neumann ordinal, and no von Neumann ordinal is a member of itself.
 
 ## Expansion
 
