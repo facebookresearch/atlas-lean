@@ -22,3 +22,6 @@
 - [Well-formed instances of KERNEL for planar digraphs with degree bounds](well-formed-3.md)
 - [KERNEL for planar digraphs with degree bounds as a decision problem](planar-kernel-degree-bounded-dec.md)
 - [KERNEL for planar digraphs with degree bounds is NP-complete](planar-kernel-degree-bounded-np-complete.md)
+- [Well-formed weighted independent dominating set instances (chordal)](well-formed-5.md)
+- [Instances with a light independent dominating set (chordal)](weighted-independent-dominating-set-chor-2.md)
+- [WEIGHTED INDEPENDENT DOMINATING SET (chordal) as a decision problem](weighted-independent-dominating-set-chor-3.md)
