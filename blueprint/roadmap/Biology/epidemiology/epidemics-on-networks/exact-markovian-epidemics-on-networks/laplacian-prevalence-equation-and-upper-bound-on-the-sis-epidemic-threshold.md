@@ -34,7 +34,7 @@ $$
 \tau_c \le \frac{1}{d_{\min}(1 - \varepsilon_G)}.
 $$
 
-Together with the general lower bound $\tau_c \ge 1/\lambda_1$, where $\lambda_1$ is the spectral radius of $A$ and $1/\lambda_1$ is the first-order mean-field threshold, this brackets the exact threshold: $1/\lambda_1 \le \tau_c \le 1/(d_{\min}(1 - \varepsilon_G))$. The bracket need not be tight, even for regular graphs and large $N$: on the cycle $C_N$ ($d_{\min} = \lambda_1 = 2$) the SIS process is the one-dimensional contact process, whose threshold is about $1.649$, not $1/2$, so $\varepsilon_G$ does not vanish there and the upper bound does not approach $1/d_{\min}$.
+Together with the general lower bound $\tau_c \ge 1/\lambda_1$, where $\lambda_1$ is the spectral radius of $A$ and $1/\lambda_1$ is the first-order mean-field threshold, this brackets the exact threshold: $1/\lambda_1 \le \tau_c \le 1/(d_{\min}(1 - \varepsilon_G))$. The bracket need not be tight, even for regular graphs and large $N$: on the cycle $C_N$ ($d_{\min} = \lambda_1 = 2$) the SIS process is the one-dimensional contact process, whose threshold is not $1/2$, so $\varepsilon_G$ does not vanish there and the upper bound does not approach $1/d_{\min}$.
 
 ## Depends on
 
