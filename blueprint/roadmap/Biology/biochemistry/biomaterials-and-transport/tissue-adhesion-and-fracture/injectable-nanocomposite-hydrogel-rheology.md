@@ -12,7 +12,8 @@ Graduate rheology of injectable biomaterials. The authors describe apparent Bing
 
 The following is a conceptual prerequisite (linear viscoelasticity), not a model of these data:
 
-- [Energy and relaxation of a Maxwell element](../../../../Physics/elasticity-and-structures/viscoelasticity/energy-and-relaxation-of-a-maxwell-element.md)
+- [Energy balance of a Maxwell branch](../../../../Physics/elasticity-and-structures/viscoelasticity/maxwell-branch-energy-balance-and-held-strain-re/has-deriv-at-stored-energy.md)
+- [Stress relaxation of a Maxwell branch](../../../../Physics/elasticity-and-structures/viscoelasticity/maxwell-branch-energy-balance-and-held-strain-re/stress-eq-of-strain-held.md)
 
 ## Proof depends on
 
