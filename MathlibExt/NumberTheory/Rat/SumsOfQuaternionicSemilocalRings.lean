@@ -12,13 +12,14 @@ public import MathlibExt.NumberTheory.Rat.QuaternionicSemilocalRings
 public import MathlibExt.NumberTheory.Rat.IntegralAtPrimesAdd
 public import MathlibExt.Logic.DiophantineClosure
 /-!
-# Koenigsmann's Definition 7: sums of quaternionic semilocal rings
+# Koenigsmann's Definition 7: semilocal rings from sums of quaternionic trace sets
 
 For $a, b \in \mathbb{Q}^\times$ let $S_{a,b}$ = `QuaternionAlgebra.reducedTraceSet ℚ a b` and
-$T_{a,b} = S_{a,b} + S_{a,b}$ (`Rat.reducedTraceSumSet a b`), which is the semilocal ring
-$\bigcap_{\ell \in \Delta_{a,b}} \mathbb{Z}_{(\ell)}$ by Proposition 6
-(`Rat.reducedTraceSet_add_reducedTraceSet`). J. Koenigsmann's Definition 7 introduces, for
-$p, q \in \mathbb{Q}^\times$, the sets
+let $T_{a,b} = S_{a,b} + S_{a,b}$ (`Rat.reducedTraceSumSet a b`), a set of rationals. By
+Proposition 6 (`Rat.reducedTraceSet_add_reducedTraceSet`), $T_{a,b}$ is the semilocal ring
+$\bigcap_{\ell} \mathbb{Z}_{(\ell)}$ over the primes $\ell \in \Delta_{a,b}$ when at least one of
+$a, b$ is positive, and that ring intersected with $[-4, 4]$ when both are negative.
+J. Koenigsmann's Definition 7 introduces, for $p, q \in \mathbb{Q}^\times$, the sets
 
 * $R^{[3]}_p = T_{-1,-p} + T_{2,-p}$ (`Rat.koenigsmannR3`),
 * $R^{[5]}_p = T_{-2,-p} + T_{2,-p}$ (`Rat.koenigsmannR5`),
@@ -32,7 +33,8 @@ finite places are `Rat.integralAtPrimes_add_integralAtPrimes`; when one summand 
 real place (two negative parameters), `Rat.integralAtPrimes_add_integralAtPrimes_inter_Icc` shifts
 by an integer. Consequently each $R$ is a semilocal ring (`Rat.koenigsmannR3_eq`, …).
 
-Remark 8(b): $x \in T_{a,b} + T_{c,d}$ is the solvability of four norm equations
+Remark 8(b): $x \in T_{a,b} + T_{c,d}$ if and only if there are four elements of reduced norm $1$,
+two of $H_{a,b}$ and two of $H_{c,d}$, whose reduced traces sum to $x$
 (`Rat.mem_reducedTraceSumSet_add_reducedTraceSumSet_iff`), so a sum with polynomial parameters is
 Diophantine (`Rat.isDiophantine_setOf_mem_reducedTraceSumSet_add`), and so are the sets
 $\{(p, x) \mid p \neq 0,\ x \in R^{[k]}_p\}$ for $k = 3, 5, 7$ and

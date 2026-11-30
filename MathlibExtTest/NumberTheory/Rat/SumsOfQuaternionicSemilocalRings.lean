@@ -104,7 +104,7 @@ example : MetaMathlibExt.IsDiophantine (Int.castRingHom ℚ)
   ext x
   simp
 
-/-- $0 = 2 \cdot 0 + 2 \cdot 0 + 2 \cdot 0 + 2 \cdot 0$ with four elements of norm $1$. -/
+/-- $0 = 2 - 2 + 2 - 2$, the reduced traces of four elements of norm $1$ (`1, -1, 1, -1`). -/
 example (a b c d : ℚ) : (0 : ℚ) ∈ Rat.reducedTraceSumSet a b + Rat.reducedTraceSumSet c d :=
   Rat.mem_reducedTraceSumSet_add_reducedTraceSumSet_iff.2
     ⟨fun ij => ![![1, 0, 0, 0], ![-1, 0, 0, 0], ![1, 0, 0, 0], ![-1, 0, 0, 0]] ij.1 ij.2,
