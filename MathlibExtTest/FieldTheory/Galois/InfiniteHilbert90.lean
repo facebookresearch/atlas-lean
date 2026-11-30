@@ -13,7 +13,8 @@ import MathlibExt.FieldTheory.Galois.InfiniteHilbert90
 #check @groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_isLocallyConstant
 
 -- Over a finite Galois extension every cocycle is locally constant, so the infinite version
--- recovers Mathlib's finite Hilbert 90.
+-- recovers the finite Galois case of Mathlib's Hilbert 90 (Mathlib's version needs no Galois
+-- hypothesis).
 example {K L : Type} [Field K] [Field L] [Algebra K L] [IsGalois K L] [FiniteDimensional K L]
     (f : Gal(L/K) → Lˣ) (hf : groupCohomology.IsMulCocycle₁ f) :
     groupCohomology.IsMulCoboundary₁ f :=
