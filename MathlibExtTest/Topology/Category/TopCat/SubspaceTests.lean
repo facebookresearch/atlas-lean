@@ -92,9 +92,9 @@ example : IsPullback
     TopCat.isoOfHomeo (Homeomorph.setCongr (show
       ⇑(𝟙 Q) ⁻¹' (Set.univ : Set Q) = (Set.univ : Set Q) from rfl))
   exact h.of_iso e₁ e₂ (Iso.refl Q) (Iso.refl Q)
-    (commfst := by apply TopCat.hom_ext; ext x; rfl)
-    (commsnd := by apply TopCat.hom_ext; ext x; rfl)
-    (commf := by apply TopCat.hom_ext; ext x; rfl)
-    (commg := by apply TopCat.hom_ext; ext x; rfl)
+    (commfst := by apply TopCat.hom_ext; ext x)
+    (commsnd := by apply TopCat.hom_ext; ext x)
+    (commf := by apply TopCat.hom_ext; ext x)
+    (commg := by apply TopCat.hom_ext; ext x)
 
 end MathlibExtTest.TopCatSubspace
