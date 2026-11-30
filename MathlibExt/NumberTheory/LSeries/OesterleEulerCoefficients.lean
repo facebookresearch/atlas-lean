@@ -42,13 +42,13 @@ namespace OesterleFundamentalIdentity
 open PowerSeries Complex
 
 -- The multiplicative function with value `e p k` at `p ^ k`.
-private noncomputable def ofLocal (e : ℕ → ℕ → ℂ) (n : ℕ) : ℂ :=
+noncomputable def ofLocal (e : ℕ → ℕ → ℂ) (n : ℕ) : ℂ :=
   if n = 0 then 0 else n.factorization.prod e
 
-private lemma ofLocal_one (e : ℕ → ℕ → ℂ) : ofLocal e 1 = 1 := by
+lemma ofLocal_one (e : ℕ → ℕ → ℂ) : ofLocal e 1 = 1 := by
   simp [ofLocal]
 
-private lemma ofLocal_mul (e : ℕ → ℕ → ℂ) {m n : ℕ} (hmn : m.Coprime n) :
+lemma ofLocal_mul (e : ℕ → ℕ → ℂ) {m n : ℕ} (hmn : m.Coprime n) :
     ofLocal e (m * n) = ofLocal e m * ofLocal e n := by
   rcases eq_or_ne m 0 with rfl | hm
   · rw [(Nat.coprime_zero_left n).mp hmn]
@@ -61,7 +61,7 @@ private lemma ofLocal_mul (e : ℕ → ℕ → ℂ) {m n : ℕ} (hmn : m.Coprime
   rw [Nat.support_factorization, Nat.support_factorization]
   exact hmn.disjoint_primeFactors
 
-private lemma ofLocal_prime_pow {e : ℕ → ℕ → ℂ} (he : ∀ p, e p 0 = 1) {p : ℕ} (hp : p.Prime)
+lemma ofLocal_prime_pow {e : ℕ → ℕ → ℂ} (he : ∀ p, e p 0 = 1) {p : ℕ} (hp : p.Prime)
     (k : ℕ) : ofLocal e (p ^ k) = e p k := by
   simp [ofLocal, hp.ne_zero, hp.factorization_pow, Finsupp.prod_single_index (he p)]
 
@@ -71,7 +71,7 @@ private lemma sqrt_pow_eq (p : ℝ) (hp : 0 ≤ p) (k : ℕ) : √(p ^ k) = √p
     Real.mul_self_sqrt hp]
 
 -- If `|e p k| ≤ √(p ^ k)` at prime powers, then `|f(n)| ≤ √n`.
-private lemma norm_ofLocal_le {e : ℕ → ℕ → ℂ}
+lemma norm_ofLocal_le {e : ℕ → ℕ → ℂ}
     (hb : ∀ p k, p.Prime → ‖e p k‖ ≤ √((p : ℝ) ^ k)) {n : ℕ} (hn : n ≠ 0) :
     ‖ofLocal e n‖ ≤ √(n : ℝ) := by
   have hsq : √(n : ℝ) = n.factorization.prod fun p k => √(((p ^ k : ℕ) : ℝ)) :=
@@ -86,7 +86,7 @@ private lemma norm_ofLocal_le {e : ℕ → ℕ → ℂ}
   exact hb p _ (Nat.prime_of_mem_primeFactors hp)
 
 -- The convolution at a prime power.
-private lemma convolution_prime_pow (F G : ℕ → ℂ) {p : ℕ} (hp : p.Prime) (k : ℕ) :
+lemma convolution_prime_pow (F G : ℕ → ℂ) {p : ℕ} (hp : p.Prime) (k : ℕ) :
     LSeries.convolution F G (p ^ k) = ∑ i ∈ Finset.range (k + 1), F (p ^ i) * G (p ^ (k - i)) := by
   rw [LSeries.convolution_def]
   dsimp only
@@ -96,7 +96,7 @@ private lemma convolution_prime_pow (F G : ℕ → ℂ) {p : ℕ} (hp : p.Prime)
   rw [Function.Embedding.coeFn_mk, Nat.pow_div (by simpa [Nat.lt_succ_iff] using hi) hp.pos]
 
 -- The prime-power values of a convolution form the product of the power series.
-private lemma mk_convolution (F G : ℕ → ℂ) {p : ℕ} (hp : p.Prime) :
+lemma mk_convolution (F G : ℕ → ℂ) {p : ℕ} (hp : p.Prime) :
     mk (fun k => LSeries.convolution F G (p ^ k)) =
       mk (fun k => F (p ^ k)) * mk (fun k => G (p ^ k)) := by
   ext k
@@ -119,7 +119,7 @@ private lemma coeff_one_add_C_mul_X (a : ℂ) (k : ℕ) :
 
 -- The Euler product and the summability of the Dirichlet series of `ofLocal e` for
 -- `Re s > 3/2`, under `|e p k| ≤ √(p ^ k)`.
-private lemma ofLocal_euler {e : ℕ → ℕ → ℂ} (he : ∀ p, e p 0 = 1)
+lemma ofLocal_euler {e : ℕ → ℕ → ℂ} (he : ∀ p, e p 0 = 1)
     (hb : ∀ p k, p.Prime → ‖e p k‖ ≤ √((p : ℝ) ^ k)) {s : ℂ} (hs : 3 / 2 < s.re) :
     LSeriesSummable (ofLocal e) s ∧
       HasProd (fun p : Nat.Primes => ∑' k, e p k * ((p : ℂ) ^ (-s)) ^ k)
@@ -155,6 +155,95 @@ private lemma tsum_coeff_one_add (a x : ℂ) :
     simp [show k ≠ 0 by omega, show k ≠ 1 by omega]]
   simp [Finset.sum_range_succ, coeff_one_add_C_mul_X]
 
+-- The local data `k ↦ coeff_k (1 + a_q X)` of the factor `1 + a_q p^{-s}`.
+noncomputable def linLocal (a : ℕ → ℂ) (q k : ℕ) : ℂ := coeff k (1 + C (a q) * X)
+
+-- The local data `k ↦ (-a_q)^k` of the factor `(1 + a_q p^{-s})⁻¹`.
+def geomLocal (a : ℕ → ℂ) (q k : ℕ) : ℂ := (-a q) ^ k
+
+-- The Dirichlet convolution of the four multiplicative functions with local data
+-- `linLocal α`, `linLocal β`, `geomLocal α'` and `geomLocal β'`; its Dirichlet series is the
+-- Euler product of Oesterlé's factors `eulerFactor α β α' β'`.
+noncomputable def eulerConvolution (α β α' β' : ℕ → ℂ) : ℕ → ℂ :=
+  LSeries.convolution (LSeries.convolution (LSeries.convolution (ofLocal (linLocal α))
+    (ofLocal (linLocal β))) (ofLocal (geomLocal α'))) (ofLocal (geomLocal β'))
+
+private lemma linLocal_zero (a : ℕ → ℂ) (q : ℕ) : linLocal a q 0 = 1 := by
+  simp [linLocal, coeff_one_add_C_mul_X]
+
+private lemma geomLocal_zero (a : ℕ → ℂ) (q : ℕ) : geomLocal a q 0 = 1 := by
+  simp [geomLocal]
+
+private lemma norm_linLocal_le {a : ℕ → ℂ} (ha : ∀ q, q.Prime → ‖a q‖ ≤ √q) (q k : ℕ)
+    (hq : q.Prime) : ‖linLocal a q k‖ ≤ √((q : ℝ) ^ k) := by
+  have h1 : (1 : ℝ) ≤ √((q : ℝ) ^ k) :=
+    Real.one_le_sqrt.mpr (one_le_pow₀ (by exact_mod_cast hq.one_lt.le))
+  simp only [linLocal, coeff_one_add_C_mul_X]
+  rcases k with _ | _ | k
+  · simp
+  · simpa using ha q hq
+  · simp only [show k + 2 ≠ 0 by omega, show k + 2 ≠ 1 by omega, ↓reduceIte, norm_zero]
+    linarith
+
+private lemma norm_geomLocal_le {a : ℕ → ℂ} (ha : ∀ q, q.Prime → ‖a q‖ ≤ √q) (q k : ℕ)
+    (hq : q.Prime) : ‖geomLocal a q k‖ ≤ √((q : ℝ) ^ k) := by
+  rw [geomLocal, sqrt_pow_eq _ (Nat.cast_nonneg q), norm_pow, norm_neg]
+  exact pow_le_pow_left₀ (norm_nonneg _) (ha q hq) k
+
+-- Under (C2), the Dirichlet series of `eulerConvolution α β α' β'` converges absolutely for
+-- `Re s > 3/2` and is the Euler product of Oesterlé's factors there.
+theorem hasProd_eulerFactor_convolution {α β α' β' : ℕ → ℂ}
+    (hC2 : ∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧ ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p)
+    {s : ℂ} (hs : 3 / 2 < s.re) :
+    LSeriesSummable (eulerConvolution α β α' β') s ∧
+      HasProd (fun p : Nat.Primes => eulerFactor α β α' β' p s)
+        (LSeries (eulerConvolution α β α' β') s) := by
+  obtain ⟨sA, pA⟩ := ofLocal_euler (linLocal_zero α)
+    (norm_linLocal_le fun q hq => (hC2 q hq).1) hs
+  obtain ⟨sB, pB⟩ := ofLocal_euler (linLocal_zero β)
+    (norm_linLocal_le fun q hq => (hC2 q hq).2.1) hs
+  obtain ⟨sA', pA'⟩ := ofLocal_euler (geomLocal_zero α')
+    (norm_geomLocal_le fun q hq => (hC2 q hq).2.2.1) hs
+  obtain ⟨sB', pB'⟩ := ofLocal_euler (geomLocal_zero β')
+    (norm_geomLocal_le fun q hq => (hC2 q hq).2.2.2) hs
+  have sAB := sA.convolution sB
+  have sABA := sAB.convolution sA'
+  refine ⟨sABA.convolution sB', ?_⟩
+  rw [eulerConvolution, LSeries_convolution' sABA sB', LSeries_convolution' sAB sA',
+    LSeries_convolution' sA sB]
+  convert ((pA.mul pB).mul pA').mul pB' using 1
+  funext q
+  set x := (q : ℂ) ^ (-s)
+  have hlt : (q : ℝ) ^ (1 / 2 - s.re) < 1 :=
+    Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast q.prop.one_lt) (by linarith)
+  have hgeo : ∀ a : ℂ, ‖a‖ ≤ √q → ∑' k, (-a) ^ k * x ^ k = (1 + a * x)⁻¹ := by
+    intro a ha
+    have h1 := norm_coeff_mul_cpow_le q.prop ha s
+    simp only [← mul_pow]
+    rw [tsum_geometric_of_norm_lt_one (by rw [neg_mul, norm_neg]; linarith), neg_mul,
+      sub_neg_eq_add]
+  simp only [linLocal, geomLocal]
+  rw [hgeo _ (hC2 q q.prop).2.2.1, hgeo _ (hC2 q q.prop).2.2.2, tsum_coeff_one_add,
+    tsum_coeff_one_add, eulerFactor, div_eq_mul_inv, mul_inv]
+  ring
+
+-- If `G(s) = ∑ g_n n^{-s}` converges absolutely for `Re s > 3/2` and equals there the Euler product
+-- of Oesterlé's factors, under (C2), then `g_n` is the `n`-th coefficient of
+-- `eulerConvolution α β α' β'` for every `n ≠ 0`.
+theorem eq_convolution_of_hasProd {g α β α' β' : ℕ → ℂ}
+    (hg : ∀ s : ℂ, 3 / 2 < s.re → LSeriesSummable g s)
+    (hprod : ∀ s : ℂ, 3 / 2 < s.re →
+      HasProd (fun p : Nat.Primes => eulerFactor α β α' β' p s) (LSeries g s))
+    (hC2 : ∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧ ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p)
+    {n : ℕ} (hn : n ≠ 0) : g n = eulerConvolution α β α' β' n := by
+  refine LSeries.eq_of_LSeries_eventually_eq
+    (((hg 2 (by norm_num)).abscissaOfAbsConv_le).trans_lt (by simp))
+    (((hasProd_eulerFactor_convolution hC2 (s := 2) (by norm_num)).1.abscissaOfAbsConv_le).trans_lt
+      (by simp)) ?_ hn
+  filter_upwards [Filter.eventually_ge_atTop (2 : ℝ)] with x hx
+  have hxs : 3 / 2 < ((x : ℂ)).re := by rw [ofReal_re]; linarith
+  exact (hprod x hxs).unique (hasProd_eulerFactor_convolution hC2 hxs).2
+
 /-- **The Dirichlet coefficients of an Oesterlé Euler product at prime powers.** Let
 `G(s) = ∑ g_n n^{-s}` (`LSeries g`) be absolutely convergent for `Re s > 3/2`, and equal there to
 the Euler product of Oesterlé's factors
@@ -173,87 +262,22 @@ theorem lSeries_coeff_primePow_eq {g : ℕ → ℂ} {α β α' β' : ℕ → ℂ
     (hC2 : ∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧ ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p)
     {p : ℕ} (hp : p.Prime) (k : ℕ) :
     g (p ^ k) = eulerFactorCoeff (α p) (β p) (α' p) (β' p) k := by
-  -- the four local data and their multiplicative functions
-  let eA : (ℕ → ℂ) → ℕ → ℕ → ℂ := fun a q k => coeff k (1 + C (a q) * X)
-  let eG : (ℕ → ℂ) → ℕ → ℕ → ℂ := fun a q k => (-a q) ^ k
-  have heA : ∀ a q, eA a q 0 = 1 := fun a q => by simp [eA, coeff_one_add_C_mul_X]
-  have heG : ∀ a q, eG a q 0 = 1 := fun a q => by simp [eG]
-  have hbA : ∀ a : ℕ → ℂ, (∀ q, q.Prime → ‖a q‖ ≤ √q) →
-      ∀ q k, q.Prime → ‖eA a q k‖ ≤ √((q : ℝ) ^ k) := by
-    intro a ha q k hq
-    have h1 : (1 : ℝ) ≤ √((q : ℝ) ^ k) :=
-      Real.one_le_sqrt.mpr (one_le_pow₀ (by exact_mod_cast hq.one_lt.le))
-    simp only [eA, coeff_one_add_C_mul_X]
-    rcases k with _ | _ | k
-    · simp
-    · simpa using ha q hq
-    · simp only [show k + 2 ≠ 0 by omega, show k + 2 ≠ 1 by omega, ↓reduceIte, norm_zero]
-      linarith
-  have hbG : ∀ a : ℕ → ℂ, (∀ q, q.Prime → ‖a q‖ ≤ √q) →
-      ∀ q k, q.Prime → ‖eG a q k‖ ≤ √((q : ℝ) ^ k) := by
-    intro a ha q k hq
-    rw [sqrt_pow_eq _ (Nat.cast_nonneg q), norm_pow, norm_neg]
-    exact pow_le_pow_left₀ (norm_nonneg _) (ha q hq) k
-  set A := ofLocal (eA α)
-  set B := ofLocal (eA β)
-  set A' := ofLocal (eG α')
-  set B' := ofLocal (eG β')
-  set h := LSeries.convolution (LSeries.convolution (LSeries.convolution A B) A') B'
-  have hα : ∀ q, q.Prime → ‖α q‖ ≤ √q := fun q hq => (hC2 q hq).1
-  have hβ : ∀ q, q.Prime → ‖β q‖ ≤ √q := fun q hq => (hC2 q hq).2.1
-  have hα' : ∀ q, q.Prime → ‖α' q‖ ≤ √q := fun q hq => (hC2 q hq).2.2.1
-  have hβ' : ∀ q, q.Prime → ‖β' q‖ ≤ √q := fun q hq => (hC2 q hq).2.2.2
-  -- `L(h, s)` is the Euler product of Oesterlé's factors for `Re s > 3/2`
-  have hEuler : ∀ s : ℂ, 3 / 2 < s.re → LSeriesSummable h s ∧
-      HasProd (fun q : Nat.Primes => eulerFactor α β α' β' q s) (LSeries h s) := by
-    intro s hs
-    obtain ⟨sA, pA⟩ := ofLocal_euler (heA α) (hbA α hα) hs
-    obtain ⟨sB, pB⟩ := ofLocal_euler (heA β) (hbA β hβ) hs
-    obtain ⟨sA', pA'⟩ := ofLocal_euler (heG α') (hbG α' hα') hs
-    obtain ⟨sB', pB'⟩ := ofLocal_euler (heG β') (hbG β' hβ') hs
-    have sAB := sA.convolution sB
-    have sABA := sAB.convolution sA'
-    refine ⟨sABA.convolution sB', ?_⟩
-    rw [LSeries_convolution' sABA sB', LSeries_convolution' sAB sA', LSeries_convolution' sA sB]
-    convert ((pA.mul pB).mul pA').mul pB' using 1
-    funext q
-    set x := (q : ℂ) ^ (-s)
-    have hlt : (q : ℝ) ^ (1 / 2 - s.re) < 1 :=
-      Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast q.prop.one_lt) (by linarith)
-    have hgeo : ∀ a : ℂ, ‖a‖ ≤ √q → ∑' k, eG (fun _ => a) q k * x ^ k = (1 + a * x)⁻¹ := by
-      intro a ha
-      have h1 := norm_coeff_mul_cpow_le q.prop ha s
-      simp only [eG, ← mul_pow]
-      rw [tsum_geometric_of_norm_lt_one (by rw [neg_mul, norm_neg]; linarith), neg_mul,
-        sub_neg_eq_add]
-    have hga := hgeo (α' q) (hα' q q.prop)
-    have hgb := hgeo (β' q) (hβ' q q.prop)
-    simp only [eG] at hga hgb ⊢
-    rw [hga, hgb, tsum_coeff_one_add, tsum_coeff_one_add, eulerFactor, div_eq_mul_inv, mul_inv]
-    ring
-  -- comparison of the Dirichlet coefficients
-  have hgh : g (p ^ k) = h (p ^ k) := by
-    refine LSeries.eq_of_LSeries_eventually_eq
-      (((hg 2 (by norm_num)).abscissaOfAbsConv_le).trans_lt (by simp))
-      ((((hEuler 2 (by norm_num)).1).abscissaOfAbsConv_le).trans_lt (by simp)) ?_
-      (pow_ne_zero _ hp.ne_zero)
-    filter_upwards [Filter.eventually_ge_atTop (2 : ℝ)] with x hx
-    have hxs : 3 / 2 < ((x : ℂ)).re := by rw [ofReal_re]; linarith
-    exact (hprod x hxs).unique (hEuler x hxs).2
-  -- the coefficient of `h` at `p ^ k`
-  have hser : mk (fun k => h (p ^ k)) =
+  have hser : mk (fun k => eulerConvolution α β α' β' (p ^ k)) =
       (1 + C (α p) * X) * (1 + C (β p) * X) * mk (fun i => (-α' p) ^ i) *
         mk (fun i => (-β' p) ^ i) := by
     have hloc : ∀ e : ℕ → ℕ → ℂ, (∀ q, e q 0 = 1) →
         mk (fun k => ofLocal e (p ^ k)) = mk (fun k => e p k) := fun e he => by
       ext k
       rw [coeff_mk, coeff_mk, ofLocal_prime_pow he hp]
-    have hmkA : ∀ a : ℕ → ℂ, mk (fun k => eA a p k) = 1 + C (a p) * X := fun a => by
+    have hmkA : ∀ a : ℕ → ℂ, mk (fun k => linLocal a p k) = 1 + C (a p) * X := fun a => by
       ext k
-      rw [coeff_mk]
-    rw [mk_convolution _ _ hp, mk_convolution _ _ hp, mk_convolution _ _ hp, hloc _ (heA α),
-      hloc _ (heA β), hloc _ (heG α'), hloc _ (heG β'), hmkA, hmkA]
-  rw [hgh, eulerFactorCoeff, ← hser, coeff_mk]
+      rw [coeff_mk, linLocal]
+    rw [eulerConvolution, mk_convolution _ _ hp, mk_convolution _ _ hp, mk_convolution _ _ hp,
+      hloc _ (linLocal_zero α), hloc _ (linLocal_zero β), hloc _ (geomLocal_zero α'),
+      hloc _ (geomLocal_zero β'), hmkA, hmkA]
+    rfl
+  rw [eq_convolution_of_hasProd hg hprod hC2 (pow_ne_zero _ hp.ne_zero), eulerFactorCoeff, ← hser,
+    coeff_mk]
 
 end OesterleFundamentalIdentity
 end MetaMathlibExt
