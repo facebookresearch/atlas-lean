@@ -19,9 +19,10 @@ import MathlibExt.NumberTheory.DistinctEisensteinPrimesExistsPrimeModEqFiveBetwe
 Every Eisenstein integer with nonnegative coordinates outside the exceptional set $B$ is a sum of
 pairwise distinct Eisenstein primes with nonnegative coordinates. The origin uses the empty sum.
 Breusch's theorem gives an increasing chain of axis primes starting at $11$. In a fixed row, the
-covered interval and its translate by the next chain prime meet, so the initial blocks extend to
-infinite rows. The same argument in the other direction and coordinate symmetry cover the interior
-outside the small corner. On the axes we combine finite certificates with Makowski's theorem.
+covered block and its translate by the next chain prime $q_n$ are adjacent and together cover
+through $a+2q_n$, so the initial blocks extend to infinite rows. The same argument in the other
+direction and coordinate symmetry cover the interior outside the small corner. On the axes we
+combine finite certificates with Makowski's theorem.
 
 ## References
 
@@ -76,9 +77,11 @@ def eisensteinExceptionalSet : Finset (ℕ × ℕ) :=
     44, 50, 67, 79}
   A.image (fun a => (a, 0)) ∪ A.image (fun a => (0, a)) ∪ {(1, 1), (2, 2), (2, 4), (4, 2)}
 
-/-- **Axis and norm criteria for Eisenstein primes.** On either nonnegative coordinate axis,
-primality in `E` is rational primality with residue $2$ modulo $3$. If both coordinates are
-positive, it is primality of the norm $a^2-ab+b^2$. -/
+/-- **Axis and norm criteria for `IsEisensteinPrimeInE`.** On either nonnegative coordinate
+axis, the selected-prime predicate `IsEisensteinPrimeInE` holds exactly at rational primes with
+residue $2$ modulo $3$; at a point with both coordinates positive, it holds exactly when the norm
+$a^2-ab+b^2$ is a rational prime. It describes the selected primes used in the proof, not every
+Eisenstein prime in the sector: $2+2\omega$ is an associate of the prime $2$ but has norm $4$. -/
 theorem isEisensteinPrimeInE_iff {a b : ℕ} :
     IsEisensteinPrimeInE (a, b) ↔
       if b = 0 then a.Prime ∧ a % 3 = 2
