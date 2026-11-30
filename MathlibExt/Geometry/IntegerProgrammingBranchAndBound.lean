@@ -513,8 +513,10 @@ private theorem runFrom_correct (policy : Policy n) (oracle : ∀ B : Box n, Rel
 termination_by mass state.todo
 decreasing_by exact (step_spec policy oracle root he).1
 
-/-- Run branch and bound from a single root box and no incumbent, with a legal selection policy
-and certified real relaxation outcomes. The trace lists the boxes actually examined. -/
+/-- Run branch and bound from a single root box and no incumbent, with a legal selection policy.
+The oracle supplies a certificate for every box, including boxes outside the root: each real
+relaxation must be empty or have an attained maximum. The trace lists only the boxes actually
+examined. -/
 noncomputable def branchAndBound (root : Box n) (policy : Policy n)
     (oracle : ∀ B : Box n, Relaxation s c B) : SearchResult n :=
   runFrom policy oracle ⟨[root], none⟩
@@ -526,8 +528,10 @@ theorem branchAndBound_start (root : Box n) (policy : Policy n)
   simp only [branchAndBound]
 
 /-- **Correctness of boxed branch and bound.** For every legal node and coordinate policy and
-certified real relaxation oracle, the finite search returns an optimal feasible lattice point or
-reports that there is none. The region need not be a polyhedron if certificates are available. -/
+an oracle certifying emptiness or an attained real maximum on every box, the finite search returns
+an optimal feasible lattice point in the root or reports that there is none. The premise ranges
+over all boxes, not just the root and its subboxes. The region need not be a polyhedron if these
+certificates are available. -/
 theorem branchAndBound_correct (root : Box n) (policy : Policy n)
     (oracle : ∀ B : Box n, Relaxation s c B) :
     IsOptimum s c root (branchAndBound root policy oracle).best := by
@@ -557,10 +561,11 @@ theorem chvatalGomory_valid {m : ℕ} (A : Fin m → Fin n → ℝ) (b u : Fin m
 
 /-- **Correctness of branch and bound and validity of Chvátal–Gomory cuts.** In a signed integer
 box, splitting a fractional coordinate at its floor and ceiling gives a disjoint partition into
-strict subsets. For every legal selection policy and every certified real relaxation oracle, the
-finite search returns a global integer maximizer or reports integer infeasibility. Independently,
-nonnegative aggregation of valid real rows with integral aggregate coefficients can round the
-aggregate right-hand side down without excluding any feasible integer point. -/
+strict subsets. For every legal selection policy and every oracle certifying emptiness or an
+attained real maximum on every box, the finite search returns a global integer maximizer in the
+root or reports integer infeasibility there. Independently, nonnegative aggregation of valid real
+rows with integral aggregate coefficients can round the aggregate right-hand side down without
+excluding any feasible integer point. -/
 theorem branchAndBound_and_chvatalGomory :
     (∀ (B : Box n) (v : Fin n → ℝ), B.Contains v → ∀ j, (⌊v j⌋ : ℝ) ≠ v j →
       let L := B.splitLE j ⌊v j⌋
