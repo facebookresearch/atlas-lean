@@ -120,4 +120,12 @@ example (σ : Fin 3 → Equiv.Perm (Fin 3)) (h : mprefs σ = rothMenPrefs) : σ 
   funext fun m => toOrder_injective
     ((congrFun h m).trans (congrFun mprefs_rothMenRankings m).symm)
 
+/-- The equivalence recovers Roth's men's rankings from their orders. -/
+example : (rankingEquiv 3).symm (rothMenPrefs 0) = rothMenRankings 0 := by
+  have h : rothMenPrefs 0 = (rankingEquiv 3) (rothMenRankings 0) := by
+    rw [rankingEquiv_apply]
+    exact (congrFun mprefs_rothMenRankings 0).symm
+  rw [h]
+  exact Equiv.symm_apply_apply _ _
+
 end Cslib.Algorithms.Lean.Matching.GaleShapley

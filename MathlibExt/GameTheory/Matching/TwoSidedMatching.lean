@@ -32,7 +32,8 @@ Main results:
 * `isStableSingle_iff_acceptable`: individual rationality says that a stable matching pairs only
   mutually acceptable partners.
 * `isSome_of_isStableSingle_of_isCompleteList`, `isSome_symm_of_isStableSingle_of_isCompleteList`:
-  with complete lists and sides of equal size, every stable matching matches every agent.
+  with complete lists and finite sides of equal size, every stable matching matches every
+  agent.
 
 Without complete lists or sides of equal size, an agent can be single at every stable matching;
 nothing here identifies such a market with one that has complete lists.
@@ -44,7 +45,8 @@ namespace MathlibExt.Combinatorics.Matching.GaleShapley
 
 /-- **Stability does not depend on which side is called the men.** A perfect matching `μ` between
 `M` and `W` is stable for the preferences `mp` of `M` and `wp` of `W` if and only if its inverse is
-stable for the market in which `W` proposes and `M` receives. -/
+stable for the market with the two sides exchanged (`W` as the first side, with the same
+preferences). -/
 theorem isStable_symm_iff {M W : Type*} (mp : MPrefs M W) (wp : WPrefs M W)
     (μ : PerfectMatching M W) : IsStable wp mp μ.symm ↔ IsStable mp wp μ := by
   refine ⟨fun h m w hb => h w m hb.symm, fun h w m hb => h m w hb.symm⟩
@@ -174,7 +176,9 @@ theorem isSome_of_isStableSingle_of_isCompleteList [Fintype M] [Fintype W]
   rw [hmp, hwp] at hμ
   exact isSome_of_isStableSingle_withSingleLast hCard _ _ hμ m
 
-/-- **With complete lists and sides of equal size, every woman is matched.** -/
+/-- **With complete lists and sides of equal size, every woman is matched.** If the two sides
+are finite of the same size and every agent's list is complete, every stable matching with
+singles matches every woman. -/
 theorem isSome_symm_of_isStableSingle_of_isCompleteList [Fintype M] [Fintype W]
     (hCard : Fintype.card M = Fintype.card W) (hm : ∀ m, IsCompleteList (mp m))
     (hw : ∀ w, IsCompleteList (wp w)) (hμ : IsStableSingle mp wp μ) (w : W) :
