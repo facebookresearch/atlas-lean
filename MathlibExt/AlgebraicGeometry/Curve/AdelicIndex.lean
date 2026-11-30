@@ -46,7 +46,7 @@ at all but finitely many places. When every nonzero function has a principal div
 (`HasPrincipalDivisors K F`), it is the repartition algebra `repartitions K F`
 (`mem_adeleSpace_iff_mem_repartitions`); under that identification, `repartitionsEquivAdeleSpace`,
 the bounded and the principal repartitions correspond to `adeleBdd D` and `globalSub K F`, so
-`H1 K F D` is the quotient whose dimension is `indexOfSpecialty D` (`h1EquivAdeleQuotient`,
+`H1 K F D` is the quotient whose `K`-finrank is `indexOfSpecialty D` (`h1EquivAdeleQuotient`,
 `finrank_h1_eq_indexOfSpecialty`), and `genusFF K F = indexOfSpecialty 0`.
 -/
 
@@ -319,14 +319,19 @@ def omegaSpaceEquivIndexDual (D : Divisor K F) :
     omegaSpace D ≃ₗ[K] Module.Dual K (adeleSpace K F ⧸ adeleBddPrincipal K F D) :=
   (Submodule.dualQuotEquivDualAnnihilator (adeleBddPrincipal K F D)).symm
 
-/-- **The Weil differentials of a divisor have dimension its index of specialty.** For a divisor
-`D`, the space `Ω(D)` (`omegaSpace D`) of `K`-linear maps on the adèles vanishing on `𝔸(D) + F` is
-the dual of `𝔸 / (𝔸(D) + F)`, so its dimension is the index of specialty `i(D)`.
+/-- **The `K`-finrank of the Weil differentials of a divisor is its index of specialty.** For a
+divisor `D`, the space `Ω(D)` (`omegaSpace D`) of `K`-linear maps on the adèle space
+`𝔸 = adeleSpace K F` vanishing on `adeleBddPrincipal K F D`, the sum of the adèles of `𝔸(D)` and
+the diagonal elements of `F` that lie in `𝔸`, is the dual of the quotient
+`𝔸 / adeleBddPrincipal K F D`. So its `K`-finrank equals `indexOfSpecialty D`, the `K`-finrank of
+that quotient. When the quotient is finite-dimensional, both numbers are ordinary dimensions;
+otherwise both are `0`, the value of `Module.finrank` on an infinite-dimensional space.
 
 Source: A. V. Sutherland, *Introduction to Arithmetic Geometry* (MIT 18.782), Lecture #22 notes,
 21 November 2013 (<https://math.mit.edu/classes/18.782/2023sp/LectureNotes22.pdf>),
 Definition 22.12 and Lemma 22.13, p. 3: "For any divisor $D \in \operatorname{Div}_k F$ we have
-$\dim \Omega(D) = i(D)$". -/
+$\dim \Omega(D) = i(D)$", proved there for a quotient that is finite-dimensional by
+Theorem 22.11. -/
 theorem finrank_omegaSpace_eq_indexOfSpecialty (D : Divisor K F) :
     Module.finrank K (omegaSpace D) = indexOfSpecialty D := by
   rw [indexOfSpecialty_eq, (omegaSpaceEquivIndexDual D).finrank_eq,
