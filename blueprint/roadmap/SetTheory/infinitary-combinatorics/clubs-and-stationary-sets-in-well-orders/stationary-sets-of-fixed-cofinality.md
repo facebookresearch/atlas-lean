@@ -1,8 +1,6 @@
 # Stationary sets of ordinals of a fixed cofinality
 
-Let $\delta$ be a limit ordinal and let $\kappa$ be an infinite regular cardinal with $\kappa < \operatorname{cf}(\delta)$. Then the set
-$$E^\delta_\kappa = \{\beta < \delta : \operatorname{cf}(\beta) = \kappa\}$$
-is [stationary](is-stationary.md) in $\delta$: it meets every [club set](is-club.md) of the ordinals below $\delta$.
+Let $\delta$ be a limit ordinal and let $\kappa$ be an infinite regular cardinal with $\kappa < \operatorname{cf}(\delta)$. Then the set $E^\delta_\kappa = \{\beta < \delta : \operatorname{cf}(\beta) = \kappa\}$ is [stationary](is-stationary.md) in $\delta$: it meets every [club set](is-club.md) of the ordinals below $\delta$.
 
 In particular, for regular cardinals $\mu < \kappa < \lambda$ with $\mu$ infinite, the sets $E^\lambda_\mu$ and $E^\lambda_\kappa$ are disjoint stationary subsets of $\lambda$; for example $E^{\omega_2}_{\omega}$ and $E^{\omega_2}_{\omega_1}$ are disjoint stationary subsets of $\omega_2$.
 
