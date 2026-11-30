@@ -100,7 +100,7 @@ noncomputable def conj (σ : G) {H K : Subgroup G} (hK : ∀ x, x ∈ K ↔ σ�
     n
 
 -- `map` along equal homomorphisms, with morphisms that agree pointwise.
-private lemma map_congr {H K : Type v} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
+theorem map_congr {H K : Type v} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
     [Group K] [TopologicalSpace K] [IsTopologicalGroup K] {X : TopRep k H} {Y : TopRep k K}
     {φ φ' : K →ₜ* H} (h : φ = φ') (f : TopRep.res φ X ⟶ Y) (f' : TopRep.res φ' X ⟶ Y)
     (hf : ∀ v, f.hom v = f'.hom v) (n : ℕ) : map φ f n = map φ' f' n := by
