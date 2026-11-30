@@ -35,8 +35,9 @@ Correspondence with the paper (arXiv:1104.3913v2):
   is its inequality (10), which needs `d x y ≤ 1`, and `maximalBias_eq_earthmover` combines
   the two.
 
-The fixed-classifier bound `tvDist_vecMul_le_earthmover` of
-`CSLibExt.MachineLearning.IndividualFairness` follows from Lemma 3.1 and inequality (9);
+Inequality (9) is proved here from the fixed-classifier bound
+`tvDist_vecMul_le_earthmover` of `CSLibExt.MachineLearning.IndividualFairness` (the coupling
+argument of the paper's Remark 3.1);
 inequality (10) is a statement about the maximum over all classifiers and has no
 fixed-classifier form. The paper assumes that `d` is a metric. Inequality (9) here assumes
 only `0 ≤ d`, and inequality (10) assumes `d x x = 0`, symmetry and the triangle inequality
@@ -46,8 +47,8 @@ and 2.2 are not treated here.
 
 ## Main definitions
 
-* `maximalBias d S T`: the largest statistical-parity difference of an individually fair
-  binary classifier (Definition 3.2).
+* `maximalBias d S T`: the supremum of the statistical-parity differences of individually
+  fair binary classifiers (Definition 3.2).
 
 ## Main results
 
@@ -132,7 +133,8 @@ between the probabilities of outcome `0` on the populations `S` and `T`, that is
 `∑ x, S x * M x 0 - ∑ x, T x * M x 0`. This is the bias `bias_{D_tv, d}(S, T)` of Dwork et al.
 (2012), Definition 3.2. For a nonnegative `d` the family is nonempty (it contains the
 constant classifiers) and bounded above, and for probability distributions `S` and `T` the
-supremum is the paper's maximum; when some `d x y < 0` no classifier is individually fair
+supremum is the quantity the paper writes as a maximum (attainment is not proved here);
+when some `d x y < 0` no classifier is individually fair
 and the value is the junk value `sSup ∅ = 0`. -/
 def maximalBias {V : Type*} [Fintype V] (d : V → V → ℝ) (S T : V → ℝ) : ℝ :=
   ⨆ M : {M : V → Fin 2 → ℝ // IsLipschitzFair d M},

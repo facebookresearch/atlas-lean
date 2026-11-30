@@ -95,6 +95,15 @@ theorem one_le_earthmover {d : Fin 2 → Fin 2 → ℝ} {c : ℝ} (hc : ∀ x y,
 
 /-! `d02`: inequality (10) fails without `d ≤ 1`. -/
 
+theorem d02_hyps : (∀ x, d02 x x = 0) ∧ (∀ x y, d02 x y = d02 y x) ∧
+    (∀ x y z, d02 x z ≤ d02 x y + d02 y z) ∧ ¬ (∀ x y, d02 x y ≤ 1) := by
+  refine ⟨fun x => by simp [d02], fun x y => ?_, fun x y z => ?_, ?_⟩
+  · fin_cases x <;> fin_cases y <;> simp [d02]
+  · fin_cases x <;> fin_cases y <;> fin_cases z <;> norm_num [d02]
+  · intro h
+    have h01 := h 0 1
+    norm_num [d02] at h01
+
 theorem d02_nonneg : ∀ x y, 0 ≤ d02 x y := by
   intro x y
   fin_cases x <;> fin_cases y <;> norm_num [d02]
@@ -145,6 +154,64 @@ theorem earthmover_d01_eq_one : earthmover d01 ⟨δ0, hδ0⟩ ⟨δ1, hδ1⟩ =
 theorem d01_independent_check :
     maximalBias d01 δ0 δ1 = earthmover d01 ⟨δ0, hδ0⟩ ⟨δ1, hδ1⟩ := by
   rw [maximalBias_d01_eq_one, earthmover_d01_eq_one]
+
+/-! `dHalf` (distance `1/2`): the Lipschitz clause binds, and both sides equal `1/2`. -/
+
+noncomputable def dHalf : Fin 2 → Fin 2 → ℝ := fun x y => if x = y then 0 else 1 / 2
+noncomputable def soft : Fin 2 → Fin 2 → ℝ := fun x o => if x = o then 3 / 4 else 1 / 4
+
+theorem soft_fair : IsLipschitzFair dHalf soft := by
+  refine ⟨fun x => ⟨fun o => ?_, ?_⟩, fun x y => ?_⟩
+  · fin_cases x <;> fin_cases o <;> norm_num [soft]
+  · fin_cases x <;> simp [soft] <;> norm_num
+  · fin_cases x <;> fin_cases y <;> norm_num [tvDist, soft, dHalf, Fin.sum_univ_two]
+
+theorem value_le_half {M : Fin 2 → Fin 2 → ℝ} (hM : IsLipschitzFair dHalf M) :
+    (δ0 ᵥ* Matrix.of M) 0 - (δ1 ᵥ* Matrix.of M) 0 ≤ 1 / 2 := by
+  rw [value_eq]
+  have h01 := hM.2 0 1
+  have hs0 := (hM.1 0).2
+  have hs1 := (hM.1 1).2
+  simp only [Fin.sum_univ_two] at hs0 hs1
+  rw [tvDist, Fin.sum_univ_two] at h01
+  have heq : |M 0 1 - M 1 1| = |M 0 0 - M 1 0| := by
+    have h1 : M 0 1 = 1 - M 0 0 := by linarith
+    have h2 : M 1 1 = 1 - M 1 0 := by linarith
+    rw [h1, h2]
+    rw [show (1 : ℝ) - M 0 0 - (1 - M 1 0) = -(M 0 0 - M 1 0) by ring, abs_neg]
+  rw [heq] at h01
+  have hd : dHalf 0 1 = 1 / 2 := by norm_num [dHalf]
+  rw [hd] at h01
+  linarith [le_abs_self (M 0 0 - M 1 0)]
+
+theorem maximalBias_dHalf_eq : maximalBias dHalf δ0 δ1 = 1 / 2 := by
+  have : Nonempty {M : Fin 2 → Fin 2 → ℝ // IsLipschitzFair dHalf M} :=
+    ⟨⟨soft, soft_fair⟩⟩
+  refine le_antisymm (ciSup_le fun M => value_le_half M.2) ?_
+  have hbdd : BddAbove (Set.range fun M : {M : Fin 2 → Fin 2 → ℝ // IsLipschitzFair dHalf M} =>
+      (δ0 ᵥ* Matrix.of M.1) 0 - (δ1 ᵥ* Matrix.of M.1) 0) := by
+    refine ⟨1 / 2, ?_⟩
+    rintro _ ⟨M, rfl⟩
+    exact value_le_half M.2
+  refine le_trans ?_ (le_ciSup hbdd ⟨soft, soft_fair⟩)
+  rw [value_eq]
+  norm_num [soft]
+
+theorem earthmover_dHalf_eq : earthmover dHalf ⟨δ0, hδ0⟩ ⟨δ1, hδ1⟩ = 1 / 2 := by
+  refine le_antisymm ?_ (one_le_earthmover (fun x y hxy => by simp [dHalf, hxy])
+    (by norm_num) (fun x => by simp [dHalf]))
+  have hπ : IsCoupling δ0 δ1 (fun x y => if x = 0 ∧ y = 1 then 1 else 0) := by
+    refine ⟨fun x y => ?_, fun x => ?_, fun y => ?_⟩
+    · dsimp only
+      split_ifs <;> norm_num
+    · fin_cases x <;> simp [δ0]
+    · fin_cases y <;> simp [δ1]
+  refine le_trans (earthmover_le_transportCost (S := ⟨δ0, hδ0⟩) (T := ⟨δ1, hδ1⟩) hπ) ?_
+  simp [transportCost, Fin.sum_univ_two, dHalf]
+
+theorem dHalf_independent_check :
+    maximalBias dHalf δ0 δ1 = earthmover dHalf ⟨δ0, hδ0⟩ ⟨δ1, hδ1⟩ := by
+  rw [maximalBias_dHalf_eq, earthmover_dHalf_eq]
 
 /-! Junk value: no binary classifier is fair for a negative `d`, and the value is `0`. -/
 
