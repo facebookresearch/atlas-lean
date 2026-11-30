@@ -45,21 +45,26 @@ private abbrev J := SingleObj ℤ
 private instance : Category J := SingleObj.category ℤ
 private abbrev j₀ : J := SingleObj.star ℤ
 
+private instance (n : ℕ) : OfNat (j₀ ⟶ j₀) n := inferInstanceAs (OfNat ℤ n)
+
 private abbrev integerAction : J ⥤ C where
   obj _ := Z
-  map m := ModuleCat.ofHom (m • LinearMap.id)
-  map_id _ := by
+  map m := ModuleCat.ofHom ((show ℤ from m) • (LinearMap.id : ℤ →ₗ[ℤ] ℤ))
+  map_id j := by
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro x
-    change (1 : ℤ) * x = x
-    exact one_mul x
+    change ((show ℤ from (𝟙 j : j ⟶ j)) • (LinearMap.id : ℤ →ₗ[ℤ] ℤ)) x = x
+    have hj : (show ℤ from (𝟙 j : j ⟶ j)) = 1 := rfl
+    rw [hj]
+    simp only [LinearMap.smul_apply, LinearMap.id_apply, one_smul]
   map_comp m n := by
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro x
-    change (n * m) * x = n * (m * x)
-    exact mul_assoc n m x
+    change ((show ℤ from n) * (show ℤ from m)) • x =
+      (show ℤ from n) • ((show ℤ from m) • x)
+    exact mul_smul _ _ _
 
 private abbrev P := integerAction ⋙ (SimplicialObject.Augmented.const (C := C))
 private abbrev Y := P.obj j₀
@@ -73,7 +78,7 @@ private def ed (j : J) : SimplicialObject.Augmented.ExtraDegeneracy
     (NormalizedAugmentation.mapped (𝟭 C) (P.obj j)) :=
   (SimplicialObject.Augmented.ExtraDegeneracy.const Z).map (𝟭 C)
 
-private def R : ProjectiveResolution Y.right :=
+private abbrev R : ProjectiveResolution Y.right :=
   SimplicialObject.Augmented.normalizedProjectiveResolutionOfExtraDegeneracy
     (𝟭 C) Y (raw_projective j₀) (ed j₀)
 
@@ -111,7 +116,7 @@ private lemma cycleDetector_boundary : K.toCycles 1 0 ≫ cycleDetector = 0 := b
   rw [← Category.assoc, HomologicalComplex.toCycles_i]
   change H.map (N.d 1 0) ≫ H.map (R.π.f 0) ≫ (ρ_ Q).hom = 0
   rw [← Category.assoc, ← H.map_comp, R.complex_d_comp_π_f_zero,
-    H.map_zero, Category.zero_comp]
+    H.map_zero, CategoryTheory.zero_comp]
 
 private def detector : K.homology 0 ⟶ Q :=
   (K.homologyIsCokernel 1 0 (by simp)).desc
@@ -129,38 +134,39 @@ private lemma detector_class (a : Q) : detector.hom (classOf a) = a := by
     rw [π_detector]
     change (ChainComplex.cycles₀Iso K).inv ≫
       (ChainComplex.cycles₀Iso K).hom ≫ H.map (R.π.f 0) ≫ (ρ_ Q).hom = _
-    simp only [Iso.inv_hom_id_assoc]
+    simpa only [Iso.inv_hom_id_assoc]
   have hv := ConcreteCategory.congr_hom h (a ⊗ₜ[ℤ] normalOne)
   change detector.hom (classOf a) =
     (ρ_ Q).hom.hom ((Q ◁ R.π.f 0).hom (a ⊗ₜ[ℤ] normalOne)) at hv
-  rw [ModuleCat.MonoidalCategory.whiskerLeft_apply, augmentation_one,
-    ModuleCat.MonoidalCategory.rightUnitor_hom_apply, one_smul] at hv
-  exact hv
+  rw [ModuleCat.hom_whiskerLeft, LinearMap.lTensor_tmul, augmentation_one,
+    ModuleCat.MonoidalCategory.hom_hom_rightUnitor] at hv
+  simpa only [TensorProduct.rid_tmul, one_smul] using hv
 
 private lemma class_zsmul (m : ℤ) (a : Q) : classOf (m • a) = m • classOf a := by
   dsimp only [classOf]
-  rw [← TensorProduct.smul_tmul', map_smul, map_smul]
+  rw [← TensorProduct.smul_tmul', LinearMap.map_smul, LinearMap.map_smul]
 
 private lemma class_zero : classOf (0 : Q) = 0 := by
   simp only [classOf, zero_tmul, map_zero]
 
-private lemma simplicial_scalar (m : ℤ) : (P.map (m : j₀ ⟶ j₀)).left = m • 𝟙 Y.left := by
+private lemma simplicial_scalar (m : ℤ) :
+    (P.map (X := j₀) (Y := j₀) (m : j₀ ⟶ j₀)).left = m • 𝟙 Y.left := by
   apply NatTrans.ext
   funext i
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
-  simp [P, integerAction]
+  simp [P, integerAction, ModuleCat.hom_ofHom, LinearMap.smul_apply, LinearMap.id_apply]
 
 private lemma normalized_scalar (m : ℤ) :
-    (normalizedMooreComplex C).map (P.map (m : j₀ ⟶ j₀)).left = m • 𝟙 N := by
+    (normalizedMooreComplex C).map (P.map (X := j₀) (Y := j₀) (m : j₀ ⟶ j₀)).left = m • 𝟙 N := by
   apply (cancel_mono (inclusionOfMooreComplexMap Y.left)).mp
   calc
     _ = inclusionOfMooreComplexMap Y.left ≫
-        (alternatingFaceMapComplex C).map (P.map (m : j₀ ⟶ j₀)).left :=
+        (alternatingFaceMapComplex C).map (P.map (X := j₀) (Y := j₀) (m : j₀ ⟶ j₀)).left :=
       (inclusionOfMooreComplex C).naturality _
-    _ = inclusionOfMooreComplexMap Y.left ≫ m • 𝟙 A := by
-      rw [simplicial_scalar, Functor.map_zsmul, Functor.map_id]
+    _ = inclusionOfMooreComplexMap Y.left ≫ (m • 𝟙 A) := by
+      rw [simplicial_scalar, CategoryTheory.Functor.map_zsmul, CategoryTheory.Functor.map_id]
     _ = _ := by
       simp only [Preadditive.comp_zsmul, Preadditive.zsmul_comp,
         Category.comp_id, Category.id_comp]
@@ -169,18 +175,28 @@ private abbrev T := NormalizedResolutionDerivedDiagram.homologyDiagram P H 0
 private def e := NormalizedResolutionDerivedDiagram.leftDerivedIso
   (𝟭 C) P raw_projective ed H 0
 
-private lemma homology_scalar (m : ℤ) : T.map (m : j₀ ⟶ j₀) = m • 𝟙 (K.homology 0) := by
+private lemma homology_scalar (m : ℤ) :
+    T.map (X := j₀) (Y := j₀) (m : j₀ ⟶ j₀) = m • 𝟙 (K.homology 0) := by
   change (HomologicalComplex.homologyFunctor C (ComplexShape.down ℕ) 0).map
     ((H.mapHomologicalComplex (ComplexShape.down ℕ)).map
-      ((normalizedMooreComplex C).map (P.map (m : j₀ ⟶ j₀)).left)) = _
-  rw [normalized_scalar, Functor.map_zsmul, Functor.map_id,
-    Functor.map_zsmul, Functor.map_id]
+      ((normalizedMooreComplex C).map (P.map (X := j₀) (Y := j₀) (m : j₀ ⟶ j₀)).left)) = _
+  rw [normalized_scalar, CategoryTheory.Functor.map_zsmul, CategoryTheory.Functor.map_id,
+    CategoryTheory.Functor.map_zsmul, CategoryTheory.Functor.map_id]
 
 @[reassoc]
 private lemma comparison_scalar (m : ℤ) :
-    e.inv.app j₀ ≫ (H.leftDerived 0).map (integerAction.map (m : j₀ ⟶ j₀)) ≫ e.hom.app j₀ =
-      T.map (m : j₀ ⟶ j₀) := by
-  rw [e.hom.naturality (m : j₀ ⟶ j₀), Iso.inv_hom_id_app_assoc]
+    e.inv.app j₀ ≫ (H.leftDerived 0).map
+      (integerAction.map (X := j₀) (Y := j₀) (m : j₀ ⟶ j₀)) ≫ e.hom.app j₀ =
+      T.map (X := j₀) (Y := j₀) (m : j₀ ⟶ j₀) := by
+  have hn : (H.leftDerived 0).map
+        (integerAction.map (X := j₀) (Y := j₀) (m : j₀ ⟶ j₀)) ≫ e.hom.app j₀ =
+      e.hom.app j₀ ≫ T.map (X := j₀) (Y := j₀) (m : j₀ ⟶ j₀) :=
+    e.hom.naturality (X := j₀) (Y := j₀) (m : j₀ ⟶ j₀)
+  calc
+    _ = e.inv.app j₀ ≫
+        (e.hom.app j₀ ≫ T.map (X := j₀) (Y := j₀) (m : j₀ ⟶ j₀)) :=
+      congrArg (fun k => e.inv.app j₀ ≫ k) hn
+    _ = _ := Iso.inv_hom_id_app_assoc e j₀ _
 
 private def coefficientThree : Q ⟶ Q := ModuleCat.ofHom ((3 : ℤ) • LinearMap.id)
 private def α : H ⟶ H := (tensoringLeft C).map coefficientThree
@@ -197,34 +213,38 @@ private lemma tensorThree_nonzero : tensorThree ≠ 0 := by
   exact (by decide : (3 : Q) ≠ 0) hh
 
 private lemma tensorThree_killed :
-    (H.map (integerAction.map (2 : j₀ ⟶ j₀))).hom tensorThree = 0 := by
-  change (Q ◁ integerAction.map (2 : j₀ ⟶ j₀)).hom
+    (H.map (integerAction.map (X := j₀) (Y := j₀) (2 : j₀ ⟶ j₀))).hom tensorThree = 0 := by
+  change (Q ◁ integerAction.map (X := j₀) (Y := j₀) (2 : j₀ ⟶ j₀)).hom
     ((3 : Q) ⊗ₜ[ℤ] (1 : Z)) = 0
-  rw [ModuleCat.MonoidalCategory.whiskerLeft_apply]
+  rw [ModuleCat.hom_whiskerLeft, LinearMap.lTensor_tmul]
+  simp only [integerAction, ModuleCat.hom_ofHom, LinearMap.smul_apply, LinearMap.id_apply]
   change (3 : Q) ⊗ₜ[ℤ] ((2 : ℤ) • (1 : Z)) = 0
   rw [TensorProduct.tmul_smul]
   have h : (2 : ℤ) • (3 : Q) = 0 := by decide
   rw [h, zero_tmul]
 
 /-- Multiplication by two is injective on the actual integer augmentation point. -/
-example : Function.Injective (integerAction.map (2 : j₀ ⟶ j₀)).hom := by
+example : Function.Injective (integerAction.map (X := j₀) (Y := j₀) (2 : j₀ ⟶ j₀)).hom := by
   intro x y h
-  change (2 : ℤ) * x = 2 * y at h
-  exact mul_left_cancel₀ (by decide : (2 : ℤ) ≠ 0) h
+  have hm : (2 : ℤ) * x = 2 * y := by
+    simpa only [integerAction, ModuleCat.hom_ofHom, LinearMap.smul_apply,
+      LinearMap.id_apply, smul_eq_mul] using h
+  exact mul_left_cancel₀ (by decide : (2 : ℤ) ≠ 0) hm
 
 /-- The tensor coefficient functor kills an actual nonzero input tensor. -/
 example : tensorThree ≠ 0 ∧
-    (H.map (integerAction.map (2 : j₀ ⟶ j₀))).hom tensorThree = 0 :=
+    (H.map (integerAction.map (X := j₀) (Y := j₀) (2 : j₀ ⟶ j₀))).hom tensorThree = 0 :=
   ⟨tensorThree_nonzero, tensorThree_killed⟩
 
 /-- Thus the coefficient functor fails to preserve this injection; its exactness is not
 an available premise for the diagram comparison. -/
-example : ¬ Mono (H.map (integerAction.map (2 : j₀ ⟶ j₀))) := by
+example : ¬ Mono (H.map (integerAction.map (X := j₀) (Y := j₀) (2 : j₀ ⟶ j₀))) := by
   intro h
   have hi := (ModuleCat.mono_iff_injective
-    (H.map (integerAction.map (2 : j₀ ⟶ j₀)))).mp h
-  have he : (H.map (integerAction.map (2 : j₀ ⟶ j₀))).hom tensorThree =
-      (H.map (integerAction.map (2 : j₀ ⟶ j₀))).hom 0 := by
+    (H.map (integerAction.map (X := j₀) (Y := j₀) (2 : j₀ ⟶ j₀)))).mp h
+  have he : (H.map (integerAction.map (X := j₀) (Y := j₀) (2 : j₀ ⟶ j₀))).hom
+      tensorThree =
+      (H.map (integerAction.map (X := j₀) (Y := j₀) (2 : j₀ ⟶ j₀))).hom 0 := by
     rw [tensorThree_killed, map_zero]
   exact tensorThree_nonzero (hi he)
 
@@ -248,14 +268,15 @@ example : detector.hom (classOf (3 : Q)) = 3 ∧ classOf (3 : Q) ≠ 0 := by
   exact (by decide : (0 : Q) ≠ 3) hh
 
 /-- The literal diagram homology map sends the unit class to the nonzero value two. -/
-example : detector.hom ((T.map (2 : j₀ ⟶ j₀)).hom (classOf (1 : Q))) = (2 : Q) := by
+example : detector.hom
+    ((T.map (X := j₀) (Y := j₀) (2 : j₀ ⟶ j₀)).hom (classOf (1 : Q))) = (2 : Q) := by
   rw [homology_scalar]
   change detector.hom ((2 : ℤ) • classOf (1 : Q)) = (2 : Q)
-  rw [map_smul, detector_class]
+  rw [LinearMap.map_smul, detector_class]
   decide
 
 /-- The same literal map kills the nonzero class represented by three. -/
-example : (T.map (2 : j₀ ⟶ j₀)).hom (classOf (3 : Q)) = 0 := by
+example : (T.map (X := j₀) (Y := j₀) (2 : j₀ ⟶ j₀)).hom (classOf (3 : Q)) = 0 := by
   rw [homology_scalar]
   change (2 : ℤ) • classOf (3 : Q) = 0
   rw [← class_zsmul]
@@ -264,11 +285,11 @@ example : (T.map (2 : j₀ ⟶ j₀)).hom (classOf (3 : Q)) = 0 := by
 
 /-- The derived action, transported through the new diagram comparison, has value two on
 that independently formed unit class. -/
-example : (e.inv.app j₀ ≫ S.map (2 : j₀ ⟶ j₀) ≫ e.hom.app j₀ ≫ detector).hom
+example : (e.inv.app j₀ ≫ S.map (X := j₀) (Y := j₀) (2 : j₀ ⟶ j₀) ≫ e.hom.app j₀ ≫ detector).hom
     (classOf (1 : Q)) = (2 : Q) := by
   rw [comparison_scalar_assoc, homology_scalar]
   change detector.hom ((2 : ℤ) • classOf (1 : Q)) = (2 : Q)
-  rw [map_smul, detector_class]
+  rw [LinearMap.map_smul, detector_class]
   decide
 
 /-- The coefficient-three map is nonidentity and has a nonzero actual pure-tensor value. -/

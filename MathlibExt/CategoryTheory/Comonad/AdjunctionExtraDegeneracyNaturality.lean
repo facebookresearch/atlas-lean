@@ -93,7 +93,8 @@ theorem resolutionExtraDegeneracy_section_naturality {M N : C} (f : M ⟶ N) :
       have hComp := congrArg
         (fun k : U.obj M ⟶ (mappedResolutionBar adj N).left.obj (op ⦋0⦌) =>
           k ≫ (mappedResolutionBar adj N).left.map d) hs.symm
-      simpa only [φ, Category.assoc] using! hComp
+      exact (Category.assoc (U.map f) (resolutionExtraDegeneracy adj N).s'
+        ((mappedResolutionBar adj N).left.map d)).symm.trans hComp
     _ = (resolutionExtraDegeneracy adj M).s' ≫
         ((mappedResolutionBar adj M).left.map d ≫ φ.left.app Δ) := by
       rw [Category.assoc, ← hn]
@@ -109,16 +110,25 @@ def resolutionSectionProjector (M : C) :
 theorem resolutionSectionProjector_naturality {M N : C} (f : M ⟶ N) :
     (mappedResolutionBarMap adj f).left ≫ resolutionSectionProjector adj N =
       resolutionSectionProjector adj M ≫ (mappedResolutionBarMap adj f).left := by
-  have hw := (mappedResolutionBarMap adj f).w
-  simp only [Functor.id_map] at hw
+  have hw : (mappedResolutionBarMap adj f).left ≫ (mappedResolutionBar adj N).hom =
+      (mappedResolutionBar adj M).hom ≫ (SimplicialObject.const D).map (U.map f) :=
+    (mappedResolutionBarMap adj f).w
+  have hs := resolutionExtraDegeneracy_section_naturality adj f
   change (mappedResolutionBarMap adj f).left ≫
       ((mappedResolutionBar adj N).hom ≫ (resolutionExtraDegeneracy adj N).section_) = _
-  rw [← Category.assoc, hw, Category.assoc]
-  change (mappedResolutionBar adj M).hom ≫
-      ((SimplicialObject.const D).map (U.map f) ≫
-        (resolutionExtraDegeneracy adj N).section_) = _
-  rw [resolutionExtraDegeneracy_section_naturality, ← Category.assoc]
-  rfl
+  calc
+    _ = ((mappedResolutionBarMap adj f).left ≫ (mappedResolutionBar adj N).hom) ≫
+        (resolutionExtraDegeneracy adj N).section_ := (Category.assoc _ _ _).symm
+    _ = ((mappedResolutionBar adj M).hom ≫ (SimplicialObject.const D).map (U.map f)) ≫
+        (resolutionExtraDegeneracy adj N).section_ :=
+      congrArg (fun k => k ≫ (resolutionExtraDegeneracy adj N).section_) hw
+    _ = (mappedResolutionBar adj M).hom ≫
+        ((SimplicialObject.const D).map (U.map f) ≫
+          (resolutionExtraDegeneracy adj N).section_) := Category.assoc _ _ _
+    _ = (mappedResolutionBar adj M).hom ≫
+        ((resolutionExtraDegeneracy adj M).section_ ≫ (mappedResolutionBarMap adj f).left) :=
+      congrArg (fun k => (mappedResolutionBar adj M).hom ≫ k) hs
+    _ = _ := (Category.assoc _ _ _).symm
 
 section Normalization
 
