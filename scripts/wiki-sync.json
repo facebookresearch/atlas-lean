@@ -74948,7 +74948,7 @@
 "MathlibExt.Probability.ProductBondPercolation.openSubgraph": "8247a844c70d8ddd",
 "MathlibExt.Probability.ProductBondPercolation.prodGraph": "b8ca4010235ea75a",
 "MathlibExt.Probability.ProkhorovSequential.prokhorov_sequential": "210596f8303f011e",
-"MathlibExt.Probability.RamanujanGraphShortCycleDensityAMR11Problem0011Wanted.IsRamanujan": "4fed2db6fa1c2464",
+"MathlibExt.Probability.RamanujanGraphShortCycleDensityAMR11Problem0011Wanted.IsRamanujan": "587e6bca8bead911",
 "MathlibExt.Probability.RamanujanGraphShortCycleDensityAMR11Problem0011Wanted.OnShortNontrivialCycle": "acbfbd2dc6a2c620",
 "MathlibExt.Probability.RamanujanGraphShortCycleDensityAMR11Problem0011Wanted.ramanujanShortCycleProbabilityTendsToZero": "cf17c132df74142e",
 "MathlibExt.Probability.RamanujanGraphShortCycleDensityAMR11Problem0011Wanted.ramanujanShortCycleProbabilityTendsToZero_holds": "433997a6cf778702",
