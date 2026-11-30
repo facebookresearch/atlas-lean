@@ -57,6 +57,7 @@ subtype instances.
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., the `C¹` case of Proposition 1.38(a),
   (b).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
