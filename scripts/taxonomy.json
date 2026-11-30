@@ -2489,6 +2489,7 @@
   "CSLibExt/Computability/Distributed/TokenRing": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Dijkstra's self-stabilizing token ring"},
   "CSLibExt/Computability/Distributed/TokenRingConvergence": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Local distributed algorithms"},
   "CSLibExt/Computability/Distributed/TwoPhaseCommit": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Two-phase commit"},
+  "CSLibExt/Computability/Distributed/TwoPhaseCommitCrash": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Two-phase commit"},
   "CSLibExt/Computability/Distributed/VectorClock": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Vector clocks"},
   "CSLibExt/Computability/Distributed/VectorTimestampBroadcast": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Replication and consistency"},
   "CSLibExt/Computability/Distributed/VectorTimestampBroadcastCorrectness": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Replication and consistency"},
