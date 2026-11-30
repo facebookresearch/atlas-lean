@@ -8,3 +8,5 @@ Normed, Banach and topological vector spaces: duality, weak topologies, geometry
 - [Polynomials on Banach spaces](polynomials-on-banach-spaces/README.md)
 - [Symmetric hulls of nowhere dense convex sets](symmetric-hulls-of-nowhere-dense-convex-sets/README.md)
 - [Normed spaces](normed-spaces/README.md)
+- [Locally convex duality and tensor products](locally-convex-analysis/README.md)
+- [Interpolation of Banach couples](interpolation-of-banach-couples/README.md)
