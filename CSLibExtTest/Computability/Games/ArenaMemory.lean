@@ -145,4 +145,108 @@ private theorem boundOnlyEve (h : DeterminedWithMemory both 2) (v : loops.Vertex
 private theorem actualSatisfies : actual.edges.map id ∈ both :=
   (game.eveWins alternate ()).mp alternate_wins idle
 
+-- Finite does not mean small: vary the vertex and edge universes independently.
+private inductive High : Type 1 where | tip
+private instance : Subsingleton High := ⟨fun x y => by cases x; cases y; rfl⟩
+private instance : Finite High :=
+  Finite.of_injective (fun _ : High => ()) (fun _ _ _ => Subsingleton.elim _ _)
+
+private def highVertex : Arena where
+  Vertex := High
+  Edge := Bool
+  source _ := .tip
+  target _ := .tip
+  total x := ⟨false, Subsingleton.elim _ x⟩
+  owner _ := .even
+
+private def highEdge : Arena where
+  Vertex := Bool
+  Edge := High × Bool
+  source := Prod.snd
+  target := Prod.snd
+  total x := ⟨(.tip, x), rfl⟩
+  owner _ := .odd
+
+private instance : Finite highVertex.Vertex := inferInstanceAs (Finite High)
+private instance : Finite highVertex.Edge := inferInstanceAs (Finite Bool)
+private instance : Finite highEdge.Vertex := inferInstanceAs (Finite Bool)
+private instance : Finite highEdge.Edge := inferInstanceAs (Finite (High × Bool))
+
+private def full (C : Type*) : Set (ωSequence C) := Set.univ
+
+-- An actual global theorem, independent of the universe of the colors.
+private theorem fullBi (C : Type*) : BiPositionallyDetermined (full C) := by
+  intro G _ _ c x
+  left
+  classical
+  let move (y : G.Vertex) : G.Move y := ⟨(G.total y).choose, (G.total y).choose_spec⟩
+  refine ⟨fun h _ => move h.last, ?_, ?_⟩
+  · intro h k _ _ hk
+    exact congrArg (fun y => (move y).val) hk
+  · intro π _ _
+    exact Set.mem_univ _
+
+private theorem fullDetermined (C : Type*) : ObjectiveDetermined (full C) :=
+  ((biPositionallyDetermined_iff _).mp (fullBi C)).2
+
+private theorem fullBounded (C : Type*) : DeterminedWithMemory (full C) 1 := by
+  have h := (biPositionallyDetermined_iff _).mp (fullBi C)
+  exact (determinedWithMemory_one_iff _).mpr ((positionallyDetermined_iff _).mpr ⟨h.1.1, h.2⟩)
+
+private theorem highVertexCovered : Determined (condition (A := highVertex) id (full Bool)) :=
+  (fullDetermined Bool).onArena highVertex id
+
+private theorem highEdgeCovered :
+    Determined (condition (A := highEdge) Prod.snd (full Bool)) :=
+  (fullDetermined Bool).onArena highEdge Prod.snd
+
+private theorem finiteUniverseClients (G : Arena) [Finite G.Vertex] [Finite G.Edge] {C : Type*}
+    (c : G.Edge → C) (x : G.Vertex) : winsWith (condition c (full C)) .even (UsesAtMost · 1) x ∨
+      x ∈ winningRegion (condition c (full C)) .odd :=
+  (fullBounded C).onArena G c x
+
+private theorem lowEdgesHighVertex : winsWith (condition (A := highVertex) id (full Bool))
+    .even (UsesAtMost · 1) High.tip ∨
+    High.tip ∈ winningRegion (condition (A := highVertex) id (full Bool)) .odd :=
+  finiteUniverseClients highVertex id High.tip
+
+private theorem highEdgesLowVertex : winsWith (condition (A := highEdge) Prod.snd (full Bool))
+    .even (UsesAtMost · 1) false ∨
+    false ∈ winningRegion (condition (A := highEdge) Prod.snd (full Bool)) .odd :=
+  finiteUniverseClients highEdge Prod.snd false
+
+private theorem highPositional {C : Type*} (c : highVertex.Edge → C) (p : Player)
+    (h : High.tip ∈ winningRegion (condition c (full C)) p) :
+    winsWith (condition c (full C)) p IsPositional High.tip :=
+  ((biPositionallyDetermined_iff _).mp (fullBi C)).1.onArena highVertex c High.tip p h
+
+private theorem highEither : winsWith (condition (A := highEdge) Prod.snd (full Bool))
+    .even IsPositional false ∨ winsWith (condition (A := highEdge) Prod.snd (full Bool))
+    .odd IsPositional false := (fullBi Bool).onArena highEdge Prod.snd false
+
+private theorem independentCarriers {C M : Type*} (c : highEdge.Edge → C) (μ : highEdge.Memory M)
+    (f : highEdge.Policy .even M) : (highEdge.memoryGameSemantics c (full C)).strategyOf μ f =
+      μ.strategy f := (highEdge.memoryGameSemantics c (full C)).strategyOf_eq μ f
+
+-- Transport a *nonconstant* objective and its bound: the higher singleton is the very
+-- same two-loop game, and numbering it must not introduce a positional winning strategy.
+private def renameLoops : Iso highVertex loops where
+  vertex := ⟨fun _ => (), fun _ => High.tip, fun (v : High) => Subsingleton.elim _ v, fun _ => rfl⟩
+  edge := Equiv.refl Bool
+  source_eq _ := rfl
+  target_eq _ := rfl
+  owner_eq _ := rfl
+
+private theorem highAlternates : winsWith (condition (A := highVertex) id both) .even
+    (UsesAtMost · 2) High.tip :=
+  renameLoops.winsWith_pull (b := id) (fun _ => rfl) (fun _ => renameLoops.usesAtMost_pull)
+    ⟨alternate, alternateBound, alternate_wins⟩
+
+private theorem highStillNeedsMemory :
+    ¬ winsWith (condition (A := highVertex) id both) .even IsPositional High.tip := by
+  intro win
+  obtain ⟨σ, hp, hw⟩ := renameLoops.symm.winsWith_pull (a := id) (b := id) (v := ())
+    (fun _ => rfl) (fun _ => renameLoops.symm.positional_pull) win
+  exact positional_fails σ hp hw
+
 end Cslib.Games.Arena.Tests
