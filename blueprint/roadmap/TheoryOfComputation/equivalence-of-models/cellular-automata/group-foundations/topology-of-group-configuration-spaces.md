@@ -1,6 +1,6 @@
 # Topological background for configuration spaces
 
-This reading guide assembles the product-topology facts used by cellular automata; its formal prerequisites are the existing [product topology](../../../../Topology/topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md) and [Tychonoff theorem](../../../../Topology/compactness/tychonoff-theorem.md) pages. Let $G$ be a countable group and $A$ a finite nonempty set. Then:
+Let $G$ be a countable group and $A$ a finite nonempty set with the discrete topology. Equip the configuration space $A^G$ with the [product topology](../../../../Topology/topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md). Its compactness follows from [Tychonoff's theorem](../../../../Topology/compactness/tychonoff-theorem.md), and the topology has the following properties:
 
 1. the [configuration space](group-configurations.md) $A^G$ is compact, Hausdorff, totally disconnected and
    metrizable;
