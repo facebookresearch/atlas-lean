@@ -61,6 +61,22 @@ example : ¬ IsMaximalMunchTokenization rules [] [([], 0)] := by
     isMaximalMunchToken_iff, List.drop, List.length_nil]
   decide
 
+-- This rule matches both ε and `a`; only the consuming match can supply a token.
+private def nullableRules : List (RegularExpression Char × Nat) := [(1 + char 'a', 1)]
+
+private theorem nullable_consumes_a :
+    IsMaximalMunchTokenization nullableRules ['a'] [(['a'], 1)] := by
+  simp only [isMaximalMunchTokenization_cons_iff, isMaximalMunchTokenization_nil_iff,
+    isMaximalMunchToken_iff]
+  decide
+
+-- On input `b` the only matching prefix is ε, but it cannot supply a token.
+private theorem nullable_does_not_emit_epsilon :
+    ([] : List Char) ∈ (1 + char 'a').matches' ∧ ['b'] ∉ (1 + char 'a').matches' ∧
+      ¬ IsMaximalMunchToken nullableRules ['b'] [] 1 := by
+  simp only [isMaximalMunchToken_iff]
+  decide
+
 -- Taking `ab` out of `abc` leaves `c`, and a proposed finish cannot ignore it.
 example : ¬ IsMaximalMunchTokenization rules ['a', 'b', 'c'] [(['a', 'b'], 2)] := by
   simp only [isMaximalMunchTokenization_cons_iff, isMaximalMunchTokenization_nil_iff,
@@ -75,6 +91,43 @@ example : ¬ IsMaximalMunchTokenization
   simp only [isMaximalMunchTokenization_cons_iff, isMaximalMunchTokenization_nil_iff,
     isMaximalMunchToken_iff]
   decide
+
+private def greedyRules : List (RegularExpression Char × Nat) :=
+  [(char 'a', 1), (char 'a' * char 'b', 2), (char 'b' * char 'c', 3)]
+
+-- The first token must consume `ab`; none of the rules can consume the remaining `c`.
+private theorem abc_has_no_full_tokenization :
+    ¬ ∃ ts, IsMaximalMunchTokenization greedyRules ['a', 'b', 'c'] ts := by
+  rintro ⟨ts, h⟩
+  cases ts with
+  | nil => exact (by decide : ['a', 'b', 'c'] ≠ []) (isMaximalMunchTokenization_nil_iff.mp h)
+  | cons t ts =>
+    obtain ⟨p, label⟩ := t
+    obtain ⟨hfirst, htail⟩ := isMaximalMunchTokenization_cons_iff.mp h
+    obtain ⟨_, hp, i, _, hmatch, _, hlong⟩ := isMaximalMunchToken_iff.mp hfirst
+    have hle : 2 ≤ p.length := hlong (2 : Fin 4) (1 : Fin 3) (by decide)
+    have hmatches : ∀ (n : Fin 4) (j : Fin greedyRules.length),
+        ['a', 'b', 'c'].take n.val ∈ (greedyRules[j.val]'j.isLt).1.matches' → n.val ≤ 2 := by
+      decide
+    have hlen : p.length ≤ 3 := (List.prefix_iff_eq_take.mpr hp).length_le
+    let n : Fin 4 := ⟨p.length, Nat.lt_succ_of_le hlen⟩
+    have hmatch' : ['a', 'b', 'c'].take n.val ∈ greedyRules[i].1.matches' := hp ▸ hmatch
+    have htwo : p.length = 2 := le_antisymm (hmatches n i hmatch') hle
+    have hab : p = ['a', 'b'] := by
+      rw [htwo] at hp
+      exact hp
+    subst p
+    have hrest : IsMaximalMunchTokenization greedyRules ['c'] ts := htail
+    cases ts with
+    | nil => exact (by decide : ['c'] ≠ []) (isMaximalMunchTokenization_nil_iff.mp hrest)
+    | cons u us =>
+      obtain ⟨q, other⟩ := u
+      obtain ⟨_, hq, j, _, hm, _, _⟩ :=
+        isMaximalMunchToken_iff.mp (isMaximalMunchTokenization_cons_iff.mp hrest).1
+      have hnone : ∀ (k : Fin 2) (j : Fin greedyRules.length),
+          ['c'].take k.val ∉ (greedyRules[j.val]'j.isLt).1.matches' := by decide
+      have hlen' : q.length ≤ 1 := (List.prefix_iff_eq_take.mpr hq).length_le
+      exact hnone ⟨q.length, Nat.lt_succ_of_le hlen'⟩ j (hq ▸ hm)
 
 -- With no rules, there is no token on nonempty input.
 example : ¬ IsMaximalMunchToken ([] : List (RegularExpression Char × Nat)) ['a'] ['a'] 0 := by
