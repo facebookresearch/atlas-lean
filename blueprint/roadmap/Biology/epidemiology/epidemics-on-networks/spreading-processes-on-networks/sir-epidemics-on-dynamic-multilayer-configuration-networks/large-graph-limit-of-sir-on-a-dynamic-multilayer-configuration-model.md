@@ -43,7 +43,7 @@ and the limit solves them exactly when the degree distribution is of univariate 
 
 ## Depends on
 
-- [Kenah–Robins epidemic percolation networks](../../kenah-robins-epidemic-percolation-network-exact-isomorphism-of-network.md)
+- [Kenah–Robins epidemic percolation networks](../../epidemics-on-random-graphs/kenah-robins-epidemic-percolation-network-exact-isomorphism-of-network.md)
 
 ## Expansion
 
