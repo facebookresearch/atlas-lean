@@ -12,3 +12,6 @@ Tree reconstruction from pairwise distances and its statistical behaviour: neigh
 - [Principal geodesic analysis in BHV tree space](principal-geodesic-analysis-in-bhv-tree-space/README.md)
 - [Tree-space geometry near a polytomy](tree-space-geometry-near-a-polytomy/README.md)
 - [Tree reconstruction, rates, and comparisons](tree-reconstruction-rates-and-comparisons/README.md)
+
+- [Average internode distance species trees](average-internode-distance-species-trees/README.md)
+- [Spanning edge betweenness of minimum spanning trees](spanning-edge-betweenness-of-minimum-spanning-trees/README.md)
