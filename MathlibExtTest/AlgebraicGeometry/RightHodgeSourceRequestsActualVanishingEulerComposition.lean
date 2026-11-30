@@ -62,6 +62,6 @@ example (A : GradedVOperators k M O C N V) (W : Opens M)
 -- A client can use the theorem as an equality of the underlying sheaf maps.
 example (A : GradedVOperators k M O C N V) :
     (vanishingNilpotent k M O C N V A).asHom = (A.eulerMap (-1)).asHom := by
-  rw [WantedExt.AlgebraicGeometry.RightHodgeSourceRequests.actual_vanishing_euler_composition]
+  rw [MathlibExt.AlgebraicGeometry.RightHodgeSourceRequestsActualVanishingEulerComposition.actual_vanishing_euler_composition]
 
 end MathlibExtTest.AlgebraicGeometry.RightHodgeSourceRequestsActualVanishingEulerComposition

@@ -33,7 +33,7 @@ set_option backward.isDefEq.respectTransparency false
 
 public noncomputable section
 
-namespace WantedExt.AlgebraicGeometry.RightHodgeSourceRequests
+namespace MathlibExt.AlgebraicGeometry.RightHodgeSourceRequestsActualVanishingEulerComposition
 
 open _root_.CategoryTheory _root_.Opposite TopologicalSpace
 open MathlibExt.AlgebraicGeometry.RightDifferentialModules
@@ -105,4 +105,4 @@ theorem actual_vanishing_euler_composition (A : GradedVOperators k M O C N V) :
     LinearMap.comp_apply] at hcoord hpart ⊢
   rw [hcoord, hpart, he]
 
-end WantedExt.AlgebraicGeometry.RightHodgeSourceRequests
+end MathlibExt.AlgebraicGeometry.RightHodgeSourceRequestsActualVanishingEulerComposition

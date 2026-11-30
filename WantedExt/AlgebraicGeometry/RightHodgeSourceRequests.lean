@@ -26,6 +26,8 @@ operators is proved in
 `MathlibExt.AlgebraicGeometry.RightHodgeSourceRequestsActualGradedEulerLocalNilpotence`.
 The nearby Euler composition `actual_nearby_euler_composition` is proved in
 `MathlibExt.AlgebraicGeometry.RightHodgeSourceRequestsActualNearbyEulerComposition`.
+The vanishing Euler composition `actual_vanishing_euler_composition` is proved in
+`MathlibExt.AlgebraicGeometry.RightHodgeSourceRequestsActualVanishingEulerComposition`.
 They do not assert regular holonomicity,
 graded polarizability or local mixed-Hodge admissibility.
 
