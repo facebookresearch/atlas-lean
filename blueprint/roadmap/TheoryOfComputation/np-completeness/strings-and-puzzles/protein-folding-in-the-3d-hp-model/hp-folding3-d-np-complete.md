@@ -10,6 +10,7 @@ The proof has two independent parts: [PROTEIN FOLDING IN THE 3D HP MODEL belongs
 
 ## Depends on
 
+- [PROTEIN FOLDING IN THE HP MODEL as a decision problem](../protein-folding-in-the-2d-hp-model/hp-folding-dec.md)
 - [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
