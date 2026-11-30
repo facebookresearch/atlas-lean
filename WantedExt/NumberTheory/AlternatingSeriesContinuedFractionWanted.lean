@@ -11,7 +11,6 @@ module
 import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.AlternatingSeriesContinuedFraction
 public import MathlibExt.NumberTheory.AlternatingSeriesContinuedFractionTwoStepPattern
-public import MathlibExt.NumberTheory.ThreeStepPatternIrrationalityExponent
 public import Mathlib.Algebra.ContinuedFractions.Computation.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.NumberTheory.Transcendental.Liouville.LiouvilleWith
@@ -19,6 +18,7 @@ public import Mathlib.Order.LiminfLimsup
 public import Mathlib.Data.EReal.Basic
 public import Mathlib.NumberTheory.Real.Irrational
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
+public import MathlibExt.NumberTheory.ThreeStepPatternIrrationalityExponent
 
 namespace MetaMathlibExt
 
@@ -84,6 +84,7 @@ public theorem_wanted twoStepPattern_irrationalityExponent (β : ℕ) (hβ : 1 �
       ((Real.log (ω n) / Real.log (q (2 * n)) : ℝ) : EReal)) Filter.atTop
     (∀ p : ℝ, (p : EReal) < 2 + β + L → LiouvilleWith p x) ∧
       (2 + β : EReal) ≤ 2 + β + L ∧ Transcendental ℤ x
+
 
 end
 
