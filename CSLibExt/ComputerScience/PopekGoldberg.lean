@@ -13,13 +13,18 @@ public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Prod
 
 /-!
-# Popek-Goldberg virtualization requirements (statements)
+# Popek-Goldberg machine model and a one-cell window VMM construction
 
-Machine model and Theorem 1 statement for Popek and Goldberg, "Formal
-Requirements for Virtualizable Third Generation Architectures",
-Communications of the ACM 17(7), July 1974, pp. 412-421.
+Machine model of Popek and Goldberg, "Formal Requirements for Virtualizable
+Third Generation Architectures", Communications of the ACM 17(7), July 1974,
+pp. 412-421, and a restricted form of the sufficiency construction of their
+Theorem 1: the monitor built here is shown equivalent only for guest states
+supported in a one-cell window, one guest step at a time, comparing the host
+PSW, the visible memory, and cell 1. The full equivalence property of
+Theorem 1 (arbitrary guest memory, whole virtual state, runs of programs) is
+not claimed.
 
-Frozen boundary convention (inclusive last-valid-offset): with relocation `l`,
+Boundary convention (inclusive last-valid-offset): with relocation `l`,
 bound `b`, and memory size `q`, a relative address `a` succeeds exactly when
 `a ≤ b` and `a + l < q` (cell `E[a + l]`); it memory-traps when `a > b` or the
 physical bound fails. So `a = b` is allowed when physically valid, `a = b + 1`
@@ -83,7 +88,7 @@ instance (q w : Nat) : Fintype (MachineState q w) :=
       left_inv := fun p => by cases p; rfl
       right_inv := fun s => by cases s; rfl }
 
-/-- Frozen address rule: `a ≤ b` and `a + l < q`. -/
+/-- Address rule: `a ≤ b` and `a + l < q`. -/
 @[reducible]
 def AddressOk (q : Nat) (r : RelocBounds q) (a : Nat) : Prop :=
   a ≤ (r.bound : Nat) ∧ a + (r.reloc : Nat) < q
@@ -98,8 +103,9 @@ def VisibleMem (q w : Nat) (hw : 0 < w) (s : MachineState q w) (a : Nat) :
 
 section Sensitivity
 
-/-- Trap shape: cell 0 gets the old PSW, new PSW comes from cell 1.
-    The PSW-in-one-cell codec is explicit data. -/
+/-- Trap shape: cell 0 gets the old PSW, the new PSW comes from cell 1, and
+every cell other than cell 0 is unchanged. The PSW-in-one-cell codec is
+explicit data. -/
 def TrapsAt (q w : Nat) (hq : 2 ≤ q) (Instr : Type)
     (step : ∀ {q : Nat}, Instr → MachineState q w → MachineState q w)
     (encodePSW : PSW q → Fin w) (decodePSW : Fin w → PSW q)
@@ -109,8 +115,11 @@ def TrapsAt (q w : Nat) (hq : 2 ≤ q) (Instr : Type)
     s'.psw = decodePSW (s.store ⟨1, by omega⟩) ∧
     ∀ (c : Fin q), c.val ≠ 0 → s'.store c = s.store c
 
-/-- Privileged instruction: traps in user mode, not in supervisor mode,
-    unless the supervisor prestate already held the encoded PSW in cell 0. -/
+/-- Privileged instruction, on matched states: for every supervisor/user pair
+with the same storage, program counter, and relocation-bounds register on
+which the instruction does not memory-trap, it traps from the user state,
+and from the supervisor state it does not trap unless that state already
+held its own encoded PSW in cell 0. -/
 def Privileged (q w : Nat) (hq : 2 ≤ q) (Instr : Type)
     (step : ∀ {q : Nat}, Instr → MachineState q w → MachineState q w)
     (MemTrap : Instr → MachineState q w → Prop)
@@ -128,7 +137,9 @@ def Privileged (q w : Nat) (hq : 2 ≤ q) (Instr : Type)
       (¬TrapsAt q w hq Instr step encodePSW decodePSW i sSup ∨
         sSup.store ⟨0, by omega⟩ = encodePSW sSup.psw)
 
-/-- Control sensitive: some execution changes the mode or the bounds. -/
+/-- Control sensitive: some non-memory-trapping execution changes the mode or
+the relocation-bounds register. (The non-trapping clause matters: a
+memory trap itself loads a new PSW.) -/
 def ControlSensitive (q w : Nat) (Instr : Type)
     (step : ∀ {q : Nat}, Instr → MachineState q w → MachineState q w)
     (MemTrap : Instr → MachineState q w → Prop) (i : Instr) : Prop :=
@@ -142,7 +153,10 @@ def ControlSensitive (q w : Nat) (Instr : Type)
     of visible memory through the relocation register; physical cell 1 is
     deliberately not pinned across the shift, because an instruction whose behavior
     depends on the absolute trap-vector cell is location sensitive and must be
-    detected by this comparison. -/
+    detected by this comparison.
+    The two states have the same bound, program counter, and visible memory
+    (their modes may differ); neither execution memory-traps, and both keep
+    their mode and relocation-bounds register. -/
 def BehaviorSensitive (q w : Nat) (_hq : 2 ≤ q) (hw : 0 < w) (Instr : Type)
     (step : ∀ {q : Nat}, Instr → MachineState q w → MachineState q w)
     (MemTrap : Instr → MachineState q w → Prop) (i : Instr) : Prop :=
@@ -179,7 +193,8 @@ end Sensitivity
 mechanism may read physical cell 1 and, on a trap transfer, write cell 0;
 otherwise storage outside the accessible section is neither read nor written,
 and only the pre-step accessible cells' new values are determined by the
-pre-step PSW, visible section, and cell 1. -/
+pre-step PSW, visible section, and cell 1.
+The definition also determines the next PSW and whether the step memory-traps from the same data. -/
 def StepLocality (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w) (Instr : Type)
     (step : ∀ {q : Nat}, Instr → MachineState q w → MachineState q w)
     (MemTrap : Instr → MachineState q w → Prop)
@@ -235,7 +250,7 @@ def WindowSupported (q w : Nat) (hw : 0 < w) (vmCells : Nat)
         (s.psw.rel.reloc : Nat) + (s.psw.rel.bound : Nat) + 1 ≤ c.val) →
       s.store c = ⟨0, hw⟩
 
-/-- Virtual-machine map with resource-qualified domain (standard VM map).
+/-- Virtual-machine map with resource-qualified domain.
 
 Placement parameters `cpCells` (control-program residence) and `vmCells` (VM
 window) satisfy `cpCells + vmCells ≤ q`. The map is defined only on
@@ -243,7 +258,12 @@ window-supported guest states (entire accessible segment in the first
 `vmCells` cells, default storage outside the window): equivalence modulo
 resource availability. Programs needing more
 than the window are outside the claim. The window is nonempty (`0 < vmCells`)
-so the domain is nonempty. -/
+so the domain is nonempty.
+The correspondence compares, per single guest step staying in the
+window, only the host PSW, the visible memory, and cell 1; the virtual
+PSW the guest believes in is not compared. The construction in
+`popek_goldberg_window_construction` instantiates the window with a
+single cell. -/
 structure VMMap (q w : Nat) (Instr : Type)
     (step : ∀ {q : Nat}, Instr → MachineState q w → MachineState q w)
     (MemTrap : Instr → MachineState q w → Prop)
@@ -306,7 +326,9 @@ def Efficiency (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w) (Instr : Type)
     (cp : ControlProgram Instr) : Prop :=
   ∀ (i : Instr), Innocuous q w hq hw Instr step MemTrap i → cp.routine i = [i]
 
-/-- Resource control: bounds-changing attempts trap and invoke the allocator. -/
+/-- Resource control: the allocator is nonempty, and every control-sensitive
+instruction (mode changes included) traps from every user-mode state and runs
+the allocator. -/
 def ResourceControl (q w : Nat) (hq : 2 ≤ q) (Instr : Type)
     (step : ∀ {q : Nat}, Instr → MachineState q w → MachineState q w)
     (MemTrap : Instr → MachineState q w → Prop)
@@ -319,12 +341,13 @@ def ResourceControl (q w : Nat) (hq : 2 ≤ q) (Instr : Type)
           ∃ (pre post : List Instr),
             cp.routine i = pre ++ cp.allocator ++ post
 
-/-- Equivalence modulo resource availability: window-supported guest states
-run as user code through the injective map. Every host image is in
-user mode with cell 1 holding the shared supervisor entry encoding (standard
-VM-map trap-vector placement). Programs needing more than the window are
-outside the claim. -/
-def Equivalence (q w : Nat) (hq : 2 ≤ q) (Instr : Type)
+/-- Window equivalence: window-supported guest states run as user code
+through the injective map. Every host image is in user mode with cell 1
+holding the shared supervisor entry encoding. This is weaker than the
+equivalence property of Popek and Goldberg's Theorem 1: it is
+single-step, restricted to the window, and compares only the host PSW,
+visible memory, and cell 1 (see `VMMap`). -/
+def WindowEquivalence (q w : Nat) (hq : 2 ≤ q) (Instr : Type)
     (step : ∀ {q : Nat}, Instr → MachineState q w → MachineState q w)
     (MemTrap : Instr → MachineState q w → Prop)
     (encodePSW : PSW q → Fin w) (entryPSW : PSW q)
@@ -394,9 +417,11 @@ def DispatcherTrapEntry (q w : Nat) (hq : 2 ≤ q) (Instr : Type)
               ProperPrefixesSupervisor Instr step cp.dispatcher (step i s) ∧
                 (RunSeq Instr step cp.dispatcher (step i s)).psw.mode = .user
 
-/-- Virtual machine monitor with one shared supervisor entry PSW threading
-the VM-image trap vector, supervisor execution, and dispatcher trap entry. -/
-def IsVMM (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w) (Instr : Type)
+/-- Window virtual machine monitor: efficiency, resource control, and window
+equivalence (see `WindowEquivalence` for its limits), with one shared
+supervisor entry PSW threading the VM-image trap vector, supervisor
+execution, and dispatcher trap entry. -/
+def IsWindowVMM (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w) (Instr : Type)
     (step : ∀ {q : Nat}, Instr → MachineState q w → MachineState q w)
     (MemTrap : Instr → MachineState q w → Prop)
     (encodePSW : PSW q → Fin w) (decodePSW : Fin w → PSW q)
@@ -404,23 +429,25 @@ def IsVMM (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w) (Instr : Type)
   ∃ (entryPSW : PSW q), entryPSW.mode = .supervisor ∧
     Efficiency q w hq hw Instr step MemTrap cp ∧
       ResourceControl q w hq Instr step MemTrap encodePSW decodePSW cp ∧
-        Equivalence q w hq Instr step MemTrap encodePSW entryPSW cp ∧
+        WindowEquivalence q w hq Instr step MemTrap encodePSW entryPSW cp ∧
           SupervisorExecution q w hq Instr step encodePSW decodePSW entryPSW cp ∧
             DispatcherTrapEntry q w hq Instr step encodePSW decodePSW entryPSW cp
 
-/-- Existence of a virtual machine monitor for the machine. -/
-def ExistsVMM (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w) (Instr : Type)
+/-- Existence of a window virtual machine monitor (`IsWindowVMM`) for the
+machine. -/
+def ExistsWindowVMM (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w) (Instr : Type)
     (step : ∀ {q : Nat}, Instr → MachineState q w → MachineState q w)
     (MemTrap : Instr → MachineState q w → Prop)
     (encodePSW : PSW q → Fin w) (decodePSW : Fin w → PSW q) : Prop :=
   ∃ (cp : ControlProgram Instr),
-    IsVMM q w hq hw Instr step MemTrap encodePSW decodePSW cp
+    IsWindowVMM q w hq hw Instr step MemTrap encodePSW decodePSW cp
 
 /-- Trap discipline: every memory trap realizes the cell-0/cell-1 shape.
     `MemTrap` is the machine's address-development memory-trap predicate,
     supplied abstractly at this level because the abstract step function does
-    not expose per-instruction memory accesses; it is understood to implement
-    the `AddressOk` rule, and is constrained by `TrapCellDiscipline`.
+    not expose per-instruction memory accesses; nothing in this file ties it to the
+    `AddressOk` rule (which enters only `VisibleMem`); it is constrained abstractly
+    by `TrapCellDiscipline`.
     Address development and bounds checking do not depend on mode (the
     relocation-bounds register is always active), so matched states
     memory-trap together. Developed addresses come from the accessible section
@@ -454,7 +481,8 @@ def TrapCellDiscipline (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w) (Instr : Type)
 land there under the codec law, and finite table lookup over a list of input
 cells can copy the resulting word to any chosen output cell while staying in
 supervisor mode; the control program builds its dispatcher and interpretive
-routines by composing these copies with allocator and return. -/
+routines by composing these copies with allocator and return.
+The copies are required only from states whose relocation-bounds register is the full-memory one. -/
 def DispatcherTableExpressible (q w : Nat) (hq : 2 ≤ q) (Instr : Type)
     (step : ∀ {q : Nat}, Instr → MachineState q w → MachineState q w)
     (encodePSW : PSW q → Fin w) (decodePSW : Fin w → PSW q) : Prop :=
@@ -508,7 +536,8 @@ def AllocatorExpressible (q w : Nat) (Instr : Type)
 /-- The return is expressible in input form: some nonempty sequence with
 a non-trap input cell installs, for every target `p` and every supervisor-mode
 state, `p` from the encoded input, leaving storage (in particular the trap
-vector) intact. A supervisor-locked machine fails. -/
+vector) intact. A supervisor-locked machine fails.
+Proper prefixes of the sequence stay in supervisor mode. -/
 def ReturnExpressible (q w : Nat) (Instr : Type)
     (step : ∀ {q : Nat}, Instr → MachineState q w → MachineState q w)
     (encodePSW : PSW q → Fin w) : Prop :=
@@ -3781,10 +3810,16 @@ private theorem gapSensitive (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
       dFlag copyDispBefore copyDispAfter hCompD hDA hDWin hDR hDFlag hCodec hTrap hLocal
       hSensSubsetPriv
 
-/-- Theorem 1 (sufficiency): when sensitive instructions are privileged and
-    dispatcher, allocator, return, and table lookup are expressible, a virtual
-    machine monitor may be constructed. -/
-theorem popek_goldberg_theorem1 (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
+/-- Restricted sufficiency construction: when sensitive instructions are
+privileged, the PSW codec is lawful (`hCodec`), every memory trap has the
+cell-0/cell-1 shape (`hTrap`), steps are local to the accessible section
+(`hLocal`), dispatcher, allocator, return, and table lookup are
+expressible, and memory has at least six cells (`hRoom`), a window
+virtual machine monitor (in the sense of `ExistsWindowVMM`) may be
+constructed. The equivalence obtained covers one-cell-window guest
+states, one guest step at a time; it is not the full equivalence
+property of Popek and Goldberg's Theorem 1. -/
+theorem popek_goldberg_window_construction (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
     (hRoom : 6 ≤ q)
     (Instr : Type)
     (step : ∀ {q : Nat}, Instr → MachineState q w → MachineState q w)
@@ -3799,7 +3834,7 @@ theorem popek_goldberg_theorem1 (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
     (hSensSubsetPriv : ∀ (i : Instr),
       Sensitive q w hq hw Instr step MemTrap i →
         Privileged q w hq Instr step MemTrap encodePSW decodePSW i)
-    : ExistsVMM q w hq hw Instr step MemTrap encodePSW decodePSW := by
+    : ExistsWindowVMM q w hq hw Instr step MemTrap encodePSW decodePSW := by
   obtain ⟨entryPSW, hEntryMode, hEntryRel, hEntryBound, hEntryLand,
     hTable⟩ := hDispTable
   obtain ⟨allocator, cA, encodeReloc, hAllocNe, hcA0, hcA1, hAllocPre,
@@ -3971,7 +4006,7 @@ theorem popek_goldberg_theorem1 (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
     Fin.ne_of_val_ne (Ne.symm hFlag1)
   have h1W : (⟨1, by omega⟩ : Fin q) ≠ cWin :=
     Fin.ne_of_val_ne (Ne.symm hWin1)
-  have hEquiv : Equivalence q w hq Instr step MemTrap encodePSW entryPSW
+  have hEquiv : WindowEquivalence q w hq Instr step MemTrap encodePSW entryPSW
       (mkControl Instr classify copyBefore copyAfter copyDispBefore
         copyDispAfter allocator retSeq) := by
     refine ⟨⟨cWin.val, 1, ?_, ?_, ?_, hw,
