@@ -9,4 +9,4 @@ Pulling a top form back along a smooth map changes its integral by a single fact
 ## Sources
 
 - F. Paulin, [*Géométrie différentielle élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf#page=269), ENS, 2006–07, §6.6.1, pp. 269–274.
-- Tau Ceti Project, [Differential geometry roadmap, §§10.1–10.5](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md#L2681-L2761).
+- Tau Ceti Project, [Differential geometry roadmap, §§10.1–10.5](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md#L2681-L2766).
