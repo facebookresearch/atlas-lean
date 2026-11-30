@@ -1,0 +1,15 @@
+# Orders of elements and the exponent
+
+The order of an element. The divisibility criterion for powers equal to the identity is [The integer powers of a group element that equal the identity are the multiples of its order](../element-order-divides-exponent.md); counts of elements of each order in cyclic groups are in [Counts of elements of each order](../counts-of-elements-of-each-order/README.md); the other standard facts (the order of a cyclic subgroup, orders of powers and products, and the exponent) are Mathlib declarations, linked below.
+
+- [Order of an element of a group](order-of-an-element.md)
+
+## In Mathlib
+
+- [The order of an element is the order of the subgroup it generates](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/ZMod/QuotientGroup.lean#L160 "Nat.card_zpowers")
+- [The order of an element of a finite group divides the order of the group](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/OrderOfElement.lean#L1185 "orderOf_dvd_natCard")
+- [In a finite group, every element raised to the order of the group is the identity](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/OrderOfElement.lean#L1207 "pow_card_eq_one'")
+- [Order of a power of an element](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/OrderOfElement.lean#L400 "orderOf_pow'")
+- [Order of a product of commuting elements of coprime orders](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/OrderOfElement.lean#L468 "Commute.orderOf_mul_eq_mul_orderOf_of_coprime")
+- [Exponent of a group](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Exponent.lean#L72 "Monoid.exponent")
+- [For $n \ge 1$, the exponent divides $n$ if and only if every element order divides $n$](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Exponent.lean#L226 "Monoid.exponent_dvd")
