@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 public import MathlibExt.Analysis.Complex.PhragmenLindelofHalfStripInterpolation
+public import MathlibExt.NumberTheory.LSeries.LindelofOfRiemannHypothesis
 
 /-!
 # An upper bound for the Gamma function in vertical strips
@@ -44,19 +45,10 @@ namespace Complex
 -- kind (`‖Γ(1/2 + iy)‖² = π / cosh (π y)`, `‖Γ(s)‖ ≤ ‖Γ(Re s)‖`, comparisons of `‖Γ‖` at two
 -- abscissae on one line, lower bounds, and bounds for `1/Γ`), but none states a decaying upper
 -- bound for `Γ` in a vertical strip, and that module carries the archimedean Whittaker theory.
--- The bound here is proved from Mathlib and the half-strip Phragmén–Lindelöf principle, with its
--- helpers kept private.
-
--- `‖Γ(s)‖ ≤ Γ(Re s)` for `0 < Re s`, from the Euler integral.
-private theorem norm_Gamma_le_Gamma_re {s : ℂ} (hs : 0 < s.re) : ‖Gamma s‖ ≤ Real.Gamma s.re := by
-  rw [Gamma_eq_integral hs, GammaIntegral, Real.Gamma_eq_integral hs]
-  refine MeasureTheory.norm_integral_le_of_norm_le
-    (Real.GammaIntegral_convergent hs) ?_
-  refine (MeasureTheory.ae_restrict_iff' measurableSet_Ioi).2 (Filter.Eventually.of_forall ?_)
-  intro x hx
-  rw [norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hx, Complex.norm_real,
-    Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-  simp
+-- The bound here is proved from Mathlib, `MetaMathlibExt.norm_Gamma_le_Gamma_re` and the
+-- half-strip Phragmén–Lindelöf principle, with its remaining helpers kept private. Mathlib's
+-- `Complex.norm_Gamma_le_norm_Gamma_add_one` bounds `‖Γ(s)‖` by `‖Γ(s + 1)‖`, the opposite
+-- direction to the step from `Re s = 1/2` to `Re s = n + 1/2` needed here.
 
 -- `‖Γ(1/2 + it)‖² = π / cosh (π t)`, from the reflection formula.
 private theorem norm_Gamma_one_half_add_sq (t : ℝ) :
@@ -152,7 +144,7 @@ private theorem exists_norm_Gamma_le_upper (n : ℕ) (hn : 0 < n) :
     rw [hf, norm_div]
     exact div_le_self (norm_nonneg _) (hpow s hs)
   have hGK : ∀ s : ℂ, 1 / 2 ≤ s.re → s.re ≤ b + 1 → ‖Gamma s‖ ≤ K := fun s h1 h2 =>
-    (norm_Gamma_le_Gamma_re (by linarith)).trans
+    (MetaMathlibExt.norm_Gamma_le_Gamma_re (by linarith)).trans
       ((le_abs_self _).trans (by simpa using hK s.re ⟨h1, h2⟩))
   have hdiff : DifferentiableOn ℂ f {w : ℂ | 1 / 2 ≤ w.re} := by
     intro w hw
