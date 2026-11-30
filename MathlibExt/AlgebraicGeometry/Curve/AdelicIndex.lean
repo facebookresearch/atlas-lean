@@ -329,7 +329,7 @@ otherwise both are `0`, the value of `Module.finrank` on an infinite-dimensional
 
 Source: A. V. Sutherland, *Introduction to Arithmetic Geometry* (MIT 18.782), Lecture #22 notes,
 21 November 2013 (<https://math.mit.edu/classes/18.782/2023sp/LectureNotes22.pdf>),
-Definition 22.12 and Lemma 22.13, p. 3: "For any divisor $D \in \operatorname{Div}_k F$ we have
+Definition 22.12 and Lemma 22.13, p. 4: "For any divisor $D \in \operatorname{Div}_k F$ we have
 $\dim \Omega(D) = i(D)$", proved there for a quotient that is finite-dimensional by
 Theorem 22.11. -/
 theorem finrank_omegaSpace_eq_indexOfSpecialty (D : Divisor K F) :
