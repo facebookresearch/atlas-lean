@@ -3,6 +3,7 @@
 Low-dimensional dynamics covers maps of the interval and circle, continued-fraction-type maps, flows in the plane and homeomorphisms of surfaces.
 
 - [Linearization of circle diffeomorphisms](linearization-of-circle-diffeomorphisms/README.md)
+- [Interval maps and digit laws](interval-maps-and-digit-laws/README.md)
 - [N-continued fraction expansions](n-continued-fraction-expansions/README.md)
 - [Natural duals of Möbius maps](natural-duals-of-m-bius-maps/README.md)
 - [Poincaré–Bendixson theorem](poincar-bendixson-theorem/README.md)
