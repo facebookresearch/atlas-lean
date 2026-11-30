@@ -166,6 +166,80 @@
       "source_notice_review": "Exact immutable upstream code and original notices verified independently."
     },
     {
+      "path": "OpenConjectures/Combinatorics/BarkerSequence/Statement.lean",
+      "source_sha256": "12fa3ed9f7e36e617bc629ea89d187a528790267636f515e83c2ba3361a744cc",
+      "imported_sha256": "3bb9c0c61138ef56f5c7f242954473e21804fa1645fe280cdc926a966c756d70",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/Arxiv/2104.00502/BarkerSequence.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "2c817e975be7a95478b72a8429155ca568e1a3de",
+          "path": "FormalConjectures/Arxiv/2104.00502/BarkerSequence.lean",
+          "sha256": "084b802cc01efb2cfc09e7866e348c754f32d88fdcec99671ec3ed035bb45e68",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations and proofs traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration and proof mapping, not line-overlap threshold",
+        "declarations": [
+          {
+            "local_name": "aperiodicAutocorrelation",
+            "upstream_name": "aperiodicAutocorrelation",
+            "upstream_path": "FormalConjectures/Arxiv/2104.00502/BarkerSequence.lean"
+          },
+          {
+            "local_name": "IsBarkerSequence",
+            "upstream_name": "IsBarkerSequence",
+            "upstream_path": "FormalConjectures/Arxiv/2104.00502/BarkerSequence.lean"
+          },
+          {
+            "local_name": "isBarkerSequence_length_thirteen",
+            "upstream_name": "isBarkerSequence_length_thirteen",
+            "upstream_path": "FormalConjectures/Arxiv/2104.00502/BarkerSequence.lean"
+          },
+          {
+            "local_name": "isBarkerSequence_length_four",
+            "upstream_name": "isBarkerSequence_length_four",
+            "upstream_path": "FormalConjectures/Arxiv/2104.00502/BarkerSequence.lean"
+          },
+          {
+            "local_name": "not_isBarkerSequence_constant_four",
+            "upstream_name": "not_isBarkerSequence_constant_four",
+            "upstream_path": "FormalConjectures/Arxiv/2104.00502/BarkerSequence.lean"
+          },
+          {
+            "local_name": "conjecture",
+            "upstream_name": "barker_conjecture",
+            "upstream_path": "FormalConjectures/Arxiv/2104.00502/BarkerSequence.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "original_flags": [],
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://arxiv.org/abs/2104.00502",
+        "https://doi.org/10.1007/s10623-015-0104-4",
+        "https://en.wikipedia.org/wiki/Barker_code",
+        "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/Arxiv/2104.00502/BarkerSequence.lean"
+      ]
+    },
+    {
       "path": "OpenConjectures/Combinatorics/ErdosProblem1068/Statement.lean",
       "source_sha256": "c0c7eb308341a9e8326d6677a7a7357451bdfbe6165c1ededf21a5747d2ec9c7",
       "imported_sha256": "04398d538165403174b3f010abb310f30d429acbc2d56b38d34080ae22f79140",
@@ -188,6 +262,68 @@
       "source_adequacy": "source_faithful",
       "source_status": "open",
       "source_notice_review": "Exact immutable upstream code and original notices verified independently."
+    },
+    {
+      "path": "OpenConjectures/Combinatorics/ErdosProblem1167/Results/Counterexamples.lean",
+      "source_sha256": "22b13d5390b05b718dd1d706eaac37aeb0b8ede8653c1c5ceeb45cccba7c5d3c",
+      "imported_sha256": "133be515f6c758de1d9418b83d1874095fbfeb684e8ad7d626f9516c8325ad26",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/1167.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/ErdosProblems/1167.lean",
+          "sha256": "d402f2de503d9105c5576a0e338f62a4da5b3e768320262dac0233619c845c2a",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "unknown",
+      "source_role": "result",
+      "source_notice_review": "All material declarations and proofs traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration and proof mapping, not line-overlap threshold",
+        "declarations": [
+          {
+            "local_name": "i0",
+            "upstream_name": "i0",
+            "upstream_path": "FormalConjectures/ErdosProblems/1167.lean"
+          },
+          {
+            "local_name": "cardinalPartitionRel_one",
+            "upstream_name": "cardinalPartitionRel_one",
+            "upstream_path": "FormalConjectures/ErdosProblems/1167.lean"
+          },
+          {
+            "local_name": "without_side_conditions_is_false",
+            "upstream_name": "erdos_1167.unrestricted_is_false",
+            "upstream_path": "FormalConjectures/ErdosProblems/1167.lean"
+          },
+          {
+            "local_name": "infinite_targets_without_side_conditions_is_false",
+            "upstream_name": "erdos_1167.variants.infinite_targets_needs_bound",
+            "upstream_path": "FormalConjectures/ErdosProblems/1167.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "original_flags": [],
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/1167.lean",
+        "https://www.erdosproblems.com/1167"
+      ]
     },
     {
       "path": "OpenConjectures/Combinatorics/ErdosProblem1167/Statement.lean",
@@ -685,6 +821,68 @@
       "source_notice_review": "Exact immutable upstream code and original notices verified independently."
     },
     {
+      "path": "OpenConjectures/Combinatorics/IncreasingTripleSequences/Statement.lean",
+      "source_sha256": "b0694cbed0346b112af2255e085aae55fcc9c54d6bbb0c62ff3b44f6d7910a71",
+      "imported_sha256": "b33cdb73785f6c356de353815344ccc5e28db4d9e7f8db8da914efcd566ca7af",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/c057e4b79bf5ef7d596d03c8ba12085e7be72f41/FormalConjectures/Arxiv/1609.08688/sIncreasingrTuples.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "c057e4b79bf5ef7d596d03c8ba12085e7be72f41",
+          "path": "FormalConjectures/Arxiv/1609.08688/sIncreasingrTuples.lean",
+          "sha256": "5815d10673efc54de4248ed0c3391ca9fafb4025b5ac5f5b0fb4a33f77d76e3f",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations and proofs traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration and proof mapping, not line-overlap threshold",
+        "declarations": [
+          {
+            "local_name": "ltTwo",
+            "upstream_name": "lt\u2082",
+            "upstream_path": "FormalConjectures/Arxiv/1609.08688/sIncreasingrTuples.lean"
+          },
+          {
+            "local_name": "IsIncreasingTwo",
+            "upstream_name": "IsIncreasing\u2082",
+            "upstream_path": "FormalConjectures/Arxiv/1609.08688/sIncreasingrTuples.lean"
+          },
+          {
+            "local_name": "maximalLength",
+            "upstream_name": "maximalLength",
+            "upstream_path": "FormalConjectures/Arxiv/1609.08688/sIncreasingrTuples.lean"
+          },
+          {
+            "local_name": "maximalLengthLeStrong",
+            "upstream_name": "maximalLength_le_strong",
+            "upstream_path": "FormalConjectures/Arxiv/1609.08688/sIncreasingrTuples.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "original_flags": [],
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://arxiv.org/abs/1609.08688",
+        "https://github.com/google-deepmind/formal-conjectures/blob/c057e4b79bf5ef7d596d03c8ba12085e7be72f41/FormalConjectures/Arxiv/1609.08688/sIncreasingrTuples.lean"
+      ]
+    },
+    {
       "path": "OpenConjectures/Combinatorics/UnionClosedTightCardinality/Statement.lean",
       "source_sha256": "a8f4b6192eb2c6809325bb59ae12d35d53bdc9bbc4a50d58c9ba39f181106138",
       "imported_sha256": "277c2955181440ee82b4af95821e30fc30694244cdb764fc0faf5bd4383d6754",
@@ -762,6 +960,97 @@
       "source_adequacy": "source_faithful",
       "source_status": "unknown",
       "source_notice_review": "Exact immutable upstream code and original notices verified independently."
+    },
+    {
+      "path": "OpenConjectures/Geometry/AtiyahSutcliffeLinearIndependence/Statement.lean",
+      "source_sha256": "106c1932ba7c9a5b0c2cfa57f4c6ce9714b8208f4e7fef412e492ff350305c2b",
+      "imported_sha256": "9f6c1a23fef45135ee4042f66ad3b11e69e5d434be46bf733df57f20e0ef0cd6",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/7e540191060300b67372aa2d47601b81c2052651/FormalConjectures/Arxiv/1102.4662/AtiyahSutcliffe.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "7e540191060300b67372aa2d47601b81c2052651",
+          "path": "FormalConjectures/Arxiv/1102.4662/AtiyahSutcliffe.lean",
+          "sha256": "70b3ccdf54d914409ecc6ef62df18753c9857bc7232f11455bf8890cab61ec40",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations and proofs traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration and proof mapping, not line-overlap threshold",
+        "declarations": [
+          {
+            "local_name": "Point",
+            "upstream_name": "Point",
+            "upstream_path": "FormalConjectures/Arxiv/1102.4662/AtiyahSutcliffe.lean"
+          },
+          {
+            "local_name": "directionLift",
+            "upstream_name": "directionLift",
+            "upstream_path": "FormalConjectures/Arxiv/1102.4662/AtiyahSutcliffe.lean"
+          },
+          {
+            "local_name": "linearFactor",
+            "upstream_name": "linearFactor",
+            "upstream_path": "FormalConjectures/Arxiv/1102.4662/AtiyahSutcliffe.lean"
+          },
+          {
+            "local_name": "pointPolynomial",
+            "upstream_name": "pointPolynomial",
+            "upstream_path": "FormalConjectures/Arxiv/1102.4662/AtiyahSutcliffe.lean"
+          },
+          {
+            "local_name": "directionLift_northPole",
+            "upstream_name": "directionLift_northPole",
+            "upstream_path": "FormalConjectures/Arxiv/1102.4662/AtiyahSutcliffe.lean"
+          },
+          {
+            "local_name": "directionLift_xAxis",
+            "upstream_name": "directionLift_xAxis",
+            "upstream_path": "FormalConjectures/Arxiv/1102.4662/AtiyahSutcliffe.lean"
+          },
+          {
+            "local_name": "linearFactor_directionLift_ne_zero",
+            "upstream_name": "linearFactor_directionLift_ne_zero",
+            "upstream_path": "FormalConjectures/Arxiv/1102.4662/AtiyahSutcliffe.lean"
+          },
+          {
+            "local_name": "onePoint_polynomial",
+            "upstream_name": "onePoint_polynomial",
+            "upstream_path": "FormalConjectures/Arxiv/1102.4662/AtiyahSutcliffe.lean"
+          },
+          {
+            "local_name": "conjecture",
+            "upstream_name": "conjecture_one",
+            "upstream_path": "FormalConjectures/Arxiv/1102.4662/AtiyahSutcliffe.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "original_flags": [],
+        "retained_original_comment_blocks": 1
+      },
+      "comment_changes": [
+        "Replaced internal generator label with automated assistance; retained human credit.",
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://arxiv.org/abs/1102.4662",
+        "https://arxiv.org/abs/2410.24124v2",
+        "https://arxiv.org/abs/2508.13472v2",
+        "https://doi.org/10.1098/rspa.2001.0913",
+        "https://github.com/google-deepmind/formal-conjectures/blob/7e540191060300b67372aa2d47601b81c2052651/FormalConjectures/Arxiv/1102.4662/AtiyahSutcliffe.lean"
+      ]
     },
     {
       "path": "OpenConjectures/Geometry/ErdosProblem1071/Statement.lean",
@@ -1328,6 +1617,80 @@
       "source_notice_review": "Exact immutable upstream code and original notices verified independently."
     },
     {
+      "path": "OpenConjectures/GroupTheory/AndrewsCurtis/Statement.lean",
+      "source_sha256": "407926b6738ffffd1c3739c0a1114c81700250e392935a8dcbb6bf7d12b5a3a1",
+      "imported_sha256": "1473fac99f8941198be32bd220dab7942e69aa28619ea8560db7b5bbb35d1957",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/Wikipedia/AndrewsCurtis.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "2c817e975be7a95478b72a8429155ca568e1a3de",
+          "path": "FormalConjectures/Wikipedia/AndrewsCurtis.lean",
+          "sha256": "2cbfa6cf118e004c5a7a04bd21f909c569c03d50c9fa5aa1e8af1e6f29267365",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "partially_solved",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations and proofs traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration and proof mapping, not line-overlap threshold",
+        "declarations": [
+          {
+            "local_name": "RelatorTuple",
+            "upstream_name": "RelatorTuple",
+            "upstream_path": "FormalConjectures/Wikipedia/AndrewsCurtis.lean"
+          },
+          {
+            "local_name": "standardRelators",
+            "upstream_name": "standardRelators",
+            "upstream_path": "FormalConjectures/Wikipedia/AndrewsCurtis.lean"
+          },
+          {
+            "local_name": "Move",
+            "upstream_name": "Move",
+            "upstream_path": "FormalConjectures/Wikipedia/AndrewsCurtis.lean"
+          },
+          {
+            "local_name": "Equivalent",
+            "upstream_name": "Equivalent",
+            "upstream_path": "FormalConjectures/Wikipedia/AndrewsCurtis.lean"
+          },
+          {
+            "local_name": "NormallyGenerates",
+            "upstream_name": "NormallyGenerates",
+            "upstream_path": "FormalConjectures/Wikipedia/AndrewsCurtis.lean"
+          },
+          {
+            "local_name": "conjecture",
+            "upstream_name": "andrews_curtis_conjecture",
+            "upstream_path": "FormalConjectures/Wikipedia/AndrewsCurtis.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "original_flags": [],
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://arxiv.org/abs/2607.23611v1",
+        "https://doi.org/10.1007/s10817-026-09759-8",
+        "https://doi.org/10.1090/S0002-9939-1965-0173241-8",
+        "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/Wikipedia/AndrewsCurtis.lean"
+      ]
+    },
+    {
       "path": "OpenConjectures/Logic/EquationalTheories677255/Statement.lean",
       "source_sha256": "6b2029b79c520f15449e15a03f427c1a7bb6d807bb9a93aa536148dd575194b8",
       "imported_sha256": "8c3109ab5f58229154866d806d6657cee6efbec67ae625224c209ba095357555",
@@ -1871,6 +2234,68 @@
       "source_notice_review": "Exact immutable upstream code and original notices verified independently."
     },
     {
+      "path": "OpenConjectures/NumberTheory/ErdosProblem1192/Results/RepresentationChecks.lean",
+      "source_sha256": "71534b2663e9d835116d8a656db894e904415e41548a1394477b2de922d2dd11",
+      "imported_sha256": "9651d3003d3bbad8deb197823774568fe3f022c901b856b0ea455fdb716fae65",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/1192.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/ErdosProblems/1192.lean",
+          "sha256": "02d1181971e50ed684318b002fea8986acb125e8dce7e090ac94296acd6e9f5e",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "result",
+      "source_notice_review": "All material declarations and proofs traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration and proof mapping, not line-overlap threshold",
+        "declarations": [
+          {
+            "local_name": "f_r_zero_zero",
+            "upstream_name": "erdos_1192.f_r_zero_zero",
+            "upstream_path": "FormalConjectures/ErdosProblems/1192.lean"
+          },
+          {
+            "local_name": "f_r_empty",
+            "upstream_name": "erdos_1192.f_r_empty",
+            "upstream_path": "FormalConjectures/ErdosProblems/1192.lean"
+          },
+          {
+            "local_name": "f_r_singleton_self",
+            "upstream_name": "erdos_1192.f_r_singleton_self",
+            "upstream_path": "FormalConjectures/ErdosProblems/1192.lean"
+          },
+          {
+            "local_name": "f_r_no_rep",
+            "upstream_name": "erdos_1192.f_r_no_rep",
+            "upstream_path": "FormalConjectures/ErdosProblems/1192.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "original_flags": [],
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/1192.lean",
+        "https://www.erdosproblems.com/1192"
+      ]
+    },
+    {
       "path": "OpenConjectures/NumberTheory/ErdosProblem1192/Statement.lean",
       "source_sha256": "3f751b3bd85ecac70df9f7b5a218c2aece282d55f674a159e37a373931d07197",
       "imported_sha256": "2dd013495c0df05f23b4476e23f908329ff5eaba81129c62424d303c0e2e9510",
@@ -2104,6 +2529,63 @@
       "source_notice_review": "Exact immutable upstream code and original notices verified independently."
     },
     {
+      "path": "OpenConjectures/NumberTheory/ErdosProblem338/Statement.lean",
+      "source_sha256": "ef17751b43a021334b29377038c8766bb039fc8a10051a541588330cc450aa73",
+      "imported_sha256": "e9dc6c57791f3609f05bf25984909d086c2c834678ddefc470277b097a29b19e",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/90d18f666eb98adec4eee4d12f1d37e30b4eb204/FormalConjectures/ErdosProblems/338.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "90d18f666eb98adec4eee4d12f1d37e30b4eb204",
+          "path": "FormalConjectures/ErdosProblems/338.lean",
+          "sha256": "e90b40e94cdfc84e9b5b60eef6a16d430972ea1f9e62431fbdd552b654272d1c",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "partial_scope",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations and proofs traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration and proof mapping, not line-overlap threshold",
+        "declarations": [
+          {
+            "local_name": "HasOrder",
+            "upstream_name": "HasOrder",
+            "upstream_path": "FormalConjectures/ErdosProblems/338.lean"
+          },
+          {
+            "local_name": "HasRestrictedOrder",
+            "upstream_name": "HasRestrictedOrder",
+            "upstream_path": "FormalConjectures/ErdosProblems/338.lean"
+          },
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_338.variants.bounded_by_order",
+            "upstream_path": "FormalConjectures/ErdosProblems/338.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "original_flags": [],
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/90d18f666eb98adec4eee4d12f1d37e30b4eb204/FormalConjectures/ErdosProblems/338.lean",
+        "https://www.erdosproblems.com/338"
+      ]
+    },
+    {
       "path": "OpenConjectures/NumberTheory/ErdosProblem364Strong/Statement.lean",
       "source_sha256": "0ce40aa6587e5b0c159ccba3b2d179ce1ebee532c8ce23e2b18efb3e2fc1b769",
       "imported_sha256": "7a9367cfacb58db5abf6859e5451f18c61e28eec75487bd95979c35d76159924",
@@ -2186,6 +2668,87 @@
       "source_citations": [
         "erdosproblems.com/366"
       ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/ErdosProblem450/Helper/Definitions.lean",
+      "source_sha256": "9a2f96d62754212848b2276d165f515c4d0cedbb5c8d0068bb6a260d511639c9",
+      "imported_sha256": "2c23b261732c635eeff0d02a27220db317629c685af6b27464d2888da9da722c",
+      "original_licenses": [
+        "Apache-2.0",
+        "MIT"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/450.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/ErdosProblems/450.lean",
+          "sha256": "9ff3717ee22269f52d9811f6089b581cb3210e94c1b014eb5a106cc4b22efd8a",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        },
+        {
+          "url": "https://github.com/williamjblair/lean-proofs/blob/4f915a323443bfb1709a6805a013812016dca88a/starfleet/erdos-450/Research/Basic.lean",
+          "repo": "williamjblair/lean-proofs",
+          "revision": "4f915a323443bfb1709a6805a013812016dca88a",
+          "path": "starfleet/erdos-450/Research/Basic.lean",
+          "sha256": "99da774b79914155ab4f36d7c429d3cac244cbd29d9494a9e2e20546eefc3dee",
+          "license_file_sha256": "0665bb5f63d444ca4dcc9ad89e274cf1d657928789bd1cae6ce2524423fe5902",
+          "retained_license_file": "OpenConjectures/LICENSES/williamjblair-lean-proofs.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "partial_scope",
+      "source_status": "open",
+      "source_role": "standalone helper",
+      "source_notice_review": "All material declarations and proofs traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration and proof mapping, not line-overlap threshold",
+        "declarations": [
+          {
+            "local_name": "HasMediumDivisor",
+            "upstream_name": "HasMediumDivisor",
+            "upstream_path": "FormalConjectures/ErdosProblems/450.lean"
+          },
+          {
+            "local_name": "localCount",
+            "upstream_name": "localCount",
+            "upstream_path": "FormalConjectures/ErdosProblems/450.lean"
+          },
+          {
+            "local_name": "UniformlySparse",
+            "upstream_name": "UniformlySparse",
+            "upstream_path": "FormalConjectures/ErdosProblems/450.lean"
+          },
+          {
+            "local_name": "IsSufficientScale",
+            "upstream_name": "IsSufficientScale",
+            "upstream_path": "FormalConjectures/ErdosProblems/450.lean"
+          },
+          {
+            "local_name": "windowThreshold",
+            "upstream_name": "windowThreshold",
+            "upstream_path": "FormalConjectures/ErdosProblems/450.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "original_flags": [],
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://doi.org/10.4007/annals.2008.168.367",
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/450.lean",
+        "https://github.com/williamjblair/lean-proofs/blob/4f915a323443bfb1709a6805a013812016dca88a/starfleet/erdos-450/Research/Basic.lean",
+        "https://github.com/williamjblair/lean-proofs/blob/4f915a323443bfb1709a6805a013812016dca88a/starfleet/erdos-450/Research/TuranAnswer.lean",
+        "https://www.erdosproblems.com/450"
+      ],
+      "scope_note": "Standalone definitions only; the source entry statement is not imported."
     },
     {
       "path": "OpenConjectures/NumberTheory/ErdosProblem68/Statement.lean",
@@ -2507,6 +3070,65 @@
       "source_adequacy": "partial_scope",
       "source_status": "unknown",
       "source_notice_review": "Exact immutable upstream code and original notices verified independently."
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/GoormaghtighConjecture/Statement.lean",
+      "source_sha256": "10270526013cb314a8babc943073f82a2ad9e5a6a048605ab3c27599c729936d",
+      "imported_sha256": "643bbe77eed00612725f5d97c3abbea80df3209b3af5761cef5298e3d6f476d3",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/8323e878b83fcd7f4a448256069352a265460d75/FormalConjectures/Wikipedia/Goormaghtigh.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "8323e878b83fcd7f4a448256069352a265460d75",
+          "path": "FormalConjectures/Wikipedia/Goormaghtigh.lean",
+          "sha256": "575e52e92717b30934365b0a3f0512d3fa16ca8811d80826e2fff7f6e34ab68c",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations and proofs traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration and proof mapping, not line-overlap threshold",
+        "declarations": [
+          {
+            "local_name": "repunit",
+            "upstream_name": "repunit",
+            "upstream_path": "FormalConjectures/Wikipedia/Goormaghtigh.lean"
+          },
+          {
+            "local_name": "HasTwoNontrivialRepunitRepresentations",
+            "upstream_name": "IsGoormaghtighNumber",
+            "upstream_path": "FormalConjectures/Wikipedia/Goormaghtigh.lean"
+          },
+          {
+            "local_name": "conjecture",
+            "upstream_name": "goormaghtigh_conjecture",
+            "upstream_path": "FormalConjectures/Wikipedia/Goormaghtigh.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "original_flags": [],
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://arxiv.org/abs/2410.03677v2",
+        "https://doi.org/10.2140/pjm.2002.207.61",
+        "https://en.wikipedia.org/wiki/Goormaghtigh_conjecture",
+        "https://github.com/google-deepmind/formal-conjectures/blob/8323e878b83fcd7f4a448256069352a265460d75/FormalConjectures/Wikipedia/Goormaghtigh.lean"
+      ]
     },
     {
       "path": "OpenConjectures/NumberTheory/GrimmConjectureWeak/Statement.lean",
@@ -4197,6 +4819,58 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/OeisA1146/Results/DivisibilityFact.lean",
+      "source_sha256": "3e96f130f40cb6e3ca066a7ee5ed09ed9cdcec21dcce876bfd3bee6ed4e97cad",
+      "imported_sha256": "eb5ae592fa9ef797ab9159e477c6777d50fe5c48f017c4ba425c468df008f9c3",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/1146.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/1146.lean",
+          "sha256": "10fe239477f7cebc674265c42629267b51cf539ca8479be4cd23c8d482b026cf",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "mixed",
+      "source_role": "result",
+      "source_notice_review": "All material declarations and proofs traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration and proof mapping, not line-overlap threshold",
+        "declarations": [
+          {
+            "local_name": "n_add_two_le_two_pow",
+            "upstream_name": "n_add_two_le_two_pow",
+            "upstream_path": "FormalConjectures/OEIS/1146.lean"
+          },
+          {
+            "local_name": "divisibility_fact_true",
+            "upstream_name": "divisibility_fact",
+            "upstream_path": "FormalConjectures/OEIS/1146.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "original_flags": [],
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/1146.lean",
+        "https://oeis.org/A001146"
+      ]
+    },
+    {
       "path": "OpenConjectures/NumberTheory/OeisA1146/Statement.lean",
       "source_sha256": "54760094a682b444dc7b27fbd68db093668c68cbf5f42d0befde99276a14f957",
       "imported_sha256": "2b513e4e095b3cbf55a492f9fca706c001f42c58bdcbe259e5afc6c33ef26e9d",
@@ -4883,6 +5557,60 @@
       "source_notice_review": "Exact immutable upstream code and original notices verified independently.",
       "comment_changes": [
         "Omitted sequence titles and other non-license source prose; retained author credits, original notices, code and manifest citations."
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA159829/Results/Counterexample.lean",
+      "source_sha256": "9c38270028613b7ec12b648c0bac0d178256fb195352475be4e56a957afcb8d8",
+      "imported_sha256": "31836e25dd1a43a88d1d81547eca6bf884232451d8e237be122d23c960059dea",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/KitaKen1/oeis-a159829-conjecture1-counterexample/blob/6632e626baa7f28ad14045aa7408a84178ec128d/lean/A159829Conjecture1FC.lean",
+          "repo": "KitaKen1/oeis-a159829-conjecture1-counterexample",
+          "revision": "6632e626baa7f28ad14045aa7408a84178ec128d",
+          "path": "lean/A159829Conjecture1FC.lean",
+          "sha256": "fe3bd75283e02f38aabaec7cf1d2bda2e0c5171e8803f0edbc1fb1e7f70f9915",
+          "license_file_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "retained_license_file": "OpenConjectures/LICENSES/oeis-a159829-counterexample.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "mixed",
+      "source_role": "result",
+      "source_notice_review": "All material declarations and proofs traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration and proof mapping, not line-overlap threshold",
+        "declarations": [
+          {
+            "local_name": "conjecture1_odd_classification",
+            "upstream_name": "conjecture1_odd_classification",
+            "upstream_path": "lean/A159829Conjecture1FC.lean"
+          },
+          {
+            "local_name": "not_conjecture1",
+            "upstream_name": "conjecture1_at_three_not_infinite",
+            "upstream_path": "lean/A159829Conjecture1FC.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "original_flags": [],
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://github.com/KitaKen1/oeis-a159829-conjecture1-counterexample/blob/6632e626baa7f28ad14045aa7408a84178ec128d/lean/A159829Conjecture1FC.lean",
+        "https://github.com/KitaKen1/oeis-a159829-conjecture1-counterexample/blob/6632e626baa7f28ad14045aa7408a84178ec128d/lean/A159829Conjecture1FC.lean#L52-L61",
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/159829.lean",
+        "https://oeis.org/A159829"
       ]
     },
     {

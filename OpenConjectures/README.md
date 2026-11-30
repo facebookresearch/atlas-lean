@@ -1,8 +1,10 @@
 # OpenConjectures
 
-Open-conjecture statements and their proved, conjecture-specific helpers. An
-unproved claim is a definition of `Prop`, not an axiom, a theorem with `sorry`,
-or a `theorem_wanted`. Importing a statement does not assume it is true.
+Open-conjecture statements, their proved helpers, and recorded results and
+counterexamples. An unproved claim is a definition of `Prop`, not an axiom, a
+theorem with `sorry`, or a `theorem_wanted`. Importing a statement does not
+assume it is true; `Results/` modules may supply proofs of particular variants
+or their negations.
 
 This library may import `MathlibExt`, `CSLibExt`, `PhyslibExt`, and `Domains`.
 Those libraries and `WantedExt` must not import it. Every module follows ATLAS's
@@ -26,19 +28,21 @@ usual axiom, safety, and proof-hole checks. Tests belong in `OpenConjecturesTest
 ## Source and license information
 
 See [SOURCES.md](SOURCES.md) and the
-[per-file manifest](../provenance/open-conjectures.json) for the 526 imported
+[per-file manifest](../provenance/open-conjectures.json) for the 537 imported
 Lean files, immutable sources, and retained copyright/license notices. The
 selected code has Apache-2.0 or MIT upstream terms. Unresolved source-provenance
 and source-text cases, and dependencies outside that selected set, are excluded.
 A dependency's license does not establish the license of code that imports it.
 
-The collection includes 520 upstream ports and two additional dependency helpers
-in addition to the three entries outlined above. The manifest preserves the
-ports' historical adequacy/status labels: 368 still say `needs_review`,
-39 `partial_scope`, and 113 `source_faithful`. Some recorded propositions are
-resolved or disproved; importing them does not assert their truth or a current
-open status. This import checks code fidelity and compilation, not the
-statements' equivalence to their mathematical sources. No label is promoted.
+The collection includes 526 upstream-derived statement modules, four result
+modules, and three additional helper files, besides the three entries outlined
+above. The statement modules retain their historical adequacy labels:
+368 `needs_review`, 40 `partial_scope`, and 118 `source_faithful`.
+Some recorded propositions are resolved or disproved; their presence does not
+assert a current open status. This import checks code fidelity and compilation,
+not the statements' equivalence to their mathematical sources. No label is
+promoted. The Erdős Problem 450 helper is included on its own; its source
+statement remains excluded.
 
 Original notices are preserved or restored beneath the Meta integration header.
 Source archives, raw problem prompts, reviews, and execution evidence are not

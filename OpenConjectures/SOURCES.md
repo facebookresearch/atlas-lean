@@ -1,20 +1,20 @@
 # Imported code: sources and notices
 
-This library copies 526 Lean files from `formal-math`, snapshot
+This library copies 537 Lean files from `formal-math`, snapshot
 `d68020c2f7426dcf6cff29bffc63cd1ed5c50415`, at the same repository-relative
 `OpenConjectures/` paths. The source project is not changed.
 
 ATLAS adds Meta copyright/license headers, restores upstream notices omitted
 by earlier ports, and removes the `Atlas.` adapter prefix from twelve imports
-whose providers already exist here. Five author comments use a generic
-"automated assistance" label while retaining the human credit. Sequence titles
-and other non-license prose are omitted from 421 OEIS modules and
-`PellNumberPrimesInfinite`, and an OEIS quotation is omitted from
+whose providers already exist here. Six author comments use a generic
+"automated assistance" label while retaining the human credit. Non-license
+source prose is omitted from 423 OEIS modules and ten other modules, as recorded
+per file in the manifest. An OEIS quotation is also omitted from
 `BailliePSWConjecture`. Two helper documentation directives receive new
 descriptions instead. Code, author credits, source citations, and original
-notices remain. No mathematical declaration or proof is changed. The new
-integration and tests use ATLAS's root license; the original code retains the
-third-party notices below.
+notices remain. No imported mathematical declaration or proof is changed. The
+new integration and tests use ATLAS's root license; the original code retains
+the third-party notices below.
 
 [The per-file manifest](../provenance/open-conjectures.json) records source and
 imported SHA-256 hashes, immutable public upstream URLs and hashes, original
@@ -22,9 +22,9 @@ licenses, import adaptations, and the source's adequacy/status labels. A label
 such as `needs_review` remains exactly that: compilation is not a new review of
 the statement's mathematical faithfulness or its current open status.
 
-## Upstream ports
+## Upstream code
 
-- 148 files have Apache-2.0 upstream code from
+- 158 files have Apache-2.0 upstream code from
   [Formal Conjectures](https://github.com/google-deepmind/formal-conjectures).
   Original 2025/2026 Formal Conjectures Authors notices are restored in the
   corresponding files; the original [Apache license](LICENSES/formal-conjectures.txt)
@@ -36,6 +36,15 @@ the statement's mathematical faithfulness or its current open status.
   third-party notice for Formal Conjectures code, including the stated
   modification, "Filtered to certain problem subsets". Each applicable file
   retains both sets of attribution.
+- The Erdős Problem 450 helper additionally retains the MIT notice from
+  [williamjblair/lean-proofs](https://github.com/williamjblair/lean-proofs),
+  `Copyright (c) 2026 Will Blair`, alongside its Formal Conjectures notice.
+  The [complete original license](LICENSES/williamjblair-lean-proofs.txt)
+  is retained, including its third-party-file notice.
+- The OeisA159829 result traces to
+  [KitaKen1/oeis-a159829-conjecture1-counterexample](https://github.com/KitaKen1/oeis-a159829-conjecture1-counterexample).
+  Its [original Apache-2.0 license](LICENSES/oeis-a159829-counterexample.txt)
+  is retained verbatim. The source names no copyright holder; none is invented.
 - Four files already carry explicit Apache-2.0 notices in the source snapshot.
   Those original notices remain unchanged, as detailed below. The license text
   is also provided in [LICENSE.Apache-2.0](LICENSE.Apache-2.0).
@@ -44,10 +53,15 @@ This is a selected import, not a repository-wide license declaration for the
 source project. Of 534 candidate upstream ports, 520 are included and 14 remain
 withheld because source provenance or dependency provenance is unresolved.
 Two additional helper files supply the Vaught and Bateman–Horn ports' required
-definitions and retain their Formal Conjectures notices. Declaration mappings
-and comment-only source-prose omissions are recorded where they resolved an
-earlier provenance or source-text flag. Files without demonstrated source terms,
-raw problem prompts, archives, reviews, and execution records are not copied.
+definitions. Beyond that candidate inventory, six statement modules, four
+result modules, and the standalone Erdős Problem 450 helper were traced by
+whole-declaration and proof comparison, not a partial line-overlap threshold.
+The result modules retain known lemmas, proofs of particular variants, and
+counterexamples; they do not supply proofs of the remaining open claims.
+Declaration mappings and comment-only source-prose omissions are recorded
+where they resolved an earlier provenance or source-text flag. Files without
+demonstrated source terms, raw problem prompts, archives, reviews, and execution
+records are not copied.
 The license of a paper, dataset, or dependency is not treated as the license of
 an entry's Lean code. Public source citations remain where available.
 
