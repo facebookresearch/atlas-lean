@@ -1,13 +1,12 @@
 # Foundation is equivalent to ∈-induction over ZF without Foundation
 
-Let $\mathrm{ZF}^-$ be ZF without the axiom of Foundation. The *$\in$-induction schema* consists of
+The *$\in$-induction schema* consists of
 the sentences
 
 $$\forall \vec z\,\bigl[\forall x\,\bigl(\forall y\,(y \in x \to \varphi(y, \vec z)) \to \varphi(x, \vec z)\bigr) \to \forall x\,\varphi(x, \vec z)\bigr],$$
 
-one for each formula $\varphi(x, \vec z)$ of the language of set theory. Then the theories
-$\mathrm{ZF}^-$ + Foundation (which is ZF) and $\mathrm{ZF}^-$ + the $\in$-induction schema derive
-the same sentences: each axiom of either theory is derivable in the other.
+one for each formula $\varphi(x, \vec z)$ of the language of set theory. Then ZF and the theory obtained from ZF by
+replacing Foundation with the $\in$-induction schema derive the same sentences: each axiom of either theory is derivable in the other.
 
 ## Depends on
 

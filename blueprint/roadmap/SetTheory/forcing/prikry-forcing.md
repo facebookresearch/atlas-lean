@@ -1,9 +1,10 @@
 # Prikry forcing singularizes a measurable cardinal
 
 Let $M$ be a countable transitive model of ZFC, and let $\kappa$ be a measurable cardinal in $M$
-with a normal measure $U \in M$ on $\kappa$: a nonprincipal $\kappa$-complete ultrafilter on $\kappa$
-closed under diagonal intersections. The *Prikry forcing* $P \in M$ for $U$ consists of the pairs
-$(s, A)$ with $s$ a finite increasing sequence of ordinals below $\kappa$ (the stem) and $A \in U$,
+with a normal measure $U \in M$ on $\kappa$: a nonprincipal, $\kappa$-complete, normal ultrafilter on
+$\kappa$, which is closed under diagonal intersections. The *Prikry forcing* $P \in M$ for $U$ consists of the pairs
+$(s, A)$ with $s$ a finite increasing sequence of ordinals below $\kappa$ (the stem; the source writes
+"finite sequence" and works with increasing stems) and $A \in U$,
 where $(s_1, A_1) \le (s_0, A_0)$ iff $s_0$ is an initial segment of $s_1$, every element of
 $s_1 \setminus s_0$ lies in $A_0$, and $A_1 \subseteq A_0$. Let $G$ be $M$-generic on $P$ and let
 $s^*$ be the union of the stems of the conditions in $G$. Then:
@@ -19,13 +20,19 @@ cardinal is preserved; this uses a measurable cardinal in the ground model, not 
 ## Depends on
 
 - [Measurable cardinal](../large-cardinals/measurable-cardinal.md)
+- [Normal ultrafilter](../large-cardinals/measures-and-ultrapowers/normal-ultrafilter.md)
 - [The generic model theorem](generic-extensions/generic-model-theorem.md)
 
 ## Expansion
 
-A sound expansion adds pages for: normal measures on a measurable cardinal and the existence of a
-normal measure on every measurable cardinal; the Rowbottom-type homogeneity lemma for colourings
-$F\colon A^{<\omega} \to \tau$ with $\tau < \kappa$ and $A \in U$ (Sinapova, Lemma 1); the
+A sound expansion uses that every measurable cardinal carries a normal measure
+([measurable iff normal ultrafilter](../large-cardinals/measures-and-ultrapowers/measurable-iff-normal-ultrafilter.md)),
+that normal measures are closed under diagonal intersections
+([normal ultrafilters extend the club filter](../large-cardinals/measures-and-ultrapowers/normal-ultrafilters-extend-the-club-filter.md)),
+and adds pages for: the homogeneity lemma for colourings $F\colon A^{<\omega} \to \tau$ with
+$\tau < \kappa$ and $A \in U$ (Sinapova, Lemma 1), which extends
+[Rowbottom's theorem](../large-cardinals/measures-and-ultrapowers/rowbottom-theorem.md) from two
+colours to fewer than $\kappa$ colours; the
 $\kappa^+$-chain condition of $P$ and the preservation of cardinals at least $\kappa^+$ (Lemma 3 and
 Corollary 4); the Prikry property, that every condition $(s, A)$ has a direct extension $(s, B)$
 deciding a given statement of the forcing language (Lemma 5); and the deductions of items 1–3

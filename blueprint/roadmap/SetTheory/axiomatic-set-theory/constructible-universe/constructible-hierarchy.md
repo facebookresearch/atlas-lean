@@ -7,8 +7,7 @@ $$L_0 = \emptyset, \qquad L_{\alpha+1} = \mathrm{Def}(L_\alpha), \qquad L_\lambd
 
 The *constructible universe* is the class $L = \bigcup_{\alpha \in \mathrm{On}} L_\alpha$, defined by
 the formula $x \in L \equiv \exists \alpha \in \mathrm{On}\ (x \in L_\alpha)$; its elements are the
-*constructible sets*. The relation $y = L_\alpha$ is expressed by a $\Sigma_1$ formula of the
-language of set theory.
+*constructible sets*.
 
 ## Depends on
 
@@ -18,5 +17,5 @@ language of set theory.
 
 - Alexandre Miquel, *An Introduction to Forcing*, graduate course notes, Facultad de Ingeniería,
   Universidad de la República, Montevideo, 2014, Chapter 2, Section 2.3: the recursion before
-  Definition 2.16, Definition 2.16, and Fact 2.29 ($y = L_\alpha$ is $\Sigma_1$),
+  Definition 2.16, and Definition 2.16,
   <https://www.fing.edu.uy/~amiquel/forcing/forcing-chap2.pdf>.

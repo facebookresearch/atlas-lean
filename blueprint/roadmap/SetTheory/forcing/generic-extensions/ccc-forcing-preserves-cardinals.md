@@ -9,8 +9,8 @@ conditions) that belongs to $M$ is countable in $M$. Let $G$ be $M$-generic on $
    in $M$ for every $\xi < \alpha$;
 2. every cardinal of $M$ is a cardinal of $M[G]$.
 
-The countable chain condition is evaluated in $M$; it is the relativization to $M$ of the property
-for partial orders defined under Martin's axiom.
+The countable chain condition is evaluated in $M$: it is the property defined under Martin's axiom
+for partial orders, read for the preorder $Q$ and relativized to $M$.
 
 ## Depends on
 

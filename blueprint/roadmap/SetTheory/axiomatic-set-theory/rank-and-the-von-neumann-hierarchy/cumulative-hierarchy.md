@@ -13,9 +13,8 @@ $\forall \alpha \in \mathrm{On}\ \exists! X\ \psi(\alpha, X)$ and the recursion 
 $X = V_\alpha$ for $\psi(\alpha, X)$. The class $V = \bigcup_{\alpha \in \mathrm{On}} V_\alpha$ is
 the class defined by the formula $\exists \alpha \in \mathrm{On}\ \exists X\,(X = V_\alpha \land x \in X)$.
 
-This is a construction inside the object theory. Mathlib carries out the analogous recursion,
-$V_o = \bigcup_{a < o} \mathcal{P}(V_a)$, inside its type-theoretic model of ZFC sets; statements about
-that model are not derivations from the axioms of ZF.
+This is a construction inside the object theory, by a formula of the language of set theory; it
+is not a statement about any particular model of set theory.
 
 ## Depends on
 
@@ -27,6 +26,3 @@ that model are not derivations from the axioms of ZF.
   Universidad de la República, Montevideo, 2014, Chapter 1, Exercise 1.11 (1)–(3) (the recursion
   $V_\alpha = \bigcup_{\beta<\alpha} \mathcal{P}(V_\beta)$ in ZF without Regularity, and the formula
   $X = V_\alpha$), <https://www.fing.edu.uy/~amiquel/forcing/forcing-chap1.pdf>.
-- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for the
-  von Neumann hierarchy of its ZFC sets: `ZFSet.vonNeumann`,
-  https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/ZFC/VonNeumann.lean#L30-L41.

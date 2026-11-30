@@ -18,13 +18,15 @@ it says nothing about singular cardinals.
 
 - [The generic model theorem](generic-extensions/generic-model-theorem.md)
 - [ZFC: Zermelo–Fraenkel set theory with the axiom of choice](../axiomatic-set-theory/zermelo-fraenkel-axioms/zfc-axioms.md)
+- [CH and GCH as sentences of the language of set theory](../axiomatic-set-theory/zermelo-fraenkel-axioms/ch-and-gch-sentences.md)
 
 ## Expansion
 
 The source forces with the Easton product of the forcings
 $P_\kappa = \mathrm{Fn}(F(\kappa) \times \kappa, 2, \kappa)$, $\kappa \in \mathrm{dom}(F)$: conditions
 are functions $p$ on $\mathrm{dom}(F)$ with $p(\kappa) \in P_\kappa$ whose support has fewer than
-$\lambda$ elements below each regular $\lambda$. A good expansion has separate pages for: the
+$\lambda$ elements below each regular $\lambda$. A good expansion links pages for regular cardinals and cofinality, as computed inside $M$, among
+the statement prerequisites, and has separate pages for: the
 $\theta$-chain condition and $\theta$-closure, and the preservation of cardinals by $\theta$-cc and
 by $\theta$-closed forcing (Koepke, Definition 90, Lemmas 92–93 and 95–97); the product lemma
 (Theorem 102); the general Δ-system lemma under the hypothesis

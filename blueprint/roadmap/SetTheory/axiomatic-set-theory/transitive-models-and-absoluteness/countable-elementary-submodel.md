@@ -12,6 +12,11 @@ yields the displayed equivalence of relativizations. With $X = \emptyset$, $N$ i
 
 - [Relativization and transitive models of set theory](relativization-and-transitive-models.md)
 - [ZFC: Zermelo–Fraenkel set theory with the axiom of choice](../zermelo-fraenkel-axioms/zfc-axioms.md)
+- [Codes of formulas and internal satisfaction](codes-of-formulas-and-satisfaction.md)
+
+## Proof depends on
+
+- [Internal satisfaction agrees with relativization](internal-satisfaction-agrees-with-relativization.md)
 
 ## Sources
 

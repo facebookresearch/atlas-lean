@@ -24,6 +24,10 @@ reasoning that uses set-theoretic principles in the ambient metatheory. Some aut
 Foundation out of ZF; here it is included, and the theory without it is called ZF without
 Foundation.
 
+## Depends on
+
+- [Provability from a set of formulas](../../../Logic/first-order-logic/first-order-natural-deduction/provable.md)
+
 ## Sources
 
 - Peter Koepke, *Models of Set Theory I*, lecture notes, University of Bonn, summer semester 2013,

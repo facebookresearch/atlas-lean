@@ -11,11 +11,12 @@ $$M[G] \models 2^{\aleph_0} \ge \aleph_2, \quad\text{so } M[G] \models \lnot\mat
 ## Depends on
 
 - [The generic model theorem](generic-model-theorem.md)
-- [Cohen forcing has the countable chain condition](cohen-forcing-is-ccc.md)
-- [Continuum hypothesis](../../cardinal-arithmetic/continuum-hypothesis/continuum-hypothesis.md)
+- [Cohen forcing Fn(I, 2, ℵ₀)](cohen-forcing-conditions.md)
+- [CH and GCH as sentences of the language of set theory](../../axiomatic-set-theory/zermelo-fraenkel-axioms/ch-and-gch-sentences.md)
 
 ## Proof depends on
 
+- [Cohen forcing has the countable chain condition](cohen-forcing-is-ccc.md)
 - [Forcing with a ccc partial order preserves cardinals](ccc-forcing-preserves-cardinals.md)
 
 ## Sources

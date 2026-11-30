@@ -17,7 +17,8 @@ $L_\alpha$, and it belongs to $M$.
 
 ## Proof depends on
 
-- [Δ₀ formulas are absolute for transitive classes](../transitive-models-and-absoluteness/delta-zero-absoluteness.md)
+- [The constructible hierarchy is Σ₁-definable](constructible-hierarchy-is-sigma-one.md)
+- [Σ₁ formulas are upward absolute for transitive classes](../transitive-models-and-absoluteness/sigma-one-upward-absoluteness.md)
 
 ## Sources
 

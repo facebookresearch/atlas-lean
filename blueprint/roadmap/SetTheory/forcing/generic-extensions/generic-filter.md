@@ -3,7 +3,7 @@
 A *forcing notion* (forcing poset) is a triple $(P, \le, 1_P)$ where $\le$ is a reflexive and
 transitive relation on $P$ (a preorder) and $1_P \in P$ is a largest element, $p \le 1_P$ for all
 $p \in P$. Elements of $P$ are *conditions*; $p$ is *stronger* than $q$ when $p \le q$, and
-conditions are *compatible* when they have a common extension $r \le$ each of them.
+conditions are *compatible* when they have a common extension, as for partial orders.
 
 - $D \subseteq P$ is *dense* in $P$ if for every $p \in P$ there is $q \in D$ with $q \le p$.
 - $G \subseteq P$ is a *filter* on $P$ if $1_P \in G$; $q \in G$ and $q \le p$ imply $p \in G$; and
@@ -12,6 +12,10 @@ conditions are *compatible* when they have a common extension $r \le$ each of th
   $G \cap D \ne \emptyset$ for every $D \in M$ that is dense in $P$.
 
 Genericity refers only to the dense sets that are elements of $M$.
+
+## Depends on
+
+- [Compatible conditions](../proper-forcing-and-the-proper-forcing-axiom/is-compatible.md)
 
 ## Sources
 

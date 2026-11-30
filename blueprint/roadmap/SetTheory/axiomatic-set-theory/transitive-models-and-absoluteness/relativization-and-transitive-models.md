@@ -12,11 +12,7 @@ $\varphi \in \Phi$; when $\Phi$ is infinite, as for ZF, this is a schema of stat
 member of $\Phi$, not a single sentence.
 
 $W$ is *transitive* when every member of a member of $W$ is a member of $W$. A *transitive model* of
-a theory $T$ is a nonempty transitive $W$ with $W \models T$. When $W$ is a set, $\varphi^W$ agrees
-with the satisfaction relation of the structure $(W, \in)$ defined inside set theory from codes of
-formulas: for each formula $\varphi(x_1, \dots, x_n)$, ZF proves that for every set $X$ and all
-$x_1, \dots, x_n \in X$, $X \models \ulcorner\varphi\urcorner(x_1, \dots, x_n)$ if and only if
-$\varphi^X(x_1, \dots, x_n)$.
+a theory $T$ is a nonempty transitive $W$ with $W \models T$.
 
 ## Depends on
 
@@ -30,5 +26,4 @@ $\varphi^X(x_1, \dots, x_n)$.
   <http://www.math.uni-bonn.de/ag/logik/teaching/2013SS/models_of_set_theory_1/Skript.pdf>.
 - Alexandre Miquel, *An Introduction to Forcing*, graduate course notes, Facultad de Ingeniería,
   Universidad de la República, Montevideo, 2014, Chapter 1, Definition 1.32 (transitive model),
-  <https://www.fing.edu.uy/~amiquel/forcing/forcing-chap1.pdf>, and Chapter 2, Proposition 2.5
-  (internal truth versus relativization), <https://www.fing.edu.uy/~amiquel/forcing/forcing-chap2.pdf>.
+  <https://www.fing.edu.uy/~amiquel/forcing/forcing-chap1.pdf>.
