@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import MathlibExt.InformationTheory.MeasurePinsker
 import MathlibExt.Probability.ResidueSampling
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -41,14 +42,51 @@ private theorem modThreeTwoBits :
   simp only [sampleAtom]
   norm_num [Fin.sum_univ_succ, Fin.ext_iff, Fin.ofNat]
 
--- The event {0} witnesses a distance contribution of 1/6, which is below 3/4.
-example :
-    let s : Set (Fin 3) := {0}
-    |residues[4, 3].toMeasure.real s - (PMF.uniformFintype (Fin 3)).toMeasure.real s| = 1 / 6 := by
-  dsimp only
-  simp only [measureReal_def, PMF.toMeasure_apply_singleton _ _ (MeasurableSet.singleton _),
-    modThreeTwoBits.1, PMF.uniformFintype_apply, Fintype.card_fin, ENNReal.toReal_inv,
-    ENNReal.toReal_natCast]
+-- Only {0} has excess mass. Use the Hahn characterization to check the actual
+-- distance, not just one event's discrepancy (which would miss a scaling error).
+example : totalVariationDist residues[4, 3].toMeasure (PMF.uniformFintype (Fin 3)).toMeasure =
+    1 / 6 := by
+  classical
+  let p := residues[4, 3]
+  let u := PMF.uniformFintype (Fin 3)
+  let A : Set (Fin 3) := {0}
+  have hu (j : Fin 3) : (u j).toReal = 1 / 3 := by
+    norm_num [u, PMF.uniformFintype_apply, ENNReal.toReal_inv]
+  have hmono (q q' : PMF (Fin 3)) {s : Set (Fin 3)}
+      (h : ∀ j ∈ s, (q j).toReal ≤ (q' j).toReal) :
+      q.toMeasure.restrict s ≤ q'.toMeasure.restrict s := by
+    rw [Measure.le_iff]
+    intro t ht
+    rw [Measure.restrict_apply ht, Measure.restrict_apply ht, ← Set.coe_toFinset (t ∩ s),
+      PMF.toMeasure_apply_finset, PMF.toMeasure_apply_finset]
+    refine Finset.sum_le_sum fun j hj => ?_
+    exact (ENNReal.toReal_le_toReal (q.apply_ne_top _) (q'.apply_ne_top _)).mp
+      (h j (Set.mem_toFinset.mp hj).2)
+  have hHahn : IsHahnDecomposition u.toMeasure p.toMeasure A := by
+    refine ⟨MeasurableSet.singleton 0, hmono u p ?_, hmono p u ?_⟩
+    · intro j hj
+      obtain rfl := Set.mem_singleton_iff.mp hj
+      change (u 0).toReal ≤ (residues[4, 3] 0).toReal
+      rw [hu, modThreeTwoBits.1]
+      norm_num
+    · intro j hj
+      rw [hu]
+      fin_cases j
+      · exact (hj (Set.mem_singleton _)).elim
+      · change (residues[4, 3] 1).toReal ≤ _
+        rw [modThreeTwoBits.2.1]
+        norm_num
+      · change (residues[4, 3] 2).toReal ≤ _
+        rw [modThreeTwoBits.2.2]
+        norm_num
+  change totalVariationDist p.toMeasure u.toMeasure = _
+  rw [totalVariationDist_comm,
+    MathlibExt.InformationTheory.MeasurePinsker.totalVariationDist_eq_of_isHahnDecomposition hHahn]
+  change (p.toMeasure {0}).toReal - (u.toMeasure {0}).toReal = _
+  rw [PMF.toMeasure_apply_singleton _ _ (MeasurableSet.singleton _),
+    PMF.toMeasure_apply_singleton _ _ (MeasurableSet.singleton _)]
+  change (residues[4, 3] 0).toReal - (u 0).toReal = _
+  rw [modThreeTwoBits.1, hu]
   norm_num
 
 -- Too few bits: residue 2 is absent, and the floor lower bound is zero.
