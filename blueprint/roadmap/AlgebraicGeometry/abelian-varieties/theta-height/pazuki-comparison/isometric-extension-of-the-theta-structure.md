@@ -48,7 +48,11 @@ This node is still to be broken down. A good expansion states and links:
 - the isometric extension of $j$ and the existence of the isometries $\tilde i_x$ from the cubist
   structure, which Pazuki obtains by "the usual arguments";
 - the orthogonality of the images of the $\varphi_{x, \sigma}$, from the orthogonality of the
-  [theta functions with characteristics](../riemann-theta-functions.md) (David–Philippon,
+  theta functions with characteristics $\theta_{(m_1, m_2)}(\tau, z) = \sum_{n \in \mathbb{Z}^g}
+  \exp\bigl( i\pi \, {}^t(n + m_1) \, \tau \, (n + m_1) + 2 i \pi \, {}^t(n + m_1) (z + m_2) \bigr)$,
+  $m_1, m_2 \in \mathbb{R}^g$, which for $(m_1, m_2) = (0, 0)$ is the
+  [Riemann theta function](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/riemann-theta.md)
+  $\vartheta(z; \tau)$ (Pazuki, §2.1, p. 25; David–Philippon,
   *Minorations des hauteurs normalisées des sous-variétés de variétés abéliennes II*, Comment. Math.
   Helv. 77 (2002), 639–700, p. 656, as cited by Pazuki, p. 39).
 
@@ -66,8 +70,8 @@ This node is still to be broken down. A good expansion states and links:
 
 - [Existence of Moret-Bailly models](../moret-bailly-models/existence-of-moret-bailly-models.md), for
   a model over a field over which a good choice is defined
-- [Riemann theta functions with characteristics](../riemann-theta-functions.md), for the
-  orthogonality of the images
+- [Riemann Theta](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/riemann-theta.md),
+  for the theta functions with characteristics and the orthogonality of the images
 - [Eq one of finite to units quotient torsion](../../../../GroupTheory/abelian-groups/units-of-a-field-modulo-roots-of-unity/eq-one-of-finite-to-units-quotient-torsi.md),
   for the triviality of $x \mapsto [\lambda_x]$ from $A_{r^2}$ to $K^\times / \mu_\infty(K)$
 

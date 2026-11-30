@@ -21,8 +21,9 @@ $-\frac{1}{2} h_F(A) + \frac{1}{4} \log \rho(L) - \frac{g}{4} \log(2\pi^2)$. Her
 $h_F^{\mathrm{Del}}(A)$ is computed for a model of $A$ over a number field, which does not change
 it ([invariance under finite extension](../../stable-faltings-height/faltings-height-field-base-change.md)).
 
-Pazuki states in the same item that $\pi_* \overline{\mathcal{L}}$ is semi-stable; the comparison of
-the theta height and the Faltings height uses only the slope formula.
+Pazuki states in the same item that $\pi_* \overline{\mathcal{L}}$ is semi-stable; this page states
+only the slope formula of Theorem 3.4 (v), which is what the comparison of the theta height and the
+Faltings height uses.
 
 ## Expansion
 
@@ -47,6 +48,6 @@ fonction thêta de Riemann*, Compositio Math. 75 (1990), 203–217, as cited by 
 ## Sources
 
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
-  <https://doi.org/10.24033/bsmf.2623>: Theorem 3.4 (v), p. 34, with the proof reference on p. 34;
+  <https://doi.org/10.24033/bsmf.2623>: Theorem 3.4 (v), slope formula, p. 34, with the proof reference on p. 34;
   §2.2 and Definition 2.1, p. 26 (the stable Faltings height with Deligne's metric); §3.1, p. 32
   (the rank $\rho$ and the $L^2$ metric); the numbering agrees with arXiv:0907.1458v2.
