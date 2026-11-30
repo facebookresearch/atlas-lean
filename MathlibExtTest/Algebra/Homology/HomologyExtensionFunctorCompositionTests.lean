@@ -29,7 +29,7 @@ has middle coordinate 6 before and after these two comparisons.
 -/
 
 noncomputable section
-open CategoryTheory CategoryTheory.Limits
+open CategoryTheory CategoryTheory.Limits CategoryTheory.ShortComplex.ShortExact
 
 namespace HomologyExtensionFunctorCompositionTests
 
@@ -44,14 +44,17 @@ private def twice : ℤ →ₗ[ℤ] ℤ := LinearMap.mulLeft ℤ 2
 private def quotient : ℤ →ₗ[ℤ] ZMod 2 := (Int.castAddHom (ZMod 2)).toIntLinearMap
 
 private theorem quotient_twice : quotient.comp twice = 0 := by
-  ext x
+  apply LinearMap.ext
+  intro x
   change ((2 * x : ℤ) : ZMod 2) = 0
   rw [Int.cast_mul]
-  norm_num
+  change (2 : ZMod 2) * (x : ZMod 2) = 0
+  rw [show (2 : ZMod 2) = 0 by decide, zero_mul]
 
 private abbrev base : ShortComplex C := ShortComplex.moduleCatMk twice quotient quotient_twice
 private theorem base_exact : base.Exact := by
   rw [ShortComplex.moduleCat_exact_iff]
+  change Function.Exact twice quotient
   intro x hx
   change (x : ZMod 2) = 0 at hx
   obtain ⟨y, hy⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd x 2).1 hx
@@ -60,18 +63,24 @@ private theorem base_exact : base.Exact := by
 private theorem base_shortExact : base.ShortExact where
   exact := base_exact
   mono_f := (ModuleCat.mono_iff_injective _).2 (by
+    change Function.Injective (twice : ℤ → ℤ)
     intro x y h
     change (2 : ℤ) * x = 2 * y at h
     exact mul_left_cancel₀ (by decide : (2 : ℤ) ≠ 0) h)
-  epi_g := (ModuleCat.epi_iff_surjective _).2 (ZMod.intCast_surjective)
+  epi_g := (ModuleCat.epi_iff_surjective _).2 (by
+    change Function.Surjective (quotient : ℤ → ZMod 2)
+    exact ZMod.intCast_surjective)
 
 private theorem base_nonsplit : ¬ ∃ s : base.X₃ ⟶ base.X₂, s ≫ base.g = 𝟙 base.X₃ := by
   rintro ⟨s, hs⟩
-  have htwo := map_nsmul s.hom 2 (1 : ZMod 2)
+  let l : ZMod 2 →ₗ[ℤ] ℤ := s.hom
+  have htwo := map_nsmul l 2 (1 : ZMod 2)
   rw [show (2 : ℕ) • (1 : ZMod 2) = 0 by decide, map_zero, two_nsmul] at htwo
-  have hsone : s.hom (1 : ZMod 2) = 0 := by omega
+  have hsone : l (1 : ZMod 2) = 0 := by
+    have hz : (2 : ℤ) * l (1 : ZMod 2) = 0 := (two_mul _).trans htwo.symm
+    exact (mul_eq_zero.mp hz).resolve_left (by decide)
   have h := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom hs) (1 : ZMod 2)
-  change (s.hom (1 : ZMod 2) : ZMod 2) = 1 at h
+  change (l (1 : ZMod 2) : ZMod 2) = 1 at h
   rw [hsone, Int.cast_zero] at h
   exact zero_ne_one h
 
@@ -146,9 +155,14 @@ private theorem kernelClass_two : kernelClass + kernelClass = 0 := by
 
 private theorem extension_nonsplit : ¬ ∃ s : E.X₃ ⟶ E.X₂, s ≫ E.g = 𝟙 E.X₃ := by
   rintro ⟨s, hs⟩
-  have htwo := congrArg (fun x : E.X₃ => decodeMiddle.hom (s.hom x)) kernelClass_two
-  simp only [map_add, map_zero] at htwo
-  have hzero : decodeMiddle.hom (s.hom kernelClass) = 0 := by omega
+  have htwo : (decodeMiddle.hom (s.hom kernelClass) : ℤ) +
+      decodeMiddle.hom (s.hom kernelClass) = 0 := by
+    have h := congrArg (fun x : E.X₃ => decodeMiddle.hom (s.hom x)) kernelClass_two
+    simpa only [map_add, map_zero] using h
+  have hzero : decodeMiddle.hom (s.hom kernelClass) = (0 : ℤ) := by
+    have hz : (2 : ℤ) * decodeMiddle.hom (s.hom kernelClass) = 0 :=
+      (two_mul _).trans htwo
+    exact (mul_eq_zero.mp hz).resolve_left (by decide)
   have h := ConcreteCategory.congr_hom hs kernelClass
   change E.g.hom (s.hom kernelClass) = kernelClass at h
   have hv := congrArg decodeRight.hom h
@@ -182,7 +196,7 @@ private theorem left_transport :
     direct.hom.τ₁ ≫ finalLeft = (F ⋙ G).map decodeLeft := by
   change direct.hom.τ₁ ≫ (EG.f ≫ finalMiddle) = _
   rw [← Category.assoc, direct.hom.comm₁₂, Category.assoc, middle_transport,
-    ← Functor.map_comp]
+    ← CategoryTheory.Functor.map_comp]
 
 private theorem right_transport :
     direct.hom.τ₃ ≫ finalRight = (F ⋙ G).map decodeRight := by
@@ -190,7 +204,7 @@ private theorem right_transport :
   change (connectingKernelMapFunctorIso hS (F ⋙ G) 0 1 hij).hom ≫
     (kernel.ι (hG.δ 0 1 hij) ≫ (rightFG.hom ≫ (F ⋙ G).map residueIso.hom)) = _
   rw [← Category.assoc, connectingKernelMapFunctorIso_hom_ι]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc, ← Functor.map_comp]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc, ← CategoryTheory.Functor.map_comp]
 
 private theorem successive_eq_direct : successive = direct.hom :=
   homologyExtensionMapFunctorIso_comp hS F G (-1) 0 1 hki hij
@@ -225,8 +239,10 @@ private def φ : S ⟶ S := (3 : ℕ) • (𝟙 S)
 private abbrev η := homologyExtensionSequenceMap φ hS hS (-1) 0 1 hki hij
 private theorem η_middle : η.τ₂ = (3 : ℕ) • (𝟙 E.X₂) := by
   rw [homologyExtensionSequenceMap_τ₂]
-  change (HomologicalComplex.homologyFunctor C c 0).map ((3 : ℕ) • (𝟙 S.X₂)) = _
-  rw [Functor.map_nsmul, Functor.map_id]
+  change (HomologicalComplex.homologyFunctor C c 0).map ((3 : ℕ) • (𝟙 S.X₂)) =
+    (3 : ℕ) • (𝟙 ((HomologicalComplex.homologyFunctor C c 0).obj S.X₂))
+  rw [CategoryTheory.Functor.map_nsmul,
+    (HomologicalComplex.homologyFunctor C c 0).map_id S.X₂]
 
 private theorem triple_value : decodeMiddle.hom (η.τ₂.hom (E.f.hom quotientClass)) = 6 := by
   rw [η_middle]

@@ -159,7 +159,11 @@ def liftEquiv (hS : S.ShortExact) {A : C} (l₀ : A ⟶ S.X₂) :
         rw [ShortComplex.Exact.lift_f, add_sub_cancel_right]
       right_inv := fun l => by
         apply Subtype.ext
-        rw [ShortComplex.Exact.lift_f, sub_add_cancel] }
+        have hl : (l.val - l₀) ≫ S.g = 0 := by
+          rw [Preadditive.sub_comp, l.property, sub_self]
+        change hS.exact.lift (l.val - l₀) hl ≫ S.f + l₀ = l.val
+        exact (congrArg (fun f => f + l₀) (hS.exact.lift_f _ hl)).trans
+          (sub_add_cancel l.val l₀) }
 
 /-- The lift-fiber parameter a is realized by the literal map a≫S.f+l₀
 for a short exact sequence in abelian C and any chosen morphism l₀:A→S₂. -/
@@ -212,7 +216,11 @@ def extensionEquiv (hS : S.ShortExact) {A : C} (r₀ : S.X₂ ⟶ A) :
         rw [ShortComplex.Exact.g_desc, add_sub_cancel_right]
       right_inv := fun r => by
         apply Subtype.ext
-        rw [ShortComplex.Exact.g_desc, sub_add_cancel] }
+        have hr : S.f ≫ (r.val - r₀) = 0 := by
+          rw [Preadditive.comp_sub, r.property, sub_self]
+        change S.g ≫ hS.exact.desc (r.val - r₀) hr + r₀ = r.val
+        exact (congrArg (fun f => f + r₀) (hS.exact.g_desc _ hr)).trans
+          (sub_add_cancel r.val r₀) }
 
 /-- The extension-fiber parameter a is realized by the map S.g≫a+r₀
 for any short exact sequence in abelian C and chosen map r₀:S₂→A. -/

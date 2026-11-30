@@ -219,7 +219,7 @@ def homologyExtensionFunctorIso (F : C ⥤ D)
           (fun Q hQ => hQ.map_of_exact (F.mapHomologicalComplex c)) ⋙
         homologyExtensionFunctor (C := D) k i j hki hij :=
   NatIso.ofComponents
-    (fun Q => ObjectProperty.isoMk
+    (fun Q => ObjectProperty.isoMk (fun T : ShortComplex D => T.ShortExact)
       (homologyExtensionMapFunctorIso Q.property F k i j hki hij))
     (by
       intro Q R φ
