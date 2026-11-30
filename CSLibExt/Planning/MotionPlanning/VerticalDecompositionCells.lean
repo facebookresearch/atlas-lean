@@ -482,4 +482,156 @@ theorem edgeY_ne_of_mem_crossingEdges {W : Workspace} {x : ℝ}
     exact hv _ hmem hp0
   exact h₁₂ (eq_of_mem_segment_of_not_mem_allVertices he₁ he₂ hp₁ hp₂ hpv)
 
+/-- Critical abscissas of a workspace: the sorted distinct vertex
+x-coordinates. -/
+noncomputable def critX (W : Workspace) : List ℝ :=
+  open Classical in
+    (W.allVertices.map fun v => v 0).eraseDups.insertionSort (· ≤ ·)
+
+/-- Membership in `critX` unfolds to vertex abscissae. -/
+theorem mem_critX {W : Workspace} {x : ℝ} :
+    x ∈ critX W ↔ ∃ v ∈ W.allVertices, v 0 = x := by
+  simp only [critX, List.mem_insertionSort, List.mem_eraseDups, List.mem_map]
+
+/-- Critical abscissae are pairwise nondecreasing. -/
+theorem sorted_critX (W : Workspace) : List.Pairwise (· ≤ ·) (critX W) := by
+  unfold critX
+  exact List.pairwise_insertionSort _ _
+
+private theorem nodup_eraseDups {α : Type*} [BEq α] [LawfulBEq α]
+    (l : List α) : l.eraseDups.Nodup := by
+  suffices h : ∀ (n : ℕ) (m : List α), m.length ≤ n → m.eraseDups.Nodup from
+    h l.length l le_rfl
+  intro n
+  induction n with
+  | zero =>
+    intro m hm
+    have hempty : m = [] :=
+      List.length_eq_zero_iff.mp (Nat.eq_zero_of_le_zero hm)
+    subst hempty
+    rw [List.eraseDups_nil]
+    exact List.nodup_nil
+  | succ n ih =>
+    intro m hm
+    cases m with
+    | nil =>
+      rw [List.eraseDups_nil]
+      exact List.nodup_nil
+    | cons a as =>
+      rw [List.eraseDups_cons, List.nodup_cons]
+      have hlen : (List.filter (fun b => !(b == a)) as).length ≤ n := by
+        have h1 : (List.filter (fun b => !(b == a)) as).length ≤ as.length :=
+          List.length_filter_le _ _
+        have h2 : as.length ≤ n := by
+          have hlen_eq : (a :: as).length = as.length + 1 := rfl
+          omega
+        exact le_trans h1 h2
+      refine ⟨?_, ih _ hlen⟩
+      intro hmem
+      rw [List.mem_eraseDups, List.mem_filter] at hmem
+      obtain ⟨-, hp⟩ := hmem
+      change (!(a == a)) = true at hp
+      have hself : (a == a) = true := beq_iff_eq.mpr rfl
+      rw [hself] at hp
+      simp at hp
+
+/-- Critical abscissae have no duplicates. -/
+theorem nodup_critX (W : Workspace) : (critX W).Nodup := by
+  unfold critX
+  rw [List.Perm.nodup_iff (List.perm_insertionSort _ _)]
+  exact nodup_eraseDups _
+
+private theorem slab_lt_iff {a b : ℝ} {c : ℝ} {x₁ x₂ : ℝ}
+    (ha₁ : a < x₁) (hx₁b : x₁ < b) (ha₂ : a < x₂) (hx₂b : x₂ < b)
+    (hc : c ≤ a ∨ b ≤ c) :
+    (c < x₁ ↔ c < x₂) ∧ (x₁ < c ↔ x₂ < c) := by
+  rcases hc with hc | hc
+  · constructor
+    · exact iff_of_true (lt_of_le_of_lt hc ha₁) (lt_of_le_of_lt hc ha₂)
+    · exact iff_of_false (not_lt_of_ge (le_trans hc (le_of_lt ha₁)))
+        (not_lt_of_ge (le_trans hc (le_of_lt ha₂)))
+  · constructor
+    · exact iff_of_false (not_lt_of_ge (le_trans (le_of_lt hx₁b) hc))
+        (not_lt_of_ge (le_trans (le_of_lt hx₂b) hc))
+    · exact iff_of_true (lt_of_lt_of_le hx₁b hc) (lt_of_lt_of_le hx₂b hc)
+
+/-- No vertex abscissa lies strictly inside a slab. -/
+theorem vertex_x_ne_of_slab {W : Workspace} {a b x : ℝ}
+    (hax : a < x) (hxb : x < b)
+    (hslab : ∀ v ∈ W.allVertices, v 0 ≤ a ∨ b ≤ v 0)
+    {v : plane} (hv : v ∈ W.allVertices) : v 0 ≠ x := by
+  intro h
+  have hsl := hslab v hv
+  rw [h] at hsl
+  rcases hsl with hsl | hsl <;> linarith
+
+/-- Crossing edges are constant across a slab. -/
+theorem crossingEdges_eq_of_slab {W : Workspace} {a b x₁ x₂ : ℝ}
+    (ha₁ : a < x₁) (hx₁b : x₁ < b) (ha₂ : a < x₂) (hx₂b : x₂ < b)
+    (hslab : ∀ v ∈ W.allVertices, v 0 ≤ a ∨ b ≤ v 0) :
+    crossingEdges W x₁ = crossingEdges W x₂ := by
+  simp only [crossingEdges]
+  apply List.filter_congr
+  intro e he
+  have hverts := mem_allVertices_of_mem_edges he
+  have hiff1 := slab_lt_iff ha₁ hx₁b ha₂ hx₂b (hslab e.1 hverts.1)
+  have hiff2 := slab_lt_iff ha₁ hx₁b ha₂ hx₂b (hslab e.2 hverts.2)
+  have hiff : ((e.1 0 < x₁ ∧ x₁ < e.2 0) ∨ (e.2 0 < x₁ ∧ x₁ < e.1 0)) ↔
+      ((e.1 0 < x₂ ∧ x₂ < e.2 0) ∨ (e.2 0 < x₂ ∧ x₂ < e.1 0)) := by
+    rw [hiff1.1, hiff2.2, hiff2.1, hiff1.2]
+  by_cases h : ((e.1 0 < x₁ ∧ x₁ < e.2 0) ∨ (e.2 0 < x₁ ∧ x₁ < e.1 0))
+  · simp only [decide_eq_true h, decide_eq_true (hiff.mp h)]
+  · simp only [decide_eq_false h, decide_eq_false (fun hh => h (hiff.mpr hh))]
+
+/-- Edge order is constant across a slab. -/
+theorem edgeY_lt_of_slab {W : Workspace} {a b x₁ x₂ : ℝ}
+    (ha₁ : a < x₁) (hx₁b : x₁ < b) (ha₂ : a < x₂) (hx₂b : x₂ < b)
+    (hslab : ∀ v ∈ W.allVertices, v 0 ≤ a ∨ b ≤ v 0)
+    {e₁ e₂ : plane × plane} (h₁ : e₁ ∈ crossingEdges W x₁)
+    (h₂ : e₂ ∈ crossingEdges W x₁) (h₁₂ : e₁ ≠ e₂)
+    (hlt : edgeY e₁ x₁ < edgeY e₂ x₁) : edgeY e₁ x₂ < edgeY e₂ x₂ := by
+  have hcont : Continuous fun t : ℝ => edgeY e₂ t - edgeY e₁ t := by
+    have h2 : Continuous ⇑(affineEdge e₂) :=
+      AffineMap.continuous_of_finiteDimensional _
+    have h1 : Continuous ⇑(affineEdge e₁) :=
+      AffineMap.continuous_of_finiteDimensional _
+    have hc : Continuous fun t : ℝ => affineEdge e₂ t - affineEdge e₁ t :=
+      h2.sub h1
+    simpa only [affineEdge_apply] using hc
+  have hne : ∀ t : ℝ, a < t → t < b → edgeY e₁ t ≠ edgeY e₂ t := by
+    intro t hat htb
+    have heq : crossingEdges W x₁ = crossingEdges W t :=
+      crossingEdges_eq_of_slab ha₁ hx₁b hat htb hslab
+    have h₁t : e₁ ∈ crossingEdges W t := by
+      rw [← heq]
+      exact h₁
+    have h₂t : e₂ ∈ crossingEdges W t := by
+      rw [← heq]
+      exact h₂
+    have hv : ∀ v ∈ W.allVertices, v 0 ≠ t :=
+      fun v hvmem => vertex_x_ne_of_slab hat htb hslab hvmem
+    exact edgeY_ne_of_mem_crossingEdges hv h₁t h₂t h₁₂
+  have hpos : 0 < edgeY e₂ x₁ - edgeY e₁ x₁ := sub_pos.mpr hlt
+  by_contra hcon
+  have hle : edgeY e₂ x₂ ≤ edgeY e₁ x₂ := le_of_not_gt hcon
+  have hnonpos : edgeY e₂ x₂ - edgeY e₁ x₂ ≤ 0 := sub_nonpos.mpr hle
+  have hne₂ : edgeY e₂ x₂ - edgeY e₁ x₂ ≠ 0 :=
+    sub_ne_zero.mpr (Ne.symm (hne x₂ ha₂ hx₂b))
+  have hneg : edgeY e₂ x₂ - edgeY e₁ x₂ < 0 :=
+    lt_of_le_of_ne hnonpos hne₂
+  have hmem0 : (0 : ℝ) ∈ Set.Icc (edgeY e₂ x₂ - edgeY e₁ x₂)
+      (edgeY e₂ x₁ - edgeY e₁ x₁) :=
+    ⟨le_of_lt hneg, le_of_lt hpos⟩
+  rcases le_total x₁ x₂ with hle | hle
+  · obtain ⟨t, htIcc, hteq⟩ :=
+      intermediate_value_Icc' hle hcont.continuousOn hmem0
+    have hat : a < t := lt_of_lt_of_le ha₁ htIcc.1
+    have htb : t < b := lt_of_le_of_lt htIcc.2 hx₂b
+    exact hne t hat htb (sub_eq_zero.mp hteq).symm
+  · obtain ⟨t, htIcc, hteq⟩ :=
+      intermediate_value_Icc hle hcont.continuousOn hmem0
+    have hat : a < t := lt_of_lt_of_le ha₂ htIcc.1
+    have htb : t < b := lt_of_le_of_lt htIcc.2 hx₁b
+    exact hne t hat htb (sub_eq_zero.mp hteq).symm
+
 end Cslib.Planning.MotionPlanning.VerticalDecomposition
