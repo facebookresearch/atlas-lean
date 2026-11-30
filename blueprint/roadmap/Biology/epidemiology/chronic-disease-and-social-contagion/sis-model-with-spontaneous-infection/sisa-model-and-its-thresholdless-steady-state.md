@@ -18,15 +18,15 @@ In particular the prevalence is positive for every $\beta$: unlike the SIS model
 
 ## Depends on
 
-- [Solution of the SIS system](../../sis-epidemic-model/is-solution.md)
-- [Basic reproduction number of the SIS model](../../sis-epidemic-model/r0-eq.md)
-- [Threshold theorem for the SIS model](../../sis-epidemic-model/deriv-infected-pos-iff.md)
+- [Solution of the SIS system](../../sir-seir-and-sis-models/sis-epidemic-model/is-solution.md)
+- [Basic reproduction number of the SIS model](../../sir-seir-and-sis-models/sis-epidemic-model/r0-eq.md)
+- [Threshold theorem for the SIS model](../../sir-seir-and-sis-models/sis-epidemic-model/deriv-infected-pos-iff.md)
 
 ## Proof depends on
 
 - [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
-- [Endemic limit of every SIS solution](../../sis-epidemic-model/tendsto-infected-endemic.md)
-- [Extinction for every SIS solution](../../sis-epidemic-model/tendsto-infected-zero.md)
+- [Endemic limit of every SIS solution](../../sir-seir-and-sis-models/sis-epidemic-model/tendsto-infected-endemic.md)
+- [Extinction for every SIS solution](../../sir-seir-and-sis-models/sis-epidemic-model/tendsto-infected-zero.md)
 
 ## Proof sketch
 
