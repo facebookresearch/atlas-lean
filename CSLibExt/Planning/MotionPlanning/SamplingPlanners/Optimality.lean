@@ -1532,9 +1532,8 @@ free-set law read through the raw prefix of size `N`. The planner output may dep
 the cost being optimized, as in the source (parent selection and rewiring compare
 costs); a cost-independent planner ignores that argument. For every source problem,
 every KF cost and every robustly optimal path (selected root-BV, endpoint-fixed
-reading), the graph-walk cost into the goal satisfies the almost-everywhere
-limsup kernel with the
-optimum's cost. The graph cost uses the goal-vertex view, terminal set `P.goal`: a selected
+reading), the graph-walk cost into the goal satisfies the almost-everywhere limsup kernel
+with the optimum's cost. The graph cost uses the goal-vertex view, terminal set `P.goal`: a selected
 view, stronger than the closure view `closure P.goal` of KF's feasible paths. The closure view
 is at most it (`graphBestCost_anti`), so with the geometric lower bound
 (`RegionProblem.IsRobustlyOptimal.cost_le_graphBestCost`, whose edge premise the
