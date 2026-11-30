@@ -593,7 +593,7 @@ spanned by subsets of $P$.
 
 Source: J. D. Farley, A question of Björner from 1981:
 infinite geometric lattices of finite rank have matchings, Australasian Journal of Combinatorics
-82 (2022) 228-235, arXiv:2004.11972, https://arxiv.org/abs/2004.11972. Moved from
+82(3) (2022) 228–236, arXiv:2004.11972, https://arxiv.org/abs/2004.11972. Moved from
 `OpenConjectures/Geometry/InfiniteTransversalsSpannedHyperplanes`.
 -/
 public theorem OWR1183Question_holds : ITSP.OWR1183Question :=
