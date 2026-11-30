@@ -1,6 +1,6 @@
 # Galois compatibility of the duality between ℓ-adic H¹ and the Tate module
 
-Let $A$ be an [abelian variety](../../../not-yet-classified/abelian-schemes/abelian-scheme.md) over a field $k$, $K$ a separable closure of
+Let $A$ be an [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over a field $k$, $K$ a separable closure of
 $k$, $\ell$ a prime different from the characteristic of $k$, $A_K = A \times_k \operatorname{Spec} K$,
 and let
 
