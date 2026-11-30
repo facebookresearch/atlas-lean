@@ -28,9 +28,9 @@ Boundary convention (inclusive last-valid-offset): with relocation `l`,
 bound `b`, and memory size `q`, a relative address `a` succeeds exactly when
 `a ≤ b` and `a + l < q` (cell `E[a + l]`); it memory-traps when `a > b` or the
 physical bound fails. So `a = b` is allowed when physically valid, `a = b + 1`
-traps, and `a + l = q` traps. Full memory is `(l, b) = (0, q - 1)`. In this file `MemTrap` is
-nevertheless an abstract predicate, tied to the address rule only through the `TrapCellDiscipline`
-hypothesis where stated.
+traps, and `a + l = q` traps. Full memory is `(l, b) = (0, q - 1)`. `AddressOk` defines the address
+check used by `VisibleMem`. The instruction-level predicate `MemTrap` is supplied separately: the
+model does not equate it with failure of a particular address check.
 -/
 
 @[expose] public section
