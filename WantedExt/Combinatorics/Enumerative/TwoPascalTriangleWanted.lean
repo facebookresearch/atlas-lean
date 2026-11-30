@@ -19,6 +19,7 @@ public import MathlibExt.Combinatorics.Enumerative.GouldTrinomialIdentities
 public import MathlibExt.Combinatorics.Enumerative.RiordanArraySum
 public import MathlibExt.Combinatorics.Enumerative.SprugnoliBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.TrinomialAlternatingColumn
+public import MathlibExt.Combinatorics.Enumerative.TrinomialAlternatingSquare
 public import MathlibExt.Combinatorics.Enumerative.TrinomialBinomialTransform
 public import MathlibExt.Combinatorics.Enumerative.TrinomialConvolution
 public import MathlibExt.Combinatorics.Enumerative.TrinomialDiagonalTribonacci
@@ -132,16 +133,6 @@ public theorem_wanted sum_trinomialCoefficient_arith_prog_alternating (n x b : �
       1 / b * ∑ j ∈ Finset.Icc 1 b,
         Real.cos (Real.pi * ((n : ℝ) - x) * (1 + 2 * j) / b) *
           (1 + 2 * Real.cos (Real.pi * (2 * j + 1) / b)) ^ n
-
-/-- **Alternating sum of squared trinomial coefficients.** Write $\binom{n}{k}_2$ for the
-trinomial coefficient, the coefficient of $x^k$ in $(1+x+x^2)^n$. For every natural number $n$,
-$\sum_{k=0}^{2n} (-1)^k \binom{n}{k}_2^2 = \binom{n}{n}_2$.
-
-Source: Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*, Journal of
-Integer Sequences 28 (2025), Article 25.3.5, Theorem 24 (`jis-2025-25.3.5-thm-24`). -/
-public theorem_wanted sum_trinomialCoefficient_sq_alternating (n : ℕ) :
-    ∑ k ∈ Finset.range (2 * n + 1), (trinomialCoefficient n k : ℤ) ^ 2 * (-1) ^ k =
-      (trinomialCoefficient n n : ℤ)
 
 /-- **Sums of squares and products of trinomial coefficients with even index.** Write
 $\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $t^k$ in $(1+t+t^2)^n$. For
