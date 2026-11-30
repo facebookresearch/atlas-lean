@@ -402,5 +402,23 @@ theorem bandCandidate_far [MeasurableSpace Ω] [Finite Y] {d : X → X → ℝ} 
   exact bandingProb_monotoneOn b r ⟨ENNReal.toReal_nonneg, hs1⟩
     ⟨ENNReal.toReal_nonneg.trans hle, hp₂⟩ hle
 
+/-- **Banded MinHash.** On a finite linearly ordered universe `U`, draw one permutation for each
+band `i : Fin b` and row `j : Fin r`, independently and uniformly, and hash a set by the minimum
+of its permuted image, in `WithTop U`. Two sets `A` and `B` with nonempty union become a
+candidate pair with probability `1 - (1 - J ^ r) ^ b`, where `J = |A ∩ B| / |A ∪ B|` is their
+Jaccard similarity. The permutations carry the discrete measurable structure. -/
+theorem toReal_measure_bandCandidate_minHash {U : Type*} [Finite U] [LinearOrder U] (b r : ℕ)
+    (A B : Finset U) (hAB : (A ∪ B).Nonempty) :
+    letI : MeasurableSpace (Equiv.Perm U) := ⊤
+    (Measure.pi (fun _ : Fin b × Fin r => uniformOn (Set.univ : Set (Equiv.Perm U)))
+        (bandCandidate minHash b r A B)).toReal =
+      bandingProb b r (((A ∩ B).card : ℝ) / (A ∪ B).card) := by
+  let _ : MeasurableSpace (Equiv.Perm U) := ⊤
+  let _ : MeasurableSingletonClass (Equiv.Perm U) :=
+    ⟨fun _ => MeasurableSpace.measurableSet_top⟩
+  rw [toReal_measure_bandCandidate _ MeasurableSpace.measurableSet_top b r,
+    uniformOn_minHash_collision A B hAB]
+  simp only [ENNReal.toReal_div, ENNReal.toReal_natCast]
+
 
 end Cslib.Algorithms.Lean.LocalitySensitiveHashing
