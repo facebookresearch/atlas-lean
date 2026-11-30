@@ -44,6 +44,7 @@ formalized). -/
 def HasPropertyP (A : Set ℕ) : Prop :=
   ∀ n ≥ 1, {a ∈ A | Squarefree (n + a)}.Finite
 
+
 /-- Property-P sequences have density zero (established). -/
 def densityZeroOfP : Prop :=
   ∀ (A : ℕ → ℕ) (_ : StrictMono A) (_ : HasPropertyP (Set.range A)),
@@ -55,6 +56,7 @@ def arbitrarilySlowP : Prop :=
     ∃ A : ℕ → ℕ, StrictMono A ∧
     HasPropertyP (Set.range A) ∧
     ∀ j : ℕ, (A j : ℝ) / j ≤ f j
+
 
 /-- Property-Q sequences exist with density exactly `6 / π ^ 2`
 (established). -/
@@ -95,6 +97,7 @@ by the squarefree properties of its translates, arXiv:2512.01087 (2025),
 https://arxiv.org/abs/2512.01087. Moved from `OpenConjectures/NumberTheory/ErdosProblem1102`.
 -/
 public theorem_wanted arbitrarilySlowP_holds : arbitrarilySlowP
+
 
 /--
 Resolved true: All four formalized targets are proved by van Doorn and Tao (arXiv:2512.01087,
