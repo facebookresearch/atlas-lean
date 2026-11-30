@@ -1,4 +1,4 @@
-# Chemical paths by string interpolation
+# Filtered substitution paths by string interpolation
 
 Two molecules written as robust strings are joined by replacing, one at a time, the tokens where their padded strings differ. Every intermediate string decodes to an admissible graph, so the construction needs no learned latent space, but some intermediates decode to nothing.
 
