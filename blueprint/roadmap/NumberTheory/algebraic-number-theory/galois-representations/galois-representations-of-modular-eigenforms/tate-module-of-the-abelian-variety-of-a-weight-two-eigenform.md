@@ -54,7 +54,7 @@ part (iii) gives $\dim A_f = [K_f : \mathbb{Q}]$. Diamond and Im introduce this 
 - [Congruence subgroup $\Gamma_1(N)$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
 - [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n.md), for the eigenform condition
 - [Quotient of an abelian variety by an abelian subvariety](../../../../AlgebraicGeometry/abelian-varieties/quotient-by-an-abelian-subvariety.md), for $A_f$
-- [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md), for abelian varieties over $\mathbb{Q}$
+- [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties over $\mathbb{Q}$
 - [Rational Tate modules](../tate-modules/rational-tate-module.md), for $V_\ell(A_f)$ and $V_\ell(J_{\mathbb{Q}})$
 - [Comparison of X₁(N) and its Hecke operators with the analytic modular curve](comparison-of-x1-n-with-the-analytic-modular-curve.md), for the comparison of $J_{\mathbb{C}}$ and its Hecke operators with the Jacobian of $\mathfrak{H}^*/\Gamma_1(N)$ and Shimura's $\xi_n$
 - [Homomorphism of the Hecke algebra onto the field of an eigenform](../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/homomorphism-of-the-hecke-algebra-onto-the-coefficient-field.md), for the identification of $(\mathbb{T}_1(N)/\mathfrak{p}_f) \otimes \mathbb{Q}$ with $K_f$

@@ -41,7 +41,7 @@ for all primes $p$ and the $\langle n \rangle_*$. It is a finite flat $\mathbb{Z
 - [The modular curve X₁(N) over Z[1/N]](modular-curve-x1-n-over-z-1-over-n.md)
 - [Jacobian of a smooth proper curve](../../../../AlgebraicGeometry/algebraic-curves/jacobians-of-curves/jacobian.md), for $J_{\mathbb{Q}}$
 - [Representability of relative Picard functors](../../../../AlgebraicGeometry/abelian-varieties/representability-of-picard-functors.md), for $\operatorname{Pic}^0_{X_1(N)/\mathbb{Z}[1/N]}$
-- [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md)
+- [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md)
 - [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for the Néron mapping property that extends $(T_p)_*$ over $\mathbb{Z}[1/N]$
 
 ## Proof depends on
