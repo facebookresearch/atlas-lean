@@ -1870,6 +1870,221 @@ theorem test_max_frontier_lt_gpHole :
   obtain ⟨z, hzmem, hlt, hmax, hbetween⟩ := exists_max_frontier_lt hx hy
   exact ⟨z, hzmem, hlt, hmax, hbetween⟩
 
+/-- `1 / 3` is a frontier height of the slice at `x = 1` on the slant triangle. -/
+theorem test_mem_frontier_slice_of_notMem_slant :
+    (1 / 3 : ℝ) ∈ frontier (slice slantTriWorkspace 1) := by
+  refine mem_frontier_slice_of_notMem test_slice_slant_not_mem ?_
+  intro ε hε
+  have hhalf : (0 : ℝ) < ε / 2 := by linarith
+  have htwelfth : (0 : ℝ) < 1 / 12 := by norm_num
+  have hminpos : 0 < min (ε / 2) (1 / 12) := lt_min_iff.mpr ⟨hhalf, htwelfth⟩
+  have hminle : min (ε / 2) (1 / 12) ≤ 1 / 12 := min_le_right _ _
+  have hhalfε : ε / 2 < ε := by linarith
+  have hminlt : min (ε / 2) (1 / 12) < ε :=
+    lt_of_le_of_lt (min_le_left _ _) hhalfε
+  refine ⟨1 / 3 + min (ε / 2) (1 / 12), ?_, ?_⟩
+  · have hfree : slantTriWorkspace.freeSpace = interior slantTriRegion := by
+      simp only [Workspace.freeSpace, slantTriWorkspace, slantTriPoly,
+        holeUnion_nil, Set.sdiff_empty]
+    rw [mem_slice, hfree, frontier_interior_eq]
+    simp only [slantTriInterior, Set.mem_ofPred_eq, Fin.isValue,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    refine ⟨?_, ?_, ?_⟩
+    · linarith [hminpos]
+    · linarith [hminpos]
+    · linarith [hminpos, hminle]
+  · have hsub : 1 / 3 + min (ε / 2) (1 / 12) - 1 / 3 = min (ε / 2) (1 / 12) := by
+      ring
+    rw [hsub, abs_of_pos hminpos]
+    exact hminlt
+
+/-- Frontier height `9 / 4` at `x = 3` comes from the straddling long edge. -/
+theorem test_straddle_of_mem_frontier_slant :
+    ∃ e ∈ edges slantTriWorkspace, edgeY e 3 = 9 / 4 ∧
+      (e.1 0 < 3 ∧ 3 < e.2 0 ∨ e.2 0 < 3 ∧ 3 < e.1 0) ∧ e = (slC, slA) := by
+  have hedges : edges slantTriWorkspace =
+      [(slA, slB), (slB, slC), (slC, slA)] := by
+    simp [edges, slantTriWorkspace, slantTriPoly, slantTriVerts, cyclicEdges,
+      cyclicEdgesAux]
+  have hx3 : ∀ e ∈ edges slantTriWorkspace,
+      e.1 0 ≠ (3 : ℝ) ∨ e.2 0 ≠ (3 : ℝ) := by
+    intro e he
+    rw [hedges] at he
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at he
+    rcases he with rfl | rfl | rfl
+    · exact Or.inl (by show slA 0 ≠ (3 : ℝ); norm_num [slA_x])
+    · exact Or.inr (by show slC 0 ≠ (3 : ℝ); norm_num [slC_x])
+    · exact Or.inl (by show slC 0 ≠ (3 : ℝ); norm_num [slC_x])
+  have hmem2 : (2 : ℝ) ∈ slice slantTriWorkspace 3 := by
+    have hfree : slantTriWorkspace.freeSpace = interior slantTriRegion := by
+      simp only [Workspace.freeSpace, slantTriWorkspace, slantTriPoly,
+        holeUnion_nil, Set.sdiff_empty]
+    rw [mem_slice, hfree, frontier_interior_eq]
+    simp only [slantTriInterior, Set.mem_ofPred_eq]
+    norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one]
+  obtain ⟨z, hzmem, hgt, hmin, hbetween⟩ := exists_min_frontier_gt hx3 hmem2
+  have hsub := frontier_slice_subset (W := slantTriWorkspace) (x := (3 : ℝ)) hx3
+  obtain ⟨e, he, hY, -⟩ := hsub hzmem
+  rw [hedges] at he
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at he
+  have eAB : edgeY (slA, slB) 3 = 1 := by
+    rw [edgeY_eq]
+    norm_num [slA_x, slB_x, slA_y, slB_y]
+  have eBC : edgeY (slB, slC) 3 = 1 := by
+    rw [edgeY_eq]
+    norm_num [slB_x, slC_x, slB_y, slC_y]
+  have eCA : edgeY (slC, slA) 3 = 9 / 4 := by
+    rw [edgeY_eq]
+    norm_num [slA_x, slC_x, slA_y, slC_y]
+  have hid : z = 9 / 4 := by
+    rcases he with rfl | rfl | rfl
+    · linarith
+    · linarith
+    · linarith
+  have hvB : slB ∈ slantTriWorkspace.allVertices := by
+    rw [allVertices_slantTri]
+    simp
+  have hzne : z ≠ slB 1 := by
+    rw [hid, slB_y]
+    norm_num
+  obtain ⟨e', he', hY', hstr⟩ :=
+    exists_straddle_of_mem_frontier slant_gp hx3 hzmem hvB slB_x hzne
+  rw [hedges] at he'
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at he'
+  have heCA : (slC, slA) ∈ edges slantTriWorkspace := by
+    rw [hedges]
+    simp
+  rcases he' with rfl | rfl | rfl
+  · rw [eAB, hid] at hY'
+    norm_num at hY'
+  · rw [eBC, hid] at hY'
+    norm_num at hY'
+  · exact ⟨(slC, slA), heCA, eCA, hstr, rfl⟩
+
+/-- Rightward sample on the slant triangle preserving edge signs at `1 / 2`. -/
+theorem test_sample_right_slant :
+    ∃ x₁ : ℝ, 1 < x₁ ∧ x₁ < 3 ∧ (!₂[x₁, 1 / 2] : plane) ∈
+      slantTriWorkspace.freeSpace ∧ edgeY (slA, slB) x₁ < 1 / 2 ∧
+      1 / 2 < edgeY (slC, slA) x₁ := by
+  have hedges : edges slantTriWorkspace =
+      [(slA, slB), (slB, slC), (slC, slA)] := by
+    simp [edges, slantTriWorkspace, slantTriPoly, slantTriVerts, cyclicEdges,
+      cyclicEdgesAux]
+  have hp : ((!₂[1, 1 / 2] : plane)) ∈ slantTriWorkspace.freeSpace :=
+    mem_slice.mp test_slice_slant_mem
+  have hp0 : ((!₂[1, 1 / 2] : plane)) 0 = (1 : ℝ) := rfl
+  have hp1 : ((!₂[1, 1 / 2] : plane)) 1 = (1 / 2 : ℝ) := rfl
+  have hR : ((!₂[1, 1 / 2] : plane)) 0 < (3 : ℝ) := by
+    rw [hp0]
+    norm_num
+  obtain ⟨x₁, hlo, hhi, hfree, hbelow, habove⟩ :=
+    exists_sample_right hp (eR := (3 : ℝ)) hR
+  rw [hp0] at hlo hbelow habove
+  rw [hp1] at hfree hbelow habove
+  have heAB : (slA, slB) ∈ edges slantTriWorkspace := by
+    rw [hedges]
+    simp
+  have heCA : (slC, slA) ∈ edges slantTriWorkspace := by
+    rw [hedges]
+    simp
+  have e1 : edgeY (slA, slB) 1 = 1 / 3 := by
+    rw [edgeY_eq]
+    norm_num [slA_x, slB_x, slA_y, slB_y]
+  have e2 : edgeY (slC, slA) 1 = 3 / 4 := by
+    rw [edgeY_eq]
+    norm_num [slA_x, slC_x, slA_y, slC_y]
+  have hAB : edgeY (slA, slB) x₁ < 1 / 2 :=
+    hbelow (slA, slB) heAB (by rw [e1]; norm_num)
+  have hCA : (1 / 2 : ℝ) < edgeY (slC, slA) x₁ :=
+    habove (slC, slA) heCA (by rw [e2]; norm_num)
+  exact ⟨x₁, hlo, hhi, hfree, hAB, hCA⟩
+
+/-- Leftward sample on the slant triangle preserving edge signs at `1 / 2`. -/
+theorem test_sample_left_slant :
+    ∃ x₀ : ℝ, 0 < x₀ ∧ x₀ < 1 ∧ (!₂[x₀, 1 / 2] : plane) ∈
+      slantTriWorkspace.freeSpace ∧ edgeY (slA, slB) x₀ < 1 / 2 ∧
+      1 / 2 < edgeY (slC, slA) x₀ := by
+  have hedges : edges slantTriWorkspace =
+      [(slA, slB), (slB, slC), (slC, slA)] := by
+    simp [edges, slantTriWorkspace, slantTriPoly, slantTriVerts, cyclicEdges,
+      cyclicEdgesAux]
+  have hp : ((!₂[1, 1 / 2] : plane)) ∈ slantTriWorkspace.freeSpace :=
+    mem_slice.mp test_slice_slant_mem
+  have hp0 : ((!₂[1, 1 / 2] : plane)) 0 = (1 : ℝ) := rfl
+  have hp1 : ((!₂[1, 1 / 2] : plane)) 1 = (1 / 2 : ℝ) := rfl
+  have hL : (0 : ℝ) < ((!₂[1, 1 / 2] : plane)) 0 := by
+    rw [hp0]
+    norm_num
+  obtain ⟨x₀, hlo, hhi, hfree, hbelow, habove⟩ :=
+    exists_sample_left hp (d := (0 : ℝ)) hL
+  rw [hp0] at hhi hbelow habove
+  rw [hp1] at hfree hbelow habove
+  have heAB : (slA, slB) ∈ edges slantTriWorkspace := by
+    rw [hedges]
+    simp
+  have heCA : (slC, slA) ∈ edges slantTriWorkspace := by
+    rw [hedges]
+    simp
+  have e1 : edgeY (slA, slB) 1 = 1 / 3 := by
+    rw [edgeY_eq]
+    norm_num [slA_x, slB_x, slA_y, slB_y]
+  have e2 : edgeY (slC, slA) 1 = 3 / 4 := by
+    rw [edgeY_eq]
+    norm_num [slA_x, slC_x, slA_y, slC_y]
+  have hAB : edgeY (slA, slB) x₀ < 1 / 2 :=
+    hbelow (slA, slB) heAB (by rw [e1]; norm_num)
+  have hCA : (1 / 2 : ℝ) < edgeY (slC, slA) x₀ :=
+    habove (slC, slA) heCA (by rw [e2]; norm_num)
+  exact ⟨x₀, hlo, hhi, hfree, hAB, hCA⟩
+
+/-- The long slant edge crosses at `7 / 2` by the right straddle helper. -/
+theorem test_crossing_of_straddle_right_slant :
+    (slC, slA) ∈ crossingEdges slantTriWorkspace (7 / 2) := by
+  have hedges : edges slantTriWorkspace =
+      [(slA, slB), (slB, slC), (slC, slA)] := by
+    simp [edges, slantTriWorkspace, slantTriPoly, slantTriVerts, cyclicEdges,
+      cyclicEdgesAux]
+  have heCA : (slC, slA) ∈ edges slantTriWorkspace := by
+    rw [hedges]
+    simp
+  have hc : (3 : ℝ) < 7 / 2 := by norm_num
+  have hxR : (7 / 2 : ℝ) < 4 := by norm_num
+  have hstr : (slC 0 < (3 : ℝ) ∧ (3 : ℝ) < slA 0) ∨ slA 0 < 3 ∧ 3 < slC 0 :=
+    Or.inr ⟨by norm_num [slA_x], by norm_num [slC_x]⟩
+  exact mem_crossingEdges_of_straddle_right test_isSlab_slant_right hc hxR heCA
+    hstr
+
+/-- The long slant edge crosses at `1` by the left straddle helper. -/
+theorem test_crossing_of_straddle_left_slant :
+    (slC, slA) ∈ crossingEdges slantTriWorkspace 1 := by
+  have hedges : edges slantTriWorkspace =
+      [(slA, slB), (slB, slC), (slC, slA)] := by
+    simp [edges, slantTriWorkspace, slantTriPoly, slantTriVerts, cyclicEdges,
+      cyclicEdgesAux]
+  have heCA : (slC, slA) ∈ edges slantTriWorkspace := by
+    rw [hedges]
+    simp
+  have hd : (0 : ℝ) < 1 := by norm_num
+  have hxc : (1 : ℝ) < 3 := by norm_num
+  have hstr : (slC 0 < (3 : ℝ) ∧ (3 : ℝ) < slA 0) ∨ slA 0 < 3 ∧ 3 < slC 0 :=
+    Or.inr ⟨by norm_num [slA_x], by norm_num [slC_x]⟩
+  exact mem_crossingEdges_of_straddle_left test_isSlab_slant_left hd hxc heCA
+    hstr
+
+/-- Closed-range bound at `0` for the long slant edge crossing at `1`. -/
+theorem test_closed_range_slant :
+    (slC, slA).1 0 ≤ (0 : ℝ) ∧ (0 : ℝ) ≤ (slC, slA).2 0 ∨
+      (slC, slA).2 0 ≤ (0 : ℝ) ∧ (0 : ℝ) ≤ (slC, slA).1 0 := by
+  have hcross : (slC, slA) ∈ crossingEdges slantTriWorkspace 1 := by
+    rw [test_crossingEdges_slant]
+    simp
+  have hax : (0 : ℝ) < 1 := by norm_num
+  have hxb : (1 : ℝ) < 3 := by norm_num
+  have hc : (0 : ℝ) = 0 ∨ (0 : ℝ) = 3 := Or.inl rfl
+  exact closed_range_of_mem_crossingEdges test_isSlab_slant_left hax hxb hc
+    hcross
+
 #print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY
 #print axioms frontier_slice_subset
@@ -1917,5 +2132,12 @@ theorem test_max_frontier_lt_gpHole :
 #print axioms mem_faceTrapList_carrier_of_notMem_critX
 #print axioms exists_max_frontier_lt
 #print axioms exists_min_frontier_gt
+#print axioms mem_frontier_slice_of_notMem
+#print axioms exists_straddle_of_mem_frontier
+#print axioms exists_sample_right
+#print axioms exists_sample_left
+#print axioms mem_crossingEdges_of_straddle_right
+#print axioms mem_crossingEdges_of_straddle_left
+#print axioms closed_range_of_mem_crossingEdges
 
 end Cslib.Planning.MotionPlanning.VerticalDecompositionCellsTests
