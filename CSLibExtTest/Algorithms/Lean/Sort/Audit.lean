@@ -12,37 +12,75 @@ import CSLibExt.Algorithms.Lean.Sort.Audit
 
 /-!
 # Sorting and selection audit checks
+
+The audit module states no declarations of its own. These checks import only the audit module
+and pin the statements its documentation cites, with the hypotheses and constants it gives, so
+the summary stops building if one of them changes.
 -/
 
-open Cslib.Algorithms.Lean.TimeM
+namespace Cslib.Algorithms.Lean.TimeM
 
-#check Cslib.Algorithms.Lean.TimeM.mergeSort_sorted_perm
-#check Cslib.Algorithms.Lean.TimeM.mergeSort_comparisons_le
-#check Cslib.Algorithms.Lean.TimeM.countingSort_linear_time
-#check Cslib.Algorithms.Lean.TimeM.radixSort_linear_time
-#check Cslib.Algorithms.Lean.TimeM.medianOfMedians_linear_time
+universe u
 
-example := mergeSort_sorted_perm [3, 1, 2]
+example {α : Type} [LinearOrder α] (xs : List α) :
+    List.Pairwise (· ≤ ·) ⟪mergeSort xs⟫ ∧ List.Perm ⟪mergeSort xs⟫ xs :=
+  mergeSort_correct xs
 
-example : ⟪countingSort (fun x => (⟨x % 3, by omega⟩ : Fin 3)) #[2, 0, 1, 2]⟫.toList =
-    [0, 1, 2, 2] := by decide
+example {α : Type} [LinearOrder α] (xs : List α) :
+    (mergeSort xs).time ≤ xs.length * Nat.clog 2 xs.length :=
+  mergeSort_time xs
 
-example : ⟪radixSort
-    ((fun r : Nat × Nat => ⟨#[(⟨r.1 % 10, by omega⟩ : Fin 10),
-      (⟨r.2 % 10, by omega⟩ : Fin 10)], rfl⟩) : (Nat × Nat) → Vector (Fin 10) 2)
-    #[(1, 2), (0, 5), (1, 0)] (by decide : 2 ≤ 10)⟫.toList =
-    [(0, 5), (1, 0), (1, 2)] := by decide
+example {α : Type u} {k : Nat} (key : α → Fin k) (input : Array α) :
+    List.Pairwise (fun x y => key x ≤ key y) (countingSort key input).ret.toList ∧
+      List.Perm (countingSort key input).ret.toList input.toList ∧
+      ∀ q : Fin k,
+        (countingSort key input).ret.toList.filter (fun x => key x == q) =
+          input.toList.filter fun x => key x == q :=
+  countingSort_correct key input
 
-example : (medianOfMedians [5, 1, 4, 2, 3] 2).ret = some 3 := by decide
+example {α : Type u} {k : Nat} (key : α → Fin k) (input : Array α) :
+    (countingSort key input).time ≤ 7 * input.size + 3 * k :=
+  countingSort_time key input
 
-#check Cslib.Algorithms.Lean.TimeM.clog_factorial_le
+example {α : Type u} {b d : Nat} (digits : α → _root_.Vector (Fin b) d) (input : Array α)
+    (hb : 2 ≤ b) :
+    List.Pairwise (fun x y => digits x ≤ digits y) (radixSort digits input hb).ret.toList ∧
+      List.Perm (radixSort digits input hb).ret.toList input.toList ∧
+      (∀ v : _root_.Vector (Fin b) d,
+        (radixSort digits input hb).ret.toList.filter (fun x => digits x == v) =
+          input.toList.filter fun x => digits x == v) ∧
+      List.Pairwise
+        (fun x y =>
+          Nat.ofDigits b ((digits x).toList.reverse.map Fin.val) ≤
+            Nat.ofDigits b ((digits y).toList.reverse.map Fin.val))
+        (radixSort digits input hb).ret.toList :=
+  radixSort_correct digits input hb
 
-example : Nat.clog 2 (Nat.factorial 5) ≤ 5 * Nat.clog 2 5 := by decide
+example {α : Type u} {b d : Nat} (digits : α → _root_.Vector (Fin b) d) (input : Array α)
+    (hb : 2 ≤ b) :
+    (radixSort digits input hb).time ≤ d * (7 * input.size + 3 * b) :=
+  radixSort_time digits input hb
 
-#check Cslib.Algorithms.Lean.TimeM.countingSort_stable_sorted_perm
-#check Cslib.Algorithms.Lean.TimeM.radixSort_stable_sorted_perm
-#check Cslib.Algorithms.Lean.TimeM.medianOfMedians_rank
+example {α : Type u} [LinearOrder α] {xs : List α} {k : Nat} {x : α}
+    (hresult : (medianOfMedians xs k).ret = some x) :
+    x ∈ xs ∧ xs.countP (fun y => decide (y < x)) ≤ k ∧
+      k < xs.countP (fun y => decide (y ≤ x)) :=
+  medianOfMedians_correct hresult
 
-example : ⟪countingSort (fun r => (⟨r.1 % 2, by omega⟩ : Fin 2))
-    #[((1 : Nat), 'a'), ((0 : Nat), 'b'), ((1 : Nat), 'c')]⟫.toList =
-    [(0, 'b'), (1, 'a'), (1, 'c')] := by decide
+example {α : Type u} [LinearOrder α] (xs : List α) (k : Nat) (hk : k < xs.length) :
+    ∃ x, (medianOfMedians xs k).ret = some x :=
+  medianOfMedians_exists xs k hk
+
+example {α : Type u} [LinearOrder α] (xs : List α) (k : Nat) :
+    (medianOfMedians xs k).time ≤ 80 * xs.length :=
+  medianOfMedians_time xs k
+
+end Cslib.Algorithms.Lean.TimeM
+
+example (n : Nat) : Nat.clog 2 (Nat.factorial n) ≤ n * Nat.clog 2 n :=
+  Cslib.Query.clog_factorial_le_mul_clog n
+
+example {α : Type} [Infinite α] (n : Nat) :
+    ∃ xs : List α, xs.length ≤ n ∧ ∃ oracle : {ι : Type} → Cslib.Query.LEQuery α ι → ι,
+      Nat.clog 2 (Nat.factorial n) ≤ (Cslib.Query.mergeSort xs).countQueries oracle :=
+  Cslib.Query.mergeSort_lowerBound n
