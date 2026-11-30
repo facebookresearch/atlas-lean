@@ -86,14 +86,14 @@ private lemma multiply_associative :
 
 private lemma coefficient_leftUnit : (coefficientUnit ⊗ₘ 𝟙 A) ≫ multiply = (λ_ A).hom := by
   apply ModuleCat.hom_ext
-  apply TensorProduct.ext
+  apply TensorProduct.ext'
   intro n a
   change (n • (1 : Mat)) * a = n • a
   simp only [smul_mul_assoc, one_mul]
 
 private lemma coefficient_rightUnit : (𝟙 A ⊗ₘ coefficientUnit) ≫ multiply = (ρ_ A).hom := by
   apply ModuleCat.hom_ext
-  apply TensorProduct.ext
+  apply TensorProduct.ext'
   intro a n
   change a * (n • (1 : Mat)) = n • a
   simp only [mul_smul_comm, mul_one]

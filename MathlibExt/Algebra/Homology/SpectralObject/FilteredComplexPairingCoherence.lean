@@ -55,7 +55,7 @@ private lemma tensor_inclusion_map
     (f : K ⟶ K') (g : L ⟶ L') (n m k : ℤ) (hnm : n + m = k) :
     ιTensorObj K L n m k hnm ≫ (tensorHom f g).f k =
       (f.f n ⊗ₘ g.f m) ≫ ιTensorObj K' L' n m k hnm := by
-  simpa only [tensorHom, ιTensorObj, tensorHom_def] using
+  simpa only [tensorHom, ιTensorObj, curriedTensor, tensorHom_def, Category.assoc] using
     ι_mapBifunctorMap f g (curriedTensor C) (ComplexShape.up ℤ) n m k hnm
 
 /-- An associative tensor-chain multiplication is associative on its actual degree summands.
@@ -95,12 +95,9 @@ theorem tensorMultiplication_component_associativity
     rw [mapBifunctor₂₃.ι_eq (curriedTensor C) (curriedTensor C) K K K
       (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ)
       n m k (m + k) l rfl rfl] at h
-    change (e₁₂ ▷ K.X k) ≫
-        ιTensorObj (tensorObj K K) K (n + m) k l (add_assoc n m k) ≫
-          (associator K K K).hom.f l =
-      (α_ (K.X n) (K.X m) (K.X k)).hom ≫ (K.X n ◁ e₂₃) ≫
-        ιTensorObj K (tensorObj K K) n (m + k) l rfl at h
-    simpa only [eL, eR, tensorHom_id, id_tensorHom, Category.assoc] using h
+    simpa only [eL, eR, e₁₂, e₂₃, curriedTensor, curriedAssociatorNatIso, NatIso.ofComponents,
+      associator, mapBifunctorAssociator, Hom.isoOfComponents,
+      tensorHom_id, id_tensorHom, Category.assoc] using h
   have hL : eL ≫ (tensorHom μ (𝟙 K)).f l =
       ((e₁₂ ≫ μ.f (n + m)) ⊗ₘ 𝟙 (K.X k)) ≫
         ιTensorObj K K (n + m) k l (add_assoc n m k) := by
@@ -119,8 +116,8 @@ theorem tensorMultiplication_component_associativity
     (fun q : (tensorObj (tensorObj K K) K).X l ⟶ K.X l => eL ≫ q) h
   calc
     _ = eL ≫ (tensorHom μ (𝟙 K)).f l ≫ μ.f l := by
-      rw [← Category.assoc, hL]
-      rfl
+      simpa only [Category.assoc, e₁₂, l] using
+        congrArg (fun v => v ≫ μ.f l) hL.symm
     _ = eL ≫ (associator K K K).hom.f l ≫
         (tensorHom (𝟙 K) μ).f l ≫ μ.f l := by
       simpa only [Category.assoc] using h'
@@ -152,6 +149,10 @@ variable (F : EInt ⥤ CochainComplex C ℤ)
   (hMono : ∀ {a b : EInt} (f : a ⟶ b), Mono (F.map f))
   (μ : HomologicalComplex.tensorObj (F.obj ⊤) (F.obj ⊤) ⟶ F.obj ⊤)
   (hμ : MultiplicationPreservesFiltration F F F μ)
+
+private lemma map_self_cut (a : ℤ) (ha : (a : EInt) ≤ (a : EInt)) :
+    F.map (homOfLE ha) = 𝟙 (F.obj (a : EInt)) :=
+  (F.congr_map (Subsingleton.elim _ _)).trans (F.map_id _)
 
 private lemma upperComponent_top
     (a b t : ℤ) (hab : a + b ≤ t) (n m l : ℤ) (hnm : n + m = l) :
@@ -202,6 +203,7 @@ variable
 The final cut `t` may be any upper bound for the sum of the three input cuts. Monicity of
 the inclusion into the top complex reflects the genuine chain identity; no finite-cut
 associativity equation is assumed. -/
+include hassoc in
 theorem finiteMultiply_components_associativity
     (a b c t : ℤ) (hcut : a + b + c ≤ t) (n m k : ℤ) :
     ((HomologicalComplex.ιTensorObj (F.obj (a : EInt)) (F.obj (b : EInt))
@@ -221,7 +223,7 @@ theorem finiteMultiply_components_associativity
         n (m + k) (n + (m + k)) rfl ≫
       (finiteMultiply F F F hMono μ hμ a (b + c) ≫
         F.map (homOfLE (show ((a + (b + c) : ℤ) : EInt) ≤ (t : EInt)
-          by simpa only [add_assoc] using hcut))).f (n + (m + k)) := by
+          by simpa [add_assoc] using hcut))).f (n + (m + k)) := by
   let K := F.obj ⊤
   let l := n + (m + k)
   let ja := (F.map (homOfLE (show (a : EInt) ≤ ⊤ from le_top))).f n
@@ -243,7 +245,7 @@ theorem finiteMultiply_components_associativity
     n (m + k) l rfl ≫
     (finiteMultiply F F F hMono μ hμ a (b + c) ≫
       F.map (homOfLE (show ((a + (b + c) : ℤ) : EInt) ≤ (t : EInt)
-        by simpa only [add_assoc] using hcut))).f l
+        by simpa [add_assoc] using hcut))).f l
   let f' := HomologicalComplex.ιTensorObj K K n m (n + m) rfl ≫ μ.f (n + m)
   let h' := HomologicalComplex.ιTensorObj K K m k (m + k) rfl ≫ μ.f (m + k)
   let g' := HomologicalComplex.ιTensorObj K K (n + m) k l (add_assoc n m k) ≫ μ.f l
@@ -251,12 +253,12 @@ theorem finiteMultiply_components_associativity
   let _ : Mono (F.map (homOfLE (show (t : EInt) ≤ ⊤ from le_top))) := hMono _
   let _ : Mono jt := inferInstance
   have hf : f ≫ jab = (ja ⊗ₘ jb) ≫ f' := by
-    simpa only [Functor.map_id, HomologicalComplex.comp_f, HomologicalComplex.id_f,
-      Category.comp_id] using
+    simpa only [map_self_cut, HomologicalComplex.comp_f, HomologicalComplex.id_f,
+      Category.comp_id, Category.id_comp, Category.assoc] using
       upperComponent_top F hMono μ hμ a b (a + b) le_rfl n m (n + m) rfl
   have hh : h ≫ jbc = (jb ⊗ₘ jc) ≫ h' := by
-    simpa only [Functor.map_id, HomologicalComplex.comp_f, HomologicalComplex.id_f,
-      Category.comp_id] using
+    simpa only [map_self_cut, HomologicalComplex.comp_f, HomologicalComplex.id_f,
+      Category.comp_id, Category.id_comp, Category.assoc] using
       upperComponent_top F hMono μ hμ b c (b + c) le_rfl m k (m + k) rfl
   have hg : g ≫ jt = (jab ⊗ₘ jc) ≫ g' :=
     upperComponent_top F hMono μ hμ (a + b) c t hcut
@@ -344,6 +346,7 @@ private lemma stripHomology_π (a b t : ℤ) (hab : a + b ≤ t)
   intervalHomologyProduct_π F F F hMono μ hμ (a - w) a (b - w) b (t - w) t
     (by omega) (by omega) (by omega) (by omega) (by omega) hab n m l hnm
 
+include hassoc in
 private lemma upperProduct_associativity (a b c : ℤ) (n m k : ℤ) :
     (upperProduct F hMono μ hμ a b (a + b) le_rfl n m (n + m) rfl ⊗ₘ
         𝟙 ((F.obj (c : EInt)).X k)) ≫
@@ -355,11 +358,12 @@ private lemma upperProduct_associativity (a b c : ℤ) (n m k : ℤ) :
         upperProduct F hMono μ hμ b c (b + c) le_rfl m k (m + k) rfl) ≫
       upperProduct F hMono μ hμ a (b + c) (a + (b + c)) le_rfl
         n (m + k) (n + (m + k)) rfl := by
-  simpa only [upperProduct, Functor.map_id, HomologicalComplex.comp_f,
+  simpa only [upperProduct, map_self_cut, HomologicalComplex.comp_f,
     HomologicalComplex.id_f, Category.comp_id] using
     finiteMultiply_components_associativity F hMono μ hμ hassoc
       a b c (a + (b + c)) (by omega) n m k
 
+include hassoc in
 private lemma stripComponent_associativity (a b c : ℤ) (n m k : ℤ) :
     (stripComponent F hMono μ hμ w hw a b (a + b) le_rfl
         n m (n + m) rfl ⊗ₘ 𝟙 ((stripComplex F w hw c).X k)) ≫
@@ -381,7 +385,8 @@ private lemma stripComponent_associativity (a b c : ℤ) (n m k : ℤ) :
   let pt := (intervalComplexπ F (t - w) t (by omega)).f l
   let _ : Epi (pa ⊗ₘ pb) :=
     intervalComponent_π_tensor_epi F F (a - w) a (b - w) b (by omega) (by omega) n m
-  let _ : Epi pc := inferInstance
+  let _ : Epi pc := ⟨fun f g h => Cofork.IsColimit.hom_ext
+    (intervalComponentIsColimit F (c - w) c (by omega) k) h⟩
   let _ : Epi ((pa ⊗ₘ pb) ⊗ₘ pc) := epi_tensorHom_of_preservesEpimorphisms
   have hc : 𝟙 ((F.obj (t : EInt)).X l) ≫ pt =
       pt ≫ 𝟙 ((stripComplex F w hw t).X l) := by simp
@@ -406,6 +411,7 @@ private lemma stripComponent_associativity (a b c : ℤ) (n m k : ℤ) :
     hc (by simpa only [Category.comp_id] using
       upperProduct_associativity F hMono μ hμ hassoc a b c n m k)
 
+include hassoc in
 private lemma stripCycles_associativity (a b c : ℤ) (n m k : ℤ) :
     (stripCycles F hMono μ hμ w hw a b (a + b) le_rfl
         n m (n + m) rfl ⊗ₘ 𝟙 ((stripComplex F w hw c).cycles k)) ≫
@@ -448,6 +454,7 @@ private lemma stripCycles_associativity (a b c : ℤ) (n m k : ℤ) :
     hc (by simpa only [Category.comp_id] using
       stripComponent_associativity F hMono μ hμ hassoc w hw a b c n m k)
 
+include hassoc in
 private lemma stripHomology_associativity (a b c : ℤ) (n m k : ℤ) :
     (stripHomology F hMono μ hμ w hw a b (a + b) le_rfl
         n m (n + m) rfl ⊗ₘ 𝟙 ((stripComplex F w hw c).homology k)) ≫
@@ -492,6 +499,7 @@ private lemma stripHomology_associativity (a b c : ℤ) (n m k : ℤ) :
     hc (by simpa only [Category.comp_id] using
       stripCycles_associativity F hMono μ hμ hassoc w hw a b c n m k)
 
+include hassoc in
 /-- Associativity of a filtration-preserving chain multiplication gives the actual long-interval
 associativity law of its constructed pairing at every positive width. The law is a conclusion
 of the raw chain identity, its finite-cut restrictions and the native quotient/homology
@@ -519,6 +527,7 @@ theorem intervalPairingOfFilteredMultiplication_longAssociativity
   simpa only [Category.comp_id] using
     stripHomology_associativity F hMono μ hμ hassoc ℓ h0 a b c n m k
 
+include hassoc in
 unseal SpectralObject.spectralSequence in
 /-- The spectral-page multiplication of an associative filtered chain multiplication is
 associative on every page `r ≥ 1`. Its initial long-interval law is constructed from the chain
@@ -533,8 +542,17 @@ theorem intervalPairingOfFilteredMultiplication_pageAssociativity
     (𝟙 (ofMonicComplexDiagram F hMono)) r hr
     (intervalPairingOfFilteredMultiplication_longAssociativity F hMono μ hμ hassoc r hr)
     a b c
-  simpa only [Hom.spectralSequencePageMap, Hom.pageMap_id, HomologicalComplex.id_f,
-    Category.comp_id] using h
+  have hId :
+      ((𝟙 (ofMonicComplexDiagram F hMono)).spectralSequencePageMap
+        skeletalPageCore r hr).f (a + (b + c)) =
+      𝟙 (((ofMonicComplexDiagram F hMono).skeletalSpectralSequence.page r hr).X
+        (a + (b + c))) := by
+    change (Hom.pageMap (𝟙 (ofMonicComplexDiagram F hMono)) skeletalPageCore r hr).f
+        (a + (b + c)) =
+      𝟙 ((SpectralSequence.page (ofMonicComplexDiagram F hMono)
+        skeletalPageCore r hr).X (a + (b + c)))
+    simp only [Hom.pageMap_id, HomologicalComplex.id_f]
+  simpa only [hId, Category.comp_id] using h
 
 end Associativity
 
