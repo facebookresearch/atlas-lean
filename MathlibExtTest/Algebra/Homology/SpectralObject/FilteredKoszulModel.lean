@@ -21,6 +21,7 @@ import Mathlib.Algebra.Homology.SingleHomology
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed.Braided
 import Mathlib.Algebra.Homology.Monoidal
 import Mathlib.LinearAlgebra.BilinearMap
 
@@ -282,8 +283,11 @@ private theorem factory_boundary_transport :
     HomologicalComplex.homologyMap quotientSequenceMap.τ₁ 0 =
       HomologicalComplex.homologyMap (𝟙 Q) (-1) ≫
         triple_shortExact.δ (-1) 0 (by rfl) at h
-  rw [HomologicalComplex.homologyMap_id, Category.id_comp] at h
-  exact h
+  have hid : HomologicalComplex.homologyMap (𝟙 Q) (-1) = 𝟙 (Q.homology (-1)) :=
+    (HomologicalComplex.homologyFunctor C c (-1)).map_id Q
+  exact h.trans ((congrArg
+    (fun f : Q.homology (-1) ⟶ Q.homology (-1) =>
+      f ≫ triple_shortExact.δ (-1) 0 (by rfl)) hid).trans (Category.id_comp _))
 
 example : shortExact.δ (-1) 0 (by rfl) ≫
     HomologicalComplex.homologyMap quotientSequenceMap.τ₁ 0 =
@@ -322,9 +326,12 @@ example : (factoryCycleClass ≫ Y.δ f01 f12 (-1) 0 (by rfl)).hom (1 : R) ≠ 0
   have hc := congrArg (fun f : A ⟶ A => f.hom (1 : R)) factory_boundary_coordinate
   have hz : (factoryCycleClass ≫ Y.δ f01 f12 (-1) 0 (by rfl) ≫
       lowerFactoryIso.inv ≫ lowerHomologyIso.hom).hom (1 : R) = 0 := by
-    change lowerHomologyIso.hom.hom (lowerFactoryIso.inv.hom
-      ((factoryCycleClass ≫ Y.δ f01 f12 (-1) 0 (by rfl)).hom (1 : R))) = 0
-    rw [h, map_zero, map_zero]
+    let δ₀ : Q.homology (-1) ⟶ T.X₁.homology 0 :=
+      triple_shortExact.δ (-1) 0 (by rfl)
+    let decode : T.X₁.homology 0 ⟶ A := lowerFactoryIso.inv ≫ lowerHomologyIso.hom
+    have h₀ : (factoryCycleClass ≫ δ₀).hom (1 : R) = (0 : T.X₁.homology 0) := h
+    change decode.hom ((factoryCycleClass ≫ δ₀).hom (1 : R)) = 0
+    exact (congrArg decode.hom h₀).trans (map_zero decode.hom)
   rw [hz] at hc
   change (0 : R) = 2 at hc
   exact (by decide : (0 : R) ≠ 2) hc
@@ -385,9 +392,12 @@ private def degreeProduct (i j k : ℤ) (hij : i + j = k) : K.X i ⊗ K.X j ⟶ 
   by_cases hi : i = -1 ∨ i = 0
   · by_cases hj : j = -1 ∨ j = 0
     · by_cases hk : k = -1 ∨ k = 0
-      · exact (eqToHom (by simp [K, hi]) ⊗ₘ eqToHom (by simp [K, hj])) ≫
-          ModuleCat.ofHom (TensorProduct.lift (productBilinear i j)) ≫
-            eqToHom (by simp [K, hk])
+      · let x : K.X i ⟶ A := eqToHom (by simp [K, hi])
+        let y : K.X j ⟶ A := eqToHom (by simp [K, hj])
+        let z : A ⟶ K.X k := eqToHom (by simp [K, hk])
+        let m : A ⊗ A ⟶ A :=
+          ModuleCat.ofHom (R := R) (TensorProduct.lift (productBilinear i j))
+        exact (x ⊗ₘ y) ≫ m ≫ z
       · exact 0
     · exact 0
   · exact 0
@@ -425,12 +435,12 @@ private theorem degreeProduct_leibniz (i j : ℤ) :
           TensorProduct.map_tmul, TensorProduct.lift.tmul, neg_one_zsmul] <;> ring
     · have hzero : IsZero (K.X j) := by simpa [K, hj] using
         (CategoryTheory.Limits.isZero_zero C)
-      have hsrc : IsZero (K.X i ⊗ K.X j) := by
+      have hsrc : IsZero ((K.X i ⊗ K.X j) : C) := by
         exact (tensorLeft (K.X i)).map_isZero hzero
       exact hsrc.eq_of_src _ _
   · have hzero : IsZero (K.X i) := by simpa [K, hi] using
       (CategoryTheory.Limits.isZero_zero C)
-    have hsrc : IsZero (K.X i ⊗ K.X j) := by
+    have hsrc : IsZero ((K.X i ⊗ K.X j) : C) := by
       exact (tensorRight (K.X j)).map_isZero hzero
     exact hsrc.eq_of_src _ _
 
@@ -447,7 +457,9 @@ private theorem tensor_summand_d (i j k : ℤ) (hij : i + j = k) :
     (show c.Rel i (i + 1) from rfl) j (k + 1) (by change (i + 1) + j = k + 1; omega)]
   rw [HomologicalComplex.mapBifunctor.d₂_eq K K (curriedTensor C) c
     i (show c.Rel j (j + 1) from rfl) (k + 1) (by change i + (j + 1) = k + 1; omega)]
-  simp only [ComplexShape.ε₁, ComplexShape.ε₂, ComplexShape.ε_up_ℤ,
+  have hε₁ : TotalComplexShape.ε₁ c c c (i, j) = 1 := rfl
+  have hε₂ : TotalComplexShape.ε₂ c c c (i, j) = i.negOnePow := rfl
+  simp only [ComplexShape.ε₁, ComplexShape.ε₂, hε₁, hε₂,
     one_smul, Units.smul_def, curriedTensor_map_app, curriedTensor_obj_map,
     tensorHom_id, id_tensorHom]
 
@@ -546,6 +558,34 @@ private abbrev μ : HomologicalComplex.tensorObj (filtration.obj ⊤) (filtratio
 private abbrev zeroStageMultiplication : HomologicalComplex.tensorObj F₀ F₀ ⟶ F₀ :=
   (HomologicalComplex.leftUnitor F₀).hom
 
+private theorem zeroStageMultiplication_component :
+    ((HomologicalComplex.singleObjXSelf c 0 A).inv ⊗ₘ
+      (HomologicalComplex.singleObjXSelf c 0 A).inv) ≫
+      HomologicalComplex.ιTensorObj F₀ F₀ 0 0 0 rfl ≫ zeroStageMultiplication.f 0 =
+      (λ_ A).hom ≫ (HomologicalComplex.singleObjXSelf c 0 A).inv := by
+  let e := HomologicalComplex.singleObjXSelf c 0 A
+  let U := HomologicalComplex.leftUnitor F₀
+  have hinv := HomologicalComplex.leftUnitor'_inv (C := C) (c := c) F₀ 0
+  have hcomponent : U.inv.f 0 =
+      (λ_ (F₀.X 0)).inv ≫ (e.inv ⊗ₘ 𝟙 (F₀.X 0)) ≫
+        HomologicalComplex.ιTensorObj F₀ F₀ 0 0 0 rfl := by
+    simpa [U, HomologicalComplex.leftUnitor, e, tensorHom_id] using hinv
+  have hunit : e.inv ≫ U.inv.f 0 = (λ_ A).inv ≫
+      (e.inv ⊗ₘ e.inv) ≫ HomologicalComplex.ιTensorObj F₀ F₀ 0 0 0 rfl := by
+    rw [hcomponent, ← Category.assoc, leftUnitor_inv_naturality e.inv,
+      ← id_tensorHom]
+    rw [Category.assoc, ← Category.assoc (𝟙 A ⊗ₘ e.inv) (e.inv ⊗ₘ 𝟙 (F₀.X 0))]
+    rw [tensorHom_comp_tensorHom]
+    simp only [Category.id_comp, Category.comp_id]
+  have hround := HomologicalComplex.congr_hom U.inv_hom_id 0
+  simp only [HomologicalComplex.comp_f, HomologicalComplex.id_f] at hround
+  apply (cancel_epi ((λ_ A).inv)).1
+  have h := congrArg (fun f : A ⟶ (HomologicalComplex.tensorObj F₀ F₀).X 0 =>
+    f ≫ U.hom.f 0) hunit
+  rw [Category.assoc, hround, Category.comp_id] at h
+  simpa only [zeroStageMultiplication, U, Category.assoc,
+    Iso.inv_hom_id_assoc] using h.symm
+
 private theorem zeroStage_product : HomologicalComplex.tensorHom inclusion inclusion ≫
     globalMultiplication = zeroStageMultiplication ≫ inclusion := by
   apply HomologicalComplex.hom_ext
@@ -558,9 +598,60 @@ private theorem zeroStage_product : HomologicalComplex.tensorHom inclusion inclu
       subst j
       have hk : k = 0 := by exact hij.symm
       subst k
-      simp [globalMultiplication, zeroStageMultiplication, multiplicationComponent,
-        degreeProduct, inclusion, F₀, HomologicalComplex.mkHomFromSingle_f,
-        HomologicalComplex.leftUnitor, HomologicalComplex.leftUnitor']
+      let e := HomologicalComplex.singleObjXSelf c 0 A
+      let w : A ⟶ K.X 0 := eqToHom (by simp [K])
+      have hei : e.inv ≫ inclusion.f 0 = w := by
+        rw [inclusion_f_zero]
+        exact Iso.inv_hom_id_assoc e w
+      have hi : HomologicalComplex.ιTensorObj F₀ F₀ 0 0 0 rfl ≫
+          (HomologicalComplex.tensorHom inclusion inclusion).f 0 =
+        (inclusion.f 0 ⊗ₘ inclusion.f 0) ≫
+          HomologicalComplex.ιTensorObj K K 0 0 0 rfl := by
+        simpa only [HomologicalComplex.ιTensorObj, HomologicalComplex.tensorHom,
+          curriedTensor_map_app, curriedTensor_obj_map, tensorHom_def, Category.assoc] using
+          HomologicalComplex.ι_mapBifunctorMap inclusion inclusion (curriedTensor C) c
+            0 0 0 rfl
+      have hm : (ModuleCat.ofHom (R := R) (TensorProduct.lift (productBilinear 0 0)) :
+          A ⊗ A ⟶ A) = (λ_ A).hom := by
+        apply ModuleCat.hom_ext
+        apply TensorProduct.ext'
+        intro a b
+        rfl
+      have hd : (w ⊗ₘ w) ≫ degreeProduct 0 0 0 rfl = (λ_ A).hom ≫ w := by
+        simp [degreeProduct, K, w, hm]
+      apply (cancel_epi (e.inv ⊗ₘ e.inv)).1
+      change (e.inv ⊗ₘ e.inv) ≫
+          (HomologicalComplex.ιTensorObj F₀ F₀ 0 0 0 rfl ≫
+            (HomologicalComplex.tensorHom inclusion inclusion).f 0 ≫
+              globalMultiplication.f 0) =
+        (e.inv ⊗ₘ e.inv) ≫
+          (HomologicalComplex.ιTensorObj F₀ F₀ 0 0 0 rfl ≫
+            zeroStageMultiplication.f 0 ≫ inclusion.f 0)
+      have hleft : (e.inv ⊗ₘ e.inv) ≫
+          (HomologicalComplex.ιTensorObj F₀ F₀ 0 0 0 rfl ≫
+            (HomologicalComplex.tensorHom inclusion inclusion).f 0 ≫
+              globalMultiplication.f 0) = (λ_ A).hom ≫ w := by
+        calc
+          _ = (e.inv ⊗ₘ e.inv) ≫ (inclusion.f 0 ⊗ₘ inclusion.f 0) ≫
+              (HomologicalComplex.ιTensorObj K K 0 0 0 rfl ≫ globalMultiplication.f 0) := by
+            have hpost := congrArg (fun f => (e.inv ⊗ₘ e.inv) ≫
+              f ≫ globalMultiplication.f 0) hi
+            simpa only [Category.assoc] using hpost
+          _ = ((e.inv ≫ inclusion.f 0) ⊗ₘ (e.inv ≫ inclusion.f 0)) ≫
+              degreeProduct 0 0 0 rfl := by
+            rw [multiplicationComponent_summand]
+            rw [← Category.assoc, ← tensorHom_comp_tensorHom]
+          _ = _ := by rw [hei]; exact hd
+      have hright : (e.inv ⊗ₘ e.inv) ≫
+          (HomologicalComplex.ιTensorObj F₀ F₀ 0 0 0 rfl ≫
+            zeroStageMultiplication.f 0 ≫ inclusion.f 0) = (λ_ A).hom ≫ w := by
+        calc
+          _ = ((e.inv ⊗ₘ e.inv) ≫ HomologicalComplex.ιTensorObj F₀ F₀ 0 0 0 rfl ≫
+              zeroStageMultiplication.f 0) ≫ inclusion.f 0 := by simp only [Category.assoc]
+          _ = ((λ_ A).hom ≫ e.inv) ≫ inclusion.f 0 :=
+            congrArg (fun f => f ≫ inclusion.f 0) zeroStageMultiplication_component
+          _ = _ := by rw [Category.assoc, hei]
+      exact hleft.trans hright.symm
     · have hz : IsZero (F₀.X j) := HomologicalComplex.isZero_single_obj_X c 0 A j hj
       exact ((tensorLeft (F₀.X i)).map_isZero hz).eq_of_src _ _
   · have hz : IsZero (F₀.X i) := HomologicalComplex.isZero_single_obj_X c 0 A i hi
@@ -572,8 +663,12 @@ private theorem filtration_multiplication :
   intro a b
   by_cases ha : a < 0
   · have hz : IsZero (filtration.obj (a : EInt)) := by
-      simpa [filtration, stage, ha] using
-        (HomologicalComplex.isZero_zero : IsZero (O : CochainComplex C ℤ))
+      have hs : stage (a : EInt) = 0 := by
+        simp only [stage, WithBotTop.coe_lt_coe, if_pos ha]
+      change IsZero (diagram.obj (stage (a : EInt)))
+      rw [hs]
+      change IsZero O
+      exact HomologicalComplex.isZero_zero
     have ht : IsZero (HomologicalComplex.tensorObj
         (filtration.obj (a : EInt)) (filtration.obj (b : EInt))) := by
       rw [IsZero.iff_id_eq_zero]
@@ -586,8 +681,12 @@ private theorem filtration_multiplication :
     exact ht.eq_of_src _ _
   · by_cases hb : b < 0
     · have hz : IsZero (filtration.obj (b : EInt)) := by
-        simpa [filtration, stage, hb] using
-          (HomologicalComplex.isZero_zero : IsZero (O : CochainComplex C ℤ))
+        have hs : stage (b : EInt) = 0 := by
+          simp only [stage, WithBotTop.coe_lt_coe, if_pos hb]
+        change IsZero (diagram.obj (stage (b : EInt)))
+        rw [hs]
+        change IsZero O
+        exact HomologicalComplex.isZero_zero
       have ht : IsZero (HomologicalComplex.tensorObj
           (filtration.obj (a : EInt)) (filtration.obj (b : EInt))) := by
         rw [IsZero.iff_id_eq_zero]
@@ -608,8 +707,10 @@ private theorem filtration_multiplication :
             globalMultiplication ≫ cokernel.π inclusion = 0 := by
           rw [← Category.assoc, zeroStage_product, Category.assoc, cokernel.condition]
           exact CategoryTheory.Limits.comp_zero
-        simpa [filtration, stage, μ, totalIso, Category.assoc,
-          HomologicalComplex.tensorHom, HomologicalComplex.mapBifunctorMap] using hzero
+        simpa [filtration, stageFunctor, stage, stage_top, stage_zero, diagram,
+          ComposableArrows.mk₂, ComposableArrows.precomp, Precomp.obj, Precomp.map,
+          μ, totalIso, Category.assoc, HomologicalComplex.tensorHom,
+          HomologicalComplex.mapBifunctorMap] using hzero
       · have hpos : 1 ≤ a + b := by omega
         have hi : IsIso (filtration.map
             (homOfLE (show ((a + b : ℤ) : EInt) ≤ ⊤ from le_top))) := by
@@ -693,8 +794,11 @@ private theorem finiteMultiply_zero :
       filtration filtration filtration (fun f => filtration_mono f) μ
         filtration_multiplication 0 0 ≫ inclusion =
       HomologicalComplex.tensorHom inclusion inclusion ≫ globalMultiplication := by
-    simpa [filtration, stage, μ, totalIso, Category.assoc] using h
-  exact hfinite.trans zeroStage_product.symm
+    simpa [filtration, stageFunctor, stage, stage_top, stage_zero, diagram,
+      ComposableArrows.mk₂, ComposableArrows.precomp, Precomp.obj, Precomp.map,
+      μ, totalIso, Category.assoc, HomologicalComplex.tensorHom,
+      HomologicalComplex.mapBifunctorMap] using h
+  exact hfinite.trans zeroStage_product
 
 private theorem raw_unit_product :
     ((HomologicalComplex.singleObjXSelf c 0 A).inv ⊗ₘ
@@ -703,49 +807,33 @@ private theorem raw_unit_product :
         filtration filtration filtration (fun f => filtration_mono f) μ filtration_multiplication
           0 0 (-1) 0 (by omega) (by omega) 0 0 0 rfl =
     (λ_ A).hom ≫ (HomologicalComplex.singleObjXSelf c 0 A).inv ≫ zeroIntervalπ.f 0 := by
-  dsimp only [CategoryTheory.Abelian.SpectralObject.rawIntervalComponent,
-    CategoryTheory.Abelian.SpectralObject.rawIntervalMultiply]
-  rw [finiteMultiply_zero]
-  simp only [HomologicalComplex.comp_f, Category.assoc]
+  let P := CategoryTheory.Abelian.SpectralObject.finiteMultiply
+    filtration filtration filtration (fun f => filtration_mono f) μ filtration_multiplication 0 0
+  have hf : P.f 0 = zeroStageMultiplication.f 0 :=
+    HomologicalComplex.congr_hom finiteMultiply_zero 0
+  have hs : (filtration.map (homOfLE (show (0 : EInt) ≤ 0 from le_rfl))).f 0 =
+      𝟙 (F₀.X 0) := by
+    exact (HomologicalComplex.congr_hom (filtration.map_id (0 : EInt)) 0).trans
+      (HomologicalComplex.id_f _ _)
   change ((HomologicalComplex.singleObjXSelf c 0 A).inv ⊗ₘ
       (HomologicalComplex.singleObjXSelf c 0 A).inv) ≫
-      HomologicalComplex.ιTensorObj F₀ F₀ 0 0 0 rfl ≫
-      zeroStageMultiplication.f 0 ≫ zeroIntervalπ.f 0 = _
-  have hu : ((HomologicalComplex.singleObjXSelf c 0 A).inv ⊗ₘ
-      (HomologicalComplex.singleObjXSelf c 0 A).inv) ≫
-      HomologicalComplex.ιTensorObj F₀ F₀ 0 0 0 rfl ≫ zeroStageMultiplication.f 0 =
-      (λ_ A).hom ≫ (HomologicalComplex.singleObjXSelf c 0 A).inv := by
-    let e := HomologicalComplex.singleObjXSelf c 0 A
-    let U := HomologicalComplex.leftUnitor F₀
-    have hinv := HomologicalComplex.leftUnitor'_inv (C := C) (c := c) F₀ 0
-    have hcomponent : U.inv.f 0 =
-        (λ_ (F₀.X 0)).inv ≫ (e.inv ⊗ₘ 𝟙 (F₀.X 0)) ≫
-          HomologicalComplex.ιTensorObj F₀ F₀ 0 0 0 rfl := by
-      simpa [U, HomologicalComplex.leftUnitor, e, tensorHom_id] using hinv
-    have hunit : e.inv ≫ U.inv.f 0 = (λ_ A).inv ≫
-        (e.inv ⊗ₘ e.inv) ≫ HomologicalComplex.ιTensorObj F₀ F₀ 0 0 0 rfl := by
-      rw [hcomponent, ← Category.assoc, leftUnitor_inv_naturality e.inv,
-        ← id_tensorHom]
-      rw [Category.assoc, ← Category.assoc (𝟙 A ⊗ₘ e.inv) (e.inv ⊗ₘ 𝟙 (F₀.X 0))]
-      rw [tensorHom_comp_tensorHom]
-      simp only [Category.id_comp, Category.comp_id]
-    have hround := HomologicalComplex.congr_hom U.inv_hom_id 0
-    simp only [HomologicalComplex.comp_f, HomologicalComplex.id_f] at hround
-    apply (cancel_epi ((λ_ A).inv)).1
-    have h := congrArg (fun f : A ⟶ (HomologicalComplex.tensorObj F₀ F₀).X 0 =>
-      f ≫ U.hom.f 0) hunit
-    rw [Category.assoc, hround, Category.comp_id] at h
-    simpa only [zeroStageMultiplication, U, Category.assoc,
-      Iso.inv_hom_id_assoc] using h.symm
-
-  exact congrArg (fun f => f ≫ zeroIntervalπ.f 0) hu
+    HomologicalComplex.ιTensorObj F₀ F₀ 0 0 0 rfl ≫
+      P.f 0 ≫ (filtration.map (homOfLE (show (0 : EInt) ≤ 0 from le_rfl))).f 0 ≫
+        zeroIntervalπ.f 0 = _
+  rw [hf, hs, Category.id_comp]
+  exact congrArg (fun f => f ≫ zeroIntervalπ.f 0) zeroStageMultiplication_component
 
 private theorem zeroInterval_unit_product :
     (zeroUnitClass ⊗ₘ zeroUnitClass) ≫
       actualIntervalPairing.pair 0 0 0 (-1) 0 (-1) 0 (-1) 0 rfl
         (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) ≫
       zeroIntervalHomologyIso.hom = (λ_ A).hom := by
-  rw [CategoryTheory.Abelian.SpectralObject.intervalPairingOfFilteredMultiplication_pair]
+  change (zeroUnitClass ⊗ₘ zeroUnitClass) ≫
+    CategoryTheory.Abelian.SpectralObject.intervalHomologyProduct
+      filtration filtration filtration (fun f => filtration_mono f) μ filtration_multiplication
+        (-1) 0 (-1) 0 (-1) 0 (by omega) (by omega) (by omega)
+        (by omega) (by omega) (by omega) 0 0 0 rfl ≫ zeroIntervalHomologyIso.hom =
+    (λ_ A).hom
   have hrep := CategoryTheory.Abelian.SpectralObject.intervalHomologyProduct_representative
     filtration filtration filtration (fun f => filtration_mono f) μ filtration_multiplication
     (-1) 0 (-1) 0 (-1) 0 (by omega) (by omega) (by omega)

@@ -92,7 +92,7 @@ theorem finiteMultiply_postcompose
 
 local notation "qmap" γ a b hab =>
   NatTrans.app (intervalQuotientNatTrans γ)
-    (ComposableArrows.mk₁ (homOfLE (show (a : EInt) ≤ (b : EInt) by simpa using hab)))
+    (ComposableArrows.mk₁ (homOfLE (Iff.mpr WithBotTop.coe_le_coe hab : (a : EInt) ≤ (b : EInt))))
 
 /-- Raw products commute with the canonical interval quotient map of a filtered output map. -/
 @[reassoc]
