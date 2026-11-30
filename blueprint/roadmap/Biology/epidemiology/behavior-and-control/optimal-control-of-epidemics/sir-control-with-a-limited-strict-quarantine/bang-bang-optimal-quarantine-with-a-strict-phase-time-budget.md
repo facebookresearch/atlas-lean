@@ -50,8 +50,8 @@ $$
 
 ## Depends on
 
-- [Solution of the Kermack–McKendrick SIR system](../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
-- [Limits and final size of the SIR epidemic](../../sir-seir-and-sis-models/global-behaviour-of-the-sir-model/tendsto-final-size.md)
+- [Solution of the Kermack–McKendrick SIR system](../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
+- [Limits and final size of the SIR epidemic](../../../sir-seir-and-sis-models/global-behaviour-of-the-sir-model/tendsto-final-size.md)
 
 ## Expansion
 

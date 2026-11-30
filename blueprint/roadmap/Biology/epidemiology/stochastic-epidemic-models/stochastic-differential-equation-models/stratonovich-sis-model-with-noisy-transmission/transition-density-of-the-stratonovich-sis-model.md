@@ -32,7 +32,7 @@ All modes other than $n = 0$ decay, so $p_I(I\mid t,I_0) \to p^s_I(I)$ as $t \to
 
 ## Depends on
 
-- [Threshold theorem for the SIS model](../../sir-seir-and-sis-models/sis-epidemic-model/deriv-infected-pos-iff.md)
+- [Threshold theorem for the SIS model](../../../sir-seir-and-sis-models/sis-epidemic-model/deriv-infected-pos-iff.md)
 
 ## Expansion
 
