@@ -84,7 +84,8 @@ private lemma K_d (n : ℕ) : K.d (n + 1) n = differential n := by
 
 private lemma K_d_one_zero : K.d 1 0 = four := by
   rw [K_d]
-  simp only [differential, if_pos rfl]
+  change (if (0 : ℕ) = 0 then four else 0) = four
+  exact if_pos rfl
 
 private abbrev M : MixedComplex (ModuleCat.{0} R) where
   underlying := K
@@ -121,7 +122,8 @@ private abbrev verticalOne : V ⟶ V :=
 
 private lemma verticalOne_eq : verticalOne = four := by
   have h := M.lodayBC_vertical_coordinate 1 0
-  simpa [verticalOne, M, K, differential] using h
+  change verticalOne = K.d 1 0 at h
+  exact h.trans K_d_one_zero
 
 private abbrev columnCoordinate (p q : ℕ) (h : p ≤ q) : V ⟶ V :=
   (M.lodayBCCellIso p q h).inv ≫ (M.lodayBCColumnIso p).hom.f q ≫
@@ -130,8 +132,23 @@ private abbrev columnCoordinate (p q : ℕ) (h : p ≤ q) : V ⟶ V :=
 private lemma columnCoordinate_eq (p q : ℕ) (h : p ≤ q) :
     columnCoordinate p q h = MixedComplex.lodayCellSign p q • (𝟙 V) := by
   rw [columnCoordinate, MixedComplex.lodayBCColumnIso_hom_f]
-  simp only [MixedComplex.lodayBCCellIso, Category.assoc, Units.smul_def,
-    comp_zsmul, zsmul_comp, Category.id_comp, Iso.inv_hom_id]
+  let A : ModuleCat.{0} R := (M.connesBicomplex.X p).X q
+  let e : A ≅ V := M.connesBicomplexCellIso p q h
+  rcases Int.units_eq_one_or (MixedComplex.lodayCellSign p q) with hs | hs
+  · rw [hs]
+    change e.inv ≫ ((1 : ℤˣ) • 𝟙 A) ≫ e.hom = (1 : ℤˣ) • 𝟙 V
+    simp only [one_smul, Category.id_comp]
+    exact e.inv_hom_id
+  · rw [hs]
+    change e.inv ≫ (((-1 : ℤˣ) • 𝟙 A) ≫ e.hom) = (-1 : ℤˣ) • 𝟙 V
+    simp only [Units.smul_def, Units.val_neg, Units.val_one, neg_one_smul]
+    have h₁ : e.inv ≫ ((-𝟙 A) ≫ e.hom) = e.inv ≫ (-(𝟙 A ≫ e.hom)) :=
+      congrArg (fun f : A ⟶ V => e.inv ≫ f) (Preadditive.neg_comp (𝟙 A) e.hom)
+    have h₂ : e.inv ≫ (-(𝟙 A ≫ e.hom)) = -(e.inv ≫ (𝟙 A ≫ e.hom)) :=
+      Preadditive.comp_neg e.inv (𝟙 A ≫ e.hom)
+    have h₃ : e.inv ≫ (𝟙 A ≫ e.hom) = 𝟙 V :=
+      (congrArg (fun f : A ⟶ V => e.inv ≫ f) (Category.id_comp e.hom)).trans e.inv_hom_id
+    exact h₁.trans (h₂.trans (congrArg (fun f : V ⟶ V => -f) h₃))
 
 example : (M.B 0).hom point = (0, 3) := by
   norm_num [M, three, threeLinear, point]
@@ -225,16 +242,38 @@ private abbrev totalPoint : (M.lodayBCBicomplex.total (ComplexShape.down ℕ)).X
 
 private lemma totalImage_value :
     totalDetector.hom ((M.lodayBCTotalIso.hom.f 2).hom totalPoint) = (11, 0) := by
-  have h := congrArg (fun f => f ≫ totalDetector) (M.lodayBCTotalIso_ι 1 1 2 rfl)
+  let A : ModuleCat.{0} R := (M.connesBicomplex.X 1).X 1
+  let U : ModuleCat.{0} R := (M.lodayBCBicomplex.total (ComplexShape.down ℕ)).X 2
+  let W : ModuleCat.{0} R := (M.connesBicomplex.total (ComplexShape.down ℕ)).X 2
+  let e : A ≅ V := M.connesBicomplexCellIso 1 1 (by decide)
+  let i : A ⟶ U := M.lodayBCBicomplex.ιTotal (ComplexShape.down ℕ) 1 1 2 rfl
+  let j : A ⟶ W := M.connesBicomplex.ιTotal (ComplexShape.down ℕ) 1 1 2 rfl
+  let t : U ⟶ W := M.lodayBCTotalIso.hom.f 2
+  let d : W ⟶ V := totalDetector
   have hs : MixedComplex.lodayCellSign 1 1 = (-1 : ℤˣ) := by
     norm_num [MixedComplex.lodayCellSign, MixedComplex.lodayColumnSign,
       ComplexShape.ε_down_ℕ]
-  simp only [hs, Units.smul_def, Units.val_neg, Units.val_one, neg_one_smul,
-    neg_comp, Category.id_comp, Category.assoc, totalDetector_cell] at h
-  have hc := congrArg (fun f => (M.lodayBCCellIso 1 1 (by decide)).inv ≫ f) h
-  simp only [MixedComplex.lodayBCCellIso, Category.assoc, comp_neg,
-    Iso.inv_hom_id] at hc
-  have hv := congrArg (fun f : V ⟶ V => f.hom point) hc
+  have hiRaw : i ≫ t = (MixedComplex.lodayCellSign 1 1 • 𝟙 A) ≫ j :=
+    M.lodayBCTotalIso_ι 1 1 2 rfl
+  have hiScalar : MixedComplex.lodayCellSign 1 1 • 𝟙 A = -𝟙 A := by
+    rw [hs]
+    simp only [Units.smul_def, Units.val_neg, Units.val_one, neg_one_smul]
+  have hi : i ≫ t = (-𝟙 A) ≫ j :=
+    hiRaw.trans (congrArg (fun f : A ⟶ A => f ≫ j) hiScalar)
+  have hj : i ≫ t = -j :=
+    hi.trans ((Preadditive.neg_comp (𝟙 A) j).trans
+      (congrArg (fun f : A ⟶ W => -f) (Category.id_comp j)))
+  have hr : j ≫ d = e.hom := totalDetector_cell
+  have hh : (i ≫ t) ≫ d = -e.hom :=
+    (congrArg (fun f : A ⟶ W => f ≫ d) hj).trans
+      ((Preadditive.neg_comp j d).trans (congrArg (fun f : A ⟶ V => -f) hr))
+  have he : e.inv ≫ ((i ≫ t) ≫ d) = -𝟙 V :=
+    (congrArg (fun f : A ⟶ V => e.inv ≫ f) hh).trans
+      ((Preadditive.comp_neg e.inv e.hom).trans
+        (congrArg (fun f : V ⟶ V => -f) e.inv_hom_id))
+  have hv := congrArg (fun f : V ⟶ V => f.hom point) he
+  simp only [ModuleCat.hom_comp, ModuleCat.hom_neg, ModuleCat.hom_id,
+    LinearMap.comp_apply, LinearMap.neg_apply, LinearMap.id_apply] at hv
   change totalDetector.hom ((M.lodayBCTotalIso.hom.f 2).hom totalPoint) = -point at hv
   exact hv.trans (by
     change -((1, 0) : ZMod 12 × ZMod 12) = (11, 0)

@@ -148,27 +148,37 @@ private lemma chain_sc_f_zero {E : Type u} [Category.{v} E] [Abelian E]
 
 private lemma NX_d_zero : NX.d 1 0 = 0 := by
   apply normalized_d_zero X
-  have h0 : X.δ (0 : Fin 2) = 𝟙 A := rfl
-  have h1 : X.δ (1 : Fin 2) = 𝟙 A := rfl
   rw [alternatingFaceMapComplex_obj_d]
-  simp only [AlternatingFaceMapComplex.objD, Fin.sum_univ_two,
-    Fin.val_zero, Fin.val_one, pow_zero, pow_one, one_smul, neg_one_smul,
-    h0, h1, add_neg_cancel]
+  change (∑ i : Fin 2, (-1 : ℤ) ^ i.val • X.δ i) = 0
+  let f : Fin 2 → (A ⟶ A) := fun i => (-1 : ℤ) ^ i.val • X.δ i
+  have h0 : f 0 = 𝟙 A := by
+    change (1 : ℤ) • X.δ (0 : Fin 2) = 𝟙 A
+    simpa only [one_smul] using (rfl : X.δ (0 : Fin 2) = 𝟙 A)
+  have h1 : f 1 = -𝟙 A := by
+    change (-1 : ℤ) • X.δ (1 : Fin 2) = -𝟙 A
+    exact (neg_one_smul (X.δ (1 : Fin 2))).trans
+      (congrArg (fun m : A ⟶ A => -m) (rfl : X.δ (1 : Fin 2) = 𝟙 A))
+  exact (Fin.sum_univ_two f).trans
+    ((congrArg₂ (fun a b : A ⟶ A => a + b) h0 h1).trans (add_neg_cancel (𝟙 A)))
 
 private lemma NY_d_zero : NY.d 1 0 = 0 := by
   apply normalized_d_zero Y
-  have hx0 : X.δ (0 : Fin 2) = 𝟙 A := rfl
-  have hx1 : X.δ (1 : Fin 2) = 𝟙 A := rfl
-  have h0 : Y.δ (0 : Fin 2) = 𝟙 raw := by
-    change F.map (X.δ (0 : Fin 2)) = 𝟙 raw
-    exact (congrArg (fun f : A ⟶ A => F.map f) hx0).trans (F.map_id A)
-  have h1 : Y.δ (1 : Fin 2) = 𝟙 raw := by
-    change F.map (X.δ (1 : Fin 2)) = 𝟙 raw
-    exact (congrArg (fun f : A ⟶ A => F.map f) hx1).trans (F.map_id A)
+  have hδ : ∀ i : Fin 2, Y.δ i = 𝟙 raw := by
+    intro i
+    change F.map (X.δ i) = 𝟙 raw
+    exact (congrArg (fun m : A ⟶ A => F.map m) (rfl : X.δ i = 𝟙 A)).trans (F.map_id A)
   rw [alternatingFaceMapComplex_obj_d]
-  simp only [AlternatingFaceMapComplex.objD, Fin.sum_univ_two,
-    Fin.val_zero, Fin.val_one, pow_zero, pow_one, one_smul, neg_one_smul,
-    h0, h1, add_neg_cancel]
+  change (∑ i : Fin 2, (-1 : ℤ) ^ i.val • Y.δ i) = 0
+  let f : Fin 2 → (raw ⟶ raw) := fun i => (-1 : ℤ) ^ i.val • Y.δ i
+  have h0 : f 0 = 𝟙 raw := by
+    change (1 : ℤ) • Y.δ (0 : Fin 2) = 𝟙 raw
+    simpa only [one_smul] using hδ 0
+  have h1 : f 1 = -𝟙 raw := by
+    change (-1 : ℤ) • Y.δ (1 : Fin 2) = -𝟙 raw
+    exact (neg_one_smul (Y.δ (1 : Fin 2))).trans
+      (congrArg (fun m : raw ⟶ raw => -m) (hδ 1))
+  exact (Fin.sum_univ_two f).trans
+    ((congrArg₂ (fun a b : raw ⟶ raw => a + b) h0 h1).trans (add_neg_cancel (𝟙 raw)))
 
 private lemma MX_d_zero : MX.d 1 0 = 0 := by
   change F.map (NX.d 1 0) = 0
@@ -351,7 +361,7 @@ example : targetDetector.hom
 example : Projective (NX.X 0) := by
   let _ : Projective (X.obj (op ⦋0⦌)) := by
     change Projective A
-    exact ModuleCat.projective_of_free (Module.Basis.singleton PUnit ℤ)
+    exact ModuleCat.projective_of_free (Module.Basis.singleton Unit ℤ)
   exact SimplicialObject.normalizedDegree_projective X 0
 
 private def negA : A ≅ A where
