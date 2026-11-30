@@ -46,10 +46,10 @@ local notation "Operator" => Matrix Bits Bits ℂ
 
 /-- **`[[n, k, d]]` quantum code.** For positive `n`, `k`, and `d`, a subspace `Q` of the complex
 amplitudes on the `n`-qubit computational basis has dimension `2^k`, and its orthogonal projector
-(a self-adjoint idempotent with range `Q`) has Pauli distance at least `d` but not at least `d + 1`.
-Thus `d` is the least weight of a Pauli operator whose compression is not a scalar multiple of the
-projector (John Preskill, Chapter 7, Section 7.3.1, equation (7.34)). The separate `k = 0`
-convention of Daniel Gottesman (PhD thesis, Section 3.2) is excluded. -/
+projector (a self-adjoint idempotent with range `Q`) has Pauli distance at least `d` but not at
+least `d + 1`. The least-weight characterization of John Preskill (Chapter 7, Section 7.3.1,
+equation (7.34)) is proved in `isNKDQuantumCode_iff`. The separate `k = 0` convention of Daniel
+Gottesman (PhD thesis, Section 3.2) is excluded. -/
 def IsNKDQuantumCode (n k d : ℕ) (Q : Submodule ℂ ((Fin n → ZMod 2) → ℂ)) : Prop :=
   1 ≤ n ∧ 1 ≤ k ∧ 1 ≤ d ∧ Module.finrank ℂ Q = 2 ^ k ∧
     ∃ P : Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ,
@@ -77,24 +77,22 @@ theorem hasDistanceAtLeast_one {P : Operator} (hPP : P * P = P) : HasDistanceAtL
 -- An idempotent acts as the identity on its range.
 private theorem mul_eq_right_of_range_eq {P R : Operator} (hPP : P * P = P)
     (hr : LinearMap.range (Matrix.toLin' P) = LinearMap.range (Matrix.toLin' R)) : P * R = R := by
+  have hp : IsIdempotentElem (Matrix.toLin' P) := by
+    change Matrix.toLin' P * Matrix.toLin' P = Matrix.toLin' P
+    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hPP]
   apply Matrix.toLin'.injective
   rw [Matrix.toLin'_mul]
-  apply LinearMap.ext
-  intro v
-  have hv : Matrix.toLin' R v ∈ LinearMap.range (Matrix.toLin' P) := by
-    rw [hr]
-    exact LinearMap.mem_range_self _ _
-  obtain ⟨w, hw⟩ := LinearMap.mem_range.mp hv
-  rw [LinearMap.comp_apply, ← hw, ← Matrix.toLin'_mul_apply, hPP]
+  exact (LinearMap.IsIdempotentElem.comp_eq_right_iff hp _).mpr hr.symm.le
 
 /-- **Exact distance via a Pauli witness.** For any self-adjoint idempotent `P` with range `Q`,
 `Q` is an `[[n, k, d]]` code exactly when `n`, `k` and `d` are positive, `Q` has dimension `2^k`,
-`P` has distance at least `d`, and some Pauli operator of weight `d` has compression not
-proportional to `P`. -/
+every Pauli operator of weight less than `d` compresses to a scalar multiple of `P`, and some
+Pauli operator of weight `d` does not (John Preskill, Chapter 7, Section 7.3.1, equation (7.34)). -/
 theorem isNKDQuantumCode_iff {Q : Submodule ℂ (Bits → ℂ)} {P : Operator}
     (hP : Pᴴ = P) (hPP : P * P = P) (hQ : LinearMap.range (Matrix.toLin' P) = Q) :
     IsNKDQuantumCode n k d Q ↔
-      1 ≤ n ∧ 1 ≤ k ∧ 1 ≤ d ∧ Module.finrank ℂ Q = 2 ^ k ∧ HasDistanceAtLeast P d ∧
+      1 ≤ n ∧ 1 ≤ k ∧ 1 ≤ d ∧ Module.finrank ℂ Q = 2 ^ k ∧
+        (∀ a b : Bits, pauliWeight a b < d → ∃ c : ℂ, P * pauli a b * P = c • P) ∧
         ∃ a b : Bits, pauliWeight a b = d ∧ ∀ c : ℂ, P * pauli a b * P ≠ c • P := by
   constructor
   · rintro ⟨hn, hk, hd, hdim, R, hR, hRR, hr, hlo, hhi⟩

@@ -17,7 +17,8 @@ import Mathlib.LinearAlgebra.Dimension.Constructions
 On one qubit the full space has dimension two. Its projector is the identity, so the only
 weight-zero error compresses to the identity. The weight-one bit flip exchanges the two basis
 states, so its compression has a nonzero off-diagonal entry and is not a scalar multiple of the
-projector. The expected distance is therefore one, not zero or two.
+projector. On two qubits, both `X ⊗ I` and `X ⊗ X` compress to nonscalar operators on the full
+space. The first rules out distance two although the second is a weight-two witness.
 -/
 
 namespace Cslib.CodingTheory.QuantumCode.Tests
@@ -39,36 +40,69 @@ private theorem weight_X : pauliWeight (1 : Bits) 0 = 1 := by
   rw [pauliWeight_eq_hammingNorm]
   decide
 
--- On the full space the (1, 0) entry is one for X and zero for any scalar matrix.
-private theorem X_not_scalar (c : ℂ) : (1 : Operator) * pauli 1 0 * 1 ≠ c • (1 : Operator) := by
+-- In column zero a nonzero bit flip sends the basis vector at zero to the one at `a`.
+private theorem flip_not_scalar {n : ℕ} (a : Fin n → ZMod 2) (ha : a ≠ 0) (c : ℂ) :
+    (1 : Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ) * pauli a 0 * 1 ≠ c • 1 := by
   intro h
-  have hentry := congrArg (fun M : Operator => M 1 0) h
-  have hX : pauli (1 : Bits) 0 1 0 = 1 := by
-    change Matrix.col (pauli (1 : Bits) 0) 0 1 = 1
+  have hentry := congrArg (fun M : Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ => M a 0) h
+  have hX : pauli a 0 a 0 = 1 := by
+    change Matrix.col (pauli a 0) 0 a = 1
     rw [← Matrix.mulVec_single_one, pauli_mulVec_apply]
     simp [add_self_eq_zero, sign_zero]
-  have hne : (1 : Bits) ≠ 0 := by decide
-  simp [hX, hne] at hentry
+  simp [hX, ha] at hentry
+
+-- Both labels must vanish at weight zero, so this error fixes each basis vector.
+private theorem full_detects_weight_zero {n : ℕ} (a b : Fin n → ZMod 2)
+    (hw : pauliWeight a b < 1) :
+    ∃ c : ℂ, (1 : Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ) * pauli a b * 1 = c • 1 := by
+  rw [pauliWeight_eq_hammingNorm, hammingNorm_lt_one, funext_iff] at hw
+  have ha : a = 0 := funext fun i => congrArg Prod.fst (hw i)
+  have hb : b = 0 := funext fun i => congrArg Prod.snd (hw i)
+  subst a b
+  refine ⟨1, ?_⟩
+  simp only [one_mul, mul_one, one_smul]
+  apply Matrix.ext_of_mulVec_single
+  intro j
+  rw [Matrix.one_mulVec]
+  funext i
+  simp [pauli_mulVec_apply, sign_zero]
 
 example : IsNKDQuantumCode 1 1 1 Full := by
   apply (isNKDQuantumCode_iff (k := 1) (d := 1) conjTranspose_one (one_mul _)
     range_one).mpr
-  exact ⟨le_rfl, le_rfl, le_rfl, full_dim, hasDistanceAtLeast_one (one_mul _),
-    1, 0, weight_X, X_not_scalar⟩
+  exact ⟨le_rfl, le_rfl, le_rfl, full_dim, full_detects_weight_zero,
+    1, 0, weight_X, flip_not_scalar 1 (by decide)⟩
 
 example : ¬ IsNKDQuantumCode 1 1 0 Full := by
   intro h
   have hpos := ((isNKDQuantumCode_iff conjTranspose_one (one_mul _) range_one).mp h).2.2.1
   omega
 
-example : ¬ IsNKDQuantumCode 1 1 2 Full := by
+local notation "Bits₂" => (Fin 2 → ZMod 2)
+local notation "Operator₂" => Matrix Bits₂ Bits₂ ℂ
+local notation "Full₂" => (⊤ : Submodule ℂ (Bits₂ → ℂ))
+
+private theorem XI_weight_and_compression :
+    pauliWeight (![1, 0] : Bits₂) 0 = 1 ∧
+      ∀ c : ℂ, (1 : Operator₂) * pauli ![1, 0] 0 * 1 ≠ c • 1 := by
+  constructor
+  · rw [pauliWeight_eq_hammingNorm]
+    decide
+  · exact flip_not_scalar ![1, 0] (by decide)
+
+example : pauliWeight (1 : Bits₂) 0 = 2 ∧
+    ∀ c : ℂ, (1 : Operator₂) * pauli 1 0 * 1 ≠ c • 1 := by
+  constructor
+  · rw [pauliWeight_eq_hammingNorm]
+    decide
+  · exact flip_not_scalar 1 (by decide)
+
+example : ¬ IsNKDQuantumCode 2 2 2 Full₂ := by
+  have hR : LinearMap.range (Matrix.toLin' (1 : Operator₂)) = Full₂ := by simp
   intro h
-  obtain ⟨_, _, _, _, _, a, b, hw, _⟩ :=
-    (isNKDQuantumCode_iff conjTranspose_one (one_mul _) range_one).mp h
-  have hle : pauliWeight a b ≤ 1 := by
-    rw [pauliWeight_eq_hammingNorm]
-    simpa using (hammingNorm_le_card_fintype (x := fun i => (a i, b i)))
-  omega
+  obtain ⟨_, _, _, _, hlo, _⟩ := (isNKDQuantumCode_iff conjTranspose_one (one_mul _) hR).mp h
+  obtain ⟨c, hc⟩ := hlo ![1, 0] 0 (by rw [XI_weight_and_compression.1]; decide)
+  exact XI_weight_and_compression.2 c hc
 
 example : ¬ IsNKDQuantumCode 1 2 1 Full := by
   intro h
