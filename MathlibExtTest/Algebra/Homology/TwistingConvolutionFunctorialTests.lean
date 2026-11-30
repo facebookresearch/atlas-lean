@@ -179,6 +179,47 @@ private abbrev product {B : H} [MonObj B]
     (z z' : HomComplex.Cochain I B 0) : HomComplex.Cochain I B 0 :=
   cast (congrArg (HomComplex.Cochain I B) (zero_add (0 : ℤ))) (conv z z')
 
+private lemma cochain_cast_trans {K L : H} {a b c : ℤ} (hab : a = b) (hbc : b = c)
+    (z : HomComplex.Cochain K L a) :
+    cast (congrArg (HomComplex.Cochain K L) hbc)
+        (cast (congrArg (HomComplex.Cochain K L) hab) z) =
+      cast (congrArg (HomComplex.Cochain K L) (hab.trans hbc)) z := by
+  cases hab
+  cases hbc
+  rfl
+
+private lemma cochain_cast_units_smul {K L : H} {a b : ℤ} (hab : a = b)
+    (u : ℤˣ) (z : HomComplex.Cochain K L a) :
+    cast (congrArg (HomComplex.Cochain K L) hab) (u • z) =
+      u • cast (congrArg (HomComplex.Cochain K L) hab) z := by
+  cases hab
+  rfl
+
+private lemma cochain_cast_postcomp {K L N : H} {a b : ℤ} (hab : a = b)
+    (z : HomComplex.Cochain K L a) (φ : L ⟶ N) :
+    (cast (congrArg (HomComplex.Cochain K L) hab) z).comp
+        (HomComplex.Cochain.ofHom φ) (add_zero b) =
+      cast (congrArg (HomComplex.Cochain K N) hab)
+        (z.comp (HomComplex.Cochain.ofHom φ) (add_zero a)) := by
+  cases hab
+  rfl
+
+private lemma cochain_cast_conv_left {B : H} [MonObj B] {a a' b : ℤ} (ha : a = a')
+    (z : HomComplex.Cochain I B a) (z' : HomComplex.Cochain I B b) :
+    conv (cast (congrArg (HomComplex.Cochain I B) ha) z) z' =
+      cast (congrArg (HomComplex.Cochain I B) (congrArg (fun n : ℤ => n + b) ha))
+        (conv z z') := by
+  cases ha
+  rfl
+
+private lemma cochain_cast_conv_right {B : H} [MonObj B] {a b b' : ℤ} (hb : b = b')
+    (z : HomComplex.Cochain I B a) (z' : HomComplex.Cochain I B b) :
+    conv z (cast (congrArg (HomComplex.Cochain I B) hb) z') =
+      cast (congrArg (HomComplex.Cochain I B) (congrArg (fun n : ℤ => a + n) hb))
+        (conv z z') := by
+  cases hb
+  rfl
+
 private def productLeft {B : H} [MonObj B] (z' : HomComplex.Cochain I B 0) :
     HomComplex.Cochain I B 0 →+ HomComplex.Cochain I B 0 where
   toFun z := product z z'
@@ -209,11 +250,13 @@ private def productRight {B : H} [MonObj B] (z : HomComplex.Cochain I B 0) :
 
 private lemma product_smul_left {B : H} [MonObj B] (n : ℤ)
     (z z' : HomComplex.Cochain I B 0) : product (n • z) z' = n • product z z' := by
-  simpa using map_intCast_smul (productLeft z') ℤ ℤ n z
+  change (productLeft z') (n • z) = n • (productLeft z') z
+  exact map_intCast_smul (productLeft z') ℤ ℤ n z
 
 private lemma product_smul_right {B : H} [MonObj B] (n : ℤ)
     (z z' : HomComplex.Cochain I B 0) : product z (n • z') = n • product z z' := by
-  simpa using map_intCast_smul (productRight z) ℤ ℤ n z'
+  change (productRight z) (n • z') = n • (productRight z) z'
+  exact map_intCast_smul (productRight z) ℤ ℤ n z'
 
 private lemma product_units : product scalarUnit scalarUnit = scalarUnit :=
   CochainComplex.conv_one_left scalarUnit
@@ -222,10 +265,24 @@ private lemma product_scalar_units (n m : ℤ) :
     product (n • scalarUnit) (m • scalarUnit) = (n * m) • scalarUnit := by
   rw [product_smul_left, product_smul_right, product_units, smul_smul]
 
+private lemma product_postcomp {B B' : H} [MonObj B] [MonObj B']
+    (z z' : HomComplex.Cochain I B 0) (φ : B ⟶ B') [IsMonHom φ] :
+    (product z z').comp (HomComplex.Cochain.ofHom φ) (add_zero 0) =
+      product (z.comp (HomComplex.Cochain.ofHom φ) (add_zero 0))
+        (z'.comp (HomComplex.Cochain.ofHom φ) (add_zero 0)) := by
+  change (cast (congrArg (HomComplex.Cochain I B) (zero_add (0 : ℤ)))
+      (conv z z')).comp (HomComplex.Cochain.ofHom φ) (add_zero 0) =
+    cast (congrArg (HomComplex.Cochain I B') (zero_add (0 : ℤ)))
+      (conv (z.comp (HomComplex.Cochain.ofHom φ) (add_zero 0))
+        (z'.comp (HomComplex.Cochain.ofHom φ) (add_zero 0)))
+  rw [cochain_cast_postcomp]
+  exact congrArg
+    (cast (congrArg (HomComplex.Cochain I B') (zero_add (0 : ℤ))))
+    (CochainComplex.conv_postcomp z z' φ)
+
 private lemma projection_product (i : Fin 3) (z z' : HomComplex.Cochain I A 0) :
     projection i (product z z') = product (projection i z) (projection i z') := by
-  simpa only [projection, product] using
-    (CochainComplex.conv_postcomp z z' (projectionHom i))
+  exact product_postcomp z z' (projectionHom i)
 
 private lemma measure_product (v w : Fin 3 → ℤ) (i : Fin 3) :
     measure i (product (valueCochain v) (valueCochain w)) = v i * w i := by
@@ -233,6 +290,18 @@ private lemma measure_product (v w : Fin 3 → ℤ) (i : Fin 3) :
   rw [projection_product, projection_value, projection_value, product_scalar_units,
     scalarProbe_smul, scalarProbe_unit]
   simp
+
+private lemma product_first_value : measure 0 (product f g) = 2 := by
+  rw [measure_product firstWeights secondWeights 0]
+  norm_num [firstWeights, secondWeights]
+
+private lemma product_second_value : measure 1 (product f g) = 2 := by
+  rw [measure_product firstWeights secondWeights 1]
+  norm_num [firstWeights, secondWeights]
+
+private lemma product_third_value : measure 2 (product f g) = 3 := by
+  rw [measure_product firstWeights secondWeights 2]
+  norm_num [firstWeights, secondWeights]
 
 example : measure 0 f = 1 ∧ measure 1 f = 2 ∧ measure 2 f = 3 := by
   simp [f, measure_value, firstWeights]
@@ -242,12 +311,11 @@ example : measure 0 g = 2 ∧ measure 1 g = 1 ∧ measure 2 h = 2 := by
 
 example : measure 0 (product f g) = 2 ∧ measure 1 (product f g) = 2 ∧
     measure 2 (product f g) = 3 := by
-  norm_num [f, g, measure_product, firstWeights, secondWeights]
+  exact ⟨product_first_value, product_second_value, product_third_value⟩
 
 example : product f g ≠ 0 := by
   intro hz
-  have hv : measure 0 (product f g) = 2 := by
-    norm_num [f, g, measure_product, firstWeights, secondWeights]
+  have hv := product_first_value
   rw [hz, map_zero] at hv
   norm_num at hv
 
@@ -255,32 +323,45 @@ example : measure 0 (product (f + f) g) = 4 := by
   have hsum : product (f + f) g = product f g + product f g :=
     (productLeft g).map_add f f
   rw [hsum, map_add]
-  norm_num [f, g, measure_product, firstWeights, secondWeights]
+  simp only [product_first_value]
+  norm_num
 
 example : measure 0 (product f (g + g)) = 4 := by
   have hsum : product f (g + g) = product f g + product f g :=
     (productRight f).map_add g g
   rw [hsum, map_add]
-  norm_num [f, g, measure_product, firstWeights, secondWeights]
+  simp only [product_first_value]
+  norm_num
 
 example : measure 0 (product ((-1 : ℤˣ) • f) g) = -2 := by
   have hs : product ((-1 : ℤˣ) • f) g = (-1 : ℤˣ) • product f g := by
-    simpa only [product] using CochainComplex.conv_smul_left (-1 : ℤˣ) f g
+    have hscalar := congrArg
+      (cast (congrArg (HomComplex.Cochain I A) (zero_add (0 : ℤ))))
+      (CochainComplex.conv_smul_left (-1 : ℤˣ) f g)
+    simpa only [product, cochain_cast_units_smul] using hscalar
   rw [hs]
   simp only [Units.neg_smul, one_smul, map_neg]
-  norm_num [f, g, measure_product, firstWeights, secondWeights]
+  rw [product_first_value]
 
 example : measure 0 (product f ((-1 : ℤˣ) • g)) = -2 := by
   have hs : product f ((-1 : ℤˣ) • g) = (-1 : ℤˣ) • product f g := by
-    simpa only [product] using CochainComplex.conv_smul_right (-1 : ℤˣ) f g
+    have hscalar := congrArg
+      (cast (congrArg (HomComplex.Cochain I A) (zero_add (0 : ℤ))))
+      (CochainComplex.conv_smul_right (-1 : ℤˣ) f g)
+    simpa only [product, cochain_cast_units_smul] using hscalar
   rw [hs]
   simp only [Units.neg_smul, one_smul, map_neg]
-  norm_num [f, g, measure_product, firstWeights, secondWeights]
+  rw [product_first_value]
 
 example : product (product f g) h = product f (product g h) ∧
     measure 2 (product (product f g) h) = 6 := by
   constructor
-  · simpa only [product] using CochainComplex.conv_assoc f g h
+  · have hassoc := congrArg
+      (cast (congrArg (HomComplex.Cochain I A)
+        (show (0 : ℤ) + (0 + 0) = 0 by decide)))
+      (CochainComplex.conv_assoc f g h)
+    simpa only [product, cochain_cast_conv_left, cochain_cast_conv_right,
+      cochain_cast_trans] using hassoc
   · change scalarProbe (projection 2 (product (product f g) h)) = 6
     rw [projection_product, projection_product]
     rw [show projection 2 f = firstWeights 2 • scalarUnit from
@@ -364,8 +445,7 @@ private lemma post_value (v : Fin 3 → ℤ) (e : Equiv.Perm (Fin 3)) :
 private lemma post_product (e : Equiv.Perm (Fin 3))
     (z z' : HomComplex.Cochain I A 0) :
     post e (product z z') = product (post e z) (post e z') := by
-  simpa only [post, product] using
-    CochainComplex.conv_postcomp z z' (permutation e)
+  exact product_postcomp z z' (permutation e)
 
 private abbrev swap01 : Equiv.Perm (Fin 3) := Equiv.swap 0 1
 private abbrev swap12 : Equiv.Perm (Fin 3) := Equiv.swap 1 2
@@ -400,7 +480,7 @@ example : zeroMC.map (𝟙 I) (𝟙 A) = zeroMC ∧
     measure 2 (product f g) = 3 := by
   constructor
   · exact CochainComplex.MaurerCartan.map_id zeroMC
-  · norm_num [f, g, measure_product, firstWeights, secondWeights]
+  · exact product_third_value
 
 example : (zeroMC.map (𝟙 I) (permutation swap01)).tau = 0 ∧
     measure 0 (post swap01 f) = 2 := by
