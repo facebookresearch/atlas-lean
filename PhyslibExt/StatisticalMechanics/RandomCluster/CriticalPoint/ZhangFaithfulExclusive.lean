@@ -27,17 +27,17 @@ percolation on the square lattice `ℤ²`.
 Primal and face-dual walks are embedded in the doubled lattice (`zfe_primalSubdiv`,
 `zfe_faceSubdiv`); a primal crossing and a dual crossing would meet at a shared edge that is both
 open and closed. This proves `zfe_faithfulMatchedExclusive` for every `N`. Combined with
-`ZhangHarris`, the headlines `zfe_percolationProbability_zero` (`θ(1/2) = 0`) and
-`zfe_criticalProbability_eq_half` (`p_c = 1/2`) are unconditional: they hold for Bernoulli bond
-percolation on the square lattice `ℤ²` with no further hypotheses.
+`ZhangHarris`, it gives `θ(1/2) = 0` and `p_c = 1/2` for Bernoulli bond percolation on the square
+lattice `ℤ²`, with no further hypotheses. The headlines `theta_two_half_eq_zero` and
+`pc_two_eq_half` state them for `StatMech.Percolation.theta` and `StatMech.Percolation.pc`.
 
 ## ii. Key results
 
 - `zfe_faithfulMatchedExclusive`: primal horizontal and face-dual vertical crossings are disjoint.
-- `zfe_percolationProbability_zero`: no percolation at `p = 1/2` for Bernoulli bond percolation on
-  `ℤ²` (unconditional).
-- `zfe_criticalProbability_eq_half`: Kesten's theorem `p_c = 1/2` for Bernoulli bond percolation
-  on `ℤ²` (unconditional).
+- `theta_two_half_eq_zero`: no infinite cluster at `p = 1/2` for Bernoulli bond percolation on
+  `ℤ²`, `θ_2(1/2) = 0` (Harris 1960).
+- `pc_two_eq_half`: Kesten's theorem `p_c(2) = 1/2` for Bernoulli bond percolation on `ℤ²`
+  (Kesten 1980).
 
 ## iii. Table of contents
 
@@ -47,6 +47,10 @@ percolation on the square lattice `ℤ²` with no further hypotheses.
 
 ## iv. References
 
+* H. Duminil-Copin, *Introduction to Bernoulli percolation*, lecture notes, IHÉS (version of
+  7 October 2018), Corollary 4.2 and Theorem 4.3.
+* T. E. Harris, *A lower bound for the critical probability in a certain percolation process*,
+  Proc. Cambridge Philos. Soc. 56 (1960), 13–20.
 * H. Kesten, *The critical probability of bond percolation on the square lattice equals 1/2*, Comm.
   Math. Phys. 74 (1980).
 * Y. Zhang's argument, as presented in G. Grimmett, *Percolation*, 2nd ed., Springer (1999), Section
@@ -382,7 +386,7 @@ lemma zfe_faithfulMatchedExclusive (N : ℕ) :
 /-- No percolation at `p = 1/2` for Bernoulli bond percolation on the square lattice `ℤ²`: under the
 product measure with edge density `1/2`, the open cluster of the origin is infinite with
 probability `0` (unconditional). -/
-theorem zfe_percolationProbability_zero :
+private theorem zfe_percolationProbability_zero :
     percolationProbability 2 (2⁻¹ : NNReal)
       StatMech.Universality.half_le_one = 0 :=
   zih_percolationProbability_zero_of_faithful_exclusive
@@ -390,7 +394,7 @@ theorem zfe_percolationProbability_zero :
 
 /-- Kesten's theorem: the critical probability `p_c = sup {p ∈ [0, 1] : θ(p) = 0}` of Bernoulli
 bond percolation on the square lattice `ℤ²` is `1/2` (unconditional). -/
-theorem zfe_criticalProbability_eq_half :
+private theorem zfe_criticalProbability_eq_half :
     criticalProbability 2 = (1 : ℝ) / 2 := by
   apply zih_criticalProbability_eq_half_of_faithful_exclusive
     zfe_faithfulMatchedExclusive
@@ -400,5 +404,34 @@ theorem zfe_criticalProbability_eq_half :
     exact StatMech.RSW.Box.measurableSet_verticalCrossingEvent 0 (n - 1) (-1) n
   · intro n _hn
     exact StatMech.RSW.Box.measurableSet_horizontalCrossingEvent (-1) n 0 (n - 1)
+
+/-- **No infinite cluster at `p = 1/2` on `ℤ²`** (Harris 1960): for Bernoulli bond percolation on
+the square lattice, `θ_2(1/2) = ℙ_{1/2}(0 is in an infinite cluster) = 0`. In particular
+`p_c(2) ≥ 1/2`. Source: H. Duminil-Copin, *Introduction to Bernoulli percolation*, lecture notes
+(2018), Corollary 4.2, proved there from the self-duality identity `ℙ_{1/2}(H_n) = 1/2` (4.1) and
+Proposition 4.1, which uses the uniqueness of the infinite cluster; T. E. Harris, Proc. Cambridge
+Philos. Soc. 56 (1960). -/
+theorem theta_two_half_eq_zero :
+    StatMech.Percolation.theta 2 (1 / 2 : ℝ≥0) (by norm_num) = 0 := by
+  have key : ∀ (p : ℝ≥0) (hp : p ≤ 1), p = 2⁻¹ → StatMech.Percolation.theta 2 p hp = 0 := by
+    rintro p _hp rfl
+    have h := zfe_percolationProbability_zero
+    rw [StatMech.Universality.percolationProbability,
+      StatMech.Universality.percolationEvent_eq] at h
+    rw [StatMech.Percolation.theta, Measure.real, h, ENNReal.toReal_zero]
+  exact key _ _ (one_div (2 : ℝ≥0))
+
+/-- **Kesten's theorem** (Kesten 1980): the critical probability of Bernoulli bond percolation on
+the square lattice `ℤ²` equals `1/2`. Together with `theta_two_half_eq_zero` it gives the second
+assertion of the source theorem, that there is no infinite cluster at `p_c`. Source:
+H. Duminil-Copin, *Introduction to Bernoulli percolation*, lecture notes (2018), Theorem 4.3,
+proved there from Corollary 4.2 and exponential decay below `p_c` (Theorem 3.3); H. Kesten,
+Comm. Math. Phys. 74 (1980). -/
+theorem pc_two_eq_half :
+    StatMech.Percolation.pc 2 = 1 / 2 := by
+  have h : ((StatMech.Percolation.pc 2 : ℝ≥0) : ℝ) = 1 / 2 := by
+    rw [← StatMech.Universality.criticalProbability_eq_pc]
+    exact zfe_criticalProbability_eq_half
+  exact_mod_cast h
 
 end StatMech.TwoDim
