@@ -85,27 +85,44 @@ example :
   have ht₂ : t ^ 2 < 1 := by nlinarith
   nlinarith [mul_pos (sub_pos.mpr ht₁) (show 0 < 3 - (1 + t + t ^ 2) by linarith)]
 
--- On [0, 1], the baseline is t and the competing hazard is z₀² t. At z₀ = 1
--- the cumulative total hazard is t²; either cause gets half the lost mass.
-example :
-    absoluteRisk (0 : Fin 1 → ℝ) (fun _ ↦ 1) id (fun t z ↦ z 0 ^ 2 * t) 0 1 =
-      (1 - Real.exp (-1)) / 2 := by
-  rw [absoluteRisk_eq_integral_Ioc (by norm_num), ← intervalIntegral.integral_of_le (by norm_num)]
-  have hcum (u : ℝ) : (∫ v in 0..u, v + v) = u ^ 2 := by
+-- At z₀ = 1 the two hazards both equal age t. The cumulative total hazard from age a
+-- to age t is t² - a²; either cause gets half the lost mass.
+private lemma one_year_from_linear_hazards (a : ℝ) :
+    absoluteRisk (0 : Fin 1 → ℝ) (fun _ ↦ 1) id (fun t z ↦ z 0 ^ 2 * t) a 1 =
+      (1 - Real.exp (-((a + 1) ^ 2 - a ^ 2))) / 2 := by
+  have hforward : a ≤ a + 1 := le_add_of_nonneg_right zero_le_one
+  rw [absoluteRisk_eq_integral_Ioc zero_le_one, ← intervalIntegral.integral_of_le hforward]
+  have hcum (u : ℝ) : (∫ v in a..u, v + v) = u ^ 2 - a ^ 2 := by
     simp_rw [← two_mul]
     rw [intervalIntegral.integral_const_mul, integral_id]
     ring
-  simp only [zero_dotProduct, Real.exp_zero, mul_one, one_pow, one_mul, id_eq, hcum, zero_add]
-  let G (u : ℝ) := (-1 / 2 : ℝ) * Real.exp (-(u ^ 2))
-  have hderiv (u : ℝ) : HasDerivAt G (u * Real.exp (-(u ^ 2))) u := by
-    convert ((hasDerivAt_pow 2 u).neg.exp.const_mul (-1 / 2 : ℝ)) using 1
+  simp only [zero_dotProduct, Real.exp_zero, mul_one, one_pow, one_mul, id_eq, hcum]
+  let G (u : ℝ) := (-1 / 2 : ℝ) * Real.exp (-(u ^ 2 - a ^ 2))
+  have hderiv (u : ℝ) : HasDerivAt G (u * Real.exp (-(u ^ 2 - a ^ 2))) u := by
+    convert (((hasDerivAt_pow 2 u).sub_const (a ^ 2)).neg.exp.const_mul (-1 / 2 : ℝ)) using 1
     simp only [Pi.neg_apply]
     ring
-  have hint : IntervalIntegrable (fun u ↦ u * Real.exp (-(u ^ 2))) volume 0 1 :=
-    (by fun_prop : Continuous (fun u : ℝ ↦ u * Real.exp (-(u ^ 2)))).intervalIntegrable _ _
+  have hint : IntervalIntegrable (fun u ↦ u * Real.exp (-(u ^ 2 - a ^ 2))) volume a (a + 1) :=
+    (by fun_prop : Continuous (fun u : ℝ ↦ u * Real.exp (-(u ^ 2 - a ^ 2)))).intervalIntegrable _ _
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ ↦ hderiv u) hint]
-  simp only [G, zero_pow (by decide : (2 : ℕ) ≠ 0), neg_zero, Real.exp_zero, mul_one, one_pow]
+  simp only [G, sub_self, neg_zero, Real.exp_zero, mul_one]
   ring
+
+example :
+    absoluteRisk (0 : Fin 1 → ℝ) (fun _ ↦ 1) id (fun t z ↦ z 0 ^ 2 * t) 0 1 =
+      (1 - Real.exp (-1)) / 2 := by
+  simpa using one_year_from_linear_hazards 0
+
+-- Starting at age 1 instead of age 0 changes the answer: the hazards are evaluated
+-- at attained age, not at elapsed time since the start of the horizon.
+example :
+    let R := absoluteRisk (0 : Fin 1 → ℝ) (fun _ ↦ 1) id (fun t z ↦ z 0 ^ 2 * t) 1 1
+    R = (1 - Real.exp (-3)) / 2 ∧ (1 - Real.exp (-1)) / 2 < R := by
+  dsimp only
+  rw [one_year_from_linear_hazards]
+  norm_num
+  have hexp : Real.exp (-3) < Real.exp (-1) := Real.exp_lt_exp.mpr (by norm_num)
+  linarith
 
 -- Double the relative risk at fixed age and mortality: risk goes up, but does not double.
 example :
