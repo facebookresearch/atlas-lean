@@ -96,11 +96,10 @@ theorem petersson_self_pos [NeZero N] {f : CuspForm (CongruenceSubgroup.Gamma0 N
       (UpperHalfPlane.continuous_im.zpow₀ k fun τ => Or.inl τ.im_pos.ne')
   set D := gammaFundamentalSet (CongruenceSubgroup.Gamma0 N) with hD
   have hint : IntegrableOn h D := by
-    obtain ⟨C, hC⟩ := exists_norm_petersson_le f f
-    refine Measure.integrableOn_of_bounded (volume_gammaFundamentalSet_ne_top (N := N))
-      hc.aestronglyMeasurable (M := C) (Filter.Eventually.of_forall fun τ => ?_)
-    have := hC τ
-    rwa [petersson_self_eq, Complex.norm_real] at this
+    have hI := (petersson_eq_integral_gammaFundamentalSet f f).1.norm
+    have hfun : (fun τ => ‖UpperHalfPlane.petersson k f f τ‖) = h := funext fun τ => by
+      rw [petersson_self_eq, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+    rwa [hfun] at hI
   have heq : petersson f f = ((∫ τ in D, h τ : ℝ) : ℂ) := by
     rw [petersson_eq_integral]
     exact (integral_congr_ae (Filter.Eventually.of_forall fun τ => petersson_self_eq f τ)).trans
