@@ -1,4 +1,4 @@
-# Winding numbers of closed piecewise C¹ paths
+# Winding numbers of closed piecewise C1 paths
 
 - [A continuously differentiable path is piecewise continuously differentiable](of-cont-diff-on.md)
 - [Trans](trans.md)

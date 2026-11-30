@@ -1,4 +1,4 @@
-# Parabolic, strictly hyperbolic and elliptic Möbius transformations
+# Parabolic, strictly hyperbolic and elliptic Mobius transformations
 
 - [Multipliers do not depend on the normalizing map](is-multiplier-iff.md)
 - [The normal form as an identity of complex numbers](sub-div-sub-eq-mul-sub-div-sub.md)
