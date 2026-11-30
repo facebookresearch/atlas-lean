@@ -12,3 +12,7 @@ Hermite–Lindemann, Lindemann–Weierstrass, Gelfond–Schneider, Mahler functi
 - [The square root of 2 is irrational](sqrt-two-irrational.md)
 - [Eventual lower bounds for rational approximations to pi](pi-rational-approximation-eventual-lower-bound.md)
 - [The irrationality exponent of pi is two](pi-irrationality-exponent-two.md)
+
+## Related topics
+
+- [Irrationality and transcendence of zeta values](../../zeta-l-functions/riemann-zeta/irrationality-of-zeta-values/README.md)
