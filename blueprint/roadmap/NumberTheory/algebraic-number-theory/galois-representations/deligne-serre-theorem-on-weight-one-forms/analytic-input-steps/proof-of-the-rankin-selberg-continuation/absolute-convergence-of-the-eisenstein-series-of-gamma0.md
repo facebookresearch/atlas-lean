@@ -7,7 +7,8 @@ $$E_N(z, s) = y^s + \sum_{c > 0,\ N \mid c} \ \sum_{d \in \mathbb{Z},\ (c, d) = 
 - converges absolutely;
 - converges uniformly for $z$ in a compact subset $K$ of the upper half-plane and $\sigma_0 \le \operatorname{Re}(s) \le \sigma_1$,
   $\sigma_0 > 1$;
-- satisfies $|E_N(z, s)| \le E_N(z, \sigma) \le Z(z, \sigma)$ with $Z(z, \sigma) = \sum_{(m, n) \ne (0, 0)} y^\sigma |m + n z|^{-2\sigma}$;
+- satisfies $|E_N(z, s)| \le |E_N(z, \sigma)| \le |Z(z, \sigma)|$ with $Z(z, \sigma) = \sum_{(m, n) \ne (0, 0)} y^\sigma |m + n z|^{-2\sigma}$,
+  where $E_N(z, \sigma)$ and $Z(z, \sigma)$ are nonnegative real numbers;
 - is continuous in $z$ and holomorphic in $s$ on $\operatorname{Re}(s) > 1$.
 
 ## Sources

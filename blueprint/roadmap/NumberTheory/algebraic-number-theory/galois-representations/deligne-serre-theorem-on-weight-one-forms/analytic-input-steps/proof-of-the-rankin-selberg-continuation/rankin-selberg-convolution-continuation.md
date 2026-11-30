@@ -5,9 +5,13 @@ forms of [type $(k, \varepsilon)$ on $\Gamma_0(N)$](../../modular-forms-of-type-
 $\varepsilon = 1$ mod $N$. Let
 $\zeta_N(s) = \prod_{p \nmid N} (1 - p^{-s})^{-1}$, and let
 
-$$\langle f, g \rangle = \int_D f(z)\, \overline{g(z)}\, y^k\, \frac{dx\, dy}{y^2}$$
+$$\langle f, g \rangle = \int_D f(z)\, \overline{g(z)}\, y^k\, \frac{dx\, dy}{y^2}, \qquad z = x + iy,$$
 
-for a fundamental domain $D$ of $\Gamma_0(N)$, $z = x + iy$. Then the function
+with $D$ the [fundamental set](../../../../../modular-forms-q-series/modular-forms/fundamental-domains-for-subgroups-of-the-modular/gamma-fundamental-set.md) of $\Gamma_0(N)$, the union of the translates $q^{-1}\mathcal{D}$ of the
+standard fundamental domain $\mathcal{D}$ of $\mathrm{SL}_2(\mathbb{Z})$ over a set of representatives $q$ of
+$\mathrm{SL}_2(\mathbb{Z})/\Gamma_0(N)$. This integral is the [Petersson pairing of cusp forms for Γ₀(N)](../../../../../modular-forms-q-series/modular-forms/petersson-inner-product/petersson.md)
+of $g$ and $f$, in that order: that pairing puts the complex conjugate on its first argument, and it is not divided by the
+volume. Then the function
 
 $$L_{f,g}(s) = \zeta_N(2s) \sum_{n \ge 1} a_n \overline{b_n}\, n^{-(s+k-1)},$$
 
@@ -26,7 +30,9 @@ with residues $\langle f, g \rangle$ and $-\langle f, g \rangle$.
 
 This is Rankin's theorem as Ogg states it (Theorem 3, from his formula (4′)), for $f$ and $g$ in his space $\mathscr{S}(N)$ of
 cusp forms of even weight $k$ for $\Gamma_0(N)$ and in terms of his absolute Petersson product $(f, g)$, a positive multiple of
-$\langle f, g \rangle$ (§1, pp. 298–299), and as Li recalls it for two forms in $C_1(M, 1)$ (§4). The displayed identity comes from
+$\langle f, g \rangle$ (§1, pp. 298–299), and as Li recalls it for two forms in $C_1(M, 1)$ (§4).
+
+*Proof sketch* (the route of the proof, not part of the statement). The displayed identity comes from
 multiplying the [unfolding identity](rankin-unfolding-identity.md) by
 $2\pi^{-s}\Gamma(s)\zeta_N(2s)$ and substituting the expression of $\zeta_N(2s) E_N(z, s)$
 [through Epstein zeta functions](eisenstein-series-of-gamma0-via-epstein-zeta.md), with its
@@ -34,13 +40,15 @@ $2\pi^{-s}\Gamma(s)\zeta_N(2s)$ and substituting the expression of $\zeta_N(2s) 
 $s = 1$ and $-1$ at $s = 0$, do not depend on $w$, which gives the residues of the integrals and, with
 $\sum_{d \mid N} \mu(d)/d = \varphi(N)/N$, the residue of $L_{f,g}$ at $s = 1$. Since $1/(\Gamma(s)\Gamma(s+k-1))$ is entire and
 vanishes at $s = 0$, $L_{f,g}$ has no other pole. For $g = f \ne 0$, $\langle f, f \rangle > 0$, so the pole is there and its
-residue is positive. Each integral converges absolutely and is a meromorphic function of $s$ with only the poles stated,
+residue is positive. Each integral converges absolutely for $s \ne 0, 1$ and is a meromorphic function of $s$ with only the
+poles stated,
 because $\Lambda(w, s) - \frac{1}{s - 1} + \frac{1}{s}$ is bounded by a polynomial in $\operatorname{Im}(w)$ on
 $\operatorname{Im}(w) \ge \sqrt{3}/2$, uniformly for $s$ in compact subsets of $\mathbb{C}$ (from the theta integral that
 continues $\Lambda$), $\Lambda(\gamma w, s) = \Lambda(w, s)$ for $\gamma \in \mathrm{SL}_2(\mathbb{Z})$ (Ogg, p. 304), which
 together control $\Lambda(Nz/d, s)$ near each cusp of $\Gamma_0(N)$, and $f(z) \overline{g(z)} y^k$ decays exponentially at
 every cusp of $\Gamma_0(N)$. The continuation alone does not bound $L_{f,g}$ in vertical strips: that needs bounds for the
-$\Lambda(Nz/d, s)$ uniform in $z$ over a Siegel domain of $\Gamma_0(N)$ and polynomial in $|\operatorname{Im}(s)|$, either by
+$\Lambda(Nz/d, s)$ polynomial in $\operatorname{Im}(z)$ and in $|\operatorname{Im}(s)|$, with constants uniform over a Siegel
+domain of $\Gamma_0(N)$, for $\operatorname{Re}(s)$ in compact intervals away from $0$ and $1$, either by
 Phragmén–Lindelöf from the functional equation of $\Lambda$, or from the Fourier expansions of the Eisenstein series at the
 cusps of $\Gamma_0(N)$, whose nonconstant terms are $K$-Bessel functions.
 
@@ -57,6 +65,8 @@ $s = k$ as its only pole (Démonstration 5.2).
 - [Cusp form](../../../../../modular-forms-q-series/modular-forms/cusp-form.md), for the cusp forms of weight $k$ on $\Gamma_1(N)$
 - [Congruence subgroup $\Gamma_0(N)$](../../../../../modular-forms-q-series/modular-forms/congruence-subgroup-gamma0.md)
 - [Congruence subgroup $\Gamma_1(N)$](../../../../../modular-forms-q-series/modular-forms/congruence-subgroup-gamma1.md)
+- [Fundamental sets for subgroups of the modular group](../../../../../modular-forms-q-series/modular-forms/fundamental-domains-for-subgroups-of-the-modular/gamma-fundamental-set.md), for $D$
+- [Petersson pairing of cusp forms for Γ₀(N)](../../../../../modular-forms-q-series/modular-forms/petersson-inner-product/petersson.md), for $\langle f, g \rangle$, the pairing of $g$ and $f$ there
 - [Functional equation of the Epstein zeta function of a binary form](../../../../../modular-forms-q-series/modular-forms/epstein-zeta-binary-functional-equation.md), for $Z(w, s)$ and $\Lambda(w, s)$
 - [Möbius function](../../../../../arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md), for $\mu$ in the identity
 - [Euler's totient function](../../../../../arithmetic-functions/divisor-totient-functions/euler-totient.md), for $\varphi(N)$ in the residue
