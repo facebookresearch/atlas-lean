@@ -54,7 +54,7 @@ Their proof (pp. 522–523), whose steps are the pages of
   [Frobenius element](frobenius-elements-fill-the-image-of-a-finite-galois-representation.md) $F_{\varphi,p}$ with
   $p \nmid N\ell$, so the coefficients of every $\det(1 - sT)$, $s \in \varphi(G)$, lie in $k_f$ (6.12.1).
 - (6.13) Then $\varphi$ is
-  [realizable over $k_f$](../realizability-of-a-semisimple-representation-over-a-finite-subfield.md).
+  [realizable over $k_f$](../proof-of-realizability-over-a-finite-subfield/realizability-of-a-semisimple-representation-over-a-finite-subfield.md).
 
 ## Depends on
 
@@ -71,7 +71,7 @@ Their proof (pp. 522–523), whose steps are the pages of
 - [A continuous representation of the Galois group stabilizes a lattice](stable-lattice-of-a-representation-of-a-compact-group.md), for the conjugation of $\rho_\lambda$ into $\mathrm{GL}_2(\hat{\mathcal{O}}_\lambda)$ (6.12)
 - [Semisimplified reduction modulo λ of an integral λ-adic representation](semisimplified-reduction-of-an-integral-representation.md), for $\varphi$ (6.12)
 - [Frobenius elements fill the image of a finite Galois representation](frobenius-elements-fill-the-image-of-a-finite-galois-representation.md), for (6.12.1)
-- [Realizability of a semisimple representation over a finite subfield](../realizability-of-a-semisimple-representation-over-a-finite-subfield.md), for the passage from $k_\lambda$ to $k_f$ (6.13)
+- [Realizability of a semisimple representation over a finite subfield](../proof-of-realizability-over-a-finite-subfield/realizability-of-a-semisimple-representation-over-a-finite-subfield.md), for the passage from $k_\lambda$ to $k_f$ (6.13)
 
 ## Sources
 
