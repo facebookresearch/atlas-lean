@@ -80,8 +80,8 @@ def bandCandidate (h : Ω → X → Y) (b r : ℕ) (x y : X) : Set (Fin b × Fin
   {ω | ∃ i, ∀ j, h (ω (i, j)) x = h (ω (i, j)) y}
 
 /-- **Banding probability.** The probability `1 - (1 - s ^ r) ^ b` that `b` bands of `r` rows
-make a pair a candidate when each hash makes it collide with probability `s`. It is `0` for
-`b = 0`, and `1` for `r = 0` and `b ≥ 1`. -/
+of independently drawn hashes make a pair a candidate when each hash makes it collide with
+probability `s`. It is `0` for `b = 0`, and `1` for `r = 0` and `b ≥ 1`. -/
 def bandingProb (b r : ℕ) (s : ℝ) : ℝ :=
   1 - (1 - s ^ r) ^ b
 
