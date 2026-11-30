@@ -83,11 +83,13 @@ theorem refinement_index_eq_iff (P Q : Composition n) (s t : Fin n) :
   simp only [same_index, refinement_boundaries, Finset.mem_union]
   grind
 
-/-- The law of the observed block of a uniformly chosen position. -/
+/-- For a segmentation `P` of `n > 0` positions, sample one position uniformly and return its
+block index in `P`. The blocks themselves need not be equally likely. -/
 noncomputable def segmentLaw [NeZero n] (P : Composition n) : PMF (Fin P.length) :=
   (PMF.uniformFintype (Fin n)).map P.index
 
-/-- The joint law in conditioning order: first the block of `Q`, then the block of `P`. -/
+/-- For segmentations `P` and `Q` of the same `n > 0` positions, sample one position uniformly.
+Return the pair of block indices at that position, in the order `(Q.index, P.index)`. -/
 noncomputable def jointLaw [NeZero n] (P Q : Composition n) : PMF (Fin Q.length × Fin P.length) :=
   (PMF.uniformFintype (Fin n)).map fun t ↦ (Q.index t, P.index t)
 
@@ -118,15 +120,17 @@ private theorem interval_count (lo hi : ℕ) (h : hi ≤ n) :
     exact ⟨fun ⟨_, h, e⟩ ↦ e ▸ h, fun hx ↦ ⟨⟨x, hx.2.trans_le h⟩, hx, rfl⟩⟩
   simpa using congrArg Finset.card he
 
-/-- A block's mass is its length divided by the sequence length. -/
+/-- In a segmentation of `n > 0` positions, the probability that a uniform position is in block
+`i` equals its length `P.blocksFun i` divided by `n`. -/
 theorem segmentLaw_apply [NeZero n] (P : Composition n) (i : Fin P.length) :
     segmentLaw P i = (P.blocksFun i : ℝ≥0∞) / n := by
   rw [segmentLaw, fiber_mass]
   simp_rw [index_iff]
   rw [interval_count _ _ (P.sizeUpTo_le _), P.sizeUpTo_succ', Nat.add_sub_cancel_left]
 
-/-- A joint cell has the length of the intersection divided by the sequence length.
-Natural subtraction gives zero for disjoint parent intervals. -/
+/-- For `P` and `Q` on the same `n > 0` positions, the probability that one uniform position
+lies in block `j` of `Q` and block `i` of `P` is their intersection length divided by `n`.
+The length is the smaller right endpoint minus the larger left endpoint, truncated at zero. -/
 theorem jointLaw_apply [NeZero n] (P Q : Composition n) (j : Fin Q.length) (i : Fin P.length) :
     jointLaw P Q (j, i) =
       ((min (Q.sizeUpTo (j.val + 1)) (P.sizeUpTo (i.val + 1)) -
@@ -166,8 +170,9 @@ theorem joint_factor [NeZero n] (P Q : Composition n) :
   rw [segmentLaw, PMF.map_comp, jointLaw]
   exact congrArg (fun f ↦ (PMF.uniformFintype (Fin n)).map f) (funext (cell_index P Q))
 
-/-- The refinement blocks correspond bijectively to the positive-mass joint cells,
-not to the entire Cartesian product of block labels. -/
+/-- For two segmentations of `n > 0` positions, the intervals between consecutive union
+boundaries are in bijection with the positive-mass pairs of block labels of a single uniform
+position. A pair with disjoint blocks does not belong to this support. -/
 noncomputable def positiveCellEquiv [NeZero n] (P Q : Composition n) :
     Fin (refinement P Q).length ≃ (jointLaw P Q).support := by
   have hr : Set.range (cell P Q) = (jointLaw P Q).support := by
@@ -196,15 +201,18 @@ private theorem entropy_embed {α β : Type*} [Fintype α] [Fintype β] (p : PMF
   · intro a
     simp [PMF.map_apply, hf.eq_iff, tsum_fintype]
 
-/-- Entropy in bits of the block label of a uniform position. -/
+/-- Shannon entropy in bits of the block of `P` containing a position sampled uniformly from
+its `n > 0` positions. -/
 noncomputable def entropy [NeZero n] (P : Composition n) : ℝ := shannonEntropy (segmentLaw P)
 
-/-- Conditional entropy in bits of the block label of `P`, given the block label of `Q`. -/
+/-- For `P` and `Q` on the same `n > 0` positions, sample one position uniformly. This is
+the conditional entropy, in bits, of its `P` block given its `Q` block. -/
 noncomputable def conditional [NeZero n] (P Q : Composition n) : ℝ :=
   finiteConditionalEntropy (jointLaw P Q)
 
-/-- **Union formula** (Haiminen–Mannila–Terzi, Lemma 1). Conditioning on `Q` subtracts
-its entropy from that of the union of the two boundary sets. -/
+/-- **Union formula** (Haiminen–Mannila–Terzi, Lemma 1). For segmentations `P` and `Q` of
+`n > 0` positions, let `U` be the segmentation induced by the union of their boundaries. For
+block labels taken at the same uniformly sampled position, `H(P | Q) = H(U) − H(Q)` in bits. -/
 theorem conditional_eq_sub [NeZero n] (P Q : Composition n) :
     conditional P Q = entropy (refinement P Q) - entropy Q := by
   have h := shannonEntropy_eq_add_finiteConditionalEntropy (jointLaw P Q)
@@ -217,7 +225,8 @@ theorem conditional_eq_sub [NeZero n] (P Q : Composition n) :
 private theorem refinement_of_subset (P Q : Composition n) (h : P.boundaries ⊆ Q.boundaries) :
     refinement P Q = Q := boundaries_injective (by simpa using Finset.union_eq_right.mpr h)
 
-/-- A known finer block determines the coarser block. -/
+/-- Let `P` and `Q` segment the same `n > 0` positions. If every boundary of `P` is a boundary
+of `Q`, the `Q` block of a uniform position determines its `P` block, so `H(P | Q) = 0`. -/
 theorem conditional_of_subset [NeZero n] (P Q : Composition n) (h : P.boundaries ⊆ Q.boundaries) :
     conditional P Q = 0 := by rw [conditional_eq_sub, refinement_of_subset P Q h, sub_self]
 
@@ -242,7 +251,8 @@ private theorem ones_superset (P : Composition n) : P.boundaries ⊆ (ones n).bo
     simp [(ones n).card_boundaries_eq_succ_length])
   simp [he]
 
-/-- Entropy is the sum of the length-weighted contributions, in bits. -/
+/-- For a uniform position in a segmentation `P` of `n > 0` positions, its block-label entropy
+in bits is the sum of `−(k/n) log₂(k/n)` over the block lengths `k`, counting each block once. -/
 theorem entropy_eq_block_sum [NeZero n] (P : Composition n) : entropy P =
     (P.blocks.map fun k : ℕ ↦ Real.negMulLog ((k : ℝ) / n)).sum / Real.log 2 := by
   unfold entropy shannonEntropy
@@ -250,11 +260,13 @@ theorem entropy_eq_block_sum [NeZero n] (P : Composition n) : entropy P =
   rw [← P.ofFn_blocksFun, List.map_ofFn, List.sum_ofFn]
   rfl
 
-/-- One block has zero entropy. -/
+/-- For `n > 0`, the block label of a uniform position in the single-block segmentation is
+constant and has entropy zero. -/
 theorem entropy_single [NeZero n] (hn : 0 < n) : entropy (single n hn) = 0 := by
   simp [entropy_eq_block_sum, (show (n : ℝ) ≠ 0 by exact_mod_cast hn.ne')]
 
-/-- Unit-length blocks attain the maximum of `log₂ n` bits. -/
+/-- For `n > 0`, segmenting all `n` positions into unit blocks gives a uniform position's block
+label entropy `log₂ n` bits, the maximum over segmentations of those positions. -/
 theorem entropy_ones [NeZero n] : entropy (ones n) = Real.logb 2 n := by
   have : Nonempty (Fin (ones n).length) := ⟨⟨0, by simp [NeZero.pos n]⟩⟩
   have h : segmentLaw (ones n) = PMF.uniformFintype (Fin (ones n).length) := by
@@ -262,31 +274,36 @@ theorem entropy_ones [NeZero n] : entropy (ones n) = Real.logb 2 n := by
     simp [segmentLaw_apply]
   simpa [entropy] using (shannonEntropy_eq_logb_card_iff _).mpr h
 
-/-- The source bound, with the sharper intermediate bound in terms of the number of blocks. -/
+/-- For a segmentation `P` of `n > 0` positions into `k` blocks, the entropy of the block
+containing a uniform position satisfies `H(P) ≤ log₂ k ≤ log₂ n`. -/
 theorem entropy_bounds [NeZero n] (P : Composition n) :
     entropy P ≤ Real.logb 2 P.length ∧ Real.logb 2 P.length ≤ Real.logb 2 n := by
   refine ⟨by simpa [entropy] using shannonEntropy_le_logb_card (segmentLaw P), ?_⟩
   exact Real.logb_le_logb_of_le one_lt_two (by exact_mod_cast P.length_pos_of_pos (NeZero.pos n))
     (by exact_mod_cast P.length_le)
 
-/-- With a single conditioning block the forward entropy is unchanged and the reverse is zero. -/
+/-- Let `P` segment `n > 0` positions and let `S` be the single-block segmentation. Reading
+both labels at one uniform position gives `H(P | S) = H(P)` and `H(S | P) = 0`. -/
 theorem conditional_single [NeZero n] (P : Composition n) (hn : 0 < n) :
     conditional P (single n hn) = entropy P ∧ conditional (single n hn) P = 0 := by
   refine ⟨?_, conditional_of_subset _ _ (single_subset P hn)⟩
   rw [conditional_eq_sub, refinement_comm, refinement_of_subset _ _ (single_subset P hn),
     entropy_single, sub_zero]
 
-/-- With unit conditioning blocks the forward entropy is zero and the reverse is the entropy
-lost by grouping positions into the given blocks. -/
+/-- Let `P` segment `n > 0` positions and let `I` be the segmentation into unit blocks.
+Reading both labels at one uniform position gives `H(P | I) = 0` and `H(I | P) = log₂ n − H(P)`. -/
 theorem conditional_ones [NeZero n] (P : Composition n) :
     conditional P (ones n) = 0 ∧ conditional (ones n) P = Real.logb 2 n - entropy P := by
   refine ⟨conditional_of_subset _ _ (ones_superset P), ?_⟩
   rw [conditional_eq_sub, refinement_comm, refinement_of_subset _ _ (ones_superset P), entropy_ones]
 
-/-- The entropy distance is the sum of the two directed conditional entropies. -/
+/-- For two segmentations `P` and `Q` of `n > 0` positions, their entropy distance in bits is
+`H(P | Q) + H(Q | P)`, using both block labels of the same uniform position. -/
 noncomputable def distance [NeZero n] (P Q : Composition n) : ℝ := conditional P Q + conditional Q P
 
-/-- Both directions of entropy distance share the same union term. -/
+/-- Let `P` and `Q` segment the same `n > 0` positions, and let `U` segment them at the union
+of their boundaries. For the block labels of one uniform position, the entropy distance is
+`2 H(U) − H(P) − H(Q)` bits. -/
 theorem distance_eq [NeZero n] (P Q : Composition n) :
     distance P Q = 2 * entropy (refinement P Q) - entropy P - entropy Q := by
   rw [distance, conditional_eq_sub, conditional_eq_sub, refinement_comm Q P]
@@ -309,7 +326,8 @@ private theorem cond_nonneg {α β : Type*} [Fintype α] [Fintype β] (p : PMF (
   exact mul_nonpos_of_nonneg_of_nonpos ENNReal.toReal_nonneg
     (Real.logb_nonpos one_lt_two (by positivity) (div_le_one_of_le₀ h ENNReal.toReal_nonneg))
 
-/-- Bounding the sum bounds each directed uncertainty separately. -/
+/-- Read both segmentation labels at one uniform position among `n > 0` positions. If their
+entropy distance is at most `ε`, then `H(P | Q) ≤ ε` and `H(Q | P) ≤ ε`. -/
 theorem conditional_le_of_distance_le [NeZero n] (P Q : Composition n) {ε : ℝ}
     (h : distance P Q ≤ ε) : conditional P Q ≤ ε ∧ conditional Q P ≤ ε := by
   have hp : 0 ≤ conditional P Q := cond_nonneg _
@@ -319,8 +337,9 @@ theorem conditional_le_of_distance_le [NeZero n] (P Q : Composition n) {ε : ℝ
 
 /-! ### A comparison-counted merge of the right endpoints -/
 
-/-- Cumulative right endpoints in one pass, starting at offset `s`. The initial left end is not
-emitted, and the last right end is emitted even for a one-block input. -/
+/-- Starting at `s`, add each natural length to the running total and emit the new total.
+No separate starting element is prepended. A zero length repeats the current total;
+positive lengths give strictly increasing right endpoints. -/
 def endsFrom (s : ℕ) : List ℕ → List ℕ
   | [] => []
   | k :: ks => (s + k) :: endsFrom (s + k) ks
@@ -362,7 +381,8 @@ private theorem mem_ends (P : Composition n) (x : ℕ) : x ∈ endsFrom 0 P.bloc
     · simp [h] at hx
     · exact ⟨j.pred h, congrArg Fin.val (congrArg P.boundary (Fin.succ_pred j h))⟩
 
-/-- Consecutive endpoint differences in the order of the scan. -/
+/-- Starting with previous endpoint `s`, return each endpoint minus the previous one in list
+order, using natural subtraction. A decrease gives zero; increasing endpoints give block lengths. -/
 def gapsFrom (s : ℕ) : List ℕ → List ℕ
   | [] => []
   | x :: xs => (x - s) :: gapsFrom x xs
@@ -470,7 +490,8 @@ private theorem scan_correct (P Q : Composition n) (hn : 0 < n) :
   simp only [Finset.mem_union]
   grind
 
-/-- The emitted gaps are exactly the consecutive block lengths of the common refinement. -/
+/-- For segmentations `P` and `Q` of `n > 0` positions, the gaps from zero through the scanned
+right endpoints are, in order, the block lengths induced by the union of their boundaries. -/
 theorem scan_gaps (P Q : Composition n) (hn : 0 < n) :
     gapsFrom 0 (scan P Q).ends = (refinement P Q).blocks := by
   rw [(scan_correct P Q hn).1, gaps_ends]
@@ -494,8 +515,10 @@ theorem scan_cost (P Q : Composition n) (hn : 0 < n) :
     card_boundaries_eq_succ_length] at hc
   omega
 
-/-- A pass over lengths sums their Shannon numerators and counts the actual log contributions.
-The fixed normalization by `log 2` is outside the pass. -/
+/-- For any natural `n` and list of natural lengths, sum `−x ln x` for `x = k/n` over the
+entries `k`, and return that sum paired with the entry count. Division is real and totalized
+at zero; a zero weight contributes zero. When `n > 0` and the lengths sum to `n`, the weights
+are probabilities and dividing the sum by `ln 2` gives their Shannon entropy in bits. -/
 noncomputable def weightedPass (n : ℕ) : List ℕ → ℝ × ℕ
   | [] => (0, 0)
   | k :: ks =>
@@ -506,17 +529,21 @@ private theorem weighted_spec (n : ℕ) (ks : List ℕ) : weightedPass n ks =
     ((ks.map fun k : ℕ ↦ Real.negMulLog ((k : ℝ) / n)).sum, ks.length) := by
   induction ks <;> simp [weightedPass, *]
 
-/-- Evaluate both conditional entropies from the scanned gaps and two input block lists. The
-second component counts evaluations of `negMulLog` in all three passes. This is an arithmetic
-model with a primitive real logarithm, not an exact bit-complexity bound. -/
+/-- Apply `weightedPass` to the scanned gaps and to the block lengths of `P` and `Q`. From
+the gap sum subtract each input sum, `Q` first and then `P`, and divide by `ln 2`. Return
+these two values and the total entry count of the three passes. For `n > 0` the values are
+`H(P | Q)` and `H(Q | P)` for block labels at one uniform position. For `n = 0` the arithmetic
+result is `((0, 0), 0)`; there is no uniform-position law. The count measures `negMulLog`
+contributions, not logarithm runtime or bit complexity. -/
 noncomputable def evaluate (P Q : Composition n) : (ℝ × ℝ) × ℕ :=
   let u := weightedPass n (gapsFrom 0 (scan P Q).ends)
   let p := weightedPass n P.blocks
   let q := weightedPass n Q.blocks
   (((u.1 - q.1) / Real.log 2, (u.1 - p.1) / Real.log 2), u.2 + p.2 + q.2)
 
-/-- The boundary algorithm returns the canonical PMF entropies in their respective orders,
-using one log contribution per block of each input and of their union. -/
+/-- For `P` and `Q` on the same `n > 0` positions, the boundary algorithm returns
+`(H(P | Q), H(Q | P))` in bits for the two block labels of one uniform position. Its count is
+`kU + kP + kQ`: one `negMulLog` term per block in the union refinement and the two inputs. -/
 theorem evaluate_correct [NeZero n] (P Q : Composition n) : evaluate P Q =
     ((conditional P Q, conditional Q P), (refinement P Q).length + P.length + Q.length) := by
   rw [evaluate, scan_gaps _ _ (NeZero.pos n), conditional_eq_sub, conditional_eq_sub,
