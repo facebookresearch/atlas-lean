@@ -49,6 +49,7 @@ of the coordinates whose denominator does not vanish on its domain, hence analyt
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Example 1.33 (with the charts of
   Example 1.5).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
