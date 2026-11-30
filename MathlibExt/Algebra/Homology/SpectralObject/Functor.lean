@@ -23,7 +23,9 @@ The general object and morphism constructions require only preservation of zero
 morphisms, kernels and cokernels. The existing exact additive API specializes this
 same construction, retaining its public names and finite-(co)limit hypotheses.
 The comparisons use the existing
-kernel, cokernel and short-complex homology preservation APIs. The native
+kernel, cokernel and short-complex homology preservation APIs. The weak interval
+cycles, opcycles and E comparisons use this same construction; the original exact
+comparison names specialize them. The native
 sequence keeps its original recipe and successor homology isomorphisms.
 -/
 
@@ -154,6 +156,99 @@ theorem Hom.mapFunctor_comp {X Y Z : SpectralObject C ι} (φ : X ⟶ Y) (ψ : Y
   change U.map ((φ.hom n).app S ≫ (ψ.hom n).app S) =
     U.map ((φ.hom n).app S) ≫ U.map ((ψ.hom n).app S)
   exact U.map_comp _ _
+
+/-- A zero-, kernel- and cokernel-preserving functor compares the spectral cycles of X
+with the cycles of its coefficient change. The component is the native preserved-kernel
+isomorphism for the actual connecting map in degrees n and n+1. -/
+def mapFunctorCyclesIso (X : SpectralObject C ι) (U : C ⥤ D)
+    [U.PreservesZeroMorphisms] [U.PreservesHomology]
+    {i j k : ι} (f : i ⟶ j) (g : j ⟶ k) (n : ℤ) :
+    U.obj (X.cycles f g n) ≅ (X.mapFunctor U).cycles f g n := by
+  let : PreservesLimit (parallelPair (X.δ f g n (n + 1)) 0) U :=
+    Functor.PreservesHomology.preservesKernel U _
+  exact PreservesKernel.iso U (X.δ f g n (n + 1))
+
+/-- The weak spectral-cycle comparison carries its cycle inclusion to U of the original
+inclusion. It uses the same preserved kernel of the connecting map. -/
+@[reassoc]
+theorem mapFunctorCyclesIso_hom_iCycles (X : SpectralObject C ι) (U : C ⥤ D)
+    [U.PreservesZeroMorphisms] [U.PreservesHomology]
+    {i j k : ι} (f : i ⟶ j) (g : j ⟶ k) (n : ℤ) :
+    (mapFunctorCyclesIso X U f g n).hom ≫ (X.mapFunctor U).iCycles f g n =
+      U.map (X.iCycles f g n) := by
+  let : PreservesLimit (parallelPair (X.δ f g n (n + 1)) 0) U :=
+    Functor.PreservesHomology.preservesKernel U _
+  change (PreservesKernel.iso U (X.δ f g n (n + 1))).hom ≫
+      kernel.ι (U.map (X.δ f g n (n + 1))) = U.map (kernel.ι (X.δ f g n (n + 1)))
+  apply (cancel_epi (PreservesKernel.iso U (X.δ f g n (n + 1))).inv).1
+  rw [Iso.inv_hom_id_assoc]
+  exact (PreservesKernel.iso_inv_ι U (X.δ f g n (n + 1))).symm
+
+/-- A zero-, kernel- and cokernel-preserving functor compares the spectral opcycles of X
+with the opcycles of its coefficient change. The component is the native preserved-cokernel
+isomorphism for the actual connecting map in degrees n−1 and n. -/
+def mapFunctorOpcyclesIso (X : SpectralObject C ι) (U : C ⥤ D)
+    [U.PreservesZeroMorphisms] [U.PreservesHomology]
+    {i j k : ι} (f : i ⟶ j) (g : j ⟶ k) (n : ℤ) :
+    U.obj (X.opcycles f g n) ≅ (X.mapFunctor U).opcycles f g n := by
+  let : PreservesColimit (parallelPair (X.δ f g (n - 1) n) 0) U :=
+    Functor.PreservesHomology.preservesCokernel U _
+  exact PreservesCokernel.iso U (X.δ f g (n - 1) n)
+
+/-- The weak spectral-opcycle comparison sends U of the original opcycle projection to
+the projection of the coefficient-changed spectral object. -/
+@[reassoc]
+theorem mapFunctorOpcyclesIso_π (X : SpectralObject C ι) (U : C ⥤ D)
+    [U.PreservesZeroMorphisms] [U.PreservesHomology]
+    {i j k : ι} (f : i ⟶ j) (g : j ⟶ k) (n : ℤ) :
+    U.map (X.pOpcycles f g n) ≫ (mapFunctorOpcyclesIso X U f g n).hom =
+      (X.mapFunctor U).pOpcycles f g n := by
+  let : PreservesColimit (parallelPair (X.δ f g (n - 1) n) 0) U :=
+    Functor.PreservesHomology.preservesCokernel U _
+  change U.map (cokernel.π (X.δ f g (n - 1) n)) ≫
+      (PreservesCokernel.iso U (X.δ f g (n - 1) n)).hom =
+    cokernel.π (U.map (X.δ f g (n - 1) n))
+  exact PreservesCokernel.π_iso_hom U (X.δ f g (n - 1) n)
+
+/-- Let U preserve zero morphisms, kernels and cokernels between abelian categories.
+For three composable index arrows and three consecutive degrees, the E object of the
+coefficient-changed spectral object is canonically isomorphic to U of the original E
+object. The comparison is the homology comparison of the two-boundary short complex. -/
+def mapFunctorEIso (X : SpectralObject C ι) (U : C ⥤ D)
+    [U.PreservesZeroMorphisms] [U.PreservesHomology]
+    {i j k l : ι} (f₁ : i ⟶ j) (f₂ : j ⟶ k) (f₃ : k ⟶ l)
+    (n₀ n₁ n₂ : ℤ) (hn₁ : n₀ + 1 = n₁) (hn₂ : n₁ + 1 = n₂) :
+    (X.mapFunctor U).E f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂ ≅
+      U.obj (X.E f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂) :=
+  (X.shortComplex f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂).mapHomologyIso U
+
+/-- The E-object coefficient comparison is natural in an actual spectral-object map.
+The square is the homology-comparison square of its three interval components. -/
+@[reassoc]
+theorem Hom.mapFunctorEIso_hom_naturality {X Y : SpectralObject C ι}
+    (φ : X ⟶ Y) (U : C ⥤ D) [U.PreservesZeroMorphisms] [U.PreservesHomology]
+    {i j k l : ι} (f₁ : i ⟶ j) (f₂ : j ⟶ k) (f₃ : k ⟶ l)
+    (n₀ n₁ n₂ : ℤ) (hn₁ : n₀ + 1 = n₁) (hn₂ : n₁ + 1 = n₂) :
+    (φ.mapFunctor U).EMap f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂ ≫
+        (mapFunctorEIso Y U f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂).hom =
+      (mapFunctorEIso X U f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂).hom ≫
+        U.map (φ.EMap f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂) := by
+  exact ShortComplex.mapHomologyIso_hom_naturality
+    (φ.shortComplexMap f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂) U
+
+/-- The inverse E-object comparisons obey the same naturality square, directed from
+U of an original E object to the coefficient-changed E object. -/
+@[reassoc]
+theorem Hom.mapFunctorEIso_inv_naturality {X Y : SpectralObject C ι}
+    (φ : X ⟶ Y) (U : C ⥤ D) [U.PreservesZeroMorphisms] [U.PreservesHomology]
+    {i j k l : ι} (f₁ : i ⟶ j) (f₂ : j ⟶ k) (f₃ : k ⟶ l)
+    (n₀ n₁ n₂ : ℤ) (hn₁ : n₀ + 1 = n₁) (hn₂ : n₁ + 1 = n₂) :
+    U.map (φ.EMap f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂) ≫
+        (mapFunctorEIso Y U f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂).inv =
+      (mapFunctorEIso X U f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂).inv ≫
+        (φ.mapFunctor U).EMap f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂ := by
+  exact ShortComplex.mapHomologyIso_inv_naturality
+    (φ.shortComplexMap f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂) U
 
 end CategoryTheory.Abelian.SpectralObject
 
@@ -328,8 +423,7 @@ of the mapped spectral object. -/
 def mapSpectralObjectCyclesIso {i j l : ι} (f : i ⟶ j) (g : j ⟶ l) (n : ℤ) :
     (F).obj
       (Y.cycles f g n) ≅ (F.mapSpectralObject Y).cycles f g n :=
-  PreservesKernel.iso (F)
-    (Y.δ f g n (n + 1))
+  SpectralObject.mapFunctorCyclesIso Y F f g n
 
 /-- The cycle comparison preserves the original inclusion. -/
 @[reassoc]
@@ -338,19 +432,14 @@ theorem mapSpectralObjectCyclesIso_hom_iCycles
     (F.mapSpectralObjectCyclesIso Y f g n).hom ≫
         (F.mapSpectralObject Y).iCycles f g n =
       (F).map
-        (Y.iCycles f g n) := by
-  apply (cancel_epi (F.mapSpectralObjectCyclesIso Y f g n).inv).1
-  simp only [Iso.inv_hom_id_assoc]
-  exact (PreservesKernel.iso_inv_ι
-    (F)
-    (Y.δ f g n (n + 1))).symm
+        (Y.iCycles f g n) :=
+  SpectralObject.mapFunctorCyclesIso_hom_iCycles Y F f g n
 
 /-- The canonical comparison of spectral opcycles under exact transport. -/
 def mapSpectralObjectOpcyclesIso {i j l : ι} (f : i ⟶ j) (g : j ⟶ l) (n : ℤ) :
     (F).obj
       (Y.opcycles f g n) ≅ (F.mapSpectralObject Y).opcycles f g n :=
-  PreservesCokernel.iso (F)
-    (Y.δ f g (n - 1) n)
+  SpectralObject.mapFunctorOpcyclesIso Y F f g n
 
 /-- The opcycle comparison preserves the original projection. -/
 @[reassoc]
@@ -359,8 +448,7 @@ theorem mapSpectralObjectOpcyclesIso_π
     ((F)).map (Y.pOpcycles f g n) ≫
         (F.mapSpectralObjectOpcyclesIso Y f g n).hom =
       (F.mapSpectralObject Y).pOpcycles f g n :=
-  PreservesCokernel.π_iso_hom
-    (F) (Y.δ f g (n - 1) n)
+  SpectralObject.mapFunctorOpcyclesIso_π Y F f g n
 
 /-- The canonical homology comparison identifies the image of an `E` object
 with the `E` object of the transported spectral object. -/
@@ -370,8 +458,7 @@ def mapSpectralObjectEIso
     (F).obj
         (Y.E f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂) ≅
       (F.mapSpectralObject Y).E f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂ :=
-  ((Y.shortComplex f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂).mapHomologyIso
-    (F)).symm
+  (SpectralObject.mapFunctorEIso Y F f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂).symm
 
 /-- Exact transport preserves every indexing map of spectral cycles. -/
 @[reassoc]

@@ -21,7 +21,8 @@ Let U : C → D be a functor between abelian categories which preserves zero mor
 kernels and cokernels. Applying U to the interval objects and connecting morphisms of a
 spectral object preserves its three exact sequences. Thus U induces a functor on spectral
 objects through the general core in `SpectralObject.Functor`. This file packages
-its functor and coefficient-comparison APIs. A natural transformation between such
+its functor and coefficient-transformation APIs. The interval cycles, opcycles and E
+comparisons live in that neutral owner. A natural transformation between such
 coefficient functors induces a natural
 transformation of the resulting spectral-object functors, without an additional boundary
 compatibility premise. The coefficient categories and indexing category have independent
@@ -37,53 +38,7 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.ComposableArrows
 
 universe uC vC uD vD uE vE uI vI
 
-namespace CategoryTheory.Abelian.SpectralObject
 
-variable {C : Type uC} [Category.{vC} C] [Abelian C]
-  {D : Type uD} [Category.{vD} D] [Abelian D]
-  {ι : Type uI} [Category.{vI} ι]
-
-/-- Let U preserve zero morphisms, kernels and cokernels between abelian categories.
-For three composable index arrows and three consecutive degrees, the E object of the
-coefficient-changed spectral object is canonically isomorphic to U of the original E
-object. The comparison is the homology comparison of the two-boundary short complex. -/
-def mapFunctorEIso (X : SpectralObject C ι) (U : C ⥤ D)
-    [U.PreservesZeroMorphisms] [U.PreservesHomology]
-    {i j k l : ι} (f₁ : i ⟶ j) (f₂ : j ⟶ k) (f₃ : k ⟶ l)
-    (n₀ n₁ n₂ : ℤ) (hn₁ : n₀ + 1 = n₁) (hn₂ : n₁ + 1 = n₂) :
-    (X.mapFunctor U).E f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂ ≅
-      U.obj (X.E f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂) :=
-  (X.shortComplex f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂).mapHomologyIso U
-
-/-- The E-object coefficient comparison is natural in an actual spectral-object map.
-The square is the homology-comparison square of its three interval components. -/
-@[reassoc]
-theorem Hom.mapFunctorEIso_hom_naturality {X Y : SpectralObject C ι}
-    (φ : X ⟶ Y) (U : C ⥤ D) [U.PreservesZeroMorphisms] [U.PreservesHomology]
-    {i j k l : ι} (f₁ : i ⟶ j) (f₂ : j ⟶ k) (f₃ : k ⟶ l)
-    (n₀ n₁ n₂ : ℤ) (hn₁ : n₀ + 1 = n₁) (hn₂ : n₁ + 1 = n₂) :
-    (φ.mapFunctor U).EMap f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂ ≫
-        (mapFunctorEIso Y U f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂).hom =
-      (mapFunctorEIso X U f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂).hom ≫
-        U.map (φ.EMap f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂) := by
-  exact ShortComplex.mapHomologyIso_hom_naturality
-    (φ.shortComplexMap f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂) U
-
-/-- The inverse E-object comparisons obey the same naturality square, directed from
-U of an original E object to the coefficient-changed E object. -/
-@[reassoc]
-theorem Hom.mapFunctorEIso_inv_naturality {X Y : SpectralObject C ι}
-    (φ : X ⟶ Y) (U : C ⥤ D) [U.PreservesZeroMorphisms] [U.PreservesHomology]
-    {i j k l : ι} (f₁ : i ⟶ j) (f₂ : j ⟶ k) (f₃ : k ⟶ l)
-    (n₀ n₁ n₂ : ℤ) (hn₁ : n₀ + 1 = n₁) (hn₂ : n₁ + 1 = n₂) :
-    U.map (φ.EMap f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂) ≫
-        (mapFunctorEIso Y U f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂).inv =
-      (mapFunctorEIso X U f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂).inv ≫
-        (φ.mapFunctor U).EMap f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂ := by
-  exact ShortComplex.mapHomologyIso_inv_naturality
-    (φ.shortComplexMap f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂) U
-
-end CategoryTheory.Abelian.SpectralObject
 
 namespace CategoryTheory.Functor
 
