@@ -41,6 +41,7 @@ public import Domains.Biology.Ecology.FisherReproductiveValue
 namespace WantedExt.Biology.Ecology.FisherReproductiveValueWanted
 
 open MeasureTheory Set Real
+open Domains.Biology.Ecology.FisherReproductiveValue (IsLifeTable reproductiveValue)
 
 
 

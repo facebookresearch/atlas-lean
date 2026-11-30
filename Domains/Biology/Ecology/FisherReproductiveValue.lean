@@ -37,7 +37,7 @@ this includes ages at and past the fecundity cutoff.
 open Filter MeasureTheory Set Real
 open scoped Topology
 
-namespace WantedExt.Biology.Ecology.FisherReproductiveValueWanted
+namespace Domains.Biology.Ecology.FisherReproductiveValue
 
 /-- Fisher's **reproductive value** at age `x`:
 `v(x) = (e^{rx} / l(x)) ∫_x^∞ e^{-ry} l(y) b(y) dy`. -/
@@ -59,12 +59,6 @@ structure IsLifeTable (l μ b : ℝ → ℝ) (ω r : ℝ) : Prop where
   b_eq_zero : ∀ x, ω < x → b x = 0
   char_eq : ∫ x in Ioi 0, exp (-(r * x)) * l x * b x = 1
 
-end WantedExt.Biology.Ecology.FisherReproductiveValueWanted
-
-namespace Domains.Biology.Ecology.FisherReproductiveValue
-
-open WantedExt.Biology.Ecology.FisherReproductiveValueWanted (reproductiveValue)
-
 /-- **Finite-endpoint formula for reproductive value.** At age `x ≤ R`, the tail integral in
 Fisher's reproductive value may be taken over `x..R` if fecundity vanishes strictly above `R`. -/
 theorem reproductiveValue_eq_intervalIntegral {l b : ℝ → ℝ} {r x R : ℝ}
@@ -77,12 +71,6 @@ theorem reproductiveValue_eq_intervalIntegral {l b : ℝ → ℝ} {r x R : ℝ}
   intro y hy
   have hyR : R < y := lt_of_not_ge fun hle => hy.2 ⟨hy.1, hle⟩
   rw [hR y hyR, mul_zero]
-
-end Domains.Biology.Ecology.FisherReproductiveValue
-
-namespace WantedExt.Biology.Ecology.FisherReproductiveValueWanted
-
-open Domains.Biology.Ecology.FisherReproductiveValue (reproductiveValue_eq_intervalIntegral)
 
 /-- **Normalization and balance equation of reproductive value** (Fisher 1930, ch. II). Under
 the continuous life-table assumptions `IsLifeTable l μ b ω r` (`ω > 0`, `l(0) = 1`, `l > 0` on
@@ -140,4 +128,4 @@ theorem reproductiveValue_zero_and_hasDerivAt {l μ b : ℝ → ℝ} {ω r : ℝ
   rw [hcancel]
   ring
 
-end WantedExt.Biology.Ecology.FisherReproductiveValueWanted
+end Domains.Biology.Ecology.FisherReproductiveValue
