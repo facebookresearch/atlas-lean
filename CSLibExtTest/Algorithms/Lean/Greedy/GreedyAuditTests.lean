@@ -27,5 +27,6 @@ open Cslib.Algorithms.Lean Cslib.Algorithms.Lean.TimeM Cslib.Algorithms.Lean.Gra
 universe u v
 
 #check @Cslib.Algorithms.Lean.TimeM.matroidGreedy_isBase_sum_le
+#check @Cslib.Algorithms.Lean.huffman_pathCode_optimal
 
 end Cslib.Algorithms.Lean.GreedyAuditTests

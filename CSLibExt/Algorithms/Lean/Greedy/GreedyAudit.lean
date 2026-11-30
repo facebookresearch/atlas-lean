@@ -178,3 +178,144 @@ theorem matroidGreedy_isBase_sum_le {α : Type u} [DecidableEq α] {M : Matroid 
   exact_mod_cast hopt
 
 end Cslib.Algorithms.Lean.TimeM
+
+namespace Cslib.Algorithms.Lean
+
+private theorem pathCode?_not_prefix_of_ne {α : Type u} [DecidableEq α]
+    (tree : HuffmanTree α) : ∀ {s₁ s₂ : α} {c₁ c₂ : List Bool},
+      tree.pathCode? s₁ = some c₁ → tree.pathCode? s₂ = some c₂ →
+        s₁ ≠ s₂ → ¬ c₁ <+: c₂ := by
+  induction tree with
+  | leaf symbol _ =>
+      intro s₁ s₂ c₁ c₂ h₁ h₂ hne
+      by_cases heq₁ : s₁ = symbol
+      · by_cases heq₂ : s₂ = symbol
+        · subst heq₁
+          subst heq₂
+          exact absurd rfl hne
+        · simp [HuffmanTree.pathCode?, heq₂] at h₂
+      · simp [HuffmanTree.pathCode?, heq₁] at h₁
+  | fork left right ihl ihr =>
+      intro s₁ s₂ c₁ c₂ h₁ h₂ hne
+      simp only [HuffmanTree.pathCode?] at h₁ h₂
+      cases hl₁ : left.pathCode? s₁ with
+      | some b₁ =>
+          simp only [hl₁] at h₁
+          cases hl₂ : left.pathCode? s₂ with
+          | some b₂ =>
+              simp only [hl₂] at h₂
+              simp only [Option.some.injEq] at h₁ h₂
+              subst h₁
+              subst h₂
+              intro hpre
+              exact ihl hl₁ hl₂ hne ((List.prefix_cons_inj false).mp hpre)
+          | none =>
+              simp only [hl₂] at h₂
+              cases hr₂ : right.pathCode? s₂ with
+              | none => simp [hr₂] at h₂
+              | some b₂ =>
+                  simp only [hr₂, Option.map_some] at h₂
+                  simp only [Option.some.injEq] at h₁ h₂
+                  subst h₁
+                  subst h₂
+                  intro hpre
+                  rcases hpre with ⟨t, ht⟩
+                  simp at ht
+      | none =>
+          simp only [hl₁] at h₁
+          cases hr₁ : right.pathCode? s₁ with
+          | none => simp [hr₁] at h₁
+          | some b₁ =>
+              simp only [hr₁, Option.map_some] at h₁
+              cases hl₂ : left.pathCode? s₂ with
+              | some b₂ =>
+                  simp only [hl₂] at h₂
+                  simp only [Option.some.injEq] at h₁ h₂
+                  subst h₁
+                  subst h₂
+                  intro hpre
+                  rcases hpre with ⟨t, ht⟩
+                  simp at ht
+              | none =>
+                  simp only [hl₂] at h₂
+                  cases hr₂ : right.pathCode? s₂ with
+                  | none => simp [hr₂] at h₂
+                  | some b₂ =>
+                      simp only [hr₂, Option.map_some] at h₂
+                      simp only [Option.some.injEq] at h₁ h₂
+                      subst h₁
+                      subst h₂
+                      intro hpre
+                      exact ihr hr₁ hr₂ hne
+                        ((List.prefix_cons_inj true).mp hpre)
+
+/-- **Huffman codes are optimal prefix-free codes.** Let $L$ be a list of symbol–weight pairs with
+natural-number weights, over a symbol type with decidable equality, and suppose Huffman's
+algorithm returns the tree $T$ on $L$. For a symbol $a$, let $c_T(a)$ be the root-to-leaf path of
+$a$ in $T$, with false for a left edge and true for a right edge (the empty word if $a$ labels no
+leaf), so that the lone symbol of a one-leaf tree gets the empty word. Then $c_T$ is prefix-free on
+the symbols of $L$, and every binary code $c$ that is prefix-free on the symbols of $L$ satisfies
+$\sum_{(a, w) \in L} w \, |c_T(a)| \le \sum_{(a, w) \in L} w \, |c(a)|$. -/
+theorem huffman_pathCode_optimal {α : Type u} [DecidableEq α] {input : List (α × ℕ)}
+    {tree : HuffmanTree α} (hresult : huffman input = some tree) :
+    MathlibExt.InformationTheory.IsPrefixFree
+        (fun a : {a // a ∈ input.map Prod.fst} => (tree.pathCode? a.1).getD []) ∧
+      ∀ code : α → List Bool,
+        MathlibExt.InformationTheory.IsPrefixFree
+            (fun a : {a // a ∈ input.map Prod.fst} => code a.1) →
+          (input.map fun pair => pair.2 * ((tree.pathCode? pair.1).getD []).length).sum ≤
+            (input.map fun pair => pair.2 * (code pair.1).length).sum := by
+  have hperm : tree.weightedLeaves.Perm input :=
+    huffman_weightedLeaves_perm hresult
+  have hnd : (input.map Prod.fst).Nodup := by
+    by_contra hdup
+    have hnone := huffman_eq_none_iff.mpr (Or.inr hdup)
+    rw [hresult] at hnone
+    cases hnone
+  have hmem : ∀ a : {a // a ∈ input.map Prod.fst}, a.1 ∈ tree.symbols := by
+    intro a
+    exact (hperm.map Prod.fst).symm.mem_iff.mp a.2
+  have hsome : ∀ a : {a // a ∈ input.map Prod.fst},
+      ∃ c, tree.pathCode? a.1 = some c := by
+    intro a
+    have hnn : tree.pathCode? a.1 ≠ none := fun h =>
+      (HuffmanTree.pathCode?_eq_none_iff.mp h) (hmem a)
+    exact Option.isSome_iff_exists.mp (Option.ne_none_iff_isSome.mp hnn)
+  refine ⟨?_, ?_⟩
+  · intro a₁ a₂ hne hpre
+    obtain ⟨c₁, hc₁⟩ := hsome a₁
+    obtain ⟨c₂, hc₂⟩ := hsome a₂
+    have e₁ : (tree.pathCode? a₁.1).getD [] = c₁ := by
+      rw [hc₁, Option.getD_some]
+    have e₂ : (tree.pathCode? a₂.1).getD [] = c₂ := by
+      rw [hc₂, Option.getD_some]
+    simp only [e₁, e₂] at hpre
+    exact pathCode?_not_prefix_of_ne tree hc₁ hc₂
+      (fun h => hne (Subtype.ext h)) hpre
+  · intro code hcode
+    have hopt := huffman_optimal_prefixFree hresult hcode
+    have hsym : tree.symbols.Nodup := hnd.perm (hperm.map Prod.fst).symm
+    have hwl := HuffmanTree.weightedPathLength_eq_sum_pathLengths hsym
+    have hget : ∀ o : Option (List Bool),
+        (o.map List.length).getD 0 = (o.getD []).length := by
+      intro o
+      cases o <;> rfl
+    have hcongr : (tree.weightedLeaves.map
+        fun x => x.2 * (((tree.pathCode? x.1).map List.length).getD 0)).sum =
+        (tree.weightedLeaves.map
+        fun x => x.2 * (((tree.pathCode? x.1).getD []).length)).sum := by
+      congr 1
+      apply List.map_congr_left
+      intro x _
+      rw [hget]
+    calc (input.map fun pair => pair.2 * ((tree.pathCode? pair.1).getD []).length).sum
+        = (tree.weightedLeaves.map
+          fun x => x.2 * ((tree.pathCode? x.1).getD []).length).sum :=
+          (hperm.symm.map _).sum_eq
+      _ = (tree.weightedLeaves.map
+          fun x => x.2 * (((tree.pathCode? x.1).map List.length).getD 0)).sum :=
+          hcongr.symm
+      _ = tree.weightedPathLength := hwl
+      _ ≤ (input.map fun pair => pair.2 * (code pair.1).length).sum := hopt
+
+end Cslib.Algorithms.Lean
