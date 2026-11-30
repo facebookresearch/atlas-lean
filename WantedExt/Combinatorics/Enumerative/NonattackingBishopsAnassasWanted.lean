@@ -11,7 +11,6 @@ module
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.NonattackingBishopsAnassas
 public import MathlibExt.Combinatorics.Enumerative.BishopsArshonReindex
-public import MathlibExt.Combinatorics.Enumerative.BishopsBlackSum
 
 /-!
 # Counting nonattacking placements of bishops and anassas

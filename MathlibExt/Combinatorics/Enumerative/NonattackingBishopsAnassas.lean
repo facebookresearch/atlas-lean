@@ -28,6 +28,14 @@ The proof orders the diagonals of each color by length. Adding the longest diago
 a recurrence for the number of placements on that color. Pascal's identity and the Stirling
 recurrence show that the one-color sum satisfies it. Splitting a placement by color then
 gives the convolution for the whole board.
+
+## References
+
+* Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
+  Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorems 4 and 6 (Theorem 4,
+  equations (2) and (4), gives the black-board recurrence and closed form).
+* Donald E. Knuth, *Two Notes on Notation*, American Mathematical Monthly 99 (1992),
+  pp. 403–422, the section on Stirling numbers (integer-argument convention).
 -/
 
 namespace MetaMathlibExt
@@ -846,6 +854,28 @@ public theorem bishopsSquare_eq_sum (m k : ℕ) :
     weight_sum (by unfold extra; omega), weight_sum (by unfold extra; omega), sum_mul]
   simp only [extra, Nat.add_sub_cancel, Nat.sub_zero]
   rw [show (m : ℤ) - (k - j : ℕ) = m - k + j by omega]
+
+/-- **Sum formula for bishops on the black squares.** Let $R_K(m, k)$ be the number of
+nonattacking placements of $k$ bishops on the black squares $(i, j)$, with $i + j$ odd, of the
+board $\{1, \dots, m\}^2$, and let ${n \brace j}$ be Knuth's extended Stirling numbers of the
+second kind. For all natural numbers $m$ and $k$,
+$$R_K(m, k) = \sum_{j=0}^{k} \binom{\lfloor m/2 \rfloor}{j} {m-j \brace m-k}.$$
+
+Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
+Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 4 (`jis-2025-25.8.6-thm-4`). -/
+public theorem bishopsBlack_eq_sum (m k : ℕ) :
+    bishopsBlack m k =
+      ∑ j ∈ range (k + 1), (m / 2).choose j * extStirlingSecond ((m : ℤ) - j) ((m : ℤ) - k) := by
+  have hboard : blackSquares m = board 1 m := by
+    ext p
+    simp [blackSquares, board, color, falling, Int.odd_iff]
+  calc
+    bishopsBlack m k = (rooks 1 m k).card := by
+      rw [bishopsBlack, hboard]
+      exact color_count (by decide) m k
+    _ = weight (m / 2) m ((m : ℤ) - k) := by
+      simpa only [extra, Nat.add_sub_cancel] using rooks_weight 1 (by decide) m k
+    _ = _ := weight_sum (by omega) k
 
 /-- **Recurrence for bishops on the black squares.** Let $R_K(m, k)$ be the number of
 nonattacking placements of $k$ bishops on the black squares $(i, j)$, with $i + j$ odd, of the
