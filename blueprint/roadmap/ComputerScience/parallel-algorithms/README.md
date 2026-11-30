@@ -3,6 +3,7 @@
 Work-span models, Brent's theorem and greedy scheduling, parallel prefix sums (Blelloch, Kogge-Stone) and pointer-jumping list ranking.
 
 - [Cole–Vishkin deterministic coin tossing](cole-vishkin-deterministic-coin-tossing/README.md)
+- [Fork-join programs: work and span](fork-join-programs-work-and-span/README.md)
 - [List ranking by pointer jumping](list-ranking-by-pointer-jumping/README.md)
 - [Luby's maximal independent set algorithm](luby-s-maximal-independent-set-algorithm/README.md)
 - [Parallel prefix sums](parallel-prefix-sums/README.md)
@@ -10,3 +11,4 @@ Work-span models, Brent's theorem and greedy scheduling, parallel prefix sums (B
 - [Window indistinguishability for one-round ring coloring](window-colors-differ.md)
 
 - [PRAM and work stealing](pram-and-work-stealing/README.md)
+- [Precedence-Constrained List Scheduling](precedence-constrained-list-scheduling/README.md)
