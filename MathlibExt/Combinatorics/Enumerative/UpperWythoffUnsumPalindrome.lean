@@ -335,20 +335,22 @@ private theorem word_reverse (j : ℕ) :
   rw [hw]
   exact (blocks_spec j _ (List.getElem_mem _)).1
 
-private theorem palindrome_eq_enclosed_from_two (n : ℕ) :
-    upperWythoffUnsumPalindrome (n + 2) = enclosed (central n) := by
-  have hindex : (blocks n).length - 1 = 2 * (n + 2) - 2 := by rw [blocks_length]; omega
-  have hlast : (blocks n).length - 1 < (blocks n).length := by rw [blocks_length]; omega
-  rw [upperWythoffUnsumPalindrome, ← hindex,
-    upperWythoffUnsumPalindrome_tendsto.word_eq_block hlast, List.getElem_length_sub_one_eq_getLast]
-  cases n <;> simp [blocks, central, enclosed]
-
 private theorem ending_eq (n : ℕ) : ending n = if Odd n then [3, 5] else [5, 3] := by
   induction n with
   | zero => simp [ending]
   | succ n ih =>
     rw [ending, ih]
     by_cases h : Odd n <;> simp [h, Nat.odd_add_one]
+
+private theorem central_eq_take (n : ℕ) :
+    central n = ((fibWord (n + 1)).map fun b => if b then 3 else 5).take
+      ((fibWord (n + 1)).length - 2) := by
+  have hlen : (ending n).length = 2 := by
+    rw [ending_eq]
+    split <;> rfl
+  have htake : (letters (n + 1)).take ((letters (n + 1)).length - 2) = central n := by
+    rw [letters_ending, List.length_append, hlen, Nat.add_sub_cancel, List.take_left]
+  simpa only [letters, List.length_map] using htake.symm
 
 end MetaMathlibExt.upperWythoffUnsumPalindrome_reverse
 
@@ -379,6 +381,22 @@ public theorem upperWythoffUnsumPalindrome_reverse {i : ℕ} (hi : 1 ≤ i) :
 -/
 
 open upperWythoffUnsumPalindrome_reverse in
+/-- **The central Fibonacci word of each gap palindrome.** For every natural number $n$, the gap
+word $W_{n+2}$ consists of a leading $3$, the finite Fibonacci word $f_{n+1}$ with its last two
+letters removed and $0,1$ coded as $5,3$, respectively, and a final $3$. -/
+public theorem upperWythoffUnsumPalindrome_eq_fibWord (n : ℕ) :
+    upperWythoffUnsumPalindrome (n + 2) = 3 ::
+      (((fibWord (n + 1)).map fun b => if b then 3 else 5).take ((fibWord (n + 1)).length - 2)) ++
+      [3] := by
+  rw [← central_eq_take]
+  change upperWythoffUnsumPalindrome (n + 2) = enclosed (central n)
+  have hindex : (blocks n).length - 1 = 2 * (n + 2) - 2 := by rw [blocks_length]; omega
+  have hlast : (blocks n).length - 1 < (blocks n).length := by rw [blocks_length]; omega
+  rw [upperWythoffUnsumPalindrome, ← hindex,
+    upperWythoffUnsumPalindrome_tendsto.word_eq_block hlast, List.getElem_length_sub_one_eq_getLast]
+  cases n <;> simp [blocks, central, enclosed]
+
+open upperWythoffUnsumPalindrome_reverse in
 /-- **When one palindrome is a prefix of the next.** Let $g_k$ be the $k$-th gap between
 consecutive unsums (OEIS A260317), counted from zero, and let $m_0 < m_1 < \cdots$ be the
 markers, the indices $k \ge 10$ with $g_k = 2$, in increasing order. For $i \ge 1$ let $W_i$
@@ -390,21 +408,22 @@ Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
 Lemma 7 (`jis-2025-25.3.8-lem-7`). -/
 public theorem upperWythoffUnsumPalindrome_isPrefix_succ_iff {i : ℕ} (hi : 1 ≤ i) :
     upperWythoffUnsumPalindrome i <+: upperWythoffUnsumPalindrome (i + 1) ↔ Odd i := by
+  have hword (n : ℕ) : upperWythoffUnsumPalindrome (n + 2) = enclosed (central n) := by
+    rw [upperWythoffUnsumPalindrome_eq_fibWord, ← central_eq_take, enclosed]
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hi
   cases n with
   | zero =>
-    rw [show 1 + 0 = 1 by rfl, upperWythoffUnsumPalindrome_one, palindrome_eq_enclosed_from_two 0]
+    rw [show 1 + 0 = 1 by rfl, upperWythoffUnsumPalindrome_one, hword 0]
     decide
   | succ n =>
     cases n with
     | zero =>
       change upperWythoffUnsumPalindrome (0 + 2) <+:
         upperWythoffUnsumPalindrome (1 + 2) ↔ Odd 2
-      rw [palindrome_eq_enclosed_from_two 0, palindrome_eq_enclosed_from_two 1]
+      rw [hword 0, hword 1]
       decide
     | succ n =>
-      rw [show 1 + (n + 1 + 1) = n + 1 + 2 by omega, palindrome_eq_enclosed_from_two (n + 1),
-        palindrome_eq_enclosed_from_two (n + 2)]
+      rw [show 1 + (n + 1 + 1) = n + 1 + 2 by omega, hword (n + 1), hword (n + 2)]
       -- Cancel the shared initial three and central word, then compare the next digit.
       change 3 :: (central (n + 1) ++ [3]) <+:
         3 :: ((letters (n + 2) ++ central n) ++ [3]) ↔ Odd (n + 1 + 2)
