@@ -26,7 +26,7 @@ triangular factor in column two. All input maps are constructed before the coord
 
 noncomputable section
 
-open CategoryTheory Limits HomologicalComplex HomologicalComplex₂
+open CategoryTheory CategoryTheory.Preadditive Limits HomologicalComplex HomologicalComplex₂
 
 namespace LodayBCValueTests
 
@@ -56,15 +56,20 @@ private lemma three_four : three ≫ four = 0 := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
-  apply Prod.ext <;> norm_num [ModuleCat.comp_apply, three, four, threeLinear, fourLinear,
-    mul_assoc, mul_left_comm]
+  apply Prod.ext
+  · change (4 : R) * 0 = 0
+    exact mul_zero _
+  · change (4 : R) * ((3 : R) * x.1) = 0
+    rw [← mul_assoc, show (4 : R) * 3 = 0 from by decide, zero_mul]
 
 private lemma four_three : four ≫ three = 0 := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
-  apply Prod.ext <;> norm_num [ModuleCat.comp_apply, three, four, threeLinear, fourLinear,
-    mul_assoc, mul_left_comm]
+  apply Prod.ext
+  · rfl
+  · change (3 : R) * ((4 : R) * x.1) = 0
+    rw [← mul_assoc, show (3 : R) * 4 = 0 from by decide, zero_mul]
 
 private def differential (n : ℕ) : V ⟶ V := if n = 0 then four else 0
 
@@ -73,18 +78,24 @@ private abbrev K : ChainComplex (ModuleCat.{0} R) ℕ :=
     intro n
     simp [differential])
 
+private lemma K_d (n : ℕ) : K.d (n + 1) n = differential n := by
+  change ChainComplex.of.d (fun _ => V) differential (n + 1) n = differential n
+  exact ChainComplex.of_d _ _ n
+
 private lemma K_d_one_zero : K.d 1 0 = four := by
-  simp [K, differential]
+  rw [K_d]
+  simp only [differential, if_pos rfl]
 
 private abbrev M : MixedComplex (ModuleCat.{0} R) where
   underlying := K
   B _ := three
   B_sq _ := three_squared
-  B_b_zero := by simpa [K, differential] using three_four
+  B_b_zero := by rw [K_d_one_zero]; exact three_four
   anticomm n := by
+    rw [K_d (n + 1), K_d n]
     cases n with
-    | zero => simp [K, differential, four_three]
-    | succ n => simp [K, differential]
+    | zero => simp [differential, four_three]
+    | succ n => simp [differential]
 
 private abbrev point : V := (1, 0)
 
@@ -119,8 +130,8 @@ private abbrev columnCoordinate (p q : ℕ) (h : p ≤ q) : V ⟶ V :=
 private lemma columnCoordinate_eq (p q : ℕ) (h : p ≤ q) :
     columnCoordinate p q h = MixedComplex.lodayCellSign p q • (𝟙 V) := by
   rw [columnCoordinate, MixedComplex.lodayBCColumnIso_hom_f]
-  simp only [MixedComplex.lodayBCCellIso, Linear.comp_units_smul,
-    Linear.units_smul_comp, Category.id_comp, Iso.inv_hom_id]
+  simp only [MixedComplex.lodayBCCellIso, Category.assoc, Units.smul_def,
+    comp_zsmul, zsmul_comp, Category.id_comp, Iso.inv_hom_id]
 
 example : (M.B 0).hom point = (0, 3) := by
   norm_num [M, three, threeLinear, point]
@@ -131,7 +142,8 @@ example : (K.d 1 0).hom point = (4, 0) := by
 
 example : horizontalZero.hom point = (0, 9) := by
   rw [horizontalZero_eq]
-  norm_num [three, threeLinear, point]
+  change ((0, -3) : ZMod 12 × ZMod 12) = (0, 9)
+  decide
 
 example : horizontalOne.hom point = (0, 3) := by
   rw [horizontalOne_eq]
@@ -139,11 +151,13 @@ example : horizontalOne.hom point = (0, 3) := by
 
 example : horizontalZero.hom point ≠ (M.B 0).hom point := by
   rw [horizontalZero_eq]
-  norm_num [M, three, threeLinear, point]
+  change ((0, -3) : ZMod 12 × ZMod 12) ≠ (0, 3)
+  decide
 
 example : horizontalOne.hom point ≠ -(M.B 1).hom point := by
   rw [horizontalOne_eq]
-  norm_num [M, three, threeLinear, point]
+  change ((0, 3) : ZMod 12 × ZMod 12) ≠ -(0, 3)
+  decide
 
 example : verticalOne.hom point = (4, 0) := by
   rw [verticalOne_eq]
@@ -151,12 +165,18 @@ example : verticalOne.hom point = (4, 0) := by
 
 example : verticalOne.hom point ≠ (-four).hom point := by
   rw [verticalOne_eq]
-  norm_num [four, fourLinear, point]
+  change ((4, 0) : ZMod 12 × ZMod 12) ≠ (-4, 0)
+  decide
 
 example : (columnCoordinate 1 1 (by decide)).hom point = (11, 0) := by
   rw [columnCoordinate_eq]
-  norm_num [MixedComplex.lodayCellSign, MixedComplex.lodayColumnSign,
-    ComplexShape.ε_down_ℕ, Units.smul_def, point]
+  have hs : MixedComplex.lodayCellSign 1 1 = (-1 : ℤˣ) := by
+    norm_num [MixedComplex.lodayCellSign, MixedComplex.lodayColumnSign,
+      ComplexShape.ε_down_ℕ]
+  rw [hs]
+  simp only [Units.smul_def, Units.val_neg, Units.val_one, neg_one_smul]
+  change -((1, 0) : ZMod 12 × ZMod 12) = (11, 0)
+  decide
 
 example : (columnCoordinate 1 2 (by decide)).hom point = point := by
   rw [columnCoordinate_eq]
@@ -165,13 +185,23 @@ example : (columnCoordinate 1 2 (by decide)).hom point = point := by
 
 example : (columnCoordinate 2 2 (by decide)).hom point = (11, 0) := by
   rw [columnCoordinate_eq]
-  norm_num [MixedComplex.lodayCellSign, MixedComplex.lodayColumnSign,
-    ComplexShape.ε_down_ℕ, Units.smul_def, point]
+  have hs : MixedComplex.lodayCellSign 2 2 = (-1 : ℤˣ) := by
+    norm_num [MixedComplex.lodayCellSign, MixedComplex.lodayColumnSign,
+      ComplexShape.ε_down_ℕ]
+  rw [hs]
+  simp only [Units.smul_def, Units.val_neg, Units.val_one, neg_one_smul]
+  change -((1, 0) : ZMod 12 × ZMod 12) = (11, 0)
+  decide
 
 example : (columnCoordinate 2 2 (by decide)).hom point ≠ point := by
   rw [columnCoordinate_eq]
-  norm_num [MixedComplex.lodayCellSign, MixedComplex.lodayColumnSign,
-    ComplexShape.ε_down_ℕ, Units.smul_def, point]
+  have hs : MixedComplex.lodayCellSign 2 2 = (-1 : ℤˣ) := by
+    norm_num [MixedComplex.lodayCellSign, MixedComplex.lodayColumnSign,
+      ComplexShape.ε_down_ℕ]
+  rw [hs]
+  simp only [Units.smul_def, Units.val_neg, Units.val_one, neg_one_smul]
+  change -((1, 0) : ZMod 12 × ZMod 12) ≠ (1, 0)
+  decide
 
 private def detectComponent (p q : ℕ) (_h : p + q = 2) :
     (M.connesBicomplex.X p).X q ⟶ V :=
@@ -196,17 +226,19 @@ private abbrev totalPoint : (M.lodayBCBicomplex.total (ComplexShape.down ℕ)).X
 private lemma totalImage_value :
     totalDetector.hom ((M.lodayBCTotalIso.hom.f 2).hom totalPoint) = (11, 0) := by
   have h := congrArg (fun f => f ≫ totalDetector) (M.lodayBCTotalIso_ι 1 1 2 rfl)
-  simp only [Category.assoc, totalDetector_cell] at h
-  have hc := congrArg (fun f => (M.lodayBCCellIso 1 1 (by decide)).inv ≫ f) h
   have hs : MixedComplex.lodayCellSign 1 1 = (-1 : ℤˣ) := by
     norm_num [MixedComplex.lodayCellSign, MixedComplex.lodayColumnSign,
       ComplexShape.ε_down_ℕ]
-  rw [hs] at hc
-  simp only [MixedComplex.lodayBCCellIso, Category.assoc, Linear.comp_units_smul,
-    Linear.units_smul_comp, Category.id_comp, Iso.inv_hom_id] at hc
-  have hv := ConcreteCategory.congr_hom hc point
-  norm_num [totalPoint, ModuleCat.comp_apply, Units.smul_def, point] at hv
-  exact hv
+  simp only [hs, Units.smul_def, Units.val_neg, Units.val_one, neg_one_smul,
+    neg_comp, Category.id_comp, Category.assoc, totalDetector_cell] at h
+  have hc := congrArg (fun f => (M.lodayBCCellIso 1 1 (by decide)).inv ≫ f) h
+  simp only [MixedComplex.lodayBCCellIso, Category.assoc, comp_neg,
+    Iso.inv_hom_id] at hc
+  have hv := congrArg (fun f : V ⟶ V => f.hom point) hc
+  change totalDetector.hom ((M.lodayBCTotalIso.hom.f 2).hom totalPoint) = -point at hv
+  exact hv.trans (by
+    change -((1, 0) : ZMod 12 × ZMod 12) = (11, 0)
+    decide)
 
 example : totalDetector.hom ((M.lodayBCTotalIso.hom.f 2).hom totalPoint) = (11, 0) :=
   totalImage_value
@@ -215,18 +247,19 @@ example : (M.lodayBCTotalIso.hom.f 2).hom totalPoint ≠ 0 := by
   intro h
   have hv := totalImage_value
   rw [h, map_zero] at hv
-  have hc := congrArg Prod.fst hv
-  norm_num at hc
+  have hc : (0 : ZMod 12) = 11 := congrArg Prod.fst hv
+  exact (by decide : (0 : ZMod 12) ≠ 11) hc
 
 example : totalPoint ≠ 0 := by
   intro h
   have hv := totalImage_value
   rw [h, map_zero, map_zero] at hv
-  have hc := congrArg Prod.fst hv
-  norm_num at hc
+  have hc : (0 : ZMod 12) = 11 := congrArg Prod.fst hv
+  exact (by decide : (0 : ZMod 12) ≠ 11) hc
 
 example : totalDetector.hom ((M.lodayBCTotalIso.hom.f 2).hom totalPoint) ≠ point := by
   rw [totalImage_value]
-  norm_num [point]
+  change ((11, 0) : ZMod 12 × ZMod 12) ≠ (1, 0)
+  decide
 
 end LodayBCValueTests
