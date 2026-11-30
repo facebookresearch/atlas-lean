@@ -58,7 +58,7 @@ private abbrev e := HomologicalComplex.injectiveCofreeHomEquiv K I outgoing
 private abbrev t : Q ⟶ Q := 3 • 𝟙 Q
 private abbrev T := HomologicalComplex.injectiveCofreeMap (c := c) (fun _ => t)
 
-private instance : Module.Injective ℚ ℚ := Module.injective_of_isSemisimpleRing
+private instance : Module.Injective ℚ ℚ := Module.injective_of_isSemisimpleRing ℚ ℚ
 private instance : Injective Q := Module.injective_object_of_injective_module ℚ ℚ
 private instance : ∀ i : ℤ, Injective (I i) := fun _ => inferInstance
 
@@ -88,31 +88,47 @@ example : e η 0 = 𝟙 Q :=
 
 example : e.symm (fun _ => 𝟙 Q) = η := rfl
 
+private theorem differential_coordinate :
+    (biprod.inr : Q ⟶ D.X 0) ≫ D.d 0 1 ≫ (biprod.fst : D.X 1 ⟶ Q) = 𝟙 Q := by
+  let i : Q ⟶ D.X 0 := biprod.inr
+  let s : D.X 0 ⟶ Q := biprod.snd
+  let j : Q ⟶ D.X 1 := biprod.inl
+  let p : D.X 1 ⟶ Q := biprod.fst
+  have hd : D.d 0 1 = s ≫ j := by
+    have h := HomologicalComplex.injectiveCofree_d I (show c.Rel 0 1 from rfl)
+    have ht : eqToHom (congrArg I (c.next_eq' (show c.Rel 0 1 from rfl))) = 𝟙 Q := rfl
+    change D.d 0 1 = s ≫ eqToHom (congrArg I
+      (c.next_eq' (show c.Rel 0 1 from rfl))) ≫ j at h
+    exact h.trans (by simp only [ht, Category.id_comp, Category.comp_id])
+  have hi : i ≫ s = 𝟙 Q := biprod.inr_snd
+  have hj : j ≫ p = 𝟙 Q := biprod.inl_fst
+  change (i ≫ D.d 0 1) ≫ p = 𝟙 Q
+  rw [hd]
+  calc
+    (i ≫ (s ≫ j)) ≫ p = (i ≫ s) ≫ (j ≫ p) :=
+      (Category.assoc i (s ≫ j) p).trans
+        ((congrArg (fun t => i ≫ t) (Category.assoc s j p)).trans
+          (Category.assoc i s (j ≫ p)).symm)
+    _ = 𝟙 Q := by rw [hi, hj, Category.id_comp]
+
 example : ((biprod.inr : Q ⟶ D.X 0) ≫ D.d 0 1 ≫
     (biprod.fst : D.X 1 ⟶ Q)).hom (1 : ℚ) = 1 := by
-  have hd := HomologicalComplex.injectiveCofree_d (I := I)
-    (show c.Rel 0 1 from rfl)
-  rw [hd]
-  simp only [Category.assoc, biprod.inr_snd_assoc, Category.id_comp,
-    eqToHom_refl, biprod.inl_fst, Category.comp_id]
-  rfl
+  exact ConcreteCategory.congr_hom differential_coordinate (1 : ℚ)
 
 example : D.d 0 1 ≠ 0 := by
   intro h
-  have hd := HomologicalComplex.injectiveCofree_d (I := I)
-    (show c.Rel 0 1 from rfl)
-  have he : (biprod.inr : Q ⟶ D.X 0) ≫ D.d 0 1 ≫
-      (biprod.fst : D.X 1 ⟶ Q) = 𝟙 Q := by
-    rw [hd]
-    simp only [Category.assoc, biprod.inr_snd_assoc, Category.id_comp,
-      eqToHom_refl, biprod.inl_fst, Category.comp_id]
-  have hx := congrArg (fun f : Q ⟶ Q => f.hom (1 : ℚ)) he
-  rw [h, CategoryTheory.Limits.comp_zero, CategoryTheory.Limits.zero_comp] at hx
+  let i : Q ⟶ D.X 0 := biprod.inr
+  let p : D.X 1 ⟶ Q := biprod.fst
+  have he : i ≫ D.d 0 1 ≫ p = 𝟙 Q := differential_coordinate
+  have hz : i ≫ D.d 0 1 ≫ p = 0 := by
+    have h' := congrArg (fun d : D.X 0 ⟶ D.X 1 => i ≫ d ≫ p) h
+    exact h'.trans (by rw [CategoryTheory.Limits.comp_zero, CategoryTheory.Limits.zero_comp])
+  have hx := ConcreteCategory.congr_hom (hz.symm.trans he) (1 : ℚ)
   change (0 : ℚ) = 1 at hx
   exact (by decide : (0 : ℚ) ≠ 1) hx
 
 example : η ≫ T = HomologicalComplex.injectiveCofreeHom K I (fun _ => t) := by
-  have h := HomologicalComplex.injectiveCofreeHom_naturality K (fun _ => 𝟙 Q)
+  have h := HomologicalComplex.injectiveCofreeHom_naturality K outgoing (fun _ => 𝟙 Q)
     (fun _ => t)
   simpa only [Category.id_comp] using h
 
@@ -124,11 +140,9 @@ private abbrev unitClass : ↥(K₁.homology 1) := H₁.inv.hom (1 : ℚ)
 
 example : unitClass ≠ 0 := by
   intro h
-  have he := congrArg (fun f : Q ⟶ Q => f.hom (1 : ℚ)) H₁.inv_hom_id
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_id,
-    LinearMap.id_apply] at he
-  rw [h, map_zero] at he
-  exact (by decide : (0 : ℚ) ≠ 1) he
+  have he : H₁.hom.hom unitClass = (1 : ℚ) := ModuleCat.hom_inv_apply H₁ (1 : ℚ)
+  have hz := congrArg H₁.hom.hom h
+  exact one_ne_zero (he.symm.trans (hz.trans H₁.hom.hom.map_zero))
 
 example : Mono (CochainComplex.positiveEffacementMap K₁) :=
   CochainComplex.positiveEffacementMap_mono K₁
