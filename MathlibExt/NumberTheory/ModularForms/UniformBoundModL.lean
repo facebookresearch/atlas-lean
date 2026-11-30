@@ -140,13 +140,13 @@ theorem satisfiesFewCharpolys_of_chebotarev (hCheb : ChebotarevDensity) {N : ℕ
     (hX : ∀ η > 0, ∃ X : Set ℕ, UpperDensityLE X η ∧
       ∃ Y : Finset R, ∀ p : ℕ, p.Prime → ¬p ∣ N → p ∉ X → a p ∈ Y) :
     ∀ η > 0, ∃ M : ℕ, ∀ (L : Set ℕ), (∀ ℓ ∈ L, ℓ.Prime) →
-      ∀ (ρ : ∀ ℓ : ℕ, GQ →* GL (Fin 2) (ZMod ℓ)) (r : ∀ ℓ : ℕ, R →+* ZMod ℓ),
+      ∀ (ρ : ∀ ℓ : ℕ, GQ →* GL (Fin 2) (ZMod ℓ)) (r : ∀ ℓ ∈ L, R →+* ZMod ℓ),
       (∀ ℓ ∈ L, IsOpen ((ρ ℓ).ker : Set GQ)) →
-      (∀ ℓ ∈ L, ∀ p : ℕ, p.Prime → ¬p ∣ N * ℓ →
+      (∀ ℓ (hℓ : ℓ ∈ L), ∀ p : ℕ, p.Prime → ¬p ∣ N * ℓ →
         ∀ 𝔭 : Ideal (integralClosure ℤ (AlgebraicClosure ℚ)), 𝔭.IsMaximal →
           𝔭.under ℤ = Ideal.span {(p : ℤ)} → ∀ σ : GQ, IsArithFrobAt ℤ σ 𝔭 →
             (ρ ℓ σ : Matrix (Fin 2) (Fin 2) (ZMod ℓ)).charpolyRev =
-              (frobPoly (a p) (e p)).map (r ℓ)) →
+              (frobPoly (a p) (e p)).map (r ℓ hℓ)) →
       ∀ ℓ ∈ L, Matrix.GeneralLinearGroup.SatisfiesFewCharpolys η M (ρ ℓ).range := by
   classical
   intro η hη
@@ -156,7 +156,7 @@ theorem satisfiesFewCharpolys_of_chebotarev (hCheb : ChebotarevDensity) {N : ℕ
   have hℓp := hL ℓ hℓ
   have : Fact ℓ.Prime := ⟨hℓp⟩
   set G := (ρ ℓ).range
-  set Mℓ := 𝓜.image (Polynomial.map (r ℓ))
+  set Mℓ := 𝓜.image (Polynomial.map (r ℓ hℓ))
   set C : Set (GL (Fin 2) (ZMod ℓ)) :=
     {g | (g : Matrix (Fin 2) (Fin 2) (ZMod ℓ)).charpolyRev ∉ Mℓ}
   have hC : ∀ c ∈ C, ∀ g, g * c * g⁻¹ ∈ C := fun c hc g ↦ by
@@ -201,7 +201,7 @@ theorem satisfiesFewCharpolys_of_chebotarev (hCheb : ChebotarevDensity) {N : ℕ
       exact_mod_cast hsplit
     linarith
   · refine le_trans (Nat.cast_le.2 (Finset.card_le_card (t := Mℓ) fun x hx ↦ ?_))
-      (Nat.cast_le.2 (Finset.card_image_le (s := 𝓜) (f := Polynomial.map (r ℓ))))
+      (Nat.cast_le.2 (Finset.card_image_le (s := 𝓜) (f := Polynomial.map (r ℓ hℓ))))
     obtain ⟨h, hh, rfl⟩ := Finset.mem_image.1 hx
     exact (Finset.mem_filter.1 hh).2
 
@@ -234,16 +234,16 @@ theorem exists_card_range_le_uniform (hCheb : ChebotarevDensity) {N : ℕ} [NeZe
     (hX : ∀ η > 0, ∃ X : Set ℕ, UpperDensityLE X η ∧
       ∃ Y : Finset R, ∀ p : ℕ, p.Prime → ¬p ∣ N → p ∉ X → a p ∈ Y) :
     ∃ A : ℝ, ∀ (L : Set ℕ), (∀ ℓ ∈ L, ℓ.Prime) →
-      ∀ (ρ : ∀ ℓ : ℕ, GQ →* GL (Fin 2) (ZMod ℓ)) (r : ∀ ℓ : ℕ, R →+* ZMod ℓ),
+      ∀ (ρ : ∀ ℓ : ℕ, GQ →* GL (Fin 2) (ZMod ℓ)) (r : ∀ ℓ ∈ L, R →+* ZMod ℓ),
       (∀ ℓ ∈ L, IsSemisimpleModule (MonoidAlgebra (ZMod ℓ) GQ)
         (Representation.asModule ((Matrix.GeneralLinearGroup.stdRep (Fin 2) (ZMod ℓ)).comp
           (ρ ℓ)))) →
       (∀ ℓ ∈ L, IsOpen ((ρ ℓ).ker : Set GQ)) →
-      (∀ ℓ ∈ L, ∀ p : ℕ, p.Prime → ¬p ∣ N * ℓ →
+      (∀ ℓ (hℓ : ℓ ∈ L), ∀ p : ℕ, p.Prime → ¬p ∣ N * ℓ →
         ∀ 𝔭 : Ideal (integralClosure ℤ (AlgebraicClosure ℚ)), 𝔭.IsMaximal →
           𝔭.under ℤ = Ideal.span {(p : ℤ)} → ∀ σ : GQ, IsArithFrobAt ℤ σ 𝔭 →
             (ρ ℓ σ : Matrix (Fin 2) (Fin 2) (ZMod ℓ)).charpolyRev =
-              (frobPoly (a p) (e p)).map (r ℓ)) →
+              (frobPoly (a p) (e p)).map (r ℓ hℓ)) →
       ∀ ℓ ∈ L, (Nat.card (ρ ℓ).range : ℝ) ≤ A := by
   obtain ⟨M, hM⟩ := satisfiesFewCharpolys_of_chebotarev hCheb a e he hX (1 / 4) (by norm_num)
   obtain ⟨A, hA⟩ := Matrix.GeneralLinearGroup.exists_card_le_of_satisfiesFewCharpolys (1 / 4) M
@@ -292,6 +292,6 @@ theorem exists_card_range_le (hCheb : ChebotarevDensity) {N : ℕ} [NeZero N]
             (frobPoly (a p) (e p)).map (r ℓ)) :
     ∃ A : ℝ, ∀ ℓ ∈ L, (Nat.card (ρ ℓ).range : ℝ) ≤ A := by
   obtain ⟨A, hA⟩ := exists_card_range_le_uniform hCheb a e he hX
-  exact ⟨A, hA L hL ρ r hss hopen hfrob⟩
+  exact ⟨A, hA L hL ρ (fun ℓ _ ↦ r ℓ) hss hopen hfrob⟩
 
 end MetaMathlibExt.UniformBoundModL
