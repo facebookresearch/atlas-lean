@@ -5,6 +5,7 @@ Cardinals with strong closure or reflection properties, such as inaccessible, Ma
 - [Inaccessible cardinals](inaccessible-cardinals/README.md)
 - [Mahlo cardinals](mahlo-cardinals/README.md)
 - [Normal measures and ultrapowers](measures-and-ultrapowers/README.md)
+- [Real-valued measurable cardinals](real-valued-measurable-cardinals/README.md)
 - [Supercompactness](supercompactness/README.md)
 - [Weak compactness](weak-compactness/README.md)
 - [Measurable cardinal](measurable-cardinal.md)
