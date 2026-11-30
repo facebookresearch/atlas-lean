@@ -19,6 +19,7 @@ public import Mathlib.Algebra.Squarefree.Basic
 public import MathlibExt.Combinatorics.Additive.WeightedDavenport
 public import MathlibExt.Combinatorics.Additive.SquareSetPrimePowerCount
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSum
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumFivePower
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumTwoPower
 public import MathlibExt.Combinatorics.Additive.SquareWeightedConsecutiveOddTwoPower
 
@@ -288,6 +289,7 @@ public theorem_wanted squareSet_constants_nonsquare_even_twoValuation (n : ℕ)
       weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n) = 3 ∧
       weightedConsecutiveConstant n (squareSet n) = 3
 
+
 /-- **Square-weighted constants of numbers with odd $2$-adic valuation.** Let $n$ be a positive
 even natural number whose $2$-adic valuation $v_2(n)$ is odd, and let $S(n)$ be the set of
 nonzero squares in $\mathbb{Z}_n$. Then the $S(n)$-weighted Davenport constant of
@@ -423,19 +425,6 @@ public theorem_wanted weightedConsecutiveConstant_squareSet_oddSquare_largePrime
     (hp : p.Prime) (hpSeven : 7 ≤ p) (hdiv : p ^ 4 ∣ n) :
     (weightedConsecutiveDefiningSet n (squareSet n)).Nonempty ∧
       weightedConsecutiveConstant n (squareSet n) = 5
-
-/-- **Four unit terms force a unit-square-weighted zero sum modulo a power of 5.** Let $r \ge 1$
-and let $U(5^r)^2$ be the set of squares of units of $\mathbb{Z}/5^r\mathbb{Z}$. If a sequence
-$s_1, \dots, s_k$ in $\mathbb{Z}/5^r\mathbb{Z}$ has at least four terms, at distinct positions,
-that are units, then there are $a_1, \dots, a_k \in U(5^r)^2$ with
-$a_1 s_1 + \dots + a_k s_k = 0$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Lemma 36. -/
-public theorem_wanted unitSquareWeightedZeroSum_modFivePower_of_four_units (r k : ℕ)
-    (hr : 0 < r) (S : Fin k → ZMod (5 ^ r))
-    (hunits : ∃ J : Finset (Fin k), 4 ≤ J.card ∧ ∀ i ∈ J, IsUnit (S i)) :
-    HasWeightedZeroSum (unitSquareSet (5 ^ r)) S
 
 /-- **Square-weighted consecutive constant of $5^r$ for even $r \ge 4$ is at most seven.** Let
 $r \ge 4$ be an even natural number. Write $S(5^r)$ for the set of nonzero squares in
