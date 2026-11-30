@@ -16,9 +16,10 @@ public import Mathlib.Analysis.Complex.Polynomial.Basic
 # A matrix of finite order with trace `2` in characteristic zero is the identity
 
 Two roots of unity with sum `2` in a field of characteristic zero are both `1`
-(`eq_one_and_eq_one_of_pow_eq_one_of_add_eq_two`, through an embedding into `ℂ` of the field they
-generate). Hence a `2 × 2` matrix of finite order with trace `2` over such a field is the identity
-(`Matrix.eq_one_of_pow_eq_one_of_trace_eq_two`): Deligne–Serre §8.6, for the unramifiedness at `ℓ`.
+(`MetaMathlibExt.eq_one_and_eq_one_of_pow_eq_one_of_add_eq_two`, through an embedding into `ℂ` of
+the field they generate). Hence a `2 × 2` matrix of finite order with trace `2` over such a field is
+the identity (`Matrix.eq_one_of_pow_eq_one_of_trace_eq_two`): Deligne–Serre §8.6, for the
+unramifiedness at `ℓ`.
 -/
 
 @[expose] public section
@@ -44,8 +45,9 @@ theorem _root_.Complex.re_le_one_of_pow_eq_one {n : ℕ} (hn : n ≠ 0) {z : ℂ
 
 -- Two roots of unity in a field of characteristic zero with sum `2` are both `1`: embed the field
 -- they generate over `ℚ` into `ℂ`, where a root of unity has real part at most `1`.
-theorem _root_.eq_one_and_eq_one_of_pow_eq_one_of_add_eq_two {F : Type*} [Field F] [CharZero F]
-    {n : ℕ} (hn : 0 < n) {α β : F} (hα : α ^ n = 1) (hβ : β ^ n = 1) (h : α + β = 2) :
+theorem _root_.MetaMathlibExt.eq_one_and_eq_one_of_pow_eq_one_of_add_eq_two {F : Type*} [Field F]
+    [CharZero F] {n : ℕ} (hn : 0 < n) {α β : F} (hα : α ^ n = 1) (hβ : β ^ n = 1)
+    (h : α + β = 2) :
     α = 1 ∧ β = 1 := by
   have hint : ∀ x : F, x ^ n = 1 → IsIntegral ℚ x := fun x hx =>
     ⟨X ^ n - C 1, monic_X_pow_sub_C 1 hn.ne', by simp [hx]⟩
@@ -121,7 +123,8 @@ theorem eq_one_of_pow_eq_one_of_trace_eq_two {F : Type*} [Field F] [CharZero F]
     have : (M.map ι).trace = ι M.trace := by simp [Matrix.trace]
     rw [← htrL, this, htr, map_ofNat]
   obtain ⟨rfl, rfl⟩ :=
-    eq_one_and_eq_one_of_pow_eq_one_of_add_eq_two hn (hs α (by simp)) (hs β (by simp)) h2
+    MetaMathlibExt.eq_one_and_eq_one_of_pow_eq_one_of_add_eq_two hn (hs α (by simp))
+      (hs β (by simp)) h2
   have hdet : M.det = 1 := by
     apply ι.injective
     have : ι M.det = (M.map ι).det := by rw [RingHom.map_det]; rfl
