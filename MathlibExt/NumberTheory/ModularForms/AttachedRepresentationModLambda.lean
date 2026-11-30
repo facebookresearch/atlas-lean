@@ -229,7 +229,7 @@ theorem isDatum_of_congruent {k k' : ℕ} {ε ε' : DirichletCharacter ℂ N}
       InMax O (ε (p : ZMod N) * (p : ℂ) ^ (k - 1) - ε' (p : ZMod N) * (p : ℂ) ^ (k' - 1))) :
     IsDatum O N ℓ k' ε' f' a := by
   obtain ⟨-, hε, -, hint, hne, heig⟩ := hD
-  obtain ⟨hne_iff, htp⟩ := congruent_forms_eigenvalue f f' hint hcong
+  obtain ⟨hne_iff, htp⟩ := congruent_forms_coeff_recurrence_transfer f f' hint hcong
   have hint' : ∀ n, qCoeff f' n ∈ O := fun n ↦ by
     obtain ⟨m, -, hm⟩ := hcong n
     have : qCoeff f' n = qCoeff f n - m := by rw [hm]; ring
