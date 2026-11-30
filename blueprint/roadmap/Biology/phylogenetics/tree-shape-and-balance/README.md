@@ -14,6 +14,4 @@ Shape statistics of rooted trees: balance indices and their metaconcepts, extrem
 - [Multi-type ERM and Yule trees](multi-type-erm-and-yule-trees/README.md)
 - [Protracted speciation](protracted-speciation/README.md)
 - [Sampled trees of epidemics with age-dependent removal](sampled-trees-of-epidemics-with-age-dependent-removal/README.md)
-- [Colless-like balance indices](colless-like-balance-indices/README.md)
-- [Variance of leaf depths as a balance index](variance-of-leaf-depths-as-a-balance-index/README.md)
 - [Counting serially sampled ranked trees](counting-serially-sampled-ranked-trees/README.md)

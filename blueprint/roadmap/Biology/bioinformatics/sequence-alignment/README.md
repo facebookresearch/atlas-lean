@@ -27,7 +27,3 @@ Pairwise and multiple alignment of biological sequences: Needleman–Wunsch and 
 - [Locality-sensitive bucketing for edit distance](locality-sensitive-bucketing-for-edit-distance/README.md)
 - [Tensor sketching of sequences](tensor-sketching-of-sequences/README.md)
 - [Supergenome coordinate systems](supergenome-coordinate-systems/README.md)
-- [Linear-memory Baum–Welch training](linear-memory-baum-welch-training/README.md)
-- [Linear-memory hidden Markov model training](linear-memory-hidden-markov-model-training/README.md)
-- [Low order value optimization for structural alignment](low-order-value-optimization-for-structural-alignment/README.md)
-- [Read mapping, string indexes and sequence comparison](read-mapping-string-indexes-and-sequence-comparison/README.md)

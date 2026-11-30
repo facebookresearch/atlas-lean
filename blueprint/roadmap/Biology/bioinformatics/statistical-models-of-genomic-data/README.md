@@ -26,13 +26,3 @@ Statistical models, scores and significance tests for functional-genomics measur
 
 - [Comparing genome segmentations](comparing-genome-segmentations/README.md)
 - [Ranges of optimal transcript abundance under nonidentifiability](ranges-of-optimal-transcript-abundance-under-nonidentifiability/README.md)
-- [Batch-effect identifiability in single-cell designs](batch-effect-identifiability-in-single-cell-designs/README.md)
-- [Binomial thinning of RNA-seq counts](binomial-thinning-of-rna-seq-counts/README.md)
-- [CLR regression for compositional differential abundance](clr-regression-for-compositional-differential-abundance/README.md)
-- [Multivariate differential expression](multivariate-differential-expression/README.md)
-- [Rank product statistic](rank-product-statistic/README.md)
-- [Ratio-of-correlated-gammas model for methylation beta values](ratio-of-correlated-gammas-model-for-methylation-beta-values/README.md)
-- [Residual over-dispersion in single-cell expression](residual-over-dispersion-in-single-cell-expression/README.md)
-- [Sampling-fraction bias in differential abundance](sampling-fraction-bias-in-differential-abundance/README.md)
-- [Sequencing budget allocation in single-cell RNA-seq](sequencing-budget-allocation-in-single-cell-rna-seq/README.md)
-- [Chromosome conformation capture](chromosome-conformation-capture/README.md)

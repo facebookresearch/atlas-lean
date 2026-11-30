@@ -20,5 +20,5 @@ Models and algorithms from sequencing reads to genomes: Lander–Waterman covera
 - [Length-sensitive genome complexity](length-sensitive-genome-complexity/README.md)
 - [Suffix-array computation of minimal absent words](suffix-array-computation-of-minimal-absent-words/README.md)
 - [Minimum error correction failure under read errors](minimum-error-correction-failure-under-read-errors/README.md)
-- [Matrix-product encoding of sequencing reads](matrix-product-encoding-of-sequencing-reads/README.md)
 - [De Bruijn graphs, k-mer indexes and assembly](de-bruijn-graphs-and-k-mer-indexes/README.md)
+- [Read mapping, string indexes and sequence comparison](read-mapping-string-indexes-and-sequence-comparison/README.md)

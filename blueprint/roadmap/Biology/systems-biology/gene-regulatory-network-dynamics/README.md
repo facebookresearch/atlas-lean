@@ -10,5 +10,3 @@
 - [Potential-landscape models of cell differentiation](potential-landscape-models-of-cell-differentiation/README.md)
 - [RNA velocity and transcription kinetics](rna-velocity-and-transcription-kinetics/README.md)
 - [Frequency–amplitude coordination of biological oscillators](frequency-amplitude-coordination-of-biological-oscillators/README.md)
-- [Robustness–evolvability tradeoff in stochastic gene networks](robustness-evolvability-tradeoff-in-stochastic-gene-networks/README.md)
-- [Stochastic synchronization of genetic oscillators](stochastic-synchronization-of-genetic-oscillators/README.md)

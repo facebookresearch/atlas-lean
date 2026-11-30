@@ -4,3 +4,4 @@ General methods for the stability of epidemic models: input-to-state stability, 
 
 - [Integral input-to-state stability of epidemic models](integral-input-to-state-stability-of-epidemic-models/README.md)
 - [Heterogeneous SIS dynamics and early warning signs](heterogeneous-sis-dynamics-and-early-warning-signs/README.md)
+- [Fractional Routh–Hurwitz conditions](fractional-routh-hurwitz-conditions/README.md)

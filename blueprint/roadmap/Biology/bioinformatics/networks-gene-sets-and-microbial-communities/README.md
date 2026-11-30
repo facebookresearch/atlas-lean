@@ -10,3 +10,8 @@ Network, gene-set and multivariate analyses of high-throughput biological data: 
 - [Zero-inflated autoregressive models of microbial dynamics](zero-inflated-autoregressive-models-of-microbial-dynamics/README.md)
 - [Three-way similarity networks](three-way-similarity-networks/README.md)
 - [Compression-based metabolic network alignment](compression-based-metabolic-network-alignment/README.md)
+- [Direct interaction graphs from pull-down connectivity](direct-interaction-graphs-from-pull-down-connectivity/README.md)
+- [Global network alignment](global-network-alignment/README.md)
+- [Maximal biclique enumeration](maximal-biclique-enumeration/README.md)
+- [Motif counts under node sampling](motif-counts-under-node-sampling/README.md)
+- [Parsimonious network history inference](parsimonious-network-history-inference/README.md)

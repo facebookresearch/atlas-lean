@@ -4,3 +4,4 @@ Genomic sequences are segmented by many methods (coding structure, isochores, co
 
 - [Conditional entropy of segmentations via their union](conditional-entropy-of-segmentations-via-their-union.md)
 - [Randomization tests for segmentation similarity](randomization-tests-for-segmentation-similarity.md)
+- [Chromosome conformation capture](chromosome-conformation-capture/README.md)
