@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.InformationTheory.NearestCodewordRadialNoise
+import MathlibExt.Probability.ProbabilityMassFunction.Uniform
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.NormNum
@@ -33,17 +34,12 @@ private def decodeTwo (y : Word) : Fin 2 := if y = w11 then 1 else 0
 private def nearest {k : ℕ} (E : Fin k → Word) (y : Word) : Finset (Fin k) :=
   Finset.univ.filter fun m => ∀ m', hammingDist (E m) y ≤ hammingDist (E m') y
 
-private noncomputable def uniformFin (k : ℕ) [NeZero k] : PMF (Fin k) :=
-  PMF.ofFintype (fun _ => (k : ℝ≥0∞)⁻¹) (by
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    exact ENNReal.mul_inv_cancel (by exact_mod_cast NeZero.ne k) (ENNReal.natCast_ne_top k))
-
 private def noiseWord (i : Fin 2) : Word := if i = 0 then w01 else w10
 
-private noncomputable def noiseOne : PMF Word := (uniformFin 2).map noiseWord
+private noncomputable def noiseOne : PMF Word := (PMF.uniformFintype (Fin 2)).map noiseWord
 
 private noncomputable def joint {k : ℕ} [NeZero k] (E : Fin k → Word) (N : PMF Word) :=
-  (uniformFin k).bind fun m => N.map fun z => (m, E m + z)
+  (PMF.uniformFintype (Fin k)).bind fun m => N.map fun z => (m, E m + z)
 
 -- Enumerate the two equally likely noise words directly, without using radial symmetry.
 private theorem joint_noiseOne {k : ℕ} [NeZero k] (E : Fin k → Word) (m : Fin k) (y : Word) :
@@ -53,8 +49,8 @@ private theorem joint_noiseOne {k : ℕ} [NeZero k] (E : Fin k → Word) (m : Fi
   classical
   simp only [joint, noiseOne, PMF.bind_apply, PMF.map_comp]
   rw [tsum_eq_single m]
-  · simp only [PMF.map_apply, tsum_fintype, Fin.sum_univ_two, uniformFin, PMF.ofFintype_apply,
-      Function.comp_apply, Prod.mk.injEq, true_and, Nat.cast_ofNat,
+  · simp only [PMF.map_apply, tsum_fintype, Fin.sum_univ_two, PMF.uniformFintype_apply,
+      Fintype.card_fin, Function.comp_apply, Prod.mk.injEq, true_and, Nat.cast_ofNat,
       show noiseWord 0 = w01 by decide, show noiseWord 1 = w10 by decide]
   · intro i hi
     simp [PMF.map_apply, Ne.symm hi]
@@ -64,7 +60,7 @@ private theorem joint_pure {k : ℕ} [NeZero k] (E : Fin k → Word) (z : Word) 
   classical
   simp only [joint, PMF.bind_apply, ← PMF.bind_pure_comp, PMF.pure_bind, Function.comp_apply]
   rw [tsum_eq_single m]
-  · by_cases h : y = E m + z <;> simp [uniformFin, h]
+  · by_cases h : y = E m + z <;> simp [h]
   · intro i hi
     simp [Ne.symm hi]
 
@@ -175,8 +171,8 @@ private theorem noiseOne_radial (z z' : Word) (h : hammingNorm z = hammingNorm z
   have hne : w01 ≠ w10 := by decide
   have hmass (a : Word) : noiseOne a = if hammingNorm a = 1 then (2 : ℝ≥0∞)⁻¹ else 0 := by
     classical
-    simp only [noiseOne, PMF.map_apply, tsum_fintype, Fin.sum_univ_two, uniformFin,
-      PMF.ofFintype_apply, hchar,
+    simp only [noiseOne, PMF.map_apply, tsum_fintype, Fin.sum_univ_two,
+      PMF.uniformFintype_apply, Fintype.card_fin, Nat.cast_ofNat, hchar,
       show noiseWord 0 = w01 by decide, show noiseWord 1 = w10 by decide]
     by_cases ha : a = w01
     · simp [ha, hne]
@@ -191,14 +187,16 @@ example : let T := nearest twoEncoder w01
       (∑ m ∈ T, (joint twoEncoder noiseOne (m, w01)).toReal) = (1 : ℝ) / 2 := by
   intro T
   have hT : T = Finset.univ := by decide
-  have hμ : ∀ m m' : Fin 2, uniformFin 2 m = uniformFin 2 m' := by simp [uniformFin]
+  have hμ : ∀ m m' : Fin 2, PMF.uniformFintype (Fin 2) m = PMF.uniformFintype (Fin 2) m' := by
+    intro m m'
+    rw [PMF.uniformFintype_apply, PMF.uniformFintype_apply]
   have hD : ∀ y m, hammingDist (twoEncoder (decodeTwo y)) y ≤ hammingDist (twoEncoder m) y :=
     by decide
   have hpos : 0 < ∑ m ∈ T, (joint twoEncoder noiseOne (m, w01)).toReal := by
     rw [hT]
     simp_rw [two_atoms w01 (Or.inl rfl)]
     norm_num [Fin.sum_univ_two]
-  have h := (nearest_codeword_success_of_radial_noise twoEncoder (uniformFin 2) hμ
+  have h := (nearest_codeword_success_of_radial_noise twoEncoder (PMF.uniformFintype (Fin 2)) hμ
     noiseOne noiseOne_radial decodeTwo hD).2.1 w01 hpos
   change (joint twoEncoder noiseOne (decodeTwo w01, w01)).toReal /
     (∑ m ∈ T, (joint twoEncoder noiseOne (m, w01)).toReal) = 1 / (T.card : ℝ) at h
