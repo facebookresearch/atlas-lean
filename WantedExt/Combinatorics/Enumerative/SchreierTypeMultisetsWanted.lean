@@ -76,6 +76,7 @@ theorem schreierMultisetCount_small :
     schreierMultisetCount 2 1 4 = 4 ∧ schreierMultisetCount 2 2 5 = 2 := by
   decide +kernel
 
+
 /-- **Small values of the colored Schreier multiset count.** The numbers of colored Schreier-type
 multisets satisfy $|B^{(2)}_{1,4}| = 6$ and $|B^{(2)}_{2,5}| = 3$ (Table 2 of the paper).
 
@@ -181,6 +182,7 @@ public theorem_wanted schreierMultisetCount_formula_and_recurrence {s p : ℕ} (
     ∀ n, s * p + 2 ≤ n →
       schreierMultisetCount s p n =
         ∑ i ∈ Finset.range (s + 1), schreierMultisetCount s p (n - 1 - i * p)
+
 
 /-- **Colored Schreier multiset counts are a subsequence of the parent sequence.** For all
 positive integers $s$, $p$ and $n$, the number $|B^{(s)}_{p,n}|$ of colored Schreier-type

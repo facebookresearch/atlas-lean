@@ -52,9 +52,11 @@ def coloredSchreierMultisetCount (s p n : ℕ) : ℕ :=
 
 end
 
-/-- **Counting colored Schreier-type multisets by size.** For positive $p$, the contribution
-of size $k$ ($1 \le k \le \lfloor n/p \rfloor$) is the number of $(k-1)$-element subsets of
-$[kp,n)$ with $s$ colors per integer. The mandatory uncolored $n$ is not among these choices. -/
+/-- **Counting colored Schreier-type multisets by size.** For positive $p$, the number
+$|B^{(s)}_{p,n}|$ of colored Schreier-type multisets equals the sum, over
+$1 \le k \le \lfloor n/p \rfloor$, of the number of $(k-1)$-element subsets of
+$[kp,n) \times \{0, \dots, s-1\}$. The size-$k$ term counts the multisets with $k$ elements:
+besides the mandatory uncolored $n$, they consist of $k-1$ colored integers from $[kp,n)$. -/
 public theorem coloredSchreierMultisetCount_eq_sum_powersetCard (s n : ℕ) {p : ℕ} (hp : 1 ≤ p) :
     coloredSchreierMultisetCount s p n =
       ∑ k ∈ Icc 1 (n / p), ((Ico (k * p) n ×ˢ range s).powersetCard (k - 1)).card := by
