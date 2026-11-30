@@ -62,6 +62,17 @@ example : let c : Fin 2 → ℝ := ![2 / 3, 1 / 3]
     ∑ i, c i = 1 ∧ c ⬝ᵥ S *ᵥ c = 5 / 3 ∧ e ⬝ᵥ S *ᵥ e = 7 / 4 ∧ (5 / 3 : ℝ) < 7 / 4 := by
   norm_num [S, mulVec, dotProduct, Fin.sum_univ_two]
 
+-- The equality case in the variance bound rules out every other sum-one competitor.
+example (c : Fin 2 → ℝ) (hc : ∑ i, c i = 1) (heq : c ⬝ᵥ S *ᵥ c = 5 / 3) :
+    c = ![2 / 3, 1 / 3] := by
+  have hmin : c ⬝ᵥ S *ᵥ c = (correlatedFixedEffectSummary S hS 0).2 := by
+    rw [correlated_fixture]
+    exact heq
+  have hweights := (correlatedFixedEffectSummary_blue hS c hc).2.mp hmin
+  rw [hweights, inverse_S]
+  funext i
+  fin_cases i <;> norm_num [one_dotProduct, mulVec, dotProduct, Fin.sum_univ_two]
+
 -- Direct log-density comparison for y=(1,4) at b=2 and b=0, without the MLE or gap theorem.
 example : let y : EuclideanSpace ℝ (Fin 2) := toLp 2 ![1, 4]
     Real.log (multivariateGaussianPDFReal (toLp 2 ![2, 2]) S y) -
@@ -162,12 +173,27 @@ example : let T : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1; 1, 2]
   funext i
   fin_cases i <;> norm_num [mulVec, dotProduct, Fin.sum_univ_two]
 
+private noncomputable def T : Matrix (Fin 2) (Fin 2) ℝ := !![1, 3 / 2; 3 / 2, 4]
+
+private theorem hT : T.PosDef := by
+  refine Matrix.PosDef.of_dotProduct_mulVec_pos ?_ ?_
+  · ext i j
+    fin_cases i <;> fin_cases j <;> norm_num [T, Matrix.conjTranspose_apply]
+  · intro x hx
+    rw [star_trivial]
+    have hq : x ⬝ᵥ T *ᵥ x = 4 * (x 1 + 3 / 8 * x 0) ^ 2 + 7 / 16 * (x 0) ^ 2 := by
+      norm_num [T, mulVec, dotProduct, Fin.sum_univ_two]
+      ring
+    rw [hq]
+    by_cases h : x 0 = 0
+    · have hx1 : x 1 ≠ 0 := by
+        intro h1
+        exact hx (funext fun i => by fin_cases i <;> assumption)
+      simpa [h] using mul_pos (show (0 : ℝ) < 4 by norm_num) (sq_pos_of_ne_zero hx1)
+    · exact add_pos_of_nonneg_of_pos (by positivity) (mul_pos (by norm_num) (sq_pos_of_ne_zero h))
+
 -- With negative weight on the second study, the estimate can lie outside the observations.
-example : let T : Matrix (Fin 2) (Fin 2) ℝ := !![1, 3 / 2; 3 / 2, 4]
-    correlatedFixedEffectSummary T posDef_with_negative_precision_rowSum.1 ![1, 4] =
-      (1 / 4, 7 / 8) := by
-  intro T
-  have hT : T.PosDef := posDef_with_negative_precision_rowSum.1
+example : correlatedFixedEffectSummary T hT ![1, 4] = (1 / 4, 7 / 8) := by
   have hcalc : T *ᵥ ![10 / 7, -2 / 7] = (1 : Fin 2 → ℝ) := by
     funext i
     fin_cases i <;> norm_num [T, mulVec, dotProduct, Fin.sum_univ_two]
@@ -175,6 +201,11 @@ example : let T : Matrix (Fin 2) (Fin 2) ℝ := !![1, 3 / 2; 3 / 2, 4]
     rw [← hcalc, mulVec_mulVec, Matrix.nonsing_inv_mul _ hT.det_pos.ne'.isUnit, one_mulVec]
   rw [(correlatedFixedEffectSummary_eq_rowSums hT _).2, hw]
   norm_num [Fin.sum_univ_two]
+
+-- Positive definiteness of a zero-dimensional identity does not make an empty summary valid.
+private theorem emptyIdentity_posDef : (1 : Matrix (Fin 0) (Fin 0) ℝ).PosDef := Matrix.PosDef.one
+
+#check_failure correlatedFixedEffectSummary _ emptyIdentity_posDef 0
 
 -- Public API client: a null law for actual observations with the joint correlated Gaussian law.
 example {α : Type*} [MeasurableSpace α] {μ : Measure α} {Y : α → EuclideanSpace ℝ (Fin 2)}

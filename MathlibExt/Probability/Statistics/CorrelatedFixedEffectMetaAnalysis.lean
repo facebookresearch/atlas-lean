@@ -52,15 +52,19 @@ namespace MathlibExt.Probability.Statistics.MetaAnalysis
 variable {k : ℕ} [NeZero k] {V : Matrix (Fin k) (Fin k) ℝ}
 
 /-- **Fixed-effects meta-analysis of correlated estimates.** For $k>0$ estimates $y$ and a
-positive definite covariance matrix $\Sigma$, return the pair
-$(\mathbf 1^\top\Sigma^{-1}y/d, d^{-1})$ of pooled estimate and variance, where
-$d=\mathbf 1^\top\Sigma^{-1}\mathbf 1>0$ and $\mathbf 1$ is the all-ones vector.
+positive definite covariance matrix $\Sigma$, return the one-column GLS estimate with all-ones
+design and the reciprocal total precision. The pair equals
+$(\mathbf 1^\top\Sigma^{-1}y/d, d^{-1})$, where $d=\mathbf 1^\top\Sigma^{-1}\mathbf 1$.
+`correlatedFixedEffectSummary_eq_rowSums` gives the formula and proves $d>0$;
+`correlatedFixedEffectSummary_moments` identifies $d^{-1}$ as the estimator variance when the
+coordinates are square-integrable with common mean and covariance $\Sigma$.
 See Sul et al. (2013), Materials and Methods, “Accounting for covariance of effect size
 estimates”, the unnumbered formulas following Equation (7). -/
-noncomputable def correlatedFixedEffectSummary (V : Matrix (Fin k) (Fin k) ℝ) (_hV : V.PosDef)
-    (y : Fin k → ℝ) : ℝ × ℝ :=
+noncomputable def correlatedFixedEffectSummary {k : ℕ} [NeZero k]
+    (V : Matrix (Fin k) (Fin k) ℝ) (_hV : V.PosDef) (y : Fin k → ℝ) : ℝ × ℝ :=
+  let X : Matrix (Fin k) (Fin 1) ℝ := Matrix.of fun _ _ => 1
   let d := (1 : Fin k → ℝ) ⬝ᵥ V⁻¹ *ᵥ 1
-  (((1 : Fin k → ℝ) ⬝ᵥ V⁻¹ *ᵥ y) / d, d⁻¹)
+  (glsEstimator X V y 0, d⁻¹)
 
 local notation "ones" => (1 : Fin k → ℝ)
 local notation "precision(" S ")" => ((S)⁻¹ *ᵥ (1 : Fin k → ℝ))
@@ -82,17 +86,6 @@ omit [NeZero k] in
 private lemma precision_dot (hV : V.PosDef) (y : Fin k → ℝ) :
     ones ⬝ᵥ V⁻¹ *ᵥ y = precision(V) ⬝ᵥ y := by
   rw [dotProduct_mulVec, vecMul_precision hV]
-
-/-- **Precision row-sum formula.** For $k>0$ and positive definite $\Sigma$, let $w$ be the row
-sums of $\Sigma^{-1}$. Their sum $d$ is strictly positive and the fixed-effects summary of $y$
-can be computed as $(\sum_i w_i y_i/d, d^{-1})$, even if some $w_i$ are nonpositive. -/
-theorem correlatedFixedEffectSummary_eq_rowSums (hV : V.PosDef) (y : Fin k → ℝ) :
-    0 < ∑ i, precision(V) i ∧
-      correlatedFixedEffectSummary V hV y =
-        ((∑ i, precision(V) i * y i) / ∑ i, precision(V) i, (∑ i, precision(V) i)⁻¹) := by
-  rw [← one_dotProduct (precision(V))]
-  refine ⟨total_pos hV, ?_⟩
-  exact congrArg (fun n : ℝ => (n / total(V), total(V)⁻¹)) (precision_dot hV y)
 
 private abbrev intercept (k : ℕ) : Matrix (Fin k) (Fin 1) ℝ := Matrix.of fun _ _ => 1
 
@@ -126,11 +119,23 @@ private lemma intercept_gram_inv (hV : V.PosDef) :
   rw [Matrix.inv_subsingleton]
   simp only [intercept_gram hV, diagonal_apply_eq, Ring.inverse_eq_inv]
 
-omit [NeZero k] in
-private lemma intercept_gls (hV : V.PosDef) (y : Fin k → ℝ) :
-    glsEstimator (intercept k) V y 0 = (correlatedFixedEffectSummary V hV y).1 := by
+private lemma summary_fst (hV : V.PosDef) (y : Fin k → ℝ) :
+    (correlatedFixedEffectSummary V hV y).1 = (ones ⬝ᵥ V⁻¹ *ᵥ y) / total(V) := by
+  change glsEstimator (intercept k) V y 0 = _
   rw [glsEstimator, glsMatrix, intercept_gram_inv hV, ← mulVec_mulVec, ← mulVec_mulVec,
-    mulVec_diagonal, correlatedFixedEffectSummary, div_eq_inv_mul]
+    mulVec_diagonal, div_eq_inv_mul]
+  rfl
+
+/-- **Precision row-sum formula.** For $k>0$ and positive definite $\Sigma$, let $w$ be the row
+sums of $\Sigma^{-1}$. Their sum $d$ is strictly positive and the fixed-effects summary of $y$
+can be computed as $(\sum_i w_i y_i/d, d^{-1})$, even if some $w_i$ are nonpositive. -/
+theorem correlatedFixedEffectSummary_eq_rowSums (hV : V.PosDef) (y : Fin k → ℝ) :
+    0 < ∑ i, precision(V) i ∧
+      correlatedFixedEffectSummary V hV y =
+        ((∑ i, precision(V) i * y i) / ∑ i, precision(V) i, (∑ i, precision(V) i)⁻¹) := by
+  rw [← one_dotProduct (precision(V))]
+  refine ⟨total_pos hV, Prod.ext ?_ rfl⟩
+  rw [summary_fst hV y, precision_dot hV y]
   rfl
 
 /-- **Mean and variance of the correlated fixed-effects summary.** For $k>0$ square-integrable
@@ -159,24 +164,25 @@ theorem correlatedFixedEffectSummary_moments (hV : V.PosDef) {α : Type*} [Measu
       ext i
       change β + (Y a i - β) = Y a i
       ring
-    simpa only [hy, intercept_gls hV] using
+    simpa only [hy, correlatedFixedEffectSummary] using
       integral_glsEstimator_apply hunit (fun _ => β) hε hεmean (0 : Fin 1)
   · have hm : AEMeasurable (fun a => (correlatedFixedEffectSummary V hV (Y a)).1) μ := by
       simp_rw [(correlatedFixedEffectSummary_eq_rowSums hV _).2]
       exact (Finset.aemeasurable_fun_sum _ fun i _ =>
         (hL2 i).aestronglyMeasurable.aemeasurable.const_mul _).div_const _
     rw [← covariance_self hm]
-    simpa only [mulVec_zero, zero_add, intercept_gls hV, intercept_gram_inv hV,
-      diagonal_apply_eq, correlatedFixedEffectSummary] using
+    simpa only [mulVec_zero, zero_add, intercept_gram_inv hV, diagonal_apply_eq,
+      correlatedFixedEffectSummary] using
       covariance_glsEstimator hV hunit (0 : Fin 1 → ℝ) hL2 hcov 0 0
 
-/-- **Best linear unbiased variance bound.** If $k>0$ and $\Sigma$ is positive definite, the
-fixed-effects variance is at most $c^\top\Sigma c$ for any linear weights $c$ summing to $1$.
-When the coordinates have a common mean and covariance $\Sigma$, such weights give an unbiased
-estimate for every common mean and $c^\top\Sigma c$ is its variance. -/
-theorem correlatedFixedEffectSummary_blue (hV : V.PosDef) (y c : Fin k → ℝ)
+/-- **Unique minimum-variance linear unbiased weights.** For $k>0$, positive definite $\Sigma$,
+and weights $c$ summing to one, $c^\top\Sigma c$ is at least the fixed-effects variance, with
+equality exactly at $\Sigma^{-1}\mathbf 1/(\mathbf 1^\top\Sigma^{-1}\mathbf 1)$. -/
+theorem correlatedFixedEffectSummary_blue (hV : V.PosDef) (c : Fin k → ℝ)
     (hc : ∑ i, c i = 1) :
-    (correlatedFixedEffectSummary V hV y).2 ≤ c ⬝ᵥ V *ᵥ c := by
+    let v := (correlatedFixedEffectSummary V hV 0).2
+    v ≤ c ⬝ᵥ V *ᵥ c ∧
+      (c ⬝ᵥ V *ᵥ c = v ↔ c = total(V)⁻¹ • precision(V)) := by
   let A : Matrix (Fin 1) (Fin k) ℝ := Matrix.of fun _ i => c i
   have hA : A * intercept k = 1 := by
     ext i j
@@ -190,8 +196,37 @@ theorem correlatedFixedEffectSummary_blue (hV : V.PosDef) (y c : Fin k → ℝ)
   have hquad : (A * V * Aᵀ) 0 0 = c ⬝ᵥ V *ᵥ c := by
     rw [dotProduct_mulVec]
     rfl
-  unfold correlatedFixedEffectSummary
-  exact sub_nonneg.mp (by simpa only [Matrix.sub_apply, hquad, diagonal_apply_eq] using hdiag)
+  change total(V)⁻¹ ≤ c ⬝ᵥ V *ᵥ c ∧ _
+  refine ⟨sub_nonneg.mp ?_, ?_⟩
+  · simpa only [Matrix.sub_apply, hquad, diagonal_apply_eq] using hdiag
+  let w : Fin k → ℝ := total(V)⁻¹ • precision(V)
+  change c ⬝ᵥ V *ᵥ c = total(V)⁻¹ ↔ c = w
+  have hw : V *ᵥ w = total(V)⁻¹ • ones := by
+    dsimp only [w]
+    rw [mulVec_smul, mulVec_mulVec, Matrix.mul_nonsing_inv _ hV.det_pos.ne'.isUnit, one_mulVec]
+  have hcw : c ⬝ᵥ V *ᵥ w = total(V)⁻¹ := by
+    rw [hw, dotProduct_smul, dotProduct_one, hc, smul_eq_mul, mul_one]
+  have hww : w ⬝ᵥ V *ᵥ w = total(V)⁻¹ := by
+    have hsum : w ⬝ᵥ ones = 1 := by
+      dsimp only [w]
+      rw [smul_dotProduct, dotProduct_comm (precision(V)) ones, smul_eq_mul,
+        inv_mul_cancel₀ (total_pos hV).ne']
+    rw [hw, dotProduct_smul, hsum, smul_eq_mul, mul_one]
+  have ht : Vᵀ = V := by
+    simpa only [conjTranspose_eq_transpose_of_trivial] using hV.isHermitian.eq
+  have hwc : w ⬝ᵥ V *ᵥ c = total(V)⁻¹ :=
+    (by simpa only [ht] using dotProduct_transpose_mulVec V w c : _ = c ⬝ᵥ V *ᵥ w).trans hcw
+  have hgap : (c - w) ⬝ᵥ V *ᵥ (c - w) = c ⬝ᵥ V *ᵥ c - total(V)⁻¹ := by
+    rw [mulVec_sub, sub_dotProduct, dotProduct_sub, dotProduct_sub, hcw, hwc, hww]
+    ring
+  constructor
+  · intro heq
+    by_contra hne
+    have hp := hV.dotProduct_mulVec_pos (sub_ne_zero.mpr hne)
+    rw [star_trivial, hgap, heq, sub_self] at hp
+    exact (lt_irrefl 0) hp
+  · rintro rfl
+    exact hww
 
 /-- **Positive working variances.** For $k>0$ and positive definite $\Sigma$, if every precision
 row sum $w_i$ is positive, the working variances $1/w_i$ yield the same pooled estimate and
@@ -213,14 +248,14 @@ theorem correlatedFixedEffectSummary_diagonal (v : Fin k → ℝ)
     (hv : (Matrix.diagonal v).PosDef) (y : Fin k → ℝ) :
     correlatedFixedEffectSummary (Matrix.diagonal v) hv y =
       ((∑ i, inverseVarianceWeights v i * y i), (∑ i, (v i)⁻¹)⁻¹) := by
-  have hinv : (Matrix.diagonal v)⁻¹ = Matrix.diagonal (fun i => (v i)⁻¹) := by
-    apply Matrix.inv_eq_right_inv
-    rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
-    congr 1
-    funext i
-    exact mul_inv_cancel₀ ((Matrix.posDef_diagonal_iff.mp hv i).ne')
-  rw [sum_inverseVarianceWeights_mul, (correlatedFixedEffectSummary_eq_rowSums hv y).2, hinv]
-  simp [mulVec_diagonal]
+  have hu : IsUnit v := Matrix.isUnit_diagonal.mp hv.isUnit
+  have hpointwise (i : Fin k) : (Ring.inverse v) i = (v i)⁻¹ := by
+    have hi : (Ring.inverse v) i * v i = 1 := congrFun (Ring.inverse_mul_cancel v hu) i
+    rw [← one_div]
+    exact (eq_div_iff ((Matrix.posDef_diagonal_iff.mp hv i).ne')).mpr hi
+  rw [sum_inverseVarianceWeights_mul, (correlatedFixedEffectSummary_eq_rowSums hv y).2,
+    Matrix.inv_diagonal]
+  simp [mulVec_diagonal, hpointwise]
 
 section Gaussian
 
@@ -247,8 +282,8 @@ theorem hasLaw_correlatedFixedEffectSummary (hV : V.PosDef) {β : ℝ}
     change innerSL ℝ _ x = (correlatedFixedEffectSummary V hV (ofLp x)).1
     rw [innerSL_apply_apply, EuclideanSpace.inner_eq_star_dotProduct]
     change ofLp x ⬝ᵥ star (total(V)⁻¹ • precision(V)) = _
-    rw [star_trivial, dotProduct_comm, smul_dotProduct, smul_eq_mul, ← precision_dot hV]
-    exact (div_eq_inv_mul _ _).symm
+    rw [star_trivial, dotProduct_comm, smul_dotProduct, smul_eq_mul, ← precision_dot hV,
+      summary_fst hV, div_eq_inv_mul]
   obtain ⟨hmean, hvar⟩ := correlatedFixedEffectSummary_moments hV
     (μ := ν) (Y := ofLp) (fun i => (hcoord i).memLp (memLp_id_gaussianReal 2))
     (fun i => (hcoord i).integral_eq.trans integral_id_gaussianReal)
@@ -296,7 +331,7 @@ theorem correlatedFixedEffectSummary_quadraticGap (hV : V.PosDef) (y : Fin k →
       smul_dotProduct, smul_dotProduct, dotProduct_smul, dotProduct_smul,
       smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul, hcross]
     ring
-  rw [hexpand, hexpand, correlatedFixedEffectSummary]
+  rw [hexpand, hexpand, summary_fst hV y]
   field_simp [(total_pos hV).ne']
   ring
 
