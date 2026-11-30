@@ -139,6 +139,10 @@ example : spineSubcomplex.{u} 0 = ⊥ := spineSubcomplex_zero
 
 example : spineSubcomplex.{u} 1 = ⊤ := spineSubcomplex_one
 
+example : spineSubcomplex.{u} 0 = ⊥ := SSet.Rezk.spineSubcomplex_zero
+
+example : spineSubcomplex.{u} 1 = ⊤ := SSet.Rezk.spineSubcomplex_one
+
 example : ¬ ∃ n : {n : ℕ // 2 ≤ n}, n.1 = 0 := by
   rintro ⟨n, hn⟩
   omega

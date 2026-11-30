@@ -532,9 +532,11 @@
     },
     {
       "path": "MathlibExtTest/AlgebraicTopology/SimplicialSpace/LocalizingMapsTests.lean",
-      "disposition": "identical",
-      "published_sha256": "8a204e8007561ad44dacc1f47b562c717fa26540ea0d5dd289d242c61fc4a495",
-      "upstream_sha256": "9e7bb95c8b06a1f263c3ccd2efc793441613a87be63f231087b2ccb341e2318c"
+      "disposition": "diverged",
+      "published_sha256": "82896623e3cfbea2936e3a567bfac0c02460ddf1c077cfb10babd8dd787e6633",
+      "upstream_sha256": "9e7bb95c8b06a1f263c3ccd2efc793441613a87be63f231087b2ccb341e2318c",
+      "backport": "pending",
+      "rationale": "Exercise the public zero- and one-dimensional spine identities by their qualified names while preserving the original private proofs and all original examples."
     },
     {
       "path": "MathlibExtTest/AlgebraicTopology/SimplicialSpace/MappingFibreTest.lean",

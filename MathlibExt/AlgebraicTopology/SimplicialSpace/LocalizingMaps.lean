@@ -53,6 +53,15 @@ def spineSubcomplex (n : ℕ) : (Δ[n] : SSet.{u}).Subcomplex :=
     SSet.Subcomplex.range
       (SSet.stdSimplex.map (SimplexCategory.mkOfSucc i))
 
+/-- The consecutive-edge subcomplex is empty in dimension zero. -/
+@[simp] theorem spineSubcomplex_zero : spineSubcomplex.{u} 0 = ⊥ := by
+  simp [spineSubcomplex]
+
+/-- The consecutive-edge subcomplex is the whole standard one-simplex. -/
+@[simp] theorem spineSubcomplex_one : spineSubcomplex.{u} 1 = ⊤ := by
+  simp [spineSubcomplex, SimplexCategory.mkOfSucc_eq_id,
+    Subfunctor.range_id]
+
 /-- The outer representable standard simplex, made discrete in the inner direction. -/
 noncomputable abbrev representable (n : ℕ) :
     SimplicialObject SSet.{u} :=

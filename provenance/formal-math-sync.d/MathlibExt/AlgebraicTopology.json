@@ -4721,10 +4721,10 @@
     {
       "path": "MathlibExt/AlgebraicTopology/SimplicialSpace/LocalizingMaps.lean",
       "disposition": "diverged",
-      "published_sha256": "b4439e317204d5d46895bf8360535371870cea8f8c13b4891e23bf176dd6edd9",
+      "published_sha256": "e9a17a256e782abaab0fa3cb642726275e4e0f9bb5a67b30b80316a2449edc3a",
       "upstream_sha256": "637d606ae5327694297452de10580c82bdadc8d2cd32b5a30a30aee6a2a6e212",
       "backport": "pending",
-      "rationale": "Specify that the consecutive-edge subcomplex is the standard spine only in positive dimensions and remains empty at dimension zero; preserve the entire Segal/completeness indexing family and all maps."
+      "rationale": "Specify that the consecutive-edge subcomplex is the standard spine only in positive dimensions and remains empty at dimension zero; preserve the entire Segal/completeness indexing family and all maps. Expose the already checked zero- and one-dimensional consecutive-edge identities as public simp lemmas; preserve every existing definition, indexing family and map."
     },
     {
       "path": "MathlibExt/AlgebraicTopology/SimplicialSpace/MappingFibre.lean",
