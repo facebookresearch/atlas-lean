@@ -28,6 +28,3 @@ Algorithms and statistical models on biological sequences and data: sequence ali
 - [Abelian complexity of DNA sequences](abelian-complexity-of-dna-sequences/README.md)
 - [Allelic-coverage phasing of aneuploid genomes](allelic-coverage-phasing-of-aneuploid-genomes/README.md)
 - [Biological networks, gene sets and microbial communities](networks-gene-sets-and-microbial-communities/README.md)
-- [Single-cell and bulk expression analysis](single-cell-and-bulk-expression-analysis/README.md)
-- [Metagenomics, pan-genomes and variant calling](metagenomics-pan-genomes-and-variant-calling/README.md)
-- [Functional scores, enrichment and networks](functional-scores-enrichment-and-networks/README.md)

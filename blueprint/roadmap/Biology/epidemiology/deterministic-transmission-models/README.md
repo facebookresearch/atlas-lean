@@ -27,5 +27,3 @@ Compartmental ODE, delay, age-structured and reaction-diffusion models of transm
 - [Hepatitis B model with general incidence](hepatitis-b-model-with-general-incidence/README.md)
 - [SICA HIV model on time scales](sica-hiv-model-on-time-scales/README.md)
 
-- [SIDARTHE model of diagnosed and undiagnosed infection](sidarthe-model-of-diagnosed-and-undiagnosed-infection/README.md)
-- [Temperature-dependent transmission by Aedes vectors](temperature-dependent-transmission-by-aedes-vectors/README.md)
