@@ -22,11 +22,14 @@ For `Re s > 0` and `n ≥ 1`, `ψ^{(n)}(s) = (-1)^{n+1} n! ∑_{j ≥ 0} (j + s)
 
 ## Proof
 
-On a half-plane `Re s > δ` (`0 < δ ≤ 1`), `S(s) = ∑_j (1/(j + 1) - 1/(j + s))` and its termwise
-derivatives `T_n(s) = (-1)^{n+1} n! ∑_j (j + s)^{-(n+1)}` converge uniformly, so
-`S' = T_1` and `T_n' = T_{n+1}` (`hasDerivAt_tsum_of_isPreconnected`). `ψ + γ` and `S` are analytic
-on the half-plane and agree on `Re s > 1` (`Complex.hasSum_digamma_series`), so they agree on it
-(the identity theorem); hence `ψ^{(n)} = T_n` there.
+On a half-plane `Re s > δ` (`0 < δ < 1`), the termwise derivatives of
+`S(s) = ∑_j (1/(j + 1) - 1/(j + s))` and of `T_n(s) = (-1)^{n+1} n! ∑_j (j + s)^{-(n+1)}`
+(`n ≥ 1`) are bounded on the half-plane by summable sequences (`δ^{-2} (j + 1)^{-2}`, resp. a
+constant multiple of `δ^{-(n+2)} (j + 1)^{-(n+2)}`), and each series converges at one point of
+the half-plane, so termwise differentiation gives `S' = T_1` and `T_n' = T_{n+1}`
+(`hasDerivAt_tsum_of_isPreconnected`). `ψ + γ` and `S` are analytic on the half-plane and agree
+on `Re s > 1` (`Complex.hasSum_digamma_series`), so they agree on it (the identity theorem);
+hence `ψ^{(n)} = T_n` there.
 -/
 
 @[expose] public section
