@@ -24,4 +24,7 @@ uniform bound of Dimitrov, Gao and Habegger on the rational points of curves of 
 - [Abelian varieties and abelian schemes](abelian-varieties/README.md)
 - [Arithmetic geometry](arithmetic-geometry/README.md)
 - [Arakelov geometry](arakelov-geometry/README.md)
+- [Group schemes](group-schemes/README.md)
+- [Derived algebraic geometry](derived-algebraic-geometry/README.md)
+- [Constructible sheaves and D-modules](constructible-sheaves-and-d-modules/README.md)
 - [Not yet classified](not-yet-classified/README.md)

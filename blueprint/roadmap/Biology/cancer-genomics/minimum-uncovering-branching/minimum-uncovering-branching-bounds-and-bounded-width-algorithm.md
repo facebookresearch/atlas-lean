@@ -18,7 +18,7 @@ so MUB is polynomial for every fixed width (whereas it is APX-complete already f
 
 ## Depends on
 
-- [Perfect phylogeny for a binary character matrix](../../phylogenetics/splits-compatibility-ultrametrics-and-upgma/is-perfect-phylogeny.md)
+- [Perfect phylogeny for a binary character matrix](../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/is-perfect-phylogeny.md)
 
 ## Expansion
 
