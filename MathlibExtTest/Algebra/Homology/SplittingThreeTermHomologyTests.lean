@@ -76,6 +76,9 @@ private lemma differential_sq (n : ℤ) : differential (n + 1) ≫ differential 
 
 private abbrev K : ChainComplex C ℤ := ChainComplex.of X differential differential_sq
 
+local instance instThreeTermDegreeZeroOfNat (n : ℕ) : OfNat (K.X 0) n :=
+  inferInstanceAs (OfNat ℤ n)
+
 private def inverseFamily : ∀ n : ℤ, K.X n ⟶ K.X (n + 1)
   | 0 => outgoingInverse
   | 1 => incomingInverse
@@ -124,8 +127,9 @@ private lemma prev_int (n : ℤ) : (ComplexShape.down ℤ).prev n = n + 1 :=
   ChainComplex.prev ℤ n
 
 private lemma normalize01 : s.normalize.hom 0 1 = outgoingInverse := by
-  rw [Splitting.normalize_hom, next_int]
-  simp only [zero_sub]
+  have hn : (ComplexShape.down ℤ).next (0 : ℤ) = -1 :=
+    (next_int 0).trans (by decide)
+  rw [Splitting.normalize_hom, hn]
   rw [d0neg, zero_comp, sub_zero, Category.id_comp, Splitting.reflexive_hom, s01, d10]
   apply ModuleCat.hom_ext
   apply LinearMap.ext
@@ -133,8 +137,9 @@ private lemma normalize01 : s.normalize.hom 0 1 = outgoingInverse := by
   rfl
 
 private lemma normalize12 : s.normalize.hom 1 2 = incomingInverse := by
-  rw [Splitting.normalize_hom, next_int]
-  simp only [sub_self]
+  have hn : (ComplexShape.down ℤ).next (1 : ℤ) = 0 :=
+    (next_int 1).trans (by decide)
+  rw [Splitting.normalize_hom, hn]
   rw [Splitting.reflexive_hom, Splitting.reflexive_hom, s01, s12, d10, d21]
   apply ModuleCat.hom_ext
   apply LinearMap.ext
@@ -154,8 +159,11 @@ private lemma projector1 : s.normalizedHomologyProjector.f 1 = middleProjector :
     s.normalize.hom ((ComplexShape.down ℤ).next 1) 1 +
       s.normalize.hom 1 ((ComplexShape.down ℤ).prev 1) ≫
         K.d ((ComplexShape.down ℤ).prev 1) 1) = middleProjector
-  rw [next_int, prev_int]
-  norm_num only
+  have hn : (ComplexShape.down ℤ).next (1 : ℤ) = 0 :=
+    (next_int 1).trans (by decide)
+  have hp : (ComplexShape.down ℤ).prev (1 : ℤ) = 2 :=
+    (prev_int 1).trans (by decide)
+  rw [hn, hp]
   rw [normalize01, normalize12, d10, d21]
   apply ModuleCat.hom_ext
   apply LinearMap.ext
@@ -195,14 +203,14 @@ private lemma middle_value : detector.hom middleClass = (7 : ℤ) := by
 
 private def double : K ⟶ K := (2 : ℕ) • 𝟙 K
 private lemma double_middle : (double.f 1).hom middlePoint = (2 : ℤ) • middlePoint := by
-  norm_num [double, middlePoint, two_nsmul, Pi.add_apply]
+  rfl
 
 example : (K.d 2 1).hom (1 : ℤ) = (1, (0, 0)) := by rw [d21]; rfl
 example : (K.d 1 0).hom (0, (0, (1 : ℤ))) = 1 := by rw [d10]; rfl
 example : (s.hom 1 2).hom (3, (7, 11)) = (3 : ℤ) := by rw [s12]; rfl
 
 example : ((s.chainShift 1).hom 2 3).hom (3, (7, 11)) = (-3 : ℤ) := by
-  change (((1 : ℤ).negOnePow • s.hom 1 2).hom (3, (7, 11))) = -3
+  change (((1 : ℤ).negOnePow • s.hom 1 2).hom (3, (7, 11))) = (-3 : ℤ)
   rw [s12]
   simp only [Int.negOnePow_one, Units.smul_def]
   change -(incomingInverse.hom (3, (7, 11))) = (-3 : ℤ)
@@ -224,9 +232,14 @@ example : detector.hom ((homologyMap double 1).hom middleClass) = (14 : ℤ) := 
   have hn := moduleCatCycleClass_naturality double 1 middlePoint middle_cycle
   simp only [double_middle] at hn
   have hs := moduleCatCycleClass_smul K 1 (2 : ℤ) middlePoint middle_cycle
-  have h := (congrArg detector.hom hn).trans (congrArg detector.hom hs)
-  rw [map_smul, middle_value] at h
-  exact h.trans (by norm_num)
+  have hm := detector.hom.map_smul (2 : ℤ)
+    (moduleCatCycleClass K 1 middlePoint middle_cycle)
+  have h := (congrArg detector.hom hn).trans ((congrArg detector.hom hs).trans hm)
+  change detector.hom ((homologyMap double 1).hom middleClass) =
+    (2 : ℤ) * detector.hom middleClass at h
+  calc
+    _ = (2 : ℤ) * detector.hom middleClass := h
+    _ = 14 := by rw [middle_value]; norm_num
 
 example : ((s.chainShift 1).normalizedHomologyProjector.f 2).hom (3, (7, 11)) =
     (0, (7, 0)) := by
