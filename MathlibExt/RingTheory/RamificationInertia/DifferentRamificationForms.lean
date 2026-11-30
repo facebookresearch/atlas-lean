@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.RingTheory.RamificationInertia.DifferentRamification
+public import MathlibExt.RingTheory.DiscreteValuationRing.Monogenic
 public import Mathlib.NumberTheory.RamificationInertia.Galois
 
 /-!
@@ -31,7 +32,11 @@ Proposition 1.82, (1.53) and (1.54):
   `IsDiscreteValuationRing.sum_iG_eq_card_mul_integral_upper`: the other three expressions of
   (1.53), the sum over `i ≥ 0` written up to an `N` with `G_N = 1`, the integrals over `(-1, ∞)`.
 * `IsDiscreteValuationRing.toNat_emultiplicity_differentIdeal_div_eq_integral`: (1.54).
-* `IsDiscreteValuationRing.different_ramification_properties`: (1.53) and (1.54) together.
+* `IsDiscreteValuationRing.different_ramification_properties`: (1.53) and (1.54) together, for a
+  given generator.
+* `IsDiscreteValuationRing.different_ramification_properties_of_separable_residueField`: the same
+  with the generator supplied by
+  `IsDiscreteValuationRing.exists_adjoin_eq_top_of_separable_residueField`.
 
 ## Scope
 
@@ -310,23 +315,24 @@ theorem toNat_emultiplicity_differentIdeal_div_eq_integral (hx : Algebra.adjoin 
     sum_iG_eq_card_mul_integral_upper hx, ramificationIdx_eq_card_ramificationGroup_zero (G := G)]
   exact mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr Nat.card_pos.ne')
 
-/-- **The different through the ramification groups** (Fontaine–Ouyang, Proposition 1.82, (1.53)
-and (1.54)). Let `L / K` be a finite Galois extension with group `G`, in Mathlib's setting of
-`differentIdeal`: `A` a discrete valuation ring with fraction field `K`, `B` the integral closure of
-`A` in the finite separable extension `L`, a discrete valuation ring and a finite flat `A`-module
-with separable residue field extension and local structure map, and `G` a finite Galois group of
-`B` over `A` (`IsGaloisGroup G A B`). Let `x` generate `B` as an `A`-algebra and `L` as a
-`K`-algebra, and let `i_G(s) = v_L(s(x) - x)` (`iG x`), `G_i` and `G_u = G_⌈u⌉` the lower and `G^v`
-the upper ramification groups at `𝔪_B`, and `v_L(𝔇_{L/K})` the exponent of `𝔪_B` in the different.
-Then
-
-`v_L(𝔇_{L/K}) = ∑_{s ≠ 1} i_G(s) = ∑_{i ≥ 0} (|G_i| - 1) = ∫_{-1}^{∞} (|G_u| - 1) du
-  = |G_0| ∫_{-1}^{∞} (1 - |G^v|⁻¹) dv`
-
-and `v_K(𝔇_{L/K}) = v_L(𝔇_{L/K}) / e_{L/K} = ∫_{-1}^{∞} (1 - |G^v|⁻¹) dv`. The sum over `i ≥ 0` is
-written as the sum over `i < N` for any `N` with `G_N = 1` (the later terms vanish), the integrals
-are over `(-1, ∞)`, and the three real-valued expressions are compared with `∑_{s ≠ 1} i_G(s)`
-read in `ℝ`. -/
+-- **The different through the ramification groups, for a given generator** (Fontaine–Ouyang,
+-- Proposition 1.82, (1.53) and (1.54)). Let `L / K` be a finite Galois extension with group `G`, in
+-- Mathlib's setting of `differentIdeal`: `A` a discrete valuation ring with fraction field `K`, `B`
+-- the integral closure of `A` in the finite separable extension `L`, a discrete valuation ring and
+-- a finite flat `A`-module with separable residue field extension and local structure map, and `G`
+-- a finite Galois group of `B` over `A` (`IsGaloisGroup G A B`). Let `x` generate `B` as an
+-- `A`-algebra and `L` as a `K`-algebra, and let `i_G(s) = v_L(s(x) - x)` (`iG x`), `G_i` and
+-- `G_u = G_⌈u⌉` the lower and `G^v` the upper ramification groups at `𝔪_B`, and `v_L(𝔇_{L/K})` the
+-- exponent of `𝔪_B` in the different. Then
+--
+-- `v_L(𝔇_{L/K}) = ∑_{s ≠ 1} i_G(s) = ∑_{i ≥ 0} (|G_i| - 1) = ∫_{-1}^{∞} (|G_u| - 1) du
+--   = |G_0| ∫_{-1}^{∞} (1 - |G^v|⁻¹) dv`
+--
+-- and `v_K(𝔇_{L/K}) = v_L(𝔇_{L/K}) / e_{L/K} = ∫_{-1}^{∞} (1 - |G^v|⁻¹) dv`. The sum over `i ≥ 0`
+-- is written as the sum over `i < N` for any `N` with `G_N = 1` (the later terms vanish), the
+-- integrals are over `(-1, ∞)`, and the three real-valued expressions are compared with
+-- `∑_{s ≠ 1} i_G(s)` read in `ℝ`. The form without a given generator is
+-- `different_ramification_properties_of_separable_residueField`.
 theorem different_ramification_properties [Fintype G] [DecidableEq G]
     (hx : Algebra.adjoin A {x} = ⊤)
     (hxL : Algebra.adjoin K {algebraMap B L x} = ⊤) :
@@ -353,6 +359,79 @@ theorem different_ramification_properties [Fintype G] [DecidableEq G]
     fun N hN => sum_iG_eq_sum_card_sub_one hx hN, sum_iG_eq_integral_card_sub_one hx,
     sum_iG_eq_card_mul_integral_upper hx,
     toNat_emultiplicity_differentIdeal_div_eq_integral (K := K) (L := L) hx hxL⟩
+
+omit [IsDiscreteValuationRing A] [Algebra.IsSeparable K L] [IsIntegrallyClosed A]
+  [IsDiscreteValuationRing B] [Module.IsTorsionFree A B] [IsLocalHom (algebraMap A B)]
+  [Module.Finite A B] [Module.Flat A B]
+  [Algebra.HasSeparableResidueFieldsAt A B (maximalIdeal A)] in
+-- A generator of `B` as an `A`-algebra generates `L` as a `K`-algebra.
+private theorem adjoin_algebraMap_eq_top_of_adjoin_eq_top {x : B}
+    (hx : Algebra.adjoin A {x} = ⊤) : Algebra.adjoin K {algebraMap B L x} = ⊤ := by
+  have : IsFractionRing B L := IsIntegralClosure.isFractionRing_of_finite_extension A K L B
+  have hmem : ∀ b : B, algebraMap B L b ∈ Algebra.adjoin K {algebraMap B L x} := fun b => by
+    have hb : b ∈ Algebra.adjoin A {x} := hx ▸ Algebra.mem_top
+    have h1 : IsScalarTower.toAlgHom A B L b ∈
+        (Algebra.adjoin A {x}).map (IsScalarTower.toAlgHom A B L) :=
+      Subalgebra.mem_map.mpr ⟨b, hb, rfl⟩
+    rw [AlgHom.map_adjoin_singleton] at h1
+    exact Algebra.adjoin_le (R := A)
+      (S := (Algebra.adjoin K {algebraMap B L x}).restrictScalars A)
+      (Set.singleton_subset_iff.mpr (Algebra.self_mem_adjoin_singleton K _)) h1
+  refine eq_top_iff.mpr fun l _ => ?_
+  obtain ⟨a, b, -, rfl⟩ := IsFractionRing.div_surjective (A := B) l
+  rw [div_eq_mul_inv]
+  exact mul_mem (hmem a) (Subalgebra.inv_mem_of_algebraic _ (x := ⟨_, hmem b⟩)
+    (Algebra.IsAlgebraic.isAlgebraic (R := K) (algebraMap B L b)))
+
+omit [IsIntegrallyClosed A] [Module.IsTorsionFree A B] [Module.Finite A B] [Module.Flat A B] in
+-- The residue field extension of `B` over `A` is separable.
+private theorem isSeparable_residueField :
+    Algebra.IsSeparable (ResidueField A) (ResidueField B) :=
+  Algebra.HasSeparableResidueFieldsAt.isSeparable_quotient (maximalIdeal A) (maximalIdeal B)
+
+variable (K L) in
+include K L in
+/-- **The different through the ramification groups** (Fontaine–Ouyang, Proposition 1.82, (1.53)
+and (1.54)). Let `L / K` be a finite Galois extension with group `G`, in Mathlib's setting of
+`differentIdeal`: `A` a discrete valuation ring with fraction field `K`, `B` the integral closure of
+`A` in the finite separable extension `L`, a discrete valuation ring and a finite flat `A`-module
+with separable residue field extension and local structure map, and `G` a finite Galois group of
+`B` over `A` (`IsGaloisGroup G A B`). Then `B` has a generator `x` as an `A`-algebra, and for every
+such `x`, with `i_G(s) = v_L(s(x) - x)` (`iG x`), `G_i` and `G_u = G_⌈u⌉` the lower and `G^v` the
+upper ramification groups at `𝔪_B`, and `v_L(𝔇_{L/K})` the exponent of `𝔪_B` in the different,
+
+`v_L(𝔇_{L/K}) = ∑_{s ≠ 1} i_G(s) = ∑_{i ≥ 0} (|G_i| - 1) = ∫_{-1}^{∞} (|G_u| - 1) du
+  = |G_0| ∫_{-1}^{∞} (1 - |G^v|⁻¹) dv`
+
+and `v_K(𝔇_{L/K}) = v_L(𝔇_{L/K}) / e_{L/K} = ∫_{-1}^{∞} (1 - |G^v|⁻¹) dv`. The sum over `i ≥ 0` is
+written as the sum over `i < N` for any `N` with `G_N = 1` (the later terms vanish), the integrals
+are over `(-1, ∞)`, and the three real-valued expressions are compared with `∑_{s ≠ 1} i_G(s)`
+read in `ℝ`. The generator comes from the separability of the residue field extension; the result
+holds without assuming `K` complete or its residue field perfect. -/
+theorem different_ramification_properties_of_separable_residueField [Fintype G] [DecidableEq G] :
+    (∃ x : B, Algebra.adjoin A {x} = ⊤) ∧
+      ∀ x : B, Algebra.adjoin A {x} = ⊤ →
+        emultiplicity (maximalIdeal B) (differentIdeal A B) =
+            ∑ s ∈ Finset.univ.erase (1 : G), iG x s ∧
+          (∀ N : ℕ, Ideal.ramificationGroup G (maximalIdeal B) N = ⊥ →
+            ∑ s ∈ Finset.univ.erase (1 : G), iG x s =
+              ∑ i ∈ Finset.range N,
+                ((Nat.card (Ideal.ramificationGroup G (maximalIdeal B) i) - 1 : ℕ) : ℕ∞)) ∧
+          ((∑ s ∈ Finset.univ.erase (1 : G), iG x s).toNat : ℝ) =
+            ∫ u in Set.Ioi (-1 : ℝ),
+              ((Nat.card (Ideal.ramificationGroup G (maximalIdeal B) ⌈u⌉) : ℝ) - 1) ∧
+          ((∑ s ∈ Finset.univ.erase (1 : G), iG x s).toNat : ℝ) =
+            Nat.card (Ideal.ramificationGroup G (maximalIdeal B) 0) *
+              ∫ v in Set.Ioi (-1 : ℝ),
+                (1 - (Nat.card (Ideal.upperRamificationGroup G (maximalIdeal B) v) : ℝ)⁻¹) ∧
+          ((emultiplicity (maximalIdeal B) (differentIdeal A B)).toNat : ℝ) /
+              (maximalIdeal B).ramificationIdx A =
+            ∫ v in Set.Ioi (-1 : ℝ),
+              (1 - (Nat.card (Ideal.upperRamificationGroup G (maximalIdeal B) v) : ℝ)⁻¹) := by
+  have := isSeparable_residueField (A := A) (B := B)
+  exact ⟨exists_adjoin_eq_top_of_separable_residueField, fun x hx =>
+    different_ramification_properties (K := K) (L := L) hx
+      (adjoin_algebraMap_eq_top_of_adjoin_eq_top (K := K) (L := L) hx)⟩
 
 end Local
 
