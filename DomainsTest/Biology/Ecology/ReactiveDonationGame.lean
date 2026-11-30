@@ -26,7 +26,9 @@ marginals from the product law with probabilities `2/3` and convergence from mut
 
 namespace DomainsTest.Biology.Ecology
 
-open Domains.Biology.Ecology Filter Matrix Topology
+open Filter Matrix Topology
+open Domains.Biology.Ecology.ReactiveDonationGame
+  Domains.Biology.Ecology.ZeroDeterminantStrategyMarginals
   WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
 
 local notation "A" => (![0, 1, 0, 1] : Fin 4 → ℝ)
@@ -52,7 +54,7 @@ example (v₀ : Fin 4 → ℝ) (hv₀ : ∑ i, v₀ i = 1) (t : ℕ) :
   intro v
   let M := markovMatrix A U
   have hM : M ∈ rowStochastic ℝ (Fin 4) := by
-    apply markovMatrix_mem_rowStochastic
+    apply markovMatrix_mem_rowStochastic_of_mem_Icc
     · intro i
       fin_cases i <;> norm_num [Set.mem_Icc]
     · intro i
@@ -123,7 +125,8 @@ example :
   let x (n : ℕ) := v n 0 + v n 1
   let y (n : ℕ) := v n 0 + v n 2
   have hM : markovMatrix A B ∈ rowStochastic ℝ (Fin 4) := by
-    apply markovMatrix_mem_rowStochastic <;> intro i <;> fin_cases i <;> norm_num [Set.mem_Icc]
+    apply markovMatrix_mem_rowStochastic_of_mem_Icc <;>
+      intro i <;> fin_cases i <;> norm_num [Set.mem_Icc]
   have step (n : ℕ) : x (n + 1) = 1 - y n ∧ y (n + 1) = (3 / 4) * x n := by
     obtain ⟨h₁, h₂, hsum⟩ := pointMass_step A B 1 hM n
     change x (n + 1) = _ at h₁
@@ -173,7 +176,8 @@ example :
   let y (n : ℕ) := v n 0 + v n 2
   let z (n : ℕ) : ℝ := 2 / 3 - (2 / 3) * (1 / 4) ^ n
   have hM : markovMatrix S S ∈ rowStochastic ℝ (Fin 4) := by
-    apply markovMatrix_mem_rowStochastic <;> intro i <;> fin_cases i <;> norm_num [Set.mem_Icc]
+    apply markovMatrix_mem_rowStochastic_of_mem_Icc <;>
+      intro i <;> fin_cases i <;> norm_num [Set.mem_Icc]
   have step (n : ℕ) : x (n + 1) = 1 / 2 + y n / 4 ∧ y (n + 1) = 1 / 2 + x n / 4 := by
     obtain ⟨h₁, h₂, hsum⟩ := pointMass_step S S 3 hM n
     change x (n + 1) = _ at h₁
@@ -205,7 +209,8 @@ example :
     Tendsto (fun t => v t 0 + v t 1) atTop (𝓝 (4 / 7)) ∧
     Tendsto (fun t => v t 0 + v t 2) atTop (𝓝 (3 / 7)) ∧
     Tendsto (fun t => v t ⬝ᵥ ![1, -1, 2, 0]) atTop (𝓝 (2 / 7)) := by
-  have h := tendsto_reactive_cooperation_and_payoff zeroProb oneProb threeQuarters zeroProb
+  have h := tendsto_reactive_cooperation_and_payoff_of_abs_mul_lt_one
+    zeroProb oneProb threeQuarters zeroProb
     (b := 2) (c := 1) (by norm_num) (by norm_num) (by norm_num [zeroProb, oneProb, threeQuarters])
   have hlim := h.1 (Convexity.StdSimplex.single (R := ℝ) (1 : Fin 4))
   norm_num [zeroProb, oneProb, threeQuarters, Convexity.StdSimplex.weights_single,

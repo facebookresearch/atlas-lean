@@ -34,9 +34,10 @@ limit of player 1's expected stage payoff for `0 < c < b`, and the self-play rat
 
 public section
 
-namespace Domains.Biology.Ecology
+namespace Domains.Biology.Ecology.ReactiveDonationGame
 
 open Filter Matrix Topology WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
+open Domains.Biology.Ecology.ZeroDeterminantStrategyMarginals
 
 private theorem tendsto_zero_of_two_step {e : ℕ → ℝ} {r : ℝ} (hr : |r| < 1)
     (step : ∀ n, e (n + 2) = r * e n) : Tendsto e atTop (𝓝 0) := by
@@ -72,7 +73,8 @@ player 1's expected stage payoff, with values `b-c, -c, b, 0` in outcome order, 
 same contraction hypothesis.
 
 Source for the formulas: Tkadlec, Hilbe, and Nowak (2023), SI Appendix, Note 2, Lemma 1. -/
-theorem tendsto_reactive_cooperation_and_payoff (p₁ q₁ p₂ q₂ : Set.Icc (0 : ℝ) 1)
+theorem tendsto_reactive_cooperation_and_payoff_of_abs_mul_lt_one
+    (p₁ q₁ p₂ q₂ : Set.Icc (0 : ℝ) 1)
     {b c : ℝ} (_hc : 0 < c) (_hcb : c < b) (h : |(p₁.val - q₁.val) * (p₂.val - q₂.val)| < 1) :
     let ρ₁ := p₁.val - q₁.val
     let ρ₂ := p₂.val - q₂.val
@@ -93,7 +95,7 @@ theorem tendsto_reactive_cooperation_and_payoff (p₁ q₁ p₂ q₂ : Set.Icc (
     let Q : Fin 4 → ℝ := ![p₂.val, q₂.val, p₂.val, q₂.val]
     have hM : M ∈ rowStochastic ℝ (Fin 4) := by
       change markovMatrix P Q ∈ _
-      apply markovMatrix_mem_rowStochastic
+      apply markovMatrix_mem_rowStochastic_of_mem_Icc
       · intro i
         fin_cases i <;> first | exact p₁.property | exact q₁.property
       · intro i
@@ -154,4 +156,4 @@ theorem tendsto_reactive_cooperation_and_payoff (p₁ q₁ p₂ q₂ : Set.Icc (
       ring
     exact ⟨hself, hself⟩
 
-end Domains.Biology.Ecology
+end Domains.Biology.Ecology.ReactiveDonationGame

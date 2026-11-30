@@ -30,14 +30,14 @@ columns in which a player cooperates gives that player's one-step marginal.
 
 public section
 
-namespace Domains.Biology.Ecology
+namespace Domains.Biology.Ecology.ZeroDeterminantStrategyMarginals
 
 open Matrix WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
 
 /-- **The memory-one outcome matrix is row-stochastic.** If every entry of both real
 memory-one strategy vectors `p` and `q` lies in `[0, 1]`, then `markovMatrix p q` has
 nonnegative entries and each of its four rows sums to `1`. -/
-theorem markovMatrix_mem_rowStochastic {p q : Fin 4 → ℝ}
+theorem markovMatrix_mem_rowStochastic_of_mem_Icc {p q : Fin 4 → ℝ}
     (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) 1) (hq : ∀ i, q i ∈ Set.Icc (0 : ℝ) 1) :
     markovMatrix p q ∈ rowStochastic ℝ (Fin 4) := by
   refine mem_rowStochastic_iff_sum.mpr ⟨?_, ?_⟩
@@ -66,4 +66,4 @@ theorem vecMul_markovMatrix_marginals (p q v : Fin 4 → ℝ) :
     (v ᵥ* markovMatrix p q) 0 + (v ᵥ* markovMatrix p q) 2 = v ⬝ᵥ ![q 0, q 2, q 1, q 3] := by
   constructor <;> norm_num [vecMul, dotProduct, Fin.sum_univ_four, markovMatrix, yView] <;> ring
 
-end Domains.Biology.Ecology
+end Domains.Biology.Ecology.ZeroDeterminantStrategyMarginals
