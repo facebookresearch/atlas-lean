@@ -82,7 +82,13 @@ private lemma residue6_kills : S.map' 0 2 ≫ residue6 = 0 := by
   intro x
   change (((3 * (2 * x.1) : ℤ) : ZMod 6),
     ((3 * (2 * x.2) : ℤ) : ZMod 6)) = (0, 0)
-  ext <;> norm_num [Int.cast_mul]
+  have hzero : (3 : ZMod 6) * 2 = 0 := by decide
+  have hmul (z : ℤ) : ((3 * (2 * z) : ℤ) : ZMod 6) = 0 := by
+    calc
+      _ = ((3 : ZMod 6) * 2) * (z : ZMod 6) := by
+        norm_num only [Int.cast_mul] <;> ring
+      _ = 0 := by rw [hzero, zero_mul]
+  ext <;> exact hmul _
 
 private def detect6 : Q.X₂ ⟶ R6 :=
   cokernel.desc (S.map' 0 2) residue6 residue6_kills
@@ -122,6 +128,7 @@ example : imageClass ≠ 0 := by
   rw [hz, map_zero] at hv
   have hc := congrArg Prod.fst hv
   norm_num at hc
+  exact (by decide : (0 : ZMod 6) ≠ 3) hc
 
 example : Q.g.hom imageClass = 0 :=
   Q.zero_apply sourceClass
@@ -129,6 +136,8 @@ example : Q.g.hom imageClass = 0 :=
 private lemma actual_exact : Q.Exact := by
   apply (ShortComplex.moduleCat_exact_iff Q).2
   intro z hz
+  letI instMiddleCokernelProjectionEpi : Epi π2 :=
+    inferInstanceAs (Epi (cokernel.π (S.map' 0 2)))
   obtain ⟨v, hv⟩ := (ModuleCat.epi_iff_surjective π2).1 inferInstance z
   have hk : π3.hom v = 0 := by
     rw [← second_coordinate, hv]
@@ -200,6 +209,7 @@ example : F.map (comparison swap) ≫ F.map (comparison shear) ≠
     detect_class, detect_class] at hv
   have hc := congrArg Prod.fst hv
   norm_num [residue6, swap, shear] at hc
+  exact (by decide : (1 : ZMod 6) ≠ 0) hc
 
 example : detect6.hom
     (((F.map (comparison swap ≫ comparison shear)).τ₂).hom middleClass) =
@@ -239,8 +249,8 @@ private instance instConeLE : cone.IsStrictlyLE 0 := by
 private instance instZeroLE : zeroComplex.IsStrictlyLE 0 := by
   apply (zeroComplex.isStrictlyLE_iff 0).2
   intro n hn
-  change IsZero (0 : C)
-  exact isZero_zero C
+  exact (HomologicalComplex.eval C (.up ℤ) n).map_isZero
+    (isZero_zero (CochainComplex C ℤ))
 
 private def nativeEquivalence : HomotopyEquiv cone zeroComplex where
   hom := collapse
@@ -307,6 +317,7 @@ example : detectorNeg.hom ((recoveredHomotopy.hom 0 (-1)).hom unitVector) = -1 :
     HomologicalComplex.id_f, hzero, zero_add] at hc
   have hd : cone.d (-1) 0 ≫ detector0 = detectorNeg := by
     have h := CochainComplex.mappingCone.d_snd_v (𝟙 stalk) (-1) 0 rfl
+    dsimp only [cone, detector0, detectorNeg, stalk] at h ⊢
     simpa only [HomologicalComplex.id_f, HomologicalComplex.single_obj_d,
       Category.comp_id, comp_zero, add_zero] using h
   have he := congrArg (fun f : cone.X 0 ⟶ cone.X 0 => f ≫ detector0) hc
