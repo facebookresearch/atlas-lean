@@ -92,10 +92,10 @@ theorem not_isIdentifiedBy_of_eq_of_ne {Θ X : Type*} [MeasurableSpace X]
     ¬ IsIdentifiedBy P τ := by
   exact fun h => hτ (h θ θ' hP)
 
-/-- **Sample-law equality projects to the margin.** Under a probability measure `μ`, let the
-tuple `(X i)` have the product law of a probability measure `ν` (`h`) and also that of a
-σ-finite measure `ν'` (`h'`). Two (possibly different) product laws for the same tuple agree on
-every coordinate law, hence coincide: `X i0` has law `ν` and `ν = ν'`. -/
+/-- **Sample-law equality projects to the margin.** Let `X : Fin n → Ω → S` be a tuple, `μ` and
+`ν` probability measures and `ν'` a σ-finite measure. Fix a coordinate `i0 : Fin n`. If the
+tuple has both product laws under `μ`, that of `ν` (`h`) and that of `ν'` (`h'`), then `X i0`
+has law `ν` under `μ`, and `ν = ν'`. -/
 theorem hasLaw_of_hasLaw_tuple_pi_of_mem
     {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {ν ν' : Measure S} [IsProbabilityMeasure ν]
@@ -319,8 +319,8 @@ theorem ate_eq_ipwATE_obsLaw
 `θ`, `μ θ` is a probability measure, `T θ` a measurable treated set (`hT`), `X θ` a measurable
 covariate (`hX`) with values in a finite type with measurable singletons, and `Y₀ θ` and `Y₁ θ`
 measurable (`hY₀`, `hY₁`) and integrable (`hY₀i`, `hY₁i`) potential outcomes. Two settings with
-equal observational laws and per-setting strong ignorability (`hSI`) have equal ATEs: each ATE
-equals the same law-defined IPW functional. -/
+equal observational laws and per-setting strong ignorability (`hSI`) have equal ATEs: by
+`ate_eq_ipwATE_obsLaw`, each ATE equals the same law-defined IPW functional. -/
 theorem ate_isIdentifiedBy_observational_law
     {Ω : Type*} [MeasurableSpace Ω] {𝒳 : Type*} [Finite 𝒳] [MeasurableSpace 𝒳]
     [MeasurableSingletonClass 𝒳] {Θ : Type*} {μ : Θ → Measure Ω} [∀ θ, IsProbabilityMeasure (μ θ)]
