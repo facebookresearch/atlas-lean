@@ -55,6 +55,10 @@ private abbrev Q := M ⧸ S.toSubmodule
 private def P := LieSubmodule.restrictLieHom twice S
 private abbrev QS := M ⧸ S.toSubmodule
 private def compare : QS ≃ₗ[ℤ] Q := LieSubmodule.restrictQuotientLinearEquiv twice S
+
+private theorem compare_mk (m : M) :
+    compare (Submodule.Quotient.mk m) = (Submodule.Quotient.mk m : Q) :=
+  LieSubmodule.restrictQuotientLinearEquiv_mk twice S m
 private def compareFour := LieSubmodule.restrictQuotientLinearEquiv (twice.comp twice) S
 
 private def compareInside : QS ≃ₗ[ℤ] QS := by
@@ -110,11 +114,11 @@ example : compare (Submodule.Quotient.mk (1 : M)) = (Submodule.Quotient.mk (1 : 
   LieSubmodule.restrictQuotientLinearEquiv_mk twice S (1 : M)
 
 example : compare (Submodule.Quotient.mk (1 : M)) ≠ 0 := by
-  rw [LieSubmodule.restrictQuotientLinearEquiv_mk]
+  rw [compare_mk]
   exact oneClass_ne_zero
 
 example : compare (Submodule.Quotient.mk (3 : M)) = 0 := by
-  rw [LieSubmodule.restrictQuotientLinearEquiv_mk]
+  rw [compare_mk]
   exact (Submodule.Quotient.mk_eq_zero S.toSubmodule).mpr three_mem
 
 example : compare (sourceOne (Submodule.Quotient.mk (1 : M))) =
@@ -127,7 +131,7 @@ example : compare (sourceOne (Submodule.Quotient.mk (1 : M))) =
 example : compare (sourceOne (Submodule.Quotient.mk (1 : M))) ≠ 0 := by
   rw [sourceOne_mk]
   have h : (2 : ℤ) • (1 : M) = 2 := by decide
-  rw [h, LieSubmodule.restrictQuotientLinearEquiv_mk]
+  rw [h, compare_mk]
   intro hz
   exact two_not_mem ((Submodule.Quotient.mk_eq_zero S.toSubmodule).mp hz)
 
