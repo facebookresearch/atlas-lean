@@ -23,8 +23,11 @@ intersection over all types and all candidates. The abstraction lemmas give
 the introduction rules of the two constructions.
 
 Girard's candidates of type `U` contain only terms of type `U`. Here a
-candidate is a set of raw scoped terms at a fixed scope, typed or not, which
-changes no strong normalization statement about typed terms. Every candidate
+candidate is a set of raw scoped terms at a fixed scope, typed or not, and the
+universal construction takes an arbitrary family of such candidates. The typed
+candidates of the source, the interpretation of types and the fundamental lemma
+(every typed term under a reducible substitution is reducible) are not
+formalized in this module. Every candidate
 contains every neutral normal term, in particular every variable and the
 closed, ill-typed term `Tm.stuck`, so every candidate is nonempty, also at term
 scope zero. Neutrality is Girard's syntactic notion; it differs from the

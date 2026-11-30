@@ -168,8 +168,9 @@ private theorem tySubst_liftSub_tyRename {n k m : Nat} (θ : Fin n → Ty k) (s 
   funext i
   simp only [Ty.subst, Ty.liftSub_succ, Ty.subst_var_rename]
 
-/-- Type substitution distributes over a term substitution (used before `tySubst_subst`). -/
-private theorem tySubst_subst_aux {n k m l : Nat} (θ : Fin n → Ty k) (σ : Fin m → Tm n l)
+/-- **Type substitution after term substitution.** Type substitution
+distributes over a term substitution, acting on the term and on each image. -/
+theorem tySubst_subst {n k m l : Nat} (θ : Fin n → Ty k) (σ : Fin m → Tm n l)
     (t : Tm n m) :
     (t.subst σ).tySubst θ = (t.tySubst θ).subst fun i => (σ i).tySubst θ := by
   induction t generalizing k l with
@@ -207,15 +208,8 @@ theorem subst_comp {n m k l : Nat} (σ : Fin m → Tm n k) (τ : Fin k → Tm n 
     simp only [subst, ih]
     congr 2
     funext i
-    exact (tySubst_subst_aux (fun j => Ty.var j.succ) τ (σ i)).symm
+    exact (tySubst_subst (fun j => Ty.var j.succ) τ (σ i)).symm
   | tapp f A ih => simp only [subst, ih]
-
-/-- **Type substitution after term substitution.** Type substitution
-distributes over a term substitution, acting on the term and on each image. -/
-theorem tySubst_subst {n k m l : Nat} (θ : Fin n → Ty k) (σ : Fin m → Tm n l)
-    (t : Tm n m) :
-    (t.subst σ).tySubst θ = (t.tySubst θ).subst fun i => (σ i).tySubst θ := by
-  exact tySubst_subst_aux θ σ t
 
 /-! ### Discharging binders -/
 
