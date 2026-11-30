@@ -20,12 +20,14 @@ With samples of sizes `1` and `2`, the bound is `(27 - 1 - 8) / 12 = 3/2`. The t
 formula gives `H = 0` when the singleton has rank `2`, and `H = 3/2` when it has rank `1` or `3`.
 -/
 
+open MathlibExt.Probability.Statistics.KruskalWallis
 open WantedExt.Probability.Statistics.KruskalWallisWanted
 
 private def singletonAndPair (k : Fin 3) : Fin 2 := if k = 0 then 0 else 1
 
 private theorem fixture_data (σ : Equiv.Perm (Fin 3)) :
-    sampleSize singletonAndPair 0 = 1 ∧ sampleSize singletonAndPair 1 = 2 ∧ rankSum singletonAndPair σ 0 = (σ 0 : ℕ) + 1 := by
+    sampleSize singletonAndPair 0 = 1 ∧ sampleSize singletonAndPair 1 = 2 ∧
+      rankSum singletonAndPair σ 0 = (σ 0 : ℕ) + 1 := by
   have hSymm (r : Fin 3) : r = σ 0 ↔ σ.symm r = 0 := (Equiv.symm_apply_eq σ).symm
   have h₀ := sampleSize_rankSum_eq_of_ranks singletonAndPair σ 0 {σ 0} (by
     intro r
@@ -49,7 +51,8 @@ private theorem fixture_statistic (σ : Equiv.Perm (Fin 3)) :
   ring
 
 -- Check both inequalities independently for every ranking of the fixture.
-example (σ : Equiv.Perm (Fin 3)) : 0 ≤ kruskalWallis singletonAndPair σ ∧ kruskalWallis singletonAndPair σ ≤ 3 / 2 := by
+example (σ : Equiv.Perm (Fin 3)) :
+    0 ≤ kruskalWallis singletonAndPair σ ∧ kruskalWallis singletonAndPair σ ≤ 3 / 2 := by
   rw [fixture_statistic]
   have h : σ 0 = 0 ∨ σ 0 = 1 ∨ σ 0 = 2 :=
     (by decide : ∀ k : Fin 3, k = 0 ∨ k = 1 ∨ k = 2) (σ 0)
