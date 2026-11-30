@@ -118,11 +118,11 @@ lemma cuspForm_ofComplex_eq_qSeries {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.IsArith
 
 -- The strip integral of `|f|² y^{σ + k}` (hyperbolic measure) is finite for `σ > 1`.
 lemma lintegral_strip_norm_sq_im_ne_top {N : ℕ} [NeZero N] {k : ℤ} (hk : 0 ≤ k)
-    (f : CuspForm (Gamma0 N) k) {σ : ℝ} (hσ : 1 < σ) :
+    (f : CuspForm (Gamma1 N) k) {σ : ℝ} (hσ : 1 < σ) :
     ∫⁻ z in ModularGroup.strip, ENNReal.ofReal (‖f z‖ ^ 2 * z.im ^ (σ + k)) ≠ ⊤ := by
-  have h1 : (1 : ℝ) ∈ ((Gamma0 N : Subgroup SL(2, ℤ)) :
+  have h1 : (1 : ℝ) ∈ ((Gamma1 N : Subgroup SL(2, ℤ)) :
       Subgroup (GL (Fin 2) ℝ)).strictPeriods := by
-    rw [strictPeriods_Gamma0]; exact AddSubgroup.mem_zmultiples 1
+    rw [strictPeriods_Gamma1]; exact AddSubgroup.mem_zmultiples 1
   have hc : Continuous fun z : ℍ => ENNReal.ofReal (‖f z‖ ^ 2 * z.im ^ (σ + k)) := by
     refine ENNReal.continuous_ofReal.comp ?_
     exact ((ModularFormClass.continuous f).norm.pow 2).mul
@@ -141,12 +141,14 @@ lemma lintegral_strip_norm_sq_im_ne_top {N : ℕ} [NeZero N] {k : ℤ} (hk : 0 �
     rw [← Real.rpow_add hy0]; ring_nf
   rw [← this]; ring
 
-/-- **Rankin's unfolding identity on `Γ₀(N)`.** Let `N ≥ 1`, let `k ≥ 0` be an integer, and let
-`f = ∑ a_n qⁿ` and `g = ∑ b_n qⁿ` (`a_n = (qExpansion 1 f).coeff n`) be cusp forms of weight `k`
-on `Γ₀(N)`. For `z = x + iy` in the upper half-plane and `Re s > 1` let
-$$E_N(z, s) = y^s + \sum_{c > 0,\ N \mid c} \ \sum_{(c, d) = 1} \frac{y^s}{|cz + d|^{2s}}$$
-be the Eisenstein series of `Γ₀(N)` at `∞` (`eisensteinSeriesGamma0 N z s`), let
-`D = gammaFundamentalSet Γ₀(N)`, a fundamental set for `Γ₀(N)`, and let `dμ = dx dy / y²` be the
+/-- **Rankin's unfolding identity on `Γ₀(N)`.** Let `N ≥ 1`, let `k ≥ 0` be an integer, and let `f =
+∑ a_n qⁿ` and `g = ∑ b_n qⁿ` (`a_n = (qExpansion 1 f).coeff n`) be cusp forms of weight `k` on
+`Γ₁(N)` such that `f(z) conj(g(z)) y^k` is invariant under `Γ₀(N)`: for example cusp forms on
+`Γ₀(N)` (`rankinProduct_smul`), or cusp forms of type `(k, ε)` for one Dirichlet character `ε`. For
+`z = x + iy` in the upper half-plane and `Re s > 1` let $$E_N(z, s) = y^s + \sum_{c > 0,\ N \mid c}
+\ \sum_{(c, d) = 1} \frac{y^s}{|cz + d|^{2s}}$$ be the Eisenstein series of `Γ₀(N)` at `∞`
+(`eisensteinSeriesGamma0 N z s`), let `D = gammaFundamentalSet Γ₀(N)`, a fundamental set for
+`Γ₀(N)`, and let `dμ = dx dy / y²` be the
 hyperbolic measure. Then for `Re s > 1`:
 1. the series of `E_N(z, s)` converges absolutely;
 2. `f(z) conj(g(z)) y^k E_N(z, s)` is integrable on `D`;
@@ -155,19 +157,21 @@ $$\int_D f(z)\, \overline{g(z)}\, y^k E_N(z, s)\, d\mu(z) = (4\pi)^{-(s+k-1)}\, 
   \sum_{n \ge 1} a_n \overline{b_n}\, n^{-(s+k-1)};$$
 4. in particular `∑ |a_n|² n^{-w}` converges absolutely for `Re w > k`.
 
-The function `f(z) conj(g(z)) y^k` is invariant under `Γ₀(N)` (`rankinProduct_smul`), so the
-integral over `D` unfolds into one over the strip `0 ≤ x < 1`, `y > 0`
-(`integral_gammaFundamentalSet_mul_eisensteinSeriesGamma0`). There the hyperbolic measure is
-`dx dy / y²`, and the product of the `q`-expansions integrates to the right side
-(`rankin_integral_strip`); the strip integrals of `|f|² y^{σ + k - 2}` are finite for `σ > 1`
-(`lintegral_strip_norm_sq_ne_top`).
+Since `f(z) conj(g(z)) y^k` is invariant under `Γ₀(N)`, the integral over `D` unfolds into one over
+the strip `0 ≤ x < 1`, `y > 0` (`integral_gammaFundamentalSet_mul_eisensteinSeriesGamma0`). There
+the hyperbolic measure is `dx dy / y²`, and the product of the `q`-expansions integrates to the
+right side (`rankin_integral_strip`); the strip integrals of `|f|² y^{σ + k - 2}` are finite for `σ
+> 1` (`lintegral_strip_norm_sq_ne_top`).
 
 Source: A. P. Ogg, *On a convolution of L-series*, Invent. Math. 7 (1969), 297–312, §2, p. 302,
 and W.-C. W. Li, *Newforms and functional equations*, Math. Ann. 212 (1975), 285–315, §4,
 p. 312, for the identity (cited, not read); the proof here composes the unfolding and the strip
 integral and is worked out here. -/
 theorem rankin_unfolding_identity {N : ℕ} [NeZero N] {k : ℤ} (hk : 0 ≤ k)
-    (f g : CuspForm (Gamma0 N) k) {s : ℂ} (hs : 1 < s.re) :
+    (f g : CuspForm (Gamma1 N) k)
+    (hinv : ∀ γ ∈ Gamma0 N, ∀ z : ℍ, f (γ • z) * (starRingEnd ℂ) (g (γ • z)) *
+      (((γ • z).im : ℝ) : ℂ) ^ k = f z * (starRingEnd ℂ) (g z) * ((z.im : ℝ) : ℂ) ^ k)
+    {s : ℂ} (hs : 1 < s.re) :
     (∀ z : ℂ, 0 < z.im →
       Summable (fun p : {p : ℤ × ℤ // 0 < p.1 ∧ (N : ℤ) ∣ p.1 ∧ IsCoprime p.1 p.2} =>
         ‖(z.im : ℂ) ^ s / ((Complex.normSq ((p.1.1 : ℂ) * z + p.1.2) : ℝ) : ℂ) ^ s‖)) ∧
@@ -185,9 +189,9 @@ theorem rankin_unfolding_identity {N : ℕ} [NeZero N] {k : ℤ} (hk : 0 ≤ k)
         (starRingEnd ℂ) ((qExpansion 1 f).coeff n) * (n : ℂ) ^ (-w)‖) := by
   set a := fun n => (qExpansion 1 f).coeff n with ha
   set b := fun n => (qExpansion 1 g).coeff n with hb
-  have h1 : (1 : ℝ) ∈ ((Gamma0 N : Subgroup SL(2, ℤ)) :
+  have h1 : (1 : ℝ) ∈ ((Gamma1 N : Subgroup SL(2, ℤ)) :
       Subgroup (GL (Fin 2) ℝ)).strictPeriods := by
-    rw [strictPeriods_Gamma0]; exact AddSubgroup.mem_zmultiples 1
+    rw [strictPeriods_Gamma1]; exact AddSubgroup.mem_zmultiples 1
   have ha0 : a 0 = 0 := CuspFormClass.qExpansion_coeff_zero f one_pos h1
   have hb0 : b 0 = 0 := CuspFormClass.qExpansion_coeff_zero g one_pos h1
   have has : ∀ y : ℝ, 0 < y → Summable fun n : ℕ => ‖a n‖ * Real.exp (-(2 * Real.pi * n * y)) :=
@@ -212,7 +216,7 @@ theorem rankin_unfolding_identity {N : ℕ} [NeZero N] {k : ℤ} (hk : 0 ≤ k)
       (Complex.continuous_conj.comp (ModularFormClass.continuous g))).mul ?_
     exact (Complex.continuous_ofReal.comp UpperHalfPlane.continuous_im).zpow₀ k
       fun z => Or.inl (by simpa using z.im_pos.ne')
-  have hinv : ∀ γ ∈ Gamma0 N, ∀ z, F (γ • z) = F z := fun γ hγ z => rankinProduct_smul f g hγ z
+  have hinv : ∀ γ ∈ Gamma0 N, ∀ z, F (γ • z) = F z := hinv
   -- finiteness for the unfolding
   set σ := s.re with hσdef
   have hnormF : ∀ z : ℍ, ‖F z‖ₑ * ENNReal.ofReal (z.im ^ σ) ≤
@@ -231,7 +235,7 @@ theorem rankin_unfolding_identity {N : ℕ} [NeZero N] {k : ℤ} (hk : 0 ≤ k)
     rw [hn, mul_assoc, hpow]
     have h0 : 0 ≤ z.im ^ (σ + k) := Real.rpow_nonneg hy.le _
     nlinarith [sq_nonneg (‖f z‖ - ‖g z‖), norm_nonneg (f z), norm_nonneg (g z)]
-  have hcf : ∀ h : CuspForm (Gamma0 N) k, Measurable fun z : ℍ =>
+  have hcf : ∀ h : CuspForm (Gamma1 N) k, Measurable fun z : ℍ =>
       ENNReal.ofReal (‖h z‖ ^ 2 * z.im ^ (σ + k)) := fun h =>
     (((ModularFormClass.continuous h).norm.pow 2).mul
       (UpperHalfPlane.continuous_im.rpow_const fun z => Or.inl z.im_pos.ne')
