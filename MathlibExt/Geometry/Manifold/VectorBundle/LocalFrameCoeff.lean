@@ -43,6 +43,7 @@ of determinants of matrices with `C^n` entries whose denominator does not vanish
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
   Springer, 2013, Proposition 10.22 and Exercise 10.23.
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
