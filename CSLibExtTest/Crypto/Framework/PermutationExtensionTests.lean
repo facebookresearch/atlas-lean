@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import CSLibExt.Crypto.Framework.PermutationAssignmentTable
 import CSLibExt.Crypto.Framework.PermutationExtension
 import Mathlib.Tactic.NormNum
 
@@ -63,40 +64,45 @@ example : winProb ((uniformOfFintype (Equiv.Perm (Fin 0))).map
   simp only [mem_univ, decide_true, filter_true, card_univ, Fintype.card_perm, Fintype.card_fin,
     Nat.factorial_zero, Nat.cast_one, div_one]
 
--- The library's table API gives the same two-image event as the direct enumeration.
-private def firstRow := Function.update (Table.empty (X := Fin 3) (Y := Fin 3)) 0 (some 2)
+-- The table API gives the same two-image event as direct enumeration.
+private def twoInputs : Finset (Fin 3) := {0, 1}
 
-private theorem empty_at (a : Fin 3) : (Table.empty (X := Fin 3) (Y := Fin 3)) a = none := by
-  cases h : (Table.empty (X := Fin 3) (Y := Fin 3)) a with
-  | none => rfl
-  | some y =>
-    have hy : y ∈ freshSet (Table.empty (X := Fin 3) (Y := Fin 3)) := by
-      rw [freshSet_empty]
-      exact mem_univ y
-    exact (mem_freshSet.1 hy a h).elim
+private def twoOutputs (y : Fin 3) (a : twoInputs) : Fin 3 := if a.val = 0 then 2 else y
 
 private theorem twoRows_extensions (y : Fin 3) :
-    consistentSet (fun π : Equiv.Perm (Fin 3) => ⇑π) (Function.update firstRow 1 (some y)) =
+    consistentSet (fun π : Equiv.Perm (Fin 3) => ⇑π) (Table.ofFinset twoInputs (twoOutputs y)) =
       univ.filter (fun π => π 0 = 2 ∧ π 1 = y) := by
-  have h : firstRow 1 = none := by
-    rw [firstRow, Function.update_of_ne (by decide : (1 : Fin 3) ≠ 0), empty_at]
-  rw [← filter_consistentSet _ h y, firstRow, ← filter_consistentSet _ (empty_at 0) 2,
-    consistentSet_empty, filter_filter]
+  rw [consistentSet_ofFinset]
+  ext π
+  simp only [mem_filter, mem_univ, true_and]
+  constructor
+  · intro h
+    exact ⟨by simpa [twoOutputs] using h ⟨0, by decide⟩,
+      by simpa [twoOutputs] using h ⟨1, by decide⟩⟩
+  · rintro ⟨h₀, h₁⟩ ⟨a, ha⟩
+    simp only [twoInputs, mem_insert, mem_singleton] at ha
+    rcases ha with rfl | rfl
+    · simpa [twoOutputs] using h₀
+    · simpa [twoOutputs] using h₁
 
 example : (consistentSet (fun π : Equiv.Perm (Fin 3) => ⇑π)
-    (Function.update firstRow 1 (some 0))).card = 1 := by
+    (Table.ofFinset twoInputs (twoOutputs 0))).card = 1 := by
+  rw [twoRows_extensions]
+  decide
+
+example : (consistentSet (fun π : Equiv.Perm (Fin 3) => ⇑π)
+    (Table.ofFinset twoInputs (twoOutputs 2))).card = 0 := by
   rw [twoRows_extensions]
   decide
 
 -- Client: the theorem rules out all extensions of a table recording `0 ↦ 2` and `1 ↦ 2`.
-private def collisionTable (a : Fin 3) : Option (Fin 3) :=
-  if a = 0 ∨ a = 1 then some 2 else none
-
-example : (consistentSet permEv collisionTable).card = 0 := by
-  have h : ¬ Set.InjOn collisionTable {a | (collisionTable a).isSome} := by
+example : (consistentSet permEv (Table.ofFinset twoInputs (twoOutputs 2))).card = 0 := by
+  have h : ¬ Function.Injective (twoOutputs 2) := by
     intro hinj
-    have h01 : (0 : Fin 3) = 1 := hinj (by decide) (by decide) (by decide)
-    exact (by decide : (0 : Fin 3) ≠ 1) h01
-  exact ((permutation_extension_count_and_probability collisionTable).2.2.2 h).1
+    let a : twoInputs := ⟨0, by decide⟩
+    let b : twoInputs := ⟨1, by decide⟩
+    exact (by decide : a ≠ b) (hinj (by decide : twoOutputs 2 a = twoOutputs 2 b))
+  exact ((permutation_extension_count_and_probability (Table.ofFinset twoInputs (twoOutputs 2))).2.2.2
+    ((Table.injOn_ofFinset_iff _ _).not.mpr h)).1
 
 end Cslib.Crypto.FrameworkTests.PermutationExtension
