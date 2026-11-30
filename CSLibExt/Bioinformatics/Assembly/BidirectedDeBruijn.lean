@@ -22,10 +22,16 @@ import Mathlib.Data.List.Infix
 
 Kundeti et al., *Efficient parallel and out of core algorithms for constructing large
 bi-directed de Bruijn graphs* (2010), doi:10.1186/1471-2105-11-560, Preliminaries and
-BiConstruct, steps 1–3. We construct **support**, not occurrence counts. A read and its
-reverse complement specify the same edge classes. An edge keeps two signed incidence slots,
-even on a loop. Odd vertex length gives unambiguous signs, not a unique edge between two
-unsigned vertices: at order one, AA, AT and TA give three loops on the same molecule.
+BiConstruct, steps 1–3. We construct **support**, not occurrence counts. On an ordered alphabet
+with a fixed-point-free complement involution and at positive odd vertex order `k`, a read and its
+reverse complement specify the same edge classes. Oddness makes the middle letter of a `k`-mer
+differ from its complement, so its sign is unambiguous. At even order this can fail: at `k = 2`,
+AAT and its reverse complement ATT yield different signed records because AT is self-complementary
+under reversal. The construction still computes at that order.
+
+An edge keeps two signed incidence slots, even on a loop. An unambiguous sign for each `k`-mer
+does not give a unique edge between two unsigned vertices: at order one, AA, AT and TA give three
+loops on the same molecule.
 Vertices are collected independently because a read of exactly the vertex length has no edge.
 There is no claim about the cost of materializing windows, parallel or external-memory
 construction, or compaction.
@@ -71,7 +77,8 @@ def signed [LinearOrder α] (c : α → α) (w : List α) : Endpt α :=
 def decode (c : α → α) (p : Endpt α) : List α :=
   if (ofLex p).2 then rc c (ofLex p).1 else (ofLex p).1
 
-/-- The signed representative decodes to the original word. -/
+/-- On an ordered alphabet with an involutive complement, the signed representative decodes to
+its input word. This round trip does not require odd length or unique signs. -/
 @[simp] theorem decode_signed [LinearOrder α] {c : α → α} (hc : Function.Involutive c)
     (w : List α) : decode c (signed c w) = w := by
   unfold signed
@@ -92,7 +99,8 @@ private theorem signed_rc [LinearOrder α] {c : α → α} (hc : Function.Involu
   · simp [signed, toggle, rc_rc hc, h.le, not_le.mpr h]
   · simp [signed, toggle, rc_rc hc, h.le, not_le.mpr h]
 
-/-- For odd words, precisely the recorded strand bit spells the input on its molecule. -/
+/-- On an ordered alphabet with a fixed-point-free complement involution, a word of positive
+odd length has exactly one strand bit that decodes its canonical representative to that word. -/
 theorem decode_eq_iff_sign [LinearOrder α] {c : α → α} (hc : Function.Involutive c)
     (hf : ∀ a, c a ≠ a) {w : List α} {n : ℕ} (hw : w.length = 2 * n + 1) (b : Bool) :
     decode c (toLex ((ofLex (signed c w)).1, b)) = w ↔ b = (ofLex (signed c w)).2 := by
@@ -104,7 +112,8 @@ theorem decode_eq_iff_sign [LinearOrder α] {c : α → α} (hc : Function.Invol
 def windowDart [LinearOrder α] (c : α → α) (w : List α) : Dart α :=
   toLex (signed c (kmerEdge w).1, signed c (kmerEdge w).2)
 
-/-- A reverse-complement window traverses exactly the flipped dart. -/
+/-- On an ordered alphabet with a fixed-point-free complement involution, reverse-complementing
+a window of length `k + 1` flips its dart when the vertex order `k` is positive and odd. -/
 theorem windowDart_rc [LinearOrder α] {c : α → α} (hc : Function.Involutive c)
     (hf : ∀ a, c a ≠ a) {w : List α} {n : ℕ} (hw : w.length = 2 * n + 2) :
     windowDart c (rc c w) = flip (windowDart c w) := by
@@ -194,8 +203,8 @@ private theorem directed_window [LinearOrder α] {c : α → α} (hc : Function.
     (w : List α) : directed c (windowDart c w) = kmerEdge w := by
   simp [directed, windowDart, decode_signed hc]
 
-/-- Expand each stored dart on both strands. This is a relation (set membership), so a fixed
-orientation is not counted twice. -/
+/-- A directed pair is in the expansion if it decodes from a stored dart or its flip.
+This is set membership, so a fixed dart is not counted twice. -/
 def Expands (c : α → α) (table : List (Dart α)) (p : List α × List α) : Prop :=
   ∃ d ∈ table, directed c d = p ∨ directed c (flip d) = p
 
@@ -206,8 +215,9 @@ private theorem expand_normal [LinearOrder α] (c : α → α) (d : Dart α) (p 
   · simp [normal, min_eq_left h]
   · simp [normal, min_eq_right h, or_comm]
 
-/-- **Exact directed expansion.** At positive odd order, the stored full strand orbits expand
-precisely to the directed edges of individual reads or their actual reverse complements. -/
+/-- **Exact directed expansion.** For positive odd vertex order on an ordered alphabet with a
+fixed-point-free complement involution, expanding the stored darts gives precisely the directed
+adjacencies on individual reads or their reverse complements. -/
 theorem expands_edges_iff [LinearOrder α] {c : α → α} (hc : Function.Involutive c)
     (hf : ∀ a, c a ≠ a) (n : ℕ) (rs : List (List α)) (p : List α × List α) :
     Expands c (edges c (2 * n + 1) rs) p ↔ ∃ r ∈ rs,
@@ -240,7 +250,8 @@ private theorem reconstruct_window [LinearOrder α] {c : α → α} (hc : Functi
   simp only [reconstruct, directed_window hc, kmerEdge, List.getLast?_tail,
     ite_eq_right (by omega : w.length ≠ 1), List.dropLast_eq_take, List.take_append_getLast?]
 
-/-- The single stored representative spells either the input window or its reverse complement. -/
+/-- For a window of length `k + 1` with positive odd `k`, the normalized dart spells the window
+or its reverse complement, on an ordered alphabet with a fixed-point-free complement involution. -/
 theorem reconstruct_normal [LinearOrder α] {c : α → α} (hc : Function.Involutive c)
     (hf : ∀ a, c a ≠ a) {w : List α} {n : ℕ} (hw : w.length = 2 * n + 2) :
     let z := reconstruct c (normal (windowDart c w))
@@ -319,7 +330,8 @@ def radixTable {k : ℕ} (xs : List {d : Dart (Fin 4) // HasWidth k d}) :=
 
 open Cslib.Algorithms.Lean.TimeM in
 /-- The actual radix-and-reduce output has no repeats, retains exactly the input support, and
-is ordered by the packed keys. Key formation and reduction are not part of the radix cost. -/
+is ordered by the fixed-width digit vectors. Key formation and reduction are not part of the
+radix cost. -/
 theorem radixTable_spec {k : ℕ} (xs : List {d : Dart (Fin 4) // HasWidth k d}) :
     (radixTable xs).Nodup ∧ (∀ x, x ∈ radixTable xs ↔ x ∈ xs) ∧
       (radixTable xs).Pairwise (fun a b => dnaKey a ≤ dnaKey b) := by
@@ -345,7 +357,8 @@ theorem mem_dnaEdges {k : ℕ} {rs : List (List (Fin 4))} {d : Dart (Fin 4)} :
     let x := (⟨d, records_width _ _ _ _ h⟩ : {d : Dart (Fin 4) // HasWidth k d})
     exact ⟨x, ((radixTable_spec _).2.1 x).mpr ((List.mem_attachWith _ x).mpr h), rfl⟩
 
-/-- Decoding the DNA radix table recovers exactly the observed directed adjacencies. -/
+/-- At positive odd vertex order, the DNA radix table with Watson–Crick complementation expands
+to precisely the directed adjacencies on individual reads or their reverse complements. -/
 theorem expands_dnaEdges_iff (n : ℕ) (rs : List (List (Fin 4))) (p : List (Fin 4) × List (Fin 4)) :
     Expands dnaComplement (dnaEdges (2 * n + 1) rs) p ↔ ∃ r ∈ rs,
       p ∈ deBruijnEdges (2 * n + 2) r ∨ p ∈ deBruijnEdges (2 * n + 2) (rc dnaComplement r) := by
@@ -356,8 +369,9 @@ theorem expands_dnaEdges_iff (n : ℕ) (rs : List (List (Fin 4))) (p : List (Fin
 theorem nodup_dnaEdges (k : ℕ) (rs : List (List (Fin 4))) : (dnaEdges k rs).Nodup :=
   (radixTable_spec _).1.map Subtype.val_injective
 
-/-- Two valid windows give the same normalized edge exactly when they are equal up to strand.
-This is stronger than recovering only an unsigned overlap. -/
+/-- Fix a positive odd vertex order `k` and an ordered alphabet with a fixed-point-free
+complement involution. Two windows of length `k + 1` give the same normalized dart exactly
+when they are equal or one is the reverse complement of the other. -/
 theorem normal_window_eq_iff [LinearOrder α] {c : α → α} (hc : Function.Involutive c)
     (hf : ∀ a, c a ≠ a) {n : ℕ} {w v : List α}
     (hw : w.length = 2 * n + 2) (hv : v.length = 2 * n + 2) :
