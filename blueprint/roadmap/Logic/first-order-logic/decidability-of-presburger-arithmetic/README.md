@@ -28,7 +28,6 @@
 ## Gödel numbering and decidability
 
 - [Gödel numbers of Presburger function symbols](code-fun.md)
-- [Gödel numbers of finite tuples](code-tuple.md)
 - [Gödel numbers of Presburger terms](code-term.md)
 - [Gödel number of the Presburger relation symbol](code-rel.md)
 - [Gödel numbers of Presburger formulas](code-formula.md)
