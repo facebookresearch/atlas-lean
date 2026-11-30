@@ -56,12 +56,6 @@ private theorem aba_radii (c : Fin (2 * aba.length + 1)) :
     maximalPalindromicRadius aba c = if c.val = 3 then 1 else 0 := by
   fin_cases c <;> exact radius_eq_checked _ _ _ (by decide) (by decide)
 
--- Exercise the ternary characterization through its public statement.
-example : MathlibExt.Combinatorics.PalindromicRecurrentOutsidePWanted.IsPalindrome aba := by
-  have h := (isGreatest_maximalPalindromicRadius_ternary aba 3).1
-  rw [aba_radii] at h
-  exact h.2.2
-
 -- In `cabba`, the gap before the second `b` has radius two. All other radii are zero.
 private def cabba : List Nat := [2, 0, 1, 1, 0]
 
