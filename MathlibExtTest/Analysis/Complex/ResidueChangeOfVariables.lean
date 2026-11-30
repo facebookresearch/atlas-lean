@@ -36,6 +36,18 @@ example : residue (fun z : ℂ => z⁻¹ + 3 * z⁻¹) 0 = 4 := by
   rw [h]
   norm_num
 
+-- Linearity with a holomorphic part: the residue of `3 / (z - 2) - z` at `2` is `3`.
+example : residue (fun z : ℂ => 3 * (z - 2)⁻¹ - z) 2 = 3 := by
+  have hinv : ∀ᶠ z in 𝓝[≠] (2 : ℂ), DifferentiableAt ℂ (fun z : ℂ => (z - 2)⁻¹) z :=
+    eventually_nhdsWithin_of_forall fun z hz =>
+      (differentiableAt_id.sub_const 2).inv (sub_ne_zero.mpr hz)
+  rw [residue_sub (f := fun z : ℂ => 3 * (z - 2)⁻¹) (g := fun z : ℂ => z)
+      (hinv.mono fun z hz => hz.const_mul 3) (Eventually.of_forall fun _ => differentiableAt_id),
+    residue_const_mul 3 hinv, residue_sub_inv,
+    residue_eq_zero_of_eventually_differentiableAt (f := fun z : ℂ => z)
+      (Eventually.of_forall fun _ => differentiableAt_id)]
+  norm_num
+
 -- A function holomorphic at the point, here the exponential, has residue `0` there.
 example : residue Complex.exp 0 = 0 :=
   residue_eq_zero_of_eventually_differentiableAt
