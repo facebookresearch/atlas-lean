@@ -20,5 +20,8 @@ Epidemics driven by random transmission, movement or immunity: stochastic differ
 - [Varying-infectivity epidemics with infection memory](varying-infectivity-epidemics-with-infection-memory/README.md)
 - [Stratonovich SIS model with noisy transmission](stratonovich-sis-model-with-noisy-transmission/README.md)
 - [Branching processes with lagged Poisson offspring](branching-processes-with-lagged-poisson-offspring/README.md)
+- [Moment-closure bounds for the stochastic SIS epidemic](moment-closure-bounds-for-the-stochastic-sis-epidemic/README.md)
+- [Time-varying vaccination of branching-process epidemics](time-varying-vaccination-of-branching-process-epidemics/README.md)
+- [Policy evaluation under stochastic SIRD dynamics](policy-evaluation-under-stochastic-sird-dynamics/README.md)
 - [Metastable coarse-graining of agent-based epidemics](metastable-coarse-graining-of-agent-based-epidemics/README.md)
 - [Persistence time of stochastic SIS infections](persistence-time-of-stochastic-sis-infections/README.md)

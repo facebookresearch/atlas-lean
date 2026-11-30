@@ -13,6 +13,7 @@
 - [Monomolecular networks are not nondegenerately multistationary](monomolecular-networks-are-not-nondegenerately-multistationary.md)
 - [Steady-state invariants of glued reaction networks](steady-state-invariants-of-glued-reaction-networks.md)
 - [Topological criterion for autocatalysis in diluted reaction networks](topological-criterion-for-autocatalysis-in-diluted-networks.md)
+- [Robust Lyapunov functions of biochemical networks](robust-lyapunov-functions-of-biochemical-networks/README.md)
 - [Bifurcations in small mass-action networks](bifurcations-in-small-mass-action-networks/README.md)
 - [Loss- and gain-of-function mutations as operators on stoichiometric compatibility classes](loss-and-gain-of-function-mutations-as-operators-on-stoichiometric-compatibility-classes.md)
 - [Connectivity of multistationarity regions](connectivity-of-multistationarity-regions/README.md)

@@ -19,6 +19,9 @@ Models of excitable membranes and neurons: the Nernst potential and passive cabl
 - [Neural networks, fields and perception](neural-networks-fields-and-perception/README.md)
 - [Neurons, channels and neural coding](neurons-channels-and-neural-coding/README.md)
 
+- [Neural fields, rate networks and oscillators](neural-fields-rate-networks-and-oscillators/README.md)
+- [Spiking neurons, coding, learning and control](spiking-neurons-coding-learning-and-control/README.md)
+
 ## [Neural dynamics, oscillators and learning](part-01/README.md)
 
 - [Behavioral time scale synaptic plasticity](part-01/behavioral-time-scale-synaptic-plasticity/README.md)
