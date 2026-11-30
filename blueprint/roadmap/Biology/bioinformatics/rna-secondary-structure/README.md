@@ -10,4 +10,5 @@ Dynamic programming over RNA secondary structures: Nussinov base-pair maximizati
 
 - [Sparse RNA secondary structure alignment](sparse-rna-secondary-structure-alignment/README.md)
 - [Tree-diet treewidth reduction](tree-diet-treewidth-reduction/README.md)
+- [Phylogenetic stochastic context-free grammars](phylogenetic-stochastic-context-free-grammars/README.md)
 - [RNA and protein structure combinatorics](rna-and-protein-structure-combinatorics/README.md)
