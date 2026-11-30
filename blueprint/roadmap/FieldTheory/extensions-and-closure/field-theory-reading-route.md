@@ -2,12 +2,15 @@
 
 This route through field theory runs from the definition of a field extension to the Galois correspondence and
 its applications at the level of a first course (undergraduate core), and then to infinite Galois theory,
-inseparability and transcendental extensions (graduate electives). It follows the order of Milne's notes, whose
-first six chapters form a standard course and whose later chapters are more advanced, and the chapter "Fields" of
-the Stacks Project. Each stage lists what to read in order, then examples and exercises to work. Results that
-pinned Mathlib already proves are linked to their declarations at the pinned revision rather than restated as
-pages; the source for each is the cited section of Milne. It is a reading route, not a complete inventory of the
-subject: topics outside it are listed at the end.
+inseparability and transcendental extensions (graduate electives). It draws on Milne's notes, whose first six
+chapters form a standard course and whose later chapters are more advanced, and on the chapter "Fields" of the
+Stacks Project; each stage names the sections it follows. Algebraic closures (Milne, Chapter 6) are read with
+splitting fields, and finite fields (Milne, Chapter 4) come before the Galois correspondence, so the Galois group
+of an extension of finite fields in stage 4 is best read after stage 5.
+Each stage lists what to read in order, then examples and exercises to work. Results proved in Mathlib are linked
+to their declarations at revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, each with the section of Milne or of
+the Stacks Project it follows. It is a reading route, not a complete inventory of the subject: topics outside
+it are listed at the end.
 
 Conventions: fields are commutative; an extension $L/F$ is a field $L$ with a ring homomorphism $F \to L$,
 through which $F$ is identified with a subfield; its degree $[L : F]$ is the dimension of $L$ as an
