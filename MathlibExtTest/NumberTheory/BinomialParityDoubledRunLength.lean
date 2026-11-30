@@ -1,0 +1,44 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import MathlibExt.NumberTheory.BinomialParityDoubledRunLength
+
+namespace MetaMathlibExt
+
+-- Zero has no runs; the only summand is at k = 0.
+example : (∑ k ∈ Finset.range 1, ((0 + 3 * k).choose (6 * k) * (0 : ℕ).choose k) % 2) = 1 := by
+  decide
+
+-- A singleton run contributes 1. The summand with k = 1 does not survive the final carry.
+example : (∑ k ∈ Finset.range 2, ((1 + 3 * k).choose (6 * k) * (1 : ℕ).choose k) % 2) = 1 := by
+  decide
+
+set_option maxRecDepth 4096 in
+-- In 11011₂, both runs have length 2. The odd summands are at k = 0, 1, 8, 9.
+example : (∑ k ∈ Finset.range 28, ((27 + 3 * k).choose (6 * k) * (27 : ℕ).choose k) % 2) = 4 := by
+  simp only [Nat.choose_eq_fast_choose]
+  decide
+
+-- For 1011₂, check the two sides separately, using the public value lemma for the transform.
+example : (∑ k ∈ Finset.range 12, ((11 + 3 * k).choose (6 * k) * (11 : ℕ).choose k) % 2) = 2 := by
+  simp only [Nat.choose_eq_fast_choose]
+  decide
+
+example : runLengthTransform (fun i => (i / 2 + 1 : ℤ)) 11 = 2 := by
+  rw [runLengthTransform_eleven]
+  decide
+
+-- Client of the public theorem.
+example : ((∑ k ∈ Finset.range 12,
+    ((11 + 3 * k).choose (6 * k) * (11 : ℕ).choose k) % 2 : ℕ) : ℤ) = 2 := by
+  rw [runLengthTransform_choose_add_three_mul_six_mul_doubled, runLengthTransform_eleven]
+  decide
+
+end MetaMathlibExt
