@@ -68,7 +68,7 @@ Their proof (pp. 522–523), whose steps are the pages of
 - [Eisenstein series congruent to 1 modulo ℓ](../eisenstein-series-congruent-to-one-modulo-l.md), for the reduction to weight at least $2$ (6.9)
 - [Eigenvalues modulo λ are reductions of the eigenvalues of a true eigenform](eigenvalues-modulo-lambda-lift-to-a-true-eigenform.md), for the reduction to a true eigenvector (6.10, 6.11)
 - [λ-adic representations attached to eigenforms of weight at least two](../proof-of-the-lambda-adic-representations-of-eigenforms/lambda-adic-representations-of-eigenforms-of-weight-at-least-two.md), for $\rho_\lambda$ (6.12)
-- [A continuous representation of a compact group stabilizes a lattice](stable-lattice-of-a-representation-of-a-compact-group.md), for the conjugation of $\rho_\lambda$ into $\mathrm{GL}_2(\hat{\mathcal{O}}_\lambda)$ (6.12)
+- [A continuous representation of the Galois group stabilizes a lattice](stable-lattice-of-a-representation-of-a-compact-group.md), for the conjugation of $\rho_\lambda$ into $\mathrm{GL}_2(\hat{\mathcal{O}}_\lambda)$ (6.12)
 - [Semisimplified reduction modulo λ of an integral λ-adic representation](semisimplified-reduction-of-an-integral-representation.md), for $\varphi$ (6.12)
 - [Frobenius elements fill the image of a finite Galois representation](frobenius-elements-fill-the-image-of-a-finite-galois-representation.md), for (6.12.1)
 - [Realizability of a semisimple representation over a finite subfield](../proof-of-realizability-over-a-finite-subfield/realizability-of-a-semisimple-representation-over-a-finite-subfield.md), for the passage from $k_\lambda$ to $k_f$ (6.13)
