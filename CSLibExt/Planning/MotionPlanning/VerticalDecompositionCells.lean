@@ -486,60 +486,23 @@ theorem edgeY_ne_of_mem_crossingEdges {W : Workspace} {x : ℝ}
 x-coordinates. -/
 noncomputable def critX (W : Workspace) : List ℝ :=
   open Classical in
-    (W.allVertices.map fun v => v 0).eraseDups.insertionSort (· ≤ ·)
+    (W.allVertices.map fun v => v 0).dedup.insertionSort (· ≤ ·)
 
-/-- Membership in `critX` unfolds to vertex abscissae. -/
+/-- Membership in `critX` unfolds to vertex abscissas. -/
 theorem mem_critX {W : Workspace} {x : ℝ} :
     x ∈ critX W ↔ ∃ v ∈ W.allVertices, v 0 = x := by
-  simp only [critX, List.mem_insertionSort, List.mem_eraseDups, List.mem_map]
+  simp only [critX, List.mem_insertionSort, List.mem_dedup, List.mem_map]
 
-/-- Critical abscissae are pairwise nondecreasing. -/
+/-- Critical abscissas are pairwise nondecreasing. -/
 theorem sorted_critX (W : Workspace) : List.Pairwise (· ≤ ·) (critX W) := by
   unfold critX
   exact List.pairwise_insertionSort _ _
 
-private theorem nodup_eraseDups {α : Type*} [BEq α] [LawfulBEq α]
-    (l : List α) : l.eraseDups.Nodup := by
-  suffices h : ∀ (n : ℕ) (m : List α), m.length ≤ n → m.eraseDups.Nodup from
-    h l.length l le_rfl
-  intro n
-  induction n with
-  | zero =>
-    intro m hm
-    have hempty : m = [] :=
-      List.length_eq_zero_iff.mp (Nat.eq_zero_of_le_zero hm)
-    subst hempty
-    rw [List.eraseDups_nil]
-    exact List.nodup_nil
-  | succ n ih =>
-    intro m hm
-    cases m with
-    | nil =>
-      rw [List.eraseDups_nil]
-      exact List.nodup_nil
-    | cons a as =>
-      rw [List.eraseDups_cons, List.nodup_cons]
-      have hlen : (List.filter (fun b => !(b == a)) as).length ≤ n := by
-        have h1 : (List.filter (fun b => !(b == a)) as).length ≤ as.length :=
-          List.length_filter_le _ _
-        have h2 : as.length ≤ n := by
-          have hlen_eq : (a :: as).length = as.length + 1 := rfl
-          omega
-        exact le_trans h1 h2
-      refine ⟨?_, ih _ hlen⟩
-      intro hmem
-      rw [List.mem_eraseDups, List.mem_filter] at hmem
-      obtain ⟨-, hp⟩ := hmem
-      change (!(a == a)) = true at hp
-      have hself : (a == a) = true := beq_iff_eq.mpr rfl
-      rw [hself] at hp
-      simp at hp
-
-/-- Critical abscissae have no duplicates. -/
+/-- Critical abscissas have no duplicates. -/
 theorem nodup_critX (W : Workspace) : (critX W).Nodup := by
   unfold critX
   rw [List.Perm.nodup_iff (List.perm_insertionSort _ _)]
-  exact nodup_eraseDups _
+  exact List.nodup_dedup _
 
 private theorem slab_lt_iff {a b : ℝ} {c : ℝ} {x₁ x₂ : ℝ}
     (ha₁ : a < x₁) (hx₁b : x₁ < b) (ha₂ : a < x₂) (hx₂b : x₂ < b)
