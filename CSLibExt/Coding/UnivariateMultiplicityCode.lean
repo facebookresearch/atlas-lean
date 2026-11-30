@@ -20,10 +20,10 @@ import Mathlib.Data.Nat.Prime.Factorial
 /-!
 # Univariate multiplicity codes
 
-The code is the range of `encode`: at each point the encoder records a block of ordinary
-iterated derivatives, including order zero. Over a prime field, if the degree cutoff is at most
-the characteristic, agreement of two blocks forces a root of multiplicity at least the block
-size in the difference of the two polynomials. Counting roots with multiplicity proves
+The code is the range of `encode`: at each point the encoder records a block consisting of the
+ordinary iterated derivatives of orders `0 ≤ j < s`. Over a prime field with the degree cutoff
+at most the characteristic, when two distinct polynomials agree in a block, their difference has
+root multiplicity at least the block size at that point. Counting roots with multiplicity proves
 injectivity, the rate `R = k / (s * n)`, and the relative block-distance bound `1 - R`; all
 three assume distinct evaluation points, `k ≤ p` and `k ≤ s * n`, and the rate and distance
 statements also assume `0 < s` and `0 < n`.
