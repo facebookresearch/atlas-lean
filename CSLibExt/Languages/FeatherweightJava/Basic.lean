@@ -365,7 +365,7 @@ end
 def Steps (ct : ClassTable) : Expr → Expr → Prop :=
   Relation.ReflTransGen (Step ct)
 
-/-- Superclass chain length is bounded by table size (helper). -/
+/-- Superclass chain length is at most the table size plus one, `ct.length + 1` (helper). -/
 theorem supers_length_le (ct : ClassTable) (C : CName) :
     (supers ct C).length ≤ ct.length + 1 := by
   have h : ∀ (fuel : Nat) (C : CName),
@@ -399,7 +399,8 @@ theorem fields_object (ct : ClassTable) :
     fields ct Object = some [] := by
   simp [fields]
 
-/-- Fields extend super fields with own fields (F-CLASS). -/
+/-- In a well-formed class table, the fields of a declared class `C ≠ Object` extend its
+superclass's fields, when these are defined, with its own fields (F-CLASS). -/
 theorem fields_step {ct : ClassTable} (h : WellFormed ct) {C : CName}
     {cd : ClassDecl} {fs : List (CName × FName)} : C ≠ Object →
     lookupClass ct C = some cd → fields ct cd.super = some fs →
@@ -645,7 +646,8 @@ theorem fields_step {ct : ClassTable} (h : WellFormed ct) {C : CName}
     simp only [List.append_nil]
     exact hdistS
 
-/-- Method type finds locally defined method (MT-CLASS). -/
+/-- In a well-formed class table, method type finds a locally defined method of a declared class
+(MT-CLASS). -/
 theorem mtype_step_some {ct : ClassTable} (h : WellFormed ct) {C : CName}
     {cd : ClassDecl} {m : MName} {md : MethodDecl} :
     lookupClass ct C = some cd → (m, md) ∈ cd.methods →
@@ -718,7 +720,8 @@ theorem mtype_step_some {ct : ClassTable} (h : WellFormed ct) {C : CName}
     simp only [lookupMethod, hU, List.findSome?_cons, hhead]
   simp only [mtype, hLM, Option.map_some]
 
-/-- Method type recurses to superclass when missing (MT-SUPER). -/
+/-- In a well-formed class table, method type recurses to superclass when the declared class
+lacks the method (MT-SUPER). -/
 theorem mtype_step_none {ct : ClassTable} (h : WellFormed ct) {C : CName}
     {cd : ClassDecl} {m : MName} : lookupClass ct C = some cd →
     (∀ p ∈ cd.methods, p.1 ≠ m) → mtype ct m C = mtype ct m cd.super := by
@@ -861,7 +864,8 @@ theorem mtype_step_none {ct : ClassTable} (h : WellFormed ct) {C : CName}
     simp only [lookupMethod, hShape, List.findSome?_cons, hhead]
   simp only [mtype, hLM]
 
-/-- Method body finds locally defined method (MB-CLASS). -/
+/-- In a well-formed class table, method body finds a locally defined method of a declared class
+(MB-CLASS). -/
 theorem mbody_step_some {ct : ClassTable} (h : WellFormed ct) {C : CName}
     {cd : ClassDecl} {m : MName} {md : MethodDecl} :
     lookupClass ct C = some cd → (m, md) ∈ cd.methods →
@@ -934,7 +938,8 @@ theorem mbody_step_some {ct : ClassTable} (h : WellFormed ct) {C : CName}
     simp only [lookupMethod, hU, List.findSome?_cons, hhead]
   simp only [mbody, hLM, Option.map_some]
 
-/-- Method body recurses to superclass when missing (MB-SUPER). -/
+/-- In a well-formed class table, method body recurses to superclass when the declared class
+lacks the method (MB-SUPER). -/
 theorem mbody_step_none {ct : ClassTable} (h : WellFormed ct) {C : CName}
     {cd : ClassDecl} {m : MName} : lookupClass ct C = some cd →
     (∀ p ∈ cd.methods, p.1 ≠ m) → mbody ct m C = mbody ct m cd.super := by

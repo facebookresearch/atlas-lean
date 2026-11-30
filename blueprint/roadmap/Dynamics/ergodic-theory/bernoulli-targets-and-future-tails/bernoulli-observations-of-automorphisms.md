@@ -1,0 +1,32 @@
+# Which iid observations can an automorphism produce?
+
+Let $T$ preserve a probability $\mu$ and let $p=(p_a)_{a\in A}$ be a law on a nonempty finite alphabet. Use natural logarithms and omit zero-mass letters in $H(p)=-\sum_a p_a\log p_a$. A Bernoulli observation is a measurable label whose readings at distinct times are jointly independent with law $p$. It need not tell us the whole state. A factor map must push $\mu$ to the target law and commute with the transformations almost everywhere; it need not have an inverse.
+
+If $T$ is an ergodic automorphism of a standard probability space modulo null sets, the two-sided shift on $A^{\mathbb Z}$ with law $p^{\mathbb Z}$ is a factor of $T$ exactly when $H(p)\le h_\mu(T)$. Equality gives a factor, not necessarily an isomorphism.
+
+## Expansion
+
+- Characterise factors onto the one-sided shift with law $p^{\mathbb N}$ by labels $f:X\to A$: send $x$ to $(f(T^j x))_{j\ge0}$. This map has the required law exactly when the probability of each finite list of prescribed readings at distinct times is the product of the corresponding $p_a$. Cylinders determine the law. Conversely read coordinate zero of a factor map; intertwining recovers all its coordinates on one conull set. This criterion constructs a map **from a given label**, not a label from an entropy bound.
+- For a probability-preserving automorphism modulo zero, the same label gives a bilateral factor by reading all $j\in\mathbb Z$ on an invariant conull model. Shift any finite list of integer times into $\mathbb N$; invariance gives precisely the same product test. Thus a one-sided iid observation of an automorphism extends uniquely a.e. to a two-sided one with that time-zero reading. Forgetting the negative times goes in the opposite direction and requires no choice of inverse branches.
+- Prove the finite-alphabet Sinai factor criterion. On a standard probability space (a standard Borel probability model modulo null sets), an **ergodic automorphism** has the bilateral Bernoulli factor of law $p$ if and only if $H(p)\le h_\mu(T)$. Necessity follows by pulling back the target partitions. For sufficiency the deep input is Seward's independent-partition theorem (Theorem 9.1), with group $\mathbb Z$ and trivial conditioning algebra. When $h_\mu(T)>0$ the action is free a.e.: each $\operatorname{Fix}(T^m)$ for $m>0$ is invariant, and if conull, every name repeats with period dividing $m$, giving zero entropy. For a free $\mathbb Z$-action the entropy in Seward's bound is KS entropy. The partition his theorem supplies has atom masses $p_a$ and independent integer translates; its label gives the factor by the cylinder test. Infinite **source** entropy allows every finite target law. At zero source entropy only a point law is possible, and a constant label always realises it.
+- Explain why the finite positive **equality** case is attained, not merely approximated in entropy. In Theorem 9.1, Claims 4–6, the perturbation estimates allow the successive Bernoulli labels with laws $p^{(k)}\to p$ of slightly smaller entropy to be chosen with summable probabilities of changing the label. They stabilise almost surely. On a fixed set of $r$ times the probability of disagreement with the limiting name is at most $r$ times the single-label error. Passing to the limit gives each exact product cylinder mass. Arbitrary unrelated factors with entropies tending to a supremum would not give this conclusion.
+- Exhibit an equal-entropy factor whose systems are not isomorphic. Adjoin a uniform bit to a bilateral fair-coin shift and flip it at every step, independently of the coin path at time zero. Projection forgets the bit. Time-zero coin and phase together generate under integer translates; their length-$n$ blocks have $2^{n+1}$ equally likely values, so the added phase costs no entropy per step. The extension is ergodic: the two phase sections of an invariant set are interchanged by the shift and are invariant modulo zero under its square, which is ergodic by independence of separated cylinders. The phase prevents mixing, whereas the coin shift mixes. [Ornstein's classification](../kolmogorov-sinai-entropy/ornstein-isomorphism.md) requires that *both* systems be bilateral Bernoulli to begin with.
+
+## Depends on
+
+- [Finite observations modulo null sets](../kolmogorov-sinai-entropy/is-measurable-partition.md)
+- [Kolmogorov–Sinai entropy](../kolmogorov-sinai-entropy/ks-entropy.md)
+- [One-sided shift](../mixing/shift.md) and [two-sided shift](../mixing/two-sided-shift.md)
+- [Isomorphism modulo zero](../kolmogorov-sinai-entropy/is-isomorphic-mod0.md)
+
+## Proof depends on
+
+- [Finite joint laws of independent observations](../../../Probability/foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md) and [extension from a generating π-system](../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md)
+- [Iteration of an almost-everywhere factor identity](../kolmogorov-sinai-entropy/iterate-comp-ae-eq.md)
+- [Entropy bound for a factor](../kolmogorov-sinai-entropy/ks-entropy-le-of-factor-ae.md), [finite iid shift entropy](../kolmogorov-sinai-entropy/ks-entropy-bernoulli-shift.md) and the [bilateral generator theorem](../kolmogorov-sinai-entropy/ks-entropy-eq-entropy-rel-of-is-generato.md)
+- [Mixing](../mixing/is-mixing.md) and [ergodicity of its positive powers](../mixing/ergodic-iterate.md)
+
+## Sources
+
+- B. Seward, [*Positive entropy actions of countable groups factor onto Bernoulli shifts*](https://arxiv.org/pdf/1804.05269v3), 2019 preprint, pp. 1, 3–4 (classical statement, entropy comparison, Theorem 1.1), §2, p. 6 (standard spaces), §3, Lemma 3.3, pp. 10–11 (coding), and §9, Theorem 9.1 and its proof, pp. 31–35, especially Claims 5–6 for equality. The independent-partition step uses this theorem, not the computation of the entropy of a shift.
+- F. Paulin, [M2 course on ergodic theory and dynamical systems](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_TheoErgSysDynM2.pdf), 2026–27, §5.2, Proposition 5.3(8) and formula (63), pp. 129–132; Theorem 5.6, pp. 132–133; E.36(1) and its solution, pp. 139, 141. The notes state the factor theorem without proof. The bilateral conclusion here uses an invertible source; the [future-tail obstruction](invertible-observations-and-the-future-tail.md) explains why it cannot hold as printed for all endomorphisms.
