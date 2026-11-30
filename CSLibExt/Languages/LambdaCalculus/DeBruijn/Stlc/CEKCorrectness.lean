@@ -20,46 +20,49 @@ public import Mathlib.Logic.Relation
 A closed intrinsically typed term of the simply typed λ-calculus is erased to an untyped de Bruijn
 term (`Tm.toCEK`: the erasure of `Tm.erase`, followed by forgetting binder annotations) and run on
 the CEK machine of `CSLibExt.Languages.LambdaCalculus.CEK` from the empty environment and the empty
-continuation (`CEK.inj`). This file relates those runs to the big-step semantics `Eval`.
+continuation (`CEKCorrect.inj`). This file relates those runs to the big-step semantics `Eval`.
 
-* `CEK.Represents c w`: the closure `c` represents the closed value `w`. The closure of an
+* `CEKCorrect.Represents c w`: the closure `c` represents the closed value `w`. The closure of an
   abstraction body `b` in an environment `e` represents the value `σ (λ b)` when `e` represents the
-  closing substitution `σ` entry by entry (`CEK.EnvRepresents`). This is the typed, relational form
-  of the unload function of the source, which maps a closure to the closed term it stands for.
-* `CEK.complete` and `CEK.sound`: the machine run of a closed term reaches a final state, and the
-  final closure represents a value, exactly when the term evaluates by the big-step semantics; the
-  final closure then represents the big-step value. `CEK.terminates`: every run of a closed typed
-  term reaches a final state.
+  closing substitution `σ` entry by entry (`CEKCorrect.EnvRepresents`). This is the typed,
+  relational form of the unload function of the source, which maps a closure to the closed term it
+  stands for.
+* `CEKCorrect.complete` and `CEKCorrect.sound`: the machine run of a closed simply typed term
+  reaches a final state, and the final closure represents a value, exactly when the term evaluates
+  by the big-step semantics; the final closure then represents the big-step value.
+  `CEKCorrect.terminates`: the run of every closed simply typed term reaches a final state.
 * A closure does not determine the value it represents, and a value does not determine its
   closure: erasure forgets binder annotations, so one closure can represent distinct values of the
   same type. Every value that a closure represents has the same erasure
-  (`CEK.Represents.toCEK_eq`), so `CEK.correct` states the correspondence on erasures: the machine
-  reaches a closure representing a value with erasure `u` if and only if the term evaluates to a
-  value with erasure `u`.
-* `CEK.ClosTy`, `CEK.EnvTy`, `CEK.KontTy` and `CEK.StateTy` type the machine's closures,
-  environments, continuations and states through intrinsically typed preimages. Typing is preserved
-  by every step (`CEK.StateTy.step`), and a typed state is final or can step
-  (`CEK.StateTy.progress`). In this calculus a machine state gets stuck only on a variable outside
-  its environment, which no typed state contains.
+  (`CEKCorrect.Represents.toCEK_eq`, at any types), so `CEKCorrect.correct` states the
+  correspondence on erasures: the machine reaches a closure representing a closed value, of any
+  type, with erasure `u` if and only if the term evaluates to a value with erasure `u`.
+* `CEKCorrect.ClosTy`, `CEKCorrect.EnvTy`, `CEKCorrect.KontTy` and `CEKCorrect.StateTy` type the
+  machine's closures, environments, continuations and states through intrinsically typed
+  preimages. Typing is preserved by every step (`CEKCorrect.StateTy.step`), and a typed state is
+  final or can step (`CEKCorrect.StateTy.progress`). In this calculus a machine state gets stuck
+  only on a variable outside its environment, which no typed state contains.
 
 ## Source and representation
 
-The machine is the CEK machine of M. Felleisen and M. Flatt, *Programming Languages and Lambda
-Calculi* (2006), §7.4, restricted to the pure calculus: there are no constants and no primitive
-operations, so its rules for them have no counterpart. Its rules for applications, arguments,
-function calls and variables are the `app`, `arg`, `fn` and `var` rules of `CEK.Step`; the separate
-rule `lam` forms the closure of an abstraction, which the source treats as a value directly.
-§7.4 relates the machine to the evaluator through the unload function and Theorem 7.5; here the
-reference semantics is the big-step relation `Eval` of the simply typed calculus. The same machine,
-with labels on terms, is Figure 1 of D. Van Horn and M. Might, *Abstracting Abstract Machines*,
-ICFP 2010, §2.1. The labelled machine used for control-flow analysis is a separate development.
+The machine is the CEK machine of M. Felleisen, R. B. Findler and M. Flatt, *Semantics Engineering
+with PLT Redex* (2009), Part I, chapter *Abstract Register Machines*, restricted to the pure
+calculus: there are no constants and no primitive operations, so its rules for them have no
+counterpart. Its rules for applications, arguments, function calls and variables are the `app`,
+`arg`, `fn` and `var` rules of `CEK.Step`; the separate rule `lam` forms the closure of an
+abstraction, which the source treats as a value directly. The source relates the machine to its
+evaluator through the unload function; here the reference semantics is the big-step relation
+`Eval` of the simply typed calculus. The same machine, with named variables and abstractions
+treated as values, is Figure 1 of D. Van Horn and M. Might, *Abstracting Abstract Machines*,
+ICFP 2010, §2.1, where labels are omitted. The labelled machine used for control-flow analysis is
+a separate development.
 
 ## References
 
 * M. Felleisen and D. P. Friedman, *Control operators, the SECD-machine, and the λ-calculus*,
   3rd Working Conference on the Formal Description of Programming Concepts, 1986.
-* M. Felleisen and M. Flatt, *Programming Languages and Lambda Calculi*, 2006, §7.4
-  *CEK Machine*, Theorem 7.5.
+* M. Felleisen, R. B. Findler and M. Flatt, *Semantics Engineering with PLT Redex*, MIT Press,
+  2009, Part I, chapter *Abstract Register Machines*.
 * D. Van Horn and M. Might, *Abstracting Abstract Machines*, ICFP 2010 (arXiv:1007.4446), §2.1
   *The CEK machine*, Figure 1.
 -/
@@ -106,7 +109,7 @@ def Tm.toCEK {Γ : List (Ty Base)} {A : Ty Base} (t : Tm Γ A) : CEK.Tm :=
     (Tm.lam body).toCEK = .lam body.toCEK := by
   rfl
 
-namespace CEK
+namespace CEKCorrect
 
 /-! ### Closures that represent values -/
 
@@ -366,8 +369,8 @@ theorem EnvRepresents.envTy {e : List CEK.Clos} {Γ : List (Ty Base)} {σ : Sub 
 
 /-! ### Running closed terms -/
 
-/-- **The initial state.** A closed term starts by evaluating its erasure in the empty
-environment under the empty continuation. -/
+/-- **The initial state.** A closed simply typed term starts by evaluating its erasure in the
+empty environment under the empty continuation. -/
 def inj {A : Ty Base} (t : Tm [] A) : CEK.State :=
   .eval t.toCEK [] .mt
 
@@ -592,8 +595,8 @@ private theorem complete_aux {A : Ty Base} {s w : Tm [] A} (h : s ⇓ w) :
         (by rw [hb, instantiate_subst_lift])
       exact ⟨c, .head .app (hrf.trans (.head .arg (hra.trans (.head .fn hrc)))), hc⟩
 
-/-- **Completeness.** If a closed term evaluates to `w` by the big-step semantics, then its run
-reaches a final state whose closure represents `w`. -/
+/-- **Completeness.** If a closed simply typed term evaluates to `w` by the big-step semantics,
+then its run reaches a final state whose closure represents `w`. -/
 theorem complete {A : Ty Base} {t w : Tm [] A} (h : t ⇓ w) :
     ∃ c, Relation.ReflTransGen CEK.Step (inj t) (.ret c .mt) ∧ Represents c w := by
   exact complete_aux h t (σ := Sub.id) .mt .nil (Tm.subst_id t)
@@ -612,8 +615,8 @@ private theorem final_unique {s : CEK.State} {c c' : CEK.Clos}
     · exact (CEK.ret_mt_terminal _ _ hs).elim
     · exact ih (CEK.step_deterministic hs hs' ▸ h'')
 
-/-- **Soundness.** If the run of a closed term reaches a final state with closure `c`, then the
-term evaluates by the big-step semantics to a value that `c` represents. -/
+/-- **Soundness.** If the run of a closed simply typed term reaches a final state with closure `c`,
+then the term evaluates by the big-step semantics to a value that `c` represents. -/
 theorem sound {A : Ty Base} {t : Tm [] A} {c : CEK.Clos}
     (h : Relation.ReflTransGen CEK.Step (inj t) (.ret c .mt)) :
     ∃ w, t ⇓ w ∧ Represents c w := by
@@ -621,28 +624,28 @@ theorem sound {A : Ty Base} {t : Tm [] A} {c : CEK.Clos}
   obtain ⟨c', hc', hrep⟩ := complete hw
   exact ⟨w, hw, final_unique hc' h ▸ hrep⟩
 
-/-- **Correctness on erasures.** The run of a closed term `t` reaches a final state whose closure
-represents a value with erasure `u` if and only if `t` evaluates by the big-step semantics to a
-value with erasure `u`. -/
+/-- **Correctness on erasures.** The run of a closed simply typed term `t` reaches a final state
+whose closure represents a closed value, of any type, with erasure `u` if and only if `t`
+evaluates by the big-step semantics to a value with erasure `u`. -/
 theorem correct {A : Ty Base} (t : Tm [] A) (u : CEK.Tm) :
     (∃ c, Relation.ReflTransGen CEK.Step (inj t) (.ret c .mt) ∧
-        ∃ w' : Tm [] A, Represents c w' ∧ w'.toCEK = u) ↔
+        ∃ (A' : Ty Base) (w' : Tm [] A'), Represents c w' ∧ w'.toCEK = u) ↔
       ∃ w, t ⇓ w ∧ w.toCEK = u := by
   constructor
-  · rintro ⟨c, hc, w', hrep', hu⟩
+  · rintro ⟨c, hc, A', w', hrep', hu⟩
     obtain ⟨w, hw, hrep⟩ := sound hc
     exact ⟨w, hw, (hrep.toCEK_eq hrep').trans hu⟩
   · rintro ⟨w, hw, hu⟩
     obtain ⟨c, hc, hrep⟩ := complete hw
-    exact ⟨c, hc, w, hrep, hu⟩
+    exact ⟨c, hc, A, w, hrep, hu⟩
 
-/-- **Termination.** The run of every closed term reaches a final state. -/
+/-- **Termination.** The run of every closed simply typed term reaches a final state. -/
 theorem terminates {A : Ty Base} (t : Tm [] A) :
     ∃ c, Relation.ReflTransGen CEK.Step (inj t) (.ret c .mt) := by
   obtain ⟨w, hw⟩ := Eval.exists_closed t
   obtain ⟨c, hc, -⟩ := complete hw
   exact ⟨c, hc⟩
 
-end CEK
+end CEKCorrect
 
 end Cslib.Languages.LambdaCalculus.Stlc
