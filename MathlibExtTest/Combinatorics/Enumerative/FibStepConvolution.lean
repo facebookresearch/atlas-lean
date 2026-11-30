@@ -126,4 +126,14 @@ example : ∑ j ∈ Finset.range 11, fibStep 4 j * (fibStep 6 (10 - j) - fibStep
   rw [sum_fibStep_sub_eq 6 10 (by decide) (by decide)]
   decide
 
+-- At the threshold `n = m`, the convolution and the difference are both zero.
+example : fibStep 3 2 - fibStep 2 2 = 0 := by
+  rw [← sum_fibStep_mul_succ 2 2 (by decide) (by decide)]
+  decide
+
+-- The four- and five-step sequences already differ at degree eight.
+example : fibStep 5 8 - fibStep 4 8 = 5 := by
+  rw [← sum_fibStep_mul_succ 4 8 (by decide) (by decide)]
+  decide
+
 end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted

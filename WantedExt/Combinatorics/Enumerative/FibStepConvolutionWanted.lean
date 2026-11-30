@@ -77,21 +77,6 @@ set_option autoImplicit false
 
 namespace MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
 
-/-- **Truncated convolution of the $m$-step and $(m+1)$-step Fibonacci numbers.** Write
-$F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each later
-term is the sum of the $m$ terms before it, terms at negative indices being $0$). For all natural
-numbers $m \ge 1$ and $n \ge m$,
-$$\sum_{j=0}^{n-m} F^{(m)}_j F^{(m+1)}_{n-m-j} = F^{(m+1)}_n - F^{(m)}_n.$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 1. -/
-theorem_wanted sum_fibStep_mul_succ (m n : ℕ) (hm : 1 ≤ m)
-    (hn : m ≤ n) :
-    ∑ j ∈ Finset.range (n - m + 1),
-        fibStep m j * fibStep (m + 1) (n - m - j) =
-      fibStep (m + 1) n - fibStep m n
-
 /-- **Convolution of the Fibonacci and tetranacci numbers.** Write $F_n$ and $Q_n$ for the
 Fibonacci and tetranacci numbers, that is, the Fibonacci $m$-step numbers $F^{(m)}_n$ for
 $m = 2, 4$ ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each later term is the sum of the $m$ terms

@@ -33,6 +33,8 @@ and `sum_trib_mul_tetra` (in `FibStepConvolutionTribonacciTetranacci`).
 * Robert Frontczak and Karol Gryszka, *General Convolution Sums Involving Fibonacci m-Step
   Numbers*, Journal of Integer Sequences 27 (2024), Article 24.8.8, pp. 4–5, Theorem 1 and
   Corollary 2, <https://cs.uwaterloo.ca/journals/JIS/VOL27/Gryszka/gryszka12.html>.
+  The consecutive-order convolution is Theorem 1, obtained by extracting the
+  coefficient of the shifted product of generating functions.
   The exchange identity is Theorem 10 of the same paper; the proof below uses its
   generating-function argument via the consecutive-order coefficient identity.
   Theorem 24 supplies the two generating-function differences for the general triple product.
@@ -438,6 +440,25 @@ private lemma sum_fibStep_mul_succ_eq_sub (m n : ℕ) :
   simp only [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, map_sub,
     fibStepGF, coeff_mk] at hc
   exact_mod_cast hc
+
+/-- **Truncated convolution of the $m$-step and $(m+1)$-step Fibonacci numbers.** Write
+$F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each later
+term is the sum of the $m$ terms before it, terms at negative indices being $0$). For all natural
+numbers $m \ge 1$ and $n \ge m$,
+$$\sum_{j=0}^{n-m} F^{(m)}_j F^{(m+1)}_{n-m-j} = F^{(m+1)}_n - F^{(m)}_n.$$
+
+Source: Robert Frontczak and Karol Gryszka, "General
+Convolution Sums Involving Fibonacci `m`-Step Numbers",
+Theorem 1. -/
+theorem sum_fibStep_mul_succ (m n : ℕ) (hm : 1 ≤ m)
+    (hn : m ≤ n) :
+    ∑ j ∈ Finset.range (n - m + 1),
+        fibStep m j * fibStep (m + 1) (n - m - j) =
+      fibStep (m + 1) n - fibStep m n := by
+  cases m with
+  | zero => omega
+  | succ m =>
+      simpa only [Nat.sub_add_cancel hn] using sum_fibStep_mul_succ_eq_sub (m + 1) (n - (m + 1))
 
 /-- **A product identity for three consecutive Fibonacci step generating functions.** Let
 $m \ge 1$ be a natural number. For each $k$, let $F^{(k)} = \sum_{n \ge 0} F^{(k)}_n X^n$ in
