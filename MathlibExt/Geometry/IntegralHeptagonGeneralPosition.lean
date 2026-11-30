@@ -152,15 +152,9 @@ private theorem not_cospherical_point (i j k l : Fin 7)
   rw [hrad i (by simp), hrad j (by simp), hrad k (by simp), hrad l (by simp)]
   ring
 
-/--
-Resolved true: Kreisel and Kurz found seven points in the plane with all pairwise distances
-integral, no three on a line and no four on a circle. Source: D. Eppstein, The Geometry Junkyard:
-Open Problems, Integer distances, https://ics.uci.edu/~eppstein/junkyard/open.html; resolution: T.
-Kreisel and S. Kurz, There are integral heptagons, no three points on a line, no four on a circle,
-Discrete Comput. Geom. 39 (2008), 786-790, DOI 10.1007/s00454-007-9038-6, arXiv:0804.1303, main
-result: two explicit seven-point sets in the plane with integral distances, no three on a line and
-no four on a circle (exhaustive search; minimum diameter 22270), https://arxiv.org/abs/0804.1303.
--/
+/-- There exist seven points in the Euclidean plane with all pairwise distances integers,
+with no three points of distinct indices collinear and no four of distinct indices cospherical.
+The witness is the first configuration of Kreisel and Kurz (2008), §2, distance matrix (1). -/
 public theorem integralHeptagonInGeneralPosition_holds : integralHeptagonInGeneralPosition :=
   ⟨point, not_collinear_point, not_cospherical_point,
     fun i j => ⟨distanceTable i j, dist_point i j⟩⟩
