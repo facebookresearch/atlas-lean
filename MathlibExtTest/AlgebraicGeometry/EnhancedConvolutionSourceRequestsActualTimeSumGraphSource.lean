@@ -26,7 +26,6 @@ open Set
 open MathlibExt.AlgebraicGeometry.BorderedRealSpaceModels
 open MathlibExt.AlgebraicGeometry.EnhancedIndQuotientModels
 open MathlibExt.AlgebraicGeometry.BorderedRealTimeModels
-open WantedExt.AlgebraicGeometry.EnhancedConvolutionSourceRequests
 
 -- The actual target-coordinate fiber at the sample input `(0, 1, 2)`.
 local notation "sampleFiberEq" =>
