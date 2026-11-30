@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.RepresentationTheory.FiniteGroupCharpolyRootsOfUnity
+public import MathlibExt.LinearAlgebra.Matrix.GeneralLinearGroup.CartanCyclic
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
@@ -76,17 +77,6 @@ theorem _root_.eq_one_and_eq_one_of_pow_eq_one_of_add_eq_two {F : Type*} [Field 
   · have : b = 1 := hinj (h2.trans (map_one φ).symm)
     exact congrArg Subtype.val this
 
--- `(1 + N) ^ k = 1 + k N` for a square-zero matrix `N`.
-theorem one_add_pow_of_mul_self_eq_zero {R : Type*} [CommRing R] {m : Type*} [Fintype m]
-    [DecidableEq m] {N : Matrix m m R} (hN : N * N = 0) (k : ℕ) :
-    (1 + N) ^ k = 1 + (k : R) • N := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, ih, add_mul, one_mul, mul_add, mul_one, Matrix.smul_mul, hN, smul_zero,
-      add_zero, Nat.cast_succ, add_smul, one_smul]
-    abel
-
 /-- **A matrix of finite order with trace `2` in characteristic zero is the identity.** Let `F` be
 a field of characteristic zero and `M` a `2 × 2` matrix over `F` with `M ^ n = 1` for some
 `n ≥ 1` and `Tr M = 2`. Then `M = 1`: the eigenvalues of `M` are `n`-th roots of unity with sum
@@ -145,10 +135,12 @@ theorem eq_one_of_pow_eq_one_of_trace_eq_two {F : Type*} [Field F] [CharZero F]
     simp only [sub_mul, mul_sub, mul_one, one_mul, sq]
     rw [two_mul]
     abel
-  have hpow := one_add_pow_of_mul_self_eq_zero hCH n
-  rw [add_sub_cancel, hM, left_eq_add, smul_eq_zero] at hpow
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+  have hpow := GeneralLinearGroup.add_pow_succ_of_mul_self_eq_zero (1 : F) hCH k
+  rw [map_one, add_sub_cancel, ← Nat.succ_eq_add_one, hM, one_pow, map_one, one_pow, mul_one,
+    left_eq_add, smul_eq_zero] at hpow
   rcases hpow with h | h
-  · exact absurd h (Nat.cast_ne_zero.mpr hn.ne')
+  · exact absurd h (by exact_mod_cast Nat.succ_ne_zero k)
   · exact sub_eq_zero.mp h
 
 end Matrix
