@@ -13,6 +13,7 @@ Extensions and complements (Schur–Zassenhaus), splitting of extensions, homolo
 - [Ranks in elementary abelian extensions](ranks-in-elementary-abelian-extensions/README.md)
 - [Relation modules of finite groups](relation-modules-of-finite-groups/README.md)
 - [Self-extensions of groups](self-extensions-of-groups/README.md)
+- [Semidirect products and split extensions](semidirect-products-and-split-extensions/README.md)
 - [Surjections injective on no nontrivial subgroup](surjections-injective-on-no-nontrivial-subgroup/README.md)
 - [Schur–Zassenhaus theorem: conjugacy of complements](schur-zassenhaus-conjugate-complements.md)
 
