@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.PopulationGenetics.HardyWeinberg
+public import Domains.Biology.StatisticalGenetics.AssociationTests.MaternalFetalGenotypeLaw
 public import Mathlib.Probability.HasLaw
 public import MathlibExt.Probability.Statistics.LinearModel.PopulationLeastSquares
 
@@ -48,24 +48,8 @@ universe u
 
 namespace Domains.Biology.StatisticalGenetics
 
-/-- **Joint maternal and fetal genotype law.** For a biallelic parental genotype law `G`, draw
-an ordered maternal genotype at the Hardy–Weinberg proportions of `gamete G`. Draw a maternal
-transmission from this genotype by fair segregation and a paternal allele independently from
-`gamete G`. Return the maternal genotype and the ordered fetal genotype (transmitted maternal
-allele first). -/
-noncomputable def maternalFetalGenotypeLaw (G : PMF (Bool × Bool)) :
-    PMF ((Bool × Bool) × (Bool × Bool)) :=
-  (offspring G).bind fun m ↦ (transmit m).bind fun t ↦ (gamete G).map fun p ↦ (m, (t, p))
-
 local notation "dosage" =>
   (fun g : Bool × Bool ↦ (Bool.toNat (Prod.fst g) : ℝ) + (Bool.toNat (Prod.snd g) : ℝ))
-
-private theorem joint_mass (G : PMF (Bool × Bool)) (a b t d : Bool) :
-    maternalFetalGenotypeLaw G ((a, b), (t, d)) =
-      gamete G a * gamete G b * transmit (a, b) t * gamete G d := by
-  cases a <;> cases b <;> cases t <;> cases d <;>
-    simp [maternalFetalGenotypeLaw, PMF.bind_apply, PMF.map_apply, tsum_fintype,
-      offspring_apply, mul_assoc]
 
 private theorem transmit_toReal (a b t : Bool) :
     (transmit (a, b) t).toReal = (if a = t then (1 : ℝ) / 2 else 0) +
@@ -91,7 +75,8 @@ private theorem genotype_moments (G : PMF (Bool × Bool)) :
           (gamete G d).toReal * f ((a, b), (t, d)) := by
     dsimp only [ν]
     rw [PMF.integral_eq_sum]
-    simp only [Fintype.sum_prod_type, joint_mass, ENNReal.toReal_mul, smul_eq_mul]
+    simp only [Fintype.sum_prod_type, maternalFetalGenotypeLaw_apply, ENNReal.toReal_mul,
+      smul_eq_mul]
   have hmf : ν[fun z ↦ dosage z.2] = 2 * p := by
     rw [hexpect]
     norm_num [Fintype.sum_bool, transmit_toReal, Bool.toNat, hq, ← hp]
