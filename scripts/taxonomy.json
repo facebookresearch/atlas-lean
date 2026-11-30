@@ -13923,7 +13923,7 @@
   "MathlibExt/Geometry/Manifold/Riemannian/VariationalEigenvalueEuclidean": {"to": "Geometry/riemannian-geometry", "title": "Euclidean bridge for variational eigenvalues"},
   "MathlibExt/Geometry/Manifold/Riemannian/VectorSpace": {"to": "Geometry/riemannian-geometry", "title": "Curvature of Riemannian manifolds"},
   "MathlibExt/Geometry/Manifold/Riemannian/Volume": {"to": "Geometry/riemannian-geometry", "title": "Riemannian volume"},
-  "MathlibExt/Geometry/Manifold/RiemannianMetricExistence": {"to": "Geometry/riemannian-geometry", "title": "Existence of Riemannian metrics"},
+  "MathlibExt/Geometry/Manifold/RiemannianMetricExistence": {"to": "Geometry/riemannian-geometry", "title": "Spaces of Riemannian metrics"},
   "MathlibExt/Geometry/Manifold/Sard": {"to": "Geometry/differential-topology", "title": "Sard's theorem"},
   "MathlibExt/Geometry/Manifold/SmoothBoundary": {"to": "Geometry/differential-topology", "title": "Sets with smooth boundary in boundaryless manifolds"},
   "MathlibExt/Geometry/Manifold/SubmersionComp": {"to": "Geometry/differential-topology", "title": "Submersions"},
