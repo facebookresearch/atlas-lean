@@ -87,7 +87,6 @@ def adjunctionCoresolutionRetraction (adj : F ⊣ R) (n : ℕ) (X : C) :
   F.map (eqToHom (monadPow_succ_obj_eq adj.toMonad n X)) ≫
     adj.counit.app (F.obj ((monadPow adj.toMonad n).obj X))
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- For an adjunction F ⊣ R, T=RF, n ∈ ℕ, and f : X → Y, the retractions s satisfy
 F(T^{n+1}f)≫s_n(Y)=s_n(X)≫F(T^n f). Both sides go from F(T^{n+1}X) to F(T^nY). -/
 theorem adjunctionCoresolutionRetraction_naturality (adj : F ⊣ R) (n : ℕ)
@@ -97,32 +96,57 @@ theorem adjunctionCoresolutionRetraction_naturality (adj : F ⊣ R) (n : ℕ)
       adjunctionCoresolutionRetraction adj n X ≫
         F.map ((monadPow adj.toMonad n).map f) := by
   let T := adj.toMonad
+  let powX := (monadPow T n).obj X
+  let powY := (monadPow T n).obj Y
   let qX := eqToHom (monadPow_succ_obj_eq T n X)
   let qY := eqToHom (monadPow_succ_obj_eq T n Y)
-  let g := (monadPow T n).map f
-  have hp := monadPow_succ_obj_eq_naturality T n f
-  have he : F.map (T.map g) ≫ adj.counit.app (F.obj ((monadPow T n).obj Y)) =
-      adj.counit.app (F.obj ((monadPow T n).obj X)) ≫ F.map g :=
+  let g : powX ⟶ powY := (monadPow T n).map f
+  let εX : F.obj (T.obj powX) ⟶ F.obj powX := adj.counit.app (F.obj powX)
+  let εY : F.obj (T.obj powY) ⟶ F.obj powY := adj.counit.app (F.obj powY)
+  have hp : (monadPow T (n + 1)).map f ≫ qY = qX ≫ T.map g :=
+    monadPow_succ_obj_eq_naturality T n f
+  have hmap : F.map ((monadPow T (n + 1)).map f) ≫ F.map qY =
+      F.map qX ≫ F.map (T.map g) :=
+    (F.map_comp _ _).symm.trans ((F.congr_map hp).trans (F.map_comp _ _))
+  have he : F.map (T.map g) ≫ εY = εX ≫ F.map g :=
     adj.counit.naturality (F.map g)
-  change F.map ((monadPow T (n + 1)).map f) ≫
-      (F.map qY ≫ adj.counit.app (F.obj ((monadPow T n).obj Y))) =
-    (F.map qX ≫ adj.counit.app (F.obj ((monadPow T n).obj X))) ≫ F.map g
-  rw [← Category.assoc, ← F.map_comp, hp, F.map_comp, Category.assoc, he]
-  exact (Category.assoc (F.map qX)
-    (adj.counit.app (F.obj ((monadPow T n).obj X))) (F.map g)).symm
+  change F.map ((monadPow T (n + 1)).map f) ≫ (F.map qY ≫ εY) =
+    (F.map qX ≫ εX) ≫ F.map g
+  calc
+    _ = (F.map ((monadPow T (n + 1)).map f) ≫ F.map qY) ≫ εY :=
+      (Category.assoc _ _ _).symm
+    _ = (F.map qX ≫ F.map (T.map g)) ≫ εY :=
+      congrArg (fun h : F.obj ((monadPow T (n + 1)).obj X) ⟶ F.obj (T.obj powY) =>
+        h ≫ εY) hmap
+    _ = F.map qX ≫ (F.map (T.map g) ≫ εY) := Category.assoc _ _ _
+    _ = F.map qX ≫ (εX ≫ F.map g) :=
+      congrArg (fun h : F.obj (T.obj powX) ⟶ F.obj powY => F.map qX ≫ h) he
+    _ = _ := (Category.assoc _ _ _).symm
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Let F ⊣ R be an adjunction, T=RF, n ∈ ℕ, and X ∈ C. The first source-ordered insertion
 v_n^0=barEtaAtPos(T,n,0,X), after applying F, satisfies F(v_n^0)≫s_n=id_{F(T^nX)}, where s_n
 is the counit power retraction. -/
 theorem adjunctionCoresolutionRetraction_coface_zero (adj : F ⊣ R) (n : ℕ) (X : C) :
     F.map (barEtaAtPos adj.toMonad n 0 X) ≫
       adjunctionCoresolutionRetraction adj n X = 𝟙 _ := by
-  unfold adjunctionCoresolutionRetraction
-  rw [← Category.assoc, ← F.map_comp, barEtaAtPos_zero_power]
-  exact adj.left_triangle_components ((monadPow adj.toMonad n).obj X)
+  let T := adj.toMonad
+  let powX := (monadPow T n).obj X
+  let q := eqToHom (monadPow_succ_obj_eq T n X)
+  let εX : F.obj (T.obj powX) ⟶ F.obj powX := adj.counit.app (F.obj powX)
+  have hp : barEtaAtPos T n 0 X ≫ q = T.η.app powX :=
+    barEtaAtPos_zero_power T n X
+  have hmap : F.map (barEtaAtPos T n 0 X) ≫ F.map q = F.map (T.η.app powX) :=
+    (F.map_comp _ _).symm.trans (F.congr_map hp)
+  have htriangle : F.map (T.η.app powX) ≫ εX = 𝟙 (F.obj powX) :=
+    adj.left_triangle_components powX
+  change F.map (barEtaAtPos T n 0 X) ≫ (F.map q ≫ εX) = 𝟙 (F.obj powX)
+  calc
+    _ = (F.map (barEtaAtPos T n 0 X) ≫ F.map q) ≫ εX :=
+      (Category.assoc _ _ _).symm
+    _ = F.map (T.η.app powX) ≫ εX :=
+      congrArg (fun h : F.obj powX ⟶ F.obj (T.obj powX) => h ≫ εX) hmap
+    _ = _ := htriangle
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- For an adjunction F ⊣ R, T=RF, n ∈ ℕ, i ∈ Fin(n+1), and X ∈ C, the source-ordered unit
 insertions v satisfy F(v_{n+1}^{i+1})≫s_{n+1}=s_n≫F(v_n^i). This is the counit-retraction
 compatibility for every shifted coface. -/
@@ -132,17 +156,33 @@ theorem adjunctionCoresolutionRetraction_coface_succ (adj : F ⊣ R) (n : ℕ)
         adjunctionCoresolutionRetraction adj (n + 1) X =
       adjunctionCoresolutionRetraction adj n X ≫ F.map (barEtaAtPos adj.toMonad n i X) := by
   let T := adj.toMonad
-  let g := barEtaAtPos T n i X
-  have hp := barEtaAtPos_succ_power T n i X
-  have he : F.map (T.map g) ≫ adj.counit.app (F.obj ((monadPow T (n + 1)).obj X)) =
-      adj.counit.app (F.obj ((monadPow T n).obj X)) ≫ F.map g :=
+  let powX := (monadPow T n).obj X
+  let powY := (monadPow T (n + 1)).obj X
+  let qX := eqToHom (monadPow_succ_obj_eq T n X)
+  let qY := eqToHom (monadPow_succ_obj_eq T (n + 1) X)
+  let g : powX ⟶ powY := barEtaAtPos T n i X
+  let εX : F.obj (T.obj powX) ⟶ F.obj powX := adj.counit.app (F.obj powX)
+  let εY : F.obj (T.obj powY) ⟶ F.obj powY := adj.counit.app (F.obj powY)
+  have hp : barEtaAtPos T (n + 1) i.succ X ≫ qY = qX ≫ T.map g :=
+    barEtaAtPos_succ_power T n i X
+  have hmap : F.map (barEtaAtPos T (n + 1) i.succ X) ≫ F.map qY =
+      F.map qX ≫ F.map (T.map g) :=
+    (F.map_comp _ _).symm.trans ((F.congr_map hp).trans (F.map_comp _ _))
+  have he : F.map (T.map g) ≫ εY = εX ≫ F.map g :=
     adj.counit.naturality (F.map g)
-  unfold adjunctionCoresolutionRetraction
-  rw [← Category.assoc, ← F.map_comp, hp, F.map_comp, Category.assoc, he]
-  exact (Category.assoc (F.map (eqToHom (monadPow_succ_obj_eq T n X)))
-    (adj.counit.app (F.obj ((monadPow T n).obj X))) (F.map g)).symm
+  change F.map (barEtaAtPos T (n + 1) i.succ X) ≫ (F.map qY ≫ εY) =
+    (F.map qX ≫ εX) ≫ F.map g
+  calc
+    _ = (F.map (barEtaAtPos T (n + 1) i.succ X) ≫ F.map qY) ≫ εY :=
+      (Category.assoc _ _ _).symm
+    _ = (F.map qX ≫ F.map (T.map g)) ≫ εY :=
+      congrArg (fun h : F.obj powY ⟶ F.obj (T.obj powY) =>
+        h ≫ εY) hmap
+    _ = F.map qX ≫ (F.map (T.map g) ≫ εY) := Category.assoc _ _ _
+    _ = F.map qX ≫ (εX ≫ F.map g) :=
+      congrArg (fun h : F.obj (T.obj powX) ⟶ F.obj powY => F.map qX ≫ h) he
+    _ = _ := (Category.assoc _ _ _).symm
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Let F ⊣ R be an adjunction with preadditive target D, and T=RF. Put
 D_n=Σ_{i∈Fin(n+1)}(-1)^i·F(barEtaAtPos(T,n,i,X)) and s_n the counit retraction. For every n ∈
 ℕ and X ∈ C, D_{n+1}≫s_{n+1}+s_n≫D_n=id_{F(T^{n+1}X)}. The signs use the displayed finite

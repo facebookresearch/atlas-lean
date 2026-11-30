@@ -12,7 +12,7 @@ Author: @toskua
 module
 
 public import Mathlib.RingTheory.FilteredAlgebra.Basic
-public import Mathlib.LinearAlgebra.Quotient.Basic
+public import Mathlib.LinearAlgebra.Quotient.Bilinear
 public import Mathlib.Algebra.DirectSum.Algebra
 
 /-!
@@ -31,6 +31,10 @@ graded an `R`-algebra structure.
 The symbol maps generate the direct sum additively. If every filtered commutator `x*y - y*x`
 lies in `lower F (n + m)`, the associated graded multiplication is commutative. The scalar and
 algebra-carrier universes are independent.
+
+For the preceding-stage convention `F₋₁ = 0` and adjacent quotients, see J. F. Jardine,
+*K-theory*, Lecture 009, §21. This is background for the construction; the Lean API does not
+assume exhaustivity of the filtration.
 -/
 
 @[expose] public section
@@ -99,6 +103,58 @@ theorem mem_lowerInStage_iff (n : ℕ) (x : F n) :
   cases n with
   | zero => simp [lowerInStage, lower]
   | succ n => rfl
+
+/-- Filtered representative as a homogeneous associated-graded element.
+
+For natural `n`, the linear symbol map takes `u : F n` to its quotient class in `Grade F n`
+and then includes that class in degree `n` of the external direct sum. -/
+def symbol (n : ℕ) : F n →ₗ[R] AssociatedGraded F :=
+  (DirectSum.lof R ℕ (Grade F) n).comp (lowerInStage F n).mkQ
+
+/-- Symbol map as quotient projection and direct-sum inclusion.
+
+The symbol of `u : F n` is `DirectSum.lof R ℕ (Grade F) n ((lowerInStage F n).mkQ u)`. -/
+@[simp]
+theorem symbol_mk (n : ℕ) (u : F n) :
+    symbol F n u = DirectSum.lof R ℕ (Grade F) n ((lowerInStage F n).mkQ u) := rfl
+
+/-- Additive induction on homogeneous symbols.
+
+A property of associated-graded elements holds everywhere if it holds at zero and at every
+symbol of a filtered representative, and is preserved by addition. -/
+@[elab_as_elim]
+theorem symbol_induction {motive : AssociatedGraded F → Prop}
+    (zero : motive 0) (symbol : ∀ n (u : F n), motive (FilteredAlgebra.symbol F n u))
+    (add : ∀ x y, motive x → motive y → motive (x + y)) (z : AssociatedGraded F) :
+    motive z := by
+  induction z using DirectSum.induction_on with
+  | zero => exact zero
+  | of n x =>
+      obtain ⟨u, rfl⟩ := (lowerInStage F n).mkQ_surjective x
+      exact symbol n u
+  | add x y hx hy => exact add x y hx hy
+
+/-- Linear maps from the associated graded are determined by symbols.
+
+Two `R`-linear maps from `AssociatedGraded F` to an `R`-module are equal if their values agree
+on `symbol F n u` for all natural `n` and all `u : F n`. -/
+theorem linearMap_ext_symbol {M : Type*} [AddCommGroup M] [Module R M]
+    {f g : AssociatedGraded F →ₗ[R] M}
+    (h : ∀ n (u : F n), f (symbol F n u) = g (symbol F n u)) : f = g := by
+  apply LinearMap.ext
+  intro z
+  exact symbol_induction F (by rw [map_zero, map_zero]) h
+    (fun x y hx hy => by rw [map_add, map_add, hx, hy]) z
+
+/-- Equal degree and underlying representative give equal symbols.
+
+If `n = m` and `u : F n` and `v : F m` have equal underlying elements in `A`, then `symbol F n
+u = symbol F m v`. -/
+theorem symbol_congr {n m : ℕ} (h : n = m) (u : F n) (v : F m)
+    (huv : u.val = v.val) : symbol F n u = symbol F m v := by
+  subst m
+  apply congrArg (symbol F n)
+  exact Subtype.ext huv
 
 variable [IsRingFiltration F (lower F)]
 
@@ -173,46 +229,28 @@ theorem stageProduct_mem_lower_right (n m : ℕ) (x : F n) (y : F m)
       change x.val * y.val ∈ F (n + m)
       exact SetLike.mul_mem_graded x.property hy
 
-/-- Filtered multiplication descends in the right variable.
+/-- Multiplication on associated graded quotient layers.
 
-For a ring filtration, fix a representative in `F n` and quotient the right factor by
-`lowerInStage F m`. This gives an `R`-bilinear map `F n →ₗ[R] Grade F m →ₗ[R] Grade F (n +
-m)`. -/
-def productAfterRightQuotient (n m : ℕ) :
-    F n →ₗ[R] Grade F m →ₗ[R] Grade F (n + m) where
-  toFun x := (lowerInStage F m).liftQ
-    ((lowerInStage F (n + m)).mkQ.comp (stageProduct F n m x)) (by
+Postcompose filtered stage multiplication with the output quotient projection, then use
+`LinearMap.liftQ₂` to descend both inputs by their preceding stages. The lower-left and
+lower-right filtration laws give the two kernel conditions, including when a degree is zero. -/
+def gradeProduct (n m : ℕ) : Grade F n →ₗ[R] Grade F m →ₗ[R] Grade F (n + m) :=
+  LinearMap.liftQ₂ (lowerInStage F n) (lowerInStage F m)
+    ((stageProduct F n m).compr₂ (lowerInStage F (n + m)).mkQ)
+    (by
+      intro x hx
+      apply LinearMap.ext
+      intro y
+      change (lowerInStage F (n + m)).mkQ (stageProduct F n m x y) = 0
+      exact (Submodule.Quotient.mk_eq_zero (lowerInStage F (n + m))).mpr
+        (stageProduct_mem_lower_left F n m x y hx))
+    (by
       intro y hy
+      apply LinearMap.ext
+      intro x
       change (lowerInStage F (n + m)).mkQ (stageProduct F n m x y) = 0
       exact (Submodule.Quotient.mk_eq_zero (lowerInStage F (n + m))).mpr
         (stageProduct_mem_lower_right F n m x y hy))
-  map_add' x y := by
-    apply Submodule.linearMap_qext
-    apply LinearMap.ext
-    intro z
-    simp only [LinearMap.comp_apply, Submodule.mkQ_apply, Submodule.liftQ_apply,
-      map_add, LinearMap.add_apply]
-  map_smul' r x := by
-    apply Submodule.linearMap_qext
-    apply LinearMap.ext
-    intro y
-    simp only [LinearMap.comp_apply, Submodule.mkQ_apply, Submodule.liftQ_apply,
-      map_smul, LinearMap.smul_apply, RingHom.id_apply]
-
-/-- Multiplication on associated graded quotient layers.
-
-Filtered stage multiplication descends through both preceding-stage quotients, giving `Grade F
-n →ₗ[R] Grade F m →ₗ[R] Grade F (n + m)`. -/
-def gradeProduct (n m : ℕ) : Grade F n →ₗ[R] Grade F m →ₗ[R] Grade F (n + m) :=
-  (lowerInStage F n).liftQ (productAfterRightQuotient F n m) (by
-    intro x hx
-    change productAfterRightQuotient F n m x = 0
-    apply Submodule.linearMap_qext
-    apply LinearMap.ext
-    intro y
-    change (lowerInStage F (n + m)).mkQ (stageProduct F n m x y) = 0
-    exact (Submodule.Quotient.mk_eq_zero (lowerInStage F (n + m))).mpr
-      (stageProduct_mem_lower_left F n m x y hx))
 
 /-- Representative formula for quotient-layer multiplication.
 
@@ -222,7 +260,8 @@ theorem gradeProduct_mk (n m : ℕ) (x : F n) (y : F m) :
     gradeProduct F n m ((lowerInStage F n).mkQ x) ((lowerInStage F m).mkQ y) =
       (lowerInStage F (n + m)).mkQ
         ⟨x.val * y.val, SetLike.mul_mem_graded x.property y.property⟩ := by
-  simp only [gradeProduct, productAfterRightQuotient, Submodule.liftQ_apply, LinearMap.comp_apply]
+  simp only [gradeProduct, Submodule.mkQ_apply, LinearMap.liftQ₂_mk,
+    LinearMap.compr₂_apply]
   rfl
 
 /-- Algebra scalars restricted to filtration degree zero.
@@ -439,21 +478,6 @@ instance gradeGAlgebra : DirectSum.GAlgebra R (Grade F) where
     rw [graded_mul_mk, ← map_smul]
     exact gradedMk_congr F (Nat.zero_add n).symm _ _ (Algebra.smul_def r u.val)
 
-/-- Filtered representative as a homogeneous associated-graded element.
-
-For natural `n`, the linear symbol map takes `u : F n` to its quotient class in `Grade F n`
-and then includes that class in degree `n` of the external direct sum. -/
-def symbol (n : ℕ) : F n →ₗ[R] AssociatedGraded F :=
-  (DirectSum.lof R ℕ (Grade F) n).comp (lowerInStage F n).mkQ
-
-omit [IsRingFiltration F (lower F)] in
-/-- Symbol map as quotient projection and direct-sum inclusion.
-
-The symbol of `u : F n` is `DirectSum.lof R ℕ (Grade F) n ((lowerInStage F n).mkQ u)`. -/
-@[simp]
-theorem symbol_mk (n : ℕ) (u : F n) :
-    symbol F n u = DirectSum.lof R ℕ (Grade F) n ((lowerInStage F n).mkQ u) := rfl
-
 /-- Symbols multiply as filtered representatives.
 
 For `x : F n` and `y : F m`, the product of their symbols is the degree-`n + m` symbol of
@@ -479,45 +503,6 @@ theorem symbol_one :
 For `r : R`, the symbol of `scalarStage F r` equals `algebraMap R (AssociatedGraded F) r`. -/
 theorem symbol_algebraMap (r : R) :
     symbol F 0 (scalarStage F r) = algebraMap R (AssociatedGraded F) r := rfl
-
-/-- Additive induction on homogeneous symbols.
-
-A property of associated-graded elements holds everywhere if it holds at zero and at every
-symbol of a filtered representative, and is preserved by addition. -/
-@[elab_as_elim]
-theorem symbol_induction {motive : AssociatedGraded F → Prop}
-    (zero : motive 0) (symbol : ∀ n (u : F n), motive (FilteredAlgebra.symbol F n u))
-    (add : ∀ x y, motive x → motive y → motive (x + y)) (z : AssociatedGraded F) :
-    motive z := by
-  induction z using DirectSum.induction_on with
-  | zero => exact zero
-  | of n x =>
-      obtain ⟨u, rfl⟩ := (lowerInStage F n).mkQ_surjective x
-      exact symbol n u
-  | add x y hx hy => exact add x y hx hy
-
-/-- Linear maps from the associated graded are determined by symbols.
-
-Two `R`-linear maps from `AssociatedGraded F` to an `R`-module are equal if their values agree
-on `symbol F n u` for all natural `n` and all `u : F n`. -/
-theorem linearMap_ext_symbol {M : Type*} [AddCommGroup M] [Module R M]
-    {f g : AssociatedGraded F →ₗ[R] M}
-    (h : ∀ n (u : F n), f (symbol F n u) = g (symbol F n u)) : f = g := by
-  apply LinearMap.ext
-  intro z
-  exact symbol_induction F (by rw [map_zero, map_zero]) h
-    (fun x y hx hy => by rw [map_add, map_add, hx, hy]) z
-
-omit [IsRingFiltration F (lower F)] in
-/-- Equal degree and underlying representative give equal symbols.
-
-If `n = m` and `u : F n` and `v : F m` have equal underlying elements in `A`, then `symbol F n
-u = symbol F m v`. -/
-theorem symbol_congr {n m : ℕ} (h : n = m) (u : F n) (v : F m)
-    (huv : u.val = v.val) : symbol F n u = symbol F m v := by
-  subst m
-  apply congrArg (symbol F n)
-  exact Subtype.ext huv
 
 /-- Lowering filtered commutators makes homogeneous symbols commute.
 
