@@ -175,8 +175,7 @@ private theorem toReal_toMeasure_apply {S : Type*} [Fintype S] [MeasurableSpace 
 
 /-- **Finite discrete total variation.** For probability mass functions on a finite type with
 measurable singletons, the measurable-set supremum for their induced measures equals half the
-sum of the absolute differences of their point masses. A maximizing set consists of the points
-where the first mass is at least the second. -/
+sum of the absolute differences of their point masses. -/
 theorem totalVariationDist_toMeasure_eq_tvDist {S : Type*} [Fintype S] [MeasurableSpace S]
     [MeasurableSingletonClass S] (p q : PMF S) :
     totalVariationDist p.toMeasure q.toMeasure =
@@ -444,8 +443,9 @@ end Matrix
 
 variable [Nonempty (T ↪ α)] [Finite (Equiv.Perm α)]
 
-/-- Mixing for the joint product law of a nonempty chronological sequence of independent,
-possibly differently distributed permutations, evaluated at any starting injection. -/
+/-- Suppose each law in a nonempty list sends every starting injection to within half-ℓ₁
+distance `δ` of uniform in one step. Composing independent draws from the laws in list order
+then sends any starting injection to within `(2 * δ) ^ ρs.length / 2` of uniform. -/
 theorem tvDist_composedLaw_le (ρs : List (PMF (Equiv.Perm α))) (hne : ρs ≠ []) (δ : ℝ)
     (h : ∀ ρ ∈ ρs, ∀ e : T ↪ α, tvDist (kernel ρ e) uniformRow ≤ δ) (e : T ↪ α) :
     tvDist (fun f => (composedLaw ρs e f).toReal) uniformRow ≤ (2 * δ) ^ ρs.length / 2 := by
