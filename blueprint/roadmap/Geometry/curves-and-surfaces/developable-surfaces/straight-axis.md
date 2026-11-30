@@ -16,7 +16,7 @@ Let $F$ be a smooth bijection of the entire Euclidean plane onto a smooth embedd
 
 ## Proof depends on
 
-- [Regular cylinders and their ruling direction](ruled-patches.md)
+- [Straight segments and a test for flatness](ruled-patches.md)
 - [Metric in local coordinates](../../riemannian-geometry/spaces-of-riemannian-metrics/metric-in-coordinates-apply.md)
 
 ## Sources

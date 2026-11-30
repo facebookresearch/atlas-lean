@@ -11,7 +11,7 @@ Prescribe a plane along a curve rather than guessing a surface first. A plane th
 
 ## Depends on
 
-- [Ruling directions, tangent planes and local flatness](ruled-patches.md)
+- [Straight segments and a test for flatness](ruled-patches.md)
 
 ## Proof depends on
 

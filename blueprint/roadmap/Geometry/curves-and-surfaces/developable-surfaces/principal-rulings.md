@@ -11,7 +11,7 @@ Let $X(u,v)$ be a smooth oriented regular chart on an open rectangle. Assume thr
 
 ## Depends on
 
-- [The signed normal derivative and the determinant test on a ruling](ruled-patches.md)
+- [Straight segments and a test for flatness](ruled-patches.md)
 
 ## Sources
 
