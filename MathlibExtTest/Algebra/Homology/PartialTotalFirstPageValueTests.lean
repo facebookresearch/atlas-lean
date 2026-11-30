@@ -55,7 +55,6 @@ private abbrev tripleP := K.partialTotalHom triple 0
 
 private lemma triple_cell : (triple.f 0).f 0 = tripleZ := by
   simp only [triple, HomologicalComplex.nsmul_f_apply, HomologicalComplex.id_f]
-  rfl
 
 private lemma tripleZ_one : tripleZ.hom (1 : ℤ) = 3 := by
   change (3 : ℕ) • (1 : ℤ) = 3
@@ -101,7 +100,8 @@ private lemma totalInput_recover : totalInput ≫ totalRecover = 𝟙 Z :=
   K.ι_totalDesc _ 0 0 rfl
 
 private lemma partialInput_recover : partialInput ≫ partialRecover = 𝟙 Z := by
-  rw [← Category.assoc, K.partialTotalComponent_comp_partialTotalι, totalInput_recover]
+  rw [← Category.assoc, K.partialTotalComponent_comp_partialTotalι]
+  exact totalInput_recover
 
 private lemma partialInput_triple : partialInput ≫ tripleP.f 0 = tripleZ ≫ partialInput := by
   exact (K.partialTotalComponent_naturality triple 0 (0 : Fin 1) 0 0 rfl).trans
@@ -206,16 +206,17 @@ private lemma upperInput_recover : upperInput ≫ upperRecover = 𝟙 Z := by
         (Iso.inv_hom_id_assoc upperZeroIso partialRecover)).trans partialInput_recover)
 
 private lemma U_d10 : U.d 1 0 = 0 := by
-  let _ : IsIso upperChainIso.hom.f 0 := by
+  let _ : IsIso (upperChainIso.hom.f 0) := by
     change IsIso ((HomologicalComplex.eval C (ComplexShape.down ℕ) 0).map upperChainIso.hom)
     infer_instance
-  apply (cancel_mono upperChainIso.hom.f 0).1
+  apply (cancel_mono (upperChainIso.hom.f 0)).1
   rw [zero_comp, ← upperChainIso.hom.comm 1 0, partial_d10, comp_zero]
 
 private lemma upper_d01 : upper.d 0 1 = 0 :=
   U.extend_d_from_eq_zero ComplexShape.embeddingDownNat 0 1 0 rfl (by decide)
 
 private lemma upper_dneg : upper.d (-1) 0 = 0 := by
+  change (U.extend ComplexShape.embeddingDownNat).d (-1) 0 = 0
   rw [U.extend_d_eq ComplexShape.embeddingDownNat
     (show ComplexShape.embeddingDownNat.f 1 = -1 by rfl)
     (show ComplexShape.embeddingDownNat.f 0 = 0 by rfl), U_d10, zero_comp, comp_zero]
@@ -281,17 +282,20 @@ private lemma eShort_f : eShort.f = 0 :=
 private lemma eShort_g : eShort.g = 0 :=
   S.δ_eq_zero_of_isIso₁ f₁ u (by infer_instance) 0 1 rfl
 
-private abbrev Eclass : Z ⟶ E :=
-  rawClass eShort Hclass (by rw [eShort_g, comp_zero])
+private lemma Hclass_cycle : Hclass ≫ eShort.g = 0 :=
+  (congrArg (fun f : eShort.X₂ ⟶ eShort.X₃ => Hclass ≫ f) eShort_g).trans comp_zero
+
+private abbrev Eclass : Z ⟶ E := rawClass eShort Hclass Hclass_cycle
 
 private abbrev Ecoordinate : E ⟶ Z := coordinate eShort Hcoordinate eShort_f
 
-private lemma Eclass_coordinate : Eclass ≫ Ecoordinate = 𝟙 Z := by
-  rw [rawClass_coordinate, Hclass_coordinate]
+private lemma Eclass_coordinate : Eclass ≫ Ecoordinate = 𝟙 Z :=
+  (rawClass_coordinate eShort Hclass Hclass_cycle Hcoordinate eShort_f).trans
+    Hclass_coordinate
 
 private def doubleS : S ⟶ S where
   hom n := (2 : ℕ) • 𝟙 (S.H n)
-  comm n₀ n₁ h f g := by
+  comm n₀ n₁ h {i j k} f g := by
     change S.δ f g n₀ n₁ h ≫ ((2 : ℕ) • 𝟙 _) =
       ((2 : ℕ) • 𝟙 _) ≫ S.δ f g n₀ n₁ h
     simp only [comp_nsmul, nsmul_comp, Category.id_comp, Category.comp_id]
@@ -303,10 +307,13 @@ private lemma Hclass_double : Hclass ≫ (doubleS.hom 0).app interval = doubleZ 
   change Hclass ≫ ((2 : ℕ) • 𝟙 _) = ((2 : ℕ) • 𝟙 Z) ≫ Hclass
   simp only [comp_nsmul, nsmul_comp, Category.comp_id, Category.id_comp]
 
-private lemma Eclass_double : Eclass ≫ doubleE = doubleZ ≫ Eclass := by
-  exact (rawClass_map (doubleS.shortComplexMap f₁ u f₃ (-1) 0 1 rfl rfl)
-    Hclass (by rw [eShort_g, comp_zero]) (doubleZ ≫ Hclass)
-    (by rw [Category.assoc, eShort_g, comp_zero]) Hclass_double).trans
+private lemma double_Hclass_cycle : (doubleZ ≫ Hclass) ≫ eShort.g = 0 :=
+  (Category.assoc doubleZ Hclass eShort.g).trans
+    ((congrArg (fun f : Z ⟶ eShort.X₃ => doubleZ ≫ f) Hclass_cycle).trans comp_zero)
+
+private lemma Eclass_double : Eclass ≫ doubleE = doubleZ ≫ Eclass :=
+  (rawClass_map (doubleS.shortComplexMap f₁ u f₃ (-1) 0 1 rfl rfl)
+    Hclass Hclass_cycle (doubleZ ≫ Hclass) double_Hclass_cycle Hclass_double).trans
       (rawClass_precomp _ _ _ _)
 
 example : Ecoordinate.hom (Eclass.hom (1 : ℤ)) = 1 := by
@@ -385,17 +392,31 @@ private abbrev core := CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingH
 local instance : S.HasSpectralSequence core := by infer_instance
 private abbrev pages := S.spectralSequence core
 
-private def firstPageClass : (pages.page 1).X (0, 0) := by
-  change E
-  exact Eclass.hom (1 : ℤ)
+private def firstPageCoordinate : (pages.page 1).X (0, 0) ≅ E :=
+  S.spectralSequencePageXIso core 1 (by decide) (0, 0)
+    ((-1 : ℤ) : EInt) ((-1 : ℤ) : EInt) ((0 : ℤ) : EInt) ((0 : ℤ) : EInt)
+    (by rfl) (by rfl) (by rfl) (by rfl) (-1) 0 1 rfl rfl rfl
+
+private def firstPageClass : (pages.page 1).X (0, 0) :=
+  firstPageCoordinate.inv.hom (Eclass.hom (1 : ℤ))
+
+private lemma firstPageRecover : firstPageCoordinate.hom.hom firstPageClass =
+    Eclass.hom (1 : ℤ) := by
+  have h := congrArg (fun f : E ⟶ E => f.hom (Eclass.hom (1 : ℤ)))
+    firstPageCoordinate.inv_hom_id
+  change firstPageCoordinate.hom.hom firstPageClass = Eclass.hom (1 : ℤ) at h
+  exact h
 
 example : firstPageClass ≠ 0 := by
-  change Eclass.hom (1 : ℤ) ≠ 0
   intro hz
-  have h := congrArg (fun f : Z ⟶ Z => f.hom (1 : ℤ)) Eclass_coordinate
-  change Ecoordinate.hom (Eclass.hom (1 : ℤ)) = 1 at h
+  have h := firstPageRecover
   rw [hz, map_zero] at h
-  exact zero_ne_one h
+  have hc := congrArg (fun x : E => Ecoordinate.hom x) h
+  have hu := congrArg (fun f : Z ⟶ Z => f.hom (1 : ℤ)) Eclass_coordinate
+  change Ecoordinate.hom (Eclass.hom (1 : ℤ)) = 1 at hu
+  have hc0 : (0 : ℤ) = Ecoordinate.hom (Eclass.hom (1 : ℤ)) := by
+    simpa only [map_zero] using hc
+  exact zero_ne_one (hc0.trans hu)
 
 example : ((pages.page 1).d (0, 0) (0, 0)).hom firstPageClass = 0 := by
   rw [K.partialTotalSpectralSequenceFirstPage_d_zero]
@@ -411,10 +432,14 @@ example :
     ((K.partialTotalSpectralSequenceFirstPageRowIso 0 0).hom.hom firstPageClass) =
       firstPageClass at h
   rw [hz, map_zero] at h
-  have hc := congrArg Ecoordinate.hom h
-  change (0 : ℤ) = Ecoordinate.hom (Eclass.hom (1 : ℤ)) at hc
+  have hp := congrArg (fun x : (pages.page 1).X (0, 0) => firstPageCoordinate.hom.hom x) h
+  have hp0 : (0 : E) = firstPageCoordinate.hom.hom firstPageClass := by
+    simpa only [map_zero] using hp
+  have he : (0 : E) = Eclass.hom (1 : ℤ) := hp0.trans firstPageRecover
   have hu := congrArg (fun f : Z ⟶ Z => f.hom (1 : ℤ)) Eclass_coordinate
   change Ecoordinate.hom (Eclass.hom (1 : ℤ)) = 1 at hu
+  have hc : (0 : ℤ) = Ecoordinate.hom (Eclass.hom (1 : ℤ)) := by
+    simpa only [map_zero] using congrArg (fun x : E => Ecoordinate.hom x) he
   exact zero_ne_one (hc.trans hu)
 
 end PartialTotalFirstPageValueTests
