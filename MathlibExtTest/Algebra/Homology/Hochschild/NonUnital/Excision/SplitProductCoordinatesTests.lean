@@ -73,7 +73,7 @@ private def splitting : I.KSplit where
   section_spec := by
     apply LinearMap.ext
     intro q
-    refine Submodule.Quotient.induction_on q ?_
+    refine Submodule.Quotient.induction_on I.toSubmodule q ?_
     intro a
     change (Submodule.Quotient.mk ((0, a.2) : A) : I.Quotient) = Submodule.Quotient.mk a
     apply (Submodule.Quotient.eq I.toSubmodule).2
