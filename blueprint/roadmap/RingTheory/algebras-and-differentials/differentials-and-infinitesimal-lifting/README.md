@@ -1,4 +1,4 @@
-# Kähler differentials and infinitesimal lifting
+# Kahler differentials and infinitesimal lifting
 
 The module of Kähler differentials $\Omega_{S/R}$ of an algebra, smooth algebras, the Jacobian criterion over a field and the local
 structure of smooth and étale algebras. Further results on differentials of particular algebras

@@ -33,6 +33,6 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Sources
 
-- The Stacks Project, Section 15.123 (A regular local ring is a UFD), Lemmas 15.123.1 and
+- The Stacks Project, version a04446e (28 July 2026), Section 15.123 (A regular local ring is a UFD), Lemmas 15.123.1 and
   15.123.2, <https://stacks.math.columbia.edu/tag/0FJH>.
-- The Stacks Project, Section 10.120 (Factorization), Lemma 10.120.6, <https://stacks.math.columbia.edu/tag/034O>.
+- The Stacks Project, version a04446e (28 July 2026), Section 10.120 (Factorization), Lemma 10.120.6, <https://stacks.math.columbia.edu/tag/034O>.

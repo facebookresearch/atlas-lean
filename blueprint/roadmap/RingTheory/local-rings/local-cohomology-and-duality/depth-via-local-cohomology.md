@@ -24,4 +24,4 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Sources
 
-- The Stacks Project, Section 47.11 (Depth), Lemma 47.11.1, <https://stacks.math.columbia.edu/tag/0AVY>.
+- The Stacks Project, version a04446e (28 July 2026), Section 47.11 (Depth), Lemma 47.11.1, <https://stacks.math.columbia.edu/tag/0AVY>.

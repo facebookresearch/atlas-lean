@@ -23,7 +23,14 @@ A good expansion of this node links, under Depends on, each notion its statement
 - [Local cohomology of a module](local-cohomology.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 - [Krull dimension of a commutative semiring](../krull-dimension/krull-dimension.md)
+- [Dualizing complex of a Noetherian ring](dualizing-complex.md)
+
+## Proof depends on
+
+- [Local duality theorem](matlis-and-local-duality.md)
+- [Matlis duality](matlis-duality.md)
 
 ## Sources
 
-- The Stacks Project, Section 47.19 (Dualizing modules), <https://stacks.math.columbia.edu/tag/0DW3>.
+- The Stacks Project, version a04446e (28 July 2026), Section 47.19 (Dualizing modules), <https://stacks.math.columbia.edu/tag/0DW3>.
+- J. Jeffries, *Math 615: Local Cohomology*, lecture notes, University of Michigan, Winter 2018, Chapter 4, Definition 4.23, <https://jack-jeffries.github.io/UM/LCnotes.pdf>.

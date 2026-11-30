@@ -30,6 +30,6 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Sources
 
-- The Stacks Project, Section 15.31 (Koszul regular sequences), Definition 15.31.1 and
+- The Stacks Project, version a04446e (28 July 2026), Section 15.31 (Koszul regular sequences), Definition 15.31.1 and
   Lemmas 15.31.2 and 15.31.7, <https://stacks.math.columbia.edu/tag/062D>.
-- The Stacks Project, Section 15.29 (The Koszul complex), Definition 15.29.2, <https://stacks.math.columbia.edu/tag/0621>.
+- The Stacks Project, version a04446e (28 July 2026), Section 15.29 (The Koszul complex), Definition 15.29.2, <https://stacks.math.columbia.edu/tag/0621>.

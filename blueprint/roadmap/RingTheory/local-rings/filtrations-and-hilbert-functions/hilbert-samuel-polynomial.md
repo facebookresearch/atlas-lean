@@ -29,5 +29,5 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Sources
 
-- The Stacks Project, Section 10.59 (Noetherian local rings), Proposition 10.59.5,
+- The Stacks Project, version a04446e (28 July 2026), Section 10.59 (Noetherian local rings), Proposition 10.59.5,
   Lemma 10.59.7 and Definition 10.59.8, <https://stacks.math.columbia.edu/tag/00K4>.

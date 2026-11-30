@@ -9,9 +9,10 @@ $$
 \in \{0, 1, \ldots, \infty\}.
 $$
 
-For $R$ Noetherian and $M$ nonzero and finitely generated it is the length of a maximal
-$M$-regular sequence in $\mathfrak m$, which is how the cited source defines it.
+For $R$ Noetherian and $M$ nonzero and finitely generated it is the supremum of the lengths of
+$M$-regular sequences in $\mathfrak m$ ([`IsLocalRing.depth_eq_sSup_length_isRegular`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Depth/Basic.lean#L367 "IsLocalRing.depth_eq_sSup_length_isRegular")), which is how
+the cited source defines it.
 
 ## Sources
 
-- The Stacks Project, Section 10.72 (Depth), Definition 10.72.1, <https://stacks.math.columbia.edu/tag/00LE>.
+- The Stacks Project, version a04446e (28 July 2026), Section 10.72 (Depth), Definition 10.72.1, <https://stacks.math.columbia.edu/tag/00LI>.

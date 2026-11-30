@@ -28,4 +28,5 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Sources
 
-- The Stacks Project, Section 10.59 (Noetherian local rings), Definition 10.59.1, <https://stacks.math.columbia.edu/tag/00K4>.
+- The Stacks Project, version a04446e (28 July 2026), Section 10.59 (Noetherian local rings), Definition 10.59.1 and the text after it,
+  <https://stacks.math.columbia.edu/tag/00K4>.

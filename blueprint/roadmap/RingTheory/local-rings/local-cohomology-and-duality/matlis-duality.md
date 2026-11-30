@@ -6,8 +6,7 @@ an anti-equivalence between the category of $R$-modules satisfying the descendin
 and the category of $R$-modules satisfying the ascending chain condition (the finitely generated
 modules), and $D \circ D$ is isomorphic to the identity on both.
 
-In particular $D(R) = E$ and $D(E) = R$. Over a Noetherian local ring that is not complete the same
-functor exchanges the two categories after replacing $R$ by $\widehat R$.
+In particular $D(R) = E$ and $D(E) = R$.
 
 ## Expansion
 
@@ -25,5 +24,5 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Sources
 
-- The Stacks Project, Section 47.7 (Injective hull of the residue field), Lemma 47.7.7 and
+- The Stacks Project, version a04446e (28 July 2026), Section 47.7 (Injective hull of the residue field), Lemma 47.7.7 and
   Proposition 47.7.8, <https://stacks.math.columbia.edu/tag/08Z1>.

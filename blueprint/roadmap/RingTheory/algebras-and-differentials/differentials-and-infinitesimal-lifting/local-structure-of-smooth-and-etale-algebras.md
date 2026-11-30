@@ -21,9 +21,13 @@ of rank $n - c$ (Lemma 10.137.6); that smooth algebras are locally standard smoo
 ([`Algebra.Etale`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Etale/Basic.lean#L202 "Algebra.Etale")), and uses the
 [Jacobian criterion](jacobian-criterion-over-a-field.md) only over a field.
 
+## Depends on
+
+- [Smooth algebra](smooth-algebra.md)
+
 ## Sources
 
-- The Stacks Project, Section 10.137 (Smooth ring maps), Definition 10.137.5 and Lemma 10.137.9,
+- The Stacks Project, version a04446e (28 July 2026), Section 10.137 (Smooth ring maps), Definition 10.137.5 and Lemma 10.137.9,
   <https://stacks.math.columbia.edu/tag/00T1>.
-- The Stacks Project, Section 10.144 (Local structure of étale ring maps), Definition 10.144.1,
+- The Stacks Project, version a04446e (28 July 2026), Section 10.144 (Local structure of étale ring maps), Definition 10.144.1,
   Lemma 10.144.2 and Proposition 10.144.4, <https://stacks.math.columbia.edu/tag/0G1A>.

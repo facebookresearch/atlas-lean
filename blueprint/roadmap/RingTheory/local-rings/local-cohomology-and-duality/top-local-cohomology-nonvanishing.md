@@ -36,4 +36,4 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Sources
 
-- The Stacks Project, Section 51.4 (Cohomological dimension), Lemma 51.4.9, <https://stacks.math.columbia.edu/tag/0DX6>.
+- The Stacks Project, version a04446e (28 July 2026), Section 51.4 (Cohomological dimension), Lemma 51.4.9, <https://stacks.math.columbia.edu/tag/0DX6>.

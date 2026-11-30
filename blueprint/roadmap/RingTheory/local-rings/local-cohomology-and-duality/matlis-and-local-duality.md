@@ -10,7 +10,8 @@ $$
 $$
 
 where ${}^\wedge$ is $\mathfrak m$-adic completion and $H^i_{\mathfrak m}$ is
-[local cohomology](local-cohomology.md). The cited source proves more generally that
+[local cohomology](local-cohomology.md). This is the special case $K = M[0]$ of Stacks
+Lemma 47.18.4, which states it for every $K$ in $D_{Coh}(A)$; Stacks Theorem 47.18.3 proves
 $R\operatorname{Hom}_A(K, \omega_A^\bullet)^\wedge \cong R\operatorname{Hom}_A(R\Gamma_{\mathfrak m}(K), E[0])$ for
 every object $K$ of the derived category, with ${}^\wedge$ derived completion.
 
@@ -31,5 +32,5 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Sources
 
-- The Stacks Project, Section 47.18 (The local duality theorem), Theorem 47.18.3 and
+- The Stacks Project, version a04446e (28 July 2026), Section 47.18 (The local duality theorem), Theorem 47.18.3 and
   Lemma 47.18.4, <https://stacks.math.columbia.edu/tag/0A81>.

@@ -30,7 +30,8 @@ A good expansion of this node links, under Proof depends on, the results its pro
 
 ## Sources
 
-- The Stacks Project, Section 47.21 (Gorenstein rings), Lemmas 47.21.3, 47.21.7 and 47.21.9,
+- J. Jeffries, *Math 615: Local Cohomology*, lecture notes, University of Michigan, Winter 2018, Section 4.3 (Worksheet on Gorenstein rings), exercise 2, <https://jack-jeffries.github.io/UM/LCnotes.pdf>.
+- For the proof: the Stacks Project, version a04446e (28 July 2026), Section 47.21 (Gorenstein rings), Lemmas 47.21.3, 47.21.7 and 47.21.9,
   <https://stacks.math.columbia.edu/tag/0DW6>.
-- The Stacks Project, Section 23.8 (Local complete intersection rings), Definition 23.8.5,
+- The Stacks Project, version a04446e (28 July 2026), Section 23.8 (Local complete intersection rings), Definition 23.8.5,
   <https://stacks.math.columbia.edu/tag/09PY>.

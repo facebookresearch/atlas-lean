@@ -9,10 +9,9 @@ nonzero, and a remainder $r$ such that
 2. the leading monomial of each $b_i g_i$ is $\preceq$ that of $f$;
 3. no monomial occurring in $r$ is divisible by the leading monomial of any $b_i$.
 
-Over a field the hypothesis on leading coefficients only excludes $b_i = 0$. Division by a
-[Gröbner basis](is-groebner-basis.md) then decides
+Division by a [Gröbner basis](is-groebner-basis.md) then decides
 [ideal membership](mem-iff-remainder-eq-zero.md).
 
 ## Sources
 
-- B. Hassett, *Math 465 Lecture Notes*, Brown University, 2002, Lecture 3, Algorithms 3.1 and 3.7 (https://www.math.brown.edu/bhassett/teaching/465spring02/).
+- Background: B. Hassett, *Math 465 Lecture Notes*, Brown University, 2002, Lecture 3, Algorithms 3.1 and 3.7 and Proposition 3.8 (https://www.math.brown.edu/bhassett/teaching/465spring02/), which divide by leading terms over a field.

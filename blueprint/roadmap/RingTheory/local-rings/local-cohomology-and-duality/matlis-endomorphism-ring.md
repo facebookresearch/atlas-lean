@@ -21,5 +21,5 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Sources
 
-- The Stacks Project, Section 47.7 (Injective hull of the residue field), Lemmas 47.7.3 and
+- The Stacks Project, version a04446e (28 July 2026), Section 47.7 (Injective hull of the residue field), Lemmas 47.7.3 and
   47.7.5, <https://stacks.math.columbia.edu/tag/08Z1>.

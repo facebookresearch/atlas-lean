@@ -41,4 +41,5 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Sources
 
-- The Stacks Project, Section 10.60 (Dimension), Proposition 10.60.9, <https://stacks.math.columbia.edu/tag/00KD>.
+- The Stacks Project, version a04446e (28 July 2026), Section 10.60 (Dimension), Proposition 10.60.9, its proof and the inequality
+  after it, <https://stacks.math.columbia.edu/tag/00KD>.
