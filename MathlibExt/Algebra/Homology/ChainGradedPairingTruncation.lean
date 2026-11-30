@@ -10,6 +10,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.ChainGradedPairing
+public import MathlibExt.CategoryTheory.DGSource.CochainTensorSummands
+public import MathlibExt.CategoryTheory.DGSource.CochainBifunctor
 public import MathlibExt.Algebra.Homology.TensorHomFunctoriality
 public import Mathlib.Algebra.Homology.Embedding.TruncLE
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
@@ -123,9 +125,9 @@ theorem truncationPairing_naturality (h : tensorHom f₁ f₂ ≫ Q = P ≫ f₃
       truncationPairing e P ≫ f₃ := by
   calc
     _ = tensorHom (K₁.ιTruncLE e) (K₂.ιTruncLE e) ≫ (tensorHom f₁ f₂ ≫ Q) := by
-      rw [truncationPairing, ← Category.assoc, tensorHom_comp_tensorHom,
+      rw [truncationPairing, ← Category.assoc, ← HomologicalComplex.mapBifunctorMap_comp,
         ιTruncLE_naturality, ιTruncLE_naturality,
-        ← tensorHom_comp_tensorHom, Category.assoc]
+        HomologicalComplex.mapBifunctorMap_comp, Category.assoc]
     _ = tensorHom (K₁.ιTruncLE e) (K₂.ιTruncLE e) ≫ (P ≫ f₃) := by rw [h]
     _ = _ := by simp only [truncationPairing, Category.assoc]
 
@@ -170,7 +172,7 @@ e P P (𝟙 K₁) (𝟙 K₂) (𝟙 K₃), with the identity compatibility equat
 @[simp]
 theorem truncationQuotientMap_id :
     truncationQuotientMap e P P (𝟙 K₁) (𝟙 K₂) (𝟙 K₃)
-      (by simp only [tensorHom_id_id, Category.id_comp, Category.comp_id]) =
+      (by simp only [HomologicalComplex.mapBifunctorMap_id, Category.id_comp, Category.comp_id]) =
         𝟙 (truncationQuotient e P) := by
   apply (cancel_epi (cokernel.π (truncationPairing e P))).1
   change truncationProjection e P ≫ _ = truncationProjection e P ≫ _
@@ -198,8 +200,10 @@ theorem truncationQuotientMap_comp
     truncationQuotientMap e P Q f₁ f₂ f₃ hf ≫
         truncationQuotientMap e Q S g₁ g₂ g₃ hg =
       truncationQuotientMap e P S (f₁ ≫ g₁) (f₂ ≫ g₂) (f₃ ≫ g₃)
-        (by rw [← tensorHom_comp_tensorHom, Category.assoc, hg,
-          ← Category.assoc, hf, Category.assoc]) := by
+        (by
+          unfold HomologicalComplex.tensorHom at hf hg ⊢
+          rw [HomologicalComplex.mapBifunctorMap_comp, Category.assoc, hg,
+            ← Category.assoc, hf, Category.assoc]) := by
   apply (cancel_epi (cokernel.π (truncationPairing e P))).1
   change truncationProjection e P ≫ _ = truncationProjection e P ≫ _
   rw [← Category.assoc, truncationProjection_map, Category.assoc,
