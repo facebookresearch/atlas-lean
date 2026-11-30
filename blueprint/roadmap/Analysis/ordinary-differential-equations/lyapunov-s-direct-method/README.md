@@ -7,3 +7,5 @@ Stability, asymptotic stability and instability of equilibria of ordinary differ
 - [LaSalle's invariance principle](lasalle-s-invariance-principle/README.md)
 - [Lyapunov's direct method: decay bounds for trajectories in a set](lyapunov-s-direct-method-decay-bounds-for-trajec/README.md)
 - [The trapping triangle of the logistic traveling-wave ODE](the-trapping-triangle-of-the-logistic-traveling/README.md)
+- [Lyapunov sublevel sets and global existence](lyapunov-sublevel-sets-and-global-existence/README.md)
+- [Invariant regions of autonomous systems](invariant-regions-of-autonomous-systems/README.md)

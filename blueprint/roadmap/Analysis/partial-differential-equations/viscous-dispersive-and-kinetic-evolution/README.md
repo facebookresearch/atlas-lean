@@ -1,6 +1,7 @@
 # Viscous, dispersive and kinetic evolution
 
 - [Defocusing Schrödinger blowup](defocusing-schrodinger-blowup/README.md)
+- [Turing complete fluid flows](turing-complete-fluid-flows/README.md)
 - [Forced Navier–Stokes breakdown on Euclidean three-space](forced-navier-stokes-breakdown-on-euclidean-space.md)
 - [Forced Navier–Stokes breakdown on the flat three-torus](forced-navier-stokes-breakdown-on-the-three-torus.md)
 - [Smooth forced Navier–Stokes solution classes](forced-navier-stokes-solution-classes.md)
@@ -14,3 +15,4 @@
 - [Inverse Cole–Hopf on open intervals](inverse-cole-hopf-on-open-intervals/README.md)
 - [Normalized inverse classical Cole–Hopf transformation](normalized-inverse-classical-cole-hopf-transform/README.md)
 - [Recovering Burgers initial data by heat evolution](recovering-burgers-initial-data-by-heat-evolutio/README.md)
+- [Viscous Burgers equation and the Cole–Hopf transform](viscous-burgers-equation-and-the-cole-hopf-trans/README.md)

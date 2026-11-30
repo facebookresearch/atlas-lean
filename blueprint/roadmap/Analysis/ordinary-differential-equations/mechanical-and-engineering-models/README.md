@@ -9,3 +9,4 @@
 - [A smooth wave mode and its conserved energy](a-smooth-wave-mode-and-its-conserved-energy/README.md)
 - [Continuum balances](continuum-balances/README.md)
 - [PWM primitive bound](pwm-primitive-bound/README.md)
+- [Averaging of pulse-width modulated systems](averaging-of-pulse-width-modulated-systems/README.md)

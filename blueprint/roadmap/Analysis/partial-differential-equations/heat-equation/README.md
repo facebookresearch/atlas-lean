@@ -30,6 +30,9 @@ subsolutions, uniqueness on bounded domains, and the one-dimensional Cauchy prob
 - [Joint continuity of the heat evolution at initial time](joint-continuity-of-the-heat-evolution-at-initia/README.md)
 - [Joint positive-time smoothness of heat evolution](joint-positive-time-smoothness-of-heat-evolution/README.md)
 - [One-dimensional heat-kernel derivatives and domination](one-dimensional-heat-kernel-derivatives-and-domi/README.md)
+- [Uniqueness of the Gaussian heat solution in the exponential-growth class](eq-heat-solution-of-exp-growth.md)
+- [The Gaussian heat solution has exponential growth on every strip](heat-solution-has-exp-growth-on-strip.md)
+- [Fick diffusion](fick-diffusion/README.md)
 
 ## Related topics
 

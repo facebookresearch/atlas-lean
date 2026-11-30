@@ -5,3 +5,4 @@
 - [Solutions of locally Lipschitz ODEs that leave every compact set](ode-maximal-solution-exit-compact.md)
 - [Exponential growth path](exponential-growth-path/README.md)
 - [Traveling profiles solve constant-speed advection](traveling-profiles-solve-constant-speed-advectio/README.md)
+- [Undecidable problems for polynomial and algebraic ODEs](undecidable-problems-for-polynomial-odes/README.md)
