@@ -29,9 +29,14 @@ H. Prodinger in 1997) approximates his sums by
   `C(j + r, r) α ^ j` and is eventually dominated by `C(j + r, r) β ^ j` for any `β` with
   `α < β < 1`; the limit series is summed by `tsum_choose_mul_geometric_of_norm_lt_one`.
 
-Combined with Knuth's exact formulas (`insertionCost_eq` and `successfulSearchCost_eq`, recorded in
-`WantedExt.ComputerScience.LinearProbingAnalysisWanted`), this gives the fixed-load-factor limits
-`(1 + 1 / (1 - α) ^ 2) / 2` and `(1 + 1 / (1 - α)) / 2` of the mean costs.
+Combined with Knuth's exact formulas (`insertionCost_eq` in
+`CSLibExt.Algorithms.Lean.DataStructures.LinearProbingInsertionCost` and
+`successfulSearchCost_eq` in
+`CSLibExt.Algorithms.Lean.DataStructures.LinearProbingSuccessfulSearchCost`), this gives the
+fixed-load-factor limits `(1 + 1 / (1 - α) ^ 2) / 2` and `(1 + 1 / (1 - α)) / 2` of the mean
+costs. These are `tendsto_insertionCost` in
+`CSLibExt.ComputerScience.LinearProbingAnalysisTendstoInsertionCost` and
+`tendsto_successfulSearchCost` in `CSLibExt.ComputerScience.LinearProbingAnalysis`.
 -/
 
 @[expose] public section
