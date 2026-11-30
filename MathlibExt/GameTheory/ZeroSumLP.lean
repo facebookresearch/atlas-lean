@@ -15,7 +15,6 @@ public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.Logic.Equiv.Fin.Basic
 import MathlibExt.Analysis.Convex.LinearProgrammingCertificate
 import MathlibExt.Analysis.Convex.LinearProgrammingDuality
-import MathlibExt.Analysis.Convex.LinearProgrammingWeakDuality
 
 /-!
 # The value of a zero-sum matrix game as a linear program
@@ -44,14 +43,17 @@ column player's program: a dual-feasible `y = (q, α, β) ≥ 0` has `q` in the 
 `A *ᵥ q ≤ α - β`, and its objective `b ⬝ᵥ y` is `u = α - β`. Neither encoding shifts the payoffs
 or assumes that the value has a sign. The split is not injective (adding the same amount to `r`
 and `s` changes nothing), so the results below relate feasible points and objectives, not
-vectors and strategies one to one.
+vectors and strategies one to one. When `0 < m` the feasible set itself is unbounded, since
+`r` and `s` can grow together; this ray observation is not a conclusion of
+`rowLP_objective_bddAbove`, which bounds only the objective.
 
 ## Main results
 
 * `exists_isRowLPOptimal_isColLPOptimal`: both programs have optimal solutions, and both optima
   equal the value of the game.
-* `IsRowLPOptimal.exists_isMaximinStrategy`: every optimal solution of the row program is a
-  maximin strategy; `IsColLPOptimal.exists_isMinimaxStrategy` is the column analogue.
+* `IsRowLPOptimal.exists_isMaximinStrategy`: the weight block of every optimal point of the
+  row program is a maximin strategy; `IsColLPOptimal.exists_isMinimaxStrategy` is the column
+  analogue.
 * `matrixGameValue_rockPaperScissors` and `rockPaperScissors_uniform_optimal`:
   rock-paper-scissors has value zero, and the uniform strategy is optimal for both players.
 
@@ -63,6 +65,11 @@ vectors and strategies one to one.
 * T. Roughgarden, *CS261: A Second Course in Algorithms, Lecture #10: The Minimax Theorem and
   Algorithms for Linear Programming*, Stanford University (February 4, 2016), §1.4 (the row and
   column players' linear programs).
+* D. Gale, H. W. Kuhn and A. W. Tucker, *Linear programming and the theory of games*,
+  Chapter 19 (starting p. 317), and G. B. Dantzig, *A proof of the equivalence of the
+  programming problem and the game problem*, Chapter 20 (starting p. 330), both in
+  T. C. Koopmans (ed.), *Activity Analysis of Production and Allocation*, Cowles Commission
+  Monograph 13 (1951).
 -/
 
 @[expose] public section
@@ -75,20 +82,21 @@ open MathlibExt.GameTheory.ZeroSumOptimal
 variable {m n : ℕ}
 
 /-- The value of the zero-sum matrix game `A`: the row player's maximin value
-`⨆ p, ⨅ q, p.weights ⬝ᵥ (A *ᵥ q.weights)`, which is the left-hand side of
-`matrixGame_minimax`. When `m = 0` or `n = 0` there is no strategy on one side and the
-value is the junk value `0` of an empty supremum or infimum. -/
+`⨆ p, ⨅ q, p.weights ⬝ᵥ (A *ᵥ q.weights)`. Separate facts: this is the left-hand side of
+`matrixGame_minimax`, and when `m = 0` or `n = 0` the value is the junk value `0` of an empty
+supremum or infimum. -/
 noncomputable def matrixGameValue (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
   ⨆ p : StdSimplex ℝ (Fin m), ⨅ q : StdSimplex ℝ (Fin n), p.weights ⬝ᵥ (A *ᵥ q.weights)
 
-/-- The vector `(0, …, 0, 1, -1)` of length `k + 2`. It is the objective `c` of the row player's
-linear program (with `k = m`) and its right-hand side `b` (with `k = n`); its dot product with
-a split vector `(w, r, s)` is `r - s`. -/
+/-- The vector `(0, …, 0, 1, -1)` of length `k + 2`. Separate facts: it is the objective `c`
+of the row player's linear program (with `k = m`) and its right-hand side `b` (with `k = n`),
+and its dot product with a vector `(w, r, s)` is `r - s` (`splitObjective_dotProduct`). -/
 noncomputable def splitObjective (k : ℕ) : Fin (k + 2) → ℝ :=
   Fin.append (0 : Fin k → ℝ) ![1, -1]
 
 /-- The split vector `(w, t⁺, t⁻)` of a weight vector `w` and a real `t` of any sign, where
-`t⁺ = max t 0` and `t⁻ = max (-t) 0`, so that `t = t⁺ - t⁻`. -/
+`t⁺ = max t 0` and `t⁻ = max (-t) 0`. Separate fact: `t = t⁺ - t⁻`, so the split vector has
+objective `t` (`splitObjective_dotProduct_splitLift`). -/
 noncomputable def splitLift {k : ℕ} (w : Fin k → ℝ) (t : ℝ) : Fin (k + 2) → ℝ :=
   Fin.append w ![max t 0, max (-t) 0]
 
@@ -130,27 +138,10 @@ def IsColLPOptimal (A : Matrix (Fin m) (Fin n) ℝ) (y : Fin (n + 2) → ℝ) : 
       (∀ i, splitObjective m i ≤ ((rowLPMatrix A)ᵀ.mulVec y') i) →
         splitObjective n ⬝ᵥ y ≤ splitObjective n ⬝ᵥ y'
 
-private theorem max_sub_max_neg (t : ℝ) : max t 0 - max (-t) 0 = t := by
-  rcases le_total t 0 with h | h
-  · rw [max_eq_right h, max_eq_left (neg_nonneg.mpr h)]
-    ring
-  · rw [max_eq_left h, max_eq_right (neg_nonpos.mpr h)]
-    ring
-
 private theorem forall_fin_add_two {k : ℕ} {P : Fin (k + 2) → Prop}
     (hcast : ∀ j : Fin k, P (Fin.castAdd 2 j))
-    (h0 : P (Fin.natAdd k 0)) (h1 : P (Fin.natAdd k 1)) : ∀ j, P j := by
-  have hcases : ∀ s : Fin k ⊕ Fin 2, P (finSumFinEquiv s) := by
-    rintro (j | r)
-    · rw [finSumFinEquiv_apply_left]
-      exact hcast j
-    · rw [finSumFinEquiv_apply_right]
-      have h2 : ∀ r : Fin 2, P (Fin.natAdd k r) :=
-        Fin.forall_fin_two.mpr ⟨h0, h1⟩
-      exact h2 r
-  intro j
-  have h := hcases (finSumFinEquiv.symm j)
-  rwa [Equiv.apply_symm_apply] at h
+    (h0 : P (Fin.natAdd k 0)) (h1 : P (Fin.natAdd k 1)) : ∀ j, P j :=
+  (Fin.forall_fin_add P).2 ⟨hcast, Fin.forall_fin_two.2 ⟨h0, h1⟩⟩
 
 private theorem splitObjective_castAdd {k : ℕ} (i : Fin k) :
     splitObjective k (Fin.castAdd 2 i) = 0 := by
@@ -295,27 +286,19 @@ private theorem rowLPMatrix_transpose_mulVec_natAdd_one (A : Matrix (Fin m) (Fin
 private theorem stdSimplex_of_weights {k : ℕ} (w : Fin k → ℝ)
     (hnonneg : ∀ i, 0 ≤ w i) (hsum : ∑ i, w i = 1) :
     ∃ p : StdSimplex ℝ (Fin k), ∀ i, p.weights i = w i := by
-  have hnonneg' : 0 ≤ Finsupp.equivFunOnFinite.symm w := by
-    intro m
-    simpa using hnonneg m
-  have htotal' : (Finsupp.equivFunOnFinite.symm w).sum (fun _ r => r) = 1 := by
-    simpa [Finsupp.sum_fintype] using hsum
-  refine ⟨StdSimplex.mk (Finsupp.equivFunOnFinite.symm w) hnonneg' htotal', ?_⟩
-  intro i
-  simp
+  have hmem : ⇑(Finsupp.equivFunOnFinite.symm w) ∈
+      Set.range (fun t : StdSimplex ℝ (Fin k) => ⇑t.weights) := by
+    rw [StdSimplex.range_toFun_comp_weights, Set.mem_inter_iff, Set.mem_iInter]
+    constructor
+    · intro i
+      simpa using hnonneg i
+    · simpa [Finsupp.sum_fintype] using hsum
+  obtain ⟨p, hp⟩ := hmem
+  refine ⟨p, fun i => ?_⟩
+  have hcongr := congrFun hp i
+  simpa using hcongr
 
-private theorem stdSimplex_nonempty_of_pos {k : ℕ} (hk : 0 < k) :
-    Nonempty (StdSimplex ℝ (Fin k)) :=
-  ⟨StdSimplex.single ⟨0, hk⟩⟩
-
-private theorem le_ciInf_of_forall {k : ℕ} {f : StdSimplex ℝ (Fin k) → ℝ} {c : ℝ}
-    (hk : 0 < k) (H : ∀ x, c ≤ f x) : c ≤ ⨅ x, f x :=
-  @le_ciInf _ _ _ (stdSimplex_nonempty_of_pos hk) _ _ H
-
-private theorem ciSup_le_of_forall {k : ℕ} {f : StdSimplex ℝ (Fin k) → ℝ} {c : ℝ}
-    (hk : 0 < k) (H : ∀ x, f x ≤ c) : ⨆ x, f x ≤ c :=
-  @ciSup_le _ _ _ (stdSimplex_nonempty_of_pos hk) _ _ H
-
+-- These bounds duplicate the private bounds of `ZeroSumOptimal`; share them when those go public.
 private theorem abs_payoff_term_le (A : Matrix (Fin m) (Fin n) ℝ)
     (p : StdSimplex ℝ (Fin m)) (q : StdSimplex ℝ (Fin n)) (i : Fin m) (j : Fin n) :
     |p.weights i * A i j * q.weights j| ≤ |A i j| := by
@@ -464,15 +447,12 @@ theorem splitObjective_dotProduct_splitLift {k : ℕ} (w : Fin k → ℝ) (t : �
   unfold splitLift
   rw [Fin.append_right, Fin.append_right]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-  rcases le_total t 0 with h | h
-  · rw [max_eq_right h, max_eq_left (neg_nonneg.mpr h)]
-    ring
-  · rw [max_eq_left h, max_eq_right (neg_nonpos.mpr h)]
-    ring
+  exact max_zero_sub_max_neg_zero_eq_self t
 
 /-- **Row program, from the game.** A row strategy `p` and a real `t` of any sign with
 `t ≤ ∑ i, p i * A i j` for every column `j` give the feasible point `(p, t⁺, t⁻)` of the row
-player's linear program, whose objective is `t` (`splitObjective_dotProduct_splitLift`). -/
+player's linear program. This lemma proves feasibility. The objective equality is proved
+separately by `splitObjective_dotProduct_splitLift`. -/
 theorem isRowLPFeasible_splitLift (A : Matrix (Fin m) (Fin n) ℝ) (p : StdSimplex ℝ (Fin m))
     {t : ℝ} (ht : ∀ j, t ≤ (p.weights ᵥ* A) j) :
     IsRowLPFeasible A (splitLift p.weights t) := by
@@ -489,7 +469,7 @@ theorem isRowLPFeasible_splitLift (A : Matrix (Fin m) (Fin n) ℝ) (p : StdSimpl
     · intro j
       rw [rowLPMatrix_mulVec_castAdd, splitObjective_castAdd]
       simp only [splitLift_natAdd_zero, splitLift_natAdd_one, splitLift_castAdd,
-        max_sub_max_neg]
+        max_zero_sub_max_neg_zero_eq_self]
       have hj := ht j
       rw [Matrix.vecMul_apply_eq_sum] at hj
       linarith
@@ -531,8 +511,9 @@ theorem IsRowLPFeasible.exists_stdSimplex {A : Matrix (Fin m) (Fin n) ℝ}
   linarith
 
 /-- **Column program, from the game.** A column strategy `q` and a real `u` of any sign with
-`∑ j, A i j * q j ≤ u` for every row `i` give the dual-feasible point `(q, u⁺, u⁻)`, whose
-objective is `u` (`splitObjective_dotProduct_splitLift`). -/
+`∑ j, A i j * q j ≤ u` for every row `i` give the dual-feasible point `(q, u⁺, u⁻)`. This
+lemma proves feasibility. The objective equality is proved separately by
+`splitObjective_dotProduct_splitLift`. -/
 theorem isColLPFeasible_splitLift (A : Matrix (Fin m) (Fin n) ℝ) (q : StdSimplex ℝ (Fin n))
     {u : ℝ} (hu : ∀ i, (A *ᵥ q.weights) i ≤ u) :
     IsColLPFeasible A (splitLift q.weights u) := by
@@ -549,7 +530,7 @@ theorem isColLPFeasible_splitLift (A : Matrix (Fin m) (Fin n) ℝ) (q : StdSimpl
     · intro i
       rw [rowLPMatrix_transpose_mulVec_castAdd, splitObjective_castAdd]
       simp only [splitLift_natAdd_zero, splitLift_natAdd_one, splitLift_castAdd,
-        max_sub_max_neg]
+        max_zero_sub_max_neg_zero_eq_self]
       have hi := hu i
       rw [Matrix.mulVec_apply_eq_sum] at hi
       linarith
@@ -603,8 +584,7 @@ theorem rowLP_feasible (hm : 0 < m) (A : Matrix (Fin m) (Fin n) ℝ) :
 
 /-- With at least one column, the objective of the row player's linear program is bounded above
 on its feasible set. This is the boundedness hypothesis of `strong_linear_programming_duality`
-for `rowLPMatrix A`; when also `0 < m`, the feasible set itself is unbounded, since `r`
-and `s` can grow together. -/
+for `rowLPMatrix A`. -/
 theorem rowLP_objective_bddAbove (hn : 0 < n) (A : Matrix (Fin m) (Fin n) ℝ) :
     ∃ M : ℝ, ∀ x : Fin (m + 2) → ℝ, (∀ i, 0 ≤ x i) →
       (∀ j, ((rowLPMatrix A).mulVec x) j ≤ splitObjective n j) →
@@ -640,13 +620,15 @@ theorem exists_isRowLPOptimal_isColLPOptimal (hm : 0 < m) (hn : 0 < n)
   obtain ⟨p, hp, hobj⟩ := IsRowLPFeasible.exists_stdSimplex ⟨hx, hAx⟩
   obtain ⟨q, hq, hobj'⟩ := IsColLPFeasible.exists_stdSimplex ⟨hy, hAty⟩
   have hinf : splitObjective m ⬝ᵥ x
-      ≤ ⨅ q : StdSimplex ℝ (Fin n), p.weights ⬝ᵥ (A *ᵥ q.weights) :=
-    le_ciInf_of_forall hn (fun q' => le_payoff_of_le_vecMul A p q' _ hobj)
+      ≤ ⨅ q : StdSimplex ℝ (Fin n), p.weights ⬝ᵥ (A *ᵥ q.weights) := by
+    have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+    exact le_ciInf (fun q' => le_payoff_of_le_vecMul A p q' _ hobj)
   have hval_le : splitObjective m ⬝ᵥ x ≤ matrixGameValue A :=
     le_ciSup_of_le (bddAbove_maximin_range A (StdSimplex.single ⟨0, hn⟩)) p hinf
   have hsup : (⨆ p : StdSimplex ℝ (Fin m), p.weights ⬝ᵥ (A *ᵥ q.weights))
-      ≤ splitObjective n ⬝ᵥ y :=
-    ciSup_le_of_forall hm (fun p' => payoff_le_of_mulVec_le A p' q _ hobj')
+      ≤ splitObjective n ⬝ᵥ y := by
+    have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
+    exact ciSup_le (fun p' => payoff_le_of_mulVec_le A p' q _ hobj')
   have hminimax : matrixGameValue A
       = ⨅ q' : StdSimplex ℝ (Fin n), ⨆ p : StdSimplex ℝ (Fin m),
         p.weights ⬝ᵥ (A *ᵥ q'.weights) :=
@@ -665,11 +647,49 @@ theorem exists_isRowLPOptimal_isColLPOptimal (hm : 0 < m) (hn : 0 < n)
     exact hval_le
   exact ⟨x, y, hxopt, hyopt, hxeq, hyeq⟩
 
+/-- Optimality in the row player's linear program implies `0 < m` and `0 < n`: a feasible
+point has a strategy in `StdSimplex ℝ (Fin m)`, and with `n = 0` every level would be
+feasible. -/
+theorem IsRowLPOptimal.pos {A : Matrix (Fin m) (Fin n) ℝ}
+    {x : Fin (m + 2) → ℝ} (hx : IsRowLPOptimal A x) : 0 < m ∧ 0 < n := by
+  obtain ⟨p, _, _⟩ := IsRowLPFeasible.exists_stdSimplex hx.1
+  have hm : 0 < m := Fin.pos_iff_nonempty.mpr (StdSimplex.nonempty p)
+  refine ⟨hm, ?_⟩
+  by_contra hn0
+  push Not at hn0
+  have hn_eq : n = 0 := Nat.le_zero.mp hn0
+  subst hn_eq
+  have hfeas := isRowLPFeasible_splitLift A p
+    (t := splitObjective m ⬝ᵥ x + 1) (fun j => Fin.elim0 j)
+  have hle := hx.2 _ hfeas.1 hfeas.2
+  rw [splitObjective_dotProduct_splitLift] at hle
+  linarith
+
+/-- Optimality in the column player's linear program implies `0 < m` and `0 < n`: a feasible
+point has a strategy in `StdSimplex ℝ (Fin n)`, and with `m = 0` every level would be
+feasible. -/
+theorem IsColLPOptimal.pos {A : Matrix (Fin m) (Fin n) ℝ}
+    {y : Fin (n + 2) → ℝ} (hy : IsColLPOptimal A y) : 0 < m ∧ 0 < n := by
+  obtain ⟨q, _, _⟩ := IsColLPFeasible.exists_stdSimplex hy.1
+  have hn : 0 < n := Fin.pos_iff_nonempty.mpr (StdSimplex.nonempty q)
+  refine ⟨?_, hn⟩
+  by_contra hm0
+  push Not at hm0
+  have hm_eq : m = 0 := Nat.le_zero.mp hm0
+  subst hm_eq
+  have hfeas := isColLPFeasible_splitLift A q
+    (u := splitObjective n ⬝ᵥ y - 1) (fun i => Fin.elim0 i)
+  have hle := hy.2 _ hfeas.1 hfeas.2
+  rw [splitObjective_dotProduct_splitLift] at hle
+  linarith
+
 /-- Every optimal solution of the row player's linear program has objective equal to the value of
-the game. -/
-theorem IsRowLPOptimal.objective_eq (hm : 0 < m) (hn : 0 < n) {A : Matrix (Fin m) (Fin n) ℝ}
+the game; the strategy is the optimal point's weight block (the whole augmented vector is
+not). -/
+theorem IsRowLPOptimal.objective_eq {A : Matrix (Fin m) (Fin n) ℝ}
     {x : Fin (m + 2) → ℝ} (hx : IsRowLPOptimal A x) :
     splitObjective m ⬝ᵥ x = matrixGameValue A := by
+  obtain ⟨hm, hn⟩ := hx.pos
   obtain ⟨x₀, y₀, hx₀, hy₀, hx₀eq, hy₀eq⟩ :=
     exists_isRowLPOptimal_isColLPOptimal hm hn A
   obtain ⟨hxfeas, hxopt⟩ := hx
@@ -682,10 +702,12 @@ theorem IsRowLPOptimal.objective_eq (hm : 0 < m) (hn : 0 < n) {A : Matrix (Fin m
   exact le_antisymm h2 h1
 
 /-- Every optimal solution of the column player's linear program has objective equal to the
-value of the game. -/
-theorem IsColLPOptimal.objective_eq (hm : 0 < m) (hn : 0 < n) {A : Matrix (Fin m) (Fin n) ℝ}
+value of the game; the strategy is the optimal point's weight block (the whole augmented
+vector is not). -/
+theorem IsColLPOptimal.objective_eq {A : Matrix (Fin m) (Fin n) ℝ}
     {y : Fin (n + 2) → ℝ} (hy : IsColLPOptimal A y) :
     splitObjective n ⬝ᵥ y = matrixGameValue A := by
+  obtain ⟨hm, hn⟩ := hy.pos
   obtain ⟨x₀, y₀, hx₀, hy₀, hx₀eq, hy₀eq⟩ :=
     exists_isRowLPOptimal_isColLPOptimal hm hn A
   obtain ⟨hyfeas, hyopt⟩ := hy
@@ -697,43 +719,47 @@ theorem IsColLPOptimal.objective_eq (hm : 0 < m) (hn : 0 < n) {A : Matrix (Fin m
   rw [hy₀eq] at h1 h2
   exact le_antisymm h1 h2
 
-/-- **Every optimal solution of the row player's linear program is a maximin strategy.** The
-weight block of an optimal point `x = (p, r, s)` is a row strategy `p` with
-`IsMaximinStrategy A p`. -/
-theorem IsRowLPOptimal.exists_isMaximinStrategy (hm : 0 < m) (hn : 0 < n)
+/-- **The weight block of every optimal point of the row player's linear program is a maximin
+strategy** (the whole augmented vector is not). The weight block of an optimal point
+`x = (p, r, s)` is a row strategy `p` with `IsMaximinStrategy A p`. -/
+theorem IsRowLPOptimal.exists_isMaximinStrategy
     {A : Matrix (Fin m) (Fin n) ℝ} {x : Fin (m + 2) → ℝ} (hx : IsRowLPOptimal A x) :
     ∃ p : StdSimplex ℝ (Fin m), (∀ i, p.weights i = x (Fin.castAdd 2 i)) ∧
       IsMaximinStrategy A p := by
+  obtain ⟨_, hn⟩ := hx.pos
   obtain ⟨p, hp, hobj⟩ := IsRowLPFeasible.exists_stdSimplex hx.1
   have hxeq : splitObjective m ⬝ᵥ x = matrixGameValue A :=
-    IsRowLPOptimal.objective_eq hm hn hx
+    IsRowLPOptimal.objective_eq hx
   have heq : (⨅ q : StdSimplex ℝ (Fin n), p.weights ⬝ᵥ (A *ᵥ q.weights))
       = matrixGameValue A := by
     apply le_antisymm
     · exact le_ciSup_of_le (bddAbove_maximin_range A (StdSimplex.single ⟨0, hn⟩)) p
         le_rfl
     · rw [← hxeq]
-      exact le_ciInf_of_forall hn (fun q' => le_payoff_of_le_vecMul A p q' _ hobj)
+      have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+      exact le_ciInf (fun q' => le_payoff_of_le_vecMul A p q' _ hobj)
   refine ⟨p, hp, ?_⟩
   exact heq
 
-/-- **Every optimal solution of the column player's linear program is a minimax strategy.** The
-weight block of an optimal point `y = (q, α, β)` is a column strategy `q` with
-`IsMinimaxStrategy A q`. -/
-theorem IsColLPOptimal.exists_isMinimaxStrategy (hm : 0 < m) (hn : 0 < n)
+/-- **The weight block of every optimal point of the column player's linear program is a minimax
+strategy** (the whole augmented vector is not). The weight block of an optimal point
+`y = (q, α, β)` is a column strategy `q` with `IsMinimaxStrategy A q`. -/
+theorem IsColLPOptimal.exists_isMinimaxStrategy
     {A : Matrix (Fin m) (Fin n) ℝ} {y : Fin (n + 2) → ℝ} (hy : IsColLPOptimal A y) :
     ∃ q : StdSimplex ℝ (Fin n), (∀ j, q.weights j = y (Fin.castAdd 2 j)) ∧
       IsMinimaxStrategy A q := by
+  obtain ⟨hm, hn⟩ := hy.pos
   obtain ⟨q, hq, hobj'⟩ := IsColLPFeasible.exists_stdSimplex hy.1
   have hyeq : splitObjective n ⬝ᵥ y = matrixGameValue A :=
-    IsColLPOptimal.objective_eq hm hn hy
+    IsColLPOptimal.objective_eq hy
   have heq : (⨆ p : StdSimplex ℝ (Fin m), p.weights ⬝ᵥ (A *ᵥ q.weights))
       = ⨅ q' : StdSimplex ℝ (Fin n), ⨆ p : StdSimplex ℝ (Fin m),
         p.weights ⬝ᵥ (A *ᵥ q'.weights) := by
     apply le_antisymm
     · have hsup : (⨆ p : StdSimplex ℝ (Fin m), p.weights ⬝ᵥ (A *ᵥ q.weights))
-          ≤ splitObjective n ⬝ᵥ y :=
-        ciSup_le_of_forall hm (fun p' => payoff_le_of_mulVec_le A p' q _ hobj')
+          ≤ splitObjective n ⬝ᵥ y := by
+        have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
+        exact ciSup_le (fun p' => payoff_le_of_mulVec_le A p' q _ hobj')
       have hminimax : matrixGameValue A
           = ⨅ q' : StdSimplex ℝ (Fin n), ⨆ p : StdSimplex ℝ (Fin m),
             p.weights ⬝ᵥ (A *ᵥ q'.weights) :=
@@ -794,8 +820,9 @@ private theorem rps_payoff_left (u : StdSimplex ℝ (Fin 3))
 /-- Rock-paper-scissors has value zero. -/
 theorem matrixGameValue_rockPaperScissors : matrixGameValue rockPaperScissors = 0 := by
   obtain ⟨u, hu⟩ := rpsUniform_exists
-  have hle : matrixGameValue rockPaperScissors ≤ 0 :=
-    ciSup_le_of_forall (show 0 < 3 by norm_num) (fun p =>
+  have hle : matrixGameValue rockPaperScissors ≤ 0 := by
+    have : Nonempty (Fin 3) := ⟨⟨0, by norm_num⟩⟩
+    exact ciSup_le (fun p =>
       calc (⨅ q : StdSimplex ℝ (Fin 3),
             p.weights ⬝ᵥ (rockPaperScissors *ᵥ q.weights))
           ≤ p.weights ⬝ᵥ (rockPaperScissors *ᵥ u.weights) :=
@@ -806,8 +833,8 @@ theorem matrixGameValue_rockPaperScissors : matrixGameValue rockPaperScissors = 
     apply le_antisymm
     · exact ciInf_le_of_le (bddBelow_payoff_left rockPaperScissors u) u
         (rps_payoff_left u hu u).le
-    · exact le_ciInf_of_forall (show 0 < 3 by norm_num)
-        (fun q => (rps_payoff_left u hu q).ge)
+    · have : Nonempty (Fin 3) := ⟨⟨0, by norm_num⟩⟩
+      exact le_ciInf (fun q => (rps_payoff_left u hu q).ge)
   have hge : 0 ≤ matrixGameValue rockPaperScissors :=
     le_ciSup_of_le (bddAbove_maximin_range rockPaperScissors u) u hinf0.ge
   exact le_antisymm hle hge
@@ -824,8 +851,8 @@ theorem rockPaperScissors_uniform_optimal :
       apply le_antisymm
       · exact ciInf_le_of_le (bddBelow_payoff_left rockPaperScissors u) u
           (rps_payoff_left u hu u).le
-      · exact le_ciInf_of_forall (show 0 < 3 by norm_num)
-          (fun q => (rps_payoff_left u hu q).ge)
+      · have : Nonempty (Fin 3) := ⟨⟨0, by norm_num⟩⟩
+        exact le_ciInf (fun q => (rps_payoff_left u hu q).ge)
     have hsup0 : (⨆ p : StdSimplex ℝ (Fin 3), ⨅ q : StdSimplex ℝ (Fin 3),
         p.weights ⬝ᵥ (rockPaperScissors *ᵥ q.weights)) = 0 :=
       matrixGameValue_rockPaperScissors
@@ -837,8 +864,8 @@ theorem rockPaperScissors_uniform_optimal :
   · have hsup0' : (⨆ p : StdSimplex ℝ (Fin 3),
         p.weights ⬝ᵥ (rockPaperScissors *ᵥ u.weights)) = 0 := by
       apply le_antisymm
-      · exact ciSup_le_of_forall (show 0 < 3 by norm_num)
-          (fun p => (rps_payoff_right u hu p).le)
+      · have : Nonempty (Fin 3) := ⟨⟨0, by norm_num⟩⟩
+        exact ciSup_le (fun p => (rps_payoff_right u hu p).le)
       · exact le_ciSup_of_le (bddAbove_payoff_right rockPaperScissors u) u
           (rps_payoff_right u hu u).ge
     have hminimax0 : (⨅ q' : StdSimplex ℝ (Fin 3), ⨆ p : StdSimplex ℝ (Fin 3),
