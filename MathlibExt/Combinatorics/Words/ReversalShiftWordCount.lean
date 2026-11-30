@@ -14,36 +14,95 @@ Copyright 2026 The Formal Conjectures Authors.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 -/
 
-import Mathlib
+module
 
+public import Mathlib.Algebra.AffineMonoid.Basic
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Algebra.BigOperators.NatAntidiagonal
+public import Mathlib.Algebra.EuclideanDomain.Int
+public import Mathlib.Algebra.Group.Even
+public import Mathlib.Algebra.Group.Int.Even
+public import Mathlib.Algebra.Order.Star.Basic
+public import Mathlib.Algebra.Polynomial.Div
+public import Mathlib.Algebra.Ring.Int.Parity
+public import Mathlib.Algebra.Ring.Parity
+public import Mathlib.Analysis.Normed.Ring.Lemmas
+public import Mathlib.Basic.Finite.Defs
+public import Mathlib.Data.Bool.Count
+public import Mathlib.Data.Finset.Defs
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Fintype.Fin
+public import Mathlib.Data.Int.Notation
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Induction
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.Nat.Cast.Defs
+public import Mathlib.Data.Nat.Choose.Sum
+public import Mathlib.Data.Nat.Fib.Basic
+public import Mathlib.Data.Nat.Find
+public import Mathlib.Data.Nat.Notation
+public import Mathlib.Data.Set.Card
+public import Mathlib.Data.Set.Card.Arithmetic
+public import Mathlib.Data.Set.Defs
+public import Mathlib.Data.Set.Disjoint
+public import Mathlib.Data.Set.Finite.Basic
+public import Mathlib.Data.Set.Finite.List
+public import Mathlib.Data.Set.Insert
+public import Mathlib.Data.Set.Operations
+public import Mathlib.Data.Vector.Defs
+public import Mathlib.Logic.Equiv.Defs
+public import Mathlib.Logic.Relation
+public import Mathlib.Order.BooleanAlgebra.Set
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.Order.Defs.Unbundled
+public import Mathlib.Order.Interval.Finset.Defs
+public import Mathlib.Order.SetNotation
+public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.RingTheory.PowerSeries.Catalan
+public import Mathlib.RingTheory.PowerSeries.Inverse
+public import Mathlib.Tactic.Convert
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.NormNum.Core
+public import Mathlib.Tactic.Ring.RingNF
+public import Mathlib.Tactic.SetNotationForOrder
 
+@[expose] public section
 
+/-!
+# Counting the words of [A108081](https://oeis.org/A108081)
 
+`OeisA108081.XWord` is the smallest set of integer words containing `[0]` and
+closed under `(u, v) ↦ l u ++ v` and `(u, v) ↦ u ++ r v`, where `l` reverses a word and
+subtracts `1` from each letter and `r` reverses it and adds `1`. A comment on A108081
+(Li-yao Xia, 2015) says that for `n ≤ 12` the number of such words of length `n` is
+given by `a(n+1)`, where `a n = ∑_{k ≤ n} C(n + k - 1, k) F(n - k + 1)` with
+natural-number subtraction, and asks whether this always holds. The entry's offset is
+`0` and its listed words number `1`, `2` and `7` for the lengths `1`, `2` and `3`, which
+are `a 0`, `a 1` and `a 2`; so, as in Formal Conjectures, the statement uses the index
+these data give, `a (n - 1)` for `n ≥ 1`. This file proves that equality for every
+`n ≥ 1`. The words are nonempty, so there is none of length `0`, while `a 0 = 1`.
 
+## Source and provenance
 
+The definitions of `a`, `Word`, `l`, `r`, `XWord` and `xN` (the docstrings of `a` and
+`XWord` are expanded here) and the statement of `count_words_in_x_is_a_shifted` are copied
+verbatim from
+`FormalConjectures/OEIS/108081.lean` of
+[google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures).
+The statement carried the Formal Conjectures attribute
+`@[category research open, AMS 5]` at the revision this development was written
+against; at commit `d8d031d4998c78575159ccab9a7a9e95ce043883` upstream records it as
+`research solved`, citing a Lean proof derived
+from these Atlas proofs. The Formal Conjectures attributes are dropped here
+because this repository does not depend on `FormalConjecturesUtil`; nothing else
+in the statement is changed.
 
+## Main results
 
-
-
-
-
-
-
-
-
-import FormalConjecturesUtil
-
-
-
-
-
-
-
-
-
-
-
-
+- `OeisA108081.count_words_in_x_is_a_shifted`: `|X_n| = a (n - 1)` for `n ≥ 1`.
+-/
 
 namespace OeisA108081
 
@@ -51,17 +110,23 @@ open Nat
 
 
 
+/-- The primary defining sequence `a`.
+$a(n) = \sum_{k=0}^n \binom{n+k-1}{k} F(n-k+1)$, where $F(m)$ is the $m$-th Fibonacci number
+and the subtraction in the binomial index is natural-number subtraction, so that `a 0 = 1`. -/
 def a (n : ℕ) : ℕ :=
   ∑ k ∈ Finset.range (n + 1), (n + k - 1).choose k * fib (n - k + 1)
 
 
+/-- Words are finite sequences of integers. -/
 abbrev Word := List ℤ
 
 
+/-- `l w` is the word obtained by reversing `w` and subtracting 1 from every term. -/
 def l (w : Word) : Word :=
   w.reverse.map (fun x => x - 1)
 
 
+/-- `r w` is the word obtained by reversing `w` and adding 1 to every term. -/
 def r (w : Word) : Word :=
   w.reverse.map (fun x => x + 1)
 
@@ -94,6 +159,10 @@ lemma mem_r_iff {z : ℤ} {w : Word} : z ∈ r w ↔ z - 1 ∈ w := by
 
 
 
+/--
+`XWord` is the smallest set of words that contains `[0]` and contains `l u ++ v` and
+`u ++ r v` whenever it contains `u` and `v`; this is the inductive description in A108081.
+-/
 inductive XWord : Word → Prop
   | base : XWord [0]
   | step_left {u v : Word} (hu : XWord u) (hv : XWord v) : XWord (l u ++ v)
@@ -126,43 +195,43 @@ lemma even_succ_iff (z : ℤ) : Even (z + 1) ↔ ¬ Even z :=
 lemma rightChild_pred (z : ℤ) : rightChild (z - 1) = leftChild z - 1 := by
   simp only [rightChild, leftChild]
   by_cases h : Even z
-  · rw [if_pos h, if_neg ((even_pred_iff z).not.mpr (not_not.mpr h))] <;> ring
-  · rw [if_neg h, if_pos ((even_pred_iff z).mpr h)] <;> ring
+  · rw [ite_eq_left h, ite_eq_right ((even_pred_iff z).not.mpr (not_not.mpr h))] <;> ring
+  · rw [ite_eq_right h, ite_eq_left ((even_pred_iff z).mpr h)] <;> ring
 
 lemma leftChild_pred (z : ℤ) : leftChild (z - 1) = rightChild z - 1 := by
   simp only [rightChild, leftChild]
   by_cases h : Even z
-  · rw [if_pos h, if_neg ((even_pred_iff z).not.mpr (not_not.mpr h))] <;> ring
-  · rw [if_neg h, if_pos ((even_pred_iff z).mpr h)] <;> ring
+  · rw [ite_eq_left h, ite_eq_right ((even_pred_iff z).not.mpr (not_not.mpr h))] <;> ring
+  · rw [ite_eq_right h, ite_eq_left ((even_pred_iff z).mpr h)] <;> ring
 
 lemma rightChild_succ (z : ℤ) : rightChild (z + 1) = leftChild z + 1 := by
   simp only [rightChild, leftChild]
   by_cases h : Even z
-  · rw [if_pos h, if_neg ((even_succ_iff z).not.mpr (not_not.mpr h))] <;> ring
-  · rw [if_neg h, if_pos ((even_succ_iff z).mpr h)] <;> ring
+  · rw [ite_eq_left h, ite_eq_right ((even_succ_iff z).not.mpr (not_not.mpr h))] <;> ring
+  · rw [ite_eq_right h, ite_eq_left ((even_succ_iff z).mpr h)] <;> ring
 
 lemma leftChild_succ (z : ℤ) : leftChild (z + 1) = rightChild z + 1 := by
   simp only [rightChild, leftChild]
   by_cases h : Even z
-  · rw [if_pos h, if_neg ((even_succ_iff z).not.mpr (not_not.mpr h))] <;> ring
-  · rw [if_neg h, if_pos ((even_succ_iff z).mpr h)] <;> ring
+  · rw [ite_eq_left h, ite_eq_right ((even_succ_iff z).not.mpr (not_not.mpr h))] <;> ring
+  · rw [ite_eq_right h, ite_eq_left ((even_succ_iff z).mpr h)] <;> ring
 
 @[simp] lemma leftChild_leftChild (z : ℤ) : leftChild (leftChild z) = z := by
   by_cases h : Even z
-  · have hz : leftChild z = z - 1 := if_pos h
-    rw [hz, leftChild_pred, rightChild, if_pos h]
+  · have hz : leftChild z = z - 1 := ite_eq_left h
+    rw [hz, leftChild_pred, rightChild, ite_eq_left h]
     ring
-  · have hz : leftChild z = z + 1 := if_neg h
-    rw [hz, leftChild_succ, rightChild, if_neg h]
+  · have hz : leftChild z = z + 1 := ite_eq_right h
+    rw [hz, leftChild_succ, rightChild, ite_eq_right h]
     ring
 
 @[simp] lemma rightChild_rightChild (z : ℤ) : rightChild (rightChild z) = z := by
   by_cases h : Even z
-  · have hz : rightChild z = z + 1 := if_pos h
-    rw [hz, rightChild_succ, leftChild, if_pos h]
+  · have hz : rightChild z = z + 1 := ite_eq_left h
+    rw [hz, rightChild_succ, leftChild, ite_eq_left h]
     ring
-  · have hz : rightChild z = z - 1 := if_neg h
-    rw [hz, rightChild_pred, leftChild, if_neg h]
+  · have hz : rightChild z = z - 1 := ite_eq_right h
+    rw [hz, rightChild_pred, leftChild, ite_eq_right h]
     ring
 
 
@@ -472,13 +541,13 @@ def CoordForestForm (root : EdgeCoord) (w : List EdgeCoord) : Prop :=
       (w.getLast?.map rightIndex = some (rightIndex root))
 
 lemma XInsert.toCoord {w : Word} (hw : XInsert w) : CoordInsert (coordWord w) := by
-  simpa [XInsert, CoordInsert, coordWord, edgeCoord] using
-    Relation.ReflTransGen.lift coordWord (fun _ _ h => h.toCoord) hw
+  simpa [XInsert, CoordInsert, coordWord, edgeCoord, Function.onFun] using
+    Relation.ReflTransGen.lift coordWord (fun _ _ h => h.toCoord) _ _ hw
 
 lemma CoordInsert.toXInsert {w : List EdgeCoord} (hw : CoordInsert w) :
     XInsert (w.map edgeValue) := by
-  simpa [XInsert, CoordInsert, edgeValue] using
-    Relation.ReflTransGen.lift (List.map edgeValue) (fun _ _ h => h.toExpand) hw
+  simpa [XInsert, CoordInsert, edgeValue, Function.onFun] using
+    Relation.ReflTransGen.lift (List.map edgeValue) (fun _ _ h => h.toExpand) _ _ hw
 
 lemma coordInsert_iff {w : Word} : CoordInsert (coordWord w) ↔ XInsert w := by
   constructor
@@ -497,15 +566,15 @@ lemma XInsert.expand {u v : Word} (hu : XInsert u) (h : Expand u v) : XInsert v 
 lemma expandStar_with_context {u v : Word} (h : Relation.ReflTransGen Expand u v)
     (p s : Word) : Relation.ReflTransGen Expand (p ++ u ++ s) (p ++ v ++ s) :=
   Relation.ReflTransGen.lift (fun w => p ++ w ++ s)
-    (fun _ _ h' => h'.with_context p s) h
+    (fun _ _ h' => h'.with_context p s) _ _ h
 
 lemma expandStar_map_l {u v : Word} (h : Relation.ReflTransGen Expand u v) :
     Relation.ReflTransGen Expand (l u) (l v) :=
-  Relation.ReflTransGen.lift l (fun _ _ h' => h'.map_l) h
+  Relation.ReflTransGen.lift l (fun _ _ h' => h'.map_l) _ _ h
 
 lemma expandStar_map_r {u v : Word} (h : Relation.ReflTransGen Expand u v) :
     Relation.ReflTransGen Expand (r u) (r v) :=
-  Relation.ReflTransGen.lift r (fun _ _ h' => h'.map_r) h
+  Relation.ReflTransGen.lift r (fun _ _ h' => h'.map_r) _ _ h
 
 lemma XWord.toXInsert {w : Word} (hw : XWord w) : XInsert w := by
   induction hw with
@@ -563,8 +632,8 @@ lemma XWord.expand_pair {w : Word} (hw : XWord w) :
                 rw [r_l] at hrr
                 simpa [r, List.reverse_append, List.map_append, List.append_assoc] using hrr
               have hnew := XWord.step_left (ihu.2 (r q) (r p) (z + 1) heqU) hv
-              simpa [l, r, Function.comp_def, List.reverse_append, List.map_append, List.append_assoc,
-                rightChild_succ] using hnew
+              simpa [l, r, Function.comp_def, List.reverse_append, List.map_append,
+                List.append_assoc, rightChild_succ] using hnew
       · intro p s z heq
         rcases List.append_eq_append_iff.mp heq with ⟨q, hp, hvq⟩ | ⟨q, hlu, hsq⟩
         · have hnew := XWord.step_left hu (ihv.2 q s z hvq)
@@ -583,8 +652,8 @@ lemma XWord.expand_pair {w : Word} (hw : XWord w) :
                 rw [r_l] at hrr
                 simpa [r, List.reverse_append, List.map_append, List.append_assoc] using hrr
               have hnew := XWord.step_left (ihu.1 (r q) (r p) (z + 1) heqU) hv
-              simpa [l, r, Function.comp_def, List.reverse_append, List.map_append, List.append_assoc,
-                leftChild_succ] using hnew
+              simpa [l, r, Function.comp_def, List.reverse_append, List.map_append,
+                List.append_assoc, leftChild_succ] using hnew
   | @step_right u v hu hv ihu ihv =>
       constructor
       · intro p s z heq
@@ -594,8 +663,8 @@ lemma XWord.expand_pair {w : Word} (hw : XWord w) :
             rw [l_r] at hll
             simpa [l, List.reverse_append, List.map_append, List.append_assoc] using hll
           have hnew := XWord.step_right hu (ihv.2 (l s) (l q) (z - 1) heqV)
-          simpa [hp, l, r, Function.comp_def, List.reverse_append, List.map_append, List.append_assoc,
-            rightChild_pred] using hnew
+          simpa [hp, l, r, Function.comp_def, List.reverse_append, List.map_append,
+            List.append_assoc, rightChild_pred] using hnew
         · cases q with
           | nil =>
               simp only [List.append_nil] at huq
@@ -606,8 +675,8 @@ lemma XWord.expand_pair {w : Word} (hw : XWord w) :
                 rw [l_r] at hll
                 simpa [l, List.reverse_append, List.map_append, List.append_assoc] using hll
               have hnew := XWord.step_right hu (ihv.2 (l s) [] (z - 1) heqV)
-              simpa [l, r, Function.comp_def, List.reverse_append, List.map_append, List.append_assoc,
-                rightChild_pred] using hnew
+              simpa [l, r, Function.comp_def, List.reverse_append, List.map_append,
+                List.append_assoc, rightChild_pred] using hnew
           | cons b q =>
               simp only [List.cons_append, List.cons.injEq] at hsq
               obtain ⟨rfl, rfl⟩ := hsq
@@ -620,8 +689,8 @@ lemma XWord.expand_pair {w : Word} (hw : XWord w) :
             rw [l_r] at hll
             simpa [l, List.reverse_append, List.map_append, List.append_assoc] using hll
           have hnew := XWord.step_right hu (ihv.1 (l s) (l q) (z - 1) heqV)
-          simpa [hp, l, r, Function.comp_def, List.reverse_append, List.map_append, List.append_assoc,
-            leftChild_pred] using hnew
+          simpa [hp, l, r, Function.comp_def, List.reverse_append, List.map_append,
+            List.append_assoc, leftChild_pred] using hnew
         · cases q with
           | nil =>
               simp only [List.append_nil] at huq
@@ -632,8 +701,8 @@ lemma XWord.expand_pair {w : Word} (hw : XWord w) :
                 rw [l_r] at hll
                 simpa [l, List.reverse_append, List.map_append, List.append_assoc] using hll
               have hnew := XWord.step_right hu (ihv.1 (l s) [] (z - 1) heqV)
-              simpa [l, r, Function.comp_def, List.reverse_append, List.map_append, List.append_assoc,
-                leftChild_pred] using hnew
+              simpa [l, r, Function.comp_def, List.reverse_append, List.map_append,
+                List.append_assoc, leftChild_pred] using hnew
           | cons b q =>
               simp only [List.cons_append, List.cons.injEq] at hsq
               obtain ⟨rfl, rfl⟩ := hsq
@@ -759,6 +828,7 @@ lemma CoordInsert.forestForm {w : List EdgeCoord} (hw : CoordInsert w) :
   · rcases he.2 with hl | hl <;> simp_all [rightIndex]
 
 
+/-- `xN n` is the set of words in `XWord` of length `n`. -/
 def xN (n : ℕ) : Set Word :=
   {w : Word | XWord w ∧ w.length = n}
 
@@ -770,17 +840,17 @@ lemma image_coordWord_xN (n : ℕ) : coordWord '' xN n = coordXN n := by
   ext q
   constructor
   · rintro ⟨w, hw, rfl⟩
-    rw [xN, Set.mem_setOf_eq] at hw
-    rw [coordXN, Set.mem_setOf_eq]
+    rw [xN, Set.mem_ofPred_eq] at hw
+    rw [coordXN, Set.mem_ofPred_eq]
     refine ⟨coordInsert_iff.mpr (xWord_iff_xInsert.mp hw.1), ?_⟩
     simpa [coordWord] using hw.2
   · intro hq
-    rw [coordXN, Set.mem_setOf_eq] at hq
+    rw [coordXN, Set.mem_ofPred_eq] at hq
     let w : Word := q.map edgeValue
     have hwins : XInsert w := hq.1.toXInsert
     have hwlen : w.length = n := by simpa [w] using hq.2
     refine ⟨w, ?_, ?_⟩
-    · rw [xN, Set.mem_setOf_eq]
+    · rw [xN, Set.mem_ofPred_eq]
       exact ⟨xWord_iff_xInsert.mpr hwins, hwlen⟩
     · exact coordWord_map_edgeValue q
 
@@ -809,8 +879,8 @@ lemma finite_bounded_words (n : ℕ) :
 lemma xN_finite (n : ℕ) : (xN n).Finite := by
   apply (finite_bounded_words n).subset
   intro w hw
-  rw [Set.mem_setOf_eq]
-  rw [xN, Set.mem_setOf_eq] at hw
+  rw [Set.mem_ofPred_eq]
+  rw [xN, Set.mem_ofPred_eq] at hw
   refine ⟨hw.2, fun z hz => ?_⟩
   simpa [hw.2] using hw.1.value_bounds hz
 
@@ -851,7 +921,7 @@ lemma XWord.length_two {w : Word} (hw : XWord w) (hlen : w.length = 2) :
 
 lemma xN_two : xN 2 = {([(-1 : ℤ), 0] : Word), [0, 1]} := by
   ext w
-  simp only [xN, Set.mem_setOf_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+  simp only [xN, Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
   constructor
   · rintro ⟨hw, hlen⟩
     exact hw.length_two hlen
@@ -868,7 +938,7 @@ lemma a_one : a 1 = 2 := by
 
 lemma xN_one : xN 1 = {([0] : Word)} := by
   ext w
-  simp only [xN, Set.mem_setOf_eq, Set.mem_singleton_iff]
+  simp only [xN, Set.mem_ofPred_eq, Set.mem_singleton_iff]
   constructor
   · rintro ⟨hw, hlen⟩
     exact hw.length_one hlen
@@ -983,7 +1053,7 @@ def ForestBits (m : ℕ) : Set (List Bool) :=
 
 lemma bitsToCoords_forestForm {m : ℕ} {b : List Bool} (hb : b ∈ ForestBits m) :
     CoordForestForm (0, false) (bitsToCoords 0 b) := by
-  rw [ForestBits, Set.mem_setOf_eq] at hb
+  rw [ForestBits, Set.mem_ofPred_eq] at hb
   right
   refine ⟨path_bitsToCoords 0 b, ?_, ?_⟩
   · cases b with
@@ -1087,7 +1157,7 @@ lemma count_coordsToBits_of_forestForm {m : ℕ} {w : List EdgeCoord}
 lemma coordsToBits_mem_forestBits {m : ℕ} {w : List EdgeCoord}
     (hlen : w.length = m + 1) (hw : CoordForestForm (0, false) w) :
     coordsToBits w ∈ ForestBits m := by
-  rw [ForestBits, Set.mem_setOf_eq]
+  rw [ForestBits, Set.mem_ofPred_eq]
   refine ⟨?_, count_coordsToBits_of_forestForm hlen hw⟩
   rcases hw with rfl | ⟨hpath, hhead, hlast⟩
   · simp at hlen
@@ -1105,10 +1175,10 @@ lemma count_subsetBits (N : ℕ) (s : Finset (Fin N)) :
     (subsetBits N s).count true = s.card := by
   let f : Fin N → Bool := fun i => decide (i ∈ s)
   let v : List.Vector Bool N := List.Vector.ofFn f
-  have h := Fin.card_filter_univ_eq_vector_get_eq_count true v
+  have h := List.Vector.count_toList true v
   have hv : v.toList = subsetBits N s := by simp [v, subsetBits, f]
   rw [hv] at h
-  rw [← h]
+  rw [h]
   congr 1
   ext i
   simp [v, f]
@@ -1130,15 +1200,15 @@ lemma image_subsetBits_powersetCard (m : ℕ) :
   ext b
   constructor
   · rintro ⟨s, hs, rfl⟩
-    rw [ForestBits, Set.mem_setOf_eq]
+    rw [ForestBits, Set.mem_ofPred_eq]
     rw [Finset.mem_coe, Finset.mem_powersetCard] at hs
     exact ⟨length_subsetBits _ _, by rw [count_subsetBits, hs.2]⟩
   · intro hb
-    rw [ForestBits, Set.mem_setOf_eq] at hb
+    rw [ForestBits, Set.mem_ofPred_eq] at hb
     let v : List.Vector Bool (2 * m + 1) := ⟨b, hb.1⟩
     let s : Finset (Fin (2 * m + 1)) := {i | v.get i = true}
     have hscard : s.card = m := by
-      rw [Fin.card_filter_univ_eq_vector_get_eq_count true v]
+      rw [← List.Vector.count_toList true v]
       exact hb.2
     refine ⟨s, ?_, ?_⟩
     · rw [Finset.mem_coe, Finset.mem_powersetCard]
@@ -1169,14 +1239,14 @@ lemma image_bitsToCoords_forestBits (m : ℕ) :
   ext w
   constructor
   · rintro ⟨b, hb, rfl⟩
-    rw [coordForestXN, Set.mem_setOf_eq]
+    rw [coordForestXN, Set.mem_ofPred_eq]
     refine ⟨bitsToCoords_forestForm hb, ?_⟩
     rw [length_bitsToCoords]
-    rw [ForestBits, Set.mem_setOf_eq] at hb
+    rw [ForestBits, Set.mem_ofPred_eq] at hb
     rw [hb.1]
     omega
   · intro hw
-    rw [coordForestXN, Set.mem_setOf_eq] at hw
+    rw [coordForestXN, Set.mem_ofPred_eq] at hw
     refine ⟨coordsToBits w, coordsToBits_mem_forestBits hw.2 hw.1, ?_⟩
     rcases hw.1 with rfl | ⟨hpath, hhead, hlast⟩
     · simp at hw
@@ -1187,7 +1257,7 @@ lemma image_bitsToCoords_forestBits (m : ℕ) :
 lemma injOn_bitsToCoords_forestBits (m : ℕ) :
     Set.InjOn (bitsToCoords 0) (ForestBits m) := by
   intro b hb c hc heq
-  rw [ForestBits, Set.mem_setOf_eq] at hb hc
+  rw [ForestBits, Set.mem_ofPred_eq] at hb hc
   rw [← coordsToBits_bitsToCoords 0 m b hb.1,
     ← coordsToBits_bitsToCoords 0 m c hc.1]
   exact congrArg coordsToBits heq
@@ -1195,14 +1265,14 @@ lemma injOn_bitsToCoords_forestBits (m : ℕ) :
 lemma ncard_coordForestXN (m : ℕ) :
     (coordForestXN m).ncard = (2 * m + 1).choose m := by
   rw [← image_bitsToCoords_forestBits]
-  rw [Set.ncard_image_of_injOn (injOn_bitsToCoords_forestBits m)]
+  rw [Set.InjOn.ncard_image (injOn_bitsToCoords_forestBits m)]
   exact ncard_forestBits m
 
 lemma coordXN_subset_coordForestXN (m : ℕ) :
     coordXN (m + 1) ⊆ coordForestXN m := by
   intro w hw
-  rw [coordXN, Set.mem_setOf_eq] at hw
-  rw [coordForestXN, Set.mem_setOf_eq]
+  rw [coordXN, Set.mem_ofPred_eq] at hw
+  rw [coordForestXN, Set.mem_ofPred_eq]
   exact ⟨hw.1.forestForm, hw.2⟩
 
 lemma forestBits_finite (m : ℕ) : (ForestBits m).Finite := by
@@ -1236,20 +1306,20 @@ def TreeBits (m : ℕ) : Set (List Bool) :=
 
 lemma TreeBits_subset_ForestBits (m : ℕ) : TreeBits m ⊆ ForestBits m := by
   rintro b ⟨w, hw, rfl⟩
-  rw [coordXN, Set.mem_setOf_eq] at hw
+  rw [coordXN, Set.mem_ofPred_eq] at hw
   exact coordsToBits_mem_forestBits hw.2 hw.1.forestForm
 
 lemma injOn_coordsToBits_coordXN (m : ℕ) :
     Set.InjOn coordsToBits (coordXN (m + 1)) := by
   intro u hu v hv h
-  rw [coordXN, Set.mem_setOf_eq] at hu hv
+  rw [coordXN, Set.mem_ofPred_eq] at hu hv
   rw [← bitsToCoords_coordsToBits_of_coordInsert hu.1,
     ← bitsToCoords_coordsToBits_of_coordInsert hv.1, h]
 
 lemma ncard_TreeBits (m : ℕ) :
     (TreeBits m).ncard = (coordXN (m + 1)).ncard := by
   rw [TreeBits]
-  exact Set.ncard_image_of_injOn (injOn_coordsToBits_coordXN m)
+  exact Set.InjOn.ncard_image (injOn_coordsToBits_coordXN m)
 
 
 def CoordTree (root : EdgeCoord) (w : List EdgeCoord) : Prop :=
@@ -1543,7 +1613,7 @@ lemma coordExpandStar_with_context {u v : List EdgeCoord}
     (h : Relation.ReflTransGen CoordExpand u v) (p s : List EdgeCoord) :
     Relation.ReflTransGen CoordExpand (p ++ u ++ s) (p ++ v ++ s) :=
   Relation.ReflTransGen.lift (fun w => p ++ w ++ s)
-    (fun _ _ h' => h'.with_context p s) h
+    (fun _ _ h' => h'.with_context p s) _ _ h
 
 lemma CoordForest.before_root {root : EdgeCoord} {L : List EdgeCoord}
     (hL : CoordForest (coordLeft root) L) (p : List EdgeCoord) :
@@ -1807,7 +1877,7 @@ lemma centered_split_length {m : ℕ} {b p s : List Bool}
     (hb : b ∈ ForestBits m)
     (he : false :: b ++ [false] = p ++ [false, false, false] ++ s) :
     p.length + s.length = 2 * m := by
-  rw [ForestBits, Set.mem_setOf_eq] at hb
+  rw [ForestBits, Set.mem_ofPred_eq] at hb
   have hl := congrArg List.length he
   simp only [List.length_cons, List.length_append, List.length_nil] at hl
   omega
@@ -1815,7 +1885,7 @@ lemma suffix_balanced_of_forest_crossing {m : ℕ} {b p s : List Bool}
     (hb : b ∈ ForestBits m)
     (he : false :: b ++ [false] = p ++ [false, false, false] ++ s)
     (hp : BitBalanced p) : BitBalanced s := by
-  rw [ForestBits, Set.mem_setOf_eq] at hb
+  rw [ForestBits, Set.mem_ofPred_eq] at hb
   unfold BitBalanced at hp ⊢
   have hl := congrArg List.length he
   have hc := congrArg (List.count true) he
@@ -1828,7 +1898,7 @@ lemma centered_exists_first_split {m : ℕ} {b : List Bool}
     (hb : b ∈ CenteredTreeBits m) :
     ∃ p s, false :: b ++ [false] = p ++ [false, false, false] ++ s ∧
       BitBalanced p ∧ BitBalanced s ∧ FirstCrossingPrefix (false :: b ++ [false]) p := by
-  rw [CenteredTreeBits, Set.mem_setOf_eq] at hb
+  rw [CenteredTreeBits, Set.mem_ofPred_eq] at hb
   rcases hb with ⟨hfb, p, s, he, hp, hs⟩
   rcases exists_firstCrossingPrefix
       (E := false :: b ++ [false]) ⟨p, s, he, hp⟩ with ⟨q, hq⟩
@@ -1875,13 +1945,13 @@ lemma centered_has_canonicalPair {m : ℕ} {b : List Bool}
     ∃ ps ∈ CanonicalPairs m, canonicalGlue ps = b := by
   rcases centered_exists_first_split hb with ⟨p, s, he, hp, hs, hfirst⟩
   refine ⟨(p, s), ?_, ?_⟩
-  · rw [CanonicalPairs, Set.mem_setOf_eq]
+  · rw [CanonicalPairs, Set.mem_ofPred_eq]
     change BitBalanced p ∧ BitBalanced s ∧ p.length + s.length = 2 * m ∧
       (p = [] ∨ p.head? = some false) ∧
       (s = [] ∨ s.getLast? = some false) ∧
       FirstCrossingPrefix (p ++ [false, false, false] ++ s) p
     have hfb : b ∈ ForestBits m := by
-      rw [CenteredTreeBits, Set.mem_setOf_eq] at hb
+      rw [CenteredTreeBits, Set.mem_ofPred_eq] at hb
       exact hb.1
     exact ⟨hp, hs, centered_split_length hfb he,
       balanced_prefix_starts_false he, balanced_suffix_ends_false he,
@@ -1906,7 +1976,7 @@ lemma canonicalPair_outer {m : ℕ} {p s : List Bool}
     (hps : (p, s) ∈ CanonicalPairs m) :
     false :: canonicalGlue (p, s) ++ [false] =
       p ++ [false, false, false] ++ s := by
-  rw [CanonicalPairs, Set.mem_setOf_eq] at hps
+  rw [CanonicalPairs, Set.mem_ofPred_eq] at hps
   change BitBalanced p ∧ BitBalanced s ∧ p.length + s.length = 2 * m ∧
     (p = [] ∨ p.head? = some false) ∧
     (s = [] ∨ s.getLast? = some false) ∧
@@ -1930,17 +2000,17 @@ lemma canonicalPair_outer {m : ℕ} {p s : List Bool}
 lemma canonicalGlue_mem_centered {m : ℕ} {p s : List Bool}
     (hps : (p, s) ∈ CanonicalPairs m) :
     canonicalGlue (p, s) ∈ CenteredTreeBits m := by
-  rw [CanonicalPairs, Set.mem_setOf_eq] at hps
+  rw [CanonicalPairs, Set.mem_ofPred_eq] at hps
   change BitBalanced p ∧ BitBalanced s ∧ p.length + s.length = 2 * m ∧
     (p = [] ∨ p.head? = some false) ∧
     (s = [] ∨ s.getLast? = some false) ∧
     FirstCrossingPrefix (p ++ [false, false, false] ++ s) p at hps
-  rw [CenteredTreeBits, Set.mem_setOf_eq]
+  rw [CenteredTreeBits, Set.mem_ofPred_eq]
   have hout := canonicalPair_outer (p := p) (s := s) (by
-    rw [CanonicalPairs, Set.mem_setOf_eq]
+    rw [CanonicalPairs, Set.mem_ofPred_eq]
     exact hps)
   refine ⟨?_, p, s, hout, hps.1, hps.2.1⟩
-  rw [ForestBits, Set.mem_setOf_eq]
+  rw [ForestBits, Set.mem_ofPred_eq]
   constructor
   · have hl := congrArg List.length hout
     simp only [List.length_cons, List.length_append, List.length_nil] at hl
@@ -1961,7 +2031,7 @@ lemma canonicalGlue_injOn (m : ℕ) :
   have houter : p ++ [false, false, false] ++ s =
       q ++ [false, false, false] ++ t := by
     rw [← hop, ← hoq, heq]
-  rw [CanonicalPairs, Set.mem_setOf_eq] at hp hq
+  rw [CanonicalPairs, Set.mem_ofPred_eq] at hp hq
   have hfirstp := hp.2.2.2.2.2
   have hfirstq := hq.2.2.2.2.2
   have hpq : p = q := firstCrossingPrefix_unique hfirstp (by
@@ -1986,7 +2056,7 @@ lemma image_canonicalGlue (m : ℕ) :
 lemma ncard_centeredTreeBits (m : ℕ) :
     (CenteredTreeBits m).ncard = (CanonicalPairs m).ncard := by
   rw [← image_canonicalGlue]
-  exact Set.ncard_image_of_injOn (canonicalGlue_injOn m)
+  exact Set.InjOn.ncard_image (canonicalGlue_injOn m)
 
 lemma firstCrossingPrefix_iff_crossingFree {p s : List Bool} :
     FirstCrossingPrefix (p ++ [false, false, false] ++ s) p ↔
@@ -2039,7 +2109,7 @@ lemma canonicalPair_iff_crossingFree {m : ℕ} {p s : List Bool} :
       p.length + s.length = 2 * m ∧
       (p = [] ∨ p.head? = some false) ∧
       (s = [] ∨ s.getLast? = some false) ∧ CrossingFree p := by
-  rw [CanonicalPairs, Set.mem_setOf_eq]
+  rw [CanonicalPairs, Set.mem_ofPred_eq]
   change (BitBalanced p ∧ BitBalanced s ∧ p.length + s.length = 2 * m ∧
       (p = [] ∨ p.head? = some false) ∧
       (s = [] ∨ s.getLast? = some false) ∧
@@ -2057,15 +2127,15 @@ lemma image_subsetBits_powersetCard_general (N K : ℕ) :
   ext b
   constructor
   · rintro ⟨u, hu, rfl⟩
-    rw [WeightBits, Set.mem_setOf_eq]
+    rw [WeightBits, Set.mem_ofPred_eq]
     rw [Finset.mem_coe, Finset.mem_powersetCard] at hu
     exact ⟨length_subsetBits _ _, by rw [count_subsetBits, hu.2]⟩
   · intro hb
-    rw [WeightBits, Set.mem_setOf_eq] at hb
+    rw [WeightBits, Set.mem_ofPred_eq] at hb
     let v : List.Vector Bool N := ⟨b, hb.1⟩
     let u : Finset (Fin N) := {i | v.get i = true}
     have hucard : u.card = K := by
-      rw [Fin.card_filter_univ_eq_vector_get_eq_count true v]
+      rw [← List.Vector.count_toList true v]
       exact hb.2
     refine ⟨u, ?_, ?_⟩
     · rw [Finset.mem_coe, Finset.mem_powersetCard]
@@ -2102,8 +2172,8 @@ lemma image_append_false_weightBits (k : ℕ) (hk : 0 < k) :
   ext s
   constructor
   · rintro ⟨b, hb, rfl⟩
-    rw [WeightBits, Set.mem_setOf_eq] at hb
-    rw [SuffixBits, Set.mem_setOf_eq]
+    rw [WeightBits, Set.mem_ofPred_eq] at hb
+    rw [SuffixBits, Set.mem_ofPred_eq]
     refine ⟨?_, ?_, Or.inr List.getLast?_concat⟩
     · simp only [List.length_append, List.length_cons, List.length_nil]
       omega
@@ -2111,7 +2181,7 @@ lemma image_append_false_weightBits (k : ℕ) (hk : 0 < k) :
       norm_num [List.length_append] at *
       omega
   · intro hs
-    rw [SuffixBits, Set.mem_setOf_eq] at hs
+    rw [SuffixBits, Set.mem_ofPred_eq] at hs
     rcases List.eq_nil_or_concat s with rfl | ⟨b, y, rfl⟩
     · have hk0 : k = 0 := by simpa using hs.1
       exact (Nat.ne_of_gt hk hk0).elim
@@ -2123,7 +2193,7 @@ lemma image_append_false_weightBits (k : ℕ) (hk : 0 < k) :
           exact Option.some.inj h
       subst y
       refine ⟨b, ?_, by simp [List.concat_eq_append]⟩
-      rw [WeightBits, Set.mem_setOf_eq]
+      rw [WeightBits, Set.mem_ofPred_eq]
       constructor
       · rw [List.concat_eq_append] at hs
         norm_num [List.length_append] at hs
@@ -2146,7 +2216,7 @@ lemma ncard_suffixBits (k : ℕ) :
         ext s
         constructor
         · intro hs
-          rw [SuffixBits, Set.mem_setOf_eq] at hs
+          rw [SuffixBits, Set.mem_ofPred_eq] at hs
           have hnil : s = [] := List.length_eq_zero_iff.mp (by
             simpa using hs.1)
           simpa [hnil]
@@ -2216,13 +2286,13 @@ lemma image_badGlue_badPairs (j : ℕ) :
     rcases hqt with ⟨r, hq, ht, hge⟩
     change q ∈ PrefixBits (r : ℕ) at hq
     change t ∈ WeightBits (2 * (j - (r : ℕ)) - 3) (j - (r : ℕ)) at ht
-    rw [PrefixBits, Set.mem_setOf_eq] at hq
-    rw [WeightBits, Set.mem_setOf_eq] at ht
+    rw [PrefixBits, Set.mem_ofPred_eq] at hq
+    rw [WeightBits, Set.mem_ofPred_eq] at ht
     change (q ++ [false, false, false] ++ t) ∈
       AllPrefixBits j \ PrefixBits j
-    rw [Set.mem_diff]
+    rw [Set.mem_sdiff]
     constructor
-    · rw [AllPrefixBits, Set.mem_setOf_eq]
+    · rw [AllPrefixBits, Set.mem_ofPred_eq]
       have hrle : (r : ℕ) ≤ j := by omega
       refine ⟨?_, ?_, ?_⟩
       · simp only [List.length_append, List.length_cons, List.length_nil]
@@ -2241,17 +2311,17 @@ lemma image_badGlue_badPairs (j : ℕ) :
             · simp at hnil
             · exact hhead
     · intro hmem
-      rw [PrefixBits, Set.mem_setOf_eq] at hmem
+      rw [PrefixBits, Set.mem_ofPred_eq] at hmem
       exact hmem.2.2.2 q t rfl hq.2.1
   · intro hp
-    rw [Set.mem_diff, AllPrefixBits, Set.mem_setOf_eq] at hp
+    rw [Set.mem_sdiff, AllPrefixBits, Set.mem_ofPred_eq] at hp
     rcases hp with ⟨⟨hlen, hbal, hhead⟩, hnpre⟩
     have hnfree : ¬ CrossingFree p := by
       intro hfree
       apply hnpre
       exact ⟨hlen, hbal, hhead, hfree⟩
     rw [CrossingFree] at hnfree
-    push_neg at hnfree
+    push Not at hnfree
     rcases hnfree with ⟨q, t, he, hq⟩
     rcases exists_crossingFree_split (E := p) ⟨q, t, he, hq⟩ with
       ⟨q, t, he, hq, hqfree⟩
@@ -2277,7 +2347,7 @@ lemma image_badGlue_badPairs (j : ℕ) :
     simp at hc
     have hge : 3 ≤ j - r := by omega
     refine ⟨?_, ?_, hge⟩
-    · rw [PrefixBits, Set.mem_setOf_eq]
+    · rw [PrefixBits, Set.mem_ofPred_eq]
       refine ⟨hqlen, hq, ?_, hqfree⟩
       cases q with
       | nil => simp
@@ -2289,7 +2359,7 @@ lemma image_badGlue_badPairs (j : ℕ) :
           · have hh := congrArg List.head? he
             simp only [List.cons_append, List.head?_cons] at hh ⊢
             exact hh.symm.trans hph
-    · rw [WeightBits, Set.mem_setOf_eq]
+    · rw [WeightBits, Set.mem_ofPred_eq]
       constructor <;> omega
 
 lemma badGlue_injOn (j : ℕ) : Set.InjOn badGlue (BadPairs j) := by
@@ -2323,11 +2393,11 @@ lemma badPairs_finite (j : ℕ) : (BadPairs j).Finite := by
 lemma ncard_badPart (j : ℕ) :
     (AllPrefixBits j \ PrefixBits j).ncard = (BadPairs j).ncard := by
   rw [← image_badGlue_badPairs]
-  exact Set.ncard_image_of_injOn (badGlue_injOn j)
+  exact Set.InjOn.ncard_image (badGlue_injOn j)
 
 lemma prefix_bad_partition (j : ℕ) :
     AllPrefixBits j = PrefixBits j ∪ (AllPrefixBits j \ PrefixBits j) := by
-  exact (Set.union_diff_cancel (prefixBits_subset_allPrefixBits j)).symm
+  exact (Set.union_sdiff_cancel (prefixBits_subset_allPrefixBits j)).symm
 
 lemma ncard_allPrefix_eq_prefix_add_bad (j : ℕ) :
     (AllPrefixBits j).ncard =
@@ -2377,13 +2447,14 @@ lemma ncard_badPairs (j : ℕ) :
         qt.2 ∈ WeightBits (2 * (j - r) - 3) (j - r) ∧ 3 ≤ j - r})
     (fun r => ((prefixBits_finite_early r).prod
       ((List.finite_length_eq Bool (2 * (j - r) - 3)).subset
-        (fun t ht => ht.1))).subset (fun qt h => ⟨h.1, h.2.1⟩))
+        (fun t (ht : t ∈ WeightBits (2 * (j - r) - 3) (j - r)) => ht.1))).subset
+          (fun qt h => ⟨h.1, h.2.1⟩))
     (badPairs_disjoint j)
   rw [hu, finsum_eq_sum_of_fintype]
   apply Finset.sum_congr rfl
   intro r hr
   by_cases h : 3 ≤ j - (r : ℕ)
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     have heq : {qt : List Bool × List Bool |
         qt.1 ∈ PrefixBits r ∧
           qt.2 ∈ WeightBits (2 * (j - r) - 3) (j - r) ∧ 3 ≤ j - r} =
@@ -2391,7 +2462,7 @@ lemma ncard_badPairs (j : ℕ) :
       ext qt
       simp [h]
     rw [heq, Set.ncard_prod, ncard_weightBits]
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     have heq : {qt : List Bool × List Bool |
         qt.1 ∈ PrefixBits r ∧
           qt.2 ∈ WeightBits (2 * (j - r) - 3) (j - r) ∧ 3 ≤ j - r} = ∅ := by
@@ -2444,7 +2515,7 @@ lemma canonicalPairs_eq_iUnion (m : ℕ) :
       exact ⟨hs_len, hs, hs0⟩
   · rw [Set.mem_iUnion]
     rintro ⟨j, hj⟩
-    rw [Set.mem_prod, PrefixBits, SuffixBits, Set.mem_setOf_eq] at hj
+    rw [Set.mem_prod, PrefixBits, SuffixBits, Set.mem_ofPred_eq] at hj
     rcases hj with ⟨⟨hpl, hp, hp0, hfree⟩, hsl, hs, hs0⟩
     simp only [Prod.fst, Prod.snd] at hpl hp hp0 hfree hsl hs hs0
     refine ⟨hp, hs, ?_, hp0, hs0, hfree⟩
@@ -2493,8 +2564,8 @@ lemma ncard_canonicalPairs_convolution_choose (m : ℕ) :
 lemma TreeBits_subset_CenteredTreeBits (m : ℕ) :
     TreeBits m ⊆ CenteredTreeBits m := by
   rintro b ⟨w, hw, rfl⟩
-  rw [coordXN, Set.mem_setOf_eq] at hw
-  rw [CenteredTreeBits, Set.mem_setOf_eq]
+  rw [coordXN, Set.mem_ofPred_eq] at hw
+  rw [CenteredTreeBits, Set.mem_ofPred_eq]
   refine ⟨coordsToBits_mem_forestBits hw.2 hw.1.forestForm, ?_⟩
   rcases coordInsert_iff_forest_decomp.mp hw.1 with ⟨L, R, hL, hR, rfl⟩
   rcases List.eq_nil_or_concat L with hLnil | ⟨Lp, q, hLeq⟩
@@ -2570,7 +2641,7 @@ lemma coeff_suffixSeries_mul_catalan_pow (k r : ℕ) :
         (suffixSeries * PowerSeries.catalanSeries ^ r) =
       (2 * k + r - 1).choose k := by
   induction k using Nat.strong_induction_on generalizing r with
-  | h k ih =>
+  | ind k ih =>
     induction r with
     | zero => simp [suffixSeries]
     | succ r hr =>
@@ -2644,7 +2715,7 @@ lemma prefixSeries_mul_one_add_badSeries :
         apply hne
         apply Fin.ext
         exact he
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
     · simp
   rw [hone]
 
@@ -2663,7 +2734,7 @@ lemma suffixSeries_mul_catalan_add_one :
   cases n with
   | zero => simp
   | succ n =>
-    rw [if_neg (by omega), add_zero]
+    rw [ite_eq_right (by omega), add_zero]
     have hp := Nat.choose_succ_succ (2 * n + 1) n
     have hs : (2 * n + 1).choose n = (2 * n + 1).choose (n + 1) := by
       rw [← Nat.choose_symm (n := 2 * n + 1) (k := n) (by omega)]
@@ -2935,17 +3006,17 @@ lemma coeff_stepPolynomial_pow (i r : ℕ) :
     intro d a
     simp [Polynomial.coeff_X_pow, eq_comm]]
   by_cases hir : i ≤ r
-  · rw [if_pos hir]
+  · rw [ite_eq_left hir]
     by_cases hri : r ≤ 2 * i
     · rw [Finset.sum_eq_single (2 * i - r)]
       · have hx : 2 * i - (2 * i - r) = r := by omega
-        rw [if_pos hx]
+        rw [ite_eq_left hx]
         have hj : 2 * i - r ≤ i := by omega
         rw [← Nat.choose_symm hj]
         congr 1
         omega
       · intro b hb hne
-        rw [if_neg]
+        rw [ite_eq_right]
         have hb' := Finset.mem_range.mp hb
         omega
       · intro hnot
@@ -2957,12 +3028,12 @@ lemma coeff_stepPolynomial_pow (i r : ℕ) :
       rw [hc]
       apply Finset.sum_eq_zero
       intro b hb
-      rw [if_neg]
+      rw [ite_eq_right]
       omega
-  · rw [if_neg hir]
+  · rw [ite_eq_right hir]
     apply Finset.sum_eq_zero
     intro b hb
-    rw [if_neg]
+    rw [ite_eq_right]
     have hb' := Finset.mem_range.mp hb
     omega
 
@@ -3044,7 +3115,7 @@ lemma coeff_step_geometric_eq_fibTreePartial_le (m r : ℕ) (hr : r ≤ m) :
       dsimp [t, castPS]
       rw [catalanTreeSeries, map_mul, PowerSeries.map_X, mul_pow]]
     rw [mul_assoc, PowerSeries.coeff_X_pow_mul']
-    exact if_neg (by omega)
+    exact ite_eq_right (by omega)
   have hdifference : PowerSeries.coeff r
       (Polynomial.eval₂ PowerSeries.C t
         ((geomStepPolynomial m).map (Nat.castRingHom ℤ) -
@@ -3114,7 +3185,7 @@ lemma coeff_step_geometric_eq_fibTreePartial (m : ℕ) :
       dsimp [t, castPS]
       rw [catalanTreeSeries, map_mul, PowerSeries.map_X, mul_pow]]
     rw [mul_assoc, PowerSeries.coeff_X_pow_mul']
-    exact if_neg (Nat.not_succ_le_self m)
+    exact ite_eq_right (Nat.not_succ_le_self m)
   have hdifference : PowerSeries.coeff m
       (Polynomial.eval₂ PowerSeries.C t
         ((geomStepPolynomial m).map (Nat.castRingHom ℤ) -
@@ -3166,7 +3237,7 @@ lemma coeff_suffix_mul_step_geometric (m : ℕ) :
   apply Finset.sum_congr rfl
   rintro ⟨i, j⟩ hij
   simp only [Prod.fst, Prod.snd]
-  have hij' := Finset.mem_antidiagonal.mp hij
+  have hij' : i + j = m := by simpa using hij
   rw [coeff_step_geometric_eq_fibTreePartial_le m j (by omega)]
 
 lemma coeff_suffix_mul_fibTree_term (m r : ℕ) :
@@ -3204,7 +3275,7 @@ lemma coeff_suffix_mul_fibPartial_eq_a (m : ℕ) :
   intro x hx
   have hxle : x ≤ m := by simp at hx; omega
   have hcond : m + 1 - 1 - x ≤ m := by omega
-  rw [if_pos hcond]
+  rw [ite_eq_left hcond]
   congr 3 <;> omega
 
 lemma ncard_centeredTreeBits_eq_a (m : ℕ) :
@@ -3443,7 +3514,7 @@ lemma coordForest_of_form_aux {root : EdgeCoord} {w : List EdgeCoord}
     (hw : CoordForestForm root w) : CoordForest root w := by
   generalize hn : w.length = n
   induction n using Nat.strong_induction_on generalizing root w with
-  | h n ih =>
+  | ind n ih =>
     by_cases hnil : w = []
     · subst w
       exact CoordForest.nil
@@ -3498,7 +3569,8 @@ lemma coordForest_of_form_aux {root : EdgeCoord} {w : List EdgeCoord}
                 have hqmem : q₀ ∈ p.concat q := by
                   have hh : (p.concat q).head? = some q₀ := by
                     have hwhole := congrArg List.head? hwdecomp
-                    simpa [List.head?_append_of_ne_nil _ (by simp : p.concat q ≠ [])] using hwhole.symm
+                    simpa [List.head?_append_of_ne_nil _ (by simp : p.concat q ≠ [])]
+                      using hwhole.symm
                   exact List.mem_of_mem_head? hh
                 exact hLavoid (hqroot ▸ hqmem)
               have hfirst : (p.concat q).head? = some (coordLeft root) := by
@@ -3624,7 +3696,7 @@ lemma CoordForest.of_forestForm {root : EdgeCoord} {w : List EdgeCoord}
     (hw : CoordForestForm root w) : CoordForest root w := by
   generalize hn : w.length = n
   induction n using Nat.strong_induction_on generalizing w with
-  | h n ih =>
+  | ind n ih =>
     by_cases hne : w = []
     · subst w
       exact CoordForest.nil
@@ -3721,7 +3793,7 @@ lemma balancedSuffix_realize_forest {s : List Bool}
 lemma CenteredTreeBits_subset_TreeBits (m : ℕ) :
     CenteredTreeBits m ⊆ TreeBits m := by
   intro b hb
-  rw [CenteredTreeBits, Set.mem_setOf_eq] at hb
+  rw [CenteredTreeBits, Set.mem_ofPred_eq] at hb
   rcases hb with ⟨hfb, p, s, he, hp, hs⟩
   have hp0 := balanced_prefix_starts_false he
   have hs0 := balanced_suffix_ends_false he
@@ -3780,7 +3852,7 @@ lemma CenteredTreeBits_subset_TreeBits (m : ℕ) :
     have hpath := hwins.path
     have hlenbits := length_coordsToBits hpath
     rw [hbits] at hlenbits
-    rw [ForestBits, Set.mem_setOf_eq] at hfb
+    rw [ForestBits, Set.mem_ofPred_eq] at hfb
     omega
   rw [TreeBits]
   exact ⟨w, ⟨hwins, hwlen⟩, hbits⟩
@@ -3799,7 +3871,16 @@ lemma coord_enumeration (m : ℕ) : (coordXN (m + 1)).ncard = a m := by
 
 
 
-@[category research open, AMS 5]
+/--
+**A108081 counts the words of `X`.** For `n ≥ 1` the number of words of `XWord`
+of length `n` is `a (n - 1)`. A comment on the [A108081](https://oeis.org/A108081)
+entry writes this count as `a(n+1)` for `n ≤ 12` and asks whether it always holds; the
+statement uses the index that the entry's offset `0` and its listed words give
+(`1`, `2` and `7` words of lengths `1` to `3`, against `a 0`, `a 1`, `a 2`).
+
+Statement copied verbatim from `FormalConjectures/OEIS/108081.lean`
+(`OeisA108081.count_words_in_x_is_a_shifted`).
+-/
 theorem count_words_in_x_is_a_shifted (n : ℕ) :
     n ≥ 1 → Set.ncard (xN n) = a (n - 1) := by
   intro hn

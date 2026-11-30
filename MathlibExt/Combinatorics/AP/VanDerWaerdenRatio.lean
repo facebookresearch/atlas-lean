@@ -14,36 +14,95 @@ Copyright 2025 The Formal Conjectures Authors.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 -/
 
-import Mathlib
+module
 
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+public import Mathlib.Algebra.LinearRecurrence
+public import Mathlib.Algebra.Order.Archimedean.Defs
+public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Algebra.Order.Star.Rat
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Algebra.Polynomial.Basic
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Finset.Defs
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Data.Nat.GCD.BigOperators
+public import Mathlib.Data.Nat.Notation
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.Data.Nat.Prime.Defs
+public import Mathlib.Data.Set.Card
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.FieldTheory.Finite.GaloisField
+public import Mathlib.FieldTheory.Minpoly.Basic
+public import Mathlib.GroupTheory.Nilpotent
+public import Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+public import Mathlib.NumberTheory.Bertrand
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+public import Mathlib.Order.Filter.AtTopBot.Tendsto
+public import Mathlib.Order.Filter.Defs
+public import Mathlib.Order.Interval.Finset.Defs
+public import Mathlib.Order.Lattice.Nat
+public import Mathlib.RingTheory.Flat.TorsionFree
+public import Mathlib.RingTheory.Henselian
+public import Mathlib.RingTheory.IntegralClosure.Algebra.Basic
+public import Mathlib.RingTheory.RegularLocalRing.Defs
+public import Mathlib.RingTheory.SimpleRing.Principal
+public import Mathlib.RingTheory.Trace.Basic
+public import Mathlib.RingTheory.Trace.Defs
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.Linarith.Frontend
+public import Mathlib.Tactic.NormNum.Core
+public import Mathlib.Tactic.Positivity.Core
+public import MathlibExt.Combinatorics.AP.Basic
+public import MathlibExt.Combinatorics.Additive.VanDerWaerdenAP
 
+@[expose] public section
 
+/-!
+# van der Waerden numbers grow faster than `2 ^ k`
 
+For `r` colours and length `k`, `Erdos138.monoAPNumber r k` is the van der Waerden
+number: the least `N` such that every `r`-colouring of `{1, ..., N}` has a
+monochromatic arithmetic progression of length `k`. Writing `W k` for the
+two-colour number, this file proves `W k / 2 ^ k → ∞`, which Erdős asked about in
+*A survey of problems in combinatorial number theory* (1980) and which is
+[Erdős problem 138](https://www.erdosproblems.com/138), variant
+`erdos_138.variants.dvd_two_pow`.
 
+The proof is Berlekamp's construction: for a set `S` of distinct primes one builds
+a two-colouring of `{1, ..., M * Q}`, where `M = ∑ p ∈ S, p` and
+`Q = ∏ p ∈ S, (2 ^ p - 1)`, out of the m-sequences of primitive elements of the
+fields `GF(2 ^ p)`, and shows it has no monochromatic arithmetic progression of
+any length `k ≥ M + 1`.
 
+## Source and provenance
 
+The definitions of `monoAP_guarantee_set`, `monoAPNumber` and `W` (whose docstrings are
+expanded here to state their colour and boundary conventions) and the statement of
+`erdos_138.variants.dvd_two_pow` are copied verbatim from
+`FormalConjectures/ErdosProblems/138.lean` of
+[google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures).
+The statement carried the Formal Conjectures
+attribute `@[category research open, AMS 11]` at the revision this development was
+written against; at commit `d8d031d4998c78575159ccab9a7a9e95ce043883` upstream records it as
+`research solved`, citing a Lean proof
+derived from these Atlas proofs. The Formal Conjectures attributes are dropped here
+because this repository does not depend on `FormalConjecturesUtil`; nothing else in
+the statement is changed. `ContainsMonoAPofLength` is the Formal Conjectures
+definition, ported in `MathlibExt.Combinatorics.AP.Basic`.
 
+## Main results
 
-
-
-
-
-
-
-
-import FormalConjecturesUtil
-
-
-
-
-
-
-
-
-
-
-
-
+- `Erdos138.monoAPNumber`, `Erdos138.W`: van der Waerden numbers.
+- `Erdos138.erdos_138.variants.dvd_two_pow`: `W k / 2 ^ k → ∞`.
+-/
 
 open Nat Filter
 
@@ -56,6 +115,15 @@ namespace Erdos138
 
 
 
+/--
+The set of natural numbers that guarantee a monochromatic arithmetic progression.
+
+A number `N` belongs to this set if, for a number of colours `r` and an arithmetic
+progression length `k`, every colouring `Finset.Icc 1 N → Fin r` of `{1, ..., N}` (not
+necessarily using every colour) contains a monochromatic arithmetic progression of length
+`k`. A monochromatic progression needs a colour, so for `r = 0` the condition fails at
+`N = 0` and holds vacuously for every `N > 0`.
+-/
 def monoAP_guarantee_set (r k : ℕ) : Set ℕ :=
   { N | ∀ coloring : Finset.Icc 1 N → Fin r, ContainsMonoAPofLength coloring k}
 
@@ -72,110 +140,54 @@ lemma one_mem_monoAP_guarantee_set_one : 1 ∈ monoAP_guarantee_set 2 1 := by
   · simp
   · simp [x]
 
+/-- Every two-colouring of a long enough initial interval `{1, ..., N}` has a monochromatic
+arithmetic progression of length `k`: the case `k = 0` is
+`zero_mem_monoAP_guarantee_set_zero`, and for `k > 0` this is van der Waerden's theorem
+`MetaMathlibExt.vanDerWaerden`. -/
 lemma monoAP_guarantee_set_two_nonempty (k : ℕ) :
     (monoAP_guarantee_set 2 k).Nonempty := by
   rcases k with _ | k
   · exact ⟨0, zero_mem_monoAP_guarantee_set_zero⟩
-  · obtain ⟨ι, inst, hι⟩ :=
-      Combinatorics.Line.exists_mono_in_high_dimension (Fin (k + 1)) (Fin 2)
-    letI : Fintype ι := inst
-    let N := Fintype.card ι * k + 1
-    refine ⟨N, ?_⟩
-    intro coloring
-    let encode : (ι → Fin (k + 1)) → ℕ := fun v => 1 + ∑ i, (v i).val
-    have encode_mem (v : ι → Fin (k + 1)) : encode v ∈ Finset.Icc 1 N := by
-      rw [Finset.mem_Icc]
-      constructor
-      · simp [encode]
-      · have hv : ∀ i, (v i).val ≤ k := fun i => Nat.le_of_lt_succ (v i).isLt
-        dsimp [encode, N]
-        calc
-          1 + ∑ i, (v i).val ≤ 1 + ∑ _i : ι, k :=
-            Nat.add_le_add_left (Finset.sum_le_sum fun i _ => hv i) 1
-          _ = Fintype.card ι * k + 1 := by
-            simp [Nat.mul_comm, Nat.add_comm]
-    let C : (ι → Fin (k + 1)) → Fin 2 :=
-      fun v => coloring ⟨encode v, encode_mem v⟩
-    obtain ⟨line, c, hline⟩ := hι C
-    let d := (Finset.univ.filter fun i => line.idxFun i = none).card
-    have d_pos : 0 < d := by
-      obtain ⟨i, hi⟩ := line.proper
-      exact Finset.card_pos.mpr ⟨i, by simp [d, hi]⟩
-    have encode_line (x : Fin (k + 1)) :
-        encode (line x) = encode (line 0) + x.val * d := by
-      classical
-      have hp (i : ι) : (line x i).val = (line 0 i).val +
-          if line.idxFun i = none then x.val else 0 := by
-        cases hopt : line.idxFun i with
-        | none => simp [Combinatorics.Line.coe_apply, hopt]
-        | some a => simp [Combinatorics.Line.coe_apply, hopt]
-      dsimp [encode, d]
-      calc
-        1 + ∑ i, (line x i).val = 1 + ∑ i, ((line 0 i).val +
-            if line.idxFun i = none then x.val else 0) := by simp_rw [hp]
-        _ = 1 + ∑ i, (line 0 i).val +
-            ∑ i, (if line.idxFun i = none then x.val else 0) := by
-          rw [Finset.sum_add_distrib]
-          omega
-        _ = (1 + ∑ i, (line 0 i).val) + x.val *
-            (Finset.univ.filter fun i => line.idxFun i = none).card := by
-          simp [Finset.sum_ite, Nat.mul_comm]
-    let f : Fin (k + 1) → (Finset.Icc 1 N : Set ℕ) :=
-      fun x => ⟨encode (line x), encode_mem (line x)⟩
-    refine ⟨c, Set.range f, ?_, ?_⟩
-    · rw [Set.IsAPOfLength]
-      refine ⟨encode (line 0), d, ?_, ?_⟩
-      · let g : Fin (k + 1) → ℕ := fun x => encode (line x)
-        have hg : Function.Injective g := by
-          intro x y hxy
-          have hx := encode_line x
-          have hy := encode_line y
-          dsimp [g] at hxy
-          rw [hx, hy] at hxy
-          have hm : x.val * d = y.val * d := Nat.add_left_cancel hxy
-          apply Fin.ext
-          exact Nat.mul_right_cancel d_pos hm
-        have himage : (fun x : (Finset.Icc 1 N : Set ℕ) => (x : ℕ)) '' Set.range f =
-            Set.range g := by
-          ext z
-          constructor
-          · rintro ⟨m, ⟨x, rfl⟩, rfl⟩
-            exact ⟨x, rfl⟩
-          · rintro ⟨x, rfl⟩
-            exact ⟨f x, ⟨x, rfl⟩, rfl⟩
-        rw [himage]
-        calc
-          ENat.card (Set.range g) = ENat.card (Fin (k + 1)) :=
-            ENat.card_congr (Equiv.ofInjective g hg).symm
-          _ = (k + 1 : ℕ) := by
-            rw [ENat.card_eq_coe_fintype_card]
-            simp
-      · ext y
-        constructor
-        · rintro ⟨m, ⟨x, rfl⟩, rfl⟩
-          refine ⟨x.val, ?_, ?_⟩
-          · exact_mod_cast x.isLt
-          · simpa [f, nsmul_eq_mul] using (encode_line x).symm
-        · rintro ⟨j, hj, rfl⟩
-          have hj' : j < k + 1 := by exact_mod_cast hj
-          let x : Fin (k + 1) := ⟨j, hj'⟩
-          refine ⟨f x, ⟨x, rfl⟩, ?_⟩
-          change encode (line x) = encode (line 0) + j * d
-          simpa [x] using encode_line x
-    · rintro m ⟨x, rfl⟩
-      exact hline x
+  obtain ⟨N, hN⟩ := MetaMathlibExt.vanDerWaerden 2 (k + 1) two_pos k.succ_pos
+  refine ⟨N, fun coloring => ?_⟩
+  obtain ⟨a, d, ha, hd, haN, hmono⟩ := hN fun m => coloring ⟨m.1, Finset.mem_Icc.2 m.2⟩
+  have hbound (x : Fin (k + 1)) : 1 ≤ a + x.val * d ∧ a + x.val * d ≤ N := by
+    have : x.val * d ≤ k * d := Nat.mul_le_mul_right d (Nat.lt_succ_iff.1 x.isLt)
+    rw [Nat.add_sub_cancel] at haN
+    omega
+  let f : Fin (k + 1) → (Finset.Icc 1 N : Set ℕ) :=
+    fun x => ⟨a + x.val * d, Finset.mem_Icc.2 (hbound x)⟩
+  have hf : Function.Injective fun x : Fin (k + 1) => a + x.val * d := fun x y hxy =>
+    Fin.ext (Nat.mul_right_cancel hd (Nat.add_left_cancel hxy))
+  refine ⟨coloring (f 0), Set.range f, ⟨a, d, ?_, ?_⟩, ?_⟩
+  · rw [← Set.range_comp]
+    change ENat.card (Set.range fun x : Fin (k + 1) => a + x.val * d) = _
+    rw [ENat.card_congr (Equiv.ofInjective _ hf).symm, ENat.card_eq_coe_fintype_card]
+    simp
+  · ext y
+    constructor
+    · rintro ⟨m, ⟨x, rfl⟩, rfl⟩
+      exact ⟨x.val, by exact_mod_cast x.isLt, by simp [f]⟩
+    · rintro ⟨j, hj, rfl⟩
+      have hj' : j < k + 1 := by exact_mod_cast hj
+      exact ⟨f ⟨j, hj'⟩, ⟨_, rfl⟩, by simp [f]⟩
+  · rintro m ⟨x, rfl⟩
+    exact (hmono x.val x.isLt (hbound x).1 (hbound x).2 (by simpa using hbound 0)).trans
+      (by simp [f])
 
-
-
-
-
+/--
+The **van der Waerden number**: the least natural number `N` (possibly `0`) such that every
+colouring of `{1, ..., N}` by `Fin r` contains a monochromatic arithmetic progression of
+length `k`. It is defined as the infimum `sInf` of `monoAP_guarantee_set r k`, which is `0`
+if that set is empty.
+-/
 noncomputable def monoAPNumber (r k : ℕ) : ℕ := sInf (monoAP_guarantee_set r k)
 
 lemma le_monoAPNumber_of_not_guarantee_before {r k L : ℕ}
     (hne : (monoAP_guarantee_set r k).Nonempty)
     (hbad : ∀ N < L, N ∉ monoAP_guarantee_set r k) :
     L ≤ monoAPNumber r k := by
-  rw [monoAPNumber, le_csInf_iff'' hne]
+  rw [monoAPNumber, le_csInf_iff' hne]
   intro N hN
   by_contra hLN
   exact hbad N (Nat.lt_of_not_ge hLN) hN
@@ -268,6 +280,11 @@ lemma exists_bad_coloring_of_lt_two_mul_sub_one {k N : ℕ} (hk : 1 ≤ k)
 
 
 
+/--
+An abbreviation for the van der Waerden number for 2 colours, commonly written as `W(k)`:
+the least natural number `N` (possibly `0`; `W 0 = 0`) such that every 2-colouring of
+`{1, ..., N}` contains a monochromatic arithmetic progression of length `k`.
+-/
 noncomputable abbrev W : ℕ → ℕ := monoAPNumber 2
 
 lemma W_mem_monoAP_guarantee_set (k : ℕ) :
@@ -285,7 +302,7 @@ lemma le_W_iff_exists_bad_coloring {k L : ℕ} (hL : 0 < L) :
   constructor
   · intro hle
     by_contra hn
-    push_neg at hn
+    push Not at hn
     have hm : L - 1 ∈ monoAP_guarantee_set 2 k := hn
     have hWle : W k ≤ L - 1 := Nat.sInf_le hm
     omega
@@ -321,12 +338,10 @@ lemma W_one : W 1 = 1 := by
   · exact Nat.sInf_le one_mem_monoAP_guarantee_set_one
   · exact W_ge_length 1
 
-def erdos_138_variants_dvd_two_pow_statement : Prop := atTop.Tendsto (fun k => ((W k : ℚ)/ (2 ^ k))) atTop
-
 lemma tendsto_ratio_of_nat_lower
     (h : ∀ n : ℕ, ∀ᶠ k : ℕ in atTop, n * 2 ^ k ≤ W k) :
-    erdos_138_variants_dvd_two_pow_statement := by
-  rw [erdos_138_variants_dvd_two_pow_statement, Filter.tendsto_atTop]
+    atTop.Tendsto (fun k => (W k : ℚ) / 2 ^ k) atTop := by
+  rw [Filter.tendsto_atTop]
   intro b
   obtain ⟨n : ℕ, hn⟩ := exists_nat_ge b
   filter_upwards [h n] with k hk
@@ -337,18 +352,18 @@ lemma tendsto_ratio_of_nat_lower
       exact_mod_cast hk
 
 lemma tendsto_ratio_iff_nat_lower :
-    erdos_138_variants_dvd_two_pow_statement ↔
+    atTop.Tendsto (fun k => (W k : ℚ) / 2 ^ k) atTop ↔
       ∀ n : ℕ, ∀ᶠ k : ℕ in atTop, n * 2 ^ k ≤ W k := by
   constructor
   · intro h n
-    rw [erdos_138_variants_dvd_two_pow_statement, Filter.tendsto_atTop] at h
+    rw [Filter.tendsto_atTop] at h
     filter_upwards [h (n : ℚ)] with k hk
     rw [le_div_iff₀ (by positivity : (0 : ℚ) < 2 ^ k)] at hk
     exact_mod_cast hk
   · exact tendsto_ratio_of_nat_lower
 
 lemma tendsto_ratio_iff_eventually_bad_coloring :
-    erdos_138_variants_dvd_two_pow_statement ↔
+    atTop.Tendsto (fun k => (W k : ℚ) / 2 ^ k) atTop ↔
       ∀ n : ℕ, ∀ᶠ k : ℕ in atTop,
         ∃ coloring : Finset.Icc 1 ((n + 1) * 2 ^ k - 1) → Fin 2,
           ¬ ContainsMonoAPofLength coloring k := by
@@ -367,7 +382,7 @@ lemma exists_distinct_prime_sum_aux (N : ℕ) :
     ∃ S : Finset ℕ, (∀ p ∈ S, Nat.Prime p) ∧
       (S.sum (fun p => p) = N ∨ S.sum (fun p => p) + 1 = N) := by
   induction N using Nat.strong_induction_on with
-  | h N ih =>
+  | ind N ih =>
     by_cases hN : N < 2
     · have hcases : N = 0 ∨ N = 1 := by omega
       rcases hcases with rfl | rfl
@@ -424,7 +439,7 @@ lemma one_sub_sum_le_prod_one_sub {α : Type*} [DecidableEq α]
       Finset.prod_nonneg fun i hi =>
         sub_nonneg.mpr (hf1 i (Finset.mem_insert_of_mem hi))
     have hprod1 : ∏ i ∈ S, (1 - f i) ≤ 1 := by
-      apply Finset.prod_le_one
+      apply Finset.prod_le_one₀
       · intro i hi
         exact sub_nonneg.mpr (hf1 i (Finset.mem_insert_of_mem hi))
       · intro i hi
@@ -548,14 +563,15 @@ lemma minpoly_primitiveBinaryUnit_pow_natDegree {p d : ℕ} (hp : Nat.Prime p)
   · exfalso
     have hrange := minpoly.natDegree_eq_one_iff.mp hdeg
     rcases hrange with ⟨z, hz⟩
-    fin_cases z
-    · have hzero : β = 0 := by simpa using hz.symm
+    have hz01 : ∀ w : ZMod 2, w = 0 ∨ w = 1 := by decide
+    rcases hz01 z with rfl | rfl
+    · have hzero : β = 0 := by simpa [map_zero] using hz.symm
       have hne : β ≠ 0 := by
         dsimp [β]
         exact pow_ne_zero _ (Units.ne_zero _)
       exact hne hzero
     · apply hβ1
-      simpa using hz.symm
+      simpa [map_one] using hz.symm
   · exact hdeg
 
 lemma polynomial_coeff_finset_sum {R ι : Type*} [CommRing R] [DecidableEq ι]
@@ -573,44 +589,35 @@ noncomputable def recurrenceOfMonic {R : Type*} [CommRing R]
 lemma recurrenceOfMonic_charPoly {R : Type*} [CommRing R] {P : Polynomial R}
     (hP : P.Monic) : (recurrenceOfMonic P).charPoly = P := by
   classical
-  apply Polynomial.ext
-  intro n
+  refine AddMonoidAlgebra.ext ?_
+  ext n
   rw [LinearRecurrence.charPoly]
   simp only [recurrenceOfMonic, Polynomial.coeff_sub, Polynomial.coeff_monomial,
     Polynomial.coeff_X_pow]
   rw [polynomial_coeff_finset_sum]
-  simp only [Polynomial.coeff_monomial]
+  simp only [Polynomial.coeff_monomial, Finsupp.single_apply]
+  -- Replace the `Fintype (Fin (recurrenceOfMonic P).order)` instance coming from
+  -- `LinearRecurrence.charPoly` by the canonical `Fintype (Fin P.natDegree)` one, which the
+  -- rewrites below match against. The two are definitionally equal.
+  show ((if P.natDegree = n then (1 : R) else 0) -
+      ∑ x : Fin P.natDegree, if (x : ℕ) = n then -P.coeff (x : ℕ) else 0) = P.coeff n
   by_cases hn : n = P.natDegree
   · subst n
-    have hz : (∑ i : Fin P.natDegree,
-        if (i : ℕ) = P.natDegree then -P.coeff i else 0) = 0 := by
-      apply Finset.sum_eq_zero
-      intro i hi
-      simp [Nat.ne_of_lt i.isLt]
-    rw [hz]
+    rw [Finset.sum_eq_zero (fun i _ => by simp [Nat.ne_of_lt i.isLt])]
     simp [hP.coeff_natDegree]
   · by_cases hlt : n < P.natDegree
-    · have hs : (∑ i : Fin P.natDegree,
-          if (i : ℕ) = n then -P.coeff i else 0) = -P.coeff n := by
-        rw [Finset.sum_eq_single ⟨n, hlt⟩]
-        · simp
-        · intro b hb hne
-          have hv : (b : ℕ) ≠ n := by
-            intro he
-            exact hne (Fin.ext he)
-          simp [hv]
-        · simp
-      rw [hs]
+    · rw [Finset.sum_eq_single (⟨n, hlt⟩ : Fin P.natDegree)
+        (fun b _ hne => by
+          have hv : (b : ℕ) ≠ n := fun he => hne (Fin.ext he)
+          simp [hv])
+        (fun hnot => absurd (Finset.mem_univ _) hnot)]
       simp [hn, Ne.symm hn]
     · have hgt : P.natDegree < n := by omega
       have hc : P.coeff n = 0 := Polynomial.coeff_eq_zero_of_natDegree_lt hgt
-      have hz : (∑ i : Fin P.natDegree,
-          if (i : ℕ) = n then -P.coeff i else 0) = 0 := by
-        apply Finset.sum_eq_zero
-        intro i hi
+      rw [Finset.sum_eq_zero (fun i _ => by
+        have hi := i.isLt
         have hv : (i : ℕ) ≠ n := by omega
-        simp [hv]
-      rw [hz, hc]
+        simp [hv]), hc]
       simp [hn, Ne.symm hn]
 
 noncomputable def recurrenceMap {R S : Type*} [CommRing R] [CommRing S]
@@ -622,7 +629,7 @@ lemma recurrenceMap_charPoly {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) (E : LinearRecurrence R) :
     (recurrenceMap f E).charPoly = E.charPoly.map f := by
   rw [LinearRecurrence.charPoly, LinearRecurrence.charPoly]
-  simp [recurrenceMap, Polynomial.map_sub, Polynomial.map_sum]
+  simp [recurrenceMap, Polynomial.map_sub, Polynomial.map_sum] <;> rfl
 
 lemma linearMap_solution {R S : Type*} [CommRing R] [CommRing S]
     [Algebra R S] (E : LinearRecurrence R) (u : ℕ → S)
@@ -631,7 +638,8 @@ lemma linearMap_solution {R S : Type*} [CommRing R] [CommRing S]
   intro n
   have hh := congrArg L (h n)
   rw [map_sum] at hh
-  simpa [recurrenceMap, ← Algebra.smul_def] using hh
+  simp only [recurrenceMap, ← Algebra.smul_def, map_smul, smul_eq_mul] at hh
+  exact hh
 
 lemma trace_mul_geom_solution {K F : Type*} [Field K] [Field F] [Algebra K F]
     [FiniteDimensional K F] (P : Polynomial K) (hP : P.Monic)
@@ -674,7 +682,7 @@ lemma combinedMinpoly_natDegree_le (S : Finset ℕ)
   · apply Finset.sum_le_sum
     intro p hp
     simpa [GaloisField.finrank 2 (hS p hp).ne_zero] using
-      (minpoly.natDegree_le (K := ZMod 2)
+      (minpoly.natDegree_le (A := ZMod 2)
         ((primitiveBinaryUnit p : BinaryGaloisField p) ^ d))
   · intro p hp
     exact minpoly.ne_zero (IsIntegral.of_finite (ZMod 2)
@@ -726,9 +734,10 @@ lemma combinedDifference_solution (S : Finset ℕ) (a d : ℕ) :
 lemma solution_eq_zero_of_initial {R : Type*} [CommSemiring R]
     (E : LinearRecurrence R) (u : ℕ → R) (hu : E.IsSolution u)
     (hzero : ∀ i < E.order, u i = 0) : u = 0 := by
-  apply (E.sol_eq_of_eq_init u 0 hu (show E.IsSolution (0 : ℕ → R) from E.solSpace.zero_mem)).mpr
+  apply (E.eq_iff_eqOn_range_order u 0 hu
+    (show E.IsSolution (0 : ℕ → R) from E.solSpace.zero_mem)).mpr
   intro i hi
-  have hil : i < E.order := by simpa using hi
+  have hil : i < E.order := Finset.mem_range.mp hi
   simpa using hzero i hil
 
 noncomputable def binaryMSequence (p : ℕ) (n : ℕ) : ZMod 2 :=
@@ -796,7 +805,7 @@ lemma exists_active_prime {S : Finset ℕ} (hS : ∀ p ∈ S, Nat.Prime p)
     {d : ℕ} (hdQ : ¬ (S.prod fun p => 2 ^ p - 1) ∣ d) :
     ∃ p ∈ S, ¬ 2 ^ p - 1 ∣ d := by
   by_contra h
-  push_neg at h
+  push Not at h
   exact hdQ (prod_mersenne_dvd hS h)
 
 lemma mersenne_coprime_prod_erase {S : Finset ℕ}
@@ -831,9 +840,9 @@ lemma componentDifference_nonzero_somewhere {p a d T : ℕ} (hp : Nat.Prime p)
   obtain ⟨b, hb⟩ : ∃ b : BinaryGaloisField p,
       (Algebra.trace (ZMod 2) (BinaryGaloisField p)) (c * b) ≠ 0 := by
     by_contra hn
-    push_neg at hn
+    push Not at hn
     apply hc
-    apply (traceForm_nondegenerate (ZMod 2) (BinaryGaloisField p) c)
+    apply (traceForm_nondegenerate (ZMod 2) (BinaryGaloisField p)).1 c
     intro b
     simpa only [Algebra.traceForm_apply] using hn b
   have hlin : LinearIndependent (ZMod 2)
@@ -847,7 +856,7 @@ lemma componentDifference_nonzero_somewhere {p a d T : ℕ} (hp : Nat.Prime p)
       simp [GaloisField.finrank 2 hp.ne_zero])
   have hbexp := B.sum_repr b
   by_contra hall
-  push_neg at hall
+  push Not at hall
   have hzero (i : Fin p) :
       (Algebra.trace (ZMod 2) (BinaryGaloisField p)) (c * β ^ (i : ℕ)) = 0 := by
     have heq : componentDifference p a d ((i : ℕ) + T) -
@@ -999,7 +1008,7 @@ lemma bad_coloring_from_prime_set {S : Finset ℕ} {k N : ℕ}
       simpa using x0.property
     have hx0lo := hp.1
     rw [hx0] at hx0lo
-    simpa using hx0lo
+    omega
   have hxMle : a + M * d ≤ N := by
     rw [← hxM]
     exact (Finset.mem_Icc.mp xM.property).2
@@ -1021,9 +1030,16 @@ lemma bad_coloring_from_prime_set {S : Finset ℕ} {k N : ℕ}
 
 
 
-@[category research open, AMS 11]
+/--
+**`W k / 2 ^ k → ∞`** (Erdős, *A survey of problems in combinatorial number theory*,
+1980; [Erdős problem 138](https://www.erdosproblems.com/138)). Erdős asked whether
+$W(k)/2^k \to \infty$ for the two-colour van der Waerden numbers; it does.
+
+Statement copied verbatim from `FormalConjectures/ErdosProblems/138.lean`
+(`Erdos138.erdos_138.variants.dvd_two_pow`).
+-/
 theorem erdos_138.variants.dvd_two_pow :
-    erdos_138_variants_dvd_two_pow_statement := by
+    atTop.Tendsto (fun k => ((W k : ℚ)/ (2 ^ k))) atTop := by
   rw [tendsto_ratio_iff_eventually_bad_coloring]
   intro n
   filter_upwards [eventually_ge_atTop (8 * (n + 1) + 2)] with k hk
@@ -1061,8 +1077,7 @@ theorem erdos_138.variants.dvd_two_pow :
         Nat.mul_le_mul_right (2 ^ (k - 3)) hcoef
       _ ≤ M * Q := Nat.mul_le_mul hMlow hQlow
   apply bad_coloring_from_prime_set hS (by simpa [M] using hMpos)
-  · dsimp [M]
-    rcases hsum with hsum | hsum <;> omega
+  · rcases hsum with hsum | hsum <;> omega
   · have hsub : (n + 1) * 2 ^ k - 1 ≤ M * Q :=
       (Nat.sub_le ((n + 1) * 2 ^ k) 1).trans hlarge
     simpa [M, Q] using hsub
