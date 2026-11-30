@@ -160,10 +160,7 @@ the hyperbolic measure is `dx dy / y²`, and the product of the `q`-expansions i
 right side (`rankin_integral_strip`); the strip integrals of `|f|² y^{σ + k - 2}` are finite for
 `σ > 1` (`lintegral_strip_norm_sq_ne_top`).
 
-Source: A. P. Ogg, *On a convolution of L-series*, Invent. Math. 7 (1969), 297–312, §2, p. 302,
-and W.-C. W. Li, *Newforms and functional equations*, Math. Ann. 212 (1975), 285–315, §4,
-p. 312, for the identity (cited, not read); the proof here composes the unfolding and the strip
-integral and is worked out here. -/
+Source: worked out here, composing the unfolding and the strip integral. -/
 theorem rankin_unfolding_identity {N : ℕ} [NeZero N] {k : ℤ} (hk : 0 ≤ k)
     (f g : CuspForm (Gamma1 N) k)
     (hinv : ∀ γ ∈ Gamma0 N, ∀ z : ℍ, f (γ • z) * (starRingEnd ℂ) (g (γ • z)) *
