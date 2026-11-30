@@ -43,8 +43,8 @@ namespace MathlibExt.NumberTheory.ErdosProblem1102Wanted
 
 @[expose] public section
 
-/-- `A` has property Q if squarefree shifts occur infinitely often above
-every element. -/
+/-- `A` has property Q if there are infinitely many `n` such that, for every `a ∈ A` with
+`a < n`, the sum `n + a` is squarefree. The same `n` must work for all such `a`. -/
 def HasPropertyQ (A : Set ℕ) : Prop :=
   {n : ℕ | ∀ a ∈ A, a < n → Squarefree (n + a)}.Infinite
 
@@ -159,8 +159,9 @@ private theorem tendsto_prime_square_product :
 Resolved true: All four formalized targets are proved by van Doorn and Tao (arXiv:2512.01087,
 Theorems 1-3): every sequence with property P has density zero (densityZeroOfP), with the
 density allowed to tend to zero arbitrarily slowly (arbitrarilySlowP); every sequence with
-property Q has upper density at most 6/π^2 (upperDensityQ); and a squarefree sequence with
-property Q has density exactly 6/π^2 (sharpDensityQ). erdosproblems.com/1102 (checked
+property Q has upper density at most 6/π^2 (upperDensityQ); and there exists a squarefree sequence
+with property Q that has density exactly 6/π^2 (sharpDensityQ). A sparse subsequence can still have
+squarefree terms and property Q while having density zero. erdosproblems.com/1102 (checked
 2026-10-22) lists the problem as solved; whether 2^n ± 1 or n! ± 1 have property P is open there
 and is not formalized (see gaps). This target holds: Theorem 2: every sequence with property Q
 has upper density at most 6/pi^2. Source: van Doorn and Tao [vDTa25] (growth rates for P and Q),
