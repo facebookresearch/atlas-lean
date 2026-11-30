@@ -23,6 +23,7 @@ Epidemics driven by random transmission, movement or immunity: stochastic differ
 - [Moment-closure bounds for the stochastic SIS epidemic](moment-closure-bounds-for-the-stochastic-sis-epidemic/README.md)
 - [Time-varying vaccination of branching-process epidemics](time-varying-vaccination-of-branching-process-epidemics/README.md)
 - [Policy evaluation under stochastic SIRD dynamics](policy-evaluation-under-stochastic-sird-dynamics/README.md)
+- [Pathogen emergence on contact networks](pathogen-emergence-on-contact-networks/README.md)
 - [Chain-binomial SVIR model with contact-driven vaccination](chain-binomial-svir-model-with-contact-driven-vaccination/README.md)
 - [Contact tracing with delay](contact-tracing-with-delay/README.md)
 - [Multiscale limits of stochastic vector-borne epidemics](multiscale-limits-of-stochastic-vector-borne-epidemics/README.md)
