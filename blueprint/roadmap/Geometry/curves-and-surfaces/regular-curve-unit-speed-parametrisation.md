@@ -42,6 +42,7 @@ The extension of $\gamma$ is $C^1$ on $[a,b]\subset I$, so the compact $C^1$ len
 
 ## Sources
 
+- UCLA Math 120A, *Differential Geometry*, Definitions 1.4 and 2.4 and [Theorem 2.5](https://www.math.ucla.edu/~sucharit/120A-notes.html#thm-arclength-reparam): taking $k=1$, the signed arc-length clock on the whole regular interval has an increasing $C^1$ inverse on its open image, and composing the curve with this inverse gives unit speed.
 - A. Petrunin and S. Zamora Barrera, [*What is differential geometry: curves and surfaces*](https://arxiv.org/pdf/2012.11814v7), Proposition 2.11, pp. 19–20, treats the smooth regular case.
 - For the $C^1$ argument: Jiří Lebl, *Basic Analysis*, [§5.3, Theorem 5.3.3](https://www.jirka.org/ra/html/sec_ftc.html) (differentiating the primitive) and [§4.4, Lemma 4.4.1 and Theorem 4.4.2](https://www.jirka.org/ra/html/sec_ift.html) (inverting a real function with nonzero derivative).
 - The length-interval factorisation is the regular-curve case of the question in the [Tau Ceti geometric measure theory roadmap, G1](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/GeometricMeasureTheory/README.md#L106-L139).
