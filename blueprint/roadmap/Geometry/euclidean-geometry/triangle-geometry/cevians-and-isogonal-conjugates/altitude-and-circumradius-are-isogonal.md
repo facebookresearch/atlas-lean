@@ -6,7 +6,7 @@ $$
 \angle B A H_A = \angle O A C.
 $$
 
-The statement holds for every nondegenerate triangle. When the angle at $B$ is right, $H_A = B$ and $O$ is the midpoint of $AC$; when the angle at $A$ is right, $O$ is the midpoint of $BC$. When the triangle is acute, so that its orthocenter $H$ is interior, applying the statement at the three vertices shows that $H$ and $O$ are isogonal conjugates.
+The statement holds for every nondegenerate triangle. When the angle at $B$ is right, $H_A = B$ and $O$ is the midpoint of $AC$; when the angle at $A$ is right, $O$ is the midpoint of $BC$. When the triangle is acute, so that its orthocenter $H$ is interior, applying the statement at the three vertices shows that $H$ and $O$ are isogonal conjugates, in the sense of [the isogonal conjugate of an interior point](isogonal-conjugate.md).
 
 ## Proof sketch
 
