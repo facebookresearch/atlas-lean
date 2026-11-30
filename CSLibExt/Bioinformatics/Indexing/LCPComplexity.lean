@@ -331,8 +331,9 @@ theorem repeatScan_steps (k r : ℕ) (edges : List ℕ) :
   | nil => rfl
   | cons d ds ih => simp only [repeatScan]; split <;> simp [ih]
 
-/-- List, in order, the lengths of the maximal nonempty runs of edges at least `k`.
-`r` is the length carried in from the preceding chunk; use zero for a complete array. -/
+/-- For `k > 0`, list the edge counts of maximal runs whose LCPs are at least `k`, in order.
+`r` counts qualifying edges carried in from a preceding chunk; start at zero for a complete array.
+At `k = 0` no new edge qualifies: only a nonzero carry is emitted. -/
 def runLengths (k : ℕ) : ℕ → List ℕ → List ℕ
   | r, [] => if r = 0 then [] else [r]
   | r, d :: ds => if 0 < k ∧ k ≤ d then runLengths k (r + 1) ds

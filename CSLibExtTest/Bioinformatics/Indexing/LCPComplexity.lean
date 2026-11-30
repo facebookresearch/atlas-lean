@@ -72,11 +72,12 @@ private def checkWord (s : List ℕ) : Bool := Id.run do
 #guard repeatRate [0, 0, 0] 2 = some 1
 #guard repeatRate [0, 0, 0] 4 = none
 #guard kmerRate [0, 0, 0] 0 = none
--- First and last edges are both high, separated by a low edge. Equal edge values
--- in two disjoint runs are not one repeat class.
-#guard lcpArray [0, 1, 0, 1] = [2, 0, 1]
-#guard runLengths 1 0 (lcpArray [0, 1, 0, 1]) = [1, 1]
-#guard repeatScan 1 0 (lcpArray [0, 1, 0, 1]) = (4, 3)
+#guard runLengths 0 0 [0, 2] = []
+#guard runLengths 0 3 [0, 2] = [3]
+-- The equal first and last LCPs belong to different 1-mers, separated by the zero edge.
+#guard lcpArray [0, 0, 1, 1] = [1, 0, 1]
+#guard runLengths 1 0 (lcpArray [0, 0, 1, 1]) = [1, 1]
+#guard repeatScan 1 0 (lcpArray [0, 0, 1, 1]) = (4, 3)
 #guard runLengths 1 0 (lcpArray [0, 0, 0, 0]) = [3]
 #guard repeatScan 1 0 [2, 0, 3, 1, 0, 2] = (7, 6)
 #guard distinctScan 1 2 [0] [0] = (0, 1)
