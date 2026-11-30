@@ -2,7 +2,7 @@
 
 Provability in the logic of bunched implications BI is undecidable; equivalently, the equational theory of BI-algebras is undecidable. More generally, every class of distributive residuated lattices with a disjointive negation that contains one specific powerset algebra has an undecidable equational theory.
 
-**Setting.** Formulas of [BI](../../proof-theory/logic-of-bunched-implications.md) are built from propositional letters and $\top, \bot, 1$ with $\wedge$, $\vee$, $\to$ and the multiplicatives $\ast$, $\mathrel{-\!\!\ast}$; bunches are built from formulas and the units $\varnothing_+$, $\varnothing_\times$ with the additive and multiplicative combinations $;$ and $,$, and provability refers to the bunched sequent calculus LBI. A *BI-algebra* $(A, \wedge, \vee, \to, \top, \bot, \ast, \mathrel{-\!\!\ast}, 1)$ is a Heyting algebra with a commutative monoid $(A, \ast, 1)$ residuated by $\mathrel{-\!\!\ast}$: $x \ast y \leq z$ iff $y \leq x \mathrel{-\!\!\ast} z$. A *disjointive distributive residuated lattice* $(A, \wedge, \vee, \top, \bot, \neg, \cdot, \backslash, /)$ is a bounded distributive lattice with a semigroup $(A, \cdot)$ residuated by $\backslash$ and $/$, and a unary operation with $x \wedge \neg x = \bot$. The algebra $\mathcal{P}_\omega(\mathbb{N})^+$ has universe the set of all sets of finite subsets of $\mathbb{N}$, Boolean operations, $X \ast Y = \{x \cup y : x \in X, y \in Y\}$, its residual, and unit $\{\varnothing\}$.
+**Setting.** Formulas of [BI](../../proof-theory/bunched-implications-foundations/formulas-and-bunches-of-bi.md) are built from propositional letters and $\top, \bot, 1$ with $\wedge$, $\vee$, $\to$ and the multiplicatives $\ast$, $\mathrel{-\!\!\ast}$; bunches are built from formulas and the units $\varnothing_+$, $\varnothing_\times$ with the additive and multiplicative combinations $;$ and $,$, and provability refers to the bunched sequent calculus LBI. A *BI-algebra* $(A, \wedge, \vee, \to, \top, \bot, \ast, \mathrel{-\!\!\ast}, 1)$ is a Heyting algebra with a commutative monoid $(A, \ast, 1)$ residuated by $\mathrel{-\!\!\ast}$: $x \ast y \leq z$ iff $y \leq x \mathrel{-\!\!\ast} z$. A *disjointive distributive residuated lattice* $(A, \wedge, \vee, \top, \bot, \neg, \cdot, \backslash, /)$ is a bounded distributive lattice with a semigroup $(A, \cdot)$ residuated by $\backslash$ and $/$, and a unary operation with $x \wedge \neg x = \bot$. The algebra $\mathcal{P}_\omega(\mathbb{N})^+$ has universe the set of all sets of finite subsets of $\mathbb{N}$, Boolean operations, $X \ast Y = \{x \cup y : x \in X, y \in Y\}$, its residual, and unit $\{\varnothing\}$.
 
 **Theorem (Galatos, Jipsen, Knudstorp and Ramanayake).**
 
@@ -14,7 +14,7 @@ By contrast, the variety of distributive residuated lattices with unit has a dec
 
 ## Depends on
 
-- [Logic of bunched implications](../../proof-theory/logic-of-bunched-implications.md)
+- [The sequent calculus LBI](../../proof-theory/bunched-implications-foundations/sequent-calculus-lbi.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
