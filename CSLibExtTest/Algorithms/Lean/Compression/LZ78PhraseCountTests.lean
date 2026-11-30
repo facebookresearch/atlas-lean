@@ -17,7 +17,7 @@ The value of the correction term at `k = 2`, `n = 2 ^ 15` and at `k = 3`, `n = 3
 the convention `0` where `log_k n = 0`; the bound applied to every binary word of length
 `2 ^ 15` and every ternary word of length `3 ^ 8`; the Ziv–Lempel word
 `0 1 00 01 10 11`, parsed into all six nonempty binary words of length at most
-two; a constant sequence;
+two; a constant sequence; a period-two prefix whose final phrase repeats;
 and one counterexample for each of the hypotheses `2 ≤ k` (a one-letter alphabet),
 positivity of `(1 - ε_n) log_k n` (a word of length one), distinct phrases (repeated phrases),
 `0 < p` (period `0`) and `2 ≤ k` for eventual positivity (`k = 1`).
@@ -167,6 +167,15 @@ theorem lz78PhraseCount_constant :
   refine ⟨by decide, ?_⟩
   exact LZ78.length_parse_le_of_periodic (fun _ => rfl) one_pos 10
 
+/-- A repeated final phrase: the period-two prefix `0 1 0` parses as `[0], [1], [0]`, and its
+distinct-parsing inequality at `m = 2` reads `2 · 3 ≤ 3 + 2 · 2 ^ 2`. -/
+theorem lz78PhraseCount_period_two_parse :
+    LZ78.parse [false, true, false] = [[false], [true], [false]] ∧
+      2 * (LZ78.parse [false, true, false]).length ≤
+        [false, true, false].length + 2 * Fintype.card Bool ^ 2 := by
+  refine ⟨by decide, ?_⟩
+  exact LZ78.mul_length_parse_le Fintype.card_bool.ge _ 2
+
 /-- A positive period is needed: every `s` has period `0`, and the identity sequence parses
 `0 1 2` into `3` phrases, more than `√(2 · 0 · 3) + 1 = 1`. -/
 theorem lz78PhraseCount_period_zero :
@@ -284,6 +293,7 @@ theorem lz78PhraseCount_ternary_three_pow (x : List (Fin 3)) (hx : x.length = 3 
 #print axioms lz78PhraseCount_length_one
 #print axioms lz78PhraseCount_repeated
 #print axioms lz78PhraseCount_constant
+#print axioms lz78PhraseCount_period_two_parse
 #print axioms lz78PhraseCount_period_zero
 #print axioms lz78PhraseCount_base_one
 #print axioms lz78PhraseCount_eventually_two
