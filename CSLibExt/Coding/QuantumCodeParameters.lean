@@ -45,11 +45,11 @@ local notation "Bits" => (Fin n → ZMod 2)
 local notation "Operator" => Matrix Bits Bits ℂ
 
 /-- **`[[n, k, d]]` quantum code.** For positive `n`, `k`, and `d`, a subspace `Q` of the complex
-amplitudes on the `n`-qubit computational basis has dimension `2^k`, and its orthogonal projector
-projector (a self-adjoint idempotent with range `Q`) has Pauli distance at least `d` but not at
-least `d + 1`. The least-weight characterization of John Preskill (Chapter 7, Section 7.3.1,
-equation (7.34)) is proved in `isNKDQuantumCode_iff`. The separate `k = 0` convention of Daniel
-Gottesman (PhD thesis, Section 3.2) is excluded. -/
+amplitudes on the `n`-qubit computational basis is an `[[n, k, d]]` code when it has dimension
+`2^k` and its orthogonal projector (the self-adjoint idempotent with range `Q`) has Pauli distance
+at least `d` but not at least `d + 1`. The least-weight characterization of John Preskill
+(Chapter 7, Section 7.3.1, equation (7.34)) is proved in `isNKDQuantumCode_iff`. The separate
+`k = 0` convention of Daniel Gottesman (PhD thesis, Section 3.2) is excluded. -/
 def IsNKDQuantumCode (n k d : ℕ) (Q : Submodule ℂ ((Fin n → ZMod 2) → ℂ)) : Prop :=
   1 ≤ n ∧ 1 ≤ k ∧ 1 ≤ d ∧ Module.finrank ℂ Q = 2 ^ k ∧
     ∃ P : Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ,
