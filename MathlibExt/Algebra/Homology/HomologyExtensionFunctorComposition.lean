@@ -45,7 +45,7 @@ private theorem mapped_projection_epi (T : C ⥤ E)
     CokernelCofork.ofπ (cokernel.π f) (cokernel.condition f)
   have hq : IsColimit q := cokernelIsCokernel f
   change Epi (q.map T).π
-  exact epi_of_isColimit_cofork (c := q.map T) (CokernelCofork.mapIsColimit hq T)
+  exact epi_of_isColimit_cofork (c := q.map T) (CokernelCofork.mapIsColimit q hq T)
 
 private theorem inverse_homology_comparison_comp (F : C ⥤ D) (G : D ⥤ E)
     [F.PreservesZeroMorphisms] [G.PreservesZeroMorphisms]
@@ -209,7 +209,17 @@ theorem homologyExtensionMapFunctorIso_comp_comparison (hS : S.ShortExact)
           (G.mapHomologicalComplex c))
         (hS.map_of_exact ((F ⋙ G).mapHomologicalComplex c)) k i j hki hij =
       (homologyExtensionMapFunctorIso hS (F ⋙ G) k i j hki hij).hom := by
-  rw [sequence_comp_iso_hom_id F G, homologyExtensionSequenceMap_id, Category.comp_id]
+  let T : ShortComplex (HomologicalComplex E c) :=
+    S.map ((F ⋙ G).mapHomologicalComplex c)
+  let hT : T.ShortExact := hS.map_of_exact ((F ⋙ G).mapHomologicalComplex c)
+  have hid :
+      homologyExtensionSequenceMap (𝟙 T)
+        ((hS.map_of_exact (F.mapHomologicalComplex c)).map_of_exact
+          (G.mapHomologicalComplex c)) hT k i j hki hij =
+        𝟙 (hT.homologyExtensionSequence k i j hki hij) := by
+    change homologyExtensionSequenceMap (𝟙 T) hT hT k i j hki hij = 𝟙 _
+    exact homologyExtensionSequenceMap_id hT k i j hki hij
+  rw [sequence_comp_iso_hom_id F G, hid, Category.comp_id]
   exact homologyExtensionMapFunctorIso_comp hS F G k i j hki hij
 
 end CategoryTheory.ShortComplex.ShortExact

@@ -150,7 +150,8 @@ def liftEquiv (hS : S.ShortExact) {A : C} (l₀ : A ⟶ S.X₂) :
   letI := hS.mono_f
   exact
     { toFun := fun a => ⟨a ≫ S.f + l₀, by
-        rw [Preadditive.add_comp, Category.assoc, S.zero, comp_zero, zero_add]⟩
+        rw [Preadditive.add_comp, Category.assoc, S.zero,
+          CategoryTheory.Limits.comp_zero, zero_add]⟩
       invFun := fun l => hS.exact.lift (l.val - l₀) (by
         rw [Preadditive.sub_comp, l.property, sub_self])
       left_inv := fun a => by
@@ -202,7 +203,8 @@ def extensionEquiv (hS : S.ShortExact) {A : C} (r₀ : S.X₂ ⟶ A) :
   letI := hS.epi_g
   exact
     { toFun := fun a => ⟨S.g ≫ a + r₀, by
-        rw [Preadditive.comp_add, ← Category.assoc, S.zero, zero_comp, zero_add]⟩
+        rw [Preadditive.comp_add, ← Category.assoc, S.zero,
+          CategoryTheory.Limits.zero_comp, zero_add]⟩
       invFun := fun r => hS.exact.desc (r.val - r₀) (by
         rw [Preadditive.comp_sub, r.property, sub_self])
       left_inv := fun a => by
