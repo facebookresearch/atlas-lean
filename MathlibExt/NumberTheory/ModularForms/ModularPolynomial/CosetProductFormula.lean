@@ -72,8 +72,8 @@ coefficients agree.
 
 ## References
 
-* A. V. Sutherland, *18.783 Elliptic Curves*, MIT OpenCourseWare, Fall 2025, Lecture 19, proof
-  of Theorem 19.17, pp. 8–9 (cited as stated).
+* A. V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Fall 2025, Lecture 19, proof
+  of Theorem 19.17, pp. 8–9.
 -/
 
 @[expose] public section
@@ -116,8 +116,8 @@ with `j = E₄³/Δ` (`WLight.jFunction`),
 as polynomials in `Y` over `ℂ`, where `ℓτ` is `ModularForm.heckeDiagMatrix ℓ • τ` and
 `(τ + b)/ℓ` is `ModularForm.heckeUpperMatrix ℓ b • τ`.
 
-Source: A. V. Sutherland, *18.783 Elliptic Curves*, MIT OpenCourseWare, Fall 2025, Lecture 19,
-proof of Theorem 19.17, pp. 8–9 (cited as stated). -/
+Source: A. V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Fall 2025, Lecture 19,
+proof of Theorem 19.17, pp. 8–9. -/
 theorem ModularPolynomialData.map_eval₂_jFunction_eq_prod (ℓ : ℕ) [hℓ : Fact ℓ.Prime]
     (data : ModularPolynomialData ℓ) (τ : ℍ) :
     data.Φ.map (Polynomial.eval₂RingHom (Int.castRingHom ℂ) (WLight.jFunction τ)) =
