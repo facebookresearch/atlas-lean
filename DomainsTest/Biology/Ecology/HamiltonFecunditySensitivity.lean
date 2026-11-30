@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 namespace DomainsTest.Biology.Ecology.HamiltonFecunditySensitivity
 
 open Filter Finset Real Topology
-open WantedExt.Biology.Ecology.HamiltonForceOfSelectionWanted
+open Domains.Biology.Ecology.HamiltonFecunditySensitivity
 
 private noncomputable def p (_ : ℕ) : ℝ := 1 / 2
 private def m (x : ℕ) : ℝ := if x = 2 then 4 else 0

@@ -43,7 +43,7 @@ one-dimensional inverse function theorem at the unperturbed root.
 
 @[expose] public section
 
-namespace WantedExt.Biology.Ecology.HamiltonForceOfSelectionWanted
+namespace Domains.Biology.Ecology.HamiltonFecunditySensitivity
 
 open Finset Filter Topology Real
 
@@ -151,4 +151,4 @@ theorem hasDerivAt_root_fecundity (N : ℕ) (p m : ℕ → ℝ)
     rw [add_comm, ← he, sub_add_cancel]
   · simpa only [R, hq0, inv_div, w] using (hq.to_localInverse hq').hasDerivAt
 
-end WantedExt.Biology.Ecology.HamiltonForceOfSelectionWanted
+end Domains.Biology.Ecology.HamiltonFecunditySensitivity
