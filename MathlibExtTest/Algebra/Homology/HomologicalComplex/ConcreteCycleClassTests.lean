@@ -66,13 +66,13 @@ private def middlePoint : K.X 1 := (0, (1, 0))
 private def noncyclePoint : K.X 1 := (0, (0, 1))
 
 private theorem boundary_cycle : (K.sc 1).g boundaryPoint = 0 := by
-  change (K.d 1 0).hom boundaryPoint = 0
-  rw [d10]
+  change (K.d 1 ((ComplexShape.down ℕ).next 1)).hom boundaryPoint = 0
+  rw [show (ComplexShape.down ℕ).next 1 = 0 from ChainComplex.next_nat_succ 0, d10]
   rfl
 
 private theorem middle_cycle : (K.sc 1).g middlePoint = 0 := by
-  change (K.d 1 0).hom middlePoint = 0
-  rw [d10]
+  change (K.d 1 ((ComplexShape.down ℕ).next 1)).hom middlePoint = 0
+  rw [show (ComplexShape.down ℕ).next 1 = 0 from ChainComplex.next_nat_succ 0, d10]
   rfl
 
 private def boundaryClass := moduleCatCycleClass K 1 boundaryPoint boundary_cycle
@@ -137,16 +137,17 @@ example : middleClass ≠ boundaryClass := by
   exact (by decide : (0 : ℚ) ≠ 1) hv
 
 example : (K.sc 1).g noncyclePoint ≠ 0 := by
-  change (K.d 1 0).hom noncyclePoint ≠ 0
-  rw [d10]
+  change (K.d 1 ((ComplexShape.down ℕ).next 1)).hom noncyclePoint ≠ 0
+  rw [show (ComplexShape.down ℕ).next 1 = 0 from ChainComplex.next_nat_succ 0, d10]
   exact one_ne_zero
 
 example : detector.hom (moduleCatCycleClass K 1 ((2 : ℚ) • middlePoint)
     (((K.sc 1).g.hom.map_smul 2 middlePoint).trans (by rw [middle_cycle, smul_zero]))) = 2 := by
-  rw [moduleCatCycleClass_smul, map_smul]
-  have h : detector.hom (moduleCatCycleClass K 1 middlePoint middle_cycle) = 1 :=
+  have hc := moduleCatCycleClass_smul K 1 (2 : ℚ) middlePoint middle_cycle
+  have hv : detector.hom (moduleCatCycleClass K 1 middlePoint middle_cycle) = 1 :=
     middleClass_value
-  rw [h]
-  exact mul_one 2
+  exact (congrArg detector.hom hc).trans
+    ((detector.hom.map_smul 2 _).trans
+      ((congrArg ((2 : ℚ) • ·) hv).trans (mul_one 2)))
 
 end MathlibExtTest.ConcreteCycleClass
