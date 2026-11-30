@@ -22,6 +22,7 @@ None among the pages; the proof is the computation in the statement's last parag
 
 ## Sources
 
-- K. S. Kedlaya, *Geometry Unbound*, version of 18 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>, Section 6.2.
+- K. S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>, Section 6.2.
+- R. A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, 1929, §45, pp. 31–32 (the equal-power locus of two non-concentric circles is the line perpendicular to the line of centers at signed distances $(d^2 + r_1^2 - r_2^2)/(2d)$ and $(d^2 + r_2^2 - r_1^2)/(2d)$ from the centers, the common chord when the circles meet).
 - Y. Zhao, *Power of a point*, Trinity Training 2011, Trinity College, Cambridge, <https://yufeizhao.com/olympiad/power_of_a_point.pdf>, Section on the radical axis.
 - *Radical axis*, Wikipedia, https://en.wikipedia.org/wiki/Radical_axis, sections "Properties" and "Special positions".

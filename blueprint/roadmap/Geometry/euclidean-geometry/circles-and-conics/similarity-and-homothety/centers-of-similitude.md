@@ -21,4 +21,5 @@ None among the pages; the proof sketch above uses the image of a circle under a 
 ## Sources
 
 - *Homothetic center*, Wikipedia, https://en.wikipedia.org/wiki/Homothetic_center, sections on the homothetic centers of two circles and on tangent lines.
-- K. S. Kedlaya, *Geometry Unbound*, version of 18 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>, Section 3.2 (definition of homothety).
+- K. S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>, Section 3.2 (definition of homothety).
+- R. A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, 1929, §24, p. 18 (homothetic figures; congruent figures with homologous lines in the same direction have their center at infinity) and §25, pp. 18–19 (two circles are homothetic in two ways, about the external and internal centers of similitude dividing the line of centers externally and internally in the ratio of the radii; direct common tangents pass through the external center and transverse ones through the internal center).

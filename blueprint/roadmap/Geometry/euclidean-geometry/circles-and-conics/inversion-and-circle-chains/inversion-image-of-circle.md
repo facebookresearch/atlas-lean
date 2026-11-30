@@ -24,5 +24,6 @@ None among the pages; the proof sketch above is a computation.
 
 ## Sources
 
-- K. S. Kedlaya, *Geometry Unbound*, version of 18 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>, Theorem 10.1.2.
+- K. S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>, Theorem 10.1.2.
+- R. A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, 1929, §71, pp. 49–51 (the inverse of a circle not through the center of inversion is a circle: if a line through the center $O$ meets the given circle at $P$ and $Q$, the inverse $P'$ of $P$ satisfies $OP'/OQ = r^2/t$, with lengths directed along the line, $r$ the radius of inversion and $t = OP \cdot OQ$ the power of $O$ with respect to the given circle, negative when $O$ lies inside it, so the inverse circle is the image of the given circle under the homothety of ratio $r^2/t$ about $O$, the inverse of each point being the homothetic image of the other intersection point; $O$ is the external or internal center of similitude of the two circles as it lies outside or inside the given circle; the centers of two inverse circles are in general not inverse points).
 - *Inversive geometry*, Wikipedia, https://en.wikipedia.org/wiki/Inversive_geometry, sections "Properties" and "Transforming circles into circles" (center $a/(a^2 - r^2)$ and radius $r/|a^2 - r^2|$ for unit radius of inversion).

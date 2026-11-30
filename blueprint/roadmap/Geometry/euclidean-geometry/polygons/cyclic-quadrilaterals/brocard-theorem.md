@@ -23,4 +23,5 @@ None among the pages; the statement uses only a circle, lines and inner products
 ## Sources
 
 - *Brokard's theorem*, Wikipedia, https://en.wikipedia.org/wiki/Brocard%27s_theorem, section "Statement".
-- Y. Zhao, *Cyclic quadrilaterals: the big picture*, Winter Camp 2009 notes, <https://yufeizhao.com/olympiad/cyclic_quad.pdf>, Sections 5–8, Facts 8–15 and the summary theorem.
+- Y. Zhao, *Cyclic quadrilaterals: the big picture*, Winter Camp 2009 notes, <https://yufeizhao.com/olympiad/cyclic_quad.pdf>, Sections 4–8, Facts 8–15 and the summary theorem.
+- R. A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, 1929, §143, pp. 105–106 (the diagonal points of a complete quadrangle inscribed in a circle are the vertices of a self-conjugate triangle, and the altitudes of a self-conjugate triangle pass through the center).

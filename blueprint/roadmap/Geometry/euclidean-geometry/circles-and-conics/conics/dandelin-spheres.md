@@ -10,7 +10,7 @@ $$E \cap K = \{X \in E : |XF_1| + |XF_2| = 2a\},$$
 
 and for $i = 1, 2$ there is a sphere with center on the axis $\{S + t v : t > 0\}$ that touches $E$ exactly at $F_i$ and is tangent to every ray $\{S + t w : t \ge 0\} \subseteq K$ of the cone. So the section is an ellipse whose foci are the points where the two inscribed spheres touch the plane.
 
-Proof (Dandelin): from a point of $E \cap K$, the segment to $F_i$ and the segment along the generator to the circle where the $i$-th sphere touches the cone are tangent segments to the same sphere, hence equal, and the two circles cut every generator a constant distance apart. When the section is not a circle, that is, when $E$ is not perpendicular to the axis, the planes of the two circles meet $E$ in the two directrices; for $E$ perpendicular to the axis the section is a circle, $F_1 = F_2$ is its center, and these parallel planes do not meet $E$. Planes at an angle less than $\theta$ with the axis give hyperbolas, and the angle $\theta$ gives parabolas, with one sphere.
+Proof (Dandelin): from a point of $E \cap K$, the segment to $F_i$ and the segment along the generator to the circle where the $i$-th sphere touches the cone are tangent segments to the same sphere, hence equal, and the two circles cut every generator a constant distance apart. When the section is not a circle, that is, when $E$ is not perpendicular to the axis, the planes of the two circles meet $E$ in the two directrices; for $E$ perpendicular to the axis the section is a circle, $F_1 = F_2$ is its center, and these parallel planes do not meet $E$. Planes at an angle less than $\theta$ with the axis give hyperbolas, and planes at the angle $\theta$ give parabolas.
 
 ## Depends on
 
@@ -23,4 +23,5 @@ None among the pages; Dandelin's argument in the statement's last paragraph uses
 ## Sources
 
 - *Dandelin spheres*, Wikipedia, https://en.wikipedia.org/wiki/Dandelin_spheres, sections "Proof that the intersection curve has constant sum of distances to foci" and "Proof of the focus-directrix property".
-- K. S. Kedlaya, *Geometry Unbound*, version of 18 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>, Theorem 11.3.1 and its proof.
+- K. S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>, Theorem 11.3.1 and its proof.
+- G. Salmon, *A Treatise on Conic Sections*, 6th edition, Longmans, Green and Co., 1879, Art. 362, pp. 327–328 (a plane section of a right cone is an ellipse, a hyperbola of two branches or a parabola as the plane meets both generators of the axial section on one side of the vertex, on opposite sides, or is parallel to one) and Art. 367, p. 331 (a sphere inscribed in the cone and touching the plane of a section touches it at a focus, and the plane of its circle of contact meets the plane of the section in the corresponding directrix).

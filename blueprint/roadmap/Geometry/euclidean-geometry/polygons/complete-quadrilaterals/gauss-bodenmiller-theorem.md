@@ -17,4 +17,6 @@ None among the pages; the circles and the sets $L_{ij}$ are defined in the state
 
 ## Sources
 
-- E. W. Weisstein, *Gauss–Bodenmiller theorem*, MathWorld, <https://mathworld.wolfram.com/Gauss-BodenmillerTheorem.html> (after R. A. Johnson, *Modern Geometry*, 1929, p. 172).
+- R. A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, 1929, §§267–268, pp. 171–172 (the orthocenter of each triangle of the complete quadrilateral has equal power with respect to the circles on the three diagonals as diameters; theorem of Gauss and Bodenmiller: these circles are coaxal, and the four orthocenters are collinear on their radical axis).
+- K. S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>, Section 8.4, Problems 1 and 2.
+- E. W. Weisstein, *Gauss–Bodenmiller theorem*, MathWorld, <https://mathworld.wolfram.com/Gauss-BodenmillerTheorem.html>.

@@ -8,7 +8,7 @@ Let $\omega_1, \omega_2, \omega_3$ be circles in the Euclidean plane with pairwi
 
 $$\lambda_1 \Pi_1(X) + \lambda_2 \Pi_2(X) + \lambda_3 \Pi_3(X) = 0 \quad \text{for every point } X.$$
 
-When they hold, every $\lambda_i$ in condition 3 is nonzero and the centers $O_1, O_2, O_3$ are collinear, since $\lambda_1 O_1 + \lambda_2 O_2 + \lambda_3 O_3 = 0$.
+When they hold, the centers $O_1, O_2, O_3$ are collinear.
 
 Condition 3 says that the power function of each circle is an affine combination of those of the other two: the circles lie in one pencil of circles. Proof sketch: $\Pi_i - \Pi_j$ is a nonconstant affine function whose zero set is the line $L_{ij}$; two affine functions with the same zero line are proportional, which gives 1 ⇒ 3, and a point of $L_{12}$ with $\Pi_1 = \Pi_2$ satisfies $\Pi_3 = \Pi_1$ under 3, which gives 3 ⇒ 2; 2 ⇒ 1 because a point with $\Pi_1 = \Pi_2 = \Pi_3$ lies on all three axes.
 
@@ -22,5 +22,7 @@ None among the pages; the power functions and radical axes are defined in the st
 
 ## Sources
 
-- K. S. Kedlaya, *Geometry Unbound*, version of 18 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>, Section 6.2 (coaxial families, after Corollary 6.2.2).
+- K. S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>, Section 6.2 (coaxial families, after Corollary 6.2.2, and Fact 6.2.3: the centers of coaxial circles are collinear).
+- S. L. Loney, *The Elements of Coordinate Geometry*, Macmillan, 1905, Art. 187 (if the radical axis of a circle and the circle $S = 0$ is the line $u = 0$, the circle is $S + \lambda u = 0$) and Art. 188 (with the line of centers as first axis and the common radical axis as second, the circles of a coaxal system are $x^2 + y^2 - 2gx + c = 0$ with one constant $c$, so each power function is an affine combination of two others).
+- R. A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, 1929, §50, pp. 34–35 (the centers of coaxal circles lie on a line perpendicular to the common radical axis).
 - *Pencil (geometry)*, Wikipedia, https://en.wikipedia.org/wiki/Pencil_(geometry), section "Pencil of circles" (pencils as families with a common radical axis, and the description by linear combinations of circle equations).

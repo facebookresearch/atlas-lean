@@ -20,5 +20,6 @@ None among the pages; the proof sketch above is a computation with signed areas.
 
 ## Sources
 
+- N. Dergiades and D. M. Christodoulou, The two incenters of an arbitrary convex quadrilateral, *Forum Geometricorum* 17 (2017) 245–254, Lemma 1 (a point $O$ satisfies $(OAB) + (OCD) = (OBC) + (ODA)$ for the signed areas if and only if it lies on the line through the midpoints of the diagonals; the proof reduces the equation to $(\vec{OA} + \vec{OC}) \times (\vec{OB} + \vec{OD}) = 0$).
 - E. W. Weisstein, *Léon Anne's theorem*, MathWorld, <https://mathworld.wolfram.com/LeonAnnesTheorem.html> (after R. Honsberger, *More Mathematical Morsels*, 1991, pp. 174–175).
 - *Newton line*, Wikipedia, https://en.wikipedia.org/wiki/Newton_line, section "Properties".

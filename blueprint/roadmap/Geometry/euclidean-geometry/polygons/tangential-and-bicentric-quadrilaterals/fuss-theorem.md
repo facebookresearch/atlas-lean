@@ -4,7 +4,7 @@ Call a quadrilateral $ABCD$ of the Euclidean plane *convex* if its diagonals $AC
 
 $$\frac{1}{(R - x)^2} + \frac{1}{(R + x)^2} = \frac{1}{r^2} .$$
 
-Equivalently $(R^2 - x^2)^2 = 2 r^2 (R^2 + x^2)$, and hence $R \ge \sqrt{2}\, r$, with equality exactly for the square. Conversely, two circles one inside the other whose radii and distance of centers satisfy the relation carry a convex bicentric quadrilateral (Byerly, 1909), and then, by [Poncelet's porism](../../circles-and-conics/poncelet-porism-circles.md), one through every point of the outer circle. The triangle analogue is Euler's relation $x^2 = R^2 - 2Rr$.
+Equivalently $(R^2 - x^2)^2 = 2 r^2 (R^2 + x^2)$, and hence $R \ge \sqrt{2}\, r$. Conversely, two circles one inside the other whose radii and distance of centers satisfy the relation carry a convex bicentric quadrilateral (Byerly, 1909), and then, by [Poncelet's porism](../../circles-and-conics/poncelet-porism-circles.md), one through every point of the outer circle. The triangle analogue is [Euler's relation](../../triangle-geometry/euler-oi.md) $x^2 = R^2 - 2Rr$.
 
 Proof sketch: the classical proof combines the angle bisectors through $I$, the supplementary opposite angles of the cyclic quadrilateral and the power of $I$ with respect to the circumcircle, which Mathlib states as [`EuclideanGeometry.Sphere.mul_dist_eq_abs_power`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Sphere/Power.lean#L255 "EuclideanGeometry.Sphere.mul_dist_eq_abs_power").
 
@@ -18,4 +18,7 @@ None among the pages; the proof sketch above uses the angle bisectors through $I
 
 ## Sources
 
-- *Bicentric quadrilateral*, Wikipedia, https://en.wikipedia.org/wiki/Bicentric_quadrilateral, section "Fuss's theorem" (with W. E. Byerly, *The in- and circumscribed quadrilateral*, Annals of Mathematics 10 (1909), 123–128, for the converse).
+- R. A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, 1929, §124, p. 95 (if two circles admit a quadrilateral inscribed in one and circumscribed about the other, they admit infinitely many, with any point of the first circle as a vertex) and §125, pp. 95–96 (for such circles of radii $r$ and $\rho$ at distance $d$, $1/(r - d)^2 + 1/(r + d)^2 = 1/\rho^2$).
+- W. E. Byerly, The in- and-circumscribed quadrilateral, *Annals of Mathematics* 10 (1909) 123–128, pp. 123–126 (Fuss's condition is necessary and sufficient for a quadrilateral inscribed in one circle and circumscribed about the other).
+- S. Tabachnikov, *Geometry and Billiards*, Student Mathematical Library 30, American Mathematical Society, 2005, Section 4.1, Exercise 4.8 (b) (the condition $(R^2 - a^2)^2 = 2r^2(R^2 + a^2)$ for a 4-periodic configuration) and Exercise 4.8 (a) (Euler's condition $a^2 = R^2 - 2rR$ for triangles).
+- *Bicentric quadrilateral*, Wikipedia, https://en.wikipedia.org/wiki/Bicentric_quadrilateral, section "Fuss's theorem".
