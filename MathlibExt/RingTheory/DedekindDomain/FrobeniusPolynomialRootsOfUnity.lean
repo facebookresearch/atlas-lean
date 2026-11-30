@@ -79,32 +79,35 @@ variable {R : Type*} [CommRing R] [IsDedekindDomain R]
 
 theorem exists_mem_eq_mul_of_forall_charpolyRev {m : ℕ} (hm : 0 < m) {s : Multiset R}
     (hs : (X ^ m - 1 : R[X]) = (s.map fun ζ => X - C ζ).prod) {P : R[X]} {L : Set ℕ}
-    (hL : L.Infinite) (hLp : ∀ ℓ ∈ L, ℓ.Prime) (r : ∀ ℓ : ℕ, R →+* ZMod ℓ)
-    (hP : ∀ ℓ ∈ L, ∃ M : Matrix (Fin 2) (Fin 2) (ZMod ℓ),
-      M ^ m = 1 ∧ M.charpolyRev = P.map (r ℓ)) :
+    (hL : L.Infinite) (hLp : ∀ ℓ ∈ L, ℓ.Prime) (r : ∀ ℓ ∈ L, R →+* ZMod ℓ)
+    (hP : ∀ ℓ (hℓ : ℓ ∈ L), ∃ M : Matrix (Fin 2) (Fin 2) (ZMod ℓ),
+      M ^ m = 1 ∧ M.charpolyRev = P.map (r ℓ hℓ)) :
     ∃ α ∈ s, ∃ β ∈ s, P = (1 - C α * X) * (1 - C β * X) := by
   classical
   let Y : Finset R[X] :=
     ((s ×ˢ s).map fun x => (1 - C x.1 * X) * (1 - C x.2 * X)).toFinset
-  let S : Set (Ideal R) := (fun ℓ => RingHom.ker (r ℓ)) '' L
-  have hS : S.Infinite := hL.image fun ℓ hℓ ℓ' hℓ' h => by
+  let S : Set (Ideal R) := Set.range fun x : L => RingHom.ker (r x.1 x.2)
+  have : Infinite L := hL.to_subtype
+  have hS : S.Infinite := by
+    refine Set.infinite_range_of_injective fun x y h => ?_
     by_contra hne
-    exact ker_ne_ker_of_prime (hLp ℓ' hℓ') (hLp ℓ hℓ) hne (r ℓ) (r ℓ') h
+    exact ker_ne_ker_of_prime (hLp y.1 y.2) (hLp x.1 x.2) (fun h' => hne (Subtype.ext h'))
+      (r x.1 x.2) (r y.1 y.2) h
   have hprime : ∀ 𝔭 ∈ S, 𝔭.IsPrime := by
-    rintro _ ⟨ℓ, hℓ, rfl⟩
+    rintro _ ⟨⟨ℓ, hℓ⟩, rfl⟩
     have : Fact ℓ.Prime := ⟨hLp ℓ hℓ⟩
     exact RingHom.ker_isPrime _
   have hmem : P ∈ Y := by
     refine mem_of_forall_mem_primes_exists_congr hS hprime ?_
-    rintro _ ⟨ℓ, hℓ, rfl⟩
+    rintro _ ⟨⟨ℓ, hℓ⟩, rfl⟩
     have : Fact ℓ.Prime := ⟨hLp ℓ hℓ⟩
     obtain ⟨M, hM, hchar⟩ := hP ℓ hℓ
-    have hsℓ : (X ^ m - 1 : (ZMod ℓ)[X]) = ((s.map (r ℓ)).map fun ζ => X - C ζ).prod := by
-      have := congrArg (Polynomial.map (r ℓ)) hs
+    have hsℓ : (X ^ m - 1 : (ZMod ℓ)[X]) = ((s.map (r ℓ hℓ)).map fun ζ => X - C ζ).prod := by
+      have := congrArg (Polynomial.map (r ℓ hℓ)) hs
       simpa [Polynomial.map_multiset_prod, Multiset.map_map, Function.comp_def] using this
-    have hroots : (X ^ m - 1 : (ZMod ℓ)[X]).roots = s.map (r ℓ) := by
+    have hroots : (X ^ m - 1 : (ZMod ℓ)[X]).roots = s.map (r ℓ hℓ) := by
       rw [hsℓ, roots_multiset_prod_X_sub_C]
-    have hcard : (s.map (r ℓ)).card = m := by
+    have hcard : (s.map (r ℓ hℓ)).card = m := by
       have := congrArg natDegree hsℓ
       rw [natDegree_multiset_prod_X_sub_C_eq_card, ← C_1, natDegree_X_pow_sub_C] at this
       exact this.symm
@@ -116,7 +119,7 @@ theorem exists_mem_eq_mul_of_forall_charpolyRev {m : ℕ} (hm : 0 < m) {s : Mult
         natDegree_multiset_prod_X_sub_C_eq_card] at this
       exact this.symm
     obtain ⟨α, β, rfl⟩ := Multiset.card_eq_two.mp htcard
-    have hlift : ∀ γ : ZMod ℓ, γ ^ m = 1 → ∃ ζ ∈ s, r ℓ ζ = γ := by
+    have hlift : ∀ γ : ZMod ℓ, γ ^ m = 1 → ∃ ζ ∈ s, r ℓ hℓ ζ = γ := by
       intro γ hγ
       have hne : (X ^ m - 1 : (ZMod ℓ)[X]) ≠ 0 := by
         rw [← C_1]
@@ -129,10 +132,10 @@ theorem exists_mem_eq_mul_of_forall_charpolyRev {m : ℕ} (hm : 0 < m) {s : Mult
       exact ⟨ζ, hζ, h⟩
     obtain ⟨ζ, hζ, rfl⟩ := hlift α (ht α (by simp))
     obtain ⟨ζ', hζ', rfl⟩ := hlift β (ht β (by simp))
-    refine ⟨(1 - C ζ * X) * (1 - C ζ' * X), ?_, map_mk_ker_eq_of_map_eq (r ℓ) ?_⟩
+    refine ⟨(1 - C ζ * X) * (1 - C ζ' * X), ?_, map_mk_ker_eq_of_map_eq (r ℓ hℓ) ?_⟩
     · exact Multiset.mem_toFinset.mpr (Multiset.mem_map.mpr ⟨(ζ, ζ'),
         Multiset.mem_product.mpr ⟨hζ, hζ'⟩, rfl⟩)
-    · rw [← hchar, Matrix.charpolyRev_eq_of_charpoly_eq (α := r ℓ ζ) (β := r ℓ ζ')]
+    · rw [← hchar, Matrix.charpolyRev_eq_of_charpoly_eq (α := r ℓ hℓ ζ) (β := r ℓ hℓ ζ')]
       · simp [Polynomial.map_mul, Polynomial.map_sub]
       · rw [hcharM]
         simp
@@ -157,9 +160,10 @@ Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. É
 7 (1974), 507–530, §8.5, pp. 525–526. -/
 theorem exists_roots_of_unity_of_forall_charpolyRev_mem {A : ℕ} {s : Multiset R}
     (hs : (X ^ A.factorial - 1 : R[X]) = (s.map fun ζ => X - C ζ).prod) {P : R[X]} {L : Set ℕ}
-    (hL : L.Infinite) (hLp : ∀ ℓ ∈ L, ℓ.Prime) (r : ∀ ℓ : ℕ, R →+* ZMod ℓ)
+    (hL : L.Infinite) (hLp : ∀ ℓ ∈ L, ℓ.Prime) (r : ∀ ℓ ∈ L, R →+* ZMod ℓ)
     (H : ∀ ℓ : ℕ, Subgroup (GL (Fin 2) (ZMod ℓ))) (hA : ∀ ℓ ∈ L, Nat.card (H ℓ) ≤ A)
-    (hP : ∀ ℓ ∈ L, ∃ g ∈ H ℓ, (g : Matrix (Fin 2) (Fin 2) (ZMod ℓ)).charpolyRev = P.map (r ℓ)) :
+    (hP : ∀ ℓ (hℓ : ℓ ∈ L), ∃ g ∈ H ℓ,
+      (g : Matrix (Fin 2) (Fin 2) (ZMod ℓ)).charpolyRev = P.map (r ℓ hℓ)) :
     ∃ α ∈ s, ∃ β ∈ s, P = (1 - C α * X) * (1 - C β * X) := by
   refine exists_mem_eq_mul_of_forall_charpolyRev A.factorial_pos hs hL hLp r fun ℓ hℓ => ?_
   have : Fact ℓ.Prime := ⟨hLp ℓ hℓ⟩
