@@ -10,7 +10,7 @@ module
 import MathlibExt.Probability.Statistics.NeymanScottConsistency
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open WantedExt.Probability.Statistics.NeymanScottWanted
+open MathlibExt.Probability.Statistics.NeymanScott
 
 -- Two pairs with different means and opposite differences, 2 and -2, give (4 + 4) / 4.
 example : conditionalVariance (fun i j : Fin 2 =>
