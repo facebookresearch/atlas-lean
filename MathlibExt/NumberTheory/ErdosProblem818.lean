@@ -67,7 +67,7 @@ theorem conjecture_holds : conjecture := by
   let f := Int.castRingHom ℝ
   have hcard (S : Finset ℤ) : (S.image f).card = S.card :=
     card_image_of_injective _ Int.cast_injective
-  have hbound := MathlibExt.Combinatorics.RealSumProductExponentWanted.solymosi_sum_product
+  have hbound := MetaMathlibExt.solymosi_sum_product
     (A.image f) (by simpa only [hcard] using hA)
   rw [← image_mul f, ← image_add f] at hbound
   simp only [hcard] at hbound

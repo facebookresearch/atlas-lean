@@ -64,7 +64,7 @@ private lemma count_two_mul (ℓ n : ℕ) :
   induction ℓ generalizing n with
   | zero => cases n <;> simp [arndtCompositionCount]
   | succ ℓ ih =>
-    rw [show 2 * (ℓ + 1) = 2 * ℓ + 2 by ring, arndtCompositionCount.add_two,
+    rw [show 2 * (ℓ + 1) = 2 * ℓ + 2 by ring, arndtCompositionCount_add_two,
       sum_filter, sum_antidiagonalTuple_succ]
     refine sum_congr rfl fun p _ ↦ ?_
     rw [ih, sum_filter, mul_sum]
@@ -87,7 +87,7 @@ private lemma count_two_mul_add_one (ℓ n : ℕ) :
       simp [arndtCompositionCount, Nat.antidiagonalTuple_one, Fin.forall_fin_one,
         filter_singleton]
   | succ ℓ ih =>
-    rw [show 2 * (ℓ + 1) + 1 = 2 * ℓ + 1 + 2 by ring, arndtCompositionCount.add_two,
+    rw [show 2 * (ℓ + 1) + 1 = 2 * ℓ + 1 + 2 by ring, arndtCompositionCount_add_two,
       sum_filter, sum_antidiagonalTuple_succ]
     refine sum_congr rfl fun p _ ↦ ?_
     rw [ih, sum_filter, mul_sum]

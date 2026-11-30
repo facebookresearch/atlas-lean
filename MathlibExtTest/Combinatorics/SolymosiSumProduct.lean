@@ -12,7 +12,7 @@ import MathlibExt.Combinatorics.SolymosiSumProduct
 
 /-! # Tests for Solymosi's finite sum-product inequality -/
 
-open MathlibExt.Combinatorics.RealSumProductExponentWanted
+open MetaMathlibExt
 open scoped Pointwise
 
 -- The logarithm vanishes on singletons, so the size restriction is sharp among nonempty sets.

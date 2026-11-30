@@ -101,7 +101,8 @@ private lemma fixed_count_le (T A : Finset ℕ) (hTA : T ∪ A ⊆ Icc 1 n) :
     exact (show ((family n T A).card : ℝ) ≤ 1 by exact_mod_cast h).trans
       (Real.one_le_rpow (by norm_num) (by positivity))
   · have hw : ∃ x ∈ T ∪ A, ∃ y ∈ T ∪ A, x + y ∈ T ∪ A := by
-      simpa only [IsSumFree, not_forall, not_imp, not_not, exists_prop] using hs
+      simpa only [IsSumFree, MetaMathlibExt.IsSumFreeSet, mem_coe, not_forall, not_imp, not_not,
+        exists_prop] using hs
     obtain ⟨x, hx, y, hy, hz⟩ := hw
     let E : Finset ℕ := {x, y, x + y}
     let B := E ∩ A

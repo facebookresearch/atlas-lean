@@ -552,7 +552,7 @@ public theorem solymosiFourThirdsLowerBound_holds : solymosiFourThirdsLowerBound
       rw [mul_left_comm, ← Real.rpow_mul_natCast hcard.le, ← Real.rpow_add hcard,
         show t * (3 : ℕ) + δ = (4 : ℝ) by dsimp [δ]; ring]
       norm_num
-    _ ≤ _ := solymosi_sum_product A hn
+    _ ≤ _ := MetaMathlibExt.solymosi_sum_product A hn
     _ ≤ 1296 * M * M ^ 2 * (Real.log 2 / 1296 * (A.card : ℝ) ^ δ) := by gcongr
     _ = M ^ 3 * (Real.log 2 * (A.card : ℝ) ^ δ) := by ring
 

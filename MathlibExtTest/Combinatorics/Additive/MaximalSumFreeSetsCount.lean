@@ -21,7 +21,7 @@ example :
 
 -- The empty interval has one maximal sum-free set.
 example : maximalSumFreeCount 0 = 1 := by
-  simp [maximalSumFreeCount, IsSumFree, filter_singleton]
+  simp [maximalSumFreeCount, IsSumFree, MetaMathlibExt.IsSumFreeSet, filter_singleton]
 
 -- The two singletons are maximal because 1 + 1 = 2 rules out the full interval.
 example : maximalSumFreeCount 2 = 2 := by
@@ -33,9 +33,9 @@ example : maximalSumFreeCount 2 = 2 := by
     have h := mem_powerset.2 hS
     simpa only [hpow, mem_insert, mem_singleton] using h
   have h₁ : IsSumFree ({1} : Finset ℕ) := by
-    simp [IsSumFree]
+    simp [IsSumFree, MetaMathlibExt.IsSumFreeSet]
   have h₂ : IsSumFree ({2} : Finset ℕ) := by
-    simp [IsSumFree]
+    simp [IsSumFree, MetaMathlibExt.IsSumFreeSet]
   have h₁₂ : ¬ IsSumFree ({1, 2} : Finset ℕ) := fun h =>
     h 1 (by simp) 1 (by simp) (by decide)
   unfold maximalSumFreeCount
