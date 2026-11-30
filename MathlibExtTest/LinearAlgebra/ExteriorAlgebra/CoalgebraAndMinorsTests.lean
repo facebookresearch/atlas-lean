@@ -47,7 +47,14 @@ lemma coordinate_ι (i : Fin 2) (v : V) :
   congrArg (fun z : V => z i) (ExteriorAlgebra.ι_leftInverse v)
 
 lemma coordinate_one (i : Fin 2) : coordinate i (1 : E) = 0 := by
-  simp [coordinate, ExteriorAlgebra.ιInv]
+  let moduleOp : Module ℤᵐᵒᵖ V :=
+    Module.compHom _ ((RingHom.id ℤ).fromOpposite mul_comm)
+  letI : SMul ℤᵐᵒᵖ V := moduleOp.toDistribMulAction.toMulAction.toSMul
+  letI : Module ℤᵐᵒᵖ V := moduleOp
+  letI : IsCentralScalar ℤ V := ⟨fun r v => rfl⟩
+  change ((ExteriorAlgebra.toTrivSqZeroExt (R := ℤ) (M := V)) (1 : E)).snd i = 0
+  exact congrArg (fun z : TrivSqZeroExt ℤ V => z.snd i)
+    (ExteriorAlgebra.toTrivSqZeroExt (R := ℤ) (M := V)).toRingHom.map_one'
 
 def crossCoordinate : E ⊗[ℤ] E →ₗ[ℤ] ℤ :=
   (TensorProduct.lid ℤ ℤ).toLinearMap.comp (TensorProduct.map (coordinate 1) (coordinate 0))
@@ -119,15 +126,21 @@ lemma minorOne : Matrix.minorIdeal 1 matrix = Ideal.span ({2} : Set ℤ) := by
   apply le_antisymm
   · rw [Matrix.minorIdeal, Ideal.span_le]
     rintro _ ⟨⟨sr, sc⟩, rfl⟩
+    change (matrix.submatrix
+      (Set.powersetCard.ofFinEmbEquiv.symm sr)
+      (Set.powersetCard.ofFinEmbEquiv.symm sc)).det ∈ Ideal.span ({2} : Set ℤ)
     rw [Matrix.det_fin_one]
     let j : Fin 2 := Set.powersetCard.ofFinEmbEquiv.symm sc 0
     have hr : Set.powersetCard.ofFinEmbEquiv.symm sr 0 = (0 : Fin 1) :=
       Subsingleton.elim _ _
     change matrix (Set.powersetCard.ofFinEmbEquiv.symm sr 0) j ∈ _
     rw [hr]
-    fin_cases j
-    · exact Ideal.subset_span (Set.mem_singleton 2)
-    · exact (Ideal.span ({2} : Set ℤ)).zero_mem
+    have hm : ∀ k : Fin 2, matrix 0 k ∈ Ideal.span ({2} : Set ℤ) := by
+      intro k
+      fin_cases k
+      · exact Ideal.subset_span (Set.mem_singleton (2 : ℤ))
+      · exact (Ideal.span ({2} : Set ℤ)).zero_mem
+    exact hm j
   · rw [Ideal.span_le]
     intro a ha
     rcases Set.mem_singleton_iff.mp ha with rfl
@@ -142,6 +155,9 @@ lemma minorOne : Matrix.minorIdeal 1 matrix = Ideal.span ({2} : Set ℤ) := by
       exact Finset.mem_singleton.mp hm
     apply Ideal.subset_span
     refine ⟨(sr, sc), ?_⟩
+    change (matrix.submatrix
+      (Set.powersetCard.ofFinEmbEquiv.symm sr)
+      (Set.powersetCard.ofFinEmbEquiv.symm sc)).det = 2
     rw [Matrix.det_fin_one]
     change matrix (Set.powersetCard.ofFinEmbEquiv.symm sr 0)
       (Set.powersetCard.ofFinEmbEquiv.symm sc 0) = 2
@@ -173,6 +189,7 @@ lemma coefficientTwice : twice.coefficientIdeal = Ideal.span ({2} : Set ℤ) := 
       change φ ((2 : ℤ) • a) = 2 * φ a
       rw [map_smul]
       rfl
+    change φ (twice a) ∈ Ideal.span ({2} : Set ℤ)
     rw [h]
     exact (Ideal.span ({2} : Set ℤ)).mul_mem_right (φ a)
       (Ideal.subset_span (Set.mem_singleton 2))
@@ -204,7 +221,7 @@ lemma supportContains : vector.support ⊆ support := by
   by_contra h
   have hn : i ≠ 2 ∧ i ≠ 5 := by simpa [support] using h
   have hz : vector i = 0 := by
-    simp [vector, Finsupp.single_apply, hn.1, hn.2, Ne.symm hn.1, Ne.symm hn.2]
+    simp [vector, hn.1, hn.2]
   exact (Finsupp.mem_support_iff.mp hi) hz
 
 lemma inclusionRestriction :
