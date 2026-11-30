@@ -78,7 +78,7 @@ private lemma one_value : E sourceOne = xClass := by
       Ideal.firstOrderMul_mk_tmul_toCotangent I R (1 : R) iX
     _ = xClass :=
       congrArg (fun z : IM => (Submodule.Quotient.mk z : I.FirstOrderModuleLayer R))
-        (Subtype.ext (by simp only [iX, xElement, smul_eq_mul, mul_one]))
+        (Subtype.ext (by simp only [iX, smul_eq_mul, mul_one]))
 
 private lemma two_value : E sourceTwo = twoXClass := by
   calc

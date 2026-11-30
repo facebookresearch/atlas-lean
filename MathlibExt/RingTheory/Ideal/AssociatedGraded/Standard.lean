@@ -47,18 +47,18 @@ private theorem associatedGraded_adjoin_degreeOne_eq_top
     (hg : Ideal.span (Set.range g) = I) :
     Algebra.adjoin (R ⧸ I)
       (Set.range fun i =>
-        DirectSum.of I.AssociatedGradedPiece 1
-          (I.initialForm 1
+        DirectSum.of I.adicGradedPiece 1
+          (I.adicSymbol 1
             ⟨g i, by
               simpa only [pow_one] using
                 hg.le (Ideal.subset_span ⟨i, rfl⟩)⟩)) = ⊤ := by
-  let gen : Fin r → I.AssociatedGraded := fun i =>
-    DirectSum.of I.AssociatedGradedPiece 1
-      (I.initialForm 1
+  let gen : Fin r → I.adicAssociatedGraded := fun i =>
+    DirectSum.of I.adicGradedPiece 1
+      (I.adicSymbol 1
         ⟨g i, by
           simpa only [pow_one] using
             hg.le (Ideal.subset_span ⟨i, rfl⟩)⟩)
-  let P : Subalgebra (R ⧸ I) I.AssociatedGraded :=
+  let P : Subalgebra (R ⧸ I) I.adicAssociatedGraded :=
     Algebra.adjoin (R ⧸ I) (Set.range gen)
   change P = ⊤
   apply top_unique
@@ -68,12 +68,12 @@ private theorem associatedGraded_adjoin_degreeOne_eq_top
   | zero => exact P.zero_mem
   | add x y hx hy => exact P.add_mem hx hy
   | of n q =>
-      obtain ⟨x, rfl⟩ := I.initialForm_surjective n q
+      obtain ⟨x, rfl⟩ := I.adicSymbol_surjective n q
       exact Submodule.pow_induction_on_right'
         (M := (I : Submodule R R))
         (C := fun n x hx =>
-          DirectSum.of I.AssociatedGradedPiece n
-            (I.initialForm n ⟨x, hx⟩) ∈ P)
+          DirectSum.of I.adicGradedPiece n
+            (I.adicSymbol n ⟨x, hx⟩) ∈ P)
         (fun a => by
           have h := P.algebraMap_mem (Ideal.Quotient.mk I a)
           rw [DirectSum.algebraMap_apply,
@@ -92,8 +92,8 @@ private theorem associatedGraded_adjoin_degreeOne_eq_top
             exact hm
           refine Submodule.span_induction
             (p := fun m hmSpan =>
-              DirectSum.of I.AssociatedGradedPiece (n + 1)
-                (I.initialForm (n + 1)
+              DirectSum.of I.adicGradedPiece (n + 1)
+                (I.adicSymbol (n + 1)
                   ⟨x * m, Ideal.mul_mem_mul hx (by
                     rw [← hg, ← Ideal.submodule_span_eq]
                     exact hmSpan)⟩) ∈ P)
@@ -105,19 +105,19 @@ private theorem associatedGraded_adjoin_degreeOne_eq_top
             have hmul := P.mul_mem hxP hgen
             dsimp only [gen] at hmul
             rw [DirectSum.of_mul_of] at hmul
-            change DirectSum.of I.AssociatedGradedPiece (n + 1)
+            change DirectSum.of I.adicGradedPiece (n + 1)
               (I.adicGradedMul n 1 (I.adicSymbol n ⟨x, hx⟩)
                 (I.adicSymbol 1 ⟨g i, by
                   simpa only [pow_one] using
                     hg.le (Ideal.subset_span ⟨i, rfl⟩)⟩)) ∈ P at hmul
             rw [I.adicGradedMul_symbol] at hmul
             exact hmul
-          · have hz : I.initialForm (n + 1)
+          · have hz : I.adicSymbol (n + 1)
                 ⟨x * 0, Ideal.mul_mem_mul hx (by
                   rw [← hg, ← Ideal.submodule_span_eq]
                   exact Submodule.zero_mem _)⟩ = 0 := by
               let z0 : (I ^ (n + 1) : Ideal R) := ⟨x * 0, by simp⟩
-              change I.initialForm (n + 1) z0 = 0
+              change I.adicSymbol (n + 1) z0 = 0
               rw [show z0 = 0 by
                 apply Subtype.ext
                 change x * 0 = 0
@@ -147,11 +147,11 @@ private theorem associatedGraded_adjoin_degreeOne_eq_top
             exact P.add_mem ihA ihB
           · intro a m hm ih
             have hsmul := P.smul_mem ih (Ideal.Quotient.mk I a)
-            rw [← DirectSum.of_smul, I.initialForm_apply,
+            rw [← DirectSum.of_smul, I.adicSymbol_apply,
               Module.Quotient.mk_smul_mk] at hsmul
-            rw [I.initialForm_apply]
+            rw [I.adicSymbol_apply]
             convert hsmul using 1
-            apply congrArg (DirectSum.of I.AssociatedGradedPiece (n + 1))
+            apply congrArg (DirectSum.of I.adicGradedPiece (n + 1))
             apply congrArg Submodule.Quotient.mk
             apply Subtype.ext
             exact mul_left_comm x a m)
@@ -159,39 +159,39 @@ private theorem associatedGraded_adjoin_degreeOne_eq_top
 
 /-- Let R be a commutative ring, I an ideal and g : Fin r → R satisfy Ideal.span (Set.range g) =
 I. The degree-one elements obtained by including [g_i] ∈ I/I² into gr_I R generate that total
-algebra over R/I. They define a StandardGradedPresentation of I.AssociatedGraded, with its
+algebra over R/I. They define a StandardGradedPresentation of I.adicAssociatedGraded, with its
 internal coordinate grading, and with r specified generators. -/
 @[no_expose]
 noncomputable def associatedGradedStandardPresentationOfSpan
     (I : Ideal R) {r : ℕ} (g : Fin r → R)
     (hg : Ideal.span (Set.range g) = I) :
     GradedAlgebra.StandardGradedPresentation
-      (R ⧸ I) I.AssociatedGraded
-      (DirectSum.algebraInternalGrade
-        (R ⧸ I) I.AssociatedGradedPiece)
+      (R ⧸ I) I.adicAssociatedGraded
+      (DirectSum.internalGrade
+        (R ⧸ I) ℕ I.adicGradedPiece)
       r where
   generator i :=
-    ⟨DirectSum.of I.AssociatedGradedPiece 1
-      (I.initialForm 1
+    ⟨DirectSum.of I.adicGradedPiece 1
+      (I.adicSymbol 1
         ⟨g i, by
           simpa only [pow_one] using
             hg.le (Ideal.subset_span ⟨i, rfl⟩)⟩),
-      (DirectSum.mem_algebraInternalGrade_iff
-        (R ⧸ I) I.AssociatedGradedPiece _ 1).2 ⟨_, rfl⟩⟩
+      (DirectSum.mem_internalGrade_iff
+        (R ⧸ I) ℕ I.adicGradedPiece _ 1).2 ⟨_, rfl⟩⟩
   adjoin_eq_top := associatedGraded_adjoin_degreeOne_eq_top I g hg
 
 /-- Let R be a commutative ring, I an ideal and g : Fin r → R span I. For every i : Fin r, the
 underlying total element of the i-th generator in associatedGradedStandardPresentationOfSpan I
-g hg equals DirectSum.of I.AssociatedGradedPiece 1 [g_i], where [g_i] is its initial form in
+g hg equals DirectSum.of I.adicGradedPiece 1 [g_i], where [g_i] is its initial form in
 I/I². The membership of g_i in I follows from the spanning hypothesis. -/
 @[simp]
 theorem coe_associatedGradedStandardPresentationOfSpan_generator
     (I : Ideal R) {r : ℕ} (g : Fin r → R)
     (hg : Ideal.span (Set.range g) = I) (i : Fin r) :
     ((I.associatedGradedStandardPresentationOfSpan g hg).generator i :
-        I.AssociatedGraded) =
-      DirectSum.of I.AssociatedGradedPiece 1
-        (I.initialForm 1
+        I.adicAssociatedGraded) =
+      DirectSum.of I.adicGradedPiece 1
+        (I.adicSymbol 1
           ⟨g i, by
             simpa only [pow_one] using
               hg.le (Ideal.subset_span ⟨i, rfl⟩)⟩) := by
@@ -231,9 +231,9 @@ refers to the chosen generators of the ideal I. -/
 noncomputable def associatedGradedStandardPresentation
     (I : Ideal R) (hI : I.FG) :
     GradedAlgebra.StandardGradedPresentation
-      (R ⧸ I) I.AssociatedGraded
-      (DirectSum.algebraInternalGrade
-        (R ⧸ I) I.AssociatedGradedPiece)
+      (R ⧸ I) I.adicAssociatedGraded
+      (DirectSum.internalGrade
+        (R ⧸ I) ℕ I.adicGradedPiece)
       I.spanFinrank :=
   I.associatedGradedStandardPresentationOfSpan
     (associatedGradedSpanFinrankGenerators I hI).1
