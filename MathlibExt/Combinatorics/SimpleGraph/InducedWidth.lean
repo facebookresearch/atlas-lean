@@ -131,15 +131,10 @@ theorem inducedGraph_pathGraph :
     omega
   exact absurd hxy hne
 
-private theorem iw_p_mem_filter {α : Type*} (p : α → Prop) (d : DecidablePred p)
-    (s : Finset α) (a : α) :
-    a ∈ @Finset.filter α p d s ↔ a ∈ s ∧ p a :=
-  @Finset.mem_filter α p d s a
-
 /-- **A chain has induced width one.** The path on `n ≥ 2` vertices, ordered along the path, has
 induced width `1`. Source: R. Dechter, *Bucket elimination: a unifying framework for reasoning*,
-§2.1: a tree ordered so that each node follows its parent (Fig. 6) has width and induced width
-`1`; a chain is such a tree. -/
+§2.1 (Fig. 6, pp. 47-48) illustrates width one on a particular ordered tree. Here we prove the
+induced-width result for naturally ordered paths on at least two vertices. -/
 theorem inducedWidth_pathGraph (hn : 2 ≤ n) :
     inducedWidth (Equiv.refl (Fin n)) (pathGraph n) = 1 :=
  by
@@ -150,8 +145,8 @@ theorem inducedWidth_pathGraph (hn : 2 ≤ n) :
     intro v _
     simp only [Finset.card_le_one]
     intro a ha b hb
-    have ha2 := (iw_p_mem_filter _ _ _ _).mp ha
-    have hb2 := (iw_p_mem_filter _ _ _ _).mp hb
+    have ha2 := by simpa only [Finset.mem_filter] using ha
+    have hb2 := by simpa only [Finset.mem_filter] using hb
     simp only [Finset.mem_univ, true_and, Equiv.refl_apply] at ha2 hb2
     obtain ⟨halt, hadj⟩ := ha2
     obtain ⟨hblt, hbdj⟩ := hb2
@@ -164,7 +159,7 @@ theorem inducedWidth_pathGraph (hn : 2 ≤ n) :
     refine le_trans ?_ (Finset.le_sup (Finset.mem_univ (⟨1, h1⟩ : Fin n)))
     simp only [Finset.one_le_card]
     refine ⟨⟨0, h0⟩, ?_⟩
-    apply (iw_p_mem_filter _ _ _ _).mpr
+    simp only [Finset.mem_filter]
     refine ⟨Finset.mem_univ _, ?_, ?_⟩
     · simp only [Equiv.refl_apply, Fin.mk_lt_mk]
       omega
@@ -181,7 +176,7 @@ theorem inducedWidth_pathGraph_of_le_one (hn : n ≤ 1) :
     intro v _
     simp only [Nat.le_zero, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
     intro u hu
-    have hu2 := (iw_p_mem_filter _ _ _ _).mp hu
+    have hu2 := by simpa only [Finset.mem_filter] using hu
     simp only [Finset.mem_univ, true_and, Equiv.refl_apply] at hu2
     obtain ⟨hlt, -⟩ := hu2
     have hv := v.isLt
