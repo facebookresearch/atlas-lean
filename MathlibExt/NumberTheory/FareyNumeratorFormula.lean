@@ -145,10 +145,11 @@ public theorem fareyNumeratorCount_formula (h n : ℕ)
   rw [hend, hmiddle]
   ring
 
-/-- The number of Farey fractions of order `n` with
-numerator `h` and value strictly below `x`: the
-paper's `N_n^x(h)`, i.e. denominators `h ≤ b ≤ n`
-coprime to `h` with `h / b < x`.
+/-- Counts denominators `h ≤ b ≤ n` coprime to `h` with `h / b < x`.
+For a positive numerator `h`, this is the paper's `N_n^x(h)`: the number of
+Farey fractions of order `n` with numerator `h` and value strictly below `x`.
+For `h = 0`, the count is one if `1 ≤ n` and `0 < x`, and zero otherwise;
+for example, at order `1` and cutoff `1/2` it counts `0/1`.
 
 Source: Rogelio Tomás García, "Farey Fractions with
 Equal Numerators and the Rank of Unit Fractions",
@@ -181,8 +182,7 @@ public theorem fareyNumeratorCountBelow_le (n h : ℕ) (x : ℚ) :
     simp only [Finset.mem_filter] at hb ⊢
     exact ⟨hb.1, hb.2.1⟩)
 
-/-- **Corollary 5**: for `0 < h < n` and
-`0 < k < n/h` (written `k * h < n`),
+/-- **Corollary 5**: for `0 < h < n`, `0 < k`, and `k * h < n`,
 `N_n^{1/k}(h) = n φ(h)/h - k φ(h) - ∑_{d ∣ h} μ(d) {n/d}`.
 
 Source: Rogelio Tomás García, "Farey Fractions with
