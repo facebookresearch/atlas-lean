@@ -120,16 +120,12 @@ example : LieSubmodule.mapQ S S double double_preserves (LieSubmodule.Quotient.m
     LieSubmodule.Quotient.mk' S (2 : M) := by
   rw [LieSubmodule.mapQ_mk]
   congr 1
-  change (2 : ℤ) • (1 : M) = 2
-  decide
 
 example : LieSubmodule.mapQ S S double double_preserves
     (LieSubmodule.mapQ S S double double_preserves (LieSubmodule.Quotient.mk' S (1 : M))) =
       LieSubmodule.Quotient.mk' S (4 : M) := by
   rw [LieSubmodule.mapQ_mk, LieSubmodule.mapQ_mk]
   congr 1
-  change (2 : ℤ) • ((2 : ℤ) • (1 : M)) = 4
-  decide
 
 example : LieSubmodule.mapQ S T up up_preserves (LieSubmodule.Quotient.mk' S (1 : M)) =
     LieSubmodule.Quotient.mk' T (ULift.up (1 : M)) :=
@@ -175,7 +171,7 @@ example :
     letI := LieModule.universalEnvelopingModule ℤ ℤ double.range
     (LieModuleEquiv.toUniversalEnvelopingLinearEquiv (LieModuleHom.quotKerEquivRange double))
         (LieSubmodule.envelopingQuotientEquiv S (Submodule.Quotient.mk (1 : M))) =
-      ⟨double 1, LieModuleHom.mem_range.mpr ⟨1, rfl⟩⟩ := by
+      ⟨double 1, (LieModuleHom.mem_range double (double 1)).mpr ⟨1, rfl⟩⟩ := by
   letI := LieModule.universalEnvelopingModule ℤ ℤ M
   letI := LieModule.universalEnvelopingModule ℤ ℤ (M ⧸ S)
   letI := LieModule.universalEnvelopingModule ℤ ℤ double.range
