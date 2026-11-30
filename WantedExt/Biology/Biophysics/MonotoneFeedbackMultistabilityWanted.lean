@@ -75,6 +75,7 @@ public import MathlibExt.Dynamics.MonotoneFeedbackEquilibria
 namespace WantedExt.Biology.Biophysics.MonotoneFeedbackMultistabilityWanted
 
 open MeasureTheory Filter Topology
+open MathlibExt.Dynamics.MonotoneFeedbackEquilibria
 
 variable {n : ℕ}
 
