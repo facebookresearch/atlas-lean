@@ -168,7 +168,7 @@ Source: A. V. Sutherland, *18.783 Elliptic Curves*, MIT OpenCourseWare, Fall 202
 proof of Theorem 17.14, p. 8 (`[𝔟 : 𝔞𝔟] = [𝒪 : 𝔞] = N𝔞`), cited as stated. -/
 theorem lattice_mul_le_and_relIndex_eq_of_relIndex_eq_prime {𝒪 : Subring ℂ} {ω : ℂ}
     (hω : ω.im ≠ 0) (h𝒪 : (𝒪 : Set ℂ) = (ofTau ω hω).lattice) {P B : PeriodPair}
-    (hP : P.IsProperIdeal 𝒪) (hPle : (P.lattice : Set ℂ) ⊆ 𝒪) {p : ℕ} [hp : Fact p.Prime]
+    (hP : P.IsProperIdeal 𝒪) (hPle : (P.lattice : Set ℂ) ⊆ 𝒪) {p : ℕ} (hp : p.Prime)
     (hPidx : P.lattice.toAddSubgroup.relIndex (ofTau ω hω).lattice.toAddSubgroup = p)
     (hB : B.IsProperIdeal 𝒪) :
     P.lattice * B.lattice ≤ B.lattice ∧
@@ -197,7 +197,7 @@ theorem lattice_mul_le_and_relIndex_eq_of_relIndex_eq_prime {𝒪 : Subring ℂ}
   rw [relIndex_smul_lattice B p] at hmul
   have hdvd : (P.lattice * B.lattice).toAddSubgroup.relIndex B.lattice.toAddSubgroup ∣ p ^ 2 :=
     Dvd.intro_left _ hmul
-  obtain ⟨k, hk, hk'⟩ := (Nat.dvd_prime_pow hp.out).mp hdvd
+  obtain ⟨k, hk, hk'⟩ := (Nat.dvd_prime_pow hp).mp hdvd
   refine ⟨hle, ?_⟩
   have hPmod : P.lattice * O = P.lattice := lattice_mul_eq_self hω h𝒪 hP
   have hOmod : O * O = O := by
@@ -221,10 +221,10 @@ theorem lattice_mul_le_and_relIndex_eq_of_relIndex_eq_prime {𝒪 : Subring ℂ}
     have : P.lattice = O := mul_cancel hω h𝒪 hB hPmod hOmod (by
       rw [hEq, mul_comm, lattice_mul_eq_self hω h𝒪 hB])
     rw [this, AddSubgroup.relIndex_self] at hPidx
-    exact hp.out.one_lt.ne hPidx
+    exact hp.one_lt.ne hPidx
   · simpa using hk'
   · exfalso
-    have hp2 : (p ^ 2 : ℕ) ≠ 0 := pow_ne_zero 2 hp.out.ne_zero
+    have hp2 : (p ^ 2 : ℕ) ≠ 0 := pow_ne_zero 2 hp.ne_zero
     have h1 : ((p : ℤ) • B.lattice).toAddSubgroup.relIndex
         (P.lattice * B.lattice).toAddSubgroup = 1 := by
       rw [hk'] at hmul
@@ -236,7 +236,7 @@ theorem lattice_mul_le_and_relIndex_eq_of_relIndex_eq_prime {𝒪 : Subring ℂ}
       rw [hEq, smul_mul_assoc, mul_comm, lattice_mul_eq_self hω h𝒪 hB])
     rw [this, relIndex_smul_lattice (ofTau ω hω) p] at hPidx
     have h2 : p ^ 2 = p ^ 1 := by rw [pow_one]; exact hPidx
-    have := Nat.pow_right_injective hp.out.two_le h2
+    have := Nat.pow_right_injective hp.two_le h2
     omega
 
 end PeriodPair
