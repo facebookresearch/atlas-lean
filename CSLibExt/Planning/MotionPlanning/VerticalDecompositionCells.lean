@@ -2679,4 +2679,186 @@ theorem faceTrap_carrier_nonempty {W : Workspace}
   rw [hp0, hp1]
   exact ⟨ham, hmb, hylo, hyhi⟩
 
+/-- Two face cells sharing a carrier point arise from the same edge pair
+and abscissa bounds. -/
+theorem eq_of_mem_faceTrap_carriers {W : Workspace}
+    (hGP : W.GeneralPosition)
+    {e₁ e₂ : plane × plane} {a b : ℝ}
+    {e₁' e₂' : plane × plane} {a' b' : ℝ}
+    (h : IsFaceTrap W e₁ e₂ a b) (h' : IsFaceTrap W e₁' e₂' a' b')
+    {p : plane}
+    (hp : p ∈ (faceTrapOf W e₁ e₂ a b h).carrier)
+    (hp' : p ∈ (faceTrapOf W e₁' e₂' a' b' h').carrier) :
+    e₁ = e₁' ∧ e₂ = e₂' ∧ a = a' ∧ b = b' := by
+  have _ := hGP
+  rw [mem_faceTrapOf_carrier] at hp hp'
+  obtain ⟨hax, hxb, hlo, hhi⟩ := hp
+  obtain ⟨hax', hxb', hlo', hhi'⟩ := hp'
+  obtain ⟨ha, hb, -, hinter, hbound⟩ := h.2.1
+  obtain ⟨ha', hb', -, hinter', hbound'⟩ := h'.2.1
+  have hpair : e₁ = e₁' ∧ e₂ = e₂' := by
+    by_cases hxc : p 0 ∈ critX W
+    · obtain ⟨a₁, hslab, ha₁b⟩ := exists_isSlab_right hxc hb hxb
+      have hca₁ : p 0 < a₁ := hslab.2.2.1
+      have hnone : ∀ c ∈ critX W, ¬ (p 0 < c ∧ c < a₁) := hslab.2.2.2
+      have ha₁b' : a₁ ≤ b' :=
+        le_of_not_gt fun hlt => hnone b' hb' ⟨hxb', hlt⟩
+      have hcx₁ : p 0 < (p 0 + a₁) / 2 := by linarith
+      have hx₁a₁ : (p 0 + a₁) / 2 < a₁ := by linarith
+      have hx₁nc : (p 0 + a₁) / 2 ∉ critX W :=
+        fun hmem => hnone _ hmem ⟨hcx₁, hx₁a₁⟩
+      have hc₁ : ConsecFreeAt W e₁ e₂ ((p 0 + a₁) / 2) :=
+        hinter _ (lt_trans hax hcx₁) (lt_of_lt_of_le hx₁a₁ ha₁b) hx₁nc
+      have hc₁' : ConsecFreeAt W e₁' e₂' ((p 0 + a₁) / 2) :=
+        hinter' _ (lt_trans hax' hcx₁) (lt_of_lt_of_le hx₁a₁ ha₁b') hx₁nc
+      obtain ⟨hm₁, hm₂, -, hlt12, hconsec, -⟩ := hc₁
+      obtain ⟨hm₁', hm₂', -, hlt12', hconsec', -⟩ := hc₁'
+      have hv₁ : ∀ v ∈ W.allVertices, v 0 ≠ (p 0 + a₁) / 2 := by
+        intro v hvmem heq
+        exact hx₁nc (mem_critX.mpr ⟨v, hvmem, heq⟩)
+      have hslab' : ∀ v ∈ W.allVertices, v 0 ≤ p 0 ∨ a₁ ≤ v 0 :=
+        hslab_of_isSlab hslab
+      have hL_eq : edgeY e₁ ((p 0 + a₁) / 2)
+          = edgeY e₁' ((p 0 + a₁) / 2) := by
+        by_contra hne
+        rcases lt_or_gt_of_ne hne with hlt | hgt
+        · rcases lt_trichotomy (edgeY e₂ ((p 0 + a₁) / 2))
+              (edgeY e₁' ((p 0 + a₁) / 2)) with hcmp | hcmp | hcmp
+          · have hne21 : e₂ ≠ e₁' := fun heq =>
+                ne_of_lt hcmp
+                  (congrArg (fun e => edgeY e ((p 0 + a₁) / 2)) heq)
+            have hle : edgeY e₂ (p 0) ≤ edgeY e₁' (p 0) :=
+              edgeY_le_edgeY_left_of_slab hcx₁ hx₁a₁ hslab' hm₂ hm₁'
+                hne21 hcmp
+            exact not_le_of_gt (lt_trans hlo' hhi) hle
+          · have heq : e₂ = e₁' := by
+              by_contra hne21
+              exact edgeY_ne_of_mem_crossingEdges hv₁ hm₂ hm₁' hne21 hcmp
+            rw [← heq] at hlo'
+            exact lt_irrefl _ (lt_trans hlo' hhi)
+          · exact hconsec _ hm₁' ⟨hlt, hcmp⟩
+        · rcases lt_trichotomy (edgeY e₁ ((p 0 + a₁) / 2))
+              (edgeY e₂' ((p 0 + a₁) / 2)) with hcmp | hcmp | hcmp
+          · exact hconsec' _ hm₁ ⟨hgt, hcmp⟩
+          · have heq : e₁ = e₂' := by
+              by_contra hne12''
+              exact edgeY_ne_of_mem_crossingEdges hv₁ hm₁ hm₂' hne12'' hcmp
+            rw [heq] at hlo
+            exact lt_irrefl _ (lt_trans hlo hhi')
+          · have hne12'' : e₂' ≠ e₁ := fun heq =>
+                ne_of_lt hcmp
+                  (congrArg (fun e => edgeY e ((p 0 + a₁) / 2)) heq)
+            have hle : edgeY e₂' (p 0) ≤ edgeY e₁ (p 0) :=
+              edgeY_le_edgeY_left_of_slab hcx₁ hx₁a₁ hslab' hm₂' hm₁
+                hne12'' hcmp
+            exact not_le_of_gt (lt_trans hlo hhi') hle
+      have he1 : e₁ = e₁' := by
+        by_contra hne
+        exact edgeY_ne_of_mem_crossingEdges hv₁ hm₁ hm₁' hne hL_eq
+      have hU_eq : edgeY e₂ ((p 0 + a₁) / 2)
+          = edgeY e₂' ((p 0 + a₁) / 2) := by
+        by_contra hne
+        rcases lt_or_gt_of_ne hne with hlt | hgt
+        · have hlow : edgeY e₁' ((p 0 + a₁) / 2)
+              < edgeY e₂ ((p 0 + a₁) / 2) := by
+            rw [← hL_eq]
+            exact hlt12
+          exact hconsec' _ hm₂ ⟨hlow, hlt⟩
+        · have hlow : edgeY e₁ ((p 0 + a₁) / 2)
+              < edgeY e₂' ((p 0 + a₁) / 2) := by
+            rw [hL_eq]
+            exact hlt12'
+          exact hconsec _ hm₂' ⟨hlow, hgt⟩
+      have he2 : e₂ = e₂' := by
+        by_contra hne
+        exact edgeY_ne_of_mem_crossingEdges hv₁ hm₂ hm₂' hne hU_eq
+      exact ⟨he1, he2⟩
+    · have hc : ConsecFreeAt W e₁ e₂ (p 0) := hinter _ hax hxb hxc
+      have hc' : ConsecFreeAt W e₁' e₂' (p 0) := hinter' _ hax' hxb' hxc
+      have hv : ∀ v ∈ W.allVertices, v 0 ≠ p 0 := by
+        intro v hvmem heq
+        exact hxc (mem_critX.mpr ⟨v, hvmem, heq⟩)
+      exact consecFreeAt_pair_unique hv hc hc' hlo hhi hlo' hhi'
+  obtain ⟨rfl, rfl⟩ := hpair
+  have haa : a = a' := by
+    by_contra hne
+    rcases lt_or_gt_of_ne hne with hlt | hgt
+    · have ha'b : a' < b := lt_trans hax' hxb
+      obtain ⟨b₁, hslabL, hab₁⟩ := exists_isSlab_left ha ha' hlt
+      have hb₁a' : b₁ < a' := hslabL.2.2.1
+      have hnoneL : ∀ c ∈ critX W, ¬ (b₁ < c ∧ c < a') := hslabL.2.2.2
+      have hmid1 : a < (b₁ + a') / 2 := by linarith
+      have hmid2 : (b₁ + a') / 2 < b := by linarith
+      have hmid_nc : (b₁ + a') / 2 ∉ critX W :=
+        fun hmem => hnoneL _ hmem ⟨by linarith, by linarith⟩
+      have hc_mid : ConsecFreeAt W e₁ e₂ ((b₁ + a') / 2) :=
+        hinter _ hmid1 hmid2 hmid_nc
+      have hcrit_a' : ∀ v ∈ W.allVertices, v 0 = a' →
+          v 1 ≤ edgeY e₁ a' ∨ edgeY e₂ a' ≤ v 1 :=
+        hbound a' ha' hlt ha'b
+      obtain ⟨-, -, hno_merge⟩ := h'.1
+      exact hno_merge b₁ hslabL _ (by linarith) (by linarith)
+        ⟨hc_mid, hcrit_a'⟩
+    · have hab' : a < b' := lt_trans hax hxb'
+      obtain ⟨b₁, hslabL, hab₁⟩ := exists_isSlab_left ha' ha hgt
+      have hb₁a : b₁ < a := hslabL.2.2.1
+      have hnoneL : ∀ c ∈ critX W, ¬ (b₁ < c ∧ c < a) := hslabL.2.2.2
+      have hmid1 : a' < (b₁ + a) / 2 := by linarith
+      have hmid2 : (b₁ + a) / 2 < b' := by linarith
+      have hmid_nc : (b₁ + a) / 2 ∉ critX W :=
+        fun hmem => hnoneL _ hmem ⟨by linarith, by linarith⟩
+      have hc_mid : ConsecFreeAt W e₁ e₂ ((b₁ + a) / 2) :=
+        hinter' _ hmid1 hmid2 hmid_nc
+      have hcrit_a : ∀ v ∈ W.allVertices, v 0 = a →
+          v 1 ≤ edgeY e₁ a ∨ edgeY e₂ a ≤ v 1 :=
+        hbound' a ha hgt hab'
+      obtain ⟨-, -, hno_merge⟩ := h.1
+      exact hno_merge b₁ hslabL _ (by linarith) (by linarith)
+        ⟨hc_mid, hcrit_a⟩
+  subst haa
+  have hbb : b = b' := isFaceTrap_unique_right h h'
+  exact ⟨rfl, rfl, rfl, hbb⟩
+
+/-- Distinct face parameters give disjoint face cells. -/
+theorem faceTrapOf_carrier_disjoint {W : Workspace}
+    (hGP : W.GeneralPosition)
+    {e₁ e₂ : plane × plane} {a b : ℝ}
+    {e₁' e₂' : plane × plane} {a' b' : ℝ}
+    (h : IsFaceTrap W e₁ e₂ a b) (h' : IsFaceTrap W e₁' e₂' a' b')
+    (hne : (e₁, e₂, a, b) ≠ (e₁', e₂', a', b')) :
+    Disjoint (faceTrapOf W e₁ e₂ a b h).carrier
+      (faceTrapOf W e₁' e₂' a' b' h').carrier := by
+  rw [Set.disjoint_left]
+  intro p hp hp'
+  obtain ⟨he1, he2, ha, hb⟩ :=
+    eq_of_mem_faceTrap_carriers hGP h h' hp hp'
+  apply hne
+  rw [he1, he2, ha, hb]
+
+/-- The list of face cells has no duplicates. -/
+theorem faceTrapList_nodup {W : Workspace}
+    (hGP : W.GeneralPosition) :
+    (faceTrapList W).Nodup := by
+  unfold faceTrapList
+  apply List.Nodup.map _ (Finset.nodup_toList _)
+  intro a b hab
+  obtain ⟨qa, hqa⟩ := a
+  obtain ⟨qb, hqb⟩ := b
+  dsimp only at hab
+  obtain ⟨-, -, -, -, ha_trap⟩ := mem_faceQuadruples.mp hqa
+  obtain ⟨-, -, -, -, hb_trap⟩ := mem_faceQuadruples.mp hqb
+  obtain ⟨p, hp⟩ := faceTrap_carrier_nonempty ha_trap
+  have hcar : (faceTrapOf W qa.1 qa.2.1 qa.2.2.1 qa.2.2.2 ha_trap).carrier =
+      (faceTrapOf W qb.1 qb.2.1 qb.2.2.1 qb.2.2.2 hb_trap).carrier :=
+    congrArg VTrap.carrier hab
+  have hp' : p ∈
+      (faceTrapOf W qb.1 qb.2.1 qb.2.2.1 qb.2.2.2 hb_trap).carrier := by
+    rw [← hcar]
+    exact hp
+  obtain ⟨he1, he2, ha_eq, hb_eq⟩ :=
+    eq_of_mem_faceTrap_carriers hGP ha_trap hb_trap hp hp'
+  have hqq : qa = qb :=
+    Prod.ext he1 (Prod.ext he2 (Prod.ext ha_eq hb_eq))
+  exact Subtype.ext hqq
+
 end Cslib.Planning.MotionPlanning.VerticalDecomposition
