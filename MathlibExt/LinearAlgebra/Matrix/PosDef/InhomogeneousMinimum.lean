@@ -40,8 +40,8 @@ variable {g : ℕ} {Y : Matrix (Fin g) (Fin g) ℝ}
 namespace PosDef
 
 /-- The **distance to the integer lattice** for a real positive definite `g × g` matrix `Y`:
-for `x ∈ ℝ^g`, `ψ_Y(x) = min_{m ∈ ℤ^g} ‖x - m‖_Y`, for the euclidean norm
-`‖x‖_Y = √(ᵗx Y x)`. It is written as the infimum `⨅ m, ‖x - m‖_Y` in `ℝ`.
+for `x ∈ ℝ^g`, `ψ_Y(x) = inf_{m ∈ ℤ^g} ‖x - m‖_Y` is the infimum of `‖x - m‖_Y` over integer
+vectors `m`, for the euclidean norm `‖x‖_Y = √(ᵗx Y x)`. It is written as `⨅ m, ‖x - m‖_Y` in `ℝ`.
 
 Source: P. Autissier, *Un lemme matriciel effectif*, arXiv:1104.5644, version 1, §2,
 Définitions, p. 3. -/
@@ -49,9 +49,9 @@ noncomputable def intLatticeDist (_hY : Y.PosDef) (x : Fin g → ℝ) : ℝ :=
   ⨅ m : Fin g → ℤ, √((x - Int.cast ∘ m) ⬝ᵥ Y *ᵥ (x - Int.cast ∘ m))
 
 /-- The **inhomogeneous minimum** of a real positive definite `g × g` matrix `Y`:
-`μ(Y) = max_{x ∈ ℝ^g} ψ_Y(x)`, for the distance `ψ_Y` to the lattice `ℤ^g`
-(`Matrix.PosDef.intLatticeDist`). It is written as the supremum `⨆ x, ψ_Y(x)` in `ℝ`, which is
-finite (`Matrix.PosDef.inhomogeneousMinimum_le_sqrt`).
+`μ(Y) = sup_{x ∈ ℝ^g} ψ_Y(x)` is the supremum over real vectors `x` of the distance `ψ_Y(x)`
+to the lattice `ℤ^g` (`Matrix.PosDef.intLatticeDist`). It is written as `⨆ x, ψ_Y(x)` in `ℝ`,
+and it is finite (`Matrix.PosDef.inhomogeneousMinimum_le_sqrt`).
 
 Source: P. Autissier, *Un lemme matriciel effectif*, arXiv:1104.5644, version 1, §2,
 Définitions, p. 3. -/
