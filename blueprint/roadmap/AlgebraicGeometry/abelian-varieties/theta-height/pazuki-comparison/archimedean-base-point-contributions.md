@@ -5,7 +5,8 @@ $\pi \colon \mathcal{A} \to \operatorname{Spec} \mathcal{O}_K$ with $\overline{\
 $\overline{\mathcal{F}} = (\pi_* \overline{\mathcal{L}})^{\Gamma}$ be as for the
 [heights through the theta embedding](heights-through-the-theta-embedding.md). Let $P \in
 \mathcal{A}(\mathcal{O}_K)$ and $\sigma \colon K \to \mathbb{C}$ an embedding, let $\tau_\sigma$ be a
-point of the [Siegel upper half space](../siegel-upper-half-space.md) $\mathfrak{S}_g$ with an
+point of the Siegel upper half space $\mathfrak{S}_g$, the symmetric $g \times g$ complex matrices
+whose imaginary part is positive definite, with an
 isomorphism of principally polarized complex abelian varieties
 
 $$\mathcal{A}_\sigma(\mathbb{C}) \cong \mathbb{C}^g / (\mathbb{Z}^g + \tau_\sigma \mathbb{Z}^g),$$
@@ -19,7 +20,15 @@ e) \Bigr),$$
 
 where $\mathcal{Z}_r(\tau_\sigma) = \frac{1}{r}(\mathbb{Z}^g + \tau_\sigma \mathbb{Z}^g) /
 (\mathbb{Z}^g + \tau_\sigma \mathbb{Z}^g)$, a set of $r^{2g}$ classes, and $\lVert \theta \rVert$
-is the norm of the [Riemann theta function](../riemann-theta-functions.md); the terms do not depend
+is the norm of the theta function: for $\tau \in \mathfrak{S}_g$ with $Y = \operatorname{Im} \tau$
+and $z \in \mathbb{C}^g$ with $y = \operatorname{Im} z$,
+
+$$\lVert \theta \rVert(\tau, z) = \det(Y)^{1/4} \exp\bigl( -\pi \, {}^t y \, Y^{-1} y \bigr) \,
+|\vartheta(z; \tau)|,$$
+
+with $\vartheta(z; \tau)$ the
+[Riemann theta function](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/riemann-theta.md)
+(Pazuki's $\theta(\tau, z)$); the terms do not depend
 on the representatives $e$, since $\lVert \theta \rVert(\tau, \cdot)$ is invariant under translation
 by $\mathbb{Z}^g + \tau \mathbb{Z}^g$.
 
@@ -45,10 +54,8 @@ nombres (d'après D. Masser et G. Wüstholz)*, Séminaire Bourbaki, exposé 795,
   for the setting and $\overline{\mathcal{F}}$
 - [Base-point multiplicities of a hermitian linear system](base-point-multiplicities.md), for
   $\beta_\sigma$
-- [Siegel upper half space and Siegel's fundamental domain](../siegel-upper-half-space.md), for
-  $\mathfrak{S}_g$
-- [Riemann theta functions with characteristics](../riemann-theta-functions.md), for $\lVert \theta
-  \rVert$
+- [Riemann Theta](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/riemann-theta.md),
+  for the Riemann theta function in $\lVert \theta \rVert$
 
 ## Sources
 

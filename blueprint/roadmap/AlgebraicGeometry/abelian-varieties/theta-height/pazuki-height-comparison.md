@@ -1,7 +1,7 @@
 # Pazuki's comparison of the theta height and the Faltings height
 
 Let $g \ge 1$ be an integer and $r \ge 2$ an even integer. Let $K$ be a number field, $A$ an
-[abelian variety](../abelian-schemes/abelian-scheme.md) of dimension $g$ over $K$, and $L$ an ample line bundle on
+[abelian variety](../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension $g$ over $K$, and $L$ an ample line bundle on
 $A$ that is [symmetric](../../not-yet-classified/canonical-polarization-data/is-symmetric.md),
 $[-1]^* L \cong L$, and defines a principal [polarization](../polarization.md): $\varphi_L \colon A
 \to A^\vee$ is an isomorphism. Let $h_\Theta(A, L)$ be the [theta height](theta-height.md) of level
@@ -39,9 +39,10 @@ of this page.
 
 Pazuki's proof (§5.2.1, pp. 42–43): item (2) follows from item (1) in the form of Remark 1.5,
 $|H_\Theta - \frac{1}{2} H_F| \le C_1(g, r) \log(H_\Theta + 2)$ with $C_1(g, r) = 6 r^{2g}
-\log(r^{2g})$, and [Pazuki's lemma on logarithmic errors](pazuki-comparison/logarithmic-error-with-the-minimum.md),
+\log(r^{2g})$, and Pazuki's Lemma 5.7, `Pazuki.abs_sub_le_mul_log_two_add_min`,
 which bounds $|a - b|$ by $\tilde c \log(2 + \min\{a, b\})$ when $b \ge 1$ and $|a - b| \le c
-\log(2 + a)$ with $c \ge 2$. Pazuki leaves the choice of $a$ and $b$ implicit; the lemma needs
+\log(2 + a)$ with $c \ge 2$, where $\tilde c = c \log(6 + 2c \log(2c) - 2c) / \log 3$. Pazuki
+leaves the choice of $a$ and $b$ implicit; the lemma needs
 $b \ge 1$, which holds for $a = 2H_\Theta$, $b = H_F$ and $c = 2 C_1(g, r)$, and then $|H_\Theta -
 \frac{1}{2} H_F| \le \frac{\tilde c}{2} \log(2 + 2\min\{H_\Theta, H_F\}) \le \frac{\tilde c}{2}
 \bigl(1 + \frac{\log 2}{\log 3}\bigr) \log(\min\{H_\Theta, H_F\} + 2)$, a constant below
@@ -55,15 +56,13 @@ $C_2(g, r)$.
 - [Is Symmetric](../../not-yet-classified/canonical-polarization-data/is-symmetric.md), for
   symmetric line bundles
 - [Polarization](../polarization.md), for principal polarizations
-- [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
 - [C₂](../../../Analysis/inequalities/constants-of-pazuki-s-theta-height-comparison/c-3.md), for $C_2(g, r)$
 
 ## Proof depends on
 
 - [Comparison of the theta height and the Faltings height with an error in the theta height](pazuki-comparison/logarithmic-comparison-in-the-theta-height.md),
   for item (1) in the form of Remark 1.5
-- [Pazuki's lemma on logarithmic errors](pazuki-comparison/logarithmic-error-with-the-minimum.md),
-  for the passage to $\log(\min\{H_\Theta, H_F\} + 2)$
 - [Pazuki's constant $C_2(g, r)$](../../../Analysis/inequalities/constants-of-pazuki-s-theta-height-comparison/second-comparison-constant-le.md), for the
   constant below $C_2(g, r)$
 

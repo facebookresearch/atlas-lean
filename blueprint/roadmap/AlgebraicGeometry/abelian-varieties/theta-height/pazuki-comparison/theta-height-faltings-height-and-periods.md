@@ -11,8 +11,9 @@ normalization, the stable Faltings height in Deligne's normalization that Pazuki
 Definition 2.1; see [his comparison of the two heights](../pazuki-height-comparison.md)). For every
 embedding $\sigma \colon K \to \mathbb{C}$ let $\tau_\sigma$ be a
 [period matrix](../period-matrices.md) of $(A_\sigma, L_\sigma)$ in Siegel's fundamental domain
-$\mathfrak{F}_g$, so that $A_\sigma(\mathbb{C}) \cong \mathbb{C}^g / (\mathbb{Z}^g + \tau_\sigma
-\mathbb{Z}^g)$ as principally polarized complex abelian varieties. Then
+$\mathfrak{F}_g$ (the points of the Siegel upper half space satisfying Pazuki's conditions S. 1–S. 3,
+§2.1, p. 25; see the period matrix page), so that $A_\sigma(\mathbb{C}) \cong \mathbb{C}^g /
+(\mathbb{Z}^g + \tau_\sigma \mathbb{Z}^g)$ as principally polarized complex abelian varieties. Then
 
 $$m(r, g) \le h_\Theta(A, L) - \frac{1}{2} h_F^{\mathrm{Del}}(A) - \frac{1}{4 [K : \mathbb{Q}]}
 \sum_{\sigma \colon K \to \mathbb{C}} \log \det(\operatorname{Im} \tau_\sigma) \le M(r, g),$$
@@ -53,9 +54,7 @@ c(g)$.
 - [Theta height](../theta-height.md), for $h_\Theta(A, L)$
 - [Stable Faltings height](../../stable-faltings-height/faltings-height.md), for $h_F(A)$
 - [Period matrices of principally polarized complex abelian varieties](../period-matrices.md), for
-  $\tau_\sigma$
-- [Siegel upper half space and Siegel's fundamental domain](../siegel-upper-half-space.md), for
-  $\mathfrak{F}_g$
+  $\tau_\sigma$ and $\mathfrak{F}_g$
 - [Is Symmetric](../../../not-yet-classified/canonical-polarization-data/is-symmetric.md), for
   symmetric line bundles
 - [Polarization](../../polarization.md), for principal polarizations
