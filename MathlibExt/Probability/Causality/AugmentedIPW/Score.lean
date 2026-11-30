@@ -33,10 +33,11 @@ The AIPW score for the average treatment effect `E[Y₁ - Y₀]` (Robins, Rotnit
 
 * `aipwScore_of_mem`, `aipwScore_of_notMem`: the score on treated and on control units.
 * `aipwScore_eq_of_consistency`: under consistency, the score in terms of the potential outcomes.
-* Form when the propensity is correct: `aipwScore_eq_ipw_sub` writes the score as the IPW
-  contrast `1_T Y / e(X) - 1_{Tᶜ} Y / (1 - e(X))` minus the propensity residual `1_T - e(X)`
-  times a function of `X`, and `condExp_propensityResidual_mul` shows that this residual term
-  has conditional mean zero given `X` when `e(X) = P(T | X)`.
+* Form when the propensity is correct: where `e(X) ∉ {0, 1}`, `aipwScore_eq_ipw_sub` writes the
+  score as the IPW contrast `1_T Y / e(X) - 1_{Tᶜ} Y / (1 - e(X))` minus the propensity residual
+  `1_T - e(X)` times a function of `X`. Under a finite measure, with `T`, `X` and `e` measurable,
+  `condExp_propensityResidual_mul` shows that if `e(X) = P(T | X)` almost surely, the residual
+  times any bounded measurable function of `X` has conditional mean zero given `X`, almost surely.
 * Form when the outcome regressions are correct: by definition the score is the regression
   contrast `m₁(X) - m₀(X)` plus inverse-propensity-weighted outcome residuals, and
   `condExp_outcomeResidual_treated`, `condExp_outcomeResidual_control` show that each weighted
@@ -155,10 +156,12 @@ structure AIPWAssumptions (μ : Measure Ω) (T : Set Ω) (X : Ω → 𝒳) (Y Y�
   positivity : ∃ ε : ℝ, 0 < ε ∧ ∀ᵐ ω ∂μ, ε ≤ μ[T.indicator (1 : Ω → ℝ) | m𝒳.comap X] ω ∧
     μ[T.indicator (1 : Ω → ℝ) | m𝒳.comap X] ω ≤ 1 - ε
 
-/-- **Correct propensity: the augmentation has conditional mean zero.** If the candidate
-propensity is the true one, `e(X) = μ[1_T | σ(X)]` a.s., then for every bounded measurable
-`h`, `E[(1_T - e(X)) h(X) | X] = 0`. With `h = m₁ / e + m₀ / (1 - e)` this is the term that
-`aipwScore_eq_ipw_sub` subtracts from the IPW contrast. -/
+/-- **Correct propensity: the augmentation has conditional mean zero.** Under a finite measure,
+for a measurable event `T`, a measurable covariate `X` and a measurable candidate propensity `e`:
+if `e` is the true propensity, `e(X) = μ[1_T | σ(X)]` a.s., then for every bounded measurable
+`h`, `E[(1_T - e(X)) h(X) | X] = 0` almost surely. Where `e(x) ∉ {0, 1}`, with
+`h = m₁ / e + m₀ / (1 - e)` this is the term that `aipwScore_eq_ipw_sub` subtracts from the IPW
+contrast; that theorem assumes `e (X ω) ≠ 0` and `e (X ω) ≠ 1`. -/
 theorem condExp_propensityResidual_mul [IsFiniteMeasure μ] {T : Set Ω} (hT : MeasurableSet T)
     {X : Ω → 𝒳} (hX : Measurable X) {e h : 𝒳 → ℝ} (he : Measurable e) (hh : Measurable h)
     {C : ℝ} (hC : ∀ x, ‖h x‖ ≤ C)
