@@ -12,11 +12,13 @@ public import MathlibExt.AlgebraicGeometry.Morphisms.EtaleThroughFibresAffine
 /-!
 # Étaleness through the fibres
 
-Let `S` be a scheme and `f : X ⟶ Y` a morphism of schemes over `S` that is flat and locally of
-finite presentation, for instance with `X` and `Y` locally of finite presentation over `S` and `f`
-flat. Then `f` is étale at a point `x` of `X` if and only if the morphism of fibres
-`f_s : X_s ⟶ Y_s` over the image `s` of `x` is étale at `x`
-(`AlgebraicGeometry.mem_etaleLocus_iff_mem_etaleLocus_fiberHom`).
+Let `S` be a scheme, `X` and `Y` schemes locally of finite presentation over `S`, and
+`f : X ⟶ Y` a flat morphism over `S`. Then `f` is étale at a point `x` of `X` if and only if the
+morphism of fibres `f_s : X_s ⟶ Y_s` over the image `s` of `x` is étale at `x`
+(`Over.mem_etaleLocus_iff_mem_etaleLocus_fiberHom_of_locallyOfFinitePresentation`).
+The same holds for any `f` over `S` that is flat and locally of finite presentation
+(`mem_etaleLocus_iff_mem_etaleLocus_fiberHom`); in the first setting `f` is locally of finite
+presentation by `LocallyOfFinitePresentation.of_comp`.
 
 The proof chooses affine opens `W ∋ s` of `S`, `V ∋ f x` of `Y` over `W` and `U ∋ x` of `X` over
 `V`. The étale loci of `f` and of `f_s` do not change along the open immersions
@@ -25,11 +27,12 @@ and the affine case `Spec.mem_etaleLocus_iff_mem_etaleLocus_fiberHom` concludes.
 
 ## Main results
 
-* `AlgebraicGeometry.mem_etaleLocus_iff_mem_etaleLocus_fiberHom`: étaleness through the fibres.
-
-## References
-
-* [Stacks Project, Tag 02GU](https://stacks.math.columbia.edu/tag/02GU).
+* `Over.mem_etaleLocus_iff_mem_etaleLocus_fiberHom_of_locallyOfFinitePresentation`:
+  étaleness through the fibres.
+* `mem_etaleLocus_iff_mem_etaleLocus_fiberHom`: the same for `f` flat and locally of finite
+  presentation.
+* `LocallyOfFinitePresentation.of_comp`: `f` is locally of finite presentation when `f ≫ g` is and
+  `g` is locally of finite type.
 -/
 
 set_option autoImplicit false
@@ -148,10 +151,11 @@ private lemma mem_etaleLocus_fiberAlong [IsOpenImmersion a] [IsOpenImmersion b] 
 
 end Square
 
-/-- **Étaleness through the fibres.** Let `S` be a scheme and `f : X ⟶ Y` a morphism of schemes
-over `S` that is flat and locally of finite presentation; this holds when `X` and `Y` are locally of
-finite presentation over `S` and `f` is flat. Then `f` is étale at a point `x` of `X` if and only
-if, for the image `s` of `x` in `S`, the morphism of fibres `f_s : X_s ⟶ Y_s` is étale at `x`. -/
+-- Étaleness through the fibres, for `f : X ⟶ Y` over `S` flat and locally of finite presentation:
+-- `f` is étale at a point `x` of `X` if and only if, for the image `s` of `x` in `S`, the morphism
+-- of fibres `f_s : X_s ⟶ Y_s` is étale at `x`. The page form, with `X` and `Y` locally of finite
+-- presentation over `S`, is
+-- `Over.mem_etaleLocus_iff_mem_etaleLocus_fiberHom_of_locallyOfFinitePresentation`.
 theorem mem_etaleLocus_iff_mem_etaleLocus_fiberHom {S : Scheme.{u}} {X Y : Over S} (f : X ⟶ Y)
     [Flat f.left] [LocallyOfFinitePresentation f.left] (x : X.left) :
     x ∈ f.left.etaleLocus ↔ X.hom.asFiber x ∈ (Over.fiberHom f (X.hom x)).etaleLocus := by
@@ -220,5 +224,49 @@ theorem mem_etaleLocus_iff_mem_etaleLocus_fiberHom {S : Scheme.{u}} {X Y : Over 
     ((Spec.mem_etaleLocus_iff_mem_etaleLocus_fiberHom Γ(S, W) Γ(Y.left, V) Γ(X.left, U) x').trans
       ((mem_etaleLocus_fiberAlong f f' hU.fromSpec hV.fromSpec hW.fromSpec ha hb hf (X'.hom x')
         (X'.hom.asFiber x')).symm.trans (mem_etaleLocus_fiberHom_congr f e _ _ hz)))
+
+
+-- A morphism `f : X ⟶ Y` is locally of finite presentation when `f ≫ g` is locally of finite
+-- presentation and `g` is locally of finite type (the scheme form of Mathlib's
+-- `RingHom.FinitePresentation.of_comp_finiteType`, checked on affine charts).
+theorem LocallyOfFinitePresentation.of_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
+    [LocallyOfFinitePresentation (f ≫ g)] [LocallyOfFiniteType g] :
+    LocallyOfFinitePresentation f := by
+  have hQ : RingHom.StableUnderCompositionWithLocalizationAwaySource
+      @RingHom.FinitePresentation := by
+    intro R S T _ _ _ _ r _ φ hφ
+    exact hφ.comp (RingHom.finitePresentation_holdsForLocalizationAway _ r)
+  rw [HasRingHomProperty.iff_exists_appLE (P := @LocallyOfFinitePresentation) hQ]
+  intro x
+  obtain ⟨_, ⟨W, hW, rfl⟩, hxW, -⟩ :=
+    Z.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (g (f x))) isOpen_univ
+  obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ :=
+    Y.isBasis_affineOpens.exists_subset_of_mem_open (show f x ∈ g ⁻¹ᵁ W from hxW) (g ⁻¹ᵁ W).2
+  obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUV⟩ :=
+    X.isBasis_affineOpens.exists_subset_of_mem_open (show x ∈ f ⁻¹ᵁ V from hxV) (f ⁻¹ᵁ V).2
+  refine ⟨⟨V, hV⟩, ⟨U, hU⟩, hxU, hUV, ?_⟩
+  have h := (f ≫ g).finitePresentation_appLE hW hU (fun u hu => hVW (hUV hu))
+  rw [← Scheme.Hom.appLE_comp_appLE f g W V U hVW hUV, CommRingCat.hom_comp] at h
+  exact RingHom.FinitePresentation.of_comp_finiteType _ h (g.finiteType_appLE hW hV hVW)
+
+-- A morphism over `S` between schemes locally of finite presentation over `S` is locally of finite
+-- presentation.
+instance Over.locallyOfFinitePresentation_left {S : Scheme.{u}} {X Y : Over S} (f : X ⟶ Y)
+    [LocallyOfFinitePresentation X.hom] [LocallyOfFinitePresentation Y.hom] :
+    LocallyOfFinitePresentation f.left := by
+  have : LocallyOfFinitePresentation (f.left ≫ Y.hom) := by
+    rw [Over.w]
+    infer_instance
+  exact LocallyOfFinitePresentation.of_comp f.left Y.hom
+
+/-- **Étaleness through the fibres.** Let `S` be a scheme, `X` and `Y` schemes locally of finite
+presentation over `S`, and `f : X ⟶ Y` a morphism over `S` that is flat. Then `f` is étale at a
+point `x` of `X` if and only if, for the image `s` of `x` in `S`, the morphism of fibres
+`f_s : X_s ⟶ Y_s` is étale at `x`. -/
+theorem Over.mem_etaleLocus_iff_mem_etaleLocus_fiberHom_of_locallyOfFinitePresentation
+    {S : Scheme.{u}} {X Y : Over S} [LocallyOfFinitePresentation X.hom]
+    [LocallyOfFinitePresentation Y.hom] (f : X ⟶ Y) [Flat f.left] (x : X.left) :
+    x ∈ f.left.etaleLocus ↔ X.hom.asFiber x ∈ (Over.fiberHom f (X.hom x)).etaleLocus :=
+  mem_etaleLocus_iff_mem_etaleLocus_fiberHom f x
 
 end AlgebraicGeometry
