@@ -13,6 +13,8 @@ module
 public import MathlibExt.Algebra.Homology.TotalComplexDownNat
 public import Mathlib.CategoryTheory.Limits.Shapes.FiniteProducts
 
+public meta import Lean.Elab.Tactic.Omega
+
 /-!
 # Finite antidiagonal presentations of first-quadrant totals
 
@@ -38,23 +40,18 @@ universe v u
 
 namespace HomologicalComplex₂
 
-/-- For n∈ℕ, the total-degree fiber is the set of pairs
-(p,q)∈ℕ² satisfying p+q=n.
-These are the bidegrees contributing to degree n of a first-quadrant
-homological total complex. -/
-abbrev DownNatTotalFiber (n : ℕ) :=
-  (ComplexShape.π (ComplexShape.down ℕ) (ComplexShape.down ℕ)
-    (ComplexShape.down ℕ)) ⁻¹' {n}
+local notation "NatTotalFiber" =>
+  TotalFiber (ComplexShape.down ℕ) (ComplexShape.down ℕ) (ComplexShape.down ℕ)
 
 @[simp]
-theorem downNatTotalFiber_mem (n : ℕ) (x : DownNatTotalFiber n) :
+theorem downNatTotalFiber_mem (n : ℕ) (x : NatTotalFiber n) :
     x.val.1 + x.val.2 = n :=
   x.property
 
 /-- For a pair (p,q) of nonnegative integers with p+q=n,
 the horizontal coordinate p belongs to Fin(n+1), since p≤n.
 This defines the map from the total-degree fiber to Fin(n+1). -/
-def downNatTotalFiberToFin (n : ℕ) : DownNatTotalFiber n → Fin (n + 1) :=
+def downNatTotalFiberToFin (n : ℕ) : NatTotalFiber n → Fin (n + 1) :=
   fun x => ⟨x.val.1, by
     have hx := x.property
     change x.val.1 + x.val.2 = n at hx
@@ -73,15 +70,11 @@ theorem downNatTotalFiberToFin_injective (n : ℕ) :
   · rfl
   · exact Nat.add_left_cancel (hx.trans hy.symm)
 
-theorem downNatTotalFiber_finite (n : ℕ) :
-    Finite (DownNatTotalFiber n) :=
-  inferInstance
-
 /-- For p∈Fin(n+1), the pair (p,n−p) belongs to the
 nonnegative total-degree fiber at n.
 The subtraction is justified by p≤n and recovers its unique
 vertical coordinate. -/
-def finToDownNatTotalFiber (n : ℕ) : Fin (n + 1) → DownNatTotalFiber n :=
+def finToDownNatTotalFiber (n : ℕ) : Fin (n + 1) → NatTotalFiber n :=
   fun p => ⟨(p.val, n - p.val), by
     change p.val + (n - p.val) = n
     omega⟩
@@ -90,7 +83,7 @@ def finToDownNatTotalFiber (n : ℕ) : Fin (n + 1) → DownNatTotalFiber n :=
 equivalent to Fin(n+1). The forward map takes p, and the inverse
 sends p to (p,n−p). -/
 def downNatTotalFiberEquivFin (n : ℕ) :
-    DownNatTotalFiber n ≃ Fin (n + 1) where
+    NatTotalFiber n ≃ Fin (n + 1) where
   toFun := downNatTotalFiberToFin n
   invFun := finToDownNatTotalFiber n
   left_inv x := by
@@ -107,16 +100,12 @@ def downNatTotalFiberEquivFin (n : ℕ) :
 pairs (p,q)∈ℕ² with p+q=n and p≤k.
 It indexes the retained finite summands in stage k of total degree n. -/
 abbrev DownNatHorizontalFilteredFiber (n k : ℕ) :=
-  {pq : DownNatTotalFiber n // pq.val.1 ≤ k}
-
-instance downNatHorizontalFilteredFiber_finite (n k : ℕ) :
-    Finite (DownNatHorizontalFilteredFiber n k) :=
-  inferInstance
+  {pq : NatTotalFiber n // pq.val.1 ≤ k}
 
 /-- For a pair (p,q)∈ℕ² with p+q=n, the inequality p≤n holds.
 It supplies the degreewise horizontal support bound for the
 first-quadrant total. -/
-theorem downNatTotalFiber_fst_le (n : ℕ) (pq : DownNatTotalFiber n) :
+theorem downNatTotalFiber_fst_le (n : ℕ) (pq : NatTotalFiber n) :
     pq.val.1 ≤ n := by
   have hpq := pq.property
   change pq.val.1 + pq.val.2 = n at hpq
@@ -127,7 +116,7 @@ proof gives an equivalence from the filtered fiber
 {(p,q) | p+q=n, p≤k} to the full total fiber.
 Every total-degree coordinate already satisfies p≤n≤k. -/
 def downNatHorizontalFilteredFiberEquiv (n k : ℕ) (h : n ≤ k) :
-    DownNatHorizontalFilteredFiber n k ≃ DownNatTotalFiber n where
+    DownNatHorizontalFilteredFiber n k ≃ NatTotalFiber n where
   toFun pq := pq.1
   invFun pq := ⟨pq, (downNatTotalFiber_fst_le n pq).trans h⟩
   left_inv _ := rfl
@@ -135,19 +124,6 @@ def downNatHorizontalFilteredFiberEquiv (n k : ℕ) (h : n ≤ k) :
 
 variable {C : Type u} [Category.{v} C] [Preadditive C]
   [HasFiniteCoproducts C]
-
-/-- For a nonnegative homological bicomplex K in a preadditive
-category with finite coproducts, its direct-sum total exists.
-Each degree n uses only the finite antidiagonal p+q=n,
-so no infinite coproduct assumption is required. -/
-theorem firstQuadrantHasTotal
-    (K : HomologicalComplex₂ C (ComplexShape.down ℕ)
-      (ComplexShape.down ℕ)) :
-    K.HasTotal (ComplexShape.down ℕ) := by
-  intro n
-  change HasCoproduct (fun pq : DownNatTotalFiber n =>
-    (K.X pq.val.1).X pq.val.2)
-  infer_instance
 
 /-- For a nonnegative homological bicomplex K in a preadditive
 category with finite coproducts, there is an isomorphism
@@ -159,7 +135,7 @@ noncomputable def firstQuadrantTotalXIso
     (K.total (ComplexShape.down ℕ)).X n ≅
       ∐ fun p : Fin (n + 1) => (K.X p.val).X (n - p.val) :=
   Sigma.whiskerEquiv
-    (f := fun pq : DownNatTotalFiber n =>
+    (f := fun pq : NatTotalFiber n =>
       (K.X pq.val.1).X pq.val.2)
     (g := fun p : Fin (n + 1) =>
       (K.X p.val).X (n - p.val))

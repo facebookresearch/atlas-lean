@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.MotivicPowerCoefficients
 public import MathlibExt.AlgebraicGeometry.MotivicPowerSuspensions
+public import MathlibExt.AlgebraicGeometry.MotivicCanonicalPowerBetaPrimeC
 
 /-!
 # Source-qualified canonical motivic power and prime-class requests
@@ -283,23 +284,6 @@ def_wanted canonicalCompletedBSExpansion [PerfectField k]
       Kt Et O Raff Caff Lt Zi) (hchar : (ell : k) ≠ 0)
     (X : PointedSpaces (k := k)) (p q : ℤ) :
     CompletedBSDecomposition N B I Q F J V T₀ K₀ F₀ D S M₁ hF Eprime point t delta c X p q
-
-/-- $β(c) = d$ (Voevodsky, §6): over a perfect field $k$, for a prime $ℓ$ invertible in $k$, the
-given motivic interface data (whose comparison maps
-$\mathbb{Z}_{tr}(\mathbb{A}^m)/\mathbb{Z}_{tr}(\mathbb{A}^m - 0) \otimes M \to K(M(m), 2m)$ are
-assumed to be motivic weak equivalences, natural in $M$, multiplicative and normalized in rank one)
-and the given mod-$ℓ$ Bockstein data `betaSource`, the Bockstein of the based class `c` (for a base
-point of the geometric approximation of $BS_ℓ$, a universal Thom class `t` of its permutation bundle
-diagram and integral Bockstein data `delta`) is the mod-$ℓ$ Euler class $d$ (the reduction mod $ℓ$
-of the pullback of `t` along the zero section) in $\tilde H^{2ℓ-2, ℓ-1}(BS_ℓ, \mathbb Z/ℓ)$. -/
-theorem_wanted beta_prime_c [PerfectField k]
-    (independentCanonicalAffineSource : CanonicalAffineSource N B I Q F J V T₀ K₀ F₀ D S M₁ hF
-      Kt Et O Raff Caff Lt Zi) (hchar : (ell : k) ≠ 0)
-    (betaSource : CoefficientConeSource B (modSequence ell) (primeWeight ell)) :
-    regrade N (B := B) (R₁ := F) (geometricClassifyingSpace G) (ModCoefficients ell)
-      (show cDegree ell + 1 = dDegree ell from by simp [cDegree]) rfl
-      (bockstein B ell F (geometricClassifyingSpace G) (cDegree ell) (primeWeight ell)
-        betaSource c.value) = d N B I Q F J V T₀ Eprime t
 
 /-- $c^2 = 0$ for odd $ℓ$ (Voevodsky, §6): over a perfect field $k$, for an odd prime $ℓ$ invertible
 in $k$ and the given motivic interface data (whose comparison maps

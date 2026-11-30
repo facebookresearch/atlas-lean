@@ -1,6 +1,6 @@
 # Bounds for the last minima of the lattices of homomorphisms
 
-Let $k$ be a number field and $A$, $A'$ [abelian varieties](../abelian-scheme.md) over $k$, with $g =
+Let $k$ be a number field and $A$, $A'$ [abelian varieties](../abelian-schemes/abelian-scheme.md) over $k$, with $g =
 \dim A$, isogenous over an extension $K$ of $k$. Let $k_1$ be the smallest extension of $k$ over
 which all endomorphisms of $A \times A'$ are defined, and suppose $k \subset K \subset k_1$. Choose a
 maximal family $A_1, \dots, A_t$ of abelian subvarieties of $A$ defined over $K$, simple over $K$ and
