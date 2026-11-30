@@ -1058,7 +1058,7 @@
   "MathlibExt/Analysis/Complex/CauchyHomology": {"to": "Analysis/complex-analysis/cauchy-theory", "title": "The general Cauchy theorem and integral formula (homology form)"},
   "MathlibExt/Analysis/Complex/ClearedFunctionalEquationSum": {"to": "Analysis/complex-analysis", "title": "Spaces of analytic functions"},
   "MathlibExt/Analysis/Complex/DSlopeProd": {"to": "Analysis/complex-analysis/cauchy-theory", "title": "Divided differences"},
-  "MathlibExt/Analysis/Complex/MoebiusClassification": {"to": "Analysis/complex-analysis/cauchy-theory", "title": "Parabolic, strictly hyperbolic and elliptic Mobius transformations"},
+  "MathlibExt/Analysis/Complex/MoebiusClassification": {"to": "Analysis/complex-analysis/geometric-function-theory", "title": "Holomorphic self-maps of the upper half-plane"},
   "MathlibExt/Analysis/Complex/WindingNumber": {"to": "Analysis/complex-analysis/cauchy-theory", "title": "Winding numbers of closed piecewise C1 paths"},
   "MathlibExt/Analysis/Convex/ConstrainedOptimization": {"to": "Analysis/convex-analysis-and-variations", "title": "Convexity, constrained optimization and stability"},
   "MathlibExt/Analysis/Convex/FactoredSDPLowerBound": {"to": "Analysis/convex-analysis-and-variations", "title": "Factored semidefinite-programming lower bound"},

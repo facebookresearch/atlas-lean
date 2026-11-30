@@ -10,7 +10,6 @@ Contour integrals, Cauchy's theorem, residues, argument principle, Rouché, Laur
 - [Divided differences](divided-differences/README.md)
 - [Great Picard theorem](great-picard-theorem/README.md)
 - [Normal families](normal-families/README.md)
-- [Parabolic, strictly hyperbolic and elliptic Mobius transformations](parabolic-strictly-hyperbolic-and-elliptic-mobiu/README.md)
 - [Removable lines for holomorphic functions](removable-lines-for-holomorphic-functions/README.md)
 - [Rouché's theorem](rouch-s-theorem/README.md)
 - [The general Cauchy theorem and integral formula (homology form)](the-general-cauchy-theorem-and-integral-formula/README.md)
