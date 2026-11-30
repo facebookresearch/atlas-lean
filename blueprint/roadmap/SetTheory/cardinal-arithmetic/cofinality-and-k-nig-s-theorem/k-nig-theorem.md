@@ -1,0 +1,9 @@
+# König's theorem: a sum of cardinals is less than a product of pointwise larger cardinals
+
+Let $(\kappa_i)_{i \in I}$ and $(\lambda_i)_{i \in I}$ be families of cardinals with $\kappa_i < \lambda_i$ for every $i \in I$. Then $\sum_{i \in I} \kappa_i < \prod_{i \in I} \lambda_i$, where the sum is the cardinal of the disjoint union of sets of cardinalities $\kappa_i$ and the product is the cardinal of the set of functions $f$ on $I$ with $f(i)$ in a set of cardinality $\lambda_i$ for every $i$. The proof uses the axiom of choice. For an empty index set the sum is $0$ and the product is $1$. Mathlib states it for an index type $\iota$ and functions $f, g$ from $\iota$ to the cardinals of the same universe: if $f(i) < g(i)$ for every $i$, then $\operatorname{sum} f < \operatorname{prod} g$, where $\operatorname{sum} f$ is the cardinal of the dependent sum of types of cardinalities $f(i)$ and $\operatorname{prod} g$ is the cardinal of the dependent product of types of cardinalities $g(i)$.
+
+## Sources
+
+- Peter Koepke, *Set Theory*, lecture notes, University of Bonn, winter semester 2018/19, §14, Definition 118 (sums and products of sequences of cardinals) and Theorem 119 (König), for sequences indexed by an ordinal; with choice every index set can be well-ordered. <https://www.math.uni-bonn.de/ag/logik/teaching/2018WS/set_theory/current_scriptum.pdf>
+- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for König's theorem: `Cardinal.sum_lt_prod`, https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Cardinal/Order.lean#L547-L548.
+- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for indexed sums and products of cardinals: `Cardinal.sum` and `Cardinal.prod`, https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Cardinal/Defs.lean#L338-L341 and L405-L408.

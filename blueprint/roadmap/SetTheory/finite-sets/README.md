@@ -9,3 +9,5 @@ Finite subsets and finite types: cardinality, lattice operations, products, powe
 - [An injective map from a finite set to itself is surjective](injective-self-map-finite-set-surjective.md)
 - [Number of elements of a type, with ∞ for infinite types](group-order.md)
 - [Overwriting a function on a finite set of indices](update-finset.md)
+- [Two natural numbers whose initial segments are equinumerous are equal](equinumerous-natural-numbers-are-equal.md)
+- [A finite set with n elements has 2^n subsets](card-powerset.md)
