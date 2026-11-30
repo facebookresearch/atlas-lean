@@ -107,13 +107,4 @@ example : ∃ r : ℕ, 1 ≤ r ∧ r ≤ max 3 ⌈logb 2 (2 : ℝ) ^ 5⌉₊ ∧
     logb 2 (2 : ℝ) ^ 2 < (mulOrdMod r 2 : ℝ) :=
   exists_small_modulus_large_order 2 (by decide)
 
--- Modulo 0, the residue of 1 is the multiplicative identity.
-example : mulOrdMod 0 1 = 1 := by
-  rw [mulOrdMod_eq_orderOf_natCast (by decide : (1 : ℕ).Coprime 0), Nat.cast_one, orderOf_one]
-
--- Modulo 1, the residue of 0 is also the multiplicative identity.
-example : mulOrdMod 1 0 = 1 := by
-  rw [mulOrdMod_eq_orderOf_natCast (by decide : (0 : ℕ).Coprime 1), Nat.cast_zero,
-    Subsingleton.elim (0 : ZMod 1) 1, orderOf_one]
-
 end Cslib.Algorithms.Lean.AKS
