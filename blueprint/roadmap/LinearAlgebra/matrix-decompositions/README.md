@@ -11,7 +11,11 @@ Factorizations of matrices (QR, singular value, polar, Schur and LU decompositio
 - [Randomized Kaczmarz method](randomized-kaczmarz-method/README.md)
 - [Randomized trace estimation](randomized-trace-estimation/README.md)
 - [Singular value decomposition](singular-value-decomposition/README.md)
+- [Unique solutions of square linear systems](unique-solutions-of-square-linear-systems/README.md)
+- [Variational data assimilation (3D-Var)](variational-data-assimilation-3d-var/README.md)
+- [Two-level unitary decomposition](two-level-unitary-decomposition/README.md)
 - [Arnoldi and Lanczos iterations](arnoldi-and-lanczos-iterations/README.md)
+- [Block elimination by Schur complements](block-elimination-by-schur-complements/README.md)
 - [GMRES](gmres/README.md)
 - [Convergence of Krylov subspace methods](convergence-of-krylov-subspace-methods/README.md)
 - [QR factorization](qr-factorization/README.md)
@@ -23,6 +27,7 @@ Factorizations of matrices (QR, singular value, polar, Schur and LU decompositio
 - [Schur decomposition](schur-decomposition/README.md)
 - [Singular values](singular-values/README.md)
 - [Pseudoinverse](pseudoinverse/README.md)
+- [Complex iwasawa](complex-iwasawa/README.md)
 
 ## Related topics
 

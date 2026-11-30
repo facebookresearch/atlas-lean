@@ -14,7 +14,7 @@ Then $A = R^{\mathsf T} R$ is equivalent to $r_{11}^2 = a_{11}$, $r_{11} r = a$ 
 
 ## Proof depends on
 
-- [Schur complement of a positive-definite block matrix is positive definite](../../not-yet-classified/schur-strict-positivity/schur-complement-pos-def.md)
+- [Schur complement of a positive-definite block matrix is positive definite](../../positive-definite-matrices/positive-definiteness-of-schur-complements/schur-complement-pos-def.md)
 
 ## Related topics
 
