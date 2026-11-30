@@ -30,10 +30,12 @@ and a binomial correction. The proof splits the complete binomial sum at `k`.
   (pp. 9–10), Proposition 3, and displays (4) and (12).
   https://math.colgate.edu/~integers/z57/z57.pdf
 * Elif Tan and Ho-Hon Leung, *On Leonardo p-Numbers*, INTEGERS 23 (2023), Article A7,
-  pp. 1–11, Proposition 2 and Definition 2 (the ordinary and incomplete formulas).
+  pp. 1–11, Theorem 1 and Definition 2 (the ordinary and incomplete formulas).
   https://math.colgate.edu/~integers/x7/x7.pdf
 * Nassima Belaggoun and Hacène Belbachir, *Hyper-Leonardo p-numbers and associated norms*,
-  Contributions to Mathematics 9 (2024), pp. 46–55, Proposition 2.1 (the hyper binomial formula).
+  Contributions to Mathematics 9 (2024), pp. 46–55, Proposition 2.1 (the hyper binomial formula)
+  and Theorem 2.2 (p. 48), which proves the same split for `n ≥ 0` and `k ≥ 1` using
+  equations (3) and (5).
   https://doi.org/10.47443/cm.2023.071
 * Kantaphon Kuhapatanakul and Pongpol Ruankong, *On generalized Leonardo p-numbers*,
   Journal of Integer Sequences 27 (2024), Article 24.4.6, pp. 1–10, Theorem 2.
