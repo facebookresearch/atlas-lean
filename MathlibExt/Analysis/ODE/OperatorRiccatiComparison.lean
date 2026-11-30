@@ -47,6 +47,7 @@ negative, which is impossible at a maximum approached from the left. The needed 
   self-adjoint operators on a finite-dimensional real inner product space and assuming only that
   `H` and `H₂` are differentiable within `(a, b]` (not smooth). The strict form at a time where
   `S₂ - S` is positive definite is an addition, proved by the same method.
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
