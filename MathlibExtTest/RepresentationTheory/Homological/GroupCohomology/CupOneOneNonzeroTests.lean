@@ -254,7 +254,7 @@ example : (map doubleFirst tensorResIdentity 2).hom (publicCup ℤ) =
       (((2 : ℕ) • H1π (A ℤ) (first ℤ)) ⊗ₜ[ℤ] H1π (A ℤ) (second ℤ)) =
     (2 : ℕ) • (cup (G ℤ) ℤ (A ℤ) (A ℤ) 1 1).hom
       (H1π (A ℤ) (first ℤ) ⊗ₜ[ℤ] H1π (A ℤ) (second ℤ))
-  rw [TensorProduct.smul_tmul', map_nsmul]
+  simp only [two_nsmul, TensorProduct.add_tmul, map_add]
 
 private lemma pulledCup_coordinate :
     tensorCoordinate ℤ
