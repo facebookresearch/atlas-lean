@@ -1,7 +1,7 @@
 # Isogeny degrees from last minima
 
 Let $K$ be a field of characteristic zero and let $A$, $A'$ and $A_1, \dots, A_t$ be
-[abelian varieties](../abelian-scheme.md) over $K$, with integers $n_1, \dots, n_t \ge 1$, such that
+[abelian varieties](../abelian-schemes/abelian-scheme.md) over $K$, with integers $n_1, \dots, n_t \ge 1$, such that
 each $A_i$ is simple over $K$, $A_i$ and $A_j$ are not isogenous over $K$ for $i \ne j$, and $A$, $A'$
 and $A'' = \prod_{i=1}^t A_i^{n_i}$ are isogenous over $K$. Put $g_i = \dim A_i$, $d_i =
 \operatorname{rk}_\mathbb{Z} \operatorname{End}_K(A_i)$ and $g = \dim A = \sum_{i=1}^t n_i g_i$. For
@@ -96,7 +96,7 @@ This node is still to be broken down. A good expansion states and links:
   $Z(A_i)$
 - [Dual abelian variety](../dual-abelian-variety.md), for $\widehat C$
 - [Isogenies of abelian schemes](../isogenies-of-abelian-schemes.md), for isogenies and their degree
-- [Abelian scheme](../abelian-scheme.md), for abelian varieties over $K$
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over $K$
 - [Polarization](../polarization.md), for the auxiliary polarizations $L_i$ and $\widehat L_i$
 
 ## Proof depends on
