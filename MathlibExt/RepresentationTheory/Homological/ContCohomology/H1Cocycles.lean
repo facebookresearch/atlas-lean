@@ -146,7 +146,8 @@ variable {X} (h : Continuous fun p : G × X ↦ X.ρ p.1 p.2)
 include h
 
 /-- The homogeneous `1`-cochain `x ↦ (y ↦ x • f (x⁻¹ * y))` of a continuous map `f : G → X`, for a
-jointly continuous action. -/
+jointly continuous action. Use `homogeneousOfOneCochain_mem` to obtain it as a homogeneous
+cochain, a `G`-invariant element of `(resolution' X).X 1`. -/
 def homogeneousOfOneCochain (f : C(G, X)) : C(G, C(G, X)) :=
   ContinuousMap.curry ⟨fun p : G × G ↦ X.ρ p.1 (f (p.1⁻¹ * p.2)),
     h.comp (continuous_fst.prodMk (f.continuous.comp
