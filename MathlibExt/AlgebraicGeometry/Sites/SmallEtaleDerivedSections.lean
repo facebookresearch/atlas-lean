@@ -110,6 +110,52 @@ private theorem zeroDerivedEquiv_naturality
     _ = _ := congrArg (S.hom.app Q') hd.symm
 
 
+private def joinedCoefficientEquiv
+    (ep : ∀ (Q : Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w}) (n : ℕ),
+      Sheaf.H.{max u w, max u w, u, u + 1} Q (n + 1) ≃+
+        ((Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w}).rightDerived (n + 1)).obj Q)
+    (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{w}) (q : ℕ) :
+    Sheaf.H.{max u w, max u w, u, u + 1} ((liftCoefficients.{u, w} X).obj F) q ≃+
+      ((Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w}).rightDerived q).obj
+        ((liftCoefficients.{u, w} X).obj F) :=
+  match q with
+  | 0 => zeroDerivedEquiv.{u, w} X ((liftCoefficients.{u, w} X).obj F)
+  | n + 1 => ep ((liftCoefficients.{u, w} X).obj F) n
+
+private theorem joinedCoefficientEquiv_naturality
+    (ep : ∀ (Q : Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w}) (n : ℕ),
+      Sheaf.H.{max u w, max u w, u, u + 1} Q (n + 1) ≃+
+        ((Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w}).rightDerived (n + 1)).obj Q)
+    (hn : ∀ (Q Q' : Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w})
+      (f : Q ⟶ Q') (n : ℕ) (x : Sheaf.H.{max u w, max u w, u, u + 1} Q (n + 1)),
+      ep Q' n (Sheaf.H.map f (n + 1) x) =
+        ((Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w}).rightDerived (n + 1)).map f
+          (ep Q n x))
+    (F F' : Sheaf X.smallEtaleTopology AddCommGrpCat.{w}) (f : F ⟶ F') (q : ℕ)
+    (x : Sheaf.H.{max u w, max u w, u, u + 1} ((liftCoefficients.{u, w} X).obj F) q) :
+    joinedCoefficientEquiv.{u, w} X ep F' q
+      (Sheaf.H.map ((liftCoefficients.{u, w} X).map f) q x) =
+        ((Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w}).rightDerived q).map
+          ((liftCoefficients.{u, w} X).map f) (joinedCoefficientEquiv.{u, w} X ep F q x) := by
+  cases q with
+  | zero => exact zeroDerivedEquiv_naturality.{u, w} X ((liftCoefficients.{u, w} X).map f) x
+  | succ n =>
+    exact hn ((liftCoefficients.{u, w} X).obj F)
+      ((liftCoefficients.{u, w} X).obj F') ((liftCoefficients.{u, w} X).map f) n x
+
+private theorem joinedCoefficientEquiv_zero
+    (ep : ∀ (Q : Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w}) (n : ℕ),
+      Sheaf.H.{max u w, max u w, u, u + 1} Q (n + 1) ≃+
+        ((Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w}).rightDerived (n + 1)).obj Q)
+    (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{w})
+    (x : Sheaf.H.{max u w, max u w, u, u + 1} ((liftCoefficients.{u, w} X).obj F) 0) :
+    (Sheaf.ΓNatIsoSheafSections X.smallEtaleTopology AddCommGrpCat.{max u w}
+      (identityEtaleIsTerminal X)).hom.app ((liftCoefficients.{u, w} X).obj F)
+      ((Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w}).rightDerivedZeroIsoSelf.hom.app
+        ((liftCoefficients.{u, w} X).obj F) (joinedCoefficientEquiv.{u, w} X ep F 0 x)) =
+      Sheaf.H.equiv₀ ((liftCoefficients.{u, w} X).obj F) (identityEtaleIsTerminal X) x :=
+  zeroDerivedEquiv_sections.{u, w} X ((liftCoefficients.{u, w} X).obj F) x
+
 /-- Natural comparison for derived sections of lifted coefficients.
 
 There exists a family `H^q(X,L F) ≃+ R^qΓ(L F)` for all coefficient sheaves `F` in universe `w` and
@@ -144,46 +190,13 @@ theorem original_small_etale_derived_sections :
           e F (n + 1) = ep (L.obj F) n := by
   intro J Γ L
   obtain ⟨p, ep, hPacket, hn, hU⟩ := positive_ext_original_map_naturality.{u, w} X
-  let H := fun (F : Sheaf J AddCommGrpCat.{w}) (q : ℕ) =>
-    Sheaf.H.{max u w, max u w, u, u + 1} (L.obj F) q
-  let D := fun (F : Sheaf J AddCommGrpCat.{w}) (q : ℕ) =>
-    (Γ.rightDerived q).obj (L.obj F)
-  let e := fun (F : Sheaf J AddCommGrpCat.{w}) (q : ℕ) =>
-    joinDegree (H := H F) (D := D F)
-      (zeroDerivedEquiv.{u, w} X (L.obj F)) (fun n => ep (L.obj F) n) q
-  have hNatural :
-      ∀ (F F' : Sheaf J AddCommGrpCat.{w}) (f : F ⟶ F') (q : ℕ) (x : H F q),
-        e F' q (Sheaf.H.map (L.map f) q x) =
-          (Γ.rightDerived q).map (L.map f) (e F q x) := by
-    intro F F' f q x
-    cases q with
-    | zero => exact zeroDerivedEquiv_naturality.{u, w} X (L.map f) x
-    | succ n => exact hn (L.obj F) (L.obj F') (L.map f) n x
-  have hZero :
-      ∀ (F : Sheaf J AddCommGrpCat.{w}) (x : H F 0),
-        (Sheaf.ΓNatIsoSheafSections J AddCommGrpCat.{max u w}
-          (identityEtaleIsTerminal X)).hom.app (L.obj F)
-          ((Γ.rightDerivedZeroIsoSelf.hom.app (L.obj F)) (e F 0 x)) =
-          Sheaf.H.equiv₀ (L.obj F) (identityEtaleIsTerminal X) x := by
-    intro F x
-    change (Sheaf.ΓNatIsoSheafSections J AddCommGrpCat.{max u w}
-      (identityEtaleIsTerminal X)).hom.app (L.obj F)
-      ((Γ.rightDerivedZeroIsoSelf.hom.app (L.obj F))
-        (zeroDerivedEquiv.{u, w} X (L.obj F) x)) = _
-    exact zeroDerivedEquiv_sections.{u, w} X (L.obj F) x
-  have hObjectMaps :
-      ∀ (F : Sheaf J AddCommGrpCat.{w}) (U V : X.Etaleᵒᵖ) (θ : U ⟶ V)
-        (x : F.obj.obj U),
-        (L.obj F).obj.map θ (ULift.up x) = ULift.up (F.obj.map θ x) := by
-    intros
+  refine ⟨joinedCoefficientEquiv.{u, w} X ep, ?_, ?_, ?_, ?_, ?_⟩
+  · exact joinedCoefficientEquiv_naturality.{u, w} X ep hn
+  · exact joinedCoefficientEquiv_zero.{u, w} X ep
+  · intro F U V θ x
     rfl
-  have hCoefficientMaps :
-      ∀ (F F' : Sheaf J AddCommGrpCat.{w}) (f : F ⟶ F') (U : X.Etaleᵒᵖ)
-        (x : F.obj.obj U),
-        (L.map f).hom.app U (ULift.up x) = ULift.up (f.hom.app U x) := by
-    intros
+  · intro F F' f U x
     rfl
-  refine ⟨e, hNatural, hZero, hObjectMaps, hCoefficientMaps, ?_⟩
-  exact ⟨p, ep, hPacket, fun _ _ => rfl⟩
+  · exact ⟨p, ep, hPacket, fun _ _ => rfl⟩
 
 end AlgebraicGeometry.Scheme.DerivedSections
