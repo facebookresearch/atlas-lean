@@ -399,15 +399,9 @@ private theorem iteratedLogCount_bound (n : ℕ) :
   exact (not_lt_of_ge (hge (n + 3) le_rfl)) h₃
 
 /--
-Resolved true: Chen and Dai proved (Theorem 1 (ii)) that `R₁(x) ≥ loc x - 2` for infinitely many
-positive integers `x`, where `|C_x| = |B_x| + R₁(x)`, `B_x` is Erdős's construction, `C_x` is a set
-of positive integers with the least common multiple of each pair of terms at most `x`, `B_x ⊆ C_x`
-and `|C_x|` largest, and `loc x` is the nonnegative integer `r` with `0 ≤ log log ⋯ log x < 1` (`r`
-logarithms); erdosproblems.com/441 cites this result for the second question and lists the problem
-as disproved. Source: T. F. Bloom, Erdős Problems, Problem #441, https://www.erdosproblems.com/441
-(status DISPROVED (LEAN)); resolution: Y.-G. Chen and L.-X. Dai, Sequences with bounded l.c.m. of
-each pair of terms, III, Acta Arith. 128 (2007), 125-133, Theorem 1 (ii): R₁(x) ≥ loc x - 2 for
-infinitely many positive integers x, https://doi.org/10.4064/aa128-2-3.
+For infinitely many positive integers `N`, the largest size of a subset of `{1, …, N}` containing
+Erdős's construction `B_N` and having all pairwise least common multiples at most `N` is at least
+`|B_N| + loc N - 2` (Chen–Dai, Theorem 1 (ii)).
 -/
 theorem erdosConstructionExcessFrequently_holds : erdosConstructionExcessFrequently := by
   rw [erdosConstructionExcessFrequently, Filter.frequently_atTop]
