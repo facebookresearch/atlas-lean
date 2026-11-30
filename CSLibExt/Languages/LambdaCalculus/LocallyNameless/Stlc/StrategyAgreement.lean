@@ -28,7 +28,8 @@ argument is repeated here.
 ## Main definitions
 
 * `CBV`: left-to-right call-by-value reduction. The function of an application is reduced first,
-  then the argument, and a β-redex fires only when its argument is a value.
+  when the argument is locally closed, then the argument, and a β-redex fires only when its
+  abstraction is locally closed and its argument is a value.
 
 ## Main statements
 
@@ -37,6 +38,11 @@ argument is repeated here.
 * `cbv_terminates`, `cbn_terminates`: from a closed typed term each strategy reaches a value.
 * `normalForm_unique`: a term has at most one β-normal form.
 * `agreement`: the term and the two values reduce to one β-normal form.
+
+The last four assume that names are inexhaustible (`HasFresh Var`): outside every finite set of
+names there is another name. Without it the cofinite premise of the abstraction rule can be
+vacuous; for `Var = Empty` the self-application `(λx. x x) (λx. x x)` is typable and neither
+strategy reaches a value from it.
 
 ## Representation
 
@@ -63,13 +69,14 @@ open Untyped Untyped.Term
 variable {Var : Type u} {Base : Type v}
 
 /-- **Call-by-value reduction.** One left-to-right call-by-value step on locally nameless terms.
-A β-redex `(λ. M) N` fires only when its argument `N` is a value. Otherwise the function of an
-application is reduced first, and the argument once the function is a value. Nothing reduces under
-an abstraction. -/
+A β-redex `(λ. M) N` fires only when the abstraction `λ. M` is locally closed and the argument
+`N` is a value. Otherwise a step of the function of an application lifts to the application when
+the argument is locally closed, and a step of the argument lifts once the function is a value.
+Nothing reduces under an abstraction. -/
 inductive CBV : Term Var → Term Var → Prop
-  /-- A β-redex whose argument is a value. -/
+  /-- A β-redex whose abstraction is locally closed and whose argument is a value. -/
   | beta {M N : Term Var} : LC (abs M) → Value N → CBV (app (abs M) N) (M ^ N)
-  /-- Reduce the function of an application. -/
+  /-- Reduce the function of an application whose argument is locally closed. -/
   | appFun {M M' N : Term Var} : LC N → CBV M M' → CBV (app M N) (app M' N)
   /-- Reduce the argument of an application whose function is a value. -/
   | appArg {V N N' : Term Var} : Value V → CBV N N' → CBV (app V N) (app V N')
@@ -140,8 +147,9 @@ private theorem steps_fullBeta {R : Term Var → Term Var → Prop}
   | refl => exact .refl
   | tail _ hs ih => exact ih.tail (hR hs)
 
-/-- **Call-by-value terminates on simply typed terms.** From every closed simply typed λ-term $t$,
-call-by-value reduction reaches a value: some abstraction $v$ with $t \to_v^* v$. -/
+/-- **Call-by-value terminates on simply typed terms.** Assume that outside every finite set of
+names there is another name. From every closed simply typed λ-term $t$, call-by-value reduction
+reaches a value: some abstraction $v$ with $t \to_v^* v$. -/
 theorem cbv_terminates [HasFresh Var] {t : Term Var} {τ : Ty Base} (ht : Typing [] t τ) :
     ∃ v, Relation.ReflTransGen CBV t v ∧ v.Value := by
   classical
@@ -152,9 +160,9 @@ theorem cbv_terminates [HasFresh Var] {t : Term Var} {τ : Ty Base} (ht : Typing
   · exact hv
   · exact absurd hstep hnorm
 
-/-- **Call-by-name terminates on simply typed terms.** From every closed simply typed λ-term $t$,
-call-by-name reduction reaches a weak head normal form: some abstraction $w$ with
-$t \to_n^* w$. -/
+/-- **Call-by-name terminates on simply typed terms.** Assume that outside every finite set of
+names there is another name. From every closed simply typed λ-term $t$, call-by-name reduction
+reaches a weak head normal form: some abstraction $w$ with $t \to_n^* w$. -/
 theorem cbn_terminates [HasFresh Var] {t : Term Var} {τ : Ty Base} (ht : Typing [] t τ) :
     ∃ w, Relation.ReflTransGen CBN t w ∧ w.Value := by
   classical
@@ -165,8 +173,9 @@ theorem cbn_terminates [HasFresh Var] {t : Term Var} {τ : Ty Base} (ht : Typing
   · exact hv
   · exact absurd hstep hnorm
 
-/-- **β-normal forms are unique.** If a λ-term $t$ reduces by full β-reduction to β-normal forms
-$n$ and $n'$, then $n = n'$. -/
+/-- **β-normal forms are unique.** Assume that outside every finite set of names there is another
+name. If a λ-term $t$ reduces by full β-reduction to terms $n$ and $n'$, neither of which takes a
+full β-reduction step, then $n = n'$. -/
 theorem normalForm_unique [HasFresh Var] {t n n' : Term Var}
     (hn : Relation.ReflTransGen FullBeta t n) (hnorm : Relation.Normal FullBeta n)
     (hn' : Relation.ReflTransGen FullBeta t n') (hnorm' : Relation.Normal FullBeta n') :
@@ -175,10 +184,10 @@ theorem normalForm_unique [HasFresh Var] {t n n' : Term Var}
   obtain ⟨d, hnd, hn'd⟩ := confluent_fullBeta hn hn'
   rw [hnorm.reflTransGen_eq hnd, hnorm'.reflTransGen_eq hn'd]
 
-/-- **Call-by-value and call-by-name agree up to β.** Let $t$ be a closed simply typed λ-term.
-Call-by-value reduction takes $t$ to a value $v$, call-by-name reduction takes $t$ to a value
-$w$, and $t$, $v$ and $w$ all reduce by full β-reduction to one β-normal form $n$. In particular
-$v =_\beta w$. -/
+/-- **Call-by-value and call-by-name agree up to β.** Assume that outside every finite set of
+names there is another name, and let $t$ be a closed simply typed λ-term. Call-by-value reduction
+takes $t$ to a value $v$, call-by-name reduction takes $t$ to a value $w$, and $t$, $v$ and $w$
+all reduce by full β-reduction to one β-normal form $n$. In particular $v =_\beta w$. -/
 theorem agreement [HasFresh Var] {t : Term Var} {τ : Ty Base} (ht : Typing [] t τ) :
     ∃ v w n, Relation.ReflTransGen CBV t v ∧ v.Value ∧ Relation.ReflTransGen CBN t w ∧
       w.Value ∧ Relation.ReflTransGen FullBeta t n ∧ Relation.Normal FullBeta n ∧

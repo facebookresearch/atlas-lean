@@ -15,8 +15,10 @@ public import CSLibExt.Languages.LambdaCalculus.PCF.CallByValue
 Statement pins restate every public declaration of `PCF.CallByValue`, one pin per rule of
 `CbvStep`. Boundary tests:
 * call by name contracts `(λx. 0) Ω` to `0` in one step;
-* the only call-by-value step from `(λx. 0) Ω` unfolds `Ω`, since its argument is not a value;
-* `fix` unfolds only a value: `fix ((λf. f) (λx. x))` first reduces its argument;
+* the only call-by-value step from `Ω` is to `Ω` itself, and the only call-by-value step from
+  `(λx. 0) Ω` is to `(λx. 0) Ω` itself, since its argument is not a value;
+* the fixed point of the constant function `λself. 0` steps to `0` by call by value;
+* `fix` unfolds only an abstraction: `fix ((λf. f) (λx. x))` first reduces its argument;
 * an argument is not reduced before the function is a value;
 * on `(λx. succ x) 0` both strategies take the same step.
 -/
@@ -47,8 +49,9 @@ example (n : Nat) {s₁ s₂ : Tm [] .nat} : CbvStep (.ifz (numeral (n + 1)) s�
   .ifzSucc n
 example {A : Ty} {t t' : Tm [] (A ⇒ A)} (h : CbvStep t t') : CbvStep (.fix t) (.fix t') :=
   .fixArg h
-example {A : Ty} {t : Tm [] (A ⇒ A)} (ht : t.Value) : CbvStep (.fix t) (.app t (.fix t)) :=
-  .fix ht
+example {A : Ty} {body : Tm [A] A} :
+    CbvStep (.fix (.lam body)) (body.instantiate (.fix (.lam body))) :=
+  .fix
 
 example {A : Ty} : (CbvSteps : Tm [] A → Tm [] A → Prop) = Relation.ReflTransGen CbvStep := rfl
 example : loopNat = .fix (.lam (.var .zero)) := rfl
@@ -73,16 +76,31 @@ private theorem not_value_fix {t : Tm [] (Ty.nat ⇒ Ty.nat)} : ¬ (Tm.fix t).Va
 /-- Call by name contracts `(λx. 0) Ω` to `0` in one step. -/
 example : Step discardLoop .zero := Step.beta
 
-/-- The only call-by-value step from `(λx. 0) Ω` unfolds `Ω`. -/
-example {u : Tm [] .nat} (h : CbvStep discardLoop u) :
-    u = .app (.lam .zero) (.app idNat loopNat) := by
+/-- `Ω` steps to itself by call by value. -/
+example : CbvStep loopNat loopNat := .fix
+
+/-- The only call-by-value step from `Ω` is to `Ω` itself. -/
+example {u : Tm [] .nat} (h : CbvStep loopNat u) : u = loopNat := by
+  cases h with
+  | fixArg h => cases h
+  | fix => rfl
+
+/-- The only call-by-value step from `(λx. 0) Ω` is to `(λx. 0) Ω` itself. -/
+example {u : Tm [] .nat} (h : CbvStep discardLoop u) : u = discardLoop := by
   cases h with
   | appLeft h => cases h
   | appRight _ h =>
     cases h with
     | fixArg h => cases h
-    | fix _ => rfl
+    | fix => rfl
   | beta ha => exact absurd ha not_value_fix
+
+/-- Regression: the fixed point of the constant function `λself. 0` steps to `0` by call by
+value, and so reaches a value. -/
+example : CbvStep (.fix (.lam .zero)) (.zero : Tm [] .nat) := .fix
+
+example : ∃ v, CbvSteps (.fix (.lam .zero) : Tm [] .nat) v ∧ v.Value :=
+  ⟨.zero, .single .fix, Value.numeral 0⟩
 
 /-- `fix` unfolds only a value: `fix ((λf. f) (λx. x))` first reduces its argument. -/
 example {u : Tm [] .nat} (h : CbvStep (.fix (.app idFun idNat)) u) : u = .fix idNat := by
@@ -92,7 +110,6 @@ example {u : Tm [] .nat} (h : CbvStep (.fix (.app idFun idNat)) u) : u = .fix id
     | appLeft h => cases h
     | appRight _ h => cases h
     | beta _ => rfl
-  | fix hv => cases hv
 
 /-- An argument is not reduced before the function is a value. -/
 example {u : Tm [] .nat} (h : CbvStep (.app (.app idFun idNat) (.app idNat .zero)) u) :
