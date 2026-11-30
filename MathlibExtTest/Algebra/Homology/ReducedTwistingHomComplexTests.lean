@@ -310,7 +310,8 @@ monoidal category of integer cochain modules. -/
 private theorem cochainTensor_addRight {W X Y Z : H}
     (f : W ⟶ X) (g h : Y ⟶ Z) :
     f ⊗ₘ (g + h) = f ⊗ₘ g + f ⊗ₘ h := by
-  ext n
+  apply HomologicalComplex.hom_ext
+  intro n
   change (HomologicalComplex.mapBifunctorMap f (g + h)
       (MonoidalCategory.curriedTensor M) (ComplexShape.up ℤ)).f n =
     (HomologicalComplex.mapBifunctorMap f g
@@ -320,12 +321,13 @@ private theorem cochainTensor_addRight {W X Y Z : H}
   apply HomologicalComplex.mapBifunctor.hom_ext
   intro i j hij
   simp only [Preadditive.comp_add, HomologicalComplex.ι_mapBifunctorMap,
-    HomologicalComplex.add_f, CategoryTheory.Functor.map_add, Preadditive.add_comp]
+    HomologicalComplex.add_f_apply, CategoryTheory.Functor.map_add, Preadditive.add_comp]
 
 private theorem cochainTensor_addLeft {W X Y Z : H}
     (f g : W ⟶ X) (h : Y ⟶ Z) :
     (f + g) ⊗ₘ h = f ⊗ₘ h + g ⊗ₘ h := by
-  ext n
+  apply HomologicalComplex.hom_ext
+  intro n
   change (HomologicalComplex.mapBifunctorMap (f + g) h
       (MonoidalCategory.curriedTensor M) (ComplexShape.up ℤ)).f n =
     (HomologicalComplex.mapBifunctorMap f h
@@ -335,7 +337,7 @@ private theorem cochainTensor_addLeft {W X Y Z : H}
   apply HomologicalComplex.mapBifunctor.hom_ext
   intro i j hij
   simp only [Preadditive.comp_add, HomologicalComplex.ι_mapBifunctorMap,
-    HomologicalComplex.add_f, CategoryTheory.Functor.map_add, Preadditive.add_comp]
+    HomologicalComplex.add_f_apply, CategoryTheory.Functor.map_add, Preadditive.add_comp]
 
 private instance : MonoidalPreadditive H where
   whiskerLeft_zero := by
@@ -492,9 +494,10 @@ private lemma primitiveProbe_tau : primitiveProbe primitiveTau = 1 := by
 
 private lemma primitiveDegreeTwo_zero
     (f : HomComplex.Cochain primitiveC I 2) : f = 0 := by
-  ext p q hpq
+  apply HomComplex.Cochain.ext
+  intro p q hpq
   by_cases hq : q = 0
-  · subst q
+  · rcases hq with rfl
     have hp0 : p ≠ 0 := by
       intro h
       subst p
@@ -515,7 +518,7 @@ private lemma primitiveDegreeTwo_zero
                 (biprod.inl : I ⟶ primitiveC).f p +
               (biprod.snd : primitiveC ⟶ primitiveU).f p ≫
                 (biprod.inr : primitiveU ⟶ primitiveC).f p := by
-        simpa only [HomologicalComplex.comp_f, HomologicalComplex.add_f,
+        simpa only [HomologicalComplex.comp_f, HomologicalComplex.add_f_apply,
           HomologicalComplex.id_f] using
           HomologicalComplex.congr_hom
             (biprod.total : (biprod.fst : primitiveC ⟶ I) ≫
@@ -534,9 +537,11 @@ private def primitiveMC : CochainComplex.MaurerCartan
     (R := ℤ) (C := primitiveC) (A := I) where
   tau := primitiveTau
   isMC := by
-    change HomComplex.δ 1 2 primitiveTau + conv primitiveTau primitiveTau = 0
+    change HomComplex.δ 1 2 primitiveTau +
+      (conv primitiveTau primitiveTau : HomComplex.Cochain primitiveC I 2) = 0
     exact primitiveDegreeTwo_zero
-      (HomComplex.δ 1 2 primitiveTau + conv primitiveTau primitiveTau)
+      (HomComplex.δ 1 2 primitiveTau +
+        (conv primitiveTau primitiveTau : HomComplex.Cochain primitiveC I 2))
 
 private abbrev primitiveUnit : HomComplex.Cochain primitiveC I 0 :=
   CochainComplex.convOne (R := ℤ) (C := primitiveC) (A := I)
@@ -545,10 +550,20 @@ private lemma primitiveUnit_delta : HomComplex.δ 0 1 primitiveUnit = 0 := by
   simp [primitiveUnit, CochainComplex.convOne]
 
 private lemma primitiveUnit_left : conv primitiveUnit primitiveTau = primitiveTau := by
-  simpa only [primitiveUnit] using (CochainComplex.conv_one_left primitiveTau)
+  have h := CochainComplex.conv_one_left primitiveTau
+  have hcast :
+      cast (congrArg (HomComplex.Cochain primitiveC I) (zero_add (1 : ℤ)))
+          (conv primitiveUnit primitiveTau) = conv primitiveUnit primitiveTau := by
+    rfl
+  exact hcast.symm.trans h
 
 private lemma primitiveUnit_right : conv primitiveTau primitiveUnit = primitiveTau := by
-  simpa only [primitiveUnit] using (CochainComplex.conv_one_right primitiveTau)
+  have h := CochainComplex.conv_one_right primitiveTau
+  have hcast :
+      cast (congrArg (HomComplex.Cochain primitiveC I) (add_zero (1 : ℤ)))
+          (conv primitiveTau primitiveUnit) = conv primitiveTau primitiveUnit := by
+    rfl
+  exact hcast.symm.trans h
 
 private lemma primitive_bar_unit :
     CochainComplex.twistedBarDifferential primitiveTau primitiveUnit = -primitiveTau := by
@@ -594,15 +609,19 @@ example :
 
 example :
     primitiveProbe (HomComplex.δ 0 1 primitiveUnit +
-      conv primitiveTau primitiveUnit + conv primitiveUnit primitiveTau) = 2 ∧
+      (conv primitiveTau primitiveUnit : HomComplex.Cochain primitiveC I 1) +
+      (conv primitiveUnit primitiveTau : HomComplex.Cochain primitiveC I 1)) = 2 ∧
     HomComplex.δ 0 1 primitiveUnit +
-      conv primitiveTau primitiveUnit + conv primitiveUnit primitiveTau ≠ 0 := by
+      (conv primitiveTau primitiveUnit : HomComplex.Cochain primitiveC I 1) +
+      (conv primitiveUnit primitiveTau : HomComplex.Cochain primitiveC I 1) ≠ 0 := by
   have hflip : HomComplex.δ 0 1 primitiveUnit +
-      conv primitiveTau primitiveUnit + conv primitiveUnit primitiveTau =
+      (conv primitiveTau primitiveUnit : HomComplex.Cochain primitiveC I 1) +
+      (conv primitiveUnit primitiveTau : HomComplex.Cochain primitiveC I 1) =
       primitiveTau + primitiveTau := by
     rw [primitiveUnit_delta, primitiveUnit_left, primitiveUnit_right, zero_add]
   have hvalue : primitiveProbe (HomComplex.δ 0 1 primitiveUnit +
-      conv primitiveTau primitiveUnit + conv primitiveUnit primitiveTau) = 2 := by
+      (conv primitiveTau primitiveUnit : HomComplex.Cochain primitiveC I 1) +
+      (conv primitiveUnit primitiveTau : HomComplex.Cochain primitiveC I 1)) = 2 := by
     rw [hflip, map_add, primitiveProbe_tau]
     norm_num
   refine ⟨hvalue, ?_⟩
