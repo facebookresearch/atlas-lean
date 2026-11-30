@@ -12,8 +12,8 @@ public import MathlibExt.Combinatorics.Matching.EndpointDeletion
 /-!
 # One round of minimum-degree selection
 
-At each step select an endpoint of minimum positive residual degree and any of its
-neighbors. Selected endpoints cannot be used again in this round. The degree may count
+On a finite vertex type, select an endpoint of minimum positive residual degree and any
+of its neighbors. Selected endpoints cannot be used again in this round. The degree may count
 both arcs of a bidirected edge, as in Ay, Dang and Kahveci (2012), *Metabolic network
 alignment in large scale by network compression*, Methods, “Minimum degree selection”.
 -/
@@ -26,15 +26,17 @@ open SimpleGraph MathlibExt.Combinatorics.Matching
 
 variable {V : Type*} {D G : SimpleGraph V} {a b : V}
 
-/-- Residual in-degree plus out-degree: each neighbor contributes once; a neighbor
-joined in both directions contributes once more. Take `D = ⊥` for ordinary simple degree. -/
+/-- On a finite vertex type, the residual in-degree plus out-degree: each neighbor contributes
+once, with one extra for a bidirected edge. Take `D = ⊥` for ordinary simple degree. In general
+this is a sum of `Set.ncard`s, each of which is zero on an infinite set. -/
 noncomputable def arcDegree (D G : SimpleGraph V) (x : V) : ℕ :=
   (G.neighborSet x).ncard + ((G ⊓ D).neighborSet x).ncard
 
-/-- A completed round, with every legal tie and neighbor choice represented. -/
+/-- A completed round, permitting every tie and neighbor choice. Each pick requires a finite
+vertex type; the empty round on an edgeless graph needs no degree comparison. -/
 inductive Round (D : SimpleGraph V) : SimpleGraph V → Type _ where
   | done {G : SimpleGraph V} (terminal : G = ⊥) : Round D G
-  | pick {G : SimpleGraph V} {a b : V} (edge : G.Adj a b)
+  | pick [finite : Finite V] {G : SimpleGraph V} {a b : V} (edge : G.Adj a b)
       (least : ∀ x, (G.neighborSet x).Nonempty → arcDegree D G a ≤ arcDegree D G x)
       (rest : Round D (afterPair G a b)) : Round D G
 
@@ -43,17 +45,17 @@ namespace Round
 /-- Subgraph of precisely the edges taken by this round. -/
 def selected : {G : SimpleGraph V} → Round D G → G.Subgraph
   | _, .done _ => ⊥
-  | _, .pick edge _ rest => putPair edge rest.selected
+  | _, .pick (finite := _) edge _ rest => putPair edge rest.selected
 
 /-- Number of picks (merges) in the round. -/
 def merges : {G : SimpleGraph V} → Round D G → ℕ
   | _, .done _ => 0
-  | _, .pick _ _ rest => rest.merges + 1
+  | _, .pick (finite := _) _ _ rest => rest.merges + 1
 
 /-- Number of picks with no degree-one vertex in the residual graph. -/
 noncomputable def noLeaf : {G : SimpleGraph V} → Round D G → ℕ
   | _, .done _ => 0
-  | G, .pick (a := a) _ _ rest => rest.noLeaf + if arcDegree D G a = 1 then 0 else 1
+  | G, .pick (finite := _) (a := a) _ _ rest => rest.noLeaf + if arcDegree D G a = 1 then 0 else 1
 
 theorem isMatching (r : Round D G) : r.selected.IsMatching := by
   induction r with
@@ -71,7 +73,7 @@ theorem covers (r : Round D G) {x y : V} (hxy : G.Adj x y) :
     x ∈ r.selected.verts ∨ y ∈ r.selected.verts := by
   induction r with
   | done h => subst_vars; exact hxy.elim
-  | @pick H a b h _ rest ih =>
+  | @pick _ H a b h _ rest ih =>
     have ha : a ∈ (putPair h rest.selected).verts :=
       (putPair_adj h rest.selected).2 (.inl rfl) |>.fst_mem
     have hb : b ∈ (putPair h rest.selected).verts :=
@@ -120,6 +122,16 @@ theorem least_eq_one_iff [Finite V] (edge : G.Adj a b)
   unfold arcDegree at hle ⊢
   omega
 
+/-- The increment tests for a leaf anywhere in the current graph, not just at an endpoint
+of the chosen edge. -/
+theorem noLeaf_pick [Finite V] (edge : G.Adj a b)
+    (least : ∀ x, (G.neighborSet x).Nonempty → arcDegree D G a ≤ arcDegree D G x)
+    (rest : Round D (afterPair G a b)) :
+    (pick edge least rest).noLeaf = rest.noLeaf +
+      (open Classical in if ∃ x, arcDegree D G x = 1 then 0 else 1) := by
+  classical
+  simp only [noLeaf, least_eq_one_iff edge least]
+
 /-- The accumulated single-round bound of Ay–Dang–Kahveci, Theorem 1.
 It compares the selected matching with a maximum on the *same* input graph. -/
 theorem opt_le [Finite V] (r : Round D G) :
@@ -132,7 +144,7 @@ theorem opt_le [Finite V] (r : Round D G) :
       rw [← hM.ncard_eq_opt]
       have he : M.edgeSet = ∅ := Set.eq_empty_of_subset_empty (by simpa using M.edgeSet_subset)
       simp [he, merges, noLeaf]
-    | @pick H a b h _ rest ih =>
+    | @pick _ H a b h _ rest ih =>
       simp only [merges, noLeaf]
       split
       next hd =>
@@ -157,7 +169,7 @@ theorem card_eq_card_add_merges [Finite V] (r : Round D G) {W : Type*} [Finite W
     have inj : Function.Injective q := fun {x y} h => ((pairs x y).1 h).resolve_right
       (fun e => Subgraph.not_bot_adj e)
     simpa [merges] using Nat.card_congr (Equiv.ofBijective q ⟨inj, onto⟩)
-  | @pick H a b edge least rest ih =>
+  | @pick _ H a b edge least rest ih =>
     have hp (x y : V) : q x = q y ↔ x = y ∨ s(a,b) = s(x,y) ∨ rest.selected.Adj x y := by
       rw [pairs]; simp only [selected, putPair_adj]
     have qab := (hp a b).2 (.inr (.inl rfl))
