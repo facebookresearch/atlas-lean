@@ -22,7 +22,10 @@ the initial vertex and `δ 0` for the terminal vertex of an edge.
 
 If edge `01` is constant over the base, the chosen connecting edge `02` projects to the image of
 edge `12`. If edges `01` and `02`, or edges `02` and `12`, have equal base images, the missing
-edge can be chosen constant over the base.
+edge can be chosen constant over the base. These three primed results take no base triangle:
+each proof chooses a degeneracy of the base image of one given edge as its `2`-simplex of `Y`
+and applies the corresponding result for a specified triangle. Their conclusions relate base
+images of edges; they do not identify faces of an arbitrary previously specified `2`-simplex.
 -/
 
 @[expose] public section
@@ -111,7 +114,9 @@ lemma exists_path_composition_above_of_fibration
 /-- For a simplicial fibration `p : X ⟶ Y` in universe `u`, suppose `x₀₁, x₁₂ : Δ[1] ⟶ X` satisfy
 `δ 0 ≫ x₀₁ = δ 1 ≫ x₁₂`, and `x₀₁ ≫ p = const b` for `b : Y _⦋0⦌`. Then there is `x₀₂ : Δ[1] ⟶
 X` with `δ 1 ≫ x₀₂ = δ 1 ≫ x₀₁`, `δ 0 ≫ x₀₂ = δ 0 ≫ x₁₂`, and `x₀₂ ≫ p = x₁₂ ≫ p`. Here `δ`
-denotes `stdSimplex.δ`. -/
+denotes `stdSimplex.δ`. No base triangle is given: the proof chooses the degenerate
+`2`-simplex `stdSimplex.σ 0 ≫ x₁₂ ≫ p` of `Y`, so the conclusion compares the base images of
+`x₀₂` and `x₁₂` rather than faces of a specified triangle. -/
 lemma exists_path_composition_above_of_fibration'
     (p : X ⟶ Y) [Fibration p] (x₀₁ x₁₂ : Δ[1] ⟶ X) (b : Y _⦋0⦌)
     (h : stdSimplex.δ 0 ≫ x₀₁ = stdSimplex.δ 1 ≫ x₁₂)
@@ -174,7 +179,8 @@ lemma exists_path_composition₀_above_of_fibration
 /-- For a simplicial fibration `p : X ⟶ Y` in universe `u`, let `x₀₁, x₀₂ : Δ[1] ⟶ X` satisfy `δ 1
 ≫ x₀₁ = δ 1 ≫ x₀₂` and `x₀₁ ≫ p = x₀₂ ≫ p`. There are an edge `x₁₂ : Δ[1] ⟶ X` and `b : Y
 _⦋0⦌` such that `δ 1 ≫ x₁₂ = δ 0 ≫ x₀₁`, `δ 0 ≫ x₁₂ = δ 0 ≫ x₀₂`, and `x₁₂ ≫ p = const b`.
-Here `δ` denotes `stdSimplex.δ`. -/
+Here `δ` denotes `stdSimplex.δ`. No base triangle is given: the proof chooses the degenerate
+`2`-simplex `stdSimplex.σ 1 ≫ x₀₁ ≫ p` of `Y`. -/
 lemma exists_path_composition₀_above_of_fibration'
     (p : X ⟶ Y) [Fibration p] (x₀₁ x₀₂ : Δ[1] ⟶ X)
     (h : stdSimplex.δ 1 ≫ x₀₁ = stdSimplex.δ 1 ≫ x₀₂)
@@ -237,7 +243,8 @@ lemma exists_path_composition₂_above_of_fibration
 /-- For a simplicial fibration `p : X ⟶ Y` in universe `u`, let `x₀₂, x₁₂ : Δ[1] ⟶ X` satisfy `δ 0
 ≫ x₀₂ = δ 0 ≫ x₁₂` and `x₀₂ ≫ p = x₁₂ ≫ p`. There are an edge `x₀₁ : Δ[1] ⟶ X` and `b : Y
 _⦋0⦌` such that `δ 1 ≫ x₀₁ = δ 1 ≫ x₀₂`, `δ 0 ≫ x₀₁ = δ 1 ≫ x₁₂`, and `x₀₁ ≫ p = const b`.
-Here `δ` denotes `stdSimplex.δ`. -/
+Here `δ` denotes `stdSimplex.δ`. No base triangle is given: the proof chooses the degenerate
+`2`-simplex `stdSimplex.σ 0 ≫ x₀₂ ≫ p` of `Y`. -/
 lemma exists_path_composition₂_above_of_fibration'
     (p : X ⟶ Y) [Fibration p] (x₀₂ x₁₂ : Δ[1] ⟶ X)
     (h : stdSimplex.δ 0 ≫ x₀₂ = stdSimplex.δ 0 ≫ x₁₂)
