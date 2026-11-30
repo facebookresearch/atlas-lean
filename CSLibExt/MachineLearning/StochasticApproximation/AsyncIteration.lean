@@ -38,8 +38,10 @@ namespace Cslib.MachineLearning.StochasticApproximation.AsyncIteration
 
 variable {Ω ι : Type*}
 
-/-- **Weighted maximum norm** `‖x‖_v = max_i |x i| / v i` (Tsitsiklis 1994, eq. (6)); `0` for an
-empty index type. -/
+/-- The real supremum `⨆ i, |x i| / v i`, which for finitely many coordinates and positive
+weights is the **weighted maximum norm** `‖x‖_v = max_i |x i| / v i` (Tsitsiklis 1994, eq. (6));
+`0` for an empty index type. For arbitrary real weights or infinitely many coordinates this is
+only the supremum expression, not in general a norm or an attained maximum. -/
 noncomputable def weightedMaxNorm (v x : ι → ℝ) : ℝ := ⨆ i, |x i| / v i
 
 /-- **Possibly outdated state** `x^i(t) = (x_j(τ^i_j(t)))_j` read by component `i` at time `t`
