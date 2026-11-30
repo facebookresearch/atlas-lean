@@ -24,3 +24,6 @@ Rooted, unrooted and semi-directed phylogenetic networks: classes such as tree-c
 - [Infinitary species in genealogical graphs](infinitary-species-in-genealogical-graphs/README.md)
 - [Restricted trees of phylogenetic networks](restricted-trees-of-phylogenetic-networks/README.md)
 - [Terminals and the nonbinary hybridization number](terminals-and-the-nonbinary-hybridization-number/README.md)
+
+- [Generating tree-child and normal networks](generating-tree-child-and-normal-networks/README.md)
+- [Soft Robinson–Foulds distance between networks](soft-robinson-foulds-distance-between-networks/README.md)
