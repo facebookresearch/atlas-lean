@@ -86,8 +86,7 @@ on circles of radius `1`, the `s`-derivative of the integrand is bounded by the 
 of width `4`, and differentiation under the integral sign
 (`hasDerivAt_integral_of_dominated_loc_of_deriv_le`) applies.
 
-Source: A. P. Ogg, *On a convolution of L-series*, Invent. Math. 7 (1969), 297–312, §2, p. 304
-(cited, not read); the proof here is worked out from the bounds above. -/
+Source: worked out from the bounds above. -/
 theorem rankinEpsteinIntegral_properties_of_gamma1 {N : ℕ} (hN : 0 < N) {k : ℤ}
     (f g : CuspForm (CongruenceSubgroup.Gamma1 N) k)
     (hinv : ∀ γ ∈ CongruenceSubgroup.Gamma0 N, ∀ z : ℍ,
