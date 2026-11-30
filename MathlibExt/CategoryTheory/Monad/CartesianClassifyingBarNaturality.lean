@@ -37,10 +37,6 @@ morphisms preserve it.
 @[expose] public section
 
 set_option autoImplicit false
-set_option backward.privateInPublic true
-set_option backward.privateInPublic.warn false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -55,72 +51,83 @@ variable {M N P : Mon C}
 
 attribute [local instance] pointModObj
 
-private noncomputable abbrev pointRightModule (M : Mon C) :=
+/-- In a cartesian monoidal category with independent object and morphism universes,
+The terminal tensor unit as a right module over the tensor monad of `M`.
+Its functor is `I ⊗ -`, and its action uses the terminal projection `I ⊗ M → I`. -/
+noncomputable abbrev pointRightModule (M : Mon C) :=
   rightModuleOfRightAction (𝟙_ C) M.X (pointRightAction M)
     (pointRightAction_one M) (pointRightAction_assoc M)
 
-private noncomputable abbrev pointLeftModule (M : Mon C) :=
+/-- In a cartesian monoidal category with independent object and morphism universes,
+The terminal tensor unit as the canonical left point module over the tensor monad of `M`.
+This reuses `leftPointModule` with the existing terminal `ModObj` structure. -/
+noncomputable abbrev pointLeftModule (M : Mon C) :=
   leftPointModule M.X (𝟙_ C)
 
-private noncomputable def pointRightModuleHom (f : M ⟶ N) :
+/-- In a cartesian monoidal category with independent object and morphism universes,
+An internal-monoid map `f : M → N` induces the identity map of terminal right modules
+from the `M`-module to the restriction of the `N`-module. Its underlying functor map is `id`. -/
+noncomputable def pointRightModuleHom (f : M ⟶ N) :
     pointRightModule M ⟶
       (rightModuleRestrictAlongHom (tensorMonadHom f)).obj (pointRightModule N) where
-  f := 𝟙 _
+  f := (𝟙 (tensorLeft (𝟙_ C)) : tensorLeft (𝟙_ C) ⟶ tensorLeft (𝟙_ C))
   h := by
     apply NatTrans.ext
     funext X
-    rw [Functor.map_id]
-    unfold pointRightModule
-    simp only [Category.id_comp, Category.comp_id,
-      RightModule.restrictAlongHom_obj_action_app,
-      rightModuleOfRightAction_action_app, tensorMonadHom_app]
-    let map : ((𝟙_ C) ⊗ (M.X ⊗ X)) ⟶ ((𝟙_ C) ⊗ (N.X ⊗ X)) :=
-      (pointRightModule N).functor.map (f.hom ▷ X)
-    have hMap : map = (𝟙_ C) ◁ (f.hom ▷ X) := rfl
-    have hActN : (pointRightModule N).action.app X =
-        (α_ (𝟙_ C) N.X X).inv ≫ (pointRightAction N ▷ X) :=
-      rightModuleOfRightAction_action_app _ _ _ _ _ _
-    have hActM : (pointRightModule M).action.app X =
-        (α_ (𝟙_ C) M.X X).inv ≫ (pointRightAction M ▷ X) :=
-      rightModuleOfRightAction_action_app _ _ _ _ _ _
-    apply CartesianMonoidalCategory.hom_ext
-    · exact CartesianMonoidalCategory.isTerminalTensorUnit.hom_ext _ _
-    · calc
-        (map ≫ (pointRightModule N).action.app X) ≫
-            CartesianMonoidalCategory.snd (𝟙_ C) X =
-          (((𝟙_ C) ◁ (f.hom ▷ X)) ≫
-            ((α_ (𝟙_ C) N.X X).inv ≫ (pointRightAction N ▷ X))) ≫
-              CartesianMonoidalCategory.snd (𝟙_ C) X := by
-            exact congrArg (· ≫ CartesianMonoidalCategory.snd (𝟙_ C) X)
-              (congrArg₂ (· ≫ ·) hMap hActN)
-        _ = ((α_ (𝟙_ C) M.X X).inv ≫ (pointRightAction M ▷ X)) ≫
-            CartesianMonoidalCategory.snd (𝟙_ C) X := by
-          simp only [pointRightAction, Category.assoc,
-            CartesianMonoidalCategory.whiskerRight_snd,
-            CartesianMonoidalCategory.associator_inv_snd]
-          rw [CartesianMonoidalCategory.whiskerLeft_snd_assoc,
-            CartesianMonoidalCategory.whiskerRight_snd]
-        _ = (pointRightModule M).action.app X ≫
-            CartesianMonoidalCategory.snd (𝟙_ C) X :=
-          congrArg (· ≫ CartesianMonoidalCategory.snd (𝟙_ C) X) hActM.symm
+    have hX : ((𝟙_ C) ◁ (f.hom ▷ X)) ≫
+        ((α_ (𝟙_ C) N.X X).inv ≫ (pointRightAction N ▷ X)) =
+      (α_ (𝟙_ C) M.X X).inv ≫ (pointRightAction M ▷ X) := by
+      apply CartesianMonoidalCategory.hom_ext
+      · exact CartesianMonoidalCategory.isTerminalTensorUnit.hom_ext _ _
+      · simp only [pointRightAction, Category.assoc,
+          CartesianMonoidalCategory.whiskerRight_snd,
+          CartesianMonoidalCategory.associator_inv_snd]
+        rw [CartesianMonoidalCategory.whiskerLeft_snd_assoc,
+          CartesianMonoidalCategory.whiskerRight_snd]
+    change (𝟙 ((𝟙_ C) ⊗ (M.X ⊗ X))) ≫
+        (((𝟙_ C) ◁ (tensorMonadHom f).app X) ≫
+          ((α_ (𝟙_ C) N.X X).inv ≫ (pointRightAction N ▷ X))) =
+      ((α_ (𝟙_ C) M.X X).inv ≫ (pointRightAction M ▷ X)) ≫ 𝟙 ((𝟙_ C) ⊗ X)
+    exact (Category.id_comp _).trans
+      ((congrArg (fun m => ((𝟙_ C) ◁ m) ≫
+        ((α_ (𝟙_ C) N.X X).inv ≫ (pointRightAction N ▷ X)))
+        (tensorMonadHom_app f X)).trans (hX.trans (Category.comp_id _).symm))
 
-private noncomputable def pointLeftModuleHom (f : M ⟶ N) :
+/-- In a cartesian monoidal category with independent object and morphism universes,
+An internal-monoid map `f : M → N` induces the identity map of terminal left point modules
+into restriction along the corresponding tensor-monad homomorphism. -/
+noncomputable def pointLeftModuleHom (f : M ⟶ N) :
     pointLeftModule M ⟶
       (leftModuleRestrictAlongHom (tensorMonadHom f)).obj (pointLeftModule N) where
-  f := 𝟙 _
+  f := (𝟙 ((Functor.const (Discrete PUnit.{1})).obj (𝟙_ C)) :
+    (Functor.const (Discrete PUnit.{1})).obj (𝟙_ C) ⟶
+      (Functor.const (Discrete PUnit.{1})).obj (𝟙_ C))
   h := by
     apply NatTrans.ext
     funext a
-    rw [Functor.map_id]
-    simp only [Category.id_comp, Category.comp_id,
-      LeftModule.restrictAlongHom_obj_action_app]
-    unfold pointLeftModule
-    change (tensorMonadHom f).app (𝟙_ C) ≫
-        (pointLeftModule N).action.app a =
-      (pointLeftModule M).action.app a
     exact CartesianMonoidalCategory.isTerminalTensorUnit.hom_ext _ _
 
-private noncomputable def classifyingBarRawMap (f : M ⟶ N) :
+private theorem pointLeftModule_functor_obj (M : Mon C) (a : Discrete PUnit.{1}) :
+    (pointLeftModule M).functor.obj a = 𝟙_ C := rfl
+
+private theorem pointRightModule_functor_map (M : Mon C) {X Y : C} (f : X ⟶ Y) :
+    (pointRightModule M).functor.map f = (tensorLeft (𝟙_ C)).map f := rfl
+
+private theorem regularRightModule_functor_map (M : Mon C) {X Y : C} (f : X ⟶ Y) :
+    (rightModuleOfRightAction M.X M.X MonObj.mul (MonObj.mul_one M.X)
+      ((MonObj.mul_assoc M.X).symm)).functor.map f = (tensorMonad M.X).map f := rfl
+
+private theorem pointRightModuleHom_f_app (f : M ⟶ N) (X : C) :
+    (pointRightModuleHom f).f.app X = 𝟙 ((𝟙_ C) ⊗ X) := rfl
+
+private theorem pointLeftModuleHom_f_app (f : M ⟶ N) (a : Discrete PUnit.{1}) :
+    (pointLeftModuleHom f).f.app a = 𝟙 (𝟙_ C) := rfl
+
+/-- In a cartesian monoidal category with independent object and morphism universes,
+The two-sided classifying-bar map before evaluation at the point index.
+For `f : M → N`, it combines the terminal module maps with canonical tensor-monad bar change;
+its degree-`n` point component is `id_I ⊗ q_n`, where `q_n` is the induced power map. -/
+noncomputable def classifyingBarRawMap (f : M ⟶ N) :
     classifyingBar M.X (𝟙_ C) (pointRightAction M)
         (pointRightAction_one M) (pointRightAction_assoc M) ⟶
       classifyingBar N.X (𝟙_ C) (pointRightAction N)
@@ -128,7 +135,10 @@ private noncomputable def classifyingBarRawMap (f : M ⟶ N) :
   twoSidedBarHom (pointRightModuleHom f) (pointLeftModuleHom f) ≫
     barChangeHom (tensorMonadHom f) (pointRightModule N) (pointLeftModule N)
 
-private noncomputable def universalRightModuleHom (f : M ⟶ N) :
+/-- In a cartesian monoidal category with independent object and morphism universes,
+The regular right-module map induced by an internal-monoid morphism `f : M → N`.
+Its component at `X` is `f ⊗ id_X`, compatible with the tensor-monad multiplication. -/
+noncomputable def universalRightModuleHom (f : M ⟶ N) :
     rightModuleOfRightAction M.X M.X MonObj.mul (MonObj.mul_one M.X)
         ((MonObj.mul_assoc M.X).symm) ⟶
       (rightModuleRestrictAlongHom (tensorMonadHom f)).obj
@@ -145,7 +155,14 @@ private noncomputable def universalRightModuleHom (f : M ⟶ N) :
     rw [← Category.assoc, ← (tensorMonadHom f).naturality]
     exact ((tensorMonadHom f).app_μ X).symm
 
-private noncomputable def universalBarRawMap (f : M ⟶ N) :
+private theorem universalRightModuleHom_f_app (f : M ⟶ N) (X : C) :
+    (universalRightModuleHom f).f.app X = (tensorMonadHom f).app X := rfl
+
+/-- In a cartesian monoidal category with independent object and morphism universes,
+The regular universal-bar map before evaluation at the point index.
+For `f : M → N`, it reuses the regular right-module map, terminal left-module map and canonical
+bar change. Its components apply `f` to the outer coordinate and the power map to the rest. -/
+noncomputable def universalBarRawMap (f : M ⟶ N) :
     universalBar (M := M.X) (Pt := 𝟙_ C) ⟶
       universalBar (M := N.X) (Pt := 𝟙_ C) :=
   twoSidedBarHom (universalRightModuleHom f) (pointLeftModuleHom f) ≫
@@ -192,11 +209,12 @@ theorem classifyingBarMap_app_op_mk (f : M ⟶ N) (n : ℕ) :
   unfold classifyingBarRawMap
   simp only [NatTrans.comp_app]
   rw [twoSidedBarHom_app_app_op_mk, barChangeHom_app_app_op_mk]
-  simp only [pointLeftModuleHom, NatTrans.id_app, Functor.map_id,
-    pointRightModuleHom, Category.id_comp]
-  change 𝟙 _ ≫ (tensorLeft (𝟙_ C)).map
-      ((monadPowHom (tensorMonadHom f) n).app (𝟙_ C)) = _
-  rw [Category.id_comp]
+  change ((tensorLeft (𝟙_ C)).map
+      ((monadPow (tensorMonad M.X) n).map (𝟙 (𝟙_ C))) ≫
+        𝟙 ((𝟙_ C) ⊗ (monadPow (tensorMonad M.X) n).obj (𝟙_ C))) ≫
+      (tensorLeft (𝟙_ C)).map ((monadPowHom (tensorMonadHom f) n).app (𝟙_ C)) = _
+  rw [Functor.map_id, Functor.map_id]
+  simp only [Category.id_comp]
 
 /-- Let C be a cartesian monoidal category with independent object and morphism universes u,v, and I
 its tensor unit. For an internal monoid M, put T_M(X)=M⊗X, B_M(n)=I⊗T_M^n(I), and
@@ -214,9 +232,12 @@ theorem universalBarMap_app_op_mk (f : M ⟶ N) (n : ℕ) :
   unfold universalBarRawMap
   simp only [NatTrans.comp_app]
   rw [twoSidedBarHom_app_app_op_mk, barChangeHom_app_app_op_mk]
-  simp only [pointLeftModuleHom, NatTrans.id_app, Functor.map_id,
-    universalRightModuleHom, Category.id_comp]
-  rfl
+  change ((tensorMonad M.X).map
+      ((monadPow (tensorMonad M.X) n).map (𝟙 (𝟙_ C))) ≫
+        (tensorMonadHom f).app ((monadPow (tensorMonad M.X) n).obj (𝟙_ C))) ≫
+      (tensorMonad N.X).map ((monadPowHom (tensorMonadHom f) n).app (𝟙_ C)) = _
+  rw [Functor.map_id, Functor.map_id]
+  simp only [Category.id_comp]
 
 /-- Let C be a cartesian monoidal category with independent object and morphism universes u,v, and I
 its tensor unit. For an internal monoid M, put T_M(X)=M⊗X, B_M(n)=I⊗T_M^n(I), and
@@ -232,7 +253,7 @@ theorem classifyingBarMap_id (M : Mon C) :
     𝟙 ((tensorLeft (𝟙_ C)).obj
       ((monadPow (tensorMonad M.X) n).obj (𝟙_ C)))
   rw [classifyingBarMap_app_op_mk, tensorMonadHom_id, monadPowHom_id]
-  simp only [NatTrans.id_app, Functor.map_id]
+  exact (tensorLeft (𝟙_ C)).map_id _
 
 /-- Let C be a cartesian monoidal category with independent object and morphism universes u,v, and I
 its tensor unit. For an internal monoid M, put T_M(X)=M⊗X, B_M(n)=I⊗T_M^n(I), and
@@ -263,8 +284,8 @@ theorem universalBarMap_id (M : Mon C) :
     𝟙 ((tensorMonad M.X).obj
       ((monadPow (tensorMonad M.X) n).obj (𝟙_ C)))
   rw [universalBarMap_app_op_mk, tensorMonadHom_id, monadPowHom_id]
-  simp only [NatTrans.id_app, Functor.map_id, Category.comp_id]
-  rfl
+  simp only [NatTrans.id_app, Functor.map_id]
+  exact Category.comp_id _
 
 /-- Let C be a cartesian monoidal category with independent object and morphism universes u,v, and I
 its tensor unit. For an internal monoid M, put T_M(X)=M⊗X, B_M(n)=I⊗T_M^n(I), and
@@ -279,8 +300,26 @@ theorem universalBarMap_comp (f : M ⟶ N) (g : N ⟶ P) :
   rw [universalBarMap_app_op_mk, NatTrans.comp_app,
     universalBarMap_app_op_mk, universalBarMap_app_op_mk,
     tensorMonadHom_comp, monadPowHom_comp_app, Functor.map_comp]
-  simp only [MonadHom.comp_toNatTrans, NatTrans.comp_app]
-  rw [Category.assoc, Category.assoc, ← (tensorMonadHom g).naturality_assoc]
+  let X := (monadPow (tensorMonad M.X) n).obj (𝟙_ C)
+  let Y := (monadPow (tensorMonad N.X) n).obj (𝟙_ C)
+  let q := (monadPowHom (tensorMonadHom f) n).app (𝟙_ C)
+  let r := (monadPowHom (tensorMonadHom g) n).app (𝟙_ C)
+  change ((tensorMonadHom f).app X ≫ (tensorMonadHom g).app X) ≫
+      ((tensorMonad P.X).map q ≫ (tensorMonad P.X).map r) =
+    ((tensorMonadHom f).app X ≫ (tensorMonad N.X).map q) ≫
+      ((tensorMonadHom g).app Y ≫ (tensorMonad P.X).map r)
+  have hn : (tensorMonad N.X).map q ≫ (tensorMonadHom g).app Y =
+      (tensorMonadHom g).app X ≫ (tensorMonad P.X).map q :=
+    (tensorMonadHom g).naturality q
+  have hcalc :
+      ((tensorMonadHom f).app X ≫ (tensorMonadHom g).app X) ≫
+          ((tensorMonad P.X).map q ≫ (tensorMonad P.X).map r) =
+        ((tensorMonadHom f).app X ≫ (tensorMonad N.X).map q) ≫
+          ((tensorMonadHom g).app Y ≫ (tensorMonad P.X).map r) := by
+    simp only [Category.assoc]
+    simpa only [Category.assoc] using congrArg
+      (fun m => (tensorMonadHom f).app X ≫ m ≫ (tensorMonad P.X).map r) hn.symm
+  exact hcalc
 
 /-- Let C be a cartesian monoidal category with independent object and morphism universes u,v, and I
 its tensor unit. For an internal monoid M, put T_M(X)=M⊗X, B_M(n)=I⊗T_M^n(I), and
@@ -330,7 +369,10 @@ theorem universalBarFunctor_map (f : M ⟶ N) :
     (universalBarFunctor C).map f = universalBarMap f :=
   rfl
 
-private noncomputable def bundleRightModuleHom (M : Mon C) :
+/-- In a cartesian monoidal category with independent object and morphism universes,
+The terminal augmentation `M → I` as a map from the regular right module to the
+terminal right module. At `X` its component is `augmentation M ⊗ id_X`. -/
+noncomputable def bundleRightModuleHom (M : Mon C) :
     rightModuleOfRightAction M.X M.X MonObj.mul (MonObj.mul_one M.X)
         ((MonObj.mul_assoc M.X).symm) ⟶
       pointRightModule M :=
@@ -340,11 +382,24 @@ private noncomputable def bundleRightModuleHom (M : Mon C) :
     (h_one' := pointRightAction_one M)
     (h_assoc' := pointRightAction_assoc M)
 
-private noncomputable def bundleLeftModuleHom (M : Mon C) :
+/-- In a cartesian monoidal category with independent object and morphism universes,
+The identity map of the terminal left point module used by the universal bundle.
+It retains the point coefficient while the right-module augmentation removes the outer `M`. -/
+noncomputable def bundleLeftModuleHom (M : Mon C) :
     pointLeftModule M ⟶ pointLeftModule M :=
   leftPointModuleHomOfIsModHom (M := M.X) (𝟙 (𝟙_ C))
 
-private noncomputable def universalBundleRawMap (M : Mon C) :
+private theorem bundleRightModuleHom_f_app (M : Mon C) (X : C) :
+    (bundleRightModuleHom M).f.app X = augmentation M ▷ X := rfl
+
+private theorem bundleLeftModuleHom_f_app (M : Mon C) (a : Discrete PUnit.{1}) :
+    (bundleLeftModuleHom M).f.app a = 𝟙 (𝟙_ C) := rfl
+
+/-- In a cartesian monoidal category with independent object and morphism universes,
+The regular-to-classifying two-sided bar map before point evaluation.
+It uses the terminal right-module augmentation and identity left point-module map, so its
+point component in degree `n` is `augmentation M ⊗ id` on the remaining `n` coordinates. -/
+noncomputable def universalBundleRawMap (M : Mon C) :
     universalBar (M := M.X) (Pt := 𝟙_ C) ⟶
       classifyingBar M.X (𝟙_ C) (pointRightAction M)
         (pointRightAction_one M) (pointRightAction_assoc M) :=
@@ -366,6 +421,22 @@ noncomputable def universalBundleMap (M : Mon C) :
     (universalBarFunctor C).obj M ⟶ (classifyingBarFunctor C).obj M :=
   Functor.whiskerRight (universalBundleRawMap M) (pointEvaluation C)
 
+/-- For an internal monoid in a cartesian monoidal category, the universal-bundle component
+in degree `n` applies the terminal augmentation to the outer monoid coordinate and preserves
+the `n` remaining tensor-monad coordinates. -/
+@[simp]
+theorem universalBundleMap_app_op_mk (M : Mon C) (n : ℕ) :
+    (universalBundleMap M).app (op (SimplexCategory.mk n)) =
+      augmentation M ▷ ((monadPow (tensorMonad M.X) n).obj (𝟙_ C)) := by
+  change (((universalBundleRawMap M).app (op (SimplexCategory.mk n))).app index) = _
+  unfold universalBundleRawMap
+  rw [twoSidedBarHom_app_app_op_mk]
+  change (tensorMonad M.X).map
+      ((monadPow (tensorMonad M.X) n).map (𝟙 (𝟙_ C))) ≫
+      augmentation M ▷ ((monadPow (tensorMonad M.X) n).obj (𝟙_ C)) = _
+  rw [Functor.map_id, Functor.map_id]
+  exact Category.id_comp _
+
 /-- Let C be a cartesian monoidal category with independent object and morphism universes u,v, and I
 its tensor unit. For an internal monoid M, put T_M(X)=M⊗X, B_M(n)=I⊗T_M^n(I), and
 E_M(n)=T_M(T_M^n(I)), for n≥0. For an internal monoid M and terminal augmentation ε_M:M→I,
@@ -385,62 +456,25 @@ private theorem universalBundleRightModuleHom_naturality (f : M ⟶ N) :
     universalRightModuleHom f ≫
         (rightModuleRestrictAlongHom (tensorMonadHom f)).map
           (bundleRightModuleHom N) =
-      bundleRightModuleHom M ≫ pointRightModuleHom f := by
+      bundleRightModuleHom M ≫ pointRightModuleHom f  := by
   ext X
-  have hReg : (universalRightModuleHom f).f.app X =
-      (tensorMonadHom f).app X := rfl
-  have hAugN : (bundleRightModuleHom N).f.app X = augmentation N ▷ X := rfl
-  have hAugM : (bundleRightModuleHom M).f.app X = augmentation M ▷ X := rfl
-  have hPoint : (pointRightModuleHom f).f.app X = 𝟙 ((𝟙_ C) ⊗ X) := rfl
-  have hDropN : (augmentation N ▷ X) ≫
-      CartesianMonoidalCategory.snd (𝟙_ C) X =
-        CartesianMonoidalCategory.snd N.X X := by
-    unfold augmentation
-    rw [← CartesianMonoidalCategory.leftUnitor_hom]
-    exact CartesianMonoidalCategory.whiskerRight_toUnit_comp_leftUnitor_hom N.X X
-  have hDropM : (augmentation M ▷ X) ≫
-      CartesianMonoidalCategory.snd (𝟙_ C) X =
-        CartesianMonoidalCategory.snd M.X X := by
-    unfold augmentation
-    rw [← CartesianMonoidalCategory.leftUnitor_hom]
-    exact CartesianMonoidalCategory.whiskerRight_toUnit_comp_leftUnitor_hom M.X X
-  apply CartesianMonoidalCategory.hom_ext
-  · exact CartesianMonoidalCategory.isTerminalTensorUnit.hom_ext _ _
-  · calc
-      (((universalRightModuleHom f).f.app X ≫
-            (bundleRightModuleHom N).f.app X) ≫
-          CartesianMonoidalCategory.snd (𝟙_ C) X) =
-        ((tensorMonadHom f).app X ≫ (augmentation N ▷ X)) ≫
-          CartesianMonoidalCategory.snd (𝟙_ C) X := by
-            rw [hReg, hAugN]
-      _ = (f.hom ▷ X) ≫
-          ((augmentation N ▷ X) ≫
-            CartesianMonoidalCategory.snd (𝟙_ C) X) := by
-            rw [tensorMonadHom_app, Category.assoc]
-      _ = (f.hom ▷ X) ≫ CartesianMonoidalCategory.snd N.X X := by
-            rw [hDropN]
-      _ = CartesianMonoidalCategory.snd M.X X :=
-        CartesianMonoidalCategory.whiskerRight_snd f.hom X
-      _ = (augmentation M ▷ X) ≫
-          CartesianMonoidalCategory.snd (𝟙_ C) X := hDropM.symm
-      _ = (((bundleRightModuleHom M).f.app X ≫
-            (pointRightModuleHom f).f.app X) ≫
-          CartesianMonoidalCategory.snd (𝟙_ C) X) := by
-            have hId : augmentation M ▷ X =
-                (augmentation M ▷ X) ≫ 𝟙 ((𝟙_ C) ⊗ X) :=
-              (Category.comp_id _).symm
-            have hPost := congrArg
-              (· ≫ CartesianMonoidalCategory.snd (𝟙_ C) X)
-              (congrArg₂ (· ≫ ·) hAugM hPoint)
-            exact (congrArg
-              (· ≫ CartesianMonoidalCategory.snd (𝟙_ C) X) hId).trans hPost.symm
+  have hAug : f.hom ≫ augmentation N = augmentation M :=
+    CartesianMonoidalCategory.isTerminalTensorUnit.hom_ext _ _
+  have h : (f.hom ▷ X) ≫ (augmentation N ▷ X) = augmentation M ▷ X :=
+    (MonoidalCategory.comp_whiskerRight f.hom (augmentation N) X).symm.trans
+      (congrArg (fun m => m ▷ X) hAug)
+  change (tensorMonadHom f).app X ≫ (augmentation N ▷ X) =
+    (augmentation M ▷ X) ≫ 𝟙 ((𝟙_ C) ⊗ X)
+  exact (congrArg (fun m => m ≫ (augmentation N ▷ X)) (tensorMonadHom_app f X)).trans
+    (h.trans (Category.comp_id _).symm)
 
 private theorem universalBundleLeftModuleHom_naturality (f : M ⟶ N) :
     pointLeftModuleHom f ≫
         (leftModuleRestrictAlongHom (tensorMonadHom f)).map
           (bundleLeftModuleHom N) =
-      bundleLeftModuleHom M ≫ pointLeftModuleHom f := by
+      bundleLeftModuleHom M ≫ pointLeftModuleHom f  := by
   ext a
+  change (𝟙 (𝟙_ C) ≫ 𝟙 (𝟙_ C)) = (𝟙 (𝟙_ C) ≫ 𝟙 (𝟙_ C))
   rfl
 
 private theorem universalBundlePreChange_naturality (f : M ⟶ N) :
@@ -496,10 +530,13 @@ augmentations to the outer regular-module coordinate. -/
 theorem universalBundle_naturality (f : M ⟶ N) :
     universalBarMap f ≫ universalBundleMap N =
       universalBundleMap M ≫ classifyingBarMap f := by
-  unfold universalBarMap classifyingBarMap universalBundleMap
-  rw [← Functor.whiskerRight_comp, ← Functor.whiskerRight_comp]
-  exact congrArg (fun q => Functor.whiskerRight q (pointEvaluation C))
-    (universalBundleRaw_naturality f)
+  let F := (Functor.whiskeringRight SimplexCategoryᵒᵖ
+    (Discrete PUnit.{1} ⥤ C) C).obj (pointEvaluation C)
+  have h : F.map (universalBarRawMap f ≫ universalBundleRawMap N) =
+      F.map (universalBundleRawMap M ≫ classifyingBarRawMap f) :=
+    congrArg F.map (universalBundleRaw_naturality f)
+  exact ((F.map_comp (universalBarRawMap f) (universalBundleRawMap N)).symm.trans h).trans
+    (F.map_comp (universalBundleRawMap M) (classifyingBarRawMap f))
 
 /-- Let C be a cartesian monoidal category with independent object and morphism universes u,v, and I
 its tensor unit. For an internal monoid M, put T_M(X)=M⊗X, B_M(n)=I⊗T_M^n(I), and
