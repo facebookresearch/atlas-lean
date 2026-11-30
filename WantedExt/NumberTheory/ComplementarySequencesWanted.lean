@@ -26,6 +26,7 @@ public import MathlibExt.NumberTheory.ComplementarySequencesPolygonalRound
 public import MathlibExt.NumberTheory.ComplementarySequencesPyramidalSmall
 public import MathlibExt.NumberTheory.NonSecondPentagonal
 public import MathlibExt.NumberTheory.ComplementarySequencesPolygonalRoundShift
+public import MathlibExt.NumberTheory.ComplementarySequencesNthNonSumPow
 public import MathlibExt.NumberTheory.ComplementarySequencesNthNonSimplex
 
 /-!
@@ -61,17 +62,6 @@ public theorem_wanted nthNonValue_secondPolygonal (k : ℕ) (hk : 5 < k) (n : �
     nthNonValue (fun j => ((k - 2) * j ^ 2 + (k - 4) * j) / 2) n =
       if (k - 2) * s * (s + 1) < 2 * n + 4 * s then n + s else n + s - 1
 
-/-- **Integers missed by the sums $1^k + \dots + j^k$.** Let $k > 1$ and $n \ge 1$ be integers,
-and let $h = \lfloor ((k+1)n)^{1/(k+1)} \rfloor$. Then the $n$-th smallest positive integer that
-is not of the form $\sum_{i=1}^{j} i^k$ with $j \ge 1$ is $n + h - 1$ if
-$n \le \sum_{i=1}^{h} (i^k - 1)$, and $n + h$ otherwise.
-
-Source: Chai Wah Wu, *Algorithms for Complementary Sequences*, INTEGERS 25 (2025),
-Article A95, Theorem 10 (third equivalent form). -/
-public theorem_wanted nthNonValue_sumPow (k : ℕ) (hk : 1 < k) (n : ℕ) (hn : 1 ≤ n) :
-    let h := Nat.nthRoot (k + 1) ((k + 1) * n)
-    nthNonValue (fun j => ∑ i ∈ Finset.Icc 1 j, i ^ k) n =
-      if n ≤ ∑ i ∈ Finset.Icc 1 h, (i ^ k - 1) then n + h - 1 else n + h
 
 
 /-- **Formula for the non-simplex numbers when $k \le 15$.** Let $1 < k \le 15$. For every
