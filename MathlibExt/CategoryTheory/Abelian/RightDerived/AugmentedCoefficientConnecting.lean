@@ -88,22 +88,34 @@ theorem exists_strictAugmentedHorseshoeComparison
       (S := S) (P := H.diagram) H.res₁.ι H.res₂.ι H.res₃.ι H.lift_f H.lift_g
   let b := ShortComplex.unflipHom a
   refine ⟨b, ?_, ?_, ?_⟩
-  · apply CochainComplex.coaugmentation_comp_eq_of_f_zero
-      ι₁ H.res₁.ι b.τ₁
+  · apply (CochainComplex.fromSingle₀Equiv H.res₁.cocomplex S.X₁).injective
+    apply Subtype.ext
+    change (ι₁ ≫ b.τ₁).f 0 = H.res₁.ι.f 0
+    rw [HomologicalComplex.comp_f]
+    change ι₁.f 0 ≫ (ShortComplex.unflipHom a).τ₁.f 0 = H.res₁.ι.f 0
+    rw [ShortComplex.unflipHom_τ₁_f]
     have h := congrArg (fun m => (m.f 0).τ₁) ha'
     change (α.f 0).τ₁ ≫ (a.f 0).τ₁ = (κ.f 0).τ₁ at h
     rw [hα₀, hκ₀] at h
     dsimp only [ShortComplex.cochainFlipCoaugmentationZero, ShortComplex.homMk] at h
     exact h
-  · apply CochainComplex.coaugmentation_comp_eq_of_f_zero
-      ι₂ H.res₂.ι b.τ₂
+  · apply (CochainComplex.fromSingle₀Equiv H.res₂.cocomplex S.X₂).injective
+    apply Subtype.ext
+    change (ι₂ ≫ b.τ₂).f 0 = H.res₂.ι.f 0
+    rw [HomologicalComplex.comp_f]
+    change ι₂.f 0 ≫ (ShortComplex.unflipHom a).τ₂.f 0 = H.res₂.ι.f 0
+    rw [ShortComplex.unflipHom_τ₂_f]
     have h := congrArg (fun m => (m.f 0).τ₂) ha'
     change (α.f 0).τ₂ ≫ (a.f 0).τ₂ = (κ.f 0).τ₂ at h
     rw [hα₀, hκ₀] at h
     dsimp only [ShortComplex.cochainFlipCoaugmentationZero, ShortComplex.homMk] at h
     exact h
-  · apply CochainComplex.coaugmentation_comp_eq_of_f_zero
-      ι₃ H.res₃.ι b.τ₃
+  · apply (CochainComplex.fromSingle₀Equiv H.res₃.cocomplex S.X₃).injective
+    apply Subtype.ext
+    change (ι₃ ≫ b.τ₃).f 0 = H.res₃.ι.f 0
+    rw [HomologicalComplex.comp_f]
+    change ι₃.f 0 ≫ (ShortComplex.unflipHom a).τ₃.f 0 = H.res₃.ι.f 0
+    rw [ShortComplex.unflipHom_τ₃_f]
     have h := congrArg (fun m => (m.f 0).τ₃) ha'
     change (α.f 0).τ₃ ≫ (a.f 0).τ₃ = (κ.f 0).τ₃ at h
     rw [hα₀, hκ₀] at h
