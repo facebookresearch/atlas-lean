@@ -20,4 +20,4 @@ The functor is the one that a monoid homomorphism into $\operatorname{End}(g)$ i
 
 ## Sources
 
-- Emily Riehl, *Category Theory in Context*, Dover Publications, 2016, Proposition 1.5.13 and its proof (the inclusion $\mathrm{B}G \hookrightarrow \mathsf{G}$ of the automorphism group $G = \mathsf{G}(g,g)$ is full and faithful by definition and essentially surjective by connectedness; Theorem 1.5.9 then applies), with $\mathrm{B}G$ as in Example 1.1.4(ii).
+- Emily Riehl, [*Category Theory in Context*](https://github.com/emilyriehl/emilyriehl.github.io/blob/accf376e84029fa27086a56b12da7b31642d3ff3/files/context.pdf), second-edition author manuscript, November 19, 2026 snapshot, Proposition 1.5.13 and its proof (the inclusion $\mathrm{B}G \hookrightarrow \mathsf{G}$ of the automorphism group $G = \mathsf{G}(g,g)$ is full and faithful by definition and essentially surjective by connectedness; Theorem 1.5.9 then applies), with $\mathrm{B}G$ as in Example 1.1.4(ii).

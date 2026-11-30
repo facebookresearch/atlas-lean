@@ -46,5 +46,5 @@ Work in a locally small category, with the indicated universal constructions ass
 
 ## Sources
 
-- Emily Riehl, *Category Theory in Context*, Dover Publications, 2016: Preface and §1.6 (the phrase and diagram chasing), §§2.1–2.3 (representability and Yoneda), §§3.1–3.2 (universal properties of limits and colimits), and §§4.1–4.5 (adjunctions and preservation of limits and colimits). [Author's text](https://emilyriehl.github.io/files/context.pdf).
+- Emily Riehl, [*Category Theory in Context*](https://github.com/emilyriehl/emilyriehl.github.io/blob/accf376e84029fa27086a56b12da7b31642d3ff3/files/context.pdf), second-edition author manuscript, November 19, 2026 snapshot: Preface and §1.6 (the phrase and diagram chasing), §§2.1–2.3 (representability and Yoneda), §§3.1–3.2 (universal properties of limits and colimits), and §§4.1–4.5 (adjunctions and preservation of limits and colimits).
 - Tom Leinster, *Basic Category Theory*, Cambridge University Press, 2014, Chapters 2, 4, 5, and 6: adjunctions, representables, limits, and their relationships. [arXiv version](https://arxiv.org/abs/1612.09375v2).
