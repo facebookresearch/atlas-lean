@@ -37,7 +37,9 @@ open MeasureTheory ProbabilityTheory
 open MathlibExt.Probability.FiniteMarkovChain
 open scoped BigOperators ProbabilityTheory
 
-namespace MathlibExt.Biology.PopulationGenetics.WrightFisherChain
+namespace Domains.Biology.PopulationGenetics.WrightFisherDriftMoments
+
+open MathlibExt.Biology.PopulationGenetics.WrightFisherChain
 
 /-- **Neutral Wright–Fisher frequency moments.** For finitely many loci with deterministic
 starting counts `start i`, a common number `M ≥ 2` of gene copies and time `t` in generations,
@@ -104,4 +106,4 @@ theorem independent_drift_moments {ι : Type*} [Fintype ι] {M : ℕ} (hM : 2 �
   change (∫ ω, p i ω ^ 2 ∂μ) - (p₀ i) ^ 2 = (1 - (1 - 1 / (M : ℝ)) ^ t) * p₀ i * (1 - p₀ i)
   linear_combination -hhet / 2
 
-end MathlibExt.Biology.PopulationGenetics.WrightFisherChain
+end Domains.Biology.PopulationGenetics.WrightFisherDriftMoments

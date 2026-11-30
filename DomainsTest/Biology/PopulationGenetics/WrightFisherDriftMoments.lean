@@ -14,6 +14,7 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.NormNum
 
 open MathlibExt.Biology.PopulationGenetics.WrightFisherChain
+open Domains.Biology.PopulationGenetics.WrightFisherDriftMoments
 open MathlibExt.Probability.FiniteMarkovChain MeasureTheory ProbabilityTheory
 open scoped BigOperators ProbabilityTheory
 
