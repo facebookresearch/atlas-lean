@@ -804,6 +804,100 @@ theorem test_slabTrap_merge_gpHole :
       hslab_gpHole (by norm_num) (by norm_num) h1_gpHole_x0 h2_gpHole_x0
       h1_gpHole_x1 h2_gpHole_x1 hcrit_gpHole
 
+/-- Wall coverage above vertex `slB` on the slant triangle. -/
+theorem test_wallSet_cover_slant_above :
+    ∃ s ∈ wallSet slantTriWorkspace, ((!₂[3, 3 / 2] : plane)) ∈ s.carrier := by
+  have hv : slB ∈ slantTriWorkspace.allVertices := by
+    rw [allVertices_slantTri]
+    simp
+  have hx : ((!₂[3, 3 / 2] : plane)) 0 = slB 0 := by
+    norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, slB_x]
+  have hlt : slB 1 < ((!₂[3, 3 / 2] : plane)) 1 := by
+    norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, slB_y]
+  have hp : ((!₂[3, 3 / 2] : plane)) ∈ slantTriWorkspace.freeSpace := by
+    have hfree : slantTriWorkspace.freeSpace = interior slantTriRegion := by
+      simp only [Workspace.freeSpace, slantTriWorkspace, slantTriPoly,
+        holeUnion_nil, Set.sdiff_empty]
+    rw [hfree, frontier_interior_eq]
+    simp only [slantTriInterior, Set.mem_ofPred_eq]
+    norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, slA_x, slA_y, slB_x, slB_y, slC_x, slC_y]
+  have hseg : ∀ t : ℝ, slB 1 < t → t < ((!₂[3, 3 / 2] : plane)) 1 →
+      ((!₂[slB 0, t] : plane)) ∈ slantTriWorkspace.freeSpace := by
+    intro t hlot hhit
+    have hB1 : slB 1 = 1 := by norm_num [slB_y]
+    have hP1 : ((!₂[3, 3 / 2] : plane)) 1 = 3 / 2 := rfl
+    have hfree : slantTriWorkspace.freeSpace = interior slantTriRegion := by
+      simp only [Workspace.freeSpace, slantTriWorkspace, slantTriPoly,
+        holeUnion_nil, Set.sdiff_empty]
+    rw [hfree, frontier_interior_eq]
+    simp only [slantTriInterior, Set.mem_ofPred_eq]
+    simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, slB_x]
+    clear hfree
+    repeat' apply And.intro
+    all_goals linarith
+  exact exists_mem_wallSet_carrier_of_above (W := slantTriWorkspace)
+    (p := ((!₂[3, 3 / 2] : plane))) (v := slB) hv hx hlt hp hseg
+
+/-- Wall coverage below vertex `h2C` on the holed workspace. -/
+theorem test_wallSet_cover_gpHole_below :
+    ∃ s ∈ wallSet gpHoleWorkspace,
+      ((!₂[13 / 4, 17 / 10] : plane)) ∈ s.carrier := by
+  have hv : h2C ∈ gpHoleWorkspace.allVertices := by
+    rw [allVertices_gpHole]
+    simp
+  have hx : ((!₂[13 / 4, 17 / 10] : plane)) 0 = h2C 0 := by
+    norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, h2C_x]
+  have hlt : ((!₂[13 / 4, 17 / 10] : plane)) 1 < h2C 1 := by
+    norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, h2C_y]
+  have hp : ((!₂[13 / 4, 17 / 10] : plane)) ∈ gpHoleWorkspace.freeSpace := by
+    have hfree : gpHoleWorkspace.freeSpace =
+        interior slantTriRegion \ holeUnion [hole2Poly] := by
+      simp [Workspace.freeSpace, gpHoleWorkspace, slantTriPoly, hole2Poly]
+    rw [hfree, Set.mem_sdiff]
+    constructor
+    · rw [frontier_interior_eq]
+      simp only [slantTriInterior, Set.mem_ofPred_eq]
+      norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_fin_one, slA_x, slA_y, slB_x, slB_y, slC_x, slC_y]
+    · intro hcon
+      simp only [holeUnion, Set.union_empty] at hcon
+      obtain ⟨-, hsecond, -⟩ := hcon
+      simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_fin_one] at hsecond
+      norm_num at hsecond
+  have hseg : ∀ t : ℝ, ((!₂[13 / 4, 17 / 10] : plane)) 1 < t → t < h2C 1 →
+      ((!₂[h2C 0, t] : plane)) ∈ gpHoleWorkspace.freeSpace := by
+    intro t hlot hhit
+    have hP1 : ((!₂[13 / 4, 17 / 10] : plane)) 1 = 17 / 10 := rfl
+    have hC1 : h2C 1 = 2 := h2C_y
+    have hfree : gpHoleWorkspace.freeSpace =
+        interior slantTriRegion \ holeUnion [hole2Poly] := by
+      simp [Workspace.freeSpace, gpHoleWorkspace, slantTriPoly, hole2Poly]
+    rw [hfree, Set.mem_sdiff]
+    constructor
+    · rw [frontier_interior_eq]
+      simp only [slantTriInterior, Set.mem_ofPred_eq]
+      simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_fin_one, h2C_x]
+      clear hfree
+      repeat' apply And.intro
+      all_goals linarith
+    · intro hcon
+      simp only [holeUnion, Set.union_empty] at hcon
+      obtain ⟨-, hsecond, -⟩ := hcon
+      simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_fin_one, h2C_x] at hsecond
+      clear hfree
+      linarith
+  exact exists_mem_wallSet_carrier_of_below (W := gpHoleWorkspace)
+    (p := ((!₂[13 / 4, 17 / 10] : plane))) (v := h2C) hv hx hlt hp hseg
+
 #print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY
 #print axioms frontier_slice_subset
@@ -820,5 +914,7 @@ theorem test_slabTrap_merge_gpHole :
 #print axioms exists_slabTrap_mem_of_slab
 #print axioms slabTrap_carrier_subset_of_merge
 #print axioms slabTrap_carrier_disjoint_wallSet_of_merge
+#print axioms exists_mem_wallSet_carrier_of_above
+#print axioms exists_mem_wallSet_carrier_of_below
 
 end Cslib.Planning.MotionPlanning.VerticalDecompositionCellsTests

@@ -1857,4 +1857,75 @@ theorem slabTrap_carrier_disjoint_wallSet_of_merge {W : Workspace}
           exact hne1 hv0c
         · rw [h] at hv0c
           exact hne2 hv0c
+/-- A free-space point strictly above a vertex, with the whole open
+segment between them free, lies on some vertex wall. -/
+theorem exists_mem_wallSet_carrier_of_above {W : Workspace} {p v : plane}
+    (hv : v ∈ W.allVertices) (hx : p 0 = v 0) (hlt : v 1 < p 1)
+    (hp : p ∈ W.freeSpace)
+    (hseg : ∀ t : ℝ, v 1 < t → t < p 1 →
+      (!₂[v 0, t] : plane) ∈ W.freeSpace) :
+    ∃ s ∈ wallSet W, p ∈ s.carrier := by
+  have hUp : UpFree W v := by
+    refine ⟨(p 1 - v 1) / 2, by linarith, fun y hy1 hy2 => ?_⟩
+    have hy : y < p 1 := by linarith
+    exact hseg y hy1 hy
+  have htop : p 1 < upTop W v := by
+    have hle : p 1 ≤ upTop W v :=
+      le_csSup (upSet_bddAbove W v) ⟨hlt, hseg⟩
+    rcases lt_or_eq_of_le hle with h | heq
+    · exact h
+    · exfalso
+      have hend : (!₂[v 0, upTop W v] : plane) ∉ W.freeSpace :=
+        (isUpExt_upExt hUp).2.2.2
+      have hp_eq : p = (!₂[v 0, upTop W v] : plane) := by
+        have hcoord := VerticalCells.mkPoint_eq_self p
+        rw [hx, heq] at hcoord
+        exact hcoord
+      rw [hp_eq] at hp
+      exact hend hp
+  refine ⟨upExt W v hUp, ⟨v, hv, Or.inl (isUpExt_upExt hUp)⟩, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
+  · change p 0 = v 0
+    exact hx
+  · change v 1 < p 1
+    exact hlt
+  · change p 1 < upTop W v
+    exact htop
+
+/-- A free-space point strictly below a vertex, with the whole open
+segment between them free, lies on some vertex wall. -/
+theorem exists_mem_wallSet_carrier_of_below {W : Workspace} {p v : plane}
+    (hv : v ∈ W.allVertices) (hx : p 0 = v 0) (hlt : p 1 < v 1)
+    (hp : p ∈ W.freeSpace)
+    (hseg : ∀ t : ℝ, p 1 < t → t < v 1 →
+      (!₂[v 0, t] : plane) ∈ W.freeSpace) :
+    ∃ s ∈ wallSet W, p ∈ s.carrier := by
+  have hDown : DownFree W v := by
+    refine ⟨(v 1 - p 1) / 2, by linarith, fun y hy1 hy2 => ?_⟩
+    have hy : p 1 < y := by linarith
+    exact hseg y hy hy2
+  have hbot : downBot W v < p 1 := by
+    have hge : downBot W v ≤ p 1 :=
+      csInf_le (downSet_bddBelow W v) ⟨hlt, hseg⟩
+    rcases lt_or_eq_of_le hge with h | heq
+    · exact h
+    · exfalso
+      have hend : (!₂[v 0, downBot W v] : plane) ∉ W.freeSpace :=
+        (isDownExt_downExt hDown).2.2.2
+      have hp_eq : p = (!₂[v 0, downBot W v] : plane) := by
+        have hcoord := VerticalCells.mkPoint_eq_self p
+        rw [hx, ← heq] at hcoord
+        exact hcoord
+      rw [hp_eq] at hp
+      exact hend hp
+  refine ⟨downExt W v hDown, ⟨v, hv, Or.inr (isDownExt_downExt hDown)⟩,
+    ?_⟩
+  refine ⟨?_, ?_, ?_⟩
+  · change p 0 = v 0
+    exact hx
+  · change downBot W v < p 1
+    exact hbot
+  · change p 1 < v 1
+    exact hlt
+
 end Cslib.Planning.MotionPlanning.VerticalDecomposition
