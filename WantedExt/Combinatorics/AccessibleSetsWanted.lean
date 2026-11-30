@@ -16,6 +16,7 @@ public import MathlibExt.Combinatorics.AccessibleSetsGrowth
 public import MathlibExt.Combinatorics.AccessibleSetsQuotients
 public import MathlibExt.Combinatorics.AccessibleSetsRecurrence
 public import MathlibExt.Combinatorics.EvenFibonacciAccessibility
+public import MathlibExt.Combinatorics.FibonacciGapTwoColoring
 
 /-!
 # Accessible and large sets (statements)
@@ -131,17 +132,6 @@ public theorem_wanted polynomial_range_large (p : Polynomial ℤ)
     (hlead : 0 < p.leadingCoeff) (hzero : p.eval 0 = 0) :
     IsLarge {d : ℕ | 0 < d ∧ ∃ n : ℕ+, p.eval (n : ℤ) = (d : ℤ)}
 
-/-- **A 2-coloring with no monochromatic 6-term progression with positive Fibonacci gap.** There
-is a coloring of the positive integers with two colors such that no 6-term arithmetic progression
-$a, a + d, \dots, a + 5d$ of positive integers whose gap $d$ is a positive Fibonacci number is
-monochromatic.
-
-Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
-        Proposition 1 (coloring claim). -/
-public theorem_wanted fibonacci_two_coloring_avoids_six_term_AP :
-    ∃ c : ℕ+ → Fin 2,
-      ¬ ∃ x : Fin 6 → ℕ+,
-        IsMonochromatic c x ∧ IsDAP positiveFibonacciSet 6 x
 
 /-- **The positive Fibonacci set is not 2-large.** Let $F_n$ denote the $n$-th Fibonacci number,
 with $F_0 = 0$ and $F_1 = 1$. The positive Fibonacci set
