@@ -20,4 +20,4 @@ example {P : ℤ[X]} (r : ∀ ℓ : ℕ, ℤ →+* ZMod ℓ)
     ∃ α ∈ ({1} : Multiset ℤ), ∃ β ∈ ({1} : Multiset ℤ),
       P = (1 - C α * X) * (1 - C β * X) :=
   exists_roots_of_unity_of_forall_charpolyRev_mem (A := 1) (by simp) Nat.infinite_setOfPred_prime
-    (fun _ h => h) r (fun _ => ⊥) (fun _ _ => by simp) hP
+    (fun _ h => h) (fun ℓ _ => r ℓ) (fun _ => ⊥) (fun _ _ => by simp) hP
