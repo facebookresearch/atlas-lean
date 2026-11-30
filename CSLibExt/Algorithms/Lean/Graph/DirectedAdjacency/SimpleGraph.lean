@@ -23,9 +23,11 @@ This module bridges directed adjacency graphs to Mathlib digraphs and simple gra
 - `toSimpleGraph` forgets direction, multiplicity and self-loops.
 - For symmetric loopless graphs, simple-graph adjacency and reachability agree
   with the directed notions.
-- The adjacency entry count is the sum of out-degrees, the number of directed
-  edges when adjacency lists are duplicate-free, and, when they are also
-  symmetric and loopless, twice the number of simple-graph edges.
+- On a finite vertex type, the adjacency entry count is the sum of adjacency-list
+  lengths; when adjacency lists are duplicate-free, it is the number of ordered
+  pairs `(s, t)` with an edge from `s` to `t` (self-loops included); and when the
+  graph is also symmetric and loopless, it is twice the number of simple-graph
+  edges.
 
 ## Cost model
 
@@ -50,12 +52,6 @@ decidable equality, edge existence between two vertices is decidable. -/
 instance instDecidableRelEdge [DecidableEq V] (graph : DirectedAdjacency V) :
     DecidableRel graph.Edge :=
   fun source target => inferInstanceAs (Decidable (target ∈ graph.adjacency source))
-
-/-- **Reachability via the associated digraph.** Reachability in a directed
-adjacency graph is the reflexive-transitive closure of its digraph adjacency. -/
-theorem reachable_iff_reflTransGen_toDigraph :
-    graph.Reachable source target ↔ Relation.ReflTransGen graph.toDigraph.Adj source target :=
-  Iff.rfl
 
 /-- **Simple graph of a directed adjacency graph.** The associated simple graph
 forgets edge direction, multiplicity and self-loops. -/
@@ -138,15 +134,9 @@ private theorem vertices_toFinset [Fintype V] [DecidableEq V] :
   ext v
   simp [List.mem_toFinset, Finset.mem_univ, graph.vertices_complete v]
 
-/-- **Vertex count.** The cardinality of the vertex type is the length of the
-vertex enumeration. -/
-theorem card_eq_vertices_length [Fintype V] : Fintype.card V = graph.vertices.length := by
-  classical
-  rw [← Finset.card_univ, ← vertices_toFinset,
-    List.toFinset_card_of_nodup graph.vertices_nodup]
-
-/-- **Entry count as a sum of out-degrees.** The adjacency entry count is the
-sum over all vertices of their adjacency-list lengths. -/
+/-- **Entry count as a sum of adjacency-list lengths.** On a finite vertex type, the
+adjacency entry count is the sum over all vertices of their adjacency-list lengths,
+duplicate entries counted with multiplicity. -/
 theorem adjacencyEntryCount_eq_sum [Fintype V] :
     graph.adjacencyEntryCount = ∑ vertex, (graph.adjacency vertex).length := by
   classical
@@ -155,8 +145,9 @@ theorem adjacencyEntryCount_eq_sum [Fintype V] :
   rw [vertices_toFinset] at h
   exact h
 
-/-- **Entry count as a directed-edge count.** When every adjacency list is
-duplicate-free, the entry count is the number of directed edges. -/
+/-- **Entry count as a directed-edge count.** On a finite vertex type, when every
+adjacency list is duplicate-free, the entry count is the number of ordered pairs
+`(s, t)` with an edge from `s` to `t`, self-loops included. -/
 theorem adjacencyEntryCount_eq_card_edges [Fintype V] [DecidableEq V]
     (nodup : ∀ vertex, (graph.adjacency vertex).Nodup) :
     graph.adjacencyEntryCount =
@@ -173,8 +164,8 @@ theorem adjacencyEntryCount_eq_card_edges [Fintype V] [DecidableEq V]
   rw [h, Finset.card_filter]
 
 /-- **Entry count is twice the simple-edge count.** For a symmetric loopless
-graph with duplicate-free adjacency lists, the entry count is twice the number
-of simple-graph edges. -/
+graph on a finite vertex type with duplicate-free adjacency lists, the entry count
+is twice the number of simple-graph edges. -/
 theorem adjacencyEntryCount_eq_two_mul_card_edgeFinset [Fintype V] [DecidableEq V]
     (symm : Std.Symm graph.Edge) (loopless : Std.Irrefl graph.Edge)
     (nodup : ∀ vertex, (graph.adjacency vertex).Nodup) :
