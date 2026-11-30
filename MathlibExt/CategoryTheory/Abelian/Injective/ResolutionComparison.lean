@@ -11,23 +11,14 @@ module
 
 public import Mathlib.CategoryTheory.Abelian.Injective.Resolution
 
-/- Proof implementation note.
-# Bundled comparison maps of injective resolutions
-
-This file packages Mathlib's comparison map between injective resolutions
-together with its augmentation equation. Identity, composition, transport,
-and coherence are operations on already chosen comparison maps. The canonical
-`descHom` remains noncanonical and no strict identity or composition law is
-asserted for that choice.
--/
-
 /-!
 # Comparison morphisms of injective resolutions
 
 In a category `C` with a zero object and zero morphisms, augmentation-compatible
 cochain maps between injective resolutions form identity and composite
 resolution morphisms. In an abelian category, every map between resolved
-objects lifts to a comparison morphism between their chosen resolutions.
+objects lifts to a comparison morphism between their chosen resolutions. The chosen
+comparison is not asserted to preserve identities or composition strictly.
 -/
 
 @[expose] public section
@@ -62,7 +53,7 @@ theorem ext {Z Z' : C} {I : InjectiveResolution Z}
   cases h
   rfl
 
-/-- For a injective resolution `I` of `Z` in a category `C` with
+/-- For an injective resolution `I` of `Z` in a category `C` with
 a zero object and zero morphisms, the identity cochain map is an
 augmentation-compatible resolution morphism over `𝟙 Z`. -/
 def id {Z : C} (I : InjectiveResolution Z) : Hom I I (𝟙 Z) where
@@ -173,13 +164,6 @@ section DescHom
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-set_option backward.isDefEq.respectTransparency false in
-/- Proof implementation note.
-Mathlib's chosen comparison map, bundled with its augmentation equation.
-
-This choice is not asserted to preserve identities or composition strictly.
--/
-
 /-- In an abelian category `C`, a map `f : X → Y` lifts to an
 augmentation-compatible cochain comparison between any chosen
 injective resolution of `X` and injective resolution of `Y`. -/
@@ -189,8 +173,9 @@ noncomputable def descHom
     InjectiveResolution.Hom I J f where
   hom := InjectiveResolution.desc f J I
   ι_f_zero_comp_hom_f_zero := by
-    simpa only [CochainComplex.single₀_map_f_zero] using
+    have h : I.ι.f 0 ≫ (InjectiveResolution.desc f J I).f 0 = f ≫ J.ι.f 0 :=
       InjectiveResolution.desc_commutes_zero f J I
+    simpa only [CochainComplex.single₀_map_f_zero] using h
 
 @[simp]
 theorem descHom_hom {X Y : C} (f : X ⟶ Y)
