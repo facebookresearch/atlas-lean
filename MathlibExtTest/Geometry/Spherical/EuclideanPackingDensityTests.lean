@@ -148,3 +148,234 @@ example : euclideanPackingDensity 0 = 1 := by
   apply le_antisymm (euclideanPackingDensity_le_iff.mpr fun P ↦ P.upperDensity_le_one)
   rw [← h]
   exact (singletonPacking 0).upperDensity_le_euclideanPackingDensity
+
+section OscillatingPacking
+
+-- Fill the positive intervals ((2n+1)!, (2n+2)!) up to their integer endpoints.
+-- At the end of a filled block the covered fraction tends to 1/2; just before
+-- the next block it tends to 0. Negative coordinates are never occupied.
+private def blockStart (n : ℕ) : ℕ := (2 * n + 1).factorial
+private def blockEnd (n : ℕ) : ℕ := (2 * n + 2).factorial
+
+private def blockCenter (k : ℕ) : E 1 := axis ((k : ℝ) + 1 / 2)
+
+private def oscillatingPacking : EuclideanPacking 1 where
+  centers := {x | ∃ n k : ℕ, blockStart n ≤ k ∧ k < blockEnd n ∧ x = blockCenter k}
+  separation := 1
+  separation_pos := one_pos
+  separated := by
+    rintro x ⟨_, k, _, _, rfl⟩ y ⟨_, j, _, _, rfl⟩ hne
+    have hkj : k ≠ j := fun h ↦ hne (congrArg blockCenter h)
+    rw [blockCenter, blockCenter, dist_axis, add_sub_add_right_eq_sub, le_abs]
+    rcases lt_or_gt_of_ne hkj with h | h
+    · right
+      have hh : (k : ℝ) + 1 ≤ j := by exact_mod_cast h
+      linarith
+    · left
+      have hh : (j : ℝ) + 1 ≤ k := by exact_mod_cast h
+      linarith
+
+private def coord (x : E 1) : ℝ := x.ofLp 0
+
+private lemma axis_coord (x : E 1) : axis (coord x) = x := by
+  apply PiLp.ext
+  intro i
+  have hi : i = 0 := Subsingleton.elim _ _
+  subst i
+  simp [axis, coord]
+
+private lemma axis_zero : axis 0 = 0 := by simp [axis]
+
+private lemma dist_axis_coord (x : E 1) (t : ℝ) : dist x (axis t) = |coord x - t| := by
+  conv_lhs => rw [← axis_coord x]
+  exact dist_axis _ _
+
+private lemma mem_oscillatingPacking {x : E 1} :
+    x ∈ oscillatingPacking.occupiedRegion ↔
+      ∃ n k : ℕ, blockStart n ≤ k ∧ k < blockEnd n ∧ (k : ℝ) < coord x ∧ coord x < (k : ℝ) + 1 := by
+  rw [oscillatingPacking.mem_occupiedRegion_iff]
+  change (∃ c, (∃ n k : ℕ, blockStart n ≤ k ∧ k < blockEnd n ∧ c = blockCenter k) ∧
+    dist x c < (1 : ℝ) / 2) ↔ _
+  constructor
+  · rintro ⟨_, ⟨n, k, ha, hb, rfl⟩, hx⟩
+    rw [blockCenter, dist_axis_coord, abs_lt] at hx
+    exact ⟨n, k, ha, hb, by linarith [hx.1], by linarith [hx.2]⟩
+  · rintro ⟨n, k, ha, hb, h₁, h₂⟩
+    refine ⟨blockCenter k, ⟨n, k, ha, hb, rfl⟩, ?_⟩
+    rw [blockCenter, dist_axis_coord, abs_lt]
+    exact ⟨by linarith, by linarith⟩
+
+private def lineInterval (a b : ℝ) : Set (E 1) := {x | coord x ∈ Ioo a b}
+
+private lemma lineInterval_eq_ball (a b : ℝ) :
+    lineInterval a b = ball (axis ((a + b) / 2)) ((b - a) / 2) := by
+  ext x
+  change (a < coord x ∧ coord x < b) ↔ _
+  rw [mem_ball, dist_axis_coord, abs_lt]
+  constructor <;> rintro ⟨h₁, h₂⟩ <;> exact ⟨by linarith, by linarith⟩
+
+private lemma volume_line_ball (x : E 1) {r : ℝ} (hr : 0 ≤ r) :
+    volume (ball x r) = ENNReal.ofReal (2 * r) := by
+  have h := InnerProductSpace.volume_ball_of_dim_odd (k := 0)
+    (by simp : Module.finrank ℝ (E 1) = 2 * 0 + 1) x r
+  norm_num [finrank_euclideanSpace_fin] at h
+  rw [h, mul_comm (2 : ℝ) r, ENNReal.ofReal_mul hr, ENNReal.ofReal_ofNat]
+
+private lemma volume_lineInterval {a b : ℝ} (hab : a ≤ b) :
+    volume (lineInterval a b) = ENNReal.ofReal (b - a) := by
+  rw [lineInterval_eq_ball, volume_line_ball _ (by linarith)]
+  congr 1
+  ring
+
+private lemma osc_fraction_eq {R : ℝ} (hR : 0 < R) :
+    oscillatingPacking.densityAtRadius R = volume (oscillatingPacking.occupiedRegion ∩ ball 0 R) /
+      ENNReal.ofReal (2 * R) := by
+  have h := oscillatingPacking.densityAtRadius_mul_volume_ball hR
+  rw [volume_line_ball _ hR.le] at h
+  have hn : ENNReal.ofReal (2 * R) ≠ 0 := by positivity
+  apply (ENNReal.mul_left_inj hn ENNReal.ofReal_ne_top).mp
+  rw [h, ENNReal.div_mul_cancel hn ENNReal.ofReal_ne_top]
+
+private lemma half_bound {R : ℝ} (hR : 0 < R) : oscillatingPacking.densityAtRadius R ≤ 1 / 2 := by
+  have hsub : oscillatingPacking.occupiedRegion ∩ ball 0 R ⊆ lineInterval 0 R := by
+    rintro x ⟨hx, hxR⟩
+    obtain ⟨_, k, _, _, hk, _⟩ := mem_oscillatingPacking.mp hx
+    rw [mem_ball, ← axis_zero, dist_axis_coord, sub_zero, abs_lt] at hxR
+    exact ⟨(Nat.cast_nonneg k).trans_lt hk, hxR.2⟩
+  rw [osc_fraction_eq hR]
+  calc
+    _ ≤ volume (lineInterval 0 R) / ENNReal.ofReal (2 * R) :=
+      ENNReal.div_le_div_right (measure_mono hsub) _
+    _ = 1 / 2 := by
+      rw [volume_lineInterval hR.le, sub_zero, ← ENNReal.ofReal_div_of_pos (by positivity)]
+      rw [show R / (2 * R) = (1 : ℝ) / 2 by field_simp]
+      rw [ENNReal.ofReal_div_of_pos (by norm_num), ENNReal.ofReal_one, ENNReal.ofReal_ofNat]
+
+private lemma tendsto_factorial_radius (c : ℕ) :
+    Tendsto (fun n : ℕ ↦ ((2 * n + c).factorial : ℝ)) atTop atTop := by
+  refine tendsto_atTop_mono (fun n ↦ ?_) tendsto_natCast_atTop_atTop
+  exact_mod_cast (show n ≤ 2 * n + c by omega).trans (Nat.self_le_factorial _)
+
+private lemma start_lt_end (n : ℕ) : blockStart n < blockEnd n :=
+  (Nat.factorial_lt (by omega : 0 < 2 * n + 1)).mpr (by omega)
+
+private lemma end_eq (n : ℕ) : blockEnd n = (2 * n + 2) * blockStart n := by
+  simpa [blockStart, blockEnd] using Nat.factorial_succ (2 * n + 1)
+
+private lemma next_start_eq (n : ℕ) : blockStart (n + 1) = (2 * n + 3) * blockEnd n := by
+  have h : 2 * (n + 1) + 1 = 2 * n + 2 + 1 := by omega
+  rw [blockStart, h, Nat.factorial_succ, blockEnd]
+
+-- At the end of a filled block, only the integer endpoints of its unit intervals are missing.
+private lemma dense_bound (n : ℕ) :
+    ENNReal.ofReal ((1 - ((2 * (n : ℝ) + 2)⁻¹)) / 2) ≤
+      oscillatingPacking.densityAtRadius (blockEnd n : ℝ) := by
+  let D : Set (E 1) := range (fun k : ℕ ↦ axis (k : ℝ))
+  have hD : volume D = 0 := (countable_range _).measure_zero volume
+  have hab : (blockStart n : ℝ) < blockEnd n := by exact_mod_cast start_lt_end n
+  have hB : (0 : ℝ) < blockEnd n := by exact_mod_cast Nat.factorial_pos (2 * n + 2)
+  have hsub : lineInterval (blockStart n : ℝ) (blockEnd n) \ D ⊆
+      oscillatingPacking.occupiedRegion ∩ ball 0 (blockEnd n) := by
+    rintro x ⟨⟨ha, hb⟩, hnot⟩
+    have hnonneg : 0 ≤ coord x := (Nat.cast_nonneg _).trans ha.le
+    let k := ⌊coord x⌋₊
+    have hk : (k : ℝ) < coord x := by
+      refine (Nat.floor_le hnonneg).lt_of_ne fun he ↦ hnot ?_
+      exact ⟨k, (congrArg axis he).trans (axis_coord x)⟩
+    refine ⟨mem_oscillatingPacking.mpr
+      ⟨n, k, Nat.le_floor ha.le, (Nat.floor_lt hnonneg).mpr hb, hk, Nat.lt_floor_add_one _⟩, ?_⟩
+    rw [mem_ball, ← axis_zero, dist_axis_coord, sub_zero, abs_of_nonneg hnonneg]
+    exact hb
+  have ha : (0 : ℝ) < blockStart n := by exact_mod_cast Nat.factorial_pos (2 * n + 1)
+  have he : (blockEnd n : ℝ) = (2 * (n : ℝ) + 2) * (blockStart n : ℝ) := by
+    exact_mod_cast end_eq n
+  have hformula : ((1 - (2 * (n : ℝ) + 2)⁻¹) / 2) =
+      ((blockEnd n : ℝ) - blockStart n) / (2 * blockEnd n) := by
+    rw [he]
+    field_simp
+  rw [hformula, ENNReal.ofReal_div_of_pos (by positivity), osc_fraction_eq hB]
+  apply ENNReal.div_le_div_right
+  rw [← volume_lineInterval hab.le, ← measure_sdiff_null hD]
+  exact measure_mono hsub
+
+-- At the next block's start, all centers that can contribute lie in earlier blocks.
+private lemma sparse_bound (n : ℕ) :
+    oscillatingPacking.densityAtRadius (blockStart (n + 1) : ℝ) ≤
+      ENNReal.ofReal ((2 * (2 * (n : ℝ) + 3))⁻¹) := by
+  have hA : (0 : ℝ) < blockStart (n + 1) := by exact_mod_cast Nat.factorial_pos _
+  have hB : (0 : ℝ) < blockEnd n := by exact_mod_cast Nat.factorial_pos _
+  have hsub : oscillatingPacking.occupiedRegion ∩ ball 0 (blockStart (n + 1)) ⊆
+      lineInterval 0 (blockEnd n) := by
+    rintro x ⟨hx, hxR⟩
+    obtain ⟨m, k, ha, hb, hxk, hkx⟩ := mem_oscillatingPacking.mp hx
+    have hx0 : 0 < coord x := (Nat.cast_nonneg _).trans_lt hxk
+    rw [mem_ball, ← axis_zero, dist_axis_coord, sub_zero, abs_of_pos hx0] at hxR
+    have hmn : m ≤ n := by
+      by_contra! h
+      have hmk : blockStart (n + 1) ≤ k :=
+        (Nat.factorial_le (by omega : 2 * (n + 1) + 1 ≤ 2 * m + 1)).trans ha
+      have hmk' : (blockStart (n + 1) : ℝ) ≤ k := by exact_mod_cast hmk
+      linarith
+    have hkb : (k : ℝ) + 1 ≤ blockEnd n := by
+      exact_mod_cast (Nat.succ_le_of_lt hb).trans
+        (Nat.factorial_le (by omega : 2 * m + 2 ≤ 2 * n + 2))
+    exact ⟨hx0, hkx.trans_le hkb⟩
+  have he : (blockStart (n + 1) : ℝ) = (2 * (n : ℝ) + 3) * (blockEnd n : ℝ) := by
+    exact_mod_cast next_start_eq n
+  have hformula : (2 * (2 * (n : ℝ) + 3))⁻¹ = (blockEnd n : ℝ) / (2 * blockStart (n + 1)) := by
+    rw [he]
+    field_simp
+  rw [hformula, ENNReal.ofReal_div_of_pos (by positivity), osc_fraction_eq hA]
+  apply ENNReal.div_le_div_right
+  rw [← sub_zero (blockEnd n : ℝ), ← volume_lineInterval hB.le]
+  exact measure_mono hsub
+
+private lemma tendsto_linear_inverse (a b : ℝ) (ha : 0 < a) :
+    Tendsto (fun n : ℕ ↦ (a * (n : ℝ) + b)⁻¹) atTop (𝓝 0) :=
+  tendsto_inv_atTop_zero.comp (tendsto_atTop_add_const_right atTop b
+    (tendsto_natCast_atTop_atTop.const_mul_atTop ha))
+
+private lemma oscillatingPacking_limits : oscillatingPacking.upperDensity = 1 / 2 ∧
+    liminf oscillatingPacking.densityAtRadius atTop = 0 := by
+  constructor
+  · apply le_antisymm
+    · exact oscillatingPacking.upperDensity_le_of_eventually_le
+        ((eventually_gt_atTop 0).mono fun _ h ↦ half_bound h)
+    · apply le_of_forall_lt
+      intro c hc
+      have hlim : Tendsto (fun n : ℕ ↦ ENNReal.ofReal ((1 - (2 * (n : ℝ) + 2)⁻¹) / 2))
+          atTop (𝓝 (1 / 2)) := by
+        convert ENNReal.tendsto_ofReal ((tendsto_const_nhds.sub
+          (tendsto_linear_inverse 2 2 (by norm_num))).div_const 2) using 1
+        norm_num [ENNReal.ofReal_div_of_pos]
+      obtain ⟨a, hca, ha⟩ := exists_between hc
+      have hfreq : ∃ᶠ R in atTop, a ≤ oscillatingPacking.densityAtRadius R := by
+        refine frequently_atTop.mpr fun R ↦ ?_
+        obtain ⟨n, hRad, hsmall⟩ := ((tendsto_factorial_radius 2).eventually_ge_atTop R |>.and
+          (hlim.eventually (lt_mem_nhds ha))).exists
+        exact ⟨blockEnd n, hRad, hsmall.le.trans (dense_bound n)⟩
+      exact hca.trans_le (oscillatingPacking.le_upperDensity_of_frequently_le hfreq)
+  · apply le_antisymm _ bot_le
+    change liminf oscillatingPacking.densityAtRadius atTop ≤ (0 : ℝ≥0∞)
+    by_contra! h
+    have hlim : Tendsto (fun n : ℕ ↦ ENNReal.ofReal ((2 * (2 * (n : ℝ) + 3))⁻¹))
+        atTop (𝓝 0) := by
+      have h' := ENNReal.tendsto_ofReal (tendsto_linear_inverse 4 6 (by norm_num))
+      simp only [ENNReal.ofReal_zero] at h'
+      convert h' using 4
+      ring
+    obtain ⟨a, h0a, ha⟩ := exists_between h
+    have hfreq : ∃ᶠ R in atTop, oscillatingPacking.densityAtRadius R ≤ a := by
+      refine frequently_atTop.mpr fun R ↦ ?_
+      obtain ⟨n, hRad, hsmall⟩ := ((tendsto_factorial_radius 1).eventually_ge_atTop R |>.and
+        (hlim.eventually (gt_mem_nhds h0a))).exists
+      have hNext : (blockStart n : ℝ) ≤ blockStart (n + 1) := by
+        exact_mod_cast Nat.factorial_le (show 2 * n + 1 ≤ 2 * (n + 1) + 1 by omega)
+      exact ⟨blockStart (n + 1), hRad.trans hNext, (sparse_bound n).trans hsmall.le⟩
+    exact ha.not_ge (liminf_le_of_frequently_le' hfreq)
+
+example : oscillatingPacking.upperDensity ≠ liminf oscillatingPacking.densityAtRadius atTop := by
+  rw [oscillatingPacking_limits.1, oscillatingPacking_limits.2]
+  norm_num
+
+end OscillatingPacking
