@@ -2,6 +2,7 @@
 
 Dirichlet and unitary convolution, completely multiplicative and additive functions, Wintner and Euler-product mean values, additive uniqueness sets, Mertens bounds.
 
+- [Additive functions with bounded differences](additive-functions-with-bounded-differences/README.md)
 - [Additive uniqueness of multiplicative functions](additive-uniqueness-of-multiplicative-functions/README.md)
 - [Completely additive height functions](completely-additive-height-functions/README.md)
 - [Completely multiplicative functions](completely-multiplicative-functions/README.md)
@@ -23,3 +24,5 @@ Dirichlet and unitary convolution, completely multiplicative and additive functi
 - [Prime powers fixed by a uniform power sum of their prime factors](prime-power-factorization-sum-eq-iff.md)
 - [Von Mangoldt function](von-mangoldt-function.md)
 - [The von Mangoldt function summed over the divisors of a positive integer n gives log n](von-mangoldt-divisor-sum.md)
+- [Ordinary two-point correlations](ordinary-two-point-correlations/README.md)
+- [Arithmetic function on the positive integers](arithmetic-function.md)
