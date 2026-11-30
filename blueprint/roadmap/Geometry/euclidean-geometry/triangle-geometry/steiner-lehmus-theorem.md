@@ -12,7 +12,7 @@ The converse, that the two bisectors of an isosceles triangle with $|AB| = |AC|$
 
 ## Proof sketch
 
-The source only notes that the bisector lengths have simple algebraic expressions in the side lengths whose difference factors with one positive factor. The standard expressions come from the angle bisector theorem and Stewart's theorem (Mathlib, listed in the [triangle geometry reading guide](reading-guide.md)): $|BB'|^2 = ac \left(1 - b^2/(a + c)^2\right)$ and $|CC'|^2 = ab \left(1 - c^2/(a + b)^2\right)$, and $|CC'|^2 - |BB'|^2$ is $b - c$ times a positive quantity.
+Oláh-Gál and Sándor survey trigonometric proofs, and Kedlaya poses the proof by Stewart's formula as an exercise (§7.9, Problem 2); the Wikipedia article only notes that the bisector lengths have simple algebraic expressions in the side lengths whose difference factors with one positive factor. The standard expressions come from the angle bisector theorem and Stewart's theorem (Mathlib, listed in the [triangle geometry reading guide](reading-guide.md)): $|BB'|^2 = ac \left(1 - b^2/(a + c)^2\right)$ and $|CC'|^2 = ab \left(1 - c^2/(a + b)^2\right)$, and $|CC'|^2 - |BB'|^2$ is $b - c$ times a positive quantity.
 
 ## Depends on
 
@@ -24,4 +24,6 @@ None among the graph's pages: the statement uses only internal angle bisectors a
 
 ## Sources
 
+- Róbert Oláh-Gál and József Sándor, On trigonometric proofs of the Steiner–Lehmus theorem, *Forum Geometricorum* 9 (2009), 155–160, §1 and §2, https://web.archive.org/web/20221225180832/https://forumgeom.fau.edu/FG2009volume9/FG200914.pdf.
+- Kiran S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, §7.9, Problem 2, p. 64, https://kskedlaya.org/geometryunbound/gu-060118.pdf.
 - Wikipedia, *Steiner–Lehmus theorem*, revision 1383976954, https://en.wikipedia.org/w/index.php?title=Steiner%E2%80%93Lehmus_theorem&oldid=1383976954.

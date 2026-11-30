@@ -24,4 +24,5 @@ None among the graph's pages: the statement uses only distances to lines, median
 
 ## Sources
 
+- Roger A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, Boston, 1929, §349, pp. 216–217, https://archive.org/details/bwb_P9-AFM-481.
 - Wikipedia, *Lemoine point*, revision 1300801495, section on construction, https://en.wikipedia.org/w/index.php?title=Lemoine_point&oldid=1300801495.

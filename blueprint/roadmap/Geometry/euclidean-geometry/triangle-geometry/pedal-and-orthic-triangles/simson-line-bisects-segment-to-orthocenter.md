@@ -18,4 +18,6 @@ None among the graph's pages: the statement uses only the circumcircle, the orth
 
 ## Sources
 
+- Roger A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, Boston, 1929, §327, p. 207, https://archive.org/details/bwb_P9-AFM-481.
+- Paul Yiu, *Introduction to the Geometry of the Triangle*, lecture notes, Florida Atlantic University, version 13.0411, April 2013, §5.3, Exercise 2, p. 67, https://web.archive.org/web/20230418101349/http://math.fau.edu/Yiu/YIUIntroductionToTriangleGeometry130411.pdf.
 - Wikipedia, *Simson line*, revision 1371079326, section on properties, https://en.wikipedia.org/w/index.php?title=Simson_line&oldid=1371079326.

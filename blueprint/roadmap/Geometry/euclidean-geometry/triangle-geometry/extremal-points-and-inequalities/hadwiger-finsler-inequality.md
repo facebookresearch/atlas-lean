@@ -10,7 +10,7 @@ Equivalently, $2(ab + bc + ca) - (a^2 + b^2 + c^2) \ge 4 \sqrt{3} \, \Delta$.
 
 ## Proof sketch
 
-The source's proof writes $a^2 = (b - c)^2 + 4\Delta \tan(\alpha/2)$, with $\alpha$ the angle at $A$, from the law of cosines and the area formula $\Delta = \tfrac12 bc \sin \alpha$, Mathlib results listed in the [triangle geometry reading guide](../reading-guide.md), sums over the three sides, and bounds $\tan(\alpha/2) + \tan(\beta/2) + \tan(\gamma/2) \ge \sqrt{3}$ by convexity of $\tan$ on $[0, \pi/2)$ and the angle sum.
+The Wikipedia article's proof writes $a^2 = (b - c)^2 + 4\Delta \tan(\alpha/2)$, with $\alpha$ the angle at $A$, from the law of cosines and the area formula $\Delta = \tfrac12 bc \sin \alpha$, Mathlib results listed in the [triangle geometry reading guide](../reading-guide.md), sums over the three sides, and bounds $\tan(\alpha/2) + \tan(\beta/2) + \tan(\gamma/2) \ge \sqrt{3}$ by convexity of $\tan$ on $[0, \pi/2)$ and the angle sum.
 
 ## Depends on
 
@@ -22,4 +22,5 @@ None among the graph's pages; the proof sketch above names the classical facts a
 
 ## Sources
 
+- D. Ş. Marinescu, M. Monea, M. Opincariu and M. Stroe, Note on Hadwiger–Finsler's inequalities, *Journal of Mathematical Inequalities* 6 (2012), no. 1, 57–64, inequality (1) and §3, https://files.ele-math.com/articles/jmi-06-05.pdf.
 - Wikipedia, *Hadwiger–Finsler inequality*, revision 1373522519, https://en.wikipedia.org/w/index.php?title=Hadwiger%E2%80%93Finsler_inequality&oldid=1373522519.

@@ -8,7 +8,7 @@ $$
 
 and the isogonal conjugate of $P^*$ is $P$.
 
-The source defines the isogonal conjugate of every point off the side lines; for a point of the circumcircle the three reflected lines are parallel (its conjugate is a point at infinity), which is why the statement keeps to interior points. The incenter is its own isogonal conjugate.
+Johnson defines the isogonal conjugate of every point off the side lines and shows that for a point of the circumcircle the three reflected lines are parallel (§§233–234) (its conjugate is a point at infinity), which is why the statement keeps to interior points. The incenter is its own isogonal conjugate.
 
 ## Proof sketch
 
@@ -24,4 +24,7 @@ None among the graph's pages: the statement uses only the triangle, its interior
 
 ## Sources
 
+- Kiran S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, §7.5, Fact 7.5.1, p. 61, https://kskedlaya.org/geometryunbound/gu-060118.pdf.
+- Roger A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, Boston, 1929, §§231–234, pp. 153–155, https://archive.org/details/bwb_P9-AFM-481.
+- Paul Yiu, *Introduction to the Geometry of the Triangle*, lecture notes, Florida Atlantic University, version 13.0411, April 2013, §5.1, pp. 61–62, https://web.archive.org/web/20230418101349/http://math.fau.edu/Yiu/YIUIntroductionToTriangleGeometry130411.pdf.
 - Wikipedia, *Isogonal conjugate*, revision 1358482870, https://en.wikipedia.org/w/index.php?title=Isogonal_conjugate&oldid=1358482870.

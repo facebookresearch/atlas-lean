@@ -6,7 +6,7 @@ The three projections are never all equal, since no point lies on all three side
 
 ## Proof sketch
 
-The source's proof is an angle chase in the cyclic quadrilaterals formed by $P$, the vertices and the feet of the perpendiculars, which have right angles at the feet; the quadrilaterals are cyclic by Thales' theorem, and the inscribed angle theorem and its converse equate the angles; these are Mathlib results, the latter two in oriented form, listed in the [triangle geometry reading guide](../reading-guide.md).
+Kedlaya's proof is an angle chase in the cyclic quadrilaterals formed by $P$, the vertices and the feet of the perpendiculars, which have right angles at the feet; the quadrilaterals are cyclic by Thales' theorem, and the inscribed angle theorem and its converse equate the angles; these are Mathlib results, the latter two in oriented form, listed in the [triangle geometry reading guide](../reading-guide.md).
 
 ## Depends on
 
@@ -18,4 +18,6 @@ None among the graph's pages; the proof sketch above names the classical facts a
 
 ## Sources
 
+- Roger A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, Boston, 1929, §§192–193, pp. 137–138, https://archive.org/details/bwb_P9-AFM-481.
+- Kiran S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, Theorem 6.4.1, p. 52, https://kskedlaya.org/geometryunbound/gu-060118.pdf.
 - Wikipedia, *Simson line*, revision 1371079326, https://en.wikipedia.org/w/index.php?title=Simson_line&oldid=1371079326.
