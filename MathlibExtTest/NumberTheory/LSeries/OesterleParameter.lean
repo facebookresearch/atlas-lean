@@ -22,4 +22,14 @@ example : oesterleM 4 = 3 / 2 := by simp [oesterleM]
 
 example (d : ℕ) : oesterleU d 4 = (√d / 2) ^ (1 / (3 / 2 : ℝ)) := by simp [oesterleU, oesterleM]
 
+-- For `h = 5` the least `m ≥ 1` with `5 ≤ 2(m² + m)` is `2`.
+example : oesterleMNat 5 = 2 := by
+  refine (isLeast_oesterleMNat 5).unique ⟨⟨by norm_num, by norm_num⟩, fun m ⟨h1, h2⟩ ↦ ?_⟩
+  by_contra hm
+  obtain rfl : m = 1 := by omega
+  norm_num at h2
+
+-- The statement holds for `h = 0`, where item 4 is vacuous.
+example : 1 ≤ oesterleM 0 := (oesterleM_spec 0).1
+
 end OesterleParameterTest

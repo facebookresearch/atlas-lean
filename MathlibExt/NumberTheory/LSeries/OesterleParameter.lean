@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Oesterlé's parameter `U`
@@ -17,8 +16,9 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 Oesterlé chooses `U = (√d / 2)^{1/m}`, where `m` is the least integer `m ≥ 1` with
 `m² + m ≥ h/2`, except that `m = 3/2` when `h = 4`. This file defines `m` and `U`
 (`MetaMathlibExt.OesterleFundamentalIdentity.oesterleM`,
-`MetaMathlibExt.OesterleFundamentalIdentity.oesterleU`) and proves the properties used in his
-Lemme 1 (`MetaMathlibExt.OesterleFundamentalIdentity.oesterleM_spec`).
+`MetaMathlibExt.OesterleFundamentalIdentity.oesterleU`), shows that the integer `m` is the least
+admissible one (`MetaMathlibExt.OesterleFundamentalIdentity.isLeast_oesterleMNat`), and proves the
+properties used in his Lemme 1 (`MetaMathlibExt.OesterleFundamentalIdentity.oesterleM_spec`).
 -/
 
 @[expose] public section
@@ -30,21 +30,26 @@ namespace OesterleFundamentalIdentity
 private lemma exists_oesterleM (h : ℕ) : ∃ m : ℕ, 1 ≤ m ∧ h ≤ 2 * (m ^ 2 + m) :=
   ⟨h + 1, by omega, by nlinarith⟩
 
--- The least integer `m ≥ 1` with `m² + m ≥ h/2`, that is `h ≤ 2(m² + m)`.
+/-- The least integer `m ≥ 1` with `m² + m ≥ h/2`, that is `h ≤ 2(m² + m)`
+(`isLeast_oesterleMNat`). -/
 noncomputable def oesterleMNat (h : ℕ) : ℕ :=
   Nat.find (⟨h + 1, by omega, by nlinarith⟩ : ∃ m : ℕ, 1 ≤ m ∧ h ≤ 2 * (m ^ 2 + m))
 
--- Oesterlé's exponent `m`: `oesterleMNat h` if `h ≠ 4`, and `3/2` if `h = 4`.
+/-- Oesterlé's exponent `m`: the integer `oesterleMNat h` if `h ≠ 4`, and `3/2` if `h = 4`. -/
 noncomputable def oesterleM (h : ℕ) : ℝ := if h = 4 then 3 / 2 else oesterleMNat h
 
--- Oesterlé's parameter `U = (√d / 2)^{1/m}`.
+/-- Oesterlé's parameter `U = (√d / 2)^{1/m}`, with `m = oesterleM h`. -/
 noncomputable def oesterleU (d h : ℕ) : ℝ := (√d / 2) ^ (1 / oesterleM h)
+
+-- `oesterleMNat h` is the least `m ≥ 1` with `h ≤ 2(m² + m)`.
+theorem isLeast_oesterleMNat (h : ℕ) :
+    IsLeast {m : ℕ | 1 ≤ m ∧ h ≤ 2 * (m ^ 2 + m)} (oesterleMNat h) :=
+  ⟨Nat.find_spec (exists_oesterleM h), fun _ hm ↦ Nat.find_min' (exists_oesterleM h) hm⟩
 
 -- The defining property of `oesterleMNat`.
 private lemma oesterleMNat_spec (h : ℕ) :
-    1 ≤ oesterleMNat h ∧ h ≤ 2 * (oesterleMNat h ^ 2 + oesterleMNat h) := by
-  unfold oesterleMNat
-  exact Nat.find_spec (exists_oesterleM h)
+    1 ≤ oesterleMNat h ∧ h ≤ 2 * (oesterleMNat h ^ 2 + oesterleMNat h) :=
+  (isLeast_oesterleMNat h).1
 
 -- `2(m² + m) < 4^m` for `m ≥ 2`.
 private lemma two_mul_sq_lt_four_pow (m : ℕ) (hm : 2 ≤ m) : 2 * (m ^ 2 + m) < 4 ^ m := by
@@ -59,13 +64,13 @@ private lemma two_mul_sq_lt_four_pow (m : ℕ) (hm : 2 ≤ m) : 2 * (m ^ 2 + m) 
         _ < 4 * 4 ^ n := Nat.mul_lt_mul_of_pos_left this (by norm_num)
         _ = 4 ^ (n + 1) := by rw [pow_succ, mul_comm]
 
-/-- **Oesterlé's parameter `U`.** For a natural number `h ≥ 1` let `m` be the least integer
+/-- **Oesterlé's parameter `U`.** For a natural number `h` let `m` be the least integer
 `m ≥ 1` with `m² + m ≥ h/2` if `h ≠ 4`, and `m = 3/2` if `h = 4` (`oesterleM h`), let
 `m' = ⌊m⌋`, and for a natural number `d` let `U = (√d / 2)^{1/m}` (`oesterleU d h`). Then
 1. `m ≥ 1`;
 2. `h < 2m'² + 2m' + 1`;
 3. if `d > 4`, then `U > 1` and `U^{m'} ≤ √d / 2`;
-4. every natural number `T ≥ 1` with `2^{T - 1} ≤ h` satisfies `T ≤ 2m`.
+4. every natural number `T` with `2^{T - 1} ≤ h` satisfies `T ≤ 2m`.
 
 Item 2 is the inequality contradicted in part 1 of Oesterlé's Lemme 1, item 3 bounds the
 products `p^ℓ p'^{ℓ'}` with `ℓ + ℓ' ≤ m'` there, and item 4 is used in part 3 with `T` the
@@ -75,11 +80,11 @@ number of prime divisors of `d` (recomputed: for `h = 4`, `T ≤ 3`; for `h ≠ 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, the choice of `U` and the proof of
 Lemme 1 (p. 318). -/
-theorem oesterleM_spec {h : ℕ} (hh : 1 ≤ h) :
+theorem oesterleM_spec (h : ℕ) :
     1 ≤ oesterleM h ∧
       h < 2 * ⌊oesterleM h⌋₊ ^ 2 + 2 * ⌊oesterleM h⌋₊ + 1 ∧
       (∀ d : ℕ, 4 < d → 1 < oesterleU d h ∧ oesterleU d h ^ ⌊oesterleM h⌋₊ ≤ √d / 2) ∧
-      ∀ T : ℕ, 1 ≤ T → 2 ^ (T - 1) ≤ h → (T : ℝ) ≤ 2 * oesterleM h := by
+      ∀ T : ℕ, 2 ^ (T - 1) ≤ h → (T : ℝ) ≤ 2 * oesterleM h := by
   obtain ⟨hm1, hmh⟩ := oesterleMNat_spec h
   have hfloor : ⌊oesterleM h⌋₊ = if h = 4 then 1 else oesterleMNat h := by
     unfold oesterleM
@@ -112,7 +117,7 @@ theorem oesterleM_spec {h : ℕ} (hh : 1 ≤ h) :
       _ = √d / 2 := by
           unfold oesterleU
           rw [← Real.rpow_mul (by positivity), one_div, inv_mul_cancel₀ hM0.ne', Real.rpow_one]
-  · intro T hT hTh
+  · intro T hTh
     unfold oesterleM
     split_ifs with h4
     · -- `2^{T-1} ≤ 4` gives `T ≤ 3`
