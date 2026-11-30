@@ -73,7 +73,7 @@ Exercises:
 
 - **Lifting properties** (graduate). i has the left lifting property against p when every commutative square from i to p has a diagonal filler.
   Mathlib: [`CategoryTheory.HasLiftingProperty`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/LiftingProperties/Basic.lean#L44 "CategoryTheory.HasLiftingProperty"), [`CategoryTheory.MorphismProperty.llp`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/MorphismProperty/LiftingProperty.lean#L34 "CategoryTheory.MorphismProperty.llp"), [`CategoryTheory.MorphismProperty.rlp`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/MorphismProperty/LiftingProperty.lean#L39 "CategoryTheory.MorphismProperty.rlp").
-- **Weak factorization systems and the small object argument (elective introduction)** (graduate). A weak factorization system (L,R) has L = llp(R), R = rlp(L) and factorizations; the small object argument produces one from a set of maps with small domains.
+- **Weak factorization systems and the small object argument (elective introduction)** (graduate). A weak factorization system (L,R) has L = llp(R), R = rlp(L) and factorizations. In a cocomplete, locally small category, a set of maps whose domains are small relative to the corresponding cell complexes generates a weak factorization system by the small object argument.
   Mathlib: [`CategoryTheory.MorphismProperty.IsWeakFactorizationSystem`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/MorphismProperty/WeakFactorizationSystem.lean#L34 "CategoryTheory.MorphismProperty.IsWeakFactorizationSystem"), [`CategoryTheory.MorphismProperty.HasSmallObjectArgument`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/SmallObject/Basic.lean#L87 "CategoryTheory.MorphismProperty.HasSmallObjectArgument").
 
 Exercises:
@@ -101,6 +101,6 @@ Out of scope here, and covered elsewhere:
 
 ## Sources
 
-- Emily Riehl, *Category Theory in Context*, Dover Publications, 2016 (author PDF: https://emilyriehl.github.io/files/context.pdf).
+- Emily Riehl, [*Category Theory in Context*](https://github.com/emilyriehl/emilyriehl.github.io/blob/accf376e84029fa27086a56b12da7b31642d3ff3/files/context.pdf), second-edition author manuscript, November 19, 2026 snapshot. Numbered references in this guide use that edition.
 - Tom Leinster, *Basic Category Theory*, Cambridge Studies in Advanced Mathematics 143, Cambridge University Press, 2014 (arXiv:1612.09375).
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842: https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842.

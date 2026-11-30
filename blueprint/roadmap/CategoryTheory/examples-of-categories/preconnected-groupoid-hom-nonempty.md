@@ -1,6 +1,6 @@
 # In a preconnected groupoid any two objects are joined by a morphism
 
-Let $\mathsf{G}$ be a groupoid that is preconnected: every functor from $\mathsf{G}$ to a discrete category is isomorphic to a constant functor (the empty groupoid included). Then for any objects $x$ and $y$ of $\mathsf{G}$ there is a morphism $x \to y$.
+Let $\mathsf{G}$ be a preconnected groupoid: for every functor $F$ from $\mathsf{G}$ to a discrete category and every object $j$ of $\mathsf{G}$, $F$ is naturally isomorphic to the constant functor at $F(j)$. This condition is vacuous when $\mathsf{G}$ is empty. Then for any objects $x$ and $y$ of $\mathsf{G}$ there is a morphism $x \to y$.
 
 ## Sources
 

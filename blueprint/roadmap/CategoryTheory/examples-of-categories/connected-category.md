@@ -4,5 +4,5 @@ A category $\mathsf{J}$ is connected when it is nonempty and any two of its obje
 
 ## Sources
 
-- Emily Riehl, *Category Theory in Context*, Dover Publications, 2016, §3.4 (the definition of a connected category following Definition 3.4.7).
+- Emily Riehl, [*Category Theory in Context*](https://github.com/emilyriehl/emilyriehl.github.io/blob/accf376e84029fa27086a56b12da7b31642d3ff3/files/context.pdf), second-edition author manuscript, November 19, 2026 snapshot, §3.4 (the definition of a connected category following Definition 3.4.7).
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for the functor-to-discrete formulation: [`CategoryTheory.IsConnected`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/IsConnected.lean#L76 "CategoryTheory.IsConnected"), extending [`CategoryTheory.IsPreconnected`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/IsConnected.lean#L61 "CategoryTheory.IsPreconnected").
