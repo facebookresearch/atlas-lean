@@ -23,6 +23,12 @@ Then both letter frequencies of its image are obtained by applying the incidence
 normalizing by the mean image length. Non-erasure ensures that this denominator is positive,
 even when one of the source frequencies is zero.
 
+## Why non-erasure matters
+
+The paper allows erasing substitutions, but then the formula fails: for $\mu(a)$ empty,
+$\mu(b) = ab$ and $w$ with $b$ exactly at the perfect squares, the frequency of $a$ in $w$ is $1$
+and $\mu(w) = (ab)^\omega$ has frequency of $a$ equal to $1/2$, while $L = 0$.
+
 ## References
 
 * Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in Binary
@@ -80,10 +86,6 @@ Then
 
 $$\frac{\#_a(v, m)}{m} \to \frac{|\mu(a)|_a\,f + |\mu(b)|_a\,(1 - f)}{L}, \qquad
 \frac{\#_b(v, m)}{m} \to \frac{|\mu(a)|_b\,f + |\mu(b)|_b\,(1 - f)}{L}.$$
-
-The paper allows erasing substitutions, but then the formula fails: for $\mu(a)$ empty,
-$\mu(b) = ab$ and $w$ with $b$ exactly at the perfect squares, the frequency of $a$ in $w$ is $1$
-and $\mu(w) = (ab)^\omega$ has frequency of $a$ equal to $1/2$, while $L = 0$.
 
 Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
 Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 35
