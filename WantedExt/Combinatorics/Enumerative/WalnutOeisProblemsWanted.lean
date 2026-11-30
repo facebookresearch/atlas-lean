@@ -142,6 +142,7 @@ public theorem_wanted upperWythoffUnsumWord_prefix_next {j : ℕ} {V : List ℕ}
       ((upperWythoffUnsumWord (j + 1)).sum = (upperWythoffUnsumWord j).sum →
         upperWythoffUnsumWord (j + 1) = upperWythoffUnsumWord j)
 
+
 /-- **Recursion for the words $W_i$ of the unsum gap sequence.** For each $i$ let $V_i$ be the
 word $W_i$ with its first and last digit removed, write $|W|$ for the length of a word $W$, and
 denote concatenation of words by juxtaposition. For every $i \ge 2$: if $i$ is odd, then
