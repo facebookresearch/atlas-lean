@@ -13,9 +13,10 @@ public import MathlibExt.NumberTheory.LSeries.OesterleFundamentalIdentity
 /-!
 # Oesterlé's (3.5.2): the partial Euler product at `s = 1`
 
-Under Oesterlé's condition (C2), and a description of the Euler factors at the primes `p < U`
-(`MetaMathlibExt.OesterleFundamentalIdentity.LocalShapeBelow`: polynomial factors at the primes of
-a set `P`, trivial factors elsewhere, except possibly one prime `p₀ ≥ V`), the partial Euler product
+Under Oesterlé's condition (C2), let `V > 1` and `P` be a finite set of primes below `U`, with
+`α'_p = β'_p = 0` for every `p ∈ P`, and suppose that among the primes below `U` outside `P`, all
+Euler factors are identically one except possibly at a single prime, which must be at least `V`
+(`MetaMathlibExt.OesterleFundamentalIdentity.LocalShapeBelow`). Then the partial Euler product
 satisfies `|G(U, 1)| ≥ ((1 - V^{-1/2}) / (1 + V^{-1/2}))² ∏_{p ∈ P} |G_p(1)|`
 (`MetaMathlibExt.OesterleFundamentalIdentity.norm_partialEuler_one_ge`).
 -/
@@ -88,10 +89,10 @@ private lemma norm_eulerFactor_one_ge
 
 /-- **Oesterlé's (3.5.2).** Let `α_p, β_p, α'_p, β'_p` satisfy Oesterlé's condition (C2),
 `|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p`, let `G_p` be the Euler factors and
-`G(U, s) = ∏_{p<U} G_p(s)` the partial Euler product, let `V > 1` and let `P` be a finite set of
-primes such that the Euler factors at the primes `p < U` have Oesterlé's shape
-(`LocalShapeBelow`: polynomial at `p ∈ P`, identically `1` at the other primes `p < V`, and at most
-one other prime `p₀ ≥ V`). Then
+`G(U, s) = ∏_{p<U} G_p(s)` the partial Euler product. Let `V > 1` and `P` be a finite set of
+primes below `U`, with `α'_p = β'_p = 0` for every `p ∈ P`. Among the primes below `U` outside
+`P`, all factors are identically one except possibly at a single prime, which must be at least `V`
+(`LocalShapeBelow`). Then
 `|G(U, 1)| ≥ α₂ ∏_{p ∈ P} |G_p(1)|` with `α₂ = ((1 - V^{-1/2}) / (1 + V^{-1/2}))²`.
 
 In Oesterlé's application `P` is the set of primes `p < U` dividing `d` (all of them lie in his
