@@ -44,6 +44,7 @@ real Banach space. Using the maximal integral curves `maximalMIntegralCurve v p`
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer, 2013: Theorem 9.12 (openness
   of the flow domain and continuity of the flow), Theorem 9.16, Corollary 9.17 and Lemma 9.19.
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
