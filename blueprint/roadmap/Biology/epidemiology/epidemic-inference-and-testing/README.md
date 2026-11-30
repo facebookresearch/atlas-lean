@@ -11,6 +11,7 @@ Estimation from epidemiological and diagnostic data: contact matrices stratified
 - [Comparative age-period-cohort analysis](comparative-age-period-cohort-analysis/README.md)
 - [Monotone-risk biomarker tests](monotone-risk-biomarker-tests/README.md)
 - [Partial identification of infection rates](partial-identification-of-infection-rates/README.md)
+- [Inference from surveillance data](inference-from-surveillance-data/README.md)
 - [End-of-epidemic declaration](end-of-epidemic-declaration/README.md)
 - [Ensemble Kalman filtering of epidemic models](ensemble-kalman-filtering-of-epidemic-models/README.md)
 - [Epidemic growth under parameter uncertainty](epidemic-growth-under-parameter-uncertainty/README.md)
