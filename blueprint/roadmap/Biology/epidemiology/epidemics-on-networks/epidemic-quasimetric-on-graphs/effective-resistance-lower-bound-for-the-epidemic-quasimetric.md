@@ -3,9 +3,7 @@
 Let $G = (V,E)$ be a finite connected graph with graph distance $d_G$. For $x \in V$ and $r \ge 0$ let $\Omega(x,r)$ be the subgraph induced by the ball $\{v : d_G(x,v) \le r\}$ and $|\Omega(x,r)|$ its number of edges. The **epidemic quasimetric** is
 
 $$
-
 \varepsilon(x,y) = |\Omega(x,d_G(x,y))| + |\Omega(y,d_G(x,y))|,
-
 $$
 
 the number of contacts exposed if an epidemic started at $x$ spreads until it reaches $y$, or vice versa. It is symmetric and positive for $x \ne y$, but the triangle inequality can fail by an arbitrarily large factor.
@@ -18,9 +16,7 @@ Give each edge unit resistance. The **effective resistance** $R_{\mathrm{eff}}(a
 2. For all $a \ne b$,
 
 $$
-
 d_G(a,b)^2\,\mathrm{Mod}(a,b) \le \varepsilon(a,b), \qquad\text{hence}\qquad \varepsilon(a,b) \ge \frac{d_G(a,b)^2}{R_{\mathrm{eff}}(a,b)} .
-
 $$
 
 The discrepancy $\delta(a,b) = R_{\mathrm{eff}}(a,b)\,\varepsilon(a,b)/d_G(a,b)^2 \ge 1$ stays between $2$ and $4$ on paths, grows linearly in the number of vertices on stars and complete graphs, and can grow quadratically for a complete graph with a pendant vertex (Examples 7.1 and 7.2).
