@@ -4,12 +4,14 @@
 
 **Gene Orthology Correction (GOC).** Find $G_P$ satisfying $P$ with $\mathrm{RF}(G,G_P)$ minimum.
 
-**Non-preservable clades.** For leaves $a,b$ put $r_{a,b} = \mathrm{lca}_G(a,b)$, $s_{a,b} = \mathrm{lca}_S(s(a),s(b))$, and let $h_{a,b}$ be the highest node on the path from $a$ to $r_{a,b}$ (excluding $r_{a,b}$) with $s(h_{a,b})$ a descendant of $s_{a,b}$. Let $H_{a,b}$ be the set of proper ancestors of $h_{a,b}$ that are proper descendants of $r_{a,b}$, and $H = \bigcup_{(a,b)\in P_f} H_{a,b}$.
+**Non-preservable clades.** For leaves $a,b$ put $r_{a,b} = \mathrm{lca}_G(a,b)$, $s_{a,b} = \mathrm{lca}_S(s(a),s(b))$, and let $h_{a,b}$ be the highest node on the path from $a$ to $r_{a,b}$ with $s(h_{a,b})$ a proper descendant of $s_{a,b}$ (it exists, since $s(a)$ is a leaf below $s_{a,b}$ when $s(a) \ne s(b)$, and it is never $r_{a,b}$). Let $H_{a,b}$ be the set of proper ancestors of $h_{a,b}$ that are proper descendants of $r_{a,b}$, and $H = \bigcup_{(a,b)\in P_f} H_{a,b}$.
+
+*Source note.* The source prints "define $h_{a,b}$ as the highest node (closest to the root) on the path from $a$ to $r_{a,b}$ such that $s(h_{a,b})$ is a descendant of $s_{a,b}$. Notice that $h_{a,b}$ can be $a$ itself, but not $r_{a,b}$." The page reads "descendant" as proper descendant, as the proof of the source's Lemma 2 does (a preservable node on the path from $g_1$ to $r_{g_1,g_2}$ maps into a child subtree of $s_{g_1,g_2}$). With a non-strict descendant, item 2 below fails: for $S = (A,B)$, $G = ((a,b'),b)$ with $a$ in $A$ and $b, b'$ in $B$, and $P = \{(a,b),(b,a)\}$, the root of $G$ is a duplication, so $(a,b)$ is false paralogous, yet $h_{a,b} = (a,b')$ and $h_{b,a} = b$ give $H = \emptyset$, while every tree satisfying $P$ must break the clade $\{a,b'\}$ (so $\mathrm{RF}(G,G_P) = 2 \ne 0$). With proper descendants, $h_{a,b} = a$ and $H = \{(a,b')\}$.
 
 **Theorem.**
 1. If $(a,b)$ is false paralogous and $G'$ makes $a,b$ orthologous, then no clade of a node in $H_{a,b}$ is a clade of $G'$; hence every tree satisfying $P$ misses at least $|H|$ clades of $G$.
 2. Every solution of GOC satisfies $\mathrm{RF}(G,G_P) = 2|H|$, and a solution preserving exactly the clades of $V(G)\setminus H$ is constructed in $O(|P|\cdot|V(G)|)$ time by recursively regrafting the subtrees rooted at the highest preservable nodes onto a copy of $S$, so that subtrees with unrelated species images are joined under speciation nodes.
-3. (Clade Orthology Correction.) Given a set $C$ of clades of $G$ that are required to be rooted at speciations, a corrected tree exists iff no clade $c \in C$ has $s(c)$ a leaf of $S$, and any two clades of $C$ are either leaf-disjoint or have different species images.
+3. (Clade Orthology Correction.) Given a set $C$ of clades of $G$, each rooted at a duplication node of $G$, that are required to be rooted at speciations, a corrected tree exists iff no clade $c \in C$ has $s(c)$ a leaf of $S$, and any two clades of $C$ are either leaf-disjoint or have different species images.
 
 ## Depends on
 

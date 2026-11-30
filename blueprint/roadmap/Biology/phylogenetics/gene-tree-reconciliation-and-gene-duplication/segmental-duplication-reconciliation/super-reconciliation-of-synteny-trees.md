@@ -8,7 +8,7 @@
 
 **Complexity.** Minimizing the number of segmental duplications is NP-hard and cannot be approximated within $n^{1-\epsilon}$ for any $0 < \epsilon < 1$ ($n$ the number of syntenies); minimizing the full Dup + fLoss + pLoss cost is NP-hard.
 
-**Dynamic program on a fixed supertree.** Let $D_T(X,Y)$ (respectively $D_P(X,Y)$) be the minimum number of segmental losses turning $X$ (respectively a substring of $X$) into its subsequence $Y$, and $d(v, X)$ the minimum cost below node $v$ of the LCA-reconciled supertree when $v$ carries synteny $X$. Then $d(v,X) = 0$ at the leaf carrying $X$ and $+\infty$ at other leaves; at a speciation
+**Dynamic program on a fixed supertree.** Let $D_T(X,Y)$ (respectively $D_P(X,Y)$) be the minimum number of segmental losses turning $X$ (respectively a substring of $X$) into its subsequence $Y$, and $d(v, X)$ the minimum number of segmental duplications and segmental losses induced by a synteny assignment on the subtree $\tilde T[v]$ of the fixed supertree with $X$ assigned at $v$, that is, one $\mathrm{Dup}$ per duplication node plus the losses charged by $D_T$ and $D_P$ on the edges of $\tilde T[v]$. It is not the full super-reconciliation cost below $v$: the full losses (fLoss) of the LCA reconciliation of the supertree are fixed once the supertree is fixed, are not counted in $d$, and are added separately. Then $d(v,X) = 0$ at the leaf carrying $X$ and $+\infty$ at other leaves; at a speciation
 
 $$d(v,X) = \min_{X_l \subseteq X}\big(D_T(X,X_l) + d(v_l,X_l)\big) + \min_{X_r \subseteq X}\big(D_T(X,X_r) + d(v_r,X_r)\big);$$
 
