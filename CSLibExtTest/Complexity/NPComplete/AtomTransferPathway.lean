@@ -1,0 +1,99 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import CSLibExt.Complexity.NPComplete.AtomTransferPathway
+
+/-! Tests for direction, group selection, coverage thresholds, and the strict group budget. -/
+
+open CSLibExt.Complexity.NPComplete.AtomTransferPathway
+open MetaMathlibExt.BitstringEncoding
+
+namespace AtomTransferPathwayTest
+
+private def groups : Bool → List (ℕ × ℕ)
+  | false => [(0, 1)]
+  | true => [(1, 2)]
+
+private theorem zeroReached (choice : Finset Bool) : Reaches groups choice {0} (0 : ℕ) :=
+  reaches_seed _ _ (by decide)
+
+private theorem oneReached : Reaches groups {false} {0} (1 : ℕ) :=
+  reaches_step (zeroReached _) (step_of_mem (i := false) (by decide) (by decide))
+
+-- A path can use edges from different selected groups, in their directed order.
+example : Reaches groups {false, true} {0} (2 : ℕ) := by
+  have h₁ : Reaches groups {false, true} {0} (1 : ℕ) :=
+    reaches_step (zeroReached _) (step_of_mem (i := false) (by decide) (by decide))
+  exact reaches_step h₁ (step_of_mem (i := true) (by decide) (by decide))
+
+private theorem twoNotReached : ¬ Reaches groups {false} {0} (2 : ℕ) := by
+  intro h
+  have inClosed := h.mem_of_closed (C := ({0, 1} : Set ℕ)) (by simp) (by
+    intro u v _ he
+    obtain ⟨i, hi, h⟩ := step_iff.mp he
+    have hi' : i = false := Finset.mem_singleton.mp hi
+    subst i
+    have h' : (u, v) = (0, 1) := by simpa [groups] using h
+    have hv : v = 1 := congrArg Prod.snd h'
+    rw [hv]
+    simp)
+  simp at inClosed
+
+-- Choosing only the first group reaches exactly one of the two targets.
+private theorem coveredFirst : covered groups {false} {0} {1, 2} = ({1} : Finset ℕ) := by
+  ext x
+  rw [mem_covered]
+  simp only [Finset.mem_insert, Finset.mem_singleton]
+  constructor
+  · rintro ⟨rfl | rfl, h⟩
+    · rfl
+    · exact (twoNotReached h).elim
+  · rintro rfl
+    exact ⟨Or.inl rfl, oneReached⟩
+
+example : CoversAtLeast groups {false} {0} ({1, 2} : Finset ℕ) 1 2 := by
+  rw [coversAtLeast_iff, coveredFirst]
+  decide
+
+example : ¬ CoversAtLeast groups {false} {0} ({1, 2} : Finset ℕ) 2 3 := by
+  rw [coversAtLeast_iff, coveredFirst]
+  decide
+
+-- The strict budget rejects selecting one group when the budget itself is one.
+private def graph : GraphInput := (2, [[(0, 1)]], [0], [1])
+
+example : completeMatchingDec (bitEncode (graph, 2)) = true := by
+  apply (completeMatchingDec_bitEncode_iff graph 2).mpr
+  refine ⟨by decide, by decide, (feasible_iff graph 2 1 1).mpr ?_⟩
+  let i : Fin graph.2.1.length := ⟨0, by decide⟩
+  refine ⟨{i}, by decide, (coversAtLeast_one_iff _ _ _ _).mpr ?_⟩
+  intro v hv
+  have hv' : v = 1 := by simpa [graph] using hv
+  subst v
+  exact reaches_step (reaches_seed _ _ (by decide : 0 ∈ graph.2.2.1.toFinset))
+    (step_of_mem (i := i) (by decide) (by decide))
+
+example : ¬ GroupsAreMatchings (3, [[(0, 1), (1, 2)]], [0], [2]) := by decide
+
+example : ¬ Feasible graph 1 1 1 := by
+  intro h
+  obtain ⟨choice, hcard, hcover⟩ := (feasible_iff graph 1 1 1).mp h
+  have empty : choice = ∅ := Finset.card_eq_zero.mp (by omega)
+  rw [empty] at hcover
+  have hreach := (coversAtLeast_one_iff _ _ _ _).mp hcover 1 (by decide)
+  exact (by decide : ¬ 1 ∈ graph.2.2.1.toFinset) ((reaches_empty_iff _ _ _).mp hreach)
+
+-- Encodings with a zero denominator are rejected independently of path feasibility.
+example : thresholdDec (bitEncode (graph, 2, 0, 0)) = false := by
+  apply Bool.eq_false_iff.mpr
+  intro h
+  exact (by decide : ¬ 0 < (0 : ℕ)) ((thresholdDec_bitEncode_iff graph 2 0 0).mp h).2.1
+
+end AtomTransferPathwayTest
