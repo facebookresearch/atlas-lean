@@ -9,3 +9,4 @@
 - [Composition of submersions](submersion-comp.md)
 - [Surjective differential into a finite-dimensional manifold gives a submersion](of-surjective-mfderiv.md)
 - [Surjective differential gives a submersion between finite-dimensional manifolds](submersion-at-of-surjective-mfderiv.md)
+- [Local products for smooth proper submersions](local-products-for-smooth-proper-submersions.md)
