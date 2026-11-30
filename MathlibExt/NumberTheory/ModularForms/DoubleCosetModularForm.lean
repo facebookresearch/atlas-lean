@@ -54,7 +54,8 @@ with $\mid_k$ Mathlib's weight-$k$ slash action. In particular it does not depen
 representatives.
 
 Source: J. S. Milne, *Modular Functions and Modular Forms*, course notes, version 1.31 (2017),
-Chapter I, §5, Lemma 5.30, p. 80, and p. 83 (cited, not read); the proof is the one of
+<https://www.jmilne.org/math/CourseNotes/MF.pdf>, Chapter I, §5, Lemma 5.30 and its proof, p. 80,
+and p. 83, the action (9) on modular forms; the proof is the one of
 `CuspForm.coe_doubleCosetMap_eq_sum`, through `ModularForm.sum_quotientFunc_translate_eq_sum`. -/
 theorem coe_doubleCosetMap_eq_sum (Γ : Subgroup (GL (Fin 2) ℝ)) [Γ.IsArithmetic]
     (α : GL (Fin 2) ℚ) (f : ModularForm Γ k) {t : Finset (GL (Fin 2) ℝ)}
