@@ -82,7 +82,8 @@ private lemma zeroEval_word0 (C : Type) [Ring C] [Algebra ℤ C] (a : C) :
       (word0 C a)) = a
   simp only [word0, TensorProduct.congr_tmul, LinearEquiv.refl_apply,
     TensorPower.zeroEquiv, PiTensorProduct.isEmptyEquiv_apply_tprod,
-    TensorProduct.rid_tmul, one_smul]
+    TensorProduct.rid_tmul]
+  exact one_zsmul a
 
 private lemma word1_zero_right (C : Type) [Ring C] [Algebra ℤ C] (a : C) :
     word1 C a 0 = 0 := by
