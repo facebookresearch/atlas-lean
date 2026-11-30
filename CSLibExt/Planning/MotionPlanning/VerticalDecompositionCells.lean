@@ -2630,8 +2630,8 @@ theorem mem_faceTrapList {W : Workspace} {T : VTrap} :
       mem_faceQuadruples.mpr ⟨he₁, he₂, h.2.1.1, h.2.1.2.1, h⟩
     exact ⟨⟨(e₁, e₂, a, b), hmem⟩, Finset.mem_attach _ _, rfl⟩
 
-/-- Two consecutive-free edge pairs at `x` that share a free height
-coincide. -/
+/-- Two consecutive-free edge pairs at a vertex-free abscissa `x` with a
+common height strictly between each pair coincide. -/
 theorem consecFreeAt_pair_unique {W : Workspace} {x y : ℝ}
     (hv : ∀ v ∈ W.allVertices, v 0 ≠ x)
     {e₁ e₂ e₁' e₂' : plane × plane}
