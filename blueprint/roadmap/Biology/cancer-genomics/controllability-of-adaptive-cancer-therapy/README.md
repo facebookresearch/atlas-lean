@@ -7,6 +7,7 @@ Control-theoretic limits of containing a tumour whose drug-resistance trait co-e
 ## Subtopics
 
 - [CAR-T and temozolomide therapy of malignant gliomas](car-t-and-temozolomide-therapy-of-malignant-gliomas/README.md)
+- [Evolution of drug resistance in tumours](evolution-of-drug-resistance/README.md)
 - [Hahnfeldt tumour–vasculature models](hahnfeldt-tumour-vasculature-models/README.md)
 - [Optimal therapy under drug-induced resistance](optimal-therapy-under-drug-induced-resistance/README.md)
 - [Spontaneous and drug-induced resistance](spontaneous-and-drug-induced-resistance/README.md)
