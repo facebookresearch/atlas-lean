@@ -18,10 +18,13 @@ public import Mathlib.Order.CompletePartialOrder
 
 Concrete pairs between the finite chains `Fin 2`, `Fin 3` and `Fin 4`, whose ω-complete orders
 come from their complete lattice structure: the pair between the two-point and three-point
-chains, with both laws and the values of its maps; the laws of its lifting to continuous
-self-maps on a constant map; composition through the four-point chain; strictness of the maps and
-of the lifted maps; a control, a section with a retraction whose composite is not below the
-identity, which is the embedding of no pair; and the signature of every public declaration.
+chains, with both laws and the values of its maps; the laws of its lifting to ω-Scott-continuous
+self-maps on a constant map, and the values of the lifted identity; composition through the
+four-point chain; strictness of the maps and of the lifted maps; a pointwise check, at the
+identity of the two-point chain, that lifting the composite pair agrees with composing the lifted
+pairs; a control, a section with a retraction whose composite is not below the identity, which is
+the embedding of no pair; and the signature of every public declaration. The general laws
+`arrow_refl` and `arrow_trans` are checked only through their signatures.
 -/
 
 namespace OmegaCompletePartialOrder.EmbeddingProjectionPairTests
@@ -32,8 +35,9 @@ universe u v w u' v' w'
 
 /-! ### Pairs between finite chains -/
 
-/-- **Monotone maps between finite chains are Scott-continuous.** Every monotone map from `Fin m`
-to `Fin n` preserves suprema of ω-chains, since every ω-chain in `Fin m` is eventually constant. -/
+/-- **Monotone maps between nonempty finite chains preserve suprema of ω-chains.** For nonempty
+`Fin m` and `Fin n`, every monotone map from `Fin m` to `Fin n` is ω-Scott-continuous, since every
+ω-chain in `Fin m` is eventually constant. -/
 private theorem ωScottContinuous_of_monotone {m n : ℕ} [NeZero m] [NeZero n]
     {f : Fin m → Fin n} (hf : Monotone f) : ωScottContinuous f := by
   refine ωScottContinuous.of_monotone_map_ωSup ⟨hf, fun c => ?_⟩
@@ -110,6 +114,18 @@ example : e23.lift.emb (e23.lift.proj (ContinuousHom.const (2 : Fin 3))) ≤
     ContinuousHom.const 2 := by
   exact e23.lift.emb_proj_le _
 
+/-- T2: the lifted embedding sends the identity of `Fin 2` to `0 ↦ 0`, `1 ↦ 1`, `2 ↦ 1` on
+`Fin 3`. -/
+example : e23.lift.emb ContinuousHom.id 0 = 0 ∧ e23.lift.emb ContinuousHom.id 1 = 1 ∧
+    e23.lift.emb ContinuousHom.id 2 = 1 := by
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- T2: the lifted identity is not the identity of `Fin 3`. -/
+example : e23.lift.emb ContinuousHom.id ≠ ContinuousHom.id := by
+  intro h
+  have h2 : e23.lift.emb ContinuousHom.id 2 = ContinuousHom.id 2 := DFunLike.congr_fun h 2
+  exact absurd h2 (by change (1 : Fin 3) ≠ 2; decide)
+
 /-- T3: the values of the composite pair from `Fin 2` to `Fin 4`. -/
 example : (e23.trans e34).emb 0 = 0 ∧ (e23.trans e34).emb 1 = 1 ∧
     (e23.trans e34).proj 2 = 1 ∧ (e23.trans e34).proj 3 = 1 := by
@@ -126,6 +142,15 @@ example : e23.emb ⊥ = ⊥ ∧ e23.proj ⊥ = ⊥ := by
 /-- T5: the maps of the lifting of `e23` are strict for the pointwise least continuous maps. -/
 example : e23.lift.emb ⊥ = ⊥ ∧ e23.lift.proj ⊥ = ⊥ := by
   exact ⟨e23.lift.emb_bot, e23.lift.proj_bot⟩
+
+/-- T6: at the identity of `Fin 2`, lifting the composite pair and composing the lifted pairs give
+the same map `0 ↦ 0`, `1 ↦ 1`, `2 ↦ 1`, `3 ↦ 1` on `Fin 4`. -/
+example : ∀ y : Fin 4, (e23.trans e34).lift.emb ContinuousHom.id y =
+    (e23.lift.trans e34.lift).emb ContinuousHom.id y ∧
+    (e23.lift.trans e34.lift).emb ContinuousHom.id y = if y = 0 then 0 else 1 := by
+  intro y
+  match y with
+  | 0 | 1 | 2 | 3 => exact ⟨rfl, rfl⟩
 
 /-! ### Control -/
 
