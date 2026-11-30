@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ModularForms.NebentypusIntegralLattice
+public import MathlibExt.NumberTheory.ModularForms.QCoeffExt
 
 /-!
 # Transport of `q`-expansion coefficients along additive maps
@@ -51,7 +52,8 @@ theorem conjAct_smul_Gamma1 {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) :
     ConjAct.ofConjAct_toConjAct, inv_inv, ModularForm.conj_mem_map_Gamma1_iff hγ]
 
 -- For `γ ∈ Γ₀(N)`, the form `f ∣[k] γ` on `Γ₁(N)` (the operator `R_d` of Deligne–Serre, `d` the
--- lower right entry of `γ`).
+-- lower right entry of `γ`), for all modular forms; main's `CuspForm.diamondLinH` is the operator
+-- indexed by `d` on cusp forms for `Γ_H`.
 noncomputable def diamondGamma0 {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N)
     (f : ModularForm (Gamma1 N) k) : ModularForm (Gamma1 N) k :=
   ModularForm.mcast rfl (ModularForm.translate f (Matrix.SpecialLinearGroup.mapGL ℝ γ))
@@ -61,7 +63,8 @@ theorem coe_diamondGamma0 {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) (f : Modular
     ⇑(diamondGamma0 hγ f) = ⇑f ∣[k] Matrix.SpecialLinearGroup.mapGL ℝ γ :=
   ModularForm.coe_translate f _
 
--- The slash action of an element of `SL₂(ℤ)` commutes with complex scalars.
+-- The slash action of an element of `SL₂(ℤ)` commutes with complex scalars (Mathlib's
+-- `ModularForm.SL_smul_slash`, for the image of `γ` in `GL₂(ℝ)`).
 theorem smul_slash_mapGL (γ : SL(2, ℤ)) (c : ℂ) (F : UpperHalfPlane → ℂ) :
     (c • F) ∣[k] Matrix.SpecialLinearGroup.mapGL ℝ γ =
       c • F ∣[k] Matrix.SpecialLinearGroup.mapGL ℝ γ := by
@@ -80,24 +83,16 @@ noncomputable def diamondGamma0Lin {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) :
     rw [RingHom.id_apply, FunLike.coe_smul, coe_diamondGamma0, coe_diamondGamma0, FunLike.coe_smul,
       smul_slash_mapGL]
 
--- The `n`-th `q`-expansion coefficient, as a `ℂ`-linear functional.
+-- The `n`-th `q`-expansion coefficient, as a `ℂ`-linear functional: the coefficient of Mathlib's
+-- `q`-expansion, linear by `qCoeff_add` and `qCoeff_smul`.
 noncomputable def qCoeffLin (n : ℕ) : ModularForm (Gamma1 N) k →ₗ[ℂ] ℂ where
   toFun f := qCoeff f n
   map_add' f g := qCoeff_add f g n
   map_smul' c f := qCoeff_smul c f n
 
--- A modular form on `Γ₁(N)` is determined by its `q`-coefficients.
-theorem eq_of_forall_qCoeff_eq {f g : ModularForm (Gamma1 N) k} (h : ∀ n, qCoeff f n = qCoeff g n) :
-    f = g :=
-  ModularForm.qExpansion_injective one_pos (one_mem_strictPeriods_Gamma1 N) (PowerSeries.ext h)
-
--- A cusp form, as a modular form.
-def cuspFormToModularForm {Γ : Subgroup (GL (Fin 2) ℝ)} (h : CuspForm Γ k) : ModularForm Γ k :=
-  ModularForm.mk h.toSlashInvariantForm (holo h) (bdd_at_cusps h)
-
-theorem coe_cuspFormToModularForm {Γ : Subgroup (GL (Fin 2) ℝ)} (h : CuspForm Γ k) :
-    ⇑(cuspFormToModularForm h) = ⇑h :=
-  rfl
+-- Mathlib's `CuspForm.toModularFormₗ` does not change the underlying function.
+theorem coe_toModularFormₗ (h : CuspForm (Gamma1 N) k) : ⇑(CuspForm.toModularFormₗ h) = ⇑h :=
+  funext (CuspForm.toModularFormₗ_apply h)
 
 -- An additive map `Λ : ℂ → ℂ` satisfies `Λ (c * m) = Λ c * m` for integers `m`.
 theorem map_mul_intCast (Λ : ℂ →+ ℂ) (c : ℂ) (m : ℤ) : Λ (c * m) = Λ c * m := by
@@ -167,16 +162,18 @@ theorem exists_coeffTransport (h : ModularForm.HasIntegralStructureGamma1 N k)
     obtain ⟨m, c, l, hcl⟩ := Submodule.mem_span_set'.mp hmem
     refine ⟨m, c, fun Λ => ?_⟩
     let l' : Fin m → ModularForm (Gamma1 N) k :=
-      fun i => cuspFormToModularForm (l i : CuspForm _ k)
-    have hl' : ∀ i, IsIntegralGamma0 (N := N) (k := k) ⇑(l' i) := fun i => (l i).2
+      fun i => CuspForm.toModularFormₗ (l i : CuspForm _ k)
+    have hl' : ∀ i, IsIntegralGamma0 (N := N) (k := k) ⇑(l' i) := fun i => by
+      rw [show ⇑(l' i) = ⇑(l i : CuspForm (Gamma1 N) k) from coe_toModularFormₗ _]
+      exact (l i).2
     have hf : f = ∑ i, c i • l' i := DFunLike.coe_injective <| by
       rw [← hg, ← hcl]
-      simp only [FunLike.coe_sum, FunLike.coe_smul, l', coe_cuspFormToModularForm]
+      simp only [FunLike.coe_sum, FunLike.coe_smul, l', coe_toModularFormₗ]
     refine ⟨∑ i, Λ (c i) • l' i, fun γ hγ n => ?_, fun n => ?_, fun _ => ?_⟩
     · rw [hf]; exact qCoeff_slash_sum_map c l' hl' Λ hγ n
     · exact qCoeff_sum_mem_closure (Λ ∘ c) l' hl' n
     · refine ⟨∑ i, Λ (c i) • (l i : CuspForm (Gamma1 N) k), ?_⟩
-      simp only [FunLike.coe_sum, FunLike.coe_smul, l', coe_cuspFormToModularForm]
+      simp only [FunLike.coe_sum, FunLike.coe_smul, l', coe_toModularFormₗ]
   · have hmem : f ∈ Submodule.span ℂ {f : ModularForm (Gamma1 N) k | ∀ γ : SL(2, ℤ),
         γ ∈ Gamma0 N → ∀ n, ∃ m : ℤ,
           qCoeff (⇑f ∣[k] (Matrix.SpecialLinearGroup.mapGL ℝ γ : GL (Fin 2) ℝ)) n = m} := by
@@ -205,7 +202,7 @@ theorem hasNebentypus_of_coeff {f g : ModularForm (Gamma1 N) k} {ε ε' : Dirich
     have := hg 1 (one_mem _) n
     rwa [qCoeff_slash_one, qCoeff_slash_one] at this
   have hd : diamondGamma0 hγ g = ε' ((γ 1 1 : ℤ) : ZMod N) • g := by
-    refine eq_of_forall_qCoeff_eq fun n => ?_
+    refine ModularFormClass.eq_of_forall_qCoeff_eq (one_mem_strictPeriods_Gamma1 N) fun n => ?_
     rw [coe_diamondGamma0, hg γ hγ n, hf γ hγ, ← FunLike.coe_smul, qCoeff_smul, qCoeff_smul, hΛ,
       h1]
   rw [← coe_diamondGamma0 hγ, hd, FunLike.coe_smul]
@@ -246,7 +243,8 @@ theorem exists_ringHom_conjugate_eigenform (h : ModularForm.HasIntegralStructure
     have := hg 1 (one_mem _) n
     rwa [qCoeff_slash_one, qCoeff_slash_one] at this
   refine ⟨g, h1, hasNebentypus_of_coeff σ.toAddMonoidHom (fun d x => ?_) hg hf,
-    fun p hp hpN n => ?_, fun hf0 hg0 => hf0 (eq_of_forall_qCoeff_eq fun n => ?_), hcusp⟩
+    fun p hp hpN n => ?_, fun hf0 hg0 => hf0 (ModularFormClass.eq_of_forall_qCoeff_eq
+      (one_mem_strictPeriods_Gamma1 N) fun n => ?_), hcusp⟩
   · simp [MulChar.ringHomComp_apply]
   · have := congrArg σ (ha p hp hpN n)
     simp only [MulChar.ringHomComp_apply, h1]
