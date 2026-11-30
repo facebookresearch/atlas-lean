@@ -28,5 +28,3 @@ Algorithms and statistical models on biological sequences and data: sequence ali
 - [Abelian complexity of DNA sequences](abelian-complexity-of-dna-sequences/README.md)
 - [Allelic-coverage phasing of aneuploid genomes](allelic-coverage-phasing-of-aneuploid-genomes/README.md)
 - [Biological networks, gene sets and microbial communities](networks-gene-sets-and-microbial-communities/README.md)
-- [Omics, imaging and network data analysis](omics-imaging-and-network-data-analysis/README.md)
-- [Chaos game representation](chaos-game-representation/README.md)

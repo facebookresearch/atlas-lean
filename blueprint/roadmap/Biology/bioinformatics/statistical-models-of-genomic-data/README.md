@@ -26,5 +26,3 @@ Statistical models, scores and significance tests for functional-genomics measur
 
 - [Comparing genome segmentations](comparing-genome-segmentations/README.md)
 - [Ranges of optimal transcript abundance under nonidentifiability](ranges-of-optimal-transcript-abundance-under-nonidentifiability/README.md)
-- [Domain-specific isodepth models of spatial transcriptomes](domain-specific-isodepth-models-of-spatial-transcriptomes/README.md)
-- [Spatially informed multi-omics factor models](spatially-informed-multi-omics-factor-models/README.md)

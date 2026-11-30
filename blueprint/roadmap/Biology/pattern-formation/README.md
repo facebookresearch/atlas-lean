@@ -29,5 +29,3 @@ Reaction–diffusion models of biological spread and spatial patterning, includi
 - [Chemotaxis, collective alignment and reaction-diffusion wavetrains](chemotaxis-alignment-and-wavetrains/README.md)
 
 - [Flux-based auxin canalization](flux-based-auxin-canalization/README.md)
-- [Phenotypic segregation across invasion fronts](phenotypic-segregation-across-invasion-fronts/README.md)
-- [Turing patterns in bilayer domains](turing-patterns-in-bilayer-domains/README.md)

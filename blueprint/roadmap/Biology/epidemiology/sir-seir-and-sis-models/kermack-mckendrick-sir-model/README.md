@@ -11,3 +11,4 @@
 - [Conserved quantity behind the final-size relation](susceptible-mul-exp-eq.md)
 - [Final-size relation (Kermack–McKendrick 1927)](final-size.md)
 - [Final-size equation (Kermack–McKendrick 1927)](final-size-eq.md)
+- [Final symptomatic size of epidemics](final-symptomatic-size-of-epidemics/README.md)

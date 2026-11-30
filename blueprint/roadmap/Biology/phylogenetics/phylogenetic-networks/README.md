@@ -26,9 +26,3 @@ Rooted, unrooted and semi-directed phylogenetic networks: classes such as tree-c
 
 - [Generating tree-child and normal networks](generating-tree-child-and-normal-networks/README.md)
 - [Soft Robinson–Foulds distance between networks](soft-robinson-foulds-distance-between-networks/README.md)
-- [Forest-based phylogenetic networks](forest-based-phylogenetic-networks/README.md)
-- [Group-based phylogenetic network varieties](group-based-phylogenetic-network-varieties/README.md)
-- [Identifiability of galled tree-child networks](identifiability-of-galled-tree-child-networks/README.md)
-- [Labellable phylogenetic networks](labellable-phylogenetic-networks/README.md)
-- [NNI diameter of unrooted phylogenetic network space](nni-diameter-of-unrooted-phylogenetic-network-space/README.md)
-- [Unrooted tree-based networks](unrooted-tree-based-networks/README.md)

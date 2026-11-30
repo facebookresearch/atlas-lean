@@ -27,5 +27,3 @@ Pairwise and multiple alignment of biological sequences: Needleman–Wunsch and 
 - [Locality-sensitive bucketing for edit distance](locality-sensitive-bucketing-for-edit-distance/README.md)
 - [Tensor sketching of sequences](tensor-sketching-of-sequences/README.md)
 - [Supergenome coordinate systems](supergenome-coordinate-systems/README.md)
-- [Finite Markov chain imbedding](finite-markov-chain-imbedding/README.md)
-- [Partial order alignment](partial-order-alignment/README.md)
