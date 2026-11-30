@@ -248,26 +248,6 @@ public theorem_wanted card_diagonalClass_filter_card_parts_eq_of_lt {n : ℕ}
               (diagonalSequence p.parts (i + 1) - diagonalSequence p.parts (i + 2))).choose
             (diagonalSequence p.parts i - diagonalSequence p.parts (i + 1))
 
-/-- **Diagonal classes whose multiplicities are at least two.** Let $q \ge 1$, let
-$s = (s_1, s_2, \dots)$ be a sequence of natural numbers, and let $\alpha$ be a partition of $n$
-whose diagonal sequence $\delta(\alpha) = (d_i)_{i \ge 1}$ is
-$(1, 2, \dots, q, q^{(s_q)}, (q-1)^{(s_{q-1})}, \dots, 1^{(s_1)})$ followed by zeros, where
-$v^{(r)}$ means $r$ copies of $v$. Put $L = q + s_1 + \dots + s_q$. If $s_i \ge 2$ for all
-$1 \le i < q$, then exactly one partition of $n$ with diagonal sequence $\delta(\alpha)$ has
-exactly $q$ parts; if moreover $s_q \ge 1$, then the number of partitions of $n$ with diagonal
-sequence $\delta(\alpha)$ is $\prod_{i=q}^{L} (\max(d_i - d_{i+1}, 0) + 1)$.
-
-Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
-INTEGERS 25 (2025), Article A60, Corollary 6 (1), (2). -/
-public theorem_wanted card_diagonalClass_of_two_le_s {n : ℕ} (p : Nat.Partition n) (q : ℕ)
-    (hq : 1 ≤ q) (s : ℕ → ℕ)
-    (hd : diagonalSequence p.parts = diagonalOfList (diagonalNormalForm q s))
-    (hs : ∀ i ∈ Finset.Ico 1 q, 2 ≤ s i) :
-    ((diagonalClass p).filter fun β => β.parts.card = q).card = 1 ∧
-      (1 ≤ s q → (diagonalClass p).card =
-        ∏ i ∈ Finset.Icc q (q + ∑ j ∈ Finset.Icc 1 q, s j),
-          (diagonalSequence p.parts i - diagonalSequence p.parts (i + 1) + 1))
-
 /-- **Truncating the staircase of a diagonal sequence.** For $m \ge 0$ and a sequence
 $s = (s_1, s_2, \dots)$ of natural numbers, let $d(m, s)$ be the sequence
 $(1, 2, \dots, m, m^{(s_m)}, (m-1)^{(s_{m-1})}, \dots, 1^{(s_1)})$ followed by zeros, where
@@ -284,22 +264,6 @@ public theorem_wanted card_diagonalClassOf_truncate (q k : ℕ) (s : ℕ → ℕ
         (diagonalOfList (diagonalNormalForm q s))).card =
       (diagonalClassOf (k * (k + 1) / 2 + ∑ j ∈ Finset.Icc 1 k, j * s j)
         (diagonalOfList (diagonalNormalForm k s))).card
-
-/-- **Capping the multiplicities of a diagonal sequence at two.** For $m \ge 0$ and a sequence
-$s = (s_1, s_2, \dots)$ of natural numbers, let $d(m, s)$ be the sequence
-$(1, 2, \dots, m, m^{(s_m)}, (m-1)^{(s_{m-1})}, \dots, 1^{(s_1)})$ followed by zeros, where
-$v^{(r)}$ means $r$ copies of $v$, and let $n(m, s) = m(m+1)/2 + \sum_{j=1}^{m} j s_j$. Let
-$q \ge 1$ and $\sigma_j = \min(s_j, 2)$ for all $j$. Then the number of partitions of $n(q, s)$
-with diagonal sequence $d(q, s)$ equals the number of partitions of $n(q, \sigma)$ with diagonal
-sequence $d(q, \sigma)$.
-
-Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
-INTEGERS 25 (2025), Article A60, Corollary 6 (5). -/
-public theorem_wanted card_diagonalClassOf_min_two (q : ℕ) (hq : 1 ≤ q) (s : ℕ → ℕ) :
-    (diagonalClassOf (q * (q + 1) / 2 + ∑ j ∈ Finset.Icc 1 q, j * s j)
-        (diagonalOfList (diagonalNormalForm q s))).card =
-      (diagonalClassOf (q * (q + 1) / 2 + ∑ j ∈ Finset.Icc 1 q, j * min (s j) 2)
-        (diagonalOfList (diagonalNormalForm q fun j => min (s j) 2))).card
 
 /-- **Diagonal classes of size at most three.** Let $\alpha$ be a partition of $n \ge 1$, let
 $d = \delta(\alpha)$ be its diagonal sequence, written without its trailing zeros, and let
