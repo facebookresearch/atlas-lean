@@ -33,4 +33,5 @@ public import Domains.Biology.Ecology.ColeParadox
 
 namespace WantedExt.Biology.Ecology.ColeParadoxWanted
 
+
 end WantedExt.Biology.Ecology.ColeParadoxWanted
