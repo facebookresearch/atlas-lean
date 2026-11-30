@@ -427,6 +427,395 @@ theorem test_slabTrap_slant :
   · rw [e2] at hlow
     norm_num at hlow
 
+private theorem h2A_x : h2A 0 = 33 / 20 := by
+  unfold h2A
+  norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one]
+
+private theorem h2A_y : h2A 1 = 4 / 5 := by
+  unfold h2A
+  norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one]
+
+private theorem h2B_x : h2B 0 = 57 / 20 := by
+  unfold h2B
+  norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one]
+
+private theorem h2B_y : h2B 1 = 6 / 5 := by
+  unfold h2B
+  norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one]
+
+private theorem h2C_x : h2C 0 = 13 / 4 := by
+  unfold h2C
+  norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one]
+
+private theorem h2C_y : h2C 1 = 2 := by
+  unfold h2C
+  norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one]
+
+private theorem allVertices_gpHole :
+    gpHoleWorkspace.allVertices = [slA, slB, slC, h2A, h2B, h2C] := by
+  simp [Workspace.allVertices, gpHoleWorkspace, slantTriPoly, slantTriVerts,
+    hole2Poly, hole2Verts]
+
+private theorem edges_gpHole : edges gpHoleWorkspace =
+    [(slA, slB), (slB, slC), (slC, slA), (h2A, h2B), (h2B, h2C),
+      (h2C, h2A)] := by
+  simp [edges, gpHoleWorkspace, slantTriPoly, slantTriVerts, cyclicEdges,
+    cyclicEdgesAux, hole2Poly, hole2Verts]
+
+private theorem gpHole_gp : gpHoleWorkspace.GeneralPosition := by
+  simp only [Workspace.GeneralPosition, Workspace.allVertices, gpHoleWorkspace,
+    slantTriPoly, hole2Poly]
+  simp only [List.map_cons, List.map_nil, List.flatten_cons, List.flatten_nil,
+    List.append_nil]
+  unfold generalPositionOf xCoordsOf slantTriVerts hole2Verts
+  simp only [slA, slB, slC, h2A, h2B, h2C]
+  simp
+  norm_num
+
+private theorem crossing_gpHole_x0 :
+    crossingEdges gpHoleWorkspace (29 / 10) =
+      [(slA, slB), (slC, slA), (h2B, h2C), (h2C, h2A)] := by
+  have hedges := edges_gpHole
+  have h1 : (slA 0 < 29 / 10 ∧ 29 / 10 < slB 0) ∨
+      slB 0 < 29 / 10 ∧ 29 / 10 < slA 0 :=
+    Or.inl ⟨by norm_num [slA_x], by norm_num [slB_x]⟩
+  have h2 : ¬ ((slB 0 < 29 / 10 ∧ 29 / 10 < slC 0) ∨
+      slC 0 < 29 / 10 ∧ 29 / 10 < slB 0) := by
+    norm_num [slB_x, slC_x]
+  have h3 : (slC 0 < 29 / 10 ∧ 29 / 10 < slA 0) ∨
+      slA 0 < 29 / 10 ∧ 29 / 10 < slC 0 :=
+    Or.inr ⟨by norm_num [slA_x], by norm_num [slC_x]⟩
+  have h4 : ¬ ((h2A 0 < 29 / 10 ∧ 29 / 10 < h2B 0) ∨
+      h2B 0 < 29 / 10 ∧ 29 / 10 < h2A 0) := by
+    norm_num [h2A_x, h2B_x]
+  have h5 : (h2B 0 < 29 / 10 ∧ 29 / 10 < h2C 0) ∨
+      h2C 0 < 29 / 10 ∧ 29 / 10 < h2B 0 :=
+    Or.inl ⟨by norm_num [h2B_x], by norm_num [h2C_x]⟩
+  have h6 : (h2C 0 < 29 / 10 ∧ 29 / 10 < h2A 0) ∨
+      h2A 0 < 29 / 10 ∧ 29 / 10 < h2C 0 :=
+    Or.inr ⟨by norm_num [h2A_x], by norm_num [h2C_x]⟩
+  have n2 : ¬ (decide ((slB 0 < 29 / 10 ∧ 29 / 10 < slC 0) ∨
+      slC 0 < 29 / 10 ∧ 29 / 10 < slB 0) = true) :=
+    fun h => absurd (of_decide_eq_true h) h2
+  have n4 : ¬ (decide ((h2A 0 < 29 / 10 ∧ 29 / 10 < h2B 0) ∨
+      h2B 0 < 29 / 10 ∧ 29 / 10 < h2A 0) = true) :=
+    fun h => absurd (of_decide_eq_true h) h4
+  rw [crossingEdges, hedges]
+  simp only [List.filter_cons, List.filter_nil]
+  rw [ite_eq_left (decide_eq_true h1), ite_eq_right n2,
+    ite_eq_left (decide_eq_true h3), ite_eq_right n4,
+    ite_eq_left (decide_eq_true h5), ite_eq_left (decide_eq_true h6)]
+
+private theorem crossing_gpHole_x1 :
+    crossingEdges gpHoleWorkspace (31 / 10) =
+      [(slB, slC), (slC, slA), (h2B, h2C), (h2C, h2A)] := by
+  have hedges := edges_gpHole
+  have h1 : ¬ ((slA 0 < 31 / 10 ∧ 31 / 10 < slB 0) ∨
+      slB 0 < 31 / 10 ∧ 31 / 10 < slA 0) := by
+    norm_num [slA_x, slB_x]
+  have h2 : (slB 0 < 31 / 10 ∧ 31 / 10 < slC 0) ∨
+      slC 0 < 31 / 10 ∧ 31 / 10 < slB 0 :=
+    Or.inl ⟨by norm_num [slB_x], by norm_num [slC_x]⟩
+  have h3 : (slC 0 < 31 / 10 ∧ 31 / 10 < slA 0) ∨
+      slA 0 < 31 / 10 ∧ 31 / 10 < slC 0 :=
+    Or.inr ⟨by norm_num [slA_x], by norm_num [slC_x]⟩
+  have h4 : ¬ ((h2A 0 < 31 / 10 ∧ 31 / 10 < h2B 0) ∨
+      h2B 0 < 31 / 10 ∧ 31 / 10 < h2A 0) := by
+    norm_num [h2A_x, h2B_x]
+  have h5 : (h2B 0 < 31 / 10 ∧ 31 / 10 < h2C 0) ∨
+      h2C 0 < 31 / 10 ∧ 31 / 10 < h2B 0 :=
+    Or.inl ⟨by norm_num [h2B_x], by norm_num [h2C_x]⟩
+  have h6 : (h2C 0 < 31 / 10 ∧ 31 / 10 < h2A 0) ∨
+      h2A 0 < 31 / 10 ∧ 31 / 10 < h2C 0 :=
+    Or.inr ⟨by norm_num [h2A_x], by norm_num [h2C_x]⟩
+  have n1 : ¬ (decide ((slA 0 < 31 / 10 ∧ 31 / 10 < slB 0) ∨
+      slB 0 < 31 / 10 ∧ 31 / 10 < slA 0) = true) :=
+    fun h => absurd (of_decide_eq_true h) h1
+  have n4 : ¬ (decide ((h2A 0 < 31 / 10 ∧ 31 / 10 < h2B 0) ∨
+      h2B 0 < 31 / 10 ∧ 31 / 10 < h2A 0) = true) :=
+    fun h => absurd (of_decide_eq_true h) h4
+  rw [crossingEdges, hedges]
+  simp only [List.filter_cons, List.filter_nil]
+  rw [ite_eq_right n1, ite_eq_left (decide_eq_true h2),
+    ite_eq_left (decide_eq_true h3), ite_eq_right n4,
+    ite_eq_left (decide_eq_true h5), ite_eq_left (decide_eq_true h6)]
+
+private theorem edgeY_e1_x0 : edgeY (h2C, h2A) (29 / 10) = 139 / 80 := by
+  rw [edgeY_eq]
+  norm_num [h2A_x, h2A_y, h2C_x, h2C_y]
+
+private theorem edgeY_e2_x0 : edgeY (slC, slA) (29 / 10) = 87 / 40 := by
+  rw [edgeY_eq]
+  norm_num [slA_x, slA_y, slC_x, slC_y]
+
+private theorem edgeY_e1_x1 : edgeY (h2C, h2A) (31 / 10) = 151 / 80 := by
+  rw [edgeY_eq]
+  norm_num [h2A_x, h2A_y, h2C_x, h2C_y]
+
+private theorem edgeY_e2_x1 : edgeY (slC, slA) (31 / 10) = 93 / 40 := by
+  rw [edgeY_eq]
+  norm_num [slA_x, slA_y, slC_x, slC_y]
+
+private theorem edgeY_e1_a : edgeY (h2C, h2A) (57 / 20) = 17 / 10 := by
+  rw [edgeY_eq]
+  norm_num [h2A_x, h2A_y, h2C_x, h2C_y]
+
+private theorem edgeY_e2_a : edgeY (slC, slA) (57 / 20) = 171 / 80 := by
+  rw [edgeY_eq]
+  norm_num [slA_x, slA_y, slC_x, slC_y]
+
+private theorem edgeY_e1_b : edgeY (h2C, h2A) (13 / 4) = 2 := by
+  rw [edgeY_eq]
+  norm_num [h2A_x, h2A_y, h2C_x, h2C_y]
+
+private theorem edgeY_e2_b : edgeY (slC, slA) (13 / 4) = 39 / 16 := by
+  rw [edgeY_eq]
+  norm_num [slA_x, slA_y, slC_x, slC_y]
+
+private theorem edgeY_e1_c : edgeY (h2C, h2A) 3 = 29 / 16 := by
+  rw [edgeY_eq]
+  norm_num [h2A_x, h2A_y, h2C_x, h2C_y]
+
+private theorem edgeY_e2_c : edgeY (slC, slA) 3 = 9 / 4 := by
+  rw [edgeY_eq]
+  norm_num [slA_x, slA_y, slC_x, slC_y]
+
+private theorem edgeY_slAB_x0 : edgeY (slA, slB) (29 / 10) = 29 / 30 := by
+  rw [edgeY_eq]
+  norm_num [slA_x, slA_y, slB_x, slB_y]
+
+private theorem edgeY_h2BC_x0 : edgeY (h2B, h2C) (29 / 10) = 13 / 10 := by
+  rw [edgeY_eq]
+  norm_num [h2B_x, h2B_y, h2C_x, h2C_y]
+
+private theorem edgeY_slBC_x1 : edgeY (slB, slC) (31 / 10) = 6 / 5 := by
+  rw [edgeY_eq]
+  norm_num [slB_x, slB_y, slC_x, slC_y]
+
+private theorem edgeY_h2BC_x1 : edgeY (h2B, h2C) (31 / 10) = 17 / 10 := by
+  rw [edgeY_eq]
+  norm_num [h2B_x, h2B_y, h2C_x, h2C_y]
+
+private theorem consec_gpHole_x0 :
+    ∀ e ∈ crossingEdges gpHoleWorkspace (29 / 10),
+      ¬ (edgeY (h2C, h2A) (29 / 10) < edgeY e (29 / 10) ∧
+        edgeY e (29 / 10) < edgeY (slC, slA) (29 / 10)) := by
+  intro e he
+  rw [crossing_gpHole_x0] at he
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at he
+  rcases he with rfl | rfl | rfl | rfl
+  · rintro ⟨hlow, -⟩
+    rw [edgeY_e1_x0, edgeY_slAB_x0] at hlow
+    norm_num at hlow
+  · rintro ⟨-, hup⟩
+    rw [edgeY_e2_x0] at hup
+    norm_num at hup
+  · rintro ⟨hlow, -⟩
+    rw [edgeY_e1_x0, edgeY_h2BC_x0] at hlow
+    norm_num at hlow
+  · rintro ⟨hlow, -⟩
+    rw [edgeY_e1_x0] at hlow
+    norm_num at hlow
+
+private theorem consec_gpHole_x1 :
+    ∀ e ∈ crossingEdges gpHoleWorkspace (31 / 10),
+      ¬ (edgeY (h2C, h2A) (31 / 10) < edgeY e (31 / 10) ∧
+        edgeY e (31 / 10) < edgeY (slC, slA) (31 / 10)) := by
+  intro e he
+  rw [crossing_gpHole_x1] at he
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at he
+  rcases he with rfl | rfl | rfl | rfl
+  · rintro ⟨hlow, -⟩
+    rw [edgeY_e1_x1, edgeY_slBC_x1] at hlow
+    norm_num at hlow
+  · rintro ⟨-, hup⟩
+    rw [edgeY_e2_x1] at hup
+    norm_num at hup
+  · rintro ⟨hlow, -⟩
+    rw [edgeY_e1_x1, edgeY_h2BC_x1] at hlow
+    norm_num at hlow
+  · rintro ⟨hlow, -⟩
+    rw [edgeY_e1_x1] at hlow
+    norm_num at hlow
+
+private theorem hslab_gpHole : ∀ v ∈ gpHoleWorkspace.allVertices,
+    v 0 ≤ 57 / 20 ∨ v 0 = 3 ∨ 13 / 4 ≤ v 0 := by
+  intro v hv
+  rw [allVertices_gpHole] at hv
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
+  rcases hv with rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    norm_num [slA_x]
+  · right
+    left
+    norm_num [slB_x]
+  · right
+    right
+    norm_num [slC_x]
+  · left
+    norm_num [h2A_x]
+  · left
+    norm_num [h2B_x]
+  · right
+    right
+    norm_num [h2C_x]
+
+private theorem hcrit_gpHole : ∀ v ∈ gpHoleWorkspace.allVertices,
+    v 0 = 3 →
+      v 1 ≤ edgeY (h2C, h2A) 3 ∨ edgeY (slC, slA) 3 ≤ v 1 := by
+  intro v hv hx
+  rw [allVertices_gpHole] at hv
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
+  rcases hv with rfl | rfl | rfl | rfl | rfl | rfl
+  · norm_num [slA_x] at hx
+  · left
+    rw [edgeY_e1_c]
+    norm_num [slB_y]
+  · norm_num [slC_x] at hx
+  · norm_num [h2A_x] at hx
+  · norm_num [h2B_x] at hx
+  · norm_num [h2C_x] at hx
+
+private theorem h1_gpHole_x0 :
+    (h2C, h2A) ∈ crossingEdges gpHoleWorkspace (29 / 10) := by
+  rw [crossing_gpHole_x0]
+  simp
+
+private theorem h2_gpHole_x0 :
+    (slC, slA) ∈ crossingEdges gpHoleWorkspace (29 / 10) := by
+  rw [crossing_gpHole_x0]
+  simp
+
+private theorem h1_gpHole_x1 :
+    (h2C, h2A) ∈ crossingEdges gpHoleWorkspace (31 / 10) := by
+  rw [crossing_gpHole_x1]
+  simp
+
+private theorem h2_gpHole_x1 :
+    (slC, slA) ∈ crossingEdges gpHoleWorkspace (31 / 10) := by
+  rw [crossing_gpHole_x1]
+  simp
+
+private theorem h12_gpHole : (h2C, h2A) ≠ (slC, slA) := by
+  intro hcon
+  have hfst : h2C = slC := congrArg Prod.fst hcon
+  have hx : h2C 0 = slC 0 := congrArg (fun v => v 0) hfst
+  norm_num [h2C_x, slC_x] at hx
+
+private theorem hlt_gpHole :
+    edgeY (h2C, h2A) (29 / 10) < edgeY (slC, slA) (29 / 10) := by
+  rw [edgeY_e1_x0, edgeY_e2_x0]
+  norm_num
+
+private theorem hlt'_gpHole :
+    edgeY (h2C, h2A) (31 / 10) < edgeY (slC, slA) (31 / 10) := by
+  rw [edgeY_e1_x1, edgeY_e2_x1]
+  norm_num
+
+private theorem hslab_left_gpHole :
+    ∀ v ∈ gpHoleWorkspace.allVertices, v 0 ≤ 57 / 20 ∨ 3 ≤ v 0 := by
+  intro v hv
+  rcases hslab_gpHole v hv with h | h | h
+  · exact Or.inl h
+  · exact Or.inr (le_of_eq h.symm)
+  · exact Or.inr (by linarith)
+
+private theorem hslab_right_gpHole :
+    ∀ v ∈ gpHoleWorkspace.allVertices, v 0 ≤ 3 ∨ 13 / 4 ≤ v 0 := by
+  intro v hv
+  rcases hslab_gpHole v hv with h | h | h
+  · exact Or.inl (by linarith)
+  · exact Or.inl (le_of_eq h)
+  · exact Or.inr h
+
+private theorem merge_hab : (57 / 20 : ℝ) < 13 / 4 := by norm_num
+
+private theorem merge_h1 :
+    edgeY (h2C, h2A) (57 / 20) ≤ edgeY (slC, slA) (57 / 20) :=
+  edgeY_le_edgeY_left_of_slab (W := gpHoleWorkspace) (a := 57 / 20)
+    (b := 3) (x₀ := 29 / 10) (e₁ := (h2C, h2A)) (e₂ := (slC, slA))
+    (by norm_num) (by norm_num) hslab_left_gpHole h1_gpHole_x0
+    h2_gpHole_x0 h12_gpHole hlt_gpHole
+
+private theorem merge_h2 :
+    edgeY (h2C, h2A) (13 / 4) ≤ edgeY (slC, slA) (13 / 4) :=
+  edgeY_le_edgeY_right_of_slab (W := gpHoleWorkspace) (a := 3)
+    (b := 13 / 4) (x₀ := 31 / 10) (e₁ := (h2C, h2A)) (e₂ := (slC, slA))
+    (by norm_num) (by norm_num) hslab_right_gpHole h1_gpHole_x1
+    h2_gpHole_x1 h12_gpHole hlt'_gpHole
+
+private theorem merge_hnd :
+    edgeY (h2C, h2A) (57 / 20) < edgeY (slC, slA) (57 / 20) ∨
+      edgeY (h2C, h2A) (13 / 4) < edgeY (slC, slA) (13 / 4) := by
+  left
+  rw [edgeY_e1_a, edgeY_e2_a]
+  norm_num
+
+private theorem sample_car_gpHole : (!₂[29 / 10, 2] : plane) ∈
+    (slabTrap (57 / 20) (13 / 4) (h2C, h2A) (slC, slA) merge_hab
+      merge_h1 merge_h2 merge_hnd).carrier := by
+  rw [mem_slabTrap_carrier, edgeY_eq, edgeY_eq]
+  simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one]
+  norm_num [h2A_x, h2A_y, h2C_x, h2C_y, slA_x, slA_y, slC_x, slC_y]
+
+private theorem sample_free_gpHole :
+    (!₂[29 / 10, 2] : plane) ∈ gpHoleWorkspace.freeSpace := by
+  have hfree : gpHoleWorkspace.freeSpace =
+      interior slantTriRegion \ holeUnion [hole2Poly] := by
+    simp [Workspace.freeSpace, gpHoleWorkspace, slantTriPoly, hole2Poly]
+  rw [hfree, Set.mem_sdiff]
+  constructor
+  · rw [frontier_interior_eq]
+    simp only [slantTriInterior, Set.mem_ofPred_eq]
+    norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, slA_x, slA_y, slB_x, slB_y, slC_x, slC_y]
+  · intro hcon
+    simp only [holeUnion, Set.union_empty] at hcon
+    obtain ⟨-, -, hthird⟩ := hcon
+    simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one] at hthird
+    norm_num at hthird
+
+/-- Slab-strip merge across `c = 3` on `gpHoleWorkspace`: the strip
+between hole edge `(h2C, h2A)` and outer edge `(slC, slA)` over
+`(57/20, 13/4)` is contained in free space, is disjoint from every
+vertex wall, and holds `!₂[29/10, 2]`. -/
+theorem test_slabTrap_merge_gpHole :
+    (slabTrap (57 / 20) (13 / 4) (h2C, h2A) (slC, slA) merge_hab
+      merge_h1 merge_h2 merge_hnd).carrier ⊆
+      gpHoleWorkspace.freeSpace ∧
+    (∀ s ∈ wallSet gpHoleWorkspace, Disjoint
+      (slabTrap (57 / 20) (13 / 4) (h2C, h2A) (slC, slA) merge_hab
+        merge_h1 merge_h2 merge_hnd).carrier s.carrier) ∧
+    (!₂[29 / 10, 2] : plane) ∈
+      (slabTrap (57 / 20) (13 / 4) (h2C, h2A) (slC, slA) merge_hab
+        merge_h1 merge_h2 merge_hnd).carrier := by
+  have hmem : ∃ p ∈ (slabTrap (57 / 20) (13 / 4) (h2C, h2A) (slC, slA)
+      merge_hab merge_h1 merge_h2 merge_hnd).carrier,
+      p ∈ gpHoleWorkspace.freeSpace :=
+    ⟨_, sample_car_gpHole, sample_free_gpHole⟩
+  refine ⟨?_, ?_, sample_car_gpHole⟩
+  · exact slabTrap_carrier_subset_of_merge (W := gpHoleWorkspace)
+      (a := 57 / 20) (c := 3) (b := 13 / 4) (x₀ := 29 / 10)
+      (x₁ := 31 / 10) (e₁ := (h2C, h2A)) (e₂ := (slC, slA)) gpHole_gp
+      (by norm_num) (by norm_num) hslab_gpHole (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num) h1_gpHole_x0
+      h2_gpHole_x0 h1_gpHole_x1 h2_gpHole_x1
+      consec_gpHole_x0 consec_gpHole_x1 hcrit_gpHole hmem
+  · exact slabTrap_carrier_disjoint_wallSet_of_merge
+      (W := gpHoleWorkspace) (a := 57 / 20) (c := 3) (b := 13 / 4)
+      (x₀ := 29 / 10) (x₁ := 31 / 10) (e₁ := (h2C, h2A))
+      (e₂ := (slC, slA)) gpHole_gp (by norm_num) (by norm_num)
+      hslab_gpHole (by norm_num) (by norm_num) h1_gpHole_x0 h2_gpHole_x0
+      h1_gpHole_x1 h2_gpHole_x1 hcrit_gpHole
+
 #print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY
 #print axioms frontier_slice_subset
@@ -441,5 +830,7 @@ theorem test_slabTrap_slant :
 #print axioms exists_consecutive_crossing_around
 #print axioms slabTrap_carrier_subset_of_slab
 #print axioms exists_slabTrap_mem_of_slab
+#print axioms slabTrap_carrier_subset_of_merge
+#print axioms slabTrap_carrier_disjoint_wallSet_of_merge
 
 end Cslib.Planning.MotionPlanning.VerticalDecompositionCellsTests
