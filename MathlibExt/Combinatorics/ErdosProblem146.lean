@@ -26,6 +26,7 @@ import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.InformationTheory.Hamming
 import Mathlib.Probability.Distributions.SetBernoulli
 import Mathlib.Probability.Moments.Variance
+import MathlibExt.Combinatorics.SimpleGraph.FreeMapNoIsolated
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.GCongr
@@ -98,41 +99,6 @@ namespace DegenerateExtremalClaim_refuted
 
 open Filter Finset SimpleGraph
 open scoped Topology
-
-lemma free_map_of_no_isolated
-    {U V W : Type*}
-    (forbidden : SimpleGraph U)
-    (hneighbors : ∀ u : U, ∃ v : U, forbidden.Adj u v)
-    {host : SimpleGraph V}
-    (embedding : V ↪ W)
-    (hfree : forbidden.Free host) :
-    forbidden.Free (host.map embedding) := by
-  classical
-  rintro ⟨copy⟩
-  have hpreimage (u : U) :
-      ∃ v : V, embedding v = copy u := by
-    obtain ⟨w, huw⟩ := hneighbors u
-    have hadj := copy.toHom.map_rel huw
-    change (host.map embedding).Adj (copy u) (copy w) at hadj
-    obtain ⟨v, _, _, hv, _⟩ :=
-      (SimpleGraph.map_adj embedding host _ _).mp hadj
-    exact ⟨v, hv⟩
-  let lift : U → V := fun u => Classical.choose (hpreimage u)
-  have hlift (u : U) : embedding (lift u) = copy u :=
-    Classical.choose_spec (hpreimage u)
-  apply hfree
-  refine ⟨⟨⟨lift, ?_⟩, ?_⟩⟩
-  · intro u v huv
-    have hadj := copy.toHom.map_rel huv
-    change (host.map embedding).Adj (copy u) (copy v) at hadj
-    rw [← hlift u, ← hlift v] at hadj
-    exact SimpleGraph.map_adj_apply.mp hadj
-  · intro u v huv
-    change lift u = lift v at huv
-    apply copy.injective
-    change copy u = copy v
-    rw [← hlift u, ← hlift v]
-    exact congrArg embedding huv
 
 /-! ### The entropy increment for one layer and the positive window for sampling. -/
 
