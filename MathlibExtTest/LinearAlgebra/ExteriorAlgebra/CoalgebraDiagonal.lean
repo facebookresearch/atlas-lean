@@ -42,6 +42,18 @@ private def coordinate (i : Fin 2) : E →ₗ[ℤ] ℤ :=
 private def read (i j : Fin 2) : E ⊗[ℤ] E →ₗ[ℤ] ℤ :=
   (TensorProduct.lid ℤ ℤ).toLinearMap.comp
     (TensorProduct.map (coordinate i) (coordinate j))
+private lemma coordinate_ιMulti (i j : Fin 2) :
+    coordinate i ((exteriorPower.ιMulti ℤ 1 (fun _ => e j) : ⋀[ℤ]^1 V) : E) = (e j) i := by
+  change ((exteriorPower.oneEquiv ℤ V)
+    (exteriorPower.projection ℤ V 1
+      ((exteriorPower.ιMulti ℤ 1 (fun _ => e j) : ⋀[ℤ]^1 V) : E))) i = (e j) i
+  rw [exteriorPower.projection_subtype_apply, exteriorPower.oneEquiv_ιMulti]
+private lemma read_tmul (i j : Fin 2) (x y : E) :
+    read i j (x ⊗ₜ[ℤ] y) = coordinate i x • coordinate j y := by
+  change (TensorProduct.lid ℤ ℤ)
+    ((TensorProduct.map (coordinate i) (coordinate j)) (x ⊗ₜ[ℤ] y)) =
+      coordinate i x • coordinate j y
+  rw [TensorProduct.map_tmul, TensorProduct.lid_tmul]
 example :
     ExteriorAlgebra.koszulSwap ℤ V ((a : E) ⊗ₜ[ℤ] (b : E)) =
       -((b : E) ⊗ₜ[ℤ] (a : E)) ∧
@@ -49,10 +61,12 @@ example :
   constructor
   · simpa only [Nat.mul_one, pow_one, neg_one_smul] using
       ExteriorAlgebra.koszulSwap_tmul ℤ V 1 1 a b
-  · rw [ExteriorAlgebra.koszulSwap_tmul]
-    simp [read, coordinate, LinearMap.comp_apply, TensorProduct.map_tmul,
-      TensorProduct.lid_tmul, exteriorPower.projection_subtype_apply,
-      exteriorPower.oneEquiv_ιMulti, a, b, e, Pi.single_apply]
+  · have hb : coordinate 1 (b : E) = (1 : ℤ) := by
+      simpa only [e, Pi.single_eq_same] using coordinate_ιMulti (1 : Fin 2) (1 : Fin 2)
+    have ha : coordinate 0 (a : E) = (1 : ℤ) := by
+      simpa only [e, Pi.single_eq_same] using coordinate_ιMulti (0 : Fin 2) (0 : Fin 2)
+    rw [ExteriorAlgebra.koszulSwap_tmul]
+    simp only [Nat.mul_one, pow_one, neg_one_smul, map_neg, read_tmul, hb, ha, one_smul]
 example :
     ExteriorAlgebra.coproduct ℤ V (ExteriorAlgebra.ι ℤ (e 0) * ExteriorAlgebra.ι ℤ (e 1)) =
       (ExteriorAlgebra.ι ℤ (e 0) * ExteriorAlgebra.ι ℤ (e 1)) ⊗ₜ[ℤ] (1 : E) +
@@ -83,8 +97,8 @@ private noncomputable abbrev cosets : G ≃ Q :=
   Equiv.ofBijective (fun σ => (Quotient.mk'' σ : Q)) (by
     constructor
     · intro σ τ h
-      have hm := Quotient.exact h
-      change σ⁻¹ * τ ∈ (Equiv.Perm.sumCongrHom (Fin 1) (Fin 1)).range at hm
+      have hm : σ⁻¹ * τ ∈ (Equiv.Perm.sumCongrHom (Fin 1) (Fin 1)).range :=
+        (QuotientGroup.eq).mp h
       rw [blockRange] at hm
       change σ⁻¹ * τ = 1 at hm
       exact inv_mul_eq_one.mp hm
@@ -181,9 +195,12 @@ example :
           cases i with
           | inl j => exact j.elim0
           | inr j => exact j.elim0)))⟩
-  rw [exteriorPower.unshuffle_apply_ιMulti,
-    Fintype.sum_subsingleton _ (Quotient.mk'' (1 : Equiv.Perm (Fin 0 ⊕ Fin 0))),
-    exteriorPower.unshuffle_summand_representative]
+  classical
+  rw [exteriorPower.unshuffle_apply_ιMulti]
+  refine (Finset.sum_eq_single_of_mem
+    (Quotient.mk'' (1 : Equiv.Perm (Fin 0 ⊕ Fin 0))) (Finset.mem_univ _)
+    (fun σ _ hne => (hne (Subsingleton.elim _ _)).elim)).trans ?_
+  rw [exteriorPower.unshuffle_summand_representative]
   simp only [Equiv.Perm.sign_one, one_smul]
   congr 1 <;> apply congrArg (exteriorPower.ιMulti ℤ 0) <;> exact Subsingleton.elim _ _
 end IntegralExteriorCoalgebraTests

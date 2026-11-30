@@ -77,11 +77,19 @@ private def read : (⋀[ℤ]^0 U) ⊗[ℤ] (⋀[ℤ]^0 ℤ) →ₗ[ℤ] ℤ :=
 example : read (E c) = 1 ∧ c ≠ 0 := by
   have hv : read (E c) = 1 := by
     rw [E_c]
-    simp [read, LinearMap.comp_apply, TensorProduct.map_tmul,
-      exteriorPower.zeroEquiv_ιMulti, TensorProduct.lid_tmul]
+    change (TensorProduct.lid ℤ ℤ)
+      ((TensorProduct.map (exteriorPower.zeroEquiv ℤ U).toLinearMap
+        (exteriorPower.zeroEquiv ℤ ℤ).toLinearMap)
+        (exteriorPower.ιMulti ℤ 0 (Fin.elim0 : Fin 0 → U) ⊗ₜ[ℤ]
+          exteriorPower.ιMulti ℤ 0 (Fin.elim0 : Fin 0 → ℤ))) = 1
+    simp only [TensorProduct.map_tmul, exteriorPower.zeroEquiv_ιMulti,
+      TensorProduct.lid_tmul, one_smul]
   refine ⟨hv, ?_⟩
   intro h
   have bad := congrArg (fun x : associatedGraded ℤ U ℤ 0 0 => read (E x)) h
-  have bad' : (1 : ℤ) = 0 := by simpa only [hv, map_zero] using bad
+  have hE0 : E (0 : associatedGraded ℤ U ℤ 0 0) = 0 := E.toLinearMap.map_zero
+  have hr0 : read (0 : (⋀[ℤ]^0 U) ⊗[ℤ] (⋀[ℤ]^0 ℤ)) = (0 : ℤ) := read.map_zero
+  have bad' : (1 : ℤ) = 0 :=
+    hv.symm.trans (bad.trans ((congrArg read hE0).trans hr0))
   exact one_ne_zero bad'
 end ProductFiltrationTests
