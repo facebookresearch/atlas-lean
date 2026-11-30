@@ -5,6 +5,7 @@
 - [Secant criterion](is-diagonally-stable-cyclic-matrix-iff.md)
 - [Wagner model of transcriptional network development](wagner-model-of-transcriptional-network-development/README.md)
 - [Exact thinning simulation of the bursty PDMP gene network model](exact-thinning-simulation-of-the-bursty-pdmp-gene-network-model.md)
+- [Stochastic reaction–diffusion epigenetic landscapes](stochastic-reaction-diffusion-epigenetic-landscapes/README.md)
 - [Boolean Delta–Notch lateral inhibition](boolean-delta-notch-lateral-inhibition/README.md)
 - [Canalizing Boolean networks](canalizing-boolean-networks/README.md)
 - [Cytokine interaction network inference](cytokine-interaction-network-inference/README.md)

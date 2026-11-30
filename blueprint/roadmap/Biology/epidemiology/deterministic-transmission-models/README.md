@@ -23,6 +23,10 @@ Compartmental ODE, delay, age-structured and reaction-diffusion models of transm
 - [Multipatch host-vector dengue model](multipatch-host-vector-dengue-model/README.md)
 - [Staged pneumonia model with treatment failure](staged-pneumonia-model-with-treatment-failure/README.md)
 - [Two-dose vaccination measles model](two-dose-vaccination-measles-model/README.md)
+- [Diffusive SVIR model with distributed delay](diffusive-svir-model-with-distributed-delay/README.md)
+- [Hepatitis B model with general incidence](hepatitis-b-model-with-general-incidence/README.md)
+- [SICA HIV model on time scales](sica-hiv-model-on-time-scales/README.md)
+
 - [Age-structured host–vector transmission](age-structured-host-vector-transmission/README.md)
 - [Commuting-phase-structured epidemic models](commuting-phase-structured-epidemic-models/README.md)
 - [Fractional order epidemic models](fractional-order-epidemic-models/README.md)
