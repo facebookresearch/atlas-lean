@@ -352,6 +352,42 @@ theorem test_edgeY_lt_slab_slant :
     (x₂ := 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num) slab_slantTri h₁
     h₂ hne hlt
 
+/-- Consecutive crossing heights around `1 / 2` on the slant triangle at `x = 1`. -/
+theorem test_consecutive_crossing_slant :
+    edgeY (slA, slB) 1 < 1 / 2 ∧ (1 / 2 : ℝ) < edgeY (slC, slA) 1 ∧
+    (∀ e ∈ crossingEdges slantTriWorkspace 1,
+      edgeY e 1 < 1 / 2 → edgeY e 1 ≤ edgeY (slA, slB) 1) ∧
+    (∀ e ∈ crossingEdges slantTriWorkspace 1,
+      1 / 2 < edgeY e 1 → edgeY (slC, slA) 1 ≤ edgeY e 1) := by
+  have hv : ∀ v ∈ slantTriWorkspace.allVertices, v 0 ≠ 1 := by
+    intro v hmem
+    rw [allVertices_slantTri] at hmem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
+    rcases hmem with rfl | rfl | rfl
+    · show slA 0 ≠ (1 : ℝ)
+      norm_num [slA_x]
+    · show slB 0 ≠ (1 : ℝ)
+      norm_num [slB_x]
+    · show slC 0 ≠ (1 : ℝ)
+      norm_num [slC_x]
+  obtain ⟨e₁, he₁, e₂, he₂, hlt₁, hlt₂, hmax, hmin⟩ :=
+    exists_consecutive_crossing_around hv test_slice_slant_mem
+  have e1 : edgeY (slA, slB) 1 = 1 / 3 := by
+    rw [edgeY_eq]
+    norm_num [slA_x, slB_x, slA_y, slB_y]
+  have e2 : edgeY (slC, slA) 1 = 3 / 4 := by
+    rw [edgeY_eq]
+    norm_num [slA_x, slC_x, slA_y, slC_y]
+  rw [test_crossingEdges_slant] at he₁ he₂
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at he₁ he₂
+  rcases he₁ with rfl | rfl
+  · rcases he₂ with rfl | rfl
+    · rw [e1] at hlt₂
+      norm_num at hlt₂
+    · exact ⟨hlt₁, hlt₂, hmax, hmin⟩
+  · rw [e2] at hlt₁
+    norm_num at hlt₁
+
 #print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY
 #print axioms frontier_slice_subset
@@ -362,5 +398,7 @@ theorem test_edgeY_lt_slab_slant :
 #print axioms edgeY_ne_of_mem_crossingEdges
 #print axioms crossingEdges_eq_of_slab
 #print axioms edgeY_lt_of_slab
+#print axioms mem_slice_iff_of_no_frontier_between
+#print axioms exists_consecutive_crossing_around
 
 end Cslib.Planning.MotionPlanning.VerticalDecompositionCellsTests
