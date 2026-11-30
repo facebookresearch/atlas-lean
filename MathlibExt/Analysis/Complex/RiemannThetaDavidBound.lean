@@ -43,6 +43,8 @@ constant.
 
 * `Siegel.davidC₀ g`: `c₀ = (g μ_g)⁻¹`, an admissible value of the constant `c₀` of David's
   Lemma 6.1, from Minkowski's fundamental inequality.
+* `Siegel.davidThetaConst g`: the constant `c_D(g) = (2 / (1 - exp(-π c₀ √3/2)))^{2g}` of the
+  theta bound below.
 
 ## Main results
 
@@ -51,8 +53,7 @@ constant.
 * `Siegel.inv_mul_sum_le_of_mem_fundamentalDomain`: David's Lemma 6.1,
   `(g μ_g)⁻¹ ∑ᵢ Yᵢᵢ vᵢ² ≤ ᵗv Y v` on `𝔉_g`.
 * `Siegel.one_half_rpow_le_davidC₀`: `(1/2)^{g³/2+4} ≤ c₀` for `g ≥ 1`.
-* `Siegel.thetaNorm_sq_le_pow_mul_det_rpow`: `‖θ‖²(τ, z) ≤ (2 / (1 - exp(-π c₀ √3/2)))^{2g}
-  (det Y)^{1/2}` on `𝔉_g`.
+* `Siegel.thetaNorm_sq_le_pow_mul_det_rpow`: `‖θ‖²(τ, z) ≤ c_D(g) (det Y)^{1/2}` on `𝔉_g`.
 * `Siegel.thetaCharNorm_sq_le_pow_mul_det_rpow`: the same bound for `‖θ_{(m₁, m₂)}‖²(τ, 0)`, the
   form of David's Lemma 3.4.
 * `Siegel.exists_thetaNorm_sq_le_mul_det_rpow`: some `C > 0` depending only on `g` has
@@ -160,11 +161,31 @@ theorem one_half_rpow_le_davidC₀ (hg : 0 < g) :
     _ = ((2 : ℝ) ^ N)⁻¹ := by rw [Real.rpow_natCast]
     _ ≤ davidC₀ (k + 1) := inv_anti₀ hpos hbound
 
+/-- The constant `c_D(g) = (2 / (1 - exp(-π c₀ √3/2)))^{2g}`, with `c₀ = (g μ_g)⁻¹`
+(`Siegel.davidC₀`), of the unconditional bound `Siegel.thetaNorm_sq_le_pow_mul_det_rpow`: the
+constant of its proof (David's argument with `c₀ = (g μ_g)⁻¹` and the bound `2/(1 - e^{-πcκ})` for
+each Gaussian sum). It is `1` for `g = 0`. -/
+noncomputable def davidThetaConst (g : ℕ) : ℝ :=
+  (2 / (1 - Real.exp (-π * (davidC₀ g * (√3 / 2))))) ^ (2 * g)
+
+/-- `c_D(g) > 0`. -/
+theorem davidThetaConst_pos (g : ℕ) : 0 < davidThetaConst g := by
+  rcases Nat.eq_zero_or_pos g with rfl | hg
+  · simp [davidThetaConst]
+  · have hc := davidC₀_pos hg
+    have hκ : (0 : ℝ) < √3 / 2 := by positivity
+    have hlt : Real.exp (-π * (davidC₀ g * (√3 / 2))) < 1 :=
+      Real.exp_lt_one_iff.mpr (by nlinarith [Real.pi_pos, mul_pos hc hκ])
+    have h1 : 0 < 1 - Real.exp (-π * (davidC₀ g * (√3 / 2))) := by linarith
+    unfold davidThetaConst
+    positivity
+
 /-- **David's upper bound for the theta function on Siegel's fundamental domain**: for every
 `τ ∈ 𝔉_g`, with `Y = Im τ`, and every `z ∈ ℂ^g`,
-`‖θ‖²(τ, z) ≤ (2 / (1 - exp(-π c₀ √3/2)))^{2g} (det Y)^{1/2}`, with `c₀ = (g μ_g)⁻¹`
-(`Siegel.davidC₀`). This is `Siegel.thetaNorm_sq_le_of_diag` with `c = c₀`, admissible by David's
-Lemma 6.1 (`Siegel.inv_mul_sum_le_of_mem_fundamentalDomain`), and `κ = √3/2`
+`‖θ‖²(τ, z) ≤ c_D(g) (det Y)^{1/2}`, with `c_D(g) = (2 / (1 - exp(-π c₀ √3/2)))^{2g}`
+(`Siegel.davidThetaConst`) and `c₀ = (g μ_g)⁻¹` (`Siegel.davidC₀`). This is
+`Siegel.thetaNorm_sq_le_of_diag` with `c = c₀`, admissible by David's Lemma 6.1
+(`Siegel.inv_mul_sum_le_of_mem_fundamentalDomain`), and `κ = √3/2`
 (`Siegel.sqrt_three_div_two_le_im_of_mem_fundamentalDomain`). For `g = 0` the constant is `1`.
 
 Pazuki states this bound with the constant `c(g) = (2 + (2/3^{1/4}) 2^{g³/4})^g`, citing
@@ -177,8 +198,8 @@ Math. 78 (1991), 121–160, Lemma 3.4 and its proof, p. 128, and §6, Lemme 6.1,
 arXiv:0907.1458v2, Proposition 5.5 (ii), p. 19. -/
 theorem thetaNorm_sq_le_pow_mul_det_rpow {τ : Matrix (Fin g) (Fin g) ℂ}
     (hτ : τ ∈ fundamentalDomain g) (z : Fin g → ℂ) :
-    thetaNorm τ z ^ 2 ≤ (2 / (1 - Real.exp (-π * (davidC₀ g * (√3 / 2))))) ^ (2 * g) *
-      (τ.map im).det ^ (1 / 2 : ℝ) := by
+    thetaNorm τ z ^ 2 ≤ davidThetaConst g * (τ.map im).det ^ (1 / 2 : ℝ) := by
+  unfold davidThetaConst
   have hκ : (0 : ℝ) < √3 / 2 := by positivity
   rcases Nat.eq_zero_or_pos g with rfl | hg
   · simpa using thetaNorm_sq_le_of_diag hτ.1 one_pos hκ (fun i ↦ i.elim0)
@@ -189,7 +210,8 @@ theorem thetaNorm_sq_le_pow_mul_det_rpow {τ : Matrix (Fin g) (Fin g) ℂ}
 
 /-- **David's bound for theta constants with characteristic on Siegel's fundamental domain**: for
 every `τ ∈ 𝔉_g`, with `Y = Im τ`, and all `m₁, m₂ ∈ ℝ^g`,
-`‖θ_{(m₁, m₂)}‖²(τ, 0) ≤ (2 / (1 - exp(-π c₀ √3/2)))^{2g} (det Y)^{1/2}`, with `c₀ = (g μ_g)⁻¹`
+`‖θ_{(m₁, m₂)}‖²(τ, 0) ≤ c_D(g) (det Y)^{1/2}`, with
+`c_D(g) = (2 / (1 - exp(-π c₀ √3/2)))^{2g}` (`Siegel.davidThetaConst`) and `c₀ = (g μ_g)⁻¹`
 (`Siegel.davidC₀`).
 
 Source: S. David, *Fonctions thêta et points de torsion des variétés abéliennes*, Compositio
@@ -197,16 +219,15 @@ Math. 78 (1991), 121–160, Lemma 3.4 and its proof, p. 128 (`|θ_m(τ, 0)| ≤ 
 `m ∈ ℝ^{2g}`, on `𝔉_g`), with §6, Lemme 6.1, p. 157. -/
 theorem thetaCharNorm_sq_le_pow_mul_det_rpow {τ : Matrix (Fin g) (Fin g) ℂ}
     (hτ : τ ∈ fundamentalDomain g) (m₁ m₂ : Fin g → ℝ) :
-    thetaCharNorm m₁ m₂ τ ^ 2 ≤
-      (2 / (1 - Real.exp (-π * (davidC₀ g * (√3 / 2))))) ^ (2 * g) *
-        (τ.map im).det ^ (1 / 2 : ℝ) := by
+    thetaCharNorm m₁ m₂ τ ^ 2 ≤ davidThetaConst g * (τ.map im).det ^ (1 / 2 : ℝ) := by
   rw [thetaCharNorm_eq_thetaNorm hτ.1]
   exact thetaNorm_sq_le_pow_mul_det_rpow hτ _
 
 /-- **On Siegel's fundamental domain the theta norm is at most a genus-dependent constant times
 `(det Im τ)^{1/4}`**: there is `C > 0`, depending only on `g`, with
 `‖θ‖²(τ, z) ≤ C (det Y)^{1/2}` for every `τ ∈ 𝔉_g`, with `Y = Im τ`, and every `z ∈ ℂ^g`;
-`C = (2 / (1 - exp(-π c₀ √3/2)))^{2g}` works (`Siegel.thetaNorm_sq_le_pow_mul_det_rpow`).
+`C = c_D(g) = (2 / (1 - exp(-π c₀ √3/2)))^{2g}` (`Siegel.davidThetaConst`) works
+(`Siegel.thetaNorm_sq_le_pow_mul_det_rpow`).
 
 Sources: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012),
 19–49, read in arXiv:0907.1458v2, Proposition 5.5 (ii), p. 19; S. David, *Fonctions thêta et
@@ -214,16 +235,7 @@ points de torsion des variétés abéliennes*, Compositio Math. 78 (1991), 121�
 p. 128. -/
 theorem exists_thetaNorm_sq_le_mul_det_rpow (g : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ τ ∈ fundamentalDomain g, ∀ z : Fin g → ℂ,
-      thetaNorm τ z ^ 2 ≤ C * (τ.map im).det ^ (1 / 2 : ℝ) := by
-  refine ⟨(2 / (1 - Real.exp (-π * (davidC₀ g * (√3 / 2))))) ^ (2 * g), ?_,
-    fun τ hτ z ↦ thetaNorm_sq_le_pow_mul_det_rpow hτ z⟩
-  rcases Nat.eq_zero_or_pos g with rfl | hg
-  · simp
-  · have hc := davidC₀_pos hg
-    have hκ : (0 : ℝ) < √3 / 2 := by positivity
-    have hlt : Real.exp (-π * (davidC₀ g * (√3 / 2))) < 1 :=
-      Real.exp_lt_one_iff.mpr (by nlinarith [Real.pi_pos, mul_pos hc hκ])
-    have h1 : 0 < 1 - Real.exp (-π * (davidC₀ g * (√3 / 2))) := by linarith
-    positivity
+      thetaNorm τ z ^ 2 ≤ C * (τ.map im).det ^ (1 / 2 : ℝ) :=
+  ⟨davidThetaConst g, davidThetaConst_pos g, fun _ hτ z ↦ thetaNorm_sq_le_pow_mul_det_rpow hτ z⟩
 
 end Siegel
