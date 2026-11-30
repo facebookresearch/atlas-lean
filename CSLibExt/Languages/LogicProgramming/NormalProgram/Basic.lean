@@ -319,8 +319,8 @@ theorem monotone_finImmediateConsequence_of_isDefinite {P : NormalProgram α}
   rw [finSplitConsequence_eq_of_isDefinite hP J' J' J]
   exact finSplitConsequence_mono_left P J h
 
-/-- **`T_P` of a normal program need not be monotone.** For any atoms `p` and `q`, equal or not,
-the one-rule program `p ← not q` has `T_P(∅) = {p}` and `T_P({q}) = ∅`. -/
+/-- **`T_P` of a normal program need not be monotone.** For any atoms `p` and `q`, not
+necessarily distinct, the immediate-consequence operator of `p ← not q` is not monotone. -/
 theorem not_monotone_finImmediateConsequence (p q : α) :
     ¬Monotone (finImmediateConsequence ({NormalRule.ofLists p [] [q]} : NormalProgram α)) := by
   intro hmono
