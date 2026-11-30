@@ -13,9 +13,9 @@ public import MathlibExt.GameTheory.Mechanisms.MyersonPayment
 /-!
 # Myerson payments of step allocation curves
 
-An own-bid allocation curve `Q` that, on nonnegative bids, is a constant `c` plus jumps of size
-`h k` at the breakpoints `z k ≥ 0`, each jump counted from its breakpoint on
-(`Q t = c + ∑ k, if z k ≤ t then h k else 0` for `t ≥ 0`), has Myerson payment
+An own-bid allocation curve `Q` that agrees, almost everywhere on `(0, b]` and at `b` itself,
+with a constant `c` plus jumps of size `h k` at the breakpoints `z k ≥ 0`, each jump counted
+from its breakpoint on (`Q t = c + ∑ k, if z k ≤ t then h k else 0`), has Myerson payment
 `myersonPayment Q b = b * Q b - ∫₀ᵇ Q` equal to the sum of breakpoint times jump over the
 breakpoints `z k ≤ b`, at every bid `b ≥ 0` (Roughgarden 2013, Lecture 3, formula (6)). The
 jumps may have either sign and the breakpoints need not be distinct or sorted, so no
@@ -24,6 +24,8 @@ monotonicity is assumed.
 ## Main result
 
 * `myersonPayment_eq_sum_of_step`: `myersonPayment Q b = ∑ k, if z k ≤ b then z k * h k else 0`.
+* `myersonPayment_eq_sum_of_step_of_forall`: the pointwise special case, assuming the step
+  equality at every `t ≥ 0`.
 
 ## References
 
@@ -134,21 +136,22 @@ private theorem step_integral_Ici (z h b : ℝ) (hz : 0 ≤ z) (hb : 0 ≤ b) :
     rw [h2, Real.volume_real_Ioc_of_le hb, smul_eq_mul, sub_zero]
   rw [hconst, step_integral_Iio z h b hz hb]
 
-private theorem step_integral_Q {ℓ : ℕ} (c : ℝ) (z h : Fin ℓ → ℝ) (hz : ∀ k, 0 ≤ z k)
-    {Q : ℝ → ℝ} (hQ : ∀ t, 0 ≤ t → Q t = c + ∑ k, if z k ≤ t then h k else 0)
-    {b : ℝ} (hb : 0 ≤ b) :
+private theorem step_integral_Q {ι : Type*} [Fintype ι] (c : ℝ) (z h : ι → ℝ)
+    (hz : ∀ k, 0 ≤ z k) {Q : ℝ → ℝ} {b : ℝ}
+    (hQ : ∀ᵐ t ∂(MeasureTheory.volume.restrict (Set.Ioc 0 b)),
+      Q t = c + ∑ k, if z k ≤ t then h k else 0)
+    (hb : 0 ≤ b) :
     intervalIntegral Q 0 b MeasureTheory.volume
       = b * c + ∑ k, (b * h k - (if z k ≤ b then z k else b) * h k) := by
   have hle : intervalIntegral Q 0 b MeasureTheory.volume
       = MeasureTheory.integral (MeasureTheory.volume.restrict (Set.Ioc 0 b)) Q :=
     intervalIntegral.integral_of_le hb
   rw [hle]
-  have hEqOn : ∀ t ∈ Set.Ioc 0 b, Q t = (fun t => c + ∑ k, if z k ≤ t then h k else 0) t :=
-    fun t ht => hQ t (le_of_lt (Set.mem_Ioc.mp ht).1)
   have hcongr : MeasureTheory.integral (MeasureTheory.volume.restrict (Set.Ioc 0 b)) Q
       = MeasureTheory.integral (MeasureTheory.volume.restrict (Set.Ioc 0 b))
         (fun t => c + ∑ k, if z k ≤ t then h k else 0) :=
-    MeasureTheory.setIntegral_congr_fun measurableSet_Ioc hEqOn
+    MeasureTheory.setIntegral_congr_ae measurableSet_Ioc
+      (MeasureTheory.ae_imp_of_ae_restrict hQ)
   rw [hcongr]
   have hC : MeasureTheory.Integrable (fun _ : ℝ => c)
       (MeasureTheory.volume.restrict (Set.Ioc 0 b)) := MeasureTheory.integrable_const c
@@ -183,17 +186,22 @@ private theorem step_integral_Q {ℓ : ℕ} (c : ℝ) (z h : Fin ℓ → ℝ) (h
     MeasureTheory.integral_add hC hSum
   rw [hmain, hconst, hEqSum]
 
-/-- **Myerson payment of a step allocation curve.** If on nonnegative bids the allocation
-curve `Q` is the constant `c` plus a jump of size `h k` at each breakpoint `z k ≥ 0`, counted
-from the breakpoint on, then at every bid `b ≥ 0` the Myerson payment
-`myersonPayment Q b = b * Q b - ∫₀ᵇ Q` is the sum of `z k * h k` over the breakpoints
-`z k ≤ b` (Roughgarden 2013, Lecture 3, formula (6)). -/
-theorem myersonPayment_eq_sum_of_step {ℓ : ℕ} (c : ℝ) (z h : Fin ℓ → ℝ) (hz : ∀ k, 0 ≤ z k)
-    {Q : ℝ → ℝ} (hQ : ∀ t, 0 ≤ t → Q t = c + ∑ k, if z k ≤ t then h k else 0) {b : ℝ}
+/-- **Myerson payment of a step allocation curve.** If the allocation curve `Q` agrees,
+almost everywhere on `(0, b]` and at `b` itself, with the constant `c` plus a jump of size
+`h k` at each breakpoint `z k ≥ 0`, counted from the breakpoint on, then at every bid `b ≥ 0`
+the Myerson payment `myersonPayment Q b = b * Q b - ∫₀ᵇ Q` is the sum of `z k * h k` over the
+breakpoints `z k ≤ b` (Roughgarden 2013, Lecture 3, formula (6)). The values of `Q` at
+breakpoints below `b` are unconstrained, so a curve that loses ties, taking the lower value
+at a breakpoint, is covered. -/
+theorem myersonPayment_eq_sum_of_step {ι : Type*} [Fintype ι] (c : ℝ) (z h : ι → ℝ)
+    (hz : ∀ k, 0 ≤ z k) {Q : ℝ → ℝ} {b : ℝ}
+    (hQ : ∀ᵐ t ∂(MeasureTheory.volume.restrict (Set.Ioc 0 b)),
+      Q t = c + ∑ k, if z k ≤ t then h k else 0)
+    (hQb : Q b = c + ∑ k, if z k ≤ b then h k else 0)
     (hb : 0 ≤ b) : myersonPayment Q b = ∑ k, if z k ≤ b then z k * h k else 0 := by
   have hpay : myersonPayment Q b
       = b * Q b - intervalIntegral Q 0 b MeasureTheory.volume := rfl
-  rw [hpay, hQ b hb, step_integral_Q c z h hz hQ hb]
+  rw [hpay, hQb, step_integral_Q c z h hz hQ hb]
   have e1 : b * (c + ∑ k, (if z k ≤ b then h k else 0))
         - (b * c + ∑ k, (b * h k - (if z k ≤ b then z k else b) * h k))
       = b * (∑ k, (if z k ≤ b then h k else 0))
@@ -207,5 +215,17 @@ theorem myersonPayment_eq_sum_of_step {ℓ : ℕ} (c : ℝ) (z h : Fin ℓ → �
     ring
   · simp only [ite_eq_right hzb]
     ring
+
+/-- Pointwise special case of `myersonPayment_eq_sum_of_step`. -/
+theorem myersonPayment_eq_sum_of_step_of_forall {ι : Type*} [Fintype ι] (c : ℝ)
+    (z h : ι → ℝ) (hz : ∀ k, 0 ≤ z k) {Q : ℝ → ℝ}
+    (hQ : ∀ t, 0 ≤ t → Q t = c + ∑ k, if z k ≤ t then h k else 0) {b : ℝ}
+    (hb : 0 ≤ b) : myersonPayment Q b = ∑ k, if z k ≤ b then z k * h k else 0 := by
+  have hQae : ∀ᵐ t ∂(MeasureTheory.volume.restrict (Set.Ioc 0 b)),
+      Q t = c + ∑ k, if z k ≤ t then h k else 0 := by
+    rw [MeasureTheory.ae_restrict_iff' measurableSet_Ioc]
+    exact Filter.Eventually.of_forall fun t ht =>
+      hQ t (le_of_lt (Set.mem_Ioc.mp ht).1)
+  exact myersonPayment_eq_sum_of_step c z h hz hQae (hQ b hb) hb
 
 end MathlibExt.GameTheory.MechanismDesign
