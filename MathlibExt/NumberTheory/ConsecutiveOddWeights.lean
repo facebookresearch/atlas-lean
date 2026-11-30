@@ -96,6 +96,13 @@ private theorem exists_odd_weight_obstruction (r : ℕ) :
         intro i hi
         exact ha _ (hmap ▸ Finset.mem_map.mpr ⟨i, hi, rfl⟩)
 
+set_option quotPrecheck false in
+/-- The set of positive `k` such that every length-`k` sequence in `M` has an `A`-weighted
+zero-sum subsequence of consecutive terms; `C_A(M)` is its least element. -/
+local notation "consecutiveSet" R:max M:max A:max => {k : ℕ | 0 < k ∧ ∀ x : Fin k → M,
+  ∃ s t : Fin k, s ≤ t ∧
+    ∃ a : Fin k → R, (∀ i ∈ Finset.Icc s t, a i ∈ A) ∧ ∑ i ∈ Finset.Icc s t, a i • x i = 0}
+
 /-- **Consecutive weighted zero-sum constant for odd weights.** Let $n$ be a positive even
 integer, let $2^r$ be the largest power of $2$ dividing $n$ and let $m = n / 2^r$. Let
 $A \subseteq \mathbb{Z}_n$ contain the residue of $m$ and consist of odd elements (residues whose
@@ -108,9 +115,7 @@ of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Theorem 7.2 (`integers-2024-A38-th
 public theorem consecutive_odd_weights {n : ℕ} (hn : 0 < n) (he : Even n)
     (A : Set (ZMod n)) (hmA : ((n / 2 ^ padicValNat 2 n : ℕ) : ZMod n) ∈ A)
     (hAB : A ⊆ {x : ZMod n | Odd x.val}) :
-    IsLeast {k : ℕ | 0 < k ∧ ∀ x : Fin k → ZMod n, ∃ s t : Fin k, s ≤ t ∧
-      ∃ a : Fin k → ZMod n, (∀ i ∈ Finset.Icc s t, a i ∈ A) ∧
-        ∑ i ∈ Finset.Icc s t, a i • x i = 0} (2 ^ padicValNat 2 n) := by
+    IsLeast (consecutiveSet (ZMod n) (ZMod n) A) (2 ^ padicValNat 2 n) := by
   let d : ℕ := 2 ^ padicValNat 2 n
   let m : ℕ := n / d
   have hd : d ∣ n := by
