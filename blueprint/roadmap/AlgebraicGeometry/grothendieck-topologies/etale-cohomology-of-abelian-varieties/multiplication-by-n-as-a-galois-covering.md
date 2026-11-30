@@ -8,7 +8,7 @@ $n = \ell^m$ for an integer $m \ge 1$. Write $A_n(k)$ for the group of points of
    acting on $A$ by translations, makes it a Galois covering with group $A_n(k)$: the morphism
    $A \times A_n(k) \to A \times_{n_A, A, n_A} A$, $(a, x) \mapsto (a, a + x)$, is an isomorphism.
 2. Let $\pi_1(A, 0)$ be the
-   [étale fundamental group](../etale-fundamental-group-and-first-cohomology.md)
+   [étale fundamental group](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md)
    at a geometric point over $0$. The fibre of $n_A$ over $0$ is $A_n(k)$, and
    $\rho_n(\gamma) = \gamma \cdot 0$ defines a continuous homomorphism
    $\rho_n \colon \pi_1(A, 0) \to A_n(k)$, which is surjective. For $1 \le j \le m$,
@@ -34,7 +34,7 @@ forces $f = 0$ as $\rho_n$ is surjective.
 ## Depends on
 
 - [Abelian scheme](../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
-- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group-and-first-cohomology.md),
+- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
   for $\pi_1(A, 0)$ and $H^1(A_{\mathrm{et}}, \mathbb{Z}/n\mathbb{Z})$
 
 ## Proof depends on
@@ -44,7 +44,7 @@ forces $f = 0$ as $\rho_n$ is surjective.
   and 3)
 - [Homomorphisms of abelian schemes and commutativity](../../abelian-varieties/homomorphisms-of-abelian-schemes.md), for the
   commutativity of $A$
-- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group-and-first-cohomology.md),
+- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
   for the classification of finite étale coverings, the transitivity of the action on the fibre of a
   connected covering (its item 1), and the identification of $H^1$ (its item 2)
 
