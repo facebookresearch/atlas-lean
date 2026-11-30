@@ -25,7 +25,8 @@ private theorem exactSource {V ι : Type} [AddCommGroup V] [Module ℂ V]
     (hpq : ∀ i j, i ≠ j → Commute (p i) (q j)) :
     (⨅ i ∈ s, range (p i)) ⊓ (⨆ i ∈ s, range (q i)) ≤
       ⨆ i ∈ s, (range (q i) ⊓ ⨅ j ∈ s, range (p j)) :=
-  iInf_range_inf_iSup_range_le_of_isAdjointPair hB s hp hq hpB hqB hpp hqq hpq
+  iInf_range_inf_iSup_range_le_of_anisotropic_of_isIdempotentElem_of_isAdjointPair_of_commute
+    hB s hp hq hpB hqB hpp hqq hpq
 
 /-- One index: the statement reduces to `range p ⊓ range q ≤ range q ⊓ range p`, and the
 cross-index hypothesis is vacuous. -/
@@ -35,6 +36,7 @@ example {K V : Type*} [Field K] [StarRing K] [AddCommGroup V] [Module K V]
     (hpB : IsAdjointPair B B p p) (hqB : IsAdjointPair B B q q) (hqq : Commute q q) :
     (⨅ i ∈ ({()} : Finset Unit), range p) ⊓ (⨆ i ∈ ({()} : Finset Unit), range q) ≤
       ⨆ i ∈ ({()} : Finset Unit), (range q ⊓ ⨅ j ∈ ({()} : Finset Unit), range p) :=
-  iInf_range_inf_iSup_range_le_of_isAdjointPair (p := fun _ => p) (q := fun _ => q) hB {()}
+  iInf_range_inf_iSup_range_le_of_anisotropic_of_isIdempotentElem_of_isAdjointPair_of_commute
+    (p := fun _ => p) (q := fun _ => q) hB {()}
     (fun _ => hp) (fun _ => hq) (fun _ => hpB) (fun _ => hqB) (fun _ _ => Commute.refl p)
     (fun _ _ => hqq) (fun i j h => absurd (Subsingleton.elim i j) h)
