@@ -19,3 +19,5 @@ Large-scale and analytic properties of finitely generated groups: growth, word-h
 - [Uniform bounded height for self quasi-isometries of solvable Lie models](uniform-bounded-height-solvable-lie-group.md)
 - [Coarse recognition of finite-covolume solvable lattices](coarse-recognition-solvable-lattices.md)
 - [Domino problem on groups](domino-problem-on-groups/README.md)
+- [Ping-pong and free subgroups](ping-pong-and-free-subgroups/README.md)
+- [Growth types and exponential growth](growth-types-and-exponential-growth/README.md)
