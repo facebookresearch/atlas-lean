@@ -10,7 +10,9 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Additive.LinearCongruenceSolutions
+public import MathlibExt.Combinatorics.Additive.ModularSchurNumberOneClass
 public import MathlibExt.Combinatorics.Additive.ModularSchurNumbers
+public import MathlibExt.Combinatorics.Additive.ModularSchurNumberVanishing
 public import MathlibExt.Combinatorics.Additive.SingletonSumFreeMod
 
 /-!
@@ -22,27 +24,6 @@ Further statements from *Modular Generalizations of Schur Numbers*.
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **When the singleton $\{1\}$ is sum-free.** Let $m \ge 1$ and $l$ be natural
-numbers. The singleton $\{1\}$ is not $l$-sum-free modulo $m$ if and only if
-$l \equiv 1 \pmod{m}$.
-
-Source: Jourdan D'orville, Kai An Sim, Kok Bin Wong, and Chee Kit Ho, *Modular
-Generalizations of Schur Numbers*, INTEGERS 25 (2025), Article A62, Corollary 1
-(`integers-2025-A62-cor-1`). -/
-public theorem_wanted not_isSumFreeMod_singleton_one_iff (m l : ℕ) (hm : 0 < m) :
-    ¬ IsSumFreeMod m l {1} ↔ l ≡ 1 [MOD m]
-
-/-- **Vanishing of modular Schur numbers.** Let $m$, $k$ and $l$ be positive integers. The
-generalized Schur number $S_m(k, l)$, the largest $n$ such that $\{1, \dots, n\}$ admits a
-partition into $k$ classes that are $l$-sum-free modulo $m$, equals $0$ if and only if
-$l \equiv 1 \pmod{m}$.
-
-Source: Jourdan D'orville, Kai An Sim, Kok Bin Wong, and Chee Kit Ho, *Modular
-Generalizations of Schur Numbers*, INTEGERS 25 (2025), Article A62, Corollary 2
-(`integers-2025-A62-cor-2`). -/
-public theorem_wanted modularSchurNumber_eq_zero_iff (m k l : ℕ) (hm : 0 < m) (hk : 0 < k)
-    (hl : 0 < l) : modularSchurNumber m k l = 0 ↔ l ≡ 1 [MOD m]
 
 /-- **Congruence upper bound for modular Schur numbers.** Let $m$, $k$, $l$ and $a$ be natural
 numbers with $k \ge 1$, $l \ge 1$ and $1 \le a \le m - 1$, and let $d = \gcd(a, m)$. If
@@ -108,17 +89,6 @@ public theorem_wanted modularSchurNumber_three (k l : ℕ) (hk : 0 < k) (hl : 0 
     (l ≡ 1 [MOD 3] → modularSchurNumber 3 k l = 0) ∧
       (¬ l ≡ 1 [MOD 3] →
         (k = 1 → modularSchurNumber 3 k l = 1) ∧ (2 ≤ k → modularSchurNumber 3 k l = 2))
-
-/-- **When the one-class modular Schur number equals one.** Let $l$ and $m$ be natural numbers with
-$l \ge 2$, $m \ge 2$ and $l \not\equiv 1 \pmod m$. Then the generalized Schur number $S_m(1, l)$
-modulo $m$ equals $1$ if and only if $l = 2$ or $2l \ge m + 1$.
-
-Source: Jourdan D'orville, Kai An Sim, Kok Bin Wong, and Chee Kit Ho, *Modular
-Generalizations of Schur Numbers*, INTEGERS 25 (2025), Article A62, Theorem 5
-(`integers-2025-A62-thm-5`). -/
-public theorem_wanted modularSchurNumber_one_eq_one_iff (l m : ℕ) (hl : 2 ≤ l) (hm : 2 ≤ m)
-    (hlm : ¬ l ≡ 1 [MOD m]) :
-    modularSchurNumber m 1 l = 1 ↔ l = 2 ∨ m + 1 ≤ 2 * l
 
 /-- **Modular Schur numbers modulo 4.** Let $k$ and $l$ be positive integers and let $S_4(k, l)$
 be the generalized Schur number modulo $4$. If $l \equiv 1 \pmod 4$, then $S_4(k, l) = 0$.
