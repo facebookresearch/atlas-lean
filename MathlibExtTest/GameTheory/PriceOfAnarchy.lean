@@ -74,7 +74,10 @@ private theorem socialCost_pigou_le (s : Fin 2 → Fin 2) : socialCost pigou.cos
 pure Nash equilibrium costs `4` and the optimum is `3`. -/
 private theorem isPriceOfAnarchy_pigou_pure :
     IsPriceOfAnarchy pigou.cost (pureNashEquilibria pigou.cost) (4 / 3) := by
-  refine ⟨by rw [optCost_pigou]; norm_num, ?_⟩
+  refine ⟨(fun μ hμ => by
+    obtain ⟨t, -, rfl⟩ := hμ
+    refine ⟨fun u => by by_cases hu : u = t <;> simp [hu], ?_⟩
+    simp), by rw [optCost_pigou]; norm_num, ?_⟩
   rw [image_pureNashEquilibria, optCost_pigou, show (4 / 3 : ℝ) * 3 = 4 by norm_num]
   refine ⟨?_, fun x hx => ?_⟩
   · rintro _ ⟨s, -, rfl⟩
@@ -85,7 +88,10 @@ private theorem isPriceOfAnarchy_pigou_pure :
 /-- **The pure price of stability of the two-link game is `1`**: the optimal split profile is a
 pure Nash equilibrium. -/
 example : IsPriceOfStability pigou.cost (pureNashEquilibria pigou.cost) 1 := by
-  refine ⟨by rw [optCost_pigou]; norm_num, ?_⟩
+  refine ⟨(fun μ hμ => by
+    obtain ⟨t, -, rfl⟩ := hμ
+    refine ⟨fun u => by by_cases hu : u = t <;> simp [hu], ?_⟩
+    simp), by rw [optCost_pigou]; norm_num, ?_⟩
   rw [image_pureNashEquilibria, optCost_pigou, one_mul]
   refine ⟨?_, fun x hx => ?_⟩
   · rintro _ ⟨s, -, rfl⟩
@@ -99,7 +105,8 @@ costs more than `4`, and the pure equilibrium of cost `4` is a coarse correlated
 equilibrium. -/
 private theorem isPriceOfAnarchy_pigou_coarse :
     IsPriceOfAnarchy pigou.cost (coarseCorrelatedEquilibria pigou.cost) (4 / 3) := by
-  refine ⟨by rw [optCost_pigou]; norm_num, ?_⟩
+  refine ⟨fun μ hμ => isDistribution_of_mem_coarseCorrelatedEquilibria hμ,
+    by rw [optCost_pigou]; norm_num, ?_⟩
   rw [optCost_pigou, show (4 / 3 : ℝ) * 3 = 4 by norm_num]
   have hsub := (correlatedEquilibria_subset_coarseCorrelatedEquilibria pigou.cost).trans'
     ((mixedNashEquilibria_subset_correlatedEquilibria pigou.cost).trans'
@@ -183,15 +190,32 @@ example : IsPriceOfAnarchy pennies (mixedNashEquilibria pennies) 1 := by
       (correlatedEquilibria_subset_coarseCorrelatedEquilibria pennies
         (mixedNashEquilibria_subset_correlatedEquilibria pennies hμ))
     simp only [socialCost_pennies, ← sum_mul, hd.2, one_mul, Set.mem_singleton_iff]
-  refine ⟨by rw [hopt]; norm_num, ?_⟩
+  refine ⟨fun μ hμ => isDistribution_of_mem_coarseCorrelatedEquilibria
+      (correlatedEquilibria_subset_coarseCorrelatedEquilibria pennies
+        (mixedNashEquilibria_subset_correlatedEquilibria pennies hμ)),
+    by rw [hopt]; norm_num, ?_⟩
   rw [himg, hopt, one_mul]
   exact isLUB_singleton
 
 /-- When `OPT = 0` no price of anarchy is defined, for any class: nothing is divided by zero. -/
 example (E : Set ((Fin 2 → Bool) → ℝ)) (ρ : ℝ) :
     ¬ IsPriceOfAnarchy (fun (_ : Fin 2) (_ : Fin 2 → Bool) => (0 : ℝ)) E ρ := by
-  rintro ⟨hopt, -⟩
+  rintro ⟨-, hopt, -⟩
   simp [optCost, socialCost] at hopt
+
+/-- A class whose members are not distributions has no price: for the class `{0}` (the zero
+weight function) with one player, one strategy and cost `1`, neither measure is defined, even
+though `OPT = 1 > 0`. -/
+example (ρ : ℝ) :
+    ¬ IsPriceOfAnarchy (fun (_ : Fin 1) (_ : Fin 1 → Fin 1) => (1 : ℝ)) {0} ρ ∧
+      ¬ IsPriceOfStability (fun (_ : Fin 1) (_ : Fin 1 → Fin 1) => (1 : ℝ)) {0} ρ := by
+  constructor
+  · rintro ⟨hdist, -, -⟩
+    have hz := hdist 0 (Set.mem_singleton 0)
+    simp [MathlibExt.GameTheory.NoRegretDynamics.IsDistribution] at hz
+  · rintro ⟨hdist, -, -⟩
+    have hz := hdist 0 (Set.mem_singleton 0)
+    simp [MathlibExt.GameTheory.NoRegretDynamics.IsDistribution] at hz
 
 #print axioms exists_isPriceOfAnarchy
 #print axioms IsPriceOfAnarchy.nonempty
@@ -206,6 +230,34 @@ example (E : Set ((Fin 2 → Bool) → ℝ)) (ρ : ℝ) :
 #print axioms correlatedEquilibria_subset_coarseCorrelatedEquilibria
 #print axioms IsSmooth.socialCost_le_of_isPureNash
 #print axioms IsSmooth.isPriceOfAnarchy_le
+/-- A class whose members are not distributions has no price: for the class `{0}` (the zero
+weight function) with one player, one strategy and cost `1`, neither measure is defined, even
+though `OPT = 1 > 0`. -/
+example (ρ : ℝ) :
+    ¬ IsPriceOfAnarchy (fun (_ : Fin 1) (_ : Fin 1 → Fin 1) => (1 : ℝ)) {0} ρ ∧
+      ¬ IsPriceOfStability (fun (_ : Fin 1) (_ : Fin 1 → Fin 1) => (1 : ℝ)) {0} ρ := by
+  constructor
+  · rintro ⟨hdist, -, -⟩
+    have hz := hdist 0 (Set.mem_singleton 0)
+    simp [MathlibExt.GameTheory.NoRegretDynamics.IsDistribution] at hz
+  · rintro ⟨hdist, -, -⟩
+    have hz := hdist 0 (Set.mem_singleton 0)
+    simp [MathlibExt.GameTheory.NoRegretDynamics.IsDistribution] at hz
+
 #print axioms exists_isPriceOfAnarchy_chain
+/-- A class whose members are not distributions has no price: for the class `{0}` (the zero
+weight function) with one player, one strategy and cost `1`, neither measure is defined, even
+though `OPT = 1 > 0`. -/
+example (ρ : ℝ) :
+    ¬ IsPriceOfAnarchy (fun (_ : Fin 1) (_ : Fin 1 → Fin 1) => (1 : ℝ)) {0} ρ ∧
+      ¬ IsPriceOfStability (fun (_ : Fin 1) (_ : Fin 1 → Fin 1) => (1 : ℝ)) {0} ρ := by
+  constructor
+  · rintro ⟨hdist, -, -⟩
+    have hz := hdist 0 (Set.mem_singleton 0)
+    simp [MathlibExt.GameTheory.NoRegretDynamics.IsDistribution] at hz
+  · rintro ⟨hdist, -, -⟩
+    have hz := hdist 0 (Set.mem_singleton 0)
+    simp [MathlibExt.GameTheory.NoRegretDynamics.IsDistribution] at hz
+
 #print axioms exists_isPriceOfAnarchy_mixed_chain
 #print axioms IsSmooth.exists_isPriceOfAnarchy_chain_le
