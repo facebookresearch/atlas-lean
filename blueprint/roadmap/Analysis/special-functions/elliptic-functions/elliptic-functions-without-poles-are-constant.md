@@ -1,4 +1,4 @@
-# Elliptic functions without poles are constant
+# The normal form of a pole-free elliptic function is constant
 
 Let `L` be a period pair, with lattice `Λ = ℤ ω₁ + ℤ ω₂`, and let `f` be an
 [elliptic function](is-elliptic-function.md) for `L`: meromorphic on `ℂ` and `Λ`-periodic. If the order of `f` at every

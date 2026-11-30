@@ -16,11 +16,15 @@ from periodicity. The kernel of `Φ` is `Λ`, and `Φ` is onto because every poi
 
 ## Depends on
 
+This node has no prerequisites.
+
+## Proof depends on
+
 - [The addition theorem for the Weierstrass function](addition-theorem-for-the-weierstrass-function.md)
 
 ## Sources
 
-- J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., GTM 106, Springer, 2009, Proposition VI.3.6, cited as
-  stated.
+- J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., GTM 106, Springer, 2009, Proposition VI.3.6, for the
+  underlying group isomorphism, in coordinates `y = Y/2`.
 - NIST Digital Library of Mathematical Functions, [§23.10](https://dlmf.nist.gov/23.10), equation 23.10.1, for the
   addition law.
