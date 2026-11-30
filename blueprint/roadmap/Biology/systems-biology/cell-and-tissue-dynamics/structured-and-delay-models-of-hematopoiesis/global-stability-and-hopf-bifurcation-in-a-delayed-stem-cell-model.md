@@ -6,13 +6,13 @@ $$\frac{dS}{dt}=-\delta S(t)+e^{-\delta\tau}\beta\bigl(S(t-\tau)\bigr)N(t-\tau),
 
 $$\frac{dN}{dt}=-\delta N(t)-\beta\bigl(S(t)\bigr)N(t)+2e^{-\delta\tau}\beta\bigl(S(t-\tau)\bigr)N(t-\tau),$$
 
-with $\beta$ positive, decreasing and tending to zero (e.g. a Hill function). Nonnegative data give nonnegative global solutions.
+with $\beta$ continuous, positive and strictly decreasing on $[0,\infty)$, with $\beta(S)\to0$ as $S\to\infty$ (e.g. a Hill function). Nonnegative data give nonnegative global solutions.
 
 **Steady states.** If $(2e^{-\delta\tau}-1)\beta(0)>\delta$, there are exactly two steady states, $E^0=(0,0)$ and $E^*=(S^*,N^*)$ with $(2e^{-\delta\tau}-1)\beta(S^*)=\delta$ and $N^*=(2e^{-\delta\tau}-1)e^{\delta\tau}S^*$; otherwise $E^0$ is the only one.
 
 **Theorem (extinction).** If $(2e^{-\delta\tau}-1)\beta(0)\le\delta$, every solution converges to $(0,0)$: $E^0$ is globally asymptotically stable and the stem-cell population dies out. If the inequality is reversed, $E^0$ is unstable.
 
-**Theorem (Hopf bifurcation).** Assume the existence condition in the form (9): $\delta<\beta(0)$ and $0\le\tau<\bar\tau:=\frac1\delta\ln\frac{2\beta(0)}{\delta+\beta(0)}$. Let $\chi(y)=y\beta'(y)$ and assume (H1) $\chi$ is decreasing on $[0,\beta^{-1}(\delta)]$ and (H2) $\chi(\beta^{-1}(\delta))<-4\delta$. Then there is a unique $\tau^*\in(0,\bar\tau)$ such that $B(\tau)<-A(\tau)$ exactly for $\tau\in[0,\tau^*)$, where the characteristic equation at $E^*$ is $\lambda+A(\tau)-B(\tau)e^{-\lambda\tau}=0$ with
+**Theorem (Hopf bifurcation).** Assume $\beta$ is continuously differentiable on $[0,\infty)$ (as in Section 3 of the source) and assume the existence condition in the form (9): $\delta<\beta(0)$ and $0\le\tau<\bar\tau:=\frac1\delta\ln\frac{2\beta(0)}{\delta+\beta(0)}$. Let $\chi(y)=y\beta'(y)$ and assume (H1) $\chi$ is decreasing on $[0,\beta^{-1}(\delta)]$ and (H2) $\chi(\beta^{-1}(\delta))<-4\delta$. Then there is a unique $\tau^*\in(0,\bar\tau)$ such that $B(\tau)<-A(\tau)$ exactly for $\tau\in[0,\tau^*)$, where the characteristic equation at $E^*$ is $\lambda+A(\tau)-B(\tau)e^{-\lambda\tau}=0$ with
 
 $$A(\tau)=\delta+\beta(S^*(\tau)),\qquad B(\tau)=\big[2\beta(S^*(\tau))+N^*(\tau)\beta'(S^*(\tau))\big]e^{-\delta\tau}.$$
 
