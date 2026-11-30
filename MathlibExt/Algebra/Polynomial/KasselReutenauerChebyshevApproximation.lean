@@ -51,7 +51,7 @@ $\bar P_n(X) - F_{n-1}(X)$ sits in a degree $k$ with $2k + 2 < n$; that is, the 
 degree less than $n/2 - 1$.
 
 Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
-Journal of Integer Sequences 29 (2026), Article 26.4.4, Theorem 4.1
+Journal of Integer Sequences 29 (2026), Article 26.4.4, Theorem 12 (§4.1)
 (`jis-2026-26.4.4-thm-12`). -/
 public theorem kasselReutenauerPoly_sub_chebyshevCPartialSum_coeff (n : ℕ) (hn : 2 ≤ n)
     (k : ℕ) (hk : (kasselReutenauerPoly n - chebyshevCPartialSum (n - 1)).coeff k ≠ 0) :
