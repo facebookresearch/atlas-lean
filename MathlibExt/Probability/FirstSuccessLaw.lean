@@ -45,7 +45,7 @@ noncomputable def firstSuccessLaw (a : Measure (Unit ⊕ Ω)) (d : Ω) : ℕ →
     firstSuccessLaw a d 0 = Measure.dirac d := rfl
 
 /-- **Event mass after one more attempt.** The mass of a measurable output event `s` is the mass
-of getting a success in `s` on the first draw, plus the probability weight of failure times the
+of getting a success in `s` on the first draw, plus the failure mass `a {Sum.inl ()}` times the
 mass of `s` for the remaining `k` attempts. This identity holds for any measure `a`. -/
 theorem firstSuccessLaw_succ_apply (a : Measure (Unit ⊕ Ω)) (d : Ω) (k : ℕ)
     {s : Set Ω} (hs : MeasurableSet s) :
