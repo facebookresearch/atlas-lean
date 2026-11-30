@@ -5,6 +5,7 @@ Work-span models, Brent's theorem and greedy scheduling, parallel prefix sums (B
 - [Cole–Vishkin deterministic coin tossing](cole-vishkin-deterministic-coin-tossing/README.md)
 - [Combining CRCW write resolution: maximum and OR](combining-crcw-write-resolution-maximum-and-or/README.md)
 - [Interleavings of register operations](interleavings-of-register-operations/README.md)
+- [Fork-join programs: work and span](fork-join-programs-work-and-span/README.md)
 - [List ranking by pointer jumping](list-ranking-by-pointer-jumping/README.md)
 - [Luby's maximal independent set algorithm](luby-s-maximal-independent-set-algorithm/README.md)
 - [Parallel prefix sums](parallel-prefix-sums/README.md)
