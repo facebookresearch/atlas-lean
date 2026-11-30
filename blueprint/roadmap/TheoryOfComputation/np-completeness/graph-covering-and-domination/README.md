@@ -38,6 +38,7 @@ Clique, independent set, vertex cover, domination variants, feedback vertex and 
 - [Maximum induced matching](maximum-induced-matching/README.md)
 - [Minimum fill-in](minimum-fill-in/README.md)
 - [Odd cycle transversal](odd-cycle-transversal/README.md)
+- [Partial feedback edge set](partial-feedback-edge-set/README.md)
 - [Roman domination](roman-domination/README.md)
 - [Total dominating set](total-dominating-set/README.md)
 - [Zero forcing](zero-forcing/README.md)
