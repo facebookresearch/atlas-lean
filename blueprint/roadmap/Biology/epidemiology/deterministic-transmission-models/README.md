@@ -27,4 +27,3 @@ Compartmental ODE, delay, age-structured and reaction-diffusion models of transm
 - [Hepatitis B model with general incidence](hepatitis-b-model-with-general-incidence/README.md)
 - [SICA HIV model on time scales](sica-hiv-model-on-time-scales/README.md)
 
-- [Compartmental models of transmission and control](compartmental-models-of-transmission-and-control/README.md)

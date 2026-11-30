@@ -29,5 +29,3 @@ Reaction–diffusion models of biological spread and spatial patterning, includi
 - [Chemotaxis, collective alignment and reaction-diffusion wavetrains](chemotaxis-alignment-and-wavetrains/README.md)
 
 - [Flux-based auxin canalization](flux-based-auxin-canalization/README.md)
-- [Morphoelastic homogenization of plant tissue growth](morphoelastic-homogenization-of-plant-tissue-growth/README.md)
-- [Nonlocal Fisher–KPP equation](nonlocal-fisher-kpp-equation/README.md)

@@ -10,3 +10,4 @@ Nonlocal adhesion and chemotaxis models in which a gradient in the taxis flux is
 - [Hydrodynamic limit of chemotactic zero-range processes](hydrodynamic-limit-of-chemotactic-zero-range-processes/README.md)
 - [Parabolic–elliptic limit of Keller–Segel](parabolic-elliptic-limit-of-keller-segel/README.md)
 - [Reconstruction of kinetic chemotaxis kernels](reconstruction-of-kinetic-chemotaxis-kernels/README.md)
+- [Nonlocal Fisher–KPP equation](nonlocal-fisher-kpp-equation/README.md)

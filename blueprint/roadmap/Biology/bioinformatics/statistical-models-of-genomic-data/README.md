@@ -27,4 +27,3 @@ Statistical models, scores and significance tests for functional-genomics measur
 
 - [Comparing genome segmentations](comparing-genome-segmentations/README.md)
 - [Ranges of optimal transcript abundance under nonidentifiability](ranges-of-optimal-transcript-abundance-under-nonidentifiability/README.md)
-- [Sequence statistics and genomic data analysis](sequence-statistics-and-genomic-data-analysis/README.md)
