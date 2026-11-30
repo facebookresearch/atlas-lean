@@ -51,7 +51,9 @@ def exactlyOneDivisorIn (n m : ℕ) : Set ℕ :=
   {x | 0 < x ∧ ((Finset.Ioo n m).filter (· ∣ x)).card = 1}
 
 /-- `δ₁(n, m)`: the natural density of `exactlyOneDivisorIn n m`, the limit of the proportion of
-`x < N` in the set. The set is periodic modulo `lcm(n + 1, …, m - 1)`, so the limit exists. -/
+`x < N` in the set. The divisor test without the positivity condition is periodic modulo
+`lcm(n + 1, …, m - 1)`, so its density exists. Excluding zero changes each count by at most one
+and does not change the density. -/
 noncomputable def deltaOne (n m : ℕ) : ℝ :=
   Filter.limUnder Filter.atTop fun N : ℕ => ((exactlyOneDivisorIn n m ∩ Set.Iio N).ncard : ℝ) / N
 
