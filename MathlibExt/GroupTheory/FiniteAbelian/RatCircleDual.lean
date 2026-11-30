@@ -24,9 +24,9 @@ The proof embeds `ℚ/ℤ` into `ℝ/ℤ` and then into the unit circle of `ℂ`
 character of `X`, injectively; Mathlib's `AddChar.card_eq` counts those characters.
 
 This is the counting step behind the right kernel of the Cassels–Tate pairing (J. S. Milne,
-*Arithmetic Duality Theorems*, 2nd ed., Chapter I, proof of Theorem 6.13 (a), p. 88): an
-injection of a finite group into the `ℚ/ℤ`-dual of another bounds its order by the order of
-the other.
+*Arithmetic Duality Theorems*, 2nd ed., Chapter I, Theorem 6.13(a) (p. 82) and its proof
+(p. 88); printed page numbers): an injection of a finite group into the `ℚ/ℤ`-dual of another
+bounds its order by the order of the other.
 -/
 
 set_option autoImplicit false
