@@ -28,6 +28,9 @@ Unions over `binR`: `Q(x, x) :- R(x, x)` is contained in the union of
 `(y, z)` have different patterns of repetitions; `Q(y, z) :- R(y, z)` is not contained in
 `Q(x, x) :- R(x, x)`. Over a schema with a unary `R` and a binary `S`, the list of
 `Q(x, x) :- R(x)` and `Q(y, z) :- S(y, z)` is not a union with a shared head list.
+With unary relations `R` (relation `0`) and `S` (relation `1`), the union of `Q(x) :- R(x)` and
+`Q(x) :- S(x)` is contained in the union of `Q(y) :- R(y)` and `Q(y) :- S(y)`, but not in
+`Q(y) :- R(y)` alone: each left disjunct needs its own right witness.
 
 Constants, which homomorphisms and isomorphisms fix, over `binR`:
 * `Q() :- R(x, 0), R(x, y)` has the core `Q() :- R(x, 0)`, through `y ↦ 0`; its sub-body
@@ -490,7 +493,7 @@ def sel₁' : Query := ⟨[.var 1], [(0, [.var 1, .const 1])]⟩
 def sel₀' : Query := ⟨[.var 1], [(0, [.var 1, .const 0])]⟩
 
 /-- `Q(x) :- R(x, 0)` is contained in the union of `Q(y) :- R(y, 1)` and `Q(y) :- R(y, 0)`,
-through `y ↦ x` into the second disjunct. -/
+via the homomorphism `y ↦ x` from the second disjunct to the left query. -/
 theorem ucontained_sel₀ : UContained [sel₀] [sel₁', sel₀'] := by
   have hhom : Hom sel₀' sel₀ (fun _ => .var 0) := by
     unfold WithConstants.Hom
@@ -510,6 +513,47 @@ theorem not_ucontained_sel₀ : ¬ UContained [sel₀] [sel₁'] := by
   rw [hq''] at hh
   have m : (0, [h 1, Term.const 1]) ∈ sel₀.body := hh.2 (0, [.var 1, .const 1]) (by decide)
   have e : (0, [h 1, Term.const 1]) ∈ [(0, [Term.var 0, Term.const 0])] := m
+  simp at e
+
+/-- `Q(x) :- R(x)`, over relation `0` read as a unary `R`. -/
+def selR : Query := ⟨[.var 0], [(0, [.var 0])]⟩
+
+/-- `Q(x) :- S(x)`, over relation `1` read as a unary `S`. -/
+def selS : Query := ⟨[.var 0], [(1, [.var 0])]⟩
+
+/-- `Q(y) :- R(y)`. -/
+def selR' : Query := ⟨[.var 1], [(0, [.var 1])]⟩
+
+/-- `Q(y) :- S(y)`. -/
+def selS' : Query := ⟨[.var 1], [(1, [.var 1])]⟩
+
+/-- The union of `Q(x) :- R(x)` and `Q(x) :- S(x)` is contained in the union of `Q(y) :- R(y)`
+and `Q(y) :- S(y)`: each left disjunct has its own right witness, and no single right disjunct
+contains both left disjuncts. -/
+theorem ucontained_selR_selS : UContained [selR, selS] [selR', selS'] := by
+  have hR : Hom selR' selR (fun _ => .var 0) := by
+    unfold WithConstants.Hom
+    decide
+  have hS : Hom selS' selS (fun _ => .var 0) := by
+    unfold WithConstants.Hom
+    decide
+  refine (ucontained_iff_hom [selR, selS] [selR', selS']).mpr ?_
+  intro q hq
+  rw [List.mem_cons, List.mem_cons, List.mem_nil_iff] at hq
+  rcases hq with rfl | rfl | hfalse
+  · exact ⟨selR', by simp, _, hR⟩
+  · exact ⟨selS', by simp, _, hS⟩
+  · cases hfalse
+
+/-- The union of `Q(x) :- R(x)` and `Q(x) :- S(x)` is not contained in `Q(y) :- R(y)` alone:
+no homomorphism sends the `R`-atom of `Q(y) :- R(y)` to the `S`-atom of `Q(x) :- S(x)`. -/
+theorem not_ucontained_selR_selS : ¬ UContained [selR, selS] [selR'] := by
+  intro hU
+  obtain ⟨q', hq', h, hh⟩ := (ucontained_iff_hom [selR, selS] [selR']).mp hU selS (by simp)
+  have hq'' : q' = selR' := by simpa using hq'
+  rw [hq''] at hh
+  have m : (0, [h 1]) ∈ selS.body := hh.2 (0, [.var 1]) (by decide)
+  have e : (0, [h 1]) ∈ [(1, [Term.var 0])] := m
   simp at e
 
 /-- `Q(0) :- R(x, 0)`, with the constant `0` in the head. -/
