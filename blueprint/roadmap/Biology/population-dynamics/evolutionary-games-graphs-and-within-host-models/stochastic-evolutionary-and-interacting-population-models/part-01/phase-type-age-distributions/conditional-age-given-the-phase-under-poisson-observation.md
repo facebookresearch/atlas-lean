@@ -5,9 +5,7 @@ Model an individual's life as a continuous-time Markov chain on transient phases
 **Stationary population with Poisson births.** If births occur at the epochs of a Poisson process on $(-\infty,0)$ and an individual is sampled at time $0$ and found in phase $j$, its age $A$ satisfies
 
 $$
-
 F_j(s) := \mathbb{P}[A \le s \mid \text{phase } j] = 1 - \frac{\boldsymbol\alpha\, e^{\mathbf{Q}s}(-\mathbf{Q})^{-1}\mathbf{e}_j}{\boldsymbol\alpha(-\mathbf{Q})^{-1}\mathbf{e}_j}, \qquad s \ge 0,
-
 $$
 
 independently of the birth rate (the age of a customer in an $M/PH/\infty$ queue in steady state).
@@ -15,9 +13,7 @@ independently of the birth rate (the age of a customer in an $M/PH/\infty$ queue
 **Proposition (Poisson observation).** Follow one individual from birth and observe its phase at the first event $A_o$ of an independent Poisson process of rate $\gamma$, conditional on the individual being alive then, in phase $\varphi_o = j$. With $\mathbf{T} = \mathbf{Q} - \gamma\mathbf{I}$,
 
 $$
-
 \mathbb{P}[A_o \le s \mid \varphi_o = j] = 1 - \frac{\boldsymbol\alpha\, e^{\mathbf{T}s}(-\mathbf{T})^{-1}\mathbf{e}_j}{\boldsymbol\alpha(-\mathbf{T})^{-1}\mathbf{e}_j}, \qquad s \ge 0 .
-
 $$
 
 Write $A_o = Y_j + Z_j$, where $Z_j$ is the time already spent in phase $j$ at the observation and $Y_j = A_o - Z_j$ is the age at which the individual last entered phase $j$. Given $\varphi_o = j$, $Z_j$ is exponential with rate $\gamma + \lambda_j$, and $Y_j$ has an atom at $0$ (born in phase $j$ and never left it) of mass $\alpha_j / \big((\lambda_j+\gamma)\,\boldsymbol\alpha(-\mathbf{T})^{-1}\mathbf{e}_j\big)$.
