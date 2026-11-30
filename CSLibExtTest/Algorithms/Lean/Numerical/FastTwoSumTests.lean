@@ -57,7 +57,8 @@ theorem valid_order_sum :
   rw [h13] at h
   exact h
 
-/-- Binary64 instance over the reals. -/
+/-- 53-bit precision (as in binary64), with unbounded exponents, over
+the reals. -/
 example {a b : ℝ} (ha : IsFloat 53 a) (hb : IsFloat 53 b)
     (h : |b| ≤ |a|) :
     (fastTwoSum 53 a b).1 + (fastTwoSum 53 a b).2 = a + b :=
