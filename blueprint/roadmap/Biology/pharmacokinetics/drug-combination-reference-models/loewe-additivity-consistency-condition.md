@@ -1,6 +1,6 @@
 # Loewe additivity consistency condition
 
-Let two compounds have dose–response curves $f_1, f_2 : \mathbb{R}_{\ge 0} \to \mathbb{R}$ that are continuous and strictly monotone, start from the same response at zero dose and converge to the same maximal response as dose tends to infinity, so that every dose of one compound has a **response-equivalent dose** of the other:
+Let two compounds have dose–response curves $f_1, f_2 : \mathbb{R}_{\ge 0} \to \mathbb{R}$ that are twice continuously differentiable ($C^2$) and strictly monotone (the source's standing assumption, stated in its Section 2.1.1 and used throughout Section 2.2), start from the same response at zero dose and converge to the same maximal response as dose tends to infinity, so that every dose of one compound has a **response-equivalent dose** of the other:
 
 $$x_1^{\mathrm{equiv}}(x_2) = f_1^{-1}\big(f_2(x_2)\big), \qquad x_2^{\mathrm{equiv}}(x_1) = f_2^{-1}\big(f_1(x_1)\big).$$
 
@@ -12,7 +12,7 @@ The **Loewe additivity consistency condition** (LACC) requires that the exchange
 
 $$f_{2\to1}(x_1,x_2) = f_{1\to2}(x_1,x_2) \qquad \text{for all } x_1, x_2 \ge 0.$$
 
-**Theorem.** The LACC holds if and only if a dose and its equivalent are proportional: there is a constant $c > 0$ with
+**Theorem.** For $C^2$, strictly monotone curves $f_1, f_2$ as above, the LACC holds if and only if a dose and its equivalent are proportional: there is a constant $c > 0$ with
 
 $$f_1^{-1}\big(f_2(x_2)\big) = c\, x_2, \qquad f_2^{-1}\big(f_1(x_1)\big) = x_1 / c .$$
 
@@ -26,5 +26,5 @@ If $x_1^{\mathrm{equiv}}(x_2) = c x_2$, both surfaces equal $f_1(x_1 + c x_2) = 
 
 ## Sources
 
-- S. Lederer, T. M. H. Dijkstra and T. Heskes, "Additive dose response models: explicit formulation and the Loewe additivity consistency condition", Frontiers in Pharmacology 9 (2018), 31, Section 2.2, Eqs. (4)–(11), Theorem 1 and Corollary 1, <https://doi.org/10.3389/fphar.2018.00031>, PMCID: PMC5808155.
+- S. Lederer, T. M. H. Dijkstra and T. Heskes, "Additive dose response models: explicit formulation and the Loewe additivity consistency condition", Frontiers in Pharmacology 9 (2018), 31, Section 2.1.1 (monotone, twice continuously differentiable dose–response curves), Section 2.2, Eqs. (4)–(11), Theorem 1 and Corollary 1, <https://doi.org/10.3389/fphar.2018.00031>, PMCID: PMC5808155.
 - S. Loewe, "The problem of synergism and antagonism of combined drugs", Arzneimittelforschung 3 (1953), 285–290.

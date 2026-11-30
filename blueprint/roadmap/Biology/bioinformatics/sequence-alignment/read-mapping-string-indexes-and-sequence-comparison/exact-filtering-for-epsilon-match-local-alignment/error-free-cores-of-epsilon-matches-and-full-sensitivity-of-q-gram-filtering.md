@@ -10,11 +10,13 @@ The function $n \mapsto l(n,\varepsilon)$ is sawtooth-shaped (not monotone), but
 
 $$s_{\min} = \min\big(l(n_0,\varepsilon),\ l(n_1,\varepsilon)\big),$$
 
-where $n_1$ is the smallest length greater than $n_0$ that allows one more error than $n_0$. An *ε-core* is such an error-free seed segment.
+where $n_1$ is the smallest length greater than $n_0$ that allows one more error than $n_0$. An *ε-core* of an ε-match is a segment of it whose score (matches $+1$, errors $p$) is at least $s_{\min}$. An ε-core may contain errors: an error-free segment of length $s_{\min}$ extended by one error column and enough further match columns still scores at least $s_{\min}$. Every error-free segment of length at least $s_{\min}$ is an ε-core, and the cores guaranteed by the two lemmas below are of this error-free kind.
 
-**Lemma 1.** Every ε-match contains at least one ε-core.
+**Lemma 1.** Every ε-match contains an error-free segment of length at least $s_{\min}$, hence at least one ε-core.
 
-**Lemma 2.** If the SWIFT q-gram filter is run with $q = s_{\min}$, then the intersection of any SWIFT hit with an ε-match contains at least one ε-core.
+**Lemma 2.** Run the SWIFT q-gram filter with $q = s_{\min}$ and with parallelogram parameters $(w, e, \tau)$ derived from $\varepsilon$ and $n_0$. Then every ε-match $M$ is overlapped by a SWIFT hit whose intersection with $M$ contains at least $\tau$ $q$-hits of $M$ lying in one $w \times e$ parallelogram, and this intersection contains an error-free segment of length at least $s_{\min}$, hence an ε-core of $M$.
+
+The source states Lemma 2 for "the intersection of a SWIFT hit with an ε-match". Read for an arbitrary hit this fails, since a SWIFT hit disjoint from $M$ contains no part of $M$; its proof uses the hit that SWIFT guarantees for $M$, which is the form stated here.
 
 **Maximal ε-matches.** Two ε-matches *overlap* if they share an aligned position. An ε-match $A$ is *maximal* if every strictly longer ε-match $B$ that overlaps $A$ leaves a part of $A$ outside $B$ (an overhang) of length at least $n_0$. So of two overlapping ε-matches only the longer one is kept, unless the overhang of the shorter one has length at least the minimal ε-match length $n_0$, in which case both are kept.
 
@@ -37,7 +39,7 @@ For example, $n_0 = 20$ and $\varepsilon = 0.1$ give $l(20, 0.1) = \lceil 18/3 \
 
 ## Expansion
 
-Errors spread evenly over the alignment minimize the longest error-free run, which gives Lemma 1. SWIFT guarantees, for suitable parallelogram parameters $(w, e, \tau)$ derived from $\varepsilon$ and $n_0$, at least one hit overlapping every ε-match, and the overlap contains at least $\tau$ $q$-hits interspersed by at most $e$ errors; hence some run of consecutive $q$-hits spans at least $q$ error-free columns, which is an ε-core once $q = s_{\min}$ (Lemma 2). In the theorem, every ε-match in $\mathcal{M}$ thus has a detected core; because it contains no ε-X-drop, X-drop extension of that core spans the whole ε-match, cutting the longest ε-match $A$ containing the core yields it or a longer ε-match that overlaps it. In the second case $A$ is strictly longer, so the ε-match from $\mathcal{M}$ cannot reach beyond both ends of $A$, and its maximality gives it a part outside $A$ of length at least $n_0$, so it lies in one of the two classes searched again in step 4. The overlap removal of step 5 then keeps exactly the maximal ones. Setting a seed-and-extend aligner's word size to $s_{\min}$ gives the same lossless seeding guarantee.
+Errors spread evenly over the alignment minimize the longest error-free run, which gives Lemma 1. SWIFT guarantees, for suitable parallelogram parameters $(w, e, \tau)$ derived from $\varepsilon$ and $n_0$, at least one hit overlapping every ε-match $M$, and the overlap contains at least $\tau$ $q$-hits of $M$ interspersed by at most $e$ errors. Each $q$-hit is a run of $q$ consecutive match columns of $M$, so it is an error-free segment of length $q = s_{\min}$, which scores $s_{\min}$ and is therefore an ε-core of $M$ (Lemma 2). In the theorem, every ε-match in $\mathcal{M}$ thus has a detected core; because it contains no ε-X-drop, X-drop extension of that core spans the whole ε-match, cutting the longest ε-match $A$ containing the core yields it or a longer ε-match that overlaps it. In the second case $A$ is strictly longer, so the ε-match from $\mathcal{M}$ cannot reach beyond both ends of $A$, and its maximality gives it a part outside $A$ of length at least $n_0$, so it lies in one of the two classes searched again in step 4. The overlap removal of step 5 then keeps exactly the maximal ones. Setting a seed-and-extend aligner's word size to $s_{\min}$ gives the same lossless seeding guarantee.
 
 ## Sources
 
