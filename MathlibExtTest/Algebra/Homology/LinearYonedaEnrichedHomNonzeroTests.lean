@@ -207,7 +207,7 @@ private def actualHomotopy : Homotopy nullMap 0 := Homotopy.nullHomotopy' homoto
 private lemma actualHomotopy_component :
     (Cochain.ofHomotopy actualHomotopy).v 1 0 (by decide) = lowering := by
   simp [Cochain.ofHomotopy, Cochain.mk, Cochain.v, actualHomotopy,
-    Homotopy.nullHomotopy', Homotopy.nullHomotopy, homotopyData, ComplexShape.up_Rel]
+    Homotopy.nullHomotopy', Homotopy.nullHomotopy, homotopyData, ComplexShape.up_Rel] <;> rfl
 
 example : (nullMap.f 1).hom (1, 0) = (2, 0) := by
   dsimp only [nullMap]
@@ -223,7 +223,7 @@ example :
     0 0 rfl).hom (1, 0) = (0, 1)
   rw [Cochain.comp_v _ _ (by decide) 0 1 0 rfl (by decide)]
   rw [show degreeOneFamily.v 0 1 rfl = 𝟙 V from rfl,
-    actualHomotopy_component, Category.id_comp]
+    actualHomotopy_component]
   rfl
 
 example :
@@ -234,8 +234,8 @@ example :
       1 1 rfl).hom (1, 0) = (0, -1)
   letI instIntLinearForHomotopy : Linear ℤ C := Linear.preadditiveIntLinear
   rw [Cochain.units_smul_v, Cochain.comp_v _ _ (by decide) 1 0 1 (by decide) rfl]
-  rw [actualHomotopy_component, show degreeOneFamily.v 0 1 rfl = 𝟙 V from rfl,
-    Category.comp_id]
+  rw [actualHomotopy_component, show degreeOneFamily.v 0 1 rfl = 𝟙 V from rfl]
+  change ((1 : ℤ).negOnePow • lowering).hom (1, 0) = (0, -1)
   simp only [Int.negOnePow_one, Units.smul_def, Units.val_neg, Units.val_one,
     neg_one_zsmul, ModuleCat.hom_neg, LinearMap.neg_apply]
   change -((0, 1) : ℤ × ℤ) = (0, -1)
@@ -411,13 +411,18 @@ private lemma oddRightDifferential_value :
   rw [Preadditive.sub_comp, hleft, hright, zero_sub] at hc
   change ((ιTensorObj natComplex natComplex 1 1 2 rfl ≫ T.d 2 1) ≫
     pairCoefficient 1 0).hom ((2 : ℤ) ⊗ₜ[ℤ] (3 : ℤ)) = -180
-  rw [hc]
-  simp only [ModuleCat.hom_neg, LinearMap.neg_apply, ModuleCat.hom_comp,
-    LinearMap.comp_apply, ModuleCat.hom_tensorHom, TensorProduct.map_tmul,
-    ModuleCat.hom_id, LinearMap.id_apply, coefficient_apply]
-  change -((λ_ A).hom ((6 : ℤ) ⊗ₜ[ℤ] (30 : ℤ))) = -180
-  rw [ModuleCat.MonoidalCategory.leftUnitor_hom_apply]
-  norm_num
+  calc
+    _ = (-((𝟙 A ⊗ₘ coefficient 2) ≫
+        ((coefficient 3 ⊗ₘ coefficient 5) ≫ mu))).hom
+        ((2 : ℤ) ⊗ₜ[ℤ] (3 : ℤ)) :=
+      congrArg (fun f : A ⊗ A ⟶ A => f.hom ((2 : ℤ) ⊗ₜ[ℤ] (3 : ℤ))) hc
+    _ = -180 := by
+      simp only [ModuleCat.hom_neg, LinearMap.neg_apply, ModuleCat.hom_comp,
+        LinearMap.comp_apply, ModuleCat.hom_tensorHom, TensorProduct.map_tmul,
+        ModuleCat.hom_id, LinearMap.id_apply, coefficient_apply]
+      change -((λ_ A).hom ((6 : ℤ) ⊗ₜ[ℤ] (30 : ℤ))) = -180
+      rw [ModuleCat.MonoidalCategory.leftUnitor_hom_apply]
+      norm_num
 
 example :
     ((((linearHomCochainComplexFunctor ℤ C A).obj (Opposite.op T)).d 1 2).hom
