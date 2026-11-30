@@ -146,7 +146,10 @@ private theorem representative_chart : lift ≫ π ≫ chart.hom = intervalIso.h
     exact hc
   have hdet := congrArg (fun f : Y.intervalH 0 (-1) 0 (by omega) ⟶
     Y.intervalH 0 (-1) 0 (by omega) => f ≫ intervalIso.hom) h
-  simpa only [chart, Iso.trans_hom, Category.assoc, Category.id_comp] using hdet
+  change lift ≫ π ≫ ((Y.EIsoH
+    (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by decide))
+    (-1) 0 1 (by omega) (by omega)).hom ≫ intervalIso.hom) = intervalIso.hom
+  simpa only [Iso.trans_hom, Category.assoc, Category.id_comp] using hdet
 
 private abbrev detector : cycles ⟶ Z := π ≫ chart.hom
 
