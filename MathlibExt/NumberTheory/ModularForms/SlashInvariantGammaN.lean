@@ -20,8 +20,7 @@ A cusp form for `Γ(N)` that is invariant under the slash action of a subgroup `
 and every cusp of `Γ'` is a cusp of `SL(2, ℤ)`, hence of `Γ(N)`, where it vanishes. This is used in
 the proof of the Atkin–Lehner main lemma (Carlton, *Atkin–Lehner theory*, arXiv:math/9903131, §2),
 where the invariant vectors of subgroups of `SL(2, ZMod N)` in `S_k(Γ(N))` are cusp forms for the
-corresponding
-congruence subgroups.
+corresponding congruence subgroups.
 -/
 
 @[expose] public section
@@ -56,6 +55,7 @@ noncomputable def ofSlashInvariant (f : CuspForm (Gamma N) k)
     exact f.zero_at_cusps' ((Subgroup.IsArithmetic.isCusp_iff_isCusp_SL2Z
       (Gamma N : Subgroup (GL (Fin 2) ℝ))).mpr hSL)
 
+-- The underlying function of `ofSlashInvariant f hf` is that of `f`.
 theorem coe_ofSlashInvariant (f : CuspForm (Gamma N) k)
     (hf : ∀ γ ∈ Γ', ⇑f ∣[k] γ = ⇑f) : ⇑(ofSlashInvariant f hf) = ⇑f :=
   rfl
