@@ -351,6 +351,103 @@ theorem alwaysA_not_A4 : ¬ toggleSystem.CondA4 (fun _ => {0}) := by
   rw [Set.mem_singleton_iff] at h10
   exact absurd h10 (by decide)
 
+/-- Two-vertex cycle: action `0` swaps the vertices, action `1` loops at `0`. -/
+def cycle2LTS : LTS (Fin 2) (Fin 2) :=
+  ⟨fun s a t =>
+    (s = 0 ∧ a = 0 ∧ t = 1) ∨
+    (s = 1 ∧ a = 0 ∧ t = 0) ∨
+    (s = 0 ∧ a = 1 ∧ t = 0)⟩
+
+/-- Characterization of the two-vertex cycle transitions. -/
+theorem cycle2Tr_iff (s : Fin 2) (a : Fin 2) (t : Fin 2) :
+    cycle2LTS.Tr s a t ↔
+    (s = 0 ∧ a = 0 ∧ t = 1) ∨
+    (s = 1 ∧ a = 0 ∧ t = 0) ∨
+    (s = 0 ∧ a = 1 ∧ t = 0) :=
+  Iff.rfl
+
+/-- Action `0` moves `0` to `1`. -/
+theorem cycle2_fwd : cycle2LTS.Tr 0 0 1 :=
+  (cycle2Tr_iff _ _ _).mpr (Or.inl ⟨rfl, rfl, rfl⟩)
+
+/-- Action `0` moves `1` to `0`. -/
+theorem cycle2_back : cycle2LTS.Tr 1 0 0 :=
+  (cycle2Tr_iff _ _ _).mpr (Or.inr (Or.inl ⟨rfl, rfl, rfl⟩))
+
+/-- Action `1` self-loops at `0`. -/
+theorem cycle2_loop : cycle2LTS.Tr 0 1 0 :=
+  (cycle2Tr_iff _ _ _).mpr (Or.inr (Or.inr ⟨rfl, rfl, rfl⟩))
+
+/-- The two-vertex cycle is deterministic. -/
+theorem cycle2_det : cycle2LTS.Deterministic := by
+  constructor
+  intro s a s₁ s₂ h₁ h₂
+  rw [cycle2Tr_iff] at h₁ h₂
+  rcases h₁ with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
+    simp at h₂ <;> exact h₂.symm
+
+/-- The two-vertex cycle has no terminal states. -/
+theorem cycle2_terminal_free : ∀ s, ∃ a t, cycle2LTS.Tr s a t := by
+  intro s
+  rcases fin2_cases s with rfl | rfl
+  · exact ⟨0, 1, cycle2_fwd⟩
+  · exact ⟨0, 0, cycle2_back⟩
+
+/-- The two-vertex cycle system with constant empty observation. -/
+def cycle2System : AmpleSystem (Fin 2) (Fin 2) (Fin 1) where
+  lts := cycle2LTS
+  det := cycle2_det
+  Init := {0}
+  L := fun _ => ∅
+  terminal_free := cycle2_terminal_free
+
+/-- Characterization of the two-vertex cycle system transitions. -/
+theorem cycle2System_tr_iff (s : Fin 2) (a : Fin 2) (t : Fin 2) :
+    cycle2System.lts.Tr s a t ↔
+    (s = 0 ∧ a = 0 ∧ t = 1) ∨
+    (s = 1 ∧ a = 0 ∧ t = 0) ∨
+    (s = 0 ∧ a = 1 ∧ t = 0) :=
+  Iff.rfl
+
+/-- Action `1` is enabled at vertex `0`. -/
+theorem cycle2_one_enabled_zero : cycle2System.lts.HasOutLabel 0 1 :=
+  ⟨0, cycle2_loop⟩
+
+/-- Action `1` is not enabled at vertex `1`. -/
+theorem cycle2_one_not_enabled_one : ¬ cycle2System.lts.HasOutLabel 1 1 := by
+  intro h
+  obtain ⟨t, ht⟩ := h
+  simp [cycle2System_tr_iff] at ht
+
+/-- Constant `{0}` fails A4 on the `[0, 0]` closed walk: action `1` is enabled at
+exactly one of the two vertices and selected at neither, so A4 rejects the selection
+even though action `1` is not enabled everywhere on the cycle. -/
+theorem cycle2_not_A4 : ¬ cycle2System.CondA4 (fun _ => {0}) := by
+  intro hA4
+  have hreach : cycle2System.ReducedReachable (fun _ => {0}) 0 :=
+    cycle2System.reducedReachable_initial _ rfl
+  have hne : ([0, 0] : List (Fin 2)) ≠ [] := by decide
+  have hstep1 : (cycle2System.reduced (fun _ => {0})).Tr 0 0 1 := by
+    rw [cycle2System.reduced_tr]
+    refine ⟨?_, ?_⟩
+    · exact (cycle2System_tr_iff _ _ _).mpr (Or.inl ⟨rfl, rfl, rfl⟩)
+    · simp
+  have hstep2 : (cycle2System.reduced (fun _ => {0})).Tr 1 0 0 := by
+    rw [cycle2System.reduced_tr]
+    refine ⟨?_, ?_⟩
+    · exact (cycle2System_tr_iff _ _ _).mpr (Or.inr (Or.inl ⟨rfl, rfl, rfl⟩))
+    · simp
+  have hmtr : (cycle2System.reduced (fun _ => {0})).MTr 0 [0, 0] 0 :=
+    MTr.stepL hstep1 (MTr.stepL hstep2 MTr.refl)
+  have hex : ∃ w₁ w₂ v, [0, 0] = w₁ ++ w₂ ∧
+      (cycle2System.reduced (fun _ => {0})).MTr 0 w₁ v ∧
+      cycle2System.lts.HasOutLabel v 1 :=
+    ⟨[], [0, 0], 0, rfl, MTr.refl, cycle2_one_enabled_zero⟩
+  obtain ⟨w₁, w₂, v, -, -, hmem⟩ := hA4 0 [0, 0] hreach hne hmtr 1 hex
+  have h10 : (1 : Fin 2) ∈ ({0} : Set (Fin 2)) := hmem
+  rw [Set.mem_singleton_iff] at h10
+  exact absurd h10 (by decide)
+
 /-- Nonlocal A2 witness: `beta`/`alpha` diamond with `gamma` disabled by `alpha`. -/
 def a2LTS : LTS (Fin 4) (Fin 3) :=
   ⟨fun s a t =>
@@ -494,6 +591,16 @@ theorem a2_not_condA2 : ¬ a2System.CondA2 (fun _ => {0}) := by
 #print axioms toggle_pruned_edge'
 #print axioms obsX_not_A3
 #print axioms alwaysA_not_A4
+#print axioms cycle2Tr_iff
+#print axioms cycle2_fwd
+#print axioms cycle2_back
+#print axioms cycle2_loop
+#print axioms cycle2_det
+#print axioms cycle2_terminal_free
+#print axioms cycle2System_tr_iff
+#print axioms cycle2_one_enabled_zero
+#print axioms cycle2_one_not_enabled_one
+#print axioms cycle2_not_A4
 #print axioms a2Tr_iff
 #print axioms a2_0_beta_1
 #print axioms a2_0_alpha_3
