@@ -19,8 +19,8 @@ public import Cslib.Algorithms.Lean.Query.Sort.Merge.Bounds
 
 Correctness and cost results for merge sort, counting sort, radix sort and median-of-medians
 selection, each in its provider's charged model. Importing this module brings all of them into
-scope. Every bound is a total charge on one concrete input, summed over all recursive calls; no
-worst-case functional, expected cost or machine time is claimed.
+scope. The four `TimeM` upper bounds bound the total charge of one run, summed over all recursive
+calls; no worst-case functional, expected cost or machine time is claimed.
 
 The results are cited from the imported modules, not restated:
 
