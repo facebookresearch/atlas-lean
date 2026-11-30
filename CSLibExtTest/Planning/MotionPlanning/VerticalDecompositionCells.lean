@@ -1325,6 +1325,124 @@ theorem test_exists_isFaceTrap_apply_slant :
   obtain ⟨b, htrap⟩ := exists_isFaceTrap_of_startPair test_startPair_slant
   exact ⟨b, htrap, test_isFaceTrap_unique_slant b htrap⟩
 
+/-- Any slab around `x = 2` on the slant triangle is `(0, 3)`. -/
+theorem test_isSlab_around_unique_slant :
+    ∀ a' b', IsSlab slantTriWorkspace a' b' → a' < 2 → 2 < b' →
+      a' = 0 ∧ b' = 3 := by
+  intro a' b' hslab hlt1 hlt2
+  obtain ⟨ha'mem, hb'mem, -, hnone⟩ := hslab
+  rw [test_critX_slantTri] at ha'mem hb'mem
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at ha'mem hb'mem
+  have h3mem : (3 : ℝ) ∈ critX slantTriWorkspace := by
+    rw [test_critX_slantTri]
+    simp
+  rcases ha'mem with rfl | rfl | rfl
+  · rcases hb'mem with rfl | rfl | rfl
+    · norm_num at hlt2
+    · exact ⟨rfl, rfl⟩
+    · exact (hnone 3 h3mem ⟨by norm_num, by norm_num⟩).elim
+  · norm_num at hlt1
+  · norm_num at hlt1
+
+/-- The slab `(0, 3)` lies around `x = 2` on the slant triangle. -/
+theorem test_exists_isSlab_around_apply_slant :
+    ∃ a' b', IsSlab slantTriWorkspace a' b' ∧ 0 ≤ a' ∧ a' < 2 ∧
+      2 < b' ∧ b' ≤ 4 ∧ a' = 0 ∧ b' = 3 := by
+  have h0 : (0 : ℝ) ∈ critX slantTriWorkspace := by
+    rw [test_critX_slantTri]
+    simp
+  have h4 : (4 : ℝ) ∈ critX slantTriWorkspace := by
+    rw [test_critX_slantTri]
+    simp
+  have h2 : (2 : ℝ) ∉ critX slantTriWorkspace := by
+    rw [test_critX_slantTri]
+    simp only [List.mem_cons, List.not_mem_nil, or_false]
+    norm_num
+  obtain ⟨a', b', hslab, haa', ha'2, h2b', hb'4⟩ :=
+    exists_isSlab_around h0 h4 (by norm_num) (by norm_num) h2
+  exact ⟨a', b', hslab, haa', ha'2, h2b', hb'4,
+    (test_isSlab_around_unique_slant a' b' hslab ha'2 h2b').1,
+    (test_isSlab_around_unique_slant a' b' hslab ha'2 h2b').2⟩
+
+private theorem slant_gp : slantTriWorkspace.GeneralPosition := by
+  simp only [Workspace.GeneralPosition, Workspace.allVertices,
+    slantTriWorkspace, slantTriPoly]
+  simp only [List.map_nil, List.flatten_nil, List.append_nil]
+  unfold generalPositionOf xCoordsOf slantTriVerts
+  simp only [List.map_cons, List.map_nil]
+  simp only [slA, slB, slC]
+  simp
+
+/-- Slant strip carrier: inside free space, holding `!₂[1, 1 / 2]`. -/
+theorem test_stripCond_carrier_subset_slant :
+    ∀ (h1 : edgeY (slA, slB) 0 ≤ edgeY (slC, slA) 0)
+      (h2 : edgeY (slA, slB) 3 ≤ edgeY (slC, slA) 3)
+      (hnd : edgeY (slA, slB) 0 < edgeY (slC, slA) 0 ∨
+        edgeY (slA, slB) 3 < edgeY (slC, slA) 3),
+      (slabTrap 0 3 (slA, slB) (slC, slA)
+        test_stripCond_isSlab_slant.2.2.1 h1 h2 hnd).carrier ⊆
+        slantTriWorkspace.freeSpace ∧
+      (!₂[1, 1 / 2] : plane) ∈
+        (slabTrap 0 3 (slA, slB) (slC, slA)
+          test_stripCond_isSlab_slant.2.2.1 h1 h2 hnd).carrier := by
+  intro h1 h2 hnd
+  constructor
+  · exact slabTrap_carrier_subset_of_stripCond slant_gp
+      test_stripCond_isSlab_slant
+  · rw [mem_slabTrap_carrier, edgeY_eq, edgeY_eq]
+    simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one]
+    norm_num [slA_x, slB_x, slC_x, slA_y, slB_y, slC_y]
+
+/-- Holed-workspace strip carrier: inside free space, holding `!₂[3, 2]`. -/
+theorem test_stripCond_carrier_subset_gpHole :
+    ∀ (h1 : edgeY (h2C, h2A) (57 / 20) ≤ edgeY (slC, slA) (57 / 20))
+      (h2 : edgeY (h2C, h2A) (13 / 4) ≤ edgeY (slC, slA) (13 / 4))
+      (hnd : edgeY (h2C, h2A) (57 / 20) < edgeY (slC, slA) (57 / 20) ∨
+        edgeY (h2C, h2A) (13 / 4) < edgeY (slC, slA) (13 / 4)),
+      (slabTrap (57 / 20) (13 / 4) (h2C, h2A) (slC, slA)
+        test_stripCond_extend_right_gpHole.2.2.1 h1 h2 hnd).carrier ⊆
+        gpHoleWorkspace.freeSpace ∧
+      (!₂[3, 2] : plane) ∈
+        (slabTrap (57 / 20) (13 / 4) (h2C, h2A) (slC, slA)
+          test_stripCond_extend_right_gpHole.2.2.1 h1 h2 hnd).carrier := by
+  intro h1 h2 hnd
+  constructor
+  · exact slabTrap_carrier_subset_of_stripCond gpHole_gp
+      test_stripCond_extend_right_gpHole
+  · rw [mem_slabTrap_carrier, edgeY_eq, edgeY_eq]
+    simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one]
+    norm_num [h2A_x, h2A_y, h2C_x, h2C_y, slA_x, slA_y, slC_x, slC_y]
+
+/-- Holed-workspace strip carrier: disjoint from every vertex wall. -/
+theorem test_stripCond_disjoint_gpHole :
+    ∀ (h1 : edgeY (h2C, h2A) (57 / 20) ≤ edgeY (slC, slA) (57 / 20))
+      (h2 : edgeY (h2C, h2A) (13 / 4) ≤ edgeY (slC, slA) (13 / 4))
+      (hnd : edgeY (h2C, h2A) (57 / 20) < edgeY (slC, slA) (57 / 20) ∨
+        edgeY (h2C, h2A) (13 / 4) < edgeY (slC, slA) (13 / 4)),
+      ∀ s ∈ wallSet gpHoleWorkspace, Disjoint
+        (slabTrap (57 / 20) (13 / 4) (h2C, h2A) (slC, slA)
+          test_stripCond_extend_right_gpHole.2.2.1 h1 h2 hnd).carrier
+        s.carrier := by
+  intro h1 h2 hnd
+  exact slabTrap_carrier_disjoint_wallSet_of_stripCond gpHole_gp
+    test_stripCond_extend_right_gpHole
+
+/-- Slant strip carrier: disjoint from every vertex wall. -/
+theorem test_stripCond_disjoint_slant :
+    ∀ (h1 : edgeY (slA, slB) 0 ≤ edgeY (slC, slA) 0)
+      (h2 : edgeY (slA, slB) 3 ≤ edgeY (slC, slA) 3)
+      (hnd : edgeY (slA, slB) 0 < edgeY (slC, slA) 0 ∨
+        edgeY (slA, slB) 3 < edgeY (slC, slA) 3),
+      ∀ s ∈ wallSet slantTriWorkspace, Disjoint
+        (slabTrap 0 3 (slA, slB) (slC, slA)
+          test_stripCond_isSlab_slant.2.2.1 h1 h2 hnd).carrier
+        s.carrier := by
+  intro h1 h2 hnd
+  exact slabTrap_carrier_disjoint_wallSet_of_stripCond slant_gp
+    test_stripCond_isSlab_slant
+
 #print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY
 #print axioms frontier_slice_subset
@@ -1357,5 +1475,8 @@ theorem test_exists_isFaceTrap_apply_slant :
 #print axioms isFaceTrap_unique_right
 #print axioms exists_isFaceTrap_of_startPair
 #print axioms consecFreeAt_exists_isFaceTrap
+#print axioms exists_isSlab_around
+#print axioms slabTrap_carrier_subset_of_stripCond
+#print axioms slabTrap_carrier_disjoint_wallSet_of_stripCond
 
 end Cslib.Planning.MotionPlanning.VerticalDecompositionCellsTests
