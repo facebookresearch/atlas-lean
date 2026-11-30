@@ -18,12 +18,15 @@ open Filter MetaMathlibExt
 private def colors (a : ZMod 4) : Option (Fin 2 → ZMod 4) :=
   if a = 3 then some ![1, 0] else none
 
--- At `p = 7` the sole admissible tuple is `(1, 4)`, contributing `1 * 2^2 = 4`.
--- Reflection gives `(3, 6)`, which contributes `5^2 * 6 = 3` before the odd-weight sign.
-example : finiteMZVColored 7 4 ![1, 2] colors = 4 ∧
-    (-1) ^ (∑ i, (![1, 2] : Fin 2 → ℕ) i) *
-      finiteMZVColored 7 4 (![1, 2] ∘ Fin.rev)
-        (fun a => (colors a).map fun β i => a - β (Fin.rev i)) = 4 := by
+-- At `p = 7` the sole admissible tuple is `(1, 3)`, contributing `5^2 = 4` modulo `7`.
+-- The reflected colors are `(0, 2)`, selecting `(4, 6)` and giving `-(2^2 * 6) = 4`.
+-- Complementing without reversing selects `(2, 4)` instead, giving `-(4^2 * 2) = 3`.
+example :
+    let c : ZMod 4 → Option (Fin 2 → ZMod 4) := fun a => if a = 3 then some ![1, 3] else none
+    finiteMZVColored 7 4 ![1, 2] c = 4 ∧
+      (-1) ^ (∑ i, (![1, 2] : Fin 2 → ℕ) i) *
+        finiteMZVColored 7 4 (![1, 2] ∘ Fin.rev)
+          (fun a => (c a).map fun β i => a - β (Fin.rev i)) = 4 := by
   simp only [finiteMZVColored_eq_sum_ite]
   decide +kernel
 
