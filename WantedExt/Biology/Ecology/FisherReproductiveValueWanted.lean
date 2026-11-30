@@ -34,45 +34,13 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Domains.Biology.Ecology.FisherReproductiveValue
 
 @[expose] public section
 
 namespace WantedExt.Biology.Ecology.FisherReproductiveValueWanted
 
 open MeasureTheory Set Real
-
-/-- Fisher's **reproductive value** at age `x`:
-`v(x) = (e^{rx} / l(x)) ∫_x^∞ e^{-ry} l(y) b(y) dy`. -/
-noncomputable def reproductiveValue (l b : ℝ → ℝ) (r x : ℝ) : ℝ :=
-  exp (r * x) / l x * ∫ y in Ioi x, exp (-(r * y)) * l y * b y
-
-/-- Standing hypotheses on a **continuous life table** with last reproductive age `ω > 0`:
-`pos_omega` requires `0 < ω`, survival `l` is positive on `[0, ∞)` with `l(0) = 1` and `l' = -μ l`
-there (`μ` continuous), fecundity `b` is continuous and nonnegative on `[0, ∞)` and vanishes after
-`ω`, and `r` is the root of the characteristic equation `∫_0^∞ e^{-rx} l(x) b(x) dx = 1`. -/
-structure IsLifeTable (l μ b : ℝ → ℝ) (ω r : ℝ) : Prop where
-  pos_omega : 0 < ω
-  l_zero : l 0 = 1
-  l_pos : ∀ x, 0 ≤ x → 0 < l x
-  continuousOn_mu : ContinuousOn μ (Ici 0)
-  hasDerivWithinAt_l : ∀ x, 0 ≤ x → HasDerivWithinAt l (-(μ x * l x)) (Ici 0) x
-  continuousOn_b : ContinuousOn b (Ici 0)
-  b_nonneg : ∀ x, 0 ≤ x → 0 ≤ b x
-  b_eq_zero : ∀ x, ω < x → b x = 0
-  char_eq : ∫ x in Ioi 0, exp (-(r * x)) * l x * b x = 1
-
-/-- **Normalization and balance equation of reproductive value** (Fisher 1930, ch. II). Under
-the continuous life-table assumptions `IsLifeTable l μ b ω r` (`ω > 0`, `l(0) = 1`, `l > 0` on
-`[0, ∞)` with `l' = -μ l`, continuous `μ`, continuous `b ≥ 0` vanishing after `ω`, and
-`∫_0^∞ e^{-rx} l(x) b(x) dx = 1`), we have `v(0) = 1`, and for every `x > 0`,
-`v'(x) = (μ(x) + r) v(x) - b(x) v(0)`.
-
-Source: Fisher (1930), ch. II, pp. 27, 30. -/
-public theorem_wanted reproductiveValue_zero_and_hasDerivAt {l μ b : ℝ → ℝ} {ω r : ℝ}
-    (h : IsLifeTable l μ b ω r) :
-    reproductiveValue l b r 0 = 1 ∧
-      ∀ x, 0 < x → HasDerivAt (reproductiveValue l b r)
-        ((μ x + r) * reproductiveValue l b r x - b x * reproductiveValue l b r 0) x
 
 /-- **Fisher's theorem on total reproductive value** (Fisher 1930, ch. II). Under the continuous
 life-table assumptions `IsLifeTable l μ b ω r`, let `n(x, t)` be continuous on `[0, ∞) × [0, ∞)`,
