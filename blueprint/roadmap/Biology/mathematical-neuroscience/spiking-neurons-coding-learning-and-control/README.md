@@ -18,3 +18,4 @@ Spiking and threshold neurons and the statistics of spike trains: coincidence de
 - [Time-optimal selective spiking control](time-optimal-selective-spiking-control/README.md)
 - [Turing completeness of STDP networks](turing-completeness-of-stdp-networks/README.md)
 - [Variational sensitivity of rhythmic motor systems](variational-sensitivity-of-rhythmic-motor-systems/README.md)
+- [Piecewise contractive integrate-and-fire networks](piecewise-contractive-integrate-and-fire-networks/README.md)

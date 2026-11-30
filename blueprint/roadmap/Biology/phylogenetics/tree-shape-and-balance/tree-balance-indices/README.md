@@ -7,3 +7,4 @@ Shape statistics of rooted bifurcating phylogenetic trees that measure how evenl
 - [Characterization of minimal Colless trees](characterization-of-minimal-colless-trees.md)
 - [Minimal Colless trees have minimum Sackin index](minimal-colless-trees-minimize-the-sackin-index.md)
 - [Closed-form minimum total cophenetic index via halving recurrences](closed-form-minimum-total-cophenetic-index-via-halving-recurrences.md)
+- [Axioms of tree balance indices](axioms-of-tree-balance-indices/README.md)

@@ -5,3 +5,4 @@ Rooted binary phylogenetic networks generalize phylogenetic trees by allowing re
 - [Tree-child networks](tree-child-networks.md)
 - [Tree-based networks and support trees](tree-based-networks-and-support-trees.md)
 - [Inclusion hierarchy of phylogenetic network classes](inclusion-hierarchy-of-phylogenetic-network-classes.md)
+- [Network classes and their characterizations](network-classes-and-their-characterizations/README.md)

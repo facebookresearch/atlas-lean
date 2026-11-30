@@ -29,5 +29,3 @@ Reaction–diffusion models of biological spread and spatial patterning, includi
 - [Chemotaxis, collective alignment and reaction-diffusion wavetrains](chemotaxis-alignment-and-wavetrains/README.md)
 
 - [Flux-based auxin canalization](flux-based-auxin-canalization/README.md)
-- [Diffusivity estimation in stochastic activator inhibitor models](diffusivity-estimation-in-stochastic-activator-inhibitor-models/README.md)
-- [Transient clusters in actin-turnover models](transient-clusters-in-actin-turnover-models/README.md)

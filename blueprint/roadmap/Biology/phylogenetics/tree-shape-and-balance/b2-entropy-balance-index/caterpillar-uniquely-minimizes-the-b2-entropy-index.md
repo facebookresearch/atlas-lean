@@ -28,7 +28,7 @@ by induction on $n$. Binary minimality follows from the grafting identity: repla
 
 ## Depends on
 
-- [Balance and imbalance index axioms for rooted tree shapes](../axioms-of-tree-balance-indices/balance-and-imbalance-index-axioms.md)
+- [Balance and imbalance index axioms for rooted tree shapes](../tree-balance-indices/axioms-of-tree-balance-indices/balance-and-imbalance-index-axioms.md)
 
 ## Sources
 

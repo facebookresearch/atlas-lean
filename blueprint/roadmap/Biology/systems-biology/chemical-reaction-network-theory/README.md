@@ -19,5 +19,3 @@
 - [Generalized mass action systems](generalized-mass-action-systems/README.md)
 - [Linear elimination of steady-state variables](linear-elimination-of-steady-state-variables/README.md)
 - [Toric steady states](toric-steady-states/README.md)
-- [Translated chemical reaction networks](translated-chemical-reaction-networks/README.md)
-- [Variable elimination in PTM networks](variable-elimination-in-ptm-networks/README.md)
