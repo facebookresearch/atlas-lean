@@ -18,14 +18,14 @@ that disagrees with the species tree is more probable than the one that agrees.
 it is [sequence alignment](bioinformatics/sequence-alignment/README.md), from Needleman–Wunsch and Smith–Waterman to
 affine-gap, linear-space and wavefront alignment and profile hidden Markov models.
 [Phylogenetics](phylogenetics/README.md) reconstructs trees from sequences, with the
-[Jukes–Cantor model](phylogenetics/jukes-cantor-model/README.md), neighbor joining and
-[Felsenstein's pruning algorithm](phylogenetics/felsenstein-s-pruning-algorithm/README.md).
+[Jukes–Cantor model](phylogenetics/substitution-models/jukes-cantor-model/README.md), neighbor joining and
+[Felsenstein's pruning algorithm](phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/README.md).
 [Statistical genetics](statistical-genetics/README.md) treats genome-wide association studies, with
 [LD score regression](statistical-genetics/ld-score-regression/README.md) and Mendelian randomization;
 [population structure](population-structure/README.md) uses Patterson's f-statistics and admixture graphs;
 [quantitative genetics](quantitative-genetics/README.md) has Fisher's decomposition of genetic variance; and in
 [systems biology](systems-biology/README.md) the
-[deficiency-zero theorem](systems-biology/complex-balancing-and-the-deficiency-zero-theore/README.md) gives a weakly
+[deficiency-zero theorem](systems-biology/reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/README.md) gives a weakly
 reversible mass-action network of deficiency zero exactly one equilibrium in each positive stoichiometric
 compatibility class.
 
@@ -39,6 +39,7 @@ compatibility class.
 - [Cancer genomics](cancer-genomics/README.md)
 - [Bioinformatics](bioinformatics/README.md)
 - [Systems biology](systems-biology/README.md)
+- [Biochemistry](biochemistry/README.md)
 - [Pharmacokinetics and pharmacodynamics](pharmacokinetics/README.md)
 - [Population and evolutionary dynamics](population-dynamics/README.md)
 - [Reaction–diffusion and pattern formation](pattern-formation/README.md)
