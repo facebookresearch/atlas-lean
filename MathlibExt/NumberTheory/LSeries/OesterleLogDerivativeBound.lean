@@ -229,6 +229,7 @@ theorem re_logDeriv_partialEuler_one_ge
     (∑ p ∈ P, (deriv (eulerFactor α β α' β' p) 1 / eulerFactor α β α' β' p 1).re) -
         4 * V ^ (-(1 / 2 : ℝ)) / (1 - V⁻¹) * Real.log V ≤
       (deriv (partialEuler α β α' β' U) 1 / partialEuler α β α' β' U 1).re := by
+  classical
   obtain ⟨hP, hrest, huniq⟩ := hshape
   have he : (1 : ℝ) < Real.exp 2 := by
     have := Real.add_one_le_exp (2 : ℝ); linarith
@@ -246,23 +247,20 @@ theorem re_logDeriv_partialEuler_one_ge
     funext z; simp only [partialEuler, Finset.prod_apply, S]
   rw [← logDeriv_apply, hprod, logDeriv_prod (fun p hp => (hfact p hp).1)
     (fun p hp => (hfact p hp).2.1), ← Finset.sum_sdiff hPS, add_re, re_sum, re_sum]
-  set A := (S \ P).filter fun p : ℕ => V ≤ (p : ℝ)
+  set A := (S \ P).filter fun p : ℕ => ¬ ∀ s, eulerFactor α β α' β' p s = 1
   have hA : A.card ≤ 1 := by
     rw [Finset.card_le_one]
     intro p hp q hq
     simp only [A, S, Finset.mem_filter, Finset.mem_sdiff, Finset.mem_range, Nat.lt_ceil] at hp hq
     exact huniq p q hp.1.1.2 hq.1.1.2 hp.1.1.1 hq.1.1.1 hp.1.2 hq.1.2 hp.2 hq.2
-  have hzero : ∀ p ∈ (S \ P).filter (fun p : ℕ => ¬ V ≤ (p : ℝ)),
+  have hzero : ∀ p ∈ (S \ P).filter (fun p : ℕ => ¬ ¬ ∀ s, eulerFactor α β α' β' p s = 1),
       (logDeriv (eulerFactor α β α' β' p) 1).re = 0 := by
     intro p hp
-    simp only [S, Finset.mem_filter, Finset.mem_sdiff, Finset.mem_range, Nat.lt_ceil] at hp
-    rcases hrest p hp.1.1.2 hp.1.1.1 hp.1.2 with h | h
-    · exact absurd h hp.2
-    · have : eulerFactor α β α' β' p = fun _ => 1 := funext h
-      rw [this, logDeriv_apply, deriv_const]
-      simp
-  rw [← Finset.sum_filter_add_sum_filter_not (S \ P) (fun p : ℕ => V ≤ (p : ℝ)),
-    Finset.sum_eq_zero hzero, add_zero]
+    have : eulerFactor α β α' β' p = fun _ => 1 := funext (not_not.1 (Finset.mem_filter.1 hp).2)
+    rw [this, logDeriv_apply, deriv_const]
+    simp
+  rw [← Finset.sum_filter_add_sum_filter_not (S \ P)
+    (fun p : ℕ => ¬ ∀ s, eulerFactor α β α' β' p s = 1), Finset.sum_eq_zero hzero, add_zero]
   have hAbound : -(4 * V ^ (-(1 / 2 : ℝ)) / (1 - V⁻¹) * Real.log V) ≤
       ∑ p ∈ A, (logDeriv (eulerFactor α β α' β' p) 1).re := by
     have hα₃ : 0 ≤ 4 * V ^ (-(1 / 2 : ℝ)) / (1 - V⁻¹) * Real.log V := by
@@ -274,7 +272,11 @@ theorem re_logDeriv_partialEuler_one_ge
     · rw [h, Finset.sum_empty]; linarith
     · have hmem : p₀ ∈ A := by rw [h]; exact Finset.mem_singleton_self p₀
       have hS : p₀ ∈ S := (Finset.mem_sdiff.1 (Finset.mem_filter.1 hmem).1).1
-      have hVp : V ≤ (p₀ : ℝ) := (Finset.mem_filter.1 hmem).2
+      have hnP : p₀ ∉ P := (Finset.mem_sdiff.1 (Finset.mem_filter.1 hmem).1).2
+      have hS' := Finset.mem_filter.1 hS
+      have hVp : V ≤ (p₀ : ℝ) :=
+        (hrest p₀ hS'.2 (Nat.lt_ceil.1 (Finset.mem_range.1 hS'.1)) hnP).resolve_right
+          (Finset.mem_filter.1 hmem).2
       rw [h, Finset.sum_singleton]
       exact le_trans (neg_le_neg (alpha3_anti hV hVp)) (hfact p₀ hS).2.2
   simp only [logDeriv_apply] at hAbound ⊢
