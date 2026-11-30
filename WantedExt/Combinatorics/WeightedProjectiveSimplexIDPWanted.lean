@@ -15,11 +15,13 @@ public import Mathlib.RingTheory.PowerSeries.Basic
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexCoefficients
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexEhrhart
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexFiniteMultiplicity
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexGeometricFactorization
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexHStar
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDP
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexOneSupported
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexReflexive
 public import MathlibExt.Geometry.LatticePointEnumerator
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexSupportReflexive
 
 /-!
 # The integer decomposition property and weighted projective space simplices (statements)
@@ -57,47 +59,6 @@ public def IsHStarUnimodal {ι : Type*} [Fintype ι] (P : Set (ι → ℝ)) : Pr
 
 /-! ## Weight and support notation -/
 
-/-- **The integer $\ell$ of support data.** For tuples $r = (r_1, \dots, r_d)$ and
-$x = (x_1, \dots, x_d)$ of natural numbers, let $L = \operatorname{lcm}(r_1, \dots, r_d)$, with
-$L = 1$ when $d = 0$. Then $\ell(r, x)$ is the natural-number quotient
-$\lfloor (1 + \sum_{i=1}^{d} x_i r_i) / L \rfloor$, taken to be $0$ when $L = 0$.
-
-Under the reflexivity hypothesis of the results that use $\ell$, $L$ divides
-$1 + \sum_i x_i r_i$, so the division is exact.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Lemma 1. -/
-public def setupEll {d : ℕ} (r x : Fin d → ℕ) : ℕ :=
-  (1 + ∑ i, x i * r i) / weightLcm (List.ofFn r)
-
-/-- **The exponent $u(\alpha)$ of support data.** For tuples $r = (r_1, \dots, r_d)$ and
-$x = (x_1, \dots, x_d)$ of natural numbers and a natural number $\alpha$, let $\ell = \ell(r, x)$
-be the integer of the support data and $s_1, \dots, s_d$ its complementary factors. Then
-$u(\alpha) = \alpha \ell - \sum_{i=1}^{d} x_i \lfloor \alpha / s_i \rfloor$, computed in the
-natural numbers: the subtraction is truncated at $0$, and $\lfloor \alpha / s_i \rfloor$ is
-taken to be $0$ when $s_i = 0$.
-
-The results that use $u$ assume valid support data and reflexivity.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 6. -/
-public def setupU {d : ℕ} (r x : Fin d → ℕ) (α : ℕ) : ℕ :=
-  α * setupEll r x - ∑ i, x i * (α / setupS r i)
-
-/-- **The polynomial $g_r^x$.** For tuples $r = (r_1, \dots, r_d)$ and $x = (x_1, \dots, x_d)$
-of natural numbers, let $L = \operatorname{lcm}(r_1, \dots, r_d)$, with $L = 1$ when $d = 0$, and
-let $u(\alpha)$ be the exponent of the support data $(r, x)$ at $\alpha$. Then $g_r^x$ is the
-polynomial with integer coefficients $g_r^x(z) = \sum_{\alpha = 0}^{L - 1} z^{u(\alpha)}$, which
-is $0$ when $L = 0$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 6. -/
-public noncomputable def setupG {d : ℕ} (r x : Fin d → ℕ) : Polynomial ℤ :=
-  ∑ α ∈ Finset.range (weightLcm (List.ofFn r)), Polynomial.X ^ setupU r x α
-
 /-- **IDP-necessary condition.** A vector of natural-number weights $q = (q_1, \dots, q_n)$
 satisfies the IDP-necessary condition when $1 + \sum_{i=1}^n (q_i \bmod q_j) = q_j$ for every
 $j$, where $q_i \bmod q_j$ is the remainder of $q_i$ on division by $q_j$ (with the convention
@@ -111,20 +72,6 @@ public def SatisfiesIDPNecessary {n : ℕ} (q : Fin n → ℕ) : Prop :=
 
 /-! ## Theorems 1--9 -/
 
-/-- **Reflexivity criterion in support form.** Let $d \ge 1$, let $r_1, \dots, r_d$ be pairwise
-distinct natural numbers with $r_i \ge 1$, and let $x_1, \dots, x_d$ be natural numbers with
-$x_i \ge 1$. Let $q = (r_1^{x_1}, \dots, r_d^{x_d})$ be the weight vector in which each $r_i$ is
-repeated $x_i$ times, in this order. The weighted projective simplex with weights $q$ is
-reflexive if and only if $\operatorname{lcm}(r_1, \dots, r_d)$ divides
-$1 + \sum_{i=1}^d x_i r_i$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 1. -/
-public theorem_wanted reflexive_support_iff_lcm_dvd {d : ℕ} (r x : Fin d → ℕ)
-    (hvalid : ValidSupport r x) :
-    IsReflexive (weightedSimplexList (expandSupport r x)) ↔
-      weightLcm (List.ofFn r) ∣ 1 + ∑ i, x i * r i
 
 /-- **Affine free sum.** For sets $P \subseteq \mathbb{R}^n$ and $Q \subseteq \mathbb{R}^m$ and a
 point $v \in \mathbb{R}^m$, the affine free sum $P *_v Q \subseteq \mathbb{R}^n \times \mathbb{R}^m$
@@ -271,28 +218,6 @@ Liam Solus, *The Integer Decomposition Property and Weighted Projective Space Si
 INTEGERS 24 (2024), Article A60, Theorem 5. -/
 public theorem_wanted weightedSimplex_hStar_formula (q : List ℕ) (hq : ∀ a ∈ q, 1 ≤ a) :
     IsHStarPolynomial (weightedSimplexList q) (hStarFormula q)
-
-/-- **Geometric factorization of the $h^*$ formula.** Let $d \ge 1$, let $r_1, \dots, r_d$ be
-pairwise distinct positive integers, let $x_1, \dots, x_d$ be positive integers, and let
-$q = (r_1^{x_1}, \dots, r_d^{x_d})$ be the list in which each $r_i$ is repeated $x_i$ times.
-Suppose that the weighted simplex $\Delta_{(1,q)}$, the convex hull of the standard basis vectors
-and $-q$, is reflexive. Put $L = \operatorname{lcm}(r_1, \dots, r_d)$,
-$\ell = \lfloor (1 + \sum_i x_i r_i) / L \rfloor$, $s_i = L / r_i$ and
-$u(\alpha) = \alpha \ell - \sum_i x_i \lfloor \alpha / s_i \rfloor$, and let
-$g_r^x(z) = \sum_{0 \le \alpha < L} z^{u(\alpha)}$. Then the $h^*$ formula of $q$ equals
-$(\sum_{0 \le t < \ell} z^t) \, g_r^x(z)$.
-
-The subtraction in $u(\alpha)$ is truncated at $0$, as in the natural numbers. Reflexivity
-supplies exactness of $\ell$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 6. -/
-public theorem_wanted hStar_geometric_factorization {d : ℕ} (r x : Fin d → ℕ)
-    (hvalid : ValidSupport r x)
-    (href : IsReflexive (weightedSimplexList (expandSupport r x))) :
-    hStarFormula (expandSupport r x) =
-      (∑ t ∈ Finset.range (setupEll r x), Polynomial.X ^ t) * setupG r x
 
 /-- **Multiplicity bounds for IDP reflexive weighted simplices.** Let $r_1 < r_2 < \dots < r_d$
 be positive integers, let $x_1, \dots, x_d$ be positive integers, and let
@@ -663,19 +588,6 @@ public theorem hStarFormula_two_two_three :
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, h]
   norm_num
   ring
-
-/-- **The integer $\ell$ for the weights $(1^7, 3^4, 5^5)$.** For the support values
-$r = (1, 3, 5)$ with multiplicities $x = (7, 4, 5)$, that is, for the weight vector
-$q = (1^7, 3^4, 5^5)$, the integer
-$\ell(r, x) = \lfloor (1 + \sum_i x_i r_i) / \operatorname{lcm}(r_1, r_2, r_3) \rfloor$ equals $3$.
-
-Indeed $1 + 7 \cdot 1 + 4 \cdot 3 + 5 \cdot 5 = 45$ and $\operatorname{lcm}(1, 3, 5) = 15$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article A60,
-example after Theorem 6. -/
-public theorem setupEll_example : setupEll ![1, 3, 5] ![7, 4, 5] = 3 := by
-  decide
 
 /-- **The almost-IDP weight vector for $n = 1$.** The weight vector
 $q(n) = (1^{2n-1}, 3n, 10n, 15n)$ of Theorem 13, where $1^{2n-1}$ denotes $2n-1$ entries
