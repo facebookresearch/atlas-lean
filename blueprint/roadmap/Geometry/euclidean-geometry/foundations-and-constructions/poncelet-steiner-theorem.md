@@ -6,7 +6,7 @@ The supplied circle may be intersected by constructed lines, but no new circle i
 
 ## Proof sketch
 
-Construct parallels and bisected segments using the supplied centered circle, then simulate the intersections involving circles. The auxiliary-point rules and exceptional configurations must be handled in the construction model specified below.
+The expansion below must simulate each compass step with the straightedge and the supplied centered circle. The auxiliary-point rules and exceptional configurations must be handled in the construction model specified there.
 
 ## Depends on
 
@@ -22,7 +22,7 @@ Specify a precise model of straightedge constructions with freely chosen points 
 
 Akopyan and Fedorov's general algorithm starts from four auxiliary points in general position and repeatedly adds all lines through pairs of points, intersections of distinct nonparallel lines, and isolated intersections with the supplied curves. Their Proposition 15 relates this to their dense-set definition of non-constructibility. Use this result, or the equivalent game treatment, to justify the chosen model rather than imposing an unsourced restriction to finitely many point and line exclusions.
 
-The deterministic closure for compass constructions cannot simply be reused: beginning with only the center and one marked point of the supplied circle would keep every deterministically generated line on the same diameter. Break the classical parallel, midpoint and intersection constructions into lemmas with their exceptional configurations and case distinctions handled, then prove that each permitted straightedge-and-compass operation can be simulated.
+The deterministic closure for compass constructions cannot simply be reused: beginning with only the center and one marked point of the supplied circle would keep every deterministically generated line on the same diameter. Break the simulations into lemmas with their exceptional configurations and case distinctions handled, then prove that each permitted straightedge-and-compass operation can be simulated.
 
 ## Sources
 
