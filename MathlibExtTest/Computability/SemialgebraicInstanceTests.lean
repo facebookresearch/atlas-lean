@@ -240,6 +240,32 @@ theorem decode_rat_noncanon_none :
     exact absurd hred (by decide)
   exact ite_eq_right hfalse
 
+/-- Decoding the pair `(0, 2)` as a rational fails: the numerator
+matches the canonical form but the denominator does not. -/
+theorem decode_rat_zero_num_none :
+    (MetaMathlibExt.BitstringEncoding.bitDecode
+        (MetaMathlibExt.BitstringEncoding.bitEncode ((0 : ℤ), (2 : ℕ))) :
+        Option ℚ) = none
+  := by
+  show Option.bind (MetaMathlibExt.BitstringEncoding.bitDecode
+      (MetaMathlibExt.BitstringEncoding.bitEncode ((0 : ℤ), (2 : ℕ))) :
+      Option (ℤ × ℕ)) (fun (p : ℤ × ℕ) =>
+        let q₀ := (p.1 : ℚ) / (p.2 : ℚ)
+        if q₀.num = p.1 ∧ q₀.den = p.2 then some q₀ else none) = none
+  rw [MetaMathlibExt.BitstringEncoding.bitDecode_bitEncode, Option.bind_some]
+  show (if (((0 : ℤ) : ℚ) / ((2 : ℕ) : ℚ)).num = (0 : ℤ) ∧
+      (((0 : ℤ) : ℚ) / ((2 : ℕ) : ℚ)).den = (2 : ℕ)
+    then some ((((0 : ℤ) : ℚ) / ((2 : ℕ) : ℚ))) else none) = none
+  have h02 : ((0 : ℤ) : ℚ) / ((2 : ℕ) : ℚ) = 0 := by
+    rw [Int.cast_zero, zero_div]
+  have hfalse : ¬ ((((0 : ℤ) : ℚ) / ((2 : ℕ) : ℚ)).num = (0 : ℤ) ∧
+      (((0 : ℤ) : ℚ) / ((2 : ℕ) : ℚ)).den = (2 : ℕ)) := by
+    rw [h02, Rat.num_zero]
+    intro h
+    have hden : (0 : ℚ).den = 1 := Rat.den_zero
+    omega
+  exact ite_eq_right hfalse
+
 /-- A valid token prefix with leftovers does not parse. -/
 theorem parse_leftover_none : Formula.parse [0, 1] = none := by
   decide

@@ -98,8 +98,8 @@ noncomputable def Instance.d (I : Instance) : ℕ :=
 
 /-- Modeled structural cost of a monomial: framing plus coefficient
 bits (`1 + bits coeff.num.natAbs` and `bits coeff.den`) plus
-per-variable exponent bits. This is a structural size measure, not
-the length of the encoded bitstring. -/
+per-variable exponent costs (`1 + bits (exps v)`). This is a
+structural size measure, not the length of the encoded bitstring. -/
 def Monomial.size {n : ℕ} (m : Monomial n) : ℕ :=
   1 + (1 + Nat.size m.coeff.num.natAbs) + Nat.size m.coeff.den +
     Finset.univ.sum fun v => (1 + Nat.size (m.exps v))
