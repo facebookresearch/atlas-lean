@@ -10,6 +10,7 @@ Ergodic theory studies measure-preserving transformations and their statistical 
 - [Multiplicative recurrence along Pythagorean pairs](multiplicative-recurrence-along-pythagorean-pair/README.md)
 - [Rokhlin lemma](rokhlin-lemma/README.md)
 - [Birkhoff ergodic theorem](birkhoff-ergodic-theorem/README.md)
+- [Orbit averages in discrete and continuous time](orbit-averages-in-discrete-and-continuous-time/README.md)
 - [Von Neumann mean ergodic theorem](von-neumann-mean-ergodic-theorem/README.md)
 - [Kingman's subadditive ergodic theorem](kingman-s-subadditive-ergodic-theorem/README.md)
 - [Furstenberg multiple recurrence theorem](furstenberg-multiple-recurrence.md)
@@ -18,3 +19,6 @@ Ergodic theory studies measure-preserving transformations and their statistical 
 - [Multiple ergodic averages and recurrence](multiple-ergodic-averages-and-recurrence/README.md)
 - [Kolmogorov–Sinai entropy](kolmogorov-sinai-entropy/README.md)
 - [Poincaré recurrence theorem](ae-frequently-mem-of-mem.md)
+
+- [Simple Lebesgue spectrum on the smooth three-torus](simple-lebesgue-spectrum-on-the-three-torus.md)
+- [A finite-entropy system with no smooth positive-density model](finite-entropy-without-smooth-positive-density-model.md)
