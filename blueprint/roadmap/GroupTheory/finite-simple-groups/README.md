@@ -6,6 +6,7 @@ Finite simple and almost simple groups and the local analysis behind their class
 - [Baer–Suzuki theorem](baer-suzuki-theorem/README.md)
 - [Bender–Suzuki theorem](bender-suzuki-theorem/README.md)
 - [Brauer–Suzuki theorem](brauer-suzuki-theorem/README.md)
+- [Composition series and the Hölder program](composition-series-and-the-holder-program/README.md)
 - [Glauberman Z*-theorem](glauberman-z-theorem/README.md)
 - [Involution centralizers](involution-centralizers/README.md)
 - [Mathieu group M₂₃](mathieu-group-m/README.md)

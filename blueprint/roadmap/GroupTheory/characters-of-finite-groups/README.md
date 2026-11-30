@@ -11,6 +11,7 @@ Complex characters and representations used to study finite groups: class functi
 - [Character values of simple groups](character-values-of-simple-groups/README.md)
 - [Convolution on finite groups](convolution-on-finite-groups/README.md)
 - [Frobenius group determinant](frobenius-group-determinant/README.md)
+- [Induced characters and Frobenius–Schur indicators](induced-characters-and-frobenius-schur-indicators/README.md)
 - [Integer group determinants](integer-group-determinants/README.md)
 - [Irreducible characters and class functions](irreducible-characters-and-class-functions/README.md)
 - [McKay conjecture](mckay-conjecture/README.md)
