@@ -8,9 +8,9 @@ classical $T_p$ and $\langle n \rangle$ on $S_2(\Gamma_1(N))$ by
 [Comparison of X₁(N) and its Hecke operators with the analytic modular curve](comparison-of-x1-n-with-the-analytic-modular-curve.md).
 
 Let $f = \sum_{n \ge 1} a_n(f) q^n \in S_2(\Gamma_1(N))$, $q = e^{2\pi i \tau}$, be a normalized eigenform: a
-[cusp form](../../../modular-forms-q-series/modular-forms/cusp-form.md) of weight $2$ for
-[$\Gamma_1(N)$](../../../modular-forms-q-series/modular-forms/congruence-subgroup-gamma1.md) with $a_1(f) = 1$ that
-is an eigenvector of the [Hecke operators](../../../modular-forms-q-series/modular-forms/hecke-operators-of-level-n.md)
+[cusp form](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md) of weight $2$ for
+[$\Gamma_1(N)$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md) with $a_1(f) = 1$ that
+is an eigenvector of the [Hecke operators](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n.md)
 $T_p$ for all primes $p$ and of the diamond operators $\langle n \rangle$, $n \in (\mathbb{Z}/N\mathbb{Z})^\times$. Let
 $\chi$ be its nebentypus, $\langle n \rangle f = \chi(n) f$, let
 $\theta_f \colon \mathbb{T}_1(N) \to \mathbb{C}$ send each $T$ to its eigenvalue on $f$, so $\theta_f((T_p)_*) = a_p(f)$ and
@@ -50,9 +50,9 @@ part (iii) gives $\dim A_f = [K_f : \mathbb{Q}]$. Diamond and Im introduce this 
 ## Depends on
 
 - [Hecke operators on the Jacobian of X₁(N) over Z[1/N]](hecke-operators-on-the-jacobian-of-x1-n.md), for $J_{\mathbb{Q}}$ and the action of $\mathbb{T}_1(N)$
-- [Cusp form](../../../modular-forms-q-series/modular-forms/cusp-form.md), for $S_2(\Gamma_1(N))$
-- [Congruence subgroup $\Gamma_1(N)$](../../../modular-forms-q-series/modular-forms/congruence-subgroup-gamma1.md)
-- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../../modular-forms-q-series/modular-forms/hecke-operators-of-level-n.md), for the eigenform condition
+- [Cusp form](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for $S_2(\Gamma_1(N))$
+- [Congruence subgroup $\Gamma_1(N)$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
+- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n.md), for the eigenform condition
 - [Quotient of an abelian variety by an abelian subvariety](../../../../AlgebraicGeometry/abelian-varieties/quotient-by-an-abelian-subvariety.md), for $A_f$
 - [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md), for abelian varieties over $\mathbb{Q}$
 - [Rational Tate modules](../tate-modules/rational-tate-module.md), for $V_\ell(A_f)$ and $V_\ell(J_{\mathbb{Q}})$

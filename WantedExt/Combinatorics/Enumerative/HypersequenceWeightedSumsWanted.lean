@@ -27,6 +27,7 @@ public import MathlibExt.Combinatorics.Enumerative.SuccPowStirlingSecond
 public import MathlibExt.NumberTheory.LucasSequence
 public import MathlibExt.NumberTheory.Recurrences.HyperFibonacciBinomial
 public import WantedExt.NumberTheory.HyperLeonardoWanted
+public import MathlibExt.Combinatorics.Enumerative.HyperFibonacciRecurrence
 
 /-!
 # Hypersequences of an arbitrary sequence and their weighted sums (Parisse)
@@ -79,20 +80,6 @@ public theorem_wanted fib_add_two_mul_eq_sum_choose {r : ℕ} (hr : 1 ≤ r) (n 
         ∑ k ∈ range r, (n + k - 1).choose k * Nat.fib (2 * (r - k)) ∧
       Nat.fib (n + 2 * r) = ∑ k ∈ range (n + 1), (r + k - 1).choose k * Nat.fib (n - k) +
         ∑ k ∈ range r, (n + k - 1).choose k * Nat.fib (2 * (r - k))
-
-/-- **Recurrence for the hyperfibonacci numbers.** Let $F^{(r)}_n$ denote the hyperfibonacci
-numbers. For all natural numbers $r$ and $n$, $F^{(r)}_0 = 0$, $F^{(r)}_1 = 1$, and
-$F^{(r+1)}_{n+2} = F^{(r+1)}_{n+1} + F^{(r+1)}_n + \binom{n+r+1}{r}$.
-
-Equivalently, for $r \ge 1$, $F^{(r)}_{n+2} = F^{(r)}_{n+1} + F^{(r)}_n + \binom{n+r}{r-1}$, the
-form in which Parisse quotes this result of Cristea, Martinjak and Urbiha.
-
-Source: Daniele Parisse, *On Hypersequences of an Arbitrary Sequence and Their Weighted Sums*,
-INTEGERS 24 (2024), Article A70, Theorem 4, Equation (2.9) (`integers-2024-A70-thm-4`). -/
-public theorem_wanted hyperFibonacci_recurrence (r n : ℕ) :
-    hyperFibonacci r 0 = 0 ∧ hyperFibonacci r 1 = 1 ∧
-      hyperFibonacci (r + 1) (n + 2) =
-        hyperFibonacci (r + 1) (n + 1) + hyperFibonacci (r + 1) n + (n + r + 1).choose r
 
 /-- **Power-weighted sums of hypersequences.** Let $a$ be a sequence of complex numbers, let
 $a^{(r)}_n$ denote its hypersequence of generation $r$, let

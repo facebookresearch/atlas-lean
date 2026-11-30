@@ -16,7 +16,7 @@ section $P \colon S \to E$ that is killed by $N$ and has order $N$ on every geom
    $Y_1(N)$ is the preimage of $\mathbb{A}^1_{\mathbb{Z}[1/N]} = \mathbb{P}^1_{\mathbb{Z}[1/N]} - \{\infty\}$;
 3. there is an isomorphism of $X_1(N) \times_{\mathbb{Z}[1/N]} \mathbb{C}$, as a compact Riemann surface, with
    $X_1(N)^{\mathrm{an}} = \mathfrak{H}^*/\Gamma_1(N)$, the compact Riemann surface of the
-   [modular curve of the group $\Gamma_1(N)$ of level $N$](../../../modular-forms-q-series/modular-forms/modular-curve-of-a-group-of-level-n.md),
+   [modular curve of the group $\Gamma_1(N)$ of level $N$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md),
    under which the class of $\tau \in \mathfrak{H}$ is the point of $Y_1(N)(\mathbb{C})$ given by the pair
    $\bigl(\mathbb{C}/(\mathbb{Z} + \mathbb{Z}\tau),\ 1/N\bigr)$.
 
@@ -25,8 +25,8 @@ over $\mathbb{F}_p$: the modular curve has good reduction at $p$.
 
 ## Depends on
 
-- [Congruence subgroup $\Gamma_1(N)$](../../../modular-forms-q-series/modular-forms/congruence-subgroup-gamma1.md), for $\Gamma_1(N) \backslash \mathfrak{H}$
-- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../../modular-forms-q-series/modular-forms/modular-curve-of-a-group-of-level-n.md), for the compact Riemann surface $\mathfrak{H}^*/\Gamma_1(N)$
+- [Congruence subgroup $\Gamma_1(N)$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md), for $\Gamma_1(N) \backslash \mathfrak{H}$
+- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md), for the compact Riemann surface $\mathfrak{H}^*/\Gamma_1(N)$
 - [Smooth morphisms of schemes](../../../../AlgebraicGeometry/schemes-and-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md), for the smoothness of elliptic curves over $\mathbb{Z}[1/N]$-schemes and of $Y_1(N)$ and $X_1(N)$ over $\mathbb{Z}[1/N]$
 
 ## Proof depends on
@@ -44,7 +44,7 @@ This node is still to be broken down. A good expansion states and links:
   $X_1(N)$ over $\mathbb{Z}[1/N]$ (Diamond–Im, §9.3, with Theorem 9.3.7 for the variant $X_\mu(N)$ that uses
   embeddings of $\mu_N$);
 - the comparison of the complex fibre with $\mathfrak{H}^*/\Gamma_1(N)$ of
-  [Modular curve of a group of level $N$](../../../modular-forms-q-series/modular-forms/modular-curve-of-a-group-of-level-n.md), through the moduli interpretation of
+  [Modular curve of a group of level $N$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md), through the moduli interpretation of
   $\Gamma_1(N) \backslash \mathfrak{H}$ by the pairs $\bigl(\mathbb{C}/(\mathbb{Z} + \mathbb{Z}\tau), 1/N\bigr)$, and the
   geometric connectedness of the fibres, which it reduces to the connectedness of $X_1(N)^{\mathrm{an}}$;
 - the curve $X_1(N, p)$ over $\mathbb{Z}[1/Np]$ for triples $(E, P, C)$ with $C$ a finite locally free subgroup

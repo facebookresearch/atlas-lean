@@ -1,6 +1,6 @@
 # Multiplication by n as a Galois covering
 
-Let $A$ be an [abelian variety](../../abelian-varieties/abelian-scheme.md) of dimension $g$ over a separably closed field
+Let $A$ be an [abelian variety](../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension $g$ over a separably closed field
 $k$, with zero $0$, let $\ell$ be a prime different from the characteristic of $k$, and let
 $n = \ell^m$ for an integer $m \ge 1$. Write $A_n(k)$ for the group of points of $A(k)$ killed by $n$.
 
@@ -33,7 +33,7 @@ forces $f = 0$ as $\rho_n$ is surjective.
 
 ## Depends on
 
-- [Abelian scheme](../../abelian-varieties/abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
 - [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group-and-first-cohomology.md),
   for $\pi_1(A, 0)$ and $H^1(A_{\mathrm{et}}, \mathbb{Z}/n\mathbb{Z})$
 

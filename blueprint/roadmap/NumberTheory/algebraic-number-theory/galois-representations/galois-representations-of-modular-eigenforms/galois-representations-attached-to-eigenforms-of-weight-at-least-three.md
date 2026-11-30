@@ -2,15 +2,15 @@
 
 This node is still to be broken down. Let $N \ge 1$ and $k \ge 3$, and let
 $f = \sum_{n \ge 1} a_n(f) q^n \in S_k(\Gamma_1(N))$, $q = e^{2\pi i \tau}$, be a normalized eigenform with
-nebentypus $\chi$: a [cusp form](../../../modular-forms-q-series/modular-forms/cusp-form.md) of weight $k$ for
-[$\Gamma_1(N)$](../../../modular-forms-q-series/modular-forms/congruence-subgroup-gamma1.md) with $a_1(f) = 1$ whose coefficients satisfy, for every $n \ge 1$,
+nebentypus $\chi$: a [cusp form](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md) of weight $k$ for
+[$\Gamma_1(N)$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md) with $a_1(f) = 1$ whose coefficients satisfy, for every $n \ge 1$,
 
 $$a_{pn}(f) + \chi(p)\,p^{k-1}\,a_{n/p}(f) = a_p(f)\,a_n(f) \quad \text{for every prime } p \nmid N, \qquad
 a_{\ell n}(f) = a_\ell(f)\,a_n(f) \quad \text{for every prime } \ell \mid N,$$
 
 with $a_{n/p}(f) = 0$ when $p \nmid n$, and $f \mid_k \gamma = \chi(d) f$ for every
 $\gamma = \left(\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}\right)$ in
-[$\Gamma_0(N)$](../../../modular-forms-q-series/modular-forms/congruence-subgroup-gamma0.md). Let
+[$\Gamma_0(N)$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md). Let
 $K_f = \mathbb{Q}(a_n(f) : n \ge 1) \subset \mathbb{C}$, a number field, let $\ell$ be a prime, $\lambda$ a maximal ideal of
 $\mathcal{O}_{K_f}$ over $\ell$ and $K_{f,\lambda}$ the completion of $K_f$ at $\lambda$, and let $\overline{\mathbb{Z}}$ be the
 integral closure of $\mathbb{Z}$ in $\overline{\mathbb{Q}}$. Then there is an irreducible continuous representation
@@ -31,9 +31,9 @@ $k \ge 3$ of
 
 ## Depends on
 
-- [Cusp form](../../../modular-forms-q-series/modular-forms/cusp-form.md), for $S_k(\Gamma_1(N))$
-- [Congruence subgroup $\Gamma_1(N)$](../../../modular-forms-q-series/modular-forms/congruence-subgroup-gamma1.md)
-- [Congruence subgroup $\Gamma_0(N)$](../../../modular-forms-q-series/modular-forms/congruence-subgroup-gamma0.md), for the nebentypus
+- [Cusp form](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for $S_k(\Gamma_1(N))$
+- [Congruence subgroup $\Gamma_1(N)$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
+- [Congruence subgroup $\Gamma_0(N)$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md), for the nebentypus
 - [Modular forms of type (k, ε) on Γ₀(N)](../deligne-serre-theorem-on-weight-one-forms/modular-forms-of-type-k-epsilon.md), for the nebentypus transformation law $f \mid_k \gamma = \chi(d) f$ on $\Gamma_0(N)$
 
 ## Proof depends on
