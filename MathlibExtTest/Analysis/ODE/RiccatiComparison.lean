@@ -65,6 +65,30 @@ example (t : ℝ) (ht : 0 < t) : (t + 2)⁻¹ ≤ (t + 1)⁻¹ := by
       fun_prop (disch := norm_num)
     simpa using h.tendsto.mono_left nhdsWithin_le_nhds
 
+-- Limit form with a zero limiting gap and a strict differential inequality: on `(0, 1)`,
+-- `u = 1 / t - t` and `v = 1 / t` satisfy `u - v → 0` at `0⁺` and
+-- `(u' + u ^ 2) - (v' + v ^ 2) = t ^ 2 - 3 < 0`.
+example (t : ℝ) (ht : t ∈ Ioo (0 : ℝ) 1) : t⁻¹ - t ≤ t⁻¹ := by
+  refine riccati_le_of_tendsto_sub (a := 0) (b := 1) (L := 0)
+    (u := fun t ↦ t⁻¹ - t) (v := fun t ↦ t⁻¹) (u' := fun t ↦ -(t ^ 2)⁻¹ - 1)
+    (v' := fun t ↦ -(t ^ 2)⁻¹) (fun s hs ↦ (hasDerivAt_inv hs.1.ne').sub (hasDerivAt_id' s))
+    (fun s hs ↦ hasDerivAt_inv hs.1.ne') (fun s hs ↦ ?_) ⟨0, ?_⟩ ?_ le_rfl t ht
+  · have h0 : s ≠ 0 := hs.1.ne'
+    have hu : -(s ^ 2)⁻¹ - 1 + (s⁻¹ - s) ^ 2 = s ^ 2 - 3 := by
+      field_simp
+      ring
+    have hv : -(s ^ 2)⁻¹ + s⁻¹ ^ 2 = 0 := by
+      rw [inv_pow]
+      ring
+    show -(s ^ 2)⁻¹ - 1 + (s⁻¹ - s) ^ 2 ≤ -(s ^ 2)⁻¹ + s⁻¹ ^ 2
+    rw [hu, hv]
+    nlinarith [hs.1, hs.2]
+  · filter_upwards [self_mem_nhdsWithin] with s (hs : 0 < s)
+    positivity
+  · have h : Tendsto (fun s : ℝ ↦ -s) (𝓝[>] 0) (𝓝 0) := by
+      simpa using (continuous_neg.tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds
+    exact h.congr fun s ↦ by ring
+
 -- From a regular point: `1 / (t + 2) ≤ 1 / (t + 1)` on `[0, 1)`.
 example : ∀ t ∈ Ico (0 : ℝ) 1, (t + 2)⁻¹ ≤ (t + 1)⁻¹ :=
   riccati_le_of_le_left (u' := fun t ↦ -((t + 2) ^ 2)⁻¹) (v' := fun t ↦ -((t + 1) ^ 2)⁻¹)
