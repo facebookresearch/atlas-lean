@@ -22,11 +22,13 @@ where the Jacobian at $E_2^p$ is nilpotent with a double zero eigenvalue. The fo
 
 - saddle-node curve $\mathbf{SN}$: $p = A^2/(4m)$;
 - transcritical curve $\mathbf{T}$: $p = \dfrac{A^2}{m}\dfrac{\mathcal{R}_0 - 1}{\mathcal{R}_0^2}$;
-- Belyakov transition curve $\mathbf{B_t}$ (eigenvalues of the Jacobian at $E_2^p$ change between real and non-real): $p = \dfrac{\big(-2\beta + 1 + 2\sqrt{\beta(\mathcal{R}_0 + \beta - 2)}\big)A^2}{m\mathcal{R}_0^2}$;
+- Belyakov transition curve $\mathbf{B_t}$ (eigenvalues of the Jacobian at $E_2^p$ change between real and non-real): $p = \dfrac{\big(-2\beta + 1 + 2\sqrt{\beta(\mathcal{R}_0 + \beta - 2)}\big)A^2}{m\mathcal{R}_0^2}$ (defined for $\beta(\mathcal{R}_0 + \beta - 2) > 0$);
 - heteroclinic-cycle curve, obtained by numerical interpolation: $p \approx 4.495\,\mathcal{R}_0^{-2.313} - 0.039$;
-- Hopf curve $\mathbf{H}$: $p = \dfrac{A^2}{m\mathcal{R}_0^2}$.
+- Hopf curve $\mathbf{H}$: $p = \dfrac{A^2}{m\mathcal{R}_0^2}$, $\mathcal{R}_0 \ge 2$.
 
-On the Hopf curve the equilibrium $E_2^p$ undergoes a **subcritical** Hopf bifurcation, producing an unstable periodic orbit as $\mathcal{R}_0$ increases. Writing $p_{SN}, p_T, p_H$ for the right-hand sides of the $\mathbf{SN}$, $\mathbf{T}$ and $\mathbf{H}$ curves, one has $p_T(\mathcal{R}_0) < p_{SN}(\mathcal{R}_0)$ for $\mathcal{R}_0 > 1$, $\mathcal{R}_0 \ne 2$; all three coincide at $\mathcal{R}_0 = 2$; and $p_H < p_T < p_{SN}$ for $\mathcal{R}_0 > 2$.
+On the Hopf curve with $\mathcal{R}_0 > 2$ (where $p_H < p_T$), the equilibrium $E_2^p$ undergoes a **subcritical** Hopf bifurcation, producing an unstable periodic orbit as $\mathcal{R}_0$ increases. Writing $p_{SN}, p_T, p_H$ for the right-hand sides of the $\mathbf{SN}$, $\mathbf{T}$ and $\mathbf{H}$ curves, one has $p_T(\mathcal{R}_0) < p_{SN}(\mathcal{R}_0)$ for $\mathcal{R}_0 > 1$, $\mathcal{R}_0 \ne 2$; all three coincide at $\mathcal{R}_0 = 2$; and $p_H < p_T < p_{SN}$ for $\mathcal{R}_0 > 2$.
+
+Theorem A of the source prints $\mathbf{H}$ as the set of all $(\mathcal{R}_0, p) \in (\mathbb{R}_0^+)^2$ with $p = A^2/(m\mathcal{R}_0^2)$, and its Lemma 8 reads "If $p = p_H(\mathcal{R}_0)$, then $E_2^p$ undergoes a subcritical Hopf bifurcation [...]", with no restriction on $\mathcal{R}_0$. Where the source defines $p_H$, however, it takes $[2, +\infty[$ as its domain, and this page keeps that restriction. For $1 < \mathcal{R}_0 < 2$ the point $p = p_H(\mathcal{R}_0)$ lies above $p_T(\mathcal{R}_0)$, so the $I$-coordinate of $E_2^p$ is negative, and the Jacobian at $E_2^p$ has zero trace and determinant $(\sigma+g)^2(\mathcal{R}_0 - 2)/\beta < 0$: $E_2^p$ is a saddle there, not a Hopf point.
 
 **Consequence.** There are open regions of the $(\mathcal{R}_0, p)$ plane in which the disease persists on a set of initial conditions of positive measure, including a region where an unstable limit cycle born at the Hopf curve bounds the basin of the endemic equilibrium; high vaccination does not eliminate the disease when $A$ is small relative to the infected population being generated.
 

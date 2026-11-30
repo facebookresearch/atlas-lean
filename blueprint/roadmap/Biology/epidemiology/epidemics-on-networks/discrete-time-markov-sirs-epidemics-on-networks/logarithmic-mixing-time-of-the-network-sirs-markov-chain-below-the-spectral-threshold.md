@@ -1,12 +1,12 @@
 # Logarithmic mixing time of the network SIRS Markov chain below the spectral threshold
 
-**Exact chain.** Let $G$ be a connected graph on $n$ nodes with adjacency matrix $A$, largest eigenvalue $\lambda_{\max}(A)$ and neighbourhoods $N_i$. Each node is in state $\xi_i(t) \in \{0, 1, 2\}$ (susceptible, infected, recovered). Given the current configuration $X$, nodes update independently, and with $m_i = |\{j \in N_i : X_j = 1\}|$ the number of infected neighbours:
+**Exact chain.** Let $G$ be a connected graph on $n$ nodes with adjacency matrix $A$, largest eigenvalue $\lambda_{\max}(A)$ and neighbourhoods $N_i$. Each node is in state $\xi_i(t) \in \{0, 1, 2\}$ (susceptible, infected, recovered). Fix probabilities $\beta \in [0,1]$, $\delta \in (0,1]$, $\gamma \in (0,1]$. Given the current configuration $X$, nodes update independently, and with $m_i = |\{j \in N_i : X_j = 1\}|$ the number of infected neighbours:
 
 - a susceptible node becomes infected with probability $1 - (1-\beta)^{m_i}$ and otherwise stays susceptible;
 - an infected node recovers with probability $\delta$ and otherwise stays infected;
 - a recovered node returns to susceptible with probability $\gamma$ and otherwise stays recovered.
 
-This defines a Markov chain on $\{0,1,2\}^n$ whose unique absorbing state is the all-susceptible configuration.
+This defines a Markov chain on $\{0,1,2\}^n$ whose unique absorbing state (since $\delta, \gamma > 0$) is the all-susceptible configuration. With $\gamma = 0$, every configuration with no infected node would be absorbing.
 
 **Approximations.** The mean-field map on $(P_{R,i}, P_{I,i})_{i=1}^n$ is
 
