@@ -162,23 +162,27 @@ def comparison : (scaledAdjunction 2 (by norm_num)).toMonad ≅
       norm_num)
 
 example : (comparison.hom.app Q).hom (1 : ℚ) = (3 / 2 : ℚ) := by
+  let f : Q ⟶ Q := comparison.hom.app Q
+  change f.hom (1 : ℚ) = (3 / 2 : ℚ)
   have h := ConcreteCategory.congr_hom (comparison.hom.app_η Q) (1 : ℚ)
-  change (comparison.hom.app Q).hom ((2 : ℚ) * 1) = (3 : ℚ) * 1 at h
-  have hs := (comparison.hom.app Q).hom.map_smul (2 : ℚ) (1 : ℚ)
-  change (comparison.hom.app Q).hom ((2 : ℚ) * 1) =
-    (2 : ℚ) * (comparison.hom.app Q).hom (1 : ℚ) at hs
-  have hv : (2 : ℚ) * (comparison.hom.app Q).hom (1 : ℚ) = 3 := by
+  change f.hom ((2 : ℚ) * 1) = (3 : ℚ) * 1 at h
+  have hs := f.hom.map_smul (2 : ℚ) (1 : ℚ)
+  change f.hom ((2 : ℚ) * 1) =
+    (2 : ℚ) * f.hom (1 : ℚ) at hs
+  have hv : (2 : ℚ) * f.hom (1 : ℚ) = 3 := by
     simpa only [mul_one] using hs.symm.trans h
   apply (mul_left_cancel₀ (show (2 : ℚ) ≠ 0 by norm_num))
   exact hv.trans (by norm_num)
 
 example : (comparison.hom.app Q).hom (1 : ℚ) ≠ (1 : ℚ) := by
+  let f : Q ⟶ Q := comparison.hom.app Q
+  change f.hom (1 : ℚ) ≠ (1 : ℚ)
   intro he
   have h := ConcreteCategory.congr_hom (comparison.hom.app_η Q) (1 : ℚ)
-  change (comparison.hom.app Q).hom ((2 : ℚ) * 1) = (3 : ℚ) * 1 at h
-  have hs := (comparison.hom.app Q).hom.map_smul (2 : ℚ) (1 : ℚ)
-  change (comparison.hom.app Q).hom ((2 : ℚ) * 1) =
-    (2 : ℚ) * (comparison.hom.app Q).hom (1 : ℚ) at hs
+  change f.hom ((2 : ℚ) * 1) = (3 : ℚ) * 1 at h
+  have hs := f.hom.map_smul (2 : ℚ) (1 : ℚ)
+  change f.hom ((2 : ℚ) * 1) =
+    (2 : ℚ) * f.hom (1 : ℚ) at hs
   have hv := hs.symm.trans h
   norm_num [he] at hv
 
