@@ -35,7 +35,7 @@ A good expansion has pages for: the scheme as a definition, with its continuous-
 
 ## Proof depends on
 
-- [Itô integral](../../../Probability/stochastic-calculus/it-integral/README.md)
+- [Itô isometry for progressive integrands](../../../Probability/stochastic-calculus/it-integral/lintegral-ito-integral-sq-of-is-progress.md), for the mean-square size of the stochastic-integral part of the one-step error.
 - [Discrete Gronwall error propagation for perturbed iterations](../../control-theory/discrete-time-systems-and-safety/discrete-gronwall-error-propagation-for-perturbed-iterations.md)
 
 ## Sources

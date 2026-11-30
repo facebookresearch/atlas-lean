@@ -29,7 +29,7 @@ The optimal density is unusable as it stands, since its normalizer is the integr
 ## Proof depends on
 
 - [Importance sampling is unbiased](integral-is-estimate.md)
-- [Variance of a finite sum](../../../../Probability/moments/variance-of-a-finite-sum/README.md), for the variance of an average of independent copies.
+- [Variance of the sample mean of i.i.d. samples](../../../../Probability/laws-of-large-numbers/variance-of-the-sample-mean/variance-sample-mean-of-iid.md), applied to the i.i.d. variables $f(X_i)p(X_i)/q(X_i)$, which are square integrable exactly when $\sigma_q^2 < \infty$ (otherwise both sides of $\operatorname{Var}_q(\hat\mu_q) = \sigma_q^2/n$ are infinite).
 - [Cauchy–Schwarz inequality](../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md), applied in $L^2(q)$.
 
 ## Sources

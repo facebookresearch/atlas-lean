@@ -21,7 +21,7 @@ with total cost $C = \sum_{\ell=0}^L C_\ell$ bounded by
 
 $$C \le \begin{cases} c_4\, \epsilon^{-2}, & \beta > 1, \\ c_4\, \epsilon^{-2} (\log \epsilon)^2, & \beta = 1, \\ c_4\, \epsilon^{-2-(1-\beta)/\alpha}, & 0 < \beta < 1. \end{cases}$$
 
-The proof chooses $L$ so that the squared bias $(\mathbb{E}[P_L - P])^2$ is below $\epsilon^2/2$, and $N_\ell$ a constant multiple of $\epsilon^{-2} h_\ell^{(\beta+1)/2}$, rounded up, the constant depending on $\beta$ and, when $\beta \le 1$, on $L$, so that $\operatorname{Var}[Y] = \sum_\ell \operatorname{Var}[Y_\ell] \le \epsilon^2/2$; the cost estimate is then a geometric sum.
+The proof chooses $L$ so that the squared bias $(\mathbb{E}[P_L - P])^2$ is below $\epsilon^2/2$, and $N_\ell$ a constant multiple of $\epsilon^{-2} h_\ell^{(\beta+1)/2}$, rounded up, the constant depending on $\beta$ and, when $\beta \le 1$, on $L$, so that $\operatorname{Var}[Y] = \sum_\ell \operatorname{Var}[Y_\ell] \le \epsilon^2/2$, the variances adding because independent square-integrable levels are [uncorrelated](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/Moments/Covariance.lean#L323 "ProbabilityTheory.IndepFun.covariance_eq_zero"); the cost estimate is then a geometric sum.
 
 For Euler–Maruyama paths and a payoff $f$ with Lipschitz constant $c$, condition 3 needs a mean-square bound, not only the $L^1$ [strong order](strong-and-weak-order-of-convergence.md): under conditions on the coefficients for which $\mathbb{E}\bigl[(\widehat X^{\ell}_T - X_T)^2\bigr] = O(h_\ell)$ (strong order $\tfrac12$ in mean square), $\operatorname{Var}[P_\ell - P] \le c^2\, \mathbb{E}[(\widehat X^{\ell}_T - X_T)^2] = O(h_\ell)$, hence $\operatorname{Var}[P_\ell - P_{\ell-1}] = O(h_\ell)$ and $\beta = 1$; if moreover the bias is $O(h_\ell)$ (weak order $1$), $\alpha = 1$. Then root mean square error $\epsilon$ costs $O(\epsilon^{-2}(\log \epsilon)^2)$, against $O(\epsilon^{-3})$ for standard Monte Carlo with a single step size. A scheme whose fine–coarse differences have variance $O(h_\ell^2)$, as a scheme of strong order $1$ in mean square gives, has $\beta = 2 > 1$ and cost $O(\epsilon^{-2})$, the rate of unbiased Monte Carlo; Owen remarks that the Milstein scheme lowers the cost in this way.
 
@@ -31,7 +31,7 @@ Its statement uses only the notions recalled above.
 
 ## Proof depends on
 
-- [Variance of a finite sum](../../../Probability/moments/variance-of-a-finite-sum/README.md), for $\operatorname{Var}[Y] = \sum_\ell \operatorname{Var}[Y_\ell]$ for independent levels, and the decomposition of the mean square error into variance plus squared bias.
+- [Variance of a finite sum](../../../Probability/moments/variance-of-a-finite-sum/variance-sum.md), the covariance expansion of $\operatorname{Var}[\sum_\ell Y_\ell]$, whose cross terms vanish for the independent levels, giving $\operatorname{Var}[Y] = \sum_\ell \operatorname{Var}[Y_\ell]$; with the decomposition of the mean square error into variance plus squared bias.
 
 ## Sources
 
