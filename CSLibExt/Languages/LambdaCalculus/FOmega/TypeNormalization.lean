@@ -14,13 +14,17 @@ import Cslib.Foundations.Relation.Termination
 /-! # Strong normalization of pure Fω type operators
 
 Type-level beta reduction of intrinsically kinded Fω type operators is strongly normalizing, and
-every type operator has exactly one beta normal form reachable from it. Two type operators are
-convertible exactly when one reduces to the normal form of the other.
+every well-kinded type operator, in any kind context, reduces to exactly one beta normal form.
+Given a beta normal form `n` reached from a type operator `a`, a type operator `b` is convertible
+with `a` exactly when `b` reduces to `n`. The intrinsic kinding matters: on raw operator syntax
+the self-application `D D`, with `D = λX. X X`, contracts only to itself and has no normal form,
+and it is excluded here because it has no kind.
 
-The proof follows Barendregt's reduction of λω constructors to the simply typed lambda calculus:
-kinds become simple types over one base type, type operators become simply typed terms, and every
-type-level step becomes a full beta step of the image. Strong normalization is then pulled back
-from strong normalization of the simply typed calculus. Uniqueness of normal forms uses the
+The proof translates λω constructors into the simply typed lambda calculus, an approach in the
+spirit of Barendregt's treatment of the λ-cube: kinds become simple types over one base type,
+type operators become simply typed terms, and every type-level step becomes a full beta step of
+the image. Strong normalization is then pulled back from strong normalization of the simply typed
+calculus. Uniqueness of normal forms uses the
 existing confluence of parallel type reduction.
 
 ## Representation
@@ -63,8 +67,8 @@ def Kind.inhabitant : (κ : Kind) → {Γ : List (Stlc.Ty Unit)} → Stlc.Tm Γ 
   | .star, _ => .lam (.var .zero)
   | .arrow _ μ, _ => .lam μ.inhabitant
 
-/-- **The image of the type arrow.** The first projection at the translated kind `*`, standing in
-for the arrow constant of Barendregt's translation. -/
+/-- **The image of the type arrow.** The first projection at the translated kind `*`, used in
+place of an arrow constant in the translation. -/
 def Ty.arrConst {Γ : List (Stlc.Ty Unit)} :
     Stlc.Tm Γ (.arr (Kind.toStlc .star) (.arr (Kind.toStlc .star) (Kind.toStlc .star))) :=
   .lam (.lam (.var (.succ .zero)))
@@ -297,8 +301,9 @@ theorem Step.toStlc {Δ : List Kind} {κ : Kind} {a b : Ty Δ κ} (h : Step a b)
   | arrR _ _ ih => exact Stlc.FullBeta.appArg _ ih
   | all _ ih => exact Stlc.FullBeta.appFun (Stlc.FullBeta.lam ih) _
 
-/-- **Strong normalization of type-level beta.** Every type operator, at every kind and in every
-kind context, is strongly normalizing. -/
+/-- **Strong normalization of type-level beta.** Every well-kinded Fω type operator, at every kind
+and in every kind context, is strongly normalizing under single-redex type-level beta
+reduction. -/
 theorem stronglyNormalizing {Δ : List Kind} {κ : Kind} (a : Ty Δ κ) :
     Relation.SN (Step (Δ := Δ) (κ := κ)) a := by
   exact (Relation.SN.onFun_of_image (f := Ty.toStlc)
@@ -361,7 +366,11 @@ theorem Par.steps {Δ : List Kind} {κ : Kind} {a b : Ty Δ κ} (h : Par a b) : 
   | all _ ih => exact Steps.all ih
   | beta _ _ ihb iha => exact (Steps.app (Steps.lam ihb) iha).tail (Step.beta _ _)
 
-/-- **Parallel reduction and type-level reduction agree.** -/
+/-- **Parallel and single-redex type-level beta reduction have the same closure.** Parallel
+β-reduction and single-redex type-level β-reduction have the same reflexive-transitive closure:
+`a` reduces to `b` in finitely many parallel steps exactly when it does so in finitely many
+single-redex steps. The one-step relations differ; a variable steps to itself in parallel but
+takes no single-redex step. -/
 theorem red_iff_steps {Δ : List Kind} {κ : Kind} {a b : Ty Δ κ} : Red a b ↔ Steps a b := by
   constructor
   · intro h
@@ -373,7 +382,8 @@ theorem red_iff_steps {Δ : List Kind} {κ : Kind} {a b : Ty Δ κ} : Red a b �
     | refl => exact .refl
     | tail _ s ih => exact ih.tail s.par
 
-/-- **Unique normal forms.** Every type operator reduces to exactly one beta normal form. -/
+/-- **Unique normal forms.** Every well-kinded Fω type operator, in any kind context, reduces to
+exactly one β-normal form. -/
 theorem existsUnique_normalForm {Δ : List Kind} {κ : Kind} (a : Ty Δ κ) :
     ∃! n, Steps a n ∧ Relation.Normal (Step (Δ := Δ) (κ := κ)) n := by
   obtain ⟨n, hn, hnorm⟩ := (stronglyNormalizing a).normalizable
@@ -384,7 +394,7 @@ theorem existsUnique_normalForm {Δ : List Kind} {κ : Kind} (a : Ty Δ κ) :
   have e2 := hmnorm.reflTransGen_eq (red_iff_steps.mp hmd)
   rw [e2, e1]
 
-/-- **Conversion is equality of normal forms.** If `a` reduces to the normal form `n`, then `a`
+/-- **Conversion via a given β-normal form.** If `a` reduces to the normal form `n`, then `a`
 and `b` are convertible exactly when `b` reduces to `n`. -/
 theorem conv_iff_normalForm {Δ : List Kind} {κ : Kind} {a b n : Ty Δ κ} (ha : Steps a n)
     (hn : Relation.Normal (Step (Δ := Δ) (κ := κ)) n) : Conv a b ↔ Steps b n := by
