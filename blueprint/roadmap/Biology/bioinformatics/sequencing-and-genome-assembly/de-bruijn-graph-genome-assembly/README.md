@@ -9,3 +9,5 @@
 - [The (k-1)-mer walk of a string is an Eulerian trail](zip-tail-kmers-perm.md)
 - [The (k-1)-mer walk of a string spells the string](spell-kmers.md)
 - [Every Eulerian trail spells a string with the same k-mer multiset](kmers-spell-perm.md)
+- [Coverage-preserving assembly graphs](coverage-preserving-assembly-graphs/README.md)
+- [RowDiff sparsification of de Bruijn graph annotations](rowdiff-sparsification-of-de-bruijn-graph-annotations/README.md)

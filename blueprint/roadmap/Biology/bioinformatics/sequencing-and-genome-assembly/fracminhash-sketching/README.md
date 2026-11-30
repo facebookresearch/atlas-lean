@@ -4,3 +4,4 @@ A FracMinHash sketch keeps every element of a $k$-mer set whose hash falls below
 
 - [Bias correction, variance and asymptotic normality of the FracMinHash containment estimator](fracminhash-containment-estimator.md)
 - [Mutation-rate confidence interval from FracMinHash containment](mutation-rate-confidence-interval-from-fracminhash-containment.md)
+- [Phylogenetic double placement of mixed samples](phylogenetic-double-placement-of-mixed-samples/README.md)

@@ -24,5 +24,3 @@ Epidemics driven by random transmission, movement or immunity: stochastic differ
 - [Time-varying vaccination of branching-process epidemics](time-varying-vaccination-of-branching-process-epidemics/README.md)
 - [Policy evaluation under stochastic SIRD dynamics](policy-evaluation-under-stochastic-sird-dynamics/README.md)
 - [Pathogen emergence on contact networks](pathogen-emergence-on-contact-networks/README.md)
-- [Metastable coarse-graining of agent-based epidemics](metastable-coarse-graining-of-agent-based-epidemics/README.md)
-- [Persistence time of stochastic SIS infections](persistence-time-of-stochastic-sis-infections/README.md)

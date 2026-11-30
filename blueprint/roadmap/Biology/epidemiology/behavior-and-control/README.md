@@ -25,13 +25,3 @@ Epidemic models coupled to human behavior and interventions: behavioral feedback
 - [SAIRS model with asymptomatic transmission and vaccination](sairs-model-with-asymptomatic-transmission-and-vaccination/README.md)
 
 - [Number needed to vaccinate](number-needed-to-vaccinate/README.md)
-- [Imitation dynamics of vaccination](imitation-dynamics-of-vaccination/README.md)
-- [Optimal vaccine allocation in multi-group epidemics](optimal-vaccine-allocation-in-multigroup-epidemics/README.md)
-- [Optimal vaccine allocation in multigroup SIR models](optimal-vaccine-allocation-in-multigroup-sir-models/README.md)
-- [Ordering of elimination across coupled areas](ordering-of-elimination-across-coupled-areas/README.md)
-- [Periodic active screening and elimination thresholds](periodic-active-screening-and-elimination-thresholds/README.md)
-- [Quarantine of imported infections](quarantine-of-imported-infections/README.md)
-- [Spatial control of vector-borne plant epidemics](spatial-control-of-vector-borne-plant-epidemics/README.md)
-- [Vaccine allocation under a stockpile constraint](vaccine-allocation-under-a-stockpile-constraint/README.md)
-- [Coupled disease–behavior models](coupled-disease-behavior-models/README.md)
-- [Hysteretic behavioral response in epidemic models](hysteretic-behavioral-response-in-epidemic-models/README.md)

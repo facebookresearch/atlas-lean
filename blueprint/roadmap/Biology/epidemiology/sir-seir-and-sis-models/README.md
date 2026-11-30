@@ -23,8 +23,3 @@ The classical deterministic SIR, SEIR and SIS compartmental models and their mul
 - [Periodic solutions of the seasonally forced SIR model](periodic-solutions-of-the-seasonally-forced-sir-model/README.md)
 - [SIR model with logistic susceptibles and constant vaccination](sir-model-with-logistic-susceptibles-and-constant-vaccination/README.md)
 - [SIRS with immune boosting and delays](sirs-with-immune-boosting-and-delays/README.md)
-- [Final symptomatic size of epidemics](final-symptomatic-size-of-epidemics/README.md)
-- [Hydra effects in discrete-time epidemic models](hydra-effects-in-discrete-time-epidemic-models/README.md)
-- [Multi-patch SIS models with infection during travel](multi-patch-sis-with-infection-during-travel/README.md)
-- [Peak prevalence of the SIR epidemic](peak-prevalence-of-the-sir-epidemic/README.md)
-- [SIRS model with double-exposure incidence](sirs-model-with-double-exposure-incidence/README.md)
