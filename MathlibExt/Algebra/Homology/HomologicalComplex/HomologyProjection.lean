@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.HomologicalComplex.CyclesComplex
+public import MathlibExt.Algebra.Homology.ZeroDifferentialHomology
 public import Mathlib.Algebra.Homology.QuasiIso
 
 /-!
@@ -174,9 +175,7 @@ and their homology quotient with the original term Hᵢ(P).
 def homologyZeroComplexHomologyIso (P : HomologicalComplex C c)
     [∀ j, P.HasHomology j] (i : ι) :
     (homologyZeroComplex P).homology i ≅ P.homology i :=
-  let K := homologyZeroComplex P
-  (K.isoHomologyπ (c.prev i) i rfl (by rfl)).symm ≪≫
-    K.iCyclesIso i (c.next i) rfl (by rfl)
+  zeroDifferentialHomologyIso (homologyZeroComplex P) i (homologyZeroComplex_d P)
 
 /--
 Let C be a category with zero morphisms and let P be a complex of arbitrary shape c with
@@ -190,16 +189,10 @@ lemma homologyZeroComplexHomologyIso_π (P : HomologicalComplex C c)
     (homologyZeroComplex P).homologyπ i ≫
         (homologyZeroComplexHomologyIso P i).hom =
       (homologyZeroComplex P).iCycles i := by
-  let K : HomologicalComplex C c := homologyZeroComplex P
-  let π : K.cycles i ⟶ K.homology i := K.homologyπ i
-  let a : K.cycles i ≅ K.homology i := K.isoHomologyπ (c.prev i) i rfl (by rfl)
-  let b : K.cycles i ≅ P.homology i := K.iCyclesIso i (c.next i) rfl (by rfl)
-  have ha : π ≫ a.inv = 𝟙 (K.cycles i) :=
-    K.isoHomologyπ_hom_inv_id (c.prev i) i rfl (by rfl)
-  change π ≫ (a.inv ≫ b.hom) = K.iCycles i
-  exact (Category.assoc π a.inv b.hom).symm.trans
-    ((congrArg (fun t : K.cycles i ⟶ K.cycles i => t ≫ b.hom) ha).trans
-      (Category.id_comp b.hom))
+  let H := zeroDifferentialHomologyData (homologyZeroComplex P) i (homologyZeroComplex_d P)
+  change ((homologyZeroComplex P).sc i).homologyπ ≫ H.homologyIso.hom =
+    ((homologyZeroComplex P).sc i).iCycles
+  exact H.homologyπ_comp_homologyIso_hom.trans H.cyclesIso_hom_comp_i
 
 /--
 Let C have zero morphisms and let f:P→Q be a map of c-complexes, both with homology at every
@@ -212,39 +205,13 @@ lemma homologyZeroComplexHomologyIso_map_naturality {P Q : HomologicalComplex C 
     homologyMap (homologyZeroComplexMap f) i ≫
         (homologyZeroComplexHomologyIso Q i).hom =
       (homologyZeroComplexHomologyIso P i).hom ≫ homologyMap f i := by
-  let K : HomologicalComplex C c := homologyZeroComplex P
-  let L : HomologicalComplex C c := homologyZeroComplex Q
-  let a : K ⟶ L := homologyZeroComplexMap f
-  let e : K.homology i ≅ P.homology i := homologyZeroComplexHomologyIso P i
-  let e' : L.homology i ≅ Q.homology i := homologyZeroComplexHomologyIso Q i
-  let π : K.cycles i ⟶ K.homology i := K.homologyπ i
-  let π' : L.cycles i ⟶ L.homology i := L.homologyπ i
-  let z : K.cycles i ⟶ L.cycles i := cyclesMap a i
-  let m : K.homology i ⟶ L.homology i := homologyMap a i
-  let n : P.homology i ⟶ Q.homology i := homologyMap f i
-  have hm : π ≫ m = z ≫ π' := homologyπ_naturality a i
-  have he : π ≫ e.hom = K.iCycles i := homologyZeroComplexHomologyIso_π P i
-  have he' : π' ≫ e'.hom = L.iCycles i := homologyZeroComplexHomologyIso_π Q i
-  have hz : z ≫ L.iCycles i = K.iCycles i ≫ n := cyclesMap_i a i
-  apply (cancel_epi π).1
-  change π ≫ (m ≫ e'.hom) = π ≫ (e.hom ≫ n)
-  have hFirst : π ≫ (m ≫ e'.hom) = (π ≫ m) ≫ e'.hom :=
-    (Category.assoc π m e'.hom).symm
-  have hMap : (π ≫ m) ≫ e'.hom = (z ≫ π') ≫ e'.hom :=
-    congrArg (fun t : K.cycles i ⟶ L.homology i => t ≫ e'.hom) hm
-  have hAssoc : (z ≫ π') ≫ e'.hom = z ≫ (π' ≫ e'.hom) :=
-    Category.assoc z π' e'.hom
-  let ιL : L.cycles i ⟶ Q.homology i := L.iCycles i
-  let ιK : K.cycles i ⟶ P.homology i := K.iCycles i
-  have hCycle : z ≫ (π' ≫ e'.hom) = z ≫ ιL :=
-    congrArg (fun t : L.cycles i ⟶ Q.homology i => z ≫ t) he'
-  have hNative : z ≫ ιL = ιK ≫ n := hz
-  have hSource : ιK ≫ n = (π ≫ e.hom) ≫ n :=
-    congrArg (fun t : K.cycles i ⟶ P.homology i => t ≫ n) he.symm
-  have hLast : (π ≫ e.hom) ≫ n = π ≫ (e.hom ≫ n) :=
-    Category.assoc π e.hom n
-  exact hFirst.trans (hMap.trans (hAssoc.trans
-    (hCycle.trans (hNative.trans (hSource.trans hLast)))))
+  have h := zeroDifferentialHomologyIso_naturality (homologyZeroComplexMap f) i
+    (homologyZeroComplex_d P) (homologyZeroComplex_d Q)
+  change @Eq ((homologyZeroComplex P).homology i ⟶ Q.homology i)
+    (homologyMap (homologyZeroComplexMap f) i ≫
+      (homologyZeroComplexHomologyIso Q i).hom)
+    ((homologyZeroComplexHomologyIso P i).hom ≫ (homologyZeroComplexMap f).f i) at h
+  simpa only [homologyZeroComplexMap_f] using h
 
 
 /--
