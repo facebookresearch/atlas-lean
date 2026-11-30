@@ -13,10 +13,11 @@ public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
 /-!
 # Congruence subgroups for the Petersson adjointness of `T_p` on `Γ₀(N)`
 
-For `M : ℕ`, `CongruenceSubgroup.pmGamma M` is the group `±Γ(M)` of the `γ ∈ SL(2, ℤ)` with `γ` or
-`-γ` in the principal congruence subgroup `Γ(M)`; it is normal, of finite index for `M ≠ 0`, and
-contains `-1`. For an integral matrix `A`, `CongruenceSubgroup.conjByIntMatrix A G` is the group of
-the `δ ∈ SL(2, ℤ)` with `A γ = δ A` for some `γ ∈ G`, the part of `A G A⁻¹` in `SL(2, ℤ)`.
+For `M : ℕ`, the group `±Γ(M)` of the `γ ∈ SL(2, ℤ)` with `γ` or `-γ` in the principal congruence
+subgroup `Γ(M)` is Mathlib's `Subgroup.adjoinNegOne` applied to `Γ(M)`; this file adds that it is
+normal, and of finite index for `M ≠ 0`. For an integral matrix `A`,
+`CongruenceSubgroup.conjByIntMatrix A G` is the group of the `δ ∈ SL(2, ℤ)` with `A γ = δ A` for
+some `γ ∈ G`, the part of `A G A⁻¹` in `SL(2, ℤ)`.
 
 For a prime `p` not dividing `N` and an upper triangular integral `A` of determinant `p`, such as
 the representatives `diag(p, 1)` and `!![1, j; 0, p]` of the right cosets of `Γ₀(N)` in
@@ -39,40 +40,16 @@ open Matrix MatrixGroups
 
 namespace CongruenceSubgroup
 
--- `±Γ(M)`: the `γ ∈ SL(2, ℤ)` with `γ` or `-γ` in the principal congruence subgroup `Γ(M)`.
-def pmGamma (M : ℕ) : Subgroup SL(2, ℤ) where
-  carrier := {γ | γ ∈ Gamma M ∨ -γ ∈ Gamma M}
-  mul_mem' := by
-    rintro a b (ha | ha) (hb | hb)
-    · exact Or.inl (mul_mem ha hb)
-    · exact Or.inr (by simpa [mul_neg] using mul_mem ha hb)
-    · exact Or.inr (by simpa [neg_mul] using mul_mem ha hb)
-    · exact Or.inl (by simpa using mul_mem ha hb)
-  one_mem' := Or.inl (one_mem _)
-  inv_mem' := by
-    rintro a (ha | ha)
-    · exact Or.inl (inv_mem ha)
-    · have e : (-a)⁻¹ = -a⁻¹ := inv_eq_of_mul_eq_one_right (by rw [neg_mul_neg, mul_inv_cancel])
-      exact Or.inr (by simpa [e] using inv_mem ha)
-
--- Membership in `±Γ(M)`.
-theorem mem_pmGamma {M : ℕ} {γ : SL(2, ℤ)} : γ ∈ pmGamma M ↔ γ ∈ Gamma M ∨ -γ ∈ Gamma M :=
-  Iff.rfl
-
--- `-1 ∈ ±Γ(M)`.
-theorem neg_one_mem_pmGamma (M : ℕ) : (-1 : SL(2, ℤ)) ∈ pmGamma M :=
-  Or.inr (by simp)
-
--- `±Γ(M)` is normal in `SL(2, ℤ)`, as `Γ(M)` is.
-instance (M : ℕ) : (pmGamma M).Normal where
+-- `±Γ(M)`, Mathlib's `(Gamma M).adjoinNegOne`, is normal in `SL(2, ℤ)`, as `Γ(M)` is.
+instance (M : ℕ) : ((Gamma M).adjoinNegOne).Normal where
   conj_mem n hn g := by
     rcases hn with hn | hn
     · exact Or.inl ((Gamma_normal M).conj_mem n hn g)
     · exact Or.inr (by simpa [mul_neg, neg_mul] using (Gamma_normal M).conj_mem _ hn g)
 
 -- `±Γ(M)` has finite index for `M ≠ 0`, as it contains `Γ(M)`.
-instance (M : ℕ) [NeZero M] : (pmGamma M).FiniteIndex :=
-  Subgroup.finiteIndex_of_le (H := Gamma M) fun _ h => Or.inl h
+instance (M : ℕ) [NeZero M] : ((Gamma M).adjoinNegOne).FiniteIndex :=
+  Subgroup.finiteIndex_of_le (Gamma M).le_adjoinNegOne
 
 -- For an integral matrix `A` and `G ≤ SL(2, ℤ)`, the `δ ∈ SL(2, ℤ)` with `A γ = δ A` for some
 -- `γ ∈ G`: the elements of `SL(2, ℤ)` in the conjugate `A G A⁻¹` when `det A ≠ 0`.
@@ -188,7 +165,7 @@ private theorem exists_Gamma0_mul_eq_of_mem_Gamma (hA : A 1 0 = 0) (hdet : A.det
 -- (C1) For a prime `p` not dividing `N`, an upper triangular integral `A` of determinant `p` and
 -- `γ ∈ Γ₀(N) ⊓ ±Γ(p)`, there is `δ ∈ Γ₀(N)` with `A γ = δ A`.
 theorem exists_Gamma0_mul_eq (hA : A 1 0 = 0) (hdet : A.det = p) (hp : p.Prime) (hpN : ¬ p ∣ N)
-    {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N ⊓ pmGamma p) :
+    {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N ⊓ (Gamma p).adjoinNegOne) :
     ∃ δ ∈ Gamma0 N, A * (γ : Matrix (Fin 2) (Fin 2) ℤ) = (δ : Matrix (Fin 2) (Fin 2) ℤ) * A := by
   obtain ⟨h0, h | h⟩ := hγ
   · exact exists_Gamma0_mul_eq_of_mem_Gamma hA hdet hp hpN h0 h
@@ -200,7 +177,7 @@ theorem exists_Gamma0_mul_eq (hA : A 1 0 = 0) (hdet : A.det = p) (hp : p.Prime) 
 -- The conjugate of `Γ₀(N) ⊓ ±Γ(p)` by an upper triangular integral `A` of determinant `p`, for a
 -- prime `p` not dividing `N`, lies in `Γ₀(N)`.
 theorem conjByIntMatrix_le_Gamma0 (hA : A 1 0 = 0) (hdet : A.det = p) (hp : p.Prime)
-    (hpN : ¬ p ∣ N) : conjByIntMatrix A (Gamma0 N ⊓ pmGamma p) ≤ Gamma0 N := by
+    (hpN : ¬ p ∣ N) : conjByIntMatrix A (Gamma0 N ⊓ (Gamma p).adjoinNegOne) ≤ Gamma0 N := by
   rintro δ ⟨γ, hγ, e⟩
   obtain ⟨δ', hδ', e'⟩ := exists_Gamma0_mul_eq hA hdet hp hpN hγ
   have hp0 : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne_zero
@@ -253,7 +230,8 @@ private theorem exists_mul_eq_of_mem_Gamma (hA : A 1 0 = 0) (hdet : A.det = p) (
 -- (C2) For a prime `p` not dividing `N` and an upper triangular integral `A` of determinant `p`,
 -- the conjugate of `Γ₀(N) ⊓ ±Γ(p)` by `A` contains `Γ₀(N) ⊓ ±Γ(p²)`.
 theorem le_conjByIntMatrix (hA : A 1 0 = 0) (hdet : A.det = p) (hp : p.Prime) (hpN : ¬ p ∣ N) :
-    Gamma0 N ⊓ pmGamma (p ^ 2) ≤ conjByIntMatrix A (Gamma0 N ⊓ pmGamma p) := by
+    Gamma0 N ⊓ (Gamma (p ^ 2)).adjoinNegOne ≤
+      conjByIntMatrix A (Gamma0 N ⊓ (Gamma p).adjoinNegOne) := by
   rintro δ ⟨h0, h | h⟩
   · obtain ⟨γ, ⟨hγ0, hγ⟩, e⟩ := exists_mul_eq_of_mem_Gamma hA hdet hp hpN h0 h
     exact ⟨γ, ⟨hγ0, Or.inl hγ⟩, e⟩
