@@ -1,8 +1,14 @@
 # Optimal rootings of an unrooted gene tree and their NNI update
 
-Let $S$ be a rooted binary species tree, $a + b$ the least common ancestor of nodes $a, b$, and $M$ the LCA mapping of a rooted binary gene tree $G$ into $S$ ($M(v) = M(w_1) + M(w_2)$ for children $w_1, w_2$). An internal node $v$ is a **duplication** if $M(v) \in \{M(w_1), M(w_2)\}$, and it induces $L(M(w_1), M(w_2))$ **losses**, the number of species-tree nodes strictly between the images skipped by the embedding. The **weighted mutation cost** is $\sigma = \sum_v \big(\alpha\,\mathrm{dup}(v) + \beta\, \mathrm{loss}(v)\big)$ with $\alpha, \beta > 0$; $\sigma_D$ and $\sigma_L$ are the minimum numbers of duplications and losses needed to embed $G$ in $S$.
+Let $S$ be a rooted binary species tree, $a + b$ the least common ancestor of nodes $a, b$, and $M$ the LCA mapping of a rooted binary gene tree $G$ into $S$ ($M(v) = M(w_1) + M(w_2)$ for children $w_1, w_2$). An internal node $v$ is a **duplication** if $M(v) \in \{M(w_1), M(w_2)\}$, and it induces $L(M(w_1), M(w_2))$ **losses**, where, with $\rho(a,b)$ the number of edges on the path between $a$ and $b$ in $S$ and $D(a,b) = 1$ if $a, b$ are comparable and $0$ otherwise,
+
+$$L(a,b) = \rho(a,b) - 2\big(1 - D(a,b)\big).$$
+
+The **weighted mutation cost** is $\sigma = \sum_v \big(\alpha\,\mathrm{dup}(v) + \beta\, \mathrm{loss}(v)\big)$ with $\alpha, \beta > 0$; $\sigma_D$ and $\sigma_L$ are the minimum numbers of duplications and losses needed to embed $G$ in $S$.
 
 For an unrooted binary gene tree $G$, rooting on edge $e$ gives $G_e$ and cost $\sigma_e$; let $\mathrm{Min}_G$ be the set of edges minimizing $\sigma_e$. Replace each edge $\{v,w\}$ by two arcs and label the arc $\langle v, w \rangle$ with the LCA image of the leaves on $v$'s side, so each internal node is the centre of a **star** of three incoming and three outgoing labelled arcs, falling into five types according to which labels equal the species-tree root $\top$.
+
+**Assumptions.** The image $M_e(v^*)$ of the root $v^*$ of $G_e$ (the LCA of all leaf labels) does not depend on $e$. As in the source, assume (A1) $S$ and $G$ have at least one internal node and (A2) $M_e(v^*) = \top$ for every rooting; otherwise replace $S$ by its subtree rooted at $M_e(v^*)$, which changes no cost. Without (A2) the theorem below fails: for $S = ((a,b),c)$ and the unrooted gene tree $G = ab|ab$ (four leaves, two labelled $a$ and two labelled $b$), every arc label lies below $a + b \ne \top$, so no arc is labelled $\top$ and no edge meets either description, although $\mathrm{Min}_G$ is non-empty.
 
 **Theorem (optimal rootings).** If $|\mathrm{Min}_G| > 1$, then $\mathrm{Min}_G$ consists of all edges belonging to stars in which all outgoing and at least two incoming arcs are labelled $\top$; if $|\mathrm{Min}_G| = 1$, its edge is the unique symmetric edge lying in a star with exactly two outgoing $\top$ arcs or with all outgoing and exactly one incoming $\top$ arc. Hence $\mathrm{Min}_G$ and the minimal cost are computable in $O(\max(|G|, |S|))$ time.
 

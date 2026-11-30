@@ -1,6 +1,10 @@
 # Multi-gene reconciliation with segmental duplications
 
-**Setting.** Let $S$ be a rooted binary species tree and $\mathcal G$ a forest of rooted binary gene trees whose leaves are labelled by species. A reconciliation $\alpha$ maps every gene node $u$ to a species node $\alpha_r(u)$ and an event $\alpha_e(u) \in \{S, D, C\}$ (speciation, duplication, contemporary leaf) such that leaves map to their species, a speciation $u$ with children $u_1, u_2$ has $\alpha_r(u) = \mathrm{LCA}_S(\alpha_r(u_1), \alpha_r(u_2))$ with $\alpha_r(u_1), \alpha_r(u_2)$ incomparable, and a duplication satisfies $\alpha_r(u) \ge \alpha_r(u_1), \alpha_r(u_2)$ (evolution cannot go back in time). The LCA mapping $\mu$ is the reconciliation mapping each node as low as possible. Let $l(\alpha)$ be the number of gene losses implied by $\alpha$.
+**Setting.** Let $S$ be a rooted binary species tree and $\mathcal G$ a forest of rooted binary gene trees whose leaves are labelled by species. A reconciliation $\alpha$ maps every gene node $u$ to a species node $\alpha_r(u)$ and an event $\alpha_e(u) \in \{S, D, C\}$ (speciation, duplication, contemporary leaf) such that leaves map to their species, a speciation $u$ with children $u_1, u_2$ has $\alpha_r(u) = \mathrm{LCA}_S(\alpha_r(u_1), \alpha_r(u_2))$ with $\alpha_r(u_1), \alpha_r(u_2)$ incomparable, and a duplication satisfies $\alpha_r(u) \ge \alpha_r(u_1), \alpha_r(u_2)$ (evolution cannot go back in time). The LCA mapping $\mu$ is the reconciliation mapping each node as low as possible. For $y \le x$ in $S$ let $\mathrm{dist}(x,y)$ be the number of arcs on the path from $x$ to $y$. The number of losses at an internal node $u$ with children $u_1, u_2$ is
+
+$$l_\alpha(u) = \mathrm{dist}(\alpha_r(u), \alpha_r(u_1)) + \mathrm{dist}(\alpha_r(u), \alpha_r(u_2)) - 2\,[\alpha_e(u) = S],$$
+
+that is, the two distances minus $2$ at a speciation and their plain sum at a duplication, and the number of losses of $\alpha$ is $l(\alpha) = \sum_u l_\alpha(u)$ over the internal nodes $u$ of $\mathcal G$. The event label matters: a node labelled $D$ is charged the plain sum even when its children's images are incomparable.
 
 **Segmental duplication count.** For $s \in V(S)$ let $G[\alpha, s]$ be the forest induced by the duplications mapped to $s$. Duplications in one segmental event must be pairwise incomparable, and the minimum number of segmental events explaining them is the minimum number of antichains covering $G[\alpha,s]$, which equals its height $h_\alpha(s)$. Define $\hat d(\alpha) = \sum_{s} h_\alpha(s)$ and, for costs $\delta$ (duplication) and $\lambda$ (loss),
 
@@ -11,7 +15,7 @@ The problem MPRST-SD asks for a reconciliation minimizing this cost.
 **Theorem.**
 1. If $\lambda \ge \delta$, the LCA mapping $\mu$ is an optimal reconciliation; if $\lambda > \delta$ it is the unique optimum.
 2. MPRST-SD is NP-hard for $\lambda = 0$ (any $\delta > 0$) and, by the same reduction, for $\lambda$ small enough compared with $\delta$, even when $\mathcal G$ is a single gene tree; its complexity for fixed costs with $\delta/\lambda$ close to $1$ (e.g. $\delta = 1 + \varepsilon$, $\lambda = 1$) is open.
-3. (Fixed-parameter tractability.) For $\lambda > 0$, an optimal reconciliation with at most $d$ segmental duplications can be found in time $O\big(\lceil \delta/\lambda\rceil^{d} \cdot n \cdot \delta/\lambda\big)$, where $n$ is the input size.
+3. (Fixed-parameter tractability.) For $\delta > \lambda > 0$ and $d > 0$, a reconciliation of minimum $\mathrm{cost}_{SD}$ among those with $\hat d(\alpha) \le d$ (if one exists) can be found in time $O\big(\lceil \delta/\lambda\rceil^{d} \cdot n \cdot \delta/\lambda\big)$, where $n$ is the input size. The source assumes $\delta > \lambda > 0$ for this algorithm; the bound is not claimed for $\delta \le \lambda$ (where part 1 already applies and $n \cdot \delta/\lambda$ can be below $n$).
 
 ## Depends on
 
@@ -24,4 +28,4 @@ Changing a feasible duplication into a speciation never increases cost, so optim
 
 ## Sources
 
-- R. Dondi, M. Lafond, C. Scornavacca, "Reconciling multiple genes trees via segmental duplications and losses", Algorithms for Molecular Biology 14:7 (2019), Definition 1, Problem 1, Lemmas 1 and 6, Theorems 1–4, <https://doi.org/10.1186/s13015-019-0139-6>, PMCID PMC6425616.
+- R. Dondi, M. Lafond, C. Scornavacca, "Reconciling multiple genes trees via segmental duplications and losses", Algorithms for Molecular Biology 14:7 (2019), Definition 1 and the loss count $l_\alpha(u)$ that follows it, Problem 1, Lemmas 1 and 6, Theorems 1–4 (the assumption $\delta > \lambda > 0$ of the fixed-parameter section), <https://doi.org/10.1186/s13015-019-0139-6>, PMCID PMC6425616.

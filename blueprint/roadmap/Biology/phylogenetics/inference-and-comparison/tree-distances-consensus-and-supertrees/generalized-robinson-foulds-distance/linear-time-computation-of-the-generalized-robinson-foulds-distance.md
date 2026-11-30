@@ -10,7 +10,13 @@ and therefore
 
 $$\sum_{x \in \mathcal C(T_1)} \sum_{y \in \mathcal C(T_2)} |x \oplus y| = |\mathcal C(T_2)|\,\hat S(T_1) + |\mathcal C(T_1)|\,\hat S(T_2) - 2 \sum_{i \in L(T_1) \cap L(T_2)} (\delta_{T_1}(i) + 1)(\delta_{T_2}(i) + 1).$$
 
-The double sums in $GRF$ are this total minus the corresponding sums restricted to the common clusters $\mathcal C(T_1) \cap \mathcal C(T_2)$, which form the cluster set of a tree $H$ and are handled by the same identity with the depths in $H$.
+The double sums in $GRF$ are this total minus the corresponding sums restricted to the common clusters $\mathcal C(T_1) \cap \mathcal C(T_2)$. These clusters form a hierarchy (any two are nested or disjoint), that is, the cluster set of a forest $H$ whose leaves are the common taxa $L(T_1) \cap L(T_2)$ (each common taxon $x$ gives the common singleton $\{x\}$); $H$ need not be a single tree. A common taxon $x$ lies in exactly $\delta_H(x) + 1$ common clusters, where $\delta_H(x)$ is the depth of $x$ in its component of $H$, and a taxon outside $L(T_1) \cap L(T_2)$ lies in none. Hence the same identity gives, for example,
+
+$$\sum_{y \in \mathcal C(T_1) \cap \mathcal C(T_2)} \; \sum_{x \in \mathcal C(T_1)} |x \oplus y| = |\mathcal C(T_1)| \sum_{i \in L(T_1) \cap L(T_2)} (\delta_H(i) + 1) + \big|\mathcal C(T_1) \cap \mathcal C(T_2)\big|\,\hat S(T_1) - 2 \sum_{i \in L(T_1) \cap L(T_2)} (\delta_H(i) + 1)(\delta_{T_1}(i) + 1),$$
+
+and symmetrically with $T_2$.
+
+*Source note.* The source's proof of Lemma 3 prints: "Now, $H = \mathcal C(T_1) \cap \mathcal C(T_2)$ are the sets of clusters of a phylogenetic tree on $\{1, \dots, m\}$ with $O(m)$ nodes and, therefore, $(\delta_H(1), \dots, \delta_H(m))$ can be computed in $O(m)$ time", where $L(T_1) = \{1, \dots, m\}$, and it then sums $(\delta_H(i)+1)(\delta_{T_1}(i)+1)$ over $i = 1, \dots, m$. With overlapping taxa this is not so: for $T_1 = ((1,2),(3,4))$ and $T_2 = ((1,2),(3,4),5)$ the common clusters are $\{1\}, \{2\}, \{3\}, \{4\}, \{1,2\}, \{3,4\}$, and no cluster contains all of $\{1,2,3,4\}$, so they are the clusters of a forest of two trees, not of a phylogenetic tree on $\{1,\dots,4\}$; and a taxon of $T_1$ missing from $T_2$ lies in no common cluster at all. The page therefore uses depths in the forest $H$ and sums over the common taxa only. Lemma 3 is unaffected, since forest depths are also computable in linear time.
 
 ## Depends on
 
@@ -22,4 +28,4 @@ Postorder traversals give the depths and $\hat S(T_1), \hat S(T_2)$ in linear ti
 
 ## Sources
 
-- M. Llabrés, F. Rosselló, G. Valiente, "The generalized Robinson-Foulds distance for phylogenetic trees", Journal of Computational Biology 28(12):1181-1195 (2021), Lemma 2, Corollary 1 and Lemma 3 (Section 3.3), <https://doi.org/10.1089/cmb.2021.0342>, PMCID PMC8742253.
+- M. Llabrés, F. Rosselló, G. Valiente, "The generalized Robinson-Foulds distance for phylogenetic trees", Journal of Computational Biology 28(12):1181-1195 (2021), Lemma 2, Corollary 1 and Lemma 3 with its proof (Section 3.3), <https://doi.org/10.1089/cmb.2021.0342>, PMCID PMC8742253.
