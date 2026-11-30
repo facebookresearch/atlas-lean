@@ -53,8 +53,8 @@ with leading coefficient `-1`. Since `P(j) = P_d q^{-d} + ⋯` for `P ∈ ℤ[X]
 
 ## References
 
-* A. V. Sutherland, *18.783 Elliptic Curves*, MIT OpenCourseWare, Fall 2025, Lecture 20,
-  Lemma 20.9 and its proof, p. 5 (cited as stated).
+* A. V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Fall 2025, Lecture 20,
+  Lemma 20.9 and its proof, p. 5.
 -/
 
 @[expose] public section
@@ -176,8 +176,8 @@ private theorem order_psi_eval_X {K : Type*} [Field K] [Algebra ℚ K] (p : ℕ)
 (`ModularCurve.ModularPolynomialData`, unique for prime `p`). Then `Φ_p(X, X) ∈ ℤ[X]` has degree
 `2p` and leading coefficient `-1`, so `-Φ_p(X, X)` is monic.
 
-Source: A. V. Sutherland, *18.783 Elliptic Curves*, MIT OpenCourseWare, Fall 2025, Lecture 20,
-Lemma 20.9 and its proof, p. 5 (cited as stated). -/
+Source: A. V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Fall 2025, Lecture 20,
+Lemma 20.9 and its proof, p. 5. -/
 theorem ModularPolynomialData.natDegree_eval_X_and_leadingCoeff (p : ℕ) [hp : Fact p.Prime]
     (data : ModularPolynomialData p) :
     (data.Φ.eval X).natDegree = 2 * p ∧ (data.Φ.eval X).leadingCoeff = -1 := by
