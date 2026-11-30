@@ -76,16 +76,16 @@ term. -/
     rw [tySubst_congr (τ := Ty.var) (fun x => by cases x <;> rfl), ih]
   | tapp f A ih => simp only [Tm.tySubst, Ty.subst_id, ih]
 
-/-- **Type instantiation cancels kind weakening.** Instantiating the fresh kinded variable of a
-term weakened by one kinded binder gives the term back. -/
+/-- **Type instantiation cancels weakening by a type binder.** Instantiating the fresh type
+variable of a term weakened by a type binder gives the term back. -/
 theorem tyRename_succ_tySubst_single {Δ : List Kind} {m : Nat} {κ : Kind}
     (t : Tm Δ m) (A : Ty Δ κ) :
     (t.tyRename KVar.succ).tySubst (Ty.single A) = t := by
   rw [Tm.tyRename, tySubst_tySubst]
   exact (tySubst_congr (fun _ => rfl) t).trans (tySubst_id t)
 
-/-- **Kind weakening commutes with type substitution.** Weakening by one kinded binder and then
-substituting under the lifted substitution is substituting and then weakening. -/
+/-- **Weakening by a type binder commutes with type substitution.** Weakening by a type binder
+and then substituting under the lifted substitution is substituting and then weakening. -/
 theorem tyRename_succ_tySubst_liftSub {Δ Ε : List Kind} {m : Nat} {μ : Kind}
     (σ : Ty.Sub Δ Ε) (t : Tm Δ m) :
     (t.tyRename (KVar.succ (μ := μ))).tySubst (Ty.liftSub σ) =

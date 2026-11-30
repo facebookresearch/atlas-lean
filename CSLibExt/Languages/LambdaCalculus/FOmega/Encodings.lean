@@ -72,7 +72,7 @@ def Record.ty {Δ : List Kind} {n : Nat} (ts : Fin n → Ty Δ .star) :
       (.var .zero))
 
 /-- **Tuples.** The Church encoding `ΛX. λs : T₀ → … → Tₙ₋₁ → X. s e₀ … eₙ₋₁` of the tuple of the
-field values `es = (e₀, …, eₙ₋₁)` with field types `ts = (T₀, …, Tₙ₋₁)`. -/
+field terms `es = (e₀, …, eₙ₋₁)` with field types `ts = (T₀, …, Tₙ₋₁)`. -/
 def Record.tuple {Δ : List Kind} {m n : Nat} (ts : Fin n → Ty Δ .star)
     (es : Fin n → Tm Δ m) : Tm Δ m :=
   .tabs (κ := .star)
@@ -97,7 +97,7 @@ private theorem typing_apps {Δ : List Kind} {m : Nat} {Γ : Ctx Δ m} :
     typing_apps (fun j => us j.succ) Y (fun j => as j.succ) (Typing.app hf (ha 0))
       (fun j => ha j.succ)
 
-/-- **Typing of tuples.** If each field value `es i` has its field type `ts i` in the context `Γ`,
+/-- **Typing of tuples.** If each field term `es i` has its field type `ts i` in the context `Γ`,
 then the tuple `Record.tuple ts es` has the record type `Record.ty ts` in `Γ`. -/
 theorem Record.typing_tuple {Δ : List Kind} {m n : Nat} {Γ : Ctx Δ m}
     (ts : Fin n → Ty Δ .star) (es : Fin n → Tm Δ m)
@@ -108,7 +108,7 @@ theorem Record.typing_tuple {Δ : List Kind} {m n : Nat} {Γ : Ctx Δ m}
   exact typing_apps _ _ _ (Typing.var 0)
     (fun i => ((h i).tyRename KVar.succ).rename Fin.succ (fun _ => rfl))
 
-/-- Arrow types of fields commute with kind substitution. -/
+/-- Arrow types of fields commute with type substitution. -/
 private theorem fnTy_subst {Δ Ε : List Kind} (σ : Ty.Sub Δ Ε) :
     ∀ {n : Nat} (us : Fin n → Ty Δ .star) (Y : Ty Δ .star),
       (Record.fnTy us Y).subst σ = Record.fnTy (fun j => (us j).subst σ) (Y.subst σ)
@@ -184,7 +184,7 @@ theorem Record.typing_proj {Δ : List Kind} {m n : Nat} {Γ : Ctx Δ m}
   have hv := Typing.var (Γ := extCtx Γ ts) ⟨n - 1 - i.val, by omega⟩
   rwa [extCtx_sel] at hv
 
-/-- Arrow types of fields commute with kind renaming. -/
+/-- Arrow types of fields commute with type-variable renaming. -/
 private theorem fnTy_rename {Δ Ε : List Kind} (ρ : KRen Δ Ε) :
     ∀ {n : Nat} (us : Fin n → Ty Δ .star) (Y : Ty Δ .star),
       (Record.fnTy us Y).rename ρ = Record.fnTy (fun j => (us j).rename ρ) (Y.rename ρ)
@@ -192,7 +192,7 @@ private theorem fnTy_rename {Δ Ε : List Kind} (ρ : KRen Δ Ε) :
   | _ + 1, us, Y => by
     simp only [Record.fnTy, Ty.rename, fnTy_rename ρ (fun j => us j.succ) Y]
 
-/-- Record types commute with kind renaming. -/
+/-- Record types commute with type-variable renaming. -/
 theorem Record.ty_rename {Δ Ε : List Kind} {n : Nat} (ρ : KRen Δ Ε)
     (ts : Fin n → Ty Δ .star) :
     (Record.ty ts).rename ρ = Record.ty (fun i => (ts i).rename ρ) := by
@@ -200,7 +200,7 @@ theorem Record.ty_rename {Δ Ε : List Kind} {n : Nat} (ρ : KRen Δ Ε)
   simp only [Ty.rename, fnTy_rename, Ty.rename_rename]
   rfl
 
-/-- Record types commute with kind substitution. -/
+/-- Record types commute with type substitution. -/
 theorem Record.ty_subst {Δ Ε : List Kind} {n : Nat} (σ : Ty.Sub Δ Ε)
     (ts : Fin n → Ty Δ .star) :
     (Record.ty ts).subst σ = Record.ty (fun i => (ts i).subst σ) := by
@@ -215,7 +215,7 @@ private theorem apps_tySubst {Δ Ε : List Kind} {m : Nat} (θ : Ty.Sub Δ Ε) :
   | 0, _, _ => rfl
   | _ + 1, f, as => apps_tySubst θ (.app f (as 0)) (fun j => as j.succ)
 
-/-- Tuples commute with type substitution in types and values. -/
+/-- Tuples commute with type substitution in types and terms. -/
 theorem Record.tuple_tySubst {Δ Ε : List Kind} {m n : Nat} (σ : Ty.Sub Δ Ε)
     (ts : Fin n → Ty Δ .star) (es : Fin n → Tm Δ m) :
     (Record.tuple ts es).tySubst σ =
@@ -342,13 +342,13 @@ theorem Record.proj_tuple_steps {Δ : List Kind} {m n : Nat}
   simp only [Tm.subst, envSub_sel]
   exact .refl
 
-/-- Lift a kind substitution under the telescope `κs` of binders. -/
+/-- Lift a type substitution under the telescope `κs` of binders. -/
 def Ty.liftSubN {Δ Ε : List Kind} : (κs : List Kind) → Ty.Sub Δ Ε →
     Ty.Sub (κs.reverseAux Δ) (κs.reverseAux Ε)
   | [], σ => σ
   | _κ :: κs, σ => Ty.liftSubN κs (Ty.liftSub σ)
 
-/-- Weaken a kind variable under the telescope `κs` of binders. -/
+/-- Weaken a type variable under the telescope `κs` of binders. -/
 def KRen.wkN {Δ : List Kind} : (κs : List Kind) → KRen Δ (κs.reverseAux Δ)
   | [] => fun x => x
   | _κ :: κs => fun x => KRen.wkN κs (.succ x)
@@ -359,7 +359,7 @@ inductive TyList (Δ : List Kind) : List Kind → Type where
   | cons {κ : Kind} {κs : List Kind} :
     Ty Δ κ → TyList Δ κs → TyList Δ (κ :: κs)
 
-/-- Apply a kind substitution to every entry of a witness type list. -/
+/-- Apply a type substitution to every entry of a witness type list. -/
 def TyList.subst {Δ Ε : List Kind} {κs : List Kind} (σ : Ty.Sub Δ Ε) :
     TyList Δ κs → TyList Ε κs
   | .nil => .nil
@@ -377,7 +377,7 @@ def Exists.ty {Δ : List Kind} (κ : Kind) (T : Ty (κ :: Δ) .star) :
       (.var .zero))
 
 /-- **Packing.** The Church encoding `ΛY. λk : (∀X : κ. T → Y). k [A] e` of the package of the
-witness type `A` and the value `e`. -/
+witness type `A` and the term `e`. -/
 def Exists.pack {Δ : List Kind} {m : Nat} (κ : Kind) (T : Ty (κ :: Δ) .star)
     (A : Ty Δ κ) (e : Tm Δ m) : Tm Δ m :=
   .tabs (κ := .star)
@@ -452,7 +452,7 @@ private theorem rename_lift_succ_rename_lift_lift {Δ Ε : List Kind} {κ μ ν 
   refine Ty.rename_congr (fun x => ?_) T
   cases x <;> rfl
 
-/-- Existential types commute with kind renaming. -/
+/-- Existential types commute with type-variable renaming. -/
 theorem Exists.ty_rename {Δ Ε : List Kind} (ρ : KRen Δ Ε) (κ : Kind)
     (T : Ty (κ :: Δ) .star) :
     (Exists.ty κ T).rename ρ = Exists.ty κ (T.rename (KRen.lift ρ)) := by
@@ -475,7 +475,7 @@ private theorem rename_lift_succ_subst_liftSub_liftSub {Δ Ε : List Kind} {κ �
     rw [Ty.rename_rename, Ty.rename_rename]
     rfl
 
-/-- Existential types commute with kind substitution. -/
+/-- Existential types commute with type substitution. -/
 theorem Exists.ty_subst {Δ Ε : List Kind} (σ : Ty.Sub Δ Ε) (κ : Kind)
     (T : Ty (κ :: Δ) .star) :
     (Exists.ty κ T).subst σ = Exists.ty κ (T.subst (Ty.liftSub σ)) := by
@@ -483,7 +483,7 @@ theorem Exists.ty_subst {Δ Ε : List Kind} (σ : Ty.Sub Δ Ε) (κ : Kind)
   simp only [Ty.subst, rename_lift_succ_subst_liftSub_liftSub]
   rfl
 
-/-- Packs commute with type substitution in types and values. -/
+/-- Packs commute with type substitution in types and terms. -/
 theorem Exists.pack_tySubst {Δ Ε : List Kind} {m : Nat} (σ : Ty.Sub Δ Ε)
     (κ : Kind) (T : Ty (κ :: Δ) .star) (A : Ty Δ κ) (e : Tm Δ m) :
     (Exists.pack κ T A e).tySubst σ =
@@ -540,7 +540,7 @@ def ExistsN.ty {Δ : List Kind} : (κs : List Kind) →
   | [], T => T
   | κ :: κs, T => Exists.ty κ (ExistsN.ty (Δ := κ :: Δ) κs T)
 
-/-- Iterated pack of the witness list `As` and the value `e`. -/
+/-- Iterated pack of the witness list `As` and the term `e`. -/
 def ExistsN.pack {Δ : List Kind} {m : Nat} : (κs : List Kind) →
     (T : Ty (κs.reverseAux Δ) .star) → TyList Δ κs → Tm Δ m → Tm Δ m
   | [], _, .nil, e => e
@@ -558,7 +558,7 @@ def ExistsN.unpack {Δ : List Kind} {m : Nat} : (κs : List Kind) →
       (ExistsN.unpack (Δ := κ :: Δ) κs T (R.rename KVar.succ) (.var 0)
         (body.rename (SystemF.liftRen Fin.succ)))
 
-/-- Iterated existential types commute with kind substitution. -/
+/-- Iterated existential types commute with type substitution. -/
 theorem ExistsN.ty_subst {Δ Ε : List Kind} (σ : Ty.Sub Δ Ε) (κs : List Kind)
     (T : Ty (κs.reverseAux Δ) .star) :
     (ExistsN.ty κs T).subst σ =
@@ -652,7 +652,7 @@ private theorem single_subst_comm {Δ Ε : List Kind} {κ : Kind} (σ : Ty.Sub �
   | zero => rfl
   | succ y => exact (Ty.instantiate_rename_succ (σ y) (A.subst σ)).symm
 
-/-- Iterated packs commute with type substitution in types and values. -/
+/-- Iterated packs commute with type substitution in types and terms. -/
 theorem ExistsN.pack_tySubst {Δ Ε : List Kind} {m : Nat} (σ : Ty.Sub Δ Ε)
     (κs : List Kind) (T : Ty (κs.reverseAux Δ) .star) (As : TyList Δ κs)
     (e : Tm Δ m) :
@@ -792,8 +792,7 @@ private theorem unpack_tySubst_single_instantiate {Δ : List Kind} {κ : Kind} {
 
 /-- **Computation rule for iterated packages.** Unpacking an iterated package of the witness
 types `As` and a value `e` reduces to the body with the witness types substituted for the
-telescope `κs` of type variables and `e` for the payload variable. The innermost step is the
-`let` redex `(λx : T. body) e`. -/
+telescope `κs` of type variables and `e` for the payload variable. -/
 theorem ExistsN.unpack_pack_steps {Δ : List Kind} {m : Nat} (κs : List Kind)
     (T : Ty (κs.reverseAux Δ) .star) (R : Ty Δ .star) (As : TyList Δ κs) {e : Tm Δ m}
     (body : Tm (κs.reverseAux Δ) (m + 1)) (hv : Value e) :
