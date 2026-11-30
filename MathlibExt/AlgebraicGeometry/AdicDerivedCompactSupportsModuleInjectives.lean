@@ -30,13 +30,15 @@ category of sheaves of modules on a model of the site in the same universe as th
   for the Grothendieck abelian category argument.
 -/
 
-namespace WantedExt.AlgebraicGeometry.AdicDerivedCompactSupportsWanted
+namespace MathlibExt.AlgebraicGeometry.AdicDerivedCompactSupportsModuleInjectives
 
-open CategoryTheory Opposite _root_.AlgebraicGeometry _root_.AlgebraicGeometry.Scheme
+open _root_.CategoryTheory Opposite _root_.AlgebraicGeometry _root_.AlgebraicGeometry.Scheme
 open MathlibExt.AlgebraicGeometry.AdicDerivedCompactSupports
 open MathlibExt.AlgebraicGeometry.ContinuousAdicRingModules
 
-/-- Enough injectives for every scheme. -/
+/-- For a topological commutative ring `E : Type` and every scheme `X` in universe zero, the
+category of sheaves of modules over the continuous coefficient ring `E_X` on the small pro-étale
+site of `X` has enough injectives. -/
 public theorem moduleInjectives (E : Type) [CommRing E] [TopologicalSpace E]
     [IsTopologicalRing E] : ModuleInjectives E := by
   refine ⟨fun X ↦ ?_⟩
@@ -64,4 +66,4 @@ public theorem moduleInjectives (E : Type) [CommRing E] [TopologicalSpace E]
   let : EnoughInjectives (SheafOfModules.{1} S) := IsGrothendieckAbelian.enoughInjectives
   exact EnoughInjectives.of_equivalence eqv.inverse
 
-end WantedExt.AlgebraicGeometry.AdicDerivedCompactSupportsWanted
+end MathlibExt.AlgebraicGeometry.AdicDerivedCompactSupportsModuleInjectives

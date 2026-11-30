@@ -14,7 +14,7 @@ import MathlibExt.AlgebraicGeometry.AdicDerivedCompactSupportsModuleInjectives
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry ZeroObject
 open MathlibExt.AlgebraicGeometry.ContinuousAdicRingModules
-open WantedExt.AlgebraicGeometry.AdicDerivedCompactSupportsWanted
+open MathlibExt.AlgebraicGeometry.AdicDerivedCompactSupportsModuleInjectives
 
 variable (E : Type) [CommRing E] [TopologicalSpace E] [IsTopologicalRing E] (X : Scheme)
 
