@@ -11,6 +11,7 @@ Estimation from epidemiological and diagnostic data: contact matrices stratified
 - [Comparative age-period-cohort analysis](comparative-age-period-cohort-analysis/README.md)
 - [Monotone-risk biomarker tests](monotone-risk-biomarker-tests/README.md)
 - [Partial identification of infection rates](partial-identification-of-infection-rates/README.md)
+- [Inference from surveillance data](inference-from-surveillance-data/README.md)
 - [Optimal diagnostic classification with indeterminates](optimal-diagnostic-classification-with-indeterminates/README.md)
 - [Subtype-free causal effects](subtype-free-causal-effects/README.md)
 - [Surveillance sensor selection for outbreak detection](surveillance-sensor-selection-for-outbreak-detection/README.md)

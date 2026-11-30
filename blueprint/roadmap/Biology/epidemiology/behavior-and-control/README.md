@@ -26,6 +26,7 @@ Epidemic models coupled to human behavior and interventions: behavioral feedback
 - [Pulse vaccination of logistic SI models](pulse-vaccination-of-logistic-si-models/README.md)
 - [SAIRS model with asymptomatic transmission and vaccination](sairs-model-with-asymptomatic-transmission-and-vaccination/README.md)
 
+- [Number needed to vaccinate](number-needed-to-vaccinate/README.md)
 - [Imitation dynamics of vaccination](imitation-dynamics-of-vaccination/README.md)
 - [Optimal vaccine allocation in multi-group epidemics](optimal-vaccine-allocation-in-multigroup-epidemics/README.md)
 - [Optimal vaccine allocation in multigroup SIR models](optimal-vaccine-allocation-in-multigroup-sir-models/README.md)
