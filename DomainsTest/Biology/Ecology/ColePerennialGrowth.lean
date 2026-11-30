@@ -16,7 +16,7 @@ import Mathlib.Tactic.NormNum
 # Tests for the immortal perennial's growth factor
 -/
 
-open WantedExt.Biology.Ecology.ColeParadoxWanted
+open Domains.Biology.Ecology.ColePerennialGrowth
 
 -- At growth factor two, one offspring per year gives a convergent sum of one.
 example : HasSum (fun x : ℕ ↦ (1 : ℝ) * (2 : ℝ)⁻¹ ^ (x + 1)) 1 := by
