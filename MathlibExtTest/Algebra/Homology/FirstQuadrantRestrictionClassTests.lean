@@ -35,7 +35,7 @@ open scoped ZeroObject
 
 namespace FirstQuadrantRestrictionClassTests
 
-private abbrev C := ModuleCat ℚ
+private abbrev C := ModuleCat.{0} ℚ
 private abbrev Q := ModuleCat.of ℚ ℚ
 
 private abbrev cells : ℕ → C
@@ -220,13 +220,11 @@ private def finiteToTotal : (horizontalFilteredTotalComplex K 0).homology 0 ⟶ 
 
 private lemma restriction_toTotal :
     restriction ≫ finiteToTotal = HomologicalComplex.homologyMap inclusion 0 := by
-  dsimp only [restriction, finiteToTotal, inclusion]
-  have h := CategoryTheory.congr_app
-    (CategoryTheory.congr_app
-      (horizontalCompleteTotalFiltrationNatRestrictionHomologyNatIso_hom_comp_toTotal
-        (C := C) 0) K) 0
-  simpa only [NatTrans.comp_app, Int.natCast_zero,
-    horizontalCompleteTotalFiltrationNatRestrictionHomologyDiagramToTotal_app_app] using h
+  dsimp only [restriction, finiteToTotal]
+  erw [horizontalCompleteTotalFiltrationNatRestrictionHomologyNatIso_hom_app_app,
+    horizontalTotalFiltrationHomologyDiagramToTotal_app_app,
+    ← HomologicalComplex.homologyMap_comp,
+    horizontalCompleteFilteredTotalComplexFiniteIso_hom_toTotal]
 
 private lemma restriction_coordinate :
     ((filteredClass ≫ restriction) ≫ finiteToTotal) ≫ totalCoordinate = 𝟙 Q := by
@@ -248,7 +246,8 @@ example : totalCoordinate.hom
 example : (HomologicalComplex.homologyMap filteredDouble 0).hom
     (filteredClass.hom (1 : ℚ)) = filteredClass.hom (2 : ℚ) := by
   have h := congrArg (fun f : Q ⟶ F.homology 0 => f.hom (1 : ℚ)) filteredClass_double
-  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, doubleQ_one] using h
+  norm_num [ModuleCat.hom_comp, LinearMap.comp_apply, doubleQ, two_nsmul] at h
+  exact h
 
 example : totalCoordinate.hom ((restriction ≫ finiteToTotal).hom
     ((HomologicalComplex.homologyMap filteredDouble 0).hom
@@ -256,7 +255,8 @@ example : totalCoordinate.hom ((restriction ≫ finiteToTotal).hom
   have hd := congrArg (fun f : Q ⟶ F.homology 0 => f.hom (1 : ℚ)) filteredClass_double
   have hd' : (HomologicalComplex.homologyMap filteredDouble 0).hom
       (filteredClass.hom (1 : ℚ)) = filteredClass.hom (2 : ℚ) := by
-    simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, doubleQ_one] using hd
+    norm_num [ModuleCat.hom_comp, LinearMap.comp_apply, doubleQ, two_nsmul] at hd
+    exact hd
   rw [hd']
   have h := congrArg (fun f : Q ⟶ Q => f.hom (2 : ℚ)) restriction_coordinate
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_id,
@@ -271,7 +271,7 @@ example : filteredClass.hom (1 : ℚ) ≠ 0 := by
 
 private abbrev diagram := horizontalCompleteFiltrationCochainDiagram K
 private abbrev A := diagram.obj ((-1 : ℤ) : EInt)
-private abbrev B := F.extend ComplexShape.embeddingDownNat
+private abbrev B := diagram.obj ((0 : ℤ) : EInt)
 private abbrev alpha : A ⟶ B := diagram.map (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by decide))
 private abbrev interval : ComposableArrows EInt 1 :=
   ComposableArrows.mk₁ (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by decide))
@@ -292,6 +292,7 @@ private lemma cochain_d01 : B.d 0 1 = 0 := by
     omega)
 
 private lemma cochain_dneg : B.d (-1) 0 = 0 := by
+  change (F.extend ComplexShape.embeddingDownNat).d (-1) 0 = 0
   rw [F.extend_d_eq ComplexShape.embeddingDownNat
     (show ComplexShape.embeddingDownNat.f 1 = -1 by rfl)
     (show ComplexShape.embeddingDownNat.f 0 = 0 by rfl), filtered_d10,
@@ -356,7 +357,9 @@ private lemma coneInput_double : coneInput ≫ coneDouble.f 0 = doubleQ ≫ cone
       CochainComplex.mappingCone.map alpha alpha
         (eta.app ((-1 : ℤ) : EInt)) (eta.app ((0 : ℤ) : EInt))
         (eta.naturality (interval.map' 0 1)) = _
-    simp only [CochainComplex.mappingCone.map, CochainComplex.mappingCone.inr_desc]
+    simpa only [CochainComplex.mappingCone.map, CochainComplex.mappingCone.inr_desc] using
+      (rfl : eta.app ((0 : ℤ) : EInt) ≫ CochainComplex.mappingCone.inr alpha =
+        eta.app ((0 : ℤ) : EInt) ≫ CochainComplex.mappingCone.inr alpha)
   have h0 := congrArg (fun f : B ⟶ cone => f.f 0) h
   simp only [HomologicalComplex.comp_f] at h0
   dsimp only [coneInput]
@@ -377,8 +380,14 @@ example : intervalCoordinate.hom (intervalClass.hom (1 : ℚ)) = 1 := by
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_id,
     LinearMap.id_apply] using h
 
+private def relativeHomologyIso :
+    horizontalFirstPageRelativeHomology (C := C) K 0 0 ≅ cone.homology 0 := by
+  change ((HomotopyCategory.quotient C (ComplexShape.up ℤ) ⋙
+    HomotopyCategory.homologyFunctor C (ComplexShape.up ℤ) 0).obj cone) ≅ cone.homology 0
+  exact (HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) 0).app cone
+
 example : (horizontalFirstPageRelativeHomology (C := C) K 0 0 : C) :=
-  intervalClass.hom (1 : ℚ)
+  relativeHomologyIso.inv.hom (intervalClass.hom (1 : ℚ))
 
 example : intervalCoordinate.hom
     ((HomologicalComplex.homologyMap coneDouble 0).hom (intervalClass.hom (1 : ℚ))) = 2 := by
@@ -386,7 +395,8 @@ example : intervalCoordinate.hom
     (show (intervalClass ≫ HomologicalComplex.homologyMap coneDouble 0) ≫ intervalCoordinate =
       doubleQ from by rw [intervalClass_double, Category.assoc,
         intervalClass_coordinate, Category.comp_id])
-  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, doubleQ_one] using h
+  norm_num [ModuleCat.hom_comp, LinearMap.comp_apply, doubleQ, two_nsmul] at h
+  exact h
 
 example : intervalClass.hom (1 : ℚ) ≠ 0 := by
   intro hzero
@@ -402,7 +412,7 @@ example : (HomologicalComplex.homologyMap coneDouble 0).hom
     (show (intervalClass ≫ HomologicalComplex.homologyMap coneDouble 0) ≫ intervalCoordinate =
       doubleQ from by rw [intervalClass_double, Category.assoc,
         intervalClass_coordinate, Category.comp_id])
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, hzero, map_zero, doubleQ_one] at h
+  norm_num [ModuleCat.hom_comp, LinearMap.comp_apply, hzero, doubleQ, two_nsmul] at h
   exact (by decide : (0 : ℚ) ≠ 2) h
 
 end FirstQuadrantRestrictionClassTests
