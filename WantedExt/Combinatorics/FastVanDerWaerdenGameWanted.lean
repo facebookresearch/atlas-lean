@@ -41,6 +41,7 @@ public import Mathlib.Algebra.Order.Ring.Rat
 public import MathlibExt.GameTheory.FastVanDerWaerdenGame
 public import MathlibExt.Combinatorics.FastVanDerWaerdenGameIsSymmetricOfMakerWinsWithinCard
 public import MathlibExt.Combinatorics.FastVanDerWaerdenGameMakerWinsWithinOfTree
+public import MathlibExt.GameTheory.FastVanDerWaerdenGameFourMoves
 
 set_option autoImplicit false
 
@@ -166,17 +167,6 @@ Generalized van der Waerden Game*, INTEGERS 26 (2026), Article A40, Theorem 5
 public theorem_wanted not_makerWinsWithin_card_of_five_le (S : Finset ℕ)
     (hS : 5 ≤ S.card) :
     ¬ MakerWinsWithin S S.card ∅ ∅
-
-/-- **Four-element sets with a four-move win are the symmetric ones.** If $S$ is a set of four
-natural numbers, then, starting from the position where no number has been claimed, Maker wins
-the $S$-game within $4$ moves if and only if $S$, viewed as a set of rationals, is symmetric.
-
-Source: Alpert, Barham, Freidin, Tan, and Weiner, *Fast Winning Strategies in a
-Generalized van der Waerden Game*, INTEGERS 26 (2026), Article A40, Theorem 6
-(`integers-2026-A40-thm-6`). -/
-public theorem_wanted makerWinsWithin_four_iff_isSymmetric (S : Finset ℕ)
-    (hS : S.card = 4) :
-    MakerWinsWithin S 4 ∅ ∅ ↔ IsSymmetric (S.image fun s : ℕ => (s : ℚ))
 
 /-- **Maker wins the $S$-game in five moves when $|S| = 4$.** If $S$ is a set of four natural
 numbers, then, starting from the position where no number has been claimed, Maker wins the
