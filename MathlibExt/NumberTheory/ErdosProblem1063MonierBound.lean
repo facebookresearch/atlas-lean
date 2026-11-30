@@ -36,7 +36,7 @@ open scoped BigOperators Nat
 namespace MathlibExt.NumberTheory.ErdosProblem1063Wanted
 
 /-- `n k` is the least `n ≥ 2k` such that all but one of `n - i`
-(`0 ≤ i < k`) divide `C(n, k)`. -/
+(`0 ≤ i < k`) divide `C(n, k)`, or `0` if no such `n` exists. -/
 noncomputable def n (k : ℕ) : ℕ :=
   sInf {m | 2 * k ≤ m ∧ ∃ i0 < k, ¬ (m - i0) ∣ m.choose k ∧
     ∀ i < k, i ≠ i0 → (m - i) ∣ m.choose k}
@@ -47,9 +47,9 @@ def monierBound : Prop :=
 
 /--
 Resolved true: Every formalized clause is established, per erdosproblems.com/1063 (checked
-2026-10-22): for n ≥ 2k some n - i fails to divide C(n, k) (Erdős and Selfridge; proof in Monier
-[Mo85]); n_2 = 4, n_3 = 6, n_4 = 9, n_5 = 12; n_k ≤ k! for k ≥ 3 (Monier [Mo85]); and n_k ≤
-k·lcm(1, ..., k-1) ≤ e^((1+o(1))k) (Cambie, recorded on the page). The source's request to
+2026-10-22): for k ≥ 2 and n ≥ 2k some n - i fails to divide C(n, k) (Erdős and Selfridge; proof
+in Monier [Mo85]); n_2 = 4, n_3 = 6, n_4 = 9, n_5 = 12; n_k ≤ k! for k ≥ 3 (Monier [Mo85]); and
+n_k ≤ k·lcm(1, ..., k-1) ≤ e^((1+o(1))k) (Cambie, recorded on the page). The source's request to
 estimate n_k states no conjectured value and has no formal target (see gaps). This target holds:
 Page: Monier [Mo85] observed n_k <= k! for k >= 3, since C(k!, k) is divisible by k! - i for 1
 <= i < k. Source: Monier [Mo85] (divisibility exception and k! bound), per
