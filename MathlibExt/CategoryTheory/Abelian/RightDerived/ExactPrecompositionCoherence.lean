@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.ExactPrecompositionConnecting
+public import Mathlib.Algebra.Homology.Single
 
 /-!
 # Composition of directional right-derived source comparisons
@@ -49,8 +50,9 @@ theorem mapCochainCoaugmentation_comp
         (Functor.mapHomologicalComplexCompIso (F := U) (G := V)
           (Iso.refl (U ⋙ V)) (ComplexShape.up ℕ)).inv.app K =
       mapCochainCoaugmentation V (mapCochainCoaugmentation U ι) := by
-  apply CochainComplex.coaugmentation_comp_eq_of_f_zero
-  rw [mapCochainCoaugmentation_f_zero, mapCochainCoaugmentation_f_zero,
+  apply HomologicalComplex.from_single_hom_ext
+  rw [HomologicalComplex.comp_f, mapCochainCoaugmentation_f_zero,
+    mapCochainCoaugmentation_f_zero,
     mapCochainCoaugmentation_f_zero]
   change V.map (U.map (ι.f 0)) ≫ 𝟙 _ = V.map (U.map (ι.f 0))
   exact Category.comp_id _
