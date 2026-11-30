@@ -18,8 +18,6 @@ Topics added since this subject's fields were last revised.
 
 ## [Part 4 of 5](part-04/README.md)
 
-- [Part 3 of 20](part-04/part-03/README.md)
-
 ## [Part 5 of 5](part-05/README.md)
 
 - [Part 2 of 6](part-05/part-02/README.md)

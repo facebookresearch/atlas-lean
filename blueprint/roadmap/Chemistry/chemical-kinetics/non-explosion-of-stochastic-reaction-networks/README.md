@@ -69,4 +69,4 @@
 
 ## Related topics
 
-- [Complex balancing and the deficiency-zero theorem](../../../Biology/systems-biology/complex-balancing-and-the-deficiency-zero-theore/README.md): complex balancing and the deficiency-zero theorem for the deterministic mass-action system of the same networks.
+- [Complex balancing and the deficiency-zero theorem](../../../Biology/systems-biology/reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/README.md): complex balancing and the deficiency-zero theorem for the deterministic mass-action system of the same networks.
