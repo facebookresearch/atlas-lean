@@ -162,8 +162,11 @@ lemma decompose_spec {q α : ℕ} [NeZero q] [NeZero α] (heven : Even α) (hdvd
 
 open Polynomial
 
-private lemma modulus_monic (q : ℕ) : (X ^ 256 + 1 : (ZMod q)[X]).Monic := by
-  simpa only [C_1] using monic_X_pow_add_C (n := 256) (1 : ZMod q) (by decide)
+private noncomputable def canonicalCoeff {q : ℕ}
+    (p : AdjoinRoot (X ^ 256 + 1 : (ZMod q)[X])) (j : Fin 256) : ZMod q :=
+  (AdjoinRoot.modByMonicHom (by
+    rw [← C_1]
+    exact monic_X_pow_add_C (n := 256) (1 : ZMod q) (by decide)) p).coeff j
 
 /-- **Power2Round on polynomial classes.** For nonzero $q$ and natural width $d$, apply
 Power2Round to each of the 256 coefficients of the canonical remainder modulo $X^{256}+1$.
@@ -171,7 +174,7 @@ Each coefficient gives an integer pair, high part first. See FIPS 204, §7.4, p.
 Algorithm 35. -/
 noncomputable def power2RoundCoeffs {q : ℕ} [NeZero q] (d : ℕ)
     (p : AdjoinRoot (X ^ 256 + 1 : (ZMod q)[X])) : Fin 256 → ℤ × ℤ :=
-  fun j ↦ power2Round d ((AdjoinRoot.modByMonicHom (modulus_monic q) p).coeff j)
+  fun j ↦ power2Round d (canonicalCoeff p j)
 
 /-- **Decompose on polynomial classes.** For nonzero $q$ and positive $\alpha$, apply
 Decompose (including its wraparound) to each of the 256 coefficients of the canonical remainder
@@ -179,7 +182,7 @@ modulo $X^{256}+1$. Projecting the first or second entry at each coefficient giv
 LowBits, respectively. See FIPS 204, §7.4, p. 39 and Algorithms 36–38. -/
 noncomputable def decomposeCoeffs {q : ℕ} [NeZero q] (α : ℕ) [NeZero α]
     (p : AdjoinRoot (X ^ 256 + 1 : (ZMod q)[X])) : Fin 256 → ℤ × ℤ :=
-  fun j ↦ decompose α ((AdjoinRoot.modByMonicHom (modulus_monic q) p).coeff j)
+  fun j ↦ decompose α (canonicalCoeff p j)
 
 /-- **Power2Round on vectors of polynomial classes.** For nonzero $q$ and natural width $d$,
 apply Power2Round on polynomial classes modulo $X^{256}+1$ to each entry of a vector of length $k$.
@@ -201,7 +204,8 @@ the result at index $j<256$ is the scalar Power2Round of coefficient $j$ of the 
 representative $p$ modulo $X^{256}+1$, even when $p$ has degree at least 256. -/
 lemma power2RoundCoeffs_mk_apply {q : ℕ} [NeZero q] (d : ℕ) (p : (ZMod q)[X]) (j : Fin 256) :
     power2RoundCoeffs d (AdjoinRoot.mk _ p) j = power2Round d ((p %ₘ (X ^ 256 + 1)).coeff j) := by
-  simp only [power2RoundCoeffs, AdjoinRoot.modByMonicHom_mk]
+  unfold power2RoundCoeffs canonicalCoeff
+  rw [AdjoinRoot.modByMonicHom_mk]
 
 /-- **Decompose from a polynomial representative.** For nonzero $q$ and positive $\alpha$,
 the result at index $j<256$ is the scalar Decompose of coefficient $j$ of the remainder of any
@@ -209,7 +213,8 @@ representative $p$ modulo $X^{256}+1$, even when $p$ has degree at least 256. -/
 lemma decomposeCoeffs_mk_apply {q : ℕ} [NeZero q] (α : ℕ) [NeZero α]
     (p : (ZMod q)[X]) (j : Fin 256) :
     decomposeCoeffs α (AdjoinRoot.mk _ p) j = decompose α ((p %ₘ (X ^ 256 + 1)).coeff j) := by
-  simp only [decomposeCoeffs, AdjoinRoot.modByMonicHom_mk]
+  unfold decomposeCoeffs canonicalCoeff
+  rw [AdjoinRoot.modByMonicHom_mk]
 
 /-- **Power2Round from vector representatives.** For nonzero $q$, natural width $d$, and a
 length-$k$ vector of polynomial representatives, at entry $i<k$ and coefficient $j<256$ the
