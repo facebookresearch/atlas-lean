@@ -15,7 +15,8 @@ public import MathlibExt.Probability.BranchingProcess.ContinuousState
 # TMRCA and the bottleneck at the MRCA of a stationary CB population
 
 The theorem uses the Poisson clan representation (Chen–Delmas, (13)–(16)), with the CB path
-laws as input. The Poisson hypothesis specifies the point process, not the genealogy's law.
+laws as input. The canonical excursion measure is carried by nonzero paths. The Poisson
+hypothesis specifies the point process, not the genealogy's law.
 -/
 
 @[expose] public section

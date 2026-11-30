@@ -33,7 +33,7 @@ branching processes*, Ann. Probab. 40 (2012), 2034–2068, arXiv:1009.0814, Sect
 @[expose] public section
 
 open Function MeasureTheory ProbabilityTheory Set
-open scoped ENNReal NNReal
+open scoped ENNReal NNReal Topology
 
 namespace MathlibExt.Probability.ContinuousStateBranching
 
@@ -132,6 +132,37 @@ structure MassPaths (Path : Type*) [MeasurableSpace Path] where
   zero_before_birth : ∀ (y : Path) (s : ℝ), s < 0 → mass s y = 0
   cadlag : ∀ y, IsCadlag (fun s => mass s y)
 
+/-- Paths positive at some strictly positive age. This excludes the zero excursion. -/
+def MassPaths.nonzeroExcursions {Path : Type*} [MeasurableSpace Path] (M : MassPaths Path) :
+    Set Path :=
+  {y | ∃ q : ℚ, 0 < q ∧ 0 < M.mass (q : ℝ) y}
+
+/-- The rational-age definition detects every nonzero càdlàg excursion. -/
+theorem MassPaths.mem_nonzeroExcursions_iff {Path : Type*} [MeasurableSpace Path]
+    (M : MassPaths Path) (y : Path) :
+    y ∈ M.nonzeroExcursions ↔ ∃ t : ℝ, 0 < t ∧ 0 < M.mass t y := by
+  constructor
+  · rintro ⟨q, hq, hy⟩
+    exact ⟨q, by exact_mod_cast hq, hy⟩
+  · rintro ⟨t, ht, hp⟩
+    have he : ∀ᶠ r in 𝓝[>] t, 0 < M.mass r y :=
+      (tendsto_order.1 ((M.cadlag y).isRightContinuous t)).1 0 hp
+    obtain ⟨ε, hε, hball⟩ := Metric.mem_nhdsWithin_iff.1 he
+    obtain ⟨q, hq, hqε⟩ := exists_rat_btwn (lt_add_of_pos_right t hε)
+    refine ⟨q, by exact_mod_cast ht.trans hq, hball ⟨?_, hq⟩⟩
+    rw [Metric.mem_ball, Real.dist_eq, abs_of_pos (sub_pos.2 hq)]
+    exact sub_lt_iff_lt_add'.2 hqε
+
+/-- Avoiding the zero excursion is a measurable support condition on the path law. -/
+theorem MassPaths.measurableSet_nonzeroExcursions {Path : Type*} [MeasurableSpace Path]
+    (M : MassPaths Path) : MeasurableSet M.nonzeroExcursions := by
+  have h : M.nonzeroExcursions = ⋃ q : ℚ, {y | 0 < q ∧ 0 < M.mass (q : ℝ) y} := by
+    ext y
+    simp [MassPaths.nonzeroExcursions]
+  rw [h]
+  exact MeasurableSet.iUnion fun q => (MeasurableSet.const _).inter
+    (measurableSet_lt measurable_const (M.measurable_mass.comp measurable_prodMk_left))
+
 /-- A kernel of CB path laws `Pₓ` and its canonical excursion measure `N`. The Markov
 identities specify the law of one future coordinate given any finite history ending at `s`.
 For `N` this is stated on paths alive at `s`; the future of an extinct path is zero. -/
@@ -145,6 +176,8 @@ structure PathLaws {B : Mechanism} (U : LaplaceFlow B) (Path : Type*) [Measurabl
   excursion_sigmaFinite : SigmaFinite excursion
   starts_at : ∀ x, ∀ᵐ y ∂law x, mass 0 y = x
   excursion_starts_at_zero : ∀ᵐ y ∂excursion, mass 0 y = 0
+  /-- The canonical measure charges excursions away from the zero path, not the zero path. -/
+  excursion_nonzero : ∀ᵐ y ∂excursion, y ∈ toMassPaths.nonzeroExcursions
   laplace_law : ∀ (x q t : ℝ≥0),
     (∫⁻ y, expNeg ((q : ℝ≥0∞) * (mass t y : ℝ≥0∞)) ∂law x) =
       expNeg ((x : ℝ≥0∞) * (U.u q t : ℝ≥0∞))
@@ -199,6 +232,42 @@ structure ClanCloud {B : Mechanism} {U : LaplaceFlow B} {Path Ω : Type*}
   poisson : ∀ f : ℝ × Path → ℝ≥0∞, Measurable f →
     (∫⁻ ω, expNeg (∑' i, f (birth i ω, mark i ω)) ∂P) =
       expNeg (∫⁻ p, 1 - expNeg (f p) ∂volume.prod C.clanIntensity)
+
+/-- The probability of no clan in a measurable region is the negative exponential of its
+intensity. This also holds for a region of infinite intensity, with probability zero. -/
+theorem ClanCloud.void_probability {B : Mechanism} {U : LaplaceFlow B} {Path Ω : Type*}
+    [MeasurableSpace Path] [MeasurableSpace Ω] {C : PathLaws U Path} {P : Measure Ω}
+    (cloud : ClanCloud C P) {S : Set (ℝ × Path)} (hS : MeasurableSet S) :
+    P {ω | ∀ i, (cloud.birth i ω, cloud.mark i ω) ∉ S} =
+      expNeg ((volume.prod C.clanIntensity) S) := by
+  classical
+  let f : ℝ × Path → ℝ≥0∞ := S.indicator (fun _ => ∞)
+  have hf : Measurable f := measurable_const.indicator hS
+  have hP : MeasurableSet {ω | ∀ i, (cloud.birth i ω, cloud.mark i ω) ∉ S} := by
+    rw [Set.ofPred_forall]
+    refine MeasurableSet.iInter fun i => ?_
+    change MeasurableSet (((fun ω => (cloud.birth i ω, cloud.mark i ω)) ⁻¹' S)ᶜ)
+    exact (((cloud.measurable_birth i).prodMk (cloud.measurable_mark i)) hS).compl
+  have hLeft (ω : Ω) : expNeg (∑' i, f (cloud.birth i ω, cloud.mark i ω)) =
+      ({ω | ∀ i, (cloud.birth i ω, cloud.mark i ω) ∉ S} : Set Ω).indicator 1 ω := by
+    by_cases h : ∀ i, (cloud.birth i ω, cloud.mark i ω) ∉ S
+    · have hz (i : ℕ) : f (cloud.birth i ω, cloud.mark i ω) = 0 :=
+        indicator_of_notMem (h i) _
+      simp [hz, h, Set.indicator_of_mem]
+    · obtain ⟨i, hi⟩ := not_forall.mp h
+      have htop : (∑' j, f (cloud.birth j ω, cloud.mark j ω)) = ∞ := by
+        apply top_unique
+        calc
+          ∞ = f (cloud.birth i ω, cloud.mark i ω) := by
+            simp [f, indicator_of_mem (not_not.mp hi)]
+          _ ≤ ∑' j, f (cloud.birth j ω, cloud.mark j ω) :=
+            le_tsum (fun j => f (cloud.birth j ω, cloud.mark j ω)) i
+      rw [htop, expNeg_top]
+      exact (indicator_of_notMem (s := {ω | ∀ j, (cloud.birth j ω, cloud.mark j ω) ∉ S}) h _).symm
+  have hRight (p : ℝ × Path) : 1 - expNeg (f p) = S.indicator 1 p := by
+    by_cases hp : p ∈ S <;> simp [f, indicator, hp]
+  simpa only [hLeft, hRight, lintegral_indicator_one hP, lintegral_indicator_one hS]
+    using cloud.poisson f hf
 
 /-- Total mass at time `t` in an enumerated clan cloud. -/
 noncomputable def populationMass {Ω Path : Type*} [MeasurableSpace Path]

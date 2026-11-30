@@ -106,4 +106,39 @@ example : youngerMass toyPaths toyBirth toyMark 2 () = 1 := by
     all_goals try contradiction
     all_goals norm_num [toyPaths, toyBirth, toyMark, ramp, hi]
 
+example : toyMark 1 () ∈ toyPaths.nonzeroExcursions := by
+  rw [toyPaths.mem_nonzeroExcursions_iff]
+  exact ⟨1, by norm_num, by norm_num [toyPaths, toyMark, ramp]⟩
+
+example (Path : Type*) [MeasurableSpace Path] (M : MassPaths Path) (y : Path)
+    (hy : ∀ t : ℝ, M.mass t y = 0) : y ∉ M.nonzeroExcursions := by
+  simp [M.mem_nonzeroExcursions_iff, hy]
+
+example : Measurable (fun ω =>
+    olderMass toyPaths toyBirth toyMark (oldestAge toyPaths toyBirth toyMark ω).toReal ω) := by
+  have hb (i : ℕ) : Measurable (toyBirth i) := measurable_const
+  have hm (i : ℕ) : Measurable (toyMark i) := measurable_const
+  exact measurable_olderMass _ _ _ hb hm _ (measurable_oldestAge _ _ _ hb hm).ennreal_toReal
+
+section VoidProbability
+
+variable {B : Mechanism} {U : LaplaceFlow B} {Path Ω : Type*}
+  [MeasurableSpace Path] [MeasurableSpace Ω] {C : PathLaws U Path} {P : Measure Ω}
+  (cloud : ClanCloud C P)
+
+/-- The graph of one deterministic birth time has zero intensity, even with infinite mark
+intensity. -/
+example (t : ℝ) : P {ω | ∀ i, cloud.birth i ω ≠ t} = 1 := by
+  have h := cloud.void_probability ((measurableSet_singleton t).prod MeasurableSet.univ)
+  simpa [Set.mem_prod, Measure.prod_prod, Real.volume_singleton] using h
+
+/-- A region with all birth times and a positive measure of marks has infinite intensity. -/
+example {S : Set Path} (hS : MeasurableSet S) (hpos : 0 < C.clanIntensity S) :
+    P {ω | ∀ i, cloud.mark i ω ∉ S} = 0 := by
+  have h := cloud.void_probability ((MeasurableSet.univ : MeasurableSet (Set.univ : Set ℝ)).prod hS)
+  rw [Measure.prod_prod, Real.volume_univ, ENNReal.top_mul hpos.ne', expNeg_top] at h
+  simpa [Set.mem_prod] using h
+
+end VoidProbability
+
 end MathlibExtTest.Probability.ContinuousStateBranching
