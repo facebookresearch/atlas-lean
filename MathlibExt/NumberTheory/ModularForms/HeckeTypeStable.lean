@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ModularForms.DoubleCosetModularForm
+public import MathlibExt.NumberTheory.ModularForms.GammaH
 public import MathlibExt.NumberTheory.ModularForms.HeckeTpGamma1
 public import MathlibExt.NumberTheory.ModularForms.TypeKEpsilon
 
@@ -86,33 +87,23 @@ theorem conj_mem_heckeSetGamma1 {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N)
   · ring
   · linear_combination (p : ZMod N) * hdγ
 
--- Conjugation by `Γ₀(N)` preserves `Γ₁(N)`: for `γ ∈ Γ₀(N)` and `δ ∈ Γ₁(N)`, `γ⁻¹ δ γ ∈ Γ₁(N)`.
-theorem conj_mem_Gamma1 {γ δ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) (hδ : δ ∈ Gamma1 N) :
-    γ⁻¹ * δ * γ ∈ Gamma1 N := by
-  obtain ⟨h00, h11, h10⟩ := (Gamma1_mem N δ).1 hδ
-  have hδ' : (δ : Matrix (Fin 2) (Fin 2) ℤ) ∈ heckeSetGamma1 N 1 :=
-    (mem_heckeSetGamma1 (N := N) (p := 1)).2
-      ⟨by rw [Matrix.SpecialLinearGroup.det_coe]; rfl, h00, h10, by rw [h11]; simp⟩
-  obtain ⟨-, e00, e10, e11⟩ := (mem_heckeSetGamma1 (N := N) (p := 1)).1
-    (conj_mem_heckeSetGamma1 hγ hδ')
-  refine (Gamma1_mem N _).2 ⟨?_, ?_, ?_⟩ <;>
-    simp only [Matrix.SpecialLinearGroup.coe_mul] <;> [exact e00; (rw [e11]; simp); exact e10]
-
--- The same for the images in `GL₂(ℝ)`: for `γ ∈ Γ₀(N)` with image `g`, `x ∈ Γ₁(N)` if and only if
--- `g x g⁻¹ ∈ Γ₁(N)`.
+-- The same for the images in `GL₂(ℝ)`, from main's `conj_mem_Gamma1_of_mem_Gamma0`: for
+-- `γ ∈ Γ₀(N)` with image `g`, `x ∈ Γ₁(N)` if and only if `g x g⁻¹ ∈ Γ₁(N)`.
 theorem conj_mem_map_Gamma1_iff {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) (x : GL (Fin 2) ℝ) :
     SpecialLinearGroup.mapGL ℝ γ * x * (SpecialLinearGroup.mapGL ℝ γ)⁻¹ ∈
         (Gamma1 N).map (SpecialLinearGroup.mapGL ℝ) ↔
       x ∈ (Gamma1 N).map (SpecialLinearGroup.mapGL ℝ) := by
   constructor
   · rintro ⟨δ, hδ, hδx⟩
-    refine ⟨γ⁻¹ * δ * γ, conj_mem_Gamma1 hγ hδ, ?_⟩
+    refine ⟨γ⁻¹ * δ * γ, by
+      simpa using CongruenceSubgroup.conj_mem_Gamma1_of_mem_Gamma0
+        (⟨γ⁻¹, inv_mem hγ⟩ : Gamma0 N) hδ, ?_⟩
     rw [map_mul, map_mul, map_inv, hδx]
     group
   · rintro ⟨δ, hδ, rfl⟩
-    refine ⟨γ * δ * γ⁻¹, ?_, ?_⟩
-    · simpa using conj_mem_Gamma1 (inv_mem hγ) hδ
-    · rw [map_mul, map_mul, map_inv]
+    refine ⟨γ * δ * γ⁻¹,
+      CongruenceSubgroup.conj_mem_Gamma1_of_mem_Gamma0 (⟨γ, hγ⟩ : Gamma0 N) hδ, ?_⟩
+    rw [map_mul, map_mul, map_inv]
 
 -- The image of `Δ_p` in `GL₂(ℝ)` is stable under conjugation by `Γ₀(N)`.
 theorem conj_mem_heckeImage_iff {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) (x : GL (Fin 2) ℝ) :
@@ -181,9 +172,9 @@ dividing `N`, let `ε` be a Dirichlet character modulo `N`, and let `f` be a mod
 The double coset `Γ₁(N) (1 0; 0 p) Γ₁(N)` is the set `Δ_p` of integral matrices of determinant `p`
 congruent to `(1 *; 0 p)` modulo `N` (`CuspForm.doubleCoset_diag_Gamma1_eq`). For `γ ∈ Γ₀(N)`,
 conjugation by `γ` preserves `Γ₁(N)` and `Δ_p`, since it preserves the diagonal modulo `N`
-(`conj_mem_Gamma1`, `conj_mem_heckeSetGamma1`). So if the right cosets `Γ₁(N) a`, `a ∈ t`,
-decompose `Δ_p`, so do the `Γ₁(N) γ⁻¹ a γ`, and by the independence of the representatives
-(`coe_doubleCosetMap_eq_sum`)
+(`conj_mem_Gamma1_of_mem_Gamma0`, `conj_mem_heckeSetGamma1`). So if the right cosets
+`Γ₁(N) a`, `a ∈ t`, decompose `Δ_p`, so do the `Γ₁(N) γ⁻¹ a γ`, and by the independence of the
+representatives (`coe_doubleCosetMap_eq_sum`)
 $$(T_p f) \mid_k \gamma = \sum_{a \in t} f \mid_k \gamma (\gamma^{-1} a \gamma)
   = \varepsilon(d) \sum_{a \in t} f \mid_k \gamma^{-1} a \gamma = \varepsilon(d)\, T_p f.$$
 
