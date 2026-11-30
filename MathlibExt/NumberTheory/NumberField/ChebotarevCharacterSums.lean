@@ -115,7 +115,7 @@ theorem exists_frobValue
   exact ⟨c, hc⟩
 
 -- The elements of a nontrivial finite subgroup of `ℂˣ` sum to zero.
-theorem sum_range_eq_zero (hfin : (Set.range χ).Finite) (hχ : χ ≠ 1) :
+private theorem sum_range_eq_zero (hfin : (Set.range χ).Finite) (hχ : χ ≠ 1) :
     ∑ u ∈ hfin.toFinset, (u : ℂ) = 0 := by
   obtain ⟨g, hg⟩ : ∃ g, χ g ≠ 1 := by
     by_contra h
