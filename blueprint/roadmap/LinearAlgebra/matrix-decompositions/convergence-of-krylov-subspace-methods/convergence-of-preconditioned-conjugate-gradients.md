@@ -8,8 +8,10 @@ starting from $r_0 = b - A x_0$ and $p_0 = M^{-1} r_0$, a quotient with zero den
 
 1. for every $j$, the vector $L^{\mathsf T} x_j$ is the $j$-th [conjugate gradient iterate](../conjugate-gradient-method/iterate.md) for the system $\hat A u = L^{-1} b$ from $u_0 = L^{\mathsf T} x_0$, so the iterates $x_j$ do not depend on the choice of $L$;
 2. the eigenvalues of $M^{-1} A$ are real and positive, and with $\kappa = \lambda_{\max}(M^{-1}A)/\lambda_{\min}(M^{-1}A)$, for every $j$
-   $$\|x_j - x^\star\|_A \le 2 \left(\frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}\right)^j \|x_0 - x^\star\|_A ,$$
-   where $\|\cdot\|_A$ is the [energy norm](../conjugate-gradient-method/energy-norm.md).
+
+    $$\|x_j - x^\star\|_A \le 2 \left(\frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}\right)^j \|x_0 - x^\star\|_A ,$$
+
+    where $\|\cdot\|_A$ is the [energy norm](../conjugate-gradient-method/energy-norm.md).
 
 So a preconditioner helps when $M^{-1}A$ has a much smaller eigenvalue ratio than $A$ while systems with $M$ stay cheap to solve.
 
