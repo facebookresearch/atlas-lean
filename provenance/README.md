@@ -34,11 +34,15 @@ row lives.
 Rows are sorted by path, one per line, so two pull requests that edit neighbouring rows of one
 shard change neighbouring lines, and git cannot merge them: on open pull requests in November
 2026 that was about 62% of the textual conflicts on the ledger. A row in its module file is
-merged on its own. The other conflicts come from two pull requests editing the same row, which no
-layout avoids; reconcile them by row, and never discard the other branch's records. Global pin
-updates still need coordination. The checker before module files reads only two levels of
-`formal-math-sync.d/` and rejects a ledger that has them, so a branch that predates them must
-merge `main` before it can run the check.
+merged on its own: an edit of it never conflicts with an edit of another row. The first edit of a
+row still takes its line out of its shard, so two pull requests that edit neighbouring rows still
+in one shard conflict there as before, whether they move the rows or edit them in place. The
+saving therefore comes as rows leave their shards, not during the first migration. The other
+conflicts come from two pull requests editing the same row, which no layout avoids; reconcile
+them by row, and never discard the other branch's records. Global pin updates still need
+coordination. The checker before module files reads only two levels of `formal-math-sync.d/`
+and rejects a ledger that has them, so a branch that predates them must merge `main` before it
+can run the check.
 
 The layout conversion is made in a dedicated PR from current `main`, after outstanding
 monolithic edits have been reconciled:

@@ -1282,7 +1282,7 @@ class ModuleFileTest(unittest.TestCase):
         problems = c.base_problems(self.root, self.manifest, moved)[0]
         self.assertTrue(any("MathlibExt/Identical.lean: row removed" in p for p in problems), problems)
 
-    def test_neighbouring_edits_written_as_module_files_merge_cleanly(self) -> None:
+    def test_neighbouring_edits_merge_cleanly_once_their_rows_have_module_files(self) -> None:
         names = [f"MathlibExt/Algebra/{name}.lean" for name in ("A", "B", "C")]
         for name in names:
             write(self.root, name, FRESH.replace("fresh", name[-6].lower()))
@@ -1315,6 +1315,16 @@ class ModuleFileTest(unittest.TestCase):
         self.assertIn(shard.relative_to(self.root).as_posix(), run_git(self.root, "diff", "--name-only",
                                                                         "--diff-filter=U"))
         run_git(self.root, "merge", "--abort")
+        # The first edit of each row with the new writer still takes its line out of the shard, so
+        # during the migration two pull requests that first edit neighbouring rows conflict there too.
+        edit("first-a", names[0], in_place=False)
+        edit("first-b", names[1], in_place=False)
+        conflict = subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t",
+                                   "merge", "--no-edit", "first-a"], capture_output=True, text=True)
+        self.assertNotEqual(conflict.returncode, 0)
+        self.assertEqual(run_git(self.root, "diff", "--name-only", "--diff-filter=U").split(),
+                         [shard.relative_to(self.root).as_posix()])
+        run_git(self.root, "merge", "--abort")
         # Once both rows are module files (the first edit of each moved it there), the same two
         # edits merge cleanly.
         run_git(self.root, "switch", "-qc", "migrated", base)
@@ -1324,6 +1334,19 @@ class ModuleFileTest(unittest.TestCase):
         edit("new-a", names[0], in_place=False, start=migrated)
         edit("new-b", names[1], in_place=False, start=migrated)
         run_git(self.root, "merge", "--no-edit", "new-a")
+        self.assertEqual(c.check(self.root, self.manifest)[0], [])
+        self.assertEqual(c.base_problems(self.root, self.manifest, base), ([], []))
+        self.assertEqual(c.module_rows(self.manifest, c.load(self.manifest)[0], c.worktree_shards(self.manifest)),
+                         set(names[:2]))
+        self.assertEqual([row["path"] for row in json.loads(shard.read_text())["rows"]], names[2:])
+        # In a mixed layout, an edit of a row already in its module file and the first edit of its
+        # neighbour, which takes the neighbour out of the shard, merge cleanly.
+        run_git(self.root, "switch", "-qc", "mixed", base)
+        self.move_to_module(names[0])
+        mixed = self.commit("A was edited once already")
+        edit("mixed-a", names[0], in_place=False, start=mixed)
+        edit("mixed-b", names[1], in_place=False, start=mixed)
+        run_git(self.root, "merge", "--no-edit", "mixed-a")
         self.assertEqual(c.check(self.root, self.manifest)[0], [])
         self.assertEqual(c.base_problems(self.root, self.manifest, base), ([], []))
         self.assertEqual(c.module_rows(self.manifest, c.load(self.manifest)[0], c.worktree_shards(self.manifest)),
