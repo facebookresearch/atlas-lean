@@ -62,4 +62,13 @@ example : ¬ (⊤ : Subfield ℝ).IsComputable := by
   have : Countable ℝ := (Subfield.topEquiv (K := ℝ)).symm.injective.countable
   exact Cardinal.not_countable_real Set.countable_univ
 
+/-- **Subtraction and division are computable.** Under the numbering of a computable subfield,
+subtraction and division are computable, since `x - y = x + -y` and `x / y = x * y⁻¹`. -/
+example {K : Type*} [Field K] (k₀ : Subfield K) (h : k₀.IsComputable) :
+    ∃ _ : Primcodable k₀, Computable₂ ((· - ·) : k₀ → k₀ → k₀) ∧
+      Computable₂ ((· / ·) : k₀ → k₀ → k₀) := by
+  obtain ⟨c, hadd, hmul, hneg, hinv⟩ := h
+  exact ⟨c, (hadd.comp .fst (hneg.comp .snd)).of_eq fun _ => (sub_eq_add_neg _ _).symm,
+    (hmul.comp .fst (hinv.comp .snd)).of_eq fun _ => (div_eq_mul_inv _ _).symm⟩
+
 end MathlibExtTest.Computability.ComputableSubfieldTests
