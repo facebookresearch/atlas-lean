@@ -48,6 +48,7 @@ These are the manifold versions of `isLocallyConstant_of_fderiv_eq_zero`,
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Proposition 11.22 (both directions:
   `isLocallyConstant_of_mfderiv_eq_zero` and `IsLocallyConstant.mfderiv_eq_zero`).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
