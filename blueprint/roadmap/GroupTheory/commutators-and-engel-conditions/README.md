@@ -3,6 +3,7 @@
 Commutator calculus and nilpotency in (often infinite) groups: basic commutators, Engel elements, locally nilpotent and hypercentral groups, metabelian and polycyclic groups, localization of nilpotent groups, commutator width and length, word maps and their images, and local word identities.
 
 - [Basic commutators](basic-commutators/README.md)
+- [Central series and nilpotent groups](central-series-and-nilpotent-groups/README.md)
 - [Commutator power identities](commutator-power-identities/README.md)
 - [Commutator width](commutator-width/README.md)
 - [Engel conditions on involutions](engel-conditions-on-involutions/README.md)
