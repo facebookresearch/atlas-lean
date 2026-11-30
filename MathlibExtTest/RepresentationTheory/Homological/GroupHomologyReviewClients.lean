@@ -361,18 +361,18 @@ private theorem cycleChain_closed (x : G) : (C.d 1 0).hom (cycleChain x) = 0 := 
 
 private def cycle (x : G) : C.cycles 1 :=
   groupHomology.cyclesMk 1 0 (ChainComplex.next_nat_succ 0) (cycleChain x) (cycleChain_closed x)
-private def class (x : G) : C.homology 1 := (C.homologyπ 1).hom (cycle x)
+private def cycleClass (x : G) : C.homology 1 := (C.homologyπ 1).hom (cycle x)
 
 private theorem cycle_inclusion (x : G) : (C.iCycles 1).hom (cycle x) = cycleChain x :=
   groupHomology.iCycles_mk (ChainComplex.next_nat_succ 0) _ _
 
-private theorem class_detected (x : G) : homologyDetector.hom (class x) = parity x := by
+private theorem class_detected (x : G) : homologyDetector.hom (cycleClass x) = parity x := by
   have h := ConcreteCategory.congr_hom detector_projection (cycle x)
-  change homologyDetector.hom (class x) = rawDetector.hom ((C.iCycles 1).hom (cycle x)) at h
+  change homologyDetector.hom (cycleClass x) = rawDetector.hom ((C.iCycles 1).hom (cycle x)) at h
   rw [cycle_inclusion, cycleChain, rawDetector_single, one_smul] at h
   exact h
 
-private theorem transposition_class_nonzero : class a ≠ 0 := by
+private theorem transposition_class_nonzero : cycleClass a ≠ 0 := by
   intro h
   have hd := class_detected a
   rw [h, homologyDetector.hom.map_zero] at hd
@@ -401,7 +401,7 @@ private theorem nerveCycle_inclusion (x : G) :
     (D.iCycles 1).hom (nerveCycle x) = nerveCycleChain x :=
   D.i_cyclesMk _ 0 (ChainComplex.next_nat_succ 0) _
 
-private theorem homologyComparison (x : G) : hIso.hom.hom (class x) = nerveClass x := by
+private theorem homologyComparison (x : G) : hIso.hom.hom (cycleClass x) = nerveClass x := by
   have hc : (HomologicalComplex.cyclesMap e.hom 1).hom (cycle x) = nerveCycle x := by
     apply (ModuleCat.mono_iff_injective (D.iCycles 1)).mp inferInstance
     have h := ConcreteCategory.congr_hom (HomologicalComplex.cyclesMap_i e.hom 1) (cycle x)
@@ -409,15 +409,15 @@ private theorem homologyComparison (x : G) : hIso.hom.hom (class x) = nerveClass
     exact h.trans (nerveCycle_inclusion x).symm
   have h := ConcreteCategory.congr_hom (HomologicalComplex.homologyπ_naturality e.hom 1)
     (cycle x)
-  change hIso.hom.hom (class x) =
+  change hIso.hom.hom (cycleClass x) =
     (D.homologyπ 1).hom ((HomologicalComplex.cyclesMap e.hom 1).hom (cycle x)) at h
   rw [hc] at h
   exact h
 
 private theorem nerve_transposition_nonzero : nerveClass a ≠ 0 := by
   intro h
-  have hi := ConcreteCategory.congr_hom hIso.hom_inv_id (class a)
-  change hIso.inv.hom (hIso.hom.hom (class a)) = class a at hi
+  have hi := ConcreteCategory.congr_hom hIso.hom_inv_id (cycleClass a)
+  change hIso.inv.hom (hIso.hom.hom (cycleClass a)) = cycleClass a at hi
   rw [homologyComparison, h, hIso.inv.hom.map_zero] at hi
   exact transposition_class_nonzero hi.symm
 
@@ -451,8 +451,8 @@ private theorem naturality_word_value :
   exact h.symm.trans hc
 
 private theorem homologyConjugation_class (x : G) :
-    (groupHomology.map conjugation coefficientIdentity 1).hom (class x) =
-      class (conjugation x) := by
+    (groupHomology.map conjugation coefficientIdentity 1).hom (cycleClass x) =
+      cycleClass (conjugation x) := by
   have hc : (HomologicalComplex.cyclesMap conjugationChains 1).hom (cycle x) =
       cycle (conjugation x) := by
     apply (ModuleCat.mono_iff_injective (C.iCycles 1)).mp inferInstance
@@ -466,7 +466,7 @@ private theorem homologyConjugation_class (x : G) :
     exact h.trans (cycle_inclusion (conjugation x)).symm
   have h := ConcreteCategory.congr_hom
     (groupHomology.π_map conjugation coefficientIdentity 1) (cycle x)
-  change (groupHomology.map conjugation coefficientIdentity 1).hom (class x) =
+  change (groupHomology.map conjugation coefficientIdentity 1).hom (cycleClass x) =
     (C.homologyπ 1).hom ((HomologicalComplex.cyclesMap conjugationChains 1).hom (cycle x)) at h
   rw [hc] at h
   exact h
@@ -475,9 +475,9 @@ private theorem naturality_class_value :
     (SSet.homologyMap conjugationNerve Z 1).hom (nerveClass a) =
       nerveClass (conjugation a) := by
   have h := ConcreteCategory.congr_hom
-    (groupHomology.trivialNerveHomologyIso_hom_naturality ℤ G conjugation 1) (class a)
-  change hIso.hom.hom ((groupHomology.map conjugation coefficientIdentity 1).hom (class a)) =
-    (SSet.homologyMap conjugationNerve Z 1).hom (hIso.hom.hom (class a)) at h
+    (groupHomology.trivialNerveHomologyIso_hom_naturality ℤ G conjugation 1) (cycleClass a)
+  change hIso.hom.hom ((groupHomology.map conjugation coefficientIdentity 1).hom (cycleClass a)) =
+    (SSet.homologyMap conjugationNerve Z 1).hom (hIso.hom.hom (cycleClass a)) at h
   rw [homologyConjugation_class, homologyComparison, homologyComparison] at h
   exact h.symm
 
@@ -517,13 +517,13 @@ example : (D.d 2 1).hom directWord ≠ 0 := by
   rw [h, (SSet.chainComplexFreeIso N ℤ 1).hom.hom.map_zero, Finsupp.zero_apply] at hc
   norm_num at hc
 
-example : homologyDetector.hom (class a) = (1 : ZMod 2) := by
+example : homologyDetector.hom (cycleClass a) = (1 : ZMod 2) := by
   rw [class_detected]
   norm_num [parity, Equiv.Perm.sign_swap', show (0 : Fin 3) ≠ 1 by decide]
 
-example : class a ≠ 0 := transposition_class_nonzero
+example : cycleClass a ≠ 0 := transposition_class_nonzero
 
-example : hIso.hom.hom (class a) = nerveClass a := homologyComparison a
+example : hIso.hom.hom (cycleClass a) = nerveClass a := homologyComparison a
 
 example : nerveClass a ≠ 0 := nerve_transposition_nonzero
 
@@ -536,7 +536,7 @@ example : (SSet.homologyMap conjugationNerve Z 1).hom (nerveClass a) =
     nerveClass (conjugation a) := naturality_class_value
 
 example : homologyDetector.hom
-    ((groupHomology.map conjugation coefficientIdentity 1).hom (class a)) = (1 : ZMod 2) := by
+    ((groupHomology.map conjugation coefficientIdentity 1).hom (cycleClass a)) = (1 : ZMod 2) := by
   rw [homologyConjugation_class, class_detected]
   have hs : Equiv.Perm.sign (conjugation a) = Equiv.Perm.sign a := by
     change Equiv.Perm.sign (g * a * g⁻¹) = _
