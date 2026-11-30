@@ -152,14 +152,16 @@ theorem defierModel_armMean (f : Bool × Fin 3 → ℝ) (z : Bool) :
   simp [Fin.sum_univ_succ, stratumPMF, smul_eq_mul]
   ring
 
-/-- **Wald estimand multiplied by the first stage.** When the difference of treated arm means
-(arm `true` minus arm `false`) is nonzero, multiplying the Wald estimand by that difference gives
-the difference of observed outcome arm means in the same order. -/
-theorem waldEstimand_mul_firstStage {Ω : Type*} [MeasurableSpace Ω]
-    (P : PotentialOutcomes Ω) (μ : Measure Ω)
-    (h : P.armMean μ P.treated true - P.armMean μ P.treated false ≠ 0) :
-    P.waldEstimand μ * (P.armMean μ P.treated true - P.armMean μ P.treated false) =
-      P.armMean μ P.observedOutcome true - P.armMean μ P.observedOutcome false := by
-  rw [waldEstimand, div_mul_cancel₀ _ h]
+/-- **Wald estimand as a ratio of weighted arm contrasts.** For the six-point defier model,
+the Wald estimand is the observed-outcome contrast divided by the treated-rate contrast,
+using the weights `1/2`, `1/4`, and `1/4` for the three points in each arm and subtracting
+arm `false` from arm `true`. -/
+theorem defierModel_waldEstimand_eq_armSums :
+    let mean (f : Bool × Fin 3 → ℝ) (z : Bool) :=
+      f (z, 0) / 2 + f (z, 1) / 4 + f (z, 2) / 4
+    defierModel.waldEstimand defierLaw =
+      (mean defierModel.observedOutcome true - mean defierModel.observedOutcome false) /
+        (mean defierModel.treated true - mean defierModel.treated false) := by
+  simp only [waldEstimand, defierModel_armMean]
 
 end MathlibExt.Biology.StatisticalGenetics.MendelianRandomization.PotentialOutcomes
