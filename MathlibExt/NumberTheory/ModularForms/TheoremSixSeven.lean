@@ -96,7 +96,7 @@ theorem exists_isDatum_two_le {O : Subring ℂ} [IsLocalRing O] {N ℓ : ℕ} (h
   have hev : Even (4 * (ℓ - 1)) := ⟨2 * (ℓ - 1), by ring⟩
   obtain ⟨-, hmul⟩ := eisenstein_congruent_mul ℓ hn hev (dvd_mul_left _ _) O hℓO
   obtain ⟨hneb, -, hcong, -⟩ := hmul f hD.2.2.1 hD.2.2.2.1
-  set g := f.mul ((ModularForm.E hn).restrict (gamma1_map_le_range N))
+  set g := f.mul ((ModularForm.E hn).restrict (Subgroup.map_le_range _ _))
   have hw : (k : ℤ) + ((4 * (ℓ - 1) : ℕ) : ℤ) = ((k + 4 * (ℓ - 1) : ℕ) : ℤ) := by push_cast; ring
   set f' : ModularForm (Gamma1 N) ((k + 4 * (ℓ - 1) : ℕ) : ℤ) := ModularForm.mcast hw g
   have hq : ∀ m, qCoeff f' m = qCoeff g m := fun m ↦ by
