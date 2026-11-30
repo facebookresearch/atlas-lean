@@ -124,59 +124,6 @@ theorem occurrences_pairwise_lt [DecidableEq α] (pattern text : List α) :
   unfold occurrences
   exact List.Pairwise.filter _ List.pairwise_lt_range
 
-private theorem eq_of_pairwise_lt_of_mem_iff (offsets₁ offsets₂ : List Nat)
-    (h₁ : offsets₁.Pairwise (· < ·)) (h₂ : offsets₂.Pairwise (· < ·))
-    (hmem : ∀ k, k ∈ offsets₁ ↔ k ∈ offsets₂) : offsets₁ = offsets₂ := by
-  induction offsets₁ generalizing offsets₂ with
-  | nil =>
-    cases offsets₂ with
-    | nil => rfl
-    | cons b bs =>
-      exfalso
-      exact List.not_mem_nil ((hmem b).mpr List.mem_cons_self)
-  | cons a as ih =>
-    cases offsets₂ with
-    | nil =>
-      exfalso
-      exact List.not_mem_nil ((hmem a).mp List.mem_cons_self)
-    | cons b bs =>
-      rw [List.pairwise_cons] at h₁ h₂
-      rcases lt_trichotomy a b with hlt | rfl | hgt
-      · exfalso
-        have hain : a ∈ b :: bs := (hmem a).mp List.mem_cons_self
-        rw [List.mem_cons] at hain
-        cases hain with
-        | inl heq => exact absurd heq (ne_of_lt hlt)
-        | inr hmem_bs => exact absurd (h₂.1 a hmem_bs) (not_lt_of_ge (le_of_lt hlt))
-      · congr 1
-        apply ih bs h₁.2 h₂.2
-        intro k
-        constructor
-        · intro hkas
-          have hmem' : k ∈ a :: bs := (hmem k).mp (List.mem_cons_of_mem a hkas)
-          rw [List.mem_cons] at hmem'
-          cases hmem' with
-          | inl hka =>
-            exfalso
-            rw [hka] at hkas
-            exact absurd (h₁.1 a hkas) (lt_irrefl a)
-          | inr hkbs => exact hkbs
-        · intro hkbs
-          have hmem' : k ∈ a :: as := (hmem k).mpr (List.mem_cons_of_mem a hkbs)
-          rw [List.mem_cons] at hmem'
-          cases hmem' with
-          | inl hka =>
-            exfalso
-            rw [hka] at hkbs
-            exact absurd (h₂.1 a hkbs) (lt_irrefl a)
-          | inr hkas => exact hkas
-      · exfalso
-        have hbin : b ∈ a :: as := (hmem b).mpr List.mem_cons_self
-        rw [List.mem_cons] at hbin
-        cases hbin with
-        | inl heq => exact absurd heq (ne_of_lt hgt)
-        | inr hmem_as => exact absurd (h₁.1 b hmem_as) (not_lt_of_ge (le_of_lt hgt))
-
 /-- **Characterization of the occurrence list.** For lists $p$ and $t$ over a type with decidable
 equality, a list $L$ of natural numbers equals the list of occurrences of $p$ in $t$ if and only
 if $L$ is strictly increasing and, for every natural number $k$, $k$ belongs to $L$ exactly when
@@ -189,7 +136,7 @@ theorem eq_occurrences_iff [DecidableEq α] (pattern text : List α) (offsets : 
     refine ⟨occurrences_pairwise_lt pattern text, fun offset => ?_⟩
     exact mem_occurrences_iff pattern text offset
   · rintro ⟨hsorted, hmem⟩
-    exact eq_of_pairwise_lt_of_mem_iff _ _ hsorted (occurrences_pairwise_lt pattern text)
+    exact List.Pairwise.eq_of_mem_iff hsorted (occurrences_pairwise_lt pattern text)
       fun k => (hmem k).trans (mem_occurrences_iff pattern text k).symm
 
 
