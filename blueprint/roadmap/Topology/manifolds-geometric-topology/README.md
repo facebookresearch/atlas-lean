@@ -11,6 +11,7 @@ Topological and smooth manifolds in low and high dimensions: surfaces, 3- and 4-
 - [Linearity of 3-manifold groups](linearity-of-3-manifold-groups/README.md)
 - [Linearization of compact group actions](linearization-of-compact-group-actions/README.md)
 - [Poincaré conjecture](poincar-conjecture/README.md)
+- [Surfaces from pairs of pants](surfaces-from-pairs-of-pants/README.md)
 - [Topological 3-manifolds](topological-3-manifolds/README.md)
 - [Closed three-manifolds glued along tori](three-manifolds-glued-along-tori/README.md)
 - [Triangulation conjecture](triangulation-conjecture/README.md)
