@@ -13,6 +13,7 @@ public import MathlibExt.FieldTheory.Galois.FrobeniusFillsImage
 public import MathlibExt.RepresentationTheory.RealizabilityFiniteField
 public import MathlibExt.RingTheory.SimpleModule.SemisimpleDescent
 public import Mathlib.FieldTheory.Finite.GaloisField
+public import MathlibExt.LinearAlgebra.Matrix.GeneralLinearGroup.CharpolyFibers
 
 /-!
 # Descent of a residual representation to the field of traces
@@ -53,12 +54,6 @@ def asModuleEquivOfIntertwine {k G V : Type*} [Field k] [Group G] [AddCommGroup 
       exact hT g _
     | add a b ha hb => simp only [map_add, LinearMap.add_apply, ha, hb]
     | smul c a ha => simp only [map_smul, LinearMap.smul_apply, ha]
-
--- `det(1 - MT)` for a `2 × 2` matrix.
-theorem charpolyRev_fin_two {F : Type*} [Field F] (M : Matrix (Fin 2) (Fin 2) F) :
-    M.charpolyRev = 1 - C M.trace * X + C M.det * X ^ 2 := by
-  simp [Matrix.charpolyRev, Matrix.det_fin_two, Matrix.trace_fin_two]
-  ring
 
 -- The map `GL_n(F) → GL_n(K)` induced by an injective ring map is injective.
 theorem glMap_injective {F K : Type*} [Field F] [Field K] (f : F →+* K) {n : Type*} [Fintype n]
@@ -135,7 +130,7 @@ theorem exists_isAttached_of_finite (hCheb : FrobeniusFillsImage.ChebotarevFrob)
     intro p hp hpS 𝔭 h𝔭 hp𝔭 σ hσ i
     obtain ⟨htr, y, hy, hdy⟩ := (hφ p hp (hS p hp hpS) 𝔭 h𝔭 hp𝔭).2 σ hσ
     have hmem : (φ σ : Matrix (Fin 2) (Fin 2) K).charpolyRev ∈ liftsRing k₀.subtype := by
-      rw [charpolyRev_fin_two, htr, hdy]
+      rw [Matrix.charpolyRev_fin_two, htr, hdy]
       refine Subring.add_mem _ (Subring.sub_mem _ (Subring.one_mem _)
         (Subring.mul_mem _ ?_ ?_)) (Subring.mul_mem _ ?_ (Subring.pow_mem _ ?_ _))
       · exact (lifts_iff_liftsRing _ _).1 (C_mem_lifts k₀.subtype ⟨_, hap p hp (hS p hp hpS)⟩)
