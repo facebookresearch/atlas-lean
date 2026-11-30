@@ -20,7 +20,7 @@ and $\Delta H^\circ$, $\Delta S^\circ$ are summed in the same form from the enth
 
 ## Context
 
-Undergraduate to graduate biochemistry. NN parameters are the basis of melting-temperature and hybridization-energy prediction for primers, probes, antisense and RNA-interference strands, and, with RNA parameters, of secondary-structure energy models such as the [additive energy of the McCaskill partition function](../../../bioinformatics/mccaskill-partition-function-for-rna-folding/energy.md). Designed RNA assemblies, such as the RNA-triple-helix nanoparticles of Conde et al. (2016), are assessed by melting; this DNA model is background for such design but is not the RNA or triplex energy model those strands require.
+Undergraduate to graduate biochemistry. NN parameters are the basis of melting-temperature and hybridization-energy prediction for primers, probes, antisense and RNA-interference strands, and, with RNA parameters, of secondary-structure energy models such as the [additive energy of the McCaskill partition function](../../../bioinformatics/rna-secondary-structure/mccaskill-partition-function-for-rna-folding/energy.md). Designed RNA assemblies, such as the RNA-triple-helix nanoparticles of Conde et al. (2016), are assessed by melting; this DNA model is background for such design but is not the RNA or triplex energy model those strands require.
 
 ## Depends on
 
