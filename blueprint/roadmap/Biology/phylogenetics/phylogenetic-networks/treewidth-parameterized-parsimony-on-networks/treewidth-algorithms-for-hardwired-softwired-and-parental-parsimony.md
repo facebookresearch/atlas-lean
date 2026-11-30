@@ -8,7 +8,7 @@
 
 All three are NP-hard. Let $t \ge tw(N)$ be the treewidth of the underlying undirected graph and $T$ the time to compute a width-$t$ tree decomposition.
 
-**Theorem.** Given a rooted tree $\Gamma$ agreeing with $N$ (in particular one of width $yw(\Gamma) = t$ obtained from the tree decomposition):
+**Theorem.** Given a rooted tree $\Gamma$ agreeing with $N$ (in particular one with $yw(\Gamma) \le t$, computed in linear time from a width-$t$ tree decomposition):
 
 1. the hardwired score can be computed in $O(|C|^{yw(\Gamma)+1} \cdot |A(N)|)$ time, hence in $O(T + c^{t+1}|A(N)|)$;
 2. the softwired score in $O\bigl(|C|^{yw(\Gamma)}(3^{yw(\Gamma)} |C| |V(N)| + |A(N)|)\bigr)$ time, hence in $O\bigl(T + c^t(3^t c\,|V(N)| + |A(N)|)\bigr)$;

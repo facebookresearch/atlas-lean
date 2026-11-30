@@ -14,7 +14,7 @@ Use the definitions of DS-trees, $S$-consistency, relation graphs and $P_3(R)$ f
 
 **Theorem 5.** Maximum Homology Correction (maximize the number of orthology/paralogy relations of $G$ preserved in $G'$) is NP-complete, even when $S$, $G$ and $G'$ are binary.
 
-**Theorem 6.** Maximum Clade Correction (maximize the number of clades shared by $G$ and $G'$) is NP-complete, even when $S$, $G$ and $G'$ are binary. The hardness is proved for this shared-clade objective; it is equivalent to minimizing the Robinson–Foulds distance between $G$ and $G'$ only when $S$, $G$ and $G'$ are all binary, since for binary trees on the same leaf set the number of clades is fixed and the RF distance is determined by the number of shared clades.
+**Theorem 6.** Maximum Clade Correction (maximize the number of clades shared by $G$ and $G'$) is NP-complete, even when $S$, $G$ and $G'$ are binary. The hardness is proved for this shared-clade objective; it is equivalent to minimizing the Robinson–Foulds distance between $G$ and $G'$ when $S$, $G$ and $G'$ are all binary (more generally, whenever $G'$ is required to be binary), since for binary $G'$ on a fixed leaf set the number of clades in $G'$ is fixed and the RF distance is determined by the number of shared clades.
 
 ## Depends on
 

@@ -15,7 +15,7 @@ The problem MPRST-SD asks for a reconciliation minimizing this cost.
 **Theorem.**
 1. If $\lambda \ge \delta$, the LCA mapping $\mu$ is an optimal reconciliation; if $\lambda > \delta$ it is the unique optimum.
 2. MPRST-SD is NP-hard for $\lambda = 0$ (any $\delta > 0$) and, by the same reduction, for $\lambda$ small enough compared with $\delta$, even when $\mathcal G$ is a single gene tree; its complexity for fixed costs with $\delta/\lambda$ close to $1$ (e.g. $\delta = 1 + \varepsilon$, $\lambda = 1$) is open.
-3. (Fixed-parameter tractability.) For $\delta > \lambda > 0$ and $d > 0$, a reconciliation of minimum $\mathrm{cost}_{SD}$ among those with $\hat d(\alpha) \le d$ (if one exists) can be found in time $O\big(\lceil \delta/\lambda\rceil^{d} \cdot n \cdot \delta/\lambda\big)$, where $n$ is the input size. The source assumes $\delta > \lambda > 0$ for this algorithm; the bound is not claimed for $\delta \le \lambda$ (where part 1 already applies and $n \cdot \delta/\lambda$ can be below $n$).
+3. (Fixed-parameter tractability.) For $\delta > \lambda > 0$ and $d > 0$, if some reconciliation of minimum $\mathrm{cost}_{SD}$ (over all reconciliations) has $\hat d(\alpha) \le d$, then such a reconciliation can be found in time $O\big(\lceil \delta/\lambda\rceil^{d} \cdot n \cdot \delta/\lambda\big)$, where $n$ is the input size. The source assumes $\delta > \lambda > 0$ for this algorithm; the bound is not claimed for $\delta \le \lambda$ (where part 1 already applies and $n \cdot \delta/\lambda$ can be below $n$).
 
 ## Depends on
 
