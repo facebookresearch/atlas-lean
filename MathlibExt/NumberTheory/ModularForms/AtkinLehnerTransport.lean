@@ -17,10 +17,11 @@ public import MathlibExt.LinearAlgebra.Matrix.SpecialLinearGroup.ZModLowerTriang
 /-!
 # Moving cusp forms between `Γ₀(N)` and `Γ(N)`
 
-For Carlton's proof of the Atkin-Lehner main lemma (arXiv:math/9903131, §2): a cusp form `f` for
-`Γ₀(N)` gives the cusp form `f ∣ diag(N, 1)⁻¹` for `Γ(N)` (`CuspForm.toGammaN`), and a cusp form
-for `Γ(N)` fixed by the integral matrices with `M ∣ b` gives `g ∣ diag(M, 1)` for `Γ₀(M)`
-(`CuspForm.ofGammaNUpper`). The element `!![1, N / p; 0, 1]` of `SL(2, ZMod N)` has order `p`.
+For the proof of the Atkin-Lehner main lemma in D. Carlton, *On a Result of Atkin and Lehner*,
+arXiv:math/9903131, §2: a cusp form `f` for `Γ₀(N)` gives the cusp form `f ∣ diag(N, 1)⁻¹` for
+`Γ(N)` (`CuspForm.toGammaN`), and a cusp form for `Γ(N)` fixed by the integral matrices with
+`M ∣ b` gives `g ∣ diag(M, 1)` for `Γ₀(M)` (`CuspForm.ofGammaNUpper`). The element
+`!![1, N / p; 0, 1]` of `SL(2, ZMod N)` has order `p`.
 -/
 
 @[expose] public section
