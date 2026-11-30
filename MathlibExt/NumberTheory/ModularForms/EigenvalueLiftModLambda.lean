@@ -67,16 +67,13 @@ theorem heckeT_sub_smul_mem {T : ℕ → ModularForm (Gamma1 N) (k : ℤ) →ₗ
     ring
 
 -- Main's Lemme 6.11 on the λ-integral forms of type `(k, ε)`, carried into `ℂ` and normalized: for
--- a commuting family `𝒯` of endomorphisms, restrictions of the `ℂ`-linear `Tc L`, with a common
--- eigenvector `f₀` modulo `𝔪` and eigenvalues `c L`, a form `g` of type `(k, ε)` with coefficients
--- in a discrete valuation ring `O' ⊆ ℂ` over `O`, not `≡ 0`, is an eigenvector of every `Tc L` with
--- an eigenvalue in `O'` congruent to `c L`. Helper for Deligne–Serre's §6.10.
+-- a commuting family `𝒯` of endomorphisms with a common eigenvector `f₀` modulo `𝔪` and
+-- eigenvalues `c L`, a form `g` of type `(k, ε)` with coefficients in a discrete valuation ring
+-- `O' ⊆ ℂ` over `O`, not `≡ 0`, is an eigenvector of every `ℂ`-linear extension of every `L ∈ 𝒯`,
+-- with an eigenvalue in `O'` congruent to `c L`. Helper for Deligne–Serre's §6.10.
 theorem exists_eigenform_lift_of_family
     (𝒯 : Set (Module.End O (lambdaIntegral O N (k : ℤ) ε)))
     (h𝒯 : ∀ S ∈ 𝒯, ∀ L ∈ 𝒯, Commute S L)
-    (Tc : Module.End O (lambdaIntegral O N (k : ℤ) ε) →
-      ModularForm (Gamma1 N) (k : ℤ) →ₗ[ℂ] ModularForm (Gamma1 N) (k : ℤ))
-    (hTc : ∀ L ∈ 𝒯, ∀ m, (L m : ModularForm (Gamma1 N) (k : ℤ)) = Tc L m)
     (f₀ : lambdaIntegral O N (k : ℤ) ε)
     (hf₀ : f₀ ∉ IsLocalRing.maximalIdeal O • (⊤ : Submodule O (lambdaIntegral O N (k : ℤ) ε)))
     (c : Module.End O (lambdaIntegral O N (k : ℤ) ε) → O)
@@ -87,7 +84,9 @@ theorem exists_eigenform_lift_of_family
       (Finite (IsLocalRing.ResidueField O) → Finite (IsLocalRing.ResidueField O')) ∧
       ∃ g : ModularForm (Gamma1 N) (k : ℤ), ModularForm.HasNebentypus ε g ∧
         (∀ n, qCoeff g n ∈ O') ∧ (∃ n, ¬InMax O' (qCoeff g n)) ∧
-        ∀ L ∈ 𝒯, ∃ a' : O', Tc L g = (a' : ℂ) • g ∧
+        ∀ L ∈ 𝒯, ∃ a' : O',
+          (∀ T' : ModularForm (Gamma1 N) (k : ℤ) →ₗ[ℂ] ModularForm (Gamma1 N) (k : ℤ),
+            (∀ m, (L m : ModularForm (Gamma1 N) (k : ℤ)) = T' m) → T' g = (a' : ℂ) • g) ∧
           a' - Subring.inclusion hO (c L) ∈ IsLocalRing.maximalIdeal O' := by
   classical
   have := finite_lambdaIntegral (O := O) (N := N) (k := (k : ℤ)) (ε := ε)
@@ -147,10 +146,10 @@ theorem exists_eigenform_lift_of_family
   refine ⟨ψ.range, inferInstance, hO, hcomapO, hfinite, s • g, htype, hsR, hsnz,
     fun L hL => ?_⟩
   obtain ⟨a', ha'1, ha'2⟩ := heig L hL
-  have hTg : Tc L g = ψ a' • g := by
-    rw [hg, ← tensorToForm_baseChange ψ hψ L (Tc L) (hTc L hL) f', ha'1, tensorToForm_smul]
-  refine ⟨e a', ?_, ?_⟩
-  · rw [map_smul, hTg, smul_comm]
+  refine ⟨e a', fun T' hT' => ?_, ?_⟩
+  · have hTg : T' g = ψ a' • g := by
+      rw [hg, ← tensorToForm_baseChange ψ hψ L T' hT' f', ha'1, tensorToForm_smul]
+    rw [map_smul, hTg, smul_comm]
     rfl
   · have h3 := (hm _).mpr ha'2
     rw [map_sub, he] at h3
