@@ -1,0 +1,24 @@
+# Multiplicative Serre spectral sequence
+
+For the cohomological Serre spectral sequence of a Serre fibration over a path connected CW base, with coefficients in a commutative ring, the pages from $E_2$ onward have products that add bidegrees. On $E_2$, the product uses the cup product on the base with local coefficients and the pairing of local systems given by the fibre cup product, with the grading sign from exchanging a fibre degree and a base degree. The limiting product is the associated graded product of the cup product on $H^*(E;R)$.
+
+For a homogeneous element $a\in E_r^{s,t}$ and an element $b$ on the same page, the differential obeys the Leibniz rule
+
+$$
+d_r(ab)=d_r(a)b+(-1)^{s+t}a\,d_r(b).
+$$
+
+Knowing a differential on generators can therefore determine it on an entire ring. A central example is the transgression: a class surviving on the fibre edge at $(0,r-1)$ can have a differential at $(r,0)$ on the base edge. Identifying such differentials can encode a characteristic class of the fibration.
+
+The limiting ring has an associated graded multiplication. Even after recovering the underlying groups, products between lifts of graded classes can acquire terms in higher filtration. Those terms are a separate multiplicative extension problem.
+
+## Depends on
+
+- [Cohomological Serre spectral sequence](cohomological-serre-spectral-sequence.md): its bidegrees locate products and transgressions.
+- [Singular cohomology](../singular-cohomology-coefficients.md): the cup product supplies both the fibre pairing and the multiplication on the abutment.
+- [Convergence and extensions](convergence-and-extensions.md): passing from the associated graded ring to the cohomology ring can require further calculations.
+
+## Sources
+
+- Allen Hatcher, [*Spectral Sequences in Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/SSAT/SSch1.pdf), §1.2, “Multiplicative Structure,” on the product and the differential.
+- John McCleary, [*A User’s Guide to Spectral Sequences*](https://doi.org/10.1017/CBO9780511626289.008), second edition, “The Leray–Serre spectral sequence II.”
