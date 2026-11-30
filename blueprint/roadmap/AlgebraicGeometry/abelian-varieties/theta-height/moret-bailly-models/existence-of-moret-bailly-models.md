@@ -1,6 +1,6 @@
 # Existence of Moret-Bailly models
 
-Let $A$ be an [abelian variety](../../abelian-scheme.md) of dimension $g$ over
+Let $A$ be an [abelian variety](../../abelian-schemes/abelian-scheme.md) of dimension $g$ over
 $\overline{\mathbb{Q}}$, $L$ a symmetric ample line bundle on $A$ and $F$ a finite subset of
 $A(\overline{\mathbb{Q}})$. For every number field $K_0 \subset \overline{\mathbb{Q}}$ there are a
 number field $K \subset \overline{\mathbb{Q}}$ containing $K_0$ and a
@@ -25,7 +25,7 @@ This node is still to be broken down. A good expansion states and links:
 ## Depends on
 
 - [Moret-Bailly models and MB number fields](moret-bailly-model.md)
-- [Abelian scheme](../../abelian-scheme.md), for abelian varieties over $\overline{\mathbb{Q}}$
+- [Abelian scheme](../../abelian-schemes/abelian-scheme.md), for abelian varieties over $\overline{\mathbb{Q}}$
 
 ## Proof depends on
 

@@ -1,6 +1,6 @@
 # Arakelov slope of a Moret-Bailly model
 
-Let $A$ be an [abelian variety](../../abelian-scheme.md) of dimension $g$ over
+Let $A$ be an [abelian variety](../../abelian-schemes/abelian-scheme.md) of dimension $g$ over
 $\overline{\mathbb{Q}}$, $L$ a symmetric ample line bundle on $A$, $F$ a finite subset of
 $A(\overline{\mathbb{Q}})$, and $(\pi \colon \mathcal{A} \to \operatorname{Spec} \mathcal{O}_K, i,
 \overline{\mathcal{L}}, \varphi, (\varepsilon_P)_{P \in F})$ a
@@ -37,7 +37,7 @@ fonction thêta de Riemann*, Compositio Math. 75 (1990), 203–217, as cited by 
 - [Moret-Bailly models and MB number fields](moret-bailly-model.md), for $\pi_*
   \overline{\mathcal{L}}$, its rank and its Arakelov degree
 - [Stable Faltings height](../../stable-faltings-height/faltings-height.md), for $h_F$
-- [Abelian scheme](../../abelian-scheme.md), for abelian varieties over $\overline{\mathbb{Q}}$
+- [Abelian scheme](../../abelian-schemes/abelian-scheme.md), for abelian varieties over $\overline{\mathbb{Q}}$
 
 ## Proof depends on
 
