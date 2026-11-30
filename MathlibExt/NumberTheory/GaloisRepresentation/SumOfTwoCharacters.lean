@@ -20,7 +20,7 @@ import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 /-!
 # The Galois representation of a sum of two Dirichlet characters
 
-For Dirichlet characters `ψ`, `ψ'` mod `N` with values in a field `K`, this file defines
+For Dirichlet characters `ψ`, `ψ'` mod `N`, `N ≥ 1`, with values in a field `K`, this file defines
 
 * `DirichletCharacter.galoisChar ψ : Gal(ℚ̄/ℚ) →* Kˣ`, the character `σ ↦ ψ(a)` for
   `σ ζ = ζ ^ a` on the `N`-th roots of unity, through Mathlib's `modularCyclotomicCharacter`;
@@ -30,15 +30,15 @@ For Dirichlet characters `ψ`, `ψ'` mod `N` with values in a field `K`, this fi
 
 and proves
 
-* `DirichletCharacter.sumRep_spec`: `sumRep` is continuous and semisimple, trivial on the elements
-  fixing the roots of unity of order prime to a prime `p ∤ Nℓ`, and of trace
-  `ψ(p) + ψ'(p) p^(k-1)` and determinant `ψ(p) ψ'(p) p^(k-1)` at the elements acting on those
-  roots of unity as `ζ ↦ ζ ^ p`. This is the representation of an Eisenstein series in
-  Deligne–Serre's Remarque 6.2;
+* `DirichletCharacter.sumRep_spec`: `sumRep` is continuous when `E` is a topological ring and `j`
+  is continuous, and semisimple; it is trivial on the elements fixing the roots of unity of order
+  prime to a prime `p ∤ Nℓ`, and of trace `ψ(p) + ψ'(p) p^(k-1)` and determinant
+  `ψ(p) ψ'(p) p^(k-1)` at the elements acting on those roots of unity as `ζ ↦ ζ ^ p`. This is the
+  diagonal construction used in the Eisenstein case of Deligne–Serre's Remarque 6.2;
 * `Matrix.GeneralLinearGroup.isSemisimpleModule_asModule_of_diagonal`: a representation by
   diagonal `2 × 2` matrices is semisimple;
-* `Field.ellAdicCyclotomicCharacter_eq_natCast`: over any field `k`, `χ_ℓ(σ) = a` when `σ` acts on
-  the `ℓ`-power roots of unity as `ζ ↦ ζ ^ a`.
+* `Field.ellAdicCyclotomicCharacter_eq_natCast`: over a field `k` with `(ℓ : k) ≠ 0`,
+  `χ_ℓ(σ) = a` when `σ` acts on the `ℓ`-power roots of unity as `ζ ↦ ζ ^ a`.
 
 ## References
 
@@ -94,8 +94,9 @@ private def coordLine (ρ : G →* GL (Fin 2) E)
         MonoidHom.comp_apply, stdRep_apply]
       fin_cases i <;> fin_cases i' <;> simp_all [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
-/-- **A diagonal representation is semisimple.** If every `ρ g`, `g ∈ G`, is a diagonal matrix,
-the `E[G]`-module of `(stdRep (Fin 2) E).comp ρ` is semisimple. -/
+/-- **A diagonal representation is semisimple.** Let `E` be a field, `G` a monoid and
+`ρ : G →* GL₂(E)`. If every `ρ g`, `g ∈ G`, is a diagonal matrix, the `E[G]`-module of
+`(stdRep (Fin 2) E).comp ρ` is semisimple. -/
 theorem isSemisimpleModule_asModule_of_diagonal (ρ : G →* GL (Fin 2) E)
     (hρ : ∀ g i i', i ≠ i' → (ρ g : Matrix (Fin 2) (Fin 2) E) i i' = 0) :
     IsSemisimpleModule (MonoidAlgebra E G)
@@ -212,8 +213,8 @@ private theorem continuous_of_forall_mul_eq {X : Type*} [TopologicalSpace X]
 
 variable {N} {K : Type*} [Field K]
 
-/-- **The Galois character of a Dirichlet character.** For a Dirichlet character `ψ` mod `N` with
-values in a field `K`, the character `ψ̃ : Gal(ℚ̄/ℚ) → Kˣ` that sends `σ` to `ψ(a)`, where
+/-- **The Galois character of a Dirichlet character.** For a Dirichlet character `ψ` mod `N`, `N ≥
+1`, with values in a field `K`, the character `ψ̃ : Gal(ℚ̄/ℚ) → Kˣ` that sends `σ` to `ψ(a)`, where
 `a ∈ (ℤ/N)ˣ` is the class with `σ ζ = ζ ^ a` for every `N`-th root of unity `ζ` of `ℚ̄`: `ψ`
 composed with `Gal(ℚ̄/ℚ) → Gal(ℚ(ζ_N)/ℚ) ≅ (ℤ/N)ˣ`.
 
@@ -241,9 +242,10 @@ noncomputable def cyclotomicChar (ℓ : ℕ) [Fact ℓ.Prime] : (Qbar ≃ₐ[ℚ
 variable {E : Type*} [Field E]
 
 /-- The representation `ψ ⊕ ψ' χ_ℓ^(k-1)` of `Gal(ℚ̄/ℚ)` in `GL₂(E)`, for Dirichlet characters
-`ψ ψ'` mod `N` with values in `K`, a ring homomorphism `ι : K → E`, the `ℓ`-adic cyclotomic
-character `χ_ℓ` and a ring homomorphism `j : ℤ_ℓ → E`: the diagonal matrix with entries
-`ι (ψ̃ σ)` and `ι (ψ̃' σ) j (χ_ℓ σ)^(k-1)`, where `ψ̃ = galoisChar ψ`. -/
+`ψ ψ'` mod `N`, `N ≥ 1`, with values in a field `K`, a ring homomorphism `ι : K → E` to a field
+`E`, the `ℓ`-adic cyclotomic character `χ_ℓ`, a ring homomorphism `j : ℤ_ℓ → E` and `k : ℕ`: the
+diagonal matrix with entries `ι (ψ̃ σ)` and `ι (ψ̃' σ) j (χ_ℓ σ)^(k-1)`, where `ψ̃ = galoisChar ψ`
+and `k - 1` is natural subtraction (the twist is trivial for `k = 0`). -/
 noncomputable def sumRep (ψ ψ' : DirichletCharacter K N) (ι : K →+* E) (ℓ : ℕ) [Fact ℓ.Prime]
     (j : ℤ_[ℓ] →+* E) (k : ℕ) : (Qbar ≃ₐ[ℚ] Qbar) →* GL (Fin 2) E :=
   (Units.map (Matrix.diagonalRingHom (Fin 2) E).toMonoidHom).comp
@@ -349,21 +351,23 @@ theorem isSemisimpleModule_sumRep (ψ ψ' : DirichletCharacter K N) (ι : K →+
   Matrix.GeneralLinearGroup.isSemisimpleModule_asModule_of_diagonal _ fun σ i i' h => by
     rw [coe_sumRep, Matrix.diagonal_apply_ne _ h]
 
-/-- **The representation of a sum of two characters.** Let `ψ` and `ψ'` be Dirichlet characters
-mod `N` with values in a field `K`, `ι : K → E` a ring homomorphism to a topological field `E`
-(for example the completion `K_λ` of a number field `K` at a finite place `λ` above `ℓ`), and
-`j : ℤ_ℓ → E` a continuous ring homomorphism. Let `ψ̃ : Gal(ℚ̄/ℚ) → Kˣ` be `ψ` composed with the
-action `σ ζ = ζ ^ a` of `Gal(ℚ̄/ℚ)` on the `N`-th roots of unity, `a ∈ (ℤ/N)ˣ`, and `χ_ℓ` the
-`ℓ`-adic cyclotomic character. Then `ρ = ψ̃ ⊕ ψ̃' χ_ℓ^(k-1) : Gal(ℚ̄/ℚ) → GL₂(E)` (`sumRep`)
+/-- **The representation of a sum of two characters.** Let `ψ` and `ψ'` be Dirichlet characters mod
+`N`, `N ≥ 1`, with values in a field `K`, `ι : K → E` a ring homomorphism to a topological field `E`
+(for example the completion `K_λ` of a number field `K` at a finite place `λ` above `ℓ`), and `j :
+ℤ_ℓ → E` a continuous ring homomorphism. Let `ψ̃ : Gal(ℚ̄/ℚ) → Kˣ` be `ψ` composed with the action
+`σ ζ = ζ ^ a` of `Gal(ℚ̄/ℚ)` on the `N`-th roots of unity, `a ∈ (ℤ/N)ˣ`, and `χ_ℓ` the `ℓ`-adic
+cyclotomic character. Then `ρ = ψ̃ ⊕ ψ̃' χ_ℓ^(k-1) : Gal(ℚ̄/ℚ) → GL₂(E)` (`sumRep`)
 
 * is continuous for the Krull topology;
 * is semisimple: its `E[Gal(ℚ̄/ℚ)]`-module is semisimple;
 * for every prime `p ∤ N` with `p ≠ ℓ`, is trivial on every `σ` fixing the roots of unity of
   order prime to `p`; in particular `ρ` is unramified outside `Nℓ`, since the inertia groups at
-  `p` fix those roots of unity;
-* for every such `p` and every `σ` acting on the roots of unity of order prime to `p` as
-  `ζ ↦ ζ ^ p`, as an arithmetic Frobenius element at `p` does, has trace
-  `ψ(p) + ψ'(p) p^(k-1)` and determinant `ψ(p) ψ'(p) p^(k-1)`.
+  `p` fix those roots of unity
+  (`ValuationSubring.apply_eq_self_of_pow_eq_one_of_mem_inertiaSubgroupIn`);
+* for every such `p` and every `σ` acting on the roots of unity of order prime to `p` in `ℚ̄` as
+  `ζ ↦ ζ ^ p`, has trace `ι(ψ(p)) + ι(ψ'(p)) p^(k-1)` and determinant `ι(ψ(p) ψ'(p)) p^(k-1)`. An
+  arithmetic Frobenius element at `p` acts as `x ↦ x ^ p` in a residue field above `p`; lifting
+  that action to the roots of unity in `ℚ̄` is not part of this statement.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup.
 (4) 7 (1974), 507–530, Remarque 6.2, p. 521, for the representation of an Eisenstein series as a
