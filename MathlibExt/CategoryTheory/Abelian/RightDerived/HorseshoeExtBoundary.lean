@@ -254,6 +254,44 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 variable [HasExt.{v} C] [HasDerivedCategory C]
 variable {S : ShortComplex C} {hS : S.ShortExact}
 
+-- Transport the proved degree-one boundary square through native shift composition.
+private lemma triangleBoundaryTransport
+    {D : Type*} [Category* D] [HasShift D ℤ]
+    {X X' Y Y' Z : D} (a : X ≅ X') (b : Y ≅ Y')
+    (δ : X ⟶ Y⟦(1 : ℤ)⟧) (δ' : X' ⟶ Y'⟦(1 : ℤ)⟧)
+    (h : a.inv ≫ δ ≫ b.hom⟦(1 : ℤ)⟧' = δ')
+    (n n' : ℤ) (hn : n + 1 = n') (z : Z ⟶ X'⟦n⟧) :
+    (z ≫ a.inv⟦n⟧') ≫ δ⟦n⟧' ≫
+        (shiftFunctorAdd' D 1 n n' ((add_comm 1 n).trans hn)).inv.app Y =
+      (z ≫ δ'⟦n⟧' ≫
+        (shiftFunctorAdd' D 1 n n' ((add_comm 1 n).trans hn)).inv.app Y') ≫
+          b.inv⟦n'⟧' := by
+  let t := shiftFunctorAdd' D 1 n n' ((add_comm 1 n).trans hn)
+  have hb : b.hom⟦(1 : ℤ)⟧' ≫ b.inv⟦(1 : ℤ)⟧' = 𝟙 (Y⟦(1 : ℤ)⟧) :=
+    ((shiftFunctor D (1 : ℤ)).mapIso b).hom_inv_id
+  have raw : a.inv ≫ δ = δ' ≫ b.inv⟦(1 : ℤ)⟧' := by
+    have hi : a.inv ≫ δ = (a.inv ≫ δ ≫ b.hom⟦(1 : ℤ)⟧') ≫
+        b.inv⟦(1 : ℤ)⟧' := by
+      simp only [Category.assoc, hb, Category.comp_id]
+    exact hi.trans (congrArg (fun k : X' ⟶ Y'⟦(1 : ℤ)⟧ =>
+      k ≫ b.inv⟦(1 : ℤ)⟧') h)
+  have mapped : a.inv⟦n⟧' ≫ δ⟦n⟧' =
+      δ'⟦n⟧' ≫ (b.inv⟦(1 : ℤ)⟧')⟦n⟧' := by
+    simpa only [Functor.map_comp] using congrArg (shiftFunctor D n).map raw
+  have natural : (b.inv⟦(1 : ℤ)⟧')⟦n⟧' ≫ t.inv.app Y =
+      t.inv.app Y' ≫ b.inv⟦n'⟧' := t.inv.naturality b.inv
+  change (z ≫ a.inv⟦n⟧') ≫ δ⟦n⟧' ≫ t.inv.app Y =
+    (z ≫ δ'⟦n⟧' ≫ t.inv.app Y') ≫ b.inv⟦n'⟧'
+  calc
+    _ = z ≫ (a.inv⟦n⟧' ≫ δ⟦n⟧') ≫ t.inv.app Y := by
+      simp only [Category.assoc]
+    _ = z ≫ (δ'⟦n⟧' ≫ (b.inv⟦(1 : ℤ)⟧')⟦n⟧') ≫ t.inv.app Y :=
+      congrArg (fun k => z ≫ k ≫ t.inv.app Y) mapped
+    _ = z ≫ δ'⟦n⟧' ≫ t.inv.app Y' ≫ b.inv⟦n'⟧' := by
+      simp only [Category.assoc]
+      rw [natural]
+    _ = _ := by simp only [Category.assoc]
+
 /-- In an abelian category `C`, let `H` be compatible injective
 horseshoe data for short exact `S : X₁ → X₂ → X₃`, with resolutions
 `I₁,I₂,I₃` and chosen row splittings. Suppose `C` has a derived category and Ext at its hom-set
@@ -270,16 +308,16 @@ theorem HorseshoeData.extMk_original_boundary (H : HorseshoeData S hS)
     H.extendedDiagram H.extended_shortExact H.extendedSplitting q
     (f ≫ (H.res₃.cochainComplexXIso q q rfl).inv) (H.originalCycle_extended q f hf)
   have hc := H.extendedConnectingRepresentative_eq q f
-  have ha := H.original_extClass_boundary
   have hb := H.original_extClass_normalized
   ext
   rw [Abelian.Ext.comp_hom, H.res₃.extMk_hom_original_cocycle,
     H.res₁.extMk_hom_original_cocycle]
   dsimp only [ShiftedHom.comp]
-  have ht := CategoryTheory.triangle_boundary_transport
+  have ht := triangleBoundaryTransport
     (asIso (DerivedCategory.Q.map H.res₃.ι'))
     (asIso (DerivedCategory.Q.map H.res₁.ι'))
-    hS.extClass.hom (DerivedCategory.triangleOfSESδ H.extended_shortExact) ha (q : ℤ)
+    hS.extClass.hom (DerivedCategory.triangleOfSESδ H.extended_shortExact) hb
+    (q : ℤ) ((q + 1 : ℕ) : ℤ) (by simp)
     (Cocycle.mappedShiftedHom DerivedCategory.Q
       (Cocycle.fromSingleMk (f ≫ (H.res₃.cochainComplexXIso q q rfl).inv)
         (zero_add _) ((q : ℤ) + 1) rfl (H.originalCycle_extended q f hf)))
