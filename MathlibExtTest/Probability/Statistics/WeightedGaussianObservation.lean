@@ -31,4 +31,10 @@ theorem point_score : deriv (shiftedGaussianMass (Measure.dirac 7) 11 4) 8 =
   rw [(hasDerivAt_shiftedGaussianMass _ _ _ _).deriv, integral_dirac]
   norm_num
 
+/-- With zero placement mass, both the normalizer and the integral of one vanish. The
+unrestricted weighted-integral identity still holds but does not define a probability law. -/
+theorem zero_placement : shiftedGaussianMass 0 11 4 8 = 0 ∧
+    (∫ _x, (1 : ℝ) ∂weightedGaussianObservation 0 11 4 8) = 0 := by
+  simp [shiftedGaussianMass, gaussianMixtureDensity, weightedGaussianObservation]
+
 end MathlibExtTest.WeightedGaussianObservation

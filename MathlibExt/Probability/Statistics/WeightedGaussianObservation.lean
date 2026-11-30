@@ -29,7 +29,9 @@ open scoped NNReal ENNReal
 
 namespace ProbabilityTheory
 
-/-- Gaussian normalizer for a displacement `d`, using variance `v` (not standard deviation). -/
+/-- Integral of the displaced Gaussian kernel, with `v` its variance, not its standard deviation.
+For a finite nonzero placement measure this is a positive normalizing constant. It is zero
+for the zero measure, and the Bochner integral is also zero when the kernel is not integrable. -/
 def shiftedGaussianMass (P : Measure ℝ) (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : ℝ) : ℝ :=
   gaussianMixtureDensity P v (μ - d)
 
@@ -59,8 +61,11 @@ instance (P : Measure ℝ) [IsFiniteMeasure P] [NeZero P] (μ : ℝ) (v : ℝ≥
     IsProbabilityMeasure (weightedGaussianObservation P μ v d) :=
   isProbabilityMeasure_tilted (integrable_logWeight_exp P μ v d)
 
-/-- Integrating a real observable against the tilted law gives the normalized weighted integral.
-Here the kernel is the physical PDF, including the inverse-standard-deviation factor. -/
+/-- Integrating against the Gaussian tilt gives the weighted integral divided by the kernel mass.
+For a finite nonzero `P` (or whenever the kernel has positive finite integral), the tilt is a
+probability measure, and this ratio is the expectation of an observable integrable under it.
+The identity itself uses totalized Bochner integration and division: for `P = 0` even `h = 1`
+gives zero on both sides, not an expectation under a probability law. -/
 theorem integral_weightedGaussianObservation (P : Measure ℝ) (μ : ℝ) (v : ℝ≥0) [NeZero v]
     (d : ℝ) (h : ℝ → ℝ) :
     (∫ x, h x ∂weightedGaussianObservation P μ v d) =
