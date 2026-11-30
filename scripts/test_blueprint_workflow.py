@@ -26,6 +26,8 @@ ROOT = Path(__file__).resolve().parent.parent
 CARD_INPUTS = ("scripts/cards.py", "scripts/card_moves.py", "scripts/card-moves.jsonl", "scripts/test_cards.py")
 # The folder of the move ledger's fragments, which the build lists before the first fragment lands.
 FRAGMENTS = "scripts/card-moves.d/**"
+# The folder of the Mathlib pages' own move record (docs/mathlib-pages.md), listed before its first row lands.
+MATHLIB_MOVES = "scripts/mathlib-moves.d/**"
 WORKFLOW = ROOT / ".github" / "workflows" / "blueprint-pages.yml"
 GRAPH_SYNC = ROOT / ".github" / "workflows" / "graph-sync.yml"
 # The condition of every step and job that publishes: the repository opted in, and the `changes` job found a run of main
@@ -142,6 +144,8 @@ class BlueprintWorkflowTests(unittest.TestCase):
             # commit's, the wiki's moves and card retirements since the base, which the card check compares with the
             # move ledger, and its Mathlib source links, which it checks strictly.
             "scripts/mathgraph-map.jsonl", "scripts/card-moves.jsonl", FRAGMENTS, "blueprint/**",
+            # The Mathlib pages' move record, whose new rows only a PR's build can judge against the base commit.
+            MATHLIB_MOVES,
         ))
         extract = next(step for step in jobs["mathlib"]["steps"] if step.get("name") == "Extract the Mathlib layer")
         self.assertIn("cp docs/mathlib-layer.md mathlib-graph/SCHEMA.md", extract["run"])
@@ -159,11 +163,12 @@ class BlueprintWorkflowTests(unittest.TestCase):
         for module in modules:
             self.assertIn(f"scripts/{module}.py", paths)
         # A path that no longer exists would silently stop building the site. The card job's own test checks its files;
-        # the root has none of uv's Python toolchain files yet, and nothing is committed where the build writes.
+        # the root has none of uv's Python toolchain files yet, the Mathlib pages' move record has no row yet, and
+        # nothing is committed where the build writes.
         for path in paths:
             if path in CARD_INPUTS or path in ("lakefile.lean", ".python-version", ".python-versions", "uv.toml",
                                                "pyproject.toml", ".venv/**", "scripts/__init__.py", FRAGMENTS,
-                                               *OUTPUTS):
+                                               MATHLIB_MOVES, *OUTPUTS):
                 continue
             target = ROOT / path.removesuffix("/**")
             self.assertTrue(target.is_dir() if path.endswith("/**") else target.is_file(), path)
@@ -255,6 +260,8 @@ class BlueprintWorkflowTests(unittest.TestCase):
             # A new fragment of the move ledger, and a file of its folder that is no fragment, which the checks refuse.
             {"scripts/card-moves.d/20200101T000000Z-move.jsonl": "{}\n"},
             {"scripts/card-moves.d/notes.txt": "y\n"},
+            # A row of the Mathlib pages' own move record, which only a PR's build can judge.
+            {"scripts/mathlib-moves.d/20200101T000000Z-index.jsonl": "{}\n"},
             {"scripts/mathgraph-map.jsonl": "{}\n"},
             {"scripts/sync_wiki.py": "y\n"},
             {"scripts/sync_wiki.py": None},
@@ -1193,6 +1200,8 @@ elif "/compare/" in path:
         steps = {step.get("name"): step for step in pages["steps"]}
         checkout = steps["Check out project"]["with"]
         self.assertEqual(checkout["persist-credentials"], "false")
+        # The base commit too, which the pages script would otherwise fetch on a PR to judge the move record against.
+        self.assertEqual(checkout["fetch-depth"], "2")
         self.assertIn("!/v1/", checkout["sparse-checkout"])
         self.assertIn("!/Atlas/", checkout["sparse-checkout"])
         fetched = {(s["with"]["name"], s["with"]["path"]) for s in pages["steps"] if "download-artifact@" in s.get("uses", "")}
