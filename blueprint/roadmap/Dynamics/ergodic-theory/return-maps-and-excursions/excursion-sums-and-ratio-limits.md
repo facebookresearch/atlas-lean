@@ -1,6 +1,6 @@
 # Comparing orbit sums by counting excursions
 
-Let $T$ preserve a $\sigma$-finite measure $\mu$ and be conservative and ergodic. Choose a measurable section $A$ with $0<\mu(A)<\infty$. For a real observable $f$ write $S_nf(x)=\sum_{j=0}^{n-1}f(T^jx)$ and $N_n=S_n1_A$. If $\mu(X)=\infty$ there is no ambient probability to use in the usual law of averages. The visits counted by $N_n$ provide a clock on which a probability ergodic theorem does apply.
+Let $T$ preserve a $\sigma$-finite measure $\mu$ and be conservative and ergodic. Choose a measurable section $A$ with $0<\mu(A)<\infty$. For a real observable $f$ write $S_nf(x)=\sum_{j=0}^{n-1}f(T^jx)$ and $N_n=S_n1_A$. If $\mu(X)=\infty$ there is no ambient probability to use in the usual law of averages. The visits counted by $N_n$ provide a clock on which a probability ergodic theorem does apply. For every fixed pair of real functions $f,g\in L^1(\mu)$ with $\int_X g\,d\mu\ne0$, the denominator $S_ng(x)$ is eventually nonzero and $S_nf(x)/S_ng(x)$ tends to $(\int_X f\,d\mu)/(\int_X g\,d\mu)$ for almost every $x$.
 
 ## Expansion
 

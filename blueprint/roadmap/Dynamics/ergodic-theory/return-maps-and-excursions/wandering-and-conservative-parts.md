@@ -1,6 +1,6 @@
 # Which part of a system can wander?
 
-Let $T$ be an invertible, bimeasurable transformation preserving a $\sigma$-finite measure $\mu$ on $X$. A set can be visited once without ever being visited again. The Hopf decomposition separates the part where such behaviour is negligible from the part built entirely out of sets of this kind. It requires no ergodicity.
+Let $T$ be an invertible, bimeasurable transformation preserving a $\sigma$-finite measure $\mu$ on $X$. A set can be visited once without ever being visited again. Up to null sets there is a unique decomposition into an invariant conservative part and an invariant completely dissipative part. The latter is the union, modulo null sets, of all integer translates of a single wandering set. No ergodicity assumption is needed.
 
 ## Expansion
 
