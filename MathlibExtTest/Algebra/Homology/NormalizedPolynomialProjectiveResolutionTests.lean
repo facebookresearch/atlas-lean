@@ -269,8 +269,8 @@ private def coefficientToRing : F.obj M ⟶ F.obj Z :=
     { toFun := fun a => Polynomial.C (show k from a)
       map_add' := fun a b => Polynomial.C.map_add (show k from a) (show k from b)
       map_smul' := fun c a => by
-        change Polynomial.C (ConcreteCategory.hom ((F.obj M).smul c) a) =
-          ConcreteCategory.hom ((F.obj Z).smul c) (Polynomial.C (show k from a))
+        change Polynomial.C (((F.obj M).smul c).asHom.hom a) =
+          ((F.obj Z).smul c).asHom.hom (Polynomial.C (show k from a))
         rw [ModuleCat.smul_restrictScalars, ModuleCat.smul_restrictScalars]
         change Polynomial.C (evaluation (Polynomial.C c) * (show k from a)) =
           Polynomial.C c * Polynomial.C (show k from a)
