@@ -13,6 +13,10 @@ public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexCoefficients
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexEhrhart
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexFiniteMultiplicity
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexGeometricFactorization
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexHStar
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDP
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexOneSupported
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexReflexive
@@ -36,89 +40,6 @@ open Filter
 
 /-! ## Basic geometric and enumerative definitions -/
 
-/-- **Ehrhart function.** For a finite index set $\iota$, a set $P \subseteq \mathbb{R}^\iota$
-and a natural number $t$, the Ehrhart function $L_P(t)$ is the number of integer vectors
-$x \in \mathbb{Z}^\iota$ lying in the dilate $tP = \{t y : y \in P\}$, with the convention that
-$L_P(t) = 0$ when there are infinitely many such vectors.
-
-No boundedness of $P$ is needed for the definition. On $\mathbb{R}^d$ it agrees with the
-lattice-point enumerator of $P$ at the real dilate $t$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 5. -/
-public noncomputable def ehrhart {ι : Type*} [Fintype ι]
-    (P : Set (ι → ℝ)) (t : ℕ) : ℕ :=
-  Set.ncard {x : ι → ℤ | IsLatticePoint (polytopeDilate t P) x}
-
-/-- **The Ehrhart function agrees with the lattice-point enumerator.** For every subset
-$P \subseteq \mathbb{R}^d$ and every natural number $t$, the Ehrhart function of $P$ at $t$,
-the number of integer vectors $x \in \mathbb{Z}^d$ lying in the dilate $tP$, equals the
-lattice-point enumerator of $P$ at the real dilate $t$, the number of points of
-$tP \cap \mathbb{Z}^d$. Both counts are taken to be $0$ when the set counted is infinite.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 5. -/
-public theorem ehrhart_eq_latticeEnumerator {d : ℕ} (P : Set (Fin d → ℝ)) (t : ℕ) :
-    ehrhart P t = LatticePointEnumerator.latticeEnumerator d P t := by
-  have hinj : Function.Injective (fun x : Fin d → ℤ => fun i => (x i : ℝ)) := by
-    intro x y h
-    funext i
-    simpa using congrFun h i
-  unfold ehrhart LatticePointEnumerator.latticeEnumerator
-  rw [← Set.ncard_image_of_injective _ hinj]
-  congr 1
-  ext v
-  simp only [Set.mem_image, Set.mem_ofPred_eq, IsLatticePoint, polytopeDilate,
-    LatticePointEnumerator.latticePointSet, Set.mem_inter_iff, SetLike.mem_coe,
-    LatticePointEnumerator.mem_stdLattice_iff, Set.mem_smul_set]
-  constructor
-  · rintro ⟨x, ⟨y, hy, hxy⟩, rfl⟩
-    refine ⟨⟨y, hy, ?_⟩, fun i => ⟨x i, rfl⟩⟩
-    funext i
-    simpa [smul_eq_mul] using (congrFun hxy i).symm
-  · rintro ⟨⟨y, hy, rfl⟩, hz⟩
-    choose z hz using hz
-    refine ⟨z, ⟨y, hy, ?_⟩, ?_⟩
-    · funext i
-      simpa [smul_eq_mul] using hz i
-    · funext i
-      exact hz i
-
-/-- **The $h^*$-polynomial.** Let $P \subseteq \mathbb{R}^n$, with coordinates indexed by a finite
-set of size $n$, and let $L_P(t)$ be the number of lattice points of the dilate
-$tP = \{t y : y \in P\}$ (taken to be $0$ if there are infinitely many). A polynomial
-$h \in \mathbb{Z}[z]$ is an $h^*$-polynomial of $P$ when
-$$\Big(\sum_{t \ge 0} L_P(t)\, z^t\Big) (1 - z)^{n+1} = h(z)$$
-as formal power series with integer coefficients.
-
-The exponent uses the ambient dimension $n$, which is $\dim P$ when $P$ is full dimensional, and
-$h^*$ is characterised by this identity rather than by the explicit formula for weighted simplices.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 5. -/
-public def IsHStarPolynomial {ι : Type*} [Fintype ι]
-    (P : Set (ι → ℝ)) (h : Polynomial ℤ) : Prop :=
-  PowerSeries.mk (fun t => (ehrhart P t : ℤ)) *
-      (1 - PowerSeries.X) ^ (Fintype.card ι + 1) = (h : PowerSeries ℤ)
-
-/-- **Unimodal polynomials.** A polynomial $p = \sum_k a_k z^k \in \mathbb{Z}[z]$ of degree $n$
-(with $n = 0$ for $p = 0$) is unimodal when there is an index $t \le n$ such that
-$a_0 \le a_1 \le \dots \le a_t$ and $a_t \ge a_{t+1} \ge \dots \ge a_n$.
-
-The paper considers polynomials with nonnegative coefficients; the order condition itself is
-stated over $\mathbb{Z}$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 2. -/
-public def IsUnimodal (p : Polynomial ℤ) : Prop :=
-  ∃ t : ℕ, t ≤ p.natDegree ∧
-    (∀ i j : ℕ, i ≤ j → j ≤ t → p.coeff i ≤ p.coeff j) ∧
-    (∀ i j : ℕ, t ≤ i → i ≤ j → j ≤ p.natDegree → p.coeff j ≤ p.coeff i)
-
 /-- **$h^*$-unimodal polytopes.** Let $P \subseteq \mathbb{R}^n$, with coordinates indexed by a
 finite set of size $n$, and let $L_P(t)$ be the number of lattice points of the dilate
 $tP = \{t y : y \in P\}$ (taken to be $0$ if there are infinitely many). Then $P$ is
@@ -136,61 +57,6 @@ public def IsHStarUnimodal {ι : Type*} [Fintype ι] (P : Set (ι → ℝ)) : Pr
   ∃ h : Polynomial ℤ, IsHStarPolynomial P h ∧ IsUnimodal h
 
 /-! ## Weight and support notation -/
-
-/-- **The integer $\ell$ of support data.** For tuples $r = (r_1, \dots, r_d)$ and
-$x = (x_1, \dots, x_d)$ of natural numbers, let $L = \operatorname{lcm}(r_1, \dots, r_d)$, with
-$L = 1$ when $d = 0$. Then $\ell(r, x)$ is the natural-number quotient
-$\lfloor (1 + \sum_{i=1}^{d} x_i r_i) / L \rfloor$, taken to be $0$ when $L = 0$.
-
-Under the reflexivity hypothesis of the results that use $\ell$, $L$ divides
-$1 + \sum_i x_i r_i$, so the division is exact.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Lemma 1. -/
-public def setupEll {d : ℕ} (r x : Fin d → ℕ) : ℕ :=
-  (1 + ∑ i, x i * r i) / weightLcm (List.ofFn r)
-
-/-- **The $h^*$ formula of a weight vector.** For a list $q = (q_1, \dots, q_n)$ of natural
-numbers, put $|q| = q_1 + \dots + q_n$ and define the weight statistic
-$w(q,b) = b - \sum_{i=1}^n \lfloor q_i b / (1 + |q|) \rfloor$. The $h^*$ formula of $q$ is the
-integer polynomial $\sum_{b=0}^{|q|} z^{w(q,b)}$.
-
-It is named a formula, not defined to be $h^*$; Theorem 5 relates it to the independently
-defined Ehrhart-series condition.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 5. -/
-public noncomputable def hStarFormula (q : List ℕ) : Polynomial ℤ :=
-  ∑ b ∈ Finset.range (q.sum + 1), Polynomial.X ^ weightStatistic q b
-
-/-- **The exponent $u(\alpha)$ of support data.** For tuples $r = (r_1, \dots, r_d)$ and
-$x = (x_1, \dots, x_d)$ of natural numbers and a natural number $\alpha$, let $\ell = \ell(r, x)$
-be the integer of the support data and $s_1, \dots, s_d$ its complementary factors. Then
-$u(\alpha) = \alpha \ell - \sum_{i=1}^{d} x_i \lfloor \alpha / s_i \rfloor$, computed in the
-natural numbers: the subtraction is truncated at $0$, and $\lfloor \alpha / s_i \rfloor$ is
-taken to be $0$ when $s_i = 0$.
-
-The results that use $u$ assume valid support data and reflexivity.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 6. -/
-public def setupU {d : ℕ} (r x : Fin d → ℕ) (α : ℕ) : ℕ :=
-  α * setupEll r x - ∑ i, x i * (α / setupS r i)
-
-/-- **The polynomial $g_r^x$.** For tuples $r = (r_1, \dots, r_d)$ and $x = (x_1, \dots, x_d)$
-of natural numbers, let $L = \operatorname{lcm}(r_1, \dots, r_d)$, with $L = 1$ when $d = 0$, and
-let $u(\alpha)$ be the exponent of the support data $(r, x)$ at $\alpha$. Then $g_r^x$ is the
-polynomial with integer coefficients $g_r^x(z) = \sum_{\alpha = 0}^{L - 1} z^{u(\alpha)}$, which
-is $0$ when $L = 0$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 6. -/
-public noncomputable def setupG {d : ℕ} (r x : Fin d → ℕ) : Polynomial ℤ :=
-  ∑ α ∈ Finset.range (weightLcm (List.ofFn r)), Polynomial.X ^ setupU r x α
 
 /-- **IDP-necessary condition.** A vector of natural-number weights $q = (q_1, \dots, q_n)$
 satisfies the IDP-necessary condition when $1 + \sum_{i=1}^n (q_i \bmod q_j) = q_j$ for every
@@ -303,24 +169,6 @@ public theorem_wanted affineFreeSum_reflexive_idp_hStarUnimodal {n m : ℕ}
     IsHStarUnimodal (affineFreeSum (weightedSimplex q) (weightedSimplex p)
       (negativeWeightVertex p))
 
-/-- **Finitely many reflexive IDP multiplicity vectors.** Let $r_1 < r_2 < \dots < r_d$ be
-positive integers such that $r_j \nmid r_d$ for some $j < d$. Then there are only finitely
-many vectors $x = (x_1, \dots, x_d)$ of positive integers for which the weighted projective
-simplex $\Delta_{(1,q)}$ is reflexive and has the integer decomposition property, where
-$q = (r_1^{x_1}, \dots, r_d^{x_d})$ consists of $x_1$ copies of $r_1$, then $x_2$ copies of
-$r_2$, and so on, ending with $x_d$ copies of $r_d$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 3. -/
-public theorem_wanted finite_idp_reflexive_multiplicities {d : ℕ} (r : Fin d → ℕ)
-    (hrpos : ∀ i, 1 ≤ r i) (hrinc : StrictMono r)
-    (hndvd : ∃ j : Fin d, ∃ h : j.val + 1 < d,
-      ¬r j ∣ r ⟨d - 1, Nat.sub_lt (Nat.zero_lt_of_lt h) (by omega)⟩) :
-    {x : Fin d → ℕ | (∀ i, 1 ≤ x i) ∧
-      IsReflexive (weightedSimplexList (expandSupport r x)) ∧
-      HasIDP (weightedSimplexList (expandSupport r x))}.Finite
-
 /-- **Floor criterion for IDP of reflexive weighted simplices.** Let $q = (q_1, \dots, q_n)$ be
 positive integers such that the weighted simplex
 $\Delta_{(1,q)} = \operatorname{conv}(e_1, \dots, e_n, -\sum_i q_i e_i) \subseteq \mathbb{R}^n$ is
@@ -376,33 +224,13 @@ $$\Big(\sum_{t \ge 0} L(t) z^t\Big)(1 - z)^{n+1} = \sum_{b=0}^{q_1 + \cdots + q_
 where $w(q, b) = b - \sum_{i=1}^{n} \lfloor q_i b / (1 + q_1 + \cdots + q_n) \rfloor$ is the
 weight statistic.
 
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 5. -/
+Source: Benjamin Braun, Robert Davis, and Liam Solus, *Detecting the integer decomposition
+property and Ehrhart unimodality in reflexive simplices*, Adv. in Appl. Math. 100 (2018),
+122–142, Theorem 2.2; restated by Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and
+Liam Solus, *The Integer Decomposition Property and Weighted Projective Space Simplices*,
+INTEGERS 24 (2024), Article A60, Theorem 5. -/
 public theorem_wanted weightedSimplex_hStar_formula (q : List ℕ) (hq : ∀ a ∈ q, 1 ≤ a) :
     IsHStarPolynomial (weightedSimplexList q) (hStarFormula q)
-
-/-- **Geometric factorization of the $h^*$ formula.** Let $d \ge 1$, let $r_1, \dots, r_d$ be
-pairwise distinct positive integers, let $x_1, \dots, x_d$ be positive integers, and let
-$q = (r_1^{x_1}, \dots, r_d^{x_d})$ be the list in which each $r_i$ is repeated $x_i$ times.
-Suppose that the weighted simplex $\Delta_{(1,q)}$, the convex hull of the standard basis vectors
-and $-q$, is reflexive. Put $L = \operatorname{lcm}(r_1, \dots, r_d)$,
-$\ell = \lfloor (1 + \sum_i x_i r_i) / L \rfloor$, $s_i = L / r_i$ and
-$u(\alpha) = \alpha \ell - \sum_i x_i \lfloor \alpha / s_i \rfloor$, and let
-$g_r^x(z) = \sum_{0 \le \alpha < L} z^{u(\alpha)}$. Then the $h^*$ formula of $q$ equals
-$(\sum_{0 \le t < \ell} z^t) \, g_r^x(z)$.
-
-The subtraction in $u(\alpha)$ is truncated at $0$, as in the natural numbers. Reflexivity
-supplies exactness of $\ell$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 6. -/
-public theorem_wanted hStar_geometric_factorization {d : ℕ} (r x : Fin d → ℕ)
-    (hvalid : ValidSupport r x)
-    (href : IsReflexive (weightedSimplexList (expandSupport r x))) :
-    hStarFormula (expandSupport r x) =
-      (∑ t ∈ Finset.range (setupEll r x), Polynomial.X ^ t) * setupG r x
 
 /-- **Multiplicity bounds for IDP reflexive weighted simplices.** Let $r_1 < r_2 < \dots < r_d$
 be positive integers, let $x_1, \dots, x_d$ be positive integers, and let
@@ -602,25 +430,6 @@ public theorem_wanted stabilization_eventually_not_unimodal_coefficients_one_or_
         (hStarFormula (reflexiveStabilizationAt q m)).coeff k = 1 ∨
           (hStarFormula (reflexiveStabilizationAt q m)).coeff k = 2
 
-/-- **The first reflexive stabilization adds one monomial to the $h^*$-formula.** Let
-$q = (q_1, \dots, q_n)$ be a list of natural numbers whose reflexive stabilization number is
-$1$, so that its first reflexive stabilization is $\operatorname{rs}(q) = (1, q_1, \dots, q_n)$.
-For a list $p = (p_1, \dots, p_m)$ of natural numbers put $|p| = p_1 + \dots + p_m$, let
-$\ell(p) = \lfloor (1 + |p|) / \operatorname{lcm}(p) \rfloor$ (taken to be $0$ when
-$\operatorname{lcm}(p) = 0$), let
-$w(p, b) = b - \sum_{i=1}^{m} \lfloor p_i b / (1 + |p|) \rfloor$ be its weight statistic, and let
-$h_p(z) = \sum_{b=0}^{|p|} z^{w(p, b)} \in \mathbb{Z}[z]$ be its explicit $h^*$-formula. Suppose
-that $\ell(\operatorname{rs}(q)) = 1$. Then $h_{\operatorname{rs}(q)}(z) = h_q(z) + z^{n+1}$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 12. -/
-public theorem_wanted stabilization_hStar_add_monomial (q : List ℕ)
-    (hrsn : reflexiveStabilizationNumber q = 1)
-    (hell : listEll (reflexiveStabilization q) = 1) :
-    hStarFormula (reflexiveStabilization q) =
-      hStarFormula q + Polynomial.X ^ (q.length + 1)
-
 /-- **Lattice points of the cone over a polytope.** For a set $P \subseteq \mathbb{R}^n$, a pair
 $(t, w)$ with $t \in \mathbb{N}$ and $w \in \mathbb{Z}^n$ is a lattice point of the cone over $P$
 when $w$ is a lattice point of the dilate $tP = \{t y : y \in P\}$.
@@ -792,19 +601,6 @@ public theorem hStarFormula_two_two_three :
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, h]
   norm_num
   ring
-
-/-- **The integer $\ell$ for the weights $(1^7, 3^4, 5^5)$.** For the support values
-$r = (1, 3, 5)$ with multiplicities $x = (7, 4, 5)$, that is, for the weight vector
-$q = (1^7, 3^4, 5^5)$, the integer
-$\ell(r, x) = \lfloor (1 + \sum_i x_i r_i) / \operatorname{lcm}(r_1, r_2, r_3) \rfloor$ equals $3$.
-
-Indeed $1 + 7 \cdot 1 + 4 \cdot 3 + 5 \cdot 5 = 45$ and $\operatorname{lcm}(1, 3, 5) = 15$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article A60,
-example after Theorem 6. -/
-public theorem setupEll_example : setupEll ![1, 3, 5] ![7, 4, 5] = 3 := by
-  decide
 
 /-- **The almost-IDP weight vector for $n = 1$.** The weight vector
 $q(n) = (1^{2n-1}, 3n, 10n, 15n)$ of Theorem 13, where $1^{2n-1}$ denotes $2n-1$ entries
