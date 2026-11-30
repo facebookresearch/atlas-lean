@@ -35,4 +35,31 @@ example {D : ℤ} (hD : MetaMathlibExt.IsFundamentalDiscriminant D) (γ η : ℕ
       (MetaMathlibExt.dedekindZetaQuotientCoeff D ⍟ MetaMathlibExt.dedekindZetaQuotientCoeff D) n :=
   MetaMathlibExt.norm_coeff_le_dedekindZeta_div_zeta_sq hD γ η hγ hη n
 
+/-- `sqWeight` is `√n` on squares: its value at `4` is `2`. -/
+example : MetaMathlibExt.sqWeight 4 = 2 := by
+  have h : Nat.sqrt 4 = 2 := Nat.sqrt_eq' 2
+  simp [MetaMathlibExt.sqWeight, show IsSquare 4 from ⟨2, rfl⟩, h]
+
+/-- `sqWeight` vanishes off the squares. -/
+example : MetaMathlibExt.sqWeight 2 = 0 := by
+  simp [MetaMathlibExt.sqWeight, show ¬ IsSquare 2 by
+    rintro ⟨r, hr⟩
+    have : r ≤ 1 := by nlinarith
+    interval_cases r <;> omega]
+
+/-- `sqCoeff c` is `m c(m)` at `m²`: its value at `9` is `3 c(3)`. -/
+example (c : ℕ → ℂ) : MetaMathlibExt.sqCoeff c 9 = 3 * c 3 := by
+  have h : Nat.sqrt 9 = 3 := Nat.sqrt_eq' 3
+  simp [MetaMathlibExt.sqCoeff, show IsSquare 9 from ⟨3, rfl⟩, h]
+
+/-- `dedekindZetaQuotientCoeff D` takes the value `1` at `1`. -/
+example (D : ℤ) : MetaMathlibExt.dedekindZetaQuotientCoeff D 1 = 1 := by
+  simp [MetaMathlibExt.dedekindZetaQuotientCoeff, MetaMathlibExt.AbsMoebiusKronecker.nu_apply,
+    MetaMathlibExt.kroneckerSym_one]
+
+/-- `twistedFactorCoeff D γ` takes the value `1` at `1`. -/
+example (D : ℤ) (γ : ℕ →*₀ ℂ) : MetaMathlibExt.twistedFactorCoeff D γ 1 = 1 := by
+  simp [MetaMathlibExt.twistedFactorCoeff, LSeries.convolution_def,
+    MetaMathlibExt.kroneckerSym_one]
+
 end MathlibExtTest.NumberTheory.LSeries.OesterleConditionC1
