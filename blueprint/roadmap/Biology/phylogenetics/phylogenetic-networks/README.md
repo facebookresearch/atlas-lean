@@ -26,9 +26,3 @@ Rooted, unrooted and semi-directed phylogenetic networks: classes such as tree-c
 
 - [Generating tree-child and normal networks](generating-tree-child-and-normal-networks/README.md)
 - [Soft Robinson–Foulds distance between networks](soft-robinson-foulds-distance-between-networks/README.md)
-- [Clusters and least common ancestors](clusters-and-least-common-ancestors/README.md)
-- [Displayed trees, hybridization and parsimony](displayed-trees-hybridization-and-parsimony/README.md)
-- [Distances and rearrangement spaces of networks](distances-and-rearrangement-spaces-of-networks/README.md)
-- [Encodings and reconstruction of networks](encodings-and-reconstruction-of-networks/README.md)
-- [Network classes and their characterizations](network-classes-and-their-characterizations/README.md)
-- [Random networks, diversity and indices](random-networks-diversity-and-indices/README.md)

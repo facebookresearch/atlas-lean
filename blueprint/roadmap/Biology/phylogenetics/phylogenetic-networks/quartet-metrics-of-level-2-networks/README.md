@@ -4,3 +4,4 @@ Pairwise leaf distances built from quartet data (the quartet metric of a tree, t
 
 - [Circular decomposability of quartet-based network metrics](circular-decomposability-of-quartet-based-network-metrics.md)
 - [Distinguishing level-2 galled networks by quartets and NANUQ distances](distinguishing-level-2-galled-networks-by-quartets-and-nanuq-distances.md)
+- [Distances and rearrangement spaces of networks](distances-and-rearrangement-spaces-of-networks/README.md)

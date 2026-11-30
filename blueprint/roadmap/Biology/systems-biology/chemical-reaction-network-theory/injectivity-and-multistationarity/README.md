@@ -10,3 +10,4 @@ Criteria that rule out or establish multiple positive steady states: determinant
 - [Jacobian criterion for multistationarity](jacobian-criterion-for-multistationarity/README.md)
 - [Multistationarity of fully open networks](multistationarity-of-fully-open-networks/README.md)
 - [Species-Reaction Graph and concordance](species-reaction-graph-and-concordance/README.md)
+- [Translated chemical reaction networks](translated-chemical-reaction-networks/README.md)

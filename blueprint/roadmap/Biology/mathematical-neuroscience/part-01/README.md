@@ -13,3 +13,4 @@ Oscillator and neural-mass network dynamics, associative memory, synaptic plasti
 - [Time-varying dynamic network model](time-varying-dynamic-network-model/README.md)
 - [Timescale hierarchy in multiareal cortical networks](timescale-hierarchy-in-multiareal-cortical-networks/README.md)
 - [Weak chimeras in phase oscillator networks](weak-chimeras-in-phase-oscillator-networks/README.md)
+- [Noisy mixed-mode oscillations near folded nodes](noisy-mixed-mode-oscillations-near-folded-nodes/README.md)

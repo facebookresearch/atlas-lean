@@ -134,3 +134,4 @@
 - [The squid steady-state current vanishes at rest](steady-current-squid-zero.md)
 - [Rest is the only zero of the squid steady-state current](steady-current-squid-eq-zero-iff.md)
 - [The squid resting state is the only equilibrium](field-squid-eq-zero-iff.md)
+- [Hierarchical Markov models of modal gating](hierarchical-markov-models-of-modal-gating/README.md)

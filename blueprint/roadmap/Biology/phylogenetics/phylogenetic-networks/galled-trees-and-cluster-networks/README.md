@@ -4,3 +4,4 @@ Galled trees and galled networks, the clusters they represent, and their enumera
 
 - [Enumeration of galled trees](enumeration-of-galled-trees/README.md)
 - [Enumeration of time-consistent galled trees](enumeration-of-time-consistent-galled-trees/README.md)
+- [Clusters and least common ancestors](clusters-and-least-common-ancestors/README.md)

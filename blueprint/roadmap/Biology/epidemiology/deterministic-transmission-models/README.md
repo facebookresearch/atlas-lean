@@ -27,7 +27,3 @@ Compartmental ODE, delay, age-structured and reaction-diffusion models of transm
 - [Hepatitis B model with general incidence](hepatitis-b-model-with-general-incidence/README.md)
 - [SICA HIV model on time scales](sica-hiv-model-on-time-scales/README.md)
 
-- [Epidemics with dose threshold resistance](epidemics-with-dose-threshold-resistance/README.md)
-- [Final size in trait structured populations](final-size-in-trait-structured-populations/README.md)
-- [Heterogeneity in single-hit dose–response models](heterogeneity-in-single-hit-dose-response-models/README.md)
-- [Logistic delay epidemic model](logistic-delay-epidemic-model/README.md)
