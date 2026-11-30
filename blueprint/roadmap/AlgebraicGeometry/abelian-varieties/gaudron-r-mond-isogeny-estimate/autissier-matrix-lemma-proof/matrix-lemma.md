@@ -2,7 +2,7 @@
 
 Let $K$ be a number field, $\varepsilon \in \mathopen]0, 1\mathclose[$ a real number and $(A, L)$ a
 principally [polarized](../../polarization.md)
-[abelian variety](../../../not-yet-classified/abelian-schemes/abelian-scheme.md) of dimension
+[abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension
 $g \ge 1$ over $K$. For an embedding $\sigma \colon K \hookrightarrow \mathbb{C}$, let
 $\rho(A_\sigma, L_\sigma)$ be the
 [injectivity diameter](complex-uniformization-and-riemann-form.md) of the complex abelian variety
@@ -50,7 +50,7 @@ term of its sum from below by [the real inequality](real-inequality-for-the-matr
 
 - [Stable Faltings height](../../stable-faltings-height/faltings-height.md)
 - [Polarization](../../polarization.md), for principal polarizations
-- [Abelian scheme](../../../not-yet-classified/abelian-schemes/abelian-scheme.md), for abelian
+- [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $K$
 - [Complex uniformization, Riemann form and injectivity diameter](complex-uniformization-and-riemann-form.md),
   for $\rho(A_\sigma, L_\sigma)$
