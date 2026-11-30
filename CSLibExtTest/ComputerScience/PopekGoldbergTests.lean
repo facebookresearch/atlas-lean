@@ -12,8 +12,8 @@ public import CSLibExt.ComputerScience.PopekGoldberg
 /-!
 # Popek-Goldberg virtualization requirements (tests)
 
-Concrete deciding checks for the frozen address rule, visible memory,
-the trap shape, and the Theorem 1 statement.
+Concrete deciding checks for the address rule, visible memory,
+the trap shape, and the window construction statement.
 -/
 
 @[expose] public section
@@ -112,7 +112,7 @@ theorem toy_not_traps :
   simp only [Function.update_self, sBad] at h2
   exact absurd h2 (by decide)
 
-/-- Smoke check: Theorem 1 has the expected statement form. -/
+/-- Smoke check: The window construction theorem has the expected statement form. -/
 example (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w) (hRoom : 6 ≤ q)
     (Instr : Type)
     (step : ∀ {q : Nat}, Instr → MachineState q w → MachineState q w)
