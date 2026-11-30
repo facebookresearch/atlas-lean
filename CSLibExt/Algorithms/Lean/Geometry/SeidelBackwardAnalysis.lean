@@ -20,8 +20,9 @@ import Mathlib.Order.Interval.Finset.Fin
 /-!
 # Seidel's backward analysis with a fixed seed
 
-Suppose that each subsystem in `ℝ^d` containing the first `d` rows has bounded objective values
-and, when feasible, has a unique maximizer tight on exactly `d` rows of that subsystem. At any
+Suppose the constraint rows have nonzero normals and that each subsystem in `ℝ^d` containing the
+first `d` rows has bounded objective values and, when feasible, has a unique maximizer tight on
+exactly `d` rows of that subsystem. At any
 insertion `1 ≤ i ≤ n - d` of a uniform ordering of the remaining rows, the probability of a
 feasible optimum changing is at most `d / i`. A change forces the new row to be tight. Swapping
 two positions in the random prefix preserves its unordered constraint set, so the probability
@@ -72,11 +73,11 @@ private theorem tight_of_optimum_change {d n : ℕ} (lp : LinearProgram d n)
     hconv lp.c (lp.A j) hx hxmax hxuniq hviol (hregion ▸ hy) (hregion ▸ hymax)
 
 /-- **The optimum changes with probability at most `d / i`.** Let `lp` supply the coefficients
-of a linear objective and `d + n` indexed closed inequalities in `ℝ^d`. There is no sign
-restriction on the coordinates. For every subset of rows containing the first `d`, assume the
-objective is bounded above, and that if the region is nonempty it has a unique maximizer, at
-which exactly `d` rows in the subset are tight (counted by row index). A row is tight when its
-inequality is an equality; zero coefficient rows are allowed with this convention.
+of a linear objective and `d + n` indexed closed halfspaces in `ℝ^d`, each with a nonzero
+normal. There is no sign restriction on the coordinates. For every subset of rows containing
+the first `d`, assume the objective is bounded above, and that if the region is nonempty it
+has a unique maximizer lying on exactly `d` of the subset's bounding hyperplanes, counted by
+row index. A row is tight when its inequality is an equality.
 
 Keep the first `d` rows fixed, and uniformly rearrange the `n` remaining row labels. For
 `1 ≤ i ≤ n`, the probability, read as a real number, that the `i`-th random insertion leaves a
@@ -86,7 +87,7 @@ optimal point and do not count as changes. The probability is the total PMF mass
 Source: David M. Mount, *CMSC 754: Computational Geometry*, Spring 2020, Lecture 7,
 “Backwards Analysis for Randomized LP,” pp. 51–52 (adapted to a fixed seed). -/
 public theorem prob_optimum_changes_le {d n i : ℕ} (lp : LinearProgram d (d + n))
-    (hi : 1 ≤ i) (hin : i ≤ n) :
+    (hi : 1 ≤ i) (hin : i ≤ n) (_hnormal : ∀ j, lp.A j ≠ 0) :
     let seed := (univ : Finset (Fin (d + n))).filter (fun j => j.val < d)
     let P (s : Finset (Fin (d + n))) : Set (Fin d → ℝ) := ⋂ j ∈ (s : Set (Fin (d + n))),
       {x | lp.A j ⬝ᵥ x ≤ lp.b j}
