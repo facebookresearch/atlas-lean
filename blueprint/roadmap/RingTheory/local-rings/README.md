@@ -23,3 +23,6 @@ Local rings and their residue fields, Krull dimension, adic completion, regular 
 - [The Krull dimension of a Noetherian local ring is at most the number of generators of its maximal ideal](noetherian-local-dimension-bound.md)
 - [Dutta multiplicity bounds Hilbert–Samuel multiplicity for complete domains](dutta-multiplicity-complete-domain.md)
 - [Ring-theoretic properties of the completed surface-cone candidate](complete-normal-threefold-local-domain.md)
+- [Reading route: graduate commutative algebra](advanced-commutative-algebra-reading-route.md)
+- [Filtrations, Rees algebras and Hilbert functions](filtrations-and-hilbert-functions/README.md)
+- [Local cohomology and duality](local-cohomology-and-duality/README.md)

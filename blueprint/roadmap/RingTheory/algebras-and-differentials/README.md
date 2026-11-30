@@ -21,3 +21,4 @@ Algebras over commutative rings: étale algebras and the trace form, norm and tr
 - [A finitely generated commutative algebra over a Noetherian commutative ring is Noetherian](finitely-generated-algebra-noetherian.md)
 - [Discriminants under a change of basis](discriminant-change-of-basis.md)
 - [Finitely generated algebra](finitely-generated-algebra.md)
+- [Kähler differentials and infinitesimal lifting](differentials-and-infinitesimal-lifting/README.md)

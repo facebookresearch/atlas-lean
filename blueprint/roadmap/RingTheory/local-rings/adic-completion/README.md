@@ -12,3 +12,5 @@
 - [Adic completeness of multivariate power series](is-adic-complete-maximal-ideal.md)
 - [Adically complete modules](adically-complete-module.md)
 - [The adic completion of a Noetherian ring is flat over the ring](completion-flat.md)
+- [Cohen ring](cohen-ring.md)
+- [Cohen structure theorem](cohen-structure-theorem.md)
