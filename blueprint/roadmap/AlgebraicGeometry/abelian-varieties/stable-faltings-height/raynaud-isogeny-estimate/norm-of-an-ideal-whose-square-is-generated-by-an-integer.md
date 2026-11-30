@@ -2,20 +2,23 @@
 
 Let $K$ be a number field of degree $n = [K:\mathbb{Q}]$ with [ring of
 integers](../../../../NumberTheory/algebraic-number-theory/number-fields-embeddings/ring-of-integers.md)
-$\mathcal{O}$, let $\operatorname{N}(D) = \# (\mathcal{O} / D)$ be the [absolute
-norm](../../../../RingTheory/dedekind-domains/ideal-absolute-norm.md) of a nonzero ideal $D$ of
-$\mathcal{O}$, let $d \ge 1$ be an integer, and let $D$ be an ideal of $\mathcal{O}$ with $D^2 = d
-\mathcal{O}$. Then
+$\mathcal{O}$, let $\operatorname{N}(D)$ be the [absolute
+norm](../../../../RingTheory/dedekind-domains/ideal-absolute-norm.md) of an ideal $D$ of
+$\mathcal{O}$, that is $\# (\mathcal{O} / D)$ for $D \ne 0$ and $0$ for $D = 0$, let $d \ge 0$ be an
+integer, and let $D$ be an ideal of $\mathcal{O}$ with $D^2 = d \mathcal{O}$. Then
 
 $$\operatorname{N}(D)^2 = d^{n}, \qquad \log \operatorname{N}(D) = \frac{n}{2} \log d, \qquad \text{that
-is,} \qquad -\frac{n}{2} \log d + \log \operatorname{N}(D) = 0 .$$
+is,} \qquad -\frac{n}{2} \log d + \log \operatorname{N}(D) = 0 ,$$
+
+where, for $d = 0$, the logarithms are read with the convention $\log 0 = 0$.
 
 The absolute norm is multiplicative, so $\operatorname{N}(D)^2 = \operatorname{N}(D^2) =
 \operatorname{N}(d \mathcal{O})$, and by the [norm of a principal
 ideal](../../../../RingTheory/dedekind-domains/ideal-absolute-norm-principal.md) $\operatorname{N}(d
-\mathcal{O}) = \lvert \operatorname{N}_{K/\mathbb{Q}}(d) \rvert = d^{n}$. Since $d \ge 1$, the
-integer $\operatorname{N}(D)$ is positive, and taking logarithms gives $2 \log \operatorname{N}(D) = n
-\log d$.
+\mathcal{O}) = \lvert \operatorname{N}_{K/\mathbb{Q}}(d) \rvert = d^{n}$. If $d \ge 1$, the integer
+$\operatorname{N}(D)$ is positive, and taking logarithms gives $2 \log \operatorname{N}(D) = n \log d$.
+If $d = 0$, then $D^2 = 0$, so $D = 0$ as $\mathcal{O}$ is a domain, $\operatorname{N}(D) = 0 = 0^n$,
+and both logarithms are $\log 0 = 0$.
 
 ## Depends on
 
