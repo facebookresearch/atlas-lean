@@ -1857,8 +1857,9 @@ theorem slabTrap_carrier_disjoint_wallSet_of_merge {W : Workspace}
           exact hne1 hv0c
         · rw [h] at hv0c
           exact hne2 hv0c
-/-- A free-space point strictly above a vertex, with the whole open
-segment between them free, lies on some vertex wall. -/
+
+/-- A free-space point directly above a vertex on the same vertical line,
+with the whole open segment between them free, lies on some vertex wall. -/
 theorem exists_mem_wallSet_carrier_of_above {W : Workspace} {p v : plane}
     (hv : v ∈ W.allVertices) (hx : p 0 = v 0) (hlt : v 1 < p 1)
     (hp : p ∈ W.freeSpace)
@@ -1892,8 +1893,8 @@ theorem exists_mem_wallSet_carrier_of_above {W : Workspace} {p v : plane}
   · change p 1 < upTop W v
     exact htop
 
-/-- A free-space point strictly below a vertex, with the whole open
-segment between them free, lies on some vertex wall. -/
+/-- A free-space point directly below a vertex on the same vertical line,
+with the whole open segment between them free, lies on some vertex wall. -/
 theorem exists_mem_wallSet_carrier_of_below {W : Workspace} {p v : plane}
     (hv : v ∈ W.allVertices) (hx : p 0 = v 0) (hlt : p 1 < v 1)
     (hp : p ∈ W.freeSpace)
