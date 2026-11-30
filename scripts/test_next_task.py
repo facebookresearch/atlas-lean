@@ -111,6 +111,7 @@ class Site:
     def __init__(self, tasks: dict | None = None, open_pages=(OPEN_PULLS,), merged: dict | None = None, unindexed=(),
                  moves: dict | None = None) -> None:
         self.pages = {next_task.TASKS: json.dumps(tasks or TASKS).encode()}
+        self.open_pages = open_pages
         for number, rows in enumerate(open_pages, 1):
             self.pages[f"{OPEN}{number}"] = json.dumps(rows).encode()
         self.merged = dict(MERGED_PULLS if merged is None else merged)
@@ -121,12 +122,30 @@ class Site:
         self.searched: list[tuple[str, int, int]] = []
         self.asked: list[list[int]] = []
         self.listings: list[str | None] = []
+        self.open_listings: list[str | None] = []
+
+    @classmethod
+    def pull_page(cls, rows: list[dict], more: bool, cursor: str | None) -> bytes:
+        return json.dumps({"data": {"repository": {"pullRequests": {
+            "pageInfo": {"endCursor": cursor, "hasNextPage": more}, "nodes": [cls.graphql(row) for row in rows],
+        }}}}).encode()
+
+    def open_listing(self, sent: dict) -> bytes:
+        variables, query = sent["variables"], sent["query"]
+        assert (variables["owner"], variables["name"]) == ("facebookresearch", "atlas-lean")
+        assert "orderBy: {field: CREATED_AT, direction: ASC}" in query and "baseRefName:" not in query
+        after = variables["after"]
+        self.open_listings.append(after)
+        at = int(after) if after is not None else 0
+        return self.pull_page(self.open_pages[at], at + 1 < len(self.open_pages), str(at + 1))
 
     def __call__(self, url: str, token: str | None = None, media: str | None = None,
                  data: bytes | None = None) -> bytes:
         self.read.append((url, token))
         if url == next_task.GRAPHQL:
             sent = json.loads(data)
+            if "pullRequests(states: [OPEN]" in sent["query"]:
+                return self.open_listing(sent)
             return self.listing(sent) if "pullRequests(states: [MERGED]" in sent["query"] else self.graphql_answer(sent)
         if url.startswith(next_task.API):
             self.media.append(media)
@@ -219,13 +238,12 @@ class Picking(unittest.TestCase):
                                               {"node_id": "Algebra/t8", "pull_requests": [3]}])
         self.assertEqual((result["ready"], result["taken"], result["free"]), (8, 4, 4))
         self.assertEqual((result["commit"], result["autoform_ref"]), ("c" * 40, "a" * 40))
-        # One page of open pull requests, one of those merged into main by their last update, and one of the search,
-        # as each holds fewer than a full page, then the merged pull request found: open and merged pull requests come
-        # with their bodies as GitHub renders them.
+        # Read open PRs, the recent merged tail, the merge search, and then the matching merged PR.
         read = [(SEARCH if url.startswith(SEARCH) else url, token) for url, token in site.read]
-        self.assertEqual(read, [(next_task.TASKS, None), (OPEN + "1", "secret"), (next_task.GRAPHQL, "secret"),
+        self.assertEqual(read, [(next_task.TASKS, None), (next_task.GRAPHQL, "secret"), (next_task.GRAPHQL, "secret"),
                                 (SEARCH, "secret"), (next_task.GRAPHQL, "secret")])
-        self.assertEqual(site.media, [next_task.RENDERED, None])
+        self.assertEqual(site.media, [None])
+        self.assertEqual(site.open_listings, [None])
         self.assertEqual(site.listings, [None])
         self.assertEqual(site.asked, [[4]])
 
@@ -259,7 +277,38 @@ class Picking(unittest.TestCase):
         site = Site(open_pages=(filler, [pull(7, body=ITEMS[0]["article_id"].upper())]))
         _, out, _ = run(site, "--json", env=TOKEN)
         self.assertIn({"node_id": "Algebra/t1", "pull_requests": [7]}, json.loads(out)["taken_by"])
-        self.assertEqual([url for url, _ in site.read if url.startswith(OPEN)], [OPEN + "1", OPEN + "2"])
+        self.assertEqual(site.open_listings, [None, "1"])
+
+    def test_closing_an_earlier_pull_request_does_not_hide_a_later_claim(self) -> None:
+        first = [pull(number) for number in range(1, 101)]
+        claim = pull(101, body=ITEMS[0]["article_id"])
+
+        class ClosingSite(Site):
+            opened = first + [claim]
+
+            def __call__(self, url, token=None, media=None, data=None):
+                if url.startswith(OPEN):
+                    # REST uses offsets into the remaining open PRs.
+                    page = int(url.removeprefix(OPEN))
+                    rows = self.opened[(page - 1) * 100:page * 100]
+                    self.close_earlier_pull()
+                    return json.dumps(rows).encode()
+                return super().__call__(url, token, media, data)
+
+            def close_earlier_pull(self):
+                self.opened = [row for row in self.opened if row["number"] != 100]
+
+            def open_listing(self, sent):
+                variables = sent["variables"]
+                after = variables["after"]
+                current = [row for row in self.opened if after is None or row["number"] > int(after)]
+                page = current[:100]
+                self.close_earlier_pull()
+                return self.pull_page(page, len(current) > 100, str(page[-1]["number"]))
+
+        code, out, err = run(ClosingSite(merged={}), "--json", env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn({"node_id": "Algebra/t1", "pull_requests": [101]}, json.loads(out)["taken_by"])
 
     def test_merged_pull_requests_are_searched_by_merge_time_up_to_now(self) -> None:
         # However they were merged, by the queue, a squash, a rebase or as part of another pull request, and however
@@ -790,12 +839,11 @@ class Requests(unittest.TestCase):
     def test_the_token_goes_to_the_github_api_only(self) -> None:
         sent = self.requests({"GH_TOKEN": "secret"})
         self.assertEqual([request.full_url.partition("?")[0] + "?" for request in sent],
-                         [next_task.TASKS + "?", OPEN.partition("?")[0] + "?", next_task.GRAPHQL + "?", SEARCH])
+                         [next_task.TASKS + "?", next_task.GRAPHQL + "?", next_task.GRAPHQL + "?", SEARCH])
         self.assertIsNone(sent[0].get_header("Authorization"))
         for request in sent[1:]:
             self.assertEqual(request.get_header("Authorization"), "Bearer secret")
-        self.assertEqual([request.get_header("Accept") for request in sent[1:]],
-                         [next_task.RENDERED, "application/vnd.github+json", "application/vnd.github+json"])
+        self.assertEqual([request.get_header("Accept") for request in sent[1:]], ["application/vnd.github+json"] * 3)
         self.assertEqual(self.requests({"GITHUB_TOKEN": "other"})[1].get_header("Authorization"), "Bearer other")
 
     def test_merged_pull_requests_are_asked_of_graphql_with_the_token(self) -> None:
@@ -882,6 +930,128 @@ class Requests(unittest.TestCase):
                 redirect_stderr(err):
             self.assertEqual(next_task.main([]), 1)
         self.assertEqual(err.getvalue(), f"error: {next_task.TASKS}: no route to host\n")
+
+
+def node(node_id: str, page: object = "") -> dict:
+    """A node to expand, as graph-tasks.json lists it."""
+    return {"node_id": node_id, "title": f"Node {node_id}",
+            "page": page if page != "" else f"roadmap/{node_id.rpartition('/')[0]}/index.html"}
+
+
+GRAPH = {"schema": "atlas-graph-tasks/v1", "commit": TASKS["commit"], "commit_date": TASKS["commit_date"], "nodes": [
+    node("Algebra/groups/sylow"),                  # its page's path is in an open pull request's body
+    node("Algebra/groups/sylow-applications"),     # a longer id than the one a pull request gives
+    node("Algebra/t1"),                            # its id is an open pull request's branch
+    node("Algebra/t10"),
+    node("Combinatorics/ramsey", page=7),          # a page that is not a text gives no link
+    node("Combinatorics/turan", page="http://[x"),  # nor does one that is no address
+]}
+GRAPH_PULLS = [
+    pull(20, "Expand the Sylow theorems", "Expands `blueprint/roadmap/Algebra/groups/sylow.md` into its parts."),
+    pull(21, "Graph work", "", branch="expand/Algebra/t1"),
+]
+
+
+def graph_site(graph: dict | None = None, **kwargs) -> Site:
+    site = Site(**kwargs)
+    site.pages[next_task.GRAPH_TASKS] = json.dumps(GRAPH if graph is None else graph).encode()
+    return site
+
+
+class Graph(unittest.TestCase):
+    def test_a_pull_request_takes_the_node_it_names_and_no_other(self) -> None:
+        code, out, err = run(graph_site(open_pages=(OPEN_PULLS + GRAPH_PULLS,)), "--json", "--graph", "-n", "10",
+                             env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        result = json.loads(out)
+        graph = result["graph"]
+        self.assertEqual(graph["taken_by"], [{"node_id": "Algebra/groups/sylow", "pull_requests": [20]},
+                                             {"node_id": "Algebra/t1", "pull_requests": [21]}])
+        self.assertEqual([item["node_id"] for item in graph["next"]],
+                         ["Algebra/groups/sylow-applications", "Algebra/t10", "Combinatorics/ramsey",
+                          "Combinatorics/turan"])
+        self.assertEqual((graph["to_expand"], graph["taken"], graph["free"]), (6, 2, 4))
+        self.assertEqual(graph["next"][0], {
+            "node_id": "Algebra/groups/sylow-applications", "title": "Node Algebra/groups/sylow-applications",
+            "article_path": "blueprint/roadmap/Algebra/groups/sylow-applications.md",
+            "page": "https://facebookresearch.github.io/atlas-lean/roadmap/Algebra/groups/index.html",
+            "priority": 1})
+        self.assertEqual([graph["next"][2]["page"], graph["next"][3]["page"]], [None, None])
+        # The ready tasks are listed as without --graph.
+        self.assertEqual({key: value for key, value in result.items() if key != "graph"},
+                         json.loads(run(Site(open_pages=(OPEN_PULLS + GRAPH_PULLS,)), "--json", "-n", "10",
+                                        env=TOKEN)[1]))
+
+    def test_an_expansion_merged_since_the_lists_commit_takes_its_node(self) -> None:
+        merged = {**MERGED_PULLS, 22: pull(22, body="Expands Combinatorics/ramsey.", merged_at="2026-11-20T13:00:00Z"),
+                  23: pull(23, body="Expands Algebra/t10.", merged_at="2026-11-20T11:00:00Z")}
+        code, out, err = run(graph_site(merged=merged), "--json", "--graph", "-n", "10", env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        graph = json.loads(out)["graph"]
+        # #23 merged before the commit both lists come from, so the graph already shows its work.
+        self.assertEqual(graph["taken_by"], [{"node_id": "Combinatorics/ramsey", "pull_requests": [22]}])
+
+    def test_lists_from_two_builds_stop_the_script(self) -> None:
+        for graph in (dict(GRAPH, commit="d" * 40), {key: value for key, value in GRAPH.items() if key != "commit"}):
+            code, out, err = run(graph_site(graph), "--graph", env=TOKEN)
+            self.assertEqual((code, out), (1, ""))
+            self.assertIn("run this script again in a few minutes", err)
+        # Nor does one commit with two dates: the cutoff has to be the graph's too.
+        for graph in (dict(GRAPH, commit_date="2026-11-20T15:00:00+00:00"),
+                      {key: value for key, value in GRAPH.items() if key != "commit_date"},
+                      dict(GRAPH, commit_date="not a time")):
+            self.assertEqual(run(graph_site(graph), "--graph", env=TOKEN)[:2], (1, ""), graph)
+        # One instant written another way is the same date.
+        self.assertEqual(run(graph_site(dict(GRAPH, commit_date="2026-11-20T12:00:00Z")), "--graph", env=TOKEN)[0], 0)
+        # Nor does a task list without its commit date give a cutoff.
+        tasks = {key: value for key, value in TASKS.items() if key != "commit_date"}
+        site = graph_site(tasks=tasks)
+        self.assertEqual(run(site, "--graph", env=TOKEN)[:2], (1, ""))
+        self.assertEqual([url for url, _ in site.read], [next_task.TASKS, next_task.GRAPH_TASKS])
+
+    def test_a_malformed_graph_list_stops_the_script(self) -> None:
+        cases = [({}, "is not a list of nodes to expand"), (dict(GRAPH, schema="other"), "is not a list of nodes"),
+                 (dict(GRAPH, nodes=[{"title": "no id"}]), "each with its node id"),
+                 (dict(GRAPH, nodes=[node(" ")]), "each with its node id"),
+                 (dict(GRAPH, nodes=[node("Algebra/a"), node("Algebra/a")]), "lists one node twice")]
+        for graph, message in cases:
+            code, out, err = run(graph_site(graph), "--graph", env=TOKEN)
+            self.assertEqual((code, out), (1, ""), graph)
+            self.assertIn(message, err, graph)
+
+    def test_graph_reads_this_repositorys_pull_requests_only(self) -> None:
+        site = graph_site()
+        with self.assertRaises(SystemExit):
+            run(site, "--graph", "--repo", "someone/fork", env=TOKEN)
+        self.assertEqual(site.read, [])
+        self.assertEqual(run(Site(), "--repo", REPO, env=TOKEN)[0], 0)
+
+    def test_the_graph_comes_by_priority(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "priorities.json"
+            path.write_text(json.dumps({"schema": next_task.PRIORITIES_SCHEMA, "default": 1,
+                                        "weights": {"Combinatorics": 2, "Algebra/groups": 0.5}}))
+            code, out, err = run(graph_site(), "--json", "--graph", "-n", "10", "--priorities", str(path), env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual([item["node_id"] for item in json.loads(out)["graph"]["next"]],
+                         ["Combinatorics/ramsey", "Combinatorics/turan", "Algebra/t1", "Algebra/t10",
+                          "Algebra/groups/sylow", "Algebra/groups/sylow-applications"])
+
+    def test_without_graph_the_graph_is_neither_read_nor_matched(self) -> None:
+        site = graph_site()
+        with mock.patch.object(next_task, "graph_taken") as matcher:
+            code, out, _ = run(site, "--json", env=TOKEN)
+        self.assertEqual(code, 0)
+        self.assertNotIn("graph", json.loads(out))
+        self.assertNotIn(next_task.GRAPH_TASKS, [url for url, _ in site.read])
+        matcher.assert_not_called()
+
+    def test_the_text_lists_the_nodes_to_expand(self) -> None:
+        code, out, err = run(graph_site(open_pages=(OPEN_PULLS + GRAPH_PULLS,)), "--graph", "-n", "1", env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("6 nodes to expand; pull requests take 2 of them, so 4 are free.", out)
+        self.assertIn("expand: Node Algebra/groups/sylow-applications", out)
+        self.assertIn("Read its page's `## Expansion` section first", out)
 
 
 if __name__ == "__main__":
