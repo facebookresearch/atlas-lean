@@ -1,0 +1,29 @@
+# Local structure of smooth and étale algebras
+
+This node covers the local normal forms of smooth and étale algebras over a commutative ring $R$.
+
+- *Standard smooth algebras*: $R[x_1, \ldots, x_n]/(f_1, \ldots, f_c)$ with $c \le n$ such that the
+  $c \times c$ minor $\det(\partial f_j/\partial x_i)_{i, j \le c}$ is invertible in the quotient;
+  every smooth $R$-algebra $S$ is covered by principal opens $D(g)$ with $S_g$ standard smooth.
+- *Standard étale algebras*: $R[x]_g/(f)$ with $f$ monic and $f'$ invertible in $R[x]_g/(f)$; if
+  $R \to S$ is étale at a prime $\mathfrak q$ then $S_g$ is standard étale for some
+  $g \notin \mathfrak q$.
+
+## Expansion
+
+A good expansion adds, as separate planned pages with their own dependencies: the definition of a
+standard smooth algebra (Stacks Definition 10.137.5) and that its module of differentials is free
+of rank $n - c$ (Lemma 10.137.6); that smooth algebras are locally standard smooth
+(Lemma 10.137.9); the definition of a standard étale algebra and that it is étale
+(Definition 10.144.1 and Lemma 10.144.2); and that étale algebras are locally standard étale
+(Proposition 10.144.4). Each states its finite presentation hypothesis, links
+[Smooth algebra](smooth-algebra.md) and the étale algebras of Mathlib
+([`Algebra.Etale`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Etale/Basic.lean#L202 "Algebra.Etale")), and uses the
+[Jacobian criterion](jacobian-criterion-over-a-field.md) only over a field.
+
+## Sources
+
+- The Stacks Project, Section 10.137 (Smooth ring maps), Definition 10.137.5 and Lemma 10.137.9,
+  <https://stacks.math.columbia.edu/tag/00T1>.
+- The Stacks Project, Section 10.144 (Local structure of étale ring maps), Definition 10.144.1,
+  Lemma 10.144.2 and Proposition 10.144.4, <https://stacks.math.columbia.edu/tag/0G1A>.
