@@ -91,7 +91,7 @@ theorem finiteMultiply_postcompose
       (MultiplicationPreservesFiltration.postcompose F G H H' hH μ hμ γ) a b).symm
 
 local notation "qmap" γ a b hab =>
-  (intervalQuotientNatTrans γ).app
+  NatTrans.app (intervalQuotientNatTrans γ)
     (ComposableArrows.mk₁ (homOfLE (show (a : EInt) ≤ (b : EInt) by simpa using hab)))
 
 /-- Raw products commute with the canonical interval quotient map of a filtered output map. -/
