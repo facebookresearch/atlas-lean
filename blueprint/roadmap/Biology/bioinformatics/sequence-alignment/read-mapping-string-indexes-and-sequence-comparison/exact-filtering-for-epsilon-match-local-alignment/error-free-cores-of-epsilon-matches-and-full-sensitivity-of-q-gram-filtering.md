@@ -16,7 +16,17 @@ where $n_1$ is the smallest length greater than $n_0$ that allows one more error
 
 **Lemma 2.** If the SWIFT q-gram filter is run with $q = s_{\min}$, then the intersection of any SWIFT hit with an ε-match contains at least one ε-core.
 
-**Theorem (full sensitivity).** Let $\mathcal{M}$ be the set of maximal ε-matches between two sequences that contain no ε-X-drop. The algorithm that filters with SWIFT ($q = s_{\min}$), finds all ε-cores in SWIFT hits, extends them with ε-X-drop extension, and cuts the longest ε-matches from the extensions reports exactly the ε-matches in $\mathcal{M}$.
+**Maximal ε-matches.** Two ε-matches *overlap* if they share an aligned position. An ε-match $A$ is *maximal* if every strictly longer ε-match $B$ that overlaps $A$ leaves a part of $A$ outside $B$ (an overhang) of length at least $n_0$. So of two overlapping ε-matches only the longer one is kept, unless the overhang of the shorter one has length at least the minimal ε-match length $n_0$, in which case both are kept.
+
+**Theorem (full sensitivity).** Let $\mathcal{M}$ be the set of maximal ε-matches between two sequences that contain no ε-X-drop. Consider the algorithm that
+
+1. filters with SWIFT ($q = s_{\min}$);
+2. finds all ε-cores in SWIFT hits;
+3. extends each ε-core with ε-X-drop extension;
+4. cuts from each extension the longest ε-match containing that ε-core;
+5. removes overlaps: it sorts the resulting ε-matches, discards duplicates, and for every two overlapping ε-matches discards the shorter one unless its part outside the longer one has length at least $n_0$.
+
+It reports exactly the ε-matches in $\mathcal{M}$. Step 5 is needed: an ε-match cut in step 4 is the longest one containing its ε-core but need not be maximal, and an ε-match containing two ε-cores is found twice.
 
 For example, $n_0 = 20$ and $\varepsilon = 0.1$ give $l(20, 0.1) = \lceil 18/3 \rceil = 6$ and $l(30, 0.1) = \lceil 27/4\rceil = 7$, so $q = s_{\min} = 6$.
 
@@ -27,7 +37,7 @@ For example, $n_0 = 20$ and $\varepsilon = 0.1$ give $l(20, 0.1) = \lceil 18/3 \
 
 ## Expansion
 
-Errors spread evenly over the alignment minimize the longest error-free run, which gives Lemma 1. SWIFT guarantees, for suitable parallelogram parameters $(w, e, \tau)$ derived from $\varepsilon$ and $n_0$, at least one hit overlapping every ε-match, and the overlap contains at least $\tau$ $q$-hits interspersed by at most $e$ errors; hence some run of consecutive $q$-hits spans at least $q$ error-free columns, which is an ε-core once $q = s_{\min}$ (Lemma 2). In the theorem, every ε-match in $\mathcal{M}$ thus has a detected core; because it contains no ε-X-drop, X-drop extension of that core spans the whole ε-match, and cutting the longest ε-match from the extension and removing overlaps returns it exactly. Setting a seed-and-extend aligner's word size to $s_{\min}$ gives the same lossless seeding guarantee.
+Errors spread evenly over the alignment minimize the longest error-free run, which gives Lemma 1. SWIFT guarantees, for suitable parallelogram parameters $(w, e, \tau)$ derived from $\varepsilon$ and $n_0$, at least one hit overlapping every ε-match, and the overlap contains at least $\tau$ $q$-hits interspersed by at most $e$ errors; hence some run of consecutive $q$-hits spans at least $q$ error-free columns, which is an ε-core once $q = s_{\min}$ (Lemma 2). In the theorem, every ε-match in $\mathcal{M}$ thus has a detected core; because it contains no ε-X-drop, X-drop extension of that core spans the whole ε-match, cutting the longest ε-match containing the core from the extension yields it or a longer ε-match that overlaps it, and the overlap removal of step 5 keeps exactly the maximal ones. Setting a seed-and-extend aligner's word size to $s_{\min}$ gives the same lossless seeding guarantee.
 
 ## Sources
 
