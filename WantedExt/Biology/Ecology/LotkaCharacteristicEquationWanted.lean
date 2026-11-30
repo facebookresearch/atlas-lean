@@ -44,9 +44,11 @@ namespace WantedExt.Biology.Ecology.LotkaCharacteristicEquationWanted
 open MeasureTheory Filter Topology Real
 open Domains.Biology.Ecology.LotkaCharacteristicRoot (IsNetMaternity charFun)
 
+
 /-- The characteristic function at a complex argument, `∫ e^{-za} φ(a) da`. -/
 noncomputable def charFunComplex (φ : ℝ → ℝ) (z : ℂ) : ℂ :=
   ∫ a : ℝ, Complex.exp (-(z * a)) * φ a
+
 
 /-- **Shape of the characteristic function** (Jones 2008). Assuming `IsNetMaternity φ`
 (measurable, nonnegative, vanishing on negative ages and beyond some age `β`, not almost
@@ -58,6 +60,7 @@ Source: Jones, "Population growth in continuous time" (2008), slides 12–14, eq
 public theorem_wanted charFun_shape {φ : ℝ → ℝ} (hφ : IsNetMaternity φ) :
     Continuous (charFun φ) ∧ StrictAnti (charFun φ) ∧
       Tendsto (charFun φ) atBot atTop ∧ Tendsto (charFun φ) atTop (𝓝 0)
+
 
 /-- **Sign of the intrinsic rate** (Fisher 1930, ch. II). Assuming `IsNetMaternity φ` (so `φ`
 vanishes outside a bounded reproductive span), if `r` is the real root of `charFun φ r = 1`,
