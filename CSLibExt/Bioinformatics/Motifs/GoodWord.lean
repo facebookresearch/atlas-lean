@@ -161,11 +161,13 @@ theorem not_good_of_le_worst {W : Fin m → α → ℝ} {t : ℝ} (ht : t ≤ wo
 section Distribution
 
 open scoped Classical in
-/-- `Q(W,s)`: probability mass of the score fiber, including all words tied at `s`. -/
+/-- Background-weighted mass of all words tied at score `s`. When `IsDist p`, this is
+`Q(W,s)`, the probability that the score equals `s`. -/
 noncomputable def scoreMass (p : α → ℝ) (W : Fin m → α → ℝ) (s : ℝ) : ℝ :=
   ∑ w with score W w = s, bgLik p w
 
-/-- The actual background tail: sum the likelihoods of *full words* passing the threshold. -/
+/-- Background-weighted mass of full words whose score is at least `t`. When `IsDist p`, this
+is the probability of passing the threshold. -/
 noncomputable def tail (p : α → ℝ) (W : Fin m → α → ℝ) (t : ℝ) : ℝ :=
   ∑ w with t ≤ score W w, bgLik p w
 
@@ -200,8 +202,8 @@ theorem tail_eq_one_of_le_worst {p : α → ℝ} (hp : IsDist p) {W : Fin m → 
   exact ht.trans (sum_le_sum fun j _ => inf'_le (W j) (mem_univ (w j)))
 
 open scoped Classical in
-/-- Probability of the crossing at column `j`, aggregated by the attainable score of the
-preceding prefix and by the next letter. -/
+/-- Background-weighted mass of first crossings at column `j`, grouped by the preceding prefix
+score and next letter. When `IsDist p`, this is the probability of first crossing at `j`. -/
 noncomputable def crossingMass (p : α → ℝ) (W : Fin m → α → ℝ) (t : ℝ) (j : Fin m) : ℝ :=
   ∑ b, ∑ s ∈ attainable (takeCols W j.castSucc) with Crosses W t j s b,
     scoreMass p (takeCols W j.castSucc) s * p b
