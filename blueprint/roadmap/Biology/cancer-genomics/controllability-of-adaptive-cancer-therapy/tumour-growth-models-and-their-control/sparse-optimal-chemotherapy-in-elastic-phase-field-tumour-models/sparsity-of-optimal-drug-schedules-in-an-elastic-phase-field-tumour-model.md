@@ -18,7 +18,18 @@ $$J = \frac{\alpha_\Omega}{2}\|\varphi(T) - \varphi_\Omega\|^2_{L^2(\Omega)} + \
 
 over box-constrained controls: the boundary supply ranges over $\{w_1 \in L^\infty(\Sigma) : \underline w_1 \le w_1 \le \overline w_1 \text{ a.e. on } \Sigma\}$, $\Sigma = \partial\Omega \times (0,T)$, with fixed $\underline w_1, \overline w_1 \in L^\infty(\Sigma)$, $\underline w_1 \le \overline w_1$ a.e. on $\Sigma$ (the source's (2.2)), and the drug controls are non-negative, $w_i \in L^\infty(0,T)$ with $0 \le w_i(t) \le \overline w$ for a.e. $t \in (0,T)$, $i = 2,3$, for a fixed constant $\overline w > 0$ (the source's (5.1)). For $\overline w = 0$ the only admissible drug schedule is $w_i \equiv 0$, so the "$\Rightarrow$" half of each sparsity equivalence below can fail.
 
-**Theorem.** Under the standing assumptions an optimal control exists, the control-to-state map is Fréchet differentiable, and first-order conditions hold with adjoint variables $(p,q,r,\mathbf s)$. For an optimal $\mathbf w^* = (w_1^*, w_2^*, w_3^*)$ with state $\varphi$:
+**Hypotheses** (the source's (A1)–(A8), assumed by its Theorems 2, 3, 5 and 7):
+
+- (A1) the traction $\mathbf g \in L^2(\Gamma_N)^d$ is given; $\beta, B, \kappa, \chi, \lambda_a, \lambda_p, \lambda_c, \sigma_c$ are non-negative constants, with $B$ or $\kappa$ non-zero if $\beta = 0$; $\bar{\mathcal E}$ and $\mathcal E^*$ are constant symmetric second-order tensors, and $\mathcal C$ is a constant symmetric fourth-order tensor with $\mathcal E : \mathcal C\mathcal E \ge c_0|\mathcal E|^2$ for all symmetric $\mathcal E$ and some $c_0 > 0$;
+- (A2) $\Psi = \Psi_1 + \Psi_2 \ge 0$ with $\Psi_i \in C^3(\mathbb R)$, $\Psi_1$ convex and non-negative, and for all $r, z$: $|\Psi_2''(r)| \le C$, $|\Psi_1'''(r)| \le C(1+|r|)$, $|\Psi'(r) - \Psi'(z)| \le C(1+|r|^2+|z|^2)|r-z|$, $|\Psi''(r) - \Psi''(z)| \le C(1+|r|+|z|)|r-z|$;
+- (A3) $f, h, k \in W^{1,\infty}(\mathbb R)$ and $g \in W^{1,\infty}(\mathbb R^{d\times d})$, with $h \ge 0$;
+- (A4) the drug controls $w_2, w_3$ lie in $L^\infty(0,T)$ (true for the admissible sets above);
+- (A5) $\varphi_0 \in H^1(\Omega)$ and $\sigma_0 \in L^2(\Omega)$ with $0 \le \sigma_0 \le M$ a.e. in $\Omega$, where $M = \max(\sigma_c, \|w_1\|_{L^\infty(\Sigma)})$, and the $w_1$ box satisfies $\max(\|\underline w_1\|_{L^\infty(\Sigma)}, \|\overline w_1\|_{L^\infty(\Sigma)}) \le M$ (the source's (2.2));
+- (A6) $f, h, k \in C^2(\mathbb R) \cap W^{2,\infty}(\mathbb R)$, $g \in C^2(\mathbb R^{d\times d}) \cap W^{2,\infty}(\mathbb R^{d\times d})$, and $n : \Omega \times \mathbb R \to \mathbb R$ is a Carathéodory function with $n(x,\cdot) \in C^1(\mathbb R) \cap W^{1,\infty}(\mathbb R)$ non-negative for a.e. $x$;
+- (A7) the weights $\alpha_Q, \alpha_\Omega, \alpha_{\mathcal E}, \gamma_1, \dots, \gamma_5$ are non-negative and not all zero, with $\gamma_2 > 0$ if $\gamma_4 > 0$ and $\gamma_3 > 0$ if $\gamma_5 > 0$;
+- (A8) the targets satisfy $\varphi_Q \in L^2(Q)$ and $\varphi_\Omega \in L^2(\Omega)$.
+
+**Theorem.** Under these hypotheses an optimal control exists, the control-to-state map is Fréchet differentiable, and first-order conditions hold with adjoint variables $(p,q,r,\mathbf s)$. For an optimal $\mathbf w^* = (w_1^*, w_2^*, w_3^*)$ with state $\varphi$:
 
 - if $\gamma_2, \gamma_4 > 0$, then for a.e. $t$,
 

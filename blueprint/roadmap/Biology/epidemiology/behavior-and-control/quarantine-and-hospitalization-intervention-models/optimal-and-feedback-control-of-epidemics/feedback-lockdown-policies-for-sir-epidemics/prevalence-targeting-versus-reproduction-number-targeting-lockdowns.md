@@ -22,7 +22,9 @@ $$C^*=\min_{0\le i^*\le i_{\max}}U(i^*),\qquad i_{\max}=i_0+s_0-\frac\gamma\beta
 
 where $U(i^*)$ is an explicit sum of a lower bound on pre-herd-immunity cost (using $\epsilon=\sqrt{27/32}$), the uncontrolled post-herd-immunity cost from the lemma and the linear death term $\frac{\kappa\gamma_0}{\gamma}(r(\infty)-r_0)$. Consequently the optimality gaps of the two policies at their best targets are certified:
 
-$$C_A(\rho^*)-C_{\rm opt}\le\min_\rho C_A(\rho)-C^*,\qquad C_B(\iota^*)-C_{\rm opt}\le\min_\iota C_B(\iota)-C^* .$$
+$$C_A(\rho^*)-C_{\rm opt}\le\min_\rho C_A(\rho)-C^*,\qquad C_B(\iota^*)-C_{\rm opt}\le\min_\iota C_B(\iota)-C^* ,$$
+
+where $C_{\rm opt}$ is the least cost among controls with no lockdown after herd immunity, and $\rho^*=\arg\min_\rho C_A(\rho)$, $\iota^*=\arg\min_\iota C_B(\iota)$ are the minimising targets.
 
 The optimal lockdown is increasing in the force of infection $\beta si$, not in $R(t)$, so it vanishes when $i\to0$ even if $R\gg1$. Numerically the optimal policy undergoes a phase transition from suppression (short horizon or high $\kappa$) to mitigation (long horizon), and in the mitigation regime Policy B is close to the lower bound and beats Policy A: holding $R<1$ indefinitely, as spectral control prescribes, is suboptimal over long horizons.
 

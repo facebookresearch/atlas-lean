@@ -42,7 +42,7 @@ $$
 E_\alpha = \frac{(\beta - \gamma)\,P_\alpha}{\alpha(\beta - \gamma) + M(\alpha)\gamma}.
 $$
 
-With $R = \beta/\gamma$: if $R > 1$, then $E_\alpha > 0$ and
+With $R = \beta/\gamma$: if $R > 1$, then $E_\alpha > 0$ and, for $I_0 > 0$,
 
 $$
 I(t) \to E_\alpha, \qquad S(t) \to \frac{\gamma}{\beta - \gamma}E_\alpha = \frac{\gamma P_\alpha}{\alpha(\beta-\gamma) + M(\alpha)\gamma};
@@ -50,7 +50,7 @@ $$
 
 if $R \le 1$, then $I(t) \to 0$ and $S(t) \to P_\alpha / M(\alpha)$.
 
-For $R \le 1$ the source's Proposition 1 prints "$S(t) \to P_\alpha(S_0, I_0)$"; this page states $P_\alpha/M(\alpha)$ because at $I = 0$ the conservation law reads $M(\alpha)S = P_\alpha$ (the two agree only when $M(\alpha) = 1$).
+For $I_0 = 0$ the solution has $I \equiv 0$, so $I_0 > 0$ is needed in the case $R > 1$: the source's Proposition 1 assumes only "$S_0, I_0 \ge 0$" and states "$I(t) \to E_\alpha(S_0, I_0)$" for $R > 1$ without excluding $I_0 = 0$, and this page adds $I_0 > 0$. For $R \le 1$ the source's Proposition 1 prints "$S(t) \to P_\alpha(S_0, I_0)$"; this page states $P_\alpha/M(\alpha)$ because at $I = 0$ the conservation law reads $M(\alpha)S = P_\alpha$ (the two agree only when $M(\alpha) = 1$).
 
 **Proposition (monotonicity of the total population).** Let $S_0, I_0 > 0$. If $R > 1$ and $0 < I_0 < E_\alpha$, then $N(t)$ increases strictly to $N_\alpha = \frac{\beta}{\beta - \gamma}E_\alpha$. If $R > 1$ and $I_0 > E_\alpha$, or if $R \le 1$, then $N(t)$ decreases strictly to its limit. In particular the long-run total population determines the fractional order: for $M \equiv 1$, $N_0 = S_0 + I_0$ and $N(t) \to N_\infty$ with $R > 1$,
 
@@ -62,7 +62,7 @@ obtained by solving $\beta P_\alpha/(\alpha(\beta - \gamma) + \gamma) = N_\infty
 
 ## Expansion
 
-The kernel is exponential, so $\frac{d}{dt}{}^{\mathrm{CF}}D_t^{\alpha}u = \frac{M(\alpha)}{1-\alpha}u' - \frac{\alpha}{1-\alpha}{}^{\mathrm{CF}}D_t^{\alpha}u$. Differentiating the $S$ equation therefore gives an ordinary differential system with the first integral above. Solving it for $S$ (the discriminant of the quadratic is negative, so $g_\alpha$ is defined on all of $\mathbb{R}$) reduces the problem to a scalar autonomous equation, whose positive equilibrium is found by solving $\beta g_\alpha(I) = \gamma(g_\alpha(I) + I)$ together with the conservation law. The function $(I - x_R)^2$, with $x_R$ the relevant equilibrium, is a Lyapunov function on $[0, \infty)$. Since $N' = I'(1 + g_\alpha'(I))$ and convexity of $g_\alpha$ controls the sign of $1 + g_\alpha'$ along the trajectory, $N$ moves in the same direction as $I$. Both the arXiv and the published versions print the first term of the denominator in the formula for $\alpha$ as $\beta I_0S_0$; solving the limit equation gives $\beta^2 I_0S_0$, which is what the page states (with the single $\beta$, computing $N_\infty$ from $N_\alpha$ and inserting it does not return $\alpha$).
+The kernel is exponential, so $\frac{d}{dt}{}^{\mathrm{CF}}D_t^{\alpha}u = \frac{M(\alpha)}{1-\alpha}u' - \frac{\alpha}{1-\alpha}{}^{\mathrm{CF}}D_t^{\alpha}u$. Differentiating the $S$ equation therefore gives an ordinary differential system with the first integral above. Solving it for $S$ (the discriminant of the quadratic is negative, so $g_\alpha$ is defined on all of $\mathbb{R}$) reduces the problem to a scalar autonomous equation, whose positive equilibrium is found by solving $\beta g_\alpha(I) = \gamma(g_\alpha(I) + I)$ together with the conservation law. The function $(I - x_R)^2$, with $x_R$ the relevant equilibrium, is a Lyapunov function on $[0, \infty)$ when $R \le 1$ and on $(0, \infty)$ when $R > 1$ (where $0$ is a second equilibrium). Since $N' = I'(1 + g_\alpha'(I))$ and convexity of $g_\alpha$ controls the sign of $1 + g_\alpha'$ along the trajectory, $N$ moves in the same direction as $I$. Both the arXiv and the published versions print the first term of the denominator in the formula for $\alpha$ as $\beta I_0S_0$; solving the limit equation gives $\beta^2 I_0S_0$, which is what the page states (with the single $\beta$, computing $N_\infty$ from $N_\alpha$ and inserting it does not return $\alpha$).
 
 ## Sources
 

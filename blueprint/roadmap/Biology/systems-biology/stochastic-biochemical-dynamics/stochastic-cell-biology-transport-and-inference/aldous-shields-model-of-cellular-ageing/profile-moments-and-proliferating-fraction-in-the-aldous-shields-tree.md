@@ -8,7 +8,9 @@ with $a_0 = b_0 = 1$ and $a_k = b_k = 0$ for $k < 0$.
 
 **Theorem (profile moments).** For $t > 0$ and $i > -n$,
 
-$$\mathbb E\big[X_{n+i}(tc^n)\big] = 2^{n+i}\sum_{k=0}^n a_k b_{n-k}\, e^{-c^{-i+k}t} \;\approx\; b_\infty\, 2^{n+i}\sum_{k=0}^\infty a_k\, e^{-c^{-i+k}t} \quad (n \to \infty).$$
+$$\mathbb E\big[X_{n+i}(tc^n)\big] = 2^{n+i}\sum_{k=0}^{n+i} a_k b_{n+i-k}\, e^{-c^{-i+k}t} \;\approx\; b_\infty\, 2^{n+i}\sum_{k=0}^\infty a_k\, e^{-c^{-i+k}t} \quad (n \to \infty).$$
+
+This corrects the exact clause of the source's (2.4), which prints $\mathbb E[X_{n+i}(tc^n)] = 2^{n+i}\sum_{k=0}^n a_kb_{n-k}e^{-c^{-i+k}t}$; that form is false for $i \ne 0$. For example, for $c = 2$, $n = 1$, $i = 1$, $t = 1$, solving $\frac{d}{dt}\mathbb E X_i = 2c^{-(i-1)}\mathbb E X_{i-1} - c^{-i}\mathbb E X_i$ gives $\mathbb E X_2(2) = 4\big(\frac83e^{-1/2} - 4e^{-1} + \frac43e^{-2}\big) \approx 1.305$, while the printed formula gives $4(2e^{-1/2} - 2e^{-1}) \approx 1.909$. The source's own solution of its (4.2) in Section 4.2 gives $2^{n+i}\sum_{k=0}^{n+i}a_kb_{n+i-k}e^{-c^{-i+k}t}$, the form stated here, which returns $1.305$. The asymptotic clause is the source's.
 
 For $i, i' \in \mathbb Z$, $i \le i'$, the covariances satisfy, as $n \to \infty$ (the source's (2.5)-(2.6), where $x_n \approx y_n$ means $x_n/y_n \to 1$),
 
@@ -20,7 +22,9 @@ So they grow like $(2/c)^{2n}$ when $c < \sqrt2$, like $n\,2^n$ when $c = \sqrt2
 
 **Theorem (frequency of replicating cells).** For every $t > 0$, in probability,
 
-$$\lim_{h\to\infty} L(tc^h) = \frac{\sum_{i\ge0}\sum_{k\ge0} 2^{-i}a_k\, e^{-c^{i+k}t/r}}{\sum_{i\ge0}\sum_{k\ge0} a_k\big(2^{-i}e^{-c^{i+k}t/r} + 2\,e^{-c^{-i-1+k}t/r}\big)}.$$
+$$\lim_{h\to\infty} L(tc^h) = \frac{\sum_{i\ge0}\sum_{k\ge0} 2^{-i}a_k\, e^{-c^{i+k}rt}}{\sum_{i\ge0}\sum_{k\ge0} a_k\big(2^{-i}e^{-c^{i+k}rt} + 2\,e^{-c^{-i-1+k}rt}\big)}.$$
+
+This corrects the source's (3.2), which prints the exponents as $-c^{i+k}t/r$ and $-c^{-i-1+k}t/r$. With splitting at rate $rc^{-|u|}$ the process is the $r = 1$ process run at time $rt$ (the source's Definition 3.1: "time rescaled by a factor of $r$"), so the limit of $L(tc^h)$ is the $r = 1$ formula evaluated at $rt$; since the $r = 1$ limit is not constant in $t$, the printed $t/r$ differs from it for $r \ne 1$.
 
 ## Expansion
 

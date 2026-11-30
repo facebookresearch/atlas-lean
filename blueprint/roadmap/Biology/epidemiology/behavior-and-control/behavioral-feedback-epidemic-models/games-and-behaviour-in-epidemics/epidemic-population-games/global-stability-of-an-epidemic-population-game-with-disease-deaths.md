@@ -9,7 +9,7 @@ $$
 driven by a bounded Lipschitz revision protocol $\mathcal T$ and payoff vector $p$. Two assumptions on the protocol are used:
 
 - *Nash stationarity*: $\dot x = 0$ iff $x$ is a best response to $p$.
-- *$\delta$-passivity with homogeneity*: there are a storage function $\mathcal S(x,p)\ge 0$ and a dissipation $\mathcal P(x,p)\ge 0$, both vanishing exactly at rest points, with $\partial_x\mathcal S\,\dot x + \partial_p\mathcal S\,u\le -\mathcal P + u^{T}\dot x$ for all $u$, and $\mathcal P(x,\alpha p)\ge\mathcal P(x,p)$ for $\alpha\ge 1$.
+- *$\delta$-passivity with homogeneity*: there are a differentiable storage function $\mathcal S(x,p)\ge 0$ and a Lipschitz continuous dissipation $\mathcal P(x,p)\ge 0$ (the source's Assumption 2), both vanishing exactly at rest points, with $\partial_x\mathcal S\,\dot x + \partial_p\mathcal S\,u\le -\mathcal P + u^{T}\dot x$ for all $u$, and $\mathcal P(x,\alpha p)\ge\mathcal P(x,p)$ for $\alpha\ge 1$.
 
 Every impartial pairwise comparison protocol with nondecreasing switching rates, such as Smith's protocol, satisfies both.
 

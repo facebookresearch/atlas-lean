@@ -4,7 +4,7 @@ Let $\beta, \gamma, \eta > 0$ (infection, recovery and immunity-loss rates) and 
 
 $$S' = -\beta S I - u S + \eta(1 - S - I), \qquad I' = \beta S I - \gamma I,$$
 
-on $\mathcal{M} = \{(s,i) \in (0,1)^2 : s + i < 1\}$, which is invariant. A social planner minimizes $\int_0^\infty e^{-rt} C(S(t), I(t), u(t))\,dt$ with discount $r > 0$, where the running cost $C$ is continuous, bounded, strictly convex in $u$, Lipschitz and uniformly semiconcave in $(s,i)$. Let $V$ be the value function, $b(x,u) = (-\beta s i - u s + \eta(1-s-i),\ \beta s i - \gamma i)$, and
+on $\mathcal{M} = \{(s,i) \in (0,1)^2 : s + i < 1\}$, which is invariant. A social planner minimizes $\int_0^\infty e^{-rt} C(S(t), I(t), u(t))\,dt$ with discount $r > 0$, where the running cost $C : \mathcal{M} \times U \to [0,\infty)$ is continuous, bounded, strictly convex in $u$, Lipschitz and uniformly semiconcave in $(s,i)$. Let $V$ be the value function, $b(x,u) = (-\beta s i - u s + \eta(1-s-i),\ \beta s i - \gamma i)$, and
 
 $$U^\star(s,i,p_s) = \operatorname*{argmin}_{u \in U}\{C(s,i,u) - u\,s\,p_s\},$$
 
@@ -16,7 +16,7 @@ which is single-valued and continuous by strict convexity.
 
 $$r v(x) = \inf_{u \in U}\big\{\langle b(x,u), Dv(x)\rangle + C(x,u)\big\}, \qquad x \in \mathcal{M}.$$
 
-2. (Verification) Let $v : \mathcal{M} \to \mathbb{R}_+$ be semiconcave, bounded and non-negative. If $v$ is a viscosity subsolution then $v \le V$. If $v$ is a viscosity supersolution and an admissible control $u^\star$ with trajectory $(S^\star, I^\star)$ satisfies $u^\star(t) \in U^\star\big(S^\star(t), I^\star(t), \partial^*_s v(S^\star(t), I^\star(t))\big)$ for a.e. $t$, with $\partial^*_s v$ a reachable partial gradient, then $v(s,i) \ge J(s,i;u^\star)$ at the starting point $(s,i)$, where $J(s,i;u)$ is the discounted cost of $u$ from $(s,i)$. If $v$ is moreover a viscosity subsolution (so a viscosity solution), then $v(s,i) = V(s,i)$ and $u^\star$ is optimal.
+2. (Verification) Let $v : \mathcal{M} \to \mathbb{R}_+$ be semiconcave, bounded and non-negative. If $v$ is a viscosity subsolution then $v \le V$. If $v$ is a viscosity supersolution and an admissible control $u^\star$ with trajectory $(S^\star, I^\star)$ satisfies $u^\star(t) \in U^\star\big(S^\star(t), I^\star(t), \partial^*_s v(S^\star(t), I^\star(t))\big)$ for a.e. $t$, where $\partial^*_s v(x) = \{\partial^+_s v(x), \partial^-_s v(x)\}$ are the right and left partial derivatives of $v$ in $s$ (as set just before the source's Theorem 3.3), then $v(s,i) \ge J(s,i;u^\star)$ at the starting point $(s,i)$, where $J(s,i;u)$ is the discounted cost of $u$ from $(s,i)$. If $v$ is moreover a viscosity subsolution (so a viscosity solution), then $v(s,i) = V(s,i)$ and $u^\star$ is optimal.
 3. (Feedback and uniqueness) Let $v : \mathcal{M} \to \mathbb{R}_+$ be a bounded, non-negative, semiconcave viscosity solution of the HJB equation. If $(s,i,p_s) \mapsto U^\star(s,i,p_s)$ is locally Lipschitz and $\big(s\,\partial_s \widetilde U^\star\big)^+ \in L^\infty(\mathcal{M})$ for $\widetilde U^\star(s,i) = U^\star(s,i,\partial^+_s v(s,i))$, the closed-loop equation driven by $\widetilde U^\star$ has a regular Lagrangian flow that is optimal for a.e. initial condition, and $V$ is the unique bounded locally semiconcave viscosity solution of the HJB equation.
 
 ## Expansion

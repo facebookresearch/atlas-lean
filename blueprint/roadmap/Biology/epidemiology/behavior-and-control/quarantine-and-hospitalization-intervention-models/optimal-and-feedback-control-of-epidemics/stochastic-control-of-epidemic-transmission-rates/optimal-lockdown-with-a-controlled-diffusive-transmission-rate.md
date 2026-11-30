@@ -6,7 +6,9 @@ $$dS_t=-\beta_tS_tI_t\,dt,\qquad dI_t=(\beta_tS_t-\alpha)I_t\,dt,\qquad d\beta_t
 
 Here $\beta$ stays in an open interval $\mathcal I\subset(0,\infty)$, and $b$, $\sigma>0$ are bounded and smooth in $\beta$ with bounded derivatives of all orders. A typical choice is the mean-reverting diffusion $d\beta_t=\vartheta(\hat\beta(L-\xi_t)-\beta_t)dt+\sigma\beta_t(\gamma-\beta_t)dW_t$ on $(0,\gamma)$. A vaccine arrives at an independent exponential time with rate $\lambda_o$; the social cost rate $C(I,\xi)$ is convex, nondecreasing in both arguments, Lipschitz and semiconcave in $I$. With $\lambda=\lambda_o+\delta$ ($\delta$ the discount rate) the problem is
 
-$$V(x,y,z)=\inf_{\xi}\ \mathbb E\Bigl[\int_0^\infty e^{-\lambda t}C(I_t,\xi_t)\,dt\Bigr],\qquad (S_0,I_0,\beta_0)=(x,y,z)\in\mathcal O .$$
+$$V(x,y,z)=\inf_{\xi}\ \mathbb E\Bigl[\int_0^\infty e^{-\lambda t}C(I_t,\xi_t)\,dt\Bigr],\qquad (S_0,I_0,\beta_0)=(x,y,z)\in\mathcal O ,$$
+
+where $\mathcal O=\{(x,y,z) : x, y \in (0,1),\ x + y < 1,\ z \in \mathcal I\}$.
 
 **Theorem.**
 

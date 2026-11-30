@@ -15,7 +15,7 @@ and is assumed increasing in $\mu$. Assume also $c < b'(0;l)$ (the source's Assu
 
 $$\mathcal{R}(b;\mu) = \mathcal{A}(\Delta b) - \tfrac{1}{2}\mathcal{P}(b), \qquad \tilde{\mathcal{R}}(b;\mu) = \mathcal{A}(\Delta b) - \tfrac{1}{2}\big(\mathcal{P}(b) + \mathcal{A}(b)\big).$$
 
-For the aggregate-effort objective (optimistic or pessimistic government), if $\mathcal{R} > 0$ for all induced beliefs then **no disclosure** is optimal, and if $\mathcal{R} < 0$ for all beliefs then **full disclosure** is optimal; the same holds for the pessimistic safety objective with $\tilde{\mathcal{R}}$ in place of $\mathcal{R}$. If the sign of $\mathcal{R}$ changes once from negative to positive (positive to negative) as $\mu$ increases, exaggerating (downplaying) the infection level is optimal.
+Here $b = \mu\,b(\cdot;h) + (1-\mu)\,b(\cdot;l)$ and $\Delta b$ are the functions of effort entering these formulas, and all of them are evaluated at $e^\ast(\mu)$. For the aggregate-effort objective (optimistic or pessimistic government), if $\mathcal{R} > 0$ for all induced beliefs then **no disclosure** is optimal, and if $\mathcal{R} < 0$ for all beliefs then **full disclosure** is optimal; the same holds for the pessimistic safety objective with $\tilde{\mathcal{R}}$ in place of $\mathcal{R}$. If the sign of $\mathcal{R}$ changes once from negative to positive (positive to negative) as $\mu$ increases, exaggerating (downplaying) the infection level is optimal.
 
 ## Expansion
 

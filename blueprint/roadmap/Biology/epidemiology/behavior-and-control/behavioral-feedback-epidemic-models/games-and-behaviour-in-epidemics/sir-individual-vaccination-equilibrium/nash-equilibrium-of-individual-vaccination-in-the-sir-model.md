@@ -16,7 +16,7 @@ $$
 
 1. if $r_V \ge r_I$, or $r_V < r_I$ and $F(S_{0^-}, I_{0^-}) \le 0$: no vaccination, $dU = 0 = d\varphi_V$;
 2. if $I_{0^-} + (\gamma/\beta)\ln(1 - r_V/r_I) > 0$: total instantaneous vaccination, $dU = S_{0^-}\delta_0$, $d\varphi_V = \delta_0$;
-3. otherwise partial instantaneous vaccination, $dU = \alpha^*\delta_0$ and $d\varphi_V = (\alpha^*/S_{0^-})\delta_0$, where $\alpha^* \in (0, S_{0^-})$ is the unique solution of $F(S_{0^-} - \alpha, I_{0^-}) = 0$: vaccination stops exactly on the curve $F = 0$.
+3. otherwise partial instantaneous vaccination, $dU = \alpha^*\delta_0$ and $d\varphi_V = (\alpha^*/S_{0^-})\delta_0$, where $\alpha^* \in (0, S_{0^-}]$ is the unique solution of $F(S_{0^-} - \alpha, I_{0^-}) = 0$: vaccination stops exactly on the curve $F = 0$. Since $F(S_{0^-} - \alpha, I_{0^-}) = F(S_{0^-}, I_{0^-}) - (r_V/r_I)\alpha$, explicitly $\alpha^* = (r_I/r_V)F(S_{0^-}, I_{0^-})$, and $\alpha^* = S_{0^-}$ exactly when $I_{0^-} + (\gamma/\beta)\ln(1 - r_V/r_I) = 0$; this boundary case is not covered by the strict inequality of case 2, so the interval is closed at $S_{0^-}$.
 
 **Theorem (equilibrium, bounded rate $u_{\max} < \infty$).** If $r_V \ge r_I$, or $r_V < r_I$ and $F(S_{0^-}, I_{0^-}) \le 0$, the unique equilibrium is $U = 0 = \varphi_V$. Otherwise, run the dynamics with $dU = u_{\max}\,dt$ from $(S_{0^-}, I_{0^-})$ and let $\theta^{u_{\max}}$ be the first time it reaches $\{F = 0\} \cup \{S = 0\}$; the unique equilibrium is
 

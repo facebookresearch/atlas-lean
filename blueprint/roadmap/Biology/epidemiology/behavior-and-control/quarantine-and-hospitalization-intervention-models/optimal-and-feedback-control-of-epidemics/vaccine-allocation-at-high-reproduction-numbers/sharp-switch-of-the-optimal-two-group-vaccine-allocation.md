@@ -23,7 +23,7 @@ Then:
 1. if $R_0<R_0^*$, the optimal allocation is $(v_1,v_2)=(0,v)$: all doses to the more susceptible group;
 2. if $R_0>R_0^*$, the optimal allocation is $(v_1,v_2)=(v,0)$: all doses to the less susceptible group.
 
-In particular a split allocation is never optimal, and the optimal allocation changes discontinuously at $R_0^*$.
+In particular, for $R_0 \ne R_0^*$ (above the herd-immunity threshold) a split allocation is never optimal, while at $R_0 = R_0^*$ all allocations $(v_1, v_2)$ with $v_1 + v_2 = v$ give the same final size (there $\alpha^{\sigma\varepsilon} - \alpha^\sigma = \alpha^\varepsilon - \alpha$; the source's Lemma 6(ii)); the optimal allocation changes discontinuously at $R_0^*$.
 
 ## Depends on
 

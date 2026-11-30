@@ -1,16 +1,32 @@
 # Disease-free stationary equilibria of the SAIR activation–migration game
 
-**Game.** Agents have infection states $s \in \{\mathtt S, \mathtt A, \mathtt I, \mathtt R, \mathtt U\}$ (susceptible, asymptomatic infected, symptomatic infected, knowingly recovered, unknowingly recovered; $\mathtt R$ and $\mathtt U$ are immune) and zones $z \in \{1,\dots,Z\}$. Each day an agent in $(s,z)$ chooses an activation degree $a \in \{0,1,\dots,a_{\max}\}$ (number of contacts) and a destination zone $\tilde z$. A policy $\pi[a,\tilde z \mid s,z]$ (common to all agents, identical for $\mathtt S, \mathtt A, \mathtt U$ who have never shown symptoms) and the state distribution $d$ form the social state $(\pi,d)$, which induces a Markov transition matrix $P(\pi,d)$ through infection by random contacts among activated agents. Immediate rewards are
+**Game.** Agents have infection states $s \in \{\mathtt S, \mathtt A, \mathtt I, \mathtt R, \mathtt U\}$ (susceptible, asymptomatic infected, symptomatic infected, knowingly recovered, unknowingly recovered; $\mathtt R$ and $\mathtt U$ are immune) and zones $z \in \{1,\dots,Z\}$. Each day an agent in $(s,z)$ chooses an activation degree $a \in \{0,1,\dots,a_{\max}\}$ (number of contacts) and a destination zone $\tilde z$. A policy $\pi[a,\tilde z \mid s,z]$ (common to all agents, identical for $\mathtt S, \mathtt A, \mathtt U$ who have never shown symptoms) and the state distribution $d$ form the social state $(\pi,d)$.
+
+**Transitions (the source's Sec. II.C).** The social state induces the Markov transition matrix
+
+$$P[s^+,z^+ \mid s,z](\pi,d) = \sum_{a,\tilde z}\pi[a,\tilde z \mid s,z]\,p[s^+,z^+ \mid s,z,a,\tilde z](\pi,d), \qquad p[s^+,z^+ \mid s,z,a,\tilde z](\pi,d) = \mathbb P[s^+ \mid s,z,a](\pi,d)\,\mathbf 1_{\{z^+ = \tilde z\}}.$$
+
+With the masses of activity $e_z(\pi,d) = \sum_s d[s,z]\sum_{a,\tilde z}a\,\pi[a,\tilde z \mid s,z]$, $e^{\mathtt A}_z(\pi,d) = d[\mathtt A,z]\sum_{a,\tilde z}a\,\pi[a,\tilde z \mid \mathtt A,z]$, $e^{\mathtt I}_z(\pi,d) = d[\mathtt I,z]\sum_{a,\tilde z}a\,\pi[a,\tilde z \mid \mathtt I,z]$, a constant $\epsilon > 0$ of fictitious activity, $\gamma^{\mathtt A}_z = e^{\mathtt A}_z/(e_z + \epsilon)$ and $\gamma^{\mathtt I}_z = e^{\mathtt I}_z/(e_z + \epsilon)$, a susceptible agent with activation degree $a$ stays susceptible with probability $\mathbb P[\mathtt S \mid \mathtt S,z,a] = (1 - \beta_{\mathtt A}\gamma^{\mathtt A}_z - \beta_{\mathtt I}\gamma^{\mathtt I}_z)^a$ and otherwise becomes $\mathtt A$, where $\beta_{\mathtt A}, \beta_{\mathtt I} \in [0,1]$ are the per-contact infection probabilities from asymptomatic and symptomatic contacts. The other transitions do not depend on $(z,a,\pi,d)$: $\mathbb P[\mathtt I \mid \mathtt A] = \delta^{\mathtt I}_{\mathtt A} \in (0,1]$, $\mathbb P[\mathtt U \mid \mathtt A] = \delta^{\mathtt U}_{\mathtt A} \in [0,1]$, $\mathbb P[\mathtt A \mid \mathtt A] = 1 - \delta^{\mathtt I}_{\mathtt A} - \delta^{\mathtt U}_{\mathtt A}$, $\mathbb P[\mathtt R \mid \mathtt I] = \delta^{\mathtt R}_{\mathtt I} \in (0,1]$, $\mathbb P[\mathtt I \mid \mathtt I] = 1 - \delta^{\mathtt R}_{\mathtt I}$, $\mathbb P[\mathtt R \mid \mathtt U] = \delta^{\mathtt R}_{\mathtt U} \in [0,1]$, $\mathbb P[\mathtt U \mid \mathtt U] = 1 - \delta^{\mathtt R}_{\mathtt U}$ and $\mathbb P[\mathtt R \mid \mathtt R] = 1$.
+
+**Rewards and equilibrium.** Immediate rewards are
 
 $$r[s,z,a,\tilde z] = r_{\rm act}[s,z,a] - c_{\rm mig}\mathbf 1_{\{\tilde z \ne z\}} - c_{\rm dis}\mathbf 1_{\{s = \mathtt I\}}, \qquad r_{\rm act}[s,z,a] = o[a] - c[s,z,a],$$
 
-with social benefit $o$ non-decreasing, $o[0] = 0$, and lockdown costs $c$ non-decreasing in $a$ and ordered $c[\mathtt I,\cdot] \ge c[\mathtt S,\cdot] = c[\mathtt A,\cdot] = c[\mathtt U,\cdot] \ge c[\mathtt R,\cdot]$. Agents maximize expected discounted reward with discount factor $\alpha \in (0,1)$, giving state-action values $Qs,z,a,\tilde z$ and best responses $B_{s,z}(\pi,d)$. A **stationary equilibrium** is $(\pi^*,d^*)$ with $\pi^*[\cdot \mid s,z] \in B_{s,z}(\pi^*,d^*)$ for all $(s,z)$ and $d^* = d^*P(\pi^*,d^*)$. A stationary equilibrium always exists.
+with social benefit $o$ non-decreasing, $o[0] = 0$, and lockdown costs $c$ non-decreasing in $a$ and ordered $c[\mathtt I,\cdot] \ge c[\mathtt S,\cdot] = c[\mathtt A,\cdot] = c[\mathtt U,\cdot] \ge c[\mathtt R,\cdot]$. Agents evaluate actions with discount factor $\alpha \in (0,1)$: with $R[s,z](\pi) = \sum_{a,\tilde z}\pi[a,\tilde z \mid s,z]\,r[s,z,a,\tilde z]$ and the value $V(\pi,d) = (I - \alpha P(\pi,d))^{-1}R(\pi)$ (the source's (6)), the single-stage deviation reward is (the source's (7))
+
+$$Q[s,z,a,\tilde z](\pi,d) = r[s,z,a,\tilde z] + \alpha\sum_{s^+,z^+}p[s^+,z^+ \mid s,z,a,\tilde z](\pi,d)\,V[s^+,z^+](\pi,d),$$
+
+and the best response is the set (the source's (8))
+
+$$B_{s,z}(\pi,d) = \Big\{\sigma \in \Delta(\mathcal A \times \mathcal Z) : \sum_{a,\tilde z}\big(\sigma[a,\tilde z] - \sigma'[a,\tilde z]\big)\,Q[s,z,a,\tilde z](\pi,d) \ge 0\ \ \forall\,\sigma' \in \Delta(\mathcal A \times \mathcal Z)\Big\},$$
+
+with $\mathcal A = \{0,\dots,a_{\max}\}$ and $\mathcal Z = \{1,\dots,Z\}$. A **stationary equilibrium** is $(\pi^*,d^*)$ with $\pi^*[\cdot \mid s,z] \in B_{s,z}(\pi^*,d^*)$ for all $(s,z)$ and $d^* = d^*P(\pi^*,d^*)$. A stationary equilibrium always exists.
 
 **Proposition.** Let $r^*_{\rm act}[s,z] = \max_a r_{\rm act}[s,z,a]$ with maximizers $\mathcal A^*_{s,z}$, $\bar r_{\rm act}[s] = \max_z r^*_{\rm act}[s,z]$, $\bar{\mathcal Z}_s = \arg\max_z r^*_{\rm act}[s,z]$, and
 
 $$\mathcal Z^0_s = \Big\{z : \bar r_{\rm act}[s] - r^*_{\rm act}[s,z] > \frac{1-\alpha}{\alpha}\,c_{\rm mig}\Big\}.$$
 
-Assume the transition rate from unknowingly to knowingly recovered is positive and $\alpha, c_{\rm mig} > 0$. Then every social state $(\pi^*,d^*)$ such that
+Assume the transition probability $\delta^{\mathtt R}_{\mathtt U}$ from unknowingly to knowingly recovered is positive and $\alpha, c_{\rm mig} > 0$. Then every social state $(\pi^*,d^*)$ such that
 
 - $d^*[\mathtt A,z] = d^*[\mathtt I,z] = d^*[\mathtt U,z] = 0$ for all $z$ (no infection, all unaware recoveries resolved),
 - $d^*[s,z] = 0$ for $z \in \mathcal Z^0_s$,

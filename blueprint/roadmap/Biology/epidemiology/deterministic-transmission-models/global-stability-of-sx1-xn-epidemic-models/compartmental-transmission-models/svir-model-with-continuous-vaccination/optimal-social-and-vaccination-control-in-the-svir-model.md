@@ -13,20 +13,22 @@ $$
 with cost
 
 $$
-J(u_0, u_1) = \int_0^T \big[ c(u_0(t)) + c_1 I(t) + c_2 u_1(t)^2 S(t) \big]\, dt .
+J(u_0, u_1) = \int_0^T \big[ c(u_0(t)) + c_1 I(t) + c_2 u_1(t)^2 S(t) \big]\, dt ,
 $$
+
+where the infection and vaccination cost weights satisfy $c_1, c_2 > 0$ and the rates $\gamma, \gamma_1, \mu$ are positive, as in the source.
 
 **Theorem.**
 
 1. (Existence) If $\beta(\cdot)$ is linear and decreasing and $c$ is strictly convex, $C^2$, with $c' > 0$ and $c(0) = 0$, an optimal control exists.
 2. (Optimality system) An optimal $(S^*, V^*, I^*, u^*)$ admits adjoint functions $\lambda_1, \lambda_2, \lambda_3$ with $\lambda_i(T) = 0$, solving the Pontryagin adjoint equations, and $u^*(t)$ minimizes the Hamiltonian pointwise.
-3. (Quadratic restriction cost) For $\beta(u_0) = \beta_0(1 - u_0)$ and $c(u_0) = b u_0^2$,
+3. (Quadratic restriction cost) For $\beta(u_0) = \beta_0(1 - u_0)$ with $\beta_0 > 0$ and $c(u_0) = b u_0^2$ with $b > 0$,
 
 $$
 u_0^* = \min\Big\{ \max\Big[0, \frac{\beta_0 I^* \big( S^*(\lambda_3 - \lambda_1) + \varepsilon V^*(\lambda_3 - \lambda_2) \big)}{2b} \Big], \bar u_0 \Big\}, \qquad u_1^* = \min\Big\{ \max\Big[0, \frac{\lambda_1 - \lambda_2}{2c_2} \Big], \bar u_1 \Big\}.
 $$
 
-Hence $u_0^* \to 0$ as $b \to \infty$, $u_0^* \to \bar u_0$ as $b \to 0$, $u_1^* \to 0$ as $c_2 \to \infty$, and $u_1^* \to \bar u_1$ as $c_2 \to 0$.
+Hence $u_0^* \to 0$ as $b \to \infty$ and $u_1^* \to 0$ as $c_2 \to \infty$. At times where the numerator $\beta_0 I^*\big(S^*(\lambda_3 - \lambda_1) + \varepsilon V^*(\lambda_3 - \lambda_2)\big)$ is positive, $u_0^* \to \bar u_0$ as $b \to 0$, and at times where $\lambda_1 - \lambda_2 > 0$, $u_1^* \to \bar u_1$ as $c_2 \to 0$. (The source's Corollary 7 states $\lim_{b\to0}u_0^*(t) = \bar u_0$ and $\lim_{c_2\to0}u_1^*(t) = \bar u_1$ without this restriction; at $t = T$ the transversality conditions $\lambda_i(T) = 0$ make both numerators vanish, so $u_0^*(T) = u_1^*(T) = 0$ for every $b$ and $c_2$, and the unrestricted limits fail.)
 4. (Exponential restriction cost) For $c(u_0) = e^{k u_0} - 1$ and $\lambda_3 > \max\{\lambda_1, \lambda_2\}$, $u_0^* = \min\{\max[0, \tfrac1k \ln(\beta_0 I^* K/k)], \bar u_0\}$ with $K = S^*(\lambda_3 - \lambda_1) + \varepsilon V^*(\lambda_3 - \lambda_2)$, and $u_1^*$ is as above.
 
 ## Depends on

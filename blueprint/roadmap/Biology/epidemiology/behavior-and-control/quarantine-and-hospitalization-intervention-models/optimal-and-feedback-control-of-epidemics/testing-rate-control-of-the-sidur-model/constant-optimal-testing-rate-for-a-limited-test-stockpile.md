@@ -24,7 +24,7 @@ $$
 R_1 = \frac{x_S^0\beta}{\frac{C}{1-\theta} + \gamma N}, \qquad R_2 = \frac{x_S^0\beta}{\gamma N}, \qquad R_2 > R_1 .
 $$
 
-**Proposition (COST policy).** Let $\xi_{p_1} = \tfrac{N}{\beta}\ln R_1$ and $\xi_{p_2} = \tfrac{N}{\beta}\ln R_2$, and assume $R_1>1$ and $\xi_{p_1}<\Xi$, so that both peaks exist ($R_1>1$ alone does not give this: a small stockpile makes $\Xi\to0$). The epidemic then has a peak during testing at $\xi_{p_1}$ and a second peak after the stockpile runs out at $\xi_{p_2}$, with $\Xi\le\xi_{p_2}$. Their heights are
+**Proposition (COST policy).** Let $\xi_{p_1} = \tfrac{N}{\beta}\ln R_1$ and $\xi_{p_2} = \tfrac{N}{\beta}\ln R_2$, and assume $R_1>1$ and $\xi_{p_1}<\Xi<\xi_{p_2}$, so that both peaks exist ($R_1>1$ alone does not give this: a small stockpile makes $\Xi\to0$, and for a small rate $C$ with a large stockpile $\Xi>\xi_{p_2}$, after which $dx_I/d\xi = x_S^0\frac{\beta}{N}e^{-\beta\xi/N} - \gamma < 0$ and there is no second peak). The epidemic then has a peak during testing at $\xi_{p_1}$ and a second peak after the stockpile runs out at $\xi_{p_2}$. Their heights are
 
 $$
 \begin{aligned}

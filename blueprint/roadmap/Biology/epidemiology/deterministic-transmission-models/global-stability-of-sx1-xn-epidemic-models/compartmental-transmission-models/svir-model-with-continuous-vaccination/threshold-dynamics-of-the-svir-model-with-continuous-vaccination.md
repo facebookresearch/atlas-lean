@@ -18,7 +18,7 @@ $$E_+=\Big(\frac{\mu}{\mu+\alpha+\beta I_+},\;\frac{\alpha\mu}{(\mu+\alpha+\beta
 
 if and only if $R_0^C>1$, where $I_+>0$ is the positive root of a quadratic whose coefficients depend on the parameters, and $E_+$ is locally asymptotically stable whenever it exists.
 
-**Theorem (global behavior).** If $R_0^C\le1$, $E_0$ is globally asymptotically stable; if $R_0^C>1$, $E_+$ is globally asymptotically stable.
+**Theorem (global behavior).** If $R_0^C\le1$, $E_0$ is globally asymptotically stable; if $R_0^C>1$, $E_+$ is globally asymptotically stable for initial data with $I(0)>0$ (from $I(0)=0$ the solution stays on the invariant face $I=0$ and tends to $E_0$).
 
 ## Depends on
 
