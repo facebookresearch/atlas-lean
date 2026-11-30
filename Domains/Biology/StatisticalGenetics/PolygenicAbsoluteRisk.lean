@@ -22,21 +22,22 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationTh
 
 For a fixed vector `Z` of covariates, the disease hazard at age `u` is
 `I(u) = I₀(u) exp (β ⬝ᵥ Z)`. The other-cause mortality hazard `m(u, Z)` may depend on age as well
-as the covariates, without being proportional to any baseline. Among people alive and
-disease-free at age `a`, the disease and death densities are their respective hazards times
-event-free survival `S(u) = exp (-∫ₐᵘ (I + m))`. For interval-integrable hazards these densities
-integrate to `1 - S(a + s)` in total. For nonnegative hazards on a forward horizon they give
-nonnegative probabilities, with the remaining mass event-free at `a + s`. Omitting competing
-mortality then gives an upper bound. At fixed competing hazard, increasing the disease relative
-risk increases cumulative incidence weakly, and strictly when the relative risk increases
-the integrated baseline hazard is positive. With a nonzero covariate vector and positive integrated
+as the covariates, without being proportional to any baseline. Multiplying each hazard by the
+factor `S(u) = exp (-∫ₐᵘ (I + m))` gives integrands that sum, upon integration, to `1 - S(a + s)`
+for interval-integrable hazards. On a forward horizon with nonnegative, interval-integrable
+hazards, these are the disease and death densities conditional on being alive and disease-free
+at age `a`, with the remaining mass event-free at `a + s`. Omitting competing mortality then gives
+an upper bound. At fixed competing hazard, increasing the disease relative risk increases
+cumulative incidence weakly, and strictly when the relative risk increases strictly and the
+integrated baseline hazard is positive. With a nonzero covariate vector and positive integrated
 baseline hazard, this bounded, strictly increasing response is not proportional to the relative
 risk.
 
 At each age `a`, the marginal disease incidence averages the covariate-specific hazard against the
-covariate law `F a` among people alive and disease-free at that age. A probability law with a finite
-mean relative risk has a strictly positive mean, so the known marginal incidence determines `I₀(a)`
-by division. No age-constancy approximation for `F` or estimation of effect sizes is needed.
+covariate law `F a` among people alive and disease-free at that age. The recovery formula treats
+the coefficients `β` as given. If `F a` is a probability measure and the relative risk is
+integrable, its mean is positive, so the marginal incidence determines `I₀(a)` by division.
+There is no assumption that `F` is constant in age.
 
 ## References
 
@@ -73,9 +74,10 @@ noncomputable def absoluteRisk (β Z : Fin K → ℝ) (I₀ : ℝ → ℝ)
 
 variable {a s : ℝ} {β Z : Fin K → ℝ} {I₀ : ℝ → ℝ} {m : ℝ → (Fin K → ℝ) → ℝ}
 
-/-- **Forward-horizon incidence as a set integral.** For `s ≥ 0` the absolute risk is the
-Lebesgue integral of the disease event density over `(a, a+s]`, with no further assumptions
-for this conversion from the oriented integral. -/
+/-- **Forward-horizon absolute risk as a set integral.** For `s ≥ 0`, the oriented integral in
+`absoluteRisk` equals the Lebesgue integral of the same integrand over `(a, a+s]`, with no further
+assumptions. The integrand represents the disease event density when the hazards are nonnegative
+and interval-integrable on the horizon. -/
 theorem absoluteRisk_eq_integral_Ioc (hs : 0 ≤ s) :
     absoluteRisk β Z I₀ m a s = ∫ u in Ioc a (a + s),
       (I₀ u * Real.exp (β ⬝ᵥ Z)) *
@@ -136,9 +138,9 @@ theorem absoluteRisk_add_death_add_survival
     integral_hazard_mul_survival (hI.add hm)
   rw [hsum, sub_add_cancel]
 
-/-- **Absolute risk is a probability.** On a forward horizon, if the baseline and competing
-hazards are interval-integrable and nonnegative there, disease risk belongs to `[0, 1)`. The upper
-bound is strict because finite integrated total hazard leaves strictly positive event-free mass. -/
+/-- **Range of absolute risk.** On a forward horizon with interval-integrable, nonnegative
+baseline and competing hazards, disease risk belongs to `[0, 1)`. The upper bound is strict
+because finite integrated total hazard leaves strictly positive event-free mass. -/
 theorem absoluteRisk_mem_Ico (hs : 0 ≤ s) (hI₀ : IntervalIntegrable I₀ volume a (a + s))
     (hm : IntervalIntegrable (fun u ↦ m u Z) volume a (a + s))
     (hI₀_nonneg : ∀ u ∈ Icc a (a + s), 0 ≤ I₀ u)
@@ -277,23 +279,11 @@ theorem absoluteRisk_not_proportional_relativeRisk (hZ : Z ≠ 0) (hs : 0 ≤ s)
   rw [hc γ, hg, Real.exp_log (by positivity), hmul] at h
   exact lt_irrefl 1 h
 
-/-- **Incidence in the age-specific at-risk population.** For an age `a` and a family `F` of
-covariate measures, the average of the proportional disease hazard under `F a` is `I₀ a` times
-the mean relative risk under `F a`. For incidence, `F a` is the probability law of risk factors
-among people alive and disease-free at `a`. The Bochner integral identity holds even without
-normalization or integrability, with the zero convention on nonintegrable inputs.
-
-Source: Chatterjee, Shi and García-Closas (2016), Box 1, equation for overall incidence. -/
-theorem atRisk_incidence_eq (β : Fin K → ℝ) (I₀ : ℝ → ℝ)
-    (F : ℝ → Measure (Fin K → ℝ)) (a : ℝ) :
-    (∫ z, I₀ a * Real.exp (β ⬝ᵥ z) ∂(F a)) = I₀ a * ∫ z, Real.exp (β ⬝ᵥ z) ∂(F a) :=
-  integral_const_mul _ _
-
-/-- **Baseline-hazard recovery.** If the age-`a` at-risk covariate law `F a` is a probability
-measure and the relative risk is integrable under `F a`, its mean is strictly positive. A registry
-incidence `Ibar` equals the mean of the covariate-specific disease hazard under `F a` if and only
-if the baseline `I₀ a` equals `Ibar` divided by that mean relative risk. No condition on `F` at
-other ages is required.
+/-- **Baseline-hazard recovery.** Given coefficients `β`, suppose the age-`a` at-risk covariate
+law `F a` is a probability measure and the relative risk is integrable under `F a`. Its mean is
+strictly positive. A registry incidence `Ibar` equals the mean of the covariate-specific disease
+hazard under `F a` if and only if the baseline `I₀ a` equals `Ibar` divided by that mean relative
+risk. No condition on `F` at other ages is required.
 
 Source: Chatterjee, Shi and García-Closas (2016), Box 1, equation for overall incidence. -/
 theorem baseline_hazard_eq_div_iff (β : Fin K → ℝ) (I₀ : ℝ → ℝ)
@@ -303,6 +293,6 @@ theorem baseline_hazard_eq_div_iff (β : Fin K → ℝ) (I₀ : ℝ → ℝ)
       (I₀ a = Ibar / (∫ z, Real.exp (β ⬝ᵥ z) ∂(F a)) ↔
         Ibar = ∫ z, I₀ a * Real.exp (β ⬝ᵥ z) ∂(F a)) := by
   have hpos := integral_exp_pos hRR
-  exact ⟨hpos, by rw [atRisk_incidence_eq, eq_div_iff hpos.ne', eq_comm]⟩
+  exact ⟨hpos, by rw [MeasureTheory.integral_const_mul, eq_div_iff hpos.ne', eq_comm]⟩
 
 end MathlibExt.Biology.StatisticalGenetics.PolygenicAbsoluteRisk
