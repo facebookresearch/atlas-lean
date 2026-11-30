@@ -59,6 +59,8 @@ namespace ZMod
 
 -- The CRT idempotent of `ZMod N` at `p`: with `q = p ^ N.factorization p`, `m = N / q` and the
 -- Bezout relation `q * x + m * y = 1`, it is `m * y`.
+-- For a prime `p ∣ N`, under `ZMod.equivPi N` (or `ZMod.chineseRemainder` for `N = q * m`) it is
+-- the element that is `1` in the `p`-primary factor and `0` in the others.
 def crtIdempotent (N p : ℕ) : ZMod N :=
   ((N / p ^ N.factorization p : ℕ) : ZMod N) *
     (Nat.gcdB (p ^ N.factorization p) (N / p ^ N.factorization p) : ZMod N)
