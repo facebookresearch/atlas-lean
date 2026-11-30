@@ -34,7 +34,6 @@ namespace CategoryTheory.Functor.RightDerived
 variable {C : Type u} [Category.{v} C] [Abelian C]
 variable {S : ShortComplex C} {hS : S.ShortExact}
 
-set_option backward.isDefEq.respectTransparency false in
 /-- In an abelian category `C`, let `H` be compatible injective
 horseshoe data for short exact `S : X₁ → X₂ → X₃`, with resolutions
 `I₁,I₂,I₃` and chosen row splittings. In each nonnegative degree `q`, the section of the integer
@@ -64,7 +63,6 @@ theorem HorseshoeData.extendedSplitting_section (H : HorseshoeData S hS) (q : �
   · rename_i h
     exact False.elim (h ⟨q, rfl⟩)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- In an abelian category `C`, let `H` be compatible injective
 horseshoe data for short exact `S : X₁ → X₂ → X₃`, with resolutions
 `I₁,I₂,I₃` and chosen row splittings. In each nonnegative degree `q`, the retraction of the integer
@@ -116,9 +114,6 @@ def HorseshoeData.originalConnectingRepresentative (H : HorseshoeData S hS)
     Z ⟶ H.res₁.cocomplex.X (q + 1) :=
   f ≫ (H.split q).s ≫ H.res₂.cocomplex.d q (q + 1) ≫ (H.split (q + 1)).r
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 /-- In an abelian category `C`, let `H` be compatible injective
 horseshoe data for short exact `S : X₁ → X₂ → X₃`, with resolutions
 `I₁,I₂,I₃` and chosen row splittings. For `f : Z → I₃^q`, the split-boundary representative in the
@@ -135,7 +130,9 @@ theorem HorseshoeData.extendedConnectingRepresentative_eq (H : HorseshoeData S h
   change ((f ≫ (H.res₃.cochainComplexXIso q q rfl).inv) ≫
       (H.extendedSplitting q).s) ≫ H.res₂.cochainComplex.d q (q + 1) ≫
       (H.extendedSplitting (q + 1)).r = _
-  have hs := H.extendedSplitting_section q
+  have hs : (H.extendedSplitting (q : ℤ)).s =
+      (H.res₃.cochainComplexXIso q q rfl).hom ≫ (H.split q).s ≫
+        (H.res₂.cochainComplexXIso q q rfl).inv := H.extendedSplitting_section q
   have hr : (H.extendedSplitting ((q : ℤ) + 1)).r =
       (H.res₂.cochainComplexXIso ((q : ℤ) + 1) (q + 1) (by simp)).hom ≫
         (H.split (q + 1)).r ≫
@@ -148,7 +145,10 @@ theorem HorseshoeData.extendedConnectingRepresentative_eq (H : HorseshoeData S h
       subst i
       exact H.extendedSplitting_retraction (q + 1)
     exact ht ((q : ℤ) + 1) (by simp)
-  have hd := H.res₂.cochainComplex_d q (q + 1) q (q + 1) rfl (by simp)
+  have hd : H.res₂.cochainComplex.d (q : ℤ) ((q : ℤ) + 1) =
+      (H.res₂.cochainComplexXIso q q rfl).hom ≫ H.res₂.cocomplex.d q (q + 1) ≫
+        (H.res₂.cochainComplexXIso ((q : ℤ) + 1) (q + 1) (by simp)).inv :=
+    H.res₂.cochainComplex_d q (q + 1) q (q + 1) rfl (by simp)
   rw [hs, hr, hd]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
 
@@ -164,7 +164,6 @@ namespace CategoryTheory.Functor.RightDerived
 variable {C : Type u} [Category.{v} C] [Abelian C]
 variable {S : ShortComplex C} {hS : S.ShortExact}
 
-set_option backward.isDefEq.respectTransparency false in
 /-- In an abelian category `C`, let `H` be compatible injective
 horseshoe data for short exact `S : X₁ → X₂ → X₃`, with resolutions
 `I₁,I₂,I₃` and chosen row splittings. If `f : Z → I₃^q` is a cocycle, so `f ≫ d_I₃^q=0`, its
@@ -181,7 +180,6 @@ theorem HorseshoeData.originalConnectingRepresentative_cycle (H : HorseshoeData 
       HorseshoeData.diagram] at h ⊢
   simpa only [Category.assoc] using h
 
-set_option backward.isDefEq.respectTransparency false in
 /-- In an abelian category `C`, let `H` be compatible injective
 horseshoe data for short exact `S : X₁ → X₂ → X₃`, with resolutions
 `I₁,I₂,I₃` and chosen row splittings. If `f : Z → I₃^q` is a cocycle, its image under the extension
@@ -207,7 +205,6 @@ namespace CategoryTheory.InjectiveResolution
 open CochainComplex.HomComplex
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasExt.{v} C] [HasDerivedCategory C]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Let `C` be abelian, with a derived category and Ext at its hom-set
 universe, and let `R` be an injective resolution of `Y`. For a cocycle
 `f : X → R^q`, the Ext class in `Ext^q(X,Y)` has derived morphism
@@ -257,7 +254,44 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 variable [HasExt.{v} C] [HasDerivedCategory C]
 variable {S : ShortComplex C} {hS : S.ShortExact}
 
-set_option backward.isDefEq.respectTransparency false in
+-- Transport the proved degree-one boundary square through native shift composition.
+private lemma triangleBoundaryTransport
+    {D : Type*} [Category* D] [HasShift D ℤ]
+    {X X' Y Y' Z : D} (a : X ≅ X') (b : Y ≅ Y')
+    (δ : X ⟶ Y⟦(1 : ℤ)⟧) (δ' : X' ⟶ Y'⟦(1 : ℤ)⟧)
+    (h : a.inv ≫ δ ≫ b.hom⟦(1 : ℤ)⟧' = δ')
+    (n n' : ℤ) (hn : n + 1 = n') (z : Z ⟶ X'⟦n⟧) :
+    (z ≫ a.inv⟦n⟧') ≫ δ⟦n⟧' ≫
+        (shiftFunctorAdd' D 1 n n' ((add_comm 1 n).trans hn)).inv.app Y =
+      (z ≫ δ'⟦n⟧' ≫
+        (shiftFunctorAdd' D 1 n n' ((add_comm 1 n).trans hn)).inv.app Y') ≫
+          b.inv⟦n'⟧' := by
+  let t := shiftFunctorAdd' D 1 n n' ((add_comm 1 n).trans hn)
+  have hb : b.hom⟦(1 : ℤ)⟧' ≫ b.inv⟦(1 : ℤ)⟧' = 𝟙 (Y⟦(1 : ℤ)⟧) :=
+    ((shiftFunctor D (1 : ℤ)).mapIso b).hom_inv_id
+  have raw : a.inv ≫ δ = δ' ≫ b.inv⟦(1 : ℤ)⟧' := by
+    have hi : a.inv ≫ δ = (a.inv ≫ δ ≫ b.hom⟦(1 : ℤ)⟧') ≫
+        b.inv⟦(1 : ℤ)⟧' := by
+      simp only [Category.assoc, hb, Category.comp_id]
+    exact hi.trans (congrArg (fun k : X' ⟶ Y'⟦(1 : ℤ)⟧ =>
+      k ≫ b.inv⟦(1 : ℤ)⟧') h)
+  have mapped : a.inv⟦n⟧' ≫ δ⟦n⟧' =
+      δ'⟦n⟧' ≫ (b.inv⟦(1 : ℤ)⟧')⟦n⟧' := by
+    simpa only [Functor.map_comp] using congrArg (shiftFunctor D n).map raw
+  have natural : (b.inv⟦(1 : ℤ)⟧')⟦n⟧' ≫ t.inv.app Y =
+      t.inv.app Y' ≫ b.inv⟦n'⟧' := t.inv.naturality b.inv
+  change (z ≫ a.inv⟦n⟧') ≫ δ⟦n⟧' ≫ t.inv.app Y =
+    (z ≫ δ'⟦n⟧' ≫ t.inv.app Y') ≫ b.inv⟦n'⟧'
+  calc
+    _ = z ≫ (a.inv⟦n⟧' ≫ δ⟦n⟧') ≫ t.inv.app Y := by
+      simp only [Category.assoc]
+    _ = z ≫ (δ'⟦n⟧' ≫ (b.inv⟦(1 : ℤ)⟧')⟦n⟧') ≫ t.inv.app Y :=
+      congrArg (fun k => z ≫ k ≫ t.inv.app Y) mapped
+    _ = z ≫ δ'⟦n⟧' ≫ t.inv.app Y' ≫ b.inv⟦n'⟧' := by
+      simp only [Category.assoc]
+      rw [natural]
+    _ = _ := by simp only [Category.assoc]
+
 /-- In an abelian category `C`, let `H` be compatible injective
 horseshoe data for short exact `S : X₁ → X₂ → X₃`, with resolutions
 `I₁,I₂,I₃` and chosen row splittings. Suppose `C` has a derived category and Ext at its hom-set
@@ -274,16 +308,16 @@ theorem HorseshoeData.extMk_original_boundary (H : HorseshoeData S hS)
     H.extendedDiagram H.extended_shortExact H.extendedSplitting q
     (f ≫ (H.res₃.cochainComplexXIso q q rfl).inv) (H.originalCycle_extended q f hf)
   have hc := H.extendedConnectingRepresentative_eq q f
-  have ha := H.original_extClass_boundary
   have hb := H.original_extClass_normalized
   ext
   rw [Abelian.Ext.comp_hom, H.res₃.extMk_hom_original_cocycle,
     H.res₁.extMk_hom_original_cocycle]
   dsimp only [ShiftedHom.comp]
-  have ht := CategoryTheory.triangle_boundary_transport
+  have ht := triangleBoundaryTransport
     (asIso (DerivedCategory.Q.map H.res₃.ι'))
     (asIso (DerivedCategory.Q.map H.res₁.ι'))
-    hS.extClass.hom (DerivedCategory.triangleOfSESδ H.extended_shortExact) ha (q : ℤ)
+    hS.extClass.hom (DerivedCategory.triangleOfSESδ H.extended_shortExact) hb
+    (q : ℤ) ((q + 1 : ℕ) : ℤ) (by simp)
     (Cocycle.mappedShiftedHom DerivedCategory.Q
       (Cocycle.fromSingleMk (f ≫ (H.res₃.cochainComplexXIso q q rfl).inv)
         (zero_add _) ((q : ℤ) + 1) rfl (H.originalCycle_extended q f hf)))
@@ -335,7 +369,6 @@ def HorseshoeData.mappedSplitting (H : HorseshoeData S hS) (F : C ⥤ D) [F.Addi
     ((H.mapped F).map (HomologicalComplex.eval D (.up ℕ) q)).Splitting :=
   (H.split q).map F
 
-set_option backward.isDefEq.respectTransparency false in
 /-- In an abelian category `C`, let `H` be compatible injective
 horseshoe data for short exact `S : X₁ → X₂ → X₃`, with resolutions
 `I₁,I₂,I₃` and chosen row splittings. Let `D` be abelian and `F : C → D` additive. On the cycles
