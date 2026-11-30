@@ -22,6 +22,7 @@ public import MathlibExt.NumberTheory.Cyclotomic.TwoPowRamifiedBound
 public import MathlibExt.NumberTheory.HybridPrimeDivisorBoundsHybridBoundPrimeDivisors
 public import MathlibExt.NumberTheory.HybridPrimeDivisorBoundsPrimeHybridBound
 public import MathlibExt.NumberTheory.HybridPrimeDivisorBoundsLtSixteenIffProdFirstPrimesLt
+public import MathlibExt.NumberTheory.HybridPrimeDivisorBoundsPrimeRamifiedBound
 
 namespace MetaMathlibExt
 
@@ -72,40 +73,6 @@ public theorem_wanted ramified_bound_prime_divisors (m : ℕ) (p a : ℕ → ℕ
                 (if j = τ ∧ b < k τ then ∏ i ∈ (Finset.range (k τ + 1)).erase b, r τ i
                   else R j (k j)) ≤
               x ^ ∏ s ∈ Finset.Icc 1 t, p s ^ a s
-
-/-- The `p`-ramified bound (Theorem 2 for prime `n = p`). For a prime `p`, `x > 1` and
-`ω_p = ω(x^p - 1)`, let `r_{i,0}` and `r_{j,1}` enumerate the primes `≢ 1` and `≡ 1 (mod p)`
-(`Nat.nth`, `0`-indexed here), `p = r_{b,0}`, `R^0_k = ∏_{i < k} r_{i,0}` and
-`R^1_k = ∏_{j < ω_p - k} r_{j,1}`. The source's minima over `k ∈ [0, k') ∪ [k', ω_p)` (with
-`k' = b + 1`) are stated as the existence of `k < ω_p` meeting both bounds, the second after
-raising to the `p`-th power; `p^{-1} R^0_{k+1}` is written as the product over
-`{0, …, k} \ {b}`. If `p ∤ x^p - 1`: `k ≤ b` gives `1 + R^0_k ≤ x`, `1 + R^0_k R^1_k ≤ x^p`, and
-`k > b` gives `1 + p^{-1} R^0_{k+1} ≤ x`, `1 + p^{-1} R^0_{k+1} R^1_k ≤ x^p`. If `p ∣ x^p - 1`:
-`k ≤ b` gives `1 + p R^0_{k-1} ≤ x`, `1 + p^2 R^0_{k-1} R^1_k ≤ x^p`, and `k > b` gives
-`1 + R^0_k ≤ x`, `1 + p R^0_k R^1_k ≤ x^p`. The divisible case requires `p ≠ 2` and has `k > 0`:
-`R^0_{-1}` is undefined at `k = 0`, and for `p = 2`, `x = 3` (`x^2 - 1 = 8`, `ω_2 = 1`) the only
-admitted `k = 0` fails under any reading (with `R^0_{-1} := 1` the second bound reads
-`1 + 4 · 3 = 13 ≤ 9`). The source's factors are all primes, and since `Nat.nth` returns `0`
-past the end of a finite set, the statement requires every factor to be a genuine (positive)
-element of its prime class.
-
-Source: Gustav Kjærbye Bagger, *Hybrid Bounds for Prime Divisors*, INTEGERS 26 (2026),
-Article A95, Proposition 3 (`integers-2026-A95-prop-3`). -/
-public theorem_wanted prime_ramified_bound {p : ℕ} (hp : p.Prime) {x : ℕ} (hx : 1 < x) {b : ℕ}
-    (hb : Nat.nth (fun ρ => ρ.Prime ∧ ¬ Nat.ModEq p ρ 1) b = p) :
-    let ω := (x ^ p - 1).primeFactors.card
-    let r₀ : ℕ → ℕ := Nat.nth (fun ρ => ρ.Prime ∧ ¬ Nat.ModEq p ρ 1)
-    let R₀ : ℕ → ℕ := fun k => ∏ i ∈ Finset.range k, r₀ i
-    let S₀ : ℕ → ℕ := fun k => ∏ i ∈ (Finset.range (k + 1)).erase b, r₀ i
-    let R₁ : ℕ → ℕ := fun k =>
-      ∏ j ∈ Finset.range (ω - k), Nat.nth (fun ρ => ρ.Prime ∧ Nat.ModEq p ρ 1) j
-    (¬ p ∣ x ^ p - 1 → ∃ k < ω,
-      if k ≤ b then (∀ i < k, 0 < r₀ i) ∧ 1 + R₀ k ≤ x ∧ 1 + R₀ k * R₁ k ≤ x ^ p
-      else (∀ i ≤ k, i ≠ b → 0 < r₀ i) ∧ 1 + S₀ k ≤ x ∧ 1 + S₀ k * R₁ k ≤ x ^ p) ∧
-    (p ≠ 2 → p ∣ x ^ p - 1 → ∃ k, 0 < k ∧ k < ω ∧
-      if k ≤ b then (∀ i < k - 1, 0 < r₀ i) ∧ 1 + p * R₀ (k - 1) ≤ x ∧
-        1 + p ^ 2 * R₀ (k - 1) * R₁ k ≤ x ^ p
-      else (∀ i < k, 0 < r₀ i) ∧ 1 + R₀ k ≤ x ∧ 1 + p * R₀ k * R₁ k ≤ x ^ p)
 
 /-- **Cohen's prime sieve for the line problem.** Let $q$ and $n$ be natural numbers, let $\omega$
 be the number of distinct prime factors of $q^n - 1$, and let $S$ be a set of $s$ prime factors of
