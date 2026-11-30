@@ -605,9 +605,7 @@ theorem degree_configGraph_le_two (k : K) (c : P.configurations k)
     omega
 
 /-- **Degree lemma, degree one.** A configuration has exactly one neighbour in the configuration
-graph if and only if it is completely labelled: the label `k` belongs to exactly one of its two
-vertices, and only dropping it from that vertex leads to another configuration (Pritchard, proof
-of Claim 1). -/
+graph if and only if it is completely labelled (Pritchard, proof of Claim 1). -/
 theorem degree_configGraph_eq_one_iff (k : K) (c : P.configurations k)
     [Fintype ((P.configGraph k).neighborSet c)] :
     (P.configGraph k).degree c = 1 ↔ P.IsCompletelyLabeled c := by
@@ -620,8 +618,7 @@ theorem degree_configGraph_eq_one_iff (k : K) (c : P.configurations k)
     exact degree_eq_one_of_isCompletelyLabeled P k c hCL
 
 /-- **Degree lemma, degree two.** A configuration has exactly two neighbours in the configuration
-graph if and only if it is not completely labelled: its vertices share exactly one label, and
-dropping it from either vertex leads to another configuration (Pritchard, proof of Claim 1). -/
+graph if and only if it is not completely labelled (Pritchard, proof of Claim 1). -/
 theorem degree_configGraph_eq_two_iff (k : K) (c : P.configurations k)
     [Fintype ((P.configGraph k).neighborSet c)] :
     (P.configGraph k).degree c = 2 ↔ ¬ P.IsCompletelyLabeled c := by
@@ -632,8 +629,8 @@ theorem degree_configGraph_eq_two_iff (k : K) (c : P.configurations k)
   · intro hc
     exact degree_eq_two_of_not_isCompletelyLabeled P k c hc
 
-/-- **The artificial pair has degree one.** For every missing label `k`, the artificial pair is a
-configuration with exactly one neighbour in the configuration graph. -/
+/-- **The artificial pair has degree one.** For every missing label `k`, any configuration
+whose underlying pair is `P.artificial` has degree one. -/
 theorem degree_configGraph_artificial (k : K) (c : P.configurations k)
     (hc : (c : V₁ × V₂) = P.artificial) [Fintype ((P.configGraph k).neighborSet c)] :
     (P.configGraph k).degree c = 1 := by
