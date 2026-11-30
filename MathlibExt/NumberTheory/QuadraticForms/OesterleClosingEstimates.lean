@@ -55,8 +55,8 @@ private theorem logb_two_add_one_le {h : ℕ} (hh : 1 ≤ h) : logb 2 h + 1 ≤ 
     rwa [Real.logb_pow, Real.logb_self_eq_one (by norm_num), mul_one] at this
   linarith
 
--- A sum over a finite set of primes of terms in `[0, C]`, divided by `log d ≥ λ h`, is at most
--- `3C/λ` when the set has at most `log₂ h + 1` elements.
+-- For `1 ≤ h`, `0 < λ` and `0 ≤ C`: a sum over a finite set of primes of terms in `[0, C]`,
+-- divided by `log d ≥ λ h`, is at most `3C/λ` when the set has at most `log₂ h + 1` elements.
 private theorem sum_div_log_le {P : Finset ℕ} {f : ℕ → ℝ} {C lam d : ℝ} {h : ℕ} (hh : 1 ≤ h)
     (hlam : 0 < lam) (hC : 0 ≤ C) (hcard : (P.card : ℝ) ≤ logb 2 h + 1) (hd : lam * h ≤ log d)
     (hf : ∀ p ∈ P, 0 ≤ f p ∧ f p ≤ C) :
@@ -139,7 +139,7 @@ private theorem sq_mul_exp_neg_half_le {t lam L : ℝ} (hL : lam * t ^ 2 ≤ L) 
     _ = 2 * (exp (-(L / 2)) * (L / 2)) := by ring
     _ ≤ 2 := by linarith
 
--- The bound behind `V^{-1/4} log V`: if `λ ≤ 2x`, then `e^{-x/4} x λ ≤ 64`.
+-- The bound behind `V^{-1/4} log V`: if `0 ≤ λ` and `λ ≤ 2x`, then `e^{-x/4} x λ ≤ 64`.
 private theorem exp_neg_quarter_mul_le {x lam : ℝ} (hx : lam ≤ 2 * x) (hlam : 0 ≤ lam) :
     exp (-(x / 4)) * x * lam ≤ 64 := by
   have hx0 : 0 ≤ x := by linarith
