@@ -26,7 +26,7 @@ Both measures are undefined when `OPT ≤ 0` or when the class is empty, so they
 relations, without division: `IsPriceOfAnarchy cost E ρ` says that `0 < OPT` and that `ρ · OPT`
 is the least upper bound of the expected social costs of the members of `E`. Since `ℝ` has no
 least element, no `ρ` satisfies it for an empty class (`IsPriceOfAnarchy.nonempty`); for a
-nonempty class of distributions exactly one does (`exists_isPriceOfAnarchy`,
+nonempty class of distributions with `0 < OPT` exactly one does (`exists_isPriceOfAnarchy`,
 `IsPriceOfAnarchy.unique`). `IsPriceOfStability` uses the greatest lower bound instead.
 
 The four classes are the pure Nash equilibria (as point masses), the mixed Nash equilibria of
@@ -244,7 +244,8 @@ social cost `OPT` is positive and `ρ · OPT` is the least upper bound of the ex
 (`IsPriceOfAnarchy.nonempty`) or when `OPT ≤ 0`: the price of anarchy is then undefined. -/
 def IsPriceOfAnarchy [DecidableEq ι] [∀ i, Fintype (S i)] (cost : ι → (∀ i, S i) → ℝ)
     (E : Set ((∀ i, S i) → ℝ)) (ρ : ℝ) : Prop :=
-  0 < optCost cost ∧ IsLUB ((fun μ => ∑ s, μ s * socialCost cost s) '' E) (ρ * optCost cost)
+  (∀ μ ∈ E, IsDistribution μ) ∧ 0 < optCost cost ∧
+    IsLUB ((fun μ => ∑ s, μ s * socialCost cost s) '' E) (ρ * optCost cost)
 
 /-- `ρ` is the **price of stability** of the class `E`: `OPT` is positive and `ρ · OPT` is the
 greatest lower bound of the expected social costs of the members of `E`, that is,
@@ -252,7 +253,8 @@ greatest lower bound of the expected social costs of the members of `E`, that is
 (`IsPriceOfStability.nonempty`) or when `OPT ≤ 0`. -/
 def IsPriceOfStability [DecidableEq ι] [∀ i, Fintype (S i)] (cost : ι → (∀ i, S i) → ℝ)
     (E : Set ((∀ i, S i) → ℝ)) (ρ : ℝ) : Prop :=
-  0 < optCost cost ∧ IsGLB ((fun μ => ∑ s, μ s * socialCost cost s) '' E) (ρ * optCost cost)
+  (∀ μ ∈ E, IsDistribution μ) ∧ 0 < optCost cost ∧
+    IsGLB ((fun μ => ∑ s, μ s * socialCost cost s) '' E) (ρ * optCost cost)
 
 section Measures
 
@@ -261,11 +263,12 @@ variable [DecidableEq ι] [∀ i, Fintype (S i)] {cost : ι → (∀ i, S i) →
 
 /-- The price of anarchy is the least upper bound of the ratios `E_μ[C] / OPT` over the class,
 with `OPT > 0`. -/
-theorem isPriceOfAnarchy_iff : IsPriceOfAnarchy cost E ρ ↔ 0 < optCost cost ∧
+theorem isPriceOfAnarchy_iff : IsPriceOfAnarchy cost E ρ ↔ (∀ μ ∈ E, IsDistribution μ) ∧
+    0 < optCost cost ∧
     IsLUB ((fun μ => (∑ s, μ s * socialCost cost s) / optCost cost) '' E) ρ := by
   constructor
-  · rintro ⟨hopt, hlub⟩
-    refine ⟨hopt, ?_, ?_⟩
+  · rintro ⟨hdist, hopt, hlub⟩
+    refine ⟨hdist, hopt, ?_, ?_⟩
     · rintro y ⟨μ, hμ, rfl⟩
       rw [div_le_iff₀ hopt]
       exact hlub.1 (Set.mem_image_of_mem _ hμ)
@@ -278,8 +281,8 @@ theorem isPriceOfAnarchy_iff : IsPriceOfAnarchy cost E ρ ↔ 0 < optCost cost �
         rwa [div_le_iff₀ hopt] at h
       have hle : ρ * optCost cost ≤ b * optCost cost := hlub.2 hub
       exact le_of_mul_le_mul_right hle hopt
-  · rintro ⟨hopt, hlub⟩
-    refine ⟨hopt, ?_, ?_⟩
+  · rintro ⟨hdist, hopt, hlub⟩
+    refine ⟨hdist, hopt, ?_, ?_⟩
     · rintro x ⟨μ, hμ, rfl⟩
       have h := hlub.1 (Set.mem_image_of_mem
         (fun μ => (∑ s, μ s * socialCost cost s) / optCost cost) hμ)
@@ -295,11 +298,12 @@ theorem isPriceOfAnarchy_iff : IsPriceOfAnarchy cost E ρ ↔ 0 < optCost cost �
 
 /-- The price of stability is the greatest lower bound of the ratios `E_μ[C] / OPT` over the
 class, with `OPT > 0`. -/
-theorem isPriceOfStability_iff : IsPriceOfStability cost E ρ ↔ 0 < optCost cost ∧
+theorem isPriceOfStability_iff : IsPriceOfStability cost E ρ ↔ (∀ μ ∈ E, IsDistribution μ) ∧
+    0 < optCost cost ∧
     IsGLB ((fun μ => (∑ s, μ s * socialCost cost s) / optCost cost) '' E) ρ := by
   constructor
-  · rintro ⟨hopt, hglb⟩
-    refine ⟨hopt, ?_, ?_⟩
+  · rintro ⟨hdist, hopt, hglb⟩
+    refine ⟨hdist, hopt, ?_, ?_⟩
     · rintro y ⟨μ, hμ, rfl⟩
       rw [le_div_iff₀ hopt]
       exact hglb.1 (Set.mem_image_of_mem _ hμ)
@@ -312,8 +316,8 @@ theorem isPriceOfStability_iff : IsPriceOfStability cost E ρ ↔ 0 < optCost co
         rwa [le_div_iff₀ hopt] at h
       have hle : b * optCost cost ≤ ρ * optCost cost := hglb.2 hlow
       exact le_of_mul_le_mul_right hle hopt
-  · rintro ⟨hopt, hglb⟩
-    refine ⟨hopt, ?_, ?_⟩
+  · rintro ⟨hdist, hopt, hglb⟩
+    refine ⟨hdist, hopt, ?_, ?_⟩
     · rintro x ⟨μ, hμ, rfl⟩
       have h := hglb.1 (Set.mem_image_of_mem
         (fun μ => (∑ s, μ s * socialCost cost s) / optCost cost) hμ)
@@ -331,7 +335,7 @@ theorem isPriceOfStability_iff : IsPriceOfStability cost E ρ ↔ 0 < optCost co
 theorem IsPriceOfAnarchy.nonempty (h : IsPriceOfAnarchy cost E ρ) : E.Nonempty := by
   by_contra hempty
   rw [Set.not_nonempty_iff_eq_empty] at hempty
-  obtain ⟨hopt, hlub⟩ := h
+  obtain ⟨_, hopt, hlub⟩ := h
   rw [hempty, Set.image_empty] at hlub
   have hmem : ∀ b : ℝ, b ∈ upperBounds (∅ : Set ℝ) := fun b x hx =>
     absurd hx (Set.notMem_empty x)
@@ -341,8 +345,8 @@ theorem IsPriceOfAnarchy.nonempty (h : IsPriceOfAnarchy cost E ρ) : E.Nonempty 
 /-- The price of anarchy of a class is unique. -/
 theorem IsPriceOfAnarchy.unique (h : IsPriceOfAnarchy cost E ρ)
     (h' : IsPriceOfAnarchy cost E ρ') : ρ = ρ' := by
-  obtain ⟨hopt, hlub⟩ := h
-  obtain ⟨_, hlub'⟩ := h'
+  obtain ⟨_, hopt, hlub⟩ := h
+  obtain ⟨_, _, hlub'⟩ := h'
   have heq : ρ * optCost cost = ρ' * optCost cost := hlub.unique hlub'
   exact mul_right_cancel₀ hopt.ne' heq
 
@@ -350,7 +354,7 @@ theorem IsPriceOfAnarchy.unique (h : IsPriceOfAnarchy cost E ρ)
 expected social cost at most `r · OPT`. -/
 theorem IsPriceOfAnarchy.le_iff (h : IsPriceOfAnarchy cost E ρ) :
     ρ ≤ r ↔ ∀ μ ∈ E, ∑ s, μ s * socialCost cost s ≤ r * optCost cost := by
-  obtain ⟨hopt, hlub⟩ := h
+  obtain ⟨_, hopt, hlub⟩ := h
   constructor
   · intro hle μ hμ
     have h1 : ∑ s, μ s * socialCost cost s ≤ ρ * optCost cost :=
@@ -387,7 +391,7 @@ theorem exists_isPriceOfAnarchy (hopt : 0 < optCost cost) (hne : E.Nonempty)
   have hlub : IsLUB ((fun μ => ∑ s, μ s * socialCost cost s) '' E)
       (sSup ((fun μ => ∑ s, μ s * socialCost cost s) '' E)) :=
     isLUB_csSup hSne hBdd
-  refine ⟨sSup ((fun μ => ∑ s, μ s * socialCost cost s) '' E) / optCost cost, hopt, ?_⟩
+  refine ⟨sSup ((fun μ => ∑ s, μ s * socialCost cost s) '' E) / optCost cost, hE, hopt, ?_⟩
   have heq : sSup ((fun μ => ∑ s, μ s * socialCost cost s) '' E) / optCost cost *
       optCost cost = sSup ((fun μ => ∑ s, μ s * socialCost cost s) '' E) :=
     div_mul_cancel₀ _ hopt.ne'
@@ -395,10 +399,9 @@ theorem exists_isPriceOfAnarchy (hopt : 0 < optCost cost) (hne : E.Nonempty)
   exact hlub
 
 /-- The price of anarchy of a class of distributions is at least `1`. -/
-theorem IsPriceOfAnarchy.one_le (h : IsPriceOfAnarchy cost E ρ)
-    (hE : ∀ μ ∈ E, IsDistribution μ) : 1 ≤ ρ := by
-  obtain ⟨hopt, hlub⟩ := h
-  obtain ⟨μ0, hμ0⟩ := IsPriceOfAnarchy.nonempty ⟨hopt, hlub⟩
+theorem IsPriceOfAnarchy.one_le (h : IsPriceOfAnarchy cost E ρ) : 1 ≤ ρ := by
+  obtain ⟨hE, hopt, hlub⟩ := h
+  obtain ⟨μ0, hμ0⟩ := IsPriceOfAnarchy.nonempty ⟨hE, hopt, hlub⟩
   have h1 : optCost cost ≤ ∑ s, μ0 s * socialCost cost s :=
     optCost_le_sum_mul_socialCost (hE μ0 hμ0)
   have h2 : ∑ s, μ0 s * socialCost cost s ≤ ρ * optCost cost :=
@@ -412,8 +415,8 @@ theorem IsPriceOfAnarchy.one_le (h : IsPriceOfAnarchy cost E ρ)
 /-- The price of anarchy is monotone in the class. -/
 theorem IsPriceOfAnarchy.mono (h : IsPriceOfAnarchy cost E ρ)
     (h' : IsPriceOfAnarchy cost E' ρ') (hE : E ⊆ E') : ρ ≤ ρ' := by
-  obtain ⟨hopt, hlub⟩ := h
-  obtain ⟨_, hlub'⟩ := h'
+  obtain ⟨_, hopt, hlub⟩ := h
+  obtain ⟨_, _, hlub'⟩ := h'
   have hsub : (fun μ => ∑ s, μ s * socialCost cost s) '' E ⊆
       (fun μ => ∑ s, μ s * socialCost cost s) '' E' :=
     Set.image_mono hE
@@ -427,7 +430,7 @@ theorem IsPriceOfAnarchy.mono (h : IsPriceOfAnarchy cost E ρ)
 theorem IsPriceOfStability.nonempty (h : IsPriceOfStability cost E ρ) : E.Nonempty := by
   by_contra hempty
   rw [Set.not_nonempty_iff_eq_empty] at hempty
-  obtain ⟨hopt, hglb⟩ := h
+  obtain ⟨_, hopt, hglb⟩ := h
   rw [hempty, Set.image_empty] at hglb
   have hmem : ∀ b : ℝ, b ∈ lowerBounds (∅ : Set ℝ) := fun b x hx =>
     absurd hx (Set.notMem_empty x)
@@ -437,8 +440,8 @@ theorem IsPriceOfStability.nonempty (h : IsPriceOfStability cost E ρ) : E.Nonem
 /-- The price of stability of a class is unique. -/
 theorem IsPriceOfStability.unique (h : IsPriceOfStability cost E ρ)
     (h' : IsPriceOfStability cost E ρ') : ρ = ρ' := by
-  obtain ⟨hopt, hglb⟩ := h
-  obtain ⟨_, hglb'⟩ := h'
+  obtain ⟨_, hopt, hglb⟩ := h
+  obtain ⟨_, _, hglb'⟩ := h'
   have heq : ρ * optCost cost = ρ' * optCost cost := hglb.unique hglb'
   exact mul_right_cancel₀ hopt.ne' heq
 
@@ -446,7 +449,7 @@ theorem IsPriceOfStability.unique (h : IsPriceOfStability cost E ρ)
 `E` has expected social cost at least `r · OPT`. -/
 theorem IsPriceOfStability.le_iff (h : IsPriceOfStability cost E ρ) :
     r ≤ ρ ↔ ∀ μ ∈ E, r * optCost cost ≤ ∑ s, μ s * socialCost cost s := by
-  obtain ⟨hopt, hglb⟩ := h
+  obtain ⟨_, hopt, hglb⟩ := h
   constructor
   · intro hle μ hμ
     have h1 : ρ * optCost cost ≤ ∑ s, μ s * socialCost cost s :=
@@ -496,7 +499,7 @@ theorem exists_isPriceOfStability (hopt : 0 < optCost cost) (hne : E.Nonempty)
   have hglb : IsGLB ((fun μ => ∑ s, μ s * socialCost cost s) '' E)
       (sInf ((fun μ => ∑ s, μ s * socialCost cost s) '' E)) :=
     isGLB_csInf hSne hBdd
-  refine ⟨sInf ((fun μ => ∑ s, μ s * socialCost cost s) '' E) / optCost cost, hopt, ?_⟩
+  refine ⟨sInf ((fun μ => ∑ s, μ s * socialCost cost s) '' E) / optCost cost, hE, hopt, ?_⟩
   have heq : sInf ((fun μ => ∑ s, μ s * socialCost cost s) '' E) / optCost cost *
       optCost cost = sInf ((fun μ => ∑ s, μ s * socialCost cost s) '' E) :=
     div_mul_cancel₀ _ hopt.ne'
@@ -504,9 +507,8 @@ theorem exists_isPriceOfStability (hopt : 0 < optCost cost) (hne : E.Nonempty)
   exact hglb
 
 /-- The price of stability of a class of distributions is at least `1`. -/
-theorem IsPriceOfStability.one_le (h : IsPriceOfStability cost E ρ)
-    (hE : ∀ μ ∈ E, IsDistribution μ) : 1 ≤ ρ := by
-  obtain ⟨hopt, hglb⟩ := h
+theorem IsPriceOfStability.one_le (h : IsPriceOfStability cost E ρ) : 1 ≤ ρ := by
+  obtain ⟨hE, hopt, hglb⟩ := h
   have hlow : 1 * optCost cost ∈
       lowerBounds ((fun μ => ∑ s, μ s * socialCost cost s) '' E) := by
     rintro x ⟨μ, hμ, rfl⟩
@@ -518,8 +520,8 @@ theorem IsPriceOfStability.one_le (h : IsPriceOfStability cost E ρ)
 /-- The price of stability is antitone in the class. -/
 theorem IsPriceOfStability.mono (h : IsPriceOfStability cost E ρ)
     (h' : IsPriceOfStability cost E' ρ') (hE : E ⊆ E') : ρ' ≤ ρ := by
-  obtain ⟨hopt, hglb⟩ := h
-  obtain ⟨_, hglb'⟩ := h'
+  obtain ⟨_, hopt, hglb⟩ := h
+  obtain ⟨_, _, hglb'⟩ := h'
   have hsub : (fun μ => ∑ s, μ s * socialCost cost s) '' E ⊆
       (fun μ => ∑ s, μ s * socialCost cost s) '' E' :=
     Set.image_mono hE
@@ -532,9 +534,9 @@ theorem IsPriceOfStability.mono (h : IsPriceOfStability cost E ρ)
 /-- The price of stability of a class is at most its price of anarchy. -/
 theorem IsPriceOfStability.le_isPriceOfAnarchy (h : IsPriceOfStability cost E ρ)
     (h' : IsPriceOfAnarchy cost E ρ') : ρ ≤ ρ' := by
-  obtain ⟨hopt, hglb⟩ := h
-  obtain ⟨_, hlub⟩ := h'
-  obtain ⟨μ0, hμ0⟩ := IsPriceOfStability.nonempty ⟨hopt, hglb⟩
+  obtain ⟨hdist, hopt, hglb⟩ := h
+  obtain ⟨_, _, hlub⟩ := h'
+  obtain ⟨μ0, hμ0⟩ := IsPriceOfStability.nonempty ⟨hdist, hopt, hglb⟩
   have h1 : ρ * optCost cost ≤ ∑ s, μ0 s * socialCost cost s :=
     hglb.1 (Set.mem_image_of_mem _ hμ0)
   have h2 : ∑ s, μ0 s * socialCost cost s ≤ ρ' * optCost cost :=
@@ -567,7 +569,7 @@ theorem _root_.MathlibExt.GameTheory.NoRegretDynamics.IsSmooth.isPriceOfAnarchy_
     {E : Set ((∀ i, S i) → ℝ)}
     (hsm : IsSmooth cost lam mu) (hmu : mu < 1) (hE : E ⊆ coarseCorrelatedEquilibria cost)
     (h : IsPriceOfAnarchy cost E ρ) : ρ ≤ lam / (1 - mu) := by
-  have hopt : 0 < optCost cost := h.1
+  have hopt : 0 < optCost cost := h.2.1
   have h1mu : 0 < 1 - mu := sub_pos.mpr hmu
   rw [IsPriceOfAnarchy.le_iff h]
   obtain ⟨μ0, hμ0E⟩ := IsPriceOfAnarchy.nonempty h
@@ -638,7 +640,7 @@ theorem exists_isPriceOfAnarchy_chain [DecidableEq ι] [∀ i, Fintype (S i)]
   obtain ⟨ρm, hρm⟩ := exists_isPriceOfAnarchy hopt hne_mixed hdist_mixed
   obtain ⟨ρc, hρc⟩ := exists_isPriceOfAnarchy hopt hne_corr hdist_corr
   obtain ⟨ρcc, hρcc⟩ := exists_isPriceOfAnarchy hopt hne_coarse hdist_coarse
-  have h1 : 1 ≤ ρp := IsPriceOfAnarchy.one_le hρp hdist_pure
+  have h1 : 1 ≤ ρp := IsPriceOfAnarchy.one_le hρp
   have hpm_le : ρp ≤ ρm := IsPriceOfAnarchy.mono hρp hρm hpm
   have hmc_le : ρm ≤ ρc := IsPriceOfAnarchy.mono hρm hρc hmc
   have hcc_le : ρc ≤ ρcc := IsPriceOfAnarchy.mono hρc hρcc hcc
@@ -680,7 +682,7 @@ theorem exists_isPriceOfAnarchy_mixed_chain [DecidableEq ι] [∀ i, Fintype (S 
   obtain ⟨ρm, hρm⟩ := exists_isPriceOfAnarchy hopt hne_mixed hdist_mixed
   obtain ⟨ρc, hρc⟩ := exists_isPriceOfAnarchy hopt hne_corr hdist_corr
   obtain ⟨ρcc, hρcc⟩ := exists_isPriceOfAnarchy hopt hne_coarse hdist_coarse
-  have h1 : 1 ≤ ρm := IsPriceOfAnarchy.one_le hρm hdist_mixed
+  have h1 : 1 ≤ ρm := IsPriceOfAnarchy.one_le hρm
   have hmc_le : ρm ≤ ρc := IsPriceOfAnarchy.mono hρm hρc hmc
   have hcc_le : ρc ≤ ρcc := IsPriceOfAnarchy.mono hρc hρcc hcc
   refine ⟨ρm, ρc, ρcc, hρm, hρc, hρcc, h1, hmc_le, hcc_le, ?_, ?_⟩
