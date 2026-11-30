@@ -78,7 +78,8 @@ lemma edgeProductW_logModular (pf : Sym2 V → ℝ)
     simp only [Bool.or_self, Bool.or_false, Bool.or_true, Bool.and_self,
       Bool.and_false, Bool.and_true, ite_true, mul_comm]
 
-/-- For `q ≥ 1` the inhomogeneous FK weight is log-supermodular. -/
+/-- For edge parameters `0 < p(e) < 1` and `q ≥ 1`, the inhomogeneous FK weight is log-supermodular.
+-/
 lemma fkWeightW_logSupermodular {pf : Sym2 V → ℝ}
     (hpf : ∀ e, 0 < pf e) (hpf1 : ∀ e, pf e < 1)
     {q : ℝ} (hq : 1 ≤ q) (a b : ConfigSpace (Sym2 V)) :
@@ -109,7 +110,8 @@ lemma fkWeightW_logSupermodular {pf : Sym2 V → ℝ}
 
 /-! ## B. The FKG lattice condition and monotonicity -/
 
-/-- The inhomogeneous FK measure is a probability mass function. -/
+/-- For edge parameters `0 < p(e) < 1` and `q > 0`, the inhomogeneous FK measure is a probability
+  mass function. -/
 lemma fkProbW_sum_eq_one {pf : Sym2 V → ℝ}
     (hpf : ∀ e, 0 < pf e) (hpf1 : ∀ e, pf e < 1)
     {q : ℝ} (hq : 0 < q) :

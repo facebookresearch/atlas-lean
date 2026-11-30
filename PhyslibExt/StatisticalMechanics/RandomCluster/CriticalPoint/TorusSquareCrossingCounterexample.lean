@@ -127,7 +127,10 @@ lemma torusSquareShiftCounterexample_dual_vertical
   have hcode := torusEdgeOfCode_injective L heq
   simp at hcode
 
-/-- Refutation of the exact duality. -/
+/-- For `L > 2`, exact square-crossing duality fails on the `L × L` torus: for some configuration
+  `ω`, the absence of an open horizontal crossing of the unit square
+  (`torusSquareHorizontalCrossing L 1 ω`) is not equivalent to the cell dual of `ω` lying in the
+  vertical crossing event of the unit square (`torusSquareVerticalCrossingEvent L 1`). -/
 lemma torus_concreteSquareCrossing_duality_iff_false
     (L : ℕ) [Fact (2 < L)] :
     ¬ ∀ omega : TorusAmbientConfig L,

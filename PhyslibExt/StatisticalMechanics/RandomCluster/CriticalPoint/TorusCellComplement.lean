@@ -158,7 +158,9 @@ lemma torusCell_numClusters_dualConfig_dualConfig
   rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card] at hshift ⊢
   exact hcard.trans hshift
 
-/-- Defect of `ω` plus defect of its dual equals `2`. -/
+/-- On the `L × L` square-lattice torus, `L > 2`, the Euler defect `torusCellDefect` of the open
+  subgraph of a configuration `ω` plus that of the open subgraph of its cell dual
+  `torusCellDualConfig L ω` equals `2`. -/
 lemma torusCellDefect_add_dualConfig (L : ℕ) [Fact (2 < L)]
     (omega : ConfigSpace (Sym2 (ZMod L × ZMod L))) :
     torusCellDefect L (FK.openSub (onsTorusGraph L) omega) +

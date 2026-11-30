@@ -161,7 +161,11 @@ lemma var_le_avg_adaptive_reveal_mul_sum_cov {μ : ConfigSpace E → ℝ}
         rw [Finset.mul_sum]
   exact le_of_mul_le_mul_left hmain hκpos
 
-/-- `Var f ≤ D ∑ Cov` (FKG and revealment bound only). -/
+/-- Averaged OSSS inequality for a family of decision trees: for a finite set `E`, a positive weight
+  `μ` on `{0, 1}^E` with total mass `1` that satisfies the FKG lattice condition, a nonempty finite
+  family of decision trees `Tf k` that all compute the same nondecreasing function `f` (their
+  `0`/`1` output), and `D` bounding, for every coordinate `e`, the average over the family of the
+  `μ`-probabilities that `Tf k` queries `e`, `Var_μ(f) ≤ D ∑ₑ Cov_μ(f, ω_e)`. -/
 lemma var_le_avg_adaptive_reveal_mul_sum_cov_unconditional
     {μ : ConfigSpace E → ℝ}
     (hpos : ∀ ω, 0 < μ ω) (hμ1 : ∑ ω, μ ω = 1)

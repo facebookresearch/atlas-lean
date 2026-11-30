@@ -266,8 +266,9 @@ noncomputable def edgeSubsetExteriorComponentEquiv
     exact (sup_edgeSubsetFrozen_reachable_iff_induced
       K H B psi A C.out D.out).mp hL
 
-/-- The number of clusters of a fibre configuration on `H` with wiring `B` equals the number of
-clusters of its `K`-part with the induced wiring. -/
+/-- For a subgraph `K ≤ H`, the number of clusters, with wiring `B`, of the configuration on `H`
+  equal to `η` on the edges of `K` and to `ψ` elsewhere equals the number of clusters of `η` on `K`
+  with the induced wiring `edgeSubsetInducedWiring K H B ψ`. -/
 lemma numClustersBC_edgeSubsetFibre_eq_induced
     (K H B : SimpleGraph V) [DecidableRel K.Adj]
     [DecidableRel H.Adj] [DecidableRel B.Adj]
@@ -388,8 +389,9 @@ lemma edgeSubset_inducedBcZ_eq
 
 /-! ## E. Conditional laws -/
 
-/-- Domain Markov property: the conditional random-cluster law on the fibre over `ψ` is the
-random-cluster law on `K` with the induced wiring. -/
+/-- Domain Markov property: for a subgraph `K ≤ H` and `0 < p < 1`, the conditional random-cluster
+  law on `H` with wiring `B`, given that the configuration equals `ψ` off the edges of `K`, is the
+  random-cluster law on `K` with the induced wiring `edgeSubsetInducedWiring K H B ψ`. -/
 theorem edgeSubsetFibre_condBcProb_eq_activeBCProb
     (K H B : SimpleGraph V) [DecidableRel K.Adj]
     [DecidableRel H.Adj] [DecidableRel B.Adj]
@@ -438,8 +440,9 @@ lemma edgeSubsetFibreCondEventMass_eq_activeBCProbOf
   rw [edgeSubsetFibre_condBcProb_eq_activeBCProb
     K H B hKH psi hp hp1 eta]
 
-/-- Domain Markov property for events: the conditional probability of an event of `K` given the
-exterior equals its probability under the random-cluster measure on `K` with the induced wiring. -/
+/-- Domain Markov property for events: for a subgraph `K ≤ H`, `0 < p < 1` and `q > 0`, the
+  conditional probability of an event of `K`, given that the configuration equals `ψ` off the edges
+  of `K`, equals its probability under the random-cluster measure on `K` with the induced wiring. -/
 lemma edgeSubsetFibreCondEventMass_eq_bcEventMass
     (K H B : SimpleGraph V) [DecidableRel K.Adj]
     [DecidableRel H.Adj] [DecidableRel B.Adj]

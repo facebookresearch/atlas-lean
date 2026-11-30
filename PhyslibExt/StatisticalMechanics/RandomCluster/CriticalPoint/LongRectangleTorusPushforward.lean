@@ -565,7 +565,9 @@ lemma torusPlanarPushforward_allShiftInvariant_of_torus
   exact torusPlanarPushforward_shiftInvariant_of_torus
     L hp hp1 hq t (hshift t)
 
-/-- The planar pushforward is translation invariant. -/
+/-- For `L > 2`, `0 < p < 1` and `q > 0`, the pushforward `torusPlanarPushforward L hp hp1 hq` of
+  the random-cluster measure on the `L × L` torus to planar configurations, along the periodic
+  pullback, is invariant under every translation of `ℤ²`. -/
 lemma torusPlanarPushforward_allShiftInvariant
     (L : ℕ) [Fact (2 < L)] {p q : ℝ}
     (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :

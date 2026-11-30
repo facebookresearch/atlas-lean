@@ -216,8 +216,8 @@ lemma zfk_connectedWithin_shiftRight_iff
 def zfk_matchedRect (N : ℕ) : Set (Site 2) :=
   rect (-(N : ℤ)) (N + 1) (-(N : ℤ)) N
 
-/-- The site `x` is joined inside the left square to its left side and lies in an infinite
-  cluster. -/
+/-- The site `x` lies in the square `[-N, N]²` and is joined to its left side by an open path inside
+  the square. -/
 def zfk_LeftArmFrom (omega : ConfigSpace (Sym2 (Site 2))) (x : Site 2) (N : ℕ) : Prop :=
   ∃ (hx : x ∈ zfk_leftSquare N)
       (a : StatMech.RSW.Box.leftSide
@@ -225,8 +225,8 @@ def zfk_LeftArmFrom (omega : ConfigSpace (Sym2 (Site 2))) (x : Site 2) (N : ℕ)
     ConnectedWithin 2 omega (zfk_leftSquare N)
       ⟨(a : Site 2), StatMech.RSW.Box.leftSide_subset a.2⟩ ⟨x, hx⟩
 
-/-- The site `y` is joined inside the right square to its right side and lies in an infinite
-  cluster. -/
+/-- The site `y` lies in the square `[-N + 1, N + 1] × [-N, N]` and is joined to its right side by
+  an open path inside the square. -/
 def zfk_RightArmFrom (omega : ConfigSpace (Sym2 (Site 2))) (y : Site 2) (N : ℕ) : Prop :=
   ∃ (hy : y ∈ zfk_rightSquare N)
       (b : StatMech.RSW.Box.rightSide

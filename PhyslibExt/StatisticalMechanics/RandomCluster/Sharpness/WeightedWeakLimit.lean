@@ -329,7 +329,9 @@ lemma lattice_finset_in_positive_box
       hT e (by rw [hrep]; exact he)
   exact ⟨N, le_max_left 1 M, tN, htN, hrep⟩
 
-/-- Weak convergence to the selected law. -/
+/-- For positive couplings `phaseJ a` of a phase `a` on `ℤ^d`, `q ≥ 1` and `β > 0`, the wired
+  random-cluster measures on the boxes of radius `n` with these couplings converge weakly, as
+  `n → ∞`, to the infinite-volume measure `weightedPhaseInfiniteVolume d phaseJ a`. -/
 lemma weightedPhaseFiniteMeasure_tendsto_selected
     (d : Nat) {P : Type*}
     (phaseJ : P -> Sym2 (Site d) -> Real) (a : P)

@@ -116,7 +116,11 @@ lemma var_le_revealBound_mul_sum_cov {μ : ConfigSpace E → ℝ} (hpos : ∀ ω
     LindebergTree.cov_coord_nonneg hpos hμ1 hFKG hf e
   exact mul_le_mul_of_nonneg_right (hD e) hcov
 
-/-- `θ(1 - θ) / D ≤ ∑ Cov`, conditional on `revealment ≤ D`. -/
+/-- Covariance lower bound from the OSSS inequality: for a finite set `E`, a positive weight `μ` on
+  `{0, 1}^E` with total mass `1` that satisfies the FKG lattice condition and is monotonic
+  (`IsMonotonicMeasure`), an enumeration `σ` of `E`, a nondecreasing `f` with values in `{0, 1}`
+  (`0 ≤ f ≤ 1` and `f² = f`) and `D > 0` bounding every revealment `revealAdapt μ σ f e`,
+  `θ (1 - θ) / D ≤ ∑ₑ Cov_μ(f, ω_e)`, where `θ` is the `μ`-expectation of `f`. -/
 lemma os_cov_lower_bound_assembled {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω)
     (hμ1 : ∑ ω, μ ω = 1) (hFKG : FKGLatticeCondition μ) (hmono : IsMonotonicMeasure μ)
     {n : ℕ} (σ : Fin n ≃ E) {f : ConfigSpace E → ℝ} (hf : Monotone f) (hf0 : 0 ≤ f)

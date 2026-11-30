@@ -212,7 +212,9 @@ private lemma osp_map_not_count :
       _ ≤ Measure.map (fun b => !b) Measure.count := Measure.map_mono hle1 hmeas
   exact le_antisymm hle1 hle2
 
-/-- Naive gluing fails. -/
+/-- Gluing two measure-preserving maps along a predicate need not give a measure-preserving map: for
+  some measures `μ`, `ν`, measure-preserving maps `h₀`, `h₁` from `μ` to `ν` and a predicate `p`,
+  the map equal to `h₀` where `p` holds and to `h₁` elsewhere does not preserve the measures. -/
 lemma osp_naive_per_partition_glue_false :
     ¬ (∀ {Ω β : Type} [MeasurableSpace Ω] [MeasurableSpace β] (μ : Measure Ω) (ν : Measure β)
         (h₀ h₁ : Ω → β) (p : Ω → Prop) [DecidablePred p]

@@ -414,7 +414,10 @@ lemma pfd_partition_duality (P : PlanarZ2Subgraph) {p q : ℝ}
   intro omega _
   exact pfd_fkWeight_duality P omega hp hp1 hq
 
-/-- The random-cluster measure equals the dual measure at the dual parameter. -/
+/-- Planar random-cluster duality: for a finite planar subgraph `P` of `ℤ²` (`PlanarZ2Subgraph`),
+  `0 < p < 1`, `q > 0` and every configuration `ω`, the random-cluster probability of `ω` on `P`
+  with edge parameter `p` and cluster weight `q` equals its dual random-cluster probability
+  `pfdDualProb P p* q ω` at the dual parameter `p* = dualParam p q`. -/
 theorem pfd_fkProb_duality (P : PlanarZ2Subgraph)
     (omega : ConfigSpace (Sym2 P.V)) {p q : ℝ}
     (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :

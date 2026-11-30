@@ -505,7 +505,10 @@ lemma weightedPhaseInfinite_hasBoxFiniteEnergy
         rwa [← forceOpenFinset_insert e F] at htrans
   exact hforce (boxEdges d n) (fun _ => id)
 
-/-- `WeightedSelectedPhaseFiniteEnergy` holds. -/
+/-- For positive phase couplings `phaseJ` on `ℤ^d` and `q ≥ 1`, every selected infinite-volume phase
+  law has box finite energy (`WeightedSelectedPhaseFiniteEnergy`): for every `β > 0` and every phase
+  `a`, the weak limit `weightedPhaseInfiniteVolume` of the wired random-cluster measures with the
+  couplings of `a` has `HasBoxFiniteEnergy`. -/
 lemma weightedSelectedPhaseFiniteEnergy
     (d : Nat) {P : Type*}
     (phaseJ : P -> Sym2 (Site d) -> Real)

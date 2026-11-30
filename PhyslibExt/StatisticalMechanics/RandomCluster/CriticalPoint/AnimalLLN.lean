@@ -183,7 +183,9 @@ lemma greedyAnimalValue_bddBelow {w : V → ℝ} (hw : ∀ v, 0 ≤ w v) (o : V)
   rintro y ⟨n, rfl⟩
   exact div_nonneg (greedyAnimalValue_nonneg hw o _) (Nat.cast_nonneg n)
 
-/-- Convergence of the normalized greedy animal value. -/
+/-- For nonnegative vertex weights `w` and a vertex `o`, the normalized greedy animal value
+  `greedyAnimalValue w o (n + 1) / n` converges as `n → ∞`, to the limit of the subadditive sequence
+  `greedyAnimalValue_succ_subadditive`. -/
 lemma greedyAnimalValue_lln {w : V → ℝ} (hw : ∀ v, 0 ≤ w v) (o : V) :
     Tendsto (fun n => greedyAnimalValue w o (n + 1) / n) atTop
       (𝓝 (greedyAnimalValue_succ_subadditive hw o).lim) :=
