@@ -2556,4 +2556,127 @@ theorem slabTrap_carrier_disjoint_wallSet_of_stripCond
     exact ⟨hdc, hce, hplow, hpup⟩
   exact Set.disjoint_left.mp (hdisj s hsmem) hpcar hpsmem
 
+private theorem edges_of_isFaceTrap {W : Workspace}
+    {e₁ e₂ : plane × plane} {a b : ℝ}
+    (h : IsFaceTrap W e₁ e₂ a b) : e₁ ∈ edges W ∧ e₂ ∈ edges W := by
+  obtain ⟨-, hsc, -⟩ := h
+  obtain ⟨ha, hb, hab, hinter, -⟩ := hsc
+  obtain ⟨a₁, hslab, ha₁b⟩ := exists_isSlab_right ha hb hab
+  have haa₁ : a < a₁ := hslab.2.2.1
+  have hnone : ∀ c ∈ critX W, ¬ (a < c ∧ c < a₁) := hslab.2.2.2
+  have ham : a < (a + a₁) / 2 := by linarith
+  have hma₁ : (a + a₁) / 2 < a₁ := by linarith
+  have hmb : (a + a₁) / 2 < b := lt_of_lt_of_le hma₁ ha₁b
+  have hmnc : (a + a₁) / 2 ∉ critX W :=
+    fun hmem => hnone _ hmem ⟨ham, hma₁⟩
+  obtain ⟨hm₁, hm₂, -, -, -, -⟩ := hinter _ ham hmb hmnc
+  exact ⟨(mem_crossingEdges.mp hm₁).1, (mem_crossingEdges.mp hm₂).1⟩
+
+/-- Trapezoidal cell of a maximal face strip: the slab cell between the two
+edges over `[a, b]`, with endpoint orders from the strip condition. -/
+noncomputable def faceTrapOf (W : Workspace) (e₁ e₂ : plane × plane)
+    (a b : ℝ) (h : IsFaceTrap W e₁ e₂ a b) : VTrap :=
+  slabTrap a b e₁ e₂ h.2.1.2.2.1
+    (stripCond_endpoint_orders h.2.1).1
+    (stripCond_endpoint_orders h.2.1).2.1
+    (stripCond_endpoint_orders h.2.1).2.2
+
+/-- Edge and abscissa quadruples carrying maximal face strips: both edges
+in `edges W`, both abscissas in `critX W`, satisfying `IsFaceTrap`. -/
+noncomputable def faceQuadruples (W : Workspace) :
+    Finset ((plane × plane) × (plane × plane) × ℝ × ℝ) :=
+  open Classical in
+    ((edges W).toFinset ×ˢ (edges W).toFinset ×ˢ
+      (critX W).toFinset ×ˢ (critX W).toFinset).filter
+      fun q => IsFaceTrap W q.1 q.2.1 q.2.2.1 q.2.2.2
+
+/-- Membership in `faceQuadruples` unfolds to the edge, abscissa and
+`IsFaceTrap` conditions. -/
+theorem mem_faceQuadruples {W : Workspace}
+    {q : (plane × plane) × (plane × plane) × ℝ × ℝ} :
+    q ∈ faceQuadruples W ↔
+      q.1 ∈ edges W ∧ q.2.1 ∈ edges W ∧ q.2.2.1 ∈ critX W ∧
+        q.2.2.2 ∈ critX W ∧ IsFaceTrap W q.1 q.2.1 q.2.2.1 q.2.2.2 := by
+  simp only [faceQuadruples, Finset.mem_filter, Finset.mem_product,
+    List.mem_toFinset, and_assoc]
+
+/-- List of trapezoidal cells of all maximal face strips. -/
+noncomputable def faceTrapList (W : Workspace) : List VTrap :=
+  (faceQuadruples W).attach.toList.map fun q =>
+    faceTrapOf W q.1.1 q.1.2.1 q.1.2.2.1 q.1.2.2.2
+      (mem_faceQuadruples.mp q.2).2.2.2.2
+
+/-- Membership in a face cell unfolds to the slab bounds. -/
+theorem mem_faceTrapOf_carrier {W : Workspace} {e₁ e₂ : plane × plane}
+    {a b : ℝ} (h : IsFaceTrap W e₁ e₂ a b) {p : plane} :
+    p ∈ (faceTrapOf W e₁ e₂ a b h).carrier ↔
+      a < p 0 ∧ p 0 < b ∧ edgeY e₁ (p 0) < p 1 ∧ p 1 < edgeY e₂ (p 0) := by
+  simp only [faceTrapOf, mem_slabTrap_carrier]
+
+/-- Membership in `faceTrapList` unfolds to being a face cell of some
+`IsFaceTrap` witness. -/
+theorem mem_faceTrapList {W : Workspace} {T : VTrap} :
+    T ∈ faceTrapList W ↔
+      ∃ (e₁ e₂ : plane × plane) (a b : ℝ) (h : IsFaceTrap W e₁ e₂ a b),
+        T = faceTrapOf W e₁ e₂ a b h := by
+  simp only [faceTrapList, List.mem_map, Finset.mem_toList]
+  constructor
+  · rintro ⟨q, -, rfl⟩
+    exact ⟨q.1.1, q.1.2.1, q.1.2.2.1, q.1.2.2.2,
+      (mem_faceQuadruples.mp q.2).2.2.2.2, rfl⟩
+  · rintro ⟨e₁, e₂, a, b, h, rfl⟩
+    obtain ⟨he₁, he₂⟩ := edges_of_isFaceTrap h
+    have hmem : (e₁, e₂, a, b) ∈ faceQuadruples W :=
+      mem_faceQuadruples.mpr ⟨he₁, he₂, h.2.1.1, h.2.1.2.1, h⟩
+    exact ⟨⟨(e₁, e₂, a, b), hmem⟩, Finset.mem_attach _ _, rfl⟩
+
+/-- Two consecutive-free edge pairs at `x` that share a free height
+coincide. -/
+theorem consecFreeAt_pair_unique {W : Workspace} {x y : ℝ}
+    (hv : ∀ v ∈ W.allVertices, v 0 ≠ x)
+    {e₁ e₂ e₁' e₂' : plane × plane}
+    (h : ConsecFreeAt W e₁ e₂ x) (h' : ConsecFreeAt W e₁' e₂' x)
+    (h1 : edgeY e₁ x < y) (h2 : y < edgeY e₂ x)
+    (h1' : edgeY e₁' x < y) (h2' : y < edgeY e₂' x) :
+    e₁ = e₁' ∧ e₂ = e₂' := by
+  obtain ⟨hm₁, hm₂, -, -, hconsec, -⟩ := h
+  obtain ⟨hm₁', hm₂', -, -, hconsec', -⟩ := h'
+  have hlow : e₁ = e₁' := by
+    rcases lt_trichotomy (edgeY e₁ x) (edgeY e₁' x) with hcmp | hcmp | hcmp
+    · exact (hconsec e₁' hm₁' ⟨hcmp, lt_trans h1' h2⟩).elim
+    · by_contra hne12
+      exact edgeY_ne_of_mem_crossingEdges hv hm₁ hm₁' hne12 hcmp
+    · exact (hconsec' e₁ hm₁ ⟨hcmp, lt_trans h1 h2'⟩).elim
+  have hhigh : e₂ = e₂' := by
+    rcases lt_trichotomy (edgeY e₂ x) (edgeY e₂' x) with hcmp | hcmp | hcmp
+    · exact (hconsec' e₂ hm₂ ⟨lt_trans h1' h2, hcmp⟩).elim
+    · by_contra hne12
+      exact edgeY_ne_of_mem_crossingEdges hv hm₂ hm₂' hne12 hcmp
+    · exact (hconsec e₂' hm₂' ⟨lt_trans h1 h2', hcmp⟩).elim
+  exact ⟨hlow, hhigh⟩
+
+/-- Face cells are nonempty: the strip's free height at a slab midpoint
+gives a carrier point. -/
+theorem faceTrap_carrier_nonempty {W : Workspace}
+    {e₁ e₂ : plane × plane} {a b : ℝ}
+    (h : IsFaceTrap W e₁ e₂ a b) :
+    (faceTrapOf W e₁ e₂ a b h).carrier.Nonempty := by
+  have hsc : StripCond W e₁ e₂ a b := h.2.1
+  obtain ⟨ha, hb, hab, hinter, -⟩ := hsc
+  obtain ⟨a₁, hslab, ha₁b⟩ := exists_isSlab_right ha hb hab
+  have haa₁ : a < a₁ := hslab.2.2.1
+  have hnone : ∀ c ∈ critX W, ¬ (a < c ∧ c < a₁) := hslab.2.2.2
+  have ham : a < (a + a₁) / 2 := by linarith
+  have hma₁ : (a + a₁) / 2 < a₁ := by linarith
+  have hmb : (a + a₁) / 2 < b := lt_of_lt_of_le hma₁ ha₁b
+  have hmnc : (a + a₁) / 2 ∉ critX W :=
+    fun hmem => hnone _ hmem ⟨ham, hma₁⟩
+  obtain ⟨-, -, -, -, -, y, -, hylo, hyhi⟩ := hinter _ ham hmb hmnc
+  refine ⟨(!₂[(a + a₁) / 2, y] : plane), ?_⟩
+  rw [mem_faceTrapOf_carrier]
+  have hp0 : ((!₂[(a + a₁) / 2, y] : plane)) 0 = (a + a₁) / 2 := rfl
+  have hp1 : ((!₂[(a + a₁) / 2, y] : plane)) 1 = y := rfl
+  rw [hp0, hp1]
+  exact ⟨ham, hmb, hylo, hyhi⟩
+
 end Cslib.Planning.MotionPlanning.VerticalDecomposition
