@@ -94,4 +94,78 @@ theorem empty_score (x y : Fin 0 → ℝ) : linkScore unequal 8 9 4 3 true x y =
 theorem no_spread (x y : Fin 2 → ℝ) : linkScore unequal 8 9 4 0 false x y = 0 := by
   norm_num [linkScore, variation, edgeScore]
 
+private def reflectionLengths : Lengths := ⟨2, 8, 12, by decide, by decide, by decide⟩
+
+private theorem model_spread_pos (L : Lengths) (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : ℝ) :
+    0 < observationSpread L μ v d := by
+  let Q := weightedGaussianObservation (placementMeasure L) μ v d
+  let R : Measure ℝ := volume.restrict (Set.Ioc L.a L.e)
+  have hQR : Q ≪ R := (tilted_absolutelyContinuous _ _).trans (withDensity_absolutelyContinuous _ _)
+  have hb : ∀ᵐ x ∂Q, x ∈ Set.Ioc L.a L.e := hQR.ae_le (ae_restrict_mem measurableSet_Ioc)
+  have hL : MemLp (id : ℝ → ℝ) 2 Q := MemLp.of_bound (by fun_prop) (max |L.a| |L.e|)
+    (hb.mono fun _ hx => abs_le_max_abs_abs hx.1.le hx.2)
+  have hne (c : ℝ) : ∀ᵐ x ∂Q, x ≠ c := by
+    apply (hQR.trans (Measure.absolutelyContinuous_of_le Measure.restrict_le_self)).ae_le
+    change ∀ᵐ x : ℝ ∂volume, x ≠ c
+    rw [ae_iff]
+    simpa only [not_not, Set.ofPred_eq_eq_singleton] using (Real.volume_singleton (a := c))
+  apply Real.sqrt_pos.mpr
+  change 0 < Var[id; Q]
+  refine (variance_nonneg _ _).lt_of_ne' fun hz => ?_
+  obtain ⟨x, heq, hneq⟩ := ((ae_eq_integral_of_variance_eq_zero hL hz).and (hne _)).exists
+  exact hneq heq
+
+private theorem separated_pairs : dispersity (![-3, -5] : Fin 2 → ℝ) ![1, -1] = 0 := by
+  let x : Fin 2 → ℝ := ![-3, -5]
+  let y : Fin 2 → ℝ := ![1, -1]
+  let δ := fun t => |empCDF x t - empCDF y t|
+  have hband (a : Fin 2 → ℝ) (t : ℝ) : empCDF a t ∈ Set.Icc (0 : ℝ) 1 := by
+    refine ⟨by unfold empCDF; positivity, ?_⟩
+    unfold empCDF
+    apply (div_le_one (by norm_num : (0 : ℝ) < (2 : ℕ))).mpr
+    exact_mod_cast (Finset.card_filter_le Finset.univ (fun i => a i ≤ t)).trans_eq (by simp)
+  have hb : BddAbove (Set.range δ) := by
+    refine ⟨1, ?_⟩
+    rintro _ ⟨t, rfl⟩
+    exact abs_le.mpr ⟨by linarith [(hband x t).1, (hband y t).2],
+      by linarith [(hband x t).2, (hband y t).1]⟩
+  have ht : δ (-2) = 1 := by
+    simp only [δ, empCDF_eq_sum_div, Fin.sum_univ_succ, x, y, Finset.univ_unique,
+      Finset.sum_singleton, Matrix.cons_val_zero]
+    norm_num
+  have hl := le_ciSup hb (-2 : ℝ)
+  change δ (-2) ≤ ⨆ t, δ t at hl
+  rw [ht] at hl
+  exact le_antisymm (sub_nonpos.mpr hl) (dispersity_mem x y).1
+
+/-- A nonzero observed spread equal to the model spread gives full variation. Reflecting the
+first sample about length 8 or 12 while subtracting its *raw* mean then distinguishes both
+ends: the first orientation rejects the edge, and the second receives the maximum score. -/
+theorem raw_pair_reflection :
+    let s := observationSpread reflectionLengths 8 9 4
+    let x : Fin 2 → ℝ := ![5, 7]
+    let y : Fin 2 → ℝ := ![6, 4]
+    0 < s ∧ linkScore reflectionLengths 8 9 4 s true x y = 0 ∧
+      linkScore reflectionLengths 8 9 4 s false x y = 2 := by
+  intro s x y
+  have hs : 0 < s := model_spread_pos _ _ _ _
+  have hv : variation s s = 1 := by simp [variation, hs, div_self hs.ne']
+  have mx : (∑ i, x i) / 2 = 6 := by norm_num [x, Fin.sum_univ_succ]
+  have my : (∑ i, y i) / 2 = 5 := by norm_num [y, Fin.sum_univ_succ]
+  have y' : (fun i => y i - 5) = (![1, -1] : Fin 2 → ℝ) := by
+    ext i; fin_cases i <;> norm_num [y]
+  have xs : (fun i => (8 - x i) - 6) = (![-3, -5] : Fin 2 → ℝ) := by
+    ext i; fin_cases i <;> norm_num [x]
+  have xl : (fun i => (12 - x i) - 6) = (![1, -1] : Fin 2 → ℝ) := by
+    ext i; fin_cases i <;> norm_num [x]
+  refine ⟨hs, ?_, ?_⟩
+  · change edgeScore (variation s s)
+      (dispersity (fun i => 8 - x i - (∑ j, x j) / 2) (fun i => y i - (∑ j, y j) / 2)) = 0
+    rw [mx, my, xs, y', hv, separated_pairs]
+    norm_num [edgeScore]
+  · change edgeScore (variation s s)
+      (dispersity (fun i => 12 - x i - (∑ j, x j) / 2) (fun i => y i - (∑ j, y j) / 2)) = 2
+    rw [mx, my, xl, y', hv, identical_sample]
+    norm_num [edgeScore]
+
 end DomainsTest.Biology.ComputationalBiology.ScaffoldEdgeScore
