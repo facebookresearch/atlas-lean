@@ -16,10 +16,11 @@ import Mathlib.Data.Fintype.Prod
 /-!
 # Tests for join-dependency implication and lossless decomposition
 
-Variables are in `ℕ`. Both cases chase `jdTableau ⟨tri⟩ _ x y` with `x b = b` and
+Variables are in `ℕ`. Every case chases `jdTableau ⟨tri⟩ _ x y` with `x b = b` and
 `y i b = 3 * (i + 1) + b`: with `0 → 1` one fd step puts the summary among the rows, so the
 decomposition is lossless; with no dependencies the tableau is terminal without its summary,
-so the decomposition is lossy.
+so the decomposition is lossy; with `⋈[tri]` itself and no functional dependencies one jd step
+adds the summary.
 -/
 
 namespace Cslib.Databases.TableauChase.ImplicationTests
@@ -76,5 +77,19 @@ example : ¬ LosslessDecomposition ℕ ∅ tri := by
   rw [losslessDecomposition_iff_summary_mem (Function.Embedding.refl ℕ) hltri hxy
     Relation.ReflTransGen.refl ht]
   exact hmem
+
+/-- With the join dependency `⋈[tri]` and no functional dependencies, one jd step adds the
+summary to the `tri` tableau, so the chase test proves the (trivial) implication of `⋈[tri]`. -/
+example : ImpliesJD ℕ Finset.univ (∅ : Finset (FD (Fin 3))) {⟨tri⟩} ⟨tri⟩ := by
+  have hxy : Function.Injective (Sum.elim x
+      fun p : Fin tri.length × Fin 3 => y p.1 p.2) := by
+    unfold Function.Injective
+    decide
+  have hstep : ChaseStep (∅ : Finset (FD (Fin 3))) {⟨tri⟩} (jdTableau ⟨tri⟩ hltri x y) _ :=
+    ChaseStep.jd (j := ⟨tri⟩) (u := x) (Finset.mem_singleton_self _) (by decide) (by decide)
+  have hJ : ∀ j' ∈ ({⟨tri⟩} : Finset (JD (Fin 3))), j'.IsOver Finset.univ := by
+    simpa using hltri
+  exact impliesJD_of_summary_mem hJ hltri hxy (Relation.ReflTransGen.single hstep)
+    (by decide)
 
 end Cslib.Databases.TableauChase.ImplicationTests
