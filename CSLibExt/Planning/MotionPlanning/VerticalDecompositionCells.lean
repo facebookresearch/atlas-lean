@@ -2342,4 +2342,218 @@ theorem consecFreeAt_exists_isFaceTrap {W : Workspace} {a b : ℝ}
   obtain ⟨b₀, hb₀sc, hb₀max⟩ := exists_max_stripCond_right ⟨b, ha₀sc⟩
   exact ⟨a₀, b₀, ⟨hstart, hb₀sc, hb₀max⟩, ha₀min a hsc, hb₀max b ha₀sc⟩
 
+/-- A non-critical point strictly between two critical abscissas lies in a
+slab: maximize the critical points below it and minimize those above. -/
+theorem exists_isSlab_around {W : Workspace} {a b x : ℝ}
+    (ha : a ∈ critX W) (hb : b ∈ critX W)
+    (hax : a < x) (hxb : x < b) (hx : x ∉ critX W) :
+    ∃ a' b', IsSlab W a' b' ∧ a ≤ a' ∧ a' < x ∧ x < b' ∧ b' ≤ b := by
+  classical
+  have hneL : ((critX W).toFinset.filter fun c => a ≤ c ∧ c ≤ x).Nonempty :=
+    ⟨a, Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr ha, le_rfl, le_of_lt hax⟩⟩
+  obtain ⟨a', ha'S, hmax⟩ := Finset.exists_max_image _ id hneL
+  have ha'mem : a' ∈ critX W :=
+    List.mem_toFinset.mp (Finset.mem_filter.mp ha'S).1
+  have haa' : a ≤ a' := (Finset.mem_filter.mp ha'S).2.1
+  have ha'x : a' ≤ x := (Finset.mem_filter.mp ha'S).2.2
+  have ha'xlt : a' < x :=
+    lt_of_le_of_ne ha'x (by rintro rfl; exact hx ha'mem)
+  have hneR : ((critX W).toFinset.filter fun c => x ≤ c ∧ c ≤ b).Nonempty :=
+    ⟨b, Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr hb, le_of_lt hxb, le_rfl⟩⟩
+  obtain ⟨b', hb'S, hmin⟩ := Finset.exists_min_image _ id hneR
+  have hb'mem : b' ∈ critX W :=
+    List.mem_toFinset.mp (Finset.mem_filter.mp hb'S).1
+  have hxb' : x ≤ b' := (Finset.mem_filter.mp hb'S).2.1
+  have hb'b : b' ≤ b := (Finset.mem_filter.mp hb'S).2.2
+  have hxb'lt : x < b' :=
+    lt_of_le_of_ne hxb' (by rintro rfl; exact hx hb'mem)
+  refine ⟨a', b', ⟨ha'mem, hb'mem, lt_trans ha'xlt hxb'lt, ?_⟩, haa', ha'xlt,
+    hxb'lt, hb'b⟩
+  intro c hc hbet
+  obtain ⟨hlt1, hlt2⟩ := hbet
+  have hcne : c ≠ x := by rintro rfl; exact hx hc
+  rcases lt_or_gt_of_ne hcne with hlt | hgt
+  · have hcS : c ∈ (critX W).toFinset.filter fun c => a ≤ c ∧ c ≤ x :=
+      Finset.mem_filter.mpr
+        ⟨List.mem_toFinset.mpr hc, le_trans haa' (le_of_lt hlt1), le_of_lt hlt⟩
+    have hle : c ≤ a' := hmax c hcS
+    exact (not_le_of_gt hlt1) hle
+  · have hcS : c ∈ (critX W).toFinset.filter fun c => x ≤ c ∧ c ≤ b :=
+      Finset.mem_filter.mpr
+        ⟨List.mem_toFinset.mpr hc, le_of_lt hgt, le_trans (le_of_lt hlt2) hb'b⟩
+    have hle : b' ≤ c := hmin c hcS
+    exact (not_le_of_gt hlt2) hle
+
+/-- A strip cell over `[a, b]` lies in free space: off the critical lines use
+the surrounding slab, and on an interior critical line merge the two
+adjacent slabs at their midpoints. -/
+theorem slabTrap_carrier_subset_of_stripCond {W : Workspace}
+    (hGP : W.GeneralPosition) {e₁ e₂ : plane × plane} {a b : ℝ}
+    (h : StripCond W e₁ e₂ a b)
+    {h1 : edgeY e₁ a ≤ edgeY e₂ a} {h2 : edgeY e₁ b ≤ edgeY e₂ b}
+    {hnd : edgeY e₁ a < edgeY e₂ a ∨ edgeY e₁ b < edgeY e₂ b} :
+    (slabTrap a b e₁ e₂ h.2.2.1 h1 h2 hnd).carrier ⊆ W.freeSpace := by
+  have ha : a ∈ critX W := h.1
+  have hb : b ∈ critX W := h.2.1
+  have hinter : ∀ x : ℝ, a < x → x < b → x ∉ critX W →
+      ConsecFreeAt W e₁ e₂ x := h.2.2.2.1
+  have hbound : ∀ c ∈ critX W, a < c → c < b → ∀ v ∈ W.allVertices,
+      v 0 = c → v 1 ≤ edgeY e₁ c ∨ edgeY e₂ c ≤ v 1 := h.2.2.2.2
+  intro p hp
+  rw [mem_slabTrap_carrier] at hp
+  obtain ⟨hax, hxb, hplow, hpup⟩ := hp
+  by_cases hxc : p 0 ∈ critX W
+  · obtain ⟨d, hslabL, had⟩ := exists_isSlab_left ha hxc hax
+    obtain ⟨e, hslabR, heb⟩ := exists_isSlab_right hxc hb hxb
+    have hdc : d < p 0 := hslabL.2.2.1
+    have hce : p 0 < e := hslabR.2.2.1
+    have hnoneL : ∀ c ∈ critX W, ¬ (d < c ∧ c < p 0) := hslabL.2.2.2
+    have hnoneR : ∀ c ∈ critX W, ¬ (p 0 < c ∧ c < e) := hslabR.2.2.2
+    have hdx₀ : d < (d + p 0) / 2 := by linarith
+    have hx₀c : (d + p 0) / 2 < p 0 := by linarith
+    have hcx₁ : p 0 < (p 0 + e) / 2 := by linarith
+    have hx₁e : (p 0 + e) / 2 < e := by linarith
+    have hx₀nc : (d + p 0) / 2 ∉ critX W :=
+      fun hmem => hnoneL _ hmem ⟨hdx₀, hx₀c⟩
+    have hx₁nc : (p 0 + e) / 2 ∉ critX W :=
+      fun hmem => hnoneR _ hmem ⟨hcx₁, hx₁e⟩
+    have hc₀ : ConsecFreeAt W e₁ e₂ ((d + p 0) / 2) :=
+      hinter _ (lt_of_le_of_lt had hdx₀) (lt_trans hx₀c hxb) hx₀nc
+    have hc₁ : ConsecFreeAt W e₁ e₂ ((p 0 + e) / 2) :=
+      hinter _ (lt_trans hax hcx₁) (lt_of_lt_of_le hx₁e heb) hx₁nc
+    have hscM : StripCond W e₁ e₂ d e :=
+      stripCond_extend_right (stripCond_of_isSlab hslabL hdx₀ hx₀c hc₀)
+        hslabR hcx₁ hx₁e hc₁ (hbound (p 0) hxc hax hxb)
+    obtain ⟨h₁, h₂, -, -, hconsec, y₀, hy₀mem, hy₀lo, hy₀hi⟩ := hc₀
+    obtain ⟨h₁', h₂', -, -, hconsec', -⟩ := hc₁
+    have hslabM : ∀ v ∈ W.allVertices, v 0 ≤ d ∨ v 0 = p 0 ∨ e ≤ v 0 := by
+      intro v hv
+      rcases hslab_of_isSlab hslabL v hv with hL | hL
+      · exact Or.inl hL
+      · rcases hslab_of_isSlab hslabR v hv with hR | hR
+        · exact Or.inr (Or.inl (le_antisymm hR hL))
+        · exact Or.inr (Or.inr hR)
+    obtain ⟨h1', h2', hnd'⟩ := stripCond_endpoint_orders hscM
+    have hcar0 : (!₂[(d + p 0) / 2, y₀] : plane) ∈
+        (slabTrap d e e₁ e₂ (lt_trans hdc hce) h1' h2' hnd').carrier := by
+      rw [mem_slabTrap_carrier]
+      have hp0 : ((!₂[(d + p 0) / 2, y₀] : plane)) 0 = (d + p 0) / 2 := rfl
+      have hp1 : ((!₂[(d + p 0) / 2, y₀] : plane)) 1 = y₀ := rfl
+      rw [hp0, hp1]
+      exact ⟨hdx₀, lt_trans hx₀c hce, hy₀lo, hy₀hi⟩
+    have hfree0 : (!₂[(d + p 0) / 2, y₀] : plane) ∈ W.freeSpace :=
+      mem_slice.mp hy₀mem
+    have hmem : ∃ q ∈ (slabTrap d e e₁ e₂ (lt_trans hdc hce) h1' h2' hnd').carrier,
+        q ∈ W.freeSpace := ⟨_, hcar0, hfree0⟩
+    have hsub : (slabTrap d e e₁ e₂ (lt_trans hdc hce) h1' h2' hnd').carrier ⊆
+        W.freeSpace :=
+      slabTrap_carrier_subset_of_merge hGP hdc hce hslabM
+        hdx₀ hx₀c hcx₁ hx₁e h₁ h₂ h₁' h₂' hconsec hconsec'
+        (hbound (p 0) hxc hax hxb) hmem
+    apply hsub
+    rw [mem_slabTrap_carrier]
+    exact ⟨hdc, hce, hplow, hpup⟩
+  · obtain ⟨a', b', hslab, -, hax', hxb', -⟩ :=
+      exists_isSlab_around ha hb hax hxb hxc
+    have hc : ConsecFreeAt W e₁ e₂ (p 0) := hinter _ hax hxb hxc
+    have hsc : StripCond W e₁ e₂ a' b' :=
+      stripCond_of_isSlab hslab hax' hxb' hc
+    obtain ⟨h₁, h₂, -, -, hconsec, y₀, hy₀mem, hy₀lo, hy₀hi⟩ := hc
+    obtain ⟨h1', h2', hnd'⟩ := stripCond_endpoint_orders hsc
+    have hcar0 : (!₂[p 0, y₀] : plane) ∈
+        (slabTrap a' b' e₁ e₂ hslab.2.2.1 h1' h2' hnd').carrier := by
+      rw [mem_slabTrap_carrier]
+      have hp0 : ((!₂[p 0, y₀] : plane)) 0 = p 0 := rfl
+      have hp1 : ((!₂[p 0, y₀] : plane)) 1 = y₀ := rfl
+      rw [hp0, hp1]
+      exact ⟨hax', hxb', hy₀lo, hy₀hi⟩
+    have hfree0 : (!₂[p 0, y₀] : plane) ∈ W.freeSpace := mem_slice.mp hy₀mem
+    have hmem : ∃ q ∈ (slabTrap a' b' e₁ e₂ hslab.2.2.1 h1' h2' hnd').carrier,
+        q ∈ W.freeSpace := ⟨_, hcar0, hfree0⟩
+    have hsub : (slabTrap a' b' e₁ e₂ hslab.2.2.1 h1' h2' hnd').carrier ⊆
+        W.freeSpace :=
+      slabTrap_carrier_subset_of_slab hslab.2.2.1 (hslab_of_isSlab hslab)
+        hax' hxb' h₁ h₂ hconsec hmem
+    apply hsub
+    rw [mem_slabTrap_carrier]
+    exact ⟨hax', hxb', hplow, hpup⟩
+
+/-- A strip cell over `[a, b]` meets no vertex wall: a common point lies on
+a wall vertex critical line, so merge the two adjacent slabs there. -/
+theorem slabTrap_carrier_disjoint_wallSet_of_stripCond
+    {W : Workspace} (hGP : W.GeneralPosition)
+    {e₁ e₂ : plane × plane} {a b : ℝ}
+    (h : StripCond W e₁ e₂ a b)
+    {h1 : edgeY e₁ a ≤ edgeY e₂ a} {h2 : edgeY e₁ b ≤ edgeY e₂ b}
+    {hnd : edgeY e₁ a < edgeY e₂ a ∨ edgeY e₁ b < edgeY e₂ b} :
+    ∀ s ∈ wallSet W, Disjoint
+      (slabTrap a b e₁ e₂ h.2.2.1 h1 h2 hnd).carrier s.carrier := by
+  have ha : a ∈ critX W := h.1
+  have hb : b ∈ critX W := h.2.1
+  have hinter : ∀ x : ℝ, a < x → x < b → x ∉ critX W →
+      ConsecFreeAt W e₁ e₂ x := h.2.2.2.1
+  have hbound : ∀ c ∈ critX W, a < c → c < b → ∀ v ∈ W.allVertices,
+      v 0 = c → v 1 ≤ edgeY e₁ c ∨ edgeY e₂ c ≤ v 1 := h.2.2.2.2
+  intro s hs
+  have hsmem : s ∈ wallSet W := hs
+  simp only [wallSet, Set.mem_ofPred_eq] at hs
+  obtain ⟨v, hvmem, hwall⟩ := hs
+  have hsx : s.x = v 0 := by
+    rcases hwall with hup | hdn
+    · simp only [IsUpExt] at hup
+      obtain ⟨hsx, -, -, -⟩ := hup
+      exact hsx
+    · simp only [IsDownExt] at hdn
+      obtain ⟨hsx, -, -, -⟩ := hdn
+      exact hsx
+  rw [Set.disjoint_left]
+  intro p hpT hps
+  have hpsmem : p ∈ s.carrier := hps
+  rw [mem_slabTrap_carrier] at hpT
+  obtain ⟨hax, hxb, hplow, hpup⟩ := hpT
+  simp only [VSeg.carrier, Set.mem_ofPred_eq] at hps
+  obtain ⟨hp0, -, -⟩ := hps
+  have hpv0 : p 0 = v 0 := hp0.trans hsx
+  have hxc : p 0 ∈ critX W := mem_critX.mpr ⟨v, hvmem, hpv0.symm⟩
+  obtain ⟨d, hslabL, had⟩ := exists_isSlab_left ha hxc hax
+  obtain ⟨e, hslabR, heb⟩ := exists_isSlab_right hxc hb hxb
+  have hdc : d < p 0 := hslabL.2.2.1
+  have hce : p 0 < e := hslabR.2.2.1
+  have hnoneL : ∀ c ∈ critX W, ¬ (d < c ∧ c < p 0) := hslabL.2.2.2
+  have hnoneR : ∀ c ∈ critX W, ¬ (p 0 < c ∧ c < e) := hslabR.2.2.2
+  have hdx₀ : d < (d + p 0) / 2 := by linarith
+  have hx₀c : (d + p 0) / 2 < p 0 := by linarith
+  have hcx₁ : p 0 < (p 0 + e) / 2 := by linarith
+  have hx₁e : (p 0 + e) / 2 < e := by linarith
+  have hx₀nc : (d + p 0) / 2 ∉ critX W :=
+    fun hmem => hnoneL _ hmem ⟨hdx₀, hx₀c⟩
+  have hx₁nc : (p 0 + e) / 2 ∉ critX W :=
+    fun hmem => hnoneR _ hmem ⟨hcx₁, hx₁e⟩
+  have hc₀ : ConsecFreeAt W e₁ e₂ ((d + p 0) / 2) :=
+    hinter _ (lt_of_le_of_lt had hdx₀) (lt_trans hx₀c hxb) hx₀nc
+  have hc₁ : ConsecFreeAt W e₁ e₂ ((p 0 + e) / 2) :=
+    hinter _ (lt_trans hax hcx₁) (lt_of_lt_of_le hx₁e heb) hx₁nc
+  have hscM : StripCond W e₁ e₂ d e :=
+    stripCond_extend_right (stripCond_of_isSlab hslabL hdx₀ hx₀c hc₀)
+      hslabR hcx₁ hx₁e hc₁ (hbound (p 0) hxc hax hxb)
+  obtain ⟨h₁, h₂, -, -, -, -⟩ := hc₀
+  obtain ⟨h₁', h₂', -, -, -, -⟩ := hc₁
+  have hslabM : ∀ v ∈ W.allVertices, v 0 ≤ d ∨ v 0 = p 0 ∨ e ≤ v 0 := by
+    intro v hv
+    rcases hslab_of_isSlab hslabL v hv with hL | hL
+    · exact Or.inl hL
+    · rcases hslab_of_isSlab hslabR v hv with hR | hR
+      · exact Or.inr (Or.inl (le_antisymm hR hL))
+      · exact Or.inr (Or.inr hR)
+  obtain ⟨h1', h2', hnd'⟩ := stripCond_endpoint_orders hscM
+  have hdisj : ∀ s ∈ wallSet W, Disjoint
+      (slabTrap d e e₁ e₂ (lt_trans hdc hce) h1' h2' hnd').carrier
+      s.carrier :=
+    slabTrap_carrier_disjoint_wallSet_of_merge hGP hdc hce hslabM
+      hx₀c hcx₁ h₁ h₂ h₁' h₂' (hbound (p 0) hxc hax hxb)
+  have hpcar : p ∈ (slabTrap d e e₁ e₂ (lt_trans hdc hce) h1' h2' hnd').carrier := by
+    rw [mem_slabTrap_carrier]
+    exact ⟨hdc, hce, hplow, hpup⟩
+  exact Set.disjoint_left.mp (hdisj s hsmem) hpcar hpsmem
+
 end Cslib.Planning.MotionPlanning.VerticalDecomposition
