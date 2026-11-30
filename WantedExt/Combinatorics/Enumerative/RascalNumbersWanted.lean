@@ -51,6 +51,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 public import MathlibExt.Combinatorics.Enumerative.RascalBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.RascalNumberIdentities
 public import MathlibExt.Combinatorics.Enumerative.RascalNumbers
+public import MathlibExt.Combinatorics.Enumerative.RascalSubsetCount
 public import MathlibExt.Combinatorics.Enumerative.RascalWordEnds
 public import MathlibExt.Combinatorics.Enumerative.RascalWords
 
@@ -85,20 +86,5 @@ theorem_wanted sum_rascalGen_alternating_even (j m : ℕ) :
         (-1 : ℤ) ^ k * (rascalGen j k (2 * m) : ℤ) =
       (-1 : ℤ) ^ j *
         (if m = 0 then (-1 : ℤ) ^ j else (Nat.choose (m - 1) j : ℤ))
-
-/-- **Generalized Rascal numbers count subsets with few small elements.** For all natural numbers
-$j$, $n$ and $k$, the generalized Rascal number $R^{(j)}_{n,k}$ equals the number of $k$-element
-subsets of $\{0, 1, \dots, n-1\}$ that have at most $j$ elements smaller than $n - k$.
-
-Shifting by one, these are the $k$-element subsets of $\{1, \dots, n\}$ meeting
-$\{1, \dots, n-k\}$ in at most $j$ elements, which is Gregory et al.'s interpretation of
-$\binom{n}{k}_j$.
-
-Source: Amelia Gibbs and Brian K. Miceli, "Two Combinatorial
-Interpretations of Rascal Numbers", Theorem 24. -/
-theorem_wanted rascalGen_eq_card_subset (j n k : ℕ) :
-    rascalGen j k n =
-      Nat.card { S : Finset (Fin n) // S.card = k ∧
-        (S.filter (fun i => i.val < n - k)).card ≤ j }
 
 end MathlibExt.Combinatorics.Enumerative.RascalNumbersWanted
