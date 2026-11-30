@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ModularForms.GammaFundamentalSet
+public import MathlibExt.NumberTheory.ModularForms.CuspTiles
 
 /-!
 # Moving integrals between fundamental sets of conjugate subgroups
@@ -29,12 +30,6 @@ open scoped MatrixGroups Modular Pointwise
 
 namespace GammaFundamentalSet
 
--- `SL(2, ℤ)` is countable.
-theorem countable_SL : Countable SL(2, ℤ) :=
-  Function.Injective.countable (β := Fin 2 → Fin 2 → ℤ)
-    (f := fun g : SL(2, ℤ) => fun i j => (g : Matrix (Fin 2) (Fin 2) ℤ) i j)
-    fun _ _ h => Subtype.ext (Matrix.ext fun i j => congrFun (congrFun h i) j)
-
 -- The effective quotient `Γ / (elements acting trivially)`, acting on `ℍ`.
 abbrev Eff (Γ : Subgroup SL(2, ℤ)) : Type := Γ ⧸ (MulAction.toPermHom Γ ℍ).ker
 
@@ -50,9 +45,8 @@ theorem mk_eq_one_iff {Γ : Subgroup SL(2, ℤ)} (γ : Γ) :
   rw [QuotientGroup.eq_one_iff, MonoidHom.mem_ker, Equiv.Perm.ext_iff]
   rfl
 
-instance (Γ : Subgroup SL(2, ℤ)) : Countable (Eff Γ) := by
-  have := countable_SL
-  exact Quotient.countable
+instance (Γ : Subgroup SL(2, ℤ)) : Countable (Eff Γ) :=
+  Quotient.countable
 
 instance (Γ : Subgroup SL(2, ℤ)) : MeasurableConstSMul (Eff Γ) ℍ where
   measurable_const_smul q := by
