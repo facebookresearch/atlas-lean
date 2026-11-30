@@ -19,7 +19,15 @@ import Mathlib.Tactic.Primality
 # Nonsquare discriminants of truncated logarithmic polynomials
 
 We prove that the discriminants of the truncated logarithmic polynomials of degrees
-`3 * q`, `5 * q`, and `7 * q` are nonsquares for every prime `q`.
+`3 * q`, `5 * q`, and `7 * q` are nonsquares for every prime `q`. For $q$ prime, $m<q$
+and $mq$ odd, nonvanishing of the reduced resultant also rules out a square discriminant
+in degree $mq$.
+
+## References
+
+* John Cullinan and Rylan Gajek-Leonard, *On the Discriminants of Truncated Logarithmic
+  Polynomials*, INTEGERS 25 (2025), Article A39, pp. 1–12, Section 1, Equation (5),
+  Proposition 2, and the modular reductions in the proofs of Theorems 4 and 5.
 -/
 
 namespace MetaMathlibExt
@@ -51,6 +59,10 @@ to $4$ is $L_4 = \operatorname{lcm}(1, 2, 3, 4) = 12$.
 Source: Cullinan and Gajek-Leonard, *On the Discriminants of Truncated
 Logarithmic Polynomials*, INTEGERS 25 (2025), Article A39, Section 1. -/
 public theorem truncatedLogLcm_four : truncatedLogLcm 4 = 12 := by
+  decide
+
+/-- The least common multiple of the integers from $1$ through $9$ is $L_9 = 2520$. -/
+public theorem truncatedLogLcm_nine : truncatedLogLcm 9 = 2520 := by
   decide
 
 /-- **Scaled truncated logarithmic polynomial.** For a natural number $n$, let
@@ -415,14 +427,21 @@ private lemma reducedPoly_monomial {p e n : ℕ} [Fact p.Prime] (he : e ≠ 0)
     omega
   simp [hm, he, reducedPoly]
 
-private lemma mod_resultant_monomial {p e n : ℕ} [Fact p.Prime] (he : e ≠ 0)
+/-- **The truncated logarithmic resultant modulo a prime in the monomial range.** Let $p$ be
+prime and $e > 0$, with $p^e \le n < p^{e+1}$ and $n < 2p^e$. Then in $\mathbb{Z}/p\mathbb{Z}$,
+$\mathcal{P}_n = (L_n/p^e)^{n-1}((-1)^{n-1})^{p^e}$, where $L_n/p^e$ is the integer quotient. -/
+public lemma mod_resultant_monomial {p e n : ℕ} [Fact p.Prime] (he : e ≠ 0)
     (hlo : p ^ e ≤ n) (hhi : n < p ^ (e + 1)) (hhalf : n < 2 * p ^ e) :
     (truncatedLogResultantProduct n : ZMod p) =
       (↑(truncatedLogLcm n / p ^ e) : ZMod p) ^ (n - 1) * ((-1) ^ (n - 1)) ^ p ^ e := by
   have hn := (pow_pos (Fact.out : p.Prime).pos e).trans_le hlo
   rw [mod_resultant hlo hhi, reducedPoly_monomial he hlo hhalf, resultant_geom_X hn]
 
-private lemma monomial_resultant_ne_zero {p e n : ℕ} [Fact p.Prime] (he : e ≠ 0)
+/-- Let `p` be prime and let `e ≠ 0`, with `p ^ e ≤ n < p ^ (e + 1)` and `n < 2 * p ^ e`.
+Then the truncated logarithmic resultant product `𝒫ₙ` is nonzero modulo `p`: the scaled
+polynomial reduces to a nonzero multiple of `X ^ (p ^ e)`, and the geometric sum has
+constant coefficient one. -/
+public lemma monomial_resultant_ne_zero {p e n : ℕ} [Fact p.Prime] (he : e ≠ 0)
     (hlo : p ^ e ≤ n) (hhi : n < p ^ (e + 1)) (hhalf : n < 2 * p ^ e) :
     (truncatedLogResultantProduct n : ZMod p) ≠ 0 := by
   rw [mod_resultant_monomial he hlo hhi hhalf]
@@ -804,6 +823,34 @@ private lemma nonsquare_seven {q : ℕ} (hq : q.Prime) :
     bezout_seven
 
 end not_isSquare_discr_truncatedLog_three_five_seven_mul
+
+open not_isSquare_discr_truncatedLog_three_five_seven_mul in
+/-- **Nonsquare discriminant from a reduced resultant.** Let $q$ be prime, let $m<q$, and suppose
+$mq$ is odd, which forces $m\ge 1$. Write $R=\mathbb{Z}/q\mathbb{Z}$. If
+$\operatorname{Res}(\sum_{j=0}^{mq-1} x^j,\sum_{j=1}^m j^{-1}x^j)\ne 0$ in $R$, then the
+discriminant of $F_{mq}(x)=1+x+x^2/2+\cdots+x^{mq}/(mq)$ is not a square in $\mathbb{Q}$. -/
+public lemma not_isSquare_discr_truncatedLog_mul_prime_of_resultant_ne_zero {m q : ℕ}
+    (hq : q.Prime) (hmq : m < q) (hodd : Odd (m * q))
+    (hres : resultant (∑ j ∈ Finset.range (m * q), (X : (ZMod q)[X]) ^ j)
+      (∑ j ∈ Finset.Icc 1 m, C ((j : ZMod q)⁻¹) * X ^ j) ≠ 0) :
+    ¬ IsSquare (truncatedLogPolynomial (m * q)).discr := by
+  have : Fact q.Prime := ⟨hq⟩
+  have hm : 1 ≤ m := Nat.one_le_iff_ne_zero.mpr fun h => by simp [h] at hodd
+  have hlo : q ^ 1 ≤ m * q := by
+    rw [pow_one]
+    exact Nat.le_mul_of_pos_left q hm
+  have hhi : m * q < q ^ (1 + 1) := by
+    rw [pow_two]
+    exact Nat.mul_lt_mul_of_pos_right hmq hq.pos
+  have hmz : (m : ZMod q) ≠ 0 := by
+    rw [ne_eq, ZMod.natCast_eq_zero_iff]
+    exact fun h => hmq.not_ge (Nat.le_of_dvd hm h)
+  have hg : reducedPoly q m (1 == 0) = ∑ j ∈ Finset.Icc 1 m, C ((j : ZMod q)⁻¹) * X ^ j := by
+    simp [reducedPoly]
+  apply nonsquare_of_odd_mul hodd hmz
+  rw [mod_resultant hlo hhi, pow_one, Nat.mul_div_cancel _ hq.pos, hg]
+  exact mul_ne_zero (pow_ne_zero _ (by simpa using lcm_quotient_ne_zero hlo hhi))
+    (pow_ne_zero _ hres)
 
 /-- **Nonsquare discriminants of $F_{3q}$, $F_{5q}$ and $F_{7q}$.** Let
 $F_n(x) = 1 + x + x^2/2 + \cdots + x^n/n$ be the truncated logarithmic polynomial. For every
