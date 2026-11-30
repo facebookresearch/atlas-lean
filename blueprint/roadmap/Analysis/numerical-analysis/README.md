@@ -26,6 +26,7 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [Stationary iterative methods](stationary-iterative-methods/README.md)
 - [Strang's lemma](strang-s-lemma/README.md)
 - [Trust-region methods](trust-region-methods/README.md)
+- [Verification, validation and reproducibility of simulations](simulation-verification-and-validation/README.md)
 - [Decidability and complexity of bounded delta-SMT](decidability-and-complexity-of-bounded-delta-smt.md)
 - [delta-weakening and delta-complete decision procedures](delta-weakening-and-delta-complete-decision-procedures.md)
 - [Floating-point interval arithmetic with directed rounding is sound](floating-point-interval-arithmetic-with-directed-rounding-is.md)
@@ -37,6 +38,7 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [Upwind scheme](upwind-scheme/README.md)
 - [Finite-volume schemes for transport](finite-volume-schemes-for-transport/README.md)
 - [Operator splitting](operator-splitting/README.md)
+- [Engineering and science applications of scientific computing](engineering-science-applications.md)
 
 ## Related topics
 
