@@ -231,7 +231,7 @@ private theorem iw_t_figSix_adj (x y : Fin 7) :
 -- Every vertex has at most one earlier neighbour, its parent, so no edge is filled.
 theorem inducedGraph_figSixTree : inducedGraph (Equiv.refl (Fin 7)) figSixTree = figSixTree :=
  by
-  apply inducedGraph_eq_self
+  apply inducedGraph_eq_self_of_isClique_earlierNeighbours
   intro v
   fin_cases v <;> apply IsClique.of_subsingleton <;> intro x hx y hy <;>
     revert hx hy <;> fin_cases x <;> fin_cases y <;> intro hx hy <;>
@@ -259,7 +259,7 @@ theorem inducedWidth_figSixTree : inducedWidth (Equiv.refl (Fin 7)) figSixTree =
     decide
 
 #print axioms fillEarlierNeighbours_eq_self_iff
-#print axioms inducedGraph_eq_self
+#print axioms inducedGraph_eq_self_of_isClique_earlierNeighbours
 #print axioms inducedGraph_pathGraph
 #print axioms inducedWidth_pathGraph
 #print axioms inducedWidth_pathGraph_of_le_one
