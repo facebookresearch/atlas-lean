@@ -29,13 +29,12 @@ example : threeAgentMarket.ttcRounds ≤ 3 := by
 example : threeAgentMarket.ttcRemaining 3 = ∅ := by
   simpa using threeAgentMarket.ttcRemaining_natCard
 
-/-- The TTC allocation of the three-agent market is the assignment `ttcAssign`, a
-bijection from agents to houses. -/
+/-- The assignment `ttcAssign` of the three-agent market is a bijection from agents to
+houses. -/
 example : Function.Bijective threeAgentMarket.ttcAssign :=
   threeAgentMarket.ttcAssign_bijective
 
-/-- Every agent leaves on a top trading cycle in its round, receiving its favorite
-house among those still present. -/
+/-- The assignment unfolds to the endowment of the owner the agent points to in its round. -/
 example (i : Fin 3) :
     threeAgentMarket.ttcAssign i =
       threeAgentMarket.endowment
