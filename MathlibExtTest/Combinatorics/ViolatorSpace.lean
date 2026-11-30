@@ -62,4 +62,10 @@ example : noViolators.IsBasis ∅ {true} := by
   intro B hB
   exact False.elim (hB.not_ge (Finset.empty_subset B))
 
+-- Matching the violators is not enough: the empty subset already does so.
+example : ¬ noViolators.IsBasis {true} {true} := by
+  intro h
+  have hproper : (∅ : Finset Bool) ⊂ {true} := by decide
+  exact h.2.2 hproper rfl
+
 end ViolatorSpaceTest
