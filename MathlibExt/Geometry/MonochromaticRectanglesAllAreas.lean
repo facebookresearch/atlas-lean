@@ -44,6 +44,17 @@ namespace MathlibExt.Geometry.MonochromaticRectanglesAllAreasErdosProblem189Want
 def IsRectangleOfArea (a b c d : EuclideanSpace ℝ (Fin 2)) (A : ℝ) : Prop :=
   inner ℝ (b - a) (c - b) = 0 ∧ d = a + (c - b) ∧ dist a b * dist b c = A
 
+/-- **A rectangle from perpendicular edges.** If the vectors `u` and `v` are perpendicular and
+have length product `A`, then `a`, `a + u`, `a + u + v`, and `a + v` are, in order, the vertices
+of a rectangle of area `A`. -/
+lemma isRectangleOfArea_add (a u v : EuclideanSpace ℝ (Fin 2)) {A : ℝ}
+    (hperp : inner ℝ u v = 0) (harea : ‖u‖ * ‖v‖ = A) :
+    IsRectangleOfArea a (a + u) (a + u + v) (a + v) A := by
+  refine ⟨?_, ?_, ?_⟩
+  · simpa using hperp
+  · simp
+  · simpa [dist_eq_norm'] using harea
+
 /-- Erdős Problem 189: for every finite colouring of `ℝ²` some colour class contains the four
 vertices of a rectangle of every area `A > 0`. -/
 def colourClassContainsRectanglesOfEveryArea : Prop :=
