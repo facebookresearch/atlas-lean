@@ -257,16 +257,15 @@ private lemma hasDensity_one_compl_of_zero {A : Set ℕ} (hA : A.HasDensity 0) :
   field_simp
   linarith
 
-/--
-Resolved true: by Tao's bounds `τ(n/m)/m ≤ G(n) ≤ τ(n)` for every divisor `m > 1` of `n` (for
-example `τ(n)/4 ≤ G(n)` for even `n`), `G(n)` grows like `τ(n)`; erdosproblems.com/673 records that
-the answer to the first question is yes, and Erdős himself called it trivial in 1982. Source: T. F.
-Bloom, Erdős Problems, Problem #673, https://www.erdosproblems.com/673 (status PROVED); resolution:
-erdosproblems.com/673 (T. Tao's observation); P. Erdős, Some of my favourite problems which recently
-have been solved (1982), 59-79, erdosproblems.com/673: Tao observed τ(n/m)/m ≤ G(n) ≤ τ(n) for every
-divisor m > 1 of n, so G(n) behaves like τ(n) and 'the answer to the first question is yes'; in
-[Er82e] Erdős observes that G(n) → ∞ for almost all n is trivial, https://www.erdosproblems.com/673.
--/
+/-- **Divergence of the divisor ratio sum for almost all integers.** For every real `K`,
+`G(n) > K` on a set of natural density one. Tao's bounds are `τ(n/m)/m ≤ G(n) ≤ τ(n)` for
+any divisor `m > 1` of a positive `n`. For even positive `n` this gives `τ(n)/4 ≤ G(n)`;
+there is no uniform positive constant in this lower comparison for all `n`, since
+`G(p) = 1/p` and `τ(p) = 2` for a prime `p`.
+
+Sources: T. F. Bloom, *Erdős Problems*, Problem #673, https://www.erdosproblems.com/673
+(T. Tao's observation); P. Erdős, *Some of my favourite problems which recently have been
+solved* (1982), pp. 59–79, §6. -/
 public theorem divisorRatioSumTendsToInfinityAlmostAll_holds :
     divisorRatioSumTendsToInfinityAlmostAll := by
   intro K
