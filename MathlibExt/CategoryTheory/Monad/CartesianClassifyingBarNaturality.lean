@@ -214,7 +214,12 @@ theorem classifyingBarMap_app_op_mk (f : M ⟶ N) (n : ℕ) :
         𝟙 ((𝟙_ C) ⊗ (monadPow (tensorMonad M.X) n).obj (𝟙_ C))) ≫
       (tensorLeft (𝟙_ C)).map ((monadPowHom (tensorMonadHom f) n).app (𝟙_ C)) = _
   rw [Functor.map_id, Functor.map_id]
-  simp only [Category.id_comp]
+  let A := (tensorLeft (𝟙_ C)).obj ((monadPow (tensorMonad M.X) n).obj (𝟙_ C))
+  let q := (tensorLeft (𝟙_ C)).map
+    ((monadPowHom (tensorMonadHom f) n).app (𝟙_ C))
+  change (𝟙 A ≫ 𝟙 A) ≫ q = q
+  exact (congrArg (fun h : A ⟶ A => h ≫ q) (Category.id_comp (𝟙 A))).trans
+    (Category.id_comp q)
 
 /-- Let C be a cartesian monoidal category with independent object and morphism universes u,v, and I
 its tensor unit. For an internal monoid M, put T_M(X)=M⊗X, B_M(n)=I⊗T_M^n(I), and
