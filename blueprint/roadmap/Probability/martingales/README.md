@@ -21,6 +21,9 @@ Discrete-time martingales, sub- and supermartingales: convergence theorems (almo
 - [Prophet inequalities](prophet-inequalities/README.md)
 - [Perturbation lemma](exists-ne-state-price-of-ne-zero.md)
 - [Second fundamental theorem of asset pricing (finite one-period, gains form)](one-period-second-fundamental-theorem-as.md)
+- [Filtration sampled on a finite schedule](finite-schedule-filtration.md)
+- [The sampled filtration at a scheduled index](finite-schedule-filtration-apply.md)
+- [Stopping-time equivalence on a finite schedule](finite-schedule-stopping-equiv.md)
 
 ## Related topics
 
