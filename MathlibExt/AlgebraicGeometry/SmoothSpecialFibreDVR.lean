@@ -53,6 +53,34 @@ lemma apply_fromSpec_eq_comap {U : X.Opens} (hU : IsAffineOpen U) (x : Spec Γ(X
     hU le_top, IsAffineOpen.fromSpec_top, Scheme.isoSpec_Spec_inv, Spec.map_comp,
     Scheme.Hom.comp_apply]
 
+omit [IsDomain R] [IsDiscreteValuationRing R] [Smooth f] in
+/-- Let `U` be an affine open of `X` and `η ∈ U` a generic point of its fibre: every point `y ⤳ η`
+with `f y = f η` is `η`. Then the prime of `Γ(X, U)` corresponding to `η` is minimal over the image
+of the prime `f η` of `R` along `R → Γ(X, U)`. -/
+lemma primeIdealOf_mem_minimalPrimes_map {U : X.Opens} (hU : IsAffineOpen U) {η : X} (hηU : η ∈ U)
+    (hgen : ∀ y, y ⤳ η → f y = f η → y = η) :
+    (hU.primeIdealOf ⟨η, hηU⟩).asIdeal ∈
+      (Ideal.map ((Scheme.ΓSpecIso R).inv ≫ f.appLE ⊤ U le_top).hom
+        (f η).asIdeal).minimalPrimes := by
+  set x' : U := ⟨η, hηU⟩
+  set φ := ((Scheme.ΓSpecIso R).inv ≫ f.appLE ⊤ U le_top).hom
+  have hfrom : hU.fromSpec (hU.primeIdealOf x') = η := hU.fromSpec_primeIdealOf x'
+  have hcomap : (f η).asIdeal = (hU.primeIdealOf x').asIdeal.comap φ :=
+    congrArg PrimeSpectrum.asIdeal (hfrom ▸ apply_fromSpec_eq_comap f hU (hU.primeIdealOf x'))
+  refine ⟨⟨inferInstance, Ideal.map_le_iff_le_comap.mpr hcomap.le⟩, fun p hp hpq ↦ ?_⟩
+  have := hp.1
+  let P : Spec Γ(X, U) := ⟨p, hp.1⟩
+  have hsp : hU.fromSpec P ⤳ η := hfrom ▸
+    ((PrimeSpectrum.le_iff_specializes P (hU.primeIdealOf x')).mp hpq).map hU.fromSpec.continuous
+  have hfP : f (hU.fromSpec P) = f η := by
+    rw [apply_fromSpec_eq_comap f hU P]
+    refine PrimeSpectrum.ext (le_antisymm ?_ (Ideal.map_le_iff_le_comap.mp hp.2))
+    exact hcomap ▸ Ideal.comap_mono hpq
+  have hPη := hgen _ hsp hfP
+  rw [← hfrom] at hPη
+  have := hU.fromSpec.isOpenEmbedding.injective hPη
+  exact (congrArg PrimeSpectrum.asIdeal this).ge
+
 private theorem isDiscreteValuationRing_stalk_aux {η : X} (hη : f η = IsLocalRing.closedPoint R)
     (hgen : ∀ y, y ⤳ η → f y = IsLocalRing.closedPoint R → y = η) :
     haveI := isDomain_stalk_of_smooth f η
@@ -70,28 +98,11 @@ private theorem isDiscreteValuationRing_stalk_aux {η : X} (hη : f η = IsLocal
     (f.smooth_appLE (isAffineOpen_top (Spec R)) hU le_top)
   let x' : U := ⟨η, hηU⟩
   set q := (hU.primeIdealOf x').asIdeal with hq_def
-  have hfrom : hU.fromSpec (hU.primeIdealOf x') = η := hU.fromSpec_primeIdealOf x'
-  have hIq : Ideal.map (algebraMap R Γ(X, U)) (maximalIdeal R) ≤ q := by
-    rw [Ideal.map_le_iff_le_comap]
-    have h := congrArg PrimeSpectrum.asIdeal
-      ((apply_fromSpec_eq_comap f hU (hU.primeIdealOf x')).symm.trans (hfrom ▸ hη))
-    exact h.symm.le
   have hq : q ∈ (Ideal.map (algebraMap R Γ(X, U)) (maximalIdeal R)).minimalPrimes := by
-    refine ⟨⟨inferInstance, hIq⟩, fun p hp hpq ↦ ?_⟩
-    have := hp.1
-    let P : Spec Γ(X, U) := ⟨p, hp.1⟩
-    have hsp : hU.fromSpec P ⤳ η := hfrom ▸
-      ((PrimeSpectrum.le_iff_specializes P (hU.primeIdealOf x')).mp hpq).map
-        hU.fromSpec.continuous
-    have hclosed : f (hU.fromSpec P) = IsLocalRing.closedPoint R := by
-      rw [apply_fromSpec_eq_comap f hU P]
-      refine PrimeSpectrum.ext ((IsLocalRing.maximalIdeal.isMaximal R).eq_of_le
-        (Ideal.comap_isPrime φB.hom p).ne_top ?_).symm
-      exact Ideal.map_le_iff_le_comap.mp hp.2
-    have hPη := hgen _ hsp hclosed
-    rw [← hfrom] at hPη
-    have := hU.fromSpec.isOpenEmbedding.injective hPη
-    exact (congrArg PrimeSpectrum.asIdeal this).ge
+    have h := primeIdealOf_mem_minimalPrimes_map f hU hηU
+      (fun y hy hfy ↦ hgen y hy (hfy.trans hη))
+    rw [hη] at h
+    exact h
   let _ := X.presheaf.algebra_section_stalk x'
   have := hU.isLocalization_stalk x'
   have hdvr := Algebra.Smooth.isDiscreteValuationRing_localization_of_mem_minimalPrimes hq
