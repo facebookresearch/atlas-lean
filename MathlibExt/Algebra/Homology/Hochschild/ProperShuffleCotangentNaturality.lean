@@ -80,6 +80,7 @@ private theorem shuffleCutEnd_linear_naturality (g : A →ₗ[k] B) {n : ℕ}
   rcases z with ⟨⟨p, q⟩, h⟩
   subst n
   rw [TensorPower.shuffleCutEnd_eq_cast, TensorPower.shuffleCutEnd_eq_cast]
+  simp only [TensorPower.cast_refl]
   change (PiTensorProduct.map (fun _ : Fin (p + q) => g)).comp
       (TensorPower.signedShuffleEnd (k := k) (V := A) p q) =
     (TensorPower.signedShuffleEnd (k := k) (V := B) p q).comp
@@ -98,7 +99,7 @@ private theorem coefficientShuffleCutEnd_linear_naturality (g : A →ₗ[k] B)
       (coefficientShuffleCutEnd k B N z).comp
         (TensorProduct.map f (PiTensorProduct.map (fun _ : Fin n => g))) := by
   rw [coefficientShuffleCutEnd_eq_map, coefficientShuffleCutEnd_eq_map]
-  apply TensorProduct.ext
+  apply TensorProduct.ext'
   intro m t
   simp only [LinearMap.comp_apply, TensorProduct.map_tmul, LinearMap.id_apply]
   exact congrArg (fun y => f m ⊗ₜ[k] y)
@@ -222,7 +223,16 @@ private theorem signedRawShuffle_compatible_naturality (g : A →ₐ[k] B)
   apply PiTensorProduct.ext
   apply MultilinearMap.ext
   intro b
-  simp only [LinearMap.comp_apply, TensorProduct.map_tmul, linearMap_tprod]
+  change linearMap g.toNonUnitalAlgHom f (p + q)
+      (signedRawShuffle k A M p q
+        ((a₀ ⊗ₜ[k] PiTensorProduct.tprod k a) ⊗ₜ[k]
+          (m ⊗ₜ[k] PiTensorProduct.tprod k b))) =
+    signedRawShuffle k B N p q
+      ((linearMap g.toNonUnitalAlgHom
+        (regularCoefficientMap g.toNonUnitalAlgHom : ULift.{w} A →ₗ[k] ULift.{w'} B) p
+          (a₀ ⊗ₜ[k] PiTensorProduct.tprod k a)) ⊗ₜ[k]
+        (linearMap g.toNonUnitalAlgHom f q (m ⊗ₜ[k] PiTensorProduct.tprod k b)))
+  rw [linearMap_tprod, linearMap_tprod]
   rw [signedRawShuffle_tprod_eq_cut, signedRawShuffle_tprod_eq_cut]
   let x := (a₀.down • m) ⊗ₜ[k]
     TensorPower.mulEquiv (PiTensorProduct.tprod k a ⊗ₜ[k] PiTensorProduct.tprod k b)
@@ -442,7 +452,8 @@ by
       (pairing k A M).f n ≫ F₂.f n
     apply HomologicalComplex.mapBifunctor.hom_ext
       (K₁ := chainComplex k A (ULift.{w} A)) (K₂ := chainComplex k A M)
-      (F := curriedTensor (ModuleCat.{max u v w} k)) (c := ComplexShape.down ℕ)
+      (F := MonoidalCategory.curriedTensor (ModuleCat.{max u v w} k))
+      (c := ComplexShape.down ℕ)
     intro p q h
     rw [← Category.assoc, HomologicalComplex.ιTensorObj_tensorHom, Category.assoc]
     change (F₁.f p ⊗ₘ F₂.f q) ≫
@@ -520,8 +531,8 @@ theorem chainMap_id :
   apply HomologicalComplex.hom_ext
   intro n
   apply ModuleCat.hom_ext
-  change quotientLinearMap k (AlgHom.id k A) (LinearMap.id : M →ₗ[k] M) n = LinearMap.id
-  exact quotientLinearMap_id k n
+  simpa only [HomologicalComplex.id_f, ModuleCat.hom_id, chainMap_f] using
+    (quotientLinearMap_id k (A := A) (M := M) n)
 
 /-- Let k be commutative, A,B,C commutative k-algebras and M,N,P modules over them with induced
 k-actions. Given algebra maps g,h and compatible k-linear coefficient maps f,f′, the quotient
@@ -541,9 +552,8 @@ theorem chainMap_comp {C : Type v} [CommRing C] [Algebra k C]
   apply HomologicalComplex.hom_ext
   intro n
   apply ModuleCat.hom_ext
-  change (quotientLinearMap k h f' n).comp (quotientLinearMap k g f n) =
-    quotientLinearMap k (h.comp g) (f'.comp f) n
-  exact quotientLinearMap_comp k g h f f' n
+  simpa only [HomologicalComplex.comp_f, ModuleCat.hom_comp, chainMap_f] using
+    (quotientLinearMap_comp k g h f f' n)
 
 /-- Let k be a commutative ring, A and B commutative k-algebras, M a left A-module and N a left
 B-module, with their k-actions induced by the algebra maps. Let g : A → B be a k-algebra map and
@@ -552,7 +562,7 @@ restriction of chainMap(g,f) along n ↦ n+1. It maps properCotangentComplex(A,M
 properCotangentComplex(B,N), whose degree-n terms are the proper quotient terms in degree n+1. -/
 def cotangentChainMap (g : A →ₐ[k] B) (f : M →ₗ[k] N) (hf : ∀ a m, f (a • m) = g a • f m) :
     properCotangentComplex k A M ⟶ properCotangentComplex k B N :=
-  HomologicalComplex.restrictionMap (chainMap k g f hf) ComplexShape.positiveNatEmbedding
+  HomologicalComplex.restrictionMap (chainMap k g f hf) ChainComplex.kernelTailEmbedding
 
 /-- Let k be a commutative ring, A and B commutative k-algebras, M a left A-module and N a left
 B-module, with their k-actions induced by the algebra maps. Let g : A → B be a k-algebra map and
@@ -561,7 +571,9 @@ cotangentChainMap(g,f) is quotientLinearMap(g,f,n+1). Thus its tensor representa
 by f⊗g^{⊗(n+1)}. -/
 theorem cotangentChainMap_f (g : A →ₐ[k] B) (f : M →ₗ[k] N)
     (hf : ∀ a m, f (a • m) = g a • f m) (n : ℕ) :
-    ((cotangentChainMap k g f hf).f n).hom = quotientLinearMap k g f (n + 1) := rfl
+    ((cotangentChainMap k g f hf).f n).hom = quotientLinearMap k g f (n + 1) := by
+  change ((chainMap k g f hf).f (n + 1)).hom = quotientLinearMap k g f (n + 1)
+  exact chainMap_f k g f hf (n + 1)
 
 /-- Let k be a commutative ring, A and B commutative k-algebras, M a left A-module and N a left
 B-module, with their k-actions induced by the algebra maps. Let g : A → B be a k-algebra map and
@@ -587,6 +599,7 @@ theorem degreeMap_naturality (g : A →ₐ[k] B) (f : M →ₗ[k] N) (hf : ∀ a
   let D₁ := (properCotangentDegreeMap k B N).hom
   let D₀ := (properCotangentDegreeMap k A M).hom
   let F₁ := ((coefficientFormAlgebraComplexMap k g f hf).f 1).hom
+  simp only [ModuleCat.hom_comp, chainMap_f]
   change D₁.comp (quotientLinearMap k g f 1) = F₁.comp D₀
   refine LinearMap.ext (fun z : (M ⊗[k] TensorPower k 1 A) ⧸ rawPositiveRelations k A M 1 => ?_)
   refine Quotient.inductionOn' z (fun x : M ⊗[k] TensorPower k 1 A => ?_)
@@ -644,7 +657,11 @@ theorem augmentation_naturality (g : A →ₐ[k] B) (f : M →ₗ[k] N)
       (ChainComplex.single₀ (ModuleCat.{max u v w} k)).map (cotangentModuleMap k g f hf)).f 0)
   simp only [HomologicalComplex.comp_f, properShuffleCotangentMap_f_zero,
       ChainComplex.single₀_map_f_zero]
-  exact scalarAugmentation_naturality k g f hf
+  have hzero : (cotangentChainMap k g f hf).f 0 = (chainMap k g f hf).f 1 := by
+    apply ModuleCat.hom_ext
+    exact (cotangentChainMap_f k g f hf 0).trans (chainMap_f k g f hf 1).symm
+  exact (congrArg (fun t => t ≫ properCotangentScalarAugmentation k B N) hzero).trans
+    (scalarAugmentation_naturality k g f hf)
 
 end Complexes
 

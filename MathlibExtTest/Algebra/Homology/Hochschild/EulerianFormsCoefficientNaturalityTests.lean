@@ -56,10 +56,14 @@ private instance coefficientTower : IsScalarTower ℚ A M :=
     rw [augment.commutes]
     rfl)
 
-local instance : Module Aᵐᵒᵖ M := opModule A M
-local instance : SMulCommClass A Aᵐᵒᵖ M := actionsComm A M
-local instance : SMulCommClass ℚ Aᵐᵒᵖ M := kOpComm ℚ A M
-local instance : IsScalarTower ℚ Aᵐᵒᵖ M := kOpTower ℚ A M
+private instance coefficientOppositeAction : Module Aᵐᵒᵖ M :=
+  Module.oppositeOfCommutingAction A M
+private instance coefficientActionsComm : SMulCommClass A Aᵐᵒᵖ M :=
+  Module.oppositeOfCommutingAction_actionsComm A M
+private instance coefficientOppositeComm : SMulCommClass ℚ Aᵐᵒᵖ M :=
+  Module.oppositeOfCommutingAction_smulComm A M (R := ℚ)
+private instance coefficientOppositeTower : IsScalarTower ℚ Aᵐᵒᵖ M :=
+  Module.oppositeOfCommutingAction_isScalarTower A M (R := ℚ)
 
 private abbrev Forms := M ⊗[A] (⋀[A]^2 Ω)
 private abbrev C := Symmetric.chainComplex ℚ A M
@@ -89,7 +93,7 @@ private lemma detector_ω : formDetector ω = 1 := by
     funext i
     exact (KaehlerDifferential.mvPolynomialBasis_apply ℚ (Fin 2) i).symm
   rw [hb, Module.Basis.det_self, map_one]
-  rfl
+  simp only [m₁, ULift.down_up, mul_one]
 
 private instance factorialTwo : Invertible ((2 : ℕ).factorial : ℚ) :=
   invertibleOfNonzero (by norm_num)
@@ -123,16 +127,20 @@ private lemma π_twice : π (twiceH.hom z) = (4 : ℚ) • ω := by
   rw [h, π_z, twiceForms.map_smul, twiceForms_ω, smul_smul]
   norm_num
 private lemma scaledπ_twice : scaledπ (twiceH.hom z) = (2 : ℚ) • ω := by
-  rw [scaledCoefficientFormHomologyMap, LinearMap.smul_apply, π_twice, smul_smul]
+  change (⅟ ((2 : ℕ).factorial : ℚ)) • π (twiceH.hom z) = (2 : ℚ) • ω
+  rw [π_twice, smul_smul]
   norm_num [invOf_eq_inv]
 
-private def raw (a : Fin 2 → A) : C.X 2 := m₁ ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ a
+private def raw (a : Fin 2 → A) : M ⊗[ℚ] (⨂[ℚ]^2 A) :=
+  m₁ ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ a
 private def x : Fin 2 → A := MvPolynomial.X
 private def y : Fin 2 → A :=
   fun i => if i = 0 then MvPolynomial.X 1 else MvPolynomial.X 0
-private def normalizedWord (a : Fin 2 → A) : N.X 2 :=
+private def normalizedWord (a : Fin 2 → A) :
+    M ⊗[ℚ] (⨂[ℚ]^2 (quotientCarrier ℚ A)) :=
   (ModuleCat.Algebra.Hochschild.normalizationLevelMap ℚ A M 2).hom (raw a)
-private def a₂ : N.X 2 := normalizedWord x - normalizedWord y
+private def a₂ : M ⊗[ℚ] (⨂[ℚ]^2 (quotientCarrier ℚ A)) :=
+  normalizedWord x - normalizedWord y
 private abbrev normalizedπ := normalizedCoefficientDifferentialFormChainMap ℚ A M
 private lemma normalized_projection : (normalizedπ.f 2).hom a₂ = ULift.up ((2 : ℚ) • ω) := by
   have h := congrArg (fun f : C.X 2 ⟶ (coefficientDifferentialFormComplex ℚ A M).X 2 =>
@@ -157,8 +165,8 @@ private abbrev swapNormalized := TensorPower.coefficientPermutationRepresentatio
   (k := ℚ) (M := M) (V := quotientCarrier ℚ A) 2 τ
 private lemma swap_normalized (a : Fin 2 → A) :
     swapNormalized (normalizedWord a) = normalizedWord (a ∘ τ.symm) := by
-  rw [normalizedWord, normalizationLevelMap_tmul_tprod]
-  simpa only [normalizedWord, normalizationLevelMap_tmul_tprod, Function.comp_def] using
+  rw [normalizedWord, raw, normalizationLevelMap_tmul_tprod]
+  simpa only [normalizedWord, raw, normalizationLevelMap_tmul_tprod, Function.comp_def] using
     TensorPower.coefficientPermutationRepresentation_tprod (k := ℚ) (M := M)
       (V := quotientCarrier ℚ A) 2 τ m₁ (fun i => (unitSubmodule ℚ A).mkQ (a i))
 private lemma swap_a₂ : swapNormalized a₂ = -a₂ := by
@@ -182,8 +190,10 @@ private lemma rational_single (e : Equiv.Perm (Fin 2)) (r : ℚ) :
       r • TensorPower.coefficientPermutationRepresentation (k := ℚ) (M := M)
         (V := quotientCarrier ℚ A) 2 e := by
   rw [TensorPower.coefficientRationalPermutationAction, RingHom.comp_apply,
-    MonoidAlgebra.mapRingHom_single, TensorPower.coefficientPermutationGroupAlgebraAction_single]
-  rfl
+    MonoidAlgebra.mapRingHom_single]
+  change TensorPower.coefficientPermutationGroupAlgebraAction (k := ℚ) (M := M)
+    (V := quotientCarrier ℚ A) 2 (MonoidAlgebra.single e r) = _
+  exact TensorPower.coefficientPermutationGroupAlgebraAction_single 2 e r
 private lemma top_operator : normalizedEulerianOperator ℚ A M 2 2 =
     (1 / 2 : ℚ) • (LinearMap.id - swapNormalized) := by
   classical
@@ -204,12 +214,13 @@ private lemma top_operator : normalizedEulerianOperator ℚ A M 2 2 =
   rw [Equiv.Perm.eulerianElement_top, hg,
     TensorPower.coefficientRationalPermutationAction_smul, map_sub,
     rational_single, rational_single, map_one]
-  norm_num
+  norm_num <;> rfl
 private lemma top_a₂ : normalizedEulerianOperator ℚ A M 2 2 a₂ = a₂ := by
   rw [top_operator, LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply, swap_a₂]
   module
 private lemma lower_a₂ : normalizedEulerianOperator ℚ A M 2 1 a₂ = 0 := by
-  have h := congrArg (fun f : Module.End ℚ (N.X 2) => f a₂)
+  have h := congrArg (fun f : Module.End ℚ
+      (M ⊗[ℚ] (⨂[ℚ]^2 (quotientCarrier ℚ A))) => f a₂)
     (normalizedEulerianOperator_sum ℚ A M 2)
   have hsum : normalizedEulerianOperator ℚ A M 2 1 a₂ + a₂ = a₂ := by
     simpa [Fin.sum_univ_succ, normalizedEulerianOperator_zero_weight ℚ A M 2 (by decide),
@@ -223,7 +234,8 @@ private lemma square_augmentation : augment.comp squareX = augment := by
   intro i
   fin_cases i <;> simp [augment, squareX]
 private lemma square_compatible (a : A) (m : M) :
-    (LinearMap.id : M →ₗ[ℚ] M) (a • m) = squareX a • LinearMap.id m := by
+    (LinearMap.id : M →ₗ[ℚ] M) (a • m) =
+      squareX a • (LinearMap.id : M →ₗ[ℚ] M) m := by
   change augment a • m = augment (squareX a) • m
   exact congrArg (fun q : ℚ => q • m) (AlgHom.congr_fun square_augmentation a).symm
 private def squareForms := coefficientFormAlgebraLinearMap squareX
@@ -276,7 +288,9 @@ example : formDetector (((normalizedπ.f 2).hom a₂).down) = 2 ∧ a₂ ≠ 0 :
     norm_num
   refine ⟨hv, ?_⟩
   intro h
-  rw [h, map_zero, map_zero] at hv
+  rw [h, map_zero] at hv
+  change formDetector (0 : Forms) = 2 at hv
+  rw [map_zero] at hv
   norm_num at hv
 
 /-- Normalized weight two retains the antisymmetric class and weight one annihilates it. -/
@@ -305,7 +319,13 @@ example : ((AugmentedAlgebra.map ℚ B squareOver).f 2).hom
       (1 : B) ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ
         (fun i : Fin 2 => if i = 0 then MvPolynomial.X 0 ^ 2 else MvPolynomial.X i) := by
   have h := AugmentedAlgebra.map_tprod ℚ B squareOver 2 1 MvPolynomial.X
-  simpa only [squareOver, CommAlgCat.hom_ofHom, squareX, MvPolynomial.aeval_X] using h
+  have hx : (fun i : Fin 2 => squareOver.left.hom (MvPolynomial.X i)) =
+      (fun i => if i = 0 then MvPolynomial.X 0 ^ 2 else MvPolynomial.X i) := by
+    funext i
+    change squareX (MvPolynomial.X i) = _
+    rw [squareX, MvPolynomial.aeval_X]
+  exact h.trans (congrArg (fun a : Fin 2 → A =>
+    (1 : B) ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ a) hx)
 
 end EulerianFormsCoefficientNaturalityTests
 
