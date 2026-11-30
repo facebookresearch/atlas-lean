@@ -24,6 +24,7 @@ public import Mathlib.GroupTheory.Coset.Defs
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.NumberTheory.Padics.PadicVal.Defs
+public import MathlibExt.NumberTheory.ConsecutiveOddWeights
 
 /-!
 # Unit-weighted zero-sum constants of `ℤ_n`: wishlist
@@ -275,19 +276,6 @@ public theorem_wanted consecutive_interval_weights {n r : ℕ} (hn : 2 ≤ n) (h
     IsLeast (consecutiveSet (ZMod n) (ZMod n) ((fun j : ℕ => (j : ZMod n)) '' Set.Icc 1 r))
       ⌈(n : ℚ) / r⌉₊
 
-/-- **Consecutive weighted zero-sum constant for odd weights.** Let $n$ be a positive even
-integer, let $2^r$ be the largest power of $2$ dividing $n$ and let $m = n / 2^r$. Let
-$A \subseteq \mathbb{Z}_n$ contain the residue of $m$ and consist of odd elements (residues whose
-representative in $\{0, \dots, n - 1\}$ is odd). Let $C_A(n)$ be the least positive integer $k$
-such that every sequence $x_1, \dots, x_k$ in $\mathbb{Z}_n$ has indices $s \le t$ and weights
-$a_s, \dots, a_t \in A$ with $a_s x_s + \dots + a_t x_t = 0$. Then $C_A(n) = 2^r$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
-of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Theorem 7.2 (`integers-2024-A38-thm-7-2`). -/
-public theorem_wanted consecutive_odd_weights {n : ℕ} (hn : 0 < n) (he : Even n)
-    (A : Set (ZMod n)) (hmA : ((n / 2 ^ padicValNat 2 n : ℕ) : ZMod n) ∈ A)
-    (hAB : A ⊆ {x : ZMod n | Odd x.val}) :
-    IsLeast (consecutiveSet (ZMod n) (ZMod n) A) (2 ^ padicValNat 2 n)
 
 /-- **Davenport constant of $\mathbb{Z}_p$ with $k$-th power unit weights is at most $k$.** Let
 $k$ be an odd prime and $p$ a prime with $p \equiv 1 \pmod{k}$ and $p \not\equiv 1 \pmod{k^2}$.
