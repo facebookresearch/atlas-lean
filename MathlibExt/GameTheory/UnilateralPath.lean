@@ -18,6 +18,9 @@ public import MathlibExt.GameTheory.StrategicGame
 
 A finite path records its profiles and the unique deviator at each step. Its integral in a
 strategic game sums the deviators' signed payoff changes, without requiring improvement.
+For a cost game encoded by `G.payoff i s = -c i s` at every player and profile, the
+negative of the payoff integral is the cost integral, with each cost change taken as
+post-deviation minus pre-deviation.
 Closed paths return to the initial profile, and simple closed paths have no repetitions
 before the terminal profile. Only the path is finite; the player and strategy types need
 not be finite.
@@ -72,7 +75,9 @@ variable {m : ℕ} (γ : UnilateralPath S m)
 
 /-- **Path integral.** In the strategic game `G`, sum the deviator's payoff at the end
 of each step minus their payoff at its start. The empty sum is zero for a path of zero
-steps (Monderer–Shapley, §2, p. 130, with the payoff vector of `G`). -/
+steps (Monderer–Shapley, §2, p. 130, with the payoff vector of `G`). If
+`G.payoff i s = -c i s` for all `i` and `s`, the signed cost sum with the same
+end-minus-start convention is `-γ.pathIntegral G`. -/
 noncomputable def pathIntegral (G : StrategicGame ι S) : ℝ :=
   ∑ k : Fin m, (G.payoff (γ.mover k) (γ.profile k.succ) -
     G.payoff (γ.mover k) (γ.profile k.castSucc))
@@ -82,6 +87,16 @@ of the movers, indexed by the steps. -/
 theorem pathIntegral_eq_sum (G : StrategicGame ι S) :
     γ.pathIntegral G = ∑ k : Fin m, (G.payoff (γ.mover k) (γ.profile k.succ) -
       G.payoff (γ.mover k) (γ.profile k.castSucc)) := rfl
+
+/-- **Cost path integral from negative payoffs.** If `G.payoff i s = -c i s` for every
+player `i` and profile `s`, then the negative of the payoff integral in `G` is the sum of
+the movers' cost changes, each taken as the cost after the step minus the cost before it. -/
+theorem neg_pathIntegral_eq_sum_cost (G : StrategicGame ι S) (c : ι → (∀ i, S i) → ℝ)
+    (hpayoff : ∀ i s, G.payoff i s = -c i s) :
+    -γ.pathIntegral G = ∑ k : Fin m, (c (γ.mover k) (γ.profile k.succ) -
+      c (γ.mover k) (γ.profile k.castSucc)) := by
+  rw [γ.pathIntegral_eq_sum G, ← Finset.sum_neg_distrib]
+  simp only [hpayoff, neg_sub_neg, neg_sub]
 
 /-- **Closed unilateral path.** The terminal profile equals the initial profile. A
 zero-step path is closed (Monderer–Shapley, §2, p. 131). -/
