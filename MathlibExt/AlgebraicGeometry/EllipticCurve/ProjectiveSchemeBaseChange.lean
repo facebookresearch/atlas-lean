@@ -199,7 +199,7 @@ private theorem eval₂RingHom_comp_mapRingHom :
   · simp [affineX]
 
 /-- The ring map `A_{W_S} → S ⊗[R] A_W` sending `s ∈ S` to `s ⊗ 1`, `x` to `1 ⊗ x` and `y` to
-`1 ⊗ y`; it is inverse to the canonical map `S ⊗[R] A_W → A_{W_S}`. -/
+`1 ⊗ y`; it is used to prove `WeierstrassCurve.isPushout_affineCoordinateRing`. -/
 noncomputable def affineCoordinateRingToTensor :
     (W.baseChange S).toAffine.CoordinateRing →+* S ⊗[R] W.toAffine.CoordinateRing :=
   AdjoinRoot.lift (eval₂RingHom Algebra.TensorProduct.includeLeftRingHom
@@ -323,8 +323,9 @@ theorem tensorCoordinateRingAtInfinityEquiv_one_tmul (b : W.CoordinateRingAtInfi
 /-- **The coordinate ring at infinity commutes with base change.** Let `W` be a Weierstrass curve
 over a commutative ring `R` and `S` a commutative `R`-algebra. The square of rings formed by
 `R → S`, `R → B_W`, `S → B_{W_S}` and `B_W → B_{W_S}` is a pushout in `CommRingCat`, i.e.
-`S ⊗[R] B_W ≅ B_{W_S}` with `B_W = R[z, w] / (h)`; the inverse is
-`tensorCoordinateRingAtInfinityEquiv`. -/
+`S ⊗[R] B_W ≅ B_{W_S}` with `B_W = R[z, w] / (h)`; the forward isomorphism is
+`tensorCoordinateRingAtInfinityEquiv : S ⊗[R] B_W ≃ₐ[S] B_{W_S}`, and the proof uses its inverse
+`B_{W_S} → S ⊗[R] B_W`. -/
 theorem isPushout_coordinateRingAtInfinity :
     IsPushout (CommRingCat.ofHom (algebraMap R S))
       (CommRingCat.ofHom (algebraMap R W.CoordinateRingAtInfinity))
@@ -490,9 +491,10 @@ square of schemes. It is checked on the cover of `Proj S_W` by the charts `D₊(
 where it reduces to `S ⊗[R] B_W ≅ B_{W_S}` and `S ⊗[R] A_W ≅ A_{W_S}`.
 
 Source: Stacks Project, Tag 01N2 (Lemma 27.11.6), <https://stacks.math.columbia.edu/tag/01N2>
-(`Proj` commutes with base change `R → R'` for `B = R' ⊗_R A`), specialized to `A = S_W`,
-whose base change is `S_{W_S}`;
-EGA II, Proposition 2.8.10, as cited by that tag. -/
+(`Proj` commutes with base change `R → R'` for `B = R' ⊗_R A`, checked over the standard opens
+`D₊(f)`) motivates the argument. This theorem does not identify `S ⊗[R] S_W` with `S_{W_S}` as
+graded rings: it proves the square of schemes from the pushouts on the charts `D₊(Y)` and `D₊(Z)`
+(`isPushout_awayY`, `isPushout_awayZ`); EGA II, Proposition 2.8.10, as cited by that tag. -/
 theorem isPullback_projectiveSchemeMap :
     IsPullback (W.projectiveSchemeMap S) (W.baseChange S).projectiveSchemeToSpec
       W.projectiveSchemeToSpec (Spec.map (CommRingCat.ofHom (algebraMap R S))) := by
