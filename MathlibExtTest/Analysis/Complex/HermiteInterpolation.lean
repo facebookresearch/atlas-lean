@@ -13,7 +13,8 @@ import MathlibExt.Analysis.Complex.HermiteInterpolation
 open Complex Finset Polynomial
 open scoped Real Nat
 
--- Hermite's formula as Gaudron and Rémond use it, with `S ≥ 2` and `ε = 1/12`.
+-- Hermite's formula with `ε` specialised to `1/12`, as in Gaudron and Rémond; `S` is not
+-- restricted (they take `S ≥ 2`).
 example {S T : ℕ} (hT : 1 ≤ T) {f : ℂ → ℂ} (hf : Differentiable ℂ f) {z : ℂ}
     (hz : ‖z‖ < S) (hzj : ∀ j ∈ Ioo (-(S : ℤ)) S, 1 / 2 - 1 / 12 < ‖z - j‖) :
     f z / aeval z (∏ j ∈ Ioo (-(S : ℤ)) S, (X - C j)) ^ T =
