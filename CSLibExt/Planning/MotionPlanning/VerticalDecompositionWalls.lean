@@ -360,14 +360,16 @@ def DownFree (W : Workspace) (v : plane) : Prop :=
   ∃ ε > 0, ∀ y : ℝ, v 1 - ε < y → y < v 1 → (!₂[v 0, y] : plane) ∈ W.freeSpace
 
 /-- Supremum of the heights `y` above `v` whose open vertical interval from
-`v` stays free. Under `UpFree` this is the first-boundary height; the
-boundary claim is proved separately in `IsUpExt.top_mem_boundary`. -/
+`v` stays free. For the constructed extension `upExt`, the top endpoint
+lies on the polygonal boundary by `isUpExt_upExt` and
+`IsUpExt.top_mem_boundary`. -/
 noncomputable def upTop (W : Workspace) (v : plane) : ℝ :=
   sSup {y : ℝ | v 1 < y ∧ ∀ t : ℝ, v 1 < t → t < y → (!₂[v 0, t] : plane) ∈ W.freeSpace}
 
 /-- Infimum of the heights `y` below `v` whose open vertical interval to
-`v` stays free. Under `DownFree` this is the first-boundary height; the
-boundary claim is proved separately in `IsDownExt.bot_mem_boundary`. -/
+`v` stays free. For the constructed extension `downExt`, the bottom
+endpoint lies on the polygonal boundary by `isDownExt_downExt` and
+`IsDownExt.bot_mem_boundary`. -/
 noncomputable def downBot (W : Workspace) (v : plane) : ℝ :=
   sInf {y : ℝ | y < v 1 ∧ ∀ t : ℝ, y < t → t < v 1 → (!₂[v 0, t] : plane) ∈ W.freeSpace}
 
@@ -566,7 +568,7 @@ theorem downFree_iff {W : Workspace} {v : plane} : DownFree W v ↔ ∃ s, IsDow
       exact ⟨hsx.symm, by linarith, by rw [hsy2]; exact hy2'⟩
     exact hssub hmem
 
-/-- Up-extensions from the same vertex are unique. -/
+/-- Up-extensions from the same point are unique. -/
 theorem IsUpExt.unique {W : Workspace} {v : plane} {s t : VSeg}
     (hs : IsUpExt W v s) (ht : IsUpExt W v t) : s = t := by
   obtain ⟨hsx, hsy1, hssub, hstop⟩ := hs
@@ -603,7 +605,7 @@ theorem IsUpExt.unique {W : Workspace} {v : plane} {s t : VSeg}
   cases t
   simp_all
 
-/-- Down-extensions from the same vertex are unique. -/
+/-- Down-extensions from the same point are unique. -/
 theorem IsDownExt.unique {W : Workspace} {v : plane} {s t : VSeg}
     (hs : IsDownExt W v s) (ht : IsDownExt W v t) : s = t := by
   obtain ⟨hsx, hsy2, hssub, hsbot⟩ := hs
@@ -696,7 +698,7 @@ theorem isUpExt_iff_maximal {W : Workspace} {v : plane} {s : VSeg} :
     have hcon : s.y₂ + δ / 2 ≤ s.y₂ := hle
     linarith [hδ]
 
-/-- A down-extension is exactly a maximal downward free segment ending at the vertex. -/
+/-- A down-extension is exactly a maximal downward free segment ending at the point. -/
 theorem isDownExt_iff_maximal {W : Workspace} {v : plane} {s : VSeg} :
     IsDownExt W v s ↔ s.x = v 0 ∧ s.y₂ = v 1 ∧ s.carrier ⊆ W.freeSpace ∧
       ∀ s' : VSeg, s'.x = v 0 → s'.y₂ = v 1 → s'.carrier ⊆ W.freeSpace → s.y₁ ≤ s'.y₁ := by
