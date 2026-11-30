@@ -128,6 +128,24 @@ example : renamed.Conforms toggle := by
   · rw [toggle_separates (h [3] (by simp [words]))]
   · exact renamed_output false (p ++ u ++ w)
 
+private def stationary : MealyMachine Bool Unit Bool where
+  start := false
+  step q _ := (q, false)
+
+-- No input word reaches `true`, but the fault domain still counts that state.
+example : (∀ u, stationary.runState stationary.start u = stationary.start) ∧
+    ¬ stationary.InFaultDomain 1 ∧ stationary.InFaultDomain 2 := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro u
+    induction u with
+    | nil => exact state_nil _ _
+    | cons a u ih =>
+      rw [runState_cons]
+      exact ih
+  · rw [stationary.inFaultDomain_iff_card_le]
+    decide
+  · exact (stationary.inFaultDomain_iff_card_le 2).mpr (by decide)
+
 private def noInput : MealyMachine Unit Empty Empty where
   start := ()
   step _ a := nomatch a
