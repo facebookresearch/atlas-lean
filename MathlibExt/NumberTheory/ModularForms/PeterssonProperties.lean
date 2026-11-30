@@ -29,13 +29,17 @@ namespace CuspForm
 
 variable {N : ℕ} {k : ℤ}
 
+-- The helpers below are private. They bound and integrate the pointwise product
+-- `UpperHalfPlane.petersson k f g` over sets of finite volume; main's private helpers in
+-- `PeterssonPairing` treat the coset sum `peterssonIntegrand` on the standard domain only.
+
 -- `-1 ∈ Γ₀(N)`.
-lemma neg_one_mem_Gamma0 (N : ℕ) : (-1 : SL(2, ℤ)) ∈ CongruenceSubgroup.Gamma0 N := by
+private lemma neg_one_mem_Gamma0 (N : ℕ) : (-1 : SL(2, ℤ)) ∈ CongruenceSubgroup.Gamma0 N := by
   rw [CongruenceSubgroup.Gamma0_mem]
   simp
 
 -- The fundamental set of `Γ₀(N)` has finite hyperbolic volume.
-lemma volume_gammaFundamentalSet_ne_top [NeZero N] :
+private lemma volume_gammaFundamentalSet_ne_top [NeZero N] :
     volume (gammaFundamentalSet (CongruenceSubgroup.Gamma0 N)) ≠ ⊤ := by
   have := Fintype.ofFinite (SL(2, ℤ) ⧸ CongruenceSubgroup.Gamma0 N)
   unfold gammaFundamentalSet
@@ -45,17 +49,17 @@ lemma volume_gammaFundamentalSet_ne_top [NeZero N] :
   exact ModularGroup.volume_fd_lt_top.ne
 
 -- The pointwise Petersson product of two cusp forms on `Γ₀(N)` is bounded.
-lemma exists_norm_petersson_le [NeZero N] (f g : CuspForm (CongruenceSubgroup.Gamma0 N) k) :
+private lemma exists_norm_petersson_le [NeZero N] (f g : CuspForm (CongruenceSubgroup.Gamma0 N) k) :
     ∃ C, ∀ τ, ‖UpperHalfPlane.petersson k f g τ‖ ≤ C :=
   CuspFormClass.petersson_bounded_left k (CongruenceSubgroup.Gamma0 N : Subgroup (GL (Fin 2) ℝ)) f g
 
 -- It is continuous.
-lemma continuous_petersson (f g : CuspForm (CongruenceSubgroup.Gamma0 N) k) :
+private lemma continuous_petersson (f g : CuspForm (CongruenceSubgroup.Gamma0 N) k) :
     Continuous (UpperHalfPlane.petersson k f g) :=
   UpperHalfPlane.petersson_continuous k f.holo'.continuous g.holo'.continuous
 
 -- It is integrable on any set of finite volume.
-lemma integrableOn_petersson [NeZero N] (f g : CuspForm (CongruenceSubgroup.Gamma0 N) k)
+private lemma integrableOn_petersson [NeZero N] (f g : CuspForm (CongruenceSubgroup.Gamma0 N) k)
     {s : Set ℍ} (hs : volume s ≠ ⊤) : IntegrableOn (UpperHalfPlane.petersson k f g) s := by
   obtain ⟨C, hC⟩ := exists_norm_petersson_le f g
   exact Measure.integrableOn_of_bounded hs (continuous_petersson f g).aestronglyMeasurable
