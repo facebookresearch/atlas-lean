@@ -14,7 +14,8 @@ public import CSLibExt.Crypto.SymmetricKey.CarterWegman
 /-!
 # Tests for Carter–Wegman one-time MACs
 
-* **The bound is attained at `ε = 1`.** A constant hash is a `1`-DUF and no better; with a pad,
+* **The bound is attained at `ε = 1`.** On a nonempty finite key type, a constant hash is a
+  `1`-DUF and no better; with a pad,
   the forger that submits the tag of one message as the tag of another wins with probability `1`.
 * **Universality is not enough.** The polynomial hash is `ℓ / |F|`-bounded universal but is not a
   DUF; with a pad, the forger that queries `(0)` and adds `1` to the tag forges on `(1)` with
@@ -28,7 +29,6 @@ public import CSLibExt.Crypto.SymmetricKey.CarterWegman
 * **Two messages are needed.** A forger without queries wins with probability exactly `1 / |T|`
   against the padded MAC, for every hash; on a single message every hash is a `0`-DUF, so the
   one-time bound fails there.
-* **A PUF is a DUF**, so the two notions are consistent.
 -/
 
 @[expose] public section
@@ -106,7 +106,7 @@ theorem guessForger_queryBounded {Msg Digest : Type*} (m : Msg) (t : Digest) :
   intro r
   exact FreeM.isQueryBounded_pure 0 _
 
-/-- A constant hash is a `1`-DUF. -/
+/-- On a nonempty finite key type, a constant hash is a `1`-DUF. -/
 theorem const_isDifferenceUnpredictable_one {Key Msg Digest : Type*} [Fintype Key]
     [Nonempty Key] [AddCommGroup Digest] (c : Digest) :
     IsDifferenceUnpredictable (fun (_ : Key) (_ : Msg) => c) 1 := by

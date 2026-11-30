@@ -272,8 +272,9 @@ private theorem queryBounded_one_cases {X Y α : Type*} (c : OracleComp X Y α)
   | liftBind m₀ k =>
       exact Or.inr ⟨m₀, k, rfl, fun t₀ => isQueryBounded_one_liftBind.mp hc t₀⟩
 
-/-- **A PUF is a DUF** (Boneh and Shoup, Section 7.6.1): the adversary that asks for the hash of
-`m₀` and guesses its answer plus `δ` for `m₁` wins exactly when the difference is `δ`. -/
+/-- **A PUF is a DUF** (Boneh and Shoup, Section 7.6.1): an `ε`-PUF into an abelian group is an
+`ε`-DUF, with the same `ε`: for `m₁ ≠ m₀`, the adversary that asks for the hash of `m₀` and
+guesses its answer plus `δ` for `m₁` wins exactly when the difference is `δ`. -/
 theorem IsPairwiseUnpredictable.isDifferenceUnpredictable {Key Msg Digest : Type*}
     [Fintype Key] [AddCommGroup Digest] {hash : Key → Msg → Digest} {ε : ℝ}
     (h : IsPairwiseUnpredictable hash ε) : IsDifferenceUnpredictable hash ε := by
@@ -450,8 +451,10 @@ private theorem winProb_bind_eq_of_forall_eq {α : Type*} (μ : PMF α) (H : α 
   simp only [hH, ENNReal.tsum_mul_right, PMF.tsum_coe, one_mul,
     ENNReal.toReal_ofReal hc]
 
-/-- **A forger without queries wins with probability `1 / |T|`** against the padded MAC, for every
-hash: the pad makes the tag of each message uniform. -/
+/-- **A forger without queries wins with probability `1 / |T|`** against the padded MAC
+`prfMac (padHash hash)`, whose key is a uniform hash key with an independent uniform pad and
+whose digests form a finite abelian group `T`, for every hash: the pad makes the tag of each
+message uniform. -/
 theorem macAdvantage_prfMac_padHash_of_queryBounded_zero {Key Msg Digest R : Type*}
     [Fintype Key] [Nonempty Key] [Fintype Digest] [AddCommGroup Digest] [DecidableEq Digest]
     [DecidableEq Msg] (hash : Key → Msg → Digest) (A : MACForger Msg Digest R)
@@ -509,10 +512,11 @@ theorem macAdvantage_prfMac_padHash_of_queryBounded_zero {Key Msg Digest R : Typ
   push_cast
   field_simp
 
-/-- **Strong and weak forgeries agree for a deterministic MAC.** For the MAC that tags `m` with
-`F k m` and verifies by recomputing the tag, the strong forgery experiment `macStrongGame`, Boneh
-and Shoup's Attack Game 6.1, equals `macGame`: a valid pair on a queried message repeats the
-oracle's answer. -/
+/-- **Strong and weak forgeries agree for a deterministic MAC.** For the MAC under a uniform key
+(`Framework.Migration.prfMac`) that tags `m` with `F k m` and verifies by recomputing the tag,
+the strong forgery experiment `macStrongGame`, Boneh and Shoup's Attack Game 6.1, equals
+`macGame`: a valid pair on a queried message repeats the oracle's answer. For every key
+generation this is `EncryptThenMac.macStrongGame_detMac`. -/
 theorem macStrongGame_prfMac {Key Msg Digest R : Type*} [Fintype Key] [Nonempty Key]
     [DecidableEq Msg] [DecidableEq Digest] (F : Key → Msg → Digest)
     (A : MACForger Msg Digest R) :

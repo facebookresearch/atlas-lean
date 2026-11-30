@@ -314,9 +314,10 @@ private theorem strongFresh_iff_weakFresh {Msg Digest : Type*} [DecidableEq Msg]
     exact propext (not_congr (mem_map_tag_iff O out.1 qs))
   · simp [hv]
 
-/-- **Strong and weak forgeries agree for a deterministic MAC** (Boneh and Shoup, Attack
-Game 6.1). For `detMac`, the strong and weak forgery experiments are equal, for every key
-generation: a verifying pair on a queried message repeats the oracle's answer. -/
+/-- **Strong and weak forgeries agree for a deterministic MAC.** Boneh and Shoup's Attack
+Game 6.1 is the strong experiment; deterministic MACs have unique tags (Section 6.1), so for
+`detMac` the strong and weak forgery experiments are equal, for every key generation: a
+verifying pair on a queried message repeats the oracle's answer. -/
 theorem macStrongGame_detMac {R : Type*} [DecidableEq M] [DecidableEq T] (gen : PMF K)
     (tagF : K → M → T) (A : Cslib.Crypto.Framework.MACForger M T R) :
     Cslib.Crypto.Framework.macStrongGame (detMac gen tagF) A =
