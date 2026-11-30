@@ -65,8 +65,8 @@ private lemma Topology.IsConstructible.exists_nhds_closure_singleton {s : Set X}
       exact hs'.1 (Set.notMem_compl_iff.1 h)
 
 /-- **A constructible set contains a dense open subset of its closure.** In a noetherian
-topological space, a constructible set `H` contains `W ∩ closure H` for some open `W` such that
-`W ∩ closure H` is dense in `closure H`. -/
+quasi-sober topological space, a constructible set `H` contains `W ∩ closure H` for some open `W`
+such that `W ∩ closure H` is dense in `closure H`. -/
 theorem Topology.IsConstructible.exists_isOpen_inter_closure_subset_and_dense
     [TopologicalSpace.NoetherianSpace X] [QuasiSober X] {H : Set X} (hH : IsConstructible H) :
     ∃ W : Set X, IsOpen W ∧ W ∩ closure H ⊆ H ∧ closure H ⊆ closure (W ∩ closure H) := by
