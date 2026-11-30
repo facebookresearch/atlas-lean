@@ -14,10 +14,9 @@ public import PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.ZhangF
 /-!
 # Tests for `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.ZhangFaithfulExclusive`
 
-* `zfe_percolationProbability_zero`: `θ(1/2) = 0` for Bernoulli bond percolation on the square
-  lattice `ℤ²` (unconditional);
-* `zfe_criticalProbability_eq_half`: `p_c(ℤ²) = 1/2` for Bernoulli bond percolation on the square
-  lattice (unconditional);
+* `theta_two_half_eq_zero`: `θ_2(1/2) = 0` for Bernoulli bond percolation on the square lattice
+  `ℤ²`;
+* `pc_two_eq_half`: `p_c(2) = 1/2` for Bernoulli bond percolation on the square lattice;
 * `zfe_faithfulMatchedExclusive` at `N = 3`;
 * `zfe_primalEmb` and `zfe_faceEmb` at the site `(1, 2)`: `(2, 4)` and `(3, 5)`, distinct.
 -/
@@ -30,11 +29,11 @@ open _root_.StatMech _root_.StatMech.TwoDim _root_.StatMech.Lattice _root_.StatM
 open _root_.StatMech.Percolation _root_.StatMech.RSW.Box
 
 -- No percolation at `p = 1/2`.
-example : percolationProbability 2 (2⁻¹ : NNReal) half_le_one = 0 :=
-  zfe_percolationProbability_zero
+example : StatMech.Percolation.theta 2 (1 / 2 : NNReal) (by norm_num) = 0 :=
+  theta_two_half_eq_zero
 
 -- Kesten's theorem.
-example : criticalProbability 2 = (1 : ℝ) / 2 := zfe_criticalProbability_eq_half
+example : StatMech.Percolation.pc 2 = 1 / 2 := pc_two_eq_half
 
 -- Primal horizontal and face-dual vertical crossings are exclusive at `N = 3`.
 example := zfe_faithfulMatchedExclusive 3
