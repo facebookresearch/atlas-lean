@@ -43,6 +43,8 @@ theorem homToConstant_ext_of_face {A : Type u} {n : ℕ} (i : Fin (n + 2))
   rw [SSet.stdSimplex.yonedaEquiv_δ_comp, SSet.stdSimplex.yonedaEquiv_δ_comp] at h'
   exact h'
 
+namespace KanComplex
+
 /-- Let `E : SSet.{u}` be a Kan complex, `A : Type u`, and `p : E → const A`. For every `n : ℕ`
 and `i : Fin(n+2)`, the horn inclusion `Λ_i[n+1] → Δ[n+1]` has the left lifting property
 against `p`. Thus every such commuting square has a filler over its prescribed constant-target
@@ -82,6 +84,8 @@ theorem fibration_to_constant {A : Type u} {E : SSet.{u}} [KanComplex E]
   simp only [SSet.modelCategoryQuillen.J, MorphismProperty.iSup_iff] at hf
   obtain ⟨n, ⟨i⟩⟩ := hf
   exact hasLiftingProperty_horn_to_constant p n i
+
+end KanComplex
 
 end SSet
 

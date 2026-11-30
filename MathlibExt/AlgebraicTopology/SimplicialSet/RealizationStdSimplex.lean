@@ -15,9 +15,13 @@ public import Mathlib.Analysis.Convex.StdSimplex
 /-!
 # Realization of standard simplices
 
-For a finite ordinal `n : SimplexCategory`, the realization of `stdSimplex.obj n` is canonically isomorphic in `TopCat` to the real standard simplex `StdSimplex ℝ (Fin (n.len + 1))`. For every ordinal map `f : n ⟶ m`, these isomorphisms satisfy
-`SSet.toTop.map (stdSimplex.map f) ≫ (toTopIso m).hom = (toTopIso n).hom ≫ toTopMap f`,
-where `toTopMap f` is the induced map on barycentric coordinates. The inverse image of the complement of the barycenter under `toTopIso n` is open in the realization.
+For a finite ordinal `n : SimplexCategory`, the realization of `stdSimplex.obj n` is
+canonically isomorphic in `TopCat` to the real standard simplex
+`StdSimplex ℝ (Fin (n.len + 1))`. For every ordinal map `f : n ⟶ m`, these isomorphisms satisfy
+`SSet.toTop.map (stdSimplex.map f) ≫ (toTopIso m).hom =
+  (toTopIso n).hom ≫ SimplexCategory.toTop₀.map f`.
+The native map on the right acts on barycentric coordinates. The inverse image of the
+complement of the barycenter under `toTopIso n` is open in the realization.
 -/
 
 @[expose] public section
@@ -34,21 +38,16 @@ noncomputable def toTopIso (n : SimplexCategory) :
       TopCat.of (StdSimplex ℝ (Fin (n.len + 1))) :=
   TopCat.isoOfHomeo n.toTopHomeo
 
-/-- For an ordinal map `f : n ⟶ m` in `SimplexCategory`, the continuous map from `StdSimplex ℝ
-(Fin (n.len + 1))` to `StdSimplex ℝ (Fin (m.len + 1))` induced by `StdSimplex.map f` on
-barycentric coordinates. As a morphism in `TopCat`, it is `SimplexCategory.toTop₀.map f`. -/
-noncomputable def toTopMap {n m : SimplexCategory} (f : n ⟶ m) :
-    TopCat.of (StdSimplex ℝ (Fin (n.len + 1))) ⟶
-      TopCat.of (StdSimplex ℝ (Fin (m.len + 1))) :=
-  SimplexCategory.toTop₀.map f
-
-/-- For `n, m : SimplexCategory` and `f : n ⟶ m`, the canonical realization isomorphisms commute with the induced simplex maps:
-`SSet.toTop.map (stdSimplex.map f) ≫ (toTopIso m).hom = (toTopIso n).hom ≫ toTopMap f`.
-Both sides are morphisms from the realization of `stdSimplex.obj n` to the real standard simplex on `Fin (m.len + 1)`. -/
+/-- For `n, m : SimplexCategory` and `f : n ⟶ m`, the canonical realization isomorphisms
+commute with the native barycentric-coordinate maps:
+`SSet.toTop.map (stdSimplex.map f) ≫ (toTopIso m).hom =
+  (toTopIso n).hom ≫ SimplexCategory.toTop₀.map f`.
+Both sides map the realization of `stdSimplex.obj n` to the real standard simplex on
+`Fin (m.len + 1)`. -/
 @[reassoc]
 theorem toTopIso_naturality {n m : SimplexCategory} (f : n ⟶ m) :
     SSet.toTop.map (SSet.stdSimplex.map f) ≫ (toTopIso m).hom =
-      (toTopIso n).hom ≫ toTopMap f := by
+      (toTopIso n).hom ≫ SimplexCategory.toTop₀.map f := by
   apply TopCat.ext
   intro x
   change m.toTopHomeo ((SSet.toTop.map (SSet.stdSimplex.map f)) x) =

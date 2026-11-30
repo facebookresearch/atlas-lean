@@ -21,6 +21,9 @@ BC-to-Connes total isomorphism V intertwines horizontal and vertical total maps 
 BC columns store unsigned b, while totalization multiplies the column-p vertical component by
 (-1)^p.
 
+The separate comparison squares are the native
+`HomologicalComplex₂.total.mapAux.mapMap_D₁` and `mapMap_D₂` laws.
+
 The total components D₁,D₂ therefore satisfy D₁≫D₂+D₂≫D₁=0. Their sum is the total differential,
 and V identifies total homology in each degree where both homology objects exist.
 -/
@@ -37,30 +40,6 @@ namespace MixedComplex
 variable {C : Type u} [Category.{v} C] [Preadditive C]
   [CategoryTheory.Limits.HasZeroObject C] [CategoryTheory.Limits.HasFiniteCoproducts C]
   (M : MixedComplex C)
-
-/-- Let C be preadditive with a zero object, in object/morphism universes u,v, and M a mixed complex
-with underlying nonnegative chain differential b and degree-raising operator B. Let C_can be its
-Connes bicomplex and C_BC its full column-sign coordinate model. Assume finite coproducts and
-let V:Tot(C_BC)≅Tot(C_can). For i,j∈ℕ, V_i≫D₁^can(i,j)=D₁^BC(i,j)≫V_j, where D₁ is the
-horizontal total component. -/
-theorem lodayBCTotalIso_D₁ (i j : ℕ) :
-    M.lodayBCTotalIso.hom.f i ≫ M.connesBicomplex.D₁ (ComplexShape.down ℕ) i j =
-      M.lodayBCBicomplex.D₁ (ComplexShape.down ℕ) i j ≫ M.lodayBCTotalIso.hom.f j :=
-  HomologicalComplex₂.total.mapAux.mapMap_D₁
-    (K := M.lodayBCBicomplex) (L := M.connesBicomplex) (φ := M.lodayBCBicomplexIso.hom)
-    (c₁₂ := ComplexShape.down ℕ) i j
-
-/-- Let C be preadditive with a zero object, in object/morphism universes u,v, and M a mixed complex
-with underlying nonnegative chain differential b and degree-raising operator B. Let C_can be its
-Connes bicomplex and C_BC its full column-sign coordinate model. With finite coproducts and
-V:Tot(C_BC)≅Tot(C_can), V_i≫D₂^can(i,j)=D₂^BC(i,j)≫V_j for all i,j. The vertical total map on
-column p includes (-1)^p. -/
-theorem lodayBCTotalIso_D₂ (i j : ℕ) :
-    M.lodayBCTotalIso.hom.f i ≫ M.connesBicomplex.D₂ (ComplexShape.down ℕ) i j =
-      M.lodayBCBicomplex.D₂ (ComplexShape.down ℕ) i j ≫ M.lodayBCTotalIso.hom.f j :=
-  HomologicalComplex₂.total.mapAux.mapMap_D₂
-    (K := M.lodayBCBicomplex) (L := M.connesBicomplex) (φ := M.lodayBCBicomplexIso.hom)
-    (c₁₂ := ComplexShape.down ℕ) i j
 
 /-- Let C be preadditive with a zero object, in object/morphism universes u,v, and M a mixed complex
 with underlying nonnegative chain differential b and degree-raising operator B. Let C_can be its

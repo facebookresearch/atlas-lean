@@ -23,6 +23,9 @@ horizontal arrow from column p+1 to p, at q=n+p+1, is (-1)^{n+1}B_n.
 The horizontal maps are chain maps of these unsigned columns. Finite-diagonal totalization
 supplies the additional vertical factor (-1)^p; the full cell-coordinate comparison intertwines
 the resulting total differential with the Connes total differential.
+
+The chain squares are the native `.comm` laws of `lodayBCHorizontal p` and
+`lodayBCTotalIso.hom`.
 -/
 
 @[expose] public section
@@ -121,31 +124,5 @@ theorem lodayBC_vertical_coordinate (p n : ℕ) :
   rw [ComplexShape.ε_down_ℕ]
   exact differential_coordinate_transport M (n + p + 1 - p) n (n + p - p) p
     (by omega) (by omega) (by omega)
-
-/-- Let C be preadditive with a zero object, in object/morphism universes u,v, and M a mixed complex
-with underlying nonnegative chain differential b and degree-raising operator B. Let C_can be its
-Connes bicomplex and C_BC its full column-sign coordinate model. For p,q∈ℕ,
-d^BC_{p+1,p}(q+1)≫b^BC_p(q+1,q)=b^BC_{p+1}(q+1,q)≫d^BC_{p+1,p}(q). This is the chain-map square
-between the two BC columns. -/
-theorem lodayBC_horizontal_comm (p q : ℕ) :
-    (M.lodayBCHorizontal p).f (q + 1) ≫ (M.lodayBCColumn p).d (q + 1) q =
-      (M.lodayBCColumn (p + 1)).d (q + 1) q ≫ (M.lodayBCHorizontal p).f q :=
-  (M.lodayBCHorizontal p).comm (q + 1) q
-
-section Total
-
-variable [CategoryTheory.Limits.HasFiniteCoproducts C]
-
-/-- Let C be preadditive with a zero object, in object/morphism universes u,v, and M a mixed complex
-with underlying nonnegative chain differential b and degree-raising operator B. Let C_can be its
-Connes bicomplex and C_BC its full column-sign coordinate model. Assume finite coproducts and
-let V:Tot(C_BC)≅Tot(C_can). For i,j∈ℕ, V_i≫d^can_{i,j}=d^BC_{i,j}≫V_j. Both horizontal and
-signed vertical total components are included. -/
-theorem lodayBCTotalIso_comm (i j : ℕ) :
-    M.lodayBCTotalIso.hom.f i ≫ (M.connesBicomplex.total (ComplexShape.down ℕ)).d i j =
-      (M.lodayBCBicomplex.total (ComplexShape.down ℕ)).d i j ≫ M.lodayBCTotalIso.hom.f j :=
-  M.lodayBCTotalIso.hom.comm i j
-
-end Total
 
 end MixedComplex
