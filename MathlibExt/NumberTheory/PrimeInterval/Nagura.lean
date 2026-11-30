@@ -35,7 +35,8 @@ checks explicit prime witnesses on successive half-open intervals for $25 \le x 
 
 namespace MathlibExt.NumberTheory.NaguraPrimeGapWanted
 
-/-- **Nagura's theorem:** for `x ≥ 25` there is a prime `p` with `x < p < 6x / 5`.
+/--
+Nagura's theorem: for `x ≥ 25` there is a prime `p` with `x < p < 6x / 5`.
 
 Source: J. Nagura, On the interval containing at least one prime number,
 Proc. Japan Acad. 28 (1952), 177–181, Theorem on p. 180 (case $n = 5$).
