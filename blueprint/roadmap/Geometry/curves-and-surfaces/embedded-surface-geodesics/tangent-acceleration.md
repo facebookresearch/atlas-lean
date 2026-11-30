@@ -18,6 +18,6 @@ Equip a smooth embedded surface $S\subset\mathbb R^3$ with the Euclidean inner p
 
 ## Sources
 
-- J. W. Robbin and D. A. Salamon, [*Introduction to Differential Geometry*, 12 January 2011](https://web.archive.org/web/20120526142843id_/http://www.math.ethz.ch:80/~salamon/PREPRINTS/diffgeo.pdf), §2.2.2 and §§2.2.4–2.3, pp. 90–97; §2.4.1, equations (2.37)–(2.39), p. 104 (projected derivative and decomposition of acceleration).
+- J. W. Robbin and D. A. Salamon, [*Introduction to Differential Geometry*, 12 January 2011](https://web.archive.org/web/20120526142843id_/http://www.math.ethz.ch:80/~salamon/PREPRINTS/diffgeo.pdf), §2.2.2 and §§2.2.4–2.3, pp. 90–97, and Theorem 2.27, p. 99 (symmetry and metric compatibility of the projected connection); §2.4.1, equations (2.37)–(2.39), p. 104 (projected derivative and decomposition of acceleration).
 - F. Paulin, [*Introduction topologique à la géométrie*, 2025–26](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf), §8, Theorem 8.16 and Lemma 8.19, pp. 346–350 (equivalent local tests and affine speed).
 - A. Petrunin and S. Zamora Barrera, [*What is differential geometry?: curves and surfaces*, v7](https://arxiv.org/pdf/2012.11814v7), §15A, Lemma 15.2, p. 123. See also J. Gallier and J. Quaintance, [*Differential Geometry and Lie Groups: A Computational Perspective*, I](https://www.engineering.upenn.edu/~jean/diffgeom-spr-I.pdf), 9 October 2025, §16.1, Definition 16.4 and discussion, pp. 443–445.
