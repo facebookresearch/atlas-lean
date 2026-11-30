@@ -42,6 +42,9 @@ namespace WantedExt.Biology.Ecology.FisherReproductiveValueWanted
 
 open MeasureTheory Set Real
 
+
+
+
 /-- **Fisher's theorem on total reproductive value** (Fisher 1930, ch. II). Under the continuous
 life-table assumptions `IsLifeTable l μ b ω r`, let `n(x, t)` be continuous on `[0, ∞) × [0, ∞)`,
 solve `∂_t n + ∂_x n = -μ n` in characteristic form, and satisfy the birth condition
