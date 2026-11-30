@@ -6,6 +6,31 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`MathlibExt/NumberTheory/ModularForms/ModularPolynomial/Symmetry.lean` (this repository), the
+proof of `ModularCurve.exists_phiIrreducible_evalSymm`: the opening of the proof of
+`ModularCurve.ModularPolynomialData.natDegree_eval_X_and_leadingCoeff`, from the cyclotomic field
+and its primitive `p`-th root of unity to the modular polynomial data with descended coefficients,
+follows it closely. That proof is in turn adapted from
+`Theorems/Thm_ModularCurve_exists_phiIrreducible_evalSymm.lean` and
+`P2M/Sol/S_ModularCurve_exists_phiIrreducible_evalSymm.lean`
+(https://github.com/anthropics/fermats-last-theorem), compared with the source files at commit
+`6e837e75355538c7f80bab5b956861e86c4eacc2`, whose notice reads:
+
+Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+The upstream NOTICE also credits:
+Mathlib — https://github.com/leanprover-community/mathlib4
+Copyright (c) the respective Mathlib authors, as recorded in the headers of the
+Mathlib source files.
+Released under the Apache License, Version 2.0.
+
+Adaptations copyright (c) Meta Platforms, Inc. and affiliates, under the
+license in the root LICENSE file.
+-/
+
 module
 
 public import MathlibExt.NumberTheory.ModularForms.ModularPolynomial.Symmetry
