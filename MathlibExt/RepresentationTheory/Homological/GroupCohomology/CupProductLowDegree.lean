@@ -80,7 +80,7 @@ theorem cup_one_one_eq_cupOneOne (A B : Rep k G) (a : H1 A) (b : H1 B) :
 /-- As linear maps, the general degree-(1,1) cup is the tensor lift of the low-degree cup. -/
 theorem cup_one_one_eq_tensorLift (A B : Rep k G) :
     (cup G k A B 1 1).hom = TensorProduct.lift (cupOneOne A B) := by
-  apply TensorProduct.ext
+  apply TensorProduct.ext'
   intro a b
   simpa only [TensorProduct.lift.tmul] using cup_one_one_eq_cupOneOne A B a b
 
