@@ -17,8 +17,10 @@ import Mathlib.Analysis.SpecialFunctions.Log.Monotone
 /-!
 # Oesterlé's (3.5.3): the logarithmic derivative of the partial Euler product at `s = 1`
 
-Under Oesterlé's condition (C2) and the description of the Euler factors below `U`
-(`MetaMathlibExt.OesterleFundamentalIdentity.LocalShapeBelow`), with `V ≥ e²`,
+Under Oesterlé's condition (C2), let `V ≥ e²` and `P` be a finite set of primes below `U`, with
+`α'_p = β'_p = 0` for every `p ∈ P`, and suppose that among the primes below `U` outside `P`, all
+Euler factors are identically one except possibly at a single prime, which must be at least `V`
+(`MetaMathlibExt.OesterleFundamentalIdentity.LocalShapeBelow`). Then
 `Re (G'(U, 1) / G(U, 1)) ≥ ∑_{p ∈ P} Re (G_p'(1) / G_p(1)) - 4 V^{-1/2} log V / (1 - V^{-1})`
 (`MetaMathlibExt.OesterleFundamentalIdentity.re_logDeriv_partialEuler_one_ge`).
 -/
@@ -209,8 +211,9 @@ private lemma alpha3_anti {x y : ℝ} (hx : Real.exp 2 ≤ x) (hxy : x ≤ y) :
 
 /-- **Oesterlé's (3.5.3).** Let `α_p, β_p, α'_p, β'_p` satisfy Oesterlé's condition (C2),
 `|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p`, let `G_p` be the Euler factors and
-`G(U, s) = ∏_{p<U} G_p(s)` the partial Euler product, let `V ≥ e²` and let `P` be a finite set
-of primes such that the Euler factors at the primes `p < U` have Oesterlé's shape
+`G(U, s) = ∏_{p<U} G_p(s)` the partial Euler product. Let `V ≥ e²` and `P` be a finite set of
+primes below `U`, with `α'_p = β'_p = 0` for every `p ∈ P`. Among the primes below `U` outside
+`P`, all factors are identically one except possibly at a single prime, which must be at least `V`
 (`LocalShapeBelow`). Then
 `Re (G'(U, 1) / G(U, 1)) ≥ ∑_{p ∈ P} Re (G_p'(1) / G_p(1)) - α₃` with
 `α₃ = 4 V^{-1/2} / (1 - V^{-1}) · log V`, where `'` is the derivative in `s`.
