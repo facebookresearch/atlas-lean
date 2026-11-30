@@ -56,6 +56,7 @@ public theorem_wanted frobeniusPartitionRepCount_four_two_mul_add_one_mod_two {N
     (hN : 0 < N) (h5 : ¬ 5 ∣ N) :
     frobeniusPartitionRepCount 4 (2 * N + 1) ≡ 0 [MOD 2]
 
+
 /-- **$\varphi_4(10n+6)$ is divisible by $5$.** Let $\varphi_4(n)$ be the number of generalized
 Frobenius partitions of $n$ in which each integer appears at most $4$ times in each row. For every
 natural number $n$, $\varphi_4(10n + 6) \equiv 0 \pmod 5$.
