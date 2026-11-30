@@ -19,9 +19,12 @@ Fair allocations of the cake `[0, 1]` for Robertson–Webb valuations
 agents. An allocation `A` gives agent `i` the piece `A i ⊆ ℝ`, which agent `j` values at
 `(V j).measure.real (A i)`. It is proportional when each of the `n` agents values its own
 piece at least `1 / n`, and envy-free when no agent values another agent's piece above its
-own.
+own. The valuations in this file are Robertson–Webb valuations only: probability measures
+supported on `[0, 1]` in which every singleton is null, so point masses are excluded; nothing
+here is stated for arbitrary normalized additive valuations.
 
-For two agents, an allocation whose two pieces have total value one to each agent is
+For two agents with Robertson–Webb valuations, an allocation whose two pieces have total
+value one to each agent is
 proportional if and only if it is envy-free (`isProportional_iff_isEnvyFree_of_fin_two`); the
 total-value hypothesis is needed, since two empty pieces are envy-free but not proportional.
 
