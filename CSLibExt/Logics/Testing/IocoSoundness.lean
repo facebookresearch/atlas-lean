@@ -273,7 +273,13 @@ theorem quiescent_of_suspension_none {State Input Output : Type*}
     t = t' ∧ Quiescent lts t :=
   h
 
-/-- Execution of a generated test stays within generated tests. -/
+/-- Start after a specification suspension trace `w`, with an implementation state
+    reachable after `w` and a test generated from the specification residual after `w`.
+    Assuming the implementation's outputs are included in the specification's after every
+    specification suspension trace, every state-test pair reachable from that start admits
+    a continuation `w'` such that `w ++ w'` is still a specification suspension trace,
+    the implementation residual after `w ++ w'` contains the pair's state, and the
+    specification residual after `w ++ w'` generates the pair's remaining test. -/
 theorem generated_step_closure {Spec Impl Input Output : Type*}
     (spec : LTS Spec (Action Input Output))
     (impl : LTS Impl (Action Input Output))
@@ -366,7 +372,7 @@ theorem generated_step_closure {Spec Impl Input Output : Type*}
                 rw [after_append]
                 exact hgenQ hmem
 
-/-- Generation never produces `fail`. -/
+/-- Generation never produces `fail` at the root. -/
 theorem not_generated_fail {Spec Input Output : Type*}
     (spec : LTS Spec (Action Input Output)) (S : Set Spec)
     (h : Generated spec S .fail) : False := by
