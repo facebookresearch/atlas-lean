@@ -158,10 +158,13 @@ jobs:
             # since the base, which the card check compares with the move
             # ledger, and the wiki's Mathlib source links, which must match
             # their declarations' titles (docs/mathgraph-import.md#the-map,
-            # docs/cards.md#move-ledger, docs/mathlib-pages.md).
+            # docs/cards.md#move-ledger, docs/mathlib-pages.md). The Mathlib
+            # pages' own move record, whose new rows the Mathlib pages job
+            # judges against the base commit, is listed before its first row.
             scripts/mathgraph-map.jsonl
             scripts/card-moves.jsonl
             scripts/card-moves.d/**
+            scripts/mathlib-moves.d/**
             blueprint/**
         run: |
           set -euo pipefail
@@ -992,6 +995,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # With the base commit, against which a pull request's build judges new rows of
+          # the Mathlib pages' move record, so that the script need not fetch it
+          # (docs/mathlib-pages.md).
+          fetch-depth: 2
           sparse-checkout: |
             /*
             !/v1/
