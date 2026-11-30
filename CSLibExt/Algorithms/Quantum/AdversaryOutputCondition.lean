@@ -77,8 +77,10 @@ private theorem aux_sum_le (P Q a b ε : ℝ) (hP0 : 0 ≤ P)
         Real.sqrt_le_sqrt hfin
     _ = 2 * Real.sqrt (ε * (1 - ε)) := Real.sqrt_sq (by positivity)
 
-/-- For inputs with different outputs, only the two cross terms between the
-output components survive. -/
+/-- For inputs with different outputs, only the terms with matching component labels survive.
+Let each state decompose as `ψ x = u false x + u true x`, and let components with different
+labels be orthogonal across all pairs of inputs: `⟪u false x, u true y⟫ = 0` for all `x, y`.
+Then for `f x ≠ f y`, `⟪ψ x, ψ y⟫ = ⟪u (f x) x, u (f x) y⟫ + ⟪u (f y) x, u (f y) y⟫`. -/
 theorem inner_eq_cross_terms {X E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (f : X → Bool) (ψ : X → E) (u : Bool → X → E)
@@ -328,9 +330,9 @@ private theorem bilin_output_le {X E : Type*} [Fintype X] [DecidableEq X]
     intro x _
     split_ifs with h
     · simp only [ha0]
-      rw [if_pos h]
+      rw [ite_eq_left h]
     · simp only [ha0]
-      rw [if_neg h]
+      rw [ite_eq_right h]
       simp
   have n1 : (∑ x, ‖a1 x‖ ^ 2) =
       ∑ x, if f x = true then ‖a x‖ ^ 2 else 0 := by
@@ -338,9 +340,9 @@ private theorem bilin_output_le {X E : Type*} [Fintype X] [DecidableEq X]
     intro x _
     split_ifs with h
     · simp only [ha1]
-      rw [if_pos h]
+      rw [ite_eq_left h]
     · simp only [ha1]
-      rw [if_neg h]
+      rw [ite_eq_right h]
       simp
   have b1 := bilin_le A a0 a1
   have b2 := bilin_le A a1 a0
