@@ -16,3 +16,13 @@ Epidemic models coupled to human behavior and interventions: behavioral feedback
 - [Information-dependent vaccination with asymptomatic carriers](information-dependent-vaccination-with-asymptomatic-carriers/README.md)
 - [Quarantine and hospitalization intervention models](quarantine-and-hospitalization-intervention-models/README.md)
 - [SIR control with a limited strict quarantine](sir-control-with-a-limited-strict-quarantine/README.md)
+- [Adaptive dynamics of vaccination games](adaptive-dynamics-of-vaccination-games/README.md)
+- [Behavioral quarantine and vaccination with distributed delay](behavioral-quarantine-and-vaccination-with-distributed-delay/README.md)
+- [Delayed HIV/AIDS model with education campaigns](delayed-hiv-aids-model-with-education-campaigns/README.md)
+- [Evolutionary vaccination games with premature vaccines](evolutionary-vaccination-games-with-premature-vaccines/README.md)
+- [Leaky vaccination with asymptomatic and isolated classes](leaky-vaccination-with-asymptomatic-and-isolated-classes/README.md)
+- [PrEP spillover sensitivity analysis](prep-spillover-sensitivity-analysis/README.md)
+- [Pulse vaccination in connected regions](pulse-vaccination-in-connected-regions/README.md)
+- [Pulse vaccination of logistic SI models](pulse-vaccination-of-logistic-si-models/README.md)
+- [SAIRS model with asymptomatic transmission and vaccination](sairs-model-with-asymptomatic-transmission-and-vaccination/README.md)
+
