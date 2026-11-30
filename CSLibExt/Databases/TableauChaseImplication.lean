@@ -17,7 +17,8 @@ On top of `CSLibExt/Databases/TableauChase.lean`, this module proves the chase t
 implication of a join dependency and the lossless-join tableau test for any finite number of
 schemes.
 
-* `jdTableau`: the tableau query of a join dependency, the set of rows of the schemes.
+* `jdTableau`: the tableau query of a join dependency built from supplied labels, the usual
+  fresh tableau when the labelling is injective.
 * `impliesJD_of_summary_mem`: if a reachable tableau query contains its summary among its
   rows, the chased dependencies imply the join dependency.
 * `impliesJD_iff_summary_mem`: for terminal chase results, implication holds if and only if
@@ -26,7 +27,7 @@ schemes.
   with `losslessDecomposition_iff_impliesJD` tying losslessness to implication of `⋈[l]` and
   `losslessDecomposition_pair_iff` tying the two-scheme case to `LosslessJoin`.
 
-Uniqueness of terminal results and the atom-set FD chase live in their own modules.
+Uniqueness of terminal chase results is outside this module; no result here depends on it.
 
 Abiteboul–Hull–Vianu's condition "tσ ∈ T" is stated as `q.summary ∈ q.rows` for every terminal
 chase result `q`. Sufficiency holds for any reachable tableau query and any value type, while
@@ -49,12 +50,15 @@ open TableauQuery
 /-! ### The tableau query of a join dependency -/
 
 /-- **Tableau query of a join dependency.** Let `j` be a join dependency over the finite input
-attribute type `A` (`j.IsOver Finset.univ`: every attribute lies in some scheme), let
-`x : A → V` give the distinguished variables, and let `y` give a nondistinguished variable for
-each position `i` of the scheme list of `j` and each attribute. The tableau has, for each
-position `i` with scheme `X`, the free tuple whose entry at `b` is `x b` if `b ∈ X` and
-`y i b` otherwise; the summary is `x`, so the output index type is `A`. The signature
-carries `[DecidableEq A]` and `[DecidableEq V]`. -/
+attribute type `A` (`j.IsOver Finset.univ`: every attribute lies in some scheme), and let
+`x : A → V` and `y : Fin j.schemes.length → A → V` be supplied labels. The tableau has, for each
+position `i` of the scheme list of `j` with scheme `X`, the free tuple whose entry at `b` is
+`x b` if `b ∈ X` and `y i b` otherwise; the summary is `x`, so the output index type is `A`. The
+rows form the usual fresh tableau of `j`, with distinguished variables `x` and pairwise distinct
+nondistinguished variables `y`, when the combined labelling `Sum.elim x (fun p => y p.1 p.2)` is
+injective. The constructor does not require this, and the implication theorems below assume it
+as `hxy`; without it the rows can collapse, and with `y i b = x b` every row is the summary. The
+signature carries `[DecidableEq A]` and `[DecidableEq V]`. -/
 def jdTableau {A V : Type*} [Fintype A] [DecidableEq A] [DecidableEq V] (j : JD A)
     (hj : j.IsOver Finset.univ) (x : A → V) (y : Fin j.schemes.length → A → V) :
     TableauQuery A V A where
@@ -80,11 +84,12 @@ def jdTableau {A V : Type*} [Fintype A] [DecidableEq A] [DecidableEq V] (j : JD 
     exact ⟨_, Finset.mem_image_of_mem _ (Finset.mem_univ ⟨i, hi⟩), o, by simp [hoX]⟩
 
 /-- **Lossless decomposition into finitely many schemes.** For a finite attribute type `A` with
-decidable equality, a type `D` of values with decidable equality, a finite set `F` of
-functional dependencies and a list `l` of schemes, the decomposition of the schema `A` into
-`l` is lossless for `F` with values in `D` when every relation `r` over `A` with values in `D`
-that satisfies `F` on `A` (`SatisfiesOn F Finset.univ r`) is the natural join of its
-projections onto the schemes of `l`. -/
+decidable equality, a type `D` of values with decidable equality, a finite set `F` of functional
+dependencies and a list `l` of schemes, the decomposition of the schema `A` into `l` is lossless
+for `F` with values in `D` when every finite relation `r` over `A` with values in `D` that
+satisfies `F` on `A` (`SatisfiesOn F Finset.univ r`) is the natural join of its projections onto
+the schemes of `l`. The definition does not require `l` to cover `A`;
+`losslessDecomposition_iff_impliesJD` does. -/
 def LosslessDecomposition (D : Type*) {A : Type*} [Fintype A] [DecidableEq A] [DecidableEq D]
     (F : Finset (FD A)) (l : List (Finset A)) : Prop :=
   ∀ r : Finset (Tuple A D), IsOver Finset.univ r → SatisfiesOn F Finset.univ r →
@@ -108,12 +113,13 @@ private theorem joinProjections_empty_of_ne_nil {l : List (Finset A)} (hl : l �
     simp [mem_join]
 
 /-- **The chase test is sufficient for implication.** Over a finite attribute type `A` with
-decidable equality, linearly ordered variables and values `D` with decidable equality, let
-every join dependency of `J` and the join dependency `j` be over `A` (`IsOver Finset.univ`),
-and let the distinguished variables `x` and the nondistinguished variables `y` be pairwise
-distinct (the map `Sum.elim x (fun p => y p.1 p.2)` is injective). If some tableau query `q`
-reached from `jdTableau j hj x y` by finitely many chase steps for `F` and `J` has its summary
-among its rows, then `F` and `J` imply `j` over `A` with values in `D`. -/
+decidable equality, linearly ordered variables and values `D` with decidable equality, let `F`
+be a finite set of functional dependencies and `J` a finite set of join dependencies, let every
+join dependency of `J` and the join dependency `j` be over `A` (`IsOver Finset.univ`), and let
+the distinguished variables `x` and the nondistinguished variables `y` be pairwise distinct (the
+map `Sum.elim x (fun p => y p.1 p.2)` is injective). If some tableau query `q` reached from
+`jdTableau j hj x y` by finitely many chase steps for `F` and `J` has its summary among its
+rows, then `F` and `J` imply `j` over `A` with values in `D`. -/
 theorem impliesJD_of_summary_mem (hJ : ∀ j' ∈ J, j'.IsOver Finset.univ) {j : JD A}
     (hj : j.IsOver Finset.univ) {x : A → V} {y : Fin j.schemes.length → A → V}
     (hxy : Function.Injective (Sum.elim x fun p : Fin j.schemes.length × A => y p.1 p.2))
@@ -345,12 +351,13 @@ private theorem image_joinProjections {l : List (Finset A)} {s : Finset (Tuple A
 
 /-- **Implication of a join dependency by the chase.** Over a finite attribute type `A` with
 decidable equality, linearly ordered variables `V` and values `D` with decidable equality, with
-an embedding `e : V ↪ D`, let every join dependency of `J` and the join dependency `j` be over
+an embedding `e : V ↪ D`, let `F` be a finite set of functional dependencies and `J` a finite
+set of join dependencies, let every join dependency of `J` and the join dependency `j` be over
 `A` (`IsOver Finset.univ`), and let the distinguished variables `x` and the nondistinguished
-variables `y` be pairwise distinct (the map `Sum.elim x (fun p => y p.1 p.2)` is injective).
-For every terminal tableau query `q` reached from `jdTableau j hj x y` by finitely many chase
-steps for `F` and `J`, `F` and `J` imply `j` over `A` with values in `D` if and only if the
-summary of `q` is one of its rows. -/
+variables `y` be pairwise distinct (the map `Sum.elim x (fun p => y p.1 p.2)` is injective). For
+every terminal tableau query `q` reached from `jdTableau j hj x y` by finitely many chase steps
+for `F` and `J`, `F` and `J` imply `j` over `A` with values in `D` if and only if the summary of
+`q` is one of its rows. -/
 theorem impliesJD_iff_summary_mem (e : V ↪ D) (hJ : ∀ j' ∈ J, j'.IsOver Finset.univ)
     {j : JD A} (hj : j.IsOver Finset.univ) {x : A → V} {y : Fin j.schemes.length → A → V}
     (hxy : Function.Injective (Sum.elim x fun p : Fin j.schemes.length × A => y p.1 p.2))
@@ -452,9 +459,10 @@ theorem impliesJD_iff_summary_mem (e : V ↪ D) (hJ : ∀ j' ∈ J, j'.IsOver Fi
 /-! ### The lossless-join test -/
 
 /-- **Lossless decompositions are implied join dependencies.** For a finite attribute type `A`
-with decidable equality, values `D` with decidable equality and a list `l` of schemes covering
-`A` (`(⟨l⟩ : JD A).IsOver Finset.univ`), the decomposition into `l` is lossless for `F` with
-values in `D` if and only if `F` alone implies the join dependency `⋈[l]` over `A`. -/
+with decidable equality, values `D` with decidable equality, a finite set `F` of functional
+dependencies and a list `l` of schemes covering `A` (`(⟨l⟩ : JD A).IsOver Finset.univ`), the
+decomposition into `l` is lossless for `F` with values in `D` if and only if `F` alone implies
+the join dependency `⋈[l]` over `A`. -/
 theorem losslessDecomposition_iff_impliesJD {l : List (Finset A)}
     (hl : (⟨l⟩ : JD A).IsOver Finset.univ) :
     LosslessDecomposition D F l ↔ ImpliesJD D Finset.univ F ∅ ⟨l⟩ := by
@@ -465,23 +473,24 @@ theorem losslessDecomposition_iff_impliesJD {l : List (Finset A)}
     intro r hr hF
     exact h r hr hF (by simp)
 
-/-- **Two schemes.** For a finite attribute type `A` with decidable equality, values `D` with
-decidable equality and schemes `R₁`, `R₂` with `R₁ ∪ R₂ = Finset.univ`, the decomposition into
-the list `[R₁, R₂]` is lossless for `F` with values in `D` if and only if the binary
-decomposition is lossless in the sense of `LosslessJoin`. -/
+/-- **Binary losslessness agrees with `LosslessJoin`.** For a finite attribute type `A` with
+decidable equality, values `D` with decidable equality, a finite set `F` of functional
+dependencies and schemes `R₁`, `R₂` with `R₁ ∪ R₂ = Finset.univ`, the decomposition into the
+list `[R₁, R₂]` is lossless for `F` with values in `D` if and only if the binary decomposition
+is lossless in the sense of `LosslessJoin`. -/
 theorem losslessDecomposition_pair_iff {R₁ R₂ : Finset A} (h : R₁ ∪ R₂ = Finset.univ) :
     LosslessDecomposition D F [R₁, R₂] ↔ LosslessJoin D F R₁ R₂ := by
   simp only [LosslessDecomposition, LosslessJoin, h, joinProjections, List.foldr_cons,
     List.foldr_nil, join_joinUnit]
 
-/-- **The lossless-join tableau test.** Over a finite attribute type `A` with decidable
-equality, linearly ordered variables `V` and values `D` with decidable equality, with an
-embedding `e : V ↪ D`, let the list `l` of schemes cover `A` and let the distinguished
-variables `x` and the nondistinguished variables `y` be pairwise distinct (the map
-`Sum.elim x (fun p => y p.1 p.2)` is injective). For every terminal tableau query `q` reached
-from `jdTableau ⟨l⟩ hl x y` by finitely many chase steps for `F` (and no join dependencies),
-the decomposition into `l` is lossless for `F` with values in `D` if and only if the summary
-of `q`, the row of distinguished variables, is one of its rows. -/
+/-- **The lossless-join tableau test.** Over a finite attribute type `A` with decidable equality,
+linearly ordered variables `V` and values `D` with decidable equality, with an embedding
+`e : V ↪ D`, let `F` be a finite set of functional dependencies, let the list `l` of schemes
+cover `A` and let the distinguished variables `x` and the nondistinguished variables `y` be
+pairwise distinct (the map `Sum.elim x (fun p => y p.1 p.2)` is injective). For every terminal
+tableau query `q` reached from `jdTableau ⟨l⟩ hl x y` by finitely many chase steps for `F` (and
+no join dependencies), the decomposition into `l` is lossless for `F` with values in `D` if and
+only if the summary of `q`, the row of distinguished variables, is one of its rows. -/
 theorem losslessDecomposition_iff_summary_mem (e : V ↪ D) {l : List (Finset A)}
     (hl : (⟨l⟩ : JD A).IsOver Finset.univ) {x : A → V} {y : Fin l.length → A → V}
     (hxy : Function.Injective (Sum.elim x fun p : Fin l.length × A => y p.1 p.2))
