@@ -19,15 +19,16 @@ the forms `t ∈ x` and `t ∈ x ⟹ y ⊆ z` over tokens `T` and variables `V`.
 graph on the variables whose edges are the inclusions found so far:
 
 * `SolverState` holds, for every variable `x`, the tokens found so far (`sol x`, the source's
-  `x.sol`), the successors of `x` in the graph (`succ x`, `x.succ`) and the pending conditional
-  inclusions of `x` for each token (`cond x t`, `x.cond(t)`), together with a worklist of pairs of
-  a token and a variable (`work`, the source's `W`).
+  `x.sol`), the successors of `x` in the graph (`succ x`, `x.succ`) and the conditional
+  inclusions registered for `x` and each token while the guard token was absent (`cond x t`,
+  `x.cond(t)`), retained after they fire, together with a worklist of pairs of a token and a
+  variable (`work`, the source's `W`).
 * `SolverState.addToken` and `SolverState.addEdge` are the source's procedures `addToken` and
-  `addEdge`. `SolverState.propagate` runs the source's loop `propagate` with a bound on its
-  iterations (its fuel), so that every computation reduces in the kernel.
+  `addEdge`. `SolverState.propagate` runs the source's loop `propagate` by structural recursion
+  on its fuel; the concrete tests use kernel-reducible equality instances.
 * `SolverState.process` is the source's processing rule. A membership `t ∈ x` adds the token and
-  propagates. A conditional inclusion `t ∈ x ⟹ y ⊆ z` adds the edge and propagates if `t` is
-  already in `x.sol`, and otherwise stores the pair `(y, z)` in `x.cond(t)`.
+  propagates. A conditional inclusion `t ∈ x ⟹ y ⊆ z` calls `addEdge y z` and propagates if `t`
+  is already in `x.sol`, and otherwise stores the pair `(y, z)` in `x.cond(t)`.
 * `solve cs` processes the constraints of `cs` in order, giving each call of `propagate` the fuel
   `fuel cs`, and returns the tokens found for each variable.
 
@@ -57,15 +58,17 @@ def Constraint.vars {T : Type u} {V : Type v} : Constraint T V → List V
   | .cond _ x y z => [x, y, z]
 
 /-- **The state of the cubic algorithm.** For every variable `x`, the tokens found so far, the
-successors of `x` in the inclusion graph and, for every token `t`, the pending conditional
-inclusions of `x` and `t`; and a worklist of pairs of a token and a variable (Møller and
-Schwartzbach, *Static Program Analysis*, §9.2). -/
+successors of `x` in the inclusion graph and, for every token `t`, the conditional inclusions
+registered for `x` and `t` while the guard token was absent (retained after they fire); and a
+worklist of pairs of a token and a variable (Møller and Schwartzbach, *Static Program
+Analysis*, §9.2). -/
 structure SolverState (T : Type u) (V : Type v) : Type (max u v) where
   /-- The tokens found so far for each variable, the source's `x.sol`. -/
   sol : V → List T
   /-- The successors of each variable in the inclusion graph, the source's `x.succ`. -/
   succ : V → List V
-  /-- The pending conditional inclusions of each variable and token, the source's `x.cond(t)`. -/
+  /-- The conditional inclusions registered for each variable and token while its guard token
+  was absent, retained after firing: the source's `x.cond(t)`. -/
   cond : V → T → List (V × V)
   /-- The worklist of pairs of a token and a variable, the source's `W`. -/
   work : List (T × V)
@@ -97,7 +100,7 @@ def addEdge {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V] (x y : V)
   else s
 
 /-- **One iteration of propagation.** For the pair `(t, x)` just removed from the worklist,
-`s.propagateStep t x` adds the edge `y → z` for every pending pair `(y, z)` of `x.cond(t)`, and
+`s.propagateStep t x` calls `addEdge y z` for every registered pair `(y, z)` of `x.cond(t)`, and
 then adds the token `t` to every successor of `x`. -/
 def propagateStep {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V] (t : T) (x : V)
     (s : SolverState T V) : SolverState T V :=
@@ -117,7 +120,7 @@ def propagate {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V] :
 
 /-- **Processing a constraint.** `s.process n c` processes the constraint `c` by the source's
 rule, with fuel `n` for propagation: for `mem t x` it adds the token `t` to `x` and propagates;
-for `cond t x y z` it adds the edge `y → z` and propagates if `t ∈ x.sol`, and otherwise adds the
+for `cond t x y z` it calls `addEdge y z` and propagates if `t ∈ x.sol`, and otherwise adds the
 pair `(y, z)` to `x.cond(t)`. -/
 def process {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V] (n : ℕ)
     (s : SolverState T V) : Constraint T V → SolverState T V
@@ -398,8 +401,7 @@ private theorem process_tinv {T : Type u} {V : Type v} [DecidableEq T] [Decidabl
 /-- **The fuel suffices.** For decidable tokens `T` and variables `V`, every list of constraints
 `cs` and every `k`, the worklist is empty after the first `k` constraints of `cs` are processed
 with fuel `fuel cs`: every call of `propagate` in the run of `solve cs` ends with an empty
-worklist. Each pair of a token and a variable enters the worklist at most once, when its token is
-added to the solution of its variable, and `fuel cs` bounds the number of such pairs. -/
+worklist. -/
 theorem work_run_take_eq_nil {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V]
     (cs : List (Constraint T V)) (k : ℕ) :
     (SolverState.run (fuel cs) (cs.take k)).work = [] := by
@@ -489,7 +491,8 @@ private theorem addEdge_eq {T : Type u} {V : Type v} [DecidableEq T] [DecidableE
       { s with succ := Function.update s.succ x (y :: s.succ x) } := by
   rw [SolverState.addEdge, ite_eq_left h, List.foldl_map]
 
-/-- **Adding an edge grows the state and adds the edge.** -/
+/-- **Calling `addEdge` grows the state; afterwards the endpoints are equal or the successor is
+present.** -/
 private theorem grows_addEdge {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V] (x y : V)
     (s : SolverState T V) :
     Grows s (s.addEdge x y) ∧ (x = y ∨ y ∈ (s.addEdge x y).succ x) := by
@@ -728,7 +731,7 @@ private theorem closedW_addEdge {T : Type u} {V : Type v} [DecidableEq T] [Decid
 private theorem closedW_propagateStep {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V]
     {s : SolverState T V} {t : T} {x : V} (h : ClosedW s ((t, x) :: s.work)) :
     ClosedW (s.propagateStep t x) (s.propagateStep t x).work := by
-  -- the pending pairs of `x` and `t` become edges
+  -- the registered pairs of `x` and `t` are passed to `addEdge`
   have hedge : ∀ (L : List (V × V)) (s' : SolverState T V), ∀ p ∈ L,
       p.1 = p.2 ∨ p.2 ∈ (L.foldl (fun s' p => s'.addEdge p.1 p.2) s').succ p.1 := by
     intro L
