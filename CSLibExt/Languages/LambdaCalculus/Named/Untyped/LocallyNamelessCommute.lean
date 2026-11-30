@@ -16,9 +16,10 @@ public import Cslib.Languages.LambdaCalculus.LocallyNameless.Untyped.FullBeta
 
 `toLocallyNameless` translates CSLib's named untyped λ-terms
 (`Cslib.LambdaCalculus.Named.Untyped.Term`) into its locally nameless terms
-(`Cslib.LambdaCalculus.LocallyNameless.Untyped.Term`) over the same type `Var` of names, and is a
-bijection between the α-classes of named terms and the locally closed terms. This file shows that
-the translation commutes with capture-avoiding substitution and with one-step β-reduction
+(`Cslib.LambdaCalculus.LocallyNameless.Untyped.Term`) over the same type `Var` of names. When
+every finite set of names misses some name (`[HasFresh Var]`), it is a bijection between the
+α-classes of named terms and the locally closed terms; over `Unit` it is not. This file shows
+that the translation commutes with capture-avoiding substitution and with one-step β-reduction
 (A. Charguéraud, *The locally nameless representation*, Journal of Automated Reasoning 49(3),
 2012, Sections 2.1 and 3.5 to 3.7):
 
@@ -47,10 +48,11 @@ open scoped LocallyNameless.Untyped.Term
 
 universe u
 
-/-- **Closing commutes with an unrelated substitution.** Let `x` and `y` be distinct names and
-let `s` and `t` be locally nameless terms such that `y` is not free in `s`. Substituting `s` for
-`x` in `t` and then closing `y` at index `k` gives the same term as closing `y` at index `k` in
-`t` and then substituting `s` for `x`. -/
+/-- **Closing commutes with substituting a term free of the closed name.** Let `x` and `y` be
+distinct names and let `s` and `t` be locally nameless terms such that `y` is not free in `s`.
+Substituting `s` for `x` in `t` and then closing `y` at index `k` gives the same term as closing
+`y` at index `k` in `t` and then substituting `s` for `x`. This generalizes
+`closeRec_subst_fvar_of_ne`, which is the case where `s` is a free variable other than `y`. -/
 theorem closeRec_subst_of_ne {Var : Type u} [DecidableEq Var] {x y : Var} {k : ℕ}
     {s t : LocallyNameless.Untyped.Term Var} (hyx : y ≠ x) (hy : y ∉ s.fv) :
     (t[x := s])⟦k ↜ y⟧ = (t⟦k ↜ y⟧)[x := s] := by
@@ -99,37 +101,24 @@ theorem toLocallyNameless_subst {Var : Type u} [DecidableEq Var] [HasFresh Var]
       rw [Term.subst_def] at h₁ h₂ ⊢
       simp only [Term.subst, toLocallyNameless, subst_app, h₁, h₂]
     | abs y m' =>
-      by_cases hyx : y = x
-      · subst hyx
-        rw [Term.subst_def]
-        simp only [Term.subst, ↓reduceIte, toLocallyNameless, subst_abs]
-        rw [subst_fresh]
-        simp [close_rec_fv]
-      · by_cases hyr : y ∈ r.fv
-        · rw [Term.subst_def]
-          simp only [Term.subst, hyx, hyr, ↓reduceIte, not_true_eq_false, toLocallyNameless,
-            subst_abs]
-          have hz := HasFresh.fresh_notMem (m'.vars ∪ r.vars ∪ {x, y})
-          set z := HasFresh.fresh (m'.vars ∪ r.vars ∪ {x, y})
-          simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, not_or] at hz
-          obtain ⟨⟨hzm, hzr⟩, hzx, hzy⟩ := hz
-          have hzrfv : z ∉ (toLocallyNameless r).fv := by
-            rw [fv_toLocallyNameless]
-            exact fun h => hzr (by rw [Term.vars_either_fv_or_bv]; exact Finset.mem_union_left _ h)
-          have hzmfv : z ∉ (toLocallyNameless m').fv := by
-            rw [fv_toLocallyNameless]
-            exact fun h => hzm (by rw [Term.vars_either_fv_or_bv]; exact Finset.mem_union_left _ h)
-          have hih := ih (m'.rename y z) (by
-            rw [Term.rename_eq_sizeOf]; simp only [Term.abs.sizeOf_spec]; omega)
-          rw [Term.subst_def] at hih
-          rw [hih, toLocallyNameless_rename hzm, closeRec_subst_of_ne hzx hzrfv,
-            closeRec_subst_fvar_self hzmfv]
-        · rw [Term.subst_def]
-          simp only [Term.subst, hyx, hyr, ↓reduceIte, not_false_eq_true, toLocallyNameless,
-            subst_abs]
-          have hih := ih m' (by simp only [Term.abs.sizeOf_spec]; omega)
-          rw [Term.subst_def] at hih
-          rw [hih, closeRec_subst_of_ne hyx (by rw [fv_toLocallyNameless]; exact hyr)]
+      -- CSLib's `subst.abs_fresh` reduces the three branches of `subst` on an abstraction to the
+      -- fresh-binder case, up to α-equivalence, for any name outside the stated set.
+      have hz := HasFresh.fresh_notMem (m'.vars ∪ r.vars ∪ {x, y})
+      set z := HasFresh.fresh (m'.vars ∪ r.vars ∪ {x, y})
+      rw [toLocallyNameless_eq_of_alphaEquiv (Term.subst.abs_fresh hz)]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, not_or] at hz
+      obtain ⟨⟨hzm, hzr⟩, hzx, -⟩ := hz
+      have hzrfv : z ∉ (toLocallyNameless r).fv := by
+        rw [fv_toLocallyNameless]
+        exact fun h => hzr (by rw [Term.vars_either_fv_or_bv]; exact Finset.mem_union_left _ h)
+      have hzmfv : z ∉ (toLocallyNameless m').fv := by
+        rw [fv_toLocallyNameless]
+        exact fun h => hzm (by rw [Term.vars_either_fv_or_bv]; exact Finset.mem_union_left _ h)
+      have hih := ih (m'.rename y z) (by
+        rw [Term.rename_eq_sizeOf]; simp only [Term.abs.sizeOf_spec]; omega)
+      simp only [toLocallyNameless, subst_abs]
+      rw [hih, toLocallyNameless_rename hzm, closeRec_subst_of_ne hzx hzrfv,
+        closeRec_subst_fvar_self hzmfv]
 
 /-- **One-step β-reduction of named terms.** Assume that every finite set of names misses some
 name. `NamedBeta m n` holds when `n` is obtained from `m` by contracting one β-redex
