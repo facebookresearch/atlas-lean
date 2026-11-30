@@ -25,8 +25,10 @@ public import Mathlib.Order.LiminfLimsup
 # Logarithmic cardinality rates
 
 The base-two logarithmic rate of a sequence of sizes is the real limsup of the logarithm of the
-size divided by the index. When these normalized logarithms are eventually bounded above, it is
-the upper exponential growth rate; otherwise Mathlib's real `limsup` returns `0`.
+size divided by the index. When sizes are eventually positive and the normalized logarithms are
+eventually bounded above, it is the ordinary upper exponential growth rate. With Mathlib's
+totalized real logarithm, a size of `0` contributes the same normalized logarithm as a size of
+`1`. If the normalized logarithms have no eventual real upper bound, the real `limsup` is `0`.
 
 ## References
 
@@ -65,5 +67,15 @@ lemma logCardinalityRate_eq_of_eventually_le_of_frequently_ge {a : ℕ → ℕ} 
     obtain ⟨n, hn, hnb⟩ := (hlower.and_eventually (eventually_map.mp hb)).exists
     exact hn.trans hnb
   exact le_antisymm (limsup_le_of_le hco hupper) (le_limsup_of_frequently_le hlower ⟨r, hupper⟩)
+
+/-- **Rate with no eventual upper bound.** If the normalized base-two logarithms of a size
+sequence have no eventual real upper bound, its real logarithmic rate falls back to zero. -/
+lemma logCardinalityRate_eq_zero_of_no_eventual_upper_bound {a : ℕ → ℕ}
+    (h : ¬ ∃ b : ℝ, ∀ᶠ n in atTop, Real.logb 2 (a n : ℝ) / (n : ℝ) ≤ b) :
+    logCardinalityRate a = 0 := by
+  rw [logCardinalityRate, limsup_eq]
+  have hempty : {b : ℝ | ∀ᶠ n in atTop, Real.logb 2 (a n : ℝ) / (n : ℝ) ≤ b} = ∅ :=
+    Set.eq_empty_iff_forall_notMem.2 fun b hb ↦ h ⟨b, hb⟩
+  rw [hempty, Real.sInf_empty]
 
 end MathlibExt.Asymptotics

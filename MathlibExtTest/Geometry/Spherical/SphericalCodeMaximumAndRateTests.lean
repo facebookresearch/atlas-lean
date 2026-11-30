@@ -173,6 +173,50 @@ example : sphericalCodeRate (-1) = 0 := by
     norm_num [Real.logb_self_eq_one]
   rw [hlog, one_div]
 
+-- In dimension at least two, the unit sphere contains arbitrarily large finite codes at cutoff 1.
+private lemma maximum_one_eq_top {n : ℕ} (hn : 2 ≤ n) : sphericalCodeMaximum n 1 = ⊤ := by
+  let i : Fin n := ⟨0, by omega⟩
+  let j : Fin n := ⟨1, by omega⟩
+  have hij : i ≠ j := fun h ↦ Nat.zero_ne_one (congrArg Fin.val h)
+  let f (t : ℝ) : EuclideanSpace ℝ (Fin n) :=
+    EuclideanSpace.single i t + EuclideanSpace.single j (Real.sqrt (1 - t ^ 2))
+  have hcoord (t : ℝ) : f t i = t := by
+    simp [f, hij]
+  have hinj : Function.Injective f := by
+    intro x y h
+    simpa only [hcoord] using congrArg (fun u : EuclideanSpace ℝ (Fin n) ↦ u i) h
+  have hsphere : (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1).Infinite := by
+    refine ((Set.Ioo_infinite (show (0 : ℝ) < 1 from zero_lt_one)).image hinj.injOn).mono ?_
+    rintro _ ⟨t, ht, rfl⟩
+    have hrad : 0 ≤ 1 - t ^ 2 := by
+      exact sub_nonneg.mpr (by simpa using (sq_le_sq₀ ht.1.le zero_le_one).mpr ht.2.le)
+    have hsq : ‖f t‖ ^ 2 = 1 := by
+      dsimp only [f]
+      rw [norm_add_sq_real, EuclideanSpace.inner_single_left]
+      simp [hij, PiLp.norm_single, Real.norm_eq_abs, sq_abs, Real.sq_sqrt hrad]
+    rw [Metric.mem_sphere, dist_zero_right]
+    nlinarith [norm_nonneg (f t)]
+  by_contra htop
+  let m := (sphericalCodeMaximum n 1).toNat
+  have hle : sphericalCodeMaximum n 1 ≤ (m : ℕ∞) := (ENat.natCast_toNat htop).ge
+  obtain ⟨C, hC, hcard⟩ := hsphere.exists_subset_card_eq (m + 1)
+  have hnorm (x) (hx : x ∈ C) : ‖x‖ = 1 := by
+    simpa only [dist_zero_right] using Metric.mem_sphere.mp (hC hx)
+  have hcode : IsSphericalCode 1 C := by
+    refine isSphericalCode_iff.mpr ⟨hnorm, fun x hx y hy _ ↦ ?_⟩
+    simpa only [hnorm x hx, hnorm y hy, one_mul] using
+      (le_abs_self ⟪x, y⟫_ℝ).trans (abs_real_inner_le_norm x y)
+  have h := sphericalCodeMaximum_le_iff.mp hle C hcode
+  rw [hcard] at h
+  exact (Nat.not_succ_le_self m) (by exact_mod_cast h)
+
+-- The infinite maximum is sent to zero before the logarithm; this is not a growth exponent.
+example : sphericalCodeRate 1 = 0 := by
+  apply sphericalCodeRate_eq_of_tendsto
+  apply tendsto_const_nhds.congr'
+  filter_upwards [eventually_ge_atTop (2 : ℕ)] with n hn
+  simp [maximum_one_eq_top hn]
+
 -- The normalized logarithms alternate between one at positive even indices and zero at odd
 -- indices. Both subsequences are unbounded in index, so liminf would produce the wrong answer.
 example :
@@ -203,12 +247,32 @@ example :
       (le_liminf_of_le (isCoboundedUnder_ge_of_eventually_le _ hhi) hlo)
     exact frequently_atTop.2 fun k ↦ ⟨2 * k + 1, by omega, (hodd _ (by omega)).le⟩
 
+-- For a(n) = 2^(n²) the normalized logarithm is n, so no eventual upper bound exists.
+example :
+    let a : ℕ → ℕ := fun n ↦ 2 ^ (n ^ 2)
+    let v : ℕ → ℝ := fun n ↦ Real.logb 2 (a n : ℝ) / (n : ℝ)
+    Tendsto v atTop atTop ∧ logCardinalityRate a = 0 := by
+  intro a v
+  have hlog (n : ℕ) : v n = (n : ℝ) := by
+    by_cases hn : n = 0
+    · simp [v, hn]
+    have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn
+    simp only [v, a, Nat.cast_pow, Nat.cast_ofNat]
+    rw [Real.logb_pow, Real.logb_self_eq_one (by norm_num : (1 : ℝ) < 2), mul_one,
+      Nat.cast_pow, pow_two, mul_div_cancel_right₀ _ hn']
+  have ht : Tendsto v atTop atTop := tendsto_natCast_atTop_atTop.congr fun n ↦ (hlog n).symm
+  refine ⟨ht, logCardinalityRate_eq_zero_of_no_eventual_upper_bound ?_⟩
+  rintro ⟨b, hb⟩
+  obtain ⟨_, hn, hlt⟩ := (hb.and (ht.eventually_gt_atTop b)).exists
+  exact hn.not_gt hlt
+
 -- Client: obtain a nonempty attaining configuration and use it as a kissing configuration.
 example : ∃ C : Finset (EuclideanSpace ℝ (Fin 3)),
     0 < C.card ∧ (C.card : ℕ∞) = sphericalCodeMaximum 3 (1 / 2) ∧
+      (∀ x ∈ C, ‖x‖ = 1) ∧
       (C : Set (EuclideanSpace ℝ (Fin 3))).Pairwise (fun x y ↦ 1 ≤ dist x y) := by
   obtain ⟨C, hC, hcard⟩ := exists_card_eq_sphericalCodeMaximum 3 (s := 1 / 2) (by norm_num)
   have hpos : 0 < (C.card : ℕ∞) := by
     rw [hcard]
     exact sphericalCodeMaximum_pos (by decide : 0 < 3)
-  exact ⟨C, by exact_mod_cast hpos, hcard, (isSphericalCode_half_iff.mp hC).2⟩
+  exact ⟨C, by exact_mod_cast hpos, hcard, isSphericalCode_half_iff.mp hC⟩
