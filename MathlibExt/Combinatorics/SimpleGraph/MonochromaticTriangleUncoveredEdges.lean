@@ -474,16 +474,9 @@ private lemma card_uncoveredGraph_le : ∀ n : ℕ, 7 ≤ n → ∀ c : Sym2 (Fi
         _ = (n ^ 2 + 3 * 4) / 4 := (Nat.add_mul_div_right _ _ (by decide)).symm
         _ ≤ (n + 1) ^ 2 / 4 := Nat.div_le_div_right harith
 
-/--
-Resolved true: Keevash and Sudakov proved that for every `n ≥ 7` every red/blue colouring of the
-edges of `K_n` has at most `⌊n²/4⌋` edges in no monochromatic triangle (the maximum is `C(n, 2)` for
-`n ≤ 5` and `10` for `n = 6`); erdosproblems.com/639 lists the problem as proved. Source: T. F.
-Bloom, Erdős Problems, Problem #639, https://www.erdosproblems.com/639 (status PROVED (LEAN));
-resolution: P. Keevash and B. Sudakov, On the number of edges not covered by monochromatic copies of
-a fixed graph, J. Combin. Theory Ser. B (2004), 41-53, erdosproblems.com/639: the correct threshold
-is ⌊n²/4⌋ for all n ≥ 7, C(n, 2) for n ≤ 5 and 10 for n = 6 (Theorem 1.1 as cited in
-formal-conjectures), https://www.erdosproblems.com/639.
--/
+/-- **Upper bound on edges in no monochromatic triangle (Erdős Problem 639).** For every `n ≥ 7`
+and every red/blue colouring of the edges of `K_n`, at most `⌊n²/4⌋` edges lie in no
+monochromatic triangle. This is the upper-bound part of Keevash and Sudakov, Theorem 1.1. -/
 public theorem uncoveredEdgesAtMostQuarter_holds : uncoveredEdgesAtMostQuarter := by
   intro n hn c
   rw [← card_uncoveredGraph]
