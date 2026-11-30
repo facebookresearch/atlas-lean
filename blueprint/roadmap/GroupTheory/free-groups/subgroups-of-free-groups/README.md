@@ -16,3 +16,5 @@ Subgroup and element structure inside free and free metabelian groups: rank, ine
 - [Retracts of free groups](retracts-of-free-groups/README.md)
 - [Subgroups of free groups with normal derived subgroup](subgroups-of-free-groups-with-normal-derived-sub/README.md)
 - [Test elements](test-elements/README.md)
+- [Marshall Hall's free-factor theorem](hall-free-factor-theorem.md)
+- [Schreier index formula](schreier-index-formula.md)
