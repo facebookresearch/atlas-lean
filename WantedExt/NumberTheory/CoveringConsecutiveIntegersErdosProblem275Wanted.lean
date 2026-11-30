@@ -15,6 +15,7 @@ distinct) covers `2^r` consecutive integers, then it covers all integers.
 
 module
 
+public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Int.ModEq
 public import MathlibExt.NumberTheory.CoveringSystem.ConsecutiveIntegers
 
