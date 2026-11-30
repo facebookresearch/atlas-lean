@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.Morphisms.EtaleThroughFibresAffine
+public import MathlibExt.AlgebraicGeometry.FinitePresentationOfComp
 
 /-!
 # Étaleness through the fibres
@@ -18,7 +19,9 @@ morphism of fibres `f_s : X_s ⟶ Y_s` over the image `s` of `x` is étale at `x
 (`Over.mem_etaleLocus_iff_mem_etaleLocus_fiberHom_of_locallyOfFinitePresentation`).
 The same holds for any `f` over `S` that is flat and locally of finite presentation
 (`mem_etaleLocus_iff_mem_etaleLocus_fiberHom`); in the first setting `f` is locally of finite
-presentation by `LocallyOfFinitePresentation.of_comp`.
+presentation by `locallyOfFinitePresentation_of_comp_of_locallyOfFiniteType`
+(`MathlibExt.AlgebraicGeometry.FinitePresentationOfComp`), as the instance
+`Over.locallyOfFinitePresentation_left` records.
 
 The proof chooses affine opens `W ∋ s` of `S`, `V ∋ f x` of `Y` over `W` and `U ∋ x` of `X` over
 `V`. The étale loci of `f` and of `f_s` do not change along the open immersions
@@ -31,8 +34,8 @@ and the affine case `Spec.mem_etaleLocus_iff_mem_etaleLocus_fiberHom` concludes.
   étaleness through the fibres.
 * `mem_etaleLocus_iff_mem_etaleLocus_fiberHom`: the same for `f` flat and locally of finite
   presentation.
-* `LocallyOfFinitePresentation.of_comp`: `f` is locally of finite presentation when `f ≫ g` is and
-  `g` is locally of finite type.
+* `Over.locallyOfFinitePresentation_left`: a morphism over `S` between schemes locally of finite
+  presentation over `S` is locally of finite presentation.
 -/
 
 set_option autoImplicit false
@@ -226,29 +229,6 @@ theorem mem_etaleLocus_iff_mem_etaleLocus_fiberHom {S : Scheme.{u}} {X Y : Over 
         (X'.hom.asFiber x')).symm.trans (mem_etaleLocus_fiberHom_congr f e _ _ hz)))
 
 
--- A morphism `f : X ⟶ Y` is locally of finite presentation when `f ≫ g` is locally of finite
--- presentation and `g` is locally of finite type (the scheme form of Mathlib's
--- `RingHom.FinitePresentation.of_comp_finiteType`, checked on affine charts).
-theorem LocallyOfFinitePresentation.of_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
-    [LocallyOfFinitePresentation (f ≫ g)] [LocallyOfFiniteType g] :
-    LocallyOfFinitePresentation f := by
-  have hQ : RingHom.StableUnderCompositionWithLocalizationAwaySource
-      @RingHom.FinitePresentation := by
-    intro R S T _ _ _ _ r _ φ hφ
-    exact hφ.comp (RingHom.finitePresentation_holdsForLocalizationAway _ r)
-  rw [HasRingHomProperty.iff_exists_appLE (P := @LocallyOfFinitePresentation) hQ]
-  intro x
-  obtain ⟨_, ⟨W, hW, rfl⟩, hxW, -⟩ :=
-    Z.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (g (f x))) isOpen_univ
-  obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ :=
-    Y.isBasis_affineOpens.exists_subset_of_mem_open (show f x ∈ g ⁻¹ᵁ W from hxW) (g ⁻¹ᵁ W).2
-  obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUV⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open (show x ∈ f ⁻¹ᵁ V from hxV) (f ⁻¹ᵁ V).2
-  refine ⟨⟨V, hV⟩, ⟨U, hU⟩, hxU, hUV, ?_⟩
-  have h := (f ≫ g).finitePresentation_appLE hW hU (fun u hu => hVW (hUV hu))
-  rw [← Scheme.Hom.appLE_comp_appLE f g W V U hVW hUV, CommRingCat.hom_comp] at h
-  exact RingHom.FinitePresentation.of_comp_finiteType _ h (g.finiteType_appLE hW hV hVW)
-
 -- A morphism over `S` between schemes locally of finite presentation over `S` is locally of finite
 -- presentation.
 instance Over.locallyOfFinitePresentation_left {S : Scheme.{u}} {X Y : Over S} (f : X ⟶ Y)
@@ -257,7 +237,7 @@ instance Over.locallyOfFinitePresentation_left {S : Scheme.{u}} {X Y : Over S} (
   have : LocallyOfFinitePresentation (f.left ≫ Y.hom) := by
     rw [Over.w]
     infer_instance
-  exact LocallyOfFinitePresentation.of_comp f.left Y.hom
+  exact locallyOfFinitePresentation_of_comp_of_locallyOfFiniteType this inferInstance
 
 /-- **Étaleness through the fibres.** Let `S` be a scheme, `X` and `Y` schemes locally of finite
 presentation over `S`, and `f : X ⟶ Y` a morphism over `S` that is flat. Then `f` is étale at a
