@@ -35,7 +35,7 @@ This index covers 359 bibliographic records from 1901 to 1955, including Einstei
 
 ## What was checked
 
-The *Checked against* column names, for title and venue (or date, for a newspaper), each source that agrees with the specified field. The first publication date, discussion and notes in proof are labelled separately when they use a different source. The sources are *edition list*, *publisher record*, *scan*, *catalogue* or *second list*. *none* means nothing beyond the roster; *none (second list only)* marks the records taken from the second list alone. A dagger (†) marks a spelling correction that could not be checked against a primary record, among them the Dutch title of `Schilpp 78`, whose printed volume was not available.
+The *Checked against* column names, for title and venue (or date, for a newspaper), each source that agrees with the specified field. The first publication date, discussion and notes in proof are labelled separately when they use a different source. The sources are *edition list*, *publisher record*, *scan*, *catalogue* or *second list*. A *second list* credit records agreement on the named field. Neither *none* nor *none (second list only)* credits corroboration; the latter means the entry itself comes from the second list. A dagger (†) marks a spelling correction that could not be checked against a primary record, among them the Dutch title of `Schilpp 78`, whose printed volume was not available.
 
 | | Records |
 |---|---|
@@ -45,8 +45,10 @@ The *Checked against* column names, for title and venue (or date, for a newspape
 | of which identify Einstein as an author and match volume, first page or column, and year in the DOI record | 111 |
 | of which checked against a scan | 41 |
 | of which against a catalogue | 12 |
-| Agreeing only with the second list | 27 |
-| Resting on the roster or the second list alone | 87 |
+| Agreement credited to the second list only | 27 |
+| No corroboration credited | 87 |
+| of which marked *none* | 84 |
+| of which marked *none (second list only)* | 3 |
 | Carrying an unverified correction (†) | 4 |
 
 114 records link a DOI. Three fall outside the four-field count: `Schilpp 146` is a book chapter with no numbered volume; `Schilpp 318` is an interview written by I. Bernard Cohen, not by Einstein; and `Schilpp 310` has no author in the publisher record. Its page is also unresolved: the publisher gives 113 and both lists give U114.
