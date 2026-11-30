@@ -15,7 +15,7 @@ import Mathlib.Tactic.NormNum
 
 namespace DomainsTest.Physics.QuantumMechanics.PlanarAndersonOperator
 
-open MeasureTheory WantedExt.Physics
+open MeasureTheory Domains.Physics.QuantumMechanics.PlanarAndersonOperator
 open scoped InnerProductSpace lp
 
 private abbrev Site := ℤ × ℤ
