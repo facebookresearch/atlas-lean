@@ -93,10 +93,6 @@ theorem tsum_mul_eq (α β γ δ t : ℂ) (hs : Summable fun r ↦ ‖h r α β 
 theorem ofReal_norm_sq (z : ℂ) : ((‖z‖ ^ 2 : ℝ) : ℂ) = z * starRingEnd ℂ z := by
   rw [Complex.mul_conj']; push_cast; rfl
 
--- `(‖z‖ : ℂ) ^ 2 = z * conj z`.
-theorem ofReal_norm_pow_two (z : ℂ) : (‖z‖ : ℂ) ^ 2 = z * starRingEnd ℂ z := by
-  rw [Complex.mul_conj']
-
 -- **The local identity for `|h_r(α, β)|²`.** For real `t ≥ 0` with
 -- `∑_r |h_r(α, β)|² t ^ r` convergent, its sum times
 -- `(1 - |α|² t)(1 - |β|² t)|1 - α conj(β) t|²` is `1 - |αβ|² t²`.
@@ -119,7 +115,7 @@ theorem tsum_norm_sq_mul (α β : ℂ) {t : ℝ} (ht : 0 ≤ t)
     simp only [map_sub, map_one, map_mul, Complex.conj_ofReal, γ, δ, Complex.conj_conj]; ring
   push_cast at key ⊢
   generalize (∑' a, (‖h a α β‖ : ℂ) ^ 2 * (t : ℂ) ^ a) = S at key ⊢
-  rw [ofReal_norm_pow_two, ofReal_norm_pow_two, ofReal_norm_pow_two, ofReal_norm_pow_two, hw,
+  rw [← Complex.mul_conj', ← Complex.mul_conj', ← Complex.mul_conj', ← Complex.mul_conj', hw,
     map_mul]
   linear_combination key
 
@@ -231,7 +227,7 @@ theorem le_log_tsum (α β : ℂ) {t : ℝ} (ht : 0 ≤ t) (hb : ‖α * β‖ *
       rw [Complex.ofReal_mul, ofReal_norm_sq]
       simp only [x, y, w, map_add, map_pow, map_mul, Complex.conj_ofReal, Complex.conj_conj]
       push_cast
-      rw [ofReal_norm_pow_two, ofReal_norm_pow_two]
+      rw [← Complex.mul_conj', ← Complex.mul_conj']
       ring
     rw [this, ← Complex.ofReal_natCast, ← Complex.ofReal_div, Complex.ofReal_re]
   simp_rw [hterm] at hsum
