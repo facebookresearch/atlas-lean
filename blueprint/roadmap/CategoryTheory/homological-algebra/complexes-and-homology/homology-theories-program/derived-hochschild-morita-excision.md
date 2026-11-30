@@ -119,6 +119,7 @@ homology sequence, including maps of ideals and of ambient algebras.
 
 ## Sources
 
-- Jean-Louis Loday, *Cyclic Homology*, second edition, Springer, 1998.
-- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge
-  University Press, 1994.
+- Jean-Louis Loday, *Cyclic Homology*, second edition, Springer, 1998,
+  [book](https://doi.org/10.1007/978-3-662-11389-9).
+- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994,
+  [book](https://doi.org/10.1017/CBO9781139644136), Chapters 9–10.
