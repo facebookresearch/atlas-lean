@@ -61,7 +61,10 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: the rows of the dissimilarity matrix `w` and the bound `K`. -/
+/-- An instance: the rows of the dissimilarity matrix `w` and the bound `K`. The raw type is
+any list of rows of any lengths and any `K`; the number of rows `n` is the number of objects,
+and `entry` reads a missing entry as `0`. `WellFormed` asks for a square matrix (every row of
+length `n`), symmetric and zero exactly on the diagonal, and `0 < K`. -/
 abbrev HierarchicalTreeClusteringInstance := List (List ℕ) × ℕ
 
 /-- The entry `w(a, b)` of the matrix. -/

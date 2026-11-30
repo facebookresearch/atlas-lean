@@ -1,0 +1,20 @@
+# Pure SLH-DSA and HashSLH-DSA
+
+The external SLH-DSA functions turn the [internal functions](slh-dsa-internal-functions.md) into [signature schemes](../../../security-games/generic-security-games/sig-scheme.md) by sampling the randomness and by encoding a context string $\mathit{ctx}$, a byte string with $|\mathit{ctx}| \le 255$ (empty by default), into the message that is signed internally. Write $\mathbb{B}^n$ for the $n$-byte strings and $\mathrm{toByte}(x, 1)$ for the byte with value $x < 256$.
+
+- **Key generation** (slh_keygen, Algorithm 21). Sample $\mathrm{SK.seed}$, $\mathrm{SK.prf}$ and $\mathrm{PK.seed}$ uniformly and independently from $\mathbb{B}^n$ and return $\mathrm{slh\_keygen\_internal}(\mathrm{SK.seed}, \mathrm{SK.prf}, \mathrm{PK.seed})$.
+- **Pure encoding** (Algorithms 22 and 24). $M' = \mathrm{toByte}(0, 1) \Vert \mathrm{toByte}(|\mathit{ctx}|, 1) \Vert \mathit{ctx} \Vert M$.
+- **Pre-hash encoding** (Algorithms 23 and 25). For a pre-hash function $\mathrm{PH}$, a function from byte strings to byte strings of a fixed length, with an object identifier whose DER encoding (tag, length and value) is the byte string $\mathrm{OID}_{\mathrm{PH}}$: $M' = \mathrm{toByte}(1, 1) \Vert \mathrm{toByte}(|\mathit{ctx}|, 1) \Vert \mathit{ctx} \Vert \mathrm{OID}_{\mathrm{PH}} \Vert \mathrm{PH}(M)$. The source lists SHA-256, SHA-512, SHAKE128 with 256 output bits and SHAKE256 with 512 output bits, each with an 11-byte $\mathrm{OID}_{\mathrm{PH}}$ (for SHA-256, the encoding of 2.16.840.1.101.3.4.2.1), and allows other approved hash functions or XOFs. To retain the intended strength, §10.2 specifies at least $8n$ bits of classical security against both collision and second-preimage attacks for the pre-hash; §10.2.2 limits SHA-256 and SHAKE128 to category 1 parameter sets. These are security-strength conditions, not claims established by functional correctness.
+- **Signing** (slh_sign, Algorithm 22; hash_slh_sign, Algorithm 23). Return $\bot$ if $|\mathit{ctx}| > 255$. Otherwise, in the hedged variant sample $\mathit{addrnd}$ uniformly from $\mathbb{B}^n$ and return $\mathrm{slh\_sign\_internal}(M', \mathrm{SK}, \mathit{addrnd})$; in the deterministic variant return the deterministic $\mathrm{slh\_sign\_internal}(M', \mathrm{SK})$. Here $M'$ is the pure or the pre-hash encoding.
+- **Verification** (slh_verify, Algorithm 24; hash_slh_verify, Algorithm 25). Return false if $|\mathit{ctx}| > 255$, and otherwise $\mathrm{slh\_verify\_internal}(M', \mathrm{SIG}, \mathrm{PK})$ with $M'$ built as in signing.
+
+For a fixed context string with $|\mathit{ctx}| \le 255$, a fixed variant (hedged or deterministic) and, for HashSLH-DSA, a fixed pre-hash function, this gives a signature scheme with key generation slh_keygen, signing $M \mapsto \mathrm{slh\_sign}(M, \mathit{ctx}, \mathrm{SK})$ (or $\mathrm{hash\_slh\_sign}(M, \mathit{ctx}, \mathrm{PH}, \mathrm{SK})$) and verification $(M, \mathrm{SIG}) \mapsto \mathrm{slh\_verify}(M, \mathrm{SIG}, \mathit{ctx}, \mathrm{PK})$ (or hash_slh_verify). Sampling is modelled as ideal, so the source's error branch for a failed random bit generator never occurs. This page states no security property. The source notes in Section 11 that a key-pair owner who finds a collision of $H_{msg}$ obtains two messages with the same signature, which matters to applications that require message-bound signatures, and in Section 10.2 that when a digest of the content is signed, collisions of the digest function can result in forged messages.
+
+## Depends on
+
+- [SLH-DSA internal key generation, signing and verification](slh-dsa-internal-functions.md)
+- [Signature scheme](../../../security-games/generic-security-games/sig-scheme.md)
+
+## Sources
+
+- National Institute of Standards and Technology, "Stateless Hash-Based Digital Signature Standard", Federal Information Processing Standards Publication 205, 2024, doi:10.6028/NIST.FIPS.205, <https://doi.org/10.6028/NIST.FIPS.205>: Section 10 (Algorithms 21–25), Section 11 (message-bound signatures).
