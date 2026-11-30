@@ -8,6 +8,7 @@ For the compact-support topic: Tau Ceti Project, [differential geometry roadmap]
 
 ## Topics and articles
 
+- [Local primitives of closed forms](local-primitives-of-closed-forms.md)
 - [Classification of one-manifolds](classification-of-one-manifolds/README.md)
 - [Groups of diffeomorphisms](diffeomorph/README.md)
 - [Immersions](immersions/README.md)
