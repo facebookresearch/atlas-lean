@@ -41,8 +41,12 @@ weight-two consumers on `Γ₀(N)`.
 
 ## References
 
-* D. Carlton, *On a Result of Atkin and Lehner*, arXiv:math/9903131, §2 (the maps `i_d`) and §3.
-* M. Corato Zanarella, *Atkin-Lehner Theory* (2018), Definition 2.3.
+* D. Carlton, *On a Result of Atkin and Lehner*, arXiv:math/9903131, §2 (the maps `i_d`, given up
+  to a constant by `f ↦ f ∣ diag(d, 1)`).
+* M. Corato Zanarella, *Atkin-Lehner Theory* (2018), Definition 2.3 (old forms as the sum of the
+  images of the level-raising maps, new forms as their Petersson orthogonal complement).
+* W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (2003), Definitions 11.1.2,
+  11.1.6 and 11.1.8 (old subspace, new subspace, newform).
 -/
 
 @[expose] public section
@@ -53,17 +57,16 @@ open CongruenceSubgroup ModularFormClass
 
 namespace CuspForm
 
-/-- **The old subspace of $S_k(\Gamma_0(N))$.** For $N \ge 1$, the subspace spanned by the forms
-$g \mid_k \begin{pmatrix} d & 0 \\ 0 & 1 \end{pmatrix}$, that is $z \mapsto d^{k-1} g(dz)$
-(`CuspForm.rescaleLin`), for every $R \neq N$ and $d$ with $dR \mid N$ and every cusp form $g$ of
-weight $k$ on $\Gamma_0(R)$. -/
+-- The old subspace of `S_k(Γ₀(N))`: for `N ≥ 1`, the span of the forms `g ∣[k] diag(d, 1)`,
+-- that is `z ↦ d^(k-1) g(dz)` (`CuspForm.rescaleLin`), for every `R ≠ N` and `d` with `d R ∣ N`
+-- and every cusp form `g` of weight `k` on `Γ₀(R)`.
 noncomputable def oldSubmoduleGamma0 (N : ℕ) [NeZero N] (k : ℤ) :
     Submodule ℂ (CuspForm (Gamma0 N) k) :=
   ⨆ (R : ℕ) (d : ℕ) (h : d * R ∣ N) (_ : R ≠ N), LinearMap.range (rescaleLin h k)
 
-/-- **The new subspace of $S_k(\Gamma_0(N))$.** For $N \ge 1$, the cusp forms $f$ of weight $k$ on
-$\Gamma_0(N)$ orthogonal to the old subspace (`CuspForm.oldSubmoduleGamma0`) for the Petersson
-pairing: $\langle h, f \rangle = 0$ for every old form $h$. -/
+-- The new subspace of `S_k(Γ₀(N))`: for `N ≥ 1`, the cusp forms `f` of weight `k` on `Γ₀(N)`
+-- orthogonal to the old subspace (`CuspForm.oldSubmoduleGamma0`) for the Petersson pairing,
+-- `⟨h, f⟩ = 0` for every old form `h`.
 noncomputable def newSubmoduleGamma0 (N : ℕ) [NeZero N] (k : ℤ) :
     Submodule ℂ (CuspForm (Gamma0 N) k) where
   carrier := {f | ∀ h ∈ oldSubmoduleGamma0 N k, petersson h f = 0}
@@ -99,7 +102,9 @@ theorem iSup_range_rescaleLin_prime_le_oldSubmoduleGamma0 :
   exact rescaleLin_mem_oldSubmoduleGamma0 _
     (Nat.div_lt_self (Nat.pos_of_ne_zero (NeZero.ne N)) hp.one_lt).ne g
 
--- A form that is both old and new is zero.
+-- A form that is both old and new is zero: the `Γ₀`, trivial-character analogue of the same
+-- statement for `CuspForm.MemNewSubspace` and `CuspForm.peterssonGamma1` on `Γ₁(N)`
+-- (`PrimitiveFormsTypeKEpsilon`).
 theorem eq_zero_of_mem_oldSubmoduleGamma0 {f : CuspForm (Gamma0 N) k}
     (hold : f ∈ oldSubmoduleGamma0 N k) (hnew : f ∈ newSubmoduleGamma0 N k) : f = 0 := by
   by_contra hf
@@ -107,15 +112,17 @@ theorem eq_zero_of_mem_oldSubmoduleGamma0 {f : CuspForm (Gamma0 N) k}
   rw [hnew f hold, Complex.zero_re] at hpos
   exact lt_irrefl 0 hpos
 
--- A new form is orthogonal to every old form on the right as well.
+-- A new form is orthogonal to every old form on the right as well: the `Γ₀`, trivial-character
+-- analogue of the same statement for `CuspForm.MemNewSubspace` and `CuspForm.peterssonGamma1` on
+-- `Γ₁(N)` (`PrimitiveFormsTypeKEpsilon`).
 theorem petersson_eq_zero_of_mem_newSubmoduleGamma0 {f h : CuspForm (Gamma0 N) k}
     (hf : f ∈ newSubmoduleGamma0 N k) (hh : h ∈ oldSubmoduleGamma0 N k) : petersson f h = 0 := by
   rw [petersson_conj_symm, hf h hh, map_zero]
 
-/-- **Normalized newforms of weight $2$ on $\Gamma_0(N)$.** For $N \ge 1$, a cusp form
-$f = \sum_{n \ge 1} a_n q^n$ of weight $2$ on $\Gamma_0(N)$ is a normalized newform when it lies in
-the new subspace (`CuspForm.newSubmoduleGamma0`), $a_1 = 1$, and $T_\ell f = a_\ell f$ for every
-prime $\ell \nmid N$ (`CuspForm.heckeTLin`). Here $a_n$ is `ModularFormClass.qCoeff f n`. -/
+-- Normalized newforms of weight two on `Γ₀(N)`: for `N ≥ 1`, a cusp form `f = ∑ aₙ qⁿ` of
+-- weight `2` on `Γ₀(N)` is a normalized newform when it lies in the new subspace
+-- (`CuspForm.newSubmoduleGamma0`), `a₁ = 1`, and `T_ℓ f = a_ℓ f` for every prime `ℓ ∤ N`
+-- (`CuspForm.heckeTLin`). Here `aₙ` is `ModularFormClass.qCoeff f n`.
 def IsGamma0Newform (f : CuspForm (Gamma0 N) 2) : Prop :=
   f ∈ newSubmoduleGamma0 N 2 ∧ qCoeff f 1 = 1 ∧
     ∀ (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N), heckeTLin 2 hℓ hℓN f = qCoeff f ℓ • f
