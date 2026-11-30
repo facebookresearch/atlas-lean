@@ -13,10 +13,12 @@ public import MathlibExt.Combinatorics.Additive.MaxMinIndecomposabilityLunarHoef
 /-!
 # Level counts for bounded lunar factorizations
 
-For a base-$b$ lunar product $h = f \otimes g$ with all three digit strings of length $n + 1$,
-nonmembership of $h$ in the bounded-factor $d$-Hoeffding extremal set bounds the level-$i$
-count of $h$ by the sum of the corresponding factor counts plus $d$, for $1 \le i \le b - 1$.
-The argument does not require a nontrivial factorization or a separate positivity hypothesis on $d$.
+Nonmembership in the bounded-factor $d$-Hoeffding extremal set is equivalent to two
+absolute-deviation bounds of size $d/2$ holding at every level $1 \le i \le b - 1$: one on
+the string's level count and one on the sum of the level counts in every factorization into
+strings of the same length. For one-digit strings, the level count is one exactly when the
+digit reaches the level, and two strings multiply to a third exactly when its digit is the
+minimum of the two inputs.
 
 ## References
 
