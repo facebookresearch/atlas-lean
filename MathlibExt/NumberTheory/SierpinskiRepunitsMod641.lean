@@ -10,7 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.SierpinskiRieselRepdigits
 public import Mathlib.Data.Set.Finite.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import MathlibExt.NumberTheory.SierpinskiRieselRepdigitsInfiniteRieselRepunitsModTwoPow64SubOne
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.FieldTheory.Finite.Basic
@@ -32,25 +32,19 @@ paired with the nonzero classes and `-1` modulo `641`, paired with the zero clas
   and Tony W. H. Wong, *On Sierpiński and Riesel Repdigits and Repintegers*, INTEGERS 26 (2026),
   Article A12, pp. 7–8, Theorem 3.11 and Corollary 3.12.
   https://math.colgate.edu/~integers/aa12/aa12.pdf
-* The repunit sum, length bound, and finite residue-class check follow `repunit_eq_sum`,
-  `repunit_ge_length`, and the covering check in `isRiesel_of_residues` in
+* The proof uses `repunit_eq_sum` and `repunit_ge_length` from
   `MathlibExt.NumberTheory.SierpinskiRieselRepdigitsInfiniteRieselRepunitsModTwoPow64SubOne`.
-  These are private there.
+  The finite residue-class check follows that module's `isRiesel_of_residues`.
 -/
 
 namespace MetaMathlibExt
 
 open Nat
-
-private theorem repunit_as_geom_sum {b t : ℕ} (hb : 2 < b) :
-    repstring b 1 0 t = ∑ i ∈ Finset.range t, b ^ i := by
-  rw [Nat.geomSum_eq (by omega : 2 ≤ b)]
-  simp only [repstring, Nat.digits_of_lt b 1 (by decide) (by omega),
-    List.length_singleton, zero_add, one_mul, pow_one]
+open infinite_riesel_repunits_mod_two_pow_64_sub_one (repunit_eq_sum repunit_ge_length)
 
 private theorem cast_repunit_as_geom_sum {b t p : ℕ} (hb : 2 < b) :
     (repstring b 1 0 t : ZMod p) = ∑ i ∈ Finset.range t, (b : ZMod p) ^ i := by
-  simp only [repunit_as_geom_sum hb, Nat.cast_sum, Nat.cast_pow]
+  simp only [repunit_eq_sum hb.le, Nat.cast_sum, Nat.cast_pow]
 
 private theorem cast_repunit_eq_of_power {b t p : ℕ} [Fact p.Prime] (hb : 2 < b)
     (hne : (b : ZMod p) ≠ 1) {u : ZMod p}
@@ -161,13 +155,6 @@ private theorem repunit_exponent_cover (n : ℕ) :
   · have hd : 2 ^ ((i : ℕ) + 1) ∣ 64 := by fin_cases i <;> decide
     exact Or.inr ⟨i, (hn.of_dvd hd).trans hi⟩
 
-private theorem length_le_repunit {b t : ℕ} (hb : 2 < b) : t ≤ repstring b 1 0 t := by
-  rw [repunit_as_geom_sum hb]
-  calc
-    t = ∑ i ∈ Finset.range t, (1 : ℕ) := by simp
-    _ ≤ ∑ i ∈ Finset.range t, b ^ i :=
-      Finset.sum_le_sum fun i _ => Nat.one_le_pow i b (by omega)
-
 private theorem sierpinski_of_repunit_cover {b t : ℕ} (hb : 2 < b) (ht : 6700417 < t)
     (htmod : t ≡ 1 [MOD repunitLengthModulus]) (h5 : ¬ b ≡ 1 [MOD 5])
     (h641 : (repstring b 1 0 t : ZMod 641) = -1) :
@@ -179,7 +166,7 @@ private theorem sierpinski_of_repunit_cover {b t : ℕ} (hb : 2 < b) (ht : 67004
   have hlarge : 6700417 < repstring b 1 0 t * 2 ^ n + 1 := by
     calc
       6700417 < t := ht
-      _ ≤ repstring b 1 0 t := length_le_repunit hb
+      _ ≤ repstring b 1 0 t := repunit_ge_length hb.le
       _ ≤ repstring b 1 0 t * 2 ^ n := Nat.le_mul_of_pos_right _ (by positivity)
       _ ≤ repstring b 1 0 t * 2 ^ n + 1 := Nat.le_succ _
   rcases repunit_exponent_cover n with hn | ⟨i, hi⟩
@@ -235,6 +222,6 @@ public theorem infinite_sierpinski_repunits_mod_641 {b : ℕ} (hb : 2 < b)
   refine ⟨repstring b 1 0 t, ⟨t, by omega, rfl, ?_⟩, ?_⟩
   · exact sierpinski_of_repunit_cover hb ht (repunit_length_modEq a j) h5 (ha j)
   · have hNt : N < t := lt_of_le_of_lt (Nat.le_add_right _ _) hjt
-    exact hNt.trans_le (length_le_repunit hb)
+    exact hNt.trans_le (repunit_ge_length hb.le)
 
 end MetaMathlibExt

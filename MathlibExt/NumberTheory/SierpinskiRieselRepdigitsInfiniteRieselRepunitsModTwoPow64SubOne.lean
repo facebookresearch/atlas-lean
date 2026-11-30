@@ -54,13 +54,17 @@ private theorem repunit_mul_sub {b t : ℕ} (hb2 : 2 ≤ b) :
     List.length_singleton, zero_add, one_mul, pow_one]
   exact Nat.div_mul_cancel (Nat.sub_one_dvd_pow_sub_one b t)
 
-private theorem repunit_eq_sum {b t : ℕ} (hb2 : 2 ≤ b) :
+/-- **Geometric sum for a repunit.** For a natural base $b \ge 2$ and any natural length $t$,
+`repstring b 1 0 t` is the sum of $b^i$ over $0 \le i < t$. -/
+public theorem repunit_eq_sum {b t : ℕ} (hb2 : 2 ≤ b) :
     repstring b 1 0 t = ∑ i ∈ Finset.range t, b ^ i := by
   simp only [repstring, Nat.digits_of_lt b 1 (by decide) (by omega),
     List.length_singleton, zero_add, one_mul, pow_one]
   exact (Nat.geomSum_eq hb2 t).symm
 
-private theorem repunit_ge_length {b t : ℕ} (hb2 : 2 ≤ b) :
+/-- **A repunit is at least its length.** For a natural base $b \ge 2$ and any natural length $t$,
+we have $t \le \operatorname{repstring}(b, 1, 0, t)$. -/
+public theorem repunit_ge_length {b t : ℕ} (hb2 : 2 ≤ b) :
     t ≤ repstring b 1 0 t := by
   rw [repunit_eq_sum hb2]
   calc t = ∑ i ∈ Finset.range t, 1 := by simp [Finset.sum_const, Finset.card_range]
