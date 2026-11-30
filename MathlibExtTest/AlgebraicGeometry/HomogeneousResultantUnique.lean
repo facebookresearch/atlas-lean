@@ -10,7 +10,6 @@ module
 import MathlibExt.AlgebraicGeometry.HomogeneousResultantUnique
 
 open MathlibExt.AlgebraicGeometry.HomogeneousResultant
-open WantedExt.AlgebraicGeometry.HomogeneousResultantWanted
 open MvPolynomial
 
 universe u

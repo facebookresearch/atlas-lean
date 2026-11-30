@@ -36,9 +36,8 @@ constant, and normalization forces that constant to be one. This proves uniquene
 
 public noncomputable section
 
-namespace WantedExt.AlgebraicGeometry.HomogeneousResultantWanted
+namespace MathlibExt.AlgebraicGeometry.HomogeneousResultant
 
-open MathlibExt.AlgebraicGeometry.HomogeneousResultant
 open MvPolynomial
 
 universe u
@@ -96,7 +95,9 @@ private theorem polynomial_dvd (P Q : UniversalResultant.{u} n d) :
   have hQ' : Ideal.Quotient.mk I Q.polynomial = 0 := hι (hQ.trans (map_zero ι).symm)
   exact Ideal.mem_span_singleton.mp (Ideal.Quotient.eq_zero_iff_mem.mp hQ')
 
-/-- The normalization and defining laws identify a unique polynomial. -/
+/-- For a system of `n + 1` forms in `n + 1` variables with degrees `d` satisfying `∀ i, 0 < d i`,
+any two normalized universal resultants for those degrees have equal integral coefficient
+polynomials. -/
 theorem homogeneousResultant_unique (n : ℕ) (d : Fin (n + 1) → ℕ)
     (hd : ∀ i, 0 < d i) (P Q : UniversalResultant.{u} n d) :
     P.polynomial = Q.polynomial := by
@@ -128,4 +129,4 @@ theorem homogeneousResultant_unique (n : ℕ) (d : Fin (n + 1) → ℕ)
   rw [hW, hconst, map_mul, P.normalization, one_mul, eval_C] at hnorm
   rw [hW, hconst, hnorm, map_one, mul_one]
 
-end WantedExt.AlgebraicGeometry.HomogeneousResultantWanted
+end MathlibExt.AlgebraicGeometry.HomogeneousResultant
