@@ -68,6 +68,29 @@ structure Instance {V : Type*} [Finite V] (G : SimpleGraph V) (d : V) where
 
 variable {V : Type*} [Finite V] {G : SimpleGraph V} {d : V}
 
+/-- **Instance from a walk score.** On a finite simple graph, suppose the sets `P u`
+contain only simple walks to `d` and include the trivial walk at `d`. Suppose a
+natural-number score `r` assigns that trivial walk zero, is positive on permitted walks
+away from `d`, and separates permitted walks with different next hops there. Then there
+is a stable paths problem with exactly these permitted sets and with rank given by
+restricting `r` to the permitted walks. The score on nonpermitted walks is irrelevant. -/
+theorem Instance.exists_of_walk_rank (P : ∀ u, Set (G.Walk u d)) (r : ∀ u, G.Walk u d → ℕ)
+    (simple : ∀ {u} {p : G.Walk u d}, p ∈ P u → p.IsPath) (hd : Walk.nil ∈ P d)
+    (hzero : r d Walk.nil = 0)
+    (hpos : ∀ {u} {p : G.Walk u d}, u ≠ d → p ∈ P u → 0 < r u p)
+    (hstrict : ∀ {u} {p q : G.Walk u d},
+      u ≠ d → p ∈ P u → q ∈ P u → p.snd ≠ q.snd → r u p ≠ r u q) :
+    ∃ I : Instance G d, (∀ u p, p ∈ I.permitted u ↔ p ∈ P u) ∧
+      ∀ u (p : {p // p ∈ I.permitted u}), I.rank p = r u p.val :=
+  ⟨{ permitted := P
+     isPath_of_mem := simple
+     nil_mem := hd
+     rank := fun {u} p ↦ r u p.val
+     rank_pos := fun p hu ↦ hpos hu p.property
+     rank_nil := hzero
+     rank_ne_of_snd_ne := fun p q hu ↦ hstrict hu p.property q.property },
+    fun _ _ ↦ Iff.rfl, fun _ _ ↦ rfl⟩
+
 local notation "Route(" I ", " u ")" => {p // p ∈ Instance.permitted I u}
 
 /-- **Permitted paths at the destination.** The trivial walk is the only permitted walk
