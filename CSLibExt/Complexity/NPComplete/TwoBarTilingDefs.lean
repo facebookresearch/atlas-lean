@@ -6,16 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# TILING A POLYGON WITH TWO BARS: definitions
-
-Source:
-D. Beauquier, M. Nivat, É. Rémila and M. Robson, "Tiling figures of the plane with two bars",
-Computational Geometry 5(1) (1995), 1-25, doi:10.1016/0925-7721(94)00015-N;
-T. Horiyama, T. Ito, K. Nakatsuka, A. Suzuki and R. Uehara, "Complexity of tiling a polygon
-with trominoes or bars", Discrete and Computational Geometry 58(3) (2017), 686-704,
-doi:10.1007/s00454-017-9884-9, Theorem 3 (2BAR-tiling).
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -24,6 +14,32 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Prod
 public import Mathlib.Data.List.Perm.Basic
+
+/-!
+# TILING A POLYGON WITH TWO BARS: definitions
+
+The definitions that the statement of `WantedExt.Complexity.NPComplete.TwoBarTilingWanted` uses,
+moved here unchanged so that its proof can import them.
+
+Representation. The polygon is given by its unit cells `(x, y)` (`x` the column, `y` the row), a
+nonempty duplicate-free list; the cells are connected along their edges, that is, the cell set
+induces a connected subgraph of Mathlib's grid graph `hasse ℕ □ hasse ℕ` (cells adjacent when
+they share an edge). Coordinates are natural numbers: tiling is invariant under translation and
+every such polygon translates into the quadrant. A tiling is a list of placed bars whose cells,
+counted with multiplicity, are a permutation of the cells of the polygon: every cell of the
+polygon is covered exactly once and nothing outside it is covered.
+
+Encoding: the instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to
+malformed instances, are no-instances.
+
+Source:
+D. Beauquier, M. Nivat, É. Rémila and M. Robson, "Tiling figures of the plane with two bars",
+Computational Geometry 5(1) (1995), 1-25, doi:10.1016/0925-7721(94)00015-N;
+T. Horiyama, T. Ito, K. Nakatsuka, A. Suzuki and R. Uehara, "Complexity of tiling a polygon
+with trominoes or bars", Discrete and Computational Geometry 58(3) (2017), 686-704,
+doi:10.1007/s00454-017-9884-9, Theorem 3 (2BAR-tiling).
+-/
 
 @[expose] public section
 

@@ -13,6 +13,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.WordHomomorphism
 
 open MetaMathlibExt.BitstringEncoding (bitDecode bitDecode_bitEncode bitEncode)
 
+/-- The decision problem accepts the encoding of an instance exactly when the instance is well
+formed and feasible. -/
 example (i : WordHomomorphismInstance) :
     wordHomomorphismDec (bitEncode i) = true ↔ WellFormed i ∧ WordHomomorphismFeasible i := by
   simp [wordHomomorphismDec, bitDecode_bitEncode]
@@ -37,5 +39,27 @@ example :
   apply rejects_malformed _
   unfold WellFormed
   decide
+
+/-- `u = aa` maps onto `w = 00` under the homomorphism `h a = 0`. -/
+example : WordHomomorphismFeasible (1, [0, 0], 1, [0, 0]) := by
+  refine ⟨fun _ => [0], fun _ => List.cons_ne_nil _ _, fun _ _ b hb => ?_, rfl⟩
+  rw [List.mem_singleton] at hb
+  subst hb
+  decide
+
+/-- A well-formed instance: `u = ab` over two letters and `w = 0`. -/
+example : WellFormed (2, [0, 1], 1, [0]) := by
+  unfold WellFormed
+  decide
+
+/-- `u = ab` has no nonerasing image of length one, since each letter image is nonempty. -/
+example : ¬ WordHomomorphismFeasible (2, [0, 1], 1, [0]) := by
+  rintro ⟨h, hne, -, heq⟩
+  have hlen := congrArg List.length heq
+  simp only [MetaMathlibExt.morphExtend, List.flatMap_cons, List.flatMap_nil, List.append_nil,
+    List.length_append, List.length_singleton] at hlen
+  have h0 := List.length_pos_of_ne_nil (hne 0)
+  have h1 := List.length_pos_of_ne_nil (hne 1)
+  omega
 
 end MetaMathlibExt.Complexity.NPComplete.WordHomomorphism

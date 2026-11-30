@@ -6,8 +6,28 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.Combinatorics.InfiniteWord.PureMorphicWord
+
+/-!
 # WORD HOMOMORPHISM: definitions
+
+The definitions that the statement of `WantedExt.Complexity.NPComplete.WordHomomorphismWanted`
+uses, moved here unchanged so that its proof can import them.
+
+Representation. The alphabets are `Δ = {0, ..., |Δ| - 1}` and `Σ = {0, ..., |Σ| - 1}`, given by
+their sizes, and words are lists of letters. A homomorphism is given by its letter map
+`h : ℕ → List ℕ`, extended to words by concatenation (`MetaMathlibExt.morphExtend`, i.e.
+`List.flatMap`); nonerasing is `MetaMathlibExt.IsNonErasing` (every letter image is nonempty),
+and the images of the letters of `Δ` are words over `Σ`. The letter map is also defined (and
+nonempty) on naturals outside `Δ`; those values never affect `h(u)`.
+
+Encoding: the instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to
+malformed instances, are no-instances.
 
 Source:
 A. Ehrenfeucht and G. Rozenberg, "Finding a homomorphism between two words is NP-complete",
@@ -17,11 +37,6 @@ Loughborough University (2012) (records that NP-completeness for nonerasing subs
 NE-pattern languages, "has been shown by Angluin and independently by Ehrenfeucht and
 Rozenberg").
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.InfiniteWord.PureMorphicWord
 
 @[expose] public section
 
