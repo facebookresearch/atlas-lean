@@ -50,40 +50,39 @@ private theorem measurable_weight : Measurable weight := by
 private noncomputable def xCoord : Bool × Bool → Fin 1 → ℝ := encode ∘ Prod.fst
 private noncomputable def eCoord : Bool × Bool → Fin 1 → ℝ := encode ∘ Prod.snd
 
--- Compute the two atom masses from the weights and the original masses, without the new theorem.
-private theorem tilted_coin : fair.withDensity (weight ∘ encode) = biased := by
-  apply Measure.ext_of_singleton
-  intro i
-  rw [withDensity_apply _ (measurableSet_singleton i), lintegral_singleton,
-    show fair {i} = _ from coin_singleton _ _ i,
+-- The first-coordinate masses change from 1/2 each to 1/4 and 3/4.
+private theorem weighted_atom (i : Bool) : weight (encode i) * fair {i} = biased {i} := by
+  rw [show fair {i} = _ from coin_singleton _ _ i,
     show biased {i} = _ from coin_singleton _ _ i]
   cases i
   · have h : (1 / 2 : ℝ≥0) * (1 / 2) = 1 / 4 := by
       apply NNReal.eq
       push_cast
       norm_num
-    simpa only [Function.comp_apply, weight, encode, Bool.false_eq_true, ite_false, zero_ne_one,
-      ENNReal.coe_mul] using congrArg ((↑) : ℝ≥0 → ℝ≥0∞) h
+    simpa only [weight, encode, Bool.false_eq_true, ite_false, zero_ne_one, ENNReal.coe_mul] using
+      congrArg ((↑) : ℝ≥0 → ℝ≥0∞) h
   · have h : (3 / 2 : ℝ≥0) * (1 / 2) = 3 / 4 := by
       apply NNReal.eq
       push_cast
       norm_num
-    simpa only [Function.comp_apply, weight, encode, ite_true, ENNReal.coe_mul] using
+    simpa only [weight, encode, ite_true, ENNReal.coe_mul] using
       congrArg ((↑) : ℝ≥0 → ℝ≥0∞) h
 
 private noncomputable abbrev base : Measure (Bool × Bool) := fair.prod fair
-private noncomputable abbrev tilted : Measure (Bool × Bool) :=
-  base.withDensity (fun ω ↦ weight (xCoord ω))
 
-private theorem tilted_eq : tilted = biased.prod fair := by
-  rw [← tilted_coin]
-  simpa only [tilted, xCoord, Function.comp_apply] using
-    (prod_withDensity_left (μ := fair) (ν := fair)
-      (measurable_weight.comp measurable_encode)).symm
+-- Evaluate `selectedMeasure` on each of the four atoms using its measurable-set API.
+private theorem selected_eq : selectedMeasure base xCoord weight = biased.prod fair := by
+  apply Measure.ext_of_singleton
+  rintro ⟨i, j⟩
+  rw [selectedMeasure_apply base xCoord weight (measurableSet_singleton _), lintegral_singleton]
+  have hpair : ({(i, j)} : Set (Bool × Bool)) = {i} ×ˢ {j} := Set.singleton_prod_singleton.symm
+  rw [hpair, Measure.prod_prod, Measure.prod_prod, ← mul_assoc]
+  exact congrArg (· * fair {j}) (weighted_atom i)
 
 -- The computed four-point law has a biased first coordinate and the original fair second one.
-example : IndepFun xCoord eCoord tilted ∧ tilted.map eCoord = base.map eCoord := by
-  rw [tilted_eq]
+example : IndepFun xCoord eCoord (selectedMeasure base xCoord weight) ∧
+    (selectedMeasure base xCoord weight).map eCoord = base.map eCoord := by
+  rw [selected_eq]
   refine ⟨indepFun_prod measurable_encode measurable_encode, ?_⟩
   simp only [eCoord, ← Measure.map_map measurable_encode measurable_snd, Measure.map_snd_prod,
     measure_univ, one_smul]
@@ -94,8 +93,8 @@ example : IndepFun xCoord eCoord (selectedMeasure base xCoord weight) ∧
   apply indepFun_and_map_residual_selected base xCoord eCoord weight
     (measurable_encode.comp measurable_fst) (measurable_encode.comp measurable_snd)
     measurable_weight (indepFun_prod measurable_encode measurable_encode)
-  rw [← setLIntegral_univ, ← withDensity_apply _ MeasurableSet.univ]
-  change tilted univ = 1
-  rw [tilted_eq, measure_univ]
+  have hmass := selectedMeasure_apply base xCoord weight MeasurableSet.univ
+  rw [selected_eq, measure_univ, Measure.restrict_univ] at hmass
+  exact hmass.symm
 
 end MathlibExtTest.Probability.Statistics.PearsonAitkenLawleySelection

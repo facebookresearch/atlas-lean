@@ -22,7 +22,7 @@ no Gaussian assumption is needed once the residual is independent of the regress
 ## References
 
 * D. N. Lawley, “IV.—A Note on Karl Pearson's Selection Formulæ”, Proceedings of the
-  Royal Society of Edinburgh Section A: Mathematics 62(1) (1943), 28–30, p. 28.
+  Royal Society of Edinburgh Section A: Mathematics 62(1) (1944), 28–30, p. 28.
   https://doi.org/10.1017/S0080454100006385
 * A. C. Aitken, “Note on Selection from a Multivariate Normal Population”, Proceedings of the
   Edinburgh Mathematical Society 4(2) (1935), 106–110, pp. 108–109, equations (4)–(6).
@@ -47,6 +47,13 @@ selected-on vector `X`. -/
 noncomputable def selectedMeasure (μ : Measure Ω) (X : Ω → Fin p → ℝ)
     (w : (Fin p → ℝ) → ℝ≥0∞) : Measure Ω :=
   μ.withDensity fun ω => w (X ω)
+
+/-- **Mass of a measurable set after selection.** The selected measure of a measurable set `s`
+is the integral of the density `w(X)` over `s` with respect to the original measure `μ`. -/
+theorem selectedMeasure_apply (μ : Measure Ω) (X : Ω → Fin p → ℝ)
+    (w : (Fin p → ℝ) → ℝ≥0∞) {s : Set Ω} (hs : MeasurableSet s) :
+    selectedMeasure μ X w s = ∫⁻ ω in s, w (X ω) ∂μ :=
+  withDensity_apply _ hs
 
 /-- **Selection on `X` preserves the residual** (Lawley 1943; Aitken 1934, p. 108). Let `μ` be a
 probability measure on `Ω`, let `X : Ω → ℝ^p` and `E : Ω → ℝ^q` be measurable and independent
