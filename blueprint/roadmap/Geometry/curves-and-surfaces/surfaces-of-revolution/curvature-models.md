@@ -16,7 +16,7 @@ Prescribing Gaussian curvature $K(s)$ gives the radius equation $r''+K(s)r=0$ in
 ## Depends on
 
 - [Bending along the two coordinate curves](principal-bends.md)
-- [Pointwise pullback of a metric in coordinates](../../riemannian-geometry/spaces-of-riemannian-metrics/metric-in-coordinates-apply.md)
+- [Pointwise formula for a metric in coordinates](../../riemannian-geometry/spaces-of-riemannian-metrics/metric-in-coordinates-apply.md)
 
 ## Sources
 
