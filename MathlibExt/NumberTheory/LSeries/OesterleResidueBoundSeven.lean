@@ -22,7 +22,8 @@ For `σ > 1/2` and `x > 0`, with `L = log x`, `∫_σ x^s s² (s - 1/2)^{-5} ds/
 `s² = (s - 1/2)² + (s - 1/2) + 1/4`, so the integrand is `x^s` times
 `(s - 1/2)^{-3} + (s - 1/2)^{-4} + (s - 1/2)^{-5}/4`, and Lemme 1's values
 (`MetaMathlibExt.mellinInv_inv_sub_pow_of_le_one`, `MetaMathlibExt.mellinInv_inv_sub_pow_of_one_le`)
-evaluate each term. The bound exceeds the value by `x^{1/2} L²/6`.
+evaluate each term. For `x ≥ 1` the bound exceeds the value by `x^{1/2} L²/6`; for `x < 1` the
+value is `0`, so the bound exceeds it by `x^{1/2} L² (L + 8)²/96 ≥ 0`.
 -/
 
 @[expose] public section
@@ -38,7 +39,8 @@ namespace OesterleResidueBoundSeven
 private noncomputable def Lm (σ y : ℝ) (m : ℕ) : ℂ :=
   mellinInv σ (fun s => ((s - ((1 / 2 : ℝ) : ℂ)) ^ m)⁻¹) y
 
--- Lemme 1's value at `y = 1/x`: `x^{1/2} (log x)^{m-1}/(m-1)!` for `x ≥ 1`, `0` for `x < 1`.
+-- Lemme 1's value at `y = 1/x` (for `m ≥ 2`): `x^{1/2} (log x)^{m-1}/(m-1)!` for `x ≥ 1`,
+-- `0` for `x < 1`.
 private theorem Lm_inv {σ : ℝ} (hσ : 1 / 2 < σ) {x : ℝ} (hx : 0 < x) {m : ℕ} (hm : 2 ≤ m) :
     Lm σ x⁻¹ m = ((if 1 ≤ x then √x * Real.log x ^ (m - 1) / (m - 1).factorial else 0 : ℝ) :
       ℂ) := by
