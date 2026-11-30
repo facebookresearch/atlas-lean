@@ -27,11 +27,11 @@ case gives a half-error identity on each noise-weight slice, including zero-mass
 * ATLAS, *Nearest-codeword decoding under radial noise*, Proof sketch (the tie identity).
 * Carlos Aguilar-Melchor, Olivier Blazy, Jean-Christophe Deneuville, Philippe Gaborit and
   Gilles Zémor, *Efficient Encryption From Random Quasi-Cyclic Codes*, IEEE Transactions on
-  Information Theory 64(5) (2018), 3927–3943 (background on binary additive errors),
-  https://doi.org/10.1109/TIT.2018.2804444.
+  Information Theory 64(5) (2018), 3927–3943, §II-C, “Difficult problems for cryptography”
+  (background on fixed-weight Hamming errors), https://doi.org/10.1109/TIT.2018.2804444.
 * C. E. Shannon, *A Mathematical Theory of Communication*, Bell System Technical Journal
-  27(3) (1948), 379–423, Part II (background on discrete noisy channels),
-  https://doi.org/10.1002/j.1538-7305.1948.tb01338.x.
+  27(3) (1948), 379–423, Part II, §11, “Representation of a Noisy Discrete Channel”
+  (background on discrete noisy channels), https://doi.org/10.1002/j.1538-7305.1948.tb01338.x.
 -/
 
 open scoped BigOperators ENNReal
@@ -53,7 +53,9 @@ from `y`, and let the deterministic decoder `D` always select one of them. Then:
   weight `w`. This includes weight slices of zero mass.
 * If the transmitted message is not in `T y`, the decoder errs.
 
-Source: the Proof sketch of the ATLAS page *Nearest-codeword decoding under radial noise*. -/
+Source: the Proof sketch of the ATLAS page *Nearest-codeword decoding under radial noise*.
+For model background only, see Aguilar-Melchor et al. (2018), §II-C, on fixed-weight Hamming
+errors, and Shannon (1948), Part II, §11, on discrete noisy channels. -/
 public theorem nearest_codeword_success_of_radial_noise {M : Type*} [Fintype M] [DecidableEq M]
     {n : ℕ} (E : M → Fin n → ZMod 2) (μ : PMF M) (hμ : ∀ m m', μ m = μ m')
     (N : PMF (Fin n → ZMod 2))
