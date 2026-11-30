@@ -39,7 +39,7 @@ example :
   refine ⟨by simpa [Int.even_iff, Int.ModEq] using hparity, ?_, hxz, ?_⟩ <;> omega
 
 -- The plane of the span-52 solution also holds triples off the diagonal: (24, -15, -28)
--- satisfies the three conditions of the theorem and has x ≠ z.
+-- satisfies the four conditions of the theorem (the equation, the plane, the parity and x ≠ z).
 example :
     ∃ t : ℤ × ℤ × ℤ, t.1 ≠ t.2.2 ∧ SoCSEq t.1 t.2.1 t.2.2 ∧
       (50 - 63) * t.1 + (63 - 11) * t.2.1 + (11 - 50) * t.2.2 = 0 ∧
