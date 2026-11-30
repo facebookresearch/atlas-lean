@@ -8,5 +8,8 @@ Estimation from epidemiological and diagnostic data: contact matrices stratified
 - [Semi-quantitative group testing](semi-quantitative-group-testing/README.md)
 - [Structural identifiability with forcing inputs](structural-identifiability-with-forcing-inputs/README.md)
 - [Time-dependent serological prevalence estimation](time-dependent-serological-prevalence-estimation/README.md)
+- [Comparative age-period-cohort analysis](comparative-age-period-cohort-analysis/README.md)
+- [Monotone-risk biomarker tests](monotone-risk-biomarker-tests/README.md)
+- [Partial identification of infection rates](partial-identification-of-infection-rates/README.md)
 - [Vaccine effects conditional on exposure](vaccine-effects-conditional-on-exposure/README.md)
 - [Structural identifiability of within host viral models](structural-identifiability-of-within-host-viral-models/README.md)

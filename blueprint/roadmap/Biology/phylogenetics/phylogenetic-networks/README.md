@@ -20,6 +20,13 @@ Rooted, unrooted and semi-directed phylogenetic networks: classes such as tree-c
 - [Enumeration of level-k phylogenetic networks](enumeration-of-level-k-phylogenetic-networks/README.md)
 - [Orchard phylogenetic networks](orchard-phylogenetic-networks/README.md)
 - [Trinet encoding of phylogenetic networks](trinet-encoding-of-phylogenetic-networks/README.md)
+- [Connected surjective digraph maps of networks](connected-surjective-digraph-maps-of-networks/README.md)
+- [Infinitary species in genealogical graphs](infinitary-species-in-genealogical-graphs/README.md)
+- [Restricted trees of phylogenetic networks](restricted-trees-of-phylogenetic-networks/README.md)
+- [Terminals and the nonbinary hybridization number](terminals-and-the-nonbinary-hybridization-number/README.md)
+
+- [Generating tree-child and normal networks](generating-tree-child-and-normal-networks/README.md)
+- [Soft Robinson–Foulds distance between networks](soft-robinson-foulds-distance-between-networks/README.md)
 - [Hybridization number of two trees](hybridization-number-of-two-trees/README.md)
 - [LGT networks and secondary subtrees](lgt-networks-and-secondary-subtrees/README.md)
 - [Edge-sum parsimony on phylogenetic networks](edge-sum-parsimony-on-phylogenetic-networks/README.md)

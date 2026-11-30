@@ -5,6 +5,11 @@ Dynamic programming over RNA secondary structures: Nussinov base-pair maximizati
 - [Nussinov algorithm for RNA secondary structure](nussinov-algorithm-for-rna-secondary-structure/README.md)
 - [Zuker's minimum free energy algorithm](zuker-s-minimum-free-energy-algorithm/README.md)
 - [McCaskill partition function for RNA folding](mccaskill-partition-function-for-rna-folding/README.md)
+- [Probing-data soft constraints in RNA folding](probing-data-soft-constraints-in-rna-folding/README.md)
+- [Sliding-window RNA folding](sliding-window-rna-folding/README.md)
+
+- [Sparse RNA secondary structure alignment](sparse-rna-secondary-structure-alignment/README.md)
+- [Tree-diet treewidth reduction](tree-diet-treewidth-reduction/README.md)
 - [Affix-array search for RNA sequence-structure patterns](affix-array-search-for-rna-sequence-structure-patterns/README.md)
 - [Algebraic dynamic programming](algebraic-dynamic-programming/README.md)
 - [Algebraic trees for pseudoknotted RNA structures](algebraic-trees-for-pseudoknotted-rna-structures/README.md)
