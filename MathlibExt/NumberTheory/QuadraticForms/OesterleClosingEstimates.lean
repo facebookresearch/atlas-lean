@@ -89,8 +89,8 @@ private theorem sqrt_exp_eq (x : ℝ) : √(exp x) = exp (x / 2) := by
   congr 1
   ring
 
--- The bound behind `h/U` and `U^{-1/2} log₂ h`: if `λ t ≤ 16 z` and `z ≤ w`, then
--- `t² e^{-w} λ ≤ 24576`.
+-- The bound behind `h/U` and `U^{-1/2} log₂ h`: if `t ≥ 1`, `λ ≥ 1`, `z ≥ 0`, `λ t ≤ 16 z` and
+-- `z ≤ w`, then `t² e^{-w} λ ≤ 24576`.
 private theorem sq_mul_exp_neg_mul_le {t lam z w : ℝ} (ht : 1 ≤ t) (hlam : 1 ≤ lam) (hz : 0 ≤ z)
     (hzl : lam * t ≤ 16 * z) (hzw : z ≤ w) : t ^ 2 * exp (-w) * lam ≤ 24576 := by
   have e1 := exp_neg_mul_pow_le 3 hz
@@ -108,8 +108,8 @@ private theorem sq_mul_exp_neg_mul_le {t lam z w : ℝ} (ht : 1 ≤ t) (hlam : 1
     _ = 4096 * (exp (-z) * z ^ 3) := by ring
     _ ≤ 24576 := by linarith
 
--- The bound behind `(h/√U)(|log(dM/U)| + 3)⁴`: if `λ t ≤ 16 z` and `z ≤ w`, then
--- `t² e^{-w} (48 t z)⁴ λ ≤ 48⁴ 16⁶ 10!`.
+-- The bound behind `(h/√U)(|log(dM/U)| + 3)⁴`: if `t ≥ 1`, `λ ≥ 1`, `z ≥ 0`, `λ t ≤ 16 z` and
+-- `z ≤ w`, then `t² e^{-w} (48 t z)⁴ λ ≤ 48⁴ 16⁶ 10!`.
 private theorem sq_mul_exp_neg_mul_pow_le {t lam z w : ℝ} (ht : 1 ≤ t) (hlam : 1 ≤ lam)
     (hz : 0 ≤ z) (hzl : lam * t ≤ 16 * z) (hzw : z ≤ w) :
     t ^ 2 * exp (-w) * (48 * t * z) ^ 4 * lam ≤ 48 ^ 4 * 16 ^ 6 * 3628800 := by
@@ -383,7 +383,7 @@ theorem exists_closingErrorTerms_le (M : ℝ) {ε : ℝ} (hε : 0 < ε) :
     rwa [← hlam_def, div_le_iff₀ hε, mul_comm] at this
   clear_value lam
   have hlam0 : 0 < lam := by linarith
-  -- a bound `X λ ≤ B` with `B ≤ K` gives `|X| ≤ ε`
+  -- a bound `X λ ≤ B` with `X ≥ 0` and `B ≤ K` gives `|X| ≤ ε`
   have key : ∀ X B : ℝ, 0 ≤ X ∧ X * lam ≤ B → B ≤ K → |X| ≤ ε := by
     rintro X B ⟨hX0, hX⟩ hB
     rw [abs_of_nonneg hX0]
