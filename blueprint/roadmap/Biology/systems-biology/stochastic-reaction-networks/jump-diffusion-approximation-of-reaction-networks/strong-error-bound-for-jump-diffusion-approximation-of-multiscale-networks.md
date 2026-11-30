@@ -14,7 +14,11 @@ where $W_1$ is a standard Brownian motion independent of $\xi_k$, $k > 1$, const
 
 $$\sup_{t\le T}\mathbb{E}\,|X^N(t) - Z^N(t)| \le C_N\Big(C'\frac{\log N^{\rho_1}}{N^{m_1}} + \frac{K''}{N^{2\rho_1 + m_1}}\Big),$$
 
-where $C_N$ does not depend on which reaction is approximated by a diffusion. The KMT coupling satisfies $\sup_t|\tilde\xi_1(t) - W_1(t)|/\log(2\vee t) < \infty$ a.s. for the centred process $\tilde\xi_1(t) = \xi_1(t) - t$, with exponential tail bounds on $[0, \delta n]$.
+where, with $|\nu^N_k| = \sum_i|\nu^N_{ki}|$ the $\ell^1$ norm,
+
+$$C_N = \exp\Big(T\sum_{k=1}^R N^{\rho_k}|\nu^N_k|L_k + C\,T\,N^{\rho_1}L_1|\nu^N_1|\Big),$$
+
+with $C$ an absolute constant from the bound on the increments of the centred Poisson process $\tilde\xi_1(t) = \xi_1(t) - t$ ($C = 2$ works, by the optional-sampling identity below). The same expression serves whichever reaction is approximated by a diffusion. The constants $C'$ and $K''$ come from the KMT coupling (the source's Lemma 2.2): $W_1$ satisfies $\sup_t|\tilde\xi_1(t) - W_1(t)|/\log(2\vee t) < \infty$ a.s., and for $\delta, \kappa > 0$ there are $\theta, K, C_{\mathrm{KMT}} > 0$ with $\mathbb P\big[\sup_{t\le\delta n}|\tilde\xi_1(t) - W_1(t)| > C_{\mathrm{KMT}}\log n + x\big] \le Kn^{-\kappa}e^{-\theta x}$. Applied with $n = N^{\rho_1}$, $\delta = \bar\lambda_1T$ and $\kappa = 2$, this gives $C' = C_{\mathrm{KMT}}$ and $K'' = K/\theta$, which depend on $\bar\lambda_1$ and $T$ but not on $N$; all the $N$-dependence of the right side is explicit. The source also writes $C_N \le \exp\big(2T\sum_k N^{\rho_k}|\nu^N_k|L_k\big)$; that simplification needs $C\,N^{\rho_1}L_1|\nu^N_1| \le \sum_k N^{\rho_k}|\nu^N_k|L_k$ and is not used here.
 
 ## Proof sketch
 
@@ -22,4 +26,4 @@ Writing $\xi_1(u) = u + \tilde\xi_1(u)$ and coupling $\tilde\xi_1$ with $W_1$ at
 
 ## Sources
 
-- Arnab Ganguly, Derya Altintan and Heinz Koeppl, "Jump-Diffusion Approximation of Stochastic Reaction Dynamics: Error Bounds and Algorithms", *Multiscale Modeling & Simulation* 13 (2015), 1390–1419, <https://doi.org/10.1137/140983471>. Preprint version: arXiv:1409.4303 (2014), Section 5 (model setup, Poisson optional-sampling and KMT coupling lemmas, error-bound theorem), <https://doi.org/10.48550/arXiv.1409.4303>.
+- Arnab Ganguly, Derya Altintan and Heinz Koeppl, "Jump-Diffusion Approximation of Stochastic Reaction Dynamics: Error Bounds and Algorithms", *Multiscale Modeling & Simulation* 13 (2015), 1390–1419, <https://doi.org/10.1137/140983471>. Preprint version: arXiv:1409.4303 (2014), Section 2 (model setup, Poisson optional-sampling and KMT coupling lemmas, error-bound theorem and the constant $C_N$ in its proof), <https://doi.org/10.48550/arXiv.1409.4303>.

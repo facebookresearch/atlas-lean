@@ -10,7 +10,13 @@ $$n = t - \ell(\pi) + 1$$
 
 leaves, with $m = \ell(\pi) - 1$ non-root internal vertices. Consequently $\mathcal{RP}_n$ is in bijection with the partition diagrams $\mathcal D^{(\ge2)}_{[n]}$ built from such partitions, and trees with $n$ leaves and $m$ non-root internal vertices are counted by partitions of $[n+m]$ into $m+1$ blocks of size $\ge 2$ (partial Bell polynomials).
 
-For binary trees every block has size $2$, recovering the Diaconis–Holmes bijection between rooted binary trees on $n$ leaves and perfect matchings of $[2n-2]$, so $|\mathcal{RP}^{\mathrm{bin}}_n| = (2n-3)!!$. Allowing singleton blocks (labelled roots) extends the bijection to forests: the set of all forests is in bijection with the set of all partitions of finite sets, and forests on $n$ leaves with the partitions $\Lambda_{[n]}$.
+For binary trees every block has size $2$, recovering the Diaconis–Holmes bijection between rooted binary trees on $n$ leaves and perfect matchings of $[2n-2]$, so $|\mathcal{RP}^{\mathrm{bin}}_n| = (2n-3)!!$.
+
+**Forests (the source's forest–partition theorem).** Allowing singleton blocks, read as the roots of the trees of a forest, extends the bijection to forests. For a partition $\pi$ of $[t]$ write $\ell_{\ge2}(\pi)$ for its number of blocks of size at least $2$, and let
+
+$$\Lambda_{[n]} = \{\pi \text{ a partition of some } [t] : t - \ell_{\ge2}(\pi) + 1 = n\},$$
+
+as in the source's eq. (3). Then the set of all forests (of rooted phylogenetic trees with labelled leaves) is in bijection with the set of all partitions of finite sets, and forests on $n$ leaves are in bijection with $\Lambda_{[n]}$. The count uses $\ell_{\ge2}$, not $\ell$: only blocks of size at least $2$ are sibling sets of internal vertices, so the relation $n = t - \ell(\pi) + 1$ of the Theorem, which counts every block, does not apply once singletons are allowed.
 
 ## Proof sketch
 
