@@ -35,6 +35,7 @@ Additive versions are generated with `to_additive`.
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Proposition 21.5, Corollary 21.6,
   Proposition 21.7 (properness of orbit maps) and Corollary 21.8 (compactness of stabilizers).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section

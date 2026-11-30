@@ -57,7 +57,8 @@ example : List.TFAE [ProperVAdd ℝ ℝ,
     ∀ {K : Set ℝ}, IsCompact K → IsCompact {g : ℝ | ((g +ᵥ K) ∩ K).Nonempty}] :=
   AddAction.tfae_properVAdd
 
--- For a compact set `K`, the translations moving `K` onto itself form a compact set.
+-- For a compact set `K`, the translations `g` such that `g + K` meets `K` form a compact set (for
+-- `K = {0, 1}`, the translation by `1` is one of them, although it does not map `K` onto itself).
 example {K : Set ℝ} (hK : IsCompact K) : IsCompact {g : ℝ | ((g +ᵥ K) ∩ K).Nonempty} :=
   (AddAction.properVAdd_iff_isCompact_setOfPred_vadd_inter_self_nonempty.mp inferInstance) hK
 
