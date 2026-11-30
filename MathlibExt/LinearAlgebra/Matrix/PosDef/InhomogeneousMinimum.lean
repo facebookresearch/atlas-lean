@@ -17,11 +17,12 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 Let `Y` be a real symmetric positive definite `g × g` matrix (`Matrix.PosDef`), and give `ℝ^g`
 the euclidean norm `‖x‖_Y = √(ᵗx Y x)`. This module defines:
 
-* `Matrix.PosDef.intLatticeDist`: the distance `ψ_Y(x) = min_{m ∈ ℤ^g} ‖x - m‖_Y` from `x ∈ ℝ^g`
-  to the lattice `ℤ^g`;
-* `Matrix.PosDef.inhomogeneousMinimum`: the inhomogeneous minimum `μ(Y) = max_{x ∈ ℝ^g} ψ_Y(x)`.
+* `Matrix.PosDef.intLatticeDist`: the distance `ψ_Y(x) = inf_{m ∈ ℤ^g} ‖x - m‖_Y` from `x ∈ ℝ^g`
+  to the lattice `ℤ^g`, the infimum of `‖x - m‖_Y` over integer vectors `m`;
+* `Matrix.PosDef.inhomogeneousMinimum`: the inhomogeneous minimum `μ(Y) = sup_{x ∈ ℝ^g} ψ_Y(x)`,
+  the supremum over real vectors `x` of the distance `ψ_Y(x)` to the lattice `ℤ^g`.
 
-Both are written with `⨅` and `⨆` in `ℝ`. The basic API shows that they are genuine bounds:
+They are written with `⨅` and `⨆` in `ℝ`. The basic API shows that they are genuine bounds:
 `ψ_Y` is nonnegative, at most `‖x - m‖_Y` for every `m`, and bounded above by
 `√(∑ᵢ ∑ⱼ |Y i j|)`, so that `μ(Y)` is a finite supremum, at least every `ψ_Y(x)`.
 
