@@ -177,7 +177,8 @@ example : prob clash 2 = 0 := by
 example : prob caps 2 ≤ 1 / 2 := by
   classical
   rw [show (1 / 2 : ℝ) = (↑(1 : ℕ) : ℝ) / ↑(2 : ℕ) by norm_num]
-  refine prob_optimum_changes_le (d := 1) (n := 2) (i := 2) caps (by decide) (by decide) ?_
+  refine prob_optimum_changes_le_of_unique_optimum (d := 1) (n := 2) (i := 2) caps (by decide)
+    (by decide) ?_
   change ∀ s, seed ⊆ s → ((region caps s).Nonempty → ∃! x, Opt caps s x) ∧
     ∀ x, Opt caps s x → (s.filter fun j => caps.A j ⬝ᵥ x = caps.b j).card = 1
   intro s hs
@@ -202,6 +203,6 @@ example : prob caps 2 ≤ 1 / 2 := by
       exact hj
     simp [hfilt]
 
-#print axioms prob_optimum_changes_le
+#print axioms prob_optimum_changes_le_of_unique_optimum
 
 end Cslib.Algorithms.Lean.Geometry
