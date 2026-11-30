@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Probability.FirstSuccessTotalVariation
+import MathlibExt.Probability.TotalVariationMixture
 import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.Tactic.NormNum
 
