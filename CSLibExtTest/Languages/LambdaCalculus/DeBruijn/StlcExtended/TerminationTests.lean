@@ -19,11 +19,17 @@ for values:
 * a closed term of a product type evaluates to a pair of values;
 * a closed term of a function type evaluates to a lambda abstraction.
 
+These four consumers fix the base type to `Unit`; they are general statements about every closed
+term of their type shape, not evaluations of concrete programs.
+
 A closed program combining `let`, case analysis on a sum and a conditional evaluates to a
 boolean by the first consumer; an explicit reduction sequence shows that its value is `ff`, and
-by uniqueness of values it does not evaluate to `tt`. The statements of the termination theorem,
-of closed reducibility, of the fundamental lemma at the identity substitution, and of the two
-substitution laws used at binders are pinned.
+by uniqueness of values it does not evaluate to `tt`. A second closed program takes the right
+branch of a case analysis, passes the payload to `λx. (x, tt)` and projects the first component;
+an explicit reduction sequence reaches the payload `ff`, not `tt`. An open substitution through
+the binder of a right case branch shifts the substituted variable past that binder. The
+statements of the termination theorem, of closed reducibility, of the fundamental lemma at the
+identity substitution, and of the two substitution laws used at binders are pinned.
 -/
 
 @[expose] public section
@@ -74,8 +80,9 @@ def prog : Tm (Base := Unit) [] .bool :=
 theorem prog_evaluates : ∃ v, Steps prog v ∧ (v = .tt ∨ v = .ff) :=
   bool_evaluates prog
 
-/-- The program evaluates to `ff` in three steps: the `let` step, the case step on the left
-injection and the conditional step on `tt`. -/
+/-- The program evaluates to `ff`. The proof is a three-step reduction sequence: the `let` step,
+the case step on the left injection and the conditional step on `tt`; the statement does not
+record the length. -/
 theorem prog_steps_ff : Steps prog .ff :=
   .head (.letValue (.inl .tt)) (.head (.caseInl .tt) (.head .iteTt .refl))
 
@@ -92,6 +99,41 @@ theorem not_steps_tt_and_ff (t : Tm (Base := Unit) [] .bool) :
   rintro ⟨htt, hff⟩
   have h := Steps.value_unique htt hff .tt .ff
   cases h
+
+/-- `fst ((λx. (x, tt)) (case inr ff of inl _ => tt | inr y => y))`, with the scrutinee of type
+`unit + bool`. -/
+def progInr : Tm (Base := Unit) [] .bool :=
+  .fst (.app (.lam (.pair (.var .zero) .tt))
+    (.case (.inr .ff : Tm (Base := Unit) [] (.sum .unit .bool)) .tt (.var .zero)))
+
+/-- The second program evaluates to the payload `ff`: the case step on the right injection, the β
+step and the first projection. -/
+theorem progInr_steps_ff : Steps progInr .ff :=
+  .head (.fst (.appArg (.lam _) (.caseInr .ff)))
+    (.head (.fst (.beta .ff)) (.head (.fstPair .ff .tt) .refl))
+
+/-- Negative check: the second program does not evaluate to `tt`, the second component of the
+pair. -/
+theorem progInr_not_steps_tt : ¬ Steps progInr .tt := by
+  intro h
+  have h' := Steps.value_unique h progInr_steps_ff .tt .ff
+  cases h'
+
+/-! ### Substitution through a case binder -/
+
+/-- In the context `[b, b₁, b₂]` of three booleans, a case analysis whose right branch returns the
+pair of its payload and the outer boolean `b`. -/
+def openCase : Tm (Base := Unit) [.bool, .bool, .bool] (.prod .bool .bool) :=
+  .case (.inr .ff : Tm (Base := Unit) [.bool, .bool, .bool] (.sum .unit .bool))
+    (.pair .ff (.var (.succ .zero))) (.pair (.var .zero) (.var (.succ .zero)))
+
+/-- Substituting index `1` of the two-boolean context `[b₁, b₂]` for `b` turns the right branch into
+the pair of indices `0` (the payload) and `2` (index `1` shifted past the branch binder). -/
+example : openCase.instantiate (.var (.succ .zero)) =
+    .case (.inr .ff : Tm (Base := Unit) [.bool, .bool] (.sum .unit .bool))
+      (.pair .ff (.var (.succ (.succ .zero))))
+      (.pair (.var .zero) (.var (.succ (.succ .zero)))) := by
+  rfl
 
 /-! ### Statement pins -/
 
