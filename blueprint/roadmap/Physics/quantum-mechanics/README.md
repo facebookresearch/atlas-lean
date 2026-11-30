@@ -1,6 +1,6 @@
 # Quantum mechanics
 
-Nonrelativistic quantum mechanics: states, observables and the Born rule in finite dimensions, unitary evolution, and exactly solvable models such as the particle in a box and the harmonic oscillator. Quantum chemistry is under Chemistry and quantum information under Quantum Information.
+Nonrelativistic quantum mechanics: states, observables and the Born rule in finite dimensions, unitary evolution, wave mechanics in electromagnetic potentials, the symmetrized and antisymmetrized states of identical particles, and exactly solvable models such as the particle in a box and the harmonic oscillator. Canonical quantization, the relativistic Dirac electron, thermal statistics and exchange energies of identical particles, and topological phases of potentials are under Quantum theory and particle statistics; quantum chemistry is under Chemistry and quantum information under Quantum Information.
 
 - [Harmonic oscillator eigenstates](harmonic-oscillator-eigenstates/README.md)
 - [Particle in a box and one-dimensional models](particle-in-a-box-and-one-dimensional-models/README.md)
