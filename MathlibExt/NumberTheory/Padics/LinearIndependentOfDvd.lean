@@ -11,6 +11,7 @@ module
 public import Mathlib.NumberTheory.Padics.RingHoms
 public import Mathlib.LinearAlgebra.Dimension.Finite
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Mathlib.GroupTheory.Subgroup.Saturated
 
 /-!
 # `p`-adic independence of a family whose integer combinations detect divisibility by `p`
@@ -18,8 +19,9 @@ public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 Let `p` be a prime, `N` a `ℤ_p`-module with no `p`-torsion, and `e : ι → N` a finite family such
 that an integer combination `∑ nᵢ eᵢ` lies in `p N` only when every `nᵢ` is divisible by `p`. Then
 `e` is linearly independent over `ℤ_p` and the `ℤ_p`-span of `e` is `p`-saturated in `N`
-(`PadicInt.linearIndependent_and_saturated_of_dvd`); if `N` is finite over `ℤ_p`, the family has at
-most `finrank ℤ_p N` members.
+(`PadicInt.linearIndependent_and_saturated_of_dvd`), hence saturated as an additive subgroup in the
+sense of `AddSubgroup.NSMulSaturated` (`PadicInt.nsmulSaturated_span_of_dvd`); if `N` is finite
+over `ℤ_p`, the family has at most `finrank ℤ_p N` members.
 
 For `e` the images under `α ↦ T_ℓ α` of a `ℤ`-basis of `Hom(A, B)` and `N = Hom(T_ℓ A, T_ℓ B)`, the
 hypothesis is the divisibility of homomorphisms detected on Tate modules, and the conclusion is the
@@ -129,5 +131,37 @@ theorem card_le_finrank_of_dvd [Module.Finite ℤ_[p] N]
       ∀ i, (p : ℤ) ∣ n i) :
     Fintype.card ι ≤ Module.finrank ℤ_[p] N :=
   (linearIndependent_and_saturated_of_dvd hN e he).1.fintype_card_le_finrank
+
+-- The span is also saturated in the sense of Mathlib's `AddSubgroup.NSMulSaturated`: if `n • ψ`
+-- lies in the span for a positive integer `n`, so does `ψ`. Write `n = p ^ k * u` with `p ∤ u`;
+-- the factor `u` is a unit of `ℤ_p`, and the `p`-saturation above removes `p ^ k`.
+theorem nsmulSaturated_span_of_dvd
+    (hN : ∀ x : N, (p : ℤ_[p]) • x = 0 → x = 0) (e : ι → N)
+    (he : ∀ n : ι → ℤ, (∃ y : N, ∑ i, (n i : ℤ_[p]) • e i = (p : ℤ_[p]) • y) →
+      ∀ i, (p : ℤ) ∣ n i) :
+    (span ℤ_[p] (Set.range e)).toAddSubgroup.NSMulSaturated := by
+  have hsat := (linearIndependent_and_saturated_of_dvd hN e he).2
+  have key : ∀ (k : ℕ) (φ : N), (p : ℤ_[p]) ^ k • φ ∈ span ℤ_[p] (Set.range e) →
+      φ ∈ span ℤ_[p] (Set.range e) := by
+    intro k
+    induction k with
+    | zero => intro φ h; simpa using h
+    | succ k ih =>
+      intro φ h
+      apply hsat
+      apply ih
+      rwa [smul_smul, ← pow_succ]
+  intro n ψ hψ
+  rcases eq_or_ne n 0 with rfl | hn
+  · exact Or.inl rfl
+  right
+  obtain ⟨k, u, hu, rfl⟩ :=
+    Nat.exists_eq_pow_mul_and_not_dvd hn p (Fact.out : p.Prime).ne_one
+  have hunit : IsUnit (u : ℤ_[p]) :=
+    isUnit_iff.2 (norm_natCast_eq_one_iff.2 (((Fact.out : p.Prime).coprime_iff_not_dvd).2 hu))
+  change (p ^ k * u) • ψ ∈ span ℤ_[p] (Set.range e) at hψ
+  rw [← Nat.cast_smul_eq_nsmul ℤ_[p], Nat.cast_mul, Nat.cast_pow, mul_smul] at hψ
+  change ψ ∈ span ℤ_[p] (Set.range e)
+  exact (Submodule.smul_mem_iff_of_isUnit _ hunit).1 (key k _ hψ)
 
 end PadicInt
