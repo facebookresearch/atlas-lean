@@ -14369,6 +14369,7 @@
   "MathlibExt/LinearAlgebra/Matrix/TraceCommutatorInequality": {"to": "LinearAlgebra/positive-definite-matrices", "title": "Araki–Lieb–Thirring inequality"},
   "MathlibExt/LinearAlgebra/Matrix/TraceDispersion": {"to": "LinearAlgebra/eigenvalues-and-canonical-forms", "title": "Trace dispersion of real symmetric matrices"},
   "MathlibExt/LinearAlgebra/Matrix/TraceRpowConcave": {"to": "LinearAlgebra/positive-definite-matrices", "title": "Lieb's concavity theorem"},
+  "MathlibExt/LinearAlgebra/Matrix/TransvectionGeneration": {"to": "GroupTheory/linear-groups", "title": "Generation of the special linear group by elementary transvections"},
   "MathlibExt/LinearAlgebra/Matrix/TrudiBrioschiDeterminant": {"to": "LinearAlgebra/special-matrices", "title": "Toeplitz–Hessenberg determinants"},
   "MathlibExt/LinearAlgebra/Matrix/VanDerWaerden": {"to": "LinearAlgebra/special-matrices", "title": "Van der Waerden's permanent bound"},
   "MathlibExt/LinearAlgebra/Matrix/WeightedScatter": {"to": "Probability/linear-models-multivariate", "title": "Weighted means and scatter matrices"},
