@@ -19,8 +19,12 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Nat.ModEq
 public import Mathlib.Data.Nat.Prime.Defs
-public import MathlibExt.NumberTheory.EvenFibonacciPseudoprimeGuyProblemA12c
 public import MathlibExt.NumberTheory.LucasSequence
+public import MathlibExt.NumberTheory.EvenFibonacciPseudoprimeGuyProblemA12c
+
+@[expose] public section
+
+namespace MathlibExt.NumberTheory.EvenFibonacciPseudoprimeGuyProblemA12cWanted
 
 /-!
 Source: R. K. Guy, Unsolved Problems in Number Theory, Section A12 (even Fibonacci pseudoprimes; L.
@@ -36,3 +40,7 @@ pseudoprime of the `(2^k - 1)`-th kind), so the target uses the first kind. Comp
 and `n` not prime. The Lucas numbers `L₀ = 2`, `L₁ = 1`, `L_{n+2} = L_{n+1} + L_n` are
 `MetaMathlibExt.lucasNumber`.
 -/
+
+
+
+end MathlibExt.NumberTheory.EvenFibonacciPseudoprimeGuyProblemA12cWanted
