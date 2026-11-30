@@ -90,9 +90,9 @@ private theorem continuous_term (t : ℝ) (m : Fin g → ℤ) :
   exact Real.continuous_exp.comp
     (continuous_const.mul (h.dotProduct (continuous_const.matrix_mulVec h)))
 
--- On `F`, the terms of the series are bounded by those of a convergent Gaussian series, so
--- `f_Y(t; ·)` is continuous on `F`.
-private theorem continuousOn_periodizedGaussian (hY : Y.PosDef) {t : ℝ} (ht : 0 < t) :
+-- On `F = [0, 1]^g`, the terms of the series are bounded by those of a convergent Gaussian series,
+-- so `f_Y(t; ·)` is continuous on `F` for `t > 0`.
+theorem continuousOn_periodizedGaussian (hY : Y.PosDef) {t : ℝ} (ht : 0 < t) :
     ContinuousOn (hY.periodizedGaussian t) (Set.Icc 0 1) := by
   obtain ⟨c, hc, hcY⟩ := Javanpeykar.PosDef.exists_pos_mul_sum_sq_le hY
   have hu := (Javanpeykar.summable_exp_neg_sum_mul_add_sq (a := fun _ => Real.pi * t * c / 2)
