@@ -11,6 +11,7 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.EnhancedIndQuotientModels
 public import MathlibExt.AlgebraicGeometry.IndSheafBoundedTensorModels
 public import MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualBoundedLocalizationSource
+public import MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualCompactTensorSource
 
 /-!
 # Source constructions for actual derived and enhanced Ind primitives
@@ -48,9 +49,6 @@ attribute [local instance] HasDerivedCategory.standard
 theorem_wanted actual_ordinary_ind_source (k : Type) [Field k] (X : TopCat.{0})
     [LocallyCompactSpace X] [T2Space X] : OrdinaryIndSource k X
 
-/-- The sheafification of the actual coefficient tensor preserves compact support on generators. -/
-theorem_wanted actual_compact_tensor_source (k : Type) [Field k] (X : TopCat.{0})
-    [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} k)] : CompactTensorSource k X
 
 /-- The native compact-Yoneda tensor extension exists in the original Ind category. -/
 theorem_wanted actual_ind_tensor_source (k : Type) [Field k] (X : TopCat.{0})
