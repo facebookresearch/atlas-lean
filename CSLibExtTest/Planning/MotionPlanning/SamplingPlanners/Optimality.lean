@@ -738,11 +738,8 @@ noncomputable def lineOracles (linkOk : Bool) : Oracles ℝ where
 
 /-- The sPRM edge test is symmetric. -/
 private theorem lineEdge_symm {C : Type} [DecidableEq C] (O : Oracles C)
-    (u v : C) (h : edgeCond O u v = true) : edgeCond O v u = true := by
-  have hE := of_decide_eq_true h
-  show decide (IsSprmEdge O v u) = true
-  rw [decide_eq_true_eq]
-  exact ⟨Ne.symm hE.1, hE.2.2.1, hE.2.1, hE.2.2.2.2, hE.2.2.2.1⟩
+    (u v : C) (h : edgeCond O u v = true) : edgeCond O v u = true :=
+  (edgeCond_eq_true O v u).mpr (IsSprmEdge_symm O u v ((edgeCond_eq_true O u v).mp h))
 
 /-- A tested pair of vertices contributes one directed edge to the
 forward pair list. -/
@@ -808,38 +805,8 @@ edge test. -/
 private theorem lineEdge_fwd_mem {C : Type} [DecidableEq C] (O : Oracles C)
     (x y : C) (l : List C) (h : (x, y) ∈ allPairs O l) :
     x ∈ l ∧ y ∈ l ∧ edgeCond O x y = true := by
-  revert h
-  induction l with
-  | nil =>
-    intro h
-    simp only [allPairs] at h
-    exact (List.not_mem_nil h).elim
-  | cons a t ih =>
-    intro h
-    simp only [allPairs, List.mem_append] at h
-    cases h with
-    | inl h =>
-      simp only [pairsWith, List.mem_map] at h
-      obtain ⟨z, hz, hxy⟩ := h
-      have hxy' : (a, z) = (x, y) := hxy
-      simp only [Prod.mk.injEq] at hxy'
-      obtain ⟨hax, hzy⟩ := hxy'
-      rw [List.mem_filter] at hz
-      obtain ⟨hzt, hcond⟩ := hz
-      refine ⟨?_, ?_, ?_⟩
-      · rw [← hax, List.mem_cons]
-        exact Or.inl rfl
-      · rw [← hzy, List.mem_cons]
-        exact Or.inr hzt
-      · rw [← hax, ← hzy]
-        exact hcond
-    | inr h =>
-      obtain ⟨hx, hy, he⟩ := ih h
-      refine ⟨?_, ?_, he⟩
-      · rw [List.mem_cons]
-        exact Or.inr hx
-      · rw [List.mem_cons]
-        exact Or.inr hy
+  let h3 := mem_allPairs O l x y h
+  exact ⟨h3.1, h3.2.1, (edgeCond_eq_true O x y).mpr h3.2.2⟩
 
 /-- A path is at least as long as the distance of its endpoints. -/
 private theorem edist_le_pathLength_of {x y : ℝ} (γ : Path x y) :
