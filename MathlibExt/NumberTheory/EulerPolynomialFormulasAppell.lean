@@ -83,16 +83,6 @@ private theorem eval_powerSeriesOp_X_pow (S : PowerSeries ℂ) (n : ℕ) (x : �
   rw [← hfact]
   field_simp
 
-private theorem derivative_rescale_exp (x : ℂ) :
-    PowerSeries.derivative (PowerSeries.rescale x (PowerSeries.exp ℂ)) =
-      PowerSeries.C x * PowerSeries.rescale x (PowerSeries.exp ℂ) := by
-  ext k
-  have h := congrArg (PowerSeries.coeff k) (PowerSeries.derivative_exp ℂ)
-  rw [PowerSeries.coeff_derivative] at h
-  rw [PowerSeries.coeff_derivative, PowerSeries.coeff_C_mul, PowerSeries.coeff_rescale,
-    PowerSeries.coeff_rescale, pow_succ, ← h]
-  ring
-
 /-- **Lemma 2.1**: for the polynomial sequence
 `A_n(x) = S(D)(xⁿ)` associated with a composition operator
 `S(D)` and nonzero `λ`:
@@ -116,13 +106,19 @@ theorem powerSeriesOp_appell_identities
   let _ : Infinite ℂ := Infinite.of_injective (fun k : ℕ => (k : ℂ)) Nat.cast_injective
   refine ⟨Polynomial.funext fun x => ?_, Polynomial.funext fun x => ?_,
     Polynomial.funext fun x => ?_⟩
-  · have h : PowerSeries.coeff (n + 1) (S * PowerSeries.rescale x (PowerSeries.exp ℂ)) *
+  · have hExp : PowerSeries.derivative (PowerSeries.rescale x (PowerSeries.exp ℂ)) =
+        PowerSeries.C x * PowerSeries.rescale x (PowerSeries.exp ℂ) := by
+      rw [PowerSeries.rescale_eq_subst,
+        PowerSeries.derivative_subst (PowerSeries.HasSubst.smul_X' x),
+        PowerSeries.derivative_exp, Derivation.map_smul, PowerSeries.derivative_X,
+        PowerSeries.smul_eq_C_mul (1 : PowerSeries ℂ) x, mul_one, mul_comm]
+    have h : PowerSeries.coeff (n + 1) (S * PowerSeries.rescale x (PowerSeries.exp ℂ)) *
         ((n : ℂ) + 1) =
       x * PowerSeries.coeff n (S * PowerSeries.rescale x (PowerSeries.exp ℂ)) +
         PowerSeries.coeff n
           (PowerSeries.derivative S * PowerSeries.rescale x (PowerSeries.exp ℂ)) := by
       rw [← PowerSeries.coeff_derivative, PowerSeries.derivative.leibniz,
-        smul_eq_mul, smul_eq_mul, derivative_rescale_exp, mul_left_comm S,
+        smul_eq_mul, smul_eq_mul, hExp, mul_left_comm S,
         map_add, PowerSeries.coeff_C_mul,
         mul_comm (PowerSeries.rescale x (PowerSeries.exp ℂ)) (PowerSeries.derivative S)]
     simp only [eval_sub, eval_mul, eval_X, eval_powerSeriesOp_X_pow,
