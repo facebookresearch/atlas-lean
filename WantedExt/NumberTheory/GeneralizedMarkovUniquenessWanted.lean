@@ -205,17 +205,6 @@ public theorem_wanted wideGenMarkovTree_isGenMarkovTriple_and_twice (k : ℕ) :
       (∃! w, wideGenMarkovTree k (false :: w) = (a, b, c)) ∧
         ∃! w, wideGenMarkovTree k (true :: w) = (a, b, c)
 
-/-- **Vertices of the generalized Markov tree.** For every natural number $k$, every vertex of
-the $k$-generalized Markov tree $MT(k)$ is a $k$-generalized Markov triple, and for every
-$k$-generalized Markov triple $(a, b, c)$ with $a < b$ and $c < b$ there is exactly one path $w$
-such that the vertex of $MT(k)$ at $w$ is $(a, b, c)$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Corollary 2.2. -/
-public theorem_wanted genMarkovTree_isGenMarkovTriple_and_once (k : ℕ) :
-    (∀ w, IsGenMarkovTriple k (genMarkovTree k w).1 (genMarkovTree k w).2.1
-      (genMarkovTree k w).2.2) ∧
-    ∀ a b c, IsGenMarkovTriple k a b c → a < b → c < b → ∃! w, genMarkovTree k w = (a, b, c)
 
 /-- **The root induced solution of the generalized second Markov equation.** For every natural
 number $k$, the triple $(3 + 2k, 3 + 2k, 3 + 2k)$, the image of $(1, 1, 1)$ under
