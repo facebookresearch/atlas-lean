@@ -8,3 +8,13 @@ Stochastic and game-theoretic models of evolution and of populations inside host
 - [Adaptive dynamics in fragmented populations](adaptive-dynamics-in-fragmented-populations/README.md)
 - [Cell and tumour populations](cell-and-tumour-populations/README.md)
 - [Stochastic, evolutionary, and interacting population models](stochastic-evolutionary-and-interacting-population-models/README.md)
+
+- [Adaptive dynamics of memory-one strategies](adaptive-dynamics-of-memory-one-strategies/README.md)
+- [Fixation from arbitrary configurations on regular graphs](fixation-from-arbitrary-configurations-on-regular-graphs/README.md)
+- [Evolution of Bayesian behavior](evolution-of-bayesian-behavior/README.md)
+- [Clonal statistics of stem cell self-renewal](clonal-statistics-of-stem-cell-self-renewal/README.md)
+- [Dendritic-cell–cytokine checkpoint tumour model](dendritic-cell-cytokine-checkpoint-tumour-model/README.md)
+- [Growth-fragmentation tumour-immune equilibrium](growth-fragmentation-tumour-immune-equilibrium/README.md)
+- [Pulsed immunochemotherapy of tumour–immune dynamics](pulsed-immunochemotherapy-of-tumour-immune-dynamics/README.md)
+- [Size-structured tumour–immune models](size-structured-tumour-immune-models/README.md)
+- [Tumour angiogenesis compartment models](tumour-angiogenesis-compartment-models/README.md)
