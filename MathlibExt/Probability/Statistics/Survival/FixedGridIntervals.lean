@@ -95,9 +95,9 @@ open MathlibExt.Probability.Statistics.SurvivalConsistency
 variable {k r : ℕ}
 
 /-- The **asymptotic variance** of the coordinate `a` of the joint Kaplan–Meier / Aalen–Johansen
-estimator at the horizon `m`: the variance, under the subject law `μ`, of the influence
-coordinate `influence μ m w a`. It is the variance of the coordinate `a` of the joint Gaussian
-limit (`exists_tendstoInDistribution_coord`). -/
+estimator at the horizon `m`: Mathlib's variance with respect to the measure `μ` of the influence
+coordinate `influence μ m w a`. When `μ` is the subject law, it is the variance of the coordinate
+`a` of the joint Gaussian limit (`exists_tendstoInDistribution_coord`). -/
 noncomputable def asymVar (μ : Measure ((Fin k × Fin r) × Fin k)) (m : Fin k)
     (a : Coord k r m) : ℝ :=
   Var[fun w => influence μ m w a; μ]
@@ -205,12 +205,15 @@ theorem tendsto_coverage_waldInterval_estimator_oracle (hind : iIndepFun W P)
   tendsto_coverage_waldInterval_estimator hind hlaw m hm a hv z
     (tendstoInMeasure_const _) (fun _ => aemeasurable_const)
 
-/-- **Simultaneous fixed-grid Wald band.** Let `g : ι → Coord k r m` be a finite family of
+/-- **Simultaneous fixed-grid Wald band.** Let the observations `W i` be independent, each with
+law `μ`, and let the cause `m` have nonzero at-risk mass `causeAtRiskMass μ m`. Let
+`g : ι → Coord k r m` be a finite family of
 coordinates of the joint estimator (for instance the Kaplan–Meier survival at a fixed grid of
 time points, or a mix of survival and cumulative-incidence coordinates), all satisfying the
 nondegeneracy condition `0 < asymVar μ m (g i)`. Then there is a centered Gaussian vector `Y`
 with `Y i ∼ N(0, asymVar μ m (g i))` such that, for every critical value `z` and every
-consistent standard-error vector `se n → (√(asymVar μ m (g i)))_i`, the band
+standard-error vector `se n`, almost everywhere measurable for each `n` and converging in
+probability to `(√(asymVar μ m (g i)))_i`, the band
 `estimator (g i) ± z · se n i / √n` covers all `ajMap m (cellMean μ) (g i)` simultaneously with
 probability tending to `P(∀ i, |Y i| ≤ z √(asymVar μ m (g i)))`. That limit is at most the
 nominal level `nominalLevel z` (for nonempty `ι`) and at least the Bonferroni bound
@@ -274,10 +277,15 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
   {W : ℕ → Ω → (Fin k × Fin r) × Fin k}
 
 /-- **Pointwise Wald coverage of the estimand under independent censoring.** For i.i.d. subjects
-with law `indepCauseLaw pTJ pC`, `P(min T C ≥ m) ≠ 0`, and a nondegenerate coordinate `a`, the
-Wald interval with a consistent standard error covers the estimand `target pTJ m a` (the survival
-`P(T > j)` or the cumulative incidence `P(T ≤ j, J = c)`) with probability tending to
-`nominalLevel z`. -/
+`Wᵢ = ((Tᵢ, Jᵢ), Cᵢ)` with law `indepCauseLaw pTJ pC` (`(T, J) ∼ pTJ` independent of the censoring
+time `C ∼ pC`) and `P(min T C ≥ m) ≠ 0`, let `a : Coord k r m` be a coordinate at a grid time
+`j ≤ m`: `a = (none, j)` for the survival `P(T > j)`, or `a = (some c, j)` for the cumulative
+incidence `P(T ≤ j, J = c)` of cause `c`. If its asymptotic variance
+`v_a = asymVar (indepCauseLaw pTJ pC) m a` is positive and the standard errors `se n`, each
+almost everywhere measurable, converge in probability to `√v_a`, then the Wald interval
+`θ̂ₙ(a) ± z · se n / √n`, with `θ̂ₙ(a)` the estimate from the first `n` subjects, covers the
+estimand `target pTJ m a` with probability tending to `nominalLevel z`, the standard normal mass
+of `[-z, z]`. -/
 theorem tendsto_coverage_waldInterval_indepCauseLaw (pTJ : PMF (Fin k × Fin r))
     (pC : PMF (Fin k)) (hind : iIndepFun W P)
     (hlaw : ∀ i, HasLaw (W i) (indepCauseLaw pTJ pC) P) (m : Fin k)
@@ -329,10 +337,14 @@ theorem tendsto_coverage_cumulativeIncidence_waldInterval (pTJ : PMF (Fin k × F
   tendsto_coverage_waldInterval_indepCauseLaw pTJ pC hind hlaw m hm (some c, ⟨j, hj⟩) hv z hse
     hse_meas
 
-/-- **Simultaneous fixed-grid Wald band for the estimand under independent censoring.** The
-band of `tendsto_coverage_gridBand_estimator` covers the estimand `target pTJ m (g i)` at all
-`i` simultaneously with probability tending to `P(∀ i, |Y i| ≤ z √(asymVar (g i)))`, which lies
-between `1 - card ι · (1 - nominalLevel z)` and `nominalLevel z`. -/
+/-- **Simultaneous fixed-grid Wald band for the estimand under independent censoring.** Let the
+observations `W i` be independent, each with law `indepCauseLaw pTJ pC`, let the cause `m` have
+nonzero at-risk mass under that law, and let every coordinate `g i` of a finite family have
+`0 < asymVar (g i)`. The
+band of `tendsto_coverage_gridBand_estimator`, with almost everywhere measurable standard errors
+converging in probability, covers the estimand `target pTJ m (g i)` at all
+`i` simultaneously with probability tending to `P(∀ i, |Y i| ≤ z √(asymVar (g i)))`, which is at
+least `1 - card ι · (1 - nominalLevel z)` and, for nonempty `ι`, at most `nominalLevel z`. -/
 theorem tendsto_coverage_gridBand_indepCauseLaw (pTJ : PMF (Fin k × Fin r))
     (pC : PMF (Fin k)) (hind : iIndepFun W P)
     (hlaw : ∀ i, HasLaw (W i) (indepCauseLaw pTJ pC) P) (m : Fin k)
