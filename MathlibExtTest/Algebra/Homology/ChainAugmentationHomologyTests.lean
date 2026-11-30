@@ -303,13 +303,14 @@ private abbrev triple : Q ⟶ Q := (3 : ℕ) • (𝟙 Q)
 private lemma triple_zero_value (z : ℤ) : (triple.f 0).hom z = (3 : ℤ) * z := by
   simp only [triple, HomologicalComplex.nsmul_f_apply, HomologicalComplex.id_f,
     ModuleCat.hom_nsmul, ModuleCat.hom_id, LinearMap.smul_apply, LinearMap.id_apply,
-    Int.nsmul_eq_mul]
+    Int.nsmul_eq_mul, Nat.cast_ofNat]
 
 private lemma outgoingBoundary_triple_square :
     boundaryFromMap triple 1 ≫ outgoingBoundaryDetector =
       outgoingBoundaryDetector ≫ triple.f 0 := by
   change boundaryFromMap triple 1 ≫ (Q.boundaryToCycles 0 ≫ Q.iCycles 0) = _
   rw [← Category.assoc, boundaryToCycles_naturality, Category.assoc, cyclesMap_i]
+  simp only [outgoingBoundaryDetector, Category.assoc]
 
 private lemma outgoingBoundary_triple_value :
     outgoingBoundaryDetector.hom ((boundaryFromMap triple 1).hom outgoingBoundaryOne) =
