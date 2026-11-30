@@ -45,15 +45,6 @@ open scoped ContDiff Polynomial Topology
 
 namespace MetaMathlibExt
 
-private theorem iteratedDeriv_eval_eq (p : ℝ[X]) (n : ℕ) :
-    iteratedDeriv n p.eval = (Polynomial.derivative^[n] p).eval := by
-  induction n with
-  | zero => rw [iteratedDeriv_zero, Function.iterate_zero_apply]
-  | succ n ih =>
-    rw [iteratedDeriv_succ, ih, Function.iterate_succ_apply']
-    funext t
-    exact Polynomial.deriv _
-
 /-- **Second-order one-sided difference quotient.** Let `h > 0` and let `f : ℝ → ℝ` be `C³`
 on `I = [x, x + 2h]`. The derivative at `x` of the Lagrange interpolant on the nodes
 `x, x + h, x + 2h` is $D = (-3f(x) + 4f(x+h) - f(x+2h))/(2h)$. Moreover, the
@@ -163,7 +154,12 @@ theorem three_point_forward_difference {f : ℝ → ℝ} {x h : ℝ} (hh : 0 < h
     have hadd : Polynomial.derivative^[3] p = Polynomial.derivative^[3] q +
         Polynomial.derivative^[3] (C c * w) := by
       simp only [p, Function.iterate_succ_apply', Function.iterate_zero_apply, map_add]
-    rw [iteratedDeriv_eval_eq, hadd, hq3, iterate_derivative_C_mul, hw3]
+    have hderiv (r : ℝ[X]) : deriv r.eval = r.derivative.eval :=
+      funext fun _ ↦ Polynomial.deriv _
+    rw [iteratedDeriv_eq_iterate]
+    simp only [Function.iterate_succ_apply', Function.iterate_zero_apply, hderiv]
+    change (Polynomial.derivative^[3] p).eval ξ = _
+    rw [hadd, hq3, iterate_derivative_C_mul, hw3]
     simp [mul_comm]
   rw [iteratedDerivWithin_eq_iteratedDeriv hu (hg.contDiffAt hξnhds) (mem_of_mem_nhds hξnhds),
     iteratedDeriv_sub (hf.contDiffAt hξnhds) hp.contDiffAt, hp3] at hgξ
