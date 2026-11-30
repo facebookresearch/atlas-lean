@@ -2857,7 +2857,7 @@ theorem faceTrapList_nodup {W : Workspace} :
     Prod.ext he1 (Prod.ext he2 (Prod.ext ha_eq hb_eq))
   exact Subtype.ext hqq
 
-/-- A free-space point off critical lines sits strictly between consecutive
+/-- A free-space point off critical lines sits strictly between two
 crossing edges that are consecutive and free at its abscissa. -/
 theorem consecFreeAt_of_mem_freeSpace {W : Workspace} {p : plane}
     (hp : p ∈ W.freeSpace) (hx : p 0 ∉ critX W) :
