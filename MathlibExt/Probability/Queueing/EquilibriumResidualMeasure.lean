@@ -58,11 +58,8 @@ private theorem ae_nonneg_of_measure_Iio_eq_zero {μ : Measure ℝ} (hμ : μ (I
 private theorem measurable_strictTail (μ : Measure ℝ) : Measurable (fun t : ℝ ↦ μ (Ioi t)) :=
   Antitone.measurable fun _ _ h ↦ measure_mono (Ioi_subset_Ioi h)
 
-/-- **Integral of the strict tail.** For a real measure giving no mass to `(-∞, 0)`,
-the integral of its strict tail over `[0, ∞)` equals its first moment in `ℝ≥0∞`,
-including when infinite. This is the layer-cake normalization of the residual density
-in Adan and Resing, *Queueing Systems*, §7.7, p. 71. -/
-public theorem lintegral_strictTail_Ici_eq {μ : Measure ℝ} (hμ : μ (Iio 0) = 0) :
+-- Layer cake with Lebesgue's endpoint changed from `(0, ∞)` to `[0, ∞)`.
+private theorem lintegral_strictTail_Ici_eq {μ : Measure ℝ} (hμ : μ (Iio 0) = 0) :
     (∫⁻ t in Ici 0, μ (Ioi t)) = ∫⁻ x, ENNReal.ofReal x ∂μ := by
   rw [← restrict_Ioi_eq_restrict_Ici]
   exact (lintegral_eq_lintegral_meas_lt μ (ae_nonneg_of_measure_Iio_eq_zero hμ)
