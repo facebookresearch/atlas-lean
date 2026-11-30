@@ -12,14 +12,14 @@ public import MathlibExt.Probability.Distributions.Hypergeometric
 public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
 public import Mathlib.Data.Finset.Powerset
 
-import Mathlib.Data.Finset.Prod
+import MathlibExt.Data.Finset.PowersetCardOverlap
 
 /-!
 # Marked items in a uniform random sample
 
 The number of marked items in a uniformly chosen fixed-size subset has the hypergeometric law.
-The proof counts samples with a given number of marks by splitting each sample into its marked
-and unmarked parts.
+The proof uses `Finset.card_filter_powersetCard_inter_eq_choose` to count samples with a given
+number of marks by splitting each sample into its marked and unmarked parts.
 
 ## References
 
@@ -32,44 +32,6 @@ open Finset
 open scoped ENNReal
 
 namespace ProbabilityTheory
-
-private lemma card_filter_powersetCard_card_inter {α : Type*} [DecidableEq α]
-    {P M : Finset α} (hM : M ⊆ P) {n k : ℕ} (hk : k ≤ n) :
-    ((P.powersetCard n).filter fun S ↦ (S ∩ M).card = k).card =
-      M.card.choose k * (P.card - M.card).choose (n - k) := by
-  rw [← card_sdiff_of_subset hM, ← card_powersetCard k M,
-    ← card_powersetCard (n - k) (P \ M), ← card_product]
-  have inter_union {A B : Finset α} (hA : A ⊆ M) (hB : B ⊆ P \ M) :
-      (A ∪ B) ∩ M = A := by
-    rw [union_inter_distrib_right, inter_eq_left.mpr hA,
-      disjoint_iff_inter_eq_empty.mp (subset_sdiff.mp hB).2, union_empty]
-  refine card_nbij' (fun S ↦ (S ∩ M, S \ M)) (fun p ↦ p.1 ∪ p.2) ?_ ?_ ?_ ?_
-  · intro S hS
-    obtain ⟨hS, hcard⟩ := mem_filter.mp hS
-    obtain ⟨hSP, hSn⟩ := mem_powersetCard.mp hS
-    exact mem_product.mpr ⟨mem_powersetCard.mpr ⟨inter_subset_right, hcard⟩,
-      mem_powersetCard.mpr ⟨sdiff_subset_sdiff_left M hSP, by
-        rw [card_sdiff, inter_comm, hcard, hSn]⟩⟩
-  · intro p hp
-    obtain ⟨hA, hB⟩ := mem_product.mp hp
-    obtain ⟨hAM, hAk⟩ := mem_powersetCard.mp hA
-    obtain ⟨hBM, hBk⟩ := mem_powersetCard.mp hB
-    have hAB : Disjoint p.1 p.2 := (subset_sdiff.mp hBM).2.symm.mono_left hAM
-    refine mem_filter.mpr ⟨mem_powersetCard.mpr ⟨?_, ?_⟩, ?_⟩
-    · exact union_subset (hAM.trans hM) (hBM.trans sdiff_subset)
-    · rw [card_union_of_disjoint hAB, hAk, hBk, Nat.add_sub_of_le hk]
-    · rw [inter_union hAM hBM, hAk]
-  · intro S _
-    change (S ∩ M) ∪ (S \ M) = S
-    rw [union_comm, sdiff_union_inter]
-  · intro p hp
-    obtain ⟨hA, hB⟩ := mem_product.mp hp
-    have hAM := (mem_powersetCard.mp hA).1
-    have hBM := (mem_powersetCard.mp hB).1
-    refine Prod.ext (inter_union hAM hBM) ?_
-    change (p.1 ∪ p.2) \ M = p.2
-    rw [union_sdiff_distrib, sdiff_eq_empty_iff_subset.mpr hAM,
-      sdiff_eq_left.mpr (subset_sdiff.mp hBM).2, empty_union]
 
 private lemma map_uniformFinset_apply_eq_card_filter {α β : Type*} [DecidableEq β]
     (s : Finset α) (hs : s.Nonempty) (f : α → β) (b : β) :
@@ -95,7 +57,7 @@ theorem map_uniformFinset_powersetCard_card_inter {α : Type*} [DecidableEq α]
   rw [map_uniformFinset_apply_eq_card_filter, hypergeometric_apply, card_powersetCard]
   by_cases hk : k ≤ n
   · have hpos : (0 : ℝ) < P.card.choose n := by exact_mod_cast Nat.choose_pos hn
-    rw [card_filter_powersetCard_card_inter hM hk, hypergeometricReal_of_le hk,
+    rw [Finset.card_filter_powersetCard_inter_eq_choose hM hk, hypergeometricReal_of_le hk,
       ENNReal.ofReal_div_of_pos hpos, ENNReal.ofReal_mul (Nat.cast_nonneg _)]
     simp only [Nat.cast_mul, ENNReal.ofReal_natCast]
   · have hempty : (P.powersetCard n).filter (fun S ↦ (S ∩ M).card = k) = ∅ := by
