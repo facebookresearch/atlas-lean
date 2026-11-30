@@ -20,8 +20,9 @@ Let `C,D` be abelian, with projective resolutions in `C`, and
 `F : C → D` additive. Homology preservation forces all positive
 left-derived values to vanish. If `F` preserves finite colimits,
 vanishing of `L₁F` on every object is equivalent to preservation
-of finite limits. For one short exact sequence, vanishing of `L₁F`
-on its quotient suffices to make the mapped sequence short exact.
+of finite limits. Under the same finite-colimit-preservation hypothesis,
+for one short exact sequence, vanishing of `L₁F` on its quotient suffices
+to make the mapped sequence short exact.
 -/
 
 @[expose] public section

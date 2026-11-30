@@ -278,22 +278,60 @@ private noncomputable def horseshoeMiddleAugmentationZero :
 private theorem horseshoeMiddleAugmentationZero_condition :
     (horseshoeMiddleComplex (P₁ := P₁) (P₃ := P₃) hS).d 1 0 ≫
       horseshoeMiddleAugmentationZero hS P₁ P₃ = 0 := by
-  have h :
-      Biprod.ofComponents (P₁.complex.d 1 0) 0
-          (horseshoeCross (P₁ := P₁) (P₃ := P₃) hS 0)
-          (P₃.complex.d 1 0) ≫
-        biprod.desc
-          ((P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁) ≫ S.f)
-          (horseshoeLiftZero hS P₃) =
-        (0 : (P₁.complex.X 1 ⊞ P₃.complex.X 1) ⟶ S.X₂) := by
+  let π₁ : P₁.complex.X 0 ⟶ S.X₁ := P₁.π.f 0
+  let a : P₁.complex.X 0 ⟶ S.X₂ := π₁ ≫ S.f
+  let b : P₃.complex.X 0 ⟶ S.X₂ := horseshoeLiftZero hS P₃
+  let x : P₃.complex.X 1 ⟶ P₁.complex.X 0 :=
+    horseshoeCross (P₁ := P₁) (P₃ := P₃) hS 0
+  let D : (P₁.complex.X 1 ⊞ P₃.complex.X 1) ⟶
+      (P₁.complex.X 0 ⊞ P₃.complex.X 0) :=
+    Biprod.ofComponents (P₁.complex.d 1 0) 0 x (P₃.complex.d 1 0)
+  have hπ : P₁.complex.d 1 0 ≫ π₁ = 0 := P₁.complex_d_comp_π_f_zero
+  have ha : P₁.complex.d 1 0 ≫ a = 0 :=
+    (Category.assoc _ _ _).symm.trans
+      ((congrArg (fun f => f ≫ S.f) hπ).trans (zero_comp))
+  have hx : x ≫ a = -(P₃.complex.d 1 0 ≫ b) := by
+    have hcross : horseshoeCrossZero (P₁ := P₁) (P₃ := P₃) hS ≫ π₁ =
+        -horseshoeLiftOne hS P₃ := horseshoeCrossZero_comp (P₁ := P₁) (P₃ := P₃) hS
+    change horseshoeCrossZero (P₁ := P₁) (P₃ := P₃) hS ≫ (π₁ ≫ S.f) = _
+    calc
+      _ = (horseshoeCrossZero (P₁ := P₁) (P₃ := P₃) hS ≫ π₁) ≫ S.f :=
+        (Category.assoc _ _ _).symm
+      _ = (-horseshoeLiftOne hS P₃) ≫ S.f := congrArg (fun f => f ≫ S.f) hcross
+      _ = -(horseshoeLiftOne hS P₃ ≫ S.f) := Preadditive.neg_comp _ _
+      _ = _ := congrArg (fun f => -f) (horseshoeLiftOne_comp hS P₃)
+  have hsum : x ≫ a + P₃.complex.d 1 0 ≫ b = 0 :=
+    (congrArg (fun f => f + P₃.complex.d 1 0 ≫ b) hx).trans (neg_add_cancel _)
+  have hleft : (biprod.inl : P₁.complex.X 1 ⟶ P₁.complex.X 1 ⊞ P₃.complex.X 1) ≫ D =
+      P₁.complex.d 1 0 ≫ biprod.inl := by
+    dsimp only [D]
+    rw [Biprod.inl_ofComponents, zero_comp, add_zero]
+  have hright : (biprod.inr : P₃.complex.X 1 ⟶ P₁.complex.X 1 ⊞ P₃.complex.X 1) ≫ D =
+      x ≫ biprod.inl + P₃.complex.d 1 0 ≫ biprod.inr :=
+    Biprod.inr_ofComponents _ _ _ _
+  have hD : D ≫ biprod.desc a b = 0 := by
     apply biprod.hom_ext'
-    · rw [← Category.assoc, Biprod.inl_ofComponents]
-      simp [Category.assoc]
-    · rw [← Category.assoc, Biprod.inr_ofComponents]
-      simp [horseshoeCross, horseshoeCrossAux, Category.assoc]
+    · calc
+        _ = (biprod.inl ≫ D) ≫ biprod.desc a b := (Category.assoc _ _ _).symm
+        _ = (P₁.complex.d 1 0 ≫ biprod.inl) ≫ biprod.desc a b :=
+          congrArg (fun f => f ≫ biprod.desc a b) hleft
+        _ = P₁.complex.d 1 0 ≫ a :=
+          (Category.assoc _ _ _).trans
+            (congrArg (fun f => P₁.complex.d 1 0 ≫ f) (biprod.inl_desc a b))
+        _ = 0 := ha
+        _ = _ := (comp_zero).symm
+    · calc
+        _ = (biprod.inr ≫ D) ≫ biprod.desc a b := (Category.assoc _ _ _).symm
+        _ = (x ≫ biprod.inl + P₃.complex.d 1 0 ≫ biprod.inr) ≫ biprod.desc a b :=
+          congrArg (fun f => f ≫ biprod.desc a b) hright
+        _ = x ≫ a + P₃.complex.d 1 0 ≫ b := by
+          rw [Preadditive.add_comp, Category.assoc, Category.assoc,
+            biprod.inl_desc, biprod.inr_desc]
+        _ = 0 := hsum
+        _ = _ := (comp_zero).symm
   have hd := horseshoeMiddleComplex_d (P₁ := P₁) (P₃ := P₃) hS 0
   have hz : horseshoeMiddleDifferential (P₁ := P₁) (P₃ := P₃) hS 0 ≫
-      horseshoeMiddleAugmentationZero hS P₁ P₃ = 0 := h
+      horseshoeMiddleAugmentationZero hS P₁ P₃ = 0 := hD
   exact (congrArg (fun d : P₁.complex.X 1 ⊞ P₃.complex.X 1 ⟶
       P₁.complex.X 0 ⊞ P₃.complex.X 0 => d ≫ horseshoeMiddleAugmentationZero hS P₁ P₃) hd).trans hz
 
@@ -305,8 +343,24 @@ private theorem horseshoeMiddleAugmentationZero_comp_g :
       (horseshoeLiftZero hS P₃) ≫ S.g =
     biprod.snd ≫ (P₃.π.f 0 : P₃.complex.X 0 ⟶ S.X₃)
   apply biprod.hom_ext'
-  · simp [Category.assoc, S.zero]
-  · simp
+  · rw [← Category.assoc, biprod.inl_desc]
+    have hl : ((P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁) ≫ S.f) ≫ S.g = 0 :=
+      (Category.assoc _ _ _).trans
+        ((congrArg (fun f => (P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁) ≫ f) S.zero).trans
+          (comp_zero))
+    have hr : (biprod.inl : P₁.complex.X 0 ⟶ P₁.complex.X 0 ⊞ P₃.complex.X 0) ≫
+        biprod.snd ≫ (P₃.π.f 0 : P₃.complex.X 0 ⟶ S.X₃) = 0 :=
+      (Category.assoc _ _ _).symm.trans
+        ((congrArg (fun f => f ≫ (P₃.π.f 0 : P₃.complex.X 0 ⟶ S.X₃))
+          (biprod.inl_snd (X := P₁.complex.X 0) (Y := P₃.complex.X 0))).trans (zero_comp))
+    exact hl.trans hr.symm
+  · rw [← Category.assoc, biprod.inr_desc]
+    have hr : (biprod.inr : P₃.complex.X 0 ⟶ P₁.complex.X 0 ⊞ P₃.complex.X 0) ≫
+        biprod.snd ≫ (P₃.π.f 0 : P₃.complex.X 0 ⟶ S.X₃) = P₃.π.f 0 :=
+      (Category.assoc _ _ _).symm.trans
+        ((congrArg (fun f => f ≫ (P₃.π.f 0 : P₃.complex.X 0 ⟶ S.X₃))
+          (biprod.inr_snd (X := P₁.complex.X 0) (Y := P₃.complex.X 0))).trans (Category.id_comp _))
+    exact (horseshoeLiftZero_comp hS P₃).trans hr.symm
 
 private noncomputable def horseshoeMiddleπ :
     horseshoeMiddleComplex (P₁ := P₁) (P₃ := P₃) hS ⟶
@@ -366,10 +420,14 @@ private noncomputable def horseshoeAugmentedInclusion :
             ((P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁) ≫ S.f)
             (horseshoeLiftZero hS P₃)
       | succ n =>
-          simpa only [Nat.add_one, augmented,
-            horseshoeMiddleAugmented, ChainComplex.augment_d_succ_succ] using
-            (horseshoeInclusion (P₁ := P₁) (P₃ := P₃) hS).comm
-              (n + 1) n)
+          dsimp only [augmented, horseshoeMiddleAugmented]
+          erw [ChainComplex.augment_d_succ_succ
+            (horseshoeMiddleComplex (P₁ := P₁) (P₃ := P₃) hS)
+            (horseshoeMiddleAugmentationZero hS P₁ P₃)
+            (horseshoeMiddleAugmentationZero_condition hS P₁ P₃) (n + 1) n,
+            ChainComplex.augment_d_succ_succ P₁.complex (P₁.π.f 0)
+              P₁.complex_d_comp_π_f_zero (n + 1) n]
+          exact (horseshoeInclusion (P₁ := P₁) (P₃ := P₃) hS).comm (n + 1) n)
 
 private noncomputable def horseshoeAugmentedProjection :
     horseshoeMiddleAugmented hS P₁ P₃ ⟶
@@ -386,10 +444,14 @@ private noncomputable def horseshoeAugmentedProjection :
             horseshoeMiddleAugmentationZero hS P₁ P₃ ≫ S.g
           exact (horseshoeMiddleAugmentationZero_comp_g hS P₁ P₃).symm
       | succ n =>
-          simpa only [Nat.add_one, augmented,
-            horseshoeMiddleAugmented, ChainComplex.augment_d_succ_succ] using
-            (horseshoeProjection (P₁ := P₁) (P₃ := P₃) hS).comm
-              (n + 1) n)
+          dsimp only [augmented, horseshoeMiddleAugmented]
+          erw [ChainComplex.augment_d_succ_succ P₃.complex (P₃.π.f 0)
+            P₃.complex_d_comp_π_f_zero (n + 1) n,
+            ChainComplex.augment_d_succ_succ
+              (horseshoeMiddleComplex (P₁ := P₁) (P₃ := P₃) hS)
+              (horseshoeMiddleAugmentationZero hS P₁ P₃)
+              (horseshoeMiddleAugmentationZero_condition hS P₁ P₃) (n + 1) n]
+          exact (horseshoeProjection (P₁ := P₁) (P₃ := P₃) hS).comm (n + 1) n)
 
 private theorem horseshoeAugmentedInclusion_comp_projection :
     horseshoeAugmentedInclusion hS P₁ P₃ ≫
