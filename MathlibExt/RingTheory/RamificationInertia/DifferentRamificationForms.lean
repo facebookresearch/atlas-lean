@@ -58,10 +58,10 @@ variable {A B : Type*} [CommRing A] [CommRing B] [IsDomain B] [IsDiscreteValuati
   [Algebra A B] {G : Type*} [Group G] [Fintype G] [DecidableEq G] [MulSemiringAction G B]
   [SMulCommClass G A B] {x : B}
 
-/-- **`∑_{s ≠ 1} i_G(s) = ∑_{i ≥ 0} (|G_i| - 1)`** (Fontaine–Ouyang, (1.53), second equality). Let
-a finite group `G` act on a discrete valuation ring `B` fixing the image of `A`, let `x` generate
-`B` as an `A`-algebra, and let `N` be a natural number with `G_N = 1`. Then
-`∑_{s ≠ 1} i_G(s) = ∑_{i < N} (|G_i| - 1)` in `ℕ∞`, where `G_i = ramificationGroup G 𝔪_B i`. -/
+-- **`∑_{s ≠ 1} i_G(s) = ∑_{i ≥ 0} (|G_i| - 1)`** (Fontaine–Ouyang, (1.53), second equality). Let
+-- a finite group `G` act on a discrete valuation ring `B` fixing the image of `A`, let `x` generate
+-- `B` as an `A`-algebra, and let `N` be a natural number with `G_N = 1`. Then
+-- `∑_{s ≠ 1} i_G(s) = ∑_{i < N} (|G_i| - 1)` in `ℕ∞`, where `G_i = ramificationGroup G 𝔪_B i`.
 theorem sum_iG_eq_sum_card_sub_one (hx : Algebra.adjoin A {x} = ⊤) {N : ℕ}
     (hN : Ideal.ramificationGroup G (maximalIdeal B) N = ⊥) :
     ∑ s ∈ Finset.univ.erase (1 : G), iG x s =
@@ -209,11 +209,11 @@ private theorem sum_iG_eq_card_mul_intervalIntegral_upper (hx : Algebra.adjoin A
 
 variable [FaithfulSMul G B]
 
-/-- **`∑_{s ≠ 1} i_G(s) = ∫_{-1}^{∞} (|G_u| - 1) du`** (Fontaine–Ouyang, (1.53), third equality).
-Let a finite group `G` act faithfully on a discrete valuation ring `B` fixing the image of `A`,
-and let `x` generate `B` as an `A`-algebra. Then `∑_{s ≠ 1} i_G(s)` (finite, read in `ℝ`) is the
-integral over `(-1, ∞)` of `|G_u| - 1`, where `G_u = ramificationGroup G 𝔪_B ⌈u⌉`; the integrand
-vanishes for large `u`, as `G_N = 1` for large `N`. -/
+-- **`∑_{s ≠ 1} i_G(s) = ∫_{-1}^{∞} (|G_u| - 1) du`** (Fontaine–Ouyang, (1.53), third equality).
+-- Let a finite group `G` act faithfully on a discrete valuation ring `B` fixing the image of `A`,
+-- and let `x` generate `B` as an `A`-algebra. Then `∑_{s ≠ 1} i_G(s)` (finite, read in `ℝ`) is the
+-- integral over `(-1, ∞)` of `|G_u| - 1`, where `G_u = ramificationGroup G 𝔪_B ⌈u⌉`; the integrand
+-- vanishes for large `u`, as `G_N = 1` for large `N`.
 theorem sum_iG_eq_integral_card_sub_one (hx : Algebra.adjoin A {x} = ⊤) :
     ((∑ s ∈ Finset.univ.erase (1 : G), iG x s).toNat : ℝ) =
       ∫ u in Set.Ioi (-1 : ℝ),
@@ -233,10 +233,10 @@ theorem sum_iG_eq_integral_card_sub_one (hx : Algebra.adjoin A {x} = ⊤) :
     exact Ideal.ramificationGroup_antitone G _ (Int.le_ceil_iff.mpr (by push_cast; linarith))
   rw [hle, Subgroup.card_bot, Nat.cast_one, sub_self]
 
-/-- **`∑_{s ≠ 1} i_G(s) = |G_0| ∫_{-1}^{∞} (1 - |G^v|⁻¹) dv`** (Fontaine–Ouyang, (1.53), last
-equality). In the setting of `sum_iG_eq_integral_card_sub_one`, `∑_{s ≠ 1} i_G(s)` (finite, read
-in `ℝ`) is `|G_0|` times the integral over `(-1, ∞)` of `1 - |G^v|⁻¹`, where
-`G^v = upperRamificationGroup G 𝔪_B v`; the integrand vanishes for large `v`. -/
+-- **`∑_{s ≠ 1} i_G(s) = |G_0| ∫_{-1}^{∞} (1 - |G^v|⁻¹) dv`** (Fontaine–Ouyang, (1.53), last
+-- equality). In the setting of `sum_iG_eq_integral_card_sub_one`, `∑_{s ≠ 1} i_G(s)` (finite, read
+-- in `ℝ`) is `|G_0|` times the integral over `(-1, ∞)` of `1 - |G^v|⁻¹`, where
+-- `G^v = upperRamificationGroup G 𝔪_B v`; the integrand vanishes for large `v`.
 theorem sum_iG_eq_card_mul_integral_upper (hx : Algebra.adjoin A {x} = ⊤) :
     ((∑ s ∈ Finset.univ.erase (1 : G), iG x s).toNat : ℝ) =
       Nat.card (Ideal.ramificationGroup G (maximalIdeal B) 0) *
@@ -287,14 +287,14 @@ private theorem ramificationIdx_eq_card_ramificationGroup_zero :
     Ideal.card_inertia_eq_ramificationIdxIn (maximalIdeal A) (maximalIdeal B),
     Ideal.ramificationIdxIn_eq_ramificationIdx (maximalIdeal A) (maximalIdeal B) G]
 
-/-- **The different through the upper numbering, over `K`** (Fontaine–Ouyang, Proposition 1.82,
-(1.54)). In the setting of `emultiplicity_differentIdeal_eq_sum_iG`, with `A` moreover a discrete
-valuation ring, `A → B` a local homomorphism and `B` a finite flat `A`-module with separable
-residue field extension, `v_K(𝔇_{L/K}) = ∫_{-1}^{∞} (1 - |G^v|⁻¹) dv`, where `v_K = v_L / e_{L/K}`
-on `L`: the exponent of `𝔪_B` in the different, divided by the ramification index
-`e_{L/K} = (𝔪_B).ramificationIdx A`, is the integral over `(-1, ∞)` of `1 - |G^v|⁻¹`, with
-`G^v = upperRamificationGroup G 𝔪_B v`. Here `e_{L/K} = |G_0|` by Mathlib's
-`Ideal.card_inertia_eq_ramificationIdxIn`. -/
+-- **The different through the upper numbering, over `K`** (Fontaine–Ouyang, Proposition 1.82,
+-- (1.54)). In the setting of `emultiplicity_differentIdeal_eq_sum_iG`, with `A` moreover a discrete
+-- valuation ring, `A → B` a local homomorphism and `B` a finite flat `A`-module with separable
+-- residue field extension, `v_K(𝔇_{L/K}) = ∫_{-1}^{∞} (1 - |G^v|⁻¹) dv`, where `v_K = v_L / e_{L/K}`
+-- on `L`: the exponent of `𝔪_B` in the different, divided by the ramification index
+-- `e_{L/K} = (𝔪_B).ramificationIdx A`, is the integral over `(-1, ∞)` of `1 - |G^v|⁻¹`, with
+-- `G^v = upperRamificationGroup G 𝔪_B v`. Here `e_{L/K} = |G_0|` by Mathlib's
+-- `Ideal.card_inertia_eq_ramificationIdxIn`.
 theorem toNat_emultiplicity_differentIdeal_div_eq_integral (hx : Algebra.adjoin A {x} = ⊤)
     (hxL : Algebra.adjoin K {algebraMap B L x} = ⊤) :
     ((emultiplicity (maximalIdeal B) (differentIdeal A B)).toNat : ℝ) /
