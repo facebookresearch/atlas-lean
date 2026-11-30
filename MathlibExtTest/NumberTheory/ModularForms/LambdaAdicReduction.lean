@@ -12,7 +12,8 @@ public import MathlibExt.NumberTheory.ModularForms.LambdaAdicReduction
 
 open MetaMathlibExt.DeligneSerre67
 
--- The trace and determinant of `1` are determined by its characteristic polynomial.
-example : (1 : Matrix (Fin 2) (Fin 2) ℚ).trace = (1 : Matrix (Fin 2) (Fin 2) ℚ).trace ∧
-    (1 : Matrix (Fin 2) (Fin 2) ℚ).det = (1 : Matrix (Fin 2) (Fin 2) ℚ).det :=
-  trace_det_eq_of_charpoly_eq rfl
+-- `toIntegralGL` maps back to the given matrix.
+example {E : Type} [Field E] (OE : Subring E) (A : GL (Fin 2) E)
+    (hA : A ∈ MetaMathlibExt.StableLattice.integralGL OE) :
+    ((toIntegralGL OE A hA : GL (Fin 2) OE) : Matrix (Fin 2) (Fin 2) OE).map OE.subtype = A :=
+  toIntegralGL_map OE A hA

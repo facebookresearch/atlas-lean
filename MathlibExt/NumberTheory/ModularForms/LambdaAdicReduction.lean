@@ -59,7 +59,8 @@ def Deligne61 : Prop :=
               ∃ y : O, (y : ℂ) = ε (p : ZMod N) * (p : ℂ) ^ (k - 1) ∧
                 (ρ σ : Matrix (Fin 2) (Fin 2) E).det = (j y : E)
 
--- A matrix in `GL_n(K)` with entries and inverse entries in `O`, as an element of `GL_n(O)`.
+-- A matrix in `GL_n(K)` with entries and inverse entries in `O` (`StableLattice.integralGL`), as
+-- an element of `GL_n(O)`.
 def toIntegralGL {E : Type*} [Field E] (OE : Subring E) {n : Type*} [Fintype n] [DecidableEq n]
     (A : GL n E) (hA : A ∈ StableLattice.integralGL OE) : GL n OE where
   val := Matrix.of fun i j ↦ ⟨(A : Matrix n n E) i j, hA.1 i j⟩
@@ -81,18 +82,6 @@ theorem toIntegralGL_map {E : Type*} [Field E] (OE : Subring E) {n : Type*} [Fin
     ((toIntegralGL OE A hA : GL n OE) : Matrix n n OE).map OE.subtype = A := by
   ext i j
   rfl
-
--- The trace and determinant of a `2 × 2` matrix are determined by its characteristic polynomial.
-theorem trace_det_eq_of_charpoly_eq {F : Type*} [Field F] {M M' : Matrix (Fin 2) (Fin 2) F}
-    (h : M.charpoly = M'.charpoly) : M.trace = M'.trace ∧ M.det = M'.det := by
-  rw [Matrix.charpoly_fin_two, Matrix.charpoly_fin_two] at h
-  have h1 : M.trace = M'.trace := by
-    simpa [Polynomial.coeff_X, Polynomial.coeff_C] using
-      congrArg (fun q : Polynomial F ↦ q.coeff 1) h
-  have h0 : M.det = M'.det := by
-    simpa [Polynomial.coeff_X, Polynomial.coeff_C] using
-      congrArg (fun q : Polynomial F ↦ q.coeff 0) h
-  exact ⟨h1, h0⟩
 
 -- The semisimplified reduction of a continuous representation over `E`, with the traces and
 -- determinants of (6.1.1), has open kernel and the reduced traces and determinants.
@@ -196,7 +185,10 @@ theorem exists_residual_of_lambdaAdic {O : Subring ℂ} [IsLocalRing O] {N ℓ k
       rw [h1, Units.val_one]
       exact Matrix.map_one _ (map_zero _) (map_one _)
     · obtain ⟨htrσ, y, hy, hdetσ⟩ := hfr σ hσ
-      obtain ⟨ht, hdt⟩ := trace_det_eq_of_charpoly_eq (hch σ)
+      obtain ⟨ht, hdt⟩ := Matrix.trace_eq_and_det_eq_of_charpolyRev_eq
+        (M := (φ σ : Matrix (Fin 2) (Fin 2) (IsLocalRing.ResidueField OE)))
+        (M' := (ρ₀ σ : Matrix (Fin 2) (Fin 2) OE).map (IsLocalRing.residue OE))
+        (by rw [← Matrix.reverse_charpoly, ← Matrix.reverse_charpoly, hch σ])
       have ht0 : (ρ₀ σ : Matrix (Fin 2) (Fin 2) OE).trace = j (a p) :=
         Subtype.val_injective ((htr σ).trans htrσ)
       have hd0 : (ρ₀ σ : Matrix (Fin 2) (Fin 2) OE).det = j y :=
