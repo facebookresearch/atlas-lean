@@ -17,7 +17,8 @@ On the line `Re s = 1/2`, the reflection formula `Γ(s) Γ(1 - s) = π / sin (π
 `Γ(conj s) = conj (Γ s)` give `‖Γ(1/2 + t i)‖ ^ 2 = π / cosh (π t)`, so
 `‖Γ(1/2 + t i)‖ ≥ √π e^{-π|t|/2}`. The recursion `Γ(s + 1) = s Γ(s)` moves this to the line
 `Re s = n + 1/2` for every integer `n`: when `|t| ≥ 1`, a step to the right does not decrease
-`‖Γ‖`, and a step to the left loses at most a factor `(m + 2) |t|`.
+`‖Γ‖`, and a step to the left, from the line `Re s = -m + 1/2` to the line `Re s = -m - 1/2`,
+loses at most a factor `(m + 2) |t|`.
 -/
 
 namespace Complex
