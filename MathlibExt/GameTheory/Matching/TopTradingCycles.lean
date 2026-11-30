@@ -12,6 +12,8 @@ public import Mathlib.Dynamics.PeriodicPts.Defs
 public import Mathlib.Order.Lattice.Nat
 public import Mathlib.SetTheory.Cardinal.Finite
 
+import Mathlib.Data.Set.Card
+
 /-!
 # Top trading cycles for housing markets
 
@@ -60,8 +62,9 @@ variable {A H : Type*} [Finite A] [Nonempty A] (M : HousingMarket A H)
 
 open Classical in
 /-- **Top owner.** Agent `i` points to the agent `j ∈ R` whose original house `i` strictly
-prefers to the original house of every other agent of `R`. If there is no such agent, which
-happens only for empty `R`, agent `i` points to itself. -/
+prefers to the original house of every other agent of `R`, if such an agent exists, and to
+itself otherwise. That such an agent exists whenever `R` is nonempty is shown separately in
+`exists_best`. -/
 noncomputable def topOwner (R : Set A) (i : A) : A :=
   if h : ∃ j ∈ R, ∀ k ∈ R, k ≠ j → (M.pref i).lt (M.endowment j) (M.endowment k) then
     Classical.choose h
@@ -77,12 +80,16 @@ agents on top trading cycles. -/
 noncomputable def ttcRemaining (k : ℕ) : Set A :=
   (fun R => R \ M.topCycleAgents R)^[k] Set.univ
 
-/-- **Round of an agent.** The round, counted from `0`, in which agent `i` leaves: the least `k`
-such that `i` is not among the agents remaining after `k + 1` rounds. -/
+/-- **Round of an agent.** The round, counted from `0`, in which agent `i` leaves: the infimum
+of the set `{k | i ∉ M.ttcRemaining (k + 1)}`. An infimum of naturals is `0` when the set is
+empty, but this set is nonempty by `ttcRound_set_nonempty`, so the infimum is its least
+element. -/
 noncomputable def ttcRound (i : A) : ℕ :=
   sInf {k | i ∉ M.ttcRemaining (k + 1)}
 
-/-- **Number of rounds.** The least `k` such that no agent remains after `k` rounds. -/
+/-- **Number of rounds.** The infimum of the set `{k | M.ttcRemaining k = ∅}`. An infimum of
+naturals is `0` when the set is empty, but this set is nonempty by `ttcRemaining_natCard`, so
+the infimum is its least element. -/
 noncomputable def ttcRounds : ℕ :=
   sInf {k | M.ttcRemaining k = ∅}
 
@@ -178,8 +185,8 @@ theorem topOwner_best {R : Set A} (i : A) {j : A} (hj : j ∈ R) (hne : j ≠ M.
   obtain ⟨-, hbest⟩ := Classical.choose_spec hex
   exact hbest j hj (fun heq => hne (heq.trans hchoose.symm))
 
-/-- The top owner is the agent of `R` whose house agent `i` prefers to every other house of
-`R`. -/
+/-- If `j ∈ R` and agent `i` prefers the house of `j` to the house of every other agent of
+`R`, then `i` points to `j`. -/
 theorem topOwner_eq {R : Set A} (i : A) {j : A} (hj : j ∈ R)
     (h : ∀ k ∈ R, k ≠ j → (M.pref i).lt (M.endowment j) (M.endowment k)) :
     M.topOwner R i = j := by
@@ -286,51 +293,13 @@ theorem ttcRemaining_succ_ssubset {k : ℕ} (hk : (M.ttcRemaining k).Nonempty) :
     exact hxR
   exact ((Set.mem_sdiff x).mp hmem).2 hx
 
-/-- A set of agents has `Nat.card` zero iff it is empty. -/
-private theorem natCard_eq_zero_iff {A : Type*} [Finite A] (R : Set A) :
-    Nat.card R = 0 ↔ R = ∅ := by
-  have hfin : R.Finite := Set.finite_univ.subset (Set.subset_univ R)
-  constructor
-  · intro h0
-    by_contra hne
-    have hpos := (Set.natCard_pos hfin).mpr (Set.nonempty_iff_ne_empty.mpr hne)
-    omega
-  · intro he
-    subst he
-    by_contra hne0
-    have hpos : 0 < Nat.card ↥(∅ : Set A) := Nat.pos_of_ne_zero hne0
-    exact Set.not_nonempty_empty ((Set.natCard_pos hfin).mp hpos)
-
 /-- The number of remaining agents strictly drops in every round in which agents remain. -/
 private theorem natCard_ttcRemaining_succ_lt {A H : Type*} [Finite A] [Nonempty A]
     (M : HousingMarket A H) {k : ℕ} (hk : (M.ttcRemaining k).Nonempty) :
     Nat.card (M.ttcRemaining (k + 1)) < Nat.card (M.ttcRemaining k) := by
   have hss := M.ttcRemaining_succ_ssubset hk
-  have hsub' : M.ttcRemaining (k + 1) ⊆ M.ttcRemaining k :=
-    (Set.ssubset_iff_subset_ne.mp hss).1
-  have : Fintype ↥(M.ttcRemaining k) :=
-    (Set.finite_univ.subset (Set.subset_univ _)).fintype
-  have : Fintype ↥(M.ttcRemaining (k + 1)) :=
-    (Set.finite_univ.subset (Set.subset_univ _)).fintype
-  have hsub : (M.ttcRemaining (k + 1)).toFinset ⊆ (M.ttcRemaining k).toFinset := by
-    intro x hx
-    exact Set.mem_toFinset.mpr (hsub' (Set.mem_toFinset.mp hx))
-  obtain ⟨x, hxt, hxs⟩ := Set.exists_of_ssubset hss
-  have hmem : x ∈ (M.ttcRemaining k).toFinset := Set.mem_toFinset.mpr hxt
-  have hnot : x ∉ (M.ttcRemaining (k + 1)).toFinset := fun h => hxs (Set.mem_toFinset.mp h)
-  have hne : (M.ttcRemaining (k + 1)).toFinset ≠ (M.ttcRemaining k).toFinset := by
-    intro hcon
-    rw [hcon] at hnot
-    exact hnot hmem
-  have hss' : (M.ttcRemaining (k + 1)).toFinset ⊂ (M.ttcRemaining k).toFinset :=
-    ssubset_iff_subset_ne.mpr ⟨hsub, hne⟩
-  have hcard := Finset.card_lt_card hss'
-  have e1 : Nat.card (M.ttcRemaining (k + 1)) = (M.ttcRemaining (k + 1)).toFinset.card := by
-    rw [Nat.card_eq_fintype_card, ← Set.toFinset_card]
-  have e2 : Nat.card (M.ttcRemaining k) = (M.ttcRemaining k).toFinset.card := by
-    rw [Nat.card_eq_fintype_card, ← Set.toFinset_card]
-  rw [e1, e2]
-  exact hcard
+  have hfin : (M.ttcRemaining k).Finite := Set.finite_univ.subset (Set.subset_univ _)
+  exact Set.ncard_lt_ncard hss hfin
 
 /-- **Termination.** No agent remains after `Nat.card A` rounds. -/
 theorem ttcRemaining_natCard : M.ttcRemaining (Nat.card A) = ∅ := by
@@ -348,12 +317,16 @@ theorem ttcRemaining_natCard : M.ttcRemaining (Nat.card A) = ∅ := by
       · have he : M.ttcRemaining (k + 1) = ∅ := by
           have hek : M.ttcRemaining k = ∅ := Set.not_nonempty_iff_eq_empty.mp hk
           rw [M.ttcRemaining_succ k, hek, Set.empty_sdiff]
-        have h0 : Nat.card (M.ttcRemaining (k + 1)) = 0 := (natCard_eq_zero_iff _).mpr he
+        have hfin : (M.ttcRemaining (k + 1)).Finite :=
+          Set.finite_univ.subset (Set.subset_univ _)
+        have h0 : Nat.card (M.ttcRemaining (k + 1)) = 0 := (Set.ncard_eq_zero hfin).mpr he
         omega
   have hN := hle (Nat.card A)
   rw [Nat.sub_self] at hN
   have h0 : Nat.card (M.ttcRemaining (Nat.card A)) = 0 := by omega
-  exact (natCard_eq_zero_iff _).mp h0
+  have hfin : (M.ttcRemaining (Nat.card A)).Finite :=
+    Set.finite_univ.subset (Set.subset_univ _)
+  exact (Set.ncard_eq_zero hfin).mp h0
 
 /-- No agent remains after `ttcRounds M` rounds. -/
 theorem ttcRemaining_ttcRounds : M.ttcRemaining M.ttcRounds = ∅ := by
@@ -458,9 +431,14 @@ theorem ttcRound_ttcTrade (i : A) : M.ttcRound (M.ttcTrade i) = M.ttcRound i := 
 /-- Every agent receives its favorite house among the houses of the agents present in its
 round. -/
 theorem ttcAssign_best (i : A) {j : A} (hj : j ∈ M.ttcRemaining (M.ttcRound i))
-    (hne : j ≠ M.ttcTrade i) : (M.pref i).lt (M.ttcAssign i) (M.endowment j) := by
-  exact M.topOwner_best i hj
-    (show j ≠ M.topOwner (M.ttcRemaining (M.ttcRound i)) i from hne)
+    (hne : j ≠ M.ttcTrade i) : (M.pref i).lt (M.ttcAssign i) (M.endowment j) ∧
+      M.ttcTrade i ∈ M.ttcRemaining (M.ttcRound i) := by
+  refine ⟨M.topOwner_best i hj
+    (show j ≠ M.topOwner (M.ttcRemaining (M.ttcRound i)) i from hne), ?_⟩
+  have hi := M.mem_topCycleAgents_ttcRound i
+  have hmaps := (M.bijOn_topOwner_topCycleAgents (M.ttcRemaining (M.ttcRound i))).mapsTo
+  have hmem : M.ttcTrade i ∈ M.topCycleAgents (M.ttcRemaining (M.ttcRound i)) := hmaps hi
+  exact (M.mem_topCycleAgents_iff.mp hmem).1
 
 /-- **The trades form a permutation of the agents.** -/
 theorem ttcTrade_bijective : Bijective M.ttcTrade := by
