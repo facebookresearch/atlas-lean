@@ -37,17 +37,18 @@ universe u v u' v' u'' v'' u''' v'''
 
 namespace CategoryTheory.NatSBIDiagram
 
-variable {C : Type u} [Category.{v} C] [Preadditive C]
-  {D : Type u'} [Category.{v'} D] [Preadditive D]
-  {E : Type u''} [Category.{v''} E] [Preadditive E]
+variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+  {D : Type u'} [Category.{v'} D] [HasZeroMorphisms D]
+  {E : Type u''} [Category.{v''} E] [HasZeroMorphisms E]
 
-/-- The additive coefficient identity acts as the identity on SBI diagrams. -/
+/-- The zero-preserving coefficient identity acts as the identity on SBI diagrams. -/
 @[simp]
 theorem map_functor_id : mapFunctor (𝟭 C) = 𝟭 (NatSBIDiagram (A := C)) := rfl
 
-/-- Successive additive coefficient maps are the map of their composite functor. -/
+/-- Successive zero-preserving maps are the map of their composite functor. -/
 @[simp]
-theorem map_functor_comp (F : C ⥤ D) (G : D ⥤ E) [F.Additive] [G.Additive] :
+theorem map_functor_comp (F : C ⥤ D) (G : D ⥤ E)
+    [F.PreservesZeroMorphisms] [G.PreservesZeroMorphisms] :
     mapFunctor F ⋙ mapFunctor G = mapFunctor (F ⋙ G) := rfl
 
 end CategoryTheory.NatSBIDiagram

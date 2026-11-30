@@ -38,7 +38,7 @@ universe u v u' v' u'' v'' i i' j j' l l'
 
 namespace CategoryTheory.NatSBIDiagram
 
-variable {C : Type u} [Category.{v} C] [Abelian C]
+variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
   {I : Type i} [Category.{i'} I] {J : Type j} [Category.{j'} J]
   [HasColimitsOfShape I C] [HasColimitsOfShape J C]
 
@@ -171,9 +171,9 @@ theorem exact_reindex_iff (K : J ⥤ NatSBIDiagram (A := C)) (P : I ⥤ J) [P.Fi
 
 section CoefficientTransport
 
-variable {D : Type u'} [Category.{v'} D] [Abelian D]
+variable {D : Type u'} [Category.{v'} D] [HasZeroMorphisms D]
   [HasColimitsOfShape I D] [HasColimitsOfShape J D]
-  (F : C ⥤ D) [F.Additive] [PreservesColimitsOfShape J F]
+  (F : C ⥤ D) [F.PreservesZeroMorphisms] [PreservesColimitsOfShape J F]
 
 /-- Maps from a transported SBI colimit are determined by the actual transported stage legs. -/
 theorem map_colimit_hom_ext (K : J ⥤ NatSBIDiagram (A := C))
@@ -258,10 +258,10 @@ end CoefficientTransport
 
 section CompositionColimits
 
-variable {D : Type u'} [Category.{v'} D] [Abelian D]
-  {E : Type u''} [Category.{v''} E] [Abelian E]
+variable {D : Type u'} [Category.{v'} D] [HasZeroMorphisms D]
+  {E : Type u''} [Category.{v''} E] [HasZeroMorphisms E]
   [HasColimitsOfShape J D] [HasColimitsOfShape J E]
-  (F : C ⥤ D) (G : D ⥤ E) [F.Additive] [G.Additive]
+  (F : C ⥤ D) (G : D ⥤ E) [F.PreservesZeroMorphisms] [G.PreservesZeroMorphisms]
   [PreservesColimitsOfShape J F] [PreservesColimitsOfShape J G]
 
 /-- Successive coefficient comparisons of an SBI colimit agree with the composite comparison. -/

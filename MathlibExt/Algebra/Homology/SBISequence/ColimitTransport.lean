@@ -15,7 +15,7 @@ public import Mathlib.CategoryTheory.Limits.Preserves.Limits
 /-!
 # Coherence of SBI colimits with coefficient functors
 
-An additive functor preserving colimits of shape J transports the actual
+A zero-preserving functor preserving colimits of shape J transports the actual
 colimit I, S and B maps to the colimits of their transported maps. The
 comparison uses the native preservesColimitNatIso on ordinary and cyclic
 components of the existing NatSBIDiagram.
@@ -34,11 +34,11 @@ universe u v u' v' j j'
 
 namespace CategoryTheory.NatSBIDiagram
 
-variable {C : Type u} [Category.{v} C] [Abelian C]
-  {D : Type u'} [Category.{v'} D] [Abelian D]
+variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+  {D : Type u'} [Category.{v'} D] [HasZeroMorphisms D]
   {J : Type j} [Category.{j'} J]
   [HasColimitsOfShape J C] [HasColimitsOfShape J D]
-  (F : C ⥤ D) [F.Additive] [PreservesColimitsOfShape J F]
+  (F : C ⥤ D) [F.PreservesZeroMorphisms] [PreservesColimitsOfShape J F]
 
 /-- The native coefficient-functor/colimit comparison preserves all three actual SBI maps. -/
 def mapColimitIso (K : J ⥤ NatSBIDiagram (A := C)) :
@@ -81,7 +81,7 @@ theorem map_colimit_iso_naturality {K L : J ⥤ NatSBIDiagram (A := C)} (τ : K 
   · intro n
     exact (preservesColimitNatIso F).hom.naturality (Functor.whiskerRight τ (evalHC n))
 
-/-- Additive coefficient transport commutes naturally with the actual SBI-colimit functor. -/
+/-- Zero-preserving coefficient transport commutes naturally with the SBI-colimit functor. -/
 def mapColimitNatIso :
     (colimitFunctor (J := J) (C := C)) ⋙ mapFunctor F ≅
       (Functor.whiskeringRight J (NatSBIDiagram (A := C)) (NatSBIDiagram (A := D))).obj
