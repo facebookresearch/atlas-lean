@@ -103,7 +103,8 @@ private theorem eventually_rpow_mul_exp_le_one (B : ℝ) {δ : ℝ} (hδ : 0 < �
 `S(2) ≠ 0`, of exponential type less than `π/2` in the strips `2 ≤ Re w ≤ σ₁`, `|Im w| ≥ 2`, and
 with `S(w) = L(w/2) ζ(w - 1) ∏_{p ∣ N} (1 - p^{1-w})` for `Re w > 4`. Then `Ψ` satisfies
 Oesterlé's condition (C4) with `γ(s) = M^s Γ(s)²`: it extends to a function `Ψ'` holomorphic on
-an open set containing `Re s ≥ 1`, with `Ψ'(1) = 0` and `Ψ''(1) ≠ 0`, and `γΨ'` is of rapid decay in
+an open set containing `Re s ≥ 1`, with a simple zero at `s = 1` (`Ψ'(1) = 0` and
+`deriv Ψ' 1 ≠ 0`), and `γΨ'` is of rapid decay in
 the vertical strips of `Re s ≥ 1`.
 
 For a weight-two Hecke eigenform `f` of level `N`, `S` is the symmetric square of `f` and
@@ -137,9 +138,9 @@ theorem oesterle_conditionC4_of_symSq (N : ℕ) {M : ℝ} (hM : 0 < M) {ψ : ℕ
     intro s hs
     have hs' : (1 : ℝ) ≤ s.re := hs
     refine ⟨⟨hVsub ?_, hWsub ?_⟩, ?_⟩
-    · show 2 ≤ (2 * s).re; simp; linarith
-    · show 1 ≤ (2 * s - 1).re; simp; linarith
-    · show 3 / 4 < s.re; linarith
+    · change 2 ≤ (2 * s).re; simp; linarith
+    · change 1 ≤ (2 * s - 1).re; simp; linarith
+    · change 3 / 4 < s.re; linarith
   have hgd : DifferentiableOn ℂ g U := by
     intro s hs
     refine DifferentiableWithinAt.mul ?_ ?_
