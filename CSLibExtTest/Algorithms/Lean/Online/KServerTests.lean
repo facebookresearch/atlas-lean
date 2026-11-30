@@ -217,4 +217,135 @@ example : traceCost unitTwo (![0, 1] : Fin 2 → Fin 2) [(1, ![1, 0])] = 0 := by
     linarith
   simp [traceCost, hm]
 
+/-- The line metric on the points `0, 1, 2`: the distance between `i` and `j` is `|i - j|`. -/
+private def lineThree : RatMetric (Fin 3) where
+  d x y := if x = y then 0 else if (x = 0 ∧ y = 2) ∨ (x = 2 ∧ y = 0) then 2 else 1
+  d_self x := by simp
+  d_comm x y := by fin_cases x <;> fin_cases y <;> norm_num
+  d_triangle x y z := by fin_cases x <;> fin_cases y <;> fin_cases z <;> norm_num
+  eq_of_d_eq_zero := by
+    intro x y
+    fin_cases x <;> fin_cases y <;> norm_num
+
+private theorem lineThree_d (x y : Fin 3) :
+    lineThree.d x y = if x = y then 0 else if (x = 0 ∧ y = 2) ∨ (x = 2 ∧ y = 0) then 2 else 1 :=
+  rfl
+
+/-- With two servers, the matching distance is the cheaper of the two ways to pair them. -/
+private theorem matchDist_two {P : Type*} (M : RatMetric P) (A B : Fin 2 → P) :
+    matchDist M A B
+      = min (M.d (A 0) (B 0) + M.d (A 1) (B 1)) (M.d (A 0) (B 1) + M.d (A 1) (B 0)) := by
+  apply le_antisymm
+  · apply le_min
+    · simpa [Fin.sum_univ_two] using matchDist_le M A B 1
+    · simpa [Fin.sum_univ_two] using matchDist_le M A B (Equiv.swap 0 1)
+  · unfold matchDist
+    apply Finset.le_inf'
+    intro π _
+    have key : ∀ i : Fin 2, i = 0 ∨ i = 1 := by decide
+    rw [Fin.sum_univ_two]
+    rcases key (π 0) with h0 | h0
+    · have h1 : π 1 = 1 := by
+        rcases key (π 1) with h1 | h1
+        · exact absurd (π.injective (h1.trans h0.symm)) (by decide)
+        · exact h1
+      rw [h0, h1]
+      exact min_le_left _ _
+    · have h1 : π 1 = 0 := by
+        rcases key (π 1) with h1 | h1
+        · exact h1
+        · exact absurd (π.injective (h1.trans h0.symm)) (by decide)
+      rw [h0, h1]
+      exact min_le_right _ _
+
+/-- After one request `r` from `C₀`, the work value of a configuration with a server at `r` is its
+matching distance from `C₀`. -/
+private theorem wfStep_matchDist_of_cover {P : Type*} [Fintype P] [DecidableEq P] {k : ℕ}
+    [NeZero k] (M : RatMetric P) (C₀ : Fin k → P) (r : P) (Y : Fin k → P)
+    (hY : ∃ i, Y i = r) :
+    wfStep M r (matchDist M C₀) Y = matchDist M C₀ Y := by
+  apply le_antisymm
+  · have h := wfStep_le_of_cover M r (matchDist M C₀) Y Y hY
+    rw [matchDist_self M Y, add_zero] at h
+    exact h
+  · unfold wfStep
+    apply Finset.le_inf'
+    intro Z _
+    exact matchDist_triangle M C₀ Z Y
+
+/-- On the line `0, 1, 2` with two servers starting at `0` and `1` and the single request `2`,
+the configurations `(0, 2)`, `(1, 2)` and `(2, 2)` have a server at the request, matching
+distances 1, 2 and 3 from the start, and work values equal to those distances. -/
+example : matchDist lineThree ![0, 1] ![0, 2] = 1 ∧ matchDist lineThree ![0, 1] ![1, 2] = 2 ∧
+    matchDist lineThree ![0, 1] ![2, 2] = 3 ∧
+    workFn lineThree ![0, 1] [2] ![0, 2] = 1 ∧ workFn lineThree ![0, 1] [2] ![1, 2] = 2 ∧
+    workFn lineThree ![0, 1] [2] ![2, 2] = 3 := by
+  have hw : ∀ Y : Fin 2 → Fin 3, (∃ i, Y i = 2) →
+      workFn lineThree ![0, 1] [2] Y = matchDist lineThree ![0, 1] Y := by
+    intro Y hY
+    rw [show ([2] : List (Fin 3)) = [] ++ [2] from rfl, workFn_append_singleton, workFn_nil]
+    exact wfStep_matchDist_of_cover lineThree _ 2 Y hY
+  have h02 : matchDist lineThree ![0, 1] ![0, 2] = 1 := by
+    norm_num [matchDist_two, lineThree_d, min_def]
+  have h12 : matchDist lineThree ![0, 1] ![1, 2] = 2 := by
+    norm_num [matchDist_two, lineThree_d, min_def]
+  have h22 : matchDist lineThree ![0, 1] ![2, 2] = 3 := by
+    norm_num [matchDist_two, lineThree_d, min_def]
+  refine ⟨h02, h12, h22, ?_, ?_, ?_⟩
+  · rw [hw _ ⟨1, rfl⟩, h02]
+  · rw [hw _ ⟨1, rfl⟩, h12]
+  · rw [hw _ ⟨1, rfl⟩, h22]
+
+/-- The work function algorithm chooses among the configurations covering a request by its
+objective. On the line `0, 1, 2` with distance `|i - j|`, two servers start at `0` and `1` and
+the first request is `2`. Its first answer, read as the multiset of server positions so that
+the labels of the servers do not matter, is `{0, 2}`: the covering configuration of least
+matching distance from the start, ahead of `{1, 2}` and `{2, 2}`. -/
+example : ({wfa lineThree ![0, 1] [2] 0, wfa lineThree ![0, 1] [2] 1} : Multiset (Fin 3))
+    = {0, 2} := by
+  change ({argMinCover lineThree 2 (fun Y : Fin 2 → Fin 3 =>
+      wfStep lineThree 2 (matchDist lineThree ![0, 1]) Y + matchDist lineThree ![0, 1] Y) 0,
+    argMinCover lineThree 2 (fun Y : Fin 2 → Fin 3 =>
+      wfStep lineThree 2 (matchDist lineThree ![0, 1]) Y + matchDist lineThree ![0, 1] Y) 1} :
+      Multiset (Fin 3)) = {0, 2}
+  obtain ⟨hmem, hmin⟩ :
+      argMinCover lineThree 2 (fun Y : Fin 2 → Fin 3 =>
+          wfStep lineThree 2 (matchDist lineThree ![0, 1]) Y + matchDist lineThree ![0, 1] Y)
+        ∈ Finset.univ.filter (fun Y : Fin 2 → Fin 3 => ∃ i, Y i = 2) ∧
+      ∀ Z ∈ Finset.univ.filter (fun Y : Fin 2 → Fin 3 => ∃ i, Y i = 2),
+        wfStep lineThree 2 (matchDist lineThree ![0, 1])
+            (argMinCover lineThree 2 (fun Y : Fin 2 → Fin 3 =>
+              wfStep lineThree 2 (matchDist lineThree ![0, 1]) Y
+                + matchDist lineThree ![0, 1] Y))
+          + matchDist lineThree ![0, 1]
+            (argMinCover lineThree 2 (fun Y : Fin 2 → Fin 3 =>
+              wfStep lineThree 2 (matchDist lineThree ![0, 1]) Y
+                + matchDist lineThree ![0, 1] Y))
+          ≤ wfStep lineThree 2 (matchDist lineThree ![0, 1]) Z + matchDist lineThree ![0, 1] Z :=
+    Classical.choose_spec (Finset.exists_min_image
+      (Finset.univ.filter fun Y : Fin 2 → Fin 3 => ∃ i, Y i = 2)
+      (fun Y => wfStep lineThree 2 (matchDist lineThree ![0, 1]) Y
+        + matchDist lineThree ![0, 1] Y)
+      ⟨fun _ => 2, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ⟨0, rfl⟩⟩⟩)
+  generalize argMinCover lineThree 2 (fun Y : Fin 2 → Fin 3 =>
+      wfStep lineThree 2 (matchDist lineThree ![0, 1]) Y + matchDist lineThree ![0, 1] Y) = Y
+    at hmem hmin ⊢
+  have hcov : ∃ i, Y i = 2 := (Finset.mem_filter.mp hmem).2
+  have hle := hmin ![0, 2] (Finset.mem_filter.mpr ⟨Finset.mem_univ _, ⟨1, rfl⟩⟩)
+  rw [wfStep_matchDist_of_cover lineThree ![0, 1] 2 Y hcov,
+    wfStep_matchDist_of_cover lineThree ![0, 1] 2 ![0, 2] ⟨1, rfl⟩] at hle
+  have h02 : matchDist lineThree ![0, 1] ![0, 2] = 1 := by
+    norm_num [matchDist_two, lineThree_d, min_def]
+  have hcost : matchDist lineThree ![0, 1] Y ≤ 1 := by linarith
+  rw [matchDist_two] at hcost
+  have hc : Y 0 = 2 ∨ Y 1 = 2 := Fin.exists_fin_two.mp hcov
+  generalize Y 0 = a at hcost hc ⊢
+  generalize Y 1 = b at hcost hc ⊢
+  fin_cases a <;> fin_cases b <;>
+    first
+    | rfl
+    | exact Multiset.pair_comm _ _
+    | (simp at hc; done)
+    | norm_num [lineThree_d, min_def] at hcost
+
 end CslibTest
