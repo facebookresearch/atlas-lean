@@ -7,7 +7,7 @@ Because $j$ is a proper class and elementarity is a scheme, the statement needs 
 1. (Kunen inconsistency.) There is no nontrivial elementary embedding $j : V \to V$. With the conventions above this is a single theorem of NGBC; in ZFC alone it is the scheme that no formula, with parameters, defines such an embedding.
 2. (A first-order form.) For every ordinal $\lambda$ there is no nontrivial elementary embedding $j : V_{\lambda+2} \to V_{\lambda+2}$, a statement about sets that is expressible and provable in ZFC, as Kanamori observes in the passage Hamkins, Kirmayer and Perlmutter quote.
 
-The theorem uses the axiom of choice; whether a nontrivial elementary embedding $j : V \to V$ is consistent with ZF without choice is open.
+The theorem uses the axiom of choice; Hamkins, Kirmayer and Perlmutter ask, as their Question 38, whether a nontrivial elementary embedding $j : V \to V$ is consistent with ZF without choice.
 
 ## Proof depends on
 
