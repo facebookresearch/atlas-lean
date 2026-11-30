@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.GroupTheory.Sylow
+public import MathlibExt.GroupTheory.SylowTwoSymmetricRationalKourovka15Problem25
 import Mathlib.Algebra.Group.MinimalAxioms
 import Mathlib.GroupTheory.SpecificGroups.Dihedral
 import Mathlib.Tactic.DeriveFintype
@@ -33,7 +34,9 @@ Darafsheh). UnsolvedMath record UM-00701228 (`KOU-16.36`), dataset ulamai/Unsolv
 Rationality is stated by the classical equivalent condition for finite groups: every `g` is
 conjugate to every generator `g^k` (`k` coprime to the order of `g`) of `⟨g⟩`, since `χ(g)` is
 rational iff it is fixed by the Galois automorphisms `ζ ↦ ζ^k` and characters separate conjugacy
-classes. The Sylow subgroup is a group in its own right, so its conjugacy is internal.
+classes. The Sylow subgroup is a group in its own right, so its conjugacy is internal. The
+predicate is `IsRationalGroup` of the Kourovka 15.25 module; this module's `IsRationalGroup` is an
+abbreviation of it.
 -/
 
 @[expose] public section
@@ -45,16 +48,17 @@ conjugate to $g^k$ for every natural number $k$ coprime to the order of $g$, whe
 infinite order has order $0$, so that only $k = 1$ is coprime to it. For finite groups this is the
 classical equivalent form of the condition that all ordinary characters of $G$ are
 rational-valued. -/
-def IsRationalGroup (G : Type*) [Group G] : Prop :=
-  ∀ g : G, ∀ k : ℕ, Nat.Coprime k (orderOf g) → IsConj g (g ^ k)
+abbrev IsRationalGroup := SylowTwoSymmetricRationalKourovka15Problem25Wanted.IsRationalGroup
 
 /-- **Darafsheh's question on Sylow 2-subgroups of rational groups (Kourovka 16.36).** The
 conjecture that for every finite rational group $G$, every Sylow $2$-subgroup of $G$, viewed as a
 group in its own right, is rational. Here a group is rational if every element $g$ is conjugate
 to $g^k$ for every natural number $k$ coprime to the order of $g$. -/
 def sylowTwoOfRationalIsRational : Prop :=
-  ∀ (G : Type) [Group G] [Finite G], IsRationalGroup G →
-    ∀ P : Sylow 2 G, IsRationalGroup (P : Subgroup G)
+  ∀ (G : Type) [Group G] [Finite G],
+    SylowTwoSymmetricRationalKourovka15Problem25Wanted.IsRationalGroup G →
+      ∀ P : Sylow 2 G,
+        SylowTwoSymmetricRationalKourovka15Problem25Wanted.IsRationalGroup (P : Subgroup G)
 
 /- The normal subgroup is the product of a four-group and the central product of two
 quaternion groups (their central involutions are identified). Encode the axes of each

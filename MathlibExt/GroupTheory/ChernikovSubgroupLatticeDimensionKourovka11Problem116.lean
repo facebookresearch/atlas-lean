@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GroupTheory.GroupClassesShared
+public import MathlibExt.GroupTheory.Quasicyclic
 import Mathlib.Algebra.Module.CharacterModule
 import Mathlib.GroupTheory.Torsion
 import Mathlib.LinearAlgebra.Projection
@@ -48,13 +49,6 @@ Finite dimension means the subgroup order is the intersection of finitely many l
 namespace MathlibExt.GroupTheory.ChernikovSubgroupLatticeDimensionKourovka11Problem116Wanted
 
 @[expose] public section
-
-/-- **Quasicyclic group.** A group $Q$ is quasicyclic if it is abelian and infinite and every
-proper subgroup of $Q$ is finite.
-
-These are exactly the Prüfer groups $C_{p^\infty}$ for primes $p$. -/
-def IsQuasicyclic (Q : Type*) [Group Q] : Prop :=
-  (∀ a b : Q, a * b = b * a) ∧ Infinite Q ∧ ∀ K : Subgroup Q, K ≠ ⊤ → (K : Set Q).Finite
 
 open MathlibExt.GroupTheory.GroupClassesShared (IsChernikov)
 
