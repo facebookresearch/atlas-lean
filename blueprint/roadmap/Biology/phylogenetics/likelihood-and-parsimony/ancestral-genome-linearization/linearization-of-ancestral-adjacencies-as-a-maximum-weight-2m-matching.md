@@ -25,8 +25,12 @@ $W = \sum_{e} w(e)$ plus the maximum weight of an $f$-matching of $G$, and a max
 off a maximum matching.
 
 In contrast, requiring a single circular chromosome (MAX-ROW-Ci1P) or only linear chromosomes
-without multiplicities (MAX-ROW-C1P) is NP-complete already for degree-2 matrices, since these contain
-the traveling salesman and vertex-disjoint path cover problems.
+without multiplicities (MAX-ROW-C1P) is NP-hard already for degree-2 matrices, since these contain
+the traveling salesman and maximum weight vertex-disjoint path cover problems. These are optimization
+problems; their decision versions (given $M$, row weights and a bound $W$, is there a subset of rows of
+total weight at least $W$ whose submatrix has the Ci1P, respectively the C1P?) are NP-complete. The
+source calls the optimization problems themselves "NP-complete"; the page separates the two because
+NP-completeness is defined for decision problems.
 
 ## Proof depends on
 

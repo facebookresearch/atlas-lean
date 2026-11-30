@@ -15,6 +15,7 @@ The function $f(n) = \ln(n+e)$ satisfies the hypothesis, so the sound indices $C
 ## Depends on
 
 - [Soundness of Colless-like indices](soundness-of-colless-like-indices.md)
+- [Colless index and its root decomposition](../tree-balance-indices/colless-index.md)
 
 ## Expansion
 

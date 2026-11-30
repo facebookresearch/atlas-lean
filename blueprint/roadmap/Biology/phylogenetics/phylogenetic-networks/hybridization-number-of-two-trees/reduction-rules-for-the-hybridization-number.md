@@ -9,7 +9,7 @@
 2. *Chain reduction.* Replace a maximal common chain of $n \ge 3$ leaves, identical and identically oriented towards the root in both trees, by two new leaves $a, b$ carrying weight $n-2$; then $h(S,T) = h(S',T')$ if some minimum acyclic agreement forest of $S', T'$ keeps $a$ and $b$ in one component, and $h(S,T) = h(S',T') + (n-2)$ otherwise (then $a, b$ are isolated).
 3. *Cluster reduction.* If $A$ is a minimal cluster with $|A| \ge 2$ common to $S$ and $T$, let $S_1, T_1$ be the subtrees on $A$ and $S_2, T_2$ the trees obtained by replacing them by a single leaf; then $h(S,T) = h(S_1,T_1) + h(S_2,T_2)$, whatever the two topologies on $A$.
 
-Subtree and chain reduction alone produce a kernel whose size is linear in $h(S,T)$, so computing the hybridization number is fixed-parameter tractable in $h$.
+Subtree and chain reduction alone are enough to kernelize the problem (Bordewich and Semple 2007b, as reported by the source), so computing the hybridization number is fixed-parameter tractable in $h$.
 
 ## Depends on
 

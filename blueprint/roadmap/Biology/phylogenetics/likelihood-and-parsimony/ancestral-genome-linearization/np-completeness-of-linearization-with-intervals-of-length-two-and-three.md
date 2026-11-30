@@ -8,9 +8,15 @@ columns can be partitioned so that every row has its 1 entries in a single part 
 a circular order in which every row's 1 entries are consecutive. MAX-ROW-component-Ci1P asks for a
 maximum-weight subset of rows with this property.
 
-**Theorem.** MAX-ROW-component-Ci1P is NP-complete for matrices whose rows have degree 2 or 3, even
-when every row has weight one and every column multiplicity is one. Consequently it remains
-NP-complete with weights and multiplicities.
+Its decision version, the **component-Ci1P by Row Removal** problem, asks: given a binary matrix $M$
+and an integer $k$, can removing at most $k$ rows of $M$ leave a submatrix that is component-Ci1P?
+
+**Theorem.** The component-Ci1P by Row Removal problem is NP-complete for matrices whose rows have
+degree 2 or 3, even when every row has weight one and every column multiplicity is one. Consequently
+the optimization problem MAX-ROW-component-Ci1P is NP-hard for such matrices, and remains NP-hard
+with weights and multiplicities. The source concludes that MAX-ROW-component-Ci1P "is also
+NP-complete"; the page states NP-hardness for the optimization problem and NP-completeness for its
+decision version, since NP-completeness is defined for decision problems.
 
 **Intermediate results.**
 

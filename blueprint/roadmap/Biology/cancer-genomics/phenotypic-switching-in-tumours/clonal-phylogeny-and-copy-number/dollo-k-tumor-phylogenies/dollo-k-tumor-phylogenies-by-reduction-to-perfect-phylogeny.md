@@ -20,7 +20,9 @@ M_e^{*}[i, j^{+}] \ge \sum_{l \le k} M_e^{*}[i, j^{-}_{l}] \ \text{ if } M[i, j]
 $\alpha$ and false-positive rate $\beta$, let binary variables $E(c, m^{\pm})$ encode the completed extended
 matrix and $F(c, m) = E(c, m^{+}) - \sum_{i \le k} E(c, m^{-}_{i})$ the inferred genotype. Maximize
 
-$$\sum_{c} \sum_{m} \log w(c, m), \qquad w(c, m) = \begin{cases} (1 - \alpha) F(c, m) + \beta\,(1 - F(c, m)) & I(c, m) = 1, \\ \alpha F(c, m) + (1 - \beta)(1 - F(c, m)) & I(c, m) = 0, \end{cases}$$
+$$\sum_{(c, m) \in K} \log w(c, m), \qquad w(c, m) = \begin{cases} (1 - \alpha) F(c, m) + \beta\,(1 - F(c, m)) & I(c, m) = 1, \\ \alpha F(c, m) + (1 - \beta)(1 - F(c, m)) & I(c, m) = 0, \end{cases}$$
+
+where $K$ is the set of known entries, the pairs $(c, m)$ for which the observed value $I(c, m)$ exists; $w(c, m)$ is defined only for $(c, m) \in K$. The source's Eq. (3) prints the objective as "$\max\sum_{c \in C}\sum_{m \in M}\log w(c,m)$", over all cells and mutations, but defines $w$ only through the cases $I(c,m) = 1$ and $I(c,m) = 0$ (Eqs. (5)–(6)) and states that "the values of the unknown entries of the input matrix do not factor into the objective function"; the sum above is restricted to known entries accordingly.
 
 subject to no pair of extended columns being in conflict (showing all of $(0,1)$, $(1,0)$, $(1,1)$),
 encoded by binary indicators $B(p, q, a, b)$ with $B(p, q, 0, 1) + B(p, q, 1, 0) + B(p, q, 1, 1) \le 2$.

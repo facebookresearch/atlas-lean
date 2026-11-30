@@ -10,7 +10,7 @@ In the setting of [dual homeostatic control of the firing rate](characteristic-f
 
 $$\left( \frac{\partial \mu}{\partial a} \frac{\partial \nu}{\partial b} - \frac{\partial \mu}{\partial b} \frac{\partial \nu}{\partial a} \right) \left( \frac{f_b''(\mu^*)}{f_b'(\mu^*)} - \frac{f_a''(\mu^*)}{f_a'(\mu^*)} \right) > 0,$$
 
-with all derivatives of $\mu, \nu$ evaluated at $(a^*, b^*)$. By Lemma 1 of the source (an averaging theorem), such a point is then stable in the small-$\epsilon$ limit for the unaveraged stochastic system: there is an increasing function $\alpha$ with $\alpha(0) = 0$ such that, for all small $\epsilon$, trajectories started at $(a^*, b^*)$ remain in the ball of radius $\alpha(\epsilon)$ about it.
+with all derivatives of $\mu, \nu$ evaluated at $(a^*, b^*)$. By Lemma 1 of the source (an averaging theorem), such a point is then stable in the small-$\epsilon$ limit for the unaveraged stochastic system: there exist a continuous increasing function $\alpha$ with $\alpha(0) = 0$ and an $\epsilon^* > 0$ such that, for all $0 < \epsilon < \epsilon^*$, the $(a, b)$ trajectory of the unaveraged system initialized at $(a^*, b^*)$ remains within the ball of radius $\alpha(\epsilon)$ centered at $(a^*, b^*)$ for all time with probability 1.
 
 ## Expansion
 

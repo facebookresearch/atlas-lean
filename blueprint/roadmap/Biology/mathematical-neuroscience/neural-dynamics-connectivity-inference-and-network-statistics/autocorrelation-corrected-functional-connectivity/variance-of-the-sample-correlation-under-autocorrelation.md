@@ -15,7 +15,7 @@ which for stationary series can be rewritten as weighted sums over lags of produ
 1. White but correlated series ($\Sigma_X = \Sigma_Y = I$, $\Sigma_{XY} = \rho I$): $V(\hat\rho) = (1-\rho^2)^2/N$, the classical result.
 2. Autocorrelated but mutually uncorrelated series ($\Sigma_{XY} = 0$): $V(\hat\rho) = N^{-2}\mathrm{tr}(\Sigma_X\Sigma_Y) = N^{-2}\big(N + 2\sum_{k=1}^{N-1}(N-k)\rho_{XX,k}\rho_{YY,k}\big)$, the Bayley–Hammersley variance inflation.
 
-**Effective degrees of freedom.** Writing $V(\hat\rho) = (1 - \rho^2)^2/\hat N$ defines an effective sample size $\hat N$. Under $\rho = 0$, case 2 gives $\hat N = N\big(1 + 2\sum_{k=1}^{N-1}(1 - k/N)\rho_{XX,k}\rho_{YY,k}\big)^{-1}$. As $N \to \infty$ with $\sum_k |\rho_{XX,k}\rho_{YY,k}| < \infty$, $\hat N/N \to \big(\sum_{k=-\infty}^{\infty}\rho_{XX,k}\rho_{YY,k}\big)^{-1}$ (Quenouille), which for two AR(1) series with lag-one coefficients $\phi_X, \phi_Y$ is $\frac{1 - \phi_X\phi_Y}{1 + \phi_X\phi_Y}$ (Bartlett).
+**Effective degrees of freedom.** Writing $V(\hat\rho) = (1 - \rho^2)^2/\hat N$ defines an effective sample size $\hat N$. Under $\rho = 0$, case 2 gives $\hat N = N\big(1 + 2\sum_{k=1}^{N-1}(1 - k/N)\rho_{XX,k}\rho_{YY,k}\big)^{-1}$. As $N \to \infty$ with $\sum_k |\rho_{XX,k}\rho_{YY,k}| < \infty$ and $\sum_{k=-\infty}^{\infty}\rho_{XX,k}\rho_{YY,k} > 0$ (summability alone allows this sum to vanish, for instance for series with disjoint spectral supports, and then the limit is not finite), $\hat N/N \to \big(\sum_{k=-\infty}^{\infty}\rho_{XX,k}\rho_{YY,k}\big)^{-1}$ (Quenouille), which for two AR(1) series with lag-one coefficients $\phi_X, \phi_Y$ is $\frac{1 - \phi_X\phi_Y}{1 + \phi_X\phi_Y}$ (Bartlett).
 
 ## Depends on
 

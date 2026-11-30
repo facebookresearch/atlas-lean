@@ -1,6 +1,14 @@
 # Incomplete canard explosion between type I and type II excitability
 
-**Setting.** A planar slow–fast neuron model with cubic critical manifold, written near its lower fold $F^-$ in the normal form
+**Setting.** A planar slow–fast neuron model $w' = \varepsilon g(w,v,\varepsilon,\lambda)$, $v' = f(w,v,\varepsilon,I)$ satisfying the source's Assumptions 1 to 5, as listed in [the fold normal form page](fold-normal-form-and-the-singular-andronov-hopf-canard-values.md):
+
+1. the critical manifold $S$ is a cubic-shaped graph $w = \varphi_I(v)$ with attracting outer branches $S_a^\pm$, repelling middle branch $S_r$ and regular folds $F^\pm$, the fast fibres through $F^-$ and $F^+$ meet $S$ once more (at return points $p$ and $q$), and $\partial f/\partial w < 0$ on $S$;
+2. the $w$-nullcline is the graph of an increasing function of $v$;
+3. there are one, two or three equilibria, all on $S_r$ or $S_a^-$;
+4. the upper fold $F^+$ is a regular jump point;
+5. the lower fold $F^-$ undergoes a singular Andronov–Hopf bifurcation ($a = 0$, $c > 0$, $\partial a/\partial I \ne 0$), with no other singular point on $S_a^-$.
+
+Near $F^-$ the system is written in the normal form
 
 $$x' = \varepsilon\big(c\,y - \sigma x - a + O(x^2,y^3,xy,\varepsilon y^2)\big), \qquad y' = y^2 - x + \beta y^3 + O(y^4),$$
 

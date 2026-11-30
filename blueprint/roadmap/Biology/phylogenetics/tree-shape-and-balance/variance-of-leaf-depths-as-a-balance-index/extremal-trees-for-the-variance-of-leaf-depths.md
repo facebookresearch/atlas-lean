@@ -1,6 +1,6 @@
 # Extremal trees for the variance of leaf depths
 
-**Definitions.** For a rooted tree $T$ with leaf set $L(T)$, $|L(T)| = n$, let $\delta_T(x)$ be the depth of leaf $x$ (number of edges from the root), $S(T) = \sum_x\delta_T(x)$ the Sackin index and $S^{(2)}(T) = \sum_x\delta_T(x)^2$. The **variance of the leaves' depths** is
+**Definitions.** Rooted trees here have no out-degree-1 nodes (every internal node has at least two children); without this restriction the extremal statements fail, since a root with one leaf child and one unary child above a leaf gives depths $1, 2$ and $V = 1/4$, whereas the two-leaf comb has $V = 0$. For such a rooted tree $T$ with leaf set $L(T)$, $|L(T)| = n$, let $\delta_T(x)$ be the depth of leaf $x$ (number of edges from the root), $S(T) = \sum_x\delta_T(x)$ the Sackin index and $S^{(2)}(T) = \sum_x\delta_T(x)^2$. The **variance of the leaves' depths** is
 
 $$V(T) = \frac1n S^{(2)}(T) - \frac{1}{n^2}S(T)^2.$$
 

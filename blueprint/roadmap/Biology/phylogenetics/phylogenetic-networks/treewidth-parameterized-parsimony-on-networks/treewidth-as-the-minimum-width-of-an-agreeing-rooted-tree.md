@@ -6,7 +6,9 @@ $$YW^\Gamma_v = \{u >_\Gamma v : \exists\, w \le_\Gamma v \text{ with } uw \in E
 
 the strict ancestors of $v$ adjacent to some vertex of the subtree of $v$. Put $yw(\Gamma) = \max_v yw^\Gamma_v$ and $yw(G) = \min_\Gamma yw(\Gamma)$ over agreeing trees.
 
-**Proposition.** $yw(G) = tw(G)$, the treewidth of $G$. Moreover, from a tree decomposition $(T, B)$ of $G$ one can compute in linear time an agreeing tree $\Gamma$ with $yw(\Gamma) = tw(T, B)$, the width of the decomposition.
+**Proposition.** $yw(G) = tw(G)$, the treewidth of $G$. Moreover, from a tree decomposition $(T, B)$ of $G$ one can compute in linear time an agreeing tree $\Gamma$ with $yw(\Gamma) \le tw(T, B)$, the width of the decomposition; equality holds when $(T, B)$ has width $tw(G)$, since then $tw(G) = yw(G) \le yw(\Gamma) \le tw(T, B) = tw(G)$.
+
+The source's Proposition 1 prints the second claim as an equality, "a tree $\Gamma$ agreeing with $G$ with $yw(\Gamma) = tw(T,B)$". Its proof (via a nice tree decomposition of the same width) bounds each $|YW^\Gamma_v|$ by the size of a forget-node bag and so establishes only $yw(\Gamma) \le tw(T, B)$; for a decomposition of width larger than $tw(G)$, the equality can fail, because $\Gamma$ may be better than the decomposition it was built from. The page states the inequality, with equality for decompositions of minimum width.
 
 ## Depends on
 
