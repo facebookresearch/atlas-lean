@@ -12,8 +12,10 @@ import MathlibExt.RingTheory.RamificationInertia.DifferentRamification
 /-!
 # Tests for the different through a generator
 
-The orbit polynomial of a generator has degree `|G|`, and the generator of the different lies in
-it.
+For a finite group acting faithfully on a nontrivial commutative ring `B` and fixing the image of
+`A`, the orbit polynomial of an `A`-algebra generator has degree `|G|`. In Mathlib's setting of
+`differentIdeal`, for a Galois group `G` of `B` over `A`, `∏_{s ≠ 1} (x - s • x)` lies in the
+different.
 -/
 
 open IsLocalRing IsDiscreteValuationRing Polynomial
