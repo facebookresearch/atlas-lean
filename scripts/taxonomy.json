@@ -10661,6 +10661,7 @@
   "MathlibExt/AlgebraicGeometry/EllipticCurve/ManinSequence": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Hasse bound"},
   "MathlibExt/AlgebraicGeometry/EllipticCurve/ManinTwist": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Hasse bound"},
   "MathlibExt/AlgebraicGeometry/EllipticCurve/ManinTwistCharTwo": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Hasse bound"},
+  "MathlibExt/AlgebraicGeometry/EllipticCurve/MinimalDiscriminant": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Reduction of elliptic curves"},
   "MathlibExt/AlgebraicGeometry/EllipticCurve/NeronOggShafarevich": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Néron–Ogg–Shafarevich criterion"},
   "MathlibExt/AlgebraicGeometry/EllipticCurve/NodalTorsion": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Nodal Torsion"},
   "MathlibExt/AlgebraicGeometry/EllipticCurve/PointCount": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Point counts and Frobenius traces"},
