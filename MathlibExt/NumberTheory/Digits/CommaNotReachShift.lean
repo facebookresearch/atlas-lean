@@ -159,8 +159,8 @@ private theorem staysBelow_shift_iff {c k r s : ℕ} (hc : 2 ≤ c) (hk : 3 ≤ 
     · rw [ite_eq_right hstep, ite_eq_right (by omega : ¬ (r + 1) + (s + 1) + 1 < c + 1)]
       omega
 
-/-- With `I_k(c)` the initial values in `[c^k - c², c^k)` whose base-`c` comma sequence never
-reaches `c^k` (`k ≥ 3`), the map `f(overline{(r, s)}_{b-1}) = overline{(r + 1, s)}_b` sends
+/-- For `b ≥ 3`, with `I_k(c)` the initial values in `[c^k - c², c^k)` whose base-`c` comma sequence
+never reaches `c^k` (`k ≥ 3`), the map `f(overline{(r, s)}_{b-1}) = overline{(r + 1, s)}_b` sends
 `I_k(b - 1)` injectively into `I_k(b)`, and every element of `I_k(b)` outside its image is
 `overline{(1, b - 2)}_b` or some `overline{(0, y)}_b` with `0 < y < b - 1`.
 
