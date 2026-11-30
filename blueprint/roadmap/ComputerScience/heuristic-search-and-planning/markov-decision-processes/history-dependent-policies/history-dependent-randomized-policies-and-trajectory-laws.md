@@ -10,11 +10,11 @@ transition kernels. For $0 \le \gamma < 1$ the discounted value $V^\pi(s_0) = \s
 
 ## Depends on
 
-- [Markov decision process](../value-iteration/mdp.md)
+- [Markov decision process](../../value-iteration/mdp.md)
 
 ## Related topics
 
-- [Value of a Markov policy](../optimality-of-stationary-policies/markov-value.md)
+- [Value of a Markov policy](../../optimality-of-stationary-policies/markov-value.md)
 
 ## Sources
 
