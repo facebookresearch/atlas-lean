@@ -13,6 +13,7 @@ public import MathlibExt.NumberTheory.ArithmeticFunction.GcdSumMeanSquare
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
+import MathlibExt.NumberTheory.ArithmeticFunction.MultiplicativeSummable
 
 /-!
 # The Dirichlet series of powers of the mean gcd-sum function
