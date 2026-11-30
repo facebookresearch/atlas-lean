@@ -89,6 +89,12 @@ def symmetry (h : FiniteTorData R M N) : FiniteTorData R N M where
     exact h.length_ne_top j hj
   vanishes j hj := (h.vanishes j hj).of_iso (symmetryIso R M N j).symm
 
+/-- Tor symmetry retains the original finite-data cutoff. -/
+@[simp]
+theorem symmetry_cutoff (h : FiniteTorData R M N) :
+    (symmetry R h).cutoff = h.cutoff :=
+  rfl
+
 /-- The finite Tor Euler characteristic is symmetric over a commutative ring. The
 finite-length and vanishing hypotheses are those already recorded by h, and the data for
 the reversed pair are constructed by canonical native Tor symmetry. -/
