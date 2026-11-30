@@ -44,8 +44,25 @@ def envelopingQuotientTensorEquiv (S : LieSubmodule R L M) (T : LieSubmodule R L
     letI := LieModule.universalEnvelopingModule R L ((M ⊗[R] N) ⧸ quotientRelations S T)
     ((M ⧸ S) ⊗[R] (N ⧸ T)) ≃ₗ[UniversalEnvelopingAlgebra R L]
       (M ⊗[R] N) ⧸ quotientRelations S T := by
-  rw [LieModule.tensorModule_eq R L]
-  exact LieModuleEquiv.toUniversalEnvelopingLinearEquiv (quotientTensorEquiv S T)
+  letI := Bialgebra.tensorModule (LieModule.universalEnvelopingAction R L (M ⧸ S))
+    (LieModule.universalEnvelopingAction R L (N ⧸ T))
+  letI := LieModule.universalEnvelopingModule R L ((M ⊗[R] N) ⧸ quotientRelations S T)
+  let e := quotientTensorEquiv S T
+  exact
+    { toFun := e
+      invFun := e.symm
+      left_inv := e.left_inv
+      right_inv := e.right_inv
+      map_add' := e.map_add
+      map_smul' := by
+        intro a q
+        change e (Bialgebra.tensorRepresentation
+          (LieModule.universalEnvelopingAction R L (M ⧸ S))
+          (LieModule.universalEnvelopingAction R L (N ⧸ T)) a q) =
+            LieModule.universalEnvelopingAction R L
+              ((M ⊗[R] N) ⧸ quotientRelations S T) a (e q)
+        rw [LieModule.tensorAction_eq R L]
+        exact LieModuleHom.universalEnvelopingAction_map e.toLieModuleHom a q }
 
 /-- Enveloping quotient comparison keeps each actual pure coefficient class. -/
 theorem envelopingQuotientTensorEquiv_tmul_mk
@@ -56,7 +73,8 @@ theorem envelopingQuotientTensorEquiv_tmul_mk
     envelopingQuotientTensorEquiv S T
         (LieSubmodule.Quotient.mk' S m ⊗ₜ[R] LieSubmodule.Quotient.mk' T n) =
       LieSubmodule.Quotient.mk' (quotientRelations S T) (m ⊗ₜ[R] n) := by
-  rw [LieModule.tensorModule_eq R L]
+  change quotientTensorEquiv S T
+    (LieSubmodule.Quotient.mk' S m ⊗ₜ[R] LieSubmodule.Quotient.mk' T n) = _
   exact quotientTensorEquiv_tmul_mk S T m n
 
 /-- The tensor quotient projection preserves every actual coproduct enveloping operator. -/

@@ -169,7 +169,11 @@ theorem quotientQuotientEquivQuotient_symm_naturality (f : M →ₗ⁅R,L⁆ N)
   apply LieModuleHom.ext
   intro q
   obtain ⟨m, rfl⟩ := Quotient.surjective_mk' T q
-  simp only [LieModuleHom.comp_apply, mapQ_mk, quotientQuotientEquivQuotient_symm_mk]
+  change (quotientQuotientEquivQuotient S' T' hS'T').symm (Quotient.mk' T' (f m)) =
+    mapQ (T.map (Quotient.mk' S)) (T'.map (Quotient.mk' S')) (mapQ S S' f hS)
+      (mapQ_preserves_quotient_image f S T S' T' hS hT)
+        ((quotientQuotientEquivQuotient S T hST).symm (Quotient.mk' T m))
+  simp only [quotientQuotientEquivQuotient_symm_mk, mapQ_mk]
 
 end CoefficientNaturality
 
@@ -194,6 +198,7 @@ theorem quotKerEquivRange_restrictLieHom (f : L →ₗ⁅R⁆ L') (g : M →ₗ�
   letI := LieModule.compLieHom M f
   letI := LieRingModule.compLieHom N f
   simp only [quotKerEquivRange_toLinearEquiv, restrictLieHom_toLinearMap]
+  rfl
 
 /-- Restriction preserves the native surjective first-isomorphism comparison and its values. -/
 theorem quotKerEquivOfSurjective_restrictLieHom (f : L →ₗ⁅R⁆ L')
@@ -211,6 +216,7 @@ theorem quotKerEquivOfSurjective_restrictLieHom (f : L →ₗ⁅R⁆ L')
   letI := LieModule.compLieHom M f
   letI := LieRingModule.compLieHom N f
   simp only [quotKerEquivOfSurjective_toLinearEquiv, restrictLieHom_toLinearMap]
+  rfl
 
 end LieModuleHom
 
@@ -234,5 +240,6 @@ theorem quotientQuotientEquivQuotient_restrictLieHom (f : L →ₗ⁅R⁆ L')
   letI := LieRingModule.compLieHom M f
   letI := LieModule.compLieHom M f
   simp only [quotientQuotientEquivQuotient_toLinearEquiv, restrictLieHom_toSubmodule]
+  rfl
 
 end LieSubmodule
