@@ -11,9 +11,75 @@ module
 import MathlibExt.NumberTheory.ThreeStepPatternApproximation
 import MathlibExt.NumberTheory.ThreeStepPatternIrrationalityExponent
 import MathlibExt.NumberTheory.ThueSiegelRoth
+import Mathlib.Algebra.ContinuedFractions.Computation.Approximations
+import Mathlib.Algebra.ContinuedFractions.Computation.TerminatesIffRat
 import Mathlib.RingTheory.Algebraic.Basic
 
 open Filter MetaMathlibExt
+
+-- Independently compute [0; 1, 1, 1] = 2/3 and the next denominator 8.
+example :
+    let q := threeStepPatternDen 1 (fun _ => 1)
+    let x := ∑' i : ℕ, (-1 : ℝ) ^ i / ((q i : ℝ) * q (i + 1))
+    let r : ℚ := 2 / 3
+    (GenContFract.of x).convs 3 = (r : ℝ) ∧ r.den = q 3 ∧ (GenContFract.of x).dens 4 = q 4 ∧
+      0 < |x - (r : ℝ)| ∧ |x - (r : ℝ)| ≤ 1 / 24 := by
+  intro q x r
+  let g := GenContFract.of x
+  have hq₂ : q 2 = 2 := by
+    have h := congrArg (fun l : List ℕ => l[2]?) threeStepPatternDen_one_one
+    simpa [q] using h
+  have hq₃ : q 3 = 3 := by
+    have h := congrArg (fun l : List ℕ => l[3]?) threeStepPatternDen_one_one
+    simpa [q] using h
+  have hq₄ : q 4 = 8 := by
+    have h := congrArg (fun l : List ℕ => l[4]?) threeStepPatternDen_one_one
+    simpa [q] using h
+  obtain ⟨-, hhead, hfirst, hblocks⟩ :=
+    threeStepPattern_alternatingSeries_contFract 1 (fun _ => 1) (fun _ => Nat.zero_lt_one)
+  change g.h = 0 at hhead
+  obtain ⟨h₁, h₂, h₃⟩ := hblocks 0
+  change g.partDens.get? 3 = some (((1 : ℕ) : ℝ) * (q 2 : ℝ) ^ (1 : ℕ)) at h₃
+  have step {n : ℕ} {b : ℝ} (h : g.partDens.get? n = some b) :
+      g.s.get? n = some ⟨1, b⟩ := by
+    obtain ⟨gp, hg, hb⟩ := GenContFract.exists_s_b_of_partDen h
+    have ha : gp.a = 1 := GenContFract.of_partNum_eq_one (GenContFract.partNum_eq_s_a hg)
+    simpa [← ha, ← hb] using hg
+  have e₀ : g.s.get? 0 = some ⟨1, 1⟩ := step (by simpa using hfirst)
+  have e₁ : g.s.get? 1 = some ⟨1, 1⟩ := step h₁
+  have e₂ : g.s.get? 2 = some ⟨1, 1⟩ := step h₂
+  have e₃ : g.s.get? 3 = some ⟨1, 2⟩ := step (by simpa [hq₂] using h₃)
+  have c₀ : g.conts 0 = ⟨0, 1⟩ := by rw [GenContFract.zeroth_cont_eq_h_one, hhead]
+  have c₁ : g.conts 1 = ⟨1, 1⟩ := by rw [GenContFract.first_cont_eq e₀, hhead]; norm_num
+  have c₂ : g.conts 2 = ⟨1, 2⟩ := by rw [GenContFract.conts_recurrence e₁ c₀ c₁]; norm_num
+  have c₃ : g.conts 3 = ⟨2, 3⟩ := by rw [GenContFract.conts_recurrence e₂ c₁ c₂]; norm_num
+  have c₄ : g.conts 4 = ⟨5, 8⟩ := by rw [GenContFract.conts_recurrence e₃ c₂ c₃]; norm_num
+  have hconv : g.convs 3 = (r : ℝ) := by
+    rw [GenContFract.conv_eq_conts_a_div_conts_b, c₃]
+    norm_num [r]
+  refine ⟨hconv, ?_, ?_, ?_, ?_⟩
+  · rw [hq₃]
+    apply Int.ofNat.inj
+    change (((2 / 3 : ℚ).den : ℕ) : ℤ) = 3
+    simpa only [Int.cast_ofNat] using
+      Rat.den_div_eq_of_coprime (a := 2) (b := 3) (by decide) (by decide)
+  · rw [GenContFract.den_eq_conts_b, c₄, hq₄]
+    norm_num
+  · apply abs_sub_pos.mpr
+    intro hx
+    obtain ⟨n, hn⟩ := (GenContFract.terminates_iff_rat x).2 ⟨r, hx⟩
+    have hstop : g.TerminatedAt (3 * n + 1) := GenContFract.terminated_stable (by omega) hn
+    have hnone := GenContFract.terminatedAt_iff_partDen_none.mp hstop
+    have hone : g.partDens.get? (3 * n + 1) = some 1 := (hblocks n).1
+    rw [hone] at hnone
+    contradiction
+  · have hnt : ¬ g.TerminatedAt 3 := by
+      rw [GenContFract.terminatedAt_iff_s_none, e₃]
+      simp
+    have h := GenContFract.abs_sub_convs_le hnt
+    rw [hconv, GenContFract.den_eq_conts_b, GenContFract.den_eq_conts_b, c₃, c₄] at h
+    norm_num at h ⊢
+    exact h
 
 private noncomputable def ξ : ℝ :=
   let q := threeStepPatternDen 2 (fun _ => 1)

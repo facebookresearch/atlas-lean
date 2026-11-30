@@ -38,9 +38,9 @@ open GenContFract
 
 /-- **Reduced rational approximations of the three-step pattern.** Let $\beta$ be a natural
 number, let $(\omega_n)_{n \ge 0}$ be positive integers, and let $q_n$ be the corresponding
-three-step denominators. For every $n \ge 1$, the $3n$th convergent of
-$x = \sum_i (-1)^i/(q_i q_{i+1})$ has reduced denominator $q_{3n} \ge 3n$ and approximates $x$
-with nonzero error at most $2^\beta/(\omega_n q_{3n}^{2+\beta})$. -/
+three-step denominators. For every $n \ge 1$, there is a rational with reduced denominator
+$q_{3n} \ge 3n$ that approximates $x = \sum_i (-1)^i/(q_i q_{i+1})$ with nonzero error at most
+$2^\beta/(\omega_n q_{3n}^{2+\beta})$. The proof uses the $3n$th convergent as the witness. -/
 public theorem threeStepPattern_exists_rat_approximation (β : ℕ) (ω : ℕ → ℕ)
     (hω : ∀ n, 0 < ω n) (n : ℕ) (hn : 1 ≤ n) :
     let q := threeStepPatternDen β ω
