@@ -28,6 +28,10 @@ products. This distinction becomes essential for unbounded complexes.
    and derived-limit comparisons. This step supplies the convergence theorem,
    rather than following merely from the existence of a filtration.
 
+The completed branch uses [derived inverse-system comparisons](../../research-api-roadmap/inverse-systems-completion.md)
+and [filtered convergence](../../research-api-roadmap/filtered-convergence.md).
+The ordinary connective SBI comparison keeps its separate finite route.
+
 ### Ordinary cyclic homology and SBI
 
 The connective Connes total gives maps with the homological indexing
@@ -105,6 +109,8 @@ and the completed comparison should retain their respective hypotheses.
 - [Exact homology sequences](../long-exact-homology-sequence.md)
 - [Functorial cyclic comparison](../functorial-comparison-for-cyclic-homology-of-mix/README.md)
 - [Spectral sequences](../../spectral-sequences/README.md)
+- [Derived inverse systems](../../research-api-roadmap/inverse-systems-completion.md), for the completed branch
+- [Filtered convergence](../../research-api-roadmap/filtered-convergence.md), for the completed branch
 
 ## Sources
 

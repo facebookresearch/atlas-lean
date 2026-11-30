@@ -105,6 +105,7 @@ homology sequence, including maps of ideals and of ambient algebras.
 
 ## Depends on
 
+- [Derived balanced tensor and tensor–Hom](../../research-api-roadmap/derived-tensor-hom.md)
 - [The canonical coefficient Hochschild bar](../the-canonical-coefficient-hochschild-bar/README.md)
 - [Coefficient and algebra maps](../coefficient-and-algebra-maps-of-the-actual-hochs/README.md)
 - [Mixed complexes](../mixed-complexes/mixed-complex.md)

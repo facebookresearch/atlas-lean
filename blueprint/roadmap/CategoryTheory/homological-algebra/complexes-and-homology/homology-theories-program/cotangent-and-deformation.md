@@ -98,6 +98,7 @@ of the phrase “cotangent obstruction.”
 
 ## Depends on
 
+- [Derived balanced tensor and tensor–Hom](../../research-api-roadmap/derived-tensor-hom.md)
 - [Algebras and differentials](../../../../RingTheory/algebras-and-differentials/README.md)
 - [Resolution cotangent complexes](../../../../RingTheory/not-yet-classified/resolution-cotangent/README.md)
 - [Tensor product of complexes](../tensor-product-chain-complexes.md)
