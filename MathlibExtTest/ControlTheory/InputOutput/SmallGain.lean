@@ -110,11 +110,44 @@ example : first * coupling = 0 ∧ (coupling * first) (2, 3) = (0, 1) := by
     simp [first, coupling, mul_apply_eq_comp]
   · simp [first, coupling, mul_apply_eq_comp]
 
+private lemma two_sample_norm_bounds : ‖first‖ ≤ 1 ∧ ‖coupling‖ ≤ 1 / 2 := by
+  constructor
+  · simp [first, Prod.norm_def]
+  · norm_num [coupling, Prod.norm_def, norm_smul, Real.norm_eq_abs]
+
 private lemma feedback_small_gain : ‖first‖ * ‖coupling‖ < 1 := by
-  have hg : ‖first‖ ≤ 1 := by simp [first, Prod.norm_def]
-  have hk : ‖coupling‖ ≤ 1 / 2 := by
-    norm_num [coupling, Prod.norm_def, norm_smul, Real.norm_eq_abs]
+  obtain ⟨hg, hk⟩ := two_sample_norm_bounds
   exact (mul_le_mul hg hk (norm_nonneg _) zero_le_one).trans_lt (by norm_num)
+
+-- Compute the two loop equations independently. The nominal loop is the identity;
+-- the perturbed loop adds one quarter of the delay, adding x₀/8 to x₁.
+private lemma nominal_loop_at_probe : (1 + first * coupling) (2, 3) = (2, 3) := by
+  norm_num [first, coupling, mul_apply_eq_comp]
+
+private lemma perturbed_loop_at_probe :
+    (1 + (first + scale (1 / 4)) * coupling) (2, 11 / 4) = (2, 3) := by
+  norm_num [first, coupling, mul_apply_eq_comp]
+
+-- Apply the theorem's left-inverse identity to the independently computed input.
+-- Reversing the nominal product would give (2,2) rather than (2,3).
+example (hG : first ∈ causal) (hK : coupling ∈ causal) :
+    Ring.inverse (1 + first * coupling) (2, 3) = (2, 3) := by
+  have h := (small_gain_inverse truncation prefix_min).2.1 _ _ hG hK feedback_small_gain
+  simpa only [mul_apply_eq_comp, one_apply_eq_self, nominal_loop_at_probe] using
+    DFunLike.congr_fun h.2.2.2.1 ((2, 3) : Signal)
+
+-- Reversing the perturbed product would give (2,7/4) rather than (2,11/4).
+example (hG : first ∈ causal) (hK : coupling ∈ causal) :
+    Ring.inverse (1 + (first + scale (1 / 4)) * coupling) (2, 3) = (2, 11 / 4) := by
+  obtain ⟨hg, hk⟩ := two_sample_norm_bounds
+  have hGΔ : ‖first‖ + ‖scale (1 / 4)‖ ≤ 5 / 4 :=
+    (add_le_add hg (le_refl _)).trans_eq (by norm_num [norm_scale])
+  have hgain : (‖first‖ + ‖scale (1 / 4)‖) * ‖coupling‖ < 1 :=
+    (mul_le_mul hGΔ hk (norm_nonneg _) (by norm_num)).trans_lt (by norm_num)
+  have h := (small_gain_inverse truncation prefix_min).2.2.1 _ _ _ hG hK
+    (causal.algebraMap_mem (1 / 4)) hgain
+  simpa only [mul_apply_eq_comp, one_apply_eq_self, perturbed_loop_at_probe] using
+    DFunLike.congr_fun h.2.2.2.1 ((2, 11 / 4) : Signal)
 
 -- Direct substitution at r=(2,3): the error is (2,2) and the output is (2,0).
 -- Swapping the product in the inverse would give (2,3); reversing the output
