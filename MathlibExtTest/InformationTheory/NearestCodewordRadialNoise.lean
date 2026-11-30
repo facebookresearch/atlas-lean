@@ -201,3 +201,28 @@ example : let T := nearest twoEncoder w01
   change (joint twoEncoder noiseOne (decodeTwo w01, w01)).toReal /
     (∑ m ∈ T, (joint twoEncoder noiseOne (m, w01)).toReal) = 1 / (T.card : ℝ) at h
   simpa only [hT, Finset.card_univ, Fintype.card_fin, Nat.cast_ofNat] using h
+
+-- The public slice formula applies both at weight one and at the zero-mass weight zero.
+example :
+    let sliceMass (w : ℕ) := ∑ y, ∑ m ∈ twoSlice w y, (joint twoEncoder noiseOne (m, y)).toReal
+    let errorMass (w : ℕ) := ∑ y, ∑ m ∈ (twoSlice w y).erase (decodeTwo y),
+      (joint twoEncoder noiseOne (m, y)).toReal
+    errorMass 1 = sliceMass 1 / 2 ∧ errorMass 0 = sliceMass 0 / 2 := by
+  intro sliceMass errorMass
+  have hμ : ∀ m m' : Fin 2, PMF.uniformFintype (Fin 2) m = PMF.uniformFintype (Fin 2) m' := by
+    intro m m'
+    rw [PMF.uniformFintype_apply, PMF.uniformFintype_apply]
+  have hD : ∀ y m, hammingDist (twoEncoder (decodeTwo y)) y ≤ hammingDist (twoEncoder m) y :=
+    by decide
+  have h := (nearest_codeword_success_of_radial_noise twoEncoder (PMF.uniformFintype (Fin 2)) hμ
+    noiseOne noiseOne_radial decodeTwo hD).2.2.1
+  -- Align the decidability instances for the theorem's generic filter and the finite fixture.
+  have hnearest (y : Word) (d : DecidablePred fun m : Fin 2 =>
+      ∀ m', hammingDist (twoEncoder m) y ≤ hammingDist (twoEncoder m') y) :
+      @Finset.filter _ _ d Finset.univ = nearest twoEncoder y := by
+    unfold nearest
+    ext m
+    simp only [Finset.mem_filter]
+  simp only [hnearest] at h
+  change ∀ w, errorMass w = sliceMass w / 2 at h
+  exact ⟨h 1, h 0⟩
