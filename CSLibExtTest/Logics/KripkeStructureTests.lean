@@ -8,8 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import CSLibExt.Foundations.Semantics.LTS.OmegaExecution
 import CSLibExt.Logics.KripkeStructure
 import CSLibExt.Logics.CTLStarSemantics
+import CSLibExt.Logics.LTL.ModelChecking
 
 open Cslib
 open Cslib.KripkeStructure
@@ -33,27 +35,47 @@ example : false ∈ toggle.initial ∧ true ∉ toggle.initial ∧
 
 example : Finite Bool := inferInstance
 
+private theorem toggle_successors (s : Bool) : ∃ t, toggle.lts.Tr s () t :=
+  ⟨!s, rfl⟩
+
+-- The existing seriality API verifies the successors independently of the new equivalence.
 example : CTL.Serial toggle.lts :=
-  toggle.serial_iff.mpr fun s => ⟨!s, rfl⟩
+  CTL.serial_of_unit_step toggle_successors
+
+example : CTL.Serial toggle.lts :=
+  toggle.serial_iff.mpr toggle_successors
 
 private def alternating (s : Bool) : ℕ → Bool
   | 0 => s
   | i + 1 => !(alternating s i)
 
+private theorem alternating_execution (s : Bool) :
+    toggle.lts.OmegaExecution ⟨alternating s⟩ (.const ()) :=
+  fun _ => rfl
+
 private theorem alternating_path (s : Bool) : toggle.lts.OmegaRun (alternating s) :=
+  LTS.omegaRun_of_omegaExecution (alternating_execution s)
+
+example (s : Bool) : toggle.lts.OmegaRun (alternating s) :=
   (toggle.omegaRun_iff _).mpr fun _ => rfl
 
 -- Both starting states give paths, but only the path starting at false is initialized.
 example : LTL.ModelChecking.IsRun toggle.lts toggle.initial ⟨alternating false⟩ :=
-  (toggle.isRun_iff_initial_and_omegaRun _).mpr ⟨rfl, alternating_path false⟩
+  (LTL.ModelChecking.isRun_iff _ _ _).mpr ⟨rfl, fun _ => ⟨(), rfl⟩⟩
 
 example : toggle.lts.OmegaRun (alternating true) ∧
     ¬LTL.ModelChecking.IsRun toggle.lts toggle.initial ⟨alternating true⟩ := by
   refine ⟨alternating_path true, fun h => ?_⟩
-  have hstart : true = false := ((toggle.isRun_iff_initial_and_omegaRun _).mp h).1
+  have hstart : true = false := ((LTL.ModelChecking.isRun_iff _ _ _).mp h).1
   cases hstart
 
 -- A legal first step is not enough: the sequence false, true, true, ... fails at index one.
+example : ¬toggle.lts.OmegaRun (fun i => i != 0) := by
+  intro h
+  obtain ⟨_, hExec⟩ := LTS.omegaExecution_of_omegaRun h
+  have hstep : true = false := hExec 1
+  cases hstep
+
 example : ¬toggle.lts.OmegaRun (fun i => i != 0) := by
   intro h
   have hstep : true = false := (toggle.omegaRun_iff _).mp h 1
@@ -62,8 +84,9 @@ example : ¬toggle.lts.OmegaRun (fun i => i != 0) := by
 -- The first state being initial does not make a non-path into a run.
 example : ¬LTL.ModelChecking.IsRun toggle.lts toggle.initial (.const false) := by
   intro h
-  have hp := ((toggle.isRun_iff_initial_and_omegaRun _).mp h).2
-  have hstep : false = true := (toggle.omegaRun_iff _).mp hp 0
+  obtain ⟨a, ha⟩ := ((LTL.ModelChecking.isRun_iff _ _ _).mp h).2 0
+  cases a
+  have hstep : false = true := ha
   cases hstep
 
 private def deadlock : KripkeStructure Bool Unit where
@@ -72,20 +95,32 @@ private def deadlock : KripkeStructure Bool Unit where
   label _ _ := False
 
 -- The only reachable state has a successor, but the other state is deadlocked.
-example : LTL.ModelChecking.IsRun deadlock.lts deadlock.initial (.const false) ∧
-    ¬CTL.Serial deadlock.lts := by
-  constructor
-  · exact (deadlock.isRun_iff_initial_and_omegaRun _).mpr
-      ⟨rfl, (deadlock.omegaRun_iff _).mpr fun _ => ⟨rfl, rfl⟩⟩
-  · intro h
-    obtain ⟨_, ht⟩ := deadlock.serial_iff.mp h true
-    have hbad : true = false := ht.1
-    cases hbad
+example : LTL.ModelChecking.IsRun deadlock.lts deadlock.initial (.const false) :=
+  (LTL.ModelChecking.isRun_iff _ _ _).mpr ⟨rfl, fun _ => ⟨(), rfl, rfl⟩⟩
+
+-- Seriality would extend the zero-step run at true to an impossible execution.
+example : ¬CTL.Serial deadlock.lts := by
+  intro h
+  obtain ⟨w, hstart, hw⟩ := CTL.exists_omegaRun_extending_of_serial h
+    (LTS.finiteRun_zero (ss := fun _ => true))
+  obtain ⟨_, hExec⟩ := LTS.omegaExecution_of_omegaRun hw
+  have hbad : w 0 = false := (hExec 0).1
+  rw [hstart 0 (Nat.le_refl 0)] at hbad
+  cases hbad
+
+example : ¬CTL.Serial deadlock.lts := by
+  intro h
+  obtain ⟨_, ht⟩ := deadlock.serial_iff.mp h true
+  have hbad : true = false := ht.1
+  cases hbad
 
 private def empty : KripkeStructure Empty Unit where
   lts := ⟨fun s _ _ => nomatch s⟩
   initial := ∅
   label _ _ := False
+
+example : CTL.Serial empty.lts :=
+  CTL.serial_of_unit_step fun s => nomatch s
 
 example : CTL.Serial empty.lts ∧ ¬(∃ w, empty.lts.OmegaRun w) := by
   constructor

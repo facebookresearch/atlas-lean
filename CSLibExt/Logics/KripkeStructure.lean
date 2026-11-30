@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Logics.CTL.Basic
-public import CSLibExt.Logics.LTL.ModelChecking
 public import Std.Tactic.BVDecide.Bitblast.BoolExpr.Basic
 
 /-!
@@ -17,8 +16,10 @@ public import Std.Tactic.BVDecide.Bitblast.BoolExpr.Basic
 
 A Kripke structure bundles a unit-labelled transition system, a set of initial states, and a
 valuation. The transition system and valuation are the inputs to the existing CTL* semantics.
-Finiteness is `Finite State`, not a field of the structure. Totality, infinite paths, and
-initialized paths use `CTL.Serial`, `LTS.OmegaRun`, and `LTL.ModelChecking.IsRun`, respectively.
+Finiteness is `Finite State`, not a field of the structure. Totality and infinite paths use
+`CTL.Serial` and `LTS.OmegaRun`. Initialized paths use `LTL.ModelChecking.isRun_iff` from
+`CSLibExt.Logics.LTL.ModelChecking`: the time-zero state is initial and each adjacent state pair
+is connected by a transition.
 For a Boolean state vector, `KripkeStructure.ofFormulas` builds the structure by evaluating
 propositional formulas on the state bits and on disjoint copies for the two ends of a transition.
 
@@ -77,12 +78,6 @@ theorem omegaRun_iff (w : ℕ → State) :
     exact ha
   · intro h i
     exact ⟨(), h i⟩
-
-/-- **Initialized paths.** An initial infinite run is exactly an infinite path in the transition
-system whose time-zero state belongs to the initial set. -/
-theorem isRun_iff_initial_and_omegaRun (w : ωSequence State) :
-    LTL.ModelChecking.IsRun M.lts M.initial w ↔ w 0 ∈ M.initial ∧ M.lts.OmegaRun w :=
-  LTL.ModelChecking.isRun_iff M.lts M.initial w
 
 open Std.Tactic.BVDecide
 
