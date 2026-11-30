@@ -17,7 +17,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.Subgroup.Simple
-public import MathlibExt.GroupTheory.ChernikovSubgroupLatticeDimensionKourovka11Problem116
+public import MathlibExt.GroupTheory.Quasicyclic
 
 @[expose] public section
 

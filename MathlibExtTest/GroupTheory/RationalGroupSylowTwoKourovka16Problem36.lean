@@ -36,7 +36,7 @@ example : IsRationalGroup (Multiplicative (ZMod 2)) := by
     rw [← pow_mod_orderOf, ho, Nat.odd_iff.mp hk.odd_of_right, pow_one]
     exact IsConj.refl _
 
--- This module's rationality predicate is, by definition, the one of Kourovka 15.25.
+-- This module's rationality predicate abbreviates the one of Kourovka 15.25.
 example (G : Type*) [Group G] :
     IsRationalGroup G ↔
       MathlibExt.GroupTheory.SylowTwoSymmetricRationalKourovka15Problem25Wanted.IsRationalGroup G :=
