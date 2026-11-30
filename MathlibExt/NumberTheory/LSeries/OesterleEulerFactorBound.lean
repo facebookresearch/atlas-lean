@@ -65,13 +65,13 @@ $$\frac{|G_p(1)|}{1 + p^{-1}} \ge 1 - \frac{2\sqrt p}{p + 1};$$
 if moreover `a` is a rational integer, then
 $$\frac{|G_p(1)|}{1 + p^{-1}} \ge 1 - \frac{\lfloor 2\sqrt p \rfloor}{p + 1}.$$
 
-In Oesterlé's construction `G_p` is the Euler factor, at a prime `p` dividing `d` and prime to `N`,
-of `G(s) = L(f ⊗ χ, s) / L(f ⊗ λ, s)` for a normalized weight-two newform `f` of level `N` with
-`a = a_p(f)`, and `|a_p(f)| ≤ 2√p` is the Ramanujan–Petersson bound.
+This theorem assumes the coefficient bound; it does not identify the Euler factor of the twisted
+L-series quotient. For that application see Oesterlé, §4.1.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §4.1: `G_p(1) = 1 + a_p(f) + p` and
-`|G_p(1)| ≥ 1 + p - ⌊2√p⌋`, in his normalization of `G_p(1)`. -/
+exposé 631, Astérisque 121–122 (1985), 309–323, §4.1. In this module's convention
+`p G_p(1) = p + 1 + a`, and the normalized bound divides the norm of that numerator by `p + 1`;
+Oesterlé's `|G_p(1)| ≥ 1 + p - ⌊2√p⌋` is the same bound for the numerator. -/
 theorem oesterle_eulerFactor_norm_div_ge (p : ℕ) (hp : p.Prime) :
     (∀ a : ℂ, ‖a‖ ≤ 2 * Real.sqrt p →
       1 - 2 * Real.sqrt p / (p + 1) ≤
