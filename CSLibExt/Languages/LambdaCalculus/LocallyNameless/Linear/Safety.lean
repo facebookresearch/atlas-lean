@@ -29,8 +29,11 @@ and preservation in every context. The structural schema `TypeSafety.StructuralT
 used: linear typing has no weakening, and its substitution lemma uses the substituted term's
 context exactly once.
 
-The affine judgment adds one weakening rule to the linear rules: unused hypotheses may be dropped,
-so each variable is used at most once (section 2.1 and section 4 of the notes).
+The affine judgment adds one weakening rule to the linear rules: unused hypotheses may be dropped
+(section 2.1 and section 4 of the notes). Multiplicative premises still split the context, while
+the two components of an additive pair share it, so a lazy additive pair such as `⟨x, x⟩` can
+contain two syntactic occurrences of one variable; the judgment does not bound the number of
+occurrences of a variable in a term.
 
 ## Main definitions
 
@@ -91,15 +94,16 @@ inductive Value : Term Var → Prop
   | lunit : Value .lunit
 
 /-- **Call-by-value reduction of the linear λ-calculus**, one step, left to right. A β-redex
-`(λx. t) v` steps to `t[v/x]` when `v` is a value; a tensor elimination of a pair of values
-substitutes both components; a unit elimination of the unit continues with its body; a projection
-of an additive pair selects a component without evaluating it; a sum elimination of an injected
-value substitutes it into the matching branch. Otherwise the leftmost subterm that is not a value
-steps: the function of an application and then its argument, the components of a tensor pair,
-and the discriminants of the eliminations. Nothing steps under a binder or inside an additive
-pair. -/
+`(λx. t) v` steps to `t[v/x]` when the abstraction `λx. t` is locally closed and `v` is a value; a
+tensor elimination of a pair of values substitutes both components; a unit elimination of the
+unit continues with its body; a projection of an additive pair selects a component without
+evaluating it; a sum elimination of an injected value substitutes it into the matching branch.
+Otherwise an existing step of the selected operand lifts to the whole term, the operand being the
+leftmost one that is not a value among: the function of an application and then its argument, the
+components of a tensor pair, the payload of an injection, and the discriminants of the
+eliminations. Nothing steps under a binder or inside an additive pair. -/
 inductive Step : Term Var → Term Var → Prop
-  /-- β: an abstraction applied to a value. -/
+  /-- β: a locally closed abstraction applied to a value. -/
   | beta {t v : Term Var} : (Term.abs t).LC → Value v → Step (.app (.abs t) v) (t ^ v)
   /-- Reduce the function of an application. -/
   | appL {t t' s : Term Var} : Step t t' → Step (.app t s) (.app t' s)
@@ -425,7 +429,10 @@ theorem Typing.not_stuck_of_reflTransGen [HasFresh Var] {t t' : Term Var} {A : T
 /-! ### The affine variant -/
 
 /-- **Affine typing**: the rules of the linear judgment `Typing`, plus weakening, which drops
-unused hypotheses. Each hypothesis is used at most once. -/
+unused hypotheses. Multiplicative premises split the context and the components of an additive
+pair share it, so a term may contain several syntactic occurrences of one variable, as in the
+lazy pair `⟨x, x⟩`. The binder rules quantify over all names outside a finite set; when names are
+exhausted (for example with a single name) that premise can be vacuous. -/
 inductive AffineTyping : Context Var (Ty Base) → Term Var → Ty Base → Prop
   /-- Variable: the variable is the only hypothesis. -/
   | var {x : Var} {A : Ty Base} : AffineTyping [⟨x, A⟩] (fvar x) A
