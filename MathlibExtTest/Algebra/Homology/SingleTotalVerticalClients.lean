@@ -172,28 +172,28 @@ private lemma augmentationUp_coordinate (p : ℕ) :
 example :
     ((HomologicalComplex.singleObjXSelf (ComplexShape.down ℕ) 0 (column.X 0)).inv ≫
       T.ιTotal (ComplexShape.down ℕ) 0 0 0 rfl ≫
-        (totalAugmentationDownNat inputDown).f 0) (1 : ℤ) = 3 := by
+        (totalAugmentationDownNat inputDown).f 0) (1 : ℤ) = (3 : ℤ) := by
   exact (congrArg (fun f => f (1 : ℤ)) (augmentationDown_coordinate 0)).trans
     (by rfl)
 
 example :
     ((HomologicalComplex.singleObjXSelf (ComplexShape.down ℕ) 0 (column.X 1)).inv ≫
       T.ιTotal (ComplexShape.down ℕ) 1 0 1 rfl ≫
-        (totalAugmentationDownNat inputDown).f 1) (1 : ℤ) = 3 := by
+        (totalAugmentationDownNat inputDown).f 1) (1 : ℤ) = (3 : ℤ) := by
   exact (congrArg (fun f => f (1 : ℤ)) (augmentationDown_coordinate 1)).trans
     (by rfl)
 
 example :
     ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 (cochainColumn.X 0)).inv ≫
       S.ιTotal (ComplexShape.up ℕ) 0 0 0 rfl ≫
-        (totalAugmentationUpNat inputUp).f 0) (1 : ℤ) = 3 := by
+        (totalAugmentationUpNat inputUp).f 0) (1 : ℤ) = (3 : ℤ) := by
   exact (congrArg (fun f => f (1 : ℤ)) (augmentationUp_coordinate 0)).trans
     (by rfl)
 
 example :
     ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 (cochainColumn.X 1)).inv ≫
       S.ιTotal (ComplexShape.up ℕ) 1 0 1 rfl ≫
-        (totalAugmentationUpNat inputUp).f 1) (1 : ℤ) = 3 := by
+        (totalAugmentationUpNat inputUp).f 1) (1 : ℤ) = (3 : ℤ) := by
   exact (congrArg (fun f => f (1 : ℤ)) (augmentationUp_coordinate 1)).trans
     (by rfl)
 
