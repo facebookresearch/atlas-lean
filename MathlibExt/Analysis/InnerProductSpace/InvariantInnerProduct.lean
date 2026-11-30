@@ -60,6 +60,7 @@ the closure can equivalently be tested in the monoid itself (here: in `V â†’L[â„
 
 * J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Springer GTM 176 (2018),
   Lemma 3.13.
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
