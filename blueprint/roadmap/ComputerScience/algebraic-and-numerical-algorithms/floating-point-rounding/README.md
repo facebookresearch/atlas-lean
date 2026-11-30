@@ -1,5 +1,7 @@
 # Floating-point rounding
 
+Rounding real numbers to floating-point values and the error it introduces, together with the exact rational value of each finite value of the core binary64 model, signed zeros included.
+
 ## Rounding to an integer
 
 - [Nearest-integer rounding with ties to even](rne.md)
@@ -52,6 +54,7 @@
 - [Semantics preservation of floating-point compilation](semantics-preservation-of-floating-point-compilation.md)
 - [IEEE operations agree with rounding in the normal range](ieee-operations-agree-with-rounding-in-the-normal-range.md)
 - [Core floating-point operations in the normal range](core-float-model-in-the-normal-range/README.md)
+- [Rational values of the core binary64 model](rational-values-of-the-core-binary64-model/README.md)
 
 ## Veltkamp splitting in binary floating-point arithmetic
 
