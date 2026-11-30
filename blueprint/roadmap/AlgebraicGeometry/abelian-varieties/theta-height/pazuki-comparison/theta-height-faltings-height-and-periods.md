@@ -1,7 +1,7 @@
 # Pazuki's comparison of the theta height, the Faltings height and the periods
 
 Let $g \ge 1$ be an integer and $r \ge 2$ an even integer. Let $K$ be a number field, $A$ an
-[abelian variety](../../abelian-schemes/abelian-scheme.md) of dimension $g$ over $K$, and $L$ an ample line bundle on
+[abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension $g$ over $K$, and $L$ an ample line bundle on
 $A$ that is [symmetric](../../../not-yet-classified/canonical-polarization-data/is-symmetric.md) and
 defines a principal [polarization](../../polarization.md). Let $h_\Theta(A, L)$ be the
 [theta height](../theta-height.md) of level $r$ of the base change of $(A, L)$ to
@@ -59,7 +59,7 @@ c(g)$.
 - [Is Symmetric](../../../not-yet-classified/canonical-polarization-data/is-symmetric.md), for
   symmetric line bundles
 - [Polarization](../../polarization.md), for principal polarizations
-- [Abelian scheme](../../abelian-schemes/abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
 - [M](../../../../Analysis/inequalities/constants-of-pazuki-s-theta-height-comparison/m.md), for $m(r, g)$
 - [M](../../../../Analysis/inequalities/constants-of-pazuki-s-theta-height-comparison/m-2.md), for $M(r, g)$
 

@@ -1,6 +1,6 @@
 # Isometric extension of the theta structure to a Moret-Bailly model
 
-Let $A$ be an [abelian variety](../../abelian-scheme.md) of dimension $g$ over
+Let $A$ be an [abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension $g$ over
 $\overline{\mathbb{Q}}$, $L$ a [symmetric](../../../not-yet-classified/canonical-polarization-data/is-symmetric.md)
 ample line bundle on $A$ defining a principal [polarization](../../polarization.md), and $r > 0$
 an even integer. Let $K$ be a number field, $(\pi \colon \mathcal{A} \to \operatorname{Spec}

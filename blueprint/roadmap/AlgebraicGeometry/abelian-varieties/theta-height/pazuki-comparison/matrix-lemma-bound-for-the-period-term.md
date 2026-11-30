@@ -1,7 +1,7 @@
 # Matrix lemma bound for the period term
 
 Let $g \ge 1$ be an integer and $r \ge 2$ an even integer. Let $K$ be a number field, $A$ an
-[abelian variety](../../abelian-schemes/abelian-scheme.md) of dimension $g$ over $K$, and $L$ an ample line bundle on
+[abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension $g$ over $K$, and $L$ an ample line bundle on
 $A$ that is [symmetric](../../../not-yet-classified/canonical-polarization-data/is-symmetric.md) and
 defines a principal [polarization](../../polarization.md). For every embedding
 $\sigma \colon K \to \mathbb{C}$ let $\tau_\sigma$ be a [period matrix](../period-matrices.md) of
@@ -44,7 +44,7 @@ height, and does not by itself bound the period term by the theta height.
 - [Is Symmetric](../../../not-yet-classified/canonical-polarization-data/is-symmetric.md), for
   symmetric line bundles
 - [Polarization](../../polarization.md), for principal polarizations
-- [Abelian scheme](../../abelian-schemes/abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
 - [C](../../../../Analysis/inequalities/constants-of-pazuki-s-theta-height-comparison/c.md), for $C(g)$
 
 ## Sources
