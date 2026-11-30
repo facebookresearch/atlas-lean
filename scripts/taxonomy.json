@@ -17628,6 +17628,7 @@
   "WantedExt/Biology/Epidemiology/NonlinearIncidenceGlobalStabilityWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Global stability with nonlinear incidence"},
   "WantedExt/Biology/Epidemiology/PowerLawContactProcessWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Contact process on power-law random graphs"},
   "WantedExt/Biology/Epidemiology/SISLogisticExtinctionTimeWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Extinction times in the stochastic SIS logistic epidemic"},
+  "WantedExt/Biology/CriticalBirthDeathSampleWanted": {"to": "Biology/coalescent-theory", "title": "Kingman's coalescent and Watterson's estimator"},
   "WantedExt/Biology/StatisticalGenetics/BernsteinABOWanted": {"to": "Biology/statistical-genetics", "title": "Bernstein's triple-allele law for the ABO blood groups"},
   "WantedExt/Biology/StatisticalGenetics/HendersonInverseWanted": {"to": "Biology/quantitative-genetics", "title": "Henderson's rules for the inverse numerator relationship matrix"},
   "WantedExt/Biology/Ecology/BoundaryESSStabilityWanted": {"to": "Biology/population-dynamics", "title": "Stability of boundary evolutionarily stable strategies"},
