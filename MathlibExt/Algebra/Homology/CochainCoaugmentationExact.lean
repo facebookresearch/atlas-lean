@@ -19,8 +19,7 @@ public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 In an abelian category, a coaugmentation `X[0] → I` that is a
 quasi-isomorphism in degree zero gives an exact row `X → I⁰ → I¹`
 and a monic first map. A full coaugmentation quasi-isomorphism also
-gives exactness of all positive rows. Compatibility with a map of
-cochain complexes is determined by the degree-zero coaugmentation equation.
+gives exactness of all positive rows.
 -/
 @[expose] public section
 noncomputable section
@@ -57,16 +56,5 @@ theorem coaugmentation_exact_succ {X : C} {I : CochainComplex C ℕ}
       (exactAt_succ_single_obj X n)
   exact (HomologicalComplex.exactAt_iff' I n (n + 1) (n + 2)
     (by simp) (by simp)).mp hI
-
-/-- In an abelian category `C`, let `ι : X[0] → I`, `κ : X[0] → J`
-be coaugmentations of nonnegative cochain complexes and `a : I → J`
-a cochain map. If `ι⁰ ≫ a⁰ = κ⁰`, then `ι ≫ a = κ` as full
-cochain maps. -/
-theorem coaugmentation_comp_eq_of_f_zero {X : C} {I J : CochainComplex C ℕ}
-    (ι : (single₀ C).obj X ⟶ I) (κ : (single₀ C).obj X ⟶ J) (a : I ⟶ J)
-    (h : ι.f 0 ≫ a.f 0 = κ.f 0) : ι ≫ a = κ := by
-  apply (fromSingle₀Equiv J X).injective
-  apply Subtype.ext
-  exact h
 
 end CochainComplex
