@@ -20,3 +20,5 @@
 - [Ligero Proximity Tests and Polynomial Commitments](ligero-polynomial-commitments/README.md)
 - [Computational Zero Knowledge for NP](zero-knowledge-for-np/README.md)
 - [VOLE, IT-MACs and QuickSilver Zero Knowledge](vole-zero-knowledge/README.md)
+- [Polynomial commitment interface and correctness](polynomial-commitment-interface/README.md)
+- [Batch observations and class-relative hiding](batch-observations-and-hiding/README.md)
