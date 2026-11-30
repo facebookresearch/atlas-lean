@@ -38,8 +38,9 @@ is the one matching `Q_p^n`, verified entrywise there). `R_{p,m}`
 for `ℋ ∈ H(p)` is `rMatrix`. Proposition 7 and the matrix
 results are stated for `p ≥ 2`, the range of the paper's
 main-results section (Proposition 7(i) fails at `p = 1`).
-Theorem 13's summation index `j` in `ℒ_{p,k}(m-j)` is the
-printed typo for `i`.
+Theorem 13 (`leonardoPK_honsberger`) is proved in
+`MathlibExt.NumberTheory.LeonardoPLeonardoPKHonsberger`; its
+summation index `j` in `ℒ_{p,k}(m-j)` is the printed typo for `i`.
 -/
 module
 
@@ -50,6 +51,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 public import MathlibExt.NumberTheory.LeonardoPCompanionQPowApply
+public import MathlibExt.NumberTheory.LeonardoPLeonardoPKHonsberger
 
 set_option autoImplicit false
 
@@ -189,31 +191,5 @@ theorem_wanted h_add_eq (p : ℕ) (hp : 2 ≤ p) (H : ℤ → ℤ)
           seqBZ p ((n : ℤ) - p + i + 1) -
         ∑ i ∈ Finset.range (p + 1), H ((m : ℤ) - p - i) *
           seqAZ p ((n : ℤ) - p + i)
-
-/-- **Honsberger-type identity for generalized Leonardo $p$-numbers.** Let $p$, $k$, $m$ and $n$
-be natural numbers with $p, k, m, n \ge 1$. Write $\mathcal{L}$ for the generalized Leonardo
-$p$-numbers $\mathcal{L}_{p,k}$, extended to negative integers by $\mathcal{L}(t) = -k$ for
-$t < 0$. Then
-$$
-\mathcal{L}(m)\mathcal{L}(n+1) + \sum_{i=1}^{p} \mathcal{L}(m-i)\mathcal{L}(n-p+i) =
-(k+1)\mathcal{L}(m+n+1) - k\bigl(\mathcal{L}(m+p) + \mathcal{L}(n+p+1)\bigr) + pk^2 + k.
-$$
-
-The arguments that occur are at least $-p$, and on $[-p, -1]$ the value $-k$ is the one forced by
-the recurrence $\mathcal{L}(t) = \mathcal{L}(t-1) + \mathcal{L}(t-p-1) + k$ read backwards. The
-paper prints the summation index as $j$ in $\mathcal{L}(m-j)$; it is corrected to $i$ here.
-
-Source: "On Generalized Leonardo `p`-Numbers", Journal
-of Integer Sequences 27 (2024), Article 24.4.6,
-Theorem 13. -/
-theorem_wanted leonardoPK_honsberger (p k m n : ℕ)
-    (hp : 1 ≤ p) (hk : 1 ≤ k) (hm : 1 ≤ m) (hn : 1 ≤ n) :
-    leonardoPK p k m * leonardoPK p k (n + 1) +
-        ∑ i ∈ Finset.Icc 1 p, leonardoPKZ p k ((m : ℤ) - i) *
-          leonardoPKZ p k ((n : ℤ) - p + i) =
-      ((k : ℤ) + 1) * leonardoPK p k (m + n + 1) -
-        (k : ℤ) * (leonardoPK p k (m + p) +
-          leonardoPK p k (n + p + 1)) +
-        (p : ℤ) * k ^ 2 + (k : ℤ)
 
 end MathlibExt.NumberTheory.LeonardoPWanted
