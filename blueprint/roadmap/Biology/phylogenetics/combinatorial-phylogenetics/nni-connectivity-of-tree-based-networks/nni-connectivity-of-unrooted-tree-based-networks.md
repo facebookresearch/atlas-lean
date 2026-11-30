@@ -6,11 +6,11 @@
 
 *(1)* For every $n$ and $k$, $\mathrm{TBN}(n,k)$ is connected under NNI moves that never leave $\mathrm{TBN}(n,k)$.
 
-*(2)* Its NNI diameter is at most
+*(2)* For $k\ge1$ and $n\ge2$, its NNI diameter is at most
 
 $$f(n,k)=\binom{k-1}{2}+\binom{n-2}{2}+4nk+4k^2+4n-4k-17,$$
 
-so it is $O((n+k)^2)$, and $O(n^2)$ for fixed tier.
+so it is $O((n+k)^2)$, and $O(n^2)$ for fixed tier $k\ge1$. The source's Corollary 4.2 prints this bound with no restriction on $k$ ("The diameter of the space of tree-based networks with $n$ leaves and tier $k$ under NNI is at most $f(n,k)$"). The page restricts it to $k\ge1$ because the proof goes through shoat networks, which, as the proof of Theorem 4.1 says, "are only defined for $k\ge1$"; at $k=0$ the bound is false, since $f(3,0)<0$ while $\mathrm{TBN}(3,0)$ is nonempty.
 
 *(3)* Triangle moves map tree-based networks to tree-based networks of the adjacent tier, so the space of all tree-based networks on $X$ is connected under NNI and triangle moves, and the distance between networks of fixed tiers $k_1\le k_2$ is $O(n^2)$.
 

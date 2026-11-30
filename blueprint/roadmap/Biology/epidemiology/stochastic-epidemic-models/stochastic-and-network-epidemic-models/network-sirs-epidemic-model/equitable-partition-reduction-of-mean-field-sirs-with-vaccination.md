@@ -1,6 +1,6 @@
 # Equitable-partition reduction of the mean-field network SIRS model with vaccination
 
-**Model.** On an undirected graph $G=(V,E)$ with adjacency matrix $A$, the first-order (independence) closure of the Markovian network SIRS epidemic with infection rate $\beta$ per edge, recovery rate $\delta$, immunity-loss rate $\gamma$ and vaccination rate $\sigma\ge 0$ gives the node-level mean-field equations
+**Model.** On an undirected connected graph $G=(V,E)$ with adjacency matrix $A$, the first-order (independence) closure of the Markovian network SIRS epidemic with infection rate $\beta$ per edge, recovery rate $\delta$, immunity-loss rate $\gamma$ and vaccination rate $\sigma\ge 0$ gives the node-level mean-field equations
 
 $$\dot S_i=-\beta S_i\sum_ja_{ij}I_j+\gamma R_i-\sigma S_i,\qquad \dot I_i=\beta S_i\sum_ja_{ij}I_j-\delta I_i,\qquad \dot R_i=\delta I_i-\gamma R_i+\sigma S_i ,$$
 

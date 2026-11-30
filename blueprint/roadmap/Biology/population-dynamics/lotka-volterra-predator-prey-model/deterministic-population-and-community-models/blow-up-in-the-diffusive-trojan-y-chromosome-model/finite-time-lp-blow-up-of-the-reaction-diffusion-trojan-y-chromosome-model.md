@@ -1,10 +1,10 @@
 # Finite-time $L^p$ blow-up of the reaction-diffusion Trojan Y-chromosome model
 
-**Model.** Let $\Omega \subset \mathbb{R}^n$ be a bounded domain with outward normal $n$. Let $f$, $m$, $s$ be the densities of wild-type XX females, wild-type XY males and released YY supermales. With birth rate $\beta \ge 0$, death rate $\delta \ge 0$, carrying capacity $K > 0$, supermale release rate $\mu \ge 0$ and logistic factor $L = 1 - (f + m + s)/K$,
+**Model.** Let $\Omega \subset \mathbb{R}^n$ be a bounded domain with outward normal $n$. Let $f$, $m$, $s$ be the densities of wild-type XX females, wild-type XY males and released YY supermales. With birth rate $\beta > 0$, death rate $\delta > 0$ (the source takes "the positive constants $\beta$ and $\delta$"), carrying capacity $K > 0$, supermale release rate $\mu \ge 0$ and logistic factor $L = 1 - (f + m + s)/K$,
 
 $$\partial_t f = \Delta f + \tfrac12 \beta L f m - \delta f, \qquad \partial_t m = \Delta m + \tfrac12 \beta L f m + \beta L f s - \delta m, \qquad \partial_t s = \Delta s + \mu - \delta s,$$
 
-on $\Omega \times (0,\infty)$ with homogeneous Neumann conditions $\nabla f \cdot n = \nabla m \cdot n = \nabla s \cdot n = 0$ on $\partial\Omega$ and positive initial data $(f(\cdot,0), m(\cdot,0), s(\cdot,0))$.
+on $\Omega \times (0,\infty)$ with homogeneous Neumann conditions $\nabla f \cdot n = \nabla m \cdot n = \nabla s \cdot n = 0$ on $\partial\Omega$ and positive initial data $(f(\cdot,0), m(\cdot,0), s(\cdot,0))$ in $L^\infty(\Omega)$.
 
 **Theorem 3.1 (blow-up without releases).** If $\mu = 0$, there exist positive initial data for which the solution blows up in finite time:
 

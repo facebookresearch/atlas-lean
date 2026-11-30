@@ -12,7 +12,7 @@ and then the usage matrix is unique: $u_{p,(c,i)}$ equals the left-hand side.
 
 **Theorem (ancestry-graph characterization).** Build the multi-state ancestry graph $G_{\mathcal F}$ with a vertex per pair and an edge $(c,i)\to(d,j)$ labelled $(D,D')$ for every valid descendant-set pair, i.e. $f^+_p(D)\ge f^+_p(D')$ in all samples (with $D'\subsetneq D$ when $c=d$). Then $T$ generates $\mathcal F$ iff $T$ is a *threaded* spanning tree of $G_{\mathcal F}$ (adjacent edges agree on the shared descendant set, and descendant sets of the same character are nested exactly along ancestry) satisfying the sum condition.
 
-**Theorem (complexity).** Deciding whether a generating tree exists is NP-complete, even for $k=2$ states and $m=2$ samples; hence it is not fixed-parameter tractable in the number of samples. When the state trees of every character are given (cladistic case), solutions are the threaded spanning trees of a smaller cladistic ancestry graph, which can be enumerated.
+**Theorem (complexity).** Deciding whether a generating tree exists is NP-complete, even for $k=2$ states and $m=2$ samples; hence, unless P = NP, it is not fixed-parameter tractable in the number of samples. When the state trees of every character are given (cladistic case), solutions are the threaded spanning trees of a smaller cladistic ancestry graph, which can be enumerated.
 
 ## Expansion
 

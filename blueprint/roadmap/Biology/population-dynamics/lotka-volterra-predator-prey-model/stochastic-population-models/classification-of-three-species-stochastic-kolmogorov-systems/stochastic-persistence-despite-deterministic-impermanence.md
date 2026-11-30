@@ -20,7 +20,9 @@ $$
 
 the ODE is permanent. If either inequality is reversed, it is not permanent.
 
-**Proposition (stochastic).** Let $\beta>0$. If $\frac{r}{\beta}\bigl(1+c(1-\beta)\bigr)>d$ and $\varepsilon>0$ is sufficiently small, the stochastic system is strongly stochastically persistent: it has a unique invariant probability measure on $(0,\infty)^3$ that attracts all positive initial conditions.
+**Proposition (stochastic).** Let $\beta>1$. If $\frac{r}{\beta}\bigl(1+c(1-\beta)\bigr)>d$ and $\varepsilon>0$ is sufficiently small, the stochastic system is strongly stochastically persistent: it has a unique invariant probability measure on $(0,\infty)^3$ that attracts all positive initial conditions.
+
+The source's Proposition 8.5 prints "Assume $\beta>0$". The page assumes $\beta>1$ because the proof needs it: it uses that the external Lyapunov exponent of the other prey at a single-prey ergodic measure, $r-\beta x_i-\varepsilon^2/2=(1-\beta)(r-\varepsilon^2/2)$, is negative, which fails for $\beta<1$. For $\beta<1$ the claim itself can fail: with $\beta=\tfrac12$, $c=0.1$, $r=1$ and $d=1.5$, which satisfy the printed inequality, there is an ergodic measure supporting both prey at which the predator's invasion rate is at most $-1/6<0$, so by Theorem 3.2 the system is not strongly stochastically persistent.
 
 **Consequence.** If $\beta>1$, $\frac{r}{\beta}>d>\frac{r}{1+\beta}$ and $c,\varepsilon>0$ are small enough, the deterministic three-species system is impermanent, yet its stochastic counterpart is strongly stochastically persistent.
 

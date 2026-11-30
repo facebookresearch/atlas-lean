@@ -18,9 +18,11 @@ $$\Theta=\frac{d_br-\alpha d_h^2e^{d_b\tau}(e^{d_b\tau}-1)}{2d_hd_be^{d_b\tau}\s
 
 If $\Theta>1$ there are exactly two interior equilibria $H_1^\ast<H_2^\ast$, the roots of $d_b(K+H^2)d_h+\alpha d_h^2(e^{d_b\tau}-1)H=e^{-d_b\tau}rd_bH$; if $\Theta=1$ they merge. $H_1^\ast$ increases and $H_2^\ast$ decreases in $\alpha$, $K$, $d_b$ and $d_h$, and the reverse holds in $r$.
 
-*(4)* For $\alpha=0$ and $r>2d_he^{d_b\tau}\sqrt K$, $E_1$ is unstable and $E_2$ is locally asymptotically stable for every maturation delay $\tau$; at the critical value $d_h=re^{-d_b\tau}/(2\sqrt K)$ the unique interior equilibrium $\big(r(1-e^{-d_b\tau})/(2d_b),\sqrt K\big)$ is locally asymptotically stable for every $\tau>0$.
+*(4)* For $\alpha=0$ and $r>2d_he^{d_b\tau}\sqrt K$, $E_1$ is unstable and $E_2$ is locally asymptotically stable for every maturation delay $\tau$; at the critical value $d_h=re^{-d_b\tau}/(2\sqrt K)$ the two interior equilibria merge into the unique interior equilibrium $\big(r(1-e^{-d_b\tau})/(2d_b),\sqrt K\big)$, which is not asymptotically stable.
 
-So with $\alpha=0$ the colony is bistable between collapse and the large equilibrium $E_2$ when $r\ge 2d_he^{d_b\tau}\sqrt K$, and collapses from every initial state when $r<2d_he^{d_b\tau}\sqrt K$; the delay affects only the location of the equilibria, not their stability.
+The source's Theorem 3.4 prints that at this critical value the unique interior equilibrium is "always locally asymptotically stable for any delay $\tau>0$". The page differs because the source's own proof does not give that: the flow it derives on the centre manifold (its (23)) has the form $x'=-kx^2$ with $k>0$, which is only semi-stable, so the merged equilibrium is a saddle-node; for example, constant histories with $H$ just below $\sqrt K$ give $H\to0$.
+
+So with $\alpha=0$ the colony is bistable between collapse and the large equilibrium $E_2$ when $r>2d_he^{d_b\tau}\sqrt K$, and collapses from every initial state when $r<2d_he^{d_b\tau}\sqrt K$; the delay affects only the location of the equilibria, not their stability.
 
 ## Expansion
 

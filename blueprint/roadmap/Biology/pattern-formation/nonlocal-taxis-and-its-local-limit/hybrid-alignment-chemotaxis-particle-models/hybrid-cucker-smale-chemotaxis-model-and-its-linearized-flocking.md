@@ -6,7 +6,7 @@ $$\dot{\mathbf V}_i=\frac\beta N\sum_{j=1}^N\frac{\mathbf V_j-\mathbf V_i}{\bigl
 
 $$\partial_tf=D\Delta f+g_{\mathbf X}-\eta f,\qquad f(\mathbf x,0)=0,$$
 
-with source $g_{\mathbf X}(\mathbf x,t)=\xi\sum_j\varphi(|x_1-X_{j1}|)\varphi(|x_2-X_{j2}|)$ for a nonnegative bounded $\varphi\in C^1_c([-R,R])$. The signal is given explicitly by Duhamel's formula
+with source $g_{\mathbf X}(\mathbf x,t)=\xi\sum_j\varphi(|x_1-X_{j1}|)\varphi(|x_2-X_{j2}|)$ for a nonnegative bounded $\varphi\in C^1_c([-R,R])$. All parameters are positive: $\beta,\gamma,\xi,D,\eta,R,\sigma>0$. (The proof of the linearized asymptotics below uses $\beta>0$ and $\gamma\xi,\eta,D,R>0$, and its constant $\int_0^\infty|K(z)|/\sqrt z\,dz$ is finite only for $\eta>0$.) The signal is given explicitly by Duhamel's formula
 
 $$f(\mathbf x,t)=\int_0^te^{-\eta(t-\tau)}\int_{\mathbb R^2}\Gamma(\mathbf x-\bar{\mathbf x},t-\tau)\,g_{\mathbf X}(\bar{\mathbf x},\tau)\,d\bar{\mathbf x}\,d\tau,$$
 

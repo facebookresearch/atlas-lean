@@ -9,7 +9,7 @@ i_2(t,0)=\displaystyle\int_0^\infty\gamma_1i_1\,da,\quad(\partial_t+\partial_a)i
 i_3(t,0)=\displaystyle\int_0^\infty\gamma_2i_2\,da,\quad(\partial_t+\partial_a)i_3=-d_3i_3,
 \end{cases}$$
 
-with frequency-dependent incidence through $P=S+\int(i_1+i_2+i_3)\,da$. Here $\beta(a)$ is stage-age-dependent infectivity, the factors $\varepsilon,\delta$ scale infectivity in stages 2 and 3, $\gamma_j(a)$ are progression rates, and $d_j\ge\mu$ are death rates; all are bounded, and $\beta,\gamma_j$ are Lipschitz and positive at arbitrarily large ages. Let $D_j(a)=\exp\!\big(-\int_0^a(\gamma_j+d_j)\big)$ for $j=1,2$ and $D_3(a)=\exp\!\big(-\int_0^ad_3\big)$, and set $\Omega_j=\int_0^\infty\beta D_j$ and $\Gamma_j=\int_0^\infty\gamma_jD_j$.
+with frequency-dependent incidence through $P=S+\int(i_1+i_2+i_3)\,da$. Here $\beta(a)$ is stage-age-dependent infectivity, the factors $\varepsilon,\delta$ scale infectivity in stages 2 and 3, $\gamma_j(a)$ are progression rates, and $d_j$ are death rates. As in the source's Assumption 1.1: $\Lambda,\mu>0$; $\beta,d_1,d_2,d_3,\gamma_1,\gamma_2\in L^\infty_+(0,\infty)$ with $d_j\ge\mu$; $\beta$ and $\gamma_j$ are Lipschitz continuous almost everywhere; and for every $a>0$ there are ages beyond $a$ near which $\beta$, respectively $\gamma_j$, is positive. Let $D_j(a)=\exp\!\big(-\int_0^a(\gamma_j+d_j)\big)$ for $j=1,2$ and $D_3(a)=\exp\!\big(-\int_0^ad_3\big)$, and set $\Omega_j=\int_0^\infty\beta D_j$ and $\Gamma_j=\int_0^\infty\gamma_jD_j$.
 
 **Theorem.** The model generates a unique strongly continuous, bounded dissipative and asymptotically smooth semiflow with a compact global attractor. With
 

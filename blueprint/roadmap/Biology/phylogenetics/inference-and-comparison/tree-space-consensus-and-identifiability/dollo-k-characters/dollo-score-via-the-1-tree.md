@@ -1,10 +1,12 @@
 # Dollo score via the 1-tree
 
-**Setting.** Let $T$ be a rooted binary phylogenetic tree with $n$ leaves and $f$ a binary character (an assignment of states $0/1$ to the leaves). $f$ is a **Dollo-$k$ character** on $T$ if some extension of $f$ to the internal nodes realizes it with at most one $0\to1$ transition (a gain) followed by exactly $k$ transitions $1\to0$ (losses), and $k$ is minimal; this minimal $k=k(f,T)$ is the **Dollo score**. The **1-tree** $\mathcal T(f)$ is the minimum induced subtree of $T$ connecting all leaves in state $1$. Persistent characters (gained at most once and lost at most once) are exactly the Dollo-0 and Dollo-1 characters.
+**Setting.** Let $T$ be a rooted binary phylogenetic tree with $n\ge2$ leaves and $f$ a binary character (an assignment of states $0/1$ to the leaves). $f$ is a **Dollo-$k$ character** on $T$ if some extension of $f$ to the internal nodes realizes it with at most one $0\to1$ transition (a gain) followed by exactly $k$ transitions $1\to0$ (losses), and $k$ is minimal; this minimal $k=k(f,T)$ is the **Dollo score**. The **1-tree** $\mathcal T(f)$ is the minimum induced subtree of $T$ connecting all leaves in state $1$. Persistent characters (gained at most once and lost at most once) are exactly the Dollo-0 and Dollo-1 characters.
 
 **Theorem.**
 
 *(1)* $0\le k(f,T)\le n-2$.
+
+The source's Proposition 1 prints this for every rooted binary phylogenetic tree "with $n$ leaves", with no lower bound on $n$. The page assumes $n\ge2$ because for the one-leaf tree, which the source's definition admits, $k(f,T)=0>n-2=-1$; the proof of Proposition 1 tacitly uses $n\ge2$.
 
 *(2)* $f$ has a unique Dollo-$k$ labeling: assign state $1$ to the nodes of $\mathcal T(f)$ and $0$ to all others. It can be computed in linear time.
 

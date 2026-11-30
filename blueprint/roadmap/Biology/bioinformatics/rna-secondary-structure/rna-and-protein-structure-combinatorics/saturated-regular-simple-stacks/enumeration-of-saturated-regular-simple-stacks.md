@@ -10,7 +10,7 @@ For $m=2$,
 
 $$R_s(n,k;2)=\frac{1}{k+1}\sum_{t=1}^{k+1}\binom{k+1}{t}\binom{2t+k-1}{t-1}\binom{t}{n-2k-t}.$$
 
-Since the number of $k$-saturated 2-regular simple stacks is $LO_k(n)=R_s(n,\lfloor\frac{n-1}2\rfloor-k;2)$, this recovers Clote's count of optimal structures ($LO_0(n)=1$ for odd $n$, $n(n+2)/8$ for even $n$) and gives closed forms such as $LO_1(n)=\frac{(n-1)(n-3)}{192}(n^2+8n+31)$ for odd $n\ge3$ and $LO_1(n)=\frac{(n-2)(n-4)}{9216}(n^4+12n^3+68n^2-288n-2304)$ for even $n$.
+Since the number of $k$-saturated 2-regular simple stacks is $LO_k(n)=R_s(n,\lfloor\frac{n-1}2\rfloor-k;2)$, this recovers Clote's count of optimal structures ($LO_0(0)=1$, $LO_0(n)=1$ for odd $n$, and $LO_0(n)=n(n+2)/8$ for even $n\ge2$) and gives closed forms such as $LO_1(n)=\frac{(n-1)(n-3)}{192}(n^2+8n+31)$ for odd $n\ge3$ and $LO_1(n)=\frac{(n-2)(n-4)}{9216}(n^4+12n^3+68n^2-288n-2304)$ for even $n\ge2$, while $LO_1(0)=LO_1(1)=\dots=LO_1(4)=0$. At $n=0$ the even closed forms would give $LO_0(0)=0$ and $LO_1(0)=-2$, so they are stated only for even $n\ge2$, as in the source ((1.1) holds for $n\ge1$ with $LO_0(0)=1$, and Corollary 2 is stated for $n\ge3$).
 
 **Theorem (extended stacks).** The number $ELO(n,k)$ of saturated extended 2-regular simple stacks with $n\ge6$ vertices and $k\ge3$ arcs is
 

@@ -1,6 +1,6 @@
 # Endemic steady states of age-structured SIR with fomite transmission
 
-**Model.** In a stationary population with age density $U(a)$ on $(0, a_m)$ (net reproduction rate one), let $\overline{S}, \overline{I}, \overline{R}$ be the age-specific proportions susceptible, infected and recovered. Infection arrives by direct contact, with age-dependent transmission kernel $r(a,b) \in L^\infty$, and by indirect contact with contaminated surfaces (fomites) at age-specific rate $c(a) \ge 0$; $b(a)$ is the recovery rate. The steady states solve
+**Model.** In a stationary population with age density $U(a)$ on $(0, a_m)$ (net reproduction rate one), let $\overline{S}, \overline{I}, \overline{R}$ be the age-specific proportions susceptible, infected and recovered. Infection arrives by direct contact, with age-dependent transmission kernel $r(a,b)$, and by indirect contact with contaminated surfaces (fomites) at age-specific rate $c(a)$; $b(a)$ is the recovery rate. As in the source (Section 2), $b, c\in L^\infty(0,a_m)$ and $r\in L^\infty((0,a_m)\times(0,a_m))$, and $b$, $c$ and $r$ are all nonnegative. The steady states solve
 
 $$\frac{d\overline{S}}{da} = -(\lambda(a) + c(a))\overline{S}, \qquad \frac{d\overline{I}}{da} = (\lambda(a) + c(a))\overline{S} - b(a)\overline{I}, \qquad \overline{S}(0) = 1,\ \overline{I}(0) = 0,$$
 

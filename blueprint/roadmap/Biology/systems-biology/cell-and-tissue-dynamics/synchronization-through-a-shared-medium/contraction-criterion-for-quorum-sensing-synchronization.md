@@ -9,7 +9,11 @@ $$\dot x_i = f(x_i, z, t), \quad i = 1,\dots,N, \qquad \dot z = g\big(z, \Psi(x_
 **Theorem.**
 1. (Homogeneous nodes) If $x \mapsto f(x, v(t), t)$ is contracting for every input $v(t) \in \mathbb{R}^d$ (uniformly), then all node trajectories converge globally exponentially towards each other, $|x_i(t) - x_j(t)| \to 0$, whatever the medium dynamics $g$ and coupling $\Psi$.
 2. (Heterogeneous nodes) If nodes of type $\gamma(i)$ follow $\dot x_i = f_{\gamma(i)}(x_i,z,t)$ with each $f_\gamma(\cdot,v(t),t)$ contracting for every input, the network achieves *concurrent synchronization*: nodes of the same type converge to each other.
-3. (Groups with local media) If nodes in groups $p$ also share group-level media $z_p$ with dynamics $g_p(z_p, v(t), t)$, concurrent synchronization holds when nodes of the same group are input-equivalent, all $f_p(\cdot, v, t)$ and $g_p(\cdot, v, t)$ are contracting for every input $v$, and $\partial f_p / \partial z_p$ are uniformly bounded.
+3. (Groups with local media) Suppose the nodes form groups $G_1,\dots,G_s$, each communicating over its own medium $z_p\in\mathbb R^d$, and the media are coupled diffusively to the media of neighbouring groups $N_p$ (the source's network (12)):
+
+$$\dot x_i = f_p(x_i, z_p, t)\quad (x_i\in G_p), \qquad \dot z_p = g_p\big(z_p, \Psi(X_p), t\big) + \sum_{j\in N_p}\big[\phi_p(z_j) - \phi_p(z_p)\big],$$
+
+where $X_p$ stacks the states of $G_p$ and the coupling functions $\phi_p$ are continuous with diagonal Jacobians whose diagonal entries are nonnegative and bounded. Call each group together with its medium a node of the *autonomous level*. Concurrent synchronization (nodes with the same dynamics converge to each other) holds if (i) the nodes of the autonomous level sharing the same dynamics are input-equivalent: whenever two of them receive inputs from autonomous-level nodes $p'$ and $q'$, these belong to the same class, the coupling functions are the same, and the inputs from other classes are the same; (ii) all $f_p(\cdot, v(t), t)$ and $g_p(\cdot, v(t), t)$ are contracting for every input $v(t)$; and (iii) all $\partial f_p / \partial z_p$ are uniformly bounded (the source's Theorem 6).
 
 ## Expansion
 

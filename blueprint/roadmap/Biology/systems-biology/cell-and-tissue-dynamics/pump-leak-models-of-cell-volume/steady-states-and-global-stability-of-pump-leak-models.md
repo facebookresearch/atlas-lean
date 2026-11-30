@@ -1,6 +1,6 @@
 # Steady states and global stability of pump-leak models of cell volume
 
-**Model.** A cell of volume $v$ contains $N$ ion species with concentrations $c_k$ and valences $z_k$, and an amount $A$ of impermeant organic solute of valence $z$. It is bathed in a fixed extracellular medium with concentrations $c_k^{\rm e}>0$ satisfying $\sum_kz_kc_k^{\rm e}=0$. With membrane potential $\phi$ and chemical potential jumps $\mu_k=\ln(c_k/c_k^{\rm e})+z_k\phi$, the (dimensionless) **pump-leak model** is the differential-algebraic system
+**Model.** A cell of volume $v$ contains $N$ ion species with concentrations $c_k$ and valences $z_k$, and an amount $A>0$ of impermeant organic solute of valence $z$; as in the source (Section 2), $z_k\ne0$ for at least one ionic species $k$. It is bathed in a fixed extracellular medium with concentrations $c_k^{\rm e}>0$ satisfying $\sum_kz_kc_k^{\rm e}=0$. With membrane potential $\phi$ and chemical potential jumps $\mu_k=\ln(c_k/c_k^{\rm e})+z_k\phi$, the (dimensionless) **pump-leak model** is the differential-algebraic system
 
 $$\frac{d}{dt}(vc_k)=-j_k-p_k,\qquad \sum_kz_kc_k+\frac{zA}{v}=0,\qquad \frac{dv}{dt}=-j_{\rm w}(\pi_{\rm w}),\quad \pi_{\rm w}=\sum_kc_k^{\rm e}-\Big(\sum_kc_k+\frac Av\Big),$$
 
