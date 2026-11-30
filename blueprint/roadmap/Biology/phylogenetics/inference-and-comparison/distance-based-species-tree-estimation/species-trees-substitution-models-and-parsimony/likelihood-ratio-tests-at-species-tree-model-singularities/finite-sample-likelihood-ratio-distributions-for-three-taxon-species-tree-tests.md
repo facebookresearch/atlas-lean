@@ -18,12 +18,14 @@ $$\mu_0 = \sqrt{2n}\,\frac{1 - \phi_0}{\sqrt{\phi_0(3 - 2\phi_0)}}, \qquad \alph
 
 $$f(\lambda) = \frac14 e^{-\lambda/2}\Big[\sqrt{\frac{2}{\pi\lambda}}\Big(1 + \operatorname{erf}\frac{\mu_0}{\sqrt2}\Big) - e^{-\mu_0^2/2}M_0(\mu_0\sqrt\lambda)\Big]$$
 
-for an explicit special function $M_0$.
+where $M_0(x) = -\frac{2}{\pi}\int_0^{\pi/2} e^{-x\cos\theta}\,d\theta$ (a modified Struve function; the source's Proposition 5.2).
 2. (Model T3) $\Lambda_n$ is approximately distributed as
 
 $$\widetilde\Lambda_n = \min\Big(Z^2 + \tfrac12\big(1 - \operatorname{sgn}\bar Z\big)\bar Z^2,\ \sin^2\alpha_0\big(Z + \cot\alpha_0\,\operatorname{sgn}(Z)\,\bar Z\big)^2\Big),$$
 
-which also has a closed-form density in terms of error functions.
+whose density for $\lambda > 0$ is (the source's Proposition 4.2, its (2)), with $\beta_0 = \frac12\big(\frac\pi2 - \alpha_0\big)$,
+
+$$f(\lambda) = \frac{1}{2\sqrt{2\pi\lambda}}\Big[e^{-\lambda/2}\Big(1 - \operatorname{erf}\frac{\sqrt\lambda\tan\beta_0 - \mu_0}{\sqrt2}\Big) + e^{-\frac12(\sqrt\lambda - \mu_0\cos\alpha_0)^2}\Big(1 - \operatorname{erf}\frac{\sqrt\lambda\tan\beta_0 + \mu_0\sin\alpha_0}{\sqrt2}\Big) + e^{-\frac12(\sqrt\lambda + \mu_0\cos\alpha_0)^2}\Big(1 - \operatorname{erf}\frac{\sqrt\lambda\tan\alpha_0 + \mu_0\sin\alpha_0}{\sqrt2}\Big)\Big].$$
 
 As $\mu_0 \to \infty$ (long internal branch) the T1 approximation tends to $\chi^2_1$, and at $\phi_0 = 1$ ($\mu_0 = 0$) to the mixture $\tfrac12\chi^2_1 + \tfrac12\chi^2_2$, interpolating between the regular and boundary limits.
 

@@ -1,6 +1,6 @@
 # ASTRAL needs order log n over f squared gene trees
 
-Let a rooted species tree on $n$ leaves have shortest internal branch length $f$ (in coalescent units), and let $m$ unrooted gene trees be drawn independently under the multispecies coalescent and observed without error. **ASTRAL\*** is the exact version of ASTRAL: it returns an unrooted species tree maximizing the total number of gene-tree quartets it displays (the sum, over all $\binom{n}{4}$ four-taxon subsets, of the number of gene trees whose induced quartet agrees with it).
+Let a species tree on $n$ leaves have shortest branch length $f$ (in coalescent units) when viewed as an unrooted tree, the two root branches merged into one (for $n = 4$, $f$ is the single internal branch of the unrooted quartet), and let $m$ unrooted gene trees be drawn independently under the multispecies coalescent and observed without error. **ASTRAL\*** is the exact version of ASTRAL: it returns an unrooted species tree maximizing the total number of gene-tree quartets it displays (the sum, over all $\binom{n}{4}$ four-taxon subsets, of the number of gene trees whose induced quartet agrees with it).
 
 **Theorem.**
 
@@ -8,7 +8,7 @@ Let a rooted species tree on $n$ leaves have shortest internal branch length $f$
 
 $$m > \frac{9}{2}\,\log\!\Big(\frac{4\binom{n}{4}}{\epsilon}\Big)\,\frac{1}{(1 - e^{-f})^2}.$$
 
-2. (Lower bound, four taxa) For $n = 4$ and internal branch length $f$: for every $\epsilon \in [0, 1/2)$ there are $f_0 > 0$ and $d_\epsilon$ such that for all $f \le f_0$ and $m \le d_\epsilon/f^2$, ASTRAL\* outputs the wrong quartet with probability at least $\epsilon$.
+2. (Lower bound, four taxa) For $n = 4$ and unrooted internal branch length $f$: for every $\epsilon \in [0, 1/2)$ there are $f_0 > 0$ and $d_\epsilon$ such that for all $f \le f_0$ and $m \le d_\epsilon/f^2$, ASTRAL\* outputs the wrong quartet with probability at least $\epsilon$.
 3. (Lower bound, many taxa) For every $\rho, a \in (0,1)$ there are $f_0, n_0$ such that for all $n \ge n_0$ and $f \le f_0$ there is a species tree with $n$ leaves and shortest branch $f$ for which ASTRAL\* with $m \le \frac{a}{5}\,\frac{\log n}{f^2}$ gene trees reconstructs the wrong tree with probability at least $1 - \rho$.
 
 Since $1 - e^{-f} \approx f$ for small $f$, the number of genes needed is $\Theta(f^{-2}\log n)$.

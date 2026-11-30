@@ -6,7 +6,7 @@ $$\dot E_v=\beta\alpha_hS_v\frac{I_h+\lambda A_h}{N_h}-(\gamma_v+\mu_v)E_v,\qqua
 
 $$\dot A_h=\rho\gamma_hE_h-(\mu_h+q_1+p_1)A_h,\qquad \dot I_h=(1-\rho)\gamma_hE_h-(\mu_h+\eta+q_2+p_2)I_h,$$
 
-together with the susceptible, $I_v$, $P_h$ and $R_h$ equations. Notified cases do not transmit.
+together with the susceptible, $I_v$, $P_h$ and $R_h$ equations. Notified cases do not transmit. All parameters are positive (the source's standing assumption), with $r, \rho \in (0,1)$ and $\theta < 1$.
 
 **Theorem.** The solutions enter and remain in a bounded positively invariant region, and the basic reproduction number (spectral radius of the next-generation matrix) is
 

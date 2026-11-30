@@ -16,10 +16,12 @@ $$J(z, u) = \int_\Omega\int_0^T a\, I(t,x)\, dt\, dx + \frac{b}{2}\|u\|^2_{L^2},
 
 1. *(Well-posedness.)* For nonnegative parameters, $u \in U_{ad}$ and nonnegative initial data $z^0$ in the domain of the diffusion operator, the system has a unique global strong nonnegative solution $z \in W^{1,2}([0,T]; L^2(\Omega)^4)$ with each component in $L^2(0,T; H^2(\Omega)) \cap L^\infty(0,T; H^1(\Omega)) \cap L^\infty(Q)$, bounded by a constant independent of $u$.
 2. *(Existence of an optimal treatment.)* The control problem admits an optimal pair $(z^*, u^*)$.
-3. *(Sensitivities.)* The control-to-state map $u \mapsto z(u)$ is Gâteaux differentiable at $u^*$; the derivative $Z$ in direction $u$ solves the linearized system $\partial_t Z = \mathcal{M}Z + F(z^*)Z + u\,R(z^*)$, $Z(0) = 0$, where $\mathcal{M}$ is the diagonal diffusion operator and $F(z^*)$ the Jacobian of the reaction terms.
+3. *(Sensitivities.)* The control-to-state map $u \mapsto z(u)$ is Gâteaux differentiable at $u^*$; the derivative $Z$ in direction $u$ solves the linearized system $\partial_t Z = \mathcal{M}Z + F(z^*)Z + u\,R(z^*)$, $Z(0) = 0$, where $\mathcal{M}$ is the diagonal diffusion operator, $F(z^*)$ the Jacobian of the reaction terms with respect to $z$, and $R(z^*) = (I^*, -I^*, 0, 0)^{\mathsf T}$ the derivative of the reaction terms with respect to $u$. (The source's Theorem 3 prints $R = (-z_2^*, z_2^*, 0, 0)^{\mathsf T}$; in its model the control enters as $+uI$ in the $S$ equation and $-uI$ in the $I$ equation, so the derivative is $(I^*, -I^*, 0, 0)^{\mathsf T}$, which is also the sign for which its proof of Theorem 5, $bu^* = -R^*p$, yields the printed formula below.)
 4. *(Optimality condition.)* The adjoint system has a unique solution $p = (p_1, \dots, p_4)$, and the optimal treatment is
 
-$$u^* = \min\Big(u_{\max},\ \max\Big(0,\ \frac{I^*(p_2 - p_1)}{b}\Big)\Big).$$
+$$u^* = \min\Big(1,\ \max\Big(0,\ \frac{I^*(p_2 - p_1)}{b}\Big)\Big).$$
+
+(The source's (6.2) writes the upper bound as $u_{\max}$, which it does not define; the admissible bound in $U_{ad}$ is $1$.)
 
 ## Depends on
 
@@ -27,7 +29,7 @@ $$u^* = \min\Big(u_{\max},\ \max\Big(0,\ \frac{I^*(p_2 - p_1)}{b}\Big)\Big).$$
 
 ## Expansion
 
-Written as $z' = \mathcal{M}z + f(z, u)$, the diffusion part generates an analytic contraction semigroup on $L^2(\Omega)^4$ and the reaction part is locally Lipschitz; local strong solutions exist, and $L^\infty$ bounds independent of $u$ (from the total population, which obeys a linear inequality) extend them globally. Nonnegativity follows from the quasi-positivity of the reaction terms. For existence of an optimum, a minimizing sequence of controls is weakly compact in $L^2(Q)$, the uniform bounds give strong $L^2$ convergence of the states by Aubin–Lions, which passes to the limit in the bilinear terms $\beta I S$ and $u I$, and $J$ is weakly lower semicontinuous. Differentiating $J$ along $u^* + \epsilon v$ and using the adjoint to eliminate the state derivative gives $\int_Q (b u^* + I^*(p_1 - p_2))(v - u^*) \ge 0$ for all admissible $v$, whose pointwise projection onto $[0, u_{\max}]$ is the stated formula.
+Written as $z' = \mathcal{M}z + f(z, u)$, the diffusion part generates an analytic contraction semigroup on $L^2(\Omega)^4$ and the reaction part is locally Lipschitz; local strong solutions exist, and $L^\infty$ bounds independent of $u$ (from the total population, which obeys a linear inequality) extend them globally. Nonnegativity follows from the quasi-positivity of the reaction terms. For existence of an optimum, a minimizing sequence of controls is weakly compact in $L^2(Q)$, the uniform bounds give strong $L^2$ convergence of the states by Aubin–Lions, which passes to the limit in the bilinear terms $\beta I S$ and $u I$, and $J$ is weakly lower semicontinuous. Differentiating $J$ along $u^* + \epsilon v$ and using the adjoint to eliminate the state derivative gives $\int_Q (b u^* + I^*(p_1 - p_2))(v - u^*) \ge 0$ for all admissible $v$, whose pointwise projection onto $[0, 1]$ is the stated formula.
 
 ## Sources
 

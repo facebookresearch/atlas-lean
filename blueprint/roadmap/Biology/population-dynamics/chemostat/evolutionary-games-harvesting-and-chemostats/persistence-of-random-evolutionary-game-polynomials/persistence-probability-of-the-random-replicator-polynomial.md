@@ -16,7 +16,7 @@ $$\lim_{n\to\infty}\frac{\log\mathbb P\bigl(f_n(y)>0\ \forall y>0\bigr)}{\pi\sqr
 
 So the probability that a random $d$-player two-strategy game has no internal equilibrium decays like $\exp(-(b+o(1))\pi\sqrt{d})$: subexponentially in the number of players.
 
-*Remark (comparison with Kac polynomials).* The exponent $b$ is not the one that governs Kac polynomials. The source's introduction recalls that for Kac polynomials $\sum_i \xi_i x^i$ one has $\mathbb P(P^K_n(x) > 0\ \forall x \in \mathbb R) = n^{-4b_0+o(1)}$, a polynomial decay with $b_0$ the persistence exponent of the stationary Gaussian process with correlation $1/\cosh(t/2)$, whereas here the limit process has correlation $e^{-t^2/4}$ and the decay is $\exp(-(b+o(1))\pi\sqrt n)$.
+*Remark (comparison with Kac polynomials).* The exponent $b$ is not the one that governs Kac polynomials. The source's introduction recalls that for Kac polynomials $P^K_n(x) = \sum_{i=0}^n \xi_i x^i$, for even $n \to \infty$ and i.i.d. coefficients $\xi_i$ whose common law has finite moments of all orders, one has $\mathbb P(P^K_n(x) > 0\ \forall x \in \mathbb R) = n^{-4b_0+o(1)}$ (the source states it without the parity restriction, but for odd $n$ a real polynomial of odd degree has a real root, so that probability is $0$), a polynomial decay with $b_0$ the persistence exponent of the stationary Gaussian process with correlation $1/\cosh(t/2)$, whereas here the limit process has correlation $e^{-t^2/4}$ and the decay is $\exp(-(b+o(1))\pi\sqrt n)$.
 
 ## Expansion
 

@@ -2,9 +2,7 @@
 
 Consider the agent model of the critical-transmission article: states $\{s, a, i, r, d\}$, infection rate $\eta + \lambda^{SA} \beta_t U_t$, reward $\alpha < 1$ for activity and altruistic cost $1$ for activity while infectious. Now the agent observes only $Y_t = 1_{[X_t = i]} + 2 \cdot 1_{[X_t = d]}$, so it cannot distinguish $s$, $a$ and $r$ until symptoms appear at the stopping time $\tau = \inf\{t : X_t = i\}$. For $t < \tau$ its belief $S_t = \Pr(X_t = s \mid \mathcal{Y}_t)$, $A_t = \Pr(X_t = a \mid \mathcal{Y}_t)$, $R_t = 1 - S_t - A_t$ evolves by the nonlinear filter
 
-$$ \dot S_t = \bigl( -\lambda^{SA} \beta_t U_t - \eta + \lambda^{AI} A_t \bigr) S_t, \qquad \dot A_t = \bigl( \lambda^{SA} \beta_t U_t + \eta \bigr) S_t + A_t \bigl( -\lambda^{AI} - \lambda^{AR} + \lambda^{AI} A_t \bigr), $$
-
-and the value function $\phi_t(s,a)$ of the belief-state problem solves an HJB equation $(-\partial_t \phi_t + \gamma \phi_t)(s,a) = (\mathcal{L}\phi_t)(s,a) + \min_{u \in [0,1]} \mathcal{M}_t(s,a)\, u$ (Proposition 2).
+$$ \dot S_t = \bigl( -\lambda^{SA} \beta_t U_t - \eta + \lambda^{AI} A_t \bigr) S_t, \qquad \dot A_t = \bigl( \lambda^{SA} \beta_t U_t + \eta \bigr) S_t + A_t \bigl( -\lambda^{AI} - \lambda^{AR} + \lambda^{AI} A_t \bigr). $$
 
 **Theorem.** Let $\beta_t \equiv \bar\beta$ and let $\bar\beta^{\mathrm{crit}} = \frac{\alpha}{\lambda^{SA} \bar\phi(a)}(1 + \eta/\gamma)$ be the fully observed critical level.
 
@@ -16,6 +14,10 @@ $$ \bar\psi(\cdot, a) = 1 \ \text{ for } 0 \le a < a^{\mathrm{thresh}}, \qquad \
 with $a^{\mathrm{thresh}} \in (0,1)$ and $\lambda^{SA} \bar\beta / \lambda^{AI} < a^{\mathrm{thresh}}$. The function $\underline\lambda^{AI}$ is monotone and $\underline\lambda^{AI}(\bar\beta) \to 0$ as $\bar\beta \downarrow 0$.
 
 When symptoms appear fast relative to infection ($\lambda^{AI}$ large), an active susceptible agent's belief of being asymptomatically infected stays below the isolation threshold, so a fully rational agent keeps unknowingly infectious agents active; this is how limited information on viral state sustains epidemic growth in the mean-field game.
+
+## Remarks
+
+The value function $\phi_t(s,a)$ of the belief-state problem solves a Hamilton–Jacobi–Bellman equation $(-\partial_t \phi_t + \gamma \phi_t)(s,a) = (\mathcal{L}\phi_t)(s,a) + \min_{u \in [0,1]} \mathcal{M}_t(s,a)\, u$, with a generator $\mathcal{L}$, a switching function $\mathcal{M}_t$ and boundary conditions (5a)–(5b) as defined in the source's Proposition 2. This is background for the proof of item 2 and is not part of the statement above.
 
 ## Depends on
 

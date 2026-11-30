@@ -28,7 +28,13 @@ $$
 W(s_0, i_0) = \frac{1}{\gamma i^*}\int_{\gamma/\beta}^{s_1} l_1\Big(u, i^*, 1 - \frac{\gamma}{\beta u}\Big)\,du, \qquad s_1 - s_0 - i_0 + i^* - \frac{\gamma}{\beta}\log\frac{s_1}{s_0} = 0,
 $$
 
-and for states that first reach $s = \psi(i)$, the cost of riding that boundary with $\bar a$ is added. If $l_1$ is continuous, $W$ is continuous and differentiable almost everywhere on $\mathcal{Y}$. Put $\tilde l_1(s, i, a) = l_1(s,i,a)/(\gamma i a)$. If the cost per unit of control at the point where the greedy policy acts (on the capacity line, or on the boundary $s = \psi(i)$) is at most $\min_{a \in (0, \bar a]} \tilde l_1(s_0, i_0, a)$, then $W$ satisfies the Hamilton–Jacobi equation
+and for states $(s_0, i_0) \in \mathcal{Y}$ whose uncontrolled trajectory first reaches the boundary $s = \psi(i)$ (at $s = s_2$), the cost of riding that boundary with $\bar a$ down to the entry point $(c, i^*)$ of the capacity line is added (the source's Lemma 1, case 3):
+
+$$
+W(s_0, i_0) = \frac{1}{\beta(1-\bar a)}\int_{c}^{s_2} \frac{l_1\big(s,\ \theta^* - s + c\log s,\ \bar a\big)}{s\,\big(\theta^* - s + c\log s\big)}\,ds + W(c, i^*), \qquad c = \frac{\gamma}{\beta(1-\bar a)}, \quad \theta^* = i^* + c - c\log c,
+$$
+
+where $\log s_2 = \frac{\beta(1-\bar a)}{\gamma\bar a}\big(s_0 + i_0 - \frac{\gamma}{\beta}\log s_0 - \theta^*\big)$, $\theta^* - s + c\log s = \psi^{-1}(s)$ is the value of $i$ on that boundary, and $W(c, i^*) = \frac{1}{\gamma i^*}\int_{\gamma/\beta}^{c} l_1\big(u, i^*, 1 - \frac{\gamma}{\beta u}\big)\,du$ is the previous formula with $s_1 = c$. (The source's Lemma 1 prints $l_1$ in case 3 with two arguments; its proof evaluates it at the control $\bar a$, as here.) If $l_1$ is continuous, $W$ is continuous and differentiable almost everywhere on $\mathcal{Y}$. Put $\tilde l_1(s, i, a) = l_1(s,i,a)/(\gamma i a)$. If the cost per unit of control at the point where the greedy policy acts (on the capacity line, or on the boundary $s = \psi(i)$) is at most $\min_{a \in (0, \bar a]} \tilde l_1(s_0, i_0, a)$, then $W$ satisfies the Hamilton–Jacobi equation
 
 $$
 \sup_{a \in [0, \bar a]}\Big\{\partial_s W\,\beta(1-a)s i - \partial_i W\,\big(\beta(1-a)s - \gamma\big)i - l_1(s,i,a)\,\mathbf{1}_{s \ge \phi(i)}\Big\} = 0

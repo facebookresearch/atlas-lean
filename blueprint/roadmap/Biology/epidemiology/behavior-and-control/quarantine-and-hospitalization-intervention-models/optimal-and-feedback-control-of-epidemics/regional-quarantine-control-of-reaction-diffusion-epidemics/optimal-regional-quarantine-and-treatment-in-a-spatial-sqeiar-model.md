@@ -16,7 +16,9 @@ $$ \mathcal{J}(y,u,v) = \int_0^\tau \!\! \int_\Omega \Bigl( \rho_1 \chi_{\Omega_
 2. (Existence, Theorem 4.3) The problem of minimizing $\mathcal{J}$ over admissible controls has an optimal solution $(y^*, u^*, v^*)$.
 3. (Characterization, Theorems 5.1 and 5.2) The control-to-state map is Gateaux differentiable, and with the adjoint state $P = (p_1, \dots, p_6)$ solving the backward linearized system $-\partial_t P - BP - H^* P = \rho$, $P(\tau) = 0$, where $B$ is the diagonal diffusion operator, $H$ the Jacobian of the reaction terms along $y^*$ and $\rho$ the vector of running weights,
 
-$$ u^*(t,x) = \max\Bigl( 0, \min\Bigl( 1, \frac{I^*(t,x)\,(p_5 - p_6)(t,x)}{\sigma_1} \Bigr) \Bigr), \qquad v^*(t,x) = \max\Bigl( 0, \min\Bigl( \frac{1}{n}, \frac{S^*(t,x)\,(p_1 - p_2)(t,x)}{\sigma_2} \Bigr) \Bigr). $$
+$$ u^*(t,x) = \max\Bigl( 0, \min\Bigl( 1, \frac{I^*(t,x)\,(p_5 - p_6)(t,x)}{\sigma_1} \Bigr) \Bigr), \qquad v^*(t,x) = \max\Bigl( 0, \min\Bigl( \frac{1}{n}, \frac{S^*(t,x)\,(p_1 - p_2)(t,x)}{\sigma_2} \Bigr) \Bigr) \quad \text{for } x \in \Omega_n. $$
+
+Since $v$ enters the state equations and $\mathcal{J}$ only through $\chi_{\Omega_n} v$, the values of $v^*$ outside $\Omega_n$ are arbitrary in $[0, 1/n]$: the $v^*$ formula holds on $(0,\tau) \times \Omega_n$, and an optimal control can be chosen that satisfies it everywhere.
 
 ## Expansion
 

@@ -1,6 +1,6 @@
 # SIR structured coalescent likelihood for serially sampled genealogies
 
-Let an epidemic in a closed population of known size $N$ follow the SIR Markov jump process for $X(t) = (S(t), I(t))$, with infection events $(S,I) \to (S-1, I+1)$ at rate $\beta(t) S I$ and removals $I \to I-1$ at rate $\gamma(t) I$. A genealogy $\mathbf{g}$ of pathogen sequences sampled at times $s_1 < \dots < s_m$ has coalescent times $c_1 < \dots < c_{n-1}$; let $l(t)$ be the number of lineages at time $t$. Under the structured-coalescent approximation for the SIR model the coalescent rate is
+Let an epidemic in a closed population of known size $N$ follow the SIR Markov jump process for $X(t) = (S(t), I(t))$, with infection events $(S,I) \to (S-1, I+1)$ at rate $\beta(t) S I$ and removals $I \to I-1$ at rate $\gamma(t) I$. A genealogy $\mathbf{g}$ of pathogen sequences sampled at times $s_1 < \dots < s_m$ has coalescent times $c_1 < \dots < c_{n-1}$, and we set $c_n := s_m$, the most recent sampling time; let $l(t)$ be the number of lineages at time $t$. Under the structured-coalescent approximation for the SIR model the coalescent rate is
 
 $$ \lambda(t) = \binom{l(t)}{2}\, \frac{2\beta(t) S(t)}{I(t)} . $$
 
