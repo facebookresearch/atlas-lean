@@ -18,9 +18,10 @@ carrier `Cslib.Logic.CLL.Proposition` (atoms and their duals, units, multiplicat
 and exponentials) by propositional variables `X`, their duals `X⊥`, and the quantifiers `∃X.B` and
 `∀X.B`, which bind `X` in `B`.
 
-Propositional variables are de Bruijn indices: `tvar i` is the variable bound by the `i`-th
-enclosing quantifier, counting from the innermost, and `tvarDual i` is its dual, which is part of
-the syntax. The atoms of the cslib carrier stay free names that no quantifier binds.
+Propositional variables are de Bruijn indices: under `k` enclosing quantifiers, `tvar i` with
+`i < k` refers to the `i`-th binder counting from zero at the innermost, and `tvarDual i` is its
+dual, which is part of the syntax. If `i ≥ k`, the occurrence is free relative to this formula,
+with index `i - k`. The atoms of the cslib carrier stay free names that no quantifier binds.
 
 Duality (`SOProposition.dual`) extends the cslib clauses by `(X)⊥ = X⊥`, `(X⊥)⊥ = X` and
 `(∃X.B)⊥ = ∀X.B⊥`, and it is an involution (`dual_dual`). Substitution `B{A/X}` (`subst`, and
@@ -53,10 +54,11 @@ inductive SOProposition (Atom : Type u) : Type u where
   | atom (x : Atom)
   /-- The dual of an atom. -/
   | atomDual (x : Atom)
-  /-- The propositional variable bound by the `i`-th enclosing quantifier, counting from the
-  innermost. -/
+  /-- A propositional variable as a de Bruijn index. Under `k` enclosing quantifiers, index
+  `i < k` refers to the `i`-th binder counting from zero at the innermost; if `i ≥ k`, the
+  occurrence is free relative to this formula, with index `i - k`. -/
   | tvar (i : ℕ)
-  /-- The dual of the propositional variable `tvar i`. -/
+  /-- The dual of the propositional variable `tvar i`, under the same index convention. -/
   | tvarDual (i : ℕ)
   /-- The unit of `tensor`. -/
   | one
@@ -236,7 +238,7 @@ theorem substAt_liftAt {Atom : Type u} (c : ℕ) (A b : SOProposition Atom) :
     · simp [liftAt, substAt, h, show i + 1 ≠ c by omega, show ¬ i + 1 < c by omega]
   | _ => simp_all [liftAt, substAt]
 
-/-- Two lifts commute, the higher cutoff moving up by one. -/
+/-- For `c ≤ d`, two lifts commute, the higher cutoff moving up by one. -/
 theorem liftAt_liftAt_of_le {Atom : Type u} {c d : ℕ} (h : c ≤ d) (b : SOProposition Atom) :
     (b.liftAt d).liftAt c = (b.liftAt c).liftAt (d + 1) := by
   induction b generalizing c d with
@@ -250,7 +252,8 @@ theorem liftAt_liftAt_of_le {Atom : Type u} {c d : ℕ} (h : c ≤ d) (b : SOPro
     rw [ih (c := c + 1) (d := d + 1) (Nat.add_le_add_right h 1)]
   | _ => simp_all [liftAt]
 
-/-- Lifting below the depth of a substitution commutes with it. -/
+/-- For `c ≤ d`, including equal cutoffs, lifting below the depth of a substitution commutes
+with it. -/
 theorem liftAt_substAt_of_le {Atom : Type u} {c d : ℕ} (h : c ≤ d) (b A : SOProposition Atom) :
     (b.substAt d A).liftAt c = (b.liftAt c).substAt (d + 1) (A.liftAt c) := by
   induction b generalizing c d A with
@@ -302,7 +305,8 @@ theorem substAt_liftAt_of_le {Atom : Type u} {c d : ℕ} (h : d ≤ c) (b A : SO
       ih (c := c + 1) (d := d + 1) (A := A.liftAt 0) (Nat.add_le_add_right h 1)]
   | _ => simp_all [substAt, liftAt]
 
-/-- Two substitutions commute, the outer one moving inside. -/
+/-- For `d ≤ c`, substituting `a` at `d` and then `A` at `c` equals substituting
+`A.liftAt d` at `c + 1` and then `a.substAt c A` at `d`. -/
 theorem substAt_substAt_of_le {Atom : Type u} {c d : ℕ} (h : d ≤ c)
     (b a A : SOProposition Atom) :
     (b.substAt d a).substAt c A = (b.substAt (c + 1) (A.liftAt d)).substAt d (a.substAt c A) := by
@@ -494,8 +498,9 @@ theorem isQuest_liftAt {Atom : Type u} (c : ℕ) (b : SOProposition Atom) :
     (b.liftAt c).isQuest = b.isQuest := by
   cases b <;> rfl
 
-/-- Substitution preserves "why not" propositions. The converse fails: substituting `ʔa` for a
-variable makes a "why not" proposition. -/
+/-- Substitution preserves "why not" propositions. This theorem proves preservation only; the
+converse fails, for example substituting a "why not" proposition at depth `c` into `tvar c`
+gives a "why not" proposition, while `tvar c` is not one. -/
 theorem isQuest_substAt {Atom : Type u} {b : SOProposition Atom} (h : b.isQuest = true) (c : ℕ)
     (A : SOProposition Atom) : (b.substAt c A).isQuest = true := by
   cases b <;> first | rfl | simp [isQuest] at h
