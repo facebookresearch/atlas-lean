@@ -26,11 +26,11 @@ For the ammonia molecule as Feynman models it, $H_{11}=H_{22}=E_0$ and $H_{12}=-
 
 ## Depends on
 
-- [Time evolution by a Hermitian Hamiltonian is unitary](../../postulates-of-finite-dimensional-quantum-mechani/unitary-time-evolution.md)
+- [Time evolution by a Hermitian Hamiltonian is unitary](../../unitary-time-evolution.md)
 
 ## Proof depends on
 
-- [Time evolution by a Hermitian Hamiltonian is unitary](../../postulates-of-finite-dimensional-quantum-mechani/unitary-time-evolution.md)
+- [Time evolution by a Hermitian Hamiltonian is unitary](../../unitary-time-evolution.md)
 - [Spin-one-half rotation operators](../spin-half-rotations/spin-half-rotation-operator.md)
 
 ## Expansion

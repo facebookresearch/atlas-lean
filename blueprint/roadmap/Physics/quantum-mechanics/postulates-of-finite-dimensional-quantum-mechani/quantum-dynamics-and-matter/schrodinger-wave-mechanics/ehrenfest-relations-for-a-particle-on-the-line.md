@@ -20,17 +20,17 @@ $$
 N'(t)=0,\qquad X'(t)=\frac{P(t)}m,\qquad P'(t)=-\int V'(x)\,|\psi(t,x)|^2\,dx .
 $$
 
-These are the expectation values of the [position operator](../../postulates-of-finite-dimensional-quantum-mechani/position-operator.md) and of $\hbar$ times the [momentum operator](../../postulates-of-finite-dimensional-quantum-mechani/momentum-operator.md), which is written there with $\hbar=1$. For a normalized state the relations say $\frac{d}{dt}\langle x\rangle=\langle p\rangle/m$ and $\frac{d}{dt}\langle p\rangle=\langle-V'\rangle$, the quantum counterpart of Newton's law; they give Newton's law for the means only when $\langle V'(x)\rangle=V'(\langle x\rangle)$, as for a potential of degree at most two. Both are instances of $\frac d{dt}\langle Q\rangle=\frac i\hbar\langle[H,Q]\rangle$, Feynman's rule for the change of averages with time. The theorem assumes a solution of this regularity; for the harmonic oscillator, for example, Schwartz initial data give one.
+These are the expectation values of the [position operator](../../position-operator.md) and of $\hbar$ times the [momentum operator](../../momentum-operator.md), which is written there with $\hbar=1$. For a normalized state the relations say $\frac{d}{dt}\langle x\rangle=\langle p\rangle/m$ and $\frac{d}{dt}\langle p\rangle=\langle-V'\rangle$, the quantum counterpart of Newton's law; they give Newton's law for the means only when $\langle V'(x)\rangle=V'(\langle x\rangle)$, as for a potential of degree at most two. Both are instances of $\frac d{dt}\langle Q\rangle=\frac i\hbar\langle[H,Q]\rangle$, Feynman's rule for the change of averages with time. The theorem assumes a solution of this regularity; for the harmonic oscillator, for example, Schwartz initial data give one.
 
 ## Depends on
 
-- [Position operator](../../postulates-of-finite-dimensional-quantum-mechani/position-operator.md)
-- [Momentum operator](../../postulates-of-finite-dimensional-quantum-mechani/momentum-operator.md)
+- [Position operator](../../position-operator.md)
+- [Momentum operator](../../momentum-operator.md)
 
 ## Proof depends on
 
-- [Position operator](../../postulates-of-finite-dimensional-quantum-mechani/position-operator.md)
-- [Momentum operator](../../postulates-of-finite-dimensional-quantum-mechani/momentum-operator.md)
+- [Position operator](../../position-operator.md)
+- [Momentum operator](../../momentum-operator.md)
 
 ## Expansion
 

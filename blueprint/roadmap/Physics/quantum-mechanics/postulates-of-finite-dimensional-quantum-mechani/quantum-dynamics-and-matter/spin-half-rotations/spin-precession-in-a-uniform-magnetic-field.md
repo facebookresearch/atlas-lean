@@ -14,14 +14,14 @@ Writing $S=\frac\hbar2\sigma$ and $\mu\sigma=\gamma S$ with $\gamma=2\mu/\hbar$,
 
 ## Depends on
 
-- [Time evolution by a Hermitian Hamiltonian is unitary](../../postulates-of-finite-dimensional-quantum-mechani/unitary-time-evolution.md)
-- [Spin-1/2 matrix Jx](../../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spin-half-jx.md)
-- [Spin-1/2 matrix Jy](../../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spin-half-jy.md)
-- [Spin-1/2 matrix Jz](../../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spin-half-jz.md)
+- [Time evolution by a Hermitian Hamiltonian is unitary](../../unitary-time-evolution.md)
+- [Spin-1/2 matrix Jx](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spin-half-jx.md)
+- [Spin-1/2 matrix Jy](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spin-half-jy.md)
+- [Spin-1/2 matrix Jz](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spin-half-jz.md)
 
 ## Proof depends on
 
-- [Time evolution by a Hermitian Hamiltonian is unitary](../../postulates-of-finite-dimensional-quantum-mechani/unitary-time-evolution.md)
+- [Time evolution by a Hermitian Hamiltonian is unitary](../../unitary-time-evolution.md)
 - [Spin-one-half rotation operators](spin-half-rotation-operator.md)
 
 ## Expansion
