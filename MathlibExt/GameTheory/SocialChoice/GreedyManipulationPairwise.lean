@@ -14,12 +14,12 @@ import Mathlib.Data.Fintype.BigOperators
 # Greedy manipulation for Copeland and maximin
 
 Copeland and maximin instances of `greedyManipulation` (Bartholdi, Tovey and Trick): one
-manipulator, all other ballots fixed. Copeland is the landed `copelandScore`, pairwise majority
+manipulator, all other ballots fixed. Copeland is the `copelandScore`, pairwise majority
 wins minus losses, where a tied pair counts for neither candidate (not second-order Copeland).
-Maximin is the landed `maximinScore`, the least net preference of a candidate over another one,
+Maximin is the `maximinScore`, the least net preference of a candidate over another one,
 defined for at least two candidates.
 
-The trial score of `a` under the manipulator's list `r` is the landed score of `a` in the profile
+The trial score of `a` under the manipulator's list `r` is the score of `a` in the profile
 with the ballot of `r` added, when `r` is a complete ballot; it is `0` on other lists, which
 greedy manipulation never reads when its scan list is complete.
 
@@ -34,10 +34,10 @@ both rules are BTT monotone.
   monotone.
 * `greedyManipulation_copeland_iff`, `greedyManipulation_maximin_iff`: when `enum` lists every
   candidate exactly once, greedy manipulation succeeds if and only if some strict ballot of the
-  added voter makes the target a co-winner of the landed rule;
+  added voter makes the target a co-winner of the rule;
   `greedyManipulation_copeland_sound` and `greedyManipulation_maximin_sound` say that a returned
   list is such a ballot.
-* `maximinScore_eq_two_mul_inf'_card_supporters_sub`: the landed maximin score is twice the
+* `maximinScore_eq_two_mul_inf'_card_supporters_sub`: the maximin score is twice the
   least number of voters preferring the candidate to another one, the source's maximin score,
   minus the number of voters, so the two scores have the same winners.
 
@@ -47,8 +47,9 @@ running time, and it does not assume that the score can be evaluated efficiently
 ## References
 
 * J. J. Bartholdi III, C. A. Tovey and M. A. Trick, *The computational difficulty of
-  manipulating an election*, Social Choice and Welfare 6 (1989), 227–241, §3, Algorithm
-  Greedy-Manipulation, Theorem 1 and its corollary.
+  manipulating an election*, Social Choice and Welfare 6 (1989), 227–241, §3,
+  pp. 229–230: Algorithm Greedy-Manipulation, Theorem 1, and the Maximin and Copeland's
+  method entries in the list of schemes satisfying its conditions.
   <https://www.cs.cmu.edu/~arielpro/15896s15/docs/BTT89.pdf>
 -/
 
@@ -101,14 +102,14 @@ theorem netPreference_addBallot_ballotOfRanking {Alt Voter : Type*} [Fintype Alt
 
 /-! ### Copeland -/
 
-/-- The Copeland score of `a` once the manipulator casts the list `r`: the landed `copelandScore`
+/-- The Copeland score of `a` once the manipulator casts the list `r`: the `copelandScore`
 of the profile with the ballot of `r` added when `r` is a complete ballot, and `0` otherwise. -/
 noncomputable def copelandTrialScore {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
     [DecidableEq Alt] (P : Profile Alt Voter) (r : List Alt) (a : Alt) : ℤ :=
   open scoped Classical in
   if h : IsRanking r then copelandScore (addBallot P (ballotOfRanking ⟨r, h⟩)) a else 0
 
-/-- On a complete ranking, the Copeland trial score is the landed Copeland score of the profile
+/-- On a complete ranking, the Copeland trial score is the Copeland score of the profile
 with the manipulator's ballot added. -/
 theorem copelandTrialScore_eq_copelandScore {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
     [DecidableEq Alt] (P : Profile Alt Voter) (r : {l : List Alt // IsRanking l}) (a : Alt) :
@@ -116,7 +117,7 @@ theorem copelandTrialScore_eq_copelandScore {Alt Voter : Type*} [Fintype Alt] [F
   unfold copelandTrialScore
   rw [dite_eq_left r.2]
 
-/-- Co-winning under the Copeland trial score is membership in the landed `winners`. -/
+/-- Co-winning under the Copeland trial score is membership in the `winners`. -/
 theorem scoreWinner_copelandTrialScore_iff {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
     [DecidableEq Alt] (P : Profile Alt Voter) (r : {l : List Alt // IsRanking l}) (p : Alt) :
     ScoreWinner (copelandTrialScore P) p r.1 ↔
@@ -209,7 +210,7 @@ theorem bttMonotone_copeland {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
   omega
 
 /-- When `enum` lists every candidate exactly once, a ballot returned by greedy manipulation
-makes the target a co-winner of the landed Copeland rule with that ballot added. -/
+makes the target a co-winner of the Copeland rule with that ballot added. -/
 theorem greedyManipulation_copeland_sound {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
     [DecidableEq Alt] {enum : List Alt} (henum : IsRanking enum) (P : Profile Alt Voter)
     {p : Alt} {r : List Alt}
@@ -221,7 +222,7 @@ theorem greedyManipulation_copeland_sound {Alt Voter : Type*} [Fintype Alt] [Fin
   exact ⟨hrank, (scoreWinner_copelandTrialScore_iff P ⟨r, hrank⟩ p).mp hwin⟩
 
 /-- **Copeland.** When `enum` lists every candidate exactly once, greedy manipulation succeeds
-if and only if some strict ballot of the added voter makes the target a co-winner by the landed
+if and only if some strict ballot of the added voter makes the target a co-winner by the
 `copelandScore`. -/
 theorem greedyManipulation_copeland_iff {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
     [DecidableEq Alt] {enum : List Alt} (henum : IsRanking enum) (P : Profile Alt Voter)
@@ -249,10 +250,11 @@ theorem greedyManipulation_copeland_iff {Alt Voter : Type*} [Fintype Alt] [Finty
 
 /-! ### Maximin -/
 
-/-- **Source score of maximin.** With at least two candidates, the landed maximin score of `a`,
+/-- **Source score of maximin.** With at least two candidates, the maximin score of `a`,
 its least net preference over another candidate, is twice the least number of voters who prefer
-`a` to another candidate minus the number of voters. The source scores maximin by that least
-number; `s ↦ 2 * s - n` is strictly increasing, so both scores have the same winners. -/
+`a` to another candidate minus the number of voters. Bartholdi, Tovey and Trick score
+maximin by that least number (1989, p. 230); `s ↦ 2 * s - n` is strictly increasing, so
+both scores have the same winners. -/
 theorem maximinScore_eq_two_mul_inf'_card_supporters_sub {Alt Voter : Type*} [Fintype Alt]
     [Fintype Voter] [DecidableEq Alt] [Nontrivial Alt] (P : Profile Alt Voter) (a : Alt) :
     maximinScore P a =
@@ -317,14 +319,14 @@ theorem maximinScore_eq_two_mul_inf'_card_supporters_sub {Alt Voter : Type*} [Fi
       Nat.cast_le.mpr hle
     omega
 
-/-- The maximin score of `a` once the manipulator casts the list `r`: the landed `maximinScore`
+/-- The maximin score of `a` once the manipulator casts the list `r`: the `maximinScore`
 of the profile with the ballot of `r` added when `r` is a complete ballot, and `0` otherwise. -/
 noncomputable def maximinTrialScore {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
     [DecidableEq Alt] [Nontrivial Alt] (P : Profile Alt Voter) (r : List Alt) (a : Alt) : ℤ :=
   open scoped Classical in
   if h : IsRanking r then maximinScore (addBallot P (ballotOfRanking ⟨r, h⟩)) a else 0
 
-/-- On a complete ranking, the maximin trial score is the landed maximin score of the profile
+/-- On a complete ranking, the maximin trial score is the maximin score of the profile
 with the manipulator's ballot added. -/
 theorem maximinTrialScore_eq_maximinScore {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
     [DecidableEq Alt] [Nontrivial Alt] (P : Profile Alt Voter)
@@ -333,7 +335,7 @@ theorem maximinTrialScore_eq_maximinScore {Alt Voter : Type*} [Fintype Alt] [Fin
   unfold maximinTrialScore
   rw [dite_eq_left r.2]
 
-/-- Co-winning under the maximin trial score is membership in the landed `winners`. -/
+/-- Co-winning under the maximin trial score is membership in the `winners`. -/
 theorem scoreWinner_maximinTrialScore_iff {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
     [DecidableEq Alt] [Nontrivial Alt] (P : Profile Alt Voter)
     (r : {l : List Alt // IsRanking l}) (p : Alt) :
@@ -374,7 +376,7 @@ theorem bttMonotone_maximin {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
     (Finset.mem_image.mpr ⟨b, hb, rfl⟩)) (hnet b)
 
 /-- When `enum` lists every candidate exactly once, a ballot returned by greedy manipulation
-makes the target a co-winner of the landed maximin rule with that ballot added. -/
+makes the target a co-winner of the maximin rule with that ballot added. -/
 theorem greedyManipulation_maximin_sound {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
     [DecidableEq Alt] [Nontrivial Alt] {enum : List Alt} (henum : IsRanking enum)
     (P : Profile Alt Voter) {p : Alt} {r : List Alt}
@@ -387,7 +389,7 @@ theorem greedyManipulation_maximin_sound {Alt Voter : Type*} [Fintype Alt] [Fint
 
 /-- **Maximin.** With at least two candidates and an `enum` listing every candidate exactly once,
 greedy manipulation succeeds if and only if some strict ballot of the added voter makes the
-target a co-winner by the landed `maximinScore`. -/
+target a co-winner by the `maximinScore`. -/
 theorem greedyManipulation_maximin_iff {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
     [DecidableEq Alt] [Nontrivial Alt] {enum : List Alt} (henum : IsRanking enum)
     (P : Profile Alt Voter) (p : Alt) :
