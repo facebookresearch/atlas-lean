@@ -16,7 +16,7 @@ $$\dim \mathcal K_{\mathrm{disg}}(G) = \max_{G' \sqsubseteq G_c,\ \mathcal K_{\m
 
 ## Depends on
 
-- [Feinberg's characterization of the deficiency](../../complex-balancing-and-the-deficiency-zero-theore/card-sub-card-sub-finrank-eq-finrank-ker.md)
+- [Feinberg's characterization of the deficiency](../complex-balancing-and-the-deficiency-zero-theore/card-sub-card-sub-finrank-eq-finrank-ker.md)
 
 ## Expansion
 
