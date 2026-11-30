@@ -1,6 +1,6 @@
 # Stationary chemical master equation
 
-Let `N` be a [chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md)
+Let `N` be a [chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
 with finite species set `S` and finite reaction set `ρ`, let `κ ∈ ℝ^ρ`, and let
 `λ_r(x) = κ_r ∏_s x_s (x_s - 1) ⋯ (x_s - src(r)_s + 1)` be the
 [stochastic mass-action propensities](../../../Biology/systems-biology/stochastic-mass-action-metabolic-control-and-flu/propensity.md)
