@@ -60,7 +60,7 @@ private lemma baseChangeCompTo_inv_fst {X Y Z : Scheme.{u}}
   change (pullback.congrHom rfl hfg ≪≫ (pullbackLeftPullbackSndIso U.hom g f).symm).inv ≫
       pullback.fst U.hom fg = _
   simp only [Iso.trans_inv, Iso.symm_inv, Category.assoc, pullback.congrHom_inv,
-    pullback.map_fst, Category.comp_id, pullbackLeftPullbackSndIso_hom_fst]
+    pullback.lift_fst, Category.comp_id, pullbackLeftPullbackSndIso_hom_fst]
 
 @[reassoc]
 private lemma baseChangeCompTo_inv_snd {X Y Z : Scheme.{u}}
@@ -70,7 +70,7 @@ private lemma baseChangeCompTo_inv_snd {X Y Z : Scheme.{u}}
   change (pullback.congrHom rfl hfg ≪≫ (pullbackLeftPullbackSndIso U.hom g f).symm).inv ≫
       pullback.snd U.hom fg = _
   simp only [Iso.trans_inv, Iso.symm_inv, Category.assoc, pullback.congrHom_inv,
-    pullback.map_snd, Category.comp_id, pullbackLeftPullbackSndIso_hom_snd]
+    pullback.lift_snd, Category.comp_id, pullbackLeftPullbackSndIso_hom_snd]
 
 @[reassoc]
 private lemma baseChange_map_fst {X Y : Scheme.{u}} (f : X ⟶ Y)
@@ -211,7 +211,10 @@ theorem smallEtaleBaseChange_assoc {X Y Z T : Scheme.{u}}
       _ = (A ≫ pullback.fst (pullback.snd U.hom (g ≫ h)) f) ≫
           pullback.fst U.hom (g ≫ h) := (Category.assoc _ _ _).symm
       _ = (pullback.fst (pullback.snd (pullback.snd U.hom h) g) f ≫ a.left) ≫
-          pullback.fst U.hom (g ≫ h) := congrArg (fun e => e ≫ _) hAf
+          pullback.fst U.hom (g ≫ h) := by
+        exact congrArg (fun e :
+          pullback (pullback.snd (pullback.snd U.hom h) g) f ⟶ pullback U.hom (g ≫ h) =>
+            e ≫ pullback.fst U.hom (g ≫ h)) hAf
       _ = pullback.fst (pullback.snd (pullback.snd U.hom h) g) f ≫
           (a.left ≫ pullback.fst U.hom (g ≫ h)) := Category.assoc _ _ _
       _ = pullback.fst (pullback.snd (pullback.snd U.hom h) g) f ≫
