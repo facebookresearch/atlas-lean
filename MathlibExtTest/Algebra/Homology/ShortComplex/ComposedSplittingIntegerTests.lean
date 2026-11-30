@@ -91,7 +91,7 @@ private def splitting₂ : S₂.Splitting where
 
 private abbrev composed := ShortComplex.Splitting.compLeft splitting₁ splitting₂
 private abbrev cofork := ShortComplex.Splitting.compLeftCokernelCofork
-  (f₁ := f₁) (g₁ := g₁) (w₁ := w₁) splitting₂
+  w₁ splitting₂
 private abbrev universal :=
   ShortComplex.Splitting.compLeftCokernelCoforkIsColimit splitting₁ splitting₂
 
