@@ -24,6 +24,7 @@ public import Mathlib.GroupTheory.Coset.Defs
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.NumberTheory.Padics.PadicVal.Defs
+public import MathlibExt.NumberTheory.UnitWeightedConsecutiveExtremalHalves
 
 /-!
 # Unit-weighted zero-sum constants of `ℤ_n`: wishlist
@@ -235,32 +236,6 @@ public theorem_wanted unitEquiv_profile_of_eExtremal {r : ℕ} (hr : 1 ≤ r)
       ∃ c : ZMod (2 ^ r), IsUnit c ∧ ∃ σ : Equiv.Perm (Fin (2 ^ r + r - 1)),
         ∃ b : Fin (2 ^ r + r - 1) → ZMod (2 ^ r), (∀ i, IsUnit (b i)) ∧
           ∀ i, c * y (σ i) = b i * x i
-
-/-- **Halving consecutive unit-weighted zero-sum free sequences modulo a power of two.** Let
-$s \ge 0$, $n = 2^{s+1}$ and $n' = 2^s$. Say that a sequence $y_1, \dots, y_L$ in $\mathbb{Z}_m$ has
-no consecutive unit-weighted zero-sum if there are no indices $1 \le i \le j \le L$ and units
-$a_i, \dots, a_j$ of $\mathbb{Z}_m$ with $a_i y_i + \dots + a_j y_j = 0$. For a sequence
-$x_1, \dots, x_{n-1}$ in $\mathbb{Z}_n$, let $r_l \in \{0, \dots, n - 1\}$ be the representative of
-$x_l$ and let $\bar x_l \in \mathbb{Z}_{n'}$ be the residue of $\lfloor r_l / 2 \rfloor$. Then
-$x_1, \dots, x_{n-1}$ has no consecutive unit-weighted zero-sum if and only if $r_l$ is even for
-every $l \ne n'$, $r_{n'}$ is odd, and neither of the sequences $\bar x_1, \dots, \bar x_{n'-1}$
-and $\bar x_{n'+1}, \dots, \bar x_{n-1}$ in $\mathbb{Z}_{n'}$ has a consecutive unit-weighted
-zero-sum.
-
-Write $U(n)$ for the unit group of $\mathbb{Z}_n$ and $C_{U(n)}(n)$ for the least positive $k$ such
-that every sequence of length $k$ in $\mathbb{Z}_n$ has a consecutive unit-weighted zero-sum. Since
-$C_{U(n)}(n) = n$, the sequences on the left are the $C$-extremal sequences for $U(n)$: those of
-length $C_{U(n)}(n) - 1$ with no consecutive unit-weighted zero-sum.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
-of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Theorem 6.8 (`integers-2024-A38-thm-6-8`). -/
-public theorem_wanted cExtremal_iff_halves (s : ℕ) (x : ℕ → ZMod (2 ^ (s + 1))) :
-    (NoConsecutiveUnitWeightedZeroSum (2 ^ (s + 1)) (2 ^ (s + 1) - 1) x) ↔
-      (∀ j < 2 ^ (s + 1) - 1, j ≠ 2 ^ s - 1 → Even (x j).val) ∧ Odd (x (2 ^ s - 1)).val ∧
-        (NoConsecutiveUnitWeightedZeroSum (2 ^ s) (2 ^ s - 1)
-          (fun j => (((x j).val / 2 : ℕ) : ZMod (2 ^ s)))) ∧
-        (NoConsecutiveUnitWeightedZeroSum (2 ^ s) (2 ^ s - 1)
-          (fun j => (((x (2 ^ s + j)).val / 2 : ℕ) : ZMod (2 ^ s))))
 
 /-- **Consecutive weighted zero-sum constant for interval weights.** Let $n \ge 2$ and
 $1 \le r \le n - 1$, and let $A \subseteq \mathbb{Z}_n$ be the set of residues of
