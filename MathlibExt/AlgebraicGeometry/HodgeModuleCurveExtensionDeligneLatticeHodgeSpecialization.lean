@@ -40,9 +40,8 @@ public noncomputable section
 open CategoryTheory
 open MathlibExt.Geometry.RationalHodgeStructures
 open MathlibExt.Geometry.LimitingHodgeStructures
-open MathlibExt.AlgebraicGeometry.HodgeModuleCurveExtension
 
-namespace WantedExt.AlgebraicGeometry.HodgeModuleCurveExtensionWanted
+namespace MathlibExt.AlgebraicGeometry.HodgeModuleCurveExtension
 
 private theorem constantCoefficient_taylor {V : ModuleCat.{0} ℚ}
     (C : RationalComplexification V) {r : ℕ}
@@ -55,10 +54,14 @@ private theorem constantCoefficient_taylor {V : ModuleCat.{0} ℚ}
   rw [constantCoefficient_latticeEmbedding_apply, e.apply_symm_apply]
   simp [taylorSection, PowerSeries.constantCoeff_mk, iteratedDeriv_zero]
 
-/-- Specialization of the completed geometric Hodge lattice has exactly
-the limiting Hodge fiber, with no chosen unrelated filtration. The Hodge
-lattice lies in the Deligne lattice, where the constant coefficient is the
-value at the closed point. -/
+/-- **Specialization of the completed Hodge lattice.**
+
+Let `H` be a polarized period variation of weight `w` on the complexification of a
+finite-dimensional rational space, with `0 < b` and `(T - 1)^b = 0` for its rational deck
+operator `T`. Let `E` be a given holomorphic extension of the untwisted period filtration
+to the unit disk. For each integer left filtration degree `p`, the constant coefficients
+of the completed Hodge lattice in degree `p` form exactly the fiber of `E` at zero in Hodge
+degree `-p`. The extension `E` is a hypothesis; this theorem does not prove its existence. -/
 public theorem deligne_lattice_hodge_specialization
     (V : ModuleCat.{0} ℚ) [FiniteDimensional ℚ V]
     (C : RationalComplexification V) (r : ℕ)
@@ -111,4 +114,4 @@ public theorem deligne_lattice_hodge_specialization
     exact Submodule.mem_map.mpr ⟨_, Submodule.mem_map.mpr ⟨_, hi, rfl⟩,
       by rw [LinearEquiv.coe_coe, constantCoefficient_taylor, e.apply_symm_apply]⟩
 
-end WantedExt.AlgebraicGeometry.HodgeModuleCurveExtensionWanted
+end MathlibExt.AlgebraicGeometry.HodgeModuleCurveExtension
