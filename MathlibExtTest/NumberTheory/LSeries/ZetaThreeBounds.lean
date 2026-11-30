@@ -17,7 +17,6 @@ public import MathlibExt.NumberTheory.LSeries.ZetaThreeBounds
 @[expose] public section
 
 #check @riemannZeta_three_re_mem_Ioo
-#check @riemannZeta_three_eq_ofReal_re
 
 /-- `ζ(3) < 1.2021`. -/
 example : (riemannZeta 3).re < 1.2021 := riemannZeta_three_re_mem_Ioo_decimal.2
