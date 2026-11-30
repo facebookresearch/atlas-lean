@@ -70,6 +70,15 @@ def ofResolution (P : ProjectiveResolution N) (c : ℕ)
     have hH : IsZero (K.homology j) := (K.sc j).isZero_homology_of_isZero_X₂ hX
     exact hH.of_iso (P.isoLeftDerivedObj F j)
 
+/-- Finite Tor data from a bounded projective resolution retain the chosen cutoff. -/
+@[simp]
+theorem ofResolution_cutoff (P : ProjectiveResolution N) (c : ℕ)
+    (hbound : ∀ j : ℕ, c ≤ j → IsZero (P.complex.X j))
+    (hterms : ∀ j : ℕ, j < c →
+      IsFiniteLength R (((tensoringLeft (ModuleCat.{u} R)).obj M).obj (P.complex.X j))) :
+    (ofResolution R M P c hbound hterms).cutoff = c :=
+  rfl
+
 /-- The finite Tor Euler characteristic constructed from a bounded projective resolution
 is the signed sum of the lengths of its actual tensor homology groups. The same cutoff c
 is used on both sides, and the coefficient module need not be flat. -/

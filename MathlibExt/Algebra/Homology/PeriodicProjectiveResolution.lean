@@ -86,17 +86,21 @@ private lemma alternatingComplex_augment_acyclic
     exact hEpi
   · rw [HomologicalComplex.exactAt_iff'
       ((alternatingComplex U hOdd hEven).augment π w') 2 1 0 (by simp) (by simp)]
-    dsimp only [ChainComplex.augment, HomologicalComplex.sc',
-      HomologicalComplex.shortComplexFunctor']
-    simpa [alternatingComplex, HomologicalComplex.alternatingConst] using hAug
+    dsimp only [HomologicalComplex.sc', HomologicalComplex.shortComplexFunctor']
+    rw [ChainComplex.augment_d_succ_succ, ChainComplex.augment_d_one_zero,
+      alternatingComplex_d_one_zero]
+    dsimp only [ChainComplex.augment, alternatingComplex, HomologicalComplex.alternatingConst]
+    exact hAug
   · rw [HomologicalComplex.exactAt_iff'
       ((alternatingComplex U hOdd hEven).augment π w')
         (n + 3) (n + 2) (n + 1) (by simp) (by simp)]
     have hn := alternatingComplex_exact_succ U hOdd hEven hOddExact hEvenExact n
     rw [HomologicalComplex.exactAt_iff'
       (alternatingComplex U hOdd hEven) (n + 2) (n + 1) n (by simp) (by simp)] at hn
-    simpa only [HomologicalComplex.sc', HomologicalComplex.shortComplexFunctor',
-      ChainComplex.augment_X_succ, ChainComplex.augment_d_succ_succ] using hn
+    dsimp only [HomologicalComplex.sc', HomologicalComplex.shortComplexFunctor'] at hn ⊢
+    rw [ChainComplex.augment_d_succ_succ, ChainComplex.augment_d_succ_succ]
+    dsimp only [ChainComplex.augment]
+    exact hn
 
 variable [Projective U]
 
@@ -120,9 +124,10 @@ def ofAlternatingConst
         change Projective U
         infer_instance
       π := (ChainComplex.toSingle₀Equiv K X).symm ⟨π, w'⟩
-      quasiIso := ChainComplex.quasiIso_toSingle₀_of_augment_acyclic K X π w'
-        (alternatingComplex_augment_acyclic U hOdd hEven
-          hOddExact hEvenExact π w hAug hEpi w') }
+      quasiIso := by
+        apply ChainComplex.quasiIso_toSingle₀_of_augment_acyclic K X π w'
+        exact alternatingComplex_augment_acyclic U hOdd hEven
+          hOddExact hEvenExact π w hAug hEpi w' }
 
 variable (hOddExact : (ShortComplex.mk φ ψ hOdd).Exact)
   (hEvenExact : (ShortComplex.mk ψ φ hEven).Exact)
@@ -152,6 +157,8 @@ theorem ofAlternatingConst_d_one_zero :
 theorem ofAlternatingConst_π_f_zero :
     (ofAlternatingConst U hOdd hEven hOddExact hEvenExact π w hAug hEpi).π.f 0 = π := by
   dsimp only [ofAlternatingConst]
-  exact ChainComplex.toSingle₀Equiv_symm_apply_f_zero π _
+  exact ChainComplex.toSingle₀Equiv_symm_apply_f_zero
+    (C := HomologicalComplex.alternatingConst U hOdd hEven
+      (fun _ _ => ComplexShape.down_nat_odd_add)) (X := X) π _
 
 end CategoryTheory.ProjectiveResolution

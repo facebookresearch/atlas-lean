@@ -106,7 +106,7 @@ private lemma tau_cycle : (K.d 1 0).hom tau = 0 := by
     rw [TensorProduct.smul_tmul', annihilate_value, TensorProduct.zero_tmul]
   have hd := congrArg (fun f : K.X 1 ⟶ K.X 0 => f.hom tau) tensor_d
   have he : (multR • (𝟙 (K.X 1))).hom tau = multR • tau := by
-    rw [ModuleCat.hom_smul, LinearMap.smul_apply, LinearMap.id_apply]
+    rw [ModuleCat.hom_smul, ModuleCat.hom_id, LinearMap.smul_apply, LinearMap.id_apply]
   exact hd.trans (he.trans ht)
 
 private def representative : U ⟶ K.X 1 :=
@@ -157,16 +157,20 @@ private theorem shortExact : S.ShortExact :=
 
 private theorem nonsplit : ¬ Nonempty S.Splitting := by
   rintro ⟨s⟩
-  have h := congrArg (fun f : U ⟶ U => f.hom oneU) s.f_r
-  change s.r.hom (mulThree.hom oneU) = oneU at h
-  rw [mulThree_eq, ModuleCat.hom_smul, LinearMap.smul_apply,
-    LinearMap.id_apply, s.r.hom.map_smul] at h
+  let r : U ⟶ U := s.r
+  have hr : mulThree ≫ r = 𝟙 U := s.f_r
+  have h := congrArg (fun f : U ⟶ U => f.hom oneU) hr
+  change r.hom (mulThree.hom oneU) = oneU at h
+  rw [mulThree_eq, ModuleCat.hom_smul, ModuleCat.hom_id, LinearMap.smul_apply,
+    LinearMap.id_apply, r.hom.map_smul] at h
   have hi := congrArg (fun x : U => x.down.unop) h
-  change (s.r.hom oneU).down.unop * 3 = 1 at hi
+  change (r.hom oneU).down.unop * 3 = 1 at hi
   omega
 
-private lemma finiteLength_X : IsFiniteLength R X :=
-  isFiniteLength_iff_isNoetherian_isArtinian.mpr ⟨inferInstance, isArtinian_of_finite⟩
+private lemma finiteLength_X : IsFiniteLength R X := by
+  change IsFiniteLength R A
+  exact isFiniteLength_iff_isNoetherian_isArtinian.mpr
+    ⟨isNoetherian_of_finite R A, isArtinian_of_finite (R := R) (M := A)⟩
 
 private theorem tensor_terms_finite (j : ℕ) (hj : j < 2) :
     IsFiniteLength R (F.obj (P.complex.X j)) := by
@@ -218,14 +222,18 @@ private def fromLeftMiddle : FiniteTorData R S.X₃ X :=
 
 example : S.ShortExact := shortExact
 example : ¬ Nonempty S.Splitting := nonsplit
-example : fromEndpoints.cutoff = 2 := rfl
-example : fromMiddleRight.cutoff = 3 := rfl
-example : fromLeftMiddle.cutoff = 3 := rfl
+example : fromEndpoints.cutoff = 2 := by
+  simp [fromEndpoints, leftData, rightData, regularDataSecond, quotientDataSecond]
+example : fromMiddleRight.cutoff = 3 := by
+  simp [fromMiddleRight, middleData, rightData, regularDataSecond, quotientDataSecond]
+example : fromLeftMiddle.cutoff = 3 := by
+  simp [fromLeftMiddle, leftData, middleData, regularDataSecond]
 
 example : Module.length R (((Tor C 1).obj S.X₃).obj X) ≠ ⊤ :=
   FiniteTorData.length_ne_top_all R fromLeftMiddle 1
 example : IsZero (((Tor C 3).obj S.X₁).obj X) :=
-  fromMiddleRight.vanishes 3 (by decide)
+  fromMiddleRight.vanishes 3 (by
+    simp [fromMiddleRight, middleData, rightData, regularDataSecond, quotientDataSecond])
 
 example : torEulerCharacteristic R fromEndpoints =
     torEulerCharacteristic R leftData + torEulerCharacteristic R rightData :=
@@ -243,7 +251,10 @@ example : torEulerCharacteristic R leftData - torEulerCharacteristic R middleDat
 private theorem quotient_euler_zero : torEulerCharacteristic R rightData = 0 := by
   have he := FiniteTorData.euler_exact R X shortExact leftData middleData rightData
   have hi := torEulerCharacteristic_eq_of_data R leftData middleData
-  omega
+  change torEulerCharacteristic R leftData - torEulerCharacteristic R middleData +
+    torEulerCharacteristic R rightData = 0 at he
+  rw [hi] at he
+  simpa only [sub_self, zero_add] using he
 
 example : torEulerCharacteristic R fromLeftMiddle = 0 :=
   (torEulerCharacteristic_eq_of_data R fromLeftMiddle rightData).trans quotient_euler_zero
@@ -254,12 +265,12 @@ private def coefficientTorMap (r : R) : T ⟶ T :=
 
 private lemma coefficientTorMap_eq (r : R) : coefficientTorMap r = r • (𝟙 T) := by
   dsimp only [coefficientTorMap, coefficientMap]
-  rw [Functor.map_smul, Functor.map_id, NatTrans.app_smul]
-  rfl
+  simp only [(Tor C 1).map_smul, (Tor C 1).map_id, NatTrans.app_smul, NatTrans.id_app]
 
 private lemma coefficientTorMap_apply (r : R) (x : T) :
     (coefficientTorMap r).hom x = r • x := by
-  rw [coefficientTorMap_eq, ModuleCat.hom_smul, LinearMap.smul_apply, LinearMap.id_apply]
+  rw [coefficientTorMap_eq, ModuleCat.hom_smul, ModuleCat.hom_id,
+    LinearMap.smul_apply, LinearMap.id_apply]
 
 private lemma detector_coefficient (r : R) :
     detector.hom ((coefficientTorMap r).hom xi) = r • value := by

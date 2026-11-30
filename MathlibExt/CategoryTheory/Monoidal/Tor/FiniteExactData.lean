@@ -68,6 +68,13 @@ def ofExactMiddle (h₁ : FiniteTorData R S.X₁ N) (h₃ : FiniteTorData R S.X�
     have hright : IsZero Q.X₃ := h₃.vanishes j ((le_max_right _ _).trans hj)
     exact hQ.isZero_X₂ (hleft.eq_of_src _ _) (hright.eq_of_tgt _ _)
 
+/-- The middle data retain the maximum of the endpoint cutoffs. -/
+@[simp]
+theorem ofExactMiddle_cutoff (h₁ : FiniteTorData R S.X₁ N)
+    (h₃ : FiniteTorData R S.X₃ N) :
+    (ofExactMiddle R N hS h₁ h₃).cutoff = max h₁.cutoff h₃.cutoff :=
+  rfl
+
 /-- In a short exact sequence `0 → A → B → C → 0`, finite data for `Tor(B,N)` and
 `Tor(C,N)` give finite data for `Tor(A,N)`. The cutoff is the maximum of the given cutoffs,
 using the exact row `Tor_{j+1}(C,N) → Tor_j(A,N) → Tor_j(B,N)`. -/
@@ -94,6 +101,13 @@ def ofExactLeft (h₂ : FiniteTorData R S.X₂ N) (h₃ : FiniteTorData R S.X₃
       h₃.vanishes (j + 1) ((le_max_right _ _).trans (hj.trans (Nat.le_succ j)))
     have hright : IsZero Q.X₃ := h₂.vanishes j ((le_max_left _ _).trans hj)
     exact hQ.isZero_X₂ (hleft.eq_of_src _ _) (hright.eq_of_tgt _ _)
+
+/-- The left data retain the maximum of the middle and right cutoffs. -/
+@[simp]
+theorem ofExactLeft_cutoff (h₂ : FiniteTorData R S.X₂ N)
+    (h₃ : FiniteTorData R S.X₃ N) :
+    (ofExactLeft R N hS h₂ h₃).cutoff = max h₂.cutoff h₃.cutoff :=
+  rfl
 
 /-- In a short exact sequence `0 → A → B → C → 0`, finite data for `Tor(A,N)` and
 `Tor(B,N)` give finite data for `Tor(C,N)` at `max c_B (c_A + 1)`. The shift accounts for
@@ -137,5 +151,12 @@ def ofExactRight (h₁ : FiniteTorData R S.X₁ N) (h₂ : FiniteTorData R S.X�
         have h := (le_max_right h₂.cutoff (h₁.cutoff + 1)).trans hj
         omega)
       exact hQ.isZero_X₂ (hleft.eq_of_src _ _) (hright.eq_of_tgt _ _)
+
+/-- The right data retain the one-degree shift of the left cutoff. -/
+@[simp]
+theorem ofExactRight_cutoff (h₁ : FiniteTorData R S.X₁ N)
+    (h₂ : FiniteTorData R S.X₂ N) :
+    (ofExactRight R N hS h₁ h₂).cutoff = max h₂.cutoff (h₁.cutoff + 1) :=
+  rfl
 
 end CategoryTheory.FiniteTorData
