@@ -5,6 +5,7 @@ The index of a subgroup, subgroups of index two, products with a normal subgroup
 - [Index of a subgroup](subgroup-index.md)
 - [A subgroup of index two is normal](index-two-subgroup-is-normal.md)
 - [The product of a subgroup and a normal subgroup](product-with-normal-subgroup.md)
+- [Normal core of a subgroup](normal-core.md)
 
 ## In Mathlib
 
