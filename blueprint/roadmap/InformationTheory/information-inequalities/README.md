@@ -10,9 +10,12 @@ Inequalities relating entropies, divergences and mutual information, such as the
 - [Csiszár–Kullback–Pinsker inequality for strictly positive distributions](csiszar-kullback-pinsker.md)
 - [Csiszár–Kullback–Pinsker inequality with zero entries allowed](csiszar-kullback-pinsker-of-nonneg.md)
 - [Total variation and Pinsker's inequality](total-variation-and-pinsker-s-inequality/README.md)
+- [Gaussian channels and KL divergence](gaussian-channels-and-kl-divergence/README.md)
+- [Hypothesis testing, hashing and typicality](hypothesis-testing-hashing-and-typicality/README.md)
 - [Strong data processing and Dobrushin's coefficient](strong-data-processing-and-dobrushin-s-coefficie/README.md)
 - [Binary Pinsker inequality on the closed interval](binary-pinsker-of-mem-icc.md)
 - [I-projections](i-projections/README.md)
+- [Rényi divergence](r-nyi-divergence/README.md)
 - [f-divergences](f-divergences/README.md)
 - [Bosonic Fock states and the passive beam-splitter output condition](beam-splitter-fock-model.md)
 
@@ -30,3 +33,4 @@ Inequalities relating entropies, divergences and mutual information, such as the
 - [Collision Probability, Hash Isolation and Smoothed Extraction](collision-entropy-and-smoothed-extraction/README.md)
 - [KL Tensorization and Conditioning of Product Distributions](kl-tensorization-and-product-conditioning/README.md)
 - [Renyi, Chi-Square and Hockey-Stick Divergences](renyi-chi-square-and-hockey-stick-divergences/README.md)
+- [Undecidability of information inequalities](undecidability-of-information-inequalities/README.md)

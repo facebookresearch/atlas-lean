@@ -1,0 +1,14 @@
+# Likelihood and parsimony
+
+Character-based computation on a given tree: Felsenstein's pruning algorithm for site likelihoods, Fitch and Sankoff small parsimony, joint maximum-likelihood ancestral reconstruction, and scores built on them such as the PhyloCSF coding classifier and evolutionary conservation scores.
+
+- [Felsenstein's pruning algorithm](felsenstein-s-pruning-algorithm/README.md)
+- [Small parsimony problem](small-parsimony-problem/README.md)
+- [Maximum-likelihood ancestral reconstruction](maximum-likelihood-ancestral-reconstruction/README.md)
+- [PhyloCSF coding classifier](phylocsf-coding-classifier/README.md)
+- [Evolutionary conservation scores](evolutionary-conservation-scores/README.md)
+- [Hardwired and softwired parsimony complexity](hardwired-and-softwired-parsimony-complexity/README.md)
+- [Microergodicity of Ornstein–Uhlenbeck tree models](microergodicity-of-ornstein-uhlenbeck-tree-models/README.md)
+- [Ornstein–Uhlenbeck trait evolution on trees](ornstein-uhlenbeck-trait-evolution-on-trees/README.md)
+
+- [Generalized pruning on subsplit DAGs](generalized-pruning-on-subsplit-dags/README.md)
