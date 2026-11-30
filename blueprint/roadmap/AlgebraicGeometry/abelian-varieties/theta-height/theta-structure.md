@@ -5,7 +5,7 @@ level $r$ that define the [theta height](theta-height.md), following Pazuki, §2
 pp. 27–29.
 
 Let $k$ be an algebraically closed field of characteristic zero, $A$ an
-[abelian variety](../abelian-scheme.md) of dimension $g$ over $k$, $L$ an ample line bundle on $A$,
+[abelian variety](../abelian-schemes/abelian-scheme.md) of dimension $g$ over $k$, $L$ an ample line bundle on $A$,
 rigidified at the origin, that is
 [symmetric](../../not-yet-classified/canonical-polarization-data/is-symmetric.md),
 $[-1]^* L \cong L$, and defines a principal [polarization](../polarization.md), so that
@@ -86,7 +86,7 @@ the Siegel upper half space.
 
 ## Depends on
 
-- [Abelian scheme](../abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over a field
 - [Is Symmetric](../../not-yet-classified/canonical-polarization-data/is-symmetric.md), for
   symmetric line bundles, $[-1]^* L \cong L$
 - [Polarization](../polarization.md), for the principal polarization $\varphi_L$
