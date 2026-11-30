@@ -21,11 +21,12 @@ If `P : M →+ N →+ T` is a biadditive pairing of abelian groups and `N` is to
 divisible in `N` when `M` is torsion.
 
 With `D` the maximal divisible subgroup, this is the statement that the Cassels–Tate pairing kills
-the divisible subgroups: J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, Chapter I, end
-of the proof of Theorem 6.13 (a), p. 88 ("because the groups are torsion, the pairing must kill the
-divisible subgroups"). The divisibility hypothesis asks for a divisor in `M`, as in the definition
-of the maximal divisible subgroup in B. Poonen and M. Stoll, *The Cassels-Tate pairing on polarized
-abelian varieties*, Ann. of Math. (2) 150 (1999), 1109–1149, §2, p. 1112.
+the divisible subgroups: J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., Chapter I,
+Theorem 6.13(a) (p. 82) and its proof (p. 88); printed page numbers ("because the groups are
+torsion, the pairing must kill the divisible subgroups"). The divisibility hypothesis asks for a
+divisor in `M`, as in the definition of the maximal divisible subgroup in B. Poonen and M. Stoll,
+*The Cassels-Tate pairing on polarized abelian varieties*, Ann. of Math. (2) 150 (1999),
+1109–1149, §2, p. 1112.
 -/
 
 set_option autoImplicit false
