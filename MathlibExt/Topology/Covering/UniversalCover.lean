@@ -67,6 +67,7 @@ space follows from Mathlib's homotopy lifting for covering maps
   space).
 * J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Proposition A.60 (the existence of
   a universal covering, in its topological form).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
