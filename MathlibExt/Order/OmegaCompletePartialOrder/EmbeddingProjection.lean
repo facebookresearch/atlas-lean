@@ -18,7 +18,8 @@ An embedding-projection pair from an ω-complete partial order `D` to another, `
 Scott-continuous maps `e : D → E` and `p : E → D` with `p ∘ e = id` and `e ∘ p ≤ id`
 (S. Abramsky and A. Jung, *Domain theory*, Handbook of Logic in Computer Science, vol. 3, 1994,
 Definition 3.1.15). This file defines them over Mathlib's ω-complete partial orders and
-Scott-continuous maps `α →𝒄 β`, and proves:
+ω-Scott-continuous maps `α →𝒄 β`, that is, monotone maps preserving suprema of ω-chains, and
+proves:
 
 * `EmbeddingProjectionPair.gc` and `EmbeddingProjectionPair.toGaloisCoinsertion`: `e` is left
   adjoint to `p`, and the pair is a Galois coinsertion; hence `e` is injective, `p` is
@@ -26,15 +27,17 @@ Scott-continuous maps `α →𝒄 β`, and proves:
   (Section 3.1.4);
 * `EmbeddingProjectionPair.refl` and `EmbeddingProjectionPair.trans`: identities and composition;
 * `ContinuousHom.arrowMap` and `EmbeddingProjectionPair.arrow`: pairs `D ⇄ E` and `D' ⇄ E'` lift
-  to a pair between the continuous function spaces `D →𝒄 D'` and `E →𝒄 E'`, by `f ↦ e' ∘ f ∘ p`
-  and `g ↦ p' ∘ g ∘ e`, the function-space construction (Section 3.2.2) applied to embeddings as
-  in Proposition 5.2.6; `EmbeddingProjectionPair.lift` is the case of `D →𝒄 D` and `E →𝒄 E`;
+  to a pair between the ω-Scott-continuous function spaces `D →𝒄 D'` and `E →𝒄 E'`, by
+  `f ↦ e' ∘ f ∘ p` and `g ↦ p' ∘ g ∘ e`, the function-space construction (Section 3.2.2)
+  applied to embeddings as in Proposition 5.2.6; `EmbeddingProjectionPair.lift` is the case of
+  `D →𝒄 D` and `E →𝒄 E`;
 * `EmbeddingProjectionPair.arrow_refl` and `EmbeddingProjectionPair.arrow_trans`: the lifting
   preserves identities and composition.
 
-Abramsky and Jung work with directed-complete partial orders and suprema of directed sets. Here
-the orders are ω-complete and the maps preserve suprema of ω-chains; the laws and the lifting are
-the same.
+Abramsky and Jung work with directed-complete partial orders, and their Scott-continuous maps
+preserve suprema of all directed sets. Here the orders are ω-complete and the maps are only
+required to preserve suprema of ω-chains, which is a weaker condition in general; the laws and
+the formulas of the lifting are the same.
 -/
 
 @[expose] public section
@@ -44,9 +47,9 @@ namespace OmegaCompletePartialOrder
 universe u v w u' v' w'
 
 /-- **Embedding-projection pair.** For ω-complete partial orders `D` and `E`, an
-embedding-projection pair from `D` to `E` consists of Scott-continuous maps `emb : D → E` and
-`proj : E → D` such that `proj (emb x) = x` for every `x` in `D` and `emb (proj y) ≤ y` for
-every `y` in `E`. -/
+embedding-projection pair from `D` to `E` consists of ω-Scott-continuous maps (monotone maps
+preserving suprema of ω-chains) `emb : D → E` and `proj : E → D` such that `proj (emb x) = x`
+for every `x` in `D` and `emb (proj y) ≤ y` for every `y` in `E`. -/
 structure EmbeddingProjectionPair (D : Type u) (E : Type v)
     [OmegaCompletePartialOrder D] [OmegaCompletePartialOrder E] where
   /-- The embedding. -/
@@ -77,15 +80,9 @@ and the same projection are equal. -/
 /-- **The embedding is left adjoint to the projection.** For an embedding-projection pair `p`
 from `D` to `E`, `p.emb x ≤ y` holds if and only if `x ≤ p.proj y`, for every `x` in `D` and
 `y` in `E`. -/
-theorem gc (p : EmbeddingProjectionPair D E) : GaloisConnection p.emb p.proj := by
-  intro x y
-  constructor
-  · intro h
-    calc x = p.proj (p.emb x) := (p.proj_emb x).symm
-      _ ≤ p.proj y := p.proj.monotone h
-  · intro h
-    calc p.emb x ≤ p.emb (p.proj y) := p.emb.monotone h
-      _ ≤ y := p.emb_proj_le y
+theorem gc (p : EmbeddingProjectionPair D E) : GaloisConnection p.emb p.proj :=
+  GaloisConnection.monotone_intro p.proj.monotone p.emb.monotone (fun x => (p.proj_emb x).ge)
+    p.emb_proj_le
 
 /-- **An embedding-projection pair is a Galois coinsertion.** The embedding of an
 embedding-projection pair is left adjoint to its projection, and the projection of the embedding
@@ -151,9 +148,10 @@ variable {D : Type u} {E : Type v} {F : Type w} {D' : Type u'} {E' : Type v'} {F
   [OmegaCompletePartialOrder D] [OmegaCompletePartialOrder E] [OmegaCompletePartialOrder F]
   [OmegaCompletePartialOrder D'] [OmegaCompletePartialOrder E'] [OmegaCompletePartialOrder F']
 
-/-- **Conjugation of continuous maps.** For Scott-continuous maps `e : D' → E'` and
-`p : E → D`, the map sending a Scott-continuous map `f : D → D'` to `e ∘ f ∘ p : E → E'` is a
-Scott-continuous map between the continuous function spaces, ordered pointwise. -/
+/-- **Conjugation of ω-Scott-continuous maps.** For ω-Scott-continuous maps (monotone maps
+preserving suprema of ω-chains) `e : D' → E'` and `p : E → D`, the map sending an
+ω-Scott-continuous map `f : D → D'` to `e ∘ f ∘ p : E → E'` is an ω-Scott-continuous map between
+the spaces of ω-Scott-continuous maps, ordered pointwise. -/
 def ContinuousHom.arrowMap (e : D' →𝒄 E') (p : E →𝒄 D) : (D →𝒄 D') →𝒄 (E →𝒄 E') :=
   ContinuousHom.ofFun (fun f => e.comp (f.comp p)) (by exact .of_monotone_map_ωSup ⟨
     fun f g h y => e.monotone (h (p y)), fun c => ContinuousHom.ext _ _ fun y => by
@@ -168,10 +166,10 @@ theorem ContinuousHom.arrowMap_apply (e : D' →𝒄 E') (p : E →𝒄 D) (f : 
 
 namespace EmbeddingProjectionPair
 
-/-- **Lifting to continuous function spaces.** For embedding-projection pairs `p` from `D` to
-`E` and `q` from `D'` to `E'`, the maps `f ↦ q.emb ∘ f ∘ p.proj` and
-`g ↦ q.proj ∘ g ∘ p.emb` form an embedding-projection pair from the continuous function space
-`D →𝒄 D'` to the continuous function space `E →𝒄 E'`. -/
+/-- **Lifting to ω-Scott-continuous function spaces.** For embedding-projection pairs `p` from
+`D` to `E` and `q` from `D'` to `E'`, the maps `f ↦ q.emb ∘ f ∘ p.proj` and
+`g ↦ q.proj ∘ g ∘ p.emb` form an embedding-projection pair from the space `D →𝒄 D'` of
+ω-Scott-continuous maps to the space `E →𝒄 E'` of ω-Scott-continuous maps. -/
 def arrow (p : EmbeddingProjectionPair D E) (q : EmbeddingProjectionPair D' E') :
     EmbeddingProjectionPair (D →𝒄 D') (E →𝒄 E') where
   emb := ContinuousHom.arrowMap q.emb p.proj
@@ -180,25 +178,28 @@ def arrow (p : EmbeddingProjectionPair D E) (q : EmbeddingProjectionPair D' E') 
     (show q.proj (q.emb (f (p.proj (p.emb x)))) = f x by rw [p.proj_emb, q.proj_emb])
   emb_proj_le := by intro g y; exact (q.emb_proj_le _).trans (g.monotone (p.emb_proj_le y))
 
-/-- **Lifting to continuous endomaps.** An embedding-projection pair `p` from `D` to `E` lifts to
-an embedding-projection pair from the continuous self-maps of `D` to those of `E`. -/
+/-- **Lifting to ω-Scott-continuous endomaps.** An embedding-projection pair `p` from `D` to `E`
+lifts to an embedding-projection pair from the ω-Scott-continuous self-maps of `D` to those of
+`E`. -/
 def lift (p : EmbeddingProjectionPair D E) : EmbeddingProjectionPair (D →𝒄 D) (E →𝒄 E) :=
   p.arrow p
 
 /-- **The embedding of the lifted pair.** For an embedding-projection pair `p` from `D` to `E`,
-the lifted embedding sends a continuous self-map `f` of `D` to `p.emb ∘ f ∘ p.proj`. -/
+the lifted embedding sends an ω-Scott-continuous self-map `f` of `D` to
+`p.emb ∘ f ∘ p.proj`. -/
 theorem lift_emb_apply (p : EmbeddingProjectionPair D E) (f : D →𝒄 D) :
     p.lift.emb f = p.emb.comp (f.comp p.proj) := by
   rfl
 
 /-- **The projection of the lifted pair.** For an embedding-projection pair `p` from `D` to `E`,
-the lifted projection sends a continuous self-map `g` of `E` to `p.proj ∘ g ∘ p.emb`. -/
+the lifted projection sends an ω-Scott-continuous self-map `g` of `E` to
+`p.proj ∘ g ∘ p.emb`. -/
 theorem lift_proj_apply (p : EmbeddingProjectionPair D E) (g : E →𝒄 E) :
     p.lift.proj g = p.proj.comp (g.comp p.emb) := by
   rfl
 
 /-- **Lifting preserves identities.** The lifting of the identity pairs of `D` and `D'` is the
-identity pair of the continuous function space `D →𝒄 D'`. -/
+identity pair of the space `D →𝒄 D'` of ω-Scott-continuous maps. -/
 theorem arrow_refl :
     (EmbeddingProjectionPair.refl D).arrow (EmbeddingProjectionPair.refl D') =
       EmbeddingProjectionPair.refl (D →𝒄 D') := by
