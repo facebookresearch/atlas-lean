@@ -1,7 +1,7 @@
 # Abelian subvariety of bounded degree from the period theorem
 
 Let $k$ be a number field, with algebraic closure $\bar k$. For an
-[abelian variety](../abelian-scheme.md) $B$ over $k$, write $B$, up to isogeny over $\bar k$, as
+[abelian variety](../abelian-schemes/abelian-scheme.md) $B$ over $k$, write $B$, up to isogeny over $\bar k$, as
 $\prod_{i=1}^t B_i^{r_i}$ with $B_i$ simple over $\bar k$ and pairwise non-isogenous, and put
 
 $$\nu(B) = \sum_{i=1}^t \frac{2 (\dim B_i)^2}{\operatorname{rk}_\mathbb{Z}
@@ -63,7 +63,7 @@ isogénies*, pp. 2095–2097).
 - [Zarhin's trick](../zarhin-trick.md), for the principal polarizations of $Z(A)$ and $Z(B)$
 - [Dual abelian variety](../dual-abelian-variety.md), for $\widehat C$
 - [Polarization](../polarization.md), for principal and product polarizations
-- [Abelian scheme](../abelian-scheme.md), for abelian varieties over $k$
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over $k$
 - [Poincaré's complete reducibility theorem](complete-reducibility/poincare-reducibility.md), for the decomposition of
   $B$, up to isogeny over $\bar k$, into powers of simple abelian varieties
 
