@@ -15,8 +15,9 @@ public import Mathlib.Data.Finset.Prod
 # Computing bounded subset sums with a small upper cutoff
 
 When only subsets of size one or two are allowed, the sumset is the union of the input set
-and the sums of distinct pairs. In the mixed-sign bound, when the upper cutoff is smaller than
-both sign counts, the bound subtracts a triangular correction for each sign.
+and the sums of distinct pairs. In the mixed-sign bound, under `1 ≤ α < n + p - β < n ≤ p`,
+the upper cutoff `n + p - β` is smaller than both sign counts, and the bound subtracts a
+triangular correction for each sign.
 
 ## References
 
