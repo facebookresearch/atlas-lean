@@ -11,7 +11,6 @@ module
 import MathlibExt.Algebra.Homology.CochainGradedPairingDifferential
 import MathlibExt.Algebra.Homology.CochainGradedPairingHomologyLaws
 import Mathlib.Algebra.Algebra.Bilinear
-import MathlibExt.CategoryTheory.NatIso.ComparisonCoherence
 import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 import Mathlib.LinearAlgebra.Matrix.StdBasis
@@ -140,13 +139,18 @@ example (a b : R) (p q : ℕ) :
 private def restrictedCarriers : ModuleCat.{u} R ⥤ Type u :=
   ModuleCat.restrictScalars (Int.castRingHom R) ⋙ forget (ModuleCat.{u} ℤ)
 
-/-- The general comparison API recovers the nonzero product class after scalar restriction. -/
+/-- The mapped coordinate isomorphism recovers the product class after scalar restriction. -/
 example (p q : ℕ) (x y : A) :
     (restrictedCarriers R).map (coordinate R A (p + q)).inv (x * y) =
       ((pairing R A).pairHomology p q).hom (cls R A p x ⊗ₜ[R] cls R A q y) := by
-  apply Functor.map_iso_inv_point (restrictedCarriers R) (coordinate R A (p + q))
-    (((pairing R A).pairHomology p q).hom (cls R A p x ⊗ₜ[R] cls R A q y)) (x * y)
-  exact product_coordinate R A p q x y
+  let F := restrictedCarriers R
+  let e := coordinate R A (p + q)
+  let z := ((pairing R A).pairHomology p q).hom (cls R A p x ⊗ₜ[R] cls R A q y)
+  have h := types_congr_hom (F.mapIso e).hom_inv_id z
+  change F.map e.inv (F.map e.hom z) = z at h
+  have hz : F.map e.hom z = x * y := product_coordinate R A p q x y
+  rw [hz] at h
+  exact h
 
 end General
 
