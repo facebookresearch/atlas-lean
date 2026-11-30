@@ -79,15 +79,10 @@ omit [IsTopologicalGroup G] in
 lemma mem_oneCoboundaries_iff (f : C(G, X)) :
     f ∈ oneCoboundaries X ↔ ∃ m : X, ∀ g : G, f g = X.ρ g m - m := Iff.rfl
 
-omit [TopologicalSpace G] [IsTopologicalGroup G] in
--- The action of a product is the composite of the actions.
-lemma ρ_apply_ρ_apply (g h : G) (v : X) : X.ρ g (X.ρ h v) = X.ρ (g * h) v := by
-  simp [map_mul]
-
 omit [IsTopologicalGroup G] in
 lemma oneCoboundaries_le_oneCocycles : oneCoboundaries X ≤ oneCocycles X := by
   rintro f ⟨m, hm⟩ g h
-  simp only [hm, map_sub, ρ_apply_ρ_apply]
+  simp only [hm, map_sub, ContRepresentation.apply_apply]
   abel
 
 -- The differential on homogeneous `0`-cochains, pointwise.
@@ -168,7 +163,7 @@ lemma homogeneousOfOneCochain_mem (f : C(G, X)) :
   intro g
   ext x y
   rw [coind₁_apply_apply, coind₁_apply_apply, homogeneousOfOneCochain_apply,
-    homogeneousOfOneCochain_apply, ρ_apply_ρ_apply, mul_inv_cancel_left,
+    homogeneousOfOneCochain_apply, ContRepresentation.apply_apply, mul_inv_cancel_left,
     show (g⁻¹ * x)⁻¹ * (g⁻¹ * y) = x⁻¹ * y by group]
 
 -- The homogeneous `1`-cochain of a `1`-cocycle is a homogeneous `1`-cocycle.
@@ -180,7 +175,7 @@ lemma homogeneousOfOneCochain_mem_ker (f : oneCocycles X) :
   simp only [homogeneousOfOneCochain_apply]
   have hf := f.2 (x⁻¹ * y) (y⁻¹ * z)
   rw [show x⁻¹ * y * (y⁻¹ * z) = x⁻¹ * z by group] at hf
-  rw [hf, map_add, ρ_apply_ρ_apply, mul_inv_cancel_left]
+  rw [hf, map_add, ContRepresentation.apply_apply, mul_inv_cancel_left]
   abel
 
 /-- **Homogeneous and inhomogeneous continuous `1`-cocycles.** If the action of `G` on `X` is
@@ -225,13 +220,13 @@ theorem oneCocyclesMap_mem_oneCoboundaries_iff (σ : ((homogeneousCochains X).d 
       rw [mem_invariants]
       intro g
       ext x
-      simp only [coind₁_apply_apply, hτ, ρ_apply_ρ_apply, mul_inv_cancel_left]
+      simp only [coind₁_apply_apply, hτ, ContRepresentation.apply_apply, mul_inv_cancel_left]
     refine ⟨⟨τ, hτmem⟩, ?_⟩
     apply Subtype.ext
     rw [ContinuousLinearMap.coe_coe, homogeneousCochains.d_apply]
     ext x y
     rw [d_one_apply, hτ, hτ, homogeneous_one_apply X σ.1 x y, ← oneCocyclesMap_apply,
-      hm, map_sub, ρ_apply_ρ_apply, mul_inv_cancel_left]
+      hm, map_sub, ContRepresentation.apply_apply, mul_inv_cancel_left]
   · rintro ⟨τ, hτ⟩
     refine ⟨τ.1 1, fun g => ?_⟩
     have h1 := congrArg (fun s : (homogeneousCochains X).X 1 => (s.1 1 g : X)) hτ
