@@ -15,25 +15,33 @@ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 /-!
 # Poincaré lemma for 1-forms on star-convex open sets
 
-Mathlib proves that a closed `1`-form on a convex set is exact
+As in Mathlib, a `1`-form is a map `ω : E → E →L[𝕜] F`, and it is closed when its derivative is
+symmetric, `fderiv ℝ ω a x y = fderiv ℝ ω a y x`. Mathlib proves that if `F` is complete and `ω`
+is real-differentiable with symmetric derivative on an open convex set, then `ω` is exact there
 (`Convex.exists_forall_hasFDerivAt_of_fderiv_symmetric`). Here we extend this to open sets that
-are star-convex about a point `c`. As in Mathlib, a `1`-form is a map `ω : E → E →L[𝕜] F`, and it
-is closed when its derivative is symmetric, `fderiv ℝ ω a x y = fderiv ℝ ω a y x`.
+are star-convex about a point `c`.
 
-The potential is `b ↦ ∫ᶜ x in Path.segment c b, ω x`, that is,
-`b ↦ ∫ t in 0..1, ω (c + t • (b - c)) (b - c)`. To differentiate it at `b`, note that the
-segment from `c` to `b` is a compact subset of the open set `s`, so some `δ`-thickening of it
-lies in `s`; for `b'` within `δ` of `b`, the triangle with vertices `c`, `b`, `b'` is then a
-convex subset of `s`, and Mathlib's additivity of segment integrals of closed forms on convex
-sets applies to it.
+For the radial construction and for exactness, let `F` be complete and let `ω` be
+real-differentiable on `s` with symmetric derivative there; then its segment integral from `c`,
+`b ↦ ∫ᶜ x in Path.segment c b, ω x`, that is, `b ↦ ∫ t in 0..1, ω (c + t • (b - c)) (b - c)`,
+is a potential on `s`. Neither hypothesis follows from the symmetry of `fderiv ℝ ω`: Mathlib's
+integral into an incomplete space is zero, and `fderiv` is zero where `ω` is not differentiable.
+
+To differentiate the radial potential at `b`, note that the segment from `c` to `b` is a compact
+subset of the open set `s`, so some `δ`-thickening of it lies in `s`; for `b'` within `δ` of `b`,
+the triangle with vertices `c`, `b`, `b'` is then a convex subset of `s`, and Mathlib's
+additivity of segment integrals of closed forms on convex sets applies to it.
 
 ## Main results
+
+In the existence results below, `F` is complete and `ω` is real-differentiable on the open set
+(of class `Cⁿ`, `n ≥ 1`, or `C¹` where stated); the uniqueness results need neither assumption.
 
 * `StarConvex.hasFDerivAt_curveIntegral_segment_of_fderiv_symmetric`,
   `StarConvex.hasFDerivAt_integral_lineMap_of_fderiv_symmetric`: the radial potential has
   derivative `ω`.
-* `StarConvex.exists_forall_hasFDerivAt_of_fderiv_symmetric`: a closed `1`-form on an open
-  star-convex set is exact.
+* `StarConvex.exists_forall_hasFDerivAt_of_fderiv_symmetric`: a real-differentiable closed
+  `1`-form with values in a complete space on an open star-convex set is exact.
 * `StarConvex.exists_contDiffOn_forall_hasFDerivAt_of_fderiv_symmetric`: a `Cⁿ` closed real
   `1`-form, `n ≥ 1`, has a `Cⁿ⁺¹` potential.
 * `StarConvex.exists_forall_hasFDerivAt_iff_fderiv_symmetric`: for a `C¹` real `1`-form on an
@@ -41,8 +49,8 @@ sets applies to it.
 * `IsOpen.exists_eqOn_add_of_hasFDerivAt`, `StarConvex.exists_eqOn_add_of_hasFDerivAt`: two
   potentials differ by a constant on a preconnected open set, in particular on an open
   star-convex set.
-* `IsOpen.exists_mem_nhds_forall_hasFDerivAt_of_fderiv_symmetric`: a closed `1`-form on an open
-  set is exact near every point.
+* `IsOpen.exists_mem_nhds_forall_hasFDerivAt_of_fderiv_symmetric`: a real-differentiable closed
+  `1`-form on an open set is exact near every point.
 
 ## References
 
