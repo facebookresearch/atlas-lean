@@ -38,8 +38,9 @@ prime powers. Let `U`, `V` be real numbers and `P` a finite set of primes such t
 Then there are parameters `α̃, β̃, α̃', β̃'` satisfying (C2), with the same Euler factors as
 `α, β, α', β'` on `Re s > 1/2` at every prime (so the same partial Euler products `G(U', s)` there,
 for every `U'`), for which the factors below `U` have Oesterlé's shape
-(`LocalShapeBelow α̃ β̃ α̃' β̃' P U V`): at each inert prime `p < U` the parameters become `(0, 0, 0, 0)`, at each ramified prime
-`p < U` they become `(a, b, 0, 0)` with the `a`, `b` of the local Euler factors.
+(`LocalShapeBelow α̃ β̃ α̃' β̃' P U V`): at each inert prime `p < U` the parameters become
+`(0, 0, 0, 0)`, at each ramified prime `p < U` they become `(a, b, 0, 0)` with the `a`, `b` of the
+local Euler factors.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, §3, conditions (C1) and (C2) (p. 314), as used in
