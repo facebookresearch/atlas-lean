@@ -51,8 +51,9 @@ public theorem not_isRegularMod_iff_cast_det_eq_zero {w : ℕ → ℤ} {p : ℕ}
   rw [IsRegularMod, not_not, ← ZMod.intCast_zmod_eq_zero_iff_dvd, Int.cast_sub,
     Int.cast_mul, Int.cast_pow]
 
-/-- **Lemma 2.2 (vi).** If `p ∤ b` and `w` is `p`-irregular, then either `p ∣ w_n` for all `n`
-or `p ∤ w_n` for all `n`.
+/-- **Lemma 2.2 (vi).** Let `p` be prime, let `a, b` be integers, and let the integer sequence
+`w` satisfy `w (n + 2) = a * w (n + 1) + b * w n` for every natural `n`. If `p ∤ b` and `w` is
+irregular modulo `p`, then `p` divides every term of `w` or divides none of them.
 
 Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
 Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
