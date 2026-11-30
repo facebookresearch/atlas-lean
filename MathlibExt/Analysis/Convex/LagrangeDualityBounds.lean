@@ -23,9 +23,9 @@ namespace MathlibExt.Analysis.Convex.LagrangeDuality
 
 variable {E ι : Type*} [Fintype ι] {D : Set E} {f₀ : E → ℝ} {f : ι → E → ℝ}
 
-/-- **Lagrangian with one nonzero multiplier.** For a finite constraint index type with decidable
-equality, the multiplier equal to $t$ at $i$ and zero elsewhere gives $L(x, t e_i)=f_0(x)+t f_i(x)$.
-The formula also holds when $t = 0$ or $t < 0$. -/
+/-- **Lagrangian with a single-coordinate multiplier.** For a finite constraint index type with
+decidable equality, the multiplier equal to $t$ at $i$ and zero elsewhere gives
+$L(x, t e_i)=f_0(x)+t f_i(x)$. The formula also holds when $t = 0$ or $t < 0$. -/
 public theorem lagrangian_single [DecidableEq ι] (f₀ : E → ℝ) (f : ι → E → ℝ)
     (x : E) (i : ι) (t : ℝ) : lagrangian f₀ f x (Pi.single i t) = f₀ x + t * f i x := by
   simp [lagrangian, Pi.single_apply, ite_mul]

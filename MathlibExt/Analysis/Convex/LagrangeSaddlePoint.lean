@@ -30,7 +30,7 @@ finite. Neither convexity nor any vector space structure on the domain type is n
 
 namespace MathlibExt.Analysis.Convex.LagrangeDuality
 
-/-- **Saddle points of the Lagrangian are primal–dual optimal pairs.** Let $D$ be any subset of
+/-- **Saddle points are primal–dual optima with equal values.** Let $D$ be any subset of
 an arbitrary type, $f_0$ a real-valued objective, and $f_i$ a finite family of real-valued
 inequality constraints (possibly empty). For $x\in D$ and a componentwise nonnegative multiplier
 $\mu$, the saddle inequalities $L(x,\eta)\le L(x,\mu)\le L(z,\mu)$ for all $z\in D$ and
@@ -40,8 +40,8 @@ because it is the real number $f_0(x)$. No convexity is assumed.
 
 Source: Stephen Boyd and Lieven Vandenberghe, *Convex Optimization*, Cambridge University Press,
 2004, §5.4.2, pp. 238–239, for problems without equality constraints. -/
-public theorem lagrangian_saddle_iff_optimal {E ι : Type*} [Fintype ι] {D : Set E}
-    {f₀ : E → ℝ} {f : ι → E → ℝ} {x : E} {μ : ι → ℝ} (hxD : x ∈ D) (hμ : 0 ≤ μ) :
+public theorem lagrangian_saddle_iff_optimal_and_value_eq {E ι : Type*} [Fintype ι]
+    {D : Set E} {f₀ : E → ℝ} {f : ι → E → ℝ} {x : E} {μ : ι → ℝ} (hxD : x ∈ D) (hμ : 0 ≤ μ) :
     IsSaddlePointOn D {η | 0 ≤ η} (lagrangian f₀ f) x μ ↔
       (∀ i, f i x ≤ 0) ∧ primalValue D f₀ f = (f₀ x : EReal) ∧
         dualFunction D f₀ f μ = dualValue D f₀ f ∧ dualValue D f₀ f = primalValue D f₀ f := by
