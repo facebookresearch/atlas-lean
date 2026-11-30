@@ -32,25 +32,5 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Finset.Basic
 public import Mathlib.Data.ZMod.Basic
 public import MathlibExt.Combinatorics.DistinctPartialSumsOrdering
+public import MathlibExt.Combinatorics.DistinctPartialSumsZMod
 public import MathlibExt.Combinatorics.LevRectification
-
-set_option autoImplicit false
-
-@[expose] public section
-
-namespace MathlibExt.Combinatorics.ValidOrderingWanted
-
-/-- **Theorem 1**: for a prime `p`, every `A ⊆ 𝔽_p \ {0}` with
-`|A| ≤ log p / log log p` has a valid ordering (pairwise distinct
-partial sums `a₁, a₁ + a₂, …`).
-
-Source: Noah Kravitz, "Rearranging Small Sets for
-Distinct Partial Sums", INTEGERS 24 (2024), Article A113,
-Theorem 1. -/
-theorem_wanted exists_distinct_partial_sums_ordering_zmod (p : ℕ) [Fact p.Prime]
-    (A : Finset (ZMod p)) (h0 : 0 ∉ A)
-    (hA : (A.card : ℝ) ≤ Real.log p / Real.log (Real.log p)) :
-    ∃ l : List (ZMod p), List.Perm l A.toList ∧
-      ((l.scanl (· + ·) 0).tail).Nodup
-
-end MathlibExt.Combinatorics.ValidOrderingWanted
