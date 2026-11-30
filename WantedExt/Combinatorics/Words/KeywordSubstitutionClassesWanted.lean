@@ -18,6 +18,7 @@ public import MathlibExt.Combinatorics.Words.KeywordGraphDistance
 public import MathlibExt.Combinatorics.Words.KeywordGraphSymmetries
 public import MathlibExt.Combinatorics.Words.KeywordSimpleMapComm
 public import MathlibExt.NumberTheory.Recurrences.MStepFibonacciPartialSums
+public import MathlibExt.Combinatorics.Words.KeywordSubstitutionClassesKeywordEquivAppendIff
 
 /-!
 # Keyword substitutions on binary words and partial sums of `m`-step Fibonacci numbers
@@ -58,20 +59,6 @@ public theorem_wanted card_quot_keywordEquiv_eq_sum_mStepFibonacci
     (hFrec : ∀ k, m ≤ k → F k = ∑ t ∈ Finset.Icc 1 m, F (k - t))
     (a : Fin (m + 1) → Bool) :
     Nat.card (Quot (KeywordEquiv (n := n) a)) = ∑ j ∈ Finset.range (n + 1), F j
-
-/-- **Keyword equivalence is stable under concatenation.** Let $a$ be a binary keyword, let $u$
-and $v$ be binary words of length $n$, and let $w$ be a binary word of length $n'$. Writing $xy$
-for the concatenation of words $x$ and $y$, we have $u \sim_a v$ if and only if
-$uw \sim_a vw$, and $u \sim_a v$ if and only if $wu \sim_a wv$.
-
-Source: Erik Bates, Blan Morrison, Mason Rogers, Arianna Serafini and Anav Sood,
-*A New Combinatorial Interpretation of Partial Sums of m-Step Fibonacci Numbers*,
-Journal of Integer Sequences 28 (2025), Article 25.6.6, Lemma 6
-(`jis-2025-25.6.6-lem-6`). -/
-public theorem_wanted keywordEquiv_append_iff {m n n' : ℕ} (a : Fin (m + 1) → Bool)
-    (u v : Fin n → Bool) (w : Fin n' → Bool) :
-    (KeywordEquiv a u v ↔ KeywordEquiv a (Fin.append u w) (Fin.append v w)) ∧
-      (KeywordEquiv a u v ↔ KeywordEquiv a (Fin.append w u) (Fin.append w v))
 
 /-- **Parity of the smallest index in a non-commuting list.** Let $a$ be a binary keyword of
 length $m + 1$, let $n$ and $i$ be natural numbers with $i < n$, and for each index $k$ let
