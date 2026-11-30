@@ -18,10 +18,14 @@ public import Mathlib.Tactic.IntervalCases
 public import MathlibExt.NumberTheory.AscFactorialBounds
 public import MathlibExt.NumberTheory.ComplementarySequences
 public import MathlibExt.NumberTheory.ComplementarySequencesInterleaveNear
+public import MathlibExt.NumberTheory.ComplementarySequencesPolygonalShift
 public import MathlibExt.NumberTheory.ComplementarySequencesNthNonCenteredPolygonal
 public import MathlibExt.NumberTheory.ComplementarySequencesInterleaveFar
+public import MathlibExt.NumberTheory.ComplementarySequencesPyramidal
+public import MathlibExt.NumberTheory.ComplementarySequencesPolygonalRound
 public import MathlibExt.NumberTheory.ComplementarySequencesPyramidalSmall
 public import MathlibExt.NumberTheory.NonSecondPentagonal
+public import MathlibExt.NumberTheory.ComplementarySequencesPolygonalRoundShift
 
 /-!
 # Algorithms for complementary sequences (wanted statements)
@@ -43,46 +47,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Rounding formula for the non-$k$-gonal numbers, $3 \le k \le 10$.** Let $3 \le k \le 10$;
-the $k$-gonal numbers are $(k - 2) j (j - 1)/2 + j$ for $j \ge 1$. For every $n \ge 1$, the $n$-th
-positive integer that is not a $k$-gonal number equals
-$n + \lfloor \sqrt{2n/(k - 2)} + 1/2 \rfloor$.
-
-Source: Chai Wah Wu, *Algorithms for Complementary Sequences*, INTEGERS 25 (2025),
-Article A95, Theorem 4 (last sentence). -/
-public theorem_wanted nthNonValue_polygonal_eq_round (k : ℕ) (hk : 3 ≤ k) (hk' : k ≤ 10)
-    (n : ℕ) (hn : 1 ≤ n) :
-    nthNonValue (fun j => (k - 2) * j * (j - 1) / 2 + j) n =
-      n + ⌊Real.sqrt (2 * n / ((k : ℝ) - 2)) + 1 / 2⌋₊
-
-/-- **Shifted formula for the non-polygonal numbers.** Let $k \ge 3$, let $r$ be a real number
-with $-1 \le r \le k - 4$, and for $j \ge 1$ let $T(k, j) = (k - 2) j (j - 1)/2 + j$ be the
-$k$-gonal numbers. For every integer $n \ge 1$, put $s = \lfloor \sqrt{(2n + r)/(k - 2)} \rfloor$.
-Then the $n$-th positive integer that is not of the form $T(k, j)$ with $j \ge 1$ equals
-$n + s + 1$ if $(k - 2) s (s + 1) < 2n$, and $n + s$ otherwise.
-
-Source: Chai Wah Wu, *Algorithms for Complementary Sequences*, INTEGERS 25 (2025),
-Article A95, Theorem 5, Equation (4). -/
-public theorem_wanted nthNonValue_polygonal_shift (k : ℕ) (hk : 3 ≤ k) (r : ℝ) (hr : -1 ≤ r)
-    (hr' : r ≤ (k : ℝ) - 4) (n : ℕ) (hn : 1 ≤ n) :
-    let s := ⌊Real.sqrt ((2 * n + r) / ((k : ℝ) - 2))⌋₊
-    nthNonValue (fun j => (k - 2) * j * (j - 1) / 2 + j) n =
-      if (k - 2) * s * (s + 1) < 2 * n then n + s + 1 else n + s
-
-/-- **Rounding formula for the non-$k$-gonal numbers, every $k \ge 3$.** Let $k \ge 3$; the
-$k$-gonal numbers are $(k - 2) j (j - 1)/2 + j$ for $j \ge 1$. For every $n \ge 1$, the $n$-th
-positive integer that is not a $k$-gonal number equals
-$n + \lfloor \sqrt{(2n - 2 + \lfloor (k + 1)/4 \rfloor)/(k - 2)} + 1/2 \rfloor$.
-
-This corresponds to the shift $r = \lfloor (k + 1)/4 \rfloor - 2$ in the source.
-
-Source: Chai Wah Wu, *Algorithms for Complementary Sequences*, INTEGERS 25 (2025),
-Article A95, Theorem 5 (last sentence). -/
-public theorem_wanted nthNonValue_polygonal_eq_round_shift (k : ℕ) (hk : 3 ≤ k) (n : ℕ)
-    (hn : 1 ≤ n) :
-    nthNonValue (fun j => (k - 2) * j * (j - 1) / 2 + j) n =
-      n + ⌊Real.sqrt ((2 * n - 2 + ((k + 1) / 4 : ℕ)) / ((k : ℝ) - 2)) + 1 / 2⌋₊
-
 /-- **Formula for the non-second-polygonal numbers.** Let $k > 5$, and for $j \ge 1$ let
 $S(k, j) = ((k - 2) j^2 + (k - 4) j)/2$ be the second $k$-gonal numbers. For every integer
 $n \ge 1$, put $s = \lfloor \sqrt{2n/(k - 2)} \rfloor$. Then the $n$-th positive integer that is
@@ -95,23 +59,6 @@ public theorem_wanted nthNonValue_secondPolygonal (k : ℕ) (hk : 5 < k) (n : �
     let s := Nat.sqrt (2 * n / (k - 2))
     nthNonValue (fun j => ((k - 2) * j ^ 2 + (k - 4) * j) / 2) n =
       if (k - 2) * s * (s + 1) < 2 * n + 4 * s then n + s else n + s - 1
-
-/-- **Formula for the non-pyramidal numbers.** Let $3 \le k \le 8$, and for $j \ge 1$ let
-$P(k, j) = j (j + 1) ((k - 2) j - (k - 5))/6$ be the $k$-gonal pyramidal numbers. For every
-integer $n \ge 1$, put $s = \lfloor \sqrt[3]{6n/(k - 2)} \rfloor$. Then the $n$-th positive
-integer that is not of the form $P(k, j)$ with $j \ge 1$ equals $n + s + 1$ if
-$6n \ge s^3 (k - 2) + 3 s^2 (k - 1) + s (2k - 1) + 6$; otherwise it equals $n + s - 1$ if
-$6n \le s (s - 1) (s (k - 2) + k + 1)$, and $n + s$ if not.
-
-Source: Chai Wah Wu, *Algorithms for Complementary Sequences*, INTEGERS 25 (2025),
-Article A95, Theorem 9, Equation (6). -/
-public theorem_wanted nthNonValue_pyramidal (k : ℕ) (hk : 3 ≤ k) (hk' : k ≤ 8) (n : ℕ)
-    (hn : 1 ≤ n) :
-    let s := Nat.nthRoot 3 (6 * n / (k - 2))
-    nthNonValue (fun j => j * (j + 1) * ((k - 2) * j + 5 - k) / 6) n =
-      if s ^ 3 * (k - 2) + 3 * s ^ 2 * (k - 1) + s * (2 * k - 1) + 6 ≤ 6 * n then n + s + 1
-      else if 6 * n ≤ s * (s - 1) * (s * (k - 2) + k + 1) then n + s - 1
-      else n + s
 
 /-- **Integers missed by the sums $1^k + \dots + j^k$.** Let $k > 1$ and $n \ge 1$ be integers,
 and let $h = \lfloor ((k+1)n)^{1/(k+1)} \rfloor$. Then the $n$-th smallest positive integer that
