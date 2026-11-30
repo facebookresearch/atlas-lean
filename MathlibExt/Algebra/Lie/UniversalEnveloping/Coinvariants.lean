@@ -79,7 +79,7 @@ theorem augmentationDifference_mem_actionSubmodule
 
 /-- The native Lie action submodule is the span of actual augmentation differences. -/
 theorem actionSubmodule_eq_span_augmentationDifferences :
-    (⁅(⊤ : LieIdeal R L), (⊤ : LieSubmodule R L M)⁆ : Submodule R M) =
+    (⁅(⊤ : LieIdeal R L), (⊤ : LieSubmodule R L M)⁆ : LieSubmodule R L M).toSubmodule =
       Submodule.span R {d : M | ∃ (a : UniversalEnvelopingAlgebra R L) (m : M),
         d = universalEnvelopingAction R L M a m -
           (UniversalEnvelopingAlgebra.augmentation R L a) • m} := by
@@ -141,8 +141,9 @@ variable {R : Type u} [CommRing R]
 /-- Joint Lie/coefficient change carries the source action submodule into the target one. -/
 theorem actionSubmodule_le_comap (f : L →ₗ⁅R⁆ L') (g : M →ₗ[R] N)
     (hg : ∀ x m, g ⁅x, m⁆ = ⁅f x, g m⁆) :
-    (⁅(⊤ : LieIdeal R L), (⊤ : LieSubmodule R L M)⁆ : Submodule R M) ≤
-      (⁅(⊤ : LieIdeal R L'), (⊤ : LieSubmodule R L' N)⁆ : Submodule R N).comap g := by
+    (⁅(⊤ : LieIdeal R L), (⊤ : LieSubmodule R L M)⁆ : LieSubmodule R L M).toSubmodule ≤
+      (⁅(⊤ : LieIdeal R L'), (⊤ : LieSubmodule R L' N)⁆ :
+        LieSubmodule R L' N).toSubmodule.comap g := by
   rw [LieSubmodule.lieIdeal_oper_eq_linear_span]
   apply Submodule.span_le.mpr
   rintro m ⟨x, n, rfl⟩
