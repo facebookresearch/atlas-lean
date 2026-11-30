@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ModularForms.LambdaIntegralTypeKEpsilon
+public import MathlibExt.NumberTheory.ModularForms.HeckeTypeStableCoefficients
 
 /-!
 # The Hecke operators on λ-integral modular forms of type `(k, ε)`
@@ -150,5 +151,62 @@ theorem commute_lambdaIntegralHeckeT (hε : ∀ d, ε d ∈ O) (hT : IsHeckeFami
     funext h2.2
   rw [e1, e2]
   exact heckeSeq_comm hp.pos hp'.pos ((Nat.coprime_primes hp hp').mpr hpp) _ _ _ n
+
+-- The Hecke operator `T_p` on the forms of type `(k, ε)`, `p ∤ N` prime: main's `heckeTGamma1`,
+-- which is `ℂ`-linear there because its `q`-coefficients (1.6.1) are.
+noncomputable def heckeTypeOp [NeZero N] (ε : DirichletCharacter ℂ N) {p : ℕ} (hp : p.Prime)
+    (hpN : ¬p ∣ N) :
+    ModularForm.typeSubmodule N (k : ℤ) ε →ₗ[ℂ] ModularForm.typeSubmodule N (k : ℤ) ε where
+  toFun f := ⟨ModularForm.heckeTGamma1 hp f.1, ModularForm.HasNebentypus.heckeTGamma1 hp hpN f.2⟩
+  map_add' f g := by
+    apply Subtype.ext
+    apply eq_of_qCoeff_eq
+    intro n
+    have hfg : ModularForm.HasNebentypus ε (f.1 + g.1) := (f + g).2
+    simp only [Submodule.coe_add]
+    rw [qCoeff_add, ModularForm.qCoeff_heckeTGamma1 hp hpN hfg,
+      ModularForm.qCoeff_heckeTGamma1 hp hpN f.2, ModularForm.qCoeff_heckeTGamma1 hp hpN g.2,
+      qCoeff_add, qCoeff_add]
+    split_ifs <;> ring
+  map_smul' c f := by
+    apply Subtype.ext
+    apply eq_of_qCoeff_eq
+    intro n
+    have hcf : ModularForm.HasNebentypus ε (c • f.1) := (c • f).2
+    simp only [SetLike.val_smul, RingHom.id_apply]
+    rw [ModularForm.qCoeff_heckeTGamma1 hp hpN hcf]
+    simp only [qCoeff_smul]
+    rw [ModularForm.qCoeff_heckeTGamma1 hp hpN f.2]
+    split_ifs <;> ring
+
+variable (N k) in
+-- A Hecke family: `T_p` on the forms of type `(k, ε)`, extended by a projection along a
+-- complement, for primes `p ∤ N`, and `0` otherwise.
+noncomputable def heckeFamily [NeZero N] (ε : DirichletCharacter ℂ N) (p : ℕ) :
+    ModularForm (Gamma1 N) (k : ℤ) →ₗ[ℂ] ModularForm (Gamma1 N) (k : ℤ) :=
+  if h : p.Prime ∧ ¬p ∣ N then
+    (ModularForm.typeSubmodule N (k : ℤ) ε).subtype ∘ₗ heckeTypeOp ε h.1 h.2 ∘ₗ
+      Submodule.projectionOnto _ _
+        (Submodule.exists_isCompl (ModularForm.typeSubmodule N (k : ℤ) ε)).choose_spec
+  else 0
+
+-- The Hecke family built from main's `heckeTGamma1` satisfies `IsHeckeFamily` in weight `k ≥ 1`.
+theorem isHeckeFamily_heckeFamily [NeZero N] (hk : 1 ≤ k) (ε : DirichletCharacter ℂ N) :
+    IsHeckeFamily ε (heckeFamily N k ε) := by
+  intro p hp hpN f hf
+  have hT : heckeFamily N k ε p f = ModularForm.heckeTGamma1 hp f := by
+    rw [heckeFamily, dite_eq_left (⟨hp, hpN⟩ : p.Prime ∧ ¬p ∣ N)]
+    have hproj : Submodule.projectionOnto _ _
+        (Submodule.exists_isCompl (ModularForm.typeSubmodule N (k : ℤ) ε)).choose_spec f =
+        ⟨f, ModularForm.mem_typeSubmodule.mpr hf⟩ :=
+      Submodule.projectionOnto_apply_left _ ⟨f, ModularForm.mem_typeSubmodule.mpr hf⟩
+    simp only [LinearMap.coe_comp, Function.comp_apply, Submodule.coe_subtype, hproj]
+    rfl
+  rw [hT]
+  refine ⟨ModularForm.HasNebentypus.heckeTGamma1 hp hpN hf, fun n => ?_⟩
+  rw [ModularForm.qCoeff_heckeTGamma1 hp hpN hf, heckeCoeff]
+  have hzpow : (p : ℂ) ^ ((k : ℤ) - 1) = (p : ℂ) ^ (k - 1) := by
+    rw [show (k : ℤ) - 1 = ((k - 1 : ℕ) : ℤ) by omega, zpow_natCast]
+  rw [hzpow]
 
 end MetaMathlibExt.DeligneSerre67
