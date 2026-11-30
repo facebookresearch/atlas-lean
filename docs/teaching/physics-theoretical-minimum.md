@@ -341,7 +341,7 @@ Leonard Susskind and André Cabannes, Basic Books, 2023, ISBN 978-1-5416-0177-2.
 
 | Locator | Content | Where |
 |---|---|---|
-| Course | Nine untitled lectures on entanglement, Bell inequalities, quantum computing and the many-worlds view (course description only). | planned [Classical and entangled values of the CHSH game](../../blueprint/roadmap/QuantumInformation/quantum-foundations/classical-and-entangled-values-of-the-chsh-game.md)<br>planned [Quantum teleportation](../../blueprint/roadmap/QuantumInformation/quantum-foundations/quantum-teleportation.md)<br>context: lecture-level topics not verifiable from the course page |
+| Course | Nine untitled lectures on entanglement, Bell inequalities, quantum computing and the many-worlds view (course description only). | planned [Classical and entangled values of the CHSH game](../../blueprint/roadmap/QuantumInformation/quantum-foundations/the-chsh-game/classical-and-entangled-values-of-the-chsh-game.md)<br>planned [Quantum teleportation](../../blueprint/roadmap/QuantumInformation/quantum-foundations/quantum-teleportation.md)<br>context: lecture-level topics not verifiable from the course page |
 
 #### [Relativity (Spring 2007)](https://theoreticalminimum.com/courses/relativity/2007/spring)
 
