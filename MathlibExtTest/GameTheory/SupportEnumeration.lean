@@ -32,12 +32,14 @@ example : (supportPairs 2 2).length = 9 ∧ (supportPairs 2 2).Nodup := by
   norm_num
 
 /-- A fixture oracle for the `1 × 2` zero game: on a pair of nonempty supports it
-answers the point masses on the only row and on the least column of `J`, so different
-support pairs get different witnesses. -/
+answers the point mass on the only row, and for the column player the point mass on
+the least column of `J`, except on `J = {0, 1}`, where it answers the uniform split:
+the three support pairs get three different witnesses. -/
 private def firstOracle : SupportOracle 1 2 :=
   fun _ _ I J =>
     if h : I.Nonempty ∧ J.Nonempty then
-      some ⟨fun _ => 1, Pi.single (J.min' h.2) 1, 0, 0⟩
+      if J = {0, 1} then some ⟨fun _ => 1, fun _ => 1 / 2, 0, 0⟩
+      else some ⟨fun _ => 1, Pi.single (J.min' h.2) 1, 0, 0⟩
     else none
 
 /-- The three support pairs of the `1 × 2` zero game are all feasible: the oracle's
@@ -55,7 +57,7 @@ example : SupportSystem (0 : Fin 1 → Fin 2 → ℚ) 0 {0} {1} (fun _ => 1)
     by decide +kernel, by decide +kernel⟩
 
 example : SupportSystem (0 : Fin 1 → Fin 2 → ℚ) 0 {0} {0, 1} (fun _ => 1)
-    (Pi.single (0 : Fin 2) 1) 0 0 := by
+    (fun _ => 1 / 2) 0 0 := by
   refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
     by decide +kernel, by decide +kernel⟩
