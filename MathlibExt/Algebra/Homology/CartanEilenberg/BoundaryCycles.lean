@@ -319,7 +319,10 @@ canonical incoming-sequence functor transported through the computed image isomo
 noncomputable def boundaryCyclesHomologyMap
     {L L' : ChainComplex C ℕ} (f : L ⟶ L') (j : ℕ) :
     L.boundaryCyclesHomologyShortComplex j ⟶ L'.boundaryCyclesHomologyShortComplex j :=
-  (incomingSequenceFunctor (C := C) j).map f
+  ((boundariesCyclesHomologySequenceFunctor (C := C) (c := ComplexShape.down ℕ)
+    (j + 1) j).copyObj
+      (fun K => K.boundaryCyclesHomologyShortComplex j)
+      (fun K => (K.boundaryCyclesHomologyShortComplexIso j).symm)).map f
 
 /-- For a map of nonnegative chain complexes, the cycle, term and outgoing-image
 maps give the morphism of the actual outgoing-image rows. It reuses the canonical
@@ -327,7 +330,10 @@ cycle/image sequence functor through the computed image-model isomorphisms. -/
 noncomputable def cyclesTermBoundaryMap
     {L L' : ChainComplex C ℕ} (f : L ⟶ L') (j : ℕ) :
     L.cyclesTermBoundaryShortComplex j ⟶ L'.cyclesTermBoundaryShortComplex j :=
-  (outgoingSequenceFunctor (C := C) j).map f
+  ((cyclesImageSequenceFunctor (C := C) (c := ComplexShape.down ℕ)
+    j ((ComplexShape.down ℕ).next j)).copyObj
+      (fun K => K.cyclesTermBoundaryShortComplex j)
+      (fun K => (K.cyclesTermBoundaryShortComplexIso j).symm)).map f
 
 /-- Transport leaves the incoming sequence's cycle component equal to the native cycle map. -/
 @[simp]
