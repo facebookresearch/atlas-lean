@@ -14,11 +14,12 @@ public import MathlibExt.Algebra.Homology.Embedding.ExtendHomologyFunctor
 public import MathlibExt.Algebra.Homology.Functor
 
 /-!
-# Components of the extension–homology comparison
+# Homology compatibility of mapped extension by zero
 
-For a shape embedding e and a selected degree j'=e(j), the natural
-comparison between homology after extension by zero and original homology
-has the same component as the canonical objectwise homology isomorphism.
+The canonical `mapHomologicalComplexExtendIso` commutes with the native
+extension-homology and functor-homology comparisons. The two theorems give its
+forward and inverse homology squares, at any retained degree and for independent
+complex shapes and category universes.
 -/
 
 @[expose] public section
@@ -39,27 +40,6 @@ variable {C : Type v} [Category C] [HasZeroMorphisms C] [HasZeroObject C]
 variable {D : Type v'} [Category D] [HasZeroMorphisms D] [HasZeroObject D]
   [CategoryWithHomology D]
 
-omit [HasZeroObject C] [CategoryWithHomology C]
-  [HasZeroObject D] [CategoryWithHomology D] in
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.isDefEq.respectTransparency false in
-@[reassoc]
-private theorem mapHomologyIso_homologyπ
-    (F : C ⥤ D) [F.PreservesZeroMorphisms]
-    (S : ShortComplex C) [S.HasHomology] [(S.map F).HasHomology]
-    [F.PreservesLeftHomologyOf S] :
-    (S.map F).homologyπ ≫ (S.mapHomologyIso F).hom =
-      (S.mapCyclesIso F).hom ≫ F.map S.homologyπ := by
-  rw [S.homologyData.left.mapHomologyIso_eq F]
-  rw [S.homologyData.left.mapCyclesIso_eq F]
-  dsimp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom]
-  rw [Category.assoc,
-    ShortComplex.LeftHomologyData.homologyπ_comp_homologyIso_hom_assoc]
-  rw [cancel_epi]
-  rw [ShortComplex.LeftHomologyData.map_π]
-  rw [← F.map_comp, ← F.map_comp,
-    ShortComplex.LeftHomologyData.π_comp_homologyIso_inv]
-
 omit [HasZeroObject C] [HasZeroObject D] in
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.isDefEq.respectTransparency false in
@@ -70,7 +50,7 @@ private theorem mapHomologyFunctorIso_homologyπ
     ((F.mapHomologicalComplex c).obj K).homologyπ i ≫
         (HomologicalComplex.mapHomologyFunctorIso (c := c) i F).hom.app K =
       ((K.sc i).mapCyclesIso F).hom ≫ F.map (K.homologyπ i) := by
-  exact mapHomologyIso_homologyπ F (K.sc i)
+  exact (K.sc i).homologyπ_comp_mapHomologyIso_hom F
 
 omit [HasZeroObject C] [HasZeroObject D] in
 set_option backward.isDefEq.respectTransparency.types false in
@@ -82,22 +62,6 @@ private theorem mapHomologicalComplex_mapCyclesIso_hom_iCycles
     ((K.sc i).mapCyclesIso F).hom ≫ F.map (K.iCycles i) =
       ((F.mapHomologicalComplex c).obj K).iCycles i := by
   exact ShortComplex.mapCyclesIso_hom_iCycles (S := K.sc i) F
-
-/--
-Let C have zero morphisms, a zero object and homology for short complexes. Let e:c→c' be a
-shape embedding, K a c-complex, and j,j' degrees with e(j)=j'. The forward component at K of
-the natural extension–homology comparison is exactly (K.extendHomologyIso e hj).hom, from
-H_{j'}(K.extend e) to H_j(K).
--/
-@[deprecated HomologicalComplex.extendHomologyFunctorIso_hom_app
-  +typeChanged (since := "2026-10-21")]
-theorem extendHomologyFunctorIso_hom_app
-    (e : c.Embedding c') (K : HomologicalComplex C c)
-    (j : ι) (j' : ι') (hj : e.f j = j') :
-    (HomologicalComplex.extendHomologyFunctorIso
-      (C := C) e j j' hj).hom.app K =
-      (K.extendHomologyIso e hj).hom := by
-  rfl
 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.isDefEq.respectTransparency false in
@@ -150,6 +114,11 @@ private theorem mapHomologicalComplexExtendIso_cycles
 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.isDefEq.respectTransparency false in
+/-- Let C and D have zero morphisms, zero objects and chosen homology, and let
+F : C → D preserve zero morphisms and homology. For a shape embedding e : c → c',
+a c-complex K and retained degrees e(j) = j', the degree-j' homology map of the
+mapped-extension comparison commutes with the extension-homology and
+functor-homology comparisons, followed by F of the extension comparison. -/
 theorem mapHomologicalComplexExtendIso_homology
     (F : C ⥤ D) [F.PreservesZeroMorphisms] [F.PreservesHomology]
     (e : c.Embedding c') (K : HomologicalComplex C c)
@@ -182,6 +151,11 @@ theorem mapHomologicalComplexExtendIso_homology
 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.isDefEq.respectTransparency false in
+/-- Let C and D have zero morphisms, zero objects and chosen homology, and let
+F : C → D preserve zero morphisms and homology. For a shape embedding e : c → c',
+a c-complex K and retained degrees e(j) = j', the inverses of the extension-homology
+and functor-homology comparisons commute with the degree-j' homology map of the
+inverse mapped-extension comparison. -/
 theorem mapHomologicalComplexExtendIso_homology_inv
     (F : C ⥤ D) [F.PreservesZeroMorphisms] [F.PreservesHomology]
     (e : c.Embedding c') (K : HomologicalComplex C c)
