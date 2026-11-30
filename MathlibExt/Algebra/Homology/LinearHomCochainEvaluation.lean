@@ -12,8 +12,6 @@ Author: @toskua, Avocado
 module
 
 public import Mathlib.Algebra.Homology.SingleHomology
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
-public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 public import MathlibExt.Algebra.Homology.CochainChainGradedPairingHomology
 public import MathlibExt.Algebra.Homology.LinearHomCochainChainPairing
 import MathlibExt.Algebra.Homology.TensorUnitor

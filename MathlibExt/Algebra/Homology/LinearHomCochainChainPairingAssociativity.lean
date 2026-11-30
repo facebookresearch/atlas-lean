@@ -252,7 +252,7 @@ noncomputable local instance mixedAssociativityMonoidalCategory :
 every φ:K₁,p→A₁ and ψ:K₂,q→A₂ the descriptor equation Δ_l≫D_l(φ∪ψ)≫c=u≫Δ₂₃≫D₂₃(ψ)≫Δ_r≫D_r(φ).
 Then c((φ∪ψ)⌢_l x)=φ⌢_r(ψ⌢₂₃u(x)) as the mixed tensor pairing identity, including the module
 associator. -/
-public theorem linearHomCochainChainPair_associativity_of_diagrams
+private theorem linearHomCochainChainPair_associativity_of_diagrams_of_descriptors
     {K₁ K₂ K₁₂ L Jₗ J₂₃ M₂₃ Jᵣ Mₗ Mᵣ :
       ChainComplex (ModuleCat.{u} R) ℕ}
     {A₁ A₂ A₁₂ : ModuleCat.{u} R}
@@ -305,6 +305,118 @@ public theorem linearHomCochainChainPair_associativity_of_diagrams
     linearHomCochainChainPair_tmul,
     linearHomCochainChainPair_tmul]
   exact ConcreteCategory.congr_hom (hdiagram φ ψ) x
+
+
+/-- Mixed associativity from raw selected chain-diagonal and coefficient-action diagrams.
+The hypotheses contain no Hom cochains or cap outputs. Projection onto each indicated tensor
+summand is the generic Yoneda descriptor applied to identity maps. -/
+public theorem linearHomCochainChainPair_associativity_of_diagrams
+    {K₁ K₂ K₁₂ L Jₗ J₂₃ M₂₃ Jᵣ Mₗ Mᵣ :
+      ChainComplex (ModuleCat.{u} R) ℕ}
+    {A₁ A₂ A₁₂ : ModuleCat.{u} R}
+    (Δ₁₂ : K₁₂ ⟶ K₁ ⊗ K₂) (Δₗ : L ⟶ K₁₂ ⊗ Jₗ)
+    (Δ₂₃ : L ⟶ K₂ ⊗ J₂₃) (Δᵣ : M₂₃ ⟶ K₁ ⊗ Jᵣ)
+    (μ₁₂ : A₁ ⊗ A₂ ⟶ A₁₂)
+    (ρₗ : ∀ i, A₁₂ ⊗ Jₗ.X i ⟶ Mₗ.X i)
+    (ρ₂₃ : ∀ i, A₂ ⊗ J₂₃.X i ⟶ M₂₃.X i)
+    (ρᵣ : ∀ i, A₁ ⊗ Jᵣ.X i ⟶ Mᵣ.X i)
+    (p q r : ℕ)
+    (inputX : L.X ((p + q) + r) ⟶ L.X (q + (p + r)))
+    (outputX : Mₗ.X r ⟶ Mᵣ.X r)
+    (θ : J₂₃.X (p + r) ⟶ K₁.X p ⊗ Jₗ.X r)
+    (σ : A₂ ⊗ Jₗ.X r ⟶ Jᵣ.X r)
+    (hΔ :
+      Δₗ.f ((p + q) + r) ≫
+        linearYonedaPairingDesc (ModuleCat.{u} R) (𝟙 _) (p + q) r
+          (Δ₁₂.f (p + q) ≫
+            linearYonedaPairingDesc (ModuleCat.{u} R) (𝟙 _) p q (𝟙 _) (𝟙 _)) (𝟙 _) ≫
+        ((β_ (K₁.X p) (K₂.X q)).hom ▷ Jₗ.X r) ≫
+        (α_ (K₂.X q) (K₁.X p) (Jₗ.X r)).hom =
+      inputX ≫ Δ₂₃.f (q + (p + r)) ≫
+        linearYonedaPairingDesc (ModuleCat.{u} R) (𝟙 _) q (p + r) (𝟙 _) θ)
+    (hρΔ : ρ₂₃ (p + r) ≫ Δᵣ.f (p + r) ≫
+        linearYonedaPairingDesc (ModuleCat.{u} R) (𝟙 _) p r (𝟙 _) (𝟙 _) =
+      (A₂ ◁ θ) ≫ (α_ A₂ (K₁.X p) (Jₗ.X r)).inv ≫
+        ((β_ A₂ (K₁.X p)).hom ▷ Jₗ.X r) ≫
+        (α_ (K₁.X p) A₂ (Jₗ.X r)).hom ≫ (K₁.X p ◁ σ))
+    (hρ : (μ₁₂ ▷ Jₗ.X r) ≫ ρₗ r ≫ outputX =
+      (α_ A₁ A₂ (Jₗ.X r)).hom ≫ (A₁ ◁ σ) ≫ ρᵣ r) :
+    ((linearHomCochainGradedPairing R Δ₁₂ μ₁₂).pair p q ⊗ₘ
+        𝟙 (L.X ((p + q) + r))) ≫
+      linearHomCochainChainPair R Δₗ ρₗ (p + q) r ≫ outputX =
+    (α_ (((linearHomCochainComplexFunctor R (ModuleCat.{u} R) A₁).obj
+        (Opposite.op K₁)).X p)
+      (((linearHomCochainComplexFunctor R (ModuleCat.{u} R) A₂).obj
+        (Opposite.op K₂)).X q) (L.X ((p + q) + r))).hom ≫
+      (𝟙 (((linearHomCochainComplexFunctor R (ModuleCat.{u} R) A₁).obj
+          (Opposite.op K₁)).X p) ⊗ₘ
+        ((𝟙 (((linearHomCochainComplexFunctor R (ModuleCat.{u} R) A₂).obj
+            (Opposite.op K₂)).X q) ⊗ₘ inputX) ≫
+          linearHomCochainChainPair R Δ₂₃ ρ₂₃ q (p + r))) ≫
+      linearHomCochainChainPair R Δᵣ ρᵣ p r := by
+  apply linearHomCochainChainPair_associativity_of_diagrams_of_descriptors R
+    Δ₁₂ Δₗ Δ₂₃ Δᵣ μ₁₂ ρₗ ρ₂₃ ρᵣ p q r inputX outputX
+  intro φ ψ
+  have project_post
+      {X Y : ChainComplex (ModuleCat.{u} R) ℕ} [HasTensor X Y]
+      {B D E : ModuleCat.{u} R} (i j : ℕ)
+      (f : X.X i ⟶ B) (g : Y.X j ⟶ D) (m : B ⊗ D ⟶ E) :
+      linearYonedaPairingDesc (ModuleCat.{u} R) m i j f g =
+        linearYonedaPairingDesc (ModuleCat.{u} R) (𝟙 _) i j (𝟙 _) (𝟙 _) ≫
+          (f ⊗ₘ g) ≫ m := by
+    apply mapBifunctor.hom_ext
+    intro a b hab
+    unfold linearYonedaPairingDesc
+    rw [ιTensorObj_comp_linearYonedaPairingDescOfEq,
+      ιTensorObj_comp_linearYonedaPairingDescOfEq_assoc]
+    by_cases ha : a = i
+    · subst a
+      have hb : b = j := Nat.add_left_cancel hab
+      subst b
+      simp only [dite_eq_left, Category.comp_id, MonoidalCategory.id_tensorHom_id,
+        Category.id_comp]
+    · simp [ha]
+  have left := hΔ
+  have hTheta := project_post q (p + r) (𝟙 (K₂.X q)) θ (𝟙 _)
+  rw [hTheta] at left
+  have act := hρΔ
+  dsimp only [linearHomCochainChainPairDesc, linearHomPairingDesc]
+  have hCup := project_post p q φ ψ μ₁₂
+  have hLeft := project_post (p + q) r
+    (Δ₁₂.f (p + q) ≫ linearYonedaPairingDesc (ModuleCat.{u} R) μ₁₂ p q φ ψ)
+    (𝟙 (Jₗ.X r)) (ρₗ r)
+  have hFirst := project_post q (p + r) ψ (𝟙 (J₂₃.X (p + r))) (ρ₂₃ (p + r))
+  have hSecond := project_post p r φ (𝟙 (Jᵣ.X r)) (ρᵣ r)
+  rw [hLeft, hCup, hFirst, hSecond]
+  simp only [Category.assoc]
+  have hact := congrArg
+    (fun f => (ψ ⊗ₘ 𝟙 (J₂₃.X (p + r))) ≫ f ≫ (φ ⊗ₘ 𝟙 (Jᵣ.X r)) ≫ ρᵣ r) act
+  have hchain := congrArg
+    (fun f => f ≫ (ψ ⊗ₘ (φ ⊗ₘ 𝟙 (Jₗ.X r))) ≫
+      (α_ A₂ A₁ (Jₗ.X r)).inv ≫ ((β_ A₂ A₁).hom ▷ Jₗ.X r) ≫
+      (α_ A₁ A₂ (Jₗ.X r)).hom ≫ (A₁ ◁ σ) ≫ ρᵣ r) left
+  rw [← hρ] at hchain
+  have hstep := congrArg
+    (fun f => inputX ≫ Δ₂₃.f (q + (p + r)) ≫
+      linearYonedaPairingDesc (ModuleCat.{u} R) (𝟙 _) q (p + r) (𝟙 _) (𝟙 _) ≫ f)
+    hact.symm
+  calc
+    _ = inputX ≫ Δ₂₃.f (q + (p + r)) ≫
+        linearYonedaPairingDesc (ModuleCat.{u} R) (𝟙 _) q (p + r) (𝟙 _) (𝟙 _) ≫
+        (ψ ⊗ₘ 𝟙 (J₂₃.X (p + r))) ≫
+        ((A₂ ◁ θ) ≫ (α_ A₂ (K₁.X p) (Jₗ.X r)).inv ≫
+          ((β_ A₂ (K₁.X p)).hom ▷ Jₗ.X r) ≫
+          (α_ (K₁.X p) A₂ (Jₗ.X r)).hom ≫ (K₁.X p ◁ σ)) ≫
+        (φ ⊗ₘ 𝟙 (Jᵣ.X r)) ≫ ρᵣ r := by
+      simpa only [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
+        Category.id_comp, Category.comp_id, ← BraidedCategory.braiding_naturality,
+        ← MonoidalCategory.associator_naturality, Iso.hom_inv_id_assoc,
+        Iso.inv_hom_id_assoc] using hchain
+    _ = _ := by
+      simpa only [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
+        Category.id_comp, Category.comp_id, ← BraidedCategory.braiding_naturality,
+        ← MonoidalCategory.associator_naturality, Iso.hom_inv_id_assoc,
+        Iso.inv_hom_id_assoc] using hstep
 
 end HomologicalComplex
 end

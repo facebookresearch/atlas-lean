@@ -62,17 +62,7 @@ lemma linearHomCochainChainPairDesc_eq_linearHomPairingDesc
     {A : ModuleCat.{u} R} [HasTensor K₁ K₂]
     (ρ : ∀ q, A ⊗ K₂.X q ⟶ L.X q) (p q : ℕ) (φ : K₁.X p ⟶ A) :
     linearHomCochainChainPairDesc R ρ p q φ =
-      linearHomPairingDesc R (ρ q) p q φ (𝟙 (K₂.X q)) := by
-  apply mapBifunctor.hom_ext
-  intro i j h
-  unfold linearHomCochainChainPairDesc
-  rw [ι_mapBifunctorDesc, ιTensorObj_comp_linearHomPairingDesc]
-  by_cases hi : i = p
-  · subst i
-    have hj : j = q := Nat.add_left_cancel h
-    subst j
-    simp
-  · simp [hi]
+      linearHomPairingDesc R (ρ q) p q φ (𝟙 (K₂.X q)) := rfl
 
 /-- Let R be commutative in universe u, with all modules and nonnegative chain-complex terms in u.
 Let Δ:K→K_u⊗K, ε:K_u→𝟙 satisfy Δ≫(ε⊗id_K)≫λ_K=id_K, and let e:𝟙→U with actions ρ_q:U⊗K_q→K_q
@@ -117,7 +107,7 @@ theorem linearHomCochainChainPair_left_unit_of_diagrams
             (linearHomCochainUnitOfCounit R Kᵤ ε U e) (𝟙 (K.X q)) =
         𝟙 (K.X q) := by
     rw [htransport]
-    rw [XIsoOfEq_comp_heterogeneousLinearHomPairingDesc R Δ (ρ q)
+    rw [XIsoOfEq_comp_linearYonedaPairingDesc (ModuleCat.{u} R) Δ (ρ q)
       0 q q (Nat.zero_add q).symm
       (linearHomCochainUnitOfCounit R Kᵤ ε U e) (𝟙 (K.X q))]
     rw [hdesc]

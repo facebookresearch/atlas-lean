@@ -245,7 +245,7 @@ noncomputable local instance orderedAssociativityMonoidalCategory :
 and c:M_l,r→M_r,r. If Δ_l≫D_l(φ∪ψ)≫c=u≫Δ₁≫D₁(φ)≫Δ₂≫D₂(ψ) for every φ:K₁,p→A₁ and ψ:K₂,q→A₂, then
 c((φ∪ψ)⌢_l x)=ψ⌢₂(φ⌢₁u(x)). The stated tensor identity braids the two cochain factors by the
 ordinary module braiding before reassociating them. -/
-public theorem linearHomCochainChainPair_associativity_ordered_of_diagrams
+private theorem linearHomCochainChainPair_associativity_ordered_of_diagrams_of_descriptors
     {K₁ K₂ K₁₂ L Jₗ J₁ M₁ J₂ Mₗ Mᵣ :
       ChainComplex (ModuleCat.{u} R) ℕ}
     {A₁ A₂ A₁₂ : ModuleCat.{u} R}
@@ -305,6 +305,119 @@ public theorem linearHomCochainChainPair_associativity_ordered_of_diagrams
     linearHomCochainChainPair_tmul,
     linearHomCochainChainPair_tmul]
   exact ConcreteCategory.congr_hom (hdiagram φ ψ) x
+
+/-- Ordered cup–cap associativity follows from raw chain projections and coefficient-action
+compatibility. The diagrams do not mention the Hom cochains or the pairing conclusion. -/
+public theorem linearHomCochainChainPair_associativity_ordered_of_diagrams
+    {K₁ K₂ K₁₂ L Jₗ J₁ M₁ J₂ Mₗ Mᵣ :
+      ChainComplex (ModuleCat.{u} R) ℕ}
+    {A₁ A₂ A₁₂ : ModuleCat.{u} R}
+    (Δ₁₂ : K₁₂ ⟶ K₁ ⊗ K₂) (Δₗ : L ⟶ K₁₂ ⊗ Jₗ)
+    (Δ₁ : L ⟶ K₁ ⊗ J₁) (Δ₂ : M₁ ⟶ K₂ ⊗ J₂)
+    (μ₁₂ : A₁ ⊗ A₂ ⟶ A₁₂)
+    (ρₗ : ∀ i, A₁₂ ⊗ Jₗ.X i ⟶ Mₗ.X i)
+    (ρ₁ : ∀ i, A₁ ⊗ J₁.X i ⟶ M₁.X i)
+    (ρ₂ : ∀ i, A₂ ⊗ J₂.X i ⟶ Mᵣ.X i)
+    (p q r : ℕ)
+    (inputX : L.X ((p + q) + r) ⟶ L.X (p + (q + r)))
+    (outputX : Mₗ.X r ⟶ Mᵣ.X r)
+    (θ : J₁.X (q + r) ⟶ K₂.X q ⊗ Jₗ.X r)
+    (σ : A₁ ⊗ Jₗ.X r ⟶ J₂.X r)
+    (hΔ : Δₗ.f ((p + q) + r) ≫
+        linearYonedaPairingDesc (ModuleCat.{u} R) (𝟙 _) (p + q) r
+          (Δ₁₂.f (p + q) ≫
+            linearYonedaPairingDesc (ModuleCat.{u} R) (𝟙 _) p q (𝟙 _) (𝟙 _)) (𝟙 _) ≫
+        (α_ (K₁.X p) (K₂.X q) (Jₗ.X r)).hom =
+      inputX ≫ Δ₁.f (p + (q + r)) ≫
+        linearYonedaPairingDesc (ModuleCat.{u} R) (𝟙 _) p (q + r) (𝟙 _) θ)
+    (hρΔ : ρ₁ (q + r) ≫ Δ₂.f (q + r) ≫
+        linearYonedaPairingDesc (ModuleCat.{u} R) (𝟙 _) q r (𝟙 _) (𝟙 _) =
+      (A₁ ◁ θ) ≫ (α_ A₁ (K₂.X q) (Jₗ.X r)).inv ≫
+        ((β_ A₁ (K₂.X q)).hom ▷ Jₗ.X r) ≫
+        (α_ (K₂.X q) A₁ (Jₗ.X r)).hom ≫ (K₂.X q ◁ σ))
+    (hρ : (μ₁₂ ▷ Jₗ.X r) ≫ ρₗ r ≫ outputX =
+      ((β_ A₁ A₂).hom ▷ Jₗ.X r) ≫ (α_ A₂ A₁ (Jₗ.X r)).hom ≫
+        (A₂ ◁ σ) ≫ ρ₂ r) :
+    ((linearHomCochainGradedPairing R Δ₁₂ μ₁₂).pair p q ⊗ₘ
+        𝟙 (L.X ((p + q) + r))) ≫
+      linearHomCochainChainPair R Δₗ ρₗ (p + q) r ≫ outputX =
+    ((β_ (((linearHomCochainComplexFunctor R (ModuleCat.{u} R) A₁).obj
+        (Opposite.op K₁)).X p)
+      (((linearHomCochainComplexFunctor R (ModuleCat.{u} R) A₂).obj
+        (Opposite.op K₂)).X q)).hom ⊗ₘ 𝟙 (L.X ((p + q) + r))) ≫
+      (α_ (((linearHomCochainComplexFunctor R (ModuleCat.{u} R) A₂).obj
+          (Opposite.op K₂)).X q)
+        (((linearHomCochainComplexFunctor R (ModuleCat.{u} R) A₁).obj
+          (Opposite.op K₁)).X p) (L.X ((p + q) + r))).hom ≫
+      (𝟙 (((linearHomCochainComplexFunctor R (ModuleCat.{u} R) A₂).obj
+          (Opposite.op K₂)).X q) ⊗ₘ
+        ((𝟙 (((linearHomCochainComplexFunctor R (ModuleCat.{u} R) A₁).obj
+            (Opposite.op K₁)).X p) ⊗ₘ inputX) ≫
+          linearHomCochainChainPair R Δ₁ ρ₁ p (q + r))) ≫
+      linearHomCochainChainPair R Δ₂ ρ₂ q r := by
+  apply linearHomCochainChainPair_associativity_ordered_of_diagrams_of_descriptors R
+    Δ₁₂ Δₗ Δ₁ Δ₂ μ₁₂ ρₗ ρ₁ ρ₂ p q r inputX outputX
+  intro φ ψ
+  have project_post
+      {X Y : ChainComplex (ModuleCat.{u} R) ℕ} [HasTensor X Y]
+      {B D E : ModuleCat.{u} R} (i j : ℕ)
+      (f : X.X i ⟶ B) (g : Y.X j ⟶ D) (m : B ⊗ D ⟶ E) :
+      linearYonedaPairingDesc (ModuleCat.{u} R) m i j f g =
+        linearYonedaPairingDesc (ModuleCat.{u} R) (𝟙 _) i j (𝟙 _) (𝟙 _) ≫
+          (f ⊗ₘ g) ≫ m := by
+    apply mapBifunctor.hom_ext
+    intro a b hab
+    unfold linearYonedaPairingDesc
+    rw [ιTensorObj_comp_linearYonedaPairingDescOfEq,
+      ιTensorObj_comp_linearYonedaPairingDescOfEq_assoc]
+    by_cases ha : a = i
+    · subst a
+      have hb : b = j := Nat.add_left_cancel hab
+      subst b
+      simp only [dite_eq_left, Category.comp_id, MonoidalCategory.id_tensorHom_id,
+        Category.id_comp]
+    · simp [ha]
+  have chain := hΔ
+  have hTheta := project_post p (q + r) (𝟙 (K₁.X p)) θ (𝟙 _)
+  rw [hTheta] at chain
+  have action := hρΔ
+  dsimp only [linearHomCochainChainPairDesc, linearHomPairingDesc]
+  have hCup := project_post p q φ ψ μ₁₂
+  have hLeft := project_post (p + q) r
+    (Δ₁₂.f (p + q) ≫ linearYonedaPairingDesc (ModuleCat.{u} R) μ₁₂ p q φ ψ)
+    (𝟙 (Jₗ.X r)) (ρₗ r)
+  have hFirst := project_post p (q + r) φ (𝟙 (J₁.X (q + r))) (ρ₁ (q + r))
+  have hSecond := project_post q r ψ (𝟙 (J₂.X r)) (ρ₂ r)
+  rw [hLeft, hCup, hFirst, hSecond]
+  simp only [Category.assoc]
+  have haction := congrArg
+    (fun f => (φ ⊗ₘ 𝟙 (J₁.X (q + r))) ≫ f ≫ (ψ ⊗ₘ 𝟙 (J₂.X r)) ≫ ρ₂ r) action
+  have hchain := congrArg
+    (fun f => f ≫ (φ ⊗ₘ (ψ ⊗ₘ 𝟙 (Jₗ.X r))) ≫
+      (α_ A₁ A₂ (Jₗ.X r)).inv ≫ ((β_ A₁ A₂).hom ▷ Jₗ.X r) ≫
+      (α_ A₂ A₁ (Jₗ.X r)).hom ≫ (A₂ ◁ σ) ≫ ρ₂ r) chain
+  rw [← hρ] at hchain
+  have hstep := congrArg
+    (fun f => inputX ≫ Δ₁.f (p + (q + r)) ≫
+      linearYonedaPairingDesc (ModuleCat.{u} R) (𝟙 _) p (q + r) (𝟙 _) (𝟙 _) ≫ f)
+    haction.symm
+  calc
+    _ = inputX ≫ Δ₁.f (p + (q + r)) ≫
+        linearYonedaPairingDesc (ModuleCat.{u} R) (𝟙 _) p (q + r) (𝟙 _) (𝟙 _) ≫
+        (φ ⊗ₘ 𝟙 (J₁.X (q + r))) ≫
+        ((A₁ ◁ θ) ≫ (α_ A₁ (K₂.X q) (Jₗ.X r)).inv ≫
+          ((β_ A₁ (K₂.X q)).hom ▷ Jₗ.X r) ≫
+          (α_ (K₂.X q) A₁ (Jₗ.X r)).hom ≫ (K₂.X q ◁ σ)) ≫
+        (ψ ⊗ₘ 𝟙 (J₂.X r)) ≫ ρ₂ r := by
+      simpa only [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
+        Category.id_comp, Category.comp_id, ← BraidedCategory.braiding_naturality,
+        ← MonoidalCategory.associator_naturality, Iso.hom_inv_id_assoc,
+        Iso.inv_hom_id_assoc] using hchain
+    _ = _ := by
+      simpa only [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
+        Category.id_comp, Category.comp_id, ← BraidedCategory.braiding_naturality,
+        ← MonoidalCategory.associator_naturality, Iso.hom_inv_id_assoc,
+        Iso.inv_hom_id_assoc] using hstep
 
 end HomologicalComplex
 

@@ -17,6 +17,7 @@ public import MathlibExt.Algebra.Homology.ChainGradedPairing
 public import MathlibExt.Algebra.Homology.CochainChainGradedPairing
 public import MathlibExt.Algebra.Homology.LinearHomCochainComplex
 public import MathlibExt.Algebra.Homology.TensorDifferentialDownNat
+public import MathlibExt.Algebra.Homology.LinearYonedaCochainPairing
 
 /-!
 # Degree-lowering linear Hom cochain–chain pairings
@@ -59,14 +60,7 @@ public noncomputable def linearHomCochainChainPairDesc
     (ρ : ∀ q, A ⊗ K₂.X q ⟶ L.X q) (p q : ℕ)
     (φ : K₁.X p ⟶ A) :
     (tensorObj K₁ K₂).X (p + q) ⟶ L.X q :=
-  mapBifunctorDesc (fun i j h =>
-    if hi : i = p then
-      by
-        subst i
-        have hj : j = q := Nat.add_left_cancel h
-        subst j
-        exact (φ ⊗ₘ 𝟙 _) ≫ ρ q
-    else 0)
+  linearYonedaPairingDesc (ModuleCat.{u} R) (ρ q) p q φ (𝟙 (K₂.X q))
 
 /-- Let R be commutative in universe u, with all coefficient modules and complex terms in u. For
 K₁,K₂,L,A, actions ρ and φ:K₁,p→A, let D_φ:(K₁⊗K₂)_{p+q}→L_q be the descriptor. If i+j=p+q, then
@@ -85,14 +79,9 @@ public lemma ιTensorObj_comp_linearHomCochainChainPairDesc
           subst j
           exact (φ ⊗ₘ 𝟙 _) ≫ ρ q
       else 0 := by
-  unfold linearHomCochainChainPairDesc
-  rw [ι_mapBifunctorDesc]
-  by_cases hi : i = p
-  · subst i
-    have hj : j = q := Nat.add_left_cancel hij
-    subst j
-    simp
-  · simp [hi]
+  exact ιTensorObj_comp_linearYonedaPairingDescOfEq
+    (ModuleCat.{u} R) (ρ q) p q (p + q) i j rfl hij φ (𝟙 (K₂.X q))
+
 
 private lemma linearHomCochainChainPairDesc_add
     (ρ : ∀ q, A ⊗ K₂.X q ⟶ L.X q) (p q : ℕ)
@@ -102,12 +91,12 @@ private lemma linearHomCochainChainPairDesc_add
         linearHomCochainChainPairDesc R ρ p q φ₂ := by
   apply mapBifunctor.hom_ext
   intro i j h
-  unfold linearHomCochainChainPairDesc
+  unfold linearHomCochainChainPairDesc linearYonedaPairingDesc
   by_cases hi : i = p
   · subst i
     have hj : j = q := Nat.add_left_cancel h
     subst j
-    simp only [ι_mapBifunctorDesc, dite_eq_left, Preadditive.comp_add]
+    simp only [ιTensorObj_comp_linearYonedaPairingDescOfEq, dite_eq_left, Preadditive.comp_add]
     apply ModuleCat.MonoidalCategory.tensor_ext
     intro x y
     simp
@@ -120,12 +109,12 @@ private lemma linearHomCochainChainPairDesc_smul
       r • linearHomCochainChainPairDesc R ρ p q φ := by
   apply mapBifunctor.hom_ext
   intro i j h
-  unfold linearHomCochainChainPairDesc
+  unfold linearHomCochainChainPairDesc linearYonedaPairingDesc
   by_cases hi : i = p
   · subst i
     have hj : j = q := Nat.add_left_cancel h
     subst j
-    simp only [ι_mapBifunctorDesc, dite_eq_left, Linear.comp_smul]
+    simp only [ιTensorObj_comp_linearYonedaPairingDescOfEq, dite_eq_left, Linear.comp_smul]
     apply ModuleCat.MonoidalCategory.tensor_ext
     intro x y
     simp
@@ -247,25 +236,10 @@ private lemma chainGradedPairingDegreeZeroAction_d
       MonoidalCategory.tensorHom_comp_tensorHom]
   simp only [Category.comp_id, Category.id_comp, Category.assoc]
 
-private noncomputable def linearHomCochainChainPairComponent
-    (ρ : ∀ q, A ⊗ K₂.X q ⟶ L.X q) (p q n : ℕ) (hpq : p + q = n)
-    (φ : K₁.X p ⟶ A) (i j : ℕ)
-    (hij : (ComplexShape.down ℕ).π (ComplexShape.down ℕ)
-      (ComplexShape.down ℕ) (i, j) = n) : K₁.X i ⊗ K₂.X j ⟶ L.X q :=
-    if hi : i = p then
-      by
-        subst i
-        have hsum : p + j = p + q := hij.trans hpq.symm
-        have hj : j = q := Nat.add_left_cancel hsum
-        subst j
-        exact (φ ⊗ₘ 𝟙 _) ≫ ρ q
-    else 0
-
-private noncomputable def linearHomCochainChainPairDescOfEq
+private noncomputable abbrev linearHomCochainChainPairDescOfEq
     (ρ : ∀ q, A ⊗ K₂.X q ⟶ L.X q) (p q n : ℕ) (h : p + q = n)
-    (φ : K₁.X p ⟶ A) :
-    (tensorObj K₁ K₂).X n ⟶ L.X q :=
-  mapBifunctorDesc (linearHomCochainChainPairComponent R ρ p q n h φ)
+    (φ : K₁.X p ⟶ A) : (tensorObj K₁ K₂).X n ⟶ L.X q :=
+  linearYonedaPairingDescOfEq (ModuleCat.{u} R) (ρ q) p q n h φ (𝟙 (K₂.X q))
 
 @[reassoc (attr := simp)]
 private lemma ιTensorObj_comp_linearHomCochainChainPairDescOfEq
@@ -274,9 +248,15 @@ private lemma ιTensorObj_comp_linearHomCochainChainPairDescOfEq
     (φ : K₁.X p ⟶ A) :
     ιTensorObj K₁ K₂ i j n hij ≫
         linearHomCochainChainPairDescOfEq R ρ p q n hpq φ =
-      linearHomCochainChainPairComponent R ρ p q n hpq φ i j hij := by
-  unfold linearHomCochainChainPairDescOfEq
-  apply ι_mapBifunctorDesc
+      if hi : i = p then
+        by
+          subst i
+          have hj : j = q := Nat.add_left_cancel (hij.trans hpq.symm)
+          subst j
+          exact (φ ⊗ₘ 𝟙 _) ≫ ρ q
+      else 0 :=
+  ιTensorObj_comp_linearYonedaPairingDescOfEq
+    (ModuleCat.{u} R) (ρ q) p q n i j hpq hij φ (𝟙 (K₂.X q))
 
 private lemma tensor_d_comp_linearHomCochainChainPairDesc
     (ρ : ∀ q, A ⊗ K₂.X q ⟶ L.X q)
@@ -304,13 +284,10 @@ private lemma tensor_d_comp_linearHomCochainChainPairDesc
     simp only [dite_eq_right (by omega : p + 1 ≠ 0), Nat.add_one_sub_one,
       tensorHom_id]
     rw [Category.assoc, ιTensorObj_comp_linearHomCochainChainPairDescOfEq]
-    simp only [linearHomCochainChainPairComponent]
     simp only [dite_eq_left True.intro]
     rw [ιTensorObj_comp_linearHomCochainChainPairDescOfEq]
-    simp only [linearHomCochainChainPairComponent]
     simp only [dite_eq_left True.intro]
     rw [ιTensorObj_comp_linearHomCochainChainPairDescOfEq_assoc]
-    simp only [linearHomCochainChainPairComponent]
     simp only [dite_eq_right (by omega : p + 1 ≠ p)]
     have hmain :
         (K₁.d (p + 1) p ▷ K₂.X q) ≫
@@ -327,7 +304,7 @@ private lemma tensor_d_comp_linearHomCochainChainPairDesc
     · simp [hq]
     · rw [dite_eq_right hq, Preadditive.zsmul_comp, Category.assoc,
         ιTensorObj_comp_linearHomCochainChainPairDescOfEq]
-      simp [linearHomCochainChainPairComponent]
+      simp
   · by_cases hi_right : i = p
     · subst i
       have hj : j = q + 1 := by omega
@@ -336,13 +313,10 @@ private lemma tensor_d_comp_linearHomCochainChainPairDesc
         id_tensorHom]
       rw [Preadditive.zsmul_comp, Category.assoc,
         ιTensorObj_comp_linearHomCochainChainPairDescOfEq]
-      simp only [linearHomCochainChainPairComponent]
       simp only [dite_eq_left True.intro]
       rw [ιTensorObj_comp_linearHomCochainChainPairDescOfEq]
-      simp only [linearHomCochainChainPairComponent]
       simp only [dite_eq_right (by omega : p ≠ p + 1)]
       rw [ιTensorObj_comp_linearHomCochainChainPairDescOfEq_assoc]
-      simp only [linearHomCochainChainPairComponent]
       simp only [dite_eq_left True.intro]
       have hmain :
           (K₁.X p ◁ K₂.d (q + 1) q) ≫
@@ -364,41 +338,28 @@ private lemma tensor_d_comp_linearHomCochainChainPairDesc
       · have hp_pred : p - 1 ≠ p := by omega
         rw [dite_eq_right hp, Category.assoc,
           ιTensorObj_comp_linearHomCochainChainPairDescOfEq]
-        simp [linearHomCochainChainPairComponent, hp_pred]
+        simp [hp_pred]
     · by_cases hi_zero : i = 0
       · subst i
         have hp : p ≠ 0 := by omega
         have hp' : 0 ≠ p := by omega
         have hj_zero : j ≠ 0 := by omega
         rw [dite_eq_left rfl, dite_eq_right hj_zero, Limits.zero_comp, zero_add]
-        simp [linearHomCochainChainPairComponent, hp, hp']
+        simp [hp, hp']
       · have hi_pred : i - 1 ≠ p := by
           intro hip
           omega
         by_cases hj_zero : j = 0
         · rw [dite_eq_right hi_zero, dite_eq_left hj_zero, Limits.zero_comp, add_zero]
-          simp [linearHomCochainChainPairComponent, hi_pred, hi_left, hi_right]
+          simp [hi_pred, hi_left, hi_right]
         · rw [dite_eq_right hi_zero, dite_eq_right hj_zero]
-          simp [linearHomCochainChainPairComponent, hi_pred, hi_left, hi_right]
+          simp [hi_pred, hi_left, hi_right]
 
 private lemma linearHomCochainChainPairDesc_eq_ofEq
     (ρ : ∀ q, A ⊗ K₂.X q ⟶ L.X q) (p q : ℕ)
     (φ : K₁.X p ⟶ A) :
     linearHomCochainChainPairDesc R ρ p q φ =
-      linearHomCochainChainPairDescOfEq R ρ p q (p + q) rfl φ := by
-  apply mapBifunctor.hom_ext
-  intro i j h
-  change i + j = p + q at h
-  unfold linearHomCochainChainPairDesc
-  rw [ι_mapBifunctorDesc,
-    ιTensorObj_comp_linearHomCochainChainPairDescOfEq]
-  unfold linearHomCochainChainPairComponent
-  by_cases hi : i = p
-  · subst i
-    have hj : j = q := by omega
-    subst j
-    simp only [dite_eq_left True.intro]
-  · simp only [dite_eq_right hi]
+      linearHomCochainChainPairDescOfEq R ρ p q (p + q) rfl φ := rfl
 
 private lemma XIsoOfEq_comp_linearHomCochainChainPairDesc
     (delta : K₃ ⟶ tensorObj K₁ K₂)
@@ -407,10 +368,9 @@ private lemma XIsoOfEq_comp_linearHomCochainChainPairDesc
     (K₃.XIsoOfEq h).hom ≫ delta.f (p + q) ≫
         linearHomCochainChainPairDesc R ρ p q φ =
       delta.f n ≫
-        linearHomCochainChainPairDescOfEq R ρ p q n h.symm φ := by
-  subst n
-  simp only [XIsoOfEq_rfl, Iso.refl_hom, Category.id_comp]
-  rw [linearHomCochainChainPairDesc_eq_ofEq]
+        linearHomCochainChainPairDescOfEq R ρ p q n h.symm φ :=
+  XIsoOfEq_comp_linearYonedaPairingDesc (ModuleCat.{u} R)
+    delta (ρ q) p q n h φ (𝟙 (K₂.X q))
 
 private lemma linearHomCochainChainPairDesc_boundary
     (delta : K₃ ⟶ tensorObj K₁ K₂)
