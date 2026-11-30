@@ -684,8 +684,7 @@ theorem IsColLPOptimal.pos {A : Matrix (Fin m) (Fin n) ℝ}
   linarith
 
 /-- Every optimal solution of the row player's linear program has objective equal to the value of
-the game; the strategy is the optimal point's weight block (the whole augmented vector is
-not). -/
+the game. -/
 theorem IsRowLPOptimal.objective_eq {A : Matrix (Fin m) (Fin n) ℝ}
     {x : Fin (m + 2) → ℝ} (hx : IsRowLPOptimal A x) :
     splitObjective m ⬝ᵥ x = matrixGameValue A := by
@@ -702,8 +701,7 @@ theorem IsRowLPOptimal.objective_eq {A : Matrix (Fin m) (Fin n) ℝ}
   exact le_antisymm h2 h1
 
 /-- Every optimal solution of the column player's linear program has objective equal to the
-value of the game; the strategy is the optimal point's weight block (the whole augmented
-vector is not). -/
+value of the game. -/
 theorem IsColLPOptimal.objective_eq {A : Matrix (Fin m) (Fin n) ℝ}
     {y : Fin (n + 2) → ℝ} (hy : IsColLPOptimal A y) :
     splitObjective n ⬝ᵥ y = matrixGameValue A := by
