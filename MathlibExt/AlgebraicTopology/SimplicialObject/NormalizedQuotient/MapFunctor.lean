@@ -180,9 +180,6 @@ def mooreCompMapIso :
   isoWhiskerRight (mooreNatIso C).symm Fh ≪≫ functorCompMapIso F ≪≫
     isoWhiskerLeft Fs (mooreNatIso D)
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The Moore-inclusion square of additive normalization comparison.
 
 The forward comparison followed by the target Moore inclusion equals the mapped source Moore
@@ -192,26 +189,48 @@ theorem mooreCompMapIso_hom_inclusion (X : SimplicialObject C) :
     ((mooreCompMapIso F).app X).hom ≫ inclusionOfMooreComplexMap ((Fs).obj X) =
       (Fh).map (inclusionOfMooreComplexMap X) ≫
         ((alternatingFaceMapComplexCompMapHomologicalComplexIso F).app X).hom := by
-  simp only [mooreCompMapIso, NatIso.trans_app, Iso.trans_hom,
-    Iso.app_hom, isoWhiskerRight_hom, isoWhiskerLeft_hom,
-    whiskerRight_app, whiskerLeft_app, Category.assoc]
-  change (Fh).map (mooreIso X).inv ≫ (objCompMapIso F X).hom ≫
-      (mooreIso ((Fs).obj X)).hom ≫ inclusionOfMooreComplexMap ((Fs).obj X) = _
-  rw [mooreIso_inv, (Fh).map_comp]
-  simp only [Category.assoc]
-  rw [projection_objCompMapIso_hom_assoc, projection_mooreIso_hom_assoc,
-    DoldKan.PInftyToNormalizedMooreComplex_comp_inclusionOfMooreComplexMap,
-    ← map_PInfty F X]
-  have hI : (Fh).map (inclusionOfMooreComplexMap X) ≫
-      (Fh).map (DoldKan.PInfty (X := X)) =
-    (Fh).map (inclusionOfMooreComplexMap X) := by
-    rw [← (Fh).map_comp, DoldKan.inclusionOfMooreComplexMap_comp_PInfty]
+  let X' : SimplicialObject D := (Fs).obj X
+  let N : ChainComplex C ℕ := (normalizedMooreComplex C).obj X
+  let A : ChainComplex C ℕ := (alternatingFaceMapComplex C).obj X
+  let Q : ChainComplex C ℕ := obj X
+  let N' : ChainComplex D ℕ := (normalizedMooreComplex D).obj X'
+  let A' : ChainComplex D ℕ := (alternatingFaceMapComplex D).obj X'
+  let Q' : ChainComplex D ℕ := obj X'
+  let m : Q ≅ N := mooreIso X
+  let m' : Q' ≅ N' := mooreIso X'
+  let e : (Fh).obj Q ≅ Q' := objCompMapIso F X
+  let a : (Fh).obj A ≅ A' := (alternatingFaceMapComplexCompMapHomologicalComplexIso F).app X
+  let i : N ⟶ A := inclusionOfMooreComplexMap X
+  let i' : N' ⟶ A' := inclusionOfMooreComplexMap X'
+  let π : A ⟶ Q := projection X
+  let π' : A' ⟶ Q' := projection X'
+  let p : A ⟶ A := DoldKan.PInfty (X := X)
+  let p' : A' ⟶ A' := DoldKan.PInfty (X := X')
+  have hm : m.inv = i ≫ π := mooreIso_inv X
+  have he : (Fh).map π ≫ e.hom = a.hom ≫ π' := projection_objCompMapIso_hom F X
+  have hm' : π' ≫ m'.hom ≫ i' = p' := by
+    change projection X' ≫ (mooreIso X').hom ≫ inclusionOfMooreComplexMap X' = _
+    rw [projection_mooreIso_hom_assoc,
+      DoldKan.PInftyToNormalizedMooreComplex_comp_inclusionOfMooreComplexMap]
+  have hp : (Fh).map p ≫ a.hom = a.hom ≫ p' := map_PInfty F X
+  have hi : i ≫ p = i := DoldKan.inclusionOfMooreComplexMap_comp_PInfty X
+  have hv : ((mooreCompMapIso F).app X).hom = (Fh).map m.inv ≫ e.hom ≫ m'.hom := by
+    simp only [mooreCompMapIso, NatIso.trans_app, Iso.trans_hom,
+      Iso.app_hom, isoWhiskerRight_hom, isoWhiskerLeft_hom,
+      whiskerRight_app, whiskerLeft_app]
+  change ((mooreCompMapIso F).app X).hom ≫ i' = (Fh).map i ≫ a.hom
+  rw [hv, hm, (Fh).map_comp]
   calc
-    _ = ((Fh).map (inclusionOfMooreComplexMap X) ≫
-        (Fh).map (DoldKan.PInfty (X := X))) ≫
-          ((alternatingFaceMapComplexCompMapHomologicalComplexIso F).app X).hom :=
-      (Category.assoc _ _ _).symm
-    _ = _ := by simp only [hI, Iso.app_hom]
+    _ = (Fh).map i ≫ ((Fh).map π ≫ e.hom) ≫ m'.hom ≫ i' := by
+      simp only [Category.assoc]
+    _ = (Fh).map i ≫ (a.hom ≫ π') ≫ m'.hom ≫ i' := by rw [he]
+    _ = (Fh).map i ≫ a.hom ≫ p' := by
+      simp only [Category.assoc]
+      rw [hm']
+    _ = (Fh).map i ≫ ((Fh).map p ≫ a.hom) := by rw [hp]
+    _ = ((Fh).map i ≫ (Fh).map p) ≫ a.hom := (Category.assoc _ _ _).symm
+    _ = (Fh).map (i ≫ p) ≫ a.hom := by rw [(Fh).map_comp]
+    _ = (Fh).map i ≫ a.hom := congrArg (fun f => (Fh).map f ≫ a.hom) hi
 
 end Normalization
 
