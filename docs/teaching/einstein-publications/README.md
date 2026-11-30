@@ -1,12 +1,12 @@
 # Einstein's scientific publications: a chronological index
 
-This index covers 359 bibliographic records from 1901 to 1955, including Einstein's scientific publications, accounts of his talks and one interview with him. It follows the numbered scientific bibliography of P. A. Schilpp as a public secondary list transmits it, adds the separately printed corrections and addenda to those papers, and checks titles and venues against the Princeton edition's list of writings, publisher records, scans and library catalogues where those could be read. 226 records are articles in journals, proceedings or magazines and 8 are newspaper contributions; the others are reviews, books, chapters, translations, corrections and addenda, talk summaries, meeting notices and one interview. The index is a bibliography, not a list of everything Einstein published, and it makes no claim about which results are formalized.
+This index covers 360 bibliographic records from 1901 to 1955, including Einstein's scientific publications, accounts of his talks and one interview with him. It follows the numbered scientific bibliography of P. A. Schilpp as a public secondary list transmits it, adds the separately printed corrections and addenda to those papers, and checks titles and venues against the Princeton edition's list of writings, publisher records, scans and library catalogues where those could be read. 227 records are articles in journals, proceedings or magazines and 8 are newspaper contributions; the others are reviews, books, chapters, translations, corrections and addenda, talk summaries, meeting notices and one interview. The index is a bibliography, not a list of everything Einstein published, and it makes no claim about which results are formalized.
 
 ## Periods
 
 - [1901–1909](1901-1909.md): 57 records
 - [1910–1919](1910-1919.md): 103 records
-- [1920–1929](1920-1929.md): 104 records
+- [1920–1929](1920-1929.md): 105 records
 - [1930–1939](1930-1939.md): 54 records
 - [1940–1949](1940-1949.md): 27 records
 - [1950–1955](1950-1955.md): 14 records
@@ -39,11 +39,11 @@ The *Checked against* column names, for title and venue (or date, for a newspape
 
 | | Records |
 |---|---|
-| All records | 359 |
-| Checked against the edition list, a publisher record, a scan or a catalogue | 248 |
+| All records | 360 |
+| Checked against the edition list, a publisher record, a scan or a catalogue | 249 |
 | of which against the edition list (writings to 1921) | 160 |
 | of which identify Einstein as an author and match volume, first page or column, and year in the DOI record | 111 |
-| of which checked against a scan | 41 |
+| of which checked against a scan | 42 |
 | of which against a catalogue | 15 |
 | Agreement credited to the second list only | 27 |
 | No corroboration credited | 84 |
@@ -59,7 +59,7 @@ The *Checked against* column names, for title and venue (or date, for a newspape
 
 | Kind | Records |
 |---|---|
-| article | 226 |
+| article | 227 |
 | chapter | 35 |
 | review | 30 |
 | translation | 24 |
@@ -72,14 +72,14 @@ The *Checked against* column names, for title and venue (or date, for a newspape
 
 | Identifiers and coauthors | Records |
 |---|---|
-| with a Schilpp number | 320 |
+| with a Schilpp number | 321 |
 | with a Collected Papers number | 160 |
 | with a Weil number | 31 |
 | with one or more coauthors | 53 |
 
 ## Completeness and known issues
 
-Every row of the roster is a record here. Five records come from the second list: two notes on Einstein's own papers (1911 and 1923) and three contributions of 1953. The roster mentions the 1911 note in the row of the paper it concerns (`Schilpp 38`) and prints the pages of the 1923 comment in the venue of `Schilpp 174`, so only the three 1953 contributions are absent from it. 10 further records are separately printed corrections and addenda that the roster folds into the venue or notes of the paper they concern, or omits. The index leaves out Einstein's popular, philosophical and political writing outside Schilpp's scientific bibliography.
+Every roster row is represented here. The roster groups two papers under `Schilpp 213`. The first is by Einstein and J. Grommer. Einstein presented the second under the same title in November 1927; its last page gives February 14, 1928, as the issue date. The label “solo follow-up” distinguishes that record without assigning a new Schilpp number. Five records come from the second list: two notes on Einstein's own papers (1911 and 1923) and three contributions of 1953. The roster mentions the 1911 note in the row of the paper it concerns (`Schilpp 38`) and prints the pages of the 1923 comment in the venue of `Schilpp 174`, so only the three 1953 contributions are absent from it. 10 further records are separately printed corrections and addenda that the roster folds into the venue or notes of the paper they concern, or omits. The index leaves out Einstein's popular, philosophical and political writing outside Schilpp's scientific bibliography.
 
 - Schilpp numbers 183, 282 appear in no record of the roster, and `Schilpp 278` is given to two records (the 1937 paper on gravitational waves and the 1938 book *The Evolution of Physics*); the printed bibliography was not available to resolve this.
 - Schilpp numbers for items of 1950–1955 come from the roster and are unverified.
@@ -110,9 +110,9 @@ Each record has one topic label naming its scientific subject. Topic labels are 
 | Quantum theory of specific heats | 8 |
 | Brownian motion and fluctuations | 7 |
 | Magnetization and angular momentum (Einstein–de Haas effect) | 7 |
+| General relativity: equations of motion | 6 |
 | Electrodynamics | 5 |
 | Geophysics and astronomy | 5 |
-| General relativity: equations of motion | 5 |
 | General relativity: classical tests | 4 |
 | Molecular dimensions and suspension viscosity | 3 |
 | Gravitational waves | 3 |
