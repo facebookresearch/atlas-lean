@@ -212,7 +212,11 @@ private lemma boundary_pair (m : ℚ) (a b : A) :
   have htwo : (-1 : ℤ) ^ (2 : Fin 3).val = 1 := by decide
   simp only [hfirst, hmiddle, hend, Fin.val_zero, Fin.val_one,
     pow_zero, pow_one, htwo, one_smul, neg_one_smul] at h
-  simpa only [sub_eq_add_neg] using h
+  have htyped :
+      (show C₁ from (ModuleCat.Algebra.Hochschild.boundary ℚ A ℚ 1).hom (word m a b)) =
+        word₁ (a.1 * m) b + -word₁ m (a * b) + word₁ (b.1 * m) a := by
+    convert h using 1 <;> rfl
+  simpa only [sub_eq_add_neg] using htyped
 private lemma boundary_word : d w = word₁ 1 eR := by
   rw [boundary_pair]
   have hprod : eL * eR = (0 : A) := by
