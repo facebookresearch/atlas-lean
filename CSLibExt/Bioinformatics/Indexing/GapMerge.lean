@@ -21,6 +21,8 @@ In the dense pass of Egidi, Louza, Manzini and Telles (2019), each occurrence of
 identifier consumes the next character of that source's transform. The pass distributes the
 identifiers, not the suffix positions, stably into character buckets. We distinguish the
 ordered end markers and retain the local row order even for ties at a truncated context.
+The executable functions accept raw lists. The ordering, BWT, LCP and completion guarantees
+are for genuine subcollection transforms (`sourceBWTs`), not arbitrary symbol streams.
 
 Reference: *External memory BWT and LCP computation for sequence collections with applications*,
 Algorithms for Molecular Biology 14:6, equations (1)–(3), Property 1 and Phase 2,
@@ -65,8 +67,9 @@ def sourceBWTs (w : Fin m → List (Fin σ)) (source : Fin m → Fin k) (s : Fin
 private def slice {α : Type*} (src : α → Fin k) (s : Fin k) (xs : List α) :=
   xs.filter fun x => src x == s
 
-/-- A state is an ordered list of nonempty prefix blocks. Their concatenation is the
-interleaving vector; their starts, including the initial position, are the set bits. -/
+/-- Raw interleaving representation: concatenation gives the source requests in order.
+On genuine input, `levels` groups the requests into nonempty equal-prefix blocks.
+The type itself also admits empty blocks and arbitrary request counts. -/
 abbrev Blocks (k : Nat) := List (List (Fin k))
 
 private def scan {α : Type*} (q : Fin k → List α) : List (Fin k) →
@@ -106,8 +109,10 @@ private def distribute {d : Nat} (q : Fin k → List (Fin d)) : Blocks k → Fin
       | [] => tails c
       | x :: xs => (x :: xs).reverse :: tails c
 
-/-- One dense pass. Cursor consumption writes the source identifier into its character bucket.
-Flushing the nonempty segments of each old block preserves both stable order and boundaries. -/
+/-- Read the next symbol for each source request and put its ID in that symbol's bucket.
+Skip requests to exhausted sources; empty old blocks contribute no segment. Each nonempty
+segment keeps encounter order. On genuine streams and their previous `levels` state, the
+segments in character order are the next prefix blocks. -/
 def pass {d : Nat} (q : Fin k → List (Fin d)) (z : Blocks k) : Blocks k :=
   (List.finRange d).flatMap (distribute q z)
 
@@ -152,7 +157,8 @@ private def seed {α : Type*} (q : Fin k → List α) : Blocks k :=
   let ids := (List.finRange k).flatMap fun s => (q s).map fun _ => s
   [ids].filter (!·.isEmpty)
 
-/-- Block state after `h` dense passes, starting with consecutive runs of the input IDs. -/
+/-- Run exactly `h` dense passes, starting with one request per input symbol in source order.
+For genuine subcollection BWTs the result is the depth-`h` prefix partition. -/
 def levels {d : Nat} (q : Fin k → List (Fin d)) : Nat → Blocks k
   | 0 => seed q
   | h + 1 => pass q (levels q h)
@@ -620,7 +626,8 @@ private def adjacent {α β : Type*} (f : α → α → β) : List α → List �
 def interiorLCP (w : Fin m → List (Fin σ)) :=
   adjacent (fun a b => lcp (context w a) (context w b)) (fullRows w)
 
-/-- Start bits of interior blocks in row order (the premarked left end is omitted). -/
+/-- Mark the first entry of each nonempty raw block, then omit the first entry overall.
+Empty blocks contribute no bits. -/
 def interiorBits (z : Blocks k) := (cells z).tail
 
 private theorem flags_adj (w : Fin m → List (Fin σ)) (h : Nat) (l : List (Row w)) (nd : l.Nodup) :
@@ -639,15 +646,16 @@ private theorem flags_adj (w : Fin m → List (Fin σ)) (h : Nat) (l : List (Row
       congr 1
       simp [short_eq_iff w hn]
 
-/-- A bit at an interior position is set after pass `h` exactly when the adjacent final LCP
-is strictly smaller than `h`. Thus the first pass to discover an LCP of `n` is `n + 1`,
+/-- On genuine subcollection BWTs, an interior bit is set after pass `h` exactly when the
+adjacent final LCP is smaller than `h`. The first pass to discover an LCP of `n` is `n + 1`,
 regardless of which rows occupied those positions in earlier passes. -/
 theorem interiorBits_levels (w : Fin m → List (Fin σ)) (g : Fin m → Fin k) (h : Nat) :
     interiorBits (levels (sourceBWTs w g) h) = (interiorLCP w).map (fun n => decide (n < h)) := by
   rw [interiorBits, flags_final]
   exact flags_adj w h _ ((sort_perm _ _).nodup_iff.mpr (rows_nodup w))
 
-/-- Decoding an interleaving reads the next item from each indicated input. -/
+/-- Read the next available item of each requested source in flattened block order.
+A request after that source is exhausted produces no item; unrequested items are not returned. -/
 def decode {α : Type*} (q : Fin k → List α) (z : Blocks k) :=
   ((scan q z.flatten).1).map Prod.snd
 
@@ -667,9 +675,9 @@ private theorem decodedRows (w : Fin m → List (Fin σ)) (g : Fin m → Fin k) 
   rw [inp, decode_groups (wordSrc g) id _ _ (by rw [levels_groups, List.map_flatten])]
   simp
 
-/-- Decode `Z` by the full local row ranks. Its tagged rows are a permutation of all suffix
-starts, ordered by truncated context, then source, then the full context within that source.
-This last tie break is essential even at depth zero. -/
+/-- Decode the depth-`h` interleaving of genuine subcollection BWTs by local row rank.
+The resulting rows permute all suffix starts, ordered by truncated context, then source,
+then full context within the source. The last tie break applies even at depth zero. -/
 theorem levels_order (w : Fin m → List (Fin σ)) (g : Fin m → Fin k) (h : Nat) :
     let l := decode (localRows w g) (levels (sourceBWTs w g) h)
     l.Perm (fullRows w) ∧ l.Pairwise (fun a b =>
@@ -738,7 +746,9 @@ private theorem decode_final (w : Fin m → List (Fin σ)) (g : Fin m → Fin k)
   rw [decode_groups (wordSrc g) (preceding w) xs _ (by rw [levels_groups]; exact
     (List.map_flatten ..).symm), show xs = fullRows w from finish_rows w g h done]
 
-/-- Pass number, final source interleaving, merged BWT and interior LCPs. -/
+/-- Output at the stopping depth: the block state, its decoded symbols, and the accumulated
+interior counters. On genuine subcollection BWTs these give the merged BWT and adjacent LCPs.
+On arbitrary streams fuel may expire with a block unsplit; there is no separate failure flag. -/
 structure Result (k d : Nat) where
   depth : Nat
   blocks : Blocks k
@@ -758,8 +768,10 @@ private def loop {d : Nat} (q : Fin k → List (Fin d)) : Nat → Nat → Blocks
 
 private def size {α : Type*} (q : Fin k → List α) := ((List.finRange k).flatMap q).length
 
-/-- Merge symbol streams, testing completion on block boundaries only. Row count supplies a
-safe fuel bound. Each unset interior bit after a pass increases that position's LCP by one. -/
+/-- Run until all interior bits are set or the total number of input symbols has been used
+as pass fuel. Each bit still unset after a pass increments its counter. For genuine inputs
+`sourceBWTs w g`, `merge_correct` proves that this fuel suffices and the output is the merged
+BWT and adjacent LCPs. Other streams may return an unfinished state without a failure flag. -/
 def merge {d : Nat} (q : Fin k → List (Fin d)) : Result k d :=
   let z := seed q
   loop q (size q) 0 z ((interiorBits z).map fun _ => 0)
