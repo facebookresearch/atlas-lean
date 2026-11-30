@@ -116,10 +116,12 @@ theorem exists_lift_adicCompletion {K : Type} [Field K] [NumberField K]
       hfrob' p hp hpN 𝔭 h𝔭 hp𝔭 σ hσ, Polynomial.map_map, hf]
 
 /-- **The Galois representation attached to the representations modulo `ℓ` (Deligne–Serre, §8.6).**
-Assume the Chebotarev density theorem (`ChebotarevDensity`). Let `K` be a number field with an
-embedding `σ_K : K → ℂ`, `N ≥ 1`, and `a, e : ℕ → 𝒪_K`. Let `L` be an infinite set of primes,
-and for `ℓ ∈ L` let `v_ℓ` be a place of `K` with a surjection `r_ℓ : 𝒪_K → 𝔽_ℓ` of kernel `v_ℓ`
-and `ρ_ℓ : Gal(ℚ̄/ℚ) → GL₂(𝔽_ℓ)` a representation with open kernel and image of order at most `A`,
+Assume that every element of a finite quotient of `Gal(ℚ̄/ℚ)` is the image of an arithmetic
+Frobenius element at a prime outside any given finite set (`FrobeniusFillsImage.ChebotarevFrob`, a
+consequence of the Chebotarev density theorem). Let `K` be a number field with an embedding
+`σ_K : K → ℂ`, `N ≥ 1`, and `a, e : ℕ → 𝒪_K`. Let `L` be an infinite set of primes, and for `ℓ ∈ L`
+let `v_ℓ` be a place of `K` with a surjection `r_ℓ : 𝒪_K → 𝔽_ℓ` of kernel `v_ℓ` and
+`ρ_ℓ : Gal(ℚ̄/ℚ) → GL₂(𝔽_ℓ)` a representation with open kernel and image of order at most `A`,
 unramified outside `Nℓ`, with `det (1 - ρ_ℓ(σ) T) ≡ 1 - a_p T + e_p T²` modulo `r_ℓ` at the
 arithmetic Frobenius elements `σ` at the primes `p ∤ Nℓ`. Suppose that `X ^ A! - 1` splits over
 `𝒪_K`. Then there is a representation `ρ : Gal(ℚ̄/ℚ) → GL₂(ℂ)` with open kernel (so finite image),
@@ -134,7 +136,8 @@ theorem to make the first unramified at `ℓ`, and embeds the completion into `�
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
 7 (1974), 507–530, §§8.5–8.6, pp. 525–526. -/
-theorem exists_galoisRep_complex (hCheb : ChebotarevDensity) {K : Type} [Field K] [NumberField K]
+theorem exists_galoisRep_complex (hCheb : FrobeniusFillsImage.ChebotarevFrob) {K : Type} [Field K]
+    [NumberField K]
     (σK : K →+* ℂ) {N : ℕ} (hN : N ≠ 0) (a e : ℕ → 𝓞 K) {L : Set ℕ} (hL : L.Infinite)
     (hLp : ∀ ℓ ∈ L, ℓ.Prime) (v : ℕ → HeightOneSpectrum (𝓞 K)) (r : ∀ ℓ ∈ L, 𝓞 K →+* ZMod ℓ)
     (hker : ∀ ℓ (hℓ : ℓ ∈ L), RingHom.ker (r ℓ hℓ) = (v ℓ).asIdeal)

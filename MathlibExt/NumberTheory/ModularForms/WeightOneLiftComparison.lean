@@ -37,7 +37,7 @@ open FrobeniusFillsImage UniformBoundModL
 -- Under Chebotarev, two representations of `Gal(ℚ̄/ℚ)` with open kernels whose Frobenius
 -- polynomials off a finite set `S` are images of the same polynomials `P p` over `O` have, at every
 -- `g`, reversed characteristic polynomials that are images of one polynomial over `O`.
-theorem exists_charpolyRev_eq_map (hCheb : ChebotarevDensity) {O : Type*} [CommRing O]
+theorem exists_charpolyRev_eq_map (hCheb : ChebotarevFrob) {O : Type*} [CommRing O]
     {F₀ F₁ : Type*} [CommRing F₀] [CommRing F₁] (ι₀ : O →+* F₀) (ι₁ : O →+* F₁)
     (ρ₀ : GQ →* GL (Fin 2) F₀) (ρ₁ : GQ →* GL (Fin 2) F₁)
     (h₀ : IsOpen (ρ₀.ker : Set GQ)) (h₁ : IsOpen (ρ₁.ker : Set GQ)) (S : Finset ℕ)
@@ -61,7 +61,7 @@ theorem exists_charpolyRev_eq_map (hCheb : ChebotarevDensity) {O : Type*} [CommR
     have := ρ₁.normal_ker
     infer_instance
   obtain ⟨p, hp, hpS, 𝔭, h𝔭, hp𝔭, σ, hσ, hσg⟩ :=
-    chebotarevFrob_of_chebotarevDensity hCheb _ hU hN S g
+    hCheb _ hU hN S g
   obtain ⟨hg₀, hg₁⟩ := Subgroup.mem_inf.mp hσg
   rw [MonoidHom.mem_ker, map_mul, map_inv, inv_mul_eq_one] at hg₀ hg₁
   exact ⟨P p, hg₀ ▸ hP₀ p hp hpS 𝔭 h𝔭 hp𝔭 σ hσ, hg₁ ▸ hP₁ p hp hpS 𝔭 h𝔭 hp𝔭 σ hσ⟩
@@ -75,11 +75,13 @@ theorem pow_index_ker_eq_one {G : Type*} [Group G] (ρ : GQ →* G) (h : IsOpen 
   exact Subgroup.pow_index_mem _ g
 
 /-- **Unramifiedness and Frobenius polynomials transfer between representations with the same
-character.** Assume the Chebotarev density theorem (`ChebotarevDensity`). Let `O` be a ring,
-`F₀` a field of characteristic zero and `F₁` a ring with ring maps `ι₀ : O → F₀` and an injective
-`ι₁ : O → F₁`, and let `ρ₀ : Gal(ℚ̄/ℚ) → GL₂(F₀)` and `ρ₁ : Gal(ℚ̄/ℚ) → GL₂(F₁)` be representations
-with open kernels whose Frobenius polynomials `det (1 - ρ_i(σ) T)` at the primes `p ∉ S` are the
-images of the same polynomials `P p` over `O`. Then for `τ ∈ Gal(ℚ̄/ℚ)`:
+character.** Assume that every element of a finite quotient of `Gal(ℚ̄/ℚ)` is the image of an
+arithmetic Frobenius element at a prime outside any given finite set (`ChebotarevFrob`, a
+consequence of the Chebotarev density theorem). Let `O` be a ring, `F₀` a field of characteristic
+zero and `F₁` a ring with ring maps `ι₀ : O → F₀` and an injective `ι₁ : O → F₁`, and let
+`ρ₀ : Gal(ℚ̄/ℚ) → GL₂(F₀)` and `ρ₁ : Gal(ℚ̄/ℚ) → GL₂(F₁)` be representations with open kernels whose
+Frobenius polynomials `det (1 - ρ_i(σ) T)` at the primes `p ∉ S` are the images of the same
+polynomials `P p` over `O`. Then for `τ ∈ Gal(ℚ̄/ℚ)`:
 
 1. if `ρ₁(τ) = 1`, then `ρ₀(τ) = 1`;
 2. if `det (1 - ρ₁(τ) T)` is the image of `Q ∈ O[X]`, so is `det (1 - ρ₀(τ) T)`.
@@ -91,7 +93,7 @@ A step of the proof of the page *Galois representation of a weight-one cuspidal 
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
 7 (1974), 507–530, §8.6, p. 526. -/
-theorem eq_one_and_charpolyRev_eq_of_chebotarev (hCheb : ChebotarevDensity) {O : Type*}
+theorem eq_one_and_charpolyRev_eq_of_chebotarev (hCheb : ChebotarevFrob) {O : Type*}
     [CommRing O] {F₀ F₁ : Type*} [Field F₀] [CharZero F₀] [CommRing F₁] (ι₀ : O →+* F₀)
     (ι₁ : O →+* F₁) (hι₁ : Function.Injective ι₁)
     (ρ₀ : GQ →* GL (Fin 2) F₀) (ρ₁ : GQ →* GL (Fin 2) F₁)
