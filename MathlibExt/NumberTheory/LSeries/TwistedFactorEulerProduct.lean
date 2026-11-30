@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.NumberTheory.LSeries.LiouvilleTwistLocalFactor
+public import MathlibExt.NumberTheory.LSeries.OesterleEulerCoefficients
 public import MathlibExt.NumberTheory.LSeries.OesterleConditionC1
 
 /-!
@@ -25,8 +25,8 @@ converges absolutely and is the Euler product
 
 Both factors are multiplicative and bounded by `√n`; the first vanishes at `p^k`, `k ≥ 2`, and the
 second is completely multiplicative. The local series of the convolution is the product of the
-local series (`MetaMathlibExt.powerSeries_mk_convolution_prime_pow`), and the Euler product is
-Mathlib's `EulerProduct.eulerProduct_hasProd` for the terms of the L-series.
+local series (`MetaMathlibExt.OesterleFundamentalIdentity.mk_convolution`), and the Euler
+product is Mathlib's `EulerProduct.eulerProduct_hasProd` for the terms of the L-series.
 
 ## Main results
 
@@ -229,7 +229,7 @@ theorem twistedFactorCoeff_eulerProduct {D : ℤ} (hD : D ≠ -1) (γ : ℕ →*
     exact (isMultiplicative_toAF _ (by simp [half1]) (fun m n h => half1_mul γ h)).mul
       (isMultiplicative_toAF _ (by simp [half2, kroneckerSym_one])
         (fun m n _ => half2_mul hD γ m n))
-  · rw [hconv, powerSeries_mk_convolution_prime_pow _ _ hp]
+  · rw [hconv, OesterleFundamentalIdentity.mk_convolution _ _ hp]
     congr 1
     · ext k
       rcases k with _ | _ | k
