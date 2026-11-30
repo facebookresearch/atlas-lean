@@ -12,6 +12,7 @@ public import Domains.Biology.PopulationGenetics.HardyWeinberg
 public import Mathlib.Probability.Distributions.Bernoulli
 public import Mathlib.Probability.Moments.Variance
 
+import Domains.Biology.StatisticalGenetics.CovarianceRelatives
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Probability.ProbabilityMassFunction.Integrals
 import Mathlib.Tactic.Linarith
@@ -37,9 +38,12 @@ moments, not the expectation of a sample ratio. It is undefined at zero total va
   Evolution, Medicine, and Public Health 2019 (2019), 26–34, section
   “Polygenic adaptation: the null expectation” (https://doi.org/10.1093/emph/eoy036).
 * Jeremy J. Berg and Graham Coop, *A Population Genetic Signal of Polygenic Adaptation*,
-  PLOS Genetics 10 (2014), e1004412, “A Model of Genetic Value Drift,” equations (1)–(3)
-  (https://doi.org/10.1371/journal.pgen.1004412). Here only the frequency moments are assumed,
-  not a normal approximation or a model of covariance between sampled populations.
+  PLOS Genetics 10 (2014), e1004412, “Estimating Genetic Values with GWAS Data,” equation (1),
+  and “A Model of Genetic Value Drift,” equations (2)–(3) (https://doi.org/10.1371/journal.pgen.1004412).
+  Here only the frequency moments are assumed, not a normal approximation or a model of covariance
+  between sampled populations.
+* For the single-locus additive and dominance decomposition, see
+  `Domains.Biology.StatisticalGenetics.CovarianceRelatives` (`LocusModel.varG_eq`).
 -/
 
 public section
@@ -47,6 +51,8 @@ public section
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators ProbabilityTheory
 open MathlibExt.Biology.PopulationGenetics.HardyWeinberg
+
+open MathlibExt.Biology.StatisticalGenetics
 
 namespace Domains.Biology.PopulationGenetics.WrightFStatistics
 
@@ -68,22 +74,46 @@ private lemma diploid_moments (q : Set.Icc (0 : ℝ) 1) (a : ℝ) :
     rw [offspring_eq_iidGenotype, gamete_iidGenotype]
   have hmass (x y : Bool) : (iidGenotype b (x, y)).toReal = (b x).toReal * (b y).toReal := by
     rw [← heq, offspring_apply, gamete_iidGenotype, ENNReal.toReal_mul]
+  let m : MathlibExt.Biology.StatisticalGenetics.CovarianceRelatives.LocusModel Bool :=
+    { p := fun x ↦ if x then (q : ℝ) else 1 - q
+      p_nonneg := fun x ↦ by
+        cases x
+        · exact sub_nonneg.mpr q.property.2
+        · exact q.property.1
+      sum_p := by simp
+      g := fun x y ↦ (if x then a else 0) + (if y then a else 0)
+      g_symm := fun _ _ ↦ add_comm _ _ }
+  have hfreq (x : Bool) : (b x).toReal = m.p x := by
+    cases x
+    · exact hfalse
+    · exact htrue
   intro ν g
-  have he : (∫ x, g x ∂ν) = 2 * a * q := by
-    simp only [ν, ← show b = (bernoulliMeasure true false q).toPMF from rfl,
-      PMF.integral_eq_sum, Fintype.sum_prod_type, hmass, Fintype.sum_bool, htrue, hfalse,
-      smul_eq_mul, g, ite_true, Bool.false_eq_true, ite_false]
+  have hsum (f : Bool × Bool → ℝ) :
+      (∫ x, f x ∂ν) = ∑ x, ∑ y, m.p x * m.p y * f (x, y) := by
+    change (∫ x, f x ∂(iidGenotype b).toMeasure) = _
+    simp only [PMF.integral_eq_sum, Fintype.sum_prod_type, hmass, hfreq, smul_eq_mul]
+  have hm : m.mean = 2 * a * q := by
+    simp only [m, CovarianceRelatives.LocusModel.mean, Fintype.sum_bool,
+      ite_true, Bool.false_eq_true, ite_false]
     ring
-  have he₂ : (∫ x, g x ^ 2 ∂ν) = 4 * a ^ 2 * (q : ℝ) ^ 2 + 2 * a ^ 2 * q * (1 - q) := by
-    simp only [ν, ← show b = (bernoulliMeasure true false q).toPMF from rfl,
-      PMF.integral_eq_sum, Fintype.sum_prod_type, hmass, Fintype.sum_bool, htrue, hfalse,
-      smul_eq_mul, g, ite_true, Bool.false_eq_true, ite_false]
+  have hmean : (∫ x, g x ∂ν) = m.mean := hsum g
+  have hα (x : Bool) : m.alpha x = (if x then a else 0) - a * q := by
+    rw [CovarianceRelatives.LocusModel.alpha, hm]
+    cases x <;> simp only [m, Fintype.sum_bool, ite_true, Bool.false_eq_true, ite_false] <;> ring
+  have hA : m.varA = 2 * a ^ 2 * q * (1 - q) := by
+    simp only [CovarianceRelatives.LocusModel.varA, hα, Fintype.sum_bool, m,
+      ite_true, Bool.false_eq_true, ite_false]
     ring
-  refine ⟨he, ?_⟩
-  rw [variance_eq_sub (MemLp.of_discrete : MemLp g 2 ν), he]
-  change (∫ x, g x ^ 2 ∂ν) - (2 * a * q) ^ 2 = _
-  rw [he₂]
-  ring
+  have hδ (x y : Bool) : m.delta x y = 0 := by
+    rw [CovarianceRelatives.LocusModel.delta, hm, hα, hα]
+    change (if x then a else 0) + (if y then a else 0) - 2 * a * q -
+      ((if x then a else 0) - a * q) - ((if y then a else 0) - a * q) = 0
+    ring
+  refine ⟨hmean.trans hm, ?_⟩
+  rw [variance_eq_integral (measurable_of_finite g).aemeasurable, hmean, hsum]
+  change m.varG = _
+  rw [m.varG_eq, hA]
+  simp [CovarianceRelatives.LocusModel.varD, hδ]
 
 /-- **Neutral additive trait differentiation.** Let `ι` be a finite set of biallelic loci.
 On the probability space of populations `μ`, the measurable reference-allele frequencies

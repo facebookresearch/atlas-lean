@@ -71,14 +71,17 @@ private lemma bernoulli_mass (q : Set.Icc (0 : ℝ) 1) (x : Bool) :
   · exact bernoulliMeasure_real_apply_of_mem_of_notMem _ (measurableSet_singleton _)
       (by simp) (by simp)
 
-private lemma locus_mass (ω : Population) (i : Fin 2) (x y : Bool) :
-    (locus ω i).real {(x, y)} = (if x then p i ω else 1 - p i ω) *
-      (if y then p i ω else 1 - p i ω) := by
-  unfold locus
+private lemma genotype_mass (q : Set.Icc (0 : ℝ) 1) (x y : Bool) :
+    (iidGenotype (bernoulliMeasure true false q).toPMF).toMeasure.real {(x, y)} =
+      (if x then (q : ℝ) else 1 - q) * (if y then (q : ℝ) else 1 - q) := by
   simp only [measureReal_def, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _),
     iidGenotype_apply, ENNReal.toReal_mul, Measure.toPMF_apply]
-  exact congrArg₂ (· * ·) (bernoulli_mass ⟨p i ω, hp i ω⟩ x)
-    (bernoulli_mass ⟨p i ω, hp i ω⟩ y)
+  exact congrArg₂ (· * ·) (bernoulli_mass q x) (bernoulli_mass q y)
+
+private lemma locus_mass (ω : Population) (i : Fin 2) (x y : Bool) :
+    (locus ω i).real {(x, y)} = (if x then p i ω else 1 - p i ω) *
+      (if y then p i ω else 1 - p i ω) :=
+  genotype_mass ⟨p i ω, hp i ω⟩ x y
 
 -- Enumerate the two coordinates of a product law, rather than using variance additivity.
 private lemma integral_two {α : Type*} [Fintype α] [MeasurableSpace α] [DiscreteMeasurableSpace α]
@@ -165,6 +168,59 @@ example :
     norm_num [scale, a, Fin.sum_univ_two]
   · change scale 0 = 0
     simp [scale]
+
+-- At zero drift both loci remain at frequency 1/2, with the same nonzero effects.
+private def noDriftLaw : Measure Genotype :=
+  Measure.pi fun _ ↦ (iidGenotype (bernoulliMeasure true false half).toPMF).toMeasure
+
+private instance : IsProbabilityMeasure noDriftLaw := by
+  unfold noDriftLaw
+  infer_instance
+
+private def noDriftBetween : ℝ :=
+  variance (fun _ : Population ↦ ∫ g, trait a g ∂noDriftLaw) popLaw
+
+private def noDriftWithin : ℝ :=
+  ∫ _ : Population, variance (trait a) noDriftLaw ∂popLaw
+
+-- Enumerating the 16 equally likely genotypes gives first and second moments 2 and 13/2.
+example : noDriftBetween = 0 ∧ noDriftWithin = 5 / 2 ∧
+    (if noDriftBetween + 2 * noDriftWithin = 0 then none else
+      some (noDriftBetween / (noDriftBetween + 2 * noDriftWithin))) = some 0 := by
+  have he : (∫ g, trait a g ∂noDriftLaw) = 2 := by
+    rw [noDriftLaw, integral_two]
+    norm_num [Fintype.sum_prod_type, Fintype.sum_bool, genotype_mass, half, trait, Fin.sum_univ_two, a]
+  have he₂ : (∫ g, trait a g ^ 2 ∂noDriftLaw) = 13 / 2 := by
+    rw [noDriftLaw, integral_two]
+    norm_num [Fintype.sum_prod_type, Fintype.sum_bool, genotype_mass, half, trait, Fin.sum_univ_two, a]
+  have hb : noDriftBetween = 0 := by
+    rw [noDriftBetween, he, variance_eq_integral aemeasurable_const]
+    simp
+  have hw : noDriftWithin = 5 / 2 := by
+    rw [noDriftWithin, integral_const, variance_eq_sub .of_discrete, he]
+    simp only [Pi.pow_apply]
+    rw [he₂]
+    norm_num
+  norm_num [hb, hw]
+
+-- Applying the theorem must return a defined ratio even though V_B vanishes.
+example : (if noDriftBetween + 2 * noDriftWithin = 0 then none else
+    some (noDriftBetween / (noDriftBetween + 2 * noDriftWithin))) = some 0 := by
+  let q : Fin 2 → Population → ℝ := fun _ _ ↦ 1 / 2
+  have hq (i : Fin 2) (ω : Population) : q i ω ∈ Set.Icc 0 1 := half.property
+  have hindep : iIndepFun q popLaw :=
+    iIndepFun_pi (μ := fun _ : Fin 2 ↦ coin) (X := fun _ _ ↦ (1 / 2 : ℝ))
+      fun _ ↦ aemeasurable_const
+  have hm (i : Fin 2) : (∫ ω, q i ω ∂popLaw) = 1 / 2 := by simp [q]
+  have hv (i : Fin 2) : variance (q i) popLaw = 0 * (1 / 2) * (1 - 1 / 2) := by
+    change variance (fun _ : Population ↦ 1 / 2) popLaw = _
+    rw [variance_eq_integral aemeasurable_const]
+    simp
+  have h := qst_eq_fst_of_neutral_additive a (fun _ ↦ 1 / 2) 3 q hq
+    (fun _ ↦ measurable_const) hindep (F := 0) (by constructor <;> norm_num) hm hv
+  apply h.2.2.2.2.1
+  change 0 < scale a
+  norm_num [scale, a, Fin.sum_univ_two]
 
 end
 
