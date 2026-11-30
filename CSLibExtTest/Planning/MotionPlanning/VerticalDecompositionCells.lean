@@ -268,6 +268,117 @@ theorem test_edgeY_ne_crossing_slant :
     norm_num [slA_x, slC_x] at hx
   exact edgeY_ne_of_mem_crossingEdges hv h₁ h₂ hne
 
+/-- Critical abscissae of the slant triangle. -/
+theorem test_critX_slantTri : critX slantTriWorkspace = [0, 3, 4] := by
+  classical
+  have hall : slantTriWorkspace.allVertices = [slA, slB, slC] := by
+    simp [Workspace.allVertices, slantTriWorkspace, slantTriPoly,
+      slantTriVerts]
+  have hmap : (slantTriWorkspace.allVertices.map fun v => v 0) = [0, 3, 4] := by
+    rw [hall]
+    simp only [List.map_cons, List.map_nil]
+    rw [slA_x, slB_x, slC_x]
+  have herase : List.eraseDups [(0 : ℝ), 3, 4] = [0, 3, 4] := by
+    rw [List.eraseDups_cons]
+    have hf1 : List.filter (fun b : ℝ => !(b == 0)) [3, 4] = [3, 4] := by
+      rw [List.filter_eq_self]
+      intro b hb
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
+      rcases hb with rfl | rfl
+      · rw [beq_eq_false_iff_ne.mpr (by norm_num : (3 : ℝ) ≠ 0), Bool.not_false]
+      · rw [beq_eq_false_iff_ne.mpr (by norm_num : (4 : ℝ) ≠ 0), Bool.not_false]
+    rw [hf1, List.eraseDups_cons]
+    have hf2 : List.filter (fun b : ℝ => !(b == 3)) [4] = [4] := by
+      rw [List.filter_eq_self]
+      intro b hb
+      simp only [List.mem_singleton] at hb
+      subst hb
+      rw [beq_eq_false_iff_ne.mpr (by norm_num : (4 : ℝ) ≠ 3), Bool.not_false]
+    rw [hf2, List.eraseDups_cons, List.filter_nil, List.eraseDups_nil]
+  have hsorted : List.Pairwise (· ≤ ·) [(0 : ℝ), 3, 4] := by
+    rw [List.pairwise_cons]
+    refine ⟨?_, ?_⟩
+    · intro b hb
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
+      rcases hb with rfl | rfl <;> norm_num
+    · rw [List.pairwise_cons]
+      refine ⟨?_, ?_⟩
+      · intro b hb
+        simp only [List.mem_singleton] at hb
+        subst hb
+        norm_num
+      · rw [List.pairwise_cons]
+        refine ⟨?_, List.Pairwise.nil⟩
+        intro b hb
+        simp at hb
+  simp only [critX, hmap]
+  rw [herase]
+  exact List.Pairwise.insertionSort_eq hsorted
+
+/-- Crossing edges at `x = 2` on the slant triangle, via slab constancy. -/
+theorem test_crossingEdges_slab_slant :
+    crossingEdges slantTriWorkspace 2 = [(slA, slB), (slC, slA)] := by
+  have hall : slantTriWorkspace.allVertices = [slA, slB, slC] := by
+    simp [Workspace.allVertices, slantTriWorkspace, slantTriPoly,
+      slantTriVerts]
+  have hslab : ∀ v ∈ slantTriWorkspace.allVertices, v 0 ≤ 0 ∨ 3 ≤ v 0 := by
+    intro v hmem
+    rw [hall] at hmem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
+    rcases hmem with rfl | rfl | rfl
+    · left
+      norm_num [slA_x]
+    · right
+      norm_num [slB_x]
+    · right
+      norm_num [slC_x]
+  have heq := crossingEdges_eq_of_slab (W := slantTriWorkspace) (a := (0 : ℝ))
+    (b := (3 : ℝ)) (x₁ := (1 : ℝ)) (x₂ := (2 : ℝ)) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) hslab
+  rw [test_crossingEdges_slant] at heq
+  exact heq.symm
+
+/-- Edge order at `x = 2` on the slant triangle, via slab constancy. -/
+theorem test_edgeY_lt_slab_slant :
+    edgeY (slA, slB) 2 < edgeY (slC, slA) 2 := by
+  have hall : slantTriWorkspace.allVertices = [slA, slB, slC] := by
+    simp [Workspace.allVertices, slantTriWorkspace, slantTriPoly,
+      slantTriVerts]
+  have hslab : ∀ v ∈ slantTriWorkspace.allVertices, v 0 ≤ 0 ∨ 3 ≤ v 0 := by
+    intro v hmem
+    rw [hall] at hmem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
+    rcases hmem with rfl | rfl | rfl
+    · left
+      norm_num [slA_x]
+    · right
+      norm_num [slB_x]
+    · right
+      norm_num [slC_x]
+  have h₁ : (slA, slB) ∈ crossingEdges slantTriWorkspace 1 := by
+    rw [test_crossingEdges_slant]
+    simp
+  have h₂ : (slC, slA) ∈ crossingEdges slantTriWorkspace 1 := by
+    rw [test_crossingEdges_slant]
+    simp
+  have hne : (slA, slB) ≠ (slC, slA) := by
+    intro hcon
+    have hfst : slA = slC := congrArg Prod.fst hcon
+    have hx : slA 0 = slC 0 := congrArg (fun v => v 0) hfst
+    norm_num [slA_x, slC_x] at hx
+  have hlt : edgeY (slA, slB) 1 < edgeY (slC, slA) 1 := by
+    have e1 : edgeY (slA, slB) 1 = 1 / 3 := by
+      rw [edgeY_eq]
+      norm_num [slA_x, slB_x, slA_y, slB_y]
+    have e2 : edgeY (slC, slA) 1 = 3 / 4 := by
+      rw [edgeY_eq]
+      norm_num [slA_x, slC_x, slA_y, slC_y]
+    rw [e1, e2]
+    norm_num
+  exact edgeY_lt_of_slab (W := slantTriWorkspace) (a := 0) (b := 3) (x₁ := 1)
+    (x₂ := 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hslab h₁
+    h₂ hne hlt
+
 #print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY
 #print axioms frontier_slice_subset
@@ -276,5 +387,7 @@ theorem test_edgeY_ne_crossing_slant :
 #print axioms mem_slabTrap_carrier
 #print axioms eq_of_mem_segment_of_not_mem_allVertices
 #print axioms edgeY_ne_of_mem_crossingEdges
+#print axioms crossingEdges_eq_of_slab
+#print axioms edgeY_lt_of_slab
 
 end Cslib.Planning.MotionPlanning.VerticalDecompositionCellsTests
