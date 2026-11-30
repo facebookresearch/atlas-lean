@@ -70,7 +70,16 @@ private def reads : List Word := [[], [A], [A,T], [T,A], [A,A], [T,T], [A,C,T],
 #guard dnaEdges 1 [[A],[T]] == []
 #guard !(rawPairs 3 [A,A,T,G,C,A,T,C]).contains ([A,A,T], [A,T,C])
 
--- Leading zeroes and both strand digits are part of the packed key.
+-- At even order the table still computes, but a self-RC endpoint cannot switch its stored sign.
+#guard rc dnaComplement [A,A,T] == [A,T,T]
+#guard dnaEdges 2 [[A,A,T]] != dnaEdges 2 [[A,T,T]]
+#guard edges dnaComplement 2 [[A,A,T]] != edges dnaComplement 2 [[A,T,T]]
+#guard windowDart dnaComplement [A,T,T] != flip (windowDart dnaComplement [A,A,T])
+
+-- Oddness alone does not give a unique sign when the complement fixes a letter.
+#guard decode id (toLex ([A], false)) == [A] && decode id (toLex ([A], true)) == [A]
+
+-- Leading zeroes and both strand digits are part of the fixed-width digit vector.
 #guard (dnaKey (k := 1) ⟨windowDart dnaComplement [A,T], by constructor <;> rfl⟩).toList
   == [0,0,0,1]
 #guard (dnaKey (k := 1) ⟨windowDart dnaComplement [T,A], by constructor <;> rfl⟩).toList
