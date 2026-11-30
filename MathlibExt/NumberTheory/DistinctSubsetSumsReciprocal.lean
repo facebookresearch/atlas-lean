@@ -33,9 +33,13 @@ proof.
 ## References
 
 * S. J. Benkoski and P. Erdős, *On Weird and Pseudoperfect Numbers*, Mathematics of
-  Computation 28 (1974), no. 126, pp. 617–623, Theorem 1 (pp. 617–619) and the remark
-  following its proof (p. 619), https://doi.org/10.1090/S0025-5718-1974-0347726-9.
+  Computation 28 (1974), no. 126, pp. 617–623, Theorem 1 (p. 617) and the sharper bound
+  and equality remark following its proof (p. 619), https://doi.org/10.1090/S0025-5718-1974-0347726-9.
   The authors credit C. Ryavec for the published proof of Theorem 1.
+* A prior formalization of the discrete argument is `Erdos350.lean` in `plby/lean-proofs`,
+  https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos350.lean.
+  See `sum_ge_two_pow_sub_one` for the prefix count and `sum_inv_le_sum_inv_of_sum_ge`
+  for the comparison by summation by parts.
 * T. F. Bloom, *Erdős Problems*, Problem 350, https://www.erdosproblems.com/350.
 -/
 
@@ -70,17 +74,15 @@ private lemma two_pow_card_le_sum_add_one {A B : Finset ℕ} (hA : HasDistinctSu
     exact mem_range.mpr (Nat.lt_succ_of_le (sum_le_sum_of_subset (mem_powerset.mp hX)))
   simpa only [card_image_of_injOn hf, card_powerset, card_range] using card_le_card hsub
 
-/-- **Reciprocal sum bound for distinct subset sums.** A finite set `A` of natural numbers with
-all subset sums distinct has reciprocal sum strictly less than two.
-
+/--
 Resolved true: Ryavec proved (the proof is reproduced by Benkoski and Erdős) that such `A` has `∑_{n
 ∈ A} 1/n ≤ 2 - 2^{1 - |A|} < 2`, with equality in the first inequality for nonempty `A` only for
-`A = {1, 2, …, 2^k}`; erdosproblems.com/350 lists the problem as proved. Source: T. F. Bloom, Erdős
-Problems, Problem #350, https://www.erdosproblems.com/350 (status PROVED (LEAN)); resolution:
-S. J. Benkoski and P. Erdős, On Weird and Pseudoperfect Numbers, Math. Comp. (1974), 617-623,
-Theorem 1 and the remark following its proof, reproducing Ryavec's unpublished proof; formal proof
-plby/lean-proofs, src/v4.24.0/ErdosProblems/Erdos350.lean, Ryavec: ∑_{n ∈ A} 1/n ≤ 2 - 2^{1-|A|}
-(erdosproblems.com/350),
+`A = {1, 2, …, 2^k}`; erdosproblems.com/350
+lists the problem as proved. Source: T. F. Bloom, Erdős Problems, Problem #350,
+https://www.erdosproblems.com/350 (status PROVED (LEAN)); resolution: S. J. Benkoski and P. Erdős,
+On weird and pseudoperfect numbers, Math. Comp. (1974), 617-623, reproducing Ryavec's unpublished
+proof; formal proof plby/lean-proofs, src/v4.24.0/ErdosProblems/Erdos350.lean, Ryavec: ∑_{n ∈ A} 1/n
+≤ 2 - 2^{1-|A|} (erdosproblems.com/350),
 https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos350.lean.
 -/
 public theorem reciprocalSumLtTwoOfDistinctSubsetSums_holds :
