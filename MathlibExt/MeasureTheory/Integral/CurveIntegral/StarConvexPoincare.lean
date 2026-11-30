@@ -49,6 +49,7 @@ sets applies to it.
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer, 2013, Theorem 11.49 and
   Corollary 11.50, and Proposition 11.44 for the converse direction (the case of covector
   fields on open subsets of a vector space).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
