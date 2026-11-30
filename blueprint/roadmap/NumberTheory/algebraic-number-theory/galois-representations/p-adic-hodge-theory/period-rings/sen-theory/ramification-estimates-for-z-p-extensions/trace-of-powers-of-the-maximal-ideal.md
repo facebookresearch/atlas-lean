@@ -1,24 +1,8 @@
 # Trace of powers of the maximal ideal
 
-Let $L/K$ be a finite extension of $p$-adic fields in the sense of Fontaine–Ouyang (complete discretely valued fields of characteristic $0$ whose residue fields are perfect of characteristic $p$), with rings of integers $\mathcal{O}_K \subseteq \mathcal{O}_L$, maximal ideals $\mathfrak{m}_K$, $\mathfrak{m}_L$ and ramification index $e$. The different $\mathfrak{D}_{L/K}$ is the inverse of the fractional ideal
+Let $A$ and $B$ be discrete valuation rings with maximal ideals $\mathfrak{m}_A$, $\mathfrak{m}_B$ and fraction fields $K$, $L$, where $L/K$ is a finite separable extension, $B$ is the integral closure of $A$ in $L$, and $B$ is torsion-free as an $A$-module. Let $e$ be the ramification index of $\mathfrak{m}_B$ over $A$, and suppose that the different ideal of $B$ over $A$ is $\mathfrak{m}_B^m$. Then for every integer $n$, the image under $\operatorname{Tr}_{L/K}$ of the fractional ideal $\mathfrak{m}_B^n$ of $L$ is the fractional ideal $\mathfrak{m}_A^r$ of $K$, where $r = \lfloor (m + n)/e \rfloor$ is the largest integer at most $(m + n)/e$.
 
-$$\mathfrak{D}_{L/K}^{-1} = \{x \in L : \operatorname{Tr}_{L/K}(xy) \in \mathcal{O}_K \text{ for all } y \in \mathcal{O}_L\};$$
-
-write $\mathfrak{D}_{L/K} = \mathfrak{m}_L^m$. Then for every integer $n$,
-
-$$\operatorname{Tr}_{L/K}(\mathfrak{m}_L^n) = \mathfrak{m}_K^r, \qquad r = \lfloor (m+n)/e \rfloor,$$
-
-the largest integer $\le (m+n)/e$.
-
-The proof rests on Fontaine–Ouyang's Proposition 1.77: for fractional ideals $\mathfrak{a}$ of $K$ and $\mathfrak{b}$ of $L$, $\operatorname{Tr}_{L/K}(\mathfrak{b}) \subseteq \mathfrak{a}$ if and only if $\mathfrak{b} \subseteq \mathfrak{a}\,\mathfrak{D}_{L/K}^{-1}$. As $\operatorname{Tr}_{L/K}$ is $\mathcal{O}_K$-linear, $\operatorname{Tr}_{L/K}(\mathfrak{m}_L^n)$ is a fractional ideal of $K$, and with $\mathfrak{b} = \mathfrak{m}_L^n$, $\mathfrak{a} = \mathfrak{m}_K^r$ the criterion reads $\mathfrak{m}_L^n \subseteq \mathfrak{m}_L^{er - m}$, that is $r \le (m+n)/e$. Mathlib states the case $\mathfrak{a} = \mathcal{O}_K$ of Proposition 1.77 for Dedekind domains: `FractionalIdeal.mem_dual` and `FractionalIdeal.le_dual_iff` describe the trace dual `FractionalIdeal.dual` of a fractional ideal, and `coeIdeal_differentIdeal` identifies the different `differentIdeal` with the inverse of the dual of $1$; the general case follows by multiplying with a generator of $\mathfrak{a}^{-1}$.
-
-## Depends on
-
-None among the pages; the different and the trace are in Mathlib.
-
-## Proof depends on
-
-None among the pages.
+This is Fontaine–Ouyang, Corollary 1.79, where $L/K$ is a finite extension of $p$-adic fields; the rings of integers of such an extension satisfy the hypotheses here, and completeness of $K$ is not used.
 
 ## Sources
 

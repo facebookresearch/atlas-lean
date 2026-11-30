@@ -15,6 +15,8 @@ Let $K$ be a complete discretely valued field with uniformizer $\pi$ and perfect
 
 The equality $\mathcal{O}_{L'} = \mathcal{O}_{K'}[x]$ follows as for Eisenstein polynomials over $\mathbb{Z}_{(p)}$: some power $\pi^n$ times each integral element lies in $\mathcal{O}_{K'}[x]$ (the discriminant of $f$), and Mathlib's `mem_adjoin_of_smul_prime_pow_smul_of_minpoly_isEisensteinAt` (for the prime $\pi$ of the integrally closed domain $\mathcal{O}_{K'}$) removes the power; $x$ is then a uniformizer of $L'$, as $x^{[L : K]}$ is $\pi$ times a unit.
 
+Remark. A Lean proof can reach $\mathcal{O}_{L'} = \mathcal{O}_{K'}[x]$ without the discriminant: $\mathcal{O}_{K'}[x] \cong \mathcal{O}_{K'}[X]/(f)$ is a discrete valuation ring with uniformizer $x$, as $f$ is a monic Eisenstein polynomial over the discrete valuation ring $\mathcal{O}_{K'}$ (`AdjoinRoot.isDiscreteValuationRing_of_isEisensteinAt` on `main`); being integrally closed and integral over $\mathcal{O}_{K'}$, it is the integral closure of $\mathcal{O}_{K'}$ in $K'(x)$ (Mathlib's `IsIntegralClosure.of_isIntegrallyClosed`). The degree count $[K'(x) : K'] = \deg f = [L : K]$ is the one above.
+
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
