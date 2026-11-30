@@ -58,42 +58,6 @@ set_option autoImplicit false
 
 namespace MathlibExt.NumberTheory.FareyNumeratorWanted
 
-/-- The number of Farey fractions of order `n` with
-numerator `h` and value strictly below `x`: the
-paper's `N_n^x(h)`, i.e. denominators `h ≤ b ≤ n`
-coprime to `h` with `h / b < x`.
-
-Source: Rogelio Tomás García, "Farey Fractions with
-Equal Numerators and the Rank of Unit Fractions",
-INTEGERS 24 (2024), Article A63, Section 1. -/
-def fareyNumeratorCountBelow (n h : ℕ) (x : ℚ) : ℕ :=
-  ((Finset.Icc h n).filter (fun b =>
-    Nat.Coprime h b ∧ (h : ℚ) / b < x)).card
-
-/-- In `F_5` the fractions with numerator `1` below
-`1/2` are `1/5, 1/4, 1/3`, so `N_5^{1/2}(1) = 3`.
-
-Source: Rogelio Tomás García, "Farey Fractions with
-Equal Numerators and the Rank of Unit Fractions",
-INTEGERS 24 (2024), Article A63, Section 1. -/
-theorem fareyNumeratorCountBelow_five_one_half :
-    fareyNumeratorCountBelow 5 1 (1 / 2) = 3 := by
-  decide +kernel
-
-/-- Restricting to values below `x` can only lower
-the count: `N_n^x(h) ≤ N_n(h)`.
-
-Source: Rogelio Tomás García, "Farey Fractions with
-Equal Numerators and the Rank of Unit Fractions",
-INTEGERS 24 (2024), Article A63, Section 1. -/
-theorem fareyNumeratorCountBelow_le (n h : ℕ) (x : ℚ) :
-    fareyNumeratorCountBelow n h x ≤
-      fareyNumeratorCount n h := by
-  unfold fareyNumeratorCountBelow fareyNumeratorCount
-  exact Finset.card_le_card (fun b hb => by
-    simp only [Finset.mem_filter] at hb ⊢
-    exact ⟨hb.1, hb.2.1⟩)
-
 /-- The paper's `I_n(x) = |F_n^x|`: the number of
 fractions of the Farey sequence `F_n`, with `0/1`
 excluded, strictly below `x`. For `x = 1/k` this is
@@ -115,20 +79,6 @@ listing of `F_5`). -/
 theorem fareyRank_five_half : fareyRank 5 (1 / 2) = 4 := by
   decide +kernel
 
-
-/-- **Corollary 5**: for `0 < h < n` and
-`0 < k < n/h` (written `k * h < n`),
-`N_n^{1/k}(h) = n φ(h)/h - k φ(h) - ∑_{d ∣ h} μ(d) {n/d}`.
-
-Source: Rogelio Tomás García, "Farey Fractions with
-Equal Numerators and the Rank of Unit Fractions",
-INTEGERS 24 (2024), Article A63, Corollary 5. -/
-theorem_wanted fareyNumeratorCountBelow_inv_formula (h n k : ℕ)
-    (hh : 0 < h) (hhn : h < n) (hk : 0 < k) (hkn : k * h < n) :
-    (fareyNumeratorCountBelow n h (1 / (k : ℚ)) : ℚ) =
-      (n : ℚ) * Nat.totient h / h - (k : ℚ) * Nat.totient h -
-        ∑ d ∈ h.divisors,
-          (ArithmeticFunction.moebius d : ℚ) * (((n % d : ℕ) : ℚ) / d)
 
 /-- **Theorem 2**: for `0 < k ≤ n`, with `q = ⌊n/k⌋`,
 `I_n(1/k) = n ∑_{j ≤ q} φ(j)/j - k Φ(q)
