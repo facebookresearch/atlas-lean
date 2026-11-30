@@ -22,6 +22,7 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Data.Nat.PrimeFin
 public import Mathlib.Data.Set.Card
+public import MathlibExt.Algebra.Polynomial.ArithmeticProgressionAuxiliaryFloorUpper
 
 /-!
 # Irreducibility of polynomials with coefficients in an arithmetic progression
@@ -82,21 +83,6 @@ public theorem_wanted arithProgPoly_irreducible_of_primitiveRoot {m a d p : ℕ}
     (hp : p.Prime) (hpd : p ∣ d) (hpm : ¬ (m + 1) ∣ p)
     (hroot : orderOf (p : ZMod (m + 1)) = m) :
     Irreducible (∑ i ∈ Finset.range (m + 1), C ((a : ℤ) + i * d) * X ^ (m - i))
-
-/-- **Strict upper bound on floors at powers of the auxiliary root.** Let $m \ge 2$, let $a$, $d$
-be natural numbers with $d > 0$ and $(m + 1)d < 2a$, and let $\lambda > 0$ be a real number with
-$a \lambda^{m+2} + (a - d) \lambda^{m+1} - (a + (m + 1)d) \lambda - (a + md) = 0$. Then
-$\lfloor a \lambda^p \rfloor < a + pd$ for every integer $p$ with $1 \le p \le m - 1$.
-
-Source: Hiroaki Kakuma, *Irreducibility of Polynomials with Coefficients in a Positive
-Arithmetic Progression*, INTEGERS 26 (2026), Article A92, Proposition 4
-(`integers-2026-A92-prop-4`). -/
-public theorem_wanted arithProgPoly_floor_lam_pow_lt {m a d : ℕ} (hm : 2 ≤ m) (hd : 0 < d)
-    (had : (m + 1) * d < 2 * a) (lam : ℝ) (hlam : 0 < lam)
-    (hG : (a : ℝ) * lam ^ (m + 2) + ((a : ℝ) - d) * lam ^ (m + 1) -
-      ((a : ℝ) + (m + 1) * d) * lam - ((a : ℝ) + m * d) = 0) (p : ℕ) (hp1 : 1 ≤ p)
-    (hpm : p ≤ m - 1) :
-    ⌊(a : ℝ) * lam ^ p⌋ < (a : ℤ) + p * d
 
 /-- **Exact floor at a power of the auxiliary root (single exponent).** Let $m \ge 2$, let $a$,
 $d$ be positive integers, and let $p$ be an integer with $1 \le p \le m - 1$ and
