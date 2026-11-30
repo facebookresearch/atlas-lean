@@ -24,6 +24,10 @@ For fixed rows `x` and `y`, `beta x y π` is the subject average of `x i * y (π
 All permutation expectations below average over *every* permutation, including when entries
 of the rows tie. Different rows in a product always use the same permutation.
 
+The covariance statements use `uniformOn Set.univ` on the permutation group with the discrete
+σ-algebra. This module sets `MeasurableSpace (Equiv.Perm (Fin n)) := ⊤` locally; users can make
+the same local choice when writing covariance expressions. No global instance is installed.
+
 Reference: J. L. Larson and A. B. Owen, *Moment based gene set tests*, BMC Bioinformatics
 16:132 (2015), Lemmas 1–2, Corollaries 1–2 and Equation (6).
 -/
@@ -134,8 +138,9 @@ private theorem beta_eq (x y : Fin n → ℝ) (π : Equiv.Perm (Fin n)) :
     beta x y π = weight x (fun i => y (π i)) / n := by
   simp [beta, Fintype.expect_eq_sum_div_card, weight]
 
-/-- Larson–Owen, Lemma 1: the mixed second moment under the same permutation of a centered
-row. Centering the second fixed row alone suffices. -/
+/-- Larson–Owen, Lemma 1. Let `2 ≤ n`, and suppose the fixed row `z` and the permuted row `y`
+each sum to zero; the fixed row `x` need not be centered. For a uniform permutation `π`, the
+expectation of `beta x y π * beta z y π` is `cross y y * cross x z / (n - 1)`. -/
 theorem expect_beta_mul (hn : 2 ≤ n) (x z y : Fin n → ℝ) (hz : ∑ i, z i = 0)
     (hy : ∑ i, y i = 0) :
     (𝔼 π, beta x y π * beta z y π) = cross y y * cross x z / (n - 1 : ℝ) := by
@@ -245,8 +250,11 @@ private theorem distinctFour (hn : 4 ≤ n) (y : Fin n → ℝ) (hy : ∑ i, y i
   field_simp at h ⊢
   linarith only [h]
 
-/-- The five fourth moments for a uniform permutation at four distinct positions. The five
-entries of `patternValues` are respectively the patterns `4`, `31`, `22`, `211`, `1111`. -/
+/-- For `4 ≤ n`, a row `y` with `∑ i, y i = 0`, and distinct positions `i, j, k, l`, the
+fourth moments of `y ∘ π` under a uniform permutation `π` are the five entries of
+`patternValues n (cross y y ^ 2) (fourthPower y)`. In order, these are the expectations for
+four equal indices, a triple and a singleton, two pairs, one pair and two singletons, and four
+distinct indices. -/
 theorem patternMoments (hn : 4 ≤ n) (y : Fin n → ℝ) (hy : ∑ i, y i = 0)
     {i j k l : Fin n} (hij : i ≠ j) (hik : i ≠ k) (hil : i ≠ l) (hjk : j ≠ k)
     (hjl : j ≠ l) (hkl : k ≠ l) :
@@ -463,9 +471,11 @@ private theorem product_four (x z u v y : Fin n → ℝ) (π : Equiv.Perm (Fin n
   simp only [beta_eq, div_mul_div_comm, contract, weight_left, ← weight_scale]
   ring
 
-/-- Larson–Owen, Lemma 2. The fourth product of permuted covariance statistics is determined
-by two moments of the permuted row and the paired and fourfold product moments of the fixed rows.
-The lower bound ensures each of `n`, `n-1`, `n-2`, and `n-3` is nonzero. -/
+/-- Larson–Owen, Lemma 2. Let `4 ≤ n` and suppose each of the four fixed rows `x, z, u, v`
+and the permuted row `y` sums to zero. Under one common uniform permutation `π`, the expectation of
+`beta x y π * beta z y π * beta u y π * beta v y π` is `fourthContraction a p d`, where
+`a = patternValues n (cross y y ^ 2) (fourthPower y)`, `p = pairings x z u v / n²` and
+`d = crossFour x z u v / n³`. The bound makes `n`, `n - 1`, `n - 2` and `n - 3` nonzero. -/
 theorem expect_beta_four (hn : 4 ≤ n) (x z u v y : Fin n → ℝ)
     (hx : ∑ i, x i = 0) (hz : ∑ i, z i = 0) (hu : ∑ i, u i = 0) (hv : ∑ i, v i = 0)
     (hy : ∑ i, y i = 0) :
@@ -501,15 +511,19 @@ private theorem covariance_uniform {α : Type*} [Fintype α] [Nonempty α] [Meas
 local instance : MeasurableSpace (Equiv.Perm (Fin n)) := ⊤
 local instance : MeasurableSingletonClass (Equiv.Perm (Fin n)) := ⟨fun _ => trivial⟩
 
-/-- Larson–Owen, Corollary 1, for Mathlib covariance under the uniform law on permutations. -/
+/-- Larson–Owen, Corollary 1. For `2 ≤ n`, if `z` and `y` sum to zero, the covariance of
+`beta x y` and `beta z y` under the uniform law on permutations is
+`cross y y * cross x z / (n - 1)`. The fixed row `x` need not be centered. -/
 theorem covariance_beta (hn : 2 ≤ n) (x z y : Fin n → ℝ) (hz : ∑ i, z i = 0)
     (hy : ∑ i, y i = 0) : cov[beta x y, beta z y; uniformOn Set.univ] =
       cross y y * cross x z / (n - 1 : ℝ) := by
   rw [covariance_uniform, expect_beta_mul hn x z y hz hy, expect_beta x y hy, zero_mul, sub_zero]
 
-/-- In the positive-variance regime the Pearson correlation of the permutation statistics
-is the signed sample correlation of the two centered rows. Degenerate correlations are not
-interpreted by totalized division. -/
+/-- For `2 ≤ n`, suppose the fixed rows `x, z` and the permuted row `y` each sum to zero and
+have strictly positive second moments `cross x x`, `cross z z`, and `cross y y`, respectively.
+Under a common uniform permutation, `beta x y` and `beta z y` both have positive variance and their
+Pearson correlation is `cross x z / (√(cross x x) * √(cross z z))`, the signed sample correlation
+of the fixed rows. No correlation is asserted in a zero-variance case. -/
 theorem correlation_beta (hn : 2 ≤ n) (x z y : Fin n → ℝ) (hx : ∑ i, x i = 0)
     (hz : ∑ i, z i = 0) (hy : ∑ i, y i = 0)
     (px : 0 < cross x x) (pz : 0 < cross z z) (py : 0 < cross y y) :
@@ -532,8 +546,11 @@ theorem correlation_beta (hn : 2 ≤ n) (x z y : Fin n → ℝ) (hx : ∑ i, x i
          _ = _ := by rw [Real.mul_self_sqrt hc.le]]
   exact mul_div_mul_left _ _ hc.ne'
 
-/-- Larson–Owen, Corollary 2: covariance of the squared permutation statistics for two rows.
-The three pairings reduce to one product of self moments and twice the squared cross moment. -/
+/-- Larson–Owen, Corollary 2. Let `4 ≤ n` and suppose the fixed rows `x, z` and the permuted
+row `y` each sum to zero. Under one uniform permutation, the covariance of the squared statistics
+`(beta x y)²` and `(beta z y)²` is `fourthContraction a p d - μ₂² * cross x x * cross z z / (n-1)²`,
+where `μ₂ = cross y y`, `a = patternValues n (μ₂ ^ 2) (fourthPower y)`,
+`p = (cross x x * cross z z + 2 * (cross x z)²) / n²` and `d = crossFour x x z z / n³`. -/
 theorem covariance_beta_sq (hn : 4 ≤ n) (x z y : Fin n → ℝ) (hx : ∑ i, x i = 0)
     (hz : ∑ i, z i = 0) (hy : ∑ i, y i = 0) :
     cov[fun π => (beta x y π)^2, fun π => (beta z y π)^2; uniformOn Set.univ] =
