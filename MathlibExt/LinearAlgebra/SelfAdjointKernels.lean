@@ -17,10 +17,10 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 Let `B` be an anisotropic sesquilinear form on a vector space `V` over a field with an
 involution (`B x x = 0` only for `x = 0`), and let `A` be an endomorphism that is
 self-adjoint for `B`. Then `ker A` and `range A` are disjoint, and complementary when `V`
-is finite-dimensional. Consequently the kernel of a product of pairwise commuting such
-operators is the sum of their kernels. For self-adjoint idempotents `p` and `q`, the
-operator `p * (1 - q) * p` is self-adjoint and `ker (p * (1 - q) * p) ⊓ range p` is
-`range p ⊓ range q`.
+is finite-dimensional. Consequently, when `V` is finite-dimensional, the kernel of a
+product of pairwise commuting such operators is contained in the sum of their kernels.
+For self-adjoint idempotents `p` and `q`, the operator `p * (1 - q) * p` is self-adjoint
+and `ker (p * (1 - q) * p) ⊓ range p` is `range p ⊓ range q`.
 
 These are the operator-theoretic steps of a tensor-free proof of the fixed-vector lemma
 in Carlton's proof of the Atkin-Lehner main lemma.
@@ -33,7 +33,7 @@ in Carlton's proof of the Atkin-Lehner main lemma.
 
 ## References
 
-* D. Carlton, *On a result of Atkin and Lehner*, arXiv:math/9903131, proof of Theorem 1.
+* D. Carlton, *On a Result of Atkin and Lehner*, arXiv:math/9903131, proof of Theorem 1.
 * M. Corato Zanarella, *Atkin-Lehner theory* (2018), Theorem 4.6.
 -/
 
@@ -62,8 +62,8 @@ theorem isCompl_ker_range_of_isAdjointPair [FiniteDimensional K V]
     ((finrank_range_add_finrank_ker A).symm.trans (add_comm _ _)).le]
   exact disjoint_ker_range_of_isAdjointPair hB hA
 
--- If `A` is self-adjoint for an anisotropic form and commutes with `C`, then
--- `ker (A * C) ≤ ker A ⊔ ker C`.
+-- In finite dimension, if `A` is self-adjoint for an anisotropic form and commutes
+-- with `C`, then `ker (A * C) ≤ ker A ⊔ ker C`.
 theorem ker_mul_le_ker_sup_ker_of_isAdjointPair [FiniteDimensional K V]
     (hB : ∀ x, B x x = 0 → x = 0) {A C : Module.End K V} (hA : IsAdjointPair B B A A)
     (hAC : Commute A C) : ker (A * C) ≤ ker A ⊔ ker C := by
@@ -85,8 +85,8 @@ theorem ker_mul_le_ker_sup_ker_of_isAdjointPair [FiniteDimensional K V]
     (Submodule.disjoint_def.mp (disjoint_ker_range_of_isAdjointPair hB hA)) _ hker hrange
   exact Submodule.add_mem_sup hx₀ (mem_ker.mpr h0)
 
--- The kernel of a product of pairwise commuting operators, each self-adjoint for an
--- anisotropic form, is contained in the sum of their kernels.
+-- In finite dimension, the kernel of a product of pairwise commuting operators, each
+-- self-adjoint for an anisotropic form, is contained in the sum of their kernels.
 theorem ker_list_prod_le_iSup_ker_of_isAdjointPair [FiniteDimensional K V]
     (hB : ∀ x, B x x = 0 → x = 0) (l : List ι) (A : ι → Module.End K V)
     (hA : ∀ i, IsAdjointPair B B (A i) (A i)) (hc : ∀ i j, Commute (A i) (A j)) :
