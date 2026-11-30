@@ -180,7 +180,7 @@ private lemma square_value :
     fin_cases i
     · change cotangentTensor K B Q 1 (j (squareX (x (0 : Fin 2)))) = (2 : B) • basis 0
       have hs : squareX (x (0 : Fin 2)) = MvPolynomial.X (0 : Fin 2) ^ 2 := by
-        simp only [squareX, x, MvPolynomial.aeval_X, if_pos rfl]
+        simp [squareX, x]
       have hp : j (squareX (x (0 : Fin 2))) = j (MvPolynomial.X (0 : Fin 2)) ^ 2 :=
         (congrArg j hs).trans ((algebraUnit ℤ K P.left).map_pow _ _)
       exact (congrArg (cotangentTensor K B Q 1) hp).trans
@@ -192,7 +192,7 @@ private lemma square_value :
       exact (congrArg (fun z => cotangentTensor K B Q 1 (j z)) hs).trans
         (basis_X (1 : Fin 2)).symm
   rw [hv, basis.det.map_update_smul, Function.update_eq_self, Module.Basis.det_self]
-  simpa only [map_one, mul_one] using (map_natCast evaluateB 2)
+  simpa only [map_one, one_mul, smul_eq_mul, mul_one] using (map_natCast evaluateB 2)
 
 private abbrev Kobj : CommAlgCat.{0} K := CommAlgCat.of K K
 private def evalTwo : S →ₐ[ℤ] K :=
@@ -224,8 +224,7 @@ private lemma adjoint_value (p : S) :
   change tensorEval.hom ((e.hom.app P.left).hom
     (((CommAlgCat.extendScalarsUnit f).app P.left).hom p)) = evalTwo p
   let a : Algebra ℤ K := f.toAlgebra
-  have ha : a = (Ring.toIntAlgebra K) := by
-    dsimp only [a, f]
+  have ha : a = (Ring.toIntAlgebra K) := Subsingleton.elim _ _
   have hUnit : ((CommAlgCat.extendScalarsUnit f).app P.left).hom p =
       extensionPoint a p := CommAlgCat.extendScalarsUnit_app f P.left p
   have hTransport : (e.hom.app P.left).hom (extensionPoint a p) =
