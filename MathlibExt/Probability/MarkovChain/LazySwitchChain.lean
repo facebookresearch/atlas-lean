@@ -8,17 +8,17 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Fintype.Pi
-public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.Data.Set.PowersetCard
+public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
 
 /-!
 # The lazy switch chain on labelled degree realizations
 
 The states are Mathlib `SimpleGraph`s with specified vertex degrees. A proposal chooses four
 vertices and an ordered pair of different perfect matchings on them. We encode a matching by
-its mate function, a fixed-point-free involution. `Finset.powersetCard` counts the vertex sets,
-graph difference and union implement the switch, and `PMF.ofFintype` gives the reference law.
+its mate function, a fixed-point-free involution. `Set.powersetCard` supplies the four-sets,
+graph difference and union implement the switch, and `PMF.uniformFintype` gives the reference law.
 
 [Public comparator](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SwitchChain.lean#L11-L94)
 -/
@@ -126,10 +126,11 @@ def Matching.equivGraphsOn [Fintype V] (s : Finset V) :
         exact ⟨mem_of_adj h, ((unique ⟨u, mem_of_adj h⟩).choose_spec.2 v h).symm⟩)
 
 /-- Four-element vertex sets, without any ordering of the vertices. -/
-abbrev FourSet (V : Type*) := {s : Finset V // s.card = 4}
+abbrev FourSet (V : Type*) := ↥(Set.powersetCard V 4)
 
-/-- A proposal selects a four-set and two distinct perfect matchings in order:
- the first is deleted, and the second inserted. -/
+/-- A proposal selects a four-set and two distinct perfect matchings in order.
+ The first matching is selected for deletion and the second for insertion;
+ the replacement occurs only when the proposal is valid. -/
 def Proposal (V : Type*) :=
   Σ s : FourSet V, {p : Matching s.val × Matching s.val // p.1 ≠ p.2}
 
@@ -156,9 +157,7 @@ theorem card_matching_pairs (s : FourSet V) :
 theorem card_proposal [Fintype V] : Fintype.card (Proposal V) = 6 * (Fintype.card V).choose 4 := by
   classical
   have h : Fintype.card (FourSet V) = (Fintype.card V).choose 4 := by
-    let e : FourSet V ≃ (univ : Finset V).powersetCard 4 :=
-      Equiv.subtypeEquivRight fun s ↦ by simp [Finset.mem_powersetCard]
-    rw [Fintype.card_congr e, Fintype.card_coe, Finset.card_powersetCard, Finset.card_univ]
+    simpa only [FourSet, Nat.card_eq_fintype_card] using Set.powersetCard.card V 4
   unfold Proposal
   rw [Fintype.card_sigma]
   simp only [card_matching_pairs, Finset.sum_const, Finset.card_univ, h, Nat.nsmul_eq_mul,
@@ -295,14 +294,12 @@ theorem sum_kernel_of_lt_four (hn : Fintype.card V < 4) (G : Realization d) :
 
 /-- The uniform reference law on a nonempty type of labelled realizations. -/
 def uniformReference (d : V → ℕ) [Nonempty (Realization d)] : PMF (Realization d) :=
-  PMF.ofFintype (fun _ ↦ (Fintype.card (Realization d) : ℝ≥0∞)⁻¹) (by
-    simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    exact ENNReal.mul_inv_cancel (by exact_mod_cast
-      (Fintype.card_ne_zero : Fintype.card (Realization d) ≠ 0)) (ENNReal.natCast_ne_top _))
+  PMF.uniformFintype (Realization d)
 
 /-- The uniform law gives every realization the reciprocal of the number of realizations. -/
 @[simp] lemma uniformReference_apply [Nonempty (Realization d)] (G : Realization d) :
-    uniformReference d G = (Fintype.card (Realization d) : ℝ≥0∞)⁻¹ := rfl
+    uniformReference d G = (Fintype.card (Realization d) : ℝ≥0∞)⁻¹ := by
+  simpa only [uniformReference] using PMF.uniformFintype_apply G
 
 end
 
