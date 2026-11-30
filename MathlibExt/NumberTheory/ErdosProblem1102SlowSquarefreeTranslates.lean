@@ -53,6 +53,15 @@ def arbitrarilySlowP : Prop :=
     HasPropertyP (Set.range A) ∧
     ∀ j : ℕ, (A j : ℝ) / j ≤ f j
 
+/-- **Instantiate the all-index slow-growth bound.** Given `arbitrarilySlowP` and a nowhere-zero
+rate `f` tending to infinity, obtain a strictly increasing property-P sequence whose ratio
+`A j / j` is at most `f j` at every index `j`. -/
+theorem arbitrarilySlowP.exists_sequence (h : arbitrarilySlowP) (f : ℕ → ℕ)
+    (hf : Tendsto f atTop atTop) (hpos : ∀ n, f n ≠ 0) :
+    ∃ A : ℕ → ℕ, StrictMono A ∧ HasPropertyP (Set.range A) ∧
+      ∀ j : ℕ, (A j : ℝ) / j ≤ f j :=
+  h f hf hpos
+
 end
 
 private noncomputable def primeSquare (i : ℕ) : ℕ := (Nat.nth Nat.Prime i) ^ 2
