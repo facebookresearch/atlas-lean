@@ -149,40 +149,4 @@ theorem cup_one_two :
   rw [cup_one_two_apply]
   rfl
 
-/-- Let `A,B` be representations of a group `G` over a commutative ring `k`, and let `x ∈
-Z¹(G,A)`, `y ∈ Z¹(G,B)`. The general cup satisfies `cup G k A B 1 1 (H1π A x ⊗ₜ[k] H1π B y) =
-cupOneOne A B (H1π A x) (H1π B y)` in `H²(G,A ⊗ B)`. -/
-theorem cup_one_one_H1π_H1π
-    {k G : Type u} [CommRing k] [Group G] (A B : Rep k G)
-    (x : cocycles₁ A) (y : cocycles₁ B) :
-    (cup G k A B 1 1).hom (H1π A x ⊗ₜ[k] H1π B y) =
-      cupOneOne A B (H1π A x) (H1π B y) :=
-  cup_one_one_apply G k A B (H1π A x) (H1π B y)
-
-/-- For representations `A,B` of a group `G` over a commutative ring `k` and classes `x ∈
-H¹(G,A)`, `y ∈ H¹(G,B)`, the Alexander–Whitney morphism and the descended bilinear product
-satisfy `(cup G k A B 1 1)(x ⊗ₜ[k] y) = cupOneOne A B x y`. -/
-theorem cup_one_one_eq_cupOneOne
-    {k G : Type u} [CommRing k] [Group G] (A B : Rep k G) (x : H1 A) (y : H1 B) :
-    (cup G k A B 1 1).hom (x ⊗ₜ[k] y) = cupOneOne A B x y :=
-  cup_one_one_apply G k A B x y
-
-/-- Let `A,B` be representations of a group `G` over a commutative ring `k`, with `x ∈ Z¹(G,A)`
-and `y ∈ Z²(G,B)`. Then `cup G k A B 1 2 (H1π A x ⊗ₜ[k] H2π B y) = cupOneTwo A B (H1π A x)
-(H2π B y)` in `H³(G,A ⊗ B)`. -/
-theorem cup_one_two_H1π_H2π
-    {k G : Type u} [CommRing k] [Group G] (A B : Rep k G)
-    (x : cocycles₁ A) (y : cocycles₂ B) :
-    (cup G k A B 1 2).hom (H1π A x ⊗ₜ[k] H2π B y) =
-      cupOneTwo A B (H1π A x) (H2π B y) :=
-  cup_one_two_apply G k A B (H1π A x) (H2π B y)
-
-/-- For representations `A,B` of a group `G` over a commutative ring `k` and classes `x ∈
-H¹(G,A)`, `y ∈ H²(G,B)`, the Alexander–Whitney morphism and the descended bilinear product
-satisfy `(cup G k A B 1 2)(x ⊗ₜ[k] y) = cupOneTwo A B x y`. -/
-theorem cup_one_two_eq_cupOneTwo
-    {k G : Type u} [CommRing k] [Group G] (A B : Rep k G) (x : H1 A) (y : H2 B) :
-    (cup G k A B 1 2).hom (x ⊗ₜ[k] y) = cupOneTwo A B x y :=
-  cup_one_two_apply G k A B x y
-
 end groupCohomology

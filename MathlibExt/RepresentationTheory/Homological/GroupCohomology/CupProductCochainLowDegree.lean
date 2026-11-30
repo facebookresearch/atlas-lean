@@ -87,30 +87,4 @@ theorem inhomogeneousCupPairing_one_two
   erw [cochainsIso₁_inv_apply G k A, cochainsIso₂_inv_apply G k B] at hcup
   simpa [Fin.partialProd] using hcup
 
-
-/-- For representations `A,B` of a group `G` over a commutative ring `k`, arbitrary functions `x :
-G → A`, `y : G → B`, and `g,h : G`, the `(1,1)` inhomogeneous cup pairing, read through
-`cochainsIso₂`, evaluates at `(g,h)` to `cupCochainOneOne A B x y (g,h) = x(g) ⊗ₜ[k] g·y(h)`. -/
-theorem inhomogeneousCupPairing_one_one_apply
-    {k G : Type u} [CommRing k] [Group G] (A B : Rep k G)
-    (x : G → A) (y : G → B) (g h : G) :
-    (cochainsIso₂ (A ⊗ B)).hom.hom
-        (((inhomogeneousCupPairing G k A B).pair 1 1).hom
-          ((cochainsIso₁ A).inv.hom x ⊗ₜ[k] (cochainsIso₁ B).inv.hom y)) (g, h) =
-      cupCochainOneOne A B x y (g, h) :=
-  congrFun (inhomogeneousCupPairing_one_one G k A B x y) (g, h)
-
-/-- For representations `A,B` of a group `G` over a commutative ring `k`, arbitrary functions `x :
-G → A`, `y : G × G → B`, and `g,h,j : G`, the `(1,2)` inhomogeneous cup pairing, read through
-`cochainsIso₃`, evaluates at `(g,h,j)` to `cupCochainOneTwo A B x y (g,h,j) = x(g) ⊗ₜ[k]
-g·y(h,j)`. -/
-theorem inhomogeneousCupPairing_one_two_apply
-    {k G : Type u} [CommRing k] [Group G] (A B : Rep k G)
-    (x : G → A) (y : G × G → B) (g h j : G) :
-    (cochainsIso₃ (A ⊗ B)).hom.hom
-        (((inhomogeneousCupPairing G k A B).pair 1 2).hom
-          ((cochainsIso₁ A).inv.hom x ⊗ₜ[k] (cochainsIso₂ B).inv.hom y)) (g, h, j) =
-      cupCochainOneTwo A B x y (g, h, j) :=
-  congrFun (inhomogeneousCupPairing_one_two G k A B x y) (g, h, j)
-
 end groupCohomology

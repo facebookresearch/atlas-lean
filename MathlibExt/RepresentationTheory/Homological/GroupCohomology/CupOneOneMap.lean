@@ -50,7 +50,7 @@ theorem map_cupOneOne
   have h := ConcreteCategory.congr_hom
     (cup_naturality f g 1 1) (x ⊗ₜ[k] y)
   simp only [Nat.reduceAdd, ModuleCat.hom_comp, LinearMap.coe_comp,
-    Function.comp_apply, cup_one_one_eq_cupOneOne,
+    Function.comp_apply, cup_one_one_apply,
     ModuleCat.MonoidalCategory.tensorHom_tmul] at h
   exact h
 
