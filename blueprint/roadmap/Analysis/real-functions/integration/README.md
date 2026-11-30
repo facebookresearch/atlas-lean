@@ -3,6 +3,7 @@
 The Riemann integral via tagged partitions, iterated-integral formulas, moments, and closed-form evaluations of specific definite integrals (Serret's integral, integrals of 1/(1+u^n), areas between cosine powers, sinc squared); integrals defining a named special function go to Special functions.
 
 - [Angle box of the unit torus](angle-box-of-the-unit-torus/README.md)
+- [Integral of a derivative on an ordered interval](integral-of-a-derivative-on-an-ordered-interval.md)
 - [Areas between cosine powers](areas-between-cosine-powers/README.md)
 - [Calculus for the Riemann–Stieltjes integral](calculus-for-the-riemann-stieltjes-integral/README.md)
 - [Improper integrals](improper-integrals/README.md)
