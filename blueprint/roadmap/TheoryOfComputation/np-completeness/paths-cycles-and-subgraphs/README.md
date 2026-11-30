@@ -80,6 +80,7 @@ Hamiltonian paths and cycles, longest paths and cycles, disjoint paths and path 
 - [Undirected Hamiltonian path](undirected-hamiltonian-path/README.md)
 - [Vertex-disjoint paths in digraphs](vertex-disjoint-paths-in-digraphs/README.md)
 - [Fixed-point-free graph involutions](fixed-point-free-graph-involutions/README.md)
+- [Forbidden pairs, orientations and communication trees](forbidden-pairs-orientations-and-communication-t/README.md)
 - [Upgrading spanning tree](upgrading-spanning-tree/README.md)
 - [Upward planarity testing](upward-planarity-testing/README.md)
 - [Weighted graph embeddability on the line](weighted-graph-embeddability-on-the-line/README.md)
