@@ -39,11 +39,12 @@ Milne, Chapter 1, sections "Extensions" to "Algebraic and transcendental element
 2. [Tower law](../../LinearAlgebra/bases-and-dimension/tower-law.md): $[L : F] = [L : K][K : F]$.
 3. The minimal polynomial ([`minpoly`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Minpoly/Basic.lean#L40 "minpoly")), characterized as the monic irreducible polynomial with the given
    root ([`minpoly.eq_of_irreducible_of_monic`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Minpoly/Field.lean#L135 "minpoly.eq_of_irreducible_of_monic")), and the degree of a simple extension,
-   $[F(\alpha) : F] = \deg \operatorname{minpoly}_F(\alpha)$ ([`IntermediateField.adjoin.finrank`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/IntermediateField/Adjoin/Basic.lean#L495 "IntermediateField.adjoin.finrank"); Milne,
+   $[F(\alpha) : F] = \deg \operatorname{minpoly}_F(\alpha)$ for $\alpha$ algebraic over $F$ ([`IntermediateField.adjoin.finrank`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/IntermediateField/Adjoin/Basic.lean#L495 "IntermediateField.adjoin.finrank"); Milne,
    Chapter 1, sections "Stem fields" and "Algebraic and transcendental elements"; Stacks, Lemma 9.9.2, Tag 09GN).
-4. Application: [constructible numbers have degree a power of $2$](../galois-theory/gauss-wantzel-theorem-on-constructible-polygons/constructible-degree-power-of-two.md),
-   hence the [impossibility of angle trisection](../../Geometry/euclidean-geometry/foundations-and-constructions/angle-trisection-impossible.md)
-   and of duplicating the cube (Milne, Corollaries 1.38 to 1.40).
+4. Application: [a constructible real number is algebraic of degree a power of $2$](../galois-theory/gauss-wantzel-theorem-on-constructible-polygons/constructible-degree-pow-two.md),
+   which gives the impossibility of [doubling the cube](../../Geometry/euclidean-geometry/foundations-and-constructions/doubling-the-cube-is-impossible.md)
+   and of [trisecting angles](../../Geometry/euclidean-geometry/foundations-and-constructions/angle-trisection-impossible.md), the latter stated
+   there with the equivalent definition by towers of quadratic extensions (Milne, Corollaries 1.38 to 1.40).
 
 Exercises: compute $[\mathbb{Q}(\sqrt{2}, \sqrt{3}) : \mathbb{Q}] = 4$ and show
 $\mathbb{Q}(\sqrt{2}, \sqrt{3}) = \mathbb{Q}(\sqrt{2} + \sqrt{3})$; find the minimal polynomial of
@@ -76,11 +77,12 @@ Milne, Chapter 2, sections "Multiplicity of roots", "Separable polynomials" and 
 1. Separable polynomials ([`Polynomial.Separable`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Separable.lean#L41 "Polynomial.Separable"), coprime to the derivative; Milne, Definition 2.22) and the
    derivative criterion for irreducible polynomials ([`Polynomial.separable_iff_derivative_ne_zero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Separable.lean#L296 "Polynomial.separable_iff_derivative_ne_zero"); Milne,
    Proposition 2.20); [separable extension](separable-extension.md).
-2. Perfect fields ([`PerfectField`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Perfect.lean#L287 "PerfectField"); Milne, Definition 2.23 and Proposition 2.24): a field whose Frobenius map is
-   bijective is perfect ([`PerfectRing.toPerfectField`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Perfect.lean#L291 "PerfectRing.toPerfectField")), so fields of characteristic zero are, and finite fields
-   are perfect ([`PerfectField.ofFinite`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Perfect.lean#L306 "PerfectField.ofFinite"); Milne, Example 2.25).
-3. Graduate: the separable degree ([`Field.finSepDegree`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/SeparableDegree.lean#L139 "Field.finSepDegree")), which equals the degree exactly for separable finite
-   extensions ([`Field.finSepDegree_eq_finrank_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/SeparableDegree.lean#L777 "Field.finSepDegree_eq_finrank_iff"); Stacks, Lemma 9.12.11, Tag 09HA);
+2. Perfect fields ([`PerfectField`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Perfect.lean#L287 "PerfectField"); Milne, Definition 2.23 and Proposition 2.24). Fields of characteristic zero are
+   perfect ([`PerfectField.ofCharZero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Perfect.lean#L304 "PerfectField.ofCharZero")). For the exponential characteristic $q$ of a field, which is $1$ in characteristic zero and
+   the characteristic $p$ otherwise, a field on which the Frobenius map $x \mapsto x^q$ is bijective is perfect
+   ([`PerfectRing.toPerfectField`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Perfect.lean#L291 "PerfectRing.toPerfectField")); so finite fields are perfect ([`PerfectField.ofFinite`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Perfect.lean#L306 "PerfectField.ofFinite"); Milne, Example 2.25).
+3. Graduate: the separable degree ([`Field.finSepDegree`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/SeparableDegree.lean#L139 "Field.finSepDegree")), which for a finite extension equals the degree
+   exactly when the extension is separable ([`Field.finSepDegree_eq_finrank_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/SeparableDegree.lean#L777 "Field.finSepDegree_eq_finrank_iff"); Stacks, Lemma 9.12.11, Tag 09HA);
    [separable contraction of irreducible polynomials](separable-contraction-of-irreducible-polynomials/README.md);
    [purely inseparable extensions and Frobenius images](exists-finrank-eq-pow-and-field-range-eq.md);
    [purely inseparable extensions of prime degree](exists-minpoly-x-pow-sub-c-of-finrank-eq.md);
@@ -95,15 +97,16 @@ $\mathbb{F}_p(T^{1/p})/\mathbb{F}_p(T)$ has degree $p$ and separable degree $1$.
 Milne, Chapter 4, section "Finite fields".
 
 1. [Every finite integral domain is a field](../finite-fields/finite-integral-domain-field.md).
-2. A finite field of characteristic $p$ has $p^n$ elements ([`FiniteField.card`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Finite/Basic.lean#L253 "FiniteField.card")), and
+2. A finite field of characteristic $p$ has $p^n$ elements for some $n \ge 1$ ([`FiniteField.card`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Finite/Basic.lean#L253 "FiniteField.card")), and
    [for each prime power there is a field of that size](../finite-fields/finite-field-existence.md) (Milne,
    Proposition 4.20).
 3. Finite subgroups of the units of a domain are cyclic, so $\mathbb{F}_q^\times$ is cyclic
    ([`isCyclic_subgroup_units`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralDomain.lean#L150 "isCyclic_subgroup_units"); Milne, Exercise 1-3 and Proposition 4.19).
-4. The Galois group of an extension of finite fields is cyclic, generated by Frobenius
-   ([`FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Finite/Basic.lean#L403 "FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow")), and a field embeds in a finite field exactly
-   when its degree divides ([`FiniteField.nonempty_algHom_iff_finrank_dvd`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Finite/GaloisField.lean#L310 "FiniteField.nonempty_algHom_iff_finrank_dvd")): the subfields of
-   $\mathbb{F}_{p^n}$ correspond to the divisors of $n$ (Milne, Corollary 4.21 and Proposition 4.23).
+4. For finite fields $K \subseteq L$ with $|K| = q$, the Galois group of $L/K$ is cyclic of order $[L : K]$,
+   generated by the Frobenius $x \mapsto x^q$ ([`FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Finite/Basic.lean#L403 "FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow")).
+   An extension $K$ of a field $F$ embeds over $F$ in a finite field $L \supseteq F$ exactly when $[K : F]$ divides
+   $[L : F]$ ([`FiniteField.nonempty_algHom_iff_finrank_dvd`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Finite/GaloisField.lean#L310 "FiniteField.nonempty_algHom_iff_finrank_dvd")), so the subfields of $\mathbb{F}_{p^n}$ correspond to the divisors of $n$ (Milne,
+   Corollary 4.21 and Proposition 4.23).
 5. Further topics: [primitive polynomials](../finite-fields/primitive-polynomials-over-finite-fields/README.md),
    [permutation polynomials](../finite-fields/permutation-polynomials/README.md).
 
@@ -117,10 +120,10 @@ Milne, Chapters 3 and 5.
 
 1. [Primitive element theorem](primitive-element-theorem.md) for finite separable extensions.
 2. [Characterizations of finite Galois extensions](../galois-theory/galois-extension-characterization.md).
-3. Artin's theorem, $[E : E^G] = |G|$ for a finite group acting faithfully ([`FixedPoints.finrank_eq_card`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Fixed.lean#L342 "FixedPoints.finrank_eq_card");
+3. Artin's theorem, $[E : E^G] = |G|$ for a finite group $G$ acting faithfully on a field $E$ by automorphisms ([`FixedPoints.finrank_eq_card`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Fixed.lean#L342 "FixedPoints.finrank_eq_card");
    Milne, Theorem 3.4 and Corollary 3.11).
-4. The fundamental theorem of Galois theory, the order-reversing bijection between intermediate fields and
-   subgroups ([`IsGalois.intermediateFieldEquivSubgroup`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Galois/Basic.lean#L370 "IsGalois.intermediateFieldEquivSubgroup"); Milne, Theorem 3.17; Stacks, Theorem 9.21.7,
+4. The fundamental theorem of Galois theory: for a finite Galois extension $E/F$, the order-reversing bijection
+   between intermediate fields and subgroups of $\operatorname{Gal}(E/F)$ ([`IsGalois.intermediateFieldEquivSubgroup`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Galois/Basic.lean#L370 "IsGalois.intermediateFieldEquivSubgroup"); Milne, Theorem 3.17; Stacks, Theorem 9.21.7,
    Tag 09DW), with [normal subgroups and normal subextensions](../galois-theory/galois-correspondence-and-fixed-fields/normal-subgroup-of-fixing-subgroup.md)
    and the [quotient isomorphism](../galois-theory/galois-correspondence-and-fixed-fields/quotient-fixing-subgroup-equiv.md).
 5. [Dedekind independence of embeddings](separable-extensions-over-separably-closed-field/alg-hom-linear-independent.md),
@@ -128,12 +131,14 @@ Milne, Chapters 3 and 5.
    [Hilbert's theorem 90](../galois-theory/multiplicative-hilbert-s-theorem-90.md) and its
    [additive form](../galois-theory/additive-hilbert-s-theorem-90/README.md),
    [Kummer theory](../galois-theory/kummer-theory.md).
-6. Norm and trace (Milne, Chapter 5, section "Norms and traces"): for a finite separable extension they are the
-   product and sum of the conjugates ([`Algebra.norm_eq_prod_embeddings`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Norm/Transitivity.lean#L260 "Algebra.norm_eq_prod_embeddings"), [`trace_eq_sum_embeddings`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Trace/Basic.lean#L249 "trace_eq_sum_embeddings");
-   Corollary 5.45 and Remark 5.47) and are transitive in towers ([`Algebra.norm_norm`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Norm/Transitivity.lean#L199 "Algebra.norm_norm"), [`Algebra.trace_trace`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Trace/Defs.lean#L136 "Algebra.trace_trace");
+6. Norm and trace (Milne, Chapter 5, section "Norms and traces"): for a finite separable extension $L/K$ and $x \in L$
+   they are the product and sum of the images of $x$ under the $K$-embeddings of $L$ into an algebraically closed
+   field ([`Algebra.norm_eq_prod_embeddings`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Norm/Transitivity.lean#L260 "Algebra.norm_eq_prod_embeddings"), [`trace_eq_sum_embeddings`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Trace/Basic.lean#L249 "trace_eq_sum_embeddings");
+   Corollary 5.45 and Remark 5.47) and for finite extensions $E \supseteq M \supseteq F$ they are transitive,
+   $N_{M/F} \circ N_{E/M} = N_{E/F}$ and likewise for the trace ([`Algebra.norm_norm`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Norm/Transitivity.lean#L199 "Algebra.norm_norm"), [`Algebra.trace_trace`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Trace/Defs.lean#L136 "Algebra.trace_trace");
    Proposition 5.48); see also [norm and trace of algebras](../../RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/README.md).
-7. Cyclotomic extensions: the cyclotomic polynomial $\Phi_n$ is irreducible over $\mathbb{Q}$, and the Galois
-   group of $\mathbb{Q}(\zeta_n)/\mathbb{Q}$ is $(\mathbb{Z}/n\mathbb{Z})^\times$ (Milne, Proposition 5.8 and
+7. Cyclotomic extensions: for $n \ge 1$ the cyclotomic polynomial $\Phi_n$ is irreducible over $\mathbb{Q}$, and the
+   Galois group of $\mathbb{Q}(\zeta_n)/\mathbb{Q}$ is $(\mathbb{Z}/n\mathbb{Z})^\times$ (Milne, Proposition 5.8 and
    Theorem 5.10; [`Polynomial.cyclotomic.irreducible_rat`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/Cyclotomic/Roots.lean#L190 "Polynomial.cyclotomic.irreducible_rat"), [`IsCyclotomicExtension.autEquivPow`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Cyclotomic/Gal.lean#L75 "IsCyclotomicExtension.autEquivPow")). Their
    arithmetic is developed under [cyclotomic fields](../../NumberTheory/algebraic-number-theory/cyclotomic-fields/README.md).
 
@@ -160,8 +165,8 @@ show that the regular $17$-gon is constructible.
 
 Milne, Chapter 7.
 
-1. The fundamental theorem of infinite Galois theory: for the Krull topology, intermediate fields correspond to
-   closed subgroups ([`InfiniteGalois.IntermediateFieldEquivClosedSubgroup`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Galois/Infinite.lean#L191 "InfiniteGalois.IntermediateFieldEquivClosedSubgroup"); Milne, Theorem 7.13), with the
+1. The fundamental theorem of infinite Galois theory: for a Galois extension $K/k$, not necessarily finite, with
+   the Krull topology on $\operatorname{Gal}(K/k)$, intermediate fields correspond to closed subgroups ([`InfiniteGalois.IntermediateFieldEquivClosedSubgroup`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Galois/Infinite.lean#L191 "InfiniteGalois.IntermediateFieldEquivClosedSubgroup"); Milne, Theorem 7.13), with the
    [closure of a subgroup](../galois-theory/topological-closure-eq-fixing-subgroup-f.md).
 2. [Galois descent](../galois-theory/galois-descent/README.md).
 
@@ -175,7 +180,7 @@ Milne, Chapter 9; Stacks, Section 9.26 (Definition 9.26.1, Tag 030E; Lemma 9.26.
 
 1. Algebraic independence ([`AlgebraicIndependent`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/AlgebraicIndependent/Defs.lean#L53 "AlgebraicIndependent")) and transcendence bases ([`IsTranscendenceBasis`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/AlgebraicIndependent/Defs.lean#L172 "IsTranscendenceBasis"),
    maximal algebraically independent families; Milne, Definition 9.8 and Proposition 9.12).
-2. Transcendence bases exist ([`exists_isTranscendenceBasis`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/AlgebraicIndependent/TranscendenceBasis.lean#L56 "exists_isTranscendenceBasis"); Milne, Theorem 9.13) and any two have the same
+2. Transcendence bases of a field extension exist ([`exists_isTranscendenceBasis`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/AlgebraicIndependent/TranscendenceBasis.lean#L56 "exists_isTranscendenceBasis"); Milne, Theorem 9.13) and any two have the same
    cardinality ([`IsTranscendenceBasis.lift_cardinalMk_eq`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/AlgebraicIndependent/TranscendenceBasis.lean#L428 "IsTranscendenceBasis.lift_cardinalMk_eq")), the transcendence degree.
 3. Lüroth's theorem: every intermediate field of $K \subseteq K(X)$ is generated by one element
    ([`RatFunc.Luroth.eq_adjoin_generator`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/RatFunc/Luroth.lean#L482 "RatFunc.Luroth.eq_adjoin_generator"); Milne, Theorem 9.19); the
