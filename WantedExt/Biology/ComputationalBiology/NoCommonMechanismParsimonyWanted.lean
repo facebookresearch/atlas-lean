@@ -27,12 +27,15 @@ and reversibility, p.586), so the same formula serves unrooted and rooted trees.
 mechanism* each character has its own parameter vector over the whole box, and characters are
 independent, so the likelihood of `χ₁, …, χ_k` is `∏ᵢ P[χᵢ | T, pᵢ]` (equation (40)).
 
-Recorded: Theorem 1 (`max_p P[χ | T, p] = r ^ (-(l(χ, T) + 1))` for one character, for unrooted
-and rooted trees); equation (42) (the joint maximum is `r ^ (-(l(X, T) + k))`, `l(X, T)` the
-total length); Theorem 5 (over any finite family of candidate trees, the maximum-likelihood trees
-under no common mechanism are exactly the maximum-parsimony trees; the family generalizes the
-source's implicit universe); and Theorem 6 (at every root vertex, leaves included, the
-maximum-likelihood and maximum-parsimony estimates of the root state agree).
+Recorded: Theorem 1 for unrooted trees (`max_p P[χ | T, p] = r ^ (-(l(χ, T) + 1))` for one
+character); its rooted case is proved in
+`Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsGreatestCharProbRooted`,
+which also defines the rooted trees and the single-character model used here; equation (42)
+(the joint maximum is `r ^ (-(l(X, T) + k))`, `l(X, T)` the total length); Theorem 5 (over any
+finite family of candidate trees, the maximum-likelihood trees under no common mechanism are
+exactly the maximum-parsimony trees; the family generalizes the source's implicit universe); and
+Theorem 6 (at every root vertex, leaves included, the maximum-likelihood and maximum-parsimony
+estimates of the root state agree).
 
 Theorem 1 concerns a single character: the paper notes that it "applies only to a single
 character, and not to a set of characters"; with one common parameter vector for `k` characters
@@ -40,8 +43,9 @@ the product is only bounded by `r ^ (-(l(X, T) + k))` (equation (14)), and equal
 attained. The printed equation (44) fails when the root is a leaf `ρ` with `χ(ρ) ≠ α` (left side
 `0`); Theorem 6 still holds there, since both estimates are `{χ(ρ)}`.
 
-The trees are recorded here with their own carrier (`UnrootedPhyloTree`, `RootedPhyloTree`):
-the shared phylogenetic-tree predicate with the degree condition is not yet in the repository.
+The trees have their own carriers (`UnrootedPhyloTree` here, `RootedPhyloTree` in the
+rooted-case module): the shared phylogenetic-tree predicate with the degree condition is not yet
+in the repository.
 The parsimony module `CSLibExt.Bioinformatics.Phylogenetics.Parsimony` concerns rooted strictly
 binary trees and is not the general setting of this paper.
 
@@ -56,6 +60,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsGreatestCharProbRooted
 
 @[expose] public section
 
@@ -86,74 +91,9 @@ structure UnrootedPhyloTree (X : Type) : Type 1 where
 
 attribute [instance] UnrootedPhyloTree.fintype UnrootedPhyloTree.decRel
 
-/-- A **rooted phylogenetic tree** on the taxa `X`: a finite tree with a root vertex, whose
-labelled vertices are leaves (distinct taxa getting distinct leaves), whose other leaves can only
-be the root, whose unlabelled vertices other than the root have degree at least three, and whose
-root, if unlabelled, has degree at least two. The root may be a leaf. -/
-structure RootedPhyloTree (X : Type) : Type 1 where
-  /-- The vertex type. -/
-  V : Type
-  /-- The vertex type is finite. -/
-  [fintype : Fintype V]
-  /-- The tree. -/
-  G : SimpleGraph V
-  /-- Adjacency is decidable (so that degrees are defined). -/
-  [decRel : DecidableRel G.Adj]
-  /-- `G` is a tree. -/
-  isTree : G.IsTree
-  /-- The leaf of each taxon. -/
-  label : X → V
-  /-- The root. -/
-  root : V
-  /-- Distinct taxa have distinct leaves. -/
-  label_injective : Function.Injective label
-  /-- Labelled vertices are leaves. -/
-  degree_label : ∀ x, G.degree (label x) = 1
-  /-- Every unlabelled vertex other than the root has degree at least three. -/
-  three_le_degree : ∀ v ∉ Set.range label, v ≠ root → 3 ≤ G.degree v
-  /-- An unlabelled root has degree at least two. -/
-  two_le_degree_root : root ∉ Set.range label → 2 ≤ G.degree root
-
-attribute [instance] RootedPhyloTree.fintype RootedPhyloTree.decRel
-
 section Model
 
 variable {X S V : Type} [Fintype S] [Fintype V] (G : SimpleGraph V) (ℓ : X → V)
-
-/-- The state function `σ` **extends** the character `χ`: it agrees with `χ` at every leaf. -/
-def IsExtension (χ : X → S) (σ : V → S) : Prop :=
-  ∀ x, σ (ℓ x) = χ x
-
-/-- The edge `e` **changes** under the state function `σ`: its endpoints get different states. -/
-def Changed (σ : V → S) : Sym2 V → Prop :=
-  Sym2.lift ⟨fun u v => σ u ≠ σ v, fun _ _ => propext ne_comm⟩
-
-open Classical in
-/-- The **changing number** `ch(σ)`: the number of edges whose endpoints get different states. -/
-noncomputable def changeNumber (σ : V → S) : ℕ :=
-  (G.edgeFinset.filter (Changed σ)).card
-
-open Classical in
-/-- The **length** `l(χ, T)` of a character: the least changing number of an extension. -/
-noncomputable def charLength (χ : X → S) : ℕ :=
-  sInf {c | ∃ σ : V → S, IsExtension ℓ χ σ ∧ changeNumber G σ = c}
-
-open Classical in
-/-- The parameter vector `p` lies in the closed box: `0 ≤ p e ≤ (r - 1) / r` on every edge. -/
-def InBox (p : Sym2 V → ℝ) : Prop :=
-  ∀ e ∈ G.edgeSet, 0 ≤ p e ∧ p e ≤ ((Fintype.card S : ℝ) - 1) / Fintype.card S
-
-open Classical in
-/-- The probability of the extension `σ` in the fully symmetric model (equation (2)):
-`(1 / r) ∏_{e unchanged} (1 - p e) ∏_{e changed} p e / (r - 1)`. -/
-noncomputable def extProb (p : Sym2 V → ℝ) (σ : V → S) : ℝ :=
-  (Fintype.card S : ℝ)⁻¹ * ∏ e ∈ G.edgeFinset,
-    if Changed σ e then p e / ((Fintype.card S : ℝ) - 1) else 1 - p e
-
-open Classical in
-/-- The probability of the character `χ` (equation (3)): the sum over its extensions. -/
-noncomputable def charProb (p : Sym2 V → ℝ) (χ : X → S) : ℝ :=
-  ∑ σ ∈ Finset.univ.filter (IsExtension ℓ χ), extProb G p σ
 
 open Classical in
 /-- The likelihood of the root state `α` at the vertex `ρ` (equation (43)):
@@ -198,15 +138,6 @@ parameter box is `r ^ (-(l(χ, T) + 1))`.
 Source: Tuffley and Steel (1997), Theorem 1. -/
 public theorem_wanted isGreatest_charProb_unrooted (hS : 2 ≤ Fintype.card S)
     (T : UnrootedPhyloTree X) (χ : X → S) :
-    IsGreatest {P | ∃ p, InBox (S := S) T.G p ∧ P = charProb T.G T.label p χ}
-      (((Fintype.card S : ℝ) ^ (charLength T.G T.label χ + 1))⁻¹)
-
-/-- **Theorem 1, rooted** (Tuffley and Steel 1997, equation (13)): the same maximum
-`r ^ (-(l(χ, T) + 1))` for a rooted phylogenetic tree, whose root may have degree two.
-
-Source: Tuffley and Steel (1997), Theorem 1. -/
-public theorem_wanted isGreatest_charProb_rooted (hS : 2 ≤ Fintype.card S)
-    (T : RootedPhyloTree X) (χ : X → S) :
     IsGreatest {P | ∃ p, InBox (S := S) T.G p ∧ P = charProb T.G T.label p χ}
       (((Fintype.card S : ℝ) ^ (charLength T.G T.label χ + 1))⁻¹)
 
