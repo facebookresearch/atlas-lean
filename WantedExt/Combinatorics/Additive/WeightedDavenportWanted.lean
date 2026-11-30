@@ -16,23 +16,11 @@ public import MathlibExt.Combinatorics.Additive.WeightedDavenportInitialInterval
 public import MathlibExt.Combinatorics.Additive.WeightedDavenportPrimePow
 public import MathlibExt.Combinatorics.Additive.WeightedDavenportZModProdSelf
 public import Mathlib.NumberTheory.Padics.PadicVal.Defs
+public import MathlibExt.Combinatorics.Additive.WeightedDavenportHalfInterval
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Xia's theorem on arithmetic progressions of weights.** Let $n \ge 2$ and $a$ be natural
-numbers, and let $A = \{(a + i) \bmod n : 0 \le i < \lceil n/2 \rceil\}$ be the set of remainders
-modulo $n$ of the $\lceil n/2 \rceil$ consecutive integers
-$a, a + 1, \dots, a + \lceil n/2 \rceil - 1$. If $0 \notin A$, then the $A$-weighted Davenport
-constant of $\mathbb{Z}/n\mathbb{Z}$ is $D_A(\mathbb{Z}/n\mathbb{Z}) = 2$.
-
-Source: Md Ibrahim Molla, *New Families of Weight Sets Yielding Prescribed Weighted Zero-Sum
-Constants*, INTEGERS 26 (2026), Article A89, Theorem 1 (`integers-2026-A89-thm-1`). -/
-public theorem_wanted weightedDavenport_zmod_arithmeticProgression (n a : ℕ) (hn : 2 ≤ n)
-    (hzero : 0 ∉ (Finset.range (n ⌈/⌉ 2)).image (fun i => (a + i) % n)) :
-    weightedDavenport ((Finset.range (n ⌈/⌉ 2)).image (fun i => (a + i) % n)) (ZMod n) =
-      ((2 : ℕ) : ℕ∞)
 
 /-- **Weighted Davenport constant of $\mathbb{Z}/n\mathbb{Z}$ for the weights prime to $p$.** Let
 $n$ be a positive integer, $p$ a prime dividing $n$ and $k = v_p(n)$ the exponent of $p$ in $n$.
