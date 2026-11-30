@@ -32,11 +32,12 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace MathlibExt.Combinatorics.Enumerative.LuckyCarsWanted
+namespace MetaMathlibExt
 
-open MetaMathlibExt
-
-private theorem isParkingFunction_iff_le_id_of_monotone {n : ℕ} {f : Fin n → Fin n}
+/-- **Pointwise bound for nondecreasing parking functions.** A nondecreasing preference map
+`f : Fin n → Fin n` on the zero-based spots is a parking function if and only if every car's
+preferred spot is at most its index. -/
+theorem isParkingFunction_iff_le_id_of_monotone {n : ℕ} {f : Fin n → Fin n}
     (hf : Monotone f) : IsParkingFunction n f ↔ ∀ k, f k ≤ k := by
   rw [isParkingFunction_iff_card_filter_le]
   constructor
@@ -55,6 +56,12 @@ private theorem isParkingFunction_iff_le_id_of_monotone {n : ℕ} {f : Fin n →
     apply Finset.card_le_card
     intro j hj
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (h j).trans (Finset.mem_Iic.mp hj)⟩
+
+end MetaMathlibExt
+
+namespace MathlibExt.Combinatorics.Enumerative.LuckyCarsWanted
+
+open MetaMathlibExt
 
 private theorem nextFreeSpot_eq_of_occupied_prefix {n : ℕ} {occ : Finset (Fin n)}
     {a s : Fin n} (ha : a ≤ s) (hocc : ∀ t, t ∈ occ ↔ t < s) :
