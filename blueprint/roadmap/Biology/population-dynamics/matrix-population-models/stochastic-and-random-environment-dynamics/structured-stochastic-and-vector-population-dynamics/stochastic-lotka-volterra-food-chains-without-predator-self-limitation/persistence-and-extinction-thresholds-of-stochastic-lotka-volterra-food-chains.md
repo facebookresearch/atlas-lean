@@ -8,7 +8,9 @@ with $a_{n,n+1} = 0$, positive coefficients, and environmental noise $E = \Gamma
 
 $$-a_{11}x_1 - a_{12}x_2 = -\tilde a_{10}, \qquad a_{i,i-1}x_{i-1} - a_{i,i+1}x_{i+1} = \tilde a_{i0}\ (2 \le i < j), \qquad a_{j,j-1}x_{j-1} = \tilde a_{j0}$$
 
-has a unique solution $x^{(j)}$, and the **invasion rate** of predator $j+1$ into the community $(X_1,\dots,X_j)$ is $\mathcal{I}_{j+1} = -\tilde a_{j+1,0} + a_{j+1,j}\,x_j^{(j)}$, with $\mathcal{I}_1 = \tilde a_{10}$. Let $\tilde\kappa(j)$ be the Gard–Hallam quantity $\kappa(j)$ of the deterministic chain with each $a_{i0}$ replaced by $\tilde a_{i0}$; $x_j^{(j)}$, $\mathcal{I}_j$ and $\tilde\kappa(j)$ have the same sign.
+has a unique solution $x^{(j)}$, and the **invasion rate** of predator $j+1$ into the community $(X_1,\dots,X_j)$ is $\mathcal{I}_{j+1} = -\tilde a_{j+1,0} + a_{j+1,j}\,x_j^{(j)}$, with $\mathcal{I}_1 = \tilde a_{10}$. Let $\tilde\kappa(j)$, for $j \ge 2$, be the Gard–Hallam quantity $\kappa(j)$ of the deterministic chain with each $a_{i0}$ replaced by $\tilde a_{i0}$, and set $\tilde\kappa(1) := \tilde a_{10}$; $x_j^{(j)}$, $\mathcal{I}_j$ and $\tilde\kappa(j)$ have the same sign.
+
+**Persistence notions** (the source's Definitions 1.1 and 1.5). The species $(X_1,\dots,X_j)$ are *time-average persistent in probability* if for every $\varepsilon > 0$ there is a compact set $K_\varepsilon \subset (0,\infty)^j$ with $\liminf_{t\to\infty}\frac1t\int_0^t \mathbb{P}_x\{(X_1(s),\dots,X_j(s)) \in K_\varepsilon\}\,ds \ge 1 - \varepsilon$. The chain is *strongly stochastically persistent* if it has a unique invariant probability measure $\pi^*$ on the open orthant and $\lim_{t\to\infty}\|P_X(t,x,\cdot) - \pi^*\|_{TV} = 0$ for every $x$ there. The *occupation measures* are $\tilde\Pi_t(B) = \frac1t\int_0^t \mathbf{1}\{X(s) \in B\}\,ds$, and $\delta^*$ is the Dirac measure at the origin.
 
 **Theorem.** Assume $a_{11} > 0$ and $X(0)$ in the open orthant.
 1. (Persistence.) If $\tilde\kappa(n) > 0$, the chain is time-average persistent in probability and
@@ -16,8 +18,8 @@ has a unique solution $x^{(j)}$, and the **invasion rate** of predator $j+1$ int
 $$\lim_{t\to\infty}\frac1t\int_0^t \mathbb{E}\,X_k(s)\,ds = x_k^{(n)} > 0, \qquad k = 1,\dots,n.$$
 
 If moreover $\Sigma$ is positive definite, the chain is strongly stochastically persistent: it has a unique invariant probability measure $\pi^{(n)}$ on the open orthant and converges to it in total variation, with $\mathbb{E}_{\pi}X_k = x_k^{(n)}$.
-2. (Truncation of the chain.) If $\tilde\kappa(j^\ast) > 0$ and $\tilde\kappa(j^\ast + 1) \le 0$ for some $j^\ast < n$, the top predators $X_{j^\ast+1},\dots,X_n$ go extinct weakly in mean, while $X_1,\dots,X_{j^\ast}$ persist in time average with mean abundances $x^{(j^\ast)}$.
-3. (Two species.) For $n = 2$: if $\mathcal{I}_1 \le 0$, almost surely $\frac1t\ln X_1 \to \tilde a_{10}$ and $\frac1t\ln X_2 \to -\tilde a_{20}$; if $\mathcal{I}_1 > 0$ and $\mathcal{I}_2 < 0$, the predator goes extinct exponentially fast at rate $\mathcal{I}_2$ and the prey's occupation measures converge to its stationary law.
+2. (Truncation of the chain.) If $\tilde\kappa(j^\ast) > 0$ and $\tilde\kappa(j^\ast + 1) \le 0$ for some $j^\ast < n$, the top predators $X_{j^\ast+1},\dots,X_n$ go extinct weakly in mean, $\lim_{t\to\infty}\frac1t\int_0^t\mathbb{E}\,X_k(s)\,ds = 0$ for $k > j^\ast$, while $X_1,\dots,X_{j^\ast}$ are time-average persistent in probability with $\lim_{t\to\infty}\frac1t\int_0^t\mathbb{E}\,X_k(s)\,ds = x_k^{(j^\ast)} > 0$ for $k \le j^\ast$.
+3. (Two species.) For $n = 2$: if $\mathcal{I}_1 \le 0$, almost surely the occupation measures $\tilde\Pi_t$ converge weakly to $\delta^*$ as $t \to \infty$, $\frac1t\ln X_1 \to \tilde a_{10}$ and $\frac1t\ln X_2 \to -\tilde a_{20}$ (so $X_2$, and $X_1$ when $\mathcal{I}_1 < 0$, go extinct exponentially fast); if $\mathcal{I}_1 > 0$ and $\mathcal{I}_2 < 0$, almost surely the occupation measures converge weakly to the unique invariant probability measure $\pi^{(1)}$ of the prey alone on $(0,\infty)$ and $\frac1t\ln X_2 \to \mathcal{I}_2$, so the predator goes extinct exponentially fast at rate $\mathcal{I}_2$.
 
 ## Expansion
 

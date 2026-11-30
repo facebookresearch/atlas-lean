@@ -12,7 +12,15 @@ $$ \mathcal{J} = \frac{b_1}{2} \iint_Q |\varphi - \widehat\varphi_Q|^2 + \frac{b
 
 with $b_1, b_2 \ge 0$, $b_0 > 0$, and sparsity weight $\kappa > 0$.
 
-**Theorem (directional sparsity in time).** Assume the standing hypotheses on $P$, $h$, $F_2$ and the data, and $\underline u_i < 0 < \hat u_i$ for $i = 1,2$. Let $\bar{\mathbf u} = (\bar u_1, \bar u_2)$ be an optimal control with state $(\bar\mu, \bar\varphi, \bar\xi, \bar\sigma)$, and let $(p, q, r)$ be the adjoint state obtained through the deep quench limit. Then for almost every $t \in (0,T)$:
+**Hypotheses** (the source's (A2), (A3), (A4), (C2), (2.14) and (2.15) with $r_\pm = \pm 1$):
+
+- $F_2 \in C^5(\mathbb{R})$ with Lipschitz continuous derivative $F_2'$;
+- $P, h \in C^3(\mathbb{R}) \cap W^{3,\infty}(\mathbb{R})$ are nonnegative and bounded;
+- the bounds of $\mathcal{U}_{ad}$ are constants with $\underline u_i < \hat u_i$, $i = 1,2$;
+- the targets satisfy $\widehat\varphi_\Omega \in L^2(\Omega)$ and $\widehat\varphi_Q \in L^2(Q)$;
+- the initial data satisfy $\mu_0, \sigma_0 \in H^1(\Omega) \cap L^\infty(\Omega)$, $\varphi_0 \in W_0 = \{v \in H^2(\Omega) : \partial_n v = 0 \text{ on } \partial\Omega\}$, and $-1 < \min_{\overline\Omega}\varphi_0 \le \max_{\overline\Omega}\varphi_0 < 1$.
+
+**Theorem (directional sparsity in time).** Assume the hypotheses above and $\underline u_i < 0 < \hat u_i$ for $i = 1,2$. Let $\bar{\mathbf u} = (\bar u_1, \bar u_2)$ be an optimal control with state $(\bar\mu, \bar\varphi, \bar\xi, \bar\sigma)$, and let $(p, q, r)$ be an adjoint state as in the source's Theorem 5.2, obtained through the deep quench limit (adjoint states need not be unique, the source's Remark 5.3; the conclusion holds for each of them). Then for almost every $t \in (0,T)$:
 
 $$ \| \bar u_1(\cdot,t) \|_{L^2(\Omega)} = 0 \iff \| h(\bar\varphi(\cdot,t))\, p(\cdot,t) \|_{L^2(\Omega)} \le \kappa, \qquad \| \bar u_2(\cdot,t) \|_{L^2(\Omega)} = 0 \iff \| r(\cdot,t) \|_{L^2(\Omega)} \le \kappa. $$
 
@@ -27,4 +35,4 @@ The double-obstacle potential is not differentiable, so standard constraint qual
 ## Sources
 
 - Pierluigi Colli, Andrea Signori, Jürgen Sprekels, "Optimal Control Problems with Sparsity for Tumor Growth Models Involving Variational Inequalities", Journal of Optimization Theory and Applications 194 (2022), 25–58, <https://doi.org/10.1007/s10957-022-02000-7>. Published version of arXiv:2104.09814, cited next; locators there refer to the arXiv version.
-- Pierluigi Colli, Andrea Signori, Jürgen Sprekels, "Optimal control problems with sparsity for phase field tumor growth models involving variational inequalities", arXiv (2021). Theorem 2.2 (well-posedness), Theorem 5.1 (first-order conditions), Lemma 6.1, Theorem 6.2. <https://doi.org/10.48550/arXiv.2104.09814>
+- Pierluigi Colli, Andrea Signori, Jürgen Sprekels, "Optimal control problems with sparsity for phase field tumor growth models involving variational inequalities", arXiv (2021). Section 2 (hypotheses (A1)-(A5), (2.13)-(2.15)), Theorem 2.2 (well-posedness), Section 4 (hypotheses (C1)-(C3)), Theorem 5.2 and Remark 5.3 (first-order conditions), Lemma 6.2, Theorem 6.3. <https://doi.org/10.48550/arXiv.2104.09814>

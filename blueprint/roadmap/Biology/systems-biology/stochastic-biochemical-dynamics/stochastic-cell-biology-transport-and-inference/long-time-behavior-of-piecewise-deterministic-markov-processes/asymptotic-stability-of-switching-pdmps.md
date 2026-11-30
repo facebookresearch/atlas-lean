@@ -21,7 +21,7 @@ $$g_2 - g_1, \dots, g_k - g_1,\ [g_i,g_j],\ [g_i,[g_j,g_l]],\ \dots$$
 
 span $\mathbb R^d$ (Hörmander's condition).
 
-**Example (gene expression).** Two smooth one-dimensional flows $x' = g_i(x)$, $i = 1,2$, with points $x_1 < x_2$ such that $g_i > 0$ for $x < x_i$ and $g_i < 0$ for $x > x_i$ (protein level under a gene switching between inactive and active states). All trajectories enter $S = [x_1,x_2]$, states in $(x_1,x_2)$ are mutually reachable, and $g_2 - g_1 > 0$ on $S$, so Theorem 2 applies on the compact set $S \times \{1,2\}$: there is a density $f_*$ supported in $[x_1,x_2]\times\{1,2\}$ with $\|P(t)f - f_*\| \to 0$ for every initial density.
+**Example (gene expression).** Two smooth one-dimensional flows $x' = g_i(x)$, $i = 1,2$, with points $x_1 < x_2$ such that $g_i > 0$ for $x < x_i$ and $g_i < 0$ for $x > x_i$ (protein level under a gene switching between inactive and active states), with continuous switching rates $q_{12}, q_{21} > 0$ on $S = [x_1,x_2]$. Almost all trajectories enter $S$, states in $(x_1,x_2)$ are mutually reachable, and $g_2 - g_1 > 0$ on $S$, so together with $q_{12}, q_{21} > 0$ Hörmander's condition holds on $S$ and Theorem 2 applies on the compact set $S \times \{1,2\}$: there is a density $f_*$ supported in $[x_1,x_2]\times\{1,2\}$ with $\|P(t)f - f_*\| \to 0$ for every initial density. The source's Example 1 does not state the positivity of the switching rates, but its Hörmander condition requires it ("the Hörmander's condition holds at a point $x$ if $q_{ij}(x) > 0$ for all $1 \le i, j \le k$"), and without it the conclusion fails: with $q_{12} = q_{21} = 0$ there is no switching, each flow converges to its own equilibrium $x_i$, and the limit depends on the initial density.
 
 ## Expansion
 

@@ -2,11 +2,13 @@
 
 Let $\mathcal{T}$ be an unrooted binary phylogenetic tree with positive edge lengths, $PD(S)$ the length of the subtree spanning a set of leaves $S$, and $SV_i$ the Shapley value of leaf $i$ in the phylogenetic tree game $(X, PD)$. The **Noah's ark problem** in its simplest form asks for $k$ species maximizing $PD$; the maximum $pd_k = \max\{ PD(W) : |W| = k \}$ is attained by a greedy algorithm. Ranking species by $SV_i$ and keeping the top $k$ is not a constant-factor approximation of $pd_k$, or even of $PD(X)$.
 
-**Theorem.** Let $k \ge 1$ and let $\mathcal{T}_\varepsilon$ have $n = 2k+1$ leaves, consisting of a rooted subtree $\mathcal{T}_1$ with $k$ leaves and a rooted subtree $\mathcal{T}_2$ with $k+1$ leaves joined by an edge of length $1/\varepsilon$, where all $2k-2$ edges of $\mathcal{T}_1$ have length $\frac{\varepsilon}{2k-2}$ and all $2k$ edges of $\mathcal{T}_2$ have length $\frac{\varepsilon}{2k}$. If
+**Theorem.** Let $k \ge 1$ and let $\mathcal{T}_\varepsilon$ have $n = 2k+1$ leaves, consisting of a rooted subtree $\mathcal{T}_1$ with $k$ leaves and a rooted subtree $\mathcal{T}_2$ with $k+1$ leaves joined by an edge of length $1/\varepsilon$, where all $2k-2$ edges of $\mathcal{T}_1$ have length $\frac{\varepsilon}{2k-2}$ (no edges when $k = 1$, where $\mathcal{T}_1$ is a single leaf) and all $2k$ edges of $\mathcal{T}_2$ have length $\frac{\varepsilon}{2k}$. If
 
 $$ 0 < \varepsilon < \sqrt{\frac{k+2}{k^3 + 3k^2 - 2}}, $$
 
-then for every $k' \le k$ the $k'$ species of largest Shapley value all lie in $\mathcal{T}_1$. Hence their diversity is at most $PD(\mathcal{T}_1) = \varepsilon \to 0$ as $\varepsilon \to 0$, while $PD(X) = 2\varepsilon + 1/\varepsilon \to \infty$ and already two species, one from each side, reach diversity at least $1/\varepsilon$.
+then for every $k' \le k$ the $k'$ species of largest Shapley value all lie in $\mathcal{T}_1$. Hence their diversity is at most $PD(\mathcal{T}_1) \le \varepsilon \to 0$ as $\varepsilon \to 0$, while $PD(X) \ge 1/\varepsilon \to \infty$ and already two species, one from each side, reach diversity at least $1/\varepsilon$. For $k \ge 2$ the values are $PD(\mathcal{T}_1) = \varepsilon$ and $PD(X) = 2\varepsilon + 1/\varepsilon$; for $k = 1$ they are $PD(\mathcal{T}_1) = 0$ and $PD(X) = \varepsilon + 1/\varepsilon$.
+
+The source's Theorem 8 assumes $k \ge 1$, and its proof computes "$PD(\{s_{11}, \dots, s_{1k}\}) = (2k-2) \cdot \frac{\varepsilon}{2k-2} = \varepsilon$" and $PD(X) = 2\varepsilon + \frac1\varepsilon$; both equalities fail at $k = 1$, where $\mathcal{T}_1$ has no edges. The page states the bounds, which hold for every $k \ge 1$, and restricts the explicit values to $k \ge 2$.
 
 ## Depends on
 

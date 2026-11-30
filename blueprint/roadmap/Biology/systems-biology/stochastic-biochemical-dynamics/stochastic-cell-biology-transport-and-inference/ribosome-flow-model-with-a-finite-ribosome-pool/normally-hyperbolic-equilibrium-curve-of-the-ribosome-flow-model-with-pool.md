@@ -12,7 +12,7 @@ Write $\mathbf{x} = (R, x_1, \dots, x_n)$ and $\dot{\mathbf{x}} = f(\mathbf{x})$
 
 $$ \gamma_n(s) = s, \qquad \gamma_i(s) = \frac{s}{1 - \gamma_{i+1}(s)} \ (1 \le i \le n-1), \qquad \gamma_0(s) = \frac{\lambda_c\, s}{\lambda\,(1 - \gamma_1(s))}, $$
 
-where $s = x_n$ is the normalized protein production rate (the output flux is $\lambda_c s$) and $\bar s$, depending only on $n$, is the root of $1 + \sum_{j=0}^{\lfloor (n-1)/2 \rfloor} (-\bar s)^{j+1} \binom{n-j}{j+1} = 0$ bounding the attainable production rate by $\lambda_c \bar s$.
+where $s = x_n$ is the normalized protein production rate (the output flux is $\lambda_c s$) and $\bar s$, depending only on $n$, is the smallest positive root of $1 + \sum_{j=0}^{\lfloor (n-1)/2 \rfloor} (-\bar s)^{j+1} \binom{n-j}{j+1} = 0$, bounding the attainable production rate by $\lambda_c \bar s$. The polynomial can have several positive roots: for $n = 3$ it is $1 - 3\bar s + \bar s^2$, with roots $(3 \mp \sqrt5)/2$, and $\gamma_1(s) = s(1-s)/(1-2s)$ stays in $(0,1)$ exactly for $s < (3 - \sqrt5)/2$, so with the larger root items 1-4 below fail. The source's (15) calls $\bar s$ "a solution of the polynomial equation", and its appendix shows "that $\bar s$ is the smallest positive solution".
 
 **Theorem.**
 

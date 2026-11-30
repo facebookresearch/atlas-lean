@@ -14,7 +14,15 @@ elementwise, then $p^1 x^1 \ge J(x^1)$ for every $x^1 \ge 0$.
 
 **Proposition (infinite horizon).** If future networks are dominated by the last one, $A^K \ge A^k$ for all $k \ge K$, and the inequalities hold for $k = 1,\dots,K-1$ together with $p^K \ge C + \alpha p^K A^K$, then $p^1 x^1$ bounds the cost summed over all $k \ge 1$.
 
-**Proposition (convexity of sparse resource allocation).** Let resources reduce spreading rates within $[\underline{\beta}^k_{ij}, \overline{\beta}^k_{ij}]$ and raise recovery rates within $[\underline{\delta}^k_i, \overline{\delta}^k_i] \subset [0,\overline{\Delta})$ through exponential cost models $u_{ij} = f_{ij}(\beta_{ij})$, $v_i = g_i(\overline{\Delta} - \delta_i)$, under per-step budgets $\Gamma^k$ and a total budget $\Gamma_{\mathrm{tot}}$. If $h\overline{\Delta} < 1$, then minimizing the worst-node risk bound $\max_i \hat{x}^1_i p^1_i$ (or minimizing total resources subject to a risk bound) is equivalent, under $y^k_i = \log p^k_i$, to an exponential cone program in $(y,u,v)$; its $\ell_1$-type budget constraints promote sparse allocations, and reweighted $\ell_1$ iterations approximate minimum-cardinality allocations.
+**Proposition (convexity of sparse resource allocation).** Let resources reduce spreading rates and raise recovery rates within the ranges
+
+$$0 < \underline{\beta}^k_{ij} \le \beta^k_{ij} \le \overline{\beta}^k_{ij}, \qquad 0 < \underline{\delta}^k_i \le \delta^k_i \le \overline{\delta}^k_i < \overline{\Delta},$$
+
+at the logarithmic costs (the source's (9)-(10))
+
+$$u^k_{ij} = f_{ij}(\beta^k_{ij}) = w^k_{ij}\log\frac{\overline{\beta}^k_{ij}}{\beta^k_{ij}}, \qquad v^k_i = g_i(\overline{\Delta} - \delta^k_i) = w^k_{ii}\log\frac{\overline{\Delta} - \underline{\delta}^k_i}{\overline{\Delta} - \delta^k_i},$$
+
+with weights $w^k_{ij}, w^k_{ii} > 0$, under per-step budgets $\sum_{ij} u^k_{ij} + \sum_i v^k_i \le \Gamma^k$ and a total budget $\sum_{k=1}^K\big(\sum_{ij} u^k_{ij} + \sum_i v^k_i\big) \le \Gamma_{\mathrm{tot}}$. If $h\overline{\Delta} < 1$, then minimizing the worst-node risk bound $\max_i \hat{x}^1_i p^1_i$ subject to the certificate inequalities (or minimizing total resources subject to a risk bound) is equivalent, under $y^k_i = \log p^k_i$, to an exponential cone program in $(y,u,v)$: with these costs $\beta^k_{ij} = \overline{\beta}^k_{ij}e^{-u^k_{ij}/w^k_{ij}}$ and $\overline{\Delta} - \delta^k_i = (\overline{\Delta} - \underline{\delta}^k_i)e^{-v^k_i/w^k_{ii}}$ enter the certificate constraints as exponentials of affine functions of $(y,u,v)$, so each constraint becomes a log-sum-exp inequality. Since $u, v \ge 0$, the budget constraints are $\ell_1$ constraints and promote sparse allocations. Reweighted $\ell_1$ iterations, which approximate minimum-cardinality allocations, are a heuristic: the source notes that this iterative approach "has no guarantee of convergence or global optimality".
 
 ## Depends on
 
@@ -22,7 +30,7 @@ elementwise, then $p^1 x^1 \ge J(x^1)$ for every $x^1 \ge 0$.
 
 ## Expansion
 
-Define $V(x^k, k) = p^k x^k$. Since $x^k \ge 0$ and $p^k \ge C + \alpha p^{k+1}A^k$, one gets $V(x^k,k) \ge Cx^k + \alpha V(x^{k+1},k+1)$; telescoping from $k = 1$ to $K$ with $p^{K+1} = 0$ gives $p^1 x^1 \ge \sum_k \alpha^{k-1} C x^k \ge J(x^1)$ for $\alpha \le 1$. For the infinite horizon, $A^K \ge A^k$ and $p^K \ge 0$ give $p^K \ge C + \alpha p^K A^k$ for all later $k$, so the same telescoping continues indefinitely. After the log transformation each constraint $p^k_j \ge c_j + \alpha\sum_i p^{k+1}_i a^k_{ij}$ becomes a log-sum-exp inequality, which is convex, and the resource models enter linearly in the exponents.
+Define $V(x^k, k) = p^k x^k$. Since $x^k \ge 0$ and $p^k \ge C + \alpha p^{k+1}A^k$, one gets $V(x^k,k) \ge Cx^k + \alpha V(x^{k+1},k+1)$; telescoping from $k = 1$ to $K$ with $p^{K+1} = 0$ gives $p^1 x^1 \ge \sum_k \alpha^{k-1} C x^k \ge J(x^1)$ for $\alpha \le 1$. For the infinite horizon, $A^K \ge A^k$ and $p^K \ge 0$ give $p^K \ge C + \alpha p^K A^k$ for all later $k$, so the same telescoping continues indefinitely. After the log transformation each constraint $p^k_j \ge c_j + \alpha\sum_i p^{k+1}_i a^k_{ij}$ becomes a log-sum-exp inequality, which is convex, and the logarithmic resource models enter linearly in the exponents, which is why the equivalence needs these cost models.
 
 ## Sources
 

@@ -25,7 +25,7 @@ The admissible set is $\mathcal{U}_{ad} = \mathcal{U}^1_{ad} \times \mathcal{U}^
 
 $$\mathcal{U}^1_{ad} = \{\chi_1 \in L^2(0,T;H^1(\Omega)) \cap L^\infty(Q) : \|\chi_1\|_{L^2(H^1)} \le C_{ad},\ \underline{\chi}_1 \le \chi_1 \le \overline{\chi}_1\}, \qquad \mathcal{U}^2_{ad} = \{\chi_2 \in L^\infty(Q) : \underline{\chi}_2 \le \chi_2 \le \overline{\chi}_2\},$$
 
-a nonempty closed convex set. The cost is the tracking-type functional
+where $C_{ad} > 0$ is a fixed constant and the thresholds $\underline{\chi}_1, \overline{\chi}_1, \underline{\chi}_2, \overline{\chi}_2 \in L^\infty(Q)$ are given functions such that $\mathcal{U}_{ad}$ is nonempty (the source's admissible set); $\mathcal{U}_{ad}$ is then a nonempty closed convex set, bounded in $[L^2(0,T;H^1(\Omega)) \cap L^\infty(Q)] \times L^\infty(Q)$. The cost is the tracking-type functional
 
 $$\mathcal{J} = \tfrac{\alpha_1}{2}\|\varphi - \varphi_Q\|^2_{L^2(Q)} + \tfrac{\alpha_2}{2}\|\varphi(T) - \varphi_\Omega\|^2_{L^2(\Omega)} + \alpha_3 \int_\Omega \varphi(T) + \tfrac{\alpha_4}{2}\|\sigma - \sigma_Q\|^2_{L^2(Q)} + \tfrac{\alpha_5}{2}\|\sigma(T) - \sigma_\Omega\|^2_{L^2(\Omega)} + \tfrac{\alpha_6}{2}\|\sqrt{\gamma(\varphi)}\,\varepsilon(\mathbf{u})\|^2_{L^2(Q)} + \tfrac{\alpha_7}{2}\|z - z_Q\|^2_{L^2(Q)} + \alpha_8 \int_\Omega z(T) + \tfrac{\alpha_9}{2}\|\boldsymbol{\chi}\|^2_{L^2(Q)},$$
 
