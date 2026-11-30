@@ -31,7 +31,6 @@ open MotivicCycleProducts MotivicTensorOperations MotivicCohomologyProducts Moti
 open GeneralMotivicBundleThom MotivicFinitePermutationModels
 open MotivicGeometricClassifyingSpaces MotivicPrimeClassGeometry MotivicPrimeClasses
 open MotivicBocksteinModels MotivicTorusClassModels
-open WantedExt.AlgebraicGeometry.MotivicCanonicalPowerWanted (beta_prime_c)
 open WantedExt.AlgebraicGeometry.MotivicPowerCycleSourcesWanted (bockstein_eq_reduced_integral)
 
 local instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
