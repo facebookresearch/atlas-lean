@@ -14,9 +14,9 @@ public import Mathlib.Analysis.Normed.Affine.AddTorsor
 /-!
 # Ball packings and covered fractions
 
-Common disjointness, open-ball union, and normalization for the closed-ball model in
-`MathlibExt.Geometry.SpherePackingDensityFour`, the open unit-ball model in
-`WantedExt.Geometry.KeplerConjectureWanted`, and positively separated Euclidean centers.
+Common disjointness and normalization for the closed-ball model in
+`MathlibExt.Geometry.SpherePackingDensityFour`, the open unit-ball Kepler model,
+and positively separated Euclidean centers.
 -/
 
 @[expose] public section
@@ -25,17 +25,11 @@ open Metric Set
 
 namespace MathlibExt.Geometry
 
-/-- **Disjoint interiors of congruent packed balls.** For a set of centers in a pseudometric space
+/-- **Pairwise disjoint open balls of equal radius.** For a set of centers in a pseudometric space
 and a real radius $r$, the open balls of radius $r$ at distinct centers are pairwise disjoint.
 This predicate alone does not require $r>0$. -/
 abbrev IsBallPacking {X : Type*} [PseudoMetricSpace X] (C : Set X) (r : ℝ) : Prop :=
   C.PairwiseDisjoint (fun c ↦ ball c r)
-
-/-- **Occupied open balls.** For a set of centers in a pseudometric space and real radius $r$,
-this is the union of their open balls of radius $r$. It is empty for an empty center set or
-nonpositive radius. -/
-def ballPackingRegion {X : Type*} [PseudoMetricSpace X] (C : Set X) (r : ℝ) : Set X :=
-  ⋃ c ∈ C, ball c r
 
 /-- **Covered fraction of an observation ball.** Given a set function $m$ taking values in a
 type with division, divide $m(U\cap B(p,R))$ by $m(B(p,R))$ for the region $U$ and open ball

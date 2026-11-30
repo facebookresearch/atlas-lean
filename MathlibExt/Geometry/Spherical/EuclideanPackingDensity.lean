@@ -19,6 +19,7 @@ and `euclideanPackingDensity`.
 
 module
 
+public import Mathlib.Topology.MetricSpace.Thickening
 public import MathlibExt.Geometry.SpherePackingDensityFour
 
 /-!
@@ -68,7 +69,7 @@ variable {d : ℕ} (P : EuclideanPacking d)
 /-- **Occupied region of a Euclidean packing.** For a packing with separation $s>0$, the
 occupied region is the union of open balls of radius $s/2$ about its centers. It is empty if
 there are no centers. Source: OpenAI, `A_SpherePacking.lean`, lines 64–66. -/
-def occupiedRegion : Set (E d) := ballPackingRegion P.centers (P.separation / 2)
+def occupiedRegion : Set (E d) := Metric.thickening (P.separation / 2) P.centers
 
 /-- **Covered fraction at radius $R$.** Intersect the occupied region with the open ball
 $B(0,R)$, and divide the Lebesgue volume of the intersection by that of $B(0,R)$, in $[0,\infty]$.
@@ -85,8 +86,8 @@ def upperDensity : ℝ≥0∞ := limsup P.densityAtRadius atTop
 /-- **Membership in the occupied region.** A point is occupied exactly when its distance to
 some center is strictly less than half the packing's separation. -/
 lemma mem_occupiedRegion_iff {x : E d} :
-    x ∈ P.occupiedRegion ↔ ∃ c ∈ P.centers, dist x c < P.separation / 2 := by
-  simp [occupiedRegion, ballPackingRegion]
+    x ∈ P.occupiedRegion ↔ ∃ c ∈ P.centers, dist x c < P.separation / 2 :=
+  Metric.mem_thickening_iff
 
 /-- **Disjoint open packed balls.** Open balls of radius half the separation about distinct
 centers of a Euclidean packing are disjoint, including if the centers are exactly one
@@ -116,7 +117,7 @@ lemma centers_countable : P.centers.Countable :=
 /-- **Measurability of the occupied region.** The occupied region of a Euclidean packing is
 Lebesgue measurable, since it is a union of open balls. -/
 lemma measurableSet_occupiedRegion : MeasurableSet P.occupiedRegion :=
-  (isOpen_biUnion fun _ _ ↦ isOpen_ball).measurableSet
+  Metric.isOpen_thickening.measurableSet
 
 /-- **Recovery of the covered volume.** For a positive observation radius, multiplying the
 covered fraction by the volume of the observation ball recovers the volume of its occupied
@@ -186,7 +187,7 @@ lemma exists_packingFour (P : EuclideanPacking 4) :
       SpherePackingDensityFourWanted.packedBall, iUnion_subtype]
     rfl
   have hopen : P.occupiedRegion = ⋃ c : P.centers, ball c.val (P.separation / 2) := by
-    rw [occupiedRegion, ballPackingRegion, iUnion_subtype]
+    rw [occupiedRegion, Metric.thickening_eq_biUnion_ball, iUnion_subtype]
   rw [h₁, hopen]
   refine (EventuallyEqSet.countable_iUnion fun c ↦ ?_).inter .rfl
   rw [ae_eq_set, closedBall_sdiff_ball, sdiff_eq_empty.mpr ball_subset_closedBall, measure_empty]
