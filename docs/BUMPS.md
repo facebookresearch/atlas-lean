@@ -110,7 +110,8 @@ merge of main a few minutes. A maintainer decides when to queue the bump.
    ever moves back to a legacy shard. It then rewrites, creates or deletes each
    ledger file that this changes, conflicted or not, as long as the file is as
    `git merge` left it or as the tool last wrote it, and saves any file it
-   deletes. It refuses to start while the ledger directory has untracked files.
+   deletes. It refuses to start while the ledger directory has untracked files,
+   ignored ones included, since `git merge` writes over an ignored file.
    A bump branch whose tools predate module files must first take main's
    `scripts/check_formal_math_sync.py` and `scripts/bump/` (check them out from
    main and commit them) before it merges a main that has module files: the

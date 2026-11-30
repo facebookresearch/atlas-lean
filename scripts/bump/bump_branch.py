@@ -13,13 +13,13 @@
         sit in its legacy shard on one side and in its module file on the other; a merged row
         goes to its module file if either side keeps it there, and is removed from the
         legacy shard. It refuses to start while the ledger directory has untracked files,
-        and saves every ledger file it deletes. A merge across the sharding cutover needs a
-        manual provenance resolution. With --adjacent, a conflict where one side rewrote one
-        whole doc comment and the other changed the one line next to it (a non-blank line
-        with no `/-` or `-/`) is merged too. Other conflicts are left for you: resolve them,
-        `git add` them, then run `resolve-manifest`. Before committing, the merge is checked
-        with scripts/check_formal_math_sync.py against main, on the exact tree that would be
-        committed. Build before pushing either way.
+        ignored ones included, and saves every ledger file it deletes. A merge across the
+        sharding cutover needs a manual provenance resolution. With --adjacent, a conflict
+        where one side rewrote one whole doc comment and the other changed the one line next
+        to it (a non-blank line with no `/-` or `-/`) is merged too. Other conflicts are left
+        for you: resolve them, `git add` them, then run `resolve-manifest`. Before committing,
+        the merge is checked with scripts/check_formal_math_sync.py against main, on the exact
+        tree that would be committed. Build before pushing either way.
 
     scripts/bump/bump_branch.py resolve-manifest [--no-commit] [--adjacent] [--regenerate]
         Finish a merge that `merge-main` left open. It replaces only provenance files
@@ -1162,8 +1162,10 @@ def merge_main(main_ref: str, commit: bool, adjacent: bool = False) -> int:
         return 0
     sharded = merge_uses_shards("HEAD", main)
     directory = fms.shard_directory(Path(MANIFEST)).as_posix()
-    if sharded and git("status", "--porcelain", "--untracked-files=all", "--", directory).stdout.strip():
-        raise Stop(f"{directory} has untracked files, such as a new module file: commit or remove them first")
+    # `git merge` silently overwrites an ignored file, and the tool records files only after it.
+    if sharded and git("status", "--porcelain", "--untracked-files=all", "--ignored", "--", directory).stdout.strip():
+        raise Stop(f"{directory} has untracked files, ignored ones included, such as a new module file: "
+                   "commit, move or remove them first")
     proc = git("merge", "--no-ff", "--no-commit", main, check=False)
     if proc.returncode != 0 and not unmerged_paths():
         raise Stop(f"git merge failed:\n{proc.stdout.strip()}\n{proc.stderr.strip()}")
