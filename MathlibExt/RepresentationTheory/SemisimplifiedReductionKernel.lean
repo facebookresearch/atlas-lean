@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.RepresentationTheory.SemisimplifiedReduction
+public import MathlibExt.LinearAlgebra.Matrix.GeneralLinearGroup.StdRep
 public import Mathlib.Topology.Algebra.OpenSubgroup
 public import Mathlib.Topology.Algebra.Ring.Basic
 public import Mathlib.Topology.Instances.Matrix
@@ -77,14 +78,9 @@ namespace Matrix.GeneralLinearGroup
 
 open IsLocalRing
 
-/-- The linear representation on `n → k` of a homomorphism `G →* GL n k`. -/
-noncomputable def toRep {k : Type*} [Field k] {G : Type*} [Group G] {n : Type*} [Fintype n]
-    [DecidableEq n] (φ : G →* GL n k) : Representation k G (n → k) :=
-  (Matrix.toLinAlgEquiv' : Matrix n n k ≃ₐ[k] _).toMonoidHom.comp ((Units.coeHom _).comp φ)
-
-theorem charpoly_toRep {k : Type*} [Field k] {G : Type*} [Group G] {n : Type*} [Fintype n]
+theorem charpoly_stdRep_comp {k : Type*} [Field k] {G : Type*} [Group G] {n : Type*} [Fintype n]
     [DecidableEq n] (φ : G →* GL n k) (g : G) :
-    (toRep φ g).charpoly = (φ g : Matrix n n k).charpoly := by
+    ((stdRep n k).comp φ g).charpoly = (φ g : Matrix n n k).charpoly := by
   change (Matrix.toLin' (φ g : Matrix n n k)).charpoly = _
   rw [← LinearMap.charpoly_toMatrix _ (Pi.basisFun _ n), LinearMap.toMatrix_eq_toMatrix',
     LinearMap.toMatrix'_toLin']
@@ -95,8 +91,10 @@ theorem charpoly_toRep {k : Type*} [Field k] {G : Type*} [Group G] {n : Type*} [
 -- semisimplification of the reduction of `ρ` on `G` modulo the kernel of that reduction.
 theorem exists_semisimple_reduction_ker_le {O : Type u} [CommRing O] [IsLocalRing O]
     {G : Type*} [Group G] {n : Type v} [Fintype n] [DecidableEq n] (ρ : G →* GL n O) :
-    ∃ φ : G →* GL n (ResidueField O), (toRep φ).IsSemisimpleRepresentation ∧
-      (∀ g, (toRep φ g).charpoly = ((ρ g : Matrix n n O).charpoly).map (residue O)) ∧
+    ∃ φ : G →* GL n (ResidueField O),
+      Representation.IsSemisimpleRepresentation ((stdRep n (ResidueField O)).comp φ) ∧
+      (∀ g, ((stdRep n (ResidueField O)).comp φ g).charpoly =
+        ((ρ g : Matrix n n O).charpoly).map (residue O)) ∧
       ∀ σ, (ρ σ : Matrix n n O).map (residue O) = 1 → φ σ = 1 := by
   classical
   let K := (residueRep ρ).ker
@@ -112,7 +110,8 @@ theorem exists_semisimple_reduction_ker_le {O : Type u} [CommRing O] [IsLocalRin
     (Units.map (LinearMap.toMatrixAlgEquiv b).toRingEquiv.toMonoidHom).comp ψG.toHomUnits
   have hφ : ∀ g, (φ g : Matrix n n (ResidueField O)) = LinearMap.toMatrix b b (ψG g) := fun _ =>
     rfl
-  have hint : ∀ g w, toRep φ g (b.equivFun w) = b.equivFun (ψG g w) := by
+  have hint : ∀ g w, (stdRep n (ResidueField O)).comp φ g (b.equivFun w) =
+      b.equivFun (ψG g w) := by
     intro g w
     change (φ g : Matrix n n (ResidueField O)) *ᵥ b.repr w = b.repr (ψG g w)
     rw [hφ, LinearMap.toMatrix_mulVec_repr]
@@ -122,7 +121,7 @@ theorem exists_semisimple_reduction_ker_le {O : Type u} [CommRing O] [IsLocalRin
       (Representation.subrepCompOrderIso ψ
         (QuotientGroup.mk'_surjective K)).complementedLattice_iff]
     exact hψ
-  · rw [charpoly_toRep, hφ, LinearMap.charpoly_toMatrix]
+  · rw [charpoly_stdRep_comp, hφ, LinearMap.charpoly_toMatrix]
     change (ψ (QuotientGroup.mk g)).charpoly = _
     rw [hc, ← charpoly_residueRep]
     rfl
