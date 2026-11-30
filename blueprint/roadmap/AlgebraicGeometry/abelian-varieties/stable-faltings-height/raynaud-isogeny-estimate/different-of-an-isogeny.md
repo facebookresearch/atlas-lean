@@ -1,6 +1,6 @@
 # Different of an isogeny
 
-Let $K$, $\mathcal{O}$ and an isogeny $u_K \colon A \to B$ of [abelian varieties](../../../not-yet-classified/abelian-schemes/abelian-scheme.md) of
+Let $K$, $\mathcal{O}$ and an isogeny $u_K \colon A \to B$ of [abelian varieties](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of
 dimension $g$ over $K$, with its extension $u \colon \mathcal{A} \to \mathcal{B}$ to the Néron models and $u^0 \colon
 \mathcal{A}^0 \to \mathcal{B}^0$, be as in [Extension of an isogeny to Néron
 models](extension-of-an-isogeny-to-neron-models.md). Let $\omega_{\mathcal{A}/\mathcal{O}}$ be the
@@ -54,7 +54,7 @@ This node is still to be broken down. A good expansion states and links:
 - [Extension of an isogeny to Néron models](extension-of-an-isogeny-to-neron-models.md), for $u$,
   $u^0$, $\mathcal{M}$ and the finite part $\widehat{\mathcal{M}}$
 - [Néron model of an abelian variety](../../neron-model.md)
-- [Abelian scheme](../../../not-yet-classified/abelian-schemes/abelian-scheme.md), for abelian varieties
+- [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties
 
 ## Sources
 

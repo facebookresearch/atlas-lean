@@ -1,7 +1,7 @@
 # Raynaud's estimate for the Faltings height under isogeny
 
 Let $k$ be a number field and $A$, $A'$, $A_1$, $A_2$
-[abelian varieties](../../../not-yet-classified/abelian-schemes/abelian-scheme.md) over $k$, and let
+[abelian varieties](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over $k$, and let
 $h_F$ be the [stable Faltings height](../faltings-height.md).
 
 1. If $\varphi \colon A \to A'$ is an [isogeny](../../isogenies-of-abelian-schemes.md), then
@@ -37,7 +37,7 @@ Item 2 is the [height of a product](faltings-height-of-a-product.md).
 - [Stable Faltings height](../faltings-height.md)
 - [Isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md), for isogenies and their degree
 - [Dual abelian variety](../../dual-abelian-variety.md)
-- [Abelian scheme](../../../not-yet-classified/abelian-schemes/abelian-scheme.md), for abelian
+- [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties
 
 ## Proof depends on
