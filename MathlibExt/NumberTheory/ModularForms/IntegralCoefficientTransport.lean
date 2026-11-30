@@ -52,8 +52,11 @@ theorem conjAct_smul_Gamma1 {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) :
     ConjAct.ofConjAct_toConjAct, inv_inv, ModularForm.conj_mem_map_Gamma1_iff hγ]
 
 -- For `γ ∈ Γ₀(N)`, the form `f ∣[k] γ` on `Γ₁(N)` (the operator `R_d` of Deligne–Serre, `d` the
--- lower right entry of `γ`), for all modular forms; main's `CuspForm.diamondLinH` is the operator
--- indexed by `d` on cusp forms for `Γ_H`.
+-- lower right entry of `γ`), for all modular forms on `Γ₁(N)`. Main's `CuspForm.diamondLinH k d`
+-- uses the same normalisation (the slash action of the image in `GL₂(ℝ)` of an element of
+-- `SL₂(ℤ)`), but acts on cusp forms only, for the group `GammaH M H` (built from `Γ₀(M)` and a
+-- subgroup `H` of `(ZMod M)ˣ`, not syntactically `Gamma1 M`), and is indexed by `d : (ZMod M)ˣ`
+-- through a chosen lift `gammaLift M d`; here the operator is indexed by `γ` itself.
 noncomputable def diamondGamma0 {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N)
     (f : ModularForm (Gamma1 N) k) : ModularForm (Gamma1 N) k :=
   ModularForm.mcast rfl (ModularForm.translate f (Matrix.SpecialLinearGroup.mapGL ℝ γ))
