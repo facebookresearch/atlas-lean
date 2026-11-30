@@ -30,7 +30,7 @@ low extremal point in the paper's sense, and none of the subtractions above is t
 
 Source: Yunier Bello-Cruz and Roy Quintero-Contreras,
 "Analytical Study and Efficient Evaluation of the
-Josephus Function", Lemma 8. -/
+Josephus Function", Journal of Integer Sequences 27 (2024), Article 24.3.8, Lemma 8(a). -/
 public theorem shift_le_iff_le_div (k n : ℕ) (hk : 2 ≤ k)
     (hj : MetaMathlibExt.josephus k (n + 1) ≤ k - 1) :
     (∀ m : ℕ, MetaMathlibExt.josephus k (n + 1) + k * m ≤ n + 1 + m ↔
