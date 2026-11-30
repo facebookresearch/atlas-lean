@@ -37,6 +37,6 @@ Gérard-Varet and Höfer, and Duerinckx and Gloria, prove the first-order law un
 
 ## Sources
 
-- B. M. Haines and A. L. Mazzucato, A proof of Einstein's effective viscosity for a dilute suspension of spheres, *SIAM Journal on Mathematical Analysis* 44 (2012) 2120–2145, [doi:10.1137/100810319](https://doi.org/10.1137/100810319). The statement above follows the open version [arXiv:1104.1102v1](https://arxiv.org/abs/1104.1102v1): the setting and the definition of the effective viscosity in Section 1.1, and the main theorem of Section 3.
-- D. Gérard-Varet and R. M. Höfer, Mild assumptions for the derivation of Einstein's effective viscosity formula, [arXiv:2002.04846v3](https://arxiv.org/abs/2002.04846v3).
-- M. Duerinckx and A. Gloria, On Einstein's effective viscosity formula, [arXiv:2008.03837v3](https://arxiv.org/abs/2008.03837v3).
+- B. M. Haines and A. L. Mazzucato, A proof of Einstein's effective viscosity for a dilute suspension of spheres, *SIAM Journal on Mathematical Analysis* 44 (2012) 2120–2145, [doi:10.1137/100810319](https://doi.org/10.1137/100810319). The statement above follows the open version [arXiv:1104.1102v1](https://arxiv.org/abs/1104.1102v1): the setting and the definition of the effective viscosity in Section 1.1, eqs. (1.4)–(1.6), and Theorem 3.1.
+- D. Gérard-Varet and R. M. Höfer, Mild assumptions for the derivation of Einstein's effective viscosity formula, *Communications in Partial Differential Equations* 46 (2021) 611–629, [doi:10.1080/03605302.2020.1850780](https://doi.org/10.1080/03605302.2020.1850780); open version [arXiv:2002.04846v3](https://arxiv.org/abs/2002.04846v3).
+- M. Duerinckx and A. Gloria, *On Einstein's Effective Viscosity Formula*, Memoirs of the European Mathematical Society, EMS Press (2023), [doi:10.4171/MEMS/7](https://doi.org/10.4171/MEMS/7); open version [arXiv:2008.03837v3](https://arxiv.org/abs/2008.03837v3).

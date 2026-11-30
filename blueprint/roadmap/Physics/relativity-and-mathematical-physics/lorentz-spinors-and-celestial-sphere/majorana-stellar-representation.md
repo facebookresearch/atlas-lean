@@ -8,7 +8,7 @@ $$
 \Phi : \mathbb{P}(V_n) \to \mathrm{Sym}^n(\mathbb{CP}^1), \qquad [P] \mapsto \text{the zeros } [u : v] \text{ of } P, \text{ with multiplicity}.
 $$
 
-1. $\Phi$ is a bijection, and indeed a homeomorphism $\mathbb{CP}^n \cong \mathrm{Sym}^n(\mathbb{CP}^1)$.
+1. $\Phi$ is a bijection.
 2. $\Phi(g \cdot [P]) = g \cdot \Phi([P])$ for $g \in SU(2)$, where $SU(2)$ acts on $\mathbb{CP}^1$ by Möbius transformations, that is, by rotations of the sphere through $SU(2) \to SO(3)$.
 
 ## Depends on
@@ -27,3 +27,4 @@ A nonzero binary form factors, by the fundamental theorem of algebra applied to 
 
 - E. Majorana, "Atomi orientati in campo magnetico variabile", Il Nuovo Cimento 9 (1932), 43–50. https://doi.org/10.1007/BF02960953
 - H. Bacry, "Orbits of the rotation group on spin states", Journal of Mathematical Physics 15 (1974), 1686–1688. https://doi.org/10.1063/1.1666525
+- M. R. Dennis, "Canonical representation of spherical functions: Sylvester's theorem, Maxwell's multipoles and Majorana's sphere", Journal of Physics A 37 (2004), 9487–9500; arXiv:math-ph/0408046v1, eq. (2.9) and Section 3, eq. (3.1) (the $2j$ roots of the Majorana polynomial as points of the sphere, which rotate rigidly when the state is rotated). https://doi.org/10.1088/0305-4470/37/40/011

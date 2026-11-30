@@ -1,14 +1,14 @@
 # Penrose singularity theorem
 
-**Theorem (Penrose 1965).** A connected spacetime with a non-compact Cauchy hypersurface that satisfies the null energy condition and contains a closed trapped surface is future null geodesically incomplete.
+**Theorem (Penrose 1965).** A connected spacetime with a non-compact Cauchy hypersurface that satisfies the null convergence condition and contains a closed trapped surface is future null geodesically incomplete.
 
 Precise statement. Let $(M, g)$ be a smooth, connected, time-oriented Lorentzian manifold of dimension $n \ge 3$ such that:
 
 1. $M$ has a non-compact Cauchy hypersurface (so $M$ is globally hyperbolic);
-2. $R_{ab} k^a k^b \ge 0$ for every null vector $k$;
+2. $R_{ab} k^a k^b \ge 0$ for every null vector $k$ (the null convergence condition; under the Einstein equations it is equivalent to the null energy condition $T_{ab} k^a k^b \ge 0$);
 3. $M$ contains a closed trapped surface: a compact spacelike submanifold $S$ of codimension two, without boundary, on which both future-directed null expansions $\theta_{+}$ and $\theta_{-}$ are negative everywhere.
 
-Then some future-directed null geodesic of $M$ is incomplete: it cannot be extended to all values of an affine parameter. More precisely, if $\theta_{\pm} \le -c < 0$ on $S$, some future-directed null geodesic orthogonal to $S$ cannot be extended beyond affine parameter $(n-2)/c$, measured from $S$, for the normalization of the null normals used to define $\theta_{\pm}$.
+Then some future-directed null geodesic of $M$ is incomplete: it cannot be extended to all values of an affine parameter. More precisely, fix affine parameters on the future-directed null geodesics orthogonal to $S$, vanishing on $S$ and normalized smoothly along $S$, and define $\theta_{\pm}$ with these null normals. Since $S$ is compact, $\theta_{\pm} < -w$ on $S$ for some constant $w > 0$, and some future-directed null geodesic orthogonal to $S$ cannot be extended beyond affine parameter $(n-2)/w$.
 
 ## Depends on
 
@@ -25,6 +25,6 @@ This node is to be broken down. The argument: if every future null geodesic were
 ## Sources
 
 - R. Penrose, "Gravitational collapse and space-time singularities", Physical Review Letters 14 (1965), 57–59. https://doi.org/10.1103/PhysRevLett.14.57
-- J. M. M. Senovilla and D. Garfinkle, "The 1965 Penrose singularity theorem", Classical and Quantum Gravity 32 (2015), 124008; arXiv:1410.5226v2. https://doi.org/10.1088/0264-9381/32/12/124008
+- J. M. M. Senovilla and D. Garfinkle, "The 1965 Penrose singularity theorem", Classical and Quantum Gravity 32 (2015), 124008; arXiv:1410.5226v2, Section 4, Theorem 2 (stated with the null convergence condition, eq. (6) for null vectors, of Section 3). https://doi.org/10.1088/0264-9381/32/12/124008
 - S. W. Hawking and R. Penrose, "The singularities of gravitational collapse and cosmology", Proceedings of the Royal Society of London A 314 (1970), 529–548. https://doi.org/10.1098/rspa.1970.0021
-- E. Witten, "Light rays, singularities, and all that", Reviews of Modern Physics 92 (2020), 045004; arXiv:1901.03928v6, Sections 5.4–5.6 (the theorem and its quantitative form in $D$ dimensions). https://doi.org/10.1103/RevModPhys.92.045004
+- E. Witten, "Light rays, singularities, and all that", Reviews of Modern Physics 92 (2020), 045004; arXiv:1901.03928v6, Sections 5.4–5.6 (focusing, trapped surfaces, and in Section 5.6 the theorem with its quantitative form: if the null expansions satisfy $\dot A/A < -w$, some orthogonal null geodesic cannot be extended beyond affine parameter $(D-2)/w$). https://doi.org/10.1103/RevModPhys.92.045004
