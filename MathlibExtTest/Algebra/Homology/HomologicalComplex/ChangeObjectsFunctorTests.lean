@@ -54,8 +54,8 @@ private def f : K ⟶ K where
     apply LinearMap.ext
     intro x
     rcases x with ⟨a, b⟩
-    change (0, a) = (0, 0 + a)
-    simp only [zero_add]
+    change (0, a + 0) = (0 + 0, a + 0)
+    simp only [zero_add, add_zero]
 
 private def u2 : ℚˣ := Units.mk0 2 (by norm_num)
 private def u3 : ℚˣ := Units.mk0 3 (by norm_num)
@@ -79,12 +79,16 @@ private theorem diagonal_inverse (a b : ℚ) :
   change ((↑u2⁻¹ : ℚ) * a, (↑u3⁻¹ : ℚ) * b) = _
   simp only [u2, u3, Units.val_inv_eq_inv_val, Units.val_mk0, div_eq_mul_inv, mul_comm]
 
-example : eV.hom.hom (1, 1) = (2, 3) := rfl
+example : eV.hom.hom (1, 1) = (2, 3) := by
+  change diagonal (1, 1) = (2, 3)
+  rw [diagonal_apply]
+  norm_num
 
 example : eV.hom ≠ 𝟙 V := by
   intro h
   have hp := ConcreteCategory.congr_hom h (1, 1)
-  change (2, 3) = (1, 1) at hp
+  change diagonal (1, 1) = (1, 1) at hp
+  rw [diagonal_apply] at hp
   norm_num at hp
 
 example : (((changed.obj WalkingParallelPair.zero).d () ()).hom (2, 0)) = (0, 3) := by
@@ -96,12 +100,12 @@ example : (((changed.obj WalkingParallelPair.zero).d () ()).hom (2, 0)) = (0, 3)
 example : (((changed.map WalkingParallelPairHom.left).f ()).hom (2, 0)) = (2, 3) := by
   change diagonal ((𝟙 V + d).hom (diagonal.symm (2, 0))) = _
   rw [diagonal_inverse]
-  change ((2 : ℚ) * (2 / 2), (3 : ℚ) * (0 / 3 + 2 / 2)) = (2, 3)
+  change ((2 : ℚ) * (2 / 2 + 0), (3 : ℚ) * (0 / 3 + 2 / 2)) = (2, 3)
   norm_num
 
 example : diagonal.symm (d.hom (diagonal (2, 0))) = (0, (4 : ℚ) / 3) := by
   rw [diagonal_apply]
-  change diagonal.symm (0, (4 : ℚ)) = _
+  change diagonal.symm (0, (2 : ℚ) * 2) = _
   rw [diagonal_inverse]
   norm_num
 
@@ -111,7 +115,10 @@ example : (((changed.obj WalkingParallelPair.zero).d () ()).hom (2, 0)).2 ≠ (4
   change (3 : ℚ) * (2 / 2) ≠ (4 : ℚ) / 3
   norm_num
 
-example : ((comparison.hom.app WalkingParallelPair.zero).f ()).hom (1, 1) = (2, 3) := rfl
+example : ((comparison.hom.app WalkingParallelPair.zero).f ()).hom (1, 1) = (2, 3) := by
+  change diagonal (1, 1) = (2, 3)
+  rw [diagonal_apply]
+  norm_num
 
 example : ((comparison.inv.app WalkingParallelPair.one).f ()).hom (2, 3) = (1, 1) := by
   change diagonal.symm (2, 3) = _
