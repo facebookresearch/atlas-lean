@@ -9,28 +9,35 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Languages.LambdaCalculus.PCF.ContextualEquivalence
-public import MathlibExt.Order.OmegaCompletePartialOrder.FixedPointInduction
 
 /-!
 # Milner's context lemma for PCF
 
 Contextual approximation of PCF terms (`Tm.CtxApprox`: every closed program context of ground
 type that computes a numeral with the first term computes the same numeral with the second) is
-decided by much simpler experiments: substitute closed terms for the free variables, then apply
-the result to closed arguments until it has the ground type. This is Milner's context lemma
-(R. Milner, *Fully abstract models of typed λ-calculi*, TCS 4, 1977, the "First Context
-Lemma"), in the form and with the proof of A. M. Pitts, *Denotational Semantics*, lecture notes,
-University of Cambridge, §7.3 "Extensionality": the contextual preorder (Slide 67) is formal
-approximation by the denotation (Slide 68), and it is extensional (Slide 69). Observation is
-the existing `Tm.CtxApprox` at the single ground type `nat`, and formal approximation is the
-existing `Tm.Approx`.
+characterized by much simpler experiments: substitute closed terms for the free variables, then
+apply the result to closed arguments until it has the ground type. The characterization still
+quantifies over all closing substitutions and all closed arguments; it is not a decision
+procedure. This is Milner's context lemma (R. Milner, *Fully abstract models of typed
+λ-calculi*, TCS 4, 1977, the "First Context Lemma").
+
+The proof adapts A. M. Pitts, *Denotational Semantics*, lecture notes, University of
+Cambridge, §7.3 "Extensionality": the contextual preorder (Slide 67) is formal approximation by
+the denotation (Slide 68), and it is extensional (Slide 69). Those slides treat closed terms of
+a PCF with both `nat` and `bool`; here the result is proved for the `nat`-only PCF of this
+library and extended to open terms by closing substitutions (the CIU form). Pitts' property (21)
+is stated with contextual approximation; here it is used with applicative approximation. Only
+the first term is interpreted in the denotational characterization, so it is not full
+abstraction. Observation is the existing `Tm.CtxApprox` at the single ground type `nat`, and
+formal approximation is the existing `Tm.Approx`.
 
 * `Tm.AppApprox`: applicative approximation of closed terms; `Tm.CIUApprox`: applicative
   approximation of every closed instance of two open terms.
 * `Tm.approx_of_approx_appApprox`: formal approximation is closed under applicative
-  approximation of the term (Pitts' property (21), in applicative form).
+  approximation of the term (an applicative form of Pitts' property (21)).
 * `Tm.ctxApprox_iff_ciuApprox`: the context lemma for open terms; `Tm.ctxApprox_iff_appApprox`
-  for closed terms; `Tm.ctxEquiv_iff_ciuApprox` for contextual equivalence.
+  for closed terms; `Tm.ctxEquiv_iff_mutual_ciuApprox` for contextual equivalence, which needs
+  CIU approximation in both directions.
 * `Tm.ctxApprox_iff_approx_denote`: a closed term contextually approximates another exactly
   when its denotation formally approximates the other (Slide 68).
 * `Tm.ctxApprox_nat_iff`, `Tm.ctxApprox_arr_iff`: extensionality at the ground type and at
@@ -266,17 +273,19 @@ theorem ctxApprox_iff_appApprox {A : Ty} {M N : Tm [] A} : CtxApprox M N ↔ App
   · intro h σ
     rwa [subst_closed σ M, subst_closed σ N]
 
-/-- **The context lemma for contextual equivalence in PCF.** PCF terms $t$ and $u$ of type $A$
-in typing context $\Gamma$ are contextually equivalent if and only if, for every substitution
-$\sigma$ of closed terms for the variables of $\Gamma$, each of the closed terms $t\sigma$ and
-$u\sigma$ applicatively approximates the other. -/
-theorem ctxEquiv_iff_ciuApprox {Γ : List Ty} {A : Ty} {t u : Tm Γ A} :
+/-- **Contextual equivalence in PCF is CIU approximation in both directions.** PCF terms $t$
+and $u$ of type $A$ in typing context $\Gamma$ are contextually equivalent if and only if, for
+every substitution $\sigma$ of closed terms for the variables of $\Gamma$, each of the closed
+terms $t\sigma$ and $u\sigma$ applicatively approximates the other. One direction alone does
+not suffice. -/
+theorem ctxEquiv_iff_mutual_ciuApprox {Γ : List Ty} {A : Ty} {t u : Tm Γ A} :
     CtxEquiv t u ↔ CIUApprox t u ∧ CIUApprox u t := by
   rw [ctxEquiv_iff_ctxApprox, ctxApprox_iff_ciuApprox, ctxApprox_iff_ciuApprox]
 
 /-- **Contextual approximation is formal approximation by the denotation.** For closed PCF terms
 $M$ and $N$ of type $A$, $M$ contextually approximates $N$ if and only if the denotation of $M$
-formally approximates $N$. -/
+formally approximates $N$. Only $M$ is interpreted; no comparison of the two denotations is
+claimed, so this is not full abstraction. -/
 theorem ctxApprox_iff_approx_denote {A : Ty} {M N : Tm [] A} :
     CtxApprox M N ↔ Approx A (denote M PUnit.unit) N := by
   constructor

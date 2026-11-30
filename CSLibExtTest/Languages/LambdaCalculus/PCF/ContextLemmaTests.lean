@@ -19,6 +19,10 @@ public import CSLibExt.Languages.LambdaCalculus.PCF.ContextLemma
   approximate `zero` (open: the closed instance `x := 1` tells them apart, so the quantifier
   over closed instances has force).
 * Extensionality at a function type: `λx. ifz x x x` approximates `λx. x`.
+* The denotational characterization at a function type: the denotation of `λx. ifz x x x`
+  formally approximates the term `λx. x` at `nat → nat`.
+* Contextual equivalence needs CIU approximation in both directions: `fix (λx. x)` approximates
+  `zero` on closed instances, but the two are not contextually equivalent.
 -/
 
 @[expose] public section
@@ -70,5 +74,38 @@ theorem not_var_ctxApprox_zero : ¬ CtxApprox (.var .zero : Tm [Ty.nat] .nat) .z
   have h₁ : Eval (.zero : Tm [] .nat) (numeral 1) :=
     ctxApprox_iff_ciuApprox.mp h (Sub.single (numeral 1)) 1 (Eval.numeral 1)
   exact absurd (numeral_injective (Eval.deterministic h₁ (Eval.numeral 0))) (by decide)
+
+/-- The denotation of `λx. ifz x x x` formally approximates the term `λx. x` at `nat → nat`. -/
+theorem approx_denote_lam_ifz_lam_var :
+    Approx (Ty.nat ⇒ Ty.nat)
+      (denote (.lam (.ifz (.var .zero) (.var .zero) (.var .zero)) : Tm [] (Ty.nat ⇒ Ty.nat))
+        PUnit.unit)
+      (.lam (.var .zero)) :=
+  ctxApprox_iff_approx_denote.mp lam_ifz_ctxApprox_lam_var
+
+/-- The closed term `fix (λx. x)` of type `nat`. -/
+def omegaNat : Tm [] .nat := .fix (.lam (.var .zero))
+
+/-- `fix (λx. x)` evaluates to no numeral. -/
+theorem omegaNat_not_eval (n : ℕ) : ¬ Eval omegaNat (numeral n) := by
+  intro h
+  have hd := h.denote_numeral PUnit.unit
+  rw [omegaNat, denote_fix,
+    le_bot_iff.mp (OmegaCompletePartialOrder.ContinuousHom.lfp_le _ le_rfl)] at hd
+  exact Part.some_ne_none n hd.symm
+
+/-- `fix (λx. x)` approximates `zero` on every closed instance. -/
+theorem omegaNat_ciuApprox_zero : CIUApprox omegaNat (.zero : Tm [] .nat) :=
+  fun σ n h => by
+    rw [subst_congr (σ := σ) (τ := Sub.id) (fun x => nomatch x), subst_id] at h
+    exact absurd h (omegaNat_not_eval n)
+
+/-- `fix (λx. x)` and `zero` are not contextually equivalent: one-way CIU approximation does not
+give contextual equivalence. -/
+theorem not_omegaNat_ctxEquiv_zero : ¬ CtxEquiv omegaNat (.zero : Tm [] .nat) := by
+  intro h
+  have h' := (ctxEquiv_iff_mutual_ciuApprox.mp h).2 Sub.id 0
+  rw [subst_id, subst_id] at h'
+  exact omegaNat_not_eval 0 (h' .zero)
 
 end Cslib.Languages.LambdaCalculus.PCF.ContextLemmaTests
