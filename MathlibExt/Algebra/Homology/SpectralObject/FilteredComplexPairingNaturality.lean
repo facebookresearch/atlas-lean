@@ -90,10 +90,6 @@ theorem finiteMultiply_postcompose
     (finiteMultiply_comp F G H' hH' (μ ≫ γ.app ⊤)
       (MultiplicationPreservesFiltration.postcompose F G H H' hH μ hμ γ) a b).symm
 
-local notation "qmap" γ a b hab =>
-  NatTrans.app (intervalQuotientNatTrans γ)
-    (ComposableArrows.mk₁ (homOfLE (Iff.mpr WithBotTop.coe_le_coe hab : (a : EInt) ≤ (b : EInt))))
-
 /-- Raw products commute with the canonical interval quotient map of a filtered output map. -/
 @[reassoc]
 theorem rawIntervalMultiply_postcompose
@@ -102,7 +98,10 @@ theorem rawIntervalMultiply_postcompose
     (μ : HomologicalComplex.tensorObj (F.obj ⊤) (G.obj ⊤) ⟶ H.obj ⊤)
     (hμ : MultiplicationPreservesFiltration F G H μ) (γ : H ⟶ H')
     (b d s t : ℤ) (hst : s ≤ t) (hupper : b + d ≤ t) :
-    rawIntervalMultiply F G H hH μ hμ b d s t hst hupper ≫ qmap γ s t hst =
+    rawIntervalMultiply F G H hH μ hμ b d s t hst hupper ≫
+      (NatTrans.app (intervalQuotientNatTrans γ)
+        (ComposableArrows.mk₁ (homOfLE
+          (Iff.mpr WithBotTop.coe_le_coe hst : (s : EInt) ≤ (t : EInt))))) =
       rawIntervalMultiply F G H' hH' (μ ≫ γ.app ⊤)
         (MultiplicationPreservesFiltration.postcompose F G H H' hH μ hμ γ) b d s t hst hupper := by
   let u := homOfLE (show ((b + d : ℤ) : EInt) ≤ (t : EInt) by simpa using hupper)
@@ -138,7 +137,9 @@ theorem rawIntervalComponent_postcompose
     (b d s t : ℤ) (hst : s ≤ t) (hupper : b + d ≤ t)
     (n m k : ℤ) (hnm : n + m = k) :
     rawIntervalComponent F G H hH μ hμ b d s t hst hupper n m k hnm ≫
-      (qmap γ s t hst).f k =
+      (NatTrans.app (intervalQuotientNatTrans γ)
+        (ComposableArrows.mk₁ (homOfLE
+          (Iff.mpr WithBotTop.coe_le_coe hst : (s : EInt) ≤ (t : EInt))))).f k =
     rawIntervalComponent F G H' hH' (μ ≫ γ.app ⊤)
       (MultiplicationPreservesFiltration.postcompose F G H H' hH μ hμ γ) b d s t hst hupper
         n m k hnm := by
@@ -175,7 +176,9 @@ theorem intervalComponentProduct_postcompose
     (hleft : a + d ≤ s) (hright : b + c ≤ s) (hupper : b + d ≤ t)
     (n m k : ℤ) (hnm : n + m = k) :
     intervalComponentProduct F G H hH μ hμ a b c d s t
-      hab hcd hst hleft hright hupper n m k hnm ≫ (qmap γ s t hst).f k =
+      hab hcd hst hleft hright hupper n m k hnm ≫ (NatTrans.app (intervalQuotientNatTrans γ)
+        (ComposableArrows.mk₁ (homOfLE
+          (Iff.mpr WithBotTop.coe_le_coe hst : (s : EInt) ≤ (t : EInt))))).f k =
     intervalComponentProduct F G H' hH' (μ ≫ γ.app ⊤)
       (MultiplicationPreservesFiltration.postcompose F G H H' hH μ hμ γ) a b c d s t
         hab hcd hst hleft hright hupper n m k hnm := by
@@ -198,7 +201,9 @@ theorem intervalCyclesProduct_postcompose
     (n m k : ℤ) (hnm : n + m = k) :
     intervalCyclesProduct F G H hH μ hμ a b c d s t
       hab hcd hst hleft hright hupper n m k hnm ≫
-        HomologicalComplex.cyclesMap (qmap γ s t hst) k =
+        HomologicalComplex.cyclesMap (NatTrans.app (intervalQuotientNatTrans γ)
+        (ComposableArrows.mk₁ (homOfLE
+          (Iff.mpr WithBotTop.coe_le_coe hst : (s : EInt) ≤ (t : EInt))))) k =
     intervalCyclesProduct F G H' hH' (μ ≫ γ.app ⊤)
       (MultiplicationPreservesFiltration.postcompose F G H H' hH μ hμ γ)
         a b c d s t hab hcd hst hleft hright hupper n m k hnm := by
@@ -221,7 +226,9 @@ theorem intervalHomologyProduct_postcompose
     (n m k : ℤ) (hnm : n + m = k) :
     intervalHomologyProduct F G H hH μ hμ a b c d s t
       hab hcd hst hleft hright hupper n m k hnm ≫
-        HomologicalComplex.homologyMap (qmap γ s t hst) k =
+        HomologicalComplex.homologyMap (NatTrans.app (intervalQuotientNatTrans γ)
+        (ComposableArrows.mk₁ (homOfLE
+          (Iff.mpr WithBotTop.coe_le_coe hst : (s : EInt) ≤ (t : EInt))))) k =
     intervalHomologyProduct F G H' hH' (μ ≫ γ.app ⊤)
       (MultiplicationPreservesFiltration.postcompose F G H H' hH μ hμ γ)
         a b c d s t hab hcd hst hleft hright hupper n m k hnm := by
