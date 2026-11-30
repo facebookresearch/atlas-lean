@@ -15,8 +15,9 @@ public import CSLibExt.Crypto.SymmetricKey.CarterWegman
 # Tests for Carter–Wegman one-time MACs
 
 * **The bound is attained at `ε = 1`.** On a nonempty finite key type, a constant hash is a
-  `1`-DUF and no better; with a pad,
-  the forger that submits the tag of one message as the tag of another wins with probability `1`.
+  `1`-DUF. If the message space contains two distinct messages, this bound is sharp: with a
+  pad, the forger that submits the tag of one message as the tag of another wins with
+  probability `1`.
 * **Universality is not enough.** The polynomial hash is `ℓ / |F|`-bounded universal but is not a
   DUF; with a pad, the forger that queries `(0)` and adds `1` to the tag forges on `(1)` with
   probability `1`.
