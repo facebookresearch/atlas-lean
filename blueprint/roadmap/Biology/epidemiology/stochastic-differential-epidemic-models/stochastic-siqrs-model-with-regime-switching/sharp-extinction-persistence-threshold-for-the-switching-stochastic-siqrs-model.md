@@ -20,7 +20,7 @@ Without switching and with $F(s,i) = \beta s$, $\lambda = \beta A/\mu - c_2 - \s
 **Theorem.**
 1. *Well-posedness.* From every initial value in $\mathbb R^4_+\times\mathcal M$ there is a unique global solution that stays in $\mathbb R^4_+$; the disease-free boundary $\{I = 0\}$ is invariant.
 2. *Extinction.* If $\lambda < 0$, then from every interior initial condition, almost surely $\lim_{t\to\infty}\frac{\ln I(t)}{t} = \lambda$, $\limsup\frac{\ln Q(t)}{t} < 0$, $\limsup\frac{\ln R(t)}{t} < 0$, and the occupation measures of $(S,I,Q,R,r)$ converge weakly to $\nu_0$ (concentrated on $I = Q = R = 0$).
-3. *Persistence.* If $\lambda > 0$, then $(S,I,Q,R,r)$ has a unique invariant probability measure $\mu^*$ on $(0,\infty)^4\times\mathcal M$, and transition probabilities converge to it exponentially fast in total variation: $\lim_{t\to\infty}e^{\rho t}\|P(t,j,\cdot) - \mu^*\| = 0$ for some $\rho > 0$.
+3. *Persistence.* If $\lambda > 0$, then $(S,I,Q,R,r)$ has a unique invariant probability measure $\mu^*$ on $(0,\infty)^4\times\mathcal M$, and transition probabilities converge to it exponentially fast in total variation: there is $\rho > 0$ such that for every interior initial condition $j \in (0,\infty)^4\times\mathcal M$, $\lim_{t\to\infty}e^{\rho t}\|P(t,j,\cdot) - \mu^*\| = 0$. (From an initial condition with $I(0) = 0$ the law stays on the invariant boundary $\{I = 0\}$, which $\mu^*$ does not charge, so the restriction to interior $j$ is needed.)
 
 Apart from the critical case $\lambda = 0$, this classifies the dynamics completely.
 

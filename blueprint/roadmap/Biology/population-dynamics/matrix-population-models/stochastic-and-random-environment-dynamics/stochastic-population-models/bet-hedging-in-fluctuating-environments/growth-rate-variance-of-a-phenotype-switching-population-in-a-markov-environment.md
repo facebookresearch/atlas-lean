@@ -1,6 +1,6 @@
 # Growth-rate variance of a phenotype-switching population in a Markov environment
 
-**Model.** A population consists of phenotypes $x \in \mathcal{X}$ with sizes $N_x$. The environment $s(t)$ is a continuous-time Markov chain on a finite set $\mathcal{S}$ with jump rates $\kappa_{s|s'}$. Phenotype $x$ grows at rate $k(x|s)$ in environment $s$ and individuals switch phenotype blindly (independently of $s$) with rates $\pi(x|y)$:
+**Model.** A population consists of phenotypes $x \in \mathcal{X}$ with sizes $N_x$. The environment $s(t)$ is an irreducible continuous-time Markov chain on a finite set $\mathcal{S}$ with jump rates $\kappa_{s|s'}$ from $s'$ to $s$; $\kappa_{s'} = \sum_{s \ne s'}\kappa_{s|s'}$ is the rate of leaving environment $s'$. Phenotype $x$ grows at rate $k(x|s)$ in environment $s$ and individuals switch phenotype blindly (independently of $s$), from $y$ to $x$ with rate $\pi(x|y)$, the switching chain being irreducible; $\pi_x = \sum_{y \ne x}\pi(y|x)$ is the rate of leaving phenotype $x$:
 
 $$\dot N_x = k(x|s(t))N_x - \pi_x N_x + \sum_{y \ne x}\pi(x|y)N_y.$$
 
@@ -16,11 +16,11 @@ $$\tfrac12\big((-\mathcal{L})^{-1}f, f\big)_{\mathbb{P}} = \sup_a\Big\{(f, a)_{\
 
 where $\mathcal{L}^\dagger$ is the $\mathbb{P}$-adjoint and $\mathcal{L}_{\mathrm{sym}}$ the symmetric (environment-jump) part, whose Dirichlet form is $\frac12\int d\phi\sum_{s\ne s'}\kappa_{s|s'}\mathbb{P}_{s'}(\phi)(f_s(\phi) - f_{s'}(\phi))^2$.
 
-**Theorem (two phenotypes, two environments).** Let $\phi = \phi_1$, $\Delta_s = k(1|s) - k(2|s)$ with $\Delta_1 > 0 > \Delta_2$ (phenotype $s$ is fitter in environment $s$), and $v_s(\phi) = \Delta_s\phi(1-\phi) - \pi_1\phi + \pi_2(1-\phi)$. The stationary densities $\mathbb{P}_1, \mathbb{P}_2$ are supported on $(\phi_2^+, \phi_1^+)$, the interval between the stable fixed points of the two flows, and satisfy $v_1\mathbb{P}_1 + v_2\mathbb{P}_2 = 0$. With
+**Theorem (two phenotypes, two environments).** Let $\phi = \phi_1$, $\Delta_s = k(1|s) - k(2|s)$ with $\Delta_1 > 0 > \Delta_2$ (phenotype $s$ is fitter in environment $s$), and $v_s(\phi) = \Delta_s\phi(1-\phi) - \pi_1\phi + \pi_2(1-\phi)$, where $\pi_1 = \pi(2|1)$ and $\pi_2 = \pi(1|2)$. The stationary densities $\mathbb{P}_1, \mathbb{P}_2$ are supported on $(\phi_2^+, \phi_1^+)$, the interval between the stable fixed points of the two flows, and satisfy $v_1\mathbb{P}_1 + v_2\mathbb{P}_2 = 0$. With
 
 $$I(\phi) = \int_{\phi_2^+}^{\phi}\big(\mathbb{P}_1\,\delta f_1 + \mathbb{P}_2\,\delta f_2\big)(\phi')\,d\phi', \qquad q(\phi) = \frac{(v_1\mathbb{P}_1)^2(\phi)}{\kappa_1\mathbb{P}_1(\phi) + \kappa_2\mathbb{P}_2(\phi)},$$
 
-the asymptotic growth-rate variance is
+where $\kappa_1 = \kappa_{2|1}$ and $\kappa_2 = \kappa_{1|2}$ are the rates of leaving environments $1$ and $2$, the asymptotic growth-rate variance is
 
 $$\mathrm{var}(\lambda) = \int_{\phi_2^+}^{\phi_1^+} \frac{I(\phi)^2}{q(\phi)}\,d\phi.$$
 

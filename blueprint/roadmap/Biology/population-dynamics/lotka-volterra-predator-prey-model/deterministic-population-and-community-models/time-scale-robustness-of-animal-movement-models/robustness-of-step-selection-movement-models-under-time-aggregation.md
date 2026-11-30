@@ -4,14 +4,14 @@
 
 $$p_{t-\tau,t}(x \mid y, \sigma, \theta) = \frac{k_\sigma(x;y)\,w_\theta(x)}{\int_{\mathbb R} k_\sigma(z;y)\,w_\theta(z)\,dz}.$$
 
-The $n$-step transition density $p_{t-n\tau,t}$ is the $n$-fold Chapman–Kolmogorov composition.
+The $n$-step transition density $p_{t-n\tau,t}$ is the $n$-fold Chapman–Kolmogorov composition. As in the source, the kernel's spread scales with the sampling interval: $\sigma = \sigma(\tau)$ with $\sigma^2 = \omega\tau$ for a fixed $\omega > 0$ (the source's $\sigma(\tau) = \sqrt{\tau\omega}$), so that the one-step density depends on $\tau$ through $\sigma$.
 
-**Definition.** The model is *robust of degree $n$* if there is an injective parameter map $g_n$ with $p_{t-n\tau,t}(x\mid y, \boldsymbol\theta) = p_{t-\tau,t}(x\mid y, g_n(\boldsymbol\theta))$ for all $t, x, y$: the coarsened model is the same model with transformed parameters. It is *asymptotically robust* if equality holds up to a factor $v(x,y;\tau)$ with $v - 1 = O(\tau)$, and *approximately robust of magnitude $\delta$* if $1 - \delta \le v \le 1 + \delta$.
+**Definition.** The model is *robust of degree $n$* if there is an injective parameter map $g_n$ with $p_{t-n\tau,t}(x\mid y, \boldsymbol\theta) = p_{t-\tau,t}(x\mid y, g_n(\boldsymbol\theta))$ for all $t, x, y$: the coarsened model is the same model with transformed parameters. It is *asymptotically robust* if equality holds up to a factor $v(x,y;\tau)$ with $v - 1 = O(\tau)$ uniformly in $x, y$ as $\tau \to 0$, where $\sigma^2 = \omega\tau$ with $\omega$ fixed, and *approximately robust of magnitude $\delta$* if $1 - \delta \le v \le 1 + \delta$.
 
 **Theorem.**
 1. *Linear weighting.* Let $w(x) = ax + b$ on all of $\mathbb R$ and use the unnormalised kernel $p_{t-\tau,t}(x\mid y) = k_\sigma(x;y)\,(ax+b)/(ay+b)$ for $ay + b \ne 0$ (it integrates to $1$ over $\mathbb R$, and is a probability density only when $a = 0$). Its $n$-fold composition over $\mathbb R$ is the one-step kernel with $g_n(\sigma, a, b) = (\sqrt n\,\sigma, a, b)$. Restricting $w$ to the half-line where it is positive and renormalising there does not give a robust model: on $(0,\infty)$ with $a = 1$, $b = 0$, $\sigma = 1$, the two-step density at $x = 1$ from $y = 0.5$ is $0.2595$, while the one-step density with $\sqrt2\,\sigma$ is $0.3121$.
 2. *Exponential weighting.* If $w(x) = Ce^{ax+b}$, the model is robust of every degree $n$, with $g_n(\sigma, C, a, b) = (\sqrt n\,\sigma, C, a, b)$.
-3. *General weighting.* If $w_\theta$ is continuous, bounded away from zero and twice differentiable with bounded second derivative, the model is asymptotically robust of degree $2$ with $g_2(\sigma,\theta) = (\sqrt2\,\sigma, \theta)$.
+3. *General weighting.* If $w_\theta$ is continuous, bounded away from zero and twice differentiable with bounded second derivative, the model is asymptotically robust of degree $2$ with $g_2(\sigma,\theta) = (\sqrt2\,\sigma, \theta)$: under $\sigma^2 = \omega\tau$ with $\omega$ fixed, $v - 1 = O(\tau)$ uniformly in $x, y$ as $\tau \to 0$. Without this scaling, for fixed $\sigma$ the factor $v$ would not depend on $\tau$ and the claim would reduce to exact robustness, which fails in general.
 
 So only the diffusive scale changes (as $\sqrt{n}$, like Brownian motion), while habitat-preference parameters are invariant to the sampling interval for these weightings; for general habitat weights the invariance holds only approximately when steps are short.
 
