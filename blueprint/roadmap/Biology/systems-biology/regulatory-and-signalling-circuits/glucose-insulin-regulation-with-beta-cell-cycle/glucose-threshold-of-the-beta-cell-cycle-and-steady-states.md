@@ -17,17 +17,17 @@ with net hepatic production $p_6$, glucose effectiveness $p_7$, insulin sensitiv
 
     $$\hat G = \frac{p_4 - p_1}{p_1p_5};$$
 
-    for glucose $G_t < \hat G$ apoptosis exceeds entry into $S$ and the functioning β-cell mass declines, while for $G_t > \hat G$ it grows.
+    for a glucose value $G_t$, the apoptosis rate exceeds the $G_1 \to S$ transition rate, $p_4 > p_1(1 + p_5G_t)$, if and only if $G_t < \hat G$, and $p_4 < p_1(1 + p_5G_t)$ if and only if $G_t > \hat G$.
 
 3. *(Steady states.)* If $p_4 > p_1$ and $p_7\hat G < p_6$, the full system has exactly two equilibria with non-negative cell numbers: the trivial state $F_1^* = (0,0,0,\,p_6/p_7,\,0,0,0,\,P_\infty(p_6/p_7))$ without β-cells, which is unstable because $p_6/p_7 > \hat G$, and a non-trivial state $F_2^*$ with
 
     $$G^* = \hat G, \qquad I^* = \frac{p_6 - p_7G^*}{p_8G^*}, \qquad X_1^* = \frac{bv\,p_{10}I^*}{p_9}, \qquad S^* = \frac{p_4}{p_2}G_1^*, \qquad G_2M^* = \frac{p_4}{p_3}G_1^*,$$
 
-    which is stable for the parameter values of the source's Table 1 ($p_7\hat G < p_6$ makes $I^* > 0$). If instead $p_7\hat G > p_6$, then $F_2^*$ has $I^* < 0$, the cell-cycle block of the Jacobian at $F_1^*$ is Hurwitz, and $F_1^*$ is the only equilibrium with non-negative cell numbers.
+    which is stable for the parameter values of the source's Table 1 ($p_7\hat G < p_6$ makes $I^* > 0$).
 
 ## Expansion
 
-At an equilibrium, $G_2M = p_2S/p_3 = p_1(1+p_5G)G_1/p_3$, and substituting into $\dot G_1 = 0$ gives $\big(p_1(1+p_5G) - p_4\big)G_1 = 0$: either there are no cells or the glucose level equals $\hat G$. The β-cell mass thus acts as integral control on glucose: any persistent deviation of $G$ from $\hat G$ changes the mass, which changes insulin secretion until glucose returns to the threshold, while the insulin and storage equations then determine $I^*$, $X_1^*$, $G_1^*$ and $P^*$. Without β-cells, glucose settles at $p_6/p_7$, above the threshold for physiological parameters, so the empty state is unstable.
+At an equilibrium, $G_2M = p_2S/p_3 = p_1(1+p_5G)G_1/p_3$, and substituting into $\dot G_1 = 0$ gives $\big(p_1(1+p_5G) - p_4\big)G_1 = 0$: either there are no cells or the glucose level equals $\hat G$. The β-cell mass thus acts as integral control on glucose: any persistent deviation of $G$ from $\hat G$ changes the mass, which changes insulin secretion until glucose returns to the threshold, while the insulin and storage equations then determine $I^*$, $X_1^*$, $G_1^*$ and $P^*$. Without β-cells, glucose settles at $p_6/p_7$, above the threshold for physiological parameters, so the empty state is unstable. Item 2 compares rates only; it does not say that the functioning mass $G_1$ falls or rises at every instant, since $\dot G_1$ also depends on the cells already in $G_2/M$: with $S(0) = G_2M(0) = 0$ and $G(0) > \hat G$, $\dot G_1(0) = -\big(p_1(1+p_5G(0)) + p_4\big)G_1(0) < 0$.
 
 ## Sources
 

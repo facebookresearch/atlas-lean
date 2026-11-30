@@ -14,7 +14,7 @@ For an unrooted binary gene tree $G$, rooting on edge $e$ gives $G_e$ and cost $
 
 **Theorem (NNI update).** A nearest-neighbour interchange $((T_1,T_2),(T_3,T_4)) \mapsto ((T_2,T_3),(T_1,T_4))$ around an edge changes only the labels of the centre edge. Given the labelled arc graph, $\mathrm{Min}_G$, the optimal cost and constant-time LCA queries, the new optimal edge set and cost after one NNI are obtained in constant time by a case analysis on how the centre edge relates to $\mathrm{Min}_G$; for instance, if the centre edge is optimal before and after, the cost changes by an explicit expression in the four subtree images $a_1,\dots,a_4$.
 
-Consequently the minimum weighted mutation cost over all rootings of all trees in the $k$-NNI neighbourhood of $G$ (or over NNIs restricted to weak, short edges) is computed in time linear in the size of that neighbourhood plus $O(\max(|G|,|S|))$ preprocessing, which simultaneously roots the gene tree and corrects likely topological errors.
+Consequently the minimum weighted mutation cost over all rootings of all trees in the $k$-NNI neighbourhood of $G$ is computed in $O(|G|^k + \max(|G|,|S|))$ time, which simultaneously roots the gene tree and corrects likely topological errors. If $G$ carries edge lengths, fix a non-negative real threshold $\omega$, call an edge **weak** if its length is less than $\omega$, and let $l$ be the number of weak edges; restricting the NNI operations to weak edges gives $O(l^k + \max(|G|,|S|))$ time.
 
 ## Depends on
 
