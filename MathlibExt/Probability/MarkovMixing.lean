@@ -54,6 +54,13 @@ $\frac{1}{2} \sum_{y \in S} |\mu(y) - \nu(y)|$. -/
 noncomputable def tvDist {S : Type*} [Fintype S] (μ ν : S → ℝ) : ℝ :=
   (1 / 2) * ∑ y, |μ y - ν y|
 
+/-- **Half-sum formula for finite total variation.** For any two real-valued functions $\mu$ and
+$\nu$ on a finite type, `tvDist μ ν` equals $\bigl(\sum_y |\mu(y) - \nu(y)|\bigr)/2$. No
+normalization is required; on an empty type the sum is zero. -/
+theorem tvDist_eq_sum_abs_sub_div_two {S : Type*} [Fintype S] (μ ν : S → ℝ) :
+    tvDist μ ν = (∑ y, |μ y - ν y|) / 2 := by
+  rw [tvDist, one_div_mul_eq_div]
+
 /-- **Total variation distance of a matrix row from a function.** For a real $S \times S$ matrix
 $Q$ indexed by a finite set $S$, a function $\pi : S \to \mathbb{R}$ and $x \in S$, this is the
 total variation distance $\frac{1}{2} \sum_{y \in S} |Q(x, y) - \pi(y)|$ of the row $x$ of $Q$
