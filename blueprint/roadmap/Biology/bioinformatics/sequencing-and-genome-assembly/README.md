@@ -19,3 +19,4 @@ Models and algorithms from sequencing reads to genomes: Lander–Waterman covera
 - [Recursive prefix-free parsing](recursive-prefix-free-parsing/README.md)
 - [Length-sensitive genome complexity](length-sensitive-genome-complexity/README.md)
 - [Suffix-array computation of minimal absent words](suffix-array-computation-of-minimal-absent-words/README.md)
+- [Minimum error correction failure under read errors](minimum-error-correction-failure-under-read-errors/README.md)
