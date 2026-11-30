@@ -14,6 +14,7 @@ public import Mathlib.Algebra.Homology.ShortComplex.Abelian
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 public import MathlibExt.Algebra.Homology.HomologicalComplex.CyclesImage
+public import Mathlib.CategoryTheory.NatIso
 
 /-!
 # Boundaries and cycles of a nonnegative chain complex
@@ -294,29 +295,43 @@ theorem cyclesTermBoundaryShortExact
   exact ShortComplex.shortExact_of_iso (L.cyclesTermBoundaryShortComplexIso j).symm
     (L.cyclesImageSequence_shortExact j ((ComplexShape.down ℕ).next j) rfl)
 
-/-- Let C be abelian and f : L → L′ a map of nonnegative chain complexes. For each j, the induced
-maps on Bⱼ₊₁⁽out⁾, Zⱼ and Hⱼ give a morphism of the two boundary–cycle–homology short exact
-sequences. -/
+/-- Native objectwise functor transport keeps the actual outgoing-image objects
+while reusing the canonical incoming boundary sequence functor. -/
+private noncomputable abbrev incomingSequenceFunctor (j : ℕ) :
+    ChainComplex C ℕ ⥤ ShortComplex C :=
+  (boundariesCyclesHomologySequenceFunctor (C := C) (c := ComplexShape.down ℕ)
+    (j + 1) j).copyObj
+      (fun L => L.boundaryCyclesHomologyShortComplex j)
+      (fun L => (L.boundaryCyclesHomologyShortComplexIso j).symm)
+
+/-- Native objectwise functor transport keeps the actual outgoing differential
+image in the canonical cycle/term/image sequence. -/
+private noncomputable abbrev outgoingSequenceFunctor (j : ℕ) :
+    ChainComplex C ℕ ⥤ ShortComplex C :=
+  (cyclesImageSequenceFunctor (C := C) (c := ComplexShape.down ℕ)
+    j ((ComplexShape.down ℕ).next j)).copyObj
+      (fun L => L.cyclesTermBoundaryShortComplex j)
+      (fun L => (L.cyclesTermBoundaryShortComplexIso j).symm)
+
+/-- For a map of nonnegative chain complexes, the induced boundary, cycle and
+homology maps give the morphism of outgoing-image boundary rows. It is the
+canonical incoming-sequence functor transported through the computed image isomorphisms. -/
 noncomputable def boundaryCyclesHomologyMap
     {L L' : ChainComplex C ℕ} (f : L ⟶ L') (j : ℕ) :
     L.boundaryCyclesHomologyShortComplex j ⟶ L'.boundaryCyclesHomologyShortComplex j :=
-  (L.boundaryCyclesHomologyShortComplexIso j).hom ≫
-    (boundariesCyclesHomologySequenceFunctor (C := C) (c := ComplexShape.down ℕ)
-      (j + 1) j).map f ≫ (L'.boundaryCyclesHomologyShortComplexIso j).inv
+  (incomingSequenceFunctor (C := C) j).map f
 
-/-- Let C be abelian and f : L → L′ a map of nonnegative chain complexes. For each j, the cycle map
-Zⱼ(f), term map fⱼ and outgoing-image map give a morphism of the short exact sequences 0 → Zⱼ →
-Lⱼ → Bⱼ⁽out⁾ → 0. -/
+/-- For a map of nonnegative chain complexes, the cycle, term and outgoing-image
+maps give the morphism of the actual outgoing-image rows. It reuses the canonical
+cycle/image sequence functor through the computed image-model isomorphisms. -/
 noncomputable def cyclesTermBoundaryMap
     {L L' : ChainComplex C ℕ} (f : L ⟶ L') (j : ℕ) :
     L.cyclesTermBoundaryShortComplex j ⟶ L'.cyclesTermBoundaryShortComplex j :=
-  (L.cyclesTermBoundaryShortComplexIso j).hom ≫
-    (cyclesImageSequenceFunctor (C := C) (c := ComplexShape.down ℕ)
-      j ((ComplexShape.down ℕ).next j)).map f ≫ (L'.cyclesTermBoundaryShortComplexIso j).inv
+  (outgoingSequenceFunctor (C := C) j).map f
 
 /-- Transport leaves the incoming sequence's cycle component equal to the native cycle map. -/
 @[simp]
-theorem boundaryCyclesHomologyMap_τ₂ {L L' : ChainComplex C ℕ}
+private theorem boundaryCyclesHomologyMap_τ₂ {L L' : ChainComplex C ℕ}
     (f : L ⟶ L') (j : ℕ) : (boundaryCyclesHomologyMap f j).τ₂ = cyclesMap f j := by
   change (𝟙 (L.cycles j)) ≫ (
     ((boundariesCyclesHomologySequenceFunctor (C := C) (c := ComplexShape.down ℕ)
@@ -326,7 +341,7 @@ theorem boundaryCyclesHomologyMap_τ₂ {L L' : ChainComplex C ℕ}
 
 /-- Transport leaves the incoming sequence's homology component equal to the native homology map. -/
 @[simp]
-theorem boundaryCyclesHomologyMap_τ₃ {L L' : ChainComplex C ℕ}
+private theorem boundaryCyclesHomologyMap_τ₃ {L L' : ChainComplex C ℕ}
     (f : L ⟶ L') (j : ℕ) : (boundaryCyclesHomologyMap f j).τ₃ = homologyMap f j := by
   change (𝟙 (L.homology j)) ≫ (
     ((boundariesCyclesHomologySequenceFunctor (C := C) (c := ComplexShape.down ℕ)
@@ -336,7 +351,7 @@ theorem boundaryCyclesHomologyMap_τ₃ {L L' : ChainComplex C ℕ}
 
 /-- The transported incoming-image map is exactly the original outgoing-successor image map. -/
 @[simp]
-theorem boundaryCyclesHomologyMap_τ₁ {L L' : ChainComplex C ℕ}
+private theorem boundaryCyclesHomologyMap_τ₁ {L L' : ChainComplex C ℕ}
     (f : L ⟶ L') (j : ℕ) :
     (boundaryCyclesHomologyMap f j).τ₁ = boundaryFromMap f (j + 1) := by
   apply (cancel_mono (L'.boundaryToCycles j)).1
@@ -348,7 +363,7 @@ theorem boundaryCyclesHomologyMap_τ₁ {L L' : ChainComplex C ℕ}
 
 /-- Transport leaves the outgoing sequence's term component equal to the chain-map component. -/
 @[simp]
-theorem cyclesTermBoundaryMap_τ₂ {L L' : ChainComplex C ℕ}
+private theorem cyclesTermBoundaryMap_τ₂ {L L' : ChainComplex C ℕ}
     (f : L ⟶ L') (j : ℕ) : (cyclesTermBoundaryMap f j).τ₂ = f.f j := by
   change (𝟙 (L.X j)) ≫ (
     ((cyclesImageSequenceFunctor (C := C) (c := ComplexShape.down ℕ)
@@ -359,7 +374,7 @@ theorem cyclesTermBoundaryMap_τ₂ {L L' : ChainComplex C ℕ}
 
 /-- Transport leaves the outgoing sequence's cycle component equal to the native cycle map. -/
 @[simp]
-theorem cyclesTermBoundaryMap_τ₁ {L L' : ChainComplex C ℕ}
+private theorem cyclesTermBoundaryMap_τ₁ {L L' : ChainComplex C ℕ}
     (f : L ⟶ L') (j : ℕ) : (cyclesTermBoundaryMap f j).τ₁ = cyclesMap f j := by
   apply (cancel_mono (L'.iCycles j)).1
   have h := (cyclesTermBoundaryMap f j).comm₁₂
@@ -370,7 +385,7 @@ theorem cyclesTermBoundaryMap_τ₁ {L L' : ChainComplex C ℕ}
 
 /-- The transported outgoing-image map is exactly the original differential-square image map. -/
 @[simp]
-theorem cyclesTermBoundaryMap_τ₃ {L L' : ChainComplex C ℕ}
+private theorem cyclesTermBoundaryMap_τ₃ {L L' : ChainComplex C ℕ}
     (f : L ⟶ L') (j : ℕ) : (cyclesTermBoundaryMap f j).τ₃ = boundaryFromMap f j := by
   apply (cancel_epi (factorThruImage (L.dFrom j))).1
   have h := (cyclesTermBoundaryMap f j).comm₂₃
@@ -382,91 +397,30 @@ theorem cyclesTermBoundaryMap_τ₃ {L L' : ChainComplex C ℕ}
 @[simp]
 theorem boundaryCyclesHomologyMap_id
     (L : ChainComplex C ℕ) (j : ℕ) :
-    boundaryCyclesHomologyMap (𝟙 L) j = 𝟙 _ := by
-  dsimp only [boundaryCyclesHomologyMap]
-  rw [CategoryTheory.Functor.map_id]
-  let e := L.boundaryCyclesHomologyShortComplexIso j
-  exact (congrArg (fun t => e.hom ≫ t) (Category.id_comp e.inv)).trans e.hom_inv_id
+    boundaryCyclesHomologyMap (𝟙 L) j = 𝟙 _ :=
+  (incomingSequenceFunctor (C := C) j).map_id L
 
 @[reassoc, simp]
 theorem boundaryCyclesHomologyMap_comp
     {L L' L'' : ChainComplex C ℕ}
     (f : L ⟶ L') (g : L' ⟶ L'') (j : ℕ) :
     boundaryCyclesHomologyMap (f ≫ g) j =
-      boundaryCyclesHomologyMap f j ≫ boundaryCyclesHomologyMap g j := by
-  dsimp only [boundaryCyclesHomologyMap]
-  rw [CategoryTheory.Functor.map_comp]
-  let e := L.boundaryCyclesHomologyShortComplexIso j
-  let e' := L'.boundaryCyclesHomologyShortComplexIso j
-  let e'' := L''.boundaryCyclesHomologyShortComplexIso j
-  let F := boundariesCyclesHomologySequenceFunctor (C := C) (c := ComplexShape.down ℕ) (j + 1) j
-  let a := F.map f
-  let b := F.map g
-  change e.hom ≫ ((a ≫ b) ≫ e''.inv) =
-    (e.hom ≫ (a ≫ e'.inv)) ≫ (e'.hom ≫ (b ≫ e''.inv))
-  calc
-    e.hom ≫ ((a ≫ b) ≫ e''.inv) = e.hom ≫ (a ≫ (b ≫ e''.inv)) :=
-      congrArg (fun t => e.hom ≫ t) (Category.assoc a b e''.inv)
-    _ = e.hom ≫ (a ≫ ((e'.inv ≫ e'.hom) ≫ (b ≫ e''.inv))) :=
-      (congrArg
-        (fun k : F.obj L' ⟶ L''.boundaryCyclesHomologyShortComplex j => e.hom ≫ (a ≫ k))
-        (Category.id_comp (b ≫ e''.inv)).symm).trans
-          (congrArg
-            (fun k : F.obj L' ⟶ F.obj L' => e.hom ≫ (a ≫ (k ≫ (b ≫ e''.inv))))
-            e'.inv_hom_id.symm)
-    _ = (e.hom ≫ (a ≫ e'.inv)) ≫ (e'.hom ≫ (b ≫ e''.inv)) :=
-      (congrArg
-        (fun k : F.obj L' ⟶ L''.boundaryCyclesHomologyShortComplex j => e.hom ≫ (a ≫ k))
-        (Category.assoc e'.inv e'.hom (b ≫ e''.inv))).trans
-          ((congrArg
-            (fun k : F.obj L ⟶ L''.boundaryCyclesHomologyShortComplex j => e.hom ≫ k)
-            (Category.assoc a e'.inv (e'.hom ≫ (b ≫ e''.inv))).symm).trans
-              (Category.assoc e.hom (a ≫ e'.inv) (e'.hom ≫ (b ≫ e''.inv))).symm)
+      boundaryCyclesHomologyMap f j ≫ boundaryCyclesHomologyMap g j :=
+  (incomingSequenceFunctor (C := C) j).map_comp f g
 
 @[simp]
 theorem cyclesTermBoundaryMap_id
     (L : ChainComplex C ℕ) (j : ℕ) :
-    cyclesTermBoundaryMap (𝟙 L) j = 𝟙 _ := by
-  dsimp only [cyclesTermBoundaryMap]
-  rw [CategoryTheory.Functor.map_id]
-  let e := L.cyclesTermBoundaryShortComplexIso j
-  exact (congrArg (fun t => e.hom ≫ t) (Category.id_comp e.inv)).trans e.hom_inv_id
+    cyclesTermBoundaryMap (𝟙 L) j = 𝟙 _ :=
+  (outgoingSequenceFunctor (C := C) j).map_id L
 
 @[reassoc, simp]
 theorem cyclesTermBoundaryMap_comp
     {L L' L'' : ChainComplex C ℕ}
     (f : L ⟶ L') (g : L' ⟶ L'') (j : ℕ) :
     cyclesTermBoundaryMap (f ≫ g) j =
-      cyclesTermBoundaryMap f j ≫ cyclesTermBoundaryMap g j := by
-  dsimp only [cyclesTermBoundaryMap]
-  rw [CategoryTheory.Functor.map_comp]
-  let e := L.cyclesTermBoundaryShortComplexIso j
-  let e' := L'.cyclesTermBoundaryShortComplexIso j
-  let e'' := L''.cyclesTermBoundaryShortComplexIso j
-  let F := cyclesImageSequenceFunctor (C := C) (c := ComplexShape.down ℕ)
-    j ((ComplexShape.down ℕ).next j)
-  let a := F.map f
-  let b := F.map g
-  change e.hom ≫ ((a ≫ b) ≫ e''.inv) =
-    (e.hom ≫ (a ≫ e'.inv)) ≫ (e'.hom ≫ (b ≫ e''.inv))
-  calc
-    e.hom ≫ ((a ≫ b) ≫ e''.inv) = e.hom ≫ (a ≫ (b ≫ e''.inv)) :=
-      congrArg (fun t => e.hom ≫ t) (Category.assoc a b e''.inv)
-    _ = e.hom ≫ (a ≫ ((e'.inv ≫ e'.hom) ≫ (b ≫ e''.inv))) :=
-      (congrArg
-        (fun k : F.obj L' ⟶ L''.cyclesTermBoundaryShortComplex j => e.hom ≫ (a ≫ k))
-        (Category.id_comp (b ≫ e''.inv)).symm).trans
-          (congrArg
-            (fun k : F.obj L' ⟶ F.obj L' => e.hom ≫ (a ≫ (k ≫ (b ≫ e''.inv))))
-            e'.inv_hom_id.symm)
-    _ = (e.hom ≫ (a ≫ e'.inv)) ≫ (e'.hom ≫ (b ≫ e''.inv)) :=
-      (congrArg
-        (fun k : F.obj L' ⟶ L''.cyclesTermBoundaryShortComplex j => e.hom ≫ (a ≫ k))
-        (Category.assoc e'.inv e'.hom (b ≫ e''.inv))).trans
-          ((congrArg
-            (fun k : F.obj L ⟶ L''.cyclesTermBoundaryShortComplex j => e.hom ≫ k)
-            (Category.assoc a e'.inv (e'.hom ≫ (b ≫ e''.inv))).symm).trans
-              (Category.assoc e.hom (a ≫ e'.inv) (e'.hom ≫ (b ≫ e''.inv))).symm)
+      cyclesTermBoundaryMap f j ≫ cyclesTermBoundaryMap g j :=
+  (outgoingSequenceFunctor (C := C) j).map_comp f g
 
 end HomologicalComplex
 
