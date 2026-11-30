@@ -33,7 +33,7 @@ None. The region, solid of revolution, area and centroid coordinate are specifie
 
 ## Proof depends on
 
-None. The shell calculation is given in the proof sketch.
+None among the blueprint pages. The proof uses the cylindrical-shell formula from the cited textbook.
 
 ## Sources
 
