@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import CSLibExt.Logics.CTLStar.StateConjunction
 import CSLibExt.Logics.CTLStarFreshAtom
 import CSLibExt.Logics.CTLStarSemantics
 
@@ -115,33 +114,40 @@ example : PathSat model extended (pathTest.replaceStateSubformula ψ) jump ∧
   exact ⟨⟨1, rfl⟩, ⟨0, trivial⟩, fun ⟨_, h⟩ => Bool.noConfusion h⟩
 
 private def guardedUntil : PathFormula Bool :=
-  .until (.state (.and ψ (.atom true))) (.state (.atom true))
+  .until (.state (.forall (.next (.state ψ)))) (.state (.atom true))
 
--- The target holds at 1, but neither operand holds at 0, so no index witnesses until.
+-- The target holds at 1, but fails at 0. The `jump` run also refutes the guard at 0,
+-- since it reaches `true` in one step, where the guard's embedded state formula fails.
 private theorem guardedUntil_jump {Atom : Type} {v : Bool → Atom → Prop}
-    (θ : StateFormula Atom) {a : Atom}
+    {θ : StateFormula Atom} {a : Atom}
+    (hθ : ∀ s, StateSat model v θ s ↔ s = false)
     (ha : ∀ s, StateSat model v (.atom a) s ↔ s = true) :
     StateSat model v (.atom a) (jump 1) ∧
-      ¬PathSat model v (.until (.state (.and θ (.atom a))) (.state (.atom a))) jump := by
+      ¬PathSat model v (.until (.state (.forall (.next (.state θ)))) (.state (.atom a))) jump := by
   refine ⟨(ha _).mpr rfl, ?_⟩
-  simp only [pathSat_state_until_iff, stateSat_and_iff, ha]
+  simp only [pathSat_state_until_iff, ha]
   rintro ⟨k, hk, hprefix⟩
   cases k with
   | zero => exact Bool.noConfusion hk
-  | succ k => exact Bool.noConfusion (hprefix 0 (Nat.zero_lt_succ k)).2
+  | succ k =>
+      have hguard := hprefix 0 (Nat.zero_lt_succ k)
+      rw [stateSat_forall_unit_iff] at hguard
+      have hnext := hguard jump rfl (fun _ => Or.inr rfl)
+      rw [pathSat_next, pathSat_state_shift] at hnext
+      exact Bool.noConfusion ((hθ _).mp hnext)
 
 example : StateSat model valuation (.atom true) (jump 1) ∧
     ¬PathSat model valuation guardedUntil jump :=
-  guardedUntil_jump ψ old_atom_iff
+  guardedUntil_jump ψ_iff old_atom_iff
 
 example : StateSat model extended (.atom (some true)) (jump 1) ∧
     ¬PathSat model extended (guardedUntil.replaceStateSubformula ψ) jump := by
-  have hguard : StateFormula.and ψ (.atom true) ≠ ψ := by unfold ψ; nofun
+  have hguard : StateFormula.forall (.next (.state ψ)) ≠ ψ := by unfold ψ; nofun
   have hatom : StateFormula.atom true ≠ ψ := by unfold ψ; nofun
   simp only [guardedUntil, PathFormula.replaceStateSubformula_eq,
     StateFormula.replaceStateSubformula_of_ne hguard,
     StateFormula.replaceStateSubformula_self, StateFormula.replaceStateSubformula_of_ne hatom]
-  exact guardedUntil_jump (.atom none) retained_atom_iff
+  exact guardedUntil_jump fresh_iff retained_atom_iff
 
 -- Clients of both branches of the public theorem, in addition to the independent checks.
 example : StateSat model extended (stateTest.replaceStateSubformula ψ) false :=
