@@ -35,6 +35,7 @@ public import Mathlib.Data.Rat.Defs
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import MathlibExt.NumberTheory.OddGreedyChoice
 public import MathlibExt.NumberTheory.OddGreedyExpansion
+public import MathlibExt.NumberTheory.OddGreedyExpansionReduced
 public import MathlibExt.NumberTheory.OddGreedyExpansionTwoTerms
 
 set_option autoImplicit false
@@ -43,22 +44,6 @@ set_option autoImplicit false
 
 namespace MathlibExt.NumberTheory.OddGreedyExpansionWanted
 
-/-- **Corollary 5**: a positive fraction `a / b` in reduced form has a two-term odd
-greedy expansion if and only if `a` is even and
-`b = a (∏_{p ∣ r} p^{⌈v_p(r)/2⌉}) (1 + 2t) - r` for a positive integer `r < 2a`
-coprime to `2a` and a nonnegative integer `t`.
 
-"Two terms" is as in Theorem 3; `⌈v_p(r)/2⌉` is written `(v_p(r) + 1) / 2` in `ℕ`.
-Positivity of `a` and `b` is not assumed: both sides fail when `a = 0` or `b = 0`.
-
-Source: Joel Louwsma and Joseph Martino, *Rational Numbers with Two-Term Odd Greedy
-Expansion*, INTEGERS 25 (2025), Article A46, Corollary 5 (`integers-2025-A46-cor-5`). -/
-theorem_wanted twoTermOddGreedy_reduced_iff (a b : ℕ) (hab : Nat.Coprime a b) :
-    (∃ x₁ x₂ : ℕ, MetaMathlibExt.IsOddGreedyChoice ((a : ℚ) / (b : ℚ)) x₁ ∧
-        MetaMathlibExt.IsOddGreedyChoice ((a : ℚ) / (b : ℚ) - 1 / (x₁ : ℚ)) x₂ ∧
-          (a : ℚ) / (b : ℚ) - 1 / (x₁ : ℚ) - 1 / (x₂ : ℚ) = 0) ↔
-      Even a ∧ ∃ r t : ℕ, 0 < r ∧ r < 2 * a ∧ Nat.Coprime r (2 * a) ∧
-        (b : ℤ) = ((a * (∏ p ∈ r.primeFactors, p ^ ((padicValNat p r + 1) / 2)) *
-          (1 + 2 * t) : ℕ) : ℤ) - (r : ℤ)
 
 end MathlibExt.NumberTheory.OddGreedyExpansionWanted
