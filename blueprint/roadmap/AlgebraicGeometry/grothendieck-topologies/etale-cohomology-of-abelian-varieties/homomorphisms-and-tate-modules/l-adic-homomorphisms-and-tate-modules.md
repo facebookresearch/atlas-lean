@@ -1,6 +1,6 @@
 # The ℓ-adic map on homomorphisms of abelian varieties is injective with torsion-free cokernel
 
-Let $A$ and $B$ be [abelian varieties](../../../not-yet-classified/abelian-schemes/abelian-scheme.md) over a field $k$, of dimensions $g$
+Let $A$ and $B$ be [abelian varieties](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over a field $k$, of dimensions $g$
 and $h$, $\ell$ a prime different from the characteristic of $k$, and $T_\ell A$, $T_\ell B$ their
 [Tate modules](homomorphisms-of-abelian-varieties-and-tate-modules.md). The natural map
 
@@ -36,7 +36,7 @@ $T_\ell B \cong \mathbb{Z}_\ell^{2h}$, and the injectivity gives $r \le 4 g h$.
 
 ## Depends on
 
-- [Abelian scheme](../../../not-yet-classified/abelian-schemes/abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
 - [Homomorphisms of abelian schemes and commutativity](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md), for
   the group $\operatorname{Hom}(A, B)$
 - [Homomorphisms of abelian varieties are determined by their action on Tate modules](homomorphisms-of-abelian-varieties-and-tate-modules.md),

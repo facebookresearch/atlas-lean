@@ -1,6 +1,6 @@
 # The finite-level duality through the torsor of multiplication by n
 
-Let $A$ be an [abelian variety](../../../not-yet-classified/abelian-schemes/abelian-scheme.md) over a separably closed field $k$, $\ell$
+Let $A$ be an [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over a separably closed field $k$, $\ell$
 a prime different from the characteristic of $k$, and $n = \ell^m$ for an integer $m \ge 1$.
 Multiplication by $n$,
 $n_A \colon A \to A$, with $A_n(k)$ acting by translations, is a Galois covering of $A$ with group
@@ -33,7 +33,7 @@ $f \colon A_n(k) \to \mathbb{Z}/n\mathbb{Z}$ it sends $f_*(c_n)$ to $f \circ \rh
 
 ## Depends on
 
-- [Abelian scheme](../../../not-yet-classified/abelian-schemes/abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
 - [Multiplication by n as a Galois covering](../multiplication-by-n-as-a-galois-covering.md), for
   the covering $n_A$, its group $A_n(k)$ and the homomorphism $\rho_n$
 - [Torsors under a finite group and first étale cohomology](../../etale-fundamental-group/etale-torsors-and-first-cohomology.md),

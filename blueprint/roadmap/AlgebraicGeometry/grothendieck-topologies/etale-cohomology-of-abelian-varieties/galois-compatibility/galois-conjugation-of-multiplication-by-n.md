@@ -1,6 +1,6 @@
 # Galois conjugation of the covering given by multiplication by n
 
-Let $A$ be an [abelian variety](../../../not-yet-classified/abelian-schemes/abelian-scheme.md) over a field $k$, $K$ a separable closure
+Let $A$ be an [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over a field $k$, $K$ a separable closure
 of $k$, $A_K = A \times_k \operatorname{Spec} K$, $\ell$ a prime different from the characteristic of
 $k$, and $n = \ell^m$ for an integer $m \ge 1$. An automorphism $\sigma$ of $K$ over $k$ acts on $A(K)$ by
 $P \mapsto \sigma P = P \circ \operatorname{Spec} \sigma$, which applies $\sigma$ to coordinates,
@@ -42,7 +42,7 @@ item 3 and the remark after it).
 
 ## Depends on
 
-- [Abelian scheme](../../../not-yet-classified/abelian-schemes/abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
 - [Galois Scheme Operator](../../../not-yet-classified/geometric-adic-galois-operators/galois-scheme-operator.md),
   for the automorphism $\alpha = \mathrm{id}_A \times \operatorname{Spec} \sigma$ of $A_K$
 - [Multiplication by n as a Galois covering](../multiplication-by-n-as-a-galois-covering.md), for

@@ -1,6 +1,6 @@
 # Divisibility of a homomorphism of abelian varieties is detected on Tate modules
 
-Let $A$ and $B$ be [abelian varieties](../../../not-yet-classified/abelian-schemes/abelian-scheme.md) over a field $k$, $\ell$ a prime
+Let $A$ and $B$ be [abelian varieties](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over a field $k$, $\ell$ a prime
 different from the characteristic of $k$, $n \ge 1$, and $\alpha \colon A \to B$ a
 [homomorphism](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md), with
 $T_\ell \alpha \colon T_\ell A \to T_\ell B$ the induced map of
@@ -26,7 +26,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Abelian scheme](../../../not-yet-classified/abelian-schemes/abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
 - [Homomorphisms of abelian schemes and commutativity](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md), for
   the group $\operatorname{Hom}(A, B)$
 - [Homomorphisms of abelian varieties are determined by their action on Tate modules](homomorphisms-of-abelian-varieties-and-tate-modules.md),

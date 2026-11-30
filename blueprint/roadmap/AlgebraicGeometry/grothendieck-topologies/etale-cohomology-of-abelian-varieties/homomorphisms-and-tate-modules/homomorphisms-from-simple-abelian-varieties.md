@@ -1,7 +1,7 @@
 # A homomorphism from a simple abelian variety with infinite kernel is zero
 
 Let $k$ be an algebraically closed field, $A'$ a simple
-[abelian variety](../../../not-yet-classified/abelian-schemes/abelian-scheme.md) over $k$, one whose only
+[abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over $k$, one whose only
 [abelian subvarieties](../../../abelian-varieties/quotient-by-an-abelian-subvariety.md) are $0$ and $A'$, and
 $\beta \colon A' \to B$ a [homomorphism](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md) to an abelian
 variety $B$ over $k$.
@@ -28,7 +28,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Abelian scheme](../../../not-yet-classified/abelian-schemes/abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
 - [Quotient of an abelian variety by an abelian subvariety](../../../abelian-varieties/quotient-by-an-abelian-subvariety.md),
   for abelian subvarieties
 - [Homomorphisms of abelian schemes and commutativity](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md), for
