@@ -22,7 +22,8 @@ open scoped ArithmeticFunction.Moebius
 private abbrev C₂ := Multiplicative (ZMod 2)
 
 -- An identity-product pair over C₂ is constant, hence its rotation orbit has size one.
--- In particular the number of size-two necklaces is zero, not one as in the printed formula.
+-- This guards the exponent n / d: the correct sum is (-2 + 2) / 2 = 0;
+-- substituting n for that exponent would give (-2 + 4) / 2 = 1.
 private theorem card_c₂_identity_aperiodic :
     Set.ncard {O : Set (Fin 2 → C₂) | ∃ x, (List.ofFn x).prod ∈ ({1} : Set C₂) ∧
       O = tupleRotationOrbit x ∧ O.ncard = 2} = 0 := by

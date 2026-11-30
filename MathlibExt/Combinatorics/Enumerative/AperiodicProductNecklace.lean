@@ -11,11 +11,11 @@ module
 public import Mathlib.Data.Set.Card
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 public import MathlibExt.Combinatorics.Enumerative.TupleRotationOrbit
-import Mathlib.Data.Fin.Basic
 import Mathlib.Data.List.OfFn
 import Mathlib.Tactic.FieldSimp
 import MathlibExt.Combinatorics.Enumerative.PeriodicTupleProductCount
 import MathlibExt.Combinatorics.Enumerative.TupleRotationOrbitPeriod
+import MathlibExt.Logic.Equiv.Fin.Rotate
 
 /-!
 # Aperiodic necklaces with product in a conjugation-closed set
@@ -27,31 +27,27 @@ count, and every orbit of full size contributes `n` tuples to that count.
 
 ## References
 
-* Darij Grinberg and Peter Mao, *Necklaces over a Group with Identity Product*, arXiv:2405.08937v4,
-  Theorem 8.5 (statement as formalized). https://arxiv.org/abs/2405.08937v4
-* The journal version, Journal of Integer Sequences 29 (2026), Article 26.4.6, Theorem 24, p. 21,
-  prints the exponent $n$ in the factor $\#\{a \in G : a^n \in K\}$; it should be $n/d$ as in
-  arXiv v4. The argument uses the least-period partition (Lemma 14), Möbius inversion (Lemma 17)
-  and the fixed-period count (Lemma 23).
+* Darij Grinberg and Peter Mao, *Necklaces over a Group with Identity Product*,
+  Journal of Integer Sequences 29 (2026), Article 26.4.6, Theorem 24, p. 21, and
+  arXiv:2405.08937v4, Theorem 8.5. Both give the exponent $n/d$ in the power-counting factor;
+  the misprint $n$ occurs instead in the journal's Theorem 22. The argument uses the least-period
+  partition (Lemma 14), Möbius inversion (Lemma 17), and the fixed-period count (Lemma 23).
   https://cs.uwaterloo.ca/journals/JIS/VOL29/Grinberg/grinberg2.pdf
+  https://arxiv.org/abs/2405.08937v4
 * Victor Shoup, *A Computational Introduction to Number Theory and Algebra*, Cambridge University
-  Press, 2005, Theorem 2.39 (Möbius inversion, cited in the proof of Grinberg and Mao's Theorem 16).
-* The finite-fiber proof of the least-period partition for the identity-product case in
-  `card_identityProduct_period_eq_sum_smallestPeriod` (ATLAS PR
-  https://github.com/facebookresearch/atlas-lean/pull/7043) uses the same stratification by
-  `Function.minimalPeriod`. No code is imported from that proof.
+  Press, 2005, Theorem 2.18, p. 30 (Möbius inversion; the journal cites the second edition's
+  Theorem 2.39 in its proof of Theorem 16). https://www.shoup.net/ntb/ntb-v1.pdf
+* The identity-product case in `card_identityProduct_period_eq_sum_smallestPeriod`
+  (https://github.com/facebookresearch/atlas-lean/pull/7043) uses the same stratification by
+  `Function.minimalPeriod`. `TupleRotationOrbitPeriod` states the partition for a general
+  rotation-invariant tuple predicate so both developments can share it. This proof does not import
+  that pull request.
 -/
 
 namespace MetaMathlibExt
 
 open Function
 open scoped ArithmeticFunction.Moebius
-
-open Fin.NatCast in
-private theorem finRotate_pow_length {n : ℕ} (hn : 0 < n) : finRotate n ^ n = 1 := by
-  let : NeZero n := ⟨hn.ne'⟩
-  have h : finRotate n = Equiv.addRight (1 : Fin n) := Equiv.ext finRotate_apply
-  rw [h, Equiv.nsmul_addRight, nsmul_one, Fin.natCast_self, Equiv.addRight_zero]
 
 private theorem prod_mem_of_comp_finRotate {G : Type*} [Group G] {K : Set G}
     (hK : ∀ g k, k ∈ K → g * k * g⁻¹ ∈ K) {n : ℕ} {x : Fin n → G}
@@ -91,31 +87,19 @@ public theorem aperiodic_productInNecklace_count (G : Type*) [Group G] [Fintype 
   classical
   let rotate (x : Fin n → G) := x ∘ finRotate n
   have hrotate (m : ℕ) (x : Fin n → G) : rotate^[m] x = x ∘ ⇑((finRotate n) ^ m) :=
-    iterate_comp_finRotate m x
+    iterate_comp_finRotate (entries := id) (fun _ => rfl) m x
   let P (d : ℕ) := {x : Fin n → G | (List.ofFn x).prod ∈ K ∧ minimalPeriod rotate x = d}
   let A (d : ℕ) := {x : Fin n → G | (List.ofFn x).prod ∈ K ∧ IsPeriodicPt rotate d x}
   let N := {O : Set (Fin n → G) | ∃ x, (List.ofFn x).prod ∈ K ∧
     O = tupleRotationOrbit x ∧ O.ncard = n}
+  have hpow : finRotate n ^ n = 1 := by
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hn.ne'
+    exact finRotate_pow_succ k
   have hperiod (x : Fin n → G) : x ∈ periodicPts rotate := by
     refine mk_mem_periodicPts hn ?_
     change rotate^[n] x = x
-    rw [hrotate, finRotate_pow_length hn]
+    rw [hrotate, hpow]
     rfl
-  have hsplit (k : ℕ) (hk : 0 < k) : (∑ d ∈ k.divisors, (P d).ncard) = (A k).ncard := by
-    let s := (Set.toFinite (A k)).toFinset
-    have hmaps : (↑s : Set (Fin n → G)).MapsTo (minimalPeriod rotate) k.divisors := by
-      intro x hx
-      have hx' : x ∈ A k := (Set.toFinite (A k)).mem_toFinset.mp hx
-      exact Nat.mem_divisors.mpr ⟨hx'.2.minimalPeriod_dvd, hk.ne'⟩
-    rw [Set.ncard_eq_toFinset_card (A k) (Set.toFinite _), Finset.card_eq_sum_card_fiberwise hmaps]
-    refine Finset.sum_congr rfl fun d hd => ?_
-    rw [Set.ncard_eq_toFinset_card]
-    congr 1
-    ext x
-    simp only [P, s, A, Finset.mem_filter, Set.Finite.mem_toFinset, Set.mem_ofPred_eq,
-      isPeriodicPt_iff_minimalPeriod_dvd]
-    exact ⟨fun h => ⟨⟨h.1, h.2.symm ▸ (Nat.mem_divisors.mp hd).1⟩, h.2⟩,
-      fun h => ⟨h.1.1, h.2⟩⟩
   have horbit (x : Fin n → G) : tupleRotationOrbit x = {y | y ∈ periodicOrbit rotate x} := by
     ext y
     simp only [tupleRotationOrbit, Set.mem_ofPred_eq, mem_periodicOrbit_iff (hperiod x), hrotate,
@@ -153,8 +137,11 @@ public theorem aperiodic_productInNecklace_count (G : Type*) [Group G] [Fintype 
   let f (d : ℕ) : ℚ := (P d).ncard
   let g (d : ℕ) : ℚ := (A d).ncard
   have hsum (k : ℕ) (hk : 0 < k) : (∑ d ∈ k.divisors, f d) = g k := by
+    have hsplit := card_periodic_comp_finRotate_eq_sum_minimalPeriod
+      (fun x : Fin n → G => (List.ofFn x).prod ∈ K) (fun x hx => hvalid (x := x) hx) k hk
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hsplit
     dsimp only [f, g]
-    exact_mod_cast hsplit k hk
+    exact_mod_cast hsplit
   have hinv := (ArithmeticFunction.sum_eq_iff_sum_mul_moebius_eq (f := f) (g := g)).mp hsum n hn
   rw [Nat.sum_divisorsAntidiagonal' (f := fun a d => (μ a : ℚ) * g d)] at hinv
   have htotalQ : (f n : ℚ) = (N.ncard : ℚ) * n := by

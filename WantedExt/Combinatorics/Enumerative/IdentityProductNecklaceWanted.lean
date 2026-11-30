@@ -144,6 +144,7 @@ public theorem_wanted productInNecklace_count (G : Type*) [Group G] [Fintype G] 
       (1 / n : ℚ) * ∑ d ∈ n.divisors, (Nat.totient (n / d) : ℚ) *
         (Set.ncard {a : G | a ^ (n / d) ∈ K} : ℚ) * (Fintype.card G : ℚ) ^ (d - 1)
 
+
 section FiniteField
 
 variable (F K : Type*) [Field F] [Fintype F] [Field K] [Fintype K] [Algebra F K]
