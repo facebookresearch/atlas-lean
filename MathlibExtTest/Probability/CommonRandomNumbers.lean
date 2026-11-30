@@ -116,14 +116,19 @@ example :
     paired_constant, separate_constant, cov_bit, cov_bit]
   norm_num [bit]
 
--- Client: specialize the variance comparison to two independent draws and a constant
--- second observable. The comparison includes equality when the covariance vanishes.
-example : Var[paired (fun _ ↦ 3); draws] ≤ Var[separate (fun _ ↦ 3); draws.prod draws] := by
-  have h := variance_common_random_numbers.{0, 0, 0}.1 (μ := coin) (f := bit) (g := fun _ ↦ 3)
-    MemLp.of_discrete MemLp.of_discrete (by decide : 0 < 2)
-  apply h.2.2.mpr
-  rw [cov_bit]
-  norm_num
+-- Client: exercise the public comparison for all three covariance signs at n = 2.
+example :
+    Var[paired bit; draws] ≤ Var[separate bit; draws.prod draws] ∧
+    (¬ Var[paired (fun b ↦ 1 - bit b); draws] ≤
+      Var[separate (fun b ↦ 1 - bit b); draws.prod draws]) ∧
+    Var[paired (fun _ ↦ 3); draws] ≤ Var[separate (fun _ ↦ 3); draws.prod draws] := by
+  have compare (g : Bool → ℝ) :
+      Var[paired g; draws] ≤ Var[separate g; draws.prod draws] ↔ 0 ≤ cov[bit, g; coin] :=
+    (variance_common_random_numbers_comparison (μ := coin) (f := bit) (g := g)
+      MemLp.of_discrete MemLp.of_discrete (by decide : 0 < 2)).2.2
+  rw [compare bit, compare (fun b ↦ 1 - bit b), compare (fun _ ↦ 3)]
+  simp only [cov_bit]
+  norm_num [bit]
 
 -- At the smallest allowed sample size the shared-bit variance is still zero,
 -- while the independent difference is -1, 0, 0, 1 (variance 1/2).
