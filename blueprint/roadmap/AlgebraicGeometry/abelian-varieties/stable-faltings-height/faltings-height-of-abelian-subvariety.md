@@ -1,6 +1,6 @@
 # Faltings height of an abelian subvariety
 
-Let $k$ be a number field, $A$ an [abelian variety](../abelian-scheme.md) over $k$ with an ample
+Let $k$ be a number field, $A$ an [abelian variety](../abelian-schemes/abelian-scheme.md) over $k$ with an ample
 invertible sheaf $L$, and $B$ an abelian subvariety of $A$. Let $B^\perp$ be the abelian subvariety
 orthogonal to $B$ for $L$: the identity component of the kernel of the composite $\widehat\imath
 \circ \phi_L \colon A \to \widehat A \to \widehat B$, where $\phi_L$ is the
