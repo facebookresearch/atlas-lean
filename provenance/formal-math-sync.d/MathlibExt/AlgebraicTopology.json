@@ -417,7 +417,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CarrierColimitInterpretation.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "ceb3483c45ddc5d9a9729843cd007b902ca24ac8d984eaf99c0180e444950bf3",
+      "published_sha256": "b344c58398541cfb9c7cbd4125f3cd27e655799e68288baca359165fd539e48e",
       "rationale": "Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_sha256": "2e45658411ba94a3a0b703c5606596a6ea54ebe57319f1f86f3bad4209781397"
     },
@@ -425,7 +425,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CarrierColimits.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "15ec663fc6d3c0f01075bd18b2685ffff1ae58cc806117930e3d0e160117f521",
+      "published_sha256": "a13369df2585195d695722559f16a2ee3819c37233e5eb7ee7a025a310b1a07b",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "7451603230f6285c359812ccdf8efb3bdb829af7b01babc39f455639501197fe"
@@ -450,7 +450,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CarrierLabelLift.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "2a88b01969871790f52422abc44cf4d99d572a6bc41acbf3cfc36a237d533b68",
+      "published_sha256": "e7b16b8dffeb0da93a7c4bcb5393f0a4b2ee7df482fa9010ef08effc2071eebd",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "bc958d82edc1035860376c154ed8f3d160119aa521946393d0af50cfc251b3b2"
@@ -468,7 +468,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CarrierLabelReadback.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "3f549890e45896feba53539bb3d120aed481e3a1caa1380d10c25a3e720d8154",
+      "published_sha256": "22a5408d476d3cb45befade1af5ca990ca801ee75639b4c6ae5685be3ff37f99",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "62149741550ca00958941b9a19d565d3935599a1697a636b03e66421695aaac4"
@@ -485,7 +485,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CarrierLimitCone.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "21cddbaa4c2a42fa75425e0785549d51308a80216c3783fc55edad9339ea669b",
+      "published_sha256": "bc405d9fb2093247f8700072d827386acccaa3b6834ebe78989165e2115cb120",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "31f9d4ace5a8767167da1b9fcef1ec84338f5c2237a5b7649cd5a6a2a7145585"
@@ -494,7 +494,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CarrierLimitLabelDiagram.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "9f8c41610da3e5f66956091853980e6afed42cdd4715a046f28dcfdf861c29c2",
+      "published_sha256": "4a7ea9d88751c9191ad7cfa6e81085b52567c7d128bf31728a5e3cb46ec0d364",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "04af063651b6a7c50f8dd41fd2e6b2c9929e1f63e7ae1ec680b6aea5f69d30ac"
@@ -503,7 +503,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CarrierLimitLift.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "b68e8bcd376b138359291fa6cfae94784839de4ee62ecf6d55290b6acc4f6693",
+      "published_sha256": "4e1d4b5cc44407d52b478e8f4c1bf84741dc488610f0dccd3c29d81db9a290a7",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "c00e4e8836dffa104766ad38928b6c19a6b49418d21db2286174be47f3889065"
@@ -512,7 +512,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CarrierLimitUniversal.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "ae9f3797439470bec5390d2cae0ac5acdce429fa99f36564edd4b1ddd51ce381",
+      "published_sha256": "0b7ae3a66c6ed4d002b5cecba1289b6da81cd70668adae85e6a4919565b628cb",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "7d3962000eb39e5635ceaa2ba8cf80e93bcc2a37b93d334738a684670ff2235c"
@@ -530,7 +530,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CarrierReindexingNested.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "2779eb80f7ac23b9e3f9970cf845854177a4acc1225420167a92919e6c5f16fa",
+      "published_sha256": "666a9133ac7a543a80452c8a13780668efd69e6828c6ef54d845c5c4cf3f2cb7",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "562b75c26df2de5c9da248e0c88fdbc5dce27324f962b06a757909e44db9ed77"
@@ -539,7 +539,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CarrierSmallColimits.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "6d8a4f4305ffd19ac8400245e85a0f851a912243b7a34c4c1bb4e5f97d7f5dde",
+      "published_sha256": "137e4af85887b5c5aa6e13513f7932bdc0910b8f95618a200bcda303eb0413f9",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "8d9cb755c7229757b70f856b76d0f1f7ca30b0942ebc65840d700f140c1e37f9"
@@ -548,7 +548,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CarrierSmallLimits.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "7ac5332fbd5dc660c93dae14c29d237c862b76b285713f032aa381994036df2f",
+      "published_sha256": "a332dc15ebd756751dcf2dcb4b4e701869bfb66fc066d4e59d95f27e94ec7317",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "e3484bf63852b6dfc70af1a375397ac24fab291da0d27296ae5a7cac1a628908"
@@ -557,7 +557,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CodiscreteEnrichment.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "ad10fe344c0069f2679fdcb1814b9c4a5c252990a1eb8654a8501f368da638e8",
+      "published_sha256": "1fa9a196d14f5a84d56b1d86c1fbe5d5d6b445bc13a49eb9412e91be5df6bc03",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Use the cartesian monoidal tensor unit terminal morphism and Hom extensionality, preserving the codiscrete object set, unit Hom objects, maps and adjunction. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "a729dea29609fe75ae7e1362bf3846847087f94dc7ce1ab19c862d3d7dbe8106"
@@ -566,7 +566,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentAdjacentHom.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "aa8764abf15c0787ec171cc12934037a2c23258295f70909f06117eb2a99bf4b",
+      "published_sha256": "1b060abd83b6b75f9b52c32c8f69ca358a636c0ed92a411d86c99fd14c809d23",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "46fbb5870d5e020eaed031b623892968d44c16cb562355c8f34faf3d88b70f00"
@@ -575,7 +575,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentAdjunction.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "f1e8c87a74b12b6780898f413b91078365961dfa148fde7571d10270b58a185d",
+      "published_sha256": "d9dd414e88e4a493ace3e485e11d579343571f4419aec8691aa00759eef8518e",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "bbeadaf6cbde22aeb55cdb101c4d648e96573fb47e6b98af3cd496e1d8d1423b"
@@ -584,7 +584,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentBooleanInterval.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "22950a825b2890f46fe92659e8febc638e829dfcd253c7cb1b3b3f7bc8523d6d",
+      "published_sha256": "dd274d99cc1b223070b92aa44d6329e1799518cc7c7eee3d7eb60a8a83c4384a",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "b39d7fe84318722a05db063e3ca75a58c786dc8b60a2847791dcd271b35e9c1c"
@@ -593,7 +593,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentCompositionFace.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "999d7e20fdd9abe1d733230a05fa559589d2c2c8ada48494390f700095bc699b",
+      "published_sha256": "af7e3e22cfa0e10bd1b0e42e5277d618fe6ae7b7fcc3e19a09727160c05032a1",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "c076407608452c6948d3672f9b619ca07615848cb76fd66c28d76bfeab4d66ac"
@@ -620,7 +620,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentCounitNaturality.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "5e29c1f4d35eed05ad0e005cf62fbbdbc68ae4f9b9c51cc90b02a2cb2cd3f3b9",
+      "published_sha256": "433042d7d0ed406f45e5280f9e0b1b63a81b061772cb6f383a4abc9f3c50896c",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Use anonymous unused naturality binders. Use the canonical enriched-functor endpoint transport lemma in counit naturality, preserving every source/target equality and Hom map. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "8b9c49a9d592180efcf70491611f51a5f257006abd720d507aed59fbcfadb65b"
@@ -638,7 +638,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentCubeBoxes.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "1960ffee47fe205181923509cfe5fa0b718d76dcce7cc13934aff179b6991062",
+      "published_sha256": "c3cc0465c72bc1bb2c08701c61c6c37e2cecefafed4d7738da48ab7efeda0aa7",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "9aa6b013ca55908cd179559b739e94d4bed75d58a5cbb94146c63c101830ae64"
@@ -647,7 +647,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentCubeCoordinates.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "c148195e0c0a78a5cdeacd92d085a3a23fc7e8cd9bf26558c682877a53cb1682",
+      "published_sha256": "92e3e1adea9a71e3f7e53bd375b9eaff5022df05079dcc03455e16140c27a701",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "8270ec61be1abca7962864d3a4a90d70c9a4cc4d5988e3cdc0d8b9d976f2f492"
@@ -656,7 +656,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentDoubleCompositionFace.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "44e9313ef4f029bf5a19b51505a959e087a6da43f2d3abe67a76ad69da896065",
+      "published_sha256": "84d39313d5dbd1f1cc335ec1891453f96beca684bdcc687624fce30415d00777",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "daed41793fa5d225f09f96651c910686dfacb023e0e272232e3cd26399473528"
@@ -665,7 +665,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentDoubleFaceProjections.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "9b2fe6d56b7fe1b85abd600ca40bea678376090e4837d6130d5885f1bd333171",
+      "published_sha256": "2e96601fdb225b1074830c9f0cbd6663455047c458478b9c995a9d69387958d0",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "f8560e71d794a69c66b4e09ac387e3c9e5bc8bbe5e31465a706f86bd1b9816ce"
@@ -674,7 +674,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentExt.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "f63ec3bc3db860df3300e9867cc70a22f56971ede6b46a3cbe03b2a922337cfc",
+      "published_sha256": "d8282866a555aaef5c12f0ec21bb938b618af2d1bad3bf25234654ce5ddcb2b2",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "865acdb3f9acc3015ee0faf89f7bdb89d64ccf1fdb22167a87927ba1fcf99acc"
@@ -683,7 +683,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentFacesNaturality.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "4c3e18bc361aef239ba77863d746a917038bf141f33a1ec532e6dc096fc7f34c",
+      "published_sha256": "4a45db88d16cc3b496f9039e26c219f39e6b9c723a051f641b53ba84a9d376ec",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "f14ec3091e8fcf97c2a148cdfa4ea1d8874d137b66659baeaae4002961e82fdd"
@@ -692,7 +692,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentFixedFrontCollapse.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "e1c315cbea9761c7296edfa6b7efbe08fd521d98e8c7e7208a1607de2681c5bc",
+      "published_sha256": "d15b56cbf0b790719d6bf105d64408bd3ba9c35f82b127bee353d70982015ee6",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "75f6ce093c1c9e8f7efd5cb5591cf64740b1baff388d75e41e25166ecb5bfcaa"
@@ -701,7 +701,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentFixedFrontHomUnits.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "3b18ab377a70a1c21fbc2b5c5255640496b6b1c42cb1cd96f79b2df8561fa720",
+      "published_sha256": "a07b52b7bc9410551b61a53b5962a39feff53f04c9b7eba3e89eba10721e3218",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "dbdb95239774d721f9cebb029e82dcb63e8007a1c34d0502fae397a3981afac4"
@@ -710,7 +710,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentFixedFrontInsertion.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "767d726405f919f1bccdb15eac11fb65a6f23950bd28e750aed478c5dfe2fa16",
+      "published_sha256": "c1fd4fc343dff0cd5db75d7bde75ba9d7f7dd2b1b8bb03c1e473cce3245c00cb",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "c0aa3740b38bc9f1e5721713d836b960bacc1a5c164be6cd8393430e0395dd40"
@@ -719,7 +719,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentFixedFrontInsertionExt.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "4f2e4f4e74a1ff4f8029bf0d12ea270ccf59c4ea8bc9454a70cebe48f0196ec7",
+      "published_sha256": "ad7430371c368ea7802cd2c07d03fa29662a8b5fb1045b909e0219dc68fb0ac7",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "6b93554fb934792fc874bf533fb71b889baa5c9a20420ee7c913074b14597f08"
@@ -728,7 +728,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentFixedFrontOperators.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "37ba29356596222c6e65370ee4ed1d5ec558e078921bee65df57558f7c1ca68d",
+      "published_sha256": "6cbd16cf45788584a956df7655bd1263c60a66aab130c27a89696824d25df0d3",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "5075fc7e59c21533f657a279ac428ee9d77390bb369da7ddfef811a80c35f374"
@@ -737,7 +737,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentFixedFrontVertices.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "27aa1983fbc29e4f7e3bc291054d819b6fd76a105ceca668eda356ec9e64abdc",
+      "published_sha256": "817d8f4351edb797733c9f221047a18a512e5310aaeee711a9fe5b35beaa6f8f",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "0936976a233ffb9e2b64bdfc071ab9790755863fc5228293af7d1cebafe036dd"
@@ -755,7 +755,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentFullBoundaryNegativeMaps.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "cf811bd4e9aa80dabd9b41f8522af0a8e30e2179fad145d04b99bf0e489bc275",
+      "published_sha256": "74e149277768c6cc02e65da8921719a24e63a7532f7e881b1b0e9a356041ae6d",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "89531e3dadb5053c3a5016cd91de201b75d659182759ac24ee2568df2dfca2ae"
@@ -764,7 +764,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentFullBoundaryPositiveMaps.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "d5628fe5d6e9a36f47b77314662393dfb1bf018858e2892fb61330a54a4ddea5",
+      "published_sha256": "32ef47907876721d951974bf3b1271c5aaa785ea6a9cc5756a8400f9394a37a2",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "ac00a743e97d9ad53b58267287312d6377eada3f4aa8f4dfa3a41a7f22e1bcc0"
@@ -773,7 +773,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentFullBoundaryVertices.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "0ebb17270af9f9173d65075f2fd0144d318c68b214850f659e6721133332cf2e",
+      "published_sha256": "5afd9091c542da8c0c178c1f9272c7d68d01990bd98b73147afc34fb12379390",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "f597ad2f31e130adde9629487c552c60606f50d8211fe2887181920172ddb4ad"
@@ -782,7 +782,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentFunctor.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "31f89c87eae7d9adbc02d4ea0fc075f0788d0d31e17bd442102fbe5965a49f63",
+      "published_sha256": "a72d74826cf7c3b8173c2a53e0d72048ee9449dc42cb9a3624dd6054d19a58d0",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "ddeac027aedb2793ef7583d8af29764804243d6fafda2d1055cbce784f79c1b0"
@@ -800,7 +800,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentHomBoxDecomposition.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "e3cff16bd32075b663c5ebd00b0705683b46304cfa5f1b09cf77c1a768c1b26d",
+      "published_sha256": "47401bbc7337296c82e0676dd47f480563d99a20b9158eb54cc0611a13816541",
       "rationale": "Delegate the whole-chain membership description to the shared box geometry while retaining the original negative and composition-face decomposition and inclusion results. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "722093e88014904472886388f5c0e1f6b06a0fdd9d4721cf6363b32c23a431ea"
@@ -809,7 +809,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentHomBoxWords.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "781c793e59f176adea356a02a21820f20bdb8981e4b00ab94810d9ca992b7b6c",
+      "published_sha256": "8053881d9097f3a411212abc7dff946e6f224bf9127c3c151747ff561d92e688",
       "rationale": "Keep the scalar word and coordinate readback, factor the whole-chain condition once, and prove equality of the geometric box range with the canonical hornPaths subcomplex by monotonicity. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "c2930890c305692bb13f97f068fc2a30049d958c767ad748f011a0d23adf44f9"
@@ -818,7 +818,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentHomFrontFamily.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "54fb01e24e78db1d5c5bd5708976f4c1c4776a0e513212e35867e27ee45ac89a",
+      "published_sha256": "f0da3cd9271cbddadefa1e7d97bacb62db44fc45cf3c8d1a02c794e7338702ac",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Import the enriched prerequisites directly rather than the Hom simplex module, so that the Hom simplex construction can be expressed through this one. Unfold the canonical generic equality transport in the existing front-family Hom proofs; the families, operators and all Hom maps are unchanged. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "c5bb2f6b277c13e190039c8e81309c7a79a6594efc72eb695989783e9ce9865c"
@@ -836,7 +836,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentHomFrontFamilyStrictMaps.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "3ecfbf7f2e6d5a3d03995aae0d136b8bbbff74a09921c01a0ba4853676d6c179",
+      "published_sha256": "a5e74edacad960aa0188492cefbd1a10d2023d532270e39fdee483baddcd3c98",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Use canonical enriched endpoint transport and explicitly unfold it in the complete heterogeneous-Hom comparison; retain the postcomposition family and every enriched map. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "e96f931f08423aa0108d2ae34b68dc7f35f573cdb2476dff320d589bf1dd8464"
@@ -845,7 +845,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentHomFrontFamilyTransport.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "408b4d665bee8de030d41922b8aff6b169fc721ead611b27a963c90e1d707c24",
+      "published_sha256": "dffc36d71d4c306503de29b15a0a06ea777db8e329c2101cd4e0dc11b8773ba7",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "e058bb88e830453ecfe9f0400455114b13cc69ac5a76e46cdfbfa139feb68aab"
@@ -863,7 +863,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentHomObjects.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "7f97bcb1cc8a4f4323c899c56360f6f25f943b696ca93a024ec419890b1525da",
+      "published_sha256": "6e45eb128729d2e2e3e414ae0a748969443cafb4b58800567031032b66858943",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Use the canonical enriched-functor Hom equality lemma while retaining the coherent realization Hom comparison and its public names. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "e76c4d65bba67fbca994a21e42b5bdf8f903929aa26873d49b4d98cc1daf6720"
@@ -872,7 +872,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentHomOpenBox.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "9c45dc385526675458d3ef801ba2c0fb00ffa6921844eaf9977e147ebb46899c",
+      "published_sha256": "a4dfbd04fd9dac6357b4100e0e0b0f0362fc91ea01d721d7d29050e6af8aa647",
       "rationale": "Factor the unchanged cube-domain, inclusion and range definitions into CoherentHomOpenBoxGeometry, identify the range with hornPaths, and reuse the canonical horn-path anodyne theorem for the full subcomplex inclusion. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "67b8e74f61bef36587342b5bd72e5aa5dba0311d35cf4a0f05e1610e40ba0c74"
@@ -881,14 +881,14 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentHomOpenBoxGeometry.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "73047ee46bd34985f05c6b0dead6e4455cf59b1ac36237cdcff8d8d5e93a10bc",
+      "published_sha256": "3d056b260acec982b8db3c40cea35a510c65b1b9dcb896b0d979cf67c37e98e2",
       "rationale": "Extract the geometric definitions from the published CoherentHomOpenBox source as a dependency layer, preserving its domain, entire inclusion map, range and scalar anodyne proofs. This new path is an ATLAS source split; the original source row retains its recorded upstream hash and origin. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms."
     },
     {
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentHomRetargetAlgebra.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "7102f23489de109607f15424e904d082b268bfc8f665745944fe67a4f099b993",
+      "published_sha256": "c8ba8ed3f6ee4872a8a6488f796abb6cc8edda478257143b23623a62d736e374",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "0d103d55ac97c9a92302e76c77873262245d8d7a45d8a3c5f8a1b5cf81029024"
@@ -897,7 +897,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentHomSimplex.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "907ab82cab277290517a7fbe0de8fc894251520b52461c9ced2c9b85896cd103",
+      "published_sha256": "117e442a9ddee02b56f21f52f805cdef66549eec280569e238582252a566cb1b",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Express the whole Hom simplex as the front-family construction applied to its maximum maps, keeping every declaration as a specialization, instead of repeating that construction. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "9170bdc1fa177c8821ab3d2ce7a1a155af5e9140a4fa18263ef46334a090518e"
@@ -923,7 +923,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentHomSuspensionForward.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "294825a574f1945591679694686c385ced86dc83bb002b3e931934e93ba4fd24",
+      "published_sha256": "86cf3f8d3ac2068b9aa4b6094c08b50116a4d7936391bf6e551fb03feebb1e2f",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "1bc28a6160539ce15e4680e1de69a3b2c0bba09a62f2f7baf69d9f8521953d37"
@@ -932,7 +932,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentHomSuspensionFunctor.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "07b8d4768b0b06af238556a9f6399549f8db10d454186a6ee0a5ed586b32458c",
+      "published_sha256": "f286f22838ab9daacdf7e796fd95ec9dee920f25a9e9d96f2c28422e47f6812c",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "b1b31adb0026e43f985bf6007f21dc4c63dd4eb9dce074f007a698c54d658a65"
@@ -941,7 +941,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentHomSuspensionGenerators.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "29979a45743505edfb418b41068ddf05d63ad140f1e24a435979e442f173f3cb",
+      "published_sha256": "e11731eea5bd1c2043334ae29d99e58a70e039dcccaaf929f6efa5a0252a278c",
       "rationale": "Use the existing bundled enriched category directly after Carrier becomes the canonical EnrichedCat specialization; preserve the original object labels, complete Hom data and all universal-property maps. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "85a456de1528d993458bc230914ebe1916dea29adf10b7450a6792a66821ba8d"
@@ -950,7 +950,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentHomSuspensionUnits.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "a0fb1965ed11d6db44c9c7baf6294e55f59e9cbff096cc7a469de59134750d4b",
+      "published_sha256": "8f974e8b0088821d6ce25cf72e88d02f6fe8dd1d469f3dbdd280dc69d61c864d",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "357e6909615c56b7e947d227fd549b7948bbd4acacbb5769fad5a0ae47710f0c"
@@ -959,7 +959,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentHomUnitsAndEmpty.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "d4a56e52f0fbb976207d0aa4e9c08dcb5a179c693ec13bd7a6db7708327fd29b",
+      "published_sha256": "6c963306c4c473d1ca7cd55220847803eba6a56862424d034a372dc5191e2afb",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "42a8f7e652e811643af5d46569b4b5410c9f4de1a728016b6eb727d9b9baf862"
@@ -968,7 +968,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentHomWholeOperators.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "58ff0b6d09dd79625601fa6523c20dcd0b1452ba979b0eaf440f6a92e75b4630",
+      "published_sha256": "620eb40c39d0076cdb69e1d50f43ea6572c57266214cf87ab9b1a2cb872668c3",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Use the existing instance witness without a redundant explicit instance binder. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "a37c91648c8e7237221ddad844e297d296eeb0194fe5dd39cf764213b1bbc19a"
@@ -977,7 +977,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentHornBoxFaces.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "8eb51b22ffe716a65f0a27ee13b94926d190033803294a5d2a6365608fcac23b",
+      "published_sha256": "7819506b0bac9c04924e318a628881ea20796b39f045ecf852b37e91c463bc62",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "99741e575c576b054b076bfac0558987bfb96176579268227e7ba16feb0d00b3"
@@ -986,7 +986,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentHornFaces.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "d22e31f582f7dd300f5ddf68bc09848f969059ebcd351e7e7fd93103441172df",
+      "published_sha256": "051b1f93103444a6967c91f6e30926267d3c2af800112f23b4ee8259d7f8422b",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "2fb88d9d298529bff9f9e50555dbc4c412fecfbe168176c514f1b0471d8e74ad"
@@ -995,7 +995,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentHornHomFaces.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "db3010b70920a1e186f4a187927f848b15acb089325faf8519124e4ec10c740c",
+      "published_sha256": "6ace5e52f092f89f1b3b7f56b75d50e2ef054cc5107085c2ebe1eec4b4cca861",
       "rationale": "Generate the existing retargetMap unfolding equation once in its defining module with a local simp attribute, so downstream modules share a unique stored owner without exporting a new simp rule. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "e9ee8581a715f9b55f9a6a46958d0109df31cad7a6d56325f7525aacaf432fd7"
@@ -1004,7 +1004,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentHornMapAlgebra.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "f2607260dce1691bf13d596bc76bdc8275f1e8d164ce79b0ead42634193ce606",
+      "published_sha256": "4f0a55ee9327f5a67e2f644eab8d807733d18e4e54c1cd3d372f107effd3c443",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "8baa13b0a46bd6956839fc81110863f61ea056d278d18171400ebcabd9a16d5a"
@@ -1013,7 +1013,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentHornNegativeMaps.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "7880555781c63d1f4a80e1b694c1839ede814d175d3080068fe7b5b21b85d71d",
+      "published_sha256": "5996339fb719d6c5d5ee88f50ddffe4acce23b78ec34695ee6013c1d0ffa083d",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "3ad7f77166ec72838f86d2b853777bf17b960e29e0905da26d5e20a60401943b"
@@ -1022,7 +1022,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentHornOutsideIntervals.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "e11336a0fc574ca73a1290bc96fba11b57c72a57263d6323469a935fe6d68374",
+      "published_sha256": "6552dca468e9e48e8f51c6d14ddfa1049940f7eaa4b1fa12c6eafaeb0162cf4b",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "fe93edfd53bda0d6425539a54fccb4fed31cc155301777c76cd09d8c2d55e3ad"
@@ -1049,7 +1049,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentIntervalHom.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "3929ea2a396f9b4d0a2d7255106bafe9a6318c8a06c94225f3996f06ede99995",
+      "published_sha256": "20e7c5b1d927512168f725d66f6903d371ec6c4f2babcb325060ec1995478d14",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "1bb2e009d53b0e32b0c1330292c215709d5898f4566c91134e3d14ac6e820efe"
@@ -1058,7 +1058,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentMappingCube.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "b5a0d4a75f8ca8f567719f3445eebb5901a15b22547d81c0c8d7452b8bdcad78",
+      "published_sha256": "f65108f0410fb7fad7338ddd6adf310b04ade7149fdfc218d4eea532c191df7e",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "b41348e7522590eba443bad94d1793d14827b61d8855faab62edd70d6d62ac92"
@@ -1067,7 +1067,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentMaps.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "c1904571877a506bce6c52151f1860aced0d914565e83cd41d0384f6073ed27e",
+      "published_sha256": "e4c63389795a194b538cb5c225abbd89288b71596bdad09aefff02b52b1cdb98",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "c89c9dcbbf67b6bb74b0857e48616d9da81e11bea044e8202f7d3edfeb7a597a"
@@ -1076,7 +1076,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentMaximumNerveOperators.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "989ef9b3d853bc35b5a411cf28e033df1dd92549f9ea543a780fdc947c20792c",
+      "published_sha256": "5cfb61cea1f442c51c1b7550f80dc27e72803711d6dc1053d1e2b62e7cc4a186",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "7cd3d054122d51d2756ed8138cd6a9339f5e189d5b9fcf84652037b94cc6ce3f"
@@ -1085,7 +1085,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentNerveProducts.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "42638364e1dac0787498136b80fc0f0e0b0c6ea8655e9cb6b62d6c609c89a584",
+      "published_sha256": "b5d00ef3adbd685e822be57037a66eb02741493c4a12c34cc841fc04f37f9612",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "e6eda3b83273b785818acb7ddaa22debc82f3a4245bdb446242341b581dbd7cd"
@@ -1094,7 +1094,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentNormalizedOrderImage.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "0562406bad2f6cc940cad6d4d5b620c6caaead5a135df0123a680a98615d2e43",
+      "published_sha256": "aca01c34eb48f2a4604c25f1dcef830cc6aaaf60cf65513b9778504b89afa11c",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "4f0846874ded61958d0f1efa569eee8ef556e02da10a40a2f3c580066d665a91"
@@ -1103,7 +1103,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentOpenBox.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "e89c254e548c30f0ad5f792fcfcc4d8c45b4f6ea4686fafc2ba8a4b1ebd40482",
+      "published_sha256": "2719763a523df6378974102499146fce991b17e009b31ccc85eea8da629e3b86",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "ff4d628f5003963246288abade33eaa16d64cd87329f449c5e7f5eb671109a5d"
@@ -1112,7 +1112,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentOrderEmbeddingFace.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "701c5cdacf792f44e56595c89b34c8d9077903844b96d45b541d2d5f3b37514f",
+      "published_sha256": "32d593c2d84fe6e5a3a916c327375496f04c14be830c7ef4599935d6e2e7ad7d",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "e3c794f564716143a559c7172812ceb67407690072cf999f3a57e83a5a58eb1d"
@@ -1121,7 +1121,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentOrdinalFace.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "1513f73971739d675d837eb5ca51b7797d1e8a9af7b9f4521291d966be637a0c",
+      "published_sha256": "beb1ff4154428648da7bd5977afaa6e99cd5a4e0401c539511b2772e6eef32e6",
       "rationale": "Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_sha256": "0f9f0c787c8fa60c8c84670ebbfe3c8ea2e168bf4311654e41ae3b7a6c591734"
     },
@@ -1129,7 +1129,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentOutsideFaceAlgebra.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "9d0a8c70f1935608d50ee20802221f053d2208f22f8b3ca6f077551069fe9513",
+      "published_sha256": "0a927597fee5e55bff84fc8feb965db8655f9490e4223a65d05c853bcd5dd6c2",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "ee8d9f24bbf4972a934ac093af320c75387263a12a58f038842549f698177ff9"
@@ -1156,7 +1156,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentPathEndpointTransport.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "40aa69085f162fce82aa3783fdcbafad8f5e347c1fa17d65c9428e10dc13e369",
+      "published_sha256": "c4def94a759fcbe1530110c619365422a84b51b8a6ecb90d6a2cc84338050a9e",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "8528ee99b90bbd755efaf6a179992e51739d235d5490ba31bbe984e0f57268c6"
@@ -1165,7 +1165,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentPathFlagComparison.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "6ba7f5d4b284dd5a1fb7e47043936a400de44344123747c017d8d9ee945eb18d",
+      "published_sha256": "00a25785329bb2f3e4f7d475b017bcd6c96d58822ca3eb2889f61f5aec9b87c8",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "8d52679be928521964792a2f319a9899b53963858e07dd8b801014c70d41286a"
@@ -1183,7 +1183,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentPathMaximumFlags.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "aeae7526b38aae3d386728d6bb39683e245379775e57ef0b2649a6c12c3a5470",
+      "published_sha256": "1b875f8e9446353833b89ec15abd1a3d7385689c2cfd2de8309728e58c883bc0",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "51f69ceea32de36c912cf469e272204c992677b9716a6a38982e2c2fc4c252f2"
@@ -1201,7 +1201,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentPresentation.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "ca06402e243a8846cc8fe435f9280121fa67e88bf96d6000fabfc73ec719fac4",
+      "published_sha256": "13f01d7820ea4e5eede00fb6b5584bfdb8d06d80e46e188ecb16a2e584e3f535",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "fe0f0b4a7d08b80b6604c1c0e45955ead3b5bff49aafb3fe626b9406b052c25f"
@@ -1210,7 +1210,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentRelativeOpenBox.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "9eca69ba1f0ffea06a33a2d68889a51e8a4867afc54156e40010cc45b16f20e2",
+      "published_sha256": "7d41c508a5fe6695a7b8c373fb1060c966117ef703b0d133d51dd92c6211c258",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "03d3099cdd26fa307d5e00e2dbf429d10d6bcf405ee829442f0609eb2dc938bd"
@@ -1219,7 +1219,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentRepresentables.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "feb50748878ccb6e5580b01c68c69744aca4aa95b6669ca74809b2f871383b97",
+      "published_sha256": "5ebcc29620dbcd9c589f558fdce0e5baded55dce4e302cb7ec24921d22de5bcb",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "402432aa4e920d3517948af39df7ccc25227b22e61843cececd66cd6cbe533ca"
@@ -1228,7 +1228,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentRightCubeFrontFamily.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "c5d2a90058704adc9c1fcc4c3a20cd166f5ddf0d5ef52e1625ad1bd0d6d56daa",
+      "published_sha256": "e77ad2f836f1722093c7c1b691c79857903f6580f95cc4c5265b68b984fa5690",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "58c8397d658e2887297f47304c896632007bab8758d0aaaa89bd29ac0a867839"
@@ -1237,7 +1237,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentRightCubeOrdinalEmbedding.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "62b53ebe96f7f95c8cced6cd1decd0852dc0cc4a4c61424317949a52047c1144",
+      "published_sha256": "6c5c85fc0c45ad314ca4fa203e36f3959ab84988bfbe94d086d1ef6c22638e29",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "c60150762973252cf13ab9ab0801929adf739794802cf50186b2a8a23718736b"
@@ -1246,7 +1246,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentRightCubeRelations.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "73cba43e1436c6703165a348a1d5194b1902a655548ec8fce974795e4ef6e2d4",
+      "published_sha256": "770073418272f7d7efbffb7cdb613f19cd596f4bbba9125677048a7440d47310",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "a9a0173b1fb8dc104a74de4fd59bd0375d1d84d88f9fd021def1d4d8bba85d8c"
@@ -1255,7 +1255,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentSimplex.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "1411d9ac20c2a4f09440fdb7a8384c96cc7676840cb80e3f402ac2cb2ecf7bf7",
+      "published_sha256": "e7e86241d4f76b7ddd9845ab18b9396919d6b6f5dc4839cb9554c0dadb4cb379",
       "rationale": "Specialize the existing simplicialNerveFunctor rather than constructing a parallel nerve functor; retain the coherent-simplex operators and full precomposition and postcomposition readback. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "bf1b3d587d19c3e458527a4862f16b2b0dfaba9191ab6b6e882b91a23f44f1b1"
@@ -1264,7 +1264,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentUnit.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "48d7d821a07499938e371bb4c80956a735204b91a286a1fa5701ac91099447c9",
+      "published_sha256": "4d39a4f6914dfa415084352785671cc914ef1f570e687d7b88d1552663bc6495",
       "rationale": "Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_sha256": "542bc9eb27144e83cec0fc2defe9f3ccae56a4679dc71dddbe4c552066b3f397"
     },
@@ -1272,7 +1272,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentVertices.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "8ec930527f05fcb6c5b6c133977126ea571e71bf6520fe7f619f92a281a76f72",
+      "published_sha256": "b96d64fdcf1cf386965d79dd371fe62bbc8d09582cb85e09fc167554140546e3",
       "rationale": "Specialize the existing SimplicialNerve.vertexEquiv and deduce the full constant-simplex uniqueness theorem from its injectivity; retain the zero-path inference instances using the generic path lemma. Use the cartesian monoidal tensor unit terminal morphism for the map to the unit; object/vertex and constant-simplex constructions retain all original data. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "d9eb24f3c9d35eaace9b0f5632dd81a37c2e8606d0f59d21e5b17d16bbcd88e1"
@@ -1281,7 +1281,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/EnrichedEqualityTransport.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "f505f41e2a6bc3455468a767967ca7aab977d72f71beb6e1434e22a8ea795a5d",
+      "published_sha256": "89cd751f861a933546f235e0bae99ad9b78a1e5a3b5916c126e7091068019666",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Specialize the canonical generic enriched equality transport for the Hom definition and identity/composition/cancellation laws, preserving every public binder and endpoint. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "16372582ca479881491e7e36ccbe365d49544c62acb8974f81df7beb8458de45"
@@ -1290,7 +1290,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/EnrichedHomArrowRetract.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "d45e76346df814910851c43d37de694b3c946b41e9080fdf42329cefafeb6b81",
+      "published_sha256": "7feb46e7df71054fa4249ffcc1541e3ff4e9c791155fb856f92584c4c8ddf9da",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "545ad7fb9c60eaf63580a91a8fc411dd008597c2f5b154ad055f057d0e4d34a7"
@@ -1299,7 +1299,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/EnrichedHomEqualityTransport.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "5279e4dfdd4f9ce3f4551ccdf01b665de0149ab21ecc5fb8ebbf064e015e66b6",
+      "published_sha256": "e38f3f1e7f0745f6836bc4815a29ef87b5c1373be7b8052c056f96d50b5052b8",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "6af0e25ef5b42adcabe04b217ddc88b88812deaafddfd11aebf11ab1793eea76"
@@ -1308,7 +1308,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/EnrichedHomTransport.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "2cd9411012c9103ffad53798f63ff71c737dba1418990ca72b823e112b8000a3",
+      "published_sha256": "f5815c7473cf147df8ca6586cb5666880ae1f8e8be357c3c8424ac2d50f451d7",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "eeb7761abc502559ff60ff0683a23a919eb0606e2b447338fc4657dbd2ca6902"
@@ -1317,7 +1317,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/EnrichedHomTransportEndpoints.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "027282aa4b8abcacdb2a618d2f679cda4307fd0b56fb6465aa2aec405dfe3fc7",
+      "published_sha256": "2bdce95511c71ae94126deab6c761867f518bf604d419b8a4170c79f4f194234",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "30ae05769024cf08e9c8ec6937630b2dca1d3c0542082afbd90499867869fb60"
@@ -1326,7 +1326,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/EnrichedOriginalHomSquare.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "f7ca6847472e15097c213f7b876ef049f38c67f905a245a4151bacb605f9ade7",
+      "published_sha256": "8e5be3aee67e788b525f1bcb67560e8cd122120ca36f4425e61377c544a67b0d",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "d42c2669b047b3e690922a52637e9db4739e84d58a5c81d7968fb27d67a795a6"
@@ -1335,7 +1335,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/EnrichedOriginalIsomorphismHoms.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "032668c6c59aec9d3c9a8732fa5efbf8470ef0bfb81af3aa76457b13d7e09007",
+      "published_sha256": "76a0934af2294b656a055cc73daa31689f356de7350e6ca4fdb64f06662fc21e",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "c16171eefe93c1d510e4256e940bcbd87eecf31dd51cfe3acc8e3c9b975d5acb"
@@ -1344,7 +1344,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/EnrichedSingletonHomUnits.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "6a1309d2e9743e1c0841c9a53f6fe3dd553b5442167bf9735cafd19f04658c0c",
+      "published_sha256": "baa7e4b52a4d5c5ae13cc65ba439b2e892665b4749a58079963fdda3930cd600",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "ccaa9adef6aa423f6a00c451abe2871bffbd4472c1a4568c83f81f7ec1269449"
@@ -1362,7 +1362,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectCodiscreteTerminal.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "078091574efbed01a1224ef0632a6a8eed59701c1037322eb91863e3d972f4f7",
+      "published_sha256": "2385a7c6983c82a62019efce46a3dc81f961d4a4cac06af541a0ee297813fba5",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "ab0e12048a2c5e27dc76a25e71f073537edfb46cb4fcce5da0b5924fad14ae6f"
@@ -1371,7 +1371,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectColimitCocone.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "8d5dc69ea7120897dba821e3ae5a3d7b923073c43d38f6c1aef812869fe206a2",
+      "published_sha256": "e6cc706c8706c3dc40f8a1467c3ab9eb45c1f30ab232bad53df89aef3182db5e",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "760d183f65fa4726b9b410faa3b697c64319ca011fb312fc04b604d9510f0058"
@@ -1380,7 +1380,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectColimitInterpretation.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "a06a0f9072f49d2cf55f41c01db45260342a61f7ef903cc16c90f1092a791197",
+      "published_sha256": "9c734ee2babfb1be256d15165e018d6b006e1e17194af964beda32574777666c",
       "rationale": "Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_sha256": "c88880d983e9079edb7925b49f8af33486917c09cdfab7f5b485cc0165749e3e"
     },
@@ -1388,7 +1388,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectColimits.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "caaa1feaa59ac20fbe834d2e25255a63e0721b5b0d4d1be9a7583d16ff6080d9",
+      "published_sha256": "67175c3717b927f4bb8e491a78559f947d35d275c6e0b113ee7cdd93f719c37c",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "9db164bc90546c25bf7e37d2eef270eed239df07b0533bcbb13d5fa0f343e386"
@@ -1397,7 +1397,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectDiagramEnrichment.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "bb58c180da10ba2e6868bf9668223e999956828aa687f57163863e7721bc8f8d",
+      "published_sha256": "9f74015bff9241309e840e77d459adacd201511e44ffdaa138cba6180f2d90b1",
       "rationale": "Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_sha256": "2b4168cc8afc4537cb3678a0254919d9674bbb4b5d48a6c7f1474c63aad252ad"
     },
@@ -1405,7 +1405,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectDiagramGenerators.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "c57f13f09540f16e6dd1729fe5f2187497074c0b5d18c84e54194502b346973e",
+      "published_sha256": "40f8815a7190d8b23be816652b8ea24a4fa0c4d278f5da9dfcda52190056d3df",
       "rationale": "Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_sha256": "ac7cf743c3c97f0fc23394251110210f7bc8cfdb320ab199202731b1f701810a"
     },
@@ -1413,7 +1413,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectFreeAdjunction.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "e03a8b424ec7de57665d393ce0a7ecc027a57b8e9a4f44f6c9fb2d7fa34ab2be",
+      "published_sha256": "7c0f5286f2be3b97939f5523d2ea359e91ecfdc7074d32d74d2cd7e47f77cce5",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "fcc6254cf7e3489b8e8725dc95a33ad2e7db898a4cb0c0ab5638b8abe7a8627f"
@@ -1422,7 +1422,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectFreeMonadAlgebra.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "d80066e83c9b07880e102675835bd2ab30078e5640cc58b44288f4b2a5f1c43c",
+      "published_sha256": "267c9d266f53fd78a971c59574a27569b5f47665e65e9e98f3a32d95f321c910",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "173d6fff6f1abca3ba3d87883d047f9b0e98993eba682b6ba086ebac7b8d9a34"
@@ -1431,7 +1431,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectFreeMonadComparison.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "516d97a112341fb732062c42b4647ad91395db833e9d91e9fd325b2b2df99c7e",
+      "published_sha256": "bd038fa74389247e7e426fa511c63d24df34b7d494d836068cf69b62be6adff1",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "9c9925725bc0bc7612d6912c013033a51eaeb4a2fb80ef273fd2d21d92a9e986"
@@ -1440,7 +1440,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectFreeMonadEquivalence.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "900fc445f6919e7d1d167f5c45ed40cc01f059e3d64d9c6f7ce7cdab5f70962b",
+      "published_sha256": "d7004d80a620510dcca8323ab0db6ac2ccf60cb94f73ee272644edafd1e89419",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "572f4062bea8ca49b337bf00e5d2bb39e4467ee92bd8c564f3eb339018445081"
@@ -1449,7 +1449,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectFreeQuiver.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "a5fe4529de5da4a46da98bd38e955d2076ff7b4086d85190e4af083bafdf509f",
+      "published_sha256": "a88e72faf3687d50e1104d488a6d1ed9478cf486c406463556900d288662d8b1",
       "rationale": "Use the existing bundled enriched category directly after Carrier becomes the canonical EnrichedCat specialization; preserve the original object labels, complete Hom data and all universal-property maps. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "d498ea93c8003d2aabb164c6b575d8eca86ed5d2d5ebe99a166340c088d6b99a"
@@ -1458,7 +1458,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectGlobalPushout.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "2ae42630f4b3aa234ced60b702a90ba3ccda3d033dcb3c66333e81644a889f5f",
+      "published_sha256": "94382f7553fc5c26fe898c2a5d6544b209de3a5223ef5e5f4a3f36f275125aba",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "30c569f3a6e62e327f23bd8821b840b359d82977e024de1b8179cdbb28e650b8"
@@ -1467,7 +1467,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectHomIsomorphismRecognition.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "fd6b8b6b62f0e17c7accd88f5e3ef8a8bb71edd1dd40a19c3a50d5b401b466be",
+      "published_sha256": "e6c044859b47611c14b49d9f052852202e663385b9ea42022cb95353233c0bbc",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "d612cea2cdb7f6d852cd215c5525ad75d55f851ce966e55436f5ac5d96a24336"
@@ -1476,7 +1476,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectHomLaws.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "8c79922cdfc795bb3465698cee3a22350089e7cbd48ec19ca4e06c19e4ecf478",
+      "published_sha256": "28c8277dd3b337a8bb09f421f240f33cd6c6511b0fc6e1dcc2f48a9d5743b08f",
       "rationale": "Use canonical enriched identity and composition transport lemmas at the original fixed object labels. Declaration and module prose is stated in mathematical terms.",
       "upstream_sha256": "d06218a09a79f48cdfebd0f2e48a84482c44f97f4770942c02f0cbdb78a48abd"
     },
@@ -1484,7 +1484,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectHomMaps.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "9b4cc70c07477fbf95dead9ccd186b0997d7b82e0586bad53c4f60582756a449",
+      "published_sha256": "12bbf4498ca2dfe3b746ec78e7771fa99f2e94278b61afefecb7b539d1613236",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "71b848deeb406e4802482735ae2a7016e9a727aa7f427750428b51b01ef145e9"
@@ -1493,7 +1493,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectLabelCarrierUnit.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "371283c6420d89229e635d02e88b9b5122b436dad65b8d9515b94c3939ab476f",
+      "published_sha256": "bebdc9e3671eddbe71a9c5fef15fc871479be4e6c7485c25034367b234f8449c",
       "rationale": "Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_sha256": "ef4d63d84f4ef5a7b71d50ec4042a34104316e151caa90b0cf2284ba09d2063e"
     },
@@ -1501,7 +1501,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectLabelCarrierUnitNaturality.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "5609937c9924f4cdb631872feb202566386eca6a46b28ec9d86eaece74a46c58",
+      "published_sha256": "591a6f496e5c18dc9a764b9cccaa15a96cad35983cb965997c7754b85b74797c",
       "rationale": "Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_sha256": "acb1afbad9a783454b944a72b95a37fe757f539feaaddbb5cf97095ff2d953f0"
     },
@@ -1509,7 +1509,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectLabelPushforwardAdjunction.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "da3b6b30aebcff31b65f4394a650d6bb6559949a917ff9b55d461f5eba0091bf",
+      "published_sha256": "19c0ea65b8b2296d8f724edfbd76e2b28a7b58c32644f752c00bb058eb836fa1",
       "rationale": "Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_sha256": "2fda4f94392d942bc979ad269dac48328d33e2df5e9b9ee1547968b5a2e6fa71"
     },
@@ -1517,7 +1517,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectLabelPushforwardFunctor.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "b87876372987718a94dc6e3cfd6fec9f2af0b9bc6fec7e39387bab4e6e2d14a0",
+      "published_sha256": "384da8eefe8fe03659748e5ee6d35f27b39fe7f93428b4610b0987380574eb02",
       "rationale": "Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_sha256": "db3d9c7b2f91ece2c4707914fda011664e4b38e10c76a5846641265e921da11f"
     },
@@ -1525,7 +1525,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectLabelPushforwardInterpretation.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "372e3065c6cbbb6e6dd9e27f9edc170acb7e8ecc5f78cad77b43aea80fe9cb60",
+      "published_sha256": "ebd0e1f3893f4c9d9f7afe1acc1154dcf94530fa846faf0e2ab8b6b0626ba2b7",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "31737223d2e5a99b1de0ed01f64b76b56c816bc0e80a4eb117fb89800f412adb"
@@ -1534,7 +1534,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectLabelPushforwardPresentation.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "c27efe7a1e9feca972c8d5b7fcdb87d8b15daaab41d39d7d9aa1c57d4fc13f1d",
+      "published_sha256": "b92be59e6e343f5fcf155a8cf365515ed829751933260f201a1e74f96be74fb2",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "00649dc77f47b5fbf66be4dc262cb1d67eb0dee2dd74843c1127855fa4f7e0c6"
@@ -1543,7 +1543,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectLabelPushforwardUniversalProperty.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "6d67b8bab915e3cc98f7c2afa4af7b94059cc9d3aba1eceb78c86d3811ca1f81",
+      "published_sha256": "e80d417130edb66835aa62653600e15bf72f0270f9d8fc40f9e89216f50fb584",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "8c0206e45695574926d5519875b449e259b161e8cd8ed861c07c0b9bbc58e3db"
@@ -1552,7 +1552,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectLabelRestriction.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "310f8c84d5c4c2bd587e5e378dde649ccac4737158a821c38410da5e4bcf1a7f",
+      "published_sha256": "0ca6102b85c3784285c54d653cc48e37f210d1063a5500d3dff402e0c91f9ef4",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "60c3c895db88942dc035fa6ae482ed8387e7b43e9c1bb8b5e5ebe84e683a31de"
@@ -1561,7 +1561,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectLabels.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "7aff0288284859be682bef70c73e69f84aad1299649411ce6e07fc6b3b83f03c",
+      "published_sha256": "29ed490e4e3de6e392c9b91f61968dcb3ef20f2cf36e0f33e1920dc44814d0a2",
       "rationale": "Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_sha256": "a11ce5b842d50f0d5bb24a25222be9085f42b1ca3f3a34382832d9285cc8b871"
     },
@@ -1569,7 +1569,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectLimitEvaluation.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "ba09eb88c89167cffb5ed19a5b994bc63be945eff21bceeff3f5a5164ad01561",
+      "published_sha256": "496527b0b5e81b0b7e9e5935e9433ec6f7f25a9600c3d3e5b94369606438d891",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "ae6368a9c12bf578d461641978191547211df0a3d25e3b005cd1b92c1c60b241"
@@ -1578,7 +1578,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectLimits.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "9f22517f049e86aa8735d6c77db9724b5b6d4aadad74dbd3af280284ab909b21",
+      "published_sha256": "c5add24a01ca50d67ffd4d4637e492c3f641543ce6782178f513d7769a6ca672",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "9c9dca79439e85ff7e7fc7fb48d28a4d93985fe829fccab453cab2d422944448"
@@ -1587,7 +1587,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectOriginalIsomorphisms.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "b90d4fc446a1b0469bf74a7dbb0d0c04ec96c9ef3e0ca867d8f77ab5c1af3fcd",
+      "published_sha256": "c93b0596c7702d3b684971adc0ef8a0dcc62d2947e0c0d7d12440e4c581bfb50",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "a5846f6aa72d2b474398d8d59e5d42edef48efd67f6a7e9b0470228fb867798d"
@@ -1596,7 +1596,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectPresentations.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "f2988834d5fa3e130c77b00da5a4371d2ba3045af312aa534f1236bacb6ec9a5",
+      "published_sha256": "751ce21c899823bccd8bbb467715b02e04a784388cdd7aac07fbd87ee0f27283",
       "rationale": "Use the existing bundled enriched category directly after Carrier becomes the canonical EnrichedCat specialization; preserve the original object labels, complete Hom data and all universal-property maps. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_sha256": "23c603c8127f347e413b81e914d4ba05d5c632bba3c2151d5ca9af3860d76b44"
     },
@@ -1604,7 +1604,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectScalarCategories.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "353533d08b2ef44425c0180f969d2bc65e2c18a864ec542c39b06585a149842d",
+      "published_sha256": "0de0008f179d6f007f6a587c952f925a608145737209871c35d61165afb50ecf",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "cfd6f62a941449399ec55bf76c6f40c881b47970e2af3bbaeba06f1f0088de41"
@@ -1613,7 +1613,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectSmallColimits.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "ba080dd2b3456800e36c20cf3f03a7d91563f069b231998e88380cd4ce9bdc35",
+      "published_sha256": "c1e75f53004591c4122b1be03a6251cdc353839b87bc651dbc83f7e64a10b85b",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Use an anonymous binder for the shape inferred by Lean. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "de53ab2941d8056db23b277925095377a157ddb217f7dc1a390d74aef1a177be"
@@ -1622,7 +1622,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjectVertexMaps.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "0efd7e4cc6b352a3ece87e36a5d37548b687cb0c3efa32dac25d1a96637f7b65",
+      "published_sha256": "e0d2af39adad5342b6ff2ea570f8b1f8f11781bd3f1112ce9a1ee71c0bd87b93",
       "rationale": "Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_sha256": "00a79fd9a0e20d41d0b657440084b6daf7f4e0acf95f0907cc6b697760a51590"
     },
@@ -1630,7 +1630,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FixedObjects.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "09c073faadb1bae463998191d393acde53bec0cb1c34e31131699ef4ebad0f75",
+      "published_sha256": "0eb2d2e95e43818f178d6f069e048d11b5b519d36a83817cae676956c8beb177",
       "rationale": "Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_sha256": "aff929553f769d6d5367ab3ff35b32122311b621ab34bc28b7221c4ec16fdc8c"
     },
@@ -1638,7 +1638,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FreeEvaluation.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "97da385b73ef28736ad2fdc4b5a8e4462b3874537a35d281035c55fddc833f1d",
+      "published_sha256": "aafa633d719476194eb3b913ae3aee3f849fc5646e3f27db87e18c08d1ee3875",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "e789e59c05d590bba4cdfb73a2c26ac0012cd7db2472c1fd2666bcd505f44cb6"
@@ -1647,7 +1647,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/FreeQuiver.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "c6085582d4e5fe8e63605ba3ac2de150f35153475ed79dd0ffc5d335e8916d80",
+      "published_sha256": "a90f5484397e311699a7e5f3d8e4573ffb13d9afad0d33e90ec583e1f865df73",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Supply the atomic-degeneracy witness for the corrected computad definition on every simplicial quiver, preserving the generating Hom family and all scalar operators. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "9df921f9ee49755a1597a18ad0149be8db0fb52f581e17470fadc547e511c0c4"
@@ -1699,7 +1699,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/LiftUniverse.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "0edc576dd7afb1a29d92790889a06ad36ec4018c5cf7d3da8a3b88c01f9927b1",
+      "published_sha256": "e6391915a78ae2e87d6d4c736eda569f36ce8aef2e91d265925815db69ef4798",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "7e7fd05d891e02964084ff426e62063b7a45943357ea7fb10cf465dd3532b1ce"
@@ -1717,7 +1717,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/OriginalCoherentBead.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "0bf853ca2042555b8faf5667312b9d05bb0551f1b637a18c25ec0f93ae6b40f0",
+      "published_sha256": "a02762cdec99d4bb37707f26183ce3020e111c89790f65e44a3677c9ee8ba541",
       "rationale": "Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_sha256": "0979dbca40894877e949702c10e53e8a407eee6846c92935d4769ecd2b9e50fe"
     },
@@ -1733,7 +1733,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/OriginalCoherentBeadUnits.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "558b1d6a52e8dfbb0488e24afd2ec9e3be84e448d932e9bce763100ba2fd3c46",
+      "published_sha256": "c9fd9116029cc688185a7db0cbef1a9ddb7456f1ba5ec0be9786e45e3bc45de6",
       "rationale": "Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_sha256": "a5ce0a22359af30567255d8aff01a210ab04335037e280f2191686dc15fa7251"
     },
@@ -1741,7 +1741,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/OriginalCoherentSimplexInsertion.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "b0e2af75b57b4c7a7183df6522bb306e0a919608e866cb0a9f6024333f514cb8",
+      "published_sha256": "b174670b5d1918ed7a8a4e8a35b0a9fc2085dd0e8e6762713c701c0b16aeaaed",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "5281eb4ec1927e952212c9a17b9b679fdc9f357edb918511832e93877bb69fcd"
@@ -1750,7 +1750,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/OriginalCoherentStandardEvaluation.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "fb5e0d106430393eb973137545bf2fc38a8a35bb8cf99b7f050ea18a9531a554",
+      "published_sha256": "8da79a908f9b3b4f3c6fdde73bf3f7464bc89d11d5dd91b8dd980cdd7f122419",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "e51ca7da9dabea72fae1c3ed451417ff8125deab1b9d697798b023cbd6124439"
@@ -1759,7 +1759,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/OriginalFilteredUnderHomDiagram.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "d9037a5f05808aa5e83ccdf9e493ccf03de8f1d5d7048075928febf327bd5c8f",
+      "published_sha256": "4d1c820bd99d44b0898aab49da25334e0e8e949f288bc879894a3d13146c7b96",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "2ca881c2c9b861bd5d532d70c758ece78c9f08aefd297c9598c7a82b003c1545"
@@ -1768,7 +1768,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/OriginalFixedFrontContractionVertices.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "fbacc393b849fa4ceaf4afad2075a98e2168c10ae68f14f75e26db5f2a30cafd",
+      "published_sha256": "26c6d55f1b2032ccf70f02fa815f43d8c811d62aae67bcf6eebe816a164baa5f",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "fa34d7df81cc781e2149a52a17f2d484d3dd7556453148ef45da925d5c1d89e1"
@@ -1785,7 +1785,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/OriginalFixedFrontZeroIso.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "46cc0a6c536efd5ce86bbd6d21958adaa21eb4cc51e3140abd0724eba5f7ac79",
+      "published_sha256": "8ec33e268e2e24cb174611d611bd2d3f393eabbdf82c7c83dfaf2d08c96037da",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "1dbdb05ace1608539ced9b98ec4df51b969affdce2f54aa2c2cb72dc3a1b8847"
@@ -1811,7 +1811,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/Presentation.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "03719908b121e3b1e8407df0d88fd70be04add15578673270b8a6a30f9202c1b",
+      "published_sha256": "1e3280a7d978a2e9f3c02645a077c9b4fb0504ac467913e5c3cf9fe7db601d6c",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "f289a7444ba30c8a25ef535c8d02a6402a2c7ab8d6faa3c224c7aae4f8008e16"
@@ -1820,7 +1820,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/PresentationUniversalProperty.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "4566766381227dfa3aad3f130a0a510b45535d7f6ded7ea0a61742e84cd23605",
+      "published_sha256": "5848e76d3f116250912e45d42cf9c7ee4f21405902baeccc79015e49a0c267f2",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "dccc5608ad09bb5a42cf7e135a0e7e36d65f85cfbe4e9bfd4ff78d2caed856f6"
@@ -1846,7 +1846,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/ScalarCategoryFunctoriality.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "f527a00120c73d7df6092cf7e10e9966ff1a7e3a9c630c10c696b263581f407d",
+      "published_sha256": "4abfe71949c6a7bceb3c5ccd1bf2a08a956a961829f5ceef573c3c5e9aab5661",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "8ee89fd6b0031d633a0c7ca8d40f57fdf11cb800c36d6b2b1b9c8a355e746140"
@@ -1855,7 +1855,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/ScalarCofreeEnrichment.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "c81a277021322e49d9cad517e36a5a1aecc2848bd41fc082bc2701848dce5d80",
+      "published_sha256": "7bb14a7587bc2d4c8e8d2e73e2afe85dc5327b58c8eb6a69cc91e937592dc636",
       "rationale": "Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_sha256": "7522a5f55ca98118cee80b9ea14f8ee52af2ab7435f931f8473394fc0a91a203"
     },
@@ -1872,7 +1872,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/ScalarCofreeFunctorUniversal.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "361d7fe5dc64b32bb5df6209ec1360bd3ddf9d0878ff9ab2eba30a24f4ee7b66",
+      "published_sha256": "33cb67f5290dc5284ed0acd5d03d8593641643fd960ff0ee275d98170a20e1bd",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "45c2061772bd66b0a838d125dded0eebac6f017c54b0a2914dc333bf5494f131"
@@ -1881,7 +1881,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/ScalarGroupoidCompletionEnrichment.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "d4dbd8423d96bf4f548ebf0d342ca773884f532a2bb903b09775ea289571ba7e",
+      "published_sha256": "67e0578e1199ff6746e2e2d7fdc910cb57b2db6b56f34f56f9594fbdf1540086",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "edad3ce953c0b5dcdd060c596250e9b90dd80ef4fa9fbc10a6de2e5722a9ecb8"
@@ -1890,7 +1890,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/ScalarGroupoidCompletionFixedFunctor.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "e2ebe83b0ea2fe3c5fc97030f1d24d1e0e8024766716149b0716f7121aad39ba",
+      "published_sha256": "f9463fb9a0b807e3d2ba2d117057d7433f3ba41de9f717a25e0a65458c421e28",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "1c0cba010d2256a10a114aae4cd16947e996dff4e9c67b19b4327951873178ef"
@@ -1908,7 +1908,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/ScalarGroupoidCompletionHoms.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "24cc65ab041f0573a8d4661395724c6bd3b2b40cb70d7c4ec621fd51582d8a1b",
+      "published_sha256": "a7bba20f15fcfdc0c516124293dd8298a29ff8a3187e209c60297bc0f54fe7cf",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "7883aaaa1600240301566604cc94ec5793ee37c13c7f29864c13c5fb6783e723"
@@ -1917,7 +1917,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/ScalarGroupoidCompletionLift.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "44affe7f6022e45c02c456d69ae58f498804eb4a14ce3f97bbb7d99b5cb304af",
+      "published_sha256": "1838649abf51e3d3a71ef2726300d6e9d26c8b85dfe5cfd3d631ddfb9d1630f1",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "a5be9bc80186d747c25c194238f22ed972754d1ec16c0dde533d01c95e4e0ccd"
@@ -1926,7 +1926,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/ScalarGroupoidCompletionUnit.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "dfb96049f5568b6a0cffa5ccbf508f9ff2099606ddc652be91f57b6a8902730b",
+      "published_sha256": "f869c3a9d1cfaffde1f8c5b58b317a7ea9760f0d1995432d1283b031a403453c",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "b5320012f14f7f45c468a569f4e2f85ec0b78725ca88c358751d7d4d0c6fdef0"
@@ -1935,7 +1935,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/ScalarGroupoidCompletionUniversal.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "c11df1086f0aa1cd8bf7251747bd01e50d45369b3615be85c13f04eb00636d18",
+      "published_sha256": "6c7ae81bf2882228108b242e1b6d8606e6da0b2fc3a504d1f3b8865d10e8e8d1",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "23560394e6c83fcc23b8aba7f971152875f19bb35e736257c41ed07f51b76637"
@@ -1944,7 +1944,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/SimplicialFunctorObjectTransport.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "85d37df21cbdcb3bd6307303eff7dce56fb8d1b8588784fe0cfe7a52004ce77a",
+      "published_sha256": "7e53794ce004397b5a9a5f52e16b47ac261d7f3978f98e81bb81af8239c41bfd",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "bb431c8219e18bf03b3be62a090b38745c27c5fe157167005bf002178cb177e3"
@@ -1953,7 +1953,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/SimplicialHomCongrFullMaps.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "629782db338d848964875686d8f5d9c71c7f6622df646a1ad3bd9c34f41589c8",
+      "published_sha256": "0ed10fe3c6db336375b8023b90261f4d959f8abc05782d768f843f255cad0bd4",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "dfe4067859248b92361f4f0c0117442e14cf39935720d5ec07d0cb4e7df9daf2"
@@ -1971,7 +1971,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/SimplicialUnitScalarFunctor.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "43bd9bfb210ef3cca0c61d25071b5e367715bc14fdd5c61e014422402991224f",
+      "published_sha256": "cdcb25b0b07bb1da76314b5384850318e5e5e8a557fae69f189c2315aa04317a",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "aef0b06012bde036aaa1e21dad6246975221211f3f2254948c7eea03ef04f276"
@@ -1998,7 +1998,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/StrictCategory.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "b8e6e656caecfcd8d76d2d5f51fdd70a67ca5eba461d9d739e0d907f91562868",
+      "published_sha256": "f4e64d644d7fcfa8e950d1263c3624c37a45ac32c92c1ab2cd32388de6ab7205",
       "rationale": "Specialize the existing EnrichedCat category to simplicial enrichments and retain identity compatibility aliases, preserving the original objects and all enriched Hom data. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms.",
       "upstream_sha256": "7ad4ee5aadb4b88312042b9a67d99b0c7e1cf01099f1a0cb98074c4d3d37c553"
     },
@@ -2006,7 +2006,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/StrictIsoHom.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "7171cef5a836f6bf36919af064c244304cb9b05e08fa40cd73a8bda3d30308ba",
+      "published_sha256": "c10cc97b8b0025145be79bd9c913d8e776cef4aba319cd22fe44cfc95d1df186",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Use canonical enriched-functor equality and endpoint transport lemmas while retaining both strict-isomorphism Hom maps and every compatibility name. Declaration and module prose is stated in mathematical terms.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "e2c0c3831e6ed715526612465136a20778c79fe986508c11cdb97e8b9b9ef764"
@@ -2015,7 +2015,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/WalkingAdjunction/ComputadRepresentation.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "cef8348643b10c53e3461bed59b51f5c4903ffd6cd5df947d64cde8924e12349",
+      "published_sha256": "2d17612d77aaddde3cfb37fd8cb964c9ca262d66d146334832b4559099d369d3",
       "rationale": "Reflow the original source to satisfy the pinned Lean 4.36 style linter. Rewrite documentation as mathematical statements and credit primary sources where relevant; retain all declaration code, assumptions, operators, object labels and maps. Wrap documentation and source lines to the standard length limit. Declaration and module prose is stated in mathematical terms. Correct punctuation in the operator and object-label documentation.",
       "upstream_commit": "075e9d5d217821aaf3a66cfdf09d0487a64e1f10",
       "upstream_sha256": "3696ff61c20d50927ae06be9365374aa6aee76951ec6111ff27ab2e3e92e17dd"
@@ -2024,7 +2024,7 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialCategory/WalkingAdjunction/FreeComputad.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "2f6ba53f80bb3512d1384a1b034e369eb069f68b348d8dbcf14bdbb2184ebb26",
+      "published_sha256": "57119bbc4d3411935e8fc07c278b0c70d5422fb6044369bd34ecb466a3250fcf",
       "rationale": "Correct the simplicial computad definition by requiring degeneracies to preserve atomic arrows (Riehl, Definition II.1.1), and derive the length-one degeneracy law; all arbitrary face/path operators remain available. Declaration and module prose is stated in mathematical terms. Correct punctuation in the operator and object-label documentation.",
       "upstream_sha256": "7ca4370f306e5b5dcf39bd3f2ad2f867d8114f469708b01fb57f8cbc686aa648"
     },
