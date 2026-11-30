@@ -32,7 +32,9 @@ Mathlib source files.
 Released under the Apache License, Version 2.0.
 The source is machine-generated proof code built around a proof-extraction
 framework; the statements and proofs are reused here with that machinery
-removed and the names restated in Mathlib style.
+removed and the names restated in Mathlib style. The module form of the criterion in a
+tower, `Module.flat_and_flat_of_flat_of_flat_quotient_maximalIdeal_smul`, and the generalization to
+modules of the helpers it shares with the ring form are additions to the adapted code.
 -/
 
 module
@@ -56,10 +58,12 @@ import Mathlib.RingTheory.Flat.Stability
 import Mathlib.RingTheory.Flat.CategoryTheory
 import Mathlib.RingTheory.Flat.Tensor
 import Mathlib.LinearAlgebra.TensorProduct.Pi
-import Mathlib.Algebra.Module.Torsion.Basic
+public import Mathlib.Algebra.Module.Torsion.Basic
 import Mathlib.RingTheory.Length
 import Mathlib.RingTheory.Filtration
 import Mathlib.RingTheory.TensorProduct.Quotient
+import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
+import Mathlib.RingTheory.Nakayama
 public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 import Mathlib.RingTheory.Noetherian.Basic
 
@@ -871,62 +875,53 @@ private abbrev KwFF3Tor1IdealVanishing (R : Type u) [CommRing R] (I : Ideal R)
     (((Tor (ModuleCat R) 1).obj (ModuleCat.of R (R ⧸ I))).obj (ModuleCat.of R M))
 
 private abbrev KwFibralFlatTor1Vanish : Prop :=
-  ∀ (R S S' : Type u) [CommRing R] [CommRing S] [CommRing S']
-    [Algebra R S] [Algebra S S'] [Algebra R S'] [IsScalarTower R S S']
-    [IsLocalRing R] [IsLocalRing S] [IsLocalRing S']
-    [IsLocalHom (algebraMap R S)] [IsLocalHom (algebraMap S S')],
-    Module.Flat R S' →
-    KwFF3Tor1IdealVanishing S ((IsLocalRing.maximalIdeal R).map (algebraMap R S)) S'
+  ∀ (R S M : Type u) [CommRing R] [CommRing S] [Algebra R S] [IsLocalRing R]
+    [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M],
+    Module.Flat R M →
+    KwFF3Tor1IdealVanishing S ((IsLocalRing.maximalIdeal R).map (algebraMap R S)) M
 
 private abbrev KwFF9IdealRTensorInj : Prop :=
-  ∀ (R S S' : Type u) [CommRing R] [CommRing S] [CommRing S']
-    [Algebra R S] [Algebra S S'] [Algebra R S'] [IsScalarTower R S S']
-    [IsLocalRing R] [IsLocalRing S] [IsLocalRing S']
-    [IsLocalHom (algebraMap R S)] [IsLocalHom (algebraMap S S')],
-    Module.Flat R S' →
+  ∀ (R S M : Type u) [CommRing R] [CommRing S] [Algebra R S] [IsLocalRing R]
+    [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M],
+    Module.Flat R M →
     Function.Injective
-      (((IsLocalRing.maximalIdeal R).map (algebraMap R S)).subtype.rTensor S')
+      (((IsLocalRing.maximalIdeal R).map (algebraMap R S)).subtype.rTensor M)
 
 private theorem kwFF9_torVanish_of_idealRTensorInj (hInj : KwFF9IdealRTensorInj.{u}) :
     KwFibralFlatTor1Vanish.{u} := by
-  intro R S S' _ _ _ _ _ _ _ _ _ _ _ _ hflat
+  intro R S M _ _ _ _ _ _ _ _ hflat
   haveI : Module.Flat S (ModuleCat.of S S) := inferInstanceAs (Module.Flat S S)
   exact kwFF9_tor1_isZero_of_flat_of_rTensor_inj _
     (kwFF9_idealSES_shortExact ((IsLocalRing.maximalIdeal R).map (algebraMap R S)))
-    (ModuleCat.of S S') (hInj R S S' hflat)
+    (ModuleCat.of S M) (hInj R S M hflat)
 
 private abbrev KwFF10IdealTowerTensorFactor : Prop :=
-  ∀ (R S S' : Type u) [CommRing R] [CommRing S] [CommRing S']
-    [Algebra R S] [Algebra S S'] [Algebra R S'] [IsScalarTower R S S']
-    [IsLocalRing R] [IsLocalRing S] [IsLocalRing S']
-    [IsLocalHom (algebraMap R S)] [IsLocalHom (algebraMap S S')],
+  ∀ (R S M : Type u) [CommRing R] [CommRing S] [Algebra R S] [IsLocalRing R]
+    [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M],
     let I := (IsLocalRing.maximalIdeal R).map (algebraMap R S)
-    ∃ γ : (IsLocalRing.maximalIdeal R) ⊗[R] S' → I ⊗[S] S',
+    ∃ γ : (IsLocalRing.maximalIdeal R) ⊗[R] M → I ⊗[S] M,
       Function.Surjective γ ∧
-      ∀ z, (TensorProduct.lid S S') (I.subtype.rTensor S' (γ z))
-        = (TensorProduct.lid R S') ((IsLocalRing.maximalIdeal R).subtype.rTensor S' z)
+      ∀ z, (TensorProduct.lid S M) (I.subtype.rTensor M (γ z))
+        = (TensorProduct.lid R M) ((IsLocalRing.maximalIdeal R).subtype.rTensor M z)
 
 private theorem kwFF10_idealRTensorInj_of_towerFactor (hFactor : KwFF10IdealTowerTensorFactor.{u}) :
     KwFF9IdealRTensorInj.{u} := by
-  intro R S S' _ _ _ _ _ _ _ _ _ _ _ _ hflat
-  obtain ⟨γ, hγ, hcomm⟩ := hFactor R S S'
-  have hRinj : Function.Injective ((IsLocalRing.maximalIdeal R).subtype.rTensor S') :=
+  intro R S M _ _ _ _ _ _ _ _ hflat
+  obtain ⟨γ, hγ, hcomm⟩ := hFactor R S M
+  have hRinj : Function.Injective ((IsLocalRing.maximalIdeal R).subtype.rTensor M) :=
     Module.Flat.iff_rTensor_injective'.mp hflat (IsLocalRing.maximalIdeal R)
   intro a b hab
   obtain ⟨x, rfl⟩ := hγ a; obtain ⟨y, rfl⟩ := hγ b
-  refine congrArg γ (((TensorProduct.lid R S').injective.comp hRinj) ?_)
+  refine congrArg γ (((TensorProduct.lid R M).injective.comp hRinj) ?_)
   exact (hcomm x).symm.trans
-    ((congrArg (⇑(TensorProduct.lid S S')) hab).trans (hcomm y))
+    ((congrArg (⇑(TensorProduct.lid S M)) hab).trans (hcomm y))
 
 private theorem kwFF11_idealTowerTensorFactor_proved : KwFF10IdealTowerTensorFactor.{u} := by
-  intro R S S' _ _ _ _ _ _ _ _ _ _ _ _
-
+  intro R S M _ _ _ _ _ _ _ _
   set mR := IsLocalRing.maximalIdeal R
   set I := mR.map (algebraMap R S) with hI_def
-
   let toI : mR → I := fun m => ⟨algebraMap R S m.1, Ideal.mem_map_of_mem _ m.2⟩
-
-  let γbil : mR →ₗ[R] S' →ₗ[R] I ⊗[S] S' :=
+  let γbil : mR →ₗ[R] M →ₗ[R] I ⊗[S] M :=
     { toFun := fun m =>
         { toFun := fun s' => toI m ⊗ₜ[S] s'
           map_add' := fun _ _ => TensorProduct.tmul_add _ _ _
@@ -934,47 +929,38 @@ private theorem kwFF11_idealTowerTensorFactor_proved : KwFF10IdealTowerTensorFac
             show toI m ⊗ₜ[S] (r • s') = r • toI m ⊗ₜ[S] s' from
               TensorProduct.tmul_smul r (toI m) s' }
       map_add' := fun m₁ m₂ => LinearMap.ext fun s' => by
-        show toI (m₁ + m₂) ⊗ₜ[S] s' = toI m₁ ⊗ₜ[S] s' + toI m₂ ⊗ₜ[S] s'
+        change toI (m₁ + m₂) ⊗ₜ[S] s' = toI m₁ ⊗ₜ[S] s' + toI m₂ ⊗ₜ[S] s'
         rw [← TensorProduct.add_tmul]; congr 1; exact Subtype.ext (by simp [toI])
       map_smul' := fun r m => LinearMap.ext fun s' => by
-        show toI (r • m) ⊗ₜ[S] s' = r • toI m ⊗ₜ[S] s'
+        change toI (r • m) ⊗ₜ[S] s' = r • toI m ⊗ₜ[S] s'
         rw [TensorProduct.smul_tmul']; congr 1
         exact Subtype.ext (by simp [toI, Algebra.smul_def]) }
   refine ⟨TensorProduct.lift γbil, ?_, ?_⟩
-  ·
-    intro w
-    induction w using TensorProduct.induction_on with
-    | zero => exact ⟨0, map_zero _⟩
+  · intro w
+    induction w using TensorProduct.inductionOn with
     | add w₁ w₂ h₁ h₂ =>
         obtain ⟨z₁, hz₁⟩ := h₁; obtain ⟨z₂, hz₂⟩ := h₂
         exact ⟨z₁ + z₂, by rw [map_add, hz₁, hz₂]⟩
     | tmul i s' =>
-
-        suffices h : ∀ (x : S) (hx : x ∈ I) (t : S'),
+        suffices h : ∀ (x : S) (hx : x ∈ I) (t : M),
             ∃ z, TensorProduct.lift γbil z = (⟨x, hx⟩ : I) ⊗ₜ[S] t from h i.1 i.2 s'
         intro x hx
         refine Submodule.span_induction
-          (p := fun x hx => ∀ t : S',
+          (p := fun x hx => ∀ t : M,
             ∃ z, TensorProduct.lift γbil z = (⟨x, hx⟩ : I) ⊗ₜ[S] t)
           ?_ ?_ ?_ ?_ hx
-        ·
-          rintro _ ⟨r, hr, rfl⟩ t
+        · rintro _ ⟨r, hr, rfl⟩ t
           exact ⟨(⟨r, hr⟩ : mR) ⊗ₜ[R] t, by
             simp only [lift.tmul, γbil, LinearMap.coe_mk, AddHom.coe_mk]; rfl⟩
-        ·
-          intro t; exact ⟨0, (map_zero _).trans (TensorProduct.zero_tmul _ t).symm⟩
-        ·
-          intro x y hx hy hpx hpy t
+        · intro t; exact ⟨0, (map_zero _).trans (TensorProduct.zero_tmul _ t).symm⟩
+        · intro x y hx hy hpx hpy t
           obtain ⟨z₁, hz₁⟩ := hpx t; obtain ⟨z₂, hz₂⟩ := hpy t
           exact ⟨z₁ + z₂, by rw [map_add, hz₁, hz₂, ← TensorProduct.add_tmul]; rfl⟩
-        ·
-          intro a x hx hpx t
+        · intro a x hx hpx t
           obtain ⟨z, hz⟩ := hpx (a • t)
           exact ⟨z, by rw [hz, ← TensorProduct.smul_tmul]; rfl⟩
-  ·
-    intro z
-    induction z using TensorProduct.induction_on with
-    | zero => simp
+  · intro z
+    induction z using TensorProduct.inductionOn with
     | add z₁ z₂ h₁ h₂ => simp only [map_add, h₁, h₂]
     | tmul m s' =>
         simp only [lift.tmul, γbil, LinearMap.coe_mk, AddHom.coe_mk,
@@ -1002,37 +988,25 @@ private theorem kwFF12_residueQuotSES_shortExact {S : Type u} [CommRing S] [IsLo
       ((Submodule.range_liftQ _ _ _).trans (Submodule.range_mkQ _))
 
 private abbrev KwFF13Stacks10_99_8Pinned : Prop :=
-  ∀ (R S S' : Type u) [CommRing R] [CommRing S] [CommRing S']
-    [Algebra R S] [Algebra S S'] [Algebra R S'] [IsScalarTower R S S']
-    [IsLocalRing R] [IsLocalRing S] [IsLocalRing S']
-    [IsLocalHom (algebraMap R S)] [IsLocalHom (algebraMap S S')],
-    letI : Algebra (S ⧸ (IsLocalRing.maximalIdeal R).map (algebraMap R S))
-        (S' ⧸ (IsLocalRing.maximalIdeal R).map (algebraMap R S')) :=
-      Ideal.Quotient.algebraQuotientOfLEComap (Ideal.map_le_iff_le_comap.mp (le_of_eq
-        (by rw [Ideal.map_map, ← IsScalarTower.algebraMap_eq R S S'])))
-    KwFF3Tor1IdealVanishing S ((IsLocalRing.maximalIdeal R).map (algebraMap R S)) S' →
+  ∀ (R S M : Type u) [CommRing R] [CommRing S] [Algebra R S] [IsLocalRing R] [IsLocalRing S]
+    [IsLocalHom (algebraMap R S)] [AddCommGroup M] [Module S M],
+    KwFF3Tor1IdealVanishing S ((IsLocalRing.maximalIdeal R).map (algebraMap R S)) M →
     Module.Flat (S ⧸ (IsLocalRing.maximalIdeal R).map (algebraMap R S))
-      (S' ⧸ (IsLocalRing.maximalIdeal R).map (algebraMap R S')) →
-    Tor1ResVanishing S S'
+      ((S ⧸ (IsLocalRing.maximalIdeal R).map (algebraMap R S)) ⊗[S] M) →
+    Tor1ResVanishing S M
 
 private abbrev KwFF13ResidueQuotKerTensorInjPinned : Prop :=
-  ∀ (R S S' : Type u) [CommRing R] [CommRing S] [CommRing S']
-    [Algebra R S] [Algebra S S'] [Algebra R S'] [IsScalarTower R S S']
-    [IsLocalRing R] [IsLocalRing S] [IsLocalRing S']
-    [IsLocalHom (algebraMap R S)] [IsLocalHom (algebraMap S S')],
-    letI : Algebra (S ⧸ (IsLocalRing.maximalIdeal R).map (algebraMap R S))
-        (S' ⧸ (IsLocalRing.maximalIdeal R).map (algebraMap R S')) :=
-      Ideal.Quotient.algebraQuotientOfLEComap (Ideal.map_le_iff_le_comap.mp (le_of_eq
-        (by rw [Ideal.map_map, ← IsScalarTower.algebraMap_eq R S S'])))
+  ∀ (R S M : Type u) [CommRing R] [CommRing S] [Algebra R S] [IsLocalRing R] [IsLocalRing S]
+    [AddCommGroup M] [Module S M],
     let I := (IsLocalRing.maximalIdeal R).map (algebraMap R S)
     let K : Submodule S (S ⧸ I) :=
       Submodule.map (Submodule.mkQ I) (IsLocalRing.maximalIdeal S)
-    Module.Flat (S ⧸ I) (S' ⧸ (IsLocalRing.maximalIdeal R).map (algebraMap R S')) →
-    Function.Injective (K.subtype.rTensor S')
+    Module.Flat (S ⧸ I) ((S ⧸ I) ⊗[S] M) →
+    Function.Injective (K.subtype.rTensor M)
 
 section BaseChange
 set_option synthInstance.maxHeartbeats 240000
-variable {S S' : Type u} [CommRing S] [CommRing S'] [Algebra S S']
+variable {S M : Type u} [CommRing S] [AddCommGroup M] [Module S M]
 variable (I : Ideal S)
 
 private theorem kwFF13_idealMap_restrictScalars_eq_submoduleMap (J : Ideal S) :
@@ -1044,21 +1018,21 @@ private theorem kwFF13_idealMap_restrictScalars_eq_submoduleMap (J : Ideal S) :
     fun ⟨x, hx, hxz⟩ => hxz ▸ Ideal.mem_map_of_mem _ hx⟩
 
 private theorem kwFF13_restrictScalars_subtype_rTensor_inj_of_flat
-    (K' : Ideal (S ⧸ I)) [Module.Flat (S ⧸ I) ((S ⧸ I) ⊗[S] S')] :
+    (K' : Ideal (S ⧸ I)) [Module.Flat (S ⧸ I) ((S ⧸ I) ⊗[S] M)] :
     Function.Injective
-      ((Submodule.subtype ((K' : Submodule (S ⧸ I) (S ⧸ I)).restrictScalars S)).rTensor S') := by
+      ((Submodule.subtype ((K' : Submodule (S ⧸ I) (S ⧸ I)).restrictScalars S)).rTensor M) := by
 
-  have hinjQ : Function.Injective (K'.subtype.rTensor ((S ⧸ I) ⊗[S] S')) :=
+  have hinjQ : Function.Injective (K'.subtype.rTensor ((S ⧸ I) ⊗[S] M)) :=
     Module.Flat.rTensor_preserves_injective_linearMap K'.subtype
       (Submodule.injective_subtype K')
 
-  let eK : ↥K' ⊗[S ⧸ I] ((S ⧸ I) ⊗[S] S') →ₗ[S ⧸ I] ↥K' ⊗[S] S' :=
-    (TensorProduct.AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I) K' S').toLinearMap
-  let eQ : (S ⧸ I) ⊗[S ⧸ I] ((S ⧸ I) ⊗[S] S') →ₗ[S ⧸ I] (S ⧸ I) ⊗[S] S' :=
-    (TensorProduct.AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I) (S ⧸ I) S').toLinearMap
+  let eK : ↥K' ⊗[S ⧸ I] ((S ⧸ I) ⊗[S] M) →ₗ[S ⧸ I] ↥K' ⊗[S] M :=
+    (TensorProduct.AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I) K' M).toLinearMap
+  let eQ : (S ⧸ I) ⊗[S ⧸ I] ((S ⧸ I) ⊗[S] M) →ₗ[S ⧸ I] (S ⧸ I) ⊗[S] M :=
+    (TensorProduct.AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I) (S ⧸ I) M).toLinearMap
   have hnat : ∀ w, (Submodule.subtype
-        ((K' : Submodule (S ⧸ I) (S ⧸ I)).restrictScalars S)).rTensor S' (eK w)
-      = eQ (K'.subtype.rTensor ((S ⧸ I) ⊗[S] S') w) := fun w => by
+        ((K' : Submodule (S ⧸ I) (S ⧸ I)).restrictScalars S)).rTensor M (eK w)
+      = eQ (K'.subtype.rTensor ((S ⧸ I) ⊗[S] M) w) := fun w => by
     induction w using TensorProduct.induction_on with
     | zero => simp only [map_zero]; exact map_zero _
     | tmul k ab =>
@@ -1073,44 +1047,27 @@ private theorem kwFF13_restrictScalars_subtype_rTensor_inj_of_flat
 
   intro z₁ z₂ hz
   obtain ⟨w₁, rfl⟩ :=
-    (TensorProduct.AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I) K' S').surjective z₁
+    (TensorProduct.AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I) K' M).surjective z₁
   obtain ⟨w₂, rfl⟩ :=
-    (TensorProduct.AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I) K' S').surjective z₂
+    (TensorProduct.AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I) K' M).surjective z₂
   exact congrArg eK (hinjQ
     ((TensorProduct.AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I)
-      (S ⧸ I) S').injective ((hnat w₁).symm.trans (hz.trans (hnat w₂)))))
+      (S ⧸ I) M).injective ((hnat w₁).symm.trans (hz.trans (hnat w₂)))))
 
 end BaseChange
 
 private theorem kwFF13_residueQuotKerTensorInjPinned_proved :
     KwFF13ResidueQuotKerTensorInjPinned.{u} := by
-  intro R S S' _ _ _ _ _ _ _ _ _ _ _ _ I K hflat
-
-  letI : Algebra (S ⧸ I) (S' ⧸ (IsLocalRing.maximalIdeal R).map (algebraMap R S')) :=
-    Ideal.Quotient.algebraQuotientOfLEComap (Ideal.map_le_iff_le_comap.mp (le_of_eq
-      (by rw [Ideal.map_map, ← IsScalarTower.algebraMap_eq R S S'])))
-
-  have heq : I.map (algebraMap S S') = (IsLocalRing.maximalIdeal R).map (algebraMap R S') := by
-    rw [Ideal.map_map, ← IsScalarTower.algebraMap_eq R S S']
-
-  haveI : Module.Flat (S ⧸ I) ((S ⧸ I) ⊗[S] S') := by
-    refine (Module.Flat.equiv_iff ?_).mpr hflat
-    exact (Algebra.TensorProduct.quotIdealMapEquivQuotTensor S' I).symm.toLinearEquiv.trans
-      { __ := Submodule.quotEquivOfEq _ _ heq
-        map_smul' := fun c x => by
-          induction c using Quotient.inductionOn'
-          induction x using Quotient.inductionOn'
-          rfl }
-
-  show Function.Injective ((Submodule.map (Submodule.mkQ I)
-    (IsLocalRing.maximalIdeal S)).subtype.rTensor S')
+  intro R S M _ _ _ _ _ _ _ I K hflat
+  change Function.Injective ((Submodule.map (Submodule.mkQ I)
+    (IsLocalRing.maximalIdeal S)).subtype.rTensor M)
   rw [← kwFF13_idealMap_restrictScalars_eq_submoduleMap I (IsLocalRing.maximalIdeal S)]
   exact kwFF13_restrictScalars_subtype_rTensor_inj_of_flat I
     ((IsLocalRing.maximalIdeal S).map (Ideal.Quotient.mk I))
 
 private theorem kwFF13_stacks10_99_8Pinned_of_KPinned
     (hKp : KwFF13ResidueQuotKerTensorInjPinned.{u}) : KwFF13Stacks10_99_8Pinned.{u} := by
-  intro R S S' _ _ _ _ _ _ _ _ _ _ _ _ htor hflat
+  intro R S M _ _ _ _ _ _ _ _ htor hflat
   have hI_le : (IsLocalRing.maximalIdeal R).map (algebraMap R S) ≤
       IsLocalRing.maximalIdeal S :=
     IsLocalRing.le_maximalIdeal (ne_of_lt
@@ -1118,7 +1075,7 @@ private theorem kwFF13_stacks10_99_8Pinned_of_KPinned
   exact kwFF12_tor1_isZero_of_tor1_of_rTensor_inj _
     (kwFF12_residueQuotSES_shortExact
       ((IsLocalRing.maximalIdeal R).map (algebraMap R S)) hI_le)
-    (ModuleCat.of S S') htor (hKp R S S' hflat)
+    (ModuleCat.of S M) htor (hKp R S M hflat)
 
 private theorem localCriterion00MK_stub {R S M : Type u} [CommRing R] [CommRing S]
     [Algebra R S] [IsLocalRing R] [IsLocalRing S] [AddCommGroup M]
@@ -1129,6 +1086,66 @@ private theorem localCriterion00MK_stub {R S M : Type u} [CommRing R] [CommRing 
   haveI := hR; haveI := hS; haveI := hloc; haveI := hfin
   exact Module.flat_of_isLocalHom_of_isNoetherianRing_of_finite_of_tor_one_residueField_isZero
     (S := S) hκ
+
+private theorem flat_tensor_of_flat_quotient_smul {S M : Type u} [CommRing S] [AddCommGroup M]
+    [Module S M] (I : Ideal S) (h : Module.Flat (S ⧸ I) (M ⧸ (I • ⊤ : Submodule S M))) :
+    Module.Flat (S ⧸ I) ((S ⧸ I) ⊗[S] M) := by
+  refine (Module.Flat.equiv_iff ?_).mpr h
+  exact
+    { __ := TensorProduct.quotTensorEquivQuotSMul M I
+      map_smul' := fun c x => by
+        induction c using Quotient.inductionOn' with
+        | h s =>
+          change TensorProduct.quotTensorEquivQuotSMul M I (s • x) =
+            Ideal.Quotient.mk I s • TensorProduct.quotTensorEquivQuotSMul M I x
+          rw [map_smul]
+          rfl }
+
+private theorem faithfullyFlat_of_finite_of_isLocalHom {S S' M : Type u} [CommRing S]
+    [CommRing S'] [Algebra S S'] [IsLocalRing S] [IsLocalRing S'] [IsLocalHom (algebraMap S S')]
+    [AddCommGroup M] [Module S M] [Module S' M] [IsScalarTower S S' M] [Module.Finite S' M]
+    [Nontrivial M] [Module.Flat S M] : Module.FaithfullyFlat S M := by
+  refine Module.FaithfullyFlat.mk fun m hm h => ?_
+  obtain rfl : m = IsLocalRing.maximalIdeal S := IsLocalRing.eq_maximalIdeal hm
+  have hle : (⊤ : Submodule S' M) ≤ IsLocalRing.maximalIdeal S' • ⊤ := by
+    intro x _
+    have hx : x ∈ (IsLocalRing.maximalIdeal S • ⊤ : Submodule S M) := by rw [h]; trivial
+    refine Submodule.smul_induction_on hx ?_ ?_
+    · intro a ha y _
+      rw [← algebraMap_smul S' a y]
+      refine Submodule.smul_mem_smul ((IsLocalRing.mem_maximalIdeal _).mpr fun hu =>
+        (IsLocalRing.mem_maximalIdeal _).mp ha (isUnit_of_map_unit (algebraMap S S') a hu))
+        Submodule.mem_top
+    · intro x y hx hy
+      exact Submodule.add_mem _ hx hy
+  have hj := (IsLocalRing.ringJacobson_eq_maximalIdeal S').ge
+  exact top_ne_bot (Submodule.eq_bot_of_le_smul_of_le_jacobson (IsLocalRing.maximalIdeal S') ⊤
+    Module.Finite.fg_top hle hj)
+
+private theorem flat_of_faithfullyFlat_of_flat (R S M : Type u) [CommRing R] [CommRing S]
+    [Algebra R S] [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
+    [Module.FaithfullyFlat S M] [Module.Flat R M] : Module.Flat R S := by
+  rw [Module.Flat.iff_lTensor_injective']
+  intro J
+  have hM : Function.Injective (J.subtype.lTensor M) :=
+    Module.Flat.iff_lTensor_injective'.mp inferInstance J
+  have key : ∀ z, TensorProduct.AlgebraTensorModule.cancelBaseChange R S S M R
+      ((J.subtype.baseChange S).lTensor M z) =
+      J.subtype.lTensor M (TensorProduct.AlgebraTensorModule.cancelBaseChange R S S M J z) := by
+    intro z
+    induction z using TensorProduct.inductionOn with
+    | add x y hx hy => simp only [map_add, hx, hy]
+    | tmul m w =>
+      induction w using TensorProduct.inductionOn with
+      | add x y hx hy => simp only [TensorProduct.tmul_add, map_add, hx, hy]
+      | tmul s j => simp
+  have hbc : Function.Injective (J.subtype.baseChange S) := by
+    rw [← Module.FaithfullyFlat.lTensor_injective_iff_injective S M]
+    intro a b hab
+    apply (TensorProduct.AlgebraTensorModule.cancelBaseChange R S S M J).injective
+    apply hM
+    rw [← key, ← key, hab]
+  exact hbc
 end LocalCritPort
 
 /-- Local flatness criterion in a tower of local rings: if `S'` is flat over
@@ -1149,6 +1166,20 @@ public theorem IsLocalRing.flat_of_isScalarTower_of_flat_of_flat_quotient_maxima
         (S' ⧸ (IsLocalRing.maximalIdeal R).map (algebraMap R S')) →
     Module.Flat S S' := by
   intro hflat hfib
+  set I := (IsLocalRing.maximalIdeal R).map (algebraMap R S)
+  let _ : Algebra (S ⧸ I) (S' ⧸ (IsLocalRing.maximalIdeal R).map (algebraMap R S')) :=
+    Ideal.Quotient.algebraQuotientOfLEComap (Ideal.map_le_iff_le_comap.mp (le_of_eq
+      (by rw [Ideal.map_map, ← IsScalarTower.algebraMap_eq R S S'])))
+  have heq : I.map (algebraMap S S') = (IsLocalRing.maximalIdeal R).map (algebraMap R S') := by
+    rw [Ideal.map_map, ← IsScalarTower.algebraMap_eq R S S']
+  have hfib' : Module.Flat (S ⧸ I) ((S ⧸ I) ⊗[S] S') := by
+    refine (Module.Flat.equiv_iff ?_).mpr hfib
+    exact (Algebra.TensorProduct.quotIdealMapEquivQuotTensor S' I).symm.toLinearEquiv.trans
+      { __ := Submodule.quotEquivOfEq _ _ heq
+        map_smul' := fun c x => by
+          induction c using Quotient.inductionOn'
+          induction x using Quotient.inductionOn'
+          rfl }
   exact LocalCritPort.localCriterion00MK_stub (R := S) (S := S') (M := S') ‹_› ‹_› inferInstance
     inferInstance
     ((LocalCritPort.kwFF13_stacks10_99_8Pinned_of_KPinned
@@ -1158,4 +1189,34 @@ public theorem IsLocalRing.flat_of_isScalarTower_of_flat_of_flat_quotient_maxima
         (LocalCritPort.kwFF10_idealRTensorInj_of_towerFactor
           LocalCritPort.kwFF11_idealTowerTensorFactor_proved))
         R S S' hflat)
-      hfib)
+      hfib')
+
+/-- **Fibrewise criterion of flatness, Noetherian case.** Let `R → S → S'` be local homomorphisms
+of local rings with `S` and `S'` Noetherian, `𝔪` the maximal ideal of `R`, `I = 𝔪 S` and `M` a
+nonzero finite `S'`-module. If `M` is flat over `R` and `M ⧸ I M` is flat over `S ⧸ I`, then `S` is
+flat over `R` and `M` is flat over `S`. This is the Stacks project, Algebra, Lemma 10.99.15
+(Tag 00MP), critère de platitude par fibres, there stated with `R` Noetherian too. -/
+public theorem Module.flat_and_flat_of_flat_of_flat_quotient_maximalIdeal_smul
+    {R S : Type u} (S' : Type u) {M : Type u} [CommRing R] [CommRing S] [CommRing S'] [Algebra R S]
+    [Algebra S S'] [IsLocalRing R] [IsLocalRing S] [IsLocalRing S']
+    [IsLocalHom (algebraMap R S)] [IsLocalHom (algebraMap S S')]
+    [IsNoetherianRing S] [IsNoetherianRing S']
+    [AddCommGroup M] [Module R M] [Module S M] [Module S' M] [IsScalarTower R S M]
+    [IsScalarTower S S' M] [Module.Finite S' M] [Nontrivial M] (hflat : Module.Flat R M)
+    (hfib : Module.Flat (S ⧸ (IsLocalRing.maximalIdeal R).map (algebraMap R S))
+      (M ⧸ ((IsLocalRing.maximalIdeal R).map (algebraMap R S) • ⊤ : Submodule S M))) :
+    Module.Flat R S ∧ Module.Flat S M := by
+  have hS : Module.Flat S M :=
+    LocalCritPort.localCriterion00MK_stub (R := S) (S := S') (M := M) ‹_› ‹_› inferInstance
+      inferInstance
+      ((LocalCritPort.kwFF13_stacks10_99_8Pinned_of_KPinned
+        LocalCritPort.kwFF13_residueQuotKerTensorInjPinned_proved)
+        R S M
+        ((LocalCritPort.kwFF9_torVanish_of_idealRTensorInj
+          (LocalCritPort.kwFF10_idealRTensorInj_of_towerFactor
+            LocalCritPort.kwFF11_idealTowerTensorFactor_proved))
+          R S M hflat)
+        (LocalCritPort.flat_tensor_of_flat_quotient_smul _ hfib))
+  have : Module.FaithfullyFlat S M :=
+    LocalCritPort.faithfullyFlat_of_finite_of_isLocalHom (S' := S')
+  exact ⟨LocalCritPort.flat_of_faithfullyFlat_of_flat R S M, hS⟩
