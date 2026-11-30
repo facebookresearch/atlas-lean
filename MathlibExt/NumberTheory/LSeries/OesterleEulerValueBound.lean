@@ -29,11 +29,11 @@ open Complex
 
 variable {α β α' β' : ℕ → ℂ}
 
-/-- **Oesterlé's description of the Euler factors below `U`.** For a finite set `P` of primes and
-real numbers `U`, `V`: every `p ∈ P` is a prime `< U` with `α'_p = β'_p = 0` (so `G_p` is the
-polynomial `(1 + α_p p^{-s})(1 + β_p p^{-s})`, the case of a ramified prime); every other prime
-`p < U` satisfies `p ≥ V` or `G_p = 1` identically (the case of an inert prime); and there is at
-most one prime `p < U` outside `P` with `p ≥ V` (the split prime of Oesterlé's Lemme 1). -/
+-- **Oesterlé's description of the Euler factors below `U`.** For a finite set `P` of primes and
+-- real numbers `U`, `V`: every `p ∈ P` is a prime `< U` with `α'_p = β'_p = 0` (so `G_p` is the
+-- polynomial `(1 + α_p p^{-s})(1 + β_p p^{-s})`, the case of a ramified prime); every other prime
+-- `p < U` satisfies `p ≥ V` or `G_p = 1` identically (the case of an inert prime); and there is at
+-- most one prime `p < U` outside `P` with `p ≥ V` (the split prime of Oesterlé's Lemme 1).
 def LocalShapeBelow (α β α' β' : ℕ → ℂ) (P : Finset ℕ) (U V : ℝ) : Prop :=
   (∀ p ∈ P, p.Prime ∧ (p : ℝ) < U ∧ α' p = 0 ∧ β' p = 0) ∧
   (∀ p : ℕ, p.Prime → (p : ℝ) < U → p ∉ P → V ≤ p ∨ ∀ s, eulerFactor α β α' β' p s = 1) ∧
