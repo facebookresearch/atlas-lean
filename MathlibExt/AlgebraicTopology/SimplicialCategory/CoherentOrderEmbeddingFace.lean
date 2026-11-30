@@ -15,8 +15,8 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentMappingCube
 The direct-image coherent Hom map of an order embedding is
 identified with the subcomplex whose path chain lies in that
 embedding's range. The inverse takes preimages of the same path
-subsets. Both scalar inverse equations hold, with the 
-endpoints retained. 
+subsets. Both scalar inverse equations hold, with the
+endpoints retained.
 -/
 
 noncomputable section
@@ -130,7 +130,7 @@ def faceIso : nerve (SimplicialThickening.Path i j) ≅ imageFace e i j where
     apply InducedCategory.Hom.ext
     exact Subsingleton.elim _ _
 
-/-- The face comparison followed by its subcomplex inclusion is the 
+/-- The face comparison followed by its subcomplex inclusion is the
 coherent direct-image map. -/
 theorem faceIso_imageMap : (faceIso e i j).hom ≫ (imageFace e i j).ι = imageMap e i j := rfl
 

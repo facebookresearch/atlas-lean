@@ -25,7 +25,8 @@ open CategoryTheory MonoidalCategory
 namespace CategoryTheory.SimplicialEnrichment.CarrierLabelLift
 open FixedObjects CarrierLabelExtension CarrierLabelUniversalProperty
 
-/-- The two identityHom reindexing projections compose to their same object function. -/
+/-- Composing the reindexing projections along `a` and `b` gives the enriched projection along
+`fun x => b (a x)`. -/
 theorem projection_comp {A O : Type u} (a : A → O) {D : Carrier.{u}} (b : O → D) :
     CarrierReindexing.toTarget (CarrierReindexing.object D b).val a ≫
       CarrierReindexing.toTarget D b = CarrierReindexing.toTarget D (fun x => b (a x)) := by

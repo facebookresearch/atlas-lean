@@ -13,7 +13,7 @@ import Mathlib.AlgebraicTopology.Quasicategory.Basic
 /-!
 # Vertices and coherent faces of a supplied horn map
 
-The data below is extracted from the map into the 
+The data below is extracted from the map into the
 coherent nerve. vertices are individual objects and each supplied
 face is an enriched functor. All two-face compatibility equations
 hold from the horn map; none is a comparison certificate.
@@ -37,7 +37,7 @@ def object (t : Fin (n + 3)) : C :=
 def faceFunctor (j : Fin (n + 3)) (hj : j ≠ i) : coherentSimplex.{u} ⦋n + 1⦌ ⟶ C :=
   f.app (op ⦋n + 1⦌) (SSet.horn.face i j hj)
 
-/-- Each supplied face retains the same horn vertex under its 
+/-- Each supplied face retains the same horn vertex under its
 ordinal face map. -/
 theorem faceFunctor_obj (j : Fin (n + 3)) (hj : j ≠ i) (t : coherentSimplex.{u} ⦋n + 1⦌) :
     (faceFunctor f j hj).obj t = object f (j.succAbove t.as.down) := by

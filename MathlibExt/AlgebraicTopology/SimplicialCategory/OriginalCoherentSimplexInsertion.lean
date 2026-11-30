@@ -12,9 +12,9 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.OriginalCoherentStandardE
 /-!
 # The same standard-simplex inverse and full insertion
 
-The adjunction-derived standard simplex Iso has the 
+The adjunction-derived standard simplex Iso has the
 simplex insertion as its inverse. Every input
-simplex is inserted by the same realized Yoneda map, with both 
+simplex is inserted by the same realized Yoneda map, with both
 functor directions retained and no global QE outcome assumed.
 -/
 
@@ -29,7 +29,8 @@ namespace CategoryTheory.CoherentRealization
 
 open SimplicialEnrichment
 
-/-- The same native top simplex of the full standard simplex. -/
+/-- The `n`-simplex of the standard simplex corresponding to its identity map under the Yoneda
+equivalence. -/
 def topSimplex (n : SimplexCategory) : (SSet.stdSimplex.{u}.obj n).obj (op n) :=
   SSet.yonedaEquiv (𝟙 (SSet.stdSimplex.{u}.obj n))
 

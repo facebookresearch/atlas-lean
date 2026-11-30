@@ -14,9 +14,9 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CarrierLimitLift
 
 The object-limit property fixes every individual object of a
 candidate cone map. Its canonical fixed-label readback
-then has all the same full cone triangles. Uniqueness in the 
+then has all the same full cone triangles. Uniqueness in the
 restricted Hom limit proves uniqueness of the enriched
-map. Together with the constructed lift this proves the 
+map. Together with the constructed lift this proves the
 changing-object enriched limit, not merely separate Hom limits.
 -/
 

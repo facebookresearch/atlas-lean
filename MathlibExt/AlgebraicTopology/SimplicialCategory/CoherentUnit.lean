@@ -25,7 +25,8 @@ open scoped Simplicial
 namespace CategoryTheory.CoherentRealization
 open SimplicialEnrichment SimplicialQuiver
 
-/-- Changing the two literal endpoint labels changes only their equality transports. -/
+/-- Postcomposing the simplex Hom map with transport along the two endpoint equalities gives
+the Hom map at the identified endpoints. -/
 theorem simplexHom_reindex (K : SSet.{u}) {n : SimplexCategory} (σ : K.obj (op n))
     (i j : coherentSimplex.{u} n) {x y : K _⦋0⦌}
     (hx : vertex K σ i = x) (hy : vertex K σ j = y) :

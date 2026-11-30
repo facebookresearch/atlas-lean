@@ -16,8 +16,8 @@ import Mathlib.CategoryTheory.Adjunction.Basic
 
 The source is the category of ordered Hom families.
 Its free functor uses the canonical finite-path enrichment, and its right
-adjoint reads every complete Hom. The unit is the 
-generator; the counit evaluates all paths by the 
+adjoint reads every complete Hom. The unit is the
+generator; the counit evaluates all paths by the
 Composition. All object labels, maps and both triangle identities are retained.
 -/
 
@@ -50,7 +50,8 @@ def freeFunctor : Families O ⥤ FixedObjects O where
     intro x y
     erw [FreeQuiver.generator_map]
 
-/-- The right adjoint reads every complete Hom map at both supplied labels. -/
+/-- The functor sending a fixed-label enrichment to its Hom family and an enriched map to its
+family of Hom maps. -/
 def underlyingFunctor : FixedObjects O ⥤ Families O where
   obj C p := hom C p.1 p.2
   map f p := homMap f p.1 p.2
@@ -74,13 +75,22 @@ def evaluate (C : FixedObjects O) :
     (freeFunctor.{u} (O := O)).obj ((underlyingFunctor.{u} (O := O)).obj C) ⟶ C :=
   FreeQuiver.extend (quiver ((underlyingFunctor.{u} (O := O)).obj C)) C (fun x y => 𝟙 (hom C x y))
 
-/-- Reading a generator after path evaluation gives its identical Hom map. -/
+/-- Composing the generating inclusion with path evaluation gives the identity on
+hom C x y. -/
 theorem generator_evaluate (C : FixedObjects O) (x y : O) :
     FreeQuiver.generator (quiver ((underlyingFunctor.{u} (O := O)).obj C)) x y ≫
       homMap (evaluate C) x y = 𝟙 (hom C x y) :=
   FreeQuiver.generator_extend _ _ _ x y
 
-/-- The counit evaluates all finite paths in the supplied enriched target. -/
+/-- Path evaluation is natural in every fixed-label enriched map `f : C ⟶ D`:
+
+```lean
+FreeQuiver.map
+  (Q := quiver ((underlyingFunctor.{u} (O := O)).obj C))
+  (R := quiver ((underlyingFunctor.{u} (O := O)).obj D))
+  (fun x y => homMap f x y) ≫ evaluate D = evaluate C ≫ f
+```
+-/
 theorem evaluate_naturality {C D : FixedObjects O} (f : C ⟶ D) :
     FreeQuiver.map
       (Q := quiver ((underlyingFunctor.{u} (O := O)).obj C))
@@ -107,7 +117,8 @@ def counit : underlyingFunctor.{u} (O := O) ⋙ freeFunctor.{u} (O := O) ⟶ �
   app C := evaluate C
   naturality _C _D f := evaluate_naturality f
 
-/-- Reading the generator after the counit returns that identical Hom map. -/
+/-- Composing the generating inclusion with the counit’s Hom map gives the identity on
+hom C x y. -/
 theorem generator_counit (C : FixedObjects O) (x y : O) :
     FreeQuiver.generator (quiver ((underlyingFunctor.{u} (O := O)).obj C)) x y ≫
       homMap ((counit.{u} (O := O)).app C) x y = 𝟙 (hom C x y) :=
@@ -138,11 +149,11 @@ def adjunction : freeFunctor.{u} (O := O) ⊣ underlyingFunctor.{u} (O := O) whe
   left_triangle_components := free_triangle
   right_triangle_components := underlying_triangle
 
-/-- The adjunction unit is the identical generator family. -/
+/-- The adjunction unit at Q and pair p is the generating inclusion at that pair. -/
 theorem adjunction_unit (Q : Families O) (p : O × O) :
     (adjunction.{u} (O := O)).unit.app Q p = FreeQuiver.generator (quiver Q) p.1 p.2 := rfl
 
-/-- The adjunction counit is the same path evaluation. -/
+/-- The adjunction counit at C is its enriched path-evaluation map. -/
 theorem adjunction_counit (C : FixedObjects O) :
     (adjunction.{u} (O := O)).counit.app C = counit.app C := rfl
 

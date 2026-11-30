@@ -49,9 +49,8 @@ theorem nerve_retarget {J : Type u} [LinearOrder J] {a a' b b' : J} (ha : a = a'
   apply InducedCategory.Hom.ext
   exact Subsingleton.elim _ _
 
-/-- The thickening direct image becomes exactly the maximum-image path
-functor under the
- specified endpoint equations. -/
+/-- After transporting the front and last endpoint equalities, the thickening's direct-image functor
+for `extension θ` equals `imageFunctor θ i`. -/
 theorem imageFunctor_eq (θ : ⦋n⦌ ⟶ ⦋m⦌) (i : Fin (n + 1)) :
     SimplicialThickening.functorMap (extension θ).toOrderHom.uliftMap
         (.mk (ULift.up.{u} i.castSucc)) (.mk (ULift.up.{u} (Fin.last (n + 1)))) ⋙
@@ -61,9 +60,9 @@ theorem imageFunctor_eq (θ : ⦋n⦌ ⟶ ⦋m⦌) (i : Fin (n + 1)) :
   apply InducedCategory.Hom.ext
   exact Subsingleton.elim _ _
 
-/-- The coherent-simplex Hom operator reads back the maximum-image nerve
-after the exact
- endpoint equations. -/
+/-- After transporting the front and last endpoint equalities, the Hom map of
+`coherentSimplexMap (extension θ)` equals the nerve map of the last-path direct-image functor
+`imageFunctor θ i`. -/
 theorem image_nerve (θ : ⦋n⦌ ⟶ ⦋m⦌) (i : Fin (n + 1)) :
     (SimplicialEnrichment.coherentSimplexMap (extension θ)).map
         (.mk (ULift.up.{u} i.castSucc)) (.mk (ULift.up.{u} (Fin.last (n + 1)))) ≫

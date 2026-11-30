@@ -27,7 +27,7 @@ open CategoryTheory MonoidalCategory
 namespace SSet
 variable (C : Type v) [EnrichedCategory SSet.{u} C]
 
-/-- The same unit coefficient maps to its unchanged simplex in every 
+/-- The same unit coefficient maps to its unchanged simplex in every
 scalar category. -/
 def unitScalarFunctor (q : SimplexCategoryᵒᵖ) :
     ForgetEnrichment SSet.{u} C ⥤ ScalarObject C q where

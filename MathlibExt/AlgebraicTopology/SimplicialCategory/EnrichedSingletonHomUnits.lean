@@ -32,9 +32,9 @@ private theorem unit_elem {Y : SSet.{u}} (e : 𝟙_ SSet.{u} ⟶ Y) [IsIso e]
   rw [h₀] at h
   exact h.symm
 
-/-- A diagonal map preserving the identity composes with every supplied Hom
-map when the
- source diagonal Hom is genuinely the tensor unit. -/
+/-- If the canonical identity map `eId SSet.{u} a` is an isomorphism and
+`eId SSet.{u} a ≫ d = eId SSet.{u} x`, then any supplied Hom map `m` satisfies
+`eComp SSet.{u} a a b ≫ m = (d ⊗ₘ m) ≫ eComp SSet.{u} x x y`. -/
 theorem left_comp {A B : Carrier.{u}} (a b : A) (x y : B)
     [IsIso (eId SSet.{u} a)]
     (d : (a ⟶[SSet.{u}] a) ⟶ (x ⟶[SSet.{u}] x)) (m : (a ⟶[SSet.{u}] b) ⟶ (x ⟶[SSet.{u}] y))
@@ -60,9 +60,9 @@ theorem left_comp {A B : Carrier.{u}} (a b : A) (x y : B)
   rw [h₀, hS, hD]
   exact hT.symm
 
-/-- The right diagonal identity composes with any supplied Hom map under the
-same 
- singleton sourceHom hypothesis. -/
+/-- If the canonical identity map `eId SSet.{u} b` is an isomorphism and
+`eId SSet.{u} b ≫ d = eId SSet.{u} y`, then any supplied Hom map `m` satisfies
+`eComp SSet.{u} a b b ≫ m = (m ⊗ₘ d) ≫ eComp SSet.{u} x y y`. -/
 theorem right_comp {A B : Carrier.{u}} (a b : A) (x y : B)
     [IsIso (eId SSet.{u} b)]
     (d : (b ⟶[SSet.{u}] b) ⟶ (y ⟶[SSet.{u}] y)) (m : (a ⟶[SSet.{u}] b) ⟶ (x ⟶[SSet.{u}] y))

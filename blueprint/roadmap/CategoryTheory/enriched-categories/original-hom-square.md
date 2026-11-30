@@ -1,4 +1,4 @@
 # Hom squares at prescribed endpoints
 
-An enriched square retains its same Hom square at every
-endpoint.
+A commuting square of enriched functors induces a commuting square of simplicial Hom maps
+at a and b after transport along all supplied intermediate and final endpoint equalities.

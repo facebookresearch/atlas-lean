@@ -25,7 +25,8 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects
 
 variable {O : Type u} {C D : FixedObjects O}
 
-/-- Regard the same supplied functor as a fixed-label arrow. -/
+/-- An enriched carrier functor preserving every supplied object label induces a morphism in
+the fixed-label category. -/
 def ofVertexEquation (F : C.val ⟶ D.val)
     (h : ∀ o : O, F.obj (vertex C o) = vertex D o) : C ⟶ D := by
   refine ⟨F, ?_⟩
@@ -35,12 +36,13 @@ def ofVertexEquation (F : C.val ⟶ D.val)
   have ha := h (label C a)
   exact (congrArg F.obj (vertex_label C a).symm).trans ha
 
-/-- The same complete enriched functor is retained literally. -/
+/-- The underlying enriched carrier functor of ofVertexEquation F h is F. -/
 theorem ofVertexEquation_val (F : C.val ⟶ D.val)
     (h : ∀ o : O, F.obj (vertex C o) = vertex D o) :
     (ofVertexEquation F h).val = F := rfl
 
-/-- The Hom map is retained literally at every source pair. -/
+/-- At every carrier source pair a and b, the Hom map of ofVertexEquation F h is
+F.map a b. -/
 theorem ofVertexEquation_map (F : C.val ⟶ D.val)
     (h : ∀ o : O, F.obj (vertex C o) = vertex D o) (a b : C.val) :
     (ofVertexEquation F h).val.map a b = F.map a b := rfl

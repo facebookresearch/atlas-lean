@@ -12,6 +12,7 @@
 
 ## References
 
-- Clemens Berger and Ieke Moerdijk, *On the homotopy theory of enriched
-  categories*, Section 3.3(e), for the fixed-object free enriched category
-  construction, https://arxiv.org/abs/1201.2134.
+- Clemens Berger and Ieke Moerdijk, *On the homotopy theory of enriched categories*,
+  Section 3.3(e) of arXiv:1201.2134v3, https://arxiv.org/abs/1201.2134v3.
+  This passage describes the fixed-object free/forgetful construction and graph-monoid
+  interpretation. It does not explicitly state this module's monad-equivalence theorem.

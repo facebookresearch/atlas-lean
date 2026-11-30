@@ -1,4 +1,3 @@
 # Fixed condition
 
-The full carrier cocone condition gives the same fixed-object cocone
-square.
+The lifted fixed-label legs satisfy f ≫ left s = g ≫ right s.

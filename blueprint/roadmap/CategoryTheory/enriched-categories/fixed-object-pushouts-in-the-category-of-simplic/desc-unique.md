@@ -1,4 +1,3 @@
 # Desc unique
 
-Every carrier extension is determined on the same Hom maps and
-object labels.
+A carrier map factoring both cocone legs equals desc sq s.

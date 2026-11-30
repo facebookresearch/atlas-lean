@@ -1,3 +1,3 @@
 # Desc right
 
-The right carrier cocone leg factors through this same descender.
+The induced carrier map factors the right cocone leg: k.val ≫ desc sq s = s.inr.

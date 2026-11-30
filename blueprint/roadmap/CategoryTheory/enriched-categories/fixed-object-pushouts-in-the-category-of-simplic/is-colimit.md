@@ -1,4 +1,4 @@
 # Is Colimit
 
-The same supplied fixed-object pushout cocone has the full carrier
-universal property.
+The carrier cocone of the fixed-object pushout satisfies the pushout colimit universal
+property.

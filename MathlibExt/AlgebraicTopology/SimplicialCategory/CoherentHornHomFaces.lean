@@ -33,8 +33,8 @@ def retargetMap {C D : Carrier.{u}} (F : C ⟶ D) (a b : C) {x y : D}
     (ha : F.obj a = x) (hb : F.obj b = y) : (a ⟶[SSet.{u}] b) ⟶ (x ⟶[SSet.{u}] y) :=
   F.map a b ≫ eqToHom (congrArg₂ (fun x y : D => x ⟶[SSet.{u}] y) ha hb)
 
-/-- Enriched-map equality retains the same Hom map with the same endpoint
-transports. -/
+/-- Equal enriched functors give equal retargeted Hom maps for any proofs identifying their object
+images with the same target objects `x` and `y`. -/
 theorem retargetMap_eq {C D : Carrier.{u}} {F G : C ⟶ D} (h : F = G) (a b : C)
     {x y : D} (ha : F.obj a = x) (hb : F.obj b = y)
     (ha' : G.obj a = x) (hb' : G.obj b = y) :

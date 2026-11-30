@@ -29,7 +29,7 @@ open scoped Simplicial
 namespace CategoryTheory.CoherentRealization.HomOpenBox
 open MappingCube CubeBoxes CubeBoundary
 
-/-- The range inclusion of a monomorphic anodyne map is itself anodyne by its 
+/-- The range inclusion of a monomorphic anodyne map is itself anodyne by its
 domain isomorphism. -/
 theorem range_anodyne {X Y : SSet.{u}} (f : X ⟶ Y) [Mono f] (hf : SSet.anodyneExtensions f) :
     SSet.anodyneExtensions (SSet.Subcomplex.range f).ι := by

@@ -1,3 +1,3 @@
 # Fixed Desc
 
-The supplied fixed-object pushout evaluates this same complete cocone.
+The map from the fixed-object pushout P to the enrichment of s.pt reindexed by labels s.

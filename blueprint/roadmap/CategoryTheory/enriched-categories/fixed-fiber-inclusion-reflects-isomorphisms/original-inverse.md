@@ -1,4 +1,3 @@
 # Original Inverse
 
-The inverse is the same exact functor in the fixed-label
-fiber.
+If F.val is invertible, its enriched inverse defines a fixed-label map from D to C.

@@ -12,7 +12,7 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentGenerators
 /-!
 # The coherent realization presentation
 
-Its object type is the set of input vertices. The 
+Its object type is the set of input vertices. The
 generating relations impose coherent-simplex identities, composition,
 and every outer simplex operator. Their simplicial congruence produces
 Hom simplicial sets and an enriched category.
@@ -86,8 +86,7 @@ def simplexInto (K : SSet.{u}) {n : SimplexCategory} (σ : K.obj (op n)) :
     exact _root_.Quotient.sound
       (Closure.relation (Equations.composition q σ i j k rfl rfl rfl a.1 a.2))
 
-/-- The inserted coherent Hom keeps precisely its source and target, not their
-component classes. -/
+/-- The functor determined by `σ` sends the coherent vertex `i` to `vertex K σ i`. -/
 theorem simplexInto_obj (K : SSet.{u}) {n : SimplexCategory} (σ : K.obj (op n))
     (i : coherentSimplex.{u} n) : (simplexInto K σ).obj i = vertex K σ i := rfl
 

@@ -1,3 +1,3 @@
 # Original Map hom is Iso
 
-The same Hom map is invertible from the functor inverse.
+An invertible enriched functor has invertible Hom maps at every source pair.

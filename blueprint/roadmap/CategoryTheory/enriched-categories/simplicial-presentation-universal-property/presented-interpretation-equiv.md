@@ -1,4 +1,4 @@
 # Presented Interpretation Equiv
 
-The Hom equivalence for the simplicial presentation and its 
-generators.
+Enriched functors from `presented R` to `C` correspond bijectively to interpretations of `Q` in
+`C` whose path evaluation identifies every pair related by `R`.

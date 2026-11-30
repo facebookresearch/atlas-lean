@@ -1,4 +1,4 @@
 # Subcomplex eq horn Paths
 
-The range of the geometric coherent Hom box is the intrinsic horn-path subcomplex.
-Monotonicity reduces -chain omission to the last path and retention to the first.
+For `i ≤ j` and an interior vertex `k`, the Hom open-box subcomplex at `k` equals the
+horn-path subcomplex `MathlibExt.CategoricalSource.hornPaths i j k.val`.

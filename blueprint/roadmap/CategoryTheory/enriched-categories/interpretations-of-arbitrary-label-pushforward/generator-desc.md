@@ -1,3 +1,4 @@
 # Generator desc
 
-Every target-label generator is read back by the same source functor.
+Composing each presented generator with the extension’s Hom map gives
+imageMap a C F x y.

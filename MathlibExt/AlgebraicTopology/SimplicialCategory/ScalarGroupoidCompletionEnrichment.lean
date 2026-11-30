@@ -32,7 +32,7 @@ def idMap (x : C) : 𝟙_ SSet.{u} ⟶ hom C x x where
     ext a
     exact (Functor.map_id (operator C f) (vertex C q x)).symm
 
-/-- Full completed composition uses same native degreewise composition on 
+/-- Full completed composition uses same native degreewise composition on
 endpoints. -/
 def compMap (x y z : C) : hom C x y ⊗ hom C y z ⟶ hom C x z where
   app q := ↾fun a => a.1 ≫ a.2
@@ -80,7 +80,7 @@ def object : Carrier.{u} := by
 /-- The same completed Hom readback is literal at every ordered pair. -/
 theorem object_hom (x y : object C) : (x ⟶[SSet.{u}] y) = hom C x y := rfl
 
-/-- The full inverse followed by its same completed arrow is the 
+/-- The full inverse followed by its same completed arrow is the
 native identity in each
 degree. -/
 theorem inverse_comp (q : SimplexCategoryᵒᵖ) (x y : C) (a : (hom C x y).obj q) :

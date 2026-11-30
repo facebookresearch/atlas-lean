@@ -1,4 +1,4 @@
 # Extension injective
 
-The right-join extension of a genuinely injective front operator is
-injective.
+Extending an injective simplex operator by a new greatest vertex gives an injective
+ordinal map.

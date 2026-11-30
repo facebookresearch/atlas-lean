@@ -1,3 +1,4 @@
 # To Terminal hom Map
 
-Its Hom leg is the identical scalar map to the unit.
+The terminal map acts on each Hom object by the unique simplicial map to the tensor
+unit.

@@ -18,6 +18,8 @@
 
 ## References
 
-- Emily Riehl, *Homotopy coherent structures*, Example II.1.4 (the
-  finite-ordinal mapping cubes),
+- Emily Riehl, *Homotopy coherent structures* (2018 version), Example II.1.4,
   https://emilyriehl.github.io/files/coherent-structures.pdf.
+  This label uses the author PDF's Part II numbering; the revised 2023 text uses different
+  numbering. The example gives the finite-ordinal mapping cubes; the construction for
+  arbitrary linear orders is a generalization in this module.

@@ -13,7 +13,7 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.PresentationUniversalProp
 /-!
 # Generator determination for coherent realization
 
-An enriched map from the realization is determined by its 
+An enriched map from the realization is determined by its
 object map and its maps on the coherent generators. Equality is
 of enriched functors, without choosing representatives of objects.
 -/
@@ -26,7 +26,7 @@ open scoped Simplicial
 namespace CategoryTheory.CoherentRealization
 open SimplicialEnrichment SimplicialQuiver
 
-/-- Equality on individual objects and generating Homs determines the 
+/-- Equality on individual objects and generating Homs determines the
 enriched map. -/
 theorem hom_ext {K : SSet.{u}} {C : Carrier.{u}} {F G : realization K ⟶ C}
     (hobj : F.obj = G.obj)

@@ -1,4 +1,3 @@
 # Cocone
 
-The complete carrier pushout cocone retains the same two supplied full 
-legs.
+The carrier pushout cocone with legs j.val and k.val.

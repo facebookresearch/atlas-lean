@@ -31,7 +31,8 @@ open FixedObjects
 variable {J : Type v} [SmallCategory J] (F : J ⥤ Carrier.{u})
 variable [HasLimit (F ⋙ forgetObjects)]
 
-/-- The same cone's native map to its individual-object limit. -/
+/-- The map from a cone's object type to the limit of the object diagram, induced by its object
+projection maps. -/
 def coneLabel (s : Cone F) : s.pt → labels F :=
   limit.lift (F ⋙ forgetObjects) (forgetObjects.mapCone s)
 
@@ -89,7 +90,7 @@ theorem fixedLeg_fac (s : Cone F) (j : J) :
       (fun x => (limit.π (F ⋙ forgetObjects) j) (coneLabel F s x))
         (s.π.app j) (fun x => (coneLabel_projection F s j x).symm))
 
-/-- The complete supplied changing-object cone gives its cone in the 
+/-- The complete supplied changing-object cone gives its cone in the
 fixed-label restriction. -/
 def fixedCone (s : Cone F) : Cone (diagram F ⋙ restriction F s) where
   pt := CarrierReindexing.source s.pt
@@ -122,7 +123,7 @@ def fixedCone (s : Cone F) : Cone (diagram F ⋙ restriction F s) where
 
 variable [HasLimitsOfShape J SSet.{u}]
 
-/-- The label-restriction right adjoint preserves the full 
+/-- The label-restriction right adjoint preserves the full
 Hom-limit cone. -/
 def restrictedIsLimit (s : Cone F) :
     IsLimit ((restriction F s).mapCone (HomLimit.cone (diagram F))) := by

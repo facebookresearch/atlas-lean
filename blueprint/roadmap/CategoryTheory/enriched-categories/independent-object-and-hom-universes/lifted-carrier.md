@@ -1,3 +1,3 @@
 # Lifted Carrier
 
-Bundle the common-universe lift for the coherent realization and nerve adjunction.
+The bundled carrier of `liftedEnrichment.{u, v, w} C`, with object universe `max u v w`.

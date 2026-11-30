@@ -1,3 +1,3 @@
 # Objects bijective
 
-Identity-on-label maps are actually bijective on the object types.
+Every fixed-label enriched map has a bijective carrier object function.

@@ -12,7 +12,7 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomUnitsAndEmpty
 /-!
 # Literal coherent Hom of adjacent vertices
 
-If an interval has only its two endpoint vertices, its 
+If an interval has only its two endpoint vertices, its
 path category has one path and its nerve is the tensor
 unit. The comparison is given by that endpoint path, not by a component
 or a supplied enriched-equivalence outcome.
@@ -53,9 +53,9 @@ def fromUnit : 𝟙_ SSet.{u} ⟶ nerve (SimplicialThickening.Path a b) where
   app q := ↾fun _ => (Functor.const (Fin (q.unop.len + 1))).obj (endpointPath a b hab)
   naturality q r f := by ext t; rfl
 
-/-- The adjacent-interval Hom is the tensor unit, with the supplied
-endpoint
- path as forward map. -/
+/-- If `a ≤ b` and every vertex between them equals an endpoint, the simplicial tensor unit is
+isomorphic to the nerve of the path poset from `a` to `b`. The forward map is constant at the
+endpoint-only path. -/
 def unitIso (hAdj : ∀ k : J, a ≤ k → k ≤ b → k = a ∨ k = b) :
     𝟙_ SSet.{u} ≅ nerve (SimplicialThickening.Path a b) where
   hom := fromUnit a b hab
@@ -71,12 +71,11 @@ def unitIso (hAdj : ∀ k : J, a ≤ k → k ≤ b → k = a ∨ k = b) :
     apply InducedCategory.Hom.ext
     exact Subsingleton.elim _ _
 
-/-- The supplied endpoint path is the degree-zero forward vertex of the full unit
-comparison. -/
+/-- For `hab : a ≤ b`, the degree-zero value of `fromUnit a b hab` is the endpoint-only path. -/
 theorem unit_vertex : (fromUnit a b hab).app (op ⦋0⦌) PUnit.unit =
     ComposableArrows.mk₀ (endpointPath a b hab) := rfl
 
-/-- Every interval path between zero and one has no other vertex. -/
+/-- Every element of `ULift.{u} (Fin 2)` is either `ULift.up 0` or `ULift.up 1`. -/
 theorem finTwo_vertices (k : ULift.{u} (Fin 2)) :
     k = ULift.up (0 : Fin 2) ∨ k = ULift.up (1 : Fin 2) := by
   by_cases h₀ : k.down = 0

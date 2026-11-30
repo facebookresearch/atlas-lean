@@ -1,5 +1,4 @@
 # Hom arrows retain changing-object retracts
 
-The same source pair gives a retract of the Hom arrow
-through the 
-changing-object retract.
+Given h : RetractArrow F G, the simplicial Hom arrow F.map x y is a retract of
+G.map (h.i.left.obj x) (h.i.left.obj y).

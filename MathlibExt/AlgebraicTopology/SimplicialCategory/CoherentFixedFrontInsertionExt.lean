@@ -15,7 +15,7 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentFixedFrontInserti
 Every resolving simplex is an operator of the distinguished
 successor simplex. The realization adjunction therefore detects
 the equality of enriched functors from their distinguished
-insertion. 
+insertion.
 -/
 
 noncomputable section
@@ -26,7 +26,7 @@ open scoped Simplicial
 namespace CategoryTheory.CoherentRealization.FixedFrontInsertionExt
 open SimplicialEnrichment FixedFrontInsertion
 
-/-- Enriched maps out of the fixed-front realization are determined by their 
+/-- Enriched maps out of the fixed-front realization are determined by their
  distinguished successor simplex. -/
 theorem functor_ext (n : ℕ) {C : Carrier.{u}}
     (F G : realization (FixedFrontCollapse.object.{u} n) ⟶ C)

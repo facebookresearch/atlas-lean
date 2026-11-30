@@ -1,3 +1,4 @@
 # Of Vertex Equation map
 
-The Hom map is retained literally at every source pair.
+At every carrier source pair a and b, the Hom map of ofVertexEquation F h is
+F.map a b.

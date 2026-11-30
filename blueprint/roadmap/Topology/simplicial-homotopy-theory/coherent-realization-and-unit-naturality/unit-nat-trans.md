@@ -1,3 +1,3 @@
 # Unit Nat Trans
 
-The unit is a natural transformation on the simplicial and enriched carriers.
+The natural unit map from a simplicial set to the homotopy coherent nerve of its realization.

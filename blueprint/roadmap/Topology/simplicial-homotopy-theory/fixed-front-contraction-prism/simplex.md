@@ -1,4 +1,4 @@
 # Simplex
 
-The same full simplex and time parameter give their literal full contraction
-simplex.
+Apply `vertex n` pointwise to the order maps representing a simplex of `Δ[n + 1]` and a simplex
+of `Δ[1]`.

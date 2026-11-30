@@ -12,7 +12,7 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomOpenBox
 /-!
 # Relative lifting of the coherent Hom open box
 
-The scalar anodyne inclusion lifts against a 
+The scalar anodyne inclusion lifts against a
 Kan–Quillen fibration, retaining both the prescribed box map and
 the prescribed target Hom map. No ambient source or target Kan
 hypothesis and no enriched model outcome is assumed.

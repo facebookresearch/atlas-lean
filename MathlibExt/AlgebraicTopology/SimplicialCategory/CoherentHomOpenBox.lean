@@ -19,9 +19,11 @@ a Kan complex extend to the Hom nerve.
 
 ## References
 
-- Emily Riehl, *Homotopy coherent structures*, the open-box description
-  in the proof of Theorem II.2.7,
+- Emily Riehl, *Homotopy coherent structures* (2018 version), proof of Theorem II.2.7,
   https://emilyriehl.github.io/files/coherent-structures.pdf.
+  This label uses the author PDF's Part II numbering; the revised 2023 text uses different
+  numbering. The proof identifies a cubical horn and uses Kan lifting. It does not explicitly
+  enumerate the positive and negative coordinate faces used here.
 -/
 
 noncomputable section
@@ -41,7 +43,7 @@ theorem subcomplex_anodyne (hij : i ≤ j) (k : IntervalHom.Interior i j) :
   exact MathlibExt.CategoricalSource.anodyneExtensions_hornPaths_ι k.property.1 k.property.2
 
 open SSet.modelCategoryQuillen in
-/-- A map from the coherent Hom box into a Kan target extends on the 
+/-- A map from the coherent Hom box into a Kan target extends on the
 Hom nerve. -/
 theorem exists_fill (hij : i ≤ j) (k : IntervalHom.Interior i j) {Y : SSet.{u}} [SSet.KanComplex Y]
     (f : (subcomplex hij k : SSet) ⟶ Y) :

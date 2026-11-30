@@ -1,4 +1,3 @@
 # Has Finite Limits original
 
-The global enriched carrier has all finite limits required by the
-model-category axioms.
+The category of simplicial enrichments in universe `u` has finite limits.

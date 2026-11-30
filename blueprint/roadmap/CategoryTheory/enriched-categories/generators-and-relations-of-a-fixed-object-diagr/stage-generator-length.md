@@ -1,3 +1,3 @@
 # Stage generator length
 
-Every stage generator is a real length-one path in its scalar degree.
+Every stage Hom simplex maps to a free path of length one in its scalar degree.

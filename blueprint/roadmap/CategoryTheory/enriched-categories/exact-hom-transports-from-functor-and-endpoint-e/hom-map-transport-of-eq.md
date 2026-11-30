@@ -1,5 +1,4 @@
 # Hom Map transport of eq
 
-Equality of the same enriched functors transports each Hom through
-precisely its 
-object equations.
+Equality of enriched functors identifies their Hom maps after transport along the induced
+endpoint equalities.

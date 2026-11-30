@@ -16,7 +16,7 @@ import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Products
 
 The pointwise category and its projections are the pinned
 `CategoryTheory.pi` and `Pi.eval`. Assembly reuses `Functor.pi'`.
-The resulting nerve/product isomorphism preserves every 
+The resulting nerve/product isomorphism preserves every
 object, arrow, scalar operator and projection, including an empty index.
 -/
 
@@ -40,8 +40,8 @@ theorem toProduct_π (i : I) :
     toProduct C ≫ Limits.Pi.π (nerves C) i = nerveMap (CategoryTheory.Pi.eval C i) :=
   Limits.Pi.lift_comp_π _ _
 
-/-- Assemble the same coordinate simplices by the pinned categorical product
-functor. -/
+/-- Assemble coordinate nerve simplices into a simplex of the nerve of the pointwise product
+category. -/
 def fromProduct : ∏ᶜ nerves C ⟶ nerve (∀ i, C i) where
   app q := ↾fun p => CategoryTheory.Functor.pi'
     (fun i => (Limits.Pi.π (nerves C) i).app q p)

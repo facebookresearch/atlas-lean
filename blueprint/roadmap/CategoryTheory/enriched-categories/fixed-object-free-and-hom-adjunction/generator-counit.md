@@ -1,3 +1,4 @@
 # Generator counit
 
-Reading the generator after the counit returns that identical Hom map.
+Composing the generating inclusion with the counit’s Hom map gives the identity on
+hom C x y.

@@ -1,4 +1,4 @@
 # Nested projection
 
-Both identityHom projections compose to the same complete 
-object function.
+Composing the two reindexing projections gives the enriched projection along
+`fun s => a (b s)`.

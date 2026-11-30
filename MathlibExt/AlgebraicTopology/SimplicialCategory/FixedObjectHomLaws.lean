@@ -52,7 +52,7 @@ theorem composition_eqToHom (C : Carrier.{u}) {a b c a' b' c' : C}
             eComp SSet.{u} a' b' c' :=
   EnrichedHomEqualityTransport.composition ha hb hc
 
-/-- The same fixed-object map preserves the enriched identity. -/
+/-- A fixed-label enriched map preserves the enriched identity at each label. -/
 theorem identityMap_homMap {C D : FixedObjects O} (F : C ⟶ D) (x : O) :
     identityMap C x ≫ homMap F x x = identityMap D x := by
   change eId SSet.{u} (vertex C x) ≫
@@ -61,7 +61,7 @@ theorem identityMap_homMap {C D : FixedObjects O} (F : C ⟶ D) (x : O) :
     ((congrArg (fun k => k ≫ eqToHom _) (F.val.map_id (vertex C x))).trans
       (identity_eqToHom D.val (map_vertex F x)))
 
-/-- The same fixed-object map preserves the enriched binary composition. -/
+/-- A fixed-label enriched map preserves enriched composition at every label triple. -/
 theorem compositionMap_homMap {C D : FixedObjects O} (F : C ⟶ D) (x y z : O) :
     compositionMap C x y z ≫ homMap F x z =
       (homMap F x y ⊗ₘ homMap F y z) ≫ compositionMap D x y z := by

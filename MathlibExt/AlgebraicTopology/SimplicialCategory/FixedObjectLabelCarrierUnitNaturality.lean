@@ -25,7 +25,8 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects.LabelPushforward
 
 variable {A O : Type u} (a : A → O) {C D : FixedObjects A}
 
-/-- The same full carrier-unit square for every fixed-label enriched functor. -/
+/-- The carrier unit is natural in fixed-label source maps `F : C ⟶ D`:
+`carrierUnit a C ≫ (map a F).val = F.val ≫ carrierUnit a D`. -/
 theorem carrierUnit_naturality (F : C ⟶ D) :
     carrierUnit a C ≫ (map a F).val = F.val ≫ carrierUnit a D := by
   have h := congrArg (fun G : C ⟶ LabelRestriction.object a (object a D) =>

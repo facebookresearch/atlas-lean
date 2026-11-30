@@ -1,3 +1,4 @@
 # Generator extend
 
-Every generator is read back by its same supplied simplicial map.
+The extension restricts to the prescribed simplicial map m x y on each generating
+Hom object.

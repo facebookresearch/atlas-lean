@@ -45,9 +45,8 @@ def prependFunctor (i : Fin (n + 1)) : LastPath.{u} i ⥤ LastPath.{u} (0 : Fin 
   obj := prependZero i
   map f := ⟨homOfLE (Set.union_subset_union le_rfl f.hom.down.down)⟩
 
-/-- The source-prefix relation, identifying a union chain with its same
-last factor at
- zero source. -/
+/-- The degreewise relation pairing the union of a zero-to-i front chain and an i-to-last
+chain r with the chain obtained by prepending zero to r. -/
 inductive Relation (n : ℕ) : ∀ {q : SimplexCategoryᵒᵖ},
     (nerve (LastPath.{u} (0 : Fin (n + 1)))).obj q →
       (nerve (LastPath.{u} (0 : Fin (n + 1)))).obj q → Prop
@@ -65,7 +64,7 @@ def setoid (n : ℕ) (q : SimplexCategoryᵒᵖ) : Setoid ((nerve (LastPath.{u} 
   + 1)))).obj q) :=
   Relation.EqvGen.setoid (Relation.{u} n)
 
-/-- Scalar simplex operators retain the same front-composition relation. -/
+/-- Every scalar simplex operator preserves the generating front-composition relation. -/
 theorem relation_operator {q r : SimplexCategoryᵒᵖ} (θ : q ⟶ r)
     {a b : (nerve (LastPath.{u} (0 : Fin (n + 1)))).obj q} (h : Relation n a b) :
     Relation n ((nerve (LastPath.{u} (0 : Fin (n + 1)))).map θ a)

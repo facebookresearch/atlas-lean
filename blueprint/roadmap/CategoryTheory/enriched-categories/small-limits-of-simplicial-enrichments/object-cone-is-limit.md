@@ -1,4 +1,3 @@
 # Object Cone Is Limit
 
-The object cone of the full enriched limit is genuinely the same
-object limit.
+Forgetting the enrichment from `cone F` gives a limit cone for the diagram of object types.

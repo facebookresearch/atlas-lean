@@ -16,7 +16,7 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentAdjunction
 The last-face simplices of the standard successor simplex are
 collapsed to one structural source vertex, while every simplex meeting
 the last vertex is retained individually. This is a quotient
-of the finite resolving simplex, not a quotient of any target's 
+of the finite resolving simplex, not a quotient of any target's
 object type. Its operators are defined on the quotient.
 -/
 

@@ -1,3 +1,3 @@
 # To Arrow map
 
-Scalar operators retain the generator.
+Converting a bead to a generating arrow commutes with every simplicial operator.

@@ -1,4 +1,4 @@
 # Front is Iso
 
-Each coherent front Hom map is an isomorphism, including residual
-height zero.
+For every pair of front vertices, including `n = 0`, the Hom map of the last-face inclusion
+is an isomorphism of simplicial sets.

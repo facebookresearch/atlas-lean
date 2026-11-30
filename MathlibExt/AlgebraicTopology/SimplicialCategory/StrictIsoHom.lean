@@ -25,7 +25,7 @@ open CategoryTheory
 
 namespace CategoryTheory.SimplicialEnrichment
 
-/-- Equality of enriched functors gives the same Hom map with its 
+/-- Equality of enriched functors gives the same Hom map with its
 target endpoint transports. -/
 theorem functorHom_congr {C D : Carrier.{u}} {F G : C ⟶ D} (h : F = G) (x y : C) :
     F.map x y ≫ eqToHom (congrArg₂ (fun a b : D => a ⟶[SSet.{u}] b)
@@ -33,7 +33,7 @@ theorem functorHom_congr {C D : Carrier.{u}} {F G : C ⟶ D} (h : F = G) (x y : 
       G.map x y :=
   EnrichedFunctor.homMap_transport_of_eq h x y
 
-/-- Changing the two source endpoint labels retains precisely the same 
+/-- Changing the two source endpoint labels retains precisely the same
 enriched Hom map. -/
 theorem functorHom_source_congr {C D : Carrier.{u}} (F : C ⟶ D)
     {x x' y y' : C} (hx : x = x') (hy : y = y') :
@@ -81,7 +81,8 @@ def isoHomIso {C D : Carrier.{u}} (e : C ≅ D) (x y : C) :
       ((congrArg (fun f => e.inv.map (e.hom.obj x) (e.hom.obj y) ≫ f) ht).trans
         ((Category.assoc _ _ _).symm.trans h))
 
-/-- The strictHom name retains the canonical Hom isomorphism and both maps. -/
+/-- An alias for `isoHomIso e x y`, the simplicial Hom isomorphism induced by the isomorphism `e` of
+enriched categories. -/
 abbrev strictIsoHom {C D : Carrier.{u}} (e : C ≅ D) (x y : C) :
     (x ⟶[SSet.{u}] y) ≅ (e.hom.obj x ⟶[SSet.{u}] e.hom.obj y) :=
   isoHomIso e x y

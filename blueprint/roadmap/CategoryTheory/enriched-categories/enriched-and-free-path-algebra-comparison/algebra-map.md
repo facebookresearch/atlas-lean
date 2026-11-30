@@ -1,4 +1,4 @@
 # Algebra Map
 
-Algebra morphisms construct the same identity- and composition-preserving
-enriched maps.
+An algebra morphism induces a fixed-label enriched functor with its given family maps as
+Hom maps.

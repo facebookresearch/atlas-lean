@@ -44,8 +44,8 @@ theorem iso_hom_inv_readback {C D : Carrier.{u}} (e : C ≅ D) (x y : C) :
         (congrArg (fun F : C ⟶ C => F.obj y) e.hom_inv_id)) = 𝟙 (x ⟶[SSet.{u}] y) :=
   enriched_map_of_eq e.hom_inv_id x y
 
-/-- The coherent-realization name retains the canonical strict Hom isomorphism and its
-Maps. -/
+/-- An enriched isomorphism induces an isomorphism between the Hom simplicial sets at two objects
+and at their images. -/
 abbrev isoHomIso {C D : Carrier.{u}} (e : C ≅ D) (x y : C) :
     (x ⟶[SSet.{u}] y) ≅ (e.hom.obj x ⟶[SSet.{u}] e.hom.obj y) :=
   SimplicialEnrichment.isoHomIso e x y

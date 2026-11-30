@@ -1,3 +1,4 @@
 # Middle mem
 
-The right interval path retains the second supplied middle vertex.
+If `j ≤ k`, the right interval restriction of a chain in the double face contains `k` in
+every path.

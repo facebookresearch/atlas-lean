@@ -1,4 +1,4 @@
 # Generator Image
 
-Evaluate a generator through the same source functor and its prescribed image
-equalities.
+Evaluate a degree-q generator using F’s Hom map at its source and target, transporting to
+its target labels using the two image equalities.

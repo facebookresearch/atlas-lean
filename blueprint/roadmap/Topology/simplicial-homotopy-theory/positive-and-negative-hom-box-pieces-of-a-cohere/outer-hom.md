@@ -1,3 +1,3 @@
 # Outer Hom
 
-The same outer coherent Hom, with vertices zero and the last vertex.
+The nerve of coherent paths from vertex `0` to the last vertex of the `(n + 2)`-simplex.

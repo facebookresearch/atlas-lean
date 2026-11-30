@@ -37,7 +37,7 @@ theorem outside_isIso (j : Fin (n + 3)) (a' b' : ULift.{u} (Fin (n + 2)))
     b' h).isIso_hom
 
 /-- The supplied outside-face map is the Hom-isomorphism transport with its
-two 
+two
  endpoint equations. -/
 theorem faceMap_eq_transport (j : Fin (n + 3)) (hj : j ≠ i) (a' b' : ULift.{u} (Fin (n + 2)))
     (h : (ULift.up j : ULift.{u} (Fin (n + 3))) < (OrdinalFace.embedding j) a' ∨

@@ -33,8 +33,7 @@ theorem no_reverse {n : SimplexCategoryᵒᵖ}
     (p : SimplicialQuiver.Path (quiver K) n right left) : False :=
   left_ne_right (path_to_left K p).symm
 
-/-- Every free path beginning at the right label has no generator and ends at that
-same label. -/
+/-- A free path beginning at `right` must also end at `right`. -/
 theorem path_from_right {n : SimplexCategoryᵒᵖ} {a : Objects.{u}}
     (p : SimplicialQuiver.Path (quiver K) n right a) : a = right := by
   let _ : Quiver Objects.{u} := quiverAt (quiver K) n

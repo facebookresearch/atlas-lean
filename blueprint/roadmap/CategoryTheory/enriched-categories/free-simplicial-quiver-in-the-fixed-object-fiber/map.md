@@ -1,3 +1,4 @@
 # Map
 
-Extend the same componentwise simplicial-quiver map.
+A componentwise simplicial-quiver map induces a fixed-label functor between the free
+enrichments.

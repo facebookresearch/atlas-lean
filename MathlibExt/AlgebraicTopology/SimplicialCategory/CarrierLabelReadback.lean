@@ -11,10 +11,10 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CarrierLabelMaps
 
 /-! # Exact full carrier readback through prescribed labels
 
-An enriched functor with a equation at every 
+An enriched functor with a equation at every
 label vertex gives a map into the canonical reindexed target.
 Every identity, composition and Hom map is transported
-only through those endpoint equations. Projection recovers the 
+only through those endpoint equations. Projection recovers the
 functor, including objects outside a literal carrier presentation.
 -/
 

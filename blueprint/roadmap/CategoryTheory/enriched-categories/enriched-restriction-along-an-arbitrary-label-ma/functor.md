@@ -1,4 +1,4 @@
 # Functor
 
-The restriction functor retains every enriched map and both ordinary
-functor laws.
+Reindexing along a sends fixed-label enrichments and their maps on O to enrichments and
+maps on A.

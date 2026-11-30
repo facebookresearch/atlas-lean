@@ -1,3 +1,3 @@
 # Adjunction unit
 
-The adjunction unit is the identical generator family.
+The adjunction unit at Q and pair p is the generating inclusion at that pair.

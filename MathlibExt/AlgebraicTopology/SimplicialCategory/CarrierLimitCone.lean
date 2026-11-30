@@ -30,7 +30,7 @@ open FixedObjects
 variable {J : Type v} [SmallCategory J] (F : J ⥤ Carrier.{u})
 variable [HasLimit (F ⋙ forgetObjects)] [HasLimitsOfShape J SSet.{u}]
 
-/-- The native limit of the individual-object diagram. -/
+/-- The limit in `Type u` of the diagram of object types. -/
 abbrev labels : Type u := limit (F ⋙ forgetObjects)
 
 /-- The full enrichment diagram at those same compatible object labels. -/
@@ -47,7 +47,8 @@ abbrev object : Carrier.{u} := (fixedObject F).val
 limit. -/
 def objectsEquiv : object F ≃ labels F := (verticesEquiv (fixedObject F)).symm
 
-/-- The limit Hom is the native scalar limit at those same labels. -/
+/-- At labels `x` and `y`, the Hom simplicial set is the limit in `SSet.{u}` of the stage Hom
+diagram. -/
 theorem object_hom (x y : labels F) :
     hom (fixedObject F) x y = limit (homDiagram (diagram F) x y) := rfl
 
@@ -67,9 +68,8 @@ private theorem heq_comp_eqToHom {A B C : SSet.{u}} (f : A ⟶ B) (h : B = C) :
   cases h
   rw [eqToHom_refl, Category.comp_id]
 
-/-- The projection Hom is literally the same complete scalar limit leg, with
-its dependent
-endpoints retained. -/
+/-- At compatible labels `x` and `y`, the Hom map of the enriched projection is heterogeneously
+equal to the corresponding projection from the limit of the Hom diagram. -/
 theorem projection_hom (j : J) (x y : labels F) :
     HEq ((projection F j).map (vertex (fixedObject F) x) (vertex (fixedObject F) y))
       (limit.π (homDiagram (diagram F) x y) j) := by

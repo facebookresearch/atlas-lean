@@ -54,7 +54,7 @@ theorem mem_imageCut_iff (e : J ↪o K) (a : J) (S : Set J) {x : J} (hx : x ≠ 
     · exact False.elim (hx h)
     · exact Or.inr ⟨⟨x, hs, rfl⟩, e.monotone ha⟩
 
-/-- Equality of normalized embedded supports reflects equality of the 
+/-- Equality of normalized embedded supports reflects equality of the
 source cuts. -/
 theorem cut_injective (e : J ↪o K) (a : J) (S T : Set J)
     (h : imageCut e a S = imageCut e a T) : cut a S = cut a T := by
@@ -65,9 +65,9 @@ theorem cut_injective (e : J ↪o K) (a : J) (S T : Set J)
   · rw [← mem_imageCut_iff e a S hx, h, mem_imageCut_iff e a T hx]
 
 omit [OrderBot J] in
-/-- The target zero adjunction contributes no extra retained support beyond its
-same outer
- least vertex. -/
+/-- For an order embedding `e : J ↪o K` between linear orders with least elements and arbitrary
+`a : J` and `S : Set J`, `{⊥} ∪ {y | y ∈ ({⊥} ∪ e '' S) ∧ e a ≤ y} = imageCut e a S`.
+The target least element is adjoined both before and after retaining elements at least `e a`. -/
 theorem imageCut_zero_adjunction (e : J ↪o K) (a : J) (S : Set J) :
     {⊥} ∪ {y | y ∈ ({⊥} ∪ e '' S) ∧ e a ≤ y} = imageCut e a S := by
   ext y

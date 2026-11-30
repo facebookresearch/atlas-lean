@@ -1,3 +1,3 @@
 # Stage interpretation
 
-The generator interpretation reads back the same cocone leg.
+The interpretation restricted to a stage Hom object is the Hom map of that cocone leg.

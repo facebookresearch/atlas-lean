@@ -1,3 +1,3 @@
 # Comparison map
 
-The native comparison retains the complete Hom map at both supplied endpoints.
+The underlying family map of comparison.map f has component homMap f x y at (x, y).

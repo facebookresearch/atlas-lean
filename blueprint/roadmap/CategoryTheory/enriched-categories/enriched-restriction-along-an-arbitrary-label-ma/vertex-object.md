@@ -1,3 +1,3 @@
 # Vertex object
 
-Every source label remains its same literal individual label.
+The vertex with source label s in the restricted enrichment is s.

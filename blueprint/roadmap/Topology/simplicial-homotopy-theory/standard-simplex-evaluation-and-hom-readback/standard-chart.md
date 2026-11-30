@@ -1,3 +1,4 @@
 # Standard Chart
 
-The same native standard-simplex nerve chart of the identity coherent simplex.
+The map from the standard `n`-simplex to the coherent nerve of `coherentSimplex n` corresponding
+under Yoneda to the identity enriched functor.

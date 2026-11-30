@@ -1,3 +1,3 @@
 # Hom object
 
-Every Hom is literally the scalar tensor unit.
+Every Hom object of object O equals the simplicial tensor unit.

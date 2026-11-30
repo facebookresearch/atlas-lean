@@ -30,7 +30,8 @@ open SimplicialQuiver
 variable {O : Type u} {J : Type v} [Category.{w} J] [Small.{u} J]
   (F : J ⥤ FixedObjects O)
 
-/-- Coproducts of all stage Hom objects at the same supplied individual labels. -/
+/-- Assuming J is small in universe u, the simplicial quiver on O whose Hom objects are
+coproducts of the stage Hom objects over J. -/
 def quiver : Data O where
   Hom x y := ∐ fun j : J => hom (F.obj j) x y
 
@@ -38,11 +39,12 @@ def quiver : Data O where
 def stageHom (j : J) (x y : O) : hom (F.obj j) x y ⟶ (quiver F).Hom x y :=
   Sigma.ι (fun k : J => hom (F.obj k) x y) j
 
-/-- The same stage Hom map, followed by the length-one free generator. -/
+/-- The stage-to-free-Hom map obtained from the coproduct inclusion followed by the length-one
+generating inclusion. -/
 def freeStageHom (j : J) (x y : O) : hom (F.obj j) x y ⟶ freeHom (quiver F) x y :=
   stageHom F j x y ≫ generator (quiver F) x y
 
-/-- Every stage generator is a real length-one path in its scalar degree. -/
+/-- Every stage Hom simplex maps to a free path of length one in its scalar degree. -/
 theorem stage_generator_length (j : J) (q : SimplexCategoryᵒᵖ) (x y : O)
     (a : (hom (F.obj j) x y).obj q) :
     pathLength (quiver F) q ((freeStageHom F j x y).app q a) = 1 :=

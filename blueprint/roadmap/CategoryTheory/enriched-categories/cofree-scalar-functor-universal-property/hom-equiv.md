@@ -1,4 +1,4 @@
 # Hom Equiv
 
-The complete cofree Hom bijection retains both full inverse
-functors.
+Enriched functors from `C` to the cofree enrichment of `E` at `q` correspond bijectively to
+ordinary functors `ScalarObject C q ⥤ E`.

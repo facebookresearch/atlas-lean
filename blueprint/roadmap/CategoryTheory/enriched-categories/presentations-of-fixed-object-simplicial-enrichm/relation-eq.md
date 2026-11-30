@@ -1,3 +1,3 @@
 # Relation eq
 
-Every stated relation gives the same presented Hom simplex.
+The quotient map identifies every pair of free paths related by R in a scalar degree.

@@ -46,7 +46,8 @@ def diagramComposition (x y z : O) : homDiagram F x y ⊗ homDiagram F y z ⟶ h
       compositionMap (F.obj k) x y z = compositionMap (F.obj j) x y z ≫ homMap (F.map f) x z
     exact (compositionMap_homMap (F.map f) x y z).symm
 
-/-- The diagram enrichment, with every law derived at the indexing objects. -/
+/-- The enrichment of O over J ⥤ SSet whose Hom diagrams, identities and compositions are
+defined pointwise from F. -/
 @[instance_reducible]
 def diagramEnrichment : EnrichedCategory (J ⥤ SSet.{u}) O where
   Hom := homDiagram F
@@ -73,14 +74,14 @@ def diagramEnrichment : EnrichedCategory (J ⥤ SSet.{u}) O where
     exact e_assoc SSet.{u} (vertex (F.obj j) a) (vertex (F.obj j) b)
       (vertex (F.obj j) c) (vertex (F.obj j) d)
 
-/-- The pointwise enriched Hom is the same Hom diagram. -/
+/-- The Hom object of diagramEnrichment F at x and y is homDiagram F x y. -/
 theorem diagramEnrichment_hom (x y : O) : (diagramEnrichment F).Hom x y = homDiagram F x y := rfl
 
 /-- Evaluation of the Hom diagram retains the scalar Hom at that indexing object. -/
 @[simp]
 theorem homDiagram_obj (x y : O) (j : J) : (homDiagram F x y).obj j = hom (F.obj j) x y := rfl
 
-/-- Every diagram map acts by the same fixed-endpoint Hom map. -/
+/-- The Hom diagram acts on f by homMap (F.map f) x y. -/
 @[simp]
 theorem homDiagram_map (x y : O) {j k : J} (f : j ⟶ k) :
     (homDiagram F x y).map f = homMap (F.map f) x y := rfl

@@ -1,3 +1,3 @@
 # Initial
 
-The initial coherent object of a standard bead.
+The first vertex of the coherent `n`-simplex, labelled by `0`.

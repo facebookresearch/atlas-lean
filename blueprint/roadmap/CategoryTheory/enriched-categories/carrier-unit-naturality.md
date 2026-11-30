@@ -1,3 +1,4 @@
 # Label-pushforward carrier unit is natural
 
-The same full carrier-unit square for every fixed-label enriched functor.
+The carrier unit is natural in fixed-label source maps `F : C ⟶ D`:
+`carrierUnit a C ≫ (map a F).val = F.val ≫ carrierUnit a D`.

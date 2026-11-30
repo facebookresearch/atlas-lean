@@ -13,7 +13,7 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectLabelPushforwa
 
 A source enriched functor supplies every generator map.
 Its unit and composition laws prove the presentation relations.
-The full simplicial presentation theorem constructs the 
+The full simplicial presentation theorem constructs the
 Extension, retaining all scalar operators and generator maps.
 -/
 
@@ -28,8 +28,8 @@ open SimplicialQuiver
 variable {A O : Type u} (a : A → O) (C : FixedObjects A)
 variable {D : FixedObjects O}
 
-/-- Evaluate a generator through the same source functor and its prescribed image
-equalities. -/
+/-- Evaluate a degree-q generator using F’s Hom map at its source and target, transporting to
+its target labels using the two image equalities. -/
 def generatorImage (F : C ⟶ LabelRestriction.object a D)
     {x y : O} (q : SimplexCategoryᵒᵖ) (g : Generator a C x y q) :
     (hom D x y).obj q := by
@@ -51,7 +51,7 @@ def imageMap (F : C ⟶ LabelRestriction.object a D) (x y : O) :
       (hom D (a s) (a t)).map f ((homMap F s t).app q c)
     exact ConcreteCategory.congr_hom (C := Type u) ((homMap F s t).naturality f) c
 
-/-- The same Hom map is recovered after its prescribed generator inclusion. -/
+/-- Composing the source generating inclusion with imageMap recovers homMap F s t. -/
 theorem inclusion_imageMap (F : C ⟶ LabelRestriction.object a D) (s t : A) :
     inclusion a C s t ≫ imageMap a C F (a s) (a t) = homMap F s t := by
   ext q c
@@ -62,7 +62,7 @@ def interpretation (F : C ⟶ LabelRestriction.object a D) : Interpretation (qui
   obj := vertex D
   map := imageMap a C F
 
-/-- The length-one Hom path evaluates by the same source functor. -/
+/-- The interpretation sends the length-one image of c to (homMap F s t).app q c. -/
 theorem source_eval (F : C ⟶ LabelRestriction.object a D) (q : SimplexCategoryᵒᵖ)
     (s t : A) (c : (hom C s t).obj q) :
     (interpretation a C F).evalPath q ((freeSourceHom a C s t).app q c) =
@@ -94,7 +94,8 @@ def desc (F : C ⟶ LabelRestriction.object a D) : object a C ⟶ D :=
   Presentations.extend (quiver a C) (relations a C) D (imageMap a C F)
     (interpretation_relations a C F)
 
-/-- Every target-label generator is read back by the same source functor. -/
+/-- Composing each presented generator with the extension’s Hom map gives
+imageMap a C F x y. -/
 theorem generator_desc (F : C ⟶ LabelRestriction.object a D) (x y : O) :
     Presentations.generator (quiver a C) (relations a C) x y ≫
       homMap (desc a C F) x y = imageMap a C F x y :=

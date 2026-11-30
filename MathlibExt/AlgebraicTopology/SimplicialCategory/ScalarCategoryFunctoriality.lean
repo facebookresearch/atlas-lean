@@ -56,8 +56,8 @@ theorem scalarOperator_comp {q r s : SimplexCategoryᵒᵖ} (f : q ⟶ r) (g : r
 theorem scalarFunctor_id (q : SimplexCategoryᵒᵖ) :
     scalarFunctor (EnrichedFunctor.id SSet.{u} C) q = 𝟭 (ScalarObject C q) := rfl
 
-/-- The complete canonical scalar map retains enriched composition at all independent
-universes. -/
+/-- Taking the scalar functor in degree `q` preserves composition of enriched functors, with
+independent source, intermediate, and target object universes. -/
 theorem scalarFunctor_comp (F : EnrichedFunctor SSet.{u} C D) (G : EnrichedFunctor SSet.{u} D E)
     (q : SimplexCategoryᵒᵖ) : scalarFunctor (F.comp SSet.{u} G) q =
       scalarFunctor F q ⋙ scalarFunctor G q := rfl
@@ -73,7 +73,7 @@ theorem scalarFunctor_operator (F : EnrichedFunctor SSet.{u} C D)
   intro x y a
   exact heq_of_eq (NatTrans.naturality_apply (F.map x.obj y.obj) f a)
 
-/-- The same canonical scalar category diagram retains an arbitrary independent 
+/-- The same canonical scalar category diagram retains an arbitrary independent
 object universe. -/
 def scalarCategoryDiagramUniverse (C : Type v) [EnrichedCategory SSet.{u} C] :
     SimplexCategoryᵒᵖ ⥤ Cat.{u, v} where

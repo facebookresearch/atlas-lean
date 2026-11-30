@@ -1,3 +1,3 @@
 # Inclusion image Map
 
-The same Hom map is recovered after its prescribed generator inclusion.
+Composing the source generating inclusion with imageMap recovers homMap F s t.

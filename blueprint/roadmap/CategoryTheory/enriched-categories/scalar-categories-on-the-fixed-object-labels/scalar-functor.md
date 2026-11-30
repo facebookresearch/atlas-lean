@@ -1,3 +1,4 @@
 # Scalar Functor
 
-Every fixed-object map gives its same-label scalar functor.
+In degree q, a fixed-label enriched map induces an identity-on-objects functor with
+Hom action (homMap F x y).app q.

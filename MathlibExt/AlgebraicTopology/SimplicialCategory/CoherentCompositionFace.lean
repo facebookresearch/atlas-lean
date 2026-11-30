@@ -14,7 +14,7 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentMappingCube
 
 The union composition identifies the product of the two
 coherent Hom objects with the subcomplex of path chains containing
-the supplied middle vertex in every scalar vertex. Splitting uses 
+the supplied middle vertex in every scalar vertex. Splitting uses
 interval intersections and retains all endpoints, including
 coincident endpoints. No composition/fibre outcome is supplied.
 -/
@@ -117,7 +117,7 @@ def rightChain {q : SimplexCategoryᵒᵖ} (p : (positive i j k : SSet.{u}).obj 
   obj t := rightPath (p.val.obj t) (p.property t)
   map f := ⟨homOfLE (fun t ht => ⟨(p.val.map f).hom.down.down ht.1, ht.2⟩)⟩
 
-/-- The enriched union composition, with no replacement of its Hom maps. -/
+/-- The enriched composition induced by union of composable interval paths. -/
 def composition : nerve (SimplicialThickening.Path i j) ⊗ nerve (SimplicialThickening.Path j k) ⟶
     nerve (SimplicialThickening.Path i k) :=
   eComp SSet.{u} (C := SimplicialThickening J) (.mk i) (.mk j) (.mk k)
@@ -132,7 +132,7 @@ def glue : nerve (SimplicialThickening.Path i j) ⊗ nerve (SimplicialThickening
     apply Subtype.ext
     exact congr($((composition i j k).naturality f) p)
 
-/-- Split the same coherent composition face into its left and right 
+/-- Split the same coherent composition face into its left and right
 Hom chains. -/
 def split : (positive i j k : SSet.{u}) ⟶
     nerve (SimplicialThickening.Path i j) ⊗ nerve (SimplicialThickening.Path j k) where
@@ -148,7 +148,7 @@ def split : (positive i j k : SSet.{u}) ⟶
       intro x y g
       exact Subsingleton.elim _ _
 
-/-- The Hom product/composition-face isomorphism, retaining the 
+/-- The Hom product/composition-face isomorphism, retaining the
 scalar paths and endpoints. -/
 def positiveIso : nerve (SimplicialThickening.Path i j) ⊗ nerve (SimplicialThickening.Path
   j k) ≅ positive i j k where
@@ -176,7 +176,7 @@ def positiveIso : nerve (SimplicialThickening.Path i j) ⊗ nerve (SimplicialThi
     intro x y g
     exact Subsingleton.elim _ _
 
-/-- The forward comparison followed by the face inclusion is the 
+/-- The forward comparison followed by the face inclusion is the
 enriched composition. -/
 theorem positiveIso_composition : (positiveIso i j k).hom ≫ (positive i j k).ι =
   composition i j k := rfl

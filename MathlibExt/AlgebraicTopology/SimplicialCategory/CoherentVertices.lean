@@ -66,7 +66,7 @@ def constantSimplex (C : Carrier.{u}) (n : SimplexCategory) (c : C) : CoherentSi
 /-- Read the object represented by one coherent-nerve vertex. -/
 def vertexOf (C : Carrier.{u}) (σ : CoherentSimplexIn C ⦋0⦌) : C := σ.obj zeroPoint
 
-/-- Every zero coherent simplex is exactly the constant simplex at its individual 
+/-- Every zero coherent simplex is exactly the constant simplex at its individual
 object. -/
 theorem constant_vertexOf (C : Carrier.{u}) (σ : CoherentSimplexIn C ⦋0⦌) :
     constantSimplex C ⦋0⦌ (vertexOf C σ) = σ := by

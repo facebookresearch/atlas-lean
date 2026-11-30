@@ -14,7 +14,7 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHornHomFaces
 
 The enriched face functors preserve identities and
 union composition. Both endpoint transports use the same individual
-horn vertices. A coherent face restriction precomposes its 
+horn vertices. A coherent face restriction precomposes its
 Hom map; this permits common-face equalities to be used without replacing
 any source or target.
 -/
@@ -50,8 +50,8 @@ theorem retargetMap_comp {C D : Carrier.{u}} (F : C ⟶ D) (a b c : C) {x y z : 
       eComp SSet.{u} (F.obj a) (F.obj b) (F.obj c)
   simpa only [Category.comp_id] using F.map_comp a b c
 
-/-- Restriction of a retargeted coherent face precomposes precisely its 
-Hom map. -/
+/-- Retargeting the Hom map of `F ≫ G` agrees with composing `F.map a b` with the retargeted Hom map
+of `G` at `F.obj a` and `F.obj b`. -/
 theorem retargetMap_precomp {A B C : Carrier.{u}} (F : A ⟶ B) (G : B ⟶ C) (a b : A)
     {x y : C} (ha : G.obj (F.obj a) = x) (hb : G.obj (F.obj b) = y) :
     F.map a b ≫ retargetMap G (F.obj a) (F.obj b) ha hb = retargetMap (F ≫ G) a b ha hb :=

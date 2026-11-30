@@ -1,4 +1,4 @@
 # Scalar Lift restriction
 
-Every native completed arrow is recovered by the same scalar lift of the 
-unit restriction.
+If every scalar category of `D` is a groupoid, the lift in degree `q` of the restriction of `H`
+along `unit C` equals `nativeFunctor H q`.

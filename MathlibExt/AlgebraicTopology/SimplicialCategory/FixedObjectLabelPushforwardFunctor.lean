@@ -32,16 +32,17 @@ private theorem restriction_map_comp {D E H : FixedObjects O} (F : D ⟶ E) (G :
     LabelRestriction.map a (F ≫ G) = LabelRestriction.map a F ≫ LabelRestriction.map a G :=
   (LabelRestriction.functor a).map_comp F G
 
-/-- Push forward the source functor by the presented extension. -/
+/-- The map between label pushforwards induced by a fixed-source-label enriched functor. -/
 def map {C E : FixedObjects A} (F : C ⟶ E) : object a C ⟶ object a E :=
   desc a C (F ≫ unit a E)
 
-/-- The pushed-forward map retains the functor after the same unit. -/
+/-- The unit is natural in source maps `F : C ⟶ E`:
+`unit a C ≫ LabelRestriction.map a (map a F) = F ≫ unit a E`. -/
 theorem unit_naturality {C E : FixedObjects A} (F : C ⟶ E) :
     unit a C ≫ LabelRestriction.map a (map a F) = F ≫ unit a E :=
   unit_desc a C (F ≫ unit a E)
 
-/-- The left functor on all enrichments with the prescribed source labels. -/
+/-- The label-pushforward functor from enrichments on A to enrichments on O. -/
 def functor : FixedObjects A ⥤ FixedObjects O where
   obj := object a
   map := map a

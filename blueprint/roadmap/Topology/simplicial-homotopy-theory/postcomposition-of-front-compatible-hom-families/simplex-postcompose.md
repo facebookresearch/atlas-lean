@@ -1,3 +1,4 @@
 # Simplex postcompose
 
-The maximum simplex follows the same supplied strict enriched map.
+Postcomposing the simplex associated to a front-compatible family with `F` gives the simplex
+associated to the family obtained by postcomposing each last-interval map with `F.map x y`.

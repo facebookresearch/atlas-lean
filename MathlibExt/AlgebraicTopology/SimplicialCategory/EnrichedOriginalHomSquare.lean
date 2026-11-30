@@ -23,8 +23,8 @@ open CategoryTheory
 
 namespace CategoryTheory.SimplicialEnrichment
 
-/-- An enriched square retains its same Hom square at every
-endpoint. -/
+/-- A commuting square of enriched functors induces a commuting square of simplicial Hom maps
+at a and b after transport along all supplied intermediate and final endpoint equalities. -/
 theorem originalHomSquare {A B C D : Carrier.{u}} (E : A ⟶ B) (F : A ⟶ C)
     (G : B ⟶ D) (H : C ⟶ D) (sq : E ≫ G = F ≫ H) (a b : A)
     {x₀ x₁ : B} {y₀ y₁ : C} {z₀ z₁ : D}

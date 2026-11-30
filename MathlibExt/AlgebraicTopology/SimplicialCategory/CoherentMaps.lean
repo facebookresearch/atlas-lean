@@ -50,7 +50,7 @@ def mapInterpretation {K L : SSet.{u}} (f : K ⟶ L) :
         (vertex_image f a.simplex a.target a.target_eq) a.hom)
     naturality q r g := by ext a; rfl }
 
-/-- A coherent generating path maps to the same Hom simplex over its image 
+/-- A coherent generating path maps to the same Hom simplex over its image
 simplex. -/
 theorem map_eval_arrow {K L : SSet.{u}} (f : K ⟶ L) {n : SimplexCategory} (σ : K.obj (op n))
     (i j : coherentSimplex.{u} n) {x y : K _⦋0⦌}
@@ -124,7 +124,7 @@ def realizationMap {K L : SSet.{u}} (f : K ⟶ L) : realization K ⟶ realizatio
 theorem realizationMap_obj {K L : SSet.{u}} (f : K ⟶ L) (x : K _⦋0⦌) :
     (realizationMap f).obj x = f.app (op ⦋0⦌) x := rfl
 
-/-- Inserted coherent Homs commute with the realization map and its 
+/-- Inserted coherent Homs commute with the realization map and its
 endpoint equations. -/
 theorem realizationMap_simplexHom {K L : SSet.{u}} (f : K ⟶ L) {n : SimplexCategory}
     (σ : K.obj (op n)) (i j : coherentSimplex.{u} n) {x y : K _⦋0⦌}

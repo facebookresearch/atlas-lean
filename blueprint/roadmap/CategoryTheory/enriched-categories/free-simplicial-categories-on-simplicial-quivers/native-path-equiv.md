@@ -1,3 +1,4 @@
 # Native Path Equiv
 
-The native label relabeling is an equivalence on complete paths.
+The bijection between paths in the quiver in degree `n` and paths in its computad, induced by
+wrapping and unwrapping vertex labels.

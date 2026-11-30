@@ -34,7 +34,7 @@ abbrev object : FixedObjects O := ⟨presented R, rfl⟩
 def generator (x y : O) : Q.Hom x y ⟶ hom (object Q R) x y :=
   SimplicialQuiver.generator Q x y ≫ quotientHom R x y
 
-/-- Every stated relation gives the same presented Hom simplex. -/
+/-- The quotient map identifies every pair of free paths related by R in a scalar degree. -/
 theorem relation_eq (q : SimplexCategoryᵒᵖ) (x y : O) (p r : Path Q q x y)
     (h : R q x y p r) :
     (quotientHom R x y).app q p = (quotientHom R x y).app q r :=
@@ -52,7 +52,7 @@ def extend (D : FixedObjects O) (m : ∀ x y : O, Q.Hom x y ⟶ hom D x y)
   ext a
   rfl
 
-/-- The constructed map retains the same individual object label. -/
+/-- The presented extension sends each label a : O to vertex D a. -/
 @[simp]
 theorem extend_obj (D : FixedObjects O) (m : ∀ x y : O, Q.Hom x y ⟶ hom D x y)
     (hR : ∀ q x y p r, R q x y p r →
@@ -60,7 +60,8 @@ theorem extend_obj (D : FixedObjects O) (m : ∀ x y : O, Q.Hom x y ⟶ hom D x 
         (Interpretation.mk (vertex D) m).evalPath q r) (a : O) :
     (extend Q R D m hR).val.obj a = vertex D a := rfl
 
-/-- Every generator is read back by its same supplied simplicial map. -/
+/-- For generating maps whose path evaluations respect R, the extension restricts to m x y on
+each generating Hom object. -/
 @[simp]
 theorem generator_extend (D : FixedObjects O) (m : ∀ x y : O, Q.Hom x y ⟶ hom D x y)
     (hR : ∀ q x y p r, R q x y p r →

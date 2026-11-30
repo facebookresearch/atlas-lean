@@ -1,3 +1,4 @@
 # Map
 
-Restriction acts on each same Hom map and proves its enriched laws.
+The restricted enriched functor fixes the objects A and has Hom maps
+homMap F (a s) (a t).

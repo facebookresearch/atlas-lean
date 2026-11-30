@@ -16,7 +16,7 @@ For a subcomplex A of X, the upper open box is
 A times the interval union X times its upper endpoint. Its inclusion is
 an anodyne extension by the pinned scalar pushout-product theorem. Every
 map from that box into a Kan complex has an extension with
-the exact restriction equation. 
+the exact restriction equation.
 -/
 
 noncomputable section
@@ -26,7 +26,8 @@ open scoped Simplicial
 
 namespace CategoryTheory.CoherentRealization.OpenBox
 
-/-- The upper scalar open box, retaining the supplied boundary subcomplex. -/
+/-- For any subcomplex `A` of `X`, the upper box is `(A × Δ[1]) ∪ (X × Λ[1, 1])` inside `X × Δ[1]`.
+-/
 def upper {X : SSet.{u}} (A : X.Subcomplex) : (X ⊗ Δ[1]).Subcomplex :=
   A.unionProd (Λ[1, (1 : Fin 2)])
 

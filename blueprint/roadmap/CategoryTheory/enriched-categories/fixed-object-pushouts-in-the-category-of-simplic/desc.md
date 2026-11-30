@@ -1,3 +1,3 @@
 # Desc
 
-The same carrier descender, retaining all object and Hom maps.
+The enriched carrier map P.val ⟶ s.pt induced by the fixed-object pushout.

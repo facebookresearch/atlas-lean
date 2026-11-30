@@ -30,7 +30,7 @@ namespace CategoryTheory.CoherentRealization.HomSimplex
 open SimplicialEnrichment PathLastMaximum
 variable {C : Carrier.{u}} {n : ℕ} (x y : C) (τ : (Δ[n] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] y))
 
-/-- The maximum map on the Hom from the supplied front vertex to the 
+/-- The maximum map on the Hom from the supplied front vertex to the
 last vertex. -/
 def lastMap (i : Fin (n + 1)) : nerve (LastPath.{u} i) ⟶ (x ⟶[SSet.{u}] y) :=
   nerveMap (maximumFunctor i) ≫ (SSet.stdSimplex.isoNerve.{u} n).inv ≫ τ
@@ -67,7 +67,7 @@ def family : HomFrontFamily.Family x y n where
 
 /-! The construction below is `HomFrontFamily.simplex` for this family. -/
 
-/-- The supplied source at every front vertex and supplied target at the 
+/-- The supplied source at every front vertex and supplied target at the
 last vertex. -/
 abbrev object (a : Fin (n + 2)) : C := HomFrontFamily.object x y a
 
@@ -78,8 +78,8 @@ theorem object_front (i : Fin (n + 1)) : object x y i.castSucc = x :=
 /-- The last object reads the supplied target. -/
 theorem object_last : object x y (Fin.last (n + 1)) = y := HomFrontFamily.object_last x y
 
-/-- The Hom maps, including constant front identities and genuinely
-empty reverse intervals. -/
+/-- Hom maps given by `lastMap x y τ` on front-to-last intervals, constant identities between front
+objects and at the last object, and the unique maps from empty reverse intervals. -/
 def homMap (a b : Fin (n + 2)) :
     nerve (SimplicialThickening.Path (ULift.up.{u} a) (ULift.up.{u} b)) ⟶
       (object x y a ⟶[SSet.{u}] object x y b) :=
@@ -94,9 +94,8 @@ theorem homMap_last (i : Fin (n + 1)) :
         x y τ i :=
   HomFrontFamily.homMap_last x y (family x y τ) i
 
-/-- The front Hom map reads back the supplied source identity after the same
-exact endpoint
- equalities. -/
+/-- After identifying both front objects with `x`, the front Hom map is the constant map with value
+the enriched identity of `x`. -/
 theorem homMap_front (i j : Fin (n + 1)) :
     homMap x y τ i.castSucc j.castSucc ≫
       eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b) (object_front x y i)
@@ -112,7 +111,7 @@ theorem homMap_last_last :
       toUnit _ ≫ eId SSet.{u} y :=
   HomFrontFamily.homMap_last_last x y (family x y τ)
 
-/-- The constructed Hom maps preserve the enriched identity at every 
+/-- The constructed Hom maps preserve the enriched identity at every
 vertex. -/
 theorem homMap_id (a : Fin (n + 2)) :
     eId SSet.{u} (SimplicialThickening.mk (ULift.up.{u} a)) ≫ homMap x y τ a a =

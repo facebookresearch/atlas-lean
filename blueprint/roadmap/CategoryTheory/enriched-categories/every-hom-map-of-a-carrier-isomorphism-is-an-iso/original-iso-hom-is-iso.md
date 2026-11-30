@@ -1,3 +1,3 @@
 # Original Iso hom is Iso
 
-A carrier isomorphism retains an isomorphism on every same Hom.
+An isomorphism of simplicial enrichments induces an isomorphism on every Hom object.

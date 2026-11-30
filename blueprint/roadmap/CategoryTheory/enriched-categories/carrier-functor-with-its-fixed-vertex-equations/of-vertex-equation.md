@@ -1,3 +1,4 @@
 # Of Vertex Equation
 
-Regard the same supplied functor as a fixed-label arrow.
+An enriched carrier functor preserving every supplied object label induces a morphism in
+the fixed-label category.

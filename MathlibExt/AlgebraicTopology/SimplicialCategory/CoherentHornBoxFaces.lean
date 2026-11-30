@@ -14,7 +14,7 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHornMapAlgebra
 # Positive and negative Hom-box pieces of a coherent horn
 
 The source pieces are the composition and omitted-vertex faces
-of the outer coherent Hom. Their maps are constructed from the 
+of the outer coherent Hom. Their maps are constructed from the
 supplied endpoint and negative horn faces, retaining individual objects
 and the two outer endpoint labels. No compatibility or box-map outcome
 is passed in as data.
@@ -29,7 +29,7 @@ namespace CategoryTheory.CoherentRealization.HornBoxFaces
 open SimplicialEnrichment
 variable {n : ℕ}
 
-/-- The same outer coherent Hom, with vertices zero and the last vertex. -/
+/-- The nerve of coherent paths from vertex `0` to the last vertex of the `(n + 2)`-simplex. -/
 abbrev outerHom (n : ℕ) : SSet.{u} :=
   nerve (SimplicialThickening.Path (ULift.up.{u} (0 : Fin (n + 3))) (ULift.up.{u} (Fin.last
     (n + 2))))
@@ -38,7 +38,7 @@ abbrev outerHom (n : ℕ) : SSet.{u} :=
 abbrev Interior (n : ℕ) := IntervalHom.Interior (ULift.up.{u} (0 : Fin (n + 3)))
   (ULift.up.{u} (Fin.last (n + 2)))
 
-/-- Read the same finite vertex label of a supplied interior point. -/
+/-- The underlying finite ordinal label of an interior vertex. -/
 abbrev vertex (b : Interior.{u} n) : Fin (n + 3) := b.val.down
 
 /-- An interior label is distinct from the first endpoint. -/
@@ -53,7 +53,7 @@ theorem vertex_ne_last (b : Interior.{u} n) : vertex b ≠ Fin.last (n + 2) :=
 def inner (i : Fin (n + 3)) (hi₀ : i ≠ 0) (hiₙ : i ≠ Fin.last (n + 2)) : Interior.{u} n :=
   ⟨ULift.up i, Fin.pos_iff_ne_zero.mpr hi₀, Fin.lt_last_iff_ne_last.mpr hiₙ⟩
 
-/-- All positive labels and the negative labels different from the 
+/-- All positive labels and the negative labels different from the
 missing index. -/
 abbrev Index (i : Fin (n + 3)) := Interior.{u} n ⊕ {k : Interior.{u} n // vertex k ≠ i}
 
@@ -108,7 +108,7 @@ def rightMap (b : Interior.{u} n) :
   HornOutsideIntervals.homMap f hi₀ hiₙ (vertex b) (Fin.last (n + 2)) (Fin.le_last _)
     (Or.inl (vertex_ne_zero b))
 
-/-- The positive-face map, from the two supplied short Hom maps and 
+/-- The positive-face map, from the two supplied short Hom maps and
 target composition. -/
 def positiveMap (b : Interior.{u} n) :
     (CompositionFace.positive (ULift.up.{u} (0 : Fin (n + 3))) b.val (ULift.up.{u} (Fin.last

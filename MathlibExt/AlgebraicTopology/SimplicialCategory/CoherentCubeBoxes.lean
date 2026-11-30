@@ -16,7 +16,7 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentOpenBox
 A supplied coordinate is split off from the scalar cube
 by explicit inverse maps. An upper open box in those coordinates
 has an anodyne inclusion into the cube and a Kan
-Extension retaining its restriction. 
+Extension retaining its restriction.
 -/
 
 noncomputable section
@@ -99,7 +99,7 @@ theorem boxι_anodyne (A : (cube (Remaining j)).Subcomplex) : SSet.anodyneExtens
   MorphismProperty.comp_mem SSet.anodyneExtensions _ _ (OpenBox.upper_anodyne A)
     (SSet.anodyneExtensions.of_isIso _)
 
-/-- A distinguished-coordinate box map into a Kan complex extends on the 
+/-- A distinguished-coordinate box map into a Kan complex extends on the
 coherent cube. -/
 theorem exists_fill {Y : SSet.{u}} [SSet.KanComplex Y]
     (A : (cube (Remaining j)).Subcomplex) (f : boxDomain j A ⟶ Y) :

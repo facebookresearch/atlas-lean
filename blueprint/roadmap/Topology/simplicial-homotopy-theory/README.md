@@ -21,6 +21,7 @@ The simplex category, simplicial and cosimplicial objects, simplicial sets with 
 - [To Simplicial](to-simplicial/README.md)
 - [Data-level left extra degeneracy](extra-degeneracy.md)
 - [Kan complex](kan-complex.md)
+- [Undecidable problems for complexes and maps](undecidable-problems-for-complexes-and-maps/README.md)
 - [Literal coherent Hom of adjacent vertices](literal-coherent-hom-of-adjacent-vertices/README.md)
 - [Coherent realization and nerve adjunction](coherent-realization-and-nerve-adjunction/README.md)
 - [Parallel arrows and a noninvertible coherent cell](parallel-arrows-and-a-noninvertible-coherent-cel/README.md)

@@ -36,7 +36,7 @@ def second : (DoubleCompositionFace.face i j k l : SSet.{u}) ⟶ positive i k l 
   SSet.Subcomplex.homOfLE (show DoubleCompositionFace.face i j k l ≤ positive i k l from
     inf_le_right)
 
-/-- The first projection reads back the right short-leg union before the 
+/-- The first projection reads back the right short-leg union before the
 positive chart. -/
 theorem first_chart : (faceIso i j k l hjk).hom ≫ first i j k l =
     nerve (SimplicialThickening.Path i j) ◁ CompositionFace.composition j k l ≫
@@ -54,7 +54,7 @@ theorem first_chart : (faceIso i j k l hjk).hom ≫ first i j k l =
         (positiveIso_composition i j l))
   exact h₁.trans ((faceIso_composition i j k l hjk).trans h₂.symm)
 
-/-- The other projection reads back the left short-leg union with the 
+/-- The other projection reads back the left short-leg union with the
 associator. -/
 theorem second_chart : (faceIso i j k l hjk).hom ≫ second i j k l =
     (α_ (nerve (SimplicialThickening.Path i j)) (nerve (SimplicialThickening.Path j k))

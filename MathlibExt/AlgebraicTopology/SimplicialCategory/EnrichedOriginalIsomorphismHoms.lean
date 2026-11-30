@@ -26,7 +26,7 @@ open CategoryTheory
 
 namespace CategoryTheory.SimplicialEnrichment
 
-/-- A carrier isomorphism retains an isomorphism on every same Hom. -/
+/-- An isomorphism of simplicial enrichments induces an isomorphism on every Hom object. -/
 theorem originalIso_hom_isIso {C D : Carrier.{u}} (e : C ≅ D) (x y : C) : IsIso (e.hom.map
   x y) := by
   have hq (q : SimplexCategoryᵒᵖ) : IsIso ((e.hom.map x y).app q) := by
@@ -37,7 +37,7 @@ theorem originalIso_hom_isIso {C D : Carrier.{u}} (e : C ≅ D) (x y : C) : IsIs
   let _ : ∀ q, IsIso ((e.hom.map x y).app q) := hq
   exact NatIso.isIso_of_isIso_app _
 
-/-- The same Hom map is invertible from the functor inverse. -/
+/-- An invertible enriched functor has invertible Hom maps at every source pair. -/
 theorem originalMap_hom_isIso {C D : Carrier.{u}} (F : C ⟶ D) [IsIso F] (x y : C) : IsIso
   (F.map x y) :=
   originalIso_hom_isIso (asIso F) x y

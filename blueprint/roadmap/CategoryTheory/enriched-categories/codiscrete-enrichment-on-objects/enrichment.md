@@ -1,3 +1,3 @@
 # Enrichment
 
-The literal unitHom enrichment on the supplied labels.
+The codiscrete enrichment on `O`, with terminal simplicial sets as all Hom objects.

@@ -1,3 +1,3 @@
 # Object hom
 
-The limit Hom is the scalar limit of those same Hom objects.
+The Hom at x and y in object F equals limit (homDiagram F x y).

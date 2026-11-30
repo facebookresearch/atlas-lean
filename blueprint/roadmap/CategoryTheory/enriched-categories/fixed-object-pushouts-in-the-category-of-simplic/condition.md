@@ -1,3 +1,3 @@
 # Condition
 
-The same fixed-object square commutes after retaining its carrier maps.
+A fixed-object pushout square commutes as a square of carrier functors.

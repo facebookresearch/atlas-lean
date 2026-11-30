@@ -1,4 +1,4 @@
 # Face Functor obj
 
-The supplied face reads every same vertex under its 
-ordinal face map.
+The object map of the `j`-th boundary face sends `t` to the boundary object indexed by
+`j.succAbove t.as.down`.

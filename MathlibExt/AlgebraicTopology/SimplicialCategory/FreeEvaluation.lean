@@ -12,7 +12,7 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.FreeQuiver
 /-!
 # Evaluation of the free simplicial category
 
-An interpretation consists only of an object map and 
+An interpretation consists only of an object map and
 simplicial maps on the generating Homs. The enriched functor
 on all paths is the canonical computad evaluation, transported along
 the explicit label adapter.
@@ -29,7 +29,7 @@ variable {O : Type u} (Q : Data O) (C : Type v) [EnrichedCategory SSet.{u} C]
 
 /-- Images of objects and generating simplicial arrows. -/
 structure Interpretation where
-  /-- The unchanged object indexing of the chosen target images. -/
+  /-- The function assigning a target object to each vertex of `Q`. -/
   obj : O → C
   /-- A simplicial map on each generating Hom object. -/
   map (x y : O) : Q.Hom x y ⟶ obj x ⟶[SSet.{u}] obj y

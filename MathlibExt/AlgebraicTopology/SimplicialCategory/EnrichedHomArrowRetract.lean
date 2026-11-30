@@ -37,9 +37,8 @@ private theorem identity_obj (X : Carrier.{u}) (x : X) : (𝟙 X : X ⟶ X).obj 
 private theorem identity_map (X : Carrier.{u}) (x y : X) :
     (𝟙 X : X ⟶ X).map x y = 𝟙 (x ⟶[SSet.{u}] y) := rfl
 
-/-- The same source pair gives a retract of the Hom arrow
-through the 
-changing-object retract. -/
+/-- Given h : RetractArrow F G, the simplicial Hom arrow F.map x y is a retract of
+G.map (h.i.left.obj x) (h.i.left.obj y). -/
 def originalHomArrowRetract (h : RetractArrow F G) (x y : A) :
     RetractArrow (F.map x y) (G.map (h.i.left.obj x) (h.i.left.obj y)) := by
   let S := h.i.left

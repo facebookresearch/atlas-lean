@@ -1,3 +1,3 @@
 # Object
 
-The presentation of the diagram on its same individual object labels.
+The presentation of the diagram F on object labels O.

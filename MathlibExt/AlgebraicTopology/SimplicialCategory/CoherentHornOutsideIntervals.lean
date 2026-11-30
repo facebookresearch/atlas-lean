@@ -14,7 +14,7 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentIntervalFaceCover
 # The nonexceptional Hom maps of an inner coherent horn
 
 Every interval except the two outer endpoints is carried by an
-available endpoint face. Its Hom map is extracted from the 
+available endpoint face. Its Hom map is extracted from the
 horn map by the outside-face isomorphism. Both endpoint
 labels are retained. No Kan structure or enriched-filler conclusion is
 needed for this extraction.
@@ -68,8 +68,8 @@ theorem faceMap_readback (j : Fin (n + 3)) (hj : j ≠ i) (a' b' : ULift.{u} (Fi
     ((congrArg (fun g => g ≫ HornHomFaces.faceMap f j hj (.mk a') (.mk b'))
       (IntervalFaceCover.outsideIso j a' b' h).hom_inv_id).trans (Category.id_comp _))
 
-/-- The inner horn supplies every ordered Hom interval except the two outer
-endpoints. -/
+/-- An inner horn determines a Hom map from the coherent path nerve to the Hom between its horn
+objects on every ordered interval `(a, b)` other than `(0, Fin.last (n + 2))`. -/
 def homMap (hi₀ : i ≠ 0) (hiₙ : i ≠ Fin.last (n + 2))
     (a b : Fin (n + 3)) (hab : a ≤ b) (h : a ≠ 0 ∨ b ≠ Fin.last (n + 2)) :
     nerve (SimplicialThickening.Path (ULift.up.{u} a) (ULift.up.{u} b)) ⟶

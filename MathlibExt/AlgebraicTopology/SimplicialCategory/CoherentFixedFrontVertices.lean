@@ -39,7 +39,7 @@ theorem front_vertex (j : Fin (n + 2)) (hj : j ≠ Fin.last (n + 1)) :
       (SimplexCategory.const ⦋0⦌ ⦋n + 1⦌ j)) = source n :=
   projection_front_eq _ _ (constant_front j hj) (constant_front 0 (by exact ne_of_lt Fin.last_pos))
 
-/-- The structural target vertex is not a front simplex. -/
+/-- The degree-zero simplex at the last vertex of `Δ[n + 1]` does not satisfy `InFront`. -/
 theorem target_not_front : ¬InFront (SSet.stdSimplex.objEquiv.{u}.symm
     (SimplexCategory.const ⦋0⦌ ⦋n + 1⦌ (Fin.last (n + 1)))) := fun h => h 0 rfl
 

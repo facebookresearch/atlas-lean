@@ -12,7 +12,7 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomFrontFamily
 /-!
 # Exact endpoint transport of last-interval families
 
-Transport changes only the supplied equality labels of the 
+Transport changes only the supplied equality labels of the
 source and target. The constructed enriched simplex and all its
 Hom maps agree, with no quotient of objects or supplied
 comparison outcome.

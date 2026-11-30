@@ -1,4 +1,3 @@
 # Left fac
 
-The same left carrier map is recovered literally through its canonical
-projection.
+The lifted left leg followed by the reindexing projection equals s.inl.

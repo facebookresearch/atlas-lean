@@ -1,3 +1,3 @@
 # Identity Map hom Map
 
-The same fixed-object map preserves the enriched identity.
+A fixed-label enriched map preserves the enriched identity at each label.

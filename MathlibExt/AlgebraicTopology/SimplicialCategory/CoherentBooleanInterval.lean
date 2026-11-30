@@ -42,7 +42,8 @@ def through : Path02.{u} where
   left_le k _ := by change (0 : Fin 3) ≤ k.down; exact Fin.zero_le _
   le_right k _ := by change k.down ≤ (2 : Fin 3); exact Fin.le_last _
 
-/-- The supplied parallel arrows are distinct. -/
+/-- In `ULift.{u} (Fin 3)`, the endpoint-only path from `ULift.up 0` to `ULift.up 2` differs from
+the path containing all three vertices. -/
 theorem direct_ne_through : direct.{u} ≠ through := by
   intro h
   have hm : ULift.up (1 : Fin 3) ∈ direct.{u}.I := by rw [h]; trivial
@@ -77,7 +78,7 @@ theorem directVertex_ne_throughVertex : directVertex.{u} ≠ throughVertex := by
 theorem alphaCell_source : (nerve Path02.{u}).δ 1 alphaCell = directVertex :=
   ComposableArrows.ext₀ rfl
 
-/-- The target face of the same specified enriched cell is the 
+/-- The target face of the same specified enriched cell is the
 composite-arrow vertex. -/
 theorem alphaCell_target : (nerve Path02.{u}).δ 0 alphaCell = throughVertex :=
   ComposableArrows.ext₀ rfl
@@ -94,7 +95,8 @@ def realizedDirect : realizedHom.{u} _⦋0⦌ := (simplexHomIso ⦋2⦌ 0 2).inv
 /-- The transported individual composite-arrow vertex with the same object endpoints. -/
 def realizedThrough : realizedHom.{u} _⦋0⦌ := (simplexHomIso ⦋2⦌ 0 2).inv.app (op ⦋0⦌) throughVertex
 
-/-- The transported enriched cell, rather than a supplied comparison witness. -/
+/-- The degree-one simplex in the realized Hom from vertex `0` to vertex `2` of the standard
+two-simplex, obtained by applying `(simplexHomIso ⦋2⦌ 0 2).inv.app (op ⦋1⦌)` to `alphaCell`. -/
 def realizedAlpha : realizedHom.{u} _⦋1⦌ := (simplexHomIso ⦋2⦌ 0 2).inv.app (op ⦋1⦌) alphaCell
 
 /-- The transported direct arrow reads back exactly the direct-arrow vertex. -/

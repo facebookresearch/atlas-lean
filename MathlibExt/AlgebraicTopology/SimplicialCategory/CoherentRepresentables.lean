@@ -13,15 +13,17 @@ import Mathlib.AlgebraicTopology.SimplicialSet.StdSimplex
 /-!
 # Coherent realization of the standard simplices
 
-The adjunction identifies the realization of each standard
-simplex with Mathlib's coherent simplex. This is a strict
-enriched isomorphism, with both inverses, vertex readback,
-and every simplex-operator comparison.
+The adjunction identifies the realization of each standard simplex with the
+corresponding coherent simplex by a strict enriched isomorphism. The
+isomorphism preserves the vertices and is compatible with every simplex
+operator.
 
 ## References
 
-- Emily Riehl, *Homotopy coherent structures*, Definition II.2.1,
+- Emily Riehl, *Homotopy coherent structures* (2018 version), Definition II.2.1,
   https://emilyriehl.github.io/files/coherent-structures.pdf.
+  This label uses the author PDF's Part II numbering; the revised 2023 text uses different
+  numbering.
 -/
 
 noncomputable section
@@ -36,7 +38,8 @@ open SimplicialEnrichment
 def simplexEvaluation (n : SimplexCategory) : Carrier.{u} ⥤ Type u :=
   coherentNerveFunctor ⋙ SSet.evaluation.obj (op n)
 
-/-- The coherent simplex genuinely corepresents its enriched simplex functors. -/
+/-- The coherent simplex `coherentSimplex n` corepresents degree-`n` simplices of the coherent
+nerve. -/
 def corepresentedBySimplex (n : SimplexCategory) :
     (simplexEvaluation.{u} n).CorepresentableBy (coherentSimplex n) where
   homEquiv := Equiv.refl _
@@ -54,13 +57,13 @@ def corepresentedByRealization (n : SimplexCategory) :
     exact (congrArg SSet.yonedaEquiv (realizationAdjunction.homEquiv_naturality_right f g)).trans
       (SSet.yonedaEquiv_comp _ _)
 
-/-- The strict enriched isomorphism from realization of the standard simplex to the 
+/-- The strict enriched isomorphism from realization of the standard simplex to the
  coherent simplex. -/
 def simplexIso (n : SimplexCategory) : realization (SSet.stdSimplex.{u}.obj n) ≅
   coherentSimplex.{u} n :=
   (corepresentedByRealization n).uniqueUpToIso (corepresentedBySimplex n)
 
-/-- The forward simplex isomorphism is the adjunction transpose of the 
+/-- The forward simplex isomorphism is the adjunction transpose of the
 Identity coherent simplex. -/
 theorem simplexIso_hom_eq (n : SimplexCategory) :
     (simplexIso.{u} n).hom = (realizationAdjunction.homEquiv (SSet.stdSimplex.obj n)

@@ -1,3 +1,4 @@
 # Object
 
-The terminal fixed-label object has the literal labels and scalar unit Homs.
+The codiscrete simplicial enrichment on O, with tensor-unit Hom objects, is the terminal
+fixed-label object.

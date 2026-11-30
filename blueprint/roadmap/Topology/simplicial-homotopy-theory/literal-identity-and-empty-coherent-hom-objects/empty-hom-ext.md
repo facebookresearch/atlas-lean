@@ -1,4 +1,4 @@
 # Empty hom ext
 
-Two maps from a genuinely reverse interval Hom are equal in every scalar
-degree.
+If `¬ a ≤ b` in a linear order, any two simplicial maps from the path nerve between `a` and `b`
+to `Y` are equal.

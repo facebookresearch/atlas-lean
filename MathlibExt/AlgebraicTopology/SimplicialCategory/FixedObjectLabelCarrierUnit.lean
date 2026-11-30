@@ -26,7 +26,8 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects.LabelPushforward
 
 variable {A O : Type u} (a : A → O) (C : FixedObjects A)
 
-/-- The same carrier unit of the label-pushforward source. -/
+/-- The enriched carrier map from C to its label pushforward, sending each source label s to
+its image a s. -/
 def carrierUnit : C.val ⟶ (object a C).val :=
   (unit a C).val ≫ CarrierReindexing.toTarget (object a C).val
     (fun s => vertex (object a C) (a s))
@@ -38,7 +39,8 @@ theorem carrierUnit_vertex (s : A) :
 
 variable {D : FixedObjects O}
 
-/-- The complete restricted unit square retains the same full carrier map. -/
+/-- Composing the unit with a restricted target map and projecting to its carrier equals
+carrierUnit followed by that target map. -/
 theorem carrierUnit_projection (G : object a C ⟶ D) :
     (unit a C ≫ LabelRestriction.map a G).val ≫
       CarrierReindexing.toTarget D.val (fun s => vertex D (a s)) =
@@ -51,7 +53,8 @@ theorem carrierUnit_projection (G : object a C ⟶ D) :
     ((congrArg (fun k => (unit a C).val ≫ k)
       (CarrierLabelExtension.restriction_projection a G)).trans (Category.assoc _ _ _).symm)
 
-/-- The same source functor is recovered from the presented descender. -/
+/-- The presented extension composed after carrierUnit equals F followed by the projection
+from the restricted target to D. -/
 theorem carrierUnit_desc (F : C ⟶ LabelRestriction.object a D) :
     carrierUnit a C ≫ (desc a C F).val =
       F.val ≫ CarrierReindexing.toTarget D.val (fun s => vertex D (a s)) := by
@@ -59,7 +62,8 @@ theorem carrierUnit_desc (F : C ⟶ LabelRestriction.object a D) :
     G.val ≫ CarrierReindexing.toTarget D.val (fun s => vertex D (a s))) (unit_desc a C F)
   exact (carrierUnit_projection a C (desc a C F)).symm.trans h
 
-/-- The fixed-label target map is determined by its same carrier unit. -/
+/-- Precomposition with carrierUnit a C is injective on fixed-label maps from object a C
+to D. -/
 theorem carrierUnit_ext :
     Function.Injective (fun G : object a C ⟶ D => carrierUnit a C ≫ G.val) := by
   intro F G h

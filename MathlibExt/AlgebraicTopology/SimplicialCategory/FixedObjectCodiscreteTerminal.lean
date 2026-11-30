@@ -15,8 +15,8 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectHomMaps
 
 The same label type, including the empty type, carries the
 codiscrete terminal object of its fixed-object fibre. maps are
-constructed by the scalar unit maps and retain every 
-label. 
+constructed by the scalar unit maps and retain every
+label.
 -/
 
 noncomputable section
@@ -27,12 +27,13 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects.CodiscreteTerminal
 
 variable (O : Type u)
 
-/-- The terminal fixed-label object has the literal labels and scalar unit Homs. -/
+/-- The codiscrete simplicial enrichment on O, with tensor-unit Hom objects, is the terminal
+fixed-label object. -/
 def object : FixedObjects O := by
   letI := CodiscreteEnrichment.enrichment O
   exact FixedObjects.of O
 
-/-- Every Hom is literally the scalar tensor unit. -/
+/-- Every Hom object of object O equals the simplicial tensor unit. -/
 theorem hom_object (x y : O) : hom (object O) x y = 𝟙_ SSet.{u} := rfl
 
 variable {O}
@@ -45,12 +46,13 @@ def toTerminal (C : FixedObjects O) : C ⟶ object O :=
     (fun _ _ _ => (CartesianMonoidalCategory.isTerminalTensorUnit : IsTerminal (𝟙_
       SSet.{u})).hom_ext _ _)
 
-/-- Its Hom leg is the identical scalar map to the unit. -/
+/-- The terminal map acts on each Hom object by the unique simplicial map to the tensor
+unit. -/
 theorem toTerminal_homMap (C : FixedObjects O) (x y : O) :
     homMap (toTerminal C) x y = CodiscreteEnrichment.toUnit (hom C x y) :=
   homMap_ofHomMaps _ _ _ _ _
 
-/-- Every individually supplied label is retained literally. -/
+/-- The terminal map sends vertex C x to the label x. -/
 theorem toTerminal_vertex (C : FixedObjects O) (x : O) :
     (toTerminal C).val.obj (vertex C x) = x := map_vertex _ _
 

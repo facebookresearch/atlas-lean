@@ -47,7 +47,7 @@ theorem counit_simplexHom_reindex (C : Carrier.{u}) {n : SimplexCategory} (σ :
   ext q a
   exact counit_eval_arrow C σ i j hx hy a
 
-/-- Counit evaluation of a coherent Hom commutes with the same 
+/-- Counit evaluation of a coherent Hom commutes with the same
 enriched map. -/
 theorem counit_simplex_naturality {C D : Carrier.{u}} (F : C ⟶ D)
     {n : SimplexCategory} (σ : CoherentSimplexIn C n) (i j : coherentSimplex.{u} n)

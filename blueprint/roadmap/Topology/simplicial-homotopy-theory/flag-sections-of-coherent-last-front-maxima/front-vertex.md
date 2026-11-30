@@ -1,4 +1,4 @@
 # Front vertex
 
-Every front member has its source ordinal preimage, distinct from the
-last endpoint.
+Every member `x` of a zero-to-last path, other than its last endpoint, is at most the lifted
+cast-successor of the path's front maximum.

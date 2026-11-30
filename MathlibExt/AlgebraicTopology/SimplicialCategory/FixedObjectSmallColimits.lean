@@ -25,7 +25,8 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects
 
 variable {O : Type u}
 
-/-- All small colimits exist in the enriched category on the same object labels. -/
+/-- For O : Type u, the category FixedObjects O has all colimits indexed by categories whose
+objects and morphisms lie in universe u. -/
 instance hasSmallColimits : HasColimitsOfSize.{u, u} (FixedObjects O) where
   has_colimits_of_shape _ _ := inferInstance
 

@@ -13,7 +13,7 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentFixedFrontVertice
 /-!
 # The distinguished simplex of the fixed-front realization
 
-The projected identity successor simplex supplies the 
+The projected identity successor simplex supplies the
 enriched insertion. Its front is constant at the
 structural source. Every resolving simplex is an operator
 of this distinguished simplex, including the structural collapsed point.
@@ -71,9 +71,8 @@ theorem front_simplex (n : ℕ) :
   · intro j
     exact ne_of_lt Fin.last_pos
 
-/-- The coherent front insertion, including all its Hom maps, is
-actually constant
- at the structural source. -/
+/-- Restricting the distinguished insertion to the front face gives the constant enriched simplex
+at `source n`. -/
 theorem front_functor (n : ℕ) :
     coherentSimplexMap (SimplexCategory.δ (Fin.last (n + 1))) ≫ functor.{u} n =
       constantSimplex (realization (FixedFrontCollapse.object n)) ⦋n⦌ (source n) :=
@@ -94,7 +93,7 @@ theorem projected_operator (n : ℕ) {m : SimplexCategory}
   rfl
 
 /-- Every projected resolving simplex gives the same enriched insertion as
-its 
+its
  operator of the distinguished simplex. -/
 theorem projected_functor (n : ℕ) {m : SimplexCategory}
     (a : (Δ[n + 1] : SSet.{u}).obj (op m)) :

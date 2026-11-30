@@ -1,3 +1,4 @@
 # Carrier Unit projection
 
-The complete restricted unit square retains the same full carrier map.
+Composing the unit with a restricted target map and projecting to its carrier equals
+carrierUnit followed by that target map.

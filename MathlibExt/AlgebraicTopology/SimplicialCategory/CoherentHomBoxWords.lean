@@ -14,9 +14,9 @@ import MathlibExt.AlgebraicTopology.CategoricalSource.HornBasic
 /-!
 # Coherent Hom-box word conditions
 
-The coherent Hom-box membership is stated on the same 
+The coherent Hom-box membership is stated on the same
 path chain. A retained top face means the supplied middle vertex
-is in every scalar vertex; another boundary face means its 
+is in every scalar vertex; another boundary face means its
 vertex is in none or all of them. No compatibility or filler conclusion
 is an input.
 -/
@@ -165,8 +165,8 @@ theorem mem_iff (hij : i ≤ j) (k : Interior i j) {q : SimplexCategoryᵒᵖ}
         intro a
         exact (interval_coordinate_one_iff hij p t.val a).mpr (ht a)
 
-/-- The range of the geometric coherent Hom box is the intrinsic horn-path subcomplex.
-Monotonicity reduces -chain omission to the last path and retention to the first. -/
+/-- For `i ≤ j` and an interior vertex `k`, the Hom open-box subcomplex at `k` equals the
+horn-path subcomplex `MathlibExt.CategoricalSource.hornPaths i j k.val`. -/
 theorem subcomplex_eq_hornPaths (hij : i ≤ j) (k : Interior i j) :
     subcomplex hij k = MathlibExt.CategoricalSource.hornPaths i j k.val := by
   apply Subfunctor.ext

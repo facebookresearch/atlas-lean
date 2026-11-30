@@ -12,10 +12,10 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomSuspensionGene
 /-!
 # Forward Hom of the simplicial suspension
 
-The sole generating simplicial set identifies with the 
+The sole generating simplicial set identifies with the
 forward Hom of its free enriched suspension. Both inverse maps
 retain every scalar cell and the same two object
-labels. 
+labels.
 -/
 
 noncomputable section
@@ -51,7 +51,7 @@ def homIso : K ≅ freeHom (quiver K) left right := by
   exact (eqToIso (quiver_forward K).symm) ≪≫ asIso (SimplicialQuiver.generator (quiver
     K) left right)
 
-/-- The forward map is precisely the generating inclusion with its 
+/-- The forward map is precisely the generating inclusion with its
 generatingHom equality. -/
 theorem homIso_hom : (homIso K).hom = generator K := rfl
 
@@ -61,7 +61,7 @@ theorem generator_readback (n : SimplexCategoryᵒᵖ) (a : K.obj n) :
     (homIso K).inv.app n ((generator K).app n a) = a :=
   congr($((homIso K).hom_inv_id).app n a)
 
-/-- The same free forward Hom cell is recovered after its 
+/-- The same free forward Hom cell is recovered after its
 generating-cell readback. -/
 theorem inverse_readback (n : SimplexCategoryᵒᵖ) (p : (freeHom (quiver K) left right).obj n) :
     (generator K).app n ((homIso K).inv.app n p) = p :=

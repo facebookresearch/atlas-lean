@@ -1,4 +1,4 @@
 # Scalar Operator
 
-The scalar operator keeps the same labels and acts on their Hom
-simplices.
+The functor fixing O and acting on Hom simplices by the scalar map associated to
+f : q ⟶ r.

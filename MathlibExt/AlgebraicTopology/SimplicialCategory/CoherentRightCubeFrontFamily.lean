@@ -58,7 +58,8 @@ theorem prepend_union (i j : Fin (n + 1))
   apply SimplicialThickening.Path.ext
   exact (Set.union_assoc _ _ _).symm
 
-/-- The same zero-prefix union equation retains every scalar simplex and its operators. -/
+/-- In each scalar degree, prepending zero commutes with union composition of a front-prefix
+chain and a last-interval chain. -/
 theorem prepend_chain (i j : Fin (n + 1)) (q : SimplexCategoryᵒᵖ)
     (p : (nerve (SimplicialThickening.Path (ULift.up.{u} i.castSucc) (ULift.up.{u}
       j.castSucc))).obj q)

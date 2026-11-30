@@ -1,3 +1,3 @@
 # Relation operator
 
-Scalar simplex operators retain the same front-composition relation.
+Every scalar simplex operator preserves the generating front-composition relation.

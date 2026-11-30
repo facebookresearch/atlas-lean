@@ -71,7 +71,7 @@ def flagFunctor : ULift.{u} (Fin (n + 1)) ⥤ LastPath.{u} (0 : Fin (n + 1)) whe
   obj k := flag k.down
   map f := ⟨homOfLE (flag_mono f.down.down)⟩
 
-/-- The maximum functor has the flag functor as a section on every 
+/-- The maximum functor has the flag functor as a section on every
 front ordinal
  object and arrow. -/
 theorem flag_section : flagFunctor.{u} ⋙ maximumFunctor (0 : Fin (n + 1)) =
@@ -80,8 +80,8 @@ theorem flag_section : flagFunctor.{u} ⋙ maximumFunctor (0 : Fin (n + 1)) =
   intro k l f
   exact Subsingleton.elim _ _
 
-/-- Every front member has its source ordinal preimage, distinct from the
-last endpoint. -/
+/-- Every member `x` of a zero-to-last path, other than its last endpoint, is at most the lifted
+cast-successor of the path's front maximum. -/
 theorem front_vertex {p : LastPath.{u} (0 : Fin (n + 1))} {x : ULift.{u} (Fin (n + 2))}
     (hx : x ∈ p.I) (hLast : x ≠ ULift.up (Fin.last (n + 1))) :
     x ≤ ULift.up (maximum 0 p).castSucc := by
