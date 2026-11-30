@@ -155,8 +155,9 @@ private lemma mem_Gamma_of_mem_Gamma_sq {M : ℕ} {γ : SL(2, ℤ)} (h : γ ∈ 
   exact ⟨by simpa using key _ 1 (by simpa using h00), by simpa using key _ 0 (by simpa using h01),
     by simpa using key _ 0 (by simpa using h10), by simpa using key _ 1 (by simpa using h11)⟩
 
-private lemma neg_one_mem_H' : (-1 : SL(2, ℤ)) ∈ Gamma0 N ⊓ pmGamma p :=
-  ⟨Gamma0_mem.2 (by simp), neg_one_mem_pmGamma p⟩
+private lemma neg_one_mem_H' :
+    (-1 : SL(2, ℤ)) ∈ Gamma0 N ⊓ (CongruenceSubgroup.Gamma p).adjoinNegOne :=
+  ⟨Gamma0_mem.2 (by simp), (CongruenceSubgroup.Gamma p).neg_one_mem_adjoinNegOne⟩
 
 variable (hp : p.Prime) (hpN : ¬ p ∣ N)
 variable {A : Matrix (Fin 2) (Fin 2) ℤ} (hA : A 1 0 = 0) (hdet : A.det = p)
@@ -190,7 +191,7 @@ private lemma adjugate_mul_eq {γ δ : SL(2, ℤ)}
 -- `petersson 2 (f ∣ A) g` is invariant under `Γ₀(N) ⊓ ±Γ(p)`.
 include hA hdet hp hpN in
 private lemma invariant_left (h₁ : A.det ≠ 0) (f g : CuspForm (Gamma0 N) 2) :
-    ∀ γ ∈ Gamma0 N ⊓ pmGamma p, ∀ τ : ℍ,
+    ∀ γ ∈ Gamma0 N ⊓ (CongruenceSubgroup.Gamma p).adjoinNegOne, ∀ τ : ℍ,
       petersson 2 (⇑f ∣[(2 : ℤ)] glZ A h₁) ⇑g (γ • τ) =
         petersson 2 (⇑f ∣[(2 : ℤ)] glZ A h₁) ⇑g τ := by
   intro γ hγ τ
@@ -204,7 +205,7 @@ private lemma invariant_left (h₁ : A.det ≠ 0) (f g : CuspForm (Gamma0 N) 2) 
 include hA hdet hp hpN in
 theorem petersson_slash_adjugate_smul_eq (h₂ : A.adjugate.det ≠ 0)
     (f g : CuspForm (Gamma0 N) 2) :
-    ∀ δ ∈ conjByIntMatrix A (Gamma0 N ⊓ pmGamma p), ∀ τ : ℍ,
+    ∀ δ ∈ conjByIntMatrix A (Gamma0 N ⊓ (CongruenceSubgroup.Gamma p).adjoinNegOne), ∀ τ : ℍ,
       petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] glZ A.adjugate h₂) (δ • τ) =
         petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] glZ A.adjugate h₂) τ := by
   rintro δ ⟨γ, hγ, e⟩ τ
@@ -221,13 +222,13 @@ theorem petersson_slash_adjugate_smul_eq (h₂ : A.adjugate.det ≠ 0)
 include hA hdet hp hpN in
 theorem setIntegral_petersson_slash_eq_adjugate [NeZero N] (h₁ : A.det ≠ 0)
     (h₂ : A.adjugate.det ≠ 0) (f g : CuspForm (Gamma0 N) 2) :
-    ∫ τ in gammaFundamentalSet (Gamma0 N ⊓ pmGamma (p ^ 2)),
+    ∫ τ in gammaFundamentalSet (Gamma0 N ⊓ (CongruenceSubgroup.Gamma (p ^ 2)).adjoinNegOne),
         petersson 2 (⇑f ∣[(2 : ℤ)] glZ A h₁) ⇑g τ =
-      ∫ τ in gammaFundamentalSet (Gamma0 N ⊓ pmGamma (p ^ 2)),
+      ∫ τ in gammaFundamentalSet (Gamma0 N ⊓ (CongruenceSubgroup.Gamma (p ^ 2)).adjoinNegOne),
         petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] glZ A.adjugate h₂) τ := by
   have : NeZero p := ⟨hp.ne_zero⟩
-  set H' := Gamma0 N ⊓ pmGamma p
-  set H := Gamma0 N ⊓ pmGamma (p ^ 2)
+  set H' := Gamma0 N ⊓ (CongruenceSubgroup.Gamma p).adjoinNegOne
+  set H := Gamma0 N ⊓ (CongruenceSubgroup.Gamma (p ^ 2)).adjoinNegOne
   set K := conjByIntMatrix A H'
   have hHK : H ≤ K := le_conjByIntMatrix hA hdet hp hpN
   have hHH' : H ≤ H' := inf_le_inf_left _ fun γ hγ =>
@@ -235,7 +236,7 @@ theorem setIntegral_petersson_slash_eq_adjugate [NeZero N] (h₁ : A.det ≠ 0)
       (fun h => Or.inr (mem_Gamma_of_mem_Gamma_sq h))
   have : K.FiniteIndex := Subgroup.finiteIndex_of_le hHK
   have hK1 : (-1 : SL(2, ℤ)) ∈ K := neg_one_mem_conjByIntMatrix neg_one_mem_H'
-  have hH1 : (-1 : SL(2, ℤ)) ∈ H := ⟨Gamma0_mem.2 (by simp), neg_one_mem_pmGamma _⟩
+  have hH1 : (-1 : SL(2, ℤ)) ∈ H := ⟨Gamma0_mem.2 (by simp), Subgroup.neg_one_mem_adjoinNegOne _⟩
   have hα : ∀ γ ∈ H', ∃ δ ∈ K, glZ A h₁ * SpecialLinearGroup.mapGL ℝ γ =
       SpecialLinearGroup.mapGL ℝ δ * glZ A h₁ := fun γ hγ => by
     obtain ⟨δ, -, e⟩ := exists_Gamma0_mul_eq hA hdet hp hpN hγ
