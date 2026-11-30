@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Geometry.Spherical.EuclideanPackingDensity
+import MathlibExt.Geometry.Spherical.SingletonPackingFractionFour
 
 /-! Regression checks for the occupied region, covered fraction, and upper packing density. -/
 
@@ -100,6 +101,59 @@ example : (singletonPacking 1).densityAtRadius (1 / 2) = 1 := by
 
 example : (singletonPacking 1).densityAtRadius 0 = 0 :=
   (singletonPacking 1).densityAtRadius_of_nonpos le_rfl
+
+section OffOrigin
+
+open SpherePackingDensityFourWanted (Packing finiteRadiusDensity
+  exists_finiteRadiusDensity_of_centers_singleton)
+
+private def offOriginCenter : E 4 := PiLp.single 2 (0 : Fin 4) 4
+
+private def offOriginPacking : EuclideanPacking 4 where
+  centers := {offOriginCenter}
+  separation := 4
+  separation_pos := by norm_num
+  separated := Set.pairwise_singleton _ _
+
+-- The origin's unit ball misses even the closed packed ball of radius two.
+private lemma offOrigin_disjoint : Disjoint (closedBall offOriginCenter 2) (ball 0 1) := by
+  have hd : dist offOriginCenter 0 = 4 := by
+    rw [dist_zero_right, offOriginCenter, PiLp.norm_single]
+    norm_num
+  exact closedBall_disjoint_ball (by rw [hd]; norm_num)
+
+private lemma offOrigin_euclidean_fraction : offOriginPacking.densityAtRadius 1 = 0 := by
+  have hsub : offOriginPacking.occupiedRegion ⊆ closedBall offOriginCenter 2 := by
+    intro x hx
+    obtain ⟨c, hc, hd⟩ := offOriginPacking.mem_occupiedRegion_iff.mp hx
+    have hcenter : c = offOriginCenter := Set.mem_singleton_iff.mp hc
+    have hsep : offOriginPacking.separation / 2 = 2 := by norm_num [offOriginPacking]
+    exact mem_closedBall.mpr (hcenter ▸ (hsep ▸ hd).le)
+  have h := offOriginPacking.densityAtRadius_mul_volume_ball zero_lt_one
+  rw [(offOrigin_disjoint.mono_left hsub).inter_eq, measure_empty, mul_eq_zero] at h
+  exact h.resolve_right (Metric.measure_ball_pos volume (0 : E 4) zero_lt_one).ne'
+
+-- At the packed center the unit ball is entirely covered, unlike the ball at the origin.
+example : ∃ Q : Packing, ∃ R,
+    Q.centers = {offOriginCenter} ∧ Q.radius = 2 ∧
+    finiteRadiusDensity Q 0 R = 0 ∧ finiteRadiusDensity Q offOriginCenter R = 1 ∧
+    (R : ℝ) = 1 ∧ finiteRadiusDensity Q 0 R = offOriginPacking.densityAtRadius 1 := by
+  obtain ⟨Q, hc, hr, hbridge⟩ := offOriginPacking.exists_packingFour
+  have hc' : Q.centers = {offOriginCenter} := hc
+  have hr' : Q.radius = 2 := by rw [hr]; norm_num [offOriginPacking]
+  obtain ⟨R, hR, hfrac⟩ := exists_finiteRadiusDensity_of_centers_singleton Q hc' zero_lt_one
+  refine ⟨Q, R, hc', hr', ?_, ?_, hR, ?_⟩
+  · rw [hfrac, hr', offOrigin_disjoint.inter_eq, measure_empty, ENNReal.zero_div]
+  · have hsub : ball offOriginCenter 1 ⊆ closedBall offOriginCenter 2 :=
+      (ball_subset_ball (by norm_num)).trans ball_subset_closedBall
+    rw [hfrac, hr', inter_eq_right.mpr hsub,
+      ENNReal.div_self (Metric.measure_ball_pos volume _ zero_lt_one).ne' measure_ball_ne_top]
+  · have h := hbridge R
+    rw [hR, offOrigin_euclidean_fraction] at h
+    rw [offOrigin_euclidean_fraction]
+    exact h
+
+end OffOrigin
 
 example : (singletonPacking 1).upperDensity = 0 := by
   apply (singletonPacking 1).upperDensity_eq_of_tendsto
