@@ -12,6 +12,7 @@ public import MathlibExt.RepresentationTheory.StableLatticeCompactGroup
 public import MathlibExt.NumberTheory.ModularForms.AttachedRepresentationDescent
 public import Mathlib.FieldTheory.Galois.Profinite
 public import Mathlib.RingTheory.DiscreteValuationRing.Basic
+public import MathlibExt.RepresentationTheory.SemisimplifiedReductionKernel
 
 /-!
 # Representations mod `λ` of eigenforms of weight at least two
@@ -31,17 +32,6 @@ open CongruenceSubgroup ModularFormClass Matrix.GeneralLinearGroup
 namespace MetaMathlibExt.DeligneSerre67
 
 open CongruentForms
-
--- The semisimplified reduction with control of the kernel (lane 7523a12a's planned leaf), as an
--- explicit hypothesis until it is banked.
-def SemisimpleReductionKer : Prop :=
-  ∀ {O : Type} [CommRing O] [IsLocalRing O] {G : Type} [Group G] (ρ : G →* GL (Fin 2) O),
-    ∃ φ : G →* GL (Fin 2) (IsLocalRing.ResidueField O),
-      IsSemisimpleModule (MonoidAlgebra (IsLocalRing.ResidueField O) G)
-        (Representation.asModule ((stdRep (Fin 2) (IsLocalRing.ResidueField O)).comp φ)) ∧
-      (∀ g, (φ g : Matrix (Fin 2) (Fin 2) _).charpoly =
-        ((ρ g : Matrix (Fin 2) (Fin 2) O).map (IsLocalRing.residue O)).charpoly) ∧
-      ∀ g, (ρ g : Matrix (Fin 2) (Fin 2) O).map (IsLocalRing.residue O) = 1 → φ g = 1
 
 -- Théorème 6.1 of Deligne–Serre, in the existential form used here: for a nonzero eigenform `f`
 -- of type `(k, ε)`, `k ≥ 2`, with eigenvalues `a_p ∈ O`, there are a topological field `E` with an
@@ -106,8 +96,8 @@ theorem trace_det_eq_of_charpoly_eq {F : Type*} [Field F] {M M' : Matrix (Fin 2)
 
 -- The semisimplified reduction of a continuous representation over `E`, with the traces and
 -- determinants of (6.1.1), has open kernel and the reduced traces and determinants.
-theorem exists_residual_of_lambdaAdic (hS : SemisimpleReductionKer) {O : Subring ℂ}
-    [IsLocalRing O] {N ℓ k : ℕ} {ε : DirichletCharacter ℂ N} (a : ℕ → O) {E : Type} [Field E]
+theorem exists_residual_of_lambdaAdic {O : Subring ℂ} [IsLocalRing O] {N ℓ k : ℕ}
+    {ε : DirichletCharacter ℂ N} (a : ℕ → O) {E : Type} [Field E]
     [TopologicalSpace E] [IsTopologicalRing E] (OE : Subring E) [IsLocalRing OE]
     [IsPrincipalIdealRing OE] [IsFractionRing OE E] (hOE : IsOpen (OE : Set E))
     (hm : IsOpen (IsLocalRing.maximalIdeal OE : Set OE)) (j : O →+* OE) [IsLocalHom j]
@@ -168,8 +158,12 @@ theorem exists_residual_of_lambdaAdic (hS : SemisimpleReductionKer) {O : Subring
   have hdet : ∀ s, OE.subtype (ρ₀ s : Matrix (Fin 2) (Fin 2) OE).det =
       (ρ s : Matrix (Fin 2) (Fin 2) E).det := fun s ↦ by
     rw [RingHom.map_det, RingHom.mapMatrix_apply, hval, hconj, Matrix.det_units_conj]
-  obtain ⟨φ, hss, hch, hker⟩ := hS ρ₀
-  refine ⟨φ, hss, ?_, ?_⟩
+  obtain ⟨φ, hss, hch', hker⟩ := exists_semisimple_reduction_ker_le ρ₀
+  have hch : ∀ g, (φ g : Matrix (Fin 2) (Fin 2) _).charpoly =
+      ((ρ₀ g : Matrix (Fin 2) (Fin 2) OE).map (IsLocalRing.residue OE)).charpoly := fun g ↦ by
+    rw [← charpoly_stdRep_comp, hch', Matrix.charpoly_map]
+  refine ⟨φ, (Representation.isSemisimpleRepresentation_iff_isSemisimpleModule_asModule _).1 hss,
+    ?_, ?_⟩
   · -- the kernel contains the open set of elements reducing to `1`
     have hcont : ∀ i j, Continuous fun s ↦ (ρ₀ s : Matrix (Fin 2) (Fin 2) OE) i j := by
       intro i j
@@ -216,10 +210,9 @@ theorem exists_residual_of_lambdaAdic (hS : SemisimpleReductionKer) {O : Subring
 modular form of type `(k, ε)` on `Γ₀(N)` (on `Γ₁(N)` with `ModularForm.HasNebentypus ε`),
 `k ≥ 2`, that is an eigenvector of the Hecke operators `T_p`, `p ∤ N`, with eigenvalues `a_p` in a
 discrete valuation subring `O ⊂ ℂ` with finite residue field `k_λ` of characteristic `ℓ`, the
-values of `ε` lying in `O`. Assume Deligne–Serre's Théorème 6.1 in the form `Deligne61`, the
-Chebotarev density theorem in the form `FrobeniusFillsImage.ChebotarevFrob`, and the
-semisimplified reduction with control of the kernel in the form `SemisimpleReductionKer`. Then
-there is a semisimple representation `ρ : Gal(ℚ̄/ℚ) → GL₂(k_f)` attached to `(k, ε, (a_p mod λ))`
+values of `ε` lying in `O`. Assume Deligne–Serre's Théorème 6.1 in the form `Deligne61` and the
+Chebotarev density theorem in the form `FrobeniusFillsImage.ChebotarevFrob`. Then there is a
+semisimple representation `ρ : Gal(ℚ̄/ℚ) → GL₂(k_f)` attached to `(k, ε, (a_p mod λ))`
 (`IsAttached`).
 
 `Deligne61` is an existential weakening of Théorème 6.1 (Deligne–Serre, Théorème 6.1 and (6.1.1),
@@ -227,14 +220,15 @@ p. 520). Théorème 6.1 gives `ρ_λ` over `K_λ`, for the number field `K` gene
 the `ε(p)` and the place `λ` of `K` below `O`. The completion `E` of `Frac(O)`, with its valuation
 ring `O_E` and the completion map `O → O_E`, contains `K_λ` and is a witness. The proof (§6.12)
 takes a `ρ_λ`-stable lattice (`StableLattice.exists_conj_mem_integralGL`), reduces it modulo the
-maximal ideal and semisimplifies, and realizes the result over `k_f`
+maximal ideal and semisimplifies (`Matrix.GeneralLinearGroup.exists_semisimple_reduction_ker_le`),
+and realizes the result over `k_f`
 (`exists_isAttached_of_finite`).
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
 7 (1974), 507–530, Théorème 6.1, p. 520, and §6.12, p. 523. -/
 theorem exists_isAttached_of_eigenform (hDel : Deligne61)
-    (hCheb : FrobeniusFillsImage.ChebotarevFrob) (hS : SemisimpleReductionKer) {N : ℕ} [NeZero N]
-    {k : ℕ} (hk : 2 ≤ k) {ε : DirichletCharacter ℂ N} (f : ModularForm (Gamma1 N) (k : ℤ))
+    (hCheb : FrobeniusFillsImage.ChebotarevFrob) {N : ℕ} [NeZero N] {k : ℕ} (hk : 2 ≤ k)
+    {ε : DirichletCharacter ℂ N} (f : ModularForm (Gamma1 N) (k : ℤ))
     (hf0 : f ≠ 0) (hfε : ModularForm.HasNebentypus ε f) (O : Subring ℂ)
     [IsDiscreteValuationRing O] [Finite (IsLocalRing.ResidueField O)] (ℓ : ℕ) (hℓ : ℓ.Prime)
     (hℓO : (ℓ : O) ∈ IsLocalRing.maximalIdeal O) (hε : ∀ d, ε d ∈ O) (a : ℕ → O)
@@ -244,7 +238,7 @@ theorem exists_isAttached_of_eigenform (hDel : Deligne61)
       IsAttached O N ℓ k ε (fun p ↦ IsLocalRing.residue O (a p)) ρ ι := by
   obtain ⟨E, _, _, _, OE, _, _, _, _, j, _, ρ, hOE, hm, hρ, hρp⟩ :=
     hDel f hk hf0 hfε O ℓ hℓ hℓO hε a ha
-  obtain ⟨φ, hss, hopen, hφ⟩ := exists_residual_of_lambdaAdic hS a OE hOE hm j ρ hρ hρp
+  obtain ⟨φ, hss, hopen, hφ⟩ := exists_residual_of_lambdaAdic a OE hOE hm j ρ hρ hρp
   exact exists_isAttached_of_finite hCheb (mul_ne_zero (NeZero.ne N) hℓ.ne_zero) hε _
     (IsLocalRing.ResidueField.map j) φ hopen hφ
 
