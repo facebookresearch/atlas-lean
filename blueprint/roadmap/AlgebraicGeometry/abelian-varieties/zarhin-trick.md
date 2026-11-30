@@ -1,6 +1,6 @@
 # Zarhin's trick
 
-For every [abelian variety](abelian-scheme.md) $A$ over a field $k$, with
+For every [abelian variety](abelian-schemes/abelian-scheme.md) $A$ over a field $k$, with
 [dual abelian variety](dual-abelian-variety.md) $A^\vee$, the abelian variety
 $A^4 \times (A^\vee)^4$ has a [principal polarization](polarization.md).
 
@@ -30,7 +30,7 @@ characteristic, through the graph of an endomorphism and a maximal isotropic sub
 
 ## Depends on
 
-- [Abelian scheme](abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](abelian-schemes/abelian-scheme.md), for abelian varieties over a field
 - [Dual abelian variety](dual-abelian-variety.md)
 - [Polarization](polarization.md), for principal polarizations
 

@@ -20,3 +20,4 @@ How primes split, ramify and stay inert in finite extensions of Dedekind domains
 - [Dedekind's squarefree-reduction criterion](is-integrally-closed-in-adjoin-singleton.md)
 - [Lengths of principal quotients over a discrete valuation ring](length-quotient-map-span-eq-length-mul-l.md)
 - [Colength of the maximal ideal from ramification indices and inertia degrees](length-quotient-map-maximal-ideal-eq-fin.md)
+- [Galois-invariant ideals in an unramified extension are extended](map-comap-eq-of-unramified-of-galois-inv.md)
