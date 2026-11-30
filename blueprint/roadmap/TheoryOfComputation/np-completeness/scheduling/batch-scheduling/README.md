@@ -105,3 +105,8 @@
 - [SERIAL BATCHING WITH CHAINS AND UNIT PROCESSING TIMES TO MINIMIZE TOTAL WEIGHTED COMPLETION TIME belongs to NP](chains-unit-serial-batching-weighted-com-4-2.md)
 
 - [SAT reduces to SERIAL BATCHING WITH CHAINS AND UNIT PROCESSING TIMES TO MINIMIZE TOTAL WEIGHTED COMPLETION TIME](sat-dec-poly-many-one-red-chains-unit-se.md)
+- [Instances of PARALLEL BATCHING `1|outtree;p_i=1;p-batch;b<n|L_max`](out-tree-unit-parallel-batching-max-late.md)
+- [Well-formed instances of PARALLEL BATCHING `1|outtree;p_i=1;p-batch;b<n|L_max`](well-formed-7.md)
+- [Feasible instances of PARALLEL BATCHING `1|outtree;p_i=1;p-batch;b<n|L_max`](out-tree-unit-parallel-batching-max-late-2.md)
+- [PARALLEL BATCHING `1|outtree;p_i=1;p-batch;b<n|L_max` as a decision problem](out-tree-unit-parallel-batching-max-late-3.md)
+- [PARALLEL BATCHING `1|outtree;p_i=1;p-batch;b<n|L_max` is NP-complete](out-tree-unit-parallel-batching-max-late-4.md)
