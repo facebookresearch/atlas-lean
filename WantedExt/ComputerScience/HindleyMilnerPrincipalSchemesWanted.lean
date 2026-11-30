@@ -16,12 +16,13 @@ public import CSLibExt.Languages.LambdaCalculus.HindleyMilner.PrincipalSchemes
 
 The second corollary of the completeness theorem of Damas and Milner, for a typing context `Γ`
 that is not instantiated, stated here with its proof deferred: an expression with a type scheme
-in `Γ` has a principal type scheme in `Γ`. Their first corollary, the characterization of
-typability in `Γ` through Algorithm W, is proved as `exists_hasType_iff_W_restores` in
+in `Γ` has a principal type scheme in `Γ`. The characterization of typability in `Γ` through
+Algorithm W, the form used here of their first corollary, is proved as
+`exists_hasType_iff_W_restores` in
 `CSLibExt.Languages.LambdaCalculus.HindleyMilner.PrincipalSchemes`.
 
-Two steps lead from an answer `(s, τ, n')` of Algorithm W on `Γ` and `e` to a principal scheme.
-Neither is formalized here.
+Two steps lead from an answer `(s, τ, n')` of Algorithm W, run on `Γ` and `e` at a counter
+above the free type variables of `Γ`, to a principal scheme. Neither is formalized here.
 
 1. Restorers. If some substitution restores `Γ` after `s`, then `s` sends the free type
    variables of `Γ` injectively to type variables: no substitution sends a constant or an arrow
@@ -35,9 +36,10 @@ Neither is formalized here.
    the completeness of Algorithm W at the identity instance (`W_complete`), which presents every
    monotype of `e` in `Γ` as the image of `τ` under a restoring substitution, and the reverse
    direction of `exists_hasType_iff_W_restores`, which types the image of `τ` under the most
-   general restorer. This implication, that Algorithm W yields a principal type scheme in the
-   unchanged context, is the remaining content of the wanted theorem below, which states its
-   consequence: a principal type scheme exists.
+   general restorer. This implication, that Algorithm W at a counter above the free type
+   variables of `Γ` yields a principal type scheme in the unchanged context, is the remaining
+   content of the wanted theorem below, which states its consequence: a principal type scheme
+   exists.
 
 An arbitrary restoring substitution does not give a principal scheme (the substitution `natR` in
 the tests of `PrincipalSchemes`).
