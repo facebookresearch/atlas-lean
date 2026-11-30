@@ -1,6 +1,6 @@
 # Straightening an arm and comparing its reach
 
-Opening the joints of a planar arm that follows a convex polygon can only increase its reach. In the smooth comparison the matching is by **distance along the two arcs**, not by the positions of their endpoints. A reference arc must follow the convex boundary in order, without going round it more than once. Merely having an image contained in that boundary does not suffice.
+Throughout, a space arc or chain lies in $\mathbb R^3$. Opening the joints of a planar arm that follows a convex polygon can only increase its reach. In the smooth comparison the matching is by **distance along the two arcs**, not by the positions of their endpoints. A reference arc must follow the convex boundary in order, without going round it more than once. Merely having an image contained in that boundary does not suffice.
 
 ## Expansion
 
