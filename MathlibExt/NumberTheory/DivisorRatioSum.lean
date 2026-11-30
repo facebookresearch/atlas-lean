@@ -38,6 +38,9 @@ question of Erdős Problem 673 in its fixed-threshold formulation.
   Sequences*, The Fibonacci Quarterly **62**, no. 4 (2024), 316–328, Lemma 2 (p. 318),
   for the rough-number estimate used as `MetaMathlibExt.card_minFac_gt_le_div_log`.
   https://www.mathstat.dal.ca/FQ/Papers/62-4/luca09162024rev2.pdf
+* A prior Lean proof of the first question, `G_tendsToInfinityAlmostAll`, in `plby/lean-proofs`,
+  `src/latest/ErdosProblems/Erdos673.lean`, at commit `8822f7ddef30fadbd92e1c6ab4ed897af356af5e`.
+  https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/latest/ErdosProblems/Erdos673.lean#L728
 * Gérald Tenenbaum, *Introduction to Analytic and Probabilistic Number Theory*, Cambridge
   Studies in Advanced Mathematics **46**, Cambridge University Press (1995), p. 397,
   cited by Luca and Manape for the rough-number estimate.
