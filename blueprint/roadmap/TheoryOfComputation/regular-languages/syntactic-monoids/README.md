@@ -7,3 +7,4 @@ Recognition of languages by monoid morphisms, syntactic congruences and monoids,
 - [Varieties and algebraic characterizations](varieties-and-algebraic-characterizations/README.md)
 - [Inverse homomorphic images of regular languages](inverse-homomorphic-images-of-regular-languages/README.md)
 - [Language quotients and syntactic monoids](language-quotients-and-syntactic-monoids/README.md)
+- [Syntactic monoids and Boolean operations](syntactic-monoids-and-boolean-operations/README.md)
