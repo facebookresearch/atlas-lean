@@ -18,8 +18,9 @@ import Mathlib.Data.ZMod.Basic
 Finite tuples in the single-object category of the integer ring model finite
 free integer modules. This category has zero objects and finite biproducts;
 it has no supplied abelian structure. The cofree construction and adjunction
-apply to a cyclic shape, and its nonzero differential is detected by the
-single integer matrix coefficient after the two canonical projections.
+apply to a cyclic shape. Its detector includes the second source summand,
+applies the differential and projects onto the first target summand; the
+single integer matrix coefficient detects a nonzero result.
 -/
 
 noncomputable section
@@ -29,7 +30,8 @@ open CategoryTheory CategoryTheory.Limits HomologicalComplex
 namespace MathlibExtTest.EndpointCofreeAdditiveEnvelope
 
 private abbrev C := Mat_ (SingleObj ℤ)
-private def N : C where
+private instance : HasBinaryBiproducts C := hasBinaryBiproducts_of_finite_biproducts C
+private abbrev N : C where
   ι := Fin 1
   X _ := PUnit.unit
 private abbrev c := ComplexShape.down (ZMod 2)
@@ -61,15 +63,19 @@ private lemma detected_eq : detected = 𝟙 N := by
     biprod.inl_fst, Category.comp_id, Iso.inv_hom_id]
 
 example : detected (0 : Fin 1) (0 : Fin 1) = (1 : ℤ) := by
-  rw [detected_eq]
-  simp [Mat_.id_def]
+  rw [detected_eq, Mat_.id_apply_self]
+  rfl
 
 example : D.d 0 1 ≠ 0 := by
   intro hz
-  have hzero : detected = 0 := by simp [detected, hz]
+  have hzero : detected = 0 := by
+    rw [detected, hz]
+    erw [Limits.zero_comp, Limits.comp_zero, Limits.comp_zero]
   have h := congrArg (fun f : N ⟶ N => f (0 : Fin 1) (0 : Fin 1))
     (detected_eq.symm.trans hzero)
-  simpa [Mat_.id_def] using h
+  rw [Mat_.id_apply_self] at h
+  change (1 : ℤ) = 0 at h
+  exact (by decide : (1 : ℤ) ≠ 0) h
 
 example : D.d 0 1 ≫ D.d 1 0 = 0 := D.d_comp_d 0 1 0
 
