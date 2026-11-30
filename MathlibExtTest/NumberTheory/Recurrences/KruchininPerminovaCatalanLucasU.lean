@@ -27,7 +27,7 @@ private theorem coeff_three_sq (T : PowerSeries ℚ) :
 
 -- For P = 1 and Q = -1, both sides have coefficient -40 at X³. Compute the left
 -- side from C₀F₀ = 0, C₁F₁ = 1, C₂F₂ = 2, and the right from the square of S.
-example (S : PowerSeries ℚ) (hS0 : constantCoeff S = 1)
+private theorem coeff_three_fibonacci_case (S : PowerSeries ℚ) (hS0 : constantCoeff S = 1)
     (hS : S ^ 2 = 1 - 4 * X - 16 * X ^ 2) :
     coeff 3 (5 * (1 - 2 * X * PowerSeries.mk
       (fun n => (catalan n : ℚ) * (lucasU fibonacciLucasParams n : ℚ))) ^ 2) = -40 ∧
@@ -54,6 +54,23 @@ example (S : PowerSeries ℚ) (hS0 : constantCoeff S = 1)
       rw [← map_ofNat C 3]
       simp
     norm_num [hs3, hc, coeff_X]
+
+-- Specialize the exported identity at nonzero discriminant and check its degree-three term.
+example (S : PowerSeries ℚ) (hS0 : constantCoeff S = 1)
+    (hS : S ^ 2 = 1 - 4 * X - 16 * X ^ 2) :
+    let params : LucasSequenceParams := ⟨1, -1, by decide⟩
+    coeff 3 (5 * (1 - 2 * X * PowerSeries.mk
+      (fun n => (catalan n : ℚ) * (lucasU params n : ℚ))) ^ 2) = -40 := by
+  let params : LucasSequenceParams := ⟨1, -1, by decide⟩
+  have hS' : S ^ 2 = 1 - C (4 * (params.p : ℚ)) * X + C (16 * (params.q : ℚ)) * X ^ 2 := by
+    rw [hS]
+    norm_num [params, map_ofNat]; ring
+  have hseries :
+      5 * (1 - 2 * X * PowerSeries.mk
+        (fun n => (catalan n : ℚ) * (lucasU params n : ℚ))) ^ 2 = 2 * S + 4 * X + 3 := by
+    convert catalan_mul_lucasU_powerSeries params S hS0 hS' using 1 <;>
+      norm_num [params, map_ofNat, sub_eq_add_neg]
+  exact (congrArg (coeff 3) hseries).trans (coeff_three_fibonacci_case S hS0 hS).2
 
 -- At P = 2 and Q = 1, S = 1 - 4X is the normalized inner root; both sides vanish.
 example (F : PowerSeries ℚ) :
