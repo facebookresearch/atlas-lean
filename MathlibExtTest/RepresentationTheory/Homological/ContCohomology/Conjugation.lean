@@ -39,7 +39,7 @@ example (n : ℕ) :
 
 -- The page statement, item 3: restriction is induced by the inclusion and the identity.
 example (H : Subgroup G) (n : ℕ) :
-    ContinuousCohomology.res H A n =
+    ContinuousCohomology.restriction H A n =
       ContinuousCohomology.map ⟨H.subtype, continuous_subtype_val⟩ (𝟙 _) n :=
   (ContinuousCohomology.inflation_restriction_conjugation A n).2.2.2.2 H
 
