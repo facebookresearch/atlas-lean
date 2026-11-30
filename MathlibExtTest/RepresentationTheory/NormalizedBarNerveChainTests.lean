@@ -60,8 +60,8 @@ private def badSymbol : (Rep.NormalizedBar.fullDegree ℤ G 2).V :=
 private theorem goodSymbol_nonzero : goodSymbol ≠ 0 := by
   intro h
   have hv := congrArg
-    (fun f : Rep.NormalizedBar.Tuple G 2 →₀ ℤ[G] => (f good) 1) h
-  norm_num [goodSymbol] at hv
+    (fun f : Rep.NormalizedBar.Tuple G 2 →₀ ℤ[G] => (f good).coeff 1) h
+  norm_num [goodSymbol, MonoidAlgebra.coeff_single, MonoidAlgebra.coeff_zero] at hv
 
 private theorem projection_value :
     (Rep.NormalizedBar.rawProjection ℤ G 2).hom fullSymbol = goodSymbol := by
@@ -97,8 +97,8 @@ example : (Rep.NormalizedBar.rawProjection ℤ G 2).hom badSymbol = 0 :=
 
 example : badSymbol ≠ 0 := by
   intro h
-  have hv := congrArg (fun f : (Fin 2 → G) →₀ ℤ[G] => (f degenerateWord) 1) h
-  norm_num [badSymbol] at hv
+  have hv := congrArg (fun f : (Fin 2 → G) →₀ ℤ[G] => (f degenerateWord).coeff 1) h
+  norm_num [badSymbol, MonoidAlgebra.coeff_single, MonoidAlgebra.coeff_zero] at hv
 
 example : badSymbol ∈ Rep.NormalizedBar.degenerateDegree ℤ G 2 :=
   (Rep.NormalizedBar.rawProjection_eq_zero_iff ℤ G 2 badSymbol).mp projection_bad_zero
@@ -194,6 +194,7 @@ private theorem chain_boundary :
 private theorem boundary_coefficient :
     ((C.d 2 1).hom chainSymbol) (fun _ : Fin 1 => a * b) = (2 : ℤ) := by
   rw [chain_boundary]
+  simp only [Finsupp.add_apply, Finsupp.sub_apply, Finsupp.neg_apply]
   norm_num [Finsupp.single_apply,
     show (fun _ : Fin 1 => b) ≠ (fun _ : Fin 1 => a * b) by decide,
     show (fun _ : Fin 1 => a) ≠ (fun _ : Fin 1 => a * b) by decide]
