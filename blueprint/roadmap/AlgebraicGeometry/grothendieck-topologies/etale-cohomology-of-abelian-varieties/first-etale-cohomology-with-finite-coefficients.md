@@ -1,6 +1,6 @@
 # First étale cohomology of an abelian variety with finite coefficients
 
-Let $A$ be an [abelian variety](../../not-yet-classified/abelian-schemes/abelian-scheme.md) of dimension $g$ over a separably closed field
+Let $A$ be an [abelian variety](../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension $g$ over a separably closed field
 $k$, and let $\ell$ be a prime different from the characteristic of $k$. For $m \ge 1$ let
 $\iota_m \colon \operatorname{Hom}(A_{\ell^m}(k), \mathbb{Z}/\ell^m\mathbb{Z}) \to H^1(A_{\mathrm{et}}, \mathbb{Z}/\ell^m\mathbb{Z})$,
 $f \mapsto f \circ \rho_{\ell^m}$, be the injective map of
@@ -21,8 +21,8 @@ with homomorphisms from $\pi_1(A, 0)$ is natural in the coefficients.
 
 ## Depends on
 
-- [Abelian scheme](../../not-yet-classified/abelian-schemes/abelian-scheme.md), for abelian varieties over a field
-- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group-and-first-cohomology.md),
+- [Abelian scheme](../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
+- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
   for $H^1(A_{\mathrm{et}}, \mathbb{Z}/\ell^m\mathbb{Z})$
 - [Multiplication by n as a Galois covering](multiplication-by-n-as-a-galois-covering.md), for the
   maps $\iota_m$ and the homomorphisms $\rho_{\ell^m}$
@@ -31,7 +31,7 @@ with homomorphisms from $\pi_1(A, 0)$ is natural in the coefficients.
 
 - [Multiplication by n as a Galois covering](multiplication-by-n-as-a-galois-covering.md), for
   $\rho_{\ell^m} = \ell \rho_{\ell^{m+1}}$ (its item 2)
-- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group-and-first-cohomology.md),
+- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
   for $H^1 = \operatorname{Hom}_{\mathrm{cont}}(\pi_1(A, 0), -)$, natural in the coefficients (its item
   2)
 - [Isogenies of abelian schemes](../../abelian-varieties/isogenies-of-abelian-schemes.md), for the $\ell^{2gm}$ points of

@@ -10,6 +10,7 @@ Dynamic programming over RNA secondary structures: Nussinov base-pair maximizati
 
 - [Sparse RNA secondary structure alignment](sparse-rna-secondary-structure-alignment/README.md)
 - [Tree-diet treewidth reduction](tree-diet-treewidth-reduction/README.md)
+- [Phylogenetic stochastic context-free grammars](phylogenetic-stochastic-context-free-grammars/README.md)
 - [Asymptotic enumeration of k-noncrossing RNA structures](asymptotic-enumeration-of-k-noncrossing-rna-structures/README.md)
 - [Chord-diagram models of RNA pseudoknots](chord-diagram-models-of-rna-pseudoknots/README.md)
 - [Conformational ratio reconstruction from probing data](conformational-ratio-reconstruction-from-probing-data/README.md)
