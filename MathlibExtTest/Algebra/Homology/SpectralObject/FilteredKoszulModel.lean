@@ -15,10 +15,12 @@ module
 import MathlibExt.Algebra.Homology.SpectralObject.FilteredComplexPairing
 import MathlibExt.Algebra.Homology.SpectralObject.FilteredComplex
 import Mathlib.Algebra.Category.ModuleCat.Abelian
+import Mathlib.Algebra.Category.ModuleCat.Colimits
 import Mathlib.Algebra.Homology.Single
 import Mathlib.Algebra.Homology.SingleHomology
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
+import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 import Mathlib.Algebra.Homology.Monoidal
 import Mathlib.LinearAlgebra.BilinearMap
 
@@ -35,6 +37,7 @@ This private source client does not assume an IntervalPairing or a boundary outp
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ComposableArrows
+open CategoryTheory.MonoidalCategory
 open scoped Classical ZeroObject TensorProduct
 
 namespace FilteredKoszulModel
@@ -43,6 +46,12 @@ private abbrev R := ZMod 6
 private abbrev C := ModuleCat.{0} R
 private abbrev A : C := ModuleCat.of R R
 private abbrev c := ComplexShape.up ℤ
+
+private instance tensor_exists (L M : CochainComplex C ℤ) :
+    HomologicalComplex.HasTensor L M := by
+  change ∀ n : ℤ, HasCoproduct _
+  intro n
+  infer_instance
 
 private abbrev K : CochainComplex C ℤ where
   X i := if i = -1 ∨ i = 0 then A else 0
@@ -91,19 +100,17 @@ private instance zero_mono : Mono (0 : O ⟶ F₀) :=
 private abbrev diagram : Fin 3 ⥤ CochainComplex C ℤ := mk₂ (0 : O ⟶ F₀) inclusion
 
 private theorem diagram_mono {i j : Fin 3} (f : i ⟶ j) : Mono (diagram.map f) := by
-  have hf : f = homOfLE (leOfHom f) := Subsingleton.elim _ _
+  have hij := leOfHom f
+  have hf : f = homOfLE hij := Subsingleton.elim _ _
   rw [hf]
   fin_cases i <;> fin_cases j
-  all_goals dsimp [diagram, ComposableArrows.mk₂, ComposableArrows.precomp,
-    ComposableArrows.Precomp.map, ComposableArrows.map']
+  all_goals simp only [Fin.le_iff_val_le_val] at hij
   all_goals first
-    | exact False.elim (by have h := leOfHom f; omega)
+    | exact False.elim (by omega)
     | change Mono (𝟙 _); infer_instance
     | change Mono (0 : O ⟶ F₀); infer_instance
     | change Mono inclusion; infer_instance
-    | change Mono (map' (mk₂ (0 : O ⟶ F₀) inclusion) 0 2)
-      change Mono ((0 : O ⟶ F₀) ≫ inclusion)
-      infer_instance
+    | change Mono ((0 : O ⟶ F₀) ≫ inclusion); infer_instance
 
 private abbrev Y : CategoryTheory.Abelian.SpectralObject C (Fin 3) :=
   CategoryTheory.Abelian.SpectralObject.ofMonicComplexDiagram diagram (fun f => diagram_mono f)
@@ -138,7 +145,7 @@ private abbrev S : ShortComplex (CochainComplex C ℤ) :=
 private theorem shortExact : S.ShortExact where
   mono_f := inclusion_mono
   epi_g := inferInstance
-  exact := CategoryTheory.ShortComplex.exact_cokernel inclusion
+  exact := S.exact_of_g_is_cokernel (cokernelIsCokernel inclusion)
 
 private abbrev εMap : A ⟶ K.X (-1) := eqToHom (by simp [K])
 private abbrev quotientRepresentative : A ⟶ Q.X (-1) := εMap ≫ π.f (-1)
@@ -215,8 +222,10 @@ example : (lowerCycle ≫ F₀.homologyπ 0 ≫ lowerHomologyIso.hom).hom (1 : R
 example : (lowerCycle ≫ F₀.homologyπ 0).hom (1 : R) ≠ 0 := by
   intro h
   have hx := congrArg (fun f : A ⟶ A => f.hom (1 : R)) lower_homology_coordinate
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hx
-  rw [h, map_zero] at hx
+  have hz : (lowerCycle ≫ F₀.homologyπ 0 ≫ lowerHomologyIso.hom).hom (1 : R) = 0 := by
+    change lowerHomologyIso.hom.hom ((lowerCycle ≫ F₀.homologyπ 0).hom (1 : R)) = 0
+    rw [h, map_zero]
+  rw [hz] at hx
   change (0 : R) = 2 at hx
   exact (by decide : (0 : R) ≠ 2) hx
 
@@ -247,14 +256,18 @@ private def quotientSequenceMap : S ⟶ T where
   comm₁₂ := by
     change cokernel.π (diagram.map f01) ≫ T.f =
       inclusion ≫ cokernel.π (diagram.map (f01 ≫ f12))
-    rw [← CategoryTheory.Abelian.SpectralObject.intervalQuotientSequence_f]
-    simp only [CategoryTheory.Abelian.SpectralObject.intervalQuotientFunctor,
-      cokernel.map, cokernel.π_desc, Category.id_comp]
+    change cokernel.π (0 : O ⟶ F₀) ≫
+      cokernel.map (0 : O ⟶ F₀) ((0 : O ⟶ F₀) ≫ inclusion) (𝟙 O) inclusion
+        (by simp only [Category.id_comp]) =
+        inclusion ≫ cokernel.π ((0 : O ⟶ F₀) ≫ inclusion)
+    simp only [cokernel.map, cokernel.π_desc]
   comm₂₃ := by
     change cokernel.π (diagram.map (f01 ≫ f12)) ≫ T.g = π ≫ 𝟙 Q
-    rw [← CategoryTheory.Abelian.SpectralObject.intervalQuotientSequence_g]
-    simp only [CategoryTheory.Abelian.SpectralObject.intervalQuotientFunctor,
-      cokernel.map, cokernel.π_desc, Category.id_comp, Category.comp_id]
+    change cokernel.π ((0 : O ⟶ F₀) ≫ inclusion) ≫
+      cokernel.map ((0 : O ⟶ F₀) ≫ inclusion) inclusion (0 : O ⟶ F₀) (𝟙 K)
+        (by simp only [Category.comp_id]) =
+        cokernel.π inclusion ≫ 𝟙 Q
+    simp only [cokernel.map, cokernel.π_desc, Category.id_comp, Category.comp_id]
 
 private theorem factory_boundary_transport :
     shortExact.δ (-1) 0 (by rfl) ≫
@@ -262,8 +275,15 @@ private theorem factory_boundary_transport :
     (Y.δ f01 f12 (-1) 0 (by rfl)) := by
   have h := HomologicalComplex.HomologySequence.δ_naturality quotientSequenceMap
     shortExact triple_shortExact (-1) 0 (by rfl)
-  simpa only [quotientSequenceMap, HomologicalComplex.homologyMap_id,
-    Category.id_comp, Y, CategoryTheory.Abelian.SpectralObject.ofMonicComplexDiagram] using h
+  change shortExact.δ (-1) 0 (by rfl) ≫
+    HomologicalComplex.homologyMap quotientSequenceMap.τ₁ 0 =
+      triple_shortExact.δ (-1) 0 (by rfl)
+  change shortExact.δ (-1) 0 (by rfl) ≫
+    HomologicalComplex.homologyMap quotientSequenceMap.τ₁ 0 =
+      HomologicalComplex.homologyMap (𝟙 Q) (-1) ≫
+        triple_shortExact.δ (-1) 0 (by rfl) at h
+  rw [HomologicalComplex.homologyMap_id, Category.id_comp] at h
+  exact h
 
 example : shortExact.δ (-1) 0 (by rfl) ≫
     HomologicalComplex.homologyMap quotientSequenceMap.τ₁ 0 =
@@ -300,8 +320,12 @@ example : (factoryCycleClass ≫ Y.δ f01 f12 (-1) 0 (by rfl) ≫
 example : (factoryCycleClass ≫ Y.δ f01 f12 (-1) 0 (by rfl)).hom (1 : R) ≠ 0 := by
   intro h
   have hc := congrArg (fun f : A ⟶ A => f.hom (1 : R)) factory_boundary_coordinate
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hc
-  rw [h, map_zero, map_zero] at hc
+  have hz : (factoryCycleClass ≫ Y.δ f01 f12 (-1) 0 (by rfl) ≫
+      lowerFactoryIso.inv ≫ lowerHomologyIso.hom).hom (1 : R) = 0 := by
+    change lowerHomologyIso.hom.hom (lowerFactoryIso.inv.hom
+      ((factoryCycleClass ≫ Y.δ f01 f12 (-1) 0 (by rfl)).hom (1 : R))) = 0
+    rw [h, map_zero, map_zero]
+  rw [hz] at hc
   change (0 : R) = 2 at hc
   exact (by decide : (0 : R) ≠ 2) hc
 
@@ -316,13 +340,13 @@ private def productBilinear (i j : ℤ) : R →ₗ[R] R →ₗ[R] R :=
     (by intro r a b; unfold productValue; split_ifs <;> simp [mul_assoc, mul_left_comm])
 
 private abbrev multiplication00 : (A ⊗ A) ⟶ A :=
-  ModuleCat.ofHom (TensorProduct.lift (productBilinear 0 0))
+  ModuleCat.ofHom (R := R) (TensorProduct.lift (productBilinear 0 0))
 private abbrev multiplication10 : (A ⊗ A) ⟶ A :=
-  ModuleCat.ofHom (TensorProduct.lift (productBilinear (-1) 0))
+  ModuleCat.ofHom (R := R) (TensorProduct.lift (productBilinear (-1) 0))
 private abbrev multiplication01 : (A ⊗ A) ⟶ A :=
-  ModuleCat.ofHom (TensorProduct.lift (productBilinear 0 (-1)))
+  ModuleCat.ofHom (R := R) (TensorProduct.lift (productBilinear 0 (-1)))
 private abbrev multiplication11 : (A ⊗ A) ⟶ A :=
-  ModuleCat.ofHom (TensorProduct.lift (productBilinear (-1) (-1)))
+  ModuleCat.ofHom (R := R) (TensorProduct.lift (productBilinear (-1) (-1)))
 
 example : multiplication00.hom ((1 : R) ⊗ₜ[R] 1) = 1 := by rfl
 example : multiplication10.hom ((1 : R) ⊗ₜ[R] 1) = 1 := by rfl
@@ -331,8 +355,9 @@ example : multiplication11.hom ((1 : R) ⊗ₜ[R] 1) = 0 := by rfl
 
 private theorem odd_leibniz (a b : R) :
     productValue 0 (-1) (2 * a) b - productValue (-1) 0 a (2 * b) = 0 := by
-  simp only [productValue, show ¬ ((0 : ℤ) = -1 ∧ (-1 : ℤ) = -1) by decide,
-    show ¬ ((-1 : ℤ) = -1 ∧ (0 : ℤ) = -1) by decide, ↓reduceIte]
+  have h01 : ¬ ((0 : ℤ) = -1 ∧ (-1 : ℤ) = -1) := by decide
+  have h10 : ¬ ((-1 : ℤ) = -1 ∧ (0 : ℤ) = -1) := by decide
+  rw [productValue, if_neg h01, productValue, if_neg h10]
   ring
 
 example : productValue 0 (-1) (2 * (1 : R)) 1 = 2 := by rfl
@@ -491,13 +516,28 @@ private abbrev filtration : EInt ⥤ CochainComplex C ℤ := stageFunctor ⋙ di
 private theorem filtration_mono {a b : EInt} (f : a ⟶ b) : Mono (filtration.map f) :=
   diagram_mono (stageFunctor.map f)
 
-private theorem stage_top : stage (⊤ : EInt) = 2 := by simp [stage]
+private theorem stage_top : stage (⊤ : EInt) = 2 := by
+  have ht : (⊤ : EInt) ≠ (0 : EInt) := by
+    intro h
+    exact WithBotTop.coe_ne_top (0 : ℤ) h.symm
+  simp [stage, ht]
 private theorem stage_zero : stage (0 : EInt) = 1 := by simp [stage]
 private theorem stage_positive (a : ℤ) (ha : 1 ≤ a) : stage (a : EInt) = 2 := by
-  simp [stage, show ¬ (a : EInt) < 0 by simpa using not_lt.mpr (by omega : 0 ≤ a),
-    show (a : EInt) ≠ 0 by exact_mod_cast (by omega : a ≠ 0)]
+  have hnonneg : ¬ (a : EInt) < ((0 : ℤ) : EInt) := by
+    rw [WithBotTop.coe_lt_coe]
+    omega
+  have hne : (a : EInt) ≠ ((0 : ℤ) : EInt) := by
+    intro h
+    have hz : a = 0 := WithBotTop.coe_injective h
+    omega
+  change (if (a : EInt) < ((0 : ℤ) : EInt) then 0 else
+    if (a : EInt) = ((0 : ℤ) : EInt) then 1 else 2) = 2
+  rw [if_neg hnonneg, if_neg hne]
 
-private abbrev totalIso : filtration.obj ⊤ ≅ K := eqToIso (by simp [filtration, stage_top])
+private abbrev totalIso : filtration.obj ⊤ ≅ K := eqToIso (by
+  change diagram.obj (stage ⊤) = K
+  rw [stage_top]
+  dsimp [diagram, ComposableArrows.mk₂, ComposableArrows.precomp])
 
 private abbrev μ : HomologicalComplex.tensorObj (filtration.obj ⊤) (filtration.obj ⊤) ⟶
     filtration.obj ⊤ :=
@@ -589,7 +629,7 @@ private abbrev actualIntervalPairing :=
 
 private abbrev zeroInterval :=
   CategoryTheory.Abelian.SpectralObject.intervalComplex filtration (-1) 0 (by omega)
-private abbrev zeroIntervalπ :=
+private abbrev zeroIntervalπ : F₀ ⟶ zeroInterval :=
   CategoryTheory.Abelian.SpectralObject.intervalComplexπ filtration (-1) 0 (by omega)
 
 private instance zeroIntervalπ_isIso : IsIso zeroIntervalπ := by
@@ -614,7 +654,7 @@ private abbrev unitCycle : A ⟶ zeroInterval.cycles 0 :=
 private theorem unitCycle_homology : unitCycle ≫ zeroInterval.homologyπ 0 = zeroUnitClass := by
   have hsingle := HomologicalComplex.singleObjCyclesSelfIso_inv_homologyπ c 0 A
   have hnat := HomologicalComplex.homologyπ_naturality zeroIntervalπ 0
-  have hlift := HomologicalComplex.liftCycles_comp_cyclesMap F₀
+  have hlift := HomologicalComplex.liftCycles_comp_cyclesMap (K := F₀) (L := zeroInterval)
     (HomologicalComplex.singleObjXSelf c 0 A).inv 1 next_zero
     (by rw [HomologicalComplex.single_obj_d]; exact CategoryTheory.Limits.comp_zero)
     zeroIntervalπ
