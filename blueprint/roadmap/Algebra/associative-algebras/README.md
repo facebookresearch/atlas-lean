@@ -11,6 +11,8 @@ Noncommutative rings and finite-dimensional associative algebras, including divi
 - [Burnside's theorem on matrix algebras](burnside-matrix.md)
 - [Frobenius theorem on real division algebras](frobenius-real-division-algebra.md)
 - [Skolem–Noether theorem](skolem-noether.md)
+- [Tensor products with a central simple algebra are simple](tensor-products-with-central-simple-algebras-are-simple.md)
+- [The dimension of a central simple algebra is a square](dimension-of-a-central-simple-algebra-is-a-square.md)
 - [Weyl algebra of polynomial differential operators](weyl-algebra.md)
 - [A finite-dimensional complex algebra of infinite little finitistic dimension](infinite-little-finitistic-dimension.md)
 - [Extreme left and right finitistic-dimension asymmetry](left-right-finitistic-dimension-asymmetry.md)
