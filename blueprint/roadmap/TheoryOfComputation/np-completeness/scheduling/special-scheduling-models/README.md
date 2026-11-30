@@ -1,6 +1,7 @@
 # Special scheduling models
 
 - [Instances of CODE GENERATION ON A ONE-REGISTER MACHINE](code-generation-on-aone-register-machine.md)
+- [Digraph of a CODE GENERATION ON A ONE-REGISTER MACHINE instance](graph.md)
 - [Well-formed instances of CODE GENERATION ON A ONE-REGISTER MACHINE](well-formed.md)
 - [One-register machine instructions](instruction.md)
 - [One-register machine states](machine-state.md)
@@ -44,6 +45,8 @@
 - [FIXED-INTERVAL SCHEDULING ON ELIGIBLE MACHINES is NP-complete](fixed-interval-scheduling-eligible-machi-4.md)
 - [Instances of FIXED-START SCHEDULING ON TWO MACHINE TYPES, MACHINE COST](fixed-start-two-machine-types-cost-insta.md)
 - [Well-formed instances of FIXED-START SCHEDULING ON TWO MACHINE TYPES, MACHINE COST](well-formed-6.md)
+- [Release dates of tasks](release.md)
+- [Processing time of a task by machine type](duration.md)
 - [Feasible instances of FIXED-START SCHEDULING ON TWO MACHINE TYPES, MACHINE COST](fixed-start-two-machine-types-cost-feasi.md)
 - [FIXED-START SCHEDULING ON TWO MACHINE TYPES, MACHINE COST as a decision problem](fixed-start-two-machine-types-cost-dec.md)
 - [SCHEDULING TO MINIMIZE MACHINE COST (two machine types, fixed start times) belongs to NP](fixed-start-two-machine-types-cost-mem-n.md)
@@ -68,3 +71,6 @@
 - [Feasible instances of WEIGHTED EARLINESS-TARDINESS ABOUT A COMMON DUE DATE](weighted-earliness-tardiness-common-due-2.md)
 - [WEIGHTED EARLINESS-TARDINESS ABOUT A COMMON DUE DATE as a decision problem](weighted-earliness-tardiness-common-due-3.md)
 - [WEIGHTED EARLINESS-TARDINESS ABOUT A COMMON DUE DATE is NP-complete](weighted-earliness-tardiness-common-due-4.md)
+- [Well-formed instances of CODE GENERATION ON A ONE-REGISTER MACHINE (shared vertices have arcs only to leaves) is](well-formed-11.md)
+- [CODE GENERATION ON A ONE-REGISTER MACHINE (shared vertices have arcs only to leaves) is as a decision problem](one-register-code-generation-shared-leaf-3.md)
+- [CODE GENERATION ON A ONE-REGISTER MACHINE (shared vertices have arcs only to leaves) is NP-complete](one-register-code-generation-shared-leaf-4.md)

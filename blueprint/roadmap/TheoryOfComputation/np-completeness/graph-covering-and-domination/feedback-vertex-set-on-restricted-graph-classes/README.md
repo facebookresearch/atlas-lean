@@ -26,6 +26,7 @@
 - [FEEDBACK VERTEX SET on line graphs of planar cubic bipartite graphs belongs to NP](feedback-vertex-set-line-graph-planar-cu-2-2.md)
 - [SAT reduces to FEEDBACK VERTEX SET on line graphs of planar cubic bipartite graphs](sat-dec-poly-many-one-red-feedback-verte-5.md)
 - [FEEDBACK VERTEX SET ON LINE GRAPHS OF PLANAR CUBIC BIPARTITE GRAPHS is NP-complete](feedback-vertex-set-line-graph-planar-cu-2.md)
+- [Endpoints of a list of edges](endpoints.md)
 - [Bisimplicial edges in an induced subgraph](is-bisimplicial-in.md)
 - [Perfect edge elimination orderings](is-perfect-edge-elimination-ordering.md)
 - [Perfect elimination bipartite graphs](is-perfect-elimination-bipartite.md)
