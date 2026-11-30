@@ -101,7 +101,7 @@ Graph pages: [Heat equation](../partial-differential-equations/heat-equation/REA
 **F3 (G). Incompressible channel and cavity flow.**
 - Model: the incompressible Navier–Stokes equations at low to moderate Reynolds number.
 - Task: a projection method on a staggered grid, with a fast Poisson solver for the pressure (multigrid or FFT).
-- Diagnostics: the discrete divergence at solver tolerance; the parabolic profile of plane Poiseuille flow reproduced to round-off; grid convergence and the grid convergence index of the centreline velocity in the cavity, compared with published benchmark tables.
+- Diagnostics: the discrete divergence at solver tolerance; second-order convergence of the plane Poiseuille velocity profile with centered viscous differences and reflected no-slip ghost velocities (reproduction to solver tolerance instead requires a wall closure that is exact for quadratics); grid convergence and the grid convergence index of the centreline velocity in the cavity, compared with published benchmark tables.
 - Validity: steady laminar flow, below the Reynolds number at which the steady solution loses stability; two-dimensional geometry.
 - Outcomes: observed order, grid convergence index and difference from the benchmark for each quantity reported.
 
@@ -311,10 +311,10 @@ Graph pages: [Gravitation and orbits](../../Physics/classical-mechanics/gravitat
 
 **A2 (G). Polytropic stellar structure.**
 - Model: the Lane–Emden equation for polytropic index $n$.
-- Task: solve the singular initial-value problem from a series start at the centre and find the first zero by root finding; compare with a boundary-value solver.
-- Diagnostics: the exact solutions for $n = 0, 1, 5$; the first-zero location converges at the integrator's order; the mass–radius relation reproduced.
+- Task: solve the singular initial-value problem from a series start at the centre and locate the first zero when one exists; compare finite-radius cases with a boundary-value solver, and use $n=5$ as a no-finite-zero control.
+- Diagnostics: the exact solutions for $n = 0, 1, 5$; convergence of finite first-zero locations under refinement; for $n=5$, positivity at every finite radius and convergence of the enclosed mass to its finite limit as the outer radius increases, rather than a spurious surface.
 - Validity: polytropic equation of state, hydrostatic equilibrium, spherical symmetry, no rotation.
-- Outcomes: first zeros and mass coefficients for a range of $n$ with error estimates.
+- Outcomes: finite first zeros and mass coefficients where applicable, with error estimates; for $n=5$, the large-radius mass limit.
 
 **A3 (E). Shock tubes and the Euler equations.**
 - Model: the one-dimensional Euler equations of an ideal gas.
@@ -459,7 +459,7 @@ Graph pages: [Verification, validation and reproducibility of simulations](simul
 
 Course pages establish the scope of the curriculum; they are not sources for mathematical statements, which come from the linked pages.
 
-- MIT Center for Computational Science and Engineering, *CSE PhD Program*, sections "CSE PhD Program Overview" and "Program of Study" (the six ways of thinking and the core requirement in numerical linear algebra). <https://cse.mit.edu/programs-admissions/cse-phd-program/>
+- MIT Center for Computational Science and Engineering, *CSE PhD Program*, sections "CSE PhD Program Overview" and "CSE PhD Program Requirements", subsection "Program of Study" (the six ways of thinking and the core requirement in numerical linear algebra). <https://cse.mit.edu/programs-admissions/cse-phd-program/>
 - G. Strang, *18.085 Computational Science and Engineering I*, MIT OpenCourseWare, Fall 2008, course description and syllabus (prerequisites; course outline: applied linear algebra, applied differential equations, Fourier methods, algorithms). <https://ocw.mit.edu/courses/18-085-computational-science-and-engineering-i-fall-2008/pages/syllabus/>
 - G. Strang, *18.086 Mathematical Methods for Engineers II*, MIT OpenCourseWare, Spring 2006, course description and Projects page (project areas: initial-value problems; direct and iterative methods for large systems; topics students chose). <https://ocw.mit.edu/courses/18-086-mathematical-methods-for-engineers-ii-spring-2006/pages/projects/>
 - J. White, J. Peraire, L. Daniel and others, *6.336J Introduction to Numerical Simulation*, MIT OpenCourseWare, Fall 2003, course description and calendar (stamping techniques, sparse and Krylov solvers, Newton methods, ODE methods, time-periodic methods, molecular dynamics, elliptic solvers, model order reduction). <https://ocw.mit.edu/courses/6-336j-introduction-to-numerical-simulation-sma-5211-fall-2003/pages/calendar/>
