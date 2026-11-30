@@ -2,15 +2,23 @@
 
 Smooth manifolds and smooth maps between them: immersions, submersions, transversality, Morse theory, neighbourhood theorems and smooth structures, the de Rham theorem, and Chern–Weil forms.
 
+## Sources
+
+For the compact-support topic: Tau Ceti Project, [differential geometry roadmap](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md), §§6.4, 7.3 and 9.
+
+## Topics and articles
+
 - [Local primitives of closed forms](local-primitives-of-closed-forms.md)
 - [Classification of one-manifolds](classification-of-one-manifolds/README.md)
 - [Groups of diffeomorphisms](diffeomorph/README.md)
 - [Immersions](immersions/README.md)
 - [Regular level sets](regular-level-sets/README.md)
 - [Sard's theorem](sard-s-theorem/README.md)
+- [Mapping degree by integration](mapping-degree-by-integration/README.md)
 - [Sets with smooth boundary in boundaryless manifolds](sets-with-smooth-boundary-in-boundaryless-manifo/README.md)
 - [Stokes’ theorem on a manifold with smooth boundary](stokes-theorem-on-manifolds-with-boundary/README.md)
 - [Morse theory](morse-theory/README.md)
+- [Compactly supported forms and wedge duality](compactly-supported-forms-and-duality/README.md)
 - [Submersions](submersions/README.md)
 - [Thom transversality theorem](thom-transversality-theorem/README.md)
 - [A closed simply connected topological 4-manifold with no smooth structure](four-manifold-not-smooth.md)
