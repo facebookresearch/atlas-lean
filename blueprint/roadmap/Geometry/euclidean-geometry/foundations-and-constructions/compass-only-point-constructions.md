@@ -19,5 +19,7 @@ None; this page defines the compass-only construction model.
 
 ## Sources
 
-- Vladimir Uspenskiy and Alexander Shen, [*Algorithms and Geometric Constructions*](https://arxiv.org/abs/1805.12579v1), arXiv v1, May 31, 2018, §2, for finite point derivations, here restricted to circle operations.
-- UCLA Math Circle, [*Mohr-Mascheroni Theorem*](https://circles.math.ucla.edu/circles/lib/data/Handout-275-319.pdf), October 16, 2011, the basic construction steps and Theorem 1, for the compass-only construction model. The worksheet uses a distance-transfer compass; the [Mohr–Mascheroni proof sketch](mohr-mascheroni-theorem.md) explains its equivalence to the collapsing-compass convention used here and handles tangencies.
+- Euclid, *Elements*, Book I, [Postulate 3](https://mathcs.clarku.edu/~djoyce/java/elements/bookI/post3.html), in D. E. Joyce's edition with its guide: a circle is described from a given center through a given point, by a compass that collapses when it is lifted.
+- Godfried Toussaint, *A new look at Euclid's second proposition*, *The Mathematical Intelligencer* 15(3) (1993), 12–23: the collapsing compass as a construction model (p. 13), and the compass-only setting of the Mohr–Mascheroni theorem, in which a line is represented by two of its points (p. 22).
+- Vladimir Uspenskiy and Alexander Shen, [*Algorithms and Geometric Constructions*](https://arxiv.org/abs/1805.12579v1), arXiv v1, May 31, 2018, §2, for derivations by finitely many steps that mark a point common to two distinct curves, here restricted to circles, and §4, for Manin's rule drawing a circle with a marked center through another marked point.
+- UCLA Math Circle, [*Mohr-Mascheroni Theorem*](https://circles.math.ucla.edu/circles/lib/data/Handout-275-319.pdf), October 16, 2011, Theorem 1, for constructions by intersections of circles alone.
