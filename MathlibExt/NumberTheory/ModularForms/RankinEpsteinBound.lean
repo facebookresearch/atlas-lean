@@ -220,10 +220,10 @@ equals, in absolute value, its value at `q⁻¹ τ` for the representative `q` o
 `SL₂(ℤ)/Γ₀(N)`; at each of these finitely many cusps it decays like `e^{-2π Im τ / N}`
 (`CuspForm.exists_bound_petersson_smul`), and it is bounded everywhere
 (`CuspFormClass.petersson_bounded_left`). By the `SL₂(ℤ)`-invariance of `Λ₀(·, s)`
-(`binaryThetaFEPair_Λ₀_smul`), `Λ₀(Nz/d, s) = Λ₀(γ (Nz/d), s)` with `γ (Nz/d) ∈ 𝒟`, and `√3/2 ≤ Im γ
-(Nz/d) ≤ (N/d) Im τ` (`im_smul_le_of_mem_fd`, from `|uτ + v| ≥ 1` on `𝒟`), so the uniform bound for
-`Λ₀` (`exists_norm_binaryThetaFEPair_Λ₀_le`) gives `|Λ₀(Nz/d, s)| ≤ C ((N/d) Im τ)^A`. The
-exponential decay beats this polynomial growth.
+(`binaryThetaFEPair_Λ₀_smul`), `Λ₀(Nz/d, s) = Λ₀(γ (Nz/d), s)` with `γ (Nz/d) ∈ 𝒟`, and
+`√3/2 ≤ Im γ (Nz/d) ≤ (N/d) Im τ` (`im_smul_le_of_mem_fd`, from `|uτ + v| ≥ 1` on `𝒟`), so the
+uniform bound for `Λ₀` (`exists_norm_binaryThetaFEPair_Λ₀_le`) gives
+`|Λ₀(Nz/d, s)| ≤ C ((N/d) Im τ)^A`. The exponential decay beats this polynomial growth.
 
 Source: A. P. Ogg, *On a convolution of L-series*, Invent. Math. 7 (1969), 297–312, §2, p. 304
 (cited, not read); the proof here is worked out from the bounds above. -/
