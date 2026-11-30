@@ -9,6 +9,11 @@ Distances between genomes under rearrangement operations (signed and unsigned re
 - [Signed reversal distance](signed-reversal-distance/README.md)
 - [Sorting by transpositions](sorting-by-transpositions/README.md)
 - [Transposition diameter of the symmetric group](transposition-diameter-of-the-symmetric-group.md)
+- [Breakpoint refinement and conflict-free synteny blocks](breakpoint-refinement-and-conflict-free-synteny-blocks/README.md)
+- [DCJ-indel distance of natural genomes](dcj-indel-distance-of-natural-genomes/README.md)
+
+- [Weighted double-cut-and-join distance](weighted-double-cut-and-join-distance/README.md)
+- [Distance estimation under the fragile breakage model](fragile-breakage-model-distance-estimation/README.md)
 - [Cost-constrained double-cut-and-join scenarios](cost-constrained-double-cut-and-join-scenarios/README.md)
 - [Counting complexity of single-cut genome rearrangement scenarios and medians](counting-complexity-of-single-cut-genome-rearrangement-scenarios-and-medians.md)
 - [Counting single cut-and-join sorting scenarios](counting-single-cut-and-join-sorting-scenarios/README.md)
