@@ -7,3 +7,7 @@ SIR and SIS epidemics on random graph models: configuration-model and random int
 - [SIR vaccination on configuration-model networks](sir-vaccination-on-configuration-model-networks/README.md)
 - [Epidemic percolation network for SIR epidemics](kenah-robins-epidemic-percolation-network-exact-isomorphism-of-network.md)
 - [Degree heterogeneity and disease-induced herd immunity in mean-field network SIR models](degree-heterogeneity-and-disease-induced-herd-immunity.md)
+- [Coreness centrality of epidemic spreaders](coreness-centrality-of-epidemic-spreaders/README.md)
+- [Non-Markovian SIR on configuration networks](non-markovian-sir-on-configuration-networks/README.md)
+- [SAIR model on heterogeneous networks](sair-model-on-heterogeneous-networks/README.md)
+- [SIS epidemics on hypergraphs](sis-epidemics-on-hypergraphs/README.md)

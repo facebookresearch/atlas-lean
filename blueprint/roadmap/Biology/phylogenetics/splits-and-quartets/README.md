@@ -14,8 +14,6 @@ Trees described by their splits, clusters, triplets and quartets: compatibility 
 - [RF-optimal gene tree refinement and completion](rf-optimal-gene-tree-refinement-and-completion/README.md)
 - [Split-incompatibility scores for majority-rule supertrees](split-incompatibility-scores-for-majority-rule-supertrees/README.md)
 - [Guide tree merger for disjoint tree merging](guide-tree-merger-for-disjoint-tree-merging/README.md)
-- [Quartet species trees from multicopy gene trees](quartet-species-trees-from-multicopy-gene-trees/README.md)
 - [Quartet-based species tree branch lengths](quartet-based-species-tree-branch-lengths/README.md)
-- [Strict consensus merger of subset trees](strict-consensus-merger-of-subset-trees/README.md)
 - [Robinson–Foulds supertrees](robinson-foulds-supertrees/README.md)
 - [Robinson–Foulds supertrees from multi-labeled gene trees](robinson-foulds-supertrees-from-multi-labeled-gene-trees/README.md)

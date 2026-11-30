@@ -24,7 +24,3 @@ Epidemics driven by random transmission, movement or immunity: stochastic differ
 - [Time-varying vaccination of branching-process epidemics](time-varying-vaccination-of-branching-process-epidemics/README.md)
 - [Policy evaluation under stochastic SIRD dynamics](policy-evaluation-under-stochastic-sird-dynamics/README.md)
 - [Pathogen emergence on contact networks](pathogen-emergence-on-contact-networks/README.md)
-- [Environmental noise in epidemic models](environmental-noise-in-epidemic-models/README.md)
-- [Noise-induced extinction in stochastic epidemic models](noise-induced-extinction-in-stochastic-epidemic-models/README.md)
-- [Stochastic SEIRS with white-noise transmission](stochastic-seirs-with-white-noise-transmission/README.md)
-- [Stochastic SIRS with nonlinear incidence](stochastic-sirs-with-nonlinear-incidence/README.md)

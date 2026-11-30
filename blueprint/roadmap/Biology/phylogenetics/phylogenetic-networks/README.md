@@ -26,9 +26,3 @@ Rooted, unrooted and semi-directed phylogenetic networks: classes such as tree-c
 
 - [Generating tree-child and normal networks](generating-tree-child-and-normal-networks/README.md)
 - [Soft Robinson–Foulds distance between networks](soft-robinson-foulds-distance-between-networks/README.md)
-- [Canonical forms of phylogenetic networks](canonical-forms-of-phylogenetic-networks/README.md)
-- [Encoding phylogenetic networks by induced subnetworks](encoding-phylogenetic-networks-by-induced-subnetworks/README.md)
-- [Folding and unfolding phylogenetic networks](folding-and-unfolding-phylogenetic-networks/README.md)
-- [Galled networks and softwired clusters](galled-networks-and-softwired-clusters/README.md)
-- [Level-k phylogenetic networks from clusters](level-k-phylogenetic-networks-from-clusters/README.md)
-- [Rearrangement moves on rooted phylogenetic networks](rearrangement-moves-on-rooted-phylogenetic-networks/README.md)

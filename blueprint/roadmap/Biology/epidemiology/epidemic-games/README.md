@@ -7,3 +7,4 @@ Population and dynamic games in which individuals choose social contact or vacci
 - [Smoothed best-response vaccination](smoothed-best-response-vaccination/README.md)
 - [Adaptive dynamics of vaccination games](adaptive-dynamics-of-vaccination-games/README.md)
 - [Evolutionary vaccination games with premature vaccines](evolutionary-vaccination-games-with-premature-vaccines/README.md)
+- [Replicator dynamics of intervention adherence](replicator-dynamics-of-intervention-adherence/README.md)

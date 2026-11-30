@@ -11,8 +11,6 @@
 - [RNA velocity and transcription kinetics](rna-velocity-and-transcription-kinetics/README.md)
 - [Delay-induced Hopf bifurcation in a two-gene activation–inhibition network](delay-induced-hopf-bifurcation-in-a-two-gene-activation-inhibition-network.md)
 - [Asynchronous boolean network dynamics](asynchronous-boolean-network-dynamics/README.md)
-- [Attractors of Boolean state transition graphs](attractors-of-boolean-state-transition-graphs/README.md)
 - [Compressive-sensing reconstruction of gene regulatory networks](compressive-sensing-reconstruction-of-gene-regulatory-networks/README.md)
 - [Linear framework for gene regulation](linear-framework-for-gene-regulation/README.md)
-- [Most permissive Boolean networks](most-permissive-boolean-networks/README.md)
 - [Probabilistic Boolean networks](probabilistic-boolean-networks/README.md)

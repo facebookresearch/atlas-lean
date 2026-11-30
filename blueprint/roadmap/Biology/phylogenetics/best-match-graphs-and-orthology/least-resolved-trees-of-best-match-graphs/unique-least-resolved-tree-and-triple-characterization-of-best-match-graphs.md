@@ -12,7 +12,7 @@
 
 ## Depends on
 
-- [Best match graph of a leaf-colored tree](../../best-match-graphs-and-orthology/best-match-graph.md)
+- [Best match graph of a leaf-colored tree](../best-match-graph.md)
 
 ## Expansion
 

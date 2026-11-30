@@ -20,7 +20,7 @@ For any stage aggregation $R$ and age aggregation $C$, the identity $\operatorna
 
 ## Depends on
 
-- [Leslie matrix](../../leslie-matrix-model/leslie-matrix.md)
+- [Leslie matrix](../leslie-matrix.md)
 
 ## Expansion
 

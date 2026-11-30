@@ -25,13 +25,3 @@ Epidemic models coupled to human behavior and interventions: behavioral feedback
 - [SAIRS model with asymptomatic transmission and vaccination](sairs-model-with-asymptomatic-transmission-and-vaccination/README.md)
 
 - [Number needed to vaccinate](number-needed-to-vaccinate/README.md)
-- [Awareness-structured epidemic models](awareness-structured-epidemic-models/README.md)
-- [Imperfect-lockdown epidemic models](imperfect-lockdown-epidemic-models/README.md)
-- [Replicator dynamics of intervention adherence](replicator-dynamics-of-intervention-adherence/README.md)
-- [Fast periodic switching interventions](fast-periodic-switching-interventions/README.md)
-- [Optimal control of epidemic models](optimal-control-of-epidemic-models/README.md)
-- [Optimal finite-time intervention in the SIR model](optimal-finite-time-intervention-in-the-sir-model/README.md)
-- [Optimal timing of a finite-duration lockdown](optimal-timing-of-finite-duration-lockdown/README.md)
-- [Discrete-time optimal control of multi-region epidemics](discrete-time-optimal-control-of-multi-region-epidemics/README.md)
-- [Instantaneous control of socially structured epidemics](instantaneous-control-of-socially-structured-epidemics/README.md)
-- [SEQIJR model with education, quarantine and isolation controls](seqijr-model-with-education-quarantine-and-isolation-controls/README.md)

@@ -27,6 +27,3 @@ Pairwise and multiple alignment of biological sequences: Needleman–Wunsch and 
 - [Locality-sensitive bucketing for edit distance](locality-sensitive-bucketing-for-edit-distance/README.md)
 - [Tensor sketching of sequences](tensor-sketching-of-sequences/README.md)
 - [Supergenome coordinate systems](supergenome-coordinate-systems/README.md)
-- [Block pigeonhole filters for edit-distance search](block-pigeonhole-filters-for-edit-distance-search/README.md)
-- [Order min hash for edit distance](order-min-hash-for-edit-distance/README.md)
-- [Sequence-to-graph alignment](sequence-to-graph-alignment/README.md)
