@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import MathlibExt.Combinatorics.Enumerative.MeteredParkingOutcome
 import MathlibExt.Combinatorics.Enumerative.OneMeteredParkingFunctions
 import MathlibExt.Combinatorics.Enumerative.OneMeteredTwoCars
 import Mathlib.Tactic.FinCases
@@ -38,6 +39,12 @@ example :
     rw [hf]
     generalize f 0 = a, f 1 = b
     fin_cases a <;> fin_cases b <;> decide
+
+-- The first car takes the last spot, and the second cannot wrap around.
+example : meteredOutcome 1 3 [2, 2] = [some 2, none] := by
+  change meteredOutcome 1 3 ([2] ++ [2]) = _
+  rw [meteredOutcome_append_singleton, meteredOutcome_singleton]
+  decide
 
 example : (lastSpotFamily 1).card = (lastSpotFamily 2).card :=
   one_metered_last_spot_card_eq (m := 2) (n := 3) (j := 2) (k := 3)
