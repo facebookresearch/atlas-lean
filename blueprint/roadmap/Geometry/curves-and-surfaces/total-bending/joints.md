@@ -1,6 +1,6 @@
 # Bending along arcs and across joints
 
-Two arcs can meet on the same tangent line and still reverse direction. Keep the one-sided **forward** directions: a straight continuation costs nothing and turning back costs half a revolution. For a regular smooth piece in Euclidean space let $s$ be increasing arclength, $T=dc/ds$ and $\kappa=\|dT/ds\|$; its unsigned bend is $\int\kappa\,ds$. The parameter interval, not just the image in space, determines which joints to count.
+Two arcs can meet on the same tangent line and still reverse direction. Keep the one-sided **forward** directions: a straight continuation costs nothing and turning back costs half a revolution. For a compact regular smooth piece $c:[a,b]\to\mathbb R^n$ ($n\ge1$), let $s$ be increasing arclength, $T=dc/ds$ and $\kappa=\|dT/ds\|$. Its unsigned bend is $\int\kappa\,ds=\int_a^b\kappa(t)\|c'(t)\|\,dt$. The parameter interval, not just the image in space, determines which joints to count.
 
 ## Expansion
 

@@ -1,6 +1,6 @@
 # Closing a curve: the least bend and its rigidity
 
-A round circle spends exactly one revolution of unsigned turn in returning to its starting direction. The same lower bound holds for any nonconstant closed spatial traversal. The shapes attaining it among smooth regular curves are much more restricted than among polygons: a segment traversed out and back attains the bound but is not a regular smooth circle traversal.
+A round circle spends exactly one revolution of unsigned turn in returning to its starting direction. The same lower bound holds for any nonconstant closed traversal in $\mathbb R^3$. The shapes attaining it among smooth regular curves are much more restricted than among polygons: a segment traversed out and back attains the bound but is not a regular smooth circle traversal.
 
 ## Expansion
 
