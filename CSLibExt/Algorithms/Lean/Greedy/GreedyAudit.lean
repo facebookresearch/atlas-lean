@@ -35,9 +35,10 @@ the oracle `indep` accepts the kept set together with it. Let `M` be a matroid w
 * `matroidGreedy_optimal hind w hsorted hI hIes`: with `hsorted : es.Pairwise fun a b => w b ≤ w a`,
   every finite independent set `I` whose elements occur in `es` (`hIes`) weighs at most the result.
 
-`matroidGreedy_isBase_sum_le` takes integer weights that are nonnegative on `M.E`, and compares the
-result with every finite independent set. Its nonnegativity hypothesis cannot be dropped: with a
-negative weight, the empty set can weigh more than the base that the scan returns.
+`matroidGreedy_int_optimal` takes `hground`, `hsorted` and integer weights
+that are nonnegative on `M.E` (`hw`), and compares the result with every finite
+independent set. Its nonnegativity hypothesis cannot be dropped: with a negative
+weight, the empty set can weigh more than the base that the scan returns.
 
 The converse is in `CSLibExt.Algorithms.Lean.Greedy.GreedyMatroidCharacterization`. On a finite
 type `α`, `IsIndepSystem indep` says that `indep` accepts the empty set and every subset of a set
@@ -144,7 +145,7 @@ in nonincreasing order of $w$ (whenever $a$ occurs before $b$ in $L$, $w(b) \le 
 $G$ be the set returned by the greedy algorithm with oracle $O$ on $L$. Then $G$ is a base of $M$,
 and every finite independent set $I$ of $M$ satisfies $\sum_{x \in I} w(x) \le \sum_{x \in G} w(x)$.
 -/
-theorem matroidGreedy_isBase_sum_le {α : Type u} [DecidableEq α] {M : Matroid α}
+theorem matroidGreedy_int_optimal {α : Type u} [DecidableEq α] {M : Matroid α}
     {indep : Finset α → Bool} (hind : ∀ S, indep S = true ↔ M.Indep ↑S) (w : α → ℤ)
     (hw : ∀ x ∈ M.E, 0 ≤ w x) {es : List α} (hground : ∀ x, x ∈ M.E ↔ x ∈ es)
     (hsorted : es.Pairwise fun a b => w b ≤ w a) :

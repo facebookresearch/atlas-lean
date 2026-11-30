@@ -16,8 +16,8 @@ public meta import CSLibExt.Algorithms.Lean.Greedy.GreedyAudit
 
 Each `example` in the first four sections restates a declaration listed in
 `CSLibExt/Algorithms/Lean/Greedy/GreedyAudit.lean` with the provider's own hypotheses, passed by
-name, so that a provider change that adds or renames a hypothesis, or changes a conclusion or a
-definition, breaks this file. The last sections check `matroidGreedy_isBase_sum_le` and
+name, so that a provider change that adds a hypothesis, or changes a hypothesis, a conclusion or a
+definition, breaks this file. The last sections check `matroidGreedy_int_optimal` and
 `huffman_pathCode_optimal` on concrete inputs, and the boundary cases that the index names: a
 negative weight, the oracle that accepts no set, an activity of zero duration and a one-symbol
 Huffman input, and one furthest-in-future run against a first-in-first-out trace.
@@ -182,7 +182,7 @@ example {α : Type u} [DecidableEq α] (capacity : ℕ) (requests initialCache :
       output.2.Nodup ∧ output.2.length ≤ capacity :=
   furthestInFuture_legal capacity requests initialCache hnodup hcapacity
 
-/-! ### `matroidGreedy_isBase_sum_le` -/
+/-! ### `matroidGreedy_int_optimal` -/
 
 /-- The uniform matroid of rank two on `Fin 3`. -/
 private def uniform23 : Matroid (Fin 3) :=
@@ -214,12 +214,12 @@ private def wZero : Fin 3 → ℤ
 example : (matroidGreedy atMostTwo [0, 2, 1]).ret = {0, 2} := by decide
 
 example : uniform23.IsBase ↑(matroidGreedy atMostTwo [0, 2, 1]).ret :=
-  (matroidGreedy_isBase_sum_le atMostTwo_iff wZero (fun x _ => by fin_cases x <;> decide)
+  (matroidGreedy_int_optimal atMostTwo_iff wZero (fun x _ => by fin_cases x <;> decide)
     (uniform23_ground _ (by decide)) (by decide)).1
 
 example : ∑ x ∈ ({0, 1} : Finset (Fin 3)), wZero x ≤
     ∑ x ∈ (matroidGreedy atMostTwo [0, 2, 1]).ret, wZero x :=
-  (matroidGreedy_isBase_sum_le atMostTwo_iff wZero (fun x _ => by fin_cases x <;> decide)
+  (matroidGreedy_int_optimal atMostTwo_iff wZero (fun x _ => by fin_cases x <;> decide)
     (uniform23_ground _ (by decide)) (by decide)).2 {0, 1} ((atMostTwo_iff _).1 (by decide))
 
 /-- Negative weights `-1, -2, -3`, in nonincreasing order: the scan returns the base `{0, 1}`,
@@ -246,7 +246,7 @@ example {V : Type u} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableR
     (graphicMatroid G).IsBase ↑(matroidGreedy (forestOracle G) es).ret ∧
       ∀ I : Finset (Sym2 V), IsForestSet G ↑I →
         ∑ x ∈ I, w x ≤ ∑ x ∈ (matroidGreedy (forestOracle G) es).ret, w x := by
-  have h := matroidGreedy_isBase_sum_le (M := graphicMatroid G) forestOracle_iff w hw hground
+  have h := matroidGreedy_int_optimal (M := graphicMatroid G) forestOracle_iff w hw hground
     hsorted
   exact ⟨h.1, fun I hI => h.2 I (graphicMatroid_indep.2 hI)⟩
 
@@ -347,7 +347,7 @@ example : misses (furthestInFuture 2 [1, 2, 3, 1] ([] : List ℕ)).1 ≤ 4 :=
 
 #guard misses (furthestInFuture 2 [1, 2, 3, 1] ([] : List ℕ)).1 == 3
 
-#print axioms matroidGreedy_isBase_sum_le
+#print axioms matroidGreedy_int_optimal
 #print axioms huffman_pathCode_optimal
 
 end Cslib.Algorithms.Lean.GreedyAuditTests
