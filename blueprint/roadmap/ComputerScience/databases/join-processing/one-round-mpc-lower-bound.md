@@ -36,7 +36,7 @@ A sound expansion has separate pages for:
 
 ## Proof depends on
 
-- [Simulating the first round with relation input servers](input-server-simulation.md) — the lower bound is derived using separate relation inputs; its application to distributed inputs requires the placement and cost-preserving simulation for the source's parameter regime.
+- [Simulating the first round with relation input servers](../../parallel-algorithms/parallel-query-communication/input-server-simulation.md) — the lower bound is derived using separate relation inputs; its application to distributed inputs requires the placement and cost-preserving simulation for the source's parameter regime.
 
 ## Sources
 
