@@ -1,6 +1,6 @@
 # Mohr–Mascheroni theorem
 
-For every finite point set $S\subset\mathbb R^2$ containing at least two distinct points, its [straightedge-and-compass and compass-only closures](straightedge-and-compass-closure.md) agree:
+For every finite point set $S\subset\mathbb R^2$ containing at least two distinct points, its [straightedge-and-compass closure](straightedge-and-compass-closure.md) and [compass-only closure](compass-only-point-constructions.md) agree:
 
 $$
 C(S)=M(S).
@@ -10,16 +10,24 @@ Thus every point obtainable by a finite straightedge-and-compass construction is
 
 ## Proof sketch
 
-The constructive proof supplies compass-only simulations of the two operations involving lines: intersecting two nonparallel lines represented by pairs of points, and intersecting a line with a circle. Reflection, segment extension and inversion provide the intermediate constructions; each is implemented with circle intersections. Induction on the original finite construction then gives the inclusion $C(S)\subseteq M(S)$, and the reverse inclusion follows from the permitted operations.
+The constructive proof supplies compass-only simulations of the two operations involving lines: intersecting two nonparallel lines represented by pairs of points, and intersecting a line with a circle. Reflection, segment doubling, midpoints, perpendicular feet and intersecting-chord identities provide the intermediate constructions; each construction is implemented with circle intersections. Induction on the original finite construction then gives the inclusion $C(S)\subseteq M(S)$, and the reverse inclusion follows from the permitted operations.
+
+The distance-transfer compass used in the UCLA worksheet can be simulated with the collapsing compass. To transfer a positive length $|BC|$ to a marked center $A$, the case $A=B$ is immediate. Otherwise let $D,D'$ be the intersections of the circles centered at $A$ through $B$ and at $B$ through $A$. If $|AC|=|BC|$, the circle centered at $A$ through $C$ already suffices. In the remaining case the circles centered at $D$ and $D'$ through $C$ meet again at a point $E$, the reflection of $C$ in the perpendicular bisector of $AB$. That reflection exchanges $A$ and $B$, so $|AE|=|BC|$. The equality case also covers $C=D$ or $C=D'$, avoiding zero-radius circles.
+
+For a circle tangent to the line through distinct marked points $A,B$, reflect its center $O$ in that line, using the circles centered at $A$ and $B$ through $O$. The reflected center $O'$ is twice the radius from $O$. Transfer the given radius to $O'$ as above; this new circle and the original one are tangent at the desired point, which their circle–circle intersection marks. Circle–circle tangencies are already permitted in $M(S)$.
 
 ## Depends on
 
 - [Straightedge-and-compass point constructions](straightedge-and-compass-closure.md).
+- [Compass-only point constructions](compass-only-point-constructions.md).
 
 ## Proof depends on
 
-None beyond the statement prerequisite.
+None beyond the statement prerequisites.
 
 ## Sources
 
-- [Mohr–Mascheroni theorem](https://en.wikipedia.org/wiki/Mohr%E2%80%93Mascheroni_theorem), “Constructive proof”, including “Outline” and “Compass equivalence theorem (circle translation)”. The historical theorem is due to Georg Mohr (1672) and independently Lorenzo Mascheroni (1797).
+- Anton Petrunin, [*Euclidean plane and its relatives: a minimalist introduction*](https://arxiv.org/abs/1302.1630v25), arXiv v25, July 7, 2025, Chapter 19 §F, Theorem 19.19 and the following reduction to line–line and line–circle intersections.
+- Arseniy Akopyan and Roman Fedorov, [*Two circles and only a straightedge*](https://arxiv.org/abs/1709.02562v2), arXiv v2, December 25, 2017; published in *Proceedings of the American Mathematical Society* 147 (2019), 91–102, §1, for the theorem and the representation of a line by two points.
+- UCLA Math Circle, [*Mohr-Mascheroni Theorem*](https://circles.math.ucla.edu/circles/lib/data/Handout-275-319.pdf), October 16, 2011, Theorem 1 and tasks 1–9, for the constructive proof route with a distance-transfer compass. The compass-equivalence and tangency arguments above explain the conventions used here.
+- Vladimir Uspenskiy and Alexander Shen, [*Algorithms and Geometric Constructions*](https://arxiv.org/abs/1805.12579v1), arXiv v1, May 31, 2018, §3, for the distinction between finite constructions and a uniform step bound.
