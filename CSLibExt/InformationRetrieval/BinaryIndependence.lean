@@ -24,7 +24,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# The binary independence model and the Robertson-Sparck Jones weight
+# The binary independence model and the Robertson-Spärck Jones weight
 
 For a fixed finite feature universe, a binary independence model assigns each
 term real parameters for relevant (`p t`) and nonrelevant (`u t`) occurrence,
@@ -42,17 +42,17 @@ fixed model with matching coefficients, not an empirical relevance guarantee;
 the classic IDF weights are only an approximation to the binary independence
 model.
 
-The half-smoothed Robertson-Sparck Jones weight
+The half-smoothed Robertson-Spärck Jones weight
 `log ((N - n + 1 / 2) / (n + 1 / 2))` of a term occurring in `n` of `N`
 documents is negative exactly above half the corpus and zero exactly at half.
 It equals the log-odds coefficient of the no-feedback model `p = 1 / 2`,
 `u = (n + 1 / 2) / (N + 1)`.
 
 This file fixes the half-smoothed RSJ convention, the natural-logarithm base
-(the book below prints `log₂`; a change of base is a positive constant factor
-and preserves signs, zeros and rankings, but the numeric identities here use
-one base on both sides) and the `p = 1 / 2`, `u = (n + 1 / 2) / (N + 1)`
-model.
+(the book below writes `log` without fixing a base; a change of base is a
+positive constant factor and preserves signs, zeros and rankings, but the
+numeric identities here use one base on both sides) and the `p = 1 / 2`,
+`u = (n + 1 / 2) / (N + 1)` model.
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ model.
 * `BinaryIndependenceModel`: occurrence and prior parameters, probabilities when in `[0, 1]`.
 * `BinaryIndependenceModel.rankedAtLeast_posterior_eq`: ranking by posterior
   is ranking by retrieval status value.
-* `rsj`: the half-smoothed Robertson-Sparck Jones weight.
+* `rsj`: the half-smoothed Robertson-Spärck Jones weight.
 * `rsj_neg_iff`, `rsj_eq_zero_iff`: sign and zero boundaries.
 * `rsj_eq_bimWeight`: the RSJ weight as a BIM coefficient.
 
@@ -71,6 +71,9 @@ model.
   §11.3 for the binary independence model derivation and the retrieval status
   value, Eq. (11.22) for the classic IDF-weighted binary model and
   Eq. (11.31) in §11.4.3 for the no-relevance-information estimate.
+* Stephen E. Robertson and Karen Spärck Jones, "Relevance weighting of search
+  terms", *Journal of the American Society for Information Science* 27(3):
+  129–146 (1976), for the relevance weight the file is named after.
 * Stephen Robertson and Hugo Zaragoza, "The Probabilistic Relevance
   Framework: BM25 and Beyond" (2009), for the probabilistic relevance
   framework at topic level.
@@ -174,6 +177,32 @@ theorem oddsConst_pos {α : Type*} (M : BinaryIndependenceModel α) (Q : Finset 
     intro t _
     exact div_pos (sub_pos.mpr (hp t).2) (sub_pos.mpr (hu t).2)
 
+/-- The relevance product of every binary document is positive when every relevant-occurrence
+parameter is interior, `0 < M.p t < 1`. -/
+theorem relLik_pos {α : Type*} [Fintype α] (M : BinaryIndependenceModel α)
+    (hp : ∀ t, 0 < M.p t ∧ M.p t < 1) (x : α → Bool) : 0 < M.relLik x := by
+  unfold BinaryIndependenceModel.relLik
+  apply Finset.prod_pos
+  intro t _
+  by_cases h : x t = true
+  · rw [ite_eq_left h]
+    exact (hp t).1
+  · rw [ite_eq_right h]
+    exact sub_pos.mpr (hp t).2
+
+/-- The nonrelevance product of every binary document is positive when every
+nonrelevant-occurrence parameter is interior, `0 < M.u t < 1`. -/
+theorem nonrelLik_pos {α : Type*} [Fintype α] (M : BinaryIndependenceModel α)
+    (hu : ∀ t, 0 < M.u t ∧ M.u t < 1) (x : α → Bool) : 0 < M.nonrelLik x := by
+  unfold BinaryIndependenceModel.nonrelLik
+  apply Finset.prod_pos
+  intro t _
+  by_cases h : x t = true
+  · rw [ite_eq_left h]
+    exact (hu t).1
+  · rw [ite_eq_right h]
+    exact sub_pos.mpr (hu t).2
+
 /-- **BIM log-odds identity.** Over a finite feature universe `α` (`[Fintype α]`), with
 interior probabilities `0 < M.p t < 1` and `0 < M.u t < 1` for every term `t`, an interior
 prior `0 < M.prior < 1`, and nonquery neutrality `M.p t = M.u t` for every `t ∉ Q`, the log
@@ -183,24 +212,7 @@ theorem log_odds_eq {α : Type*} [Fintype α] (M : BinaryIndependenceModel α) (
     (hp : ∀ t, 0 < M.p t ∧ M.p t < 1) (hu : ∀ t, 0 < M.u t ∧ M.u t < 1)
     (hprior : 0 < M.prior ∧ M.prior < 1) (hQ : ∀ t ∉ Q, M.p t = M.u t) (x : α → Bool) :
     Real.log (M.odds x) = Real.log (M.oddsConst Q) + M.rsv Q x := by
-  have hrel : 0 < M.relLik x := by
-    unfold BinaryIndependenceModel.relLik
-    apply Finset.prod_pos
-    intro t _
-    by_cases h : x t = true
-    · rw [ite_eq_left h]
-      exact (hp t).1
-    · rw [ite_eq_right h]
-      exact sub_pos.mpr (hp t).2
-  have hnonrel : 0 < M.nonrelLik x := by
-    unfold BinaryIndependenceModel.nonrelLik
-    apply Finset.prod_pos
-    intro t _
-    by_cases h : x t = true
-    · rw [ite_eq_left h]
-      exact (hu t).1
-    · rw [ite_eq_right h]
-      exact sub_pos.mpr (hu t).2
+  have hnonrel : 0 < M.nonrelLik x := nonrelLik_pos M hu x
   have hnonrel0 : M.nonrelLik x ≠ 0 := ne_of_gt hnonrel
   have hprior1 : (1 : ℝ) - M.prior ≠ 0 := ne_of_gt (sub_pos.mpr hprior.2)
   have hdiv : M.relLik x / M.nonrelLik x
@@ -286,26 +298,8 @@ theorem rankedAtLeast_posterior_eq {α : Type*} [Fintype α] (M : BinaryIndepend
     (Q : Finset α) (hp : ∀ t, 0 < M.p t ∧ M.p t < 1) (hu : ∀ t, 0 < M.u t ∧ M.u t < 1)
     (hprior : 0 < M.prior ∧ M.prior < 1) (hQ : ∀ t ∉ Q, M.p t = M.u t) :
     RankedAtLeast M.posterior = RankedAtLeast (M.rsv Q) := by
-  have hrel : ∀ z, 0 < M.relLik z := by
-    intro z
-    unfold BinaryIndependenceModel.relLik
-    apply Finset.prod_pos
-    intro t _
-    by_cases h : z t = true
-    · rw [ite_eq_left h]
-      exact (hp t).1
-    · rw [ite_eq_right h]
-      exact sub_pos.mpr (hp t).2
-  have hnonrel : ∀ z, 0 < M.nonrelLik z := by
-    intro z
-    unfold BinaryIndependenceModel.nonrelLik
-    apply Finset.prod_pos
-    intro t _
-    by_cases h : z t = true
-    · rw [ite_eq_left h]
-      exact (hu t).1
-    · rw [ite_eq_right h]
-      exact sub_pos.mpr (hu t).2
+  have hrel : ∀ z, 0 < M.relLik z := relLik_pos M hp
+  have hnonrel : ∀ z, 0 < M.nonrelLik z := nonrelLik_pos M hu
   have hA : ∀ z, 0 < M.prior * M.relLik z := fun z => mul_pos hprior.1 (hrel z)
   have hB : ∀ z, 0 < (1 - M.prior) * M.nonrelLik z :=
     fun z => mul_pos (sub_pos.mpr hprior.2) (hnonrel z)
