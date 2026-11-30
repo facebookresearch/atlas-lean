@@ -15,10 +15,13 @@ public import Mathlib.Algebra.GCDMonoid.Finset
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import MathlibExt.NumberTheory.InfiniteRieselRepdigits
 public import MathlibExt.NumberTheory.InfiniteRieselRepintegers
+public import MathlibExt.NumberTheory.InfiniteSierpinskiRepintegers
 public import MathlibExt.NumberTheory.PrimitiveDivisor
 public import MathlibExt.NumberTheory.RieselRepdigit101
 public import MathlibExt.NumberTheory.SierpinskiRepinteger18107
+public import MathlibExt.NumberTheory.SierpinskiRieselRepdigitsInfiniteRieselRepunitsModTwoPow64SubOne
 public import MathlibExt.NumberTheory.SierpinskiRieselRepdigitsInfiniteSierpinskiRepdigits
+public import MathlibExt.NumberTheory.RieselRepinteger18107
 
 /-!
 # Further results on Sierpiński and Riesel repdigits, repintegers and repstrings
@@ -31,30 +34,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Covering-produced Sierpiński numbers give infinitely many Sierpiński repintegers.** Let $k$
-be a Sierpiński number that has Sierpiński covering data, so that $k$ is produced as a Sierpiński
-number by the covering system method. Then for every natural number $b \ge 2$ there are infinitely
-many $t \ge 1$ such that the $b$-repinteger $k_b^{(t)} = k\,(b^{\ell t} - 1)/(b^{\ell} - 1)$, where
-$\ell$ is the number of base-$b$ digits of $k$ (so $k_b^{(t)}$ is $k$ written $t$ times in base
-$b$), is a Sierpiński number.
-
-Source: Bispels, Cohen, Harrington, Lowrance, Pontes, Schaumann and Wong, *On Sierpiński and
-Riesel Repdigits and Repintegers*, INTEGERS 26 (2026), Article A12, Theorem 3.3
-(`integers-2026-A12-thm-3-3`). -/
-public theorem_wanted infinite_sierpinski_repintegers {k : ℕ} (hk : IsSierpinskiNumber k)
-    {S : Finset (ℕ × ℕ × ℕ)} (hS : IsSierpinskiCoveringData k S) {b : ℕ} (hb : 2 ≤ b) :
-    {t : ℕ | 1 ≤ t ∧ IsSierpinskiNumber (repstring b k 0 t)}.Infinite
-
-/-- **Binary repintegers of 18107 that are Riesel numbers.** For every natural number
-$t \equiv 31 \pmod{56}$, the binary repinteger $18107_2^{(t)} = 18107\,(2^{15t} - 1)/(2^{15} - 1)$,
-whose binary expansion is that of $18107$ (fifteen binary digits) written $t$ times, is a Riesel
-number.
-
-Source: Bispels, Cohen, Harrington, Lowrance, Pontes, Schaumann and Wong, *On Sierpiński and
-Riesel Repdigits and Repintegers*, INTEGERS 26 (2026), Article A12, Theorem 3.6
-(`integers-2026-A12-thm-3-6`). -/
-public theorem_wanted isRieselNumber_repstring_18107 {t : ℕ} (ht : t ≡ 31 [MOD 56]) :
-    IsRieselNumber (repstring 2 18107 0 t)
 
 /-- **Repdigits with digit 41 that are Sierpiński numbers.** Let $b$ and $t$ be natural numbers
 with $b \equiv 87 \pmod{11184810}$ and $t \equiv 59 \pmod{120}$. Then the base-$b$ repdigit
@@ -127,18 +106,6 @@ public theorem_wanted infinite_riesel_repunits_of_primitive_divisors (τ : ℕ) 
     (hcase : q ∣ b ∨ b ≡ 1 [MOD q] ∨
       (¬ q ∣ b ∧ ¬ b ≡ 1 [MOD q] ∧
         Nat.Coprime (∏ j ∈ Finset.Icc 1 τ, p j) (orderOf (b : ZMod q)))) :
-    {N : ℕ | ∃ t : ℕ, 1 ≤ t ∧ N = repstring b 1 0 t ∧ IsRieselNumber N}.Infinite
-
-/-- **Infinitely many Riesel repunits in bases $b \equiv 16518444216571 \pmod{2^{64} - 1}$.**
-Let $b$ be a natural number with $b \equiv 16518444216571 \pmod{18446744073709551615}$, where
-$18446744073709551615 = 2^{64} - 1$. Then there are infinitely many Riesel numbers among the
-$b$-repunits $(b^t - 1)/(b - 1)$ with $t \ge 1$.
-
-Source: Bispels, Cohen, Harrington, Lowrance, Pontes, Schaumann and Wong, *On Sierpiński and
-Riesel Repdigits and Repintegers*, INTEGERS 26 (2026), Article A12, Corollary 3.14
-(`integers-2026-A12-cor-3-14`). -/
-public theorem_wanted infinite_riesel_repunits_mod_two_pow_64_sub_one {b : ℕ}
-    (hb : b ≡ 16518444216571 [MOD 18446744073709551615]) :
     {N : ℕ | ∃ t : ℕ, 1 ≤ t ∧ N = repstring b 1 0 t ∧ IsRieselNumber N}.Infinite
 
 /-- **Binary repstrings of 659 that are Sierpiński numbers.** For every natural number $t$ with
