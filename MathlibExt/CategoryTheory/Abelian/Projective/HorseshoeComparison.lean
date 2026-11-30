@@ -52,6 +52,18 @@ open CategoryTheory.Limits
 namespace CategoryTheory.ProjectiveResolution
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
+
+private theorem horseshoePostcomposeDistribution {A B D E : C}
+    (a b c : A ⟶ B) (p : B ⟶ D) (q : D ⟶ E) :
+    ((a + b - c) ≫ p) ≫ q =
+      ((a ≫ p) ≫ q) + ((b ≫ p) ≫ q) - ((c ≫ p) ≫ q) := by
+  simp only [Preadditive.sub_comp, Preadditive.add_comp, Category.assoc]
+
+private theorem horseshoeReassociateFour {A B D E F : C}
+    (a : A ⟶ B) (b : B ⟶ D) (c : D ⟶ E) (d : E ⟶ F) :
+    (a ≫ b ≫ c) ≫ d = a ≫ b ≫ c ≫ d := by
+  simp only [Category.assoc]
+
 variable {S S' : ShortComplex C} (hS : S.ShortExact) (hS' : S'.ShortExact)
 variable (P₁ : ProjectiveResolution S.X₁) (P₃ : ProjectiveResolution S.X₃)
 variable (P₁' : ProjectiveResolution S'.X₁) (P₃' : ProjectiveResolution S'.X₃)
@@ -587,71 +599,89 @@ private noncomputable def horseshoeComparisonRightAugmentationTarget :
     P₃'.complex.X 0 ⟶ S'.X₂ :=
   biprod.inr ≫ (sH'.middleXIso 0).inv ≫ H'.middle.π.f 0
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem horseshoeComparison_leftAugmentationSource :
     biprod.inl ≫ (sH.middleXIso 0).inv ≫ H.middle.π.f 0 =
       P₁.π.f 0 ≫ S.f := by
-  have hi := HomologicalComplex.congr_hom H.i_augmentation 0
-  simp only [HomologicalComplex.comp_f, ChainComplex.single₀_map_f_zero] at hi
+  let π₂ : H.middle.complex.X 0 ⟶ S.X₂ := H.middle.π.f 0
+  let π₁ : P₁.complex.X 0 ⟶ S.X₁ := P₁.π.f 0
+  change biprod.inl ≫ (sH.middleXIso 0).inv ≫ π₂ = π₁ ≫ S.f
+  have hi : H.i.f 0 ≫ π₂ = π₁ ≫ S.f := by
+    have h := HomologicalComplex.congr_hom H.i_augmentation 0
+    change H.i.f 0 ≫ π₂ = π₁ ≫ ((ChainComplex.single₀ C).map S.f).f 0 at h
+    exact h.trans (congrArg (fun f : S.X₁ ⟶ S.X₂ => π₁ ≫ f)
+      (ChainComplex.single₀_map_f_zero S.f))
   calc
-    biprod.inl ≫ (sH.middleXIso 0).inv ≫ H.middle.π.f 0 =
-        (H.i.f 0 ≫ (sH.middleXIso 0).hom) ≫
-          (sH.middleXIso 0).inv ≫ H.middle.π.f 0 := by rw [← sH.i_f]
-    _ = H.i.f 0 ≫ H.middle.π.f 0 := by simp [Category.assoc]
-    _ = P₁.π.f 0 ≫ S.f := hi
+    _ = (H.i.f 0 ≫ (sH.middleXIso 0).hom) ≫ (sH.middleXIso 0).inv ≫ π₂ :=
+      congrArg (fun f : P₁.complex.X 0 ⟶ P₁.complex.X 0 ⊞
+        P₃.complex.X 0 => f ≫ (sH.middleXIso 0).inv ≫ π₂)
+          (sH.i_f 0).symm
+    _ = H.i.f 0 ≫ π₂ := by simp only [Category.assoc, Iso.hom_inv_id_assoc]
+    _ = π₁ ≫ S.f := hi
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem horseshoeComparison_leftAugmentationTarget :
     biprod.inl ≫ (sH'.middleXIso 0).inv ≫ H'.middle.π.f 0 =
       P₁'.π.f 0 ≫ S'.f := by
-  have hi := HomologicalComplex.congr_hom H'.i_augmentation 0
-  simp only [HomologicalComplex.comp_f, ChainComplex.single₀_map_f_zero] at hi
+  let π₂ : H'.middle.complex.X 0 ⟶ S'.X₂ := H'.middle.π.f 0
+  let π₁ : P₁'.complex.X 0 ⟶ S'.X₁ := P₁'.π.f 0
+  change biprod.inl ≫ (sH'.middleXIso 0).inv ≫ π₂ = π₁ ≫ S'.f
+  have hi : H'.i.f 0 ≫ π₂ = π₁ ≫ S'.f := by
+    have h := HomologicalComplex.congr_hom H'.i_augmentation 0
+    change H'.i.f 0 ≫ π₂ = π₁ ≫ ((ChainComplex.single₀ C).map S'.f).f 0 at h
+    exact h.trans (congrArg (fun f : S'.X₁ ⟶ S'.X₂ => π₁ ≫ f)
+      (ChainComplex.single₀_map_f_zero S'.f))
   calc
-    biprod.inl ≫ (sH'.middleXIso 0).inv ≫ H'.middle.π.f 0 =
-        (H'.i.f 0 ≫ (sH'.middleXIso 0).hom) ≫
-          (sH'.middleXIso 0).inv ≫ H'.middle.π.f 0 := by rw [← sH'.i_f]
-    _ = H'.i.f 0 ≫ H'.middle.π.f 0 := by simp [Category.assoc]
-    _ = P₁'.π.f 0 ≫ S'.f := hi
+    _ = (H'.i.f 0 ≫ (sH'.middleXIso 0).hom) ≫ (sH'.middleXIso 0).inv ≫ π₂ :=
+      congrArg (fun f : P₁'.complex.X 0 ⟶ P₁'.complex.X 0 ⊞
+        P₃'.complex.X 0 => f ≫ (sH'.middleXIso 0).inv ≫ π₂)
+          (sH'.i_f 0).symm
+    _ = H'.i.f 0 ≫ π₂ := by simp only [Category.assoc, Iso.hom_inv_id_assoc]
+    _ = π₁ ≫ S'.f := hi
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem horseshoeComparison_rightAugmentationSource_comp :
     horseshoeComparisonRightAugmentationSource (H := H) (sH := sH) ≫ S.g =
       (P₃.π.f 0 : P₃.complex.X 0 ⟶ S.X₃) := by
-  have hp := HomologicalComplex.congr_hom H.p_augmentation 0
-  simp only [HomologicalComplex.comp_f, ChainComplex.single₀_map_f_zero] at hp
-  change H.p.f 0 ≫ (P₃.π.f 0 : P₃.complex.X 0 ⟶ S.X₃) =
-    H.middle.π.f 0 ≫ S.g at hp
-  unfold horseshoeComparisonRightAugmentationSource
+  let π₂ : H.middle.complex.X 0 ⟶ S.X₂ := H.middle.π.f 0
+  let π₃ : P₃.complex.X 0 ⟶ S.X₃ := P₃.π.f 0
+  have hp : H.p.f 0 ≫ π₃ = π₂ ≫ S.g := by
+    have h := HomologicalComplex.congr_hom H.p_augmentation 0
+    change H.p.f 0 ≫ π₃ = π₂ ≫ ((ChainComplex.single₀ C).map S.g).f 0 at h
+    exact h.trans (congrArg (fun f : S.X₂ ⟶ S.X₃ => π₂ ≫ f)
+      (ChainComplex.single₀_map_f_zero S.g))
+  change (biprod.inr ≫ (sH.middleXIso 0).inv ≫ π₂) ≫ S.g = π₃
   calc
-    (biprod.inr ≫ (sH.middleXIso 0).inv ≫ H.middle.π.f 0) ≫ S.g =
-        biprod.inr ≫ (sH.middleXIso 0).inv ≫
-          (H.middle.π.f 0 ≫ S.g) := by simp only [Category.assoc]
-    _ = biprod.inr ≫ (sH.middleXIso 0).inv ≫
-          (H.p.f 0 ≫ P₃.π.f 0) := by rw [← hp]
-    _ = biprod.inr ≫ ((sH.middleXIso 0).inv ≫ H.p.f 0) ≫
-          P₃.π.f 0 := by simp only [Category.assoc]
-    _ = biprod.inr ≫ biprod.snd ≫ P₃.π.f 0 := by rw [sH.p_f]
-    _ = P₃.π.f 0 := by simp
+    _ = biprod.inr ≫ (sH.middleXIso 0).inv ≫ (π₂ ≫ S.g) := by
+      simp only [Category.assoc]
+    _ = biprod.inr ≫ (sH.middleXIso 0).inv ≫ (H.p.f 0 ≫ π₃) :=
+      congrArg (fun f : H.middle.complex.X 0 ⟶ S.X₃ =>
+        biprod.inr ≫ (sH.middleXIso 0).inv ≫ f) hp.symm
+    _ = biprod.inr ≫ ((sH.middleXIso 0).inv ≫ H.p.f 0) ≫ π₃ := by
+      simp only [Category.assoc]
+    _ = biprod.inr ≫ biprod.snd ≫ π₃ :=
+      congrArg (fun f => biprod.inr ≫ f ≫ π₃) (sH.p_f 0)
+    _ = π₃ := by simp only [biprod.inr_snd_assoc]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem horseshoeComparison_rightAugmentationTarget_comp :
     horseshoeComparisonRightAugmentationTarget (H' := H') (sH' := sH') ≫ S'.g =
       (P₃'.π.f 0 : P₃'.complex.X 0 ⟶ S'.X₃) := by
-  have hp := HomologicalComplex.congr_hom H'.p_augmentation 0
-  simp only [HomologicalComplex.comp_f, ChainComplex.single₀_map_f_zero] at hp
-  change H'.p.f 0 ≫ (P₃'.π.f 0 : P₃'.complex.X 0 ⟶ S'.X₃) =
-    H'.middle.π.f 0 ≫ S'.g at hp
-  unfold horseshoeComparisonRightAugmentationTarget
+  let π₂ : H'.middle.complex.X 0 ⟶ S'.X₂ := H'.middle.π.f 0
+  let π₃ : P₃'.complex.X 0 ⟶ S'.X₃ := P₃'.π.f 0
+  have hp : H'.p.f 0 ≫ π₃ = π₂ ≫ S'.g := by
+    have h := HomologicalComplex.congr_hom H'.p_augmentation 0
+    change H'.p.f 0 ≫ π₃ = π₂ ≫ ((ChainComplex.single₀ C).map S'.g).f 0 at h
+    exact h.trans (congrArg (fun f : S'.X₂ ⟶ S'.X₃ => π₂ ≫ f)
+      (ChainComplex.single₀_map_f_zero S'.g))
+  change (biprod.inr ≫ (sH'.middleXIso 0).inv ≫ π₂) ≫ S'.g = π₃
   calc
-    (biprod.inr ≫ (sH'.middleXIso 0).inv ≫ H'.middle.π.f 0) ≫ S'.g =
-        biprod.inr ≫ (sH'.middleXIso 0).inv ≫
-          (H'.middle.π.f 0 ≫ S'.g) := by simp only [Category.assoc]
-    _ = biprod.inr ≫ (sH'.middleXIso 0).inv ≫
-          (H'.p.f 0 ≫ P₃'.π.f 0) := by rw [← hp]
-    _ = biprod.inr ≫ ((sH'.middleXIso 0).inv ≫ H'.p.f 0) ≫
-          P₃'.π.f 0 := by simp only [Category.assoc]
-    _ = biprod.inr ≫ biprod.snd ≫ P₃'.π.f 0 := by rw [sH'.p_f]
-    _ = P₃'.π.f 0 := by simp
+    _ = biprod.inr ≫ (sH'.middleXIso 0).inv ≫ (π₂ ≫ S'.g) := by
+      simp only [Category.assoc]
+    _ = biprod.inr ≫ (sH'.middleXIso 0).inv ≫ (H'.p.f 0 ≫ π₃) :=
+      congrArg (fun f : H'.middle.complex.X 0 ⟶ S'.X₃ =>
+        biprod.inr ≫ (sH'.middleXIso 0).inv ≫ f) hp.symm
+    _ = biprod.inr ≫ ((sH'.middleXIso 0).inv ≫ H'.p.f 0) ≫ π₃ := by
+      simp only [Category.assoc]
+    _ = biprod.inr ≫ biprod.snd ≫ π₃ :=
+      congrArg (fun f => biprod.inr ≫ f ≫ π₃) (sH'.p_f 0)
+    _ = π₃ := by simp only [biprod.inr_snd_assoc]
 
 private noncomputable def horseshoeComparisonAugmentationDefectExplicit
     {S S' : ShortComplex C} (hS : S.ShortExact) (hS' : S'.ShortExact)
@@ -665,7 +695,6 @@ private noncomputable def horseshoeComparisonAugmentationDefectExplicit
     w.hom.f 0 ≫
       horseshoeComparisonRightAugmentationTarget (H' := H') (sH' := sH')
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem horseshoeComparisonAugmentationDefectExplicit_comp
     {S S' : ShortComplex C} (hS : S.ShortExact) (hS' : S'.ShortExact)
     (P₁ : ProjectiveResolution S.X₁) (P₃ : ProjectiveResolution S.X₃)
@@ -683,8 +712,12 @@ private theorem horseshoeComparisonAugmentationDefectExplicit_comp
     horseshoeComparison_rightAugmentationTarget_comp]
   have hw : w.hom.f 0 ≫ (P₃'.π.f 0 : P₃'.complex.X 0 ⟶ S'.X₃) =
       (P₃.π.f 0 : P₃.complex.X 0 ⟶ S.X₃) ≫ φ.τ₃ := by
-    simpa only [ChainComplex.single₀_map_f_zero] using
-      w.hom_f_zero_comp_π_f_zero
+    have h := w.hom_f_zero_comp_π_f_zero
+    change w.hom.f 0 ≫ (P₃'.π.f 0 : P₃'.complex.X 0 ⟶ S'.X₃) =
+      (P₃.π.f 0 : P₃.complex.X 0 ⟶ S.X₃) ≫ ((ChainComplex.single₀ C).map φ.τ₃).f 0 at h
+    exact h.trans (congrArg
+      (fun f : S.X₃ ⟶ S'.X₃ => (P₃.π.f 0 : P₃.complex.X 0 ⟶ S.X₃) ≫ f)
+      (ChainComplex.single₀_map_f_zero φ.τ₃))
   exact sub_eq_zero.mpr hw.symm
 
 private noncomputable def horseshoeComparisonAugmentationLiftExplicit
@@ -747,7 +780,6 @@ private theorem horseshoeComparisonCrossZeroExplicit_comp
         hS hS' P₁ P₃ P₁' P₃' H H' sH sH' φ w) e ≫ e = _
   exact Projective.factorThru_comp _ _
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem horseshoeComparisonCrossZeroExplicit_augmentation
     {S S' : ShortComplex C} (hS : S.ShortExact) (hS' : S'.ShortExact)
     (P₁ : ProjectiveResolution S.X₁) (P₃ : ProjectiveResolution S.X₃)
@@ -781,7 +813,10 @@ private theorem horseshoeComparisonCrossZeroExplicit_augmentation
           hS hS' P₁ P₃ P₁' P₃' H H' sH sH' φ w ≫ S'.f +
         w.hom.f 0 ≫
           horseshoeComparisonRightAugmentationTarget (H' := H') (sH' := sH') := by
-      rw [hCross]
+      exact congrArg
+        (fun k : P₃.complex.X 0 ⟶ S'.X₁ => k ≫ S'.f +
+          w.hom.f 0 ≫ horseshoeComparisonRightAugmentationTarget (H' := H') (sH' := sH'))
+        hCross
     _ = horseshoeComparisonAugmentationDefectExplicit
           hS hS' P₁ P₃ P₁' P₃' H H' sH sH' φ w +
         w.hom.f 0 ≫
@@ -791,7 +826,6 @@ private theorem horseshoeComparisonCrossZeroExplicit_augmentation
       unfold horseshoeComparisonAugmentationDefectExplicit
       abel
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem horseshoeComparisonCross_comp
     {S : ShortComplex C} (hS : S.ShortExact)
     (P₁ : ProjectiveResolution S.X₁) (P₃ : ProjectiveResolution S.X₃)
@@ -823,7 +857,6 @@ private theorem horseshoeComparisonCross_comp
   simpa [horseshoeComparisonCrossSource, Category.assoc,
     Preadditive.comp_add] using hcomponent
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem horseshoeComparisonCross_comp_leftAugmentation
     {S : ShortComplex C} (hS : S.ShortExact)
     (P₁ : ProjectiveResolution S.X₁) (P₃ : ProjectiveResolution S.X₃)
@@ -848,10 +881,22 @@ private theorem horseshoeComparisonCross_comp_leftAugmentation
   dsimp only [D] at hcomponent
   rw [sH.middle_d 0] at hcomponent
   rw [← Category.assoc, Biprod.inr_ofComponents] at hcomponent
-  simpa [horseshoeComparisonCrossSource,
-    horseshoeComparisonRightAugmentationSource,
-    horseshoeComparison_leftAugmentationSource,
+  have hb : horseshoeComparisonCrossSource
+        (hS := hS) (P₁ := P₁) (P₃ := P₃) (H := H) (sH := sH) 0 ≫
+          (biprod.inl ≫ (sH.middleXIso 0).inv ≫
+            (H.middle.π.f 0 : H.middle.complex.X 0 ⟶ S.X₂)) +
+      P₃.complex.d 1 0 ≫
+        horseshoeComparisonRightAugmentationSource (H := H) (sH := sH) = 0 := by
+    simpa only [horseshoeComparisonCrossSource, horseshoeComparisonRightAugmentationSource,
     Category.assoc, Preadditive.add_comp] using hcomponent
+  have he := congrArg
+    (fun k : P₁.complex.X 0 ⟶ S.X₂ =>
+      horseshoeComparisonCrossSource
+        (hS := hS) (P₁ := P₁) (P₃ := P₃) (H := H) (sH := sH) 0 ≫ k +
+          P₃.complex.d 1 0 ≫
+            horseshoeComparisonRightAugmentationSource (H := H) (sH := sH))
+    (horseshoeComparison_leftAugmentationSource hS P₁ P₃ H sH)
+  exact he.symm.trans hb
 
 private noncomputable def horseshoeComparisonCrossTargetTermExplicit
     {S S' : ShortComplex C} (hS : S.ShortExact) (hS' : S'.ShortExact)
@@ -872,7 +917,6 @@ private noncomputable def horseshoeComparisonCrossTargetTermExplicit
         (hS' := hS') (P₁' := P₁') (P₃' := P₃')
         (H' := H') (sH' := sH') n
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem horseshoeComparisonCrossTargetTermZero_cycle
     {S S' : ShortComplex C} (hS : S.ShortExact) (hS' : S'.ShortExact)
     (P₁ : ProjectiveResolution S.X₁) (P₃ : ProjectiveResolution S.X₃)
@@ -909,14 +953,14 @@ private theorem horseshoeComparisonCrossTargetTermZero_cycle
     hS hS' P₁ P₃ P₁' P₃' H H' sH sH' φ w
   have hμ' : μ₀ ≫ P₁'.π.f 0 ≫ S'.f =
       b ≫ φ.τ₂ - w.hom.f 0 ≫ b' := by
-    dsimp only [μ₀, b, b']
-    rw [← Category.assoc]
-    rw [← hμ]
-    abel
+    have hx := (eq_sub_iff_add_eq).2 hμ
+    exact (Category.assoc μ₀ (P₁'.π.f 0 : P₁'.complex.X 0 ⟶ S'.X₁) S'.f).symm.trans hx
   have hu := u.hom_f_zero_comp_π_f_zero
   have hu' : u.hom.f 0 ≫ (P₁'.π.f 0 : P₁'.complex.X 0 ⟶ S'.X₁) =
       (P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁) ≫ φ.τ₁ := by
-    simpa only [ChainComplex.single₀_map_f_zero] using hu
+    exact hu.trans (congrArg
+      (fun f : S.X₁ ⟶ S'.X₁ => (P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁) ≫ f)
+      (ChainComplex.single₀_map_f_zero φ.τ₁))
   have hw := w.hom.comm 1 0
   let _ : Mono S'.f := hS'.mono_f
   apply (cancel_mono S'.f).1
@@ -940,15 +984,39 @@ private theorem horseshoeComparisonCrossTargetTermZero_cycle
       _ = horseshoeComparisonCrossSource
             (hS := hS) (P₁ := P₁) (P₃ := P₃) (H := H) (sH := sH) 0 ≫
           ((u.hom.f 0 ≫ (P₁'.π.f 0 : P₁'.complex.X 0 ⟶ S'.X₁)) ≫ S'.f) := by
-            simp only [Category.assoc]
+            exact (congrArg
+              (fun k : P₃.complex.X 1 ⟶ S'.X₁ => k ≫ S'.f)
+              (Category.assoc
+                (horseshoeComparisonCrossSource
+                  (hS := hS) (P₁ := P₁) (P₃ := P₃) (H := H) (sH := sH) 0)
+                (u.hom.f 0) (P₁'.π.f 0 : P₁'.complex.X 0 ⟶ S'.X₁))).trans
+              (Category.assoc _ _ _)
       _ = horseshoeComparisonCrossSource
             (hS := hS) (P₁ := P₁) (P₃ := P₃) (H := H) (sH := sH) 0 ≫
           (((P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁) ≫ φ.τ₁) ≫ S'.f) := by
-            rw [hu']
+            exact congrArg
+              (fun k : P₁.complex.X 0 ⟶ S'.X₁ =>
+                horseshoeComparisonCrossSource
+                  (hS := hS) (P₁ := P₁) (P₃ := P₃) (H := H) (sH := sH) 0 ≫ k ≫ S'.f)
+              hu'
       _ = ((horseshoeComparisonCrossSource
               (hS := hS) (P₁ := P₁) (P₃ := P₃) (H := H) (sH := sH) 0 ≫
             (P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁)) ≫ S.f) ≫ φ.τ₂ := by
-            simp only [Category.assoc, φ.comm₁₂]
+            have hs := (Category.assoc
+              (P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁) φ.τ₁ S'.f).trans
+                (congrArg
+                  (fun k : S.X₁ ⟶ S'.X₂ =>
+                    (P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁) ≫ k) φ.comm₁₂)
+            have hc := congrArg
+              (fun k : P₁.complex.X 0 ⟶ S'.X₂ =>
+                horseshoeComparisonCrossSource
+                  (hS := hS) (P₁ := P₁) (P₃ := P₃) (H := H) (sH := sH) 0 ≫ k) hs
+            exact hc.trans
+              ((Category.assoc
+                  (horseshoeComparisonCrossSource
+                    (hS := hS) (P₁ := P₁) (P₃ := P₃) (H := H) (sH := sH) 0 ≫
+                      (P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁)) S.f φ.τ₂).trans
+                (Category.assoc _ _ _)).symm
   have hSourceFull :
       (horseshoeComparisonCrossSource
           (hS := hS) (P₁ := P₁) (P₃ := P₃) (H := H) (sH := sH) 0 ≫
@@ -960,8 +1028,23 @@ private theorem horseshoeComparisonCrossTargetTermZero_cycle
           (P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁) ≫ S.f :=
         Category.assoc _ _ _
       _ = _ := hSource'
-  rw [Preadditive.sub_comp, Preadditive.add_comp,
-    Preadditive.sub_comp, Preadditive.add_comp]
+  have hdist :
+      ((horseshoeComparisonCrossSource
+          (hS := hS) (P₁ := P₁) (P₃ := P₃) (H := H) (sH := sH) 0 ≫ u.hom.f 0 +
+        P₃.complex.d 1 0 ≫ μ₀ -
+          w.hom.f 1 ≫ horseshoeComparisonCrossTarget
+            (hS' := hS') (P₁' := P₁') (P₃' := P₃') (H' := H') (sH' := sH') 0) ≫
+        (P₁'.π.f 0 : P₁'.complex.X 0 ⟶ S'.X₁)) ≫ S'.f =
+      ((horseshoeComparisonCrossSource
+          (hS := hS) (P₁ := P₁) (P₃ := P₃) (H := H) (sH := sH) 0 ≫ u.hom.f 0) ≫
+          (P₁'.π.f 0 : P₁'.complex.X 0 ⟶ S'.X₁)) ≫ S'.f +
+        ((P₃.complex.d 1 0 ≫ μ₀) ≫
+          (P₁'.π.f 0 : P₁'.complex.X 0 ⟶ S'.X₁)) ≫ S'.f -
+          ((w.hom.f 1 ≫ horseshoeComparisonCrossTarget
+             (hS' := hS') (P₁' := P₁') (P₃' := P₃') (H' := H') (sH' := sH') 0) ≫
+            (P₁'.π.f 0 : P₁'.complex.X 0 ⟶ S'.X₁)) ≫ S'.f := by
+    exact horseshoePostcomposeDistribution _ _ _ _ _
+  refine hdist.trans ?_
   rw [hFirst, hSourceFull]
   simp only [Category.assoc]
   rw [hμ', hTarget']
@@ -1021,7 +1104,6 @@ private theorem horseshoeComparisonCrossOneExplicit_comp
         hS hS' P₁ P₃ P₁' P₃' H H' sH sH' φ w) :=
   P₁'.exact₀.liftFromProjective_comp _ _
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem horseshoeComparisonCrossTargetTermExplicit_cycle
     {S S' : ShortComplex C} (hS : S.ShortExact) (hS' : S'.ShortExact)
     (P₁ : ProjectiveResolution S.X₁) (P₃ : ProjectiveResolution S.X₃)
@@ -1188,7 +1270,6 @@ private noncomputable def horseshoeComparisonMiddleMatrix (n : ℕ) :
       hS hS' P₁ P₃ P₁' P₃' H H' sH sH' φ u w n)
     (w.hom.f n)
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem horseshoeComparisonMiddleMatrix_comm (n : ℕ) :
     horseshoeComparisonMiddleMatrix
         hS hS' P₁ P₃ P₁' P₃' H H' sH sH' φ u w (n + 1) ≫
@@ -1232,7 +1313,6 @@ private theorem horseshoeComparisonMiddleComponent_coordinate (n : ℕ) :
   simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id]
   exact Category.comp_id _
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem horseshoeComparisonMiddleComponent_comm (n : ℕ) :
     horseshoeComparisonMiddleComponent
         hS hS' P₁ P₃ P₁' P₃' H H' sH sH' φ u w (n + 1) ≫
@@ -1352,7 +1432,6 @@ private theorem horseshoeComparisonMiddleHom_comm_p :
   exact horseshoeComparisonMiddleComponent_comm_p
     hS hS' P₁ P₃ P₁' P₃' H H' sH sH' φ u w n
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem horseshoeComparisonMiddleComponent_zero_augmentation :
     horseshoeComparisonMiddleComponent
         hS hS' P₁ P₃ P₁' P₃' H H' sH sH' φ u w 0 ≫
@@ -1360,8 +1439,12 @@ private theorem horseshoeComparisonMiddleComponent_zero_augmentation :
       H.middle.π.f 0 ≫ φ.τ₂ := by
   have hu : u.hom.f 0 ≫ (P₁'.π.f 0 : P₁'.complex.X 0 ⟶ S'.X₁) =
       (P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁) ≫ φ.τ₁ := by
-    simpa only [ChainComplex.single₀_map_f_zero] using
-      u.hom_f_zero_comp_π_f_zero
+    have h := u.hom_f_zero_comp_π_f_zero
+    change u.hom.f 0 ≫ (P₁'.π.f 0 : P₁'.complex.X 0 ⟶ S'.X₁) =
+      (P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁) ≫ ((ChainComplex.single₀ C).map φ.τ₁).f 0 at h
+    exact h.trans (congrArg
+      (fun f : S.X₁ ⟶ S'.X₁ => (P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁) ≫ f)
+      (ChainComplex.single₀_map_f_zero φ.τ₁))
   have hLeft :
       u.hom.f 0 ≫ ((P₁'.π.f 0 : P₁'.complex.X 0 ⟶ S'.X₁) ≫ S'.f) =
         ((P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁) ≫ S.f) ≫ φ.τ₂ := by
@@ -1369,11 +1452,13 @@ private theorem horseshoeComparisonMiddleComponent_zero_augmentation :
       _ = (u.hom.f 0 ≫ (P₁'.π.f 0 : P₁'.complex.X 0 ⟶ S'.X₁)) ≫
           S'.f := (Category.assoc _ _ _).symm
       _ = ((P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁) ≫ φ.τ₁) ≫ S'.f := by
-        rw [hu]
+        exact congrArg (fun k : P₁.complex.X 0 ⟶ S'.X₁ => k ≫ S'.f) hu
       _ = (P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁) ≫
           (φ.τ₁ ≫ S'.f) := Category.assoc _ _ _
       _ = (P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁) ≫
-          (S.f ≫ φ.τ₂) := by rw [φ.comm₁₂]
+           (S.f ≫ φ.τ₂) :=
+         congrArg (fun k : S.X₁ ⟶ S'.X₂ =>
+           (P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁) ≫ k) φ.comm₁₂
       _ = _ := (Category.assoc _ _ _).symm
   have hLower :
       (horseshoeComparisonCrossExplicit
@@ -1400,18 +1485,18 @@ private theorem horseshoeComparisonMiddleComponent_zero_augmentation :
         ((P₁.π.f 0 : P₁.complex.X 0 ⟶ S.X₁) ≫ S.f) ≫ φ.τ₂ := by
     calc
       _ = (biprod.inl ≫ (sH.middleXIso 0).inv ≫ H.middle.π.f 0) ≫
-          φ.τ₂ := by simp only [Category.assoc]
+          φ.τ₂ := (horseshoeReassociateFour _ _ _ _).symm
       _ = _ := congrArg
         (fun k : P₁.complex.X 0 ⟶ S.X₂ => k ≫ φ.τ₂)
         (horseshoeComparison_leftAugmentationSource hS P₁ P₃ H sH)
   have hTargetRight :
       biprod.inr ≫ ((sH'.middleXIso 0).inv ≫ H'.middle.π.f 0) =
         horseshoeComparisonRightAugmentationTarget (H' := H') (sH' := sH') := by
-    simp only [horseshoeComparisonRightAugmentationTarget]
+    rfl
   have hSourceRight :
       biprod.inr ≫ ((sH.middleXIso 0).inv ≫ H.middle.π.f 0) =
         horseshoeComparisonRightAugmentationSource (H := H) (sH := sH) := by
-    simp only [horseshoeComparisonRightAugmentationSource]
+    rfl
   have hCrossTarget :
       horseshoeComparisonCrossExplicit
           hS hS' P₁ P₃ P₁' P₃' H H' sH sH' φ u w 0 ≫
@@ -1443,7 +1528,7 @@ private theorem horseshoeComparisonMiddleComponent_zero_augmentation :
         horseshoeComparisonRightAugmentationSource (H := H) (sH := sH) ≫ φ.τ₂ := by
     calc
       _ = (biprod.inr ≫ (sH.middleXIso 0).inv ≫ H.middle.π.f 0) ≫
-          φ.τ₂ := by simp only [Category.assoc]
+          φ.τ₂ := (horseshoeReassociateFour _ _ _ _).symm
       _ = _ := congrArg
         (fun k : P₃.complex.X 0 ⟶ S.X₂ => k ≫ φ.τ₂) hSourceRight
   apply (cancel_epi (sH.middleXIso 0).inv).1
