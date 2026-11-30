@@ -72,9 +72,10 @@ real random variables on an arbitrary probability space. The mean of an integrab
 transforms affinely, and the variance of a square-integrable variable scales by the square
 of the slope. Differences of means of integrable variables scale by the slope. For integrable
 variables, ratios of means are invariant under nonzero scaling when the denominator is
-nonzero. A ratio of one survives a common affine change when both the original and transformed
-denominators are nonzero. Ratios of differences of means are invariant under a common affine
-change with nonzero slope when the original denominator is nonzero.
+nonzero. For two integrable variables, a ratio of means equal to one survives a common affine
+change when both the original and transformed denominators are nonzero. For four integrable
+variables, ratios of differences of means are invariant under a common affine change with
+nonzero slope when the original denominator is nonzero.
 
 For individual laws use `MeasureTheory.integral_const_mul_add_const`,
 `ProbabilityTheory.variance_const_mul_add_const`, `sub_means_affine`, `div_means_const_mul`,
