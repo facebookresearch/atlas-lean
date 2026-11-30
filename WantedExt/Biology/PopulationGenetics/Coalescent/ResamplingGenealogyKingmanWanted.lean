@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.Coalescent.ResamplingGenealogy
+public import Mathlib.Basic.Real.ENatENNReal
 
 /-!
 # Kingman limit of genealogies of weighted resampling particle systems
@@ -36,19 +37,31 @@ counts `ν_t`, the parental index vector `a_t` is uniform over the vectors with 
 proof uses the assumption given the offspring counts of all the generations at once, with the
 parental index vectors of distinct generations independent: the first display of the proof writes
 the finite-dimensional distributions as expectations of products of the transition matrices given
-the offspring counts. `RandomAssignment` is that form. The per-generation form alone does not give
-the theorem: with independent Wright–Fisher offspring counts, which satisfy the four conditions,
-the parent map of every step after the first can be uniform given its own offspring counts and yet
-give distinct parents to the ancestral lineages of the sample whenever the counts allow it; with
-probability tending to `1` those lineages then never merge after the first step.
+the offspring counts. `RandomAssignment` is that form, which is strictly stronger. The statement
+for each generation alone does not give the theorem: with independent Wright–Fisher offspring
+counts, which satisfy the four conditions, a joint law of the parent maps can make the parent map
+of every step after the first uniform given its own offspring counts and yet give distinct parents
+to the ancestral lineages of the sample whenever the counts allow it; with probability tending to
+`1` those lineages then never merge after the first step. Rubenthaler (2023) gives a
+counterexample to the transition formula of the source's proof for sequential Monte Carlo, and the
+source's authors (Koskela, Jenkins, Johansen and Spanò 2024, Section 1) state that the formula is
+incorrect in general: it holds when fitness is not inherited, but not when it is.
 
-The source's Corollary 1, the same convergence for sequential Monte Carlo with multinomial
-resampling under bounded potentials and mixing kernels, is not stated here.
+`RandomAssignment` fails in general when fitness is inherited, as in sequential Monte Carlo. So the
+source's Corollary 1, the convergence for sequential Monte Carlo with multinomial resampling under
+bounded potentials and mixing kernels, does not follow from this theorem. Koskela, Jenkins,
+Johansen and Spanò (2024, Theorem 1 and Proposition 1) prove that the genealogies of sequential
+Monte Carlo with multinomial resampling converge to Kingman's coalescent under a strong mixing
+condition, with a time change built from merger probabilities given the particle locations.
 
 Source: J. Koskela, P. A. Jenkins, A. M. Johansen and D. Spanò, "Asymptotic genealogies of
 interacting particle systems with an application to sequential Monte Carlo", Ann. Statist. 48
 (2020), 560–583, Section 2 and Theorem 1; erratum, Ann. Statist. 50 (2022), 2467–2468. Numbering of
-the preprint arXiv:1804.01811v7, its latest version.
+the preprint arXiv:1804.01811v7, its latest version. On the transition formula of its proof:
+S. Rubenthaler, "Counterexample to a transition probability formula for the ancestral process",
+preprint arXiv:2305.03560 (2023); J. Koskela, P. A. Jenkins, A. M. Johansen and D. Spanò,
+"Genealogical processes of sequential Monte Carlo methods and other non-neutral population models
+under rapid mutation", preprint arXiv:2406.16465v3, Section 1.
 -/
 
 @[expose] public section
@@ -70,8 +83,14 @@ labelled backwards in time from the last one, `0`, and the system running for in
 generations. Assume that `A N` is measurable and satisfies the standing assumption
 `RandomAssignment μ (A N)`: given the offspring counts of all the generations, the parental index
 vectors of distinct generations are independent, each uniform over the vectors with its offspring
-counts. Write `c_N(r)` and `D_N(r)` for the source's pair-merger probability and multiple-merger
-bound of generation `r ≥ 1`, which are `pairMergerProb (A N ω (r - 1))` and
+counts. This is the form of the standing assumption that the source's proof uses. It is strictly
+stronger than the source's statement for each generation separately, which does not give the
+conclusion, and it fails in general when fitness is inherited, as in sequential Monte Carlo
+(Rubenthaler 2023; Koskela, Jenkins, Johansen and Spanò 2024, Section 1), so the theorem does not
+give the source's Corollary 1.
+
+Write `c_N(r)` and `D_N(r)` for the source's pair-merger probability and multiple-merger bound of
+generation `r ≥ 1`, which are `pairMergerProb (A N ω (r - 1))` and
 `multipleMergerBound (A N ω (r - 1))`, read from the parent map of the step from generation
 `r - 1` to generation `r`, and `τ_N` for the time change `timeChange (A N ω)`; the sums
 `∑_{r = τ_N(s) + 1}^{τ_N(t)}` are `windowSum` over the steps from generation `τ_N(s)` to
@@ -104,7 +123,8 @@ Source: J. Koskela, P. A. Jenkins, A. M. Johansen and D. Spanò, "Asymptotic gen
 interacting particle systems with an application to sequential Monte Carlo", Ann. Statist. 48
 (2020), 560–583, Theorem 1, with the standing assumption and the definitions of `c_N`, `D_N` and
 `τ_N` from Section 2; erratum, Ann. Statist. 50 (2022), 2467–2468. Numbering of the preprint
-arXiv:1804.01811v7. -/
+arXiv:1804.01811v7. On the standing assumption: S. Rubenthaler, preprint arXiv:2305.03560 (2023);
+J. Koskela, P. A. Jenkins, A. M. Johansen and D. Spanò, preprint arXiv:2406.16465v3, Section 1. -/
 theorem_wanted tendsto_fdd_genealogy_timeChange {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (A : (N : ℕ) → Ω → ℕ → Fin N → Fin N)
     (hA : ∀ N, Measurable (A N)) (hRA : ∀ N, RandomAssignment μ (A N))
