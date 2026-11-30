@@ -47,6 +47,7 @@ global `C^n` sections, so the locality and pointwise arguments are redone with b
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
   Springer, 2013, Lemma 10.29 (the construction of the fiberwise maps, not their smoothness).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
