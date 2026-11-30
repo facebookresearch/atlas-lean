@@ -1100,7 +1100,7 @@
   "MathlibExt/Analysis/Calculus/HomogeneousEulerOrthant": {"to": "Analysis/real-functions/multivariable-calculus", "title": "Euler's identity on the positive orthant"},
   "MathlibExt/Analysis/Calculus/LocalInverseBridge": {"to": "Analysis/real-functions/multivariable-calculus", "title": "Local injectivity from a nonsingular derivative"},
   "MathlibExt/Analysis/Calculus/SmoothEnvelope": {"to": "Analysis/real-functions/multivariable-calculus", "title": "The smooth envelope theorem"},
-  "MathlibExt/Analysis/Calculus/ZeroFourthDerivative": {"to": "Analysis/real-functions/multivariable-calculus", "title": "Functions with zero fourth derivative on an interval"},
+  "MathlibExt/Analysis/Calculus/ZeroFourthDerivative": {"to": "Analysis/real-functions/differential-calculus", "title": "Functions with zero fourth derivative on an interval"},
   "MathlibExt/Analysis/Complex/CauchyHomology": {"to": "Analysis/complex-analysis/cauchy-theory", "title": "The general Cauchy theorem and integral formula (homology form)"},
   "MathlibExt/Analysis/Complex/ClearedFunctionalEquationSum": {"to": "Analysis/complex-analysis", "title": "Spaces of analytic functions"},
   "MathlibExt/Analysis/Complex/DSlopeProd": {"to": "Analysis/complex-analysis/cauchy-theory", "title": "Divided differences"},
