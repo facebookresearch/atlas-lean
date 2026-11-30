@@ -21,6 +21,8 @@ Boundary tests:
 * call by value does not fire a β-redex whose argument is not a value;
 * call by value does not reduce an argument before the function is a value;
 * nothing reduces under an abstraction;
+* call by value does not reduce the function of an application whose argument is a dangling
+  bound index, even when the function can step;
 * the agreement theorem applies to a concrete closed typed term.
 -/
 
@@ -153,6 +155,13 @@ example {w : Term Var} (h : CBV (app (app idTm idTm) (app idTm idTm) : Term Var)
 /-- Nothing reduces under an abstraction. -/
 example {w : Term Var} (h : CBV (abs (app idTm idTm) : Term Var) w) : False := by
   cases h
+
+/-- Call by value does not reduce the function `(λz. z) (λz. z)` of an application whose argument
+is the dangling bound index `0`, though the function alone steps. -/
+example {w : Term Var} (h : CBV (app (app idTm idTm) (bvar 0) : Term Var) w) : False := by
+  cases h with
+  | appFun hN _ => cases hN
+  | appArg hV _ => cases hV
 
 /-- The agreement theorem on the closed typed term `(λx. x) (λx. x)`. -/
 example [HasFresh Var] (σ : Ty Base) :
