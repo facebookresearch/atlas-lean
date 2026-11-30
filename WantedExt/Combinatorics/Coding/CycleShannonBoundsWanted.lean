@@ -282,23 +282,6 @@ $p_0$ twelve times.
 Source: BPZ, arXiv:2607.29681, nineteen-cycle construction. -/
 def bpzC19Pi4096 : BPZProfile := bpzProfileSquareIter 12 bpzC19Pi1
 
-/-- **Buys–Polak–Zuiddam one-block profile for the 23-cycle.** This is the Buys–Polak–Zuiddam
-(BPZ) profile whose code, pairs, auxiliary and neutral coordinates are $16466$, $30$,
-$16466$ and $16323$.
-
-Only these four integers are recorded, not BPZ's four-dimensional construction behind them.
-
-Source: BPZ, arXiv:2607.29681, twenty-three-cycle construction. -/
-def bpzC23Pi1 : BPZProfile := ⟨16466, 30, 16466, 16323⟩
-/-- **Buys–Polak–Zuiddam 512-block profile for the 23-cycle.** Let $p_0$ be the one-block
-23-cycle profile, whose code, pairs, auxiliary and neutral coordinates are $16466$, $30$,
-$16466$ and $16323$, and let $p_{j+1} = p_j \star p_j$, where $\star$ is the
-Buys–Polak–Zuiddam (BPZ) profile product. This profile is $p_9$, the result of squaring
-$p_0$ nine times.
-
-Source: BPZ, arXiv:2607.29681, twenty-three-cycle construction. -/
-def bpzC23Pi512 : BPZProfile := bpzProfileSquareIter 9 bpzC23Pi1
-
 /-- **Buys–Polak–Zuiddam code for the 13-cycle in length 432.** Let $c$ be the code coordinate
 of BPZ's final seventy-two-block thirteen-cycle profile, and let $M = \max(c, 0)$. There is a
 finite set of words of length $432$ over $\mathbb{Z}/13\mathbb{Z}$ that is an independent code
@@ -325,15 +308,6 @@ code for the $19$-cycle and has exactly $\max(c, 0)$ elements.
 Source: BPZ, arXiv:2607.29681, nineteen-cycle construction in dimension 16384. -/
 theorem_wanted bpz2026CycleNineteenConstruction :
   ∃ A : Finset (Fin 16384 → ZMod 19), IsCycleCode 19 A ∧ A.card = bpzC19Pi4096.code.toNat
-
-/-- **Buys–Polak–Zuiddam code for the 23-cycle in length 2048.** Let $c$ be the code coordinate
-of BPZ's final twenty-three-cycle profile after nine squarings, and let $M = \max(c, 0)$. There
-is a finite set of words of length $2048$ over $\mathbb{Z}/23\mathbb{Z}$ that is an independent
-code for the $23$-cycle and has exactly $M$ elements.
-
-Source: BPZ, arXiv:2607.29681, twenty-three-cycle construction in dimension 2048. -/
-theorem_wanted bpz2026CycleTwentyThreeConstruction :
-  ∃ A : Finset (Fin 2048 → ZMod 23), IsCycleCode 23 A ∧ A.card = bpzC23Pi512.code.toNat
 
 /-- **Buys–Polak–Zuiddam lower bound for the capacity of the eleven-cycle.** Let $c$ be the code
 coordinate of the fifty-eight-block eleven-cycle profile $\pi_{58}$ of Buys–Polak–Zuiddam. Then
