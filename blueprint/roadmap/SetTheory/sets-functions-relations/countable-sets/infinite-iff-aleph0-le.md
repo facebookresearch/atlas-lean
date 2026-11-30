@@ -1,0 +1,9 @@
+# A set is infinite if and only if its cardinality is at least ℵ₀
+
+A set $A$ is infinite, that is, equinumerous with no set $\{0, 1, \dots, n - 1\}$ for a natural number $n$, if and only if $\aleph_0 \le |A|$: there is an injective function from the set $\mathbb{N}$ of natural numbers into $A$, so that $A$ has a countably infinite subset. The implication from right to left holds without the axiom of choice; the implication from left to right uses a weak form of it, countable choice, and is not a theorem of Zermelo–Fraenkel set theory without choice. Mathlib states it for a type $\alpha$: $\alpha$ is infinite, meaning not finite, if and only if $\aleph_0 \le \#\alpha$, where $\#\alpha$ is the cardinal of $\alpha$, $\aleph_0$ is the cardinal of $\mathbb{N}$, and $\#\beta \le \#\gamma$ holds when some function from $\beta$ to $\gamma$ is injective. Applied to the type of elements of a set $A$, this is the statement above.
+
+## Sources
+
+- Tim Button, *Set Theory: An Open Introduction*, Open Logic Project, Fall 2021 edition, §16.5, Theorem 16.9 (in Z⁻ with countable choice, every set either receives an injection from ω or is equinumerous with a natural number) and the remark after it (the result fails in ZF without any form of choice). <https://builds.openlogicproject.org/courses/set-theory/settheory-screen.pdf>
+- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for the equivalence between infinite types and cardinals at least ℵ₀: `Cardinal.infinite_iff`, https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Cardinal/Basic.lean#L511-L512.
+- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for the order on cardinals by injective functions: the `LE` instance on `Cardinal`, https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Cardinal/Order.lean#L78-L83.

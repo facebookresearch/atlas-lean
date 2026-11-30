@@ -1,0 +1,9 @@
+# Ordinal addition
+
+The sum $\alpha + \beta$ of two ordinals is the order type of a copy of $\alpha$ followed by a copy of $\beta$: of the disjoint union of well-ordered sets of order types $\alpha$ and $\beta$, ordered so that every element of the first precedes every element of the second and each keeps its own order. Mathlib defines it this way: if $o_1$ is the order type of a well-order $r$ on $\alpha$ and $o_2$ that of a well-order $s$ on $\beta$, then $o_1 + o_2$ is the order type of the lexicographic order on the disjoint union of $\alpha$ and $\beta$, in which every element of $\alpha$ precedes every element of $\beta$ and each summand keeps its order; the result does not depend on the chosen well-orders. Equivalently, ordinal addition is the function defined by transfinite recursion on its second argument by $\alpha + 0 = \alpha$, $\alpha + (\beta + 1) = (\alpha + \beta) + 1$ and $\alpha + \lambda = \sup_{\beta < \lambda} (\alpha + \beta)$ for limit ordinals $\lambda$.
+
+## Sources
+
+- Jonathan Pila, *B1.2 Set Theory*, lecture notes, Mathematical Institute, University of Oxford, Michaelmas Term 2022, §14, Definition 14.1 (ordinal addition by recursion) and Proposition 14.7 (the sum order has order type α + β). <https://courses.maths.ox.ac.uk/pluginfile.php/30839/mod_resource/content/1/SetTheoryMT22.pdf>
+- Tim Button, *Set Theory: An Open Introduction*, Open Logic Project, Fall 2021 edition, §13.2, Definitions 13.1 to 13.3 (the sum as the order type of the ordered disjoint sum). <https://builds.openlogicproject.org/courses/set-theory/settheory-screen.pdf>
+- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for ordinal addition as the order type of the ordered disjoint union: the `Add` instance `Ordinal.add`, https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Ordinal/Basic.lean#L791-L795.

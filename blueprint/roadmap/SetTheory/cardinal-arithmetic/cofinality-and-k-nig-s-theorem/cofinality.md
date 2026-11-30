@@ -1,0 +1,10 @@
+# Cofinality of an ordinal
+
+The cofinality $\operatorname{cf}(\lambda)$ of a limit ordinal $\lambda$ is the least order type of a cofinal subset of $\lambda$, a subset $X \subseteq \lambda$ such that every $\beta < \lambda$ lies below some element of $X$; it is also the least cardinality of such a subset, and it is a cardinal. Mathlib defines the cofinality of every ordinal $o$, as a cardinal: if $o$ is the order type of a well-ordered type $\alpha$, then $\operatorname{cof}(o)$ is the least cardinality of a cofinal subset of $\alpha$, a set $s$ such that every $x \in \alpha$ satisfies $x \le y$ for some $y \in s$. So $\operatorname{cof}(0) = 0$ and $\operatorname{cof}(o + 1) = 1$, and for a limit ordinal $o$ the value is the cofinality above, read as a cardinal.
+
+## Sources
+
+- Peter Koepke, *Set Theory*, lecture notes, University of Bonn, winter semester 2018/19, §14, Definition 114 (cofinal subsets and the cofinality of a limit ordinal) and Lemma 115 a) and d) (the cofinality is the least cardinality of a cofinal subset, and is a cardinal). <https://www.math.uni-bonn.de/ag/logik/teaching/2018WS/set_theory/current_scriptum.pdf>
+- Jonathan Pila, *B1.2 Set Theory*, lecture notes, Mathematical Institute, University of Oxford, Michaelmas Term 2022, §16, Definition 16.14 (cofinality as the least κ with an unbounded function from κ). <https://courses.maths.ox.ac.uk/pluginfile.php/30839/mod_resource/content/1/SetTheoryMT22.pdf>
+- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for the cofinality of an ordinal: `Ordinal.cof`, https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Cardinal/Cofinality/Ordinal.lean#L44-L50.
+- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for the cofinality of a preorder as the least cardinality of a cofinal subset: `Order.cof`, https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Cardinal/Cofinality/Basic.lean#L33-L36.
