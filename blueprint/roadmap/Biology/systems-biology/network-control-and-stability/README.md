@@ -7,3 +7,6 @@ Controllability, stability and feedback control of biological interaction networ
 - [Structural controllability with nodal dynamics](structural-controllability-with-nodal-dynamics/README.md)
 - [Passivity-based stability of gene regulatory networks](passivity-based-stability-of-gene-regulatory-networks/README.md)
 - [Intein-based integral feedback control](intein-based-integral-feedback-control/README.md)
+
+- [Describing function approximation of biomolecular systems](describing-function-approximation-of-biomolecular-systems/README.md)
+- [Two-species negative feedback control models](two-species-negative-feedback-control-models/README.md)
