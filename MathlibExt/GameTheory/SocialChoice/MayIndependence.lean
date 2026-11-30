@@ -12,14 +12,15 @@ public import MathlibExt.GameTheory.SocialChoice.VotingRules
 public import Mathlib.Algebra.Ring.Parity
 
 /-!
-# Independence of May's conditions, and May's theorem for strict profiles
+# Independence of May's conditions, and majority agreement on strict profiles
 
 `may_majority_iff` characterizes simple majority decision between two alternatives, for a
 finite electorate, by anonymity, neutrality and positive responsiveness, with positive
 responsiveness in a form that raises several votes at once. This file names the three
-conditions, with positive responsiveness in May's single-voter form (Condition IV), proves
-the two forms equivalent and
-restates May's theorem with the named conditions (`eq_majority_iff`).
+conditions, with positive responsiveness in May's single-voter form (Condition IV), and proves
+the two positive-responsiveness forms equivalent. It thereby restates nothing: it names the
+conditions, proves them independent, and connects rules satisfying them with pairwise
+majority on strict profiles.
 
 The conditions are independent when there are at least two voters. Following May, each of
 three rules satisfies two of them and
@@ -37,7 +38,6 @@ profiles correspond exactly to the vote profiles without `0`.
 
 * `isPositivelyResponsive_iff`: May's single-voter positive responsiveness is equivalent to the
   form used by `may_majority_iff`.
-* `eq_majority_iff`: May's theorem with the named conditions.
 * `not_isAnonymous_pluralVoting`, `not_isNeutral_twoThirds`,
   `not_isPositivelyResponsive_reversedMajority`, with the two conditions each rule satisfies:
   independence of the conditions.
@@ -100,20 +100,8 @@ private theorem coe_reverseVotes {Voter : Type*} (r : Voter → Vote) (i : Voter
 private theorem card_filter_comp_perm {Voter : Type*} [Fintype Voter] (f : Voter → ℤ)
     (σ : Equiv.Perm Voter) (v : ℤ) :
     (Finset.univ.filter fun i => f (σ i) = v).card =
-      (Finset.univ.filter fun i => f i = v).card := by
-  apply Finset.card_bij (fun a _ => σ a)
-  · intro a ha
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha ⊢
-    exact ha
-  · intro a₁ _ a₂ _ h
-    exact σ.injective h
-  · intro b hb
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hb
-    refine ⟨σ.symm b, ?_, σ.apply_symm_apply b⟩
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    show f (σ (σ.symm b)) = v
-    rw [σ.apply_symm_apply]
-    exact hb
+      (Finset.univ.filter fun i => f i = v).card :=
+  Finset.card_equiv (e := σ) fun i => by simp only [Finset.mem_filter, Finset.mem_univ, true_and]
 
 private theorem pr_key {Voter : Type*} [Fintype Voter] (D : (Voter → Vote) → Vote)
     (q : Voter → Vote) (hSingle : IsPositivelyResponsive D) (n : ℕ) :
@@ -210,24 +198,6 @@ theorem isPositivelyResponsive_iff [Finite Voter] (D : (Voter → Vote) → Vote
       exact le_of_lt hlt
     · have h := congrArg Subtype.val (heq i hi)
       omega
-
-/-- **May's theorem** (May 1952, Theorem). A group decision function on two alternatives,
-with finitely many voters, is the method of simple majority decision if and only if it is
-anonymous, neutral and positively responsive. May's Condition I, that the decision be defined
-and unique for every profile, is the requirement that `D` be a function on all profiles. -/
-theorem eq_majority_iff [Fintype Voter] (D : (Voter → Vote) → Vote) :
-    D = majority ↔ IsAnonymous D ∧ IsNeutral D ∧ IsPositivelyResponsive D := by
-  rw [isPositivelyResponsive_iff D]
-  have hMaj : ∀ p : Voter → Vote, (majority p : ℤ) = Int.sign (∑ i, (p i : ℤ)) :=
-    fun p => rfl
-  constructor
-  · intro h
-    subst h
-    exact (may_majority_iff majority).mpr hMaj
-  · intro h
-    have hsign := (may_majority_iff D).mp h
-    funext p
-    exact Subtype.ext ((hsign p).trans (hMaj p).symm)
 
 /-- **Plural voting** (May's example (II)). Voter `i₀` is counted twice: the decision is `-1`,
 `0` or `1` according as `D_{i₀} + N(1) - N(-1)` is negative, zero or positive. -/
@@ -708,13 +678,17 @@ theorem majority_pairVotes_ne_zero [Fintype Voter] {Alt : Type*}
   · rw [Int.sign_eq_one_of_pos hpos] at hcon
     omega
 
-/-- **May's theorem for strict profiles.** A rule satisfying May's three conditions decides for
-`a` on the votes of a strict profile exactly when a strict majority prefers `a` to `b`. -/
+/-- **Rules satisfying May's conditions agree with pairwise majority on strict profiles.** A rule
+satisfying May's three conditions decides for `a` on the votes of a strict profile exactly when
+a strict majority prefers `a` to `b`. -/
 theorem eq_one_iff_majorityPrefers [Fintype Voter] {D : (Voter → Vote) → Vote}
     (hA : IsAnonymous D) (hN : IsNeutral D) (hP : IsPositivelyResponsive D) {Alt : Type*}
     (P : ArrowWanted.Profile Alt Voter) (a b : Alt) :
     (D (pairVotes P a b) : ℤ) = 1 ↔ CondorcetCycle.MajorityPrefers P a b := by
-  have hD : D = majority := (eq_majority_iff D).mpr ⟨hA, hN, hP⟩
+  have hD : D = majority := by
+    have hsign := (may_majority_iff D).mp ⟨hA, hN, (isPositivelyResponsive_iff D).mp hP⟩
+    funext p
+    exact Subtype.ext ((hsign p).trans (coe_majority p).symm)
   rw [hD]
   exact majority_pairVotes_eq_one_iff P a b
 
@@ -724,7 +698,10 @@ theorem eq_neg_one_iff_majorityPrefers [Fintype Voter] {D : (Voter → Vote) →
     (hA : IsAnonymous D) (hN : IsNeutral D) (hP : IsPositivelyResponsive D) {Alt : Type*}
     {a b : Alt} (hab : a ≠ b) (P : ArrowWanted.Profile Alt Voter) :
     (D (pairVotes P a b) : ℤ) = -1 ↔ CondorcetCycle.MajorityPrefers P b a := by
-  have hD : D = majority := (eq_majority_iff D).mpr ⟨hA, hN, hP⟩
+  have hD : D = majority := by
+    have hsign := (may_majority_iff D).mp ⟨hA, hN, (isPositivelyResponsive_iff D).mp hP⟩
+    funext p
+    exact Subtype.ext ((hsign p).trans (coe_majority p).symm)
   rw [hD]
   exact majority_pairVotes_eq_neg_one_iff hab P
 
