@@ -29,7 +29,7 @@ with a positive growth factor `λ` satisfying the convergent Euler–Lotka serie
 
 public section
 
-namespace WantedExt.Biology.Ecology.ColeParadoxWanted
+namespace Domains.Biology.Ecology.ColeParadox
 
 /-- **Cole's paradox** (Cole 1954, pp. 117–118). Let the annual have growth factor `B > 0` and
 the immortal perennial with `b > 0` offspring per year have growth factor `λ > 0` solving
@@ -63,4 +63,4 @@ theorem log_annual_eq_log_perennial_iff {B b lam : ℝ} (hB : 0 < B) (hb : 0 < b
   rw [← hlam_eq]
   exact Real.log_injOn_pos.eq_iff hB hlam
 
-end WantedExt.Biology.Ecology.ColeParadoxWanted
+end Domains.Biology.Ecology.ColeParadox

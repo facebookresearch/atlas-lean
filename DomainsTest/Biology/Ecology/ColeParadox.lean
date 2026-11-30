@@ -22,7 +22,7 @@ whereas an annual with growth factor three has a strictly higher rate.
 
 namespace DomainsTest.Biology.Ecology.ColeParadox
 
-open WantedExt.Biology.Ecology.ColeParadoxWanted
+open Domains.Biology.Ecology.ColeParadox
 
 private theorem hasSum_perennial_one :
     HasSum (fun x : ℕ ↦ (1 : ℝ) * (2 : ℝ)⁻¹ ^ (x + 1)) 1 := by
