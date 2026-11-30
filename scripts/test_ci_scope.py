@@ -78,6 +78,8 @@ LEAN = [
     "MathlibExt/Algebra/Group.lean",
     "WantedExt/Foo.lean",
     "DomainsTest/Biology/X.lean",
+    "OpenConjectures/GraphTheory/X/Statement.lean",
+    "OpenConjecturesTest/Smoke.lean",
     "provenance/formal-math-sync.json",
     "provenance/formal-math-sync.d/MathlibExt/Algebra.json",
 ]

@@ -191,8 +191,9 @@ def main() -> None:
         "PhyslibExt",
         "Domains",
         "WantedExt",
+        "OpenConjectures",
     ]:
-        fail("root default targets must be MathlibExt, CSLibExt, PhyslibExt, Domains, and WantedExt")
+        fail("root default targets must be MathlibExt, CSLibExt, PhyslibExt, Domains, WantedExt, and OpenConjectures")
     if config.get("testDriver") != "MathlibExtTest":
         fail("root test driver must be MathlibExtTest")
 
@@ -226,6 +227,8 @@ def main() -> None:
         "Domains": ["Domains.+"],
         "DomainsTest": ["DomainsTest.+"],
         "WantedExt": ["WantedExt.+"],
+        "OpenConjectures": ["OpenConjectures.+"],
+        "OpenConjecturesTest": ["OpenConjecturesTest.+"],
     }
     libraries = config.get("lean_lib")
     if not isinstance(libraries, list) or not all(
@@ -239,7 +242,8 @@ def main() -> None:
     if len(names) != len(set(names)) or set(names) != set(expected_globs):
         fail(
             "root Lean libraries must be CSLibExt, CSLibExtTest, "
-            "MathlibExt, MathlibExtTest, PhyslibExt, PhyslibExtTest, Domains, DomainsTest, and WantedExt"
+            "MathlibExt, MathlibExtTest, PhyslibExt, PhyslibExtTest, Domains, DomainsTest, WantedExt, "
+            "OpenConjectures, and OpenConjecturesTest"
         )
 
     allowed_library_keys = {"name", "globs", "leanOptions"}

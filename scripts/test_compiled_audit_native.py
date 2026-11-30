@@ -162,6 +162,81 @@ class CompiledAuditTests(unittest.TestCase):
                     audit.AuditFailure, re.escape(f'{module} must not import {target}')):
                 audit.audit(self.fixture, [module], self.checker)
 
+    def test_open_conjectures_import_boundary(self):
+        # OpenConjectures may import the proved libraries and itself, and only its own test library
+        # may import it; no other library, WantedExt and the other test libraries included.
+        sources = {
+            f'{library}.AuditFixture.OpenBase': f'module\npublic def openBase{library} : Nat := 1\n'
+            for library in ('MathlibExt', 'CSLibExt', 'PhyslibExt', 'Domains')
+        }
+        sources |= {
+            'OpenConjectures.AuditFixture.Statement': (
+                'module\n'
+                + ''.join(f'public import {module}\n' for module in sorted(sources))
+                + '/-- An open statement, never assumed or proved. -/\n'
+                'public def openFixtureConjecture : Prop :=\n'
+                '  ∀ n : Nat, openBaseMathlibExt + openBaseCSLibExt + openBasePhyslibExt + openBaseDomains ≤ n\n'),
+            'OpenConjectures.AuditFixture.Sibling': (
+                'module\npublic import OpenConjectures.AuditFixture.Statement\n'
+                'public def openFixtureSibling : Prop := ¬ openFixtureConjecture\n'),
+            'OpenConjecturesTest.AuditFixture.Smoke': (
+                'module\npublic import OpenConjectures.AuditFixture.Sibling\n'
+                'public import Domains.AuditFixture.OpenBase\n'
+                'public theorem openFixtureSmoke : openFixtureSibling ↔ openFixtureSibling := Iff.rfl\n'),
+        }
+        allowed = list(sources)
+        wanted = 'WantedExt.AuditFixture.OpenPlain'
+        sources[wanted] = 'module\npublic def openWantedPlain : Nat := 0\n'
+        allowed.append(wanted)
+        statement = 'OpenConjectures.AuditFixture.Statement'
+        forbidden = {}
+        for library in audit.ROOTS:
+            if library not in ('OpenConjectures', 'OpenConjecturesTest'):
+                forbidden[f'{library}.AuditFixture.OpenImport'] = statement
+        for library in ('OpenConjectures', 'OpenConjecturesTest'):
+            forbidden[f'{library}.AuditFixture.OpenWantedImport'] = wanted
+            forbidden[f'{library}.AuditFixture.OpenForeignTestImport'] = PAIR[0]
+        forbidden['OpenConjectures.AuditFixture.OpenOwnTestImport'] = 'OpenConjecturesTest.AuditFixture.Smoke'
+        for module, target in forbidden.items():
+            sources[module] = f'module\npublic import {target}\n'
+        for module, source in sources.items():
+            path = self.fixture.joinpath(*module.split('.')).with_suffix('.lean')
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(source)
+        subprocess.run(['lake', 'build', *('+' + name for name in sources)], cwd=self.fixture, check=True)
+        self.assertEqual(audit.audit(self.fixture, allowed, self.checker)['checkedModules'], allowed)
+        self.assertEqual(len(forbidden), len(audit.ROOTS) - 2 + 5)
+        for module, target in forbidden.items():
+            with self.subTest(module=module), self.assertRaisesRegex(
+                    audit.AuditFailure, re.escape(f'{module} must not import {target}')):
+                audit.audit(self.fixture, [module], self.checker)
+
+    def test_open_conjecture_is_never_wanted_assumed_or_admitted(self):
+        modules = {
+            'OpenConjectures.AuditFixture.WantedDeclaration': (
+                'module\npublic import Batteries.Util.ProofWanted\n'
+                'public theorem_wanted openFixtureWanted : ∀ n : Nat, n ≤ n + 1\n',
+                'contains a wanted declaration outside WantedExt'),
+            'OpenConjectures.AuditFixture.Assumed': (
+                'module\npublic axiom openFixtureAxiom : ∀ n : Nat, n ≤ n + 1\n'
+                'public theorem openFixtureAssumed : ∀ n : Nat, n ≤ n + 1 := openFixtureAxiom\n',
+                'depends on forbidden axioms'),
+            'OpenConjectures.AuditFixture.Admitted': (
+                'module\npublic theorem openFixtureAdmitted : ∀ n : Nat, n ≤ n + 1 := sorry\n',
+                'depends on forbidden axioms'),
+            'OpenConjecturesTest.AuditFixture.Admitted': (
+                'module\npublic theorem openTestAdmitted : ∀ n : Nat, n ≤ n + 1 := sorry\n',
+                'depends on forbidden axioms'),
+        }
+        for module, (source, _) in modules.items():
+            path = self.fixture.joinpath(*module.split('.')).with_suffix('.lean')
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(source)
+        subprocess.run(['lake', 'build', *('+' + name for name in modules)], cwd=self.fixture, check=True)
+        for module, (_, message) in modules.items():
+            with self.subTest(module=module), self.assertRaisesRegex(audit.AuditFailure, re.escape(message)):
+                audit.audit(self.fixture, [module], self.checker)
+
     def test_domain_wanted_declaration_still_fails(self):
         module = 'Domains.AuditFixture.WantedDeclaration'
         path = self.fixture.joinpath(*module.split('.')).with_suffix('.lean')

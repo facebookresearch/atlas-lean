@@ -3,16 +3,17 @@
 Run `scripts/check.sh` from the repository root. With no argument it performs
 the deterministic preflight checks, enforces the library trust and dependency
 policies, and builds `MathlibExt`, `CSLibExt`, `PhyslibExt`, `Domains`, `WantedExt`,
-`MathlibExtTest`, `CSLibExtTest`, `PhyslibExtTest`, and `DomainsTest`.
+`OpenConjectures`, `MathlibExtTest`, `CSLibExtTest`, `PhyslibExtTest`, `DomainsTest`, and
+`OpenConjecturesTest`.
 
 Use `scripts/check.sh preflight` for the fast structure and shell checks, or
 `scripts/check.sh build` to build the libraries and inspect compiler diagnostics,
 axiom dependencies, unsafe declarations, direct imports, and library layering.
-The build checks also import every module of the nine libraries that the compiled audit
+The build checks also import every module of the eleven libraries that the compiled audit
 checks into one environment, running their initializers
 (`scripts/check_declaration_collisions.sh`); the blueprint's dependency dump imports
-every module of `MathlibExt`, `CSLibExt`, `PhyslibExt`, `Domains`, and `WantedExt`
-without running initializers. Both take their module list from
+every module of `MathlibExt`, `CSLibExt`, `PhyslibExt`, `Domains`, `WantedExt`, and
+`OpenConjectures` without running initializers. Both take their module list from
 `scripts/list_v2_modules.sh`. Two modules that never import each other each build on
 their own even when they declare the same name; when Lean refuses to load them
 together, this check fails and prints Lean's error. Keep one declaration and import its
@@ -27,7 +28,7 @@ longer than the collision check. Every check runs and every failure is reported,
 at the first failing check.
 With `ATLAS_TOOL_TESTS=skip`, `scripts/test_scripts.sh` leaves out the nine tool test suites at
 its end, whose tests read only scripts, workflows and the pins. CI sets it only on a pull request
-whose every changed path is graph data, documentation, a Lean file of the nine libraries or under
+whose every changed path is graph data, documentation, a Lean file of the eleven libraries or under
 `provenance/` (`scripts/ci_scope.py`); every other run, merge groups and pushes included, runs
 them.
 The compiled audit runs its batches in parallel, as many as the available memory

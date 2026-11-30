@@ -52,7 +52,7 @@ merged. Each removal restarts every build behind it. The checks, in order:
    blockers. The check fails for a left-out entry that no such queue keeps, and for more than 5
    left-out entries.
 6. Duplicate declarations: the public names that merging this pull request adds to, or moves
-   into, a file of MathlibExt, CSLibExt, PhyslibExt, Domains or WantedExt.
+   into, a file of MathlibExt, CSLibExt, PhyslibExt, Domains, WantedExt or OpenConjectures.
    - Such a name counts when the merged tree also declares it in a file that main changed since the
      CI run, or that a queued pull request changes, or twice in one file.
    - Names are qualified with their enclosing namespaces. In a `module` file only public
@@ -165,7 +165,7 @@ MAX_FILES_READ = 20000  # library files whose declarations one change set may ne
 MAX_BLOBS_BYTES = 512 << 20
 # The libraries that CI's declaration-collision check imports together (scripts/list_v2_modules.sh).
 # Test modules are built one by one, so two of them may declare the same name.
-LIBRARIES = ("MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt")
+LIBRARIES = ("MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt", "OpenConjectures")
 LEAN_PATHSPEC = tuple(f":(glob){library}/**/*.lean" for library in LIBRARIES)  # every module, however nested
 ZERO_OID = "0" * 40
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"

@@ -28,6 +28,8 @@ LIBRARIES = (
     "Domains",
     "DomainsTest",
     "WantedExt",
+    "OpenConjectures",
+    "OpenConjecturesTest",
 )
 SCANNERS = ("check_duplicate_defs.py", "check_hypothesis_debt.py")
 

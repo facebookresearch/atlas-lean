@@ -61,6 +61,14 @@ Graph:
 - [ ] This pull request does not change `WantedExt`, or the items above are
       complete.
 
+## OpenConjectures and OpenConjecturesTest
+
+- [ ] Open conjectures are stated as `def`s of type `Prop` in `OpenConjectures`,
+      never as `theorem_wanted`, `sorry` or an axiom, and their tests are in
+      `OpenConjecturesTest`. No other library imports `OpenConjectures`.
+- [ ] This pull request does not change `OpenConjectures`, or the item above is
+      complete.
+
 ## MathlibExtTest
 
 - [ ] Changed tests and diagnostics contain no proof holes or custom axioms.

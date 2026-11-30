@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Write the module name of every tracked source file of LIBRARY... to OUTPUT, one
 # per line, after checking that each has been compiled. The libraries default to
-# MathlibExt, CSLibExt, PhyslibExt, Domains and WantedExt. Run it from the
+# MathlibExt, CSLibExt, PhyslibExt, Domains, WantedExt and OpenConjectures. Run it from the
 # repository root.
 #
 #   scripts/list_v2_modules.sh OUTPUT [LIBRARY...]
@@ -21,7 +21,7 @@ shift
 rm -f "$output"
 libraries=("$@")
 if [[ ${#libraries[@]} -eq 0 ]]; then
-  libraries=(MathlibExt CSLibExt PhyslibExt Domains WantedExt)
+  libraries=(MathlibExt CSLibExt PhyslibExt Domains WantedExt OpenConjectures)
 else
   for library in "${libraries[@]}"; do
     # A library is one top-level directory, named like a Lean identifier. A missing

@@ -1,7 +1,7 @@
 # Building and maintaining the dependency explorer
 
 The explorer is a view of the maintained v2 libraries: `MathlibExt`,
-`CSLibExt`, `PhyslibExt`, `Domains`, and `WantedExt`. The archived `v1/` package and the
+`CSLibExt`, `PhyslibExt`, `Domains`, `WantedExt`, and `OpenConjectures`. The archived `v1/` package and the
 standalone `Atlas/` developments are outside its scope.
 
 What a PR may change in the graph, and how to expand a node, is in
@@ -378,7 +378,7 @@ set -euo pipefail
 lake exe cache get
 lake build MathlibExt.Combinatorics.Enumerative.Nontrivial1234_3412Classes
 lake build MathlibExt.Combinatorics.Words.TernaryAbelianCubeFreeLowerBound
-lake build MathlibExt CSLibExt PhyslibExt Domains WantedExt
+lake build MathlibExt CSLibExt PhyslibExt Domains WantedExt OpenConjectures
 
 scripts/list_v2_modules.sh v2-modules.txt
 python scripts/sync_wiki.py mathlib-names build/mathlib-names.txt
@@ -439,7 +439,7 @@ the v2 extraction above:
 ```sh
 python scripts/extract_mathlib_graph.py dump mathlib-graph/mathlib-dump.jsonl.gz
 python scripts/extract_mathlib_graph.py dump --modules v2-modules.txt \
-  --keep Mathlib,MathlibExt,CSLibExt,PhyslibExt,Domains,WantedExt \
+  --keep Mathlib,MathlibExt,CSLibExt,PhyslibExt,Domains,WantedExt,OpenConjectures \
   mathlib-graph/v2-mathlib-dump.jsonl.gz
 python scripts/extract_mathlib_graph.py graph \
   mathlib-graph/mathlib-dump.jsonl.gz mathlib-graph

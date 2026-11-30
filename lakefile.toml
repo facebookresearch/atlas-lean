@@ -1,7 +1,7 @@
 name = "atlas"
 version = "0.1.0"
 keywords = ["math", "formalization"]
-defaultTargets = ["MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt"]
+defaultTargets = ["MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt", "OpenConjectures"]
 testDriver = "MathlibExtTest"
 
 [leanOptions]
@@ -53,6 +53,11 @@ name = "WantedExt"
 globs = ["WantedExt.+"]
 leanOptions = { weak.linter.privateModule = false }
 
+# Open conjectures, each stated as a `def` of type `Prop`, never assumed or proved.
+[[lean_lib]]
+name = "OpenConjectures"
+globs = ["OpenConjectures.+"]
+
 # Tests and diagnostics for MathlibExt. `lake test` builds this library.
 [[lean_lib]]
 name = "MathlibExtTest"
@@ -75,4 +80,10 @@ leanOptions = { weak.linter.mathlibStandardSet = false, weak.linter.privateModul
 [[lean_lib]]
 name = "PhyslibExtTest"
 globs = ["PhyslibExtTest.+"]
+leanOptions = { weak.linter.mathlibStandardSet = false, weak.linter.privateModule = false, pp.mvars.anonymous = false }
+
+# Tests and diagnostics for OpenConjectures.
+[[lean_lib]]
+name = "OpenConjecturesTest"
+globs = ["OpenConjecturesTest.+"]
 leanOptions = { weak.linter.mathlibStandardSet = false, weak.linter.privateModule = false, pp.mvars.anonymous = false }

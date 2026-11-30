@@ -96,7 +96,7 @@ LABEL_MARKUP = re.compile(r"[*_`]+((?:Place|Graph):)[*_`]*")
 PLACE_VALUE = re.compile(r"(?P<module>\S+)[ \t]+->[ \t]+(?P<to>\S+)(?:[ \t]+\|[ \t]+(?P<title>\S.*))?")
 # The first line of a placement entry of scripts/taxonomy.json: two spaces, then the module as a JSON string.
 PLACEMENT_START = re.compile(r'  "(?:[^"\\]|\\.)*": ')
-# A module of the five libraries, as scripts/taxonomy.json keys it: a path of Lean identifiers, without `.lean`.
+# A module of the wiki's libraries (generate_wiki.LIBRARIES), as scripts/taxonomy.json keys it: a path of Lean identifiers, without `.lean`.
 MODULE = re.compile(r"[A-Za-z0-9_]+(?:/[A-Za-z0-9_]+)+")
 TITLE_LIMIT = 160
 # The most characters a batch's description holds, its longest lists given as counts beyond it (describe): GitHub
@@ -167,7 +167,7 @@ def batch_path(path: str) -> bool:
 
 
 def library_module(path: str) -> str | None:
-    """The module a Lean file of one of the five libraries is, as scripts/taxonomy.json keys it, or None."""
+    """The module a Lean file of one of the wiki's libraries is, as scripts/taxonomy.json keys it, or None."""
     if path.endswith(".lean") and path.split("/", 1)[0] in wiki.LIBRARIES and "/" in path:
         return path.removesuffix(".lean")
     return None
@@ -410,7 +410,7 @@ def parse_place(value: str) -> tuple[str, str, str | None]:
         raise ValueError("it is not `<module> -> <field>` or `<module> -> <field> | <topic>`")
     module, to, title = match.group("module", "to", "title")
     if not MODULE.fullmatch(module) or module.split("/", 1)[0] not in wiki.LIBRARIES:
-        raise ValueError("it names no module of the five libraries, as a path without `.lean`")
+        raise ValueError("it names no module of the wiki's libraries, as a path without `.lean`")
     if title is not None and (len(title) > TITLE_LIMIT or not title.isprintable() or UNSAFE & set(title)
                               or "://" in title):
         raise ValueError(f"its topic is not one line of at most {TITLE_LIMIT} printable characters free of "

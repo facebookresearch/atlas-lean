@@ -36,6 +36,9 @@ SOURCES = {
     'WantedExt.CollisionFixture.ZOption':
         'import Lean\ninitialize optionFixtureZ : Lean.Option Bool ←\n'
         '  Lean.Option.register `collisionFixture.option { defValue := true, descr := "Z" }\n',
+    # An open conjecture and a test module of its own library that never import each other.
+    'OpenConjectures.CollisionFixture.Statement': 'def openCollisionFixture : Prop := True\n',
+    'OpenConjecturesTest.CollisionFixture.Copy': 'def openCollisionFixture : Prop := False\n',
     # An initializer whose error reads like Lean's collision error, without being one.
     'DomainsTest.CollisionFixture.FailingInit':
         'import Lean\ninitialize do\n  throw <| IO.userError "schema import validation failed, '
@@ -133,6 +136,12 @@ class DeclarationCollisionTests(unittest.TestCase):
                             'Domains.CollisionFixture.Copy')
         self.assertCollision(result, 'collisionFixture', 'MathlibExt.CollisionFixture.Original',
                              'Domains.CollisionFixture.Copy')
+
+    def test_open_conjectures_collision_with_its_tests_is_found(self):
+        result = self.check('OpenConjectures.CollisionFixture.Statement',
+                            'OpenConjecturesTest.CollisionFixture.Copy')
+        self.assertCollision(result, 'openCollisionFixture', 'OpenConjectures.CollisionFixture.Statement',
+                             'OpenConjecturesTest.CollisionFixture.Copy')
 
     def test_distinct_and_private_names_pass(self):
         result = self.check('MathlibExt.CollisionFixture.Original',

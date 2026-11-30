@@ -140,6 +140,18 @@ class PlaceLines(unittest.TestCase):
         self.assertEqual(batch.parse_place("MathlibExt/Algebra/Rings -> Algebra/groups/finite | Rings: a, b (c) – d's"),
                          ("MathlibExt/Algebra/Rings", "Algebra/groups/finite", "Rings: a, b (c) – d's"))
 
+    def test_open_conjectures_modules_are_graph_modules_and_their_tests_are_not(self) -> None:
+        module = "OpenConjectures/GraphTheory/BookRamseyNumbers/Statement"
+        self.assertEqual(batch.parse_place(f"{module} -> GraphTheory/ramsey-theory"),
+                         (module, "GraphTheory/ramsey-theory", None))
+        self.assertEqual(batch.library_module(f"{module}.lean"), module)
+        self.assertEqual(batch.subject_of("OpenConjectures/ComputerScience/Helper/BinaryEncoding",
+                                          {"subjects": {"ComputerScience": {}}}), "ComputerScience")
+        with self.assertRaises(ValueError):
+            batch.parse_place("OpenConjecturesTest/Smoke/Statement -> GraphTheory/ramsey-theory")
+        self.assertIsNone(batch.library_module("OpenConjecturesTest/Smoke.lean"))
+        self.assertNotIn("OpenConjecturesTest", batch.wiki.LIBRARIES)
+
     def test_anything_else_is_refused_without_repeating_it(self) -> None:
         for value in ("MathlibExt/Algebra/Rings Algebra/groups",
                       "MathlibExt/Algebra/Rings ->",

@@ -14,7 +14,7 @@ trap 'rm -f "$modules" "${roots:-}"' EXIT
 roots="$(mktemp "${TMPDIR:-/tmp}/atlas-audited-libraries.XXXXXX")"
 
 # The libraries scripts/audit_compiled_modules.py audits, one per line. They include the
-# five that the "Dump declaration dependencies" step of .github/workflows/blueprint-pages.yml
+# six that the "Dump declaration dependencies" step of .github/workflows/blueprint-pages.yml
 # imports, which scripts/list_v2_modules.sh lists by default.
 python3 - "$roots" <<'PY' || {
 import re

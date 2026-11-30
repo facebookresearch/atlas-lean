@@ -17,7 +17,8 @@ import threading
 import time
 
 ROOTS = ('CSLibExt', 'CSLibExtTest', 'MathlibExt', 'MathlibExtTest',
-         'PhyslibExt', 'PhyslibExtTest', 'Domains', 'DomainsTest', 'WantedExt')
+         'PhyslibExt', 'PhyslibExtTest', 'Domains', 'DomainsTest', 'WantedExt',
+         'OpenConjectures', 'OpenConjecturesTest')
 BATCH_SIZE = 1024
 # Memory allowed per parallel batch. An initial group of 1,024 modules peaks at
 # 5-8 GB resident, nearly all of it mapped .olean pages that parallel batches

@@ -503,7 +503,7 @@ jobs:
           lake build MathlibExt.Combinatorics.Words.TernaryAbelianCubeFreeLowerBound
 
       - name: Build the current v2 libraries
-        run: lake build MathlibExt CSLibExt PhyslibExt Domains WantedExt
+        run: lake build MathlibExt CSLibExt PhyslibExt Domains WantedExt OpenConjectures
 
       # The pages that credit a Mathlib declaration name it in their annotation;
       # the dump below records their uses, so the build can add their edges.
@@ -881,7 +881,7 @@ jobs:
           lake build MathlibExt.Combinatorics.Words.TernaryAbelianCubeFreeLowerBound
 
       - name: Build the current v2 libraries
-        run: lake build MathlibExt CSLibExt PhyslibExt Domains WantedExt
+        run: lake build MathlibExt CSLibExt PhyslibExt Domains WantedExt OpenConjectures
 
       - name: List the Mathlib declarations the wiki credits
         run: >-
@@ -912,7 +912,7 @@ jobs:
         run: >-
           python scripts/extract_mathlib_graph.py dump --jobs 1 --shards 1
           --modules v2-modules.txt
-          --keep Mathlib,MathlibExt,CSLibExt,PhyslibExt,Domains,WantedExt
+          --keep Mathlib,MathlibExt,CSLibExt,PhyslibExt,Domains,WantedExt,OpenConjectures
           mathlib-graph/v2-mathlib-dump.jsonl.gz
 
       - name: Keep the v2 declarations with their Mathlib uses

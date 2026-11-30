@@ -1,0 +1,64 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+The Meta notice above covers ATLAS integration changes.
+Original upstream code retains its original license notices below.
+-/
+
+/-
+Adapted from google-deepmind/formal-conjectures.
+Immutable upstream URLs and hashes are recorded in provenance/open-conjectures.json.
+The formal-math port converts theorem targets to propositions and adapts APIs.
+ATLAS restores original notices and maps adapter imports; original licenses are in
+OpenConjectures/LICENSES/.
+-/
+
+/-
+Copyright 2026 The Formal Conjectures Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-/
+
+/-
+# Erdős Problem 1159
+-/
+module
+
+public import Mathlib.Combinatorics.Configuration
+public import Mathlib.Data.Set.Card
+
+@[expose] public section
+
+open Configuration
+
+namespace OpenConjectures.Geometry.ErdosProblem1159
+
+/-! Source record `FC-ErdosProblem1159`, ported from FormalConjectures
+`ErdosProblems/1159.lean` (`theorem erdos_1159`) and checked against
+erdosproblems.com/1159. `ProjectivePlane` is Mathlib's. The
+source answer wrapper is dropped. Status: listed as open at erdosproblems.com; the current status is unknown (not independently reverified; reviewed 2026-10-05). -/
+
+/-- Finite projective planes have uniformly bounded line transversals. -/
+def conjecture : Prop :=
+  ∃ C : ℕ, 1 < C ∧
+    ∀ (P L : Type) (_ : Membership P L) (_ : Fintype P) (_ : Fintype L),
+      ∀ _ : ProjectivePlane P L, ∃ S : Set P, ∀ l : L,
+        1 ≤ (S ∩ {p : P | p ∈ l}).ncard ∧ (S ∩ {p : P | p ∈ l}).ncard ≤ C
+
+end OpenConjectures.Geometry.ErdosProblem1159

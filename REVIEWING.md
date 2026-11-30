@@ -48,7 +48,7 @@ Review priorities, in order:
 Check that each added or changed module is in the top-level library whose role
 fits its public model or theorem, not the application that motivated a generic
 result. Production libraries never import a test library, and no other library
-imports `WantedExt`.
+imports `WantedExt`, or `OpenConjectures` except its own test library.
 
 | Library | Contains | May import (only these project libraries) |
 | --- | --- | --- |
@@ -57,12 +57,17 @@ imports `WantedExt`.
 | `PhyslibExt` | Reusable, completed physics developments that extend Physlib | `MathlibExt`, `CSLibExt` |
 | `Domains` | Proved models specific to an application domain | `MathlibExt`, `CSLibExt`, `PhyslibExt` |
 | `WantedExt` | Established results with deferred Lean work | `MathlibExt`, `CSLibExt`, `PhyslibExt`, `Domains` |
-| `MathlibExtTest`, `CSLibExtTest`, `PhyslibExtTest`, `DomainsTest` | Tests and diagnostics (and, in `MathlibExtTest`, benchmarks) for the public API of the library each one mirrors | That library and what it may import |
+| `OpenConjectures` | Open conjectures, stated but neither assumed nor proved | `MathlibExt`, `CSLibExt`, `PhyslibExt`, `Domains` |
+| `MathlibExtTest`, `CSLibExtTest`, `PhyslibExtTest`, `DomainsTest`, `OpenConjecturesTest` | Tests and diagnostics (and, in `MathlibExtTest`, benchmarks) for the public API of the library each one mirrors | That library and what it may import |
 
 `WantedExt` states its results as direct `theorem_wanted` or `def_wanted`
 declarations, and each module that uses them directly imports
 `Batteries.Util.ProofWanted`. Its deferred results reuse the proved models'
 definitions.
+
+`OpenConjectures` states each conjecture as a `def` of type `Prop`, never as a
+`theorem_wanted`, a `sorry` or an axiom, so importing it supplies no proof of the
+claim. Its helpers are fully implemented and its helper lemmas are proved.
 
 `PhyslibExt` follows Physlib's conventions: files are organized by physics,
 every definition has a docstring, module documentation uses Physlib's numbered
@@ -98,7 +103,8 @@ physics literature (`lemma` otherwise).
 ## Tests and repository integrity
 
 - Require focused coverage in the proved library's matching test library
-  (`MathlibExtTest`, `CSLibExtTest`, `PhyslibExtTest`, or `DomainsTest`) for
+  (`MathlibExtTest`, `CSLibExtTest`, `PhyslibExtTest`, `DomainsTest`, or
+  `OpenConjecturesTest`) for
   nontrivial reusable definitions, instances, notation, tactics, executable
   behavior, or meaningful edge cases.
 - Reject `sorry`, `sorryAx`, `admit`, project-declared axioms, `native_decide`,
