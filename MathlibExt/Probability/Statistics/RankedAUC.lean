@@ -67,8 +67,9 @@ private theorem auc_positions {n : ℕ} (t : Finset (Fin n)) (hm : 0 < t.card) (
   simp only [neg_lt_neg_iff, Nat.cast_lt, neg_inj, Nat.cast_inj, hv, ite_false]
   rfl
 
-/-- The ROC area counts exactly the correctly ordered positive-negative pairs. Here `t` is
-the set of positive positions. Bijection of ranks rules out ties between distinct vertices. -/
+/-- The ROC area is the fraction of all positive-negative pairs in which the positive vertex
+precedes the negative vertex. Here `t` is the set of positive positions. Bijection of ranks rules
+out ties between distinct vertices. -/
 theorem area_eq_pair_fraction {n : ℕ} (r : Equiv.Perm (Fin n)) (s : Sample n) :
     let t := s.val.map r.symm.toEmbedding
     area r s = (∑ i ∈ t, ∑ j ∈ tᶜ, if i < j then (1 : ℝ) else 0) /
