@@ -2,7 +2,7 @@
 
 Degree counts preimages with their orientations. It gives a lower bound on the size of each regular fibre, but it can vanish even for a surjection. Circle powers, the antipode and a branched sphere map illustrate three different ways the local signs enter the count.
 
-Take a smooth map $f:M\to N$ of closed oriented Hausdorff second-countable manifolds of the same positive real dimension, with $N$ nonempty and connected. At any regular value, let $p$ count the points where the differential preserves orientation and $q$ the points where it reverses orientation. Then
+Take a smooth map $f:M\to N$ of closed oriented Hausdorff second-countable manifolds of the same positive real dimension, with $N$ nonempty and connected. Write $\deg f=D(f)$ for the integral multiplier. At any regular value $y$, let $p$ count the points where the differential preserves orientation and $q$ the points where it reverses orientation. Then
 
 $$
 \deg f=p-q,\qquad \# f^{-1}(y)=p+q.
