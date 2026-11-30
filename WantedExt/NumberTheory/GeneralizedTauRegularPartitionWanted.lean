@@ -22,7 +22,7 @@ public import MathlibExt.NumberTheory.GeneralizedTau
 public import MathlibExt.NumberTheory.GeneralizedTauPartitionSum
 public import MathlibExt.NumberTheory.GeneralizedTauPentagonalVanishing
 public import MathlibExt.NumberTheory.GeneralizedTauPrimeSquare
-public import MathlibExt.NumberTheory.GeneralizedTauTwoMulPrimeAddOne
+public import MathlibExt.NumberTheory.GeneralizedTauTwoMulPrime
 public import MathlibExt.NumberTheory.NineRegularPartitionIteration
 public import MathlibExt.NumberTheory.PartitionConvolutionModThree
 public import MathlibExt.NumberTheory.RamanujanTauModNineteen
@@ -31,6 +31,7 @@ public import MathlibExt.NumberTheory.RamanujanTauModThree
 public import MathlibExt.NumberTheory.GeneralizedTauRegularPartitionCardPrimeRegularModEqGeneralizedTauPred
 public import MathlibExt.NumberTheory.GeneralizedTauCoprime
 public import MathlibExt.NumberTheory.GeneralizedTauPrimePower
+public import MathlibExt.NumberTheory.GeneralizedTauTwoMulPrimeAddOne
 
 /-!
 # Regular partition functions and a generalized tau function
@@ -212,27 +213,6 @@ public theorem_wanted ramanujanTau_succ_modEq_five_regular_sum_twentyfive (n : �
                 (¬ 5 ∣ ·)).card : ℤ)
         else 0 [ZMOD 25]
 
-/-- **Generalized tau function $\tau_{2p}$ modulo $p$.** Let $p$ be an odd prime, let $\tau_k$ be
-the generalized tau function, and for an integer $r$ let $P(r) = r(3r - 1)/2$ be the generalized
-pentagonal number. For every integer $n \ge 0$,
-$$\tau_{2p}(n + 1) \equiv \sum (-1)^{r + s} \pmod p,$$
-the sum running over the pairs of integers $r, s$ with $|r| \le n$, $|s| \le n$ and
-$n = p\,(P(r) + P(s))$.
-
-The paper prints the side condition as $n + 1 = p(P(r) + P(s))$, which is false: at $n = 0$ the
-left side is $\tau_{2p}(1) = 1$ while that sum is empty. The identity
-$\sum_{n \ge 0} \tau_{2p}(n + 1) q^n \equiv \prod_{m \ge 1} (1 - q^{pm})^2 \pmod p$ from the
-paper's proof gives $n = p(P(r) + P(s))$.
-
-Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
-Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Theorem 16 (`integers-2024-A39-thm-16`). -/
-public theorem_wanted generalizedTau_two_mul_prime_succ_modEq (p : ℕ) (hp : p.Prime) (hodd : Odd p)
-    (n : ℕ) :
-    generalizedTau (2 * p) (n + 1) ≡
-      ∑ r ∈ Finset.Icc (-(n : ℤ)) n, ∑ s ∈ Finset.Icc (-(n : ℤ)) n,
-        if n = p * (pentagonal r + pentagonal s) then ((r + s).negOnePow : ℤ) else 0
-      [ZMOD p]
 
 /-- **$\tau_{-k}$ and partition convolutions modulo a prime.** Let $l$ be an odd prime, let $k$ be a
 natural number with $2 \le k < l$, let $n$ be a natural number, and write $p(s)$ for the number of
