@@ -61,14 +61,15 @@ private abbrev QN := LieModule.Coinvariants ℤ ℤ N
 private abbrev cast2 := ZMod.castHom (by decide : 2 ∣ 6) (ZMod 2)
 
 private def reduce2 : M →ₗ⁅ℤ,ℤ⁆ V where
-  toLinearMap :=
-    (TrivialLieModule.equiv ℤ ℤ (ZMod 2)).symm.toLinearMap.comp
-      ({ toFun := fun m => cast2 m
+  toLinearMap := by
+    let reduction : M →ₗ[ℤ] ZMod 2 :=
+      { toFun := cast2
         map_add' := cast2.map_add
         map_smul' := by
           intro z m
           change cast2 (z • m) = z • cast2 m
-          exact map_zsmul cast2.toAddMonoidHom z m } : M →ₗ[ℤ] ZMod 2)
+          exact map_zsmul cast2.toAddMonoidHom z m }
+    exact (TrivialLieModule.equiv ℤ ℤ (ZMod 2)).symm.toLinearMap.comp reduction
   map_lie' := by
     intro x m
     apply (TrivialLieModule.equiv ℤ ℤ (ZMod 2)).injective
