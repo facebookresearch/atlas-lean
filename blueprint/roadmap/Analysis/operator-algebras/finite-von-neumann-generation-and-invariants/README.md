@@ -6,3 +6,4 @@
 - [Normal tracial isomorphisms of interpolated free group factors](isomorphism-of-interpolated-free-group-factors.md)
 - [Single generation of finite diffuse factors with separable predual](single-generation-of-finite-diffuse-factors.md)
 - [Rigidity of tracial group factors](tracial-group-factor-rigidity/README.md)
+- [Ultraproduct factor questions](ultraproduct-factor-questions/README.md)

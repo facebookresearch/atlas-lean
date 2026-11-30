@@ -14,3 +14,20 @@ Establish the standard trace and projection existence before interpreting the ch
 ## Sources
 
 - OpenAI, [comparator statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/InterpolatedFactors.lean#L216-L220) and [formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/287.md).
+
+## Related question and literature status
+
+Elayavalli’s [Problem 36, v3](https://arxiv.org/abs/2511.20377v3) asks:
+
+Are the factors $L(\mathbb{F}_n)$ elementarily equivalent for different values of $n$?
+
+Discovery cross-reference: `AMR-153-0036`. **Resolution claimed, unconfirmed; checked 2026-11-30.** The source does not specify the rank range. The nonabelian finite-rank reading has $n=2,3,\ldots$; the stronger target above also covers the infinite-rank factor. Including abelian ranks is not silently intended.
+
+OpenAI's preprint An isomorphism of the free group factors (2026-09-23), Theorem 1.2 and its stated consequences, claims normal trace-preserving isomorphisms between all interpolated free group factors, including infinite rank. Such isomorphisms would imply a positive answer for nonabelian free group factors. The abstract and theorem statements were read; no proof was checked.
+
+Normal trace-preserving isomorphisms would imply a positive answer to the elementary-equivalence question. The converse is not asserted, and failure of the isomorphism target would not settle this weaker question. Relating the claimed argument to the specific corner presentation above remains a separate obligation. The reduced $C^*$-algebra version is a different question.
+
+- OpenAI, [An isomorphism of the free group factors, September 23, 2026](https://raw.githubusercontent.com/openai/math/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/An-isomorphism-of-the-free-group-factors-September-23-2026/An-isomorphism-of-the-free-group-factors-September-23-2026.pdf), Theorem 1.2 and stated consequences.
+- Shlyakhtenko, [On the Isomorphism of Semicircular Algebras](https://arxiv.org/abs/2610.19590v1), cites and builds on that claim; citation uptake is not independent proof verification.
+
+The source question, rather than prose from the resolution paper, is imported under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
