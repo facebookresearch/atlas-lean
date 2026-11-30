@@ -22,7 +22,7 @@ H₁(G,k) is k-linearly isomorphic to k.
 
 A degree-one cycle supported at g with coefficient a maps to e(g).toAdd•a.
 For a finitely supported cycle f, the value is ∑_g e(g).toAdd•f(g).
-The chosen positive generator e⁻¹(1) therefore carries coefficient a
+The chosen positive generator e⁻¹(Multiplicative.ofAdd 1) carries coefficient a
 to a. No characteristic assumption on k is needed.
 -/
 
