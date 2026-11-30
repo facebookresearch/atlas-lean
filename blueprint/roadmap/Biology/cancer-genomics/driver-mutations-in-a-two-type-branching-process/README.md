@@ -6,4 +6,6 @@ Discrete-time branching models of a tumour that acquires one additional driver m
 
 ## Subtopics
 
+- [Neutral mutations in exponentially growing tumours](neutral-mutations-in-exponentially-growing-tumours/README.md)
+- [Quasispecies model of tumorigenesis](quasispecies-model-of-tumorigenesis/README.md)
 - [Stochastic models of tumour growth and mutation](stochastic-models-of-tumour-growth-and-mutation/README.md)

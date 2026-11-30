@@ -5,6 +5,7 @@
 - [Secant criterion](is-diagonally-stable-cyclic-matrix-iff.md)
 - [Wagner model of transcriptional network development](wagner-model-of-transcriptional-network-development/README.md)
 - [Exact thinning simulation of the bursty PDMP gene network model](exact-thinning-simulation-of-the-bursty-pdmp-gene-network-model.md)
+- [Stochastic reaction–diffusion epigenetic landscapes](stochastic-reaction-diffusion-epigenetic-landscapes/README.md)
 - [Backward sde models of gene expression](backward-sde-models-of-gene-expression/README.md)
 - [Canalizing boolean networks](canalizing-boolean-networks/README.md)
 - [Catastrophe manifolds of cell-fate landscapes](catastrophe-manifolds-of-cell-fate-landscapes/README.md)
