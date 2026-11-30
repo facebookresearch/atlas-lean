@@ -19,6 +19,7 @@ public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqProductModSixteen
 public import MathlibExt.LinearAlgebra.Matrix.CirculantDetFour
 public import MathlibExt.LinearAlgebra.Matrix.CirculantDetFourCongruences
 public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqC4SqDCrossTermsModFour
+public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqProductClasses
 
 /-!
 # Integer group determinants for `C₄ × C₄` (Yamaguchi–Yamaguchi)
@@ -184,33 +185,6 @@ public theorem_wanted odd_mem_integerGroupDeterminants_c4Sq {z : ℤ}
     (hz : z ∈ integerGroupDeterminants (Fin 4 × Fin 4)) (hodd : Odd z) :
     (∃ m : ℤ, z = 16 * m + 1) ∨ z ∈ c4SqExceptionalSet
 
-/-- **Factorization shapes of $D_4(b) D_4(c)$.** Let
-$a \colon \mathbb{Z}/4 \times \mathbb{Z}/4 \to \mathbb{Z}$ have sums $b_i$ and alternating sums
-$c_i$, let $D_4$ be the $4 \times 4$ circulant determinant, and suppose
-$b_0 + b_2 \not\equiv b_1 + b_3 \pmod 2$. Put $x = b_0 b_2 + b_1 b_3$, $y = c_0 c_2 + c_1 c_3$
-and $D = D_4(b) D_4(c)$. If $(x, y) \equiv (0, 0)$ or $(2, 2) \pmod 4$, then
-$D = (8k + 1)(8l + 1)$ for some integers $k \equiv l \pmod 2$. If
-$(x, y) \equiv (0, 2)$ or $(2, 0) \pmod 4$, then $D = (8k + 1)(8l + 1)$ for some integers
-$k \not\equiv l \pmod 2$. If $(x, y) \equiv (1, 1)$ or $(-1, -1) \pmod 4$, then
-$D = (8k - 3)(8l - 3)$ for some integers $k \equiv l \pmod 2$. If
-$(x, y) \equiv (1, -1)$ or $(-1, 1) \pmod 4$, then $D = (8k - 3)(8l - 3)$ for some integers
-$k \not\equiv l \pmod 2$.
-
-Source: Yuka Yamaguchi and Naoya Yamaguchi, *Integer Group Determinants for
-C_4^2*, INTEGERS 24 (2024), Article A30, Lemma 9 (`integers-2024-A30-lem-9`). -/
-public theorem_wanted c4Sq_circulantDetFour_product_classes (a : Fin 4 × Fin 4 → ℤ)
-    (h : ¬ c4SqB a 0 + c4SqB a 2 ≡ c4SqB a 1 + c4SqB a 3 [ZMOD 2]) :
-    let x := c4SqB a 0 * c4SqB a 2 + c4SqB a 1 * c4SqB a 3
-    let y := c4SqC a 0 * c4SqC a 2 + c4SqC a 1 * c4SqC a 3
-    let D := circulantDetFour (c4SqB a) * circulantDetFour (c4SqC a)
-    ((x ≡ 0 [ZMOD 4] ∧ y ≡ 0 [ZMOD 4]) ∨ (x ≡ 2 [ZMOD 4] ∧ y ≡ 2 [ZMOD 4]) →
-        ∃ k l : ℤ, k ≡ l [ZMOD 2] ∧ D = (8 * k + 1) * (8 * l + 1)) ∧
-      ((x ≡ 0 [ZMOD 4] ∧ y ≡ 2 [ZMOD 4]) ∨ (x ≡ 2 [ZMOD 4] ∧ y ≡ 0 [ZMOD 4]) →
-        ∃ k l : ℤ, ¬ k ≡ l [ZMOD 2] ∧ D = (8 * k + 1) * (8 * l + 1)) ∧
-      ((x ≡ 1 [ZMOD 4] ∧ y ≡ 1 [ZMOD 4]) ∨ (x ≡ -1 [ZMOD 4] ∧ y ≡ -1 [ZMOD 4]) →
-        ∃ k l : ℤ, k ≡ l [ZMOD 2] ∧ D = (8 * k - 3) * (8 * l - 3)) ∧
-      ((x ≡ 1 [ZMOD 4] ∧ y ≡ -1 [ZMOD 4]) ∨ (x ≡ -1 [ZMOD 4] ∧ y ≡ 1 [ZMOD 4]) →
-        ∃ k l : ℤ, ¬ k ≡ l [ZMOD 2] ∧ D = (8 * k - 3) * (8 * l - 3))
 
 /-- **A prime factor $8l - 3$ of $D_4(b) D_4(c)$.** Let
 $a \colon \mathbb{Z}/4 \times \mathbb{Z}/4 \to \mathbb{Z}$ have sums $b_i$, alternating sums
