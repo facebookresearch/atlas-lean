@@ -1929,4 +1929,188 @@ theorem exists_mem_wallSet_carrier_of_below {W : Workspace} {p v : plane}
   · change p 1 < v 1
     exact hlt
 
+/-- Slab between consecutive critical abscissas: both endpoints are
+critical, ordered, with no critical abscissa strictly between them. -/
+def IsSlab (W : Workspace) (a b : ℝ) : Prop :=
+  a ∈ critX W ∧ b ∈ critX W ∧ a < b ∧
+    ∀ c ∈ critX W, ¬ (a < c ∧ c < b)
+
+/-- Two edges are consecutive and free at `x`: both cross at `x`, they
+differ, the first lies strictly below the second, no crossing edge lies
+strictly between them, and some free height lies strictly between. -/
+def ConsecFreeAt (W : Workspace) (e₁ e₂ : plane × plane) (x : ℝ) : Prop :=
+  e₁ ∈ crossingEdges W x ∧ e₂ ∈ crossingEdges W x ∧
+    e₁ ≠ e₂ ∧ edgeY e₁ x < edgeY e₂ x ∧
+    (∀ e ∈ crossingEdges W x,
+      ¬ (edgeY e₁ x < edgeY e x ∧ edgeY e x < edgeY e₂ x)) ∧
+    ∃ y ∈ slice W x, edgeY e₁ x < y ∧ y < edgeY e₂ x
+
+/-- Strip condition over `[a, b]`: the endpoints are critical and ordered,
+the edges are consecutive and free at every non-critical interior point,
+and every vertex on an interior critical line lies weakly outside. -/
+def StripCond (W : Workspace) (e₁ e₂ : plane × plane) (a b : ℝ) : Prop :=
+  a ∈ critX W ∧ b ∈ critX W ∧ a < b ∧
+    (∀ x : ℝ, a < x → x < b → x ∉ critX W → ConsecFreeAt W e₁ e₂ x) ∧
+    ∀ c ∈ critX W, a < c → c < b → ∀ v ∈ W.allVertices,
+      v 0 = c → v 1 ≤ edgeY e₁ c ∨ edgeY e₂ c ≤ v 1
+
+/-- A slab has no vertex abscissa strictly inside it. -/
+theorem hslab_of_isSlab {W : Workspace} {a b : ℝ} (h : IsSlab W a b) :
+    ∀ v ∈ W.allVertices, v 0 ≤ a ∨ b ≤ v 0 := by
+  obtain ⟨-, -, -, hnone⟩ := h
+  intro v hv
+  by_cases hle : v 0 ≤ a
+  · exact Or.inl hle
+  · by_cases hle' : b ≤ v 0
+    · exact Or.inr hle'
+    · have hlt1 : a < v 0 := lt_of_not_ge hle
+      have hlt2 : v 0 < b := lt_of_not_ge hle'
+      have hmem : v 0 ∈ critX W := mem_critX.mpr ⟨v, hv, rfl⟩
+      exact (hnone _ hmem ⟨hlt1, hlt2⟩).elim
+
+/-- Consecutiveness and freeness propagate across a slab: a witness at one
+interior point gives the same at every interior point. -/
+theorem consecFreeAt_of_isSlab {W : Workspace} {a b : ℝ}
+    (hslab : IsSlab W a b) {e₁ e₂ : plane × plane} {x₀ : ℝ}
+    (ha₀ : a < x₀) (hx₀b : x₀ < b) (h : ConsecFreeAt W e₁ e₂ x₀)
+    {x : ℝ} (hax : a < x) (hxb : x < b) :
+    ConsecFreeAt W e₁ e₂ x := by
+  obtain ⟨h₁₀, h₂₀, h₁₂, hlt₀, hconsec₀, y₀, hy₀mem, hy₀lo, hy₀hi⟩ := h
+  have hslab' : ∀ v ∈ W.allVertices, v 0 ≤ a ∨ b ≤ v 0 :=
+    hslab_of_isSlab hslab
+  have heq : crossingEdges W x₀ = crossingEdges W x :=
+    crossingEdges_eq_of_slab ha₀ hx₀b hax hxb hslab'
+  have h₁ : e₁ ∈ crossingEdges W x := by
+    rw [← heq]
+    exact h₁₀
+  have h₂ : e₂ ∈ crossingEdges W x := by
+    rw [← heq]
+    exact h₂₀
+  have hlt : edgeY e₁ x < edgeY e₂ x :=
+    edgeY_lt_of_slab ha₀ hx₀b hax hxb hslab' h₁₀ h₂₀ h₁₂ hlt₀
+  have hconsec : ∀ e ∈ crossingEdges W x,
+      ¬ (edgeY e₁ x < edgeY e x ∧ edgeY e x < edgeY e₂ x) := by
+    intro e he hbet
+    obtain ⟨hlow, hup⟩ := hbet
+    have he₀ : e ∈ crossingEdges W x₀ := by
+      rw [heq]
+      exact he
+    have hv : ∀ v ∈ W.allVertices, v 0 ≠ x₀ :=
+      fun v hvmem => vertex_x_ne_of_slab ha₀ hx₀b hslab' hvmem
+    have hne1 : e ≠ e₁ := fun hcon =>
+      ne_of_lt hlow (congrArg (fun e' => edgeY e' x) hcon).symm
+    have hne2 : e ≠ e₂ := fun hcon =>
+      ne_of_lt hup (congrArg (fun e' => edgeY e' x) hcon)
+    rcases lt_trichotomy (edgeY e x₀) (edgeY e₁ x₀) with hcmp | hcmp | hcmp
+    · have hmove : edgeY e x < edgeY e₁ x :=
+        edgeY_lt_of_slab ha₀ hx₀b hax hxb hslab' he₀ h₁₀ hne1 hcmp
+      exact (not_lt_of_ge (le_of_lt hlow) hmove).elim
+    · exact (edgeY_ne_of_mem_crossingEdges hv he₀ h₁₀ hne1 hcmp).elim
+    · rcases lt_trichotomy (edgeY e x₀) (edgeY e₂ x₀) with
+        hcmp2 | hcmp2 | hcmp2
+      · exact hconsec₀ e he₀ ⟨hcmp, hcmp2⟩
+      · exact (edgeY_ne_of_mem_crossingEdges hv he₀ h₂₀ hne2 hcmp2).elim
+      · have hmove : edgeY e₂ x < edgeY e x :=
+          edgeY_lt_of_slab ha₀ hx₀b hax hxb hslab' h₂₀ he₀ hne2.symm hcmp2
+        exact (not_lt_of_ge (le_of_lt hup) hmove).elim
+  obtain ⟨-, -, hab, -⟩ := hslab
+  have h1 : edgeY e₁ a ≤ edgeY e₂ a :=
+    edgeY_le_edgeY_left_of_slab ha₀ hx₀b hslab' h₁₀ h₂₀ h₁₂ hlt₀
+  have h2 : edgeY e₁ b ≤ edgeY e₂ b :=
+    edgeY_le_edgeY_right_of_slab ha₀ hx₀b hslab' h₁₀ h₂₀ h₁₂ hlt₀
+  have hnd : edgeY e₁ a < edgeY e₂ a ∨ edgeY e₁ b < edgeY e₂ b :=
+    edgeY_nondegenerate_of_slab ha₀ hx₀b hslab' h₁₀ h₂₀ h₁₂ hlt₀
+  have hcar0 : (!₂[x₀, y₀] : plane) ∈
+      (slabTrap a b e₁ e₂ hab h1 h2 hnd).carrier := by
+    rw [mem_slabTrap_carrier]
+    have hp0 : ((!₂[x₀, y₀] : plane)) 0 = x₀ := rfl
+    have hp1 : ((!₂[x₀, y₀] : plane)) 1 = y₀ := rfl
+    rw [hp0, hp1]
+    exact ⟨ha₀, hx₀b, hy₀lo, hy₀hi⟩
+  have hfree0 : (!₂[x₀, y₀] : plane) ∈ W.freeSpace := mem_slice.mp hy₀mem
+  have hsub : (slabTrap a b e₁ e₂ hab h1 h2 hnd).carrier ⊆ W.freeSpace :=
+    slabTrap_carrier_subset_of_slab hab hslab' ha₀ hx₀b h₁₀ h₂₀ hconsec₀
+      ⟨_, hcar0, hfree0⟩
+  have hfree : ∃ y ∈ slice W x, edgeY e₁ x < y ∧ y < edgeY e₂ x := by
+    have hmid1 : edgeY e₁ x < (edgeY e₁ x + edgeY e₂ x) / 2 := by linarith
+    have hmid2 : (edgeY e₁ x + edgeY e₂ x) / 2 < edgeY e₂ x := by linarith
+    have hcar : ((!₂[x, (edgeY e₁ x + edgeY e₂ x) / 2] : plane)) ∈
+        (slabTrap a b e₁ e₂ hab h1 h2 hnd).carrier := by
+      rw [mem_slabTrap_carrier]
+      have hp0 : ((!₂[x, (edgeY e₁ x + edgeY e₂ x) / 2] : plane)) 0 = x := rfl
+      have hp1 : ((!₂[x, (edgeY e₁ x + edgeY e₂ x) / 2] : plane)) 1 =
+          (edgeY e₁ x + edgeY e₂ x) / 2 := rfl
+      rw [hp0, hp1]
+      exact ⟨hax, hxb, hmid1, hmid2⟩
+    have hmemx : (edgeY e₁ x + edgeY e₂ x) / 2 ∈ slice W x :=
+      mem_slice.mpr (hsub hcar)
+    exact ⟨_, hmemx, hmid1, hmid2⟩
+  exact ⟨h₁, h₂, h₁₂, hlt, hconsec, hfree⟩
+
+/-- A slab with a consecutive-free witness at one interior point satisfies
+the strip condition over the whole slab. -/
+theorem stripCond_of_isSlab {W : Workspace} {a b : ℝ}
+    (hslab : IsSlab W a b) {e₁ e₂ : plane × plane} {x₀ : ℝ}
+    (ha₀ : a < x₀) (hx₀b : x₀ < b) (h : ConsecFreeAt W e₁ e₂ x₀) :
+    StripCond W e₁ e₂ a b := by
+  have hinter : ∀ x : ℝ, a < x → x < b → x ∉ critX W →
+      ConsecFreeAt W e₁ e₂ x :=
+    fun x hax hxb _ => consecFreeAt_of_isSlab hslab ha₀ hx₀b h hax hxb
+  obtain ⟨ha, hb, hab, hnone⟩ := hslab
+  refine ⟨ha, hb, hab, hinter, ?_⟩
+  intro c hc hac hcb _ _ _
+  exact (hnone c hc ⟨hac, hcb⟩).elim
+
+/-- The strip condition extends right across a neighboring slab, given a
+consecutive-free witness there and the vertex condition at `b`. -/
+theorem stripCond_extend_right {W : Workspace} {e₁ e₂ : plane × plane}
+    {a b b' : ℝ} (h : StripCond W e₁ e₂ a b) (hslab : IsSlab W b b')
+    {x₁ : ℝ} (hb₁ : b < x₁) (hx₁b : x₁ < b')
+    (hc : ConsecFreeAt W e₁ e₂ x₁)
+    (hcrit : ∀ v ∈ W.allVertices,
+      v 0 = b → v 1 ≤ edgeY e₁ b ∨ edgeY e₂ b ≤ v 1) :
+    StripCond W e₁ e₂ a b' := by
+  obtain ⟨ha, hb, hab, hinter, hbound⟩ := h
+  obtain ⟨hb_mem, hb'_mem, hbb', hnone⟩ := hslab
+  refine ⟨ha, hb'_mem, lt_trans hab hbb', ?_, ?_⟩
+  · intro x hax hxb' hxnc
+    rcases lt_trichotomy x b with hlt | heq | hgt
+    · exact hinter x hax hlt hxnc
+    · subst heq
+      exact absurd hb hxnc
+    · exact consecFreeAt_of_isSlab ⟨hb_mem, hb'_mem, hbb', hnone⟩ hb₁ hx₁b
+        hc hgt hxb'
+  · intro c hc hac hcb' v hvmem hvc
+    rcases lt_trichotomy c b with hlt | heq | hgt
+    · exact hbound c hc hac hlt v hvmem hvc
+    · subst heq
+      exact hcrit v hvmem hvc
+    · exact (hnone c hc ⟨hgt, hcb'⟩).elim
+
+/-- The strip condition extends left across a neighboring slab, given a
+consecutive-free witness there and the vertex condition at `a`. -/
+theorem stripCond_extend_left {W : Workspace} {e₁ e₂ : plane × plane}
+    {a' a b : ℝ} (h : StripCond W e₁ e₂ a b) (hslab : IsSlab W a' a)
+    {x₀ : ℝ} (ha₀ : a' < x₀) (hx₀a : x₀ < a)
+    (hc : ConsecFreeAt W e₁ e₂ x₀)
+    (hcrit : ∀ v ∈ W.allVertices,
+      v 0 = a → v 1 ≤ edgeY e₁ a ∨ edgeY e₂ a ≤ v 1) :
+    StripCond W e₁ e₂ a' b := by
+  obtain ⟨ha, hb, hab, hinter, hbound⟩ := h
+  obtain ⟨ha'_mem, ha_mem, haa', hnone⟩ := hslab
+  refine ⟨ha'_mem, hb, lt_trans haa' hab, ?_, ?_⟩
+  · intro x hax' hxb hxnc
+    rcases lt_trichotomy x a with hlt | heq | hgt
+    · exact consecFreeAt_of_isSlab ⟨ha'_mem, ha_mem, haa', hnone⟩ ha₀ hx₀a
+        hc hax' hlt
+    · subst heq
+      exact absurd ha hxnc
+    · exact hinter x hgt hxb hxnc
+  · intro c hc hac' hcb v hvmem hvc
+    rcases lt_trichotomy c a with hlt | heq | hgt
+    · exact (hnone c hc ⟨hac', hlt⟩).elim
+    · subst heq
+      exact hcrit v hvmem hvc
+    · exact hbound c hc hgt hcb v hvmem hvc
+
 end Cslib.Planning.MotionPlanning.VerticalDecomposition
