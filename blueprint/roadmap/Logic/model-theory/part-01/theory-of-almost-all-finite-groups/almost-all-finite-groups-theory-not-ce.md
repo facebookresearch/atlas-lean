@@ -1,6 +1,6 @@
 # Kourovka 18.18: the theory of almost all finite groups
 
-Question (O. V. Belegradek, Kourovka Notebook 18.18). Let $T_{\mathrm{cof}}$ be the set of first-order sentences of the language of groups, coded in prenex conjunctive normal form, that hold in every finite group of sufficiently large order (equivalently, in all but finitely many finite groups up to isomorphism).
+Question (O. V. Belegradek, Kourovka Notebook 18.18). Let $T_{\mathrm{cof}}$ be the set of first-order sentences of the language of groups, coded in prenex conjunctive normal form, that hold in every finite group of sufficiently large order.
 
 Statement: neither $T_{\mathrm{cof}}$ nor its complement in the set of all coded sentences is computably enumerable.
 
