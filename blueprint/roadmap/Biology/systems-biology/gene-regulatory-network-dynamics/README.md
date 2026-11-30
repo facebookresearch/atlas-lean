@@ -5,6 +5,7 @@
 - [Secant criterion](is-diagonally-stable-cyclic-matrix-iff.md)
 - [Wagner model of transcriptional network development](wagner-model-of-transcriptional-network-development/README.md)
 - [Exact thinning simulation of the bursty PDMP gene network model](exact-thinning-simulation-of-the-bursty-pdmp-gene-network-model.md)
+- [Stochastic reaction–diffusion epigenetic landscapes](stochastic-reaction-diffusion-epigenetic-landscapes/README.md)
 - [Delay-induced Hopf bifurcation in a two-gene activation–inhibition network](delay-induced-hopf-bifurcation-in-a-two-gene-activation-inhibition-network.md)
 - [Asynchronous boolean network dynamics](asynchronous-boolean-network-dynamics/README.md)
 - [Attractors of Boolean state transition graphs](attractors-of-boolean-state-transition-graphs/README.md)
