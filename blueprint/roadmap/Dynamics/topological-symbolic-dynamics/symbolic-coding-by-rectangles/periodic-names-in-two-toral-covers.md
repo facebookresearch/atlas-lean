@@ -37,7 +37,7 @@ $$
 \frac{(1-z)^2}{1-3z+z^2},\quad \frac{1}{1-3z+z^2}.
 $$
 
-For another way to see the two different zeta denominators, let $T$ and $E$ be the zero-one adjacency matrices of the three- and five-label lists. Marking the starting letter identifies the words fixed at time $n$ with the closed walks counted by the trace. The characteristic polynomial of $T$ is $(t+1)(t^2-t-1)$. Hence its trace at time $n$ is $\gamma^n+(-r)^n+(-1)^n$. For $E$, regard the five labels as arrows between the two original boxes: in lower, upper order, the multiplicities are the rows $(2,1)$ and $(1,1)$. Two arrows concatenate precisely when the end of the first is the start of the second. If $P$ records arrow ends (arrows by boxes) and $Q$ arrow starts (boxes by arrows), then $E=PQ$ and $QP=M$. Cyclicity of trace gives $\operatorname{tr}(E^n)=\operatorname{tr}(M^n)=\gamma^{2n}+r^{2n}$ for $n\ge1$, not for $n=0$.
+For another way to see the two different zeta denominators, let $T$ and $E$ be the zero-one adjacency matrices of the three- and five-label lists. Marking the starting letter identifies the words fixed at time $n$ with the closed walks counted by the trace. One can do the counts without diagonalising a transition matrix. Direct multiplication gives $T^3=2T+I$. Thus the traces of successive powers satisfy the same third-order recurrence as $\gamma^n+(-r)^n+(-1)^n$: the three bases are roots of $t^3-2t-1$. Both sequences begin with $3,0,4$ at $n=0,1,2$, so they agree throughout. For $E$, regard the five labels as arrows between the two original boxes: in lower, upper order, the multiplicities are the rows $(2,1)$ and $(1,1)$. Two arrows concatenate precisely when the end of the first is the start of the second. If $P$ records arrow ends (arrows by boxes) and $Q$ arrow starts (boxes by arrows), then $E=PQ$ and $QP=M$. For $n\ge1$, moving the first factor of $P(QP)^{n-1}Q$ around the trace gives $\operatorname{tr}(E^n)=\operatorname{tr}(M^n)$; at $n=0$ the matrix sizes differ. Directly, $M^2=3M-I$, so the latter traces start at $2,3$ and obey the recurrence with characteristic polynomial $t^2-3t+1$. They equal $\gamma^{2n}+r^{2n}$.
 
 On the torus the fixed classes are the kernel modulo the lattice of $I-h^n$. Multiplication by this nonsingular matrix identifies that kernel with the lattice quotient by its image on integer vectors. In Smith normal form the index is the product of the absolute diagonal entries, hence the count is $|\det(I-h^n)|$. For $F$ this gives $(\gamma^n-1)(1-(-r)^n)$; for $M$ it gives $\gamma^{2n}+r^{2n}-2$. Substitution in the formal logarithm gives the functions above. A signed Lefschetz count would retain the determinant's negative sign and would not give this unsigned zeta.
 
@@ -60,7 +60,6 @@ As a contrast, the two closed outer-third strips in the TD horseshoe are separat
 ## Proof depends on
 
 - [Baire's theorem](../../../Topology/general-topology/baire-category-theorem.md)
-- [Traces of powers from the roots of the characteristic polynomial](../../../LinearAlgebra/eigenvalues-and-canonical-forms/sum-roots-charpoly-map-pow-eq-trace-pow.md)
 - [Smith normal form for a sublattice](../../../LinearAlgebra/eigenvalues-and-canonical-forms/smith-normal-form/exists-smith-normal-form-dvd-chain.md)
 
 ## Sources
