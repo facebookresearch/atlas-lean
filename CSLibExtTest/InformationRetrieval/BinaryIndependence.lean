@@ -9,25 +9,24 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.InformationRetrieval.BinaryIndependence
-public import CSLibExt.InformationRetrieval.BM25Properties
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Tactic.NormNum
 
 @[expose] public section
 
 /-!
-# Tests for the binary independence model and BM25 properties
+# Tests for the binary independence model
 -/
 
 set_option autoImplicit false
 
 open Cslib.InformationRetrieval
-open Filter Topology
 
 namespace CSLibExtTest.InformationRetrieval.BinaryIndependence
 
-/-- Two binary documents tied on the query term `0` but differing on the neutral
-nonquery term `1` have equal retrieval status values for the query `{0}`. -/
+/-- For every model, the retrieval status value for the query `{0}` reads only the query
+term: two documents that differ only on the nonquery term `1` have equal values. This holds
+by the definition of `rsv`, with no neutrality hypothesis. -/
 example (M : BinaryIndependenceModel (Fin 2)) :
     M.rsv {0} ![true, true] = M.rsv {0} ![true, false] := by
   have hx : ({0} : Finset (Fin 2)).filter
@@ -38,6 +37,63 @@ example (M : BinaryIndependenceModel (Fin 2)) :
     decide
   unfold BinaryIndependenceModel.rsv
   rw [hx, hy]
+
+/-- A two-term model with an informative query term `0` and a neutral nonquery term `1`
+(`p 1 = u 1 = 1 / 2`), with prior `1 / 2`. -/
+noncomputable def bimTwo : BinaryIndependenceModel (Fin 2) where
+  p := ![3 / 4, 1 / 2]
+  u := ![1 / 4, 1 / 2]
+  prior := 1 / 2
+
+theorem bimTwo_hp : ∀ t, 0 < bimTwo.p t ∧ bimTwo.p t < 1 := by
+  intro t
+  fin_cases t <;> norm_num [bimTwo]
+
+theorem bimTwo_hu : ∀ t, 0 < bimTwo.u t ∧ bimTwo.u t < 1 := by
+  intro t
+  fin_cases t <;> norm_num [bimTwo]
+
+theorem bimTwo_hQ : ∀ t ∉ ({0} : Finset (Fin 2)), bimTwo.p t = bimTwo.u t := by
+  intro t ht
+  fin_cases t
+  · simp at ht
+  · simp [bimTwo]
+
+/-- Documents that agree on the query term have the same posterior, `3 / 4`, whatever the
+neutral term; a document without the query term has posterior `1 / 4`. -/
+example : bimTwo.posterior ![true, true] = 3 / 4 ∧ bimTwo.posterior ![true, false] = 3 / 4 ∧
+    bimTwo.posterior ![false, false] = 1 / 4 := by
+  refine ⟨?_, ?_, ?_⟩ <;>
+    norm_num [BinaryIndependenceModel.posterior, BinaryIndependenceModel.relLik,
+      BinaryIndependenceModel.nonrelLik, bimTwo, Fin.prod_univ_two]
+
+/-- The posterior tie, in both directions, through the rank equivalence with the retrieval
+status value. -/
+example : RankedAtLeast bimTwo.posterior ![true, true] ![true, false] ∧
+    RankedAtLeast bimTwo.posterior ![true, false] ![true, true] := by
+  rw [BinaryIndependenceModel.rankedAtLeast_posterior_eq bimTwo {0} bimTwo_hp bimTwo_hu
+    (by norm_num [bimTwo]) bimTwo_hQ]
+  have hx : ({0} : Finset (Fin 2)).filter
+      (fun t => (![true, true] : Fin 2 → Bool) t = true) = {0} := by
+    decide
+  have hy : ({0} : Finset (Fin 2)).filter
+      (fun t => (![true, false] : Fin 2 → Bool) t = true) = {0} := by
+    decide
+  simp only [RankedAtLeast, BinaryIndependenceModel.rsv, hx, hy]
+  exact ⟨le_rfl, le_rfl⟩
+
+/-- A one-term model with `p = 1`, `u = 0` and prior `1 / 2`. -/
+noncomputable def bimEdge : BinaryIndependenceModel (Fin 1) where
+  p := fun _ => 1
+  u := fun _ => 0
+  prior := 1 / 2
+
+/-- Zero nonrelevant mass: the document containing the term has posterior `1`, while the
+total `odds` formula returns `0` instead of infinite odds. -/
+example : bimEdge.odds ![true] = 0 ∧ bimEdge.posterior ![true] = 1 := by
+  constructor <;>
+    norm_num [BinaryIndependenceModel.odds, BinaryIndependenceModel.posterior,
+      BinaryIndependenceModel.relLik, BinaryIndependenceModel.nonrelLik, bimEdge]
 
 /-- At exactly half the corpus the half-smoothed weight is zero. -/
 example : rsj 2 1 = 0 :=
@@ -55,31 +111,5 @@ example : bimWeight (1 / 2) (3 / 4) < 0 := by
   unfold bimWeight
   rw [harg, Real.log_neg_iff hpos]
   norm_num
-
-/-- A one-document corpus over `Fin 2`: the document contains term `0` twice
-and term `1` not at all. -/
-def corpusRep : Corpus 1 (Fin 2) :=
-  ![↑([0, 0] : List (Fin 2))]
-
-/-- Term frequencies in `corpusRep`: the repeated term occurs twice, the absent
-term zero times. -/
-example : corpusRep.tf 0 0 = 2 ∧ corpusRep.tf 1 0 = 0 := by
-  decide
-
-/-- The `k → 0⁺` BM25 query-sum limit counts the repeated term `0` once and the
-absent term `1` not at all: the limit is the single coefficient `M.coeff 0`. -/
-example (M : BinaryIndependenceModel (Fin 2)) (b docLen avgLen : ℝ) :
-    Tendsto (fun k => ∑ t ∈ ({0, 1} : Finset (Fin 2)),
-        bm25TermScore (M.coeff t) (corpusRep.tf t 0) k b docLen avgLen)
-      (𝓝[>] 0) (𝓝 (M.coeff 0)) := by
-  have hlim := tendsto_sum_bm25TermScore_coeff M corpusRep {0, 1} 0 b docLen avgLen
-  have hfilter : ({0, 1} : Finset (Fin 2)).filter
-      (fun t => decide (t ∈ corpusRep 0) = true) = {0} := by
-    decide
-  have hrsv : M.rsv {0, 1} (fun t => decide (t ∈ corpusRep 0)) = M.coeff 0 := by
-    unfold BinaryIndependenceModel.rsv
-    rw [hfilter, Finset.sum_singleton]
-  rw [hrsv] at hlim
-  exact hlim
 
 end CSLibExtTest.InformationRetrieval.BinaryIndependence

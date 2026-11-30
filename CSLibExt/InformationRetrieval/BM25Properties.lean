@@ -51,6 +51,14 @@ model's posterior under the hypotheses of
 retrieval status value come from the companion file with its fixed
 half-smoothed RSJ convention and natural-logarithm base.
 
+The limit theorems apply the total formula `bm25TermScore` to real
+coefficients of any sign, outside the nonnegative-IDF convention of
+`Scoring`. The half-smoothed RSJ weight is such a coefficient
+(`rsj_eq_bimWeight`): it is negative for terms in more than half of the
+documents (`rsj_neg_iff`), as the book notes for Eq. (11.31) in §11.4.3. The
+concavity and document-length theorems keep their stated sign hypotheses on
+the coefficient.
+
 ## Main declarations
 
 * `bm25TermScore_concaveOn`: concavity in term frequency.
@@ -217,7 +225,8 @@ theorem bm25TermScore_sub_eq {w tf k b docLen avgLen : ℝ}
 
 /-- **Binary limit of one term, signed coefficient.** For every real coefficient `w`, every
 fixed term frequency `0 < tf`, and all fixed real `b`, `docLen` and `avgLen`, the BM25 term
-score tends to `w` as the saturation parameter `k` tends to `0` from above. -/
+score tends to `w` as the saturation parameter `k` tends to `0` from above. A negative `w`
+lies outside the nonnegative-IDF convention of `Scoring`; the total formula still applies. -/
 theorem tendsto_bm25TermScore_nhdsGT_zero (w : ℝ) {tf : ℝ} (htf : 0 < tf) (b docLen avgLen : ℝ) :
     Tendsto (fun k => bm25TermScore w tf k b docLen avgLen) (𝓝[>] 0) (𝓝 w) := by
   apply tendsto_nhdsWithin_of_tendsto_nhds
@@ -239,7 +248,8 @@ theorem tendsto_bm25TermScore_nhdsGT_zero (w : ℝ) {tf : ℝ} (htf : 0 < tf) (b
 terms, `[DecidableEq α]`), a finite query `Q`, real coefficients `w t` of any sign, a document
 `d` and fixed real `b`, `docLen` and `avgLen`, the summed BM25 score of `d` over `Q` with term
 frequencies `corpus.tf t d` tends, as `k` tends to `0` from above, to the sum of `w t` over the
-query terms with positive frequency in `d`. -/
+query terms with positive frequency in `d`. Negative `w t` lie outside the nonnegative-IDF
+convention of `Scoring`; the total formula still applies. -/
 theorem tendsto_sum_bm25TermScore_nhdsGT_zero {N : ℕ} {α : Type*} [DecidableEq α]
     (corpus : Corpus N α) (Q : Finset α) (w : α → ℝ) (d : Fin N) (b docLen avgLen : ℝ) :
     Tendsto (fun k => ∑ t ∈ Q, bm25TermScore (w t) (corpus.tf t d) k b docLen avgLen)
@@ -265,7 +275,8 @@ theorem tendsto_sum_bm25TermScore_nhdsGT_zero {N : ℕ} {α : Type*} [DecidableE
 `corpus` of `N` documents (`[DecidableEq α]`), a finite query `Q`, one document `d` and fixed
 real `b`, `docLen` and `avgLen`, the summed BM25 score of `d` over `Q` with the model's
 coefficients `M.coeff t` (of any sign) tends, as `k` tends to `0` from above, to the retrieval
-status value `M.rsv Q` of the incidence vector of `d`. No hypothesis on `M` is needed here.
+status value `M.rsv Q` of the incidence vector of `d`. No hypothesis on `M` is needed here;
+a negative `M.coeff t` lies outside the nonnegative-IDF convention of `Scoring`.
 This is convergence for one document, not a ranking result: ranking by that value is the
 separate theorem `BinaryIndependenceModel.rankedAtLeast_posterior_eq`, not proved here. -/
 theorem tendsto_sum_bm25TermScore_coeff {N : ℕ} {α : Type*} [DecidableEq α]
