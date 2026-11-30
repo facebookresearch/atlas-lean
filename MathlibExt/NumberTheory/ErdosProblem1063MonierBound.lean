@@ -45,18 +45,11 @@ noncomputable def n (k : ℕ) : ℕ :=
 def monierBound : Prop :=
   ∀ {k : ℕ}, 3 ≤ k → n k ≤ k !
 
-/--
-Resolved true: Every formalized clause is established, per erdosproblems.com/1063 (checked
-2026-10-22): for k ≥ 2 and n ≥ 2k some n - i fails to divide C(n, k) (Erdős and Selfridge; proof
-in Monier [Mo85]); n_2 = 4, n_3 = 6, n_4 = 9, n_5 = 12; n_k ≤ k! for k ≥ 3 (Monier [Mo85]); and
-n_k ≤ k·lcm(1, ..., k-1) ≤ e^((1+o(1))k) (Cambie, recorded on the page). The source's request to
-estimate n_k states no conjectured value and has no formal target (see gaps). This target holds:
-Page: Monier [Mo85] observed n_k <= k! for k >= 3, since C(k!, k) is divisible by k! - i for 1
-<= i < k. Source: Monier [Mo85] (divisibility exception and k! bound), per
-erdosproblems.com/1063, https://www.erdosproblems.com/1063; Cambie (lcm upper-bound improvement,
-comments), per erdosproblems.com/1063, https://www.erdosproblems.com/1063. Moved from
-`OpenConjectures/NumberTheory/ErdosProblem1063`.
--/
+/-- **Monier's factorial bound (Erdős Problem 1063).** For every natural number `k ≥ 3`,
+the least exception index `n k` satisfies `n k ≤ k!`.
+
+Source: Monier's solution to Problem 6447, *The American Mathematical Monthly* 92 (1985),
+pp. 435–436. -/
 public theorem monierBound_holds : monierBound := by
   intro k hk
   obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
