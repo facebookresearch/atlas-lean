@@ -26,6 +26,8 @@ the even-start factors give the balanced one.
   INTEGERS 26 (2026), Article A34, pp. 1–15, Theorem 3 (lengths three modulo four),
   using the run analysis in Lemmas 4, 7 and 9. Here the paperfolding recurrences give
   the boundary witnesses directly, without Walnut.
+* The even-index parity calculations follow the private lemma `paperfoldingSeq_even_add`
+  in `MathlibExt.Combinatorics.PaperfoldingReducedComplexity`.
 -/
 
 namespace MathlibExt.Combinatorics.ReducedComplexitiesWanted
@@ -34,16 +36,15 @@ local notation "letter" => paperfoldingSeq
 
 private abbrev window (n i : ℕ) : List Bool := (List.range' i n).map letter
 
-private def signature (w : List Bool) : ℕ × ℕ := (w.length, w.count false)
-
 private def shiftSignature (m : ℕ) (p : ℕ × ℕ) : ℕ × ℕ := (p.1 + 2 * m, p.2 + m)
 
 -- From one even index to the next even index with the same letter, the two
 -- intervening odd-index letters do not affect the two runs removed.
 private theorem aligned_signature (m r j : ℕ) :
-    signature ((window (4 * m + r) (2 * j + 1)).destutter' (· ≠ ·) (letter (2 * j))) =
-      shiftSignature m (signature ((window r (2 * (j + 2 * m) + 1)).destutter'
-        (· ≠ ·) (letter (2 * j)))) := by
+    let w := (window (4 * m + r) (2 * j + 1)).destutter' (· ≠ ·) (letter (2 * j))
+    let v := (window r (2 * (j + 2 * m) + 1)).destutter' (· ≠ ·) (letter (2 * j))
+    (w.length, w.count false) = shiftSignature m (v.length, v.count false) := by
+  dsimp only
   induction m generalizing j with
   | zero => simp [shiftSignature]
   | succ m ih =>
@@ -66,16 +67,20 @@ private theorem aligned_signature (m r j : ℕ) :
     rw [hsame, show j + 2 + 2 * m = j + 2 * (m + 1) by omega] at ih
     rw [hsplit, hflip, hsame, hstep]
     let w := (window (4 * m + r) (2 * (j + 2) + 1)).destutter' (· ≠ ·) (letter (2 * j))
-    have hpair : signature (letter (2 * j) :: (!letter (2 * j)) :: w) =
-        shiftSignature 1 (signature w) := by
+    have hpair :
+        let v := letter (2 * j) :: (!letter (2 * j)) :: w
+        (v.length, v.count false) = shiftSignature 1 (w.length, w.count false) := by
+      dsimp only
       generalize letter (2 * j) = a
-      cases a <;> simp [signature, shiftSignature]
+      cases a <;> simp [shiftSignature]
     rw [hpair, ih]
     simp [shiftSignature]
     omega
 
 private theorem even_start_signature (m j : ℕ) :
-    signature ((window (4 * m + 3) (2 * j)).destutter (· ≠ ·)) = (2 * m + 2, m + 1) := by
+    let w := (window (4 * m + 3) (2 * j)).destutter (· ≠ ·)
+    (w.length, w.count false) = (2 * m + 2, m + 1) := by
+  dsimp only
   have hflip : letter (2 * (j + 2 * m + 1)) = !letter (2 * j) := by
     rw [paperfoldingSeq_even, paperfoldingSeq_even, ← decide_not, Bool.eq_iff_iff]
     simp only [decide_eq_true_eq]
@@ -86,17 +91,19 @@ private theorem even_start_signature (m j : ℕ) :
     [letter (2 * (j + 2 * m) + 1), letter (2 * (j + 2 * m + 1))] by rfl, hflip]
   generalize letter (2 * j) = a
   generalize letter (2 * (j + 2 * m) + 1) = b
-  cases a <;> cases b <;> simp [signature, shiftSignature] <;> omega
+  cases a <;> cases b <;> simp [shiftSignature] <;> omega
 
 private theorem odd_start_signature (m j : ℕ) :
-    signature ((window (4 * m + 3) (2 * j + 1)).destutter (· ≠ ·)) =
-      shiftSignature m (signature ([letter j, letter (2 * (j + 1)),
-        letter (j + 2 * m + 1)].destutter (· ≠ ·))) := by
+    let w := (window (4 * m + 3) (2 * j + 1)).destutter (· ≠ ·)
+    let v := [letter j, letter (2 * (j + 1)), letter (j + 2 * m + 1)].destutter (· ≠ ·)
+    (w.length, w.count false) = shiftSignature m (v.length, v.count false) := by
+  dsimp only
   have hsplit : window (4 * m + 3) (2 * j + 1) =
       letter j :: letter (2 * (j + 1)) :: window (4 * m + 1) (2 * (j + 1) + 1) := by
     rw [← paperfoldingSeq_odd j]
     rfl
   have htail := aligned_signature m 1 (j + 1)
+  dsimp only at htail
   rw [show window 1 (2 * (j + 1 + 2 * m) + 1) = [letter (j + 2 * m + 1)] by
     rw [← paperfoldingSeq_odd (j + 2 * m + 1), show j + 1 + 2 * m = j + 2 * m + 1 by omega]
     rfl] at htail
@@ -104,10 +111,10 @@ private theorem odd_start_signature (m j : ℕ) :
   by_cases h : letter j = letter (2 * (j + 1))
   · simpa [h] using htail
   · simp only [ite_eq_left h]
-    have hcons (w : List Bool) (a : Bool) : signature (a :: w) =
-        ((signature w).1 + 1, (signature w).2 + if a = false then 1 else 0) := by
-      cases a <;> simp [signature]
-    simp only [hcons, htail, shiftSignature, Prod.mk.injEq]
+    have hlen := congrArg Prod.fst htail
+    have hcount := congrArg Prod.snd htail
+    simp only [shiftSignature] at hlen hcount
+    simp only [List.length_cons, List.count_cons, shiftSignature, Prod.mk.injEq]
     omega
 
 -- Fixing the parity of `t` fixes one endpoint; the other can then be chosen using
@@ -152,8 +159,9 @@ private def signatures (m : ℕ) : Finset (ℕ × ℕ) :=
     (2 * m + 3, m + 1), (2 * m + 3, m + 2)}
 
 private theorem signature_range (m : ℕ) :
-    (Set.range fun i => signature ((window (4 * m + 3) i).destutter (· ≠ ·))) =
-      (signatures m : Set (ℕ × ℕ)) := by
+    (Set.range fun i =>
+      let w := (window (4 * m + 3) i).destutter (· ≠ ·)
+      (w.length, w.count false)) = (signatures m : Set (ℕ × ℕ)) := by
   classical
   ext p
   simp only [Set.mem_range, Finset.mem_coe, signatures, Finset.mem_insert, Finset.mem_singleton]
@@ -164,19 +172,21 @@ private theorem signature_range (m : ℕ) :
     · rw [odd_start_signature]
       generalize letter j = a, letter (2 * (j + 1)) = b, letter (j + 2 * m + 1) = c
       cases a <;> cases b <;> cases c <;>
-        simp [List.destutter_cons', signature, shiftSignature, Nat.add_comm]
+        simp [List.destutter_cons', shiftSignature, Nat.add_comm]
   · have realize (a b : Bool) : ∃ i,
-        signature ((window (4 * m + 3) i).destutter (· ≠ ·)) =
-          shiftSignature m (signature ([b, a, b].destutter (· ≠ ·))) := by
+        let w := (window (4 * m + 3) i).destutter (· ≠ ·)
+        let v := [b, a, b].destutter (· ≠ ·)
+        (w.length, w.count false) = shiftSignature m (v.length, v.count false) := by
       obtain ⟨j, hl, ha, hr⟩ := equal_endpoints m a b
-      exact ⟨2 * j + 1, by rw [odd_start_signature, hl, ha, hr]⟩
+      refine ⟨2 * j + 1, ?_⟩
+      dsimp only
+      rw [odd_start_signature, hl, ha, hr]
     rintro (rfl | rfl | rfl | rfl | rfl)
-    · simpa [List.destutter_cons', signature, shiftSignature, Nat.add_comm] using realize true true
-    · simpa [List.destutter_cons', signature, shiftSignature, Nat.add_comm]
-        using realize false false
+    · simpa [List.destutter_cons', shiftSignature, Nat.add_comm] using realize true true
+    · simpa [List.destutter_cons', shiftSignature, Nat.add_comm] using realize false false
     · exact ⟨2 * 0, even_start_signature m 0⟩
-    · simpa [List.destutter_cons', signature, shiftSignature, Nat.add_comm] using realize false true
-    · simpa [List.destutter_cons', signature, shiftSignature, Nat.add_comm] using realize true false
+    · simpa [List.destutter_cons', shiftSignature, Nat.add_comm] using realize false true
+    · simpa [List.destutter_cons', shiftSignature, Nat.add_comm] using realize true false
 
 /-- **Reduced abelian complexity of the paperfolding word at lengths 3 mod 4.** Let $f$ be the
 regular paperfolding sequence and let $\rho^{\mathrm{ab,red}}_f(n)$ be the number of reductions
@@ -192,7 +202,6 @@ public theorem rhoAbRed_paperfolding_mod_four_three (n : ℕ)
   let m := n / 4
   rw [show n = 4 * m + 3 by omega, rhoAbRed_eq_ncard_range]
   simp_rw [redWord_factorList_eq_destutter]
-  change (Set.range fun i => signature ((window (4 * m + 3) i).destutter (· ≠ ·))).ncard = 5
   rw [signature_range, Set.ncard_coe_finset]
   simp only [signatures]
   repeat rw [Finset.card_insert_of_notMem (by
