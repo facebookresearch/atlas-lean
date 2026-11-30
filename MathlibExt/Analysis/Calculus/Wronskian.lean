@@ -43,10 +43,13 @@ that are `C^{n - 1}` at the points involved (for instance holomorphic functions)
   `deriv T w ^ (n * (n + 1) / 2)` times that of `c` at `T w`
   (`MetaMathlibExt.wronskian_deriv_mul_comp`).
 
-The common-factor and change-of-variable formulas express the derivative matrix of the new family
-as a lower-triangular matrix times the old one, using Leibniz's rule and Faà di Bruno's formula
-(`iteratedDeriv_comp_eq_sum_orderedFinpartition`); only the ordered partition of `k` into `k`
-singletons contributes to the diagonal.
+The common-factor and change-of-variable formulas write the `k`-th derivative of each new function
+as a combination `∑ i ≤ k, L k i * (i-th derivative of the old one)`, using Leibniz's rule and
+Faà di Bruno's formula (`iteratedDeriv_comp_eq_sum_orderedFinpartition`). Since the functions
+index the rows and the derivative orders the columns, the derivative matrix of the new family is
+the old one multiplied on the right by the transpose of the lower-triangular matrix `L`, so its
+determinant gains the factor `∏ k, L k k`; only the ordered partition of `k` into `k` singletons
+contributes to the diagonal.
 
 Mathlib has the Wronskian of two polynomials (`Polynomial.wronskian`) and ATLAS the Wronskian of
 a finite family of polynomials (`MetaMathlibExt.polynomialWronskian`) and of two real functions
