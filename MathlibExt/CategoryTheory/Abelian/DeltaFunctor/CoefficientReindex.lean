@@ -89,8 +89,9 @@ theorem precomposeComparisonIso_hom_app_app (L : W ⥤ A) [L.Additive]
   have hDegree := hHead.trans (congrArg (fun t => Hom.app a.inv q ≫ t) hTail)
   have hPoint := congrArg (fun t => t.app X) hDegree
   refine hx.trans (hPoint.trans ?_)
-  simp only [a, c, precomposeCompIso_inv_app, precomposeCompIso_hom_app,
-    delta_precompose_map_app]
+  change ((Functor.associator L R (T.T q)).hom ≫
+    Functor.whiskerLeft L (Hom.app e.hom q) ≫
+    (Functor.associator L F (U.T q)).inv).app X = _
   simp only [NatTrans.comp_app, Functor.associator_hom_app,
     Functor.associator_inv_app, Functor.whiskerLeft_app, Category.id_comp, Category.comp_id]
 
