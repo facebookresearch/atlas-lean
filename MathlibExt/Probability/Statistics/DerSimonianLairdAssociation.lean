@@ -71,15 +71,11 @@ theorem dlAssociation_fst_eq (v y : Fin k → ℝ) (hk : 2 ≤ k) (hv : ∀ i, 0
   · simp [hW]
   · field_simp
 
-/-- **Two-study association statistic.** With two effects `y₀, y₁` and positive sampling
-variances `v₀, v₁`, the between-study variance added to each sampling variance is
-`τ̂² = max 0 (((y₀ - y₁)² - (v₀ + v₁)) / 2)`. With these total variances, the statistic is
-the square of `y₀ / (v₀ + τ̂²) + y₁ / (v₁ + τ̂²)` divided by the sum of the inverse-total-variance
-weights. -/
-theorem dlAssociation_fst_fin_two (v y : Fin 2 → ℝ) (hv : ∀ i, 0 < v i) :
-    (dlAssociation v y le_rfl hv).1 =
-      let τ := max 0 (((y 0 - y 1) ^ 2 - (v 0 + v 1)) / 2)
-      (y 0 / (v 0 + τ) + y 1 / (v 1 + τ)) ^ 2 / ((v 0 + τ)⁻¹ + (v 1 + τ)⁻¹) := by
+/-- **Two-study DerSimonian–Laird estimator.** For two effects `y₀, y₁` with positive
+sampling variances `v₀, v₁`, the between-study variance estimate is half the difference
+between `(y₀ - y₁)²` and `v₀ + v₁`, truncated below at zero. -/
+theorem dlEstimator_fin_two (v y : Fin 2 → ℝ) (hv : ∀ i, 0 < v i) :
+    dlEstimator v y = max 0 (((y 0 - y 1) ^ 2 - (v 0 + v 1)) / 2) := by
   have h₀ := (hv 0).ne'
   have h₁ := (hv 1).ne'
   have hsum := (add_pos (hv 0) (hv 1)).ne'
@@ -96,12 +92,20 @@ theorem dlAssociation_fst_fin_two (v y : Fin 2 → ℝ) (hv : ∀ i, 0 < v i) :
     simp only [weightScale, Fin.sum_univ_two, hprec]
     field_simp [h₀, h₁, hsum]
     ring
-  have hτ : dlEstimator v y = max 0 (((y 0 - y 1) ^ 2 - (v 0 + v 1)) / 2) := by
-    rw [dlEstimator, momentEstimator, hQ, hscale]
-    congr 1
-    norm_num
-    field_simp [hsum]
-  rw [dlAssociation_fst_eq, hτ]
+  rw [dlEstimator, momentEstimator, hQ, hscale]
+  congr 1
+  norm_num
+  field_simp [hsum]
+
+/-- **Two-study association statistic.** For two effects `y₀, y₁` with positive sampling
+variances `v₀, v₁`, put `τ = max 0 (((y₀ - y₁)² - (v₀ + v₁)) / 2)`. The statistic is the
+square of `y₀ / (v₀ + τ) + y₁ / (v₁ + τ)` divided by `(v₀ + τ)⁻¹ + (v₁ + τ)⁻¹`.
+The estimate used here is evaluated in `dlEstimator_fin_two`. -/
+theorem dlAssociation_fst_fin_two (v y : Fin 2 → ℝ) (hv : ∀ i, 0 < v i) :
+    (dlAssociation v y le_rfl hv).1 =
+      let τ := max 0 (((y 0 - y 1) ^ 2 - (v 0 + v 1)) / 2)
+      (y 0 / (v 0 + τ) + y 1 / (v 1 + τ)) ^ 2 / ((v 0 + τ)⁻¹ + (v 1 + τ)⁻¹) := by
+  rw [dlAssociation_fst_eq, dlEstimator_fin_two v y hv]
   simp only [Fin.sum_univ_two, div_eq_inv_mul]
 
 /-- **Comparison with fixed effects for equal sampling variances.** For at least two studies
