@@ -15,8 +15,11 @@ public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
 public import MathlibExt.Combinatorics.Enumerative.EvenOddCompositions
+public import MathlibExt.Combinatorics.Enumerative.SignedResiduePartCompositions
 public import MathlibExt.Combinatorics.Enumerative.SignedLargePartCompositions
 public import MathlibExt.Combinatorics.Enumerative.SignedMinimumPartCompositions
+public import MathlibExt.Combinatorics.Enumerative.SignedResidueClassCompositions
+public import MathlibExt.Combinatorics.Enumerative.Partition.FranklinPartitionIdentity
 
 namespace MetaMathlibExt
 
@@ -80,36 +83,6 @@ public theorem_wanted sum_distincts_mod_two_mul_add_one_neg_one_pow_card (r n : 
             a % (2 * r + 1) = 0 ∨ a % (2 * r + 1) = r ∨ a % (2 * r + 1) = r + 1),
           (-1 : ℤ) ^ p.parts.card = 0)
 
-/-- **Signed count of compositions with parts at least $k$ in a residue class.** Let $k, n \ge 1$
-and $r > s \ge 0$. Among the compositions of $n + k - 1$ whose parts are all at least $k$ and
-congruent to $k + s$ modulo $r$, the number with an odd number of parts minus the number with an
-even number of parts is the sum of $(-1)^j \binom{i+j}{i}$ over all $i, j \ge 0$ with
-$ri + j(k+s) + s + 1 = n$ (an empty sum when $n \le s$).
-
-Source: Jia Huang, *Even and Odd Compositions with Restricted Parts*, Journal
-of Integer Sequences 27 (2024), Article 24.6.5, Theorem 10
-(`jis-2024-24.6.5-thm-10`). -/
-public theorem_wanted compositionOddMinusEven_parts_ge_modEq (k n r s : ℕ) (hk : 1 ≤ k)
-    (hn : 1 ≤ n) (hsr : s < r) :
-    compositionOddMinusEven (n + k - 1)
-        (fun c => ∀ a ∈ c.blocks, k ≤ a ∧ a % r = (k + s) % r)
-      = ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
-          if r * i + j * (k + s) + s + 1 = n then (-1 : ℤ) ^ j * ((i + j).choose i : ℤ)
-          else 0
-
-/-- **Signed count of residue-class compositions with parts at least $r - s$.** Let $r > s \ge 0$,
-let $k = r - s$ and let $n \ge 1$. Among the compositions of $n + k - 1$ whose parts are all at
-least $k$ and congruent to $k + s$ modulo $r$, the number with an odd number of parts minus the
-number with an even number of parts is $1$ if $n = s + 1$ and $0$ otherwise.
-
-Source: Jia Huang, *Even and Odd Compositions with Restricted Parts*, Journal
-of Integer Sequences 27 (2024), Article 24.6.5, Corollary 12
-(`jis-2024-24.6.5-cor-12`). -/
-public theorem_wanted compositionOddMinusEven_parts_ge_modEq_sub (n r s : ℕ) (hn : 1 ≤ n)
-    (hsr : s < r) :
-    compositionOddMinusEven (n + (r - s) - 1)
-        (fun c => ∀ a ∈ c.blocks, r - s ≤ a ∧ a % r = (r - s + s) % r)
-      = if n = s + 1 then 1 else 0
 
 /-- **Signed count of residue-class compositions with parts at least $2r - s$.** Let $r > s \ge 0$,
 let $k = 2r - s$ and let $n \ge 1$. Among the compositions of $n + k - 1$ whose parts are all at
@@ -132,20 +105,6 @@ public theorem_wanted compositionOddMinusEven_parts_ge_modEq_two_mul_sub (n r s 
       ((∀ j : ℕ, n ≠ 3 * r * j + s + 1 ∧ n ≠ 3 * r * j + r + s + 1) →
         compositionOddMinusEven (n + (2 * r - s) - 1)
           (fun c => ∀ a ∈ c.blocks, 2 * r - s ≤ a ∧ a % r = (2 * r - s + s) % r) = 0)
-
-/-- **Franklin's partition identity.** Let $k \ge 1$ and let $m$ and $n$ be natural numbers. The
-number of partitions of $n$ in which exactly $m$ distinct part sizes occur at least $k$ times
-equals the number of partitions of $n$ in which exactly $m$ distinct part sizes are divisible by
-$k$.
-
-Source: Jia Huang, *Even and Odd Compositions with Restricted Parts*, Journal
-of Integer Sequences 27 (2024), Article 24.6.5, Theorem 14 (Franklin)
-(`jis-2024-24.6.5-thm-14`). -/
-public theorem_wanted card_partition_franklin (k m n : ℕ) (hk : 1 ≤ k) :
-    (Finset.univ.filter fun p : n.Partition =>
-        (p.parts.toFinset.filter fun a => k ≤ p.parts.count a).card = m).card
-      = (Finset.univ.filter fun p : n.Partition =>
-        (p.parts.toFinset.filter fun a => k ∣ a).card = m).card
 
 /-- **Signed count of Huang's compositions, monomial form.** Let $k \ge 2$, $m \ge 0$ and
 $n \ge 1$. Among the compositions of $n + k - 1$ with exactly $m$ parts less than $k$ in which
