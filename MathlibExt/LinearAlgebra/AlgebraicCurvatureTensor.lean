@@ -28,8 +28,10 @@ This file studies such tensors as pure linear algebra.
 * The sectional curvature of `R` on a pair of linearly independent vectors `v, w` is
   `R v w w v / (‖v‖² ‖w‖² - ⟪v, w⟫²)`; the denominator is positive exactly for independent pairs.
 * An algebraic curvature tensor is determined by its sectional curvatures.
-* With respect to an orthonormal basis, the Ricci and scalar contractions of `R` are sums of
-  sectional curvatures of coordinate planes; these contractions do not depend on the basis.
+* The Ricci and scalar contractions of `R` in a finite orthonormal basis do not depend on the
+  basis. In such a basis `b`, the diagonal Ricci entry `Ric(bᵢ, bᵢ)` is the sum of the sectional
+  curvatures `K(bᵢ, bₖ)` over `k ≠ i`, and the scalar contraction is the sum of `K(bⱼ, bₖ)` over
+  all ordered pairs of distinct indices.
 * The tensor `c (⟪v, y⟫ ⟪w, x⟫ - ⟪v, x⟫ ⟪w, y⟫)` is the only algebraic curvature tensor all of
   whose sectional curvatures on linearly independent pairs equal `c`; its Ricci contraction is
   `(n - 1) c ⟪·, ·⟫` and its scalar contraction `n (n - 1) c`, where `n` is the dimension.
@@ -54,8 +56,9 @@ This file studies such tensors as pure linear algebra.
 * `AlgebraicCurvatureTensor.ricciContraction_eq_ricciContraction`: the Ricci contraction does not
   depend on the orthonormal basis.
 * `IsAlgebraicCurvatureTensor.ricciContraction_self_eq_sum_sectionalCurvature`,
-  `IsAlgebraicCurvatureTensor.scalarContraction_eq_sum_sectionalCurvature`: Ricci and scalar
-  curvature as sums of sectional curvatures.
+  `IsAlgebraicCurvatureTensor.scalarContraction_eq_sum_sectionalCurvature`: in a finite
+  orthonormal basis `b`, `Ric(bᵢ, bᵢ)` is the sum of `K(bᵢ, bₖ)` over `k ≠ i`, and the scalar
+  contraction is the sum of `K(bⱼ, bₖ)` over all ordered pairs of distinct indices.
 * `IsAlgebraicCurvatureTensor.sectionalCurvature_eq_const_iff`: constant sectional curvature `c`
   characterises `constantCurvature c`, with `ricciContraction_constantCurvature` and
   `scalarContraction_constantCurvature` computing its contractions.
