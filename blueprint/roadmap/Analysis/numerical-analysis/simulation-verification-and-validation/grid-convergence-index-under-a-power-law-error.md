@@ -6,7 +6,8 @@ Let $h_1 > 0$, $r > 1$ and $h_k = r^{k-1} h_1$ for $k = 1, 2, 3$, and let $f_1, 
 
 1. **What the index measures under an exact power law.** Suppose $f_k = f^\ast + C h_k^{\,p}$ for $k = 1, 2, 3$, with constants $f^\ast$, $C \ne 0$ and $p > 0$. Then $\mathrm{GCI}_{12}(p) = F_s\,|f_1 - f^\ast|/|f_1|$: computed with the true exponent, the index is $F_s$ times the true relative discretization error of the fine-grid value, so for $F_s \ge 1$ the value $f^\ast$ lies in the band $|f - f_1| \le \mathrm{GCI}_{12}(p)\,|f_1|$. Under the same hypothesis the [observed order](observed-order-of-accuracy.md) is $\hat p = p$, so the same holds with $\hat p$ in place of $p$.
 2. **The three-grid quotient is an identity.** Suppose only that $\rho = (f_3 - f_2)/(f_2 - f_1) > 1$, so that $\hat p$ is defined and positive. Then, with no assumption on how the values depend on $h$,
-$$\mathrm{GCI}_{23}(\hat p) = r^{\hat p}\,\frac{|f_1|}{|f_2|}\,\mathrm{GCI}_{12}(\hat p), \qquad\text{so}\qquad \frac{\mathrm{GCI}_{23}(\hat p)}{r^{\hat p}\,\mathrm{GCI}_{12}(\hat p)} = \frac{|f_1|}{|f_2|} .$$
+
+    $$\mathrm{GCI}_{23}(\hat p) = r^{\hat p}\,\frac{|f_1|}{|f_2|}\,\mathrm{GCI}_{12}(\hat p), \qquad\text{so}\qquad \frac{\mathrm{GCI}_{23}(\hat p)}{r^{\hat p}\,\mathrm{GCI}_{12}(\hat p)} = \frac{|f_1|}{|f_2|} .$$
 
 Clause 1 follows from $f_2 - f_1 = C h_1^{\,p}(r^p - 1)$ and $f_1 - f^\ast = C h_1^{\,p}$, together with [the observed order under a power-law error](observed-order-under-a-power-law-error.md). Clause 2 follows from $r^{\hat p} = \rho$, that is $|f_3 - f_2| = r^{\hat p}|f_2 - f_1|$, which holds by the definition of $\hat p$.
 
