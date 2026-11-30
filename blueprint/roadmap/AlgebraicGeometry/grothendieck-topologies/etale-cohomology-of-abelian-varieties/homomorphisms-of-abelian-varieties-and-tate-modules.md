@@ -2,7 +2,7 @@
 
 This node is still to be broken down: the statement is precise, but its proof is not.
 
-Let $A$ and $B$ be [abelian varieties](../../abelian-varieties/abelian-scheme.md) over a field $k$, $k^{\mathrm{sep}}$ a
+Let $A$ and $B$ be [abelian varieties](../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over a field $k$, $k^{\mathrm{sep}}$ a
 separable closure of $k$, and $\ell$ a prime different from the characteristic of $k$. Write
 $T_\ell A = \varprojlim_n A_{\ell^n}(k^{\mathrm{sep}})$, with multiplication by $\ell$ as transition
 maps, and likewise $T_\ell B$; a homomorphism $\alpha \colon A \to B$ induces
@@ -31,7 +31,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Abelian scheme](../../abelian-varieties/abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
 - [Homomorphisms of abelian schemes and commutativity](../../abelian-varieties/homomorphisms-of-abelian-schemes.md), for
   the commutative group $\operatorname{Hom}(A, B)$
 - [Isogenies of abelian schemes](../../abelian-varieties/isogenies-of-abelian-schemes.md), for the groups

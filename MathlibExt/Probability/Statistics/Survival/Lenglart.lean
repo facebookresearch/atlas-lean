@@ -111,8 +111,9 @@ section Lenglart
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
   {F : Filtration ℕ m0}
 
-/-- **Lenglart's domination inequality** (discrete time, predictable dominating process). Let `X` be
-adapted and almost surely nonnegative and `A` predictable (`A (k + 1)` is `F k`-measurable), almost
+/-- **Lenglart's domination inequality** (discrete time, predictable dominating process). On a
+probability space, let `X` be adapted and almost surely nonnegative and `A` predictable
+(`A (k + 1)` is `F k`-measurable), almost
 surely nondecreasing, with `A 0 = 0` almost surely, and let every `X k` and `A k` be integrable. If
 `X` is dominated by `A` up to `K`,
 `E X_τ ≤ E A_τ` for every stopping time `τ ≤ K`, then for `ε, η > 0`
@@ -197,7 +198,8 @@ theorem measure_le_sup_le {X A : ℕ → Ω → ℝ} (K : ℕ)
         · exact Or.inl (hω hmem (not_le.1 hAK))
     _ ≤ _ := (measure_union_le _ _).trans (add_le_add hmarkov le_rfl)
 
-/-- **Lenglart's inequality for a Doob compensator.** If `A - X` is a submartingale, `X` is
+/-- **Lenglart's inequality for a Doob compensator.** On a probability space, if `A - X` is a
+submartingale, `X` is
 adapted and almost surely nonnegative with `X 0 = 0` almost surely, `A` is predictable and
 almost surely nondecreasing with `A 0 = 0` almost surely, and every `X k` and `A k` is integrable,
 then for `ε, η > 0`, `P(max_{k ≤ K} X_k ≥ ε) ≤ E[A_K ∧ η] / ε + P(A_K ≥ η)`. The domination
@@ -289,7 +291,8 @@ theorem martingale_sq_sub_predictableQuadraticVariation {M : ℕ → Ω → ℝ}
     simp
 
 /-- **Lenglart's inequality for a martingale and its predictable quadratic variation**
-(maximal form). For a square-integrable martingale `M` with `M 0 = 0` almost surely and
+(maximal form). On a probability space, for a square-integrable martingale `M` with `M 0 = 0`
+almost surely and
 `ε, η > 0`,
 `P(max_{k ≤ K} |M_k| ≥ ε) ≤ η / ε² + P(⟨M⟩_K ≥ η)`. -/
 theorem measure_le_sup_abs_le_of_martingale {M : ℕ → Ω → ℝ} (K : ℕ)
@@ -360,7 +363,9 @@ is the deterministic limit of `S⁽ʲ⁾(b, k) / n`); the quotients in `v` are `
 noncomputable def detInfoCompensator (s : ℕ → ℕ → ℝ → ℝ) (dα : ℕ → ℝ) (β₀ b : ℝ) (K : ℕ) : ℝ :=
   ∑ k ∈ range K, dα k * limVar (s 0 k b) (s 1 k b) (s 2 k b) * s 0 k β₀
 
-/-- `V(b) = v(S⁽⁰⁾ / c, S⁽¹⁾ / c, S⁽²⁾ / c)` for any normalization `c ≠ 0`. -/
+/-- `V(b) = v(S⁽⁰⁾ / c, S⁽¹⁾ / c, S⁽²⁾ / c)` for any normalization `c ≠ 0`, where
+`v(s₀, s₁, s₂) = s₂ / s₀ - (s₁ / s₀)²`, with `x / 0 = 0` in both `v` and `V` (so both sides are
+`0` when `S⁽⁰⁾(b) = 0`). -/
 theorem wVar_eq_limVar {n : ℕ} (Y z : Fin n → ℝ) (b : ℝ) {c : ℝ} (hc : c ≠ 0) :
     wVar Y z b = limVar (wSum Y z 0 b / c) (wSum Y z 1 b / c) (wSum Y z 2 b / c) := by
   simp only [wVar, wMean, limVar, div_div_div_cancel_right₀ hc]
@@ -403,7 +408,8 @@ theorem exists_pos_abs_limVar_mul_sub_lt {κ R ε : ℝ} (hκ : 0 < κ) (hε : 0
   have := hδg _ hmem _ hmem' hd
   rwa [Real.dist_eq] at this
 
-/-- `|S⁽ʲ⁾(b) / n| ≤ Bʲ exp (|b| B)` for at-risk indicators and `|z| ≤ B`. -/
+/-- `|S⁽ʲ⁾(b) / n| ≤ Bʲ exp (|b| B)` for at-risk indicators, `|z| ≤ B` and `B ≥ 0`. Division by
+`n` uses `x / 0 = 0`, so the left side is `0` at `n = 0`. -/
 theorem abs_wSum_atRiskInd_div_le {n : ℕ} (t : Fin n → ℕ) {z : Fin n → ℝ} {B : ℝ} (hB : 0 ≤ B)
     (hz : ∀ l, |z l| ≤ B) (k j : ℕ) (b : ℝ) :
     |wSum (atRiskInd t k) z j b / n| ≤ B ^ j * exp (|b| * B) := by
@@ -480,8 +486,9 @@ variable {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω}
   {F : ℕ → Filtration ℕ m0} {t : (n : ℕ) → Ω → Fin n → ℕ}
   {d : (n : ℕ) → Ω → Fin n → Bool} {z : (n : ℕ) → Ω → Fin n → ℝ} {dα : ℕ → ℕ → ℝ} {β₀ B : ℝ}
 
-/-- The normalized information compensator is Lipschitz in `b` with the deterministic constant
-`6 B³ Λ exp (|β₀| B)` when `∑ₖ Δα ≤ Λ`. -/
+/-- For every `n` and `K`, the normalized information compensator is Lipschitz in `b` with the
+deterministic constant `6 B³ Λ exp (|β₀| B)` when `∑_{k < K} Δα ≤ Λ`. The normalization by `n`
+uses `x / 0 = 0`, so the map is `0` at `n = 0`. -/
 theorem abs_infoCompensator_div_sub_le (h : IsCoxCountingProcess P F t d z dα β₀ B) (n K : ℕ)
     {Λ : ℝ} (hΛ : ∑ k ∈ range K, dα n k ≤ Λ) (ω : Ω) (b b' : ℝ) :
     |infoCompensator (t n ω) (z n ω) (dα n) β₀ b K / n -
@@ -711,7 +718,8 @@ variable {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityM
   {d : (n : ℕ) → Ω → Fin n → Bool} {z : (n : ℕ) → Ω → Fin n → ℝ} {dα : ℕ → ℕ → ℝ} {β₀ B : ℝ}
   {K : ℕ → ℕ} {r : ℝ} {s : ℕ → ℕ → ℕ → ℝ → ℝ} {κ Λ : ℝ} {i : ℝ → ℝ} {v : NNReal}
 
-/-- **T145's limit hypotheses from counting-process conditions.** Under `IsCoxCountingProcess`, with
+/-- **T145's limit hypotheses from counting-process conditions.** On a probability space, under
+`IsCoxCountingProcess`, with
 every observed event time `1 ≤ tᵢ ≤ K n` (grid step `k` covers time `k + 1`), Andersen–Gill
 regularity on `[β₀ - r, β₀ + r]` with `r > 0` and `i β₀ = v` gives, for any `Z ~ N(0, v)`: the score
 CLT (`hscore`), the uniform information limit (`hinfo`) and continuity of `i` at `β₀` (`hi`). -/

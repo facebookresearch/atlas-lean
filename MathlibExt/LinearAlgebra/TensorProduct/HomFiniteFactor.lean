@@ -415,4 +415,14 @@ theorem homTensorFiniteFactorEquiv_toLinearMap
     (homTensorFiniteFactorEquiv R P N U).toLinearMap =
       rTensorHomToHomRTensor (.id R) P N U := rfl
 
+/-- For modules P,N over a commutative ring R and a finite projective R-module U,
+the forward value of the Hom–tensor equivalence is the coefficient comparison
+on every tensor x. The Hom source P and target N remain arbitrary. -/
+@[simp]
+theorem homTensorFiniteFactorEquiv_apply
+    (U : Type uU) [AddCommGroup U] [Module R U]
+    [Module.Finite R U] [Module.Projective R U]
+    (x : (P →ₗ[R] N) ⊗[R] U) :
+    homTensorFiniteFactorEquiv R P N U x = rTensorHomToHomRTensor (.id R) P N U x := rfl
+
 end TensorProduct

@@ -1,6 +1,6 @@
 # Torsion in the Picard group of an abelian variety
 
-Let $A$ be an [abelian variety](../../abelian-varieties/abelian-scheme.md) of dimension $g$ over a separably closed field
+Let $A$ be an [abelian variety](../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension $g$ over a separably closed field
 $k$, with [dual abelian variety](../../abelian-varieties/dual-abelian-variety.md) $A^\vee$, and let $n \ge 1$ be an integer
 not divisible by the characteristic of $k$. Write $\operatorname{Pic}(A)_n$ for the subgroup of
 elements of $\operatorname{Pic}(A)$ killed by $n$. Then $\operatorname{Pic}(A)_n$ is contained in
@@ -19,7 +19,7 @@ $n$-torsion over the separably closed field $k$ has $n^{2g}$ points.
 
 ## Depends on
 
-- [Abelian scheme](../../abelian-varieties/abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
 - [Dual abelian variety](../../abelian-varieties/dual-abelian-variety.md), for $\operatorname{Pic}^0(A)$ and $A^\vee$
 
 ## Proof depends on

@@ -4,7 +4,6 @@ Topics added since this subject's fields were last revised.
 
 ## [Part 1 of 10](part-01/README.md)
 
-- [Advection Error](part-01/advection-error/README.md)
 - [Batch Reactor](part-01/batch-reactor/README.md)
 - [Building Envelope](part-01/building-envelope/README.md)
 - [Calibration Ports](part-01/calibration-ports/README.md)
@@ -22,8 +21,6 @@ Topics added since this subject's fields were last revised.
 
 - [Design Sensitivity](part-03/design-sensitivity/README.md)
 - [Drying](part-03/drying/README.md)
-- [Electrical Dimensions](part-03/electrical-dimensions/README.md)
-- [Engineering Quantities](part-03/engineering-quantities/README.md)
 
 ## [Part 4 of 10](part-04/README.md)
 
@@ -39,10 +36,8 @@ Topics added since this subject's fields were last revised.
 
 ## [Part 6 of 10](part-06/README.md)
 
-- [Mechanical Integrators](part-06/mechanical-integrators/README.md)
 - [Miner Damage](part-06/miner-damage/README.md)
 - [Moving Front](part-06/moving-front/README.md)
-- [Physical Error Budgets](part-06/physical-error-budgets/README.md)
 - [Physical Failure Events](part-06/physical-failure-events/README.md)
 
 ## [Part 7 of 10](part-07/README.md)
@@ -57,8 +52,6 @@ Topics added since this subject's fields were last revised.
 - [Signal Queue](part-08/signal-queue/README.md)
 - [Signal Queue Delay](part-08/signal-queue-delay/README.md)
 - [Thermal Interfaces](part-08/thermal-interfaces/README.md)
-- [Thermal Power Ports](part-08/thermal-power-ports/README.md)
-- [Thermal Trace Certificate](part-08/thermal-trace-certificate/README.md)
 
 ## [Part 9 of 10](part-09/README.md)
 

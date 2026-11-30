@@ -10,7 +10,9 @@ module
 
 public import MathlibExt.RingTheory.Perfectoid.CrystallinePeriodRingGalois
 public import MathlibExt.RingTheory.Perfectoid.LogTeichmullerMultiple
+public import MathlibExt.RingTheory.WittVector.Frobenius
 public import MathlibExt.RingTheory.WittVector.FrobeniusTeichmuller
+import MathlibExt.NumberTheory.Padics.Factorial
 
 /-!
 # The Frobenius of Fontaine's crystalline period ring `A_cris`
@@ -27,7 +29,9 @@ p. 78). We show:
   so that `φ(w) = w^p + p a` (`PadicComplexInt.exists_frobenius_eq_pow_add`); for
   `ξ = p - [p♭]`, `φ(ξ) = p - [p♭ ^ p]` (`PadicComplexInt.frobenius_xi`), as `φ([x]) = [x ^ p]`
   (`WittVector.frobenius_teichmuller_eq`). The Witt vector Frobenius is natural
-  (`WittVector.map_frobenius`), so it commutes with the Galois action on `A_inf`.
+  (`WittVector.map_frobenius`), so it commutes with the Galois action on `A_inf`. These general
+  facts about the Witt vector Frobenius are in `MathlibExt.RingTheory.WittVector.Frobenius` and
+  `MathlibExt.RingTheory.WittVector.FrobeniusTeichmuller`.
 * `φ` preserves `D`: `φ(w) = p z` with `z = a + (p - 1)! w^p/p! ∈ D`, hence
   `φ(w^n/n!) = (p^n/n!) zⁿ ∈ D` since `p^n/n! ∈ ℤ_p`
   (`PadicComplexInt.frobeniusLocalization_mem_finiteDividedPowers`; J.-M. Fontaine and Y. Ouyang,
@@ -55,31 +59,6 @@ envelope (`HullFrobenius`); here the Frobenius of Fontaine's `A_cris` of `𝓞_�
 
 open Ideal PowerSeries
 open WittVector (fontaineTheta)
-
-/-! ### The Frobenius of Witt vectors -/
-
-namespace WittVector
-
-universe u
-
-variable {p : ℕ} [hp : Fact p.Prime] {R S : Type u} [CommRing R] [CommRing S]
-
-/-- **The Witt vector Frobenius is natural**: `W(f)(φ x) = φ(W(f) x)` for a ring map `f`. -/
-theorem map_frobenius (f : R →+* S) (x : WittVector p R) :
-    map f (frobenius x) = frobenius (map f x) :=
-  (frobenius_isPoly p).map f x
-
-/-- For a perfect ring `R` of characteristic `p`, the Witt vector Frobenius lifts the Frobenius
-of `R`: `φ(x) ≡ x ^ p` modulo `p` in `W(R)`. -/
-theorem frobenius_sub_pow_mem_span [CharP R p] [PerfectRing R p] (x : WittVector p R) :
-    frobenius x - x ^ p ∈ Ideal.span {(p : WittVector p R)} := by
-  rw [mem_span_p_iff_coeff_zero_eq_zero]
-  change constantCoeff (frobenius x - x ^ p) = 0
-  rw [map_sub, map_pow]
-  change (frobenius x).coeff 0 - x.coeff 0 ^ p = 0
-  rw [coeff_frobenius_charP, sub_self]
-
-end WittVector
 
 namespace PadicComplexInt
 
@@ -112,12 +91,6 @@ theorem frobeniusLocalization_algebraMap (a : 𝔸) :
     frobeniusLocalization p (algebraMap 𝔸 𝔸ₚ a) = algebraMap 𝔸 𝔸ₚ (WittVector.frobenius a) :=
   Localization.awayMapNatCast_algebraMap _ _ a
 
-/-- `φ(w^n/n!) = φ(w)^n/n!` in `W(𝓞_ℂ_[p]♭)[1/p]`. -/
-theorem frobeniusLocalization_dividedPower (w : 𝔸) (n : ℕ) :
-    frobeniusLocalization p (dividedPower w n) = dividedPower (WittVector.frobenius w) n := by
-  rw [dividedPower, dividedPower, map_mul, map_pow, frobeniusLocalization_algebraMap,
-    IsUnit.map_ringInverse _ (isUnit_natCast_factorial n), map_natCast]
-
 /-- The Frobenius of `W(𝓞_ℂ_[p]♭)[1/p]` commutes with the Galois action. -/
 theorem frobeniusLocalization_galoisLocalization (σ : Gal(PadicAlgCl p/ℚ_[p])) (x : 𝔸ₚ) :
     frobeniusLocalization p (galoisLocalization p σ x) =
@@ -144,10 +117,10 @@ theorem frobeniusLocalization_injective : Function.Injective (frobeniusLocalizat
 
 /-- For a prime `p` and `n : ℕ`, there is `e ∈ W(𝓞_ℂ_[p]♭)` with `n! e = p ^ n`. (The proof takes
 the image under `padicIntToAinf` of the element of `ℤ_[p]` given by
-`PadicComplexInt.exists_mul_factorial_eq_pow`, which states `pⁿ/n! ∈ ℤ_[p]`.) -/
+`PadicInt.exists_mul_factorial_eq_pow`, which states `pⁿ/n! ∈ ℤ_[p]`.) -/
 theorem exists_factorial_mul_eq_pow (n : ℕ) :
     ∃ e : 𝔸, ((n.factorial : ℕ) : 𝔸) * e = (p : 𝔸) ^ n := by
-  obtain ⟨e, he⟩ := exists_mul_factorial_eq_pow p n
+  obtain ⟨e, he⟩ := PadicInt.exists_mul_factorial_eq_pow p n
   have he' : e * (n.factorial : ℤ_[p]) = (p : ℤ_[p]) ^ n := Subtype.ext (by exact_mod_cast he)
   have h := congrArg (padicIntToAinf p) he'
   rw [map_mul, map_pow, map_natCast, map_natCast] at h
@@ -190,7 +163,7 @@ theorem frobeniusLocalization_mem_finiteDividedPowers (w : 𝔸) {x : 𝔸ₚ}
     · rw [SetLike.mem_coe, Subring.mem_comap, frobeniusLocalization_algebraMap]
       exact algebraMap_mem_finiteDividedPowers w _
     · obtain ⟨e, he⟩ := exists_natCast_pow_mul_inverse_factorial p (n + 1)
-      rw [SetLike.mem_coe, Subring.mem_comap, frobeniusLocalization_dividedPower, dividedPower,
+      rw [SetLike.mem_coe, Subring.mem_comap, awayMapNatCast_dividedPower, dividedPower,
         hfz, mul_pow, mul_right_comm, he]
       exact Subring.mul_mem _ (algebraMap_mem_finiteDividedPowers w e) (Subring.pow_mem _ hz _)
   exact h hx
@@ -215,18 +188,13 @@ theorem frobeniusFiniteDividedPowers_injective (w : 𝔸) :
 
 /-! ### The Frobenius of `A_cris` -/
 
-/-- The Frobenius of `W(𝓞_ℂ_[p]♭)[w^n/n!]` maps the ideal `(p)` into itself. -/
-theorem map_pIdeal_frobeniusFiniteDividedPowers_le (w : 𝔸) :
-    (pIdeal w).map (frobeniusFiniteDividedPowers p w) ≤ pIdeal w := by
-  rw [Ideal.map_span, Set.image_singleton, map_natCast]
-
 /-- **The Frobenius of `A_cris`**: for `w ∈ W(𝓞_ℂ_[p]♭)`, the map of `p`-adic completions induced
 by the Frobenius `frobeniusFiniteDividedPowers p w` of `W(𝓞_ℂ_[p]♭)[w^n/n!]`. For a generator `w`
 of the kernel of `θ`, this is the Frobenius of Fontaine's `A_cris`. -/
 def frobeniusCrystallineCompletion (w : 𝔸) :
     CrystallineCompletion p w →+* CrystallineCompletion p w :=
   AdicCompletion.mapRingHom (pIdeal w) (pIdeal w) (frobeniusFiniteDividedPowers p w)
-    (map_pIdeal_frobeniusFiniteDividedPowers_le p w)
+    (map_pIdeal_le w _)
 
 /-- On `W(𝓞_ℂ_[p]♭)[w^n/n!]`, the Frobenius of `A_cris` is the Frobenius of
 `W(𝓞_ℂ_[p]♭)[w^n/n!]`. -/
@@ -245,7 +213,7 @@ theorem frobeniusCrystallineCompletion_galoisCrystallineCompletion {w : 𝔸}
     frobeniusCrystallineCompletion p w (galoisCrystallineCompletion p hgen σ x) =
       galoisCrystallineCompletion p hgen σ (frobeniusCrystallineCompletion p w x) :=
   RingHom.congr_fun (AdicCompletion.mapRingHom_comp_comm (pIdeal w) _ _
-    (map_pIdeal_frobeniusFiniteDividedPowers_le p w)
+    (map_pIdeal_le w (frobeniusFiniteDividedPowers p w))
     (map_pIdeal_galoisFiniteDividedPowers_le hgen σ)
     (RingHom.ext fun y => Subtype.ext (frobeniusLocalization_galoisLocalization p σ y))) x
 
@@ -301,8 +269,7 @@ theorem frobeniusCrystallineCompletion_logTeichmullerCrystalline_eq {ε : PreTil
   rw [logTeichmullerCrystalline_eq_ofRestricted p h hc,
     logTeichmullerCrystalline_eq_ofRestricted p h' hc']
   refine mapRingHom_restrict_ofRestricted (frobeniusLocalization p)
-    (fun _ hx => frobeniusLocalization_mem_finiteDividedPowers p (xi p) hx)
-    (map_pIdeal_frobeniusFiniteDividedPowers_le p (xi p)) _ _ fun N => ?_
+    (fun _ hx => frobeniusLocalization_mem_finiteDividedPowers p (xi p) hx) _ _ fun N => ?_
   rw [dividedPowerSum_restrictedLogSeries, dividedPowerSum_restrictedLogSeries, map_sum]
   refine Finset.sum_congr rfl fun n _ => ?_
   rw [frobeniusLocalization_logTerm, frobeniusLocalization_algebraMap, hc, hc', map_sub, map_one,
