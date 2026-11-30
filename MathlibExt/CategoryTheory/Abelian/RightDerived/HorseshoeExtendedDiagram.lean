@@ -156,7 +156,17 @@ theorem HorseshoeData.original_extClass_normalized (H : HorseshoeData S hS) :
       DerivedCategory.triangleOfSESδ H.extended_shortExact := by
   have h := congrArg (fun f => CategoryTheory.inv (DerivedCategory.Q.map H.res₃.ι') ≫ f)
     H.original_extClass_boundary
-  simpa only [Category.assoc, IsIso.inv_hom_id_assoc] using h
+  have hi : CategoryTheory.inv (DerivedCategory.Q.map H.res₃.ι') ≫
+      DerivedCategory.Q.map H.res₃.ι' = 𝟙 _ :=
+    IsIso.inv_hom_id (DerivedCategory.Q.map H.res₃.ι')
+  have hd : CategoryTheory.inv (DerivedCategory.Q.map H.res₃.ι') ≫
+      DerivedCategory.Q.map H.res₃.ι' ≫
+        DerivedCategory.triangleOfSESδ H.extended_shortExact =
+          DerivedCategory.triangleOfSESδ H.extended_shortExact :=
+    (Category.assoc _ _ _).symm.trans
+      ((congrArg (fun k => k ≫ DerivedCategory.triangleOfSESδ H.extended_shortExact) hi).trans
+        (Category.id_comp _))
+  exact h.trans hd
 
 end CategoryTheory.Functor.RightDerived
 
