@@ -74,8 +74,10 @@ def utilization (k : Resource) : ℝ := o.busyTime k / o.duration
 elapsed time. -/
 def averageNumberInSystem : ℝ := o.systemArea / o.duration
 
-/-- Average service requirement per visit `B_k/C_k`, or `none` if resource `k` had no completions.
-For a resource whose completions are the system completions, this is `B_k/C`. -/
+/-- In-window busy time per observed resource completion `B_k/C_k`, or `none` if resource `k`
+had no completions. Service can cross a window endpoint, so this need not be the mean full
+service requirement of completed visits. If resource and system completions coincide, this is
+`B_k/C`. -/
 def servicePerVisit (k : Resource) : Option ℝ :=
   if 0 < o.resourceCompletions k then some (o.busyTime k / (o.resourceCompletions k : ℝ)) else none
 
@@ -96,8 +98,8 @@ requests, since the interval can cut across their sojourns or include time of ot
 def residencePerCompletion : Option ℝ :=
   if 0 < o.systemCompletions then some (o.systemArea / (o.systemCompletions : ℝ)) else none
 
-/-- When both counts are positive, service demand is the product of visit count and average
-service requirement per visit: `D_k = V_k * S_k`. -/
+/-- When both counts are positive, service demand is visit count times in-window busy time per
+observed resource completion: `D_k = V_k * S_k`. -/
 theorem serviceDemand_eq_visitCount_mul_servicePerVisit (k : Resource)
     (hSystem : 0 < o.systemCompletions) (hResource : 0 < o.resourceCompletions k) :
     o.serviceDemand k =
