@@ -47,8 +47,13 @@ private instance : Fintype H := Subtype.fintype (fun g : G => g ∈ H)
 private abbrev rightSet : Set G := {1, u, v}
 private abbrev leftSet : Set G := {1, u, v * s}
 private def T : H.RightTransversal := ⟨rightSet, by
-  unfold Subgroup.IsComplement
-  decide⟩
+  change Function.Bijective (fun z : H × rightSet => (z.1 : G) * (z.2 : G))
+  constructor
+  · change ∀ a b : H × rightSet,
+      (a.1 : G) * (a.2 : G) = (b.1 : G) * (b.2 : G) → a = b
+    decide
+  · change ∀ g : G, ∃ a : H × rightSet, (a.1 : G) * (a.2 : G) = g
+    decide⟩
 private def t0 : (T : Set G) := ⟨1, by
   change 1 ∈ rightSet
   decide⟩
@@ -121,11 +126,22 @@ example : ¬ H.Normal := by
 
 example : IsComplement (H : Set G) rightSet := T.2
 example : IsComplement leftSet (H : Set G) := by
-  unfold Subgroup.IsComplement
-  decide
+  change Function.Bijective (fun z : leftSet × H => (z.1 : G) * (z.2 : G))
+  constructor
+  · change ∀ a b : leftSet × H,
+      (a.1 : G) * (a.2 : G) = (b.1 : G) * (b.2 : G) → a = b
+    decide
+  · change ∀ g : G, ∃ a : leftSet × H, (a.1 : G) * (a.2 : G) = g
+    decide
 example : ¬ IsComplement (H : Set G) leftSet := by
-  unfold Subgroup.IsComplement
-  decide
+  intro h
+  change Function.Bijective (fun z : H × leftSet => (z.1 : G) * (z.2 : G)) at h
+  let p : H × leftSet := (hs, ⟨u, by decide⟩)
+  let q : H × leftSet := (1, ⟨v * s, by decide⟩)
+  have hpq : (p.1 : G) * (p.2 : G) = (q.1 : G) * (q.2 : G) := by decide
+  have he : p = q := h.1 hpq
+  have hs1 := congrArg (fun z : H × leftSet => (z.1 : G)) he
+  exact (by decide : s ≠ 1) hs1
 
 example : (T.schreierRep t0 (u * v) : G) = u := congrArg Subtype.val rep_word
 example : (T.schreierFactor t0 (u * v) : G) = s := congrArg Subtype.val factor_word
@@ -168,11 +184,11 @@ example : Fin.partialProd (T.schreierFactorTuple t0 ![u, v]) (2 : Fin 3) =
 
 private abbrev C := Multiplicative (ZMod 2)
 private def topT : (⊤ : Subgroup C).RightTransversal := ⟨{1}, by
-  unfold Subgroup.IsComplement
-  decide⟩
+  change IsComplement (Set.univ : Set C) {(1 : C)}
+  exact Subgroup.isComplement_univ_singleton⟩
 private def botT : (⊥ : Subgroup C).RightTransversal := ⟨Set.univ, by
-  unfold Subgroup.IsComplement
-  decide⟩
+  change IsComplement ({(1 : C)} : Set C) Set.univ
+  exact Subgroup.isComplement_singleton_univ⟩
 private def top0 : (topT : Set C) := ⟨1, by
   change (1 : C) ∈ ({1} : Set C)
   decide⟩
