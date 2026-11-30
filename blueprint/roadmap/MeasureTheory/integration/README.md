@@ -27,4 +27,4 @@ The Lebesgue integral and its convergence theorems, modes of convergence of meas
 
 ## Sources
 
-- The oriented interval integral accumulates speed in the regular-curve case of [Tau Ceti’s geometric measure theory roadmap, G1](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/GeometricMeasureTheory/README.md#L106-L139).
+- [Tau Ceti’s geometric measure theory roadmap, G1](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/GeometricMeasureTheory/README.md#L106-L139): application of the oriented interval integral to the signed arc length of a regular curve.
