@@ -11,8 +11,17 @@ Linear and branching-time temporal logics interpreted over infinite words and tr
 - [Model checking for linear temporal logic](model-checking-for-linear-temporal-logic/README.md)
 
 - [Continuous stochastic logic](continuous-stochastic-logic.md)
+- [Probabilistic model checking](probabilistic-model-checking/README.md)
 
 - [Model-checking algorithms](model-checking-algorithms/README.md)
 - [Temporal specification](temporal-specification/README.md)
 
 - [Timed and infinite-state verification](timed-and-infinite-state-verification/README.md)
+- [Counting temporal logics](counting-temporal-logics/README.md)
+- [Interval temporal logics](interval-temporal-logics/README.md)
+- [Module checking](module-checking/README.md)
+- [Quantitative temporal logics](quantitative-temporal-logics/README.md)
+- [Strategy logic](strategy-logic/README.md)
+- [Temporal logics on data words](temporal-logics-on-data-words/README.md)
+- [Temporal logics with atoms](temporal-logics-with-atoms/README.md)
+- [Extensions of LTL with counting and data](extensions-of-ltl-with-counting-and-data/README.md)

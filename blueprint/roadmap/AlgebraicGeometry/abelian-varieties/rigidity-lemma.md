@@ -21,7 +21,7 @@ has no morphism to $V'$. The lemma shows that
 
 ## Depends on
 
-- [Abelian scheme](abelian-scheme.md), for the conventions on varieties
+- [Abelian scheme](abelian-schemes/abelian-scheme.md), for the conventions on varieties
 
 ## Proof depends on
 
