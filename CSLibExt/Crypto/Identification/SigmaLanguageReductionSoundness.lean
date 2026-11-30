@@ -38,6 +38,59 @@ open Cslib.Crypto.Framework Cslib.Probability.PMF
 
 variable {X W X' W' K Cm Ch Z : Type*}
 
+/-- **Special soundness from an assigned witness.** If a statement without its assigned witness
+has at most one accepting challenge for each commitment, extracting the assigned witness from
+any two accepting transcripts with distinct challenges satisfies special soundness. -/
+theorem specialSound_of_unique_challenge (P : SigmaProtocol X W K Cm Ch Z) (witness : X → W)
+    (hUnique : ∀ x a e z e' z', ¬ P.Rel x (witness x) →
+      P.verify x a e z = true → P.verify x a e' z' = true → e = e') :
+    P.SpecialSound (fun x _ _ _ _ _ => witness x) := by
+  intro x a e z e' z' hne h h'
+  by_contra hn
+  exact hne (hUnique x a e z e' z' hn h h')
+
+section PlanGame
+
+variable [Fintype Ch] [Nonempty Ch]
+
+/-- **The prover-plan experiment.** Sample a commitment and a response plan from `μ`, then sample
+an independent uniform challenge from the finite nonempty type `Ch`. The outcome records whether
+the verifier accepts the selected response for `x`. -/
+noncomputable def planGame (P : SigmaProtocol X W K Cm Ch Z) (x : X)
+    (μ : PMF (Cm × (Ch → Z))) : PMF Bool :=
+  μ.bind fun s => (uniformOfFintype Ch).map fun e => P.verify x s.1 e (s.2 e)
+
+/-- **Soundness of the prover-plan experiment.** For a specially sound protocol and a statement
+with no witness, an arbitrary distribution of plans succeeds with probability at most `1 / |Ch|`
+against a uniform challenge from the finite nonempty challenge type. -/
+theorem winProb_planGame_le (P : SigmaProtocol X W K Cm Ch Z)
+    {ext : X → Cm → Ch → Z → Ch → Z → W} (hP : P.SpecialSound ext)
+    {x : X} (hx : ∀ w, ¬ P.Rel x w) (μ : PMF (Cm × (Ch → Z))) :
+    winProb (P.planGame x μ) ≤ 1 / Fintype.card Ch := by
+  rw [planGame]
+  refine (winProb_bind_le μ _ (fun _ => PMF.pure false)
+    (ε := 1 / (Fintype.card Ch : ℝ)) (by positivity) ?_).trans_eq ?_
+  · intro s _
+    simp only [winProb_pure, Bool.false_eq_true, ite_false, zero_add]
+    have hGame : P.cheatGame x (fun _ : PUnit.{1} => s.1) (fun _ => s.2) =
+        (uniformOfFintype Ch).map (fun e => P.verify x s.1 e (s.2 e)) := by
+      rw [cheatGame, ← uniformOfFintype_map_equiv (Equiv.punitProd.{0} Ch), PMF.map_comp]
+      rfl
+    rw [← hGame]
+    exact P.winProb_cheatGame_le hP hx _ _
+  · simp
+
+/-- **Prover plans under a language reduction.** With the same plan distribution and finite
+nonempty uniform challenge type, the derived experiment on `x` equals the source experiment on
+`g x`. No witness-preservation or reflection hypothesis is needed for this identity. -/
+theorem derive_planGame (P : SigmaProtocol X' W' K Cm Ch Z)
+    (R : X → W → Prop) (g : X → X') (f : X → W → W') (x : X)
+    (μ : PMF (Cm × (Ch → Z))) :
+    (P.derive R g f).planGame x μ = P.planGame (g x) μ := by
+  simp only [planGame, derive_verify]
+
+end PlanGame
+
 /-- **Language reductions transfer soundness of Sigma protocols.** For the protocol `Q` derived
 from `P` by using `g : X → X'` and `f : X → W → W'` to map statements and witnesses to `P`:
 
@@ -64,14 +117,11 @@ theorem derive_language_properties (P : SigmaProtocol X' W' K Cm Ch Z)
         P.SpecialHVZK sim → Q.SpecialHVZK (fun x e => sim (g x) e))) ∧
     ((∀ x, (∃ w', P.Rel (g x) w') → ∃ w, R x w) →
       ∀ [Fintype Ch] [Nonempty Ch],
-        let boundedBy := fun (verify : Cm → Ch → Z → Bool) (ε : ℝ) =>
-          ∀ μ : PMF (Cm × (Ch → Z)),
-            winProb (μ.bind fun s => (uniformOfFintype Ch).map fun e =>
-              verify s.1 e (s.2 e)) ≤ ε
-        (∀ ε : ℝ, (∀ x', (¬ ∃ w', P.Rel x' w') → boundedBy (P.verify x') ε) →
-          ∀ x, (¬ ∃ w, R x w) → boundedBy (Q.verify x) ε) ∧
+        (∀ ε : ℝ, (∀ x', (¬ ∃ w', P.Rel x' w') →
+          ∀ μ, winProb (P.planGame x' μ) ≤ ε) →
+          ∀ x, (¬ ∃ w, R x w) → ∀ μ, winProb (Q.planGame x μ) ≤ ε) ∧
         (∀ ext, P.SpecialSound ext →
-          ∀ x, (¬ ∃ w, R x w) → boundedBy (Q.verify x) (1 / Fintype.card Ch))) := by
+          ∀ x, (¬ ∃ w, R x w) → ∀ μ, winProb (Q.planGame x μ) ≤ 1 / Fintype.card Ch)) := by
   dsimp only
   constructor
   · intro hf
@@ -83,19 +133,10 @@ theorem derive_language_properties (P : SigmaProtocol X' W' K Cm Ch Z)
       fun w' hw' => hx (reflect x ⟨w', hw'⟩)
     constructor
     · intro ε hε x hx μ
-      simpa only [derive_verify] using hε (g x) (not_exists.mpr (hFalse x hx)) μ
+      rw [derive_planGame]
+      exact hε (g x) (not_exists.mpr (hFalse x hx)) μ
     · intro ext hExt x hx μ
-      simp only [derive_verify]
-      refine (winProb_bind_le μ _ (fun _ => PMF.pure false)
-        (ε := 1 / (Fintype.card Ch : ℝ)) (by positivity) ?_).trans_eq ?_
-      · intro s _
-        simp only [winProb_pure, Bool.false_eq_true, ite_false, zero_add]
-        have hGame : P.cheatGame (g x) (fun _ : PUnit.{1} => s.1) (fun _ => s.2) =
-            (uniformOfFintype Ch).map (fun e => P.verify (g x) s.1 e (s.2 e)) := by
-          rw [cheatGame, ← uniformOfFintype_map_equiv (Equiv.punitProd.{0} Ch), PMF.map_comp]
-          rfl
-        rw [← hGame]
-        exact P.winProb_cheatGame_le hExt (hFalse x hx) _ _
-      · simp
+      rw [derive_planGame]
+      exact P.winProb_planGame_le hExt (hFalse x hx) μ
 
 end Cslib.Crypto.Identification.SigmaProtocol
