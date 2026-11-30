@@ -11,7 +11,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Data.Nat.Log
 import Mathlib.Data.Set.Card
-import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Order.Interval.Set.Nat
 import MathlibExt.NumberTheory.GaussPrimitiveRoots
 
 /-!
@@ -40,8 +40,30 @@ namespace MathlibExt.Combinatorics.Additive.PowersOfTwoComplement
 
 private def cutoff (j : ℕ) : ℕ := (2 ^ (5 ^ j : ℕ))
 
-private def ruzsaSet : Set ℕ :=
+/-- **Ruzsa's complement set.** For each positive `j`, the set includes all positive multiples
+of `5^j` and their successors that are strictly less than `2^(5^(j+1))`. -/
+public def ruzsaSet : Set ℕ :=
   {a | ∃ j q e : ℕ, 0 < j ∧ 0 < q ∧ e ≤ 1 ∧ a = 5 ^ j * q + e ∧ a < cutoff (j + 1)}
+
+/-- **Membership below the first cutoff.** Below `2^25`, a natural number is in `ruzsaSet`
+exactly when it is at least `5` and has remainder `0` or `1` modulo `5`. -/
+public theorem mem_ruzsaSet_iff_of_lt {a : ℕ} (h : a < 2 ^ 25) :
+    a ∈ ruzsaSet ↔ 5 ≤ a ∧ (a % 5 = 0 ∨ a % 5 = 1) := by
+  constructor
+  · rintro ⟨j, q, e, hj, hq, he, rfl, -⟩
+    obtain ⟨r, hr⟩ := dvd_pow_self (5 : ℕ) (Nat.ne_of_gt hj)
+    have hrpos : 0 < r := by
+      refine Nat.pos_of_ne_zero ?_
+      rintro rfl
+      simp at hr
+    have hprod := Nat.mul_pos hrpos hq
+    rw [hr, mul_assoc]
+    have hm : (5 * (r * q) + e) % 5 = e := by
+      simp [Nat.add_mod, Nat.mod_eq_of_lt (by omega : e < 5)]
+    exact ⟨by omega, by rw [hm]; omega⟩
+  · rintro ⟨ha, hm⟩
+    refine ⟨1, a / 5, a % 5, by decide, Nat.div_pos ha (by decide), by omega, ?_, h⟩
+    rw [pow_one, Nat.add_comm, Nat.mod_add_div]
 
 private theorem exists_band {N : ℕ} (hN : 32 ≤ N) :
     ∃ n : ℕ, cutoff (n + 1) ≤ N ∧ N < cutoff (n + 2) := by
@@ -155,8 +177,6 @@ private theorem ncard_inter_le (N n : ℕ) :
       rcases this with rfl | rfl
       · exact Or.inl ⟨r * q, hb, by simpa [f] using hmul.symm⟩
       · exact Or.inr ⟨r * q, hb, by simp [g, hmul]⟩
-  have hcards (b : ℕ) : (Icc 1 b).ncard = b := by
-    rw [← Finset.coe_Icc, ncard_coe_finset, Nat.card_Icc, Nat.add_sub_cancel]
   calc
     _ ≤ (Icc 1 (cutoff n) ∪ (f '' Q ∪ g '' Q)).ncard :=
       ncard_le_ncard hsub ((finite_Icc _ _).union ((hQ.image f).union (hQ.image g)))
@@ -164,7 +184,7 @@ private theorem ncard_inter_le (N n : ℕ) :
       (ncard_union_le _ _).trans (Nat.add_le_add_left (ncard_union_le _ _) _)
     _ ≤ (Icc 1 (cutoff n)).ncard + (Q.ncard + Q.ncard) :=
       Nat.add_le_add_left (Nat.add_le_add (ncard_image_le hQ) (ncard_image_le hQ)) _
-    _ = _ := by rw [show Q.ncard = N / 5 ^ n from hcards _, hcards, two_mul]
+    _ = _ := by simp [Q, two_mul]
 
 private theorem counting_bound {N : ℕ} (hN : 32 ≤ N) :
     ((ruzsaSet ∩ Icc 1 N).ncard : ℝ) ≤ (75 * Real.log 2) * N / Real.log N := by
