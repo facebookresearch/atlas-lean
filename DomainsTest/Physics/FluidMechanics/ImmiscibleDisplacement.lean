@@ -104,3 +104,19 @@ example : (∀ s ∈ Icc (0 : ℝ) 1, fraction s ∈ Icc 0 1) ∧
     have hpde : HasDerivAt (fun y ↦ 6 * fraction (saturation 0 y))
         (-(3 * deriv (fun t ↦ saturation t x) 0)) x := hResult.2
     rw [hpde.deriv, add_neg_cancel]
+
+-- Zero total flux needs no nonzero-rate hypothesis, even for symbolic saturation and time.
+example (s t : ℝ) (hs : s ∈ Icc (0 : ℝ) (1 - 0)) :
+    ∀ x ∈ Ioo (-1 : ℝ) 1,
+      waterMobility s * 0 = 0 * fraction s ∧
+      HasDerivAt (fun _ : ℝ ↦ 0 * fraction s) 0 x := by
+  have h := immiscible_displacement_and_fractional_flow
+    (mobW := waterMobility) (mobO := oilMobility) (Swc := 0) (Sor := 0)
+    (fun a _ ↦ by rw [mobility_sum]; norm_num)
+  intro x hx
+  have hResult := h.2 (t := t) (φ := 3) (q := 0) (S := fun _ _ ↦ s) (drive := fun _ _ ↦ 0)
+    (by norm_num) (fun _ _ ↦ hs) (by intros; simp only [mul_zero, add_zero])
+    (fun y _ ↦ ⟨0, hasDerivAt_const t (3 * s), by
+      simpa only [neg_zero] using hasDerivAt_const y (waterMobility s * 0)⟩) x hx
+  refine ⟨hResult.1, ?_⟩
+  simpa only [fraction, (hasDerivAt_const t s).deriv, mul_zero, neg_zero] using hResult.2
