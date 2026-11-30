@@ -69,6 +69,24 @@ example : detour 0 = direct 0 ∧ detour 4 = direct 2 ∧
 example : ¬graph.LoopFreePath detour 2 :=
   fun h => (LTS.loopFreePath_iff.mp h).2 0 2 (by decide) (by decide) rfl
 
+-- All four steps of `0 → 1 → 2 → 1 → 3` are valid, but the two interior visits to 1 repeat.
+private def interiorGraph : LTS ℕ Unit where
+  Tr s _ t := (s = 0 ∧ t = 1) ∨ (s = 1 ∧ (t = 2 ∨ t = 3)) ∨ (s = 2 ∧ t = 1)
+
+private def interiorDetour : ℕ → ℕ
+  | 0 => 0
+  | 1 => 1
+  | 2 => 2
+  | 3 => 1
+  | _ => 3
+
+example : (∀ i < 4, interiorGraph.UnlabelledTr (interiorDetour i) (interiorDetour (i + 1))) ∧
+    ¬interiorGraph.LoopFreePath interiorDetour 4 := by
+  refine ⟨?_, fun h => (LTS.loopFreePath_iff.mp h).2 1 3 (by decide) (by decide) rfl⟩
+  intro i hi
+  have : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by omega
+  rcases this with rfl | rfl | rfl | rfl <;> exact ⟨(), by simp [interiorGraph, interiorDetour]⟩
+
 -- The nonzero-offset subpath has the edge 1 → 2. The full path's final singleton is legal too.
 example : (fun i => direct (i + 1)) 0 = 1 ∧ (fun i => direct (i + 1)) 1 = 2 ∧
     graph.Tr 1 () 2 ∧ (1 : ℕ) ≠ 2 :=
