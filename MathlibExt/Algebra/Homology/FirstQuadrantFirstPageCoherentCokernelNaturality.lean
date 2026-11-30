@@ -410,39 +410,6 @@ theorem horizontalFirstPageCoherentCokernelMapOfBicomplex_π
         cokernel.π (horizontalFirstPageCoherentMap L p) := by
   exact cokernel.π_desc _ _ _
 
-/-- For a nonnegative homological bicomplex K in an abelian
-category, the coherent cokernel isomorphism Φ_p : coker(t_p) ≅ D_p
-satisfies Φ_p ∘ π_p = Π_p.
-Here π_p is the cokernel projection from complete stage F_p,
-and Π_p is the complete top-column projection. -/
-@[reassoc]
-theorem horizontalFirstPageCoherentCokernelIso_π_hom
-    (K : HomologicalComplex₂ C (ComplexShape.down ℕ)
-      (ComplexShape.down ℕ)) (p : ℕ) :
-    cokernel.π (horizontalFirstPageCoherentMap K p) ≫
-        (horizontalFirstPageCoherentCokernelIso K p).hom =
-      horizontalCompleteDirectColumnProjectionMap K p := by
-  cases p with
-  | zero =>
-      change cokernel.π (horizontalFirstPageFiltrationMap K 0) ≫
-          (horizontalFirstPageCokernelIso K 0).hom =
-        horizontalCompleteDirectColumnProjectionMap K 0
-      unfold horizontalFirstPageCokernelIso
-        horizontalFirstPageCokernelToDirectColumn
-      rw [cokernel.π_desc]
-  | succ p =>
-      change cokernel.π (horizontalFirstPageNextFiltrationMap K p) ≫
-          (horizontalFirstPageAdjacentRightIso K p).hom =
-        horizontalCompleteDirectColumnProjectionMap K (p + 1)
-      dsimp [horizontalFirstPageAdjacentRightIso,
-        horizontalFirstPageNextCokernelIso,
-        horizontalFirstPageCokernelIso]
-      rw [cokernel.mapIso_hom]
-      rw [cokernel.π_desc_assoc]
-      simp only [Iso.refl_hom, Category.id_comp]
-      unfold horizontalFirstPageCokernelToDirectColumn
-      rw [cokernel.π_desc]
-
 /-- For a nonnegative homological bicomplex map f : K → L
 in an abelian category, the coherent cokernel comparisons satisfy
 Φ_(L,p) ∘ Q_p(f) = D_p(f) ∘ Φ_(K,p).

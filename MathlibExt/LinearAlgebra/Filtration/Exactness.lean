@@ -59,27 +59,6 @@ variable {A : Type v} [AddCommGroup A] [Module R A]
   {B : Type w} [AddCommGroup B] [Module R B]
   {C : Type t} [AddCommGroup C] [Module R C]
 
-/-- Let R be a ring, f : A →ₗ[R] B an R-linear map, and F,G families of submodules of A,B. Assume
-f(F_p) ⊆ G_p for every p ∈ ℕ. Then for a fixed p, f restricts to an R-linear map F_p → G_p,
-taking a stage element x to f(x) with its given membership in G_p. The module carriers may
-have independent universes. -/
-def filtrationStage (f : A →ₗ[R] B)
-    (F : ℕ → Submodule R A) (G : ℕ → Submodule R B)
-    (hf : ∀ p, ∀ x ∈ F p, f x ∈ G p) (p : ℕ) : F p →ₗ[R] G p where
-  toFun x := ⟨f x, hf p x x.property⟩
-  map_add' x y := by
-    apply Subtype.ext
-    exact f.map_add x y
-  map_smul' r x := by
-    apply Subtype.ext
-    exact f.map_smul r x
-
-@[simp]
-theorem filtrationStage_apply (f : A →ₗ[R] B)
-    (F : ℕ → Submodule R A) (G : ℕ → Submodule R B)
-    (hf : ∀ p, ∀ x ∈ F p, f x ∈ G p) (p : ℕ) (x : F p) :
-    (f.filtrationStage F G hf p x).val = f x.val := rfl
-
 /-- Let R be a ring, f : A →ₗ[R] B, and F,G submodule families with f(F_p) ⊆ G_p for every p. The
 restriction on stage p+1 induces an R-linear map F_{p+1}/(F_p∩F_{p+1}) →
 G_{p+1}/(G_p∩G_{p+1}). It sends the quotient class of x to the class of f(x). Preservation of
@@ -89,7 +68,7 @@ def filtrationLayerMap (f : A →ₗ[R] B)
     (hf : ∀ p, ∀ x ∈ F p, f x ∈ G p) (p : ℕ) :
     Submodule.FiltrationLayer F p →ₗ[R] Submodule.FiltrationLayer G p :=
   Submodule.mapQ (Submodule.filtrationLower F p) (Submodule.filtrationLower G p)
-    (f.filtrationStage F G hf (p + 1)) (by
+    (f.restrict (hf (p + 1))) (by
       intro x hx
       exact hf p x.val hx)
 
@@ -98,7 +77,7 @@ theorem filtrationLayerMap_mkQ (f : A →ₗ[R] B)
     (F : ℕ → Submodule R A) (G : ℕ → Submodule R B)
     (hf : ∀ p, ∀ x ∈ F p, f x ∈ G p) (p : ℕ) (x : F (p + 1)) :
     f.filtrationLayerMap F G hf p (Submodule.Quotient.mk x) =
-      Submodule.Quotient.mk (f.filtrationStage F G hf (p + 1) x) := rfl
+      Submodule.Quotient.mk (f.restrict (hf (p + 1)) x) := rfl
 
 /-- Let R be a ring, e : A →ₗ[R] B and d : B →ₗ[R] C preserve submodule families P,F,H,
 respectively. Fix p ∈ ℕ and assume range(e_p^gr)=ker(d_p^gr) for the induced maps on the
@@ -120,9 +99,9 @@ theorem exists_boundary_mod_filtration
   have hqz : d.filtrationLayerMap F H hd p qz = 0 := by
     change d.filtrationLayerMap F H hd p (Submodule.Quotient.mk zF) = 0
     rw [filtrationLayerMap_mkQ]
-    have hdz : d.filtrationStage F H hd (p + 1) zF = 0 := by
+    have hdz : d.restrict (hd (p + 1)) zF = 0 := by
       apply Subtype.ext
-      exact hz
+      simpa only [coe_restrict_apply] using hz
     rw [hdz]
     rfl
   have hrange : qz ∈ LinearMap.range (e.filtrationLayerMap P F he p) := by
@@ -132,7 +111,7 @@ theorem exists_boundary_mod_filtration
   obtain ⟨yP, rfl⟩ := Submodule.mkQ_surjective (Submodule.filtrationLower P p) qy
   refine ⟨yP.val, yP.property, ?_⟩
   have hzero : (Submodule.filtrationLower F p).mkQ
-      (zF - e.filtrationStage P F he (p + 1) yP) = 0 := by
+      (zF - e.restrict (he (p + 1)) yP) = 0 := by
     rw [map_sub]
     change qz - e.filtrationLayerMap P F he p
       ((Submodule.filtrationLower P p).mkQ yP) = 0

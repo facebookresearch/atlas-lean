@@ -23,7 +23,8 @@ cochain degree `-p-q`.
 
 These windows identify the first-page object at `(p,q)` with direct-column and vertical
 homology. The differential from `(p+1,q)` to `(p,q)` is the adjacent-column connecting map.
-Under the coherent vertical-homology isomorphisms, it is `(-1)^(q+1)` times `H_q(K.d(p+1,p))`.
+The coherent and existing canonical vertical-homology comparisons are proved equal. Under
+these canonical coordinates, the differential is `(-1)^(q+1)` times `H_q(K.d(p+1,p))`.
 The formulas include `p=0`, hence the edge from column one to column zero.
 -/
 
@@ -197,6 +198,39 @@ noncomputable def horizontalFirstPageCoherentCokernelIso :
       rw [horizontalFirstPageCoherentMap_succ]
       exact horizontalFirstPageAdjacentRightIso K p
 
+/-- For a nonnegative homological bicomplex K in an abelian
+category, the coherent cokernel isomorphism Φ_p : coker(t_p) ≅ D_p
+satisfies Φ_p ∘ π_p = Π_p.
+Here π_p is the cokernel projection from complete stage F_p,
+and Π_p is the complete top-column projection. -/
+@[reassoc]
+theorem horizontalFirstPageCoherentCokernelIso_π_hom
+    (K : HomologicalComplex₂ C (ComplexShape.down ℕ)
+      (ComplexShape.down ℕ)) (p : ℕ) :
+    cokernel.π (horizontalFirstPageCoherentMap K p) ≫
+        (horizontalFirstPageCoherentCokernelIso K p).hom =
+      horizontalCompleteDirectColumnProjectionMap K p := by
+  cases p with
+  | zero =>
+      change cokernel.π (horizontalFirstPageFiltrationMap K 0) ≫
+          (horizontalFirstPageCokernelIso K 0).hom =
+        horizontalCompleteDirectColumnProjectionMap K 0
+      unfold horizontalFirstPageCokernelIso
+        horizontalFirstPageCokernelToDirectColumn
+      rw [cokernel.π_desc]
+  | succ p =>
+      change cokernel.π (horizontalFirstPageNextFiltrationMap K p) ≫
+          (horizontalFirstPageAdjacentRightIso K p).hom =
+        horizontalCompleteDirectColumnProjectionMap K (p + 1)
+      dsimp [horizontalFirstPageAdjacentRightIso,
+        horizontalFirstPageNextCokernelIso,
+        horizontalFirstPageCokernelIso]
+      rw [cokernel.mapIso_hom]
+      rw [cokernel.π_desc_assoc]
+      simp only [Iso.refl_hom, Category.id_comp]
+      unfold horizontalFirstPageCokernelToDirectColumn
+      rw [cokernel.π_desc]
+
 /-- The mapping-cone comparison of a coherent window with its direct column.
 
 The mapping cone maps through the cokernel sequence and the coherent cokernel isomorphism to
@@ -208,6 +242,34 @@ noncomputable def horizontalFirstPageCoherentMappingConeToDirectColumn
   CochainComplex.mappingCone.descShortComplex
       (ShortComplex.cokernelSequence (horizontalFirstPageCoherentMap K p)) ≫
     (horizontalFirstPageCoherentCokernelIso K p).hom
+
+/-- The coherent cone comparison descends along the actual top-column projection. -/
+private theorem horizontalFirstPageCoherentMappingConeToDirectColumn_eq_desc
+    (p : ℕ) :
+    horizontalFirstPageCoherentMappingConeToDirectColumn K p =
+      CochainComplex.mappingCone.descShortComplex
+        (ShortComplex.mk (horizontalFirstPageCoherentMap K p)
+          (horizontalCompleteDirectColumnProjectionMap K p) (by
+            rw [← horizontalFirstPageCoherentCokernelIso_π_hom K p]
+            simp only [← Category.assoc, cokernel.condition, zero_comp])) := by
+  let T : ShortComplex (CochainComplex C ℤ) :=
+    ShortComplex.mk (horizontalFirstPageCoherentMap K p)
+      (horizontalCompleteDirectColumnProjectionMap K p) (by
+        rw [← horizontalFirstPageCoherentCokernelIso_π_hom K p]
+        simp only [← Category.assoc, cokernel.condition, zero_comp])
+  let φ : ShortComplex.cokernelSequence (horizontalFirstPageCoherentMap K p) ⟶ T :=
+    { τ₁ := 𝟙 _
+      τ₂ := 𝟙 _
+      τ₃ := (horizontalFirstPageCoherentCokernelIso K p).hom
+      comm₁₂ := by simp [T]
+      comm₂₃ := by
+        change 𝟙 _ ≫ horizontalCompleteDirectColumnProjectionMap K p =
+          cokernel.π (horizontalFirstPageCoherentMap K p) ≫
+            (horizontalFirstPageCoherentCokernelIso K p).hom
+        rw [Category.id_comp]
+        exact (horizontalFirstPageCoherentCokernelIso_π_hom K p).symm }
+  simpa [φ, T, horizontalFirstPageCoherentMappingConeToDirectColumn] using
+    (CochainComplex.mappingCone.descShortComplex_naturality φ).symm
 
 /-- The quasi-isomorphism from a coherent window cone to its direct column.
 
@@ -298,43 +360,6 @@ noncomputable def horizontalFirstPageCoherentDirectColumnIso (p q : ℕ) :
   horizontalFirstPageCoherentXIso K p q ≪≫
     horizontalFirstPageCoherentRelativeHomologyDirectColumnIso K p q
 
-/-- Precomposition transport of a cokernel-composition sequence.
-
-Given `f'=e.hom ≫ f` and an isomorphism from the cokernel-composition sequence of `f,g` to a
-short complex `T`, the transported sequence of `f',g` has an isomorphism to `T` together with
-its equality to the canonical composite. -/
-noncomputable def cokernelPrecompShortComplexIsoData
-    {X Y Z X' : CochainComplex C ℤ} (f : X ⟶ Y) (g : Y ⟶ Z)
-    (e : X' ≅ X) (f' : X' ⟶ Y) (h : f' = e.hom ≫ f)
-    {T : ShortComplex (CochainComplex C ℤ)}
-    (E : CategoryTheory.cokernelCompShortComplex f g ≅ T) :
-    { I : CategoryTheory.cokernelCompShortComplex f' g ≅ T //
-      I = CategoryTheory.cokernelCompShortComplexPrecompIsoOfEq f g e f' h ≪≫ E } := by
-  let P := CategoryTheory.cokernelCompShortComplexPrecompIsoOfEq f g e f' h
-  let full := P ≪≫ E
-  have hP : P.hom.τ₃ = 𝟙 _ :=
-    CategoryTheory.cokernelCompShortComplexPrecompIsoOfEq_hom_τ₃ f g e f' h
-  let I : CategoryTheory.cokernelCompShortComplex f' g ≅ T :=
-    ShortComplex.isoMk
-      ((ShortComplex.π₁.mapIso P) ≪≫ (ShortComplex.π₁.mapIso E))
-      ((ShortComplex.π₂.mapIso P) ≪≫ (ShortComplex.π₂.mapIso E))
-      (ShortComplex.π₃.mapIso E)
-      (by exact full.hom.comm₁₂)
-      (by
-        have hComm := full.hom.comm₂₃
-        change (P.hom.τ₂ ≫ E.hom.τ₂) ≫ T.g =
-          (CategoryTheory.cokernelCompShortComplex f' g).g ≫
-            (P.hom.τ₃ ≫ E.hom.τ₃) at hComm
-        rw [hP, Category.id_comp] at hComm
-        exact hComm)
-  refine ⟨I, ?_⟩
-  apply Iso.ext
-  apply ShortComplex.Hom.ext
-  · rfl
-  · rfl
-  · change E.hom.τ₃ = P.hom.τ₃ ≫ E.hom.τ₃
-    rw [hP, Category.id_comp]
-
 /-- The adjacent-column sequence of coherent filtration windows.
 
 The cokernel-composition short complex of a window map and its successor is isomorphic to the
@@ -348,13 +373,13 @@ noncomputable def horizontalFirstPageCoherentAdjacentShortComplexIso :
   | 0 => by
       exact horizontalFirstPageAdjacentShortComplexIso K 0
   | p + 1 => by
-      exact (cokernelPrecompShortComplexIsoData
+      exact CategoryTheory.cokernelCompShortComplexPrecompIsoOfEq
           (horizontalFirstPageFiltrationMap K (p + 1))
           (horizontalFirstPageNextFiltrationMap K (p + 1))
           (horizontalFirstPageMiddleStageIso K p)
           (horizontalFirstPageNextFiltrationMap K p)
-          (horizontalFirstPageNextFiltrationMap_eq_middle K p)
-          (horizontalFirstPageAdjacentShortComplexIso K (p + 1))).1
+          (horizontalFirstPageNextFiltrationMap_eq_middle K p) ≪≫
+        horizontalFirstPageAdjacentShortComplexIso K (p + 1)
 
 /-- The shared endpoint of consecutive adjacent-column comparisons.
 
@@ -405,7 +430,14 @@ theorem horizontalFirstPageCoherentAdjacentShortComplexIso_endpoint_coherence
   rw [horizontalFirstPageCoherentAdjacentShortComplexIso_hom_τ₁ K (p + 1)]
   cases p with
   | zero => rfl
-  | succ p => rfl
+  | succ p =>
+      exact CategoryTheory.cokernelCompShortComplexPrecompIsoOfEq_trans_hom_τ₃
+        (horizontalFirstPageFiltrationMap K (p + 1))
+        (horizontalFirstPageNextFiltrationMap K (p + 1))
+        (horizontalFirstPageMiddleStageIso K p)
+        (horizontalFirstPageNextFiltrationMap K p)
+        (horizontalFirstPageNextFiltrationMap_eq_middle K p)
+        (horizontalFirstPageAdjacentShortComplexIso K (p + 1))
 
 /-- The right endpoint map of a coherent adjacent-column comparison.
 
@@ -618,6 +650,46 @@ noncomputable def horizontalFirstPageCoherentVerticalHomologyIso (p q : ℕ) :
   horizontalFirstPageCoherentDirectColumnIso K p q ≪≫
     horizontalDirectColumnHomologyIso K p q
 
+/-- The coherent and canonical first-page comparisons are the same isomorphism.
+
+In a positive column the two lower endpoints are `p` and `(p+1)-1`. After identifying
+these equal indices, both cone comparisons descend through the same top-column projection.
+The zero-column comparison uses the original lower endpoint `-1`. Thus the intermediate
+window presentation does not change the canonical vertical-homology coordinates. -/
+theorem horizontalFirstPageCoherentVerticalHomologyIso_eq_canonical (p q : ℕ) :
+    horizontalFirstPageCoherentVerticalHomologyIso K p q =
+      horizontalFirstPageVerticalHomologyIso K p q := by
+  apply Iso.ext
+  cases p with
+  | zero =>
+      simp [horizontalFirstPageCoherentVerticalHomologyIso,
+        horizontalFirstPageCoherentDirectColumnIso,
+        horizontalFirstPageVerticalHomologyIso,
+        horizontalFirstPageRelativeHomologyVerticalIso,
+        horizontalFirstPageCoherentRelativeHomologyDirectColumnIso,
+        horizontalFirstPageRelativeHomologyDirectColumnIso,
+        horizontalFirstPageCoherentXIso, horizontalFirstPageXIso,
+        horizontalFirstPageCoherentMappingConeToDirectColumn_eq_desc,
+        horizontalFirstPageMappingConeToDirectColumn,
+        horizontalFirstPageDirectColumnShortComplex,
+        horizontalFirstPageCoherentMap, horizontalFirstPageFiltrationMap,
+        horizontalFirstPageCoherentLowerIndex, Category.assoc]
+  | succ p =>
+      simp [horizontalFirstPageCoherentVerticalHomologyIso,
+        horizontalFirstPageCoherentDirectColumnIso,
+        horizontalFirstPageVerticalHomologyIso,
+        horizontalFirstPageRelativeHomologyVerticalIso,
+        horizontalFirstPageCoherentRelativeHomologyDirectColumnIso,
+        horizontalFirstPageRelativeHomologyDirectColumnIso,
+        horizontalFirstPageCoherentXIso, horizontalFirstPageXIso,
+        horizontalFirstPageCoherentMappingConeToDirectColumn_eq_desc,
+        horizontalFirstPageMappingConeToDirectColumn,
+        horizontalFirstPageDirectColumnShortComplex,
+        horizontalFirstPageCoherentMap, horizontalFirstPageFiltrationMap,
+        horizontalFirstPageCoherentLowerIndex,
+        horizontalFirstPageLowerIndex, horizontalFirstPageUpperIndex,
+        Nat.cast_add, Nat.cast_one, add_sub_cancel_right, Category.assoc]
+
 /-- The adjacent connecting formula in vertical-homology coordinates.
 
 The coherent vertical-homology comparison identifies the first-page differential with the
@@ -649,5 +721,32 @@ theorem horizontalFirstPage_d_coherentVerticalHomology_eq_horizontal
         horizontalFirstPageHorizontalHomologyMap K p q) := by
   rw [horizontalFirstPage_d_coherentVerticalHomology_eq_adjacent K p q,
     horizontalFirstPageAdjacentVerticalConnectingMap_eq_horizontal K p q]
+
+/-- The first-page differential in the existing canonical vertical coordinates.
+
+For every `p,q ≥ 0`, the canonical first-page object comparison identifies the differential
+with the adjacent-column vertical connecting map. This includes the edge `p = 0`. -/
+theorem horizontalFirstPage_d_verticalHomology_eq_adjacent (p q : ℕ) :
+    ((horizontalFirstQuadrantSpectralSequence K).page 1).d
+        (p + 1, q) (p, q) ≫
+      (horizontalFirstPageVerticalHomologyIso K p q).hom =
+    (horizontalFirstPageVerticalHomologyIso K (p + 1) q).hom ≫
+      horizontalFirstPageAdjacentVerticalConnectingMap K p q := by
+  simpa only [horizontalFirstPageCoherentVerticalHomologyIso_eq_canonical] using
+    horizontalFirstPage_d_coherentVerticalHomology_eq_adjacent K p q
+
+/-- The signed horizontal homology map in canonical first-page coordinates.
+
+For every `p,q ≥ 0`, the differential from `(p+1,q)` to `(p,q)` is `(-1)^(q+1)` times
+`H_q(K.d (p+1) p)` under the existing canonical first-page vertical-homology comparison. -/
+theorem horizontalFirstPage_d_verticalHomology_eq_horizontal (p q : ℕ) :
+    ((horizontalFirstQuadrantSpectralSequence K).page 1).d
+        (p + 1, q) (p, q) ≫
+      (horizontalFirstPageVerticalHomologyIso K p q).hom =
+    (horizontalFirstPageVerticalHomologyIso K (p + 1) q).hom ≫
+      (((q + 1 : ℕ) : ℤ).negOnePow •
+        horizontalFirstPageHorizontalHomologyMap K p q) := by
+  simpa only [horizontalFirstPageCoherentVerticalHomologyIso_eq_canonical] using
+    horizontalFirstPage_d_coherentVerticalHomology_eq_horizontal K p q
 
 end HomologicalComplex₂

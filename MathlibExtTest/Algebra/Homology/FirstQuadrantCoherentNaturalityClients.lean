@@ -98,10 +98,10 @@ example : horizontalFirstPageCoherentConnectingMap K 0 0 =
   horizontalFirstPageCoherentConnectingMap_eq_adjacent K 0 0
 
 example : ((horizontalFirstQuadrantSpectralSequence K).page 1).d (1, 0) (0, 0) ≫
-    (horizontalFirstPageCoherentVerticalHomologyIso K 0 0).hom =
-      (horizontalFirstPageCoherentVerticalHomologyIso K 1 0).hom ≫
+    (horizontalFirstPageVerticalHomologyIso K 0 0).hom =
+      (horizontalFirstPageVerticalHomologyIso K 1 0).hom ≫
         (((0 + 1 : ℕ) : ℤ).negOnePow • horizontalFirstPageHorizontalHomologyMap K 0 0) :=
-  horizontalFirstPage_d_coherentVerticalHomology_eq_horizontal K 0 0
+  horizontalFirstPage_d_verticalHomology_eq_horizontal K 0 0
 
 /-- A genuine inner coefficient transition on the integer module. -/
 def innerDiagram : Fin 2 ⥤ ModuleCat ℤ := mk₁ (𝟙 Z + 𝟙 Z + 𝟙 Z)

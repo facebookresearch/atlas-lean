@@ -26,15 +26,17 @@ example {X Y Z X' : CochainComplex C ℤ} (f : X ⟶ Y) (g : Y ⟶ Z)
     (e : X' ≅ X) (f' : X' ⟶ Y) (h : f' = e.hom ≫ f)
     {T : ShortComplex (CochainComplex C ℤ)}
     (E : CategoryTheory.cokernelCompShortComplex f g ≅ T) :
-    (cokernelPrecompShortComplexIsoData f g e f' h E).1.hom.τ₃ = E.hom.τ₃ := by
-  rfl
+    (CategoryTheory.cokernelCompShortComplexPrecompIsoOfEq f g e f' h ≪≫ E).hom.τ₃ =
+      E.hom.τ₃ :=
+  CategoryTheory.cokernelCompShortComplexPrecompIsoOfEq_trans_hom_τ₃ f g e f' h E
 
 example {X Y Z X' : CochainComplex C ℤ} (f : X ⟶ Y) (g : Y ⟶ Z)
     (e : X' ≅ X) (f' : X' ⟶ Y) (h : f' = e.hom ≫ f)
     {T : ShortComplex (CochainComplex C ℤ)}
     (E : CategoryTheory.cokernelCompShortComplex f g ≅ T) :
-    (cokernelPrecompShortComplexIsoData f g e f' h E).1 =
-      CategoryTheory.cokernelCompShortComplexPrecompIsoOfEq f g e f' h ≪≫ E :=
-  (cokernelPrecompShortComplexIsoData f g e f' h E).2
+    (CategoryTheory.cokernelCompShortComplexPrecompIsoOfEq f g e f' h ≪≫ E).hom.τ₁ =
+      (CategoryTheory.Limits.cokernel.mapIso f' f e (Iso.refl _)
+        (by rw [h]; simp)).hom ≫ E.hom.τ₁ :=
+  CategoryTheory.cokernelCompShortComplexPrecompIsoOfEq_trans_hom_τ₁ f g e f' h E
 
 end HomologicalComplex₂.FirstQuadrantReconciledProviderClients
