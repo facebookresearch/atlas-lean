@@ -8,6 +8,7 @@ Relations between formal theories and their structures: first-order languages of
 - [Wilkie's conjecture](wilkie-s-conjecture/README.md)
 - [Morley's categoricity theorem](morley-categoricity-theorem.md)
 - [Zero-one law for first-order logic](zero-one-law-for-first-order-logic/README.md)
+- [WS1S: syntax, semantics and Gödel numbering](ws1s-syntax-semantics-and-g-del-numbering/README.md)
 
 - [Decidability of the real exponential field](decidability-of-the-real-exponential-field.md)
 - [Decidability of Laurent series fields in positive characteristic](decidability-of-laurent-series-fields-in-positive-characteristic.md)
@@ -24,3 +25,5 @@ Relations between formal theories and their structures: first-order languages of
 - [Locality and preservation in the finite](locality-and-preservation-in-the-finite/README.md)
 - [Undecidable theories of geometries and fields](undecidable-theories-of-geometries/README.md)
 - [Joint embedding for hereditary classes](joint-embedding-for-hereditary-classes/README.md)
+- [Ehrenfeucht–Fraïssé games on finite binary relations](ehrenfeucht-fra-ss-games-on-finite-binary-relati/README.md)
+- [Undecidable theories](undecidable-theories/README.md)
