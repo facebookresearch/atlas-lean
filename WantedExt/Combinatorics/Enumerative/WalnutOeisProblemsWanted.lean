@@ -16,6 +16,7 @@ import Mathlib.Data.List.Infix
 public import MathlibExt.Combinatorics.Enumerative.AntiTribonacci
 public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumGap
 public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumPalindromeLimit
+public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumPalindrome
 
 /-!
 # Problems from the OEIS settled with Walnut
@@ -140,18 +141,6 @@ public theorem_wanted upperWythoffUnsumWord_prefix_next {j : ℕ} {V : List ℕ}
     (3 :: V) <+: upperWythoffUnsumWord (j + 1) ∧
       ((upperWythoffUnsumWord (j + 1)).sum = (upperWythoffUnsumWord j).sum →
         upperWythoffUnsumWord (j + 1) = upperWythoffUnsumWord j)
-
-/-- **When one palindrome is a prefix of the next.** Let $g_k$ be the $k$-th gap between
-consecutive unsums (OEIS A260317), counted from zero, and let $m_0 < m_1 < \cdots$ be the
-markers, the indices $k \ge 10$ with $g_k = 2$, in increasing order. For $i \ge 1$ let $W_i$
-be the word of the gaps $g_k$ with $m_{2i-2} < k < m_{2i-1}$, in increasing order of $k$. Then
-for every $i \ge 1$, the word $W_i$ is a prefix of $W_{i+1}$ if and only if $i$ is odd.
-
-Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
-Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
-Lemma 7 (`jis-2025-25.3.8-lem-7`). -/
-public theorem_wanted upperWythoffUnsumPalindrome_isPrefix_succ_iff {i : ℕ} (hi : 1 ≤ i) :
-    upperWythoffUnsumPalindrome i <+: upperWythoffUnsumPalindrome (i + 1) ↔ Odd i
 
 /-- **Recursion for the words $W_i$ of the unsum gap sequence.** For each $i$ let $V_i$ be the
 word $W_i$ with its first and last digit removed, write $|W|$ for the length of a word $W$, and
