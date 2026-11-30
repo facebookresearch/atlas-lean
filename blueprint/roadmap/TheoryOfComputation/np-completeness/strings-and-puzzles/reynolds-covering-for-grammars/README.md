@@ -2,11 +2,6 @@
 
 ## A. REYNOLDS COVERING FOR CONTEXT-FREE GRAMMARS
 
-- [Grammar data in REYNOLDS COVERING FOR CONTEXT-FREE GRAMMARS](grammar-data.md)
-- [Instances of REYNOLDS COVERING FOR CONTEXT-FREE GRAMMARS](reynolds-covering-instance.md)
-- [To sum in REYNOLDS COVERING FOR CONTEXT-FREE GRAMMARS](to-sum.md)
-- [To encoded cfg in REYNOLDS COVERING FOR CONTEXT-FREE GRAMMARS](to-encoded-cfg.md)
-- [Grammar well formed in REYNOLDS COVERING FOR CONTEXT-FREE GRAMMARS](grammar-well-formed.md)
 - [Well-formed instances of REYNOLDS COVERING FOR CONTEXT-FREE GRAMMARS](well-formed-2.md)
 - [Feasible instances of REYNOLDS COVERING FOR CONTEXT-FREE GRAMMARS](reynolds-covering-feasible.md)
 - [REYNOLDS COVERING FOR CONTEXT-FREE GRAMMARS as a decision problem](reynolds-covering-dec.md)
