@@ -64,6 +64,7 @@ public theorem_wanted wythoffPass_pPositions_le_eight (x y : ℕ) (hx : x ≤ 8)
       (wythoffPassGrundy x y true = 0 ↔ (x, y) ∈ wythoffPassSetB) ∧
       (wythoffPlusStoneGrundy x y true = 0 ↔ (x, y) ∈ wythoffPassSetC)
 
+
 /-- **Away from the corner, P-positions with a pass are Wythoff's Grundy-one positions.** Let
 $\mathcal{G}_1(x, y, p)$ be the Grundy numbers of Wythoff's game with a pass, where $p = 1$ means
 the pass is still available and $p = 0$ means it has been used, so that $\mathcal{G}_1(x, y, 0)$
