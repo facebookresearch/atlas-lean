@@ -40,6 +40,7 @@ public import Mathlib.Data.Finset.Sort
 public import Mathlib.Algebra.Order.Ring.Rat
 public import MathlibExt.GameTheory.FastVanDerWaerdenGame
 public import MathlibExt.Combinatorics.FastVanDerWaerdenGameIsSymmetricOfMakerWinsWithinCard
+public import MathlibExt.Combinatorics.FastVanDerWaerdenGameMakerWinsWithinOfTree
 
 set_option autoImplicit false
 
@@ -187,32 +188,6 @@ Generalized van der Waerden Game*, INTEGERS 26 (2026), Article A40, Theorem 7
 public theorem_wanted makerWinsWithin_five_of_card_eq_four (S : Finset ℕ)
     (hS : S.card = 4) :
     MakerWinsWithin S 5 ∅ ∅
-
-/-- **Tree criterion for fast wins.** Let $S$ be a finite set of natural numbers and $p$ a
-natural number. Let $T$ be a finite rooted tree with root $r$ whose vertices are pairwise
-distinct rationals, such that every path from $r$ down to a vertex has at most $p$ vertices and
-some such path has exactly $p$ vertices (so $T$ has height $p - 1$). Suppose that for every leaf
-$v$ the set of vertices on the path from $r$ to $v$ contains a copy $aS + b$ of $S$ with
-rationals $a > 0$ and $b$, and that every vertex other than the root that is not a leaf has at
-least two children. Then, starting from the position where no number has been claimed, Maker
-wins the $S$-game within $p$ moves.
-
-The tree is given by the finite set of its root-to-vertex paths, each recorded as the list of
-rationals along it.
-
-Source: Alpert, Barham, Freidin, Tan, and Weiner, *Fast Winning Strategies in a
-Generalized van der Waerden Game*, INTEGERS 26 (2026), Article A40, Proposition 1
-(`integers-2026-A40-prop-1`). -/
-public theorem_wanted makerWinsWithin_of_tree (S : Finset ℕ) (p : ℕ) (r : ℚ)
-    (N : Finset (List ℚ)) (hroot : [r] ∈ N) (hstart : ∀ l ∈ N, [r] <+: l)
-    (hprefix : ∀ l ∈ N, ∀ l', l' <+: l → l' ≠ [] → l' ∈ N)
-    (hdistinct : ∀ l₁ ∈ N, ∀ l₂ ∈ N, l₁.getLast? = l₂.getLast? → l₁ = l₂)
-    (hheight : (∀ l ∈ N, l.length ≤ p) ∧ ∃ l ∈ N, l.length = p)
-    (hcopy : ∀ l ∈ N, (∀ x, l ++ [x] ∉ N) →
-      ∃ C ⊆ l.toFinset, IsRatCopy (S.image fun s : ℕ => (s : ℚ)) C)
-    (hdeg : ∀ l ∈ N, l ≠ [r] → (∃ x, l ++ [x] ∈ N) →
-      2 ≤ (N.filter fun l' => l <+: l' ∧ l'.length = l.length + 1).card) :
-    MakerWinsWithin S p ∅ ∅
 
 end
 
