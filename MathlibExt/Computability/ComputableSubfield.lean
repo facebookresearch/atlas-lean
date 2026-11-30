@@ -29,7 +29,7 @@ structure on the subfield, and the operations are `Computable`.
 * G. Pogudin, T. Scanlon and M. Wibmer, *Solving difference equations in sequences: universality
   and undecidability*, Forum Math. Sigma 8 (2020), e33, Section 3.2.
 * M. O. Rabin, *Computable algebra, general theory and theory of computable fields*, Trans. Amer.
-  Math. Soc. 95 (1960), 341–360, the original source of the notion, as restated in Section 1 of
+  Math. Soc. 95 (1960), 341–360, cited together with A. I. Mal'cev (1961) in Section 1 of
   Harrison-Trainor, Melnikov and Miller.
 -/
 
@@ -45,7 +45,7 @@ injective numbering whose decoding is primitive recursive, so that it is decidab
 code elements), in such a way that the field operations of `k₀`, addition, multiplication,
 negation and inversion (with $0^{-1} = 0$), become computable functions on these numbers. The
 field `K` itself may be uncountable, and a field `F` is computable when `⊤ : Subfield F` is.
-(Rabin, *Trans. Amer. Math. Soc.* 95 (1960), the original source of the notion, as restated in
+(Rabin, *Trans. Amer. Math. Soc.* 95 (1960), cited together with Mal'cev (1961) in
 Harrison-Trainor, Melnikov and Miller, *Canad. J. Math.* 69 (2017), Section 1; Pogudin, Scanlon
 and Wibmer, *Forum Math. Sigma* 8 (2020), Section 3.2.) -/
 def IsComputable (k₀ : Subfield K) : Prop :=
