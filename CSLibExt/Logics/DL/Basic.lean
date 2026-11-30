@@ -21,9 +21,12 @@ Platzer, _Overview of Logical Foundations of Cyber-Physical Systems_
 (arXiv:1910.11232, Defs 1 and 3), plus the nondeterministic assignment
 `x := *` used in KeYmaera X; the polynomial-terms remark after Def 1
 motivates the term fragment (the overview gives no term grammar). The
-ODE program construct is syntax here; its meaning is a parameter
-`Evolution` that a continuous semantics defined elsewhere would
-instantiate. Everything discrete is interpreted directly, following Defs 2
+ODE program construct is raw syntax here: an equation system is a list
+of variable-term pairs, so empty systems and systems giving two
+equations to one variable are representable, and dL well-formedness
+(each variable bound at most once) is not enforced. Its meaning is a
+parameter `Evolution` that a continuous semantics defined elsewhere
+would instantiate. Everything discrete is interpreted directly, following Defs 2
 and 4 (with `x := *` choosing any real value): assignments (deterministic
 and nondeterministic), tests, choice, sequencing, loops, first order real
 arithmetic over states, boxes and diamonds.
@@ -82,7 +85,9 @@ inductive Formula (V : Type u) where
 discrete assignments $x := e$, nondeterministic assignments $x := *$ (a
 standard extension beyond Def 1, as used in KeYmaera X), tests $?Q$,
 differential equations with evolution domains, nondeterministic choice,
-sequential composition, and repetition (arXiv:1910.11232, Def 1). -/
+sequential composition, and repetition (arXiv:1910.11232, Def 1). This
+is raw syntax: the equation list of an ODE program may be empty or name
+a variable more than once; dL well-formedness is not enforced. -/
 inductive Program (V : Type u) where
   | assign (x : V) (e : Term V) : Program V
   | assignAny (x : V) : Program V
@@ -101,8 +106,8 @@ def Formula.iff {V : Type u} (P Q : Formula V) : Formula V :=
 /-- **Evolution relation parameter.** The meaning of an ODE program: given the
 equation system and the set of states satisfying the evolution domain, a
 relation between start and end states. A continuous semantics defined
-elsewhere instantiates `Evolution`; for ODE-free programs and formulas,
-every discrete clause here is independent of the choice. -/
+elsewhere instantiates `Evolution`. Only the `ode` case of `ProgRel`
+calls this parameter directly. -/
 abbrev Evolution (V : Type u) :=
   List (V × Term V) → Set (State V) → State V → State V → Prop
 
