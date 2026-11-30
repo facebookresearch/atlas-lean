@@ -8,6 +8,7 @@ A posteriori bounds for computed eigenvalues: for a Hermitian matrix, a unit vec
 - [Rayleigh quotient error and the spectral gap](rayleigh-quotient-error-and-the-spectral-gap.md)
 - [Residual bound on the angle to an eigenspace](eigenvector-angle-residual-bound.md)
 - [An isolated union of Gerschgorin discs holds as many eigenvalues as discs](gerschgorin-discs-isolated-union-counts-eigenvalues.md)
+- [Davis–Kahan sin θ theorem with a population eigengap](davis-kahan-sin-theta-theorem.md)
 
 ## The power method
 
@@ -16,6 +17,7 @@ A posteriori bounds for computed eigenvalues: for a Hermitian matrix, a unit vec
 - [Rate of convergence of the power iterates](power-iterates-converge-at-the-rate-of-the-subdominant-eigenvalues.md)
 - [Convergence of the power method](convergence-of-the-power-method.md)
 - [Convergence of the power method with max-component normalization](normalized-power-method-converges.md)
+- [Convergence of inverse iteration](convergence-of-inverse-iteration.md)
 - [Convergence of subspace iteration](subspace-iteration-converges.md)
 - [Wielandt deflation](wielandt-deflation.md)
 - [Gerschgorin's circle theorem](gerschgorin-circle-theorem.md)

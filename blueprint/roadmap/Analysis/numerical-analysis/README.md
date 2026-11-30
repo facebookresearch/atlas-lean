@@ -11,6 +11,7 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [Eigenvalue error bounds](eigenvalue-error-bounds/README.md)
 - [Error bounds for finite sums](error-bounds-for-finite-sums/README.md)
 - [Euler method](euler-method/README.md)
+- [Fixed-point iteration](fixed-point-iteration/README.md)
 - [Finite element method in one dimension](finite-element-method-in-one-dimension/README.md)
 - [Interval arithmetic](interval-arithmetic/README.md)
 - [Line search methods](line-search-methods/README.md)
@@ -25,6 +26,7 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [Rungeâ€“Kutta methods](runge-kutta-methods/README.md)
 - [Stationary iterative methods](stationary-iterative-methods/README.md)
 - [Strang's lemma](strang-s-lemma/README.md)
+- [Trapezoidal quadrature](trapezoidal-quadrature/README.md)
 - [Trust-region methods](trust-region-methods/README.md)
 - [Decidability and complexity of bounded delta-SMT](decidability-and-complexity-of-bounded-delta-smt.md)
 - [delta-weakening and delta-complete decision procedures](delta-weakening-and-delta-complete-decision-procedures.md)
@@ -37,6 +39,8 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [Upwind scheme](upwind-scheme/README.md)
 - [Finite-volume schemes for transport](finite-volume-schemes-for-transport/README.md)
 - [Operator splitting](operator-splitting/README.md)
+- [Scientific and engineering computing curriculum](scientific-computing-curriculum.md)
+- [Numerical foundations: a reading path through numerical methods and numerical linear algebra](numerical-foundations-curriculum.md)
 
 ## Related topics
 
