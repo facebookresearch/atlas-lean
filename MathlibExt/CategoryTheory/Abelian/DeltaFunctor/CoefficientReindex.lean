@@ -90,7 +90,8 @@ theorem precomposeComparisonIso_hom_app_app (L : W ⥤ A) [L.Additive]
   have hPoint := congrArg (fun t => t.app X) hDegree
   refine hx.trans (hPoint.trans ?_)
   simp only [a, c, precomposeCompIso_inv_app, precomposeCompIso_hom_app,
-    delta_precompose_map_app, NatTrans.comp_app, Functor.associator_hom_app,
+    delta_precompose_map_app]
+  simp only [NatTrans.comp_app, Functor.associator_hom_app,
     Functor.associator_inv_app, Functor.whiskerLeft_app, Category.id_comp, Category.comp_id]
 
 /-- Under the preadditive and exact-source hypotheses of `precomposeComparisonIso`,
