@@ -45,13 +45,13 @@ omit [IsStrictOrderedRing K] in
 theorem fastTwoSum_fst (p : ℕ) (a b : K) :
     (fastTwoSum p a b).1 = fl p (a + b) := rfl
 
-/-- First component of `fastTwoSum` is a float. -/
+/-- For `p ≥ 1`, the first component of `fastTwoSum` is a `p`-bit float. -/
 theorem isFloat_fastTwoSum_fst (hp : 1 ≤ p) {a b : K} :
     IsFloat p (fastTwoSum p a b).1 := by
   rw [fastTwoSum_fst]
   exact isFloat_fl hp _
 
-/-- Second component of `fastTwoSum` is a float. -/
+/-- For `p ≥ 1`, the second component of `fastTwoSum` is a `p`-bit float. -/
 theorem isFloat_fastTwoSum_snd (hp : 1 ≤ p) {a b : K} :
     IsFloat p (fastTwoSum p a b).2 := by
   unfold fastTwoSum
@@ -538,7 +538,8 @@ private theorem isFloat_sub_second' {p : ℕ} (hp : 1 ≤ p) {a b : K}
         have h2 : b ≤ 2 * (fl p (a + b) - a) := by linarith
         exact isFloat_sub hb hq h1 h2
 
-/-- FastTwoSum is error-free when `|b| ≤ |a|`. -/
+/-- For precision `p ≥ 1` and two `p`-bit binary floating-point inputs
+with `|b| ≤ |a|`, the two components sum exactly to `a + b`. -/
 theorem fastTwoSum_add (hp : 1 ≤ p) {a b : K} (ha : IsFloat p a)
     (hb : IsFloat p b) (h : |b| ≤ |a|) :
     (fastTwoSum p a b).1 + (fastTwoSum p a b).2 = a + b := by
