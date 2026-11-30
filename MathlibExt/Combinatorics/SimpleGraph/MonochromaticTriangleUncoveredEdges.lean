@@ -99,15 +99,16 @@ private lemma card_ordered_pairs {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableR
       · exact ⟨(x, y), Finset.mem_filter.mpr ⟨Finset.mem_univ _, h, hxy⟩, rfl⟩
       · exact ⟨(y, x), Finset.mem_filter.mpr ⟨Finset.mem_univ _, h, hxy.symm⟩, Sym2.eq_swap⟩
 
-/-- **Counting uncovered edges by ordered representatives.** The bound for every `n ≥ 7` and
-red/blue colouring `c` is equivalent to counting only pairs `x < y` for which no third vertex
-has both edges to `x` and `y` of colour `c s(x, y)`. -/
-public theorem uncoveredEdgesAtMostQuarter_iff : uncoveredEdgesAtMostQuarter ↔
-    ∀ (n : ℕ), 7 ≤ n → ∀ c : Sym2 (Fin n) → Fin 2,
+/-- **Cardinality of uncovered edges by increasing pairs.** In any two-colouring `c` of `K_n`,
+the number of unordered edges with distinct endpoints that lie in no monochromatic triangle is
+the number of pairs `x < y` for which no `z ≠ x, y` has both edges to `x` and `y` of the colour
+of `{x, y}`. -/
+public theorem ncard_uncovered_edges_eq_card_ordered_pairs {n : ℕ} (c : Sym2 (Fin n) → Fin 2) :
+    {e : Sym2 (Fin n) | ∃ x y, x ≠ y ∧ e = s(x, y) ∧ ¬ InMonoTriangle c x y}.ncard =
       (Finset.univ.filter fun p : Fin n × Fin n => p.1 < p.2 ∧
         ¬ ∃ z, z ≠ p.1 ∧ z ≠ p.2 ∧ c s(p.1, z) = c s(p.1, p.2) ∧
-          c s(p.2, z) = c s(p.1, p.2)).card ≤ n ^ 2 / 4 := by
-  have h (n : ℕ) (c : Sym2 (Fin n) → Fin 2) :
+          c s(p.2, z) = c s(p.1, p.2)).card := by
+  have h :
       (Finset.univ.filter fun p : Fin n × Fin n => p.1 < p.2 ∧
         ¬ ∃ z, z ≠ p.1 ∧ z ≠ p.2 ∧ c s(p.1, z) = c s(p.1, p.2) ∧
           c s(p.2, z) = c s(p.1, p.2)) =
@@ -117,8 +118,19 @@ public theorem uncoveredEdgesAtMostQuarter_iff : uncoveredEdgesAtMostQuarter ↔
     rw [Finset.mem_filter, Finset.mem_filter]
     exact ⟨fun ⟨hm, hlt, hn⟩ => ⟨hm, hlt, hlt.ne, hn⟩,
       fun ⟨hm, hlt, _, hn⟩ => ⟨hm, hlt, hn⟩⟩
+  rw [h, card_ordered_pairs, card_uncoveredGraph]
+
+/-- **Equivalent forms of the Erdős 639 bound.** The universal bound $\lfloor n^2/4 \rfloor$
+on uncovered unordered edges for every $n \ge 7$ and every two-colouring of $K_n$ is equivalent
+to the same universal bound on increasing pairs `x < y` for which no `z ≠ x, y` has both edges
+to `x` and `y` of the colour of `{x, y}`. -/
+public theorem uncoveredEdgesAtMostQuarter_iff : uncoveredEdgesAtMostQuarter ↔
+    ∀ (n : ℕ), 7 ≤ n → ∀ c : Sym2 (Fin n) → Fin 2,
+      (Finset.univ.filter fun p : Fin n × Fin n => p.1 < p.2 ∧
+        ¬ ∃ z, z ≠ p.1 ∧ z ≠ p.2 ∧ c s(p.1, z) = c s(p.1, p.2) ∧
+          c s(p.2, z) = c s(p.1, p.2)).card ≤ n ^ 2 / 4 := by
   unfold uncoveredEdgesAtMostQuarter
-  simp only [h, card_ordered_pairs, card_uncoveredGraph]
+  simp only [ncard_uncovered_edges_eq_card_ordered_pairs]
 
 private lemma degree_le_card_of_neighbors {n : ℕ} {c : Sym2 (Fin n) → Fin 2} {x : Fin n}
     (s : Finset (Fin n)) (h : ∀ y, (uncoveredGraph c).Adj x y → y ∈ s) :
