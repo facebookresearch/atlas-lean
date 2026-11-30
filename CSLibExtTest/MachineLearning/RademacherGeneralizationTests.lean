@@ -258,14 +258,14 @@ example (n : ℕ) (hn : 0 < n) :
       fun _ => tendsto_const_nhds⟩⟩ hn ermFalse ermFalse_isERM hA_meas true
 
 /-- Boolean ERM rule through the empirical excess-risk bound. -/
-example (n : ℕ) (hn : 0 < n) (δ : ℝ) (hδ : 0 < δ) : 1 - δ ≤
+example (n : ℕ) (hn : 0 < n) (δ : ℝ) (hδ : 0 < δ) :
     (Measure.pi fun _ : Fin n => (Measure.dirac true : Measure Bool)).real
-      {S | ∀ ĥ : Bool, (∀ j, (n : ℝ)⁻¹ * ∑ k, boolLoss ĥ (S k) ≤
-        (n : ℝ)⁻¹ * ∑ k, boolLoss j (S k)) →
-        (∫ z, boolLoss ĥ z ∂(Measure.dirac true : Measure Bool)) -
-          (∫ z, boolLoss true z ∂(Measure.dirac true : Measure Bool)) ≤
-          2 * rademacherComplexity (sampleValues (Set.range boolLoss) S) +
-          4 * (1 - 0) * √(log (3 / δ) / (2 * n))} :=
+      {S | ∃ ĥ : Bool, (∀ j, (n : ℝ)⁻¹ * ∑ k, boolLoss ĥ (S k) ≤
+        (n : ℝ)⁻¹ * ∑ k, boolLoss j (S k)) ∧
+        2 * rademacherComplexity (sampleValues (Set.range boolLoss) S) +
+          4 * (1 - 0) * √(log (3 / δ) / (2 * n)) <
+          (∫ z, boolLoss ĥ z ∂(Measure.dirac true : Measure Bool)) -
+          (∫ z, boolLoss true z ∂(Measure.dirac true : Measure Bool))} ≤ δ :=
   rademacher_erm_excessRisk_empirical_highProb (Measure.dirac true : Measure Bool)
     (fun b => boolLoss_measurable b) boolLoss_mem_Icc_bool
     ⟨Set.univ, Set.countable_univ, fun b => ⟨fun _ => b, fun _ => Set.mem_univ b,
