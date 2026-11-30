@@ -18,3 +18,5 @@ Compartmental, renewal and branching-process models of infectious disease transm
 - [Reproduction numbers](reproduction-numbers/README.md)
 - [Multi-strain models](multi-strain-models/README.md)
 - [Vector-borne disease models](vector-borne-disease-models/README.md)
+- [Epidemic games](epidemic-games/README.md)
+- [Fractional, spatial and discrete SIR-type models](fractional-spatial-and-discrete-sir-type-models/README.md)
