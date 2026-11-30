@@ -1,6 +1,17 @@
 # Algebraic topology
 
-Homotopy groups, singular homology and other algebraic invariants of spaces, with classical theorems such as Brouwer's fixed-point theorem, Borsuk–Ulam, Hurewicz and Hopf invariant one, and their use on data in topological data analysis: Čech and Vietoris–Rips complexes, persistence modules and barcodes, and Mapper.
+Algebraic invariants of spaces and spectra: homotopy, homology and cohomology, manifold duality, spectral sequences, complex cobordism, and chromatic homotopy theory. Also includes classical applications to fixed points and topological data analysis.
+
+## Foundations and stable theory
+
+- [Homotopy and CW complexes](homotopy-and-cw-complexes/README.md)
+- [Homology and cohomology](homology-and-cohomology/README.md)
+- [Spectral sequences](spectral-sequences/README.md)
+- [Stable homotopy theory](stable-homotopy-theory/README.md)
+- [Complex-oriented cohomology](complex-oriented-cohomology/README.md)
+- [Chromatic homotopy theory](chromatic-homotopy-theory/README.md)
+
+## Further topics and applications
 
 - [Adapting families of maps to open covers](adapting-families-of-maps-to-open-covers/README.md)
 - [Bing's house with two rooms](bing-s-house-with-two-rooms/README.md)

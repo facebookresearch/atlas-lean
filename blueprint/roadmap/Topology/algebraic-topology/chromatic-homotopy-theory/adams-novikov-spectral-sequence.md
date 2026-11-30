@@ -1,0 +1,19 @@
+# The Adams–Novikov spectral sequence
+
+The $BP$-based Adams resolution of a spectrum builds an Adams tower using the unit of $BP$. The flat Hopf algebroid $(BP_*,BP_*BP)$ describes its algebraic input. For a bounded-below $p$-local spectrum $X$, the usual $BP$-based spectral sequence takes the form
+
+$$E_2^{s,t}=\operatorname{Ext}^{s,t}_{BP_*BP}(BP_*,BP_*X)\Longrightarrow\pi_{t-s}X.$$
+
+The Ext groups are comodule Ext; $s$ is the cobar degree and $t$ the internal degree. An Adams tower in general computes the homotopy of its totalization. Here the fibre of $S_{(p)}\to BP$ has vanishing homotopy in degrees $\le0$. Its successive smash powers therefore become arbitrarily connective when smashed with a bounded-below $X$, giving convergence to $X$. The target is $p$-local, not implicitly $p$-complete.
+
+The comodule records strict $p$-typical coordinate changes, so calculations can be organized by invariant height ideals. This is the link between formal groups and stable stems: the $E_2$-page is algebraic, while differentials and extension problems still have to be resolved to find homotopy groups.
+
+## Depends on
+
+- [The Brown–Peterson spectrum](brown-peterson-spectrum.md)
+
+## Sources
+
+- Douglas C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://doi.org/10.1090/chel/347), 2nd ed., the Adams–Novikov spectral sequence and its $BP$ formulation.
+- Paul G. Goerss, [*The Adams–Novikov Spectral Sequence and the Homotopy Groups of Spheres*](https://arxiv.org/abs/0802.1006), lecture survey for the comodule description and chromatic methods.
+- Jacob Lurie, [*The Adams Spectral Sequence for MU*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture9.pdf), Lecture 9, for the tower and Hopf algebroid description.

@@ -1,0 +1,19 @@
+# Local coefficient systems
+
+A local system of abelian groups on $X$ is a functor
+$\Pi_1(X)\to\mathbf{Ab}$, where the fundamental groupoid has points as
+objects and homotopy classes of paths relative to their endpoints as arrows.
+A path class from $x$ to $y$ acts by an isomorphism from the group at
+$x$ to the group at $y$, and transport along concatenated paths is
+composition in this order. On a path-connected space, choosing a basepoint
+identifies such a system up to isomorphism with its fibre together with the
+action of the fundamental group. The constant system puts the same group
+at every point and has identity transport.
+
+## Depends on
+
+- [Paths in a topological space](../paths-and-path-homotopies/path-topological-space.md)
+
+## Sources
+
+- [Allen Hatcher, *Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002, §3.H, “Local Coefficients,” the bundle/monodromy description.

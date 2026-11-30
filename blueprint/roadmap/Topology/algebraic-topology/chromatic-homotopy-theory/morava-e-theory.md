@@ -1,0 +1,20 @@
+# Morava E-theory
+
+Fix a height-$n$ formal group over $k=\mathbb F_{p^n}$, for instance the Honda formal group. Lubin–Tate deformation theory supplies a universal deformation over the complete local ring $W(k)[[u_1,\ldots,u_{n-1}]]$, with maximal ideal $(p,u_1,\ldots,u_{n-1})$. Here $W(k)$ is the ring of Witt vectors, and the deformation is equipped with an identification of its special fibre with the chosen formal group.
+
+Morava $E$-theory realizes the deformation as an even periodic theory:
+
+$$E_{n,*}=W(k)[[u_1,\ldots,u_{n-1}]][u^{\pm1}],\qquad |u|=-2.$$
+
+Reducing these coefficients modulo the maximal ideal gives the even periodic residue theory, with the same acyclic spectra as $K(n)$. The completed theory $E_n$ itself is $K(n)$-local, but its coefficient ring still contains deformation and characteristic-zero information. For the Honda choice, the extended Morava stabilizer group combines automorphisms of the formal group with the Galois action; it acts on the Morava $E$-theory spectrum through the Goerss–Hopkins–Miller construction.
+
+## Depends on
+
+- [Height of a formal group law](../complex-oriented-cohomology/formal-group-height.md)
+- [Morava K-theory](morava-k-theory.md)
+- [Ring spectra](../stable-homotopy-theory/ring-spectra.md)
+
+## Sources
+
+- Jonathan Lubin and John Tate, [*Formal moduli for one-parameter formal Lie groups*](https://www.numdam.org/item/BSMF_1966__94__49_0/), *Bull. Soc. Math. France* **94** (1966), 49–59.
+- Jacob Lurie, [*Lubin–Tate Theory*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture21.pdf), Lecture 21, and [*Morava E-Theory and Morava K-Theory*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture22.pdf), Lecture 22.

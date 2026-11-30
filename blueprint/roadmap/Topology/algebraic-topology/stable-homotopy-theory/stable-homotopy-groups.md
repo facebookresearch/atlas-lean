@@ -1,0 +1,23 @@
+# Homotopy groups of a spectrum
+
+Let $E$ be a spectrum and $k$ an integer. Its $k$th homotopy group is
+
+$$
+\pi_k E = [\Sigma^k\mathbb S,E],
+$$
+
+where $\mathbb S$ is the sphere spectrum and a negative suspension denotes
+an iterate of the inverse of suspension. The abelian group structure is
+that of the morphisms in the stable homotopy category. A map of spectra
+induces the homomorphism given by postcomposition. Taking $E=\mathbb S$
+gives the stable homotopy groups of spheres.
+
+## Depends on
+
+- [Spectra](spectra.md)
+- [Sphere spectrum](../../not-yet-classified/stable-spectra-infinity-source/sphere-spectrum.md)
+
+## Sources
+
+- J. F. Adams, *Stable Homotopy and Generalised Homology*, University of Chicago Press, 1974, Part II.
+- D. C. Ravenel, *Complex Cobordism and Stable Homotopy Groups of Spheres*, 2nd ed., AMS Chelsea Publishing, 2004, introduction.
