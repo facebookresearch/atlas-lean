@@ -12,7 +12,8 @@ import MathlibExt.NumberTheory.ModularForms.ModularPolynomial.CosetProductFormul
 
 open ModularCurve UpperHalfPlane Polynomial
 
-/-- The constant coefficient of `Φ_ℓ(j(τ), Y)` is `± ∏` of the `ℓ + 1` conjugates. -/
+/-- Compares coefficient zero on both sides: the constant coefficient of `Φ_ℓ(j(τ), Y)` is that
+of the coset product. -/
 example (ℓ : ℕ) [Fact ℓ.Prime] (data : ModularPolynomialData ℓ) (τ : ℍ) :
     (data.Φ.map (eval₂RingHom (Int.castRingHom ℂ) (WLight.jFunction τ))).coeff 0 =
       ((X - C (WLight.jFunction (ModularForm.heckeDiagMatrix ℓ • τ))) *
