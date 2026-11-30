@@ -68,7 +68,11 @@ This node is still to be broken down. A good expansion states and links:
 - the invariance $\Lambda(\gamma w, s) = \Lambda(w, s)$ for $\gamma \in \mathrm{SL}_2(\mathbb{Z})$ (Ogg, p. 304), which with that
   bound controls $\Lambda(Nz/d, s)$ near each cusp of $\Gamma_0(N)$;
 - the exponential decay of $f(z) \overline{g(z)} y^k$ at every cusp of $\Gamma_0(N)$, so that each integral converges
-  absolutely, locally uniformly in $s$ away from $0$ and $1$, and defines a meromorphic function with the poles stated.
+  absolutely, locally uniformly in $s$ away from $0$ and $1$, and defines a meromorphic function with the poles stated;
+- for the growth of $L_{f,g}$ in vertical strips, which the continuation alone does not give, bounds for the Eisenstein pieces
+  $\Lambda(Nz/d, s)$ of $\Gamma_0(N)$ that are uniform in $z$ over a Siegel domain of $\Gamma_0(N)$ and polynomial in
+  $|\operatorname{Im}(s)|$, either by Phragmén–Lindelöf from the functional equation of $\Lambda$, or from the Fourier
+  expansions of the Eisenstein series at the cusps of $\Gamma_0(N)$, whose nonconstant terms are $K$-Bessel functions.
 
 ## Sources
 

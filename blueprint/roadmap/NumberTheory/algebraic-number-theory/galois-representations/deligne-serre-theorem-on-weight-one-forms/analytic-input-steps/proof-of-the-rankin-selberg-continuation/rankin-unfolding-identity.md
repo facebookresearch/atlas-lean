@@ -27,7 +27,11 @@ one over the strip $0 \le x \le 1$, $y > 0$. There the integral of the product o
 $\sum_n a_n \overline{b_n}\, e^{-4\pi n y}$, and Euler's integral
 $\int_0^\infty e^{-4\pi n y}\, y^{s+k-2}\, dy = \Gamma(s+k-1)\, (4\pi n)^{-(s+k-1)}$ gives the right side. For $g = f$ and real
 $s > 1$ every term is nonnegative, so the identity also shows that $\sum_n |a_n|^2 n^{-\sigma}$ is finite for $\sigma > k$;
-with $|a_n \overline{b_n}| \le (|a_n|^2 + |b_n|^2)/2$ this gives the absolute convergence in general.
+with $|a_n \overline{b_n}| \le (|a_n|^2 + |b_n|^2)/2$ this gives the absolute convergence in general. The absolute convergence
+of the $q$-expansions of $f$ and $g$ on the upper half-plane and the boundedness of $y^{k/2} |f(z)|$ for a cusp form make the
+integrals of $|f|^2 y^{\sigma + k - 2}$ and $|f \overline{g}| y^{k + \sigma}$ over the strip finite for $\sigma > 1$, which
+justifies the exchanges of sums and integrals; since the integrand is invariant under $\Gamma_0(N)$, the integral over $D$ is
+the integral over any measurable fundamental set for $\Gamma_0(N)$.
 
 *Remark (a common character).* Let $k \ge 1$, let $\varepsilon$ be any Dirichlet character mod $N$ with
 $\varepsilon(-1) = (-1)^k$, and let $f$ and $g$ be cusp forms of type $(k, \varepsilon)$ on $\Gamma_0(N)$. For $\gamma \in \Gamma_0(N)$ as
@@ -49,19 +53,6 @@ quote from Rankin the convergence of $\sum_n |a_n|^2 n^{-s}$ for $\operatorname{
 - [Unfolding against the Eisenstein series of Γ₀(N)](unfolding-against-the-eisenstein-series-of-gamma0.md), applied to $F = f \overline{g} y^k$
 - [Rankin's integral over the strip](rankin-integral-over-the-strip.md), for the strip integral of $f \overline{g} y^{s+k}$
 - [Functional equation of the Epstein zeta function of a binary form](../../../../../modular-forms-q-series/modular-forms/epstein-zeta-binary-functional-equation.md), for the convergence of the series $\sum_{(m, n) \ne (0, 0)} y^s |m + n z|^{-2s}$ of $Z(z, s)$ on $\operatorname{Re}(s) > 1$, with which $E_N(z, s)$ is compared for its absolute convergence
-
-Its proof also uses the inputs listed under Expansion.
-
-## Expansion
-
-This node is still to be broken down. The unfolding, the absolute convergence of $E_N(z, s)$ and the strip integral are
-linked under Proof depends on. A good expansion states and links the rest:
-
-- the absolute convergence of the $q$-expansions of $f$ and $g$ on the upper half-plane, and the boundedness of
-  $y^{k/2} |f(z)|$ on the upper half-plane for a cusp form $f$ on $\Gamma_1(N)$, which make the integrals of
-  $|f|^2 y^{\sigma + k - 2}$ and $|f \overline{g}| y^{k + \sigma}$ over the strip finite for $\sigma > 1$;
-- the invariance of $f(z) \overline{g(z)} y^k$ under $\Gamma_0(N)$, and the identification of the fundamental domain $D$ with a
-  fundamental set for $\Gamma_0(N)$.
 
 ## Sources
 
