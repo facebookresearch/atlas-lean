@@ -73,6 +73,7 @@ public theorem_wanted nthNonValue_sumPow (k : ℕ) (hk : 1 < k) (n : ℕ) (hn : 
     nthNonValue (fun j => ∑ i ∈ Finset.Icc 1 j, i ^ k) n =
       if n ≤ ∑ i ∈ Finset.Icc 1 h, (i ^ k - 1) then n + h - 1 else n + h
 
+
 /-- **Formula for the non-simplex numbers when $k \le 15$.** Let $1 < k \le 15$. For every
 integer $n \ge 1$, put $R = \lfloor (k!\, n)^{1/k} \rfloor$ and let
 $t = n + R - \lfloor k/2 \rfloor$, an integer. Then the $n$-th positive integer that is not a
