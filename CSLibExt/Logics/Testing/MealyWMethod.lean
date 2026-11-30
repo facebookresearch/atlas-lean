@@ -14,11 +14,13 @@ import Mathlib.Data.Fintype.Card
 /-!
 # Bounded-state completeness of the W-method for Mealy machines
 
-For a minimal finite-state specification with $n$ states, a state cover $P$ and a
-characterization set $W$, comparing whole output words on $P \cdot I^{\le m-n+1} \cdot W$
-checks conformance of every implementation with at most $m$ states, provided $m \ge n$.
-We count reachable implementation states, not test words, so neither alphabet needs to be
-finite. In particular, the suite need not be finite.
+For a minimal finite-state Mealy specification with $n$ states, let $P$ be a finite state
+cover and $W$ a finite characterization set, both containing the empty word. If $m \ge n$,
+agreement on whole output words for $P \cdot I^{\le m-n+1} \cdot W$ implies conformance for
+every Mealy implementation over the same alphabets with at most $m$ states in total,
+including unreachable states. The proof counts only the implementation states reached by
+the access words and their extensions, not the test words themselves. Neither alphabet needs
+to be finite, so the suite need not be finite either.
 
 ## References
 
