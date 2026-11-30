@@ -145,26 +145,17 @@ private theorem count_unbundle_div {k n i : ℕ} (hk : 1 < k) (hi : i ≠ 0) (p 
     Nat.div_eq_of_lt (Nat.mod_lt _ (Nat.zero_lt_of_lt hk)), add_zero,
     Nat.pow_multiplicity_mul_divMaxPow]
 
-/- Recover a number from all its digits, with zero digits beyond the end of its expansion. -/
+/- Pad both digit strings to a common width and use the inverse of the base-`k` equivalence. -/
 private theorem eq_of_digits {k : ℕ} (hk : 1 < k) {c d : ℕ}
     (h : ∀ j : ℕ, c / k ^ j % k = d / k ^ j % k) : c = d := by
-  induction c using Nat.strong_induction_on generalizing d with
-  | ind c ih =>
-    have h₀ : c % k = d % k := by simpa using h 0
-    have htail : ∀ j : ℕ, c / k / k ^ j % k = d / k / k ^ j % k := by
-      intro j
-      simpa [Nat.div_div_eq_div_mul, pow_succ'] using h (j + 1)
-    by_cases hc : c = 0
-    · subst c
-      by_contra hd
-      obtain ⟨j, hj⟩ : ∃ j, k ^ j ≤ d ∧ d < k ^ (j + 1) :=
-        ⟨Nat.log k d, Nat.pow_log_le_self k (Ne.symm hd), Nat.lt_pow_succ_log_self hk d⟩
-      have hdigit : 0 < d / k ^ j ∧ d / k ^ j < k := by
-        exact ⟨Nat.div_pos hj.1 (pow_pos (Nat.zero_lt_of_lt hk) _),
-          Nat.div_lt_of_lt_mul (by simpa [pow_succ] using hj.2)⟩
-      exact hdigit.1.ne' (by simpa [Nat.mod_eq_of_lt hdigit.2] using (h j).symm)
-    · have hq := ih (c / k) (Nat.div_lt_self (Nat.pos_of_ne_zero hc) hk) htail
-      rw [← Nat.mod_add_div c k, h₀, hq, Nat.mod_add_div]
+  have hwidth : max c d < k ^ max c d := Nat.lt_pow_self hk
+  let x : Fin (k ^ max c d) := ⟨c, (le_max_left c d).trans_lt hwidth⟩
+  let y : Fin (k ^ max c d) := ⟨d, (le_max_right c d).trans_lt hwidth⟩
+  have heq : x = y := finFunctionFinEquiv.symm.injective (by
+    funext j
+    apply Fin.ext
+    exact h j)
+  exact congrArg Fin.val heq
 
 private theorem unbundle_injective {k n : ℕ} (hk : 1 < k) :
     Function.Injective (unbundle k (n := n)) := by
