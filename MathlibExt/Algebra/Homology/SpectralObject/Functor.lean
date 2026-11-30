@@ -164,9 +164,9 @@ def mapFunctorCyclesIso (X : SpectralObject C ι) (U : C ⥤ D)
     [U.PreservesZeroMorphisms] [U.PreservesHomology]
     {i j k : ι} (f : i ⟶ j) (g : j ⟶ k) (n : ℤ) :
     U.obj (X.cycles f g n) ≅ (X.mapFunctor U).cycles f g n := by
-  let : PreservesLimit (parallelPair (X.δ f g n (n + 1)) 0) U :=
+  let : PreservesLimit (parallelPair (X.δ f g n (n + 1) rfl) 0) U :=
     Functor.PreservesHomology.preservesKernel U _
-  exact PreservesKernel.iso U (X.δ f g n (n + 1))
+  exact PreservesKernel.iso U (X.δ f g n (n + 1) rfl)
 
 /-- The weak spectral-cycle comparison carries its cycle inclusion to U of the original
 inclusion. It uses the same preserved kernel of the connecting map. -/
@@ -176,13 +176,13 @@ theorem mapFunctorCyclesIso_hom_iCycles (X : SpectralObject C ι) (U : C ⥤ D)
     {i j k : ι} (f : i ⟶ j) (g : j ⟶ k) (n : ℤ) :
     (mapFunctorCyclesIso X U f g n).hom ≫ (X.mapFunctor U).iCycles f g n =
       U.map (X.iCycles f g n) := by
-  let : PreservesLimit (parallelPair (X.δ f g n (n + 1)) 0) U :=
+  let : PreservesLimit (parallelPair (X.δ f g n (n + 1) rfl) 0) U :=
     Functor.PreservesHomology.preservesKernel U _
-  change (PreservesKernel.iso U (X.δ f g n (n + 1))).hom ≫
-      kernel.ι (U.map (X.δ f g n (n + 1))) = U.map (kernel.ι (X.δ f g n (n + 1)))
-  apply (cancel_epi (PreservesKernel.iso U (X.δ f g n (n + 1))).inv).1
+  change (PreservesKernel.iso U (X.δ f g n (n + 1) rfl)).hom ≫
+      kernel.ι (U.map (X.δ f g n (n + 1) rfl)) = U.map (kernel.ι (X.δ f g n (n + 1) rfl))
+  apply (cancel_epi (PreservesKernel.iso U (X.δ f g n (n + 1) rfl)).inv).1
   rw [Iso.inv_hom_id_assoc]
-  exact (PreservesKernel.iso_inv_ι U (X.δ f g n (n + 1))).symm
+  exact (PreservesKernel.iso_inv_ι U (X.δ f g n (n + 1) rfl)).symm
 
 /-- A zero-, kernel- and cokernel-preserving functor compares the spectral opcycles of X
 with the opcycles of its coefficient change. The component is the native preserved-cokernel
@@ -191,9 +191,9 @@ def mapFunctorOpcyclesIso (X : SpectralObject C ι) (U : C ⥤ D)
     [U.PreservesZeroMorphisms] [U.PreservesHomology]
     {i j k : ι} (f : i ⟶ j) (g : j ⟶ k) (n : ℤ) :
     U.obj (X.opcycles f g n) ≅ (X.mapFunctor U).opcycles f g n := by
-  let : PreservesColimit (parallelPair (X.δ f g (n - 1) n) 0) U :=
+  let : PreservesColimit (parallelPair (X.δ f g (n - 1) n (sub_add_cancel n 1)) 0) U :=
     Functor.PreservesHomology.preservesCokernel U _
-  exact PreservesCokernel.iso U (X.δ f g (n - 1) n)
+  exact PreservesCokernel.iso U (X.δ f g (n - 1) n (sub_add_cancel n 1))
 
 /-- The weak spectral-opcycle comparison sends U of the original opcycle projection to
 the projection of the coefficient-changed spectral object. -/
@@ -203,12 +203,12 @@ theorem mapFunctorOpcyclesIso_π (X : SpectralObject C ι) (U : C ⥤ D)
     {i j k : ι} (f : i ⟶ j) (g : j ⟶ k) (n : ℤ) :
     U.map (X.pOpcycles f g n) ≫ (mapFunctorOpcyclesIso X U f g n).hom =
       (X.mapFunctor U).pOpcycles f g n := by
-  let : PreservesColimit (parallelPair (X.δ f g (n - 1) n) 0) U :=
+  let : PreservesColimit (parallelPair (X.δ f g (n - 1) n (sub_add_cancel n 1)) 0) U :=
     Functor.PreservesHomology.preservesCokernel U _
-  change U.map (cokernel.π (X.δ f g (n - 1) n)) ≫
-      (PreservesCokernel.iso U (X.δ f g (n - 1) n)).hom =
-    cokernel.π (U.map (X.δ f g (n - 1) n))
-  exact PreservesCokernel.π_iso_hom U (X.δ f g (n - 1) n)
+  change U.map (cokernel.π (X.δ f g (n - 1) n (sub_add_cancel n 1))) ≫
+      (PreservesCokernel.iso U (X.δ f g (n - 1) n (sub_add_cancel n 1))).hom =
+    cokernel.π (U.map (X.δ f g (n - 1) n (sub_add_cancel n 1)))
+  exact PreservesCokernel.π_iso_hom U (X.δ f g (n - 1) n (sub_add_cancel n 1))
 
 /-- Let U preserve zero morphisms, kernels and cokernels between abelian categories.
 For three composable index arrows and three consecutive degrees, the E object of the
@@ -530,7 +530,7 @@ theorem mapSpectralObjectEIso_πE
     (F.mapSpectralObjectCyclesIso Y f₁ f₂ n₁).hom ≫
       (F.mapSpectralObject Y).πE f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂ := by
   let U := F
-  dsimp only [πE, mapSpectralObjectEIso, Iso.symm_hom]
+  dsimp only [πE, mapSpectralObjectEIso, SpectralObject.mapFunctorEIso, Iso.symm_hom]
   rw [U.map_comp, Category.assoc, mapHomologyIso_inv_π,
     ← Category.assoc,
     mapSpectralObjectCyclesIso_cyclesIso F Y f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂,
