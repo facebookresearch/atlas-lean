@@ -20,9 +20,9 @@ Zhang et al., *Molecular pathway identification using biological network-regular
 logistic models* (2013), [Methods, equations (2)–(4) and Lemma 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC4046566/).
 Each undirected edge is listed once with an arbitrary orientation. Both endpoints are scaled
 by their own square root degree, as required by the normalized Laplacian in (2). We use zero
-rows at isolated vertices. The loss is summed, not averaged, and every coefficient is penalized:
-there is no free intercept. The exact zero-fit condition concerns global minimizers, not the
-behavior of a numerical solver.
+rows at isolated vertices. In the Logit-Lapnet mixture, `λ ≥ 0` and `0 ≤ α ≤ 1`; the L1 and
+graph coefficients are `λ * α` and `λ * (1 - α)`, respectively. The loss is summed, not averaged,
+and there is no free intercept. The zero-fit criterion concerns global minimizers, not a solver.
 -/
 
 @[expose] public section
@@ -103,8 +103,8 @@ theorem Network.energy_eq_zero_iff (β : Fin p → ℝ) :
       (fun e => (G.weight e : ℝ)) (fun e => (G.weight e).coe_nonneg) z).mpr h
     exact (congrArg (z ⬝ᵥ ·) hz).trans (dotProduct_zero _)
 
-/-- Graph-regularized summed logistic loss. For the Logit-Lapnet mixture the two coefficients
-`a` and `b` are respectively `λ * α` and `λ * (1 - α)`. -/
+/-- Graph-regularized summed logistic loss with independent real coefficients `a` and `b`.
+The Logit-Lapnet mixture takes `λ ≥ 0`, `0 ≤ α ≤ 1`, `a = λ * α` and `b = λ * (1 - α)`. -/
 noncomputable def objective (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
     (a b : ℝ) (β : Fin p → ℝ) : ℝ :=
   logisticNLL X y β + a * ∑ j, |β j| + b * G.energy β
@@ -149,8 +149,8 @@ of the gradient of the loss. -/
 noncomputable def nullScore (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) : Fin p → ℝ :=
   Xᵀ *ᵥ (fun i => y i - 1 / 2)
 
-/-- Fréchet derivative of the smooth part of the objective at zero. In particular, the graph
-coefficient does not affect the score that determines entry. -/
+/-- For any real graph coefficient `b`, the smooth part at zero has Fréchet derivative
+minus the null-score functional: the quadratic term contributes zero. -/
 theorem hasFDerivAt_smooth_zero (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (b : ℝ) :
     HasFDerivAt (fun x => logisticNLL X y x + b * G.energy x) (-Real.dotL (nullScore X y)) 0 := by
   have h := (GLM.hasFDerivAt_logisticLogLik X 0 y 0).neg
@@ -198,8 +198,9 @@ private theorem score_le_penalty_on_ray (X : Matrix (Fin n) (Fin p) ℝ) (y : Fi
     exact mul_nonneg (inv_nonneg.mpr hpos) (by dsimp [f, c]; linarith only [hh])
   linarith only [hnon]
 
-/-- Zero is a global minimizer exactly when every absolute null score is at most the L1
-coefficient. Equality is included. With no L1 term this says the score itself must vanish. -/
+/-- If the graph coefficient `b` is nonnegative, zero is a global minimizer exactly when
+every absolute null score is at most the L1 coefficient `a`. Equality is included; at `a = 0`
+the score must vanish. -/
 theorem isMinOn_zero_iff (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) {a b : ℝ}
     (hb : 0 ≤ b) : IsMinOn (objective G X y a b) univ 0 ↔ ∀ j, |nullScore X y j| ≤ a := by
   constructor
@@ -229,8 +230,9 @@ theorem isMinOn_zero_iff (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) {a
     simp only [objective, Pi.zero_apply, abs_zero, Finset.sum_const_zero, mul_zero, add_zero]
     linarith only [ht, hbound]
 
-/-- For a positive mixing fraction the exact zero-fit threshold is the sup norm of the
-summed score divided by that fraction. No division is used in `isMinOn_zero_iff`. -/
+/-- For `λ ≥ 0` and `0 < α ≤ 1`, zero minimizes the Logit-Lapnet objective exactly when
+`λ` is at least the sup norm of the summed score divided by `α`. At `α = 0`, use the
+division-free criterion `isMinOn_zero_iff`. -/
 theorem isMinOn_zero_iff_threshold (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
     {lam α : ℝ} (hlam : 0 ≤ lam) (hα : 0 < α) (hα' : α ≤ 1) :
     IsMinOn (objective G X y (lam * α) (lam * (1 - α))) univ 0 ↔ ‖nullScore X y‖ / α ≤ lam := by
@@ -238,7 +240,8 @@ theorem isMinOn_zero_iff_threshold (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n �
     pi_norm_le_iff_of_nonneg (mul_nonneg hlam hα.le)]
   simp only [Real.norm_eq_abs]
 
-/-- The triangle bound of Lemma 2 follows from the exact threshold; it need not be tight. -/
+/-- For `α > 0`, dividing the score's triangle inequality by `α` gives the upper bound in
+Lemma 2. The bound need not be tight. -/
 theorem threshold_le_triangle (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
     {α : ℝ} (hα : 0 < α) : ‖nullScore X y‖ / α ≤
       (2 * ‖Xᵀ *ᵥ y‖ + ‖Xᵀ *ᵥ (1 : Fin n → ℝ)‖) / (2 * α) := by
@@ -252,8 +255,9 @@ theorem threshold_le_triangle (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → �
   rw [norm_smul, Real.norm_of_nonneg (by norm_num : 0 ≤ (1 / 2 : ℝ))] at ht
   nlinarith [mul_le_mul_of_nonneg_right ht hα.le]
 
-/-- Binary responses make each loss summand nonnegative. Thus positive L1 weight forces the
-objective to infinity outside compact sets, without any rank or connectivity assumption. -/
+/-- For binary responses, positive L1 coefficient `a` and nonnegative graph coefficient `b`,
+the objective tends to infinity outside compact sets. No rank or connectivity assumption is
+needed: the loss and graph term are nonnegative, and the L1 term grows with the norm. -/
 theorem tendsto_objective_cocompact (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
     (hy : ∀ i, y i = 0 ∨ y i = 1) {a b : ℝ} (ha : 0 < a) (hb : 0 ≤ b) :
     Tendsto (objective G X y a b) (cocompact _) atTop := by
@@ -273,8 +277,9 @@ theorem tendsto_objective_cocompact (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n 
   unfold objective
   linarith [mul_le_mul_of_nonneg_left hl ha.le, mul_nonneg hb he]
 
-/-- The fully penalized objective on a binary sample attains a global minimum when the L1
-coefficient is positive. A strictly positive graph coefficient alone does not suffice. -/
+/-- The fully penalized objective on a binary sample attains a global minimum if the L1
+coefficient `a` is positive and the graph coefficient `b` is nonnegative. Positive graph
+weight alone does not suffice. -/
 theorem exists_isMinOn_objective (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
     (hy : ∀ i, y i = 0 ∨ y i = 1) {a b : ℝ} (ha : 0 < a) (hb : 0 ≤ b) :
     ∃ x, IsMinOn (objective G X y a b) univ x := by
