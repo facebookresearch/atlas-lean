@@ -20,10 +20,15 @@ import Mathlib.Data.Finset.Max
 For a finite nonempty key type, any bound $\varepsilon\ge 0$ on the fraction of keys winning
 on each fixed admissible output is also a bound against all randomized key-blind adversaries,
 and conversely. This applies to collisions and to prescribed differences in an abelian group.
-If the message type is finite and has at least two elements, exhaustive search produces an
-optimal deterministic adversary: compare key counts on all ordered distinct pairs, or on those
-pairs with each of their realized differences. In the latter case the output group can still be
-infinite.
+If there is no distinct message pair, both characterizations have vacuous pairwise and
+adversary bounds for $\varepsilon\ge 0$.
+
+If the message type is finite and has at least two elements, one can find an optimal deterministic
+adversary by exhaustive search. For collisions, `winProb_collisionGame_map` gives the success
+fraction for a fixed pair, and `universal_iff_collisionGame` transfers the largest such fraction
+to a bound on every adversary. For differences, `winProb_differenceGame_map` gives zero success
+for a fixed target no key realizes for its pair. Thus one can restrict the search to the realized
+differences for each pair, even when the abelian output group is infinite.
 
 ## References
 
@@ -62,8 +67,8 @@ private theorem forall_winProb_bind_le_iff {A : Type*} (G : A → PMF Bool) {ε 
 finite nonempty key type and $\varepsilon\ge 0$, the pairwise collision bound
 `IsBoundedUniversal H ε` holds iff the collision game wins with probability at most $\varepsilon$
 for every key-independent law on ordered distinct message pairs. There is no efficiency or
-finiteness assumption on the adversary's output type. With no distinct pair, both bounds are
-vacuous (Boneh and Shoup, Attack Game 7.1, Definition 7.2 and equation (7.1), pp. 253–254). -/
+finiteness assumption on the adversary's output type (Boneh and Shoup, Attack Game 7.1,
+Definition 7.2 and equation (7.1), pp. 253–254). -/
 theorem universal_iff_collisionGame (H : K → M → T) {ε : ℝ} (hε : 0 ≤ ε) :
     IsBoundedUniversal H ε ↔ ∀ μ : PMF (DistinctPairs M), winProb (collisionGame H μ) ≤ ε := by
   classical
@@ -78,9 +83,9 @@ open Classical in
 nonempty key type, abelian output group and $\varepsilon\ge 0$, for every ordered distinct pair
 $(x,y)$ and target $\delta$ the fraction of keys satisfying $H_k(x)-H_k(y)=\delta$ is at most
 $\varepsilon$ iff every key-independent law on such pairs and targets wins with probability
-at most $\varepsilon$. There is no finiteness assumption on messages or targets, and both
-conditions are vacuous when no distinct pair exists (Boneh and Shoup, Attack Game 7.3,
-Definition 7.5 and Remark 7.3, pp. 268–269, with the minuend listed first). -/
+at most $\varepsilon$. There is no finiteness assumption on messages or targets (Boneh and
+Shoup, Attack Game 7.3, Definition 7.5 and Remark 7.3, pp. 268–269, with the minuend listed
+first). -/
 theorem difference_universal_iff_differenceGame [AddCommGroup T] (H : K → M → T)
     {ε : ℝ} (hε : 0 ≤ ε) :
     (∀ (p : DistinctPairs M) (δ : T), ((Finset.univ.filter fun k =>
@@ -92,8 +97,7 @@ theorem difference_universal_iff_differenceGame [AddCommGroup T] (H : K → M �
 
 /-- **An optimal deterministic collision adversary.** With a finite nonempty key type and a
 finite message type with at least two elements, an ordered pair of distinct messages maximizes
-collision-game success over every key-independent output law. It can be found by comparing
-collision counts for all distinct pairs over the full key type, without seeing the drawn key. -/
+collision-game success over every key-independent output law. -/
 theorem exists_maximizing_collision_pair [Finite M] [Nontrivial M] (H : K → M → T) :
     ∃ p : DistinctPairs M, ∀ μ : PMF (DistinctPairs M),
       winProb (collisionGame H μ) ≤ winProb (collisionGame H (PMF.pure p)) := by
@@ -114,8 +118,7 @@ theorem exists_maximizing_collision_pair [Finite M] [Nontrivial M] (H : K → M 
 /-- **An optimal deterministic difference adversary.** With a finite nonempty key type, a finite
 message type with at least two elements, and an abelian output group, a fixed distinct ordered
 pair and a target realized on that pair by some key maximize difference-game success over all
-key-independent output laws. One can search just the realized differences for each pair, even
-when the output group is infinite: every unrealized target gives success probability zero. -/
+key-independent output laws. -/
 theorem exists_maximizing_difference_target [Finite M] [Nontrivial M] [AddCommGroup T]
     (H : K → M → T) :
     ∃ (p : DistinctPairs M) (δ : T), (∃ k, H k p.1.1 - H k p.1.2 = δ) ∧

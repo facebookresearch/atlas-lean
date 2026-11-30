@@ -23,6 +23,11 @@ an abelian group, a target. The counting formulas allow the output to be generat
 coin distribution. The set-of-functions convention is recovered by taking the keys to be the
 members of a nonempty finite set of functions, with output type `Fin m` for positive `m`.
 
+In `winProb_differenceGame_map`, a target that no key realizes for its pair contributes zero to
+the average. When the family of functions is empty, both notions of universality are false:
+`Cslib.Algorithms.Lean.UniversalHashing.not_isUniversal_empty` rules out set universality, and
+`isUniversal_iff_isBoundedUniversal` transfers this to bounded universality for positive `m`.
+
 ## References
 
 * Dan Boneh and Victor Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
@@ -80,8 +85,8 @@ open Classical in
 /-- **Difference-game success by averaging key counts.** For a finite nonempty key type and an
 abelian output group, if `out` maps coins with law `ρ` to a distinct ordered pair and target,
 then the success probability is the `ρ`-weighted sum of the fractions of keys realizing each
-requested first-minus-second difference. A target realized by no key contributes zero (Boneh
-and Shoup, Attack Game 7.3 and Remark 7.3, pp. 268–269). -/
+requested first-minus-second difference (Boneh and Shoup, Attack Game 7.3 and Remark 7.3,
+pp. 268–269). -/
 theorem winProb_differenceGame_map {R : Type*} [AddCommGroup T] (H : K → M → T)
     (ρ : PMF R) (out : R → DistinctPairs M × T) :
     winProb (differenceGame H (ρ.map out)) = ∑' r,
@@ -93,7 +98,7 @@ theorem winProb_differenceGame_map {R : Type*} [AddCommGroup T] (H : K → M →
 /-- **Universal sets of functions as bounded universal keyed families.** Let $m>0$ and let
 $F$ be a finite set of functions to `Fin m`. The set is universal in the sense of Carter and
 Wegman (p. 144) iff the keyed family that uses the members of $F$ themselves as keys is
-$(1/m)$-bounded universal. Both predicates are false when $F$ is empty. -/
+$(1/m)$-bounded universal. -/
 theorem isUniversal_iff_isBoundedUniversal {m : ℕ} (hm : 0 < m) (F : Finset (M → Fin m)) :
     IsUniversal F ↔ IsBoundedUniversal (fun f : F => f.val) (1 / (m : ℝ)) := by
   classical
