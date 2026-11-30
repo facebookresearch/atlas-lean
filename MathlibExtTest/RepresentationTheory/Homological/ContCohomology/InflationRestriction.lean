@@ -45,8 +45,8 @@ namespace ShadowCheck
 open ContinuousCohomology TopRep
 
 -- Under `open ContinuousCohomology TopRep`, `res` is still Mathlib's `TopRep.res`.
-noncomputable example {H : Type} [Group H] [TopologicalSpace H] [IsTopologicalGroup H] (φ : H →ₜ* G)
-    (X : TopRep k G) (Y : TopRep k H) (f : res φ X ⟶ Y) (n : ℕ) :
+noncomputable example {H : Type} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
+    (φ : H →ₜ* G) (X : TopRep k G) (Y : TopRep k H) (f : res φ X ⟶ Y) (n : ℕ) :
     continuousCohomology n X ⟶ continuousCohomology n Y :=
   map φ f n
 
