@@ -15,14 +15,15 @@ public import Cslib.Algorithms.Lean.TimeM
 /-!
 # Bayes-ball: d-separation by reachability over (node, direction) states
 
-Shachter's **Bayes-ball** algorithm (Shachter 1998, Algorithm 2) decides d-separation in a
-Bayesian network by sending a ball through its graph. A visit to a node `j` comes from a child or
-from a parent of `j`, and the evidence set `K` decides where the ball goes next. From a child, an
-unobserved node passes the ball to all its parents and children, and an observed node stops it.
-From a parent, an observed node bounces the ball back to all its parents, and an unobserved node
-passes it on to all its children. Start with a visit to each node of `J` as if from one of its
-children. The nodes outside `K` that the ball visits are then exactly the nodes `y` from which `K`
-does not d-separate `J` (Shachter 1998, Theorem 2).
+Shachter's **Bayes-ball** algorithm (Shachter 1998, Algorithm 2, with no nodes designated
+deterministic, `F = ∅`) decides d-separation in a Bayesian network by sending a ball through its
+graph. A visit to a node `j` comes from a child or from a parent of `j`, and the evidence set `K`
+decides where the ball goes next. From a child, an unobserved node passes the ball to all its
+parents and children, and an observed node stops it. From a parent, an observed node bounces the
+ball back to all its parents, and an unobserved node passes it on to all its children. Start with a
+visit to each node of `J` as if from one of its children. If `J` is disjoint from `K`, then for
+every `y ∉ K`, the ball visits `y` exactly when `K` does not d-separate `J` from `{y}` (Shachter
+1998, Theorem 2).
 
 Here the ball is a worklist search over the states `(j, d)` of a node and a direction, with a
 visited set of states, instrumented with `TimeM` ticks.
@@ -32,12 +33,13 @@ visited set of states, instrumented with `TimeM` ticks.
 * `BallDir`: the direction of a visit, from a child or from a parent.
 * `BayesNet.parentList`, `BayesNet.childTable`: the parent lists, read off the stored parent
   sets, and the child lists, built in one pass over them.
-* `BayesNet.ballNext`: the states one visit sends the ball to (Algorithm 2, steps 3(c) and 3(d)).
+* `BayesNet.ballNext`: the states one visit sends the ball to (Algorithm 2 with `F = ∅`, steps
+  3(c) and 3(d)).
 * `BayesNet.BallReach`: the states reachable from the start visits `(j, fromChild)`, `j ∈ J`;
   the specification of the search.
 * `BayesNet.bayesBallM`: the instrumented search, returning the visited states.
 * `BayesNet.bayesBallRelevant`: the nodes outside `K` that the ball visits, Shachter's nodes
-  "marked on the bottom" (Algorithm 2, step 4).
+  "marked on the bottom" (Algorithm 2 with `F = ∅`, step 4).
 
 ## Main results
 
@@ -62,8 +64,10 @@ set. The size measure is `n + ∑ k, |pa k|`. These are declared events, not mac
 
 ## Implementation notes
 
-* A `BayesNet` has no deterministic nodes, so Shachter's set `F` of functionally determined nodes
-  is empty, and "functionally determined by `K`" reads "in `K`".
+* The rules formalize Algorithm 2 with no nodes designated deterministic (`F = ∅`). A `BayesNet`
+  has no field designating deterministic nodes, so Shachter's set `F` of functionally determined
+  nodes is empty, and "functionally determined by `K`" reads "in `K`". This is a choice about the
+  graph routing, not a restriction on the conditional probability tables.
 * Only the irrelevance output (step 4) is formalized; the requisite information of steps 5 and 6
   and influence diagrams are not.
 * Shachter keeps visited, top and bottom marks on nodes; the search keeps a visited set of
@@ -137,7 +141,8 @@ def childTable : Vector (List (Fin n)) n :=
     (Vector.replicate n [])
 
 /-- One Bayes-ball move with child table `ch`: the states that a visit sends the ball to
-(Shachter 1998, Algorithm 2, steps 3(c) and 3(d), with no deterministic nodes). -/
+(Shachter 1998, Algorithm 2, steps 3(c) and 3(d), with no nodes designated deterministic,
+`F = ∅`). -/
 def ballNextWith (ch : Vector (List (Fin n)) n) (K : Finset (Fin n)) :
     Fin n × BallDir → List (Fin n × BallDir)
   | (j, .fromChild) =>
@@ -149,7 +154,8 @@ def ballNextWith (ch : Vector (List (Fin n)) n) (K : Finset (Fin n)) :
 
 /-- One Bayes-ball move. A visit to `j` from a child sends the ball to all parents and children
 of `j` if `j ∉ K`, and nowhere if `j ∈ K`. A visit from a parent sends it to all parents of `j` if
-`j ∈ K`, and to all children of `j` if `j ∉ K` (Shachter 1998, Algorithm 2, steps 3(c), 3(d)). -/
+`j ∈ K`, and to all children of `j` if `j ∉ K` (Shachter 1998, Algorithm 2 with `F = ∅`, steps
+3(c), 3(d)). -/
 def ballNext (K : Finset (Fin n)) : Fin n × BallDir → List (Fin n × BallDir) :=
   b.ballNextWith b.childTable K
 
@@ -168,7 +174,7 @@ def bayesBallM (J K : Finset (Fin n)) : TimeM ℕ (Finset (Fin n × BallDir)) :=
     (((List.finRange n).filter (· ∈ J)).map (·, BallDir.fromChild)) ∅
 
 /-- The nodes relevant to `J` given `K`: the nodes outside `K` that the ball visits from either
-direction, Shachter's nodes "marked on the bottom" (Algorithm 2, step 4). -/
+direction, Shachter's nodes "marked on the bottom" (Algorithm 2 with `F = ∅`, step 4). -/
 def bayesBallRelevant (J K : Finset (Fin n)) : Finset (Fin n) :=
   univ.filter fun j => j ∉ K ∧
     ((j, BallDir.fromChild) ∈ (b.bayesBallM J K).ret ∨

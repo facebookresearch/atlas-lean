@@ -2402,9 +2402,9 @@ theorem dSeparated_iff_separatedBy_moralGraph {X Y Z : Set (Fin n)}
   exact ⟨b.separatedBy_moralGraph_of_dSeparated hXY hXZ hYZ,
     b.dSeparated_of_separatedBy_moralGraph hXY hXZ hYZ⟩
 
-/-- **An unblocked walk contains an unblocked path.** If consecutive nodes of `T` are adjacent
-(nodes may repeat) and no three consecutive nodes of `T` are blocked by `Z`, then some path
-(no repeated node) with the same endpoints is not blocked by `Z`. -/
+/-- **An unblocked walk has the same endpoints as an unblocked path.** If consecutive nodes of
+`T` are adjacent (nodes may repeat) and no three consecutive nodes of `T` are blocked by `Z`,
+then some path (no repeated node) with the same endpoints is not blocked by `Z`. -/
 theorem exists_isPath_not_pathBlocked_of_isChain {Z : Set (Fin n)} {x y : Fin n}
     {T : List (Fin n)} (hT : T.IsChain b.Adj) (hx : T.head? = some x)
     (hy : T.getLast? = some y)
