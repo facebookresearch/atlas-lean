@@ -23,8 +23,8 @@ those of the simply typed lambda calculus, so the denotations of types and the e
 `Stlc.Ty.denote` and `Stlc.Env` with the base type interpreted as `ℕ`.
 
 Renaming and substitution act on denotations by composition with environments, and every
-reduction step preserves denotations. Since the numeral of `n` denotes `n`, a term reduces to at
-most one numeral.
+reduction step preserves denotations. Since the numeral of `n` denotes `n`, a closed term reduces
+to at most one numeral (`numeral_unique`).
 
 ## Main definitions
 
@@ -61,8 +61,8 @@ denotes $\mathbb{N}$ and $A \Rightarrow B$ the set of all functions from the den
 the denotation of $B$. -/
 abbrev Env (Γ : List Ty) : Type := Stlc.Env NatInterp Γ
 
-/-- **The empty environment.** The empty context has exactly one environment, which assigns
-nothing. -/
+/-- **The empty environment.** The environment for the empty context, defined by elimination on
+its variable argument. -/
 def Env.empty : Env [] := fun x => nomatch x
 
 /-- **Denotation of a System T term.** The denotation of a term $t$ of type $A$ in context
