@@ -50,6 +50,7 @@ public import MathlibExt.NumberTheory.FareyNumeratorFormula
 public import MathlibExt.NumberTheory.FareyNumeratorPeriod
 public import MathlibExt.NumberTheory.FareyNumeratorPrimePow
 public import MathlibExt.NumberTheory.FareyNumeratorSum
+public import MathlibExt.NumberTheory.FareyNumeratorCountTwoMul
 
 set_option autoImplicit false
 
@@ -114,25 +115,6 @@ listing of `F_5`). -/
 theorem fareyRank_five_half : fareyRank 5 (1 / 2) = 4 := by
   decide +kernel
 
-/-- **Corollary 3**: for `0 < h < n/2`,
-`N_n(2h) = N_n(h) - φ(h)` if `h` is even, and
-`N_n(2h) = (N_n(h) - φ(h) - δ_{1h}
-  + ∑_{d ∣ h} μ(d) w(n/d)) / 2` if `h` is odd, where
-`w(x) = ⌊x⌋ mod 2` (written `(n / d) % 2`; the halved
-case is stated for `2 * N_n(2h)`).
-
-Source: Rogelio Tomás García, "Farey Fractions with
-Equal Numerators and the Rank of Unit Fractions",
-INTEGERS 24 (2024), Article A63, Corollary 3. -/
-theorem_wanted fareyNumeratorCount_two_mul (h n : ℕ)
-    (hh : 0 < h) (hhn : 2 * h < n) :
-    (Even h → (fareyNumeratorCount n (2 * h) : ℤ) =
-        fareyNumeratorCount n h - Nat.totient h) ∧
-      (Odd h → 2 * (fareyNumeratorCount n (2 * h) : ℤ) =
-        fareyNumeratorCount n h - Nat.totient h -
-          (if h = 1 then 1 else 0) +
-          ∑ d ∈ h.divisors,
-            ArithmeticFunction.moebius d * (((n / d) % 2 : ℕ) : ℤ))
 
 /-- **Corollary 5**: for `0 < h < n` and
 `0 < k < n/h` (written `k * h < n`),
