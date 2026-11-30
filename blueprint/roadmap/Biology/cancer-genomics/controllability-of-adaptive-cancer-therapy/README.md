@@ -7,4 +7,5 @@ Control-theoretic limits of containing a tumour whose drug-resistance trait co-e
 ## Subtopics
 
 - [CAR-T and temozolomide therapy of malignant gliomas](car-t-and-temozolomide-therapy-of-malignant-gliomas/README.md)
+- [Evolution of drug resistance in tumours](evolution-of-drug-resistance/README.md)
 - [Tumour growth models and their optimal control](tumour-growth-models-and-their-control/README.md)
