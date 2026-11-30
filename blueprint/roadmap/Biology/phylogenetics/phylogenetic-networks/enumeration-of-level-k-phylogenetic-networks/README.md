@@ -4,3 +4,4 @@ Exact and asymptotic counts of binary phylogenetic networks of bounded level (ga
 
 - [Counting level-1 phylogenetic networks](counting-level-1-phylogenetic-networks.md)
 - [Counting level-2 phylogenetic networks](counting-level-2-phylogenetic-networks.md)
+- [Enumeration of networks with few reticulations](enumeration-of-networks-with-few-reticulations/README.md)

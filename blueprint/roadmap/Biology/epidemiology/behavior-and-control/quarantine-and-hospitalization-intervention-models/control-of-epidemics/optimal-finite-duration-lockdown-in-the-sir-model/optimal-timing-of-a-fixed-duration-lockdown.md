@@ -16,7 +16,7 @@ one has $T^* = 0$ if $\psi(0) \ge 0$, and otherwise $T^*$ is the unique root of 
 
 ## Depends on
 
-- [Solution of the Kermack–McKendrick SIR system](../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
+- [Solution of the Kermack–McKendrick SIR system](../../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
 
 ## Expansion
 

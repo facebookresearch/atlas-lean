@@ -24,7 +24,7 @@ Under a constant control $c$ the quantity $s+i-\sigma_c\log s$ is conserved, so 
 
 ## Depends on
 
-- [Solutions of the Kermack–McKendrick SIR model](../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
+- [Solutions of the Kermack–McKendrick SIR model](../../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
 
 ## Sources
 

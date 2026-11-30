@@ -27,6 +27,3 @@ Compartmental ODE, delay, age-structured and reaction-diffusion models of transm
 - [Hepatitis B model with general incidence](hepatitis-b-model-with-general-incidence/README.md)
 - [SICA HIV model on time scales](sica-hiv-model-on-time-scales/README.md)
 
-- [Extended linear chain trick](extended-linear-chain-trick/README.md)
-- [SIS model with multi-layer population dispersal](sis-model-with-multi-layer-population-dispersal/README.md)
-- [Stage-structured arboviral transmission with vector control](stage-structured-arboviral-transmission-with-vector-control/README.md)

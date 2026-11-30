@@ -26,6 +26,3 @@ The classical deterministic SIR, SEIR and SIS compartmental models and their mul
 - [SIR model with logistic susceptibles and constant vaccination](sir-model-with-logistic-susceptibles-and-constant-vaccination/README.md)
 - [SIR model with saturated incidence and saturated treatment](sir-model-with-saturated-incidence-and-saturated-treatment/README.md)
 - [SIRS with immune boosting and delays](sirs-with-immune-boosting-and-delays/README.md)
-- [Reinfection-counting SEIRS model](reinfection-counting-seirs-model/README.md)
-- [SEIRS epidemics in growing populations](seirs-epidemics-in-growing-populations/README.md)
-- [Vaccine confidence in SIRS epidemics](vaccine-confidence-in-sirs-epidemics/README.md)
