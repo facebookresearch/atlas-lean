@@ -14,7 +14,7 @@ import Mathlib.Tactic.Linarith
 
 open Filter
 open scoped InnerProductSpace Topology
-open MathlibExt.Geometry.SphericalCode
+open MathlibExt.Asymptotics MathlibExt.Geometry.SphericalCode
 
 private noncomputable def pole (n : ℕ) : EuclideanSpace ℝ (Fin (n + 1)) :=
   EuclideanSpace.single 0 1
@@ -172,6 +172,36 @@ example : sphericalCodeRate (-1) = 0 := by
   have hlog : Real.logb 2 ((2 : ℕ) : ℝ) = 1 := by
     norm_num [Real.logb_self_eq_one]
   rw [hlog, one_div]
+
+-- The normalized logarithms alternate between one at positive even indices and zero at odd
+-- indices. Both subsequences are unbounded in index, so liminf would produce the wrong answer.
+example :
+    let a : ℕ → ℕ := fun n ↦ if n % 2 = 0 then 2 ^ n else 1
+    let v : ℕ → ℝ := fun n ↦ Real.logb 2 (a n : ℝ) / (n : ℝ)
+    logCardinalityRate a = 1 ∧ liminf v atTop = 0 := by
+  intro a v
+  have heven (n : ℕ) (hn : 0 < n) (h : n % 2 = 0) : v n = 1 := by
+    simp only [v, a, ite_eq_left h, Nat.cast_pow, Nat.cast_ofNat]
+    rw [Real.logb_pow, Real.logb_self_eq_one (by norm_num : (1 : ℝ) < 2), mul_one,
+      div_self (by exact_mod_cast hn.ne')]
+  have hodd (n : ℕ) (h : n % 2 ≠ 0) : v n = 0 := by
+    simp [v, a, h, Real.logb_one]
+  have hrange : ∀ᶠ n in atTop, 0 ≤ v n ∧ v n ≤ 1 := by
+    filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
+    by_cases h : n % 2 = 0
+    · rw [heven n (by omega) h]
+      exact ⟨zero_le_one, le_rfl⟩
+    · rw [hodd n h]
+      exact ⟨le_rfl, zero_le_one⟩
+  refine ⟨logCardinalityRate_eq_of_eventually_le_of_frequently_ge
+    (hrange.mono fun _ h ↦ h.2) ?_, ?_⟩
+  · exact frequently_atTop.2 fun k ↦
+      ⟨2 * (k + 1), by omega, (heven _ (by omega) (by omega)).ge⟩
+  · have hlo := hrange.mono fun _ h ↦ h.1
+    have hhi := hrange.mono fun _ h ↦ h.2
+    refine le_antisymm (liminf_le_of_frequently_le ?_ ⟨0, hlo⟩)
+      (le_liminf_of_le (isCoboundedUnder_ge_of_eventually_le _ hhi) hlo)
+    exact frequently_atTop.2 fun k ↦ ⟨2 * k + 1, by omega, (hodd _ (by omega)).le⟩
 
 -- Client: obtain a nonempty attaining configuration and use it as a kissing configuration.
 example : ∃ C : Finset (EuclideanSpace ℝ (Fin 3)),

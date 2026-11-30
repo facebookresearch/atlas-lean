@@ -19,11 +19,12 @@ Adapted portions: the code constraint, cardinality supremum, and logarithmic lim
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Data.ENat.Lattice
 public import Mathlib.Topology.Order.LiminfLimsup
+public import MathlibExt.Analysis.Asymptotics.LogCardinalityRate
 
 import Mathlib.Tactic.Linarith
+import Mathlib.Topology.MetricSpace.CoveringNumbers
 
 /-!
 # Spherical code maximum and asymptotic rate
@@ -47,9 +48,11 @@ logarithm of the natural-number size divided by dimension.
 
 @[expose] public section
 
-open scoped InnerProductSpace Topology
+open scoped ENNReal InnerProductSpace NNReal Topology
 
 namespace MathlibExt.Geometry.SphericalCode
+
+open MathlibExt.Asymptotics
 
 variable {n : ℕ} {s : ℝ}
 
@@ -102,8 +105,9 @@ lemma isSphericalCode_half_iff {C : Finset (EuclideanSpace ℝ (Fin n))} :
 
 /-- **Spherical code cardinality supremum.** For dimension $n$ and cutoff $s$, take the supremum
 $M(n,s)$ of the cardinalities of admissible finite sets in $\mathbb N\cup\{\infty\}$. This is
-zero if all admissible sets are empty, and infinity if their sizes are unbounded. The cutoff
-$1/2$ gives the kissing number in dimension $n$.
+zero if all admissible sets are empty, and infinity if their sizes are unbounded. By
+`isSphericalCode_half_iff`, the supremum at $s=1/2$ also counts the largest kissing
+configuration in dimension $n$.
 
 Source: OpenAI, `ten-proofs`, `ComparatorChallenges/B_SphericalCodes.lean`, lines 159–163.
 https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.lean#L159-L163 -/
@@ -121,31 +125,30 @@ lemma sphericalCodeMaximum_le_iff {m : ℕ∞} :
 /-- **Finiteness of the spherical code maximum.** In every dimension $n$, the cardinality
 supremum is finite for any real cutoff $s<1$. -/
 lemma sphericalCodeMaximum_lt_top (hs : s < 1) : sphericalCodeMaximum n s < ⊤ := by
-  classical
   let δ := Real.sqrt (2 * (1 - s))
   have hδ : 0 < δ := Real.sqrt_pos.2 (by linarith)
-  obtain ⟨t, -, ht, hcover⟩ :=
-    (isCompact_sphere (0 : EuclideanSpace ℝ (Fin n)) 1).finite_cover_balls (half_pos hδ)
-  refine lt_of_le_of_lt (sphericalCodeMaximum_le_iff.2 fun C hC ↦ ?_)
-    (ENat.natCast_lt_top ht.toFinset.card)
-  have hex (x : C) : ∃ y : ht.toFinset, dist x.val y.val < δ / 2 := by
-    rcases Set.mem_iUnion₂.mp (hcover (hC.1 x.property)) with ⟨y, hy, hxy⟩
-    exact ⟨⟨y, ht.mem_toFinset.2 hy⟩, hxy⟩
-  choose center hcenter using hex
-  have h_inj : Function.Injective center := by
-    intro x y hxy
-    apply Subtype.ext
-    by_contra hne
-    obtain ⟨hnorm, hinner⟩ := isSphericalCode_iff.mp hC
-    have hsep := (inner_le_iff_sqrt_le_dist (hnorm _ x.property) (hnorm _ y.property) hs.le).mp
-      (hinner x.property y.property hne)
-    have hy := hcenter y
-    rw [← hxy, dist_comm] at hy
-    have htri := dist_triangle x.val (center x).val y.val
-    change δ ≤ dist x.val y.val at hsep
-    linarith [hcenter x]
-  exact_mod_cast (show C.card ≤ ht.toFinset.card by
-    simpa using Fintype.card_le_of_injective _ h_inj)
+  let ε : ℝ≥0 := ⟨δ / 4, by positivity⟩
+  have hε : ε ≠ 0 := by
+    refine ne_of_gt ?_
+    change 0 < δ / 4
+    positivity
+  let S := Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1
+  obtain ⟨N, _, hN, hcover⟩ := Metric.exists_finite_isCover_of_isCompact hε
+    (isCompact_sphere _ _ : IsCompact S)
+  refine (sphericalCodeMaximum_le_iff.2 ?_).trans_lt
+    ((Metric.packingNumber_two_mul_le_externalCoveringNumber ε S).trans_lt
+      (hcover.externalCoveringNumber_le_encard.trans_lt hN.encard_lt_top))
+  intro C hC
+  rw [← Set.encard_coe_eq_coe_finsetCard]
+  refine Metric.IsSeparated.encard_le_packingNumber hC.1 ?_
+  intro x hx y hy hxy
+  obtain ⟨hnorm, hinner⟩ := isSphericalCode_iff.mp hC
+  have hsep : δ ≤ dist x y :=
+    (inner_le_iff_sqrt_le_dist (hnorm x hx) (hnorm y hy) hs.le).mp (hinner hx hy hxy)
+  -- Packing uses strict separation, whereas the code allows equality at distance δ.
+  rw [edist_nndist, ENNReal.coe_lt_coe]
+  change (2 : ℝ) * (δ / 4) < dist x y
+  linarith
 
 /-- **Attainment of the spherical code maximum.** For $s<1$, an admissible finite set has
 cardinality equal to the cardinality supremum in dimension $n$. -/
@@ -183,7 +186,7 @@ boundedness of the sequence at an arbitrary cutoff.
 Source: OpenAI, `ten-proofs`, `ComparatorChallenges/B_SphericalCodes.lean`, lines 239–244.
 https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.lean#L239-L244 -/
 noncomputable def sphericalCodeRate (s : ℝ) : ℝ :=
-  Filter.limsup (fun n : ℕ ↦ Real.logb 2 (sphericalCodeMaximum n s).toNat / (n : ℝ)) Filter.atTop
+  logCardinalityRate (fun n ↦ (sphericalCodeMaximum n s).toNat)
 
 /-- **Rate of a convergent normalized size sequence.** If the base-two logarithm of the
 natural-number cardinality supremum divided by dimension converges to $r$, the spherical code
