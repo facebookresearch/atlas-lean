@@ -3,6 +3,7 @@
 Mathematical theory of learning from data, including the probabilistic modelling, inference and sampling methods used in machine learning.
 
 - [PAC learning](pac-learning/README.md)
+- [Cryptographic hardness of learning](cryptographic-hardness-of-learning/README.md)
 - [Online learning and boosting](online-learning-and-boosting/README.md)
 - [Reinforcement learning theory](reinforcement-learning/README.md)
 - [Supervised learning and regression](supervised-learning/README.md)
@@ -17,3 +18,5 @@ Mathematical theory of learning from data, including the probabilistic modelling
 - [Algorithmic fairness](algorithmic-fairness/README.md)
 - [Distribution shift and robustness](distribution-shift-and-robustness/README.md)
 - [Transformers and language models](transformers-and-language-models/README.md)
+- [Neural-network control systems](neural-network-control-systems/README.md)
+- [Verification of graph neural networks](graph-neural-network-verification/README.md)
