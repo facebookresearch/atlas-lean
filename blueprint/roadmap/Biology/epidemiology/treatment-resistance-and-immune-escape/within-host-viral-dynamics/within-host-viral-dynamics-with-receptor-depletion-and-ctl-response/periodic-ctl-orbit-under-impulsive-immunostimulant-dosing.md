@@ -19,7 +19,7 @@ $$C'(t) = -d_c C(t) \quad (t \ne t_k), \qquad C(t_k^+) = C(t_k^-) + \omega .$$
 
 ## Expansion
 
-Between doses $C$ decays exponentially, so the post-dose values obey the affine recursion $x_{k+1} = x_k e^{-d_c\tau} + \omega$, whose unique fixed point $\omega/(1 - e^{-d_c\tau})$ is globally attracting with contraction factor $e^{-d_c \tau}$; this gives items 1–2. The source also claims (Theorem 4, Eqs. (28)–(29)) that the infection-free periodic orbit $(\lambda_1/d_T, 0, 0, \lambda_2/d_E, \tilde C)$ is locally asymptotically stable when a threshold $\tilde R_0 < 1$, from a Floquet computation that treats the time-dependent $(I, V)$ block of the linearization, $I' = \beta T_0 E_0 V - (d_I + p\tilde C(t)) I$, $V' = m d_I I - d_V V$, as if it could be integrated entrywise. That computation does not establish the claim, and no stability statement for this orbit is made here until a refereed source for it is found.
+Between doses $C$ decays exponentially, so the post-dose values obey the affine recursion $x_{k+1} = x_k e^{-d_c\tau} + \omega$, whose unique fixed point $\omega/(1 - e^{-d_c\tau})$ is globally attracting with contraction factor $e^{-d_c \tau}$; this gives items 1–2. The source also claims (Theorem 4, Eqs. (28)–(29)) that the infection-free periodic orbit $(\lambda_1/d_T, 0, 0, \lambda_2/d_E, \tilde C)$ is locally asymptotically stable when a threshold $\tilde R_0 < 1$, from a Floquet computation that treats the time-dependent $(I, V)$ block of the linearization, $I' = \beta T_0 E_0 V - (d_I + p\tilde C(t)) I$, $V' = m d_I I - d_V V$, as if it could be integrated entrywise. That computation does not establish the claim.
 
 ## Sources
 
