@@ -29,6 +29,7 @@ public import MathlibExt.Algebra.DeepPowerSumCongruences.PadicInt
 public import MathlibExt.Algebra.DeepPowerSumCongruences.PEquivClass
 public import MathlibExt.Algebra.DeepPowerSumCongruences.PartitionProduct
 public import MathlibExt.Algebra.DeepPowerSumCongruences.PowerSumExp
+public import MathlibExt.Algebra.DeepPowerSumCongruencesArtinHasseCoeffDenNotDvd
 
 /-!
 # Elementary symmetric functions and deep power-sum congruences
@@ -49,7 +50,8 @@ between them.
 Proposition 3, `pow_mem_prime_pow_padicValNat_factorial_iff`, Kummer's theorem for multinomial
 coefficients, `padicValNat_multinomial_eq_sum_carries`, and Corollary 24,
 `padicValNat_sum_le_add_padicValNat_multinomial`, are proved in
-`MathlibExt.Algebra.DeepPowerSumCongruences`.
+`MathlibExt.Algebra.DeepPowerSumCongruences`. The theorem `artinHasse_coeff_den_not_dvd` is proved
+in `MathlibExt.Algebra.DeepPowerSumCongruencesArtinHasseCoeffDenNotDvd`.
 
 The $p$-splitting relation `IsPSplitting`, the $p$-equivalence classes `pEquivClass` and their class
 sums `pEquivClassSum` used below are defined in
@@ -209,18 +211,6 @@ public theorem_wanted polyElemSymm_sub_mem_of_polyPowerSum_sub_mem {p : ℕ} [Fa
     {N : ℕ}
     (h : ∀ n, 1 ≤ n → n ≤ N → ∃ c ∈ I, polyPowerSum P n - polyPowerSum Q n = (n : A) * c) :
     ∀ n, 1 ≤ n → n ≤ N → polyElemSymm P n - polyElemSymm Q n ∈ I
-
-/-- **The Artin–Hasse exponential has $p$-integral coefficients.** Let $p$ be a prime and let
-$F(z) = \exp\big(\sum_{j \ge 0} z^{p^j} / p^j\big) \in \mathbb{Q}[[z]]$ be the Artin–Hasse
-exponential. For every $n \ge 0$, the coefficient of $z^n$ in $F$, written in lowest terms, has a
-denominator not divisible by $p$.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Corollary 29 (`integers-2024-A46-cor-29`). -/
-public theorem_wanted artinHasse_coeff_den_not_dvd (p : ℕ) [Fact p.Prime] (n : ℕ) :
-    ¬ p ∣ (PowerSeries.coeff n (PowerSeries.subst
-      (PowerSeries.mk fun m : ℕ => if p ^ Nat.log p m = m then (m : ℚ)⁻¹ else 0)
-      (PowerSeries.exp ℚ) : PowerSeries ℚ)).den
 
 /-- **Multiplicativity of $g_\lambda$ over disjoint parts.** Let $p$ be a prime, $\sigma$ a finite
 set of variables, and for a multiset $\lambda$ of parts let $g_\lambda$ be its $p$-equivalence class
