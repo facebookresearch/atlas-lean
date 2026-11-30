@@ -30,24 +30,13 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Order.Interval.Finset.Nat
+public import Domains.Biology.Ecology.HamiltonFecunditySensitivity
 
 @[expose] public section
 
 namespace WantedExt.Biology.Ecology.HamiltonForceOfSelectionWanted
 
 open Finset Filter Topology Real
-
-/-- **Survivorship** to age `x`: `l_x = ∏_{a < x} p_a`. -/
-def survivorship (p : ℕ → ℝ) (x : ℕ) : ℝ :=
-  ∏ a ∈ range x, p a
-
-/-- The **discrete Euler–Lotka sum** `∑_{x=1}^N e^{-rx} l_x m_x`. -/
-noncomputable def lotkaSum (N : ℕ) (p m : ℕ → ℝ) (r : ℝ) : ℝ :=
-  ∑ x ∈ Icc 1 N, exp (-(r * x)) * survivorship p x * m x
-
-/-- The **generation time** `T = ∑_{x=1}^N x e^{-rx} l_x m_x`. -/
-noncomputable def generationTime (N : ℕ) (p m : ℕ → ℝ) (r : ℝ) : ℝ :=
-  ∑ x ∈ Icc 1 N, (x : ℝ) * exp (-(r * x)) * survivorship p x * m x
 
 /-- **Hamilton's survival indicator** at age `a`: `(∑_{x=a+1}^N e^{-rx} l_x m_x) / T`. -/
 noncomputable def survivalIndicator (N : ℕ) (p m : ℕ → ℝ) (r : ℝ) (a : ℕ) : ℝ :=
@@ -68,19 +57,6 @@ public theorem_wanted hasDerivAt_root_log_survival (N : ℕ) (p m : ℕ → ℝ)
     (hr : lotkaSum N p m r = 1) (a : ℕ) :
     ∃ R : ℝ → ℝ, R 0 = r ∧ (∀ᶠ u in 𝓝 0, lotkaSum N (scaleSurvival p a u) m (R u) = 1) ∧
       HasDerivAt R (survivalIndicator N p m r a) 0
-
-/-- **Hamilton's fecundity sensitivity** (Hamilton 1966). With `p_a > 0` for all `a`, `m_x ≥ 0`
-for all `x`, some `m_x > 0` with `1 ≤ x ≤ N`, and `r` solving the discrete Euler–Lotka equation
-`lotkaSum N p m r = 1`, for an age `1 ≤ a ≤ N` the root `R(ε)` after changing `m_a` to `m_a + ε`
-exists near `ε = 0`, equals `r` at `0`, and has derivative `e^{-ra} l_a / T` there.
-
-Sources: Hamilton (1966); Baudisch (2005), eq. (9). -/
-public theorem_wanted hasDerivAt_root_fecundity (N : ℕ) (p m : ℕ → ℝ)
-    (hp : ∀ a, 0 < p a) (hm : ∀ x, 0 ≤ m x) (hrep : ∃ x ∈ Icc 1 N, 0 < m x) (r : ℝ)
-    (hr : lotkaSum N p m r = 1) (a : ℕ) (ha : a ∈ Icc 1 N) :
-    ∃ R : ℝ → ℝ, R 0 = r ∧
-      (∀ᶠ ε in 𝓝 0, lotkaSum N p (Function.update m a (m a + ε)) (R ε) = 1) ∧
-      HasDerivAt R (exp (-(r * a)) * survivorship p a / generationTime N p m r) 0
 
 /-- **The force of selection on survival declines with age** (Hamilton 1966). With `p_a > 0` for
 all `a`, `m_x ≥ 0` for all `x`, some `m_x > 0` with `1 ≤ x ≤ N`, and `r` solving the discrete
