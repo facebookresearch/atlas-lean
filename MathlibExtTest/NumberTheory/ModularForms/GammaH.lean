@@ -42,3 +42,9 @@ example (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (k : ℤ) :
     ∃ g : CuspForm (CongruenceSubgroup.Gamma1 M) k,
       (⇑g : UpperHalfPlane → ℂ) = ⇑(0 : CuspForm (CongruenceSubgroup.GammaH M H) k) :=
   CuspForm.exists_gamma1_coe_eq_of_gammaH M H k 0
+
+/-- `Γ₁(M)` is normal in `Γ₀(M)`. -/
+example (M : ℕ) (σ : CongruenceSubgroup.Gamma0 M) (γ : SL(2, ℤ))
+    (hγ : γ ∈ CongruenceSubgroup.Gamma1 M) :
+    (σ : SL(2, ℤ)) * γ * (σ : SL(2, ℤ))⁻¹ ∈ CongruenceSubgroup.Gamma1 M :=
+  CongruenceSubgroup.conj_mem_Gamma1_of_mem_Gamma0 σ hγ
