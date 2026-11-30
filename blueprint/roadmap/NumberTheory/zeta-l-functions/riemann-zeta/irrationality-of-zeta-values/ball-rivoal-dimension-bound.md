@@ -17,9 +17,9 @@ Here the span is a subspace of $\mathbb R$, and $\log$ denotes the natural logar
 
 ## Proof depends on
 
-The linear-independence criterion and the arithmetic and analytic estimates below are the prerequisites to separate in an expansion.
-
 ## Expansion
+
+The linear-independence criterion and the arithmetic and analytic estimates below are the prerequisites to separate in an expansion.
 
 Separate Nesterenko's linear-independence criterion, the well-poised hypergeometric construction of rational linear forms in $1$ and the odd zeta values, the common-denominator bounds making the coefficients integral, and the exponential estimates for the forms and their coefficients. Preserve the strength of the smallness hypothesis required by the criterion. Optimize the auxiliary parameters to obtain the displayed constant. This is a dimension estimate, not merely a count of irrational values.
 

@@ -3,9 +3,7 @@
 Let $\mathcal{T}_n$ be BHV tree space with geodesic metric $d$ and let $T^1,\dots,T^r \in \mathcal{T}_n$. The **Fréchet variance function** and **mean** are
 
 $$
-
 S(X) = \frac1r \sum_{\ell=1}^r d(X,T^\ell)^2, \qquad \overline{T} = \arg\min_{X \in \mathcal{T}_n} S(X).
-
 $$
 
 **Theorem.**

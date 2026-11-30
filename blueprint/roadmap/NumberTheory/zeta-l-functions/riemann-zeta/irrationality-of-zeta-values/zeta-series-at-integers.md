@@ -1,4 +1,4 @@
-# The zeta series at integer arguments
+# The zeta series at integers $k\ge2$
 
 For every integer $k\ge2$, the Riemann zeta function satisfies the identity in $\mathbb C$
 

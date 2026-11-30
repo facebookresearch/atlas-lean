@@ -3,12 +3,10 @@
 Wild-type Lck has an activating tyrosine phosphorylated by autophosphorylation and an inhibitory tyrosine phosphorylated by an external kinase. Let $x_1, x_2$ be the concentrations of the two main forms of Lck (in the basic model of autophosphorylation, X and its inhibited form), $y$ the remaining Lck forms, $x_4$ the fast complex of the external kinase, and $X = x_1 + x_2 + y$ the conserved total. In the fast-binding limit $x_4 = y/(1+\xi)$ with $\xi = k_6/k_5$, and the dynamics reduce to the planar system
 
 $$
-
 \begin{aligned}
 \dot x_1 &= -k_2x_1 + k_1x_2 + k_4\,\frac{\xi\,(X - x_1 - x_2)}{\beta(\xi+1) + \xi(X - x_1 - x_2)} - k_3x_1\big[(X - x_1 - x_2) + \delta x_1\big],\\
 \dot x_2 &= k_2x_1 - k_1x_2 + \frac{k_7}{\xi + 1}\,(X - x_1 - x_2),
 \end{aligned}
-
 $$
 
 with positive rate constants $k_i$ and parameters $\beta, \delta > 0$.

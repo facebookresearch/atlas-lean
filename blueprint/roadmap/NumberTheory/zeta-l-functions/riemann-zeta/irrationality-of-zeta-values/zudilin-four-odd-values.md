@@ -17,9 +17,9 @@ This is Zudilin's 2001 finite-set theorem; its conclusion is a disjunction, not 
 
 ## Proof depends on
 
-The rational-function construction and denominator and asymptotic estimates below are the prerequisites to separate in an expansion.
-
 ## Expansion
+
+The rational-function construction and denominator and asymptotic estimates below are the prerequisites to separate in an expansion.
 
 Follow Zudilin's linear-form construction as treated in the cited 2004 paper. Separate the construction eliminating $\zeta(3)$, the denominator control, and the asymptotic analysis establishing nonzero linear forms in $1,\zeta(5),\zeta(7),\zeta(9),\zeta(11)$ that tend to zero after clearing denominators. If all four zeta values were rational, multiplication by their fixed common denominator would give nonzero integers tending to zero. Keep the nonvanishing proof separate from the upper bound on the forms.
 

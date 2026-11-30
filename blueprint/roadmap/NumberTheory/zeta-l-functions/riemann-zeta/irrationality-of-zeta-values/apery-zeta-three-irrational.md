@@ -14,9 +14,9 @@ is irrational. Explicitly, for all integers $p$ and $q$ with $q>0$, one has $\ze
 
 ## Proof depends on
 
-The integer-sequence construction and estimates below are the prerequisites to separate in an expansion.
-
 ## Expansion
+
+The integer-sequence construction and estimates below are the prerequisites to separate in an expansion.
 
 Follow Rajkumar's Sections 2–3. Construct the two-dimensional tables $p_{i,j}$ and $q_{i,j}$ from the recurrence system in Proposition 1, prove their arithmetic properties as in Proposition 2, and identify the limiting quotients with $\zeta(3)$. Separate the denominator bounds, the nonvanishing of the resulting linear forms, and the decay estimate strong enough to survive clearing denominators. Finish with the elementary contradiction: if $x=p/q$ were rational, a sequence of nonzero integer linear forms $A_nx-B_n$ could not tend to zero, since its absolute value would be at least $1/q$.
 
