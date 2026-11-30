@@ -34,8 +34,8 @@ set_option autoImplicit false
 
 namespace MetaMathlibExt.FrobeniusFillsImage
 
--- The absolute Galois group of `ℚ`, with its Krull topology.
-abbrev GQ := AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ
+-- The absolute Galois group of `ℚ`, with its Krull topology (`DeligneSerre67.GQ` downstream).
+local notation "GQ" => AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ
 
 -- The consequence of the Chebotarev density theorem for `ℚ` used here: for an open normal
 -- subgroup `U` of `Gal(ℚ̄/ℚ)` (the Galois group of a finite Galois extension `L/ℚ`), a finite set

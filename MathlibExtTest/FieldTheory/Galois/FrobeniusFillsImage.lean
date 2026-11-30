@@ -13,6 +13,7 @@ public import MathlibExt.FieldTheory.Galois.FrobeniusFillsImage
 open MetaMathlibExt.FrobeniusFillsImage
 
 -- The trivial representation has open kernel.
-example : IsOpen ((1 : GQ →* GL (Fin 2) ℚ).ker : Set GQ) := by
+example : IsOpen ((1 : (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) →* GL (Fin 2) ℚ).ker :
+    Set (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)) := by
   rw [MonoidHom.ker_one]
   exact isOpen_univ
