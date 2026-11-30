@@ -1,14 +1,14 @@
 # Imported code: sources and notices
 
-This library copies 537 Lean files from `formal-math`, snapshot
+This library copies 548 Lean files from `formal-math`, snapshot
 `d68020c2f7426dcf6cff29bffc63cd1ed5c50415`, at the same repository-relative
 `OpenConjectures/` paths. The source project is not changed.
 
 ATLAS adds Meta copyright/license headers, restores upstream notices omitted
-by earlier ports, and removes the `Atlas.` adapter prefix from twelve imports
+by earlier ports, and removes the `Atlas.` adapter prefix from sixteen imports
 whose providers already exist here. Six author comments use a generic
 "automated assistance" label while retaining the human credit. Non-license
-source prose is omitted from 423 OEIS modules and ten other modules, as recorded
+source prose is omitted from 423 OEIS modules and 21 other modules, as recorded
 per file in the manifest. An OEIS quotation is also omitted from
 `BailliePSWConjecture`. Two helper documentation directives receive new
 descriptions instead. Code, author credits, source citations, and original
@@ -24,7 +24,7 @@ the statement's mathematical faithfulness or its current open status.
 
 ## Upstream code
 
-- 158 files have Apache-2.0 upstream code from
+- 169 files have Apache-2.0 upstream code from
   [Formal Conjectures](https://github.com/google-deepmind/formal-conjectures).
   Original 2025/2026 Formal Conjectures Authors notices are restored in the
   corresponding files; the original [Apache license](LICENSES/formal-conjectures.txt)
@@ -53,7 +53,7 @@ This is a selected import, not a repository-wide license declaration for the
 source project. Of 534 candidate upstream ports, 520 are included and 14 remain
 withheld because source provenance or dependency provenance is unresolved.
 Two additional helper files supply the Vaught and Bateman–Horn ports' required
-definitions. Beyond that candidate inventory, six statement modules, four
+definitions. Beyond that candidate inventory, 17 statement modules, four
 result modules, and the standalone Erdős Problem 450 helper were traced by
 whole-declaration and proof comparison, not a partial line-overlap threshold.
 The result modules retain known lemmas, proofs of particular variants, and

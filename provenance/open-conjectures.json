@@ -883,6 +883,87 @@
       ]
     },
     {
+      "path": "OpenConjectures/Combinatorics/OddLatinSquareTransversal/Statement.lean",
+      "source_sha256": "755c105a750ee111cb1066cb60efea874f85c0b4fe4fb09143ed26495d070cb3",
+      "imported_sha256": "f2976703aab4cd27f434e9be1edec951eea9e721c34ad624412a369d2faf761e",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/Paper/LatinSquare.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "2c817e975be7a95478b72a8429155ca568e1a3de",
+          "path": "FormalConjectures/Paper/LatinSquare.lean",
+          "sha256": "4c191ee90f4e1289e8b828440b2a180709a992d22288bb945a0eb246ee7c321d",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        },
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjecturesForMathlib/Combinatorics/LatinSquare.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "2c817e975be7a95478b72a8429155ca568e1a3de",
+          "path": "FormalConjecturesForMathlib/Combinatorics/LatinSquare.lean",
+          "sha256": "8159f7bae3ad4e19b7315550a9f13da125d552b2e108ae9af59356124436bc97",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping, not line-overlap threshold",
+        "declarations": [
+          {
+            "local_name": "LatinSquare",
+            "upstream_name": "LatinSquare",
+            "upstream_path": "FormalConjecturesForMathlib/Combinatorics/LatinSquare.lean"
+          },
+          {
+            "local_name": "IsTransversal",
+            "upstream_name": "IsTransversal",
+            "upstream_path": "FormalConjecturesForMathlib/Combinatorics/LatinSquare.lean"
+          },
+          {
+            "local_name": "conjecture",
+            "upstream_name": "oddOrderLatinSquareTransversal",
+            "upstream_path": "FormalConjectures/Paper/LatinSquare.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "original_flags": [],
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://arxiv.org/abs/2310.19779v1",
+        "https://doi.org/10.1017/CBO9781139004114.010",
+        "https://doi.org/10.4171/owr/2019/1",
+        "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/Paper/LatinSquare.lean",
+        "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjecturesForMathlib/Combinatorics/LatinSquare.lean"
+      ],
+      "source_references": [
+        {
+          "citation": "Ian M. Wanless, Transversals in Latin Squares: A Survey, Surveys in Combinatorics 2011, pp. 403-437",
+          "relationship": "problem_source",
+          "url": "https://doi.org/10.1017/CBO9781139004114.010"
+        },
+        {
+          "citation": "Richard Montgomery, A proof of the Ryser-Brualdi-Stein conjecture for large even n, arXiv:2310.19779v1 (2023)",
+          "relationship": "result_reference",
+          "url": "https://arxiv.org/abs/2310.19779v1"
+        }
+      ]
+    },
+    {
       "path": "OpenConjectures/Combinatorics/UnionClosedTightCardinality/Statement.lean",
       "source_sha256": "a8f4b6192eb2c6809325bb59ae12d35d53bdc9bbc4a50d58c9ba39f181106138",
       "imported_sha256": "277c2955181440ee82b4af95821e30fc30694244cdb764fc0faf5bd4383d6754",
@@ -920,6 +1001,173 @@
       "source_adequacy": "needs_review",
       "source_status": "unknown",
       "source_notice_review": "Exact immutable upstream code and original notices verified independently."
+    },
+    {
+      "path": "OpenConjectures/Computability/BeaverMathOlympiadProblem1/Statement.lean",
+      "source_sha256": "281b3723261ef6b10433e7c043d0ad8f13e999965fd7f22df5c96b195b3275b6",
+      "imported_sha256": "c7e7f32b31e88b52d885d81cb0fab6a3812c3629ed4f2ca186a975838af186f0",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/c057e4b79bf5ef7d596d03c8ba12085e7be72f41/FormalConjectures/Other/BeaverMathOlympiad.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "c057e4b79bf5ef7d596d03c8ba12085e7be72f41",
+          "path": "FormalConjectures/Other/BeaverMathOlympiad.lean",
+          "sha256": "1598f452b25b00a8da79d2215119c70ec98d118981388732996fe56e783f15dc",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "unknown",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping, not line-overlap threshold",
+        "declarations": [
+          {
+            "local_name": "beaverProblem1",
+            "upstream_name": "busy_beaver_math_olympiad_problem_1",
+            "upstream_path": "FormalConjectures/Other/BeaverMathOlympiad.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "original_flags": [],
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/c057e4b79bf5ef7d596d03c8ba12085e7be72f41/FormalConjectures/Other/BeaverMathOlympiad.lean",
+        "https://wiki.bbchallenge.org/wiki/Beaver_Math_Olympiad#1._1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE_(bbch)"
+      ],
+      "source_references": [
+        {
+          "citation": "Beaver Math Olympiad, https://wiki.bbchallenge.org/wiki/Beaver_Math_Olympiad",
+          "relationship": "problem_source",
+          "url": "https://wiki.bbchallenge.org/wiki/Beaver_Math_Olympiad#1._1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE_(bbch)"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/Computability/BeaverMathOlympiadProblem2/Statement.lean",
+      "source_sha256": "ad01e3019ce46fc31b6a9068f70f6b5d7e2f3fe004e055536ba02b1eb700f857",
+      "imported_sha256": "a5233766b440716b23010188e0a99c2f27f25ea6c985ef39da5a3e8f85169413",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/c057e4b79bf5ef7d596d03c8ba12085e7be72f41/FormalConjectures/Other/BeaverMathOlympiad.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "c057e4b79bf5ef7d596d03c8ba12085e7be72f41",
+          "path": "FormalConjectures/Other/BeaverMathOlympiad.lean",
+          "sha256": "1598f452b25b00a8da79d2215119c70ec98d118981388732996fe56e783f15dc",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "unknown",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping, not line-overlap threshold",
+        "declarations": [
+          {
+            "local_name": "beaverProblem2Antihydra",
+            "upstream_name": "beaver_math_olympiad_problem_2_antihydra",
+            "upstream_path": "FormalConjectures/Other/BeaverMathOlympiad.lean"
+          },
+          {
+            "local_name": "beaverProblem2Set",
+            "upstream_name": "beaver_math_olympiad_problem_2_antihydra.variants.set",
+            "upstream_path": "FormalConjectures/Other/BeaverMathOlympiad.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "original_flags": [],
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/c057e4b79bf5ef7d596d03c8ba12085e7be72f41/FormalConjectures/Other/BeaverMathOlympiad.lean",
+        "https://wiki.bbchallenge.org/wiki/Beaver_Math_Olympiad#2._Hydra_and_Antihydra"
+      ],
+      "source_references": [
+        {
+          "citation": "Beaver Math Olympiad, https://wiki.bbchallenge.org/wiki/Beaver_Math_Olympiad",
+          "relationship": "problem_source",
+          "url": "https://wiki.bbchallenge.org/wiki/Beaver_Math_Olympiad#2._Hydra_and_Antihydra"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/Computability/BeaverMathOlympiadProblem5/Statement.lean",
+      "source_sha256": "94b2d5e18660b5220b28994141df96fe2a94146f4661f000881e53c8a35bae99",
+      "imported_sha256": "d9e2089dbe3379802211baeca3d689422ddc715e23702cbf900258c7363bc5e9",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/c057e4b79bf5ef7d596d03c8ba12085e7be72f41/FormalConjectures/Other/BeaverMathOlympiad.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "c057e4b79bf5ef7d596d03c8ba12085e7be72f41",
+          "path": "FormalConjectures/Other/BeaverMathOlympiad.lean",
+          "sha256": "1598f452b25b00a8da79d2215119c70ec98d118981388732996fe56e783f15dc",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "unknown",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping, not line-overlap threshold",
+        "declarations": [
+          {
+            "local_name": "beaverProblem5",
+            "upstream_name": "beaver_math_olympiad_problem_5",
+            "upstream_path": "FormalConjectures/Other/BeaverMathOlympiad.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "original_flags": [],
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/c057e4b79bf5ef7d596d03c8ba12085e7be72f41/FormalConjectures/Other/BeaverMathOlympiad.lean",
+        "https://wiki.bbchallenge.org/wiki/Beaver_Math_Olympiad#5._1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE_(bbch)"
+      ],
+      "source_references": [
+        {
+          "citation": "Beaver Math Olympiad, https://wiki.bbchallenge.org/wiki/Beaver_Math_Olympiad",
+          "relationship": "problem_source",
+          "url": "https://wiki.bbchallenge.org/wiki/Beaver_Math_Olympiad#5._1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE_(bbch)"
+        }
+      ]
     },
     {
       "path": "OpenConjectures/ComputerScience/ConstantRoundLCLTreeDecidability/Statement.lean",
@@ -21349,6 +21597,92 @@
       "source_notice_review": "Exact immutable upstream code and original notices verified independently."
     },
     {
+      "path": "OpenConjectures/NumberTheory/ScholzBrauerConjecture/Statement.lean",
+      "source_sha256": "9d53ca452d65b2d8678259546d3f97912ae0d5f7ff04fe9e00c74ebed4943b4b",
+      "imported_sha256": "d0372f249c425d1344498be0522614ea8a9d197cbdde0591e18fa296aeb64799",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/8323e878b83fcd7f4a448256069352a265460d75/FormalConjectures/Wikipedia/ScholzConjecture.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "8323e878b83fcd7f4a448256069352a265460d75",
+          "path": "FormalConjectures/Wikipedia/ScholzConjecture.lean",
+          "sha256": "4155a3e2df71784bbf1326cf243689b3b25130cdac49237ee5b510a57912bb86",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        },
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/8323e878b83fcd7f4a448256069352a265460d75/FormalConjecturesForMathlib/NumberTheory/AdditionChain.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "8323e878b83fcd7f4a448256069352a265460d75",
+          "path": "FormalConjecturesForMathlib/NumberTheory/AdditionChain.lean",
+          "sha256": "12d7724f25ec543778e472c13f90490623378ff2d9fd19fe34c7eb77ec2b5e04",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "partially_solved",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping, not line-overlap threshold",
+        "declarations": [
+          {
+            "local_name": "IsAdditionChain",
+            "upstream_name": "IsAdditionChain",
+            "upstream_path": "FormalConjecturesForMathlib/NumberTheory/AdditionChain.lean"
+          },
+          {
+            "local_name": "additionChainLength",
+            "upstream_name": "additionChainLength",
+            "upstream_path": "FormalConjecturesForMathlib/NumberTheory/AdditionChain.lean"
+          },
+          {
+            "local_name": "conjecture",
+            "upstream_name": "scholz_conjecture",
+            "upstream_path": "FormalConjectures/Wikipedia/ScholzConjecture.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "original_flags": [],
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://additionchains.com/ScholzBrauer.html",
+        "https://arxiv.org/abs/2210.13812v1",
+        "https://doi.org/10.1090/S0002-9904-1939-07068-7",
+        "https://github.com/google-deepmind/formal-conjectures/blob/8323e878b83fcd7f4a448256069352a265460d75/FormalConjectures/Wikipedia/ScholzConjecture.lean",
+        "https://github.com/google-deepmind/formal-conjectures/blob/8323e878b83fcd7f4a448256069352a265460d75/FormalConjecturesForMathlib/NumberTheory/AdditionChain.lean"
+      ],
+      "source_references": [
+        {
+          "citation": "Alfred Brauer, On addition chains, Bulletin of the American Mathematical Society 45 (1939), 736\u2013739",
+          "relationship": "problem_source",
+          "url": "https://doi.org/10.1090/S0002-9904-1939-07068-7"
+        },
+        {
+          "citation": "Neill Clift, The Scholz\u2013Brauer Conjecture",
+          "relationship": "problem_source",
+          "url": "https://additionchains.com/ScholzBrauer.html"
+        },
+        {
+          "citation": "Amadou Tall, The Scholz conjecture on addition chain is true for infinitely many integers with \u2113(2n) = \u2113(n), arXiv:2210.13812v1",
+          "relationship": "result_reference",
+          "url": "https://arxiv.org/abs/2210.13812v1"
+        }
+      ]
+    },
+    {
       "path": "OpenConjectures/NumberTheory/SumOfThreeCubesIff/Statement.lean",
       "source_sha256": "b7ec3f1a855e99f4ca70dfdbcc2163a850d2555a36289484b835067186944a02",
       "imported_sha256": "8fa60e3b6e6bd50d0ea2f788ab3a76c441259ef93b0fafe142c146facf2b31fe",
@@ -21815,6 +22149,357 @@
       "source_adequacy": "needs_review",
       "source_status": "open",
       "source_notice_review": "Exact immutable upstream code and original notices verified independently."
+    },
+    {
+      "path": "OpenConjectures/Topology/CardinalityLindelof/Statement.lean",
+      "source_sha256": "4a366c05046f9187202049636fbadc079b3c08e88d71b85e3d1e58662f87fd38",
+      "imported_sha256": "3179b09df73ddc6bb51bf5072aca79f1fd8eb5e17c465b0c1061f52824b49508",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Paper/CardinalityLindelof.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/Paper/CardinalityLindelof.lean",
+          "sha256": "4844e8f672d33d566c4bb053cff1db420aad0e35484903c980df9883f25ca389",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        },
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjecturesForMathlib/Topology/GDelta.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjecturesForMathlib/Topology/GDelta.lean",
+          "sha256": "92a9e36ba871a01dbf54df6b107e59b7efe71bdfa11b16034a3f3ded99c490fd",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping, not line-overlap threshold",
+        "declarations": [
+          {
+            "local_name": "HasGDeltaSingletons",
+            "upstream_name": "HasG\u03b4Singletons",
+            "upstream_path": "FormalConjecturesForMathlib/Topology/GDelta.lean"
+          },
+          {
+            "local_name": "lindelofCard",
+            "upstream_name": "HasG\u03b4Singletons.lindelof_card",
+            "upstream_path": "FormalConjectures/Paper/CardinalityLindelof.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "original_flags": [],
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Paper/CardinalityLindelof.lean",
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjecturesForMathlib/Topology/GDelta.lean",
+        "https://www.math.md/files/basm/y2013-n2-3/y2013-n2-3-(pp37-46).pdf.pdf"
+      ],
+      "source_references": [
+        {
+          "citation": "A. V. Arhangel'skii, Selected old open problems in general topology, Buletinul Academiei de \u015etiin\u0163e a Republicii Moldova. Matematica 73(2-3) (2013), 37\u201346",
+          "relationship": "problem_source",
+          "url": "https://www.math.md/files/basm/y2013-n2-3/y2013-n2-3-(pp37-46).pdf.pdf"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/Topology/HomogenousProblem13/Statement.lean",
+      "source_sha256": "b55fcb262917c87180a5d10a9ee765332729487133139ad92e414ed5f83f0309",
+      "imported_sha256": "0c072d9bcfb6d33471fae0492504d364040f5529172fa91f13ee02a91a317cab",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Paper/Homogenous.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/Paper/Homogenous.lean",
+          "sha256": "f8d7ce97304c07f45e6d1549bf2c42df28f91e8511d3d30175b62c56ed0f2b3c",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {
+        "Atlas.MathlibExt.Topology.HomogeneousSpace": "MathlibExt.Topology.HomogeneousSpace"
+      },
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping, not line-overlap threshold",
+        "declarations": [
+          {
+            "local_name": "problem13",
+            "upstream_name": "homogeneousSpace_exists_inj_tendsto",
+            "upstream_path": "FormalConjectures/Paper/Homogenous.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "original_flags": [],
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations.",
+        "Replaced the Atlas. adapter import prefix with the existing destination provider."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Paper/Homogenous.lean",
+        "https://www.math.md/files/basm/y2013-n2-3/y2013-n2-3-(pp37-46).pdf.pdf"
+      ],
+      "source_references": [
+        {
+          "citation": "A. V. Arhangel'skii, Selected old open problems in general topology, Buletinul Academiei de \u015etiin\u0163e a Republicii Moldova. Matematica 73(2-3) (2013), 37\u201346",
+          "relationship": "problem_source",
+          "url": "https://www.math.md/files/basm/y2013-n2-3/y2013-n2-3-(pp37-46).pdf.pdf"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/Topology/HomogenousProblem14/Statement.lean",
+      "source_sha256": "0b0143ffb8d480cc8ac2ecee99072c48b0f6d50c11c3a3ed901fcac7f15a286e",
+      "imported_sha256": "aadd4bbdcbdc870e9fb868c659ae9f8f3d0fc908f79b7cfe8b38eb82ac4a80de",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Paper/Homogenous.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/Paper/Homogenous.lean",
+          "sha256": "f8d7ce97304c07f45e6d1549bf2c42df28f91e8511d3d30175b62c56ed0f2b3c",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {
+        "Atlas.MathlibExt.Topology.HomogeneousSpace": "MathlibExt.Topology.HomogeneousSpace"
+      },
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping, not line-overlap threshold",
+        "declarations": [
+          {
+            "local_name": "problem14",
+            "upstream_name": "homogeneousSpace_exists_surjective",
+            "upstream_path": "FormalConjectures/Paper/Homogenous.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "original_flags": [],
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations.",
+        "Replaced the Atlas. adapter import prefix with the existing destination provider."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Paper/Homogenous.lean",
+        "https://www.math.md/files/basm/y2013-n2-3/y2013-n2-3-(pp37-46).pdf.pdf"
+      ],
+      "source_references": [
+        {
+          "citation": "A. V. Arhangel'skii, Selected old open problems in general topology, Buletinul Academiei de \u015etiin\u0163e a Republicii Moldova. Matematica 73(2-3) (2013), 37\u201346",
+          "relationship": "problem_source",
+          "url": "https://www.math.md/files/basm/y2013-n2-3/y2013-n2-3-(pp37-46).pdf.pdf"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/Topology/HomogenousProblem15/Statement.lean",
+      "source_sha256": "d3079eb98e6ce607bbf13de4970c271444d7954eaed00cd60aa3d4e4fcacfb40",
+      "imported_sha256": "f40a3006bfb6f36cd84651c573191742fd27ef47c1181659c45e08614acf9e12",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Paper/Homogenous.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/Paper/Homogenous.lean",
+          "sha256": "f8d7ce97304c07f45e6d1549bf2c42df28f91e8511d3d30175b62c56ed0f2b3c",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {
+        "Atlas.MathlibExt.Topology.HomogeneousSpace": "MathlibExt.Topology.HomogeneousSpace"
+      },
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping, not line-overlap threshold",
+        "declarations": [
+          {
+            "local_name": "problem15",
+            "upstream_name": "firstCountableTopology_of_countablyMonolithicSpace",
+            "upstream_path": "FormalConjectures/Paper/Homogenous.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "original_flags": [],
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations.",
+        "Replaced the Atlas. adapter import prefix with the existing destination provider."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Paper/Homogenous.lean",
+        "https://www.math.md/files/basm/y2013-n2-3/y2013-n2-3-(pp37-46).pdf.pdf"
+      ],
+      "source_references": [
+        {
+          "citation": "A. V. Arhangel'skii, Selected old open problems in general topology, Buletinul Academiei de \u015etiin\u0163e a Republicii Moldova. Matematica 73(2-3) (2013), 37\u201346",
+          "relationship": "problem_source",
+          "url": "https://www.math.md/files/basm/y2013-n2-3/y2013-n2-3-(pp37-46).pdf.pdf"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/Topology/HomogenousProblem16/Statement.lean",
+      "source_sha256": "f3faeca936eb119b7634f313ea00f8227a8bab9151f79e90e8d87abe4a607305",
+      "imported_sha256": "53b653ef980952d7db61e94c91582438c45cc9b09da0ac93a91969eac26ed750",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Paper/Homogenous.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/Paper/Homogenous.lean",
+          "sha256": "f8d7ce97304c07f45e6d1549bf2c42df28f91e8511d3d30175b62c56ed0f2b3c",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {
+        "Atlas.MathlibExt.Topology.HomogeneousSpace": "MathlibExt.Topology.HomogeneousSpace"
+      },
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping, not line-overlap threshold",
+        "declarations": [
+          {
+            "local_name": "problem16",
+            "upstream_name": "countablyMonolithicSpace_card_lt",
+            "upstream_path": "FormalConjectures/Paper/Homogenous.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "original_flags": [],
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations.",
+        "Replaced the Atlas. adapter import prefix with the existing destination provider."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Paper/Homogenous.lean",
+        "https://www.math.md/files/basm/y2013-n2-3/y2013-n2-3-(pp37-46).pdf.pdf"
+      ],
+      "source_references": [
+        {
+          "citation": "A. V. Arhangel'skii, Selected old open problems in general topology, Buletinul Academiei de \u015etiin\u0163e a Republicii Moldova. Matematica 73(2-3) (2013), 37\u201346",
+          "relationship": "problem_source",
+          "url": "https://www.math.md/files/basm/y2013-n2-3/y2013-n2-3-(pp37-46).pdf.pdf"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/Topology/HomogenousProblem17/Statement.lean",
+      "source_sha256": "bbdd6807d352e9ed74e11c6abf04b60263c862f53681a85ab2776783fc2b984c",
+      "imported_sha256": "b2807a42a3b2e3aca488e48315064a8c9d9b7873be4a7d2882237ca146611745",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Paper/Homogenous.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/Paper/Homogenous.lean",
+          "sha256": "f8d7ce97304c07f45e6d1549bf2c42df28f91e8511d3d30175b62c56ed0f2b3c",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping, not line-overlap threshold",
+        "declarations": [
+          {
+            "local_name": "problem17",
+            "upstream_name": "countablyMonolithicSpace_exists_nhds_generated_countable",
+            "upstream_path": "FormalConjectures/Paper/Homogenous.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "original_flags": [],
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Paper/Homogenous.lean",
+        "https://www.math.md/files/basm/y2013-n2-3/y2013-n2-3-(pp37-46).pdf.pdf"
+      ],
+      "source_references": [
+        {
+          "citation": "A. V. Arhangel'skii, Selected old open problems in general topology, Buletinul Academiei de \u015etiin\u0163e a Republicii Moldova. Matematica 73(2-3) (2013), 37\u201346",
+          "relationship": "problem_source",
+          "url": "https://www.math.md/files/basm/y2013-n2-3/y2013-n2-3-(pp37-46).pdf.pdf"
+        }
+      ]
     }
   ]
 }
