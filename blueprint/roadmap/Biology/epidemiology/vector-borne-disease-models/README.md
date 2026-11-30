@@ -16,3 +16,6 @@ Host–vector models of malaria, dengue and other vector-borne infections: age-s
 - [Honeybee–Varroa–virus vector dynamics](honeybee-varroa-virus-vector-dynamics/README.md)
 - [Vector-borne SEIRS model with random delays](vector-borne-seirs-model-with-random-delays/README.md)
 - [Multigroup Bailey–Dietz vector-borne model](multigroup-bailey-dietz-vector-borne-model/README.md)
+- [Crop–vector epidemics with biomass growth and roguing](crop-vector-epidemics-with-biomass-growth-and-roguing/README.md)
+- [Dengue with vector early-life stage](dengue-with-vector-early-life-stage/README.md)
+- [Spatial host–vector epidemic models](spatial-host-vector-epidemic-models/README.md)

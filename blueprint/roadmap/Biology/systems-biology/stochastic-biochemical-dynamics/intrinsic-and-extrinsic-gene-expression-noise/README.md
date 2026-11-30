@@ -11,3 +11,4 @@
 - [Two-reporter formula for extrinsic noise](extrinsic-noise-sq-eq.md)
 - [Two-reporter formula for intrinsic noise](intrinsic-noise-sq-eq.md)
 - [Total noise splits into intrinsic and extrinsic parts](total-noise-sq-eq.md)
+- [Switching gene expression with a pre-mRNA stage](switching-gene-expression-with-pre-mrna-stage/README.md)

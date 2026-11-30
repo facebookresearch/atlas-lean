@@ -5,3 +5,4 @@ Extreme value theory for the slowest of many independent and identically distrib
 - [Gumbel-type limit of the slowest first passage times](gumbel-type-limit-of-the-slowest-first-passage-times.md)
 - [Moments of the slowest first passage times under exponential decay](moments-of-the-slowest-first-passage-times-under-exponential-decay.md)
 - [Fréchet-type limit of the slowest first passage times under power-law decay](frechet-type-limit-of-the-slowest-first-passage-times.md)
+- [Extreme first passage times of piecewise deterministic searchers](extreme-first-passage-times-of-piecewise-deterministic-searchers/README.md)

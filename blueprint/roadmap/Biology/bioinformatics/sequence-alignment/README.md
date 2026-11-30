@@ -27,7 +27,3 @@ Pairwise and multiple alignment of biological sequences: Needleman–Wunsch and 
 - [Locality-sensitive bucketing for edit distance](locality-sensitive-bucketing-for-edit-distance/README.md)
 - [Tensor sketching of sequences](tensor-sketching-of-sequences/README.md)
 - [Supergenome coordinate systems](supergenome-coordinate-systems/README.md)
-- [Coding sequence alignment with frameshifts](coding-sequence-alignment-with-frameshifts/README.md)
-- [Context-dependent pair hidden Markov models](context-dependent-pair-hidden-markov-models/README.md)
-- [Maximal exact match seeding](maximal-exact-match-seeding/README.md)
-- [Min-hash read mapping](min-hash-read-mapping/README.md)

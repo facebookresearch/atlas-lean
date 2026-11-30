@@ -25,8 +25,3 @@ Epidemic models coupled to human behavior and interventions: behavioral feedback
 - [SAIRS model with asymptomatic transmission and vaccination](sairs-model-with-asymptomatic-transmission-and-vaccination/README.md)
 
 - [Number needed to vaccinate](number-needed-to-vaccinate/README.md)
-- [Actively controlled SIS model](actively-controlled-sis-model/README.md)
-- [Behaviour–perception feedback in epidemic models](behaviour-perception-feedback-in-epidemic-models/README.md)
-- [Carrier epidemic model with information-dependent vaccination](carrier-epidemic-model-with-information-dependent-vaccination/README.md)
-- [Feature-dependent optimal quarantine duration](feature-dependent-optimal-quarantine-duration/README.md)
-- [Two-threshold intervention policies in SIR models](two-threshold-intervention-policies-in-sir-models/README.md)

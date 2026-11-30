@@ -24,8 +24,3 @@ Epidemics driven by random transmission, movement or immunity: stochastic differ
 - [Time-varying vaccination of branching-process epidemics](time-varying-vaccination-of-branching-process-epidemics/README.md)
 - [Policy evaluation under stochastic SIRD dynamics](policy-evaluation-under-stochastic-sird-dynamics/README.md)
 - [Pathogen emergence on contact networks](pathogen-emergence-on-contact-networks/README.md)
-- [Self-exciting point-process epidemic models](self-exciting-point-process-epidemic-models/README.md)
-- [SIR epidemic on a homogeneous tree](sir-epidemic-on-a-homogeneous-tree/README.md)
-- [SIRS model with Lévy jump noise](sirs-model-with-levy-jump-noise/README.md)
-- [Stochastic SIR model with distributed delay and Lévy jumps](stochastic-sir-model-with-distributed-delay-and-levy-jumps/README.md)
-- [Stochastic SIS patch model with migration](stochastic-sis-patch-model-with-migration/README.md)
