@@ -441,8 +441,8 @@ theorem eq_of_mem_segment_of_not_mem_allVertices {W : Workspace}
     · exact (outer_hole_segment_false hH₁ hc₂ hc₁ hp₂ hp₁).elim
     · exact eq_of_mem_segment_holes hH₁ hH₂ hc₁ hc₂ hp₁ hp₂ hverts hpv
 
-/-- Distinct crossing edges have distinct heights, when no vertex lies on
-the line. -/
+/-- Distinct edges crossing `x` have distinct `edgeY` heights at `x`, when
+no workspace vertex has abscissa `x`. -/
 theorem edgeY_ne_of_mem_crossingEdges {W : Workspace} {x : ℝ}
     (hv : ∀ v ∈ W.allVertices, v 0 ≠ x) {e₁ e₂ : plane × plane}
     (h₁ : e₁ ∈ crossingEdges W x) (h₂ : e₂ ∈ crossingEdges W x)
