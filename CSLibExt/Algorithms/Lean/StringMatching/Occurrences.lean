@@ -279,3 +279,67 @@ theorem head?_occurrences_eq_none_iff [DecidableEq α] (pattern text : List α) 
     exact iff_of_false (by simp) hnot
 
 end Cslib.Algorithms.Lean.StringMatching
+
+namespace Cslib.Algorithms.Lean.TimeM
+
+open Cslib.Algorithms.Lean.StringMatching
+
+universe u
+
+variable {α : Type u}
+
+/-- **KMP search returns the first occurrence.** For lists $p$ and $t$ over a type with a lawful
+Boolean equality and decidable equality, the value returned by KMP search for $p$ in $t$ is the
+first entry of the list of occurrences of $p$ in $t$: the least offset at which $p$ occurs in
+$t$, or no offset when $p$ does not occur in $t$. For the empty pattern it is the offset $0$. -/
+theorem kmpSearch_ret_eq_head?_occurrences [BEq α] [LawfulBEq α] [DecidableEq α]
+    (pattern text : List α) :
+    (kmpSearch pattern text).ret = (occurrences pattern text).head? := by
+  cases h : (kmpSearch pattern text).ret with
+  | none =>
+      have hnone := (kmpSearch_eq_none_iff pattern text).mp h
+      have hhead := (head?_occurrences_eq_none_iff pattern text).mpr hnone
+      rw [hhead]
+  | some offset =>
+      have hsome := (kmpSearch_eq_some_iff pattern text offset).mp h
+      have hhead := (head?_occurrences_eq_some_iff pattern text offset).mpr hsome
+      rw [hhead]
+
+/-- **KMP search finds the first occurrence within $2|p| + 2|t|$ comparisons.** For lists $p$ and
+$t$ over a type with a lawful Boolean equality and decidable equality, KMP search for $p$ in $t$
+returns the first entry of the list of occurrences of $p$ in $t$ and makes at most
+$2|p| + 2|t|$ symbol comparisons in total, those made while building the prefix table
+included. -/
+theorem kmpSearch_ret_eq_head?_occurrences_and_time_le [BEq α] [LawfulBEq α] [DecidableEq α]
+    (pattern text : List α) :
+    (kmpSearch pattern text).ret = (occurrences pattern text).head? ∧
+      (kmpSearch pattern text).time ≤ 2 * pattern.length + 2 * text.length := by
+  exact ⟨kmpSearch_ret_eq_head?_occurrences pattern text, kmpSearch_time_le pattern text⟩
+
+/-- **Naive matching returns the occurrences.** For lists $p$ and $t$ over a type with a lawful
+Boolean equality and decidable equality, the list of shifts reported by the naive matcher on $p$
+and $t$ is the list of occurrences of $p$ in $t$. -/
+theorem naiveMatches_ret_eq_occurrences [BEq α] [LawfulBEq α] [DecidableEq α]
+    (pattern text : List α) :
+    (naiveMatches pattern text).ret = occurrences pattern text := by
+  rw [eq_occurrences_iff]
+  exact ⟨naiveMatches_pairwise pattern text, mem_naiveMatches_iff pattern text⟩
+
+/-- **Rabin–Karp matching returns the occurrences.** For every base $d$, every modulus $q > 0$
+and all lists of natural numbers $P$ and $T$, the list of offsets returned by Rabin–Karp matching
+of $P$ in $T$ with base $d$ and modulus $q$ is the list of occurrences of $P$ in $T$. -/
+theorem rabinKarpMatches_ret_eq_occurrences (d q : Nat) (pattern text : List Nat) (hq : 0 < q) :
+    (rabinKarpMatches d q pattern text hq).ret = occurrences pattern text := by
+  rw [eq_occurrences_iff]
+  exact ⟨rabinKarpMatches_pairwise d q pattern text hq,
+    mem_rabinKarpMatches_iff d q pattern text hq⟩
+
+/-- **Boyer–Moore matching returns the occurrences.** For all words $p$ and $t$ over the alphabet
+$\{0, \dots, \sigma - 1\}$, the list of offsets returned by the Boyer–Moore matcher with pattern
+$p$ and text $t$ is the list of occurrences of $p$ in $t$. -/
+theorem boyerMooreMatches_ret_eq_occurrences {σ : Nat} (pattern text : List (Fin σ)) :
+    (boyerMooreMatches pattern text).ret = occurrences pattern text := by
+  rw [eq_occurrences_iff]
+  exact ⟨boyerMooreMatches_pairwise pattern text, mem_boyerMooreMatches_iff pattern text⟩
+
+end Cslib.Algorithms.Lean.TimeM

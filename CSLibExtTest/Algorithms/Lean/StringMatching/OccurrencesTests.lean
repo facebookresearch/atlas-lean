@@ -27,3 +27,8 @@ set_option autoImplicit false
 #check @Cslib.Algorithms.Lean.StringMatching.occurrences_eq_nil_of_length_lt
 #check @Cslib.Algorithms.Lean.StringMatching.head?_occurrences_eq_some_iff
 #check @Cslib.Algorithms.Lean.StringMatching.head?_occurrences_eq_none_iff
+#check @Cslib.Algorithms.Lean.TimeM.kmpSearch_ret_eq_head?_occurrences
+#check @Cslib.Algorithms.Lean.TimeM.kmpSearch_ret_eq_head?_occurrences_and_time_le
+#check @Cslib.Algorithms.Lean.TimeM.naiveMatches_ret_eq_occurrences
+#check @Cslib.Algorithms.Lean.TimeM.rabinKarpMatches_ret_eq_occurrences
+#check @Cslib.Algorithms.Lean.TimeM.boyerMooreMatches_ret_eq_occurrences
