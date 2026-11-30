@@ -10,3 +10,5 @@ Character-based computation on a given tree: Felsenstein's pruning algorithm for
 - [Hardwired and softwired parsimony complexity](hardwired-and-softwired-parsimony-complexity/README.md)
 - [Microergodicity of Ornstein–Uhlenbeck tree models](microergodicity-of-ornstein-uhlenbeck-tree-models/README.md)
 - [Ornstein–Uhlenbeck trait evolution on trees](ornstein-uhlenbeck-trait-evolution-on-trees/README.md)
+
+- [Generalized pruning on subsplit DAGs](generalized-pruning-on-subsplit-dags/README.md)
