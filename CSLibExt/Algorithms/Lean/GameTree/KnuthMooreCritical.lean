@@ -299,13 +299,14 @@ private theorem kmc_aux_counts (j d : ℕ) :
         List.countP_eq_length_filter, ihC, ihE, pvLeaves_succ_succ]
     exact ⟨hO, hE, hC⟩
 
-/-- **Knuth and Moore's Corollary 1, by counting critical positions** (1975, p. 306, (13)). On
-level `d` of a uniform tree with branching factor `k`, exactly `k ^ ⌈d / 2⌉ + k ^ ⌊d / 2⌋ - 1`
-positions are critical: `k ^ ⌈d / 2⌉` of them have the move `0` at every odd index,
-`k ^ ⌊d / 2⌋` have the move `0` at every even index, and for `k ≥ 1` only `[0, …, 0]` has both.
-The subtraction is truncated, and the identity also holds for `k = 0`. Together with
-`alphaBetaVisits_eq_critical` and `alphaBetaVisits_leaves`, it gives the count
-`alphaBeta_leafCount_perfect` along Knuth and Moore's route. -/
+/-- **Number of critical positions on one level** (the counting step in Knuth and Moore's
+Corollary 1, 1975, p. 306, (13)). On level `d` of a uniform tree with branching factor `k`,
+exactly `k ^ ⌈d / 2⌉ + k ^ ⌊d / 2⌋ - 1` positions are critical. For `k ≥ 1`,
+`k ^ ⌈d / 2⌉` of them have the move `0` at every odd index, `k ^ ⌊d / 2⌋` have the move `0`
+at every even index, and only `[0, …, 0]` has both. The subtraction is truncated, and the
+identity also holds for `k = 0`. Together with `alphaBetaVisits_eq_critical` and
+`alphaBetaVisits_leaves`, it gives the count `alphaBeta_leafCount_perfect` along Knuth and
+Moore's route. -/
 theorem card_critical_deweyPaths (k d : ℕ) :
     ((deweyPaths k d).filter (fun a => decide (Critical a))).length =
       k ^ ((d + 1) / 2) + k ^ (d / 2) - 1 := by
@@ -373,8 +374,8 @@ def alphaBetaVisits : Bool → α → α → List ℕ → GameTree α → α × 
 scan `alphaBetaList p a b ts` over children of the position `pos`, the first of which is child
 number `i`. It returns the value the scan returns, together with the positions examined by the
 children the scan evaluates, in order. As in `alphaBetaList`, the maximizer replaces `a` by
-`max a v` and the minimizer replaces `b` by `min b v`, where `v` is the value of the child, and
-the scan stops as soon as `b ≤ a`. -/
+`max a v` and the minimizer replaces `b` by `min b v`, where `v` is the value returned for
+the child, and the scan stops as soon as `b ≤ a`. -/
 def alphaBetaVisitsList : Bool → α → α → List ℕ → ℕ → List (GameTree α) → α × List (List ℕ)
   | true, a, _, _, _, [] => (a, [])
   | false, _, b, _, _, [] => (b, [])
@@ -1554,13 +1555,13 @@ private theorem kmc_aux_visits_window [BoundedOrder α] (k d : ℕ) :
             exact Or.inr ((s_mem (pos ++ (c :: s))).mpr ⟨c, hj, hq'⟩)
 
 /-- **Knuth and Moore's Theorem 1, on uniform trees** (1975, §6, p. 305). Let `t` be a uniform
-tree with branching factor `k` and depth `d` (Knuth and Moore's degree `d` and height `l`) whose
-moves are perfectly ordered (their hypothesis (12): the first successor of every position is
-optimal), and whose minimax value for the player `p` to move lies strictly between `⊥` and `⊤`
-(their hypothesis that the root value is not `±∞`). Then alpha-beta run on `t` for `p` with the
-full window `[⊥, ⊤]` examines no position twice, and the positions it examines are exactly the
-critical positions of `t`: the Dewey positions with at most `d` moves, each below `k`, that are
-`Critical`. -/
+tree with branching factor `k` and depth `d` (Knuth and Moore's degree is `k` here and their
+height is `d` here), with values in a bounded linear order, whose moves are perfectly ordered
+(their hypothesis (12): the first successor of every position is optimal), and whose minimax
+value for the player `p` to move lies strictly between `⊥` and `⊤` (their hypothesis that the
+root value is not `±∞`). Then alpha-beta run on `t` for `p` with the full window `[⊥, ⊤]`
+examines no position twice, and the positions it examines are exactly the critical positions
+of `t`: the Dewey positions with at most `d` moves, each below `k`, that are `Critical`. -/
 theorem alphaBetaVisits_eq_critical [BoundedOrder α] {k d : ℕ} {p : Bool} {t : GameTree α}
     (hu : Uniform k d t) (hpo : PerfectlyOrdered p t) (hbot : ⊥ < minimax p t)
     (htop : minimax p t < ⊤) :
