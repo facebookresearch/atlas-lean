@@ -50,10 +50,17 @@ forces $f = 0$ as $\rho_n$ is surjective.
 
 ## Sources
 
-- J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008), <https://www.jmilne.org/math/CourseNotes/AV.pdf>: Chapter I, Theorem 7.2, p. 33, and Remark 7.3, p. 34; §12, the paragraph after Theorem
-  12.1, p. 55 (multiplication by $\ell^n$ is a finite étale covering with group of covering
+- J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008), <https://www.jmilne.org/math/CourseNotes/AV.pdf>: Chapter I, Theorem 7.2, p. 33, and Remark 7.3, p. 34; §12, the proof of Theorem
+  12.1, in the paragraph after its statement, p. 55 (multiplication by $\ell^n$ is a finite étale covering with group of covering
   transformations $A_{\ell^n}(k)$, the epimorphism $\pi_1(A, 0) \to A_{\ell^n}(k)$, with a reference
   to Milne's *Étale Cohomology*, I 5, its limit $\pi_1(A, 0) \to T_\ell A$, and the injection
   $\operatorname{Hom}_{\mathbb{Z}_\ell}(T_\ell A, \mathbb{Z}_\ell) \to H^1(A, \mathbb{Z}_\ell)$).
 - J. S. Milne, *Étale Cohomology*, Princeton University Press, 1980: I 5, as cited by Milne,
   *Abelian Varieties*, p. 55 (not read).
+- J. S. Milne, *Lectures on Étale Cohomology*, version 2.21 (2013),
+  <https://www.jmilne.org/math/CourseNotes/LEC.pdf>: Chapter I, §3, p. 27 (the action of
+  $\pi_1(X, \bar x)$ on the fibre of a finite étale covering is continuous for the discrete topology, and
+  Theorem 3.1), and §11, Example 11.3, p. 78, for the continuity of $\rho_n$.
+- A. Grothendieck, M. Raynaud, *Revêtements étales et groupe fondamental (SGA 1)*, arXiv:math/0206203:
+  Exposé V, Proposition 5.3 (an object of a Galois category is connected exactly when the fundamental
+  group acts transitively on its fibre) and Proposition 5.5, for the general form.
