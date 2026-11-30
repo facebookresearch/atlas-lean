@@ -22,12 +22,14 @@ topological ring `k` and a subgroup `H` of `G` (with the subspace topology), thi
   the `H`-invariants `A^H` of `A`, with the subspace topology. Its underlying representation is
   Mathlib's `Representation.quotientToInvariants`
   (`TopRep.toRepresentation_quotientToInvariants`);
-* `ContinuousCohomology.res H A n : Hⁿ(G, A) ⟶ Hⁿ(H, A)`, restriction, the map of continuous
+* `ContinuousCohomology.restriction H A n : Hⁿ(G, A) ⟶ Hⁿ(H, A)`, the map of continuous
   cohomology induced by the compatible pair of the inclusion `H → G` and the identity of `A`;
-* `ContinuousCohomology.inf H A n : Hⁿ(G ⧸ H, A^H) ⟶ Hⁿ(G, A)`, inflation, for `H` normal, the
-  map induced by the compatible pair of the projection `G → G ⧸ H` and the inclusion `A^H → A`.
+* `ContinuousCohomology.inflation H A n : Hⁿ(G ⧸ H, A^H) ⟶ Hⁿ(G, A)`, for `H` normal, the map
+  induced by the compatible pair of the projection `G → G ⧸ H` and the inclusion `A^H → A`.
 
 Both are instances of Mathlib's `ContinuousCohomology.map`, the map induced by a compatible pair.
+They are not named `res` and `inf`, so that Mathlib's `TopRep.res` is not shadowed inside
+`namespace ContinuousCohomology` under `open TopRep`.
 
 ## References
 
@@ -86,14 +88,14 @@ variable {k : Type u} [CommRing k] [TopologicalSpace k]
 -- Restriction: for a subgroup `H` of `G` (with the subspace topology), the map
 -- `Hⁿ(G, A) ⟶ Hⁿ(H, A)` of continuous cohomology induced by the compatible pair of the inclusion
 -- `H → G` and the identity of `A`.
-noncomputable def res (H : Subgroup G) (A : TopRep k G) (n : ℕ) :
+noncomputable def restriction (H : Subgroup G) (A : TopRep k G) (n : ℕ) :
     continuousCohomology n A ⟶ continuousCohomology n (TopRep.res H.subtype A) :=
   map ⟨H.subtype, continuous_subtype_val⟩ (𝟙 _) n
 
 -- Inflation: for a normal subgroup `H` of `G`, the map `Hⁿ(G ⧸ H, A^H) ⟶ Hⁿ(G, A)` of
 -- continuous cohomology induced by the compatible pair of the projection `G → G ⧸ H` and the
 -- inclusion `A^H → A` (`TopRep.quotientToInvariants`).
-noncomputable def inf (H : Subgroup G) [H.Normal] (A : TopRep k G) (n : ℕ) :
+noncomputable def inflation (H : Subgroup G) [H.Normal] (A : TopRep k G) (n : ℕ) :
     continuousCohomology n (A.quotientToInvariants H) ⟶ continuousCohomology n A :=
   map ⟨QuotientGroup.mk' H, QuotientGroup.continuous_mk⟩
     (TopRep.ofHom ⟨Submodule.subtypeL
