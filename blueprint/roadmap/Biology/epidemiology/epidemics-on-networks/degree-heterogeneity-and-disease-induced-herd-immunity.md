@@ -24,11 +24,11 @@ with equality only when all nodes have the same degree. The same holds if $\tau$
 
 ## Depends on
 
-- [The basic reproduction ratio `R₀`](../next-generation-operator-and-basic-reproduction/generation-growth.md)
+- [The basic reproduction ratio `R₀`](../reproduction-numbers/next-generation-operator-and-basic-reproduction/generation-growth.md)
 
 ## Proof depends on
 
-- [`R₀` for a separable kernel](../next-generation-operator-and-basic-reproduction/generation-growth-eq-integral-of-separab.md)
+- [`R₀` for a separable kernel](../reproduction-numbers/next-generation-operator-and-basic-reproduction/generation-growth-eq-integral-of-separab.md)
 
 ## Expansion
 
