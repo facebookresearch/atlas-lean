@@ -136,9 +136,9 @@ theorem augmentedResolutionToRightDerivedHom_naturality_functor
       H.map ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map r.val) ≫ H.map (β.app J.cocomplex) :=
     (H.map_comp _ _).symm.trans
       ((congrArg H.map (β.naturality r.val).symm).trans (H.map_comp _ _))
-  have hLast := J.isoRightDerivedObj_inv_naturality_functor α n
-  change H.map (β.app J.cocomplex) ≫ (J.isoRightDerivedObj G n).inv =
-    (J.isoRightDerivedObj F n).inv ≫ (NatTrans.rightDerived α n).app X at hLast
+  have hLast : H.map (β.app J.cocomplex) ≫ (J.isoRightDerivedObj G n).inv =
+      (J.isoRightDerivedObj F n).inv ≫ (NatTrans.rightDerived α n).app X := by
+    rw [InjectiveResolution.rightDerived_app_eq α J n, Iso.inv_hom_id_assoc]
   change H.map (β.app K) ≫
       (H.map ((G.mapHomologicalComplex (ComplexShape.up ℕ)).map r.val) ≫
         (J.isoRightDerivedObj G n).inv) =

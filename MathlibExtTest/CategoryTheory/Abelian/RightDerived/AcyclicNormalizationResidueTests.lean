@@ -93,13 +93,13 @@ private theorem sign_one : ProjectiveResolution.acyclicResolutionNormalizationSi
 
 example : signIso.hom.hom (1 : ZMod 6) = (5 : ZMod 6) := by
   change ProjectiveResolution.acyclicResolutionNormalizationSign 1 • (1 : ZMod 6) = 5
-  rw [sign_one]
-  norm_num
+  rw [sign_one, neg_one_zsmul]
+  decide
 
 example : signIso.inv.hom (5 : ZMod 6) = (1 : ZMod 6) := by
   change ProjectiveResolution.acyclicResolutionNormalizationSign 1 • (5 : ZMod 6) = 1
-  rw [sign_one]
-  norm_num
+  rw [sign_one, neg_one_zsmul]
+  decide
 
 example :
     (F.rightDerivedObjIsoHomologyOfAcyclicResolution I.cocomplex I.ι hI 1).hom =
