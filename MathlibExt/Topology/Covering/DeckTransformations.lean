@@ -66,6 +66,7 @@ under this identification the monodromy of a loop becomes right multiplication.
 * A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 1.3, Proposition 1.39.
 * J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Graduate Texts in Mathematics 176,
   Springer, 2018, Appendix C, Propositions C.21 and C.22.
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
