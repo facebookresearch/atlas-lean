@@ -66,16 +66,8 @@ theorem coe_diamondGamma0 {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) (f : Modular
     ⇑(diamondGamma0 hγ f) = ⇑f ∣[k] Matrix.SpecialLinearGroup.mapGL ℝ γ :=
   ModularForm.coe_translate f _
 
--- The slash action of an element of `SL₂(ℤ)` commutes with complex scalars (Mathlib's
--- `ModularForm.SL_smul_slash`, for the image of `γ` in `GL₂(ℝ)`).
-theorem smul_slash_mapGL (γ : SL(2, ℤ)) (c : ℂ) (F : UpperHalfPlane → ℂ) :
-    (c • F) ∣[k] Matrix.SpecialLinearGroup.mapGL ℝ γ =
-      c • F ∣[k] Matrix.SpecialLinearGroup.mapGL ℝ γ := by
-  have h := ModularForm.SL_smul_slash k γ F c
-  rw [ModularForm.SL_slash, ModularForm.SL_slash] at h
-  exact h
-
--- `diamondGamma0` as a `ℂ`-linear map.
+-- `diamondGamma0` as a `ℂ`-linear map (scalars pass through the slash action of an element of
+-- `SL₂(ℤ)` by Mathlib's `ModularForm.SL_smul_slash`).
 noncomputable def diamondGamma0Lin {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) :
     ModularForm (Gamma1 N) k →ₗ[ℂ] ModularForm (Gamma1 N) k where
   toFun := diamondGamma0 hγ
@@ -83,8 +75,10 @@ noncomputable def diamondGamma0Lin {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) :
     rw [FunLike.coe_add, coe_diamondGamma0, coe_diamondGamma0, coe_diamondGamma0,
       FunLike.coe_add, SlashAction.add_slash]
   map_smul' c f := DFunLike.coe_injective <| by
-    rw [RingHom.id_apply, FunLike.coe_smul, coe_diamondGamma0, coe_diamondGamma0, FunLike.coe_smul,
-      smul_slash_mapGL]
+    have h := ModularForm.SL_smul_slash k γ (⇑f) c
+    rw [ModularForm.SL_slash, ModularForm.SL_slash] at h
+    rw [RingHom.id_apply, FunLike.coe_smul, coe_diamondGamma0, coe_diamondGamma0, FunLike.coe_smul]
+    exact h
 
 -- The `n`-th `q`-expansion coefficient, as a `ℂ`-linear functional: the coefficient of Mathlib's
 -- `q`-expansion, linear by `qCoeff_add` and `qCoeff_smul`.
