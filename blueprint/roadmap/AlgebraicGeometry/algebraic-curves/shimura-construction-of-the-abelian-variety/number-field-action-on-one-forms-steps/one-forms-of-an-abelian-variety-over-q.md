@@ -1,6 +1,6 @@
 # Tangent space at the origin of an abelian variety over $\mathbb{Q}$ and of its complexification
 
-Let $A'$ be an [abelian variety](../../../abelian-varieties/abelian-scheme.md) over $\mathbb{Q}$, let $T_0(A')$ be its tangent space
+Let $A'$ be an [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-scheme.md) over $\mathbb{Q}$, let $T_0(A')$ be its tangent space
 at the origin, a $\mathbb{Q}$-vector space, and let $Y_{A'}$ be the tangent space at the origin of the complex abelian
 variety $A'_{\mathbb{C}}$, as in
 [holomorphic $1$-forms and tangent space](../holomorphic-one-forms-steps/holomorphic-one-forms-and-tangent-space.md). The
@@ -11,13 +11,13 @@ $$Y_{A'} = \mathbb{C} \otimes_{\mathbb{Q}} T_0(A').$$
 
 ## Depends on
 
-- [Abelian scheme](../../../abelian-varieties/abelian-scheme.md), for abelian varieties over $\mathbb{Q}$ and their origin
+- [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties over $\mathbb{Q}$ and their origin
 - [Holomorphic $1$-forms and tangent space of a complex abelian variety](../holomorphic-one-forms-steps/holomorphic-one-forms-and-tangent-space.md),
   for the tangent space $Y_{A'}$ of $A'_{\mathbb{C}}$ at the origin
 
 ## Proof depends on
 
-- [Abelian scheme](../../../abelian-varieties/abelian-scheme.md), for the origin, a rational point of $A'$
+- [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-scheme.md), for the origin, a rational point of $A'$
 
 ## Expansion
 

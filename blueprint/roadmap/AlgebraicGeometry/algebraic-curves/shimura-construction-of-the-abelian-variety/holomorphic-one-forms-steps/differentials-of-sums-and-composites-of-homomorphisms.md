@@ -1,6 +1,6 @@
 # Differentials of sums and composites of homomorphisms of abelian varieties
 
-Let $B$, $B'$ and $B''$ be [abelian varieties](../../../abelian-varieties/abelian-scheme.md) over $\mathbb{C}$, with tangent spaces
+Let $B$, $B'$ and $B''$ be [abelian varieties](../../../abelian-varieties/abelian-schemes/abelian-scheme.md) over $\mathbb{C}$, with tangent spaces
 $Y_B$, $Y_{B'}$, $Y_{B''}$ at the origin and spaces $D_B$, $D_{B'}$, $D_{B''}$ of holomorphic $1$-forms, and write
 $(u, v)_B = u_0(v)$ for $u \in D_B$ and $v \in Y_B$, where $u_0$ is the value of $u$ at the origin. For a
 [homomorphism](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md) $\alpha \colon B \to B'$ let
@@ -17,7 +17,7 @@ $u \mapsto \alpha^* u$ of holomorphic $1$-forms. Then:
 
 ## Depends on
 
-- [Abelian scheme](../../../abelian-varieties/abelian-scheme.md), for abelian varieties over $\mathbb{C}$
+- [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties over $\mathbb{C}$
 - [Homomorphisms of abelian schemes and commutativity](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md), for homomorphisms
   and their sums
 

@@ -1,6 +1,6 @@
 # Tangent space of the kernel of a quotient of abelian varieties
 
-Let $B$ be an [abelian variety](../../../abelian-varieties/abelian-scheme.md) over $\mathbb{C}$, $C$ an abelian subvariety of $B$, and
+Let $B$ be an [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-scheme.md) over $\mathbb{C}$, $C$ an abelian subvariety of $B$, and
 $(A, \nu)$ a [quotient](../../../abelian-varieties/quotient-by-an-abelian-subvariety.md) of $B$ by $C$, so that $C = \mathrm{Ker}(\nu)$. Identify the
 tangent space $Y_C$ of $C$ at the origin with its image in $Y_B$ under the differential of the inclusion, and use
 the notation of [holomorphic $1$-forms and tangent spaces](../holomorphic-one-forms-steps/holomorphic-one-forms-and-tangent-space.md). Then

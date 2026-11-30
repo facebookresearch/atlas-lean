@@ -1,7 +1,7 @@
 # The differential and the kernel of a surjective homomorphism of complex abelian varieties
 
 Let $\alpha \colon B \to B'$ be a surjective [homomorphism](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md) of
-[abelian varieties](../../../abelian-varieties/abelian-scheme.md) over $\mathbb{C}$, with tangent spaces $Y_B$, $Y_{B'}$ at the origin and
+[abelian varieties](../../../abelian-varieties/abelian-schemes/abelian-scheme.md) over $\mathbb{C}$, with tangent spaces $Y_B$, $Y_{B'}$ at the origin and
 differential $d\alpha \colon Y_B \to Y_{B'}$ at the origin, as in
 [differentials of sums and composites](differentials-of-sums-and-composites-of-homomorphisms.md). Then:
 
@@ -10,14 +10,14 @@ differential $d\alpha \colon Y_B \to Y_{B'}$ at the origin, as in
 
 ## Depends on
 
-- [Abelian scheme](../../../abelian-varieties/abelian-scheme.md), for abelian varieties over $\mathbb{C}$
+- [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties over $\mathbb{C}$
 - [Homomorphisms of abelian schemes and commutativity](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md), for homomorphisms
 - [Differentials of sums and composites of homomorphisms of abelian varieties](differentials-of-sums-and-composites-of-homomorphisms.md),
   for $d\alpha$
 
 ## Proof depends on
 
-- [Abelian scheme](../../../abelian-varieties/abelian-scheme.md), for $B$ and $B'$ as group varieties, to which the criterion of
+- [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-scheme.md), for $B$ and $B'$ as group varieties, to which the criterion of
   item 1 applies
 
 ## Expansion

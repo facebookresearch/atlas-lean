@@ -1,6 +1,6 @@
 # Tangent spaces of an abelian subvariety and of the quotient
 
-Let $B$ be an [abelian variety](../../../abelian-varieties/abelian-scheme.md) over $\mathbb{C}$, $C$ an abelian subvariety of $B$ with
+Let $B$ be an [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-scheme.md) over $\mathbb{C}$, $C$ an abelian subvariety of $B$ with
 inclusion $\iota \colon C \to B$, and $(A, \nu)$ a [quotient](../../../abelian-varieties/quotient-by-an-abelian-subvariety.md) of $B$ by $C$.
 With $Y_C$, $Y_B$, $Y_A$ the tangent spaces at the origin and $d\iota$, $d\nu$ the differentials at the origin of
 [differentials of sums and composites](../holomorphic-one-forms-steps/differentials-of-sums-and-composites-of-homomorphisms.md),
@@ -12,7 +12,7 @@ is exact. In particular $d\iota$ identifies $Y_C$ with the kernel of $d\nu$.
 
 ## Depends on
 
-- [Abelian scheme](../../../abelian-varieties/abelian-scheme.md), for abelian varieties over $\mathbb{C}$
+- [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties over $\mathbb{C}$
 - [Quotient of an abelian variety by an abelian subvariety](../../../abelian-varieties/quotient-by-an-abelian-subvariety.md), for abelian
   subvarieties and the quotient $(A, \nu)$
 - [Differentials of sums and composites of homomorphisms of abelian varieties](../holomorphic-one-forms-steps/differentials-of-sums-and-composites-of-homomorphisms.md),

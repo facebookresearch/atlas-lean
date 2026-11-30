@@ -1,6 +1,6 @@
 # A complex abelian variety as a complex torus, and its holomorphic $1$-forms
 
-Let $B$ be an [abelian variety](../../../abelian-varieties/abelian-scheme.md) of dimension $g$ over $\mathbb{C}$, let $Y_B$ be its tangent
+Let $B$ be an [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-scheme.md) of dimension $g$ over $\mathbb{C}$, let $Y_B$ be its tangent
 space at the origin, the tangent space of the nonsingular variety $B$ at $0$, which is also the holomorphic tangent
 space of the complex manifold $B(\mathbb{C})$ at $0$, and let $D_B$ be the complex vector space of holomorphic
 $1$-forms on $B(\mathbb{C})$. Then:
@@ -13,11 +13,11 @@ $1$-forms on $B(\mathbb{C})$. Then:
 
 ## Depends on
 
-- [Abelian scheme](../../../abelian-varieties/abelian-scheme.md), for abelian varieties over $\mathbb{C}$ and their dimension
+- [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties over $\mathbb{C}$ and their dimension
 
 ## Proof depends on
 
-- [Abelian scheme](../../../abelian-varieties/abelian-scheme.md), for the group law of $B$, which makes $B(\mathbb{C})$ a
+- [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-scheme.md), for the group law of $B$, which makes $B(\mathbb{C})$ a
   connected commutative complex Lie group
 
 ## Expansion
