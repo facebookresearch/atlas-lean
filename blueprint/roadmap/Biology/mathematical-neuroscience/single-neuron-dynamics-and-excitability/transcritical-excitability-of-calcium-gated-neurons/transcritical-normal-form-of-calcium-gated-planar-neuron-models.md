@@ -6,9 +6,9 @@ $$
 \dot V=f_V(V,n,I_{\mathrm{app}}),\qquad \dot n=\epsilon\,g(V,n),
 $$
 
-with $f_V$ affine in the applied current, $\partial f_V/\partial I_{\mathrm{app}}=1$. With strong calcium conductance, $n$ acts as an excitatory variable for small $n$ (calcium activation) and an inhibitory one for large $n$, so the total ionic current is non-monotone in $n$ and the voltage nullcline $\{f_V=0\}$ has two branches ("hourglass" shape) that cross at a critical current $I_{tc}$.
+with $f_V$ affine in the applied current, $\partial f_V/\partial I_{\mathrm{app}}=1$. With strong calcium conductance, $n$ acts as an excitatory variable for small $n$ (calcium activation) and an inhibitory one for large $n$, so the total ionic current can be non-monotone in $n$ and the voltage nullcline $\{f_V=0\}$ can have two branches ("hourglass" shape). The report does not show this for every such reduction; it locates the crossing of the two branches for one parameter set of its model.
 
-**Transversal self-intersection.** At $I_{\mathrm{app}}=I_{tc}$ there is a point $(V_{tc},n_{tc})$ with
+**Transversal self-intersection (hypothesis).** For the report's model (its reduced Hodgkin–Huxley model (2) with calcium current, calcium activation variable taken equal to $n$ with exponent $3$, $\bar g_{\mathrm{Ca}}=2.7$ and $I_{\mathrm{pump}}=-17$) the two branches cross at a critical current $I_{tc}\in(2.4,2.46)$. Assume, as the report checks numerically there (it writes "We claim that it is also transversal" and says the last two conditions "can be easily verified numerically"), that at $I_{\mathrm{app}}=I_{tc}$ there is a point $(V_{tc},n_{tc})$ with
 
 $$
 f_V=0,\qquad \partial_Vf_V=0,\qquad \partial_nf_V=0,\qquad

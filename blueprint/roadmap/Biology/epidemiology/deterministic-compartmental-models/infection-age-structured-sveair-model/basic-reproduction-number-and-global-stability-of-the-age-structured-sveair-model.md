@@ -11,7 +11,7 @@ S' &= \mu N_0 - (p + \beta + \mu) S, \qquad V' = pS - \bigl(\zeta\epsilon + (1-\
 \end{aligned}
 $$
 
-where the age-dependent rates are: $k$ leaving latency, $q$ the fraction becoming asymptomatic, $\chi$ symptom onset among asymptomatics (a fraction $\xi$ recovers at rate $\gamma_A$ instead), and $\gamma_I$ recovery of symptomatics. Assume $\beta_A, \beta_I, k, \gamma_A, \gamma_I, \chi \in L^\infty(\mathbb R_+; \mathbb R_+)$ and $q, \xi \in L^\infty(\mathbb R_+; [0,1])$, and $\mu, p, \zeta, N_0 > 0$.
+where the age-dependent rates are: $k$ leaving latency, $q$ the fraction becoming asymptomatic, $\chi$ symptom onset among asymptomatics (a fraction $\xi$ recovers at rate $\gamma_A$ instead), and $\gamma_I$ recovery of symptomatics. Assume $\beta_A, \beta_I, k, \gamma_A, \gamma_I, \chi \in L^\infty(\mathbb R_+; \mathbb R_+)$ and $q, \xi \in L^\infty(\mathbb R_+; [0,1])$, and $\mu, N_0 > 0$, $\zeta \ge 0$, $p \ge 0$, with $p > 0$ in item 3 (its Lyapunov functionals need $V^* > 0$); the source writes $p \in [0, 1]$, which is no restriction after rescaling time, since $p$ has the units of a rate.
 
 **Results.**
 1. *(Well-posedness.)* For nonnegative $S_0, V_0, R_0$ and nonnegative $e_0, a_0, i_0 \in L^1(\mathbb{R}_+)$, the problem is globally well posed, with $S, V \in C^1$ nonnegative and $e, a, i \in C(\mathbb{R}_+; L^1(\mathbb{R}_+))$ nonnegative.
@@ -41,7 +41,9 @@ $$
 (S^*, V^*, e^*, a^*, i^*) = \Bigl(\frac{\mu N_0}{p+\mu},\ \frac{p\mu N_0}{(p+\mu)(\zeta\epsilon+\mu)},\ 0, 0, 0\Bigr)
 $$
 
-is globally asymptotically stable. If $\mathcal{R}_0 > 1$, the endemic steady state is globally asymptotically stable (for solutions with infection present).
+is globally asymptotically stable.
+
+For $\mathcal{R}_0 > 1$ the page states no global stability claim. The source's Theorem 3 states that the endemic steady state is then globally asymptotically stable, with no restriction on the initial data; that fails on solutions that never generate infection. For example, if $k = 1$ on $[0,1]$ and $k = 0$ on $(1,\infty)$, $e_0 = 1$ on $[2,3]$ and $a_0 = i_0 = 0$, then these exposed individuals never leave latency, the force of infection vanishes for all $t$, and the solution tends to the disease-free state. No refereed source at hand proves the restricted form, with the basin of attraction made explicit.
 
 ## Depends on
 
@@ -49,7 +51,7 @@ is globally asymptotically stable. If $\mathcal{R}_0 > 1$, the endemic steady st
 
 ## Proof sketch
 
-$\mathcal{R}_0$ is the product of the effective susceptible pool at the disease-free state, $S^* + (1-\epsilon)V^*$ (written as $\frac{\mu N_0}{p+\mu}(1 + \frac{p(1-\epsilon)}{\zeta\epsilon+\mu})$), and the expected infectiousness of one newly exposed individual. That infectiousness sums the asymptomatic route ($\mathcal{R}_A$: become asymptomatic, then transmit while surviving) and the symptomatic routes ($\mathcal{R}_I$: directly from latency, or via the asymptomatic stage). The steady-state boundary values reduce to a scalar equation in $\beta^*$, whose positive root exists exactly when $\mathcal{R}_0 > 1$. Global stability uses Volterra-type Lyapunov functionals $g(x) = x - 1 - \ln x$ integrated against age-dependent weights, the standard technique for infection-age models.
+$\mathcal{R}_0$ is the product of the effective susceptible pool at the disease-free state, $S^* + (1-\epsilon)V^*$ (written as $\frac{\mu N_0}{p+\mu}(1 + \frac{p(1-\epsilon)}{\zeta\epsilon+\mu})$), and the expected infectiousness of one newly exposed individual. That infectiousness sums the asymptomatic route ($\mathcal{R}_A$: become asymptomatic, then transmit while surviving) and the symptomatic routes ($\mathcal{R}_I$: directly from latency, or via the asymptomatic stage). The steady-state boundary values reduce to a scalar equation in $\beta^*$, whose positive root exists exactly when $\mathcal{R}_0 > 1$. Global stability of the disease-free state uses Volterra-type Lyapunov functionals $g(x) = x - 1 - \ln x$ integrated against age-dependent weights, the standard technique for infection-age models.
 
 ## Sources
 

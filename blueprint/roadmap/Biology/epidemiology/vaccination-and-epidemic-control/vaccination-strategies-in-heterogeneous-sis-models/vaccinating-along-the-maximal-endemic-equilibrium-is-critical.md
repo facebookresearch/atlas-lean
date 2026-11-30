@@ -1,12 +1,12 @@
 # Vaccinating along the maximal endemic equilibrium is critical
 
-Let $(\Omega,\mu)$ be a probability space of individual features, such as age or activity level, and $k\ge0$ a transmission kernel with a boundedness condition $\sup_x\|k(x,\cdot)\|_{L^q}<\infty$ for some $q>1$. The heterogeneous SIS model of Lajmanovich–Yorke type follows the vector field
+Let $(\Omega,\mu)$ be a probability space of individual features, such as age or activity level, a recovery rate $\gamma:\Omega\to(0,\infty)$, bounded and measurable, and a measurable transmission kernel $k\ge0$ with $\sup_x\|k(x,\cdot)/\gamma(\cdot)\|_{L^q(\mu)}<\infty$ for some $q>1$ (the source's condition (9), $\|k/\gamma\|_{\infty,q}<\infty$). The heterogeneous SIS model of Lajmanovich–Yorke type follows the vector field
 
 $$
 F(g)=(1-g)\,T_k(g)-\gamma g,\qquad T_k(g)(x)=\int_\Omega k(x,y)g(y)\,\mu(dy),
 $$
 
-on $\Delta=\{g:\Omega\to[0,1]\ \text{measurable}\}$, where $u_t(x)$ is the probability that an individual of feature $x$ is infected. Then $R_0=\rho(T_{k/\gamma})$, and there is a maximal equilibrium $\mathfrak g$ that dominates all equilibria, with $\mathfrak g\neq0$ iff $R_0>1$. A vaccination strategy $\eta:\Omega\to[0,1]$ is the fraction left unvaccinated at each feature. Its effective reproduction number is $R_e(\eta)=\rho(T_{k\eta/\gamma})$, the spectral radius of the operator with kernel $k(x,y)\eta(y)/\gamma$, and $\eta$ achieves herd immunity when $R_e(\eta)\le1$.
+on $\Delta=\{g:\Omega\to[0,1]\ \text{measurable}\}$, where $u_t(x)$ is the probability that an individual of feature $x$ is infected. Then $R_0=\rho(T_{k/\gamma})$, where $k/\gamma$ is the kernel $k(x,y)/\gamma(y)$, and there is a maximal equilibrium $\mathfrak g$ that dominates all equilibria, with $\mathfrak g\neq0$ iff $R_0>1$. A vaccination strategy $\eta:\Omega\to[0,1]$ is the fraction left unvaccinated at each feature. Its effective reproduction number is $R_e(\eta)=\rho(T_{k\eta/\gamma})$, the spectral radius of the operator with kernel $k(x,y)\eta(y)/\gamma(y)$, and $\eta$ achieves herd immunity when $R_e(\eta)\le1$.
 
 **Theorem.** If $R_0\ge1$, the strategy $\eta^\star=1-\mathfrak g$ (vaccinate each feature class in proportion to its endemic prevalence) is critical:
 
@@ -24,7 +24,7 @@ Example: in an age-structured population with $R_0=2$ and contact rates fitted t
 
 ## Proof sketch
 
-At the maximal equilibrium, $T_k(\mathfrak g)=\gamma\mathfrak g/(1-\mathfrak g)$. So $\mathfrak g$ is a positive eigenfunction with eigenvalue $1$ of the operator with kernel $k(x,y)(1-\mathfrak g(x))/\gamma$, which has the same spectral radius as $T_{k(1-\mathfrak g)/\gamma}$; this gives $R_e\ge1$. A Collatz–Wielandt type lemma shows that $T_k(g)>\lambda g$ on $\{g>0\}$ forces $\rho(T_k)>\lambda$. Combined with the fact that any $g$ with $F_\eta(g)\ge0$ is dominated by the maximal equilibrium of the vaccinated model, this excludes $R_e(1-\mathfrak g)>1$.
+At the maximal equilibrium, $T_k(\mathfrak g)=\gamma\mathfrak g/(1-\mathfrak g)$. So $\mathfrak g$ is a positive eigenfunction with eigenvalue $1$ of the operator with kernel $(1-\mathfrak g(x))k(x,y)/\gamma(x)$, which has the same spectral radius as $T_{k(1-\mathfrak g)/\gamma}$; this gives $R_e\ge1$. A Collatz–Wielandt type lemma shows that $T_k(g)>\lambda g$ on $\{g>0\}$ forces $\rho(T_k)>\lambda$. Combined with the fact that any $g$ with $F_\eta(g)\ge0$ is dominated by the maximal equilibrium of the vaccinated model, this excludes $R_e(1-\mathfrak g)>1$.
 
 ## Sources
 
