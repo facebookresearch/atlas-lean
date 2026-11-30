@@ -77,6 +77,8 @@ private lemma moduleTensorHom_tmul
     (f ⊗ₘ g).hom (x ⊗ₜ[R] y) = f.hom x ⊗ₜ[R] g.hom y :=
   rfl
 
+/-- The tensor summand descriptor supported on degrees (p,q), with p+q=n. It applies
+φ⊗ψ followed by μ on that summand and vanishes on every other summand. -/
 @[no_expose]
 noncomputable def linearYonedaPairingDescOfEq
     (mu : M ⊗ N ⟶ P) (p q n : ℕ) (hpq : p + q = n)
@@ -92,14 +94,14 @@ noncomputable def linearYonedaPairingDescOfEq
         exact (phi ⊗ₘ psi) ≫ mu
     else 0)
 
+/-- The degree-(p+q) tensor summand descriptor obtained from two coefficient maps. -/
 noncomputable def linearYonedaPairingDesc
     (mu : M ⊗ N ⟶ P) (p q : ℕ)
     (phi : K₁.X p ⟶ M) (psi : K₂.X q ⟶ N) :
     (tensorObj K₁ K₂).X (p + q) ⟶ P :=
   linearYonedaPairingDescOfEq C mu p q (p + q) rfl phi psi
 
-/-- In a preadditive R-linear monoidal category C over a commutative ring
-R, with tensor product additive and R-linear in each variable, let K₁, K₂
+/-- In a preadditive monoidal category C with tensor product additive in each variable, let K₁, K₂
 be nonnegative chain complexes with a total tensor product. For p + q = n,
 cochains φ : K₁,p → M, ψ : K₂,q → N, and μ : M ⊗ N → P, the degree n
 descriptor restricts on K₁,i ⊗ K₂,j, i + j = n, to μ ∘ (φ ⊗ ψ) when
@@ -120,8 +122,7 @@ theorem ιTensorObj_comp_linearYonedaPairingDescOfEq
       else 0 := by
   apply ι_mapBifunctorDesc
 
-/-- In a preadditive R-linear monoidal category C over a commutative ring
-R, with tensor product additive and R-linear in each variable, let K₁, K₂
+/-- In a preadditive monoidal category C with tensor product additive in each variable, let K₁, K₂
 be nonnegative chain complexes with a total tensor product. Given p + q = n,
 i + j = n, i = p, j = q, φ : K₁,p → M, ψ : K₂,q → N, and μ : M ⊗ N → P,
 the descriptor on K₁,i ⊗ K₂,j is μ ∘ (φ ⊗ ψ) after transporting the two
@@ -141,8 +142,7 @@ theorem ιTensorObj_comp_linearYonedaPairingDescOfEq_of_eq
   rw [ιTensorObj_comp_linearYonedaPairingDescOfEq]
   simp
 
-/-- In a preadditive R-linear monoidal category C over a commutative ring
-R, with tensor product additive and R-linear in each variable, let K₁, K₂
+/-- In a preadditive monoidal category C with tensor product additive in each variable, let K₁, K₂
 be nonnegative chain complexes with a total tensor product. For
 φ : K₁,p → M, ψ : K₂,q → N, and μ : M ⊗ N → P, restriction of the
 degree p + q descriptor to K₁,p ⊗ K₂,q is exactly μ ∘ (φ ⊗ ψ). -/
@@ -157,8 +157,7 @@ theorem ιTensorObj_comp_linearYonedaPairingDesc
   rw [ιTensorObj_comp_linearYonedaPairingDescOfEq]
   simp
 
-/-- In a preadditive R-linear monoidal category C over a commutative ring
-R, with tensor product additive and R-linear in each variable, let K₁, K₂
+/-- In a preadditive monoidal category C with tensor product additive in each variable, let K₁, K₂
 be nonnegative chain complexes with a total tensor product. For cochains
 φ : K₁,p → M, ψ : K₂,q → N and μ : M ⊗ N → P, the descriptor vanishes
 on K₁,i ⊗ K₂,j whenever i + j = p + q and i ≠ p. -/
@@ -172,8 +171,7 @@ theorem ιTensorObj_comp_linearYonedaPairingDesc_of_ne_left
   rw [ιTensorObj_comp_linearYonedaPairingDescOfEq]
   simp [hi]
 
-/-- In a preadditive R-linear monoidal category C over a commutative ring
-R, with tensor product additive and R-linear in each variable, let
+/-- In a preadditive monoidal category C with tensor product additive in each variable, let
 f₁ : L₁ → K₁ and f₂ : L₂ → K₂ be maps of nonnegative chain complexes
 whose indicated total tensor products exist. For φ : K₁,p → M,
 ψ : K₂,q → N, μ : M ⊗ N → P, and p + q = n, precomposing the degree n
@@ -208,8 +206,7 @@ theorem linearYonedaPairingDescOfEq_naturality
     rw [MonoidalCategory.tensorHom_comp_tensorHom_assoc]
   · simp [hi]
 
-/-- In a preadditive R-linear monoidal category C over a commutative ring
-R, with tensor product additive and R-linear in each variable, let
+/-- In a preadditive monoidal category C with tensor product additive in each variable, let
 f₁ : L₁ → K₁ and f₂ : L₂ → K₂ be maps of nonnegative chain complexes
 whose indicated total tensor products exist. For φ : K₁,p → M,
 ψ : K₂,q → N and μ : M ⊗ N → P, the degree p + q descriptor satisfies
@@ -388,8 +385,7 @@ private lemma tensor_d_comp_linearYonedaPairingDescOfEq
             ιTensorObj_comp_linearYonedaPairingDescOfEq (C := C), hi_zero,
             hj_zero, hi_pred, hi_left, hi_right]
 
-/-- In a preadditive R-linear monoidal category C over a commutative ring
-R, with tensor product additive and R-linear in each variable, let
+/-- In a preadditive monoidal category C with tensor product additive in each variable, let
 Δ : K₃ → K₁ ⊗ K₂ be a map of nonnegative chain complexes with the indicated
 tensor product defined. For φ : K₁,p → M, ψ : K₂,q → N, μ : M ⊗ N → P,
 and n = p + q, the composite from K₃,n obtained by transporting to degree
@@ -407,8 +403,7 @@ theorem XIsoOfEq_comp_linearYonedaPairingDescOfEq
   subst n
   simp
 
-/-- In a preadditive R-linear monoidal category C over a commutative ring
-R, with tensor product additive and R-linear in each variable, let
+/-- In a preadditive monoidal category C with tensor product additive in each variable, let
 Δ : K₃ → K₁ ⊗ K₂ be a map of nonnegative chain complexes with the indicated
 tensor product defined. Given φ : K₁,p → M, ψ : K₂,q → N, μ : M ⊗ N → P,
 and n = p + q, transporting K₃,n to K₃,p+q before Δ and the degreewise
@@ -426,6 +421,8 @@ theorem XIsoOfEq_comp_linearYonedaPairingDesc
   exact XIsoOfEq_comp_linearYonedaPairingDescOfEq
     C Delta mu p q n h phi psi
 
+/-- The R-linear tensor pairing of degree-p and degree-q Hom cochains, obtained by the
+chain diagonal and the coefficient pairing, valued in degree p+q. -/
 noncomputable def linearYonedaCochainPairLinearMap
     (Delta : K₃ ⟶ tensorObj K₁ K₂) (mu : M ⊗ N ⟶ P)
     (p q : ℕ) :
@@ -629,9 +626,8 @@ private lemma linearHomCochainComplex_d_apply
   rfl
 
 omit [MonoidalCategory C] [MonoidalPreadditive C] [MonoidalLinear R C] in
-/-- In a preadditive R-linear monoidal category C over a commutative ring
-R, with tensor product additive and R-linear in each variable, let K be a
-nonnegative chain complex, G a coefficient object, and a = b equal degrees.
+/-- In a preadditive R-linear category C, let K be a nonnegative chain complex,
+G a coefficient object, and a = b equal degrees.
 The induced map Hom_C(K_a, G) → Hom_C(K_b, G) sends φ to φ precomposed
 with the degree identification K_b → K_a, the inverse of K_a ≅ K_b. -/
 @[simp]

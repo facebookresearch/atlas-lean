@@ -8,11 +8,14 @@ module
 /-
 This completed source port retains the original Apache 2.0 license and author credit.
 Source: https://github.com/TauCetiProject/TauCeti/blob/62bbc0596dc3539d488232e4e924a338548ea0a9/TauCeti/Algebra/Homology/LinearHomComplex/Basic.lean
-Only module/namespace paths are adapted for Atlas; source operations and hypotheses are retained.
+The original constructions and hypotheses are retained. Atlas additionally provides simultaneous
+map, additivity, forgetful naturality and signed homotopy laws on this canonical API.
 -/
 
 public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplex
+public import MathlibExt.Algebra.Homology.HomComplex.Map
+public import Mathlib.Algebra.Homology.Additive
 
 /-!
 # The `R`-linear Hom complex of two cochain complexes
@@ -33,14 +36,17 @@ complexes.
 
 ## Main definitions
 
-* `MathlibExt.DGSource.linearHomComplexPrecomp` and `MathlibExt.DGSource.linearHomComplexPostcomp`: precomposition and
+* `MathlibExt.DGSource.linearHomComplexPrecomp` and
+  `MathlibExt.DGSource.linearHomComplexPostcomp`: precomposition and
   postcomposition by a morphism of cochain complexes, as morphisms of `R`-linear Hom complexes.
-* `MathlibExt.DGSource.linearHomComplexFunctor`: the two variances bundled into a bifunctor, contravariant in
+* `MathlibExt.DGSource.linearHomComplexFunctor`: the two variances bundled into a bifunctor,
+  contravariant in
   the source and covariant in the target.
 
 ## Main results
 
-* `MathlibExt.DGSource.forget₂LinearHomComplexIso`: forgetting the `R`-module structure degreewise recovers
+* `MathlibExt.DGSource.forget₂LinearHomComplexIso`: forgetting the `R`-module structure
+  degreewise recovers
   Mathlib's `CochainComplex.HomComplex`.
 * `CochainComplex.HomComplex.δ_v_apply_of_d_eq_zero` and
   `CochainComplex.HomComplex.Cochain.v_apply_mem_ker_of_δ_eq_zero`: element-level formulas for the
@@ -68,6 +74,8 @@ and used through their characteristic lemmas.
 -/
 
 public section
+
+noncomputable section
 
 open CategoryTheory Limits CochainComplex CochainComplex.HomComplex
 
@@ -207,7 +215,289 @@ def linearHomComplexFunctor :
   map_id F := by ext G : 2; exact linearHomComplexPrecomp_id R F.unop G
   map_comp φ φ' := by ext G : 2; exact linearHomComplexPrecomp_comp R φ'.unop φ.unop G
 
+/-- Simultaneous source precomposition and target postcomposition on the canonical linear
+Hom complex. The source action is contravariant, and the target action is covariant. -/
+def linearHomComplexMap (φ : F₁ ⟶ F₂) (ψ : G₁ ⟶ G₂) :
+    linearHomComplex R F₂ G₁ ⟶ linearHomComplex R F₁ G₂ :=
+  linearHomComplexPrecomp R φ G₁ ≫ linearHomComplexPostcomp R F₁ ψ
+
+/-- The simultaneous map has the existing componentwise linear cochain map in every degree. -/
+@[simp]
+lemma linearHomComplexMap_f (φ : F₁ ⟶ F₂) (ψ : G₁ ⟶ G₂) (n : ℤ) :
+    (linearHomComplexMap R φ ψ).f n =
+      ModuleCat.ofHom (CochainComplex.HomComplex.mapLinearOver R φ ψ n) := by
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro z
+  change ((linearHomComplexPostcomp R F₁ ψ).f n).hom
+      (((linearHomComplexPrecomp R φ G₁).f n).hom z) =
+    CochainComplex.HomComplex.mapLinearOver R φ ψ n z
+  rw [linearHomComplexPostcomp_f_apply, linearHomComplexPrecomp_f_apply]
+  apply Cochain.ext
+  intro i j hij
+  simp only [Cochain.comp_zero_cochain_v, Cochain.zero_cochain_comp_v,
+    Cochain.ofHom_v, CochainComplex.HomComplex.mapLinearOver_v, Category.assoc]
+
+/-- Identity source and target maps induce the identity on the canonical Hom complex. -/
+@[simp]
+lemma linearHomComplexMap_id (F G : CochainComplex C ℤ) :
+    linearHomComplexMap R (𝟙 F) (𝟙 G) = 𝟙 (linearHomComplex R F G) := by
+  simp only [linearHomComplexMap, linearHomComplexPrecomp_id,
+    linearHomComplexPostcomp_id, Category.id_comp]
+
+/-- An identity source action leaves the canonical postcomposition map. -/
+@[simp]
+lemma linearHomComplexMap_id_left (F : CochainComplex C ℤ) (ψ : G₁ ⟶ G₂) :
+    linearHomComplexMap R (𝟙 F) ψ = linearHomComplexPostcomp R F ψ := by
+  simp only [linearHomComplexMap, linearHomComplexPrecomp_id, Category.id_comp]
+
+/-- An identity target action leaves the canonical precomposition map. -/
+@[simp]
+lemma linearHomComplexMap_id_right (φ : F₁ ⟶ F₂) (G : CochainComplex C ℤ) :
+    linearHomComplexMap R φ (𝟙 G) = linearHomComplexPrecomp R φ G := by
+  simp only [linearHomComplexMap, linearHomComplexPostcomp_id, Category.comp_id]
+
+/-- Simultaneous Hom maps compose in contravariant source and covariant target order. -/
+lemma linearHomComplexMap_comp (φ : F₂ ⟶ F₃) (φ' : F₁ ⟶ F₂)
+    (ψ : G₁ ⟶ G₂) (ψ' : G₂ ⟶ G₃) :
+    linearHomComplexMap R φ ψ ≫ linearHomComplexMap R φ' ψ' =
+      linearHomComplexMap R (φ' ≫ φ) (ψ ≫ ψ') := by
+  apply HomologicalComplex.hom_ext
+  intro n
+  rw [HomologicalComplex.comp_f, linearHomComplexMap_f, linearHomComplexMap_f,
+    linearHomComplexMap_f]
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro z
+  change CochainComplex.HomComplex.mapLinearOver R φ' ψ' n
+      (CochainComplex.HomComplex.mapLinearOver R φ ψ n z) =
+    CochainComplex.HomComplex.mapLinearOver R (φ' ≫ φ) (ψ ≫ ψ') n z
+  exact congrArg
+    (fun h : Cochain F₃ G₁ n →ₗ[R] Cochain F₁ G₃ n => h z)
+    (CochainComplex.HomComplex.mapLinearOver_comp R φ φ' ψ ψ' n)
+
+/-- Fixing the source of the canonical unbounded linear Hom bifunctor gives an additive functor. -/
+instance linearHomComplexFunctor_obj_additive (F : (CochainComplex C ℤ)ᵒᵖ) :
+    ((linearHomComplexFunctor R).obj F).Additive where
+  map_add {X Y f g} := by
+    change linearHomComplexPostcomp R F.unop (f + g) =
+      linearHomComplexPostcomp R F.unop f + linearHomComplexPostcomp R F.unop g
+    apply HomologicalComplex.hom_ext
+    intro n
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro z
+    change ((linearHomComplexPostcomp R F.unop (f + g)).f n).hom z =
+      ((linearHomComplexPostcomp R F.unop f).f n).hom z +
+        ((linearHomComplexPostcomp R F.unop g).f n).hom z
+    rw [linearHomComplexPostcomp_f_apply, linearHomComplexPostcomp_f_apply,
+      linearHomComplexPostcomp_f_apply, Cochain.ofHom_add, Cochain.comp_add]
+
+/-- The contravariant source action of the canonical unbounded linear Hom bifunctor is additive. -/
+instance linearHomComplexFunctor_additive : (linearHomComplexFunctor R (C := C)).Additive where
+  map_add {X Y f g} := by
+    apply NatTrans.ext
+    funext G
+    change linearHomComplexPrecomp R (f + g).unop G =
+      linearHomComplexPrecomp R f.unop G + linearHomComplexPrecomp R g.unop G
+    apply HomologicalComplex.hom_ext
+    intro n
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro z
+    change ((linearHomComplexPrecomp R (f + g).unop G).f n).hom z =
+      ((linearHomComplexPrecomp R f.unop G).f n).hom z +
+        ((linearHomComplexPrecomp R g.unop G).f n).hom z
+    rw [linearHomComplexPrecomp_f_apply, linearHomComplexPrecomp_f_apply,
+      linearHomComplexPrecomp_f_apply]
+    change ((Cochain.ofHom (f.unop + g.unop)).comp z (zero_add n)) =
+      (Cochain.ofHom f.unop).comp z (zero_add n) +
+        (Cochain.ofHom g.unop).comp z (zero_add n)
+    rw [Cochain.ofHom_add, Cochain.add_comp]
+
+/-- Forgetting scalars commutes with simultaneous precomposition and postcomposition.
+Both routes use the canonical identity-on-cochains comparison. -/
+@[reassoc]
+lemma forget₂LinearHomComplexIso_naturality (φ : F₁ ⟶ F₂) (ψ : G₁ ⟶ G₂) :
+    ((forget₂ (ModuleCat.{v} R) AddCommGrpCat.{v}).mapHomologicalComplex (.up ℤ)).map
+        (linearHomComplexMap R φ ψ) ≫ (forget₂LinearHomComplexIso R F₁ G₂).hom =
+      (forget₂LinearHomComplexIso R F₂ G₁).hom ≫ CochainComplex.HomComplex.map φ ψ := by
+  apply HomologicalComplex.hom_ext
+  intro n
+  change (forget₂ (ModuleCat.{v} R) AddCommGrpCat.{v}).map
+        ((linearHomComplexMap R φ ψ).f n) ≫
+      (forget₂LinearHomComplexIso R F₁ G₂).hom.f n =
+    (forget₂LinearHomComplexIso R F₂ G₁).hom.f n ≫
+      (CochainComplex.HomComplex.map φ ψ).f n
+  rw [forget₂LinearHomComplexIso_hom_f, forget₂LinearHomComplexIso_hom_f,
+    linearHomComplexMap_f, Category.comp_id, Category.id_comp]
+  apply AddCommGrpCat.hom_ext
+  apply AddMonoidHom.ext
+  intro z
+  rfl
+
 end Functoriality
+
+section Homotopy
+
+variable {P P' L L' : CochainComplex C ℤ}
+
+/-- Let R be a ring in universe w and C a preadditive R-linear category with independent object
+universe u and morphism universe v. For integer cochain complexes P,L,L′, g:L→L′ and a
+degree-n cochain z:P→L, the map induced by id_P,g equals z composed with the degree-zero cochain
+of g. Its component is z_i≫g_{i+n}, and no extra degree sign is inserted. -/
+theorem linearHomComplexMap_post_cochain {P L L' : CochainComplex C ℤ} (g : L ⟶ L')
+    (n : ℤ) (z : Cochain P L n) :
+    mapLinearOver R (𝟙 P) g n z = z.comp (Cochain.ofHom g) (add_zero n) := by
+  apply Cochain.ext
+  intro p q hpq
+  simp only [mapLinearOver_v, Cochain.comp_zero_cochain_v, Cochain.ofHom_v,
+    HomologicalComplex.id_f, Category.id_comp]
+
+/-- Let R be a ring in universe w and C a preadditive R-linear category with independent object
+universe u and morphism universe v. For integer cochain complexes P,P′,L, f:P′→P and a
+degree-n cochain z:P→L, the map induced by f,id_L is the degree-zero cochain of f composed with
+z. Its component is f_i≫z_i. -/
+theorem linearHomComplexMap_pre_cochain {P P' L : CochainComplex C ℤ} (f : P' ⟶ P)
+    (n : ℤ) (z : Cochain P L n) :
+    mapLinearOver R f (𝟙 L) n z = (Cochain.ofHom f).comp z (zero_add n) := by
+  apply Cochain.ext
+  intro p q hpq
+  simp only [mapLinearOver_v, Cochain.zero_cochain_comp_v, Cochain.ofHom_v,
+    HomologicalComplex.id_f, Category.comp_id]
+
+/-- Let R be a ring in universe w and C a preadditive R-linear category with independent object
+universe u and morphism universe v. For a target homotopy h:g₀≃g₁ between maps L→L′ and fixed
+integer cochain complex P, this degree-minus-one cochain from Hom(P,L) to Hom(P,L′) sends z of
+degree n to z composed with the degree-minus-one cochain of h. It sends degree n to n−1 and has
+component z_i≫h_{i+n}. -/
+def linearHomComplexPostHomotopyCochain (P : CochainComplex C ℤ)
+    {L L' : CochainComplex C ℤ} {g₀ g₁ : L ⟶ L'} (h : Homotopy g₀ g₁) :
+    Cochain (CochainComplex.linearHomComplex R P L) (CochainComplex.linearHomComplex R P L') (-1) :=
+  Cochain.mk fun _n _m hnm => ModuleCat.ofHom
+    { toFun := fun z => z.comp (Cochain.ofHomotopy h) hnm
+      map_add' z z' := Cochain.add_comp z z' (Cochain.ofHomotopy h) hnm
+      map_smul' r z := Cochain.smul_comp r z (Cochain.ofHomotopy h) hnm }
+
+/-- Let R be a ring in universe w and C a preadditive R-linear category with independent object
+universe u and morphism universe v. For h:g₀≃g₁ from L to L′, fixed P, n,m∈ℤ with m=n−1 and
+z∈Hom(P,L)^n, the (n,m) component of the postcomposition homotopy is z≫h. In source degree i
+this is z_i≫h_{i+n}:P_i→L′_{i+n−1}. -/
+@[simp]
+theorem linearHomComplexPostHomotopyCochain_v (P : CochainComplex C ℤ)
+    {L L' : CochainComplex C ℤ} {g₀ g₁ : L ⟶ L'} (h : Homotopy g₀ g₁)
+    (n m : ℤ) (hnm : n + (-1) = m) (z : Cochain P L n) :
+    (linearHomComplexPostHomotopyCochain R P h).v n m hnm z =
+      z.comp (Cochain.ofHomotopy h) hnm := rfl
+
+/-- Let R be a ring in universe w and C a preadditive R-linear category with independent object
+universe u and morphism universe v. For h:g₀≃g₁ between integer cochain maps L→L′ and fixed P,
+let H(z)=z≫h be the induced degree-minus-one Hom-complex cochain. Then δH=H(id_P,g₀)−H(id_P,g₁)
+as degree-zero cochains between Hom(P,L) and Hom(P,L′). The signed Hom Leibniz identity gives
+this exact difference. -/
+theorem linearHomComplexPostHomotopyCochain_delta (P : CochainComplex C ℤ)
+    {L L' : CochainComplex C ℤ} {g₀ g₁ : L ⟶ L'} (h : Homotopy g₀ g₁) :
+    δ (-1) 0 (linearHomComplexPostHomotopyCochain R P h) =
+      Cochain.ofHom (linearHomComplexMap R (𝟙 P) g₀) -
+        Cochain.ofHom (linearHomComplexMap R (𝟙 P) g₁) := by
+  apply Cochain.ext₀
+  intro n
+  rw [δ_v (-1) 0 (by decide) _ n n (add_zero n) (n - 1) (n + 1) rfl rfl]
+  simp only [Int.negOnePow_zero, one_smul, Cochain.sub_v, Cochain.ofHom_v,
+    linearHomComplexMap_f]
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro z
+  change δ (n - 1) n (z.comp (Cochain.ofHomotopy h) (by omega)) +
+      (δ n (n + 1) z).comp (Cochain.ofHomotopy h) (by omega) =
+    mapLinearOver R (𝟙 P) g₀ n z - mapLinearOver R (𝟙 P) g₁ n z
+  rw [δ_comp z (Cochain.ofHomotopy h) (show n + (-1) = n - 1 by omega)
+    (n + 1) 0 n (by omega) rfl (by decide)]
+  simp only [Int.negOnePow_neg, Int.negOnePow_one, Units.neg_smul, one_smul]
+  rw [δ_ofHomotopy, Cochain.comp_sub, linearHomComplexMap_post_cochain,
+    linearHomComplexMap_post_cochain]
+  abel
+
+/-- Let R be a ring in universe w and C a preadditive R-linear category with independent object
+universe u and morphism universe v. For h:g₀≃g₁ between maps L→L′ and fixed integer cochain
+complex P, the induced R-linear maps H(id_P,g₀),H(id_P,g₁):Hom(P,L)→Hom(P,L′) are homotopic. The
+homotopy's degree-n component is the operator z↦z≫h into degree n−1. -/
+def linearHomComplexPostHomotopy (P : CochainComplex C ℤ)
+    {L L' : CochainComplex C ℤ} {g₀ g₁ : L ⟶ L'} (h : Homotopy g₀ g₁) :
+    Homotopy (linearHomComplexMap R (𝟙 P) g₀) (linearHomComplexMap R (𝟙 P) g₁) :=
+  (Cochain.equivHomotopy _ _).symm
+    ⟨linearHomComplexPostHomotopyCochain R P h, by
+      rw [linearHomComplexPostHomotopyCochain_delta, sub_add_cancel]⟩
+
+/-- Let R be a ring in universe w and C a preadditive R-linear category with independent object
+universe u and morphism universe v. For a source homotopy h:f₀≃f₁ between maps P′→P and fixed
+integer cochain complex L, this degree-minus-one Hom-complex cochain sends z∈Hom(P,L)^n to
+(-1)^n times h composed with z. Its component in source degree i is (-1)^n•(h_i≫z_{i-1}), valued
+in L_{i+n−1}. -/
+def linearHomComplexPreHomotopyCochain {P P' : CochainComplex C ℤ}
+    {f₀ f₁ : P' ⟶ P} (h : Homotopy f₀ f₁) (L : CochainComplex C ℤ) :
+    Cochain (CochainComplex.linearHomComplex R P L) (CochainComplex.linearHomComplex R P' L) (-1) :=
+  Cochain.mk fun n m hnm => ModuleCat.ofHom
+    { toFun := fun z => n.negOnePow • (Cochain.ofHomotopy h).comp z (by omega)
+      map_add' z z' := by
+        simp only [Cochain.comp_add, smul_add]
+      map_smul' r z := by
+        simp only [Cochain.comp_smul, smul_comm n.negOnePow r, RingHom.id_apply] }
+
+/-- Let R be a ring in universe w and C a preadditive R-linear category with independent object
+universe u and morphism universe v. For h:f₀≃f₁ from P′ to P, fixed L and n,m∈ℤ with m=n−1,
+the component on z∈Hom(P,L)^n is (-1)^n•(h≫z). In source degree i it is
+(-1)^n•(h_i≫z_{i-1}):P′_i→L_{i+n−1}. -/
+@[simp]
+theorem linearHomComplexPreHomotopyCochain_v {P P' : CochainComplex C ℤ}
+    {f₀ f₁ : P' ⟶ P} (h : Homotopy f₀ f₁) (L : CochainComplex C ℤ)
+    (n m : ℤ) (hnm : n + (-1) = m) (z : Cochain P L n) :
+    (linearHomComplexPreHomotopyCochain R h L).v n m hnm z =
+      n.negOnePow • (Cochain.ofHomotopy h).comp z (by omega) := rfl
+
+/-- Let R be a ring in universe w and C a preadditive R-linear category with independent object
+universe u and morphism universe v. For h:f₀≃f₁ between maps P′→P and fixed integer cochain
+complex L, let H_n(z)=(-1)^n•(h≫z). Then δH=H(f₀,id_L)−H(f₁,id_L) as degree-zero cochains
+Hom(P,L)→Hom(P′,L). The successive signs (-1)^n and (-1)^{n+1} cancel the mixed differential
+terms. -/
+theorem linearHomComplexPreHomotopyCochain_delta {P P' : CochainComplex C ℤ}
+    {f₀ f₁ : P' ⟶ P} (h : Homotopy f₀ f₁) (L : CochainComplex C ℤ) :
+    δ (-1) 0 (linearHomComplexPreHomotopyCochain R h L) =
+      Cochain.ofHom (linearHomComplexMap R f₀ (𝟙 L)) -
+        Cochain.ofHom (linearHomComplexMap R f₁ (𝟙 L)) := by
+  apply Cochain.ext₀
+  intro n
+  rw [δ_v (-1) 0 (by decide) _ n n (add_zero n) (n - 1) (n + 1) rfl rfl]
+  simp only [Int.negOnePow_zero, one_smul, Cochain.sub_v, Cochain.ofHom_v,
+    linearHomComplexMap_f]
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro z
+  change δ (n - 1) n (n.negOnePow •
+      (Cochain.ofHomotopy h).comp z (by omega)) +
+      (n + 1).negOnePow • (Cochain.ofHomotopy h).comp (δ n (n + 1) z) (by omega) =
+    mapLinearOver R f₀ (𝟙 L) n z - mapLinearOver R f₁ (𝟙 L) n z
+  rw [δ_units_smul,
+    δ_comp (Cochain.ofHomotopy h) z (show (-1) + n = n - 1 by omega)
+      0 (n + 1) n (by omega) (by decide) rfl,
+    Int.negOnePow_succ, smul_add, smul_smul, Int.units_mul_self, one_smul,
+    Units.neg_smul, δ_ofHomotopy, Cochain.sub_comp,
+    linearHomComplexMap_pre_cochain, linearHomComplexMap_pre_cochain]
+  abel
+
+/-- Let R be a ring in universe w and C a preadditive R-linear category with independent object
+universe u and morphism universe v. For h:f₀≃f₁ between maps P′→P and fixed integer cochain
+complex L, the maps H(f₀,id_L),H(f₁,id_L):Hom(P,L)→Hom(P′,L) are homotopic. The homotopy sends a
+degree-n cochain z to (-1)^n•(h≫z) in degree n−1. -/
+def linearHomComplexPreHomotopy {P P' : CochainComplex C ℤ}
+    {f₀ f₁ : P' ⟶ P} (h : Homotopy f₀ f₁) (L : CochainComplex C ℤ) :
+    Homotopy (linearHomComplexMap R f₀ (𝟙 L)) (linearHomComplexMap R f₁ (𝟙 L)) :=
+  (Cochain.equivHomotopy _ _).symm
+    ⟨linearHomComplexPreHomotopyCochain R h L, by
+      rw [linearHomComplexPreHomotopyCochain_delta, sub_add_cancel]⟩
+
+
+end Homotopy
 
 end MathlibExt.DGSource
 
