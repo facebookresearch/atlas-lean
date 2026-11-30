@@ -20,5 +20,4 @@ None. The reflections and rotations are defined in the statement.
 
 ## Sources
 
-- Wikipedia, *Euclidean group*, revision 1371653962 (27 August 2026), table "Isometries of E(3)": the orientation-reversing isometries are reflections in a plane, glide plane operations, improper rotations and inversions in a point.
-- Wikipedia, *Improper rotation*, revision 1346125614 (30 March 2026): an improper rotation (rotoreflection) is a rotation about an axis followed by a reflection in a plane perpendicular to it; inversion is the case of a half-turn.
+- W. F. Hammond, *The Classification of Isometries of $\mathbb{R}^3$*, Math 331 course notes, University at Albany, April 2004: [part II](http://math.albany.edu/math/pers/hammond/course/mat331s2004/assgt/tg040414.pdf), the eigenvalues $\det R$ and $\cos\theta\pm i\sin\theta$; [part IV](http://math.albany.edu/math/pers/hammond/course/mat331s2004/assgt/tg040419.pdf), the two orientation-reversing classification theorems, their proofs, the commutation proposition and the fixed-point corollary; [part V](http://math.albany.edu/math/pers/hammond/course/mat331s2004/assgt/tg040421.pdf), the disjoint classification and fixed-point dimensions. The trace criterion is the sum of part II's eigenvalues, $\operatorname{tr}R=-1+2\cos\theta$.

@@ -23,5 +23,5 @@ Write $R = \rho_{u,\theta}$ by Euler's rotation theorem and split $p$ into its c
 
 ## Sources
 
-- Wikipedia, *Chasles' theorem (kinematics)*, revision 1368792923 (11 August 2026): the most general rigid displacement is a screw displacement, a rotation about an axis and a translation along it.
-- Wikipedia, *Euclidean group*, revision 1371653962 (27 August 2026), table "Isometries of E(3)" and the statement that every element of $E^+(3)$ is a screw displacement.
+- T. Schön, [*Chasles Theorem*](https://www.control.isy.liu.se/student/graduate/DynVis/Lectures/le1Chasles.pdf), Linköping University graduate-course note, November 19, 2008, Theorem 1 and Proof 1: equations (7)–(10) give the screw form, the unique transverse axis coordinates when $R\ne I$, and the axial translation $u\cdot p$; the last paragraph handles pure translations.
+- W. F. Hammond, *The Classification of Isometries of $\mathbb{R}^3$*, Math 331 course notes, University at Albany, April 2004: [part III](http://math.albany.edu/math/pers/hammond/course/mat331s2004/assgt/tg040416.pdf), the translation/rotation/screw classification; [part IV](http://math.albany.edu/math/pers/hammond/course/mat331s2004/assgt/tg040419.pdf), the commutation proposition; [part V](http://math.albany.edu/math/pers/hammond/course/mat331s2004/assgt/tg040421.pdf), the fixed-point sets.

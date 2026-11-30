@@ -14,4 +14,4 @@ For a component $H$ of the graph formed by the nonzero edges, counting sign chan
 
 ## Sources
 
-- I. Pak, *Lectures on Discrete and Polyhedral Geometry*, <https://www.math.ucla.edu/~pak/geompol8.pdf>, Lemma 26.5 (Sign counting lemma), for plane simple graphs with the outer face included, and the counting argument of §26.3 that precedes it.
+- I. Pak, *Lectures on Discrete and Polyhedral Geometry*, <https://www.math.ucla.edu/~pak/geompol8.pdf>, the straight-line case of Lemma 26.5 (Sign counting lemma), for plane simple graphs with the outer face included, and the counting argument of §26.3 that precedes it.

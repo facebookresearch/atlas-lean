@@ -12,7 +12,7 @@ $$
 24\, V R = \sqrt{\Pi} .
 $$
 
-The products $aA$, $bB$, $cC$ of opposite edges thus form the sides of a nondegenerate triangle, whose area is $\tfrac14\sqrt{\Pi}$ by Heron's formula, so the formula says $6VR$ equals that area.
+The same Heron-type product occurs in Todhunter's semiperimeter form: with $2\sigma=aA+bB+cC$, the formula is $36V^2R^2=\sigma(\sigma-aA)(\sigma-bB)(\sigma-cC)$.
 
 The formula follows from the Cayley–Menger formulas for the circumradius and the volume and the polynomial identity $\det D = -\Pi$ for the $4 \times 4$ matrix $D$ of squared distances.
 
@@ -27,5 +27,5 @@ None. The statement uses only the edge lengths, the volume and the circumradius 
 
 ## Sources
 
-- Historical attribution, as cited by the Wikipedia article below and not inspected here: A. L. Crelle, *Einige Bemerkungen über die dreiseitige Pyramide*, in *Sammlung mathematischer Aufsätze und Bemerkungen* 1, Maurer, Berlin, 1821, pp. 105–132.
-- Wikipedia, *Tetrahedron*, revision 1387680485 (25 November 2026), section "Circumradius": $R = \sqrt{(aA+bB+cC)(aA+bB-cC)(aA-bB+cC)(-aA+bB+cC)}/(24V)$, with $a, b, c$ the edges at a vertex and $A, B, C$ the opposite edges.
+- A. L. Crelle, *Einige Bemerkungen über die dreiseitige Pyramide*, in [*Sammlung mathematischer Aufsätze und Bemerkungen* 1](https://archive.org/details/sammlungmathemat01crel), Maurer, Berlin, 1821, pp. 105–132: §87 (p. 112) pairs the opposite edges as $(a,d)$, $(b,e)$ and $(c,f)$; formula (186) (p. 117) is $R=\sqrt{(ad+be+cf)(ad+be-cf)(ad-be+cf)(be+cf-ad)}/(24P)$, with $P$ the volume.
+- I. Todhunter, [*Spherical Trigonometry*](https://archive.org/details/sphericaltrigono00todhrich), 4th ed., Macmillan, London, 1878, Art. 163 (p. 122), with the opposite-edge labels of Arts. 160–161: $36V^2r^2=\sigma(\sigma-aa')(\sigma-bb')(\sigma-cc')$, where $2\sigma=aa'+bb'+cc'$. Multiplication by $16$ gives the displayed formula squared.

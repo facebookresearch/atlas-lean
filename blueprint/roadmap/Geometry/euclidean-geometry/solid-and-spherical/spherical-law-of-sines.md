@@ -26,4 +26,5 @@ None. The sides and angles of the spherical triangle are defined in the statemen
 
 ## Sources
 
-- Wikipedia, *Spherical trigonometry*, revision 1388600249 (29 November 2026), section "Sine rules": $\sin A / \sin a = \sin B / \sin b = \sin C / \sin c$, derived there from the cosine rule.
+- MA334, National University of Ireland Galway, [Lecture 15](https://maths.nuigalway.ie/~mstudies/2018-19/ma334/uploads/L15.pdf), March 14, 2019, slides 4–6, "The Spherical Sine Rule": the ratio form and the symmetric squared expression derived from the cosine rule.
+- I. Todhunter, [*Spherical Trigonometry, for the Use of Colleges and Schools*](https://archive.org/details/sphericaltrigono19770gut), 5th ed., Macmillan, London, 1886, Arts. 40–41 (pp. 20–21), for the common ratio $\sqrt{1-\cos^2a-\cos^2b-\cos^2c+2\cos a\cos b\cos c}/(\sin a\sin b\sin c)$; Art. 156 (pp. 124–125) identifies the numerator as the volume of the parallelepiped spanned by three unit vectors with mutual angles $a,b,c$, written here as $\lvert\det(u,v,w)\rvert$.
