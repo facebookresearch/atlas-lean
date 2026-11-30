@@ -39,10 +39,10 @@ by `B 0`. At every nonnegative time and on every path, the Langevin solution `X`
 `e^{-θt} x₀ + Y t`, where the solution `Y` from zero is a zero-start Ornstein–Uhlenbeck process.
 The law of `X t` is Gaussian with mean `e^{-θt} x₀` and real variance
 `v(t) = (σ² / (2θ)) (1 - e^{-2θt})`. The nonnegative `v(t)` is passed to `gaussianReal` via
-`Real.toNNReal`; variance zero gives a point mass. For nonnegative `s, t`, the covariance is
-`(σ² / (2θ)) (e^{-θ|t-s|} - e^{-θ(s+t)})`. The variance is zero at `t = 0` and tends to
-`σ² / (2θ)` at infinity. This is the deterministic-start case of Holmes-Cerfon, Lecture 8,
-Example 8.3, Equation (4) and the subsequent moment calculation. -/
+`Real.toNNReal`; variance zero gives a point mass (`gaussianReal_zero_var`). For nonnegative
+`s, t`, the covariance is `(σ² / (2θ)) (e^{-θ|t-s|} - e^{-θ(s+t)})`. The variance is zero at
+`t = 0` and tends to `σ² / (2θ)` at infinity. This is the deterministic-start case of
+Holmes-Cerfon, Lecture 8, Example 8.3, Equation (4) and the subsequent moment calculation. -/
 theorem IsBrownianReal.ouPathSolution_deterministic_start {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P) {θ : ℝ} (hθ : 0 < θ)
     (σ x₀ : ℝ) :
