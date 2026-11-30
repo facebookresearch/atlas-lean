@@ -41,7 +41,7 @@ The constant grows exponentially in $J$ in this argument. For linear $\Psi$ and 
 ## Proof depends on
 
 - [Bayesian filtering equations](../../bayesian-statistics/bayesian-filtering-equations.md)
-- [Variance of a finite sum](../../moments/variance-of-a-finite-sum/README.md), for the Monte Carlo consistency bound $\operatorname{Var}(S^N\mu(f)) = \operatorname{Var}_\mu(f)/N$.
+- [Variance of the sample mean of i.i.d. samples](../../laws-of-large-numbers/variance-of-the-sample-mean/variance-sample-mean-of-iid.md), for the Monte Carlo consistency bound $\operatorname{Var}(S^N\mu(f)) = \operatorname{Var}_\mu(f)/N$: given the law $\mu$ being sampled, $S^N\mu(f)$ is the mean of $N$ i.i.d. copies of $f$ under $\mu$, square integrable because $|f|_\infty \le 1$.
 
 ## Sources
 
