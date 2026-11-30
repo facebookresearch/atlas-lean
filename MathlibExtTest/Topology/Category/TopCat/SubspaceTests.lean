@@ -80,9 +80,21 @@ example : IsPullback
     (subspaceMap (𝟙 Q)
       point_identity_maps)
     (subspaceIncl (Set.univ : Set Q)) (subspaceIncl (Set.univ : Set Q)) (𝟙 Q) := by
-  simpa only [Set.preimage_univ] using
-    isPullback_preimageSubspace_of_comm
+  have h := isPullback_preimageSubspace_of_comm
     (e₁ := 𝟙 Q) (p₁ := pointToReal) (p := 𝟙 Q) (b₁ := realToPoint)
     point_square_commutes (Set.univ : Set Q) (Set.univ : Set X) (by simp)
+  let e₁ : TopCat.of (⇑pointToReal ⁻¹' (Set.univ : Set X)) ≅
+      TopCat.of (Set.univ : Set Q) :=
+    TopCat.isoOfHomeo (Homeomorph.setCongr (show
+      ⇑pointToReal ⁻¹' (Set.univ : Set X) = (Set.univ : Set Q) from rfl))
+  let e₂ : TopCat.of (⇑(𝟙 Q) ⁻¹' (Set.univ : Set Q)) ≅
+      TopCat.of (Set.univ : Set Q) :=
+    TopCat.isoOfHomeo (Homeomorph.setCongr (show
+      ⇑(𝟙 Q) ⁻¹' (Set.univ : Set Q) = (Set.univ : Set Q) from rfl))
+  exact h.of_iso e₁ e₂ (Iso.refl Q) (Iso.refl Q)
+    (commfst := by apply TopCat.hom_ext; ext x; rfl)
+    (commsnd := by apply TopCat.hom_ext; ext x; rfl)
+    (commf := by apply TopCat.hom_ext; ext x; rfl)
+    (commg := by apply TopCat.hom_ext; ext x; rfl)
 
 end MathlibExtTest.TopCatSubspace
