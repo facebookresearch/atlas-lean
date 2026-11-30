@@ -11,9 +11,11 @@ module
 import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Basic.Real.Basic
+public import MathlibExt.Combinatorics.Sequences.LogConcaveConvolution
 public import MathlibExt.NumberTheory.HyperLeonardo
 public import MathlibExt.NumberTheory.HyperLeonardoHyperLeonardoConvex
 public import MathlibExt.NumberTheory.HyperLeonardoHyperFibonacci
+public import MathlibExt.NumberTheory.HyperLeonardoLogConcave
 public import MathlibExt.NumberTheory.LeonardoLogBalanced
 public import MathlibExt.NumberTheory.LeonardoPointwiseLogBehavior
 public import WantedExt.NumberTheory.GenLeonardoWanted
@@ -70,60 +72,6 @@ public theorem_wanted hyperLeonardo_recurrence (r : ℕ) :
         ∑ j ∈ Finset.Ico 1 r, (j * (n + r - j).choose (r - j) : ℕ)) ∧
     hyperLeonardo r 0 = 1 ∧ hyperLeonardo r 1 = r + 1
 
-/-- **The convolution of log-concave sequences is log-concave.** Let $(x_n)_{n \ge 0}$ and
-$(y_n)_{n \ge 0}$ be sequences of positive real numbers that are log-concave, that is,
-$x_{j-1} x_{j+1} \le x_j^2$ and $y_{j-1} y_{j+1} \le y_j^2$ for every $j \ge 1$. Let
-$z_n = \sum_{k=0}^{n} x_k y_{n-k}$ be their convolution. Then $z_{j-1} z_{j+1} \le z_j^2$ for
-every $j \ge 1$.
-
-Positivity is the paper's standing assumption on log-concave sequences.
-
-Source: Elen Viviani Pereira Spreafico and Paula Maria Machado Cruz Catarino, *A Note on
-Hyper-Leonardo Numbers*, INTEGERS 26 (2026), Article A48, Lemma 3, quoting [1]
-(`integers-2026-A48-lem-3`). -/
-public theorem_wanted logConcave_convolution (x y : ℕ → ℝ) (hx : ∀ n, 0 < x n)
-    (hy : ∀ n, 0 < y n) (hxlc : ∀ j, 1 ≤ j → x (j - 1) * x (j + 1) ≤ x j ^ 2)
-    (hylc : ∀ j, 1 ≤ j → y (j - 1) * y (j + 1) ≤ y j ^ 2) (j : ℕ) (hj : 1 ≤ j) :
-    (∑ k ∈ Finset.range j, x k * y (j - 1 - k)) *
-        (∑ k ∈ Finset.range (j + 2), x k * y (j + 1 - k)) ≤
-      (∑ k ∈ Finset.range (j + 1), x k * y (j - k)) ^ 2
-
-/-- **Eventual log-concavity of the hyper-Leonardo numbers of order one.** For every natural
-number $n \ge 2$, the hyper-Leonardo numbers $Le^{(1)}_n$ of order $1$ satisfy
-$Le^{(1)}_{n-1} Le^{(1)}_{n+1} \le (Le^{(1)}_n)^2$.
-
-Source: Elen Viviani Pereira Spreafico and Paula Maria Machado Cruz Catarino, *A Note on
-Hyper-Leonardo Numbers*, INTEGERS 26 (2026), Article A48, Proposition 13
-(`integers-2026-A48-prop-13`). -/
-public theorem_wanted hyperLeonardo_one_logConcave (n : ℕ) (hn : 2 ≤ n) :
-    hyperLeonardo 1 (n - 1) * hyperLeonardo 1 (n + 1) ≤ hyperLeonardo 1 n ^ 2
-
-/-- **Cassini-type identity for hyper-Leonardo numbers.** For all natural numbers $r \ge 1$ and
-$n \ge 1$, the hyper-Leonardo numbers $Le^{(r)}_n$ satisfy
-$Le^{(r)}_{n-1} Le^{(r)}_{n+1} - (Le^{(r)}_n)^2 =
-Le^{(r)}_n Le^{(r-1)}_{n+1} - Le^{(r-1)}_n Le^{(r)}_{n+1}$.
-
-Source: Elen Viviani Pereira Spreafico and Paula Maria Machado Cruz Catarino, *A Note on
-Hyper-Leonardo Numbers*, INTEGERS 26 (2026), Article A48, Proposition 4
-(`integers-2026-A48-prop-4`). -/
-public theorem_wanted hyperLeonardo_mul_sub_sq (r n : ℕ) :
-    hyperLeonardo (r + 1) n * hyperLeonardo (r + 1) (n + 2) - hyperLeonardo (r + 1) (n + 1) ^ 2 =
-      hyperLeonardo (r + 1) (n + 1) * hyperLeonardo r (n + 2) -
-        hyperLeonardo r (n + 1) * hyperLeonardo (r + 1) (n + 2)
-
-/-- **Eventual log-concavity of the hyper-Leonardo numbers of positive order.** For all natural
-numbers $r \ge 1$ and $n \ge 2$, the hyper-Leonardo numbers $Le^{(r)}_n$ of order $r$ satisfy
-$Le^{(r)}_{n-1} Le^{(r)}_{n+1} \le (Le^{(r)}_n)^2$.
-
-The source states this for $r \ge 0$, but it fails for the Leonardo numbers $Le_n = Le^{(0)}_n$
-at $n = 3$, where $Le_2 Le_4 = 27 > 25 = Le_3^2$; the source's proof starts its induction at
-$r = 1$ (Proposition 13).
-
-Source: Elen Viviani Pereira Spreafico and Paula Maria Machado Cruz Catarino, *A Note on
-Hyper-Leonardo Numbers*, INTEGERS 26 (2026), Article A48, Proposition 14
-(`integers-2026-A48-prop-14`). -/
-public theorem_wanted hyperLeonardo_logConcave {r : ℕ} (hr : 1 ≤ r) {n : ℕ} (hn : 2 ≤ n) :
-    hyperLeonardo r (n - 1) * hyperLeonardo r (n + 1) ≤ hyperLeonardo r n ^ 2
 
 end
 

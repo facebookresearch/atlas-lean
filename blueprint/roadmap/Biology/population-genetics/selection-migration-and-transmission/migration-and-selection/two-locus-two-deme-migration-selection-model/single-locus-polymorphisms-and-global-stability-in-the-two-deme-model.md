@@ -18,17 +18,17 @@ The polymorphism at locus $\mathsf{A}$ is admissible (lies in $(0,1)^2$) if and 
 $$|\sigma_1 + \sigma_2| < 1,$$
 
 and the one at locus $\mathsf{B}$ if and only if $|\tau_1 + \tau_2| < 1$. Each is then globally
-asymptotically stable within its one-locus system.
+asymptotically stable in the interior $(0,1)^2$ of its one-locus system (i.e., attracting every trajectory with both alleles initially present, as the monomorphic boundary points are invariant; Sect. 3.1).
 
 **Linkage equilibrium.** If recombination is strong enough that $D_1 = D_2 = 0$ may be assumed, the
-two loci decouple and the dynamics is the Cartesian product of the two one-locus systems. Then a
-globally asymptotically stable equilibrium always exists: it is the fully polymorphic equilibrium
+two loci decouple and the dynamics is the Cartesian product of the two one-locus systems. Then an
+equilibrium that is globally asymptotically stable on the interior $(0,1)^4$ (where both loci are initially polymorphic, leaving invariant boundary faces aside; Sect. 3.1) always exists: it is the fully polymorphic equilibrium
 $(\hat p_1, \hat p_2, \hat q_1, \hat q_2)$ if and only if both $|\sigma_1 + \sigma_2| < 1$ and
 $|\tau_1 + \tau_2| < 1$; a single-locus polymorphism if exactly one of the two conditions fails; and a
 monomorphic equilibrium if both fail.
 
 **Weak migration.** For arbitrary recombination rate $\rho \ge 0$ and sufficiently weak migration,
-there is a unique, globally attracting, fully polymorphic equilibrium, at which the linkage
+there is a unique fully polymorphic equilibrium, which is globally attracting on the interior of the state space (trajectories starting with all four gametes present in both demes; Sect. 3.1), at which the linkage
 disequilibria within demes are positive.
 
 ## Depends on
