@@ -13,13 +13,14 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 /-!
 # The logarithm of a local Rankin factor
 
-* `MetaMathlibExt.RankinLocal.exists_inv_four_factors_eq_exp`: for `|λ|² x, |μ|² x < 1`,
-  `((1 - λλ̄x)(1 - λμ̄x)(1 - μλ̄x)(1 - μμ̄x))⁻¹ = exp T` with `T` real and `T ≥ |λ + μ|² x`.
+* `MetaMathlibExt.RankinLocal.exists_inv_four_factors_eq_exp`: for `x ≥ 0` with `|λ|² x < 1` and
+  `|μ|² x < 1`, `((1 - λλ̄x)(1 - λμ̄x)(1 - μλ̄x)(1 - μμ̄x))⁻¹ = exp T` for some real `T` with
+  `T ≥ |λ + μ|² x`.
 
 ## References
 
 * P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-  (1974), 507–530, Démonstration 5.2, p. 518.
+  (1974), 507–530, Démonstration 5.2.
 -/
 
 @[expose] public section
@@ -40,18 +41,20 @@ theorem four_pow_sum_eq (lam mu : ℂ) (n : ℕ) :
 
 /-- **The logarithm of a local Rankin factor.** Let `λ, μ ∈ ℂ` and `x ≥ 0` with `|λ|² x < 1` and
 `|μ|² x < 1`, and let
-`P = (1 - λλ̄x)(1 - λμ̄x)(1 - μλ̄x)(1 - μμ̄x)`. Then `P⁻¹ = exp T` for a real number
-`T ≥ |λ + μ|² x`. Indeed `T = ∑_{n ≥ 1} (x^n / n) |λ^n + μ^n|²`, the sum of the four series
-`-log(1 - e x) = ∑_n (e x)^n / n`, since `∑_e e^n = |λ^n + μ^n|²` over the four products `e`; its
-terms are non-negative, and its first term is `|λ + μ|² x`.
+`P = (1 - λλ̄x)(1 - λμ̄x)(1 - μλ̄x)(1 - μμ̄x)`. Then `P⁻¹ = exp T` for some real number `T` with
+`T ≥ |λ + μ|² x`.
+
+The statement records only this lower bound. In the proof, `T = ∑_{n ≥ 1} (x^n / n) |λ^n + μ^n|²`,
+the sum of the four series `-log(1 - e x) = ∑_n (e x)^n / n`, since `∑_e e^n = |λ^n + μ^n|²` over
+the four products `e`; its terms are non-negative, and its first term is `|λ + μ|² x`.
 
 The four products `λλ̄, λμ̄, μλ̄, μμ̄` are the eigenvalues of `φ_p ⊗ φ̄_p` for a matrix `φ_p` with
 eigenvalues `λ, μ`, so `P⁻¹` is the local factor of Rankin's `L(s)` at `x = p^(-s)`, and
 `log P⁻¹ ≥ |Tr φ_p|² p^(-s)` is the inequality behind Rankin's bound.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-(1974), 507–530, Démonstration 5.2, p. 518 (the series
-`∑_m ∑_p |Tr(φ_p^m)|² p^(-ms) / m`, which has non-negative coefficients and equals `log L(s)`). -/
+(1974), 507–530, Démonstration 5.2 (the series `∑_m ∑_p |Tr(φ_p^m)|² p^(-ms) / m`, which has
+non-negative coefficients and equals `log L(s)`). -/
 theorem exists_inv_four_factors_eq_exp {lam mu : ℂ} {x : ℝ} (hx : 0 ≤ x)
     (hl : ‖lam‖ ^ 2 * x < 1) (hm : ‖mu‖ ^ 2 * x < 1) :
     ∃ T : ℝ, ‖lam + mu‖ ^ 2 * x ≤ T ∧
