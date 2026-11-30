@@ -92,7 +92,7 @@ theorem neg_one_mem_conjByIntMatrix {A : Matrix (Fin 2) (Fin 2) ℤ} {G : Subgro
 variable {N p : ℕ} {A : Matrix (Fin 2) (Fin 2) ℤ}
 
 -- An element of `Γ(M)` is `1 + M X` with `X` integral.
-private theorem exists_eq_one_add_smul {M : ℕ} {γ : SL(2, ℤ)} (h : γ ∈ Gamma M) :
+theorem exists_eq_one_add_smul {M : ℕ} {γ : SL(2, ℤ)} (h : γ ∈ Gamma M) :
     ∃ X : Matrix (Fin 2) (Fin 2) ℤ, (γ : Matrix (Fin 2) (Fin 2) ℤ) = 1 + (M : ℤ) • X := by
   rw [Gamma_mem] at h
   obtain ⟨h00, h01, h10, h11⟩ := h
@@ -107,7 +107,7 @@ private theorem exists_eq_one_add_smul {M : ℕ} {γ : SL(2, ℤ)} (h : γ ∈ G
   fin_cases i <;> fin_cases j <;> simp <;> linarith
 
 -- An element `1 + M X` of `SL(2, ℤ)`, `X` integral, lies in `Γ(M)`.
-private theorem mem_Gamma_of_eq {M : ℕ} {γ : SL(2, ℤ)} {X : Matrix (Fin 2) (Fin 2) ℤ}
+theorem mem_Gamma_of_eq {M : ℕ} {γ : SL(2, ℤ)} {X : Matrix (Fin 2) (Fin 2) ℤ}
     (h : (γ : Matrix (Fin 2) (Fin 2) ℤ) = 1 + (M : ℤ) • X) : γ ∈ Gamma M := by
   rw [Gamma_mem, h]
   simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Int.cast_add, Int.cast_mul,
@@ -119,7 +119,7 @@ private theorem one_one_zero : (1 : Matrix (Fin 2) (Fin 2) ℤ) 1 0 = 0 := by
   simp
 
 -- `-γ ∈ Γ₀(N)` for `γ ∈ Γ₀(N)`.
-private theorem neg_mem_Gamma0 {γ : SL(2, ℤ)} (h : γ ∈ Gamma0 N) : -γ ∈ Gamma0 N := by
+theorem neg_mem_Gamma0 {γ : SL(2, ℤ)} (h : γ ∈ Gamma0 N) : -γ ∈ Gamma0 N := by
   rw [Gamma0_mem] at h ⊢
   simp [h]
 
