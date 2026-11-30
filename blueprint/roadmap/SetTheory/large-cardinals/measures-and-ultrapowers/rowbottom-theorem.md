@@ -11,8 +11,9 @@ In particular $\kappa \to (\kappa)^{<\omega}_2$, so every measurable cardinal is
 
 ## Proof depends on
 
-- [Normal ultrafilters extend the club filter](normal-ultrafilters-extend-the-club-filter.md), for closure under diagonal intersections
+- [Normal measures extend the club filter](normal-ultrafilters-extend-the-club-filter.md), for closure under diagonal intersections
 
 ## Sources
 
 - P. Koepke, *Set Theory*, lecture notes, University of Bonn, winter semester 2018/19, <https://www.math.uni-bonn.de/ag/logik/teaching/2018WS/set_theory/current_scriptum.pdf>: Section 23, Theorem 185 (Rowbottom's theorem) with its proof, and Definitions 187 and 188 and Theorem 189.
+- D. Sinapova, *Math 512, Fall 14, Combinatorial Set Theory, Week 9* (lecture notes), <https://sites.math.rutgers.edu/~ds2005/Math%20512,%20Fall%2014%20Notes%20Week%209.pdf>: Section 1, Lemma 1, for colourings with $\tau < \kappa$ colours of the finite subsets of a set $A \in U$; the case $\tau = 2$, $A = \kappa$ is the statement here.

@@ -1,6 +1,6 @@
 # Weak compactness
 
-Characterizations of [weakly compact cardinals](../is-weakly-compact.md) and their place among the large cardinals. An uncountable cardinal is weakly compact exactly when it is inaccessible and has the tree property, or when it satisfies $\kappa \to (\kappa)^2_\lambda$ for all $\lambda < \kappa$. Weakly compact cardinals reflect stationary sets, and so are Mahlo; measurable cardinals are weakly compact.
+Characterizations of [weakly compact cardinals](../is-weakly-compact.md) and their place among the large cardinals. An uncountable cardinal is weakly compact exactly when it is inaccessible and has the tree property, or when it satisfies $\kappa \to (\kappa)^2_\lambda$ for all $\lambda$ with $1 < \lambda < \kappa$. Weakly compact cardinals reflect stationary sets, and so are Mahlo; measurable cardinals are weakly compact.
 
 - [Tree property](tree-property.md)
 - [Characterizations of weakly compact cardinals](characterizations-of-weakly-compact-cardinals.md)
