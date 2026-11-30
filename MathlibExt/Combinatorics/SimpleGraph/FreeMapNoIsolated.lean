@@ -1,19 +1,13 @@
 /-
-Copyright (c) Meta Platforms, Inc. and affiliates.
-All rights reserved.
-
-This source code is licensed under the license found in the
-LICENSE file in the root directory of this source tree.
--/
-
-/-
-Portions of this file are adapted from:
-
-`CompactnessAndDegeneracy.lean` (openai/ten-proofs at 94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6):
 Copyright (c) OpenAI.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: OpenAI
-Adapted portion: `SimpleGraph.free_map_of_no_isolated`.
+
+Copied from `CompactnessConjecture.free_map_of_no_isolated` in `CompactnessAndDegeneracy.lean`
+(lines 2649–2682) of https://github.com/openai/ten-proofs at commit
+94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6, by way of
+`MathlibExt/Combinatorics/ErdosProblem146.lean`. ATLAS makes the lemma public in namespace
+`SimpleGraph` and adds its documentation.
 -/
 
 module
@@ -32,8 +26,7 @@ vertices. The graphs need not be finite.
 * OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, companion Lean
   formalization, `CompactnessAndDegeneracy.lean`, `CompactnessConjecture.free_map_of_no_isolated`:
   https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L2649-L2682
-* The ATLAS proof of `free_map_of_no_isolated` is moved here from
-  `MathlibExt.Combinatorics.ErdosProblem146`.
+* OpenAI’s proof is moved here unchanged from `MathlibExt.Combinatorics.ErdosProblem146`.
 -/
 
 namespace SimpleGraph
