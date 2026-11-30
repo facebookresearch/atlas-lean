@@ -13,6 +13,7 @@ Ergodic theory studies measure-preserving transformations and their statistical 
 - [Orbit averages in discrete and continuous time](orbit-averages-in-discrete-and-continuous-time/README.md)
 - [Von Neumann mean ergodic theorem](von-neumann-mean-ergodic-theorem/README.md)
 - [Kingman's subadditive ergodic theorem](kingman-s-subadditive-ergodic-theorem/README.md)
+- [Measured matrix cocycles](measured-matrix-cocycles/README.md)
 - [Furstenberg multiple recurrence theorem](furstenberg-multiple-recurrence.md)
 - [Krylov–Bogolyubov theorem](krylov-bogolyubov.md)
 - [Mixing](mixing/README.md)
