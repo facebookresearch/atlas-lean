@@ -77,8 +77,8 @@ middle sum is empty, so $n \ge 1$ is assumed, as in the paper.
 
 Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
 Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorems 1 and 2
-(`jis-2024-24.8.6-thm-1`, `jis-2024-24.8.6-thm-2`). -/
+Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorem 2 (pp. 4 and 7)
+(`jis-2024-24.8.6-thm-2`; Theorem 2.1 in the preprint). -/
 public theorem parkingFunction_descent_genFun (n : ℕ) (hn : 1 ≤ n) :
     ∑ f ∈ pfSet n, (Polynomial.X : Polynomial ℕ) ^ (desSet f).card =
       ∑ j ∈ Finset.range n,
