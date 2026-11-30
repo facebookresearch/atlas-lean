@@ -18,8 +18,11 @@ Pattern containment is classical: `HasPattern σ π` says
 some subsequence of `σ` is order-isomorphic to `π`
 (patterns are given as `0`-based value functions, so
 `pat321 = ![2, 1, 0]`, etc.). Stated here are the counts
-`|Sₙ(321, 4123)| = |Sₙ(321, 3412)| = |Sₙ(231, 3124)| =
-F_{2n-1}` (Propositions 1, 7, 10), the position-of-`1`
+`|Sₙ(321, 4123)| = |Sₙ(231, 3124)| = F_{2n-1}`
+(Propositions 1, 10; the count `|Sₙ(321, 3412)| = F_{2n-1}`
+of Proposition 7 is proved in
+`MathlibExt.Combinatorics.Enumerative.OddFibonacciCardAvoid3213412`),
+the position-of-`1`
 refinements for the first and third classes
 (Propositions 2, 11, counts only: the bivariate
 generating-function clauses reach the extraction in
@@ -57,25 +60,13 @@ public import MathlibExt.Combinatorics.Enumerative.Avoid2313124
 public import MathlibExt.Combinatorics.NoncrossingPartition.Basic
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.Algebra.Polynomial.Basic
+public import MathlibExt.Combinatorics.Enumerative.OddFibonacciCardAvoid3213412
 
 set_option autoImplicit false
 
 @[expose] public section
 
 namespace MathlibExt.Combinatorics.Enumerative.OddFibonacciWanted
-
-/-- **$(321, 3412)$-avoiding permutations are counted by odd-indexed Fibonacci numbers.** For
-every $n \ge 1$, the number of permutations of $\{0, 1, \dots, n-1\}$ that avoid both patterns
-$321$ and $3412$, that is, contain neither of them, is the Fibonacci number $F_{2n-1}$, where
-$F_0 = 0$ and $F_1 = 1$.
-
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", Proposition 7. -/
-theorem_wanted card_avoid_321_3412 (n : ℕ) (hn : 1 ≤ n) :
-    Nat.card {σ : Equiv.Perm (Fin n) //
-      ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat3412} =
-      Nat.fib (2 * n - 1)
 
 /-- **Position of the smallest entry in $(321, 4123)$-avoiding permutations.** For a natural
 number $m$, write $S_m(321, 4123)$ for the set of permutations of $\{0, 1, \dots, m-1\}$ that
