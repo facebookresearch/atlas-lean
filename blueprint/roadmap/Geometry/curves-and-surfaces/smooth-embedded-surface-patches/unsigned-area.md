@@ -1,6 +1,6 @@
 # Unsigned area on one patch and across charts
 
-Area measures a piece of the image once; a parametrisation can sweep across that same piece several times. An injective chart gives an area density without choosing a side of the surface.
+Unsigned area is the Borel measure that on an injective smooth surface chart $X$ assigns a set $B$ in its image the integral of $\|X_u\times X_v\|$ over $X^{-1}(B)$. It measures the image once, without choosing a side. Chart independence uses the absolute Jacobian; the stronger characterisation by curve lengths also compares maps that need not be smooth.
 
 ## Expansion
 
@@ -9,7 +9,7 @@ Area measures a piece of the image once; a parametrisation can sweep across that
 - For a Borel set $B$ inside an injective chart, integrate a nonnegative Borel scalar $f$ by integrating $(f\circ X)J_X$ on $X^{-1}(B)$; use positive and negative parts for integrable signed $f$. On multiple charts a countable disjoint Borel subdivision gives the same integral for every such subdivision. Taking $f=1$ gives a measure finite on compact subsets.
 - For a diffeomorphism of smooth surfaces the integral over an image set equals the source integral weighted by the absolute tangential Jacobian. Without injectivity that expression can count repeated sheets: the angular parametrisation of a circular cylinder over two full periods counts the lateral area twice, disregarding its seam of area zero.
 - In an oriented chart the coefficient of the flux form of an ambient field $V$ is $V(X)\cdot(X_u\times X_v)$. Swapping the ordered parameters changes its sign, not the unsigned density. With the compatible unit normal in place of $V$ the coefficient is $J_X$.
-- On Borel subsets of smooth surfaces, area is the unique nonnegative extended-valued assignment that is countably additive on each surface, gives the planar unit square value one, and satisfies $A(C)\le A(B)$ whenever $C\subseteq H(B)$ for a map between the surfaces that does not increase the length of any rectifiable curve. Both $B$ and $C$ are Borel; measurability of the entire image is not required.
+- On Borel subsets of smooth surfaces, area is the unique nonnegative extended-valued assignment that is countably additive on each surface, gives the planar unit square value one, and satisfies $A(C)\le A(B)$ whenever $C\subseteq H(B)$ for a map between the surfaces that does not increase the length of any rectifiable curve. Both $B$ and $C$ are Borel; measurability of the entire image is not required. Here smooth change of variables is not enough: the Lipschitz area formula in charts compares image area, counted with multiplicity, to the integral of the metric Jacobian. A length-nonincreasing map has Jacobian at most one almost everywhere. Uniqueness compares with ordinary area on the plane (fixed by additivity, Euclidean isometries and the unit square), then uses patches with length distortion arbitrarily close to one.
 - Inscribed triangles of vanishing mesh do not necessarily recover smooth area. On a finite circular cylinder, alternate the vertices of successive polygonal rings by a half-step: making the rings close enough vertically relative to their angular spacing gives triangulations with unbounded total area (the Schwarz lantern).
 
 ## Depends on

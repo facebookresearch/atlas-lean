@@ -1,6 +1,6 @@
 # Normal lines with and without a global choice of side
 
-The normal **line** is visible in every patch, even on a surface where no consistent arrow can be drawn on those lines. Projectors and changes of coordinates distinguish the sign-free data from the choice that must agree around loops.
+For an embedded smooth surface in oriented three-space the tangent projector is globally smooth, whether or not the surface admits a unit normal field. The local unit normals can be signed to agree on overlaps exactly when the surface is orientable. In particular a complementary side supplies the choice for a nonempty connected properly embedded surface without boundary.
 
 ## Expansion
 
@@ -9,7 +9,7 @@ The normal **line** is visible in every patch, even on a surface where no consis
 - Under a chart transition $\phi$ the cross-product unit normal for $X\circ\phi$ differs from the one for $X$ at the corresponding point by $\operatorname{sgn}(\det D\phi)$. In oriented three-space, the surface admits an atlas with positive transition determinants exactly when the chart normals can be signed to glue to a global smooth unit normal.
 - Given one global choice, all others are obtained by multiplying it by a sign constant on each connected component. A nonempty connected orientable surface has exactly two choices; a disconnected one has independent choices on its components if all are orientable.
 - A single smooth defining function regular on its entire level supplies compatible local choices via its normalised gradient, also on disconnected levels. If instead a connected surface has a *constant* unit normal, the height in that direction is constant and the surface is contained in an affine plane.
-- On a nonempty connected properly embedded smooth surface without boundary in $\mathbb R^3$, choose one of the two complementary components given by separation. In every sufficiently small graph neighbourhood, exactly one local side lies in that component. The smooth unit normals pointing into it therefore agree on overlaps. Such a surface cannot contain an embedded Möbius strip as a regular two-dimensional subsurface: restricting the normal would orient even the strip's interior, whereas a normal followed around its middle circle returns with opposite sign. An embedded open Möbius strip still has a smooth tangent projector. Conversely, a surface with a global normal need not separate space: the complement of an open planar disc is connected.
+- On a nonempty connected properly embedded smooth surface without boundary in $\mathbb R^3$, choose one of the two complementary components given by separation. The separation input here identifies the two local sides of a sufficiently small graph neighbourhood with distinct complementary components, not just two pieces of the chart. The smooth unit normals pointing into it therefore agree on overlaps. Such a surface cannot contain an embedded Möbius strip as a regular two-dimensional subsurface: restricting the normal would orient even the strip's interior, whereas a normal followed around its middle circle returns with opposite sign. An embedded open Möbius strip still has a smooth tangent projector. Conversely, a surface with a global normal need not separate space: the complement of an open planar disc is connected.
 
 ## Depends on
 
