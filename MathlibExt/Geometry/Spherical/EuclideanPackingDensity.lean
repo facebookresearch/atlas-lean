@@ -68,14 +68,13 @@ variable {d : ℕ} (P : EuclideanPacking d)
 /-- **Occupied region of a Euclidean packing.** For a packing with separation $s>0$, the
 occupied region is the union of open balls of radius $s/2$ about its centers. It is empty if
 there are no centers. Source: OpenAI, `A_SpherePacking.lean`, lines 64–66. -/
-def occupiedRegion : Set (E d) := ⋃ c : P.centers, ball c.val (P.separation / 2)
+def occupiedRegion : Set (E d) := ballPackingRegion P.centers (P.separation / 2)
 
 /-- **Covered fraction at radius $R$.** Intersect the occupied region with the open ball
 $B(0,R)$, and divide the Lebesgue volume of the intersection by that of $B(0,R)$, in $[0,\infty]$.
 For $R\le 0$ the observation ball is empty and the quotient is zero by the convention $0/0=0$.
 Source: OpenAI, `A_SpherePacking.lean`, lines 68–70. -/
-def densityAtRadius (R : ℝ) : ℝ≥0∞ :=
-  volume (P.occupiedRegion ∩ ball 0 R) / volume (ball (0 : E d) R)
+def densityAtRadius (R : ℝ) : ℝ≥0∞ := coveredBallFraction volume P.occupiedRegion 0 R
 
 /-- **Upper density of a Euclidean packing.** The limit superior of the covered fraction
 in origin-centered open balls as their real radius tends to infinity, in $[0,\infty]$.
@@ -87,16 +86,13 @@ def upperDensity : ℝ≥0∞ := limsup P.densityAtRadius atTop
 some center is strictly less than half the packing's separation. -/
 lemma mem_occupiedRegion_iff {x : E d} :
     x ∈ P.occupiedRegion ↔ ∃ c ∈ P.centers, dist x c < P.separation / 2 := by
-  simp [occupiedRegion]
+  simp [occupiedRegion, ballPackingRegion]
 
 /-- **Disjoint open packed balls.** Open balls of radius half the separation about distinct
 centers of a Euclidean packing are disjoint, including if the centers are exactly one
 separation apart. -/
-lemma pairwiseDisjoint_ball : P.centers.PairwiseDisjoint (fun c ↦ ball c (P.separation / 2)) := by
-  intro x hx y hy hxy
-  apply ball_disjoint_ball
-  rw [add_halves]
-  exact P.separated hx hy hxy
+lemma pairwiseDisjoint_ball : IsBallPacking P.centers (P.separation / 2) :=
+  isBallPacking_iff_pairwise_dist.mpr (by simpa only [add_halves] using P.separated)
 
 /-- **Local finiteness of packing centers.** Every closed ball of real radius contains only
 finitely many centers of a Euclidean packing. -/
@@ -120,7 +116,7 @@ lemma centers_countable : P.centers.Countable :=
 /-- **Measurability of the occupied region.** The occupied region of a Euclidean packing is
 Lebesgue measurable, since it is a union of open balls. -/
 lemma measurableSet_occupiedRegion : MeasurableSet P.occupiedRegion :=
-  (isOpen_iUnion fun _ ↦ isOpen_ball).measurableSet
+  (isOpen_biUnion fun _ _ ↦ isOpen_ball).measurableSet
 
 /-- **Recovery of the covered volume.** For a positive observation radius, multiplying the
 covered fraction by the volume of the observation ball recovers the volume of its occupied
@@ -133,7 +129,7 @@ lemma densityAtRadius_mul_volume_ball {R : ℝ} (hR : 0 < R) :
 /-- **Empty observation balls have zero covered fraction.** For any nonpositive real observation
 radius the covered fraction is zero. -/
 lemma densityAtRadius_of_nonpos {R : ℝ} (hR : R ≤ 0) : P.densityAtRadius R = 0 := by
-  simp [densityAtRadius, ball_eq_empty.mpr hR]
+  simp [densityAtRadius, coveredBallFraction, ball_eq_empty.mpr hR]
 
 /-- **The covered fraction is at most one.** This holds for all real observation radii,
 including nonpositive radii where the fraction is zero. -/
@@ -150,9 +146,21 @@ lemma upperDensity_eq_of_tendsto {a : ℝ≥0∞}
     (ha : Tendsto P.densityAtRadius atTop (𝓝 a)) : P.upperDensity = a :=
   ha.limsup_eq
 
+/-- **Eventually upper bounds bound upper density.** If the covered fraction is at most $a$
+for all sufficiently large observation radii, then the upper density is at most $a$. -/
+lemma upperDensity_le_of_eventually_le {a : ℝ≥0∞}
+    (h : ∀ᶠ R in atTop, P.densityAtRadius R ≤ a) : P.upperDensity ≤ a :=
+  limsup_le_of_le (h := h)
+
+/-- **Arbitrarily late lower bounds bound upper density from below.** If arbitrarily large
+observation radii have covered fraction at least $a$, then the upper density is at least $a$. -/
+lemma le_upperDensity_of_frequently_le {a : ℝ≥0∞}
+    (h : ∃ᶠ R in atTop, a ≤ P.densityAtRadius R) : a ≤ P.upperDensity :=
+  le_limsup_of_frequently_le h
+
 /-- **Upper density is at most one.** A packing's upper density cannot exceed one. -/
 lemma upperDensity_le_one : P.upperDensity ≤ 1 :=
-  limsup_le_of_le (h := Eventually.of_forall P.densityAtRadius_le_one)
+  P.upperDensity_le_of_eventually_le (Eventually.of_forall P.densityAtRadius_le_one)
 
 /-- **Comparison with four-dimensional packed-ball radii.** A separated-center packing in
 $\mathbb{R}^4$ gives a packing with the same centers and packed-ball radius $s/2$ in
@@ -167,7 +175,8 @@ lemma exists_packingFour (P : EuclideanPacking 4) :
   let Q : SpherePackingDensityFourWanted.Packing :=
     ⟨P.separation / 2, half_pos P.separation_pos, P.centers, P.pairwiseDisjoint_ball⟩
   refine ⟨Q, rfl, rfl, fun R ↦ ?_⟩
-  rw [SpherePackingDensityFourWanted.finiteRadiusDensity, densityAtRadius]
+  simp only [SpherePackingDensityFourWanted.finiteRadiusDensity, densityAtRadius,
+    coveredBallFraction]
   congr 1
   apply measure_congr
   have : Countable P.centers := P.centers_countable.to_subtype
@@ -176,7 +185,9 @@ lemma exists_packingFour (P : EuclideanPacking 4) :
     simp only [SpherePackingDensityFourWanted.packingRegion,
       SpherePackingDensityFourWanted.packedBall, iUnion_subtype]
     rfl
-  rw [h₁, occupiedRegion]
+  have hopen : P.occupiedRegion = ⋃ c : P.centers, ball c.val (P.separation / 2) := by
+    rw [occupiedRegion, ballPackingRegion, iUnion_subtype]
+  rw [h₁, hopen]
   refine (EventuallyEqSet.countable_iUnion fun c ↦ ?_).inter .rfl
   rw [ae_eq_set, closedBall_sdiff_ball, sdiff_eq_empty.mpr ball_subset_closedBall, measure_empty]
   exact ⟨Measure.addHaar_sphere_of_ne_zero volume c.val (half_pos P.separation_pos).ne', rfl⟩
