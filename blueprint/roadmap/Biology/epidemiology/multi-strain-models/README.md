@@ -11,3 +11,6 @@ Transmission models with several competing pathogen strains or variants: co-colo
 - [Multistrain malaria intrahost models](multistrain-malaria-intrahost-models/README.md)
 - [Slow–fast coinfection by opportunistic diseases](slow-fast-coinfection-by-opportunistic-diseases/README.md)
 - [Two-strain periodic reaction–diffusion malaria model](two-strain-periodic-reaction-diffusion-malaria-model/README.md)
+
+- [Density-dependent two-strain coinfection](density-dependent-two-strain-coinfection/README.md)
+- [Evolution of latency under superinfection](evolution-of-latency-under-superinfection/README.md)

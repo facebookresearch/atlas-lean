@@ -2,6 +2,8 @@
 
 Conformal and univalent maps: Riemann mapping, Koebe and Bloch theorems, Schwarz–Pick and half-plane self-maps, starlike and univalent coefficient problems, Loewner equation, holomorphic motions.
 
+- [Classical problems on univalent functions](classical-problems-on-univalent-functions/README.md)
+- [Collingwood's problem on asymptotic values](collingwood-s-problem-on-asymptotic-values/README.md)
 - [Convexity of lemniscate components (Erdős problem 1047)](convexity-of-lemniscate-components-erd-s-problem/README.md)
 - [Diameters of lemniscate components (Erdős problem 1048)](diameters-of-lemniscate-components-erd-s-problem/README.md)
 - [Hadamard products of univalent functions](hadamard-products-of-univalent-functions/README.md)
@@ -11,6 +13,8 @@ Conformal and univalent maps: Riemann mapping, Koebe and Bloch theorems, Schwarz
 - [Koebe quarter theorem](koebe-quarter-theorem/README.md)
 - [Loewner equation](loewner-equation/README.md)
 - [Projections of polynomial lemniscates (Erdős problem 1043)](projections-of-polynomial-lemniscates-erd-s-prob/README.md)
+- [Preimages of regular curves under conformal maps](preimages-of-regular-curves-under-conformal-maps/README.md)
+- [Product structure of quasiconformal maps](product-structure-of-quasiconformal-maps/README.md)
 - [Radius of convexity of starlike functions](radius-of-convexity-of-starlike-functions/README.md)
 - [Riemann mapping theorem](riemann-mapping-theorem/README.md)
 - [Robertson's conjecture on odd univalent functions](robertson-s-conjecture-on-odd-univalent-function/README.md)

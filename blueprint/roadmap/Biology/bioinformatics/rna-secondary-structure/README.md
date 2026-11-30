@@ -7,3 +7,6 @@ Dynamic programming over RNA secondary structures: Nussinov base-pair maximizati
 - [McCaskill partition function for RNA folding](mccaskill-partition-function-for-rna-folding/README.md)
 - [Probing-data soft constraints in RNA folding](probing-data-soft-constraints-in-rna-folding/README.md)
 - [Sliding-window RNA folding](sliding-window-rna-folding/README.md)
+
+- [Sparse RNA secondary structure alignment](sparse-rna-secondary-structure-alignment/README.md)
+- [Tree-diet treewidth reduction](tree-diet-treewidth-reduction/README.md)
