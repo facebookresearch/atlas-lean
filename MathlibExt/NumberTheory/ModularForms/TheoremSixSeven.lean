@@ -12,7 +12,6 @@ public import MathlibExt.NumberTheory.ModularForms.LambdaAdicReduction
 public import MathlibExt.NumberTheory.ModularForms.CongruentDataModLambda
 public import MathlibExt.NumberTheory.ModularForms.EisensteinCongruentProduct
 public import MathlibExt.NumberTheory.ModularForms.EigenvalueLiftModLambdaEll
-public import MathlibExt.NumberTheory.ModularForms.HeckeTypeStableCoefficients
 
 /-!
 # Théorème 6.7 of Deligne–Serre: representations mod `λ` of eigenforms mod `λ`
@@ -33,57 +32,6 @@ namespace MetaMathlibExt.DeligneSerre67
 
 open CongruentForms
 
--- A family of Hecke operators at weight `k ≥ 1`, from
--- `ModularForm.exists_heckeT_of_hasNebentypus`.
-theorem exists_isHeckeFamily {N : ℕ} [NeZero N] {k : ℕ} (hk : 1 ≤ k)
-    (ε : DirichletCharacter ℂ N) :
-    ∃ T : ℕ → ModularForm (Gamma1 N) (k : ℤ) →ₗ[ℂ] ModularForm (Gamma1 N) (k : ℤ),
-      IsHeckeFamily ε T := by
-  classical
-  set V := ModularForm.typeSubmodule N (k : ℤ) ε
-  obtain ⟨W, hVW⟩ := Submodule.exists_isCompl V
-  -- the operator on `V`, by choice
-  have hex : ∀ p : ℕ, ∀ f : V, ∃ g : V, p.Prime → ¬p ∣ N → ∀ n,
-      qCoeff (g : ModularForm (Gamma1 N) (k : ℤ)) n =
-        heckeCoeff N ε (f : ModularForm (Gamma1 N) (k : ℤ)) p n := by
-    intro p f
-    by_cases hp : p.Prime ∧ ¬p ∣ N
-    · obtain ⟨g, hg, hgq⟩ :=
-        ModularForm.exists_heckeT_of_hasNebentypus (f : ModularForm (Gamma1 N) (k : ℤ)) f.2 p
-          hp.1 hp.2
-      refine ⟨⟨g, hg⟩, fun _ _ n ↦ ?_⟩
-      have hpow : (p : ℂ) ^ ((k : ℤ) - 1) = (p : ℂ) ^ (k - 1) := by
-        rw [show ((k : ℤ) - 1) = ((k - 1 : ℕ) : ℤ) by omega, zpow_natCast]
-      rw [hgq n, hpow]
-      rfl
-    · exact ⟨0, fun h1 h2 ↦ absurd ⟨h1, h2⟩ hp⟩
-  choose t ht using hex
-  have huniq : ∀ p : ℕ, p.Prime → ¬p ∣ N → ∀ f g : V, (∀ n,
-      qCoeff (g : ModularForm (Gamma1 N) (k : ℤ)) n =
-        heckeCoeff N ε (f : ModularForm (Gamma1 N) (k : ℤ)) p n) → t p f = g :=
-    fun p hp hpN f g h ↦ Subtype.ext (eq_of_qCoeff_eq fun n ↦ by rw [ht p f hp hpN n, h n])
-  let TV : ℕ → V →ₗ[ℂ] V := fun p ↦ if hp : p.Prime ∧ ¬p ∣ N then
-    { toFun := t p
-      map_add' := fun f g ↦ huniq p hp.1 hp.2 _ _ fun n ↦ by
-        simp only [Submodule.coe_add, qCoeff_add, ht p _ hp.1 hp.2 n]
-        unfold heckeCoeff
-        simp only [qCoeff_add]
-        split_ifs <;> ring
-      map_smul' := fun c f ↦ huniq p hp.1 hp.2 _ _ fun n ↦ by
-        simp only [RingHom.id_apply, Submodule.coe_smul, qCoeff_smul, ht p _ hp.1 hp.2 n]
-        unfold heckeCoeff
-        simp only [qCoeff_smul]
-        split_ifs <;> ring } else 0
-  refine ⟨fun p ↦ V.subtype ∘ₗ TV p ∘ₗ V.projectionOnto W hVW, fun p hp hpN f hf ↦ ?_⟩
-  have hTV : TV p = _ := dite_eq_left ⟨hp, hpN⟩
-  have hproj : V.projectionOnto W hVW f = ⟨f, hf⟩ :=
-    Submodule.projectionOnto_apply_left hVW ⟨f, hf⟩
-  simp only [LinearMap.coe_comp, Function.comp_apply, Submodule.coe_subtype, hproj, hTV,
-    LinearMap.coe_mk, AddHom.coe_mk]
-  exact ⟨(t p ⟨f, hf⟩).2, ht p _ hp hpN⟩
-
--- A datum of weight `k` gives a datum of weight `k + 4(ℓ - 1) ≥ 2` with the same eigenvalues,
--- multiplying by an Eisenstein series congruent to `1` (Deligne–Serre §6.9).
 theorem exists_isDatum_two_le {O : Subring ℂ} [IsLocalRing O] {N ℓ : ℕ} (hℓ : ℓ.Prime)
     (hℓO : (ℓ : O) ∈ IsLocalRing.maximalIdeal O) {k : ℕ} {ε : DirichletCharacter ℂ N}
     {f : ModularForm (Gamma1 N) (k : ℤ)} {a : ℕ → IsLocalRing.ResidueField O}
@@ -163,7 +111,7 @@ The proof assumes Deligne–Serre's Théorème 6.1 (`Deligne61`, an existential 
 `exists_isAttached_of_eigenform`) and the Chebotarev density theorem
 (`FrobeniusFillsImage.ChebotarevFrob`). Following §6.8–6.12, it raises the weight with an
 Eisenstein series congruent to `1` (§6.9), lifts to a true eigenform over a larger discrete
-valuation ring (§6.10, `exists_true_eigenform_of_isDatum`), applies
+valuation ring (§6.10, `exists_eigenform_of_isDatum`), applies
 `exists_isAttached_of_eigenform`, and returns to `O` and to weight `k` (§6.8).
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
@@ -180,9 +128,8 @@ theorem exists_isAttached_of_isDatum (hDel : Deligne61)
   -- raise the weight to at least `2`
   obtain ⟨f₂, hD₂⟩ := exists_isDatum_two_le hℓ hℓO hD
   -- lift to a true eigenform
-  obtain ⟨T, hT⟩ := exists_isHeckeFamily (k := k + 4 * (ℓ - 1)) (by omega) ε
   obtain ⟨O', _, hO, hm, hfin, f', hf'ε, -, ⟨n₀, hn₀⟩, a', ha', hres⟩ :=
-    exists_true_eigenform_of_isDatum T hT hD₂
+    exists_eigenform_of_isDatum hD₂
   have := hfin inferInstance
   have hf'0 : f' ≠ 0 := by
     rintro rfl
