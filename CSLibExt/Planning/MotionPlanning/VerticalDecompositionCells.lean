@@ -2113,8 +2113,8 @@ theorem stripCond_extend_left {W : Workspace} {e₁ e₂ : plane × plane}
       exact hcrit v hvmem hvc
     · exact hbound c hc hgt hcb v hvmem hvc
 
-/-- There is a slab starting at `a`: the least critical abscissa above `a`
-and below `b` has no critical abscissa strictly between `a` and it. -/
+/-- There is a slab starting at `a`: the least critical abscissa in
+`(a, b]` has no critical abscissa strictly between `a` and it. -/
 theorem exists_isSlab_right {W : Workspace} {a b : ℝ}
     (ha : a ∈ critX W) (hb : b ∈ critX W) (hab : a < b) :
     ∃ a₁, IsSlab W a a₁ ∧ a₁ ≤ b := by
@@ -2135,8 +2135,8 @@ theorem exists_isSlab_right {W : Workspace} {a b : ℝ}
   have hle : a₁ ≤ c := hmin c hcS
   exact (not_le_of_gt hlt2) hle
 
-/-- There is a slab ending at `b`: the greatest critical abscissa below `b`
-and above `a` has no critical abscissa strictly between it and `b`. -/
+/-- There is a slab ending at `b`: the greatest critical abscissa in
+`[a, b)` has no critical abscissa strictly between it and `b`. -/
 theorem exists_isSlab_left {W : Workspace} {a b : ℝ}
     (ha : a ∈ critX W) (hb : b ∈ critX W) (hab : a < b) :
     ∃ b₁, IsSlab W b₁ b ∧ a ≤ b₁ := by
