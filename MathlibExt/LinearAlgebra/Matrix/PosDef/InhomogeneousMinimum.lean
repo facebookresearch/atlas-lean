@@ -62,17 +62,17 @@ private theorem bddBelow_range (x : Fin g → ℝ) :
     BddBelow (Set.range fun m : Fin g → ℤ ↦ √((x - Int.cast ∘ m) ⬝ᵥ Y *ᵥ (x - Int.cast ∘ m))) :=
   ⟨0, by rintro _ ⟨m, rfl⟩; exact Real.sqrt_nonneg _⟩
 
-/-- The distance to the integer lattice is nonnegative. -/
+-- The distance to the integer lattice is nonnegative.
 theorem intLatticeDist_nonneg (hY : Y.PosDef) (x : Fin g → ℝ) : 0 ≤ hY.intLatticeDist x :=
   le_ciInf fun _ ↦ Real.sqrt_nonneg _
 
-/-- The distance to the integer lattice is at most `‖x - m‖_Y` for every `m ∈ ℤ^g`. -/
+-- The distance to the integer lattice is at most `‖x - m‖_Y` for every `m ∈ ℤ^g`.
 theorem intLatticeDist_le (hY : Y.PosDef) (x : Fin g → ℝ) (m : Fin g → ℤ) :
     hY.intLatticeDist x ≤ √((x - Int.cast ∘ m) ⬝ᵥ Y *ᵥ (x - Int.cast ∘ m)) :=
   ciInf_le (bddBelow_range x) m
 
-/-- A lower bound for `‖x - m‖_Y` at every `m ∈ ℤ^g` bounds the distance to the integer
-lattice from below. -/
+-- A lower bound for `‖x - m‖_Y` at every `m ∈ ℤ^g` bounds the distance to the integer
+-- lattice from below.
 theorem le_intLatticeDist (hY : Y.PosDef) {x : Fin g → ℝ} {c : ℝ}
     (h : ∀ m : Fin g → ℤ, c ≤ √((x - Int.cast ∘ m) ⬝ᵥ Y *ᵥ (x - Int.cast ∘ m))) :
     c ≤ hY.intLatticeDist x :=
@@ -87,8 +87,8 @@ private theorem quad_le_sum_abs (z : Fin g → ℝ) (hz : ∀ i, |z i| ≤ 1) :
     _ ≤ 1 * |Y i j| * 1 := by gcongr <;> [exact hz i; exact hz j]
     _ = |Y i j| := by ring
 
-/-- The distance to the integer lattice is bounded: `ψ_Y(x) ≤ √(∑ᵢ ∑ⱼ |Y i j|)`, by its value at
-`m = ⌊x⌋`. -/
+-- The distance to the integer lattice is bounded: `ψ_Y(x) ≤ √(∑ᵢ ∑ⱼ |Y i j|)`, by its value at
+-- `m = ⌊x⌋`.
 theorem intLatticeDist_le_sqrt (hY : Y.PosDef) (x : Fin g → ℝ) :
     hY.intLatticeDist x ≤ √(∑ i, ∑ j, |Y i j|) := by
   refine (hY.intLatticeDist_le x fun i ↦ ⌊x i⌋).trans
@@ -101,22 +101,22 @@ private theorem bddAbove_range (hY : Y.PosDef) :
     BddAbove (Set.range hY.intLatticeDist) :=
   ⟨_, by rintro _ ⟨x, rfl⟩; exact hY.intLatticeDist_le_sqrt x⟩
 
-/-- Every value of the distance to the integer lattice is at most the inhomogeneous minimum. -/
+-- Every value of the distance to the integer lattice is at most the inhomogeneous minimum.
 theorem intLatticeDist_le_inhomogeneousMinimum (hY : Y.PosDef) (x : Fin g → ℝ) :
     hY.intLatticeDist x ≤ hY.inhomogeneousMinimum :=
   le_ciSup hY.bddAbove_range x
 
-/-- An upper bound for every value of the distance to the integer lattice bounds the
-inhomogeneous minimum. -/
+-- An upper bound for every value of the distance to the integer lattice bounds the
+-- inhomogeneous minimum.
 theorem inhomogeneousMinimum_le (hY : Y.PosDef) {c : ℝ}
     (h : ∀ x : Fin g → ℝ, hY.intLatticeDist x ≤ c) : hY.inhomogeneousMinimum ≤ c :=
   ciSup_le h
 
-/-- The inhomogeneous minimum is nonnegative. -/
+-- The inhomogeneous minimum is nonnegative.
 theorem inhomogeneousMinimum_nonneg (hY : Y.PosDef) : 0 ≤ hY.inhomogeneousMinimum :=
   (hY.intLatticeDist_nonneg 0).trans (hY.intLatticeDist_le_inhomogeneousMinimum 0)
 
-/-- The inhomogeneous minimum is finite: `μ(Y) ≤ √(∑ᵢ ∑ⱼ |Y i j|)`. -/
+-- The inhomogeneous minimum is finite: `μ(Y) ≤ √(∑ᵢ ∑ⱼ |Y i j|)`.
 theorem inhomogeneousMinimum_le_sqrt (hY : Y.PosDef) :
     hY.inhomogeneousMinimum ≤ √(∑ i, ∑ j, |Y i j|) :=
   hY.inhomogeneousMinimum_le hY.intLatticeDist_le_sqrt
