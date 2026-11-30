@@ -237,10 +237,10 @@ variable [MeasurableSpace Ω] {P : Measure Ω} {X : ℕ → Ω → α}
 
 /-- **Identifiability of the population criterion for a density model.** Let `ν` be σ-finite,
 `θ₀ ∈ K`, and for `θ ∈ K` let `densityModel ν p θ` be a probability measure with `p θ`
-measurable and `ν`-a.e. positive. If the law of `X 0` under `P` is `densityModel ν p θ₀`, the
-log-density `log ∘ p θ` is integrable under it for `θ ∈ K`, and the law is identified on `K`
-(`densityModel ν p θ = densityModel ν p θ₀`, `θ ∈ K` forces `θ = θ₀`), then `θ₀` is the unique
-maximizer of the expected log-likelihood on `K`. -/
+measurable and `ν`-a.e. positive. If `X 0` is a.e. measurable under `P` (`hX`) with law
+`densityModel ν p θ₀`, the log-density `log ∘ p θ` is integrable under it for `θ ∈ K`, and the
+law is identified on `K` (`densityModel ν p θ = densityModel ν p θ₀`, `θ ∈ K` forces
+`θ = θ₀`), then `θ₀` is the unique maximizer of the expected log-likelihood on `K`. -/
 theorem isIdentifiedOn_popCrit_of_densityModel [SigmaFinite ν] {K : Set Θ} {θ₀ : Θ}
     (hθ₀ : θ₀ ∈ K) (hprob : ∀ θ ∈ K, IsProbabilityMeasure (densityModel ν p θ))
     (hmeas : ∀ θ ∈ K, Measurable (p θ)) (hpos : ∀ θ ∈ K, ∀ᵐ x ∂ν, 0 < p θ x)
