@@ -16,12 +16,18 @@ import Mathlib.Tactic.IntervalCases
 /-!
 # The local Rankin–Selberg identity for a Hecke recurrence
 
-Let `b₀ = 1`, `b₁ = t` and `b_{k+2} = t b_{k+1} - q b_k`: the coefficients `a(p^k)` of a weight-two
-Hecke eigenform at a prime `p`, with `t = a(p)` and `q = p` (or `q = 0` at a prime dividing the
-level). Then, as formal power series in `X = p^{-s}`,
-`(Σ b_k X^k) (Σ (-1)^k b_k X^k) (Σ q^j X^{2j})² = (Σ b_j² X^{2j}) (Σ q^{2j} X^{4j})`:
-the local factor at `p` of `L(f, s) L(f ⊗ λ, s) ζ(2s - 1)² = R(2s) ζ(4s - 2)`, where `λ` is the
-Liouville function and `R(w) = Σ a(n)² n^{-w}` is the Rankin–Selberg series of `f`.
+Let `t, q ∈ ℂ` and let `b₀ = 1`, `b₁ = t` and `b_{k+2} = t b_{k+1} - q b_k`. Then, as formal power
+series in `X`,
+`(Σ b_k X^k) (Σ (-1)^k b_k X^k) (Σ q^j X^{2j})² = (Σ b_j² X^{2j}) (Σ q^{2j} X^{4j})`.
+This module proves only this identity of formal power series.
+
+For a normalized weight-two Hecke eigenform `f` of level `N` with trivial character, the
+coefficients `b_k = a(p^k)` at a prime `p` satisfy the recurrence with `t = a(p)`, and with `q = p`
+for `p ∤ N` and `q = 0` for `p ∣ N`. In `X = p^{-s}` the identity then has the shape of the local
+factor at `p` of `L(f, s) L(f ⊗ λ, s) ζ_N(2s - 1)² = R(2s) ζ_N(4s - 2)`, where `λ` is the Liouville
+function, `ζ_N` is `ζ` with the Euler factors at the primes dividing `N` omitted, and
+`R(w) = Σ a(n)² n^{-w}` is the Rankin–Selberg series of `f`. Neither the identification with Euler
+factors nor the global identity of `L`-functions is proved here.
 
 ## Proof
 
@@ -159,11 +165,15 @@ open RankinSelbergLocal in
 `b 1 = t` and `b (k + 2) = t b (k + 1) - q b k`. Then, as formal power series,
 `(Σ b_k X^k) (Σ (-1)^k b_k X^k) (Σ q^j X^{2j})² = (Σ b_j² X^{2j}) (Σ q^{2j} X^{4j})`.
 
-For the coefficients `b_k = a(p^k)` of a weight-two Hecke eigenform `f` of level `N` at a prime
-`p`, with `t = a(p)` and `q = p` for `p ∤ N` (and `q = 0` for `p ∣ N`), this is the identity of
-local factors at `p` of `L(f, s) L(f ⊗ λ, s) ζ_N(2s - 1)² = R(2s) ζ_N(4s - 2)`, where `λ` is the
-Liouville function, `ζ_N` is `ζ` with the Euler factors at `p ∣ N` removed and
-`R(w) = Σ a(n)² n^{-w}` is the Rankin–Selberg series of `f`.
+For a normalized weight-two Hecke eigenform `f` of level `N` with trivial character, so that
+`a(1) = 1`, `a(p^{k+2}) = a(p) a(p^{k+1}) - p a(p^k)` for primes `p ∤ N` and
+`a(p^{k+2}) = a(p) a(p^{k+1})` for primes `p ∣ N`, the sequence `b_k = a(p^k)` satisfies the
+hypotheses with `t = a(p)`, and with `q = p` for `p ∤ N` and `q = 0` for `p ∣ N`. In `X = p^{-s}`
+the identity then has the shape of the local factor at `p` of
+`L(f, s) L(f ⊗ λ, s) ζ_N(2s - 1)² = R(2s) ζ_N(4s - 2)`, where `λ` is the Liouville function, `ζ_N`
+is `ζ` with the Euler factors at the primes dividing `N` omitted, and `R(w) = Σ a(n)² n^{-w}` is
+the Rankin–Selberg series of `f`. The theorem proves only the identity of formal power series; it
+does not identify these series with Euler factors or prove a global identity of `L`-functions.
 
 Source: recomputed from the Hecke recurrence. With `t = α + β` and `q = αβ`, it is the classical
 `Σ b_k² Y^k = (1 + qY) / ((1 - α²Y)(1 - qY)(1 - β²Y))` together with
