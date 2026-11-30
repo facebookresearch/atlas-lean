@@ -140,30 +140,26 @@ noncomputable def expect (x : S) (t : ℕ) (f : History S Unit t → ℝ) : ℝ 
   ∑ h : History S Unit t, (X.law x t h).toReal * f h
 
 /-- `E_x[∑_{t < τ} α^t f(S_t)]`, where `τ` is the first time the rule `ρ` stops. This is the
-intended stopped discounted sum for `0 ≤ α < 1`; outside that range the series takes Lean's
-default `tsum` values. -/
+intended stopped discounted sum for `0 ≤ α < 1`. -/
 noncomputable def stoppedSum (α : ℝ) (ρ : StoppingRule S) (f : S → ℝ) (x : S) : ℝ :=
   ∑' t : ℕ, α ^ t *
     X.expect x t (fun h => if ρ.running t h then f (History.last t h) else 0)
 
 /-- The value `v_γ(x)` of the discounted retirement game with charge `γ` (Eq. (35.7)): the
 supremum over all stopping rules of `E_x[∑_{t < τ} α^t (r(S_t) - γ)]`. This is the intended
-retirement value for `0 ≤ α < 1`; outside that range, the supremum takes Lean's default
-values. -/
+retirement value for `0 ≤ α < 1`. -/
 noncomputable def retirementValue (α γ : ℝ) (x : S) : ℝ :=
   ⨆ ρ : StoppingRule S, X.stoppedSum α ρ (fun s => X.r s - γ) x
 
 /-- The Gittins index in ratio form (Eq. (35.9)): the supremum, over the stopping rules that do
 not stop at time `0`, of the expected discounted reward up to the stopping time divided by the
-expected discounted time. This is the intended index for `0 ≤ α < 1`; outside that range, the
-supremum takes Lean's default values. -/
+expected discounted time. This is the intended index for `0 ≤ α < 1`. -/
 noncomputable def gittinsIndex (α : ℝ) (x : S) : ℝ :=
   ⨆ ρ : {ρ : StoppingRule S // ρ 0 x = false},
     X.stoppedSum α ρ.1 X.r x / X.stoppedSum α ρ.1 (fun _ => 1) x
 
 /-- The fair charge (Eq. (35.8)): the smallest charge for which retiring at once is optimal.
-This is the intended fair charge for `0 ≤ α < 1`; outside that range, the infimum takes Lean's
-default values. -/
+This is the intended fair charge for `0 ≤ α < 1`. -/
 noncomputable def fairCharge (α : ℝ) (x : S) : ℝ :=
   sInf {γ : ℝ | X.retirementValue α γ x = 0}
 
