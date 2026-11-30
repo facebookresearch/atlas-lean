@@ -570,21 +570,9 @@ private theorem edgeY_e2_a : edgeY (slC, slA) (57 / 20) = 171 / 80 := by
   rw [edgeY_eq]
   norm_num [slA_x, slA_y, slC_x, slC_y]
 
-private theorem edgeY_e1_b : edgeY (h2C, h2A) (13 / 4) = 2 := by
-  rw [edgeY_eq]
-  norm_num [h2A_x, h2A_y, h2C_x, h2C_y]
-
-private theorem edgeY_e2_b : edgeY (slC, slA) (13 / 4) = 39 / 16 := by
-  rw [edgeY_eq]
-  norm_num [slA_x, slA_y, slC_x, slC_y]
-
 private theorem edgeY_e1_c : edgeY (h2C, h2A) 3 = 29 / 16 := by
   rw [edgeY_eq]
   norm_num [h2A_x, h2A_y, h2C_x, h2C_y]
-
-private theorem edgeY_e2_c : edgeY (slC, slA) 3 = 9 / 4 := by
-  rw [edgeY_eq]
-  norm_num [slA_x, slA_y, slC_x, slC_y]
 
 private theorem edgeY_slAB_x0 : edgeY (slA, slB) (29 / 10) = 29 / 30 := by
   rw [edgeY_eq]
