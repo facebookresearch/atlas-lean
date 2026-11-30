@@ -176,4 +176,45 @@ example (M : RatMetric (Fin 2)) :
         (wfa M (fun _ : Fin 1 => (0 : Fin 2))) [(1 : Fin 2), 0, 1]) :=
   optCost_eq_algCost_wfa_one M _ _
 
+/-- The unit metric on two points: distinct points are at distance 1. -/
+private def unitTwo : RatMetric (Fin 2) where
+  d x y := if x = y then 0 else 1
+  d_self x := by simp
+  d_comm x y := by
+    by_cases h : x = y
+    · simp [h]
+    · simp [h, Ne.symm h]
+  d_triangle x y z := by
+    by_cases hxz : x = z <;> by_cases hxy : x = y <;> by_cases hyz : y = z <;> simp_all
+  eq_of_d_eq_zero := by
+    intro x y h
+    by_contra hne
+    simp [hne] at h
+
+/-- Two servers swapping places, `(0, 1) → (1, 0)` on the unit metric: the
+matching distance relabels the servers and charges 0, while the label-by-label
+sum of distances is 2. -/
+example : matchDist unitTwo (![0, 1] : Fin 2 → Fin 2) ![1, 0] = 0 ∧
+    ∑ i, unitTwo.d ((![0, 1] : Fin 2 → Fin 2) i) ((![1, 0] : Fin 2 → Fin 2) i) = 2 := by
+  have hd : ∀ x y : Fin 2, unitTwo.d x y = if x = y then 0 else 1 := fun _ _ => rfl
+  refine ⟨le_antisymm ?_ (matchDist_nonneg _ _ _), ?_⟩
+  · have h := matchDist_le unitTwo (![0, 1] : Fin 2 → Fin 2) ![1, 0] (Equiv.swap 0 1)
+    have hs : ∑ i, unitTwo.d ((![0, 1] : Fin 2 → Fin 2) i)
+        ((![1, 0] : Fin 2 → Fin 2) (Equiv.swap 0 1 i)) = 0 := by
+      norm_num [Fin.sum_univ_two, hd]
+    linarith
+  · norm_num [Fin.sum_univ_two, hd]
+
+/-- The same swap as a one-step trace of the two-server problem costs 0. -/
+example : traceCost unitTwo (![0, 1] : Fin 2 → Fin 2) [(1, ![1, 0])] = 0 := by
+  have hd : ∀ x y : Fin 2, unitTwo.d x y = if x = y then 0 else 1 := fun _ _ => rfl
+  have hm : matchDist unitTwo (![0, 1] : Fin 2 → Fin 2) ![1, 0] = 0 := by
+    refine le_antisymm ?_ (matchDist_nonneg _ _ _)
+    have h := matchDist_le unitTwo (![0, 1] : Fin 2 → Fin 2) ![1, 0] (Equiv.swap 0 1)
+    have hs : ∑ i, unitTwo.d ((![0, 1] : Fin 2 → Fin 2) i)
+        ((![1, 0] : Fin 2 → Fin 2) (Equiv.swap 0 1 i)) = 0 := by
+      norm_num [Fin.sum_univ_two, hd]
+    linarith
+  simp [traceCost, hm]
+
 end CslibTest
