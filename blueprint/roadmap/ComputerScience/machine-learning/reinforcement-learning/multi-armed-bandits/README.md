@@ -1,7 +1,8 @@
 # Multi-armed bandits
 
 - [Oblivious adversarial bandits](oblivious-adversarial-bandits.md)
-- [Action law of a bandit policy on a fixed reward table](action-law-of-a-bandit-policy-on-a-fixed-reward-table.md)
+- [Oblivious adversarial bandit model](oblivious-adversarial-bandit-model/README.md)
+- [Product formula for the action law of a bandit policy](action-law-of-a-bandit-policy-on-a-fixed-reward-table.md)
 - [Regret in reward form equals regret in loss form](regret-in-reward-form-equals-regret-in-loss-form.md)
 - [Regret of the uniform policy with two arms](regret-of-the-uniform-policy-with-two-arms.md)
 - [Regret decomposition for stochastic bandits](regret-decomposition-for-stochastic-bandits.md)
@@ -9,6 +10,7 @@
 - [Gap-free regret bound for UCB](gap-free-regret-bound-for-ucb.md)
 - [Regret bound for UCB](regret-bound-for-ucb.md)
 - [Anytime regret bound for UCB1](anytime-regret-bound-for-ucb1.md)
+- [Optimistic optimization](optimistic-optimization/README.md)
 - [Regret of Exp3 for adversarial bandits](regret-of-exp3-for-adversarial-bandits.md)
 - [Divergence decomposition for stochastic bandits](divergence-decomposition-for-stochastic-bandits.md)
 - [Equality in law of the reward-stack and canonical bandit models](equality-in-law-of-the-reward-stack-and-canonical-bandit-models.md)

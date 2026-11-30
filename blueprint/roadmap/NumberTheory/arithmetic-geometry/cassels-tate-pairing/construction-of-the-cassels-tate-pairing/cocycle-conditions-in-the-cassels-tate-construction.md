@@ -1,6 +1,6 @@
 # The cochains of the Cassels–Tate construction are cocycles
 
-Let $K$ be a number field, $A$ an [abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md)
+Let $K$ be a number field, $A$ an [abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md)
 over $K$ with [dual](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md) $A^\vee$, $m \ge 1$, and
 $a \in \text{Ш}(K, A)$ and $a' \in \text{Ш}(K, A^\vee)$ killed by $m$. Let $\vee$ be the cup product of cochains through the
 [Weil pairing](weil-pairing-through-a-poincare-divisor.md) $e_m \colon A[m] \times A^\vee[m] \to \bar K^\times$, the group law of

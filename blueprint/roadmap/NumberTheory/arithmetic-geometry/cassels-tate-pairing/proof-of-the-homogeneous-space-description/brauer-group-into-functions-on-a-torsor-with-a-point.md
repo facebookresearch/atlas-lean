@@ -2,7 +2,7 @@
 
 Let $k$ be a field of characteristic $0$ with algebraic closure $\bar k$, $G_k = \operatorname{Gal}(\bar k/k)$, and $Y$ a smooth,
 geometrically integral variety over $k$ with $Y(k) \ne \varnothing$, such as a principal homogeneous space of an
-[abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md) over a local field $k$ that has a
+[abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md) over a local field $k$ that has a
 $k$-point. Then the map
 
 $$\mathrm{Br}(k) = H^2(G_k, \bar k^\times) \to H^2(G_k, \bar k(Y)^\times)$$

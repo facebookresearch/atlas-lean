@@ -1,7 +1,7 @@
 # Lang's reciprocity law for divisors on a product
 
 Let $k$ be a field with algebraic closure $\bar k$, and let $V$ and $W$ each be an
-[abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md) over $k$ or a principal homogeneous
+[abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md) over $k$ or a principal homogeneous
 space over $k$ of one. For such a $V$, with abelian variety $B$, let $Z^0(V_{\bar k})$ be the group of $0$-cycles of
 degree $0$ on $V_{\bar k}$ and $Y^0(V_{\bar k})$ the kernel of the summation map $Z^0(V_{\bar k}) \to B(\bar k)$: on an
 abelian variety it is the sum in the group law, and on a principal homogeneous space it sends $\sum_i n_i P_i$ to
@@ -43,7 +43,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md), for abelian varieties over a field and their group law
+- [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties over a field and their group law
 
 ## Proof depends on
 

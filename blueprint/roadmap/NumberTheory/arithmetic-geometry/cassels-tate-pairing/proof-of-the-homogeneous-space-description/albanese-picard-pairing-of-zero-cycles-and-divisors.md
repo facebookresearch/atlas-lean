@@ -1,7 +1,7 @@
 # The Albanese–Picard pairing of zero-cycles and divisors
 
 Let $k$ be a field of characteristic $0$ with algebraic closure $\bar k$, $A$ an
-[abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md) over $k$ with
+[abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md) over $k$ with
 [dual](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md) $A^\vee$, $\mathcal{P}$ a
 [Poincaré divisor](../construction-of-the-cassels-tate-pairing/weil-pairing-through-a-poincare-divisor.md) on
 $A \times A^\vee$, and let $V$ be $A$ or a principal homogeneous space $X$ of $A$ over $k$. Let $Z^0(V_{\bar k})$ and
@@ -33,7 +33,7 @@ translates $\mathcal{P}_0$ by a point $(a, 0)$, changes $\mathcal{P}_0$ by a div
 
 ## Depends on
 
-- [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties over a field
 - [Dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md), for $A^\vee(\bar k) = \operatorname{Pic}^0(A_{\bar k})$ (its item 1)
 - [The Weil pairing through a Poincaré divisor](../construction-of-the-cassels-tate-pairing/weil-pairing-through-a-poincare-divisor.md), for Poincaré divisors and the values $\mathcal{P}(y, z')$
 - [Theorem of the cube, theorem of the square and the seesaw principle](../../../../AlgebraicGeometry/abelian-varieties/theorem-of-the-cube.md), for the trivial action of translations on $\operatorname{Pic}^0(A_{\bar k})$, which makes the identification for $X$ independent of the point

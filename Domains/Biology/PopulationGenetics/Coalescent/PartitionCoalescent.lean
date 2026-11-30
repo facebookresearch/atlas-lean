@@ -16,6 +16,7 @@ public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Semigroup
 public import Mathlib.Order.Partition.Finpartition
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
+public import Mathlib.MeasureTheory.MeasurableSpace.Defs
 
 /-!
 # Kingman's coalescent as a partition-valued process
@@ -92,6 +93,11 @@ open KingmanBlockCounting
 
 /-- The set partitions of a sample of `n` labeled genes `{0, …, n - 1}`. -/
 abbrev SamplePartition (n : ℕ) : Type := Finpartition (univ : Finset (Fin n))
+
+/-- The set partitions of a sample carry the discrete σ-algebra. -/
+instance (n : ℕ) : MeasurableSpace (SamplePartition n) := ⊤
+
+instance (n : ℕ) : DiscreteMeasurableSpace (SamplePartition n) := ⟨fun _ => trivial⟩
 
 variable {n : ℕ}
 

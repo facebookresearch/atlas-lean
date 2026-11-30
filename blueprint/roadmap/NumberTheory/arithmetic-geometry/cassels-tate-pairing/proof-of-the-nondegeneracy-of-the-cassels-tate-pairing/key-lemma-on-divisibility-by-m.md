@@ -30,7 +30,7 @@ in $\text{Ш}(K, A^\vee)[m]$; and every element of $\text{Ш}(K, A^\vee)[m]$ is 
 - [The Weil pairing and the Cartier duality of A[m] and its dual](../construction-of-the-cassels-tate-pairing/weil-pairing-and-cartier-duality.md), for the sign between the two cup products (its item 1)
 - [The Cassels–Tate pairing is biadditive](../construction-of-the-cassels-tate-pairing/biadditivity-of-the-cassels-tate-pairing.md)
 - [Selmer groups and the torsion of the Shafarevich–Tate group of an abelian variety](../selmer-groups-of-abelian-varieties.md), for the Selmer sequence (its item 2), the passage to $G_S$ (its item 4), applied also to $A^\vee$, and the vanishing of $a_{1,v}$ outside $S$ (its item 5)
-- [Dual abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-scheme.md), for the good reduction of $A^\vee$ outside $S$, needed to apply item 4 of the Selmer page to $A^\vee$
+- [Dual abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/dual-abelian-scheme.md), for the good reduction of $A^\vee$ outside $S$, needed to apply item 4 of the Selmer page to $A^\vee$
 
 ## Sources
 

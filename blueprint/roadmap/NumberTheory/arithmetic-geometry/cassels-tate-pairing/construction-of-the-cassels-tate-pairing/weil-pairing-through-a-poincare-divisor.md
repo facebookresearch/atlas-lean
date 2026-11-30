@@ -1,7 +1,7 @@
 # The Weil pairing through a Poincaré divisor
 
 Let $k$ be a field with algebraic closure $\bar k$, $m \ge 1$ an integer not divisible by the characteristic of $k$,
-$A$ an [abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md) over $k$ and $A^\vee$ its
+$A$ an [abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md) over $k$ and $A^\vee$ its
 [dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md). A **Poincaré divisor** is
 a $k$-rational divisor $\mathcal{P}$ on $A \times A^\vee$ whose line bundle is the Poincaré bundle; one exists, as the
 Poincaré bundle is defined over $k$ and $A \times A^\vee$ is integral, and two of them differ by the divisor of a function.
@@ -42,7 +42,7 @@ identified with its dual, and $P$, $Q$ correspond to $1/m$ and $\tau/m$, then $e
 
 ## Depends on
 
-- [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties over a field
 - [Dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md), for $A^\vee$ and the Poincaré bundle (its item 1)
 - [Isogenies of abelian schemes](../../../../AlgebraicGeometry/abelian-varieties/isogenies-of-abelian-schemes.md), for the kernels $A[m]$ and $A^\vee[m]$ of multiplication by $m$
 
