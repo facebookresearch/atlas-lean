@@ -57,6 +57,7 @@ vector; in dimension three this is the fixed axis of a rotation.
 
 * J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Springer GTM 176 (2018),
   Problem 12-2 (the fixed unit vector; its statement about space forms is not treated here).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
