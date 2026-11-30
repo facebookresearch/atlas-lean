@@ -1122,21 +1122,14 @@ private theorem stripCond_right_ne_four_slant {b'' : ℝ}
 
 /-- Right slab from `0` over `(0, 4)` on the slant triangle is `(0, 3)`. -/
 theorem test_exists_isSlab_right_slant :
-    ∃ a₁, IsSlab slantTriWorkspace 0 a₁ ∧ a₁ ≤ 4 ∧ a₁ = 3 := by
-  have ha : (0 : ℝ) ∈ critX slantTriWorkspace := by
-    rw [test_critX_slantTri]
-    simp
-  have hb : (4 : ℝ) ∈ critX slantTriWorkspace := by
-    rw [test_critX_slantTri]
-    simp
-  obtain ⟨a₁, hslab, hle⟩ := exists_isSlab_right ha hb (by norm_num)
-  have hslab' := hslab
+    ∀ a₁, IsSlab slantTriWorkspace 0 a₁ → a₁ = 3 := by
+  intro a₁ hslab
   obtain ⟨-, ha1mem, h0lt, hnone⟩ := hslab
   rw [test_critX_slantTri] at ha1mem
   simp only [List.mem_cons, List.not_mem_nil, or_false] at ha1mem
   rcases ha1mem with rfl | rfl | rfl
   · exact absurd h0lt (by norm_num)
-  · exact ⟨3, hslab', hle, rfl⟩
+  · rfl
   · exfalso
     have h3mem : (3 : ℝ) ∈ critX slantTriWorkspace := by
       rw [test_critX_slantTri]
@@ -1145,15 +1138,8 @@ theorem test_exists_isSlab_right_slant :
 
 /-- Left slab into `4` over `(0, 4)` on the slant triangle is `(3, 4)`. -/
 theorem test_exists_isSlab_left_slant :
-    ∃ b₁, IsSlab slantTriWorkspace b₁ 4 ∧ 0 ≤ b₁ ∧ b₁ = 3 := by
-  have ha : (0 : ℝ) ∈ critX slantTriWorkspace := by
-    rw [test_critX_slantTri]
-    simp
-  have hb : (4 : ℝ) ∈ critX slantTriWorkspace := by
-    rw [test_critX_slantTri]
-    simp
-  obtain ⟨b₁, hslab, hle⟩ := exists_isSlab_left ha hb (by norm_num)
-  have hslab' := hslab
+    ∀ b₁, IsSlab slantTriWorkspace b₁ 4 → b₁ = 3 := by
+  intro b₁ hslab
   obtain ⟨hb1mem, -, hlt, hnone⟩ := hslab
   rw [test_critX_slantTri] at hb1mem
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hb1mem
@@ -1163,7 +1149,7 @@ theorem test_exists_isSlab_left_slant :
       rw [test_critX_slantTri]
       simp
     exact hnone 3 h3mem ⟨by norm_num, by norm_num⟩
-  · exact ⟨3, hslab', hle, rfl⟩
+  · rfl
   · exact absurd hlt (by norm_num)
 
 /-- Start pair at `0` for the slant strip. -/
@@ -1193,13 +1179,12 @@ theorem test_isFaceTrap_slant :
   · exact le_rfl
   · exact absurd rfl (stripCond_right_ne_four_slant hstrip')
 
-/-- The face trap at `0` on the slant is unique to the right. -/
+/-- Any face trap at `0` on the slant ends at `3`. -/
 theorem test_isFaceTrap_unique_slant :
-    ∃ b, IsFaceTrap slantTriWorkspace (slA, slB) (slC, slA) 0 b ∧
+    ∀ b, IsFaceTrap slantTriWorkspace (slA, slB) (slC, slA) 0 b →
       b = 3 := by
-  obtain ⟨b, hb⟩ := exists_isFaceTrap_of_startPair test_startPair_slant
-  have heq : b = 3 := isFaceTrap_unique_right hb test_isFaceTrap_slant
-  exact ⟨b, hb, heq⟩
+  intro b hb
+  exact isFaceTrap_unique_right hb test_isFaceTrap_slant
 
 /-- Endpoint orders for the slant strip. -/
 theorem test_endpoint_orders_slant :
@@ -1220,31 +1205,87 @@ theorem test_exists_isFaceTrap_gpHole :
 
 /-- Maximal and minimal strip extents on the slant are `3` and `0`. -/
 theorem test_max_min_stripCond_slant :
-    (∃ b_max, StripCond slantTriWorkspace (slA, slB) (slC, slA) 0 b_max ∧
-      b_max = 3) ∧
-    (∃ a_min, StripCond slantTriWorkspace (slA, slB) (slC, slA) a_min 3 ∧
-      a_min = 0) := by
+    (∀ b, StripCond slantTriWorkspace (slA, slB) (slC, slA) 0 b →
+      (∀ b'', StripCond slantTriWorkspace (slA, slB) (slC, slA) 0 b'' →
+        b'' ≤ b) → b = 3) ∧
+    (∀ a, StripCond slantTriWorkspace (slA, slB) (slC, slA) a 3 →
+      (∀ a'', StripCond slantTriWorkspace (slA, slB) (slC, slA) a'' 3 →
+        a ≤ a'') → a = 0) := by
   constructor
-  · obtain ⟨b_max, hstrip, _⟩ :=
-      exists_max_stripCond_right ⟨3, test_stripCond_isSlab_slant⟩
+  · intro b hstrip hmax
+    have h3le : (3 : ℝ) ≤ b := hmax 3 test_stripCond_isSlab_slant
     have hstrip' := hstrip
-    obtain ⟨-, hbmem, hlt, -⟩ := hstrip
+    obtain ⟨-, hbmem, -, -⟩ := hstrip
     rw [test_critX_slantTri] at hbmem
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hbmem
     rcases hbmem with rfl | rfl | rfl
-    · exact absurd hlt (by norm_num)
-    · exact ⟨3, hstrip', rfl⟩
+    · exact absurd h3le (by norm_num)
+    · rfl
     · exact absurd rfl (stripCond_right_ne_four_slant hstrip')
-  · obtain ⟨a_min, hstrip, _⟩ :=
-      exists_min_stripCond_left ⟨0, test_stripCond_isSlab_slant⟩
-    have hstrip' := hstrip
+  · intro a hstrip hmin
+    have hle0 : a ≤ (0 : ℝ) := hmin 0 test_stripCond_isSlab_slant
     obtain ⟨hamem, -, hlt, -⟩ := hstrip
     rw [test_critX_slantTri] at hamem
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hamem
     rcases hamem with rfl | rfl | rfl
-    · exact ⟨0, hstrip', rfl⟩
+    · rfl
+    · exact absurd hle0 (by norm_num)
     · exact absurd hlt (by norm_num)
-    · exact absurd hlt (by norm_num)
+
+private theorem stripCond_gpHole_ne_four {b'' : ℝ}
+    (h : StripCond gpHoleWorkspace (h2C, h2A) (slC, slA) (57 / 20) b'') :
+    b'' ≠ 4 := by
+  rintro rfl
+  obtain ⟨-, -, -, hconsec, -⟩ := h
+  have h7 : ConsecFreeAt gpHoleWorkspace (h2C, h2A) (slC, slA) (7 / 2) :=
+    hconsec (7 / 2) (by norm_num) (by norm_num) (by
+      intro hcon
+      obtain ⟨v, hv, heq⟩ := mem_critX.mp hcon
+      rw [allVertices_gpHole] at hv
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
+      rcases hv with rfl | rfl | rfl | rfl | rfl | rfl
+      · norm_num [slA_x] at heq
+      · norm_num [slB_x] at heq
+      · norm_num [slC_x] at heq
+      · norm_num [h2A_x] at heq
+      · norm_num [h2B_x] at heq
+      · norm_num [h2C_x] at heq)
+  obtain ⟨hmem, -⟩ := h7
+  rw [mem_crossingEdges] at hmem
+  obtain ⟨-, h⟩ := hmem
+  rcases h with ⟨-, hup⟩ | ⟨-, hup⟩
+  · norm_num [h2A_x] at hup
+  · norm_num [h2C_x] at hup
+
+/-- Maximal right strip extent on the holed workspace is `13 / 4`. -/
+theorem test_max_stripCond_gpHole :
+    ∀ b, StripCond gpHoleWorkspace (h2C, h2A) (slC, slA) (57 / 20) b →
+      (∀ b'', StripCond gpHoleWorkspace (h2C, h2A) (slC, slA)
+        (57 / 20) b'' → b'' ≤ b) → b = 13 / 4 := by
+  intro b hstrip hmax
+  have hle : (13 / 4 : ℝ) ≤ b :=
+    hmax (13 / 4) test_stripCond_extend_right_gpHole
+  have hstrip' := hstrip
+  obtain ⟨-, hbmem, hlt, -⟩ := hstrip
+  obtain ⟨v, hv, rfl⟩ := mem_critX.mp hbmem
+  rw [allVertices_gpHole] at hv
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
+  rcases hv with rfl | rfl | rfl | rfl | rfl | rfl
+  · norm_num [slA_x] at hlt
+  · norm_num [slB_x] at hle
+  · have hne := stripCond_gpHole_ne_four hstrip'
+    norm_num [slC_x] at hne
+  · norm_num [h2A_x] at hlt
+  · norm_num [h2B_x] at hlt
+  · exact h2C_x
+
+/-- Minimal left strip extent on the holed workspace is at most `57 / 20`. -/
+theorem test_min_stripCond_gpHole :
+    ∀ a, StripCond gpHoleWorkspace (h2C, h2A) (slC, slA) a (13 / 4) →
+      (∀ a'', StripCond gpHoleWorkspace (h2C, h2A) (slC, slA) a''
+        (13 / 4) → a ≤ a'') → a ≤ 57 / 20 := by
+  intro a _ hmin
+  exact hmin (57 / 20) test_stripCond_extend_right_gpHole
 
 #print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY
