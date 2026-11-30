@@ -13537,6 +13537,7 @@
   "MathlibExt/ControlTheory/Signals/SincKernel": {"to": "Analysis/control-theory", "title": "Sampled-data systems"},
   "MathlibExt/ControlTheory/StateSpace/Coefficients": {"to": "Analysis/control-theory", "title": "Realization theory"},
   "MathlibExt/ControlTheory/StateSpace/Discrete": {"to": "Analysis/control-theory", "title": "Realization theory"},
+  "MathlibExt/ControlTheory/DiscreteGronwall": {"to": "Analysis/control-theory", "title": "Discrete-time systems and safety"},
   "MathlibExt/ControlTheory/StateSpace/SISO": {"to": "Analysis/control-theory", "title": "Single-input single-output linear systems"},
   "MathlibExt/ControlTheory/StateSpace/SISOBridge": {"to": "Analysis/control-theory", "title": "Realization theory"},
   "MathlibExt/ControlTheory/TimeVarying/Discrete": {"to": "Analysis/control-theory", "title": "Discrete-time systems and safety"},
