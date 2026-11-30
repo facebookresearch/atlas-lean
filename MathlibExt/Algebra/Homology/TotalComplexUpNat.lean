@@ -23,6 +23,7 @@ module
 public import Mathlib.Algebra.Homology.TotalComplexSymmetry
 public import MathlibExt.Algebra.Homology.TensorSignsUpNat
 public import MathlibExt.Algebra.Homology.TotalComplexExact
+public import MathlibExt.Algebra.Homology.TotalComplexDownNat
 
 /-!
 # Total complexes of nonnegative cochain bicomplexes
@@ -77,12 +78,9 @@ instance totalComplexShapeUp'Nat :
 the fiber over n of the total-shape projection for two nonnegative cochain directions. -/
 theorem upNatTotalFiberSetFinite (n : ℕ) :
     (ComplexShape.π (up ℕ) (up ℕ) (up ℕ) ⁻¹' ({n} : Set ℕ)).Finite := by
-  apply Set.Finite.subset (Finset.finite_toSet
-    ((Finset.range (n + 1)) ×ˢ (Finset.range (n + 1))))
-  intro x hx
-  have hx' : x.1 + x.2 = n := Set.mem_singleton_iff.mp hx
-  exact Finset.mem_coe.mpr (Finset.mem_product.mpr
-    ⟨Finset.mem_range.mpr (by omega), Finset.mem_range.mpr (by omega)⟩)
+  change (ComplexShape.π (down ℕ) (down ℕ) (down ℕ) ⁻¹' ({n} : Set ℕ)).Finite
+  letI := downNatTotalFiberFinite n
+  exact Set.toFinite _
 
 /-- For n ∈ ℕ, the fiber of the nonnegative cochain total projection (p,q) ↦ p+q over {n} is a
 finite type. Thus total degree n has finitely many bidegree summands. -/

@@ -326,7 +326,7 @@ theorem ιTotal_comp_totalAugmentationDownNat_zero
         (HomologicalComplex.singleObjXSelf
           (ComplexShape.down ℕ) 0 (L.X p)).hom := by
   rw [ιTotal_comp_totalAugmentationDownNat,
-    ιTotal_comp_singleMapTotalIsoDownNat_hom_single]
+    ιTotal_comp_single₀MapTotalIso_hom]
 
 /-- Let C be preadditive with a zero object and finite coproducts. Let e : B → B′ be a map of
 nonnegative chain bicomplexes, g : L → L′ a chain map, and f : B → S(L), f′ : B′ → S(L′) maps to
@@ -442,7 +442,7 @@ theorem ιTotal_comp_totalAugmentationUpNat_zero
         (HomologicalComplex.singleObjXSelf
           (ComplexShape.up ℕ) 0 (L.X p)).hom := by
   rw [ιTotal_comp_totalAugmentationUpNat,
-    ιTotal_comp_singleMapTotalIsoUpNat_hom_single]
+    ιTotal_comp_singleMapTotalIsoUpNat_hom]
 
 /-- Let C be preadditive with a zero object and finite coproducts. Let e : B → B′ be a map of
 nonnegative cochain bicomplexes, g : L → L′ a cochain map, and f : B → S(L), f′ : B′ → S(L′)
