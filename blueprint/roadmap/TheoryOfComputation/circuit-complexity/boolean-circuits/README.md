@@ -1,6 +1,7 @@
 # Boolean circuits
 
 Straight-line Boolean circuits over the gates NOT, AND and OR, how appending a gate changes their outputs, values and depths, and Boolean formulas with their evaluation, substitution, depth and size.
+Boolean circuits as straight-line programs over a gate signature, and circuits with gate delays: the arrival times of their outputs and the contamination delays that bound when an output can first change.
 
 - [Boolean gates](boolean-gate.md)
 - [Boolean signature](boolean-signature.md)
@@ -18,3 +19,5 @@ Straight-line Boolean circuits over the gates NOT, AND and OR, how appending a g
 - [Appending a gate keeps the earlier output depths](output-depths-snoc-line-cast-succ.md)
 - [Depth of an appended gate](output-depths-snoc-line-last.md)
 - [Boolean formulas: substitution, depth and size](boolean-formulas-substitution-depth-and-size/README.md)
+- [Arrival times of a circuit with gate delays](arrival-times-of-a-circuit-with-gate-delays/README.md)
+- [Contamination delays and hold-time certificates](contamination-delays-and-hold-time-certificates/README.md)

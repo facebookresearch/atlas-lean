@@ -17,3 +17,8 @@ Biochemical systems as Markov processes and their approximations: linear noise a
 - [Ribosome flow model with random rates](ribosome-flow-model-with-random-rates/README.md)
 - [Robust synchronization of stochastic genetic oscillators](robust-synchronization-of-stochastic-genetic-oscillators/README.md)
 - [Stochastic robustness of gene regulatory networks](stochastic-robustness-of-gene-regulatory-networks/README.md)
+
+- [Coarse-grained RNA–ligand kinetics](coarse-grained-rna-ligand-kinetics/README.md)
+- [Stochastic parameterized graph grammars](stochastic-parameterized-graph-grammars/README.md)
+- [Stochastic simulation in a growing volume](stochastic-simulation-in-a-growing-volume/README.md)
+- [Ribosome flow model with extended objects and drop-off](ribosome-flow-model-with-extended-objects-and-drop-off/README.md)

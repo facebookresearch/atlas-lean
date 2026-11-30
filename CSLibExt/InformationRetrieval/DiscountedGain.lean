@@ -34,8 +34,9 @@ import Mathlib.Order.OrderDual
 For a finite candidate universe `Fin N`, real gains `g`, nonnegative
 nonincreasing discounts `w`, and an injective ranked prefix `r`, discounted
 cumulative gain is `∑ i, w i * g (r i)`. The ideal DCG uses the first `k`
-entries of a full gain-sorted permutation. The main theorem
-`dcgAt_le_idealDCGAt` bounds every injective prefix by that ideal prefix, and
+entries of a permutation `s` along which the gains are nonincreasing (`g ∘ s`
+antitone). The main theorem `dcgAt_le_idealDCGAt` bounds every injective prefix
+by that ideal prefix, and
 `exists_sortedPerm` supplies the sorted permutation. Normalized DCG divides
 actual DCG by ideal DCG, with value `0` when the ideal DCG is zero.
 
@@ -44,7 +45,8 @@ actual DCG by ideal DCG, with value `0` when the ideal DCG is zero.
 * `dcgAt`: discounted cumulative gain of a ranked prefix.
 * `idealDCGAt`: discounted cumulative gain of the first `k` entries of an ideal ranking.
 * `dcgAt_le_idealDCGAt`: every injective prefix scores no more than the ideal ranking.
-* `exists_sortedPerm`: every finite gain vector admits a gain-sorted permutation.
+* `exists_sortedPerm`: every finite gain vector admits a permutation along which the gains are
+  nonincreasing.
 * `ndcgAt`: normalized discounted cumulative gain at a cutoff.
 * `ndcgAt_mem_Icc`: normalized DCG lies in `[0, 1]` for nonnegative gains.
 * `ndcgAt_sortedPrefix_eq_one_of_pos`: the sorted prefix has normalized DCG `1`
@@ -144,8 +146,8 @@ private theorem padW_sum {N k : ℕ} (hk : k ≤ N) (w : Fin k → ℝ) (H : Fin
 /-- Ideal top-`k` DCG bound.
 
 For nonnegative nonincreasing discounts, an arbitrary injective ranked prefix
-`r`, and a full gain-sorted bijection `s`, the DCG of `r` is at most the DCG of
-the first `k` entries of `s`. -/
+`r`, and a permutation `s` along which the gains are nonincreasing (`g ∘ s` antitone), the DCG
+of `r` is at most the DCG of the first `k` entries of `s`. -/
 theorem dcgAt_le_idealDCGAt {N k : ℕ} (hk : k ≤ N)
     {g : Fin N → ℝ} {w : Fin k → ℝ} {r : Fin k → Fin N}
     {s : Equiv.Perm (Fin N)}
@@ -181,7 +183,8 @@ theorem dcgAt_le_idealDCGAt {N k : ℕ} (hk : k ≤ N)
   rw [hLHS, hRHS] at hineq
   exact hineq
 
-/-- Every finite real gain vector has a full gain-sorted permutation. -/
+/-- Every finite real gain vector `g` has a permutation `s` along which the gains are
+nonincreasing: `g ∘ s` is antitone. -/
 theorem exists_sortedPerm {N : ℕ} (g : Fin N → ℝ) :
     ∃ s : Equiv.Perm (Fin N), Antitone (g ∘ s) := by
   refine ⟨Tuple.sort (OrderDual.toDual ∘ g), ?_⟩
