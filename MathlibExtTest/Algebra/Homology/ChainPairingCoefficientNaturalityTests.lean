@@ -55,7 +55,7 @@ private lemma B_d_zero (n : ℕ) : B.d (n + 1) n = 0 := by
   intro p q h
   change p + q = n + 1 at h
   change HomologicalComplex.ιTensorObj K K p q (n + 1) h ≫ B.d (n + 1) n = _
-  rw [Category.comp_zero, HomologicalComplex.ιTensorObj_comp_d_down_nat]
+  rw [CategoryTheory.Limits.comp_zero, HomologicalComplex.ιTensorObj_comp_d_down_nat]
   simp [K_d_zero, MonoidalCategory.tensorHom_def]
 
 private lemma input_closed : degreeOneIso.inv ≫ K.d 1 0 = 0 :=
@@ -129,9 +129,9 @@ private lemma pairing_detector :
     exact MonoidalCategory.id_tensorHom_id M M
   rw [ht]
   simp only [Category.assoc]
-  rw [P.tensor_homologyπ_comp_pairHomology, homologyπ_detector]
+  rw [P.tensor_homologyπ_comp_pairHomology_assoc, homologyπ_detector]
   change (cyclesMap ⊗ₘ cyclesMap) ≫ P.pairCycles 1 1 ≫ B.iCycles 2 ≫ rawDetector = _
-  rw [P.pairCycles_i]
+  rw [P.pairCycles_i_assoc]
   rw [← Category.assoc (cyclesMap ⊗ₘ cyclesMap) (K.iCycles 1 ⊗ₘ K.iCycles 1), hc]
   rw [identity_pair, inclusion_detector]
   rw [← Category.assoc, hi, Category.id_comp]
@@ -143,6 +143,7 @@ private lemma detected : detector.hom pairedClass = (3 : R) := by
   have ht : (classMap ⊗ₘ classMap).hom ((1 : R) ⊗ₜ[R] (3 : R)) =
       oneClass ⊗ₜ[R] threeClass := by
     rw [ModuleCat.hom_tensorHom, TensorProduct.map_tmul]
+    rfl
   change detector.hom (pairing.hom ((classMap ⊗ₘ classMap).hom
     ((1 : R) ⊗ₜ[R] (3 : R)))) = multiplication.hom ((1 : R) ⊗ₜ[R] (3 : R)) at h
   exact (congrArg (fun z => detector.hom (pairing.hom z)) ht).symm.trans
@@ -164,7 +165,8 @@ private lemma right_class_zero :
     (HomologicalComplex.homologyMap rightCoefficient 1).hom threeClass = 0 := by
   have h : HomologicalComplex.homologyMap rightCoefficient 1 =
       𝟙 (K.homology 1) + 𝟙 (K.homology 1) :=
-    (Functor.map_add (HomologicalComplex.homologyFunctor C shape 1) (𝟙 K) (𝟙 K)).trans
+    (Functor.map_add (HomologicalComplex.homologyFunctor C shape 1)
+      (f := (𝟙 K : K ⟶ K)) (g := (𝟙 K : K ⟶ K))).trans
       (congrArg (fun f : K.homology 1 ⟶ K.homology 1 => f + f)
         ((HomologicalComplex.homologyFunctor C shape 1).map_id K))
   exact (congrArg (fun f : K.homology 1 ⟶ K.homology 1 => f.hom threeClass) h).trans
@@ -172,7 +174,7 @@ private lemma right_class_zero :
 
 private lemma pairing_naturality (p q : ℕ) :
     P.pair p q ≫ targetCoefficient.f (p + q) =
-      ((𝟙 K).f p ⊗ₘ rightCoefficient.f q) ≫ P.pair p q := by
+      ((𝟙 K : K ⟶ K).f p ⊗ₘ rightCoefficient.f q) ≫ P.pair p q := by
   have h : HomologicalComplex.tensorHom (𝟙 K) rightCoefficient ≫ P = P ≫ targetCoefficient :=
     (Category.comp_id targetCoefficient).trans (Category.id_comp targetCoefficient).symm
   exact (HomologicalComplex.ChainGradedPairing.pair_naturality

@@ -193,7 +193,8 @@ private lemma FtwiceZero : F.map twice = 0 := by
 
 private lemma mapped_d_zero : K.d 1 0 = 0 := by
   change F.map (Q.d 1 0) = 0
-  simpa only [Q, ChainComplex.of_d, differential] using FtwiceZero
+  have hd : Q.d 1 0 = twice := ChainComplex.of_d terms differential (0 : ℕ)
+  exact (congrArg (fun f : Z ⟶ Z => F.map f) hd).trans FtwiceZero
 
 private def oneCycle : K.X 1 ⟶ K.cycles 1 :=
   K.liftCycles (𝟙 (K.X 1)) 0 (ChainComplex.next_nat_succ 0) (by
