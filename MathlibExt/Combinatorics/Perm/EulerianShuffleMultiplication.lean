@@ -41,11 +41,15 @@ permutations increasing on each of the two input blocks. -/
 def signedShuffleElement (p q : ℕ) : MonoidAlgebra ℚ (Perm (Fin (p + q))) :=
   ∑ s : Shuffle p q, MonoidAlgebra.single s.perm ((s.perm.sign : ℤ) : ℚ)
 
-def blockLeftAlgebraMap (p q : ℕ) :
+/-- For `p,q : ℕ`, `eulerianBlockLeftAction p q : ℚ[S_p] →ₐ[ℚ] ℚ[S_(p+q)]` sends `[α]` to
+`[blockPermutation p q α 1]`, acting in the left block and fixing the right block. -/
+def eulerianBlockLeftAction (p q : ℕ) :
     MonoidAlgebra ℚ (Perm (Fin p)) →ₐ[ℚ] MonoidAlgebra ℚ (Perm (Fin (p + q))) :=
   MonoidAlgebra.mapDomainAlgHom ℚ ℚ (blockLeftHom p q)
 
-def blockRightAlgebraMap (p q : ℕ) :
+/-- For `p,q : ℕ`, `eulerianBlockRightAction p q : ℚ[S_q] →ₐ[ℚ] ℚ[S_(p+q)]` sends `[β]` to
+`[blockPermutation p q 1 β]`, fixing the left block and acting in the right block. -/
+def eulerianBlockRightAction (p q : ℕ) :
     MonoidAlgebra ℚ (Perm (Fin q)) →ₐ[ℚ] MonoidAlgebra ℚ (Perm (Fin (p + q))) :=
   MonoidAlgebra.mapDomainAlgHom ℚ ℚ (blockRightHom p q)
 
@@ -53,7 +57,8 @@ def blockRightAlgebraMap (p q : ℕ) :
 For `a : ℚ`, `splitEulerianLambda p q a = B_L(Λ_p(a)) * B_R(Λ_q(a))`, where `B_L,B_R` embed
 the left and right block group rings in `ℚ[S_N]`. -/
 def splitEulerianLambda (p q : ℕ) (a : ℚ) : MonoidAlgebra ℚ (Perm (Fin (p + q))) :=
-  blockLeftAlgebraMap p q (eulerianLambda p a) * blockRightAlgebraMap p q (eulerianLambda q a)
+  eulerianBlockLeftAction p q (eulerianLambda p a) *
+    eulerianBlockRightAction p q (eulerianLambda q a)
 
 /-- Let `p,q : ℕ`, `N=p+q`, and `Sh_(p,q) = ∑ s : Shuffle p q, sign(s.perm) [s.perm]` in `ℚ[S_N]`.
 For `a : ℚ`, the split family is the sum over `α ∈ S_p`, `β ∈ S_q` with basis element
@@ -67,7 +72,7 @@ theorem splitEulerianLambda_eq_sum (p q : ℕ) (a : ℚ) :
             ((descentBinomialPolynomial q (descentNumber β)).eval a * ((β.sign : ℤ) : ℚ))) := by
   classical
   unfold splitEulerianLambda eulerianLambda
-  simp only [map_sum, blockLeftAlgebraMap, blockRightAlgebraMap,
+  simp only [map_sum, eulerianBlockLeftAction, eulerianBlockRightAction,
     MonoidAlgebra.mapDomainAlgHom_apply, MonoidAlgebra.mapDomain_single]
   simp_rw [Finset.sum_mul, Finset.mul_sum, MonoidAlgebra.single_mul_single,
     blockLeftHom_mul_blockRightHom]
@@ -83,10 +88,10 @@ theorem splitEulerianLambda_nat (p q m : ℕ) :
           (((blockPermutation p q (Tuple.sort z.1) (Tuple.sort z.2)).sign : ℤ) : ℚ) := by
   classical
   unfold splitEulerianLambda
-  rw [← signedStableSortElement_eq_eulerianLambda,
-    ← signedStableSortElement_eq_eulerianLambda]
-  unfold signedStableSortElement
-  simp only [map_sum, blockLeftAlgebraMap, blockRightAlgebraMap,
+  rw [← integralConvolutionElement_eq_eulerianLambda,
+    ← integralConvolutionElement_eq_eulerianLambda]
+  unfold integralConvolutionElement
+  simp only [map_sum, eulerianBlockLeftAction, eulerianBlockRightAction,
     MonoidAlgebra.mapDomainAlgHom_apply, MonoidAlgebra.mapDomain_single]
   simp_rw [Finset.sum_mul, Finset.mul_sum, MonoidAlgebra.single_mul_single,
     blockLeftHom_mul_blockRightHom]
@@ -105,8 +110,8 @@ theorem eulerianLambda_mul_signedShuffle (p q m : ℕ) :
     eulerianLambda (p + q) (m : ℚ) * signedShuffleElement p q =
       signedShuffleElement p q * splitEulerianLambda p q (m : ℚ) := by
   classical
-  rw [← signedStableSortElement_eq_eulerianLambda, splitEulerianLambda_nat]
-  unfold signedStableSortElement signedShuffleElement
+  rw [← integralConvolutionElement_eq_eulerianLambda, splitEulerianLambda_nat]
+  unfold integralConvolutionElement signedShuffleElement
   simp_rw [Finset.sum_mul, Finset.mul_sum, MonoidAlgebra.single_mul_single]
   have hleft (f : Fin (p + q) → Fin m) (s : Shuffle p q) :
       (((Tuple.sort f).sign : ℤ) : ℚ) * ((s.perm.sign : ℤ) : ℚ) =

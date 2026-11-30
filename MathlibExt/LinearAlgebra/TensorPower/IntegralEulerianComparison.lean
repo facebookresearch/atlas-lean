@@ -40,7 +40,7 @@ For n,m ≥ 0, the signed stable-sort sum in ℚ[Sₙ] equals the Eulerian convo
 Λₙ(m), with m viewed as a rational number. -/
 theorem integralConvolutionElement_rat (n m : ℕ) :
     integralConvolutionElement ℚ n m = eulerianLambda n (m : ℚ) :=
-  signedStableSortElement_eq_eulerianLambda n m
+  integralConvolutionElement_eq_eulerianLambda n m
 
 variable (k : Type u) [CommRing k] [Algebra ℚ k]
 

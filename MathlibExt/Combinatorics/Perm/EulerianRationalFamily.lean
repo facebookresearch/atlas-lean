@@ -98,24 +98,6 @@ coeff_i(P_(n,d(σ))) * sign(σ) [σ]` and `Λ_n(t) = ∑ σ ∈ S_n, P_(n,d(σ))
 theorem eulerianLambdaUnit_inv (n : ℕ) (a : ℚ) (ha : a ≠ 0) :
     (eulerianLambdaUnit n a ha).inv = eulerianLambda n a⁻¹ := rfl
 
-/-- For `p,q : ℕ`, `eulerianBlockLeftAction p q : ℚ[S_p] →ₐ[ℚ] ℚ[S_(p+q)]` sends `[α]` to
-`[blockPermutation p q α 1]`, acting in the left block and fixing the right block. -/
-def eulerianBlockLeftAction (p q : ℕ) :
-    MonoidAlgebra ℚ (Perm (Fin p)) →ₐ[ℚ] MonoidAlgebra ℚ (Perm (Fin (p + q))) :=
-  MonoidAlgebra.mapDomainAlgHom ℚ ℚ (blockLeftHom p q)
-
-/-- For `p,q : ℕ`, `eulerianBlockRightAction p q : ℚ[S_q] →ₐ[ℚ] ℚ[S_(p+q)]` sends `[β]` to
-`[blockPermutation p q 1 β]`, fixing the left block and acting in the right block. -/
-def eulerianBlockRightAction (p q : ℕ) :
-    MonoidAlgebra ℚ (Perm (Fin q)) →ₐ[ℚ] MonoidAlgebra ℚ (Perm (Fin (p + q))) :=
-  MonoidAlgebra.mapDomainAlgHom ℚ ℚ (blockRightHom p q)
-
-/-- For `p,q : ℕ` and `a : ℚ`, `splitEulerianLambda p q a = B_L(Λ_p(a)) * B_R(Λ_q(a))` in
-`ℚ[S_(p+q)]`, where `B_L,B_R` are the left and right block group-ring inclusions. -/
-theorem splitEulerianLambda_eq_blockActions (p q : ℕ) (a : ℚ) :
-    splitEulerianLambda p q a = eulerianBlockLeftAction p q (eulerianLambda p a) *
-      eulerianBlockRightAction p q (eulerianLambda q a) := rfl
-
 /-- For `p,q : ℕ` and `a : ℚ`, let `B_L,B_R` be the block group-ring inclusions and `ε_(r,i)` the
 Eulerian coefficient elements. Then `splitEulerianLambda p q a = ∑ i : Fin(p+1), ∑ j :
 Fin(q+1), a^(i.val+j.val) • (B_L ε_(p,i.val) * B_R ε_(q,j.val))`. -/
@@ -125,7 +107,7 @@ theorem splitEulerianLambda_eq_eulerian_sum (p q : ℕ) (a : ℚ) :
         (eulerianBlockLeftAction p q (eulerianElement p z.1.val) *
           eulerianBlockRightAction p q (eulerianElement q z.2.val)) := by
   classical
-  rw [splitEulerianLambda_eq_blockActions, eulerianLambda_eq_sum, eulerianLambda_eq_sum,
+  rw [splitEulerianLambda, eulerianLambda_eq_sum, eulerianLambda_eq_sum,
     map_sum, map_sum]
   simp_rw [map_smul, Finset.sum_mul, Finset.mul_sum, smul_mul_assoc, mul_smul_comm,
     smul_smul, ← pow_add]
