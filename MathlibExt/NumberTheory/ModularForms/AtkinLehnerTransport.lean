@@ -19,9 +19,10 @@ public import MathlibExt.LinearAlgebra.Matrix.SpecialLinearGroup.ZModLowerTriang
 
 For the proof of the Atkin-Lehner main lemma in D. Carlton, *On a Result of Atkin and Lehner*,
 arXiv:math/9903131, §2: a cusp form `f` for `Γ₀(N)` gives the cusp form `f ∣ diag(N, 1)⁻¹` for
-`Γ(N)` (`CuspForm.toGammaN`), and a cusp form for `Γ(N)` fixed by the integral matrices with
-`M ∣ b` gives `g ∣ diag(M, 1)` for `Γ₀(M)` (`CuspForm.ofGammaNUpper`). The element
-`!![1, N / p; 0, 1]` of `SL(2, ZMod N)` has order `p`.
+`Γ(N)` (`CuspForm.toGammaN`), and a cusp form `g` for `Γ(N)` fixed by the integral matrices with
+`M ∣ b` gives `g ∣ diag(M, 1)` for `Γ₀(M)` (`CuspForm.ofGammaNUpper`). For `N ≠ 0` and a prime
+`p ∣ N`, the element `!![1, N / p; 0, 1]` of `SL(2, ZMod N)` has order `p`
+(`CuspForm.orderOf_upperUnipotentZMod`).
 -/
 
 @[expose] public section
@@ -162,7 +163,8 @@ theorem slash_heckeDiagMatrix_inv_slash_T_zpow {N : ℕ} (hN : N ≠ 0) (W : ℍ
       mul_inv_cancel, mul_one]
   rw [slash_SL_eq, hT, ← SlashAction.slash_mul, hrel, SlashAction.slash_mul]
 
--- `Γ(N) ≤ diag(N, 1)⁻¹ Γ₀(N) diag(N, 1)` as subgroups of `GL(2, ℝ)`.
+-- Γ(N) ≤ diag(N, 1) Γ₀(N) diag(N, 1)⁻¹ as subgroups of GL(2, ℝ):
+-- diag(N, 1)⁻¹ γ diag(N, 1) ∈ Γ₀(N) for γ ∈ Γ(N).
 theorem Gamma_le_toConjAct_smul_Gamma0 (N : ℕ) [NeZero N] :
     (Gamma N : Subgroup (GL (Fin 2) ℝ)) ≤
       ConjAct.toConjAct ((heckeDiagMatrix N)⁻¹)⁻¹ • (Gamma0 N : Subgroup (GL (Fin 2) ℝ)) := by
