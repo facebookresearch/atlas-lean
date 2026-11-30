@@ -72,19 +72,6 @@ local instance workingHeightClosed :
 /-- Let R:Type u be commutative, L:Type v and L′:Type w R-Lie
 algebras, and f:L→L′ a Lie homomorphism. At an independent extra
 height z, set H=max{u,v,w,z}.
-The exterior lift comparisons define
-F^H:U^H C(L)→U^H C(L′) by conjugating the lifted Lie chain
-map with the comparison isomorphisms. -/
-def nativeLiftedComplexMapAtHeight (f : L →ₗ⁅R⁆ L') :
-    canonicalComplexULift.{u,v,max u v w z} R L ⟶
-      canonicalComplexULift.{u,w,max u v w z} R L' :=
-  (complexLiftComparisonIso.{u,v,max u v w z} R L).inv ≫
-    nativeComplexMap R (ULift.{max u v w z} L) (LieLift.map.{u,v,w,max u v w z} f) ≫
-      (complexLiftComparisonIso.{u,w,max u v w z} R L').hom
-
-/-- Let R:Type u be commutative, L:Type v and L′:Type w R-Lie
-algebras, and f:L→L′ a Lie homomorphism. At an independent extra
-height z, set H=max{u,v,w,z}.
 For a∈Λ_R^nL, the degree-n map has value
 F_n^H(up(a))=up(Λ_R^n f(a)). -/
 theorem nativeLiftedComplexMapAtHeight_f_up (f : L →ₗ⁅R⁆ L') (n : ℕ) (a : ⋀[R]^n L) :

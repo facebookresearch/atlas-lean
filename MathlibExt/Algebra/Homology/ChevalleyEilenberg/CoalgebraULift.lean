@@ -370,15 +370,27 @@ section IndependentWorlds
 variable {L' : Type w} [LieRing L'] [LieAlgebra R L']
 
 /-- Let R:Type u be commutative, L:Type v and L′:Type w R-Lie
+algebras, and f:L→L′ a Lie homomorphism. At an independent extra
+height z, set H=max{u,v,w,z}.
+The exterior lift comparisons define
+F^H:U^H C(L)→U^H C(L′) by conjugating the lifted Lie chain
+map with the comparison isomorphisms. -/
+def nativeLiftedComplexMapAtHeight (f : L →ₗ⁅R⁆ L') :
+    canonicalComplexULift.{u,v,max u v w z} R L ⟶
+      canonicalComplexULift.{u,w,max u v w z} R L' :=
+  (complexLiftComparisonIso.{u,v,max u v w z} R L).inv ≫
+    nativeComplexMap R (ULift.{max u v w z} L) (LieLift.map.{u,v,w,max u v w z} f) ≫
+      (complexLiftComparisonIso.{u,w,max u v w z} R L').hom
+
+/-- Let R:Type u be commutative, L:Type v and L′:Type w R-Lie
 algebras, and f:L→L′ a Lie homomorphism. At H=max{u,v,w},
 the exterior lift comparisons give the chain map
-U^H C(L)→U^H C(L′) induced by the lifted Lie map. -/
-def nativeLiftedComplexMap (f : L →ₗ⁅R⁆ L') :
+U^H C(L)→U^H C(L′) induced by the lifted Lie map. This is the
+additional-height-zero specialization of nativeLiftedComplexMapAtHeight. -/
+abbrev nativeLiftedComplexMap (f : L →ₗ⁅R⁆ L') :
     canonicalComplexULift.{u,v,max u v w} R L ⟶
       canonicalComplexULift.{u,w,max u v w} R L' :=
-  (complexLiftComparisonIso.{u,v,max u v w} R L).inv ≫
-    nativeComplexMap R (ULift.{max u v w} L) (LieLift.map.{u,v,w,max u v w} f) ≫
-      (complexLiftComparisonIso.{u,w,max u v w} R L').hom
+  nativeLiftedComplexMapAtHeight.{u,v,w,0} R L f
 
 /-- For an R-Lie map f:L→L′ with scalar and carrier worlds u,v,w,
 the common-height chain map at H=max{u,v,w} sends up(a) to
@@ -386,7 +398,8 @@ up(Λ_R^n f(a)) for every a∈Λ_R^nL. -/
 theorem nativeLiftedComplexMap_f_apply (f : L →ₗ⁅R⁆ L') (n : ℕ) (a : ⋀[R]^n L) :
     ((nativeLiftedComplexMap R L f).f n).hom (ULift.up a) =
       ULift.up (exteriorPower.map n f.toLinearMap a) := by
-  simp only [nativeLiftedComplexMap, HomologicalComplex.comp_f, ModuleCat.hom_comp,
+  simp only [nativeLiftedComplexMap, nativeLiftedComplexMapAtHeight,
+    HomologicalComplex.comp_f, ModuleCat.hom_comp,
     LinearMap.comp_apply, complexLiftComparisonIso_hom_f, complexLiftComparisonIso_inv_f,
     nativeComplexMap_f, ModuleCat.hom_ofHom, exteriorULiftEquiv_apply,
       exteriorULiftEquiv_symm_apply]
@@ -445,7 +458,7 @@ def nativeLiftedComplexMapIsComonHom (f : L →ₗ⁅R⁆ L') :
     ComonObj.isComonHom_ofIso _
   letI : IsComonHom (nativeComplexMap R (ULift.{max u v w} L)
       (LieLift.map.{u,v,w,max u v w} f)) := nativeComplexMapIsComonHom _ _ _
-  unfold nativeLiftedComplexMap
+  unfold nativeLiftedComplexMap nativeLiftedComplexMapAtHeight
   infer_instance
 
 /-- For an R-Lie homomorphism f:L→L′ at H=max{u,v,w}, the
@@ -454,7 +467,7 @@ Fu_L^H=u_{L′}^H. -/
 theorem nativeLiftedComplexMap_coaug (f : L →ₗ⁅R⁆ L') :
     liftedComplexCoaug.{u,v,max u v w} R L ≫ nativeLiftedComplexMap R L f =
       liftedComplexCoaug.{u,w,max u v w} R L' := by
-  unfold liftedComplexCoaug nativeLiftedComplexMap
+  unfold liftedComplexCoaug nativeLiftedComplexMap nativeLiftedComplexMapAtHeight
   rw [Category.assoc, Iso.hom_inv_id_assoc,
     ← Category.assoc (nativeComplexCoaug R (ULift.{max u v w} L)),
     nativeComplexMap_coaug]

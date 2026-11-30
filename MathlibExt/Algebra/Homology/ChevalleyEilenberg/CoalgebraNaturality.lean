@@ -71,6 +71,8 @@ def nativeComplexMap (f : L →ₗ⁅R⁆ L') : ((canonicalChainData R L).comple
 theorem nativeComplexMap_f (f : L →ₗ⁅R⁆ L') (n : ℕ) :
     (nativeComplexMap R L f).f n = ModuleCat.ofHom (exteriorPower.map n f.toLinearMap) := rfl
 
+/-- The canonical Lie chain map sends a decomposable degree-n wedge to the wedge of its
+images under the Lie homomorphism. -/
 theorem nativeComplexMap_f_ιMulti (f : L →ₗ⁅R⁆ L') (n : ℕ) (w : Fin n → L) :
     ((nativeComplexMap R L f).f n).hom (exteriorPower.ιMulti R n w) =
       exteriorPower.ιMulti R n (f ∘ w) := exteriorPower.map_apply_ιMulti f.toLinearMap w
@@ -289,6 +291,7 @@ theorem nativeComplexMap_id : nativeComplexMap R L (LieHom.id : L →ₗ⁅R⁆ 
   rw [exteriorPower.map_id]
   rfl
 
+/-- Canonical exterior chain maps compose in the order of their underlying Lie maps. -/
 theorem nativeComplexMap_comp (f : L →ₗ⁅R⁆ L') (g : L' →ₗ⁅R⁆ L'') :
     nativeComplexMap R L f ≫ nativeComplexMap R L' g = nativeComplexMap R L (g.comp f) := by
   apply HomologicalComplex.hom_ext

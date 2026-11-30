@@ -573,6 +573,9 @@ private theorem unitGradingIso_zero_inv : (unitGradingIso.{u,v} R).inv 0 =
     (HomologicalComplex.singleObjXSelf (ComplexShape.down ℕ) 0
       (ModuleCat.of R (ULift.{v} R))).hom ≫ (ExteriorAlgebra.gradedUnitZeroIso.{u,v} R).inv := rfl
 
+/-- Let R be commutative and L an R-Lie algebra in an independent carrier universe. In degree
+zero, coaugmentation inserts the scalar represented by the lifted unit coordinate as a multiple
+of the empty exterior word. -/
 theorem nativeComplexCoaug_zero_value (r : (nativeUnitComplex.{u,v} R).X 0) :
     ((show ⋀[R]^0 L from ((nativeComplexCoaug R L).f 0).hom r) : E) =
       ((HomologicalComplex.singleObjXSelf (ComplexShape.down ℕ) 0

@@ -207,6 +207,8 @@ theorem coproduct_comp_boundary :
     (ExteriorAlgebra.coproduct R L).comp (boundary R L) = (tensorBoundary R L).comp Δ :=
   LinearMap.ext (coproduct_boundary R L)
 
+/-- Let R be commutative and L an R-Lie algebra. The scalar augmentation of ExteriorAlgebra R L
+annihilates every value of the adjoint action: ε(ad_x(a)) = 0. -/
 theorem augmentation_adjointAction (x : L) (a : E) :
     (ExteriorAlgebra.algebraMapInv : ExteriorAlgebra R L →ₐ[R] R)
       (adjointAction R L x a) = 0 := by
