@@ -138,7 +138,7 @@ private def rawTensor : B.X 0 :=
   (ιTensorObj L Q 0 0 0 rfl).hom ((1 : ℤ) ⊗ₜ[ℤ] (1 : ℤ))
 
 private lemma lCycle_i : (L.iCycles 0).hom lCycle = (1 : ℤ) := by
-  have h := congrArg (fun f : L.X 0 ⟶ L.X 0 => f.hom (1 : L.X 0))
+  have h := congrArg (fun f : L.X 0 ⟶ L.X 0 => f.hom (1 : ℤ))
     (zeroCycleMap_i L)
   change (L.iCycles 0).hom lCycle = (1 : ℤ) at h
   exact h
@@ -173,10 +173,15 @@ private lemma leftClass_value : eL.hom.hom leftClass = (1 : ℤ) := by
   change eL.hom.hom leftClass =
     (HomologicalComplex.singleObjCyclesSelfIso shape 0 Z).hom.hom lCycle at hv
   have hs := HomologicalComplex.singleObjCyclesSelfIso_hom shape (0 : ℕ) Z
-  have hself : (HomologicalComplex.singleObjXSelf shape (0 : ℕ) Z).hom = 𝟙 Z := rfl
-  rw [hself, Category.comp_id] at hs
   have hh := congrArg (fun f : L.cycles 0 ⟶ Z => f.hom lCycle) hs
-  exact hv.trans (hh.trans lCycle_i)
+  change (HomologicalComplex.singleObjCyclesSelfIso shape 0 Z).hom.hom lCycle =
+    (HomologicalComplex.singleObjXSelf shape 0 Z).hom.hom ((L.iCycles 0).hom lCycle) at hh
+  have he :
+      (HomologicalComplex.singleObjXSelf shape 0 Z).hom.hom ((L.iCycles 0).hom lCycle) =
+        (1 : ℤ) := by
+    rw [lCycle_i]
+    rfl
+  exact hv.trans (hh.trans he)
 
 private lemma pairCycle_i : (B.iCycles 0).hom pairCycle = rawTensor := by
   have h := ConcreteCategory.congr_hom (P.pairCycles_i 0 0) (lCycle ⊗ₜ[ℤ] qCycle)
@@ -196,13 +201,20 @@ private lemma unitor_inv_one : unitor.inv.f 0 (1 : ℤ) = rawTensor := by
         ιTensorObj L Q 0 0 0 rfl := by
     change (HomologicalComplex.leftUnitor' Q).inv 0 = _
     exact HomologicalComplex.leftUnitor'_inv Q 0
-  have hself : (singleObjXSelf shape 0 (𝟙_ C)).inv = 𝟙 (𝟙_ C) := rfl
-  rw [hself, id_whiskerRight, Category.id_comp] at h
-  have hv := congrArg (fun f : Q.X 0 ⟶ B.X 0 => f.hom (1 : Q.X 0)) h
+  have hv := congrArg (fun f : Q.X 0 ⟶ B.X 0 => f.hom (1 : ℤ)) h
   change (unitor.inv.f 0).hom (1 : ℤ) =
-    (ιTensorObj L Q 0 0 0 rfl).hom (((λ_ (Q.X 0)).inv).hom (1 : ℤ)) at hv
+    (ιTensorObj L Q 0 0 0 rfl).hom
+      (((singleObjXSelf shape 0 (𝟙_ C)).inv ▷ Q.X 0).hom
+        (((λ_ (Q.X 0)).inv).hom (1 : ℤ))) at hv
   rw [ModuleCat.MonoidalCategory.leftUnitor_inv_apply] at hv
-  exact hv
+  have ht := ModuleCat.MonoidalCategory.whiskerRight_apply
+    (singleObjXSelf shape 0 (𝟙_ C)).inv (Q.X 0) (1 : ℤ) (1 : ℤ)
+  change ((singleObjXSelf shape 0 (𝟙_ C)).inv ▷ Q.X 0).hom
+      ((1 : ℤ) ⊗ₜ[ℤ] (1 : ℤ)) =
+    (singleObjXSelf shape 0 (𝟙_ C)).inv.hom (1 : ℤ) ⊗ₜ[ℤ] (1 : ℤ) at ht
+  have hunit : (singleObjXSelf shape 0 (𝟙_ C)).inv.hom (1 : ℤ) = (1 : ℤ) := rfl
+  rw [hunit] at ht
+  exact hv.trans (congrArg (ιTensorObj L Q 0 0 0 rfl).hom ht)
 
 private lemma unitor_raw_value : unitor.hom.f 0 rawTensor = (1 : ℤ) := by
   have h : unitor.inv.f 0 ≫ unitor.hom.f 0 = 𝟙 (Q.X 0) :=
