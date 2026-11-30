@@ -101,7 +101,7 @@ def instantiate {n : ℕ} (b : Tm C (n + 1)) (a : Tm C n) : Tm C n :=
 
 /-- **Renaming along the identity.** Renaming a pseudo-term along the identity map leaves it
 unchanged. -/
-theorem rename_id {n : ℕ} (t : Tm C n) : rename id t = t := by
+@[simp] theorem rename_id {n : ℕ} (t : Tm C n) : rename id t = t := by
   induction t with
   | var _ => rfl
   | const _ => rfl
@@ -122,24 +122,24 @@ theorem rename_comp {n k l : ℕ} (ρ : Fin n → Fin k) (τ : Fin k → Fin l) 
 
 /-- **Lifted substitution at the bound variable.** A substitution lifted under a binder sends the
 bound variable $0$ to the variable $0$. -/
-theorem liftSub_zero {n k : ℕ} (σ : Fin n → Tm C k) : liftSub σ 0 = var 0 := by
+@[simp] theorem liftSub_zero {n k : ℕ} (σ : Fin n → Tm C k) : liftSub σ 0 = var 0 := by
   rfl
 
 /-- **Lifted substitution at an outer variable.** A substitution $\sigma$ lifted under a binder
 sends the index $i + 1$ to $\sigma(i)$ with its free variables shifted up by one. -/
-theorem liftSub_succ {n k : ℕ} (σ : Fin n → Tm C k) (i : Fin n) :
+@[simp] theorem liftSub_succ {n k : ℕ} (σ : Fin n → Tm C k) (i : Fin n) :
     liftSub σ i.succ = rename Fin.succ (σ i) := by
   rfl
 
 /-- **Lifting the variable substitution.** Lifting the substitution that sends each index to its
 variable gives the substitution that sends each index of the larger scope to its variable. -/
-theorem liftSub_var {n : ℕ} : liftSub (var : Fin n → Tm C n) = var := by
+@[simp] theorem liftSub_var {n : ℕ} : liftSub (var : Fin n → Tm C n) = var := by
   funext i
   induction i using Fin.cases <;> rfl
 
 /-- **Substitution by variables.** Substituting for each index its own variable leaves a
 pseudo-term unchanged. -/
-theorem subst_id {n : ℕ} (t : Tm C n) : subst var t = t := by
+@[simp] theorem subst_id {n : ℕ} (t : Tm C n) : subst var t = t := by
   induction t with
   | var _ => rfl
   | const _ => rfl
@@ -156,7 +156,7 @@ private theorem liftSub_var_comp {n k : ℕ} (ρ : Fin n → Fin k) :
 
 /-- **Renaming is substitution by variables.** Substituting for each index $i$ the variable
 $\rho(i)$ is renaming along $\rho$. -/
-theorem subst_var_rename {n k : ℕ} (ρ : Fin n → Fin k) (t : Tm C n) :
+@[simp] theorem subst_var_rename {n k : ℕ} (ρ : Fin n → Fin k) (t : Tm C n) :
     subst (var ∘ ρ) t = rename ρ t := by
   induction t generalizing k with
   | var _ => rfl
@@ -231,7 +231,7 @@ theorem subst_comp {n k l : ℕ} (σ : Fin n → Tm C k) (τ : Fin k → Tm C l)
 
 /-- **Instantiating a shifted body.** A body obtained by shifting the free variables of $t$ up by
 one does not use its bound variable, so instantiating it with any $a$ gives back $t$. -/
-theorem instantiate_rename_succ {n : ℕ} (t a : Tm C n) :
+@[simp] theorem instantiate_rename_succ {n : ℕ} (t a : Tm C n) :
     instantiate (rename Fin.succ t) a = t := by
   unfold instantiate
   rw [subst_rename]
@@ -279,8 +279,8 @@ end Tm
 $t'$ arises from $t$ by contracting one β-redex $(\lambda x{:}A.\,b)\,a$ to $b[x := a]$ anywhere
 in $t$: in the function or the argument of an application, in the type annotation or the body of
 an abstraction, or in the domain or the codomain of a product. This is the compatible closure of
-the β-contraction of Barendregt, *Lambda calculi with types*, Definition 5.1.10(2); it reduces
-all pseudo-terms, typable or not. -/
+the β-contraction of Barendregt, *Lambda calculi with types*, Definition 5.1.10(2); it is defined
+on all pseudo-terms, typable or not. -/
 inductive Step {C : Type u} : {n : ℕ} → Tm C n → Tm C n → Prop where
   | beta {n : ℕ} {A : Tm C n} {b : Tm C (n + 1)} {a : Tm C n} :
       Step (.app (.lam A b) a) (b.instantiate a)
@@ -293,7 +293,8 @@ inductive Step {C : Type u} : {n : ℕ} → Tm C n → Tm C n → Prop where
 
 /-- **Conversion of pseudo-terms.** Two pseudo-terms are β-convertible, $t =_\beta t'$, when they
 are related by the equivalence closure of one-step β-reduction (Barendregt, *Lambda calculi with
-types*, Definition 5.1.10(2)). This is the conversion of the typing rules of pure type systems. -/
+types*, Definitions 2.3.2 and 5.1.10(2)). This is the conversion of the typing rules of pure type
+systems. -/
 abbrev Conv {C : Type u} {n : ℕ} : Tm C n → Tm C n → Prop :=
   Relation.EqvGen (Step (C := C) (n := n))
 

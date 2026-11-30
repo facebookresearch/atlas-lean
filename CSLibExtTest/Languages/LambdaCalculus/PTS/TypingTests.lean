@@ -22,6 +22,8 @@ public import CSLibExt.Languages.LambdaCalculus.PTS.Typing
 * T8: an axiom whose subject is not a sort: $\vdash 0 : *$ in the system λτ (Example 5.2.4(5)).
 * T9: $A{:}*, b{:}A \vdash (\lambda\alpha{:}*.\,\lambda a{:}\alpha.\,a)\,A\,b : A$, weakening
   shifts a type that mentions a variable, and context lookup shifts the declared types.
+* T10: the rules of λ→ and λ2 differ: $(\square, *)$ is a rule of λ2 and not of λ→, and the type
+  $\Pi\alpha{:}*.\,\Pi a{:}\alpha.\,\alpha$ of the polymorphic identity has sort $*$ in λ2.
 -/
 
 @[expose] public section
@@ -78,6 +80,8 @@ example : Type := CubeSort
 example : CubeSort := star
 example : CubeSort := box
 example : Spec CubeSort := lambdaC
+example : Spec CubeSort := lambdaArrow
+example : Spec CubeSort := lambda2
 
 /-! ### T5: the specification of λC -/
 
@@ -218,5 +222,42 @@ theorem lookup_open :
     (Ctx.snoc (.snoc .nil (.const star)) (.var 0) : Ctx CubeSort 2).lookup 0 = .var 1 ∧
       (Ctx.snoc (.snoc .nil (.const star)) (.var 0) : Ctx CubeSort 2).lookup 1 = .const star :=
   ⟨rfl, rfl⟩
+
+/-! ### T10: the specifications of λ→ and λ2 -/
+
+/-- **T10: the axiom of λ→ and λ2.** $* : \square$ is an axiom of both systems. -/
+example : lambdaArrow.Axiom star box ∧ lambda2.Axiom star box := ⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩
+
+/-- **T10: the rule $(*, *)$.** Both systems have the rule $(*, *, *)$. -/
+example : lambdaArrow.Rule star star star ∧ lambda2.Rule star star star :=
+  ⟨⟨rfl, rfl, rfl⟩, ⟨rfl, rfl⟩⟩
+
+/-- **T10: the rule $(\square, *)$ tells λ2 from λ→.** $(\square, *, *)$ is a rule of λ2 and not of
+λ→. -/
+theorem lambda2_rule_not_lambdaArrow :
+    lambda2.Rule box star star ∧ ¬ lambdaArrow.Rule box star star :=
+  ⟨⟨rfl, rfl⟩,
+    fun (h : CubeSort.box = .star ∧ CubeSort.star = .star ∧ CubeSort.star = .star) => nomatch h.1⟩
+
+/-- **T10: rules into $\square$.** Neither λ→ nor λ2 has the rule $(*, \square)$, which λC has. -/
+example : ¬ lambdaArrow.Rule star box box ∧ ¬ lambda2.Rule star box box ∧
+    lambdaC.Rule star box box :=
+  ⟨(fun (h : CubeSort.star = .star ∧ CubeSort.box = .star ∧ CubeSort.box = .star) =>
+      nomatch h.2.1),
+    (fun (h : CubeSort.box = .star ∧ CubeSort.box = .star) => nomatch h.1), rfl⟩
+
+/-- **T10: the type of the polymorphic identity in λ2.**
+$\vdash \Pi\alpha{:}*.\,\Pi a{:}\alpha.\,\alpha : *$ in λ2, by the rules $(*, *)$ and
+$(\square, *)$. -/
+theorem polyId_type_star_lambda2 :
+    Typing lambda2 .nil (.pi (.const star) (.pi (.var 0) (.var 1))) (.const star) := by
+  have hstar : Typing lambda2 .nil (.const star) (.const box) := .ax ⟨rfl, rfl⟩
+  have hα : Typing lambda2 (.snoc .nil (.const star)) (.var 0) (.const star) :=
+    .start (s := box) trivial hstar
+  have hα' : Typing lambda2 (.snoc (.snoc .nil (.const star)) (.var 0)) (.var 1) (.const star) :=
+    .weaken (s := star) trivial hα hα
+  have hpi : Typing lambda2 (.snoc .nil (.const star)) (.pi (.var 0) (.var 1)) (.const star) :=
+    .product (s₁ := star) (s₂ := star) ⟨rfl, rfl⟩ hα hα'
+  exact .product (s₁ := box) (s₂ := star) ⟨rfl, rfl⟩ hstar hpi
 
 end Cslib.Languages.LambdaCalculus.PTS.Tests
