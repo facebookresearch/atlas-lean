@@ -30,7 +30,7 @@ convergence part of the equation.
 
 public section
 
-namespace WantedExt.Biology.Ecology.ColeParadoxWanted
+namespace Domains.Biology.Ecology.ColePerennialGrowth
 
 /-- **Growth factor of the immortal perennial** (Cole 1954, eq. (23)). For `b > 0` offspring
 per year and `λ > 0`, the discrete Euler–Lotka equation `∑_{x ≥ 1} b λ^{-x} = 1` holds (as a
@@ -64,4 +64,4 @@ theorem perennial_hasSum_iff {b lam : ℝ} (hb : 0 < b) (hlam : 0 < lam) :
       exact inv_lt_one_of_one_lt₀ (lt_add_of_pos_left _ hb)
     simpa only [(hvalue hq).mpr h] using hgeom hq
 
-end WantedExt.Biology.Ecology.ColeParadoxWanted
+end Domains.Biology.Ecology.ColePerennialGrowth
