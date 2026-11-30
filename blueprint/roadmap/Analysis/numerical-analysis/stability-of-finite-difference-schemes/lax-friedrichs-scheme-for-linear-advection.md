@@ -5,9 +5,13 @@ For the advection equation $u_t + a u_x = 0$ on $\mathbb{R}$ with constant $a$, 
 $$U^{n+1}_j = \tfrac12\bigl(U^n_{j+1} + U^n_{j-1}\bigr) - \tfrac{\nu}{2}\bigl(U^n_{j+1} - U^n_{j-1}\bigr) = \tfrac{1-\nu}{2} U^n_{j+1} + \tfrac{1+\nu}{2} U^n_{j-1}.$$
 
 1. **Accuracy.** If $u_0 \in C^3(\mathbb{R})$ has bounded derivatives up to order $3$ and $u(x, t) = u_0(x - at)$ is the exact solution, then, with $\nu$ fixed, the local error of one step applied to grid values of $u(\cdot, t)$ is
-   $$u(x_j, t + k) - \Bigl[\tfrac{1-\nu}{2} u(x_{j+1}, t) + \tfrac{1+\nu}{2} u(x_{j-1}, t)\Bigr] = \tfrac{\nu^2 - 1}{2}\, h^2\, u_0''(x_j - at) + O(h^3)$$
-   uniformly in $j$ and $t$, so the scheme has order of accuracy one.
+
+    $$u(x_j, t + k) - \Bigl[\tfrac{1-\nu}{2} u(x_{j+1}, t) + \tfrac{1+\nu}{2} u(x_{j-1}, t)\Bigr] = \tfrac{\nu^2 - 1}{2}\, h^2\, u_0''(x_j - at) + O(h^3)$$
+
+    uniformly in $j$ and $t$, so the scheme has order of accuracy one.
+
 2. **Stability.** Its amplification factor is $g(\theta) = \cos\theta - i\nu\sin\theta$, $\theta = \xi h$, with $|g|^2 = \cos^2\theta + \nu^2 \sin^2\theta$; for fixed $\nu$ the scheme is stable in $\ell^2_h$ if and only if $|\nu| \le 1$.
+
 3. **Monotonicity.** For $|\nu| \le 1$ both coefficients are nonnegative and sum to $1$, so each new value is a convex combination of old ones and $\min_i U^n_i \le U^{n+1}_j \le \max_i U^n_i$.
 
 The scheme adds to the unstable centered scheme a numerical diffusion term $\tfrac12(U_{j+1} - 2U_j + U_{j-1})$.

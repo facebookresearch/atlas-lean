@@ -3,11 +3,16 @@
 Let $N \ge 1$ and let $K$ be the $N \times N$ tridiagonal matrix with $2$ on the diagonal and $-1$ on the two adjacent diagonals, the second-difference matrix of the model problem $-u'' = f$, $u(0) = u(1) = 0$ on $N$ interior points (up to the factor $(N+1)^2$, which does not affect the iteration). For a weight $\omega \in (0, 1]$, the weighted Jacobi iteration $x \mapsto x + \frac{\omega}{2}(b - Kx)$ has iteration matrix $M_\omega = I - \frac{\omega}{2} K$. Then:
 
 1. $M_\omega$ has the eigenvectors $y_j = \bigl(\sin\frac{ij\pi}{N+1}\bigr)_{i=1}^{N}$, $j = 1, \dots, N$, with eigenvalues
-   $$\mu_j(\omega) = 1 - \omega + \omega\cos\frac{j\pi}{N+1} = 1 - 2\omega \sin^2\frac{j\pi}{2(N+1)} ;$$
+
+    $$\mu_j(\omega) = 1 - \omega + \omega\cos\frac{j\pi}{N+1} = 1 - 2\omega \sin^2\frac{j\pi}{2(N+1)} ;$$
+
 2. **slow damping of smooth modes:** $\mu_1(\omega) = 1 - 2\omega\sin^2\frac{\pi}{2(N+1)} \to 1$ as $N \to \infty$;
+
 3. **damping of oscillatory modes:** for the weight $\omega = 2/3$, $|\mu_j(2/3)| \le \tfrac13$ for every $j$ with $\frac{N+1}{2} \le j \le N$; more precisely, for $\omega \in (0, 1]$
-   $$\sup_{\pi/2 \le \phi \le \pi} |1 - \omega + \omega\cos\phi| = \max\bigl(1 - \omega, |1 - 2\omega|\bigr),$$
-   and $\omega = 2/3$ is the unique weight minimizing this bound, with value $1/3$.
+
+    $$\sup_{\pi/2 \le \phi \le \pi} |1 - \omega + \omega\cos\phi| = \max\bigl(1 - \omega, |1 - 2\omega|\bigr),$$
+
+    and $\omega = 2/3$ is the unique weight minimizing this bound, with value $1/3$.
 
 For $\omega = 1$ (plain Jacobi) the eigenvalues are $\cos\frac{j\pi}{N+1}$, and the highest mode is damped as slowly as the lowest, so plain Jacobi is not a smoother.
 

@@ -5,9 +5,13 @@ Let $(A, b, c)$ be the tableau of an $s$-stage [Runge–Kutta method](runge-kutt
 $$R(z) = 1 + z\, b^{\mathsf T} (I - zA)^{-1} e .$$
 
 1. **The test equation.** Let $\lambda \in \mathbb{C}$ and $h \in \mathbb{R}$ with $\det(I - h\lambda A) \ne 0$. Applied to $y' = \lambda y$ on $\mathbb{C}$ with initial state $y_0$, the stage equations have exactly one solution, and the step is $y_1 = R(h\lambda)\, y_0$.
+
 2. **Rational form.** For every such $z$,
-   $$R(z) = \frac{\det\bigl(I - zA + z\, e\, b^{\mathsf T}\bigr)}{\det(I - zA)},$$
-   a quotient of two real polynomials of degree at most $s$. If $A$ is strictly lower triangular, $\det(I - zA) = 1$ and $R$ is a polynomial of degree at most $s$.
+
+    $$R(z) = \frac{\det\bigl(I - zA + z\, e\, b^{\mathsf T}\bigr)}{\det(I - zA)},$$
+
+    a quotient of two real polynomials of degree at most $s$. If $A$ is strictly lower triangular, $\det(I - zA) = 1$ and $R$ is a polynomial of degree at most $s$.
+
 3. **Behavior at infinity.** If $A$ is invertible, $R(z) \to 1 - b^{\mathsf T} A^{-1} e$ as $|z| \to \infty$.
 
 $R$ is the *stability function* of the method. For the implicit Euler method $R(z) = 1/(1 - z)$, for the implicit trapezoidal rule and the implicit midpoint rule $R(z) = (1 + z/2)/(1 - z/2)$, and for the classical fourth-order method $R(z) = 1 + z + z^2/2 + z^3/6 + z^4/24$.
