@@ -27,6 +27,3 @@ Compartmental ODE, delay, age-structured and reaction-diffusion models of transm
 - [Hepatitis B model with general incidence](hepatitis-b-model-with-general-incidence/README.md)
 - [SICA HIV model on time scales](sica-hiv-model-on-time-scales/README.md)
 
-- [Backward bifurcation](backward-bifurcation/README.md)
-- [Backward bifurcation from exogenous reinfection](backward-bifurcation-from-exogenous-reinfection/README.md)
-- [Human–environment–human transmission](human-environment-human-transmission/README.md)

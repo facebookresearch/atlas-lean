@@ -19,7 +19,7 @@ Then $\rho(\tilde G) \ge \rho(\tilde C)$. Iterating, adding attributes never dec
 
 ## Depends on
 
-- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Basic reproduction number of the next-generation matrix](../next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Expansion
 

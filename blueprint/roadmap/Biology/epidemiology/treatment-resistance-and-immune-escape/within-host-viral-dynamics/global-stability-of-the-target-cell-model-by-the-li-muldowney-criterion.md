@@ -19,7 +19,7 @@ $$S_2 = \Big(\frac{E_0}{\chi_0},\ \frac{d_v d_E}{\beta\pi_v}(\chi_0 - 1),\ \frac
 1. If $\chi_0 \le 1$, $S_1$ is globally asymptotically stable: $L = \frac{\pi_v}{d_{E^*}}E^* + v$ satisfies $\dot L = d_v v\big(\frac{\pi_v\beta E}{d_{E^*}d_v} - 1\big) \le d_v v(\chi_0 - 1) \le 0$ on the region where $E \le E_0$, and LaSalle's invariance principle gives convergence to $S_1$. If $\chi_0 > 1$, $S_1$ is unstable.
 2. If $\chi_0 > 1$, $S_2$ is globally asymptotically stable in the interior of the feasible region.
 
-Part 2 follows from the [Li–Muldowney second-compound criterion](../../sir-seir-and-sis-models/geometric-approach-to-global-stability/li-muldowney-second-compound-criterion.md) on the interior of the feasible region, where $S_2$ is the unique equilibrium. For the target-cell model, with $B$ and the Lozinskiĭ measure $\mu$ as in the criterion, $A = \mathrm{diag}(1, E^*/v, E^*/v)$ and the measure induced by a mixed vector norm give $\mu(B) \le \dot E^*/E^* - \delta$, so $\frac1t\int_0^t \mu(B)\,ds \le o(1) + \frac1t\ln\frac{E^*(t)}{E^*(\bar t)} - \frac{t - \bar t}{t}\delta \to -\delta < 0$.
+Part 2 follows from the [Li–Muldowney second-compound criterion](../../sir-seir-and-sis-models/stability-methods-for-epidemic-models/geometric-approach-to-global-stability/li-muldowney-second-compound-criterion.md) on the interior of the feasible region, where $S_2$ is the unique equilibrium. For the target-cell model, with $B$ and the Lozinskiĭ measure $\mu$ as in the criterion, $A = \mathrm{diag}(1, E^*/v, E^*/v)$ and the measure induced by a mixed vector norm give $\mu(B) \le \dot E^*/E^* - \delta$, so $\frac1t\int_0^t \mu(B)\,ds \le o(1) + \frac1t\ln\frac{E^*(t)}{E^*(\bar t)} - \frac{t - \bar t}{t}\delta \to -\delta < 0$.
 
 ## Depends on
 
@@ -27,7 +27,7 @@ Part 2 follows from the [Li–Muldowney second-compound criterion](../../sir-sei
 
 ## Proof depends on
 
-- [Li–Muldowney second-compound criterion](../../sir-seir-and-sis-models/geometric-approach-to-global-stability/li-muldowney-second-compound-criterion.md)
+- [Li–Muldowney second-compound criterion](../../sir-seir-and-sis-models/stability-methods-for-epidemic-models/geometric-approach-to-global-stability/li-muldowney-second-compound-criterion.md)
 - [LaSalle's invariance principle](../../../../Dynamics/smooth-dynamics/lasalle-s-invariance-principle/lasalle.md)
 - [Routh–Hurwitz criterion for cubic polynomials](../../../../Analysis/control-theory/feedback-stability-and-classical-design/routh-hurwitz-criterion-for-cubic-polynomials.md)
 

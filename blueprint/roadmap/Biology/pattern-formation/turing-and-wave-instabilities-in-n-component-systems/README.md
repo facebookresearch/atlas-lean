@@ -5,3 +5,4 @@ Conditions on the principal minors of the Jacobian, and on the diffusion rates, 
 - [A sign condition on principal minors excludes Turing bifurcation](principal-minor-condition-excludes-turing-bifurcation.md)
 - [Equal diffusion rates exclude diffusion-driven instability](equal-diffusion-excludes-diffusion-driven-instability.md)
 - [Wave instability needs at least three components](wave-instability-needs-three-components.md)
+- [Cellular Potts, Turing identification and tissue waves](cellular-potts-and-turing-waves/README.md)

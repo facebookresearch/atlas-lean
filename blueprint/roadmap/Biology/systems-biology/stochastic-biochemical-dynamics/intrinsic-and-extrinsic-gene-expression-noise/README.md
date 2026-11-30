@@ -11,3 +11,7 @@
 - [Two-reporter formula for extrinsic noise](extrinsic-noise-sq-eq.md)
 - [Two-reporter formula for intrinsic noise](intrinsic-noise-sq-eq.md)
 - [Total noise splits into intrinsic and extrinsic parts](total-noise-sq-eq.md)
+- [Gamma-mixture landscapes of bursty gene networks](gamma-mixture-landscapes-of-bursty-gene-networks/README.md)
+- [Noise limits of autoregulated gene expression](noise-limits-of-autoregulated-gene-expression/README.md)
+- [Slow promoter kinetics and multimodality](slow-promoter-kinetics-and-multimodality/README.md)
+- [Variance-to-mean ratio tests for autoregulation](variance-to-mean-ratio-tests-for-autoregulation/README.md)
