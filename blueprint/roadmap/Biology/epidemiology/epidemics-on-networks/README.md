@@ -12,5 +12,3 @@
 - [Adaptive and temporal networks](adaptive-and-temporal-networks/README.md)
 - [Real-time growth rate of network epidemics with general infectivity](real-time-growth-rate-of-network-epidemics-with-general-infectivity/README.md)
 - [Metapopulation and mobility models](metapopulation-and-mobility-models/README.md)
-- [Mean-field limits of epidemics on dynamic networks](mean-field-limits-of-epidemics-on-dynamic-networks/README.md)
-- [Networked SEIRS with population flows](networked-seirs-with-population-flows/README.md)
