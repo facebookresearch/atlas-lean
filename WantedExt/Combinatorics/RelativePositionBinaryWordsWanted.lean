@@ -263,6 +263,7 @@ public theorem_wanted frequency_substitution_image (μ : Bool → List Bool)
       Tendsto (fun m : ℕ => (letterCount v false m : ℝ) / m) atTop
         (𝓝 (((μ true).count false * f + (μ false).count false * (1 - f)) / L))
 
+
 /-- **Relative position of the deleted Fibonacci word.** Let $f = abaababaabaab\cdots$ be the
 Fibonacci word, the fixed point of $a \mapsto ab$, $b \mapsto a$. Let $D(f)$ be the word obtained
 from $f$ by deleting its first $b$ and then the first $a$ of the result, and for an infinite
