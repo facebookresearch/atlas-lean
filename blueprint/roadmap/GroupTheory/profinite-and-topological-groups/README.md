@@ -6,7 +6,7 @@ Groups with topology or approximated by finite quotients: profinite and pro-p gr
 - [Boundedness properties of topological groups](boundedness-properties-of-topological-groups/README.md)
 - [Compact periodic groups](compact-periodic-groups/README.md)
 - [Complements in profinite groups](complements-in-profinite-groups/README.md)
-- [Congruence kernel of SL₂(ℤ)](congruence-kernel-of-sl/README.md)
+- [Congruence kernel of SL(2, Z)](congruence-kernel-of-sl-2-z/README.md)
 - [Congruence topology on unit groups of finitely generated domains](congruence-topology-on-unit-groups-of-finitely-g/README.md)
 - [Conjugacy separability](conjugacy-separability/README.md)
 - [Finite images of minimax groups](finite-images-of-minimax-groups/README.md)

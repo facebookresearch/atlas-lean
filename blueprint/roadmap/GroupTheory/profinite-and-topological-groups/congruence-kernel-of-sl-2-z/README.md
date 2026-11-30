@@ -1,4 +1,4 @@
-# Congruence kernel of SL₂(ℤ)
+# Congruence kernel of SL(2, Z)
 
 - [Principal congruence subgroups of SL₂(ℤ)](principal-congruence-subgroup.md)
 - [Profinite completion of SL₂(ℤ)](profinite-completion-sl2.md)
