@@ -43,7 +43,7 @@ private theorem mapped_projection_epi (F : C ⥤ D)
     CokernelCofork.ofπ (cokernel.π f) (cokernel.condition f)
   have hq : IsColimit q := cokernelIsCokernel f
   change Epi (q.map F).π
-  exact epi_of_isColimit_cofork (c := q.map F) (CokernelCofork.mapIsColimit hq F)
+  exact epi_of_isColimit_cofork (c := q.map F) (CokernelCofork.mapIsColimit q hq F)
 
 private theorem left_source_naturality (φ : S ⟶ T) (hS : S.ShortExact) (hT : T.ShortExact)
     (F : C ⥤ D) [F.PreservesZeroMorphisms]
@@ -56,23 +56,31 @@ private theorem left_source_naturality (φ : S ⟶ T) (hS : S.ShortExact) (hT : 
           ((F.mapHomologicalComplex c).mapShortComplex.map φ)
           (hS.map_of_exact (F.mapHomologicalComplex c))
           (hT.map_of_exact (F.mapHomologicalComplex c)) k i j hki hij).τ₁ := by
-  let SF := S.map (F.mapHomologicalComplex c)
-  let TF := T.map (F.mapHomologicalComplex c)
+
+  let SF : ShortComplex (HomologicalComplex D c) := S.map (F.mapHomologicalComplex c)
+  let TF : ShortComplex (HomologicalComplex D c) := T.map (F.mapHomologicalComplex c)
   let hSF : SF.ShortExact := hS.map_of_exact (F.mapHomologicalComplex c)
   let hTF : TF.ShortExact := hT.map_of_exact (F.mapHomologicalComplex c)
-  let φF := (F.mapHomologicalComplex c).mapShortComplex.map φ
+  let φF : SF ⟶ TF := (F.mapHomologicalComplex c).mapShortComplex.map φ
   let ψ := homologyExtensionSequenceMap φ hS hT k i j hki hij
   let ψF := homologyExtensionSequenceMap φF hSF hTF k i j hki hij
-  let eS := connectingCokernelMapFunctorIso hS F k i hki
-  let eT := connectingCokernelMapFunctorIso hT F k i hki
-  let hS₁ := (HomologicalComplex.mapHomologyFunctorIso i F).app S.X₁
-  let hT₁ := (HomologicalComplex.mapHomologyFunctorIso i F).app T.X₁
-  let q := F.map (cokernel.π (hS.δ k i hki))
+  let a : cokernel (hS.δ k i hki) ⟶ cokernel (hT.δ k i hki) := ψ.τ₁
+  let aF : cokernel (hSF.δ k i hki) ⟶ cokernel (hTF.δ k i hki) := ψF.τ₁
+  let eS : F.obj (cokernel (hS.δ k i hki)) ≅ cokernel (hSF.δ k i hki) :=
+    connectingCokernelMapFunctorIso hS F k i hki
+  let eT : F.obj (cokernel (hT.δ k i hki)) ≅ cokernel (hTF.δ k i hki) :=
+    connectingCokernelMapFunctorIso hT F k i hki
+  let hS₁ : SF.X₁.homology i ≅ F.obj (S.X₁.homology i) :=
+    (HomologicalComplex.mapHomologyFunctorIso i F).app S.X₁
+  let hT₁ : TF.X₁.homology i ≅ F.obj (T.X₁.homology i) :=
+    (HomologicalComplex.mapHomologyFunctorIso i F).app T.X₁
+  let q : F.obj (S.X₁.homology i) ⟶ F.obj (cokernel (hS.δ k i hki)) :=
+    F.map (cokernel.π (hS.δ k i hki))
   have hq : Epi q := mapped_projection_epi F (hS.δ k i hki)
-  have hπ : cokernel.π (hS.δ k i hki) ≫ ψ.τ₁ =
+  have hπ : cokernel.π (hS.δ k i hki) ≫ a =
       HomologicalComplex.homologyMap φ.τ₁ i ≫ cokernel.π (hT.δ k i hki) :=
     homologyExtensionSequenceMap_π φ hS hT k i j hki hij
-  have hπF : cokernel.π (hSF.δ k i hki) ≫ ψF.τ₁ =
+  have hπF : cokernel.π (hSF.δ k i hki) ≫ aF =
       HomologicalComplex.homologyMap φF.τ₁ i ≫ cokernel.π (hTF.δ k i hki) :=
     homologyExtensionSequenceMap_π φF hSF hTF k i j hki hij
   have hSπ : q ≫ eS.hom = hS₁.inv ≫ cokernel.π (hSF.δ k i hki) :=
@@ -83,11 +91,28 @@ private theorem left_source_naturality (φ : S ⟶ T) (hS : S.ShortExact) (hT : 
   have hn : F.map (HomologicalComplex.homologyMap φ.τ₁ i) ≫ hT₁.inv =
       hS₁.inv ≫ HomologicalComplex.homologyMap φF.τ₁ i :=
     (HomologicalComplex.mapHomologyFunctorIso i F).inv.naturality φ.τ₁
-  change F.map ψ.τ₁ ≫ eT.hom = eS.hom ≫ ψF.τ₁
+  change F.map a ≫ eT.hom = eS.hom ≫ aF
   apply (@cancel_epi D _ _ _ _ q hq _ _).1
-  rw [← Category.assoc, ← F.map_comp, hπ, F.map_comp, Category.assoc,
-    hTπ, ← Category.assoc, hn, Category.assoc, ← hπF,
-    ← Category.assoc, ← hSπ, Category.assoc]
+  calc
+    q ≫ (F.map a ≫ eT.hom) = (q ≫ F.map a) ≫ eT.hom :=
+      (Category.assoc _ _ _).symm
+    _ = F.map (cokernel.π (hS.δ k i hki) ≫ a) ≫ eT.hom :=
+      congrArg (fun f : F.obj (S.X₁.homology i) ⟶ F.obj (cokernel (hT.δ k i hki)) =>
+        f ≫ eT.hom) (F.map_comp _ _).symm
+    _ = F.map (HomologicalComplex.homologyMap φ.τ₁ i) ≫
+        (F.map (cokernel.π (hT.δ k i hki)) ≫ eT.hom) := by
+      rw [hπ, F.map_comp, Category.assoc]
+    _ = F.map (HomologicalComplex.homologyMap φ.τ₁ i) ≫
+        (hT₁.inv ≫ cokernel.π (hTF.δ k i hki)) :=
+      congrArg (fun f : F.obj (T.X₁.homology i) ⟶ cokernel (hTF.δ k i hki) =>
+        F.map (HomologicalComplex.homologyMap φ.τ₁ i) ≫ f) hTπ
+    _ = (hS₁.inv ≫ HomologicalComplex.homologyMap φF.τ₁ i) ≫
+        cokernel.π (hTF.δ k i hki) := by
+      rw [← Category.assoc, hn]
+    _ = hS₁.inv ≫ (cokernel.π (hSF.δ k i hki) ≫ aF) := by
+      rw [Category.assoc, ← hπF]
+    _ = (q ≫ eS.hom) ≫ aF := by rw [← Category.assoc, ← hSπ]
+    _ = q ≫ (eS.hom ≫ aF) := Category.assoc _ _ _
 
 private theorem right_source_naturality (φ : S ⟶ T) (hS : S.ShortExact) (hT : T.ShortExact)
     (F : C ⥤ D) [F.PreservesZeroMorphisms]
@@ -100,26 +125,33 @@ private theorem right_source_naturality (φ : S ⟶ T) (hS : S.ShortExact) (hT :
           ((F.mapHomologicalComplex c).mapShortComplex.map φ)
           (hS.map_of_exact (F.mapHomologicalComplex c))
           (hT.map_of_exact (F.mapHomologicalComplex c)) k i j hki hij).τ₃ := by
-  let SF := S.map (F.mapHomologicalComplex c)
-  let TF := T.map (F.mapHomologicalComplex c)
+
+  let SF : ShortComplex (HomologicalComplex D c) := S.map (F.mapHomologicalComplex c)
+  let TF : ShortComplex (HomologicalComplex D c) := T.map (F.mapHomologicalComplex c)
   let hSF : SF.ShortExact := hS.map_of_exact (F.mapHomologicalComplex c)
   let hTF : TF.ShortExact := hT.map_of_exact (F.mapHomologicalComplex c)
-  let φF := (F.mapHomologicalComplex c).mapShortComplex.map φ
+  let φF : SF ⟶ TF := (F.mapHomologicalComplex c).mapShortComplex.map φ
   let ψ := homologyExtensionSequenceMap φ hS hT k i j hki hij
   let ψF := homologyExtensionSequenceMap φF hSF hTF k i j hki hij
-  let eS := connectingKernelMapFunctorIso hS F i j hij
-  let eT := connectingKernelMapFunctorIso hT F i j hij
-  let hS₃ := (HomologicalComplex.mapHomologyFunctorIso i F).app S.X₃
-  let hT₃ := (HomologicalComplex.mapHomologyFunctorIso i F).app T.X₃
-  let r := kernel.ι (hTF.δ i j hij)
+  let a : kernel (hS.δ i j hij) ⟶ kernel (hT.δ i j hij) := ψ.τ₃
+  let aF : kernel (hSF.δ i j hij) ⟶ kernel (hTF.δ i j hij) := ψF.τ₃
+  let eS : F.obj (kernel (hS.δ i j hij)) ≅ kernel (hSF.δ i j hij) :=
+    connectingKernelMapFunctorIso hS F i j hij
+  let eT : F.obj (kernel (hT.δ i j hij)) ≅ kernel (hTF.δ i j hij) :=
+    connectingKernelMapFunctorIso hT F i j hij
+  let hS₃ : SF.X₃.homology i ≅ F.obj (S.X₃.homology i) :=
+    (HomologicalComplex.mapHomologyFunctorIso i F).app S.X₃
+  let hT₃ : TF.X₃.homology i ≅ F.obj (T.X₃.homology i) :=
+    (HomologicalComplex.mapHomologyFunctorIso i F).app T.X₃
+  let r : kernel (hTF.δ i j hij) ⟶ TF.X₃.homology i := kernel.ι (hTF.δ i j hij)
   have hr : Mono r :=
     mono_of_isLimit_fork
       (c := KernelFork.ofι r (kernel.condition (hTF.δ i j hij)))
       (kernelIsKernel (hTF.δ i j hij))
-  have hι : ψ.τ₃ ≫ kernel.ι (hT.δ i j hij) =
+  have hι : a ≫ kernel.ι (hT.δ i j hij) =
       kernel.ι (hS.δ i j hij) ≫ HomologicalComplex.homologyMap φ.τ₃ i :=
     homologyExtensionSequenceMap_ι φ hS hT k i j hki hij
-  have hιF : ψF.τ₃ ≫ r =
+  have hιF : aF ≫ r =
       kernel.ι (hSF.δ i j hij) ≫ HomologicalComplex.homologyMap φF.τ₃ i :=
     homologyExtensionSequenceMap_ι φF hSF hTF k i j hki hij
   have hSι : eS.hom ≫ kernel.ι (hSF.δ i j hij) =
@@ -130,11 +162,24 @@ private theorem right_source_naturality (φ : S ⟶ T) (hS : S.ShortExact) (hT :
   have hn : F.map (HomologicalComplex.homologyMap φ.τ₃ i) ≫ hT₃.inv =
       hS₃.inv ≫ HomologicalComplex.homologyMap φF.τ₃ i :=
     (HomologicalComplex.mapHomologyFunctorIso i F).inv.naturality φ.τ₃
-  change F.map ψ.τ₃ ≫ eT.hom = eS.hom ≫ ψF.τ₃
+  change F.map a ≫ eT.hom = eS.hom ≫ aF
   apply (@cancel_mono D _ _ _ _ r hr _ _).1
-  rw [Category.assoc, hTι, ← Category.assoc, ← F.map_comp, hι, F.map_comp,
-    Category.assoc, hn, ← Category.assoc, ← hSι, Category.assoc,
-    ← hιF, ← Category.assoc]
+  calc
+    (F.map a ≫ eT.hom) ≫ r = F.map a ≫ (eT.hom ≫ r) := Category.assoc _ _ _
+    _ = F.map a ≫ (F.map (kernel.ι (hT.δ i j hij)) ≫ hT₃.inv) :=
+      congrArg (fun f : F.obj (kernel (hT.δ i j hij)) ⟶ TF.X₃.homology i =>
+        F.map a ≫ f) hTι
+    _ = F.map (kernel.ι (hS.δ i j hij) ≫ HomologicalComplex.homologyMap φ.τ₃ i) ≫
+        hT₃.inv := by
+      rw [← Category.assoc, ← F.map_comp, hι]
+    _ = F.map (kernel.ι (hS.δ i j hij)) ≫
+        (hS₃.inv ≫ HomologicalComplex.homologyMap φF.τ₃ i) := by
+      rw [F.map_comp, Category.assoc, hn]
+    _ = (eS.hom ≫ kernel.ι (hSF.δ i j hij)) ≫
+        HomologicalComplex.homologyMap φF.τ₃ i := by
+      rw [← Category.assoc, ← hSι]
+    _ = eS.hom ≫ (aF ≫ r) := by rw [Category.assoc, ← hιF]
+    _ = (eS.hom ≫ aF) ≫ r := (Category.assoc _ _ _).symm
 
 /-- Let C,D be abelian, F:C→D preserve zero morphisms and finite limits and
 colimits, φ:S→T be a map of short exact sequences of c-complexes, and k→i→j
@@ -174,11 +219,11 @@ def homologyExtensionFunctorIso (F : C ⥤ D)
           (fun Q hQ => hQ.map_of_exact (F.mapHomologicalComplex c)) ⋙
         homologyExtensionFunctor (C := D) k i j hki hij :=
   NatIso.ofComponents
-    (fun Q => ObjectProperty.FullSubcategory.isoMk
+    (fun Q => ObjectProperty.isoMk
       (homologyExtensionMapFunctorIso Q.property F k i j hki hij))
     (by
       intro Q R φ
-      apply ObjectProperty.FullSubcategory.hom_ext
+      apply ObjectProperty.hom_ext
       exact homologyExtensionMapFunctorIso_naturality φ.hom
         Q.property R.property F k i j hki hij)
 
