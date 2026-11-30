@@ -220,6 +220,7 @@ private theorem universal_bundle_one_coordinate (ga gb : G) :
     have hcoord : y.2.1 = ![ga, gb] (Fin.last 0).succ := by
       simpa only [Fin.cons_succ, Fin.snoc_last] using hyb
     exact hcoord.trans (by rfl)
+  letI instGTopMonObjForBundleClient : MonObj (GTop G) := GTopMonObj G
   have hπ : (EBarToBBar G).app (op (SimplexCategory.mk 1)) =
       (CategoryTheory.MonoidalCategory.tensorRight
         ((monadPow (tensorMonad (GTop G)) 1).obj topPoint)).map
