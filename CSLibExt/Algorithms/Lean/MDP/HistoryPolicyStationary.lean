@@ -47,15 +47,13 @@ The absolute convergence of the value series, for every history-dependent policy
 * A. Agarwal, K. Brantley, N. Jiang, S. M. Kakade and W. Sun, *Reinforcement Learning: Theory
   and Algorithms*, June 27, 2026 draft, §1.1.1 (histories, history-dependent and stationary
   deterministic policies, values as expected discounted sums), Lemma 1.4 (Bellman consistency
-  for stationary policies) and Theorem 1.7 (the class of all, possibly non-stationary and
-  randomized, policies).
+  for stationary policies), Corollary 1.5 (uniqueness of the fixed point) and Theorem 1.7 (the
+  class of all, possibly non-stationary and randomized, policies).
 -/
 
 @[expose] public section
 
 set_option autoImplicit false
-
-open Filter Topology
 
 namespace Cslib.Algorithms.Lean.MarkovDecision
 
@@ -80,9 +78,9 @@ variable [Fintype S] [Fintype A] [DecidableEq S]
 variable {available : S → Set A} (M : MDP S A ℝ) (hM : M.Stochastic)
   (π : HistoryPolicy available) (s₀ : S)
 
-/-- Integrating a function of a history of `t + 1` transitions against the trajectory law:
-first over the last next state, then over the last action, then over the history of `t`
-transitions. -/
+/-- For a stochastic MDP with finitely many states and actions, integrating a function of a
+history of `t + 1` transitions against the trajectory law: first over the last next state, then
+over the last action, then over the history of `t` transitions. -/
 theorem sum_law_succ_mul (t : ℕ) (F : History S A t → A → S → ℝ) :
     ∑ p : History S A t × (A × S), (law M hM π s₀ (t + 1) p).toReal * F p.1 p.2.1 p.2.2 =
       ∑ x : History S A t, (law M hM π s₀ t x).toReal *
@@ -104,8 +102,9 @@ theorem sum_law_succ_mul (t : ℕ) (F : History S A t → A → S → ℝ) :
   refine Finset.sum_congr rfl fun a _ => ?_
   ring
 
-/-- **Marginal consistency.** Summing the trajectory law over the last action and next state of a
-history of `t + 1` transitions gives the mass of its prefix. -/
+/-- **Marginal consistency.** For a stochastic MDP with finitely many states and actions,
+summing the trajectory law over the last action and next state of a history of `t + 1`
+transitions gives the mass of its prefix. -/
 theorem sum_law_succ_toReal (t : ℕ) (h : History S A t) :
     ∑ q : A × S, (law M hM π s₀ (t + 1) (h, q)).toReal = (law M hM π s₀ t h).toReal := by
   rw [Fintype.sum_prod_type]
@@ -126,8 +125,9 @@ theorem sum_law_succ_toReal (t : ℕ) (h : History S A t) :
     rw [Finset.mul_sum]
   rw [hfac, hact, mul_one]
 
-/-- **Marginal consistency**, as probability mass functions: forgetting the last action and next
-state of a history of `t + 1` transitions gives the law of the history of `t` transitions. -/
+/-- **Marginal consistency**, as probability mass functions: for a stochastic MDP with finitely
+many states and actions, forgetting the last action and next state of a history of `t + 1`
+transitions gives the law of the history of `t` transitions. -/
 theorem map_fst_law_succ (t : ℕ) :
     (law M hM π s₀ (t + 1)).map Prod.fst = law M hM π s₀ t := by
   classical
@@ -232,11 +232,11 @@ private theorem histpol2r_expected_eq_mean (σ : S → A) (s : S) (t : ℕ) :
     = M.reward (History.last t x) (σ (History.last t x))
   rw [← Finset.sum_mul, hM.2, one_mul]
 
-/-- **Stationary deterministic policies embed with their values.** For a stochastic MDP and a
-discount `0 ≤ γ < 1`, the discounted value of the history-dependent policy that plays `σ`, the
-series of discounted expected stage rewards under its trajectory laws, is the value
-`policyValue` of `σ`, the fixed point of the Bellman operator of `σ`, from every initial
-state. -/
+/-- **Stationary deterministic policies embed with their values.** For a stochastic MDP with
+finitely many states and actions and a discount `0 ≤ γ < 1`, the discounted value of the
+history-dependent policy that plays `σ`, the series of discounted expected stage rewards under
+its trajectory laws, is the value `policyValue` of `σ`, the fixed point of the Bellman operator
+of `σ`, from every initial state. -/
 theorem discountedValue_ofStationary {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) (σ : S → A) :
     discountedValue M hM (ofStationary σ) s₀ γ = policyValue M γ hM hγ0 hγ1 σ s₀ := by
   have hCbound : ∀ s a, |M.reward s a| ≤ ∑ s, ∑ a, |M.reward s a| := by
