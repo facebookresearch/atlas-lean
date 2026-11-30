@@ -26,8 +26,6 @@ operators is proved in
 `MathlibExt.AlgebraicGeometry.RightHodgeSourceRequestsActualGradedEulerLocalNilpotence`.
 The nearby Euler composition `actual_nearby_euler_composition` is proved in
 `MathlibExt.AlgebraicGeometry.RightHodgeSourceRequestsActualNearbyEulerComposition`.
-The vanishing Euler composition `actual_vanishing_euler_composition` is proved in
-`MathlibExt.AlgebraicGeometry.RightHodgeSourceRequestsActualVanishingEulerComposition`.
 They do not assert regular holonomicity,
 graded polarizability or local mixed-Hodge admissibility.
 
@@ -72,5 +70,6 @@ variable (k : Type) [CommRing k] [Algebra ℚ k] (M : Type) [TopologicalSpace M]
 
 /-- The original t, partial and right Euler actions descend to their actual native V-cokernels. -/
 def_wanted actual_right_graded_v_operators : GradedVOperators k M O C N V
+
 
 end WantedExt.AlgebraicGeometry.RightHodgeSourceRequests
