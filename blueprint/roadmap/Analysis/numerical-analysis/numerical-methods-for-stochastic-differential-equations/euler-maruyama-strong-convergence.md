@@ -1,44 +1,52 @@
 # Strong convergence of the Euler–Maruyama scheme
 
-This node is still to be broken down. It covers the strong rate $1/2$ of the Euler–Maruyama scheme.
+This node is still to be broken down. It covers the strong rate $1/2$ of the Euler–Maruyama scheme, including a mean-square bound for its continuous interpolation.
 
-Consider a real stochastic differential equation on $[0, T]$,
+Fix $T > 0$ and consider a real stochastic differential equation on $[0, T]$,
 
 $$dX_t = a(t, X_t)\,dt + b(t, X_t)\,dB_t,$$
 
-with $B$ a standard Brownian motion. It satisfies the *standard conditions* if each of $c = a$ and $c = b$ satisfies, for some $K < \infty$ and all $t \in [0, T]$ and $x, x' \in \mathbb{R}$, the Lipschitz condition $|c(t, x) - c(t, x')| \le K |x - x'|$ and the linear growth bound $c(t, x)^2 \le K(1 + x^2)$. The standard conditions ensure a unique strong solution, as the source notes; for coefficients that do not depend on $t$ and a deterministic initial value this is [Strong solutions of SDEs with Lipschitz coefficients](../../../Probability/stochastic-calculus/sde-lipschitz-exists-unique.md), and the theorem below presupposes such a solution for its initial law.
+with $B$ a standard Brownian motion. Assume each of $c = a$ and $c = b$ satisfies, for one constant $L < \infty$ and all $t, t' \in [0, T]$ and $x, x' \in \mathbb{R}$,
 
-For $N \ge 1$, $\Delta = T/N$ and $t_k = k\Delta$, the *Euler–Maruyama scheme* is
+$$|c(t, x) - c(t, x')| \le L |x - x'|, \qquad |c(t, x)| \le L(1 + |x|), \qquad |c(t, x) - c(t', x)| \le L |t - t'|.$$
+
+These are global Lipschitz and linear growth conditions in the state, and a uniform Lipschitz condition in time. For a square-integrable initial value independent of $B$, they ensure a unique strong solution (Larsson, Theorem 1). The autonomous, deterministic-initial-value case is [Strong solutions of SDEs with Lipschitz coefficients](../../../Probability/stochastic-calculus/sde-lipschitz-exists-unique.md).
+
+For an integer $N \ge 1$ with $N \ge T$, put $\Delta = T/N$ (so $\Delta \le 1$) and $t_k = k\Delta$. The *Euler–Maruyama scheme* is
 
 $$\widehat X_{t_{k+1}} = \widehat X_{t_k} + a(t_k, \widehat X_{t_k})\,\Delta + b(t_k, \widehat X_{t_k})\,(B_{t_{k+1}} - B_{t_k}), \qquad k = 0, \dots, N-1,$$
 
-driven by the increments of the same Brownian motion as $X$.
+driven by the same Brownian motion as $X$. Its continuous interpolation on $t \in [t_k, t_{k+1}]$ is
 
-**Theorem.** Let $X$ be a strong solution of the equation on $[0, T]$ driven by $B$. Assume the standard conditions and, unless $a$ and $b$ do not depend on $t$, also
+$$\widehat X_t = \widehat X_{t_k} + a(t_k, \widehat X_{t_k})(t - t_k) + b(t_k, \widehat X_{t_k})(B_t - B_{t_k}).$$
 
-$$|a(t, x) - a(t', x)| + |b(t, x) - b(t', x)| \le K (1 + |x|)\, |t - t'|^{1/2} \qquad (t, t' \in [0, T],\ x \in \mathbb{R}).$$
+**Theorem.** Assume the conditions above. Let the pair $(X_0, \widehat X_0)$ be independent of $B$, with $\mathbb{E}|X_0|^2 \le M < \infty$ and $\mathbb{E}|\widehat X_0 - X_0|^2 \le K\Delta$ for constants $M, K$ independent of $\Delta$. Then there is $C = C(L, K, M, T) < \infty$, independent of $\Delta$, such that
 
-Assume $\mathbb{E}\, X_0^2 < \infty$ and $\bigl(\mathbb{E}\,|X_0 - \widehat X_0|^2\bigr)^{1/2} \le K' \Delta^{1/2}$ for some $K' < \infty$. Then there is $C < \infty$, independent of $\Delta$, with
+$$\mathbb{E}\!\left[\sup_{0 \le t \le T}|\widehat X_t - X_t|^2\right] \le C\Delta,$$
 
-$$\mathbb{E}\, \bigl|\widehat X_T - X_T\bigr| \le C\, \Delta^{1/2}.$$
+and, in particular,
 
-So the Euler–Maruyama scheme has [strong order of convergence](strong-and-weak-order-of-convergence.md) $1/2$, half the order of the deterministic [Euler method](../euler-method/README.md): the Brownian increment over a step is of size $\Delta^{1/2}$, and the scheme freezes the diffusion coefficient over the step. By Markov's inequality, $\mathbb{P}(|\widehat X_T - X_T| > \epsilon) \le C \Delta^{1/2}/\epsilon$.
+$$\mathbb{E}|\widehat X_T - X_T| \le \sqrt{C}\,\Delta^{1/2}.$$
+
+Thus the scheme has [strong order of convergence](strong-and-weak-order-of-convergence.md) $1/2$. With exact initial values, the deterministic [Euler method](../euler-method/README.md) has order $1$. Markov's inequality gives $\mathbb{P}(|\widehat X_T - X_T| > \epsilon) \le \sqrt{C}\,\Delta^{1/2}/\epsilon$ for $\epsilon > 0$.
 
 ## Expansion
 
-A good expansion has pages for: the scheme as a definition, with its continuous-time interpolation; uniform second-moment bounds for $X$ and $\widehat X$ from the linear growth bound; the one-step mean-square error of the drift and diffusion terms, from the Lipschitz and time-regularity conditions and the Itô isometry; and the mean-square bound $\sup_k \mathbb{E}\,|\widehat X_{t_k} - X_{t_k}|^2 \le C \Delta$ by a discrete Gronwall argument, which gives the stated $L^1$ bound by Jensen's inequality. The source proves the theorem by citing Kloeden and Platen, *Numerical Solution of Stochastic Differential Equations* (Springer, 1999), Theorem 10.2.2; an expansion needs that book or another proof source opened for its locators.
+A good expansion has pages for the scheme and its continuous interpolation; existence and second-moment bounds for the time-dependent equation; the mean-square increment estimate $\mathbb{E}|X_t - X_s|^2 \le C|t-s|$ (Larsson, Theorem 4); and the strong-error estimate (Theorem 5). The proof bounds the interpolation's drift and diffusion errors using the Lipschitz conditions, the Itô isometry and Doob's $L^2$ maximal inequality. For $\phi(t) = \mathbb{E}[\sup_{0 \le s \le t}|\widehat X_s-X_s|^2]$, it obtains $\phi(t) \le C\Delta + C\int_0^t \phi(s)\,ds$ and applies the integral Gronwall inequality. Cauchy–Schwarz gives the terminal $L^1$ bound.
 
 ## Depends on
 
-- [Strong solutions of SDEs with Lipschitz coefficients](../../../Probability/stochastic-calculus/sde-lipschitz-exists-unique.md)
+- [Strong solutions of SDEs with Lipschitz coefficients](../../../Probability/stochastic-calculus/sde-lipschitz-exists-unique.md), for the autonomous, deterministic-initial-value setting.
 - [Strong and weak order of convergence](strong-and-weak-order-of-convergence.md)
 
 ## Proof depends on
 
-- [Itô isometry for progressive integrands](../../../Probability/stochastic-calculus/it-integral/lintegral-ito-integral-sq-of-is-progress.md), for the mean-square size of the stochastic-integral part of the one-step error.
-- [Discrete Gronwall error propagation for perturbed iterations](../../control-theory/discrete-time-systems-and-safety/discrete-gronwall-error-propagation-for-perturbed-iterations.md)
+- [Itô isometry for progressive integrands](../../../Probability/stochastic-calculus/it-integral/lintegral-ito-integral-sq-of-is-progress.md)
+- [Doob's $L^2$ maximal inequality in continuous time](../../../Probability/martingales/doob-s-maximal-inequalities/lintegral-i-sup-sq-le-of-continuous.md)
+- [Gronwall inequality in integral form](../../ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Cauchy–Schwarz inequality](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md), applied to the terminal error and the constant $1$.
 
 ## Sources
 
-- A. B. Owen, *Monte Carlo theory, methods and examples*, Chapter 6, <https://artowen.su.domains/mc/Ch-processes.pdf>: §6.5, the standard conditions (6.19)–(6.20), the Euler–Maruyama scheme (6.21), Theorem 6.1 (strong rate $\Delta^{1/2}$, with its additional time-regularity condition and initial-error condition) and the remark deducing a probability bound by Markov's inequality.
-- D. J. Higham, An algorithmic introduction to numerical simulation of stochastic differential equations, *SIAM Review* 43 (2001), 525–546, author copy <https://www.maths.ed.ac.uk/~dhigham/Publications/P42.pdf>: §4 (the Euler–Maruyama method) and §5 (strong order $1/2$, equation (5.1), with numerical confirmation).
+- S. Larsson, *Numerical Methods for Stochastic ODEs*, Chalmers University of Technology, Halmstad course notes, revised February 10, 2009, <https://www.math.chalmers.se/~stig/underv/halmstad/NumericalLectureNotes.pdf>: §1.1, conditions (4)–(5), Theorem 1 (existence, uniqueness and moments) and Theorem 4 (mean-square increments); §1.2, mesh restriction (16), scheme and interpolation (19)–(21), time regularity (22), and Theorem 5 with its proof, hypotheses (23)–(24) and bounds (25)–(26).
+- D. J. Higham, An algorithmic introduction to numerical simulation of stochastic differential equations, *SIAM Review* 43 (2001), 525–546, author copy <https://www.maths.ed.ac.uk/~dhigham/Publications/P42.pdf>: §4, Euler–Maruyama (4.3); §5, strong order (5.1), comparison with deterministic Euler and the Markov-inequality bound.
