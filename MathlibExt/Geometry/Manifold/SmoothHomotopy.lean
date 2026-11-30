@@ -157,7 +157,7 @@ theorem trans {m : ℕ∞} (h₁ : ContMDiffHomotopicRel I I' m f g A)
 /-- **Homotopies on a neighbourhood of `M × [0, 1]`.** Let `m ∈ ℕ∞` and let `F : M × ℝ → N` be
 `Cᵐ` on an open set `U` containing `M × [0, 1]`, with `F (x, 0) = f x` and `F (x, 1) = g x` for
 every `x : M`, and `F (a, t) = f a` for every `a ∈ A` and `t ∈ [0, 1]`. Then `f` and `g` are
-`Cᵐ`-homotopic relative to `A`: the map `(x, t) ↦ F (x, Real.smoothTransition t)` is a witness. -/
+`Cᵐ`-homotopic relative to `A`. -/
 theorem of_contMDiffOn {m : ℕ∞} {F : M × ℝ → N} {U : Set (M × ℝ)} (hU : IsOpen U)
     (hUsub : univ ×ˢ Icc (0 : ℝ) 1 ⊆ U) (hF : ContMDiffOn (I.prod 𝓘(ℝ)) I' m F U)
     (h0 : ∀ x, F (x, 0) = f x) (h1 : ∀ x, F (x, 1) = g x)
