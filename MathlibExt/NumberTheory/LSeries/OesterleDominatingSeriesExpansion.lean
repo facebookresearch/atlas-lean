@@ -61,7 +61,7 @@ private theorem ofReal_convolution (f g : ℕ → ℝ) :
   simp only [LSeries.convolution_def, ofReal_sum, ofReal_mul]
 
 -- `Σ_{n square} n^{-s} = ζ(2s)` for `Re s > 1/2`.
-private theorem hasSum_squares {s : ℂ} (hs : 1 / 2 < s.re) :
+theorem hasSum_squares {s : ℂ} (hs : 1 / 2 < s.re) :
     HasSum (LSeries.term (fun n => ((if IsSquare n then (1 : ℝ) else 0 : ℝ) : ℂ)) s)
       (riemannZeta (2 * s)) := by
   have h2s : 1 < (2 * s).re := by simp; linarith
