@@ -98,6 +98,16 @@ example (h : Ω → X → Y) (r : ℕ) (ω : Fin r → Ω) (x y : X) :
     andHash h r ω x = andHash h r ω y ↔ ∀ j, h (ω j) x = h (ω j) y := by
   simp [andHash, funext_iff]
 
+
+/- Being a candidate is not transitive, so it is not the collision relation of one hash:
+with seeds the hashes themselves, `0 ~ 1` in band 0 and `1 ~ 2` in band 1, but not `0 ~ 2`. -/
+example : ∃ ω : Fin 2 × Fin 1 → (Fin 3 → Fin 2),
+    ω ∈ bandCandidate (fun (h : Fin 3 → Fin 2) x => h x) 2 1 0 1 ∧
+    ω ∈ bandCandidate (fun (h : Fin 3 → Fin 2) x => h x) 2 1 1 2 ∧
+    ω ∉ bandCandidate (fun (h : Fin 3 → Fin 2) x => h x) 2 1 0 2 := by
+  refine ⟨fun p => if p.1 = 0 then ![0, 0, 1] else ![1, 0, 0], ?_⟩
+  simp only [bandCandidate, Set.mem_ofPred_eq]
+  decide
 end Events
 
 section Coin
@@ -145,6 +155,28 @@ example : (Measure.pi (fun _ : Fin 3 => coin)
 example : MeasurableSet (bandCandidate gate 2 2 true false) :=
   measurableSet_bandCandidate MeasurableSet.of_discrete 2 2
 
+
+/- Shared seeds break the formula: if every band reuses one row-seed vector, two bands of two
+fair coins collide with probability `1 / 4`, not the banding probability `7 / 16`. -/
+example :
+    (Measure.pi (fun _ : Fin 2 => coin)
+      {θ | ∃ _ : Fin 2, ∀ j, (true && θ j) = (false && θ j)}).toReal = 1 / 4 ∧
+    bandingProb 2 2 (1 / 2) = 7 / 16 := by
+  constructor
+  · have hset : {θ : Fin 2 → Bool | ∃ _ : Fin 2, ∀ j, (true && θ j) = (false && θ j)} =
+        Set.univ.pi fun _ => {false} := by
+      ext θ
+      simp only [Set.mem_ofPred_eq, Set.mem_pi, Set.mem_univ, Set.mem_singleton_iff,
+        true_implies]
+      constructor
+      · rintro ⟨-, h⟩ j
+        simpa using h j
+      · intro h
+        exact ⟨0, fun j => by simp [h j]⟩
+    rw [hset, Measure.pi_pi]
+    simp [uniformOn_univ]
+    norm_num
+  · norm_num [bandingProb]
 end Coin
 
 section Necessity
