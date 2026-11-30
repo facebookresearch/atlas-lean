@@ -50,7 +50,7 @@ noncomputable def mapFunctionField (W : WeierstrassCurve F) (f : F →+* L) :
       (W.map f).toAffine.FunctionField).comp (Affine.CoordinateRing.map_injective f.injective)
   IsFractionRing.lift (A := W.toAffine.CoordinateRing) (K := W.toAffine.FunctionField) hinj
 
-/-- On the coordinate ring, `mapFunctionField` is `Affine.CoordinateRing.map`. -/
+-- On the coordinate ring, `mapFunctionField` is `Affine.CoordinateRing.map`.
 theorem mapFunctionField_algebraMap (W : WeierstrassCurve F) (f : F →+* L)
     (a : W.toAffine.CoordinateRing) :
     W.mapFunctionField f (algebraMap _ _ a) =
@@ -58,7 +58,7 @@ theorem mapFunctionField_algebraMap (W : WeierstrassCurve F) (f : F →+* L)
   unfold mapFunctionField
   exact IsFractionRing.lift_algebraMap _ a
 
-/-- A constant `c` goes to `f c`. -/
+-- A constant `c` goes to `f c`.
 theorem mapFunctionField_algebraMap_const (W : WeierstrassCurve F) (f : F →+* L) (c : F) :
     W.mapFunctionField f (algebraMap F _ c) = algebraMap L _ (f c) := by
   rw [IsScalarTower.algebraMap_apply F W.toAffine.CoordinateRing W.toAffine.FunctionField c,
@@ -69,8 +69,8 @@ theorem mapFunctionField_algebraMap_const (W : WeierstrassCurve F) (f : F →+* 
   congr 1
   exact (Affine.CoordinateRing.map_mk (W' := W.toAffine) f (C (C c))).trans (by simp)
 
-/-- `mapFunctionField` preserves the valuation at infinity: it does on `p(x) + q(x) y` by
-`WeierstrassCurve.Isogeny.valuationAtInfinity_smul_basis`, as `f` preserves degrees. -/
+-- `mapFunctionField` preserves the valuation at infinity: it does on `p(x) + q(x) y` by
+-- `WeierstrassCurve.Isogeny.valuationAtInfinity_smul_basis`, as `f` preserves degrees.
 theorem valuationAtInfinity_mapFunctionField (W : WeierstrassCurve F) (f : F →+* L)
     (g : W.toAffine.FunctionField) :
     (W.map f).valuationAtInfinity (W.mapFunctionField f g) = W.valuationAtInfinity g := by
