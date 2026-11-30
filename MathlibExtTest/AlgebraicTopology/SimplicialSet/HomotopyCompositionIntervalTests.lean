@@ -55,7 +55,7 @@ private def H : SSet.Homotopy zeroMap (𝟙 D) where
   h := minimumCylinder
   h₀ := by
     apply NatTrans.ext
-    intro n
+    funext n
     rcases n with ⟨⟨n⟩⟩
     apply ConcreteCategory.hom_ext
     funext x
@@ -65,7 +65,7 @@ private def H : SSet.Homotopy zeroMap (𝟙 D) where
     exact min_eq_right (Fin.zero_le _)
   h₁ := by
     apply NatTrans.ext
-    intro n
+    funext n
     rcases n with ⟨⟨n⟩⟩
     apply ConcreteCategory.hom_ext
     funext x

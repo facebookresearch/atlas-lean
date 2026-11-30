@@ -149,13 +149,16 @@ example : (show D _⦋0⦌ →₀ ℤ from
     (1 : ℤ) := by
   rw [ModuleMooreComplex.termEquiv_d_value, ModuleMooreComplex.termEquiv_value,
     normalizedEdge_inclusion, zeroth_face]
-  simp only [ModuleCat.freeMk, Finsupp.sub_apply, Finsupp.single_eq_same,
+  change ((Finsupp.single target (1 : ℤ) - Finsupp.single source 1) :
+    D _⦋0⦌ →₀ ℤ) target = 1
+  rw [Finsupp.sub_apply, Finsupp.single_eq_same,
     Finsupp.single_eq_of_ne source_ne_target.symm, sub_zero]
 
 example : raw ≠ 0 := by
   intro h
   have hc := congrArg (fun f : D _⦋1⦌ →₀ ℤ => f edge) h
-  change (Finsupp.single edge (1 : ℤ) - Finsupp.single degenerate 1) edge =
+  change ((Finsupp.single edge (1 : ℤ) - Finsupp.single degenerate 1) :
+    D _⦋1⦌ →₀ ℤ) edge =
     (0 : D _⦋1⦌ →₀ ℤ) edge at hc
   rw [Finsupp.sub_apply, Finsupp.single_eq_same,
     Finsupp.single_eq_of_ne edge_ne_degenerate, Finsupp.zero_apply, sub_zero] at hc
