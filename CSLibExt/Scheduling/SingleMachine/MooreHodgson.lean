@@ -1112,7 +1112,7 @@ private theorem _mh_onTimeSet_feasible {J R : Type*}
       ≤ ∑ i ∈ (τ.take (τ.idxOf l + 1)).toFinset, p i := hle1
     _ = completionTime p τ l := hC.symm
     _ ≤ d l := hwit_l
-_ ≤ d k := hle_dl
+    _ ≤ d k := hle_dl
 
 private theorem _mh_card_tardy_add_ontime {J R : Type*}
     [DecidableEq J] [Fintype J] [AddCommGroup R]

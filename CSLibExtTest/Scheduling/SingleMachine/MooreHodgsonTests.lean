@@ -105,7 +105,7 @@ theorem mh_drops_longest : (0 : Fin 3) ∉ mooreHodgson p₁ d₁ := by
       fun x _ => List.mem_toFinset.mpr (hmem x)
     have hcard := Finset.card_le_card hsub
     have h3 : (Finset.univ : Finset (Fin 3)).card = 3 := by decide
-    have hlen2 := List.toFinset_card_of_Nodup hnod
+    have hlen2 := List.toFinset_card_of_nodup hnod
     have hle := Finset.card_le_univ (eddOrder d₁).toFinset
     have hC : Fintype.card (Fin 3) = 3 := by decide
     omega
@@ -136,12 +136,12 @@ theorem mh_drops_longest : (0 : Fin 3) ∉ mooreHodgson p₁ d₁ := by
   have h5 : ∀ j : Fin 3, p₁ j ≤ 5 := by decide
   have h30 : ∀ j : Fin 3, p₁ j = 3 → j = 0 := by decide
   have hcond1 : (∑ i ∈ insert a (∅ : Finset (Fin 3)), p₁ i) ≤ d₁ a := by
-    rw [Finset.insert_emptyc_eq, Finset.sum_singleton, hd₁ a]
+    rw [Finset.insert_empty, Finset.sum_singleton, hd₁ a]
     exact h5 a
   have hstep1 : mooreHodgsonStep p₁ d₁ ∅ a = {a} := by
     unfold mooreHodgsonStep
     rw [if_pos hcond1]
-    exact Finset.insert_emptyc_eq
+    exact Finset.insert_empty
   have hb : b ∉ ({a} : Finset (Fin 3)) :=
     fun h => hne_ab.symm (Finset.mem_singleton.mp h)
   have hpair : p₁ a + p₁ b ≤ 5 := by
