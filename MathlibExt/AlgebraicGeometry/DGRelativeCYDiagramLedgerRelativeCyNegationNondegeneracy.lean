@@ -70,9 +70,12 @@ private theorem quasiIso_negatedModuleMap {k : Type u} [Field k] {C : DGCat k}
 
 end MathlibExt.CategoryTheory.DGModuleUniversalConeModels
 
-namespace WantedExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerWanted
+namespace MathlibExt.AlgebraicGeometry.DGRelativeCYDiagramLedger
 
-/-- Multiplication by -1 preserves the three actual module quasi-isomorphisms. -/
+/-- **Negation preserves relative Calabi–Yau nondegeneracy.** For a DG functor over a field,
+fix the trace, category and cone data. Given a map model `M` for the relative class `a` and a
+negated model `N : NegatedRelativeCYMaps M` for `-a`, `N.negated` is relative Calabi–Yau if and
+only if `M` is. The theorem assumes the negated model is given; it does not construct one. -/
 public theorem relative_cy_negation_nondegeneracy (k : Type u) [Field k] (A B : DGCat k)
     (S : NegativeTraceSystem k) (f : A ⟶ B) (DA : CYCategoryData S A) (DB : CYCategoryData S B)
     (F : RelativeCYContext S f DA DB) (n : ℤ) (a : RelativeNegativeClass S f n)
@@ -80,4 +83,4 @@ public theorem relative_cy_negation_nondegeneracy (k : Type u) [Field k] (A B : 
   IsRelativeCalabiYau N.negated ↔ IsRelativeCalabiYau M := by
   simp only [IsRelativeCalabiYau, N.left_eq, N.middle_eq, N.right_eq, quasiIso_negatedModuleMap]
 
-end WantedExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerWanted
+end MathlibExt.AlgebraicGeometry.DGRelativeCYDiagramLedger

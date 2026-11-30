@@ -27,7 +27,7 @@ open MathlibExt.CategoryTheory.DGModuleUniversalConeModels
 open MathlibExt.CategoryTheory.DGRelativeCalabiYauModels
 open MathlibExt.CategoryTheory.DGRelativeCYCospanGluing
 open MathlibExt.Algebra.Homology.DGCategoryTraceModels
-open WantedExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerWanted
+open MathlibExt.AlgebraicGeometry.DGRelativeCYDiagramLedger
 
 private abbrev RationalCochains := CochainComplex (ModuleCat ℚ) ℤ
 
