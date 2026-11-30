@@ -26,18 +26,11 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Domains.Biology.Ecology.ColePerennialGrowth
 
 @[expose] public section
 
 namespace WantedExt.Biology.Ecology.ColeParadoxWanted
-
-/-- **Growth factor of the immortal perennial** (Cole 1954, eq. (23)). For `b > 0` offspring
-per year and `λ > 0`, the discrete Euler–Lotka equation `∑_{x ≥ 1} b λ^{-x} = 1` holds (as a
-convergent series) if and only if `λ = b + 1`.
-
-Source: Cole (1954), p. 118, eq. (23). -/
-public theorem_wanted perennial_hasSum_iff {b lam : ℝ} (hb : 0 < b) (hlam : 0 < lam) :
-    HasSum (fun x : ℕ => b * lam⁻¹ ^ (x + 1)) 1 ↔ lam = b + 1
 
 /-- **Cole's paradox** (Cole 1954, pp. 117–118). Let the annual have growth factor `B > 0` and
 the immortal perennial with `b > 0` offspring per year have growth factor `λ > 0` solving
