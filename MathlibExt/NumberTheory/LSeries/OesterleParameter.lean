@@ -26,19 +26,21 @@ Lemme 1 (`MetaMathlibExt.OesterleFundamentalIdentity.oesterleM_spec`).
 namespace MetaMathlibExt
 namespace OesterleFundamentalIdentity
 
+-- An `m ≥ 1` with `h ≤ 2(m² + m)` exists.
 private lemma exists_oesterleM (h : ℕ) : ∃ m : ℕ, 1 ≤ m ∧ h ≤ 2 * (m ^ 2 + m) :=
   ⟨h + 1, by omega, by nlinarith⟩
 
-/-- The least integer `m ≥ 1` with `m² + m ≥ h/2`, that is `h ≤ 2(m² + m)`. -/
+-- The least integer `m ≥ 1` with `m² + m ≥ h/2`, that is `h ≤ 2(m² + m)`.
 noncomputable def oesterleMNat (h : ℕ) : ℕ :=
   Nat.find (⟨h + 1, by omega, by nlinarith⟩ : ∃ m : ℕ, 1 ≤ m ∧ h ≤ 2 * (m ^ 2 + m))
 
-/-- Oesterlé's exponent `m`: `oesterleMNat h` if `h ≠ 4`, and `3/2` if `h = 4`. -/
+-- Oesterlé's exponent `m`: `oesterleMNat h` if `h ≠ 4`, and `3/2` if `h = 4`.
 noncomputable def oesterleM (h : ℕ) : ℝ := if h = 4 then 3 / 2 else oesterleMNat h
 
-/-- Oesterlé's parameter `U = (√d / 2)^{1/m}`. -/
+-- Oesterlé's parameter `U = (√d / 2)^{1/m}`.
 noncomputable def oesterleU (d h : ℕ) : ℝ := (√d / 2) ^ (1 / oesterleM h)
 
+-- The defining property of `oesterleMNat`.
 private lemma oesterleMNat_spec (h : ℕ) :
     1 ≤ oesterleMNat h ∧ h ≤ 2 * (oesterleMNat h ^ 2 + oesterleMNat h) := by
   unfold oesterleMNat
