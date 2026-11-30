@@ -62,6 +62,15 @@ private def bits (m mask : Nat) (i : Fin m) : Fin 2 := ⟨mask / (2 ^ i.val) % 2
   some ⟨1, 0, 6⟩
 #guard profile (![0, 0, 0, 0] : Fin 4 → Fin 2) (![0, 0] : Fin 2 → Fin 2) = 3
 #guard agrees (β := 1) (u := 3) (v := 3) ![0, 0, 0] ![0, 0, 0] 2
+-- Five shifts of two rotating blocks: two updates per block, not per gram occurrence.
+#guard ((minimizingRotation (s := 2) (β := 2) (u := 3) (v := 3) 1 (fun _ => 0) (fun _ => 0)).map
+  SearchResult.updates) = some 20
+-- Empty grams still have valid starts and the two same-key updates are counted separately.
+#guard ((minimizingRotation (s := 2) (β := 2) (u := 3) (v := 3) 0 (fun _ => 0) (fun _ => 0)).map
+  SearchResult.updates) = some 20
+-- At q = u each rotating block still updates, even when each target block has no gram.
+#guard minimizingRotation (s := 2) (β := 2) (u := 3) (v := 2) 3 (fun _ => 0) (fun _ => 0) =
+  some ⟨0, 2, 20⟩
 -- Unequal widths: x contributes no grams, while each y block contributes one.
 #guard agrees (β := 2) (u := 2) (v := 3) ![0, 0, 0, 1] ![1, 1, 0, 1, 1, 0] 3
 #guard minimizingRotation (s := 2) (β := 2) (u := 2) (v := 3) 3 ![0, 0, 0, 1] ![1, 1, 0, 1, 1, 0] =

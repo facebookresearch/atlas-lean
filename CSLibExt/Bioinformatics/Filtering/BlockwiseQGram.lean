@@ -20,10 +20,11 @@ For an alphabet `Fin s`, `finFunctionFinEquiv` encodes the actual `q`-grams as e
 integer keys. Windows count overlapping occurrences, including repetitions. The objective compares
 corresponding blocks; it does not count grams that straddle a block boundary.
 
-A width-`u` block has `u + 1 - q` gram starts (truncated at zero). Thus when it slides one
-letter, the incoming gram starts at the old block start **plus the number of gram starts**,
-not plus `u` as printed in Step 3. The signed count is target minus window. Removing then adding
-updates the running sum of absolute values at one coordinate at a time, even for identical keys.
+A rotating block of width `u` has `u + 1 - q` gram starts (truncated at zero). If it has at least
+one start, sliding one letter brings in the gram at the old block start **plus the number of
+starts**, not plus `u` as printed in Step 3. With no starts there is no incoming gram. The signed
+count is target minus window. Removing then adding updates the running sum of absolute values
+at one coordinate at a time, even for identical keys.
 The paper assumes positive `q`; at `q = 0` we follow `qGram` and count `u + 1` empty grams.
 
 Reference: Grossi et al., *Circular sequence comparison: algorithms and applications*,
@@ -291,8 +292,9 @@ private def scan {N : ℕ} (f : ℕ → Fin N) (u len : ℕ) (initialRows : Vect
     if d < prev.2.2 then (next, i + 1, d) else (next, prev.2.1, prev.2.2)
 
 /-- Scan every left rotation, using a periodic table of exact gram keys. `none` means the
-rotating word is empty. A block shorter than `q` issues no updates; a tied score retains the
-earlier position. The dense tables and initialization are not a linear-time suffix array. -/
+rotating word is empty. A rotating block shorter than `q` issues no updates, regardless of the
+target block width. Ties retain the earlier position. The dense tables and initialization do not
+implement the paper's linear-time suffix array. -/
 @[no_expose] def minimizingRotation (q : ℕ) (x : Fin (β * u) → Fin s) (y : Fin (β * v) → Fin s) :
     Option SearchResult :=
   if hm : 0 < β * u then
@@ -358,8 +360,10 @@ theorem minimizingRotation_eq_none_iff (x : Fin (β * u) → Fin s) (y : Fin (β
   · simp [Nat.eq_zero_of_not_pos h]
 
 /-- The incremental scan attains the minimum over all admissible rotations; among ties it
-returns the least index. It executes exactly two signed-coordinate changes per nonempty gram
-window per shift. This counts updates, not allocation, rank preprocessing, or machine time. -/
+returns the least index. Each one-letter shift performs two single-key updates per rotating block
+if `q ≤ u`, where `u` is the rotating block width, and none otherwise. For a nonempty rotating word
+of length `m = β * u`, this gives `2 * β * (m - 1)` updates when `q ≤ u`, including `q = 0`.
+This counts updates, not allocation, rank preprocessing, or machine time. -/
 theorem minimizingRotation_correct (x : Fin (β * u) → Fin s) (y : Fin (β * v) → Fin s)
     (hm : 0 < β * u) : ∃ r, minimizingRotation q x y = some r ∧ r.index < β * u ∧
       r.score = blockDistance q (rotate x r.index) y ∧
