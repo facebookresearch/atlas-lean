@@ -1,6 +1,5 @@
 # Diameters of lemniscate components (Erdős problem 1048)
 
-- [Strict unit sublevel set of a complex polynomial](open-level-set.md)
 - [Erdős large-component conjecture for polynomial sublevel sets](conjecture.md)
 - [Negation of the large-component conjecture](disproved-conjecture.md)
 - [Sublevel sets of zⁿ - rⁿ have n components](component-count.md)
