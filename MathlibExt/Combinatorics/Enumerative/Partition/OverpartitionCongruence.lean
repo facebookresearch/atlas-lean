@@ -9,22 +9,22 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Combinatorics.Enumerative.Partition.GenFun
+public import Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries
 public import Mathlib.Data.Finset.Basic
 public import Mathlib.Data.Int.ModEq
 public import Mathlib.Data.Multiset.Basic
+public import Mathlib.RingTheory.PowerSeries.Expand
 public import Mathlib.SetTheory.Cardinal.Finite
 public import MathlibExt.Combinatorics.Enumerative.Partition.Overpartition
 public import MathlibExt.NumberTheory.QuadraticForms.ThreeSquares
 public import MathlibExt.NumberTheory.SquareRepresentationCongruences
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Combinatorics.Enumerative.Partition.Basic
-import Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Int.Cast.Lemmas
 import Mathlib.Data.Int.Interval
 import Mathlib.Data.ZMod.Basic
 import Mathlib.RingTheory.PowerSeries.Basic
-import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum.Prime
@@ -39,6 +39,69 @@ import Mathlib.Analysis.Analytic.ConvergenceRadius
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
+
+/-!
+# Generating functions and a congruence for overpartitions
+
+The generating function that counts all overpartitions times the square of Euler's
+pentagonal series equals the pentagonal series at `X²`. The square theta series is
+reciprocal to the generating function at `-X`. The congruence compares the number
+of overpartitions of `5 * n` with the signed three-square representation count modulo `5`
+for natural numbers `n ≥ 1`.
+
+## References
+
+* Hartosh Singh Bal and Gaurav Bhatnagar, *Glaisher's Divisors and Infinite Products*,
+  Journal of Integer Sequences **27** (2024), Article 24.1.6, Theorem 9, equation (21)
+  (the overpartition product, written here as a quotient of Euler products).
+* Liuquan Wang, *Another Proof of a Conjecture by Hirschhorn and Sellers on Overpartitions*,
+  Journal of Integer Sequences **17** (2014), Article 14.9.8 (the congruence modulo `5`).
+-/
+
+@[expose] public section
+
+namespace Nat
+namespace Overpartition
+
+/-- **Overpartitions as pairs of a multiset and a set.** For every natural number $m$, the number
+of overpartitions of $m$ equals the number of pairs $(P, S)$ in which $P$ is a finite multiset of
+positive integers with sum $m$ and $S$ is a finite set of natural numbers each belonging to $P$. -/
+public lemma natCard_eq_card_subtype (m : ℕ) :
+    Nat.card (Nat.Overpartition m) =
+      Nat.card { p : Multiset ℕ × Finset ℕ //
+        (∀ a ∈ p.1, 0 < a) ∧ p.1.sum = m ∧ ∀ a ∈ p.2, a ∈ p.1 } := by
+  apply Nat.card_congr
+  exact
+    { toFun := fun O =>
+        ⟨(O.toPartition.parts, O.overlines), fun a ha => O.toPartition.parts_pos ha,
+          O.toPartition.parts_sum,
+          fun a ha => Multiset.mem_toFinset.mp (O.overlines_subset ha)⟩
+      invFun := fun p =>
+        { toPartition :=
+            { parts := p.val.1
+              parts_pos := fun {a} ha => p.property.1 a ha
+              parts_sum := p.property.2.1 }
+          overlines := p.val.2
+          overlines_subset := fun a ha =>
+            Multiset.mem_toFinset.mpr (p.property.2.2 a ha) }
+      left_inv := fun O => by
+        obtain ⟨P, S, hsub⟩ := O
+        obtain ⟨M, hpos, hsum⟩ := P
+        apply Nat.Overpartition.ext
+        · apply Nat.Partition.ext
+          rfl
+        · rfl
+      right_inv := fun p => by
+        obtain ⟨⟨M, S⟩, hpos, hsum, hsub⟩ := p
+        apply Subtype.ext
+        apply Prod.ext
+        · rfl
+        · rfl }
+
+end Overpartition
+end Nat
+
+end
 
 section
 
@@ -145,14 +208,18 @@ private def opcOverSigma (m : ℕ) :
   left_inv p := by obtain ⟨⟨M, S⟩, hpos, hsum, hsub⟩ := p; rfl
   right_inv q := by obtain ⟨⟨M, hpos, hsum⟩, ⟨S, hsub⟩⟩ := q; rfl
 
-private theorem opc_overpartition_card_eq_coeff_genFun (m : ℕ) :
-    ((Nat.card (opcOver m) : ℕ) : ℤ)
+/-- **Coefficients of the overpartition generating function.** For each natural number $m$,
+counting two choices of overline status for each distinct part size gives the coefficient
+of degree $m$ in the partition generating function with constant weight $2$. -/
+public theorem overpartition_card_eq_coeff_genFun (m : ℕ) :
+    ((Nat.card (Nat.Overpartition m) : ℕ) : ℤ)
       = (Nat.Partition.genFun (fun _ _ ↦ (2 : ℤ))).coeff m := by
   have hfin : ∀ π : m.Partition,
       Finite {s : Finset ℕ // s ⊆ π.parts.toFinset} :=
     fun π => Finite.of_equiv _ (opcSubsetPowerset _)
-  rw [Nat.Partition.coeff_genFun, Nat.card_congr (opcOverSigma m), Nat.card_sigma,
-    Nat.cast_sum]
+  rw [Nat.Overpartition.natCard_eq_card_subtype, Nat.Partition.coeff_genFun]
+  change ((Nat.card (opcOver m) : ℕ) : ℤ) = _
+  rw [Nat.card_congr (opcOverSigma m), Nat.card_sigma, Nat.cast_sum]
   apply Finset.sum_congr rfl
   intro π _
   rw [opc_card_subset π.parts.toFinset, Nat.cast_pow, Nat.cast_two]
@@ -361,7 +428,9 @@ private theorem opc_coeff_theta_cube (n : ℕ) :
     opc_coeff_weight]
   exact e4 n
 
-private theorem opc_genFun_two_mul_pentagonalSeries_sq :
+/-- **Euler-product quotient for overpartitions.** The generating function for all
+overpartitions, multiplied by `E(X)²`, equals `E(X²)`, where `E` is the pentagonal series. -/
+public theorem overpartition_genFun_mul_pentagonalSeries_sq :
     Nat.Partition.genFun (fun _ _ ↦ (2 : ℤ)) * (PowerSeries.pentagonalSeries ℤ) ^ 2
       = PowerSeries.expand 2 two_ne_zero (PowerSeries.pentagonalSeries ℤ) := by
   have hP : HasProd
@@ -1852,7 +1921,7 @@ private theorem opc_theta_mul_rescale_genFun :
     opcTheta * PowerSeries.rescale (-1 : ℤ)
         (Nat.Partition.genFun (fun _ _ ↦ (2 : ℤ))) = 1 := by
   have hmap := congrArg (PowerSeries.rescale (-1 : ℤ))
-    opc_genFun_two_mul_pentagonalSeries_sq
+    overpartition_genFun_mul_pentagonalSeries_sq
   rw [map_mul, map_pow, opc_rescale_expand_two] at hmap
   have hmul := congrArg (opcTheta * ·) hmap
   rw [← mul_assoc, opc_theta_mul_expand_two] at hmul
@@ -1878,6 +1947,84 @@ private theorem opc_theta_mul_rescale_genFun :
     rw [one_mul]
     exact hmul
   exact mul_right_cancel₀ hC hmul2
+
+namespace phiFiveCoreAnalog_five_pow_mul
+
+/-- **Gauss's product formula for the signed square theta series.** Let
+$t(q)=\sum_{j\in\mathbb{Z}}q^{j^2}$ and let $E(q)=\prod_{m\ge 1}(1-q^m)$, written as the
+pentagonal series $\sum_{j\in\mathbb{Z}}(-1)^j q^{j(3j-1)/2}$. As integer power series,
+$t(-q)E(q^2)=E(q)^2$.
+
+Source: The Jacobi triple product at $z=1$, with $q$ replaced by $-q$. -/
+public theorem theta_euler_product (t : ℤ⟦X⟧)
+    (ht : ∀ n, t.coeff n = (Nat.card {x : ℤ // x.natAbs ^ 2 = n} : ℤ)) :
+    rescale (-1) t * expand 2 two_ne_zero (pentagonalSeries ℤ) = pentagonalSeries ℤ ^ 2 := by
+  have he : t = opcTheta := PowerSeries.ext (fun n => (ht n).trans (opc_theta_coeff_eq_card n).symm)
+  subst t
+  simpa [map_mul, map_pow, opc_rescale_expand_two, rescale_rescale] using
+    congrArg (rescale (-1 : ℤ)) opc_theta_mul_expand_two
+
+/-- **Five-dissection of the square theta series.** Let $t(q)=\sum_{j\in\mathbb{Z}}q^{j^2}$.
+There are integer power series $b$ and $c$ supported in degrees $1$ and $4$ modulo $5$,
+respectively, such that $t(q)=t(q^{25})+b+c$ and $bc=t(q^5)^2-t(q^{25})^2$.
+
+Source: Split the sum by $j \bmod 5$: the terms with $5 \mid j$ give $t(q^{25})$, and those with
+$j \equiv \pm 1$ and $j \equiv \pm 2 \pmod 5$ give $b$ and $c$, as their squares are $1$ and $4$
+modulo $5$. For the product, compare the coefficients of $q^{5n}$: $t(q^{25})^2$, $bc$ and
+$t(q^5)^2$ have no other terms. The coefficient in $t(q^5)^2$ counts the integer solutions of
+$u^2 + v^2 = n$, and $(u, v) \mapsto (u + 2v, 2u - v)$, which multiplies $u^2 + v^2$ by $5$, maps
+them bijectively onto the solutions of $x^2 + y^2 = 5n$ with $5 \mid x + 2y$. Those with
+$5 \mid y$ are counted by the coefficient in $t(q^{25})^2$, and the others, with $x$ and $y$
+swapped when $y \equiv \pm 1 \pmod 5$, by the coefficient in $bc$. Given the dissection, the
+identity for $bc$ is equivalent to $r_2(5n) = 2r_2(n) - r_2(n/5)$, where $r_2(m)$ is the number
+of representations of $m$ as a sum of two squares and $r_2(n/5) = 0$ when $5 \nmid n$. -/
+public theorem theta_five_components (t : ℤ⟦X⟧)
+    (ht : ∀ n, t.coeff n = (Nat.card {x : ℤ // x.natAbs ^ 2 = n} : ℤ)) :
+    ∃ b c : ℤ⟦X⟧, t = expand 25 (by decide) t + b + c ∧
+      expand 25 (by decide) t ^ 2 + b * c = expand 5 (by decide) (t ^ 2) ∧
+      (∀ n, b.coeff n ≠ 0 → n % 5 = 1) ∧ (∀ n, c.coeff n ≠ 0 → n % 5 = 4) := by
+  have he : t = opcTheta := PowerSeries.ext (fun n => (ht n).trans (opc_theta_coeff_eq_card n).symm)
+  subst t
+  have ha : opcA = expand 25 (by decide) opcTheta := by
+    ext n
+    rw [coeff_expand]
+    rw [opcA, opcThetaOn, opc_coeff_weight]
+    change (Nat.card {x : {z : ℤ // z % 5 = 0} // x.val.natAbs ^ 2 = n} : ℤ) = _
+    split_ifs with hd
+    · obtain ⟨m, rfl⟩ := hd
+      rw [Nat.mul_div_cancel_left _ (by decide : 0 < 25), opc_theta_coeff_eq_card]
+      apply congrArg Nat.cast
+      apply Nat.card_congr
+      exact {
+        toFun x := ⟨x.val.val / 5, by
+          have h : 5 * (x.val.val / 5) = x.val.val := by have := x.val.property; omega
+          have hs := x.property
+          rw [← h, Int.natAbs_mul] at hs
+          change (5 * _) ^ 2 = 25 * m at hs
+          nlinarith only [hs]⟩
+        invFun y := ⟨⟨5 * y.val, by simp⟩, by
+          simp [Int.natAbs_mul, mul_pow, y.property]⟩
+        left_inv x := by
+          apply Subtype.ext
+          apply Subtype.ext
+          change 5 * (x.val.val / 5) = x.val.val
+          have := x.val.property
+          omega
+        right_inv y := by ext; simp }
+    · apply Nat.cast_eq_zero.mpr
+      apply Nat.card_eq_zero.mpr
+      left
+      refine ⟨fun x => hd ?_⟩
+      obtain ⟨⟨z, hz⟩, rfl⟩ := x
+      obtain ⟨k, rfl⟩ := Int.dvd_of_emod_eq_zero hz
+      exact ⟨k.natAbs ^ 2, by simp [Int.natAbs_mul, mul_pow]⟩
+  rw [← ha]
+  refine ⟨opcB, opcC, opc_theta_eq_dissection, opc_dissection_sq_add_mul_eq_expand,
+    fun n h => ?_, fun n h => ?_⟩
+  · exact congrArg ZMod.val (opc_supportB n h)
+  · exact congrArg ZMod.val (opc_supportC n h)
+
+end phiFiveCoreAnalog_five_pow_mul
 
 /-- The mod-5 theta series. -/
 private noncomputable def opcPhi5 : (ZMod 5)⟦X⟧ :=
@@ -1918,6 +2065,7 @@ public theorem overpartitionOdd_square_recurrence.theta_mul_rescale_genFun :
     omega
   · simpa [h] using Int.le_self_sq x
 
+set_option linter.unusedVariables false in
 /--
 **Overpartitions of $5n$ modulo $5$, explicit form.** For every integer $n \ge 1$, the number of
 pairs $(P, S)$, where $P$ is a finite multiset of positive integers with sum $5n$ and $S$ is a
@@ -2060,7 +2208,9 @@ public theorem overpartition_mul_five_mod_five
       = (Int.castRingHom (ZMod 5)) (PowerSeries.coeff n (opcTheta ^ 3)) := by
     unfold opcPhi5
     rw [← map_pow, PowerSeries.coeff_map]
-  have hN1 := opc_overpartition_card_eq_coeff_genFun (5 * n)
+  have hN1 := overpartition_card_eq_coeff_genFun (5 * n)
+  rw [Nat.Overpartition.natCard_eq_card_subtype] at hN1
+  change ((Nat.card (opcOver (5 * n)) : ℕ) : ℤ) = _ at hN1
   have hN3 := opc_coeff_theta_cube n
   rw [← hN1] at hLHS
   rw [hN3] at hRHS
@@ -2113,47 +2263,6 @@ public theorem overpartition_mul_five_mod_five
   exact (ZMod.intCast_eq_intCast_iff _ _ _).mp hfin
 
 end MetaMathlibExt
-
-namespace Nat
-namespace Overpartition
-
-/-- **Overpartitions as pairs of a multiset and a set.** For every natural number $m$, the number
-of overpartitions of $m$ equals the number of pairs $(P, S)$ in which $P$ is a finite multiset of
-positive integers with sum $m$ and $S$ is a finite set of natural numbers each belonging to $P$. -/
-public lemma natCard_eq_card_subtype (m : ℕ) :
-    Nat.card (Nat.Overpartition m) =
-      Nat.card { p : Multiset ℕ × Finset ℕ //
-        (∀ a ∈ p.1, 0 < a) ∧ p.1.sum = m ∧ ∀ a ∈ p.2, a ∈ p.1 } := by
-  apply Nat.card_congr
-  exact
-    { toFun := fun O =>
-        ⟨(O.toPartition.parts, O.overlines), fun a ha => O.toPartition.parts_pos ha,
-          O.toPartition.parts_sum,
-          fun a ha => Multiset.mem_toFinset.mp (O.overlines_subset ha)⟩
-      invFun := fun p =>
-        { toPartition :=
-            { parts := p.val.1
-              parts_pos := fun {a} ha => p.property.1 a ha
-              parts_sum := p.property.2.1 }
-          overlines := p.val.2
-          overlines_subset := fun a ha =>
-            Multiset.mem_toFinset.mpr (p.property.2.2 a ha) }
-      left_inv := fun O => by
-        obtain ⟨P, S, hsub⟩ := O
-        obtain ⟨M, hpos, hsum⟩ := P
-        apply Nat.Overpartition.ext
-        · apply Nat.Partition.ext
-          rfl
-        · rfl
-      right_inv := fun p => by
-        obtain ⟨⟨M, S⟩, hpos, hsum, hsub⟩ := p
-        apply Subtype.ext
-        apply Prod.ext
-        · rfl
-        · rfl }
-
-end Overpartition
-end Nat
 
 namespace Nat
 
