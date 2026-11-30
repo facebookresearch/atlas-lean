@@ -3,14 +3,12 @@
 On a bounded domain $\Omega \subset \mathbb{R}^n$ with smooth boundary and Neumann conditions, let $I_1, I_2$ be humans infected with the sensitive and the resistant strain and $I_{v1}, I_{v2}$ the correspondingly infected mosquitoes. Total human density is at its stable steady state $N(x)$ and total mosquito density at its globally stable $\omega$-periodic state $M^*(t,x)$. With vector-bias parameters $p \ge l > 0$ (probabilities that a mosquito picks an infectious, resp. susceptible, human), biting rate $\beta(t,x)$ ($\omega$-periodic), and $Q = p(I_1+I_2) + l(N - I_1 - I_2)$,
 
 $$
-
 \begin{aligned}
 \partial_t I_1 &= D_h\Delta I_1 - (d+\gamma_1)I_1 + \frac{c_1\beta\,l\,(N - I_1 - I_2)}{Q}\,I_{v1},\\
 \partial_t I_{v1} &= D_v\Delta I_{v1} - \eta I_{v1} + \frac{\alpha_1\beta\,p\,I_1}{Q}\,(M^* - I_{v1} - I_{v2}),\\
 \partial_t I_2 &= D_h\Delta I_2 - (d+\gamma_2)I_2 + \frac{c_2\beta\,l\,(N - I_1 - I_2)}{Q}\,I_{v2},\\
 \partial_t I_{v2} &= D_v\Delta I_{v2} - \eta I_{v2} + \frac{\alpha_2\beta\,p\,I_2}{Q}\,(M^* - I_{v1} - I_{v2}),
 \end{aligned}
-
 $$
 
 where the mosquito death rate $\eta(t,x)$ is $\omega$-periodic. The system generates an $\omega$-periodic semiflow with a global attractor. The full system is competitive between strains, while each single-strain subsystem is cooperative.
