@@ -102,9 +102,9 @@ private theorem trdeg_le_one (W : WeierstrassCurve F) [W.IsElliptic] :
     exact Algebra.IsAlgebraic.isAlgebraic z
   exact (hb.cardinalMk_eq_trdeg).symm.le
 
-/-- A function with a pole at the origin generates a subfield over which the function field is
-algebraic. -/
-private theorem isAlgebraic_adjoin_of_one_lt (W : WeierstrassCurve F) [W.IsElliptic]
+-- A function with a pole at the origin generates a subfield over which the function field is
+-- algebraic.
+theorem isAlgebraic_adjoin_of_one_lt (W : WeierstrassCurve F) [W.IsElliptic]
     {t : (Affine.baseChange W F).FunctionField} (ht : 1 < W.valuationAtInfinity t) :
     Algebra.IsAlgebraic F⟮t⟯ (Affine.baseChange W F).FunctionField := by
   have hi : AlgebraicIndependent F (fun _ : PUnit.{u + 1} => t) :=
