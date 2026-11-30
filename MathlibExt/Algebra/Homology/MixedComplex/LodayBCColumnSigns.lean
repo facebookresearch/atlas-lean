@@ -59,7 +59,7 @@ theorem lodayColumnSign_eq_triangularSign (p : ℕ) :
     rw [lodayColumnSign_succ, hp]
     rw [show ((p + 1 : ℕ) : ℤ) - 1 = ((p : ℤ) - 1) + 1 by omega,
       Int.triangularSign_succ]
-    simp only [sub_add_cancel, Int.negOnePow_def, Int.uzpow_natCast]
+    simp only [sub_add_cancel, Int.negOnePow_def, uzpow_natCast]
 
 /-- For p∈ℕ, c_{p+1}c_p=(-1)^p as integer units, where c₀=1 and c_{p+1}=c_p(-1)^p. -/
 theorem lodayColumnSign_succ_mul (p : ℕ) :

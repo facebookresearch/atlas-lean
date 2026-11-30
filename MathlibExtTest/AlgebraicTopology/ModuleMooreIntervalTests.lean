@@ -112,7 +112,8 @@ private lemma edge_ne_degenerate : edge ≠ degenerate := by
 
 example : ModuleMooreComplex.normalizedSubmodule M 0 = ⊤ := rfl
 
-example : (ModuleMooreComplex.termEquiv M 0 normalizedSource).val source = (1 : ℤ) := by
+example : (show D _⦋0⦌ →₀ ℤ from
+    (ModuleMooreComplex.termEquiv M 0 normalizedSource).val) source = (1 : ℤ) := by
   rw [ModuleMooreComplex.termEquiv_value, normalizedSource_inclusion]
   exact Finsupp.single_eq_same
 
@@ -126,7 +127,9 @@ example : raw ∈ ModuleMooreComplex.normalizedSubmodule M 1 := raw_member
 example : ModuleCat.freeMk (R := ℤ) edge ∉ ModuleMooreComplex.normalizedSubmodule M 1 := by
   intro h
   have hv := (ModuleMooreComplex.mem_normalizedSubmodule M 0 _).1 h (0 : Fin 1)
-  rw [face_generator, edge_face_one] at hv
+  rw [face_generator] at hv
+  change ModuleCat.freeMk (R := ℤ) (D.δ (1 : Fin 2) edge) = 0 at hv
+  rw [edge_face_one] at hv
   have hc := congrArg (fun f : D _⦋0⦌ →₀ ℤ => f source) hv
   simp only [ModuleCat.freeMk, Finsupp.single_eq_same, Finsupp.zero_apply] at hc
   exact one_ne_zero hc
@@ -141,7 +144,8 @@ example : (ModuleMooreComplex.termEquiv M 0 ((N.d 1 0).hom normalizedEdge)).val 
     normalizedEdge_inclusion]
   exact zeroth_face
 
-example : (ModuleMooreComplex.termEquiv M 0 ((N.d 1 0).hom normalizedEdge)).val target =
+example : (show D _⦋0⦌ →₀ ℤ from
+    (ModuleMooreComplex.termEquiv M 0 ((N.d 1 0).hom normalizedEdge)).val) target =
     (1 : ℤ) := by
   rw [ModuleMooreComplex.termEquiv_d_value, ModuleMooreComplex.termEquiv_value,
     normalizedEdge_inclusion, zeroth_face]
@@ -151,7 +155,9 @@ example : (ModuleMooreComplex.termEquiv M 0 ((N.d 1 0).hom normalizedEdge)).val 
 example : raw ≠ 0 := by
   intro h
   have hc := congrArg (fun f : D _⦋1⦌ →₀ ℤ => f edge) h
-  simp only [raw, ModuleCat.freeMk, Finsupp.sub_apply, Finsupp.single_eq_same,
+  change (Finsupp.single edge (1 : ℤ) - Finsupp.single degenerate 1) edge =
+    (0 : D _⦋1⦌ →₀ ℤ) edge at hc
+  rw [Finsupp.sub_apply, Finsupp.single_eq_same,
     Finsupp.single_eq_of_ne edge_ne_degenerate, Finsupp.zero_apply, sub_zero] at hc
   exact one_ne_zero hc
 
