@@ -17,11 +17,14 @@ open MathlibExt.GameTheory.SocialChoice.May
 local notation "Vote" => Set.Icc (-1 : ℤ) 1
 
 /-- Majority on two voters satisfies all three of May's conditions, through
-`eq_majority_iff`. -/
+`may_majority_iff`. -/
 example : IsAnonymous (majority : (Fin 2 → Vote) → Vote) ∧
     IsNeutral (majority : (Fin 2 → Vote) → Vote) ∧
-    IsPositivelyResponsive (majority : (Fin 2 → Vote) → Vote) :=
-  (eq_majority_iff majority).mp rfl
+    IsPositivelyResponsive (majority : (Fin 2 → Vote) → Vote) := by
+  have h := (MathlibExt.GameTheory.SocialChoice.may_majority_iff
+      (majority : (Fin 2 → Vote) → Vote)).mpr
+    (fun p => rfl)
+  exact ⟨h.1, h.2.1, (isPositivelyResponsive_iff majority).mpr h.2.2⟩
 
 /-- Plural voting with voter `0` counted twice is neutral and positively responsive but
 not anonymous (May's first independence example), on two voters. -/
@@ -47,6 +50,31 @@ example : IsAnonymous (reversedMajority (Voter := Fin 1)) ∧
   ⟨isAnonymous_reversedMajority, isNeutral_reversedMajority,
     not_isPositivelyResponsive_reversedMajority⟩
 
+/-- On one voter the two-thirds rule is majority, hence neutral: the "at least two
+voters" hypothesis of `not_isNeutral_twoThirds` is needed. -/
+example : (twoThirds (Voter := Fin 1)) = majority := by
+  funext p
+  apply Subtype.ext
+  have hconst : p = fun _ => p default :=
+    funext fun i => by rw [Subsingleton.elim i default]
+  have hp : (p default : ℤ) = -1 ∨ (p default : ℤ) = 0 ∨ (p default : ℤ) = 1 := by
+    have h := (p default).2
+    simp only [Set.mem_Icc] at h
+    omega
+  rw [hconst]
+  have h0 : ∀ (v : ℤ), (p default : ℤ) = v → (p (0 : Fin 1) : ℤ) = v :=
+    fun v hv => hv
+  rcases hp with h | h | h <;>
+    simp [twoThirds, majority, signVote, Finset.univ_unique, h0 _ h]
+
+/-- On one vote each way, majority ties at `0`, the two-thirds rule gives `-1`, and
+plural voting follows the doubled voter. -/
+example : ((majority ![(⟨1, by norm_num⟩ : Vote), ⟨-1, by norm_num⟩] : ℤ) = 0) ∧
+    ((twoThirds ![(⟨1, by norm_num⟩ : Vote), ⟨-1, by norm_num⟩] : ℤ) = -1) ∧
+      ((pluralVoting 0 ![(⟨1, by norm_num⟩ : Vote), ⟨-1, by norm_num⟩] : ℤ) = 1) ∧
+        ((pluralVoting 0 ![(⟨-1, by norm_num⟩ : Vote), ⟨1, by norm_num⟩] : ℤ) = -1) := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> decide +kernel
+
 /-- Every indifference-free vote profile of three voters on two alternatives comes from a
 strict profile, and majority reads the same decision off either form. -/
 example : ∃ P : MathlibExt.GameTheory.SocialChoice.ArrowWanted.Profile (Fin 2) (Fin 3),
@@ -60,7 +88,6 @@ example : ∃ P : MathlibExt.GameTheory.SocialChoice.ArrowWanted.Profile (Fin 2)
   exact ⟨P, hP, by rw [hP]⟩
 
 #print axioms isPositivelyResponsive_iff
-#print axioms eq_majority_iff
 #print axioms isNeutral_pluralVoting
 #print axioms isPositivelyResponsive_pluralVoting
 #print axioms not_isAnonymous_pluralVoting
