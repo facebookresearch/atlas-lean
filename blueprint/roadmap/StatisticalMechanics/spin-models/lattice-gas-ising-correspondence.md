@@ -23,8 +23,8 @@ For an attractive gas, $\varepsilon > 0$, the coupling $J$ is ferromagnetic, the
 
 ## Depends on
 
-- [Ising Hamiltonian on a finite graph](ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/hamiltonian.md): $H^{\mathrm{Is}}$ with a uniform field on a regular graph, after scaling $\beta$ by $J > 0$
-- [Ising partition function](ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-z.md): $Z^{\mathrm{Is}}$ in that case
+- [Ising Hamiltonian on a finite graph](ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/hamiltonian.md): on a $q$-regular graph with $\varepsilon \neq 0$, $H^{\mathrm{Is}} = J\,H$ with $J = \varepsilon/4$ and $H$ that unit-coupling Hamiltonian in the uniform field $h/J$, where $h = \mu/2 + q\varepsilon/4$
+- [Ising partition function](ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-z.md): in that case $Z^{\mathrm{Is}}$ is that partition function with $\beta$ replaced by $\beta J$ and the field by $h/J$
 
 ## Proof depends on
 
@@ -32,9 +32,10 @@ None.
 
 ## Expansion
 
-Substitute $n_x n_y = \tfrac14 (1 + \sigma_x + \sigma_y + \sigma_x \sigma_y)$ and $n_x = \tfrac12 (1 + \sigma_x)$; the sum over edges of $\sigma_x + \sigma_y$ equals $\sum_x d_x \sigma_x$. This gives, term by term, $\beta \varepsilon \sum_E n_x n_y + \beta \mu \sum_V n_x = \beta C - \beta H^{\mathrm{Is}}(\sigma)$, which is part 1, and the equality of Boltzmann weights gives part 2. Part 3 is part 1 with $d_x = q$, $|E| = q|V|/2$. The thermodynamic consequences need the infinite-volume theory of the Ising model, for instance [the Curie–Weiss magnet](curie-weiss-mean-field-magnet.md) in mean field or the exact two-dimensional results of the graph's statistical mechanics.
+Substitute $n_x n_y = \tfrac14 (1 + \sigma_x + \sigma_y + \sigma_x \sigma_y)$ and $n_x = \tfrac12 (1 + \sigma_x)$; the sum over edges of $\sigma_x + \sigma_y$ equals $\sum_x d_x \sigma_x$. This gives, term by term, $\beta \varepsilon \sum_E n_x n_y + \beta \mu \sum_V n_x = \beta C - \beta H^{\mathrm{Is}}(\sigma)$, which is part 1, and the equality of Boltzmann weights gives part 2. Part 3 is part 1 with $d_x = q$, $|E| = q|V|/2$. Arovas (Sec. 7.2) writes the same substitution $\sigma = 2n - 1$ for a general pair potential $V$, with couplings $-V/4$ and field $\tfrac12 k_BT\ln\xi - \tfrac14\sum' V$; nearest-neighbour $V = -\varepsilon$ and $\xi = e^{\beta\mu}$ (the momentum factor absorbed into $\mu$) give the couplings of part 1. The thermodynamic consequences need the infinite-volume theory of the Ising model, for instance [the Curie–Weiss magnet](curie-weiss-mean-field-magnet.md) in mean field or the exact two-dimensional results of the graph's statistical mechanics.
 
 ## Sources
 
 - T. D. Lee and C. N. Yang, "Statistical Theory of Equations of State and Phase Transitions. II. Lattice Gas and Ising Model", *Physical Review* 87 (1952), 410–419. [doi:10.1103/PhysRev.87.410](https://doi.org/10.1103/PhysRev.87.410)
+- D. Arovas, *Thermodynamics and Statistical Mechanics*, Sec. 7.2, "Fluids, Magnets, and the Ising Model": the lattice-gas Hamiltonian, its Ising form with $\sigma = 2n - 1$, the couplings and field, and the correspondence of the liquid–gas and magnetic phase diagrams. [LibreTexts edition](https://phys.libretexts.org/Bookshelves/Thermodynamics_and_Statistical_Mechanics/Thermodynamics_and_Statistical_Mechanics_(Arovas)/07%3A_Mean_Field_Theory_of_Phase_Transitions/7.02%3A_Fluids_Magnets_and_the_Ising_Model)
 - L. Susskind, The Theoretical Minimum, Statistical Mechanics (Spring 2013), lecture 10, "Liquid-gas phase transition". [lecture page](https://theoreticalminimum.com/courses/statistical-mechanics/2013/spring/lecture-10)

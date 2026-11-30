@@ -19,9 +19,10 @@ Hence it is $2dDt-2dD\tau_p+o(1)$ as $t\to\infty$ (diffusive) and $d\,(k_BT/m)\,
 
 ## Expansion
 
-The stationary velocity is an Ornstein–Uhlenbeck process with covariance $(k_BT/m)e^{-|s|/\tau_p}$; the noise strength is fixed so that this variance is the equipartition value (fluctuation–dissipation). Integrating the covariance twice over $[0,t]^2$ gives the formula per component. The large-time law alone follows from Einstein's balance of drift against diffusion in a gravitational field, as in the sources.
+The stationary velocity is an Ornstein–Uhlenbeck process with covariance $(k_BT/m)e^{-|s|/\tau_p}$; the noise strength is fixed so that this variance is the equipartition value (fluctuation–dissipation). Integrating the covariance twice over $[0,t]^2$ gives the formula per component. Equivalently, $z = d\langle x^2\rangle/dt$ obeys $m\,dz/dt + z/\mu = 2k_BT$ when the mean squared velocity stays $k_BT/m$ (Intaglietta's notes, Eqs. (1)–(11), with friction coefficient $f = 1/\mu$); the stationary start gives $z(0) = 0$, which fixes the integration constant, and integrating once more gives the formula, while the notes keep only the large-time limit, Eqs. (12)–(14). The large-time law alone follows from Einstein's balance of drift against diffusion in a gravitational field, as in the sources.
 
 ## Sources
 
 - R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I, New Millennium Edition (Basic Books, 2010), online edition by the California Institute of Technology, Secs. 41-1 and 41-4: [Chapter 41](https://www.feynmanlectures.caltech.edu/I_41.html).
+- M. Intaglietta, Brownian motion and diffusion, guest lecture notes for BENG 221, University of California San Diego, Eqs. (1)–(14): [lecture notes](https://isn.ucsd.edu/courses/beng221/lectures/beng221-Brownian-motion-notes.pdf).
 - A. Einstein, Über die von der molekularkinetischen Theorie der Wärme geforderte Bewegung von in ruhenden Flüssigkeiten suspendierten Teilchen, *Annalen der Physik* 322 (1905) 549–560, [doi:10.1002/andp.19053220806](https://doi.org/10.1002/andp.19053220806).

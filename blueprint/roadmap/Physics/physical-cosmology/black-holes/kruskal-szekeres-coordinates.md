@@ -36,6 +36,7 @@ Part 1: $UV = -e^{(v-u)/4M} = -e^{r^*/2M}$ and $-V/U = e^{(u+v)/4M}$. Part 2: $g
 
 ## Sources
 
+- D. Tong, [*General Relativity*](https://www.damtp.cam.ac.uk/user/tong/gr/gr.pdf), Cambridge Part III lecture notes (2019), §6.1.4, Eqs. (6.11)–(6.15), pp. 247–248: the null coordinates $u, v$, the definition of $U, V$, the relations for $UV$ and $U/V$, the metric $-(32(GM)^3/r)e^{-r/2GM}dU\,dV + r^2d\Omega^2$, the horizons $U = 0$ and $V = 0$, and the singularity $UV = 1$. The explicit inverse through the principal branch $W_0$ of the Lambert function is a consequence of (6.13).
 - M. D. Kruskal, "Maximal Extension of Schwarzschild Metric", *Physical Review* 119 (1960), 1743–1745. [doi:10.1103/PhysRev.119.1743](https://doi.org/10.1103/PhysRev.119.1743)
 - G. Szekeres, "On the singularities of a Riemannian manifold", *Publicationes Mathematicae Debrecen* 7 (1960), 285–301.
 - L. Susskind and A. Cabannes, *General Relativity: The Theoretical Minimum*, Basic Books, New York, 2023, ISBN 978-1-5416-0177-2, Lecture 8 (formation of a black hole; Kruskal coordinates). [publisher series page](https://www.hachettebookgroup.com/series/the-theoretical-minimum/)

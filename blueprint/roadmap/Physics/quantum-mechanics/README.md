@@ -29,4 +29,3 @@ Nonrelativistic quantum mechanics: states, observables and the Born rule in fini
 - [Electronic models in solids](electronic-models-in-solids/README.md)
 - [Finite fermionic Fock space](finite-fermionic-fock-space/README.md)
 - [Undecidable problems in quantum physics](undecidable-problems-in-quantum-physics/README.md)
-- [Uncertainty estimate of the hydrogen ground state](uncertainty-estimate-of-the-hydrogen-ground-state.md)

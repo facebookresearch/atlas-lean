@@ -11,7 +11,7 @@ $$
 1. $A_N$ and $A_S$ are smooth on $U_N$ and $U_S$, $\nabla \times A_N = B$ on $U_N$ and $\nabla \times A_S = B$ on $U_S$, and on $U_N \cap U_S$, $A_N - A_S = \nabla(2g\varphi)$.
 2. No smooth vector field $A$ on all of $X$ has $\nabla \times A = B$ unless $g = 0$.
 3. The gauge transformation relating the two patches multiplies wave functions by $e^{2ieg\varphi/\hbar}$. This is a smooth single-valued function on $U_N \cap U_S$ if and only if $2eg/\hbar \in \mathbb{Z}$.
-4. Equivalently: there is a Hermitian line bundle over $X$ with a unitary connection whose curvature two-form is $(e/\hbar)$ times the flux form of $B$ if and only if $(e/\hbar) \cdot 4\pi g \in 2\pi\mathbb{Z}$, and then the first Chern number over a sphere about the origin is $2eg/\hbar$.
+4. Equivalently: there is a Hermitian line bundle over $X$ with a unitary connection whose curvature two-form is $-i(e/\hbar)$ times the flux form of $B$ (the connection $d - i(e/\hbar)A$ of the coupling above, with $A = A_N$ on $U_N$ and $A = A_S$ on $U_S$) if and only if $(e/\hbar) \cdot 4\pi g \in 2\pi\mathbb{Z}$, and then the first Chern number over a sphere about the origin, $\frac{i}{2\pi}\int_{S^2}$ of the curvature, is $2eg/\hbar$.
 
 If a single monopole of charge $g \neq 0$ exists, part 3 forces every electric charge to be an integer multiple of $\hbar/(2g)$. The unit conventions matter: with $B = g\hat r/r^2$ and the coupling $eA$ above, the condition is $eg = n\hbar/2$; in Gaussian units with $B = g\hat r/r^2$ and coupling $eA/c$ it reads $eg = n\hbar c/2$.
 

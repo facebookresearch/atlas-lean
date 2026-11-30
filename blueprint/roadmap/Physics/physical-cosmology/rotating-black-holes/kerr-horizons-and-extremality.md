@@ -6,7 +6,7 @@ Setting: the Kerr metric and conventions of [Kerr metric in Boyer–Lindquist co
 
 1. If $|a| < M$, $\Delta$ has two distinct zeros $r_{-} < r_{+}$, with $0 \le r_{-} < M < r_{+} \le 2M$ and $r_- = 0$ only for $a = 0$. If $|a| = M$ (extremal), $\Delta = (r - M)^2$ has the double zero $r = M$. If $|a| > M$, $\Delta > 0$ for every real $r$.
 2. For a constant $c \neq 0$ with $\Delta(c) \neq 0$, the hypersurface $\{r = c\}$ of the Boyer–Lindquist chart is timelike if $\Delta(c) > 0$ and spacelike if $\Delta(c) < 0$; so for $|a| < M$ the differential $dr$ is timelike in $r_- < r < r_+$, $r$ is strictly monotone along every causal curve there, and $r$ or $-r$, according to the time orientation, is a time function on that region.
-3. In ingoing Kerr coordinates $v = t + \int (r^2 + a^2)\Delta^{-1} dr$, $\tilde\phi = \phi + \int a \Delta^{-1} dr$, the metric extends analytically across the zeros of $\Delta$, and for $a \neq 0$, $|a| \le M$, each hypersurface $\{r = r_\pm\}$ is a smooth null hypersurface. For $a = 0$ only $\{r = 2M\}$ is such a hypersurface: $r_- = 0$ lies on $\Sigma = 0$, which the chart excludes.
+3. In ingoing Kerr coordinates $v = t + \int (r^2 + a^2)\Delta^{-1} dr$, $\tilde\phi = \phi + \int a \Delta^{-1} dr$, the metric extends analytically across every root of $\Delta$ at which $\Sigma\ne0$, and for $a \neq 0$, $|a| \le M$, each hypersurface $\{r = r_\pm\}$ is a smooth null hypersurface. For $a = 0$ only $\{r = 2M\}$ is such a hypersurface: $r_- = 0$ lies on $\Sigma = 0$, which the chart excludes.
 4. At the endpoint $|a| = M$ the region between the horizons is empty; for $|a| > M$ the ring singularity at $\Sigma = 0$ is not hidden behind any horizon.
 
 ## Depends on
@@ -25,4 +25,6 @@ Part 1 is the quadratic formula; $r_+ \le 2M$ and $r_- \ge 0$ follow from $0 \le
 
 - R. H. Boyer and R. W. Lindquist, "Maximal analytic extension of the Kerr metric", Journal of Mathematical Physics 8 (1967), 265–281. https://doi.org/10.1063/1.1705193
 - B. Carter, "Global structure of the Kerr family of gravitational fields", Physical Review 174 (1968), 1559–1571. https://doi.org/10.1103/PhysRev.174.1559
-- M. Visser, "The Kerr spacetime: a brief introduction", arXiv:0706.0622v3. https://arxiv.org/abs/0706.0622v3
+- M. Visser, "The Kerr spacetime: a brief introduction", arXiv:0706.0622v3, §9 (the zeros $r_\pm$ of $\Delta$ are coordinate, not curvature, singularities). https://arxiv.org/abs/0706.0622v3
+- D. Tong, [*General Relativity*](https://www.damtp.cam.ac.uk/user/tong/gr/gr.pdf), Cambridge Part III lecture notes (2019), §6.3.2: $\Delta = (r - r_+)(r - r_-)$, the extremal bound $a \le GM$, and the continuation across $r = r_\pm$ in the Kerr coordinates (6.29).
+- H. S. Reall, [*Black Holes*](http://www.damtp.cam.ac.uk/user/hsr1000/black_holes_lectures_2024.pdf), Cambridge Part III (2024), §7.3, Eqs. (7.4)–(7.9): Kerr coordinates, the metric (7.7) smooth at $r = r_+$, and $r = r_+$ as a null hypersurface.

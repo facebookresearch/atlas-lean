@@ -1,6 +1,6 @@
 # Plane gravitational waves in linearized gravity
 
-Small perturbations $h$ of flat spacetime obey a wave equation in the Lorenz gauge. In the transverse-traceless gauge a vacuum plane wave has exactly two polarizations, and it makes the proper separation of free test masses oscillate with half the wave's amplitude.
+Small perturbations $h$ of flat spacetime obey a wave equation in the Lorenz gauge. In the transverse-traceless gauge a vacuum plane wave has exactly two polarizations. For two free test masses separated along a transverse direction, the fractional change of their proper separation is half the strain projected on that direction.
 
 Let $\eta = \operatorname{diag}(-1, 1, 1, 1)$ on $\mathbb{R}^4$ (with $c = 1$) and consider metrics $g = \eta + h$ with $h_{\mu\nu}$ symmetric and smooth, to first order in $h$. Put $\bar h_{\mu\nu} = h_{\mu\nu} - \tfrac12 \eta_{\mu\nu} h$ with $h = \eta^{\mu\nu}h_{\mu\nu}$, and $\Box = \eta^{\mu\nu}\partial_\mu\partial_\nu$.
 
@@ -32,6 +32,6 @@ Prerequisites a good expansion adds as pages: the linearized Christoffel symbols
 
 ## Sources
 
-- É. É. Flanagan and S. A. Hughes, "The basics of gravitational wave theory", *New Journal of Physics* 7 (2005), 204. [doi:10.1088/1367-2630/7/1/204](https://doi.org/10.1088/1367-2630/7/1/204)
+- É. É. Flanagan and S. A. Hughes, "The basics of gravitational wave theory", *New Journal of Physics* 7 (2005), 204. [doi:10.1088/1367-2630/7/1/204](https://doi.org/10.1088/1367-2630/7/1/204); [arXiv:gr-qc/0501041v3](https://arxiv.org/abs/gr-qc/0501041v3), §2.1: Eq. (2.3) (linearized Riemann tensor, gauge invariant under (2.8)), Eqs. (2.8)–(2.16) (gauge transformations, Lorenz gauge and $\Box\bar h_{ab} = 0$ in vacuum), Eqs. (2.18)–(2.28) (transverse-traceless gauge, the polarizations $h_+$ and $h_\times$, and the residual gauge transformation that reaches it), Eq. (2.21) ($R_{itjt} = -\tfrac12 \ddot h^{\mathrm{TT}}_{ij}$), pp. 5–8; §3: Eqs. (3.5)–(3.6) (proper separation of test masses on the $x$ axis) and (3.10)–(3.13) (geodesic deviation, $\delta L^i = \tfrac12 h^{\mathrm{TT}}_{ij} L^j_0$, $\delta L_x / L = \tfrac12 h_+$), pp. 14–16. Their gauge vector has the opposite sign, $h'_{ab} = h_{ab} - 2\partial_{(a}\xi_{b)}$, and they call the Lorenz gauge the Lorentz gauge.
 - L. Susskind and A. Cabannes, *General Relativity: The Theoretical Minimum*, Basic Books, New York, 2023, ISBN 978-1-5416-0177-2, Lecture 10 (gravitational waves). [publisher series page](https://www.hachettebookgroup.com/series/the-theoretical-minimum/)
 - L. Susskind, The Theoretical Minimum, General Relativity (Fall 2012), lecture 10, "Gravity waves". [lecture page](https://theoreticalminimum.com/courses/general-relativity/2012/fall/lecture-10)

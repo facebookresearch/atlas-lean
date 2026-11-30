@@ -19,7 +19,7 @@ The *derived-observable map* $\Phi \colon P \to \mathbb{R}^8$ has the components
 7. ringdown frequency $f_{220} = \dfrac{F(\chi_f)}{2\pi T (1 + z) M_f}$;
 8. ringdown damping time $\tau_{220} = \dfrac{Q(\chi_f)}{\pi f_{220}}$.
 
-Components 5 and 6 are the cycle count and time to coalescence of the [leading-order chirp](leading-order-quadrupole-chirp.md), and components 2 and 3 are the quantities bounded by the [energy-balance page](radiated-energy-and-remnant-mass-bound.md).
+Components 5 and 6 are the cycle count and the elapsed time between the band edges $f_1$ and $f_2$ of the [leading-order chirp](leading-order-quadrupole-chirp.md) (component 6 is the difference $\tau(f_1) - \tau(f_2)$ of its times to coalescence, not itself a time to coalescence), and components 2 and 3 are the quantities bounded by the [energy-balance page](radiated-energy-and-remnant-mass-bound.md).
 
 **Properties.**
 

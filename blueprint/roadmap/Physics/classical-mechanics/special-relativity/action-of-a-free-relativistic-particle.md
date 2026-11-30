@@ -32,5 +32,6 @@ Part 1: differentiate $L$; the inverse map follows by solving $|p|^2 = m^2 |v|^2
 
 ## Sources
 
+- D. Tong, *String Theory*, [lecture notes](https://www.damtp.cam.ac.uk/user/tong/string/string.pdf), University of Cambridge, §1.1, Eqs. (1.1) (the action, with momentum and energy), (1.2) (the action as proper time) and (1.6) (Lorentz invariance), in units with $c = 1$.
 - L. Susskind and A. Friedman, *Special Relativity and Classical Field Theory: The Theoretical Minimum*, Basic Books, New York, 2017, ISBN 978-0-465-09334-2, Lecture 3 (relativistic laws of motion; the action of a free particle and $E = mc^2$). [publisher series page](https://www.hachettebookgroup.com/series/the-theoretical-minimum/)
 - L. Susskind, The Theoretical Minimum, Special Relativity and Electrodynamics (Spring 2012), lecture 3, "Relativistic laws of motion and E = mc^2". [lecture page](https://theoreticalminimum.com/courses/special-relativity-and-classical-field-theory/2012/spring/lecture-3)

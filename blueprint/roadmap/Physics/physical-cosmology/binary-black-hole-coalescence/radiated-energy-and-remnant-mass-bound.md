@@ -1,6 +1,6 @@
 # Radiated energy and the remnant-mass bound in a binary black-hole merger
 
-The energy a binary black-hole merger radiates is the drop in Bondi mass between early and late times, which is never negative. If horizon area does not decrease and the remnant is a Kerr black hole, the remnant mass is at least $\sqrt{(A_1 + A_2)/16\pi}$, so two nonspinning holes radiate at most $1 - 1/\sqrt2$ of their mass.
+The energy a binary black-hole merger radiates is the drop in Bondi mass between early and late times, which is never negative. If horizon area does not decrease and the remnant is a Kerr black hole, the remnant mass is at least $\sqrt{(A_1 + A_2)/16\pi}$, so two nonspinning holes radiate at most $1 - 1/\sqrt2$ of their mass if their sum is the initial Bondi mass.
 
 Work in units $G = c = 1$. Consider a vacuum spacetime that is asymptotically flat at future null infinity, with Bondi mass $M_B(u)$ on the cuts $u = \mathrm{const}$ of null infinity, and assume:
 

@@ -28,5 +28,6 @@ Part 1: substituting $u = e^{-ik\tau}(1 - i/(k\tau))$ verifies the equation, its
 
 ## Sources
 
+- D. Baumann, "TASI Lectures on Inflation", [arXiv:0907.5424v2](https://arxiv.org/abs/0907.5424v2), §12.2, Eqs. (189) (the normalization) and (192)–(200) (the Bunch–Davies condition, the de Sitter mode equation and its solutions, the unique mode function, $|v_k|^2/a^2 = H^2(1 + k^2\tau^2)/(2k^3)$ and the limit $(H/2\pi)^2$).
 - T. S. Bunch and P. C. W. Davies, "Quantum field theory in de Sitter space: renormalization by point-splitting", *Proceedings of the Royal Society of London A* 360 (1978), 117–134. [doi:10.1098/rspa.1978.0060](https://doi.org/10.1098/rspa.1978.0060)
 - L. Susskind, The Theoretical Minimum, Cosmology (Winter 2013), lecture 10, "Inhomogeneities and quantum fluctuations" (the damped oscillator model of a mode in an expanding universe). [lecture page](https://theoreticalminimum.com/courses/cosmology/2013/winter/lecture-10)

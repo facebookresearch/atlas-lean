@@ -2,7 +2,7 @@
 
 A nonrelativistic point charge $q$ with acceleration $a$ radiates power $q^2a^2/(6\pi\varepsilon_0c^3)$; a charge oscillating as $x_0\cos\omega t$ radiates mean power $q^2\omega^4x_0^2/(12\pi\varepsilon_0c^3)$, so a bound charge of mass $m$ loses oscillation energy at relative rate $\gamma_{\mathrm{rad}} = q^2\omega^2/(6\pi\varepsilon_0mc^3)$.
 
-Setting: vacuum Maxwell equations (the case $\epsilon = \varepsilon_0$, $\mu = \mu_0$, $\sigma = 0$ of [Maxwell's equations in a linear medium](../rectangular-waveguides/maxwell-equations-in-a-homogeneous-linear-medium.md)), a point charge $q$ with trajectory $\mathbf r(t)$, speed $|\dot{\mathbf r}|\ll c$, observed at distance $r\to\infty$. The far field is $\mathbf E = \frac{q}{4\pi\varepsilon_0c^2r}\,\hat{\mathbf n}\times(\hat{\mathbf n}\times\ddot{\mathbf r}(t-r/c))$ to leading order in $1/r$ and in $|\dot{\mathbf r}|/c$, and the outgoing Poynting flux through a large sphere gives
+Setting: a point charge $q$ with trajectory $\mathbf r(t)$ and speed $|\dot{\mathbf r}|\ll c$, observed at distance $r\to\infty$, with the field given by the vacuum Maxwell equations with the point-charge source (retarded solution); outside the charge the field solves the source-free equations of the linked page (the case $\epsilon = \varepsilon_0$, $\mu = \mu_0$, $\sigma = 0$ of [Maxwell's equations in a linear medium](../rectangular-waveguides/maxwell-equations-in-a-homogeneous-linear-medium.md)). The far field is $\mathbf E = \frac{q}{4\pi\varepsilon_0c^2r}\,\hat{\mathbf n}\times(\hat{\mathbf n}\times\ddot{\mathbf r}(t-r/c))$ to leading order in $1/r$ and in $|\dot{\mathbf r}|/c$, and the outgoing Poynting flux through a large sphere gives
 
 $$P = \frac{q^2|\ddot{\mathbf r}|^2}{6\pi\varepsilon_0c^3}.$$
 

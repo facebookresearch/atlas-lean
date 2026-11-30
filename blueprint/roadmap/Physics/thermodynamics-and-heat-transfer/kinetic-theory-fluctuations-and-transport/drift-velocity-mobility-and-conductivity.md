@@ -2,7 +2,7 @@
 
 In the relaxation-time model, a particle of mass $m$ whose velocity is randomised by collisions at mean intervals $\tau$ acquires under a constant force $F$ the mean drift velocity $v_d = F\tau/m$; its mobility is $\mu = \tau/m$, and $n$ carriers of charge $q$ per unit volume give conductivity $\sigma = nq^2\tau/m$.
 
-**Model.** Collisions occur at the times of a Poisson process of rate $1/\tau$, $\tau>0$; right after each collision the velocity has mean zero, independently of the past; between collisions the particle accelerates at $F/m$. **Definitions and consequences.** In the stationary regime the mean velocity is
+**Model.** Collisions occur at the times of a Poisson process of rate $1/\tau$, $\tau>0$; the velocities right after the collisions are independent of the collision times (in particular of the following flight times) and have mean zero, with $\mathbb E|\text{velocity}|$ bounded (for instance, independent and identically distributed with mean zero and finite mean speed); between collisions the particle accelerates at $F/m$. **Definitions and consequences.** In the stationary regime the mean velocity is
 
 $$v_d = \frac{F}{m}\,\mathbb E[\text{time since last collision}] = \frac{F\tau}{m},$$
 
@@ -18,7 +18,7 @@ None.
 
 ## Expansion
 
-For a stationary Poisson process the backward recurrence time (age since the last event) is exponential with mean $\tau$, not $\tau/2$: a randomly chosen instant falls preferentially in long intervals. The velocity at that instant has mean $(F/m)$ times the age, which gives $v_d$. The model is linear in $F$ and neglects any change of $\tau$ with the drift.
+For a stationary Poisson process the backward recurrence time (age since the last event) is exponential with mean $\tau$, not $\tau/2$: a randomly chosen instant falls preferentially in long intervals. The velocity at that instant is the velocity right after the last collision plus $(F/m)$ times the age; the first term has mean zero because the reset velocities are independent of the collision times, so the mean is $(F/m)\tau = v_d$. Mean zero alone is not enough: the flight interval covering a fixed instant is length-biased, so a reset velocity correlated with the flight time it begins, such as $c\,\mathrm{sgn}(L-\tau\ln2)$ for a flight time $L$ (which has mean zero), would add $c\ln2$ to the mean velocity. The model is linear in $F$ and neglects any change of $\tau$ with the drift.
 
 ## Sources
 

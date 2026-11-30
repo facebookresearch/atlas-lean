@@ -2,7 +2,7 @@
 
 In the dilute-medium model, $N$ bound charges per unit volume, each a damped oscillator of frequency $\omega_0$ and damping rate $\gamma$, give the complex refractive index $n(\omega) = 1+\frac{Nq^2}{2\varepsilon_0m}\,\frac{1}{\omega_0^2-\omega^2+i\gamma\omega}$, valid while $|n-1|\ll1$.
 
-**Definition.** With fields proportional to $e^{i\omega t}$, species $j$ of number density $N_j\ge0$, charge $q_j$, mass $m_j>0$, resonance $\omega_j\ge0$ and damping $\gamma_j\ge0$, and for $\omega>0$ with $\omega\ne\omega_j$ for every $j$ with $\gamma_j = 0$ and $N_jq_j\ne0$ (away from undamped resonances), the dilute-medium index is
+**Definition.** With fields proportional to $e^{i\omega t}$, species $j$ of number density $N_j\ge0$, charge $q_j$, mass $m_j>0$, resonance $\omega_j\ge0$ and damping $\gamma_j\ge0$, and for $\omega>0$ with $\omega\ne\omega_j$ for every $j$ with $\gamma_j = 0$ (away from undamped resonances), the dilute-medium index is
 
 $$n(\omega) = 1 + \sum_j\frac{N_jq_j^2}{2\varepsilon_0m_j}\,\frac{1}{\omega_j^2-\omega^2+i\gamma_j\omega}.$$
 

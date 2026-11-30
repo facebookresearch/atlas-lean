@@ -37,9 +37,9 @@ Observational limit. Pulsar timing has measured neutron-star masses of $2.01 \pm
 
 ## Sources
 
-- J. R. Oppenheimer and G. M. Volkoff, "On Massive Neutron Cores", *Physical Review* 55 (1939), 374–381, abstract. [doi:10.1103/PhysRev.55.374](https://doi.org/10.1103/PhysRev.55.374)
+- J. R. Oppenheimer and G. M. Volkoff, "On Massive Neutron Cores", *Physical Review* 55 (1939), 374–381, abstract ("For masses greater than $\frac34\odot$ there are no static equilibrium solutions"; readable on the [journal abstract page](https://journals.aps.org/pr/abstract/10.1103/PhysRev.55.374)). [doi:10.1103/PhysRev.55.374](https://doi.org/10.1103/PhysRev.55.374)
 - J. R. Oppenheimer and H. Snyder, "On Continued Gravitational Contraction", *Physical Review* 56 (1939), 455–459, first paragraph. [doi:10.1103/PhysRev.56.455](https://doi.org/10.1103/PhysRev.56.455)
-- E. Chavez Nambo and O. Sarbach, "Static spherical perfect fluid stars with finite radius in general relativity: a review", *Revista Mexicana de Física E* 18 (2021), 020208, arXiv:2010.02859v2, Section II D, Theorems 2–4, and Appendix B, Eqs. (B25)–(B26). [arXiv:2010.02859v2](https://arxiv.org/abs/2010.02859v2)
+- E. Chavez Nambo and O. Sarbach, "Static spherical perfect fluid stars with finite radius in general relativity: a review", *Revista Mexicana de Física E* 18 (2021), 020208, arXiv:2010.02859v2, Section II D (conditions (i)–(iv) and Eq. (43)), Theorems 2–4, and Appendix B, Eqs. (B25)–(B26), in the numbering of that arXiv version. [arXiv:2010.02859v2](https://arxiv.org/abs/2010.02859v2)
 - R. C. Tolman, "Static Solutions of Einstein's Field Equations for Spheres of Fluid", *Physical Review* 55 (1939), 364–373 (the companion paper on the static field equations). [doi:10.1103/PhysRev.55.364](https://doi.org/10.1103/PhysRev.55.364)
 - J. Antoniadis et al., "A Massive Pulsar in a Compact Relativistic Binary", *Science* 340 (2013), 1233232, arXiv:1304.6875v1, abstract. [doi:10.1126/science.1233232](https://doi.org/10.1126/science.1233232)
 - E. Fonseca et al., "Refined Mass and Geometric Measurements of the High-Mass PSR J0740+6620", *The Astrophysical Journal Letters* 915 (2021), L12, arXiv:2104.00880v2, abstract. [doi:10.3847/2041-8213/ac03b8](https://doi.org/10.3847/2041-8213/ac03b8)

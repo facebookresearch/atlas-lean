@@ -24,5 +24,5 @@ Use the pullback connection along the two-parameter map; torsion-freeness interc
 
 ## Sources
 
-- David Tong, *General Relativity*, [chapter 3](https://www.damtp.cam.ac.uk/user/tong/gr/grhtml/S3.html), University of Cambridge lecture notes.
+- David Tong, *General Relativity*, [chapter 3](https://www.damtp.cam.ac.uk/user/tong/gr/grhtml/S3.html), University of Cambridge lecture notes, §3.3.4, Eq. (3.128) ($\nabla_X\nabla_X S = R(X, S)X$), with the curvature convention (3.106) of §3.2.2.
 - Leonard Susskind and André Cabannes, [*General Relativity: The Theoretical Minimum*](https://www.hachettebookgroup.com/titles/leonard-susskind/general-relativity/9781541601789/), Basic Books, 2023.

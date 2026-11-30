@@ -42,5 +42,5 @@ which is $\not q = (\not p + \not q - m) - (\not p - m)$ multiplied by the two i
 
 ## Sources
 
-- R. P. Feynman, "Space-Time Approach to Quantum Electrodynamics", Physical Review 76 (1949), 769–789: Compton matrix Eq. (15), p. 776; gauge-invariance argument with the Compton example, p. 780, and Eq. (34), p. 781. https://doi.org/10.1103/PhysRev.76.769
+- R. P. Feynman, "Space-Time Approach to Quantum Electrodynamics", Physical Review 76 (1949), 769–789: Compton matrix Eq. (15), Sec. 4, p. 776; Sec. 8, the gauge-invariance argument with the Compton example ("try putting $e_2 = q_2$ in the matrix (15) for the Compton Effect"), p. 780, and Eq. (34) with the telescoping sum, p. 781. https://doi.org/10.1103/PhysRev.76.769. Open copy of the published article (a scan of the journal pages) in the author's institutional repository: https://authors.library.caltech.edu/records/ppc9p-p4r89 (pp. 776 and 780–781 are pages 8 and 12–13 of the file)
 - J. C. Ward, "An Identity in Quantum Electrodynamics", Physical Review 78 (1950), 182. https://doi.org/10.1103/PhysRev.78.182
