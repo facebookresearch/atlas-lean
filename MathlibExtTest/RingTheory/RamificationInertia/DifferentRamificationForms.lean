@@ -57,3 +57,21 @@ example {A K L B : Type*} [CommRing A] [Field K] [CommRing B] [Field L] [Algebra
       ∫ v in Set.Ioi (-1 : ℝ),
         (1 - (Nat.card (Ideal.upperRamificationGroup G (maximalIdeal B) v) : ℝ)⁻¹) :=
   (different_ramification_properties (K := K) (L := L) hx hxL).2.2.2.2
+
+/-- Without a given generator: (1.54) from the separability of the residue field extension. -/
+example {A K L B : Type*} [CommRing A] [Field K] [CommRing B] [Field L] [Algebra A K]
+    [Algebra B L] [Algebra A B] [Algebra K L] [Algebra A L] [IsScalarTower A K L]
+    [IsScalarTower A B L] [IsDomain A] [IsDiscreteValuationRing A] [IsFractionRing A K]
+    [FiniteDimensional K L] [Algebra.IsSeparable K L] [IsIntegralClosure B A L]
+    [IsIntegrallyClosed A] [IsDomain B] [IsDiscreteValuationRing B] [Module.IsTorsionFree A B]
+    [IsLocalHom (algebraMap A B)] [Module.Finite A B] [Module.Flat A B]
+    [Algebra.HasSeparableResidueFieldsAt A B (maximalIdeal A)]
+    {G : Type*} [Group G] [Fintype G] [DecidableEq G] [MulSemiringAction G B]
+    [IsGaloisGroup G A B] :
+    ((emultiplicity (maximalIdeal B) (differentIdeal A B)).toNat : ℝ) /
+        (maximalIdeal B).ramificationIdx A =
+      ∫ v in Set.Ioi (-1 : ℝ),
+        (1 - (Nat.card (Ideal.upperRamificationGroup G (maximalIdeal B) v) : ℝ)⁻¹) := by
+  obtain ⟨h, hall⟩ :=
+    different_ramification_properties_of_separable_residueField (A := A) (B := B) (G := G) K L
+  exact (hall h.choose h.choose_spec).2.2.2.2
