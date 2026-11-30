@@ -9,6 +9,15 @@ every dimension, and the elementary rule 110 and the Game of Life are computatio
 automata as continuous shift-commuting maps are in
 [full shift and cellular automata](../../../Dynamics/topological-symbolic-dynamics/full-shift-and-cellular-automata/README.md).
 
+## Foundations
+
+- [Cellular automata on groups](group-foundations/README.md): configurations, finite patterns, local rules,
+  the Curtis–Hedlund–Lyndon theorem, reversibility, and finite witnesses of information loss.
+
+The group conventions specialize to the lattice model below.
+
+## Lattice automata and computation
+
 - [Cellular automata on $\mathbb{Z}^d$](cellular-automata-on-z-d.md)
 - [Finite, periodic and Garden-of-Eden configurations](finite-periodic-and-garden-of-eden-configurations.md)
 - [Elementary cellular automata and Wolfram numbers](elementary-cellular-automata-and-wolfram-numbers.md)
