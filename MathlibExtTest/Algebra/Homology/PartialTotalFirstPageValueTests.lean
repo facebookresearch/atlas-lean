@@ -6,11 +6,13 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+module
+
 import MathlibExt.Algebra.Homology.PartialTotalFirstPageDifferential
 import MathlibExt.Algebra.Homology.SpectralObjectMapNaturality
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Category.ModuleCat.Colimits
-import Mathlib.Tactic.Omega
+meta import Lean.Elab.Tactic.Omega
 
 /-!
 # Nonzero coefficient classes in a partial-total filtration
