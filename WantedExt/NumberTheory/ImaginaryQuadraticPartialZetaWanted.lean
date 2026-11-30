@@ -10,6 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import Mathlib.NumberTheory.NumberField.DedekindZeta
+public import MathlibExt.NumberTheory.ModularForms.EisensteinSeriesGamma0Epstein
 
 /-!
 # Partial zeta functions of an imaginary quadratic field as Epstein zeta functions
@@ -52,19 +53,16 @@ public theorem_wanted partialZeta_eq_epsteinZeta {K : Type*} [Field K] [NumberFi
       (1 / (Units.torsionOrder K : ℂ)) * ((2 / d : ℝ) : ℂ) ^ s
     let idealTerm := fun (A : C) (s : ℂ) (I : {I : (Ideal (𝓞 K))⁰ // ClassGroup.mk0 I = A}) ↦
       (Ideal.absNorm (I.1 : Ideal (𝓞 K)) : ℂ) ^ (-s)
-    let epsteinTerm := fun (z s : ℂ) (p : {p : ℤ × ℤ // p ≠ (0, 0)}) ↦
-      (z.im : ℂ) ^ s / (‖(p.1.1 : ℂ) + (p.1.2 : ℂ) * z‖ : ℂ) ^ (2 * s)
     let partialZeta := fun (A : C) (s : ℂ) ↦ ∑' I, idealTerm A s I
-    let epsteinZeta := fun (z s : ℂ) ↦ ∑' p, epsteinTerm z s p
     (∀ A, ∃ b z, IsRep A b z) ∧
     (∀ A b z, IsRep A b z →
       2 * z.im = (FractionalIdeal.absNorm (b : B) : ℝ) * d ∧
       ∀ s, 1 < s.re →
-        Summable (epsteinTerm z s) ∧ partialZeta A s = factor s * epsteinZeta z s) ∧
+        partialZeta A s = factor s * epsteinSeries z s) ∧
     ∀ s, 1 < s.re →
       (∀ A, Summable (idealTerm A s)) ∧
       dedekindZeta K s = (∑ A, partialZeta A s) ∧
       ∀ (b : C → Bˣ) (z : C → ℂ), (∀ A, IsRep A (b A) (z A)) →
-        dedekindZeta K s = factor s * ∑ A, epsteinZeta (z A) s
+        dedekindZeta K s = factor s * ∑ A, epsteinSeries (z A) s
 
 end MetaMathlibExt
