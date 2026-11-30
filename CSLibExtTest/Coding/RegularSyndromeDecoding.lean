@@ -37,9 +37,48 @@ example : ¬ IsRegularWord (word 1 1 0 0) := by
 example : (fun p : Fin 2 × Fin 2 ↦ if p.2 = (![0, 1] : Fin 2 → Fin 2) p.1 then
     (1 : ZMod 2) else 0) = word 1 0 0 1 := by decide
 
+-- Independently enumerate the four position choices and all sixteen binary words.
+private def ofPositions (p : Fin 2 → Fin 2) (c : Fin 2 × Fin 2) : ZMod 2 :=
+  if c.2 = p c.1 then 1 else 0
+
+example : Function.Injective ofPositions := by
+  change ∀ p q, ofPositions p = ofPositions q → p = q
+  decide
+
+example : Set.range ofPositions =
+    {word 1 0 1 0, word 1 0 0 1, word 0 1 1 0, word 0 1 0 1} := by
+  ext x
+  simp only [Set.mem_range, Set.mem_insert_iff, Set.mem_singleton_iff]
+  revert x
+  decide
+
 -- The row [0, 1 | 0, 1] reads the parity of the second bit of each chunk.
 private def parity : Matrix (Fin 1) (Fin 2 × Fin 2) (ZMod 2) :=
   fun _ p ↦ if p.2 = 1 then 1 else 0
+
+private def singleRow (x : Fin 2 × Fin 2 → ZMod 2) : Matrix (Fin 1) (Fin 2 × Fin 2) (ZMod 2) :=
+  fun _ ↦ x
+
+-- The span of a single row is contained in the code exactly when that row is a codeword.
+private theorem mem_parity_iff_row_mul (x : Fin 2 × Fin 2 → ZMod 2) :
+    x ∈ LinearCode.ofParityCheck parity ↔ singleRow x * parityᵀ = 0 := by
+  rw [← LinearCode.ofGenerator_le_ofParityCheck_iff]
+  constructor
+  · intro hx z hz
+    apply (Submodule.span_le.mpr ?_) (LinearCode.mem_ofGenerator_iff_mem_span_rows.mp hz)
+    rintro _ ⟨_, rfl⟩
+    exact hx
+  · intro h
+    exact h (LinearCode.mem_ofGenerator_iff_mem_span_rows.mpr (Submodule.subset_span ⟨0, rfl⟩))
+
+-- The checked bits are both 0 in 1010 and differ in 1001.
+example : word 1 0 1 0 ∈ LinearCode.ofParityCheck parity := by
+  rw [mem_parity_iff_row_mul]
+  decide
+
+example : word 1 0 0 1 ∉ LinearCode.ofParityCheck parity := by
+  rw [mem_parity_iff_row_mul]
+  decide
 
 -- The four regular words split into two fibers: matching positions give zero, mixed give one.
 example (x : Fin 2 × Fin 2 → ZMod 2) :
