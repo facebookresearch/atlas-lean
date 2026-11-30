@@ -3,17 +3,13 @@
 **Networks with balancing kinetics.** For $x = (x_1,\dots,x_n) \in \mathbb{R}_+^n$ (indices circular mod $n$) and inputs $w(t) \in \mathbb{R}_+^n$, consider
 
 $$
-
 \dot x_i = -\eta_{i-1,i}(x) + \sigma_{i,i-1}(x) - \eta_{i+1,i}(x) + \sigma_{i,i+1}(x) - \theta_i(x_i) + \kappa_i(w_i), \qquad i = 1,\dots,n,
-
 $$
 
 where consumption of $x_i$ at rate $\eta_{j,i}$ produces neighbour $x_j$ at rate $\sigma_{j,i}$, $\theta_i$ is positive definite (extra loss), $\kappa_i$ is a class-$\mathcal K$ function or zero, all functions are locally Lipschitz and nonnegative, and $x_i = 0$ implies $\eta_{i\pm1,i}(x) = 0$. Assume the conversion bounds
 
 $$
-
 \sigma_{i,j}(x) \le \ell_{i,j}\,\eta_{i,j}(x) \qquad (j = i \pm 1,\ x \in \mathbb{R}_+^n)
-
 $$
 
 for constants $\ell_{i,j} \ge 0$.
@@ -28,9 +24,7 @@ Then the network is integral input-to-state stable (iISS) with respect to $w$; i
 **Application to SIR.** The SIR endemic model with time-varying recruitment $B(t) \ge 0$,
 
 $$
-
 \dot S = B - \mu S - \beta IS, \qquad \dot I = \beta IS - (\gamma+\mu)I, \qquad \dot R = \gamma I - \mu R,
-
 $$
 
 fits this form with $\ell_{i+1,i} = \ell_{i,i+1} = 1$ and $\theta_i(s) = \mu s$, so it is ISS with respect to $B$, with Lyapunov function $S + I + R$. This holds although the infected subsystem alone is not ISS with respect to $S$: for constant $S > (\gamma+\mu)/\beta$ it produces unbounded $I$. It is only strongly iISS, via $V_I = \log(1+I)$.
