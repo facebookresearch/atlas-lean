@@ -79,8 +79,8 @@ private noncomputable def prefixLoss (x : Fin 3) (b : Bool) : ℝ :=
 private def prefixDraw (i : ℕ) : Bool := decide (i = 0)
 
 -- For the deterministic prefix [true, false], the objectives change from (0, 1, -1) to
--- (0, 1/2, 1/2). The minimizer switches from 2 to 0. At the reference draw false the
--- true minimizers are 0 and 1, so this also tests the direction of the eventual inclusion.
+-- (0, 1/2, 1/2). At n = 2 the empirical minimizer set {0} is a proper subset of the
+-- minimizer set {0, 1} for the reference draw false.
 example :
     {x | IsMinOn (empirical prefixLoss prefixDraw 1) Set.univ x} = {2} ∧
     {x | IsMinOn (empirical prefixLoss prefixDraw 2) Set.univ x} = {0} ∧
