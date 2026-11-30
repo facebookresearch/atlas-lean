@@ -21,12 +21,12 @@ import Mathlib.Tactic.Ring
 /-!
 # Hamilton's fecundity sensitivity
 
-For ages `1, …, N`, assume that all age-specific survival factors are positive, all fecundities
-are nonnegative, and at least one age in this finite interval has positive fecundity. Given a root
-`r` of the Euler–Lotka equation and an age `a` in `1, …, N`, an additive change `ε` in fecundity
-at `a` admits a local root branch through `r`. The derivative at `ε = 0` is the discounted
-survivorship at `a` divided by the generation time at `r`. This is the finite-age form of the
-fecundity indicator, with the positive generation time made explicit by the hypotheses.
+Assume that the survival factor `p a` is positive and the fecundity `m a` is nonnegative at every
+natural age `a` (survivorship uses `p 0`), and that at least one age in `1, …, N` has positive
+fecundity. Given a root `r` of the Euler–Lotka equation and an age `a` in `1, …, N`, an additive
+change `ε` in fecundity at `a` admits a local root branch through `r`. The derivative at `ε = 0` is
+the discounted survivorship at `a` divided by the generation time at `r`. This is the finite-age
+form of the fecundity indicator, with the positive generation time made explicit by the hypotheses.
 
 The proof solves for the perturbation as a function of the growth rate, then uses the
 one-dimensional inverse function theorem at the unperturbed root.
