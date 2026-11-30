@@ -10,19 +10,19 @@ module
 
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Order.Interval.Finset.Fin
-import Mathlib.Combinatorics.Additive.CauchyDavenport
 import Mathlib.Data.Fin.VecNotation
-import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
+import Mathlib.FieldTheory.Finite.Basic
 import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSum
 
 /-!
 # Quadratic-residue-weighted zero-sum constants
 
 For an odd prime $p$, the squares of units in $\mathbb{Z}_p$ give both a weighted Davenport
-constant and a consecutive weighted zero-sum constant of $3$. To force a consecutive block, use
-weight $1$ at the middle term and apply Cauchy–Davenport to the two endpoint weight sets after
-adjoining zero. Once a zero coefficient is dropped at either endpoint, the retained indices
-still form an interval. The lower bound uses a pair with no square-weighted zero-sum subsequence.
+constant and a consecutive weighted zero-sum constant of $3$. A zero term gives a singleton
+block. Otherwise, fix weight $1$ at the middle term and use Mathlib's finite-field theorem on
+sums of quadratic polynomials to find square coefficients at the endpoints. Dropping any zero
+endpoint coefficients leaves a consecutive block. The lower bound uses a pair with no
+square-weighted zero-sum subsequence.
 
 ## References
 
@@ -35,13 +35,13 @@ still form an interval. The lower bound uses a pair with no square-weighted zero
 * For the consecutive constant: Santanu Mondal, Krishnendu Paul, and Shameek Paul, *On a different
   weighted zero-sum constant*, Discrete Mathematics 346 (2023), Article 113350, Theorem 4.
   https://doi.org/10.1016/j.disc.2023.113350
+* The endpoint coefficients come from Mathlib's `FiniteField.exists_root_sum_quadratic` in
+  `Mathlib.FieldTheory.Finite.Basic`, applied to $xX^2$ and $yX^2-z$ for nonzero $x,y$.
 * The two-term obstruction is reused from `exists_pair_units_avoiding_prime_squareWeights` in
   `MathlibExt.Combinatorics.Additive.SquareWeightedZeroSum`, formalizing Krishnendu Paul and
   Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer Sequences 27 (2024),
   Article 24.6.6, pp. 1–16, Proposition 17 (p. 8).
 -/
-
-open scoped Pointwise
 
 namespace MetaMathlibExt
 
@@ -64,74 +64,23 @@ set_option quotPrecheck false in
 /-- `U(n)²`, the squares of units of `ℤ_n`. -/
 local notation "unitSqSet" n:max => {x : ZMod n | ∃ y : ZMod n, IsUnit y ∧ y ^ 2 = x}
 
--- The nonzero fibres of the squaring map have size two; only zero has a single root.
-private lemma card_all_squares {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
-    ((Finset.univ : Finset (ZMod p)).image (fun u => u ^ 2)).card = (p + 1) / 2 := by
-  classical
-  let Q := (Finset.univ : Finset (ZMod p)).image (fun u => u ^ 2)
-  let S := (Finset.univ : Finset (ZMod p)).erase 0
-  have hQ0 : 0 ∈ Q := Finset.mem_image.mpr ⟨0, Finset.mem_univ _, by simp⟩
-  have hmaps : (S : Set (ZMod p)).MapsTo (fun u => u ^ 2) (Q.erase 0) := by
-    intro u hu
-    have hu0 : u ≠ 0 := (Finset.mem_erase.mp (Finset.mem_coe.mp hu)).1
-    exact Finset.mem_erase.mpr ⟨pow_ne_zero _ hu0, Finset.mem_image_of_mem _ (Finset.mem_univ _)⟩
-  have hfiber (a : ZMod p) (ha : a ∈ Q.erase 0) :
-      (S.filter fun u => u ^ 2 = a).card = 2 := by
-    obtain ⟨ha0, haQ⟩ := Finset.mem_erase.mp ha
-    obtain ⟨u, -, hu⟩ := Finset.mem_image.mp haQ
-    have hsq : IsSquare a := ⟨u, by simpa only [pow_two] using hu.symm⟩
-    have heq : (S.filter fun u => u ^ 2 = a) = {u : ZMod p | u ^ 2 = a}.toFinset := by
-      ext v
-      simp only [S, Finset.mem_filter, Finset.mem_erase, Finset.mem_univ, and_true,
-        Set.mem_toFinset, Set.mem_ofPred_eq]
-      exact ⟨And.right, fun hv => ⟨fun hv0 => ha0 (by simpa [hv0] using hv.symm), hv⟩⟩
-    have h := quadraticChar_card_sqrts ((ZMod.ringChar_zmod_n p).trans_ne hp2) a
-    rw [heq]
-    exact_mod_cast (by simpa [(quadraticChar_one_iff_isSquare ha0).mpr hsq] using h :
-      ({u : ZMod p | u ^ 2 = a}.toFinset.card : ℤ) = 2)
-  have hcount : S.card = (Q.erase 0).card * 2 := by
-    rw [Finset.card_eq_sum_card_fiberwise hmaps]
-    simp [Finset.sum_congr rfl hfiber]
-  have hS : S.card + 1 = p := by
-    simpa only [ZMod.card, Finset.card_univ] using
-      Finset.card_erase_add_one (Finset.mem_univ (0 : ZMod p))
-  have hQ := Finset.card_erase_add_one hQ0
-  change Q.card = _
-  omega
-
--- Scaling the squares by either nonzero endpoint preserves their cardinality.
+open Polynomial in
 private lemma exists_scaled_squares_add_eq {p : ℕ} (hp : p.Prime) [Fact p.Prime] (hp2 : p ≠ 2)
     {x y : ZMod p} (hx : x ≠ 0) (hy : y ≠ 0) (z : ZMod p) :
     ∃ u v : ZMod p, u ^ 2 * x + v ^ 2 * y = z := by
-  classical
-  let Q := (Finset.univ : Finset (ZMod p)).image (fun u => u ^ 2)
-  let A := Q.image (fun a => a * x)
-  let B := Q.image (fun b => b * y)
-  have hA : A.card = (p + 1) / 2 :=
-    (Finset.card_image_of_injective _ (mul_left_injective₀ hx)).trans (card_all_squares hp2)
-  have hB : B.card = (p + 1) / 2 :=
-    (Finset.card_image_of_injective _ (mul_left_injective₀ hy)).trans (card_all_squares hp2)
-  have h0 : 0 ∈ Q := Finset.mem_image.mpr ⟨0, Finset.mem_univ _, by simp⟩
-  have hAne : A.Nonempty := (Finset.Nonempty.image ⟨0, h0⟩ _)
-  have hBne : B.Nonempty := (Finset.Nonempty.image ⟨0, h0⟩ _)
-  have hcard := ZMod.cauchy_davenport hp hAne hBne
-  have hodd := hp.odd_of_ne_two hp2
-  have hsum : p ≤ (A + B).card := by
-    rw [hA, hB] at hcard
-    have hm : min p ((p + 1) / 2 + (p + 1) / 2 - 1) = p := by
-      obtain ⟨m, hm⟩ := hodd
-      omega
-    rwa [hm] at hcard
-  have hcover : A + B = Finset.univ := Finset.eq_univ_of_card (A + B) <| by
+  have hf : (C x * X ^ 2).degree = 2 := degree_C_mul_X_pow 2 hx
+  have hy2 : (C y * X ^ 2).degree = 2 := degree_C_mul_X_pow 2 hy
+  have hlt : (C z).degree < (C y * X ^ 2).degree := by
+    rw [hy2]
+    exact degree_C_le.trans_lt (by decide)
+  have hg : (C y * X ^ 2 - C z).degree = 2 := (degree_sub_eq_left_of_degree_lt hlt).trans hy2
+  have hodd : Fintype.card (ZMod p) % 2 = 1 := by
     rw [ZMod.card]
-    exact le_antisymm (by simpa only [ZMod.card] using Finset.card_le_univ (A + B)) hsum
-  have hz : z ∈ A + B := hcover ▸ Finset.mem_univ z
-  obtain ⟨a, ha, b, hb, hab⟩ := Finset.mem_add.mp hz
-  obtain ⟨a', ha', rfl⟩ := Finset.mem_image.mp ha
-  obtain ⟨b', hb', rfl⟩ := Finset.mem_image.mp hb
-  obtain ⟨u, -, rfl⟩ := Finset.mem_image.mp ha'
-  obtain ⟨v, -, rfl⟩ := Finset.mem_image.mp hb'
-  exact ⟨u, v, hab⟩
+    obtain ⟨k, hk⟩ := hp.odd_of_ne_two hp2
+    omega
+  obtain ⟨u, v, huv⟩ := FiniteField.exists_root_sum_quadratic hf hg hodd
+  simp only [eval_mul, eval_C, eval_pow, eval_X, eval_sub] at huv
+  exact ⟨u, v, by linear_combination huv⟩
 
 private lemma three_mem_consecutiveSet {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     3 ∈ consecutiveSet p (unitSqSet p) := by
