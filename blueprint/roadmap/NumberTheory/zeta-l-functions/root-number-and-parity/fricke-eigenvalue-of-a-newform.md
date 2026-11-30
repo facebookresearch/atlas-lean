@@ -23,7 +23,7 @@ This node is still to be broken down. A good expansion states and links:
 ## Depends on
 
 - [The Fricke matrix normalises $\Gamma_0(N)$ and acts on weight-two cusp forms as an involution](../../modular-forms-q-series/modular-forms/the-fricke-involution-on-modular-forms-of-level/fricke-involution-on-weight-two-cusp-forms.md), for $W_N$
-- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../modular-forms-q-series/modular-forms/hecke-operators-of-level-n.md), for the Hecke operators of which $f$ is an eigenvector
+- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n.md), for the Hecke operators of which $f$ is an eigenvector
 
 ## Proof depends on
 

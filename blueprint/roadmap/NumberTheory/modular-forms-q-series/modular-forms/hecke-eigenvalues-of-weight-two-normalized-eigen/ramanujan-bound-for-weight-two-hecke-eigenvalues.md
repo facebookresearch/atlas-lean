@@ -1,9 +1,9 @@
 # Ramanujan bound for the Hecke eigenvalues of weight two
 
 Let $N \ge 1$ and let $p$ be a prime not dividing $N$. Then every eigenvalue $\lambda$ of the
-[Hecke operator $T_p$](../hecke-operators-of-level-n.md) on the space
-$S_2(\Gamma_0(N))$ of [cusp forms](../cusp-form.md) of weight $2$ for
-[$\Gamma_0(N)$](../congruence-subgroup-gamma0.md) satisfies
+[Hecke operator $T_p$](../modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n.md) on the space
+$S_2(\Gamma_0(N))$ of [cusp forms](../modular-curves-and-hecke-operators-of-level-n/cusp-form.md) of weight $2$ for
+[$\Gamma_0(N)$](../modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md) satisfies
 
 $$\lvert \lambda \rvert \le 2\sqrt{p}.$$
 
@@ -22,21 +22,21 @@ This node is still to be broken down. A good expansion states and links:
   $\mathrm{Frob}$ on the $\ell$-adic Tate module of $J_0(N)$, $\ell \ne p$, satisfies $\lvert \alpha \rvert = \sqrt{p}$ under every
   complex embedding;
 - the comparison of $T_\ell(J_0(N)) \otimes \mathbb{C}$ with $S_2(\Gamma_0(N)) \oplus \overline{S_2(\Gamma_0(N))}$ as modules over
-  the [Hecke endomorphisms](../hecke-endomorphisms-of-the-modular-jacobian.md), and the
+  the [Hecke endomorphisms](../modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), and the
   reduction of $J_0(N)$ at $p$, through which an eigenvalue $\lambda$ of $T_p$ on $S_2(\Gamma_0(N))$ is an eigenvalue of
   $\mathrm{Frob} + p\,\mathrm{Frob}^{-1}$ on a common eigenvector, $\lambda = \alpha + p/\alpha = \alpha + \bar{\alpha}$, so
   $\lvert \lambda \rvert \le 2\sqrt{p}$ (worked out here).
 
 ## Depends on
 
-- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../hecke-operators-of-level-n.md), for $T_p$
-- [Cusp form](../cusp-form.md), for $S_2(\Gamma_0(N))$
-- [Congruence subgroup $\Gamma_0(N)$](../congruence-subgroup-gamma0.md)
+- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n.md), for $T_p$
+- [Cusp form](../modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for $S_2(\Gamma_0(N))$
+- [Congruence subgroup $\Gamma_0(N)$](../modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
 
 ## Proof depends on
 
 - [The Weil conjectures](../../../../AlgebraicGeometry/arithmetic-geometry/weil-conjectures.md), for $\lvert \alpha \rvert = \sqrt{p}$ on the reduction of $X_0(N)$ at $p$
-- [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../hecke-endomorphisms-of-the-modular-jacobian.md), for $T_p$ on $J_0(N)$
+- [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), for $T_p$ on $J_0(N)$
 
 The rest of its proof is that of the sources below, as the Expansion describes.
 
