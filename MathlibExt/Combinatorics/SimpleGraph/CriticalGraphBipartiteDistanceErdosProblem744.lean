@@ -308,15 +308,8 @@ private theorem large_critical (m : ℕ) : ∃ (n : ℕ) (G : SimpleGraph (Fin n
       _ ≤ 6 := by simpa using Finset.card_image_le (s := Finset.univ) (f := badPair m)
 
 /--
-Resolved false: by Rödl and Tuza, `f_4(n) = C(3, 2) = 3` for all large `n`, so `f_4(n) ≫ log n`
-fails. Source: T. F. Bloom, Erdős Problems, Problem #744, https://www.erdosproblems.com/744 (status
-DISPROVED); resolution: V. Rödl and Z. Tuza, On color critical graphs, J. Combin. Theory Ser. B 38
-(1985), 204-213, erdosproblems.com/744: Rödl and Tuza proved f_k(n) = C(k-1, 2) for all sufficiently
-large n; A. V. Kostochka and B. M. Reiniger, European J. Combin. 46 (2015), 89-94, Section 1: Rödl
-and Tuza showed that for all sufficiently large n there are n-vertex (k + 1)-critical graphs that
-are bipartite plus C(k, 2) edges, and that this is best possible: for n large enough no n-vertex (k
-+ 1)-critical graph is bipartite plus fewer than C(k, 2) edges,
-https://doi.org/10.1016/j.ejc.2014.12.002.
+There is no positive constant `C` such that, for all sufficiently large `n`, every 4-critical
+graph on `n` vertices requires at least `C * log n` edge deletions to become bipartite.
 -/
 theorem fourCriticalBipartiteDistanceLogLower_refuted :
     ¬ fourCriticalBipartiteDistanceLogLower := by
