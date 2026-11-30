@@ -33,5 +33,3 @@ example {q ω : ℂ} (hq : ‖q‖ < 1) (hω : ω ^ 3 = 1) :
   rw [ramanujanPhi_neg_dissection (ω * q) hmul, ramanujanPhi_neg_dissection q hq,
     hpow 3, hpow 6, hpow 1, hpow 2, ← pow_mul]
   ring
-
-#print axioms MetaMathlibExt.ramanujanPhi_neg_dissection

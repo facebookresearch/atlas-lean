@@ -353,11 +353,11 @@ constant with value $-t$, the two distances are $t$ and $t+\sqrt{t}$.
 
 For a separate example on a proper space, Le Donne, Nalon, Nicolussi Golo and Ryoo give a
 left-invariant Riemannian metric on the Engel group whose difference from its canonical
-asymptotic sub-Riemannian metric is unbounded (Example 4.2).
+asymptotic sub-Riemannian metric is unbounded (Example 4.2 of the second arXiv version).
 
 Source: E. Le Donne, L. Nalon, S. Nicolussi Golo, S.-Y.
 Ryoo, Asymptotics of Riemannian Lie groups with nilpotency step 2, arXiv preprint (2025),
-arXiv:2503.00560, https://arxiv.org/abs/2503.00560. Moved from
+arXiv:2503.00560v2, https://arxiv.org/abs/2503.00560v2. Moved from
 `OpenConjectures/Geometry/CocompactAsymptoticallyEquivalentMetrics`.
 -/
 public theorem conjecture_refuted : ¬ conjecture := by
