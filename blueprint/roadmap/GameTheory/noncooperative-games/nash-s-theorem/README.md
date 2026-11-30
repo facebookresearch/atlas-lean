@@ -2,7 +2,7 @@
 
 Every finite game has a Nash equilibrium in mixed strategies. The two-player zero-sum case is von
 Neumann's minimax theorem; potential games even have pure equilibria. The theorem is proved from
-Brouwer's fixed-point theorem for products of simplices, by Nash's 1951 argument.
+Brouwer's fixed-point theorem for products of simplices, by Nash's 1951 argument. Strictly dominant strategies and their Nash equilibria, and conversions between payoff and cost forms of normal-form games, are grouped here as well.
 
 - [Expected payoff of a mixed profile](expected-payoff.md)
 - [Mixed Nash equilibrium](is-mixed-nash.md)
@@ -19,6 +19,11 @@ Brouwer's fixed-point theorem for products of simplices, by Nash's 1951 argument
 - [Graphical Games](graphical-games/README.md)
 - [Polymatrix Games](polymatrix-games/README.md)
 - [Universality of Nash Equilibria](universality-of-nash-equilibria/README.md)
+
+## Subtopics
+
+- [Strictly dominant strategies and Nash equilibrium](strictly-dominant-strategies-and-nash-equilibriu/README.md)
+- [Normal-form game adapters](normal-form-game-adapters/README.md)
 
 ## Related topics
 
