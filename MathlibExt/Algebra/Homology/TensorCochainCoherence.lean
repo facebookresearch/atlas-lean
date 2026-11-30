@@ -12,6 +12,7 @@ Author: @toskua, Avocado
 module
 
 public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplex
+public import MathlibExt.CategoryTheory.DGSource.CochainBifunctor
 public import Mathlib.Algebra.Homology.Monoidal
 public import Mathlib.Algebra.Homology.Bifunctor
 public import Mathlib.Algebra.Homology.ComplexShapeSigns
@@ -201,7 +202,13 @@ theorem tensor_ofHom_id_id
     [GradedObject.HasTensor X.X Y.X] :
     tensor (ofHom (𝟙 X)) (ofHom (𝟙 Y)) =
       ofHom (𝟙 (HomologicalComplex.tensorObj X Y)) := by
-  rw [tensor_ofHom, HomologicalComplex.tensorHom_id_id]
+  have hTensor : HomologicalComplex.tensorHom (𝟙 X) (𝟙 Y) =
+      𝟙 (HomologicalComplex.tensorObj X Y) := by
+    simpa only [HomologicalComplex.tensorHom, HomologicalComplex.tensorObj] using
+      HomologicalComplex.mapBifunctorMap_id (curriedTensor C) (ComplexShape.up ℤ) X Y
+  exact (tensor_ofHom (𝟙 X) (𝟙 Y)).trans
+    (congrArg (fun f : HomologicalComplex.tensorObj X Y ⟶
+      HomologicalComplex.tensorObj X Y => ofHom f) hTensor)
 
 /-- Let 𝒞 be a preadditive monoidal category, in arbitrary object and morphism universes, with
 tensor additive in both variables. Let a₁:C₁→A₁, b₁:A₁→B₁, a₂:C₂→A₂ and b₂:A₂→B₂ have degrees

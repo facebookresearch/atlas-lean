@@ -15,9 +15,8 @@ public import Mathlib.Algebra.Homology.BifunctorHomotopy
 /-!
 # Tensor products preserve cochain homotopies
 
-Over a commutative ring, a homotopy in either integer cochain factor gives
-a homotopy of the full tensor maps. Homotopies in both factors combine
-to compare their simultaneous tensor maps, with the standard signed
+Over a commutative ring, homotopies of both integer cochain factors combine
+to give a homotopy between their full tensor maps, with the standard signed
 tensor differential.
 -/
 
@@ -37,30 +36,6 @@ attribute [local instance] tensorHasMapBifunctorAt
 /--
 Let R be a commutative ring. Let P,P' be integer cochain complexes of R-modules in one carrier
 universe and Q,Q' such complexes in another. The tensor differential uses d_P⊗1 + (−1)ᵖ 1⊗d_Q
-on degree (p,q). For a homotopy h from f : P → P' to f' and a fixed morphism g : Q → Q', the
-full tensor maps f⊗g and f'⊗g are homotopic.
--/
-def mapAtHomotopyFst {P P' : CochainComplex (ModuleCat.{v} R) ℤ}
-    {f f' : P ⟶ P'} (h : Homotopy f f')
-    {Q Q' : CochainComplex (ModuleCat.{w} R) ℤ} (g : Q ⟶ Q') :
-    Homotopy (mapAt R f g) (mapAt R f' g) :=
-  HomologicalComplex.mapBifunctorMapHomotopy₁ h g (ModuleCat.tensorBifunctorAt R) (.up ℤ)
-
-/--
-Let R be a commutative ring. Let P,P' be integer cochain complexes of R-modules in one carrier
-universe and Q,Q' such complexes in another. The tensor differential uses d_P⊗1 + (−1)ᵖ 1⊗d_Q
-on degree (p,q). For a fixed morphism f : P → P' and a homotopy h from g : Q → Q' to g', the
-full tensor maps f⊗g and f⊗g' are homotopic.
--/
-def mapAtHomotopySnd {P P' : CochainComplex (ModuleCat.{v} R) ℤ} (f : P ⟶ P')
-    {Q Q' : CochainComplex (ModuleCat.{w} R) ℤ}
-    {g g' : Q ⟶ Q'} (h : Homotopy g g') :
-    Homotopy (mapAt R f g) (mapAt R f g') :=
-  HomologicalComplex.mapBifunctorMapHomotopy₂ f h (ModuleCat.tensorBifunctorAt R) (.up ℤ)
-
-/--
-Let R be a commutative ring. Let P,P' be integer cochain complexes of R-modules in one carrier
-universe and Q,Q' such complexes in another. The tensor differential uses d_P⊗1 + (−1)ᵖ 1⊗d_Q
 on degree (p,q). Given homotopies f∼f' and g∼g' in the two factors, the simultaneous maps f⊗g
 and f'⊗g' are homotopic. The construction first varies f with g fixed, then varies g with f'
 fixed.
@@ -70,6 +45,9 @@ def mapAtHomotopy {P P' : CochainComplex (ModuleCat.{v} R) ℤ}
     {Q Q' : CochainComplex (ModuleCat.{w} R) ℤ}
     {g g' : Q ⟶ Q'} (hg : Homotopy g g') :
     Homotopy (mapAt R f g) (mapAt R f' g') :=
-  (mapAtHomotopyFst R hf g).trans (mapAtHomotopySnd R f' hg)
+  (HomologicalComplex.mapBifunctorMapHomotopy₁ hf g
+    (ModuleCat.tensorBifunctorAt R) (.up ℤ)).trans
+      (HomologicalComplex.mapBifunctorMapHomotopy₂ f' hg
+        (ModuleCat.tensorBifunctorAt R) (.up ℤ))
 
 end CochainComplex.ModuleTensor
