@@ -17,3 +17,9 @@ example (p : ℕ) [Fact p.Prime] (f : LaurentSeries (ZMod p)) (k : ℤ) :
   rw [LaurentSeries.coeff_pow_expChar]
   simp only [dvd_mul_right, ↓reduceIte, Int.mul_ediv_cancel_left _ hp, ZMod.frobenius_zmod,
     RingHom.id_apply]
+
+/-- With only `[ExpChar R p]` in context (no primality hypothesis), the identity applies, for
+instance to a field of characteristic zero with `p = 1`. -/
+example {R : Type*} [CommRing R] (p : ℕ) [ExpChar R p] (f : LaurentSeries R) (n : ℤ) :
+    (f ^ p).coeff n = if (p : ℤ) ∣ n then frobenius R p (f.coeff (n / p)) else 0 :=
+  LaurentSeries.coeff_pow_expChar p f n
