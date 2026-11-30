@@ -80,8 +80,17 @@ example : ¬ IsPureNash pigou.cost (fun _ => 1) := by
     Function.update (fun _ : Fin 2 => 1) 0 0 j = 0)).card ≤ 1
   rw [Finset.card_eq_one.mpr ⟨0, by ext j; fin_cases j <;> simp [Function.update]⟩]
 
+/-- The split profile `![0, 1]` is a pure Nash equilibrium: player `1` switching to link `0`
+meets load `2` and pays `2`, its current cost. (Counting the destination load before the move
+would give `1`, wrongly calling the move an improvement.) -/
+example : IsPureNash pigou.cost ![0, 1] := by
+  show IsPureNash (CongestionGame.singleton pigouDelay).cost ![0, 1]
+  rw [CongestionGame.isPureNash_singleton_iff]
+  intro i r
+  fin_cases i <;> fin_cases r <;> simp [pigouDelay, pigouA, pigouB] <;> decide
+
 /-- Through the embedding, the general bound `socialCost_le_of_isPureNash_of_affine` gives the
-singleton bound `5/2` in the cost model of `CongestionPoA`. -/
+singleton upper bound `5/2` in the cost model of `CongestionPoA`. -/
 example {s : Fin 2 → Fin 2} (hs : IsPureNash pigou.cost s) (t : Fin 2 → Fin 2) :
     MathlibExt.GameTheory.CongestionGame.socialCost pigouA pigouB s ≤
       5 / 2 * MathlibExt.GameTheory.CongestionGame.socialCost pigouA pigouB t := by
@@ -101,7 +110,7 @@ example {n : ℕ} {R : Type*} [Fintype R] [DecidableEq R] {a b : R → ℝ} (ha 
     MathlibExt.GameTheory.CongestionGame.socialCost a b s ≤
       5 / 2 * MathlibExt.GameTheory.CongestionGame.socialCost a b opt :=
   MathlibExt.GameTheory.CongestionGame.congestion_poa _ _ ha hb s opt
-    (fun i => (CongestionGame.cost_le_cost_update_singleton_iff a b s opt i).mp (hs i (opt i)))
+    (fun i => (CongestionGame.cost_le_cost_update_singleton_iff a b s i (opt i)).mp (hs i (opt i)))
 
 #print axioms CongestionGame.load_singleton
 #print axioms CongestionGame.cost_singleton
