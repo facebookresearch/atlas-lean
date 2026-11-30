@@ -20,6 +20,7 @@ mixing examples.
 - [A cylinder event is independent of the far future](measure-cylinder-inter-preimage-iterate.md)
 - [Bernoulli shifts are mixing](is-mixing-shift.md)
 - [Bernoulli shifts are ergodic](ergodic-shift.md)
+- [Correlations under factors and products](correlation-transfer/README.md)
 
 ## Related topics
 
