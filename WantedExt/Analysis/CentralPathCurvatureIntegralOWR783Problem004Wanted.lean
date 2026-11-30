@@ -70,9 +70,9 @@ noncomputable def chiBarStar {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℝ 
 
 /-- `(x, y, s)` satisfies the central-path equations with parameter `ν` for the linear program
 `min cᵀx, Ax = b, x ≥ 0` and its dual `max bᵀy, Aᵀy + s = c, s ≥ 0`: `x ∘ s = ν 1`, `Ax = b`,
-`Aᵀy + s = c`, `x > 0`, `s > 0`. The predicate is just these equations and inequalities. Only under
-the standing assumptions and for `ν > 0` is there exactly one solution, the point of the central
-path with parameter `ν`; without them there may be none, or (when `A` has deficient row rank) many
+`Aᵀy + s = c`, `x > 0`, `s > 0`. The predicate is just these equations and inequalities. Under the
+standing assumptions and for `ν > 0` there is exactly one solution, the point of the central path
+with parameter `ν`; without them there may be none, or (when `A` has deficient row rank) many
 choices of `y`. -/
 def IsCentralPathPoint {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (c : Fin n → ℝ)
     (ν : ℝ) (x : Fin n → ℝ) (y : Fin m → ℝ) (s : Fin n → ℝ) : Prop :=

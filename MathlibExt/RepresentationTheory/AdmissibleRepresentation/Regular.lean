@@ -310,6 +310,17 @@ theorem finite_periods (hS : IsRegularPeriodRing act H) (ρ : Representation F G
   have := (hS.linearIndependent ρ b.linearIndependent).finite
   exact Module.Finite.of_basis b
 
+/-- For a regular ring `S`, a finite-dimensional `V` and a nonzero `x ∈ D_S(V)`,
+`dim_{S^H} D_S(V) ≥ 1`. -/
+theorem one_le_finrank_periods (hS : IsRegularPeriodRing act H) (ρ : Representation F G V)
+    [FiniteDimensional F V] {x : S ⊗[F] V} (hx : x ∈ ρ.periods act H) (hx0 : x ≠ 0) :
+    1 ≤ Module.finrank (fixedSubalgebra S act H) (ρ.periods act H) := by
+  have := hS.finite_periods ρ
+  have := hS.free_periods ρ
+  have : Nontrivial (ρ.periods act H) :=
+    ⟨⟨⟨x, hx⟩, 0, fun h => hx0 (congrArg Subtype.val h)⟩⟩
+  exact Module.finrank_pos (R := fixedSubalgebra S act H) (M := ρ.periods act H)
+
 /-- **`dim_{S^H} D_S(V) ≤ dim_F V` for a regular ring and a finite-dimensional `V`**
 (Fontaine–Ouyang, Theorem 3.14 (1); Fontaine, Exposé III, Proposition 1.4.2 (i) p. 123). -/
 theorem finrank_periods_le (hS : IsRegularPeriodRing act H) (ρ : Representation F G V)
