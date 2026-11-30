@@ -15,6 +15,10 @@ public import MathlibExt.Topology.Category.TopCat.Subspace
 public import MathlibExt.Topology.Category.TopCat.TrivialBundlePushoutComplement
 public import MathlibExt.Topology.Category.TopCat.PushoutComplement
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+public import Mathlib.Topology.FiberBundle.Trivialization
+public import Mathlib.Topology.OpenPartialHomeomorph.Basic
+public import Mathlib.Topology.Category.TopCat.Limits.Products
+public import MathlibExt.Topology.Category.TopCat.PreimageSubspacePullback
 
 /-!
 # Fixed-fiber local triviality and restriction to open subsets
@@ -35,7 +39,12 @@ namespace TopCat
 
 variable {E B : TopCat.{u}} {p : E ⟶ B}
 
-/-- An open neighborhood of the point admits a pullback product presentation of `p`. -/
+/-- An open neighborhood of the point admits a categorical pullback product presentation
+of `p`. The chosen chart space is explicit; no values outside that neighborhood are part of
+the datum. In particular, the fixed fiber may be empty on one open component even when the
+ambient total space has points elsewhere. Native `Bundle.Trivialization` data give such a
+presentation, while a reverse global trivialization may require a map from the total space
+to the fiber. -/
 def IsLocallyTrivialAt (p : E ⟶ B) (F : TopCat.{u}) (pt : B) : Prop :=
   ∃ U : Set B, IsOpen U ∧ pt ∈ U ∧
     Nonempty (CategoryTheory.MorphismProperty.TrivialBundleWithFiberOver F p (subspaceIncl U))
@@ -46,8 +55,103 @@ noncomputable def trivialBundleWithFiberOverSubset (F : TopCat.{u})
     (h : CategoryTheory.MorphismProperty.TrivialBundleWithFiberOver F p (subspaceIncl V))
     (hUV : U ⊆ V) :
     CategoryTheory.MorphismProperty.TrivialBundleWithFiberOver F p (subspaceIncl U) :=
-  (subspaceInclOfSubset_comp hUV) ▸
-    h.baseChange (IsPullback.of_hasPullback h.p' (subspaceInclOfSubset hUV))
+  { (h.baseChange (IsPullback.of_hasPullback h.p' (subspaceInclOfSubset hUV))) with
+    sq := (subspaceInclOfSubset_comp hUV) ▸
+      (h.baseChange (IsPullback.of_hasPullback h.p' (subspaceInclOfSubset hUV))).sq }
+
+/-- The total object of a restricted chart is the actual pullback of the caller's chart
+projection. Transporting the subset-inclusion equation changes only the pullback proposition. -/
+@[simp]
+theorem trivialBundleWithFiberOverSubset_total (F : TopCat.{u}) {U V : Set B}
+    (h : CategoryTheory.MorphismProperty.TrivialBundleWithFiberOver F p (subspaceIncl V))
+    (hUV : U ⊆ V) :
+    (trivialBundleWithFiberOverSubset F h hUV).E' =
+      Limits.pullback h.p' (subspaceInclOfSubset hUV) := rfl
+
+/-- The projection of a restricted chart is the native pullback projection to the smaller
+base, with no equality transport on its data. -/
+@[simp]
+theorem trivialBundleWithFiberOverSubset_projection (F : TopCat.{u}) {U V : Set B}
+    (h : CategoryTheory.MorphismProperty.TrivialBundleWithFiberOver F p (subspaceIncl V))
+    (hUV : U ⊆ V) :
+    (trivialBundleWithFiberOverSubset F h hUV).p' =
+      Limits.pullback.snd h.p' (subspaceInclOfSubset hUV) := rfl
+
+/-- The map of a restricted chart to the ambient total space is the native pullback map
+followed by the caller's chart map. -/
+@[simp]
+theorem trivialBundleWithFiberOverSubset_map (F : TopCat.{u}) {U V : Set B}
+    (h : CategoryTheory.MorphismProperty.TrivialBundleWithFiberOver F p (subspaceIncl V))
+    (hUV : U ⊆ V) :
+    (trivialBundleWithFiberOverSubset F h hUV).t =
+      Limits.pullback.fst h.p' (subspaceInclOfSubset hUV) ≫ h.t := rfl
+
+/-- The target subset of a native trivialization over `U` is homeomorphic to the
+ordinary product of the base subtype with the unrestricted fiber. -/
+def trivializationTargetProductHomeomorph (F : TopCat.{u}) (U : Set B) :
+    ↥(U ×ˢ (Set.univ : Set F)) ≃ₜ (↥U × F) where
+  toFun z := (⟨z.1.1, z.2.1⟩, z.1.2)
+  invFun z := ⟨(z.1.1, z.2), z.1.2, Set.mem_univ _⟩
+  left_inv z := by apply Subtype.ext; rfl
+  right_inv z := by cases z; rfl
+  continuous_toFun :=
+    ((continuous_fst.comp continuous_subtype_val).subtype_mk
+      (fun z => z.2.1)).prod_mk (continuous_snd.comp continuous_subtype_val)
+  continuous_invFun :=
+    ((continuous_subtype_val.comp continuous_fst).prod_mk continuous_snd).subtype_mk
+      (fun z => ⟨z.1.2, Set.mem_univ _⟩)
+
+/-- Restrict a native trivialization to its exact source, obtaining a product chart
+of the preimage of its open base. The forward base coordinate is the original projection. -/
+noncomputable def trivializationPreimageHomeomorph (F : TopCat.{u})
+    (e : Bundle.Trivialization F p) :
+    ↥(p ⁻¹' e.baseSet) ≃ₜ (↥e.baseSet × F) :=
+  (Homeomorph.setCongr e.source_eq.symm).trans
+    (e.toOpenPartialHomeomorph.toHomeomorphSourceTarget.trans
+      ((Homeomorph.setCongr e.target_eq).trans
+        (trivializationTargetProductHomeomorph F e.baseSet)))
+
+/-- The preimage chart induced by a native trivialization retains the original
+projection to the ambient base. -/
+@[simp]
+theorem trivializationPreimageHomeomorph_fst (F : TopCat.{u})
+    (e : Bundle.Trivialization F p) (z : ↥(p ⁻¹' e.baseSet)) :
+    (trivializationPreimageHomeomorph F e z).1.1 = p z.1 := by
+  change (e z.1).1 = p z.1
+  exact e.proj_toFun z.1 (by rw [e.source_eq]; exact z.2)
+
+/-- A native `Bundle.Trivialization F p` gives a categorical fixed-fiber presentation
+over its open base. This direction requires no nonempty-fiber or fiber-bundle hypothesis. -/
+noncomputable def trivialBundleWithFiberOverOfTrivialization (F : TopCat.{u})
+    (e : Bundle.Trivialization F p) :
+    CategoryTheory.MorphismProperty.TrivialBundleWithFiberOver F p
+      (subspaceIncl e.baseSet) := by
+  let q : TopCat.of (p ⁻¹' e.baseSet) ⟶ TopCat.of e.baseSet :=
+    TopCat.subspaceMap p (fun _ hz => hz)
+  let c : TopCat.of (p ⁻¹' e.baseSet) ≅ TopCat.of (↥e.baseSet × F) :=
+    TopCat.isoOfHomeo (trivializationPreimageHomeomorph F e)
+  have hc : c.hom ≫ TopCat.prodFst = q := by
+    apply TopCat.ext
+    intro z
+    apply Subtype.ext
+    exact trivializationPreimageHomeomorph_fst F e z
+  let hProd : CategoryTheory.TrivialBundleWithFiber F
+      (TopCat.prodFst : TopCat.of (↥e.baseSet × F) ⟶ TopCat.of e.baseSet) :=
+    { r := TopCat.prodSnd
+      isLimit := TopCat.prodBinaryFanIsLimit (TopCat.of e.baseSet) F }
+  exact
+    { E' := TopCat.of (p ⁻¹' e.baseSet)
+      p' := q
+      t := TopCat.subspaceIncl (p ⁻¹' e.baseSet)
+      sq := (TopCat.isPullback_preimageSubspace p e.baseSet).flip
+      trivial := CategoryTheory.TrivialBundleWithFiber.ofIso c hc hProd }
+
+/-- Every point in the open base of a native trivialization is locally trivial in
+the categorical sense. A global fiber-valued map outside the chart is not an added premise. -/
+theorem isLocallyTrivialAt_of_trivialization (F : TopCat.{u})
+    (e : Bundle.Trivialization F p) (pt : B) (hpt : pt ∈ e.baseSet) :
+    IsLocallyTrivialAt p F pt :=
+  ⟨e.baseSet, e.open_baseSet, hpt, ⟨trivialBundleWithFiberOverOfTrivialization F e⟩⟩
 
 /-- A presentation over a larger subset gives local triviality at every point of an open
 smaller subset. No existence assumption for the restriction pullback is necessary. -/

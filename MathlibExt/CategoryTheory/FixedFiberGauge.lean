@@ -33,7 +33,7 @@ namespace CategoryTheory
 
 variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
 
-/-- For objects `B`, `F` in universe `u`, a fixed-fiber gauge is
+/-- A fixed-fiber gauge on `B × F` is
 an isomorphism `a : B × F ≅ B × F` whose composite with the projection
 to `B` is that same projection. It therefore changes only the fiber coordinate. -/
 structure FixedFiberGauge (B F : C) where
@@ -106,7 +106,7 @@ noncomputable def baseChange (g : B' ⟶ B) (a : FixedFiberGauge B F) :
 
 /-- For a morphism `g : B′ → B` and a gauge `a` on `B × F`, the fiber
 coordinate of its base change on `B′ × F` is the composite `(b′,x) ↦ (g(b′),x)`,
-then `a`, then projection to `F`. Object and morphism universes are independent. -/
+then `a`, then projection to `F`. -/
 @[reassoc]
 theorem baseChange_hom_snd (g : B' ⟶ B) (a : FixedFiberGauge B F) :
     (a.baseChange g).e.hom ≫ CartesianMonoidalCategory.snd B' F =
@@ -128,57 +128,31 @@ variable {F E B : C} {p : E ⟶ B}
 
 /-- The canonical product chart of a fixed-fiber presentation in a Cartesian category. -/
 noncomputable def productIso (h : TrivialBundleWithFiber F p) : E ≅ B ⊗ F :=
-  { hom := CartesianMonoidalCategory.lift p h.r
-    inv := BinaryFan.IsLimit.lift h.isLimit
-      (CartesianMonoidalCategory.fst B F)
-      (CartesianMonoidalCategory.snd B F)
-    hom_inv_id := by
-      apply BinaryFan.IsLimit.hom_ext h.isLimit
-      · simp only [BinaryFan.mk_fst, Category.id_comp]
-        have hinv : BinaryFan.IsLimit.lift h.isLimit
-            (CartesianMonoidalCategory.fst B F)
-            (CartesianMonoidalCategory.snd B F) ≫ p =
-              CartesianMonoidalCategory.fst B F := by
-          simpa only [BinaryFan.mk_fst] using
-            BinaryFan.IsLimit.lift_fst h.isLimit
-              (CartesianMonoidalCategory.fst B F)
-              (CartesianMonoidalCategory.snd B F)
-        rw [Category.assoc, hinv]
-        exact CartesianMonoidalCategory.lift_fst p h.r
-      · simp only [BinaryFan.mk_snd, Category.id_comp]
-        have hinv : BinaryFan.IsLimit.lift h.isLimit
-            (CartesianMonoidalCategory.fst B F)
-            (CartesianMonoidalCategory.snd B F) ≫ h.r =
-              CartesianMonoidalCategory.snd B F := by
-          simpa only [BinaryFan.mk_snd] using
-            BinaryFan.IsLimit.lift_snd h.isLimit
-              (CartesianMonoidalCategory.fst B F)
-              (CartesianMonoidalCategory.snd B F)
-        rw [Category.assoc, hinv]
-        exact CartesianMonoidalCategory.lift_snd p h.r
-    inv_hom_id := by
-      apply CartesianMonoidalCategory.hom_ext
-      · simp only [Category.id_comp]
-        rw [Category.assoc, CartesianMonoidalCategory.lift_fst]
-        simpa only [BinaryFan.mk_fst] using
-          BinaryFan.IsLimit.lift_fst h.isLimit
-            (CartesianMonoidalCategory.fst B F)
-            (CartesianMonoidalCategory.snd B F)
-      · simp only [Category.id_comp]
-        rw [Category.assoc, CartesianMonoidalCategory.lift_snd]
-        simpa only [BinaryFan.mk_snd] using
-          BinaryFan.IsLimit.lift_snd h.isLimit
-            (CartesianMonoidalCategory.fst B F)
-            (CartesianMonoidalCategory.snd B F) }
+  h.isLimit.conePointUniqueUpToIso
+    (CartesianMonoidalCategory.tensorProductIsBinaryProduct B F)
 
 @[simp]
 theorem productIso_hom (h : TrivialBundleWithFiber F p) :
-    h.productIso.hom = CartesianMonoidalCategory.lift p h.r := rfl
+    h.productIso.hom = CartesianMonoidalCategory.lift p h.r := by
+  apply CartesianMonoidalCategory.hom_ext
+  · simpa only [productIso, BinaryFan.mk_fst, CartesianMonoidalCategory.lift_fst] using
+      h.isLimit.conePointUniqueUpToIso_hom_comp
+        (CartesianMonoidalCategory.tensorProductIsBinaryProduct B F) ⟨WalkingPair.left⟩
+  · simpa only [productIso, BinaryFan.mk_snd, CartesianMonoidalCategory.lift_snd] using
+      h.isLimit.conePointUniqueUpToIso_hom_comp
+        (CartesianMonoidalCategory.tensorProductIsBinaryProduct B F) ⟨WalkingPair.right⟩
 
 @[simp]
 theorem productIso_inv (h : TrivialBundleWithFiber F p) :
     h.productIso.inv = BinaryFan.IsLimit.lift h.isLimit
-      (CartesianMonoidalCategory.fst B F) (CartesianMonoidalCategory.snd B F) := rfl
+      (CartesianMonoidalCategory.fst B F) (CartesianMonoidalCategory.snd B F) := by
+  apply BinaryFan.IsLimit.hom_ext h.isLimit
+  · simpa only [productIso, BinaryFan.mk_fst, BinaryFan.IsLimit.lift_fst] using
+      h.isLimit.conePointUniqueUpToIso_inv_comp
+        (CartesianMonoidalCategory.tensorProductIsBinaryProduct B F) ⟨WalkingPair.left⟩
+  · simpa only [productIso, BinaryFan.mk_snd, BinaryFan.IsLimit.lift_snd] using
+      h.isLimit.conePointUniqueUpToIso_inv_comp
+        (CartesianMonoidalCategory.tensorProductIsBinaryProduct B F) ⟨WalkingPair.right⟩
 
 /-- Let `p : E → B` be a morphism with a fixed-fiber product presentation
 `h` identifying `E` with `B × F` over `B`. A gauge `a` on `B × F` gives a new
