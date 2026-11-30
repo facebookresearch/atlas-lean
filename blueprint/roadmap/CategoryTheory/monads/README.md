@@ -16,3 +16,5 @@ Monads and comonads, their Eilenberg–Moore and Kleisli categories, monadicity 
 - [Two-sided Bar constructions in a monoidal category](two-sided-bar-constructions-in-a-monoidal-catego/README.md)
 - [Two-sided bar: simplicial assembly](two-sided-bar-simplicial-assembly/README.md)
 - [Two-sided monadic bar construction – levelwise core + elementary operators](two-sided-monadic-bar-construction-levelwise-cor/README.md)
+
+- [Monads and algebras: a curriculum guide](curriculum/README.md)
