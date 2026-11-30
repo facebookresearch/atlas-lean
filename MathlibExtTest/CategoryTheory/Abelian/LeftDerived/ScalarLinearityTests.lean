@@ -9,11 +9,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Ring.Defs
-import MathlibExt.CategoryTheory.Abelian.LeftDerived.Linear
-import Mathlib.Algebra.Category.ModuleCat.Abelian
-import Mathlib.Algebra.Category.ModuleCat.Projective
-import Mathlib.Algebra.Category.ModuleCat.Ulift
-import Mathlib.Algebra.Field.Rat
+public import Mathlib.Logic.Small.Defs
+public import MathlibExt.CategoryTheory.Abelian.LeftDerived.Linear
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.Algebra.Category.ModuleCat.Ulift
+public import Mathlib.Algebra.Field.Rat
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -82,11 +83,11 @@ private def x : LF.obj V := (e.inv.app V).hom (ULift.up (3 : ℚ))
 
 private lemma class_value : (e.hom.app V).hom x = ULift.up (3 : ℚ) := by
   have h := e.inv_hom_id_app V
-  calc
-    _ = (e.inv.app V ≫ e.hom.app V).hom (ULift.up (3 : ℚ)) := rfl
-    _ = (𝟙 (F.obj V)).hom (ULift.up (3 : ℚ)) :=
-      congrArg (fun f : F.obj V ⟶ F.obj V => f.hom (ULift.up (3 : ℚ))) h
-    _ = ULift.up (3 : ℚ) := ModuleCat.id_apply (F.obj V) _
+  have hPoint := congrArg
+    (fun f : F.obj V ⟶ F.obj V => f.hom (ULift.up (3 : ℚ))) h
+  have hComp : (e.hom.app V).hom x =
+      (e.inv.app V ≫ e.hom.app V).hom (ULift.up (3 : ℚ)) := rfl
+  exact hComp.trans (hPoint.trans (ModuleCat.id_apply (F.obj V) (ULift.up (3 : ℚ))))
 
 example : LF.Linear ℚ := inferInstance
 
