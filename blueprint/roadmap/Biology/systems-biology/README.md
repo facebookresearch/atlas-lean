@@ -20,3 +20,7 @@ Dynamics of biochemical reaction networks and gene regulatory circuits: mass-act
 - [Autophosphorylation dynamics of Lck](autophosphorylation-dynamics-of-lck/README.md)
 - [Reaction–diffusion model of immune response with nonlocal T-cell inflow](reaction-diffusion-model-of-immune-response-with-nonlocal-t-cell-inflow/README.md)
 - [Travelling waves of mutant epithelial cells in inflammatory bowel disease](travelling-waves-of-mutant-epithelial-cells-in-ibd/README.md)
+
+- [Delayed tumour-immune chemotherapy model](delayed-tumour-immune-chemotherapy-model/README.md)
+- [Two-compartment pump–leak model](two-compartment-pump-leak-model/README.md)
+- [Parameter estimation for dynamic models](parameter-estimation-for-dynamic-models/README.md)
