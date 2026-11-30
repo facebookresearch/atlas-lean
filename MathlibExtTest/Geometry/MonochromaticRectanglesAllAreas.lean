@@ -21,14 +21,22 @@ private def b : ℂ := ⟨1, 1⟩
 private def c : ℂ := ⟨1 / 2, 3 / 2⟩
 private def d : ℂ := ⟨-1 / 2, 1 / 2⟩
 
--- The rotated edges (1, 1) and (-1/2, 1/2) are perpendicular and their lengths multiply to 1.
-example : d = a + (c - b) ∧
-    (b - a).re * (c - b).re + (b - a).im * (c - b).im = 0 ∧
-    Complex.normSq (b - a) * Complex.normSq (c - b) = 1 := by
-  refine ⟨?_, ?_, ?_⟩
-  · apply Complex.ext <;> norm_num [a, b, c, d]
-  · norm_num [a, b, c, Complex.sub_re, Complex.sub_im]
-  · norm_num [a, b, c, Complex.normSq_apply, Complex.sub_re, Complex.sub_im]
+-- These four points form a rotated unit-area rectangle, with edges (1, 1) and (-1/2, 1/2).
+example : IsRectangleOfArea (Complex.orthonormalBasisOneI.repr a)
+    (Complex.orthonormalBasisOneI.repr b) (Complex.orthonormalBasisOneI.repr c)
+    (Complex.orthonormalBasisOneI.repr d) 1 := by
+  let e := Complex.orthonormalBasisOneI.repr
+  have hsum : b + d = c := by
+    apply Complex.ext <;> norm_num [b, c, d, Complex.add_re, Complex.add_im]
+  have hperp : inner ℝ (e b) (e d) = 0 := by
+    rw [e.inner_map_map, Complex.inner]
+    norm_num [b, d, Complex.mul_re, Complex.conj_re, Complex.conj_im]
+  have harea : ‖e b‖ * ‖e d‖ = 1 := by
+    apply (sq_eq_sq₀ (mul_nonneg (norm_nonneg _) (norm_nonneg _)) zero_le_one).mp
+    rw [mul_pow, e.norm_map, e.norm_map, Complex.sq_norm, Complex.sq_norm]
+    norm_num [b, d, Complex.normSq_apply]
+  have hadd : e b + e d = e c := by rw [← map_add, hsum]
+  simpa only [a, map_zero, zero_add, hadd] using isRectangleOfArea_add (e a) (e b) (e d) hperp harea
 
 private def scaledSquare (z : ℂ) : ℂ := (↑(3 / 2 : ℝ) : ℂ) * z ^ 2
 
