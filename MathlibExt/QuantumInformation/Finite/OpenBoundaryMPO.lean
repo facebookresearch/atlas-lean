@@ -40,9 +40,10 @@ variable {d D n : ℕ}
 /-- **Translation-invariant matrix product operator with open boundaries.** On a chain of
 length `n + 1`, a single tensor `M` assigns a `D × D` bond matrix to each pair of physical
 indices in `Fin d`. The output is a complex matrix in the product basis, indexed by a row word
-`a` and a column word `b`. Each entry sums over the `n + 2` bond labels in `Fin D`: multiply
-the left boundary coordinate, the entries of `M (a k) (b k)` with bond labels `k` and `k + 1`
-at each site `k`, and the right boundary coordinate. Neither boundary vector is conjugated.
+`a` and a column word `b`. Each entry sums over assignments `j : Fin (n + 2) → Fin D`.
+At site `k`, use the entry of `M (a k) (b k)` at bond labels `j k.castSucc` and `j k.succ`.
+Multiply the site entries by `L (j 0)` on the left and `R (j (Fin.last (n + 1)))` on the right,
+without conjugating either boundary vector.
 If `D = 0` the sum is empty, and if `d = 0` there are no basis words. No normalization or
 positivity is imposed.
 
