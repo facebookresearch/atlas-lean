@@ -26,3 +26,4 @@
 - [Expected segregating sites during build-up from a monomorphic state](expected-segregating-sites-during-build-up-from-a-monomorphic-state.md)
 - [Non-equilibrium allele frequency spectrum](non-equilibrium-allele-frequency-spectrum.md)
 - [Fixation flux and divergence in the Poisson random field](fixation-flux-and-divergence.md)
+- [Frequency spectra and demographic inference](frequency-spectra-and-demographic-inference/README.md)

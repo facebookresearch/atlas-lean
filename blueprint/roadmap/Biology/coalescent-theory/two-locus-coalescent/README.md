@@ -92,3 +92,4 @@
 - [Ancestral recombination graph on a continuous chromosome](ancestral-recombination-graph-on-a-continuous-chromosome/README.md)
 - [Conditioned ancestral recombination graph dual](conditioned-ancestral-recombination-graph-dual/README.md)
 - [Two-locus sampling probabilities under variable population size](two-locus-sampling-probabilities-under-variable-population-size/README.md)
+- [Ancestral recombination graph](ancestral-recombination-graph/README.md)

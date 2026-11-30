@@ -5,7 +5,7 @@ For a reversible mass-action system with reaction graph $G$ and complex matrix $
 ## Depends on
 
 - [Mass-action vector field](../../../Dynamics/smooth-dynamics/mass-action-field.md)
-- [Complex-balanced concentrations](../complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
+- [Complex-balanced concentrations](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
 
 ## Expansion
 

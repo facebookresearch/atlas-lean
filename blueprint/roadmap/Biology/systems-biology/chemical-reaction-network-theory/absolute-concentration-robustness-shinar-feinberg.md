@@ -9,7 +9,7 @@ Consider a mass-action reaction system whose network has deficiency one and whic
 
 ## Expansion
 
-1. Definitions: complexes, linkage classes and terminal strong linkage classes, deficiency (see [complex-balanced concentrations](../../../Biology/systems-biology/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md) for the related deficiency-zero setting), and absolute concentration robustness.
+1. Definitions: complexes, linkage classes and terminal strong linkage classes, deficiency (see [complex-balanced concentrations](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md) for the related deficiency-zero setting), and absolute concentration robustness.
 2. The structure of positive steady states of deficiency-one networks used in the proof.
 3. The theorem, as restated in the open source (its Theorem 1).
 4. Examples: the bacterial EnvZ–OmpR and IDHKP–IDH systems.

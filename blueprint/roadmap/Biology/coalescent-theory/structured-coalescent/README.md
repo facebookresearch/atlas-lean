@@ -57,9 +57,6 @@
 - [Coalescence time of coalescing random walks on graphs](coalescence-time-of-coalescing-random-walks-on-graphs/README.md)
 - [Coalescence time of reversible random walks](coalescence-time-of-reversible-random-walks/README.md)
 - [Spectral-gap bounds for coalescing random walks](spectral-gap-bounds-for-coalescing-random-walks/README.md)
-
-## Further structured ancestral models
-
 - [Genealogies of samples from a large torus](large-space-genealogical-limits.md)
 - [Genealogies within a fixed pedigree](fixed-pedigree-versus-averaged-genealogy.md)
 - [Genealogies at unlinked loci are conditionally independent given the pedigree](unlinked-does-not-mean-universally-independent.md)
