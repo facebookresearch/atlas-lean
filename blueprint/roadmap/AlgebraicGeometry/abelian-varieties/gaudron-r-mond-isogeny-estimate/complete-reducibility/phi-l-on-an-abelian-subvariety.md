@@ -1,6 +1,6 @@
 # $\phi_L$ on an abelian subvariety
 
-Let $A$ be an [abelian variety](../../../not-yet-classified/abelian-schemes/abelian-scheme.md) over a
+Let $A$ be an [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over a
 field $k$, $B$ an [abelian subvariety](../../quotient-by-an-abelian-subvariety.md) of $A$ with
 inclusion $\imath \colon B \hookrightarrow A$, and $L$ an invertible sheaf on $A$. With $\phi_L \colon
 A \to A^\vee$, $\phi_{\imath^* L} \colon B \to B^\vee$ and the dual homomorphism $\imath^\vee \colon
@@ -29,7 +29,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Abelian Scheme](../../../not-yet-classified/abelian-schemes/abelian-scheme.md), for abelian
+- [Abelian Scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $k$
 - [Quotient of an abelian variety by an abelian subvariety](../../quotient-by-an-abelian-subvariety.md),
   for abelian subvarieties
