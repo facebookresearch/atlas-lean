@@ -156,10 +156,10 @@ private theorem hasStrictFDerivAt_comp_extChartAt_symm {g : M → ℝ} (hx : I.I
     (hasFDerivAt_comp_extChartAt_symm hx (hg.mdifferentiableAt one_ne_zero)) one_ne_zero
 
 /-- **Lagrange multipliers** on a manifold. Let `x₀` be an interior point of a real manifold `M`
-(possibly with boundary or corners), and let `f : M → ℝ` and a finite family `φ : ι → M → ℝ` be
-`C¹` at `x₀`. If `f` has a local extremum at `x₀` on the set `{x | ∀ i, φ i x = φ i x₀}`, then
-there are real numbers `Λ i` and `Λ₀`, not all zero, with
-`∑ i, Λ i • mfderiv I 𝓘(ℝ) (φ i) x₀ + Λ₀ • mfderiv I 𝓘(ℝ) f x₀ = 0`. -/
+modelled on a complete real normed space `E` (possibly with boundary or corners), and let
+`f : M → ℝ` and a finite family `φ : ι → M → ℝ` be `C¹` at `x₀`. If `f` has a local extremum at
+`x₀` on the set `{x | ∀ i, φ i x = φ i x₀}`, then there are real numbers `Λ i` and `Λ₀`, not all
+zero, with `∑ i, Λ i • mfderiv I 𝓘(ℝ) (φ i) x₀ + Λ₀ • mfderiv I 𝓘(ℝ) f x₀ = 0`. -/
 theorem IsLocalExtrOn.exists_multipliers_of_contMDiffAt {ι : Type*} [Fintype ι]
     {φ : ι → M → ℝ} (hextr : IsLocalExtrOn f {x | ∀ i, φ i x = φ i x₀} x₀)
     (hx : I.IsInteriorPoint x₀) (hf : ContMDiffAt I 𝓘(ℝ) 1 f x₀)
@@ -182,11 +182,11 @@ theorem IsLocalExtrOn.exists_multipliers_of_contMDiffAt {ι : Type*} [Fintype ι
     (hasStrictFDerivAt_comp_extChartAt_symm hx hf)
 
 /-- **Lagrange multipliers** on a manifold, for independent constraints. Let `x₀` be an interior
-point of a real manifold `M` (possibly with boundary or corners), and let `f : M → ℝ` and a finite
-family `φ : ι → M → ℝ` be `C¹` at `x₀`, with linearly independent derivatives
-`mfderiv I 𝓘(ℝ) (φ i) x₀`. If `f` has a local extremum at `x₀` on the set
-`{x | ∀ i, φ i x = φ i x₀}`, then `mfderiv I 𝓘(ℝ) f x₀ = ∑ i, Λ i • mfderiv I 𝓘(ℝ) (φ i) x₀` for
-some real numbers `Λ i`. -/
+point of a real manifold `M` modelled on a complete real normed space `E` (possibly with boundary
+or corners), and let `f : M → ℝ` and a finite family `φ : ι → M → ℝ` be `C¹` at `x₀`, with
+linearly independent derivatives `mfderiv I 𝓘(ℝ) (φ i) x₀`. If `f` has a local extremum at `x₀`
+on the set `{x | ∀ i, φ i x = φ i x₀}`, then
+`mfderiv I 𝓘(ℝ) f x₀ = ∑ i, Λ i • mfderiv I 𝓘(ℝ) (φ i) x₀` for some real numbers `Λ i`. -/
 theorem IsLocalExtrOn.exists_eq_sum_smul_mfderiv_of_linearIndependent {ι : Type*} [Fintype ι]
     {φ : ι → M → ℝ} (hextr : IsLocalExtrOn f {x | ∀ i, φ i x = φ i x₀} x₀)
     (hx : I.IsInteriorPoint x₀) (hf : ContMDiffAt I 𝓘(ℝ) 1 f x₀)
@@ -198,9 +198,10 @@ theorem IsLocalExtrOn.exists_eq_sum_smul_mfderiv_of_linearIndependent {ι : Type
   exact exists_eq_sum_smul_of_linearIndependent _ _ hind hne hsum
 
 /-- **Lagrange multipliers** on a manifold, for a single constraint. Let `x₀` be an interior point
-of a real manifold `M` (possibly with boundary or corners), and let `f, φ : M → ℝ` be `C¹` at `x₀`
-with `mfderiv I 𝓘(ℝ) φ x₀ ≠ 0`. If `f` has a local extremum at `x₀` on the level set
-`{x | φ x = φ x₀}`, then `mfderiv I 𝓘(ℝ) f x₀ = λ • mfderiv I 𝓘(ℝ) φ x₀` for some real `λ`. -/
+of a real manifold `M` modelled on a complete real normed space `E` (possibly with boundary or
+corners), and let `f, φ : M → ℝ` be `C¹` at `x₀` with `mfderiv I 𝓘(ℝ) φ x₀ ≠ 0`. If `f` has a
+local extremum at `x₀` on the level set `{x | φ x = φ x₀}`, then
+`mfderiv I 𝓘(ℝ) f x₀ = λ • mfderiv I 𝓘(ℝ) φ x₀` for some real `λ`. -/
 theorem IsLocalExtrOn.exists_eq_smul_mfderiv {φ : M → ℝ}
     (hextr : IsLocalExtrOn f {x | φ x = φ x₀} x₀) (hx : I.IsInteriorPoint x₀)
     (hf : ContMDiffAt I 𝓘(ℝ) 1 f x₀) (hφ : ContMDiffAt I 𝓘(ℝ) 1 φ x₀)
