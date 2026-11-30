@@ -157,8 +157,7 @@ of exponent dividing 4 or 6 has only the units $\pm g$. Via the cut-group criter
 unit of $\mathbb{Z}G$ is trivial and no exotic unit exists.
 
 Source: Andreas Bächle, Integral group rings of solvable groups with trivial central units,
-Forum Math. 30 (2018), arXiv:1701.04347, https://arxiv.org/abs/1701.04347. Moved from
-`OpenConjectures/Algebra/ExoticUnitsC2C2C2C6`.
+Forum Math. 30 (2018), arXiv:1701.04347, https://arxiv.org/abs/1701.04347.
 -/
 public theorem conjecture_refuted : ¬ conjecture := by
   classical
