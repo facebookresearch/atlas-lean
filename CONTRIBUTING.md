@@ -490,11 +490,11 @@ included, makes it a graph PR in full.
   own](docs/BLUEPRINT.md#what-the-tools-own)).
 - **A code owner approves it** (`.github/CODEOWNERS`), except the wiki files
   the sync writes, as above, **and Codex reviews it:**
-  automatically for the repository's owners, members and collaborators and for
-  forks on `codex.yml`'s trusted list; on any other fork PR a maintainer
-  comments `@codex` for an advisory review. Agents produce graph changes faster
-  than people can check them, and a poor expansion spreads into every task
-  below it.
+  a maintainer comments `@codex` in the PR conversation to request it
+  (automatic reviews are disabled while the review budget is out); on a fork
+  PR outside `codex.yml`'s trusted list the review stays advisory. Agents
+  produce graph changes faster than people can check them, and a poor
+  expansion spreads into every task below it.
 
 ## How PRs merge
 
