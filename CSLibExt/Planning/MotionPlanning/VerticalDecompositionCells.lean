@@ -2682,7 +2682,6 @@ theorem faceTrap_carrier_nonempty {W : Workspace}
 /-- Two face cells sharing a carrier point arise from the same edge pair
 and abscissa bounds. -/
 theorem eq_of_mem_faceTrap_carriers {W : Workspace}
-    (hGP : W.GeneralPosition)
     {e₁ e₂ : plane × plane} {a b : ℝ}
     {e₁' e₂' : plane × plane} {a' b' : ℝ}
     (h : IsFaceTrap W e₁ e₂ a b) (h' : IsFaceTrap W e₁' e₂' a' b')
@@ -2690,7 +2689,6 @@ theorem eq_of_mem_faceTrap_carriers {W : Workspace}
     (hp : p ∈ (faceTrapOf W e₁ e₂ a b h).carrier)
     (hp' : p ∈ (faceTrapOf W e₁' e₂' a' b' h').carrier) :
     e₁ = e₁' ∧ e₂ = e₂' ∧ a = a' ∧ b = b' := by
-  have _ := hGP
   rw [mem_faceTrapOf_carrier] at hp hp'
   obtain ⟨hax, hxb, hlo, hhi⟩ := hp
   obtain ⟨hax', hxb', hlo', hhi'⟩ := hp'
@@ -2821,7 +2819,6 @@ theorem eq_of_mem_faceTrap_carriers {W : Workspace}
 
 /-- Distinct face parameters give disjoint face cells. -/
 theorem faceTrapOf_carrier_disjoint {W : Workspace}
-    (hGP : W.GeneralPosition)
     {e₁ e₂ : plane × plane} {a b : ℝ}
     {e₁' e₂' : plane × plane} {a' b' : ℝ}
     (h : IsFaceTrap W e₁ e₂ a b) (h' : IsFaceTrap W e₁' e₂' a' b')
@@ -2831,13 +2828,12 @@ theorem faceTrapOf_carrier_disjoint {W : Workspace}
   rw [Set.disjoint_left]
   intro p hp hp'
   obtain ⟨he1, he2, ha, hb⟩ :=
-    eq_of_mem_faceTrap_carriers hGP h h' hp hp'
+    eq_of_mem_faceTrap_carriers h h' hp hp'
   apply hne
   rw [he1, he2, ha, hb]
 
 /-- The list of face cells has no duplicates. -/
-theorem faceTrapList_nodup {W : Workspace}
-    (hGP : W.GeneralPosition) :
+theorem faceTrapList_nodup {W : Workspace} :
     (faceTrapList W).Nodup := by
   unfold faceTrapList
   apply List.Nodup.map _ (Finset.nodup_toList _)
@@ -2856,7 +2852,7 @@ theorem faceTrapList_nodup {W : Workspace}
     rw [← hcar]
     exact hp
   obtain ⟨he1, he2, ha_eq, hb_eq⟩ :=
-    eq_of_mem_faceTrap_carriers hGP ha_trap hb_trap hp hp'
+    eq_of_mem_faceTrap_carriers ha_trap hb_trap hp hp'
   have hqq : qa = qb :=
     Prod.ext he1 (Prod.ext he2 (Prod.ext ha_eq hb_eq))
   exact Subtype.ext hqq
