@@ -8,6 +8,7 @@ Topological and smooth manifolds in low and high dimensions: surfaces, 3- and 4-
 - [Fragmentation norms on surface diffeomorphism groups](fragmentation-norms-on-surface-diffeomorphism-gr/README.md)
 - [Homeomorphism and diffeomorphism groups of spheres](homeomorphism-and-diffeomorphism-groups-of-spher/README.md)
 - [Linearity of 3-manifold groups](linearity-of-3-manifold-groups/README.md)
+- [Heegaard splittings](heegaard-splittings/README.md)
 - [Linearization of compact group actions](linearization-of-compact-group-actions/README.md)
 - [Poincaré conjecture](poincar-conjecture/README.md)
 - [Topological 3-manifolds](topological-3-manifolds/README.md)
