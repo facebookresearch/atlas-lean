@@ -7,6 +7,7 @@ Models and algorithms from sequencing reads to genomes: Lander–Waterman covera
 - [Omnitigs and safe walks in genome assembly](omnitigs-and-safe-walks-in-genome-assembly/README.md)
 - [k-mer-based assembly evaluation](k-mer-based-assembly-evaluation/README.md)
 - [Shortest common superstring via maximum-overlap Hamiltonian paths](remaining-clauses-of-shortest-common-superstring-via-maximum.md)
+- [String overlap and merge](string-overlap-and-merge/README.md)
 - [FracMinHash sketching](fracminhash-sketching/README.md)
 - [Min-cost flow transcript expression cover](min-cost-flow-transcript-expression-cover/README.md)
 - [Statistical edge scoring in scaffold graphs](statistical-edge-scoring-in-scaffold-graphs/README.md)
