@@ -26,8 +26,9 @@ import Mathlib.RingTheory.TensorProduct.Finite
 
 Let `R` be an integrally closed local domain with fraction field `K` (for example a discrete
 valuation ring), and `A` a finite flat `R`-algebra such that `K ⊗[R] A` is a local ring whose
-residue field is purely inseparable over `K`. Then `A` is a local ring, and its residue field is
-purely inseparable over the residue field of `R`.
+residue field is purely inseparable over `K`. Then `A` is a local ring, and every element of `A`
+has a `q ^ n`-th power congruent modulo the maximal ideal of `A` to an element of `R`, with `q`
+the exponential characteristic of `K`.
 
 Let `q` be the exponential characteristic of `K`. Each element of `A` has a `q ^ n`-th power whose
 image in the residue field `L` of `K ⊗[R] A` lies in `K`; being integral over `R`, it lies in `R`.
@@ -64,10 +65,11 @@ domain with fraction field `K` (for example a discrete valuation ring), and let 
 flat `R`-algebra such that `K ⊗[R] A` is a local ring whose residue field is purely inseparable
 over `K`. Then `A` is a local ring, and for every `a : A` some power `a ^ q ^ n`, with `q` the
 exponential characteristic of `K`, is congruent modulo the maximal ideal of `A` to an element of
-`R`; in particular the residue field of `A` is purely inseparable over the residue field of `R`.
+`R`.
 
-Source: B. Conrad, *Minimal models for elliptic curves* (21 November 2015), §3, p. 6, as the step
-through which Stein factorization gives the geometric connectedness of the special fibre. -/
+Source: B. Conrad, *Minimal models for elliptic curves* (21 November 2015), §3, p. 6, as motivation:
+the step through which Stein factorization gives the geometric connectedness of the special fibre
+over a discrete valuation ring. -/
 theorem isLocalRing_and_pow_sub_algebraMap_mem_nonunits [IsLocalRing (K ⊗[R] A)]
     [IsPurelyInseparable K (IsLocalRing.ResidueField (K ⊗[R] A))] :
     IsLocalRing A ∧ ∀ a : A, ∃ (n : ℕ) (r : R),
