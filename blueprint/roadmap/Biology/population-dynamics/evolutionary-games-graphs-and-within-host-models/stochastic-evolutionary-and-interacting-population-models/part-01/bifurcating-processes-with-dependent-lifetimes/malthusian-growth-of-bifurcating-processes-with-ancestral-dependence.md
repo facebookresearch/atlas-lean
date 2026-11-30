@@ -3,9 +3,7 @@
 Index cells by the binary tree $\mathbb T = \bigcup_n \{0,1\}^n$; cell $v$ has lifetime $T_v > 0$ and daughters $v0, v1$. The birth date is $S_\emptyset = 0$, $S_{vi} = S_v + T_v$, and the number of living cells is
 
 $$
-
 N_t = \tfrac12 + \tfrac12\sum_{v\in\mathbb T}\mathbf 1_{\{S_v \le t\}} .
-
 $$
 
 Let $S_n$ denote the birth date of a generation-$n$ cell along one lineage and $\mathcal L_n(\gamma) = \mathbb{E}[e^{-\gamma S_n}]$. The process is **birth-stationary** if all generation-$n$ cells have birth dates with the law of $S_n$.
@@ -15,9 +13,7 @@ Let $S_n$ denote the birth date of a generation-$n$ cell along one lineage and $
 **Theorem 2.1 (birth-stationary processes).** If
 
 $$
-
 \nu = \inf\Big\{\gamma > 0 : \sum_{n\ge1}2^n\mathcal L_n(\gamma) < \infty\Big\}, \qquad C = \lim_{\gamma\downarrow 0}\frac{\gamma}{\gamma+\nu}\sum_{n\ge1}2^{n-1}\mathcal L_n(\gamma+\nu)
-
 $$
 
 are positive and finite, then $\mathbb{E}[N_t] < \infty$ and $\frac1t\int_0^t e^{-\nu s}\mathbb{E}[N_s]\,ds \to C$.
@@ -25,9 +21,7 @@ are positive and finite, then $\mathbb{E}[N_t] < \infty$ and $\frac1t\int_0^t e^
 **Theorem 3.1 (bifurcating Markov chains).** Let $(T_v)$ be a bifurcating Markov chain: $T_\emptyset \sim \mu$ and, given the lifetimes of generation $n$, the pairs $(T_{v0},T_{v1})$ are independent with law $P(T_v,\cdot)$. Assume the kernel is symmetric in the two daughters and leaves the marginal $\mu$ invariant, and that the lineage sums are **multiplicatively ergodic**: with $\mathcal L_n(\gamma,u) = \mathbb{E}[e^{-\gamma S_n} \mid T_\emptyset = u]$,
 
 $$
-
 \mathcal L_n(\gamma,u) = \alpha(\gamma,u)\,L(\gamma)^n + r_n(\gamma,u),
-
 $$
 
 where $2L(\gamma) = 1$ has a unique root $\nu$, $L$ is differentiable at $\nu$ with $L'(\nu) < 0$, $\sum_n 2^n r_n(\gamma,u)$ converges uniformly in $\gamma$ in a neighborhood of $\nu$ and uniformly in $u$, the maps $u \mapsto \alpha(\gamma,u)$ and $u \mapsto r_n(\gamma,u)$ are $\mu$-integrable uniformly in the other variables, and $(y,z) \mapsto \alpha(\nu,y)\alpha(\nu,z)$ is $P(x,\cdot)$-integrable uniformly in $x$ (Definition 3.3, whose item 5 writes $a(\nu,y)a(\nu,z)$ for this product). Let
@@ -39,9 +33,7 @@ $B_\nu(t,u) = e^{-\nu t}\sum_{n\ge1}2^{n-1}\mathbb P[S_n \le t \mid T_\emptyset 
 Then $e^{-\nu t}N_t \to W$ almost surely, with $W$ of finite variance and
 
 $$
-
 2L(\nu) = 1, \qquad \mathbb{E}[W] = C = -\frac{\alpha(\nu)}{4\nu L'(\nu)}, \qquad \alpha(\nu) = \int \alpha(\nu,u)\,\mu(du).
-
 $$
 
 **Comparison.** Under the hypotheses of Theorem 2.1 (a birth-stationary process with $\nu$ and $C$ positive and finite), if the lineage lifetimes $(T_{0^n})_{n\ge1}$ are associated (positively dependent) and $\nu^*, C^*$ are the parameters for independent lifetimes with the same marginals, then $\nu^* \le \nu$ and $C \le C^*$; for negatively associated lifetimes the inequalities reverse.

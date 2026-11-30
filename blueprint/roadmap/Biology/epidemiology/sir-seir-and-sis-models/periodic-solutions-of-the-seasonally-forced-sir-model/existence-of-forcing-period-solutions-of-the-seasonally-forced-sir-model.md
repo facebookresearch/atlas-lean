@@ -3,17 +3,13 @@
 Let $S, I, R$ be the susceptible, infective and recovered fractions of a population with birth and death rate $\mu > 0$ and recovery rate $\gamma > 0$, and let the contact rate $\beta(t)$ be a positive continuous $T$-periodic function:
 
 $$
-
 S' = \mu(1-S) - \beta(t)SI, \qquad I' = \beta(t)SI - (\gamma+\mu)I, \qquad R' = \gamma I - \mu R .
-
 $$
 
 Define the basic reproductive number with the time-averaged contact rate,
 
 $$
-
 \mathcal R_0 = \frac{\bar\beta}{\gamma+\mu}, \qquad \bar\beta = \frac1T\int_0^T \beta(t)\,dt .
-
 $$
 
 **Theorem.** If $\mathcal R_0 > 1$, the system has at least one $T$-periodic solution $(S(t),I(t),R(t))$ all of whose components are positive.
