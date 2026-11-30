@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.PopulationGenetics.Coalescent.MatchingCoalescentHistory
 public import MathlibExt.Combinatorics.Enumerative.HistoireDHermite
 public import Mathlib.Data.Tree.Basic
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
@@ -46,7 +47,10 @@ this invariance is not formalised here.
 ## Main definitions
 
 * `MatchingCoalescentHistory t`, `numMatchingHistories t`: the matching coalescent histories of a
-  rooted binary species tree, and their number.
+  rooted binary species tree, and their number, from
+  `Domains.Biology.PopulationGenetics.Coalescent.MatchingCoalescentHistory`, with the addresses
+  `nodeAddrs`, `internalAddrs` and `leafAddrs` of
+  `MathlibExt.Combinatorics.Enumerative.PlaneTreeAddress`.
 * `lodgepole n`: the lodgepole tree `λₙ`; `caterpillar k`: the caterpillar with `k + 1` leaves.
 * `lodgepoleVectors n`: Disanto and Rosenberg's vectors `Vₙ` (`a₀ = 2`, `2 ≤ aᵢ₊₁ ≤ aᵢ + 1`).
 * `maxNumMatchingHistories m`, `minNumMatchingHistories m`, `historiesRatio m`: the largest and
@@ -110,50 +114,6 @@ open scoped Nat
 namespace MathlibExt.Biology.PopulationGenetics.CoalescentHistories
 
 variable {α : Type*}
-
-/-! ### Nodes of a rooted binary tree -/
-
-/-- The nodes of a rooted binary tree, each given by its **address**: the path from the root,
-with `false` for a step to the left child and `true` for a step to the right child. A node `v`
-descends from a node `u` (or is `u`) exactly when `u` is a prefix of `v`. -/
-def nodeAddrs : BinaryTree α → Finset (List Bool)
-  | .nil => {[]}
-  | .node _ l r => insert [] ((nodeAddrs l).map ⟨List.cons false, List.cons_injective⟩ ∪
-      (nodeAddrs r).map ⟨List.cons true, List.cons_injective⟩)
-
-/-- The addresses of the internal nodes of a rooted binary tree. -/
-def internalAddrs : BinaryTree α → Finset (List Bool)
-  | .nil => ∅
-  | .node _ l r => insert [] ((internalAddrs l).map ⟨List.cons false, List.cons_injective⟩ ∪
-      (internalAddrs r).map ⟨List.cons true, List.cons_injective⟩)
-
-/-- The addresses of the leaves of a rooted binary tree. -/
-def leafAddrs : BinaryTree α → Finset (List Bool)
-  | .nil => {[]}
-  | .node _ l r => (leafAddrs l).map ⟨List.cons false, List.cons_injective⟩ ∪
-      (leafAddrs r).map ⟨List.cons true, List.cons_injective⟩
-
-/-- A **matching coalescent history** of a rooted binary species tree `t`, for the gene tree with
-the same labeled topology: a map `h` from the internal nodes of `t` (the gene-tree coalescences)
-to the branches of `t` such that
-(a) every leaf that descends from an internal node `k` descends from the branch `h k`, and
-(b) whenever `k₂` descends from (or is) `k₁`, the branch `h k₂` descends from or coincides with
-`h k₁`.
-Branches are indexed by nodes: the branch of a node is the one immediately above it, and the
-root's branch is the root branch. A leaf or node at address `v` descends from the branch of the
-node at address `u` exactly when `u` is a prefix of `v`. -/
-def MatchingCoalescentHistory (t : BinaryTree α) : Type :=
-  {h : internalAddrs t → nodeAddrs t //
-    (∀ k : internalAddrs t, ∀ x ∈ leafAddrs t, k.1 <+: x → (h k).1 <+: x) ∧
-      ∀ k₁ k₂ : internalAddrs t, k₁.1 <+: k₂.1 → (h k₁).1 <+: (h k₂).1}
-
-instance (t : BinaryTree α) : Finite (MatchingCoalescentHistory t) := by
-  unfold MatchingCoalescentHistory
-  infer_instance
-
-/-- The number of matching coalescent histories of a rooted binary species tree. -/
-noncomputable def numMatchingHistories (t : BinaryTree α) : ℕ :=
-  Nat.card (MatchingCoalescentHistory t)
 
 /-! ### Structure of the addresses -/
 
