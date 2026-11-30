@@ -20,6 +20,11 @@ import MathlibExt.NumberTheory.PrimeNumberTheorem
 
 We bound the number of admissible blocks of consecutive prime powers below by half the square of
 the longest admissible length, and give an asymptotic lower bound for that square.
+
+The longest admissible initial length is `Nat.findGreatest` of the prefix-sum predicate. Its
+bounds, `sum_range_nth_prime_pow_findGreatest_le` and
+`lt_sum_range_nth_prime_pow_findGreatest_succ`, and its divergence,
+`tendsto_findGreatest_sum_range_nth_prime_pow`, are public for other results about that length.
 -/
 
 namespace MetaMathlibExt
@@ -280,6 +285,31 @@ private lemma eventually_sq_lower (k : ℕ) (hk : 0 < k) (ε : ℝ) (hε : 0 < �
     _ = _ := by field_simp
 
 end card_consecutivePrimePowerSums_ge
+
+/-- Let $p_0 < p_1 < \cdots$ be the primes, indexed from zero, let $k$ and $x$ be natural numbers,
+and let $M$ be the largest $m \le x$ with $p_0^k + \cdots + p_{m-1}^k \le x$. Then
+$p_0^k + \cdots + p_{M-1}^k \le x$. -/
+public theorem sum_range_nth_prime_pow_findGreatest_le (k x : ℕ) :
+    ∑ i ∈ range (Nat.findGreatest (fun m => ∑ i ∈ range m, Nat.nth Nat.Prime i ^ k ≤ x) x),
+      Nat.nth Nat.Prime i ^ k ≤ x :=
+  card_consecutivePrimePowerSums_ge.prefixSum_spec k x
+
+/-- Let $p_0 < p_1 < \cdots$ be the primes, indexed from zero, let $k$ and $x$ be natural numbers,
+and let $M$ be the largest $m \le x$ with $p_0^k + \cdots + p_{m-1}^k \le x$. Then
+$x < p_0^k + \cdots + p_M^k$: no longer initial block is admissible, including blocks longer than
+$x$. -/
+public theorem lt_sum_range_nth_prime_pow_findGreatest_succ (k x : ℕ) :
+    x < ∑ i ∈ range
+      (Nat.findGreatest (fun m => ∑ i ∈ range m, Nat.nth Nat.Prime i ^ k ≤ x) x + 1),
+      Nat.nth Nat.Prime i ^ k :=
+  card_consecutivePrimePowerSums_ge.lt_next_prefixSum k x
+
+/-- Let $p_0 < p_1 < \cdots$ be the primes, indexed from zero, and let $k$ be a natural number.
+The largest $m \le x$ with $p_0^k + \cdots + p_{m-1}^k \le x$ tends to infinity with $x$. -/
+public theorem tendsto_findGreatest_sum_range_nth_prime_pow (k : ℕ) :
+    Tendsto (fun x : ℕ =>
+      Nat.findGreatest (fun m => ∑ i ∈ range m, Nat.nth Nat.Prime i ^ k ≤ x) x) atTop atTop :=
+  card_consecutivePrimePowerSums_ge.tendsto_maxLength k
 
 /-- **Lower bound for the number of sums of consecutive prime powers.** Let $p_1 < p_2 < \cdots$
 be the primes and let $k > 1$ be a natural number. For a natural number $x$ let $s_k(x)$ be the
