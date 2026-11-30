@@ -58,7 +58,9 @@ lemma integrableOn_rankinPetersson [NeZero N] (f g : CuspForm (CongruenceSubgrou
 lemma rankinInvariant_restrict (f g : CuspForm (CongruenceSubgroup.Gamma0 N) k) :
     RankinGamma1.RankinInvariant N k f g := fun _ hγ z => rankinProduct_smul f g hγ z
 
-lemma gamma1_le_gamma0 (N : ℕ) : (CongruenceSubgroup.Gamma1 N : Subgroup (GL (Fin 2) ℝ)) ≤
+-- The image of `Γ₁(N)` in `GL₂(ℝ)` lies in that of `Γ₀(N)`.
+lemma mapGL_Gamma1_le_mapGL_Gamma0 (N : ℕ) :
+    (CongruenceSubgroup.Gamma1 N : Subgroup (GL (Fin 2) ℝ)) ≤
     (CongruenceSubgroup.Gamma0 N : Subgroup (GL (Fin 2) ℝ)) :=
   Subgroup.map_mono (CongruenceSubgroup.Gamma1_in_Gamma0 N)
 
@@ -74,7 +76,8 @@ lemma integral_mul_completedEpsteinZeta' (hN : 0 < N)
           completedEpsteinZeta' ((N : ℂ) * z / d) s =
       rankinEpsteinIntegral f g d s - rankinPetersson f g / s - rankinPetersson f g / (1 - s) := by
   have h := RankinGamma1.integral_mul_completedEpsteinZeta' hN
-    (CuspForm.restrict (gamma1_le_gamma0 N) f) (CuspForm.restrict (gamma1_le_gamma0 N) g)
+    (CuspForm.restrict (mapGL_Gamma1_le_mapGL_Gamma0 N) f)
+    (CuspForm.restrict (mapGL_Gamma1_le_mapGL_Gamma0 N) g)
     (by simpa only [CuspForm.coe_restrict] using rankinInvariant_restrict f g) hd s
   simpa only [CuspForm.coe_restrict, rankinEpsteinIntegral, rankinPetersson] using h
 
@@ -90,7 +93,8 @@ theorem rankin_identity_of_one_lt_re (hN : 0 < N) (hk : 0 ≤ k)
         (d : ℂ) ^ (-s) * (rankinEpsteinIntegral f g d s - rankinPetersson f g / s -
           rankinPetersson f g / (1 - s)) := by
   have h := RankinGamma1.rankin_identity_of_one_lt_re hN hk
-    (CuspForm.restrict (gamma1_le_gamma0 N) f) (CuspForm.restrict (gamma1_le_gamma0 N) g)
+    (CuspForm.restrict (mapGL_Gamma1_le_mapGL_Gamma0 N) f)
+    (CuspForm.restrict (mapGL_Gamma1_le_mapGL_Gamma0 N) g)
     (by simpa only [CuspForm.coe_restrict] using rankinInvariant_restrict f g) hs
   simpa only [CuspForm.coe_restrict, rankinEpsteinIntegral, rankinPetersson] using h
 
