@@ -69,6 +69,27 @@ def IsCoveringSet (S : Finset ℕ) : Prop :=
 def IsIrreducibleCoveringSet (S : Finset ℕ) : Prop :=
   IsCoveringSet S ∧ ∀ T ⊂ S, ¬ IsCoveringSet T
 
+/-- **Irreducibility from single-deletion obstructions.** Let `S` be a finite set of moduli above
+one. If fixed residues cover every integer and each single deletion of a modulus leaves an
+uncovered integer for every choice of residues, then `S` is an irreducible covering set. -/
+theorem isIrreducibleCoveringSet_of_erase_obstructions {S : Finset ℕ}
+    (hpos : ∀ m ∈ S, 1 < m) (a : ℕ → ℤ)
+    (hcover : ∀ z : ℤ, ∃ m ∈ S, z ≡ a m [ZMOD (m : ℤ)])
+    (hmiss : ∀ d ∈ S, ∀ b : ℕ → ℤ, ∃ z : ℤ, ∀ m ∈ S.erase d,
+      ¬ z ≡ b m [ZMOD (m : ℤ)]) : IsIrreducibleCoveringSet S := by
+  refine ⟨⟨hpos, a, ?_⟩, ?_⟩
+  · intro z
+    obtain ⟨m, hm, hz⟩ := hcover z
+    exact ⟨(a m, m), Finset.mem_image_of_mem _ hm, hz⟩
+  · rintro T hT ⟨_, b, hb⟩
+    obtain ⟨d, hd, hdT⟩ : ∃ d ∈ S, d ∉ T := by
+      by_contra! h
+      exact hT.ne (Finset.Subset.antisymm hT.subset h)
+    obtain ⟨z, hz⟩ := hmiss d hd b
+    obtain ⟨c, hc, hcov⟩ := hb z
+    obtain ⟨m, hm, rfl⟩ := Finset.mem_image.mp hc
+    exact hz m (Finset.mem_erase.mpr ⟨fun h => hdT (h ▸ hm), hT.subset hm⟩) hcov
+
 /-- The last question of Erdős Problem 1189: there are infinitely many `n` such that the divisors
 of `n` that are `> 1` form an irreducible covering set. -/
 def divisorsIrreducibleCoveringInfinitelyOften : Prop :=
