@@ -129,8 +129,8 @@ example (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w) (hRoom : 6 ≤ q)
     (hSensSubsetPriv : ∀ (i : Instr),
       Sensitive q w hq hw Instr step MemTrap i →
         Privileged q w hq Instr step MemTrap encodePSW decodePSW i)
-    : ExistsVMM q w hq hw Instr step MemTrap encodePSW decodePSW :=
-  popek_goldberg_theorem1 q w hq hw hRoom Instr step MemTrap encodePSW
+    : ExistsWindowVMM q w hq hw Instr step MemTrap encodePSW decodePSW :=
+  popek_goldberg_window_construction q w hq hw hRoom Instr step MemTrap encodePSW
     decodePSW hCodec hTrap hLocal hDispTable hAlloc hReturn hSensSubsetPriv
 
 end PopekGoldberg.Tests
