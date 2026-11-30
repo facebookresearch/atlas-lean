@@ -63,7 +63,7 @@ theorem completedEpsteinZeta_eq (z : ℂ) (hz : 0 < z.im) (s : ℂ) :
   simp only [completedEpsteinZeta, WeakFEPair.Λ]
   simp [binaryThetaFEPair]
 
-/-- $Q_z(m, n) > 0$ for $(m, n) \neq (0, 0)$. -/
+/-- For $\operatorname{Im} z > 0$, $Q_z(m, n) > 0$ for $(m, n) \neq (0, 0)$. -/
 theorem binaryQuadForm_pos {z : ℂ} (hz : 0 < z.im) {p : ℤ × ℤ} (hp : p ≠ (0, 0)) :
     0 < binaryQuadForm z p := by
   have h1 := le_binaryQuadForm hz p
@@ -72,7 +72,8 @@ theorem binaryQuadForm_pos {z : ℂ} (hz : 0 < z.im) {p : ℤ × ℤ} (hp : p �
   rw [binaryQuadFormConst] at hc
   nlinarith
 
-/-- $\sum_{(m, n) \neq (0, 0)} (\pi Q_z(m, n))^{-\sigma}$ converges for $\sigma > 1$. -/
+/-- For $\operatorname{Im} z > 0$, $\sum_{(m, n) \neq (0, 0)} (\pi Q_z(m, n))^{-\sigma}$ converges
+for $\sigma > 1$. -/
 theorem summable_one_div_binaryQuadForm_rpow {z : ℂ} (hz : 0 < z.im) {σ : ℝ} (hσ : 1 < σ) :
     Summable fun p : ℤ × ℤ =>
       (if p = (0, 0) then (0 : ℝ) else 1) / (π * binaryQuadForm z p) ^ σ := by
@@ -129,7 +130,8 @@ theorem summable_one_div_binaryQuadForm_rpow {z : ℂ} (hz : 0 < z.im) {σ : ℝ
   · exact ((EisensteinSeries.summable_one_div_norm_rpow (k := 2 * σ) (by linarith)).comp_injective
       (finTwoArrowEquiv ℤ).symm.injective).mul_left _
 
-/-- $\Theta_z(t) - 1 = \sum_{(m, n) \neq (0, 0)} e^{-\pi Q_z(m, n) t}$ for $t > 0$. -/
+/-- For $\operatorname{Im} z > 0$ and $t > 0$,
+$\Theta_z(t) - 1 = \sum_{(m, n) \neq (0, 0)} e^{-\pi Q_z(m, n) t}$. -/
 theorem hasSum_binaryTheta_sub_one {z : ℂ} (hz : 0 < z.im) {t : ℝ} (ht : 0 < t) :
     HasSum (fun p : ℤ × ℤ => (if p = (0, 0) then (0 : ℂ) else 1) *
       (Real.exp (-(π * binaryQuadForm z p) * t) : ℂ)) (binaryTheta z t - 1) := by
@@ -316,9 +318,8 @@ regular, and continues across the negative integers. Its only poles are simple, 
 with residues $-1$ and $1$ respectively. Away from those poles, $\Lambda(s)=\Lambda(1-s)$.
 The Lean functions need not take any particular value at their actual poles.
 
-Here $Z$ is `epsteinZeta z hz` and $\Lambda$ is `completedEpsteinZeta z hz`, the completed Mellin
-transform
-of the theta function of $Q_z$ (`binaryThetaFEPair`).
+The proof takes $Z$ to be `epsteinZeta z hz` and $\Lambda$ to be `completedEpsteinZeta z hz`, the
+completed Mellin transform of the theta function of $Q_z$ (`binaryThetaFEPair`).
 
 Source: C. L. Siegel, *Lectures on advanced analytic number theory*, Tata Institute of Fundamental
 Research Lectures on Mathematics 23, Chapter 1, Theorem 3 (p. 47: "If g = 0 and u is integral, then
