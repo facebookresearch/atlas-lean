@@ -26,3 +26,4 @@ None among the pages; the proof sketch above is a computation.
 
 - *Ellipse*, Wikipedia, https://en.wikipedia.org/wiki/Ellipse, section "Eccentricity and the directrix property".
 - *Conic section*, Wikipedia, https://en.wikipedia.org/wiki/Conic_section, section on the focus–directrix property.
+- S. L. Loney, *The Elements of Coordinate Geometry*, Macmillan, 1905, Art. 196 (the conic of focus, directrix and eccentricity $e$: a parabola for $e = 1$, an ellipse for $e < 1$, a hyperbola for $e > 1$), Art. 247 (its equation $x^2/a^2 + y^2/b^2 = 1$ for $e < 1$, with the focus at distance $ae$ and the directrix at distance $a/e$ from the center), Art. 250 (the second focus and directrix), Art. 251 (the sum of the focal distances equals the major axis), Art. 252 (every point whose focal distances sum to the major axis lies on the curve) and Art. 299 (the difference of the focal distances on the hyperbola).

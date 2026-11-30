@@ -19,4 +19,5 @@ Let $A, B, C, D$ be pairwise distinct points, no three collinear, with $AB \npar
 ## Sources
 
 - Y. Zhao, *Cyclic quadrilaterals: the big picture*, Winter Camp 2009 notes, <https://yufeizhao.com/olympiad/cyclic_quad.pdf>, Section 3, Facts 2 and 3, and Section 4, Fact 7.
+- R. A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, 1929, §196, p. 139 (the circumscribed circles of the four triangles formed by four lines in general position are concurrent, from Miquel's theorem).
 - *Miquel's theorem*, Wikipedia, https://en.wikipedia.org/wiki/Miquel%27s_theorem, section "Miquel and Steiner's quadrilateral theorem".

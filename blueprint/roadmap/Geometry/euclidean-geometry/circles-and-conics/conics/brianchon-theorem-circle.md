@@ -15,4 +15,6 @@ None among the pages; the convex hexagon and its tangent circle are defined in t
 ## Sources
 
 - *Brianchon's theorem*, Wikipedia, https://en.wikipedia.org/wiki/Brianchon%27s_theorem, sections "Formal statement", "In the affine plane" and "Proof".
-- K. S. Kedlaya, *Geometry Unbound*, version of 18 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>, Theorem 6.3.2.
+- K. S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>, Theorem 6.3.2, Section 11.4 (the theorems of Pascal and Brianchon hold for an arbitrary conic) and Section 11.5 (Brianchon's proof by the polar map).
+- R. A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, 1929, §387, p. 237 (Brianchon's theorem for a hexagon circumscribed about a circle; the proof by polar reciprocation from Pascal's theorem).
+- G. Salmon, *A Treatise on Conic Sections*, 6th edition, Longmans, Green and Co., 1879, Art. 265, p. 244 (the three opposite diagonals of every hexagon circumscribing a conic meet in a point) and Art. 304, p. 279 (Pascal's and Brianchon's theorems are reciprocal to each other).

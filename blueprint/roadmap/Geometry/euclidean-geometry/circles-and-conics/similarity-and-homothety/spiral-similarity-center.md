@@ -21,5 +21,5 @@ None among the pages; the proof sketch above uses the inscribed-angle theorem, w
 ## Sources
 
 - Y. Zhao, *Cyclic quadrilaterals: the big picture*, Winter Camp 2009 notes, <https://yufeizhao.com/olympiad/cyclic_quad.pdf>, Section 4, Facts 4, 5 and 6.
-- Y. Zhao, *Lemmas in olympiad geometry*, <https://yufeizhao.com/olympiad/geolemmas.pdf>, Lemma 3 ("Dude, where's my spiral center?").
-- K. S. Kedlaya, *Geometry Unbound*, version of 18 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>, Section 3.3 (definition of spiral similarity).
+- Y. Zhao, *Lemmas in Euclidean Geometry*, IMO Training 2007, <https://yufeizhao.com/olympiad/geolemmas.pdf>, Lemma 3 ("Dude, where's my spiral center?").
+- K. S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>, Section 3.3 (definition of spiral similarity).

@@ -17,6 +17,7 @@ None among the pages; the radical axes are defined in the statement as sets of p
 
 ## Sources
 
-- K. S. Kedlaya, *Geometry Unbound*, version of 18 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>, Theorem 6.2.1 and Corollary 6.2.2.
+- K. S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>, Theorem 6.2.1 and Corollary 6.2.2.
+- R. A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, 1929, §46, pp. 32–33 (the radical axes of three circles, taken in pairs, are concurrent, the point lying at infinity when the centers are collinear).
 - Y. Zhao, *Power of a point*, Trinity Training 2011, Trinity College, Cambridge, <https://yufeizhao.com/olympiad/power_of_a_point.pdf>, Theorem 3 (radical axis theorem).
 - *Radical axis*, Wikipedia, https://en.wikipedia.org/wiki/Radical_axis, section "Radical center of three circles".

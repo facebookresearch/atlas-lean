@@ -17,3 +17,4 @@ None among the pages; the proof sketch above uses the law of cosines and the for
 ## Sources
 
 - *Bretschneider's formula*, Wikipedia, https://en.wikipedia.org/wiki/Bretschneider%27s_formula, sections "Formulation" and "Proof".
+- S. L. Loney, *Plane Trigonometry*, Cambridge University Press, 1893, Art. 221, pp. 251–252 (for any quadrilateral with sides $a, b, c, d$ and two opposite angles of sum $2\alpha$, the area $A$ satisfies $A^2 = (s - a)(s - b)(s - c)(s - d) - abcd \cos^2 \alpha$; Corollary 1, $d$ zero, gives the triangle formula; Corollary 2, the cyclic case) and Art. 219 (the cyclic quadrilateral).

@@ -20,6 +20,7 @@ None among the pages; the proof sketch above is a computation.
 
 ## Sources
 
-- K. S. Kedlaya, *Geometry Unbound*, version of 18 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>, Theorem 6.5.1.
+- K. S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>, Theorem 6.5.1.
+- R. A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, 1929, §§58–60, pp. 39–40 (the ratio locus is the circle on the internal and external division points as diameter, with radius $k\,|AB|/|k^2 - 1|$; these circles form the coaxal system with limiting points $A$ and $B$) and §§51–52 (the conjugate system of circles through $A$ and $B$, each circle of one system orthogonal to every circle of the other).
 - *Circles of Apollonius*, Wikipedia, https://en.wikipedia.org/wiki/Circles_of_Apollonius, section "Apollonius' definition of a circle".
 - *Apollonian circles*, Wikipedia, https://en.wikipedia.org/wiki/Apollonian_circles.

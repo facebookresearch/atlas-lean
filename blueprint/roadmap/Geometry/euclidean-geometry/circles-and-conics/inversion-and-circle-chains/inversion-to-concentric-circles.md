@@ -6,11 +6,9 @@ The point $c$ can be taken to be either of the two *limiting points* (Poncelet p
 
 $$d\,t^2 - (d^2 + r^2 - s^2)\,t + d\,r^2 = 0,$$
 
-whose discriminant $(d^2 + r^2 - s^2)^2 - 4 d^2 r^2$ is positive exactly when the circles are disjoint. If one circle lies inside the other, one limiting point lies inside the inner circle and the other outside the outer circle.
+that is, the two points at distance $\sqrt{p}$ on either side of the point $L$ where the radical axis meets the line of centers, where $L$ has coordinate $\ell = (d^2 + r^2 - s^2)/(2d)$ on that line and $p = \ell^2 - r^2$ is the power of $L$ with respect to either circle; the discriminant $(d^2 + r^2 - s^2)^2 - 4 d^2 r^2 = 4 d^2 p$ is positive exactly when the circles are disjoint. The limiting points are inverse to each other with respect to each of $\alpha$ and $\beta$, so if one circle lies inside the other, one limiting point lies inside the inner circle and the other outside the outer circle.
 
 Proof sketch: for $c$ on the line of centers and on neither circle, the image of a circle with center $O$ and radius $\rho$ has center $c + \frac{R^2}{|O - c|^2 - \rho^2}(O - c)$, and equating the two image centers is the quadratic above; at a root, $c$ lies on neither circle, since $t = \pm r$ would make the discriminant zero.
-
-The Möbius-transformation form of this result, that some element of $\mathrm{GL}_2(\mathbb{C})$ acting on the Riemann sphere maps two disjoint circles of $\mathbb{C}$ onto two concentric circles, is ATLAS's [`Complex.exists_smul_sphere_eq_concentric_of_disjoint`](https://github.com/facebookresearch/atlas-lean/blob/e1315d5188eff3aa93488c7e0d676022cd4786de/MathlibExt/Analysis/Complex/MoebiusConcentricCircles.lean#L132); it follows from the inversion form by composing with a reflection in a line through the common center.
 
 Concentric circles are excluded only because they need no inversion; circles that meet cannot be inverted into concentric ones, as inversion preserves the number of common points.
 
@@ -24,5 +22,7 @@ None among the pages; inversions and circles are defined in the statement.
 
 ## Sources
 
-- K. S. Kedlaya, *Geometry Unbound*, version of 18 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>, Section 10.1, Problem 9, used in the proof of Theorem 10.2.2.
+- K. S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>, Section 10.1, Problem 9, used in the proof of Theorem 10.2.2.
 - *Inversive geometry*, Wikipedia, https://en.wikipedia.org/wiki/Inversive_geometry, section "Inversion in a circle", subsection "Application" ("Any two non-intersecting circles may be inverted into concentric circles").
+- R. A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, 1929, §45, pp. 31–32 (the radical axis and the signed distances of the centers from it), §51, pp. 35–36 (the limiting points of a coaxal system of non-intersecting circles, the ends of a diameter of a circle orthogonal to every circle of the system), §79, p. 55 (two non-intersecting mutually inverse circles have inverse limiting points) and §81 (d), pp. 55–56 (two circles that do not intersect are inverted into concentric circles if either limiting point of their coaxal system is taken as center of inversion).
+- S. L. Loney, *The Elements of Coordinate Geometry*, Macmillan, 1905, Arts. 188–189 (the coaxal system $x^2 + y^2 - 2gx + c = 0$ and its limiting points $(\pm\sqrt{c}, 0)$, real exactly when the circles do not meet in real points).
