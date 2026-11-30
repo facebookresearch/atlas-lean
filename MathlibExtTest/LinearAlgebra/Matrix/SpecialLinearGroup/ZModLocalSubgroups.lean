@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.LinearAlgebra.Matrix.SpecialLinearGroup.ZModLocalSubgroups
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
 
 open Matrix Matrix.SpecialLinearGroup
 
@@ -20,6 +22,45 @@ open scoped MatrixGroups
 #check @commute_of_mem_localSubgroupZMod
 #check @mem_localSubgroupZMod_of_coe_eq
 #check @lowerTriangularZMod_le_iSup_localSubgroupZMod_inf
+
+-- With `12 = 2 ^ 2 * 3`, the CRT idempotent of `ZMod 12` at `2` is `9`: `1` modulo `4` and `0`
+-- modulo `3`.
+example : ZMod.crtIdempotent 12 2 = 9 := by
+  have hf : (12 : ℕ).factorization 2 = 2 := by
+    rw [show (12 : ℕ) = 2 ^ 2 * 3 by norm_num,
+      Nat.factorization_mul (show (2 : ℕ) ^ 2 ≠ 0 by norm_num) (show (3 : ℕ) ≠ 0 by norm_num),
+      Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply,
+      Nat.prime_two.factorization_self,
+      Nat.factorization_eq_zero_of_not_dvd (show ¬2 ∣ 3 by norm_num)]
+    norm_num
+  have hg := Nat.gcd_eq_gcd_ab 4 3
+  rw [show Nat.gcd 4 3 = 1 from rfl] at hg
+  have h := congrArg (Int.cast : ℤ → ZMod 12) hg
+  rw [ZMod.crtIdempotent, hf, show (12 : ℕ) / 2 ^ 2 = 3 by norm_num,
+    show (2 : ℕ) ^ 2 = 4 by norm_num]
+  push_cast at h ⊢
+  have h12 : (12 : ZMod 12) = 0 := rfl
+  linear_combination 3 * h + ((Nat.gcdA 4 3 : ZMod 12) + (Nat.gcdB 4 3 : ZMod 12) - 1) * h12
+
+-- The CRT idempotent of `ZMod 12` at `3` is `4`: `0` modulo `4` and `1` modulo `3`.
+example : ZMod.crtIdempotent 12 3 = 4 := by
+  have hf : (12 : ℕ).factorization 3 = 1 := by
+    rw [show (12 : ℕ) = 4 * 3 by norm_num,
+      Nat.factorization_mul (show (4 : ℕ) ≠ 0 by norm_num) (show (3 : ℕ) ≠ 0 by norm_num),
+      Finsupp.add_apply, Nat.prime_three.factorization_self,
+      Nat.factorization_eq_zero_of_not_dvd (show ¬3 ∣ 4 by norm_num)]
+  have hg := Nat.gcd_eq_gcd_ab 3 4
+  rw [show Nat.gcd 3 4 = 1 from rfl] at hg
+  have h := congrArg (Int.cast : ℤ → ZMod 12) hg
+  rw [ZMod.crtIdempotent, hf, pow_one, show (12 : ℕ) / 3 = 4 by norm_num]
+  push_cast at h ⊢
+  have h12 : (12 : ZMod 12) = 0 := rfl
+  linear_combination (-4) * h - ((Nat.gcdA 3 4 : ZMod 12) + (Nat.gcdB 3 4 : ZMod 12)) * h12
+
+-- `5` does not divide `12`, so the CRT idempotent of `ZMod 12` at `5` is `0`.
+example : ZMod.crtIdempotent 12 5 = 0 := by
+  rw [ZMod.crtIdempotent, Nat.factorization_eq_zero_of_not_dvd (show ¬5 ∣ 12 by norm_num),
+    pow_zero, Nat.div_one, ZMod.natCast_self, zero_mul]
 
 -- Elements of the local subgroups at `2` and `3` of `SL(2, ZMod 12)` commute.
 example (x y : SL(2, ZMod 12)) (hx : x ∈ localSubgroupZMod 12 2)
