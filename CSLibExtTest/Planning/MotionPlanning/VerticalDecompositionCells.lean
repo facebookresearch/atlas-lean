@@ -898,6 +898,211 @@ theorem test_wallSet_cover_gpHole_below :
   exact exists_mem_wallSet_carrier_of_below (W := gpHoleWorkspace)
     (p := ((!₂[13 / 4, 17 / 10] : plane))) (v := h2C) hv hx hlt hp hseg
 
+/-- Left slab of the slant triangle: `(0, 3)` holds no critical abscissa inside. -/
+theorem test_isSlab_slant_left : IsSlab slantTriWorkspace 0 3 := by
+  refine ⟨?_, ?_, by norm_num, ?_⟩
+  · rw [test_critX_slantTri]
+    simp only [List.mem_cons, List.not_mem_nil, or_false]
+    exact Or.inl trivial
+  · rw [test_critX_slantTri]
+    simp only [List.mem_cons, List.not_mem_nil, or_false]
+    exact Or.inr (Or.inl trivial)
+  · intro c hc hcon
+    rw [test_critX_slantTri] at hc
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
+    rcases hc with rfl | rfl | rfl <;> norm_num at hcon
+
+/-- Right slab of the slant triangle: `(3, 4)` holds no critical abscissa inside. -/
+theorem test_isSlab_slant_right : IsSlab slantTriWorkspace 3 4 := by
+  refine ⟨?_, ?_, by norm_num, ?_⟩
+  · rw [test_critX_slantTri]
+    simp only [List.mem_cons, List.not_mem_nil, or_false]
+    exact Or.inr (Or.inl trivial)
+  · rw [test_critX_slantTri]
+    simp only [List.mem_cons, List.not_mem_nil, or_false]
+    exact Or.inr (Or.inr trivial)
+  · intro c hc hcon
+    rw [test_critX_slantTri] at hc
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
+    rcases hc with rfl | rfl | rfl <;> norm_num at hcon
+
+/-- `(0, 4)` is not a slab: critical abscissa `3` lies strictly inside. -/
+theorem test_not_isSlab_slant_span : ¬ IsSlab slantTriWorkspace 0 4 := by
+  intro h
+  obtain ⟨-, -, -, hnone⟩ := h
+  have h3mem : (3 : ℝ) ∈ critX slantTriWorkspace := by
+    rw [test_critX_slantTri]
+    simp only [List.mem_cons, List.not_mem_nil, or_false]
+    exact Or.inr (Or.inl trivial)
+  exact hnone 3 h3mem ⟨by norm_num, by norm_num⟩
+
+/-- `hslab_of_isSlab` recovers the vertex slab bound on the slant triangle. -/
+theorem test_hslab_isSlab_slant : slC 0 ≤ 0 ∨ 3 ≤ slC 0 := by
+  have hmem : slC ∈ slantTriWorkspace.allVertices := by
+    rw [allVertices_slantTri]
+    simp
+  exact hslab_of_isSlab test_isSlab_slant_left slC hmem
+
+/-- Consecutive free edges on the slant triangle at `x = 1`. -/
+theorem test_consecFreeAt_slant :
+    ConsecFreeAt slantTriWorkspace (slA, slB) (slC, slA) 1 := by
+  have h₁ : (slA, slB) ∈ crossingEdges slantTriWorkspace 1 := by
+    rw [test_crossingEdges_slant]
+    simp
+  have h₂ : (slC, slA) ∈ crossingEdges slantTriWorkspace 1 := by
+    rw [test_crossingEdges_slant]
+    simp
+  have hne : (slA, slB) ≠ (slC, slA) := by
+    intro hcon
+    have hfst : slA = slC := congrArg Prod.fst hcon
+    have hx : slA 0 = slC 0 := congrArg (fun v => v 0) hfst
+    norm_num [slA_x, slC_x] at hx
+  have e1 : edgeY (slA, slB) 1 = 1 / 3 := by
+    rw [edgeY_eq]
+    norm_num [slA_x, slB_x, slA_y, slB_y]
+  have e2 : edgeY (slC, slA) 1 = 3 / 4 := by
+    rw [edgeY_eq]
+    norm_num [slA_x, slC_x, slA_y, slC_y]
+  have hlt : edgeY (slA, slB) 1 < edgeY (slC, slA) 1 := by
+    rw [e1, e2]
+    norm_num
+  have hconsec : ∀ e ∈ crossingEdges slantTriWorkspace 1,
+      ¬ (edgeY (slA, slB) 1 < edgeY e 1 ∧
+        edgeY e 1 < edgeY (slC, slA) 1) := by
+    intro e he
+    rw [test_crossingEdges_slant] at he
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at he
+    rcases he with rfl | rfl
+    · rintro ⟨hlow, -⟩
+      rw [e1] at hlow
+      norm_num at hlow
+    · rintro ⟨-, hup⟩
+      rw [e2] at hup
+      norm_num at hup
+  refine ⟨h₁, h₂, hne, hlt, hconsec, 1 / 2, test_slice_slant_mem, ?_, ?_⟩
+  · rw [e1]
+    norm_num
+  · rw [e2]
+    norm_num
+
+/-- Slab transport of consecutive free edges from `x = 1` to `x = 2`. -/
+theorem test_consecFreeAt_isSlab_slant :
+    ConsecFreeAt slantTriWorkspace (slA, slB) (slC, slA) 2 := by
+  have hax₁ : (0 : ℝ) < 1 := by norm_num
+  have hx₁b : (1 : ℝ) < 3 := by norm_num
+  have hax₂ : (0 : ℝ) < 2 := by norm_num
+  have hx₂b : (2 : ℝ) < 3 := by norm_num
+  exact consecFreeAt_of_isSlab test_isSlab_slant_left hax₁ hx₁b
+    test_consecFreeAt_slant hax₂ hx₂b
+
+/-- Strip condition on the left slab of the slant triangle. -/
+theorem test_stripCond_isSlab_slant :
+    StripCond slantTriWorkspace (slA, slB) (slC, slA) 0 3 := by
+  have hax : (0 : ℝ) < 1 := by norm_num
+  have hxb : (1 : ℝ) < 3 := by norm_num
+  exact stripCond_of_isSlab test_isSlab_slant_left hax hxb
+    test_consecFreeAt_slant
+
+/-- Left slab of the holed workspace: `(57 / 20, 3)`. -/
+theorem test_isSlab_gpHole_left : IsSlab gpHoleWorkspace (57 / 20) 3 := by
+  refine ⟨?_, ?_, by norm_num, ?_⟩
+  · rw [mem_critX]
+    exact ⟨h2B, by rw [allVertices_gpHole]; simp, h2B_x⟩
+  · rw [mem_critX]
+    exact ⟨slB, by rw [allVertices_gpHole]; simp, slB_x⟩
+  · intro c hc hcon
+    obtain ⟨v, hv, rfl⟩ := mem_critX.mp hc
+    rw [allVertices_gpHole] at hv
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
+    rcases hv with rfl | rfl | rfl | rfl | rfl | rfl <;>
+      norm_num [slA_x, slB_x, slC_x, h2A_x, h2B_x, h2C_x] at hcon
+
+/-- Right slab of the holed workspace: `(3, 13 / 4)`. -/
+theorem test_isSlab_gpHole_right : IsSlab gpHoleWorkspace 3 (13 / 4) := by
+  refine ⟨?_, ?_, by norm_num, ?_⟩
+  · rw [mem_critX]
+    exact ⟨slB, by rw [allVertices_gpHole]; simp, slB_x⟩
+  · rw [mem_critX]
+    exact ⟨h2C, by rw [allVertices_gpHole]; simp, h2C_x⟩
+  · intro c hc hcon
+    obtain ⟨v, hv, rfl⟩ := mem_critX.mp hc
+    rw [allVertices_gpHole] at hv
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
+    rcases hv with rfl | rfl | rfl | rfl | rfl | rfl <;>
+      norm_num [slA_x, slB_x, slC_x, h2A_x, h2B_x, h2C_x] at hcon
+
+/-- Consecutive free edges on the holed workspace at `x = 29 / 10`. -/
+theorem test_consecFreeAt_gpHole_x0 :
+    ConsecFreeAt gpHoleWorkspace (h2C, h2A) (slC, slA) (29 / 10) := by
+  have hmem : (2 : ℝ) ∈ slice gpHoleWorkspace (29 / 10) :=
+    mem_slice.mpr sample_free_gpHole
+  refine ⟨h1_gpHole_x0, h2_gpHole_x0, h12_gpHole, hlt_gpHole,
+    consec_gpHole_x0, 2, hmem, ?_, ?_⟩
+  · rw [edgeY_e1_x0]
+    norm_num
+  · rw [edgeY_e2_x0]
+    norm_num
+
+private theorem sample_free_gpHole_x1 :
+    (!₂[31 / 10, 2] : plane) ∈ gpHoleWorkspace.freeSpace := by
+  have hfree : gpHoleWorkspace.freeSpace =
+      interior slantTriRegion \ holeUnion [hole2Poly] := by
+    simp [Workspace.freeSpace, gpHoleWorkspace, slantTriPoly, hole2Poly]
+  rw [hfree, Set.mem_sdiff]
+  constructor
+  · rw [frontier_interior_eq]
+    simp only [slantTriInterior, Set.mem_ofPred_eq]
+    norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, slA_x, slA_y, slB_x, slB_y, slC_x, slC_y]
+  · intro hcon
+    simp only [holeUnion, Set.union_empty] at hcon
+    obtain ⟨-, -, hthird⟩ := hcon
+    simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one] at hthird
+    norm_num at hthird
+
+/-- Consecutive free edges on the holed workspace at `x = 31 / 10`. -/
+theorem test_consecFreeAt_gpHole_x1 :
+    ConsecFreeAt gpHoleWorkspace (h2C, h2A) (slC, slA) (31 / 10) := by
+  have hmem : (2 : ℝ) ∈ slice gpHoleWorkspace (31 / 10) :=
+    mem_slice.mpr sample_free_gpHole_x1
+  refine ⟨h1_gpHole_x1, h2_gpHole_x1, h12_gpHole, hlt'_gpHole,
+    consec_gpHole_x1, 2, hmem, ?_, ?_⟩
+  · rw [edgeY_e1_x1]
+    norm_num
+  · rw [edgeY_e2_x1]
+    norm_num
+
+private theorem stripCond_gpHole_left :
+    StripCond gpHoleWorkspace (h2C, h2A) (slC, slA) (57 / 20) 3 := by
+  have hax : (57 / 20 : ℝ) < 29 / 10 := by norm_num
+  have hxb : (29 / 10 : ℝ) < 3 := by norm_num
+  exact stripCond_of_isSlab test_isSlab_gpHole_left hax hxb
+    test_consecFreeAt_gpHole_x0
+
+private theorem stripCond_gpHole_right :
+    StripCond gpHoleWorkspace (h2C, h2A) (slC, slA) 3 (13 / 4) := by
+  have hax : (3 : ℝ) < 31 / 10 := by norm_num
+  have hxb : (31 / 10 : ℝ) < 13 / 4 := by norm_num
+  exact stripCond_of_isSlab test_isSlab_gpHole_right hax hxb
+    test_consecFreeAt_gpHole_x1
+
+/-- Right extension of the strip across `c = 3` on the holed workspace. -/
+theorem test_stripCond_extend_right_gpHole :
+    StripCond gpHoleWorkspace (h2C, h2A) (slC, slA) (57 / 20) (13 / 4) := by
+  have hcx : (3 : ℝ) < 31 / 10 := by norm_num
+  have hxb : (31 / 10 : ℝ) < 13 / 4 := by norm_num
+  exact stripCond_extend_right stripCond_gpHole_left test_isSlab_gpHole_right
+    hcx hxb test_consecFreeAt_gpHole_x1 hcrit_gpHole
+
+/-- Left extension of the strip across `c = 3` on the holed workspace. -/
+theorem test_stripCond_extend_left_gpHole :
+    StripCond gpHoleWorkspace (h2C, h2A) (slC, slA) (57 / 20) (13 / 4) := by
+  have hax : (57 / 20 : ℝ) < 29 / 10 := by norm_num
+  have hxc : (29 / 10 : ℝ) < 3 := by norm_num
+  exact stripCond_extend_left stripCond_gpHole_right test_isSlab_gpHole_left
+    hax hxc test_consecFreeAt_gpHole_x0 hcrit_gpHole
+
 #print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY
 #print axioms frontier_slice_subset
@@ -916,5 +1121,10 @@ theorem test_wallSet_cover_gpHole_below :
 #print axioms slabTrap_carrier_disjoint_wallSet_of_merge
 #print axioms exists_mem_wallSet_carrier_of_above
 #print axioms exists_mem_wallSet_carrier_of_below
+#print axioms hslab_of_isSlab
+#print axioms consecFreeAt_of_isSlab
+#print axioms stripCond_of_isSlab
+#print axioms stripCond_extend_right
+#print axioms stripCond_extend_left
 
 end Cslib.Planning.MotionPlanning.VerticalDecompositionCellsTests
