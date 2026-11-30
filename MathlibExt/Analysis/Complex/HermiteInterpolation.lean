@@ -17,9 +17,10 @@ public import MathlibExt.Analysis.Complex.TaylorRemainder
 /-!
 # Hermite's interpolation formula on circles
 
-Let `T ≥ 1` and `S` be integers, `0 < ε < 1/2`, `P = ∏_{j = 1 - S}^{S - 1} (X - j)` and `Q = P^T`.
-Let `Γ` be the circle `|ζ| = S` and `Γ_j` the circle `|ζ - j| = 1/2 - ε`. For an entire function
-`f` and a point `z` with `|z| < S` and `|z - j| > 1/2 - ε` for `|j| < S`,
+Let `S` and `T` be natural numbers, with `T ≥ 1`, let `0 < ε < 1/2`, and let
+`P = ∏_{j = 1 - S}^{S - 1} (X - j)` and `Q = P^T`. Let `Γ` be the circle `|ζ| = S` and `Γ_j` the
+circle `|ζ - j| = 1/2 - ε`. For an entire function `f` and a point `z` with `|z| < S` and
+`|z - j| > 1/2 - ε` for `|j| < S`,
 
 $$\frac{f(z)}{Q(z)} = \frac{1}{2 i \pi} \int_\Gamma \frac{f(\zeta)}{Q(\zeta)}
 \frac{d\zeta}{\zeta - z}
@@ -49,11 +50,11 @@ open scoped Real Nat
 
 namespace Complex
 
-/-- **Hermite's interpolation formula on circles.** Let `S` and `T ≥ 1` be integers, `ε` a real
-number with `0 < ε < 1/2`, `P = ∏_{j = 1 - S}^{S - 1} (X - j)` and `Q = P^T`. Let `Γ` be the
-circle `|ζ| = S` and, for `|j| < S`, `Γ_j` the circle `|ζ - j| = 1/2 - ε`, all positively
-oriented. For every entire function `f` and every `z ∈ ℂ` with `|z| < S` and `|z - j| > 1/2 - ε`
-for `1 - S ≤ j ≤ S - 1`,
+/-- **Hermite's interpolation formula on circles.** Let `S` and `T` be natural numbers, with
+`T ≥ 1`, `ε` a real number with `0 < ε < 1/2`, `P = ∏_{j = 1 - S}^{S - 1} (X - j)` and `Q = P^T`.
+Let `Γ` be the circle `|ζ| = S` and, for `|j| < S`, `Γ_j` the circle `|ζ - j| = 1/2 - ε`, all
+positively oriented. For every entire function `f` and every `z ∈ ℂ` with `|z| < S` and
+`|z - j| > 1/2 - ε` for `1 - S ≤ j ≤ S - 1`,
 
 $$\frac{f(z)}{Q(z)} = \frac{1}{2 i \pi} \int_\Gamma \frac{f(\zeta)}{Q(\zeta)}
 \frac{d\zeta}{\zeta - z}
@@ -105,7 +106,8 @@ theorem hermite_interpolation_formula_circles {S T : ℕ} (hT : 1 ≤ T) {ε : �
     have := hzj j hj
     rw [h, sub_self, norm_zero] at this
     linarith
-  -- Points of `Γ` and of the closed discs bounded by the `Γ_j` avoid the poles and `z`.
+  -- The outer and inner circles avoid every pole and `z`; the closed disc about `j` avoids `z` and
+  -- all poles other than `j`.
   have hΓ : ∀ ζ ∈ sphere (0 : ℂ) S, (∀ j ∈ s, ζ ≠ (j : ℂ)) ∧ ζ ≠ z := by
     intro ζ hζ
     rw [mem_sphere, dist_zero_right] at hζ
