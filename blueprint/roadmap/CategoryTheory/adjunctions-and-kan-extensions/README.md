@@ -4,3 +4,5 @@ Adjoint functors, units and counits, mates, reflective subcategories and adjoint
 
 - [Right adjoints preserve limits](right-adjoints-preserve-limits.md)
 - [Adjunction between functors](adjunction.md)
+
+- [Adjunctions and Kan extensions: a curriculum guide](curriculum/README.md)
