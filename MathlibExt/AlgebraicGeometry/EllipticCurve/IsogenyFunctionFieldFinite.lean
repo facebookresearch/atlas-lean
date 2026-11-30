@@ -16,9 +16,7 @@ public import MathlibExt.AlgebraicGeometry.EllipticCurve.LocalRingAtInfinity
 
 For a nonzero isogeny `φ : W₁ → W₂`, the function field `F(W₁)` is finite-dimensional over the
 image of the pullback `φ^*` (`WeierstrassCurve.Isogeny.finiteDimensional_fieldRange_pullback`).
-Along the way: a function with a pole at the origin is transcendental over `F`
-(`WeierstrassCurve.Isogeny.transcendental_of_one_lt_valuationAtInfinity`), and the function field
-of an elliptic curve has transcendence degree at most `1`.
+Along the way, the function field of an elliptic curve has transcendence degree at most `1`.
 
 ## References
 
@@ -37,34 +35,15 @@ namespace Isogeny
 
 open Polynomial IntermediateField
 
-/-- Nonzero constants have valuation `1` at infinity. -/
-private theorem valuationAtInfinity_algebraMap_eq_one (W : WeierstrassCurve F) {c : F}
-    (hc : c ≠ 0) :
-    W.valuationAtInfinity (algebraMap F (Affine.baseChange W F).FunctionField c) = 1 := by
-  change W.valuationAtInfinity (algebraMap F W.toAffine.FunctionField c) = 1
-  rw [IsScalarTower.algebraMap_apply F W.toAffine.CoordinateRing]
-  exact W.valuationAtInfinity_algebraMap_constant hc
-
 /-- A function with a pole at the origin is transcendental over the constants. -/
-theorem transcendental_of_one_lt_valuationAtInfinity (W : WeierstrassCurve F)
+private theorem transcendental_of_one_lt (W : WeierstrassCurve F)
     {f : (Affine.baseChange W F).FunctionField} (h : 1 < W.valuationAtInfinity f) :
     Transcendental F f := by
-  rintro ⟨p, hp, hpf⟩
-  have hf0 : W.valuationAtInfinity f ≠ 0 := ne_of_gt (lt_trans zero_lt_one h)
-  obtain ⟨k, hk⟩ : ∃ k : ℤ, W.valuationAtInfinity f = WithZero.exp k :=
-    ⟨WithZero.log _, (WithZero.exp_log hf0).symm⟩
-  have hk0 : 0 < k := by
-    rw [hk, ← WithZero.exp_zero, WithZero.exp_lt_exp] at h
-    exact h
-  have hv := valuation_map_polynomial W.valuationAtInfinity (aeval f).toRingHom
-    (fun c hc => by
-      change W.valuationAtInfinity (aeval f (C c)) = 1
-      rw [aeval_C]
-      exact valuationAtInfinity_algebraMap_eq_one W hc)
-    (by change W.valuationAtInfinity (aeval f X) = _; rw [aeval_X]; exact hk) hk0 hp
-  change W.valuationAtInfinity (aeval f p) = _ at hv
-  exact WithZero.exp_ne_zero (hv.symm.trans ((Valuation.zero_iff _).mpr hpf))
-
+  have hf0 : f ≠ 0 := by
+    rintro rfl
+    exact absurd h (not_lt.mpr (le_of_eq ((Valuation.map_zero _).trans (by rfl)) |>.trans
+      zero_le_one))
+  exact Valuation.transcendental_of_ne_one (v := W.valuationAtInfinity) F f hf0 (ne_of_gt h)
 
 /-- The generic `y` is integral over `F(x)`, by the Weierstrass equation. -/
 private theorem isIntegral_genericY (W : WeierstrassCurve F) [W.IsElliptic] :
@@ -113,7 +92,7 @@ private theorem trdeg_le_one (W : WeierstrassCurve F) [W.IsElliptic] :
   have hx : Transcendental F x := by
     have h1 := one_lt_valuationAtInfinity_xc (id_ne_zero W)
     rw [id_point, Affine.genericPoint, Affine.Point.xc_some] at h1
-    exact transcendental_of_one_lt_valuationAtInfinity W h1
+    exact transcendental_of_one_lt W h1
   have hb : IsTranscendenceBasis F (fun _ : PUnit.{u + 1} => x) := by
     rw [isTranscendenceBasis_iff_algebraicIndependent_isAlgebraic]
     refine ⟨algebraicIndependent_unique_type_iff.mpr hx, ⟨fun z => ?_⟩⟩
@@ -128,7 +107,7 @@ private theorem isAlgebraic_adjoin_of_one_lt (W : WeierstrassCurve F) [W.IsEllip
     {t : (Affine.baseChange W F).FunctionField} (ht : 1 < W.valuationAtInfinity t) :
     Algebra.IsAlgebraic F⟮t⟯ (Affine.baseChange W F).FunctionField := by
   have hi : AlgebraicIndependent F (fun _ : PUnit.{u + 1} => t) :=
-    algebraicIndependent_unique_type_iff.mpr (transcendental_of_one_lt_valuationAtInfinity W ht)
+    algebraicIndependent_unique_type_iff.mpr (transcendental_of_one_lt W ht)
   have hb : IsTranscendenceBasis F (fun _ : PUnit.{u + 1} => t) :=
     hi.isTranscendenceBasis_of_trdeg_le_of_finite (trdeg_le_one W)
   refine ⟨fun z => ?_⟩
