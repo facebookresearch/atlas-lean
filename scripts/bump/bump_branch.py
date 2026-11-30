@@ -24,12 +24,13 @@
     scripts/bump/bump_branch.py resolve-manifest [--no-commit] [--adjacent] [--regenerate]
         Finish a merge that `merge-main` left open. It replaces only provenance files
         that are as `git merge` left them or its own unedited drafts: the conflicted ones,
-        and in the sharded layout the ledger files a moved row leaves or enters. After merging
-        main yourself, or to throw away your edits, pass --regenerate (the replaced files
+        and in the sharded layout the ledger files a moved row leaves or enters, each checked
+        in the index as well as in the worktree. After merging main yourself, or to throw away
+        your edits, pass --regenerate (the replaced files, and any version staged for them,
         are saved first); in a merge that merge-main started it still never removes a file
-        created since the merge, nor rewrites a clean file edited since. Use --check-only to
-        validate a fully staged merge, including one across the sharding cutover, without
-        resolving conflicts or committing.
+        created since the merge, nor rewrites a clean file edited or staged since. Use
+        --check-only to validate a fully staged merge, including one across the sharding
+        cutover, without resolving conflicts or committing.
 
     scripts/bump/bump_branch.py breakage LOG [--main REF] [--since REV]
         Read a failed `lake build` log and list each failing module with the main pull
@@ -699,6 +700,17 @@ def tracked_ledger() -> list[str]:
     return sorted({name for name in git("ls-files", "-z", "--", MANIFEST, directory).stdout.split("\0") if name})
 
 
+def ledger_index() -> dict[str, str]:
+    """The index entries (mode, blob and stage) of every ledger file, unmerged ones included."""
+    directory = fms.shard_directory(Path(MANIFEST)).as_posix()
+    entries: dict[str, list[str]] = {}
+    for entry in git("ls-files", "--stage", "-z", "--", MANIFEST, directory).stdout.split("\0"):
+        if entry:
+            meta, path = entry.split("\t", 1)
+            entries.setdefault(path, []).append(meta)
+    return {path: ";".join(sorted(metas)) for path, metas in entries.items()}
+
+
 def ledger_changed(a: str, b: str) -> bool:
     directory = fms.shard_directory(Path(MANIFEST)).as_posix()
     return git("diff", "--quiet", a, b, "--", MANIFEST, directory, check=False).returncode != 0
@@ -941,7 +953,8 @@ def record_preimages(sharded: bool = False) -> None:
     sharded layout every ledger file counts, conflicted or not, since a row can move between files."""
     paths = unmerged_paths() + (tracked_ledger() if sharded else [])
     preimages = {path: signature(path) for path in paths}
-    save_state({"preimages": {path: sig for path, sig in preimages.items() if sig}, "drafts": {}})
+    save_state({"preimages": {path: sig for path, sig in preimages.items() if sig}, "drafts": {},
+                "index": ledger_index()})
 
 
 def known_signatures(state: dict, path: str) -> set:
@@ -950,16 +963,33 @@ def known_signatures(state: dict, path: str) -> set:
     return {record[path] for record in (state.get("preimages", {}), state.get("drafts", {})) if path in record}
 
 
+def restaged(state: dict, index: dict[str, str], path: str) -> bool:
+    """Whether the index entry of `path` differs from what `git merge` or this tool last staged: a
+    resolution staged by hand counts as an edit even while the file itself is unchanged."""
+    return "index" in state and index.get(path) != state["index"].get(path)
+
+
+def record_staged(paths) -> None:
+    """Remember the index entries of `paths`, just staged by this tool."""
+    state, index = load_state(), ledger_index()
+    if "index" in state:
+        recorded = {path: entry for path, entry in state["index"].items() if path not in paths}
+        save_state({**state, "index": {**recorded, **{path: index[path] for path in paths if path in index}}})
+
+
 def ledger_untouched() -> bool:
     """Whether every ledger file is still as merge-main's `git merge` left it or as this tool last
-    wrote it: until a person changes one, the tool may merge the ledger again."""
+    wrote it, in the index as in the worktree: until a person changes one, the tool may merge the
+    ledger again."""
     state = load_state()
     if "preimages" not in state:
         return False  # a merge started without merge-main
     directory = fms.shard_directory(Path(MANIFEST))
     ledger = set(tracked_ledger()) | {path for path in {**state["preimages"], **state.get("drafts", {})}
                                       if path == MANIFEST or Path(path).is_relative_to(directory)}
-    return all(signature(path) in known_signatures(state, path) for path in ledger)
+    index = ledger_index()
+    return (all(signature(path) in known_signatures(state, path) for path in ledger)
+            and not any(restaged(state, index, path) for path in set(index) | set(state.get("index", {}))))
 
 
 def untouched(path: str) -> bool:
@@ -1005,6 +1035,9 @@ def write_draft(path: str, merged: str | None, regenerate: bool, *, sharded: boo
         if not same and current is not None:
             saved = True
             print(f"{path}: the version it replaces is saved as {save_backup(current)}")
+        staged = None if same else git_bytes("cat-file", "blob", f":0:{path}")
+        if staged is not None and staged not in (current, data):  # a version staged by hand is saved too
+            print(f"{path}: the version staged for it is saved as {save_backup(staged)}")
     if current != data and data is None:
         if not saved:  # a deleted file is always saved first
             print(f"{path}: deleted; it is saved as {save_backup(current)}")
@@ -1059,16 +1092,19 @@ def finish_merge(commit: bool, adjacent: bool, regenerate: bool, *, sharded: boo
                                    and (regenerate or ledger_untouched()))):
         changes, counts, problems, merged_rows = merge_ledger()
         state = load_state()
-        written, unverified, blocked, unreadable = [], [], set(), []
+        written, unverified, blocked, unreadable, stale = [], [], set(), [], []
         # A ledger file someone created or edited since merge-main's merge is theirs: it stays as it is,
         # and a row it holds that differs from the merged row is theirs to finish, with its other file.
-        theirs = {}
+        # A file whose staged version changed while the file did not is checked in the index too.
+        theirs, index = {}, ledger_index()
         for path in changes:
             now, known = signature(path), known_signatures(state, path)
             if path not in provenance and known and now not in known:
                 theirs[path] = "edited"
             elif path not in provenance and not known and now is not None and "preimages" in state:
                 theirs[path] = "created"
+            elif path not in provenance and restaged(state, index, path):
+                stale.append(path)
         for path, how in sorted(theirs.items()):
             manual = manual or how == "created"
             print(f"{path}: {how} since the merge, so it is left as it is" + (
@@ -1096,7 +1132,12 @@ def finish_merge(commit: bool, adjacent: bool, regenerate: bool, *, sharded: boo
             manual = True
             print(f"{', '.join(unreadable)} changed since the merge and cannot be read as a ledger file: fix it, "
                   "then run resolve-manifest again. No ledger file was written.")
-        for path, merged in sorted(changes.items()) if not unreadable else []:
+        if stale:  # the rows that would be committed are not the file's, so no file can be laid out safely
+            manual = True
+            print(f"{', '.join(sorted(stale))} changed in the index since the merge but not in the worktree: make "
+                  "them agree (`git restore -- <file>` takes the staged version), then run resolve-manifest again. "
+                  "No ledger file was written.")
+        for path, merged in sorted(changes.items()) if not (unreadable or stale) else []:
             if path in theirs or path in blocked:
                 continue
             if path not in provenance and not known_signatures(state, path) and signature(path) is not None \
@@ -1119,7 +1160,9 @@ def finish_merge(commit: bool, adjacent: bool, regenerate: bool, *, sharded: boo
                 print(f"  {problem}")
         elif not manual:
             if written or provenance:
-                git("add", "--", *sorted(set(written) | provenance))
+                staged = sorted(set(written) | provenance)
+                git("add", "--", *staged)
+                record_staged(staged)
             print(f"provenance: {counts['main']} row(s) from main, {counts['bump']} from the bump, "
                   f"{counts['both']} changed on both sides re-recorded; {len(written)} file(s) written")
     elif not sharded:

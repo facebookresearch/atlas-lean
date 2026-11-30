@@ -1065,6 +1065,65 @@ class GitTest(unittest.TestCase):
         self.assertEqual((errors, bb.rows_by_path(ledger)[t]["backport"]), ([], "not-needed"))
         self.assertEqual(fms.module_rows(header, ledger, self.ledger_files()), {new})
 
+    def b_in_two_files_and_a_staged_resolution(self, *, merge_main: bool) -> tuple[str, Path, bytes, str]:
+        """Both sides added B, the bump in A's legacy shard and main in B's module file, so git leaves B
+        in two files; the person stages a resolution of A's shard, then undoes it in the file only."""
+        sharded, header = fms.SHARDED_SCHEMA_VERSION, Path(bb.MANIFEST)
+        a, new, local = "MathlibExt/Algebra/A.lean", "MathlibExt/Algebra/B.lean", "MathlibExt/Algebra/Local.lean"
+        files, added = {a: "def a := 1\n", local: "def l := 0\n"}, {new: "def b := 2\n"}
+        rows, row = [diverged(a, files[a], "Port A.")], diverged(new, added[new], "Add B.")
+        self.write(files, rows, "sharded base", schema_version=sharded)
+        self.git("checkout", "-q", "-b", "bump")
+        self.write({**added, local: "def l := 1\n"}, rows + [row], "bump: add B", schema_version=sharded)
+        self.git("checkout", "-q", "main")
+        self.write({**added, local: "def l := 2\n"}, rows + [row], "Add B (#6)", schema_version=sharded,
+                   modules={new})
+        self.git("checkout", "-q", "bump")
+        if merge_main:
+            self.assertEqual(self.tool("merge-main", "--main", "main").returncode, 3)  # stops at Local.lean
+        else:
+            self.git("merge", "-q", "--no-ff", "--no-commit", "main", check=False)
+        (self.repo / local).write_text("def l := 3\n")
+        self.git("add", "--", local)
+        rel = fms.shard_path(header, a).as_posix()
+        shard = self.repo / rel
+        original = shard.read_bytes()  # as git merged it, with B's copy
+        resolution = json.loads(original)
+        resolution["rows"] = [{**resolution["rows"][0], "backport": "not-needed"}]  # drops B's copy, edits A
+        resolved = fms.dump_manifest(resolution)
+        shard.write_text(resolved)
+        self.git("add", "--", rel)
+        shard.write_bytes(original)  # an editor's undo: the resolution is only in the index
+        return rel, shard, original, resolved
+
+    def test_a_resolution_staged_over_an_unchanged_file_is_kept(self) -> None:
+        a, new = "MathlibExt/Algebra/A.lean", "MathlibExt/Algebra/B.lean"
+        rel, shard, original, resolved = self.b_in_two_files_and_a_staged_resolution(merge_main=True)
+        for args, code, message in (((), 2, "some tracked files differ from what is staged"),
+                                    (("--regenerate",), 3, f"{rel} changed in the index since the merge but not "
+                                                           "in the worktree")):
+            resolve = self.tool("resolve-manifest", *args)
+            self.assertEqual(resolve.returncode, code, resolve.stdout + resolve.stderr)
+            self.assertIn(message, resolve.stdout + resolve.stderr)
+            self.assertEqual(self.git("show", f":0:{rel}").stdout, resolved, args)
+            self.assertEqual(shard.read_bytes(), original, args)
+            self.assertEqual(self.git("rev-list", "--count", "--merges", "HEAD").stdout.strip(), "0")
+        self.git("restore", "--", rel)  # the person takes the staged resolution
+        resolve = self.tool("resolve-manifest")
+        self.assertEqual(resolve.returncode, 0, resolve.stdout + resolve.stderr)
+        ledger, errors = fms.load_revision(self.repo, "HEAD")
+        self.assertEqual((errors, bb.rows_by_path(ledger)[a]["backport"]), ([], "not-needed"))
+        self.assertEqual(fms.module_rows(Path(bb.MANIFEST), ledger, self.ledger_files()), {new})
+
+    def test_regenerate_saves_a_resolution_staged_by_hand(self) -> None:
+        rel, shard, original, resolved = self.b_in_two_files_and_a_staged_resolution(merge_main=False)
+        fixed = self.tool("resolve-manifest", "--regenerate", "--no-commit")
+        self.assertEqual(fixed.returncode, 0, fixed.stdout + fixed.stderr)
+        saved = {line.split(": ", 1)[1].split(" is saved as ")[0]: Path(line.split(" is saved as ", 1)[1])
+                 for line in fixed.stdout.splitlines() if line.startswith(f"{rel}: ") and " is saved as " in line}
+        self.assertEqual({what: path.read_bytes() for what, path in saved.items()},
+                         {"the version it replaces": original, "the version staged for it": resolved.encode()})
+
     def test_bump_sized_sharded_merge(self) -> None:
         """342 rows edited on the bump, as in #6018, against main moving and adding rows."""
         sharded, header = fms.SHARDED_SCHEMA_VERSION, Path(bb.MANIFEST)
