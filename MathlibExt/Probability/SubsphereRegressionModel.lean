@@ -210,9 +210,10 @@ theorem rowsLaw_pi [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimen
   Measure.pi_pi _ s
 
 /-- **Borel transition rules.** For each time, source state and destination state, the
-transition atom is measurable as a function of the row/label pair. This is a separate
-condition, not completion with respect to a reference law. See `SubsphereCurrent.lean`,
-lines 267–268. -/
+transition atom is measurable as a function of the row/label pair, for the supplied
+σ-algebras; this is Borel measurability when the ambient measurable structure is Borel. This
+is a separate condition, not completion with respect to a reference law. See
+`SubsphereCurrent.lean`, lines 267–268. -/
 def BorelRules (L : FixedStream E J T) : Prop :=
   ∀ t q a, Measurable (fun obs ↦ L.transition t q obs a)
 
