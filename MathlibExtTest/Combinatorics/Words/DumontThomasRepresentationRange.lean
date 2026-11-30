@@ -41,6 +41,24 @@ example : seedAutomaton fibImage (u (-1)) (u 0) [0, 0, 0] = some 0 ∧
     seedAutomaton_zero_cons, seedAutomaton_one_cons, substitutionAutomaton_cons,
     substitutionAutomaton_nil, fibImage]
 
+-- These length-five words are accepted, but each begins with its sign's forbidden block.
+include hleft hright in
+example : seedAutomaton fibImage (u (-1)) (u 0) [0, 0, 0, 1, 0] = some 0 ∧
+    [0, 0, 0, 1, 0] ∉ dumontThomasLanguage fibImage u 2 ∧
+    seedAutomaton fibImage (u (-1)) (u 0) [1, 0, 1, 0, 1] = some 1 ∧
+    [1, 0, 1, 0, 1] ∉ dumontThomasLanguage fibImage u 2 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simp [hright, seedAutomaton_zero_cons, substitutionAutomaton_cons,
+      substitutionAutomaton_nil, fibImage]
+  · intro h
+    exact ((mem_dumontThomasLanguage _ _ _ _).mp h).2.2.1 (by decide)
+  · simp [hleft, seedAutomaton_one_cons, substitutionAutomaton_cons,
+      substitutionAutomaton_nil, fibImage]
+  · intro h
+    have hprefix := ((mem_dumontThomasLanguage _ _ _ _).mp h).2.2.2
+    rw [hleft, lastLetterDigits_fibonacci] at hprefix
+    exact hprefix (by decide)
+
 -- An accepted word of the wrong length, and a word of the right length with an invalid digit.
 include hright in
 example : seedAutomaton fibImage (u (-1)) (u 0) [0, 1] = some 1 ∧
