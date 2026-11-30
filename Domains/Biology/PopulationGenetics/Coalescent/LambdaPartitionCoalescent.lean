@@ -31,7 +31,9 @@ of `π'` is not a block of `π`. As consequences, not part of the definition
 `rateMatrix Λ n` is the rate matrix of the chain, and the chain started from the partition
 into singletons is the path process of
 `MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Path`, driven by i.i.d. steps `ω` of
-law `inputMeasure Λ n`.
+law `inputMeasure Λ n`. Its transition function is `ctmcTransition (rateMatrix Λ n) t`
+`= exp (t • rateMatrix Λ n)`, and `lambdaFDD Λ n t x` is its finite-dimensional distribution
+from singletons at the times `t 0 ≤ ⋯ ≤ t k`.
 
 While at least two blocks remain, each block of the current partition is a branch of the
 genealogical tree of the sample; the tree ends at its root, when one block remains. The block
@@ -66,6 +68,7 @@ and `n ≥ 2`, receives no mutation, unlike under a Poisson process of positive 
 * `totalLength`, `externalLength`, `internalLength`: the branch lengths of the genealogy.
 * `mutationKernel Λ n μ`, `mutationMeasure Λ n μ`: the genealogy together with the numbers of
   internal and external mutations.
+* `lambdaFDD Λ n t x`: the finite-dimensional distribution of the Λ-coalescent from singletons.
 
 ## Main results
 
@@ -82,6 +85,7 @@ and `n ≥ 2`, receives no mutation, unlike under a Poisson process of positive 
 * `measurable_totalLength`, `measurable_externalLength`, `measurable_internalLength`: the
   branch lengths are random variables.
 * `fst_mutationMeasure`: adding the mutations leaves the law of the genealogy unchanged.
+* `lambdaFDD_nonneg`: the finite-dimensional distributions are nonnegative at ordered times.
 
 ## References
 
@@ -357,5 +361,28 @@ instance (n : ℕ) (μ : ℝ≥0) : IsProbabilityMeasure (mutationMeasure Λ n �
 theorem fst_mutationMeasure (n : ℕ) (μ : ℝ≥0) :
     (mutationMeasure Λ n μ).fst = inputMeasure Λ n :=
   Measure.fst_compProd _ _
+
+/-! ### Finite-dimensional distributions -/
+
+/-- **The finite-dimensional distribution of the Λ-coalescent** of a sample of `n` genes, started
+from the partition into singletons `⊥` at time `0` and observed at the times
+`t 0 ≤ t 1 ≤ ⋯ ≤ t k`: the probability of being at `x i` at time `t i` for every `i`. With
+`P t = ctmcTransition (rateMatrix Λ n) t = exp (t • rateMatrix Λ n)` the transition function of
+the chain, it is, by the Markov property, the time-`t 0` probability `P (t 0) ⊥ (x 0)` times the
+transition probabilities `P (t (i + 1) - t i) (x i) (x (i + 1))` between consecutive
+observations, as `CanningsKingman.kingmanFDD` is for Kingman's coalescent. The formula is defined
+for all real times `t i`; this reading needs `0 ≤ t 0 ≤ ⋯ ≤ t k`. -/
+def lambdaFDD (n : ℕ) {k : ℕ} (t : Fin (k + 1) → ℝ) (x : Fin (k + 1) → SamplePartition n) : ℝ :=
+  ctmcTransition (rateMatrix Λ n) (t 0) ⊥ (x 0) *
+    ∏ i : Fin k, ctmcTransition (rateMatrix Λ n) (t i.succ - t i.castSucc) (x i.castSucc) (x i.succ)
+
+/-- At ordered times `0 ≤ t 0 ≤ ⋯ ≤ t k`, the finite-dimensional distributions of the
+Λ-coalescent are nonnegative, as every factor is an entry of the transition function of a rate
+matrix at a nonnegative time. -/
+theorem lambdaFDD_nonneg (n : ℕ) {k : ℕ} {t : Fin (k + 1) → ℝ} (ht0 : 0 ≤ t 0) (ht : Monotone t)
+    (x : Fin (k + 1) → SamplePartition n) : 0 ≤ lambdaFDD Λ n t x := by
+  refine mul_nonneg ((isRateMatrix_rateMatrix Λ n).ctmcTransition_nonneg ht0 _ _)
+    (Finset.prod_nonneg fun i _ => (isRateMatrix_rateMatrix Λ n).ctmcTransition_nonneg
+      (sub_nonneg.2 (ht (Fin.castSucc_le_succ i))) _ _)
 
 end MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaPartitionCoalescent

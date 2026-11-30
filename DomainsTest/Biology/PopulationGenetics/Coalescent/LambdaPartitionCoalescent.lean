@@ -19,7 +19,8 @@ mergers of two and three singletons, and the four mergers of three singletons. F
 lengths: `I + E = L`, no branch at all for a single gene, no internal branch for two genes, and
 `L = E = 2` for two Bolthausen–Sznitman genes that merge after time `1` and stay at the root.
 For the mutations: the genealogy keeps its law, and a zero mutation rate puts no mutation
-anywhere.
+anywhere. For the finite-dimensional distributions: observed at time `0`, the chain is at the
+singletons, and at ordered times the distributions are nonnegative.
 -/
 
 @[expose] public section
@@ -200,5 +201,19 @@ example (Λ : Measure I) [IsFiniteMeasure Λ] (n : ℕ) :
     ext1 ω
     simp [mutationKernel, Kernel.prod_apply, poissonMeasure_zero, Measure.dirac_prod_dirac]
   rw [hκ, Measure.comp_eq_comp_const_apply, Kernel.const_comp', Kernel.const_apply]
+
+/-! ### Finite-dimensional distributions -/
+
+/-- Observed once, at time `0`, the Λ-coalescent is at the partition into singletons. -/
+example (Λ : Measure I) [IsFiniteMeasure Λ] (n : ℕ) (π : SamplePartition n) :
+    lambdaFDD Λ n (k := 0) (fun _ => 0) (fun _ => π) = if ⊥ = π then 1 else 0 := by
+  simp [lambdaFDD, Matrix.one_apply]
+
+/-- Observed at the ordered times `0 ≤ 1 ≤ 2`, the Bolthausen–Sznitman coalescent of four genes
+has nonnegative finite-dimensional distributions. -/
+example (x : Fin 3 → SamplePartition 4) : 0 ≤ lambdaFDD volume 4 ![0, 1, 2] x :=
+  lambdaFDD_nonneg volume 4 (by simp) (by
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> simp_all) x
 
 end DomainsTest.Biology.PopulationGenetics.Coalescent.LambdaPartitionCoalescent
