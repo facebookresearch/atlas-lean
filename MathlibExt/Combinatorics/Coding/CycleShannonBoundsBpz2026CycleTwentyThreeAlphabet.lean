@@ -6,6 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`ShannonBounds/BaseC23CosetData.lean` (shannon-capacity-lean,
+https://github.com/spectra-research/shannon-capacity-lean, revision
+`aa21eeb12b75b0413d3fa9fb4208b5d0bf2c4d65`): the coordinatewise interval expansion.
+Copyright (c) 2026 Pjotr Buys, Sven Polak, Jeroen Zuiddam. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Pjotr Buys, Sven Polak, Jeroen Zuiddam
+-/
+
 module
 
 public import Mathlib.Data.ZMod.Basic

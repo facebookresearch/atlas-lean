@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwentyOneConstruction
+import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwentyThreeConstruction
 import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwentyThreeAlphabet
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fintype.BigOperators

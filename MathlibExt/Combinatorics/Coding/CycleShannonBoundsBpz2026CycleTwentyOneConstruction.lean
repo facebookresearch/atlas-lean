@@ -21,36 +21,24 @@ Authors: Pjotr Buys, Sven Polak, Jeroen Zuiddam
 module
 
 public import MathlibExt.Combinatorics.Coding.CycleCode
-import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwentyThreeAlphabet
-import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Data.Finset.Prod
-import Mathlib.Data.Fintype.BigOperators
 import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.Ring
 
 /-!
-# Codes for the twenty-one- and twenty-three-cycles
+# A code for the twenty-one-cycle in length 4096
 
-For the 21-cycle, a 26-coset code of size 11466 in length four gives a product code in
-length 4096. For the 23-cycle, the coordinatewise interval expansion gives a code of size
-16501 in length four and hence a product code in length 2048. In each case the requested
-cardinality is the natural part of the final BPZ profile's code coordinate, and is attained by
-trimming the product code. The construction does not realize the profiles as valid tuples.
+The BPZ integer profiles define the requested cardinality. A code of size 11466 in
+length four, obtained from 26 cosets, supplies a larger product code; taking a subset
+realizes that cardinality in length 4096.
 
-## References
-
-* Pjotr Buys, Sven Polak and Jeroen Zuiddam, *Lean-verified lower bounds for the Shannon capacity
-  of odd cycles*, arXiv:2607.29681v1 (2026), §2, Theorem 1 (the profile formula), and §3,
-  "The cycle C21" and "The cycle C23" (the profiles and squaring schedules).
-* Yu Gao, *A Recursive Construction Improving the Lower Bound on the Shannon Capacity of $C_7$*,
-  arXiv:2607.27869 (2026), Lemma 4, for the profile product used by BPZ.
-* The BPZ authors' accompanying Lean formalization, revision
-  `aa21eeb12b75b0413d3fa9fb4208b5d0bf2c4d65` of
-  https://github.com/spectra-research/shannon-capacity-lean: `ShannonBounds/BaseC21CosetData.lean`
-  for the 26-coset code and `ShannonBounds/BaseC23CosetData.lean` for the interval expansion.
-
+Source: Pjotr Buys, Sven Polak and Jeroen Zuiddam, *Lean-verified lower bounds for the
+Shannon capacity of odd cycles*, arXiv:2607.29681v1 (2026), for the profiles; the 26-coset code
+is from the authors' Lean repository https://github.com/spectra-research/shannon-capacity-lean,
+revision aa21eeb12b75b0413d3fa9fb4208b5d0bf2c4d65, `ShannonBounds/BaseC21CosetData.lean`.
 -/
 
 @[expose] public section
@@ -202,36 +190,49 @@ private theorem base_independent : IsCycleCode 21 baseCode := by
 private theorem target_le_product : bpzC21Pi1024.code.toNat ≤ 11466 ^ 1024 := by
   decide +kernel
 
--- Repeat an independent code in disjoint blocks, then trim to the desired size.
-private theorem exists_cycleCode_card_of_le_pow {q n k M : ℕ}
-    (B : Finset (Fin n → ZMod q)) (hB : IsCycleCode q B) (hM : M ≤ B.card ^ k) :
-    ∃ A : Finset (Fin (k * n) → ZMod q), IsCycleCode q A ∧ A.card = M := by
+private abbrev BaseWord := {w : Fin 4 → ZMod 21 // w ∈ baseCode}
+
+private def flatten (f : Fin 1024 → BaseWord) (i : Fin 4096) : ZMod 21 :=
+  let p := (finProdFinEquiv (m := 1024) (n := 4)).symm i
+  (f p.1).1 p.2
+
+private theorem flatten_injective : Function.Injective flatten := by
+  intro f g h
+  funext b
+  apply Subtype.ext
+  funext j
+  simpa [flatten] using congrFun h (finProdFinEquiv (b, j))
+
+private noncomputable instance productFintype : Fintype (Fin 1024 → BaseWord) :=
+  Fintype.ofFinite _
+
+open scoped Classical in
+private noncomputable def productCode : Finset (Fin 4096 → ZMod 21) :=
+  Finset.univ.image flatten
+
+private theorem product_card : productCode.card = 11466 ^ 1024 := by
   classical
-  let : Fintype (Fin k → {w // w ∈ B}) := Fintype.ofFinite _
-  let flatten (f : Fin k → {w // w ∈ B}) (i : Fin (k * n)) : ZMod q :=
-    let p := finProdFinEquiv.symm i
-    (f p.1).1 p.2
-  have hsep (f g : Fin k → {w // w ∈ B})
-      (h : ∀ i, flatten f i - flatten g i = -1 ∨ flatten f i - flatten g i = 0 ∨
-        flatten f i - flatten g i = 1) : f = g := by
+  calc
+    productCode.card = Fintype.card (Fin 1024 → BaseWord) :=
+      Finset.card_image_of_injective _ flatten_injective
+    _ = Nat.card (Fin 1024 → BaseWord) := Fintype.card_eq_nat_card
+    _ = Nat.card BaseWord ^ Nat.card (Fin 1024) := Nat.card_fun
+    _ = baseCode.card ^ 1024 := by rw [Nat.card_eq_finsetCard, Nat.card_fin]
+    _ = 11466 ^ 1024 := congrArg (fun n : ℕ => n ^ 1024) base_card
+
+private theorem product_independent : IsCycleCode 21 productCode := by
+  classical
+  rintro _ ⟨a, ha, b, hb, rfl⟩ h
+  obtain ⟨f, _, rfl⟩ := Finset.mem_image.mp ha
+  obtain ⟨g, _, rfl⟩ := Finset.mem_image.mp hb
+  have he : f = g := by
     funext b
     apply Subtype.ext
-    apply (isCycleCode_iff_eq_of_confusable.mp hB) _ (f b).2 _ (g b).2
+    apply sub_eq_zero.mp
+    apply base_independent _ ⟨(f b).1, (f b).2, (g b).1, (g b).2, rfl⟩
     intro j
-    simpa only [flatten, Equiv.symm_apply_apply] using h (finProdFinEquiv (b, j))
-  have hinj : Function.Injective flatten := by
-    intro f g h
-    exact hsep f g (fun i => Or.inr (Or.inl (sub_eq_zero.mpr (congrFun h i))))
-  let P := Finset.univ.image flatten
-  have hcard : P.card = B.card ^ k := by
-    rw [Finset.card_image_of_injective _ hinj, Finset.card_univ, Fintype.card_eq_nat_card,
-      Nat.card_fun, Nat.card_eq_finsetCard, Nat.card_fin]
-  obtain ⟨A, hA, hcardA⟩ := Finset.exists_subset_card_eq (hcard ▸ hM)
-  refine ⟨A, isCycleCode_iff_eq_of_confusable.mpr ?_, hcardA⟩
-  intro a ha b hb hab
-  obtain ⟨f, _, rfl⟩ := Finset.mem_image.mp (hA ha)
-  obtain ⟨g, _, rfl⟩ := Finset.mem_image.mp (hA hb)
-  exact congrArg flatten (hsep f g hab)
+    simpa [flatten] using h (finProdFinEquiv (b, j))
+  simp [he]
 
 /-- **Buys–Polak–Zuiddam code for the 21-cycle in length 4096.** Let $c$ be the code coordinate
 of BPZ's final twenty-one-cycle profile after ten squarings, and let $M = \max(c, 0)$. There is
@@ -242,124 +243,42 @@ Source: BPZ, arXiv:2607.29681, twenty-one-cycle construction in dimension 4096. 
 theorem bpz2026CycleTwentyOneConstruction :
   ∃ A : Finset (Fin 4096 → ZMod 21), IsCycleCode 21 A ∧ A.card = bpzC21Pi1024.code.toNat
     := by
-  apply exists_cycleCode_card_of_le_pow (k := 1024) baseCode base_independent
-  rw [base_card]
-  exact target_le_product
+  classical
+  have hle : bpzC21Pi1024.code.toNat ≤ productCode.card := by
+    rw [product_card]
+    exact target_le_product
+  obtain ⟨A, hA, hcard⟩ := Finset.exists_subset_card_eq hle
+  refine ⟨A, ?_, hcard⟩
+  rintro _ ⟨a, ha, b, hb, rfl⟩ h
+  exact product_independent _ ⟨a, hA ha, b, hA hb, rfl⟩ h
 
-/-- **Buys–Polak–Zuiddam one-block profile for the 23-cycle.** This is the Buys–Polak–Zuiddam
-(BPZ) profile whose code, pairs, auxiliary and neutral coordinates are $16466$, $30$,
-$16466$ and $16323$.
-
-Only these four integers are recorded, not BPZ's four-dimensional construction behind them.
-
-Source: BPZ, arXiv:2607.29681, twenty-three-cycle construction. -/
-def bpzC23Pi1 : BPZProfile := ⟨16466, 30, 16466, 16323⟩
-/-- **Buys–Polak–Zuiddam 512-block profile for the 23-cycle.** Let $p_0$ be the one-block
-23-cycle profile, whose code, pairs, auxiliary and neutral coordinates are $16466$, $30$,
-$16466$ and $16323$, and let $p_{j+1} = p_j \star p_j$, where $\star$ is the
-Buys–Polak–Zuiddam (BPZ) profile product. This profile is $p_9$, the result of squaring
-$p_0$ nine times.
-
-Source: BPZ, arXiv:2607.29681, twenty-three-cycle construction. -/
-def bpzC23Pi512 : BPZProfile := bpzProfileSquareIter 9 bpzC23Pi1
-
-private def liftLetter (a : ZMod 21) : Finset (ZMod 23) :=
-  Finset.univ.filter fun b => bpzC23Project b = a
-
-private def liftWord (w : Fin 4 → ZMod 21) : Finset (Fin 4 → ZMod 23) :=
-  Fintype.piFinset fun i => liftLetter (w i)
-
-private theorem mem_liftWord {a : Fin 4 → ZMod 21} {b : Fin 4 → ZMod 23} :
-    b ∈ liftWord a ↔ ∀ i, bpzC23Project (b i) = a i := by
-  simp [liftWord, liftLetter, Fintype.mem_piFinset]
-
-private theorem project_succ : ∀ b : ZMod 23,
-    Near (bpzC23Project (b + 1) - bpzC23Project b) ∧
-      Near (bpzC23Project b - bpzC23Project (b + 1)) ∧
-      bpzC23Project (b + 1) ≠ bpzC23Project b := by
-  decide +kernel
-
--- Confusability projects to the smaller cycle and reduces to equality within a fiber.
-private theorem project_confusable (a b : ZMod 23) (h : a - b = -1 ∨ a - b = 0 ∨ a - b = 1) :
-    Near (bpzC23Project a - bpzC23Project b) ∧ (bpzC23Project a = bpzC23Project b → a = b) := by
-  rcases h with h | h | h
-  · have h' : b - a = 1 := by rw [← neg_sub, h, neg_neg]
-    have he : b = a + 1 := (sub_eq_iff_eq_add.mp h').trans (add_comm _ _)
-    subst b
-    exact ⟨(project_succ a).2.1, fun hEq => ((project_succ a).2.2 hEq.symm).elim⟩
-  · have he := sub_eq_zero.mp h
-    subst b
-    simp [Near]
-  · have he : a = b + 1 := (sub_eq_iff_eq_add.mp h).trans (add_comm _ _)
-    subst a
-    exact ⟨(project_succ b).1, fun hEq => ((project_succ b).2.2 hEq).elim⟩
-
-private def base23Code : Finset (Fin 4 → ZMod 23) := baseCode.biUnion liftWord
-
-private theorem liftWord_biUnion_isCycleCode (C : Finset (Fin 4 → ZMod 21))
-    (hC : IsCycleCode 21 C) : IsCycleCode 23 (C.biUnion liftWord) := by
-  apply isCycleCode_iff_eq_of_confusable.mpr
-  intro a ha b hb h
-  obtain ⟨x, hx, hax⟩ := Finset.mem_biUnion.mp ha
-  obtain ⟨y, hy, hby⟩ := Finset.mem_biUnion.mp hb
-  have hxy := (isCycleCode_iff_eq_of_confusable.mp hC) x hx y hy fun i => by
-    simpa only [mem_liftWord.mp hax i, mem_liftWord.mp hby i] using
-      (project_confusable _ _ (h i)).1
-  subst y
-  funext i
-  exact (project_confusable _ _ (h i)).2
-    ((mem_liftWord.mp hax i).trans (mem_liftWord.mp hby i).symm)
-
-private def letterWeight (a : ZMod 21) : ℕ := if a = 0 ∨ a = 20 then 2 else 1
-
-private theorem liftLetter_card (a : ZMod 21) : (liftLetter a).card = letterWeight a := by
-  revert a
-  decide +kernel
-
-private def cosetFactor (z : ZMod 21) : ℕ :=
-  ∑ u : ZMod 21, letterWeight u * letterWeight (2 * u + z)
-
--- In a coset indexed by `(y,z)`, the multiplicities at coordinates `(0,3)` depend only
--- on `u`, and those at `(1,2)` depend only on `v`. The coset sum therefore factors.
-private theorem coset_lift_count (p : ZMod 21 × ZMod 21) :
-    (∑ uv : ZMod 21 × ZMod 21, (liftWord (encode (p, uv))).card) =
-      cosetFactor p.2 * cosetFactor p.1 := by
-  rw [← Finset.univ_product_univ, Finset.sum_product]
-  unfold cosetFactor
-  rw [Finset.sum_mul]
-  simp only [liftWord, Fintype.card_piFinset, Fin.prod_univ_four, liftLetter_card, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => ?_
-  change letterWeight u * letterWeight v * letterWeight (2 * v + p.1) *
-    letterWeight (2 * u + p.2) =
-      (letterWeight u * letterWeight (2 * u + p.2)) * (letterWeight v * letterWeight (2 * v + p.1))
-  ac_rfl
-
-private theorem expanded_count :
-    (∑ p ∈ quotientCode, cosetFactor p.2 * cosetFactor p.1) = 16501 := by
-  decide +kernel
-
-private theorem base23_card : base23Code.card = 16501 := by
-  have hdisjoint : (baseCode : Set (Fin 4 → ZMod 21)).PairwiseDisjoint liftWord := by
-    intro x _ y _ hxy
-    refine Finset.disjoint_left.mpr fun {w} hx hy => hxy (funext fun i => ?_)
-    exact (mem_liftWord.mp hx i).symm.trans (mem_liftWord.mp hy i)
-  rw [base23Code, Finset.card_biUnion hdisjoint, baseCode,
-    Finset.sum_image (fun _ _ _ _ h => encode_injective h), Finset.sum_product,
+/-- **A weighted four-letter code for the 21-cycle.** There is an independent code of length
+four modulo $21$ whose total word weight is $16501$, where each word's weight is the product
+of its letter weights: $2$ for the residues $0$ and $20$, and $1$ otherwise. The code uses the
+26 cosets in the accompanying formalization of Buys, Polak and Zuiddam (arXiv:2607.29681v1). -/
+theorem bpzC21_exists_code_boundary_weight :
+    ∃ C : Finset (Fin 4 → ZMod 21), IsCycleCode 21 C ∧
+      (∑ w ∈ C, ∏ i : Fin 4, if w i = 0 ∨ w i = 20 then 2 else 1) = 16501 := by
+  refine ⟨baseCode, base_independent, ?_⟩
+  let weight (a : ZMod 21) : ℕ := if a = 0 ∨ a = 20 then 2 else 1
+  let factor (z : ZMod 21) : ℕ := ∑ u : ZMod 21, weight u * weight (2 * u + z)
+  -- The factors for coordinates `(0, 3)` depend only on `u`; those for `(1, 2)` only on `v`.
+  have hfactor (p : ZMod 21 × ZMod 21) :
+      (∑ uv : ZMod 21 × ZMod 21, ∏ i : Fin 4, weight (encode (p, uv) i)) =
+        factor p.2 * factor p.1 := by
+    rw [← Finset.univ_product_univ, Finset.sum_product]
+    unfold factor
+    rw [Finset.sum_mul]
+    simp only [Fin.prod_univ_four, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => ?_
+    change weight u * weight v * weight (2 * v + p.1) * weight (2 * u + p.2) =
+      (weight u * weight (2 * u + p.2)) * (weight v * weight (2 * v + p.1))
+    ac_rfl
+  change (∑ w ∈ baseCode, ∏ i : Fin 4, weight (w i)) = 16501
+  rw [baseCode, Finset.sum_image (fun _ _ _ _ h => encode_injective h), Finset.sum_product,
     Finset.univ_product_univ]
-  simp_rw [coset_lift_count]
-  exact expanded_count
-
-/-- **Buys–Polak–Zuiddam code for the 23-cycle in length 2048.** Let $c$ be the code coordinate
-of BPZ's final twenty-three-cycle profile after nine squarings, and let $M = \max(c, 0)$. There
-is a finite set of words of length $2048$ over $\mathbb{Z}/23\mathbb{Z}$ that is an independent
-code for the $23$-cycle and has exactly $M$ elements.
-
-Source: BPZ, arXiv:2607.29681, twenty-three-cycle construction in dimension 2048. -/
-theorem bpz2026CycleTwentyThreeConstruction :
-    ∃ A : Finset (Fin 2048 → ZMod 23), IsCycleCode 23 A ∧ A.card = bpzC23Pi512.code.toNat := by
-  have hbase : IsCycleCode 23 base23Code := liftWord_biUnion_isCycleCode _ base_independent
-  apply exists_cycleCode_card_of_le_pow (k := 512) base23Code hbase
-  rw [base23_card]
+  simp_rw [hfactor]
+  unfold factor weight
   decide +kernel
 
 end MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted
