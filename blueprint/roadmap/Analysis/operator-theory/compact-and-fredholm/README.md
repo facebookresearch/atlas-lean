@@ -1,5 +1,7 @@
 # Compact and Fredholm operators
 
+- [Atkinson's compact-parametrix characterization](atkinson-compact-parametrix.md)
+
 Compact and finite-rank operators, Schauder's theorem, complete continuity, Hilbert–Schmidt operators, Riesz–Schauder theory, Fredholm alternative and index, closed-range theorems.
 
 - [Closed range theorem](closed-range-theorem/README.md)
