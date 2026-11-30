@@ -1,15 +1,14 @@
-# Neural coding, decision making and brain networks
+# Information, causation and spike-train statistics
 
-- [Adaptive learning of neural encoding models](adaptive-learning-of-neural-encoding-models/README.md)
-- [Attention-weighted sequential sampling models](attention-weighted-sequential-sampling-models/README.md)
-- [Causal emergence in neural dynamics](causal-emergence-in-neural-dynamics/README.md)
-- [Concentration of measure and neuronal selectivity](concentration-of-measure-and-neuronal-selectivity/README.md)
-- [Conduction-delay minimization in brain wiring](conduction-delay-minimization-in-brain-wiring/README.md)
-- [Copula models of spike counts](copula-models-of-spike-counts/README.md)
-- [Dendritic computation of Boolean functions](dendritic-computation-of-boolean-functions/README.md)
-- [Noise correlations in population codes](noise-correlations-in-population-codes/README.md)
-- [Ollivier–Ricci curvature of brain networks](ollivier-ricci-curvature-of-brain-networks/README.md)
-- [Optimal control of arm movements](optimal-control-of-arm-movements/README.md)
-- [Slow feature analysis](slow-feature-analysis/README.md)
-- [Stochastic separation in high dimensions](stochastic-separation-in-high-dimensions/README.md)
-- [Structural eigenmode models of functional connectivity](structural-eigenmode-models-of-functional-connectivity/README.md)
+Information-theoretic and causal measures of neural dynamics, statistical models of spike trains and calcium imaging, and psychophysics.
+
+- [Actual causation in dynamical causal networks](actual-causation-in-dynamical-causal-networks/README.md)
+- [Cumulant-based inference of correlation order](cumulant-based-inference-of-correlation-order/README.md)
+- [Effective information of continuous dynamics](effective-information-of-continuous-dynamics/README.md)
+- [Generalized thinning-and-shift spike trains](generalized-thinning-and-shift-spike-trains/README.md)
+- [Information processing capacity of dynamical systems](information-processing-capacity-of-dynamical-systems/README.md)
+- [Integrated information decomposition](integrated-information-decomposition/README.md)
+- [Latent Gaussian model of signal and noise correlations](latent-gaussian-model-of-signal-and-noise-correlations/README.md)
+- [Marked point process time-rescaling](marked-point-process-time-rescaling/README.md)
+- [Predicted information gain in embodied exploration](predicted-information-gain-in-embodied-exploration/README.md)
+- [Transducer-noise models of the psychometric function](transducer-noise-models-of-the-psychometric-function/README.md)

@@ -20,3 +20,6 @@ Algorithms and statistical models on biological sequences and data: sequence ali
 - [RNA secondary structure](rna-secondary-structure/README.md)
 - [Motifs and regulatory genomics](motifs-and-regulatory-genomics/README.md)
 - [Variant edges in bidirected pangenome graphs](variant-edges-in-bidirected-pangenome-graphs/README.md)
+- [Topological models of protein knot folding](topological-models-of-protein-knot-folding/README.md)
+- [Atom-level branching metabolic pathways](atom-level-branching-metabolic-pathways/README.md)
+- [Shortest-path counting in probabilistic networks](shortest-path-counting-in-probabilistic-networks/README.md)

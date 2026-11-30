@@ -11,3 +11,4 @@ Character-based computation on a given tree: Felsenstein's pruning algorithm for
 - [Evolution of gene adjacencies along reconciled gene trees](evolution-of-gene-adjacencies-along-reconciled-gene-trees/README.md)
 - [Consistency of maximum-likelihood tree inference on gapped alignments](consistency-of-maximum-likelihood-tree-inference-on-gapped-alignments/README.md)
 - [Simulation-based validation of Bayesian models](simulation-based-validation-of-bayesian-models/README.md)
+- [Phylogeny reconstruction from Cas9 lineage tracing](cas9-lineage-tracing-phylogeny-reconstruction/README.md)

@@ -1,16 +1,15 @@
-# Neural network dynamics, mean-field limits and plasticity
+# Neural dynamics, oscillators and learning
 
-- [Balanced and semi-balanced network states](balanced-and-semi-balanced-network-states/README.md)
-- [Bayesian ring attractor networks](bayesian-ring-attractor-networks/README.md)
-- [Closed-loop control of neural mass models](closed-loop-control-of-neural-mass-models/README.md)
-- [Computational universality of feedback in neural circuits](computational-universality-of-feedback-in-neural-circuits/README.md)
-- [Equilibrium propagation](equilibrium-propagation/README.md)
-- [Information routing in phase-locked oscillator networks](information-routing-in-phase-locked-oscillator-networks/README.md)
-- [Mean-field limits of conductance-based networks](mean-field-limits-of-conductance-based-networks/README.md)
-- [Mean-field limits of random neural networks](mean-field-limits-of-random-neural-networks/README.md)
-- [Neural fields on the sphere](neural-fields-on-the-sphere/README.md)
-- [Neural sampling by spiking networks](neural-sampling-by-spiking-networks/README.md)
-- [Optogenetic control of neural ensembles](optogenetic-control-of-neural-ensembles/README.md)
-- [Readily releasable pool of synaptic vesicles](readily-releasable-pool-of-synaptic-vesicles/README.md)
-- [Synaptic sampling](synaptic-sampling/README.md)
-- [Time-discretized integrate-and-fire networks](time-discretized-integrate-and-fire-networks/README.md)
+Oscillator and neural-mass network dynamics, associative memory, synaptic plasticity and models of learning in cortex and basal ganglia.
+
+- [Behavioral time scale synaptic plasticity](behavioral-time-scale-synaptic-plasticity/README.md)
+- [Difference target propagation with segregated dendrites](difference-target-propagation-with-segregated-dendrites/README.md)
+- [Functional patterns of Kuramoto oscillator networks](functional-patterns-of-kuramoto-oscillator-networks/README.md)
+- [Mesoscale individualized neurodynamic models](mesoscale-individualized-neurodynamic-models/README.md)
+- [Predictive coding and backpropagation](predictive-coding-and-backpropagation/README.md)
+- [Robust exponential storage in Hopfield networks](robust-exponential-storage-in-hopfield-networks/README.md)
+- [Sampling-based corticostriatal bandit learning](sampling-based-corticostriatal-bandit-learning/README.md)
+- [Synchronization of Rayleigh–van der Pol oscillator networks](synchronization-of-rayleigh-van-der-pol-oscillator-networks/README.md)
+- [Time-varying dynamic network model](time-varying-dynamic-network-model/README.md)
+- [Timescale hierarchy in multiareal cortical networks](timescale-hierarchy-in-multiareal-cortical-networks/README.md)
+- [Weak chimeras in phase oscillator networks](weak-chimeras-in-phase-oscillator-networks/README.md)
