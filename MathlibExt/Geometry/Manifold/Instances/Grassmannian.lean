@@ -67,6 +67,7 @@ standard basis vectors.
 ## References
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Example 1.36.
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
