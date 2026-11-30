@@ -2667,6 +2667,7 @@
   "CSLibExt/Databases/ConjunctiveQueries": {"to": "ComputerScience/databases", "title": "Conjunctive queries"},
   "CSLibExt/Databases/FunctionalDependencies": {"to": "ComputerScience/databases", "title": "Functional dependencies"},
   "CSLibExt/Databases/InclusionDependencies": {"to": "ComputerScience/databases", "title": "Dependencies and the chase"},
+  "CSLibExt/Databases/Matching": {"to": "ComputerScience/databases", "title": "Join processing"},
   "CSLibExt/Databases/NormalForms": {"to": "ComputerScience/databases", "title": "Lossless decomposition and normal forms"},
   "CSLibExt/Databases/RelationalAlgebra": {"to": "ComputerScience/databases", "title": "Relational algebra"},
   "CSLibExt/Databases/Serializability": {"to": "ComputerScience/databases", "title": "Conflict serializability"},
