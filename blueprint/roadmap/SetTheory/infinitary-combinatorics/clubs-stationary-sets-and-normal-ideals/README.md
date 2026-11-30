@@ -12,3 +12,7 @@
 - [$\kappa$-complete ideal on a cardinal](kappa-complete-ideal-on-a-cardinal.md)
 - [Normal ideal on a cardinal](normal-ideal-on-a-cardinal.md)
 - [Regressive functions](is-regressive.md)
+
+## Related topics
+
+- [Club and stationary subsets of well-orders](../clubs-and-stationary-sets-in-well-orders/README.md): clubs and stationary subsets of well-orders and of regular cardinals, Fodor's lemma and stationary splitting.
