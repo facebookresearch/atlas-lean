@@ -81,4 +81,20 @@ example (P Q : Polynomial ℂ) (hQ : Q.eval (-1) ≠ 0) :
   simp [mul_re] at hre
   nlinarith [mul_pos testOmega_im_pos Real.pi_pos]
 
+-- The prescribed denominator vanishes at zero. The guarded rational witness is valid,
+-- whereas requiring equality with the totalized quotient at every point is false.
+example : IsInClassW (fun z : ℂ => z + 1) ∧
+    ¬ ∀ z : ℂ, z + 1 = ((Polynomial.X * (Polynomial.X + 1) : Polynomial ℂ).eval z) /
+      (Polynomial.X : Polynomial ℂ).eval z := by
+  constructor
+  · apply IsInClassW.of_rational (Polynomial.X * (Polynomial.X + 1)) Polynomial.X
+      Polynomial.X_ne_zero
+    intro z hz
+    simp only [Polynomial.eval_X] at hz
+    simp only [Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
+    exact (eq_div_iff hz).2 (mul_comm _ _)
+  · intro h
+    have hz := h 0
+    norm_num at hz
+
 example : ¬ entireSolutionsInClassW := entireSolutionsInClassW_refuted

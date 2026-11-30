@@ -56,6 +56,12 @@ def IsInClassW (y : ℂ → ℂ) : Prop :=
     ∃ a : ℂ, a ≠ 0 ∧ ∃ P Q : Polynomial ℂ, Q ≠ 0 ∧ ∀ z, Q.eval (Complex.exp (a * z)) ≠ 0 →
       y z = P.eval (Complex.exp (a * z)) / Q.eval (Complex.exp (a * z))
 
+/-- **Rational functions belong to class W.** A function agreeing with `P/Q` away from the
+zeros of a nonzero denominator polynomial `Q` belongs to class W. -/
+theorem IsInClassW.of_rational {y : ℂ → ℂ} (P Q : Polynomial ℂ) (hQ : Q ≠ 0)
+    (h : ∀ z, Q.eval z ≠ 0 → y z = P.eval z / Q.eval z) : IsInClassW y :=
+  Or.inr (Or.inl ⟨P, Q, hQ, h⟩)
+
 /-- Eremenko's question (Hayman–Lingham Problem 1.36), for entire solutions: for every `n ≥ 1` and
 every nonzero polynomial `F` in two variables, every entire solution `y` of `F(y⁽ⁿ⁾, y) = 0` is an
 elliptic function, a rational function of an exponential, or a rational function (class `W`). -/
