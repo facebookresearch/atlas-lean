@@ -15,7 +15,10 @@ import Mathlib.Analysis.Convex.Combination
 # Perfection and stable set polytopes
 
 A finite graph is perfect exactly when its stable set polytope equals its clique-constrained
-polytope.
+polytope. For a perfect graph, a rational point of the clique-constrained polytope is shown to lie
+in the stable set polytope by replicating each vertex according to its weight; the replicated
+graph is perfect by Lovász's weak perfect graph theorem (a graph is perfect if and only if its
+complement is). This route differs in detail from Knuth's proof.
 
 Source: D. E. Knuth, "The Sandwich Theorem", Electron. J. Combin. 1 (1994), #A1
 (arXiv:math/9312214v1), Theorem 32.
