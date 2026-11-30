@@ -1,12 +1,12 @@
 # Selmer groups and the torsion of the Shafarevich–Tate group of an abelian variety
 
-This node is still to be broken down. It covers the first results on the Selmer and Shafarevich–Tate groups of an
+This node covers the first results on the Selmer and Shafarevich–Tate groups of an
 abelian variety over a number field, which the proof of the
-[nondegeneracy of the Cassels–Tate pairing](nondegeneracy-of-the-cassels-tate-pairing.md) uses, following Milne's
+[nondegeneracy of the Cassels–Tate pairing](proof-of-the-nondegeneracy-of-the-cassels-tate-pairing/nondegeneracy-of-the-cassels-tate-pairing.md) uses, following Milne's
 *Arithmetic Duality Theorems*, Chapter I, §6.
 
 Let $K$ be a number field, $\bar K$ an algebraic closure and $A$ an
-[abelian variety](../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md) over $K$. Write
+[abelian variety](../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md) over $K$. Write
 $H^r(K, A) = H^r(G_K, A(\bar K))$ and, for a place $v$ of $K$, $H^r(K_v, A) = H^r(G_v, A(\bar K_v))$ (with Tate
 cohomology for $r = 0$ at the archimedean places). Localization at $v$ is restriction to a decomposition group $G_v$
 followed by the extension of coefficients along $A(\bar K) \subseteq A(\bar K_v)$; on $H^r(K, A[m])$ it is
@@ -45,7 +45,7 @@ $H^1(K', A) \to H^1(\hat K', A)$ to the completion is an isomorphism.
 
 ## Expansion
 
-A good expansion has pages for:
+This node is still to be broken down. A good expansion states and links:
 
 - the reduction lemma: if $A$ has good reduction outside $S$ and $m$ is a unit outside $S$, then $A[m]$ is unramified
   outside $S$ and $m \colon A(K_S) \to A(K_S)$ is onto, because $A$ extends to an abelian scheme over the ring of
@@ -59,7 +59,7 @@ A good expansion has pages for:
 
 ## Depends on
 
-- [Abelian scheme](../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md), for abelian varieties and, through abelian schemes over the local rings, good reduction
+- [Abelian scheme](../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties and, through abelian schemes over the local rings, good reduction
 - [Tate–Shafarevich groups of Galois modules](../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/tate-shafarevich-groups.md), the fixed-coefficient analogue of $\text{Ш}(K, A)$ and $\text{Ш}_S(K, A)$, which here extend the coefficients from $A(\bar K)$ or $A(K_S)$ to $A(\bar K_v)$ at each place
 - [Galois groups with restricted ramification and their modules](../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/galois-groups-with-restricted-ramification.md), for $K_S$, $G_S$ and the local groups in item 4
 - [Isogenies of abelian schemes](../../../AlgebraicGeometry/abelian-varieties/isogenies-of-abelian-schemes.md), for multiplication by $m$ and the finite group scheme $A[m]$ in the Kummer sequence
