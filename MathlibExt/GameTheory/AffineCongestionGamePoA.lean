@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.GameTheory.AffineCongestionGame
 
+import Mathlib.Data.Fintype.Sum
+
 @[expose] public section
 
 /-! # Coarse correlated equilibria and tightness of the price of anarchy 5/2
@@ -21,8 +23,10 @@ error term of the extension theorem. With the extension theorem
 `NoRegretDynamics.IsSmooth.expected_socialCost_le`, the same bound holds for the expected social
 cost of every coarse correlated equilibrium, up to the additive approximation term.
 
-The bound is attained by the lower-bound instance of Christodoulou and Koutsoupias, and of
-Awerbuch, Azar and Epstein: three players, resources `inl j` and `inr j` for `j : Fin 3`, delay
+The bound is attained by the lower-bound instance of Christodoulou and Koutsoupias (2005,
+Theorem 2) with three players (Awerbuch, Azar and Epstein give an independent lower bound with a
+different, four-player instance, their Theorem 3.5): resources `inl j` and `inr j` for
+`j : Fin 3`, delay
 `k` on a resource used by `k` players, and for player `i` the strategies `{inl i, inr i}` and
 `{inl (i + 1), inl (i + 2), inr (i + 1)}`. When every player takes its second strategy each pays
 `5`, and no deviation helps; when every player takes its first, each pays `2`, the optimum.
@@ -34,13 +38,13 @@ Awerbuch, Azar and Epstein: three players, resources `inl j` and `inr j` for `j 
   to an additive `ε`).
 * `AffineCongestionGame.tightGame`, `AffineCongestionGame.isPureNash_tightGame`,
   `AffineCongestionGame.socialCost_tightGame_false_le`,
-  `AffineCongestionGame.socialCost_tightGame_true_eq`: the bound `5/2` is attained, already
-  at a pure Nash equilibrium (a point-mass coarse correlated equilibrium).
+  `AffineCongestionGame.tightGame_isPureNash_and_socialCost_eq`: the bound `5/2` is attained,
+  already at a pure Nash equilibrium (a point-mass coarse correlated equilibrium).
 
 ## References
 
 * G. Christodoulou and E. Koutsoupias, "The price of anarchy of finite congestion games",
-  STOC 2005, 67–73.
+  STOC 2005, 67–73, Theorem 2.
 * B. Awerbuch, Y. Azar and A. Epstein, "The price of routing unsplittable flow", STOC 2005,
   57–66.
 * T. Roughgarden, "Intrinsic robustness of the price of anarchy", J. ACM 62(5) (2015),
@@ -73,16 +77,13 @@ end CCE
 
 section Tight
 
-/-- The lower-bound instance: player `i`'s strategy `false` uses `inl i` and `inr i`, its
+/-- The lower-bound instance of Christodoulou and Koutsoupias (2005, Theorem 2) with three
+players: player `i`'s strategy `false` uses `inl i` and `inr i`, its
 strategy `true` uses `inl (i + 1)`, `inl (i + 2)` and `inr (i + 1)`, and a resource used by `k`
 players costs each of them `k`. -/
 noncomputable def tightGame : CongestionGame (Fin 3) (Fin 3 ⊕ Fin 3) (fun _ => Bool) where
   uses i b := if b then {.inl (i + 1), .inl (i + 2), .inr (i + 1)} else {.inl i, .inr i}
   delay _ k := k
-
--- The `decide` computations below range over the resource type `Fin 3 ⊕ Fin 3`.
-local instance : Fintype (Fin 3 ⊕ Fin 3) :=
-  Fintype.ofEquiv (Bool × Fin 3) (Equiv.boolProdEquivSum (Fin 3))
 
 private theorem load_true_inl :
     ∀ e : Fin 3, tightGame.load (fun _ => true) (.inl e) = 2 := by
@@ -223,7 +224,7 @@ theorem socialCost_tightGame_false_le (t : Fin 3 → Bool) :
 
 /-- **The price of anarchy `5/2` is attained**: a pure Nash equilibrium of `tightGame` costs
 exactly `5/2` times the optimum. -/
-theorem socialCost_tightGame_true_eq :
+theorem tightGame_isPureNash_and_socialCost_eq :
     IsPureNash tightGame.cost (fun _ => true) ∧
       (∀ t, socialCost tightGame.cost (fun _ => false) ≤ socialCost tightGame.cost t) ∧
       socialCost tightGame.cost (fun _ => true) =
