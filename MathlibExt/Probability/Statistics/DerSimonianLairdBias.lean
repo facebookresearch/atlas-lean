@@ -31,21 +31,23 @@ makes it nonnegative pointwise and can only increase its expectation.
 
 public section
 
-namespace WantedExt.Probability.Statistics.DerSimonianLairdWanted
+namespace MathlibExt.Probability.Statistics.MetaAnalysis
 
-open MeasureTheory ProbabilityTheory MathlibExt.Probability.Statistics.MetaAnalysis
+open MeasureTheory ProbabilityTheory
+open WantedExt.Probability.Statistics.DerSimonianLairdWanted
 
 variable {k : ℕ}
 
-/-- **Bias of the moment estimators.** Under the hypotheses
+/-- **Bias of the moment estimators under the random-effects model.** Under the hypotheses
 of `integral_cochranQ` (probability measure `μ`, `k ≥ 2`, sampling variances `v_i > 0`,
-`Δ² ≥ 0`, `y_i = m + δ_i + e_i` with the random-effects model assumptions), the untruncated
+`Δ² ≥ 0`, `y_i = m + δ_i + e_i` with `RandomEffectsModel μ δ e v Δsq`), the untruncated
 estimator `(Q - (k - 1)) / (S₁ - S₂ / S₁)` has expectation `Δ²`, the DerSimonian–Laird estimator
 `Δ̂²` is nonnegative, and `E Δ̂² ≥ Δ²`.
 
 Sources: R. DerSimonian and N. Laird, "Meta-analysis in clinical trials", Control. Clin. Trials 7
 (1986) 177–188, p. 183. -/
-theorem momentEstimator_unbiased_dlEstimator_bias {Ω : Type*} [MeasurableSpace Ω]
+theorem momentEstimator_unbiased_dlEstimator_bias_of_randomEffectsModel
+    {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (hk : 2 ≤ k) (v : Fin k → ℝ) (hv : ∀ i, 0 < v i)
     (Δsq m : ℝ) (hΔ : 0 ≤ Δsq) (δ e : Fin k → Ω → ℝ)
     (hmodel : RandomEffectsModel μ δ e v Δsq) :
@@ -74,4 +76,4 @@ theorem momentEstimator_unbiased_dlEstimator_bias {Ω : Type*} [MeasurableSpace 
   exact integral_mono hmoment ((integrable_const 0).sup hmoment) fun ω =>
     le_max_right 0 (momentEstimator v (Y ω))
 
-end WantedExt.Probability.Statistics.DerSimonianLairdWanted
+end MathlibExt.Probability.Statistics.MetaAnalysis

@@ -26,9 +26,9 @@ In particular the formula allows unequal sampling variances.
 
 public section
 
-namespace WantedExt.Probability.Statistics.DerSimonianLairdWanted
+namespace MathlibExt.Probability.Statistics.MetaAnalysis
 
-open MathlibExt.Probability.Statistics.MetaAnalysis
+open WantedExt.Probability.Statistics.DerSimonianLairdWanted
 
 /-- **Untruncated moment estimator for two studies.** If both sampling variances are positive,
 subtract their sum from the squared difference of the two estimates and divide by two. -/
@@ -52,4 +52,4 @@ theorem momentEstimator_two (v y : Fin 2 → ℝ) (hv : ∀ i, 0 < v i) :
   norm_num
   field_simp [hsum.ne']
 
-end WantedExt.Probability.Statistics.DerSimonianLairdWanted
+end MathlibExt.Probability.Statistics.MetaAnalysis
