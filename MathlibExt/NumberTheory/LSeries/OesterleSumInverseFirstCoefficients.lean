@@ -214,7 +214,7 @@ theorem sum_inv_reducedForms_first_le {d : ℕ}
   have hV1 : 1 < V := Real.one_lt_rpow (by
     rw [lt_div_iff₀ (by norm_num)]; exact_mod_cast (show 1 * 4 < d by omega))
     (one_div_pos.2 (by exact_mod_cast hh))
-  obtain ⟨L1, L2, L3⟩ := oesterle_lemme_one hD (by rw [hnat]; exact hd) fun n _ => hB n
+  obtain ⟨L1, L2, L3⟩ := oesterle_lemme_one hD (by rw [hnat]; exact hd)
   rw [hnat] at L1 L2 L3
   set W := (1 + V⁻¹) / (1 - V⁻¹) with hWdef
   have hVi0 : 0 ≤ V⁻¹ := by positivity
