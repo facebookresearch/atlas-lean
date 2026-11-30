@@ -17,6 +17,7 @@ import MathlibExt.NumberTheory.Padics.LinearIndependentOfDvd
 #check @PadicInt.linearIndependent_and_saturated_of_dvd
 #check @PadicInt.card_le_finrank_of_dvd
 #check @PadicInt.dvd_of_sum_smul_eq_smul
+#check @PadicInt.nsmulSaturated_span_of_dvd
 
 /-- The quotient by the span has no `p`-torsion: iterating saturation, `p ^ k • ψ` in the span
 puts `ψ` in the span. -/
