@@ -194,7 +194,8 @@ theorem hasDerivAt_mass (L : Lengths) (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : �
   apply placement_integral_derivative
   · exact fun x => (hasDerivAt_gaussianPDFReal_argument μ v (x + d)).comp_add_const x d
   · have hc : Continuous (gaussianPDFReal μ v) :=
-      continuous_iff_continuousAt.mpr fun y => (hasDerivAt_gaussianPDFReal_argument μ v y).continuousAt
+      continuous_iff_continuousAt.mpr fun y =>
+        (hasDerivAt_gaussianPDFReal_argument μ v y).continuousAt
     fun_prop
 
 private theorem shifted_interval_derivative {f : ℝ → ℝ} (hf : Continuous f) (a b d : ℝ) :
@@ -216,7 +217,8 @@ def boundaryDensity (L : Lengths) (μ : ℝ) (v : ℝ≥0) (d : ℝ) : ℝ :=
 
 /-- The second gap derivative of the normalizing integral equals the four boundary densities. -/
 theorem hasDerivAt_deriv_mass (L : Lengths) (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : ℝ) :
-    HasDerivAt (deriv (shiftedGaussianMass (placementMeasure L) μ v)) (boundaryDensity L μ v d) d := by
+    HasDerivAt (deriv (shiftedGaussianMass (placementMeasure L) μ v))
+      (boundaryDensity L μ v d) d := by
   have hc : Continuous (gaussianPDFReal μ v) := continuous_iff_continuousAt.mpr
     fun y => (hasDerivAt_gaussianPDFReal_argument μ v y).continuousAt
   rw [show deriv (shiftedGaussianMass (placementMeasure L) μ v) = _ from
@@ -271,7 +273,8 @@ theorem observation_variance (L : Lengths) (μ : ℝ) (v : ℝ≥0) [NeZero v] (
   have h₂ : HasDerivAt (fun k => deriv g k / g k)
       ((boundaryDensity L μ v d * g d - deriv g d * deriv g d) / g d ^ 2) d :=
     (hasDerivAt_deriv_mass L μ v d).div (h₁ d) (hpos d).ne'
-  rw [variance_weightedGaussianObservation _ ((ae_bounds L).mono fun _ hx => Ioc_subset_Icc_self hx)]
+  rw [variance_weightedGaussianObservation _
+    ((ae_bounds L).mono fun _ hx => Ioc_subset_Icc_self hx)]
   change ↑v * (1 + ↑v * deriv (deriv fun k => log (g k)) d) = _
   rw [hlog, h₂.deriv]
   field_simp [(hpos d).ne']
