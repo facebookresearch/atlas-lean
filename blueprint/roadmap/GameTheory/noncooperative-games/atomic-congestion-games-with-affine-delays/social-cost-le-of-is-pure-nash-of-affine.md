@@ -1,8 +1,8 @@
 # Price of anarchy 5/2 for affine congestion games
 
-In a congestion game with finitely many resources and affine delays $d_e(n) = a_e n + b_e$,
-$a_e, b_e \ge 0$, every pure Nash equilibrium $s$ satisfies $C(s) \le \tfrac52\, C(t)$ for every
-profile $t$.
+In a congestion game with finitely many players, finitely many resources and affine delays
+$d_e(n) = a_e n + b_e$, $a_e, b_e \ge 0$, every pure Nash equilibrium $s$ satisfies
+$C(s) \le \tfrac52\, C(t)$ for every profile $t$.
 
 The proof is Roughgarden's three-line smoothness argument:
 $C(s) \le \sum_i c_i(t_i, s_{-i}) \le \tfrac53 C(t) + \tfrac13 C(s)$.
