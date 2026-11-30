@@ -90,13 +90,6 @@ theorem homogeneousCoordinateRingMap_mk (p : MvPolynomial (Fin 3) R) :
       Ideal.Quotient.mk _ (MvPolynomial.map (algebraMap R S) p) :=
   Ideal.quotientMap_mk
 
-/-- `S_W → S_{W_S}` sends each coordinate `X, Y, Z` to the same coordinate. -/
-theorem homogeneousCoordinateRingMap_projectiveCoordinate (i : Fin 3) :
-    W.homogeneousCoordinateRingMap S (W.projectiveCoordinate i) =
-      (W.baseChange S).projectiveCoordinate i := by
-  rw [projectiveCoordinate, homogeneousCoordinateRingMap_mk, map_X]
-  rfl
-
 /-- `S_W → S_{W_S}` is compatible with the structure maps from `R` and `S`. -/
 theorem homogeneousCoordinateRingMap_algebraMap (r : R) :
     W.homogeneousCoordinateRingMap S (algebraMap R _ r) =
@@ -120,6 +113,13 @@ noncomputable def projectiveGradingMap :
 theorem projectiveGradingMap_apply (x : W.HomogeneousCoordinateRing) :
     W.projectiveGradingMap S x = W.homogeneousCoordinateRingMap S x := rfl
 
+/-- The graded map `S_W → S_{W_S}` sends each coordinate `X, Y, Z` to the same coordinate. -/
+theorem projectiveGradingMap_projectiveCoordinate (i : Fin 3) :
+    W.projectiveGradingMap S (W.projectiveCoordinate i) =
+      (W.baseChange S).projectiveCoordinate i := by
+  rw [projectiveGradingMap_apply, projectiveCoordinate, homogeneousCoordinateRingMap_mk, map_X]
+  rfl
+
 /-- The coordinates `X, Y, Z` lie in the irrelevant ideal of `S_W`. -/
 theorem projectiveCoordinate_mem_irrelevant (i : Fin 3) :
     W.projectiveCoordinate i ∈ HomogeneousIdeal.irrelevant W.projectiveGrading := by
@@ -139,8 +139,7 @@ theorem irrelevant_le_map_projectiveGradingMap :
         (HomogeneousIdeal.irrelevant W.projectiveGrading)).toIdeal := by
     rw [Ideal.span_le]
     rintro _ ⟨i, rfl⟩
-    rw [HomogeneousIdeal.toIdeal_map, SetLike.mem_coe,
-      ← homogeneousCoordinateRingMap_projectiveCoordinate, ← projectiveGradingMap_apply]
+    rw [HomogeneousIdeal.toIdeal_map, SetLike.mem_coe, ← projectiveGradingMap_projectiveCoordinate]
     exact Ideal.mem_map_of_mem _ (W.projectiveCoordinate_mem_irrelevant i)
   exact h ((W.baseChange S).irrelevant_le_span_coordinates hx)
 
@@ -373,7 +372,8 @@ theorem dehomogenizeZ_comp_homogeneousCoordinateRingMap :
       aeval_C, affineCoordinateRingMap_algebraMap]
   · simp only [RingHom.comp_apply]
     rw [show Ideal.Quotient.mk (Ideal.span {W.toProjective.polynomial}) (X i) =
-      W.projectiveCoordinate i from rfl, homogeneousCoordinateRingMap_projectiveCoordinate]
+      W.projectiveCoordinate i from rfl, ← projectiveGradingMap_apply,
+      projectiveGradingMap_projectiveCoordinate]
     fin_cases i
     · simp [dehomogenizeZ_coordinate_zero, affineCoordinateRingMap_affineX]
     · simp [dehomogenizeZ_coordinate_one, affineCoordinateRingMap_affineY]
@@ -399,11 +399,6 @@ theorem homogeneousToAtInfinity_comp_homogeneousCoordinateRingMap :
     · simp [zAtInfinity, coordinateRingAtInfinityMap_mk]
     · simp
     · simp [wAtInfinity, coordinateRingAtInfinityMap_mk]
-
-/-- The graded map `S_W → S_{W_S}` sends each coordinate to the same coordinate. -/
-theorem projectiveGradingMap_projectiveCoordinate (i : Fin 3) :
-    W.projectiveGradingMap S (W.projectiveCoordinate i) = (W.baseChange S).projectiveCoordinate i :=
-  W.homogeneousCoordinateRingMap_projectiveCoordinate S i
 
 /-- On the chart `Z ≠ 0`, the map `S_(Z) → (S_{W_S})_(Z)` induced by base change corresponds,
 under `awayZRingEquiv`, to `A_W → A_{W_S}`. -/

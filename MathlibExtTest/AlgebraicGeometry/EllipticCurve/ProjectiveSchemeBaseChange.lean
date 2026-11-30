@@ -24,7 +24,6 @@ namespace ProjectiveSchemeBaseChangeTest
 #check @WeierstrassCurve.baseChange_toProjective_polynomial
 #check @WeierstrassCurve.homogeneousCoordinateRingMap
 #check @WeierstrassCurve.homogeneousCoordinateRingMap_mk
-#check @WeierstrassCurve.homogeneousCoordinateRingMap_projectiveCoordinate
 #check @WeierstrassCurve.homogeneousCoordinateRingMap_algebraMap
 #check @WeierstrassCurve.projectiveGradingMap
 #check @WeierstrassCurve.projectiveGradingMap_apply
