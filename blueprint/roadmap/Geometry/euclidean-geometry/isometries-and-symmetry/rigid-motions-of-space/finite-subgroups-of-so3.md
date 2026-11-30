@@ -14,7 +14,7 @@ Each element $g \ne I$ of a finite group $G$ of rotations fixes exactly two unit
 
 ## Depends on
 
-None. The groups $C_n$, $D_n$, $T$, $O$ and $I$ are defined explicitly in the statement.
+None. The groups $C_n$, $D_n$, $T$, $O$ and $I$ are defined in the statement.
 
 ## Proof depends on
 
@@ -23,5 +23,5 @@ None. The groups $C_n$, $D_n$, $T$, $O$ and $I$ are defined explicitly in the st
 ## Sources
 
 - M. Mulase, [*Math 149 course text*, Ninth Week](http://www.math.ucdavis.edu/~mulase/texfiles/text149ab/149Text/week9.tex), University of California, Davis: the finite rotation groups, their orders, their descriptions as symmetries of regular polyhedra, and the isomorphism types $A_4$, $S_4$ and $A_5$.
-- B. P. Zimmermann, [*On finite groups acting on spheres and finite subgroups of orthogonal groups*](https://arxiv.org/abs/1108.2602v1), survey, 2011, §2, pp. 2–3: up to conjugation, exactly the cyclic, dihedral, tetrahedral, octahedral and icosahedral groups. The regular polyhedra chosen above may be placed in any orientation; only the conjugacy classes enter the classification.
+- B. P. Zimmermann, [*On finite groups acting on spheres and finite subgroups of orthogonal groups*](https://arxiv.org/abs/1108.2602v1), survey, 2011, §2, pp. 3–4: up to conjugation, exactly the cyclic, dihedral, tetrahedral, octahedral and icosahedral groups. The regular polyhedra chosen above may be placed in any orientation; only the conjugacy classes enter the classification.
 - W. McGovern, [*Finite subgroups of $\mathrm{SO}_3(\mathbb{R})$ and the Sylow theorems*](https://sites.math.washington.edu/~mcgovern/504%20pdf%202024/504.9-30.pdf), Math 504 lecture slides, University of Washington, September 30, 2024: the pole-counting proof and the resulting five types.

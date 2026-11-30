@@ -27,5 +27,5 @@ None. The statement uses only the edge lengths, the volume and the circumradius 
 
 ## Sources
 
-- A. L. Crelle, *Einige Bemerkungen über die dreiseitige Pyramide*, in [*Sammlung mathematischer Aufsätze und Bemerkungen* 1](https://archive.org/details/sammlungmathemat01crel), Maurer, Berlin, 1821, pp. 105–132: §87 (p. 112) pairs the opposite edges as $(a,d)$, $(b,e)$ and $(c,f)$; formula (186) (p. 117) is $R=\sqrt{(ad+be+cf)(ad+be-cf)(ad-be+cf)(be+cf-ad)}/(24P)$, with $P$ the volume.
+- A. L. Crelle, *Einige Bemerkungen über die dreiseitige Pyramide*, in [*Sammlung mathematischer Aufsätze und Bemerkungen* 1](https://archive.org/details/sammlungmathemat01crel), Maurer, Berlin, 1821: §87 (p. 112) pairs the opposite edges as $(a,d)$, $(b,e)$ and $(c,f)$; formula (186) (p. 117) is $R=\sqrt{(ad+be+cf)(ad+be-cf)(ad-be+cf)(be+cf-ad)}/(24P)$, with $P$ the volume.
 - I. Todhunter, [*Spherical Trigonometry*](https://archive.org/details/sphericaltrigono00todhrich), 4th ed., Macmillan, London, 1878, Art. 163 (p. 122), with the opposite-edge labels of Arts. 160–161: $36V^2r^2=\sigma(\sigma-aa')(\sigma-bb')(\sigma-cc')$, where $2\sigma=aa'+bb'+cc'$. Multiplication by $16$ gives the displayed formula squared.
