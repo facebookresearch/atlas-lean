@@ -14,36 +14,61 @@ Copyright 2026 The Formal Conjectures Authors.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 -/
 
-import Mathlib
+module
 
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.Defs
+public import Mathlib.Data.Sym.Sym2
+public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Tactic.FinCases
+public import MathlibExt.Combinatorics.SimpleGraph.TotalDomination
 
+@[expose] public section
 
+/-!
+# Written on the Wall II, Conjecture 314
 
+A finite simple connected graph on at least two vertices that is triangle free and
+has no induced path on more than four vertices is well totally dominated: all its
+minimal total dominating sets have the same cardinality.
 
+The proof shows that under these hypotheses every minimal total dominating set has
+between two and three elements, and that sets of sizes two and three cannot both
+occur.
 
+## Source and provenance
 
+The definition of `largestInducedPathSize` (whose docstring is expanded here) and the
+statement of `conjecture314` are copied verbatim
+from `FormalConjectures/WrittenOnTheWallII/GraphConjecture314.lean` of
+[google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures),
+which transcribes
+[WOWII Conjecture 314](http://cms.uhd.edu/faculty/delavinae/research/wowII/all.html#conj314)
+of E. DeLaVina's *Written on the Wall II*. The statement carried the Formal
+Conjectures attribute `@[category research open, AMS 5]` at the revision this
+development was written against; at commit
+`d8d031d4998c78575159ccab9a7a9e95ce043883` upstream records it as
+`research solved` with an independent Lean proof. The Formal Conjectures attributes are dropped here
+because this repository does not depend on `FormalConjecturesUtil`; nothing else in
+the statement is changed. `SimpleGraph.IsWellTotallyDominated` is the Formal
+Conjectures definition, ported in
+`MathlibExt.Combinatorics.SimpleGraph.TotalDomination`.
 
+## Main results
 
-
-
-
-
-
-
-
-import FormalConjecturesUtil
-
-
-
-
-
-
-
-
+- `WrittenOnTheWallII.GraphConjecture314.largestInducedPathSize`: the size of a
+  largest induced path.
+- `WrittenOnTheWallII.GraphConjecture314.conjecture314`: such graphs are well
+  totally dominated.
+-/
 
 namespace WrittenOnTheWallII.GraphConjecture314
-
-set_option linter.all false
 
 open SimpleGraph
 
@@ -62,6 +87,19 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 
 
 
+/-- The size of a largest induced path of $G$, as a natural number.
+
+A subset $s \subseteq V(G)$ is an *induced path* when the induced subgraph
+`G.induce s` is a tree in which every vertex has degree at most $2$
+(equivalently: a tree that is itself a path graph). We define
+`largestInducedPathSize G` as the supremum in `ℕ` of `s.card` over all such finite subsets
+`s`. A single vertex is an induced path, so the sizes form a nonempty set when `G` has a
+vertex, and the value is their maximum when they are bounded, as on a finite vertex type.
+Lean's `sSup` on `ℕ` gives `0` when they are unbounded and when `G` has no vertices.
+
+Formal Conjectures' `SimpleGraph.path` (in
+`FormalConjecturesForMathlib/Combinatorics/SimpleGraph/VertexDistance.lean`) is documented
+as the same quantity, the number of vertices of a largest induced path. -/
 noncomputable def largestInducedPathSize (G : SimpleGraph α) [DecidableRel G.Adj] : ℕ :=
   sSup { n | ∃ s : Finset α,
               s.card = n ∧
@@ -72,7 +110,7 @@ noncomputable def largestInducedPathSize (G : SimpleGraph α) [DecidableRel G.Ad
 private lemma pathGraph_five_isTree : (pathGraph 5).IsTree := by
   classical
   rw [isTree_iff_connected_and_card]
-  refine ⟨pathGraph_connected 4, ?_⟩
+  refine ⟨connected_pathGraph_add_one 4, ?_⟩
   let f : Fin 4 → (pathGraph 5).edgeSet := fun i =>
     ⟨s(i.castSucc, i.succ), by
       rw [mem_edgeSet]
@@ -145,35 +183,34 @@ private lemma inducedP5_witness (G : SimpleGraph α) [DecidableRel G.Adj]
     (hbd : ¬ G.Adj b d) (hbe : ¬ G.Adj b e) (hce : ¬ G.Adj c e) :
     ∃ s : Finset α, s.card = 5 ∧ (G.induce (s : Set α)).IsTree ∧
       ∀ v : (s : Set α), (G.induce (s : Set α)).degree v ≤ 2 := by
-  set_option maxHeartbeats 100000 in
-    let s : Finset α := {a, b, c, d, e}
-    have hcard : s.card = 5 := by
-      simp [s, habn, hacn, hadn, haen, hbcn, hbdn, hben, hcdn, hcen, hden]
-    let f : Fin 5 → (s : Set α) := fun i =>
-      ⟨![a, b, c, d, e] i, by fin_cases i <;> simp [s]⟩
-    have hv : Function.Injective (![a, b, c, d, e] : Fin 5 → α) :=
-      five_tuple_injective a b c d e habn hacn hadn haen hbcn hbdn hben hcdn hcen hden
-    have hfinj : Function.Injective f := by
-      intro i j hij
-      apply hv
-      exact congrArg Subtype.val hij
-    have hfbij : Function.Bijective f :=
-      (Fintype.bijective_iff_injective_and_card f).2 ⟨hfinj, by simp [hcard]⟩
-    let ef : Fin 5 ≃ (s : Set α) := Equiv.ofBijective f hfbij
-    let gi : pathGraph 5 ≃g G.induce (s : Set α) :=
-      { ef with
-        map_rel_iff' := by
-          intro i j
-          simpa [ef, f] using
-            (five_tuple_path_adj G a b c d e hab hbc hcd hde hac had hae hbd hbe hce i j).symm }
-    refine ⟨s, hcard, gi.isTree_iff.mp pathGraph_five_isTree, ?_⟩
-    intro v
-    letI (i : Fin 5) : Fintype ↑((pathGraph 5).neighborSet i) := Fintype.ofFinite _
-    calc
-      (G.induce (s : Set α)).degree v =
-          (G.induce (s : Set α)).degree (gi (gi.symm v)) := by simp
-      _ = (pathGraph 5).degree (gi.symm v) := gi.degree_eq _
-      _ ≤ 2 := pathGraph_five_degree _
+  let s : Finset α := {a, b, c, d, e}
+  have hcard : s.card = 5 := by
+    simp [s, habn, hacn, hadn, haen, hbcn, hbdn, hben, hcdn, hcen, hden]
+  let f : Fin 5 → (s : Set α) := fun i =>
+    ⟨![a, b, c, d, e] i, by fin_cases i <;> simp [s]⟩
+  have hv : Function.Injective (![a, b, c, d, e] : Fin 5 → α) :=
+    five_tuple_injective a b c d e habn hacn hadn haen hbcn hbdn hben hcdn hcen hden
+  have hfinj : Function.Injective f := by
+    intro i j hij
+    apply hv
+    exact congrArg Subtype.val hij
+  have hfbij : Function.Bijective f :=
+    (Fintype.bijective_iff_injective_and_card f).2 ⟨hfinj, by simp [hcard]⟩
+  let ef : Fin 5 ≃ (s : Set α) := Equiv.ofBijective f hfbij
+  let gi : pathGraph 5 ≃g G.induce (s : Set α) :=
+    { ef with
+      map_rel_iff' := by
+        intro i j
+        simpa [ef, f] using
+          (five_tuple_path_adj G a b c d e hab hbc hcd hde hac had hae hbd hbe hce i j).symm }
+  refine ⟨s, hcard, gi.isTree_iff.mp pathGraph_five_isTree, ?_⟩
+  intro v
+  letI (i : Fin 5) : Fintype ↑((pathGraph 5).neighborSet i) := Fintype.ofFinite _
+  calc
+    (G.induce (s : Set α)).degree v =
+        (G.induce (s : Set α)).degree (gi (gi.symm v)) := by simp
+    _ = (pathGraph 5).degree (gi.symm v) := gi.degree_eq _
+    _ ≤ 2 := pathGraph_five_degree _
 
 private lemma no_inducedP5 (G : SimpleGraph α) [DecidableRel G.Adj]
     (hPath : largestInducedPathSize G ≤ 4)
@@ -856,7 +893,15 @@ private lemma no_minimal_total_dominating_sets_of_card_two_and_three
 
 
 
-@[category research open, AMS 5]
+/--
+**Written on the Wall II, Conjecture 314.** A connected, triangle-free graph on a
+nontrivial finite vertex type whose largest induced path has at most four vertices
+is well totally dominated.
+
+Statement copied verbatim from
+`FormalConjectures/WrittenOnTheWallII/GraphConjecture314.lean`
+(`WrittenOnTheWallII.GraphConjecture314.conjecture314`).
+-/
 theorem conjecture314 [Nontrivial α] (G : SimpleGraph α) [DecidableRel G.Adj]
     (hG : G.Connected)
     (hTriFree : ∀ a b c : α, G.Adj a b → G.Adj b c → G.Adj c a → False)
