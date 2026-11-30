@@ -9,3 +9,6 @@ Estimation from epidemiological and diagnostic data: contact matrices stratified
 - [Stochastic models, estimation and inference](stochastic-models-estimation-and-inference/README.md)
 - [Structural identifiability with forcing inputs](structural-identifiability-with-forcing-inputs/README.md)
 - [Time-dependent serological prevalence estimation](time-dependent-serological-prevalence-estimation/README.md)
+- [Comparative age-period-cohort analysis](comparative-age-period-cohort-analysis/README.md)
+- [Monotone-risk biomarker tests](monotone-risk-biomarker-tests/README.md)
+- [Partial identification of infection rates](partial-identification-of-infection-rates/README.md)
