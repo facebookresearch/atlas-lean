@@ -12,7 +12,7 @@ At each identified point use the chosen coordinate on one copy and its negative 
 
 The double is Hausdorff: points over distinct points of $C$ can be separated by pulling back disjoint neighbourhoods along the fold map to $C$; distinct points over the same point lie in the two open interiors. Countable bases of the interiors and countable interval bases in the seam charts give a countable base for the double. The two connected copies meet, so their union is connected. Each copy is closed, since its complement is the other open interior. A compact double would therefore make $C$ compact. The connected boundaryless classification now identifies the double with a line, not a circle.
 
-On this line the interchange is a nonidentity involution. It cannot be increasing: moving any point strictly up or down would move it farther in the same direction on the second application. It is therefore decreasing. Between a moved point and its image it has a fixed point by continuity, and strict decrease rules out a second one. Its fixed set is exactly the seam. Removing that point leaves two open rays. Each ray, being connected, lies in just one of the two open interiors; the interchange exchanges the rays and the interiors. Thus each closed copy is a ray together with its endpoint. The line diffeomorphism restricts to a diffeomorphism on each closed side, including at the endpoint by the signed charts.
+On this line the interchange is a nonidentity involution. It cannot be increasing: moving any point strictly up or down would move it farther in the same direction on the second application. It is therefore decreasing. Write the interchange as $s$ and choose a moved point $a$ with $s(a)>a$, exchanging the two points if necessary. The continuous function $x\mapsto x-s(x)$ is negative at $a$ and positive at $s(a)$, so it vanishes between them. Strict decrease of $s$ rules out a second fixed point. Its fixed set is exactly the seam. Removing that point leaves two open rays. Each ray, being connected, lies in just one of the two open interiors; the interchange exchanges the rays and the interiors. Thus each closed copy is a ray together with its endpoint. The line diffeomorphism restricts to a diffeomorphism on each closed side, including at the endpoint by the signed charts.
 
 ## Expansion
 
@@ -23,9 +23,14 @@ On this line the interchange is a nonidentity involution. It cannot be increasin
 
 ## Depends on
 
+- [Hausdorff separation](../../../Topology/general-topology/hausdorff-separation/hausdorff-space.md)
 - [Compactness in terms of open covers](../../../Topology/topological-spaces/compact-space.md)
 
 ## Proof depends on
+
+- [Compact subsets of Hausdorff spaces are closed](../../../Topology/general-topology/hausdorff-separation/compact-in-hausdorff-closed.md)
+- [Closed subsets of compact spaces are compact](../../../Topology/compactness/closed-subset-compact.md)
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
 
 - [Connected smooth one-manifolds without boundary](connected-boundaryless-one-manifold-clas.md)
 - [Compact connected smooth one-manifolds with possibly empty boundary](compact-connected-one-manifold-with-boun.md)
