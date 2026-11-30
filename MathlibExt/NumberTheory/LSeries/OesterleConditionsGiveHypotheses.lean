@@ -73,38 +73,11 @@ private lemma lSeriesSummable_of_le {a : ℕ → ℂ} {c : ℕ → ℝ}
     ← Real.sqrt_eq_rpow, mul_comm (c n)]
   exact div_le_div_of_nonneg_right (h n hn) (by positivity)
 
--- The indicator of the squares has a summable L-series for `Re s > 1/2`.
-private lemma lSeriesSummable_squares {s : ℂ} (hs : 1 / 2 < s.re) :
-    LSeriesSummable (fun n => ((if IsSquare n then (1 : ℝ) else 0 : ℝ) : ℂ)) s := by
-  have h2s : 1 < (2 * s).re := by simp; linarith
-  set g : ℕ → ℕ := fun k => (k + 1) ^ 2
-  have hg : Function.Injective g := fun k l h => by
-    simpa using Nat.pow_left_injective (by norm_num : 2 ≠ 0) h
-  unfold LSeriesSummable
-  rw [← hg.summable_iff]
-  · have hval : ∀ k : ℕ, (LSeries.term (fun n => ((if IsSquare n then (1 : ℝ) else 0 : ℝ) : ℂ)) s
-        ∘ g) k = 1 / ((k : ℂ) + 1) ^ (2 * s) := by
-      intro k
-      have hk : (((k + 1 : ℕ) : ℂ)) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero k
-      simp only [Function.comp_apply, g, LSeries.term_def, pow_eq_zero_iff, ne_eq,
-        OfNat.ofNat_ne_zero, not_false_eq_true, Nat.succ_ne_zero, ite_false,
-        show IsSquare ((k + 1) ^ 2) from ⟨k + 1, sq _⟩, ite_true, ofReal_one]
-      rw [show ((k : ℂ) + 1) = ((k + 1 : ℕ) : ℂ) by push_cast; ring, Nat.cast_pow, sq,
-        natCast_mul_natCast_cpow, two_mul, cpow_add _ _ hk]
-    rw [funext hval]
-    simpa using (summable_nat_add_iff 1).2 (Complex.summable_one_div_nat_cpow.2 h2s)
-  · intro n hn
-    rcases eq_or_ne n 0 with rfl | hn0
-    · simp
-    have hsq : ¬IsSquare n := fun ⟨r, hr⟩ => hn ⟨r - 1, by
-      have : r ≠ 0 := by rintro rfl; exact hn0 (by simpa using hr)
-      simp only [g]; rw [Nat.sub_add_cancel (Nat.pos_of_ne_zero this), hr, sq]⟩
-    simp [hn0, hsq]
-
 -- The coefficients `z_n` of `ζ(2s)²` have a summable L-series for `Re s > 1/2`.
 private lemma lSeriesSummable_zetaTwoSq {s : ℂ} (hs : 1 / 2 < s.re) :
     LSeriesSummable (fun n => (zetaTwoSqCoeffs n : ℂ)) s := by
-  have h := (lSeriesSummable_squares hs).convolution (lSeriesSummable_squares hs)
+  have hsq := (OesterleDominatingSeriesExpansion.hasSum_squares hs).summable
+  have h := LSeriesSummable.convolution hsq hsq
   convert h using 1
   funext n
   simp only [zetaTwoSqCoeffs, LSeries.convolution_def, ofReal_sum, ofReal_mul]
