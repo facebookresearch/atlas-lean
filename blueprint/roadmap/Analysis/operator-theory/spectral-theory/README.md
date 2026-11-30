@@ -15,3 +15,16 @@ Spectra and spectral theorems: self-adjoint, normal and compact self-adjoint spe
 - [Krein–Rutman theorem for $C(K)$](krein-rutman.md)
 - [Spectral theorem for compact normal operators](compact-normal-hilbert-basis.md)
 - [Spectral theorem for unbounded self-adjoint operators, and trace-class operators](unbounded-self-adjoint-and-trace-class-operators.md)
+
+## Domains, spectral integrals and trace ideals
+
+- [Densely defined Hilbert operators and adjoints](densely-defined-hilbert-operators-and-adjoints.md)
+- [Projection-valued measures](projection-valued-measures.md)
+- [Spectral integration](spectral-integration-against-a-pvm.md)
+- [Bounded-normal spectral multiplication](bounded-normal-spectral-multiplication.md)
+- [Separable unbounded spectral multiplication](separable-unbounded-spectral-multiplication.md)
+- [Arbitrary-Hilbert spectral resolution and calculus](unbounded-spectral-resolution-and-calculus.md)
+- [Closed nonnegative form representation](closed-nonnegative-form-representation.md)
+- [Polar decomposition of closed operators](polar-decomposition-of-closed-operators.md)
+- [Trace-class operators](trace-class-operators.md)
+- [Trace-class ideal and cyclic trace](trace-class-ideal-and-cyclic-trace.md)
