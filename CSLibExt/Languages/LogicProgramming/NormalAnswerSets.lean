@@ -35,7 +35,7 @@ the Gelfond–Lifschitz reduct, including for infinite groundings and in the pre
   Definition 4 (p. 3389). <https://doi.org/10.24963/ijcai.2024/375>
 - Michael Gelfond and Vladimir Lifschitz, *The Stable Model Semantics for Logic Programming*,
   Logic Programming: Proceedings of the Fifth International Conference and Symposium on Logic
-  Programming, MIT Press, 1988, pp. 1070–1080 (the reduct construction).
+  Programming, MIT Press, 1988, pp. 1070–1080, §2 (the reduct construction for headed rules).
 -/
 
 public section
@@ -271,8 +271,11 @@ def GroundIsAnswerSet (G : Set (NormalRule α)) (I : Set α) : Prop :=
     r.head = some a.val ∧ (∀ b ∈ r.neg, b ∉ I) ∧
       ∀ b ∈ r.pos, ∃ hb : b ∈ I, φ ⟨b, hb⟩ < φ a
 
-/-- **Ambient rank characterization.** The rank of a ground answer set can be assigned on the
-whole atom type, by extending the rank on the interpretation arbitrarily outside it. -/
+/-- **Ambient rank characterization.** An interpretation $I$ is an answer set of a ground
+normal program $G$ if and only if it is a model of $G$ and there is one map
+$\varphi : \alpha \to \mathbb{N}$ such that every $a \in I$ has a supporting rule in $G$
+headed by $a$, with all negative premises absent from $I$ and all positive premises $b$
+in $I$ satisfying $\varphi(b) < \varphi(a)$. The rank outside $I$ is unrestricted. -/
 theorem groundIsAnswerSet_iff {G : Set (NormalRule α)} {I : Set α} : GroundIsAnswerSet G I ↔
     GroundIsModel G I ∧ ∃ φ : α → ℕ, ∀ a ∈ I, ∃ r ∈ G,
       r.head = some a ∧ (∀ b ∈ r.neg, b ∉ I) ∧ ∀ b ∈ r.pos, b ∈ I ∧ φ b < φ a := by
@@ -290,10 +293,26 @@ theorem groundIsAnswerSet_iff {G : Set (NormalRule α)} {I : Set α} : GroundIsA
     exact ⟨r, hr, hh, hn, fun b hb ↦ ⟨(hp b hb).1, (hp b hb).2⟩⟩
 
 /-- **Gelfond–Lifschitz reduct of a ground normal program.** Discard rules with a negative body
-atom in $I$, and erase the negative bodies of the other rules, retaining constraints and heads.
-(Gelfond and Lifschitz, ICLP/SLP 1988, pp. 1070–1080.) -/
+atom in $I$, and erase the negative bodies of the remaining rules. This extends the reduct for
+headed rules of Gelfond and Lifschitz (ICLP/SLP 1988, §2) by treating headless constraints in the
+same way: a surviving constraint still has no head. -/
 def groundReduct (G : Set (NormalRule α)) (I : Set α) : Set (NormalRule α) :=
   {s | ∃ r ∈ G, (∀ b ∈ r.neg, b ∉ I) ∧ s = { r with neg := ∅ }}
+
+/-- **Membership in the ground reduct.** A rule belongs to the reduct at $I$ exactly when its
+negative body is empty and a rule of the original program has the same optional head and positive
+body, with none of its negative premises in $I$. -/
+theorem mem_groundReduct_iff {G : Set (NormalRule α)} {I : Set α} {s : NormalRule α} :
+    s ∈ groundReduct G I ↔ s.neg = ∅ ∧ ∃ r ∈ G,
+      r.head = s.head ∧ r.pos = s.pos ∧ ∀ b ∈ r.neg, b ∉ I := by
+  constructor
+  · rintro ⟨r, hr, hn, rfl⟩
+    exact ⟨rfl, r, hr, rfl, rfl, hn⟩
+  · rintro ⟨hn, r, hr, hh, hp, hrn⟩
+    refine ⟨r, hr, hrn, ?_⟩
+    cases s
+    cases r
+    simp_all
 
 private theorem groundIsModel_reduct_self {G : Set (NormalRule α)} {I : Set α} :
     GroundIsModel (groundReduct G I) I ↔ GroundIsModel G I := by
@@ -365,9 +384,11 @@ answer set of the program's grounding (Gerlach, Carral and Hecher, IJCAI 2024, �
 def SafeNormalProgram.IsAnswerSet (P : SafeNormalProgram L V) (I : Set (RuleAtom L Empty)) : Prop :=
   GroundIsAnswerSet P.ground I
 
-/-- **Rank characterization after grounding.** The grounding must be modeled by the
-interpretation, and each atom in it must have an active supporting ground instance with
-strictly smaller ranks for its positive premises. -/
+/-- **Rank characterization after grounding.** An interpretation $I$ is an answer set of a
+safe normal program if and only if $I$ models its grounding and there is a single map
+$\varphi$ from the ambient ground atom type to $\mathbb{N}$ such that every $a \in I$ has a
+ground instance headed by $a$, whose negative premises are all absent from $I$ and whose
+positive premises $b$ all belong to $I$ and satisfy $\varphi(b) < \varphi(a)$. -/
 theorem SafeNormalProgram.isAnswerSet_iff {P : SafeNormalProgram L V} {I : Set (RuleAtom L Empty)} :
     P.IsAnswerSet I ↔ GroundIsModel P.ground I ∧
       ∃ φ : RuleAtom L Empty → ℕ, ∀ a ∈ I, ∃ r ∈ P.ground,

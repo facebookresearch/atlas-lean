@@ -100,6 +100,17 @@ example : GroundIsModel {fact 0, defaultRule} {0, 1} ∧
     · simp [fact] at hh
     · exact hn 0 (by simp [defaultRule]) (by simp)
 
+-- At I = {0}, discard the first and last rules, erase the surviving negative bodies,
+-- and retain the headless surviving rule as a constraint.
+example : groundReduct
+    ({⟨some 1, {2}, {0, 3}⟩, ⟨some 2, {3}, {4}⟩,
+      ⟨none, {2}, {5}⟩, ⟨none, {3}, {0}⟩} : Set (NormalRule ℕ)) {0} =
+    {⟨some 2, {3}, ∅⟩, ⟨none, {2}, ∅⟩} := by
+  ext r
+  rw [mem_groundReduct_iff]
+  rcases r with ⟨head, pos, neg⟩
+  simp [and_comm, and_left_comm, and_assoc, eq_comm, and_or_left, exists_or]
+
 -- A client of the reduct equivalence, using the independently computed answer set of a fact.
 example : Minimal (GroundIsModel (groundReduct {fact 0} ({0} : Set ℕ))) {0} :=
   groundIsAnswerSet_iff_minimal_reduct.mp ((fact_answerSet_iff 0 {0}).mpr rfl)
@@ -328,6 +339,283 @@ example : prog.IsConsistent ∧ ¬ prog.IsFrugal ∧ prog.IsNonProliferous := by
     simp [hinf]
   rw [he]
   exact Set.finite_empty
+
+/- The same independent choice at every reachable p(t) marks it with q(t) or s(t).
+   With `stop = true`, a q marker stops the chain; with `stop = false`, it does not. -/
+private inductive Branch where
+  | advance | mark | skip
+  deriving DecidableEq
+
+private abbrev unary {V : Type} (label : ℕ) (t : sig.Term V) : Atom V :=
+  ⟨1, label, fun _ ↦ t⟩
+
+private def choiceRule {V : Type} (stop : Bool) (branch : Branch) (t : sig.Term V) :
+    NormalRule (Atom V) :=
+  match branch with
+  | .advance => ⟨some (p (f t)), {p t}, if stop then {q t} else ∅⟩
+  | .mark => ⟨some (q t), {p t}, {unary 2 t}⟩
+  | .skip => ⟨some (unary 2 t), {p t}, {q t}⟩
+
+private def choiceSource (stop : Bool) (branch : Branch) : NormalRule (Atom ℕ) :=
+  choiceRule stop branch (.var 0)
+
+private theorem choiceRule_pos {V : Type} (stop : Bool) (branch : Branch) (t : sig.Term V) :
+    (choiceRule stop branch t).pos = {p t} := by
+  cases branch <;> rfl
+
+private theorem choiceSource_safe (stop : Bool) (branch : Branch) :
+    (choiceSource stop branch).IsSafe := by
+  rw [NormalRule.isSafe_iff]
+  intro a ha i x hx
+  have he : x = 0 := by
+    cases branch <;> cases stop <;>
+      simp only [choiceSource, choiceRule, Option.some.injEq, Finset.mem_singleton,
+        Bool.false_eq_true, ite_false, ite_true, Finset.notMem_empty, or_false] at ha <;>
+      rcases ha with rfl | rfl <;> simpa [f] using hx
+  subst x
+  exact ⟨p (.var 0), by simp [choiceSource, choiceRule_pos], 0, by simp⟩
+
+private def choiceInputs (stop : Bool) : Finset (NormalRule (Atom ℕ)) :=
+  insert seed (({Branch.advance, .mark, .skip} : Finset Branch).image (choiceSource stop))
+
+private theorem mem_choiceInputs {stop : Bool} {r : NormalRule (Atom ℕ)} :
+    r ∈ choiceInputs stop ↔ r = seed ∨ ∃ branch, r = choiceSource stop branch := by
+  have h (b : Branch) : b ∈ ({Branch.advance, .mark, .skip} : Finset Branch) := by
+    cases b <;> simp
+  rw [choiceInputs, Finset.mem_insert]
+  apply or_congr_right
+  constructor
+  · intro hr
+    obtain ⟨b, -, rfl⟩ := Finset.mem_image.mp hr
+    exact ⟨b, rfl⟩
+  · rintro ⟨b, rfl⟩
+    exact Finset.mem_image.mpr ⟨b, h b, rfl⟩
+
+private def choiceProg (stop : Bool) : SafeNormalProgram sig ℕ :=
+  ⟨choiceInputs stop, fun r hr ↦ by
+    rcases mem_choiceInputs.mp hr with rfl | ⟨branch, rfl⟩
+    · exact seed_safe
+    · exact choiceSource_safe stop branch⟩
+
+private theorem choiceProg_mem_iff {stop : Bool} {r : NormalRule (Atom ℕ)} :
+    r ∈ (choiceProg stop).rules ↔ r = seed ∨ ∃ branch, r = choiceSource stop branch :=
+  mem_choiceInputs
+
+private theorem choiceSource_ground {stop : Bool} (branch : Branch)
+    (σ : ℕ → sig.Term Empty) :
+    (choiceSource stop branch).groundInstance (σ ∘ Subtype.val) =
+      choiceRule stop branch (σ 0) := by
+  have h := (choiceSource stop branch).groundInstance_of_total σ
+  cases stop <;> cases branch <;> simpa [choiceSource, choiceRule, f] using h
+
+private theorem choiceGround_iff {stop : Bool} {r : NormalRule (Atom Empty)} :
+    r ∈ (choiceProg stop).ground ↔
+      r = fact (p c) ∨ ∃ branch t, t ∈ (choiceProg stop).herbrandUniverse ∧
+        r = choiceRule stop branch t := by
+  have hUsesC : (choiceProg stop).UsesFunction (0 : sig.Functions 0) :=
+    SafeNormalProgram.usesFunction_iff.mpr
+      ⟨seed, choiceProg_mem_iff.mpr (Or.inl rfl), p c, Or.inl rfl, 0, by
+        simp [c, mem_termSymbols_func_iff (L := sig) (α := ℕ) (n := 0)]⟩
+  have hc : (c : sig.Term Empty) ∈ (choiceProg stop).herbrandUniverse :=
+    SafeNormalProgram.func_mem_herbrandUniverse_iff.mpr ⟨hUsesC, fun i ↦ i.elim0⟩
+  rw [SafeNormalProgram.mem_ground_iff]
+  constructor
+  · rintro ⟨s, hs, σ, rfl⟩
+    rcases choiceProg_mem_iff.mp hs with rfl | ⟨branch, rfl⟩
+    · exact Or.inl (seed_ground _)
+    · let r := choiceSource stop branch
+      let τ (x : ℕ) : sig.Term Empty := if hx : x ∈ r.variables then (σ ⟨x, hx⟩).val else c
+      have ht : (Subtype.val ∘ σ) = τ ∘ Subtype.val := by
+        funext x
+        simp [τ]
+      have h0 : 0 ∈ r.variables := NormalRule.mem_variables_iff.mpr
+        ⟨p (.var 0), Or.inr (Or.inl (by simp [r, choiceSource, choiceRule_pos])), 0, by simp⟩
+      have hu : τ 0 ∈ (choiceProg stop).herbrandUniverse :=
+        by simp [τ, h0, (σ ⟨0, h0⟩).property]
+      exact Or.inr ⟨branch, τ 0, hu, ht ▸ choiceSource_ground branch τ⟩
+  · rintro (rfl | ⟨branch, t, ht, rfl⟩)
+    · exact ⟨seed, choiceProg_mem_iff.mpr (Or.inl rfl), fun _ ↦ ⟨c, hc⟩, seed_ground _⟩
+    · refine ⟨choiceSource stop branch, choiceProg_mem_iff.mpr (Or.inr ⟨branch, rfl⟩),
+        fun _ ↦ ⟨t, ht⟩, choiceSource_ground branch (fun _ ↦ t)⟩
+
+private theorem choiceTerm_mem (stop : Bool) (n : ℕ) :
+    chainTerm n ∈ (choiceProg stop).herbrandUniverse := by
+  induction n with
+  | zero =>
+    refine SafeNormalProgram.func_mem_herbrandUniverse_iff.mpr ⟨?_, fun i ↦ i.elim0⟩
+    exact SafeNormalProgram.usesFunction_iff.mpr
+      ⟨seed, choiceProg_mem_iff.mpr (Or.inl rfl), p c, Or.inl rfl, 0, by
+        simp [c, mem_termSymbols_func_iff (L := sig) (α := ℕ) (n := 0)]⟩
+  | succ n ih =>
+    refine SafeNormalProgram.func_mem_herbrandUniverse_iff.mpr ⟨?_, fun _ ↦ ih⟩
+    exact SafeNormalProgram.usesFunction_iff.mpr
+      ⟨choiceSource stop .advance, choiceProg_mem_iff.mpr (Or.inr ⟨.advance, rfl⟩),
+        p (f (.var 0)), Or.inl rfl, 0, by
+          simp [f, mem_termSymbols_func_iff (L := sig) (α := ℕ) (n := 0)]⟩
+
+private def choiceAtom (label n : ℕ) : Atom Empty := unary label (chainTerm n)
+
+private theorem choiceAtom_eq_iff {i j m n : ℕ} :
+    choiceAtom i m = choiceAtom j n ↔ i = j ∧ m = n := by
+  simp [choiceAtom, unary, funext_iff, chainTerm_injective.eq_iff]
+
+private def live (stop : Bool) (k n : ℕ) : Prop := stop = false ∨ n ≤ k
+
+private def picked (stop : Bool) (k label n : ℕ) : Prop :=
+  (label = 0 ∧ live stop k n) ∨ (label = 1 ∧ n = k) ∨ (label = 2 ∧ live stop k n ∧ n ≠ k)
+
+-- Exactly one marker, at k, and the alternate marker at every other visited position.
+private def choiceI (stop : Bool) (k : ℕ) : Set (Atom Empty) :=
+  {a | ∃ label n, choiceAtom label n = a ∧ picked stop k label n}
+
+private theorem mem_choiceI {stop : Bool} {k i n : ℕ} :
+    choiceAtom i n ∈ choiceI stop k ↔ picked stop k i n := by
+  simp [choiceI, choiceAtom_eq_iff]
+
+private theorem choiceI_p {stop : Bool} {k n : ℕ} :
+    p (chainTerm n) ∈ choiceI stop k ↔ live stop k n := by
+  change choiceAtom 0 n ∈ choiceI stop k ↔ _
+  simp [mem_choiceI, picked]
+
+private theorem choiceI_q {stop : Bool} {k n : ℕ} :
+    q (chainTerm n) ∈ choiceI stop k ↔ n = k := by
+  change choiceAtom 1 n ∈ choiceI stop k ↔ _
+  simp [mem_choiceI, picked]
+
+private theorem choiceI_s {stop : Bool} {k n : ℕ} :
+    unary 2 (chainTerm n) ∈ choiceI stop k ↔ live stop k n ∧ n ≠ k := by
+  change choiceAtom 2 n ∈ choiceI stop k ↔ _
+  simp [mem_choiceI, picked]
+
+private theorem choiceSeed_mem (stop : Bool) :
+    fact (p (c : sig.Term Empty)) ∈ (choiceProg stop).ground := choiceGround_iff.mpr (Or.inl rfl)
+
+private theorem choiceRule_mem (stop : Bool) (branch : Branch) (n : ℕ) :
+    choiceRule stop branch (chainTerm n) ∈ (choiceProg stop).ground :=
+  choiceGround_iff.mpr (Or.inr ⟨branch, _, choiceTerm_mem stop n, rfl⟩)
+
+private theorem choiceI_model (stop : Bool) (k : ℕ) :
+    GroundIsModel (choiceProg stop).ground (choiceI stop k) := by
+  apply groundIsModel_iff.mpr
+  intro r hr
+  rcases choiceGround_iff.mp hr with rfl | ⟨branch, t, -, rfl⟩
+  · exact Or.inl ⟨p c, choiceI_p.mpr (Or.inr (Nat.zero_le k)), rfl⟩
+  by_cases ht : p t ∈ choiceI stop k
+  · obtain ⟨label, n, he, hw⟩ := ht
+    have htn : label = 0 ∧ chainTerm n = t := by
+      simpa [choiceAtom, unary, p, funext_iff] using he
+    rcases htn with ⟨rfl, rfl⟩
+    have hl : live stop k n := by simpa [picked] using hw
+    cases branch with
+    | advance =>
+      by_cases hs : live stop k (n + 1)
+      · exact Or.inl ⟨choiceAtom 0 (n + 1), choiceI_p.mpr hs, rfl⟩
+      · have hstop : stop = true := by cases stop <;> simp_all [live]
+        have he : n = k := by simp [live, hstop] at hl hs; omega
+        exact Or.inr (Or.inl ⟨q (chainTerm n), by simp [choiceRule, hstop], choiceI_q.mpr he⟩)
+    | mark =>
+      by_cases hn : n = k
+      · exact Or.inl ⟨choiceAtom 1 n, choiceI_q.mpr hn, rfl⟩
+      · exact Or.inr (Or.inl ⟨choiceAtom 2 n, by simp [choiceRule, choiceAtom], choiceI_s.mpr ⟨hl, hn⟩⟩)
+    | skip =>
+      by_cases hn : n = k
+      · exact Or.inr (Or.inl ⟨choiceAtom 1 n, by simp [choiceRule, choiceAtom], choiceI_q.mpr hn⟩)
+      · exact Or.inl ⟨choiceAtom 2 n, choiceI_s.mpr ⟨hl, hn⟩, rfl⟩
+  · exact Or.inr (Or.inr ⟨p t, by simp [choiceRule_pos], ht⟩)
+
+private theorem choiceI_answer (stop : Bool) (k : ℕ) :
+    (choiceProg stop).IsAnswerSet (choiceI stop k) := by
+  have hinj : Function.Injective (fun a : ℕ × ℕ ↦ choiceAtom a.1 a.2) := by
+    intro a b h
+    exact Prod.ext (choiceAtom_eq_iff.mp h).1 (choiceAtom_eq_iff.mp h).2
+  obtain ⟨decode, hdecode⟩ := hinj.hasLeftInverse
+  let rank (a : Atom Empty) : ℕ := 2 * (decode a).2 + (if (decode a).1 = 0 then 0 else 1)
+  have hrank (label n : ℕ) : rank (choiceAtom label n) = 2 * n + (if label = 0 then 0 else 1) := by
+    have he : decode (choiceAtom label n) = (label, n) := hdecode (label, n)
+    simp [rank, he]
+  apply SafeNormalProgram.isAnswerSet_iff.mpr
+  refine ⟨choiceI_model stop k, rank, ?_⟩
+  have support (branch : Branch) (n i m : ℕ)
+      (hh : (choiceRule stop branch (chainTerm n)).head = some (choiceAtom i m))
+      (hp : live stop k n)
+      (hn : ∀ b ∈ (choiceRule stop branch (chainTerm n)).neg, b ∉ choiceI stop k)
+      (hlt : 2 * n < 2 * m + (if i = 0 then 0 else 1)) :
+      ∃ r ∈ (choiceProg stop).ground, r.head = some (choiceAtom i m) ∧
+        (∀ b ∈ r.neg, b ∉ choiceI stop k) ∧
+          ∀ b ∈ r.pos, b ∈ choiceI stop k ∧ rank b < rank (choiceAtom i m) := by
+    refine ⟨_, choiceRule_mem stop branch n, hh, hn, ?_⟩
+    simp only [choiceRule_pos, Finset.mem_singleton]
+    rintro _ rfl
+    refine ⟨choiceI_p.mpr hp, ?_⟩
+    change rank (choiceAtom 0 n) < _
+    simpa only [hrank, ite_true, Nat.add_zero] using hlt
+  rintro a ⟨i, n, rfl, hi⟩
+  rcases hi with ⟨rfl, hl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, hl, hn⟩
+  · cases n with
+    | zero => exact ⟨_, choiceSeed_mem stop, rfl, by simp [fact], by simp [fact]⟩
+    | succ n =>
+      refine support .advance n 0 (n + 1) rfl ?_ ?_ (by simp)
+      · exact hl.imp_right (Nat.le_of_succ_le)
+      · cases stop <;> simp [choiceRule, choiceI_q]
+        simp [live] at hl
+        omega
+  · apply support .mark n 1 n rfl (Or.inr le_rfl)
+    · simp [choiceRule, choiceI_s]
+    · simp
+  · apply support .skip n 2 n rfl hl
+    · simpa [choiceRule, choiceI_q] using hn
+    · simp
+
+private theorem choiceI_injective (stop : Bool) : Function.Injective (choiceI stop) := by
+  intro k l h
+  have ha : q (chainTerm k) ∈ choiceI stop k := choiceI_q.mpr rfl
+  rw [h] at ha
+  exact choiceI_q.mp ha
+
+private theorem choiceI_finite (k : ℕ) : (choiceI true k).Finite := by
+  have hfin : (Set.range (fun a : Fin 3 × Fin (k + 1) ↦ choiceAtom a.1 a.2)).Finite := by
+    rw [← Set.image_univ]
+    exact Set.finite_univ.image _
+  apply hfin.subset
+  rintro a ⟨label, n, rfl, hi⟩
+  have hn : n < k + 1 := by
+    rcases hi with ⟨-, hn⟩ | ⟨-, rfl⟩ | ⟨-, hn, -⟩ <;> simp [live] at * <;> omega
+  have hlabel : label < 3 := by rcases hi with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -, -⟩ <;> decide
+  exact ⟨(⟨label, hlabel⟩, ⟨n, hn⟩), rfl⟩
+
+private theorem continuing_answers_infinite {I : Set (Atom Empty)}
+    (h : (choiceProg false).IsAnswerSet I) : I.Infinite := by
+  have hm := groundIsModel_iff.mp (SafeNormalProgram.isAnswerSet_iff.mp h).1
+  have ha (n : ℕ) : atomAt n ∈ I := by
+    induction n with
+    | zero => simpa [atomAt, chainTerm, fact] using hm _ (choiceSeed_mem false)
+    | succ n ih =>
+      have hi : p (chainTerm n) ∈ I := ih
+      simpa [atomAt, chainTerm, choiceRule, hi] using hm _ (choiceRule_mem false .advance n)
+  exact (Set.infinite_range_of_injective atomAt_injective).mono (Set.range_subset_iff.mpr ha)
+
+private theorem nonProliferous_iff_finite_fixture_family (P : SafeNormalProgram sig ℕ) :
+    P.IsNonProliferous ↔ {I | P.IsAnswerSet I ∧ I.Finite}.Finite :=
+  (P.finiteness_iff_of_answerSets (S := {I | P.IsAnswerSet I}) (fun _ ↦ Iff.rfl)).2
+
+-- Infinitely many distinct answer sets, but every one is infinite.
+example : {I | (choiceProg false).IsAnswerSet I}.Infinite ∧ (choiceProg false).IsNonProliferous := by
+  constructor
+  · exact (Set.infinite_range_of_injective (choiceI_injective false)).mono
+      (Set.range_subset_iff.mpr (choiceI_answer false))
+  · apply (nonProliferous_iff_finite_fixture_family _).mpr
+    have he : {I | (choiceProg false).IsAnswerSet I ∧ I.Finite} = ∅ := by
+      apply Set.eq_empty_iff_forall_notMem.mpr
+      rintro I ⟨hI, hfin⟩
+      exact continuing_answers_infinite hI hfin
+    rw [he]
+    exact Set.finite_empty
+
+-- Stopping at each k gives a distinct finite answer set, so this program proliferates.
+example : ¬ (choiceProg true).IsNonProliferous := by
+  rw [nonProliferous_iff_finite_fixture_family]
+  exact (Set.infinite_range_of_injective (choiceI_injective true)).mono
+    (Set.range_subset_iff.mpr fun k ↦ ⟨choiceI_answer true k, choiceI_finite k⟩)
 
 private abbrev nullAtom (V : Type) : Atom V := ⟨0, 0, Fin.elim0⟩
 private def nullFact : NormalRule (Atom ℕ) := fact (nullAtom ℕ)
