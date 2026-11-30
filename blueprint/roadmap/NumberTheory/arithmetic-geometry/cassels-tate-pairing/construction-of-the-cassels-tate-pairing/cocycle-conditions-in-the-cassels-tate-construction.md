@@ -31,7 +31,7 @@ $d\bar\gamma_v = d\sigma_v \vee \tau'_v - (d\sigma \vee \tau')_v = 0$.
 - [Selmer groups and the torsion of the Shafarevich–Tate group of an abelian variety](../selmer-groups-of-abelian-varieties.md), for $\text{Ш}(K, A)$, the local groups and the Kummer sequences
 - [Vanishing of the third cohomology of the multiplicative group of a number field](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/vanishing-of-h3-of-the-multiplicative-group.md), for the existence of $\bar\varepsilon$
 - [The Weil pairing through a Poincaré divisor](weil-pairing-through-a-poincare-divisor.md)
-- [Continuous cohomology](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cohomology.md), for continuous cochains
+- [Cohomology of a profinite group with discrete coefficients](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-with-discrete-coefficients.md), for continuous cochains
 - [Cup products for profinite groups](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/cup-products.md), for their cup products
 
 ## Proof depends on
