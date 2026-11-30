@@ -805,8 +805,8 @@ edge test. -/
 private theorem lineEdge_fwd_mem {C : Type} [DecidableEq C] (O : Oracles C)
     (x y : C) (l : List C) (h : (x, y) ∈ allPairs O l) :
     x ∈ l ∧ y ∈ l ∧ edgeCond O x y = true := by
-  let h3 := mem_allPairs O l x y h
-  exact ⟨h3.1, h3.2.1, (edgeCond_eq_true O x y).mpr h3.2.2⟩
+  obtain ⟨hx, hy, he⟩ := mem_allPairs O l x y h
+  exact ⟨hx, hy, (edgeCond_eq_true O x y).mpr he⟩
 
 /-- A path is at least as long as the distance of its endpoints. -/
 private theorem edist_le_pathLength_of {x y : ℝ} (γ : Path x y) :
