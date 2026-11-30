@@ -14,8 +14,8 @@ import MathlibExt.RingTheory.RamificationInertia.DifferentRamification
 
 For a finite group acting faithfully on a nontrivial commutative ring `B` and fixing the image of
 `A`, the orbit polynomial of an `A`-algebra generator has degree `|G|`. In Mathlib's setting of
-`differentIdeal`, for a Galois group `G` of `B` over `A`, `∏_{s ≠ 1} (x - s • x)` lies in the
-different.
+`differentIdeal`, for a Galois group `G` of `B` over `A` and a generator `x` of `B` over `A` whose
+image generates `L` over `K`, `∏_{s ≠ 1} (x - s • x)` lies in the different.
 -/
 
 open IsLocalRing IsDiscreteValuationRing Polynomial
