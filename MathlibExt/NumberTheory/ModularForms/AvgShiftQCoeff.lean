@@ -21,16 +21,16 @@ import MathlibExt.NumberTheory.ModularForms.StrictPeriodsGamma0
 For `p > 0` and `F : ℍ → ℂ`, `ModularForm.avgFun p F` is the average of the translates
 `τ ↦ F (τ + b / p)` for `0 ≤ b < p`. If `F` has a `q`-expansion `∑ a n * q ^ n` with
 `q = exp (2 * π * I * τ)`, the average keeps the terms with `p ∣ n`, since the average of
-`exp (2 * π * I * b * n / p)` over `b < p` is `1` when `p ∣ n` and `0` otherwise. So
-`F - avgFun p F` has the coefficients `if ¬ p ∣ n then a n else 0`
-(`ModularForm.hasSum_sub_avgFun`). Removing the averages for the members of a list `l` one after
-another keeps the coefficients whose index is divisible by no member of `l`
-(`ModularForm.hasSum_foldr_sub_avgFun`). For a cusp form on `Γ₀(N)` whose coefficients vanish at
-every index prime to `N`, doing this for the prime factors of `N` leaves `0`
-(`CuspForm.foldr_sub_avgFun_eq_zero`).
+`exp (2 * π * I * b * n / p)` over `b < p` is `1` when `p ∣ n` and `0` otherwise. So, for
+`p > 0`, `F - avgFun p F` has the coefficients `if ¬ p ∣ n then a n else 0`
+(`ModularForm.hasSum_sub_avgFun`). For a list `l` of positive integers, removing the averages
+for the members of `l` one after another keeps the coefficients whose index is divisible by no
+member of `l` (`ModularForm.hasSum_foldr_sub_avgFun`). For `N > 0` and a cusp form on `Γ₀(N)`
+whose coefficients vanish at every index prime to `N`, doing this for the prime factors of `N`
+leaves `0` (`CuspForm.foldr_sub_avgFun_eq_zero`).
 
-This is a step of the proof of the Atkin–Lehner main lemma in Carlton, *Atkin–Lehner theory*,
-arXiv:math/9903131, §2.
+This is a step of the proof of the Atkin–Lehner main lemma in D. Carlton,
+*On a Result of Atkin and Lehner*, arXiv:math/9903131, §2, proof of Theorem 1.
 -/
 
 @[expose] public section
@@ -58,8 +58,8 @@ private theorem qParam_vadd (p b : ℕ) (τ : ℍ) :
   push_cast
   ring
 
--- The average over `b < p` of `ζ ^ (n * b)`, for `ζ = exp (2πi / p)`, is `1` if `p ∣ n` and `0`
--- otherwise.
+-- For `p > 0`, the average over `b < p` of `ζ ^ (n * b)`, for `ζ = exp (2πi / p)`, is `1` if
+-- `p ∣ n` and `0` otherwise.
 private theorem inv_mul_sum_pow_pow {p : ℕ} (hp : 0 < p) (n : ℕ) :
     (p : ℂ)⁻¹ * ∑ b ∈ Finset.range p, (Complex.exp (2 * π * Complex.I / p) ^ n) ^ b =
       if p ∣ n then 1 else 0 := by
@@ -74,8 +74,8 @@ private theorem inv_mul_sum_pow_pow {p : ℕ} (hp : 0 < p) (n : ℕ) :
       rw [← pow_mul, mul_comm n p, pow_mul, hζ.pow_eq_one, one_pow]
     rw [geom_sum_eq h1, h2, sub_self, zero_div, mul_zero]
 
--- One step: if `F` has the `q`-expansion `∑ a n * q ^ n`, then `F - avgFun p F` has the
--- `q`-expansion with coefficients `if ¬ p ∣ n then a n else 0`.
+-- One step: for `p > 0`, if `F` has the `q`-expansion `∑ a n * q ^ n`, then `F - avgFun p F`
+-- has the `q`-expansion with coefficients `if ¬ p ∣ n then a n else 0`.
 theorem hasSum_sub_avgFun {p : ℕ} (hp : 0 < p) {F : ℍ → ℂ} {a : ℕ → ℂ}
     (hF : ∀ τ : ℍ, HasSum (fun n => a n * Function.Periodic.qParam 1 τ ^ n) (F τ)) (τ : ℍ) :
     HasSum (fun n => (if ¬ p ∣ n then a n else 0) * Function.Periodic.qParam 1 τ ^ n)
@@ -101,8 +101,8 @@ theorem hasSum_sub_avgFun {p : ℕ} (hp : 0 < p) {F : ℍ → ℂ} {a : ℕ → 
   funext n
   by_cases h : p ∣ n <;> simp [h]
 
--- Removing the averages for the members of `l` one after another keeps the `q`-coefficients
--- whose index is divisible by no member of `l`.
+-- For a list `l` of positive integers, removing the averages for the members of `l` one after
+-- another keeps the `q`-coefficients whose index is divisible by no member of `l`.
 private theorem hasSum_foldr_of_hasSum {F : ℍ → ℂ} {a : ℕ → ℂ}
     (hF : ∀ τ : ℍ, HasSum (fun n => a n * Function.Periodic.qParam 1 τ ^ n) (F τ)) :
     ∀ (l : List ℕ), (∀ p ∈ l, 0 < p) → ∀ τ : ℍ,
@@ -116,9 +116,9 @@ private theorem hasSum_foldr_of_hasSum {F : ℍ → ℂ} {a : ℕ → ℂ}
     convert h using 2 with n
     by_cases h1 : p ∣ n <;> simp [h1]
 
--- For a modular form `f` for a group with strict period `1`, removing the averages for the
--- members of `l` one after another keeps the `q`-coefficients of `f` whose index is divisible by
--- no member of `l`.
+-- For a modular form `f` for a group with strict period `1` and a list `l` of positive integers,
+-- removing the averages for the members of `l` one after another keeps the `q`-coefficients of
+-- `f` whose index is divisible by no member of `l`.
 theorem hasSum_foldr_sub_avgFun {F : Type*} [FunLike F ℍ ℂ] {Γ : Subgroup (GL (Fin 2) ℝ)}
     {k : ℤ} [ModularFormClass F Γ k] (f : F) (hΓ : (1 : ℝ) ∈ Γ.strictPeriods) (l : List ℕ)
     (hl : ∀ p ∈ l, 0 < p) (τ : ℍ) :
@@ -131,8 +131,8 @@ end ModularForm
 
 namespace CuspForm
 
--- If the `q`-coefficients of a cusp form `f` on `Γ₀(N)` vanish at every index prime to `N`, then
--- removing the averages for the prime factors of `N` one after another leaves `0`.
+-- For `N > 0`, if the `q`-coefficients of a cusp form `f` on `Γ₀(N)` vanish at every index prime
+-- to `N`, then removing the averages for the prime factors of `N` one after another leaves `0`.
 theorem foldr_sub_avgFun_eq_zero {N : ℕ} [NeZero N] {k : ℤ}
     (f : CuspForm (CongruenceSubgroup.Gamma0 N) k)
     (hf : ∀ n : ℕ, n.Coprime N → ModularFormClass.qCoeff f n = 0) :

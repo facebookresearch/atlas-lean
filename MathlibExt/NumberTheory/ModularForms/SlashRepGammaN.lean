@@ -16,10 +16,13 @@ public import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.SLTwoZModSurj
 # The action of `SL(2, ZMod N)` on cusp forms for `Γ(N)`
 
 Since `Γ(N)` is normal in `SL(2, ℤ)`, the slash by `γ⁻¹` for `γ ∈ SL(2, ℤ)` preserves cusp forms
-for `Γ(N)` (`CuspForm.slashSL`), and it depends only on the image of `γ` in `SL(2, ZMod N)`. This
-gives a representation `CuspForm.gammaNRep N k` of `SL(2, ZMod N)` on `S_k(Γ(N))`, in which the
-class of `γ` acts as `f ↦ f ∣[k] γ⁻¹` (`CuspForm.coe_gammaNRep_map`). It is the setting of the proof
-of the Atkin–Lehner main lemma in Carlton, *Atkin–Lehner theory*, arXiv:math/9903131, §2.
+for `Γ(N)` (`CuspForm.slashSL`), and it depends only on the image of `γ` in `SL(2, ZMod N)`. For
+positive `N` this gives a representation `CuspForm.gammaNRep N k` of `SL(2, ZMod N)` on
+`S_k(Γ(N))`, in which the class of `γ` acts as `f ↦ f ∣[k] γ⁻¹` (`CuspForm.coe_gammaNRep_map`).
+
+In D. Carlton, *On a Result of Atkin and Lehner*, arXiv:math/9903131, §2, the proof of Theorem 1
+(the Atkin–Lehner main lemma) uses the action of `SL(2, ℤ/Nℤ)` on the modular forms for `Γ(N)`,
+and the same action on the cusp forms for `Γ(N)`.
 -/
 
 @[expose] public section
@@ -106,8 +109,9 @@ theorem slashSL_eq_of_map_eq {γ δ : SL(2, ℤ)}
   have : δ = γ * (γ⁻¹ * δ) := by group
   rw [this, slashSL_mul, slashSL_of_mem hmem, LinearMap.comp_id]
 
--- The representation of `SL(2, ZMod N)` on cusp forms for `Γ(N)`: the class of `γ ∈ SL(2, ℤ)`
--- acts as the slash by `γ⁻¹`.
+/-- For positive `N`, the representation `ρ = gammaNRep N k` of `SL(2, ZMod N)` on
+`CuspForm (Gamma N) k` in which the reduction modulo `N` of `γ ∈ SL(2, ℤ)` acts as the slash by
+`γ⁻¹`: `ρ (map γ) f = f ∣[k] γ⁻¹` on underlying functions (`CuspForm.coe_gammaNRep_map`). -/
 noncomputable def gammaNRep (N : ℕ) [NeZero N] (k : ℤ) :
     Representation ℂ SL(2, ZMod N) (CuspForm (Gamma N) k) where
   toFun g := slashSL (Function.surjInv (SpecialLinearGroup.map_intCastRingHom_zmod_surjective N) g)
@@ -120,7 +124,8 @@ noncomputable def gammaNRep (N : ℕ) [NeZero N] (k : ℤ) :
     apply slashSL_eq_of_map_eq
     rw [Function.surjInv_eq hs, map_mul, Function.surjInv_eq hs, Function.surjInv_eq hs]
 
--- A class `g ∈ SL(2, ZMod N)` acts as `slashSL γ` for every lift `γ ∈ SL(2, ℤ)` of `g`.
+-- For positive `N`, a class `g ∈ SL(2, ZMod N)` acts as `slashSL γ` for every lift
+-- `γ ∈ SL(2, ℤ)` of `g`.
 theorem gammaNRep_apply [NeZero N] {g : SL(2, ZMod N)} {γ : SL(2, ℤ)}
     (hγ : SpecialLinearGroup.map (Int.castRingHom (ZMod N)) γ = g) :
     gammaNRep N k g = slashSL γ := by
@@ -128,7 +133,8 @@ theorem gammaNRep_apply [NeZero N] {g : SL(2, ZMod N)} {γ : SL(2, ℤ)}
   apply slashSL_eq_of_map_eq
   rw [Function.surjInv_eq (SpecialLinearGroup.map_intCastRingHom_zmod_surjective N), hγ]
 
--- The class of `γ ∈ SL(2, ℤ)` acts on underlying functions as the slash by `γ⁻¹`.
+-- For positive `N`, the class of `γ ∈ SL(2, ℤ)` acts on underlying functions as the slash by
+-- `γ⁻¹`.
 theorem coe_gammaNRep_map [NeZero N] (γ : SL(2, ℤ)) (f : CuspForm (Gamma N) k) :
     ⇑(gammaNRep N k (SpecialLinearGroup.map (Int.castRingHom (ZMod N)) γ) f) =
       ⇑f ∣[k] γ⁻¹ := by
