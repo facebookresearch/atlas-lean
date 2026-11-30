@@ -15,9 +15,10 @@ public import CSLibExt.Languages.LambdaCalculus.Named.Untyped.LocallyNamelessCom
 
 Concrete cases over `Var := ℕ`: a substitution that must rename a binder, the boundary cases of
 substitution (the binder is the substituted name; the substituted name is not free), a β-step at
-the root that renames a binder, a β-step under a binder, and the reflection of that step; two
-controls (a substitution that captures free names does not commute with the translation, and
-normal forms take no step); and the signature of every public declaration.
+the root that renames a binder, a β-step under a binder, and the reflection of that step, both
+from the translated step and from a locally nameless step built directly with the ξ- and β-rules;
+two controls (a substitution that captures free names does not commute with the translation, and
+a variable takes no step); and the signature of every public declaration.
 
 Over `Unit` no name is fresh, so CSLib's named substitution cannot rename a binder: every
 statement about substitution or β-reduction here assumes `[HasFresh Var]`, and none is made over
@@ -110,6 +111,21 @@ example : ∃ m', NamedBeta (.abs 0 (.app (.abs 1 (.var 1)) (.var 0)) : Term ℕ
     (NamedBeta.abs 0 (NamedBeta.alpha (n' := .var 0) (Term.AlphaEquiv.refl _)
       (alphaEquiv_of_toLocallyNameless_eq (by rw [toLocallyNameless_subst]; rfl))
       (NamedBeta.beta 1 (.var 1) (.var 0)))))
+
+/-- T6: the step `λ. (λ. 0) 0 ⟶ λ. 0` built directly in locally nameless syntax: open the outer
+binder at any name `x`, then contract the identity applied to `fvar x`. -/
+theorem ln_step_abs_id_app :
+    (.abs (.app (.abs (.bvar 0)) (.bvar 0)) : LocallyNameless.Untyped.Term ℕ) ⭢βᶠ
+      .abs (.bvar 0) := by
+  open LocallyNameless.Untyped.Term in
+  exact Xi.abs ∅ fun x _ => Xi.base (Beta.beta (LC.abs ∅ _ fun y _ => LC.fvar y) (LC.fvar x))
+
+/-- T6: reflection of that locally nameless step, by the reverse implication of
+`namedBeta_iff_toLocallyNameless_beta`: `λ0. (λ1. 1) 0` reduces in one named β-step to the chosen
+α-representative `λ2. 2`. -/
+example : NamedBeta (.abs 0 (.app (.abs 1 (.var 1)) (.var 0)) : Term ℕ) (.abs 2 (.var 2)) := by
+  apply namedBeta_iff_toLocallyNameless_beta.mpr
+  exact ln_step_abs_id_app
 
 /-! ### Controls -/
 
