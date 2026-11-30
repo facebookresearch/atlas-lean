@@ -147,6 +147,7 @@ public theorem_wanted not_dvd_sq_sub_four_of_genMarkovNumber_prime_pow {k p m b 
       (Odd k ∧ ¬ (p : ℤ) ^ 2 ∣ (k : ℤ) + 2 ∧ ¬ (p : ℤ) ^ 2 ∣ (k : ℤ) - 2)) :
     ¬ (p : ℤ) ∣ (k : ℤ) ^ 2 - 4
 
+
 /-- **Uniqueness criterion for classical Markov numbers.** Let $b \ne 1, 2$ be a Markov number
 (a $0$-generalized Markov number). If the congruence $x^2 + 1 \equiv 0 \pmod{b}$ has at most
 two solutions $x$ with $0 \le x < b$, then $b$ is the maximum of a unique Markov triple up to
