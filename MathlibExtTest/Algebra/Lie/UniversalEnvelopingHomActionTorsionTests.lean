@@ -120,11 +120,15 @@ example :
   exact LieModule.universalEnvelopingEval_tmul ℤ ℤ inclusion (1 : M)
 
 example :
+    letI : Module ℤ H := LinearMap.module
+    letI : Module ℤ (H ⊗[ℤ] M) := TensorProduct.instModule
     letI := LieModule.universalEnvelopingModule ℤ ℤ (H ⊗[ℤ] M)
     letI := LieModule.universalEnvelopingModule ℤ ℤ N
     LieModule.universalEnvelopingEval ℤ ℤ
       ((UniversalEnvelopingAlgebra.ι ℤ (1 : ℤ)) • (inclusion ⊗ₜ[ℤ] (1 : M))) =
       ULift.up (1 : M) := by
+  letI : Module ℤ H := LinearMap.module
+  letI : Module ℤ (H ⊗[ℤ] M) := TensorProduct.instModule
   letI := LieModule.universalEnvelopingModule ℤ ℤ (H ⊗[ℤ] M)
   letI := LieModule.universalEnvelopingModule ℤ ℤ N
   let evalLie : H ⊗[ℤ] M →ₗ⁅ℤ,ℤ⁆ N :=
