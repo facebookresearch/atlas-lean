@@ -8,14 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Analysis.Convex.FiniteSampleAverageApproximation
+import MathlibExt.Probability.SampleAverageApproximation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
-open Filter MeasureTheory ProbabilityTheory
+open Filter MeasureTheory
 open scoped Topology
 
-namespace MathlibExt.Analysis.Convex
+namespace ProbabilityTheory
 
 private noncomputable def empirical {X S : Type*} (C : X → S → ℝ) (draw : ℕ → S)
     (n : ℕ) (x : X) : ℝ :=
@@ -116,13 +116,10 @@ example :
         {x | IsMinOn population Set.univ x} := by
   let draw : ℕ → Unit → Unit := fun _ _ => ()
   refine ae_finite_sample_average_consistency (μ := Measure.dirac ()) draw loss ?_ ?_ ?_
-  · classical
-    rw [iIndepFun_iff_measure_inter_preimage_eq_mul]
-    intro I A _
-    simp only [Measure.dirac_apply, Set.indicator_apply, Pi.one_apply, Set.mem_iInter,
-      Finset.prod_boole]
+  · intro i j _
+    exact indepFun_const_left () (draw j)
   · exact fun _ => IdentDistrib.refl measurable_const.aemeasurable
   · intro x
     exact integrable_const (loss x ())
 
-end MathlibExt.Analysis.Convex
+end ProbabilityTheory

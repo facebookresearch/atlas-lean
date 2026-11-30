@@ -16,10 +16,11 @@ import Mathlib.Order.Filter.Finite
 /-!
 # Consistency of sample average approximation over finitely many decisions
 
-For a nonempty finite decision type, i.i.d. draws on a probability space and real losses
-integrable under the common law, `ae_finite_sample_average_consistency` proves almost-sure
-uniform convergence of the sample average objectives to the expected objective. On the same
-paths, every empirical minimizer is a true minimizer for all sufficiently large sample sizes.
+For a nonempty finite decision type, pairwise independent and identically distributed draws
+on a probability space, and real losses integrable under the common law,
+`ae_finite_sample_average_consistency` proves almost-sure uniform convergence of the sample
+average objectives to the expected objective. On the same paths, every empirical minimizer
+is a true minimizer for all sufficiently large sample sizes.
 
 ## References
 
@@ -36,13 +37,13 @@ paths, every empirical minimizer is a true minimizer for all sufficiently large 
 
 public section
 
-open Filter MeasureTheory ProbabilityTheory
-open scoped Topology
+open Filter MeasureTheory
+open scoped Function Topology
 
-namespace MathlibExt.Analysis.Convex
+namespace ProbabilityTheory
 
 /-- **Consistency of sample average approximation over finitely many decisions.** Let `X` be
-finite and nonempty, and let the draws `ξ i` be jointly independent, almost everywhere measurable
+finite and nonempty, and let the draws `ξ i` be pairwise independent, almost everywhere measurable
 and identically distributed on the probability space with measure `μ`. For each decision `x`,
 assume the real loss `C x` is integrable under the common law `μ.map (ξ 0)`. The true objective
 `f x` is the expectation of `C x (ξ 0 ω)`. The empirical objective `fhat n ω x` averages the
@@ -54,7 +55,8 @@ version of the comparisons in Shapiro, Dentcheva, and Ruszczyński, *Lectures on
 Programming: Modeling and Theory* (2009), §5.3.1, pp. 181–182. -/
 theorem ae_finite_sample_average_consistency {X Ω S : Type*} [Fintype X] [Nonempty X]
     [MeasurableSpace Ω] [MeasurableSpace S] {μ : Measure Ω} [IsProbabilityMeasure μ]
-    (ξ : ℕ → Ω → S) (C : X → S → ℝ) (hξ_indep : iIndepFun ξ μ)
+    (ξ : ℕ → Ω → S) (C : X → S → ℝ)
+    (hξ_indep : Pairwise ((· ⟂ᵢ[μ] ·) on ξ))
     (hξ_law : ∀ i, IdentDistrib (ξ i) (ξ 0) μ μ)
     (hC : ∀ x, Integrable (C x) (μ.map (ξ 0))) :
     let f : X → ℝ := fun x => ∫ ω, C x (ξ 0 ω) ∂μ
@@ -65,11 +67,12 @@ theorem ae_finite_sample_average_consistency {X Ω S : Type*} [Fintype X] [Nonem
   have hpoint (x : X) : ∀ᵐ ω ∂μ, Tendsto (fun n => fhat n ω x) atTop (𝓝 (f x)) := by
     have hmeas (i : ℕ) : AEMeasurable (C x) (μ.map (ξ i)) :=
       (hξ_law i).map_eq.symm ▸ (hC x).aestronglyMeasurable.aemeasurable
-    have hind : iIndepFun (fun i => C x ∘ ξ i) μ :=
-      hξ_indep.comp₀ (fun _ => C x) (fun i => (hξ_law i).aemeasurable_fst) hmeas
+    have hind (i j : ℕ) (hij : i ≠ j) : (C x ∘ ξ i) ⟂ᵢ[μ] (C x ∘ ξ j) :=
+      (hξ_indep hij).comp₀ (hξ_law i).aemeasurable_fst (hξ_law j).aemeasurable_fst
+        (hmeas i) (hmeas j)
     exact strong_law_ae_real (fun i => C x ∘ ξ i)
       ((hC x).comp_aemeasurable (hξ_law 0).aemeasurable_fst)
-      (fun _ _ hij => hind.indepFun hij) (fun i => (hξ_law i).comp_of_aemeasurable (hmeas i))
+      hind (fun i => (hξ_law i).comp_of_aemeasurable (hmeas i))
   filter_upwards [ae_all_iff.mpr hpoint] with ω hω
   have hconv : Tendsto (fun n => fhat n ω) atTop (𝓝 f) := tendsto_pi_nhds.mpr hω
   refine ⟨by simpa using (hconv.sub_const f).norm, ?_⟩
@@ -84,4 +87,4 @@ theorem ae_finite_sample_average_consistency {X Ω S : Type*} [Fintype X] [Nonem
   have hle : f x ≤ f x₀ := le_of_not_gt fun h => (not_lt_of_ge (hx x₀)) (hn x h)
   exact fun y => hle.trans (hx₀ y (Finset.mem_univ y))
 
-end MathlibExt.Analysis.Convex
+end ProbabilityTheory
