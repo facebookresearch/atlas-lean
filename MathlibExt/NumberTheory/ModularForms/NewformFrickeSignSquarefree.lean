@@ -32,8 +32,9 @@ theory of weight-two newforms in one conjunction.
 
 * E. M. Baruch and S. Purkait, *Hecke algebras, new vectors and new forms on Γ₀(m)*,
   arXiv:1503.02767v1, §5.1, p. 19: for squarefree `N`, the operator `W_p` given by a matrix
-  `!![p β, 1; N γ, p]` with `p² β - N γ = p`, and Lemma 5.1 (on a newform, `W_p f = λ(p) f` with
-  `λ(p) = ±1`, and `U_p f = -λ(p) p^{k-1} f` in weight `2k`).
+  `!![p β, 1; N γ, p]` with `p² β - N γ = p`; and, in the proof of Lemma 5.1 (citing its
+  reference [1, Theorem 3]), on a primitive form `W_p f = λ(p) f` with `λ(p) = ±1` and
+  `U_p f = -λ(p) p^{k-1} f`, in weight `2k`.
 * S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level* (2022), §3.3.1, p. 6: the
   statement `a_ℓ(f) = -ε(f) ℓ^{(k-2)/2}`.
 * W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003), §11.1, p. 96: the
