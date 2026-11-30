@@ -17,7 +17,9 @@ An adversary `A` gets coins `s` and queries a random oracle with answers in a fi
 outputs nothing, or a position `p : Fin Q` and an output `y`. It runs against the lazy random
 oracle of `CSLibExt.Crypto.Framework.LazySampling` simulated from a tape `t : Fin Q → α` of
 presampled answers, as in `OracleComp.runLazy`: a memo table answers a repeated query, and the
-fresh query asked when the query counter is `m` gets the answer `t m`, which the table records.
+fresh query asked when the query counter is `m`, while `m < Q`, gets the answer `t m`, which the
+table records; a fresh query at or beyond `Q` stops the run with its default, where an
+unrestricted lazy random oracle would answer it.
 A position is a value of the query counter. A run *names `p` at a fresh query* when it outputs
 `p` and the query it asked when the counter was `p` was fresh (`namesFreshAt`).
 
@@ -45,13 +47,16 @@ outputs (`fork`).
 * **Marginals.** For a fixed position the rerun's tape is uniform
   (`uniformOfFintype_bind_map_forkTape`), so the rerun alone has the output distribution of the
   original run (`OracleComp.map_runLazy_forkTape`); for an algorithm that cannot exhaust the tape,
-  both are its run against the lazy random oracle (`OracleComp.map_runLazy_forkTape_eq_lazyRF`).
+  both are its run against the lazy random oracle
+  (`OracleComp.map_runLazy_forkTape_eq_lazyRF_of_isQueryBounded_of_add_le`).
 * **Query index.** The state of a run at counter `p` depends only on the answers before `p`
   (`OracleComp.runLazyUntil_congr`, `OracleComp.freshQueryAt_forkTape`), and the run resumes from
-  it (`OracleComp.runLazy_eq_of_runLazyUntil`). So the original run and the rerun reach position
-  `p` with the same memo table, which records the answers to the queries asked before `p`, and the
-  same fresh query; they answer it with `t p` and `t' p` and continue on `t` and `t'`
-  (`OracleComp.runLazy_forkTape_of_runLazyUntil`). Every successful fork comes from two such runs
+  it (`OracleComp.runLazy_eq_of_runLazyUntil`). So if the original run reaches `p` asking a
+  query not recorded in its table, the rerun
+  reaches `p` with the same memo table and the same fresh query; they answer it with `t p` and
+  `t' p` and continue on `t` and `t'`
+  (`OracleComp.runLazy_forkTape_of_runLazyUntil_of_lookup_eq_none`). Every successful fork
+  comes from two such runs
   on the same coins (`exists_of_mem_support_fork`).
 * **Replay in rewinding form.** The probability that a run names `p` at a fresh query and the
   probability that the fork succeeds at `p` are the two probabilities of the rewinding lemma
@@ -139,13 +144,15 @@ def forkWith {S P α β : Type*} [DecidableEq P] [DecidableEq α] {Q : ℕ}
         some (p, y, y')
       else none
 
-/-- **The forking algorithm** (Pointcheval and Stern; the algorithm `F_A` of Bellare and Neven's
-general forking lemma). Draw coins `s` from `X` and independent uniform tapes `t` and `t'`, and run
+/-- **The forking algorithm**, in the fresh-query specialization used here (Pointcheval and
+Stern; the algorithm `F_A` of Bellare and Neven's general forking lemma). Draw coins `s`
+from `X` and independent uniform tapes `t` and `t'`, and run
 the forking experiment `forkWith A s t t'`: run `A` against the lazy random oracle that answers
 fresh queries from `t`; if the run names a position `p` at a fresh query, rerun `A` on the same
 coins with the answers of `t` before position `p` and the answers of `t'` from position `p` on;
 succeed when the rerun names the same position and `t p ≠ t' p`, and then return `p` and both
-outputs. -/
+outputs. The tapes are finite: a run that asks a fresh query at or beyond counter `Q` stops
+with its default (`none` here), where an unrestricted lazy random oracle would answer it. -/
 noncomputable def fork {S P α β : Type*} [DecidableEq P] [Fintype α] [Nonempty α] [DecidableEq α]
     {Q : ℕ} (X : PMF S) (A : S → OracleComp P α (Option (Fin Q × β))) :
     PMF (Option (Fin Q × β × β)) :=
@@ -287,7 +294,8 @@ every path and let `n + q ≤ Q`. For a fixed position `p`, the run on the rerun
 `forkTape p t t'` (independent uniform tapes `t` and `t'`), from counter `n` with the table `T`,
 has the output distribution of `c` run against the lazy random function from `T`, as the run on
 `t` has (`OracleComp.map_runLazy`). -/
-theorem map_runLazy_forkTape_eq_lazyRF {P α β : Type*} [DecidableEq P] [Fintype α] [Nonempty α]
+theorem map_runLazy_forkTape_eq_lazyRF_of_isQueryBounded_of_add_le {P α β : Type*}
+    [DecidableEq P] [Fintype α] [Nonempty α]
     {Q q : ℕ} (p : Fin Q) (d : β) (n : ℕ) (T : Table P α) {c : OracleComp P α β}
     (hc : FreeM.IsQueryBounded q c) (hn : n + q ≤ Q) :
     ((uniformOfFintype (Fin Q → α)).bind fun t =>
@@ -329,7 +337,8 @@ theorem runLazyUntil_congr {P α β : Type*} [DecidableEq P] {Q : ℕ} {t t' : F
             runLazyUntil_liftBind_of_ne_of_none_of_ge _ _ _ _ _ hnp hTx hnQ]
 
 /-- **The forked query is the original's.** For a counter `n ≤ p`, the fresh query asked at
-counter `p` is the same in the run on the rerun's tape `forkTape p t t'` as in the run on `t`. -/
+counter `p`, if any, is the same in the run on the rerun's tape `forkTape p t t'` as in the run
+on `t` (both sides are `Option` values and may both be `none`). -/
 theorem freshQueryAt_forkTape {P α β : Type*} [DecidableEq P] {Q : ℕ} (p : Fin Q)
     (t t' : Fin Q → α) {n : ℕ} (hn : n ≤ p) (T : Table P α) (c : OracleComp P α β) :
     freshQueryAt (forkTape p t t') p n T c = freshQueryAt t p n T c := by
@@ -384,7 +393,8 @@ on the tape `t`, from counter `n` with the table `T`, reaches counter `p` with t
 asks there a query `x` that `T'` does not record. Then the run on `t` and the run on the rerun's
 tape `forkTape p t t'` both pass through this state: they answer `x` with `t p` and with `t' p`,
 record the answer, and continue from counter `p + 1` on the tapes `t` and `t'`. -/
-theorem runLazy_forkTape_of_runLazyUntil {P α β : Type*} [DecidableEq P] {Q : ℕ} {p : Fin Q}
+theorem runLazy_forkTape_of_runLazyUntil_of_lookup_eq_none {P α β : Type*} [DecidableEq P]
+    {Q : ℕ} {p : Fin Q}
     {t : Fin Q → α} (t' : Fin Q → α) (d : β) {n : ℕ} {T T' : Table P α}
     {c : OracleComp P α β} {x : P} {k : α → OracleComp P α β}
     (hcut : runLazyUntil t p n T c = some (T', .liftBind x k)) (hx : T' x = none) :
