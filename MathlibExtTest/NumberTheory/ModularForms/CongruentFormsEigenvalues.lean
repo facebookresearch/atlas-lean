@@ -17,7 +17,7 @@ example (O : Subring ℂ) [IsLocalRing O] {N : ℕ} {k : ℤ}
     (f : ModularForm ((Gamma1 N).map (Matrix.SpecialLinearGroup.mapGL ℝ)) k)
     (hf : ∀ n, qCoeff f n ∈ O) :
     (∃ n, ¬InMax O (qCoeff f n)) ↔ ∃ n, ¬InMax O (qCoeff f n) :=
-  (congruent_forms_eigenvalue f f hf fun n => by simpa using InMax.zero (O := O)).1
+  (congruent_forms_coeff_recurrence_transfer f f hf fun n => by simpa using InMax.zero (O := O)).1
 
 -- `0` lies in the maximal ideal.
 example (O : Subring ℂ) [IsLocalRing O] : InMax O 0 := InMax.zero

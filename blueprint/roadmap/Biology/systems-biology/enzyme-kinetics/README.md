@@ -5,3 +5,5 @@ Enzyme mechanisms and their reduced rate laws: the Michaelis–Menten mechanism 
 - [Michaelis–Menten kinetics and the quasi-steady state](michaelis-menten-kinetics-and-the-quasi-steady-s/README.md)
 - [Reversible Michaelis–Menten kinetics](reversible-michaelis-menten-kinetics/README.md)
 - [Goldbeter–Koshland ultrasensitivity](goldbeter-koshland-ultrasensitivity/README.md)
+
+- [Quasi-steady-state binding in cell-free gene expression](quasi-steady-state-binding-in-cell-free-gene-expression/README.md)
