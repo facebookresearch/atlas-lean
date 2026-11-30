@@ -9,9 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.SierpinskiRieselRepdigits
+import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Ring.GeomSum
-import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+import MathlibExt.NumberTheory.RepintegerCongruences
 
 /-!
 # Infinitely many Riesel repintegers from a covering
@@ -33,43 +34,6 @@ repinteger exceeds all covering primes, each exponent has a proper divisor from 
 namespace MetaMathlibExt
 
 namespace infinite_riesel_repintegers
-
--- The geometric-sum and prime-modulus arguments generalize those for a single repeated digit in
--- `MathlibExt/NumberTheory/InfiniteRieselRepdigits.lean`.
-private theorem repinteger_eq_sum {b k t : ℕ} (hB : 2 ≤ b ^ (Nat.digits b k).length) :
-    repstring b k 0 t = k * ∑ i ∈ Finset.range t, (b ^ (Nat.digits b k).length) ^ i := by
-  let B := b ^ (Nat.digits b k).length
-  have hB₂ : 2 ≤ B := hB
-  have hgeom := geom_sum_mul_of_one_le (by omega : 1 ≤ B) t
-  have hpos : 0 < B - 1 := by omega
-  rw [repstring, zero_add, pow_mul]
-  change k * (B ^ t - 1) / (B - 1) = k * ∑ i ∈ Finset.range t, B ^ i
-  rw [← hgeom, ← mul_assoc, Nat.mul_div_cancel _ hpos]
-
-private theorem repinteger_modEq {b k t p : ℕ} (hp : p.Prime)
-    (hB : 2 ≤ b ^ (Nat.digits b k).length) (ht : 1 ≤ t)
-    (hpt : p ∣ t - 1) (hperiod : p - 1 ∣ t - 1) : repstring b k 0 t ≡ k [MOD p] := by
-  have : Fact p.Prime := ⟨hp⟩
-  let B := b ^ (Nat.digits b k).length
-  have hsum : ∑ i ∈ Finset.range t, (B : ZMod p) ^ i = 1 := by
-    by_cases hB₁ : (B : ZMod p) = 1
-    · have ht₁ : (t : ZMod p) = (1 : ℕ) := (ZMod.natCast_eq_natCast_iff t 1 p).2
-        (((Nat.modEq_iff_dvd' ht).2 hpt).symm)
-      simpa only [hB₁, one_pow, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one,
-        Nat.cast_one] using ht₁
-    · have hpow : (B : ZMod p) ^ t = (B : ZMod p) := by
-        by_cases hB₀ : (B : ZMod p) = 0
-        · rw [hB₀, zero_pow (by omega : t ≠ 0)]
-        · obtain ⟨q, hq⟩ := hperiod
-          have ht_eq : t = (p - 1) * q + 1 := by omega
-          rw [ht_eq, pow_add, pow_mul, ZMod.pow_card_sub_one_eq_one hB₀, one_pow, one_mul,
-            pow_one]
-      apply mul_right_cancel₀ (sub_ne_zero.mpr hB₁)
-      rw [geom_sum_mul, hpow, one_mul]
-  rw [← ZMod.natCast_eq_natCast_iff, repinteger_eq_sum hB]
-  change ((k * ∑ i ∈ Finset.range t, B ^ i : ℕ) : ZMod p) = k
-  push_cast
-  rw [hsum, mul_one]
 
 private theorem riesel_of_covering {k N : ℕ} {S : Finset (ℕ × ℕ × ℕ)}
     (hk : 0 < k) (hS : IsRieselCoveringData k S) (hodd : Odd N)

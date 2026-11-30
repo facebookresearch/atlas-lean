@@ -14,8 +14,8 @@ public import MathlibExt.Probability.Distributions.ExponentialMoments
 # Tests for moments of the exponential distribution
 
 Concrete instances: mean, second moment and variance at rate `2`, the third moment at rate `1`,
-the mean of a random variable with law `Exp 3`, the integrability statements, and competing
-clocks at rates `(1, 1)` and `(1, 3)`.
+the mean of a random variable with law `Exp 3`, the integrability statements, competing
+clocks at rates `(1, 1)` and `(1, 3)`, and the distribution function of `Exp 2` at `0` and `1`.
 -/
 
 @[expose] public section
@@ -67,6 +67,14 @@ example [IsProbabilityMeasure μ] {X Y : Ω → ℝ} (hX : HasLaw X (expMeasure 
     (hY : HasLaw Y (expMeasure 3) μ) (hXY : IndepFun X Y μ) :
     μ.real {ω | X ω < Y ω} = 1 / 4 := by
   rw [measureReal_lt_of_hasLaw_expMeasure one_pos (by norm_num) hX hY hXY]
+  norm_num
+
+/-- A random variable with law `Exp 2` is at most `1` with probability `1 - exp (-2)`, and at
+most `0` with probability `0`. -/
+example {X : Ω → ℝ} (hX : HasLaw X (expMeasure 2) μ) :
+    μ.real {ω | X ω ≤ 1} = 1 - Real.exp (-2) ∧ μ.real {ω | X ω ≤ 0} = 0 := by
+  rw [measureReal_le_of_hasLaw_expMeasure two_pos hX zero_le_one,
+    measureReal_le_of_hasLaw_expMeasure two_pos hX le_rfl]
   norm_num
 
 /-- The characteristic function at `0` is `1`, and at `u = 2` for rate `2` it is `1 / (1 - i)`. -/

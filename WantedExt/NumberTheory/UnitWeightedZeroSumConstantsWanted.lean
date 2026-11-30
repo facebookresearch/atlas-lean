@@ -11,10 +11,12 @@ module
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Additive.ConsecutiveOrthogonal
 public import MathlibExt.Combinatorics.Additive.ConsecutiveZeroSum
+public import MathlibExt.Combinatorics.Additive.DavenportElementaryTwo
 public import MathlibExt.Combinatorics.Additive.DavenportModuleProd
 public import MathlibExt.NumberTheory.EvenIntersectionSubset
 public import MathlibExt.NumberTheory.UnitWeightedZeroSumOfDivPrime
 public import MathlibExt.NumberTheory.UnitWeightedZeroSumOfEvenUnits
+public import MathlibExt.NumberTheory.UnitWeightedZeroSumPrimePowerParity
 public import MathlibExt.NumberTheory.WeightedZeroSumCosets
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.ZMod.Basic
@@ -22,6 +24,7 @@ public import Mathlib.GroupTheory.Coset.Defs
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.NumberTheory.Padics.PadicVal.Defs
+public import MathlibExt.Combinatorics.Additive.ConsecutiveIntervalWeights
 
 /-!
 # Unit-weighted zero-sum constants of `ℤ_n`: wishlist
@@ -114,31 +117,6 @@ public theorem_wanted consecutive_prod_ge {R M N : Type*} [Ring R] [AddCommGroup
     (hM : IsLeast (consecutiveSet R M A) cM) (hN : IsLeast (consecutiveSet R N A) cN)
     (h : IsLeast (consecutiveSet R (M × N) A) c) :
     cM * cN ≤ c
-
-/-- **Griffiths' criterion for unit-weighted zero sums modulo a prime power.** Let $p$ be a prime,
-let $r$ and $k$ be natural numbers, put $n = p^r$, and let
-$x_1, \dots, x_k \in \mathbb{Z}/n\mathbb{Z}$. Suppose that for each $i \in [1, r]$ the set
-$X_i = \{j : x_j \not\equiv 0 \pmod{p^i}\}$ has an even number of elements. Then there are units
-$a_1, \dots, a_k$ of $\mathbb{Z}/n\mathbb{Z}$ with $a_1 x_1 + \dots + a_k x_k = 0$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
-of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Lemma 3.5 (`integers-2024-A38-lem-3-5`). -/
-public theorem_wanted unitWeightedZeroSum_of_even_nonDivisible {p r k : ℕ} (hp : p.Prime)
-    (x : Fin k → ZMod (p ^ r))
-    (h : ∀ i ∈ Finset.Icc 1 r, Even (Finset.univ.filter fun j => ¬ p ^ i ∣ (x j).val).card) :
-    IsUnitWeightedZeroSum (p ^ r) x
-
-/-- **Davenport constant of $\mathbb{Z}_2^a$.** Let $\mathbb{Z}_2 = \mathbb{Z}/2\mathbb{Z}$. For
-every natural number $a$, the least positive integer $k$ such that every sequence of $k$ elements
-of the group $\mathbb{Z}_2^a$ has a nonempty subsequence with sum zero is $a + 1$; that is, the
-Davenport constant of $\mathbb{Z}_2^a$ is $a + 1$.
-
-The paper states this for positive $a$; for $a = 0$ both sides equal $1$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
-of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Theorem 4.1 (`integers-2024-A38-thm-4-1`). -/
-public theorem_wanted davenport_zmod_two_pow (a : ℕ) :
-    IsLeast (davenportSet (ZMod 2) (Fin a → ZMod 2) ({1} : Set (ZMod 2))) (a + 1)
 
 /-- **Zero-sum subsequences of length $m$ in $\mathbb{Z}_2^a$.** Let $a$ and $m$ be natural numbers
 with $m$ even and $2^a \le m$, and write $\mathbb{Z}_2 = \mathbb{Z}/2\mathbb{Z}$. Every sequence
@@ -285,18 +263,6 @@ public theorem_wanted cExtremal_iff_halves (s : ℕ) (x : ℕ → ZMod (2 ^ (s +
         (NoConsecutiveUnitWeightedZeroSum (2 ^ s) (2 ^ s - 1)
           (fun j => (((x (2 ^ s + j)).val / 2 : ℕ) : ZMod (2 ^ s))))
 
-/-- **Consecutive weighted zero-sum constant for interval weights.** Let $n \ge 2$ and
-$1 \le r \le n - 1$, and let $A \subseteq \mathbb{Z}_n$ be the set of residues of
-$1, 2, \dots, r$. Let $C_A(n)$ be the least positive integer $k$ such that every sequence
-$x_1, \dots, x_k$ in $\mathbb{Z}_n$ has indices $s \le t$ and weights $a_s, \dots, a_t \in A$
-with $a_s x_s + \dots + a_t x_t = 0$. Then $C_A(n) = \lceil n / r \rceil$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
-of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Theorem 7.1 (`integers-2024-A38-thm-7-1`). -/
-public theorem_wanted consecutive_interval_weights {n r : ℕ} (hn : 2 ≤ n) (hr : 1 ≤ r)
-    (hrn : r ≤ n - 1) :
-    IsLeast (consecutiveSet (ZMod n) (ZMod n) ((fun j : ℕ => (j : ZMod n)) '' Set.Icc 1 r))
-      ⌈(n : ℚ) / r⌉₊
 
 /-- **Consecutive weighted zero-sum constant for odd weights.** Let $n$ be a positive even
 integer, let $2^r$ be the largest power of $2$ dividing $n$ and let $m = n / 2^r$. Let
