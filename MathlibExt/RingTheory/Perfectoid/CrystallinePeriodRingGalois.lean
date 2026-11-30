@@ -20,6 +20,7 @@ module
 
 public import MathlibExt.RingTheory.Perfectoid.CrystallinePeriodRing
 public import MathlibExt.RingTheory.Perfectoid.MaximalPeriodRing
+import MathlibExt.NumberTheory.Padics.Factorial
 
 /-!
 # The Galois action on Fontaine's ring `A_cris`
@@ -94,13 +95,6 @@ private theorem dividedPower_mul_right (w c : 𝔸) (n : ℕ) :
   rw [dividedPower, dividedPower, map_mul, mul_pow, map_pow]
   ring
 
-/-- `σ(w^n/n!) = σ(w)^n/n!`. -/
-private theorem galoisLocalization_dividedPower (σ : Gal(PadicAlgCl p/ℚ_[p])) (w : 𝔸) (n : ℕ) :
-    galoisLocalization p σ (dividedPower w n) =
-      dividedPower (WittVector.map (PreTilt.map p (integralGalois p σ).toRingHom) w) n := by
-  rw [dividedPower, dividedPower, map_mul, map_pow, Localization.awayMapNatCast_algebraMap,
-    IsUnit.map_ringInverse _ (isUnit_natCast_factorial n), map_natCast]
-
 /-- For a generator `w` of the kernel of `θ`, the action of `σ ∈ Gal(ℚ̄_p/ℚ_p)` on
 `W(𝓞_ℂ_[p]♭)[1/p]` preserves `W(𝓞_ℂ_[p]♭)[w^n/n!]`. -/
 theorem awayMapNatCast_mem_finiteDividedPowers
@@ -114,7 +108,7 @@ theorem awayMapNatCast_mem_finiteDividedPowers
     rintro y (⟨a, rfl⟩ | ⟨n, rfl⟩)
     · rw [SetLike.mem_coe, Subring.mem_comap, Localization.awayMapNatCast_algebraMap]
       exact algebraMap_mem_finiteDividedPowers w _
-    · rw [SetLike.mem_coe, Subring.mem_comap, galoisLocalization_dividedPower, hc,
+    · rw [SetLike.mem_coe, Subring.mem_comap, awayMapNatCast_dividedPower, hc,
         dividedPower_mul_right]
       exact Subring.mul_mem _ (algebraMap_mem_finiteDividedPowers w _) (dividedPower_mem w _)
   exact h hx
@@ -147,11 +141,13 @@ section Completion
 
 variable {p} {w : WittVector p (PreTilt 𝓞_ℂ_[p] p)}
 
-/-- The action of `σ` on `W(𝓞_ℂ_[p]♭)[w^n/n!]` maps the ideal `(p)` into itself. -/
+/-- For a prime `p`, a generator `w` of the kernel of `θ` (`hgen`) and `σ ∈ Gal(ℚ̄_p/ℚ_p)`, the
+action `galoisFiniteDividedPowers p hgen σ` of `σ` on `W(𝓞_ℂ_[p]♭)[w^n/n!]` maps the ideal `(p)`
+into itself: the case of `PadicComplexInt.map_pIdeal_le` for this endomorphism. -/
 theorem map_pIdeal_galoisFiniteDividedPowers_le
     (hgen : RingHom.ker (fontaineTheta 𝓞_ℂ_[p] p) = span {w}) (σ : Gal(PadicAlgCl p/ℚ_[p])) :
-    (pIdeal w).map (galoisFiniteDividedPowers p hgen σ) ≤ pIdeal w := by
-  rw [Ideal.map_span, Set.image_singleton, map_natCast]
+    (pIdeal w).map (galoisFiniteDividedPowers p hgen σ) ≤ pIdeal w :=
+  map_pIdeal_le w _
 
 variable (p) in
 /-- **The action of `σ ∈ Gal(ℚ̄_p/ℚ_p)` on `A_cris`**: for a generator `w` of the kernel of `θ`,
@@ -182,33 +178,33 @@ private theorem galoisLocalization_dividedPowerSum (σ : Gal(PadicAlgCl p/ℚ_[p
         (PowerSeries.map (WittVector.map (PreTilt.map p (integralGalois p σ).toRingHom)) f)) N := by
   rw [dividedPowerSum, dividedPowerSum, map_sum]
   refine Finset.sum_congr rfl fun n _ => ?_
-  rw [map_mul, Localization.awayMapNatCast_algebraMap, galoisLocalization_dividedPower, hc,
+  rw [map_mul, Localization.awayMapNatCast_algebraMap, awayMapNatCast_dividedPower, hc,
     dividedPower_mul_right, PowerSeries.coeff_rescale, PowerSeries.coeff_map, map_mul]
   ring
 
 /-- For a prime `p`, `w ∈ W(𝓞_ℂ_[p]♭)` and a ring endomorphism `F` of `W(𝓞_ℂ_[p]♭)[1/p]` that maps
-`D = W(𝓞_ℂ_[p]♭)[w^n/n!]` into itself (`hF`), let `F|_D` be its restriction to `D`, which maps
-the ideal `(p)` of `D` into itself (`hFp`). If `F` maps the partial sums `Σ_{n<N} aₙ w^n/n!` of a
+`D = W(𝓞_ℂ_[p]♭)[w^n/n!]` into itself (`hF`), let `F|_D` be its restriction to `D`; the induced
+map of completions uses `PadicComplexInt.map_pIdeal_le` for the ideal-inclusion argument of
+the restricted map. If `F` maps the partial sums `Σ_{n<N} aₙ w^n/n!` of a
 restricted series `f = Σ aₙ Xⁿ` to the partial sums of a restricted series `g`, then the map of
 `p`-adic completions induced by `F|_D` sends the element of `A_cris = CrystallineCompletion p w`
 defined by `f` to the element defined by `g`. -/
 theorem mapRingHom_restrict_ofRestricted (F : 𝔸ₚ →+* 𝔸ₚ)
     (hF : ∀ x ∈ finiteDividedPowers p w, F x ∈ finiteDividedPowers p w)
-    (hFp : (pIdeal w).map (F.restrict (finiteDividedPowers p w) (finiteDividedPowers p w) hF) ≤
-      pIdeal w)
     {f g : 𝔸⟦X⟧} (hf : f ∈ restrictedPowerSeries p) (hg : g ∈ restrictedPowerSeries p)
     (h : ∀ N, F (dividedPowerSum w f N) = dividedPowerSum w g N) :
     AdicCompletion.mapRingHom (pIdeal w) (pIdeal w)
-        (F.restrict (finiteDividedPowers p w) (finiteDividedPowers p w) hF) hFp
+        (F.restrict (finiteDividedPowers p w) (finiteDividedPowers p w) hF) (map_pIdeal_le w _)
         (ofRestricted w hf) =
       ofRestricted w hg := by
   refine AdicCompletion.ext_evalₐ fun k => ?_
   -- Rewriting with these equations is very slow at this ring, so they are chained by
   -- transitivity.
   have h₁ := AdicCompletion.evalₐ_mapRingHom (pIdeal w) (pIdeal w)
-    (F.restrict (finiteDividedPowers p w) (finiteDividedPowers p w) hF) hFp k (ofRestricted w hf)
+    (F.restrict (finiteDividedPowers p w) (finiteDividedPowers p w) hF) (map_pIdeal_le w _) k
+    (ofRestricted w hf)
   have h₂ := congrArg (MathlibExt.RingTheory.AdicCompletionMaps.quotientMap (pIdeal w) (pIdeal w)
-    (F.restrict (finiteDividedPowers p w) (finiteDividedPowers p w) hF) hFp k)
+    (F.restrict (finiteDividedPowers p w) (finiteDividedPowers p w) hF) (map_pIdeal_le w _) k)
     (evalₐ_ofRestricted w hf k _ (le_max_left (decayBound hf k) (decayBound hg k)))
   have h₃ := evalₐ_ofRestricted w hg k _ (le_max_right (decayBound hf k) (decayBound hg k))
   refine h₁.trans (h₂.trans (Eq.trans ?_ h₃.symm))
@@ -224,8 +220,7 @@ private theorem galoisCrystallineCompletion_ofRestricted
       (PreTilt.map p (integralGalois p σ).toRingHom)) f) ∈ restrictedPowerSeries p) :
     galoisCrystallineCompletion p hgen σ (ofRestricted w hf) = ofRestricted w hf' :=
   mapRingHom_restrict_ofRestricted (galoisLocalization p σ)
-    (fun _ hx => awayMapNatCast_mem_finiteDividedPowers hgen σ hx)
-    (map_pIdeal_galoisFiniteDividedPowers_le hgen σ) hf hf'
+    (fun _ hx => awayMapNatCast_mem_finiteDividedPowers hgen σ hx) hf hf'
     (galoisLocalization_dividedPowerSum σ hc f)
 
 /-- For a prime `p`, a series `f = Σ aₖ Xᵏ` over `W(𝓞_ℂ_[p]♭)`, `w ∈ W(𝓞_ℂ_[p]♭)` and `n : ℕ`, the
@@ -246,7 +241,7 @@ private theorem galoisLocalization_coeff_mul_pow (σ : Gal(PadicAlgCl p/ℚ_[p])
           (WittVector.map (PreTilt.map p (integralGalois p σ).toRingHom) (PowerSeries.coeff n f)) *
         dividedPower (WittVector.map (PreTilt.map p (integralGalois p σ).toRingHom) w) n := by
   rw [← map_pow, ← map_mul, coeff_dividedPowerSeries_mul_pow, map_mul,
-    Localization.awayMapNatCast_algebraMap, galoisLocalization_dividedPower]
+    Localization.awayMapNatCast_algebraMap, awayMapNatCast_dividedPower]
 
 /-- **The map `A_cris → B_dR^+` is Galois equivariant**: `j(σ x) = σ(j x)`. -/
 theorem toBDeRhamPlus_galoisCrystallineCompletion
@@ -358,15 +353,6 @@ theorem galoisBDeRhamPlus_mem_aCris (σ : Gal(PadicAlgCl p/ℚ_[p])) {y : 𝔹�
   obtain ⟨x, rfl⟩ := hy
   exact ⟨_, toBDeRhamPlus_galoisCrystallineCompletion _ σ x⟩
 
-/-- For a prime `p` and `k : ℕ`, `p ^ k ∣ (p k)!`. -/
-theorem pow_dvd_factorial_mul (k : ℕ) : p ^ k ∣ (p * k).factorial := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, mul_add, mul_one]
-    exact (Nat.mul_dvd_mul ih (Nat.dvd_factorial hp.out.pos le_rfl)).trans
-      (Nat.factorial_mul_factorial_dvd_factorial_add _ _)
-
 /-- For a prime `p` and a natural number `n ≠ 0`, `1/n = (n - 1)! · (1/n!)` in
 `W(𝓞_ℂ_[p]♭)[1/p]`. -/
 theorem algebraMap_inv_natCast_eq {n : ℕ} (hn : n ≠ 0) :
@@ -399,7 +385,7 @@ restricted: its coefficients tend to `0` `p`-adically, as `p^k ∣ (n-1)!` for `
 theorem restrictedLogSeries_mem (c : 𝔸) : restrictedLogSeries p c ∈ restrictedPowerSeries p := by
   refine (mem_restrictedPowerSeries p).2 fun k => ⟨p * k + 1, fun n hn => ?_⟩
   rw [restrictedLogSeries, PowerSeries.coeff_mk, ite_eq_right (by omega)]
-  obtain ⟨d, hd⟩ := (pow_dvd_factorial_mul p k).trans
+  obtain ⟨d, hd⟩ := (Nat.pow_dvd_factorial_mul hp.out.pos k).trans
     (Nat.factorial_dvd_factorial (show p * k ≤ n - 1 by omega))
   refine Dvd.dvd.mul_right (Dvd.dvd.mul_left ⟨(d : 𝔸), ?_⟩ _) _
   rw [hd, Nat.cast_mul, Nat.cast_pow]
@@ -430,37 +416,6 @@ theorem logTeichmuller_mem_aCris {ε : PreTilt 𝓞_ℂ_[p] p} (h : ε.untilt = 
   exact (mem_aCris_iff p).2 ⟨restrictedLogSeries p c, restrictedLogSeries_mem p c,
     (evalBDeRhamPlus_restrictedLogSeries p h hc).symm⟩
 
-/-- If `n! = p^v m` with `p ∤ m`, then `v ≤ n`: `v` is the multiplicity of `p` in `n!`, which is
-at most `n` (`multiplicity_factorial_le`). -/
-private theorem le_of_factorial_eq_pow_mul {n v m : ℕ} (hpm : ¬p ∣ m)
-    (h : n.factorial = p ^ v * m) : v ≤ n := by
-  have hv : multiplicity p n.factorial = v := by
-    refine multiplicity_eq_of_dvd_of_not_dvd ⟨m, h⟩ fun hd => hpm ?_
-    rw [h, pow_succ] at hd
-    exact Nat.dvd_of_mul_dvd_mul_left (pow_pos hp.out.pos v) hd
-  exact hv ▸ multiplicity_factorial_le p n
-
-/-- For a prime `p` and `n : ℕ`, `pⁿ/n! ∈ ℤ_[p]`: there is `e ∈ ℤ_[p]` with `e · n! = pⁿ` in
-`ℚ_[p]`. -/
-theorem exists_mul_factorial_eq_pow (n : ℕ) :
-    ∃ e : ℤ_[p], (e : ℚ_[p]) * (n.factorial : ℚ_[p]) = (p : ℚ_[p]) ^ n := by
-  obtain ⟨v, m, hpm, hvm⟩ :=
-    Nat.exists_eq_pow_mul_and_not_dvd (Nat.factorial_ne_zero n) p hp.out.ne_one
-  have hu : IsUnit (m : ℤ_[p]) := PadicInt.isUnit_iff.mpr
-    (PadicInt.norm_natCast_eq_one_iff.mpr ((Nat.Prime.coprime_iff_not_dvd hp.out).mpr hpm))
-  have hv : v ≤ n := le_of_factorial_eq_pow_mul p hpm hvm
-  refine ⟨(p : ℤ_[p]) ^ (n - v) * ((hu.unit⁻¹ : ℤ_[p]ˣ) : ℤ_[p]), ?_⟩
-  have hum : (((hu.unit⁻¹ : ℤ_[p]ˣ) : ℤ_[p]) : ℚ_[p]) * (m : ℚ_[p]) = 1 := by
-    have := congrArg (fun z : ℤ_[p] => (z : ℚ_[p])) hu.val_inv_mul
-    rwa [PadicInt.coe_mul, PadicInt.coe_natCast, PadicInt.coe_one] at this
-  rw [hvm]
-  push_cast
-  calc ((p : ℚ_[p]) ^ (n - v) * (((hu.unit⁻¹ : ℤ_[p]ˣ) : ℤ_[p]) : ℚ_[p])) *
-        ((p : ℚ_[p]) ^ v * (m : ℚ_[p]))
-      = (p : ℚ_[p]) ^ (n - v) * (p : ℚ_[p]) ^ v *
-          ((((hu.unit⁻¹ : ℤ_[p]ˣ) : ℤ_[p]) : ℚ_[p]) * (m : ℚ_[p])) := by ring
-    _ = (p : ℚ_[p]) ^ n := by rw [hum, mul_one, ← pow_add, Nat.sub_add_cancel hv]
-
 /-- If `e · n! = pⁿ` with `e ∈ ℤ_[p]`, then `1/n! = e · p⁻ⁿ` in `W(𝓞_ℂ_[p]♭)[1/p]`. -/
 private theorem algebraMap_padicIntToAinf_mul_eq {n : ℕ} {e : ℤ_[p]}
     (he : (e : ℚ_[p]) * (n.factorial : ℚ_[p]) = (p : ℚ_[p]) ^ n) :
@@ -480,7 +435,7 @@ private theorem algebraMap_padicIntToAinf_mul_eq {n : ℕ} {e : ℤ_[p]}
 theorem aCris_le_aMax : aCris p ≤ aMax p := by
   intro y hy
   obtain ⟨f, hf, rfl⟩ := (mem_aCris_iff p).1 hy
-  choose e he using exists_mul_factorial_eq_pow p
+  choose e he using PadicInt.exists_mul_factorial_eq_pow p
   refine Subring.mem_map.2 ⟨PowerSeries.mk fun n => PowerSeries.coeff n f * padicIntToAinf p (e n),
     (mem_restrictedPowerSeries p).2 fun k => ?_, ?_⟩
   · obtain ⟨N, hN⟩ := (mem_restrictedPowerSeries p).1 hf k
