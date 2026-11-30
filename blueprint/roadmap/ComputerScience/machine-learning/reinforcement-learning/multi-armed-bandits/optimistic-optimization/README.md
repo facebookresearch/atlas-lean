@@ -11,6 +11,7 @@ algorithms are in the subfolders [Deterministic case](deterministic/README.md) a
 - [Hierarchical partition](hierarchical-partition.md)
 - [Exploration trees](exploration-trees.md)
 - [Semi-metric](semi-metric.md)
+- [Powers of the Euclidean distance](powers-of-the-euclidean-distance.md)
 - [Local smoothness around a maximizer](local-smoothness-around-a-maximizer.md)
 - [Bounded diameters of the cells](bounded-diameters.md)
 - [Well-shaped cells](well-shaped-cells.md)
