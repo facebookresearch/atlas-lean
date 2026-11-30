@@ -2,7 +2,7 @@
 
 Let $\kappa$ be a [measurable cardinal](../measurable-cardinal.md) and suppose that $2^\lambda = \lambda^+$ for every infinite cardinal $\lambda < \kappa$. Then $2^\kappa = \kappa^+$.
 
-Koepke fixes a [normal](normal-ultrafilter.md), nonprincipal, $\kappa$-complete ultrafilter $U$ on $\kappa$ and codes each $X \subseteq \kappa$ by the function $i \mapsto h_i(X \cap i)$, where $h_i$ injects $\mathcal{P}(i)$ into $i^+$. Distinct sets give functions that differ on a final segment of $\kappa$, hence on a set in $U$, and all of these functions lie below the successor function $i \mapsto i^+$. Such a family of pairwise $U$-almost disjoint functions has at most $\kappa^+$ members, because the diagonal function $i \mapsto i$ has $<_U$-rank exactly $\kappa$ for a normal $U$.
+Koepke fixes a [normal](normal-ultrafilter.md), nonprincipal, $\kappa$-complete ultrafilter $U$ on $\kappa$ and codes each $X \subseteq \kappa$ by the function $i \mapsto h_i(X \cap i)$, where $h_i$ injects $\mathcal{P}(i)$ into $i^+$ for infinite $i$ (the infinite ordinals below $\kappa$ form a set in $U$). Distinct sets give functions that differ on a final segment of $\kappa$, hence on a set in $U$, and all of these functions lie below the successor function $i \mapsto i^+$. Such a family of pairwise $U$-almost disjoint functions has at most $\kappa^+$ members, because the diagonal function $i \mapsto i$ has $<_U$-rank exactly $\kappa$ for a normal $U$.
 
 ## Depends on
 

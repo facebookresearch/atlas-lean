@@ -1,6 +1,6 @@
 # Normal ultrafilters extend the club filter
 
-Let $\kappa$ be a measurable cardinal and $U$ a [normal](normal-ultrafilter.md), nonprincipal, $\kappa$-complete ultrafilter on $\kappa$. Then
+Let $\kappa$ be a [measurable cardinal](../measurable-cardinal.md) and $U$ a [normal](normal-ultrafilter.md), nonprincipal, $\kappa$-complete ultrafilter on $\kappa$. Then
 
 1. every [club set](../../infinitary-combinatorics/clubs-and-stationary-sets-in-well-orders/is-club.md) of $\kappa$ belongs to $U$; and
 2. $U$ is closed under diagonal intersections: if $X_i \in U$ for every $i < \kappa$, then $\triangle_{i < \kappa} X_i = \{\alpha < \kappa : \alpha \in X_i \text{ for all } i < \alpha\} \in U$.
@@ -9,6 +9,7 @@ Consequently every set in $U$ is stationary in $\kappa$. Both parts follow from 
 
 ## Depends on
 
+- [Measurable cardinal](../measurable-cardinal.md)
 - [Normal ultrafilter](normal-ultrafilter.md)
 - [Club set](../../infinitary-combinatorics/clubs-and-stationary-sets-in-well-orders/is-club.md)
 
