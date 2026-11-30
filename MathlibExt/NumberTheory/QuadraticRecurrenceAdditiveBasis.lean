@@ -27,6 +27,11 @@ its complementary phase converges to a nonzero point of the unit circle.
   174 (2016), 309–338, Lemmas 1.1 and 1.2 and Proposition 1.3 (the case of a tolerance tending
   to zero). <https://doi.org/10.4064/aa8125-4-2016>
 * T. F. Bloom, *Erdős Problems*, Problem 1147. <https://www.erdosproblems.com/1147>
+* The same Pell-denominator argument (the $1/8$ error bound, the $3/8$ phase separation, the
+  $3/16$ cutoff and the fixed-summand limit) appears in the prior Lean proof in
+  `plby/lean-proofs`, `src/latest/ErdosProblems/Erdos1147.lean`, lines 297–507, at commit
+  `8822f7ddef30fadbd92e1c6ab4ed897af356af5e`.
+  <https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/latest/ErdosProblems/Erdos1147.lean#L297-L507>
 -/
 
 namespace MathlibExt.NumberTheory.QuadraticRecurrenceAdditiveBasisErdosProblem1147Wanted
