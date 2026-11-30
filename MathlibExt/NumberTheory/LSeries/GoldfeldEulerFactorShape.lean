@@ -12,7 +12,7 @@ public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.Analysis.Complex.Basic
 
 /-!
-# The Euler factors of `L(f ⊗ χ, s) / L(f ⊗ λ, s)` have the shape of Goldfeld's condition (C2)
+# Local polynomial factorizations for Goldfeld's condition (C2)
 
 * `MetaMathlibExt.goldfeld_eulerFactor_shape`: for a prime `p`, `χ_p ∈ {0, 1, -1}` and real `a`
   with `|a| ≤ 2√p`, `(1 + aX + pX²)/(1 - χ_p aX + χ_p² pX²)` is
@@ -21,6 +21,10 @@ public import Mathlib.Analysis.Complex.Basic
 
 For real `a` with `|a| ≤ 2√p`, `1 + aX + pX² = (1 + γX)(1 + γ'X)` with `γ, γ'` complex conjugate of
 absolute value `√p`, and then `1 - χ_p aX + χ_p² pX² = (1 - χ_p γX)(1 - χ_p γ'X)`.
+
+These are identities of polynomials in `X`. Applying them to the Euler factors of
+`L(f ⊗ χ, s) / L(f ⊗ λ, s)` for a weight-two newform `f` needs, as inputs not proved here, the
+identification of those factors with these quotients and the bounds on `a_p(f)`.
 -/
 
 @[expose] public section
@@ -48,7 +52,7 @@ private lemma exists_roots_of_abs_le {p : ℝ} (hp : 0 ≤ p) {a : ℝ} (ha : |a
   · apply Complex.ext <;> simp; ring
   · apply Complex.ext <;> simp <;> nlinarith
 
-/-- **Euler factors of `L(f ⊗ χ, s) / L(f ⊗ λ, s)` have the shape of Goldfeld's condition (C2).**
+/-- **Local polynomial factorizations for Goldfeld's condition (C2).**
 Let `p` be a prime, `χ_p ∈ {0, 1, -1}`, and write `X = p^{-s}`.
 
 * If `a` is real with `|a| ≤ 2√p`, there are complex numbers `α, β, α', β'` of absolute value at
@@ -58,10 +62,12 @@ Let `p` be a prime, `χ_p ∈ {0, 1, -1}`, and write `X = p^{-s}`.
   stated as an identity of polynomials in `X` after clearing denominators.
 * If `|a| ≤ 1`, the same holds for `(1 + a X)/(1 - χ_p a X)`.
 
-For a normalized newform `f` of weight two and level `N`, with real Hecke eigenvalues `a = a_p(f)`,
-and the quadratic character `χ` of a discriminant prime to `N`, these quotients are the Euler
-factors at `p ∤ N` and at `p ∣ N` of `L(f ⊗ χ, s) / L(f ⊗ λ, s)`, `λ` being completely
-multiplicative with `λ(p) = -1`: Oesterlé's condition (C2).
+*Application.* Let `f` be a normalized newform of weight two on `Γ₀(N)`, `χ` the quadratic
+character of a discriminant prime to `N`, and `λ` completely multiplicative with `λ(p) = -1`.
+Assume, as inputs that this lemma does not prove, that the Euler-product formulas identify the
+Euler factors of `L(f ⊗ χ, s) / L(f ⊗ λ, s)` at `p ∤ N` and at `p ∣ N` with the two quotients
+above for `a = a_p(f)`, and that `a_p(f)` is real with `|a_p(f)| ≤ 2√p` at `p ∤ N` and
+`|a_p(f)| ≤ 1` at `p ∣ N`. Then those Euler factors have the shape of Oesterlé's condition (C2).
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, condition (C2) of §3 and §§2.1–2.2. -/

@@ -27,4 +27,13 @@ example (a : ℝ) (ha : |a| ≤ 2 * Real.sqrt 5) : ∃ α β α' β' : ℂ,
   (MetaMathlibExt.goldfeld_eulerFactor_shape 5 Nat.prime_five (-1) (by norm_num)).1 a
     (by exact_mod_cast ha)
 
+/-- The linear case with `χ_p = 0` and `a = 1`: `(1 + X)/1` has the (C2) shape, for instance with
+`α = 1` and `β = α' = β' = 0`, since `(1 + X) · 1 · 1 = (1 + X) · 1 · (1 - 0)` and `1 ≤ √5`. -/
+example : ∃ α β α' β' : ℂ,
+    ‖α‖ ≤ Real.sqrt (5 : ℕ) ∧ ‖β‖ ≤ Real.sqrt (5 : ℕ) ∧ ‖α'‖ ≤ Real.sqrt (5 : ℕ) ∧
+      ‖β'‖ ≤ Real.sqrt (5 : ℕ) ∧
+      ∀ X : ℂ, (1 + ((1 : ℝ) : ℂ) * X) * ((1 + α' * X) * (1 + β' * X)) =
+        ((1 + α * X) * (1 + β * X)) * (1 - ((0 : ℝ) : ℂ) * ((1 : ℝ) : ℂ) * X) :=
+  (MetaMathlibExt.goldfeld_eulerFactor_shape 5 Nat.prime_five 0 (by norm_num)).2 1 (by norm_num)
+
 end MathlibExtTest.NumberTheory.LSeries.GoldfeldEulerFactorShape
