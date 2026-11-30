@@ -107,7 +107,8 @@ theorem gridPoint_le_one {b : ℕ} {i : Fin (2 ^ b)} : gridPoint b i ≤ 1 := by
   have hi : i.val + 1 ≤ 2 ^ b := by omega
   exact_mod_cast hi
 
-/-- Some index's cumulative mass reaches the threshold. -/
+/-- For a nonempty vector of nonnegative weights (no positivity of the
+total needed), some index's cumulative mass reaches the threshold. -/
 theorem exists_select {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
     (ha : ∀ r, 0 ≤ a r) (i : Fin (2 ^ b)) :
     ∃ k, k < R ∧ gridPoint b i * (∑ r, a r) ≤ «prefix» a (k + 1) := by
@@ -147,7 +148,9 @@ theorem select_minimal {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
   have hkR : k < R := lt_trans hk' hfind.1
   exact Nat.find_min (exists_select a ha i) hk' ⟨hkR, hle⟩
 
-/-- Selection iff the threshold lies in the half-open prefix interval. -/
+/-- For nonnegative weights with positive total mass, `j` is selected
+iff the scaled draw `gridPoint b i * (∑ r, a r)` lies in the interval
+`(«prefix» a j.val, «prefix» a (j.val + 1)]`. -/
 theorem select_eq_iff {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
     (ha : ∀ r, 0 ≤ a r) (i : Fin (2 ^ b)) (j : Fin R)
     (htot : 0 < ∑ r, a r) :
@@ -207,7 +210,8 @@ theorem gridLaw_eq_card_div {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
   congr 1
   norm_cast
 
-/-- Grid-hit counts are differences of floors of scaled prefix ratios. -/
+/-- For nonnegative weights with positive total mass, grid-hit counts
+are differences of floors of scaled prefix ratios. -/
 theorem card_select_eq_floor_sub {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
     (ha : ∀ r, 0 ≤ a r) (j : Fin R) (htot : 0 < ∑ r, a r) :
     (Finset.univ.filter (fun i : Fin (2 ^ b) => select a ha i = j)).card =
@@ -333,7 +337,8 @@ theorem card_select_eq_floor_sub {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
       hi hinj hsurj
   rw [hcard, Int.card_Ioc]
 
-/-- Each grid-law mass is within one grid step of the normalized mass. -/
+/-- For nonnegative weights with positive total mass, each grid-law
+mass differs from the normalized mass by strictly less than `1 / 2^b`. -/
 theorem abs_gridLaw_sub_lt {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
     (ha : ∀ r, 0 ≤ a r) (htot : 0 < ∑ r, a r) (j : Fin R) :
     |gridLaw (b := b) a ha j - a j / (∑ r, a r)| < 1 / (2 ^ b : ℝ) := by
@@ -411,7 +416,8 @@ theorem abs_gridLaw_sub_lt {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
   rw [hgrid, hdiv2, ← sub_div, abs_div, abs_of_pos hM]
   exact (div_lt_div_iff_of_pos_right hM).mpr (hfrac _ _)
 
-/-- Total variation between the grid law and its normalized vector is at most `R / 2^b`. -/
+/-- For nonnegative weights with positive total mass, total variation
+between the grid law and its normalized vector is at most `R / 2^b`. -/
 theorem tvDist_gridLaw_le {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
     (ha : ∀ r, 0 ≤ a r) (htot : 0 < ∑ r, a r) :
     MathlibExt.Probability.MarkovMixing.tvDist (gridLaw (b := b) a ha)
@@ -437,7 +443,10 @@ theorem tvDist_gridLaw_le {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
     ≤ (R : ℝ) / (2 ^ b : ℝ)
   linarith [hle, hx]
 
-/-- Relative component error moves normalized laws by at most `η` in total variation. -/
+/-- If the approximate weights are componentwise nonnegative, both
+totals are positive, and `|a' r - a r| ≤ η * a r` for every `r` (no
+`η < 1` needed), the two separately normalized vectors are within `η`
+in total variation. -/
 theorem tvDist_normalized_le {R : ℕ} (a a' : Fin R → ℝ)
     (η : ℝ) (ha' : ∀ r, 0 ≤ a' r)
     (ha0 : 0 < ∑ r, a r) (ha'0 : 0 < ∑ r, a' r)
@@ -534,7 +543,9 @@ theorem tvDist_normalized_le {R : ℕ} (a a' : Fin R → ℝ)
   change (∑ j : Fin R, |a' j / (∑ r, a' r) - a j / (∑ r, a r)|) / 2 ≤ η
   linarith [hS]
 
-/-- Relative error below one keeps approximate propensities nonnegative. -/
+/-- If the exact weights are nonnegative, `η < 1`, and
+`|a' r - a r| ≤ η * a r` for every `r`, the approximate weights are
+nonnegative. -/
 theorem nonneg_of_rel_le {R : ℕ} (a a' : Fin R → ℝ) (η : ℝ)
     (ha : ∀ r, 0 ≤ a r) (hη1 : η < 1)
     (hrel : ∀ r, |a' r - a r| ≤ η * a r) (r : Fin R) : 0 ≤ a' r := by
@@ -546,7 +557,9 @@ theorem nonneg_of_rel_le {R : ℕ} (a a' : Fin R → ℝ) (η : ℝ)
     mul_nonneg (by linarith [hη1]) (ha r)
   exact le_trans hpos h1
 
-/-- Relative error below one keeps the approximate total positive. -/
+/-- If the exact total is positive, `η < 1`, and
+`|a' r - a r| ≤ η * a r` for every `r`, the approximate total is
+positive. -/
 theorem sum_pos_of_rel_le {R : ℕ} (a a' : Fin R → ℝ) (η : ℝ)
     (ha0 : 0 < ∑ r, a r) (hη1 : η < 1)
     (hrel : ∀ r, |a' r - a r| ≤ η * a r) : 0 < ∑ r, a' r := by
@@ -563,11 +576,14 @@ theorem sum_pos_of_rel_le {R : ℕ} (a a' : Fin R → ℝ) (η : ℝ)
     mul_pos (by linarith [hη1]) ha0
   exact lt_of_lt_of_le hpos h_sum
 
-/-- Finite-grid categorical choice under exact-relative propensity error
-`0 ≤ η < 1` (the lower bound is implied by the other hypotheses and kept as
-part of the stated range): the grid law of the approximate propensities is
-within `R / 2^b + η` in total variation of the exact categorical law. Sums
-and comparisons are exact; rounded cumulative arithmetic is not covered. -/
+/-- Finite-grid categorical choice under exact-relative propensity
+error: for a nonempty index set, nonnegative exact propensities with
+positive total, `|a' r - a r| ≤ η * a r` for every `r`, and `0 ≤ η < 1`
+(the lower bound is implied by the other hypotheses and kept as part of
+the stated range), the grid law of the approximate propensities is
+within `R / 2^b + η` in total variation of the exact normalized law.
+Sums and comparisons are exact; rounded cumulative arithmetic is not
+covered. -/
 theorem tvDist_gridLaw_approx_le {R b : ℕ} [NeZero R] (a a' : Fin R → ℝ)
     (η : ℝ) (ha : ∀ r, 0 ≤ a r) (ha0 : 0 < ∑ r, a r)
     (_hη0 : 0 ≤ η) (hη1 : η < 1) (hrel : ∀ r, |a' r - a r| ≤ η * a r) :
