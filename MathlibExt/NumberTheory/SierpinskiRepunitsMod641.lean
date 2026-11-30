@@ -40,7 +40,6 @@ paired with the nonzero classes and `-1` modulo `641`, paired with the zero clas
 namespace MetaMathlibExt
 
 open Nat
-open infinite_riesel_repunits_mod_two_pow_64_sub_one (repunit_eq_sum repunit_ge_length)
 
 private theorem cast_repunit_as_geom_sum {b t p : ℕ} (hb : 2 < b) :
     (repstring b 1 0 t : ZMod p) = ∑ i ∈ Finset.range t, (b : ZMod p) ^ i := by

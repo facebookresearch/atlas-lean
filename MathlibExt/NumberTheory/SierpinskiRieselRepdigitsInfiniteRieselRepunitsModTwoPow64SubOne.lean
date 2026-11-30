@@ -56,7 +56,7 @@ private theorem repunit_mul_sub {b t : ℕ} (hb2 : 2 ≤ b) :
 
 /-- **Geometric sum for a repunit.** For a natural base $b \ge 2$ and any natural length $t$,
 `repstring b 1 0 t` is the sum of $b^i$ over $0 \le i < t$. -/
-public theorem repunit_eq_sum {b t : ℕ} (hb2 : 2 ≤ b) :
+public theorem _root_.MetaMathlibExt.repunit_eq_sum {b t : ℕ} (hb2 : 2 ≤ b) :
     repstring b 1 0 t = ∑ i ∈ Finset.range t, b ^ i := by
   simp only [repstring, Nat.digits_of_lt b 1 (by decide) (by omega),
     List.length_singleton, zero_add, one_mul, pow_one]
@@ -64,7 +64,7 @@ public theorem repunit_eq_sum {b t : ℕ} (hb2 : 2 ≤ b) :
 
 /-- **A repunit is at least its length.** For a natural base $b \ge 2$ and any natural length $t$,
 we have $t \le \operatorname{repstring}(b, 1, 0, t)$. -/
-public theorem repunit_ge_length {b t : ℕ} (hb2 : 2 ≤ b) :
+public theorem _root_.MetaMathlibExt.repunit_ge_length {b t : ℕ} (hb2 : 2 ≤ b) :
     t ≤ repstring b 1 0 t := by
   rw [repunit_eq_sum hb2]
   calc t = ∑ i ∈ Finset.range t, 1 := by simp [Finset.sum_const, Finset.card_range]
@@ -418,7 +418,7 @@ public theorem infinite_riesel_repunits_mod_two_pow_64_sub_one {b : ℕ}
     apply strictMono_nat_of_lt_succ
     intro t
     have hstep : repstring b 1 0 (t + 1) = repstring b 1 0 t + b ^ t := by
-      simp only [infinite_riesel_repunits_mod_two_pow_64_sub_one.repunit_eq_sum hb2,
+      simp only [repunit_eq_sum hb2,
         Finset.sum_range_succ]
     have hpos : (1 : ℕ) ≤ b ^ t := Nat.one_le_pow t b (by omega)
     exact infinite_riesel_repunits_mod_two_pow_64_sub_one.lt_of_eq_add_pos hstep
