@@ -31,6 +31,9 @@ private def sample : List (Fin 4) := [0, 0, 2, 1, 0, 2, 3, 1, 2, 2]
 #guard abelianFactorComplexity sample 2 = 7
 #guard abelianFactorComplexity sample 3 = 5
 
+example : abelianFactorComplexity ([0, 1, 0] : List (Fin 2)) 2 ≤ 3 :=
+  abelianFactorComplexity_le_alphabet [0, 1, 0] 2
+
 example : 1 ≤ abelianFactorComplexity sample 2 ∧ abelianFactorComplexity sample 2 ≤ 10 :=
   (abelianFactorComplexity_four_letter_bounds sample).1 2 (by decide) (by decide)
 
