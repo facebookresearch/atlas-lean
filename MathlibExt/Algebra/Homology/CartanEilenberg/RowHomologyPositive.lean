@@ -211,12 +211,18 @@ noncomputable def cartanEilenbergVerticalHomologySuccComplexIso (q : ℕ) :
     P.bicomplex.verticalHomologyComplex (q + 1) ≅
       (P.homologyResolution (q + 1)).complex :=
   HomologicalComplex.Hom.isoOfComponents
-    (fun a => P.cartanEilenbergRowHomologySuccIso a q)
+    (fun a => by
+      change (P.bicomplex.X a).homology (q + 1) ≅
+        (P.homologyResolution (q + 1)).complex.X a
+      exact P.cartanEilenbergRowHomologySuccIso a q)
     (fun i j hij => by
       obtain rfl : j + 1 = i := hij
-      simpa only [HomologicalComplex₂.verticalHomologyComplexOfShapes_X,
-        HomologicalComplex₂.verticalHomologyComplexOfShapes_d] using
-        (P.cartanEilenbergRowHomologySuccIso_naturality j q).symm)
+      change (P.cartanEilenbergRowHomologySuccIso (j + 1) q).hom ≫
+          (P.homologyResolution (q + 1)).complex.d (j + 1) j =
+        (P.bicomplex.verticalHomologyComplexOfShapes (q + 1)).d (j + 1) j ≫
+          (P.cartanEilenbergRowHomologySuccIso j q).hom
+      rw [P.bicomplex.verticalHomologyComplexOfShapes_d (j + 1) j (q + 1)]
+      exact (P.cartanEilenbergRowHomologySuccIso_naturality j q).symm)
 
 @[simp]
 theorem cartanEilenbergVerticalHomologySuccComplexIso_hom_f (a q : ℕ) :

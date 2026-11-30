@@ -112,6 +112,8 @@ theorem verticalHomologyComplexOfShapes_d_one_zero_comp_termColumnZeroHomologyAu
     (q : ℕ) :
     (P.bicomplex.verticalHomologyComplex q).d 1 0 ≫
         P.termColumnZeroHomologyAugmentation q = 0 := by
+  change (P.bicomplex.verticalHomologyComplexOfShapes q).d 1 0 ≫
+    P.termColumnZeroHomologyAugmentation q = 0
   rw [P.bicomplex.verticalHomologyComplexOfShapes_d 1 0 q]
   change HomologicalComplex.homologyMap (P.bicomplex.d 1 0) q ≫
       HomologicalComplex.homologyMap P.termColumnZeroAugmentation q = 0
