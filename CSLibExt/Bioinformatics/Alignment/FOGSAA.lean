@@ -11,13 +11,17 @@ module
 public import CSLibExt.Bioinformatics.Alignment.NeedlemanWunschTable
 
 /-!
-# Exact branch-and-bound global alignment
+# Branch-and-bound global alignment with linear gap scores
 
 Chakraborty and Bandyopadhyay, *FOGSAA: Fast Optimal Global Sequence Alignment Algorithm*
 (2013), [doi:10.1038/srep01746](https://doi.org/10.1038/srep01746), define two estimates of the
 future score and give the fitness updates for three alignment moves (Methods, Lemmas 1–4 and
-Corollary 1). This is the exact, linear-gap variant: best-first expansion with a feasible
-incumbent, no low-similarity cutoff, no affine gaps and no running-time claim.
+Corollary 1). For integer scores satisfying `mismatch ≤ matchScore` and `2 * gap ≤ matchScore`,
+the upper estimate bounds every completion, the lower estimate bounds the best completion from
+below, and best-first search with a feasible incumbent returns an optimal alignment. The paper's
+positive match and negative mismatch and gap scores suffice; no order between mismatch and gap
+is required. The search has no low-similarity cutoff and uses no affine gaps. No running-time
+bound is claimed.
 -/
 
 @[expose] public section
@@ -192,7 +196,8 @@ def extend (n : Node α) (m : Move α) : Node α :=
 /-- All legal one-column continuations; there are no moves from a complete alignment. -/
 def Node.children (n : Node α) : List (Node α) := (moves n.left n.right).map (extend n)
 
-/-- Upper estimate of the best completion score, used as the queue key; it need not be attained. -/
+/-- With `s.mismatch ≤ s.matchScore` and `2 * s.gap ≤ s.matchScore`, this queue key bounds every
+completion score from above. It need not be attained. -/
 def Node.upper (n : Node α) : ℤ := (fitness s (score s n.prefix) n.left.length n.right.length).1
 
 private theorem upper_extend (n : Node α) {a b : Option α} {u v : List α}
@@ -369,7 +374,9 @@ def search : ℕ → List (Node α) → List (Node α) → Alignment α → Alig
       else search fuel (n.children ++ rest) (n :: seen)
         (if n.left = [] ∧ n.right = [] then n.prefix else best)
 
-/-- Exact best-first global alignment with an initially feasible zip-and-gap incumbent. -/
+/-- Best-first global alignment starting from a feasible zip-and-gap incumbent. For integer scores
+with `s.mismatch ≤ s.matchScore` and `2 * s.gap ≤ s.matchScore`, its score is the Needleman–Wunsch
+optimum (`align_correct`). Outside these conditions the search may return a suboptimal seed. -/
 def align (xs ys : List α) : Alignment α :=
   search s (4 ^ (xs.length + ys.length)) [⟨[], xs, ys⟩] [] (seed xs ys)
 
@@ -461,9 +468,9 @@ private theorem search_correct (hm : s.mismatch ≤ s.matchScore) (hg : 2 * s.ga
             · exact Or.inr ⟨k, List.mem_append_left _ hk, h⟩
           · exact Or.inr (promote h)
 
-/-- Best-first search returns a legal global alignment whose column score is both the
-Needleman–Wunsch table value and the optimal global alignment score. The usual positive match,
-negative mismatch and negative gap imply the two displayed inequalities. -/
+/-- If `s.mismatch ≤ s.matchScore` and `2 * s.gap ≤ s.matchScore`, best-first search returns a
+legal global alignment whose score is both the Needleman–Wunsch table value and the optimal global
+alignment score. A positive match and negative mismatch and gap imply both inequalities. -/
 theorem align_correct (hm : s.mismatch ≤ s.matchScore) (hg : 2 * s.gap ≤ s.matchScore)
     (xs ys : List α) : IsAlignment (align s xs ys) xs ys ∧
       score s (align s xs ys) = NeedlemanWunsch.nwTab s.subst s.gap xs ys ∧

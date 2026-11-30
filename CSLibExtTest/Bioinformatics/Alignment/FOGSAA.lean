@@ -66,4 +66,13 @@ private def invalid : Scores := ⟨-3, -4, -1⟩
 #guard score invalid ([(some 0, none), (none, some 0)] : Alignment Nat) >
   future invalid.matchScore invalid.gap 1 1
 
+-- Each condition on the match score is needed for a guarantee across all inputs. These
+-- compare the returned alignment's score with the independent table, not just the estimates.
+#guard (score invalid (align invalid [0] [0]), NeedlemanWunsch.nwTab invalid.subst invalid.gap
+    [0] [0]) == (-3, -2)
+#guard
+  let s : Scores := ⟨0, 3, 0⟩
+  let xs := [0, 1]
+  (score s (align s xs xs), NeedlemanWunsch.nwTab s.subst s.gap xs xs) == (0, 3)
+
 end Cslib.Bioinformatics.Alignment.FOGSAATest
