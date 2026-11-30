@@ -12,8 +12,8 @@ module
 public import MathlibExt.Algebra.Homology.ChainGradedPairingHomology
 
 /-!
-# Homology pairings from chain maps
+# Compatibility import for homology pairings
 
-The chain-map law gives the cycle and boundary compatibility used by the homology pairing.
-The canonical cycle/homology maps preserve the original tensor cokernel assumptions and signs.
+This module only re-exports `MathlibExt.Algebra.Homology.ChainGradedPairingHomology`.
+It introduces no declarations. New clients can import that module directly.
 -/

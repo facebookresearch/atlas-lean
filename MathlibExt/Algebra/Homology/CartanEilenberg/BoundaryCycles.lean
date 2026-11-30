@@ -335,9 +335,10 @@ noncomputable def cyclesTermBoundaryMap
       (fun K => K.cyclesTermBoundaryShortComplex j)
       (fun K => (K.cyclesTermBoundaryShortComplexIso j).symm)).map f
 
-/-- Transport leaves the incoming sequence's cycle component equal to the native cycle map. -/
+/-- For a map `f : L → L'` of nonnegative chain complexes in an abelian category and every
+`j : ℕ`, the cycle component of `boundaryCyclesHomologyMap f j` is `cyclesMap f j`. -/
 @[simp]
-private theorem boundaryCyclesHomologyMap_τ₂ {L L' : ChainComplex C ℕ}
+theorem boundaryCyclesHomologyMap_τ₂ {L L' : ChainComplex C ℕ}
     (f : L ⟶ L') (j : ℕ) : (boundaryCyclesHomologyMap f j).τ₂ = cyclesMap f j := by
   change (𝟙 (L.cycles j)) ≫ (
     ((boundariesCyclesHomologySequenceFunctor (C := C) (c := ComplexShape.down ℕ)
@@ -345,9 +346,10 @@ private theorem boundaryCyclesHomologyMap_τ₂ {L L' : ChainComplex C ℕ}
   exact (Category.id_comp _).trans
     ((Category.comp_id _).trans (boundariesCyclesHomologySequenceFunctor_map_τ₂ f (j + 1) j))
 
-/-- Transport leaves the incoming sequence's homology component equal to the native homology map. -/
+/-- For a map `f : L → L'` of nonnegative chain complexes in an abelian category and every
+`j : ℕ`, the homology component of `boundaryCyclesHomologyMap f j` is `homologyMap f j`. -/
 @[simp]
-private theorem boundaryCyclesHomologyMap_τ₃ {L L' : ChainComplex C ℕ}
+theorem boundaryCyclesHomologyMap_τ₃ {L L' : ChainComplex C ℕ}
     (f : L ⟶ L') (j : ℕ) : (boundaryCyclesHomologyMap f j).τ₃ = homologyMap f j := by
   change (𝟙 (L.homology j)) ≫ (
     ((boundariesCyclesHomologySequenceFunctor (C := C) (c := ComplexShape.down ℕ)
@@ -355,9 +357,11 @@ private theorem boundaryCyclesHomologyMap_τ₃ {L L' : ChainComplex C ℕ}
   exact (Category.id_comp _).trans
     ((Category.comp_id _).trans (boundariesCyclesHomologySequenceFunctor_map_τ₃ f (j + 1) j))
 
-/-- The transported incoming-image map is exactly the original outgoing-successor image map. -/
+/-- For a map `f : L → L'` of nonnegative chain complexes in an abelian category and every
+`j : ℕ`, the first component of `boundaryCyclesHomologyMap f j` is the outgoing-image map
+`boundaryFromMap f (j+1) : B_out(L,j+1) → B_out(L',j+1)`. -/
 @[simp]
-private theorem boundaryCyclesHomologyMap_τ₁ {L L' : ChainComplex C ℕ}
+theorem boundaryCyclesHomologyMap_τ₁ {L L' : ChainComplex C ℕ}
     (f : L ⟶ L') (j : ℕ) :
     (boundaryCyclesHomologyMap f j).τ₁ = boundaryFromMap f (j + 1) := by
   apply (cancel_mono (L'.boundaryToCycles j)).1
@@ -367,9 +371,10 @@ private theorem boundaryCyclesHomologyMap_τ₁ {L L' : ChainComplex C ℕ}
   rw [boundaryCyclesHomologyMap_τ₂] at h
   exact h.trans (boundaryToCycles_naturality f j).symm
 
-/-- Transport leaves the outgoing sequence's term component equal to the chain-map component. -/
+/-- For a map `f : L → L'` of nonnegative chain complexes in an abelian category and every
+`j : ℕ`, the term component of `cyclesTermBoundaryMap f j` is the degree-`j` map `f.f j`. -/
 @[simp]
-private theorem cyclesTermBoundaryMap_τ₂ {L L' : ChainComplex C ℕ}
+theorem cyclesTermBoundaryMap_τ₂ {L L' : ChainComplex C ℕ}
     (f : L ⟶ L') (j : ℕ) : (cyclesTermBoundaryMap f j).τ₂ = f.f j := by
   change (𝟙 (L.X j)) ≫ (
     ((cyclesImageSequenceFunctor (C := C) (c := ComplexShape.down ℕ)
@@ -378,9 +383,10 @@ private theorem cyclesTermBoundaryMap_τ₂ {L L' : ChainComplex C ℕ}
     ((Category.comp_id _).trans
       (cyclesImageSequenceFunctor_map_τ₂ f j ((ComplexShape.down ℕ).next j)))
 
-/-- Transport leaves the outgoing sequence's cycle component equal to the native cycle map. -/
+/-- For a map `f : L → L'` of nonnegative chain complexes in an abelian category and every
+`j : ℕ`, the cycle component of `cyclesTermBoundaryMap f j` is `cyclesMap f j`. -/
 @[simp]
-private theorem cyclesTermBoundaryMap_τ₁ {L L' : ChainComplex C ℕ}
+theorem cyclesTermBoundaryMap_τ₁ {L L' : ChainComplex C ℕ}
     (f : L ⟶ L') (j : ℕ) : (cyclesTermBoundaryMap f j).τ₁ = cyclesMap f j := by
   apply (cancel_mono (L'.iCycles j)).1
   have h := (cyclesTermBoundaryMap f j).comm₁₂
@@ -389,9 +395,11 @@ private theorem cyclesTermBoundaryMap_τ₁ {L L' : ChainComplex C ℕ}
   rw [cyclesTermBoundaryMap_τ₂] at h
   exact h.trans (cyclesMap_i f j).symm
 
-/-- The transported outgoing-image map is exactly the original differential-square image map. -/
+/-- For a map `f : L → L'` of nonnegative chain complexes in an abelian category and every
+`j : ℕ`, the outgoing-image component of `cyclesTermBoundaryMap f j` is
+`boundaryFromMap f j : B_out(L,j) → B_out(L',j)`. -/
 @[simp]
-private theorem cyclesTermBoundaryMap_τ₃ {L L' : ChainComplex C ℕ}
+theorem cyclesTermBoundaryMap_τ₃ {L L' : ChainComplex C ℕ}
     (f : L ⟶ L') (j : ℕ) : (cyclesTermBoundaryMap f j).τ₃ = boundaryFromMap f j := by
   apply (cancel_epi (factorThruImage (L.dFrom j))).1
   have h := (cyclesTermBoundaryMap f j).comm₂₃
