@@ -35,6 +35,28 @@ $\alpha(t_n+1)$, for all $n\ge 1$ in a suitable base.
 namespace MetaMathlibExt
 
 /--
+**A zero-numerator counterexample to the positive free-term identity.** Let $t_n=0$ for
+all $n$, $A=0$ and $B(X)=1+X$, with $t_n$ natural and $A,B$ over the integers. At $n=1$,
+for every natural base $r$, the two sides of
+$\tilde B(0)(t_n+1) = ((-P_r(n)) \bmod \tilde B(r^n)) \bmod r^n$ are unequal.
+Here $\tilde A,\tilde B$ are the reversed polynomials,
+$P_r(n)=r^{n^2}r^{n(d-k)}\tilde A(r^n)$ with $k=A.\mathrm{natDegree}$ and
+$d=B.\mathrm{natDegree}$, and remainders are integer remainders with $a\bmod 0=a$.
+-/
+public lemma mod_mod_of_pos_free_term_zero_numerator_counterexample (r : ℕ) :
+    let t : ℕ → ℕ := fun _ => 0
+    let A : Polynomial ℤ := 0
+    let B : Polynomial ℤ := 1 + Polynomial.X
+    let n : ℕ := 1
+    B.reverse.coeff 0 * ((t n : ℤ) + 1) ≠
+      (-((r : ℤ) ^ (n ^ 2) * (r : ℤ) ^ (n * (B.natDegree - A.natDegree)) *
+          A.reverse.eval ((r : ℤ) ^ n))) % B.reverse.eval ((r : ℤ) ^ n) % (r : ℤ) ^ n := by
+  have hα : (1 + Polynomial.X : Polynomial ℤ).reverse.coeff 0 = 1 := by
+    rw [Polynomial.coeff_zero_reverse, add_comm, ← Polynomial.C_1]
+    exact Polynomial.leadingCoeff_X_add_C 1
+  simp [hα]
+
+/--
 **Mod-mod representation of C-recursive sequences, positive free term.** Let
 $t_0, t_1, t_2, \dots$ be natural numbers, let $c$ be a natural number, and let $A$ and $B$ be
 polynomials with integer coefficients such that $A \ne 0$, $B(0) = 1$ and
@@ -52,8 +74,9 @@ then there is a natural number $r$ such that for every $n \ge 1$,
 
 $$\alpha \, (t_n + 1) = \bigl( (-P_r(n)) \bmod \tilde B(r^n) \bigr) \bmod r^n.$$
 
-The hypothesis $A \ne 0$ is needed: for $A = 0$ and $B(z) = 1 + z$ the left side is $1$ and the
-right side is $0$.
+The hypothesis $A \ne 0$ is needed: with $t_n=0$ for all $n$, $A=0$ and $B(z)=1+z$, the two sides
+at $n=1$ are $1$ and $0$, respectively, for every base $r$. See
+`mod_mod_of_pos_free_term_zero_numerator_counterexample` for the inequality.
 
 Source: M. Prunescu and J. M. Shunia, *On Modular Representations of C-Recursive Integer Sequences*,
 Journal of Integer Sequences 28 (2025), Article 25.5.3, Theorem 8, positive free term.

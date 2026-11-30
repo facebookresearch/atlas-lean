@@ -68,3 +68,39 @@ example : (-((8 : ℤ) ^ (1 ^ 2) * 8 ^ 1 * (8 ^ 1 - 2))) %
 
 example : (-((8 : ℤ) ^ (2 ^ 2) * 8 ^ 2 * (8 ^ 2 - 2))) %
     ((8 ^ 2 - 1) * (8 ^ 2 - 2)) % 8 ^ 2 = 2 * (1 + 1) := by decide
+
+private theorem reverse_one_add_X_coeff_zero : (1 + X : Polynomial ℤ).reverse.coeff 0 = 1 := by
+  have hd : (1 + X : Polynomial ℤ).natDegree = 1 := by
+    rw [natDegree_add_eq_right_of_natDegree_lt] <;> simp
+  rw [coeff_zero_reverse, leadingCoeff, hd, coeff_add, coeff_one, coeff_X_one]
+  simp
+
+-- The zero sequence satisfies the other hypotheses, in any div-mod base `c`.
+example (c : ℕ) :
+    let A : Polynomial ℤ := 0
+    let B : Polynomial ℤ := 1 + X
+    B.coeff 0 = 1 ∧ A.natDegree < B.natDegree ∧
+      PowerSeries.mk (fun _ => (0 : ℤ)) * (B : PowerSeries ℤ) = (A : PowerSeries ℤ) ∧
+      (∀ n : ℕ, 1 ≤ n → (0 : ℤ) =
+        ⌊((c : ℚ) ^ (n ^ 2) * (c : ℚ) ^ (n * (B.natDegree - A.natDegree)) *
+            A.reverse.eval ((c : ℤ) ^ n)) / B.reverse.eval ((c : ℤ) ^ n)⌋ % (c : ℤ) ^ n) ∧
+      0 < B.reverse.coeff 0 := by
+  have hzero : PowerSeries.mk (fun _ => (0 : ℤ)) = 0 := by
+    ext n
+    simp
+  dsimp only
+  rw [reverse_one_add_X_coeff_zero]
+  simp [hzero]
+
+-- Compute both sides independently at base zero, then exercise the public counterexample.
+example :
+    let A : Polynomial ℤ := 0
+    let B : Polynomial ℤ := 1 + X
+    let n : ℕ := 1
+    let lhs := B.reverse.coeff 0 * ((0 : ℤ) + 1)
+    let rhs := (-((0 : ℤ) ^ (n ^ 2) * (0 : ℤ) ^ (n * (B.natDegree - A.natDegree)) *
+      A.reverse.eval ((0 : ℤ) ^ n))) % B.reverse.eval ((0 : ℤ) ^ n) % (0 : ℤ) ^ n
+    lhs = 1 ∧ rhs = 0 ∧ lhs ≠ rhs := by
+  dsimp only
+  exact ⟨by rw [reverse_one_add_X_coeff_zero]; simp, by simp,
+    mod_mod_of_pos_free_term_zero_numerator_counterexample 0⟩
