@@ -130,6 +130,15 @@ example :
   simp only [cov_bit]
   norm_num [bit]
 
+-- Client: specialize the page theorem's variance comparison to two independent draws and a
+-- constant second observable. The comparison includes equality when the covariance vanishes.
+example : Var[paired (fun _ ↦ 3); draws] ≤ Var[separate (fun _ ↦ 3); draws.prod draws] := by
+  have h := variance_common_random_numbers.{0, 0, 0}.1 (μ := coin) (f := bit) (g := fun _ ↦ 3)
+    MemLp.of_discrete MemLp.of_discrete (by decide : 0 < 2)
+  apply h.2.2.mpr
+  rw [cov_bit]
+  norm_num
+
 -- At the smallest allowed sample size the shared-bit variance is still zero,
 -- while the independent difference is -1, 0, 0, 1 (variance 1/2).
 example :
