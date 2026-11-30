@@ -60,8 +60,8 @@ public theorem jacobsthalLucas_mul_add_eq_integral (ℓ n r : ℕ) :
     (lucasV (kJacobsthalParams 1) (ℓ * n + r) : ℝ) =
       1 / 2 ^ (n + 1) * ∫ x in (-1 : ℝ)..1,
         (9 * n * J[1, ℓ] * J[1, r] + jL[1, ℓ] * jL[1, r] +
-            3 * (n + 1) * J[1, ℓ] * jL[1, r] * x) *
-          (jL[1, ℓ] + 3 * J[1, ℓ] * x) ^ ((n : ℤ) - 1) := by
+            3 * (n + 1) * J[1, ℓ] * jL[1, r] * x) * (jL[1, ℓ] + 3 * J[1, ℓ] * x) ^ ((n : ℤ) - 1)
+    := by
   have hshift (m : ℕ) :
       companionKJacobsthal 1 (lucasV (kJacobsthalParams 1) r)
           (lucasV (kJacobsthalParams 1) (r + 1)) m =
