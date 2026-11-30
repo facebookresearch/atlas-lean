@@ -5,6 +5,7 @@ Topological and smooth manifolds in low and high dimensions: surfaces, 3- and 4-
 - [Annulus theorem](annulus-theorem/README.md)
 - [Aspherical homology 4-spheres](aspherical-homology-4-spheres/README.md)
 - [Classification of surfaces](classification-of-surfaces/README.md)
+- [Simple closed curves on surfaces](simple-closed-curves-on-surfaces/README.md)
 - [Fragmentation norms on surface diffeomorphism groups](fragmentation-norms-on-surface-diffeomorphism-gr/README.md)
 - [Homeomorphism and diffeomorphism groups of spheres](homeomorphism-and-diffeomorphism-groups-of-spher/README.md)
 - [Linearity of 3-manifold groups](linearity-of-3-manifold-groups/README.md)
