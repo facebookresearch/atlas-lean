@@ -63,19 +63,19 @@ private abbrev cast2 := ZMod.castHom (by decide : 2 ∣ 6) (ZMod 2)
 private def reduce2 : M →ₗ⁅ℤ,ℤ⁆ V where
   toLinearMap :=
     (TrivialLieModule.equiv ℤ ℤ (ZMod 2)).symm.toLinearMap.comp
-      { toFun := fun m => cast2 m
+      ({ toFun := fun m => cast2 m
         map_add' := cast2.map_add
         map_smul' := by
           intro z m
           change cast2 (z • m) = z • cast2 m
-          exact map_zsmul cast2.toAddMonoidHom m z }
+          exact map_zsmul cast2.toAddMonoidHom z m } : M →ₗ[ℤ] ZMod 2)
   map_lie' := by
     intro x m
     apply (TrivialLieModule.equiv ℤ ℤ (ZMod 2)).injective
     rw [trivial_lie_zero ℤ V x]
     change cast2 (((2 : ℤ) • x) • m) = 0
     rw [map_zsmul]
-    simp only [zsmul_eq_mul, Int.cast_mul, show (2 : ZMod 2) = 0 by decide, zero_mul]
+    simp [zsmul_eq_mul, show (2 : ZMod 2) = 0 by decide]
 
 private def double : M →ₗ⁅ℤ,ℤ⁆ M where
   toLinearMap := (2 : ℤ) • LinearMap.id
