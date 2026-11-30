@@ -13,6 +13,10 @@ The proof has two independent parts: [INDUCED SUBGRAPH WITH PROPERTY Π belongs 
 ## Depends on
 
 - [INDUCED SUBGRAPH WITH PROPERTY Π as a decision problem](induced-subgraph-with-property-pi-dec.md)
+- [Is Hereditary](is-hereditary.md)
+- [Is Nontrivial](is-nontrivial.md)
+- [Recognizing a graph property](property-dec.md)
+- [The complexity class P](../../../complexity-classes/the-classes-p-np-and-conp/p.md)
 - [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on

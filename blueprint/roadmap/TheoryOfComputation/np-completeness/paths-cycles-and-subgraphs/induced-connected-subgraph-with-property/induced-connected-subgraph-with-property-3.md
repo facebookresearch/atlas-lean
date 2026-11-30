@@ -15,6 +15,10 @@ The proof has two independent parts: [INDUCED CONNECTED SUBGRAPH WITH PROPERTY Î
 ## Depends on
 
 - [INDUCED CONNECTED SUBGRAPH WITH PROPERTY Î  as a decision problem](induced-connected-subgraph-with-property-2.md)
+- [Is Hereditary](../induced-subgraph-with-property/is-hereditary.md)
+- [Is Connected Nontrivial](is-connected-nontrivial.md)
+- [Recognizing a graph property](../induced-subgraph-with-property/property-dec.md)
+- [The complexity class P](../../../complexity-classes/the-classes-p-np-and-conp/p.md)
 - [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
