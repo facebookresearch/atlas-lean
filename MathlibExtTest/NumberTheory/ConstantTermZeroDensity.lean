@@ -30,11 +30,12 @@ example :
     norm_num [P, Q, single_mul_single] at h
   · exact ⟨hdensity, hrec⟩
 
--- The all-zero sequence is uniformly recurrent even with no variables.
-example {p : ℕ} (hp : p.Prime) (P : AddMonoidAlgebra ℤ (Fin 0 → ℤ))
+-- With the nonzero constant Q = p every residue is zero, and the all-zero sequence is
+-- uniformly recurrent, so the theorem gives the identically-zero alternative.
+example {r p : ℕ} (hp : p.Prime) (P : AddMonoidAlgebra ℤ (Fin r → ℤ))
     (hP : ∃ n, (p : ℤ) ∣ (P ^ n).coeff 0) :
-    ∀ n, (p : ℤ) ∣ (P ^ n * 0).coeff 0 := by
-  apply (constantTerm_zero_density_mod_prime hp P hP 0).2.2.resolve_right
+    ∀ n, (p : ℤ) ∣ (P ^ n * single 0 (p : ℤ)).coeff 0 := by
+  apply (constantTerm_zero_density_mod_prime hp P hP (single 0 (p : ℤ))).2.2.resolve_right
   apply not_not.mpr
   intro i ℓ
   exact ⟨1, fun j _ => ⟨1, by decide, le_rfl, fun t _ => by simp⟩⟩
