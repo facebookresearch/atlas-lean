@@ -8,6 +8,7 @@ Smooth manifolds and smooth maps between them: immersions, submersions, transver
 - [Immersions](immersions/README.md)
 - [Regular level sets](regular-level-sets/README.md)
 - [Sard's theorem](sard-s-theorem/README.md)
+- [Mapping degree by integration](mapping-degree-by-integration/README.md)
 - [Sets with smooth boundary in boundaryless manifolds](sets-with-smooth-boundary-in-boundaryless-manifo/README.md)
 - [Stokes’ theorem on a manifold with smooth boundary](stokes-theorem-on-manifolds-with-boundary/README.md)
 - [Morse theory](morse-theory/README.md)
