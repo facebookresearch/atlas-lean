@@ -41,8 +41,8 @@ branches that subtend `b` genes. Given the genealogy these numbers, for the fami
 `b < n`, are independent Poisson counts with means `θ ℓ_{n,b}`, since the branches of different
 sizes are disjoint parts of the tree: this is `branchMutationKernel` with the branches of each
 size taken together, each family size `b` as one branch class of length `ℓ_{n,b}`.
-`sfsKernel Λ n θ` records the counts as a sequence `ℕ → ℕ`, with `0` at the sizes `b ≥ n` (where
-`ℓ_{n,b} = 0`), and `sfsMeasure Λ n θ` is the joint law of the genealogy and of its site
+`familySFSKernel Λ n θ` records the counts as a sequence `ℕ → ℕ`, with `0` at the sizes `b ≥ n`
+(where `ℓ_{n,b} = 0`), and `sfsMeasure Λ n θ` is the joint law of the genealogy and of its site
 frequency spectrum: a point is `(ω, N)`, with `N b = SFS_{n,b}`. As for
 `LambdaPartitionCoalescent.mutationKernel`, an infinite length is read as `0`
 (`ENNReal.toNNReal`); the lengths are finite almost surely when the holding times are, for instance
@@ -52,7 +52,7 @@ whenever `Λ ≠ 0`.
 
 * `familyLength Λ n b`: the total length `ℓ_{n,b}` of the branches that subtend exactly `b` of the
   `n` sampled genes.
-* `sfsKernel Λ n θ`: given the genealogy, the site frequency spectrum under infinite-sites
+* `familySFSKernel Λ n θ`: given the genealogy, the site frequency spectrum under infinite-sites
   mutation at rate `θ`.
 * `sfsMeasure Λ n θ`: the joint law of the genealogy and of its site frequency spectrum.
 
@@ -61,8 +61,8 @@ whenever `Λ ≠ 0`.
 * `familyLength_one`: `ℓ_{n,1}` is the external length `LambdaPartitionCoalescent.externalLength`.
 * `sum_familyLength`: `∑_{b ≤ n} ℓ_{n,b}` is the total length.
 * `measurable_familyLength`: `ℓ_{n,b}` is a random variable.
-* `map_sfsKernel_apply`: given the genealogy `ω`, `SFS_{n,b}` is Poisson with mean `θ ℓ_{n,b}(ω)`,
-  for every `b`.
+* `map_familySFSKernel_apply`: given the genealogy `ω`, `SFS_{n,b}` is Poisson with mean
+  `θ ℓ_{n,b}(ω)`, for every `b`.
 * `fst_sfsMeasure`: adding the mutations leaves the law of the genealogy unchanged.
 
 ## References
@@ -200,22 +200,22 @@ branch subtends, `N b` is the number of mutations carried by exactly `b` genes: 
 different sizes are disjoint parts of the tree, so these numbers are independent Poisson counts
 with means `θ ℓ_{n,b}` given the tree. An infinite length (`ENNReal.toNNReal` reads it as `0`)
 receives no mutation; the lengths are finite almost surely when the holding times are. -/
-def sfsKernel (n : ℕ) (θ : ℝ≥0) : Kernel (Steps n) (ℕ → ℕ) :=
+def familySFSKernel (n : ℕ) (θ : ℝ≥0) : Kernel (Steps n) (ℕ → ℕ) :=
   (branchMutationKernel θ (fun ω (b : Fin n) => (familyLength Λ n b ω).toNNReal)
     (measurable_familyLength_toNNReal Λ n)).map (extendCounts n)
 
-instance (n : ℕ) (θ : ℝ≥0) : IsMarkovKernel (sfsKernel Λ n θ) := by
-  unfold sfsKernel
+instance (n : ℕ) (θ : ℝ≥0) : IsMarkovKernel (familySFSKernel Λ n θ) := by
+  unfold familySFSKernel
   exact Kernel.IsMarkovKernel.map _ (measurable_extendCounts n)
 
 /-- **The site frequency spectrum given the genealogy.** Given the steps `ω`, the number
 `SFS_{n,b}` of mutations carried by exactly `b` genes is Poisson with mean `θ ℓ_{n,b}(ω)` (an
 infinite length read as `0`), for every `b`; for `b ≥ n` this is the law `Po(0) = δ₀`, since
 then `ℓ_{n,b} = 0`. -/
-theorem map_sfsKernel_apply (n : ℕ) (θ : ℝ≥0) (ω : Steps n) (b : ℕ) :
-    (sfsKernel Λ n θ ω).map (fun N => N b) =
+theorem map_familySFSKernel_apply (n : ℕ) (θ : ℝ≥0) (ω : Steps n) (b : ℕ) :
+    (familySFSKernel Λ n θ ω).map (fun N => N b) =
       poissonMeasure (θ * (familyLength Λ n b ω).toNNReal) := by
-  rw [sfsKernel, Kernel.map_apply _ (measurable_extendCounts n),
+  rw [familySFSKernel, Kernel.map_apply _ (measurable_extendCounts n),
     Measure.map_map (measurable_pi_apply b) (measurable_extendCounts n), branchMutationKernel,
     Kernel.comap_apply, piPoissonKernel_apply]
   by_cases h : b < n
@@ -232,12 +232,12 @@ theorem map_sfsKernel_apply (n : ℕ) (θ : ℝ≥0) (ω : Steps n) (b : ℕ) :
       poissonMeasure_zero]
 
 /-- The steps `ω` driving the Λ-coalescent of `n` genes (`inputMeasure Λ n`) together with, given
-them, the site frequency spectrum of `sfsKernel Λ n θ`; a point is `(ω, N)`, with `N b` the
+them, the site frequency spectrum of `familySFSKernel Λ n θ`; a point is `(ω, N)`, with `N b` the
 number `SFS_{n,b}` of mutations carried by exactly `b` genes. When the family lengths are finite
 almost surely under `inputMeasure Λ n`, it is the joint law of the genealogy and of its site
 frequency spectrum under infinite-sites mutation at rate `θ` per unit branch length. -/
 def sfsMeasure (n : ℕ) (θ : ℝ≥0) : Measure ((Steps n) × (ℕ → ℕ)) :=
-  inputMeasure Λ n ⊗ₘ sfsKernel Λ n θ
+  inputMeasure Λ n ⊗ₘ familySFSKernel Λ n θ
 
 instance (n : ℕ) (θ : ℝ≥0) : IsProbabilityMeasure (sfsMeasure Λ n θ) := by
   unfold sfsMeasure
