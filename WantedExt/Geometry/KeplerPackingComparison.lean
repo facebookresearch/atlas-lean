@@ -100,8 +100,9 @@ private def unitPacking {d : ℕ} (C : Set (E d)) (hC : IsPacking C) : Euclidean
 
 /-- **Agreement of the optimal sphere-packing constants.** In every natural-number dimension,
 Kepler's real supremum over open unit-ball packings is the real value of the extended
-nonnegative supremum over packings of arbitrary positive separation. Rescaling centers and
-observation radii by the same positive factor preserves the upper density. -/
+nonnegative supremum over packings of arbitrary positive separation. The proof normalizes a
+packing of separation `s` by scaling its centers, its separation, and the observation radii by
+`2 / s`; this rescaling preserves the upper density. -/
 lemma optimalDensity_eq_toReal (d : ℕ) : Δ d = (euclideanPackingDensity d).toReal := by
   let V : Set ℝ := {δ | ∃ C : Set (E d), IsPacking C ∧ density C = δ}
   let f (P : EuclideanPacking d) : ℝ := P.upperDensity.toReal
