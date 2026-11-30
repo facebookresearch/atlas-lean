@@ -88,10 +88,65 @@ private def scanBlocks {α : Type*} (q : Fin k → List α) : Blocks k → List 
 private def buckets {α : Type*} {d : Nat} (key : α → Fin d) (bs : List (List α)) : List (List α) :=
   (List.finRange d).flatMap fun c => (bs.map (slice key c)).filter (!·.isEmpty)
 
-/-- One dense pass. The `c`-bucket has one segment per old block that contributed `c`,
-in scan order. Dropping empty segments implements boundary tests on old block identifiers. -/
+private def scatter {d : Nat} (q : Fin k → List (Fin d))
+    (acc : Fin d → List (Fin k)) : List (Fin k) → (Fin d → List (Fin k)) × (Fin k → List (Fin d))
+  | [] => (acc, q)
+  | s :: z =>
+    match q s with
+    | [] => scatter q acc z
+    | c :: cs => scatter (fun u => if u = s then cs else q u)
+        (fun key => if key = c then s :: acc c else acc key) z
+
+private def distribute {d : Nat} (q : Fin k → List (Fin d)) : Blocks k → Fin d → Blocks k
+  | [] => fun _ => []
+  | b :: bs =>
+    let (bucket, q') := scatter q (fun _ => []) b
+    let tails := distribute q' bs
+    fun c => match bucket c with
+      | [] => tails c
+      | x :: xs => (x :: xs).reverse :: tails c
+
+/-- One dense pass. Cursor consumption writes the source identifier into its character bucket.
+Flushing the nonempty segments of each old block preserves both stable order and boundaries. -/
 def pass {d : Nat} (q : Fin k → List (Fin d)) (z : Blocks k) : Blocks k :=
-  (buckets Prod.snd (scanBlocks q z)).map (List.map Prod.fst)
+  (List.finRange d).flatMap (distribute q z)
+
+private theorem scatter_spec {d : Nat} (q : Fin k → List (Fin d)) (acc : Fin d → List (Fin k))
+    (z : List (Fin k)) :
+    scatter q acc z = (fun c => (((slice Prod.snd c (scan q z).1).map Prod.fst).reverse ++ acc c),
+      (scan q z).2) := by
+  induction z generalizing q acc with
+  | nil => simp [scatter, scan, slice]
+  | cons s z ih =>
+    cases eq : q s with
+    | nil => simpa [scatter, scan, eq] using ih q acc
+    | cons c cs =>
+      simp only [scatter, scan, eq, ih, Prod.mk.injEq, and_true]
+      funext ch
+      by_cases h : ch = c <;> simp [slice, h, Ne.symm, List.reverse_cons, List.append_assoc]
+
+private theorem distribute_spec {d : Nat} (q : Fin k → List (Fin d)) (z : Blocks k) (c : Fin d) :
+    distribute q z c = (((scanBlocks q z).map (slice Prod.snd c)).filter (!·.isEmpty)).map
+      (List.map Prod.fst) := by
+  induction z generalizing q with
+  | nil => rfl
+  | cons b bs ih =>
+    simp only [distribute, scatter_spec, List.append_nil, scanBlocks, List.map_cons,
+      List.filter_cons]
+    generalize slice Prod.snd c (scan q b).1 = l
+    cases l with
+    | nil => simp [ih]
+    | cons p ps =>
+      have hn : ((p.1 :: ps.map Prod.fst).reverse) ≠ [] := by simp
+      split <;> rename_i eq
+      · exact (hn eq).elim
+      · rw [← eq, List.reverse_reverse]
+        simp [ih]
+
+private theorem pass_eq {d : Nat} (q : Fin k → List (Fin d)) (z : Blocks k) :
+    pass q z = (buckets Prod.snd (scanBlocks q z)).map (List.map Prod.fst) := by
+  simp only [pass, buckets, List.map_flatMap]
+  exact List.flatMap_congr fun c _ => distribute_spec q z c
 
 private def seed {α : Type*} (q : Fin k → List α) : Blocks k :=
   let ids := (List.finRange k).flatMap fun s => (q s).map fun _ => s
@@ -431,7 +486,7 @@ private theorem levels_groups (w : Fin m → List (Fin σ)) (g : Fin m → Fin k
       funext s
       rw [local_slice]
       rfl
-    rw [levels, ih, pass, inp, scanBlocks_spec, projected_blocks]
+    rw [levels, ih, pass_eq, inp, scanBlocks_spec, projected_blocks]
     simp [groups, List.map_map, Function.comp_def, wordSrc, leftRow, bs]
 
 private def cells {α : Type*} (bs : List (List α)) : List Bool :=
