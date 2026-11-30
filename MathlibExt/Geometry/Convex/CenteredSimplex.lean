@@ -5,6 +5,20 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
+/-
+Portions of this file are adapted from:
+
+`ComparatorChallenges/F_EhrhartVolumeInequality.lean`, lines 15–22, in `openai/ten-proofs` at
+`94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6`.
+Copyright holder: not separately identified in the source file or its repository license.
+Licensed under the Apache License, Version 2.0
+(https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/LICENSE).
+Authors: OpenAI (project attribution; no individual authors named in the source).
+Adapted portions: the solid simplex description, the coordinate formula for the dilation,
+and the definition of the centered simplex as the image of the solid simplex.
+-/
+
 module
 
 public import Mathlib.Analysis.Convex.Basic
