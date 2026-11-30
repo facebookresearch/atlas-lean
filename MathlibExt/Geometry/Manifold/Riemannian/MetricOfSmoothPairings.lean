@@ -45,6 +45,7 @@ a `C^m` metric are `C^m` (`Bundle.ContMDiffRiemannianMetric.contMDiff_inner_appl
 
 * J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Graduate Texts in Mathematics 176,
   Springer, 2018, Chapter 2 (the definition of a Riemannian metric and its local description).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
