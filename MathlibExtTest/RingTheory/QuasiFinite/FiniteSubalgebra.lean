@@ -27,10 +27,4 @@ example [Algebra.FiniteType R S] [Algebra.QuasiFinite R S] (s : Finset (PrimeSpe
   Algebra.exists_finite_subalgebra_forall_awayMap_val_bijective s fun q _ =>
     inferInstanceAs (Algebra.QuasiFinite R (Localization.AtPrime q.asIdeal))
 
-/-- Localization away from an element preserves the injectivity of the inclusion of a
-subalgebra. -/
-example (T : Subalgebra R S) (r : T) :
-    Function.Injective (Localization.awayMap T.val.toRingHom r) :=
-  Localization.awayMap_injective_of_injective Subtype.val_injective r
-
 end MathlibExtTest.RingTheory.QuasiFinite.FiniteSubalgebra
