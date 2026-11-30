@@ -551,9 +551,9 @@ private theorem finrank_adeleBdd_quotient_single [IsCurveOver K F] (D : Divisor 
 
 Source: A. V. Sutherland, *Introduction to Arithmetic Geometry* (MIT 18.782), Lecture #22 notes,
 21 November 2013 (<https://math.mit.edu/classes/18.782/2023sp/LectureNotes22.pdf>),
-Lemma 22.8, p. 2: "For any two divisors $A \le B$ we have
+Lemma 22.8, p. 3: "For any two divisors $A \le B$ we have
 $\mathbb{A}(A) \subseteq \mathbb{A}(B)$ and
-$\dim \mathbb{A}(B)/\mathbb{A}(A) = \deg B - \deg A$". -/
+$\dim \mathbb{A}(B)/\mathbb{A}(A) = \deg B - \deg(A)$". -/
 public theorem _root_.AlgebraicCurve.finrank_adeleBdd_quotient [IsCurveOver K F]
     {D₁ D₂ : Divisor K F}
     (hD : D₁ ≤ D₂) :
@@ -964,8 +964,8 @@ finite-dimensional, and its dimension, the index of specialty `i(D)` (`indexOfSp
 
 Source: A. V. Sutherland, *Introduction to Arithmetic Geometry* (MIT 18.782), Lecture #22 notes,
 21 November 2013 (<https://math.mit.edu/classes/18.782/2023sp/LectureNotes22.pdf>),
-Definition 22.4 ($i(D) := g - 1 - r(D)$), Lemmas 22.9 and 22.10, and
-Theorem 22.11, pp. 2–3: "For any divisor $D \in \operatorname{Div}_k F$ we have
+Definition 22.4 ($i(D) := g - 1 - r(D)$), p. 2, Lemmas 22.9 and 22.10, p. 3, and
+Theorem 22.11, p. 4: "For any divisor $D \in \operatorname{Div}_k F$ we have
 $i(D) = \dim \mathbb{A}/(\mathbb{A}(D) + F)$". -/
 public theorem _root_.AlgebraicCurve.indexOfSpecialty_eq_of_genusReached [IsCurveOver K F]
     [Nonempty (Place K F)]
@@ -1253,7 +1253,7 @@ This is the generation part of Theorem 22.14 in the source below.
 
 Source: A. V. Sutherland, *Introduction to Arithmetic Geometry* (MIT 18.782), Lecture #22 notes,
 21 November 2013 (<https://math.mit.edu/classes/18.782/2023sp/LectureNotes22.pdf>),
-Definition 22.12 and Theorem 22.14 with its proof, pp. 3–4. The theorem states "Let $F/k$ be a
+Definition 22.12, p. 4, and Theorem 22.14 with its proof, p. 5. The theorem states "Let $F/k$ be a
 function field and let $\Omega$ be its space of Weil differentials. Then $\dim_F \Omega = 1$";
 its proof notes that $\Omega \neq 0$ and then shows that any two nonzero Weil differentials
 differ by a factor in $F$, which is the part stated here. -/
@@ -1310,7 +1310,7 @@ from `L(W - D)` onto `Ω(D)`.
 
 Source: A. V. Sutherland, *Introduction to Arithmetic Geometry* (MIT 18.782), Lecture #22 notes,
 21 November 2013 (<https://math.mit.edu/classes/18.782/2023sp/LectureNotes22.pdf>),
-Lemma 22.17 and Theorem 22.20 (Duality), pp. 4–5: "For any divisor $D$
+Lemma 22.17, p. 6, and Theorem 22.20 (Duality), p. 7: "For any divisor $D$
 and canonical divisor $W = \operatorname{div} \omega$, the linear map
 $\varphi : L(W - D) \to \Omega(D)$ defined by $\varphi(f) = f\omega$ is an isomorphism of
 $k$-vector spaces". -/
