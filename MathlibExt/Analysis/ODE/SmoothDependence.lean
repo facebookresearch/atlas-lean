@@ -48,6 +48,7 @@ derivative is the solution operator `ODE.linearSolutionOperator` of
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer, 2013, Theorem D.5 (the case
   `k ≥ 1`; the case `k = 0` is in `MathlibExt.Analysis.ODE.VariationalEquation`).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
