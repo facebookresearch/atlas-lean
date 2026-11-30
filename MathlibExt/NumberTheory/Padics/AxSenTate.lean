@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.Padics.AxSenLemma
+public import MathlibExt.Analysis.Normed.Field.SpectralNormAlgEquiv
+public import Mathlib.Analysis.Normed.Algebra.Ultra
 public import Mathlib.Analysis.Normed.Group.Uniform
 public import Mathlib.FieldTheory.Galois.Infinite
 public import Mathlib.Topology.Algebra.Valued.NormedValued
@@ -38,6 +40,15 @@ B. Conrad for Proposition 2.1.2: approximate `x ∈ C` by `y ∈ L`; if `x` is f
   `K`-algebra, `C ^ Gal(L / K) = K`.
 * `AxSenTate.forall_mem_map_eq_iff_mem_closure_fixedField`: for a closed subgroup `H` of
   `Gal(L / K)`, `C ^ H` is the closure of the fixed field `L ^ H`.
+* `AxSenTate.forall_map_eq_iff_mem_range_of_isUltrametricDist` and
+  `AxSenTate.forall_mem_map_eq_iff_mem_closure_fixedField_of_isUltrametricDist`: the last two
+  results with no norm hypothesis, for a complete nontrivially normed field `K` of characteristic
+  `0` with an ultrametric norm and `‖p‖ < 1`, and an algebraically closed normed field `L` that is
+  a normed `K`-algebra, algebraic over `K` (for instance an algebraic closure of `K` with the
+  spectral norm). Their input is `NormedAlgebra.norm_algEquiv`
+  (`MathlibExt.Analysis.Normed.Field.SpectralNormAlgEquiv`): every `σ ∈ Gal(L / K)` preserves the
+  norm, because the norm of `L` is the spectral norm; the norm of `L` is ultrametric by Mathlib's
+  `IsUltrametricDist.of_normedAlgebra`.
 * For `ℂ_p = PadicComplex p` and a finite extension `K` of `ℚ_p` in `ℚ̄_p` (including `K = ℚ_p`),
   `ℂ_p ^ Gal(ℚ̄_p / K) = K` with no hypothesis is the existing
   `PadicComplex.forall_completionGalois_eq_self_iff_mem_range`; the test file derives the cases
@@ -45,10 +56,16 @@ B. Conrad for Proposition 2.1.2: approximate `x ∈ C` by `y ∈ L`; if `x` is f
 
 ## Scope
 
-In the general statements the invariance of the norm under `Gal(L / E)` is a hypothesis. For
-`L = PadicAlgCl p`, whose norm is the spectral norm of `ℚ_[p]`, it holds by
-`spectralNorm_eq_of_equiv`, as the test file shows. For a general complete nonarchimedean field
-`K` and an algebraic closure `L`, the invariance is not proved here.
+In the general statements the invariance of the norm under `Gal(L / E)` is a hypothesis. For a
+complete nontrivially normed field `K` with an ultrametric norm and a normed field `L` that is a
+normed `K`-algebra, algebraic over `K`, the hypothesis is discharged: by Mathlib's
+`NormedAlgebra.norm_eq_spectralNorm` (uniqueness of the extension of the norm of `K`) the norm of
+`L` is the spectral norm on `L` over `K`, which every `K`-automorphism preserves
+(`spectralNorm_eq_of_equiv`). This covers an algebraic closure `L` of `K` carrying the spectral
+norm (`spectralNorm.normedField`, `spectralNorm.normedAlgebra`), with `C` its completion, and
+`L = PadicAlgCl p` over `K = ℚ_[p]`, as the test file shows. The norm of `K` is assumed nontrivial,
+as in Mathlib's uniqueness result; in characteristic `0` the hypothesis `‖p‖ < 1` makes it so
+anyway, since `0 < ‖p‖ < 1`.
 Fontaine–Ouyang ask Question 4.8 for a complete nonarchimedean field `K`, and Brinon–Conrad state
 Proposition 2.1.2 for a `p`-adic field `K` (complete, discretely valued, of characteristic `0`,
 with perfect residue field of characteristic `p`); here `K` may be any field over which `L` is
@@ -191,7 +208,9 @@ closed field of characteristic `0` with a nonarchimedean norm, algebraic over `K
 `‖p‖ < 1` in `L`. An element `x` of the completion `C` of `L` is fixed by the extension of every
 `σ ∈ Gal(L / K)` if and only if `x` is the image of an element of `K`. For `K = ℚ_[p]` and
 `L = PadicAlgCl p` the norm hypothesis holds by `spectralNorm_eq_of_equiv`; for `ℂ_[p]` the
-hypothesis-free statement is `PadicComplex.forall_completionGalois_eq_self_iff_mem_range`. -/
+hypothesis-free statement is `PadicComplex.forall_completionGalois_eq_self_iff_mem_range`. For a
+nontrivially normed `K` with an ultrametric norm the norm hypothesis is discharged in
+`AxSenTate.forall_map_eq_iff_mem_range_of_isUltrametricDist`. -/
 theorem forall_map_eq_iff_mem_range {K : Type*} [NormedField K] [CompleteSpace K]
     [NormedAlgebra K L] [Algebra.IsAlgebraic K L]
     (hσ : ∀ (σ : L ≃ₐ[K] L) (x : L), ‖σ x‖ = ‖x‖) (p : ℕ) [Fact p.Prime] (hp1 : ‖(p : L)‖ < 1)
@@ -209,7 +228,9 @@ characteristic `0` with a nonarchimedean norm, algebraic over a field `K`, such 
 `σ ∈ Gal(L / K)` preserves the norm, let `p` be a prime with `‖p‖ < 1`, and let `H` be a closed
 subgroup of `Gal(L / K)` (for the Krull topology). An element `x` of the completion `C` of `L` is
 fixed by the extension `Completion.map σ` of every `σ ∈ H` if and only if `x` lies in the closure
-in `C` of the fixed field `L ^ H`. -/
+in `C` of the fixed field `L ^ H`. If `K` is complete and nontrivially normed with an ultrametric
+norm and `L` is a normed `K`-algebra, the norm hypothesis is discharged in
+`AxSenTate.forall_mem_map_eq_iff_mem_closure_fixedField_of_isUltrametricDist`. -/
 theorem forall_mem_map_eq_iff_mem_closure_fixedField {K : Type*} [Field K] [Algebra K L]
     [Algebra.IsAlgebraic K L] (H : ClosedSubgroup Gal(L/K))
     (hσ : ∀ (σ : L ≃ₐ[K] L) (x : L), ‖σ x‖ = ‖x‖) (p : ℕ) [Fact p.Prime] (hp1 : ‖(p : L)‖ < 1)
@@ -240,5 +261,81 @@ theorem forall_mem_map_eq_iff_mem_closure_fixedField {K : Type*} [Field K] [Alge
     exact hx (IntermediateField.fixingSubgroupEquiv F ⟨σ, hmem⟩)
 
 end Main
+
+section SpectralNorm
+
+variable {K : Type*} [NontriviallyNormedField K] [IsUltrametricDist K] [CompleteSpace K]
+  {L : Type*} [NormedField L] [NormedAlgebra K L] [Algebra.IsAlgebraic K L]
+
+variable [CharZero K] [IsAlgClosed L]
+
+/-- **The Ax–Sen–Tate theorem, `C ^ G_K = K`, for a complete field of characteristic `0` and
+residue characteristic `p`, with no norm hypothesis**
+(J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, Proposition 4.9, (4.5) in
+characteristic `0`, §4.1, p. 91, proof pp. 91–92; O. Brinon and B. Conrad, *CMI summer school
+notes on p-adic Hodge theory*, Proposition 2.1.2 for `H = G_K`, p. 12). Let `K` be a complete
+nontrivially normed field of characteristic `0` with an ultrametric norm, let `p` be a prime with
+`‖p‖ < 1` in `K`, and let `L` be an algebraically closed normed field that is a normed
+`K`-algebra, algebraic over `K` (so `L` is an algebraic closure of `K` and its norm is the spectral
+norm). An element `x` of the completion `C` of `L` is fixed by the extension `Completion.map σ` of
+every `σ ∈ Gal(L / K)` if and only if `x` is the image of an element of `K`. This is
+`AxSenTate.forall_map_eq_iff_mem_range` with its norm hypothesis discharged by
+`NormedAlgebra.norm_algEquiv`.
+
+Comparison with the sources: `L` is the algebraic closure `K̄` of `K` (equal to its separable
+closure, as `K` has characteristic `0`), `UniformSpace.Completion L` is the field `C` of the
+sources, the completion of `K̄`, and `Completion.map σ` is the extension of `σ ∈ G_K` to `C` by
+continuity (Fontaine–Ouyang, the paragraph before Question 4.8, p. 91; Brinon–Conrad, the
+paragraph before Proposition 2.1.2, p. 12). Fontaine–Ouyang state the result for any complete
+nonarchimedean field `K`, Brinon–Conrad for a `p`-adic field `K` (their Definition 1.3.1:
+characteristic `0`, complete for a discrete valuation, with perfect residue field of
+characteristic `p`), which satisfies the hypotheses here. The valuation need not be discrete nor
+the residue field perfect. Not covered: Fontaine–Ouyang's case of characteristic `p` (where
+`C ^ G_K` is the completion of the perfect closure of `K`), and in characteristic `0` a field `K`
+of residue characteristic `0`, where no prime has `‖p‖ < 1`. -/
+theorem forall_map_eq_iff_mem_range_of_isUltrametricDist (p : ℕ) [Fact p.Prime]
+    (hp1 : ‖(p : K)‖ < 1) (x : Completion L) :
+    (∀ σ : L ≃ₐ[K] L, Completion.map σ x = x) ↔
+      x ∈ Set.range fun a : K => ((algebraMap K L a : L) : Completion L) := by
+  have : IsUltrametricDist L := IsUltrametricDist.of_normedAlgebra K
+  have : CharZero L := charZero_of_injective_algebraMap (algebraMap K L).injective
+  refine forall_map_eq_iff_mem_range NormedAlgebra.norm_algEquiv p ?_ x
+  rwa [← map_natCast (algebraMap K L), norm_algebraMap']
+
+/-- **The Ax–Sen–Tate theorem for a closed subgroup, for a complete field of characteristic `0` and
+residue characteristic `p`, with no norm hypothesis**
+(J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, Proposition 4.9, (4.4) in
+characteristic `0`, §4.1, p. 91, proof pp. 91–92; O. Brinon and B. Conrad, *CMI summer school
+notes on p-adic Hodge theory*, Proposition 2.1.2, p. 12). Let `K` be a complete nontrivially
+normed field of characteristic `0` with an ultrametric norm, let `p` be a prime with `‖p‖ < 1` in
+`K`, let `L` be an algebraically closed normed field that is a normed `K`-algebra, algebraic over
+`K`, and let `H` be a closed subgroup of `Gal(L / K)` (for the Krull topology). An element `x` of
+the completion `C` of `L` is fixed by the extension `Completion.map σ` of every `σ ∈ H` if and
+only if `x` lies in the closure in `C` of the fixed field `L ^ H`. This is
+`AxSenTate.forall_mem_map_eq_iff_mem_closure_fixedField` with its norm hypothesis discharged by
+`NormedAlgebra.norm_algEquiv`.
+
+Comparison with the sources: `L`, `UniformSpace.Completion L` and `Completion.map σ` are the
+algebraic closure `K̄`, the field `C` and the action of `G_K` on `C` by continuity, as in
+`AxSenTate.forall_map_eq_iff_mem_range_of_isUltrametricDist`; `H` is a closed subgroup of `G_K`
+and `L ^ H` is the field written `L = (K^s)^H` by Fontaine–Ouyang and `L = K̄^H` by
+Brinon–Conrad. Since `C` is complete, the closure of `L ^ H` in `C` is its completion, written `L̂`
+in the sources, so the statement is their `C ^ H = L̂`. The hypotheses on `K` compare with the
+sources as for `AxSenTate.forall_map_eq_iff_mem_range_of_isUltrametricDist`. Not covered:
+Fontaine–Ouyang's case of characteristic `p` (completion of the perfect closure of `L ^ H`), a
+field `K` of residue characteristic `0`, and Brinon–Conrad's clause for an open subgroup `H` (then
+`C ^ H` is the finite extension `L ^ H` of `K`), which is not stated separately. -/
+theorem forall_mem_map_eq_iff_mem_closure_fixedField_of_isUltrametricDist
+    (H : ClosedSubgroup Gal(L/K)) (p : ℕ) [Fact p.Prime] (hp1 : ‖(p : K)‖ < 1)
+    (x : Completion L) :
+    (∀ σ ∈ H, Completion.map σ x = x) ↔
+      x ∈ closure (Set.range fun a : IntermediateField.fixedField (H : Subgroup Gal(L/K)) =>
+        ((a : L) : Completion L)) := by
+  have : IsUltrametricDist L := IsUltrametricDist.of_normedAlgebra K
+  have : CharZero L := charZero_of_injective_algebraMap (algebraMap K L).injective
+  refine forall_mem_map_eq_iff_mem_closure_fixedField H NormedAlgebra.norm_algEquiv p ?_ x
+  rwa [← map_natCast (algebraMap K L), norm_algebraMap']
+
+end SpectralNorm
 
 end AxSenTate
