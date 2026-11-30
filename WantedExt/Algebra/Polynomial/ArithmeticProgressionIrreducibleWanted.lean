@@ -84,6 +84,7 @@ public theorem_wanted arithProgPoly_irreducible_of_primitiveRoot {m a d p : ℕ}
     (hroot : orderOf (p : ZMod (m + 1)) = m) :
     Irreducible (∑ i ∈ Finset.range (m + 1), C ((a : ℤ) + i * d) * X ^ (m - i))
 
+
 /-- **Exact floor at a power of the auxiliary root (single exponent).** Let $m \ge 2$, let $a$,
 $d$ be positive integers, and let $p$ be an integer with $1 \le p \le m - 1$ and
 $p(m - p)d^2 < 2a$. If $\lambda > 0$ is a real number with
