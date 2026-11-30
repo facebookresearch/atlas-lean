@@ -204,9 +204,11 @@ and $\bar x_{n'+1}, \dots, \bar x_{n-1}$ in $\mathbb{Z}_{n'}$ has a consecutive 
 zero-sum.
 
 Write $U(n)$ for the unit group of $\mathbb{Z}_n$ and $C_{U(n)}(n)$ for the least positive $k$ such
-that every sequence of length $k$ in $\mathbb{Z}_n$ has a consecutive unit-weighted zero-sum. Since
-$C_{U(n)}(n) = n$, the sequences on the left are the $C$-extremal sequences for $U(n)$: those of
-length $C_{U(n)}(n) - 1$ with no consecutive unit-weighted zero-sum.
+that every sequence of length $k$ in $\mathbb{Z}_n$ has a consecutive unit-weighted zero-sum.
+The separate wanted statement `MetaMathlibExt.unit_weighted_zero_sum_constants` would give
+$C_{U(n)}(n) = 2^{\Omega(n)} = n$ in this case; that identity is not proved here. With that
+identity, the sequences on the left are the $C$-extremal sequences for $U(n)$: those of length
+$C_{U(n)}(n) - 1$ with no consecutive unit-weighted zero-sum.
 
 Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
 of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Theorem 6.8 (`integers-2024-A38-thm-6-8`). -/
