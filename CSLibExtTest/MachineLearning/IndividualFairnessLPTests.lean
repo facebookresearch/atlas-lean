@@ -40,6 +40,13 @@ theorem ind_fair : IsLipschitzFair d01 ind := by
 theorem expectedLoss_ind : expectedLoss loss01 ind = 0 := by
   simp [expectedLoss, Fin.sum_univ_two, ind, loss01]
 
+def lossW : Fin 2 → Fin 2 → ℝ := fun x a => if x = a ∧ x = 1 then 2 else 0
+
+/-- The uniform average is visible on a nonzero loss: deterministic rows with losses
+`0` and `2` give expected loss `1`, not `2`. -/
+example : expectedLoss lossW ind = 1 := by
+  simp [expectedLoss, Fin.sum_univ_two, ind, lossW]
+
 theorem expectedLoss_nonneg {M : Fin 2 → Fin 2 → ℝ} (hM : IsLipschitzFair d01 M) :
     0 ≤ expectedLoss loss01 M := by
   rw [expectedLoss]
