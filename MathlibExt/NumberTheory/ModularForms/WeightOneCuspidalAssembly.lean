@@ -136,19 +136,20 @@ Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. É
 7 (1974), 507–530, §§8.5–8.6, pp. 525–526. -/
 theorem exists_galoisRep_complex (hCheb : ChebotarevDensity) {K : Type} [Field K] [NumberField K]
     (σK : K →+* ℂ) {N : ℕ} (hN : N ≠ 0) (a e : ℕ → 𝓞 K) {L : Set ℕ} (hL : L.Infinite)
-    (hLp : ∀ ℓ ∈ L, ℓ.Prime) (v : ℕ → HeightOneSpectrum (𝓞 K)) (r : ∀ ℓ : ℕ, 𝓞 K →+* ZMod ℓ)
-    (hker : ∀ ℓ ∈ L, RingHom.ker (r ℓ) = (v ℓ).asIdeal) (ρ : ∀ ℓ : ℕ, GQ →* GL (Fin 2) (ZMod ℓ))
+    (hLp : ∀ ℓ ∈ L, ℓ.Prime) (v : ℕ → HeightOneSpectrum (𝓞 K)) (r : ∀ ℓ ∈ L, 𝓞 K →+* ZMod ℓ)
+    (hker : ∀ ℓ (hℓ : ℓ ∈ L), RingHom.ker (r ℓ hℓ) = (v ℓ).asIdeal)
+    (ρ : ∀ ℓ : ℕ, GQ →* GL (Fin 2) (ZMod ℓ))
     (hopen : ∀ ℓ ∈ L, IsOpen ((ρ ℓ).ker : Set GQ)) {A : ℕ}
     (hA : ∀ ℓ ∈ L, Nat.card (ρ ℓ).range ≤ A) {s : Multiset (𝓞 K)}
     (hs : (X ^ A.factorial - 1 : (𝓞 K)[X]) = (s.map fun ζ => X - C ζ).prod)
     (hunr : ∀ ℓ ∈ L, ∀ p : ℕ, p.Prime → ¬p ∣ N * ℓ →
       ∀ 𝔭 : Ideal (integralClosure ℤ (AlgebraicClosure ℚ)), 𝔭.IsMaximal →
         𝔭.under ℤ = Ideal.span {(p : ℤ)} → ∀ σ ∈ 𝔭.inertia GQ, ρ ℓ σ = 1)
-    (hfrob : ∀ ℓ ∈ L, ∀ p : ℕ, p.Prime → ¬p ∣ N * ℓ →
+    (hfrob : ∀ ℓ (hℓ : ℓ ∈ L), ∀ p : ℕ, p.Prime → ¬p ∣ N * ℓ →
       ∀ 𝔭 : Ideal (integralClosure ℤ (AlgebraicClosure ℚ)), 𝔭.IsMaximal →
         𝔭.under ℤ = Ideal.span {(p : ℤ)} → ∀ σ : GQ, IsArithFrobAt ℤ σ 𝔭 →
           (ρ ℓ σ : Matrix (Fin 2) (Fin 2) (ZMod ℓ)).charpolyRev =
-            (frobPoly (a p) (e p)).map (r ℓ)) :
+            (frobPoly (a p) (e p)).map (r ℓ hℓ)) :
     ∃ ρC : GQ →* GL (Fin 2) ℂ, IsOpen (ρC.ker : Set GQ) ∧
       (∀ p : ℕ, p.Prime → ¬p ∣ N →
         ∀ 𝔭 : Ideal (integralClosure ℤ (AlgebraicClosure ℚ)), 𝔭.IsMaximal →
@@ -168,30 +169,37 @@ theorem exists_galoisRep_complex (hCheb : ChebotarevDensity) {K : Type} [Field K
   let B : Set (Ideal (𝓞 K)) := {𝔭 | 𝔭.IsPrime ∧
     ¬Set.InjOn (Polynomial.map (Ideal.Quotient.mk 𝔭)) (Yf : Set (𝓞 K)[X])}
   have hB : B.Finite := Polynomial.finite_setOf_isPrime_not_injOn_map Yf
-  have hinj : Set.InjOn (fun ℓ => RingHom.ker (r ℓ)) L := fun ℓ hℓ ℓ' hℓ' h => by
+  have hinj : Set.InjOn (fun ℓ => (v ℓ).asIdeal) L := fun ℓ hℓ ℓ' hℓ' h => by
     by_contra hne
-    exact Polynomial.ker_ne_ker_of_prime (hLp ℓ' hℓ') (hLp ℓ hℓ) hne (r ℓ) (r ℓ') h
+    refine Polynomial.ker_ne_ker_of_prime (hLp ℓ' hℓ') (hLp ℓ hℓ) hne (r ℓ hℓ) (r ℓ' hℓ') ?_
+    rw [hker, hker]
+    exact h
   let L' : Set ℕ :=
-    (L \ {ℓ | ℓ ≤ A}) \ (L ∩ (fun ℓ => RingHom.ker (r ℓ)) ⁻¹' B)
-  have hfin : (L ∩ (fun ℓ => RingHom.ker (r ℓ)) ⁻¹' B).Finite := by
-    refine Set.Finite.of_finite_image (f := fun ℓ => RingHom.ker (r ℓ)) (hB.subset ?_)
+    (L \ {ℓ | ℓ ≤ A}) \ (L ∩ (fun ℓ => (v ℓ).asIdeal) ⁻¹' B)
+  have hfin : (L ∩ (fun ℓ => (v ℓ).asIdeal) ⁻¹' B).Finite := by
+    refine Set.Finite.of_finite_image (f := fun ℓ => (v ℓ).asIdeal) (hB.subset ?_)
       (hinj.mono Set.inter_subset_left)
     rintro _ ⟨x, hx, rfl⟩
     exact hx.2
   have hL' : L'.Infinite := (hL.sdiff (Set.finite_le_nat A)).sdiff hfin
   have hL'L : ∀ ℓ ∈ L', ℓ ∈ L := fun ℓ hℓ => hℓ.1.1
   have hL'A : ∀ ℓ ∈ L', A < ℓ := fun ℓ hℓ => Nat.lt_of_not_le hℓ.1.2
-  have hYℓ : ∀ ℓ ∈ L', ∀ α ∈ s, ∀ β ∈ s, ∀ α' ∈ s, ∀ β' ∈ s,
-      ((1 - C α * X) * (1 - C β * X)).map (r ℓ) = ((1 - C α' * X) * (1 - C β' * X)).map (r ℓ) →
+  have hYℓ : ∀ ℓ (hℓ : ℓ ∈ L'), ∀ α ∈ s, ∀ β ∈ s, ∀ α' ∈ s, ∀ β' ∈ s,
+      ((1 - C α * X) * (1 - C β * X)).map (r ℓ (hL'L ℓ hℓ)) =
+          ((1 - C α' * X) * (1 - C β' * X)).map (r ℓ (hL'L ℓ hℓ)) →
         (1 - C α * X) * (1 - C β * X) = (1 - C α' * X) * (1 - C β' * X) := by
     intro ℓ hℓ α hα β hβ α' hα' β' hβ' h
     have : Fact ℓ.Prime := ⟨hLp ℓ (hL'L ℓ hℓ)⟩
-    have hinjℓ : Set.InjOn (Polynomial.map (Ideal.Quotient.mk (RingHom.ker (r ℓ))))
+    have hinjℓ : Set.InjOn (Polynomial.map (Ideal.Quotient.mk (v ℓ).asIdeal))
         (Yf : Set (𝓞 K)[X]) := by
       by_contra hc
-      exact hℓ.2 ⟨hL'L ℓ hℓ, RingHom.ker_isPrime _, hc⟩
-    exact hinjℓ (hmemY α hα β hβ) (hmemY α' hα' β' hβ')
-      (Polynomial.map_mk_ker_eq_of_map_eq _ h)
+      refine hℓ.2 ⟨hL'L ℓ hℓ, ?_, hc⟩
+      change (v ℓ).asIdeal.IsPrime
+      rw [← hker ℓ (hL'L ℓ hℓ)]
+      exact RingHom.ker_isPrime _
+    have h' := Polynomial.map_mk_ker_eq_of_map_eq _ h
+    rw [hker] at h'
+    exact hinjℓ (hmemY α hα β hβ) (hmemY α' hα' β' hβ') h'
   -- the Frobenius polynomials lie in `Y` (§8.5)
   have hPY : ∀ p : ℕ, p.Prime → ¬p ∣ N →
       ∀ 𝔭 : Ideal (integralClosure ℤ (AlgebraicClosure ℚ)), 𝔭.IsMaximal →
@@ -199,8 +207,8 @@ theorem exists_galoisRep_complex (hCheb : ChebotarevDensity) {K : Type} [Field K
           ∃ α ∈ s, ∃ β ∈ s, frobPoly (a p) (e p) = (1 - C α * X) * (1 - C β * X) := by
     intro p hp hpN 𝔭 h𝔭 hp𝔭 σ hσ
     refine Polynomial.exists_roots_of_unity_of_forall_charpolyRev_mem hs
-      (hL.sdiff (Set.finite_singleton p)) (fun ℓ hℓ => hLp ℓ hℓ.1) r (fun ℓ => (ρ ℓ).range)
-      (fun ℓ hℓ => hA ℓ hℓ.1) fun ℓ hℓ => ⟨ρ ℓ σ, ⟨σ, rfl⟩, ?_⟩
+      (hL.sdiff (Set.finite_singleton p)) (fun ℓ hℓ => hLp ℓ hℓ.1) (fun ℓ hℓ => r ℓ hℓ.1)
+      (fun ℓ => (ρ ℓ).range) (fun ℓ hℓ => hA ℓ hℓ.1) fun ℓ hℓ => ⟨ρ ℓ σ, ⟨σ, rfl⟩, ?_⟩
     exact hfrob ℓ hℓ.1 p hp (not_dvd_mul_of_ne hp (hLp ℓ hℓ.1) hpN fun h => hℓ.2 h.symm) 𝔭 h𝔭
       hp𝔭 σ hσ
   -- two primes `ℓ₀ ≠ ℓ₁` in `L'`
@@ -222,7 +230,7 @@ theorem exists_galoisRep_complex (hCheb : ChebotarevDensity) {K : Type} [Field K
                 ((algebraMap K ((v ℓ).adicCompletion K)).comp (algebraMap (𝓞 K) K))) := by
     intro ℓ hℓ
     have : Fact ℓ.Prime := ⟨hLp ℓ (hL'L ℓ hℓ)⟩
-    exact exists_lift_adicCompletion (v ℓ) (r ℓ) (hker ℓ (hL'L ℓ hℓ)) a e (ρ ℓ)
+    exact exists_lift_adicCompletion (v ℓ) (r ℓ (hL'L ℓ hℓ)) (hker ℓ (hL'L ℓ hℓ)) a e (ρ ℓ)
       (hopen ℓ (hL'L ℓ hℓ)) (hA ℓ (hL'L ℓ hℓ)) (hL'A ℓ hℓ) hs (hYℓ ℓ hℓ) (hunr ℓ (hL'L ℓ hℓ))
       (hfrob ℓ (hL'L ℓ hℓ)) fun p hp hpN =>
         hPY p hp fun h => hpN (dvd_mul_of_dvd_left h ℓ)
