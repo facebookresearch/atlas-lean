@@ -44,6 +44,7 @@ This file collects topological facts about covering maps (`IsCoveringMap`):
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Appendix A (covering maps),
   Exercises A.75 and A.76 and Proposition A.79 (coverings of simply connected spaces), and
   Lemma 15.39 (restriction to a component).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
