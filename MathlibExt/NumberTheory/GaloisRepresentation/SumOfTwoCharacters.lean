@@ -150,16 +150,15 @@ private theorem pow_mod_of_pow_eq_one {M : Type*} [Monoid M] {ζ : M} {m : ℕ} 
     (a : ℕ) : ζ ^ (a % m) = ζ ^ a := by
   conv_rhs => rw [← Nat.div_add_mod a m, pow_add, pow_mul, hζ, one_pow, one_mul]
 
--- The action of `Gal(ℚ̄/ℚ)` on the `N`-th roots of unity, `σ ζ = ζ ^ a`, as `a ∈ (ℤ/N)ˣ`.
-noncomputable def galoisModN : (Qbar ≃ₐ[ℚ] Qbar) →* (ZMod N)ˣ where
-  toFun σ := modularCyclotomicCharacter Qbar
-    (HasEnoughRootsOfUnity.natCard_rootsOfUnity Qbar N) σ.toRingEquiv
-  map_one' := map_one (modularCyclotomicCharacter Qbar _)
-  map_mul' σ τ := map_mul (modularCyclotomicCharacter Qbar _) σ.toRingEquiv τ.toRingEquiv
+-- The action of `Gal(ℚ̄/ℚ)` on the `N`-th roots of unity, `σ ζ = ζ ^ a`, as `a ∈ (ℤ/N)ˣ`:
+-- Mathlib's mod-`N` cyclotomic character, on the automorphisms of `ℚ̄` over `ℚ`.
+local notation "κ[" N "]" => MonoidHom.comp (modularCyclotomicCharacter Qbar
+  (HasEnoughRootsOfUnity.natCard_rootsOfUnity Qbar N))
+  (MulSemiringAction.toRingAut (Qbar ≃ₐ[ℚ] Qbar) Qbar)
 
--- The defining property of `galoisModN N`: `σ ζ = ζ ^ a` for `ζ ^ N = 1`.
-theorem galoisModN_spec (σ : Qbar ≃ₐ[ℚ] Qbar) {ζ : Qbar} (hζ : ζ ^ N = 1) :
-    σ ζ = ζ ^ ((galoisModN N σ : ZMod N)).val := by
+-- The defining property of `κ_N`: `σ ζ = ζ ^ a` for `ζ ^ N = 1`.
+private theorem kappa_spec (σ : Qbar ≃ₐ[ℚ] Qbar) {ζ : Qbar} (hζ : ζ ^ N = 1) :
+    σ ζ = ζ ^ ((κ[N] σ : ZMod N)).val := by
   have hζ0 : ζ ≠ 0 := by
     rintro rfl
     rw [zero_pow (NeZero.ne N)] at hζ
@@ -168,19 +167,20 @@ theorem galoisModN_spec (σ : Qbar ≃ₐ[ℚ] Qbar) {ζ : Qbar} (hζ : ζ ^ N =
     rw [mem_rootsOfUnity]
     ext
     simpa using hζ
-  exact modularCyclotomicCharacter.spec Qbar _ σ.toRingEquiv hmem
+  exact modularCyclotomicCharacter.spec Qbar _ (MulSemiringAction.toRingAut _ Qbar σ) hmem
 
--- Uniqueness: `galoisModN N σ` is the class `c` with `σ ζ = ζ ^ c` for all `ζ ^ N = 1`.
-theorem eq_galoisModN (σ : Qbar ≃ₐ[ℚ] Qbar) {c : ZMod N}
-    (h : ∀ ζ : Qbar, ζ ^ N = 1 → σ ζ = ζ ^ c.val) : c = galoisModN N σ :=
-  modularCyclotomicCharacter.unique Qbar _ σ.toRingEquiv fun t ht => h t (by
+-- Uniqueness: `κ_N(σ)` is the class `c` with `σ ζ = ζ ^ c` for all `ζ ^ N = 1`.
+private theorem eq_kappa (σ : Qbar ≃ₐ[ℚ] Qbar) {c : ZMod N}
+    (h : ∀ ζ : Qbar, ζ ^ N = 1 → σ ζ = ζ ^ c.val) : c = κ[N] σ :=
+  modularCyclotomicCharacter.unique Qbar _ (MulSemiringAction.toRingAut _ Qbar σ) fun t ht =>
+    h t (by
     rw [mem_rootsOfUnity] at ht
     simpa using congrArg Units.val ht)
 
--- `galoisModN N` is trivial on an open subgroup: the elements fixing the `N`-th roots of unity.
-theorem exists_isOpen_forall_galoisModN_eq_one :
+-- `κ_N` is trivial on an open subgroup: the elements fixing the `N`-th roots of unity.
+private theorem exists_isOpen_forall_kappa_eq_one :
     ∃ H : Subgroup ((Qbar ≃ₐ[ℚ] Qbar)), IsOpen (H : Set ((Qbar ≃ₐ[ℚ] Qbar))) ∧
-      ∀ τ ∈ H, galoisModN N τ = 1 := by
+      ∀ τ ∈ H, κ[N] τ = 1 := by
   classical
   let S : Set Qbar := ((Polynomial.nthRoots N (1 : Qbar)).toFinset : Set Qbar)
   have hS : ∀ ζ : Qbar, ζ ^ N = 1 → ζ ∈ IntermediateField.adjoin ℚ S := fun ζ hζ =>
@@ -194,9 +194,9 @@ theorem exists_isOpen_forall_galoisModN_eq_one :
   let τ' : Qbar ≃ₐ[ℚ] Qbar := τ
   have hτ' : ∀ x ∈ IntermediateField.adjoin ℚ S, τ' x = x :=
     (IntermediateField.mem_fixingSubgroup_iff _ τ').1 hτ
-  have h1 := eq_galoisModN N τ' (c := (galoisModN N 1 : ZMod N)) fun ζ hζ => by
+  have h1 := eq_kappa N τ' (c := (κ[N] 1 : ZMod N)) fun ζ hζ => by
     rw [hτ' ζ (hS ζ hζ)]
-    exact galoisModN_spec N (1 : Qbar ≃ₐ[ℚ] Qbar) hζ
+    exact kappa_spec N (1 : Qbar ≃ₐ[ℚ] Qbar) hζ
   rw [map_one] at h1
   exact (Units.ext h1).symm
 
@@ -222,22 +222,16 @@ Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. É
 (4) 7 (1974), 507–530, Remarque 6.2, p. 521, for the representations of degree `1` of an
 Eisenstein series. -/
 noncomputable def galoisChar (ψ : DirichletCharacter K N) : (Qbar ≃ₐ[ℚ] Qbar) →* Kˣ :=
-  ψ.toUnitHom.comp (galoisModN N)
+  ψ.toUnitHom.comp (κ[N])
 
 -- `ψ̃(σ) = ψ(a)` when `σ` acts on the `N`-th roots of unity as `ζ ↦ ζ ^ a`.
 theorem galoisChar_apply_of_pow (ψ : DirichletCharacter K N) (σ : Qbar ≃ₐ[ℚ] Qbar) {a : ℕ}
     (h : ∀ ζ : Qbar, ζ ^ N = 1 → σ ζ = ζ ^ a) :
     (ψ.galoisChar σ : K) = ψ a := by
-  have hc := eq_galoisModN N σ (c := (a : ZMod N)) fun ζ hζ => by
+  have hc := eq_kappa N σ (c := (a : ZMod N)) fun ζ hζ => by
     rw [h ζ hζ, ZMod.val_natCast, pow_mod_of_pow_eq_one hζ]
-  change (ψ.toUnitHom (galoisModN N σ) : K) = _
+  change (ψ.toUnitHom (κ[N] σ) : K) = _
   rw [MulChar.coe_toUnitHom, ← hc]
-
--- The `ℓ`-adic cyclotomic character `χ_ℓ`, on `Gal(ℚ̄/ℚ)`.
-noncomputable def cyclotomicChar (ℓ : ℕ) [Fact ℓ.Prime] : (Qbar ≃ₐ[ℚ] Qbar) →* ℤ_[ℓ]ˣ where
-  toFun σ := ellAdicCyclotomicCharacter ℚ ℓ σ
-  map_one' := map_one (ellAdicCyclotomicCharacter ℚ ℓ)
-  map_mul' σ τ := map_mul (ellAdicCyclotomicCharacter ℚ ℓ) σ τ
 
 variable {E : Type*} [Field E]
 
@@ -252,14 +246,15 @@ noncomputable def sumRep (ψ ψ' : DirichletCharacter K N) (ι : K →+* E) (ℓ
     (MulEquiv.piUnits.symm.toMonoidHom.comp (MonoidHom.pi
       ![(Units.map ι.toMonoidHom).comp ψ.galoisChar,
         (Units.map ι.toMonoidHom).comp ψ'.galoisChar *
-          ((Units.map j.toMonoidHom).comp (cyclotomicChar ℓ)) ^ (k - 1)]))
+          ((Units.map j.toMonoidHom).comp (ellAdicCyclotomicCharacter ℚ ℓ) :
+            (Qbar ≃ₐ[ℚ] Qbar) →* Eˣ) ^ (k - 1)]))
 
 -- The matrix of `sumRep ψ ψ' ι ℓ j k σ`.
 theorem coe_sumRep (ψ ψ' : DirichletCharacter K N) (ι : K →+* E) (ℓ : ℕ) [Fact ℓ.Prime]
     (j : ℤ_[ℓ] →+* E) (k : ℕ) (σ : (Qbar ≃ₐ[ℚ] Qbar)) :
     (sumRep ψ ψ' ι ℓ j k σ : Matrix (Fin 2) (Fin 2) E) =
       Matrix.diagonal ![ι (ψ.galoisChar σ),
-        ι (ψ'.galoisChar σ) * j (cyclotomicChar ℓ σ) ^ (k - 1)] := by
+        ι (ψ'.galoisChar σ) * j (ellAdicCyclotomicCharacter ℚ ℓ σ) ^ (k - 1)] := by
   ext i i'
   fin_cases i <;> fin_cases i' <;> rfl
 
@@ -282,7 +277,8 @@ theorem trace_det_sumRep (ψ ψ' : DirichletCharacter K N) (ι : K →+* E) (ℓ
       ((Nat.coprime_primes hp (Fact.out : ℓ.Prime)).2 hpℓ)) hζ
   have h1 := galoisChar_apply_of_pow ψ σ hN
   have h2 := galoisChar_apply_of_pow ψ' σ hN
-  have h3 : (cyclotomicChar ℓ σ : ℤ_[ℓ]) = p := ellAdicCyclotomicCharacter_eq_natCast ℚ ℓ
+  have h3 : (ellAdicCyclotomicCharacter ℚ ℓ σ : ℤ_[ℓ]) = p :=
+    ellAdicCyclotomicCharacter_eq_natCast ℚ ℓ
     (Nat.cast_ne_zero.2 (Fact.out : ℓ.Prime).ne_zero) σ hℓ
   rw [coe_sumRep, Matrix.trace_diagonal, Matrix.det_diagonal, Fin.sum_univ_two,
     Fin.prod_univ_two]
@@ -306,7 +302,8 @@ theorem sumRep_eq_one (ψ ψ' : DirichletCharacter K N) (ι : K →+* E) (ℓ : 
       ((Nat.coprime_primes hp (Fact.out : ℓ.Prime)).2 hpℓ)) hζ
   have h1 := galoisChar_apply_of_pow ψ σ hN
   have h2 := galoisChar_apply_of_pow ψ' σ hN
-  have h3 : (cyclotomicChar ℓ σ : ℤ_[ℓ]) = (1 : ℕ) := ellAdicCyclotomicCharacter_eq_natCast ℚ ℓ
+  have h3 : (ellAdicCyclotomicCharacter ℚ ℓ σ : ℤ_[ℓ]) = (1 : ℕ) :=
+    ellAdicCyclotomicCharacter_eq_natCast ℚ ℓ
     (Nat.cast_ne_zero.2 (Fact.out : ℓ.Prime).ne_zero) σ hℓ
   refine Units.ext ?_
   rw [coe_sumRep, h1, h2, h3]
@@ -320,9 +317,9 @@ theorem sumRep_eq_one (ψ ψ' : DirichletCharacter K N) (ι : K →+* E) (ℓ : 
 -- subgroup fixing the `N`-th roots of unity.
 theorem continuous_galoisChar (ψ : DirichletCharacter K N) {X : Type*} [TopologicalSpace X]
     (f : K → X) : Continuous fun σ : Qbar ≃ₐ[ℚ] Qbar => f (ψ.galoisChar σ) := by
-  obtain ⟨H, hH, hH1⟩ := exists_isOpen_forall_galoisModN_eq_one N
+  obtain ⟨H, hH, hH1⟩ := exists_isOpen_forall_kappa_eq_one N
   refine continuous_of_forall_mul_eq hH fun σ τ hτ => ?_
-  change f (ψ.toUnitHom (galoisModN N (σ * τ)) : K) = f (ψ.toUnitHom (galoisModN N σ) : K)
+  change f (ψ.toUnitHom (κ[N] (σ * τ)) : K) = f (ψ.toUnitHom (κ[N] σ) : K)
   rw [map_mul, hH1 τ hτ, mul_one]
 
 -- **Continuity.** For a topological field `E` and a continuous `j : ℤ_ℓ → E`, the
