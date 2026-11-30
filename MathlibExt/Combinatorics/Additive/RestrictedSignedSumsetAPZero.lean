@@ -28,7 +28,8 @@ the sum of the largest $h$ indices and fill the interval by adjoining successive
   Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, pp. 1–36,
   Theorem 4 (pp. 7–8), https://math.colgate.edu/~integers/y81/y81.pdf.
 * `MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetAPOneExtra`:
-  the calculation from adjacent terms follows `orderedFinset_eq_ap`.
+  the calculation from adjacent terms follows `orderedFinset_eq_ap`, and the support transport
+  in `signed_image_mul` follows `mem_ap_signed`.
 -/
 
 open Finset
