@@ -17,7 +17,6 @@ import Mathlib.Tactic.Ring
 /-! # Tests for Fisher's reproductive value -/
 
 open Domains.Biology.Ecology.FisherReproductiveValue
-open WantedExt.Biology.Ecology.FisherReproductiveValueWanted
 open MeasureTheory Set Real
 open scoped Topology
 
