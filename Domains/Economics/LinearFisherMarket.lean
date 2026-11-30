@@ -49,8 +49,10 @@ with positive utilities exist (not that an optimum does).
 * `LinearFisherMarket.IsEquilibrium.price_pos`: at an equilibrium every price is positive.
 * `LinearFisherMarket.SatisfiesEquilibriumConditions.price_pos`: the three conditions force
   positive prices.
-* `LinearFisherMarket.isEquilibrium_iff_satisfiesEquilibriumConditions`: for positive prices
-  the two definitions agree.
+* `LinearFisherMarket.isEquilibrium_iff_satisfiesEquilibriumConditions`: the two definitions
+  agree (both sides force positive prices).
+* `LinearFisherMarket.isEquilibrium_iff_satisfiesEquilibriumConditions_of_pos`: the same
+  agreement under an explicit positive-prices hypothesis.
 * `LinearFisherMarket.eisenbergGaleObjective` and `LinearFisherMarket.IsEisenbergGaleOptimal`:
   the Eisenberg–Gale program.
 
@@ -58,7 +60,9 @@ with positive utilities exist (not that an optimum does).
 
 * D. Chakrabarty, N. R. Devanur and V. V. Vazirani, *Rationality and strongly polynomial
   solvability of Eisenberg–Gale markets with two agents*, §2.1: the linear Fisher market, the
-  equilibrium conditions (1)–(3) and the convex program (4).
+  equilibrium conditions (1)–(3) and the convex program (4). The numbering "§2.1" and
+  "(1)–(4)" refers to the authors' preprint (www-dev.ics.uci.edu EG2.pdf); the journal
+  version is SIAM J. Discrete Math. 24(3) (2010), 1117–1136, doi:10.1137/070693072.
 * E. Eisenberg and D. Gale, "Consensus of subjective probabilities: the pari-mutuel method",
   *Ann. Math. Statist.* 30 (1959), 165–168.
 -/
@@ -67,10 +71,12 @@ namespace MathlibExt.Economics
 
 open Matrix
 
-/-- **Linear Fisher market.** Finitely many buyers `i : B` with budgets `budget i > 0` and
-finitely many divisible goods `j : G`, each in unit supply; buyer `i` values one unit of good `j`
-at `utility i j ≥ 0` and a bundle `y : G → ℝ` at `utility i ⬝ᵥ y`. Every buyer values some good
-and every good is valued by some buyer (Chakrabarty, Devanur and Vazirani, §2.1). -/
+/-- **Linear Fisher market.** Finitely many buyers `i : B` with budgets and finitely many
+divisible goods `j : G`, each in unit supply; buyer `i` values one unit of good `j` at
+`utility i j` and a bundle `y : G → ℝ` at `utility i ⬝ᵥ y` (the model of Chakrabarty, Devanur
+and Vazirani, §2.1). Positive budgets, nonnegative utilities, every buyer valuing some good
+and every good valued by some buyer are non-degeneracy assumptions added here; the last is
+as in Vazirani, _Algorithmic Game Theory_ (CUP 2007), ch. 5, §5.2. -/
 structure LinearFisherMarket (B G : Type*) where
   /-- The budget (money) of each buyer. -/
   budget : B → ℝ
@@ -132,13 +138,7 @@ theorem IsEquilibrium.price_pos {M : LinearFisherMarket B G} {p : G → ℝ} {x 
   obtain ⟨i, huij⟩ := M.exists_valuing_buyer j
   obtain ⟨hmem, hmax⟩ := hdem i
   obtain ⟨hxiX, hxicost⟩ := hmem
-  have hsingle : (0 : G → ℝ) ≤ Pi.single j (1 : ℝ) := by
-    intro k
-    by_cases hkj : k = j
-    · subst hkj
-      rw [Pi.single_eq_same, Pi.zero_apply]
-      exact zero_le_one
-    · rw [Pi.single_eq_of_ne hkj, Pi.zero_apply]
+  have hsingle : (0 : G → ℝ) ≤ Pi.single j (1 : ℝ) := Pi.single_nonneg.mpr zero_le_one
   have hymem : x i + Pi.single j 1 ∈
       MathlibExt.Economics.Consumer.budgetSet {z | 0 ≤ z} p (M.budget i) := by
     refine ⟨add_nonneg hxiX hsingle, ?_⟩
@@ -192,7 +192,7 @@ theorem SatisfiesEquilibriumConditions.price_pos {M : LinearFisherMarket B G} {p
 /-- **The two definitions of equilibrium agree for positive prices.** For positive prices `p`,
 the pair `(p, x)` is an equilibrium of the linear Fisher market if and only if it satisfies the
 three equilibrium conditions of Chakrabarty, Devanur and Vazirani. -/
-theorem isEquilibrium_iff_satisfiesEquilibriumConditions {p : G → ℝ} {x : B → G → ℝ}
+theorem isEquilibrium_iff_satisfiesEquilibriumConditions_of_pos {p : G → ℝ} {x : B → G → ℝ}
     (hp : ∀ j, 0 < p j) : M.IsEquilibrium p x ↔ M.SatisfiesEquilibriumConditions p x := by
   classical
   constructor
@@ -214,13 +214,7 @@ theorem isEquilibrium_iff_satisfiesEquilibriumConditions {p : G → ℝ} {x : B 
       set c : ℝ := x i j * p j / p k with hc_def
       have hkc : p k * c = x i j * p j := by
         rw [hc_def, mul_comm (p k), div_mul_cancel₀ _ hpk_ne]
-      have hsingle_nn : (0 : G → ℝ) ≤ Pi.single k c := by
-        intro l
-        by_cases hlk : l = k
-        · subst hlk
-          rw [Pi.single_eq_same, Pi.zero_apply]
-          exact hc_nonneg
-        · rw [Pi.single_eq_of_ne hlk, Pi.zero_apply]
+      have hsingle_nn : (0 : G → ℝ) ≤ Pi.single k c := Pi.single_nonneg.mpr hc_nonneg
       have hyX : x i + Pi.single k c - Pi.single j (x i j) ∈ ({z | 0 ≤ z} : Set (G → ℝ)) := by
         intro l
         rw [Pi.sub_apply, Pi.add_apply]
@@ -264,13 +258,7 @@ theorem isEquilibrium_iff_satisfiesEquilibriumConditions {p : G → ℝ} {x : B 
       have ht_pos : 0 < t := by
         rw [ht_def]
         exact div_pos hslack hpj
-      have hsingle : (0 : G → ℝ) ≤ Pi.single j t := by
-        intro l
-        by_cases hlj : l = j
-        · subst hlj
-          rw [Pi.single_eq_same, Pi.zero_apply]
-          exact le_of_lt ht_pos
-        · simp [Pi.single_eq_of_ne hlj]
+      have hsingle : (0 : G → ℝ) ≤ Pi.single j t := Pi.single_nonneg.mpr ht_pos.le
       have hpt : p j * t = M.budget i - p ⬝ᵥ x i := by
         rw [ht_def, mul_comm (p j), div_mul_cancel₀ _ hpj_ne]
       have hymem : x i + Pi.single j t ∈
@@ -350,6 +338,19 @@ theorem isEquilibrium_iff_satisfiesEquilibriumConditions {p : G → ℝ} {x : B 
       calc M.utility i ⬝ᵥ y ≤ (M.utility i js / p js) * (p ⬝ᵥ y) := hle1
         _ ≤ (M.utility i js / p js) * M.budget i := hle2
         _ = M.utility i ⬝ᵥ x i := heq3
+
+/-- **The two definitions of equilibrium agree.** The pair `(p, x)` is an equilibrium of the
+linear Fisher market if and only if it satisfies the three equilibrium conditions of
+Chakrabarty, Devanur and Vazirani; both sides force positive prices. -/
+theorem isEquilibrium_iff_satisfiesEquilibriumConditions {p : G → ℝ} {x : B → G → ℝ} :
+    M.IsEquilibrium p x ↔ M.SatisfiesEquilibriumConditions p x := by
+  constructor
+  · intro h
+    have hp : ∀ j, 0 < p j := fun j => h.price_pos j
+    exact (M.isEquilibrium_iff_satisfiesEquilibriumConditions_of_pos hp).mp h
+  · intro h
+    have hp : ∀ j, 0 < p j := fun j => h.price_pos j
+    exact (M.isEquilibrium_iff_satisfiesEquilibriumConditions_of_pos hp).mpr h
 
 /-- **Eisenberg–Gale objective.** The objective `∑ i, budget i * log (utility i ⬝ᵥ x i)` of the
 Eisenberg–Gale program (program (4) of Chakrabarty, Devanur and Vazirani), with the utility
