@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
-public import MathlibExt.GameTheory.BayesianGame
+public import MathlibExt.GameTheory.BayesianInterimUtility
 public import Mathlib.Order.Filter.Extr
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Basic.ENNReal.BigOperators
@@ -25,7 +25,8 @@ marginals unchanged, so best responses are required even at zero-mass types.
 
 Unlike `BayesianGame`, the model requires neither finite actions nor positive type marginals.
 When an existing `BayesianGame` has the product prior and utilities equal to the negatives of
-the costs, the two equilibrium predicates agree by `BayesianGame.isBayesNash_iff`.
+the costs, `IndependentBayesianCostGame.isPureBayesNash_iff_isBayesNash` proves that the two
+equilibrium predicates agree.
 
 ## References
 
@@ -167,9 +168,8 @@ include hutility
 
 private theorem condInterim_update_eq (s : ∀ i, Θ i → S i) (i : ι) (t : Θ i) (a : S i) :
     B.condInterim (Function.update s i (fun _ ↦ a)) i t = -G.interimCost s i t a := by
-  have hm := G.marginal_eq B hprior i t
-  have hpos : 0 < (G.prior i t).toReal := hm ▸ B.marginal_pos i t
-  rw [BayesianGame.condInterim, hm, div_eq_iff (ne_of_gt hpos), G.interimCost_eq_sum,
+  apply mul_right_cancel₀ (b := B.marginal i t) (ne_of_gt (B.marginal_pos i t))
+  rw [B.condInterim_mul_marginal_eq_sum, G.marginal_eq B hprior, G.interimCost_eq_sum,
     ← sum_neg_distrib, sum_mul]
   refine sum_congr rfl fun θ hθ ↦ ?_
   have ht := (mem_filter.mp hθ).2
