@@ -52,6 +52,7 @@ We work with curves `γ : ℝ → ℝ²` in the Euclidean plane, using the conve
   smooth curves on a compact interval `[a, b]`; here for `C²` curves on all of `ℝ`), Theorem 1.6
   (total curvature, for the integral corollary), and Chapter 9 (tangent angle functions and the
   rotation index; Problem 9-12).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
