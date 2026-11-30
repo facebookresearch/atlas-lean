@@ -15,6 +15,7 @@ public import MathlibExt.GameTheory.ImpartialPebblingGame
 public import MathlibExt.GameTheory.PebblingCompleteThree
 public import MathlibExt.GameTheory.PebblingCompleteThreeEmptyPile
 public import MathlibExt.GameTheory.PebblingCompleteTwo
+public import MathlibExt.GameTheory.PebblingCompleteThreeOneThreshold
 
 /-!
 # Impartial two-player `(k+1:k)`-pebbling games on `K_3` and `C_4`
@@ -41,15 +42,6 @@ open SpragueGrundy
 
 /-! ### Theorem 1 (Fiorini, Lind, Woldar, and Wong), quoted -/
 
-/-- **All-N threshold of $(2:1)$-pebbling on $K_3$.** The least number $m$ such that every
-$(2:1)$-pebbling game on the complete graph $K_3$ with $m$ pebbles in total is an N-game, written
-$m^{(2:1)}(K_3)$, exists and equals $7$.
-
-Source: Barker, DeStefano, Fiorini, Gohn, Miller, Roeder, and Wong, *Generalized Impartial
-Two-player Pebbling Games on `K_3` and `C_4`*, Journal of Integer Sequences 27 (2024),
-Article 24.5.8, Theorem 1(b), quoting Fiorini, Lind, Woldar, and Wong (2021). -/
-public theorem_wanted isLeast_pebblingAllNTotals_completeThree_one :
-    IsLeast (pebblingAllNTotals (⊤ : SimpleGraph (Fin 3)) 1) 7
 
 /-- **All-N threshold of $(2:1)$-pebbling on $K_4$.** The least number $m$ such that every
 $(2:1)$-pebbling game on the complete graph $K_4$ with $m$ pebbles in total is an N-game, written
