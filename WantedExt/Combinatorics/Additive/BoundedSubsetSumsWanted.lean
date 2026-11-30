@@ -13,7 +13,11 @@ public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Group.Pointwise.Finset.Scalar
 public import Mathlib.Data.Int.Interval
 public import MathlibExt.Combinatorics.AP.Basic
-public import MathlibExt.Combinatorics.Additive.BoundedSubsetSums
+public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSums
+public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSumsNonnegativeZero
+public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSumsMixedSign
+public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSumsPositive
+public import MathlibExt.Combinatorics.Additive.YangChen
 
 /-!
 # Subset and subsequence sums with bounded numbers of terms (statements)
@@ -40,22 +44,6 @@ namespace MetaMathlibExt
 open scoped Pointwise
 
 /-! ## The generalized `h`-fold sumset (Yang and Chen) -/
-
-/-- **Yang–Chen lower bound for generalized $h$-fold sumsets.** Let $k, h \in \mathbb{N}$ and let
-$\bar r = (r_0, \dots, r_{k-1})$ be positive integers with $2 \le h \le r_0 + \dots + r_{k-1}$, and
-let $L(\bar r, h)$ be the Yang–Chen bound. For all integers $a_0 < a_1 < \dots < a_{k-1}$, the
-generalized $h$-fold sumset $h^{(\bar r)}A$ of $A = (a_0, \dots, a_{k-1})$ has at least
-$L(\bar r, h)$ elements; and there exist integers $a_0 < a_1 < \dots < a_{k-1}$ for which
-$h^{(\bar r)}A$ has exactly $L(\bar r, h)$ elements.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 2 (Yang and Chen) (`integers-2024-A116-thm-2`). -/
-public theorem_wanted yangChen_card_generalizedHFoldSumset_ge {k : ℕ} (r : Fin k → ℕ)
-    (hr : ∀ i, 0 < r i) (h : ℕ) (hh : 2 ≤ h) (hhr : h ≤ ∑ i, r i) :
-    (∀ a : Fin k → ℤ, StrictMono a →
-      yangChenBound r h ≤ (generalizedHFoldSumset a r h).card) ∧
-    ∃ a : Fin k → ℤ, StrictMono a ∧
-      ((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h
 
 /-- **Yang–Chen inverse theorem for at least five terms.** Let $k \ge 5$ and $h \ge 2$ be integers,
 let $\bar r = (r_0, \dots, r_{k-1})$ be positive integers with $h \le r_0 + \dots + r_{k-1} - 2$,
@@ -104,50 +92,6 @@ public theorem_wanted yangChen_card_generalizedHFoldSumset_eq_four (a : Fin 4 �
       a 1 - a 0 = a 3 - a 2)) ∧
     (2 ≤ r 1 ∨ 2 ≤ r 2 → (((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h ↔
       (Set.range a).IsAPOfLength 4))
-
-/-! ## Subset sums as generalized `h`-fold sumsets -/
-
-/-- **Bounded subsequence sums as a generalized h-fold sumset when zero is not a term.** Let $G$
-be an abelian group and let $a_1, \dots, a_k$ be distinct nonzero elements of $G$. Let
-$t_1, \dots, t_k$ be positive integers, let $\mathcal{A}$ be the sequence in which each $a_i$
-occurs $t_i$ times, and let $h = t_1 + \dots + t_k$ be its length. If $\alpha, \beta$ are natural
-numbers with $\alpha \ge 1$ and $\alpha + \beta \le h - 1$, then $\Sigma^\beta_\alpha(\mathcal{A})$,
-the set of sums of subsequences of $\mathcal{A}$ with at least $\alpha$ and at most $h - \beta$
-terms, equals the generalized $(h - \beta)$-fold sumset $(h - \beta)^{(\bar r)} A_0$ of
-$A_0 = (a_0, a_1, \dots, a_k)$, where $a_0 = 0$, with
-$\bar r = (h - \alpha - \beta, t_1, \dots, t_k)$, that is, the set of sums
-$\sum_{j=0}^{k} s_j a_j$ with $0 \le s_j \le r_j$ for all $j$ and $\sum_j s_j = h - \beta$.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Lemma 4 (`integers-2024-A116-lem-4`). -/
-public theorem_wanted boundedSubsequenceSums_eq_generalizedHFoldSumset_of_zero_not_mem
-    {G : Type*} [AddCommGroup G] [DecidableEq G] {k : ℕ} (b : Fin k → G)
-    (hb : Function.Injective b) (hb0 : ∀ i, b i ≠ 0) (t : Fin k → ℕ) (ht : ∀ i, 0 < t i)
-    (h : ℕ) (hh : h = ∑ i, t i) (α β : ℕ) (hα : 1 ≤ α) (hαβ : α + β + 1 ≤ h) :
-    boundedSubsequenceSums α β (repetitionSequence b t) =
-      generalizedHFoldSumset (Fin.cons 0 b : Fin (k + 1) → G)
-        (Fin.cons (h - α - β) t : Fin (k + 1) → ℕ) (h - β)
-
-/-- **Bounded subsequence sums as a generalized h-fold sumset when zero is a term.** Let $G$ be
-an abelian group, let $m$ be a natural number, let $a_1, \dots, a_m$ be distinct nonzero elements
-of $G$, and put $a_0 = 0$. Let $t_0, \dots, t_m$ be positive integers, let $\mathcal{A}$ be the
-sequence in which each $a_i$ occurs $t_i$ times, and let $h = t_0 + \dots + t_m$ be its length.
-If $\alpha, \beta$ are natural numbers with $\alpha \ge 1$, $\beta \le h - 1$ and
-$\alpha + \beta \le h$, then $\Sigma^\beta_\alpha(\mathcal{A})$, the set of sums of subsequences
-of $\mathcal{A}$ with at least $\alpha$ and at most $h - \beta$ terms, equals the generalized
-$(h - \beta)$-fold sumset $(h - \beta)^{(\bar r)} A$ of $A = (a_0, a_1, \dots, a_m)$ with
-$\bar r = (h - \alpha - \beta + t_0, t_1, \dots, t_m)$, that is, the set of sums
-$\sum_{j=0}^{m} s_j a_j$ with $0 \le s_j \le r_j$ for all $j$ and $\sum_j s_j = h - \beta$.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Lemma 5 (`integers-2024-A116-lem-5`). -/
-public theorem_wanted boundedSubsequenceSums_eq_generalizedHFoldSumset_of_zero_mem
-    {G : Type*} [AddCommGroup G] [DecidableEq G] {m : ℕ} (b : Fin m → G)
-    (hb : Function.Injective b) (hb0 : ∀ i, b i ≠ 0) (t : Fin (m + 1) → ℕ) (ht : ∀ i, 0 < t i)
-    (h : ℕ) (hh : h = ∑ i, t i) (α β : ℕ) (hα : 1 ≤ α) (hβ : β + 1 ≤ h) (hαβ : α + β ≤ h) :
-    boundedSubsequenceSums α β (repetitionSequence (Fin.cons 0 b : Fin (m + 1) → G) t) =
-      generalizedHFoldSumset (Fin.cons 0 b : Fin (m + 1) → G)
-        (Fin.cons (h - α - β + t 0) (Fin.tail t) : Fin (m + 1) → ℕ) (h - β)
 
 /-! ## Direct and inverse theorems for subset sums -/
 
@@ -290,78 +234,6 @@ public theorem_wanted boundedSubsetSums_inverse_mixedSign_zero (A : Finset ℤ) 
       ∃ d : ℤ, 0 < d ∧ A = d • Finset.Icc (-(n : ℤ)) p
 
 /-! ## Direct theorems for subsequence sums -/
-
-/-- **Lower bound for bounded subsequence sums of a positive sequence.** Let $k \ge 2$, let
-$t_1, \dots, t_k$ be positive integers, let $h = t_1 + \dots + t_k$, and let $\alpha, \beta$ be
-natural numbers with $1 \le \alpha$ and $\alpha + \beta \le h - 1$. Put
-$\bar r = (h - \alpha - \beta, t_1, \dots, t_k)$. For integers $0 < b_1 < \dots < b_k$, let
-$\mathcal{A}$ be the sequence in which $b_i$ occurs $t_i$ times. Then
-$|\Sigma^{\beta}_{\alpha}(\mathcal{A})| \ge L(\bar r, h - \beta)$ for all such $b$, and equality
-holds for some such $b$. Here $\Sigma^{\beta}_{\alpha}(\mathcal{A})$ is the set of sums of
-subsequences of $\mathcal{A}$ with at least $\alpha$ and at most $h - \beta$ terms, and $L$ is the
-Yang–Chen bound.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 13 (`integers-2024-A116-thm-13`). -/
-public theorem_wanted card_boundedSubsequenceSums_ge_of_pos {k : ℕ} (hk : 2 ≤ k)
-    (t : Fin k → ℕ) (ht : ∀ i, 0 < t i) (h : ℕ) (hh : h = ∑ i, t i) (α β : ℕ) (hα : 1 ≤ α)
-    (hαβ : α + β + 1 ≤ h) :
-    (∀ b : Fin k → ℤ, StrictMono b → (∀ i, 0 < b i) →
-      yangChenBound (Fin.cons (h - α - β) t : Fin (k + 1) → ℕ) (h - β) ≤
-        (boundedSubsequenceSums α β (repetitionSequence b t)).card) ∧
-    ∃ b : Fin k → ℤ, StrictMono b ∧ (∀ i, 0 < b i) ∧
-      ((boundedSubsequenceSums α β (repetitionSequence b t)).card : ℤ) =
-        yangChenBound (Fin.cons (h - α - β) t : Fin (k + 1) → ℕ) (h - β)
-
-/-- **Lower bound for bounded subsequence sums of a nonnegative sequence containing zero.** Let
-$m \ge 1$, let $t_0, \dots, t_m$ be positive integers, let $h = t_0 + \dots + t_m$, and let
-$\alpha, \beta$ be natural numbers with $1 \le \alpha$, $\beta \le h - 1$ and
-$\alpha + \beta \le h$. Put $\bar r = (h - \alpha - \beta + t_0, t_1, \dots, t_m)$. For integers
-$0 < b_1 < \dots < b_m$, let $\mathcal{A}$ be the sequence in which $0$ occurs $t_0$ times and
-$b_i$ occurs $t_i$ times. Then $|\Sigma^{\beta}_{\alpha}(\mathcal{A})| \ge L(\bar r, h - \beta)$
-for all such $b$, and equality holds for some such $b$. Here $\Sigma^{\beta}_{\alpha}(\mathcal{A})$
-is the set of sums of subsequences of $\mathcal{A}$ with at least $\alpha$ and at most $h - \beta$
-terms, and $L$ is the Yang–Chen bound.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 14 (`integers-2024-A116-thm-14`). -/
-public theorem_wanted card_boundedSubsequenceSums_ge_of_nonneg_zero {m : ℕ} (hm : 1 ≤ m)
-    (t : Fin (m + 1) → ℕ) (ht : ∀ i, 0 < t i) (h : ℕ) (hh : h = ∑ i, t i) (α β : ℕ)
-    (hα : 1 ≤ α) (hβ : β + 1 ≤ h) (hαβ : α + β ≤ h) :
-    (∀ b : Fin m → ℤ, StrictMono b → (∀ i, 0 < b i) →
-      yangChenBound (Fin.cons (h - α - β + t 0) (Fin.tail t) : Fin (m + 1) → ℕ) (h - β) ≤
-        (boundedSubsequenceSums α β
-          (repetitionSequence (Fin.cons 0 b : Fin (m + 1) → ℤ) t)).card) ∧
-    ∃ b : Fin m → ℤ, StrictMono b ∧ (∀ i, 0 < b i) ∧
-      ((boundedSubsequenceSums α β
-          (repetitionSequence (Fin.cons 0 b : Fin (m + 1) → ℤ) t)).card : ℤ) =
-        yangChenBound (Fin.cons (h - α - β + t 0) (Fin.tail t) : Fin (m + 1) → ℕ) (h - β)
-
-/-- **Lower bound for bounded subsequence sums of a mixed-sign sequence.** Let $1 \le n \le p$, let
-$t_0, \dots, t_{n-1}$ and $t_{n+1}, \dots, t_{n+p}$ be positive integers, let $h$ be their sum,
-and let $\alpha, \beta$ be natural numbers with $1 \le \alpha$ and $\alpha + \beta \le h - 1$.
-Put $\bar r = (t_0, \dots, t_{n-1}, h - \alpha - \beta, t_{n+1}, \dots, t_{n+p})$. For integers
-$c_0 < \dots < c_{n-1} < 0 < d_1 < \dots < d_p$, let $\mathcal{A}$ be the sequence in which
-$c_i$ occurs $t_i$ times and $d_j$ occurs $t_{n+j}$ times. Then
-$|\Sigma^{\beta}_{\alpha}(\mathcal{A})| \ge L(\bar r, h - \beta)$ for all such $c$ and $d$, and
-equality holds for some such $c$ and $d$. Here $\Sigma^{\beta}_{\alpha}(\mathcal{A})$ is the set
-of sums of subsequences of $\mathcal{A}$ with at least $\alpha$ and at most $h - \beta$ terms, and
-$L$ is the Yang–Chen bound.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 15 (`integers-2024-A116-thm-15`). -/
-public theorem_wanted card_boundedSubsequenceSums_ge_mixedSign {n p : ℕ} (hn : 1 ≤ n)
-    (hnp : n ≤ p) (tn : Fin n → ℕ) (tp : Fin p → ℕ) (htn : ∀ i, 0 < tn i)
-    (htp : ∀ j, 0 < tp j) (h : ℕ) (hh : h = ∑ i, tn i + ∑ j, tp j) (α β : ℕ) (hα : 1 ≤ α)
-    (hαβ : α + β + 1 ≤ h) :
-    (∀ (c : Fin n → ℤ) (d : Fin p → ℤ), StrictMono c → (∀ i, c i < 0) → StrictMono d →
-      (∀ j, 0 < d j) →
-      yangChenBound (Fin.append tn (Fin.cons (h - α - β) tp)) (h - β) ≤
-        (boundedSubsequenceSums α β (repetitionSequence c tn + repetitionSequence d tp)).card) ∧
-    ∃ (c : Fin n → ℤ) (d : Fin p → ℤ), StrictMono c ∧ (∀ i, c i < 0) ∧ StrictMono d ∧
-      (∀ j, 0 < d j) ∧
-      ((boundedSubsequenceSums α β (repetitionSequence c tn + repetitionSequence d tp)).card :
-          ℤ) = yangChenBound (Fin.append tn (Fin.cons (h - α - β) tp)) (h - β)
 
 /-- **Lower bound for bounded subsequence sums of a mixed-sign sequence containing zero.** Let
 $1 \le n \le p$, let $t_0, \dots, t_{n-1}$, $t_n$ and $t_{n+1}, \dots, t_{n+p}$ be positive

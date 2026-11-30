@@ -34,3 +34,10 @@
 - [The encryption oracle depends only on the encryption randomness](run-enc-congr.md)
 - [The CPA reduction against a random function](prf-rand-cpa-reduction.md)
 - [CPA encryption from a PRF, concrete security](cpa-advantage-le.md)
+
+## Constructions from pseudorandom generators
+
+- [Walking down the evaluation tree](walk.md)
+- [The GGM tree construction](ggm.md)
+- [The PRG distinguisher built from a PRF adversary against the GGM construction](ggm-reduction.md)
+- [The GGM construction: pseudorandom generators give pseudorandom functions](the-ggm-construction-pseudorandom-generators.md)

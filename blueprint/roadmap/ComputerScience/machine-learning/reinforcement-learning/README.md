@@ -4,12 +4,28 @@ Theory of reinforcement learning in finite discounted Markov decision processes,
 
 - [Stochastic policies and discounted occupancy](stochastic-policies-and-discounted-occupancy/README.md)
 - [Performance difference lemma](performance-difference-lemma/README.md)
+- [Policy gradients](policy-gradients/README.md)
 - [Simulation lemma](simulation-lemma/README.md)
 - [Greedy policies of approximate values](greedy-policies-of-approximate-values/README.md)
 - [Approximate policy iteration](approximate-policy-iteration/README.md)
+- [Generative models](generative-models/README.md)
 - [Natural policy gradient](natural-policy-gradient/README.md)
 - [Policy gradients for softmax policies](policy-gradients-for-softmax-policies/README.md)
 - [Linear quadratic regulator](linear-quadratic-regulator/README.md)
+
+- [Multi-armed bandits](multi-armed-bandits/README.md)
+- [Offline policy evaluation and learning](offline-policy-evaluation-and-learning/README.md)
+- [Sample complexity and exploration](sample-complexity-and-exploration/README.md)
+- [Stochastic approximation and temporal-difference learning](temporal-difference-learning/README.md)
+- [Online regret and exploration](online-regret-and-exploration/README.md)
+- [Policy gradient theorem](policy-gradient-theorem.md)
+
+- [Bellman values are expected discounted returns](bellman-values-are-expected-discounted-returns.md)
+- [Verification theorem for average-cost Markov decision processes](average-cost-optimality-inequality.md)
+- [AIXI is incomputable, and its optimal policies are arithmetically hard](aixi-is-incomputable-and-arithmetically-hard.md)
+
+
+- [Preference and group-relative policy optimization](preference-and-group-relative-optimization/README.md)
 
 ## Related topics
 
