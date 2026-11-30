@@ -104,7 +104,7 @@ theorem defierLaw_stratum (i : Fin 3) :
   rw [defierLaw, Measure.prod_prod, measure_univ, one_mul, stratumPMF_singleton]
 
 /-- **Defier example independence.** The instrument is independent of the joint vector of
-potential treatments and outcomes, which depends only on the stratum coordinate. -/
+potential treatments and outcomes. -/
 theorem defierModel_independence : defierModel.Independence defierLaw := by
   exact indepFun_prod (μ := instrumentPMF.toMeasure) (ν := stratumPMF.toMeasure) (X := id)
     (Y := fun i : Fin 3 =>
@@ -151,5 +151,15 @@ theorem defierModel_armMean (f : Bool × Fin 3 → ℝ) (z : Bool) :
     PMF.integral_eq_sum]
   simp [Fin.sum_univ_succ, stratumPMF, smul_eq_mul]
   ring
+
+/-- **Wald estimand multiplied by the first stage.** When the difference of treated arm means
+(arm `true` minus arm `false`) is nonzero, multiplying the Wald estimand by that difference gives
+the difference of observed outcome arm means in the same order. -/
+theorem waldEstimand_mul_firstStage {Ω : Type*} [MeasurableSpace Ω]
+    (P : PotentialOutcomes Ω) (μ : Measure Ω)
+    (h : P.armMean μ P.treated true - P.armMean μ P.treated false ≠ 0) :
+    P.waldEstimand μ * (P.armMean μ P.treated true - P.armMean μ P.treated false) =
+      P.armMean μ P.observedOutcome true - P.armMean μ P.observedOutcome false := by
+  rw [waldEstimand, div_mul_cancel₀ _ h]
 
 end MathlibExt.Biology.StatisticalGenetics.MendelianRandomization.PotentialOutcomes

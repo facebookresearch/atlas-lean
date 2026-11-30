@@ -25,9 +25,10 @@ ratio is `3` even though its complier effect is `1`.
 
 * ATLAS, "A defier model in which the Wald ratio is not the complier effect",
   the three-stratum example.
-* J. D. Angrist, "ExtrapoLATE-ing: external validity and overidentification in the LATE
-  framework", slide "LATE Theorem: Imbens and Angrist (1994)" (monotone background only).
-  https://www.cedlas.econo.unlp.edu.ar/wp/wp-content/uploads/Angrist3.pdf
+* Josh Angrist and Iván Fernández-Val, "ExtrapoLATE-ing: External Validity and
+  Overidentification in the LATE Framework" (May 2011), PDF p. 4, "LATE Theorem: Imbens and
+  Angrist (1994)" (monotone background only).
+  https://www.cedlas.econo.unlp.edu.ar/wp/wp-content/uploads/Angrist3.pdf#page=4
 -/
 
 public section

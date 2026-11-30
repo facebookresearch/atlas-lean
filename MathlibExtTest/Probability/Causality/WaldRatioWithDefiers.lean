@@ -71,19 +71,25 @@ private theorem checked_arm_integrals :
   simp only [cond_arm_integral, (defierModel_observed _ _).1, (defierModel_observed _ _).2]
   norm_num
 
--- The first-stage and reduced-form differences use the same arm order.
+-- Compute the first stage, reduced form, and actual Wald estimand from the atom sums.
 example :
     (let d := defierModel.armMean defierLaw defierModel.treated
      let y := defierModel.armMean defierLaw defierModel.observedOutcome
      d true - d false = 1 / 4 ∧ y true - y false = 3 / 4 ∧
-       (y true - y false) / (d true - d false) = 3) := by
+       defierModel.waldEstimand defierLaw = 3) := by
   have h (f : Bool × Fin 3 → ℝ) (z : Bool) :
       defierModel.armMean defierLaw f z =
         ∫ ω, f ω ∂defierLaw[|defierModel.instrument ⁻¹' {z}] :=
     (defierModel_armMean f z).trans (cond_arm_integral f z).symm
   obtain ⟨hd1, hd0, hy1, hy0⟩ := checked_arm_integrals
-  simp only [h, hd1, hd0, hy1, hy0]
-  norm_num
+  have hD : defierModel.armMean defierLaw defierModel.treated true -
+      defierModel.armMean defierLaw defierModel.treated false ≠ 0 := by
+    simp only [h, hd1, hd0]
+    norm_num
+  have hW := (eq_div_iff hD).2 (defierModel.waldEstimand_mul_firstStage defierLaw hD)
+  simp only [h, hd1, hd0, hy1, hy0] at hW ⊢
+  norm_num at hW
+  exact ⟨by norm_num, by norm_num, hW⟩
 
 example (z : Bool) :
     (∫ ω, defierModel.outcome z true ω - defierModel.outcome z false ω
