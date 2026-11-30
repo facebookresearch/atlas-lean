@@ -17,6 +17,7 @@ import Mathlib.Tactic.NormNum
 namespace MathlibExtTest.SL2TwoStepProductGrowth
 
 open MathlibExt.Combinatorics.SL2TwoStepProductGrowthWanted
+open scoped Pointwise
 
 -- Test section: the product set `A · A`, which contains products of distinct elements.
 example : AIMCombinatorics0241_prodSet ({1, 2} : Finset ℕ) = {1, 2, 4} := by decide
@@ -25,6 +26,10 @@ example : AIMCombinatorics0241_prodSet ({1, 2} : Finset ℕ) = {1, 2, 4} := by d
 example {G : Type*} [Monoid G] [DecidableEq G] (g : G) :
     AIMCombinatorics0241_prodSet ({g} : Finset G) = {g * g} := by
   simp [AIMCombinatorics0241_prodSet]
+
+-- The product set is Mathlib's pointwise product of finsets.
+example {G : Type*} [Mul G] [DecidableEq G] (A : Finset G) :
+    AIMCombinatorics0241_prodSet A = A * A := rfl
 
 -- The product set of the empty set is empty.
 example {G : Type*} [Mul G] [DecidableEq G] :

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Basic.Real.Basic
@@ -35,7 +36,8 @@ every prime `p ≥ P₀`, every finite set `A ⊆ SL₂(𝔽ₚ)` with `C⁻¹ p
 [AIM-COMBINATORICS-0241] Problem 3.4 (Brought by B. Green, originally stated by A. Venkatesh).
 Source collection: AIM Problem Lists; AIM domain: Combinatorics;
 Workshop: Recent trends in additive combinatorics.
-Source URL: https://aimath.org/WWN/additivecomb/additivecomb.pdf
+Source URL: https://aimath.org/WWN/additivecomb/additivecomb.pdf (no longer online; archived copy:
+https://web.archive.org/web/20101213114923/http://aimath.org/WWN/additivecomb/additivecomb.pdf).
 Canonical location: aim-combinatorics-notes.json notes[240]; Canonical tag: problem.
 
 Source statement: Let A ⊆ SL₂(Fₚ) satisfy |A| ∼ p^{5/2}. Does it follow that |A·A| > p^{5/2+δ}?
@@ -48,7 +50,7 @@ Clause list (every hypothesis, side condition, and quantifier domain):
 5. Threshold p^{5/2} is Real.rpow (p : ℝ) (5/2 : ℝ).
 6. Comparability |A| ∼ p^{5/2} is (1/C)*p^{5/2} ≤ |A| ∧ |A| ≤ C*p^{5/2} for a fixed C : ℝ
    with 1 ≤ C.
-7. Product set A·A is Finset.image₂ (·*·) A A.
+7. Product set A·A is A * A, Mathlib's pointwise product of finsets (Finset.image₂ (·*·) A A).
 8. |A·A| is Finset.card of the product set, cast to ℝ.
 9. Growth threshold p^{5/2+δ} is Real.rpow (p : ℝ) (5/2+δ) with δ : ℝ, 0 < δ.
 10. Conclusion is strict inequality |A·A| > p^{5/2+δ}.
@@ -85,14 +87,16 @@ Clause list (every hypothesis, side condition, and quantifier domain):
 
 namespace MathlibExt.Combinatorics.SL2TwoStepProductGrowthWanted
 
+open scoped Pointwise
+
 /-- **Product set of a finite set.** For a finite subset $A$ of a type with a multiplication, the
 product set $A \cdot A$ is the finite set $\{ab : a, b \in A\}$ of all products of two elements
-of $A$.
+of $A$. It is Mathlib's pointwise product `A * A`; the name is kept because `conjecture` uses it.
 
 Source: AIM-COMBINATORICS-0241, Problem 3.4, aim-combinatorics-notes.json notes[240]. -/
 @[nolint defsWithUnderscore]
 def AIMCombinatorics0241_prodSet {G : Type*} [Mul G] [DecidableEq G] (A : Finset G) : Finset G :=
-  Finset.image₂ (· * ·) A A
+  A * A
 
 /-- **Two-step product growth in $\mathrm{SL}_2(\mathbb{F}_p)$ (AIM Problem 3.4).** The statement
 that for every real $C \ge 1$ there are a real $\delta > 0$ and a natural number $P_0$ such that
@@ -105,7 +109,8 @@ $A \subseteq \mathrm{SL}_2(\mathbb{F}_p)$ satisfies $|A| \sim p^{5/2}$, does it 
 $|A \cdot A| > p^{5/2 + \delta}$?
 
 Source: AIM-COMBINATORICS-0241, Problem 3.4, aim-combinatorics-notes.json notes[240],
-https://aimath.org/WWN/additivecomb/additivecomb.pdf. -/
+https://aimath.org/WWN/additivecomb/additivecomb.pdf (archived copy:
+https://web.archive.org/web/20101213114923/http://aimath.org/WWN/additivecomb/additivecomb.pdf). -/
 noncomputable def conjecture : Prop :=
   ∀ C : ℝ, 1 ≤ C →
     ∃ δ : ℝ, 0 < δ ∧
@@ -584,7 +589,7 @@ private theorem sq_card_mul_card_le (m : ℕ) (hm0 : 0 < m)
     (hm : ∀ W : Submodule ℂ (EuclideanSpace ℂ G), (∀ g, ∀ f ∈ W, rtr g f ∈ W) →
       (∀ f ∈ W, ∑ x, f x = 0) → W ≠ ⊥ → m ≤ Module.finrank ℂ W)
     (A B : Finset G) :
-    ((A.card : ℝ) * B.card) ^ 2 ≤ (Finset.image₂ (· * ·) A B).card *
+    ((A.card : ℝ) * B.card) ^ 2 ≤ (A * B).card *
       (Fintype.card G / m * A.card * B.card + (A.card * B.card) ^ 2 / Fintype.card G) := by
   set n : ℝ := (Fintype.card G : ℝ) with hn
   have hn0 : 0 < n := by
@@ -599,18 +604,18 @@ private theorem sq_card_mul_card_le (m : ℕ) (hm0 : 0 < m)
     simp only [hr]
     rw [Finset.sum_comm]
     simp only [sum_indicator_inv_mul_left, Finset.sum_const, nsmul_eq_mul, ha, hbb]
-  have hsupp : ∀ x, x ∉ Finset.image₂ (· * ·) A B → r x = 0 := by
+  have hsupp : ∀ x, x ∉ A * B → r x = 0 := by
     intro x hx
     apply Finset.sum_eq_zero
     intro y hy
     rw [ite_eq_right_iff.mpr]
     intro hyx
     exfalso
-    exact hx (Finset.mem_image₂.mpr ⟨y, hy, y⁻¹ * x, hyx, by group⟩)
-  have hsum_AB : ∑ x ∈ Finset.image₂ (· * ·) A B, r x = a * bb := by
+    exact hx (Finset.mem_mul.mpr ⟨y, hy, y⁻¹ * x, hyx, by group⟩)
+  have hsum_AB : ∑ x ∈ A * B, r x = a * bb := by
     rw [← hsum_r]
     exact Finset.sum_subset (Finset.subset_univ _) (fun x _ hx => hsupp x hx)
-  have hCS : (a * bb) ^ 2 ≤ (Finset.image₂ (· * ·) A B).card * ∑ x, r x ^ 2 := by
+  have hCS : (a * bb) ^ 2 ≤ (A * B).card * ∑ x, r x ^ 2 := by
     rw [← hsum_AB]
     refine sq_sum_le_card_mul_sum_sq.trans ?_
     gcongr
@@ -679,10 +684,10 @@ private theorem sq_card_mul_card_le (m : ℕ) (hm0 : 0 < m)
     calc ∑ x, (r x - c) ^ 2 ≤ n * (∑ x, ‖bA x‖ ^ 2) / m * bb := hspec
       _ ≤ n * a / m * bb := by gcongr
       _ = n / m * a * bb := by ring
-  calc (a * bb) ^ 2 ≤ (Finset.image₂ (· * ·) A B).card * ∑ x, r x ^ 2 := hCS
-    _ = (Finset.image₂ (· * ·) A B).card * (∑ x, (r x - c) ^ 2 + (a * bb) ^ 2 / n) := by
+  calc (a * bb) ^ 2 ≤ (A * B).card * ∑ x, r x ^ 2 := hCS
+    _ = (A * B).card * (∑ x, (r x - c) ^ 2 + (a * bb) ^ 2 / n) := by
         rw [hvar]
-    _ ≤ (Finset.image₂ (· * ·) A B).card * (n / m * a * bb + (a * bb) ^ 2 / n) := by
+    _ ≤ (A * B).card * (n / m * a * bb + (a * bb) ^ 2 / n) := by
         gcongr
 
 end Mixing
@@ -848,7 +853,7 @@ theorem conjecture_holds : conjecture := by
     rw [hPdef]
     have : p ≤ 3 * ((p - 1) / 2) := by omega
     exact_mod_cast this
-  have hX : ((Finset.image₂ (· * ·) A A).card : ℝ) ≤ Fintype.card SL(2, ZMod p) := by
+  have hX : ((A * A).card : ℝ) ≤ Fintype.card SL(2, ZMod p) := by
     exact_mod_cast Finset.card_le_univ _
   -- The lower bound `|A| ≥ p^{5/2} / C` gives `p⁵ ≤ C² |A|²`.
   have ha : P ^ 5 ≤ C ^ 2 * (A.card : ℝ) ^ 2 := by
