@@ -154,4 +154,61 @@ example : ∃ x, IsGenProj (Metric.closedBall (pt 0) 1)
 #print axioms MathlibExt.Analysis.Convex.GeneralizedProjection.exists_isGenProj
 #print axioms MathlibExt.Analysis.Convex.GeneralizedProjection.quadForm_le_of_isGenProj
 
+private theorem hA2_pd :
+    (Matrix.diagonal (fun _ : Fin 1 => (2 : ℝ))).PosDef := by
+  rw [Matrix.posDef_diagonal_iff]
+  intro _
+  norm_num
+
+/-- The totalized projection recovers the explicit projection. -/
+example : genProj (Metric.closedBall (pt 0) 1)
+    (Matrix.diagonal (fun _ : Fin 1 => (2 : ℝ))) (pt 3) = pt 1 :=
+  genProj_eq_of_isGenProj hA2_pd (isCompact_closedBall (pt 0) 1)
+    (convex_closedBall (pt 0) 1) hproj23
+
+/-- The totalized projection is a generalized projection. -/
+example : IsGenProj (Metric.closedBall (pt 0) 1)
+    (Matrix.diagonal (fun _ : Fin 1 => (2 : ℝ))) (pt 3)
+    (genProj (Metric.closedBall (pt 0) 1)
+      (Matrix.diagonal (fun _ : Fin 1 => (2 : ℝ))) (pt 3)) :=
+  genProj_spec hA2_pd (isCompact_closedBall (pt 0) 1) ⟨pt 0, hmem0⟩ (pt 3)
+
+/-- The totalized projection lies in the set. -/
+example : genProj (Metric.closedBall (pt 0) 1)
+    (Matrix.diagonal (fun _ : Fin 1 => (2 : ℝ))) (pt 3) ∈
+    Metric.closedBall (pt 0) 1 :=
+  genProj_mem hA2_pd (isCompact_closedBall (pt 0) 1) ⟨pt 0, hmem0⟩ (pt 3)
+
+/-- Composition measurability for constant matrix and point maps. -/
+example : Measurable fun _ : ℝ => genProj (Metric.closedBall (pt 0) 1)
+    (Matrix.diagonal (fun _ : Fin 1 => (2 : ℝ))) (pt 3) :=
+  measurable_genProj_comp (convex_closedBall (pt 0) 1) measurable_const
+    measurable_const
+
+/-- Global joint measurability of the totalized projection. -/
+example : Measurable
+    (Function.uncurry (genProj (Metric.closedBall (pt 0) 1))) :=
+  measurable_genProj (convex_closedBall (pt 0) 1)
+
+/-- The positive definite matrices form a measurable set. -/
+example : MeasurableSet {A : Matrix (Fin 1) (Fin 1) ℝ | A.PosDef} :=
+  MathlibExt.Analysis.Matrix.Measurable.measurableSet_posDef
+
+/-- Matrix inversion is measurable. -/
+example : Measurable (Inv.inv :
+    Matrix (Fin 1) (Fin 1) ℝ → Matrix (Fin 1) (Fin 1) ℝ) :=
+  MathlibExt.Analysis.Matrix.Measurable.measurable_matrix_inv
+
+#print axioms MathlibExt.Analysis.Convex.GeneralizedProjection.eq_of_isGenProj
+#print axioms MathlibExt.Analysis.Convex.GeneralizedProjection.existsUnique_isGenProj
+#print axioms MathlibExt.Analysis.Convex.GeneralizedProjection.genProj_spec
+#print axioms MathlibExt.Analysis.Convex.GeneralizedProjection.genProj_mem
+#print axioms MathlibExt.Analysis.Convex.GeneralizedProjection.genProj_eq_of_isGenProj
+#print axioms MathlibExt.Analysis.Convex.GeneralizedProjection.continuous_genProj_posDef
+#print axioms MathlibExt.Analysis.Convex.GeneralizedProjection.measurable_genProj_posDef
+#print axioms MathlibExt.Analysis.Convex.GeneralizedProjection.measurable_genProj_comp
+#print axioms MathlibExt.Analysis.Convex.GeneralizedProjection.measurable_genProj
+#print axioms MathlibExt.Analysis.Matrix.Measurable.measurableSet_posDef
+#print axioms MathlibExt.Analysis.Matrix.Measurable.measurable_matrix_inv
+
 end MathlibExt.Analysis.Convex.GeneralizedProjectionTest
