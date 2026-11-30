@@ -9,8 +9,7 @@ module
 
 public import CSLibExt.Foundations.Semantics.PlaceTransitionNet
 public import Mathlib.Order.WellQuasiOrder
-public import Mathlib.Order.WellFoundedSet
-public import Mathlib.Order.Zorn
+public import MathlibExt.Order.FiniteBasis
 
 /-!
 # Well-structured transition systems
@@ -30,9 +29,12 @@ is assumed anywhere.
 * `WSTS.FinitelyBranching`: every state has finitely many successors. This is a
   separate notion and is *not* part of the `WSTS` definition.
 * `upward_closed_finite_basis`: every upward-closed set in a well-quasi-order
-  has a finite basis.
+  has a finite basis (imported from MathlibExt).
 * `PlaceTransitionNet.toWSTS`: the Petri net's markings under the componentwise
-  order, with unlabelled firing steps, form a WSTS.
+  order, with unlabelled firing steps, form a WSTS. The net has finitely many
+  places and transitions (the `[Fintype P]` and `[Fintype T]` instances), and
+  finiteness of the place set is what makes the componentwise marking order a
+  well-quasi-order (Dickson).
 * `PlaceTransitionNet.Enabled.mono`, `PlaceTransitionNet.toLTS_Tr_mono`:
   enabling and firing are monotone in the old marking.
 * `PlaceTransitionNet.marking_finite_basis`: every upward-closed set of
@@ -96,72 +98,6 @@ def FinitelyBranching {S : Type*} (step : S → S → Prop) : Prop :=
 
 end WSTS
 
-/-- Every upward-closed set in a well-quasi-order has a finite basis: a finite
-`B ⊆ U` such that `y ∈ U` exactly when some `b ∈ B` has `b ≤ y`. The empty
-set is allowed, with basis `∅`. -/
-theorem upward_closed_finite_basis {S : Type*} [Preorder S]
-    (hwqo : WellQuasiOrdered ((· ≤ ·) : S → S → Prop)) {U : Set S}
-    (hU : IsUpperSet U) :
-    ∃ B : Set S, B.Finite ∧ B ⊆ U ∧ ∀ y, (y ∈ U ↔ ∃ b ∈ B, b ≤ y) := by
-  let : WellQuasiOrderedLE S := ⟨hwqo⟩
-  have hmin : ∀ y ∈ U, ∃ m, Minimal (· ∈ U) m ∧ m ≤ y := by
-    intro y hy
-    obtain ⟨m, hmy, hm⟩ := (Set.isPWO_of_wellQuasiOrderedLE U).exists_le_minimal hy
-    exact ⟨m, hm, hmy⟩
-  have hchain : ∀ c ⊆ {D : Set S | (∀ x ∈ D, Minimal (· ∈ U) x) ∧
-      IsAntichain (· ≤ ·) D}, IsChain (· ⊆ ·) c →
-      ∃ ub ∈ {D : Set S | (∀ x ∈ D, Minimal (· ∈ U) x) ∧ IsAntichain (· ≤ ·) D},
-        ∀ s ∈ c, s ⊆ ub := by
-    intro c hcS hchain
-    refine ⟨⋃₀ c, ?_, fun s hs => Set.subset_sUnion_of_mem hs⟩
-    refine ⟨?_, ?_⟩
-    · intro x hx
-      obtain ⟨s, hs, hxs⟩ := Set.mem_sUnion.mp hx
-      obtain ⟨hsmin, -⟩ := hcS hs
-      exact hsmin x hxs
-    · intro a ha b hb hne
-      obtain ⟨s₁, hs₁, ha₁⟩ := Set.mem_sUnion.mp ha
-      obtain ⟨s₂, hs₂, hb₂⟩ := Set.mem_sUnion.mp hb
-      obtain ⟨-, hsanti₁⟩ := hcS hs₁
-      obtain ⟨-, hsanti₂⟩ := hcS hs₂
-      rcases eq_or_ne s₁ s₂ with rfl | hne12
-      · exact hsanti₂ ha₁ hb₂ hne
-      · rcases hchain hs₁ hs₂ hne12 with h | h
-        · exact hsanti₂ (h ha₁) hb₂ hne
-        · exact hsanti₁ ha₁ (h hb₂) hne
-  obtain ⟨B, hBmax⟩ := zorn_subset _ hchain
-  obtain ⟨hBmin, hBanti⟩ := hBmax.prop
-  have hBfin : B.Finite := hBanti.finite_of_wellQuasiOrdered hwqo
-  have hBU : B ⊆ U := fun b hb => (hBmin b hb).prop
-  have hcov : ∀ y ∈ U, ∃ b ∈ B, b ≤ y := by
-    intro y hy
-    obtain ⟨m, hm, hmy⟩ := hmin y hy
-    by_contra hnone
-    have hnone' : ∀ b ∈ B, ¬ b ≤ y := fun b hb hle => hnone ⟨b, hb, hle⟩
-    have hmB : m ∉ B := fun h => hnone ⟨m, h, hmy⟩
-    have hins : insert m B ∈
-        {D : Set S | (∀ x ∈ D, Minimal (· ∈ U) x) ∧ IsAntichain (· ≤ ·) D} := by
-      refine ⟨?_, ?_⟩
-      · intro x hx
-        rw [Set.mem_insert_iff] at hx
-        rcases hx with rfl | hxB
-        · exact hm
-        · exact hBmin x hxB
-      · intro a ha b hb hne
-        rw [Set.mem_insert_iff] at ha hb
-        rcases ha with rfl | haB <;> rcases hb with rfl | hbB
-        · exact absurd rfl hne
-        · exact fun hmb =>
-            hnone ⟨b, hbB, ((hBmin b hbB).le_of_le hm.prop hmb).trans hmy⟩
-        · exact fun ham => hnone ⟨a, haB, ham.trans hmy⟩
-        · exact hBanti haB hbB hne
-    have hsub : insert m B ⊆ B := hBmax.le_of_ge hins (Set.subset_insert m B)
-    exact hmB (hsub (Set.mem_insert m B))
-  refine ⟨B, hBfin, hBU, fun y => ⟨?_, ?_⟩⟩
-  · exact fun hy => hcov y hy
-  · rintro ⟨b, hbB, hble⟩
-    exact hU hble (hBU hbB)
-
 namespace PlaceTransitionNet
 
 /-- Enabling is monotone in the marking: a transition enabled at `M` stays
@@ -203,7 +139,10 @@ def toWSTS {P T : Type*} [Fintype P] [Fintype T]
   compat :=
     WSTS.StronglyCompatible.compat N.toLTS_unlabelledTr_stronglyCompatible
 
-/-- Every upward-closed set of markings has a finite basis. -/
+/-- Every upward-closed set of markings has a finite basis. The net has
+finitely many places and transitions (the `[Fintype P]` and `[Fintype T]`
+instances), and finiteness of the place set is what makes the componentwise
+order on markings a well-quasi-order (Dickson). -/
 theorem marking_finite_basis {P T : Type*} [Fintype P] [Fintype T]
     (N : PlaceTransitionNet P T) {U : Set (Marking P)} (hU : IsUpperSet U) :
     ∃ B : Set (Marking P), B.Finite ∧ B ⊆ U ∧ ∀ y, (y ∈ U ↔ ∃ b ∈ B, b ≤ y) :=

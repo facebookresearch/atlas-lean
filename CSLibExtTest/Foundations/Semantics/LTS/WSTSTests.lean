@@ -181,6 +181,35 @@ theorem wsts_compat_agrees :
     ∃ t', Relation.ReflTransGen moveNet.toWSTS.step m74 t' ∧ m01 ≤ t' :=
   moveNet.toWSTS.compat move_le ⟨0, move_fire⟩
 
+/-- Covering with no steps: `m20` is below `m30`, so the empty run covers. -/
+theorem cancover_zero_steps :
+    WSTS.CanCover noTransitions.toWSTS.step m30 m20 := by
+  have hle : m20 ≤ m30 := Fin.forall_fin_two.mpr ⟨by decide, by decide⟩
+  exact ⟨m30, Relation.ReflTransGen.refl, hle⟩
+
+/-- No run from `m20` covers `m30`: `m20` is the only reachable marking. -/
+theorem not_cancover_zero_steps :
+    ¬ WSTS.CanCover noTransitions.toWSTS.step m20 m30 := by
+  rintro ⟨t', hrun, hle⟩
+  have hfix : t' = m20 := by
+    induction hrun with
+    | refl => rfl
+    | tail _ hstep _ => exact (no_steps _ _ hstep).elim
+  subst hfix
+  exact absurd hle (by decide)
+
+/-- The one-place loop net is finitely branching: successors are unique. -/
+theorem finitely_branching :
+    WSTS.FinitelyBranching loopNet.toWSTS.step := by
+  intro s
+  apply Set.Subsingleton.finite
+  intro t1 ht1 t2 ht2
+  obtain ⟨l1, hTr1⟩ := ht1
+  obtain ⟨l2, hTr2⟩ := ht2
+  have hlbl : l1 = l2 := Subsingleton.elim l1 l2
+  subst hlbl
+  exact funext fun p => (hTr1.2 p).trans (hTr2.2 p).symm
+
 #print axioms loop_enabled
 
 #print axioms loop_not_enabled
@@ -218,5 +247,11 @@ theorem wsts_compat_agrees :
 #print axioms strong_compat_witness
 
 #print axioms wsts_compat_agrees
+
+#print axioms cancover_zero_steps
+
+#print axioms not_cancover_zero_steps
+
+#print axioms finitely_branching
 
 end Cslib.LTS.WSTSTests
