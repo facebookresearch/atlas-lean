@@ -13,6 +13,9 @@ import MathlibExt.Algebra.Homology.SpectralObject.FilteredComplexPairing
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 import Mathlib.Algebra.Homology.Single
+import Mathlib.Algebra.Homology.SingleHomology
+import Mathlib.CategoryTheory.Abelian.Exact
+import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 import Mathlib.Data.ZMod.Basic
 import Mathlib.RingTheory.Flat.TorsionFree
 import Mathlib.LinearAlgebra.BilinearMap
@@ -53,7 +56,7 @@ private lemma coefficient_not_flat : ¬ Module.Flat ℤ R := by
   intro h
   letI := h
   have hr : IsRegular (6 : ℤ) := IsRegular.of_ne_zero (by decide : (6 : ℤ) ≠ 0)
-  have hz : (6 : ℤ) • (1 : R) = (6 : ℤ) • (0 : R) := by norm_num
+  have hz : (6 : ℤ) • (1 : R) = (6 : ℤ) • (0 : R) := by decide
   have hh := (Module.Flat.isSMulRegular_of_isRegular (M := R) hr) hz
   exact (by decide : (1 : R) ≠ 0) hh
 
@@ -62,10 +65,14 @@ private abbrev K : CochainComplex C ℤ where
   d i j := if h : i = -1 ∧ j = 0 then
     eqToHom (by simp [h.1]) ≫ doubleA ≫ eqToHom (by simp [h.2]) else 0
   shape i j hij := by
-    split_ifs with h
-    · exact False.elim (hij (by rcases h with ⟨rfl, rfl⟩; rfl))
-    · rfl
-  d_comp_d' i j k hij hjk := by split_ifs <;> simp_all
+    by_cases hd : i = -1 ∧ j = 0
+    · exact False.elim (hij (by change i + 1 = j; omega))
+    · exact dif_neg hd
+  d_comp_d' i j k hij hjk := by
+    by_cases hd : i = -1 ∧ j = 0
+    · have hd' : ¬ (j = -1 ∧ k = 0) := by omega
+      simp only [dif_neg hd', comp_zero]
+    · simp only [dif_neg hd, zero_comp]
 
 private abbrev F₀ : CochainComplex C ℤ := (HomologicalComplex.single C c 0).obj A
 private abbrev O : CochainComplex C ℤ := HomologicalComplex.zero
@@ -77,13 +84,14 @@ private def inclusion : F₀ ⟶ K := HomologicalComplex.mkHomFromSingle
     intro j hj
     have h0 : K.d 0 j = 0 := by simp [K]
     rw [h0]
-    exact Category.comp_zero _)
+    exact comp_zero)
 
 private instance inclusion_mono : Mono inclusion := by
   apply HomologicalComplex.mono_of_mono_f
   intro i
   by_cases hi : i = 0
   · subst i
+    dsimp only [inclusion]
     rw [HomologicalComplex.mkHomFromSingle_f]
     infer_instance
   · have hz : IsZero (F₀.X i) := HomologicalComplex.isZero_single_obj_X c 0 A i hi
@@ -95,12 +103,20 @@ private abbrev diagram : Fin 3 ⥤ CochainComplex C ℤ := mk₂ (0 : O ⟶ F₀
 
 private lemma diagram_mono {i j : Fin 3} (f : i ⟶ j) : Mono (diagram.map f) := by
   fin_cases i <;> fin_cases j
-  all_goals first
-    | exact False.elim (by have h := leOfHom f; omega)
-    | change Mono (𝟙 _); infer_instance
-    | change Mono (0 : O ⟶ F₀); infer_instance
-    | change Mono inclusion; infer_instance
-    | change Mono ((0 : O ⟶ F₀) ≫ inclusion); infer_instance
+  · exact ⟨fun _ _ _ => (HomologicalComplex.isZero_zero : IsZero O).eq_of_tgt _ _⟩
+  · exact ⟨fun _ _ _ => (HomologicalComplex.isZero_zero : IsZero O).eq_of_tgt _ _⟩
+  · exact ⟨fun _ _ _ => (HomologicalComplex.isZero_zero : IsZero O).eq_of_tgt _ _⟩
+  · exact False.elim (by have h := leOfHom f; omega)
+  · have hf : f = 𝟙 (1 : Fin 3) := Subsingleton.elim _ _
+    rw [hf, diagram.map_id]
+    infer_instance
+  · change Mono inclusion
+    infer_instance
+  · exact False.elim (by have h := leOfHom f; omega)
+  · exact False.elim (by have h := leOfHom f; omega)
+  · have hf : f = 𝟙 (2 : Fin 3) := Subsingleton.elim _ _
+    rw [hf, diagram.map_id]
+    infer_instance
 
 private def stage (a : EInt) : Fin 3 :=
   if a < (0 : EInt) then 0 else if a = 0 then 1 else 2
@@ -131,11 +147,20 @@ private def stageFunctor : EInt ⥤ Fin 3 where
 private abbrev F : EInt ⥤ CochainComplex C ℤ := stageFunctor ⋙ diagram
 private lemma filtration_mono {a b : EInt} (f : a ⟶ b) : Mono (F.map f) :=
   diagram_mono (stageFunctor.map f)
-private lemma stage_top : stage (⊤ : EInt) = 2 := by simp [stage]
+private lemma stage_top : stage (⊤ : EInt) = 2 := by
+  have hn : ¬ (⊤ : EInt) < 0 := not_lt.mpr le_top
+  have he : (⊤ : EInt) ≠ 0 := (WithBotTop.coe_ne_top (0 : ℤ)).symm
+  simp only [stage, if_neg hn, if_neg he]
 private lemma stage_zero : stage (0 : EInt) = 1 := by simp [stage]
 private lemma stage_positive (a : ℤ) (ha : 1 ≤ a) : stage (a : EInt) = 2 := by
-  simp [stage, show ¬ (a : EInt) < 0 by simpa using not_lt.mpr (by omega : 0 ≤ a),
-    show (a : EInt) ≠ 0 by exact_mod_cast (by omega : a ≠ 0)]
+  have hle : (0 : EInt) ≤ (a : EInt) :=
+    WithBotTop.coe_le_coe.mpr (by omega : (0 : ℤ) ≤ a)
+  have hn : ¬ (a : EInt) < 0 := not_lt.mpr hle
+  have he : (a : EInt) ≠ 0 := by
+    intro h
+    have hz : a = 0 := WithBotTop.coe_injective h
+    omega
+  simp only [stage, if_neg hn, if_neg he]
 
 private def productValue (i j : ℤ) (a b : R) : R :=
   if i = -1 ∧ j = -1 then 0 else a * b
@@ -143,7 +168,7 @@ private def productValue (i j : ℤ) (a b : R) : R :=
 private def productBilinear (i j : ℤ) : A →ₗ[ℤ] A →ₗ[ℤ] A :=
   LinearMap.mk₂ ℤ (productValue i j)
     (by intro a b z; unfold productValue; split_ifs <;> simp [add_mul])
-    (by intro r a b; unfold productValue; split_ifs <;> simp [smul_mul_assoc])
+    (by intro r a b; unfold productValue; split_ifs <;> simp [smul_mul_assoc] <;> ring)
     (by intro a b z; unfold productValue; split_ifs <;> simp [mul_add])
     (by
       intro r a b
@@ -189,15 +214,14 @@ private lemma degreeProduct_leibniz (i j : ℤ) :
   · by_cases hj : j = -1 ∨ j = 0
     · rcases hi with rfl | rfl <;> rcases hj with rfl | rfl
       all_goals
-        apply ModuleCat.hom_ext
-        apply TensorProduct.ext
-        apply LinearMap.ext
-        intro a
-        apply LinearMap.ext
-        intro b
-        simp [degreeProduct, K, doubleA, productBilinear, productValue,
-          ModuleCat.hom_comp, ModuleCat.hom_tensorHom, TensorProduct.map_tmul,
-          TensorProduct.lift.tmul, neg_one_zsmul] <;> ring
+        first
+        | exact (isZero_zero C).eq_of_tgt _ _
+        | apply ModuleCat.hom_ext
+          apply TensorProduct.ext'
+          intro a b
+          simp [degreeProduct, K, doubleA, productBilinear, productValue,
+            ModuleCat.hom_comp, ModuleCat.hom_tensorHom, TensorProduct.map_tmul,
+            TensorProduct.lift.tmul, neg_one_zsmul] <;> ring
     · have hz : IsZero (K.X j) := by simpa [K, hj] using (isZero_zero C)
       exact ((tensorLeft (K.X i)).map_isZero hz).eq_of_src _ _
   · have hz : IsZero (K.X i) := by simpa [K, hi] using (isZero_zero C)
@@ -224,7 +248,8 @@ private def globalMultiplication : tensorK ⟶ K where
   f := multiplicationComponent
   comm' k l hkl := by
     obtain rfl : l = k + 1 := hkl.symm
-    apply HomologicalComplex.mapBifunctor.hom_ext
+    apply HomologicalComplex.mapBifunctor.hom_ext (K₁ := K) (K₂ := K)
+      (F := curriedTensor C) (c := c)
     intro i j hij
     have hs : i + j = k := hij
     have hL : HomologicalComplex.ιTensorObj K K i j k hs ≫
@@ -241,7 +266,10 @@ private def globalMultiplication : tensorK ⟶ K where
     subst k
     exact hL.trans ((degreeProduct_leibniz i j).trans hR.symm)
 
-private abbrev totalIso : F.obj ⊤ ≅ K := eqToIso (by simp [F, stage_top])
+private abbrev totalIso : F.obj ⊤ ≅ K := eqToIso (by
+  change diagram.obj (stage ⊤) = K
+  rw [stage_top]
+  rfl)
 private abbrev μ : HomologicalComplex.tensorObj (F.obj ⊤) (F.obj ⊤) ⟶ F.obj ⊤ :=
   HomologicalComplex.tensorHom totalIso.hom totalIso.hom ≫ globalMultiplication ≫ totalIso.inv
 
@@ -250,7 +278,8 @@ private lemma zero_stage_vanish :
       cokernel.π inclusion = 0 := by
   apply HomologicalComplex.hom_ext
   intro k
-  apply HomologicalComplex.mapBifunctor.hom_ext
+  apply HomologicalComplex.mapBifunctor.hom_ext (K₁ := F₀) (K₂ := F₀)
+    (F := curriedTensor C) (c := c)
   intro i j hij
   by_cases hi : i = 0
   · by_cases hj : j = 0
@@ -290,9 +319,9 @@ private lemma zero_stage_vanish :
           _ = (t ≫ inclusion.f 0) ≫ p := congrArg (fun f => f ≫ p) hp
           _ = t ≫ (inclusion.f 0 ≫ p) := Category.assoc _ _ _
           _ = t ≫ 0 := congrArg (fun f => t ≫ f) hz
-          _ = 0 := Category.comp_zero _
+          _ = 0 := comp_zero
       simpa only [HomologicalComplex.comp_f, HomologicalComplex.zero_f,
-        Category.comp_zero, eF, q, p] using hzero
+        comp_zero, eF, q, p] using hzero
     · have hz : IsZero (F₀.X j) := HomologicalComplex.isZero_single_obj_X c 0 A j hj
       exact ((tensorLeft (F₀.X 0)).map_isZero hz).eq_of_src _ _
   · have hz : IsZero (F₀.X i) := HomologicalComplex.isZero_single_obj_X c 0 A i hi
@@ -340,7 +369,7 @@ private lemma filtration_multiplication :
             (homOfLE (show ((a + b : ℤ) : EInt) ≤ ⊤ from le_top))) = 0 :=
           (isZero_cokernel_of_epi _).eq_of_tgt _ _
         rw [hz]
-        exact Category.comp_zero _
+        exact comp_zero
 
 private abbrev P := CategoryTheory.Abelian.SpectralObject.intervalPairingOfFilteredMultiplication
   F F F (fun f => filtration_mono f) (fun f => filtration_mono f)
@@ -355,7 +384,7 @@ private abbrev S : ShortComplex (CochainComplex C ℤ) :=
 private lemma shortExact : S.ShortExact where
   mono_f := inclusion_mono
   epi_g := inferInstance
-  exact := CategoryTheory.Abelian.exact_cokernel inclusion
+  exact := CategoryTheory.ShortComplex.exact_cokernel inclusion
 
 private abbrev εMap : A ⟶ K.X (-1) := eqToHom (by simp [K])
 private abbrev quotientRepresentative : A ⟶ Q.X (-1) := εMap ≫ π.f (-1)
@@ -363,8 +392,9 @@ private abbrev lowerRepresentative : A ⟶ F₀.X 0 :=
   doubleA ≫ (HomologicalComplex.singleObjXSelf c 0 A).inv
 
 private lemma boundary_lift : lowerRepresentative ≫ inclusion.f 0 = εMap ≫ K.d (-1) 0 := by
+  dsimp only [inclusion]
   rw [HomologicalComplex.mkHomFromSingle_f]
-  simp [lowerRepresentative, εMap, inclusion, K]
+  simp [lowerRepresentative, εMap, K]
 
 private lemma quotient_cycle : quotientRepresentative ≫ Q.d (-1) 0 = 0 := by
   have hc := π.comm (-1) 0
@@ -374,14 +404,17 @@ private lemma quotient_cycle : quotientRepresentative ≫ Q.d (-1) 0 = 0 := by
     quotientRepresentative ≫ Q.d (-1) 0 = εMap ≫ K.d (-1) 0 ≫ π.f 0 := by
       simpa only [quotientRepresentative, Category.assoc] using
         congrArg (fun f => εMap ≫ f) hc
-    _ = lowerRepresentative ≫ inclusion.f 0 ≫ π.f 0 := by rw [boundary_lift]
-    _ = 0 := by rw [hz]; exact Category.comp_zero _
+    _ = lowerRepresentative ≫ inclusion.f 0 ≫ π.f 0 :=
+      (congrArg (fun f : A ⟶ K.X 0 => f ≫ π.f 0) boundary_lift).symm.trans
+        (Category.assoc _ _ _)
+    _ = 0 := by rw [hz]; exact comp_zero
 
-private lemma next_neg_one : c.next (-1) = 0 := c.next_eq' rfl
+private lemma rel_neg_one : c.Rel (-1) 0 := by change (-1 : ℤ) + 1 = 0; decide
+private lemma next_neg_one : c.next (-1) = 0 := c.next_eq' rel_neg_one
 private lemma next_zero : c.next 0 = 1 := c.next_eq' rfl
 private lemma lower_cycle : lowerRepresentative ≫ F₀.d 0 1 = 0 := by
   rw [HomologicalComplex.single_obj_d]
-  exact Category.comp_zero _
+  exact comp_zero
 
 private abbrev qClass : A ⟶ Q.homology (-1) :=
   Q.liftCycles quotientRepresentative 0 next_neg_one quotient_cycle ≫ Q.homologyπ (-1)
@@ -390,11 +423,12 @@ private abbrev lowerCycle : A ⟶ F₀.cycles 0 :=
 private abbrev lowerClass : A ⟶ F₀.homology 0 := lowerCycle ≫ F₀.homologyπ 0
 private abbrev lowerIso := HomologicalComplex.singleObjHomologySelfIso c 0 A
 
-private lemma represented_boundary : qClass ≫ shortExact.δ (-1) 0 rfl = lowerClass :=
-  shortExact.δ_eq quotientRepresentative quotient_cycle εMap rfl
+private lemma represented_boundary : qClass ≫ shortExact.δ (-1) 0 rel_neg_one = lowerClass :=
+  shortExact.δ_eq (-1) 0 rel_neg_one quotientRepresentative quotient_cycle εMap rfl
     lowerRepresentative boundary_lift 1 next_zero
 
 private lemma lower_coordinate : lowerClass ≫ lowerIso.hom = doubleA := by
+  change lowerCycle ≫ (F₀.homologyπ 0 ≫ lowerIso.hom) = doubleA
   rw [HomologicalComplex.homologyπ_singleObjHomologySelfIso_hom]
   let e := HomologicalComplex.singleObjCyclesSelfIso c 0 A
   have h : lowerCycle = doubleA ≫ e.inv := by
@@ -418,34 +452,43 @@ private def quotientSequenceMap : S ⟶ T where
   comm₁₂ := by
     change inclusion ≫ cokernel.π (F.map (a01 ≫ a12)) =
       cokernel.π (F.map a01) ≫ cokernel.map (F.map a01) (F.map (a01 ≫ a12))
-        (𝟙 O) inclusion _
+        (𝟙 O) inclusion (by
+          have hm : F.map a12 = inclusion := rfl
+          rw [Category.id_comp, ← hm, ← F.map_comp])
     simp only [cokernel.map, cokernel.π_desc, Category.id_comp]
   comm₂₃ := by
     change π ≫ 𝟙 Q = cokernel.π (F.map (a01 ≫ a12)) ≫
-      cokernel.map (F.map (a01 ≫ a12)) inclusion (F.map a01) (𝟙 K) _
+      cokernel.map (F.map (a01 ≫ a12)) inclusion (F.map a01) (𝟙 K) (by
+        have hm : F.map a12 = inclusion := rfl
+        rw [Category.comp_id, ← hm, F.map_comp])
     simp only [cokernel.map, cokernel.π_desc, Category.id_comp, Category.comp_id]
 
 private instance lower_comparison_iso : IsIso quotientSequenceMap.τ₁ := by
-  change IsIso (cokernel.π (0 : O ⟶ F₀))
+  have hz : IsZero (F.obj (-1 : EInt)) := by
+    have hn : (-1 : EInt) < (0 : EInt) := by decide
+    simpa only [F, stageFunctor, Functor.comp_obj, stage, if_pos hn] using
+      (HomologicalComplex.isZero_zero : IsZero O)
+  have hf : F.map a01 = 0 := hz.eq_of_src _ _
+  change IsIso (cokernel.π (F.map a01))
+  rw [hf]
   infer_instance
 
 private abbrev lowerFactoryIso := asIso (HomologicalComplex.homologyMap quotientSequenceMap.τ₁ 0)
-private abbrev lowerDecode : X.intervalH 0 (-1) 0 (by omega) ⟶ A :=
+private abbrev lowerDecode : T.X₁.homology 0 ⟶ A :=
   lowerFactoryIso.inv ≫ lowerIso.hom
-private abbrev δ : X.intervalH (-1) 0 1 (by omega) ⟶
-    X.intervalH 0 (-1) 0 (by omega) :=
-  X.intervalδ (-1) 0 (-1) 0 1 (by omega) (by omega) rfl
+private abbrev δ : Q.homology (-1) ⟶ T.X₁.homology 0 :=
+  X.intervalδ (-1) 0 (-1) 0 1 (by omega) (by omega) rel_neg_one
 
-private lemma factory_boundary_transport : shortExact.δ (-1) 0 rfl ≫
+private lemma factory_boundary_transport : shortExact.δ (-1) 0 rel_neg_one ≫
     lowerFactoryIso.hom = δ := by
   have h := HomologicalComplex.HomologySequence.δ_naturality quotientSequenceMap
-    shortExact triple_shortExact (-1) 0 rfl
+    shortExact triple_shortExact (-1) 0 rel_neg_one
   simpa only [quotientSequenceMap, HomologicalComplex.homologyMap_id,
     Category.id_comp] using h
 
 private lemma boundary_coordinate : qClass ≫ δ ≫ lowerDecode = doubleA := by
   rw [← factory_boundary_transport]
-  change qClass ≫ shortExact.δ (-1) 0 rfl ≫ lowerFactoryIso.hom ≫
+  change qClass ≫ shortExact.δ (-1) 0 rel_neg_one ≫ lowerFactoryIso.hom ≫
     lowerFactoryIso.inv ≫ lowerIso.hom = _
   rw [Iso.hom_inv_id_assoc, ← Category.assoc, represented_boundary]
   exact lower_coordinate
@@ -482,7 +525,8 @@ private lemma tensorHom_identity (L M : CochainComplex C ℤ) :
     HomologicalComplex.tensorHom (𝟙 L) (𝟙 M) = 𝟙 (HomologicalComplex.tensorObj L M) := by
   apply HomologicalComplex.hom_ext
   intro k
-  apply HomologicalComplex.mapBifunctor.hom_ext
+  apply HomologicalComplex.mapBifunctor.hom_ext (K₁ := L) (K₂ := M)
+    (F := curriedTensor C) (c := c)
   intro i j hij
   simp only [HomologicalComplex.tensorHom, HomologicalComplex.ιTensorObj,
     HomologicalComplex.ι_mapBifunctorMap, HomologicalComplex.id_f,
@@ -502,29 +546,32 @@ private abbrev uMap : A ⟶ F₀.X 0 := e₀.inv
 private abbrev kUnit : A ⟶ K.X 0 := eqToHom (by simp [K])
 
 private lemma uMap_inclusion : uMap ≫ inclusion.f 0 = kUnit := by
-  simp only [uMap, inclusion, HomologicalComplex.mkHomFromSingle_f,
-    Category.assoc, Iso.inv_hom_id, Category.id_comp]
+  have hf : inclusion.f 0 = e₀.hom ≫ kUnit := by
+    dsimp only [inclusion, e₀, kUnit]
+    rw [HomologicalComplex.mkHomFromSingle_f]
+  change e₀.inv ≫ inclusion.f 0 = kUnit
+  rw [hf, Iso.inv_hom_id_assoc]
 
-private abbrev L := CategoryTheory.Abelian.SpectralObject.intervalComplex F (-1) 0 (by omega)
-private abbrev lπ := CategoryTheory.Abelian.SpectralObject.intervalComplexπ F (-1) 0 (by omega)
+private abbrev L := T.X₁
+private abbrev lπ : F₀ ⟶ L := quotientSequenceMap.τ₁
 private lemma u_cycle : (uMap ≫ lπ.f 0) ≫ L.d 0 1 = 0 := by
   rw [Category.assoc, lπ.comm, ← Category.assoc, HomologicalComplex.single_obj_d,
-    Category.comp_zero, Category.zero_comp]
+    comp_zero, zero_comp]
 private abbrev uCycle : A ⟶ L.cycles 0 := L.liftCycles (uMap ≫ lπ.f 0) 1 next_zero u_cycle
 private abbrev uClass : A ⟶ L.homology 0 := uCycle ≫ L.homologyπ 0
 
 private lemma uClass_decode : uClass ≫ lowerDecode = 𝟙 A := by
   let v := F₀.liftCycles uMap 1 next_zero (by
     rw [HomologicalComplex.single_obj_d]
-    exact Category.comp_zero _)
+    exact comp_zero)
   have hv : v = (HomologicalComplex.singleObjCyclesSelfIso c 0 A).inv := by
     apply (cancel_mono (F₀.iCycles 0)).1
     rw [HomologicalComplex.liftCycles_i,
       HomologicalComplex.singleObjCyclesSelfIso_inv_iCycles]
   have hc : v ≫ HomologicalComplex.cyclesMap quotientSequenceMap.τ₁ 0 = uCycle := by
-    simpa only [v, uCycle, uMap, lπ] using
-      HomologicalComplex.liftCycles_comp_cyclesMap F₀ uMap 1 next_zero
-        (by rw [HomologicalComplex.single_obj_d]; exact Category.comp_zero _)
+    simpa only [v, uCycle, uMap, lπ, L] using
+      HomologicalComplex.liftCycles_comp_cyclesMap (K := F₀) uMap 1 next_zero
+        (by rw [HomologicalComplex.single_obj_d]; exact comp_zero)
         quotientSequenceMap.τ₁
   have hClass : uClass = lowerIso.inv ≫ lowerFactoryIso.hom := by
     calc
@@ -645,9 +692,11 @@ private lemma raw_unit_odd :
   simpa only [quotientRepresentative, Category.assoc] using
     congrArg (fun z => z ≫ π.f (-1)) hRaw
 
-private abbrev p10 := P.pair (-1) 0 (-1) 0 1 (-1) 0 0 1 rfl
+private abbrev p10 : Q.homology (-1) ⊗ L.homology 0 ⟶ Q.homology (-1) :=
+  P.pair (-1) 0 (-1) 0 1 (-1) 0 0 1 rfl
   (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-private abbrev p01 := P.pair 0 (-1) (-1) (-1) 0 0 1 0 1 rfl
+private abbrev p01 : L.homology 0 ⊗ Q.homology (-1) ⟶ Q.homology (-1) :=
+  P.pair 0 (-1) (-1) (-1) 0 0 1 0 1 rfl
   (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
 
 private lemma pair_odd_unit : (qClass ⊗ₘ uClass) ≫ p10 = multiplication10 ≫ qClass := by
@@ -736,7 +785,7 @@ private lemma boundary_products_equal : leftBoundaryProduct = rightBoundaryProdu
     ModuleCat.hom_comp, ModuleCat.hom_tensorHom, TensorProduct.map_tmul,
     TensorProduct.lift.tmul] <;> ring
 
-private abbrev alignedOutput : A ⊗ A ⟶ X.intervalH (-1) 0 1 (by omega) :=
+private abbrev alignedOutput : A ⊗ A ⟶ Q.homology (-1) :=
   (qClass ⊗ₘ qClass) ≫
     P.pair (-1) (-1) (-2) 0 1 0 1 1 2 rfl
       (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) ≫
@@ -793,14 +842,15 @@ example : (leftBoundaryProduct + rightBoundaryProduct).hom ((1 : R) ⊗ₜ[ℤ] 
   exact class_four_nonzero
 example : alignedOutput = 0 := alignedOutput_zero
 
-private abbrev uWide : A ⟶ X.intervalH 0 (-2) 0 (by omega) := uClass
-private abbrev restriction := X.intervalMap 0 (-2) 0 (-1) 0
+private abbrev uWide : A ⟶ L.homology 0 := uClass
+private abbrev restriction : L.homology 0 ⟶ L.homology 0 := X.intervalMap 0 (-2) 0 (-1) 0
   (by omega) (by omega) (by omega) le_rfl
 
 private lemma restriction_id : restriction = 𝟙 (L.homology 0) := by
   have h : CategoryTheory.Abelian.SpectralObject.intervalComplexMap F
       (-2) 0 (-1) 0 (by omega) (by omega) (by omega) le_rfl = 𝟙 L := by
-    change cokernel.map (0 : O ⟶ F₀) (0 : O ⟶ F₀) (𝟙 O) (𝟙 F₀) _ =
+    change cokernel.map (0 : O ⟶ F₀) (0 : O ⟶ F₀) (𝟙 O) (𝟙 F₀)
+        (by simp only [zero_comp, comp_zero]) =
       𝟙 (cokernel (0 : O ⟶ F₀))
     apply (cancel_epi (cokernel.π (0 : O ⟶ F₀))).1
     simp only [cokernel.map, cokernel.π_desc, Category.id_comp, Category.comp_id]
@@ -809,11 +859,14 @@ private lemma restriction_id : restriction = 𝟙 (L.homology 0) := by
       (-2) 0 (-1) 0 (by omega) (by omega) (by omega) le_rfl) 0 = _
   rw [h, HomologicalComplex.homologyMap_id]
 
-private abbrev p10Wide := P.pair (-1) 0 (-1) 0 1 (-2) 0 0 1 rfl
+private abbrev p10Wide : Q.homology (-1) ⊗ L.homology 0 ⟶ Q.homology (-1) :=
+  P.pair (-1) 0 (-1) 0 1 (-2) 0 0 1 rfl
   (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-private abbrev p01Wide := P.pair 0 (-1) (-1) (-2) 0 0 1 0 1 rfl
+private abbrev p01Wide : L.homology 0 ⊗ Q.homology (-1) ⟶ Q.homology (-1) :=
+  P.pair 0 (-1) (-1) (-2) 0 0 1 0 1 rfl
   (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-private abbrev p00 := P.pair 0 0 0 (-1) 0 (-1) 0 (-1) 0 rfl
+private abbrev p00 : L.homology 0 ⊗ L.homology 0 ⟶ L.homology 0 :=
+  P.pair 0 0 0 (-1) 0 (-1) 0 (-1) 0 rfl
   (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
 
 private lemma p10Wide_eq : p10Wide = p10 := by
