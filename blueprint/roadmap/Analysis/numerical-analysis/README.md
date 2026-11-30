@@ -37,6 +37,14 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [Upwind scheme](upwind-scheme/README.md)
 - [Finite-volume schemes for transport](finite-volume-schemes-for-transport/README.md)
 - [Operator splitting](operator-splitting/README.md)
+- [Implicit Rungeâ€“Kutta methods](implicit-runge-kutta-methods/README.md)
+- [Geometric numerical integration](geometric-numerical-integration/README.md)
+- [Numerical methods for boundary value problems](numerical-boundary-value-problems/README.md)
+- [Stability of finite-difference schemes for evolution equations](stability-of-finite-difference-schemes/README.md)
+- [Multigrid methods](multigrid-methods/README.md)
+- [Spectral collocation methods](spectral-collocation-methods/README.md)
+- [Error estimates for Lagrange finite elements](error-estimates-for-lagrange-finite-elements.md)
+- [Deterministic simulation and differential equations: a curriculum guide](deterministic-simulation-curriculum.md)
 
 ## Related topics
 
