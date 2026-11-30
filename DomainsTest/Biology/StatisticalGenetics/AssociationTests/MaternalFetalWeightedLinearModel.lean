@@ -15,7 +15,7 @@ import Mathlib.Tactic.Ring
 
 open MeasureTheory ProbabilityTheory
 open MathlibExt.Biology.PopulationGenetics.HardyWeinberg
-open Domains.Biology.StatisticalGenetics
+open Domains.Biology.StatisticalGenetics.MaternalFetal
 open scoped ENNReal
 
 private theorem uniform_integral {α : Type*} [Fintype α] [Nonempty α] [MeasurableSpace α]
