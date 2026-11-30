@@ -24,7 +24,7 @@ and only if it is forced by some condition in $G$.
 
 ## Proof depends on
 
-- [Generic filters exist over countable models](generic-filters-exist-over-countable-models.md)
+[Rasiowa–Sikorski lemma](../../../Order/lattices-boolean-algebras/rasiowa-sikorski-lemma.md)
 
 ## Sources
 

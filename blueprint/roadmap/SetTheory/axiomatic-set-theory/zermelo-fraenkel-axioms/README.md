@@ -5,4 +5,5 @@ equivalence of Foundation with $\in$-induction.
 
 - [Zermelo–Fraenkel set theory ZF as a first-order theory](zf-axioms.md)
 - [ZFC: Zermelo–Fraenkel set theory with the axiom of choice](zfc-axioms.md)
+- [CH and GCH as sentences of the language of set theory](ch-and-gch-sentences.md)
 - [Foundation is equivalent to ∈-induction over ZF without Foundation](foundation-equivalent-to-epsilon-induction.md)

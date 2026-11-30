@@ -16,13 +16,14 @@ relativized to $M[G]$, give a contradiction in that consistent theory. This is t
 ## Depends on
 
 - [ZFC: Zermelo–Fraenkel set theory with the axiom of choice](../../axiomatic-set-theory/zermelo-fraenkel-axioms/zfc-axioms.md)
-- [Continuum hypothesis](../../cardinal-arithmetic/continuum-hypothesis/continuum-hypothesis.md)
+[CH and GCH as sentences of the language of set theory](../../axiomatic-set-theory/zermelo-fraenkel-axioms/ch-and-gch-sentences.md)
 - [Consistent set of formulas](../../../Logic/first-order-logic/g-del-s-completeness-theorem/consistent.md)
 
 ## Proof depends on
 
 - [Consistency of a theory with a countable transitive model constant](../../axiomatic-set-theory/transitive-models-and-absoluteness/consistency-with-countable-transitive-model-constant.md)
-- [Generic filters exist over countable models](generic-filters-exist-over-countable-models.md)
+[Rasiowa–Sikorski lemma](../../../Order/lattices-boolean-algebras/rasiowa-sikorski-lemma.md)
+- [Relativizing derivations to a nonempty class](../../axiomatic-set-theory/transitive-models-and-absoluteness/relativizing-derivations.md)
 - [The generic model theorem](generic-model-theorem.md)
 - [Adding ℵ₂ Cohen reals violates CH](cohen-reals-violate-ch.md)
 

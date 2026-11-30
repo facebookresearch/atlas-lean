@@ -12,6 +12,10 @@ well-ordering principle is equivalent to the axiom of choice.
 - [Axiom of constructibility V = L](axiom-of-constructibility.md)
 - [ZFC: Zermelo–Fraenkel set theory with the axiom of choice](../zermelo-fraenkel-axioms/zfc-axioms.md)
 
+## Proof depends on
+
+- [The constructible levels carry definable well-orderings](well-ordering-of-constructible-levels.md)
+
 ## Sources
 
 - Alexandre Miquel, *An Introduction to Forcing*, graduate course notes, Facultad de Ingeniería,

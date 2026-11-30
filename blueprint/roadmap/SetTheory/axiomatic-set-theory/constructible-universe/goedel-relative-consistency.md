@@ -17,11 +17,12 @@ This is the first half of the
 - [Zermelo–Fraenkel set theory ZF as a first-order theory](../zermelo-fraenkel-axioms/zf-axioms.md)
 - [ZFC: Zermelo–Fraenkel set theory with the axiom of choice](../zermelo-fraenkel-axioms/zfc-axioms.md)
 - [Axiom of constructibility V = L](axiom-of-constructibility.md)
-- [Continuum hypothesis](../../cardinal-arithmetic/continuum-hypothesis/continuum-hypothesis.md)
+- [CH and GCH as sentences of the language of set theory](../zermelo-fraenkel-axioms/ch-and-gch-sentences.md)
 - [Consistent set of formulas](../../../Logic/first-order-logic/g-del-s-completeness-theorem/consistent.md)
 
 ## Proof depends on
 
+- [Relativizing derivations to a nonempty class](../transitive-models-and-absoluteness/relativizing-derivations.md)
 - [The constructible universe is a model of ZF](constructible-universe-models-zf.md)
 - [The constructible universe satisfies V = L](constructible-universe-satisfies-v-equals-l.md)
 - [V = L implies the axiom of choice](v-equals-l-implies-choice.md)

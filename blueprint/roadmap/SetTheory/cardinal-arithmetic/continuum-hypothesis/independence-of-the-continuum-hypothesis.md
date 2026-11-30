@@ -8,25 +8,24 @@ proved by showing that CH holds in the constructible universe $L$; the second is
 (1963), proved by forcing. Both are relative consistency statements: each is an implication between
 consistency assertions, not a proof of the consistency of ZFC.
 
+The existence of a countable transitive model of ZFC is a stronger hypothesis than the consistency
+of ZFC, so a forcing argument that starts from such a model does not by itself give the implication
+from the consistency of ZFC; the second half is derived from the consistency of ZFC alone. The truth
+of CH inside one model of set theory, such as the
+[continuum hypothesis](continuum-hypothesis.md) for the cardinals of a fixed universe, is a
+different, semantic statement and does not express independence.
+
 ## Depends on
 
-- [Continuum hypothesis](continuum-hypothesis.md)
+- [ZFC: Zermelo–Fraenkel set theory with the axiom of choice](../../axiomatic-set-theory/zermelo-fraenkel-axioms/zfc-axioms.md)
+- [CH and GCH as sentences of the language of set theory](../../axiomatic-set-theory/zermelo-fraenkel-axioms/ch-and-gch-sentences.md)
 - [Consistent set of formulas](../../../Logic/first-order-logic/g-del-s-completeness-theorem/consistent.md)
 - [Provability from a set of formulas](../../../Logic/first-order-logic/first-order-natural-deduction/provable.md)
 
-## Expansion
+## Proof depends on
 
-A sound expansion fixes the statement prerequisites: the object-level
-first-order language of set theory, the axioms of ZFC as a set of sentences, and the metatheory in
-which the two implications are proved; derivability and consistency are the first-order notions
-linked above. It then has separate pages for: CH holds in $L$ and the
-relative consistency of ZFC + CH; forcing over a countable transitive model or by Boolean-valued
-models, and the relative consistency of ZFC + ¬CH; and the corresponding statements for the
-generalized continuum hypothesis. The existence of a countable transitive model of ZFC is a stronger
-hypothesis than the consistency of ZFC, so a forcing argument that starts from such a model does not
-by itself give the implication from the consistency of ZFC; each page states which hypothesis it
-uses. The truth of CH inside one model of set theory is a different, semantic
-statement and does not express independence.
+- [Gödel's relative consistency of V = L, AC and GCH](../../axiomatic-set-theory/constructible-universe/goedel-relative-consistency.md)
+- [Cohen's relative consistency of the negation of CH](../../forcing/generic-extensions/cohen-relative-consistency-of-not-ch.md)
 
 ## Sources
 

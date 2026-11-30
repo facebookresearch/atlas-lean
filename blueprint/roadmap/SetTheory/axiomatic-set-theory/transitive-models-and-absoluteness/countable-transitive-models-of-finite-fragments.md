@@ -19,6 +19,7 @@ stronger assumption than the consistency of ZFC.
 - [Lévy reflection theorem](reflection-theorem.md)
 - [Countable elementary submodels of (M, ∈)](countable-elementary-submodel.md)
 - [Mostowski collapse of an extensional set](mostowski-collapse.md)
+- [Internal satisfaction agrees with relativization](internal-satisfaction-agrees-with-relativization.md)
 
 ## Sources
 
