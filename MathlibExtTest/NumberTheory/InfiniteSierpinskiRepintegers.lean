@@ -32,6 +32,16 @@ example : repstring 2 1 0 7 = 127 ∧ 127 ≡ 1 [MOD 3] := by
   rw [repinteger_eq_sum (by decide)]
   decide +kernel
 
+-- Check the public residue lemma at the same three block radices.
+example : repstring 3 1 0 7 ≡ 1 [MOD 3] :=
+  repinteger_modEq Nat.prime_three (by decide) (by decide) (by decide) (by decide)
+
+example : repstring 4 1 0 7 ≡ 1 [MOD 3] :=
+  repinteger_modEq Nat.prime_three (by decide) (by decide) (by decide) (by decide)
+
+example : repstring 2 1 0 7 ≡ 1 [MOD 3] :=
+  repinteger_modEq Nat.prime_three (by decide) (by decide) (by decide) (by decide)
+
 -- The residue for 25 copies of the 15-bit block is odd and has a covering divisor for
 -- every exponent residue modulo 24 (each listed prime divides 2 ^ 24 - 1).
 example : repstring 2 18107 0 25 ≡ 8007257 [MOD 11184810] ∧ Odd 8007257 ∧
