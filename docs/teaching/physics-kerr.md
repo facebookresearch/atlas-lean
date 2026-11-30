@@ -31,7 +31,7 @@ The orbit page's statement and proof also use [proper time and freely falling te
 
 - The Kerr metric is Ricci-flat, as a theorem page depending on the Einstein field equation page.
 - Carter's constant and separability of Kerr geodesics; non-equatorial and spherical photon orbits.
-- Global structure: identification of $r = r_+$ as the event horizon and $r = r_-$ as a Cauchy horizon in the maximal analytic extension.
+- Global structure: identify $r_+$ as the event horizon and $r_-$ as the Cauchy horizon for $0<|a|<M$. The extremal limit has a double root rather than two distinct radii; at $a=0$, $r_-=0$ is a curvature singularity.
 - Energy extraction beyond the two pages above: Hawking's area theorem, which with the [irreducible mass](../../blueprint/roadmap/Physics/physical-cosmology/rotating-black-holes/kerr-irreducible-mass.md) bounds the rotational energy extractable from a Kerr black hole, and a page stating the Penrose process itself, splitting a body in the [ergoregion](../../blueprint/roadmap/Physics/physical-cosmology/rotating-black-holes/kerr-ergoregion.md) by the [negative Killing energy](../../blueprint/roadmap/Physics/physical-cosmology/rotating-black-holes/negative-killing-energy.md) lemma.
 
 ## Sources

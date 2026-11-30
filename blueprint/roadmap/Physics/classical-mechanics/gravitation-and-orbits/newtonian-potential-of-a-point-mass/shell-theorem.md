@@ -18,7 +18,7 @@ finite for every $\mathbf x$ (the singularity on the sphere is integrable). Then
 
 ## Expansion
 
-With $r = |\mathbf x|$ and polar angle $\vartheta$ measured from $\mathbf x$, $\int d\sigma_R/|\mathbf x-\mathbf y| = \tfrac12\int_0^\pi \sin\vartheta\,(r^2+R^2-2rR\cos\vartheta)^{-1/2}\,d\vartheta = (r+R-|r-R|)/(2rR)$ for $r>0$, which is $1/r$ for $r\ge R$ and $1/R$ for $r\le R$; the case $r=0$ is immediate. The field outside then follows from the point-mass gradient.
+With $r = |\mathbf x|$ and polar angle $\vartheta$ measured from $\mathbf x$, $\int d\sigma_R/|\mathbf x-\mathbf y| = \tfrac12\int_0^\pi \sin\vartheta\,(r^2+R^2-2rR\cos\vartheta)^{-1/2}\,d\vartheta = (r+R-|r-R|)/(2rR)$ for $r>0$, which is $1/r$ for $r\ge R$ and $1/R$ for $r\le R$. The endpoint $r = R$ is included: there $|\mathbf x - \mathbf y| = 2R\sin(\vartheta/2)$, the integrand $\sin\vartheta/(2R\sin(\vartheta/2)) = \cos(\vartheta/2)/R$ is bounded, and $\tfrac12\int_0^\pi \cos(\vartheta/2)\,d\vartheta/R = 1/R$. The case $r=0$ is immediate. The field outside then follows from the point-mass gradient.
 
 ## Sources
 

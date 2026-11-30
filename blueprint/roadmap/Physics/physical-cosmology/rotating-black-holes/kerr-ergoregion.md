@@ -26,6 +26,8 @@ The zeros of $r^2 - 2Mr + a^2\cos^2\theta$ are $M \pm \sqrt{M^2 - a^2\cos^2\thet
 ## Sources
 
 - R. H. Boyer and R. W. Lindquist, "Maximal analytic extension of the Kerr metric", Journal of Mathematical Physics 8 (1967), 265–281. https://doi.org/10.1063/1.1705193
-- M. Visser, "The Kerr spacetime: a brief introduction", arXiv:0706.0622v3. https://arxiv.org/abs/0706.0622v3
-- S. A. Teukolsky, "The Kerr metric", Classical and Quantum Gravity 32 (2015), 124006; arXiv:1410.2130v2. https://doi.org/10.1088/0264-9381/32/12/124006
+- M. Visser, "The Kerr spacetime: a brief introduction", arXiv:0706.0622v3, §10, Eqs. (136)–(141): the norm of $\partial_t$, the ergosurfaces $r_{E\pm}$ and their ordering against $r_\pm$. https://arxiv.org/abs/0706.0622v3
+- H. S. Reall, [*Black Holes*](http://www.damtp.cam.ac.uk/user/hsr1000/black_holes_lectures_2024.pdf), Cambridge Part III (2024), §7.6, Eqs. (7.37)–(7.40): $g(\partial_t, \partial_t)$, the ergoregion, and the negative Killing energy behind the Penrose process.
+- D. Tong, [*General Relativity*](https://www.damtp.cam.ac.uk/user/tong/gr/gr.pdf), Cambridge Part III lecture notes (2019), §6.3.3, Eq. (6.30): the ergosurface touches the horizon only at the poles.
+- S. A. Teukolsky, "The Kerr metric", Classical and Quantum Gravity 32 (2015), 124006; arXiv:1410.2130v2, §4.3, Eq. (4.1) (the ergosurface $r = M + \sqrt{M^2 - a^2\cos^2\theta}$). https://doi.org/10.1088/0264-9381/32/12/124006
 - R. Penrose and R. M. Floyd, "Extraction of rotational energy from a black hole", Nature Physical Science 229 (1971), 177–179. https://doi.org/10.1038/physci229177a0

@@ -25,4 +25,5 @@ Substitute $x = x_0+ut$ into the boost: $x' = \gamma(x_0 + (u-v)t)$ and $t' = \g
 ## Sources
 
 - R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I, New Millennium Edition (Basic Books, 2010), online edition by the California Institute of Technology, Sec. 16-3: [Chapter 16](https://www.feynmanlectures.caltech.edu/I_16.html).
-- A. Einstein, Zur Elektrodynamik bewegter Körper, *Annalen der Physik* 322 (1905) 891–921, [doi:10.1002/andp.19053221004](https://doi.org/10.1002/andp.19053221004).
+- A. Einstein, Zur Elektrodynamik bewegter Körper, *Annalen der Physik* 322 (1905) 891–921, [doi:10.1002/andp.19053221004](https://doi.org/10.1002/andp.19053221004), §5 ("The composition of velocities" in the [English translation of 1923, e-text](https://www.fourmilab.ch/etexts/einstein/specrel/www/)): the collinear law, the transverse component $\sqrt{1 - v^2/c^2}\,w_\eta$, and the bound by $c$.
+- D. Tong, *Dynamics and Relativity*, [lecture notes](https://davidtong.org/pdfs/teaching/dynamics-and-relativity/dynrel.pdf), University of Cambridge, §7.2.5, Eq. (7.9) and the bound $|u| < c$ that follows it, and §7.3.2 ("Rapidity"): composition of collinear boosts.

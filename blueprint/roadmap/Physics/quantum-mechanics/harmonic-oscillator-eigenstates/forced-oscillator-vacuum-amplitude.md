@@ -32,5 +32,5 @@ A good expansion adds, as pages, (i) the existence and uniqueness of $U(t'', t')
 
 ## Sources
 
-- R. P. Feynman, "Mathematical Formulation of the Quantum Theory of Electromagnetic Interaction", Physical Review 80 (1950), 440–457, Sec. 3, Eqs. (7)–(15) and footnote 8, pp. 442–443. https://doi.org/10.1103/PhysRev.80.440
+- R. P. Feynman, "Mathematical Formulation of the Quantum Theory of Electromagnetic Interaction", Physical Review 80 (1950), 440–457, Sec. 3, "Forced harmonic oscillator": the Lagrangian $\tfrac12(\dot q^2 - \omega^2 q^2)$ with interaction $q(t)\gamma(t)$ and Eqs. (7)–(12), p. 442; Eq. (13), the ground-state result $G_{00}$ and Eq. (14), $G_{00} = \exp\big(-\tfrac{1}{4\omega}\int_{-\infty}^{\infty}\int_{-\infty}^{\infty} \exp(-i\omega|t - s|)\gamma(t)\gamma(s)\,dt\,ds\big)$ for $\gamma$ zero outside $[t', t'']$, Eq. (15) and footnote 8 on the phase factors of the states, p. 443. https://doi.org/10.1103/PhysRev.80.440. Open copy of the published article (a scan of the journal pages) in the author's institutional repository: https://authors.library.caltech.edu/records/mqnnb-fhs21 (pp. 442–443 are pages 3–4 of the file)
 - R. P. Feynman, "Space-Time Approach to Non-Relativistic Quantum Mechanics", Reviews of Modern Physics 20 (1948), 367–387 (the forced-oscillator kernel the 1950 paper cites). https://doi.org/10.1103/RevModPhys.20.367

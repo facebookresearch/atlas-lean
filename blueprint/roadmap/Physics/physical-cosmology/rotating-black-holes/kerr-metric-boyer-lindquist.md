@@ -11,7 +11,7 @@ $$
 Further conventions fixed by this page:
 
 1. $\partial_t$ and $\partial_\phi$ are Killing fields; $a > 0$ means rotation in the direction of increasing $\phi$, and $a \mapsto -a$ together with $\phi \mapsto -\phi$ leaves $g$ unchanged.
-2. For $a \neq 0$, $\Sigma = 0$ exactly at $r = 0$, $\theta = \pi/2$ (the ring singularity); for $a = 0$, $\Sigma = r^2$ vanishes at $r = 0$ for every $\theta$. The zeros of $\Delta$ are coordinate singularities of this chart, treated on [horizons and extremality](kerr-horizons-and-extremality.md).
+2. For $a \neq 0$, $\Sigma = 0$ exactly at $r = 0$, $\theta = \pi/2$ (the ring singularity); for $a = 0$, $\Sigma = r^2$ vanishes at $r = 0$ for every $\theta$. For $a \neq 0$ the zeros of $\Delta$ ($r = M \pm \sqrt{M^2 - a^2}$ when $|a| \le M$; none when $|a| > M$) are coordinate singularities of this chart, treated on [horizons and extremality](kerr-horizons-and-extremality.md); for $a = 0$, $\Delta = r(r - 2M)$, its zero $r = 2M$ is a coordinate singularity and its zero $r = 0$ is the Schwarzschild curvature singularity, where the Kretschmann scalar $48M^2/r^6$ diverges.
 
 ## Depends on
 
@@ -29,4 +29,5 @@ Direct computation gives the identities used by the other pages of this topic: $
 
 - R. P. Kerr, "Gravitational field of a spinning mass as an example of algebraically special metrics", Physical Review Letters 11 (1963), 237–238. https://doi.org/10.1103/PhysRevLett.11.237
 - R. H. Boyer and R. W. Lindquist, "Maximal analytic extension of the Kerr metric", Journal of Mathematical Physics 8 (1967), 265–281. https://doi.org/10.1063/1.1705193
-- S. A. Teukolsky, "The Kerr metric", Classical and Quantum Gravity 32 (2015), 124006; arXiv:1410.2130v2. https://doi.org/10.1088/0264-9381/32/12/124006
+- S. A. Teukolsky, "The Kerr metric", Classical and Quantum Gravity 32 (2015), 124006; arXiv:1410.2130v2, §2, Eq. (2.7) and the paragraph after it: the metric in these coordinates, and its singularity at $\Delta = 0$ as a coordinate singularity, since the ingoing Eddington–Finkelstein form (2.1) is regular there. https://doi.org/10.1088/0264-9381/32/12/124006
+- D. Tong, [*General Relativity*](https://www.damtp.cam.ac.uk/user/tong/gr/gr.pdf), Cambridge Part III lecture notes (2019), §6.1.1, Eq. (6.3) (the Schwarzschild Kretschmann scalar $48G^2M^2/r^6$), and §6.3.2 (the zeros $r_\pm$ of $\Delta$ as coordinate singularities, removed by the Kerr coordinates (6.29)).

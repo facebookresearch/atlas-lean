@@ -25,6 +25,7 @@ Part 1 is the pigeonhole principle for self-maps of a finite set, and the counti
 
 ## Sources
 
+- Y. Vorobets, MATH 433 Applied Algebra, Texas A&M University, Spring 2023, [Lecture 17](https://people.tamu.edu/~yvorobets/MATH433-2023A/Lect2-04web.pdf) (theorem: every permutation of a finite set is a product of disjoint cycles, unique up to order; used in part 2) and [Lecture 18](https://people.tamu.edu/~yvorobets/MATH433-2023A/Lect2-05web.pdf) (theorem: the order of a permutation is the least common multiple of its cycle lengths; used in part 2).
 - L. Susskind and G. Hrabovsky, *The Theoretical Minimum: What You Need to Know to Start Doing Physics*, Basic Books, New York, 2013, ISBN 978-0-465-02811-5, Lecture 1 (state diagrams, determinism and reversibility, the conservation of information). [publisher series page](https://www.hachettebookgroup.com/series/the-theoretical-minimum/)
 - L. Susskind, The Theoretical Minimum, Classical Mechanics (Stanford Continuing Studies, Fall 2011), lecture 1, "State diagrams and the nature of physical laws". [lecture page](https://theoreticalminimum.com/courses/classical-mechanics/2011/fall/lecture-1)
 - L. Susskind, The Theoretical Minimum, Statistical Mechanics (Spring 2013), lecture 1, "Entropy and conservation of information". [lecture page](https://theoreticalminimum.com/courses/statistical-mechanics/2013/spring/lecture-1)

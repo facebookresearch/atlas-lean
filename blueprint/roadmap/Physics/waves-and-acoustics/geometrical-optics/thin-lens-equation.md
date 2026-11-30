@@ -23,3 +23,4 @@ The first surface gives an intermediate image at $s_1'$ with $1/s + n/s_1' = (n-
 ## Sources
 
 - R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I, New Millennium Edition (Basic Books, 2010), online edition by the California Institute of Technology, Secs. 27-3 to 27-5: [Chapter 27](https://www.feynmanlectures.caltech.edu/I_27.html).
+- L. Lundström, P. Jansson and J. Larsson, *Formulas and theory for SK2300 Optical Physics*, course summary, KTH Royal Institute of Technology (2 September 2014), Session 3, "Thin lenses" (lensmaker's formula and $M_T = -s_i/s_o$), and Session 4, "System of thin lenses" ($1/f_{\mathrm{eff}} = 1/f_1+1/f_2-d/(f_1f_2)$, with principal planes): [summary (PDF)](https://www.kth.se/social/upload/54060bdbf276547e2ec292ba/SK2300%20Summary.pdf).

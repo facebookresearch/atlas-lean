@@ -1,6 +1,6 @@
 # Growth of the curvature density parameter
 
-In a Friedmann universe with spatial curvature $k \neq 0$, the deviation of the density parameter from one is $\Omega - 1 = k/\dot a^2$. It grows whenever the expansion decelerates and shrinks whenever it accelerates, which is the flatness problem and its inflationary resolution.
+In a Friedmann universe with spatial curvature $k \neq 0$, the deviation of the density parameter from one is $\Omega - 1 = k/\dot a^2$. Its magnitude grows whenever the expansion decelerates and shrinks whenever it accelerates, which is the flatness problem and its inflationary resolution.
 
 Let $G > 0$, $k \in \mathbb{R}$, and let $a \colon I \to (0, \infty)$ be $C^2$ with $\dot a > 0$ on an open interval $I$, and $\rho \colon I \to (0, \infty)$, satisfying the Friedmann equation $H^2 = \tfrac{8\pi G}{3}\rho - k/a^2$ with $H = \dot a/a$, as obtained for dust in the [Newtonian derivation](newtonian-derivation-of-the-friedmann-equation.md). Let $\rho_c = 3H^2/(8\pi G)$ and $\Omega = \rho / \rho_c$.
 

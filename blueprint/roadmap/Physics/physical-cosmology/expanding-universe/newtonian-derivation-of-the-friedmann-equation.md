@@ -30,6 +30,7 @@ Part 1: the mass inside the comoving radius $a r_0$ is $\tfrac{4\pi}{3}\rho a^3 
 
 ## Sources
 
+- David Tong, *Cosmology*, [lecture notes](https://www.damtp.cam.ac.uk/user/tong/cosmo/cosmo.pdf), University of Cambridge, §1.2.3, Eqs. (1.43)–(1.44): the energy integral of a particle in a uniform expanding ball and the resulting equation with $C = -2E/|x_0|^2$ (Tong's $\rho$ is an energy density, so $c = 1$ here).
 - E. A. Milne, "A Newtonian Expanding Universe", *The Quarterly Journal of Mathematics* os-5 (1934), 64–72. [doi:10.1093/qmath/os-5.1.64](https://doi.org/10.1093/qmath/os-5.1.64)
 - W. H. McCrea and E. A. Milne, "Newtonian Universes and the Curvature of Space", *The Quarterly Journal of Mathematics* os-5 (1934), 73–80. [doi:10.1093/qmath/os-5.1.73](https://doi.org/10.1093/qmath/os-5.1.73)
 - L. Susskind, The Theoretical Minimum, Cosmology (Winter 2013), lecture 1, "The expanding (Newtonian) universe", and lecture 2, "Matter and radiation dominated universes". [lecture page](https://theoreticalminimum.com/courses/cosmology/2013/winter/lecture-1)

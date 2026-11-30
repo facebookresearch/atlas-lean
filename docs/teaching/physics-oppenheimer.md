@@ -5,7 +5,7 @@ A guide from four papers of J. R. Oppenheimer and his coauthors to the roadmap: 
 ## Source and method
 
 - Every citation below was checked against the publisher's DOI record, including the full author list. The Oppenheimer–Snyder paper was read in full from the publisher's free-to-read copy. For Oppenheimer–Volkoff the guide relies on the publisher's abstract, so the sequence page states only what an open source establishes; the quantitative values that rest on the paper's computations are described in its Expansion, with the supporting passages quoted.
-- Library references were checked against Mathlib at `fc4f59e577fe` and Physlib at the Atlas pin `7d983883c51c`. Neither library, nor the existing Atlas graph, states the Tolman–Oppenheimer–Volkoff system, Oppenheimer–Snyder collapse or Born–Oppenheimer theory.
+- Library references below use Mathlib at `fc4f59e577fe` and Physlib at the Atlas pin `7d983883c51c`. The [finite-radius stellar equilibrium page](../../blueprint/roadmap/Physics/astrophysics/compact-stars/neutron-star-maximum-mass.md) states the Tolman–Oppenheimer–Volkoff model for a class of equations of state. Here the neutron-core sequence specializes it to a cold ideal neutron gas; the dust-collapse papers address a different, time-dependent problem.
 - The pages are planned statements. A page marked *not ready* is a node still to break down; its Expansion section lists the prerequisites a good expansion adds.
 
 ## The papers
@@ -40,7 +40,7 @@ The collapse pages use the [Schwarzschild metric](../../blueprint/roadmap/Physic
 | Equation of state (cores) | cold Fermi gas of neutrons (abstract; the 1939 parametrization was not checked against the text) | $\varepsilon(t) = K(\sinh t - t)$, $p(t) = \frac{K}{3}(\sinh t - 8\sinh\frac t2 + 3t)$, energy density with rest mass included |
 | Central label | not checked against the text | $t_0$, with $t = 4\operatorname{arsinh}(p_F/m_n c)$ |
 
-A point that the notation hides: the 1939 collapse paper solves only the case $f = 1$, a dust ball falling from rest at infinity with a spatially flat interior. The model that most textbooks present under the same name starts from rest at a finite radius, with a closed Friedmann interior. Both satisfy the same junction conditions; the clock and horizon statements change only in their constants.
+A point that the notation hides: the 1939 collapse paper solves only the case $f = 1$, a dust ball falling from rest at infinity with a spatially flat interior. The model that most textbooks present under the same name starts from rest at a finite radius, with a closed Friedmann interior. Both models match a dust interior to a Schwarzschild exterior, but the clock and horizon formulas used here assume the spatially flat interior; they should not be transferred to the closed model without a separate calculation.
 
 ## Model assumptions against modern physics
 
@@ -52,11 +52,11 @@ A point that the notation hides: the 1939 collapse paper solves only the case $f
 The collapse pages keep four objects apart:
 
 1. **The surface's trajectory** crosses $r = 2M$ at a finite comoving time $\tau_H$, and reaches the end of collapse $4M/3$ later.
-2. **Exterior Schwarzschild time** along the surface diverges as the surface approaches $2M$. No event at or inside $r = 2M$, and in particular nothing at the end of collapse, has a Schwarzschild time; statements about those events use comoving time.
+2. **Exterior Schwarzschild time** along the surface diverges as the surface approaches $2M$. The exterior coordinate chart does not contain the crossing or the subsequent surface events; comoving time remains finite at the crossing.
 3. **The event horizon** is global: it forms at the centre of the dust when the surface is still at $9M/2$ and grows to meet the surface at $2M$. Before $\tau_H$ it passes through dust that contains no trapped sphere.
-4. **The apparent horizon**, the boundary of the trapped region, appears at the surface at $\tau_H$ and moves inward.
+4. **The apparent horizon in the dust** is the inner boundary of the trapped round spheres on each comoving slice: it meets the surface at $\tau_H$ and then moves inward.
 
-The 1939 paper's "time after which no light signal can be sent", taken in its own coordinates, is later than the event-horizon crossing for every interior shell: the statement is true, but not sharp. The horizon page states the comparison.
+The historical paper and the modern horizon construction use different time coordinates. To locate the last escaping signal from an interior shell, trace the outgoing radial null ray to the surface; a divergence of a coordinate time alone does not identify an event horizon.
 
 ## Observational limits
 

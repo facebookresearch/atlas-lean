@@ -32,6 +32,8 @@ Parts 1 and 2 are curvature computations for a diagonal metric $-e^{2a(r)}dt^2 +
 
 ## Sources
 
+- S. M. Carroll, Lecture Notes on General Relativity (1997), [arXiv:gr-qc/9712019v1](https://arxiv.org/abs/gr-qc/9712019v1), ch. 7, Eqs. (7.26)–(7.30): the metric (7.29), its weak-field limit (7.27)–(7.28) and the curvature scalar at $r = 0$ and $r = 2GM$. Carroll prints the Kretschmann scalar as $12G^2M^2/r^6$; the value is $48G^2M^2/r^6$, as in Tong below.
+- D. Tong, [*General Relativity*](https://www.damtp.cam.ac.uk/user/tong/gr/gr.pdf), Cambridge Part III lecture notes (2019), §6.1.1, Eq. (6.3): the Kretschmann scalar $48G^2M^2/r^6$, finite at $r = 2GM$.
 - C. G. Darwin, "The gravity field of a particle", *Proceedings of the Royal Society of London A* 249 (1959), 180–194. [doi:10.1098/rspa.1959.0015](https://doi.org/10.1098/rspa.1959.0015)
 - L. Susskind and A. Cabannes, *General Relativity: The Theoretical Minimum*, Basic Books, New York, 2023, ISBN 978-1-5416-0177-2, Lecture 5 (metric for a gravitational field) and Lecture 6 (black holes). [publisher series page](https://www.hachettebookgroup.com/series/the-theoretical-minimum/)
 - L. Susskind, The Theoretical Minimum, General Relativity (Fall 2012), lecture 5, "Metric for a gravitational field". [lecture page](https://theoreticalminimum.com/courses/general-relativity/2012/fall/lecture-5)

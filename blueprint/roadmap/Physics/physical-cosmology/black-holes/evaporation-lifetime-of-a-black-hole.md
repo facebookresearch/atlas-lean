@@ -38,5 +38,7 @@ The equation separates: $d(M^3)/dt = -3\alpha$, so $M^3$ decreases linearly, and
 ## Sources
 
 - S. W. Hawking, "Particle creation by black holes", *Communications in Mathematical Physics* 43 (1975), 199–220. [doi:10.1007/BF02345020](https://doi.org/10.1007/BF02345020)
+- D. N. Page, "Hawking radiation and black hole thermodynamics", New Journal of Physics 7 (2005), 203; [arXiv:hep-th/0409024v3](https://arxiv.org/abs/hep-th/0409024v3), §2, Eq. (19): the greybody-corrected Schwarzschild emission rate, still proportional to $M^{-2}$, with species-dependent coefficients. https://doi.org/10.1088/1367-2630/7/1/203
+- K. Kassner, "Radially falling test particle approaching an evaporating black hole", Canadian Journal of Physics 97 (2019), 267–276; [arXiv:1801.00272v2](https://arxiv.org/abs/1801.00272v2), Eqs. (27)–(30): the photon-only blackbody model, $dM/dt = -\hbar c^4/(15360\pi G^2M^2)$ and the lifetime $5120\pi G^2M_0^3/(\hbar c^4)$. https://doi.org/10.1139/cjp-2017-1001
 - D. N. Page, "Particle emission rates from a black hole: Massless particles from an uncharged, nonrotating hole", *Physical Review D* 13 (1976), 198–206. [doi:10.1103/PhysRevD.13.198](https://doi.org/10.1103/PhysRevD.13.198)
 - L. Susskind, The Theoretical Minimum, Cosmology and Black Holes (Winter 2011), lectures on black hole entropy and radiation. [lecture page](https://theoreticalminimum.com/courses/topics-string-theory/2011/winter/lecture-7)

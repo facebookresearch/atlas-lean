@@ -29,4 +29,5 @@ A good expansion of this node adds these pages: (1) the Christoffel symbols of t
 ## Sources
 
 - A. Einstein, Die Grundlage der allgemeinen Relativitätstheorie, *Annalen der Physik* 354 (1916) 769–822, [doi:10.1002/andp.19163540702](https://doi.org/10.1002/andp.19163540702).
-- S. M. Carroll, Lecture Notes on General Relativity (1997), [arXiv:gr-qc/9712019v1](https://arxiv.org/abs/gr-qc/9712019v1), chapter on the Schwarzschild solution.
+- S. M. Carroll, Lecture Notes on General Relativity (1997), [arXiv:gr-qc/9712019v1](https://arxiv.org/abs/gr-qc/9712019v1), ch. 7, Eqs. (7.38)–(7.48): conserved quantities from the Killing vectors, the equatorial plane, the conserved $E$ and $L$ (7.43)–(7.44), and the radial equation with its effective potential (7.47)–(7.48).
+- D. Tong, [*General Relativity*](https://www.damtp.cam.ac.uk/user/tong/gr/gr.pdf), Cambridge Part III lecture notes (2019), §§1.3.1–1.3.3, Eqs. (1.37)–(1.40) (conserved energy and angular momentum, the normalization and the radial equation) and the two displays before Eq. (1.47) (the first-order equation for $u(\phi)$ and, where $du/d\phi \ne 0$, $u'' + u = GM/l^2 + 3GMu^2/c^2$).

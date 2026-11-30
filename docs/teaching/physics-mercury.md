@@ -16,7 +16,7 @@ They build on the [Schwarzschild metric](../../blueprint/roadmap/Physics/physica
 
 ## Mercury
 
-The orbit equation $u''+u = M/L^2+3Mu^2$ ($u = 1/r$, $G = c = 1$) adds one term to the Newtonian conic. For a bound orbit with semi-latus rectum $p$ and eccentricity $e$, the angle between successive perihelia is exactly $\Phi = 2\int_0^\pi(1-2\mu(3+e\cos\chi))^{-1/2}d\chi$ with $\mu = M/p$, which gives the leading advance $6\pi GM/(c^2a(1-e^2))$ per orbit.
+The orbit equation $u''+u = M/L^2+3Mu^2$ ($u = 1/r$, $G = c = 1$) adds one term to the Newtonian conic. For a bound, noncircular Schwarzschild orbit with semi-latus rectum $p$, eccentricity $0<e<1$ and $2(M/p)(3+e)<1$, the angle swept in the direction of motion between successive perihelia is exactly $\Phi = 2\int_0^\pi(1-2\mu(3+e\cos\chi))^{-1/2}d\chi$ with $\mu = M/p$, which gives the leading advance $6\pi GM/(c^2a(1-e^2))$ per orbit.
 
 | Input or result | Value | Source |
 |---|---|---|
@@ -26,7 +26,7 @@ The orbit equation $u''+u = M/L^2+3Mu^2$ ($u = 1/r$, $G = c = 1$) adds one term 
 | orbits per Julian century | $415.2009$ | computed (period $87.9695$ d) |
 | advance per Julian century | $42.98''$ | computed |
 
-This is the relativistic part only. Measured from the moving equinox, Mercury's perihelion advances by about $5600''$ per century: about $5025''$ is the precession of the equinoxes and about $532''$ comes from the other planets, leaving about $43''$ ([Clemence 1947](https://doi.org/10.1103/RevModPhys.19.361); [Will 2014](https://doi.org/10.12942/lrr-2014-4)). The agreement is evidence, not a theorem, and the leading-order value is a model prediction (test particle, spherical Sun, mean elements), not an exact one.
+This is the relativistic part only. Measured from the moving equinox, Mercury's perihelion advances by about $5600''$ per century: about $5025''$ is the precession of the equinoxes and about $532''$ comes from the other planets, leaving about $43''$ ([Clemence 1947](https://doi.org/10.1103/RevModPhys.19.361); [Will 2014](https://doi.org/10.12942/lrr-2014-4)). The agreement is evidence, not a theorem, and the leading-order value is a model prediction (a test particle, a spherical Sun and JPL’s fitted J2000 Keplerian elements), not an exact one.
 
 ## Light bending
 
@@ -35,7 +35,7 @@ A light ray obeys $u''+u = 3Mu^2$ and is deflected by $\alpha = 4GM/(c^2b)$ at f
 | | Formula | Printed by Einstein | Modern value, $b = R_\odot$ |
 |---|---|---|---|
 | 1911 estimate | $2GM/(c^2b)$ | $0.83''$ ([1911](https://doi.org/10.1002/andp.19113401005)) | $0.8756''$ |
-| 1915 general relativity | $4GM/(c^2b)$ | $1.7''$ (1915 perihelion paper) | $1.7512''$ |
+| 1915 general relativity | $4GM/(c^2b)$ | $1.7''$ ([1915 perihelion paper, p. 834](https://archive.org/details/sitzungsberichte1915deut/page/834)) | $1.7512''$ |
 
 The modern values use the IAU 2015 nominal radius $R_\odot = 6.957\times10^8$ m ([Prša et al. 2016](https://doi.org/10.3847/0004-6256/152/2/41)) and a ray passing outside the Sun. The 1919 eclipse results ([Dyson, Eddington and Davidson 1920](https://doi.org/10.1098/rsta.1920.0009)) favoured the full value but carried large uncertainties ([Earman and Glymour 1980](https://doi.org/10.2307/27757471)); like later radio measurements, they are evidence for the formula, not part of it. Solar deflection is a different statement from galaxy and cluster lensing, which integrates the same first-order law over an extended mass.
 
@@ -54,8 +54,8 @@ R = 6.957e8
 print(2 * m / R / arcsec, 4 * m / R / arcsec)  # 0.8756, 1.7512
 ```
 
-Independent checks: Einstein's 1915 form $24\pi^3a^2/(T^2c^2(1-e^2))$ gives the same per-orbit angle; the exact apsidal integral agrees with direct quadrature of the orbit equation to better than $10^{-8}$; and quadrature of the exact deflection integral confirms the second-order coefficient $15\pi/4$.
+Independent checks: eliminating $GM_\odot$ with Kepler’s third law gives $24\pi^3a^2/(T^2c^2(1-e^2))$, the same per-orbit angle; the exact apsidal integral agrees with direct quadrature of the orbit equation to better than $10^{-8}$; and quadrature of the exact deflection integral confirms the second-order coefficient $15\pi/4$.
 
 ## Related existing material
 
-Newtonian orbits are covered by [two-body orbits and the vis-viva equation](../../blueprint/roadmap/Physics/classical-mechanics/gravitation-and-orbits/two-body-orbits-vis-viva-impulses-and-the-eccent/README.md), [Kepler's third law for circular orbits](../../blueprint/roadmap/Physics/classical-mechanics/gravitation-and-orbits/kepler-s-third-law-for-circular-orbits/kepler-third-law.md), Physlib's [vis-viva equation](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/ClassicalMechanics/OrbitalMechanics/VisViva.lean) and the [Kepler-equation module](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/PhyslibAlpha/ClassicalMechanics/OrbitalMechanics/Hohmann/Dynamics/KeplerClock.lean). Physlib's [Schwarzschild interior of an incompressible sphere](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/PhyslibAlpha/Relativity/General/Schwarzschild/IncompressibleSphere.lean) concerns the stellar interior, not orbits. Neither Physlib (at the pinned commit or at current upstream) nor the graph states a relativistic orbit equation, perihelion advance or light deflection.
+Newtonian orbits are covered by [two-body orbits and the vis-viva equation](../../blueprint/roadmap/Physics/classical-mechanics/gravitation-and-orbits/two-body-orbits-vis-viva-impulses-and-the-eccent/README.md), [Kepler's third law for circular orbits](../../blueprint/roadmap/Physics/classical-mechanics/gravitation-and-orbits/kepler-s-third-law-for-circular-orbits/kepler-third-law.md), Physlib's [vis-viva equation](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/ClassicalMechanics/OrbitalMechanics/VisViva.lean) and the [Kepler-equation module](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/PhyslibAlpha/ClassicalMechanics/OrbitalMechanics/Hohmann/Dynamics/KeplerClock.lean). Physlib's [Schwarzschild interior of an incompressible sphere](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/PhyslibAlpha/Relativity/General/Schwarzschild/IncompressibleSphere.lean) concerns the stellar interior, not orbits. The [point-mass lens](../../blueprint/roadmap/Physics/astrophysics/gravitational-lensing/point-mass-lens.md) uses the weak-field deflection to locate and magnify images. The solar calculation here asks a different question: how far does a single ray turn at a specified impact parameter?

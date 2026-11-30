@@ -27,4 +27,4 @@ Substitute the inverse boost $t = \gamma(t'+vx'/c^2)$, $x = \gamma(x'+vt')$ into
 ## Sources
 
 - R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I, New Millennium Edition (Basic Books, 2010), online edition by the California Institute of Technology, Secs. 34-6 to 34-8: [Chapter 34](https://www.feynmanlectures.caltech.edu/I_34.html).
-- A. Einstein, Zur Elektrodynamik bewegter Körper, *Annalen der Physik* 322 (1905) 891–921, [doi:10.1002/andp.19053221004](https://doi.org/10.1002/andp.19053221004).
+- A. Einstein, Zur Elektrodynamik bewegter Körper, *Annalen der Physik* 322 (1905) 891–921, [doi:10.1002/andp.19053221004](https://doi.org/10.1002/andp.19053221004), §7 ("Theory of Doppler's principle and of aberration" in the [English translation of 1923, e-text](https://www.fourmilab.ch/etexts/einstein/specrel/www/)): $\omega' = \omega\beta(1 - lv/c)$ and $l' = (l - v/c)/(1 - lv/c)$ for the direction cosine $l$ along the boost, with Einstein's $\beta$ the factor written $\gamma$ here, and the case $\phi = 0$.

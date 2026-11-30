@@ -18,10 +18,12 @@ None.
 
 ## Expansion
 
-The density factorises, and $\int aq^2e^{-\beta aq^2}dq\big/\int e^{-\beta aq^2}dq = 1/(2\beta)$ by differentiating $\log\int e^{-\beta aq^2}dq = \tfrac12\log(\pi/(\beta a))$ in $\beta$. The matrix case reduces to this by diagonalising $A$. Quantised oscillators violate equipartition at low temperature, where their mean energy falls below $k_BT$; this is the origin of frozen degrees of freedom.
+The density factorises, and $\int aq^2e^{-\beta aq^2}dq\big/\int e^{-\beta aq^2}dq = 1/(2\beta)$ by differentiating $\log\int e^{-\beta aq^2}dq = \tfrac12\log(\pi/(\beta a))$ in $\beta$. The matrix case reduces to this by diagonalising $A$. Quantised oscillators violate equipartition: the mean energy above the ground state, $\hbar\omega/(e^{\hbar\omega/k_BT}-1)$, is below $k_BT$ and tends to $0$ as $T\to0$; with the zero-point energy kept, the mean energy $(\hbar\omega/2)\coth(\hbar\omega/2k_BT)$ tends to $\hbar\omega/2$ instead (Physics 127a notes, Eq. (14)). This is the origin of frozen degrees of freedom.
 
 ## Sources
 
 - R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I, New Millennium Edition (Basic Books, 2010), online edition by the California Institute of Technology, Sec. 39-4: [Chapter 39](https://www.feynmanlectures.caltech.edu/I_39.html).
 - R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I, New Millennium Edition (Basic Books, 2010), online edition by the California Institute of Technology, Sec. 40-6: [Chapter 40](https://www.feynmanlectures.caltech.edu/I_40.html).
 - R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I, New Millennium Edition (Basic Books, 2010), online edition by the California Institute of Technology, Sec. 41-1: [Chapter 41](https://www.feynmanlectures.caltech.edu/I_41.html).
+- R. Fitzpatrick, *Thermodynamics and Statistical Mechanics*, lecture notes, University of Texas at Austin, Ch. 7, "Equipartition Theorem", Eqs. (7.124)–(7.135) (the general theorem for an energy that splits into a term $bp_i^2$ and a remainder independent of $p_i$): [section](https://farside.ph.utexas.edu/teaching/sm1/Thermalhtml/node82.html).
+- Physics 127a: Class Notes, Lecture 7, "Canonical Ensemble – Simple Examples", California Institute of Technology, Eqs. (2)–(7) (the classical oscillator and the equipartition statement) and (10)–(14) (the quantum oscillator): [Lecture 7](http://crossgroup.caltech.edu/Ph127/a/Lecture_7.pdf).

@@ -23,4 +23,5 @@ Expand the square and use $E_i^2-|\mathbf p_i|^2c^2 = m_i^2c^4$. The factor $\ga
 ## Sources
 
 - R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I, New Millennium Edition (Basic Books, 2010), online edition by the California Institute of Technology, Sec. 16-4: [Chapter 16](https://www.feynmanlectures.caltech.edu/I_16.html).
+- D. Tong, *Dynamics and Relativity*, [lecture notes](https://davidtong.org/pdfs/teaching/dynamics-and-relativity/dynrel.pdf), University of Cambridge, §7.5.1: conservation of four-momentum and, in the rest frame of the single particle, $m_1c^2 = \sqrt{|\mathbf p_2|^2c^2 + m_2^2c^4} + \sqrt{|\mathbf p_3|^2c^2 + m_3^2c^4} \ge (m_2 + m_3)c^2$ for a decay, the reverse of the merger here.
 - A. Einstein, Ist die Trägheit eines Körpers von seinem Energieinhalt abhängig?, *Annalen der Physik* 323 (1905) 639–641, [doi:10.1002/andp.19053231314](https://doi.org/10.1002/andp.19053231314).

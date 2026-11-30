@@ -18,7 +18,7 @@ Write $X_H = (\partial H/\partial p, -\partial H/\partial q)$ for the time-depen
     \frac{\partial \rho}{\partial t} + \sum_{i} \left( \frac{\partial \rho}{\partial q_i} \frac{\partial H}{\partial p_i} - \frac{\partial \rho}{\partial p_i} \frac{\partial H}{\partial q_i} \right) = 0 .
     $$
 
-The sum in part 3 is the Poisson bracket $\{\rho, H\}$ in the convention of Susskind and Hrabovsky's book (Lecture 10). The [standard Poisson bracket](../../../Geometry/complex-and-symplectic-geometry/liouville-arnold-theorem/poisson-bracket.md) of the graph uses the opposite sign, so in that convention the equation reads $\partial_t \rho = \{\rho, H\}$. Only the $C^2$ regularity of $H$ is used, to make the mixed partial derivatives in part 1 equal.
+The sum in part 3 is the Poisson bracket $\{\rho, H\}$ in the convention $\{f, g\} = \sum_i (\partial_{q_i} f\, \partial_{p_i} g - \partial_{p_i} f\, \partial_{q_i} g)$ of Tong's lecture notes (Eq. (4.60)). The [standard Poisson bracket](../../../Geometry/complex-and-symplectic-geometry/liouville-arnold-theorem/poisson-bracket.md) of the graph uses the opposite sign, so in that convention the equation reads $\partial_t \rho = \{\rho, H\}$. Only the $C^2$ regularity of $H$ is used, to make the mixed partial derivatives in part 1 equal.
 
 ## Depends on
 
@@ -34,6 +34,7 @@ Part 1 is the symmetry of second derivatives of a $C^2$ function. For part 2, $J
 
 ## Sources
 
+- D. Tong, *Classical Dynamics*, [lecture notes](https://www.damtp.cam.ac.uk/user/tong/dynamics/clas.pdf), University of Cambridge, §4.2, Eqs. (4.42)–(4.50) (the phase-space volume is preserved), §4.2.1, Eqs. (4.53)–(4.54) (Liouville's equation; the theorem holds whether or not $\partial H/\partial t = 0$), and §4.3, Eq. (4.60) (the bracket convention).
 - V. I. Arnold, *Mathematical Methods of Classical Mechanics*, 2nd ed., Graduate Texts in Mathematics 60, Springer, 1989, Chapter 3, §16 (Liouville's theorem). [doi:10.1007/978-1-4757-2063-1](https://doi.org/10.1007/978-1-4757-2063-1)
 - L. Susskind and G. Hrabovsky, *The Theoretical Minimum: What You Need to Know to Start Doing Physics*, Basic Books, New York, 2013, ISBN 978-0-465-02811-5, Lecture 9 (the phase-space fluid and the Gibbs–Liouville theorem) and Lecture 10 (Poisson brackets). [publisher series page](https://www.hachettebookgroup.com/series/the-theoretical-minimum/)
 - L. Susskind, The Theoretical Minimum, Classical Mechanics (Fall 2011), lecture 7, "Liouville's theorem". [lecture page](https://theoreticalminimum.com/courses/classical-mechanics/2011/fall/lecture-7)

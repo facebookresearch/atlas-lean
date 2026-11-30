@@ -28,6 +28,8 @@ This is the distributional meaning of Feynman's formula $\delta_{+}(x) = \int_0^
 
 Conventions: $\delta_{+}$ is complex-linear in $\phi$. The sign in $x - i\varepsilon$ is the one that selects $\omega > 0$ for the kernel $e^{-i\omega x}$. The negative-frequency function $\delta_{-}(\phi) = \lim_{\varepsilon \to 0^+} (-\pi i)^{-1} \int \phi(x)\,(x + i\varepsilon)^{-1}\, dx$ is $(1/\pi)\int_{-\infty}^{0} \hat\phi$, and $\delta_{+} + \delta_{-} = 2\delta$.
 
+The linked principal-value page states existence for real-valued test functions; identity 1 uses it for the real and imaginary parts of $\phi$ separately and extends by complex linearity.
+
 Scope: the page is the one-variable distribution. Feynman applies it to $x = s^2 = t^2 - r^2$, the squared interval between two space-time points; making $\delta_{+}(s^2)$ a distribution on Minkowski space (a pullback of a distribution by the non-submersive map $s^2$ at the origin) is a separate task.
 
 ## Depends on
@@ -46,4 +48,4 @@ Identity 1 is the Sokhotski–Plemelj formula $(x - i\varepsilon)^{-1} \to \math
 
 ## Sources
 
-- R. P. Feynman, "Space-Time Approach to Quantum Electrodynamics", Physical Review 76 (1949), 769–789, Eq. (3), p. 772. https://doi.org/10.1103/PhysRev.76.769
+- R. P. Feynman, "Space-Time Approach to Quantum Electrodynamics", Physical Review 76 (1949), 769–789, Sec. 2, Eq. (3), $\delta_+(x) = \int_0^\infty e^{-i\omega x}\,d\omega/\pi = \lim_{\epsilon \to 0} (\pi i)^{-1}/(x - i\epsilon) = \delta(x) + (\pi i x)^{-1}$, and its use at $s_{56}^2 = t_{56}^2 - r_{56}^2$, p. 772. https://doi.org/10.1103/PhysRev.76.769. Open copy of the published article (a scan of the journal pages) in the author's institutional repository: https://authors.library.caltech.edu/records/ppc9p-p4r89 (p. 772 is page 4 of the file)

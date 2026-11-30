@@ -23,3 +23,4 @@ Add the first two integrals and subtract the third; the identity is pointwise in
 ## Sources
 
 - R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I, New Millennium Edition (Basic Books, 2010), online edition by the California Institute of Technology, Sec. 19-3: [Chapter 19](https://www.feynmanlectures.caltech.edu/I_19.html).
+- D. Tong, *Dynamics and Relativity*, [lecture notes](https://davidtong.org/pdfs/teaching/dynamics-and-relativity/dynrel.pdf), University of Cambridge, §5.4.2 ("A Disc"): the disc values $\tfrac12 Ma^2$ and $\tfrac14 Ma^2$ and the perpendicular axis theorem $I_z = I_x + I_y$ for a lamina.

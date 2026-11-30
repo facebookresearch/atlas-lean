@@ -22,6 +22,6 @@ For part 1 fix a future-directed unit timelike $u$ and write $\xi = \alpha u + w
 
 ## Sources
 
-- G. J. Galloway, [*Notes on Lorentzian causality*](https://www.math.miami.edu/~galloway/vienna-course-notes.pdf), §1.1, Proposition 1.1, Eq. (1.5): the reverse Schwarz inequality for causal vectors. The equality case for two future null vectors follows in an orthonormal frame from equality in the spatial Cauchy–Schwarz inequality.
+- G. J. Galloway, [*Notes on Lorentzian causality*](https://www.math.miami.edu/~galloway/vienna-course-notes.pdf), §1.1, Definition 1.1 (time orientation) and Proposition 1.1, Eq. (1.5): the reverse Schwarz inequality for causal vectors. The equality case for two future null vectors follows in an orthonormal frame from equality in the spatial Cauchy–Schwarz inequality.
 - R. Penrose and R. M. Floyd, "Extraction of rotational energy from a black hole", Nature Physical Science 229 (1971), 177–179. https://doi.org/10.1038/physci229177a0
 - R. M. Wald, *General Relativity*, University of Chicago Press, 1984, Chapter 12. https://doi.org/10.7208/chicago/9780226870373.001.0001

@@ -22,4 +22,5 @@ $E'(a) = -\hbar^2/(ma^3)+\kappa/a^2$ vanishes only at $a_0$, is negative before 
 
 ## Sources
 
-- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I, New Millennium Edition (Basic Books, 2010), online edition by the California Institute of Technology, Sec. 38-4: [Chapter 38](https://www.feynmanlectures.caltech.edu/I_38.html).
+- N. Walet, *Quantum Mechanics*, lecture notes (University of Manchester), Sec. 12.1, "The Uncertainty Principle": the estimate $p \sim \hbar/r$, the energy $E = \hbar^2/(2mr^2) - e^2/r$ in Gaussian units ($\kappa = e^2$), its minimum at $r = \hbar^2/(me^2) \equiv a_0 = 0.529$ Å and the value $-13.6$ eV. [LibreTexts edition](https://phys.libretexts.org/Bookshelves/Quantum_Mechanics/Quantum_Mechanics_(Walet)/12%3A_Quantum_Mechanics_of_the_Hydrogen_Atom/12.01%3A_The_Uncertainty_Principle)
+- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I, New Millennium Edition (Basic Books, 2010), online edition by the California Institute of Technology, Chapter 38 (further reading). [Chapter 38](https://www.feynmanlectures.caltech.edu/I_38.html)

@@ -24,5 +24,5 @@ Construct the inverse-metric contraction for a nondegenerate indefinite metric a
 
 ## Sources
 
-- David Tong, *General Relativity*, [chapter 4](https://www.damtp.cam.ac.uk/user/tong/gr/grhtml/S4.html), University of Cambridge lecture notes.
+- David Tong, *General Relativity*, [chapter 4](https://www.damtp.cam.ac.uk/user/tong/gr/grhtml/S4.html), University of Cambridge lecture notes, §4.5.2, Eq. (4.193) (the Einstein equation with matter and cosmological constant, in units with $c = 1$), and §4.1.1 (the prefactor $c^3/16\pi G$ of the action).
 - Leonard Susskind and André Cabannes, [*General Relativity: The Theoretical Minimum*](https://www.hachettebookgroup.com/titles/leonard-susskind/general-relativity/9781541601789/), Basic Books, 2023.

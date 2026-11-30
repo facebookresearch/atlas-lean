@@ -24,6 +24,7 @@ Since $r_{+}^2 - 2M r_{+} + a^2 = 0$, $r_{+}^2 + a^2 = 2M r_{+}$, which is part 
 ## Sources
 
 - H. S. Reall, [*Black Holes*](http://www.damtp.cam.ac.uk/user/hsr1000/black_holes_lectures_2024.pdf), Cambridge Part III (2024), §7.6, Eqs. (7.44)–(7.46): irreducible mass, the mass–angular-momentum identity and its relation to horizon area.
+- S. A. Teukolsky, "The Kerr metric", Classical and Quantum Gravity 32 (2015), 124006; arXiv:1410.2130v2, §5, Eq. (5.1): the horizon area $A = 8\pi M r_+$. https://doi.org/10.1088/0264-9381/32/12/124006
 - D. Christodoulou, "Reversible and irreversible transformations in black-hole physics", Physical Review Letters 25 (1970), 1596–1597. https://doi.org/10.1103/PhysRevLett.25.1596
 - S. W. Hawking, "Gravitational radiation from colliding black holes", Physical Review Letters 26 (1971), 1344–1346. https://doi.org/10.1103/PhysRevLett.26.1344
 - D. Christodoulou and R. Ruffini, "Reversible transformations of a charged black hole", Physical Review D 4 (1971), 3552–3555. https://doi.org/10.1103/PhysRevD.4.3552
