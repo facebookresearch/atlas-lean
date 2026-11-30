@@ -14,11 +14,11 @@ open MetaMathlibExt.DeligneSerre67
 
 -- Théorème 6.7 under its hypotheses.
 example (hDel : Deligne61) (hCheb : MetaMathlibExt.FrobeniusFillsImage.ChebotarevFrob)
-    (hH : HeckeTypeStable) {O : Subring ℂ} [IsDiscreteValuationRing O]
+    {O : Subring ℂ} [IsDiscreteValuationRing O]
     [Finite (IsLocalRing.ResidueField O)] {ε : DirichletCharacter ℂ 5}
     {f : ModularForm (CongruenceSubgroup.Gamma1 5) ((1 : ℕ) : ℤ)}
     {a : ℕ → IsLocalRing.ResidueField O} (hℓO : ((3 : ℕ) : O) ∈ IsLocalRing.maximalIdeal O)
     (hD : IsDatum O 5 3 1 ε f a) :
     ∃ (F : Type) (_ : Field F) (ρ : GQ →* GL (Fin 2) F)
       (ι : F →+* IsLocalRing.ResidueField O), IsAttached O 5 3 1 ε a ρ ι :=
-  exists_isAttached_of_isDatum hDel hCheb hH Nat.prime_three hℓO hD
+  exists_isAttached_of_isDatum hDel hCheb Nat.prime_three hℓO hD
