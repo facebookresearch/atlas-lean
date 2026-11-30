@@ -1239,6 +1239,36 @@
               "slug": "tree-shape-and-balance",
               "title": "Tree shape and balance",
               "description": "Shape statistics of rooted trees: balance indices and their metaconcepts, extremal trees, ranked tree shapes, encodings of trees and the depth of sampled ancestors."
+            },
+            {
+              "slug": "substitution-models",
+              "title": "Substitution models",
+              "description": "Continuous-time Markov models of sequence evolution: the Jukes–Cantor, Kimura two-parameter, F81, HKY85 and general time-reversible nucleotide models, their rate matrices, transition probabilities, reversibility and corrected distances, and Goldman–Yang codon models with the dN/dS ratio."
+            },
+            {
+              "slug": "distance-methods",
+              "title": "Distance methods",
+              "description": "Tree reconstruction from pairwise distances and its statistical behaviour: neighbor joining and its exactness on tree metrics, Atteson's robustness radius, balanced minimum evolution and Pauplin's formula, Jukes–Cantor and LogDet distances and the consistency of neighbor joining, with the pulley principle and the Felsenstein zone where parsimony is inconsistent."
+            },
+            {
+              "slug": "splits-and-quartets",
+              "title": "Splits and quartets",
+              "description": "Trees described by their splits, clusters, triplets and quartets: compatibility and the four-gamete test, perfect phylogeny, the BUILD algorithm, ultrametrics and UPGMA, trees determined by their quartets, and quartet-based species-tree estimation such as ASTRAL."
+            },
+            {
+              "slug": "likelihood-and-parsimony",
+              "title": "Likelihood and parsimony",
+              "description": "Character-based computation on a given tree: Felsenstein's pruning algorithm for site likelihoods, Fitch and Sankoff small parsimony, joint maximum-likelihood ancestral reconstruction, and scores built on them such as the PhyloCSF coding classifier and evolutionary conservation scores."
+            },
+            {
+              "slug": "reconciliation-and-cophylogeny",
+              "title": "Reconciliation and cophylogeny",
+              "description": "Reconciling gene trees with species trees and parasite trees with host trees: Pareto-optimal duplication–transfer–loss reconciliations, time-consistency of event-labeled reconciliation maps, fixed-order cophylogeny mappings, and duplication–loss reconciliation with species networks."
+            },
+            {
+              "slug": "algorithms-on-phylogenetic-networks",
+              "title": "Algorithms on phylogenetic networks",
+              "description": "Algorithms and complexity for building and comparing phylogenetic networks: exact dynamic programming for extending a species tree to a quartet-optimal level-1 network, constant-ratio approximation of the hybridization number by cycle breaking of agreement forests, and the complexity of deciding isomorphism of phylogenetic networks."
             }
           ]
         },
@@ -1316,6 +1346,26 @@
               "slug": "genome-rearrangements",
               "title": "Genome rearrangements",
               "description": "Distances between genomes under rearrangement operations (signed and unsigned reversals, transpositions and double cut and join), the breakpoint, cycle and adjacency graphs that bound them, and algorithms that sort one genome into another."
+            },
+            {
+              "slug": "sequencing-and-genome-assembly",
+              "title": "Sequencing and genome assembly",
+              "description": "Models and algorithms from sequencing reads to genomes: Lander–Waterman coverage, de Bruijn graph assembly and shortest common superstrings, omnitigs and safe walks, and reference-free k-mer measures of assembly accuracy and completeness."
+            },
+            {
+              "slug": "rna-secondary-structure",
+              "title": "RNA secondary structure",
+              "description": "Dynamic programming over RNA secondary structures: Nussinov base-pair maximization, Zuker's minimum free energy algorithm in the nearest-neighbour loop model, and McCaskill's partition function and base-pair probabilities."
+            },
+            {
+              "slug": "motifs-and-regulatory-genomics",
+              "title": "Motifs and regulatory genomics",
+              "description": "Models of transcription-factor binding and gene regulation: position weight matrices, their information content and motif discovery, ChIP-seq binding-event models, chromatin-state hidden Markov models and activity-by-contact enhancer–gene predictions."
+            },
+            {
+              "slug": "networks-gene-sets-and-microbial-communities",
+              "title": "Biological networks, gene sets and microbial communities",
+              "description": "Network, gene-set and multivariate analyses of high-throughput biological data: active modules of interaction networks, compression-based alignment of metabolic networks, three-way similarity hypergraphs of genomes and graph-based gene scores for single cells; normalization and permutation gene-set tests for differential expression; and ordination and autoregressive dynamics of microbial communities."
             }
           ]
         },
@@ -1353,6 +1403,26 @@
               "slug": "regulatory-and-signalling-circuits",
               "title": "Regulatory and signalling circuits",
               "description": "Gene regulatory, signalling and cellular circuits: Boolean and multivalued logical networks, homeostasis in input–output networks, dose response, circadian and lateral-inhibition oscillators, ribosome flow, enzyme kinetics at low substrate and cell-aggregate mechanics."
+            },
+            {
+              "slug": "enzyme-kinetics",
+              "title": "Enzyme kinetics",
+              "description": "Enzyme mechanisms and their reduced rate laws: the Michaelis–Menten mechanism and a rigorous quasi-steady-state approximation, reversible Michaelis–Menten kinetics, and zero-order ultrasensitivity of covalent modification cycles in the Goldbeter–Koshland model."
+            },
+            {
+              "slug": "metabolic-networks",
+              "title": "Metabolic networks and constraint-based models",
+              "description": "Steady-state flux analysis of metabolic networks: flux cones with their elementary-vector and conformal decompositions, projected flux cones, flux coupling, the thermodynamic loop law, yield and specific-flux optimization, growth balance analysis, isotope-labeling (cumomer) networks, glycan assembly in the Golgi and the design of microbial consortia."
+            },
+            {
+              "slug": "network-control-and-stability",
+              "title": "Control and stability of biological networks",
+              "description": "Controllability, stability and feedback control of biological interaction networks: structural controllability with nodal dynamics, driver nodes of minimum dominating sets in single and multilayer networks, passivity-based stability of gene regulatory networks and intein-based integral feedback controllers."
+            },
+            {
+              "slug": "parameter-estimation-for-dynamic-models",
+              "title": "Parameter estimation for dynamic models",
+              "description": "Statistical estimation of the parameters of deterministic and stochastic models of biochemical and population dynamics from time-course data: one-step Newton-corrected estimators that match nonlinear least squares in ODE models, and piecewise approximate Bayesian computation on the transition-wise factorisation of the posterior of a discretely observed Markov process."
             }
           ]
         },
@@ -1430,7 +1500,18 @@
             "92C05",
             "92B20"
           ],
-          "subfields": []
+          "subfields": [
+            {
+              "slug": "neural-fields-rate-networks-and-oscillators",
+              "title": "Neural fields, rate networks and oscillators",
+              "description": "Continuum neural fields, firing-rate and threshold-linear networks, and networks of coupled and delayed oscillators: bumps and travelling waves, Turing and Hopf instabilities, balanced and predictive-coding networks, synchrony and winner-take-all dynamics."
+            },
+            {
+              "slug": "spiking-neurons-coding-learning-and-control",
+              "title": "Spiking neurons, coding, learning and control",
+              "description": "Spiking and threshold neurons and the statistics of spike trains: coincidence detection, renewal and Hawkes models, Gibbs measures, place and grid cell coding, synaptic learning rules, computation by spiking networks, and optimal control of neural and motor dynamics."
+            }
+          ]
         },
         {
           "slug": "epidemiology",
@@ -1474,6 +1555,36 @@
               "slug": "epidemic-inference-and-testing",
               "title": "Epidemic inference and testing",
               "description": "Estimation from epidemiological and diagnostic data: contact matrices stratified by an attribute, structural identifiability of transmission models, prevalence estimation and optimal classification of test results, and group testing."
+            },
+            {
+              "slug": "sir-seir-and-sis-models",
+              "title": "SIR, SEIR and SIS models",
+              "description": "The classical deterministic SIR, SEIR and SIS compartmental models and their multigroup, heterogeneous and seasonally forced variants: existence and positivity of solutions, threshold theorems and final-size relations, critical vaccination coverage, and global stability of the disease-free and endemic equilibria through Lyapunov functions."
+            },
+            {
+              "slug": "reproduction-numbers",
+              "title": "Reproduction numbers",
+              "description": "The basic reproduction number and how it is computed: next-generation matrices and operators and the threshold theorem they give, reproduction numbers of household models, and the Euler–Lotka relation between the epidemic growth rate, the generation interval and the reproduction number."
+            },
+            {
+              "slug": "multi-strain-models",
+              "title": "Multi-strain models",
+              "description": "Transmission models with several competing pathogen strains or variants: co-colonization and the replicator equation for strain frequencies, competitive exclusion in spatially heterogeneous SIS models, delayed cross-immunity and the logistic replacement of one variant by another."
+            },
+            {
+              "slug": "vector-borne-disease-models",
+              "title": "Vector-borne disease models",
+              "description": "Host–vector models of malaria, dengue and other vector-borne infections: age-structured, delayed and multigroup host–vector transmission and its reproduction numbers, and vector control by insecticide-treated nets, sterile insect releases and paratransgenesis."
+            },
+            {
+              "slug": "epidemic-games",
+              "title": "Epidemic games",
+              "description": "Population and dynamic games in which individuals choose social contact or vaccination against an epidemic: Nash equilibria of social distancing over activity networks, threshold best responses of heterogeneous players under SIR dynamics, and smoothed (logit) best-response vaccination and its effect on the basic reproduction number."
+            },
+            {
+              "slug": "fractional-spatial-and-discrete-sir-type-models",
+              "title": "Fractional, spatial and discrete SIR-type models",
+              "description": "Variants of the SIS, SIR and SAIR models with Caputo fractional time derivatives, spatial diffusion with no-flux boundary conditions, or nonstandard finite-difference discretizations: reduction to fractional Riccati equations, threshold global stability of the diffusive model, and discrete schemes that keep solutions positive and preserve the equilibria."
             }
           ]
         }
@@ -3546,7 +3657,18 @@
             "94A17",
             "26D15"
           ],
-          "subfields": []
+          "subfields": [
+            {
+              "slug": "gaussian-channels-and-kl-divergence",
+              "title": "Gaussian channels and KL divergence",
+              "description": "Kullback–Leibler divergences between real and vector Gaussian laws and their closed forms, the divergence of additive Gaussian channel kernels, scalar coordinates and joint laws of linear Gaussian channels, and the reference-output decomposition of mutual information."
+            },
+            {
+              "slug": "hypothesis-testing-hashing-and-typicality",
+              "title": "Hypothesis testing, hashing and typicality",
+              "description": "Bounds that control error and collision probabilities: the classical Helstrom identity and the Bhattacharyya pairwise error bound for testing, normalized KL test bounds, the collision probability in the leftover hash lemma, and the Chebyshev form of the asymptotic equipartition property."
+            }
+          ]
         },
         {
           "slug": "source-coding",
@@ -5766,12 +5888,22 @@
             {
               "slug": "network-design-and-routing",
               "title": "Network design, spanning trees and routing",
-              "description": "Constrained spanning trees and forests (bounded diameter, bounded components, capacities), connectivity and diameter augmentation, superconcentrators, phylogenetic tree construction, and arc, postman, bus and delivery routing. The classical spanning tree, Steiner tree, traveling salesperson and vehicle routing problems are under Paths, cycles, trees and subgraph problems."
+              "description": "Constrained spanning trees and forests (bounded diameter, bounded components, capacities, few branch vertices, shortest total path length), tree spanners, Steiner trees on restricted graph classes, single-sink edge installation, connectivity and diameter augmentation, superconcentrators, phylogenetic tree construction, and arc, rural and stacker-crane postman, bus and delivery routing. The classical spanning tree, Steiner tree, traveling salesperson and vehicle routing problems on general graphs are under Paths, cycles, trees and subgraph problems."
             },
             {
               "slug": "code-generation",
               "title": "Code generation and register allocation",
               "description": "Optimal code generation: parallel assignments, address expressions, unfixed variable locations, and expression evaluation with unlimited registers, with and without commutativity."
+            },
+            {
+              "slug": "routing-and-shortest-paths",
+              "title": "Shortest paths and two-layer routing",
+              "description": "Shortest paths and circuits with negative lengths, shortest paths avoiding forbidden pairs of vertices, weight-constrained shortest paths, and two-layer channel and multiple-module wire routing."
+            },
+            {
+              "slug": "subgraphs-minors-and-embeddings",
+              "title": "Subgraphs, minors and embeddings",
+              "description": "Subgraph isomorphism for forests and outerplanar graphs, subgraphs with prescribed degree sequences, transitive and uniconnected subgraphs, tree minors, and unit-length tree embeddings in the grid."
             },
             {
               "slug": "number-and-packing-problems",
@@ -6488,6 +6620,15 @@
             "62F25"
           ],
           "subfields": []
+        },
+        {
+          "slug": "chemical-informatics-and-molecular-design",
+          "title": "Chemical informatics and molecular design",
+          "description": "Chemical representations, molecular comparison and generative design, and chemistry-specific decision criteria for autonomous experiments. Generic computational and mathematical foundations are linked from their canonical subjects.",
+          "msc": [
+            "92E10"
+          ],
+          "subfields": []
         }
       ]
     },
@@ -6583,6 +6724,94 @@
     }
   },
   "placements": {
+    "CSLibExt/Foundations/Control/Monad/Free/Handlers": {
+      "to": "ComputerScience/type-systems-and-lambda-calculi",
+      "title": "Effect-handling lambda calculus"
+    },
+    "CSLibExt/Languages/ContextualEquivalence": {
+      "to": "ComputerScience/programming-language-semantics",
+      "title": "PCF and computational adequacy"
+    },
+    "CSLibExt/Languages/ContextualEquivalencePCF": {
+      "to": "ComputerScience/programming-language-semantics",
+      "title": "PCF and computational adequacy"
+    },
+    "CSLibExt/Languages/ContextualEquivalenceSTLC": {
+      "to": "ComputerScience/programming-language-semantics",
+      "title": "PCF and computational adequacy"
+    },
+    "CSLibExt/Languages/FeatherweightJava/Basic": {
+      "to": "ComputerScience/type-systems-and-lambda-calculi",
+      "title": "Featherweight Java type soundness"
+    },
+    "CSLibExt/Languages/IMP/CategoricalHoare": {
+      "to": "ComputerScience/program-logics-and-verification",
+      "title": "Hoare logic for typed traced diagrams"
+    },
+    "CSLibExt/Languages/IMP/Collecting": {
+      "to": "ComputerScience/programming-language-semantics",
+      "title": "Abstract interpretation"
+    },
+    "CSLibExt/Languages/IMP/DiagramCompiler": {
+      "to": "ComputerScience/program-logics-and-verification",
+      "title": "Hoare logic for typed traced diagrams"
+    },
+    "CSLibExt/Languages/IMP/DiagramVCG": {
+      "to": "ComputerScience/program-logics-and-verification",
+      "title": "Verification conditions for annotated traced diagrams"
+    },
+    "CSLibExt/Languages/IMP/SeparationPrecondition": {
+      "to": "ComputerScience/program-logics-and-verification",
+      "title": "Safe backward rules for heap IMP"
+    },
+    "CSLibExt/Languages/MiniImp/BinarySearch": {
+      "to": "ComputerScience/program-logics-and-verification",
+      "title": "Verification-condition generation"
+    },
+    "CSLibExt/Languages/OperationalSemantics": {
+      "to": "ComputerScience/programming-language-semantics",
+      "title": "PCF and computational adequacy"
+    },
+    "CSLibExt/Languages/PointerAnalysis/HeapLang": {
+      "to": "ComputerScience/programming-language-semantics",
+      "title": "Heap semantics of IMP"
+    },
+    "CSLibExt/Languages/ProgramBehaviors": {
+      "to": "ComputerScience/programming-language-semantics",
+      "title": "PCF and computational adequacy"
+    },
+    "MathlibExt/Algebra/AffineRecurrence": {
+      "to": "Algebra/algebraic-identities",
+      "title": "First-order affine recurrences"
+    },
+    "MathlibExt/Algebra/BigOperators/WeightedGeomSum": {
+      "to": "Algebra/big-operators",
+      "title": "Finite geometric sums"
+    },
+    "MathlibExt/Algebra/LinearRecurrence": {
+      "to": "Algebra/algebraic-identities",
+      "title": "Binet formulas for linear recurrences"
+    },
+    "MathlibExt/Algebra/MvPolynomial/IntegerHomogeneity": {
+      "to": "Algebra/polynomials",
+      "title": "Multivariate polynomials and their coefficients"
+    },
+    "MathlibExt/Algebra/Order/Field/AverageBound": {
+      "to": "Algebra/ordered-algebraic-structures/ordered-rings-and-fields",
+      "title": "Ordered fields and semifields"
+    },
+    "MathlibExt/Algebra/Polynomial/RootPowerSums": {
+      "to": "Algebra/polynomials",
+      "title": "Deep power-sum congruences"
+    },
+    "MathlibExt/Algebra/Polynomial/Wronskian": {
+      "to": "Algebra/polynomials/univariate-polynomial-arithmetic",
+      "title": "Polynomial Wronskians"
+    },
+    "MathlibExt/CategoryTheory/Tensor/Fusion": {
+      "to": "CategoryTheory/monoidal-categories",
+      "title": "Fusion categories"
+    },
     "MathlibExt/Combinatorics/FiniteChainDirichlet": {
       "to": "GraphTheory/algebraic-graph-theory",
       "title": "Discrete Dirichlet problem on paths"
@@ -6594,6 +6823,66 @@
     "MathlibExt/Combinatorics/SimpleGraph/VertexType": {
       "to": "GraphTheory/algebraic-graph-theory",
       "title": "Vertex types and type-preserving group actions"
+    },
+    "MathlibExt/FieldTheory/BinomialIrreducibility": {
+      "to": "FieldTheory/galois-theory",
+      "title": "Kummer extensions and binomials"
+    },
+    "MathlibExt/LinearAlgebra/FiniteBalance": {
+      "to": "LinearAlgebra/linear-maps-and-duality",
+      "title": "Linear functionals vanishing on the columns of a matrix"
+    },
+    "MathlibExt/LinearAlgebra/LinearRecurrence/WeightedLine": {
+      "to": "Algebra/algebraic-identities",
+      "title": "Line sums of recurrent double sequences"
+    },
+    "MathlibExt/LinearAlgebra/Matrix/BiotSchur": {
+      "to": "LinearAlgebra/matrix-decompositions",
+      "title": "Block elimination by Schur complements"
+    },
+    "MathlibExt/LinearAlgebra/Matrix/BlockSolutionEquiv": {
+      "to": "LinearAlgebra/matrix-decompositions",
+      "title": "Block elimination by Schur complements"
+    },
+    "MathlibExt/LinearAlgebra/Matrix/FullRankLinearSystem": {
+      "to": "LinearAlgebra/matrix-decompositions",
+      "title": "Unique solutions of square linear systems"
+    },
+    "MathlibExt/LinearAlgebra/Matrix/GaussianChannelDiagonalReduction": {
+      "to": "LinearAlgebra/positive-definite-matrices",
+      "title": "Diagonal reduction of Gaussian channel determinants"
+    },
+    "MathlibExt/LinearAlgebra/Matrix/LoewnerLimit": {
+      "to": "LinearAlgebra/positive-definite-matrices",
+      "title": "Löwner order and positive semidefinite matrices"
+    },
+    "MathlibExt/LinearAlgebra/Matrix/MatchedSNRQuotient": {
+      "to": "LinearAlgebra/positive-definite-matrices",
+      "title": "Matched-filter signal-to-noise bound"
+    },
+    "MathlibExt/LinearAlgebra/Matrix/PathTracing": {
+      "to": "LinearAlgebra/special-matrices",
+      "title": "Total positivity"
+    },
+    "MathlibExt/LinearAlgebra/Matrix/PolynomialFunctionalCalculus": {
+      "to": "LinearAlgebra/matrix-algebra",
+      "title": "Matrices of polynomials and polynomials of matrices"
+    },
+    "MathlibExt/LinearAlgebra/Matrix/QuadraticFormCongruence": {
+      "to": "LinearAlgebra/bilinear-and-quadratic-forms",
+      "title": "Quadratic forms of real matrices under congruence"
+    },
+    "MathlibExt/LinearAlgebra/Matrix/SchurSourceEnergy": {
+      "to": "LinearAlgebra/determinants-and-matrix-identities",
+      "title": "Schur complements"
+    },
+    "MathlibExt/LinearAlgebra/Matrix/SchurStrictPositivity": {
+      "to": "LinearAlgebra/positive-definite-matrices",
+      "title": "Positive definiteness of Schur complements"
+    },
+    "MathlibExt/LinearAlgebra/ThreeDVar": {
+      "to": "LinearAlgebra/matrix-decompositions",
+      "title": "Variational data assimilation (3D-Var)"
     },
     "MathlibExt/NumberTheory/AutomorphicForm/FnTwist": {
       "to": "NumberTheory/modular-forms-q-series/modular-forms",
@@ -6990,6 +7279,106 @@
     "MathlibExt/Probability/Statistics/WithinEstimator": {
       "to": "Probability/linear-models-multivariate",
       "title": "Panel data models"
+    },
+    "MathlibExt/RingTheory/DedekindDomain/PrimeAvoidingGenerator": {
+      "to": "RingTheory/dedekind-domains",
+      "title": "Fractional ideals"
+    },
+    "MathlibExt/RingTheory/DedekindDomain/UnramifiedIdealDescent": {
+      "to": "RingTheory/ramification",
+      "title": "Galois-invariant ideals in unramified extensions"
+    },
+    "MathlibExt/RingTheory/DedekindDomain/UnramifiedMinpoly": {
+      "to": "RingTheory/ramification",
+      "title": "Unramified extensions and residue field extensions"
+    },
+    "MathlibExt/SetTheory/Cardinal/Cofinality/PressingDown": {
+      "to": "SetTheory/cardinal-arithmetic",
+      "title": "Cofinality of orders and ordinals"
+    },
+    "MathlibExt/SetTheory/Cardinal/LargeCardinal/RealValued": {
+      "to": "SetTheory/large-cardinals",
+      "title": "Real-valued measurable cardinals"
+    },
+    "WantedExt/Algebra/AverageFixedPointDimensionKourovka8Problem5Wanted": {
+      "to": "RepresentationTheory/finite-group-representations",
+      "title": "Average dimension of fixed point spaces"
+    },
+    "WantedExt/Algebra/BarrettJohnsonConverseAIMLinearAlgebraProblem15Wanted": {
+      "to": "LinearAlgebra/special-matrices",
+      "title": "Total positivity"
+    },
+    "WantedExt/Algebra/BirkhoffMarkovDegreeAIMComputationProblem16Wanted": {
+      "to": "RingTheory/ideals-and-constructions",
+      "title": "Toric ideals and Markov bases"
+    },
+    "WantedExt/Algebra/DescartesSignPatternRealizabilityAMR21Problem0012Wanted": {
+      "to": "Algebra/zeros-of-polynomials",
+      "title": "Descartes' rule of signs"
+    },
+    "WantedExt/Algebra/DesignInterpolationVarietyAIMComputationProblem61Wanted": {
+      "to": "RingTheory/ideals-and-constructions",
+      "title": "Ideals of points and standard monomials"
+    },
+    "WantedExt/Algebra/DomainNotEmbeddableSkewFieldKourovka1Problem4Wanted": {
+      "to": "Algebra/associative-algebras",
+      "title": "Embedding domains in skew fields"
+    },
+    "WantedExt/Algebra/EvenDegreeWeightedLaguerreRealZeroAMR21Problem0019Wanted": {
+      "to": "Algebra/zeros-of-polynomials",
+      "title": "Real zeros of Laguerre-type expressions"
+    },
+    "WantedExt/Algebra/ForsgardShapiroParityBoundAMR21Problem0015Wanted": {
+      "to": "Algebra/zeros-of-polynomials",
+      "title": "Parity-change bound on real zeros"
+    },
+    "WantedExt/Algebra/InvariantRingFiniteGenerationHilbertProblem14Wanted": {
+      "to": "RingTheory/invariant-theory",
+      "title": "Finiteness of rings of invariants"
+    },
+    "WantedExt/Algebra/LaplacianAlgebraMaximalAMR67Problem0023Wanted": {
+      "to": "RingTheory/invariant-theory",
+      "title": "Laplacian algebras of polynomials"
+    },
+    "WantedExt/Algebra/LinearDeterminantalSquarefreeInitialOWR824Problem003Wanted": {
+      "to": "RingTheory/ideals-and-constructions",
+      "title": "Initial ideals of determinantal ideals"
+    },
+    "WantedExt/Algebra/PermutationModuleLoewySeriesKourovka8Problem49Wanted": {
+      "to": "RepresentationTheory/finite-group-representations",
+      "title": "Loewy series of permutation modules"
+    },
+    "WantedExt/Algebra/RealZeroAmalgamationOWR17475Problem002Wanted": {
+      "to": "Algebra/zeros-of-polynomials",
+      "title": "Real zero polynomials and amalgamation"
+    },
+    "WantedExt/Algebra/SkewBracePerfectAlmostSimpleKourovka20Problem109Wanted": {
+      "to": "Algebra/nonassociative-algebras",
+      "title": "Skew braces"
+    },
+    "WantedExt/Algebra/SpecialAutomorphismReductionOWR1452Problem008Wanted": {
+      "to": "Algebra/polynomials",
+      "title": "Jacobian conjecture and polynomial automorphisms"
+    },
+    "WantedExt/Algebra/TensorInvariantPolynomialFourFourEightAMR108Problem0007Wanted": {
+      "to": "RingTheory/invariant-theory",
+      "title": "Invariants of tensor spaces"
+    },
+    "WantedExt/Algebra/TernaryFormZeroThresholdWanted": {
+      "to": "Algebra/zeros-of-polynomials",
+      "title": "Zeros of positive semidefinite ternary forms"
+    },
+    "WantedExt/Algebra/WeightedHawaiiConjectureAMR21Problem0018Wanted": {
+      "to": "Algebra/zeros-of-polynomials",
+      "title": "Real zeros of Laguerre-type expressions"
+    },
+    "WantedExt/Algebra/XPreservingAutomorphismLiftOWR1452Problem007Wanted": {
+      "to": "Algebra/polynomials",
+      "title": "Jacobian conjecture and polynomial automorphisms"
+    },
+    "WantedExt/Algebra/ZhaoVanishingConjectureQuarticWanted": {
+      "to": "Algebra/polynomials",
+      "title": "Jacobian conjecture and polynomial automorphisms"
     },
     "WantedExt/Complexity/NPComplete/ACUnificationWanted": {
       "to": "TheoryOfComputation/np-completeness/satisfiability",
@@ -8235,6 +8624,18 @@
       "to": "GraphTheory/graph-ramsey-theory",
       "title": "Small Ramsey numbers"
     },
+    "WantedExt/LinearAlgebra/TwoSidedPavingQuadraticOWR13674Problem020Wanted": {
+      "to": "LinearAlgebra/matrix-algebra",
+      "title": "Paving of zero-diagonal Hermitian matrices"
+    },
+    "WantedExt/LinearAlgebra/TyaglovSignPatternSpectrallyArbitraryAIMAnalysisProblem140Wanted": {
+      "to": "LinearAlgebra/special-matrices",
+      "title": "M-matrices and Hurwitz stability"
+    },
+    "WantedExt/Logic/PseudointersectionHierarchyAMR133Problem0046Wanted": {
+      "to": "SetTheory/infinitary-combinatorics",
+      "title": "Pseudo-intersection and tower numbers"
+    },
     "WantedExt/TheoryOfComputation/TruffetEliminationWanted": {
       "to": "TheoryOfComputation/polynomial-time-problems",
       "title": "Linear programming feasibility"
@@ -8258,6 +8659,62 @@
     "WantedExt/NumberTheory/FreyPackageNormalizationWanted": {
       "to": "AlgebraicGeometry/elliptic-curves",
       "title": "Frey curves, modularity and level lowering"
+    },
+    "CSLibExt/Computability/Circuit/AnnotatedArrival": {
+      "to": "TheoryOfComputation/circuit-complexity",
+      "title": "Boolean circuits"
+    },
+    "CSLibExt/Computability/Circuit/ContaminationDelay": {
+      "to": "TheoryOfComputation/circuit-complexity",
+      "title": "Boolean circuits"
+    },
+    "CSLibExt/Computability/Circuit/StaticMuxHazard": {
+      "to": "TheoryOfComputation/circuit-complexity",
+      "title": "Boolean circuits"
+    },
+    "CSLibExt/Computability/Circuit/UniformArrival": {
+      "to": "TheoryOfComputation/circuit-complexity",
+      "title": "Boolean circuits"
+    },
+    "CSLibExt/Computability/Complexity/Basic": {
+      "to": "TheoryOfComputation/complexity-classes",
+      "title": "The classes P, NP and coNP"
+    },
+    "CSLibExt/Computability/Complexity/BoolClosure": {
+      "to": "TheoryOfComputation/complexity-classes",
+      "title": "The classes P, NP and coNP"
+    },
+    "CSLibExt/Computability/Complexity/Consequences": {
+      "to": "TheoryOfComputation/complexity-classes",
+      "title": "The classes P, NP and coNP"
+    },
+    "CSLibExt/Computability/Complexity/Defs": {
+      "to": "TheoryOfComputation/np-completeness/cook-levin",
+      "title": "Binary encoding of CNF formulas"
+    },
+    "CSLibExt/Computability/Complexity/Karp/Cooper": {
+      "to": "TheoryOfComputation/np-completeness",
+      "title": "Cooper's reduction from SAT to positive-probability inference in Bayesian networks"
+    },
+    "CSLibExt/Computability/Complexity/PairProjection": {
+      "to": "TheoryOfComputation/complexity-classes",
+      "title": "The classes P, NP and coNP"
+    },
+    "CSLibExt/Computability/Models/Cost/Basic": {
+      "to": "TheoryOfComputation/complexity-classes",
+      "title": "Polynomial time in a cost-annotated programming model"
+    },
+    "CSLibExt/Computability/Models/Cost/Laws": {
+      "to": "TheoryOfComputation/complexity-classes",
+      "title": "Polynomial time in a cost-annotated programming model"
+    },
+    "CSLibExt/Computability/Models/Cost/RAM": {
+      "to": "TheoryOfComputation/complexity-classes",
+      "title": "Polynomial time in a cost-annotated programming model"
+    },
+    "CSLibExt/Computability/Models/Cost/RAMCountdown": {
+      "to": "TheoryOfComputation/complexity-classes",
+      "title": "Polynomial time in a cost-annotated programming model"
     },
     "MathlibExt/AlgebraicTopology/EilenbergMacLane/Basic": {
       "to": "Topology/algebraic-topology",
@@ -9896,23 +10353,23 @@
       "title": "Smith–Waterman local alignment"
     },
     "CSLibExt/Bioinformatics/Assembly/DeBruijn": {
-      "to": "Biology/bioinformatics",
+      "to": "Biology/bioinformatics/sequencing-and-genome-assembly",
       "title": "De Bruijn graph genome assembly"
     },
     "CSLibExt/Bioinformatics/Assembly/KmerEvaluation": {
-      "to": "Biology/bioinformatics",
+      "to": "Biology/bioinformatics/sequencing-and-genome-assembly",
       "title": "k-mer-based assembly evaluation"
     },
     "CSLibExt/Bioinformatics/Assembly/LanderWaterman": {
-      "to": "Biology/bioinformatics",
+      "to": "Biology/bioinformatics/sequencing-and-genome-assembly",
       "title": "Lander–Waterman coverage model"
     },
     "CSLibExt/Bioinformatics/Assembly/LanderWatermanIslands": {
-      "to": "Biology/bioinformatics",
+      "to": "Biology/bioinformatics/sequencing-and-genome-assembly",
       "title": "Lander–Waterman coverage model"
     },
     "CSLibExt/Bioinformatics/Assembly/Omnitig": {
-      "to": "Biology/bioinformatics",
+      "to": "Biology/bioinformatics/sequencing-and-genome-assembly",
       "title": "Omnitigs and safe walks in genome assembly"
     },
     "CSLibExt/Bioinformatics/Clustering/OptimalLeafOrdering": {
@@ -9920,12 +10377,12 @@
       "title": "Optimal leaf ordering of dendrograms"
     },
     "CSLibExt/Bioinformatics/CollinearChaining": {
-      "to": "Biology/bioinformatics",
+      "to": "Biology/bioinformatics/genome-rearrangements",
       "title": "Collinear block detection"
     },
     "CSLibExt/Bioinformatics/Filtering/QGramLemma": {
-      "to": "Biology/bioinformatics",
-      "title": "Bioinformatics"
+      "to": "Biology/bioinformatics/sequence-alignment",
+      "title": "Sequence alignment"
     },
     "CSLibExt/Bioinformatics/GeneNetworks/Aracne": {
       "to": "Biology/bioinformatics",
@@ -9952,11 +10409,11 @@
       "title": "Suffix array"
     },
     "CSLibExt/Bioinformatics/IntronClusters": {
-      "to": "Biology/bioinformatics",
+      "to": "Biology/bioinformatics/statistical-models-of-genomic-data",
       "title": "Intron-cluster splicing quantification"
     },
     "CSLibExt/Bioinformatics/Motifs/PWM": {
-      "to": "Biology/bioinformatics",
+      "to": "Biology/bioinformatics/motifs-and-regulatory-genomics",
       "title": "Position weight matrices"
     },
     "CSLibExt/Bioinformatics/MutationalSignatures/ARDNMF": {
@@ -9964,51 +10421,51 @@
       "title": "Mutational signatures and Bayesian NMF"
     },
     "CSLibExt/Bioinformatics/Phylogenetics/AncestralReconstruction": {
-      "to": "Biology/phylogenetics",
+      "to": "Biology/phylogenetics/likelihood-and-parsimony",
       "title": "Maximum-likelihood ancestral reconstruction"
     },
     "CSLibExt/Bioinformatics/Phylogenetics/BranchLengthScore": {
-      "to": "Biology/phylogenetics",
+      "to": "Biology/phylogenetics/likelihood-and-parsimony",
       "title": "Evolutionary conservation scores"
     },
     "CSLibExt/Bioinformatics/Phylogenetics/FelsensteinPruning": {
-      "to": "Biology/phylogenetics",
+      "to": "Biology/phylogenetics/likelihood-and-parsimony",
       "title": "Felsenstein's pruning algorithm"
     },
     "CSLibExt/Bioinformatics/Phylogenetics/FelsensteinZone": {
-      "to": "Biology/phylogenetics",
+      "to": "Biology/phylogenetics/distance-methods",
       "title": "Pulley principle, LogDet distances and Felsenstein zone"
     },
     "CSLibExt/Bioinformatics/Phylogenetics/NeighborJoining": {
-      "to": "Biology/phylogenetics",
+      "to": "Biology/phylogenetics/distance-methods",
       "title": "Neighbor joining"
     },
     "CSLibExt/Bioinformatics/Phylogenetics/NeighborJoiningBME": {
-      "to": "Biology/phylogenetics",
+      "to": "Biology/phylogenetics/distance-methods",
       "title": "Neighbor joining and balanced minimum evolution"
     },
     "CSLibExt/Bioinformatics/Phylogenetics/NeighborJoiningRobustness": {
-      "to": "Biology/phylogenetics",
+      "to": "Biology/phylogenetics/distance-methods",
       "title": "Atteson's theorem on neighbor joining"
     },
     "CSLibExt/Bioinformatics/Phylogenetics/Parsimony": {
-      "to": "Biology/phylogenetics",
+      "to": "Biology/phylogenetics/likelihood-and-parsimony",
       "title": "Small parsimony problem"
     },
     "CSLibExt/Bioinformatics/Phylogenetics/PhyloCSF": {
-      "to": "Biology/phylogenetics",
+      "to": "Biology/phylogenetics/likelihood-and-parsimony",
       "title": "PhyloCSF coding classifier"
     },
     "CSLibExt/Bioinformatics/Phylogenetics/QuartetSupport": {
-      "to": "Biology/phylogenetics",
+      "to": "Biology/phylogenetics/splits-and-quartets",
       "title": "Quartet support and determination of trees by quartets"
     },
     "CSLibExt/Bioinformatics/Phylogenetics/Splits": {
-      "to": "Biology/phylogenetics",
+      "to": "Biology/phylogenetics/splits-and-quartets",
       "title": "Splits, compatibility, ultrametrics and UPGMA"
     },
     "CSLibExt/Bioinformatics/Phylogenetics/TreeBridge": {
-      "to": "Biology/phylogenetics",
+      "to": "Biology/phylogenetics/distance-methods",
       "title": "Neighbor joining"
     },
     "CSLibExt/Bioinformatics/PopulationGenetics/FloatLoglik": {
@@ -10040,15 +10497,15 @@
       "title": "Fourier computation of weighted linkage disequilibrium"
     },
     "CSLibExt/Bioinformatics/RNA/Nussinov": {
-      "to": "Biology/bioinformatics",
+      "to": "Biology/bioinformatics/rna-secondary-structure",
       "title": "Nussinov algorithm for RNA secondary structure"
     },
     "CSLibExt/Bioinformatics/RNA/PartitionFunction": {
-      "to": "Biology/bioinformatics",
+      "to": "Biology/bioinformatics/rna-secondary-structure",
       "title": "McCaskill partition function for RNA folding"
     },
     "CSLibExt/Bioinformatics/RNA/Zuker": {
-      "to": "Biology/bioinformatics",
+      "to": "Biology/bioinformatics/rna-secondary-structure",
       "title": "Zuker's minimum free energy algorithm"
     },
     "CSLibExt/Bioinformatics/Rearrangement/SortingByReversals": {
@@ -10056,15 +10513,15 @@
       "title": "Sorting by reversals"
     },
     "CSLibExt/Bioinformatics/Regulatory/ChromHMM": {
-      "to": "Biology/bioinformatics",
+      "to": "Biology/bioinformatics/motifs-and-regulatory-genomics",
       "title": "ChromHMM chromatin-state model"
     },
     "CSLibExt/Bioinformatics/Regulatory/ConvolutionPWM": {
-      "to": "Biology/bioinformatics",
+      "to": "Biology/bioinformatics/motifs-and-regulatory-genomics",
       "title": "Position weight matrices"
     },
     "CSLibExt/Bioinformatics/Regulatory/GPSMStep": {
-      "to": "Biology/bioinformatics",
+      "to": "Biology/bioinformatics/motifs-and-regulatory-genomics",
       "title": "GPS model of ChIP-seq binding events"
     },
     "CSLibExt/Bioinformatics/Sketching/MinHash": {
@@ -11743,6 +12200,10 @@
       "to": "ComputerScience/cryptography/symmetric-key",
       "title": "Piling-up lemma and toy-substitution-permutation-network trail bias"
     },
+    "CSLibExt/Databases/ConjunctiveQueries": {
+      "to": "ComputerScience/databases",
+      "title": "Conjunctive queries"
+    },
     "CSLibExt/Databases/FunctionalDependencies": {
       "to": "ComputerScience/databases",
       "title": "Functional dependencies"
@@ -11887,6 +12348,30 @@
       "to": "ComputerScience/programming-language-semantics",
       "title": "Abstract interpretation"
     },
+    "CSLibExt/InformationRetrieval/BooleanRetrieval": {
+      "to": "ComputerScience/databases",
+      "title": "Top-k query processing"
+    },
+    "CSLibExt/InformationRetrieval/DiscountedGain": {
+      "to": "ComputerScience/databases",
+      "title": "Ranking and retrieval evaluation"
+    },
+    "CSLibExt/InformationRetrieval/PrecisionAt": {
+      "to": "ComputerScience/databases",
+      "title": "Ranking and retrieval evaluation"
+    },
+    "CSLibExt/InformationRetrieval/ProbabilityRanking": {
+      "to": "ComputerScience/databases",
+      "title": "Ranking and retrieval evaluation"
+    },
+    "CSLibExt/InformationRetrieval/RecallAt": {
+      "to": "ComputerScience/databases",
+      "title": "Ranking and retrieval evaluation"
+    },
+    "CSLibExt/InformationRetrieval/Scoring": {
+      "to": "ComputerScience/databases",
+      "title": "Ranking and retrieval evaluation"
+    },
     "CSLibExt/Languages/CCS/Choice": {
       "to": "ComputerScience/process-calculi",
       "title": "Calculus of communicating systems"
@@ -11958,6 +12443,14 @@
     "CSLibExt/Languages/CCS/WeakStaticParallel": {
       "to": "ComputerScience/process-calculi",
       "title": "Weak bisimilarity and observation congruence in CCS with restriction and relabelling"
+    },
+    "CSLibExt/Languages/ClassicalProcesses/SessionReading": {
+      "to": "ComputerScience/process-calculi/session-types",
+      "title": "Classical processes: session reading of propositions"
+    },
+    "CSLibExt/Languages/ClassicalProcesses/Typing": {
+      "to": "ComputerScience/process-calculi/session-types",
+      "title": "Classical processes: typing"
     },
     "CSLibExt/Languages/FeatherweightJava/Soundness": {
       "to": "ComputerScience/type-systems-and-lambda-calculi",
@@ -46808,15 +47301,15 @@
       "title": "Life contingencies"
     },
     "Domains/Biology/Dynamics/ComplexBalanced": {
-      "to": "Biology/systems-biology",
+      "to": "Biology/systems-biology/reaction-network-structure",
       "title": "Complex balancing and the deficiency-zero theorem"
     },
     "Domains/Biology/Dynamics/ExpressionNoise": {
-      "to": "Biology/systems-biology",
+      "to": "Biology/systems-biology/stochastic-biochemical-dynamics",
       "title": "Intrinsic and extrinsic gene expression noise"
     },
     "Domains/Biology/Dynamics/FeedForwardLoop": {
-      "to": "Biology/systems-biology",
+      "to": "Biology/systems-biology/regulatory-and-signalling-circuits",
       "title": "Coherent feed-forward loop"
     },
     "Domains/Biology/Dynamics/FisherKPP": {
@@ -46828,7 +47321,7 @@
       "title": "Stochastic mass action, metabolic control and flux balance"
     },
     "Domains/Biology/Dynamics/GoldbeterKoshland": {
-      "to": "Biology/systems-biology",
+      "to": "Biology/systems-biology/enzyme-kinetics",
       "title": "Goldbeter–Koshland ultrasensitivity"
     },
     "Domains/Biology/Dynamics/IntegralFeedback": {
@@ -46844,7 +47337,7 @@
       "title": "Lotka–Volterra predator–prey model"
     },
     "Domains/Biology/Dynamics/MichaelisMenten": {
-      "to": "Biology/systems-biology",
+      "to": "Biology/systems-biology/enzyme-kinetics",
       "title": "Michaelis–Menten kinetics and the quasi-steady state"
     },
     "Domains/Biology/Dynamics/MorphogenGradient": {
@@ -46852,7 +47345,7 @@
       "title": "Morphogen gradients and the French flag model"
     },
     "Domains/Biology/Dynamics/ODEBridge": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/sir-seir-and-sis-models",
       "title": "Global behaviour of the SIR model"
     },
     "Domains/Biology/Dynamics/Quasispecies": {
@@ -46896,39 +47389,39 @@
       "title": "Leslie matrix model"
     },
     "Domains/Biology/Epidemiology/EulerLotka": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/reproduction-numbers",
       "title": "Euler–Lotka equation and the reproduction number"
     },
     "Domains/Biology/Epidemiology/NextGenerationMatrix": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/reproduction-numbers",
       "title": "Next-generation matrix and the basic reproduction number"
     },
     "Domains/Biology/Epidemiology/SIR": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/sir-seir-and-sis-models",
       "title": "Kermack–McKendrick SIR model"
     },
     "Domains/Biology/Epidemiology/SIRAsymptotics": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/sir-seir-and-sis-models",
       "title": "Global behaviour of the SIR model"
     },
     "Domains/Biology/Epidemiology/SIRExistence": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/sir-seir-and-sis-models",
       "title": "Global behaviour of the SIR model"
     },
     "Domains/Biology/Epidemiology/SIS": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/sir-seir-and-sis-models",
       "title": "SIS epidemic model"
     },
     "Domains/Biology/Epidemiology/Superspreading": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/stochastic-epidemic-models",
       "title": "Superspreading and negative-binomial offspring"
     },
     "Domains/Biology/Phylogenetics/BalancedMinimumEvolution": {
-      "to": "Biology/phylogenetics",
+      "to": "Biology/phylogenetics/distance-methods",
       "title": "Pauplin's formula and balanced minimum evolution"
     },
     "Domains/Biology/Phylogenetics/CodonOmega": {
-      "to": "Biology/phylogenetics",
+      "to": "Biology/phylogenetics/substitution-models",
       "title": "Codon substitution models and dN/dS"
     },
     "Domains/Biology/Phylogenetics/GTRIdentifiability": {
@@ -46936,7 +47429,7 @@
       "title": "Identifiability of the GTR model"
     },
     "Domains/Biology/Phylogenetics/GTRInference": {
-      "to": "Biology/phylogenetics",
+      "to": "Biology/phylogenetics/gtr-identifiability-and-estimation",
       "title": "Consistency of minimum-distance GTR estimators"
     },
     "Domains/Biology/Phylogenetics/GTRLogDetRecovery": {
@@ -46944,7 +47437,7 @@
       "title": "Log-det estimation of the GTR rate matrix"
     },
     "Domains/Biology/Phylogenetics/GTRMLE": {
-      "to": "Biology/phylogenetics",
+      "to": "Biology/phylogenetics/gtr-identifiability-and-estimation",
       "title": "Consistency of the GTR maximum-likelihood estimator"
     },
     "Domains/Biology/Phylogenetics/GTRTwoStateSampling": {
@@ -46952,27 +47445,27 @@
       "title": "Sampling model for log-det estimation of the GTR rate matrix"
     },
     "Domains/Biology/Phylogenetics/JukesCantor": {
-      "to": "Biology/phylogenetics",
+      "to": "Biology/phylogenetics/substitution-models",
       "title": "Jukes–Cantor model"
     },
     "Domains/Biology/Phylogenetics/Kimura": {
-      "to": "Biology/phylogenetics",
+      "to": "Biology/phylogenetics/substitution-models",
       "title": "Kimura two-parameter model"
     },
     "Domains/Biology/Phylogenetics/MotifConservation": {
-      "to": "Biology/phylogenetics",
+      "to": "Biology/phylogenetics/likelihood-and-parsimony",
       "title": "Evolutionary conservation scores"
     },
     "Domains/Biology/Phylogenetics/NeighborJoiningConsistency": {
-      "to": "Biology/phylogenetics",
+      "to": "Biology/phylogenetics/distance-methods",
       "title": "Pulley principle, LogDet distances and Felsenstein zone"
     },
     "Domains/Biology/Phylogenetics/SiPhy": {
-      "to": "Biology/phylogenetics",
+      "to": "Biology/phylogenetics/likelihood-and-parsimony",
       "title": "Evolutionary conservation scores"
     },
     "Domains/Biology/Phylogenetics/SubstitutionModels": {
-      "to": "Biology/phylogenetics",
+      "to": "Biology/phylogenetics/substitution-models",
       "title": "Time-reversible nucleotide substitution models"
     },
     "Domains/Biology/PopulationGenetics/ADMIXTOOLS": {
@@ -54924,7 +55417,7 @@
       "title": "Polynomial networks and deficiency"
     },
     "MathlibExt/Dynamics/PolynomialNetworks/DeficiencyZero": {
-      "to": "Biology/systems-biology",
+      "to": "Biology/systems-biology/reaction-network-structure",
       "title": "Complex balancing and the deficiency-zero theorem"
     },
     "MathlibExt/Dynamics/PolynomialNetworks/LinkageClass": {
@@ -57099,6 +57592,14 @@
       "to": "InformationTheory/channel-coding",
       "title": "Scalar Gaussian channel"
     },
+    "MathlibExt/InformationTheory/AWGNConverse": {
+      "to": "InformationTheory/channel-coding",
+      "title": "Scalar Gaussian channel"
+    },
+    "MathlibExt/InformationTheory/ChannelCapacity": {
+      "to": "InformationTheory/channel-coding",
+      "title": "Binary symmetric channel capacity computation"
+    },
     "MathlibExt/InformationTheory/ChannelCodingAchievability": {
       "to": "InformationTheory/channel-coding",
       "title": "Shannon's channel coding theorem"
@@ -57122,6 +57623,10 @@
     "MathlibExt/InformationTheory/ConditionalMutualInformation": {
       "to": "InformationTheory/entropy-and-mutual-information",
       "title": "Conditional mutual information"
+    },
+    "MathlibExt/InformationTheory/DataProcessing": {
+      "to": "InformationTheory/information-inequalities/hypothesis-testing-hashing-and-typicality",
+      "title": "Total variation: data processing and the classical Helstrom identity"
     },
     "MathlibExt/InformationTheory/DobrushinContraction": {
       "to": "InformationTheory/information-inequalities",
@@ -57163,6 +57668,26 @@
       "to": "InformationTheory/channel-coding",
       "title": "Random coding bound and Gallager's exponent"
     },
+    "MathlibExt/InformationTheory/GaussianChannelLogDet": {
+      "to": "InformationTheory/channel-coding",
+      "title": "Gaussian MIMO channel"
+    },
+    "MathlibExt/InformationTheory/GaussianDistortionConverse": {
+      "to": "InformationTheory/source-coding",
+      "title": "Gaussian rate-distortion converse"
+    },
+    "MathlibExt/InformationTheory/GaussianDistortionFeasibility": {
+      "to": "InformationTheory/source-coding",
+      "title": "Gaussian distortion feasibility"
+    },
+    "MathlibExt/InformationTheory/GaussianEntropy": {
+      "to": "InformationTheory/entropy-and-mutual-information",
+      "title": "Gaussian entropy"
+    },
+    "MathlibExt/InformationTheory/GaussianRateDistortionValue": {
+      "to": "InformationTheory/source-coding",
+      "title": "The Gaussian rate-distortion function at every distortion level"
+    },
     "MathlibExt/InformationTheory/GibbsConditioning": {
       "to": "InformationTheory/entropy-and-mutual-information",
       "title": "Method of types"
@@ -57187,6 +57712,18 @@
       "to": "InformationTheory/source-coding",
       "title": "Kraft–McMillan inequality"
     },
+    "MathlibExt/InformationTheory/LeftoverHash": {
+      "to": "InformationTheory/information-inequalities/hypothesis-testing-hashing-and-typicality",
+      "title": "Leftover hash lemma: collision probability of the source"
+    },
+    "MathlibExt/InformationTheory/LinearGaussianAllLawConverse": {
+      "to": "InformationTheory/channel-coding",
+      "title": "Gaussian MIMO channel"
+    },
+    "MathlibExt/InformationTheory/LinearGaussianJointLaw": {
+      "to": "InformationTheory/information-inequalities/gaussian-channels-and-kl-divergence",
+      "title": "Linear Gaussian joint law"
+    },
     "MathlibExt/InformationTheory/LogSum": {
       "to": "InformationTheory/information-inequalities",
       "title": "Log-sum inequality"
@@ -57199,13 +57736,25 @@
       "to": "InformationTheory/entropy-and-mutual-information",
       "title": "Method of types"
     },
+    "MathlibExt/InformationTheory/MutualInformation": {
+      "to": "InformationTheory/entropy-and-mutual-information",
+      "title": "Mutual information on finite types, in nats"
+    },
     "MathlibExt/InformationTheory/MutualInformationDPI": {
       "to": "InformationTheory/information-inequalities",
       "title": "Data-processing inequality"
     },
+    "MathlibExt/InformationTheory/NormalizedKLTestBound": {
+      "to": "InformationTheory/information-inequalities/hypothesis-testing-hashing-and-typicality",
+      "title": "Normalized KL test bound"
+    },
+    "MathlibExt/InformationTheory/PairwiseBound": {
+      "to": "InformationTheory/information-inequalities/hypothesis-testing-hashing-and-typicality",
+      "title": "Bhattacharyya pairwise error bound"
+    },
     "MathlibExt/InformationTheory/Pinsker": {
       "to": "InformationTheory/information-inequalities",
-      "title": "Pinsker's inequality"
+      "title": "Total variation and Pinsker's inequality"
     },
     "MathlibExt/InformationTheory/PrefixFree": {
       "to": "InformationTheory/source-coding",
@@ -57215,9 +57764,25 @@
       "to": "InformationTheory/channel-coding",
       "title": "Random coding bound and Gallager's exponent"
     },
+    "MathlibExt/InformationTheory/ReferenceOutputKL": {
+      "to": "InformationTheory/information-inequalities/gaussian-channels-and-kl-divergence",
+      "title": "Reference-output KL identity"
+    },
     "MathlibExt/InformationTheory/RenyiDivergence": {
       "to": "InformationTheory/information-inequalities",
       "title": "Rényi divergence"
+    },
+    "MathlibExt/InformationTheory/ScalarGaussianCoordinates": {
+      "to": "InformationTheory/information-inequalities/gaussian-channels-and-kl-divergence",
+      "title": "Scalar Gaussian coordinates"
+    },
+    "MathlibExt/InformationTheory/ScalarGaussianKL": {
+      "to": "InformationTheory/information-inequalities/gaussian-channels-and-kl-divergence",
+      "title": "Kullback-Leibler divergence between real Gaussians"
+    },
+    "MathlibExt/InformationTheory/ScalarGaussianKernelKL": {
+      "to": "InformationTheory/information-inequalities/gaussian-channels-and-kl-divergence",
+      "title": "KL divergence of the scalar Gaussian channel kernel"
     },
     "MathlibExt/InformationTheory/ShannonSourceCoding": {
       "to": "InformationTheory/source-coding",
@@ -57227,9 +57792,25 @@
       "to": "InformationTheory/information-inequalities",
       "title": "Shearer's entropy inequality"
     },
+    "MathlibExt/InformationTheory/SlepianWolf": {
+      "to": "InformationTheory/source-coding",
+      "title": "Slepian-Wolf core: chain rule and random binning"
+    },
     "MathlibExt/InformationTheory/StrongDataProcessing": {
       "to": "InformationTheory/information-inequalities",
       "title": "Strong data processing and Dobrushin's coefficient"
+    },
+    "MathlibExt/InformationTheory/Typical/AEP": {
+      "to": "InformationTheory/information-inequalities/hypothesis-testing-hashing-and-typicality",
+      "title": "The AEP estimate (Chebyshev form)"
+    },
+    "MathlibExt/InformationTheory/VectorGaussianKL": {
+      "to": "InformationTheory/information-inequalities/gaussian-channels-and-kl-divergence",
+      "title": "Vector Gaussian KL divergence"
+    },
+    "MathlibExt/InformationTheory/VectorGaussianKernelKL": {
+      "to": "InformationTheory/information-inequalities/gaussian-channels-and-kl-divergence",
+      "title": "KL divergence of a Gaussian channel kernel"
     },
     "MathlibExt/Languages/Dataflow": {
       "to": "ComputerScience/programming-language-semantics",
@@ -57267,13 +57848,25 @@
       "to": "LinearAlgebra/determinants-and-matrix-identities",
       "title": "Determinants of linear maps"
     },
+    "MathlibExt/LinearAlgebra/CrossProduct": {
+      "to": "LinearAlgebra/determinants-and-matrix-identities",
+      "title": "Cross products under a real `3 × 3` matrix"
+    },
     "MathlibExt/LinearAlgebra/Diagonalization": {
       "to": "LinearAlgebra/eigenvalues-and-canonical-forms",
       "title": "Diagonalization"
     },
+    "MathlibExt/LinearAlgebra/Eigenspace/CharpolyPowTrace": {
+      "to": "LinearAlgebra/eigenvalues-and-canonical-forms",
+      "title": "Charpoly pow trace"
+    },
     "MathlibExt/LinearAlgebra/Eigenspace/MulComm": {
       "to": "LinearAlgebra/eigenvalues-and-canonical-forms",
       "title": "Eigenvalues of the products AB and BA"
+    },
+    "MathlibExt/LinearAlgebra/FiniteObservations": {
+      "to": "LinearAlgebra/eigenvalues-and-canonical-forms",
+      "title": "Finite determination of linear observations"
     },
     "MathlibExt/LinearAlgebra/GeneralPosition": {
       "to": "Geometry/discrete-geometry",
@@ -57315,6 +57908,10 @@
       "to": "GraphTheory/algebraic-graph-theory",
       "title": "Walks and powers of the adjacency matrix"
     },
+    "MathlibExt/LinearAlgebra/Matrix/AdjugateInvariantBilinear": {
+      "to": "LinearAlgebra/bilinear-and-quadratic-forms",
+      "title": "Bilinear forms intertwining a matrix with its conjugated adjugate"
+    },
     "MathlibExt/LinearAlgebra/Matrix/ArakiLiebThirring": {
       "to": "LinearAlgebra/positive-definite-matrices",
       "title": "Araki–Lieb–Thirring inequality"
@@ -57347,6 +57944,10 @@
       "to": "LinearAlgebra/special-matrices",
       "title": "Circulant matrices"
     },
+    "MathlibExt/LinearAlgebra/Matrix/ComplexIwasawa": {
+      "to": "LinearAlgebra/matrix-decompositions",
+      "title": "Complex iwasawa"
+    },
     "MathlibExt/LinearAlgebra/Matrix/ComplexSVD": {
       "to": "LinearAlgebra/matrix-decompositions",
       "title": "Singular value decomposition"
@@ -57355,9 +57956,17 @@
       "to": "LinearAlgebra/matrix-decompositions",
       "title": "Conjugate gradient method"
     },
+    "MathlibExt/LinearAlgebra/Matrix/DetOneOrCommutator": {
+      "to": "LinearAlgebra/determinants-and-matrix-identities",
+      "title": "Determinant-one elements of GL₂(ℤ/3ℤ) are the identity or commutators"
+    },
     "MathlibExt/LinearAlgebra/Matrix/DeterminantLemma": {
       "to": "LinearAlgebra/determinants-and-matrix-identities",
       "title": "Matrix determinant lemma"
+    },
+    "MathlibExt/LinearAlgebra/Matrix/DiagonalDominance": {
+      "to": "LinearAlgebra/positive-definite-matrices",
+      "title": "Weak diagonal dominance and positive semidefiniteness"
     },
     "MathlibExt/LinearAlgebra/Matrix/Factorizations/Polar": {
       "to": "LinearAlgebra/matrix-decompositions",
@@ -57370,6 +57979,10 @@
     "MathlibExt/LinearAlgebra/Matrix/Factorizations/Schur": {
       "to": "LinearAlgebra/matrix-decompositions",
       "title": "Schur decomposition"
+    },
+    "MathlibExt/LinearAlgebra/Matrix/Factorizations/TwoLevel": {
+      "to": "LinearAlgebra/matrix-decompositions",
+      "title": "Two-level unitary decomposition"
     },
     "MathlibExt/LinearAlgebra/Matrix/FischerDeterminant": {
       "to": "LinearAlgebra/positive-definite-matrices",
@@ -57414,6 +58027,10 @@
     "MathlibExt/LinearAlgebra/Matrix/HermitianTraceExp": {
       "to": "LinearAlgebra/eigenvalues-and-canonical-forms",
       "title": "Eigenvalues and spectral norm of Hermitian matrices"
+    },
+    "MathlibExt/LinearAlgebra/Matrix/IdempotentDet": {
+      "to": "LinearAlgebra/determinants-and-matrix-identities",
+      "title": "Idempotent 2 × 2 matrices of trace one have determinant zero"
     },
     "MathlibExt/LinearAlgebra/Matrix/InverseEigenvalues": {
       "to": "LinearAlgebra/eigenvalues-and-canonical-forms",
@@ -57578,6 +58195,14 @@
     "MathlibExt/LinearAlgebra/Matrix/Sinkhorn": {
       "to": "LinearAlgebra/special-matrices",
       "title": "Matrix scaling to doubly stochastic form"
+    },
+    "MathlibExt/LinearAlgebra/Matrix/SinkhornEntropyUniqueness": {
+      "to": "LinearAlgebra/special-matrices",
+      "title": "Row-stochastic matrices"
+    },
+    "MathlibExt/LinearAlgebra/Matrix/SinkhornMargins": {
+      "to": "LinearAlgebra/special-matrices",
+      "title": "Row-stochastic matrices"
     },
     "MathlibExt/LinearAlgebra/Matrix/SpecialLinearGroupTrace": {
       "to": "NumberTheory/diophantine-equations/pell-quadratic-equations",
@@ -58204,6 +58829,10 @@
       "title": "(a, b)-Fibonacci and (a, b)-Lucas numbers"
     },
     "MathlibExt/NumberTheory/AbsoluteLucasPseudoprimes": {
+      "to": "NumberTheory/primes-primality/primality-tests-pseudoprimes",
+      "title": "Absolute Lucas pseudoprimes"
+    },
+    "MathlibExt/NumberTheory/AbsoluteLucasPseudoprimesInfinitePrimaryCarmichaelOfPrimeKTuples": {
       "to": "NumberTheory/primes-primality/primality-tests-pseudoprimes",
       "title": "Absolute Lucas pseudoprimes"
     },
@@ -65431,6 +66060,10 @@
       "to": "NumberTheory/p-adic-numbers",
       "title": "Points of valuation one of two-variable polynomials"
     },
+    "MathlibExt/NumberTheory/ValuationOnePointsCardCommonLiftPadicValOfGradientsIndependent": {
+      "to": "NumberTheory/p-adic-numbers",
+      "title": "Points of valuation one of two-variable polynomials"
+    },
     "MathlibExt/NumberTheory/VaughanIdentity": {
       "to": "NumberTheory/arithmetic-functions/multiplicative-functions",
       "title": "Vaughan's identity"
@@ -66160,7 +66793,7 @@
       "title": "Binomial distribution"
     },
     "MathlibExt/Probability/Distributions/BinomialTail": {
-      "to": "Biology/phylogenetics",
+      "to": "Biology/phylogenetics/likelihood-and-parsimony",
       "title": "Evolutionary conservation scores"
     },
     "MathlibExt/Probability/Distributions/ChiSquare": {
@@ -71731,9 +72364,29 @@
       "to": "AlgebraicGeometry/arithmetic-geometry",
       "title": "Weil conjectures"
     },
+    "WantedExt/Analysis/AMR22Problem2017Wanted": {
+      "to": "Analysis/complex-analysis/entire-functions",
+      "title": "Hayman admissibility"
+    },
+    "WantedExt/Analysis/AMR22Problem4015Wanted": {
+      "to": "Analysis/complex-analysis/zeros-of-polynomials",
+      "title": "Zeros of random sign polynomials"
+    },
+    "WantedExt/Analysis/AMR22Problem5019Wanted": {
+      "to": "Analysis/complex-analysis/geometric-function-theory",
+      "title": "Collingwood's problem on asymptotic values"
+    },
     "WantedExt/Analysis/AMR22Problem7082Wanted": {
       "to": "Analysis/complex-analysis/geometric-function-theory",
       "title": "Holomorphic motions"
+    },
+    "WantedExt/Analysis/AMR36Problem0003Wanted": {
+      "to": "Analysis/complex-analysis/entire-functions",
+      "title": "Briot–Bouquet equations"
+    },
+    "WantedExt/Analysis/AnalyticCapacitySemiadditivityAMR22Problem7039Wanted": {
+      "to": "Analysis/potential-theory",
+      "title": "Analytic capacity"
     },
     "WantedExt/Analysis/Approximation/ChebyshevInterpolationWanted": {
       "to": "Analysis/approximation-theory",
@@ -71763,7 +72416,7 @@
       "to": "Analysis/real-functions/multivariable-calculus",
       "title": "Green's theorem"
     },
-    "WantedExt/Analysis/Calculus/MonotoneDiscontinuousDerivWanted": {
+    "MathlibExt/Analysis/Calculus/MonotoneDiscontinuousDeriv": {
       "to": "Analysis/real-functions/differential-calculus",
       "title": "Monotone function with discontinuous derivative"
     },
@@ -71779,6 +72432,26 @@
       "to": "Analysis/sequences-and-series/convergence",
       "title": "Dini's second theorem on monotone functions"
     },
+    "WantedExt/Analysis/ArithmeticRootsCriticalGapsErdosProblem1114Wanted": {
+      "to": "Analysis/complex-analysis/zeros-of-polynomials",
+      "title": "Critical points of polynomials with arithmetic roots"
+    },
+    "WantedExt/Analysis/BergerCoburnHeatFlowWanted": {
+      "to": "Analysis/operator-theory/integral-and-multiplication",
+      "title": "Toeplitz operators on the Fock space"
+    },
+    "WantedExt/Analysis/BlaschkeProductFiberAMR22Problem5066Wanted": {
+      "to": "Analysis/complex-analysis/analytic-function-spaces",
+      "title": "Fibers of infinite Blaschke products"
+    },
+    "WantedExt/Analysis/BoundedAnalyticInfiniteRadialLengthWanted": {
+      "to": "Analysis/complex-analysis/analytic-function-spaces",
+      "title": "Radial variation of bounded analytic functions"
+    },
+    "WantedExt/Analysis/BrannanCoefficientAMR22Problem5044Wanted": {
+      "to": "Analysis/complex-analysis/geometric-function-theory",
+      "title": "Classical problems on univalent functions"
+    },
     "WantedExt/Analysis/Calculus/ScottishBook66Wanted": {
       "to": "Analysis/real-functions/multivariable-calculus",
       "title": "Existence of mixed partial derivatives"
@@ -71787,13 +72460,37 @@
       "to": "NumberTheory/zeta-l-functions/multiple-zeta-values",
       "title": "Multiple zeta values"
     },
+    "WantedExt/Analysis/CentralPathCurvatureIntegralOWR783Problem004Wanted": {
+      "to": "Analysis/convex-analysis-and-variations",
+      "title": "Curvature of the central path in linear programming"
+    },
+    "WantedExt/Analysis/ChaoticSemigroupOperatorsOWR1323Problem013Wanted": {
+      "to": "Analysis/operator-theory/bounded-operators",
+      "title": "Chaotic semigroups and operators"
+    },
     "WantedExt/Analysis/ChoquetWanted": {
       "to": "Analysis/banach-spaces/duality-and-weak-topologies",
       "title": "Choquet theory"
     },
+    "WantedExt/Analysis/CohnElkiesMagicFunctionsOWR782Problem004Wanted": {
+      "to": "Analysis/harmonic-analysis/fourier-transform",
+      "title": "Cohn–Elkies magic functions"
+    },
     "WantedExt/Analysis/Complex/WatsonInverseFactorial": {
       "to": "Analysis/asymptotic-analysis",
       "title": "Watson's inverse factorial expansion"
+    },
+    "WantedExt/Analysis/ConformalPreimageFiniteLengthWanted": {
+      "to": "Analysis/complex-analysis/geometric-function-theory",
+      "title": "Preimages of regular curves under conformal maps"
+    },
+    "WantedExt/Analysis/ConnectedLemniscateDerivativeErdosProblem115Wanted": {
+      "to": "Analysis/complex-analysis/zeros-of-polynomials",
+      "title": "Lemniscates of polynomials"
+    },
+    "WantedExt/Analysis/ConnectedLemniscateRadiusTwoErdosProblem1046Wanted": {
+      "to": "Analysis/complex-analysis/zeros-of-polynomials",
+      "title": "Lemniscates of polynomials"
     },
     "WantedExt/Analysis/ContinuumLimsupConstantWanted": {
       "to": "Analysis/complex-analysis/entire-functions",
@@ -71819,13 +72516,61 @@
       "to": "Analysis/convex-analysis-and-variations",
       "title": "Self-concordant functions and barriers"
     },
+    "WantedExt/Analysis/DeficiencySumTwoNevanlinnaAMR22Problem1003Wanted": {
+      "to": "Analysis/complex-analysis/entire-functions",
+      "title": "Nevanlinna theory"
+    },
+    "WantedExt/Analysis/DeterminantalTrilinearFormBoundAIMAnalysisProblem65Wanted": {
+      "to": "Analysis/harmonic-analysis/real-variable-methods",
+      "title": "Multilinear singular integral forms"
+    },
+    "WantedExt/Analysis/DilatedMultiplesPositiveMeasureErdosProblem1197Wanted": {
+      "to": "Analysis/real-functions/continuity-and-functional-equations",
+      "title": "Uniform distribution and dilates of sets"
+    },
+    "WantedExt/Analysis/DiscreteQuadraticCarlesonAIMAnalysisProblem67Wanted": {
+      "to": "Analysis/harmonic-analysis/discrete-fourier-analysis",
+      "title": "Discrete Carleson operators"
+    },
+    "WantedExt/Analysis/EntireAsymptoticPathLengthErdosProblem1115Wanted": {
+      "to": "Analysis/complex-analysis/entire-functions",
+      "title": "Asymptotic paths of entire functions"
+    },
+    "WantedExt/Analysis/EntireDerivativesVanishingOnSetsErdosProblem229Wanted": {
+      "to": "Analysis/complex-analysis/entire-functions",
+      "title": "Interpolation by entire functions"
+    },
+    "WantedExt/Analysis/EntireFiniteMeasureSuperlevelErdosProblem1118Wanted": {
+      "to": "Analysis/complex-analysis/entire-functions",
+      "title": "Superlevel sets of entire functions"
+    },
+    "WantedExt/Analysis/EntireFunctionPreservingRationalsErdosProblem226Wanted": {
+      "to": "Analysis/complex-analysis/entire-functions",
+      "title": "Interpolation by entire functions"
+    },
+    "WantedExt/Analysis/EntireFunctionReciprocalPathIntegralErdosProblem515Wanted": {
+      "to": "Analysis/complex-analysis/entire-functions",
+      "title": "Asymptotic paths of entire functions"
+    },
+    "WantedExt/Analysis/EntireIntegerPermutationTypeAMR22Problem2043Wanted": {
+      "to": "Analysis/complex-analysis/entire-functions",
+      "title": "Entire functions permuting the integers"
+    },
     "WantedExt/Analysis/EulerLagrangeWanted": {
       "to": "Analysis/convex-analysis-and-variations",
       "title": "Euler–Lagrange equation"
     },
+    "WantedExt/Analysis/ExponentialFrameOpenDenseOWR720Problem012Wanted": {
+      "to": "Analysis/harmonic-analysis/fourier-series",
+      "title": "Exponential frames"
+    },
     "WantedExt/Analysis/ExponentialVersusFactorialWanted": {
       "to": "Analysis/special-functions/gamma-function",
       "title": "Iterated factorials and power towers"
+    },
+    "WantedExt/Analysis/FabryGapMinimumModulusErdosProblem516Wanted": {
+      "to": "Analysis/complex-analysis/entire-functions",
+      "title": "Minimum modulus of entire functions"
     },
     "WantedExt/Analysis/FiniteTimeSingularityWanted": {
       "to": "Analysis/partial-differential-equations",
@@ -71835,9 +72580,21 @@
       "to": "Analysis/complex-analysis/zeros-of-polynomials",
       "title": "Flat Littlewood polynomials"
     },
+    "WantedExt/Analysis/FlatUltrafilterRelativeCommutantAIMFunctionalAnalysisProblem20Wanted": {
+      "to": "Analysis/operator-algebras",
+      "title": "Kadison–Singer problem"
+    },
+    "WantedExt/Analysis/FlockingMinimizerBallOWR14751Problem005Wanted": {
+      "to": "Analysis/convex-analysis-and-variations",
+      "title": "Minimizers of attractive–repulsive energies"
+    },
     "WantedExt/Analysis/Fourier/AiryKatoSmoothingIdentityWanted": {
       "to": "Analysis/partial-differential-equations",
       "title": "Airy equation and Kato smoothing"
+    },
+    "WantedExt/Analysis/Fourier/ApproximateIdentityRealWanted": {
+      "to": "Analysis/harmonic-analysis/fourier-transform",
+      "title": "Approximate identities"
     },
     "WantedExt/Analysis/Fourier/TorusLogarithmicRemainderWanted": {
       "to": "Analysis/harmonic-analysis/fourier-series",
@@ -71846,6 +72603,10 @@
     "WantedExt/Analysis/FractalUncertaintyWanted": {
       "to": "Analysis/harmonic-analysis/fourier-transform",
       "title": "Fractal uncertainty principle"
+    },
+    "WantedExt/Analysis/FraenkelAsymmetricCapacityAMR22Problem3018Wanted": {
+      "to": "Analysis/potential-theory",
+      "title": "Capacity and asymmetry"
     },
     "WantedExt/Analysis/FunctionalAnalysis/ScottishBook186Wanted": {
       "to": "Analysis/hilbert-spaces",
@@ -71891,6 +72652,10 @@
       "to": "Analysis/complex-analysis/geometric-function-theory",
       "title": "Hadamard products of univalent functions"
     },
+    "WantedExt/Analysis/HankelDeterminantUnivalentAMR22Problem6014Wanted": {
+      "to": "Analysis/complex-analysis/geometric-function-theory",
+      "title": "Classical problems on univalent functions"
+    },
     "WantedExt/Analysis/HarmonicAnalysis/BallMultiplierWanted": {
       "to": "Analysis/harmonic-analysis/fourier-transform",
       "title": "Kakeya sets"
@@ -71927,6 +72692,10 @@
       "to": "Analysis/partial-differential-equations",
       "title": "Hessian estimates for the σ₂ equation"
     },
+    "WantedExt/Analysis/HigherOrderBriotBouquetAMR22Problem1036Wanted": {
+      "to": "Analysis/complex-analysis/entire-functions",
+      "title": "Briot–Bouquet equations"
+    },
     "WantedExt/Analysis/InnerProductSpace/MatchingPursuitWanted": {
       "to": "Analysis/approximation-theory",
       "title": "Matching pursuit"
@@ -71935,13 +72704,77 @@
       "to": "StatisticalMechanics/exact-solutions",
       "title": "Onsager's solution of the two-dimensional Ising model"
     },
+    "WantedExt/Analysis/KadisonSingerPureStateExtensionOWR4807Problem001Wanted": {
+      "to": "Analysis/operator-algebras",
+      "title": "Kadison–Singer problem"
+    },
+    "WantedExt/Analysis/KhinchinStrongUniformDistributionErdosProblem994Wanted": {
+      "to": "Analysis/real-functions/continuity-and-functional-equations",
+      "title": "Uniform distribution and dilates of sets"
+    },
+    "WantedExt/Analysis/LagrangeLebesgueSubintervalErdosProblem1153Wanted": {
+      "to": "Analysis/approximation-theory",
+      "title": "Lagrange interpolation"
+    },
+    "WantedExt/Analysis/LemniscateAreaLowerBoundErdosProblem116Wanted": {
+      "to": "Analysis/complex-analysis/zeros-of-polynomials",
+      "title": "Lemniscates of polynomials"
+    },
+    "WantedExt/Analysis/LemniscateLargeComponentsErdosProblem511Wanted": {
+      "to": "Analysis/complex-analysis/zeros-of-polynomials",
+      "title": "Lemniscates of polynomials"
+    },
+    "WantedExt/Analysis/LemniscatePathLengthErdosProblem1215Wanted": {
+      "to": "Analysis/complex-analysis/zeros-of-polynomials",
+      "title": "Lemniscates of polynomials"
+    },
+    "WantedExt/Analysis/LittlewoodPolynomialSmallValueErdosProblem525Wanted": {
+      "to": "Analysis/complex-analysis/zeros-of-polynomials",
+      "title": "Zeros of random sign polynomials"
+    },
+    "WantedExt/Analysis/LongCTwoNotBiholomorphicAMR119Problem0014Wanted": {
+      "to": "Analysis/complex-analysis/several-complex-variables",
+      "title": "Long ℂ² and Fatou–Bieberbach domains"
+    },
     "WantedExt/Analysis/MandelbarWanted": {
       "to": "Dynamics/complex-dynamics",
       "title": "Tricorn"
     },
+    "WantedExt/Analysis/MaximumTermRatioLimitErdosProblem227Wanted": {
+      "to": "Analysis/complex-analysis/entire-functions",
+      "title": "Wiman–Valiron theory"
+    },
+    "WantedExt/Analysis/MaxwellEquilibriumBoundAMR36Problem0036Wanted": {
+      "to": "Analysis/potential-theory",
+      "title": "Equilibrium points of Newtonian potentials"
+    },
+    "WantedExt/Analysis/MilinLogarithmicCoefficientsAMR22Problem6042Wanted": {
+      "to": "Analysis/complex-analysis/geometric-function-theory",
+      "title": "Classical problems on univalent functions"
+    },
+    "WantedExt/Analysis/MinimalSphericalAreaUnivalentAMR22Problem6078Wanted": {
+      "to": "Analysis/complex-analysis/geometric-function-theory",
+      "title": "Classical problems on univalent functions"
+    },
     "WantedExt/Analysis/MountainPassWanted": {
       "to": "Analysis/convex-analysis-and-variations",
       "title": "Mountain pass theorem"
+    },
+    "WantedExt/Analysis/NeighboringNewtonEdgesAIMSeveralComplexVariablesProblem29Wanted": {
+      "to": "Analysis/complex-analysis/several-complex-variables",
+      "title": "Plurisubharmonic polynomials"
+    },
+    "WantedExt/Analysis/NonDiagonalizablePureStateAIMFunctionalAnalysisProblem33Wanted": {
+      "to": "Analysis/operator-algebras",
+      "title": "Kadison–Singer problem"
+    },
+    "WantedExt/Analysis/NonQuadraticEntireU11U22AIMPDEsProblem33Wanted": {
+      "to": "Analysis/partial-differential-equations",
+      "title": "Hessian estimates for the σ₂ equation"
+    },
+    "WantedExt/Analysis/NonRungeFatouBieberbachAMR119Problem0060Wanted": {
+      "to": "Analysis/complex-analysis/several-complex-variables",
+      "title": "Long ℂ² and Fatou–Bieberbach domains"
     },
     "WantedExt/Analysis/NorlundSeriesWanted": {
       "to": "Analysis/sequences-and-series/trigonometric-and-harmonic-series",
@@ -71971,6 +72804,10 @@
       "to": "Analysis/potential-theory",
       "title": "Maximum principle for harmonic functions"
     },
+    "WantedExt/Analysis/ParabolicLiouvilleCriticalExponentOWR1050Problem012Wanted": {
+      "to": "Analysis/partial-differential-equations",
+      "title": "Heat equation"
+    },
     "WantedExt/Analysis/PathSignature/ExtensionTheoremWanted": {
       "to": "Analysis/rough-paths-and-path-signatures",
       "title": "Rough paths and the extension theorem"
@@ -71979,9 +72816,29 @@
       "to": "Analysis/rough-paths-and-path-signatures",
       "title": "Tree-like paths and uniqueness of the signature"
     },
+    "WantedExt/Analysis/PolyaSchoenbergConvolutionAMR22Problem6009Wanted": {
+      "to": "Analysis/complex-analysis/geometric-function-theory",
+      "title": "Classical problems on univalent functions"
+    },
+    "WantedExt/Analysis/ProductQuasiconformalMapsWanted": {
+      "to": "Analysis/complex-analysis/geometric-function-theory",
+      "title": "Product structure of quasiconformal maps"
+    },
+    "WantedExt/Analysis/PseudoconvexDomainHomotopySphereAMR119Problem0036Wanted": {
+      "to": "Analysis/complex-analysis/several-complex-variables",
+      "title": "Pseudoconvex domains"
+    },
+    "WantedExt/Analysis/QuasiconformalUnrectifiableLinesAIMAnalysisProblem124Wanted": {
+      "to": "Analysis/complex-analysis/geometric-function-theory",
+      "title": "Product structure of quasiconformal maps"
+    },
     "WantedExt/Analysis/RademacherEnfloTypeWanted": {
       "to": "Analysis/banach-spaces/geometry-of-banach-spaces",
       "title": "Rademacher type and cotype"
+    },
+    "WantedExt/Analysis/RealRootedTrigPolynomialIntegralErdosProblem225Wanted": {
+      "to": "Analysis/harmonic-analysis/fourier-series",
+      "title": "Trigonometric polynomials with real roots"
     },
     "WantedExt/Analysis/RubelHInfinityCoherenceWanted": {
       "to": "Analysis/complex-analysis/analytic-function-spaces",
@@ -72007,9 +72864,17 @@
       "to": "Analysis/sequences-and-series/summability",
       "title": "Permanent summability methods"
     },
+    "WantedExt/Analysis/SeveralComplexVariablesShared": {
+      "to": "Analysis/complex-analysis/several-complex-variables",
+      "title": "Pseudoconvex domains"
+    },
     "WantedExt/Analysis/SparsePolynomialSquareTermBoundWanted": {
       "to": "Algebra/polynomials",
       "title": "Squares of sparse polynomials"
+    },
+    "WantedExt/Analysis/SpecialFunctions/ChristolHypergeometricIntegralityWanted": {
+      "to": "Analysis/special-functions/hypergeometric-functions",
+      "title": "Christol's criterion for N-integrality of hypergeometric series"
     },
     "WantedExt/Analysis/SpecialFunctions/RamanujanMasterTheoremWanted": {
       "to": "Analysis/harmonic-analysis/integral-transforms",
@@ -72022,6 +72887,42 @@
     "WantedExt/Analysis/TenMartiniWanted": {
       "to": "Analysis/operator-theory/spectral-theory",
       "title": "Almost Mathieu operator"
+    },
+    "WantedExt/Analysis/TuranPowerSumLowerBoundErdosProblem519Wanted": {
+      "to": "Analysis/inequalities",
+      "title": "Turán's power sum method"
+    },
+    "WantedExt/Analysis/TwoPhaseEigenvalueOptimalDesignOWR12180Problem001Wanted": {
+      "to": "Analysis/partial-differential-equations",
+      "title": "Pólya's conjecture on Laplacian eigenvalues"
+    },
+    "WantedExt/Analysis/TypeCotypeContinuumSubspacesAMR138Problem0008Wanted": {
+      "to": "Analysis/banach-spaces/geometry-of-banach-spaces",
+      "title": "Rademacher type and cotype"
+    },
+    "WantedExt/Analysis/UltraflatUnimodularPolynomialsAMR22Problem4031Wanted": {
+      "to": "Analysis/complex-analysis/zeros-of-polynomials",
+      "title": "Unimodular polynomials"
+    },
+    "WantedExt/Analysis/UnboundedDiscrepancyIntervalErdosProblem255Wanted": {
+      "to": "Analysis/real-functions/continuity-and-functional-equations",
+      "title": "Uniform distribution and dilates of sets"
+    },
+    "WantedExt/Analysis/UnimodularPolynomialSupNormErdosProblem230Wanted": {
+      "to": "Analysis/complex-analysis/zeros-of-polynomials",
+      "title": "Unimodular polynomials"
+    },
+    "WantedExt/Analysis/UnionOfBallsShortCTwoAMR119Problem0013Wanted": {
+      "to": "Analysis/complex-analysis/several-complex-variables",
+      "title": "Long ℂ² and Fatou–Bieberbach domains"
+    },
+    "WantedExt/Analysis/UnivalentClassSShared": {
+      "to": "Analysis/complex-analysis/geometric-function-theory",
+      "title": "Classical problems on univalent functions"
+    },
+    "WantedExt/Analysis/VanishingPowerSumRunsErdosProblem974Wanted": {
+      "to": "Analysis/inequalities",
+      "title": "Turán's power sum method"
     },
     "WantedExt/Analysis/ViscositySolution/ComparisonHopfLaxWanted": {
       "to": "Analysis/partial-differential-equations",
@@ -72038,6 +72939,10 @@
     "WantedExt/Analysis/Wavelet/ScatteringWanted": {
       "to": "Analysis/harmonic-analysis/wavelets",
       "title": "Wavelet scattering transform"
+    },
+    "WantedExt/Analysis/WienerAlgebraInverseNormThresholdAMR22Problem5042Wanted": {
+      "to": "Analysis/complex-analysis/analytic-function-spaces",
+      "title": "Inverses in the analytic Wiener algebra"
     },
     "WantedExt/Analysis/WienerLevyWanted": {
       "to": "Analysis/harmonic-analysis/fourier-series",
@@ -72064,39 +72969,39 @@
       "title": "Multispecies coalescent"
     },
     "WantedExt/Biology/Epidemiology/ConfigurationModelSIRWanted": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/stochastic-epidemic-models",
       "title": "SIR epidemics on configuration-model graphs"
     },
     "WantedExt/Biology/Epidemiology/GraphSISExtinctionTimeWanted": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/stochastic-epidemic-models",
       "title": "SIS extinction times on finite graphs"
     },
     "WantedExt/Biology/Epidemiology/HouseholdReproductionNumberWanted": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/reproduction-numbers",
       "title": "Household reproduction number and threshold"
     },
     "WantedExt/Biology/Epidemiology/MultigroupSIRGlobalStabilityWanted": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/sir-seir-and-sis-models",
       "title": "Global stability of multigroup SIR epidemics"
     },
     "WantedExt/Biology/Epidemiology/MultigroupSISThresholdWanted": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/sir-seir-and-sis-models",
       "title": "Multigroup SIS epidemic threshold"
     },
     "WantedExt/Biology/Epidemiology/NextGenerationOperatorWanted": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/reproduction-numbers",
       "title": "Next-generation operator and basic reproduction number"
     },
     "WantedExt/Biology/Epidemiology/NonlinearIncidenceGlobalStabilityWanted": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/sir-seir-and-sis-models",
       "title": "Global stability with nonlinear incidence"
     },
     "WantedExt/Biology/Epidemiology/PowerLawContactProcessWanted": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/stochastic-epidemic-models",
       "title": "Contact process on power-law random graphs"
     },
     "WantedExt/Biology/Epidemiology/SISLogisticExtinctionTimeWanted": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/stochastic-epidemic-models",
       "title": "Extinction times in the stochastic SIS logistic epidemic"
     },
     "WantedExt/Biology/StatisticalGenetics/BernsteinABOWanted": {
@@ -72204,7 +73109,7 @@
       "title": "Sorting by transpositions"
     },
     "WantedExt/Biology/ComputationalBiology/MyersBitVectorWanted": {
-      "to": "Biology/bioinformatics",
+      "to": "Biology/bioinformatics/sequence-alignment",
       "title": "Approximate string matching"
     },
     "WantedExt/Biology/ComputationalBiology/KruskalIdentifiabilityWanted": {
@@ -77383,6 +78288,10 @@
       "to": "TheoryOfComputation/np-completeness/graph-covering-and-domination",
       "title": "Graph completion problems"
     },
+    "WantedExt/Complexity/NPComplete/RuralPostmanWanted": {
+      "to": "TheoryOfComputation/np-completeness/network-design-and-routing",
+      "title": "Rural postman problem"
+    },
     "WantedExt/Complexity/NPComplete/RubiksCubeWanted": {
       "to": "TheoryOfComputation/np-completeness/strings-and-puzzles",
       "title": "Tilings, packings and puzzles"
@@ -77394,6 +78303,14 @@
     "WantedExt/Complexity/NPComplete/SClubWanted": {
       "to": "TheoryOfComputation/np-completeness/graph-covering-and-domination",
       "title": "k-plexes and s-clubs"
+    },
+    "WantedExt/Complexity/NPComplete/SafetyOfMonoOperationalProtectionSystemsWanted": {
+      "to": "TheoryOfComputation/np-completeness/databases-and-concurrency",
+      "title": "Safety of protection systems"
+    },
+    "WantedExt/Complexity/NPComplete/SantaClausWanted": {
+      "to": "TheoryOfComputation/np-completeness/number-and-packing-problems",
+      "title": "Santa Claus problem (max-min fair allocation)"
     },
     "WantedExt/Complexity/NPComplete/SashiganeWanted": {
       "to": "TheoryOfComputation/np-completeness/strings-and-puzzles",
@@ -77407,9 +78324,21 @@
       "to": "TheoryOfComputation/np-completeness/scheduling",
       "title": "Parallel machine scheduling"
     },
+    "WantedExt/Complexity/NPComplete/SchedulingWithIndividualDeadlinesOutTreeWanted": {
+      "to": "TheoryOfComputation/np-completeness/scheduling",
+      "title": "Scheduling with individual deadlines"
+    },
     "WantedExt/Complexity/NPComplete/SchedulingWithIndividualDeadlinesWanted": {
       "to": "TheoryOfComputation/np-completeness/scheduling",
       "title": "Precedence-constrained multiprocessor scheduling"
+    },
+    "WantedExt/Complexity/NPComplete/SecondOrderCopelandManipulationWanted": {
+      "to": "TheoryOfComputation/np-completeness/set-systems-and-location",
+      "title": "Election manipulation and bribery"
+    },
+    "WantedExt/Complexity/NPComplete/SegmentIntersectionCliqueWanted": {
+      "to": "TheoryOfComputation/np-completeness/graph-covering-and-domination",
+      "title": "Clique in geometric intersection graphs"
     },
     "WantedExt/Complexity/NPComplete/SeparationWanted": {
       "to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning",
@@ -77475,9 +78404,33 @@
       "to": "TheoryOfComputation/np-completeness/set-systems-and-location",
       "title": "Set packing"
     },
+    "WantedExt/Complexity/NPComplete/SetSplittingPartialSteinerTripleSystemsWanted": {
+      "to": "TheoryOfComputation/np-completeness/set-systems-and-location",
+      "title": "Set splitting"
+    },
     "WantedExt/Complexity/NPComplete/SetSplittingWanted": {
       "to": "TheoryOfComputation/np-completeness/set-systems-and-location",
       "title": "Set splitting"
+    },
+    "WantedExt/Complexity/NPComplete/ShakashakaWanted": {
+      "to": "TheoryOfComputation/np-completeness/strings-and-puzzles",
+      "title": "Shakashaka"
+    },
+    "WantedExt/Complexity/NPComplete/ShapleyShubikVotingPowerWanted": {
+      "to": "TheoryOfComputation/np-completeness/number-and-packing-problems",
+      "title": "Shapley–Shubik voting power"
+    },
+    "WantedExt/Complexity/NPComplete/ShiftBriberyBordaWanted": {
+      "to": "TheoryOfComputation/np-completeness/set-systems-and-location",
+      "title": "Election manipulation and bribery"
+    },
+    "WantedExt/Complexity/NPComplete/ShisenShoWanted": {
+      "to": "TheoryOfComputation/np-completeness/strings-and-puzzles",
+      "title": "Shisen-Sho"
+    },
+    "WantedExt/Complexity/NPComplete/ShortestCircuitNegativeLengthsWanted": {
+      "to": "TheoryOfComputation/np-completeness/routing-and-shortest-paths",
+      "title": "Shortest paths and circuits with negative lengths"
     },
     "WantedExt/Complexity/NPComplete/ShellabilityWanted": {
       "to": "TheoryOfComputation/np-completeness/number-and-packing-problems",
@@ -77491,9 +78444,45 @@
       "to": "TheoryOfComputation/np-completeness/strings-and-puzzles",
       "title": "Shortest common supersequence"
     },
+    "WantedExt/Complexity/NPComplete/ShortestPathNegativeLengthsWanted": {
+      "to": "TheoryOfComputation/np-completeness/routing-and-shortest-paths",
+      "title": "Shortest paths and circuits with negative lengths"
+    },
+    "WantedExt/Complexity/NPComplete/ShortestPathWithForbiddenPairsWanted": {
+      "to": "TheoryOfComputation/np-completeness/routing-and-shortest-paths",
+      "title": "Shortest path with forbidden pairs"
+    },
+    "WantedExt/Complexity/NPComplete/ShortestTotalPathLengthSpanningTreeWanted": {
+      "to": "TheoryOfComputation/np-completeness/network-design-and-routing",
+      "title": "Shortest total path length spanning tree"
+    },
+    "WantedExt/Complexity/NPComplete/ShortestVectorMaxNormWanted": {
+      "to": "TheoryOfComputation/np-completeness/number-and-packing-problems",
+      "title": "Shortest vector problem in the max norm"
+    },
+    "WantedExt/Complexity/NPComplete/ShortestWeightConstrainedPathDirectedWanted": {
+      "to": "TheoryOfComputation/np-completeness/routing-and-shortest-paths",
+      "title": "Shortest weight-constrained path"
+    },
+    "WantedExt/Complexity/NPComplete/ShortestWeightConstrainedPathWanted": {
+      "to": "TheoryOfComputation/np-completeness/routing-and-shortest-paths",
+      "title": "Shortest weight-constrained path"
+    },
     "WantedExt/Complexity/NPComplete/ShuffleSquareWanted": {
       "to": "TheoryOfComputation/np-completeness/strings-and-puzzles",
       "title": "Unshuffling a square"
+    },
+    "WantedExt/Complexity/NPComplete/SideChainPositioningWanted": {
+      "to": "TheoryOfComputation/np-completeness/set-systems-and-location",
+      "title": "Side-chain positioning"
+    },
+    "WantedExt/Complexity/NPComplete/SideEffectFreeDeletionPropagationWanted": {
+      "to": "TheoryOfComputation/np-completeness/databases-and-concurrency",
+      "title": "Side-effect-free deletion propagation"
+    },
+    "WantedExt/Complexity/NPComplete/SimpleAssemblyLineBalancingWanted": {
+      "to": "TheoryOfComputation/np-completeness/scheduling",
+      "title": "Simple assembly line balancing"
     },
     "WantedExt/Complexity/NPComplete/SimpleMaxCutApexWanted": {
       "to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning",
@@ -77631,9 +78620,45 @@
       "to": "TheoryOfComputation/np-completeness/scheduling",
       "title": "Single-server scheduling"
     },
+    "WantedExt/Complexity/NPComplete/SingleSinkEdgeInstallationWanted": {
+      "to": "TheoryOfComputation/np-completeness/network-design-and-routing",
+      "title": "Single-sink edge installation"
+    },
+    "WantedExt/Complexity/NPComplete/SingleTransferableVoteManipulationWanted": {
+      "to": "TheoryOfComputation/np-completeness/set-systems-and-location",
+      "title": "Election manipulation and bribery"
+    },
+    "WantedExt/Complexity/NPComplete/SpanningTreeFewBranchVerticesWanted": {
+      "to": "TheoryOfComputation/np-completeness/network-design-and-routing",
+      "title": "Spanning tree with few branch vertices"
+    },
+    "WantedExt/Complexity/NPComplete/SparseApproximationWanted": {
+      "to": "TheoryOfComputation/np-completeness/number-and-packing-problems",
+      "title": "Sparse approximation"
+    },
+    "WantedExt/Complexity/NPComplete/SplitConnectedDominatingSetWanted": {
+      "to": "TheoryOfComputation/np-completeness/graph-covering-and-domination",
+      "title": "Connected dominating set"
+    },
     "WantedExt/Complexity/NPComplete/StableModelExistenceWanted": {
       "to": "TheoryOfComputation/np-completeness/satisfiability",
       "title": "Stable model existence"
+    },
+    "WantedExt/Complexity/NPComplete/StableRoommatesWithTiesWanted": {
+      "to": "TheoryOfComputation/np-completeness/set-systems-and-location",
+      "title": "Stable matching with ties and in three dimensions"
+    },
+    "WantedExt/Complexity/NPComplete/StackerCranePathWanted": {
+      "to": "TheoryOfComputation/np-completeness/network-design-and-routing",
+      "title": "Stacker-crane problem"
+    },
+    "WantedExt/Complexity/NPComplete/StackerCraneUnitLengthsWanted": {
+      "to": "TheoryOfComputation/np-completeness/network-design-and-routing",
+      "title": "Stacker-crane problem"
+    },
+    "WantedExt/Complexity/NPComplete/StackerCraneWanted": {
+      "to": "TheoryOfComputation/np-completeness/network-design-and-routing",
+      "title": "Stacker-crane problem"
     },
     "WantedExt/Complexity/NPComplete/StaffSchedulingWanted": {
       "to": "TheoryOfComputation/np-completeness/scheduling",
@@ -77642,6 +78667,58 @@
     "WantedExt/Complexity/NPComplete/StarThreeColorabilityPlanarBipartiteWanted": {
       "to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning",
       "title": "Coloring restricted graph classes"
+    },
+    "WantedExt/Complexity/NPComplete/SteinerTreeBipartiteTerminalSideWanted": {
+      "to": "TheoryOfComputation/np-completeness/network-design-and-routing",
+      "title": "Steiner tree in restricted graph classes"
+    },
+    "WantedExt/Complexity/NPComplete/SteinerTreeBipartiteWanted": {
+      "to": "TheoryOfComputation/np-completeness/network-design-and-routing",
+      "title": "Steiner tree in restricted graph classes"
+    },
+    "WantedExt/Complexity/NPComplete/SteinerTreeChordalBipartiteWanted": {
+      "to": "TheoryOfComputation/np-completeness/network-design-and-routing",
+      "title": "Steiner tree in restricted graph classes"
+    },
+    "WantedExt/Complexity/NPComplete/SteinerTreeChordalGraphsWanted": {
+      "to": "TheoryOfComputation/np-completeness/network-design-and-routing",
+      "title": "Steiner tree in restricted graph classes"
+    },
+    "WantedExt/Complexity/NPComplete/SteinerTreeClawFreeWanted": {
+      "to": "TheoryOfComputation/np-completeness/network-design-and-routing",
+      "title": "Steiner tree in restricted graph classes"
+    },
+    "WantedExt/Complexity/NPComplete/SteinerTreeComparabilityWanted": {
+      "to": "TheoryOfComputation/np-completeness/network-design-and-routing",
+      "title": "Steiner tree in restricted graph classes"
+    },
+    "WantedExt/Complexity/NPComplete/SteinerTreeGridGraphsWanted": {
+      "to": "TheoryOfComputation/np-completeness/network-design-and-routing",
+      "title": "Steiner tree in restricted graph classes"
+    },
+    "WantedExt/Complexity/NPComplete/SteinerTreeK33FreeWanted": {
+      "to": "TheoryOfComputation/np-completeness/network-design-and-routing",
+      "title": "Steiner tree in restricted graph classes"
+    },
+    "WantedExt/Complexity/NPComplete/SteinerTreeLineGraphsWanted": {
+      "to": "TheoryOfComputation/np-completeness/network-design-and-routing",
+      "title": "Steiner tree in restricted graph classes"
+    },
+    "WantedExt/Complexity/NPComplete/SteinerTreePerfectWanted": {
+      "to": "TheoryOfComputation/np-completeness/network-design-and-routing",
+      "title": "Steiner tree in restricted graph classes"
+    },
+    "WantedExt/Complexity/NPComplete/SteinerTreeSplitGraphsWanted": {
+      "to": "TheoryOfComputation/np-completeness/network-design-and-routing",
+      "title": "Steiner tree in restricted graph classes"
+    },
+    "WantedExt/Complexity/NPComplete/SteinerTreeThicknessWanted": {
+      "to": "TheoryOfComputation/np-completeness/network-design-and-routing",
+      "title": "Steiner tree in restricted graph classes"
+    },
+    "WantedExt/Complexity/NPComplete/SteinerTreeUndirectedPathGraphsWanted": {
+      "to": "TheoryOfComputation/np-completeness/network-design-and-routing",
+      "title": "Steiner tree in restricted graph classes"
     },
     "WantedExt/Complexity/NPComplete/StaticPuzznicWanted": {
       "to": "TheoryOfComputation/np-completeness/strings-and-puzzles",
@@ -77655,17 +78732,57 @@
       "to": "TheoryOfComputation/np-completeness/scheduling",
       "title": "Sequencing with costs and set-up times"
     },
+    "WantedExt/Complexity/NPComplete/StringFoldingWanted": {
+      "to": "TheoryOfComputation/np-completeness/strings-and-puzzles",
+      "title": "String folding"
+    },
     "WantedExt/Complexity/NPComplete/StripPackingWanted": {
       "to": "TheoryOfComputation/np-completeness/number-and-packing-problems",
       "title": "Strip packing"
+    },
+    "WantedExt/Complexity/NPComplete/StrongConnectivityAugmentationWanted": {
+      "to": "TheoryOfComputation/np-completeness/network-design-and-routing",
+      "title": "Strong connectivity augmentation"
+    },
+    "WantedExt/Complexity/NPComplete/StrongConnectivityAugmentationWeightsOneTwoWanted": {
+      "to": "TheoryOfComputation/np-completeness/network-design-and-routing",
+      "title": "Strong connectivity augmentation"
     },
     "WantedExt/Complexity/NPComplete/StrongEdgeColoringWanted": {
       "to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning",
       "title": "Edge coloring on restricted graph classes"
     },
+    "WantedExt/Complexity/NPComplete/StrongInequivalenceForMonadicRecursionSchemesWanted": {
+      "to": "TheoryOfComputation/np-completeness/strings-and-puzzles",
+      "title": "Strong inequivalence of program schemes"
+    },
+    "WantedExt/Complexity/NPComplete/StrongInequivalenceOfIanovSchemesLoopFreeWanted": {
+      "to": "TheoryOfComputation/np-completeness/strings-and-puzzles",
+      "title": "Strong inequivalence of program schemes"
+    },
+    "WantedExt/Complexity/NPComplete/StrongInequivalenceOfIanovSchemesWanted": {
+      "to": "TheoryOfComputation/np-completeness/strings-and-puzzles",
+      "title": "Strong inequivalence of program schemes"
+    },
+    "WantedExt/Complexity/NPComplete/StronglyChordalSplitHamiltonianPathWanted": {
+      "to": "TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs",
+      "title": "Undirected Hamiltonian path"
+    },
+    "WantedExt/Complexity/NPComplete/SubforestIsomorphismWanted": {
+      "to": "TheoryOfComputation/np-completeness/subgraphs-minors-and-embeddings",
+      "title": "Subgraph isomorphism for forests and outerplanar graphs"
+    },
+    "WantedExt/Complexity/NPComplete/SubgraphIsomorphismOuterplanarWanted": {
+      "to": "TheoryOfComputation/np-completeness/subgraphs-minors-and-embeddings",
+      "title": "Subgraph isomorphism for forests and outerplanar graphs"
+    },
     "WantedExt/Complexity/NPComplete/SubgraphIsomorphismWanted": {
       "to": "TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs",
       "title": "Subgraph isomorphism"
+    },
+    "WantedExt/Complexity/NPComplete/SubgraphUnlabelledDegreeSequenceWanted": {
+      "to": "TheoryOfComputation/np-completeness/subgraphs-minors-and-embeddings",
+      "title": "Subgraph with given unlabelled degree sequence"
     },
     "WantedExt/Complexity/NPComplete/SubsetProductWanted": {
       "to": "TheoryOfComputation/np-completeness/number-and-packing-problems",
@@ -77695,6 +78812,14 @@
       "to": "TheoryOfComputation/np-completeness/graph-covering-and-domination",
       "title": "Target set selection"
     },
+    "WantedExt/Complexity/NPComplete/TerrainGuardingWanted": {
+      "to": "TheoryOfComputation/np-completeness/set-systems-and-location",
+      "title": "Terrain guarding"
+    },
+    "WantedExt/Complexity/NPComplete/TetravexWanted": {
+      "to": "TheoryOfComputation/np-completeness/strings-and-puzzles",
+      "title": "Tetravex"
+    },
     "WantedExt/Complexity/NPComplete/TatamibariWanted": {
       "to": "TheoryOfComputation/np-completeness/strings-and-puzzles",
       "title": "Tilings, packings and puzzles"
@@ -77710,6 +78835,10 @@
     "WantedExt/Complexity/NPComplete/ThicknessChromaticNumberWanted": {
       "to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning",
       "title": "Coloring restricted graph classes"
+    },
+    "WantedExt/Complexity/NPComplete/ThicknessPartitionIntoCliquesWanted": {
+      "to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning",
+      "title": "Clique cover"
     },
     "WantedExt/Complexity/NPComplete/ThreeColorabilityB0CPGWanted": {
       "to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning",
@@ -77779,9 +78908,21 @@
       "to": "TheoryOfComputation/np-completeness/scheduling",
       "title": "Dedicated processors and two-processor unit job shops"
     },
+    "WantedExt/Complexity/NPComplete/ThreeDimensionalMatchingPairwiseConsistentWanted": {
+      "to": "TheoryOfComputation/np-completeness/set-systems-and-location",
+      "title": "3-dimensional matching"
+    },
+    "WantedExt/Complexity/NPComplete/ThreeDimensionalMatchingThreeOccurrencesWanted": {
+      "to": "TheoryOfComputation/np-completeness/set-systems-and-location",
+      "title": "3-dimensional matching"
+    },
     "WantedExt/Complexity/NPComplete/ThreeDimensionalMatchingWanted": {
       "to": "TheoryOfComputation/np-completeness/set-systems-and-location",
       "title": "3-dimensional matching"
+    },
+    "WantedExt/Complexity/NPComplete/ThreeDimensionalStableMatchingWanted": {
+      "to": "TheoryOfComputation/np-completeness/set-systems-and-location",
+      "title": "Stable matching with ties and in three dimensions"
     },
     "WantedExt/Complexity/NPComplete/ThreePartitionWanted": {
       "to": "TheoryOfComputation/np-completeness/number-and-packing-problems",
@@ -77859,6 +79000,10 @@
       "to": "TheoryOfComputation/np-completeness/scheduling",
       "title": "Timetabling and staff scheduling"
     },
+    "WantedExt/Complexity/NPComplete/ToleranceGraphRecognitionWanted": {
+      "to": "TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs",
+      "title": "Graph class recognition and sandwich problems"
+    },
     "WantedExt/Complexity/NPComplete/TopologicalBandwidthWanted": {
       "to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning",
       "title": "Bandwidth variants"
@@ -77879,6 +79024,18 @@
       "to": "TheoryOfComputation/np-completeness/scheduling",
       "title": "Single-machine sequencing"
     },
+    "WantedExt/Complexity/NPComplete/TotalDiscrepancyWanted": {
+      "to": "TheoryOfComputation/np-completeness/scheduling",
+      "title": "Total discrepancy (earliness and tardiness)"
+    },
+    "WantedExt/Complexity/NPComplete/TotalDominatingSetBipartiteWanted": {
+      "to": "TheoryOfComputation/np-completeness/graph-covering-and-domination",
+      "title": "Total dominating set"
+    },
+    "WantedExt/Complexity/NPComplete/TotalDominatingSetUndirectedPathGraphsWanted": {
+      "to": "TheoryOfComputation/np-completeness/graph-covering-and-domination",
+      "title": "Total dominating set"
+    },
     "WantedExt/Complexity/NPComplete/TotalDominatingSetWanted": {
       "to": "TheoryOfComputation/np-completeness/graph-covering-and-domination",
       "title": "Total dominating set"
@@ -77894,6 +79051,30 @@
     "WantedExt/Complexity/NPComplete/TotalTardinessWithReleaseTimesWanted": {
       "to": "TheoryOfComputation/np-completeness/scheduling",
       "title": "Single-machine sequencing"
+    },
+    "WantedExt/Complexity/NPComplete/TrackIntervalGraphRecognitionWanted": {
+      "to": "TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs",
+      "title": "Graph class recognition and sandwich problems"
+    },
+    "WantedExt/Complexity/NPComplete/TrainingThreeNodeNeuralNetworkWanted": {
+      "to": "TheoryOfComputation/np-completeness/satisfiability",
+      "title": "Training a 3-node neural network"
+    },
+    "WantedExt/Complexity/NPComplete/TransitiveSubgraphWanted": {
+      "to": "TheoryOfComputation/np-completeness/subgraphs-minors-and-embeddings",
+      "title": "Transitive subgraph"
+    },
+    "WantedExt/Complexity/NPComplete/TreeMinorContainmentWanted": {
+      "to": "TheoryOfComputation/np-completeness/subgraphs-minors-and-embeddings",
+      "title": "Tree minor containment"
+    },
+    "WantedExt/Complexity/NPComplete/TreePartiallyOrderedKnapsackWanted": {
+      "to": "TheoryOfComputation/np-completeness/number-and-packing-problems",
+      "title": "Partially ordered knapsack"
+    },
+    "WantedExt/Complexity/NPComplete/TreeTSpannerWanted": {
+      "to": "TheoryOfComputation/np-completeness/network-design-and-routing",
+      "title": "Tree t-spanner"
     },
     "WantedExt/Complexity/NPComplete/TreewidthBipartiteWanted": {
       "to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning",
@@ -77939,6 +79120,22 @@
       "to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning",
       "title": "Coloring graphs with forbidden subgraphs"
     },
+    "WantedExt/Complexity/NPComplete/TriangleGraphRecognitionWanted": {
+      "to": "TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs",
+      "title": "Graph class recognition and sandwich problems"
+    },
+    "WantedExt/Complexity/NPComplete/TriangleQueryResilienceWanted": {
+      "to": "TheoryOfComputation/np-completeness/databases-and-concurrency",
+      "title": "Resilience of conjunctive queries"
+    },
+    "WantedExt/Complexity/NPComplete/TriangularGridGraphHamiltonianCircuitWanted": {
+      "to": "TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs",
+      "title": "Hamiltonian circuit on restricted graph classes"
+    },
+    "WantedExt/Complexity/NPComplete/TruncatedHexagonalSlitherLinkWanted": {
+      "to": "TheoryOfComputation/np-completeness/strings-and-puzzles",
+      "title": "Slither Link"
+    },
     "WantedExt/Complexity/NPComplete/TspReleaseDeadlinesOnLineWanted": {
       "to": "TheoryOfComputation/np-completeness/scheduling",
       "title": "Vehicle and routing scheduling"
@@ -77955,9 +79152,29 @@
       "to": "TheoryOfComputation/np-completeness/scheduling",
       "title": "Dedicated processors and two-processor unit job shops"
     },
+    "WantedExt/Complexity/NPComplete/TwoDedicatedProcessorReleaseDatesWanted": {
+      "to": "TheoryOfComputation/np-completeness/scheduling",
+      "title": "Scheduling on dedicated processors"
+    },
     "WantedExt/Complexity/NPComplete/TwoDimensionalBandwidthWanted": {
       "to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning",
       "title": "Bandwidth variants"
+    },
+    "WantedExt/Complexity/NPComplete/TwoDimensionalConsecutiveSetsSizeFiveWanted": {
+      "to": "TheoryOfComputation/np-completeness/set-systems-and-location",
+      "title": "2-dimensional consecutive sets"
+    },
+    "WantedExt/Complexity/NPComplete/TwoDimensionalConsecutiveSetsWanted": {
+      "to": "TheoryOfComputation/np-completeness/set-systems-and-location",
+      "title": "2-dimensional consecutive sets"
+    },
+    "WantedExt/Complexity/NPComplete/TwoLayerChannelRoutingWanted": {
+      "to": "TheoryOfComputation/np-completeness/routing-and-shortest-paths",
+      "title": "Two-layer routing"
+    },
+    "WantedExt/Complexity/NPComplete/TwoLayerMultipleModuleRoutingWanted": {
+      "to": "TheoryOfComputation/np-completeness/routing-and-shortest-paths",
+      "title": "Two-layer routing"
     },
     "WantedExt/Complexity/NPComplete/TwoDirRecognitionWanted": {
       "to": "TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs",
@@ -78171,6 +79388,18 @@
       "to": "TheoryOfComputation/np-completeness/scheduling",
       "title": "Dedicated processors and two-processor unit job shops"
     },
+    "WantedExt/Complexity/NPComplete/TwoProcessorUnitTaskSizeInTreeCompletionWanted": {
+      "to": "TheoryOfComputation/np-completeness/scheduling",
+      "title": "Multiprocessor-task scheduling"
+    },
+    "WantedExt/Complexity/NPComplete/TwoProcessorUnitTaskSizeOutTreeCompletionWanted": {
+      "to": "TheoryOfComputation/np-completeness/scheduling",
+      "title": "Multiprocessor-task scheduling"
+    },
+    "WantedExt/Complexity/NPComplete/TwoRainbowDominationWanted": {
+      "to": "TheoryOfComputation/np-completeness/graph-covering-and-domination",
+      "title": "Rainbow domination"
+    },
     "WantedExt/Complexity/NPComplete/TwoStageHybridFlowShopWanted": {
       "to": "TheoryOfComputation/np-completeness/scheduling",
       "title": "Special scheduling models"
@@ -78203,6 +79432,18 @@
       "to": "TheoryOfComputation/np-completeness/scheduling",
       "title": "Batch scheduling"
     },
+    "WantedExt/Complexity/NPComplete/UndirectedPathGraphHamiltonianCircuitWanted": {
+      "to": "TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs",
+      "title": "Hamiltonian circuit on restricted graph classes"
+    },
+    "WantedExt/Complexity/NPComplete/UniconnectedSubgraphAcyclicWanted": {
+      "to": "TheoryOfComputation/np-completeness/subgraphs-minors-and-embeddings",
+      "title": "Uniconnected subgraph"
+    },
+    "WantedExt/Complexity/NPComplete/UniconnectedSubgraphWanted": {
+      "to": "TheoryOfComputation/np-completeness/subgraphs-minors-and-embeddings",
+      "title": "Uniconnected subgraph"
+    },
     "WantedExt/Complexity/NPComplete/UniformMachinesReleaseMakespanWanted": {
       "to": "TheoryOfComputation/np-completeness/scheduling",
       "title": "Parallel machine scheduling"
@@ -78218,6 +79459,10 @@
     "WantedExt/Complexity/NPComplete/UniformSparsestCutWanted": {
       "to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning",
       "title": "Graph partitioning and balanced cuts"
+    },
+    "WantedExt/Complexity/NPComplete/UnionOfConjunctiveQueriesContainmentWanted": {
+      "to": "TheoryOfComputation/np-completeness/databases-and-concurrency",
+      "title": "Containment of unions of conjunctive queries"
     },
     "WantedExt/Complexity/NPComplete/UnitMultiTrackIntervalRecognitionWanted": {
       "to": "TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs",
@@ -78235,6 +79480,14 @@
       "to": "TheoryOfComputation/np-completeness/scheduling",
       "title": "Dedicated processors and two-processor unit job shops"
     },
+    "WantedExt/Complexity/NPComplete/UnitDiskDominatingSetWanted": {
+      "to": "TheoryOfComputation/np-completeness/graph-covering-and-domination",
+      "title": "Dominating set on restricted graph classes"
+    },
+    "WantedExt/Complexity/NPComplete/UnitDiskIndependentSetWanted": {
+      "to": "TheoryOfComputation/np-completeness/graph-covering-and-domination",
+      "title": "Independent set on restricted graph classes"
+    },
     "WantedExt/Complexity/NPComplete/UnitFlowShopChainsLateJobsWanted": {
       "to": "TheoryOfComputation/np-completeness/scheduling",
       "title": "Unit-time shop scheduling with precedence"
@@ -78246,6 +79499,14 @@
     "WantedExt/Complexity/NPComplete/UnitFlowShopDelaysWeightedWanted": {
       "to": "TheoryOfComputation/np-completeness/scheduling",
       "title": "Unit-time shop scheduling with delays"
+    },
+    "WantedExt/Complexity/NPComplete/UnitFlowShopInTreeReleaseMakespanWanted": {
+      "to": "TheoryOfComputation/np-completeness/scheduling",
+      "title": "Unit-time flow shop scheduling"
+    },
+    "WantedExt/Complexity/NPComplete/UnitFlowShopOutTreeMaxLatenessWanted": {
+      "to": "TheoryOfComputation/np-completeness/scheduling",
+      "title": "Unit-time flow shop scheduling"
     },
     "WantedExt/Complexity/NPComplete/UnitFlowShopPrecedenceMakespanWanted": {
       "to": "TheoryOfComputation/np-completeness/scheduling",
@@ -78266,6 +79527,10 @@
     "WantedExt/Complexity/NPComplete/UnitJobShopWeightedTardinessWanted": {
       "to": "TheoryOfComputation/np-completeness/scheduling",
       "title": "Job-shop scheduling"
+    },
+    "WantedExt/Complexity/NPComplete/UnitLengthTreeGridEmbeddingWanted": {
+      "to": "TheoryOfComputation/np-completeness/subgraphs-minors-and-embeddings",
+      "title": "Unit-length tree embedding in the grid"
     },
     "WantedExt/Complexity/NPComplete/UnitMultiPurposeJobShopMakespanWanted": {
       "to": "TheoryOfComputation/np-completeness/scheduling",
@@ -78291,6 +79556,10 @@
       "to": "TheoryOfComputation/np-completeness/scheduling",
       "title": "Unit-time shop scheduling with delays"
     },
+    "WantedExt/Complexity/NPComplete/UnitOpenShopNoWaitOutTreeMaxLatenessWanted": {
+      "to": "TheoryOfComputation/np-completeness/scheduling",
+      "title": "Unit-time open shop scheduling"
+    },
     "WantedExt/Complexity/NPComplete/UnitOpenShopNoWaitPrecedenceMakespanWanted": {
       "to": "TheoryOfComputation/np-completeness/scheduling",
       "title": "Unit-time shop scheduling with precedence"
@@ -78298,6 +79567,14 @@
     "WantedExt/Complexity/NPComplete/UnitOpenShopNoWaitPrecedenceTotalCompletionWanted": {
       "to": "TheoryOfComputation/np-completeness/scheduling",
       "title": "Unit-time shop scheduling with precedence"
+    },
+    "WantedExt/Complexity/NPComplete/UnitOpenShopOutTreeMaxLatenessWanted": {
+      "to": "TheoryOfComputation/np-completeness/scheduling",
+      "title": "Unit-time open shop scheduling"
+    },
+    "WantedExt/Complexity/NPComplete/UnitOpenShopOutTreeReleaseMakespanWanted": {
+      "to": "TheoryOfComputation/np-completeness/scheduling",
+      "title": "Unit-time open shop scheduling"
     },
     "WantedExt/Complexity/NPComplete/UnitOpenShopPrecedenceMakespanWanted": {
       "to": "TheoryOfComputation/np-completeness/scheduling",
@@ -78331,9 +79608,33 @@
       "to": "TheoryOfComputation/np-completeness/scheduling",
       "title": "Precedence-constrained multiprocessor scheduling"
     },
+    "WantedExt/Complexity/NPComplete/UnitSquareIndependentSetWanted": {
+      "to": "TheoryOfComputation/np-completeness/graph-covering-and-domination",
+      "title": "Independent set on restricted graph classes"
+    },
+    "WantedExt/Complexity/NPComplete/UnitSteinerTreeBoundedDegreeWanted": {
+      "to": "TheoryOfComputation/np-completeness/network-design-and-routing",
+      "title": "Steiner tree in restricted graph classes"
+    },
+    "WantedExt/Complexity/NPComplete/UnitTwoIntervalGraphRecognitionWanted": {
+      "to": "TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs",
+      "title": "Graph class recognition and sandwich problems"
+    },
+    "WantedExt/Complexity/NPComplete/UnlimitedRegistersCodeGenerationLeafSharingWanted": {
+      "to": "TheoryOfComputation/np-completeness/strings-and-puzzles",
+      "title": "Code generation with unlimited registers"
+    },
     "WantedExt/Complexity/NPComplete/UnrelatedMachinesMakespanTwoWanted": {
       "to": "TheoryOfComputation/np-completeness/scheduling",
       "title": "Parallel machine scheduling"
+    },
+    "WantedExt/Complexity/NPComplete/UnsafeLockingPolicyTwoDistributedWanted": {
+      "to": "TheoryOfComputation/np-completeness/databases-and-concurrency",
+      "title": "Unsafe locking policies"
+    },
+    "WantedExt/Complexity/NPComplete/UnsafeLockingPolicyWanted": {
+      "to": "TheoryOfComputation/np-completeness/databases-and-concurrency",
+      "title": "Unsafe locking policies"
     },
     "WantedExt/Complexity/NPComplete/UpperDominationWanted": {
       "to": "TheoryOfComputation/np-completeness/graph-covering-and-domination",
@@ -82907,6 +84208,62 @@
       "to": "QuantumInformation/quantum-error-correction",
       "title": "Stabilizer codes"
     },
+    "CSLibExt/Computability/Automata/NA/BuchiKosarajuEmptiness": {
+      "to": "TheoryOfComputation/omega-automata-and-games",
+      "title": "Emptiness of Büchi automata"
+    },
+    "CSLibExt/Computability/Automata/NA/MathlibNFA": {
+      "to": "TheoryOfComputation/regular-languages/automata-and-expressions",
+      "title": "CSLib nondeterministic automata and Mathlib NFAs"
+    },
+    "CSLibExt/Computability/Decidability/CFGFiniteAlphabet": {
+      "to": "TheoryOfComputation/undecidable-problems",
+      "title": "Undecidability of overlap and ambiguity for binary context-free grammars"
+    },
+    "CSLibExt/Computability/Games/ProgressMeasure": {
+      "to": "TheoryOfComputation/omega-automata-and-games",
+      "title": "Parity games"
+    },
+    "CSLibExt/Computability/Languages/Congruences/Boolean": {
+      "to": "TheoryOfComputation/regular-languages/syntactic-monoids",
+      "title": "Syntactic monoids and Boolean operations"
+    },
+    "CSLibExt/Computability/Languages/Congruences/NerodeUpstream": {
+      "to": "TheoryOfComputation/regular-languages/minimization",
+      "title": "Myhill–Nerode bridges to CSLib"
+    },
+    "CSLibExt/Computability/Languages/Congruences/StarFreeHeight": {
+      "to": "TheoryOfComputation/regular-languages/automata-and-expressions",
+      "title": "Star height"
+    },
+    "CSLibExt/Computability/Languages/Congruences/SyntacticMinimal": {
+      "to": "TheoryOfComputation/regular-languages/minimization",
+      "title": "The syntactic monoid is the transition monoid of the minimal DFA"
+    },
+    "CSLibExt/Computability/Languages/Congruences/TransitionMinimal": {
+      "to": "TheoryOfComputation/regular-languages/minimization",
+      "title": "Minimal DFAs and their transition monoids"
+    },
+    "CSLibExt/Computability/Languages/Congruences/Varieties": {
+      "to": "TheoryOfComputation/regular-languages/syntactic-monoids",
+      "title": "Varieties and algebraic characterizations"
+    },
+    "CSLibExt/Computability/Languages/PumpingLemma": {
+      "to": "TheoryOfComputation/regular-languages/automata-and-expressions",
+      "title": "The pumping lemma for regular languages"
+    },
+    "CSLibExt/Computability/Machines/Turing/SingleTape/Canonical": {
+      "to": "TheoryOfComputation/equivalence-of-models",
+      "title": "Canonical one-cell outputs after a marked single-tape simulation"
+    },
+    "CSLibExt/Computability/Machines/Turing/Universal/CodeTimeCanonical": {
+      "to": "TheoryOfComputation/turing-machines/universal-machines",
+      "title": "Code time classes in canonical single-tape decision time"
+    },
+    "CSLibExt/Computability/Machines/Turing/Universal/CodeTimeSingleTape": {
+      "to": "TheoryOfComputation/turing-machines/universal-machines",
+      "title": "Codes on CSLib's single-tape machines"
+    },
     "CSLibExt/MachineLearning/GraphicalModels/CrossWorldCounterfactual": {
       "to": "ComputerScience/machine-learning/probabilistic-graphical-models",
       "title": "Structural causal models and counterfactuals"
@@ -83112,19 +84469,19 @@
       "title": "Deficiency-one theory of reaction networks"
     },
     "Domains/Biology/Dynamics/DeficiencyZero/API": {
-      "to": "Biology/systems-biology",
+      "to": "Biology/systems-biology/reaction-network-structure",
       "title": "Complex balancing and the deficiency-zero theorem"
     },
     "Domains/Biology/Dynamics/DeficiencyZero/Existence": {
-      "to": "Biology/systems-biology",
+      "to": "Biology/systems-biology/reaction-network-structure",
       "title": "Complex balancing and the deficiency-zero theorem"
     },
     "Domains/Biology/Dynamics/DeficiencyZero/Integration": {
-      "to": "Biology/systems-biology",
+      "to": "Biology/systems-biology/reaction-network-structure",
       "title": "Complex balancing and the deficiency-zero theorem"
     },
     "Domains/Biology/Dynamics/DeficiencyZero/RankIdentities": {
-      "to": "Biology/systems-biology",
+      "to": "Biology/systems-biology/reaction-network-structure",
       "title": "Complex balancing and the deficiency-zero theorem"
     },
     "Domains/Biology/Dynamics/DelayedLogistic": {
@@ -83168,23 +84525,23 @@
       "title": "Stability of evolutionarily stable states"
     },
     "Domains/Biology/Dynamics/Repressilator": {
-      "to": "Biology/systems-biology",
+      "to": "Biology/systems-biology/regulatory-and-signalling-circuits",
       "title": "Three-variable repressilator"
     },
     "Domains/Biology/Dynamics/RepressilatorSixVar": {
-      "to": "Biology/systems-biology",
+      "to": "Biology/systems-biology/regulatory-and-signalling-circuits",
       "title": "Six-variable repressilator"
     },
     "Domains/Biology/Dynamics/ReversibleMMQSSA": {
-      "to": "Biology/systems-biology",
+      "to": "Biology/systems-biology/enzyme-kinetics",
       "title": "Reversible Michaelis–Menten kinetics"
     },
     "Domains/Biology/Dynamics/ReversibleMichaelisMenten": {
-      "to": "Biology/systems-biology",
+      "to": "Biology/systems-biology/enzyme-kinetics",
       "title": "Reversible Michaelis–Menten kinetics"
     },
     "Domains/Biology/Dynamics/ReversibleMichaelisMenten/LaSalle": {
-      "to": "Biology/systems-biology",
+      "to": "Biology/systems-biology/enzyme-kinetics",
       "title": "Reversible Michaelis–Menten kinetics"
     },
     "Domains/Biology/Dynamics/StochasticCRNConditioned": {
@@ -83208,11 +84565,11 @@
       "title": "Regeneration of stochastic reaction networks"
     },
     "Domains/Biology/Dynamics/ToggleSwitch": {
-      "to": "Biology/systems-biology",
+      "to": "Biology/systems-biology/regulatory-and-signalling-circuits",
       "title": "Genetic toggle switch"
     },
     "Domains/Biology/Dynamics/ToggleSwitchGeneral": {
-      "to": "Biology/systems-biology",
+      "to": "Biology/systems-biology/regulatory-and-signalling-circuits",
       "title": "Genetic toggle switch"
     },
     "Domains/Biology/Dynamics/TuringBranchApplication": {
@@ -83272,51 +84629,51 @@
       "title": "Zero-determinant strategies in iterated games"
     },
     "Domains/Biology/Epidemiology/EarlyEpidemicBranching": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/stochastic-epidemic-models",
       "title": "Branching-process approximation of early epidemics"
     },
     "Domains/Biology/Epidemiology/EarlyEpidemicFinalSize": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/stochastic-epidemic-models",
       "title": "Final size of a stochastic epidemic in a large population"
     },
     "Domains/Biology/Epidemiology/IncidenceObservation/Intensity": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/epidemic-inference-and-testing",
       "title": "Poisson reporting of epidemic incidence"
     },
     "Domains/Biology/Epidemiology/IncidenceObservation/Law": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/epidemic-inference-and-testing",
       "title": "Poisson reporting of epidemic incidence"
     },
     "Domains/Biology/Epidemiology/SEIR": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/sir-seir-and-sis-models",
       "title": "SEIR epidemic model"
     },
     "Domains/Biology/Epidemiology/SEIRGlobalStability": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/sir-seir-and-sis-models",
       "title": "Global stability of the SEIR model"
     },
     "Domains/Biology/Epidemiology/SISGlobalStability": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/sir-seir-and-sis-models",
       "title": "SIS epidemic model"
     },
     "Domains/Biology/Epidemiology/SISVaccination": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/sir-seir-and-sis-models",
       "title": "SIS model with leaky vaccination"
     },
     "Domains/Biology/Epidemiology/StochasticSEIRVital": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/stochastic-epidemic-models",
       "title": "Stochastic SEIR epidemic with vital dynamics"
     },
     "Domains/Biology/Epidemiology/StochasticSIRChain": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/stochastic-epidemic-models",
       "title": "Stochastic SIR epidemic and its law of large numbers"
     },
     "Domains/Biology/Epidemiology/StochasticSIRDiffusion": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/stochastic-epidemic-models",
       "title": "Diffusion approximation of the stochastic SIR epidemic"
     },
     "Domains/Biology/Epidemiology/StochasticSIRKurtz": {
-      "to": "Biology/epidemiology",
+      "to": "Biology/epidemiology/stochastic-epidemic-models",
       "title": "Stochastic SIR epidemic and its law of large numbers"
     },
     "Domains/Biology/Omics/CompositionalCoherence": {
@@ -85058,6 +86415,34 @@
     "MathlibExt/Combinatorics/EuclideanRamsey": {
       "to": "Combinatorics/ramsey-theory/structural-ramsey",
       "title": "Euclidean Ramsey configurations"
+    },
+    "Domains/Biology/Omics/IntronJaccard": {
+      "to": "Biology/bioinformatics/statistical-models-of-genomic-data",
+      "title": "Aberrant splicing detection"
+    },
+    "MathlibExt/Combinatorics/Enumerative/CollessIndex": {
+      "to": "Biology/phylogenetics/tree-shape-and-balance",
+      "title": "Tree balance indices"
+    },
+    "Domains/Biology/Omics/ZIPFA": {
+      "to": "Biology/bioinformatics/statistical-models-of-genomic-data",
+      "title": "Zero-inflated Poisson factor analysis"
+    },
+    "CSLibExt/Bioinformatics/IntronQuantification": {
+      "to": "Biology/bioinformatics/statistical-models-of-genomic-data",
+      "title": "Intron-cluster splicing quantification"
+    },
+    "Domains/Biology/Epidemiology/HouseholdReproductionNumber": {
+      "to": "Biology/epidemiology/reproduction-numbers",
+      "title": "Household reproduction number and threshold"
+    },
+    "Domains/Biology/Epidemiology/NextGenerationOperator": {
+      "to": "Biology/epidemiology/reproduction-numbers",
+      "title": "Next-generation operator and basic reproduction number"
+    },
+    "Domains/Biology/Omics/ActivityByContact": {
+      "to": "Biology/bioinformatics/motifs-and-regulatory-genomics",
+      "title": "Activity-by-contact enhancer–gene model"
     },
     "MathlibExt/AlgebraicTopology/SimplicialCategory/CarrierColimitCocone": {
       "to": "CategoryTheory/enriched-categories",
