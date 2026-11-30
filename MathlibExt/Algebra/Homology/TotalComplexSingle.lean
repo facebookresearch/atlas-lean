@@ -188,6 +188,14 @@ alias ιTotal_comp_singleMapTotalIsoUpNat_hom_single := ιTotal_comp_singleMapTo
 summand rewrite is ιTotal_comp_single₀MapTotalIso_hom and its one reassociated law. -/
 alias ιTotal_comp_singleMapTotalIsoDownNat_hom_single := ιTotal_comp_single₀MapTotalIso_hom
 
+/-- Compatibility for the original reassociated up-shape client spelling. -/
+alias ιTotal_comp_singleMapTotalIsoUpNat_hom_single_assoc :=
+  ιTotal_comp_singleMapTotalIsoUpNat_hom_assoc
+
+/-- Compatibility for the original reassociated down-shape client spelling. -/
+alias ιTotal_comp_singleMapTotalIsoDownNat_hom_single_assoc :=
+  ιTotal_comp_single₀MapTotalIso_hom_assoc
+
 set_option backward.isDefEq.respectTransparency false in
 /-- Let C be preadditive with a zero object and finite coproducts. For a map f : L → L′ of
 nonnegative cochain complexes, let B(f) be its componentwise degree-zero bicomplex map and
