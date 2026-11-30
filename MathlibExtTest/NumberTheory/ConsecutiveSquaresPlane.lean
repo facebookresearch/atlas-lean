@@ -19,19 +19,24 @@ example :
         -(f n).1 + 3 * (f n).2.1 - 2 * (f n).2.2 = 0 ∧ Odd ((f n).2.2 - (f n).1) := by
   obtain ⟨f, hinj, hf⟩ := soCS_infinite_family_plane 2 4 5 isSoCSSolution_two_four_five
   refine ⟨f, hinj, fun n => ?_⟩
-  obtain ⟨heq, hplane, hparity⟩ := hf n
+  obtain ⟨heq, hplane, hparity, -⟩ := hf n
   refine ⟨heq, ?_, ?_⟩
   · linear_combination hplane
   · simpa [Int.odd_iff, Int.ModEq] using hparity
 
--- A solution of span 52 exercises the even-span case.
+-- A solution of span 52 exercises the even-span case: the triples have even span and `x ≠ z`,
+-- so they are off the diagonal, and in the plane their coordinates are pairwise distinct.
 example :
     ∃ f : ℕ → ℤ × ℤ × ℤ, Function.Injective f ∧
-      ∀ n, Even ((f n).2.2 - (f n).1) := by
+      ∀ n, Even ((f n).2.2 - (f n).1) ∧
+        (f n).1 ≠ (f n).2.1 ∧ (f n).1 ≠ (f n).2.2 ∧ (f n).2.1 ≠ (f n).2.2 := by
   have h : IsSoCSSolution 11 50 63 := by norm_num [IsSoCSSolution, SoCSEq]
   obtain ⟨f, hinj, hf⟩ := soCS_infinite_family_plane 11 50 63 h
   refine ⟨f, hinj, fun n => ?_⟩
-  simpa [Int.even_iff, Int.ModEq] using (hf n).2.2
+  obtain ⟨-, hplane, hparity, hxz⟩ := hf n
+  have hplane' : -13 * (f n).1 + 52 * (f n).2.1 - 39 * (f n).2.2 = 0 := by
+    linear_combination hplane
+  refine ⟨by simpa [Int.even_iff, Int.ModEq] using hparity, ?_, hxz, ?_⟩ <;> omega
 
 -- The plane of the span-52 solution also holds triples off the diagonal: (24, -15, -28)
 -- satisfies the three conditions of the theorem and has x ≠ z.

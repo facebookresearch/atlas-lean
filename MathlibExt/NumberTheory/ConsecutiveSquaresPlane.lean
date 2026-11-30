@@ -24,7 +24,8 @@ import Mathlib.RingTheory.Int.Basic
 
 This module proves `MetaMathlibExt.soCS_infinite_family_plane`: the plane through a solution of
 the sum of consecutive squares problem and the diagonal contains infinitely many integer
-solutions of the equation whose spans have the parity of the given span.
+solutions of the equation with pairwise distinct coordinates whose spans have the parity of the
+given span.
 
 ## Proof outline
 
@@ -522,14 +523,13 @@ open soCS_infinite_family_plane in
 consecutive squares problem. Then there are infinitely many distinct integer triples $(x, y, z)$
 satisfying the sum of consecutive squares equation
 $2\,y(y+1)(2y+1) = x(x+1)(2x+1) + z(z+1)(2z+1)$, with no order or sign condition, such that
-$(b - c)x + (c - a)y + (a - b)z = 0$ and $z - x \equiv c - a \pmod 2$.
+$(b - c)x + (c - a)y + (a - b)z = 0$, $z - x \equiv c - a \pmod 2$ and $x \ne z$.
 
-The coordinates of a triple need not be distinct. For an even span $c - a$ the statement
-therefore already holds with the diagonal triples $(n, n, n)$, $n \in \mathbb{N}$, which satisfy
-the equation, lie in the plane and have $z - x = 0$. The source excludes these trivial
-solutions: its proof assumes that $x$, $y$ and $z$ are distinct. For an odd span the parity
-condition gives $z \ne x$, and in the plane two equal coordinates force all three to be equal,
-so the coordinates of each triple are then distinct.
+The coefficients $b - c$ and $a - b$ of the plane are nonzero, so in the plane two equal
+coordinates force all three to be equal, and the condition $x \ne z$ says that $x$, $y$ and $z$
+are pairwise distinct. It excludes the diagonal triples $(n, n, n)$, which satisfy the equation,
+lie in the plane and, for an even span $c - a$, meet the parity condition; the source's proof
+also assumes that $x$, $y$ and $z$ are distinct.
 
 Source: Anderson, Woodall and Zaharescu, *Arithmetic Polygons and Sums of
 Consecutive Squares*, INTEGERS 26 (2026), Article A1, Proposition 1
@@ -539,7 +539,7 @@ public theorem soCS_infinite_family_plane (a b c : ℤ)
     ∃ f : ℕ → ℤ × ℤ × ℤ, Function.Injective f ∧
       ∀ n, SoCSEq (f n).1 (f n).2.1 (f n).2.2 ∧
         (b - c) * (f n).1 + (c - a) * (f n).2.1 + (a - b) * (f n).2.2 = 0 ∧
-        (f n).2.2 - (f n).1 ≡ c - a [ZMOD 2] := by
+        (f n).2.2 - (f n).1 ≡ c - a [ZMOD 2] ∧ (f n).1 ≠ (f n).2.2 := by
   let p := b - a
   let q := c - b
   let k := p - q
@@ -602,19 +602,29 @@ public theorem soCS_infinite_family_plane (a b c : ℤ)
     have hid := pell_identity p q (y n) (g n).im
     rw [hy, show discriminant p q = d from rfl, hN', sub_self, mul_zero,
       eq_comm, mul_eq_zero] at hid
-    refine ⟨?_, ?_, ?_⟩
+    -- The Pell coordinate stays odd, so `z - x = (c - a) t` has the parity of `c - a` and is
+    -- nonzero.
+    have hm₂ : (2 : ℤ) ∣ (m : ℤ) := by
+      rw [hm]
+      exact ⟨3 * k, by ring⟩
+    have ht := (hnorm n).2.2.of_dvd hm₂
+    change (g n).im ≡ 1 [ZMOD 2] at ht
+    have hspan : (f n).2.2 - (f n).1 = (c - a) * (g n).im := by
+      dsimp [f, p, q]
+      ring
+    refine ⟨?_, ?_, ?_, ?_⟩
     · exact sub_eq_zero.mp (hid.resolve_left (by positivity))
     · dsimp [f, p, q]
       ring
-    -- The Pell coordinate stays odd, so `z - x = (c - a) t` has the parity of `c - a`.
-    · have hm₂ : (2 : ℤ) ∣ (m : ℤ) := by
-        rw [hm]
-        exact ⟨3 * k, by ring⟩
-      have ht := (hnorm n).2.2.of_dvd hm₂
-      change (g n).im ≡ 1 [ZMOD 2] at ht
-      have hspan : (f n).2.2 - (f n).1 = (c - a) * (g n).im := by
-        dsimp [f, p, q]
-        ring
-      simpa only [hspan, mul_one] using ht.mul_left (c - a)
+    · simpa only [hspan, mul_one] using ht.mul_left (c - a)
+    · intro hxz
+      have hca : c - a ≠ 0 := by
+        have : c - a = p + q := by dsimp [p, q]; ring
+        omega
+      have ht0 : (g n).im ≠ 0 := by
+        intro h0
+        rw [h0] at ht
+        exact absurd ht (by decide)
+      exact mul_ne_zero hca ht0 (by rw [← hspan, hxz, sub_self])
 
 end MetaMathlibExt
