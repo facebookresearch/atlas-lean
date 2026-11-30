@@ -22,3 +22,5 @@ The simplex category, simplicial and cosimplicial objects, simplicial sets with 
 - [Data-level left extra degeneracy](extra-degeneracy.md)
 - [Kan complex](kan-complex.md)
 - [Undecidable problems for complexes and maps](undecidable-problems-for-complexes-and-maps/README.md)
+
+- [Higher-category development route](development-route/README.md)

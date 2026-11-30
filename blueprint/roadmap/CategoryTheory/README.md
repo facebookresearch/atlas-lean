@@ -11,6 +11,8 @@ Curriculum guides listed on the field pages give prerequisites, a reading sequen
 - [Limits and colimits](limits-and-colimits/README.md)
 - [Adjunctions and Kan extensions](adjunctions-and-kan-extensions/README.md)
 - [Monads and algebras](monads/README.md)
+- [Enriched categories](enriched-categories/README.md)
+- [Bicategories and higher categories](higher-categories/README.md)
 - [Monoidal categories](monoidal-categories/README.md)
 - [Sites and sheaves](sites-and-sheaves/README.md)
 - [Topos theory](topos-theory/README.md)
