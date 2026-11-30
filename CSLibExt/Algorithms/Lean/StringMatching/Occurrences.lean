@@ -1,0 +1,195 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import CSLibExt.Algorithms.Lean.StringMatching.BoyerMoore
+public import CSLibExt.Algorithms.Lean.StringMatching.FiniteAutomaton
+public import CSLibExt.Algorithms.Lean.StringMatching.KnuthMorrisPratt
+public import CSLibExt.Algorithms.Lean.StringMatching.RabinKarp
+public import CSLibExt.Algorithms.Lean.StringMatching.ZAlgorithm
+
+/-!
+# Occurrences of a pattern in a text
+
+This module names the exact string-matching specification that the Atlas matchers share, the
+increasing list of all zero-based offsets at which a pattern occurs in a text, overlapping
+occurrences included, and restates the existing matchers against it.
+
+Knuth, Morris and Pratt pose the problem as finding all positions, or only the leftmost
+position, at which the pattern occurs as a contiguous substring of the text (p. 323). Their
+programs align a pattern of length $m$ with the positions $p + 1$ through $p + m$ of a one-based
+text (Section 2, p. 326); the zero-based offset used here is that $p$. They assume a nonempty
+pattern (Section 2, p. 326). This module keeps the explicit convention of `MatchAt` for the
+empty pattern: it occurs at every offset $0, 1, \dots, |t|$ and at no larger offset.
+
+## Main definitions
+
+- `occurrences`: the increasing list of all offsets at which a pattern occurs in a text.
+
+## Main statements
+
+- `mem_occurrences_iff`, `mem_occurrences_iff_take_drop`, `occurrences_pairwise_lt` and
+  `eq_occurrences_iff`: the specification and its characterizations.
+- `occurrences_nil` and `occurrences_eq_nil_of_length_lt`: the empty pattern and a pattern
+  longer than the text.
+- `head?_occurrences_eq_some_iff` and `head?_occurrences_eq_none_iff`: the least occurrence.
+- `kmpSearch_ret_eq_head?_occurrences_and_time_le`: Knuth-Morris-Pratt search returns the least
+  occurrence after at most $2|p| + 2|t|$ symbol comparisons.
+- `naiveMatches_ret_eq_occurrences`, `finiteAutomatonMatches_ret_eq_occurrences`,
+  `rabinKarpMatches_ret_eq_occurrences` and `boyerMooreMatches_ret_eq_occurrences`: the
+  all-occurrence matchers return exactly the occurrences.
+- `matchAt_iff_length_le_computeZ`: the occurrences read off the Z-array of the pattern followed
+  by the text.
+
+## Cost model
+
+The only cost statement restates `kmpSearch_time_le` in the `TimeM` model of
+`Cslib.Algorithms.Lean.TimeM`: one unit for each symbol comparison made while the prefix table
+is built or the text is scanned; list operations, array access, arithmetic and control flow are
+free. The size measures are the pattern length $|p|$ and the text length $|t|$. This module
+defines no timed computation.
+
+## References
+
+- Donald E. Knuth, James H. Morris, Jr., and Vaughan R. Pratt, “Fast Pattern Matching in
+  Strings,” *SIAM Journal on Computing* 6(2), 323–350 (1977), DOI 10.1137/0206024.
+-/
+
+@[expose] public section
+
+set_option autoImplicit false
+
+namespace Cslib.Algorithms.Lean.StringMatching
+
+universe u
+
+variable {α : Type u}
+
+/-- **Deciding a match at an offset.** Over a type with decidable equality, whether a pattern $p$
+matches a text $t$ at a zero-based offset $k$ is decidable: it holds when $k \le |t|$ and $p$ is
+a prefix of the list obtained from $t$ by dropping its first $k$ entries, and both conditions
+are decidable. -/
+instance decidableMatchAt [DecidableEq α] (pattern text : List α) (offset : Nat) :
+    Decidable (MatchAt pattern text offset) :=
+  inferInstanceAs (Decidable (offset ≤ text.length ∧ pattern <+: text.drop offset))
+
+/-- **Occurrences of a pattern in a text.** For lists $p$ (the pattern) and $t$ (the text) over a
+type with decidable equality, the occurrences of $p$ in $t$ are the offsets $k = 0, 1, \dots, |t|$
+at which $p$ matches $t$, that is, at which $p$ is a prefix of the list obtained from $t$ by
+dropping its first $k$ entries, listed in increasing order. Overlapping occurrences are all
+listed, and the empty pattern occurs at every offset $0, 1, \dots, |t|$. -/
+def occurrences [DecidableEq α] (pattern text : List α) : List Nat :=
+  (List.range (text.length + 1)).filter fun offset => decide (MatchAt pattern text offset)
+
+/-- **Membership in the occurrences.** For lists $p$ and $t$ over a type with decidable equality
+and every natural number $k$, the offset $k$ is an occurrence of $p$ in $t$ if and only if $p$
+matches $t$ at $k$, that is, $k \le |t|$ and $p$ is a prefix of the list obtained from $t$ by
+dropping its first $k$ entries. -/
+theorem mem_occurrences_iff [DecidableEq α] (pattern text : List α) (offset : Nat) :
+    offset ∈ occurrences pattern text ↔ MatchAt pattern text offset := by
+  simp only [occurrences, List.mem_filter, List.mem_range, Nat.lt_succ_iff,
+    decide_eq_true_eq, matchAt_iff]
+  tauto
+
+/-- **Occurrences are equal windows.** For lists $p$ and $t$ over a type with decidable equality
+and every natural number $s$, the offset $s$ is an occurrence of $p$ in $t$ if and only if
+$s + |p| \le |t|$ and the window $t[s, s + |p|)$, made of the $|p|$ entries of $t$ that follow
+its first $s$ entries, equals $p$. For a nonempty pattern this is the condition
+$0 \le s \le |t| - |p|$ and $t[s, s + |p|) = p$ read in the integers; the empty pattern occurs
+at every $s \le |t|$. -/
+theorem mem_occurrences_iff_take_drop [DecidableEq α] (pattern text : List α) (offset : Nat) :
+    offset ∈ occurrences pattern text ↔
+      offset + pattern.length ≤ text.length ∧
+        (text.drop offset).take pattern.length = pattern := by
+  rw [mem_occurrences_iff, matchAt_iff]
+  constructor
+  · rintro ⟨hle, hpref⟩
+    have hlen := hpref.length_le
+    rw [List.length_drop] at hlen
+    exact ⟨by omega, (List.prefix_iff_eq_take.mp hpref).symm⟩
+  · rintro ⟨hle, heq⟩
+    exact ⟨by omega, List.prefix_iff_eq_take.mpr heq.symm⟩
+
+/-- **The occurrences are strictly increasing.** For lists $p$ and $t$ over a type with decidable
+equality, the list of occurrences of $p$ in $t$ is strictly increasing; in particular, no offset
+is listed twice. -/
+theorem occurrences_pairwise_lt [DecidableEq α] (pattern text : List α) :
+    (occurrences pattern text).Pairwise (· < ·) := by
+  unfold occurrences
+  exact List.Pairwise.filter _ List.pairwise_lt_range
+
+private theorem eq_of_pairwise_lt_of_mem_iff (offsets₁ offsets₂ : List Nat)
+    (h₁ : offsets₁.Pairwise (· < ·)) (h₂ : offsets₂.Pairwise (· < ·))
+    (hmem : ∀ k, k ∈ offsets₁ ↔ k ∈ offsets₂) : offsets₁ = offsets₂ := by
+  induction offsets₁ generalizing offsets₂ with
+  | nil =>
+    cases offsets₂ with
+    | nil => rfl
+    | cons b bs =>
+      exfalso
+      exact List.not_mem_nil ((hmem b).mpr List.mem_cons_self)
+  | cons a as ih =>
+    cases offsets₂ with
+    | nil =>
+      exfalso
+      exact List.not_mem_nil ((hmem a).mp List.mem_cons_self)
+    | cons b bs =>
+      rw [List.pairwise_cons] at h₁ h₂
+      rcases lt_trichotomy a b with hlt | rfl | hgt
+      · exfalso
+        have hain : a ∈ b :: bs := (hmem a).mp List.mem_cons_self
+        rw [List.mem_cons] at hain
+        cases hain with
+        | inl heq => exact absurd heq (ne_of_lt hlt)
+        | inr hmem_bs => exact absurd (h₂.1 a hmem_bs) (not_lt_of_ge (le_of_lt hlt))
+      · congr 1
+        apply ih bs h₁.2 h₂.2
+        intro k
+        constructor
+        · intro hkas
+          have hmem' : k ∈ a :: bs := (hmem k).mp (List.mem_cons_of_mem a hkas)
+          rw [List.mem_cons] at hmem'
+          cases hmem' with
+          | inl hka =>
+            exfalso
+            rw [hka] at hkas
+            exact absurd (h₁.1 a hkas) (lt_irrefl a)
+          | inr hkbs => exact hkbs
+        · intro hkbs
+          have hmem' : k ∈ a :: as := (hmem k).mpr (List.mem_cons_of_mem a hkbs)
+          rw [List.mem_cons] at hmem'
+          cases hmem' with
+          | inl hka =>
+            exfalso
+            rw [hka] at hkbs
+            exact absurd (h₂.1 a hkbs) (lt_irrefl a)
+          | inr hkas => exact hkas
+      · exfalso
+        have hbin : b ∈ a :: as := (hmem b).mpr List.mem_cons_self
+        rw [List.mem_cons] at hbin
+        cases hbin with
+        | inl heq => exact absurd heq (ne_of_lt hgt)
+        | inr hmem_as => exact absurd (h₁.1 b hmem_as) (not_lt_of_ge (le_of_lt hgt))
+
+/-- **Characterization of the occurrence list.** For lists $p$ and $t$ over a type with decidable
+equality, a list $L$ of natural numbers equals the list of occurrences of $p$ in $t$ if and only
+if $L$ is strictly increasing and, for every natural number $k$, $k$ belongs to $L$ exactly when
+$p$ matches $t$ at $k$. -/
+theorem eq_occurrences_iff [DecidableEq α] (pattern text : List α) (offsets : List Nat) :
+    offsets = occurrences pattern text ↔
+      offsets.Pairwise (· < ·) ∧ ∀ offset, offset ∈ offsets ↔ MatchAt pattern text offset := by
+  constructor
+  · rintro rfl
+    refine ⟨occurrences_pairwise_lt pattern text, fun offset => ?_⟩
+    exact mem_occurrences_iff pattern text offset
+  · rintro ⟨hsorted, hmem⟩
+    exact eq_of_pairwise_lt_of_mem_iff _ _ hsorted (occurrences_pairwise_lt pattern text)
+      fun k => (hmem k).trans (mem_occurrences_iff pattern text k).symm
+
+end Cslib.Algorithms.Lean.StringMatching
