@@ -10,8 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Data.Finset.Lattice.Fold
-public import MathlibExt.Analysis.Fourier.BooleanCube
+public import MathlibExt.Analysis.Fourier.BooleanCubeDegree
 
 /-!
 # Unbounded signed violations of the square-root Fourier-degree bound
@@ -24,32 +23,6 @@ both the signs of the coordinates and the uniform average.
 namespace BooleanCube
 
 open scoped BigOperators
-
-/-- **Fourier support degree.** The maximum cardinality of a set with a nonzero
-Fourier coefficient, with value zero when the support is empty. -/
-@[expose] public noncomputable def fourierSupportDegree (n : ℕ) (f : BoolCube n → ℝ) : ℕ := by
-  classical
-  exact ((Finset.univ : Finset (Finset (Fin n))).filter
-    (fun S => boolFourierCoeff n f S ≠ 0)).sup Finset.card
-
-/-- **Fourier support degree and degree bounds.** The support maximum is at
-most $d$ exactly when every Fourier coefficient on more than $d$ coordinates
-vanishes. -/
-public theorem fourierSupportDegree_le_iff (n : ℕ) (f : BoolCube n → ℝ) (d : ℕ) :
-    fourierSupportDegree n f ≤ d ↔ MultilinearDegreeLE n f d := by
-  classical
-  constructor
-  · intro h S hS
-    by_contra hn
-    have hmem : S ∈ (Finset.univ : Finset (Finset (Fin n))).filter
-        (fun U => boolFourierCoeff n f U ≠ 0) := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hn⟩
-    have hcard : S.card ≤ fourierSupportDegree n f := Finset.le_sup (f := Finset.card) hmem
-    exact (not_lt_of_ge (hcard.trans h)) hS
-  · intro h
-    unfold fourierSupportDegree
-    apply Finset.sup_le
-    intro S hS
-    exact le_of_not_gt fun hlt => (Finset.mem_filter.mp hS).2 (h S hlt)
 
 /-- **Unbounded signed violations of the square-root Fourier-degree bound.**
 For every real $C>0$ there is a positive-dimensional cube and a nonconstant
