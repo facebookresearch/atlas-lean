@@ -47,16 +47,12 @@ def monochromaticUnitFractionTriple : Prop :=
   ∀ (k : ℕ) (colour : ℕ → Fin k), ∃ a b c : ℕ, 0 < a ∧ 0 < b ∧ 0 < c ∧ a ≠ b ∧ a ≠ c ∧ b ≠ c ∧
     colour a = colour b ∧ colour a = colour c ∧ (1 : ℚ) / a = 1 / b + 1 / c
 
-/--
-Resolved true: Brown and Rödl proved that every finite colouring of the positive integers has a
-monochromatic solution of `1/a = 1/b + 1/c` with `a, b, c` distinct. erdosproblems.com/303 lists the
-problem as proved. Source: T. F. Bloom, Erdős Problems, Problem #303,
-https://www.erdosproblems.com/303 (status PROVED (LEAN)); P. Erdős and R. L. Graham, Old and new
-problems and results in combinatorial number theory (1980), p. 37; resolution: T. C. Brown and V.
-Rödl, Monochromatic solutions to equations with unit fractions, Bull. Austral. Math. Soc. (1991),
-387-392, erdosproblems.com/303: the colouring version is true, as proved by Brown and Rödl,
-https://www.erdosproblems.com/303.
--/
+/-- **Monochromatic unit fraction triple (Erdős Problem 303).** In every colouring of the
+positive integers with finitely many colours, there are pairwise distinct positive integers
+`a, b, c` of one colour with `1/a = 1/b + 1/c` in `ℚ`.
+
+Source: Brown and Rödl, *Monochromatic solutions to equations with unit fractions*,
+Bull. Austral. Math. Soc. 43 (1991), Corollary 2.3, p. 390. -/
 theorem monochromaticUnitFractionTriple_holds : monochromaticUnitFractionTriple := by
   intro k colour
   have hcard : 0 < Fintype.card (Fin k × Fin 2) := Fintype.card_pos_iff.mpr ⟨(colour 0, 0)⟩
