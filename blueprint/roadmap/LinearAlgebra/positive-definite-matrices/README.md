@@ -19,6 +19,7 @@ Positive definite and semidefinite matrices, criteria for definiteness, and ineq
 - [Diagonal reduction of Gaussian channel determinants](diagonal-reduction-of-gaussian-channel-determina/README.md)
 
 - [Strict convexity of a positive-definite quadratic form](strict-convexity-of-positive-definite-quadratic.md)
+- [Weak diagonal dominance and positive semidefiniteness](pos-semidef-of-diagonally-dominant.md)
 
 ## Related topics
 
