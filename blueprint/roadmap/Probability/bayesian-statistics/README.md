@@ -16,3 +16,4 @@ Bayesian inference and nonparametric priors: the Dirichlet process and stick-bre
 
 - [The posterior predictive distribution](posterior-predictive-distribution.md)
 - [Bayesian filtering equations](bayesian-filtering-equations.md)
+- [Karhunen–Loève expansion of a Gaussian random series](karhunen-loeve-expansion-of-a-gaussian-random-series.md)

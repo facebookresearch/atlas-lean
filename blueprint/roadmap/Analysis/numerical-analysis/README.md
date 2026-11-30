@@ -37,6 +37,10 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [Upwind scheme](upwind-scheme/README.md)
 - [Finite-volume schemes for transport](finite-volume-schemes-for-transport/README.md)
 - [Operator splitting](operator-splitting/README.md)
+- [Quasi-Monte Carlo integration](quasi-monte-carlo-integration/README.md)
+- [Numerical methods for stochastic differential equations](numerical-methods-for-stochastic-differential-equations/README.md)
+- [Adjoint formula for the gradient of an implicitly defined output](adjoint-gradient-of-an-implicitly-defined-output.md)
+- [Stochastic simulation, inverse problems and uncertainty quantification: a curriculum](stochastic-inverse-curriculum.md)
 
 ## Related topics
 

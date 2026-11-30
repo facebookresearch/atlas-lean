@@ -29,3 +29,4 @@ Discrete-time Markov chains (construction, path measures, finite-dimensional dis
 - [Autoregressive processes](autoregressive-processes/README.md)
 
 - [Mixing-time bounds](mixing-time-bounds/README.md)
+- [Central limit theorem for geometrically ergodic reversible Markov chains](clt-for-geometrically-ergodic-reversible-chains.md)
