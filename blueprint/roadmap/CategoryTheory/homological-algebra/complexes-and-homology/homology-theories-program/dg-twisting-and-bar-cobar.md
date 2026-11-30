@@ -44,6 +44,10 @@ can have a nonzero square and produce a nonzero convolution residual.
    convergence theorem. The ordinary length argument and the complete argument
    have different totalization requirements.
 
+The completed branch uses [derived inverse-system comparisons](../../research-api-roadmap/inverse-systems-completion.md)
+and [filtered convergence](../../research-api-roadmap/filtered-convergence.md).
+Finite connective comparisons retain their own length-filtration argument.
+
 ### Unit and counit targets
 
 The central morphisms are
@@ -104,6 +108,8 @@ with stated tensor and connectivity hypotheses.
 - [Homotopy and derived categories](../../homotopy-and-derived-categories/README.md)
 - [Resolutions and derived functors](../../resolutions-and-derived-functors/README.md)
 - [Spectral sequences](../../spectral-sequences/README.md)
+- [Derived inverse systems](../../research-api-roadmap/inverse-systems-completion.md), for the completed branch
+- [Filtered convergence](../../research-api-roadmap/filtered-convergence.md), for the completed branch
 
 ## Sources
 
