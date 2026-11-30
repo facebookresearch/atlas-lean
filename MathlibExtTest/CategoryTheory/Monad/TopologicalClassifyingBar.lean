@@ -203,4 +203,77 @@ example :
   change (1 : Fin 2) = 0 at h0
   exact (by decide : (1 : Fin 2) ≠ 0) h0
 
+private theorem universal_bundle_one_coordinate (ga gb : G) :
+    BBarDegreeHomeomorph G 1
+      ((EBarToBBar G).app (op (SimplexCategory.mk 1))
+        ((EBarDegreeHomeomorph G 1).symm ![ga, gb])) = ![gb] := by
+  let y := (EBarDegreeHomeomorph G 1).symm ![ga, gb]
+  have hy : EBarDegreeHomeomorph G 1 y = ![ga, gb] :=
+    (EBarDegreeHomeomorph G 1).apply_symm_apply _
+  have ht : topMonadPowTupleHomeomorph (G := G) topPoint 1 y.2 =
+      (Fin.snoc (fun i : Fin 0 => Fin.elim0 i) y.2.1, y.2.2) := by
+    simpa only [topMonadPowTupleHomeomorph_zero_apply] using!
+      (topMonadPowTupleHomeomorph_succ_apply (G := G) topPoint 0 y.2)
+  have hyb := congrFun hy (Fin.last 0).succ
+  rewrite [EBarDegreeHomeomorph_apply, ht] at hyb
+  have hinner : y.2.1 = gb := by
+    simpa only [Fin.cons_succ, Fin.snoc_last, Fin.cons_zero] using hyb
+  have hπ : (EBarToBBar G).app (op (SimplexCategory.mk 1)) =
+      ClassifyingBar.augmentation (GTopMon G) ▷
+        ((monadPow (tensorMonad (GTop G)) 1).obj topPoint) := by
+    simpa only [EBarToBBar, ClassifyingBar.universalBundleNatTrans_app] using
+      ClassifyingBar.universalBundleMap_app_op_mk (GTopMon G) 1
+  rewrite [hπ, BBarDegreeHomeomorph_apply]
+  change (topMonadPowTupleHomeomorph (G := G) topPoint 1 y.2).1 = ![gb]
+  rewrite [ht]
+  change Fin.snoc (fun i : Fin 0 => Fin.elim0 i) y.2.1 = ![gb]
+  rewrite [hinner]
+  funext i
+  fin_cases i
+  rfl
+
+example : BBarDegreeHomeomorph G 1
+    ((EBarToBBar G).app (op (SimplexCategory.mk 1)) xE) = ![b] :=
+  universal_bundle_one_coordinate a b
+
+example : BBarDegreeHomeomorph G 1
+    ((EBarToBBar G).app (op (SimplexCategory.mk 1)) xE) ≠ ![a] := by
+  intro h
+  have hb : ![b] = ![a] := (universal_bundle_one_coordinate a b).symm.trans h
+  have h0 := congrFun (congrFun hb (0 : Fin 1)) (0 : Fin 2)
+  change (1 : Fin 2) = 0 at h0
+  exact (by decide : (1 : Fin 2) ≠ 0) h0
+
+private def aNonzero : G := fun _ => 1
+private def xENonzero : (EBar G).obj (op (SimplexCategory.mk 1)) :=
+  (EBarDegreeHomeomorph G 1).symm ![aNonzero, b]
+
+example : aNonzero ≠ (fun _ : Fin 2 => (0 : Fin 2)) ∧
+    b ≠ (fun _ : Fin 2 => (0 : Fin 2)) ∧ aNonzero ≠ b := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro h
+    exact (by decide : (1 : Fin 2) ≠ 0) (congrFun h (0 : Fin 2))
+  · intro h
+    exact (by decide : (1 : Fin 2) ≠ 0) (congrFun h (0 : Fin 2))
+  · intro h
+    exact (by decide : (1 : Fin 2) ≠ 0) (congrFun h (1 : Fin 2))
+
+example : BBarDegreeHomeomorph G 1
+    ((EBarToBBar G).app (op (SimplexCategory.mk 1)) xENonzero) = ![b] :=
+  universal_bundle_one_coordinate aNonzero b
+
+example : BBarDegreeHomeomorph G 1
+    ((EBarToBBar G).app (op (SimplexCategory.mk 1)) xENonzero) ≠ ![aNonzero] := by
+  intro h
+  have hb : ![b] = ![aNonzero] := (universal_bundle_one_coordinate aNonzero b).symm.trans h
+  have h1 := congrFun (congrFun hb (0 : Fin 1)) (1 : Fin 2)
+  change (0 : Fin 2) = 1 at h1
+  exact (by decide : (0 : Fin 2) ≠ 1) h1
+
+example : (BBarDegreeHomeomorph G 1
+    ((EBarToBBar G).app (op (SimplexCategory.mk 1)) xENonzero) (0 : Fin 1)) (0 : Fin 2) =
+      (1 : Fin 2) := by
+  exact congrArg (fun t : Fin 1 → G => t (0 : Fin 1) (0 : Fin 2))
+    (universal_bundle_one_coordinate aNonzero b)
+
 end TopologicalClassifyingBarTests
