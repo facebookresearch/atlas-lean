@@ -141,27 +141,24 @@ lemma lintegral_strip_norm_sq_im_ne_top {N : ℕ} [NeZero N] {k : ℤ} (hk : 0 �
     rw [← Real.rpow_add hy0]; ring_nf
   rw [← this]; ring
 
-/-- **Rankin's unfolding identity on `Γ₀(N)`.** Let `N ≥ 1`, let `k ≥ 0` be an integer, and let `f =
-∑ a_n qⁿ` and `g = ∑ b_n qⁿ` (`a_n = (qExpansion 1 f).coeff n`) be cusp forms of weight `k` on
+/-- **Rankin's unfolding identity on `Γ₀(N)`.** Let `N ≥ 1`, let `k ≥ 0` be an integer, and let
+`f = ∑ a_n qⁿ` and `g = ∑ b_n qⁿ` (`a_n = (qExpansion 1 f).coeff n`) be cusp forms of weight `k` on
 `Γ₁(N)` such that `f(z) conj(g(z)) y^k` is invariant under `Γ₀(N)`: for example cusp forms on
 `Γ₀(N)` (`rankinProduct_smul`), or cusp forms of type `(k, ε)` for one Dirichlet character `ε`. For
 `z = x + iy` in the upper half-plane and `Re s > 1` let $$E_N(z, s) = y^s + \sum_{c > 0,\ N \mid c}
 \ \sum_{(c, d) = 1} \frac{y^s}{|cz + d|^{2s}}$$ be the Eisenstein series of `Γ₀(N)` at `∞`
 (`eisensteinSeriesGamma0 N z s`), let `D = gammaFundamentalSet Γ₀(N)`, a fundamental set for
-`Γ₀(N)`, and let `dμ = dx dy / y²` be the
-hyperbolic measure. Then for `Re s > 1`:
-1. the series of `E_N(z, s)` converges absolutely;
-2. `f(z) conj(g(z)) y^k E_N(z, s)` is integrable on `D`;
-3. `∑ a_n conj(b_n) n^{-(s+k-1)}` converges absolutely, and
-$$\int_D f(z)\, \overline{g(z)}\, y^k E_N(z, s)\, d\mu(z) = (4\pi)^{-(s+k-1)}\, \Gamma(s + k - 1)
-  \sum_{n \ge 1} a_n \overline{b_n}\, n^{-(s+k-1)};$$
-4. in particular `∑ |a_n|² n^{-w}` converges absolutely for `Re w > k`.
+`Γ₀(N)`, and let `dμ = dx dy / y²` be the hyperbolic measure. Then for `Re s > 1`: 1. the series of
+`E_N(z, s)` converges absolutely; 2. `f(z) conj(g(z)) y^k E_N(z, s)` is integrable on `D`; 3.
+`∑ a_n conj(b_n) n^{-(s+k-1)}` converges absolutely, and $$\int_D f(z)\, \overline{g(z)}\, y^k
+E_N(z, s)\, d\mu(z) = (4\pi)^{-(s+k-1)}\, \Gamma(s + k - 1) \sum_{n \ge 1} a_n \overline{b_n}\,
+n^{-(s+k-1)};$$ 4. in particular `∑ |a_n|² n^{-w}` converges absolutely for `Re w > k`.
 
 Since `f(z) conj(g(z)) y^k` is invariant under `Γ₀(N)`, the integral over `D` unfolds into one over
 the strip `0 ≤ x < 1`, `y > 0` (`integral_gammaFundamentalSet_mul_eisensteinSeriesGamma0`). There
 the hyperbolic measure is `dx dy / y²`, and the product of the `q`-expansions integrates to the
-right side (`rankin_integral_strip`); the strip integrals of `|f|² y^{σ + k - 2}` are finite for `σ
-> 1` (`lintegral_strip_norm_sq_ne_top`).
+right side (`rankin_integral_strip`); the strip integrals of `|f|² y^{σ + k - 2}` are finite for
+`σ > 1` (`lintegral_strip_norm_sq_ne_top`).
 
 Source: A. P. Ogg, *On a convolution of L-series*, Invent. Math. 7 (1969), 297–312, §2, p. 302,
 and W.-C. W. Li, *Newforms and functional equations*, Math. Ann. 212 (1975), 285–315, §4,
