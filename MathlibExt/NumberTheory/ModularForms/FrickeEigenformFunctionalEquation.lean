@@ -83,7 +83,7 @@ private lemma norm_le_tsum_norm_qCoeff (f : CuspForm (Gamma0 N) 2)
   exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hq.le)
 
 -- If `∑ ‖aₙ‖` converges, then `f = 0`.
-private lemma eq_zero_of_summable_norm_qCoeff (f : CuspForm (Gamma0 N) 2)
+private lemma apply_eq_zero_of_summable_norm_qCoeff (f : CuspForm (Gamma0 N) 2)
     (hsum : Summable fun n : ℕ ↦ ‖(UpperHalfPlane.qExpansion 1 f).coeff n‖) (τ : ℍ) :
     f τ = 0 := by
   set C := ∑' n : ℕ, ‖(UpperHalfPlane.qExpansion 1 f).coeff n‖ with hCdef
@@ -166,7 +166,7 @@ private lemma mellin_eq_LSeries_of_LSeriesSummable (f : CuspForm (Gamma0 N) 2) {
         rw [le_div_iff₀ (Real.rpow_pos_of_pos (by linarith) _)]
         exact mul_le_of_le_one_right (norm_nonneg _)
           (Real.rpow_le_one_of_one_le_of_nonpos hn' hre)
-    have hf0 : ⇑f = 0 := funext (eq_zero_of_summable_norm_qCoeff f hsum)
+    have hf0 : ⇑f = 0 := funext (apply_eq_zero_of_summable_norm_qCoeff f hsum)
     have hL : LSeries (fun n ↦ (UpperHalfPlane.qExpansion 1 f).coeff n) s = 0 := by
       rw [hf0, qExpansion_zero]
       simp only [map_zero]
