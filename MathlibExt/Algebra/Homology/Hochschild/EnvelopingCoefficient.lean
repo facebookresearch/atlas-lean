@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 
 
-/- Original left/right coefficient actions and native enveloping action. -/
 module
 
 public import MathlibExt.Algebra.Homology.Hochschild.AdjacentBarEnveloping
@@ -51,7 +50,7 @@ variable (k : Type u) [CommRing k] (A : Type v) [Ring A] [Algebra k A]
 
 /-- Let k be commutative, A an associative unital k-algebra, and M an
 A-bimodule with commuting k-linear left and right actions. Put
-E = A ⊗[k] Aᵐᵒᵖ and F_M(X) = M ⊗_E X, with
+E = A ⊗[k] Aᵐᵒᵖ. Its right action on M is
 m · (a ⊗ bᵐᵒᵖ) = bma.
 The right E-action is represented by a k-algebra homomorphism
 Eᵐᵒᵖ → End_k(M), with op(a ⊗ bᵐᵒᵖ) acting as
@@ -73,7 +72,7 @@ def rightEnvelopingAction :
 omit [SMulCommClass k A M] [SMulCommClass k Aᵐᵒᵖ M] in
 /-- Let k be commutative, A an associative unital k-algebra, and M an
 A-bimodule with commuting k-linear left and right actions. Put
-E = A ⊗[k] Aᵐᵒᵖ and F_M(X) = M ⊗_E X, with
+E = A ⊗[k] Aᵐᵒᵖ. Its right action on M is
 m · (a ⊗ bᵐᵒᵖ) = bma.
 On a pure enveloping tensor, the representation satisfies
 ρ(op(a_0 ⊗ a_lastᵐᵒᵖ))(m) = (a_last m) a_0.
@@ -96,7 +95,7 @@ theorem rightEnvelopingAction_tmul (a0 aLast : A) (m : M) :
 
 /-- Let k be commutative, A an associative unital k-algebra, and M an
 A-bimodule with commuting k-linear left and right actions. Put
-E = A ⊗[k] Aᵐᵒᵖ and F_M(X) = M ⊗_E X, with
+E = A ⊗[k] Aᵐᵒᵖ. Its right action on M is
 m · (a ⊗ bᵐᵒᵖ) = bma.
 The representation Eᵐᵒᵖ → End_k(M) equips M with a left
 Eᵐᵒᵖ-module structure, equivalently a right E-module structure,
@@ -108,7 +107,7 @@ def rightEnvelopingModule : Module (AdjacentBar.EnvelopingAlgebra k A)ᵐᵒᵖ 
 omit [SMulCommClass k A M] [SMulCommClass k Aᵐᵒᵖ M] in
 /-- Let k be commutative, A an associative unital k-algebra, and M an
 A-bimodule with commuting k-linear left and right actions. Put
-E = A ⊗[k] Aᵐᵒᵖ and F_M(X) = M ⊗_E X, with
+E = A ⊗[k] Aᵐᵒᵖ. Its right action on M is
 m · (a ⊗ bᵐᵒᵖ) = bma.
 For the associated Eᵐᵒᵖ-module structure on M, the scalar actions
 form a tower k → Eᵐᵒᵖ → M. In particular
@@ -121,7 +120,7 @@ theorem rightEnvelopingScalarTower :
 omit [SMulCommClass k A M] [SMulCommClass k Aᵐᵒᵖ M] in
 /-- Let k be commutative, A an associative unital k-algebra, and M an
 A-bimodule with commuting k-linear left and right actions. Put
-E = A ⊗[k] Aᵐᵒᵖ and F_M(X) = M ⊗_E X, with
+E = A ⊗[k] Aᵐᵒᵖ. Its right action on M is
 m · (a ⊗ bᵐᵒᵖ) = bma.
 The ground k-action commutes with the associated Eᵐᵒᵖ-action:
 λ • (z • m) = z • (λ • m) for λ ∈ k, z ∈ Eᵐᵒᵖ and m ∈ M.
@@ -138,7 +137,7 @@ theorem rightEnvelopingScalarComm :
 omit [SMulCommClass k A M] [SMulCommClass k Aᵐᵒᵖ M] in
 /-- Let k be commutative, A an associative unital k-algebra, and M an
 A-bimodule with commuting k-linear left and right actions. Put
-E = A ⊗[k] Aᵐᵒᵖ and F_M(X) = M ⊗_E X, with
+E = A ⊗[k] Aᵐᵒᵖ. Its right action on M is
 m · (a ⊗ bᵐᵒᵖ) = bma.
 In the associated module structure, the pure tensor action has value
 op(a_0 ⊗ a_lastᵐᵒᵖ) • m = (a_last m) a_0. -/
@@ -157,7 +156,7 @@ omit [SMulCommClass k A M] [SMulCommClass k Aᵐᵒᵖ M]
   [SMulCommClass k A N] [SMulCommClass k Aᵐᵒᵖ N] in
 /-- Let k be commutative, A an associative unital k-algebra, and M an
 A-bimodule with commuting k-linear left and right actions. Put
-E = A ⊗[k] Aᵐᵒᵖ and F_M(X) = M ⊗_E X, with
+E = A ⊗[k] Aᵐᵒᵖ. Its right action on M is
 m · (a ⊗ bᵐᵒᵖ) = bma.
 Let N be another compatible A-bimodule, in an independent carrier
 universe, and f : M → N a k-linear map with
