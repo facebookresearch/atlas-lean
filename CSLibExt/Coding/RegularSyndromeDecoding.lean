@@ -31,8 +31,8 @@ is regular. We formalize the solution set, not an instance distribution or a har
   pp. 64–83, Definition 1 (§2.2, p. 66) and §3.1, “Regular Syndrome Decoding (RSD)” (p. 67).
   https://doi.org/10.1007/11554868_6
 * Eliana Carozza, Geoffroy Couteau, and Antoine Joux,
-  *Short Signatures from Regular Syndrome Decoding in the Head*, EUROCRYPT 2023, LNCS 14004,
-  pp. 532–563, Definition 2 and the regular example following it in §2.1.
+  *Short Signatures from Regular Syndrome Decoding in the Head*, EUROCRYPT 2023, Part V,
+  LNCS 14008, pp. 532–563, Definition 2 and the regular example following it in §2.1.
   https://doi.org/10.1007/978-3-031-30589-4_19
 -/
 
@@ -69,12 +69,21 @@ theorem IsRegularWord.hammingNorm_eq {x : Fin w × Fin m → ZMod 2} (hx : IsReg
       right_inv := fun _ ↦ rfl }
   rw [hammingNorm, ← Fintype.card_subtype, Fintype.card_congr e, Fintype.card_fin]
 
+/-- **Binary word from position choices.** For natural `w` and `m`, put a `1` at the
+chosen position `p j` in each of the `w` chunks of size `m` and put zeros elsewhere. -/
+def regularWordOfPositions (p : Fin w → Fin m) : Fin w × Fin m → ZMod 2 :=
+  fun c ↦ if c.2 = p c.1 then 1 else 0
+
+/-- **Entry of the word from position choices.** The entry at `c` is `1` precisely when its
+position `c.2` is the choice for chunk `c.1`, and `0` otherwise. -/
+@[simp] theorem regularWordOfPositions_apply (p : Fin w → Fin m) (c : Fin w × Fin m) :
+    regularWordOfPositions p c = if c.2 = p c.1 then 1 else 0 := rfl
+
 /-- **Position choices and regular words.** For any natural $w$ and $m$, the map that places a
 $1$ at position $p(j)$ of chunk $j$ and $0$ elsewhere is a bijection from all choices
 $p : \mathrm{Fin}(w) \to \mathrm{Fin}(m)$ onto the regular binary words with those chunk sizes. -/
 theorem bijOn_regularWord_of_positions :
-    Set.BijOn (fun (p : Fin w → Fin m) (c : Fin w × Fin m) ↦
-      if c.2 = p c.1 then (1 : ZMod 2) else 0) Set.univ {x | IsRegularWord x} := by
+    Set.BijOn (regularWordOfPositions (w := w) (m := m)) Set.univ {x | IsRegularWord x} := by
   refine ⟨?_, ?_, ?_⟩
   · intro p _
     rw [Set.mem_ofPred_eq]
