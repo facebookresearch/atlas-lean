@@ -1,6 +1,6 @@
 # Holomorphic $1$-forms of an abelian variety over $\mathbb{Q}$ with an action of a number field
 
-Let $A'$ be an [abelian variety](../../abelian-varieties/abelian-scheme.md) over $\mathbb{Q}$, with $\mathrm{End}(A')$ the ring of
+Let $A'$ be an [abelian variety](../../abelian-varieties/abelian-schemes/abelian-scheme.md) over $\mathbb{Q}$, with $\mathrm{End}(A')$ the ring of
 [endomorphisms](../../abelian-varieties/homomorphisms-of-abelian-schemes.md) of $A'_{\mathbb{C}}$, let $K$ be a subfield of $\mathbb{C}$ of finite
 degree over $\mathbb{Q}$ and $I$ the set of its embeddings into $\mathbb{C}$, and let
 $\theta' \colon K \to \mathrm{End}(A') \otimes \mathbb{Q}$ be a ring homomorphism with $\theta'(1) = \mathrm{id}_{A'}$ such that every
@@ -15,7 +15,7 @@ In particular $\dim A' = m\,[K : \mathbb{Q}]$.
 
 ## Depends on
 
-- [Abelian scheme](../../abelian-varieties/abelian-scheme.md)
+- [Abelian scheme](../../abelian-varieties/abelian-schemes/abelian-scheme.md)
 - [Homomorphisms of abelian schemes and commutativity](../../abelian-varieties/homomorphisms-of-abelian-schemes.md)
 - [Holomorphic $1$-forms and tangent space of a complex abelian variety](holomorphic-one-forms-and-tangent-space.md)
 
