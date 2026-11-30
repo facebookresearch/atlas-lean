@@ -29,4 +29,3 @@ Reaction–diffusion models of biological spread and spatial patterning, includi
 - [Chemotaxis, collective alignment and reaction-diffusion wavetrains](chemotaxis-alignment-and-wavetrains/README.md)
 
 - [Flux-based auxin canalization](flux-based-auxin-canalization/README.md)
-- [Morphogenesis and spatial pattern models](morphogenesis-and-spatial-pattern-models/README.md)

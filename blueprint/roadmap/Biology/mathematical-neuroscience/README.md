@@ -49,7 +49,3 @@ Models of excitable membranes and neurons: the Nernst potential and passive cabl
 - [Predicted information gain in embodied exploration](part-02/predicted-information-gain-in-embodied-exploration/README.md)
 - [Transducer-noise models of the psychometric function](part-02/transducer-noise-models-of-the-psychometric-function/README.md)
 - [Channel-noise-induced excitability in Morris–Lecar](channel-noise-induced-excitability-in-morris-lecar/README.md)
-- [Deterministic noise in Nagumo nerve-fibre models](deterministic-noise-in-nagumo-nerve-fibre-models/README.md)
-- [Direct-method information estimates for spike trains](direct-method-information-estimates-for-spike-trains/README.md)
-- [GnRH pulse and surge generator](gnrh-pulse-and-surge-generator/README.md)
-- [Motif-cumulant expansion of network coherence](motif-cumulant-expansion-of-network-coherence/README.md)

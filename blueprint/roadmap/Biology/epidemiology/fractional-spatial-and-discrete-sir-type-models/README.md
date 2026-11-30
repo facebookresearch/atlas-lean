@@ -5,3 +5,4 @@ Variants of the SIS, SIR and SAIR models with Caputo fractional time derivatives
 - [Caputo fractional SIS model](caputo-fractional-sis-model/README.md)
 - [Diffusive SIR model with vital dynamics](diffusive-sir-model-with-vital-dynamics/README.md)
 - [SAIR model with saturated incidence](sair-model-with-saturated-incidence/README.md)
+- [Discrete-time epidemic models as quadratic stochastic operators](discrete-time-epidemic-models-as-quadratic-stochastic-operators/README.md)

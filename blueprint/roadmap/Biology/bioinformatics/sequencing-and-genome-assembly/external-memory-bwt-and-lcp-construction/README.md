@@ -4,3 +4,4 @@ Compressed indexes for large read collections rest on the multi-string Burrowsâ€
 
 - [Merging multi-string BWTs with LCP computation](merging-multi-string-bwts-with-lcp-computation.md)
 - [Maximal repeats from a single scan of BWT and LCP](maximal-repeats-from-a-single-scan-of-bwt-and-lcp.md)
+- [XBWT indexing of aligned readsets](xbwt-indexing-of-aligned-readsets/README.md)

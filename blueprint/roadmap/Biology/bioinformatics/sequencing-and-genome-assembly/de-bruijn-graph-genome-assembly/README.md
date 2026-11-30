@@ -9,3 +9,5 @@
 - [The (k-1)-mer walk of a string is an Eulerian trail](zip-tail-kmers-perm.md)
 - [The (k-1)-mer walk of a string spells the string](spell-kmers.md)
 - [Every Eulerian trail spells a string with the same k-mer multiset](kmers-spell-perm.md)
+- [Compacted de Bruijn graphs of complete genomes](compacted-de-bruijn-graphs-of-complete-genomes/README.md)
+- [Variable-order de Bruijn graphs](variable-order-de-bruijn-graphs/README.md)

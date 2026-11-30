@@ -12,3 +12,4 @@ Information-theoretic and causal measures of neural dynamics, statistical models
 - [Marked point process time-rescaling](marked-point-process-time-rescaling/README.md)
 - [Predicted information gain in embodied exploration](predicted-information-gain-in-embodied-exploration/README.md)
 - [Transducer-noise models of the psychometric function](transducer-noise-models-of-the-psychometric-function/README.md)
+- [Direct-method information estimates for spike trains](direct-method-information-estimates-for-spike-trains/README.md)

@@ -5,3 +5,4 @@ Contact processes, interacting particle systems and lattice epidemic models on l
 - [Chase-escape predator–prey SIR dynamics](chase-escape-predator-prey-sir-dynamics/README.md)
 - [Traveling waves of lattice vaccination epidemic models](traveling-waves-of-lattice-vaccination-epidemic-models/README.md)
 - [Epidemic quasimetric on graphs](epidemic-quasimetric-on-graphs/README.md)
+- [SIR epidemic on a homogeneous tree](sir-epidemic-on-a-homogeneous-tree/README.md)

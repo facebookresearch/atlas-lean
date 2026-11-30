@@ -12,5 +12,3 @@
 - [Adaptive and temporal networks](adaptive-and-temporal-networks/README.md)
 - [Real-time growth rate of network epidemics with general infectivity](real-time-growth-rate-of-network-epidemics-with-general-infectivity/README.md)
 - [Metapopulation and mobility models](metapopulation-and-mobility-models/README.md)
-- [SEAIR epidemics on weighted mobility networks](seair-epidemics-on-weighted-mobility-networks/README.md)
-- [SIS epidemics on tie-decay networks](sis-epidemics-on-tie-decay-networks/README.md)

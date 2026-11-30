@@ -12,3 +12,4 @@
 - [Networked partial correlation](networked-partial-correlation/README.md)
 - [Time-varying gene network estimation](time-varying-gene-network-estimation/README.md)
 - [Zinc uptake regulation model](zinc-uptake-regulation-model/README.md)
+- [Three-stage model of protein production](three-stage-model-of-protein-production/README.md)
