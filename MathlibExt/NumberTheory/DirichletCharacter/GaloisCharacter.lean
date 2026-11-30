@@ -19,10 +19,10 @@ public import Mathlib.Topology.LocallyConstant.Basic
 /-!
 # Dirichlet characters as characters of the absolute Galois group of `ℚ`
 
-* `MetaMathlibExt.DirichletGalois.dirichletCharacter_comp_kappa`: composed with the homomorphism
-  `κ_N : Gal(L/ℚ) → (ℤ/Nℤ)ˣ` giving the action on the `N`-th roots of unity, a Dirichlet character
-  mod `N` is a character with finite image, continuous for the discrete topology, unramified at the
-  primes `p ∤ N`, sending a Frobenius element at `p` to `χ(p)`.
+* `MetaMathlibExt.DirichletGalois.dirichletCharacter_comp_kappa`: for `N ≥ 1`, composed with the
+  homomorphism `κ_N : Gal(L/ℚ) → (ℤ/Nℤ)ˣ` giving the action on the `N`-th roots of unity, a
+  Dirichlet character mod `N` is a character with finite image, continuous for the discrete
+  topology, unramified at the primes `p ∤ N`, sending a Frobenius element at `p` to `χ(p)`.
 
 ## References
 
@@ -38,7 +38,8 @@ open Polynomial
 
 namespace MetaMathlibExt.DirichletGalois
 
--- An `m`-th root of unity congruent to `1` modulo an ideal not containing `m` is `1`.
+-- In an integral domain, an `m`-th root of unity congruent to `1` modulo an ideal not containing
+-- `m` is `1`.
 theorem eq_one_of_pow_eq_one_of_sub_one_mem {S : Type*} [CommRing S] [IsDomain S]
     {Q : Ideal S} {η : S} {m : ℕ} (hη : η ^ m = 1) (h1 : η - 1 ∈ Q) (hm : (m : S) ∉ Q) :
     η = 1 := by
@@ -72,15 +73,15 @@ theorem natCast_notMem {S : Type*} [CommRing S] {P : Ideal S} (hP : P ≠ ⊤) {
   exact hP ((Ideal.eq_top_iff_one P).mpr
     (hab ▸ P.add_mem (P.mul_mem_left _ hpP) (P.mul_mem_left _ hNP)))
 
--- An `N`-th root of unity of a field is integral over `ℤ`.
+-- For `N ≥ 1`, an `N`-th root of unity of a field is integral over `ℤ`.
 theorem isIntegral_of_pow_eq_one {L : Type*} [Field L] {N : ℕ} [NeZero N] {ζ : L}
     (hζ : ζ ^ N = 1) : IsIntegral ℤ ζ :=
   IsIntegral.of_pow (Nat.pos_of_ne_zero (NeZero.ne N)) (by rw [hζ]; exact isIntegral_one)
 
 variable (L : Type*) [Field L] [CharZero L] [IsAlgClosed L] (N : ℕ) [NeZero N]
 
--- The homomorphism `Gal(L/ℚ) → (ℤ/Nℤ)ˣ` giving the action on the `N`-th roots of unity, the
--- mod-`N` cyclotomic character.
+-- For `N ≥ 1`, the homomorphism `Gal(L/ℚ) → (ℤ/Nℤ)ˣ` giving the action on the `N`-th roots of
+-- unity, the mod-`N` cyclotomic character.
 noncomputable def kappa : (L ≃ₐ[ℚ] L) →* (ZMod N)ˣ where
   toFun σ := modularCyclotomicCharacter L (HasEnoughRootsOfUnity.natCard_rootsOfUnity L N)
     σ.toRingEquiv
@@ -113,14 +114,14 @@ theorem kappa_eq_one (σ : L ≃ₐ[ℚ] L) (h : ∀ ζ : L, ζ ^ N = 1 → σ �
   rw [pow_val_natCast hζ, pow_one]
   exact h ζ hζ
 
-/-- **Dirichlet characters as characters of `Gal(Q̄/ℚ)`.** Let `L` be an algebraically closed field
-of characteristic zero, such as `Q̄`, and let `κ_N : Gal(L/ℚ) → (ℤ/Nℤ)ˣ` be the homomorphism giving
-the action on the `N`-th roots of unity (`σ ζ = ζ ^ a` for `a` representing `κ_N(σ)`). For a
-Dirichlet character `χ` mod `N`, the composite `χ ∘ κ_N : Gal(L/ℚ) → ℂˣ` has finite image, is
-continuous for the Krull topology and the discrete topology of `ℂ`, and, for every prime `p ∤ N` and
-every maximal ideal `P` over `p` of the integral closure `Z̄` of `ℤ` in `L` (a place above `p`), is
-trivial on the inertia group of `P` and sends every arithmetic Frobenius element at `P` (acting as
-`x ↦ x ^ p` on `Z̄ / P`) to `χ(p)`.
+/-- **Dirichlet characters as characters of `Gal(Q̄/ℚ)`.** Let `N ≥ 1`, let `L` be an algebraically
+closed field of characteristic zero, such as `Q̄`, and let `κ_N : Gal(L/ℚ) → (ℤ/Nℤ)ˣ` be the
+homomorphism giving the action on the `N`-th roots of unity (`σ ζ = ζ ^ a` for `a` representing
+`κ_N(σ)`). For a Dirichlet character `χ` mod `N`, the composite `χ ∘ κ_N : Gal(L/ℚ) → ℂˣ` has finite
+image, is continuous for the Krull topology and the discrete topology of `ℂ`, and, for every prime
+`p ∤ N` and every maximal ideal `P` over `p` of the integral closure `Z̄` of `ℤ` in `L` (a place
+above `p`), is trivial on the inertia group of `P` and sends every arithmetic Frobenius element at
+`P` (acting as `x ↦ x ^ p` on `Z̄ / P`) to `χ(p)`.
 
 Deligne and Serre, *Formes modulaires de poids 1*, Remarque 4.4, p. 514, and §8.1, p. 525. -/
 theorem dirichletCharacter_comp_kappa (χ : DirichletCharacter ℂ N) :
