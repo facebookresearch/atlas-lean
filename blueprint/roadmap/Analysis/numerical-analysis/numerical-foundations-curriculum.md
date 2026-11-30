@@ -111,7 +111,7 @@ Project: compute the extreme eigenvalues of a large sparse symmetric matrix by L
 Outcomes: derive conjugate gradients as energy-norm minimization over Krylov spaces and GMRES and MINRES as residual minimization; prove the polynomial bounds and the $\sqrt\kappa$ rate; explain the effect of nonnormality on GMRES.
 
 - [Conjugate gradient method](../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/README.md), [GMRES](../../LinearAlgebra/matrix-decompositions/gmres/README.md) and [projection methods for linear systems](stationary-iterative-methods/projection-methods-for-linear-systems/README.md).
-- [Convergence of Krylov subspace methods](../../LinearAlgebra/matrix-decompositions/convergence-of-krylov-subspace-methods/README.md): the [GMRES bound for diagonalizable matrices](../../LinearAlgebra/matrix-decompositions/convergence-of-krylov-subspace-methods/gmres-residual-bound-for-diagonalizable-matrices.md) and the [convergence of MINRES for positive definite matrices](../../LinearAlgebra/matrix-decompositions/convergence-of-krylov-subspace-methods/convergence-of-minres-for-positive-definite-matrices.md).
+- Their convergence: the [GMRES bound for diagonalizable matrices](../../LinearAlgebra/matrix-decompositions/gmres/gmres-residual-bound-for-diagonalizable-matrices.md) and the [convergence of MINRES for positive definite matrices](../../LinearAlgebra/matrix-decompositions/gmres/convergence-of-minres-for-positive-definite-matrices.md).
 
 Project: solve a two-dimensional Poisson problem and a convection–diffusion problem with CG, MINRES and restarted GMRES, and compare the residual histories with the bounds.
 
@@ -119,7 +119,7 @@ Project: solve a two-dimensional Poisson problem and a convection–diffusion pr
 
 Outcomes: transform a symmetric positive definite system by a symmetric positive definite preconditioner without losing symmetry; predict the effect of a preconditioner from the spectrum of $M^{-1}A$; use Jacobi, SSOR and incomplete Cholesky preconditioners; explain fill-in in sparse elimination and why ordering matters.
 
-- [Convergence of preconditioned conjugate gradients](../../LinearAlgebra/matrix-decompositions/convergence-of-krylov-subspace-methods/convergence-of-preconditioned-conjugate-gradients.md).
+- [Convergence of preconditioned conjugate gradients](../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/convergence-of-preconditioned-conjugate-gradients.md).
 - The NP-completeness of [minimum fill-in](../../TheoryOfComputation/np-completeness/graph-covering-and-domination/minimum-fill-in/README.md), which is why sparse direct solvers order heuristically.
 - [Communication lower bounds](../../ComputerScience/algebraic-and-numerical-algorithms/communication-lower-bounds/README.md) and [matrix multiplication algorithms](../../ComputerScience/algebraic-and-numerical-algorithms/matrix-multiplication-algorithms/README.md), for the cost model behind blocked and sparse kernels.
 
@@ -130,7 +130,7 @@ Project: precondition CG for a variable-coefficient diffusion matrix by Jacobi a
 Outcomes: approximate the range of a matrix by random sampling and bound the expected error by the tail singular values; estimate traces from matrix–vector products and compute their variances; solve consistent overdetermined systems by randomized row projections; use random embeddings that preserve norms.
 
 - [Randomized range finder](../../LinearAlgebra/matrix-decompositions/randomized-range-finder/README.md).
-- [Randomized trace estimation](../../LinearAlgebra/matrix-decompositions/randomized-trace-estimation/README.md) and the [randomized Kaczmarz method](../../LinearAlgebra/matrix-decompositions/randomized-kaczmarz-method/README.md).
+- [Randomized numerical linear algebra](../../LinearAlgebra/matrix-decompositions/randomized-numerical-linear-algebra/README.md): the [randomized Kaczmarz method](../../LinearAlgebra/matrix-decompositions/randomized-numerical-linear-algebra/randomized-kaczmarz-converges-in-expectation.md) and the [Rademacher trace estimator](../../LinearAlgebra/matrix-decompositions/randomized-numerical-linear-algebra/girard-hutchinson-trace-estimators.md), with [Hutchinson's randomized trace estimator](../../Biology/statistical-genetics/greml-and-haseman-elston-estimation-of-snp-herit/hutchinson-randomized-trace-estimator.md).
 - The [Johnson–Lindenstrauss lemma](../../Geometry/metric-geometry/johnson-lindenstrauss.md) and [matrix concentration inequalities](../../Probability/concentration-inequalities/matrix-concentration-inequalities/README.md).
 
 Project: compute a rank-$k$ approximation of an image or a kernel matrix by the randomized range finder with and without power iterations, and compare with the truncated SVD; estimate the trace of a matrix function with the Hutchinson estimator and check the predicted variance.

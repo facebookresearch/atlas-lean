@@ -1,6 +1,6 @@
 # Convergence of MINRES for positive definite matrices
 
-Let $n \ge 1$, let $A$ be a real symmetric positive definite $n \times n$ matrix with [spectral condition number](../conjugate-gradient-method/cond-num.md) $\kappa = \lambda_{\max}/\lambda_{\min}$, let $b \in \mathbb{R}^n$ and $m \in \mathbb{N}$. The $m$-th MINRES iterate $x_m$ is the vector of the Krylov space $\mathcal{K}_m(A, b)$ that minimizes $\|b - Ax\|_2$ there, that is, the $m$-th [GMRES iterate](../gmres/is-gmresiterate.md) from $x_0 = 0$ (MINRES computes it with the short Lanczos recurrence available for symmetric $A$). Then
+Let $n \ge 1$, let $A$ be a real symmetric positive definite $n \times n$ matrix with [spectral condition number](../conjugate-gradient-method/cond-num.md) $\kappa = \lambda_{\max}/\lambda_{\min}$, let $b \in \mathbb{R}^n$ and $m \in \mathbb{N}$. The $m$-th MINRES iterate $x_m$ is the vector of the Krylov space $\mathcal{K}_m(A, b)$ that minimizes $\|b - Ax\|_2$ there, that is, the $m$-th [GMRES iterate](is-gmresiterate.md) from $x_0 = 0$ (MINRES computes it with the short Lanczos recurrence available for symmetric $A$). Then
 
 $$\frac{\|b - A x_m\|_2}{\|b\|_2} \le 2 \left(\frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}\right)^m \qquad (b \ne 0).$$
 
@@ -10,12 +10,12 @@ Proof: the residual of $x_m$ is at most $\|p(A) b\|_2$ for every real polynomial
 
 ## Depends on
 
-- [GMRES iterate](../gmres/is-gmresiterate.md)
+- [GMRES iterate](is-gmresiterate.md)
 - [Spectral condition number of a positive definite matrix](../conjugate-gradient-method/cond-num.md)
 
 ## Proof depends on
 
-- [The GMRES polynomial bound](../gmres/rss-le-of-is-gmresiterate.md)
+- [The GMRES polynomial bound](rss-le-of-is-gmresiterate.md)
 
 ## Expansion
 
