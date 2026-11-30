@@ -111,13 +111,13 @@ noncomputable def transitionMatrix (α : ℝ) (n : ℕ) :
           (descPochhammer ℝ (mergedCount π B - 1)).eval ((mergedCount π B : ℝ) - 1 - α)
     else 0
 
-/-- A partition that does not coarsen `π` is not reached from `π`. -/
+-- A partition that does not coarsen `π` is not reached from `π`.
 theorem transitionMatrix_of_not_le (α : ℝ) {π π' : SamplePartition n} (h : ¬π ≤ π') :
     transitionMatrix α n π π' = 0 := by
   classical
   simp only [transitionMatrix, Matrix.of_apply, h, ite_false]
 
-/-- A block of `π` contains exactly one block of `π`, itself. -/
+-- A block of `π` contains exactly one block of `π`, itself.
 theorem mergedCount_of_mem {π : SamplePartition n} {B : Finset (Fin n)} (hB : B ∈ π.parts) :
     mergedCount π B = 1 := by
   rw [mergedCount, card_eq_one]
@@ -130,9 +130,9 @@ theorem mergedCount_of_mem {π : SamplePartition n} {B : Finset (Fin n)} (hB : B
   · rintro rfl
     exact ⟨hB, subset_refl _⟩
 
-/-- **No merger.** From a partition with `b` blocks, nothing merges with probability
-`α ^ (b - 1)`: the probability that the `b` blocks pick `b` distinct parts of the
-Poisson–Dirichlet(α, 0) mass partition. -/
+-- No merger: from a partition with `b` blocks, nothing merges with probability `α ^ (b - 1)`,
+-- the probability that the `b` blocks pick `b` distinct parts of the Poisson–Dirichlet(α, 0) mass
+-- partition.
 theorem transitionMatrix_self (α : ℝ) (π : SamplePartition n) :
     transitionMatrix α n π π = α ^ (#π.parts - 1) := by
   classical
@@ -143,8 +143,8 @@ theorem transitionMatrix_self (α : ℝ) (π : SamplePartition n) :
   simp only [transitionMatrix, Matrix.of_apply, le_refl, ite_true, hprod, mul_one]
   rw [mul_div_assoc, div_self (Nat.cast_ne_zero.2 (Nat.factorial_ne_zero _)), mul_one]
 
-/-- **Nonnegative entries.** For `0 ≤ α ≤ 1` every entry is nonnegative, as each factor
-`(k - 1 - α)_{k - 1} = (1 - α) (2 - α) ⋯ (k - 1 - α)` is. -/
+-- Nonnegative entries: for `0 ≤ α ≤ 1` every entry is nonnegative, as each factor
+-- `(k - 1 - α)_{k - 1} = (1 - α) (2 - α) ⋯ (k - 1 - α)` is.
 theorem transitionMatrix_nonneg {α : ℝ} (h0 : 0 ≤ α) (h1 : α ≤ 1) (π π' : SamplePartition n) :
     0 ≤ transitionMatrix α n π π' := by
   classical

@@ -33,7 +33,8 @@ into singletons is the path process of
 `MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Path`, driven by i.i.d. steps `ω` of
 law `inputMeasure Λ n`. Its transition function is `ctmcTransition (rateMatrix Λ n) t`
 `= exp (t • rateMatrix Λ n)`, and `lambdaFDD Λ n t x` is its finite-dimensional distribution
-from singletons at the times `t 0 ≤ ⋯ ≤ t k`.
+from singletons at the times `0 ≤ t 0 ≤ ⋯ ≤ t k`: the probability, under `inputMeasure Λ n`,
+that the path is at `x i` at time `t i` for every `i` (`lambdaFDD_eq_inputMeasure_real`).
 
 While at least two blocks remain, each block of the current partition is a branch of the
 genealogical tree of the sample; the tree ends at its root, when one block remains. The block
@@ -85,6 +86,8 @@ and `n ≥ 2`, receives no mutation, unlike under a Poisson process of positive 
 * `measurable_totalLength`, `measurable_externalLength`, `measurable_internalLength`: the
   branch lengths are random variables.
 * `fst_mutationMeasure`: adding the mutations leaves the law of the genealogy unchanged.
+* `lambdaFDD_eq_inputMeasure_real`: `lambdaFDD` is the finite-dimensional distribution of the
+  path process driven by `inputMeasure Λ n`.
 * `lambdaFDD_nonneg`: the finite-dimensional distributions are nonnegative at ordered times.
 
 ## References
@@ -370,11 +373,57 @@ from the partition into singletons `⊥` at time `0` and observed at the times
 `P t = ctmcTransition (rateMatrix Λ n) t = exp (t • rateMatrix Λ n)` the transition function of
 the chain, it is, by the Markov property, the time-`t 0` probability `P (t 0) ⊥ (x 0)` times the
 transition probabilities `P (t (i + 1) - t i) (x i) (x (i + 1))` between consecutive
-observations, as `CanningsKingman.kingmanFDD` is for Kingman's coalescent. The formula is defined
-for all real times `t i`; this reading needs `0 ≤ t 0 ≤ ⋯ ≤ t k`. -/
+observations, as `CanningsKingman.kingmanFDD` is for Kingman's coalescent. At such times it is the
+probability, under `inputMeasure Λ n`, that the path process started from `⊥` is at `x i` at
+time `t i` for every `i` (`lambdaFDD_eq_inputMeasure_real`). The formula is defined for all real
+times `t i`; this reading needs `0 ≤ t 0 ≤ ⋯ ≤ t k`. -/
 def lambdaFDD (n : ℕ) {k : ℕ} (t : Fin (k + 1) → ℝ) (x : Fin (k + 1) → SamplePartition n) : ℝ :=
   ctmcTransition (rateMatrix Λ n) (t 0) ⊥ (x 0) *
     ∏ i : Fin k, ctmcTransition (rateMatrix Λ n) (t i.succ - t i.castSucc) (x i.castSucc) (x i.succ)
+
+/-- **The finite-dimensional distributions of the path process.** At times
+`0 ≤ t 0 ≤ t 1 ≤ ⋯ ≤ t k`, `lambdaFDD Λ n t x` is the probability, under `inputMeasure Λ n`, that
+the Λ-coalescent of a sample of `n` genes started from the partition into singletons, the path
+process `ProbabilityTheory.ctmcPath (rateMatrix Λ n) ⊥` of
+`MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Path`, is at `x i` at time `t i` for
+every `i` (`ProbabilityTheory.IsRateMatrix.ctmcInputMeasure_real_ctmcPath_fdd`, with the time
+increments `t 0`, `t 1 - t 0`, …). -/
+theorem lambdaFDD_eq_inputMeasure_real (n : ℕ) {k : ℕ} {t : Fin (k + 1) → ℝ} (ht0 : 0 ≤ t 0)
+    (ht : Monotone t) (x : Fin (k + 1) → SamplePartition n) :
+    lambdaFDD Λ n t x =
+      (inputMeasure Λ n).real {ω | ∀ i, ctmcPath (rateMatrix Λ n) ⊥ ω (t i).toNNReal = x i} := by
+  have hnn : ∀ i, 0 ≤ t i := fun i => ht0.trans (ht (Fin.zero_le i))
+  have hinc : ∀ l : Fin k, 0 ≤ t l.succ - t l.castSucc := fun l =>
+    sub_nonneg.2 (ht (Fin.castSucc_le_succ l))
+  -- The time increments `t 0, t 1 - t 0, …`, whose partial sums are the times.
+  let s : Fin (k + 1) → ℝ≥0 :=
+    Fin.cons (t 0).toNNReal fun l : Fin k => (t l.succ - t l.castSucc).toNNReal
+  have hs0 : s 0 = (t 0).toNNReal := Fin.cons_zero _ _
+  have hss : ∀ l : Fin k, s l.succ = (t l.succ - t l.castSucc).toNNReal :=
+    fun l => Fin.cons_succ _ _ _
+  have hsum : ∀ i : Fin (k + 1), ∑ l ∈ Finset.Iic i, s l = (t i).toNNReal := by
+    intro i
+    induction i using Fin.induction with
+    | zero =>
+      have hIic : Finset.Iic (0 : Fin (k + 1)) = {0} := by
+        ext j
+        simp
+      rw [hIic, Finset.sum_singleton, hs0]
+    | succ i ih =>
+      have hIic : Finset.Iic i.succ = insert i.succ (Finset.Iic i.castSucc) := by
+        ext j
+        simp only [Finset.mem_Iic, Finset.mem_insert, Fin.le_castSucc_iff]
+        exact le_iff_eq_or_lt
+      rw [hIic, Finset.sum_insert (by simp), ih, hss,
+        ← Real.toNNReal_add (hinc i) (hnn _), sub_add_cancel]
+  have hset : {ω | ∀ i, ctmcPath (rateMatrix Λ n) ⊥ ω (t i).toNNReal = x i} =
+      {ω | ∀ i, ctmcPath (rateMatrix Λ n) ⊥ ω (∑ l ∈ Finset.Iic i, s l) = x i} := by
+    simp only [hsum]
+  rw [hset, inputMeasure, (isRateMatrix_rateMatrix Λ n).ctmcInputMeasure_real_ctmcPath_fdd,
+    Fin.prod_univ_succ, lambdaFDD, hs0, Real.coe_toNNReal _ ht0, Fin.castSucc_zero, Fin.cons_zero]
+  congr 1
+  refine Finset.prod_congr rfl fun l _ => ?_
+  rw [hss, Real.coe_toNNReal _ (hinc l), ← Fin.succ_castSucc, Fin.cons_succ]
 
 /-- At ordered times `0 ≤ t 0 ≤ ⋯ ≤ t k`, the finite-dimensional distributions of the
 Λ-coalescent are nonnegative, as every factor is an entry of the transition function of a rate

@@ -27,9 +27,13 @@ identifies the limit of the genealogy of a sample of `n` individuals, on the tim
 `⌊t / c_N⌋` given by the probability `c_N` that two individuals have the same parent:
 Kingman's coalescent for `α ≥ 2`, the Beta(2 - α, α)-coalescent for `1 ≤ α < 2`, and, with time
 measured in generations, the discrete-time Poisson–Dirichlet(α, 0)-coalescent, which has
-simultaneous multiple mergers, for `0 < α < 1`. The order of `1 / c_N` is `1`, `log N`,
-`N ^ (α - 1)`, `N / log N` or `N` (Lemmas 13 and 16 and Theorem 4(d)), and
-`c_N ∼ N E[(X_1)_2 / S_N ^ 2 · 1{S_N ≥ N}]` (Lemma 6).
+simultaneous multiple mergers, for `0 < α < 1`. Divided by `1`, `log N`, `N ^ (α - 1)`,
+`N / log N` or `N` according to `α`, `1 / c_N` has a positive limit, as displayed in Eldon (2026,
+Eq. (15)); these are limits, stronger than the order of magnitude `1 / c_N ≍ f(N)`. Schweinsberg
+proves them for `α < 1`, where `c_N → 1 - α` (proof of Theorem 4(d), p. 137), for `α = 1`
+(Lemma 16) and for `1 < α < 2` (Lemma 13); for `α = 2` and `α > 2` he proves only the lower
+bounds of Lemma 6, Eq. (18), and Lemma 10. Finally `c_N ∼ N E[(X_1)_2 / S_N ^ 2 · 1{S_N ≥ N}]`
+(Lemma 6).
 
 The ancestral partition of the sample is the Markov chain with one-generation transition matrix
 `CanningsKingman.ancestralMatrix`, and the convergence is that of the finite-dimensional
@@ -39,10 +43,10 @@ The limits are given by `CanningsKingman.kingmanFDD`, `LambdaPartitionCoalescent
 
 Sources: J. Schweinsberg, "Coalescent processes obtained from supercritical Galton–Watson
 processes", Stochastic Process. Appl. 106 (2003), 107–139, doi:10.1016/S0304-4149(03)00028-0,
-Theorem 4 and Lemmas 6, 13 and 16; B. Eldon, "Gene genealogies in haploid populations evolving
-according to sweepstakes reproduction", Bull. Math. Biol. 88 (2026), article 166,
-doi:10.1007/s11538-026-01736-x, numbered as in the preprint arXiv:2601.09537v2: Definitions 2.2,
-2.4, 2.6 and 2.8, Eqs. (12) and (14), Theorem 2.9 with Eqs. (15) and (16).
+Theorem 4 with its proof and Lemmas 6, 10, 13 and 16; B. Eldon, "Gene genealogies in haploid
+populations evolving according to sweepstakes reproduction", Bull. Math. Biol. 88 (2026),
+article 166, doi:10.1007/s11538-026-01736-x, numbered as in the preprint arXiv:2601.09537v2:
+Definitions 2.2, 2.4, 2.6 and 2.8, Eqs. (12) and (14), Theorem 2.9 with Eqs. (15) and (16).
 -/
 
 @[expose] public section
@@ -84,8 +88,11 @@ finite-dimensional distributions at given generations. Assume that `E X_1 > 1`, 
    started from singletons, at the same generations
    (`PoissonDirichletCoalescent.transitionMatrix`, Eldon's Definition 2.6 and Eq. (12));
 4. there is `c > 0` such that `1 / c_N` divided by `1`, `log N`, `N ^ (α - 1)`, `N / log N` or
-   `N` converges to `c`, according as `α < 1`, `α = 1`, `1 < α < 2`, `α = 2` or `α > 2`
-   (Eldon's Eq. (15));
+   `N` converges to `c`, according as `α < 1`, `α = 1`, `1 < α < 2`, `α = 2` or `α > 2`: the
+   limits displayed in Eldon's Eq. (15). These are limits, stronger than the order of magnitude
+   `1 / c_N ≍ f(N)`. Schweinsberg proves them for `α < 1`, where `c_N → 1 - α` (proof of
+   Theorem 4(d), p. 137), for `α = 1` (Lemma 16) and for `1 < α < 2` (Lemma 13); for `α = 2`
+   and `α > 2` he proves only the lower bounds of Lemma 6, Eq. (18), and Lemma 10;
 5. `c_N ∼ N E[(X_1)_2 / S_N ^ 2 · 1{S_N ≥ N}]`, with `(x)_2 = x (x - 1)` (`Nat.descFactorial`)
    and the expectation under `offspringLaw p N`: the ratio of the two sides tends to `1`. The
    right side is written `E[∑_i (X_i)_2 / S_N ^ 2 · 1{S_N ≥ N}]`, which is the same, as the
@@ -98,10 +105,12 @@ matrix of partitions with more than `N` blocks are those of the identity; where 
 `N ≤ 1`, `⌊t / c_N⌋ = 0`; `x / 0 = 0` and `Real.log 0 = 0`. These concern finitely many `N` and
 do not affect the limits.
 
-Sources: J. Schweinsberg, Stochastic Process. Appl. 106 (2003), 107–139, Theorem 4 (parts 1–3),
-Lemmas 13 and 16 and Theorem 4(d) (part 4), Lemma 6 and Eq. (17) (part 5); B. Eldon,
-Bull. Math. Biol. 88 (2026), article 166, preprint arXiv:2601.09537v2, Theorem 2.9 with Eq. (15)
-and the display after Eq. (16), the model of Definition 2.8 and the tail condition Eq. (14). -/
+Sources: J. Schweinsberg, Stochastic Process. Appl. 106 (2003), 107–139: Theorem 4 (parts 1–3);
+for part 4, the proof of Theorem 4(d), p. 137 (`α < 1`), Lemma 16 (`α = 1`) and Lemma 13
+(`1 < α < 2`), and for `α = 2` and `α > 2` only the lower bounds of Lemma 6, Eq. (18), and
+Lemma 10; Lemma 6 and Eq. (17) (part 5). B. Eldon, Bull. Math. Biol. 88 (2026), article 166,
+preprint arXiv:2601.09537v2: Theorem 2.9 (parts 1–3), Eq. (15) (part 4, every `α`), the display
+after Eq. (16) (part 5), the model of Definition 2.8 and the tail condition Eq. (14). -/
 theorem_wanted tendsto_chainFDD_supercriticalSampling (p : PMF ℕ) {α C : ℝ} (hα : 0 < α)
     (hC : 0 < C) (hmean : 1 < ∑' k : ℕ, (k : ℝ≥0∞) * p k)
     (htail : Tendsto (fun x : ℝ => x ^ α * (p.toMeasure {k : ℕ | x ≤ k}).toReal) atTop

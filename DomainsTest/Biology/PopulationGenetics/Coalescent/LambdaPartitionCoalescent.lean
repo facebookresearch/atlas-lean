@@ -20,7 +20,8 @@ lengths: `I + E = L`, no branch at all for a single gene, no internal branch for
 `L = E = 2` for two Bolthausen–Sznitman genes that merge after time `1` and stay at the root.
 For the mutations: the genealogy keeps its law, and a zero mutation rate puts no mutation
 anywhere. For the finite-dimensional distributions: observed at time `0`, the chain is at the
-singletons, and at ordered times the distributions are nonnegative.
+singletons, so the path process driven by `inputMeasure Λ n` starts there almost surely, and at
+ordered times the distributions are nonnegative.
 -/
 
 @[expose] public section
@@ -208,6 +209,14 @@ example (Λ : Measure I) [IsFiniteMeasure Λ] (n : ℕ) :
 example (Λ : Measure I) [IsFiniteMeasure Λ] (n : ℕ) (π : SamplePartition n) :
     lambdaFDD Λ n (k := 0) (fun _ => 0) (fun _ => π) = if ⊥ = π then 1 else 0 := by
   simp [lambdaFDD, Matrix.one_apply]
+
+/-- The path process driven by `inputMeasure Λ n` starts from the singletons: at time `0` it is
+at `⊥` almost surely, by `lambdaFDD_eq_inputMeasure_real` with the single observation time `0`. -/
+example (Λ : Measure I) [IsFiniteMeasure Λ] (n : ℕ) :
+    (inputMeasure Λ n).real {ω | ctmcPath (rateMatrix Λ n) ⊥ ω 0 = ⊥} = 1 := by
+  have h := lambdaFDD_eq_inputMeasure_real Λ n (k := 0) (t := fun _ => 0) le_rfl
+    (fun _ _ _ => le_rfl) (fun _ => ⊥)
+  simpa [lambdaFDD] using h.symm
 
 /-- Observed at the ordered times `0 ≤ 1 ≤ 2`, the Bolthausen–Sznitman coalescent of four genes
 has nonnegative finite-dimensional distributions. -/
