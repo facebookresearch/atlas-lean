@@ -1743,6 +1743,7 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn('href="../../../../stylesheets/atlas-cards.css"', topic)
         self.assertNotIn("atlas-card\"", site[f"roadmap/{T}/c/index.html"].decode())
 
+    @unittest.skipIf(shutil.which("node") is None, "needs Node.js to run the explorer's rewrite")
     def test_an_old_explorer_bookmark_through_a_page_only_folder_is_rewritten_in_the_built_site(self) -> None:
         # The only row moves the page p/x out of p, whose folder page stays with nothing below it, indexed as a node at
         # its own page. In the built site, the bookmark dependencies/scopes/A/f/t/p.html#node=A/f/t/p/x runs its

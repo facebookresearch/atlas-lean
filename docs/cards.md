@@ -249,8 +249,9 @@ python scripts/cards.py rollup build/cards.json --dependencies build/lean-depend
 
 ## Move ledger
 
-The move ledger records, one JSON object per line, never rewritten, every change that retires an address
-(paths are Autoform ids: below `roadmap/`, without `.md`):
+The move ledger records, one JSON object per line, never rewritten, every change that retires an address, but the
+removal of an emptied plain folder's page, which the check accepts with no row (below); paths are Autoform ids, below
+`roadmap/` and without `.md`:
 
 - a moved statement page: `{"page": "<old path>", "to": "<new path>", "article_id": "af_..."}`;
 - a moved or renamed folder that keeps its id: `{"folder": "<old path>", "to": "<new path>", "article_id": "af_..."}`;
@@ -412,10 +413,12 @@ owns what, the base's rows being published history:
   alone; no other article, page or folder, nor any file holds its address; a row of the ledger, the frozen file's
   or a fragment's, published or new, leaves an address below it; and the site keeps a route for its old address,
   which the check finds by replaying the ledger with the site hook's own resolution on render's index of the
-  checkout. A warning then says where that route leads, as a row says it (a folder row, or the retirement of the
-  card the folder was) or as the hook infers it, in the ledger's order. Otherwise its folder page stays: another
-  article holding its address is said, and with no row below it the check says its old address would lead nowhere
-  only when the site would keep no route for it either;
+  checkout, built from Autoform's graph of it as render builds it (a folder whose folder page says
+  `published: false`, which render leaves out of the site, is left out with all it holds). A warning then says
+  where that route leads, as a row says it (a folder row, or the retirement of the card the folder was) or as the
+  hook infers it, in the ledger's order. Otherwise its folder page stays: another article holding its address is
+  said, and with no row below it the check says its old address would lead nowhere only when the site would keep
+  no route for it either;
 - every card of the base that is no card any more, gone or declassified, has its retirement (a
   declassified folder may keep its `id` as a plain folder).
 

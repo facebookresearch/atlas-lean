@@ -2195,6 +2195,38 @@ class EmptiedFolders(FolderRemoval):
         self.assertEqual((table, notices), ({f"{g}/e/q": f"{g}/e", f"{g}/e/q/x": f"{g}/live/x"},
                                             {f"{g}/e/q": "../index.html"}))
 
+    def test_an_unpublished_folder_below_holds_nothing_the_site_publishes(self) -> None:
+        # e's folder page goes; s's stays, and holds only s/u, whose folder page says `published: false`; the only row
+        # leaves s/u/x. Render leaves s/u out of the site, so s holds nothing it publishes and render indexes it as a
+        # node at its own page: the hook's search for gone folders goes on past s, and e keeps a route, to groups. The
+        # check finds it so, on Autoform's graph, s/u having no entry in the index it replays the hook on.
+        g = self.g
+        self.folder(f"{g}/live/README.md", "Live", ["x.md"], {"id": af(91)})
+        self.leaf(f"{g}/live/x.md", 92)
+        self.folder(f"{g}/e/s/README.md", "S", [], {"id": af(95)})
+        self.page(f"{g}/e/s/u/README.md", "---\npublished: false\n---\n# U\n", {"id": af(96)})
+        base = self.base(gone={f"{g}/e/README.md": {"id": af(93)}})
+        rows = [{"page": f"{g}/e/s/u/x", "to": f"{g}/live/x", "article_id": af(92)}]
+        errors, warnings = cards.check(base_ledger=self.ledger(rows), base_annotations=base)
+        self.assertEqual((errors, warnings), ([], [self.note(f"{g}/e", 93, g, "card-moves.jsonl:1")]))
+        index = cards.render_index()
+        self.assertEqual((index[f"{g}/e/s"]["kind"], index[f"{g}/e/s"]["path"]), ("node", f"roadmap/{g}/e/s/index.html"))
+        self.assertNotIn(f"{g}/e/s/u", index)
+
+    def test_a_wiki_autoform_refuses_leaves_the_route_untold(self) -> None:
+        # The index comes from Autoform's graph of the checkout: a wiki Autoform refuses gives none, and the removal is
+        # refused, saying why, rather than taken on a guess.
+        g = self.g
+        rows = self.retained("q")
+        self.page(f"{g}/live/bad.md", "---\npublished: false\n---\n# Bad\n", {"id": af(97)})
+        base = self.base(gone={f"{g}/e/README.md": {"id": af(93)}})
+        errors = cards.check(base_ledger=self.ledger(rows), base_annotations=base)[0]
+        said = [error for error in errors if f"{g}/e (" in error]
+        self.assertEqual(len(said), 1, errors)
+        self.assertTrue(said[0].startswith(f"{cards.MOVES}: {g}/e ({af(93)}) is emptied and its folder page is gone, "
+                                           "but where the site hook would lead its old address cannot be told: "
+                                           "Autoform cannot load the wiki: "), said)
+
 
 class StrictSideCases(FolderRemoval):
     """The strict side's cases of the removal of an emptied folder's page, each with what `check the cards` says and,
@@ -2384,8 +2416,10 @@ class StrictSideCases(FolderRemoval):
 
 class RenderIndex(Vault):
     """cards.render_index, the index the check replays the site hook with, is render's as pinned Autoform writes it:
-    the kinds and folder documents below, taken from a render of this very layout, hidden entries included, with
-    Autoform b1fe52ba."""
+    the kinds and folder documents below, and, for every entry, what the hook reads of it (Pages), compared with a
+    render of this very layout by the Autoform installed, the pinned one, so that a pin whose render indexes folders
+    otherwise fails here. Hidden entries change nothing, and a folder whose folder page says `published: false` has no
+    entry, with all it holds."""
 
     def test_render_index_matches_a_pinned_render(self) -> None:
         g = "Algebra/groups"
@@ -2399,6 +2433,9 @@ class RenderIndex(Vault):
         self.leaf(f"{g}/v/b.md", 9, facts=None)
         self.folder(f"{g}/w/sub/README.md", "Sub", ["c.md"])
         self.leaf(f"{g}/w/sub/c.md", 11, facts=None)
+        self.folder(f"{g}/x/README.md", "X", [])
+        self.page(f"{g}/x/y/README.md", "---\npublished: false\n---\n# Y\n\n- [z](z.md)\n")
+        self.leaf(f"{g}/x/y/z.md", 12, facts=None)
         self.write()
         # Hidden entries, which pinned render leaves out at any depth: none changes the index.
         for hidden in ("q/.scratch/README.md", "q/.draft.md", "p/.notes/x.md", ".hidden/README.md"):
@@ -2409,7 +2446,8 @@ class RenderIndex(Vault):
         pinned = {"T": ("scope", "T/index.html"), "T/p": ("node", "T/p/index.html"), "T/q": ("scope", "T/q/index.html"),
                   "T/q/a": ("node", None), "T/r": ("node", "T/r/index.html"), "T/s": ("scope", "T/s/index.html"),
                   "T/s/u": ("node", "T/s/u/index.html"), "T/v": ("scope", "T/v/index.html"), "T/v/b": ("node", None),
-                  "T/w/sub": ("scope", "T/w/sub/index.html"), "T/w/sub/c": ("node", None)}
+                  "T/w/sub": ("scope", "T/w/sub/index.html"), "T/w/sub/c": ("node", None),
+                  "T/x": ("node", "T/x/index.html")}
         entries = cards.render_index()
         found = {}
         for node, entry in entries.items():
@@ -2420,6 +2458,22 @@ class RenderIndex(Vault):
         self.assertEqual(found, pinned)
         self.assertNotIn(f"{g}/w", entries)
         self.assertEqual(entries["roadmap"]["kind"], "scope")
+        # The installed Autoform's own render of the layout: the same entries, each with what the hook reads of it.
+        (wiki.VAULT / "coverage").mkdir()
+        (wiki.VAULT / "coverage" / "README.md").write_text(
+            "---\nkind: coverage\nstatus: in-progress\n---\n\n# Coverage\n\n| Area | Coverage | Evidence |\n"
+            "| --- | --- | --- |\n| Algebra | DECOMPOSED | [Algebra](../roadmap/Algebra/README.md) |\n")
+        output = self.tmp / "site-src"
+        rendered = subprocess.run([sys.executable, "-m", "autoform_cli", "render", str(wiki.VAULT), "--output",
+                                   str(output)], cwd=self.tmp, capture_output=True, text=True)
+        self.assertEqual(rendered.returncode, 0, rendered.stdout + rendered.stderr)
+        hook = load_hook()
+        written = hook.read_index(json.loads((output / hook.INDEX).read_text(encoding="utf-8")))
+
+        def read(pages) -> dict[str, tuple[bool, bool, bool]]:
+            return {node: (pages.leaf(node), pages.folder(node), pages.folder_page(node)) for node in pages.entries}
+
+        self.assertEqual(read(hook.Pages(entries)), read(hook.Pages(written)))
 
 
 class InMathlib(Vault):
