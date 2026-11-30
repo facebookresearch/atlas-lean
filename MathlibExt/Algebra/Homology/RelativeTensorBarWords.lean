@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Algebra.Homology.RelativeTensorBarComparison
+public import MathlibExt.Algebra.Homology.RelativeTensorBar
 public import Mathlib.LinearAlgebra.PiTensorProduct.Basic
 public import Mathlib.LinearAlgebra.TensorProduct.Associator
 public import Mathlib.Data.Fin.Tuple.Basic
@@ -21,8 +21,9 @@ For a commutative ring k, a possibly noncommutative k-algebra R and a k-module X
 tensor-monad object T^d(X), T=R ⊗_k −, is canonically isomorphic to R^{⊗d} ⊗_k X. Splitting off
 the first factor gives its recursive coordinates. For a right R-module M and left R-module N in
 the same module-category universe, this identifies degree d of the relative bar construction
-with M ⊗_k (R^{⊗d} ⊗_k N). Pure ordered tensors determine maps from these objects; adjacent
-multiplication retains the order of the algebra factors.
+with M ⊗_k (R^{⊗d} ⊗_k N). Pure ordered tensors determine maps from these objects. The explicit
+degree-two interior-face law below multiplies its two algebra factors in their displayed order.
+An all-degree formula for every interior position is not asserted here.
 -/
 
 @[expose] public section
@@ -314,6 +315,57 @@ theorem barPure_ext (M : ModuleCat.{u} Rᵐᵒᵖ) (N : ModuleCat.{u} R) (d : �
       simp only [ModuleCat.hom_comp, LinearMap.comp_apply,
         TensorProduct.tmul_add, map_add] at h₁ h₂ ⊢
       rw [h₁, h₂]
+
+/-- The degree-one tensor-monad coordinates are the ordinary pure tensor r⊗x. -/
+theorem powerPure_one (X : ModuleCat.{u} k) (a : Fin 1 → R) (x : X) :
+    powerPure k R 1 X a x = a 0 ⊗ₜ[k] x := by
+  have h := powerPure_succ k R 0 X a x
+  change powerPure k R 1 X a x = a 0 ⊗ₜ[k] powerPure k R 0 X (Fin.tail a) x at h
+  simpa only [powerPure_zero] using h
+
+/-- The degree-two tensor-monad coordinates retain the displayed factor order. -/
+theorem powerPure_two (X : ModuleCat.{u} k) (a : Fin 2 → R) (x : X) :
+    powerPure k R 2 X a x = a 0 ⊗ₜ[k] (a 1 ⊗ₜ[k] x) := by
+  have h := powerPure_succ k R 1 X a x
+  change powerPure k R 2 X a x = a 0 ⊗ₜ[k] powerPure k R 1 X (Fin.tail a) x at h
+  simpa only [powerPure_one, Fin.tail] using h
+
+/-- Tensor-monad multiplication applies the algebra multiplication in the order r,s. -/
+theorem tensorMonad_mu_tmul (X : ModuleCat.{u} k) (r s : R) (x : X) :
+    ((Monad.tensorMonad (ringUnderlying k R)).μ.app X).hom
+        (r ⊗ₜ[k] (s ⊗ₜ[k] x)) = (r * s) ⊗ₜ[k] x := by
+  rw [Monad.tensorMonad_mu_app, tensorLeftTensor_inv_app]
+  change (MonObj.mul ⊗ₘ 𝟙 X).hom
+    ((α_ (ringUnderlying k R) (ringUnderlying k R) X).inv.hom
+      (r ⊗ₜ[k] (s ⊗ₜ[k] x))) = (r * s) ⊗ₜ[k] x
+  rw [ModuleCat.MonoidalCategory.associator_inv_apply,
+    ModuleCat.MonoidalCategory.tensorHom_tmul]
+  rfl
+
+/-- The single interior face in degree two merges the two algebra factors of an ordered
+barPure tensor. The right and left coefficient modules may be arbitrary; R need not commute. -/
+theorem barPure_d_one (M : ModuleCat.{u} Rᵐᵒᵖ) (N : ModuleCat.{u} R)
+    (x : M) (a : Fin 2 → R) (y : N) :
+    ((literalBar k R M N).map (SimplexCategory.δ (1 : Fin 3)).op).hom
+        (barPure k R M N 2 x a y) =
+      barPure k R M N 1 x (mergeTuple a (0 : Fin 1)) y := by
+  letI : ModObj (ringUnderlying k R) (leftUnderlying k R N) := leftModObj k R N
+  change (((Monad.monoidalBar (rightUnderlying k R M) (ringUnderlying k R)
+    (leftUnderlying k R N) (rightAction k R M) (rightAction_one k R M)
+    (rightAction_assoc k R M)).map (SimplexCategory.δ (1 : Fin 3)).op).app
+      (Discrete.mk PUnit.unit)).hom (barPure k R M N 2 x a y) = _
+  rw [Monad.monoidalBar_dInterior (rightUnderlying k R M) (ringUnderlying k R)
+    (leftUnderlying k R N) (rightAction k R M) (rightAction_one k R M)
+    (rightAction_assoc k R M) 1 (0 : Fin 1)]
+  simp only [barPure_val, powerPure_two, powerPure_one]
+  change (𝟙 (rightUnderlying k R M) ⊗ₘ
+    (Monad.tensorMonad (ringUnderlying k R)).μ.app (leftUnderlying k R N)).hom
+      ((show (rightUnderlying k R M).carrier from x) ⊗ₜ[k]
+        (a 0 ⊗ₜ[k] (a 1 ⊗ₜ[k] (show (leftUnderlying k R N).carrier from y)))) =
+    (show (rightUnderlying k R M).carrier from x) ⊗ₜ[k]
+      ((mergeTuple a (0 : Fin 1)) 0 ⊗ₜ[k] (show (leftUnderlying k R N).carrier from y))
+  rw [ModuleCat.MonoidalCategory.tensorHom_tmul, tensorMonad_mu_tmul]
+  rfl
 
 end ModuleCat.RelativeTensorBar
 
