@@ -13,8 +13,9 @@ public import CSLibExt.Languages.LambdaCalculus.EffectHandlers.Substitution
 # Type safety of the effect-handler calculus
 
 Progress, preservation and safety for the fine-grain call-by-value calculus with deep handlers of
-`CSLibExt.Languages.LambdaCalculus.EffectHandlers.Basic`. A typed computation calls only operations
-of its effect set that no enclosing handler catches (`HasCTy.mem_of_unhandled`), so an answer of a
+`CSLibExt.Languages.LambdaCalculus.EffectHandlers.Basic`. In a typed computation, an operation
+call that no enclosing handler catches lies in the computation's effect set
+(`HasCTy.mem_of_unhandled`); calls that an enclosing handler catches need not. So an answer of a
 pure computation, one whose effect set is empty, is a returned value (`HasCTy.ret_of_answer`).
 Steps preserve types in every context (`HasCTy.preservation`), and a closed typed computation is an
 answer or steps (`HasCTy.progress`); a closed pure computation returns or steps
@@ -94,8 +95,9 @@ private theorem ECtxTy.mem_eff {Γ : List (VTy Op)} {E : ECtx Op} {C₀ C : CTy 
     | hdl _ _ hΔ => exact hΔ (Finset.mem_sdiff.mpr ⟨ih ho'.2 h₀, ho'.1⟩)
 
 /-- **An uncaught operation lies in the effect set.** If `E[op o v]` has type `A ! Δ` in any
-context and no handler of `E` handles `o`, then `o ∈ Δ` (Bauer and Pretnar 2014, Theorem 4.1,
-the case `ι#op ∈ ∆`). -/
+context and no handler of `E` handles `o`, then `o ∈ Δ`. This is an open-context analogue of the
+case `ι#op ∈ ∆` of Bauer and Pretnar 2014, Theorem 4.1, which is stated for closed
+computations. -/
 theorem HasCTy.mem_of_unhandled {Γ : List (VTy Op)} {E : ECtx Op} {o : Op} {v : Val Op}
     {A : VTy Op} {Δ : Finset Op} (h : HasCTy sig Γ (E.plug (.op o v)) ⟨A, Δ⟩)
     (hE : o ∉ E.handled) : o ∈ Δ := by
@@ -152,8 +154,9 @@ private theorem HasClauses.lookup {Γ : List (VTy Op)} {B : VTy Op} {Δ' : Finse
           simpa only [List.lookup_cons, hb] using h
         exact HasClauses.lookup hcls h'
 
-/-- **Preservation.** A step preserves the type of a computation in every context (Bauer and
-Pretnar 2014, Theorem 4.1). -/
+/-- **Preservation.** A step preserves the type of a computation in every context. This is an
+open-context analogue of preservation in Bauer and Pretnar 2014, Theorem 4.1, which is stated
+for closed computations. -/
 theorem HasCTy.preservation {Γ : List (VTy Op)} {c c' : Comp Op} {C : CTy Op}
     (h : HasCTy sig Γ c C) (hs : Step c c') : HasCTy sig Γ c' C := by
   induction hs generalizing C with
@@ -253,23 +256,23 @@ theorem HasCTy.progress {c : Comp Op} {C : CTy Op} (h : HasCTy sig [] c C) :
           fun hmem => (Finset.mem_union.mp hmem).elim ho hE⟩)
     · exact .inr ⟨_, .handleCong hs⟩
 
-/-- **Progress for pure computations.** A closed computation of type `A ! ∅` returns a value or
-takes a step (Pretnar 2015, Theorem 4.2, at the empty effect set). -/
+/-- **Progress for closed pure computations.** A closed computation of type `A ! ∅` returns a
+value or takes a step (Pretnar 2015, Theorem 4.2, at the empty effect set). -/
 theorem HasCTy.progress_pure {c : Comp Op} {A : VTy Op} (h : HasCTy sig [] c ⟨A, ∅⟩) :
     (∃ v, c = .ret v) ∨ ∃ c', Step c c' := by
   rcases HasCTy.progress h with ha | hs
   · exact .inl (HasCTy.ret_of_answer h ha)
   · exact .inr hs
 
-/-- **Typed computations reach only answers or reducible computations.** Every computation
-reachable from a closed typed computation is an answer or takes a step; this is the type-safety
-schema at progress and preservation. -/
+/-- **Closed typed computations reach only answers or reducible computations.** Every
+computation reachable from a closed typed computation is an answer or takes a step; this is the
+type-safety schema at progress and preservation. -/
 theorem final_or_step {c c' : Comp Op} {C : CTy Op} (h : HasCTy sig [] c C)
     (hr : Relation.ReflTransGen Step c c') : c'.Answer ∨ ∃ c'', Step c' c'' := by
   exact TypeSafety.final_or_step_of_reflTransGen Step Comp.Answer (fun c C => HasCTy sig [] c C)
     (fun hs => HasCTy.progress hs) (fun _ _ _ hab ha => HasCTy.preservation ha hab) h hr
 
-/-- **Typed computations never get stuck.** No computation reachable from a closed typed
+/-- **Closed typed computations never get stuck.** No computation reachable from a closed typed
 computation is a normal form that is not an answer; this is the type-safety schema at progress
 and preservation. -/
 theorem not_stuck {c c' : Comp Op} {C : CTy Op} (h : HasCTy sig [] c C)
@@ -277,7 +280,7 @@ theorem not_stuck {c c' : Comp Op} {C : CTy Op} (h : HasCTy sig [] c C)
   exact TypeSafety.not_stuck_of_reflTransGen Step Comp.Answer (fun c C => HasCTy sig [] c C)
     (fun hs => HasCTy.progress hs) (fun _ _ _ hab ha => HasCTy.preservation ha hab) h hr
 
-/-- **Terminating pure computations return a typed value.** If a closed computation of type
+/-- **Terminating closed pure computations return a typed value.** If a closed computation of type
 `A ! ∅` reaches a normal form, that normal form returns a closed value of type `A` (Bauer and
 Pretnar 2014, Corollary 4.2). -/
 theorem ret_of_normal_pure {c c' : Comp Op} {A : VTy Op} (h : HasCTy sig [] c ⟨A, ∅⟩)

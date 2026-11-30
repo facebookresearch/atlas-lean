@@ -26,8 +26,10 @@ canonical state interpreter. The first program needs the handler re-installed by
 of the `set` call, so it fails under shallow handling.
 
 Further checks apply the safety theorems to the programs of the basic tests: the handled state
-program and the deep-handling program are typed pure computations, so they return or step, and the
-uncaught call of the basic tests lies in its effect set.
+program and the deep-handling program are closed typed pure computations, so they return or step,
+and the uncaught call of the basic tests lies in its effect set. A last check shows that progress
+needs closedness: in the context `x : bool`, `if x then return () else return ()` is a pure typed
+computation that is normal and no answer.
 -/
 
 @[expose] public section
@@ -67,22 +69,22 @@ theorem progress_pin {c : Comp Op} {C : CTy Op} (h : HasCTy sig [] c C) :
     c.Answer ∨ ∃ c', Step c c' :=
   HasCTy.progress h
 
-/-- Pin: progress for pure computations. -/
+/-- Pin: progress for closed pure computations. -/
 theorem progress_pure_pin {c : Comp Op} {A : VTy Op} (h : HasCTy sig [] c ⟨A, ∅⟩) :
     (∃ v, c = .ret v) ∨ ∃ c', Step c c' :=
   HasCTy.progress_pure h
 
-/-- Pin: reachable computations are answers or step. -/
+/-- Pin: computations reachable from a closed typed one are answers or step. -/
 theorem final_or_step_pin {c c' : Comp Op} {C : CTy Op} (h : HasCTy sig [] c C)
     (hr : Relation.ReflTransGen Step c c') : c'.Answer ∨ ∃ c'', Step c' c'' :=
   final_or_step h hr
 
-/-- Pin: reachable computations are not stuck. -/
+/-- Pin: computations reachable from a closed typed one are not stuck. -/
 theorem not_stuck_pin {c c' : Comp Op} {C : CTy Op} (h : HasCTy sig [] c C)
     (hr : Relation.ReflTransGen Step c c') : ¬ (¬ c'.Answer ∧ Relation.Normal Step c') :=
   not_stuck h hr
 
-/-- Pin: terminating pure computations return a typed value. -/
+/-- Pin: terminating closed pure computations return a typed value. -/
 theorem ret_of_normal_pure_pin {c c' : Comp Op} {A : VTy Op} (h : HasCTy sig [] c ⟨A, ∅⟩)
     (hr : Relation.ReflTransGen Step c c') (hn : Relation.Normal Step c') :
     ∃ v, c' = .ret v ∧ HasVTy sig [] v A :=
@@ -254,6 +256,33 @@ theorem inner_typed : HasVTy twoSig [] inner (.hand .bool {.a, .b} .bool {.b}) :
 theorem literal_uncaught_mem : Two.b ∈ ({Two.b} : Finset Two) :=
   HasCTy.mem_of_unhandled (E := .handleF (.ret (.var 0)) [(Two.a, .ret .ff)] .hole)
     (.handle inner_typed (.op (by decide) .unit)) (by decide)
+
+/-! ### Closedness is needed for progress -/
+
+/-- The empty signature. -/
+abbrev emptySig : Empty → VTy Empty × VTy Empty := fun o => o.elim
+
+/-- The conditional on the newest variable, `if x then return () else return ()`. -/
+abbrev openIte : Comp Empty := .ite (.var 0) (.ret .unit) (.ret .unit)
+
+/-- **An open pure computation that is stuck.** In the context `x : bool`, the conditional on `x`
+has type `unit ! ∅`, takes no step and is no answer. -/
+theorem openIte_stuck : HasCTy emptySig [.bool] openIte ⟨.unit, ∅⟩ ∧
+    Relation.Normal Step openIte ∧ ¬ openIte.Answer := by
+  refine ⟨.ite (.var rfl) (.ret .unit) (.ret .unit), ?_, ?_⟩
+  · rintro ⟨_, h⟩
+    cases h
+  · rintro (⟨v, h⟩ | ⟨_, o, _, _, _⟩)
+    · cases h
+    · exact o.elim
+
+/-- **Progress for pure computations fails in a nonempty context.** -/
+example : ¬ ∀ c : Comp Empty, HasCTy emptySig [.bool] c ⟨.unit, ∅⟩ →
+    (∃ v, c = .ret v) ∨ ∃ c', Step c c' := by
+  intro h
+  rcases h openIte openIte_stuck.1 with ⟨v, hv⟩ | hs
+  · cases hv
+  · exact openIte_stuck.2.1 hs
 
 end SafetyTests
 
