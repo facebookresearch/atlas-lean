@@ -16,7 +16,7 @@ public import Domains.Biology.PopulationGenetics.Coalescent.NestedKingman
 Concrete states: two species carrying `2` and `3` gene lineages (total rate `1 + 4c`, and the
 jumps to one species with `5` lineages, to `{1, 3}` and to `{2, 2}`), absorbing states (one
 species with one lineage, no species), the rescaled empirical measure of a concrete state, the
-state built from counts, and a deterministic initial law.
+state built from counts, and the law of the number of species under the i.i.d. initial law.
 -/
 
 @[expose] public section
@@ -97,5 +97,15 @@ example : ofCounts 3 (fun i => i + 1) = ⟨{1, 2, 3}⟩ := by
 /-- `ofCounts` has `s` species. -/
 example (s : ℕ) (a : ℕ → ℕ) : (ofCounts s a).speciesCount = s := by
   simp [ofCounts, State.speciesCount]
+
+/-- Under the i.i.d. initial law, the number of species has law `σ`, whatever the law `ξ` of
+the numbers of gene lineages. -/
+example (σ ξ : ProbabilityMeasure ℕ) :
+    (iidInitialLaw σ ξ).map State.speciesCount = (σ : Measure ℕ) := by
+  rw [iidInitialLaw, Measure.map_map (measurable_of_countable _) measurable_ofCounts]
+  have h : (State.speciesCount ∘ fun p : ℕ × (ℕ → ℕ) => ofCounts p.1 p.2) = Prod.fst := by
+    funext p; simp [ofCounts, State.speciesCount]
+  rw [h, Measure.map_fst_prod]
+  simp
 
 end MathlibExtTest.Biology.PopulationGenetics.Coalescent.NestedKingman

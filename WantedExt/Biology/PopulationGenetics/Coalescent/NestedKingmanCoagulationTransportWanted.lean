@@ -101,9 +101,12 @@ which metrizes the weak topology.
    `β = 1 / (γ - 1) = 1`). Let `h(x) = E[e^{-x Υ}] = ∫ e^{-x y} ϒ(dy)`. Then
    `h(x) ≤ exp (-x (β / c')^β) = exp (-2x / c)`, and `h` is the unique function `f` on
    `[0, ∞)` such that `f(0) = 1`, `limsup_{x → ∞} f(x) < 1` (some `a < 1` bounds `f` near
-   `∞`), and `f` lies in the class `𝓔_{A_β}` with `A_β f + f² - f = 0` on `[0, ∞)`, where
-   `A_β` is the generator of the continuous-state branching process with branching mechanism
-   `ψ(u) - β u = (c / 2) u² - u` (`FellerBranchingDiffusion.HasGenerator (c / 2) 1 f (A_β f)`).
+   `∞`), `f ∈ 𝓔_{A_β}` and `A_β f + f² - f = 0` on `[0, ∞)`. Here `A_β` is the generator of the
+   continuous-state branching process with branching mechanism `ψ(u) - β u = (c / 2) u² - u`,
+   Feller's branching diffusion with diffusion coefficient `c / 2` and growth rate `1`, and
+   `f ∈ 𝓔_{A_β}` (§2.5) means that `f` is continuous with values in `[0, 1]` and that
+   `A_β f = g` pointwise (`FellerBranchingDiffusion.HasPointwiseGenerator (c / 2) 1 f g`) for
+   some `g` continuous and bounded on `(0, ∞)`.
 
 Conventions. Events about a whole time interval are not assumed measurable: their
 probabilities are outer measures. When there is no species, `scaledEmpiricalMeasure` is the zero
@@ -111,11 +114,11 @@ measure; this happens with a probability that tends to `0` in part 1 and with pr
 part 2. For `n = 0`, the divisions by `n` read as `0` (and `k / 0 = ∞` in `ℝ≥0∞`); they concern
 one index and do not affect the limits.
 
-Not stated: the description of `Υ` by the branching CSBP along a Yule tree (Theorem 2.8 (i),
-`Υ = M^{𝐓,(β)}(𝓜^c)`, the entrance measure at `0` of the branching system restricted to the
-event that its mass does not go extinct), which needs objects with no Lean definition here; the
-law of `Υ` is still determined, as `μ⁽⁰⁾_1`, and by its Laplace transform `h`. The species
-count `s_{t / n} / n → 2 / t` of Theorem 5.4 is not part of part 2 either.
+The representation `Υ = M^{𝐓,(β)}(𝓜^c)` of Theorem 2.8 (i), the mass that the entrance measure
+at `0` of the branching particle system along the Yule tree `𝐓` gives to the event `𝓜^c` that
+the total mass does not go extinct, is not part of this statement; the law of `Υ` is determined
+by part 2, as `μ⁽⁰⁾_1`, and by its Laplace transform `h` in part 3. The species count
+`s_{t / n} / n → 2 / t` of Theorem 5.4 is not part of part 2.
 
 Source: A. Lambert and E. Schertzer, "Coagulation-transport equations and the nested
 coalescents", Probab. Theory Related Fields 176 (2020), 77–147,
@@ -166,8 +169,10 @@ theorem_wanted tendsto_scaledEmpiricalMeasure_coagulationTransport (c : ℝ≥0)
         (∀ x : ℝ≥0, ∫ y, Real.exp (-((x : ℝ) * y)) ∂(ϒ : Measure ℝ≥0) ≤
           Real.exp (-(2 * (x : ℝ) / c))) ∧
         ∀ f : ℝ≥0 → ℝ,
-          (f 0 = 1 ∧ (∃ a < 1, ∀ᶠ x in atTop, f x ≤ a) ∧
-            ∃ g : ℝ≥0 → ℝ, HasGenerator (c / 2) 1 f g ∧ ∀ x, g x + f x ^ 2 - f x = 0) ↔
+          (f 0 = 1 ∧ (∃ a < 1, ∀ᶠ x in atTop, f x ≤ a) ∧ Continuous f ∧
+            (∀ x, f x ∈ Icc (0 : ℝ) 1) ∧
+            ∃ g : ℝ≥0 → ℝ, ContinuousOn g (Ioi 0) ∧ (∃ C, ∀ x, 0 < x → |g x| ≤ C) ∧
+              HasPointwiseGenerator (c / 2) 1 f g ∧ ∀ x, g x + f x ^ 2 - f x = 0) ↔
           f = fun x : ℝ≥0 => ∫ y, Real.exp (-((x : ℝ) * y)) ∂(ϒ : Measure ℝ≥0)
 
 end WantedExt.Biology.PopulationGenetics.Coalescent.NestedKingmanCoagulationTransportWanted
