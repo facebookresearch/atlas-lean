@@ -2,9 +2,12 @@
 
 Single-machine, parallel-machine, flow-shop, precedence-constrained and resource-constrained scheduling with deadlines, tardiness or weighted completion objectives.
 
+- [A polynomial-time verifier for three-machine flow-shop scheduling](a-polynomial-time-verifier-for-three-machine-flo/README.md)
 - [Batch scheduling](batch-scheduling/README.md)
 - [Dedicated processors and two-processor unit job shops](dedicated-processors-and-two-processor-unit-job/README.md)
 - [Flow-shop scheduling](flow-shop-scheduling/README.md)
+- [Graph balancing with makespan 2](graph-balancing-with-makespan-2/README.md)
+- [In-tree time lags with release dates](in-tree-time-lags-with-release-dates/README.md)
 - [Job sequencing with deadlines and profits](job-sequencing-with-deadlines-and-profits/README.md)
 - [Job-shop scheduling](job-shop-scheduling/README.md)
 - [Multi-purpose machine job shops](multi-purpose-machine-job-shops/README.md)
@@ -13,9 +16,11 @@ Single-machine, parallel-machine, flow-shop, precedence-constrained and resource
 - [Multi-purpose parallel machine scheduling](multi-purpose-parallel-machine-scheduling/README.md)
 - [No-wait flow-shop scheduling](no-wait-flow-shop-scheduling/README.md)
 - [Open-shop scheduling](open-shop-scheduling/README.md)
-- [Parallel machine scheduling with deadlines](parallel-machine-scheduling-with-deadlines/README.md)
+- [Parallel batching of in-trees with release dates](parallel-batching-of-in-trees-with-release-dates/README.md)
 - [Parallel machine scheduling](parallel-machine-scheduling/README.md)
+- [Parallel machine scheduling with deadlines](parallel-machine-scheduling-with-deadlines/README.md)
 - [Precedence-constrained multiprocessor scheduling](precedence-constrained-multiprocessor-scheduling/README.md)
+- [Precedence-constrained scheduling of forests on dedicated processors](precedence-constrained-scheduling-of-forests-on/README.md)
 - [Resource constrained scheduling](resource-constrained-scheduling/README.md)
 - [Resource-constrained project scheduling](resource-constrained-project-scheduling/README.md)
 - [Robot flow shop scheduling](robot-flow-shop-scheduling/README.md)
@@ -41,3 +46,4 @@ Single-machine, parallel-machine, flow-shop, precedence-constrained and resource
 - [Multipurpose-machine flow shop](multipurpose-machine-flow-shop/README.md)
 - [Multipurpose-machine open shop](multipurpose-machine-open-shop/README.md)
 - [Multipurpose-machine parallel scheduling](multipurpose-machine-parallel-scheduling/README.md)
+- [NP-hardness of three-machine flow-shop scheduling](flow-shop-hard.md)
