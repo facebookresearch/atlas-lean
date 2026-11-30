@@ -40,6 +40,7 @@ Doorn–Tao [vDTa25]). Status: resolved true as formalized (whether
 `2^n ± 1` or `n! ± 1` have property `P` remains open and is not
 formalized). -/
 
+
 /-- `A` has property Q if squarefree shifts occur infinitely often above
 every element. -/
 def HasPropertyQ (A : Set ℕ) : Prop :=
@@ -49,6 +50,7 @@ def HasPropertyQ (A : Set ℕ) : Prop :=
 def densityZeroOfP : Prop :=
   ∀ (A : ℕ → ℕ) (_ : StrictMono A) (_ : HasPropertyP (Set.range A)),
     Tendsto (fun j => (A j / j : ℝ)) atTop atTop
+
 
 /-- Property-Q sequences have upper density at most `6 / π ^ 2`
 (established). -/
@@ -79,6 +81,7 @@ arXiv:2512.01087 (2025), https://arxiv.org/abs/2512.01087. Moved from
 `OpenConjectures/NumberTheory/ErdosProblem1102`.
 -/
 public theorem_wanted densityZeroOfP_holds : densityZeroOfP
+
 
 /--
 Resolved true: All four formalized targets are proved by van Doorn and Tao (arXiv:2512.01087,
