@@ -10,7 +10,6 @@ module
 
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.NumberTheory.LSeries.Convolution
 
 /-!
 # The local factor of a convolution with its Liouville twist
@@ -23,9 +22,6 @@ eigenform at a prime `p` this is the local factor of `L(f, s)`. Then the coeffic
 `A + B = t² - 2q`, `AB = q²`; so `|w_{2m}| ≤ (m + 1) r^m` when `|A|, |B| ≤ r`
 (`MetaMathlibExt.liouvilleTwistLocalFactor_coeff`).
 
-The local power series of a Dirichlet convolution at a prime `p` is the product of the local
-power series of its factors (`MetaMathlibExt.powerSeries_mk_convolution_prime_pow`).
-
 ## Proof
 
 `(1 - tX + qX²)(1 + tX + qX²) = 1 - (A + B) X² + AB X⁴`, so the power series
@@ -34,14 +30,12 @@ power series of its factors (`MetaMathlibExt.powerSeries_mk_convolution_prime_po
 
 ## Main results
 
-* `MetaMathlibExt.liouvilleTwistLocalFactor_coeff`;
-* `MetaMathlibExt.powerSeries_mk_convolution_prime_pow`.
+* `MetaMathlibExt.liouvilleTwistLocalFactor_coeff`.
 -/
 
 @[expose] public section
 
 open PowerSeries
-open scoped LSeries.notation
 
 namespace MetaMathlibExt
 
@@ -191,18 +185,6 @@ private theorem local_conv (u : ℕ → ℂ) (t q A B : ℂ) (hu0 : u 0 = 1) (hu
         ring
   exact ⟨fun m => by rw [← hWc]; exact hodd m, fun m => by rw [← hWc]; exact heven m⟩
 
--- `(f ⍟ g)(p^k) = ∑_{i + j = k} f(p^i) g(p^j)`.
-private theorem convolution_prime_pow (f g : ℕ → ℂ) {p : ℕ} (hp : p.Prime) (k : ℕ) :
-    (f ⍟ g) (p ^ k) = ∑ x ∈ Finset.HasAntidiagonal.antidiagonal k, f (p ^ x.1) * g (p ^ x.2) := by
-  rw [LSeries.convolution_def]
-  simp only
-  rw [Nat.sum_divisorsAntidiagonal (fun i j => f i * g j), Nat.divisors_prime_pow hp,
-    Finset.sum_map, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  refine Finset.sum_congr rfl fun i hi => ?_
-  have hi' : i ≤ k := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
-  simp only [Function.Embedding.coeFn_mk]
-  rw [Nat.pow_div hi' hp.pos]
-
 end LiouvilleTwistLocalFactor
 
 open LiouvilleTwistLocalFactor
@@ -220,14 +202,5 @@ theorem liouvilleTwistLocalFactor_coeff (u : ℕ → ℂ) (t q A B : ℂ) (r : �
       u x.1 * ((-1) ^ x.2 * u x.2)‖ ≤ ((m : ℝ) + 1) * r ^ m := by
   obtain ⟨hodd, heven⟩ := local_conv u t q A B hu0 hu1 hrec hAB hAB'
   exact ⟨hodd, fun m => by rw [heven m]; exact norm_hsum_le A B r hA hB m⟩
-
--- The local power series of a Dirichlet convolution at a prime `p`:
--- `∑_k (f ⍟ g)(p^k) X^k = (∑_k f(p^k) X^k) (∑_k g(p^k) X^k)`.
-theorem powerSeries_mk_convolution_prime_pow (f g : ℕ → ℂ) {p : ℕ} (hp : p.Prime) :
-    PowerSeries.mk (fun k => (f ⍟ g) (p ^ k)) =
-      PowerSeries.mk (fun k => f (p ^ k)) * PowerSeries.mk (fun k => g (p ^ k)) := by
-  ext k
-  rw [coeff_mk, coeff_mul, convolution_prime_pow f g hp k]
-  simp [coeff_mk]
 
 end MetaMathlibExt
