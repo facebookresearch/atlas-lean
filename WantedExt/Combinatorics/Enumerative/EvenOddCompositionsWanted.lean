@@ -19,6 +19,7 @@ public import MathlibExt.Combinatorics.Enumerative.SignedResiduePartCompositions
 public import MathlibExt.Combinatorics.Enumerative.SignedLargePartCompositions
 public import MathlibExt.Combinatorics.Enumerative.SignedMinimumPartCompositions
 public import MathlibExt.Combinatorics.Enumerative.SignedResidueClassCompositions
+public import MathlibExt.Combinatorics.Enumerative.Partition.FranklinPartitionIdentity
 
 namespace MetaMathlibExt
 
@@ -104,20 +105,6 @@ public theorem_wanted compositionOddMinusEven_parts_ge_modEq_two_mul_sub (n r s 
       ((∀ j : ℕ, n ≠ 3 * r * j + s + 1 ∧ n ≠ 3 * r * j + r + s + 1) →
         compositionOddMinusEven (n + (2 * r - s) - 1)
           (fun c => ∀ a ∈ c.blocks, 2 * r - s ≤ a ∧ a % r = (2 * r - s + s) % r) = 0)
-
-/-- **Franklin's partition identity.** Let $k \ge 1$ and let $m$ and $n$ be natural numbers. The
-number of partitions of $n$ in which exactly $m$ distinct part sizes occur at least $k$ times
-equals the number of partitions of $n$ in which exactly $m$ distinct part sizes are divisible by
-$k$.
-
-Source: Jia Huang, *Even and Odd Compositions with Restricted Parts*, Journal
-of Integer Sequences 27 (2024), Article 24.6.5, Theorem 14 (Franklin)
-(`jis-2024-24.6.5-thm-14`). -/
-public theorem_wanted card_partition_franklin (k m n : ℕ) (hk : 1 ≤ k) :
-    (Finset.univ.filter fun p : n.Partition =>
-        (p.parts.toFinset.filter fun a => k ≤ p.parts.count a).card = m).card
-      = (Finset.univ.filter fun p : n.Partition =>
-        (p.parts.toFinset.filter fun a => k ∣ a).card = m).card
 
 /-- **Signed count of Huang's compositions, monomial form.** Let $k \ge 2$, $m \ge 0$ and
 $n \ge 1$. Among the compositions of $n + k - 1$ with exactly $m$ parts less than $k$ in which

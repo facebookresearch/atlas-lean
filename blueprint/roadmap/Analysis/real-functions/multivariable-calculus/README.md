@@ -3,6 +3,7 @@
 Functions on R^n: partial derivatives, gradients, Jacobians, Hessians, implicit functions, regular level sets and tangent spaces, curve length, Green's theorem, multivariable Taylor expansions and counterexamples about mixed partials or continuity at the origin.
 
 - [Conservative curve integrals](conservative-curve-integrals/README.md)
+- [Radial homotopy on a star-shaped open set](radial-homotopy-on-a-star-shaped-open.md)
 - [Continuity and differentiability at the origin in the plane](continuity-and-differentiability-at-the-origin-i/README.md)
 - [Euler's identity for positively homogeneous functions](euler-s-identity-for-positively-homogeneous-func/README.md)
 - [Euler's identity on the positive orthant](euler-s-identity-on-the-positive-orthant/README.md)
