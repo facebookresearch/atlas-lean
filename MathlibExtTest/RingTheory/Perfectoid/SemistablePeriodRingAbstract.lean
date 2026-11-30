@@ -63,6 +63,25 @@ example (σ : Gal(PadicAlgCl p/ℚ_[p])) (x : 𝔸cris) :
         (galoisCrystallineCompletion p (ker_fontaineTheta_eq_span_xi p) σ x) :=
   BCrisPlus.galois_algebraMap p σ x
 
+-- `ℤ_[p] ⊆ ℚ_[p]` maps to `B_cris^+` through `W(𝓞_ℂ_[p]♭) → A_cris`, and an endomorphism of
+-- `B_cris^+` extending one of `A_cris` that fixes `ℤ_[p]` (here the identities) fixes `ℚ_[p]`.
+example (z : ℤ_[p]) :
+    algebraMap ℚ_[p] (BCrisPlus p) (z : ℚ_[p]) =
+      algebraMap 𝔸cris (BCrisPlus p) (BCrisPlus.ofWittVector p (padicIntToAinf p z)) :=
+  BCrisPlus.algebraMap_padicInt p z
+
+example (a : WittVector p (PreTilt 𝓞_ℂ_[p] p)) :
+    BCrisPlus.ofLocalizationAway p
+        (algebraMap _ (Localization.Away (p : WittVector p (PreTilt 𝓞_ℂ_[p] p))) a) =
+      algebraMap 𝔸cris (BCrisPlus p) (BCrisPlus.ofWittVector p a) :=
+  BCrisPlus.ofLocalizationAway_algebraMap p a
+
+example (r : ℚ_[p]) :
+    RingHom.id (BCrisPlus p) (algebraMap ℚ_[p] (BCrisPlus p) r) =
+      algebraMap ℚ_[p] (BCrisPlus p) r :=
+  BCrisPlus.map_algebraMap_of_fixes_padicInt p (F := RingHom.id 𝔸cris) (fun _ => rfl)
+    (fun _ => rfl) r
+
 example (x : 𝔸cris) :
     BCris.toBDeRham p (algebraMap (BCrisPlus p) (BCris p) (algebraMap 𝔸cris (BCrisPlus p) x)) =
       algebraMap 𝔹⁺ 𝔹 (toBDeRhamPlus (ker_fontaineTheta_eq_span_xi p) x) := by

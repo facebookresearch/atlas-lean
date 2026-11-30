@@ -33,6 +33,77 @@ open scoped BigOperators
 
 namespace Chemistry.ParticleBalances
 
+/-- **Aggregation and breakage gain.** For real populations `n`, kernel `K`, breakage rates `b`
+and daughter coefficients `d` on `Fin M` (bin mass `k.val + 1`), the gain in bin `k` is half the
+sum over ordered pairs whose masses add to `k.val + 1`, plus `∑ i, d k i * (b i * n i)`.
+The factor of one half also applies to diagonal pairs. The coefficient `d k i` multiplies
+`b i * n i` in bin `k`; in physical model data it is the mean number of bin-`k` daughters from
+a breaking parent in bin `i`. Its contribution vanishes if `b i = 0`. -/
+@[expose] public noncomputable def aggregationBreakageGain {M : ℕ} (n : Fin M → ℝ)
+    (K : Fin M → Fin M → ℝ) (b : Fin M → ℝ) (d : Fin M → Fin M → ℝ) (k : Fin M) : ℝ :=
+  (∑ i : Fin M, ∑ j : Fin M,
+    if (i.val + 1) + (j.val + 1) = k.val + 1 then K i j * n i * n j else 0) / 2 +
+    ∑ i, d k i * (b i * n i)
+
+/-- **Aggregation and breakage loss rate.** The per-particle loss in bin `k : Fin M` at
+real state `n`, with kernel `K` and breakage rates `b`, is `∑ j, K k j * n j` plus `b k`.
+Multiplying by `n k` gives the total loss from that bin. -/
+@[expose] public noncomputable def aggregationBreakageLoss {M : ℕ} (n : Fin M → ℝ)
+    (K : Fin M → Fin M → ℝ) (b : Fin M → ℝ) (k : Fin M) : ℝ :=
+  (∑ j, K k j * n j) + b k
+
+/-- **Nonnegative aggregation and breakage gain.** At a nonnegative state on `Fin M`, a
+nonnegative kernel and nonnegative breakage rates give nonnegative gain in each bin, provided
+the daughter coefficients of parents with positive breakage rate are nonnegative. -/
+public theorem aggregation_breakage_gain_nonneg {M : ℕ} {n : Fin M → ℝ}
+    {K d : Fin M → Fin M → ℝ} {b : Fin M → ℝ}
+    (hn : ∀ k, 0 ≤ n k) (hK : ∀ i j, 0 ≤ K i j) (hb : ∀ i, 0 ≤ b i)
+    (hd : ∀ i, 0 < b i → ∀ k, 0 ≤ d k i) (k : Fin M) :
+    0 ≤ aggregationBreakageGain n K b d k := by
+  unfold aggregationBreakageGain
+  refine add_nonneg (div_nonneg ?_ zero_le_two) (Finset.sum_nonneg ?_)
+  · refine Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦ ?_
+    split_ifs
+    · exact mul_nonneg (mul_nonneg (hK i j) (hn i)) (hn j)
+    · exact le_rfl
+  · intro i _
+    rcases (hb i).eq_or_lt with hi | hi
+    · rw [← hi, zero_mul, mul_zero]
+    · exact mul_nonneg (hd i hi k) (mul_nonneg hi.le (hn i))
+
+/-- **Nonnegative aggregation and breakage loss rate.** At a nonnegative state on `Fin M`,
+a nonnegative kernel and nonnegative breakage rates give a nonnegative per-particle loss in
+each bin, irrespective of the daughter coefficients. -/
+public theorem aggregation_breakage_loss_nonneg {M : ℕ} {n : Fin M → ℝ}
+    {K : Fin M → Fin M → ℝ} {b : Fin M → ℝ} (hn : ∀ j, 0 ≤ n j)
+    (hK : ∀ i j, 0 ≤ K i j) (hb : ∀ i, 0 ≤ b i) (k : Fin M) :
+    0 ≤ aggregationBreakageLoss n K b k :=
+  add_nonneg (Finset.sum_nonneg fun j _ ↦ mul_nonneg (hK k j) (hn j)) (hb k)
+
+/-- **Total aggregation and breakage loss.** For arbitrary real model data on `Fin M`, the
+per-particle loss times the population in bin `k` is the sum of the pairwise aggregation losses
+`K k j * n k * n j` plus the breakage loss `b k * n k`. This holds also when `n k = 0`. -/
+public theorem aggregation_breakage_loss_mul_eq {M : ℕ} (n : Fin M → ℝ)
+    (K : Fin M → Fin M → ℝ) (b : Fin M → ℝ) (k : Fin M) :
+    aggregationBreakageLoss n K b k * n k = (∑ j, K k j * n k * n j) + b k * n k := by
+  simp only [aggregationBreakageLoss, add_mul, Finset.sum_mul]
+  simp_rw [mul_right_comm (K k _) (n _) (n k)]
+
+/-- **Separate terms in the aggregation and breakage balance.** For arbitrary real model
+data on `Fin M`, subtracting total loss from gain gives the ordered-pair aggregation gain
+(with diagonal pairs halved too) minus pairwise aggregation loss, plus daughter production
+minus parent breakage loss. Bin masses are `k.val + 1`, and a parent with `b i = 0`
+contributes no daughters. No sign, symmetry, cutoff, or mass-balance hypotheses are needed. -/
+public theorem aggregation_breakage_rate_eq {M : ℕ} (n : Fin M → ℝ)
+    (K : Fin M → Fin M → ℝ) (b : Fin M → ℝ) (d : Fin M → Fin M → ℝ) (k : Fin M) :
+    aggregationBreakageGain n K b d k - aggregationBreakageLoss n K b k * n k =
+      (∑ i : Fin M, ∑ j : Fin M,
+        if (i.val + 1) + (j.val + 1) = k.val + 1 then K i j * n i * n j else 0) / 2 -
+        (∑ j, K k j * n k * n j) + ((∑ i, d k i * (b i * n i)) - b k * n k) := by
+  rw [aggregation_breakage_loss_mul_eq]
+  unfold aggregationBreakageGain
+  ring
+
 private theorem sum_weighted_aggregation_gain {M : ℕ} (w : ℕ → ℝ) (q : Fin M → Fin M → ℝ)
     (hcut : ∀ i j, M < (i.val + 1) + (j.val + 1) → q i j = 0) :
     (∑ k : Fin M, w (k.val + 1) *
@@ -130,14 +201,24 @@ public theorem mass_conservation_and_particle_count_monotonicity
       if (i.val + 1) + (j.val + 1) = k.val + 1 then q t i j else 0) / 2
   let loss (t : ℝ) (k : Fin M) := ∑ j, q t k j
   let breakage (t : ℝ) (k : Fin M) := (∑ i, d k i * r t i) - r t k
-  let rate (t : ℝ) (k : Fin M) := gain t k - loss t k + breakage t k
+  let rate (t : ℝ) (k : Fin M) :=
+    aggregationBreakageGain (fun i ↦ n i t) K b d k -
+      aggregationBreakageLoss (fun i ↦ n i t) K b k * n k t
+  -- Relate the shared rates to the three terms used in the moment calculation and in the
+  -- existing differential-equation hypothesis, without changing that public hypothesis.
+  have hrate (t : ℝ) (k : Fin M) : rate t k = gain t k - loss t k + breakage t k :=
+    aggregation_breakage_rate_eq (fun i ↦ n i t) K b d k
+  have hderiv (t : ℝ) (ht : t ∈ interior s) (k : Fin M) :
+      HasDerivWithinAt (n k) (rate t k) (interior s) t := by
+    rw [hrate]
+    exact hsolution t ht k
   have hmoment (a : Fin M → ℝ) (t : ℝ) (ht : t ∈ interior s) :
       HasDerivWithinAt (fun u ↦ ∑ k, a k * n k u) (∑ k, a k * rate t k) (interior s) t :=
-    HasDerivWithinAt.fun_sum fun k _ ↦ (hsolution t ht k).const_mul (a k)
+    HasDerivWithinAt.fun_sum fun k _ ↦ (hderiv t ht k).const_mul (a k)
   have hsplit (a : Fin M → ℝ) (t : ℝ) :
       (∑ k, a k * rate t k) =
         (∑ k, a k * gain t k) - (∑ k, a k * loss t k) + (∑ k, a k * breakage t k) := by
-    simp_rw [rate, mul_add, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+    simp_rw [hrate, mul_add, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib]
   have hq_cutoff (t : ℝ) (i j : Fin M) (hij : M < (i.val + 1) + (j.val + 1)) :
       q t i j = 0 := by simp [q, hK_cutoff i j hij]
   have hq_symm (t : ℝ) (i j : Fin M) : q t i j = q t j i := by
@@ -171,7 +252,7 @@ public theorem mass_conservation_and_particle_count_monotonicity
     continuousOn_finsetSum _ fun k _ ↦ hcont k
   have hcount_deriv (t : ℝ) (ht : t ∈ interior s) :
       HasDerivWithinAt (fun u ↦ ∑ k, n k u) (∑ k, rate t k) (interior s) t :=
-    HasDerivWithinAt.fun_sum fun k _ ↦ hsolution t ht k
+    HasDerivWithinAt.fun_sum fun k _ ↦ hderiv t ht k
   refine ⟨?_, ?_, ?_⟩
   · have hm := monotoneOn_of_hasDerivWithinAt_nonneg hs hmass_cont hmass_deriv fun _ _ ↦ le_rfl
     have ha := antitoneOn_of_hasDerivWithinAt_nonpos hs hmass_cont hmass_deriv fun _ _ ↦ le_rfl
