@@ -12,6 +12,7 @@ public import Mathlib.Geometry.Manifold.VectorBundle.LocalFrame
 
 import Mathlib.LinearAlgebra.Dimension.OrzechProperty
 import Mathlib.Topology.VectorBundle.FiniteDimensional
+import MathlibExt.Geometry.Manifold.VectorBundle.FrameTrivialization
 
 /-!
 # Smooth subbundles and the local frame criterion
@@ -43,7 +44,8 @@ proved here, and no bundle structure on `D` is constructed.
   independent `C^n` sections, are `C^n` subbundles.
 
 The ranges of a continuous family of projections on a fixed Banach space form a topological
-vector bundle inside a trivial bundle (`TauCeti.rangeVectorBundle`).
+vector bundle inside a trivial bundle, provided all the ranges are continuously linearly
+equivalent to a common model fiber (`TauCeti.rangeVectorBundle`).
 That construction gives `D` a bundle structure in the topological setting; here `D` lies in an
 arbitrary `C^n` bundle and is described by the adapted-frame predicate only.
 
@@ -110,69 +112,6 @@ theorem isOpen_inter_setOf_linearIndependent {κ : Type*} {σ : κ → (x : M) �
   filter_upwards [hU.mem_nhds hyU, eventually_linearIndependent_of_continuousAt
     (fun i ↦ (hσ i).continuousAt (hU.mem_nhds hyU)) hy] with z hzU hz
   exact ⟨hzU, hz⟩
-
-/-! ### Completing independent sections to a local frame -/
-
-omit [CompleteSpace 𝕜] in
-/-- A linearly independent family in `F` is part of a basis of `F` indexed by
-`Fin (finrank 𝕜 F)`. -/
-private theorem exists_basis_fin_extend {κ : Type*} {w : κ → F} (hw : LinearIndependent 𝕜 w) :
-    ∃ (b : Basis (Fin (finrank 𝕜 F)) 𝕜 F) (f : κ ↪ Fin (finrank 𝕜 F)), ∀ i, b (f i) = w i := by
-  classical
-  let W := Submodule.span 𝕜 (Set.range w)
-  obtain ⟨C, hC⟩ := W.exists_isCompl
-  let b₀ := ((Basis.span hw).prod (Basis.ofVectorSpace 𝕜 C)).map
-    (Submodule.prodEquivOfIsCompl W C hC)
-  let eq := b₀.indexEquiv (Module.finBasis 𝕜 F)
-  refine ⟨b₀.reindex eq, ⟨eq ∘ Sum.inl, eq.injective.comp Sum.inl_injective⟩, fun i ↦ ?_⟩
-  simp [b₀]
-
-/-- Sections that are `C^n` on an open set `U` and linearly independent at `p ∈ U` are members
-of a `C^n` local frame on a neighbourhood `W ⊆ U` of `p`. -/
-private theorem exists_isLocalFrameOn_extend [ContMDiffVectorBundle n F V I] {κ : Type*}
-    {s₀ : κ → (x : M) → V x} {U : Set M} (hU : IsOpen U) (hs₀ : ∀ i, CMDiff[U] n (T% (s₀ i)))
-    {p : M} (hp : p ∈ U) (hli : LinearIndependent 𝕜 (s₀ · p)) :
-    ∃ W : Set M, IsOpen W ∧ p ∈ W ∧ W ⊆ U ∧ ∃ (s : Fin (finrank 𝕜 F) → (x : M) → V x)
-      (f : κ ↪ Fin (finrank 𝕜 F)), IsLocalFrameOn I F n s W ∧ ∀ i, s (f i) = s₀ i := by
-  classical
-  let e := trivializationAt F V p
-  have hpe : p ∈ e.baseSet := FiberBundle.mem_baseSet_trivializationAt' p
-  let Φ := e.linearEquivAt 𝕜 p hpe
-  obtain ⟨b, f, hb⟩ := exists_basis_fin_extend (hli.map' Φ.toLinearMap Φ.ker)
-  have ht := e.isLocalFrameOn_localFrame_baseSet I n b
-  -- Complete the given sections by the frame of `e` induced by `b`.
-  let S : Fin (finrank 𝕜 F) → (x : M) → V x := Function.extend f s₀ (e.localFrame b)
-  have hSf (i : κ) : S (f i) = s₀ i := f.injective.extend_apply s₀ _ i
-  have hSt {j : Fin (finrank 𝕜 F)} (hj : ¬∃ i, f i = j) : S j = e.localFrame b j :=
-    Function.extend_apply' _ _ _ hj
-  have hSp (j : Fin (finrank 𝕜 F)) : S j p = Φ.symm (b j) := by
-    by_cases hj : ∃ i, f i = j
-    · obtain ⟨i, rfl⟩ := hj
-      simp [hSf, hb]
-    · rw [hSt hj, e.localFrame_apply_of_mem_baseSet b hpe]
-      simp [Trivialization.basisAt, Φ]
-  let O := U ∩ e.baseSet
-  have hO : IsOpen O := hU.inter e.open_baseSet
-  have hS (j : Fin (finrank 𝕜 F)) : CMDiff[O] n (T% (S j)) := by
-    by_cases hj : ∃ i, f i = j
-    · obtain ⟨i, rfl⟩ := hj
-      rw [hSf]
-      exact (hs₀ i).mono inter_subset_left
-    · rw [hSt hj]
-      exact (ht.contMDiffOn j).mono inter_subset_right
-  have hSli : LinearIndependent 𝕜 (S · p) := by
-    simp only [hSp]
-    exact b.linearIndependent.map' Φ.symm.toLinearMap Φ.symm.ker
-  refine ⟨O ∩ {y | LinearIndependent 𝕜 (S · y)},
-    isOpen_inter_setOf_linearIndependent hO fun j ↦ (hS j).continuousOn,
-    ⟨⟨hp, hpe⟩, hSli⟩, fun y hy ↦ hy.1.1, S, f, ?_, hSf⟩
-  refine
-    { linearIndependent := fun hy ↦ hy.2
-      generating := fun {y} hy ↦ ?_
-      contMDiffOn := fun j ↦ (hS j).mono inter_subset_left }
-  have := VectorBundle.finiteDimensional 𝕜 F V y
-  refine (hy.2.span_eq_top_of_card_eq_finrank' ?_).ge
-  rw [Fintype.card_fin, VectorBundle.finrank_eq 𝕜 F V]
 
 /-! ### Smooth subbundles -/
 
