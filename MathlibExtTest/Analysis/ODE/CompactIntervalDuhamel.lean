@@ -154,3 +154,24 @@ example (y : ℝ → ℝ) (h0 : y (-1) = 3)
     (by norm_num : (-1 : ℝ) ≤ 2) input hu.continuousOn 3
   have h := huniq y h0 (fun _ t ht => by simpa [smul_eq_mul] using hy t ht)
   exact h.trans hz.symm
+
+-- On a singleton, uniqueness needs the initial value but no derivative of the corner curve.
+example : EqOn (fun t : ℝ => |t - 1| + 4)
+    (fun t => (NormedSpace.exp ((t - 1) • (1 : ℝ →L[ℝ] ℝ))) 4 +
+      ∫ s in (1 : ℝ)..t, (NormedSpace.exp ((t - s) • (1 : ℝ →L[ℝ] ℝ))) (input s))
+    (Icc 1 1) := by
+  have hu : Continuous input := by unfold input; fun_prop
+  obtain ⟨_, _, huniq, _⟩ := variation_of_constants_on_Icc
+    (1 : ℝ →L[ℝ] ℝ) (1 : ℝ →L[ℝ] ℝ) (le_refl (1 : ℝ)) input hu.continuousOn 4
+  simpa only [one_apply_eq_self] using
+    huniq (fun t => |t - 1| + 4) (by simp) (fun h => (lt_irrefl _ h).elim)
+
+-- At the left endpoint of [1, 2], the equilibrium trajectory has slope zero within the interval.
+example : HasDerivWithinAt
+    (fun t : ℝ => (NormedSpace.exp ((t - 1) • (1 : ℝ →L[ℝ] ℝ))) 1 +
+      ∫ s in (1 : ℝ)..t, (NormedSpace.exp ((t - s) • (1 : ℝ →L[ℝ] ℝ))) (-1))
+    0 (Icc 1 2) 1 := by
+  have hab : (1 : ℝ) < 2 := by norm_num
+  obtain ⟨_, hderiv, _⟩ := variation_of_constants_on_Icc
+    (1 : ℝ →L[ℝ] ℝ) (1 : ℝ →L[ℝ] ℝ) hab.le (fun _ => (-1 : ℝ)) continuousOn_const 1
+  simpa using hderiv hab 1 (left_mem_Icc.mpr hab.le)
