@@ -37,7 +37,8 @@ modules and are not developed here.
 
 The field `cost x` is the charged evaluation cost of one transition at `x`, in
 `TimeM` ticks. The evaluator theorems in sibling modules sum these charges
-over the executed subproblems. See CLRS, fourth edition, chapter 14.
+over the processed list occurrences (bottom-up) or the computed subproblems
+(memoized, from the empty cache). See CLRS, fourth edition, chapter 14.
 -/
 
 namespace Cslib.Algorithms.Lean.DynamicProgramming

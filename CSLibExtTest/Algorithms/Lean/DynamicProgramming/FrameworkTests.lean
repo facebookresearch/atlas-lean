@@ -27,12 +27,12 @@ namespace CslibTest
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.solution_eq
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.eq_solution
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.existsUnique_solution
-#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.IsTopoOrder
+#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.IsDependencySchedule
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.bottomUp
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.bottomUp_ret
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.bottomUp_time
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.bottomUp_time_univ
-#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.isTopoOrder_of_pairwise
+#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.isDependencySchedule_of_pairwise
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.scanDeps
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.memo
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.CacheValid
@@ -83,10 +83,10 @@ example : ∀ j, P3.solution j = j.val := by
 /-- The chain order for `P3`. -/
 def order3 : List (Fin 3) := [0, 1, 2]
 
-/-- The chain order is topological for `P3`. -/
+/-- The chain order is a dependency schedule for `P3`. -/
 theorem order3_topo :
-    Cslib.Algorithms.Lean.DynamicProgramming.Problem.IsTopoOrder P3.deps order3 :=
-  P3.isTopoOrder_of_pairwise (order := order3) (by decide) (by decide)
+    Cslib.Algorithms.Lean.DynamicProgramming.Problem.IsDependencySchedule P3.deps order3 :=
+  P3.isDependencySchedule_of_pairwise (order := order3) (by decide) (by decide)
 
 example : (P3.bottomUp order3 fun _ => none).ret 2 = some 2 ∧
     (P3.bottomUp order3 fun _ => none).time = 3 := by
@@ -138,6 +138,39 @@ example : (POneWay.memo false fun _ => none).time = 1 := by
       | tail _ hstep => exact absurd hstep (hall _)
   rw [h]
   simp [POneWay]
+
+/-- A repeated occurrence: `[false, true, false]` is a dependency schedule for `POneWay`,
+though not a topological order. -/
+theorem oneWay_repeat_schedule :
+    Cslib.Algorithms.Lean.DynamicProgramming.Problem.IsDependencySchedule POneWay.deps
+      [false, true, false] := by
+  intro l₁ x l₂ h y hy
+  rcases l₁ with _ | ⟨a, _ | ⟨b, _ | ⟨c, l⟩⟩⟩ <;>
+    simp only [List.nil_append, List.cons_append, List.cons.injEq] at h
+  · obtain ⟨rfl, -⟩ := h
+    simp [POneWay] at hy
+  · obtain ⟨rfl, rfl, -⟩ := h
+    simp only [POneWay, ite_true, List.mem_singleton] at hy
+    simp [hy]
+  · obtain ⟨rfl, rfl, rfl, -⟩ := h
+    simp [POneWay] at hy
+  · obtain ⟨-, -, -, h⟩ := h
+    simp at h
+
+-- Bottom-up evaluation charges per occurrence: three units for two distinct subproblems.
+example : (POneWay.bottomUp [false, true, false] fun _ => none).time = 3 := by
+  rw [POneWay.bottomUp_time]
+  rfl
+
+example : (POneWay.bottomUp [false, true, false] fun _ => none).ret true =
+    some (POneWay.solution true) :=
+  POneWay.bottomUp_ret oneWay_repeat_schedule true (by decide)
+
+-- The empty list is a dependency schedule for any problem.
+example :
+    Cslib.Algorithms.Lean.DynamicProgramming.Problem.IsDependencySchedule POneWay.deps [] := by
+  intro l₁ x l₂ h
+  simp at h
 
 /-- The empty problem: no subproblems at all. -/
 def PEmpty : Cslib.Algorithms.Lean.DynamicProgramming.Problem Empty ℕ where
