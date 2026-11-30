@@ -247,6 +247,28 @@ jobs:
           sparse-checkout: /scripts/ci_scope.py
           sparse-checkout-cone-mode: false
 
+      # On a pull request, the commit this job tests, as a notice that can be read where the job's
+      # log cannot: GitHub's merge commit, with its first parent, the base it merges into, and its
+      # second, the pull request's head. The commit object names them at any checkout depth. A HEAD
+      # with another number of parents is left unsaid; the step can neither fail this job nor hold it.
+      - name: Annotate the merge commit tested
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          merge="$(git rev-parse --verify --quiet 'HEAD^{commit}')" || exit 0
+          commit="$(git cat-file commit "$merge")" || exit 0
+          parents=()
+          # The header's `parent` lines; a blank line ends the header, and the message follows it.
+          while IFS= read -r line && [[ -n "$line" ]]; do
+            if [[ "$line" =~ ^parent\ ([0-9a-f]{40})$ ]]; then
+              parents+=("${BASH_REMATCH[1]}")
+            fi
+          done <<< "$commit"
+          if [[ "$merge" =~ ^[0-9a-f]{40}$ ]] && (( ${#parents[@]} == 2 )); then
+            echo "::notice title=atlas-tested-merge::merge=$merge head=${parents[1]} base=${parents[0]}"
+          fi
+
       - name: Decide
         id: decide
         if: github.event_name == 'pull_request'
@@ -282,6 +304,28 @@ jobs:
             !/v1/
             !/Atlas/
           sparse-checkout-cone-mode: false
+
+      # On a pull request, the commit this job tests, as a notice that can be read where the job's
+      # log cannot: GitHub's merge commit, with its first parent, the base it merges into, and its
+      # second, the pull request's head. The commit object names them at any checkout depth. A HEAD
+      # with another number of parents is left unsaid; the step can neither fail this job nor hold it.
+      - name: Annotate the merge commit tested
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          merge="$(git rev-parse --verify --quiet 'HEAD^{commit}')" || exit 0
+          commit="$(git cat-file commit "$merge")" || exit 0
+          parents=()
+          # The header's `parent` lines; a blank line ends the header, and the message follows it.
+          while IFS= read -r line && [[ -n "$line" ]]; do
+            if [[ "$line" =~ ^parent\ ([0-9a-f]{40})$ ]]; then
+              parents+=("${BASH_REMATCH[1]}")
+            fi
+          done <<< "$commit"
+          if [[ "$merge" =~ ^[0-9a-f]{40}$ ]] && (( ${#parents[@]} == 2 )); then
+            echo "::notice title=atlas-tested-merge::merge=$merge head=${parents[1]} base=${parents[0]}"
+          fi
 
       - name: Read the reviewed Autoform pin
         run: |
@@ -359,6 +403,28 @@ jobs:
             !/v1/
             !/Atlas/
           sparse-checkout-cone-mode: false
+
+      # On a pull request, the commit this job tests, as a notice that can be read where the job's
+      # log cannot: GitHub's merge commit, with its first parent, the base it merges into, and its
+      # second, the pull request's head. The commit object names them at any checkout depth. A HEAD
+      # with another number of parents is left unsaid; the step can neither fail this job nor hold it.
+      - name: Annotate the merge commit tested
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          merge="$(git rev-parse --verify --quiet 'HEAD^{commit}')" || exit 0
+          commit="$(git cat-file commit "$merge")" || exit 0
+          parents=()
+          # The header's `parent` lines; a blank line ends the header, and the message follows it.
+          while IFS= read -r line && [[ -n "$line" ]]; do
+            if [[ "$line" =~ ^parent\ ([0-9a-f]{40})$ ]]; then
+              parents+=("${BASH_REMATCH[1]}")
+            fi
+          done <<< "$commit"
+          if [[ "$merge" =~ ^[0-9a-f]{40}$ ]] && (( ${#parents[@]} == 2 )); then
+            echo "::notice title=atlas-tested-merge::merge=$merge head=${parents[1]} base=${parents[0]}"
+          fi
 
       - name: Read the reviewed Autoform pin
         run: |
@@ -678,7 +744,9 @@ jobs:
       # nothing rather than replace it): else the job fails here, before the
       # site is kept, packed or uploaded, so nothing is published and the last
       # published site stays. A pull request's build fails alike, before the
-      # pull request merges.
+      # pull request merges. Either way a notice says so, which can be read
+      # where the log cannot: `none` when no moved address is lost, `lost` when
+      # all are, with the number of the ledger's rows.
       - name: Check that the site keeps the moved addresses
         run: |
           set -euo pipefail
@@ -686,8 +754,14 @@ jobs:
           table=javascripts/atlas-card-moves.js
           # The table's first line, as the hook writes it (moves_script).
           header='/* Written by hooks/card_pages.py from scripts/card-moves.jsonl. An explorer link #node=<old address> is'
+          # The ledger's rows, for the notice: its non-blank lines, counted file by file. It cannot fail the step.
+          rows() {
+            grep -h -c -- '[^[:space:]]' scripts/card-moves.jsonl scripts/card-moves.d/*.jsonl 2> /dev/null |
+              awk '{ n += $1 } END { print n + 0 }' || true
+          }
           refuse() {
             echo "::error title=Moved addresses not kept::$1, so this build keeps no moved address: nothing is published, and the last published site stays. See the card_pages hook's lines in the log of the step Build the Markdown site."
+            echo "::notice title=atlas-moved-addresses::lost rows=$(rows)"
             exit 1
           }
           # The ledger is the frozen file, which must exist, and its fragments,
@@ -696,12 +770,14 @@ jobs:
           fragments=(scripts/card-moves.d/*.jsonl)
           if (( ${#fragments[@]} == 0 )) && ! grep -q '[^[:space:]]' scripts/card-moves.jsonl; then
             echo "The move ledger has no row: there is no moved address to keep."
+            echo "::notice title=atlas-moved-addresses::none rows=0"
             exit 0
           fi
           [[ ! -e "site-src/$table" ]] || refuse "The site source has a $table of its own"
           [[ -f "site/$table" && "$(head -n 1 "site/$table")" == "$header" ]] ||
             refuse "The move ledger has rows, but the site has no $table written by the card_pages hook"
           echo "The site has the card_pages hook's $table: it keeps the moved addresses."
+          echo "::notice title=atlas-moved-addresses::none rows=$(rows)"
 
       - name: Keep dependency diagnostics
         if: always()
@@ -1102,6 +1178,28 @@ jobs:
             !/Atlas/
           sparse-checkout-cone-mode: false
 
+      # On a pull request, the commit this job tests, as a notice that can be read where the job's
+      # log cannot: GitHub's merge commit, with its first parent, the base it merges into, and its
+      # second, the pull request's head. The commit object names them at any checkout depth. A HEAD
+      # with another number of parents is left unsaid; the step can neither fail this job nor hold it.
+      - name: Annotate the merge commit tested
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          merge="$(git rev-parse --verify --quiet 'HEAD^{commit}')" || exit 0
+          commit="$(git cat-file commit "$merge")" || exit 0
+          parents=()
+          # The header's `parent` lines; a blank line ends the header, and the message follows it.
+          while IFS= read -r line && [[ -n "$line" ]]; do
+            if [[ "$line" =~ ^parent\ ([0-9a-f]{40})$ ]]; then
+              parents+=("${BASH_REMATCH[1]}")
+            fi
+          done <<< "$commit"
+          if [[ "$merge" =~ ^[0-9a-f]{40}$ ]] && (( ${#parents[@]} == 2 )); then
+            echo "::notice title=atlas-tested-merge::merge=$merge head=${parents[1]} base=${parents[0]}"
+          fi
+
       - name: Read the reviewed Autoform pin
         run: |
           set -euo pipefail
@@ -1170,13 +1268,17 @@ jobs:
           python scripts/sync_wiki.py lean-facts build/lean-dependencies.json
           --registry build/mathlib-registry.json
 
+      # Its output, as the log shows it, and its exit status are also kept for
+      # the next step's notices; the step's outcome is the check's.
       - name: Check the cards and derive their edges
+        id: check
         run: |
           set -euo pipefail
           base=()
           if [[ -n "${BASE_LEDGER:-}" ]]; then
             base=(--base-ledger "$BASE_LEDGER" --base-links "$BASE_LINKS" --renames "$BASE_RENAMES")
           fi
+          status=0
           uv run --no-project --with "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}" \
             --with PyYAML==6.0.3 \
             --with mkdocs==1.6.1 \
@@ -1186,7 +1288,67 @@ jobs:
             --with markdown==3.10.3 \
             python scripts/cards.py rollup build/cards.json \
             --dependencies build/lean-dependencies.json "${base[@]}" \
-            --registry build/mathlib-registry.json
+            --registry build/mathlib-registry.json 2>&1 | tee "$RUNNER_TEMP/cards-check.log" \
+            || status="${PIPESTATUS[0]}"
+          echo "$status" > "$RUNNER_TEMP/cards-check.status" || true
+          exit "$status"
+
+      # The check's result as notices, which can be read where its log cannot:
+      # its counts and exit status (`unknown` when it wrote none), and each line
+      # that finds an address gone with no row to move it, as many as the runner
+      # keeps (ten notices a step, the summary's included), with their total. The
+      # log holds text a pull request can write, its pages' paths among it, so
+      # each line is escaped as a workflow command's message. It reads only the
+      # check's output and status, and can neither fail this job nor hold it.
+      - name: Annotate the card check
+        if: ${{ !cancelled() && (steps.check.outcome == 'success' || steps.check.outcome == 'failure') }}
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          # Isolated: the checkout's root, the working directory, must not shadow a module it imports.
+          python3 -I - "$RUNNER_TEMP/cards-check.log" "$RUNNER_TEMP/cards-check.status" <<'PY' || true
+          import re
+          import sys
+
+          # Notices of one step that the runner keeps (actions/runner, ExecutionContext: _maxCountPerIssueType).
+          KEPT = 10
+          # The lines scripts/cards.py writes: its summary, and an error of the move check.
+          SUMMARY = re.compile(r"([0-9]+) cards, ([0-9]+) statement pages in them; ([0-9]+) errors, ([0-9]+) warnings")
+          GONE = re.compile(r"error: (card-moves\.jsonl: .* is gone, and no row moves it; an article keeps its address "
+                            r"or moves with its row)")
+
+
+          def message(value):
+              """``value`` as a workflow command's message carries it: `%`, CR and LF escaped."""
+              return value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
+          try:
+              # Lines end at LF alone, as the log's do: a CR stays in its line, and is escaped there.
+              with open(sys.argv[1], encoding="utf-8", errors="replace", newline="") as log:
+                  lines = log.read().split("\n")
+          except OSError:
+              lines = []
+          summary, gone = None, []
+          for line in lines:
+              if found := SUMMARY.fullmatch(line):
+                  summary = found.groups()  # the last one: the check writes it after its errors
+              elif found := GONE.fullmatch(line):
+                  gone.append(found.group(1))
+          try:
+              with open(sys.argv[2], encoding="utf-8") as file:
+                  status = file.read().strip()
+          except (OSError, ValueError):
+              status = ""
+          cards, pages, errors, warnings = summary or ("unknown",) * 4
+          shown = gone[:KEPT - 1]
+          sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+          print(f"::notice title=atlas-cards-summary::cards={cards} statement_pages={pages} errors={errors} "
+                f"warnings={warnings} exit={status if re.fullmatch('[0-9]+', status) else 'unknown'} "
+                f"gone_total={len(gone)} gone_shown={len(shown)}")
+          for line in shown:
+              print(f"::notice title=atlas-cards-gone::{message(line)}")
+          PY
 
       - name: Keep the card data
         if: always()

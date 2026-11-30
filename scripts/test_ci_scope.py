@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests for scripts/ci_scope.py, the steps of .github/workflows/ci.yml and blueprint-pages.yml that run
-it, and the tool tests that scripts/test_scripts.sh skips on its word.
+it, ci.yml's notice of the merge commit a job tests, and the tool tests that scripts/test_scripts.sh
+skips on its word.
 
     python3 -m unittest discover -s scripts -p test_ci_scope.py -v
 
@@ -224,7 +225,8 @@ class WorkflowTests(unittest.TestCase):
         job = text.split("\n  changes:\n", 1)[1].split("\n\n  # ", 1)[0]
         self.assertIn("      build: ${{ steps.decide.outputs.build }}\n", job)
         self.assertIn("          fetch-depth: 2\n          sparse-checkout: /scripts/ci_scope.py\n", job)
-        self.assertEqual(job.count("        if: github.event_name == 'pull_request'\n"), 2)
+        # The checkout, the notice of the merge commit tested and the decision.
+        self.assertEqual(job.count("        if: github.event_name == 'pull_request'\n"), 3)
 
     def test_build_needs_changes_which_only_pull_requests_run(self):
         text = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
@@ -336,6 +338,77 @@ class WorkflowTests(unittest.TestCase):
                              "build=true\ntool_tests=false\nsite_tests=true\n")
             self.assertEqual(decide({"MathlibExt/A.lean": "def a : Nat := 3\n", "docs/D.md": "e\n"}),
                              "build=true\ntool_tests=false\nsite_tests=false\n")
+
+    def test_the_jobs_that_test_the_merge_commit_name_it_in_a_notice(self):
+        # `changes` and `build`, whose logs say which merge each tested, both say it in a notice too, with one step
+        # right after their checkout, on a pull request only, which can neither fail the job nor hold it.
+        name = "Annotate the merge commit tested"
+        texts = []
+        for job in ("changes", "build"):
+            lines = job_lines(job)
+            starts = [i for i, line in enumerate(lines) if line.startswith("      - ")]
+            self.assertEqual(lines[starts[1]], f"      - name: {name}", job)
+            self.assertEqual(lines[starts[1]:starts[1] + 5], [
+                f"      - name: {name}", "        if: github.event_name == 'pull_request'",
+                "        continue-on-error: true", "        timeout-minutes: 1", "        run: |"], job)
+            # The step, with the comment above it, up to the next step's comment or the next step.
+            end = next(i for i in range(starts[1], len(lines)) if not lines[i].strip())
+            begin = max(i for i in range(starts[0], starts[1]) if not lines[i].strip()) + 1
+            texts.append(lines[begin:end])
+        self.assertEqual(texts[0], texts[1])
+        script = decide_step("build", name)
+        self.assertEqual(decide_step("changes", name), script)
+        self.assertNotIn("${{", script)
+        with tempfile.TemporaryDirectory() as temp:
+            env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+            env.update(GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t",
+                       GIT_COMMITTER_EMAIL="t@t", GIT_CONFIG_NOSYSTEM="1", HOME=temp,
+                       GIT_CEILING_DIRECTORIES=temp)
+            repo = Path(temp) / "repo"
+
+            def git(*args: str, cwd: Path = repo) -> str:
+                return subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True,
+                                      check=True, env=env).stdout.strip()
+
+            def note(cwd: Path) -> str:
+                # As GitHub runs a step with no `shell` of its own.
+                result = subprocess.run(["bash", "-e", "-c", script], cwd=cwd, capture_output=True, text=True, env=env)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                return result.stdout
+
+            repo.mkdir()
+            git("init", "-q", "-b", "main")
+            git("commit", "-q", "--allow-empty", "-m", "start")
+            git("checkout", "-q", "-b", "topic")
+            (repo / "HEAD").write_text("a file named like the revision\n", encoding="utf-8")
+            git("add", "-A")
+            git("commit", "-q", "-m", "head")
+            head = git("rev-parse", "HEAD")
+            git("checkout", "-q", "main")
+            git("commit", "-q", "--allow-empty", "-m", "main moves on")
+            base = git("rev-parse", "HEAD")
+            # GitHub's merge commit for a pull request: the base first, then the head.
+            git("merge", "-q", "--no-ff", "-m", f"Merge {head} into {base}", "topic")
+            merge = git("rev-parse", "HEAD")
+            named = f"::notice title=atlas-tested-merge::merge={merge} head={head} base={base}\n"
+            self.assertEqual(note(repo), named)
+            # A checkout one commit deep, as `build`'s, or two, as `changes`'s: Git hides a shallow commit's parents
+            # from `git rev-list --parents`, not from its commit object.
+            for depth in ("1", "2"):
+                clone = Path(temp) / f"depth-{depth}"
+                git("clone", "-q", "--depth", depth, f"file://{repo}", str(clone), cwd=Path(temp))
+                self.assertEqual(note(clone), named, depth)
+            # The parents are the header's: `parent` lines of the message are not.
+            tree = git("rev-parse", "HEAD^{tree}")
+            forged = git("commit-tree", tree, "-p", base, "-p", head, "-m", f"parent {merge}\nparent {base}")
+            git("checkout", "-q", "--detach", forged)
+            self.assertEqual(note(repo), f"::notice title=atlas-tested-merge::merge={forged} head={head} base={base}\n")
+            # Another HEAD is left unsaid: one parent, three, none, or no repository.
+            for commit in (head, git("commit-tree", tree, "-p", base, "-p", head, "-p", merge, "-m", "octopus"),
+                           git("commit-tree", tree, "-m", "root")):
+                git("checkout", "-q", "--detach", commit)
+                self.assertEqual(note(repo), "", commit)
+            self.assertEqual(note(Path(temp)), "")
 
 
 if __name__ == "__main__":
