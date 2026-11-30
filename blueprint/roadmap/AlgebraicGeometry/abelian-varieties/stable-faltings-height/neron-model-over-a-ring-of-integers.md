@@ -1,7 +1,7 @@
 # Néron model of an abelian variety over the ring of integers of a number field
 
 Let $L$ be a number field with ring of integers $\mathcal{O}_L$, and let $A$ be an
-[abelian variety](../abelian-scheme.md) of dimension $g$ over $L$. A **Néron model** of $A$ over
+[abelian variety](../abelian-schemes/abelian-scheme.md) of dimension $g$ over $L$. A **Néron model** of $A$ over
 $\mathcal{O}_L$ is a [finite-type Néron model](../../not-yet-classified/neron-models/finite-type-neron-model.md) of $A$ over
 $\mathcal{O}_L$ and its fraction field $L$, that is, a smooth separated scheme $\mathcal{A}$ of finite
 type over $\mathcal{O}_L$ with generic fibre identified with $A$ that represents the functor
@@ -38,7 +38,7 @@ up to unique isomorphism.
   $\operatorname{Spec} \mathcal{O}_L$ and its localizations
 - [Néron model of an abelian variety](../neron-model.md), for the Néron model over a discrete valuation
   ring and good reduction
-- [Abelian scheme](../abelian-scheme.md), for abelian varieties and abelian schemes
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties and abelian schemes
 - [Finite-type Néron model](../../not-yet-classified/neron-models/finite-type-neron-model.md), over
   $\mathcal{O}_L$ and its fraction field $L$, for the Néron model $\mathcal{A}$
 - [Group structure on a Néron model](../../not-yet-classified/neron-models/group-structure.md), for the
