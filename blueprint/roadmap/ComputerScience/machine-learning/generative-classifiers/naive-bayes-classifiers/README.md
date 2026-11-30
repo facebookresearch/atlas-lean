@@ -31,7 +31,7 @@
 - [Feature weight in the Bernoulli naive Bayes log-odds](bernoulli-weight.md)
 - [Bias of the Bernoulli naive Bayes log-odds](bernoulli-bias.md)
 - [Log posterior odds of Bernoulli naive Bayes are affine](log-joint-sub.md)
-- [Naive Bayes is logistic in its posterior](posterior-true-eq-sigmoid.md)
+- [Naive Bayes with positive probabilities is logistic in its posterior](posterior-true-eq-sigmoid.md)
 
 ## The multinomial model
 
