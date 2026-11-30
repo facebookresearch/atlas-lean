@@ -1,6 +1,6 @@
 name: Blueprint Pages
 
-# main is built once a day and on manual runs, not on every push: merges land
+# main is built every six hours and on manual runs, not on every push: merges land
 # faster than a build finishes. A PR builds the site only when it changes what
 # builds and checks it (this workflow, the scripts it runs and their tests, the
 # documents they read, the site configuration, the Autoform pin, the toolchain
@@ -13,7 +13,7 @@ name: Blueprint Pages
 # scripts/wiki-sync.json, skips the build and runs the build's unit tests
 # alone, in a few minutes (`tests`). A PR that changes only Lean library files
 # those tests do not read, provenance and documentation runs neither (`scope`,
-# scripts/ci_scope.py). main's daily build checks the whole wiki, its site and
+# scripts/ci_scope.py). main's scheduled build checks the whole wiki, its site and
 # its cards as they stand; a failure there is fixed on main.
 # Anyone with write access can build and check a branch on demand with
 # `gh workflow run blueprint-pages.yml --ref <branch>`.
@@ -23,7 +23,7 @@ name: Blueprint Pages
 # opt-in.
 on:
   schedule:
-    - cron: "17 3 * * *" # Daily at 03:17 UTC, off the busy top of the hour.
+    - cron: "17 3,9,15,21 * * *" # Every six hours in UTC, off the busy top of the hour.
   # Every PR, with no `paths` filter: GitHub matches one against the first 300
   # changed files only, so a PR with more changed files outside the list, Lean
   # files say, would hide a listed file after them. The `changes` job reads the
@@ -786,7 +786,7 @@ jobs:
 
       # The Mathlib dump and the graph built from it depend only on the pins
       # and the scripts that make them, so they are kept in a cache per key.
-      # Runs other than pull requests save it: main's nightly build makes one
+      # Runs other than pull requests save it: a scheduled build on main makes one
       # for each pin, and pull requests restore it. A restored graph skips the
       # dump and `graph`.
       - name: Restore the Mathlib graph

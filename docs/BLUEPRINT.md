@@ -640,8 +640,9 @@ places of modules that are gone; and it links a planned page that a merged
 pull request's `Graph:` line names to that pull request's one candidate for it,
 when it has exactly one. One batch is open at a time, made on a fresh
 `main` every one or two hours by whoever runs the batches. So `main`'s graph
-trails its Lean by about one batch, plus the batch's review and queue time;
-the site, built from `main` once a day, can trail `main` by up to a day more.
+trails its Lean by about one batch, plus the batch's review and queue time.
+The site builds from `main` every six hours, so a merge can wait about six
+hours for the next scheduled run, plus build and publication time.
 
 ```sh
 git fetch https://github.com/facebookresearch/atlas-lean.git main
@@ -994,8 +995,8 @@ receipt of that commit and with or without card data
 
 ## GitHub Actions and publication
 
-`Blueprint Pages` runs on `main` once a day at 03:17 UTC and on manual runs
-(**Actions → Blueprint Pages → Run workflow**), and builds the site on each. It
+`Blueprint Pages` builds the site from `main` at 03:17, 09:17, 15:17 and
+21:17 UTC and on manual runs (**Actions → Blueprint Pages → Run workflow**). It
 starts on every PR too, but its first job, `decide whether to build`, lets the
 build run only when the PR's merge commit changes, compared with its first
 parent, what builds and checks the site: the scripts its jobs run and their
@@ -1039,7 +1040,7 @@ and the document the tests read besides the graph's data and their own code.
 than a failure, CI's `check the graph` checks the graph as committed and, on
 every PR and merge group, the move ledger's integrity
 ([Move ledger](cards.md#move-ledger)), `Graph sync` checks every PR's
-declarations, and `main`'s daily build checks the whole wiki, its site and its
+declarations, and `main`'s scheduled build checks the whole wiki, its site and its
 cards as they stand, a failure there being fixed on `main`. The ledger step,
 `scripts/card_moves.py check --base` against the commit the merge commit or
 group was made from, is there because fragments, with distinct names, merge

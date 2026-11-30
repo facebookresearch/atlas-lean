@@ -201,9 +201,9 @@ a fresh `main`, one at a time, every one or two hours: a maintainer,
 or an agent a maintainer runs, makes it, and someone else reviews it. When no
 batch has merged for several hours, any maintainer may make one. So `main`'s
 graph trails its Lean by about one batch, plus the batch's review and queue
-time; the site, built from `main` once a day, can trail `main` by up to a day
-more. Pull requests opened before this rule may land with the graph files they
-carry.
+time. The site builds from `main` every six hours, so a merge can wait about
+six hours for the next scheduled run, plus build and publication time. Pull
+requests opened before this rule may land with the graph files they carry.
 
 Why: of the 379 pull requests merged into `main` from 24 November 18:22 to
 25 November 17:04 UTC,
@@ -632,7 +632,7 @@ link or marker the Lean leaves behind, and whether a graph PR's wiki is in step
 with its own Lean
 ([Maintaining articles](docs/BLUEPRINT.md#maintaining-articles)).
 Check workflows and Binary64 conformance are path-filtered on PRs. Blueprint
-Pages builds `main` once a day. On a PR, its first job reads the whole diff and
+Pages builds `main` every six hours. On a PR, its first job reads the whole diff and
 lets the build run only when the PR changes the wiki (`blueprint/`), the import
 map, the card move ledger, the tooling that builds and checks the site, the
 toolchain pins, a path where the build writes or fetches its outputs, Git
