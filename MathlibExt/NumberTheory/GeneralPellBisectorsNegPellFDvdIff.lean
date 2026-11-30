@@ -12,19 +12,7 @@ public import MathlibExt.NumberTheory.GeneralPellBisectors
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
-import Mathlib.Algebra.Squarefree.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.NumberTheory.NumberField.ClassNumber
-import Mathlib.NumberTheory.Pell
-import MathlibExt.NumberTheory.Diophantine.BisectorEquationIntZero
-import MathlibExt.NumberTheory.Diophantine.BisectorEquationPythagorean
 import MathlibExt.NumberTheory.Diophantine.NegativePellGcd
-import MathlibExt.NumberTheory.Diophantine.NegativePellRational
-import MathlibExt.NumberTheory.Diophantine.GeneralPellClasses
-import MathlibExt.NumberTheory.GeneralPellBisectorsRatSolution
-import MathlibExt.NumberTheory.NegativePellDivisibility
-import MathlibExt.NumberTheory.GeneralPellBisectorsBisectorEquationFormTen
-import MathlibExt.NumberTheory.GeneralPellBisectorsBisectorEquationFormNine
 
 /-!
 # Divisibility between terms of the negative Pell sequence
