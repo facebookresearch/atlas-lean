@@ -182,5 +182,172 @@ example {α : Type u} [DecidableEq α] (capacity : ℕ) (requests initialCache :
       output.2.Nodup ∧ output.2.length ≤ capacity :=
   furthestInFuture_legal capacity requests initialCache hnodup hcapacity
 
+/-! ### `matroidGreedy_isBase_sum_le` -/
+
+/-- The uniform matroid of rank two on `Fin 3`. -/
+private def uniform23 : Matroid (Fin 3) :=
+  (IndepMatroid.ofFinset Set.univ (fun I : Finset (Fin 3) => I.card ≤ 2) (by simp)
+    (fun _ _ hJ hIJ => (Finset.card_le_card hIJ).trans hJ)
+    (fun I J hI hJ hlt => by
+      obtain ⟨e, heJ, heI⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
+      exact ⟨e, heJ, heI, by rw [Finset.card_insert_of_notMem heI]; omega⟩)
+    (fun _ _ => Set.subset_univ _)).matroid
+
+private def atMostTwo (S : Finset (Fin 3)) : Bool := decide (S.card ≤ 2)
+
+private theorem atMostTwo_iff : ∀ S, atMostTwo S = true ↔ uniform23.Indep ↑S := by
+  intro S
+  simp only [uniform23, IndepMatroid.matroid_Indep, atMostTwo, decide_eq_true_eq]
+  exact (IndepMatroid.ofFinset_indep (α := Fin 3) Set.univ (fun I : Finset (Fin 3) => I.card ≤ 2)
+    _ _ _ _ (I := S)).symm
+
+private theorem uniform23_ground (es : List (Fin 3)) (hes : ∀ x, x ∈ es) :
+    ∀ x, x ∈ uniform23.E ↔ x ∈ es :=
+  fun x => ⟨fun _ => hes x, fun _ => Set.mem_univ x⟩
+
+/-- Weights `4, 0, 1`, with a zero: listed in nonincreasing order as `0, 2, 1`. -/
+private def wZero : Fin 3 → ℤ
+  | 0 => 4
+  | 1 => 0
+  | 2 => 1
+
+example : (matroidGreedy atMostTwo [0, 2, 1]).ret = {0, 2} := by decide
+
+example : uniform23.IsBase ↑(matroidGreedy atMostTwo [0, 2, 1]).ret :=
+  (matroidGreedy_isBase_sum_le atMostTwo_iff wZero (fun x _ => by fin_cases x <;> decide)
+    (uniform23_ground _ (by decide)) (by decide)).1
+
+example : ∑ x ∈ ({0, 1} : Finset (Fin 3)), wZero x ≤
+    ∑ x ∈ (matroidGreedy atMostTwo [0, 2, 1]).ret, wZero x :=
+  (matroidGreedy_isBase_sum_le atMostTwo_iff wZero (fun x _ => by fin_cases x <;> decide)
+    (uniform23_ground _ (by decide)) (by decide)).2 {0, 1} ((atMostTwo_iff _).1 (by decide))
+
+/-- Negative weights `-1, -2, -3`, in nonincreasing order: the scan returns the base `{0, 1}`,
+of weight `-3`, and the empty set weighs more. -/
+private def wNeg : Fin 3 → ℤ
+  | 0 => -1
+  | 1 => -2
+  | 2 => -3
+
+example : (matroidGreedy atMostTwo [0, 1, 2]).ret = {0, 1} := by decide
+
+example : uniform23.IsBase ↑(matroidGreedy atMostTwo [0, 1, 2]).ret :=
+  matroidGreedy_isBase atMostTwo_iff [0, 1, 2] (uniform23_ground _ (by decide))
+
+example : ¬ ∀ I : Finset (Fin 3), uniform23.Indep ↑I →
+    ∑ x ∈ I, wNeg x ≤ ∑ x ∈ (matroidGreedy atMostTwo [0, 1, 2]).ret, wNeg x := fun h =>
+  absurd (h ∅ ((atMostTwo_iff _).1 (by decide))) (by decide)
+
+/-- With integer weights that are nonnegative on the edges, Kruskal's algorithm returns a
+spanning forest of maximum weight. -/
+example {V : Type u} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
+    (w : Sym2 V → ℤ) (hw : ∀ e ∈ G.edgeSet, 0 ≤ w e) {es : List (Sym2 V)}
+    (hground : ∀ e, e ∈ G.edgeSet ↔ e ∈ es) (hsorted : es.Pairwise fun a b => w b ≤ w a) :
+    (graphicMatroid G).IsBase ↑(matroidGreedy (forestOracle G) es).ret ∧
+      ∀ I : Finset (Sym2 V), IsForestSet G ↑I →
+        ∑ x ∈ I, w x ≤ ∑ x ∈ (matroidGreedy (forestOracle G) es).ret, w x := by
+  have h := matroidGreedy_isBase_sum_le (M := graphicMatroid G) forestOracle_iff w hw hground
+    hsorted
+  exact ⟨h.1, fun I hI => h.2 I (graphicMatroid_indep.2 hI)⟩
+
+/-! ### The empty-set condition of `IsIndepSystem` -/
+
+/-- The oracle that accepts no set. -/
+private def acceptsNone : Finset (Fin 3) → Bool := fun _ => false
+
+example : ∀ ⦃S T : Finset (Fin 3)⦄, T ⊆ S → acceptsNone S = true → acceptsNone T = true :=
+  fun _ _ _ h => by simp [acceptsNone] at h
+
+example : GreedyOptimal acceptsNone := fun _ _ _ _ _ I hI => by simp [acceptsNone] at hI
+
+example : ¬ ∃ M : Matroid (Fin 3), M.E = Set.univ ∧
+    ∀ S : Finset (Fin 3), M.Indep ↑S ↔ acceptsNone S = true := by
+  rintro ⟨M, -, hM⟩
+  have h := (hM ∅).1 (by simp)
+  simp [acceptsNone] at h
+
+/-! ### Interval scheduling: an activity of zero duration -/
+
+/-- The activity `[1, 1)` of zero duration, then `[0, 1)`, as `(start, finish)` pairs. -/
+private def zeroFirst : List (ℕ × ℕ) := [(1, 1), (0, 1)]
+
+example : ¬ ∀ a ∈ zeroFirst, a.1 < a.2 := by decide
+
+example : List.Pairwise (IntervalCompatible Prod.fst Prod.snd) zeroFirst := by
+  simp [zeroFirst, IntervalCompatible]
+
+#guard (intervalSchedule Prod.fst Prod.snd zeroFirst).ret.length == 1
+
+/-! ### `huffman_pathCode_optimal` -/
+
+private def fourSymbols : List (ℕ × ℕ) := [(0, 5), (1, 2), (2, 2), (3, 1)]
+
+/-- The fixed-length code with two bits per symbol. -/
+private def twoBits : ℕ → List Bool
+  | 0 => [false, false]
+  | 1 => [false, true]
+  | 2 => [true, false]
+  | _ => [true, true]
+
+private theorem twoBits_prefixFree :
+    MathlibExt.InformationTheory.IsPrefixFree
+      fun a : {a // a ∈ fourSymbols.map Prod.fst} => twoBits a.1 := by
+  rintro ⟨a, ha⟩ ⟨b, hb⟩ hab
+  simp only [fourSymbols, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil,
+    or_false] at ha hb
+  rcases ha with rfl | rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl | rfl <;>
+    first | exact (hab rfl).elim | (dsimp only; decide)
+
+#guard ((huffman fourSymbols).map fun tree =>
+    fourSymbols.map fun pair => ((tree.pathCode? pair.1).getD []).length) ==
+  some [1, 3, 2, 3]
+
+#guard ((huffman fourSymbols).map fun tree =>
+    (fourSymbols.map fun pair => pair.2 * ((tree.pathCode? pair.1).getD []).length).sum) ==
+  some 18
+
+#guard (fourSymbols.map fun pair => pair.2 * (twoBits pair.1).length).sum == 20
+
+example {tree : HuffmanTree ℕ} (h : huffman fourSymbols = some tree) :
+    (fourSymbols.map fun pair => pair.2 * ((tree.pathCode? pair.1).getD []).length).sum ≤ 20 :=
+  (huffman_pathCode_optimal h).2 twoBits twoBits_prefixFree
+
+/-- The path code is prefix-free on the input's symbols: the codeword of `0` is not a prefix of
+the codeword of `2`. -/
+example {tree : HuffmanTree ℕ} (h : huffman fourSymbols = some tree) :
+    ¬ (tree.pathCode? 0).getD [] <+: (tree.pathCode? 2).getD [] :=
+  (huffman_pathCode_optimal h).1 (a₁ := ⟨0, by decide⟩) (a₂ := ⟨2, by decide⟩)
+    fun heq => by simp at heq
+
+private def oneSymbol : List (Unit × ℕ) := [((), 5)]
+
+/-- On a one-symbol input the path code is the empty word, so no codeword needs to be nonempty;
+the encoder's own codeword for a lone symbol is `[false]`. -/
+example : ∃ tree : HuffmanTree Unit, huffman oneSymbol = some tree ∧
+    tree.pathCode? () = some [] ∧ tree.code? () = some [false] :=
+  ⟨.leaf () 5, by decide +kernel, rfl, rfl⟩
+
+example {tree : HuffmanTree Unit} (h : huffman oneSymbol = some tree) :
+    (oneSymbol.map fun pair => pair.2 * ((tree.pathCode? pair.1).getD []).length).sum ≤ 0 :=
+  (huffman_pathCode_optimal h).2 (fun _ => []) fun _ _ hne => (hne (Subtype.ext rfl)).elim
+
+/-! ### Furthest-in-future against a first-in-first-out trace -/
+
+/-- The first-in-first-out trace with capacity two on the requests `1, 2, 3, 1`, from the empty
+cache: four misses. -/
+private theorem fifoTrace : (cacheLTS (α := ℕ) 2).MTr []
+    [.miss 1 none, .miss 2 none, .miss 3 (some 1), .miss 1 (some 2)] [1, 3] :=
+  .stepL (s2 := [1]) (by simp only [cacheLTS]; decide)
+    (.stepL (s2 := [2, 1]) (by simp only [cacheLTS]; decide)
+      (.stepL (s2 := [3, 2]) (by simp only [cacheLTS]; decide)
+        (.stepL (s2 := [1, 3]) (by simp only [cacheLTS]; decide) .refl)))
+
+example : misses (furthestInFuture 2 [1, 2, 3, 1] ([] : List ℕ)).1 ≤ 4 :=
+  furthestInFuture_misses_le 2 [1, 2, 3, 1] [] (by decide) (by decide) _ _ fifoTrace rfl
+
+#guard misses (furthestInFuture 2 [1, 2, 3, 1] ([] : List ℕ)).1 == 3
+
+#print axioms matroidGreedy_isBase_sum_le
+#print axioms huffman_pathCode_optimal
 
 end Cslib.Algorithms.Lean.GreedyAuditTests
