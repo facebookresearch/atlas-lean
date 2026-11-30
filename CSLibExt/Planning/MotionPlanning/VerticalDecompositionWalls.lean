@@ -335,13 +335,18 @@ theorem edge_x_ne_of_gp {W : Workspace} (hGP : W.GeneralPosition) {e : plane × 
 
 /-! ## Maximal vertical free extensions (index-free specification) -/
 
-/-- `s` is the maximal upward free extension of `v`: it starts at `v`, lies in
-`F`, and its top endpoint is not in `F` (the first boundary point above `v`). -/
+/-- `s` is the maximal upward free extension of `v`: it starts at `v`, its
+carrier lies in `F`, and its top endpoint is not in `F`. That the top
+endpoint lies on the polygonal boundary is proved separately in
+`IsUpExt.top_mem_boundary`. -/
 def IsUpExt (W : Workspace) (v : plane) (s : VSeg) : Prop :=
   s.x = v 0 ∧ s.y₁ = v 1 ∧ s.carrier ⊆ W.freeSpace ∧
     (!₂[v 0, s.y₂] : plane) ∉ W.freeSpace
 
-/-- `s` is the maximal downward free extension of `v`. -/
+/-- `s` is the maximal downward free extension of `v`: it ends at `v`, its
+carrier lies in `F`, and its bottom endpoint is not in `F`. That the bottom
+endpoint lies on the polygonal boundary is proved separately in
+`IsDownExt.bot_mem_boundary`. -/
 def IsDownExt (W : Workspace) (v : plane) (s : VSeg) : Prop :=
   s.x = v 0 ∧ s.y₂ = v 1 ∧ s.carrier ⊆ W.freeSpace ∧
     (!₂[v 0, s.y₁] : plane) ∉ W.freeSpace
@@ -354,44 +359,19 @@ def UpFree (W : Workspace) (v : plane) : Prop :=
 def DownFree (W : Workspace) (v : plane) : Prop :=
   ∃ ε > 0, ∀ y : ℝ, v 1 - ε < y → y < v 1 → (!₂[v 0, y] : plane) ∈ W.freeSpace
 
-/-- Height of the first boundary hit above `v` (meaningful under `UpFree`). -/
+/-- Supremum of the heights `y` above `v` whose open vertical interval from
+`v` stays free. For the constructed extension `upExt`, the top endpoint
+lies on the polygonal boundary by `isUpExt_upExt` and
+`IsUpExt.top_mem_boundary`. -/
 noncomputable def upTop (W : Workspace) (v : plane) : ℝ :=
   sSup {y : ℝ | v 1 < y ∧ ∀ t : ℝ, v 1 < t → t < y → (!₂[v 0, t] : plane) ∈ W.freeSpace}
 
-/-- Height of the first boundary hit below `v` (meaningful under `DownFree`). -/
+/-- Infimum of the heights `y` below `v` whose open vertical interval to
+`v` stays free. For the constructed extension `downExt`, the bottom
+endpoint lies on the polygonal boundary by `isDownExt_downExt` and
+`IsDownExt.bot_mem_boundary`. -/
 noncomputable def downBot (W : Workspace) (v : plane) : ℝ :=
   sInf {y : ℝ | y < v 1 ∧ ∀ t : ℝ, y < t → t < v 1 → (!₂[v 0, t] : plane) ∈ W.freeSpace}
-
-/-- The `!₂` point constructor evaluates at `0` to the x-coordinate. -/
-theorem pt_apply_zero (a b : ℝ) : ((!₂[a, b] : plane)) 0 = a := rfl
-
-/-- The `!₂` point constructor evaluates at `1` to the y-coordinate. -/
-theorem pt_apply_one (a b : ℝ) : ((!₂[a, b] : plane)) 1 = b := rfl
-
-/-- A plane point is determined by its two coordinates. -/
-theorem pt_eq_of_coords (p : plane) (a b : ℝ) (hx : p 0 = a) (hy : p 1 = b) :
-    p = (!₂[a, b] : plane) := by
-  rw [← hx, ← hy]
-  ext i
-  fin_cases i <;> rfl
-
-/-- Rebuilding a point from its own coordinates is the identity. -/
-theorem pt_self (v : plane) : ((!₂[v 0, v 1] : plane)) = v := by
-  ext i
-  fin_cases i <;> rfl
-
-/-- Distance along a vertical line is the absolute height difference. -/
-theorem pt_vert_dist (a t s : ℝ) :
-    dist (!₂[a, t] : plane) (!₂[a, s] : plane) = |t - s| := by
-  rw [EuclideanSpace.dist_eq, Fin.sum_univ_two]
-  change √(dist a a ^ 2 + dist t s ^ 2) = |t - s|
-  rw [dist_self, Real.dist_eq]
-  simp [Real.sqrt_sq_eq_abs]
-
-/-- A coordinate is bounded by the norm on the plane. -/
-theorem coord_abs_le_norm (x : plane) (i : Fin 2) : |x i| ≤ ‖x‖ := by
-  have h := PiLp.norm_apply_le x i
-  rwa [Real.norm_eq_abs] at h
 
 /-- Free points have y-coordinate below a uniform bound. -/
 theorem free_ycoord_bound (W : Workspace) : ∃ R : ℝ, ∀ p ∈ W.freeSpace, p 1 < R := by
@@ -400,7 +380,7 @@ theorem free_ycoord_bound (W : Workspace) : ∃ R : ℝ, ∀ p ∈ W.freeSpace, 
     have hmem := hR hp
     rw [Metric.mem_ball, dist_zero_right] at hmem
     calc p 1 ≤ |p 1| := le_abs_self _
-    _ ≤ ‖p‖ := coord_abs_le_norm p 1
+    _ ≤ ‖p‖ := (by have h := PiLp.norm_apply_le p 1; rwa [Real.norm_eq_abs] at h)
     _ < R := hmem⟩
 
 /-- Free points have y-coordinate above a uniform bound. -/
@@ -409,7 +389,7 @@ theorem free_ycoord_lower (W : Workspace) : ∃ R : ℝ, ∀ p ∈ W.freeSpace, 
   exact ⟨-R, fun p hp => by
     have hmem := hR hp
     rw [Metric.mem_ball, dist_zero_right] at hmem
-    have h1 : |p 1| ≤ ‖p‖ := coord_abs_le_norm p 1
+    have h1 : |p 1| ≤ ‖p‖ := (by have h := PiLp.norm_apply_le p 1; rwa [Real.norm_eq_abs] at h)
     have h2 : -(‖p‖) ≤ p 1 := neg_le_of_abs_le h1
     linarith⟩
 
@@ -424,7 +404,7 @@ theorem upSet_bddAbove (W : Workspace) (v : plane) :
   have hm2 : (v 1 + y) / 2 < y := by linarith
   have hpt := hfree _ hm1 hm2
   have hlt := hR _ hpt
-  rw [pt_apply_one] at hlt
+  simp only [Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one] at hlt
   linarith
 
 /-- The downward free-height set is bounded below. -/
@@ -438,7 +418,7 @@ theorem downSet_bddBelow (W : Workspace) (v : plane) :
   have hm2 : (y + v 1) / 2 < v 1 := by linarith
   have hpt := hfree _ hm1 hm2
   have hlt := hR _ hpt
-  rw [pt_apply_one] at hlt
+  simp only [Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one] at hlt
   linarith
 
 /-- The upward free-height set is nonempty under `UpFree`. -/
@@ -471,11 +451,13 @@ theorem downBot_lt {W : Workspace} {v : plane} (h : DownFree W v) : downBot W v 
   have hle : downBot W v ≤ v 1 - ε / 2 := csInf_le (downSet_bddBelow W v) hmem
   linarith
 
-/-- The upward wall of `v`. -/
+/-- The upward extension from the point `v`; it is a decomposition wall when
+`v ∈ W.allVertices`. -/
 noncomputable def upExt (W : Workspace) (v : plane) (h : UpFree W v) : VSeg :=
   ⟨v 0, v 1, upTop W v, lt_upTop h⟩
 
-/-- The downward wall of `v`. -/
+/-- The downward extension from the point `v`; it is a decomposition wall
+when `v ∈ W.allVertices`. -/
 noncomputable def downExt (W : Workspace) (v : plane) (h : DownFree W v) : VSeg :=
   ⟨v 0, downBot W v, v 1, downBot_lt h⟩
 
@@ -492,7 +474,7 @@ theorem isUpExt_upExt {W : Workspace} {v : plane} (h : UpFree W v) :
     obtain ⟨y, hy_mem, hpy⟩ :=
       (lt_csSup_iff (upSet_bddAbove W v) (upSet_nonempty h)).mp hpy2
     have hpt := hy_mem.2 _ hpy1 hpy
-    have hpeq : p = (!₂[v 0, p 1] : plane) := pt_eq_of_coords p _ _ hpx rfl
+    have hpeq : p = (!₂[v 0, p 1] : plane) := (by conv_lhs => rw [mkPoint_eq_self p, hpx])
     rw [hpeq]
     exact hpt
   · rw [hy2]
@@ -512,7 +494,7 @@ theorem isUpExt_upExt {W : Workspace} {v : plane} (h : UpFree W v) :
           exact hy_mem.2 _ ht1 hty
       · replace hle := lt_of_not_ge hle
         have hdist : dist (!₂[v 0, t] : plane) (!₂[v 0, upTop W v] : plane) < δ := by
-          rw [pt_vert_dist, abs_of_pos (sub_pos.mpr hle)]
+          rw [dist_mkPoint_left, abs_of_pos (sub_pos.mpr hle)]
           linarith
         exact hball (Metric.mem_ball.mpr hdist)
     have hle2 : upTop W v + δ / 2 ≤ upTop W v :=
@@ -532,7 +514,7 @@ theorem isDownExt_downExt {W : Workspace} {v : plane} (h : DownFree W v) :
     obtain ⟨y, hy_mem, hpy⟩ :=
       (csInf_lt_iff (downSet_bddBelow W v) (downSet_nonempty h)).mp hpy1
     have hpt := hy_mem.2 _ hpy hpy2
-    have hpeq : p = (!₂[v 0, p 1] : plane) := pt_eq_of_coords p _ _ hpx rfl
+    have hpeq : p = (!₂[v 0, p 1] : plane) := (by conv_lhs => rw [mkPoint_eq_self p, hpx])
     rw [hpeq]
     exact hpt
   · rw [hy1]
@@ -553,7 +535,7 @@ theorem isDownExt_downExt {W : Workspace} {v : plane} (h : DownFree W v) :
           exact hy_mem.2 _ hty ht2
       · replace hle := lt_of_not_ge hle
         have hdist : dist (!₂[v 0, t] : plane) (!₂[v 0, downBot W v] : plane) < δ := by
-          rw [pt_vert_dist, abs_of_neg (sub_neg.mpr hle)]
+          rw [dist_mkPoint_left, abs_of_neg (sub_neg.mpr hle)]
           linarith
         exact hball (Metric.mem_ball.mpr hdist)
     have hle2 : downBot W v ≤ downBot W v - δ / 2 :=
@@ -568,7 +550,8 @@ theorem upFree_iff {W : Workspace} {v : plane} : UpFree W v ↔ ∃ s, IsUpExt W
   · rintro ⟨s, hsx, hsy1, hssub, hstop⟩
     refine ⟨s.y₂ - s.y₁, by have h3 := s.y₁_lt_y₂; linarith, fun y hy1' hy2' => ?_⟩
     have hmem : (!₂[v 0, y] : plane) ∈ s.carrier := by
-      rw [VSeg.carrier, Set.mem_ofPred_eq, pt_apply_zero, pt_apply_one]
+      rw [VSeg.carrier, Set.mem_ofPred_eq]
+      simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
       exact ⟨hsx.symm, by rw [hsy1]; exact hy1', by linarith⟩
     exact hssub hmem
 
@@ -580,11 +563,12 @@ theorem downFree_iff {W : Workspace} {v : plane} : DownFree W v ↔ ∃ s, IsDow
   · rintro ⟨s, hsx, hsy2, hssub, hsbot⟩
     refine ⟨s.y₂ - s.y₁, by have h3 := s.y₁_lt_y₂; linarith, fun y hy1' hy2' => ?_⟩
     have hmem : (!₂[v 0, y] : plane) ∈ s.carrier := by
-      rw [VSeg.carrier, Set.mem_ofPred_eq, pt_apply_zero, pt_apply_one]
+      rw [VSeg.carrier, Set.mem_ofPred_eq]
+      simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
       exact ⟨hsx.symm, by linarith, by rw [hsy2]; exact hy2'⟩
     exact hssub hmem
 
-/-- Up-extensions from the same vertex are unique. -/
+/-- Up-extensions from the same point are unique. -/
 theorem IsUpExt.unique {W : Workspace} {v : plane} {s t : VSeg}
     (hs : IsUpExt W v s) (ht : IsUpExt W v t) : s = t := by
   obtain ⟨hsx, hsy1, hssub, hstop⟩ := hs
@@ -594,7 +578,8 @@ theorem IsUpExt.unique {W : Workspace} {v : plane} {s t : VSeg}
     · by_contra hlt
       replace hlt := lt_of_not_ge hlt
       have hmem : (!₂[v 0, t.y₂] : plane) ∈ s.carrier := by
-        rw [VSeg.carrier, Set.mem_ofPred_eq, pt_apply_zero, pt_apply_one]
+        rw [VSeg.carrier, Set.mem_ofPred_eq]
+        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
         refine ⟨?_, ?_, ?_⟩
         · exact hsx.symm
         · rw [hsy1]
@@ -606,7 +591,8 @@ theorem IsUpExt.unique {W : Workspace} {v : plane} {s t : VSeg}
     · by_contra hlt
       replace hlt := lt_of_not_ge hlt
       have hmem : (!₂[v 0, s.y₂] : plane) ∈ t.carrier := by
-        rw [VSeg.carrier, Set.mem_ofPred_eq, pt_apply_zero, pt_apply_one]
+        rw [VSeg.carrier, Set.mem_ofPred_eq]
+        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
         refine ⟨?_, ?_, ?_⟩
         · exact htx.symm
         · rw [hty1]
@@ -619,7 +605,7 @@ theorem IsUpExt.unique {W : Workspace} {v : plane} {s t : VSeg}
   cases t
   simp_all
 
-/-- Down-extensions from the same vertex are unique. -/
+/-- Down-extensions from the same point are unique. -/
 theorem IsDownExt.unique {W : Workspace} {v : plane} {s t : VSeg}
     (hs : IsDownExt W v s) (ht : IsDownExt W v t) : s = t := by
   obtain ⟨hsx, hsy2, hssub, hsbot⟩ := hs
@@ -629,7 +615,8 @@ theorem IsDownExt.unique {W : Workspace} {v : plane} {s t : VSeg}
     · by_contra hlt
       replace hlt := lt_of_not_ge hlt
       have hmem : (!₂[v 0, s.y₁] : plane) ∈ t.carrier := by
-        rw [VSeg.carrier, Set.mem_ofPred_eq, pt_apply_zero, pt_apply_one]
+        rw [VSeg.carrier, Set.mem_ofPred_eq]
+        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
         refine ⟨?_, ?_, ?_⟩
         · exact htx.symm
         · exact hlt
@@ -641,7 +628,8 @@ theorem IsDownExt.unique {W : Workspace} {v : plane} {s t : VSeg}
     · by_contra hlt
       replace hlt := lt_of_not_ge hlt
       have hmem : (!₂[v 0, t.y₁] : plane) ∈ s.carrier := by
-        rw [VSeg.carrier, Set.mem_ofPred_eq, pt_apply_zero, pt_apply_one]
+        rw [VSeg.carrier, Set.mem_ofPred_eq]
+        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
         refine ⟨?_, ?_, ?_⟩
         · exact hsx.symm
         · exact hlt
@@ -664,7 +652,8 @@ theorem isUpExt_iff_maximal {W : Workspace} {v : plane} {s : VSeg} :
     by_contra hlt
     replace hlt := lt_of_not_ge hlt
     have hmem : (!₂[v 0, s.y₂] : plane) ∈ s'.carrier := by
-      rw [VSeg.carrier, Set.mem_ofPred_eq, pt_apply_zero, pt_apply_one]
+      rw [VSeg.carrier, Set.mem_ofPred_eq]
+      simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
       refine ⟨?_, ?_, ?_⟩
       · exact hx'.symm
       · rw [hy1']
@@ -700,16 +689,16 @@ theorem isUpExt_iff_maximal {W : Workspace} {v : plane} {s : VSeg} :
           · exact hle
         exact hssub hmem
       · replace hle := not_lt.mp hle
-        have hpeq : p = (!₂[v 0, p 1] : plane) := pt_eq_of_coords p _ _ hpx' rfl
+        have hpeq : p = (!₂[v 0, p 1] : plane) := (by conv_lhs => rw [mkPoint_eq_self p, hpx'])
         have hdist : dist p (!₂[v 0, s.y₂] : plane) < δ := by
-          rw [hpeq, pt_vert_dist, abs_of_nonneg (sub_nonneg.mpr hle)]
+          rw [hpeq, dist_mkPoint_left, abs_of_nonneg (sub_nonneg.mpr hle)]
           linarith
         exact hball (Metric.mem_ball.mpr hdist)
     have hle := hmax s' rfl rfl hsub'
     have hcon : s.y₂ + δ / 2 ≤ s.y₂ := hle
     linarith [hδ]
 
-/-- A down-extension is exactly a maximal downward free segment ending at the vertex. -/
+/-- A down-extension is exactly a maximal downward free segment ending at the point. -/
 theorem isDownExt_iff_maximal {W : Workspace} {v : plane} {s : VSeg} :
     IsDownExt W v s ↔ s.x = v 0 ∧ s.y₂ = v 1 ∧ s.carrier ⊆ W.freeSpace ∧
       ∀ s' : VSeg, s'.x = v 0 → s'.y₂ = v 1 → s'.carrier ⊆ W.freeSpace → s.y₁ ≤ s'.y₁ := by
@@ -719,7 +708,8 @@ theorem isDownExt_iff_maximal {W : Workspace} {v : plane} {s : VSeg} :
     by_contra hlt
     replace hlt := lt_of_not_ge hlt
     have hmem : (!₂[v 0, s.y₁] : plane) ∈ s'.carrier := by
-      rw [VSeg.carrier, Set.mem_ofPred_eq, pt_apply_zero, pt_apply_one]
+      rw [VSeg.carrier, Set.mem_ofPred_eq]
+      simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
       refine ⟨?_, ?_, ?_⟩
       · exact hx'.symm
       · exact hlt
@@ -755,9 +745,9 @@ theorem isDownExt_iff_maximal {W : Workspace} {v : plane} {s : VSeg} :
             exact hpy2'
         exact hssub hmem
       · replace hle := not_lt.mp hle
-        have hpeq : p = (!₂[v 0, p 1] : plane) := pt_eq_of_coords p _ _ hpx' rfl
+        have hpeq : p = (!₂[v 0, p 1] : plane) := (by conv_lhs => rw [mkPoint_eq_self p, hpx'])
         have hdist : dist p (!₂[v 0, s.y₁] : plane) < δ := by
-          rw [hpeq, pt_vert_dist, abs_of_nonpos (sub_nonpos.mpr hle)]
+          rw [hpeq, dist_mkPoint_left, abs_of_nonpos (sub_nonpos.mpr hle)]
           linarith
         exact hball (Metric.mem_ball.mpr hdist)
     have hle := hmax s' rfl rfl hsub'
@@ -780,7 +770,8 @@ theorem IsUpExt.top_mem_boundary {W : Workspace} {v : plane} {s : VSeg}
       exact lt_min (by linarith) (by linarith)
     refine ⟨(!₂[v 0, s.y₂ - d] : plane), ?_, ?_⟩
     · apply hssub
-      rw [VSeg.carrier, Set.mem_ofPred_eq, pt_apply_zero, pt_apply_one]
+      rw [VSeg.carrier, Set.mem_ofPred_eq]
+      simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
       refine ⟨?_, ?_, ?_⟩
       · exact hsx.symm
       · rw [hsy1]
@@ -789,7 +780,7 @@ theorem IsUpExt.top_mem_boundary {W : Workspace} {v : plane} {s : VSeg}
           exact min_le_right _ _
         linarith
       · linarith [hdpos]
-    · rw [pt_vert_dist]
+    · rw [dist_mkPoint_left]
       have hdε : d < ε := by
         have hle : d ≤ ε / 2 := by
           rw [hddef]
@@ -819,7 +810,8 @@ theorem IsDownExt.bot_mem_boundary {W : Workspace} {v : plane} {s : VSeg}
       exact lt_min (by linarith) (by linarith)
     refine ⟨(!₂[v 0, s.y₁ + d] : plane), ?_, ?_⟩
     · apply hssub
-      rw [VSeg.carrier, Set.mem_ofPred_eq, pt_apply_zero, pt_apply_one]
+      rw [VSeg.carrier, Set.mem_ofPred_eq]
+      simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
       refine ⟨?_, ?_, ?_⟩
       · exact hsx.symm
       · linarith [hdpos]
@@ -828,7 +820,7 @@ theorem IsDownExt.bot_mem_boundary {W : Workspace} {v : plane} {s : VSeg}
           rw [hddef]
           exact min_le_right _ _
         linarith
-    · rw [pt_vert_dist]
+    · rw [dist_mkPoint_left]
       have hdε : d < ε := by
         have hle : d ≤ ε / 2 := by
           rw [hddef]
@@ -842,7 +834,7 @@ theorem IsDownExt.bot_mem_boundary {W : Workspace} {v : plane} {s : VSeg}
   · rw [W.isOpen_freeSpace.interior_eq]
     exact hsbot
 
-/-- Under GP the terminal hit of a vertex wall lies in an edge's relative interior. -/
+/-- Under GP the terminal hit of an upward vertex wall lies in an edge's relative interior. -/
 theorem IsUpExt.top_mem_openSegment {W : Workspace} (hGP : W.GeneralPosition)
     {v : plane} (hv : v ∈ W.allVertices) {s : VSeg} (h : IsUpExt W v s) :
     ∃ e ∈ edges W, (!₂[v 0, s.y₂] : plane) ∈ openSegment ℝ e.1 e.2 := by
@@ -859,10 +851,12 @@ theorem IsUpExt.top_mem_openSegment {W : Workspace} (hGP : W.GeneralPosition)
     rw [ha0, zero_smul, zero_add, hb1, one_smul] at heq
     have he2mem : e.2 ∈ W.allVertices := (mem_allVertices_of_mem_edges he).2
     have hx : e.2 0 = v 0 := by
-      rw [heq, pt_apply_zero]
+      rw [heq]
+      simp only [Fin.isValue, Matrix.cons_val_zero]
     have heqv : e.2 = v := eq_of_x_eq_of_gp hGP he2mem hv hx
     have hcongr : e.2 1 = v 1 := congrArg (fun p : plane => p 1) heqv
-    rw [heq, pt_apply_one] at hcongr
+    rw [heq] at hcongr
+    simp only [Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one] at hcongr
     have h3 := s.y₁_lt_y₂
     have hfalse : False := by linarith
     exact False.elim hfalse
@@ -873,10 +867,12 @@ theorem IsUpExt.top_mem_openSegment {W : Workspace} (hGP : W.GeneralPosition)
       rw [hb0, zero_smul, add_zero, ha1, one_smul] at heq
       have he1mem : e.1 ∈ W.allVertices := (mem_allVertices_of_mem_edges he).1
       have hx : e.1 0 = v 0 := by
-        rw [heq, pt_apply_zero]
+        rw [heq]
+        simp only [Fin.isValue, Matrix.cons_val_zero]
       have heqv : e.1 = v := eq_of_x_eq_of_gp hGP he1mem hv hx
       have hcongr : e.1 1 = v 1 := congrArg (fun p : plane => p 1) heqv
-      rw [heq, pt_apply_one] at hcongr
+      rw [heq] at hcongr
+      simp only [Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one] at hcongr
       have h3 := s.y₁_lt_y₂
       have hfalse : False := by linarith
       exact False.elim hfalse
@@ -903,10 +899,12 @@ theorem IsDownExt.bot_mem_openSegment {W : Workspace} (hGP : W.GeneralPosition)
     rw [ha0, zero_smul, zero_add, hb1, one_smul] at heq
     have he2mem : e.2 ∈ W.allVertices := (mem_allVertices_of_mem_edges he).2
     have hx : e.2 0 = v 0 := by
-      rw [heq, pt_apply_zero]
+      rw [heq]
+      simp only [Fin.isValue, Matrix.cons_val_zero]
     have heqv : e.2 = v := eq_of_x_eq_of_gp hGP he2mem hv hx
     have hcongr : e.2 1 = v 1 := congrArg (fun p : plane => p 1) heqv
-    rw [heq, pt_apply_one] at hcongr
+    rw [heq] at hcongr
+    simp only [Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one] at hcongr
     have h3 := s.y₁_lt_y₂
     have hfalse : False := by linarith
     exact False.elim hfalse
@@ -917,10 +915,12 @@ theorem IsDownExt.bot_mem_openSegment {W : Workspace} (hGP : W.GeneralPosition)
       rw [hb0, zero_smul, add_zero, ha1, one_smul] at heq
       have he1mem : e.1 ∈ W.allVertices := (mem_allVertices_of_mem_edges he).1
       have hx : e.1 0 = v 0 := by
-        rw [heq, pt_apply_zero]
+        rw [heq]
+        simp only [Fin.isValue, Matrix.cons_val_zero]
       have heqv : e.1 = v := eq_of_x_eq_of_gp hGP he1mem hv hx
       have hcongr : e.1 1 = v 1 := congrArg (fun p : plane => p 1) heqv
-      rw [heq, pt_apply_one] at hcongr
+      rw [heq] at hcongr
+      simp only [Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one] at hcongr
       have h3 := s.y₁_lt_y₂
       have hfalse : False := by linarith
       exact False.elim hfalse
@@ -936,7 +936,9 @@ def wallSet (W : Workspace) : Set VSeg :=
   {s | ∃ v ∈ W.allVertices, IsUpExt W v s ∨ IsDownExt W v s}
 
 open scoped Classical in
-/-- The (at most two) walls of one vertex; blocked directions give none. -/
+/-- The (at most two) extensions from the point `v`, up then down; blocked
+directions give none. For `v ∈ W.allVertices` these are the walls at that
+vertex. -/
 noncomputable def vertexWalls (W : Workspace) (v : plane) : List VSeg :=
   (if h : UpFree W v then [upExt W v h] else []) ++
     (if h : DownFree W v then [downExt W v h] else [])
@@ -945,7 +947,7 @@ noncomputable def vertexWalls (W : Workspace) (v : plane) : List VSeg :=
 noncomputable def wallList (W : Workspace) : List VSeg :=
   W.allVertices.flatMap (vertexWalls W)
 
-/-- Membership in one vertex's walls, without `dite`. -/
+/-- Membership in the extensions from one point, without `dite`. -/
 theorem mem_vertexWalls {W : Workspace} {v : plane} {s : VSeg} :
     s ∈ vertexWalls W v ↔ (∃ h : UpFree W v, s = upExt W v h) ∨
       (∃ h : DownFree W v, s = downExt W v h) := by
@@ -986,7 +988,7 @@ theorem mem_vertexWalls {W : Workspace} {v : plane} {s : VSeg} :
       · exact absurd hu' hu
       · exact absurd hd' hd
 
-/-- Walls of `v` lie on the vertical line through `v`. -/
+/-- Extensions from `v` lie on the vertical line through `v`. -/
 theorem vertexWalls_mem_x {W : Workspace} {v : plane} {s : VSeg}
     (hmem : s ∈ vertexWalls W v) : s.x = v 0 := by
   rw [mem_vertexWalls] at hmem
@@ -1101,7 +1103,7 @@ theorem wallSet_endpoints_not_mem {W : Workspace} {s : VSeg} (hs : s ∈ wallSet
       have hmem := mem_boundary_of_mem_allVertices hv
       exact Set.disjoint_left.mp (disjoint_boundary_freeSpace W) hmem
     constructor
-    · rw [hsx, hsy1, pt_self]
+    · rw [hsx, hsy1, (mkPoint_eq_self v).symm]
       exact hvF
     · rw [hsx]
       exact hstop
@@ -1112,7 +1114,7 @@ theorem wallSet_endpoints_not_mem {W : Workspace} {s : VSeg} (hs : s ∈ wallSet
     constructor
     · rw [hsx]
       exact hsbot
-    · rw [hsx, hsy2, pt_self]
+    · rw [hsx, hsy2, (mkPoint_eq_self v).symm]
       exact hvF
 
 /-- Distinct walls are disjoint. -/
@@ -1134,13 +1136,15 @@ theorem wallSet_disjoint {W : Workspace} {s t : VSeg}
     · by_contra hlt
       replace hlt := lt_of_not_ge hlt
       have hmem : (!₂[s.x, s.y₁] : plane) ∈ t.carrier := by
-        rw [VSeg.carrier, Set.mem_ofPred_eq, pt_apply_zero, pt_apply_one]
+        rw [VSeg.carrier, Set.mem_ofPred_eq]
+        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
         exact ⟨hxx, hlt, lt_trans hpsy1 hpty2⟩
       exact hsbot (hsubT hmem)
     · by_contra hlt
       replace hlt := lt_of_not_ge hlt
       have hmem : (!₂[t.x, t.y₁] : plane) ∈ s.carrier := by
-        rw [VSeg.carrier, Set.mem_ofPred_eq, pt_apply_zero, pt_apply_one]
+        rw [VSeg.carrier, Set.mem_ofPred_eq]
+        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
         exact ⟨hxx.symm, hlt, lt_trans hpty1 hpsy2⟩
       exact htbot (hsubS hmem)
   have hy2 : s.y₂ = t.y₂ := by
@@ -1148,13 +1152,15 @@ theorem wallSet_disjoint {W : Workspace} {s t : VSeg}
     · by_contra hlt
       replace hlt := lt_of_not_ge hlt
       have hmem : (!₂[t.x, t.y₂] : plane) ∈ s.carrier := by
-        rw [VSeg.carrier, Set.mem_ofPred_eq, pt_apply_zero, pt_apply_one]
+        rw [VSeg.carrier, Set.mem_ofPred_eq]
+        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
         exact ⟨hxx.symm, lt_trans hpsy1 hpty2, hlt⟩
       exact httop (hsubS hmem)
     · by_contra hlt
       replace hlt := lt_of_not_ge hlt
       have hmem : (!₂[s.x, s.y₂] : plane) ∈ t.carrier := by
-        rw [VSeg.carrier, Set.mem_ofPred_eq, pt_apply_zero, pt_apply_one]
+        rw [VSeg.carrier, Set.mem_ofPred_eq]
+        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
         exact ⟨hxx, lt_trans hpty1 hpsy2, hlt⟩
       exact hstop (hsubT hmem)
   cases s
