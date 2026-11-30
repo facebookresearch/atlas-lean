@@ -9,7 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.Enumerative.ColoredPartitionsJensen
+import Mathlib.Analysis.Calculus.Monotone
 import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 open Filter Polynomial MetaMathlibExt MetaMathlibExt.ColoredPartitionsJensen
 
@@ -46,3 +48,129 @@ example : (newtonPoly (fun m : ℕ => (m : ℝ) ^ 2) 2 3).eval 2 = 16 := by
   simp only [eval_add, eval_mul, eval_C, descPochhammer_eval_eq_descFactorial,
     Function.iterate_succ_apply', Function.iterate_zero, id_eq, fwdDiff]
   norm_num [Nat.descFactorial, Nat.factorial]
+
+private lemma log_one_add_bounds {x : ℝ} (hx : 0 ≤ x) :
+    x - x ^ 2 / 2 ≤ Real.log (1 + x) ∧ Real.log (1 + x) ≤ x - x ^ 2 / 2 + x ^ 3 / 3 := by
+  have h1 : MonotoneOn (fun t : ℝ => Real.log (1 + t) - (t - t ^ 2 / 2)) (Set.Ici 0) := by
+    apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
+    · exact ((Real.continuousOn_log.comp (continuous_const.add continuous_id).continuousOn
+        fun t ht => ne_of_gt (by change 0 < 1 + t; linarith [Set.mem_Ici.1 ht])).sub
+        (continuous_id.sub (continuous_pow 2 |>.div_const 2)).continuousOn)
+    · intro t ht
+      have ht0 : 0 < t := by rw [interior_Ici] at ht; exact ht
+      have ht1 : 0 < 1 + t := by linarith
+      have hlog : HasDerivAt (fun t : ℝ => Real.log (1 + t)) (1 / (1 + t)) t := by
+        simpa [one_div] using (hasDerivAt_id t |>.const_add 1 |>.log ht1.ne')
+      have hp2 : HasDerivAt (fun t : ℝ => t ^ 2 / 2) t t := by
+        simpa using (hasDerivAt_pow 2 t).div_const 2
+      exact (hlog.sub ((hasDerivAt_id t).sub hp2)).hasDerivWithinAt
+    · intro t ht
+      have ht0 : 0 < t := by rw [interior_Ici] at ht; exact ht
+      have ht1 : 0 < 1 + t := by linarith
+      have hnum : 1 / (1 + t) - (1 - t) = t ^ 2 / (1 + t) := by field_simp; ring
+      rw [hnum]
+      positivity
+  have h2 : MonotoneOn (fun t : ℝ => (t - t ^ 2 / 2 + t ^ 3 / 3) - Real.log (1 + t))
+      (Set.Ici 0) := by
+    apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
+    · exact (((continuous_id.sub (continuous_pow 2 |>.div_const 2)).add
+        (continuous_pow 3 |>.div_const 3)).continuousOn.sub
+        (Real.continuousOn_log.comp (continuous_const.add continuous_id).continuousOn
+          fun t ht => ne_of_gt (by change 0 < 1 + t; linarith [Set.mem_Ici.1 ht])))
+    · intro t ht
+      have ht0 : 0 < t := by rw [interior_Ici] at ht; exact ht
+      have ht1 : 0 < 1 + t := by linarith
+      have hlog : HasDerivAt (fun t : ℝ => Real.log (1 + t)) (1 / (1 + t)) t := by
+        simpa [one_div] using (hasDerivAt_id t |>.const_add 1 |>.log ht1.ne')
+      have hp2 : HasDerivAt (fun t : ℝ => t ^ 2 / 2) t t := by
+        simpa using (hasDerivAt_pow 2 t).div_const 2
+      have hp3 : HasDerivAt (fun t : ℝ => t ^ 3 / 3) (t ^ 2) t := by
+        simpa using (hasDerivAt_pow 3 t).div_const 3
+      exact ((((hasDerivAt_id t).sub hp2).add hp3).sub hlog).hasDerivWithinAt
+    · intro t ht
+      have ht0 : 0 < t := by rw [interior_Ici] at ht; exact ht
+      have ht1 : 0 < 1 + t := by linarith
+      have hnum : (1 - t + t ^ 2) - 1 / (1 + t) = t ^ 3 / (1 + t) := by field_simp; ring
+      rw [hnum]
+      positivity
+  have h10 := h1 (Set.self_mem_Ici) hx hx
+  have h20 := h2 (Set.self_mem_Ici) hx hx
+  simp only [add_zero, Real.log_one, zero_pow (by norm_num : 2 ≠ 0),
+    zero_pow (by norm_num : 3 ≠ 0), zero_div, sub_zero] at h10 h20
+  exact ⟨by linarith, by linarith⟩
+
+-- Direct degree-two client of `hasLogRatioExpansion_of_Icc_one` with nonzero `g 2`:
+-- for `α(n) = u = n + 1`, take `A = 1/u`, `δ² = 1/(2u²) + 1/u³`, and `g 2 = 1/u³ = o(δ²)`,
+-- so the supplied quadratic coefficient is `−1/(2u²)` and the expansion holds for `k = 0, 1, 2`.
+example : HasLogRatioExpansion (fun n : ℕ => (n : ℝ) + 1) 2 := by
+  let u : ℕ → ℝ := fun n => (n : ℝ) + 1
+  let A : ℕ → ℝ := fun n => 1 / u n
+  let δ : ℕ → ℝ := fun n => Real.sqrt (1 / (2 * u n ^ 2) + 1 / u n ^ 3)
+  let g : ℕ → ℕ → ℝ := fun i n => if i = 2 then 1 / u n ^ 3 else 0
+  have hu : ∀ n, 0 < u n := fun n => by positivity
+  have hδ2 : ∀ n, δ n ^ 2 = 1 / (2 * u n ^ 2) + 1 / u n ^ 3 := fun n =>
+    Real.sq_sqrt (by positivity)
+  have hδpos : ∀ n, 0 < δ n := fun n => Real.sqrt_pos.2 (by positivity)
+  have hu_tend : Tendsto (fun n => 1 / u n) atTop (nhds 0) :=
+    tendsto_one_div_add_atTop_nhds_zero_nat
+  have hδ : Tendsto δ atTop (nhds 0) := by
+    have hsq : Tendsto (fun n => 1 / (2 * u n ^ 2) + 1 / u n ^ 3) atTop (nhds 0) := by
+      have h2 : Tendsto (fun n => 1 / (2 * u n ^ 2)) atTop (nhds 0) := by
+        simpa [div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc] using (hu_tend.pow 2).div_const 2
+      have h3 : Tendsto (fun n => 1 / u n ^ 3) atTop (nhds 0) := by
+        simpa [div_pow, one_pow] using hu_tend.pow 3
+      simpa using h2.add h3
+    simpa [δ] using hsq.sqrt
+  have ho3 : (fun n => 1 / u n ^ 3) =o[atTop] (fun n => δ n ^ 2) := by
+    rw [Asymptotics.isLittleO_iff]
+    intro c hc
+    filter_upwards [hu_tend.eventually (gt_mem_nhds (by positivity : 0 < c / 2))] with n hn
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (by positivity : 0 < 1 / u n ^ 3),
+      abs_of_pos (pow_pos (hδpos n) 2), hδ2 n]
+    have h1 : 1 / (2 * u n ^ 2) ≤ 1 / (2 * u n ^ 2) + 1 / u n ^ 3 := by
+      linarith [show (0 : ℝ) ≤ 1 / u n ^ 3 by positivity]
+    have h2 : 1 / u n ^ 3 ≤ c * (1 / (2 * u n ^ 2)) := by
+      have hmul : 1 / u n * (1 / u n ^ 2) ≤ (c / 2) * (1 / u n ^ 2) :=
+        mul_le_mul_of_nonneg_right hn.le (by positivity)
+      have hun : u n ≠ 0 := (hu n).ne'
+      calc 1 / u n ^ 3 = 1 / u n * (1 / u n ^ 2) := by field_simp
+        _ ≤ (c / 2) * (1 / u n ^ 2) := hmul
+        _ = c * (1 / (2 * u n ^ 2)) := by field_simp
+    nlinarith
+  refine hasLogRatioExpansion_of_Icc_one (α := u) (d := 2) (A := A) (δ := δ) (g := g)
+    hδ hδpos ?_ ?_
+  · intro i hi
+    have hi' : i = 1 ∨ i = 2 := by rw [Finset.mem_Icc] at hi; omega
+    rcases hi' with rfl | rfl
+    · simp [g]
+    · simpa [g] using ho3
+  · intro j _hj
+    have hsum : ∀ n, A n * (j : ℝ) - δ n ^ 2 * (j : ℝ) ^ 2 +
+        ∑ i ∈ Finset.Icc 1 2, g i n * (j : ℝ) ^ i =
+        (j : ℝ) / u n - ((j : ℝ) / u n) ^ 2 / 2 := by
+      intro n
+      have hun : u n ≠ 0 := (hu n).ne'
+      rw [show Finset.Icc 1 2 = {1, 2} by decide, Finset.sum_pair (by decide : 1 ≠ 2), hδ2 n]
+      simp only [A, g, ↓reduceIte, show (1 : ℕ) ≠ 2 by decide]
+      field_simp
+      ring
+    have hbound : (fun n => Real.log (u (n + j) / u n) -
+        (A n * (j : ℝ) - δ n ^ 2 * (j : ℝ) ^ 2 +
+          ∑ i ∈ Finset.Icc 1 2, g i n * (j : ℝ) ^ i))
+        =O[atTop] (fun n => 1 / u n ^ 3) := by
+      refine Asymptotics.IsBigO.of_bound ((j : ℝ) ^ 3 / 3) (Eventually.of_forall fun n => ?_)
+      rw [hsum n, Real.norm_eq_abs, Real.norm_eq_abs,
+        abs_of_pos (by positivity : 0 < 1 / u n ^ 3)]
+      have hrat : u (n + j) / u n = 1 + (j : ℝ) / u n := by
+        have hun : u n ≠ 0 := (hu n).ne'
+        simp only [u, Nat.cast_add]
+        field_simp
+        ring
+      rw [hrat]
+      have ⟨hlo, hhi⟩ := log_one_add_bounds (x := (j : ℝ) / u n) (by positivity)
+      rw [abs_of_nonneg (by linarith)]
+      have hun : u n ≠ 0 := (hu n).ne'
+      calc Real.log (1 + (j : ℝ) / u n) - ((j : ℝ) / u n - ((j : ℝ) / u n) ^ 2 / 2)
+          ≤ ((j : ℝ) / u n) ^ 3 / 3 := by linarith
+        _ = (j : ℝ) ^ 3 / 3 * (1 / u n ^ 3) := by field_simp
+    exact hbound.trans_isLittleO ho3
