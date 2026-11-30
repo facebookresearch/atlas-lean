@@ -155,9 +155,9 @@ For a normalized weight-two newform `f` with `a = (qExpansion 1 f).coeff`, `ψ` 
 of `L(f, s) L(f ⊗ λ, s)`, and the bound is the first half of Oesterlé's condition (C1); this
 declaration proves only the coefficient bound.
 
-Source (cited, not read): J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*,
-Séminaire Bourbaki exposé 631, Astérisque 121–122 (1985), 309–323, condition (C1) of §3 and §4.1,
-Proposition 2. -/
+Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
+exposé 631, Astérisque 121–122 (1985), 309–323, condition (C1) of §3 (p. 314) and §4.1,
+Proposition 2 (p. 319). -/
 theorem norm_convolution_liouville_le_sqrt_mul_zetaTwoSqCoeffs {N : ℕ} {a : ℕ → ℂ}
     (ha1 : a 1 = 1) (hmul : ∀ m n : ℕ, m.Coprime n → a (m * n) = a m * a n)
     (hgood : ∀ p k : ℕ, p.Prime → ¬ p ∣ N →
