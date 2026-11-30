@@ -173,10 +173,13 @@ example : ‖scale (-1)‖ * ‖(1 : Op)‖ = 1 ∧ ¬ IsUnit (1 + scale (-1) * 
     norm_num
   · simp [map_neg]
 
--- Clients: compare the public theorem's nominal and perturbed inverses with the
--- independently computed sums.
-example : Ring.inverse (1 + scale (-1 / 2) * 1) = scale 2 ∧
-    Ring.inverse (1 + (scale (-1 / 2) + scale (-1 / 4)) * 1) = scale 4 := by
+-- Compare the public theorem's nominal and perturbed inverses and norm bounds
+-- with the independently computed scalar sums and norms.
+example :
+    let S := Ring.inverse (1 + scale (-1 / 2) * 1)
+    let Sδ := Ring.inverse (1 + (scale (-1 / 2) + scale (-1 / 4)) * 1)
+    S = scale 2 ∧ Sδ = scale 4 ∧ ‖S‖ ≤ 2 ∧ ‖Sδ‖ ≤ 4 := by
+  intro S Sδ
   have h₁ : ‖(1 : Op)‖ = 1 := by simp
   have hg : ‖scale (-1 / 2)‖ * ‖(1 : Op)‖ < 1 := by
     rw [norm_scale, h₁]
@@ -187,8 +190,16 @@ example : Ring.inverse (1 + scale (-1 / 2) * 1) = scale 2 ∧
   have h := small_gain_inverse truncation prefix_min
   have hG := causal.algebraMap_mem (-1 / 2)
   have hΔ := causal.algebraMap_mem (-1 / 4)
-  exact ⟨(h.2.1 _ _ hG causal.one_mem hg).1.unique nominal_scalar_loop.1,
-    (h.2.2.1 _ _ _ hG causal.one_mem hΔ hδ).1.unique perturbed_scalar_loop.1⟩
+  have hNom := h.2.1 _ _ hG causal.one_mem hg
+  have hPert := h.2.2.1 _ _ _ hG causal.one_mem hΔ hδ
+  have hNomBound : ‖S‖ ≤ (1 - ‖scale (-1 / 2)‖ * ‖(1 : Op)‖)⁻¹ := hNom.2.2.2.2
+  have hPertBound : ‖Sδ‖ ≤ (1 - (‖scale (-1 / 2)‖ + ‖scale (-1 / 4)‖) * ‖(1 : Op)‖)⁻¹ :=
+    hPert.2.2.2.2
+  refine ⟨hNom.1.unique nominal_scalar_loop.1, hPert.1.unique perturbed_scalar_loop.1, ?_, ?_⟩
+  · rw [← nominal_scalar_loop.2.2.2] at hNomBound
+    simpa [norm_scale] using hNomBound
+  · rw [← perturbed_scalar_loop.2.2.2] at hPertBound
+    simpa [norm_scale] using hPertBound
 
 -- Client: zero plant on a two-time filtration, with identity feedback. The
 -- reference is unchanged and the output is zero.
