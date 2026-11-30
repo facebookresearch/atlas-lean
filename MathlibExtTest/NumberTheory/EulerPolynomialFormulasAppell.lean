@@ -26,18 +26,15 @@ example : powerSeriesOp S X - X * powerSeriesOp S 1 = 1 ∧
     simp [PowerSeries.coeff_one_X]
   · simp [PowerSeries.derivative_X_add_C, powerSeriesOp_one]
 
-private theorem constantCoeff_rescale (a : ℂ) (f : PowerSeries ℂ) :
-    PowerSeries.constantCoeff (PowerSeries.rescale a f) = PowerSeries.constantCoeff f := by
-  rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply (PowerSeries.rescale a f),
-    PowerSeries.coeff_rescale, pow_zero, one_mul, PowerSeries.coeff_zero_eq_constantCoeff_apply]
-
 -- At X = 4, scaling by 2 at n = 1 gives 17 on both sides.
 example : ((powerSeriesOp S X).comp (C 2 * X)).eval 4 = 17 ∧
     ((2 : ℂ) • powerSeriesOp (PowerSeries.rescale (2 : ℂ)⁻¹ S) X).eval 4 = 17 := by
   constructor
   · norm_num [powerSeriesOp_X, PowerSeries.coeff_one_X, eval_comp]
-  · norm_num [powerSeriesOp_X, constantCoeff_rescale, PowerSeries.coeff_one_X,
-      eval_smul, smul_eq_mul]
+  · rw [powerSeriesOp_X]
+    simp only [← PowerSeries.coeff_zero_eq_constantCoeff_apply, PowerSeries.coeff_rescale,
+      pow_zero, one_mul]
+    norm_num [PowerSeries.coeff_one_X, eval_smul, smul_eq_mul]
 
 -- At X = 4, signed reflection about X = 1 at n = 1 gives 3 on both sides.
 example : ((-1 : ℂ) • (powerSeriesOp S X).comp (C 2 - X)).eval 4 = 3 ∧
@@ -45,8 +42,10 @@ example : ((-1 : ℂ) • (powerSeriesOp S X).comp (C 2 - X)).eval 4 = 3 ∧
       PowerSeries.rescale (-1) S) X).eval 4 = 3 := by
   constructor
   · norm_num [powerSeriesOp_X, PowerSeries.coeff_one_X, eval_smul, smul_eq_mul, eval_comp]
-  · rw [powerSeriesOp_X, PowerSeries.coeff_one_mul]
-    norm_num [constantCoeff_rescale, PowerSeries.coeff_one_X]
+  · rw [powerSeriesOp_X, PowerSeries.coeff_one_mul, map_mul]
+    simp only [← PowerSeries.coeff_zero_eq_constantCoeff_apply, PowerSeries.coeff_rescale,
+      pow_zero, one_mul]
+    norm_num [PowerSeries.coeff_one_X]
 
 -- Use the public reflection formula at a concrete nonzero scale and an even degree.
 example : (powerSeriesOp S (X ^ 2)).comp (C 2 - X) =
