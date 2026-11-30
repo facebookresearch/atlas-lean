@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Combinatorics.MinimumDegree.Compression
+import Mathlib.Combinatorics.SimpleGraph.Star
 
 open SimpleGraph MathlibExt.Combinatorics.Matching Cslib.Combinatorics.MinimumDegree
 
@@ -163,5 +164,16 @@ example : arcDegree (⊤ : SimpleGraph (Fin 2)) ⊤ 0 = 2 := by rw [score_eq]; d
 
 -- A completed round on the empty graph makes no merges, including on the empty vertex type.
 example : (Round.done (D := ⊥) (G := (⊥ : SimpleGraph (Fin 0))) rfl).merges = 0 := rfl
+
+-- The natural-number score is not a degree on an infinite star. No edge of that
+-- graph can start a round, even though its center has a neighbor.
+example : ¬Nonempty (Round ⊥ (starGraph (0 : ℕ))) := by
+  rintro ⟨r⟩
+  cases r with
+  | done h =>
+    have he : (starGraph (0 : ℕ)).Adj 0 1 := by decide
+    rw [h] at he
+    exact he.elim
+  | pick _ _ _ => exact not_finite ℕ
 
 end MinimumDegreeTests

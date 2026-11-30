@@ -140,7 +140,8 @@ theorem card_add_merges [Finite A] (h : History E c f) : Nat.card V + h.merges =
     simp only [merges]
     omega
 
-/-- Total number of choices without a degree-one candidate along this history. -/
+/-- Total number of picks without a degree-one candidate in the residual finite input
+at that pick. An empty round contributes zero. -/
 noncomputable def noLeaf : {c : ℕ} → {V : Type u} → {f : A → V} → History E c f → ℕ
   | _, _, _, .start => 0
   | _, _, _, .level prev r _ _ _ => prev.noLeaf + r.noLeaf
