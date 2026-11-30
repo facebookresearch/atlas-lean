@@ -1,6 +1,5 @@
 # Multivariable calculus
 
-- [Analytic derivatives of multivariate polynomials](analytic-derivatives-of-multivariate-polynomials/README.md)
 Functions on R^n: partial derivatives, gradients, Jacobians, Hessians, implicit functions, regular level sets and tangent spaces, curve length, Green's theorem, multivariable Taylor expansions and counterexamples about mixed partials or continuity at the origin.
 
 - [Radial homotopy on a star-shaped open set](radial-homotopy-on-a-star-shaped-open.md)
