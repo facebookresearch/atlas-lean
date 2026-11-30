@@ -18,6 +18,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Geometry.Euclidean.Angle.Unoriented.Affine
+public import MathlibExt.Geometry.DanzerGrunbaum
 
 @[expose] public section
 
@@ -32,24 +33,5 @@ points `y, z` of `A`; collinear triples give the angle `π`. Compared with the f
 statement `ErdosProblems/224.lean` (`⟪y - x, z - x⟫ < 0`, equivalent; no code imported).
 -/
 
-/-- Erdős Problem 224, a question of Erdős (erdosproblems.com/224 cites it to [Er57]) that Danzer
-and Grünbaum proved [DaGr62]: among any `2^d + 1` points of `ℝ^d` some three distinct points
-`y, x, z` determine an obtuse angle `∠ y x z > π / 2`. -/
-def obtuseAngleAmongTwoPowPlusOnePoints : Prop :=
-  ∀ (d : ℕ) (A : Finset (EuclideanSpace ℝ (Fin d))), A.card = 2 ^ d + 1 →
-    ∃ x ∈ A, ∃ y ∈ A, ∃ z ∈ A, x ≠ y ∧ x ≠ z ∧ y ≠ z ∧
-      Real.pi / 2 < EuclideanGeometry.angle y x z
-
-/--
-Resolved true: Danzer and Grünbaum proved that a set in `ℝ^d` in which all angles are at most `π /
-2` has at most `2^d` points, so any `2^d + 1` points determine an obtuse angle;
-erdosproblems.com/224 lists the problem as proved. Source: T. F. Bloom, Erdős Problems, Problem
-#224, https://www.erdosproblems.com/224 (status PROVED (LEAN)); resolution: L. Danzer and B.
-Grünbaum, Über zwei Probleme bezüglich konvexer Körper von P. Erdős und von V. L. Klee, Math. Z. 79
-(1962), 95-99, a set in ℝ^d with no obtuse angle has at most 2^d points; erdosproblems.com/224:
-proved by Danzer and Grünbaum, https://doi.org/10.1007/BF01193107.
--/
-public theorem_wanted obtuseAngleAmongTwoPowPlusOnePoints_holds :
-    obtuseAngleAmongTwoPowPlusOnePoints
 
 end MathlibExt.Geometry.ObtuseAngleAmongPointsErdosProblem224Wanted
