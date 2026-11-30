@@ -61,6 +61,7 @@ this characterises local diffeomorphisms by their derivatives.
   `MathlibExt.Geometry.Manifold.ImmersionOfInjectiveMFDerivWanted.immersionAt_of_injective_mfderiv`
   and `Manifold.IsSubmersionAt.of_surjective_mfderiv`; for immersions the converse is Mathlib's
   `Manifold.IsImmersionAt.mfderiv_injective`.
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
