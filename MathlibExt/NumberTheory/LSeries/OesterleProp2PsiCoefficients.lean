@@ -126,24 +126,17 @@ private theorem norm_le_sqrt_mul_zetaTwoSqCoeffs (G : ArithmeticFunction ℂ)
       rw [MetaMathlibExt.zetaTwoSqCoeffs, LSeries.convolution_def]
       exact Finset.sum_nonneg fun x _ => by positivity)
 
--- The arithmetic function `n ↦ f n` for `n ≠ 0`.
-private noncomputable def toAF (f : ℕ → ℂ) : ArithmeticFunction ℂ :=
-  ⟨fun n => if n = 0 then 0 else f n, by simp⟩
+-- Mathlib's `toArithmeticFunction f` is `n ↦ f n` for `n ≠ 0`, and `f ⍟ g` is the coercion of
+-- `toArithmeticFunction f * toArithmeticFunction g`.
+private theorem toAF_apply (f : ℕ → ℂ) {n : ℕ} (hn : n ≠ 0) : toArithmeticFunction f n = f n := by
+  simp [toArithmeticFunction, hn]
 
-private theorem toAF_apply (f : ℕ → ℂ) {n : ℕ} (hn : n ≠ 0) : toAF f n = f n := by
-  change (if n = 0 then 0 else f n) = f n
-  simp [hn]
-
-private theorem toAF_mul_apply (f g : ℕ → ℂ) (n : ℕ) : (toAF f * toAF g) n = (f ⍟ g) n := by
-  rw [ArithmeticFunction.mul_apply, LSeries.convolution_def]
-  refine Finset.sum_congr rfl fun x hx => ?_
-  have hx' := Nat.mem_divisorsAntidiagonal.1 hx
-  have h1 : x.1 ≠ 0 := left_ne_zero_of_mul (hx'.1 ▸ hx'.2)
-  have h2 : x.2 ≠ 0 := right_ne_zero_of_mul (hx'.1 ▸ hx'.2)
-  rw [toAF_apply f h1, toAF_apply g h2]
+private theorem toAF_mul_apply (f g : ℕ → ℂ) (n : ℕ) :
+    (toArithmeticFunction f * toArithmeticFunction g) n = (f ⍟ g) n := rfl
 
 private theorem isMultiplicative_toAF (f : ℕ → ℂ) (h1 : f 1 = 1)
-    (hmul : ∀ m n : ℕ, m.Coprime n → f (m * n) = f m * f n) : (toAF f).IsMultiplicative := by
+    (hmul : ∀ m n : ℕ, m.Coprime n → f (m * n) = f m * f n) :
+    (toArithmeticFunction f).IsMultiplicative := by
   rw [ArithmeticFunction.IsMultiplicative.iff_ne_zero]
   refine ⟨by rw [toAF_apply f one_ne_zero, h1], fun {m n} hm hn hmn => ?_⟩
   rw [toAF_apply f (mul_ne_zero hm hn), toAF_apply f hm, toAF_apply f hn, hmul m n hmn]
@@ -176,8 +169,9 @@ theorem norm_convolution_liouville_le_sqrt_mul_zetaTwoSqCoeffs {N : ℕ} {a : �
     ‖(a ⍟ fun n => (-1) ^ cardFactors n * a n) n‖ ≤
       √(n : ℝ) * MetaMathlibExt.zetaTwoSqCoeffs n := by
   set b : ℕ → ℂ := fun n => (-1) ^ cardFactors n * a n with hb
-  have hAm : (toAF a).IsMultiplicative := isMultiplicative_toAF a ha1 hmul
-  have hBm : (toAF b).IsMultiplicative := isMultiplicative_toAF b (by simp [hb, ha1])
+  have hAm : (toArithmeticFunction a).IsMultiplicative := isMultiplicative_toAF a ha1 hmul
+  have hBm : (toArithmeticFunction b).IsMultiplicative :=
+    isMultiplicative_toAF b (by simp [hb, ha1])
     (fun m n hmn => by
       rcases eq_or_ne m 0 with rfl | hm
       · rw [Nat.coprime_zero_left] at hmn
@@ -189,17 +183,18 @@ theorem norm_convolution_liouville_le_sqrt_mul_zetaTwoSqCoeffs {N : ℕ} {a : �
         simp [hb, ha1]
       simp only [hb, cardFactors_mul hm hn, pow_add, hmul m n hmn]
       ring)
-  have hG : (toAF a * toAF b).IsMultiplicative := hAm.mul hBm
-  have hloc : ∀ p : ℕ, p.Prime → ∀ k : ℕ, (toAF a * toAF b) (p ^ k) =
+  set G := toArithmeticFunction a * toArithmeticFunction b with hGdef
+  have hG : G.IsMultiplicative := hAm.mul hBm
+  have hloc : ∀ p : ℕ, p.Prime → ∀ k : ℕ, G (p ^ k) =
       ∑ x ∈ Finset.HasAntidiagonal.antidiagonal k, a (p ^ x.1) * ((-1) ^ x.2 * a (p ^ x.2)) := by
     intro p hp k
     have h := congrArg (PowerSeries.coeff k) (powerSeries_mk_convolution_prime_pow a b hp)
     rw [PowerSeries.coeff_mk, PowerSeries.coeff_mul] at h
-    rw [toAF_mul_apply, h]
+    rw [hGdef, toAF_mul_apply, h]
     refine Finset.sum_congr rfl fun x _ => ?_
     simp only [PowerSeries.coeff_mk, hb, cardFactors_apply_prime_pow hp]
-  have hlocal : ∀ p : ℕ, p.Prime → (∀ m : ℕ, (toAF a * toAF b) (p ^ (2 * m + 1)) = 0) ∧
-      ∀ m : ℕ, ‖(toAF a * toAF b) (p ^ (2 * m))‖ ≤ ((m : ℝ) + 1) * (p : ℝ) ^ m := by
+  have hlocal : ∀ p : ℕ, p.Prime → (∀ m : ℕ, G (p ^ (2 * m + 1)) = 0) ∧
+      ∀ m : ℕ, ‖G (p ^ (2 * m))‖ ≤ ((m : ℝ) + 1) * (p : ℝ) ^ m := by
     intro p hp
     have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast hp.one_lt.le
     set u : ℕ → ℂ := fun i => a (p ^ i) with hu
@@ -258,8 +253,8 @@ theorem norm_convolution_liouville_le_sqrt_mul_zetaTwoSqCoeffs {N : ℕ} {a : �
         hu1 hrec (by rw [← hsum]; linear_combination (-2 : ℂ) * hprod)
         (by rw [← mul_pow, hprod]) (by rw [norm_pow, hnα]) (by rw [norm_pow, hnβ])
       exact ⟨fun m => by rw [hloc p hp]; exact hodd m, fun m => by rw [hloc p hp]; exact heven m⟩
-  have h := norm_le_sqrt_mul_zetaTwoSqCoeffs (toAF a * toAF b) hG
+  have h := norm_le_sqrt_mul_zetaTwoSqCoeffs G hG
     (fun p hp => (hlocal p hp).1) (fun p hp => (hlocal p hp).2) hn
-  rwa [toAF_mul_apply] at h
+  rwa [hGdef, toAF_mul_apply] at h
 
 end MetaMathlibExt
