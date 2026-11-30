@@ -148,8 +148,8 @@ theorem const_normal {C : Type u} {n : ℕ} (c : C) (t : Tm C n) : ¬ Step (cons
 
 /-! ### T4: conversion -/
 
-/-- **T4: conversion is symmetric.** The reduct $\lambda a{:}X.\,a$ is β-convertible to
-$(\lambda\alpha{:}s.\,\lambda a{:}\alpha.\,a)\,X$. -/
+/-- **T4: an instance of symmetry of conversion.** The reduct $\lambda a{:}X.\,a$ is
+β-convertible to $(\lambda\alpha{:}s.\,\lambda a{:}\alpha.\,a)\,X$. -/
 theorem conv_polyId_type_symm {C : Type u} {n : ℕ} (s : C) (X : Tm C n) :
     Conv (lam X (var 0)) (app (lam (const s) (lam (var 0) (var 0))) X) :=
   .symm _ _ (.rel _ _ (step_polyId_type s X))
