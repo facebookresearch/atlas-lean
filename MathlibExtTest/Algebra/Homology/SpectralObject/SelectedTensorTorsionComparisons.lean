@@ -65,16 +65,20 @@ private def r : B ⟶ A := ModuleCat.ofHom (LinearMap.fst ℤ (ZMod 4) (ZMod 4))
 private def s : A ⟶ B := ModuleCat.ofHom
   ((0 : ZMod 4 →ₗ[ℤ] ZMod 4).prod (LinearMap.id : ZMod 4 →ₗ[ℤ] ZMod 4))
 
-@[simp] private theorem k_apply (z : ZMod 4) : k z = (z, -(2 : ZMod 4) * z) := rfl
-@[simp] private theorem q_apply (z : ZMod 4 × ZMod 4) : q z = 2 * z.1 + z.2 := rfl
-@[simp] private theorem r_apply (z : ZMod 4 × ZMod 4) : r z = z.1 := rfl
-@[simp] private theorem s_apply (z : ZMod 4) : s z = (0, z) := rfl
+@[simp] private theorem k_apply (z : ZMod 4) : k.hom z = (z, -(2 : ZMod 4) * z) := rfl
+@[simp] private theorem q_apply (z : ZMod 4 × ZMod 4) : q.hom z = 2 * z.1 + z.2 := rfl
+@[simp] private theorem r_apply (z : ZMod 4 × ZMod 4) : r.hom z = z.1 := rfl
+@[simp] private theorem s_apply (z : ZMod 4) : s.hom z = (0, z) := rfl
 
 private theorem k_one : k (1 : ZMod 4) = ((1, 2) : ZMod 4 × ZMod 4) := by
-  norm_num [k_apply]
+  change ((1 : ZMod 4), -(2 : ZMod 4) * 1) = (1, 2)
+  apply Prod.ext
+  · rfl
+  · decide
 
 private theorem q_zero_one : q ((0, 1) : ZMod 4 × ZMod 4) = 1 := by
-  norm_num [q_apply]
+  change (2 : ZMod 4) * 0 + 1 = 1
+  decide
 
 private theorem k_q : k ≫ q = 0 := by
   apply ModuleCat.hom_ext
@@ -89,23 +93,27 @@ private def splitting : S.Splitting where
   r := r
   s := s
   f_r := by
+    change k ≫ r = 𝟙 A
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro z
     rfl
   s_g := by
+    change s ≫ q = 𝟙 A
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro z
     change (2 : ZMod 4) * 0 + z = z
     simp
   id := by
+    change r ≫ k + q ≫ s = 𝟙 B
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro z
     change (z.1, -(2 : ZMod 4) * z.1) + (0, 2 * z.1 + z.2) = z
     apply Prod.ext
-    · simp
+    · change z.1 + 0 = z.1
+      exact add_zero _
     · change -(2 : ZMod 4) * z.1 + (2 * z.1 + z.2) = z.2
       ring
 
@@ -120,11 +128,17 @@ private instance selectedCokernel : PreservesColimit (parallelPair k 0) U := by
     (splitting.map U).gIsCokernel
 
 private def sourceKernelIso : A ≅ kernel q :=
-  IsLimit.conePointUniqueUpToIso splitting.fIsKernel (kernelIsKernel q)
+  IsLimit.conePointUniqueUpToIso
+    (s := KernelFork.ofι k k_q)
+    (t := KernelFork.ofι (kernel.ι q) (kernel.condition q))
+    splitting.fIsKernel (kernelIsKernel q)
 
-private theorem sourceKernelIso_hom_ι : sourceKernelIso.hom ≫ kernel.ι q = k :=
-  IsLimit.conePointUniqueUpToIso_hom_comp splitting.fIsKernel (kernelIsKernel q)
-    WalkingParallelPair.zero
+private theorem sourceKernelIso_hom_ι : sourceKernelIso.hom ≫ kernel.ι q = k := by
+  simpa only [sourceKernelIso] using
+    IsLimit.conePointUniqueUpToIso_hom_comp
+      (s := KernelFork.ofι k k_q)
+      (t := KernelFork.ofι (kernel.ι q) (kernel.condition q))
+      splitting.fIsKernel (kernelIsKernel q) WalkingParallelPair.zero
 
 private def sourceCokernelIso : cokernel k ≅ A :=
   IsColimit.coconePointUniqueUpToIso (cokernelIsCokernel k) splitting.gIsCokernel
@@ -167,45 +181,57 @@ private def pairForm : ZMod 6 →ₗ[ℤ] ZMod 4 →ₗ[ℤ] ZMod 2 where
   toFun x :=
     { toFun := fun y => reduce6 x * reduce4 y
       map_add' := by intro y z; simp only [map_add, mul_add]
-      map_smul' := by intro a y; simp only [map_smul, mul_smul_comm] }
+      map_smul' := by
+        intro a y
+        simp only [map_smul, mul_smul_comm, RingHom.id_apply] }
   map_add' := by
     intro x y
     apply LinearMap.ext
     intro z
-    simp only [LinearMap.add_apply, map_add, add_mul]
+    change reduce6 (x + y) * reduce4 z =
+      reduce6 x * reduce4 z + reduce6 y * reduce4 z
+    rw [map_add, add_mul]
   map_smul' := by
     intro a x
     apply LinearMap.ext
     intro z
-    simp only [LinearMap.smul_apply, map_smul, smul_mul_assoc]
+    change reduce6 (a • x) * reduce4 z = (RingHom.id ℤ) a • (reduce6 x * reduce4 z)
+    simp only [map_smul, smul_mul_assoc, RingHom.id_apply]
 
 private def detect : U.obj A ⟶ T := ModuleCat.ofHom (TensorProduct.lift pairForm)
 
 @[simp] private theorem detect_tmul (x : ZMod 6) (y : ZMod 4) :
-    detect (x ⊗ₜ[ℤ] y) = reduce6 x * reduce4 y := rfl
+    detect.hom (x ⊗ₜ[ℤ] y) = reduce6 x * reduce4 y := rfl
 
 private def oneTensor : U.obj A := (1 : ZMod 6) ⊗ₜ[ℤ] (1 : ZMod 4)
 
-private theorem detect_oneTensor : detect oneTensor = 1 := by
-  simp [oneTensor, reduce6, reduce4]
+private theorem detect_oneTensor : detect.hom oneTensor = 1 := by
+  change TensorProduct.lift pairForm ((1 : ZMod 6) ⊗ₜ[ℤ] (1 : ZMod 4)) = 1
+  rw [TensorProduct.lift.tmul]
+  change reduce6 1 * reduce4 1 = 1
+  simp [reduce6, reduce4]
 
 private theorem oneTensor_ne_zero : oneTensor ≠ 0 := by
   intro h
-  have hz := congrArg (fun x : U.obj A => detect x) h
+  have hz := congrArg (fun x : U.obj A => detect.hom x) h
   have : (1 : ZMod 2) = 0 := by simpa only [detect_oneTensor, map_zero] using hz
-  exact one_ne_zero this
+  exact (by decide : (1 : ZMod 2) ≠ 0) this
 
-private def kernelElement : kernel (U.map q) := targetKernelIso.hom oneTensor
-private def quotientElement : cokernel (U.map k) :=
+private def kernelElement : (kernel (U.map q) : C) := targetKernelIso.hom oneTensor
+private def quotientElement : (cokernel (U.map k) : C) :=
   cokernel.π (U.map k) ((1 : ZMod 6) ⊗ₜ[ℤ] ((0, 1) : ZMod 4 × ZMod 4))
 
 private theorem mapped_k_oneTensor : (U.map k) oneTensor =
     (1 : ZMod 6) ⊗ₜ[ℤ] ((1, 2) : ZMod 4 × ZMod 4) := by
   change (Q ◁ k) ((1 : ZMod 6) ⊗ₜ[ℤ] (1 : ZMod 4)) = _
-  rw [ModuleCat.whiskerLeft_apply, k_one]
+  rw [ModuleCat.MonoidalCategory.whiskerLeft_apply, k_one]
 
-example : q ((1, 2) : ZMod 4 × ZMod 4) = 0 := by norm_num [q_apply]
-example : q ((1, 1) : ZMod 4 × ZMod 4) ≠ 0 := by norm_num [q_apply]
+example : q ((1, 2) : ZMod 4 × ZMod 4) = 0 := by
+  change (2 : ZMod 4) * 1 + 2 = 0
+  decide
+example : q ((1, 1) : ZMod 4 × ZMod 4) ≠ 0 := by
+  change (2 : ZMod 4) * 1 + 1 ≠ 0
+  decide
 example : detect oneTensor = 1 := detect_oneTensor
 
 example : kernel.ι (U.map q) kernelElement =
@@ -230,7 +256,7 @@ example : (U.map r) (kernel.ι (U.map q) kernelElement) = oneTensor := by
   have hr : (U.map r) ((1 : ZMod 6) ⊗ₜ[ℤ] ((1, 2) : ZMod 4 × ZMod 4)) =
       oneTensor := by
     change (Q ◁ r) ((1 : ZMod 6) ⊗ₜ[ℤ] ((1, 2) : ZMod 4 × ZMod 4)) = _
-    simp only [ModuleCat.whiskerLeft_apply, r_apply, oneTensor]
+    simp only [ModuleCat.MonoidalCategory.whiskerLeft_apply, r_apply, oneTensor]
   exact hy.trans hr
 
 private theorem quotientElement_value : targetCokernelIso.hom quotientElement = oneTensor := by
@@ -242,11 +268,12 @@ private theorem quotientElement_value : targetCokernelIso.hom quotientElement = 
   have hq : (U.map q) ((1 : ZMod 6) ⊗ₜ[ℤ] ((0, 1) : ZMod 4 × ZMod 4)) =
       oneTensor := by
     change (Q ◁ q) ((1 : ZMod 6) ⊗ₜ[ℤ] ((0, 1) : ZMod 4 × ZMod 4)) = _
-    simp only [ModuleCat.whiskerLeft_apply, q_zero_one, oneTensor]
+    simp only [ModuleCat.MonoidalCategory.whiskerLeft_apply, q_zero_one, oneTensor]
   exact h'.trans hq
 
 example : targetCokernelIso.hom quotientElement = oneTensor := quotientElement_value
 example : detect (targetCokernelIso.hom quotientElement) = 1 := by
+  change detect.hom (targetCokernelIso.hom quotientElement) = 1
   rw [quotientElement_value, detect_oneTensor]
 
 example : quotientElement ≠ 0 := by
@@ -256,11 +283,12 @@ example : quotientElement ≠ 0 := by
 private def six : Z ⟶ Z := ModuleCat.ofHom
   ((6 : ℕ) • (LinearMap.id : ℤ →ₗ[ℤ] ℤ))
 
-@[simp] private theorem six_apply (z : ℤ) : six z = (6 : ℕ) • z := rfl
+@[simp] private theorem six_apply (z : ℤ) : six.hom z = (6 : ℕ) • z := rfl
 
 private theorem six_mono : Mono six := by
   apply (ModuleCat.mono_iff_injective six).2
   intro x y h
+  change six.hom x = six.hom y at h
   have hx : (6 : ℤ) * x = 6 * y := by simpa only [six_apply, nsmul_eq_mul] using h
   exact mul_left_cancel₀ (by norm_num : (6 : ℤ) ≠ 0) hx
 
@@ -269,22 +297,26 @@ private theorem mapped_six_zero : U.map six = 0 := by
   apply TensorProduct.ext'
   intro x z
   change (Q ◁ six) (x ⊗ₜ[ℤ] z) = 0
-  rw [ModuleCat.whiskerLeft_apply, six_apply, ← TensorProduct.smul_tmul]
+  rw [ModuleCat.MonoidalCategory.whiskerLeft_apply, six_apply, ← TensorProduct.smul_tmul]
   have hx : (6 : ℕ) • x = 0 := by simp [nsmul_eq_mul]
   rw [hx, TensorProduct.zero_tmul]
 
 private theorem unitTensor_ne_zero :
     ((1 : ZMod 6) ⊗ₜ[ℤ] (1 : ℤ) : U.obj Z) ≠ 0 := by
   intro h
-  have he := congrArg (fun x : U.obj Z => (ρ_ Q).hom x) h
-  have : (1 : ZMod 6) = 0 := by simpa using he
-  exact one_ne_zero this
+  have he := congrArg (fun x : U.obj Z => TensorProduct.rid ℤ (ZMod 6) x) h
+  have : (1 : ZMod 6) = 0 := by
+    simpa only [TensorProduct.rid_tmul, one_smul, map_zero] using he
+  exact (by decide : (1 : ZMod 6) ≠ 0) this
 
 private theorem mapped_six_not_mono : ¬ Mono (U.map six) := by
   intro h
   have hi := (ModuleCat.mono_iff_injective (U.map six)).1 h
+  have hm : (U.map six).hom = 0 :=
+    congrArg (fun f : U.obj Z ⟶ U.obj Z => f.hom) mapped_six_zero
   have hz : (U.map six) ((1 : ZMod 6) ⊗ₜ[ℤ] (1 : ℤ)) = (U.map six) 0 := by
-    simp [mapped_six_zero]
+    change (U.map six).hom ((1 : ZMod 6) ⊗ₜ[ℤ] (1 : ℤ)) = (U.map six).hom 0
+    simp only [hm, LinearMap.zero_apply]
   exact unitTensor_ne_zero (hi hz)
 
 example : Mono six := six_mono
