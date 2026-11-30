@@ -225,6 +225,7 @@ private lemma restriction_toTotal :
     horizontalTotalFiltrationHomologyDiagramToTotal_app_app,
     ← HomologicalComplex.homologyMap_comp,
     horizontalCompleteFilteredTotalComplexFiniteIso_hom_toTotal]
+  simp only [inclusion, Int.natCast_zero]
 
 private lemma restriction_coordinate :
     ((filteredClass ≫ restriction) ≫ finiteToTotal) ≫ totalCoordinate = 𝟙 Q := by
@@ -247,7 +248,8 @@ example : (HomologicalComplex.homologyMap filteredDouble 0).hom
     (filteredClass.hom (1 : ℚ)) = filteredClass.hom (2 : ℚ) := by
   have h := congrArg (fun f : Q ⟶ F.homology 0 => f.hom (1 : ℚ)) filteredClass_double
   norm_num [ModuleCat.hom_comp, LinearMap.comp_apply, doubleQ, two_nsmul] at h
-  exact h
+  have htwo : (2 : ℚ) = 1 + 1 := by norm_num
+  simpa only [htwo, map_add] using h
 
 example : totalCoordinate.hom ((restriction ≫ finiteToTotal).hom
     ((HomologicalComplex.homologyMap filteredDouble 0).hom
@@ -256,7 +258,8 @@ example : totalCoordinate.hom ((restriction ≫ finiteToTotal).hom
   have hd' : (HomologicalComplex.homologyMap filteredDouble 0).hom
       (filteredClass.hom (1 : ℚ)) = filteredClass.hom (2 : ℚ) := by
     norm_num [ModuleCat.hom_comp, LinearMap.comp_apply, doubleQ, two_nsmul] at hd
-    exact hd
+    have htwo : (2 : ℚ) = 1 + 1 := by norm_num
+    simpa only [htwo, map_add] using hd
   rw [hd']
   have h := congrArg (fun f : Q ⟶ Q => f.hom (2 : ℚ)) restriction_coordinate
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_id,
@@ -357,9 +360,7 @@ private lemma coneInput_double : coneInput ≫ coneDouble.f 0 = doubleQ ≫ cone
       CochainComplex.mappingCone.map alpha alpha
         (eta.app ((-1 : ℤ) : EInt)) (eta.app ((0 : ℤ) : EInt))
         (eta.naturality (interval.map' 0 1)) = _
-    simpa only [CochainComplex.mappingCone.map, CochainComplex.mappingCone.inr_desc] using
-      (rfl : eta.app ((0 : ℤ) : EInt) ≫ CochainComplex.mappingCone.inr alpha =
-        eta.app ((0 : ℤ) : EInt) ≫ CochainComplex.mappingCone.inr alpha)
+    simp only [CochainComplex.mappingCone.map, CochainComplex.mappingCone.inr_desc]
   have h0 := congrArg (fun f : B ⟶ cone => f.f 0) h
   simp only [HomologicalComplex.comp_f] at h0
   dsimp only [coneInput]
@@ -413,6 +414,5 @@ example : (HomologicalComplex.homologyMap coneDouble 0).hom
       doubleQ from by rw [intervalClass_double, Category.assoc,
         intervalClass_coordinate, Category.comp_id])
   norm_num [ModuleCat.hom_comp, LinearMap.comp_apply, hzero, doubleQ, two_nsmul] at h
-  exact (by decide : (0 : ℚ) ≠ 2) h
 
 end FirstQuadrantRestrictionClassTests
