@@ -4,7 +4,7 @@ The Bayesian skyride of Minin, Bloomquist and Suchard (2008) keeps the effective
 
 ## Depends on
 
-- [Grouped and Bayesian skyline models](../../../Biology/coalescent-theory/skyline-plot-estimates-of-population-size/grouped-skyline-and-bayesian-skyline.md)
+- [Grouped and Bayesian skyline models](grouped-skyline-and-bayesian-skyline.md)
 
 ## Expansion
 

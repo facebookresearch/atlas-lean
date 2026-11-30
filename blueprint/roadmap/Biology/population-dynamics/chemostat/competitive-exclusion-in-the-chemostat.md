@@ -4,11 +4,11 @@ For $N$ species competing for one nutrient in a chemostat with a common removal 
 
 ## Depends on
 
-- [Global dynamics of the single-species chemostat](../../../Biology/population-dynamics/chemostat/global-dynamics-of-the-single-species-chemostat.md)
+- [Global dynamics of the single-species chemostat](global-dynamics-of-the-single-species-chemostat.md)
 
 ## Expansion
 
-1. The model, with break-even concentrations as in the [single-species chemostat](../../../Biology/population-dynamics/chemostat/global-dynamics-of-the-single-species-chemostat.md).
+1. The model, with break-even concentrations as in the [single-species chemostat](global-dynamics-of-the-single-species-chemostat.md).
 2. The conservation relaxation $s + \sum_i x_i \to S_{in}$ and the persistence of total biomass when $\lambda_1 < S_{in}$ (Lemma 1).
 3. The inductive comparison argument of Rapaport and Veruete on the proportions of species $n, n - 1, \dots, 2$, and the Lyapunov-function proof of Hsu, Hubbell and Waltman for Monod rates.
 4. Extinction of species that cannot grow at $S_{in}$, and ties $\lambda_i = \lambda_j$ (Section 3.5 of the source), as separate statements.

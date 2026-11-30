@@ -4,9 +4,9 @@ Let Kingman's $n$-coalescent act on the labelled sample $\{1, \dots, n\}$. For a
 
 ## Depends on
 
-- [Exchangeability of the jump chain](../../../Biology/coalescent-theory/partition-valued-kingman-coalescent/jump-law-comap-perm.md)
-- [Exchangeability of the time-t marginal](../../../Biology/coalescent-theory/partition-valued-kingman-coalescent/time-law-comap-perm.md)
-- [Kingman's formula is invariant under relabeling](../../../Biology/coalescent-theory/partition-valued-kingman-coalescent/kingman-prob-comap-perm.md)
+- [Exchangeability of the jump chain](jump-law-comap-perm.md)
+- [Exchangeability of the time-t marginal](time-law-comap-perm.md)
+- [Kingman's formula is invariant under relabeling](kingman-prob-comap-perm.md)
 
 ## Expansion
 

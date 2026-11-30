@@ -4,7 +4,7 @@ Coalescent likelihoods often treat unlinked loci as independent. In the fixed-pe
 
 ## Depends on
 
-- [Genealogies within a fixed pedigree](../../../Biology/coalescent-theory/structured-coalescent/fixed-pedigree-versus-averaged-genealogy.md)
+- [Genealogies within a fixed pedigree](fixed-pedigree-versus-averaged-genealogy.md)
 
 ## Expansion
 

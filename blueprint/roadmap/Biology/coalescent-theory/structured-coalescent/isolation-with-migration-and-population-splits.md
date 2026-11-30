@@ -5,7 +5,7 @@ In an isolation-with-migration model, two populations descend from a panmictic a
 ## Depends on
 
 - [Structured coalescent for n lineages with a general migration matrix](structured-coalescent-for-n-lineages-with-a-gene.md)
-- [Transition rates of the two-lineage structured coalescent](../../../Biology/coalescent-theory/structured-coalescent/rate.md)
+- [Transition rates of the two-lineage structured coalescent](rate.md)
 
 ## Expansion
 

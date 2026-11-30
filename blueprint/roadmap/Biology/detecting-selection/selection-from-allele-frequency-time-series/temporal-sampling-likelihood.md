@@ -8,7 +8,7 @@ and the likelihood of the data is $\alpha_K([0, 1])$. On the atoms the emissions
 
 ## Depends on
 
-- [Hidden Markov likelihood for allele-frequency time series](../../../Biology/detecting-selection/selection-from-allele-frequency-time-series/hmm-likelihood-for-allele-frequency-time-series.md)
+- [Hidden Markov likelihood for allele-frequency time series](hmm-likelihood-for-allele-frequency-time-series.md)
 
 ## Expansion
 

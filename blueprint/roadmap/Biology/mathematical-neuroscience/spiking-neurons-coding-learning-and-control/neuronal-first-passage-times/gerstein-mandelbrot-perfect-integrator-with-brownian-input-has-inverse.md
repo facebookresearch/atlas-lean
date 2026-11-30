@@ -4,8 +4,8 @@ Gerstein and Mandelbrot (1964) model the membrane state between spikes as a diff
 
 ## Depends on
 
-- [Gerstein–Mandelbrot interspike-interval law](../inverse-gaussian-interspike-interval-law/measure-first-passage-time-mem-icc.md)
-- [Inverse Gaussian first-passage density](../inverse-gaussian-interspike-interval-law/isi-density.md)
+- [Gerstein–Mandelbrot interspike-interval law](../../inverse-gaussian-interspike-interval-law/measure-first-passage-time-mem-icc.md)
+- [Inverse Gaussian first-passage density](../../inverse-gaussian-interspike-interval-law/isi-density.md)
 
 ## Expansion
 

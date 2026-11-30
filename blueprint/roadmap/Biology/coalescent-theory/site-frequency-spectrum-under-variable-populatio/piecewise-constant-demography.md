@@ -8,10 +8,10 @@ with $\Lambda(s_K) = \infty$, a finite sum of exponentials in the $\Lambda(s_j)$
 
 ## Depends on
 
-- [Clock and epoch lengths of the variable-size coalescent](../../../Biology/coalescent-theory/site-frequency-spectrum-under-variable-populatio/deterministic-coalescent-time-change.md)
-- [Piecewise-constant population-size history](../../../Biology/coalescent-theory/site-frequency-spectrum-under-variable-populatio/piecewise-history.md)
-- [Closed form of the first-coalescence times](../../../Biology/coalescent-theory/site-frequency-spectrum-under-variable-populatio/choose-two-mul-first-coal-mean.md)
-- [Tavaré's formula for the number of ancestral lineages](../../../Biology/coalescent-theory/ancestral-lineage-counting-and-tavar-s-formula/tavare-prob.md)
+- [Clock and epoch lengths of the variable-size coalescent](deterministic-coalescent-time-change.md)
+- [Piecewise-constant population-size history](piecewise-history.md)
+- [Closed form of the first-coalescence times](choose-two-mul-first-coal-mean.md)
+- [Tavaré's formula for the number of ancestral lineages](../ancestral-lineage-counting-and-tavar-s-formula/tavare-prob.md)
 - [Generator of Kingman's block-counting process](../ancestral-lineage-counting-and-tavar-s-formula/block-counting-generator.md)
 
 ## Expansion

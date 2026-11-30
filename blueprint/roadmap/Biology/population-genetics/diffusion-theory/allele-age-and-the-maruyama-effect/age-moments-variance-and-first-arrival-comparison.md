@@ -4,8 +4,8 @@ For a neutral allele segregating at frequency $x$ in a population of effective s
 
 ## Depends on
 
-- [Mean age of a neutral allele](../../../../Biology/population-genetics/diffusion-theory/allele-age-and-the-maruyama-effect/mean-age-zero.md)
-- [Mean age as the limit of conditional sojourn times](../../../../Biology/population-genetics/diffusion-theory/allele-age-and-the-maruyama-effect/tendsto-integral-age-density.md)
+- [Mean age of a neutral allele](mean-age-zero.md)
+- [Mean age as the limit of conditional sojourn times](tendsto-integral-age-density.md)
 - [Moment recursion for additive path functionals](../../../../Probability/stochastic-calculus/one-dimensional-diffusions/kac-maruyama-kimura-moment-recursion.md)
 
 ## Expansion

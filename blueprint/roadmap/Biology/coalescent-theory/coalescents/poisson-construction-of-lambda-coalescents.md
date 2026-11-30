@@ -4,17 +4,17 @@ Let $\Lambda$ be a finite measure on $[0, 1]$ with $\Lambda(\{0\}) = 0$, and let
 
 ## Depends on
 
-- [Pitman's merger rate](../../../Biology/coalescent-theory/coalescents/merger-rate.md)
+- [Pitman's merger rate](merger-rate.md)
 - [The Λ-coalescent rate matrix on partitions of a finite sample](the-coalescent-rate-matrix-on-partitions-of-a-fi.md)
 - [The Λ-coalescent on the natural numbers](../multiple-merger-coalescents/speed-of-coming-down-from-infinity/lambda-coalescent-on-n-as-a-time-indexed-cadlag.md)
 
 ## Proof depends on
 
-- [Pitman's consistency relation](../../../Biology/coalescent-theory/coalescents/merger-rate-consistent.md)
+- [Pitman's consistency relation](merger-rate-consistent.md)
 
 ## Expansion
 
-1. [Pitman's merger rates](../../../Biology/coalescent-theory/coalescents/merger-rate.md) and their [consistency relation](../../../Biology/coalescent-theory/coalescents/merger-rate-consistent.md).
+1. [Pitman's merger rates](merger-rate.md) and their [consistency relation](merger-rate-consistent.md).
 2. The marked Poisson process restricted to $\{1, \dots, n\}$: finitely many effective points on bounded intervals, and the induced jump rates $\lambda_{b,k}$ for each set of $k$ of $b$ blocks.
 3. Consistency of the restrictions and the process on partitions of $\mathbb{N}$.
 4. Equality in law with the generator construction of the $\Lambda$-coalescent on $\mathbb{N}$.

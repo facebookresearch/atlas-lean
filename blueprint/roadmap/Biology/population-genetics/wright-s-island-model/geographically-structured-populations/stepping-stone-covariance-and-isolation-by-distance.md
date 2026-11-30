@@ -8,7 +8,7 @@ with a separate equation for $f_0$ that carries the drift term in $1/N$. The dec
 
 ## Depends on
 
-- [Identity-by-descent recursion in Wright's island model](../../wright-s-island-model/island-step.md)
+- [Identity-by-descent recursion in Wright's island model](../island-step.md)
 - [Isolation by distance](../../../coalescent-theory/structured-coalescent/isolation-by-distance.md)
 
 ## Expansion

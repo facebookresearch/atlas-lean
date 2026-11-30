@@ -11,12 +11,12 @@ Reversibility of the diffusion started from $\pi$ is the one-locus case without 
 
 ## Proof depends on
 
-- [Dirichlet-process stationary law of the Fleming–Viot process](../../../../Biology/population-genetics/diffusion-theory/fleming-viot-processes/dirichlet-process-stationary-law.md)
+- [Dirichlet-process stationary law of the Fleming–Viot process](../fleming-viot-processes/dirichlet-process-stationary-law.md)
 
 ## Expansion
 
 1. Uniqueness: $L$ maps polynomials of degree at most $m$ to themselves, so the moments of any stationary law solve the triangular system $\int Lx^n\,d\mu = 0$, whose solution is unique given $\mu(\Delta_K) = 1$; polynomials determine laws on the compact simplex.
-2. The two-allele case, the [Beta law](../../../../Biology/population-genetics/diffusion-theory/wright-fisher-diffusion-with-mutation/beta-pdfreal-eq-wright-density.md).
+2. The two-allele case, the [Beta law](beta-pdfreal-eq-wright-density.md).
 
 ## Sources
 

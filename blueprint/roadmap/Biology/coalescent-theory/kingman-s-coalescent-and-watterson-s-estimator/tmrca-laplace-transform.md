@@ -8,16 +8,16 @@ and $E[e^{-sT_{\mathrm{MRCA},n}}] = \infty$ for $s \le -1$, since the smallest r
 
 ## Depends on
 
-- [Holding times of Kingman's coalescent](../../../Biology/coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
+- [Holding times of Kingman's coalescent](kingman-times.md)
 - [Time to the most recent common ancestor](tmrca.md)
 - [Time to the most recent common ancestor of the whole population under Kingman’s coalescent](time-to-the-most-recent-common-ancestor-of-the-w.md)
 
 ## Expansion
 
-1. The [holding times](../../../Biology/coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md) and their independence.
+1. The [holding times](kingman-times.md) and their independence.
 2. The transform of one exponential variable and the product over independent factors; the domain $s > -1$.
 3. Convergence of the infinite product ($\sum_k |s|/(\binom k2 + s) < \infty$), the bounded-convergence step for $s \ge 0$, and the monotone-convergence step for $-1 < s < 0$.
-4. Consistency with the [expected TMRCA](../../../Biology/coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/integral-tmrca.md) and the [variance of the TMRCA](../../../Biology/coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/variance-tmrca.md) through the first two derivatives at $s = 0$.
+4. Consistency with the [expected TMRCA](integral-tmrca.md) and the [variance of the TMRCA](variance-tmrca.md) through the first two derivatives at $s = 0$.
 
 ## Sources
 

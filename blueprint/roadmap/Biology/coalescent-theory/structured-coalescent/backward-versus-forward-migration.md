@@ -8,7 +8,7 @@ These backward probabilities, not the forward contributions, are the migration p
 
 ## Depends on
 
-- [Transition rates of the two-lineage structured coalescent](../../../Biology/coalescent-theory/structured-coalescent/rate.md)
+- [Transition rates of the two-lineage structured coalescent](rate.md)
 
 ## Expansion
 
