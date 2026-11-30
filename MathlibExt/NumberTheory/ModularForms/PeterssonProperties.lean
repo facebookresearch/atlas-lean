@@ -29,7 +29,7 @@ namespace CuspForm
 
 variable {N : ℕ} {k : ℤ}
 
--- The helpers below are private. They bound and integrate the pointwise product
+-- The pointwise helpers below are private. They bound and integrate the pointwise product
 -- `UpperHalfPlane.petersson k f g` over sets of finite volume; main's private helpers in
 -- `PeterssonPairing` treat the coset sum `peterssonIntegrand` on the standard domain only.
 
@@ -38,8 +38,9 @@ private lemma neg_one_mem_Gamma0 (N : ℕ) : (-1 : SL(2, ℤ)) ∈ CongruenceSub
   rw [CongruenceSubgroup.Gamma0_mem]
   simp
 
--- The fundamental set of `Γ₀(N)` has finite hyperbolic volume.
-private lemma volume_gammaFundamentalSet_ne_top [NeZero N] :
+-- The fundamental set of `Γ₀(N)` has finite hyperbolic volume. Public: main has no counterpart,
+-- and the Rankin–Epstein integral uses it.
+lemma volume_gammaFundamentalSet_ne_top [NeZero N] :
     volume (gammaFundamentalSet (CongruenceSubgroup.Gamma0 N)) ≠ ⊤ := by
   have := Fintype.ofFinite (SL(2, ℤ) ⧸ CongruenceSubgroup.Gamma0 N)
   unfold gammaFundamentalSet
