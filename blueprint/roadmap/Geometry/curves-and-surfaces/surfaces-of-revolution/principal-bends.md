@@ -12,9 +12,9 @@ Write $e_r=(\cos\phi,\sin\phi,0)$ and let $e_z$ point up the rotation axis. Rota
 
 ## Depends on
 
-- [Signed curvature from the tangent angle of a unit-speed plane curve](../hopf-s-umlaufsatz/signed-curvature.md)
-- [The level-set second form](../curvature-of-hypersurfaces/level-set-second-fundamental-form.md) (with gradient normal $N$ its tangent form uses $+dN$, the opposite sign)
-- [The metric evaluated in a chart](../../riemannian-geometry/spaces-of-riemannian-metrics/metric-in-coordinates-apply.md)
+- [Signed curvature](../hopf-s-umlaufsatz/signed-curvature.md)
+- [Second fundamental form of a level set](../curvature-of-hypersurfaces/level-set-second-fundamental-form.md) (with gradient normal $N$ its tangent form uses $+dN$, the opposite sign)
+- [Pointwise formula for a metric in coordinates](../../riemannian-geometry/spaces-of-riemannian-metrics/metric-in-coordinates-apply.md)
 
 ## Sources
 

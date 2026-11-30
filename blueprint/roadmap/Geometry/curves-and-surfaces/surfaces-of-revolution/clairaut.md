@@ -13,14 +13,14 @@ Rotate a smooth regular meridian $(r(u),h(u))$ with $r>0$. On an angular chart t
 
 ## Depends on
 
-- [Metric coefficients in a chart](../../riemannian-geometry/spaces-of-riemannian-metrics/metric-in-coordinates-apply.md)
-- [Christoffel symbols of a coordinate metric](../../riemannian-geometry/levi-civita-connection/christoffel.md)
+- [Pointwise formula for a metric in coordinates](../../riemannian-geometry/spaces-of-riemannian-metrics/metric-in-coordinates-apply.md)
+- [Christoffel symbols of a metric on $\mathbb{R}^n$](../../riemannian-geometry/levi-civita-connection/christoffel.md)
 - [Geodesic velocity curves](../../riemannian-geometry/geodesic-flow/is-geodesic-velocity-curve.md)
-- [First integrals along geodesic velocities](../../riemannian-geometry/first-integrals-of-the-geodesic-flow/is-first-integral-of-geodesics.md) (the all-time version when the path extends to all real times)
+- [Is First Integral Of Geodesics](../../riemannian-geometry/first-integrals-of-the-geodesic-flow/is-first-integral-of-geodesics.md) (the all-time version when the path extends to all real times)
 
 ## Sources
 
 - Jean Gallier and Jocelyn Quaintance, [*Differential Geometry and Lie Groups: A Computational Perspective*, I](https://www.engineering.upenn.edu/~jean/diffgeom-spr-I.pdf), 9 October 2025, §14.3, Problem 14.6, p. 419 (metric); §16.7, Problem 16.1(i–iv), pp. 475–476 (coefficients, geodesic tests and first integral). The unsigned angle formula uses speed normalisation and allows zero momentum.
-- Frédéric Paulin, [*Introduction topologique à la géométrie*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf), M1, 2025–26, §8.6, pp. 352–354 (arclength and angular equations). The radius restriction is along the particular solution.
+- Frédéric Paulin, [*Introduction topologique à la géométrie*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf), M1, 2025–26, §8.6, pp. 352–354 (arclength and angular equations). The minimum-radius bound on p. 353 must be restricted to radii visited by the given solution. For example, the unit-speed equator has $|J|=R$ although radii elsewhere on the punctured sphere approach zero.
 - Anton Petrunin and Sergio Zamora Barrera, [*What is differential geometry?: curves and surfaces*](https://arxiv.org/pdf/2012.11814v7), v7, §15A, Exercise 15.3, p. 124 (angular form of the integral).
 - Joel W. Robbin and Dietmar A. Salamon, [*Introduction to Differential Geometry*](https://web.archive.org/web/20120526142843id_/http://www.math.ethz.ch:80/~salamon/PREPRINTS/diffgeo.pdf), 12 January 2011, §2.3, Lemma 2.20 and Corollary 2.21, p. 96 (ambient projection and the chart equation).
