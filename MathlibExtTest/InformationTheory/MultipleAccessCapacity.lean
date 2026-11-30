@@ -18,6 +18,12 @@ namespace InformationTheory
 open Filter
 open scoped BigOperators ENNReal
 
+-- Neither sender may have an infinite input alphabet, even if the channel ignores its inputs.
+#check_failure macBlockAchievableRates (fun _ : ℕ × Unit => PMF.pure ()) 1 0
+#check_failure macBlockAchievableRates (fun _ : Unit × ℕ => PMF.pure ()) 1 0
+#check_failure macCapacityRegion (fun _ : ℕ × Unit => PMF.pure ())
+#check_failure macCapacityRegion (fun _ : Unit × ℕ => PMF.pure ())
+
 private noncomputable def noiseless : (Fin 2 × Fin 2) → PMF (Fin 2 × Fin 2) := PMF.pure
 
 private def noiselessCode : MACCode (Fin 2) (Fin 2) (Fin 2 × Fin 2) 1 2 2 where

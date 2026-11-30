@@ -16,9 +16,8 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 /-!
 # Two-user discrete memoryless multiple-access channels
 
-A channel `W : α × β → PMF γ` takes one input from each sender and returns a law on the finite
-output alphabet `γ`. Both input alphabets may be finite as in the discrete memoryless MAC;
-the definitions do not require their finiteness. Block probabilities multiply the single-use
+A channel `W : α × β → PMF γ` takes one input from each sender, with finite input alphabets
+`α` and `β` and a finite output alphabet `γ`. Block probabilities multiply the single-use
 probabilities, using `RandomCodingBound.blockTransition` on paired inputs.
 
 The two encoders in `MACCode` see their own messages only. The decoder estimates both messages;
@@ -43,11 +42,12 @@ open Filter
 open MathlibExt.InformationTheory.RandomCodingBound
 open scoped BigOperators
 
-/-- **Two-user block code.** For positive block length `n` and positive message sizes `M₁` and
-`M₂`, each encoder maps its own message to a word of length `n` over its input alphabet. The
-joint decoder maps an output word of length `n` to a pair of messages. The encoders need not
-be injective. See Polyanskiy and Wu, Definition 26.1, pp. 268–269. -/
-structure MACCode (α β γ : Type*) (n M₁ M₂ : ℕ) where
+/-- **Two-user block code.** For finite input and output alphabets, positive block length `n`,
+and positive message sizes `M₁` and `M₂`, each encoder maps its own message to a word of length
+`n` over its input alphabet. The joint decoder maps an output word of length `n` to a pair of
+messages. The encoders need not be injective.
+See Polyanskiy and Wu, Definition 26.1, pp. 268–269. -/
+structure MACCode (α β γ : Type*) [Finite α] [Finite β] [Finite γ] (n M₁ M₂ : ℕ) where
   /-- The block length is positive. -/
   blocklength_pos : 0 < n
   /-- The first sender has at least one message. -/
@@ -61,15 +61,14 @@ structure MACCode (α β γ : Type*) (n M₁ M₂ : ℕ) where
   /-- The joint decoder, which sees the full output word. -/
   decode : (Fin n → γ) → Fin M₁ × Fin M₂
 
-variable {α β γ : Type*} [Fintype γ]
+variable {α β γ : Type*} [Finite α] [Finite β] [Fintype γ]
 
 namespace MACCode
 
-/-- **Average error probability of a two-user code.** For each message pair, sum the memoryless
-block probabilities of the output words decoded to a different pair, then average over the
-`M₁ * M₂` equally likely pairs (independent uniform messages). The output alphabet is finite;
-no finiteness hypothesis is needed for the input alphabets. See Polyanskiy and Wu, Definition
-26.1, pp. 268–269. -/
+/-- **Average error probability of a two-user code.** For a memoryless channel with finite
+input and output alphabets, sum the block probabilities of the output words decoded to a
+wrong pair for each message pair, then average over the `M₁ * M₂` equally likely pairs
+(independent uniform messages). See Polyanskiy and Wu, Definition 26.1, pp. 268–269. -/
 noncomputable def averageError {n M₁ M₂ : ℕ} (c : MACCode α β γ n M₁ M₂)
     (W : α × β → PMF γ) : ℝ :=
   (∑ m : Fin M₁ × Fin M₂, ∑ y : Fin n → γ,
@@ -77,10 +76,10 @@ noncomputable def averageError {n M₁ M₂ : ℕ} (c : MACCode α β γ n M₁ 
       else blockTransition W (fun i => (c.encode₁ m.1 i, c.encode₂ m.2 i)) y) /
     ((M₁ : ℝ) * M₂)
 
-/-- **Average error from the decoder's success probabilities.** For a code on a channel with a
-finite output alphabet, each output word contributes to correct decoding only for the pair the
-decoder returns on that word. Average error is one minus the sum of these pairs' block
-probabilities for the corresponding output words, divided by `M₁ * M₂`. -/
+/-- **Average error from the decoder's success probabilities.** For a code on a channel with
+finite input and output alphabets, each output word contributes to correct decoding only for
+the pair the decoder returns on that word. Average error is one minus the sum of these pairs'
+block probabilities for the corresponding output words, divided by `M₁ * M₂`. -/
 theorem averageError_eq_one_sub {n M₁ M₂ : ℕ} (c : MACCode α β γ n M₁ M₂)
     (W : α × β → PMF γ) :
     c.averageError W = 1 - (∑ y : Fin n → γ, ∏ i,
@@ -118,10 +117,10 @@ theorem averageError_eq_one_sub {n M₁ M₂ : ℕ} (c : MACCode α β γ n M₁
 end MACCode
 
 /-- **Finite-block achievable rate pairs.** For a two-user memoryless channel `W` with finite
-output alphabet, `R = (R₁, R₂)` is in this set at length `n` and error tolerance `ε` if both
-rates are nonnegative and there is a code of length `n` with positive integer message sizes
-`M₁ ≥ 2^(n R₁)` and `M₂ ≥ 2^(n R₂)` and average error at most `ε`. Codes require `n > 0`, so the
-set is empty at length zero. See Polyanskiy and Wu, Definition 26.1, pp. 268–269. -/
+input and output alphabets, `R = (R₁, R₂)` is in this set at length `n` and error tolerance `ε`
+if both rates are nonnegative and there is a code of length `n` with positive integer message
+sizes `M₁ ≥ 2^(n R₁)` and `M₂ ≥ 2^(n R₂)` and average error at most `ε`. Codes require `n > 0`,
+so the set is empty at length zero. See Polyanskiy and Wu, Definition 26.1, pp. 268–269. -/
 def macBlockAchievableRates (W : α × β → PMF γ) (n : ℕ) (ε : ℝ) : Set (ℝ × ℝ) :=
   {r | 0 ≤ r.1 ∧ 0 ≤ r.2 ∧ ∃ (M₁ M₂ : ℕ) (c : MACCode α β γ n M₁ M₂),
     (2 : ℝ) ^ ((n : ℝ) * r.1) ≤ (M₁ : ℝ) ∧
@@ -148,8 +147,8 @@ theorem macBlockAchievableRates_downward {W : α × β → PMF γ} {n : ℕ} {ε
   exact mem_macBlockAchievableRates_iff.mpr ⟨hs₁, hs₂, M₁, M₂, c,
     (hpow h₁).trans hM₁, (hpow h₂).trans hM₂, he⟩
 
-/-- **Operational capacity region of a two-user discrete memoryless channel.** With a finite
-output alphabet, take for every real `ε > 0` the set of rate pairs in
+/-- **Operational capacity region of a two-user discrete memoryless channel.** For finite
+input and output alphabets, take for every real `ε > 0` the set of rate pairs in
 `macBlockAchievableRates W n ε` for all sufficiently large natural `n`, then take its closure
 in `ℝ × ℝ`. Intersect these closures. See Polyanskiy and Wu, Definition 26.1, pp. 268–269. -/
 def macCapacityRegion (W : α × β → PMF γ) : Set (ℝ × ℝ) :=
