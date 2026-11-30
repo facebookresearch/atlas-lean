@@ -104,16 +104,27 @@ Source: J. S. Milne, *Modular Functions and Modular Forms*, course notes, versio
 and p. 83, the action (9). In Milne's setting, a group of determinant one and $\det \alpha > 0$,
 every $a \in t$ has determinant $\det \alpha$, so his outer factor $\det(\alpha)^{r-1}$ for weight
 $2r$ is absorbed by Mathlib's slash. -/
-theorem coe_doubleCosetMap_eq_sum (Γ : Subgroup (GL (Fin 2) ℝ)) [Γ.IsArithmetic]
-    (α : GL (Fin 2) ℚ) (f : CuspForm Γ k) {t : Finset (GL (Fin 2) ℝ)}
+-- The sum over the cosets of `Γ ∩ α⁻¹ Γ α` in `Γ` that defines the trace of a translate
+-- `f ∣[k] α` is `∑_{a ∈ t} f ∣[k] a` for any decomposition of `Γ α Γ` into disjoint right cosets
+-- `Γ a`, `a ∈ t`. It is stated for any form `f'` whose function is `f ∣[k] α`, so that it serves
+-- both `CuspForm.coe_doubleCosetMap_eq_sum` and `ModularForm.coe_doubleCosetMap_eq_sum`.
+theorem _root_.ModularForm.sum_quotientFunc_translate_eq_sum (Γ : Subgroup (GL (Fin 2) ℝ))
+    [Γ.IsArithmetic] (α : GL (Fin 2) ℚ) {F : Type*} [FunLike F UpperHalfPlane ℂ]
+    [SlashInvariantFormClass F
+      (toConjAct (GeneralLinearGroup.map (Rat.castHom ℝ) α)⁻¹ • Γ) k]
+    [(toConjAct (GeneralLinearGroup.map (Rat.castHom ℝ) α)⁻¹ • Γ).IsFiniteRelIndex Γ]
+    (f' : F) {f : UpperHalfPlane → ℂ}
+    (hf' : ⇑f' = f ∣[k] GeneralLinearGroup.map (Rat.castHom ℝ) α)
+    (hf : ∀ δ ∈ Γ, f ∣[k] δ = f) {t : Finset (GL (Fin 2) ℝ)}
     (ht : (Γ : Set (GL (Fin 2) ℝ)) * {GeneralLinearGroup.map (Rat.castHom ℝ) α} *
         (Γ : Set (GL (Fin 2) ℝ)) = ⋃ a ∈ t, (Γ : Set (GL (Fin 2) ℝ)) * {a})
     (hdisj : ∀ a ∈ t, ∀ a' ∈ t,
       (((Γ : Set (GL (Fin 2) ℝ)) * {a}) ∩ ((Γ : Set (GL (Fin 2) ℝ)) * {a'})).Nonempty → a = a') :
-    ⇑(doubleCosetMap Γ α f) = ∑ a ∈ t, ⇑f ∣[k] a := by
+    haveI := Fintype.ofFinite
+      (↥Γ ⧸ (toConjAct (GeneralLinearGroup.map (Rat.castHom ℝ) α)⁻¹ • Γ).subgroupOf Γ)
+    ∑ q, SlashInvariantForm.quotientFunc (ℋ := Γ) f' q = ∑ a ∈ t, f ∣[k] a := by
   classical
   set g := GeneralLinearGroup.map (Rat.castHom ℝ) α with hg
-  have := isFiniteRelIndex_conj Γ α
   have hmem : ∀ a ∈ t, ∃ δ ∈ Γ, ∃ γ ∈ Γ, a = δ * g * γ := by
     intro a ha
     have : a ∈ (Γ : Set (GL (Fin 2) ℝ)) * {g} * (Γ : Set (GL (Fin 2) ℝ)) := by
@@ -126,7 +137,6 @@ theorem coe_doubleCosetMap_eq_sum (Γ : Subgroup (GL (Fin 2) ℝ)) [Γ.IsArithme
     intro x
     rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv, inv_inv, toConjAct_smul]
   let _ := Fintype.ofFinite (Γ ⧸ (toConjAct g⁻¹ • Γ).subgroupOf Γ)
-  rw [doubleCosetMap, CuspForm.coe_trace]
   refine (Finset.sum_bij (fun a ha => (QuotientGroup.mk (⟨(γ a ha)⁻¹, Γ.inv_mem (hγ a ha)⟩ : Γ) :
       Γ ⧸ (toConjAct g⁻¹ • Γ).subgroupOf Γ)) (fun _ _ => Finset.mem_univ _) ?_ ?_ ?_).symm
   · intro a ha a' ha' heq
@@ -167,13 +177,25 @@ theorem coe_doubleCosetMap_eq_sum (Γ : Subgroup (GL (Fin 2) ℝ)) [Γ.IsArithme
       rw [h3]
       exact Γ.inv_mem (Γ.mul_mem hζ (hδ a ha))
   · intro a ha
-    change _ = ⇑(CuspForm.translate f g) ∣[k] ((⟨(γ a ha)⁻¹, Γ.inv_mem (hγ a ha)⟩ : Γ) :
-      GL (Fin 2) ℝ)⁻¹
+    change _ = ⇑f' ∣[k] ((⟨(γ a ha)⁻¹, Γ.inv_mem (hγ a ha)⟩ : Γ) : GL (Fin 2) ℝ)⁻¹
     conv_lhs => rw [hrep a ha]
-    rw [CuspForm.coe_translate, SlashAction.slash_mul, SlashAction.slash_mul,
-      SlashInvariantFormClass.slash_action_eq f _ (hδ a ha), ← SlashAction.slash_mul]
+    rw [hf', SlashAction.slash_mul, SlashAction.slash_mul, hf _ (hδ a ha),
+      ← SlashAction.slash_mul]
     simp only [inv_inv]
     rw [SlashAction.slash_mul]
+
+
+theorem coe_doubleCosetMap_eq_sum (Γ : Subgroup (GL (Fin 2) ℝ)) [Γ.IsArithmetic]
+    (α : GL (Fin 2) ℚ) (f : CuspForm Γ k) {t : Finset (GL (Fin 2) ℝ)}
+    (ht : (Γ : Set (GL (Fin 2) ℝ)) * {GeneralLinearGroup.map (Rat.castHom ℝ) α} *
+        (Γ : Set (GL (Fin 2) ℝ)) = ⋃ a ∈ t, (Γ : Set (GL (Fin 2) ℝ)) * {a})
+    (hdisj : ∀ a ∈ t, ∀ a' ∈ t,
+      (((Γ : Set (GL (Fin 2) ℝ)) * {a}) ∩ ((Γ : Set (GL (Fin 2) ℝ)) * {a'})).Nonempty → a = a') :
+    ⇑(doubleCosetMap Γ α f) = ∑ a ∈ t, ⇑f ∣[k] a := by
+  have := isFiniteRelIndex_conj Γ α
+  rw [doubleCosetMap, CuspForm.coe_trace]
+  exact ModularForm.sum_quotientFunc_translate_eq_sum Γ α _ (CuspForm.coe_translate f _)
+    (fun δ hδ => SlashInvariantFormClass.slash_action_eq f δ hδ) ht hdisj
 
 end CuspForm
 
