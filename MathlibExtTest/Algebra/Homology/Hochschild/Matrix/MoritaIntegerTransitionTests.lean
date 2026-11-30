@@ -74,8 +74,8 @@ private theorem corner_trace_value (b : Fin 2) :
   have h : corner b ≫ trace2 = 𝟙 _ :=
     Morita.cornerChainMapAt_comp_trace.{1} ℤ ℤ ℤ (Fin 2) b
   have hv := congrArg (fun f => (f.f 1).hom v) h
-  simpa only [HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply,
-    HomologicalComplex.id_f, ModuleCat.hom_id, LinearMap.id_apply] using hv
+  change (trace2.f 1).hom (((corner b).f 1).hom v) = v at hv
+  exact hv
 
 private theorem growth_trace_value (b : Fin 2) :
     (trace3.f 1).hom ((growth.f 1).hom (atCorner b)) = v := by
@@ -119,16 +119,17 @@ example : (Matrix.single (1 : Fin 2) 1 (5 : ℤ)) 0 0 = 0 := by
 
 example : (growth.f 1).hom (atCorner 1) =
     ULift.up (Matrix.zeroExtend (show 2 ≤ 3 by decide)
-      (cornerLinear ℤ (Fin 2) 1 (5 : ℤ))) ⊗ₜ[ℤ]
+      (Matrix.singleLinearMap ℤ (1 : Fin 2) 1 (5 : ℤ))) ⊗ₜ[ℤ]
       PiTensorProduct.tprod ℤ (fun _ : Fin 1 =>
-        Matrix.zeroExtend (show 2 ≤ 3 by decide) (cornerLinear ℤ (Fin 2) 1 (2 : ℤ))) := by
-  have hc : atCorner 1 = ULift.up (cornerLinear ℤ (Fin 2) 1 (5 : ℤ)) ⊗ₜ[ℤ]
-      PiTensorProduct.tprod ℤ (fun _ : Fin 1 => cornerLinear ℤ (Fin 2) 1 (2 : ℤ)) :=
+        Matrix.zeroExtend (show 2 ≤ 3 by decide)
+          (Matrix.singleLinearMap ℤ (1 : Fin 2) 1 (2 : ℤ))) := by
+  have hc : atCorner 1 = ULift.up (Matrix.singleLinearMap ℤ (1 : Fin 2) 1 (5 : ℤ)) ⊗ₜ[ℤ]
+      PiTensorProduct.tprod ℤ (fun _ : Fin 1 => Matrix.singleLinearMap ℤ (1 : Fin 2) 1 (2 : ℤ)) :=
     Morita.cornerChainMapAt_f_tprod.{1} ℤ ℤ ℤ (Fin 2) 1 1 (5 : ℤ)
       (fun _ : Fin 1 => (2 : ℤ))
   exact (congrArg (growth.f 1).hom hc).trans
     (StableMorita.finiteTransitionAt_f_tprod.{1} ℤ ℤ ℤ (show 1 ≤ 2 by decide)
-      1 (cornerLinear ℤ (Fin 2) 1 (5 : ℤ))
-      (fun _ : Fin 1 => cornerLinear ℤ (Fin 2) 1 (2 : ℤ)))
+      1 (Matrix.singleLinearMap ℤ (1 : Fin 2) 1 (5 : ℤ))
+      (fun _ : Fin 1 => Matrix.singleLinearMap ℤ (1 : Fin 2) 1 (2 : ℤ)))
 
 end MathlibExtTest.HochschildMoritaIntegerTransitions

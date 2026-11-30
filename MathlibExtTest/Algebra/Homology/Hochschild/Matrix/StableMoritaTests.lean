@@ -85,7 +85,7 @@ private instance : HasLimits (ModuleCat.{3} ℤ) :=
 private instance : HasLimitsOfSize.{0, 0} (ModuleCat.{3} ℤ) :=
   ModuleCat.hasLimitsOfSize.{0, 0, 3, 0}
 private instance : HasColimitsOfSize.{0, 0} (ModuleCat.{3} ℤ) :=
-  ModuleCat.hasColimitsOfSize.{0, 0, 3, 0}
+  ModuleCat.hasColimitsOfSize.{3, 0, 0, 0} ℤ
 
 /-- Successor growth preserves the homology for the lifted noncommutative matrix client. -/
 example : QuasiIso (StableMorita.stableMapAt.{3} ℤ (Matrix (Fin 2) (Fin 2) ℤ)
