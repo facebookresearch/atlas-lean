@@ -35,3 +35,4 @@
 - [Equilibrium neutral diversity under recurrent selective sweeps](recurrent-hitchhiking-equilibrium-diversity.md)
 - [Recurrent hitchhiking and the protein divergence of a gene](recurrent-hitchhiking-reduction-of-neutral-diversity.md)
 - [Spatially normalized feature vector for soft and hard sweep classification](spatially-normalized-feature-vector-for-soft-and-hard-sweep-classification.md)
+- [Genealogies under selection](genealogies-under-selection/README.md)

@@ -14,3 +14,8 @@
 - [Structural non-identifiability of logistic growth with harvesting](structural-non-identifiability-of-logistic-growth-with-harvesting.md)
 - [Schaefer maximum sustainable yield and the Gordon bionomic equilibrium](schaefer-maximum-sustainable-yield-rk-4-at-k-2-and-gordon-bionomic-equ.md)
 - [Discrete-time population models](discrete-population-models/README.md)
+- [Beverton Holt](beverton-holt.md)
+- [Orbit](orbit.md)
+- [Global convergence of the autonomous Beverton–Holt equation](tendsto-orbit-const.md)
+- [First Cushing–Henson theorem](exists-unique-periodic-attractor.md)
+- [Second Cushing–Henson theorem](periodic-average-lt.md)

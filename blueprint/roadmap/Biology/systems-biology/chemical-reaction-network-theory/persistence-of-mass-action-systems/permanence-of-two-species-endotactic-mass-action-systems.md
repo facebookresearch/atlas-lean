@@ -11,7 +11,7 @@ A reaction network is endotactic if for every direction $v$ the following holds 
 1. Definitions: endotactic networks (with orthogonal reactions discarded before the extreme sources are found), $\kappa$-variable mass-action systems with a piecewise differentiable rate-constant function, and permanence with one compact set per compatibility class.
 2. The construction of a family of invariant polygons $P(\alpha)$ in the positive quadrant, decreasing with $\alpha$, from the endotactic condition (the source's construction before Theorem 6.4).
 3. The proof that trajectories enter and remain in a polygon, giving permanence.
-4. The relation with the [extended permanence conjecture](../../extended-permanence-conjecture.md).
+4. The relation with the [extended permanence conjecture](../../reaction-network-structure/extended-permanence-conjecture.md).
 
 ## Sources
 

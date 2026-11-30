@@ -23,3 +23,4 @@
 - [Multisite phosphorylation](multisite-phosphorylation/README.md)
 - [Kinetic proofreading](kinetic-proofreading/README.md)
 - [Persistence of mass-action systems](persistence-of-mass-action-systems/README.md)
+- [Robust Lyapunov functions of biochemical networks](robust-lyapunov-functions-of-biochemical-networks/README.md)

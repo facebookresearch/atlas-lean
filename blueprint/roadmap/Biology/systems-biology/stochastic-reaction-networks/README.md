@@ -10,5 +10,4 @@
 - [Stochastic networks with absolute concentration robustness extinguish non-terminal complexes](stochastic-acr-networks-extinguish-non-terminal-complexes.md)
 - [Exact solution of the chemical master equation for monomolecular networks](analytic-solution-of-the-cme-for-monomolecular-networks.md)
 - [Stationary distribution of the telegraph model of gene expression](telegraph-two-state-gene-model-stationary-distribution-peccoud-ycart.md)
-
-The exactness of the stochastic simulation algorithm is under [exactness of the SSA path law](../exactness-of-the-ssa-path-law.md).
+- [Stochastic complex balance and deficiency zero](stochastic-complex-balance-and-deficiency-zero/README.md)
