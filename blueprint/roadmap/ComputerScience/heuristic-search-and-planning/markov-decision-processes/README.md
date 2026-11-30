@@ -16,5 +16,6 @@ Markov decision processes and the algorithms that solve them, including finite-h
 - [Law to Real apply succ](law-to-real-apply-succ.md)
 - [Law apply eq zero of not legal](law-apply-eq-zero-of-not-legal.md)
 - [Summable abs discounted Reward](summable-abs-discounted-reward.md)
+- [Expectimax and the finite-horizon MDP value](expectimax-and-the-finite-horizon-mdp-value/README.md)
 - [Finite-horizon Bellman problems](finite-horizon-bellman-problems/README.md)
 - [Finite-horizon optimality with terminal values](finite-horizon-optimality-with-terminal-values/README.md)

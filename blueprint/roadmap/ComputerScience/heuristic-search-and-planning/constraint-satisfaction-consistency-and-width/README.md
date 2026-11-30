@@ -8,4 +8,5 @@ Constraint networks, their constraint graphs and ordering widths, strong k-consi
 - [Strong k-consistency](strong-k-consistency.md)
 - [Width zero](constraint-width-eq-zero-iff.md)
 - [Forests have ordinary width at most one](constraint-width-le-one-of-is-acyclic.md)
+- [Backtracking search with forward checking: soundness and completeness](backtracking-search-with-forward-checking-soundn/README.md)
 - [Tree CSPs: directional arc consistency makes greedy assignment backtrack-free](tree-csps-directional-arc-consistency-makes-gree/README.md)
