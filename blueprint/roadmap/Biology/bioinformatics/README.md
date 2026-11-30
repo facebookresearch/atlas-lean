@@ -11,6 +11,7 @@ Algorithms and statistical models on biological sequences and data: sequence ali
 - [Count splitting for latent variable inference](count-splitting-for-latent-variable-inference/README.md)
 - [DNA sample contamination](dna-sample-contamination/README.md)
 - [Rare variant discovery probability in population sequencing](rare-variant-discovery-probability-in-population-sequencing/README.md)
+- [Duplication–mutation–complementarity network growth](duplication-mutation-complementarity-network-growth/README.md)
 - [IBD sharing HMM with linkage disequilibrium](ibd-sharing-hmm-with-linkage-disequilibrium/README.md)
 - [LD-based haplotype blocks](ld-based-haplotype-blocks/README.md)
 - [Read-based single-individual haplotyping](read-based-single-individual-haplotyping/README.md)
