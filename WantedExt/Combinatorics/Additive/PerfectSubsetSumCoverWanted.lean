@@ -22,6 +22,7 @@ public import MathlibExt.Combinatorics.Additive.PerfectCoverPrescribedOddCoordin
 public import MathlibExt.Combinatorics.Additive.PerfectSubsetSumCoverErase
 public import MathlibExt.Combinatorics.Additive.PerfectSubsetSumCoverInit
 public import MathlibExt.Combinatorics.Additive.PerfectSubsetSumCoverOddMultiple
+public import MathlibExt.Combinatorics.Additive.PerfectCoverOddCombinations
 
 /-!
 # Perfect subset-sum covers of abelian groups of order a power of two
@@ -199,21 +200,6 @@ public theorem_wanted exists_perfectCover_subfamily_zmod {n m : ℕ} {ι : Type*
     {s : ι → ZMod (2 ^ n)} (hs : IsPerfectMCover m s) :
     ∃ T : Finset ι, IsPerfectMCover 1 (fun i : T => s i)
 
-/-- **Odd combinations of disjoint parts of a perfect cover.** Let $G$ be an abelian group of
-order $2^n$ and $S$ a perfect cover of $G$. For a finite $A \subseteq G$, let $\mathcal{T}(A)$ be
-the set of combinations $\sum_{x \in A} c_x x$ in which every integer coefficient $c_x$ is $0$
-or odd. Then: (a) for disjoint $A, B \subseteq S$, $\mathcal{T}(A) \cap \mathcal{T}(B) = \{0\}$;
-(b) if $A \subseteq S$ and $s \in S \setminus A$, then $s \notin \mathcal{T}(A)$.
-
-Source: John Greene and Clayton Higgins, *Maximal Subset Sums in a Group of Order a Power
-of 2*, Journal of Integer Sequences 28 (2025), Article 25.7.8, Theorem 15 (a), (b)
-(`jis-2025-25.7.8-thm-15`). -/
-public theorem_wanted oddCombinations_inter_of_isPerfectCover {G : Type*} [AddCommGroup G]
-    [DecidableEq G] [Fintype G] {n : ℕ} (hG : Fintype.card G = 2 ^ n) {S : Finset G}
-    (hS : IsPerfectCover S) :
-    (∀ A B : Finset G, A ⊆ S → B ⊆ S → Disjoint A B →
-      oddCombinations A ∩ oddCombinations B = {0}) ∧
-    ∀ A : Finset G, A ⊆ S → ∀ s ∈ S, s ∉ A → s ∉ oddCombinations A
 
 /-- **Perfect covers containing a perfect cover of a subgroup.** Let $G$ be an abelian group of
 order $2^n$ and $H$ a subgroup of order $2^m$. Then the number of perfect covers of $G$ that
