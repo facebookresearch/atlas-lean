@@ -80,35 +80,32 @@ theorem isIntegral_of_pow_eq_one {L : Type*} [Field L] {N : ℕ} [NeZero N] {ζ 
 
 variable (L : Type*) [Field L] [CharZero L] [IsAlgClosed L] (N : ℕ) [NeZero N]
 
--- For `N ≥ 1`, the homomorphism `Gal(L/ℚ) → (ℤ/Nℤ)ˣ` giving the action on the `N`-th roots of
--- unity, the mod-`N` cyclotomic character.
-noncomputable def kappa : (L ≃ₐ[ℚ] L) →* (ZMod N)ˣ where
-  toFun σ := modularCyclotomicCharacter L (HasEnoughRootsOfUnity.natCard_rootsOfUnity L N)
-    σ.toRingEquiv
-  map_one' := map_one (modularCyclotomicCharacter L _)
-  map_mul' σ τ := map_mul (modularCyclotomicCharacter L _) σ.toRingEquiv τ.toRingEquiv
+-- For `N ≥ 1`, `κ_N : Gal(L/ℚ) → (ℤ/Nℤ)ˣ`, the action on the `N`-th roots of unity: Mathlib's
+-- mod-`N` cyclotomic character, on the automorphisms of `L` over `ℚ`.
+local notation "κ[" L ", " N "]" => MonoidHom.comp (modularCyclotomicCharacter L
+  (HasEnoughRootsOfUnity.natCard_rootsOfUnity L N)) (MulSemiringAction.toRingAut (L ≃ₐ[ℚ] L) L)
 
 variable {L N}
 
 -- `κ_N(σ)` gives the action of `σ` on the `N`-th roots of unity.
 theorem apply_eq_pow_kappa (σ : L ≃ₐ[ℚ] L) {ζ : L} (hζ : ζ ^ N = 1) :
-    σ ζ = ζ ^ ((kappa L N σ : (ZMod N)ˣ) : ZMod N).val := by
+    σ ζ = ζ ^ ((κ[L, N] σ : (ZMod N)ˣ) : ZMod N).val := by
   have h0 : ζ ≠ 0 := by
     rintro rfl
     simp [NeZero.ne N] at hζ
   have hmem : Units.mk0 ζ h0 ∈ rootsOfUnity N L := by
     rw [mem_rootsOfUnity]; ext; simpa using hζ
-  exact modularCyclotomicCharacter.spec L _ σ.toRingEquiv hmem
+  exact modularCyclotomicCharacter.spec L _ (MulSemiringAction.toRingAut _ L σ) hmem
 
 -- An element `c` describing the action of `σ` on the `N`-th roots of unity is `κ_N(σ)`.
 theorem kappa_eq (σ : L ≃ₐ[ℚ] L) {c : ZMod N} (h : ∀ ζ : L, ζ ^ N = 1 → σ ζ = ζ ^ c.val) :
-    c = ((kappa L N σ : (ZMod N)ˣ) : ZMod N) := by
-  refine modularCyclotomicCharacter.unique L _ σ.toRingEquiv fun t ht ↦ ?_
+    c = ((κ[L, N] σ : (ZMod N)ˣ) : ZMod N) := by
+  refine modularCyclotomicCharacter.unique L _ (MulSemiringAction.toRingAut _ L σ) fun t ht ↦ ?_
   rw [mem_rootsOfUnity] at ht
   exact h t (by rw [← Units.val_pow_eq_pow_val, ht, Units.val_one])
 
 -- An element fixing the `N`-th roots of unity has `κ_N(σ) = 1`.
-theorem kappa_eq_one (σ : L ≃ₐ[ℚ] L) (h : ∀ ζ : L, ζ ^ N = 1 → σ ζ = ζ) : kappa L N σ = 1 := by
+theorem kappa_eq_one (σ : L ≃ₐ[ℚ] L) (h : ∀ ζ : L, ζ ^ N = 1 → σ ζ = ζ) : κ[L, N] σ = 1 := by
   ext
   refine (kappa_eq σ (c := ((1 : ℕ) : ZMod N)) fun ζ hζ ↦ ?_).symm.trans (by simp)
   rw [pow_val_natCast hζ, pow_one]
@@ -126,15 +123,15 @@ above `p`), is trivial on the inertia group of `P` and sends every arithmetic Fr
 Deligne and Serre, *Formes modulaires de poids 1*, Remarque 4.4, p. 514, and §8.1, p. 525. -/
 theorem dirichletCharacter_comp_kappa (χ : DirichletCharacter ℂ N) :
     (∀ (σ : L ≃ₐ[ℚ] L) (ζ : L), ζ ^ N = 1 →
-      σ ζ = ζ ^ ((kappa L N σ : (ZMod N)ˣ) : ZMod N).val) ∧
-    (Set.range (χ.toUnitHom.comp (kappa L N))).Finite ∧
-    @Continuous (L ≃ₐ[ℚ] L) ℂ _ ⊥ (fun σ ↦ ((χ.toUnitHom.comp (kappa L N) σ : ℂˣ) : ℂ)) ∧
+      σ ζ = ζ ^ ((κ[L, N] σ : (ZMod N)ˣ) : ZMod N).val) ∧
+    (Set.range (χ.toUnitHom.comp κ[L, N])).Finite ∧
+    @Continuous (L ≃ₐ[ℚ] L) ℂ _ ⊥ (fun σ ↦ ((χ.toUnitHom.comp κ[L, N] σ : ℂˣ) : ℂ)) ∧
     ∀ p : ℕ, p.Prime → ¬ p ∣ N → ∀ P : Ideal (integralClosure ℤ L), P.IsMaximal →
       (p : integralClosure ℤ L) ∈ P →
-      Ideal.inertia (L ≃ₐ[ℚ] L) P ≤ (χ.toUnitHom.comp (kappa L N)).ker ∧
+      Ideal.inertia (L ≃ₐ[ℚ] L) P ≤ (χ.toUnitHom.comp κ[L, N]).ker ∧
       ∀ σ : L ≃ₐ[ℚ] L, IsArithFrobAt ℤ σ P →
-        ((χ.toUnitHom.comp (kappa L N) σ : ℂˣ) : ℂ) = χ p := by
-  set ρ := χ.toUnitHom.comp (kappa L N)
+        ((χ.toUnitHom.comp κ[L, N] σ : ℂˣ) : ℂ) = χ p := by
+  set ρ := χ.toUnitHom.comp κ[L, N]
   refine ⟨fun σ ζ hζ ↦ apply_eq_pow_kappa σ hζ, ?_, ?_, ?_⟩
   · exact (Set.finite_range χ.toUnitHom).subset (by rintro _ ⟨σ, rfl⟩; exact ⟨_, rfl⟩)
   · -- the kernel contains the open fixing subgroup of `ℚ(μ_N)`
@@ -147,10 +144,11 @@ theorem dirichletCharacter_comp_kappa (χ : DirichletCharacter ℂ N) :
     have hle : (IntermediateField.adjoin ℚ S).fixingSubgroup ≤ ρ.ker := fun σ hσ ↦ by
       rw [IntermediateField.mem_fixingSubgroup_iff] at hσ
       rw [MonoidHom.mem_ker]
-      have hk : kappa L N σ = 1 := kappa_eq_one σ fun ζ hζ ↦ hσ ζ
+      have hk : κ[L, N] σ = 1 := kappa_eq_one σ fun ζ hζ ↦ hσ ζ
         (IntermediateField.subset_adjoin ℚ S
           ((mem_nthRootsFinset (Nat.pos_of_ne_zero (NeZero.ne N)) _).mpr hζ))
-      simp [ρ, hk]
+      change χ.toUnitHom (κ[L, N] σ) = 1
+      rw [hk, map_one]
     have hopen : IsOpen (ρ.ker : Set (L ≃ₐ[ℚ] L)) :=
       Subgroup.isOpen_mono hle (IntermediateField.fixingSubgroup_isOpen _)
     let : TopologicalSpace ℂ := ⊥
@@ -168,7 +166,7 @@ theorem dirichletCharacter_comp_kappa (χ : DirichletCharacter ℂ N) :
     refine ⟨fun σ hσ ↦ ?_, fun σ hσ ↦ ?_⟩
     · rw [Ideal.mem_inertia] at hσ
       rw [MonoidHom.mem_ker]
-      have hk : kappa L N σ = 1 := kappa_eq_one σ fun ζ hζ ↦ by
+      have hk : κ[L, N] σ = 1 := kappa_eq_one σ fun ζ hζ ↦ by
         obtain ⟨z, rfl, hzN⟩ := hz ζ hζ
         have hσz : (σ • z) ^ N = 1 := by rw [← smul_pow', hzN, smul_one]
         have hη := eq_one_of_pow_eq_one_of_sub_one_mem (Q := P) (η := σ • z * z ^ (N - 1))
@@ -184,7 +182,8 @@ theorem dirichletCharacter_comp_kappa (χ : DirichletCharacter ℂ N) :
             Nat.sub_add_cancel (Nat.pos_of_ne_zero (NeZero.ne N)), hzN, mul_one] at this
           exact this
         exact congrArg Subtype.val this
-      simp [ρ, hk]
+      change χ.toUnitHom (κ[L, N] σ) = 1
+      rw [hk, map_one]
     · have hq : Nat.card (ℤ ⧸ P.under ℤ) = p := by
         have hle : Ideal.span {(p : ℤ)} ≤ P.under ℤ := by
           rw [Ideal.span_le, Set.singleton_subset_iff, SetLike.mem_coe, Ideal.mem_comap]
@@ -193,13 +192,14 @@ theorem dirichletCharacter_comp_kappa (χ : DirichletCharacter ℂ N) :
           PrincipalIdealRing.isMaximal_of_irreducible (Nat.prime_iff_prime_int.mp hp).irreducible
         rw [← hmax.eq_of_le (Ideal.IsPrime.ne_top inferInstance) hle,
           Nat.card_congr (Int.quotientSpanNatEquivZMod p).toEquiv, Nat.card_zmod]
-      have hk : ((kappa L N σ : (ZMod N)ˣ) : ZMod N) = p := by
+      have hk : ((κ[L, N] σ : (ZMod N)ˣ) : ZMod N) = p := by
         refine (kappa_eq σ fun ζ hζ ↦ ?_).symm
         obtain ⟨z, rfl, hzN⟩ := hz ζ hζ
         rw [pow_val_natCast hζ]
         have := hσ.apply_of_pow_eq_one hzN hNP
         rw [hq] at this
         exact congrArg Subtype.val this
-      simp [ρ, hk]
+      change ((χ.toUnitHom (κ[L, N] σ) : ℂˣ) : ℂ) = χ p
+      rw [MulChar.coe_toUnitHom, hk]
 
 end MetaMathlibExt.DirichletGalois
