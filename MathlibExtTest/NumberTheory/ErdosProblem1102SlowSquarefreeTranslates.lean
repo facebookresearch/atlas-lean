@@ -48,5 +48,32 @@ example (j : ℕ) : ¬ Squarefree (1 + sample (j + 1)) ∧ ¬ Squarefree (2 + sa
     simp [sample]
     omega
 
--- A client can use the theorem without unfolding the public proposition.
-example : arbitrarilySlowP := arbitrarilySlowP_holds
+-- The isolated dip tests the bound at index two, not just along the tail.
+private def dipRate (j : ℕ) : ℕ := if j = 2 then 1 else j + 2
+
+example : ¬ Monotone dipRate := by
+  intro h
+  have h12 := h (show (1 : ℕ) ≤ 2 by decide)
+  norm_num [dipRate] at h12
+
+example : ∃ A : ℕ → ℕ, StrictMono A ∧ HasPropertyP (Set.range A) ∧
+    A 0 = 0 ∧ A 1 = 1 ∧ A 2 = 2 := by
+  have hf : Filter.Tendsto dipRate Filter.atTop Filter.atTop := by
+    apply Filter.tendsto_atTop_atTop.mpr
+    intro k
+    refine ⟨max k 3, fun j hj => ?_⟩
+    have hj2 : j ≠ 2 := by omega
+    simp only [dipRate, ite_eq_right hj2]
+    omega
+  have hpos (j : ℕ) : dipRate j ≠ 0 := by
+    by_cases hj : j = 2 <;> simp [dipRate, hj]
+  obtain ⟨A, hmono, hP, hbound⟩ := arbitrarilySlowP_holds.exists_sequence dipRate hf hpos
+  have hb := hbound 2
+  have hle : A 2 ≤ 2 := by
+    have hreal : (A 2 : ℝ) ≤ 2 := by
+      norm_num [dipRate] at hb
+      exact (div_le_iff₀ (by norm_num : (0 : ℝ) < 2)).mp hb |>.trans_eq (one_mul _)
+    exact_mod_cast hreal
+  have h01 : A 0 < A 1 := hmono (by decide)
+  have h12 : A 1 < A 2 := hmono (by decide)
+  exact ⟨A, hmono, hP, by omega, by omega, by omega⟩
