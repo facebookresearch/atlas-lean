@@ -230,6 +230,6 @@
     {"path": "MathlibExtTest/Combinatorics/Words/KolakoskiSequence.lean", "disposition": "identical", "published_sha256": "a7f8ab4e0002a00ab68b02d9634c8e0e29b0c69aa3263864292588a0d99de2e5", "upstream_sha256": "94530f97de2c3f7de4ea317e772deea525a6aa7b49965a3abea1631bc1b9bf8e"},
     {"path": "MathlibExtTest/Combinatorics/Words/LyndonWord.lean", "disposition": "identical", "published_sha256": "609d2f905a7bc943a2e5838554f03326cd7af78eab85da2cfa21969c98e4e5e0", "upstream_sha256": "0ee9ab390b03b6eeff3454c0c931e0ec9d94db242fb9521155991c8a04027824"},
     {"path": "MathlibExtTest/Combinatorics/Words/PrimitiveWord.lean", "disposition": "identical", "published_sha256": "cae6286588cef140a7393aedd2aa323e7ca6cac62edf8c7600c7c42847c512c1", "upstream_sha256": "70418ceda63310e834f0033baffd11b5eee58ad870a3ce39f2e1276f056ed0db"},
-    {"path": "MathlibExtTest/Combinatorics/Words/RegularSequence.lean", "disposition": "identical", "published_sha256": "22799a1a86eab0e4b07c81dfe913a425ad1f1697e7be00ff7728bab4e11340f8", "upstream_sha256": "afef5625c5ea50770164283c433fd58e788f182d594d82af2387416079609e3f"}
+    {"path": "MathlibExtTest/Combinatorics/Words/RegularSequence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b0d1d62013b73c59f7166a2b77be3be58e60a5c8621ac978d9799716b7853359", "rationale": "Test the ring-valued k-regularity definition, the base-one exclusion, and definitional compatibility with the integer API.", "upstream_sha256": "afef5625c5ea50770164283c433fd58e788f182d594d82af2387416079609e3f"}
   ]
 }

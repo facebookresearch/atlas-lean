@@ -1,24 +1,25 @@
 # TreeBH controls the selective false discovery rate at every level
 
-Use the setting and notation of [the selective false discovery rate and TreeBH](selective-fdr-and-the-treebh-procedure.md), which runs the [Benjamini–Hochberg procedure](../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/bh-rejections.md) in each selected family. Consider the assumptions:
+Use the setting and notation of [the selective false discovery rate and TreeBH](selective-fdr-and-the-treebh-procedure.md), which runs the [Benjamini–Hochberg procedure](../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/bh-rejections.md) in each selected family. Assume all $p$-values lie in $[0, 1]$ and those of true null hypotheses at level $L$ are [valid](../../../Probability/hypothesis-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md) ($\Pr(P_i \le t) \le t$ for all $t \in [0, 1]$), and consider the assumptions:
 
 - (A1) the vector of $p$-values at the finest level $L$ is positive regression dependent on the subset of true null hypotheses;
-- (A3) each parent $p$-value is $P_i = f_i(P_{\mathcal{F}_i})$ for a coordinatewise nondecreasing combination function $f_i$ of the $p$-values of the family it indexes;
+- (A3) each parent $p$-value is $P_i = f_i(P_{\mathcal{F}_i})$ for a coordinatewise nondecreasing combination function $f_i : [0, 1]^{|\mathcal{F}_i|} \to [0, 1]$ of the $p$-values of the family it indexes;
 - (A4) each hypothesis at level $\ell \le L - 1$ is the intersection of its children.
 
 A hierarchical procedure is **consonant** if whenever a parent hypothesis is rejected, at least one hypothesis in the family it indexes is rejected.
 
 **Statement.**
 
-1. For a consonant hierarchical testing procedure, $\mathrm{sFDR}_{\ell-1} \le \mathrm{sFDR}_\ell$ for every $\ell \ge 1$, with equality when every level-$\ell$ family consists entirely of true nulls or entirely of false nulls.
-2. If parent $p$-values are computed by Simes' rule from their children and $q^{(0)} \le q^{(1)} \le \dots \le q^{(L)}$, TreeBH is consonant.
-3. Under (A1) and (A3), TreeBH guarantees $\mathrm{sFDR}_L \le q^{(L)}$.
-4. Under (A1), (A4) and (A3) with Simes' rule, and equal targets $q^{(0)} = \dots = q^{(L)} = q$, TreeBH guarantees $\mathrm{sFDR}_\ell \le q$ for every $\ell \in \{0, \dots, L\}$; the bound is attained when all nulls are true with independent uniform $p$-values.
+1. For a consonant hierarchical testing procedure, $\mathrm{sFDR}_{\ell-1} \le \mathrm{sFDR}_\ell$ for every $\ell \ge 1$, with equality under (A4) when every level-$\ell$ family consists entirely of true nulls or entirely of false nulls (the source's Proposition 1(i) states this equality case without explicitly assuming (A4), which is needed so that a false parent cannot have only true-null children).
+2. If the root is tested at level $q^{(0)}$ (proceeding to step 1 only if the root is rejected), parent $p$-values are computed by Simes' rule from their children, and $q^{(0)} \le q^{(1)} \le \dots \le q^{(L)}$, TreeBH is consonant.
+3. Under (A1) and (A3) with $q^{(L)} \ge 0$, TreeBH guarantees $\mathrm{sFDR}_L \le q^{(L)}$.
+4. Under (A1), (A4) and (A3) with Simes' rule, the root tested at level $q^{(0)}$, and equal targets $q^{(0)} = \dots = q^{(L)} = q \in [0, 1]$, TreeBH guarantees $\mathrm{sFDR}_\ell \le q$ for every $\ell \in \{0, \dots, L\}$; the bound is attained when all nulls are true with independent uniform $p$-values.
 
 ## Depends on
 
 - [Selective false discovery rate and the TreeBH procedure](selective-fdr-and-the-treebh-procedure.md)
 - [Benjamini–Hochberg rejection set](../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/bh-rejections.md)
+- [Valid p-value](../../../Probability/hypothesis-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md)
 
 ## Expansion
 
@@ -26,4 +27,4 @@ Part 4 follows from parts 1–3: part 3 bounds the finest level, part 2 gives co
 
 ## Sources
 
-- M. Bogomolov, C. B. Peterson, Y. Benjamini and C. Sabatti, "Hypotheses on a tree: new error rates and testing strategies", Biometrika 108 (2021), 575–590, <https://doi.org/10.1093/biomet/asaa086> (PMC9945647), section 4.2, Definition 1, Assumptions 1–4, Proposition 1, Lemma 1 and Theorem 1.
+- M. Bogomolov, C. B. Peterson, Y. Benjamini and C. Sabatti, "Hypotheses on a tree: new error rates and testing strategies", Biometrika 108 (2021), 575–590, <https://doi.org/10.1093/biomet/asaa086> (PMC9945647), section 4.2, Definition 1, Assumptions 1–4, Proposition 1, Lemma 1, Theorem 1 and Remark 2.
