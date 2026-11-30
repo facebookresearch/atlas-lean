@@ -86,6 +86,22 @@ example : Var[fun x ↦ (4 / 3) * sign x.1 - (2 / 3) * (2 * sign x.1); ν] = 0 �
   simp only [Pi.pow_apply, uniform_integral, Fintype.sum_prod_type, Fintype.sum_bool]
   norm_num [sign]
 
+-- A mother homozygous for `true` passes `true` with certainty. At allele frequency 1/2,
+-- such a mother has probability 1/4 and the father passes `false` with probability 1/2.
+-- Test both orderings of these two fetal alleles against the actual PMF.
+example :
+    let G := iidGenotype (PMF.uniformFintype Bool)
+    maternalFetalGenotypeLaw G ((true, true), (true, false)) = 1 / 8 ∧
+      maternalFetalGenotypeLaw G ((true, true), (false, true)) = 0 := by
+  dsimp only
+  constructor
+  · apply (ENNReal.toReal_eq_toReal_iff' (PMF.apply_ne_top _ _)
+      (ENNReal.div_ne_top (by norm_num) (by norm_num))).1
+    rw [maternalFetalGenotypeLaw_apply]
+    norm_num [gamete_iidGenotype, transmit_apply, PMF.uniformFintype_apply, ENNReal.toReal_add,
+      ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_div]
+  · simp [maternalFetalGenotypeLaw_apply, transmit_apply]
+
 -- Public API client on the canonical joint-law probability space. It uses the law as an
 -- opaque distribution, and checks the concrete allele frequency and covariance.
 example :
