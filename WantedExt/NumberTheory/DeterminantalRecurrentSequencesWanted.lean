@@ -15,8 +15,10 @@ public import Mathlib.Combinatorics.Enumerative.Composition
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.RingTheory.PowerSeries.Inverse
 public import MathlibExt.Combinatorics.Enumerative.PellLucasNumber
+public import MathlibExt.NumberTheory.FibonacciCompanionCompositionSum
 public import MathlibExt.NumberTheory.GibonacciCompositionSum
 public import MathlibExt.NumberTheory.GibonacciNumber
+public import MathlibExt.NumberTheory.HoradamCompositionSumRecurrence
 public import MathlibExt.NumberTheory.LucasSequence
 public import MathlibExt.NumberTheory.PellNumberSequence
 public import MathlibExt.NumberTheory.PellPellLucasCompositionSumsSqrtTwo
@@ -256,28 +258,6 @@ public theorem_wanted horadam_eq_composition_sum (p q r s : ℂ)
       ∏ i : Fin c.length,
         ((q + 2 * p * s / (r - q)) * (c.blocksFun i : ℂ) - 2 * p * s / (r - q))
 
-/-- **Horadam composition sums satisfy the Horadam recurrence.** Let $p, q, r, s$ be complex
-numbers with $(q - r)^2 = 4s(p - 1)$ and $4s(p - 1) \ne 0$, put $e = 2ps/(r - q)$, and for every
-natural number $m$ let
-$$w_m = \sum_c \bigl((r - q)/2\bigr)^{m - \ell(c)} \prod_{j \in c} \bigl((q + e) j - e\bigr),$$
-where $c$ runs over the compositions of $m$ (ordered tuples of positive integers with sum $m$),
-$\ell(c)$ is the number of parts of $c$ and the product runs over the parts $j$ of $c$. Then
-$w_n = r w_{n-1} + s w_{n-2}$ for every $n \ge 3$.
-
-Source: Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical
-Recurrent Sequences*, INTEGERS 25 (2025), Article A97, Theorem 1 (`integers-2025-A97-thm-1`). -/
-public theorem_wanted horadam_composition_sum_recurrence (p q r s : ℂ)
-    (h : (q - r) ^ 2 = 4 * s * (p - 1)) (h0 : 4 * s * (p - 1) ≠ 0) (n : ℕ) (hn : 3 ≤ n) :
-    ∑ c : Composition n, ((r - q) / 2) ^ (n - c.length) *
-        ∏ i : Fin c.length,
-          ((q + 2 * p * s / (r - q)) * (c.blocksFun i : ℂ) - 2 * p * s / (r - q)) =
-      r * ∑ c : Composition (n - 1), ((r - q) / 2) ^ (n - 1 - c.length) *
-        ∏ i : Fin c.length,
-          ((q + 2 * p * s / (r - q)) * (c.blocksFun i : ℂ) - 2 * p * s / (r - q)) +
-      s * ∑ c : Composition (n - 2), ((r - q) / 2) ^ (n - 2 - c.length) *
-        ∏ i : Fin c.length,
-          ((q + 2 * p * s / (r - q)) * (c.blocksFun i : ℂ) - 2 * p * s / (r - q))
-
 /-- **Multiples of a shifted Gibonacci sequence that are Toeplitz–Hessenberg determinants.** Let
 $y$ and $z$ be non-negative integers, not both zero, and let $(G_k)$ be the Gibonacci sequence
 with $G_0 = y$ and $G_1 = z$. For complex numbers $a, b, c, d$ and $n \ge 1$, let
@@ -380,21 +360,6 @@ public theorem_wanted fib_lucas_add_eq_composition_sum (m n : ℕ) (hn : 1 ≤ n
           (-((lucasNumber m : ℂ) + rho) ^ 2 /
             ((lucasNumber (m + 2) : ℂ) + lucasNumber m + 2 * rho)) ^ (n - c.length) *
           ∏ j : Fin c.length, (rho * (c.blocksFun j : ℂ) + lucasNumber m))
-
-/-- **Companion composition-sum formula for $F_{n+3}$.** Let $F_k$ be the Fibonacci numbers. For
-every $n \ge 1$,
-$$\frac{5}{9} F_{n+3} = \left(-\frac{1}{3}\right)^n \sum \prod_{i=1}^{r} (5 c_i - 10),$$
-where the sum runs over all compositions $(c_1, \dots, c_r)$ of $n$ (tuples of positive integers
-with $c_1 + \dots + c_r = n$).
-
-This is the companion of identity (13) of the source: identity (30) with $m = 3$ and the square
-root $\lambda = -1$.
-
-Source: Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical
-Recurrent Sequences*, INTEGERS 25 (2025), Article A97, Corollary 5 (`integers-2025-A97-cor-5`). -/
-public theorem_wanted fib_add_three_companion_composition_sum (n : ℕ) (hn : 1 ≤ n) :
-    5 / 9 * (Nat.fib (n + 3) : ℚ) =
-      (-1 / 3) ^ n * ∑ c : Composition n, ∏ i : Fin c.length, (5 * (c.blocksFun i : ℚ) - 10)
 
 /-- **Gibonacci subsequences $G_{2n+m}$ as composition sums.** Let $y$ and $z$ be non-negative
 integers, not both zero, and let $(G_k)$ be the Gibonacci sequence with $G_0 = y$ and $G_1 = z$.
