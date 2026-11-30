@@ -1,6 +1,6 @@
 # How a changing tangent space determines the shape operator
 
-A tangent vector field can acquire a normal component when differentiated, even though the field itself stays tangent. Its normal projection defines the vector-valued second fundamental form $B$. On a hypersurface with chosen unit normal $N$, define the shape operator $S$ by $\langle Su,v\rangle=\langle B(u,v),N\rangle$. This choice gives $S=-dN$; using the same normal does not by itself fix the operator sign.
+A tangent vector field can acquire a normal component when differentiated, even though the field itself stays tangent. The normal projection of the field's ambient derivative defines the vector-valued second fundamental form $B$. On a hypersurface with chosen unit normal $N$, define the shape operator $S$ by $\langle Su,v\rangle=\langle B(u,v),N\rangle$. This choice gives $S=-dN$; using the same normal does not by itself fix the operator sign.
 
 ## Expansion
 
