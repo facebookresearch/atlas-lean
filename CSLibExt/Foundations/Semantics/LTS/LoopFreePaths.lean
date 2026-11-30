@@ -25,7 +25,8 @@ relation between `s` and `t`.
 
 * Mary Sheeran, Satnam Singh, and Gunnar Stålmarck, *Checking Safety Properties Using Induction
   and a SAT-Solver*, Formal Methods in Computer-Aided Design (FMCAD 2000), LNCS 1954,
-  Springer, 2000, pp. 127–144, §2.1. https://doi.org/10.1007/3-540-40922-X_8
+  Springer, 2000, printed pp. 108–125 (pp. 127–144 in the DOI metadata), §2 for safety and
+  §2.1 for loop-free paths. https://doi.org/10.1007/3-540-40922-X_8
 -/
 
 @[expose] public section
@@ -121,7 +122,7 @@ if every state reachable from $I$ by a finite trace is in $P$. The empty trace c
 particular all initial states must be in $P$.
 
 Source: Sheeran, Singh, and Stålmarck, *Checking Safety Properties Using Induction and a
-SAT-Solver*, §2.1. -/
+SAT-Solver*, §2. -/
 def IsPSafe (lts : LTS State Label) (initial P : Set State) : Prop :=
   lts.reachableFrom initial ⊆ P
 
