@@ -206,7 +206,8 @@ lemma activeWeight_logSupermodular {pf : Sym2 V → ℝ}
   rw [extendActive_sup, extendActive_inf]
   exact fkWeightW_logSupermodular G hpf hpf1 hq _ _
 
-/-- For `q ≥ 1` the active measure satisfies the FKG lattice condition. -/
+/-- For edge parameters `0 < p_e < 1` and `q ≥ 1`, the active measure satisfies the FKG lattice
+  condition. -/
 lemma activeProb_FKGLatticeCondition {pf : Sym2 V → ℝ}
     (hpf : ∀ e, 0 < pf e) (hpf1 : ∀ e, pf e < 1)
     {q : ℝ} (hq : 1 ≤ q) :
@@ -360,7 +361,8 @@ lemma openMarginal_le_of_close_pair (μ : ConfigSpace E → ℝ)
 
 end Fiber
 
-/-- For `q ≥ 1` each edge `e` is open with probability at most `p_e`. -/
+/-- For edge parameters `0 < p_e < 1` and `q ≥ 1`, each edge `e` is open with probability at most
+  `p_e` under the active measure. -/
 lemma active_openMarginal_le_param {pf : Sym2 V → ℝ}
     (hpf : ∀ e, 0 < pf e) (hpf1 : ∀ e, pf e < 1)
     {q : ℝ} (hq : 1 ≤ q) (e : G.edgeSet) :
@@ -484,8 +486,8 @@ lemma prod_one_sub_openMarginal_le_closedProd
 
 end ClosedProduct
 
-/-- For `q ≥ 1`, the probability that every edge of `S` is closed is at least `∏_{e ∈ S} (1 - p_e)`.
--/
+/-- For edge parameters `0 < p_e < 1` and `q ≥ 1`, the probability under the active measure that
+  every edge of `S` is closed is at least `∏_{e ∈ S} (1 - p_e)`. -/
 lemma active_prod_closed_param_le {pf : Sym2 V → ℝ}
     (hpf : ∀ e, 0 < pf e) (hpf1 : ∀ e, pf e < 1)
     {q : ℝ} (hq : 1 ≤ q) (S : Finset G.edgeSet) :
@@ -653,8 +655,9 @@ lemma hasDerivAt_activeMean_beta_sum {J : Sym2 V → ℝ}
   rw [activeMean_eq_div, activeMean_eq_div, activeMean_eq_div]
   field_simp
 
-/-- Russo-type formula: under `p_e = 1 - exp(-β J_e)`, the `β`-derivative of `P(A)` is `∑_e (J_e /
-p_e) Cov(𝟙_A, ω_e)`. -/
+/-- Russo-type formula: for couplings `J_e > 0`, `β > 0` and `q > 0`, under `p_e = 1 - exp(-β J_e)`,
+  the `β`-derivative of the probability `P(A)` of an event `A` under the active measure is
+  `∑_e (J_e / p_e) Cov(𝟙_A, ω_e)`. -/
 lemma hasDerivAt_activeProbOf_beta_sum {J : Sym2 V → ℝ}
     (hJ : ∀ e, 0 < J e) {β : ℝ} (hβ : 0 < β)
     {q : ℝ} (hq : 0 < q) (A : Set (ConfigSpace G.edgeSet)) :

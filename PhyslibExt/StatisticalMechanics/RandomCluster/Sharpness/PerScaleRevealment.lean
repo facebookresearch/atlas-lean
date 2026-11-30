@@ -265,7 +265,10 @@ def psr_witnessEndU : Fin 3 → Fin 4 := ![1, 0, 2]
 /-- Second endpoints of the three edges of the 4-vertex witness graph. -/
 def psr_witnessEndV : Fin 3 → Fin 4 := ![2, 1, 3]
 
-/-- Refutation of the first-edge frontier connection. -/
+/-- On the 4-vertex witness graph, whose three edges have endpoints `psr_witnessEndU` and
+  `psr_witnessEndV`, for every order `σ` of the edges that reveals edge `0` first, the
+  frontier-connection property with frontier `{0}` fails at edge `0` for the indicator that vertex
+  `3` is joined to vertex `0` by open edges. -/
 lemma psr_frontierConn_first_false_concrete (σ : Fin 3 ≃ Fin 3) (he₀ : (σ.symm 0 : ℕ) = 0) :
     ¬ FrontierConn σ
         (indicatorConn psr_witnessEndU psr_witnessEndV ({0} : Set (Fin 4)) ({3} : Set (Fin 4)))

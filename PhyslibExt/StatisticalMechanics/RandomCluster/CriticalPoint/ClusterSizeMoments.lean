@@ -118,7 +118,10 @@ lemma fkClusterSizeTail_le_one {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < 
   exact measureReal_le_one (μ := measOfMass (fkProb G p q))
     (s := fkClusterSizeLargeEvent G x N)
 
-/-- Stochastic domination by Bernoulli percolation for `q ≥ 1`. -/
+/-- Stochastic domination by Bernoulli percolation: for a finite graph `G`, `0 < p < 1` and `q ≥ 1`,
+  the probability that the cluster of `x` has at least `N` vertices under the random-cluster measure
+  with edge parameter `p` and cluster weight `q` is at most the same probability under Bernoulli
+  percolation with parameter `p` (`q = 1`). -/
 lemma fkClusterSizeTail_le_bernoulli {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
     (x : V) (N : ℕ) :
     fkClusterSizeTail G p q x N ≤ fkClusterSizeTail G p 1 x N :=

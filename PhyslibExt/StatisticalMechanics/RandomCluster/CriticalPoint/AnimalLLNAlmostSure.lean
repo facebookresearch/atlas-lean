@@ -177,7 +177,9 @@ lemma animalValue_nonneg_ae [IsProbabilityMeasure ρ] (n : ℕ) :
     0 ≤ᵐ[Measure.infinitePi (fun _ : ℤ => ρ)] (fun ω => animalValue ω n) :=
   Filter.Eventually.of_forall (fun ω => animalValue_nonneg ω n)
 
-/-- Almost-sure convergence of `animalValue ω n / n`. -/
+/-- Almost-sure law of large numbers: for a probability measure `ρ` on `ℝ` with finite mean and
+  independent weights `ω i`, `i ∈ ℤ`, of law `ρ`, `animalValue ω n / n` converges almost surely, to
+  the Kingman limit of the subadditive sequence `animalValue · n`. -/
 lemma animalValue_lln_ae [IsProbabilityMeasure ρ] (hρ : Integrable (id : ℝ → ℝ) ρ) :
     ∀ᵐ ω ∂(Measure.infinitePi (fun _ : ℤ => ρ)),
       Tendsto (fun n => animalValue ω n / n) atTop
@@ -214,7 +216,9 @@ lemma integral_animalLimit_le [IsProbabilityMeasure ρ] (hρ : Integrable (id : 
       ≤ SubadditiveCocycle.gamma (animalCocycle hρ) :=
   integral_kingmanLimit_le_gamma (animalCocycle hρ) (fun n => animalValue_nonneg_ae n)
 
-/-- The integral of the limit is the subadditive constant. -/
+/-- For a probability measure `ρ` on `ℝ` with finite mean, the integral of the almost-sure limit
+  `animalLimit ρ` of `animalValue ω n / n` under the law of independent weights of law `ρ` equals
+  the subadditive constant of the animal cocycle. -/
 lemma integral_animalLimit_eq_gamma [IsProbabilityMeasure ρ] (hρ : Integrable (id : ℝ → ℝ) ρ) :
     (∫ ω, animalLimit ρ ω ∂(Measure.infinitePi (fun _ : ℤ => ρ)))
       = SubadditiveCocycle.gamma (animalCocycle hρ) := by

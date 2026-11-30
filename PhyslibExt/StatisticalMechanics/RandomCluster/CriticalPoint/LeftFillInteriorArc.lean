@@ -1755,7 +1755,9 @@ lemma crr_leftFillInteriorArc
   have hfg' : s(f, g) ∈ w.edges := by simpa [wf] using hfg
   exact (w.adj_of_mem_edges hfg').2
 
-/-- The combinatorial input, proved for every configuration without horizontal crossing. -/
+/-- For every configuration `ω` on `ℤ²` without an open left–right crossing of `[0, n]²`, the
+  frame-arc order `crr_LeftFillFrameArcOrder ω n` holds: any two interface faces are joined inside
+  the left/right face graph through faces whose arcs are ordered along the frame. -/
 lemma crr_leftFillFrameArcOrder
     (omega : ConfigSpace (Sym2 (Site 2))) (n : Int)
     (hnoH : ¬ HorizontalCrossing omega 0 n 0 n) :
@@ -1972,7 +1974,10 @@ lemma crr_square_half_of_frameArcOrder (n : ℤ) (hn : 0 < n)
   have hcomp := crr_faceRectVertical_real_le_square n hn hmeasThin
   linarith
 
-/-- `1/2 ≤ P(horizontal crossing of [0, n]²)` at `p = 1/2` (measurability hypotheses only). -/
+/-- Under Bernoulli bond percolation on `ℤ²` at `p = 1/2`, for every integer `n > 0` for which the
+  horizontal crossing event of `[0, n]²`, the vertical crossing event of the face rectangle
+  `[0, n - 1] × [-1, n]` and the horizontal crossing event of `[-1, n] × [0, n - 1]` are measurable,
+  the square `[0, n]²` has an open left–right crossing with probability at least `1/2`. -/
 lemma crr_square_half (n : ℤ) (hn : 0 < n)
     (hmeasH : MeasurableSet (horizontalCrossingEvent 0 n 0 n))
     (hmeasFace : MeasurableSet (crr_FaceRectVerticalEvent n))

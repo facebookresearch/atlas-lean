@@ -121,7 +121,9 @@ lemma bddBelow_expSeq_signedAnimalValue [IsProbabilityMeasure ρ] (hρ : Integra
 
 /-! ## B. Limits and signs -/
 
-/-- Almost-sure convergence of the signed value. -/
+/-- Almost-sure convergence of the signed value: for a probability measure `ρ` on `ℝ` with finite
+  mean and independent weights `ω i`, `i ∈ ℤ`, of law `ρ`, and a real `c`,
+  `signedAnimalValue ω c n / n = (animalValue ω n - c n) / n` converges almost surely. -/
 lemma signedAnimalValue_lln_ae [IsProbabilityMeasure ρ] (hρ : Integrable (id : ℝ → ℝ) ρ)
     (c : ℝ) :
     ∀ᵐ ω ∂(Measure.infinitePi (fun _ : ℤ => ρ)),
@@ -146,7 +148,9 @@ lemma tendsto_signedAnimalValue_div_animalLimit [IsProbabilityMeasure ρ]
   exact (show animalLimit ρ ω = kingmanLimit shiftEnv (fun n ω => animalValue ω n) ω from rfl) ▸
     hω.sub_const c
 
-/-- The signed limit is `animalLimit ρ - c`. -/
+/-- For a probability measure `ρ` on `ℝ` with finite mean and independent weights `ω i`, `i ∈ ℤ`, of
+  law `ρ`, and a real `c`, the almost-sure limit of the signed animal value
+  `signedAnimalValue ω c n / n` is `animalLimit ρ ω - c`. -/
 lemma signedAnimalLimit_eq [IsProbabilityMeasure ρ] (hρ : Integrable (id : ℝ → ℝ) ρ) (c : ℝ) :
     ∀ᵐ ω ∂(Measure.infinitePi (fun _ : ℤ => ρ)),
       kingmanLimit shiftEnv (fun n ω => signedAnimalValue ω c n) ω = animalLimit ρ ω - c := by

@@ -289,7 +289,13 @@ lemma hbg_fk_q2_subcritical_decay_connEvent (x y : V)
         (lt_of_le_of_lt hs'.2 hb1) (by norm_num) x y)
     hθub
 
-/-- Sharpness package, conditional on `hθub`, the mean-field limits, `hP1` and `hP2`. -/
+/-- Sharpness package for a two-point connection in the `q = 2` random-cluster model on a finite
+  graph `G`: for vertices `x`, `y`, `0 < a < b < 1` and `κ > 0`, if the probability `φ_s(x ↔ y)`
+  under the random-cluster measure with edge parameter `s` and cluster weight `2` is at most `1 - κ`
+  for every `s ∈ [a, b]`, then `φ_a(x ↔ y) ≤ exp(-4 κ (b - a))`; for real functions `T n` and a
+  sequence `m_n` with `T n β → f_β`, `T n β' → f_β'`, `m_n → m ≥ 1`, `β' ≤ β` and
+  `(β - β') m_n ≤ T n β - T n β'` for all large `n`, `β - β' ≤ f_β - f_β'`; and for a function `Θ`
+  that vanishes below `β₁` and is positive above `β₁`, `sup {β : Θ(β) = 0} = β₁`. -/
 lemma hbg_fk_q2_sharpness_connEvent (x y : V)
     (a b κ : ℝ) (hab : a < b) (ha0 : 0 < a) (hb1 : b < 1) (hκ : 0 < κ)
     (hθub : ∀ s ∈ Icc a b, fkProbOf G s 2 (connEvent G x y) ≤ 1 - κ)

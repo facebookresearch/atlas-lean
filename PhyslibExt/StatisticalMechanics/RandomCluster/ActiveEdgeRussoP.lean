@@ -113,7 +113,8 @@ lemma hasDerivAt_activeNumer_p {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
   rw [Finset.sum_div]
   exact Finset.sum_congr rfl fun ω _ => by ring
 
-/-- The `p`-derivative of the active expectation of `f` is `(p(1 - p))⁻¹ ∑_e Cov(f, ω_e)`. -/
+/-- For `0 < p < 1` and `q > 0`, the `p`-derivative of the active expectation of `f` is
+  `(p (1 - p))⁻¹ ∑_e Cov(f, ω_e)`. -/
 lemma hasDerivAt_activeMean_p {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
     {q : ℝ} (hq : 0 < q) (f : ConfigSpace G.edgeSet → ℝ) :
     HasDerivAt (fun x => activeMean G (fun _ => x) q f)
@@ -147,7 +148,8 @@ lemma hasDerivAt_activeMean_p {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
   rw [activeMean_eq_div, activeMean_eq_div, activeMean_eq_div]
   field_simp
 
-/-- Russo's formula: the `p`-derivative of `P(A)` is `(p(1 - p))⁻¹ ∑_e Cov(𝟙_A, ω_e)`. -/
+/-- Russo's formula: for `0 < p < 1` and `q > 0`, the `p`-derivative of the probability `P(A)` of an
+  event `A` under the active measure is `(p (1 - p))⁻¹ ∑_e Cov(𝟙_A, ω_e)`. -/
 lemma hasDerivAt_activeProbOf_p {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
     {q : ℝ} (hq : 0 < q) (A : Set (ConfigSpace G.edgeSet)) :
     HasDerivAt (fun x => activeProbOf G (fun _ => x) q A)

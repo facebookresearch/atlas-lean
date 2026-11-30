@@ -218,7 +218,9 @@ lemma frontierConn_clusterOrder (endU endV : E → V) (B C : Set V) (n : ℕ)
 
 open Classical in
 omit [DecidableEq V] in
-/-- The covering property fails for some edge. -/
+/-- If at least two edges are incident to the cluster of `B` in the all-open configuration
+  (`TopIncident`), then for some edge `e` the covering property
+  `PrefixCoversCluster σ endU endV B e` fails. -/
 lemma not_forall_prefixCoversCluster {n : ℕ} (σ : Fin n ≃ E) (endU endV : E → V)
     (B : Set V) (h2 : 2 ≤ (Finset.univ.filter (TopIncident endU endV B)).card) :
     ¬ (∀ e : E, PrefixCoversCluster σ endU endV B e) := by

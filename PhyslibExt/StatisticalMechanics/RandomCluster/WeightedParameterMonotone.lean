@@ -147,8 +147,8 @@ lemma edgeProductW_cross_params_of_nonneg
     cases ha : a e <;> cases hb : b e <;> simp
     nlinarith [hle e]
 
-/-- For `pf1 ≤ pf2` pointwise and `q ≥ 1`, the inhomogeneous weights satisfy Holley's condition
-`w₁(a) w₂(b) ≤ w₁(a ⊓ b) w₂(a ⊔ b)`. -/
+/-- For `0 ≤ pf1 ≤ pf2 < 1` pointwise and `q ≥ 1`, the inhomogeneous weights satisfy Holley's
+  condition `w₁(a) w₂(b) ≤ w₁(a ⊓ b) w₂(a ⊔ b)`. -/
 lemma bcWeightW_cross_params_of_nonneg
     (G C : SimpleGraph V) [DecidableRel G.Adj] [DecidableRel C.Adj]
     {pf1 pf2 : Sym2 V -> Real}

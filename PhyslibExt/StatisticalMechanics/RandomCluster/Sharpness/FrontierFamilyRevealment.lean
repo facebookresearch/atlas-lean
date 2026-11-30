@@ -78,7 +78,9 @@ variable {V : Type*} [DecidableEq V]
 /-! ## A. The frontier-connection hypothesis fails -/
 
 omit [DecidableEq V] [Fintype E] in
-/-- Refutation of the frontier-connection hypothesis. -/
+/-- If `f` is not constant and, in some configuration `X`, neither endpoint of the first edge `e₀`
+  of the order `σf k₀` is joined to `B k₀` by open edges, then the family frontier-connection
+  property `psr_FamilyFrontierConn σf f endU endV B` fails. -/
 lemma frf_familyFrontierConn_false {κ : Type*} {nE : ℕ} (σf : κ → (Fin nE ≃ E))
     (f : ConfigSpace E → ℝ) (endU endV : E → V) (B : κ → Set V)
     (k₀ : κ) {e₀ : E} (he₀ : ((σf k₀).symm e₀ : ℕ) = 0)

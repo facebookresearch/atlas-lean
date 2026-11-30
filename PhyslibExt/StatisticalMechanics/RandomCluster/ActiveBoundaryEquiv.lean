@@ -183,8 +183,8 @@ lemma activeBCNumer_factorization (p q : Real)
 
 /-! ## C. Marginals of the boundary-conditioned measure -/
 
-/-- The active expectation of `f` equals the expectation of `f ∘ restrictActive` under the
-boundary-conditioned measure. -/
+/-- For `0 < p < 1` and `q > 0`, the active expectation of `f` equals the expectation of
+  `f ∘ restrictActive` under the boundary-conditioned measure. -/
 lemma activeBCMean_eq_bcProb_lift {p q : Real}
     (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q)
     (f : ConfigSpace G.edgeSet -> Real) :
@@ -220,8 +220,8 @@ lemma activeBCProbOf_eq_bcProb_preimage {p q : Real}
 
 /-! ## D. Wired boundary conditions -/
 
-/-- With the boundary-clique wiring, the active expectation of `f` equals the expectation of `f ∘
-restrictActive` under the wired measure. -/
+/-- For `0 < p < 1` and `q > 0`, with the boundary-clique wiring, the active expectation of `f`
+  equals the expectation of `f ∘ restrictActive` under the wired measure. -/
 lemma activeBCMean_boundaryClique_eq_wired
     (bdry : V -> Prop) [DecidablePred bdry]
     {p q : Real} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q)
