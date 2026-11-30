@@ -33,7 +33,7 @@
 - [Infection-age SIR on heterogeneous random graphs](infection-age-sir-on-heterogeneous-random-graphs/README.md)
 - [Invasion of cooperative parasites](invasion-of-cooperative-parasites/README.md)
 - [Large deviations of SIS epidemics on spatial networks](large-deviations-of-sis-epidemics-on-spatial-networks/README.md)
-- [N intertwined mean field approximation](n-intertwined-mean-field-approximation/README.md)
+- [N-intertwined mean-field approximation](n-intertwined-mean-field-approximation/README.md)
 - [Network heterogeneity index](network-heterogeneity-index/README.md)
 - [Network inference from epidemic cascades](network-inference-from-epidemic-cascades/README.md)
 - [Scaling limits of spatial SIR epidemics](scaling-limits-of-spatial-sir-epidemics/README.md)
