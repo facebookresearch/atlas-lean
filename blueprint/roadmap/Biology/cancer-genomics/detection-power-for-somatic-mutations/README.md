@@ -30,8 +30,3 @@
 - [Power increases with purity](power-somatic-af-mono-purity.md)
 - [Power decreases with local copy number](power-somatic-af-anti-copy.md)
 - [Power increases with multiplicity](power-somatic-af-mono-mult.md)
-
-## Subtopics
-
-- [Latent-variable somatic variant calling](latent-variable-somatic-variant-calling/README.md)
-- [Mutual exclusivity of cancer alterations](mutual-exclusivity-of-cancer-alterations/README.md)
