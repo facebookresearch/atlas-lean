@@ -221,7 +221,8 @@ theorem exists_run (x : ι → E) (hk : 0 < k) (a₀ : ι → Fin k) (c₀ : Fin
 be finitely many points in a real inner product space, and let $a_t$ and $c_t$ be the assignments
 and centers of a run of Lloyd's algorithm. Then there is a time $T$ from which the $k$-means cost
 of $a_t$ and $c_t$ equals the cost at time $T$. Only the cost is claimed to stabilize: with ties
-broken arbitrarily, the assignments themselves may keep changing. -/
+broken arbitrarily, the assignments themselves may keep changing. The next centers are exactly
+`centers` of the current assignment, so an empty cluster resets to the zero vector. -/
 theorem IsRun.exists_cost_const {x : ι → E} {as : ℕ → ι → Fin k} {cs : ℕ → Fin k → E}
     (h : IsRun x as cs) : ∃ T, ∀ t, T ≤ t → cost x (as t) (cs t) = cost x (as T) (cs T) := by
   classical
