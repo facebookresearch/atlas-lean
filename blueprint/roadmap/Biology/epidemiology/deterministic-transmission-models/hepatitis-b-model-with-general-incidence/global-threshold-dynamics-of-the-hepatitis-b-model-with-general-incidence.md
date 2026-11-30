@@ -3,13 +3,11 @@
 Consider
 
 $$
-
 \begin{aligned}
 S' &= \Lambda - f(S,I) - (\mu_0 + \nu)S,\\
 I' &= f(S,I) - (\mu_0 + \mu_1 + \beta)I,\\
 R' &= \beta I + \nu S - \mu_0 R,
 \end{aligned}
-
 $$
 
 with recruitment $\Lambda$, natural mortality $\mu_0$, disease mortality $\mu_1$, recovery rate $\beta$, vaccination rate $\nu$ (all positive), and an incidence function $f$ satisfying:
@@ -23,9 +21,7 @@ with recruitment $\Lambda$, natural mortality $\mu_0$, disease mortality $\mu_1$
 **Theorem.** $\mathbb{R}_+^3$ is positively invariant and solutions are ultimately bounded. The disease-free equilibrium is $E^0 = \big(\tfrac{\Lambda}{\mu_0+\nu},\,0,\,\tfrac{\nu\Lambda}{\mu_0(\mu_0+\nu)}\big)$ and
 
 $$
-
 \mathcal R_0 = \frac{1}{\mu_0 + \mu_1 + \beta}\;\frac{\partial f}{\partial I}\Big(\frac{\Lambda}{\mu_0+\nu},\,0\Big).
-
 $$
 
 1. If $\mathcal R_0 \le 1$, $E^0$ is globally asymptotically stable.
