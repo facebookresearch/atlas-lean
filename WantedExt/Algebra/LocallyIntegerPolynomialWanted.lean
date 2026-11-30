@@ -18,6 +18,7 @@ public import MathlibExt.Algebra.Polynomial.InterpolationPolyExchange
 public import MathlibExt.Algebra.Polynomial.LocallyIntegerPolynomial
 public import MathlibExt.Algebra.Polynomial.LocallyIntegerPolynomialComp
 public import MathlibExt.Algebra.Polynomial.LocallyIntegerPolynomialInjective
+public import MathlibExt.Algebra.Polynomial.LocallyIntegerPolynomialPrincipalIdeals
 public import MathlibExt.Algebra.Polynomial.LocallyIntegerPolynomialRestriction
 public import MathlibExt.Algebra.Polynomial.LowDegreeInterpolant
 public import MathlibExt.Data.Nat.ProgressionIntersection
@@ -114,20 +115,6 @@ Article A41, Corollary 3 (`integers-2025-A41-cor-3`). -/
 public theorem_wanted mem_range_polynomialToLIP_of_isAlgebraic {U : Set ℤ} (hU : U.Infinite)
     (f : lipSubring U) (q : Polynomial ℤ[X]) (hq : q ≠ 0)
     (hf : q.eval₂ (polynomialToLIP U) f = 0) : f ∈ (polynomialToLIP U).range
-
-/-- **Infinite ascending chains of principal ideals in LIP rings.** Let $U \subseteq \mathbb{Z}$ be
-infinite, and write $\mathrm{LIP}(U)$ for the ring of locally integer polynomial functions on $U$:
-the functions $U \to \mathbb{Z}$ whose restriction to every finite subset of $U$ agrees with a
-polynomial with integer coefficients. Then there are $g_0, g_1, g_2, \ldots \in \mathrm{LIP}(U)$
-such that the principal ideals of $\mathrm{LIP}(U)$ they generate form a strictly increasing chain
-$(g_0) \subsetneq (g_1) \subsetneq (g_2) \subsetneq \cdots$.
-
-In particular $\mathrm{LIP}(U)$ is not Noetherian.
-
-Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
-Article A41, Theorem 4 (`integers-2025-A41-thm-4`). -/
-public theorem_wanted exists_strictMono_principal_ideals {U : Set ℤ} (hU : U.Infinite) :
-    ∃ g : ℕ → lipSubring U, StrictMono fun n => Ideal.span ({g n} : Set (lipSubring U))
 
 /-- **Non-polynomial LIP functions on the integers that are small on an infinite set.** Let
 $\tau : \mathbb{N} \to \mathbb{R}$ with $\tau(n) \to +\infty$ as $n \to \infty$. Write

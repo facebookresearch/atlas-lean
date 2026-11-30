@@ -9,7 +9,6 @@ Topics added since this subject's fields were last revised.
 
 ## [Part 2 of 17](part-02/README.md)
 
-- [Canonical](part-02/canonical/README.md)
 - [Component Observations](part-02/component-observations/README.md)
 
 ## [Part 4 of 17](part-04/README.md)

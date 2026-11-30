@@ -33,8 +33,9 @@ needs no tuning parameter and no separate `π₀` estimator, and since it only d
 ## Conventions
 
 * `maxSubsetSum x r` is the largest `∑_{i ∈ S} x i` over sets `S` with `|S| ≤ r`; for nonnegative
-  `x` this is the sum of the `r` largest values, and it equals the maximum over sets of size
-  exactly `min r m` used by Döhler–Durand–Roquain.
+  `x` this is the sum of the `min r m` largest values, and it equals the maximum over sets of size
+  exactly `min r m` used by Döhler–Durand–Roquain (neither is proved here; `maxSubsetSum_eq_sum`
+  covers `m ≤ r`).
 * As in `MultipleTesting.DiscreteBH`, the null CDFs are inputs `F : Fin m → ℝ → ℝ`, the support is
   a `Finset` `A`, `0` is adjoined to the defining set as a sentinel for the empty maximum, and the
   defining inequality is written `(1/m) · (…) ≤ α k / m` so that it reads as the [DBH-SU] one with
@@ -84,7 +85,8 @@ variable {m : ℕ}
 /-! ### Largest sum over a bounded number of coordinates -/
 
 /-- The largest sum `∑_{i ∈ S} x i` over sets `S` of at most `r` coordinates. For nonnegative `x`
-this is the sum of the `r` largest values of `x`. -/
+this is the sum of the `min r m` largest values of `x` (not proved here; `maxSubsetSum_eq_sum`
+covers `m ≤ r`). -/
 noncomputable def maxSubsetSum (x : Fin m → ℝ) (r : ℕ) : ℝ :=
   ((Finset.univ : Finset (Fin m)).powerset.filter fun S => S.card ≤ r).sup'
     ⟨∅, by simp⟩ fun S => ∑ i ∈ S, x i
@@ -257,9 +259,11 @@ theorem stepUpIndex_le_stepUpIndex_of_le {c c' : ℕ → ℝ} (h : ∀ k, c k �
 
 /-- The `k`-th critical value of the adaptive discrete BH procedure [A-DBH-SU] at level `α` with
 null CDFs `F` and support `A`: the largest `t ∈ A ∪ {0}` with `t ≤ τ_m` (`dbhSULastCritical`) and
-`(1/m) · maxSubsetSum (F · t / (1 - F · τ_m)) (m - k + 1) ≤ α k / m`, i.e. the sum of the
-`m - k + 1` largest corrected null CDFs is at most `α k` (`0` if no `t ∈ A` qualifies). At `k = m`
-this is `τ_m` (`adbhSUCritical_self`). -/
+`(1/m) · maxSubsetSum (F · t / (1 - F · τ_m)) (m - k + 1) ≤ α k / m`, i.e. (for `m ≥ 1`) the
+largest sum of the corrected null CDFs over at most `max (m - k) 0 + 1` coordinates is at most
+`α k` (natural subtraction truncates, so the count is `1` for every `k ≥ m`; `0` if no `t ∈ A`
+qualifies). At
+`k = m` this is `τ_m` (`adbhSUCritical_self`). -/
 noncomputable def adbhSUCritical (α : ℝ) (F : Fin m → ℝ → ℝ) (A : Finset ℝ) (k : ℕ) : ℝ :=
   (insert 0 (A.filter fun t => t ≤ dbhSULastCritical α F A ∧
     (1 / m : ℝ) * maxSubsetSum (fun i => F i t / (1 - F i (dbhSULastCritical α F A))) (m - k + 1) ≤
