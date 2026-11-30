@@ -16,7 +16,6 @@ If only $r$ odd zeta values were irrational, every finite span of $1$ and odd ze
 
 ## Sources
 
-- T. Rivoal, *La fonction zêta de Riemann prend une infinité de valeurs irrationnelles aux entiers impairs*, *Comptes Rendus de l'Académie des Sciences de Paris*, Série I, 331 (2000), pp. 267–270.
+- T. Rivoal, [*La fonction zêta de Riemann prend une infinité de valeurs irrationnelles aux entiers impairs*](https://arxiv.org/abs/math/0008051), *Comptes Rendus de l'Académie des Sciences de Paris*, Série I, 331 (2000), pp. 267–270; the author's abstract states the infinitude consequence.
 - K. Ball and T. Rivoal, *Irrationalité d'une infinité de valeurs de la fonction zêta aux entiers impairs*, *Inventiones Mathematicae* 146 (2001), pp. 193–207.
-
 - S. Fischler, J. Sprang and W. Zudilin, [*Many odd zeta values are irrational*](https://www.cambridge.org/core/journals/compositio-mathematica/article/many-odd-zeta-values-are-irrational/3F6B80B30009E47D75716A96E618779D), *Compositio Mathematica* 155 (2019), Theorem 1 (Ball–Rivoal); the statement here is its unbounded-dimension consequence.

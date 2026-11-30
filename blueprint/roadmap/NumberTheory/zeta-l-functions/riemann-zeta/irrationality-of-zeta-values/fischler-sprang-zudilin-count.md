@@ -20,9 +20,9 @@ The logarithms are natural. This is the 2019 bound on the number of irrational v
 
 ## Proof depends on
 
-The simultaneous linear forms and arithmetic estimates below are the prerequisites to separate in an expansion.
-
 ## Expansion
+
+The simultaneous linear forms and arithmetic estimates below are the prerequisites to separate in an expansion.
 
 Follow Theorem 2 and its proof in the cited paper. Construct the related linear forms obtained from shifted rational-function sums, prove their common-denominator and size estimates, and establish the elimination step using divisors of the auxiliary integer. Optimize that integer to produce the displayed lower bound. Track the number of eliminated zeta values, rather than replacing the argument with a linear-independence claim.
 
