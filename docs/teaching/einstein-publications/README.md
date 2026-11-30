@@ -91,17 +91,17 @@ Every row of the roster is a record here. Five records come from the second list
 
 ## Topics
 
-Each record has one topic label naming its scientific subject. Topic labels are our own and say nothing about formalization.
+Each record has one topic label naming its scientific subject. Topic labels are our own and say nothing about formalization. The combined relativity label covers expositions that discuss both theories. The German and French records for *Geometry and Experience* share a topic; this does not identify which German printing the translator used.
 
 | Topic | Records |
 |---|---|
-| General relativity | 86 |
+| General relativity | 81 |
 | History, biography and philosophy of science | 47 |
 | Unified field theory | 44 |
 | Statistical mechanics and thermodynamics | 33 |
-| Special and general relativity (expositions) | 25 |
+| Special and general relativity (expositions) | 29 |
 | Radiation and light quanta | 21 |
-| Special relativity | 20 |
+| Special relativity | 21 |
 | Relativistic cosmology | 10 |
 | Quantum theory | 9 |
 | Molecular forces, capillarity and fluids | 8 |
