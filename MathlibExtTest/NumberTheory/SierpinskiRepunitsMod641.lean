@@ -14,8 +14,6 @@ import MathlibExt.NumberTheory.SierpinskiRieselRepdigitsInfiniteRieselRepunitsMo
 /-! # Tests for Sierpiński repunits modulo 641 -/
 
 open MetaMathlibExt
-open MetaMathlibExt.infinite_riesel_repunits_mod_two_pow_64_sub_one
-  (repunit_eq_sum repunit_ge_length)
 
 -- Check the geometric sum and length bound independently at the smallest base.
 example : repstring 2 1 0 3 = (∑ i ∈ Finset.range 3, (2 : ℕ) ^ i) :=
