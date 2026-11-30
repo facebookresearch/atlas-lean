@@ -58,16 +58,18 @@ private theorem parityTerm_step (n k u v a b : ℕ) (ha : a < 2) (hb : b < 2) :
     show (6 * (2 * k + b) + v) / 2 = 6 * k + (6 * b + v) / 2 by omega] at hcarry
   rw [show (2 * n + a) % 2 = a by omega, show (2 * k + b) % 2 = b by omega,
     show (2 * n + a) / 2 = n by omega, show (2 * k + b) / 2 = k by omega] at hinput
-  have hdigit (x y : ℕ) (hx : x < 2) (hy : y < 2) :
-      x.choose y = if y ≤ x then 1 else 0 := by
-    have hx' : x = 0 ∨ x = 1 := by omega
-    have hy' : y = 0 ∨ y = 1 := by omega
-    rcases hx' with rfl | rfl <;> rcases hy' with rfl | rfl <;> decide
-  rw [hdigit ((a + 3 * b + u) % 2) ((6 * b + v) % 2) (by omega) (by omega)] at hcarry
-  rw [hdigit a b ha hb] at hinput
   unfold parityTerm
   rw [show _ % 2 = _ % 2 from hcarry.mul hinput]
-  by_cases h₁ : b ≤ a <;> by_cases h₂ : (6 * b + v) % 2 ≤ (a + 3 * b + u) % 2 <;> simp [h₁, h₂]
+  by_cases h : b ≤ a ∧ (6 * b + v) % 2 ≤ (a + 3 * b + u) % 2
+  · have hi : a.choose b = 1 := Nat.choose_eq_one_iff.mpr (by have := h.1; omega)
+    have hc : ((a + 3 * b + u) % 2).choose ((6 * b + v) % 2) = 1 :=
+      Nat.choose_eq_one_iff.mpr (by have := h.2; omega)
+    simp [h, hi, hc]
+  · rw [ite_eq_right h]
+    by_cases hba : b ≤ a
+    · have hlt : (a + 3 * b + u) % 2 < (6 * b + v) % 2 := by omega
+      simp [Nat.choose_eq_zero_of_lt hlt]
+    · simp [Nat.choose_eq_zero_of_lt (lt_of_not_ge hba)]
 
 private def parityCount (n u v : ℕ) : ℕ :=
   ∑ k ∈ Finset.range (n + 1), parityTerm n k u v
