@@ -9,7 +9,7 @@ Structure of abelian groups: finite and finitely generated abelian groups (invar
 - [Free abelian groups](free-abelian-groups/README.md)
 - [Homomorphic images of ultraproducts of groups](homomorphic-images-of-ultraproducts-of-groups/README.md)
 - [Increasing unions of isomorphic subgroups](increasing-unions-of-isomorphic-subgroups/README.md)
-- [Nöbeling’s theorem on integer-valued continuous functions](n-beling-s-theorem-on-integer-valued-continuous/README.md)
+- [Nobeling's theorem on integer-valued continuous functions](nobeling-s-theorem-on-integer-valued-continuous/README.md)
 - [Pure subgroups of abelian groups](pure-subgroups-of-abelian-groups/README.md)
 - [Quotients by subgroups containing a kernel](quotients-by-subgroups-containing-a-kernel/README.md)
 - [Structure of finitely generated abelian groups](structure-of-finitely-generated-abelian-groups/README.md)
