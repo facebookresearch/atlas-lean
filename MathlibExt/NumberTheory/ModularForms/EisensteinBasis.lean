@@ -17,8 +17,7 @@ public import MathlibExt.NumberTheory.ModularForms.TypeKEpsilon
 # The decomposition into cusp forms and Eisenstein series
 
 * `MetaMathlibExt.EisensteinBasis`: the decomposition of the forms of type `(k, ε)` into cusp forms
-  and Eisenstein series, stable under the Hecke operators, as an explicit hypothesis on
-  `q`-coefficients.
+  and Eisenstein series, as an explicit hypothesis on `q`-coefficients.
 * `MetaMathlibExt.EisensteinBasis.EisData.isHeckeRec`: the coefficients of the Eisenstein series
   satisfy the Hecke recurrence with eigenvalue `ψ(p) + φ(p) p^{k-1}`.
 * `MetaMathlibExt.EisensteinBasis.eq_zero_of_qCoeff_eq_zero`: a form of nonzero weight whose
@@ -67,13 +66,12 @@ an explicit hypothesis, stated on `q`-coefficients. For `N ≥ 1`, `k ≥ 1` and
    combination of Eisenstein series: for `n ≥ 1`, `a_n(f) = a_n(g) + ∑_i y_i c_i(n)`, where each
    `c_i` is the coefficient sequence `n ↦ σ^{ψ,φ}_{k-1}(n/t)` (zero unless `t ∣ n`) of
    `E_k^{ψ,φ}(q^t)` with `ψ φ = ε`, or the combination `E_k^{ψ,φ}(q) - t E_k^{ψ,φ}(q^t)`;
-2. the sum is direct: a cusp form of type `(k, ε)` whose coefficients are such a combination is `0`;
-3. the cusp forms of type `(k, ε)` are stable under the Hecke operator `T_p`, `p ∤ N`, acting on
-   `q`-coefficients by `a_n ↦ a_{pn} + ε(p) p^{k-1} a_{n/p}`.
+2. the sum is direct: a cusp form of type `(k, ε)` whose coefficients are such a combination is `0`.
 
-This is the decomposition `M_k(N, ε) = E_k(N, ε) ⊕ S_k(N, ε)` as modules over the Hecke algebra,
-with the basis of `E_k(N, ε)` of the series `E_k^{ψ,φ}(q^t)` (and `E₂(q) - t E₂(q^t)`). These
-Eisenstein series, and this decomposition, are not in Lean.
+This is the decomposition `M_k(N, ε) = E_k(N, ε) ⊕ S_k(N, ε)`, with the basis of `E_k(N, ε)` of
+the series `E_k^{ψ,φ}(q^t)` (and `E₂(q) - t E₂(q^t)`). These Eisenstein series, and this
+decomposition, are not in Lean. That the cusp forms of type `(k, ε)` are stable under the Hecke
+operators is not part of the hypothesis: it is `CuspForm.hasNebentypus_heckeT_and_qCoeff`.
 
 Source: W. Stein, *Modular Forms, a Computational Approach*, Graduate Studies in Mathematics 79,
 AMS (2007), author's copy <https://wstein.org/books/modform/stein-modform.pdf>: §5.1, p. 83, for
@@ -89,11 +87,7 @@ def _root_.MetaMathlibExt.EisensteinBasis (k : ℕ) (N : ℕ) [NeZero N]
         ∀ n, n ≠ 0 → qCoeff f n = qCoeff g n + ∑ i, y i * (D i).coeff k n) ∧
   (∀ (g : CuspForm (Gamma1 N) k) (m : ℕ) (D : Fin m → EisData N ε) (y : Fin m → ℂ),
     CuspForm.HasNebentypus ε g → (∀ n, n ≠ 0 → qCoeff g n = ∑ i, y i * (D i).coeff k n) →
-      ⇑g = 0) ∧
-  (∀ g : CuspForm (Gamma1 N) k, CuspForm.HasNebentypus ε g → ∀ p : ℕ, p.Prime → ¬p ∣ N →
-    ∃ g' : CuspForm (Gamma1 N) k, CuspForm.HasNebentypus ε g' ∧ ∀ n, qCoeff g' n =
-      qCoeff g (p * n) + ε (p : ZMod N) * (p : ℂ) ^ (k - 1) *
-        (if p ∣ n then qCoeff g (n / p) else 0))
+      ⇑g = 0)
 
 -- `ε(p) = ψ(p) φ(p)` at primes `p ∤ N`.
 theorem EisData.eps_eq (D : EisData N ε) {p : ℕ} (hp : p.Prime) (hpN : ¬p ∣ N) [NeZero N] :
