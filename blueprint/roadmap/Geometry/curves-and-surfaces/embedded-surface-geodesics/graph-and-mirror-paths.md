@@ -15,11 +15,14 @@ On a surface given by a height function, the horizontal projection of a freely m
 
 - [The ambient acceleration test](tangent-acceleration.md)
 - [Regularity of shortest subarcs](energy-and-short-arcs.md)
+
+## Proof depends on
+
 - [Smooth implicit graph in tangent-normal coordinates](../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md) (take the third orthonormal axis normal to the smooth surface; a smooth defining equation then has nonzero vertical derivative. The implicit graph is smooth by the derivative formula, or by the $C^k$ theorem for every $k$.)
 - [Integral Grönwall estimate](../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md) (local uniqueness for the graph system in position and velocity)
 - [Picard solutions for a Lipschitz right-hand side](../../../Analysis/ordinary-differential-equations/picard-iteration/picard-iterates-converge.md) (cut off the smooth graph system outside a smaller coordinate neighbourhood and restrict to short times)
 
 ## Sources
 
-- A. Petrunin and S. Zamora Barrera, [*What is differential geometry?: curves and surfaces*, v7](https://arxiv.org/pdf/2012.11814v7), §§15A–B, Exercises 15.4–15.5, Proposition 15.6(a) and Lemma 15.7, pp. 123–126; §15E, Exercises 15.15–15.16, p. 130; hints p. 200.
+- A. Petrunin and S. Zamora Barrera, [*What is differential geometry?: curves and surfaces*, v7](https://arxiv.org/pdf/2012.11814v7), §§15A–B, Exercises 15.4–15.5, Proposition 15.6 (initial-value uniqueness) and Lemma 15.7, pp. 123–126; §15E, Exercises 15.15–15.16, p. 130; hints p. 200.
 - J. W. Robbin and D. A. Salamon, [*Introduction to Differential Geometry*, 12 January 2011](https://web.archive.org/web/20120526142843id_/http://www.math.ethz.ch:80/~salamon/PREPRINTS/diffgeo.pdf), §2.3, Corollary 2.21, pp. 96–97, for the chart equation before specialising to a graph; §2.4.1, p. 104, for the acceleration decomposition.
