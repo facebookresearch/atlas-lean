@@ -72,15 +72,6 @@ theorem timeSumGraphClosure_finite_fiber (M : TopCat.{0}) [T2Space M] (m : M) (t
   ext y
   simp only [mem_preimage, Function.mem_graph, mem_singleton_iff, hx, eq_comm]
 
-end MathlibExt.AlgebraicGeometry.BorderedRealTimeModels
-
-namespace WantedExt.AlgebraicGeometry.EnhancedConvolutionSourceRequests
-
-open Set
-open MathlibExt.AlgebraicGeometry.BorderedRealSpaceModels
-open MathlibExt.AlgebraicGeometry.EnhancedIndQuotientModels
-open MathlibExt.AlgebraicGeometry.BorderedRealTimeModels
-
 /-- Graph properness of the computed finite real sum over the actual Hausdorff base. -/
 theorem actual_time_sum_graph_source (M : TopCat.{0}) [T2Space M] : TimeSumGraphSource M := by
   constructor
@@ -111,4 +102,4 @@ theorem actual_time_sum_graph_source (M : TopCat.{0}) [T2Space M] : TimeSumGraph
       continuous_invFun := (hInsert.comp continuous_subtype_val).subtype_mk (fun p ↦ p.property) }
   exact (isProperMap_fst_of_compactSpace.restrict (hClosed.preimage hInsert)).comp e.isProperMap
 
-end WantedExt.AlgebraicGeometry.EnhancedConvolutionSourceRequests
+end MathlibExt.AlgebraicGeometry.BorderedRealTimeModels
