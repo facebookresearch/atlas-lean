@@ -23,4 +23,4 @@ None beyond the statement prerequisite.
 ## Sources
 
 - Joseph Lipman, [*Notes and Exercises on Constructibility*](https://www.math.purdue.edu/~jlipman/553-F09/constructibility-notes.pdf), Purdue MA 553, Fall 2009, p. 2, Theorem 2 and its corollary on the degree over $\mathbb Q$.
-- Thomas W. Judson, [*Abstract Algebra: Theory and Applications, Remixed!*](https://openmathbooks.org/aatar/section-constructions.html), §8.1.3, Theorem 8.7 and the field-extension tower law.
+- Thomas W. Judson, [*Abstract Algebra: Theory and Applications, Remixed!*](https://openmathbooks.org/aatar/section-constructions.html), remixed by Oscar Levin, Annual Remixed Edition 2020, §8.1.3, Theorem 8.7 and the field-extension tower law.
