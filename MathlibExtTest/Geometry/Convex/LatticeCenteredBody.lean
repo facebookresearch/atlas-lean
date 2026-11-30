@@ -161,4 +161,10 @@ example : ¬ IsLatticeCenteredBody (box 1 (-(3 / 2)) (3 / 2)) := by
   have hcoord := congrFun hone (0 : Fin 1)
   norm_num at hcoord
 
+-- The singleton at coordinate 1 has zero volume, so its coordinate average is zero.
+example : (⨍ x in ({1} : Set (Fin 1 → ℝ)), x ∂volume) 0 = 0 := by
+  have hK : IsCompact ({1} : Set (Fin 1 → ℝ)) := isCompact_singleton
+  have hvol : volume.real ({1} : Set (Fin 1 → ℝ)) = 0 := by simp [Measure.real]
+  rw [setAverage_id_apply hK, hvol, inv_zero, zero_mul]
+
 end MathlibExtTest.Geometry.Convex.LatticeCenteredBody
