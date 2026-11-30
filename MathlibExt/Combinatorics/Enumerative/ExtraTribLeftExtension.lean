@@ -19,7 +19,9 @@ import Mathlib.Tactic.Linarith
 
 An extraTrib obeys the Tribonacci recurrence on all integer indices and is eventually positive.
 Three consecutive terms with the same strict sign force that sign at all later indices. An
-extraTrib has a unique rational difference-inverse, with integrality determined by its parities.
+extraTrib has a unique rational difference-inverse among sequences satisfying the Tribonacci
+recurrence. It has an integer-valued extraTrib difference-inverse exactly when its parities
+are not of type EEOO.
 -/
 
 namespace MetaMathlibExt
