@@ -23,3 +23,7 @@ Reconstruction of evolutionary trees from sequence data: substitution models, li
 - [Segregating sites and phylogenetic diversity](segregating-sites-and-phylogenetic-diversity/README.md)
 - [TBR neighbourhood size of unrooted trees](tbr-neighbourhood-size-of-unrooted-trees/README.md)
 - [Versions of the phylogenetic Shapley value](versions-of-the-phylogenetic-shapley-value/README.md)
+
+- [Taxonomy–phylogeny discord and taxonomic rooting](taxonomy-phylogeny-discord-and-taxonomic-rooting/README.md)
+- [Reconciliation and cophylogeny](reconciliation-and-cophylogeny/README.md)
+- [Algorithms on phylogenetic networks](algorithms-on-phylogenetic-networks/README.md)

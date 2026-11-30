@@ -1797,6 +1797,38 @@ theorem good_reduction_torsion_unramified (R : Type*)
         have hP := nos_no_torsion W 𝒪 ha₁ ha₂ ha₃ ha₄ ha₆ n hn hnear hnP
         rw [hP, WeierstrassCurve.Affine.Point.map_zero]
 
+/-- **Torsion points whose order is a unit of a valuation subring are integral.** Let $K$ be a
+field with decidable equality, $A$ a valuation subring of $K$, and $W$ an elliptic curve over $K$
+(`[W.IsElliptic]`) whose coefficients $a_1, a_2, a_3, a_4, a_6$ lie in $A$. Let $n$ be a natural
+number that is a unit of $A$ (`(n : K) ∉ A.nonunits`). If an affine point $(x, y)$ of $W$
+satisfies $n \cdot (x, y) = 0$, then $x \in A$.
+
+This exposes the integrality step of `good_reduction_torsion_unramified` in this file. -/
+theorem x_mem_valuationSubring_of_nsmul_eq_zero {K : Type*} [Field K] [DecidableEq K]
+    (W : WeierstrassCurve K) [W.IsElliptic] (A : ValuationSubring K) (ha₁ : W.a₁ ∈ A)
+    (ha₂ : W.a₂ ∈ A) (ha₃ : W.a₃ ∈ A) (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A) {n : ℕ}
+    (hn : (n : K) ∉ A.nonunits) {x y : K} (h : WeierstrassCurve.Affine.Nonsingular W x y)
+    (htors : n • WeierstrassCurve.Affine.Point.some x y h = 0) : x ∈ A := by
+  by_contra hx
+  have hv : A.valuation ((n : A) : K) = 1 := by
+    rw [ValuationSubring.mem_nonunits_iff, not_lt] at hn
+    exact le_antisymm ((A.valuation_le_one_iff _).mpr (n : A).2) (by simpa using hn)
+  have hn' : ∃ u : A, (u : K) = (n : K) ∧ IsUnit u :=
+    ⟨(n : A), by simp, (A.valuation_eq_one_iff _).mpr hv⟩
+  have hP := nos_no_torsion W A ha₁ ha₂ ha₃ ha₄ ha₆ n hn' (P := .some x y h) hx htors
+  cases hP
+
+/-- **On a Weierstrass curve with coefficients in a valuation subring, an integral `x` has an
+integral `y`.** Let $K$ be a field, $A$ a valuation subring of $K$, and $W$ a Weierstrass curve
+over $K$ whose coefficients $a_1, a_2, a_3, a_4, a_6$ lie in $A$. If $(x, y)$ satisfies the
+Weierstrass equation of $W$ and $x \in A$, then $y \in A$: it is a root of a monic quadratic
+over $A$, and $A$ is integrally closed. -/
+theorem y_mem_valuationSubring_of_x_mem {K : Type*} [Field K] (W : WeierstrassCurve K)
+    (A : ValuationSubring K) (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A) (ha₃ : W.a₃ ∈ A)
+    (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A) {x y : K} (hxy : WeierstrassCurve.Affine.Equation W x y)
+    (hx : x ∈ A) : y ∈ A :=
+  nos_y_mem_of_x_mem W A ha₁ ha₂ ha₃ ha₄ ha₆ hx hxy
+
 end
 
 end MetaMathlibExt

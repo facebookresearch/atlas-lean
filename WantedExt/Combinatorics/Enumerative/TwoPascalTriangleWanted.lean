@@ -31,6 +31,7 @@ public import MathlibExt.Combinatorics.Enumerative.TrinomialUpperHalf
 public import MathlibExt.NumberTheory.LucasSequence
 public import MathlibExt.NumberTheory.TribonacciSequenceWithInitialValues001
 public import MathlibExt.NumberTheory.TrinomialCoefficient
+public import MathlibExt.Combinatorics.Enumerative.TrinomialCoefficientRationalSeries
 
 /-!
 # The 2-Pascal triangle (Otmani)
@@ -51,18 +52,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Trinomial coefficients as coefficients of a rational series.** Write $\binom{n}{k}_2$ for
-the trinomial coefficient, the coefficient of $x^k$ in $(1+x+x^2)^n$, and $[t^m]\,F$ for the
-coefficient of $t^m$ in a formal power series $F$ over $\mathbb{Q}$. For all natural numbers
-$n$ and $k$, $\binom{n}{k}_2 = [t^{2n}]\,(1 - t + t^2)^n (1 - t)^{-1} \left(t/(1-t)\right)^k$.
-
-The paper also allows negative integers $k$; that case is not included here.
-
-Source: Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*, Journal of
-Integer Sequences 28 (2025), Article 25.3.5, Theorem 3 (`jis-2025-25.3.5-thm-3`). -/
-public theorem_wanted trinomialCoefficient_eq_coeff (n k : ℕ) :
-    (trinomialCoefficient n k : ℚ) =
-      coeff (2 * n) ((1 - X + X ^ 2) ^ n * (1 - X)⁻¹ * (X * (1 - X)⁻¹) ^ k)
 
 /-- **Roots-of-unity filter for trinomial coefficients.** Write $\binom{n}{k}_2$ for the trinomial
 coefficient, the coefficient of $t^k$ in $(1 + t + t^2)^n$. Let $n$, $x$, $b$ be natural
