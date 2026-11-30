@@ -15,3 +15,8 @@
 - [Feasible instances of PLANAR 3-INDEX ASSIGNMENT](planar-three-index-assignment-feasible.md)
 - [PLANAR 3-INDEX ASSIGNMENT as a decision problem](planar-three-index-assignment-dec.md)
 - [PLANAR 3-INDEX ASSIGNMENT is NP-complete](planar-three-index-assignment-np-complet.md)
+- [Pairwise consistency of the triples in 3-DIMENSIONAL MATCHING for pairwise consistent triples](pairwise-consistent.md)
+- [Well-formed instances of 3-DIMENSIONAL MATCHING for pairwise consistent triples](well-formed-2.md)
+- [The 3-DIMENSIONAL MATCHING for pairwise consistent triples decision problem](three-dimensional-matching-pairwise-cons.md)
+- [Well-formed instances of 3-DIMENSIONAL MATCHING with at most three occurrences per element](well-formed-2-2.md)
+- [The 3-DIMENSIONAL MATCHING with at most three occurrences per element decision problem](three-dimensional-matching-three-occurre-3.md)
