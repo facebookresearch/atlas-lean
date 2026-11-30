@@ -74,10 +74,18 @@ This node is still to be broken down. A good expansion states and links:
   \mathbb{Z}^g)$, $\tau \in \mathfrak{S}_g$, and $\mathcal{O}(\Theta_\tau + [z_0])$); the numbering
   agrees with arXiv:0907.1458v2.
 - G. van der Geer, *Siegel Modular Forms and Their Applications*, in *The 1-2-3 of Modular Forms*,
-  Universitext, Springer, 2008, arXiv:math/0605346, §10, Proposition 10.2 with the change-of-basis
-  argument before it (items 1 and 2).
-- K. Hulek and G. K. Sankaran, *The geometry of Siegel modular varieties*, arXiv:math/9810153,
-  §I.1 (items 1 and 2).
+  Universitext, Springer, 2008, arXiv:math/0605346: §10, pp. 20–21 of arXiv:math/0605346v2, the
+  normalization of a principally polarized complex torus by a symplectic basis of its lattice,
+  which gives $\tau \in \mathfrak{S}_g$ (item 1), the change of basis by
+  $\operatorname{Sp}_{2g}(\mathbb{Z})$, and Proposition 10.2, the bijection between the isomorphism
+  classes of principally polarized abelian varieties of dimension $g$ and
+  $\operatorname{Sp}_{2g}(\mathbb{Z}) \backslash \mathfrak{S}_g$ (item 2).
+- K. Hulek and G. K. Sankaran, *The geometry of Siegel modular varieties*, arXiv:math/9810153:
+  §I.1, pp. 4–6 of arXiv:math/9810153v2, the period matrix $\Omega_\tau$ and the Riemann form
+  $H(x, y) = x \operatorname{Im}(\tau)^{-1} \, {}^t\bar y$ on row vectors, with the surjection of
+  the Siegel space onto the isomorphism classes of polarized abelian varieties of a given type
+  (item 1), and $\operatorname{Sp}_{2g}(\mathbb{Z}) \backslash \mathfrak{S}_g$ as the space of
+  isomorphism classes of principally polarized abelian varieties (item 2).
 - C. Birkenhake and H. Lange, *Complex Abelian Varieties*, 2nd ed., Grundlehren 302, Springer,
   2004, p. 213, as cited by Pazuki, p. 30.
 - J.-I. Igusa, *Theta functions*, Grundlehren 194, Springer, 1972, Chapter V, §4, as cited by
