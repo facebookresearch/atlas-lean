@@ -32,7 +32,7 @@ pairwise independent.
 
 @[expose] public section
 
-namespace WantedExt.Probability.Statistics.NeymanScottWanted
+namespace MathlibExt.Probability.Statistics.NeymanScott
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal
@@ -110,4 +110,4 @@ theorem conditionalVariance_consistent {Ω : Type*} [MeasurableSpace Ω]
   rw [conditionalVariance, Fin.sum_univ_eq_sum_range (fun i : ℕ => (D i ω) ^ 2) n,
     div_mul_eq_div_div, ← Finset.sum_div]
 
-end WantedExt.Probability.Statistics.NeymanScottWanted
+end MathlibExt.Probability.Statistics.NeymanScott
