@@ -19,7 +19,7 @@ variable {k : Type} [CommRing k] [TopologicalSpace k]
 
 -- Restriction is the map induced by the inclusion and the identity.
 example (H : Subgroup G) (A : TopRep k G) (n : ℕ) :
-    ContinuousCohomology.res H A n =
+    ContinuousCohomology.restriction H A n =
       ContinuousCohomology.map ⟨H.subtype, continuous_subtype_val⟩ (𝟙 _) n :=
   rfl
 
@@ -38,6 +38,18 @@ example (A : TopRep k G) (H : Subgroup G) [H.Normal] :
 -- Inflation has the stated source and target.
 noncomputable example (H : Subgroup G) [H.Normal] (A : TopRep k G) (n : ℕ) :
     continuousCohomology n (A.quotientToInvariants H) ⟶ continuousCohomology n A :=
-  ContinuousCohomology.inf H A n
+  ContinuousCohomology.inflation H A n
+
+namespace ShadowCheck
+
+open ContinuousCohomology TopRep
+
+-- Under `open ContinuousCohomology TopRep`, `res` is still Mathlib's `TopRep.res`.
+noncomputable example {H : Type} [Group H] [TopologicalSpace H] [IsTopologicalGroup H] (φ : H →ₜ* G)
+    (X : TopRep k G) (Y : TopRep k H) (f : res φ X ⟶ Y) (n : ℕ) :
+    continuousCohomology n X ⟶ continuousCohomology n Y :=
+  map φ f n
+
+end ShadowCheck
 
 end MathlibExtTest.InflationRestriction
