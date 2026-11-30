@@ -6,5 +6,8 @@
 - [Wagner model of transcriptional network development](wagner-model-of-transcriptional-network-development/README.md)
 - [Exact thinning simulation of the bursty PDMP gene network model](exact-thinning-simulation-of-the-bursty-pdmp-gene-network-model.md)
 - [Stochastic reaction–diffusion epigenetic landscapes](stochastic-reaction-diffusion-epigenetic-landscapes/README.md)
+- [Differential geometry of single-cell vector fields](differential-geometry-of-single-cell-vector-fields/README.md)
+- [Potential-landscape models of cell differentiation](potential-landscape-models-of-cell-differentiation/README.md)
+- [RNA velocity and transcription kinetics](rna-velocity-and-transcription-kinetics/README.md)
 - [Impulsive models of unequal protein partitioning](impulsive-models-of-unequal-protein-partitioning/README.md)
 - [Monostability and bistability of two-gene switches](monostability-and-bistability-of-two-gene-switches/README.md)
