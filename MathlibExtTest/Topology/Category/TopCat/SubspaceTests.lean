@@ -80,7 +80,7 @@ example : IsPullback
     (subspaceMap (𝟙 Q)
       point_identity_maps)
     (subspaceIncl (Set.univ : Set Q)) (subspaceIncl (Set.univ : Set Q)) (𝟙 Q) := by
-  simpa only [Set.preimage_univ, TopCat.subspaceMap_id] using
+  simpa only [Set.preimage_univ] using
     isPullback_preimageSubspace_of_comm
     (e₁ := 𝟙 Q) (p₁ := pointToReal) (p := 𝟙 Q) (b₁ := realToPoint)
     point_square_commutes (Set.univ : Set Q) (Set.univ : Set X) (by simp)
