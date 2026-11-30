@@ -13,6 +13,7 @@ public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 public import Mathlib.Order.Bounds.Defs
 public import MathlibExt.GameTheory.ImpartialPebblingGame
 public import MathlibExt.GameTheory.PebblingCompleteThree
+public import MathlibExt.GameTheory.PebblingCompleteThreeEmptyPile
 public import MathlibExt.GameTheory.PebblingCompleteTwo
 
 /-!
@@ -117,23 +118,6 @@ Article 24.5.8, Lemma 6. -/
 public theorem_wanted pebbling_completeThree_isP_fourKAddOne (k : ℕ) (hk : 0 < k)
     (σ : Equiv.Perm (Fin 3)) :
     IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) k) (![4 * k + 1, k - 1, k - 1] ∘ σ)
-
-/-- **Pebbling on the triangle: N-positions with an empty vertex.** Let $k$ be a natural number
-and consider the $(k+1:k)$-pebbling game on the complete graph $K_3$, where a move removes $k+1$
-pebbles from one vertex and adds $k$ pebbles to another. Let $\ell$ be an integer with
-$1 \le \ell \le k - 1$, and let $a_1, a_2$ be natural numbers with $a_1 + a_2 = 6k - 2\ell + 1$
-and $a_2 \le k$. Every position whose three piles are $a_1$, $a_2$ and $0$ in some order is an
-N-position, that is, not a P-position.
-
-The paper's ordering $a_1 \ge a_2$ follows from these hypotheses.
-
-Source: Barker, DeStefano, Fiorini, Gohn, Miller, Roeder, and Wong, *Generalized Impartial
-Two-player Pebbling Games on `K_3` and `C_4`*, Journal of Integer Sequences 27 (2024),
-Article 24.5.8, Lemma 11. -/
-public theorem_wanted pebbling_completeThree_isN_of_zero (k ℓ a₁ a₂ : ℕ) (hℓ₁ : 1 ≤ ℓ)
-    (hℓ : ℓ + 1 ≤ k) (hsum : a₁ + a₂ = 6 * k - 2 * ℓ + 1) (ha₂ : a₂ ≤ k)
-    (σ : Equiv.Perm (Fin 3)) :
-    ¬ IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) k) (![a₁, a₂, 0] ∘ σ)
 
 /-- **Pebbling on the triangle: total 6k-1 with a pile of at least 4k+1.** Let $k$ be a positive
 integer and consider the $(k+1:k)$-pebbling game on the complete graph $K_3$, where a move removes
