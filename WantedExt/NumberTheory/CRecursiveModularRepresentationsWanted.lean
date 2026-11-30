@@ -20,11 +20,13 @@ public import MathlibExt.NumberTheory.Recurrences.CRecursiveModularRepresentatio
 public import MathlibExt.NumberTheory.Recurrences.CRecursiveRemainderIncrement
 public import MathlibExt.NumberTheory.Recurrences.SmallProductRemainder
 public import MathlibExt.NumberTheory.CRecursiveModularRepresentationsGeneratingFunctionTermExtractionOfOneThirdGrowth
+public import MathlibExt.NumberTheory.Recurrences.CRecursiveModModPositive
 public import MathlibExt.NumberTheory.Recurrences.CRecursiveGeneratingFunctionMonoBase
 
 namespace MetaMathlibExt
 
 @[expose] public section
+
 
 /--
 **Remainder of a remainder, negative residue case.** Let $a$, $A$, $B$ and $C$ be integers with
@@ -45,42 +47,6 @@ public theorem_wanted emod_emod_eq_abs_mul_ediv_emod_of_neg
     (hbound : |a| * ((A / B) % C) < C) :
     (A % B) % C = |a| * ((A / B) % C)
 
-/--
-**Mod-mod representation of C-recursive sequences, positive free term.** Let
-$t_0, t_1, t_2, \dots$ be natural numbers, let $c$ be a natural number, and let $A$ and $B$ be
-polynomials with integer coefficients such that $A \ne 0$, $B(0) = 1$ and
-$k = \deg A < d = \deg B$. Suppose that $\bigl(\sum_{n \ge 0} t_n z^n\bigr) B(z) = A(z)$ as
-formal power series. Let $\tilde A(x) = x^k A(1/x)$ and $\tilde B(x) = x^d B(1/x)$ be the
-reversed polynomials, let $\alpha$ be the constant term of $\tilde B$, that is, the leading
-coefficient of $B$, and for an integer $x$ put $P_x(n) = x^{n^2} x^{n(d-k)} \tilde A(x^n)$. For
-integers $X$ and $M \ne 0$, write $X \bmod M$ for the remainder of $X$ modulo $M$ in
-$\{0, 1, \dots, |M| - 1\}$, and set $X \bmod 0 = X$. Suppose that for every $n \ge 1$,
-
-$$t_n = \bigl\lfloor P_c(n) / \tilde B(c^n) \bigr\rfloor \bmod c^n,$$
-
-where the quotient is taken in $\mathbb{Q}$ and is $0$ when $\tilde B(c^n) = 0$. If $\alpha > 0$,
-then there is a natural number $r$ such that for every $n \ge 1$,
-
-$$\alpha \, (t_n + 1) = \bigl( (-P_r(n)) \bmod \tilde B(r^n) \bigr) \bmod r^n.$$
-
-The hypothesis $A \ne 0$ is needed: for $A = 0$ and $B(z) = 1 + z$ the left side is $1$ and the
-right side is $0$.
-
-Source: M. Prunescu and J. M. Shunia, *On Modular Representations of C-Recursive Integer Sequences*,
-Journal of Integer Sequences 28 (2025), Article 25.5.3, Theorem 8, positive free term.
--/
-public theorem_wanted exists_mod_mod_representation_of_pos_free_term
-    (t : ℕ → ℕ) (A B : Polynomial ℤ) (c : ℕ)
-    (hB0 : B.coeff 0 = 1) (hAB : A.natDegree < B.natDegree) (hA : A ≠ 0)
-    (hgf : PowerSeries.mk (fun n => (t n : ℤ)) * (B : PowerSeries ℤ) = (A : PowerSeries ℤ))
-    (hrep : ∀ n, 1 ≤ n →
-      (t n : ℤ) = ⌊((c : ℚ) ^ (n ^ 2) * (c : ℚ) ^ (n * (B.natDegree - A.natDegree)) *
-          A.reverse.eval ((c : ℤ) ^ n)) / B.reverse.eval ((c : ℤ) ^ n)⌋ % (c : ℤ) ^ n)
-    (hα : 0 < B.reverse.coeff 0) :
-    ∃ r : ℕ, ∀ n, 1 ≤ n →
-      B.reverse.coeff 0 * ((t n : ℤ) + 1) =
-        (-((r : ℤ) ^ (n ^ 2) * (r : ℤ) ^ (n * (B.natDegree - A.natDegree)) *
-            A.reverse.eval ((r : ℤ) ^ n))) % B.reverse.eval ((r : ℤ) ^ n) % (r : ℤ) ^ n
 
 end
 
