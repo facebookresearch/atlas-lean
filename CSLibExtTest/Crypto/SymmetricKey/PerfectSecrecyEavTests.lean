@@ -11,7 +11,9 @@ module
 import CSLibExt.Crypto.SymmetricKey.PerfectSecrecyEav
 import CSLibExt.Crypto.Protocols.PerfectSecrecy.GroupOneTimePad
 import Cslib.Crypto.Protocols.PerfectSecrecy.OneTimePad
+import Mathlib.Algebra.Group.TypeTags.Finite
 import Mathlib.Data.Fintype.Pi
+import Mathlib.Data.ZMod.Basic
 import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.NormNum
 
@@ -46,7 +48,7 @@ private def toyGuess (r : Bool) (c : Bool × Bool) : Bool :=
 
 private noncomputable def toyAdversary : CPAAdversary Bool (Bool × Bool) Bool where
   coins := bit
-  run r := .pure (toyMessages r, fun c => .pure (toyGuess r c))
+  run r := OracleComp.done (toyMessages r, fun c => OracleComp.done (toyGuess r c))
 
 private theorem toyMass (b g : Bool) :
     ((cpaExp toyScheme toyAdversary b) g).toReal = if g then 15 / 32 else 17 / 32 := by
@@ -66,21 +68,36 @@ example : winProb (bitGame (cpaExp toyScheme toyAdversary)) = 1 / 2 := by
   simp only [Bool.false_eq_true, ite_false] at h ⊢
   linarith
 
-/-! ## Clients of the fixed-length OTP APIs -/
+/-! ## Fixed-length one-time pads -/
+
+-- In the group of residues modulo three, only the key `1` maps message `1` to ciphertext `2`.
+example :
+    ((groupOTP (Multiplicative (ZMod 3))).ciphertextDist (Multiplicative.ofAdd 1))
+      (Multiplicative.ofAdd 2) = 1 / 3 := by
+  rw [groupOTP_ciphertextDist_eq_uniform, uniformOfFintype_apply, Fintype.card_multiplicative,
+    ZMod.card]
+  simp [one_div]
+
+-- Of the four two-bit keys, only `10` maps message `01` to ciphertext `11`.
+example : ((otp 2).ciphertextDist 1#2) 3#2 = 1 / 4 := by
+  have e : BitVec 2 ≃ Fin (2 ^ 2) :=
+    ⟨BitVec.toFin, BitVec.ofFin, BitVec.ofFin_toFin, BitVec.toFin_ofFin⟩
+  rw [otp_ciphertextDist_eq_uniform, uniformOfFintype_apply, Fintype.card_congr e]
+  simp [one_div]
 
 example {G R : Type*} [Group G] [Fintype G] (A : CPAAdversary G G R) (hA : A.QueryBounded 0) :
     cpaAdvantage (SymmEncScheme.ofEncScheme (groupOTP G)) A = 0 := by
-  refine cpaAdvantage_eq_zero_of_equal_admissible_ciphertext_laws _ _ (fun _ _ => True) hA
+  refine cpaAdvantage_eq_zero_of_perfect_secrecy _ _ (fun _ _ => True) hA
     (fun _ _ _ _ => trivial) ?_
-  intro m₀ m₁ _
+  intro m₀ m₁
   rw [SymmEncScheme.ofEncScheme_ciphertextDist, SymmEncScheme.ofEncScheme_ciphertextDist,
     groupOTP_ciphertextDist_eq_uniform, groupOTP_ciphertextDist_eq_uniform]
 
 example {R : Type*} {n : ℕ} (A : CPAAdversary (BitVec n) (BitVec n) R)
     (hA : A.QueryBounded 0) : cpaAdvantage (SymmEncScheme.ofEncScheme (otp n)) A = 0 := by
-  refine cpaAdvantage_eq_zero_of_equal_admissible_ciphertext_laws _ _ (fun _ _ => True) hA
+  refine cpaAdvantage_eq_zero_of_perfect_secrecy _ _ (fun _ _ => True) hA
     (fun _ _ _ _ => trivial) ?_
-  intro m₀ m₁ _
+  intro m₀ m₁
   rw [SymmEncScheme.ofEncScheme_ciphertextDist, SymmEncScheme.ofEncScheme_ciphertextDist,
     otp_ciphertextDist_eq_uniform, otp_ciphertextDist_eq_uniform]
 
@@ -168,7 +185,8 @@ example : ((variableOTP 2).gen.bind fun k => (variableOTP 2).enc k ⟨2, fun _ =
 
 example {L : ℕ} {R : Type*} (A : CPAAdversary (Message L) (Message L) R)
     (hA : A.QueryBounded 0)
-    (hLen : ∀ r ∈ A.coins.support, ∀ out, A.run r = .pure out → out.1.1.1 = out.1.2.1) :
+    (hLen : ∀ r ∈ A.coins.support, ∀ out,
+      A.run r = OracleComp.done out → out.1.1.1 = out.1.2.1) :
     cpaAdvantage (variableOTP L) A = 0 := by
   refine cpaAdvantage_eq_zero_of_equal_admissible_ciphertext_laws _ _
     (fun m₀ m₁ => m₀.1 = m₁.1) hA hLen ?_
@@ -182,7 +200,7 @@ private def lengthPair : Message 2 × Message 2 := (⟨0, fun _ => false⟩, ⟨
 private def lengthGuess (c : Message 2) : Bool := decide (c.1.val ≠ 0)
 private noncomputable def lengthAdversary : CPAAdversary (Message 2) (Message 2) Unit where
   coins := PMF.pure ()
-  run _ := .pure (lengthPair, fun c => .pure (lengthGuess c))
+  run _ := OracleComp.done (lengthPair, fun c => OracleComp.done (lengthGuess c))
 
 example (b : Bool) : cpaExp (variableOTP 2) lengthAdversary b = PMF.pure b := by
   rw [cpaExp_eq_bind_map_of_run_eq_pure _ _ (m := fun _ => lengthPair)
