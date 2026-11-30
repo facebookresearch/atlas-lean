@@ -37,10 +37,8 @@ Out of scope: balance and complexity (tours are plain lists here, so splicing is
 linear in this representation, not the logarithmic bound of a balanced sequence),
 subtree aggregate queries over tours, rerooting, arbitrary-vertex linking, and
 connectivity queries. This file provides the Euler-tour representation and its
-splice specification only. `EulerTourTree/RerootLink.lean` adds sequence-level
-rerooting (`rotateTour`) and linking at arbitrary attach vertices (`ettLink`) as list
-operations, without the structural theorem. `SplayTree.lean` provides splay trees.
-`LinkCutTree.lean` uses this tree type for its specification-level represented forest and
+splice specification only. `SplayTree.lean` provides splay trees. `LinkCutTree.lean`
+uses this tree type for its specification-level represented forest and
 preferred-path decomposition. In `LinkCutTree.State`, see `makeRoot` and `link`
 for rerooting and links at arbitrary vertices, `cut` and `cutEdge` for subtree
 and edge cuts, and `Connected` with `connected_iff_tour` for connectivity and
