@@ -22,7 +22,6 @@
 
 ## The Duhamel operator on `ℓ^∞([0, τ])`
 
-- [Extension by zero from an interval](extend-icc.md)
 - [Raw two-tag value behind the Duhamel operator](psi-fun.md)
 - [Operator-norm constant of the Duhamel operator](psi-const.md)
 - [The Duhamel operator for integrators of bounded variation](psi-of-bv.md)
