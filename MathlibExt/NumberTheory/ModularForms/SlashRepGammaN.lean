@@ -59,6 +59,7 @@ noncomputable def slashSLFun (γ : SL(2, ℤ)) (f : CuspForm (Gamma N) k) : Cusp
   CuspForm.restrict (le_of_eq (by rw [inv_inv, conjAct_smul_gamma]))
     (CuspForm.translate f (SpecialLinearGroup.mapGL ℝ γ)⁻¹)
 
+-- The underlying function of `slashSLFun γ f` is `f ∣[k] γ⁻¹`.
 theorem coe_slashSLFun (γ : SL(2, ℤ)) (f : CuspForm (Gamma N) k) :
     ⇑(slashSLFun γ f) = ⇑f ∣[k] γ⁻¹ := by
   rw [slashSLFun, coe_restrict, coe_translate, SL_slash, ← mapGL_eq_toGL_map, map_inv]
@@ -75,6 +76,7 @@ noncomputable def slashSL (γ : SL(2, ℤ)) : CuspForm (Gamma N) k →ₗ[ℂ] C
     rw [FunLike.coe_smul, coe_slashSLFun, coe_slashSLFun, FunLike.coe_smul, SL_smul_slash,
       RingHom.id_apply]
 
+-- The underlying function of `slashSL γ f` is `f ∣[k] γ⁻¹`.
 theorem coe_slashSL (γ : SL(2, ℤ)) (f : CuspForm (Gamma N) k) :
     ⇑(slashSL γ f) = ⇑f ∣[k] γ⁻¹ :=
   coe_slashSLFun γ f
@@ -118,6 +120,7 @@ noncomputable def gammaNRep (N : ℕ) [NeZero N] (k : ℤ) :
     apply slashSL_eq_of_map_eq
     rw [Function.surjInv_eq hs, map_mul, Function.surjInv_eq hs, Function.surjInv_eq hs]
 
+-- A class `g ∈ SL(2, ZMod N)` acts as `slashSL γ` for every lift `γ ∈ SL(2, ℤ)` of `g`.
 theorem gammaNRep_apply [NeZero N] {g : SL(2, ZMod N)} {γ : SL(2, ℤ)}
     (hγ : SpecialLinearGroup.map (Int.castRingHom (ZMod N)) γ = g) :
     gammaNRep N k g = slashSL γ := by
@@ -125,6 +128,7 @@ theorem gammaNRep_apply [NeZero N] {g : SL(2, ZMod N)} {γ : SL(2, ℤ)}
   apply slashSL_eq_of_map_eq
   rw [Function.surjInv_eq (SpecialLinearGroup.map_intCastRingHom_zmod_surjective N), hγ]
 
+-- The class of `γ ∈ SL(2, ℤ)` acts on underlying functions as the slash by `γ⁻¹`.
 theorem coe_gammaNRep_map [NeZero N] (γ : SL(2, ℤ)) (f : CuspForm (Gamma N) k) :
     ⇑(gammaNRep N k (SpecialLinearGroup.map (Int.castRingHom (ZMod N)) γ) f) =
       ⇑f ∣[k] γ⁻¹ := by
