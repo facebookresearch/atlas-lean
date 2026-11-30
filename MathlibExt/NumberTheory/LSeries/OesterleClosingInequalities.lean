@@ -13,6 +13,7 @@ public import MathlibExt.NumberTheory.LSeries.OesterleClosingRatio
 public import MathlibExt.NumberTheory.LSeries.OesterleLemmeOne
 public import MathlibExt.NumberTheory.LSeries.OesterleUpperBoundJUStar
 public import MathlibExt.NumberTheory.LSeries.OesterlePathBound
+public import MathlibExt.NumberTheory.LSeries.OesterleSumInverseFirstCoefficients
 
 /-!
 # The closing inequalities of Oesterlé's proof
@@ -109,10 +110,9 @@ an open `W ⊇ {Re s ≥ 1}` with `γΨ'` of rapid decay, `Ψ' = (s - 1) Ψ₁`,
 `σ' > 1`. There are `λ₀` and `c₇` with `c₇(λ) → 0` such that the following holds for `λ ≥ λ₀`.
 Let `-d` be a fundamental discriminant, `h = h(-d)`, `d ≥ e^{λh}`, `U = (√d/2)^{1/m}`,
 `V = (d/4)^{1/h}`, `P(d)` the primes dividing `d` other than the largest, `P_U(d)` those below
-`U`, and let `G = ∑ g_n n^{-s} = ∏_p G_p` satisfy (C1) and (C2), with `b_n = ν_n` (Oesterlé's
-(1.3.2)) and (3.5.1) in the form `∑_q a(q)^{-1} ≤ α₁ ∏_{p ∈ P(d)} (1 + 1/p)`,
-`α₁ = (1 + h/U)(1 + V^{-1})/(1 - V^{-1})`. Then Oesterlé's (3.5.2)–(3.5.6) hold, with `P_U(d)`
-in (3.5.2)–(3.5.4) and `α₆` and `Re c₂` in `α₆`; and `V ≥ e²`, `α₆ > 0`,
+`U`, `α₁ = (1 + h/U)(1 + V^{-1})/(1 - V^{-1})`, and let `G = ∑ g_n n^{-s} = ∏_p G_p` satisfy
+(C1) and (C2). Then Oesterlé's (3.5.1)–(3.5.6) hold, with `P_U(d)` in (3.5.2)–(3.5.4) and `α₆`
+and `Re c₂` in `α₆`; and `V ≥ e²`, `α₆ > 0`,
 `α₅/α₆ ≤ 1 + c₇(λ)`, and `α₅ ∏_{p ∈ P(d), p ≥ U} (1 + 1/p) ≤ (1 + c₇(λ)) α₆`. The statement is
 existential; the proof gives `λ₀` and `c₇` explicitly.
 
@@ -137,8 +137,6 @@ theorem oesterle_closing_inequalities {M : ℝ} (hM : 0 < M) {W : Set ℂ} {Ψ' 
       (∀ n ≠ 0, ‖g n * (n : ℂ) ^ (-(1 / 2 : ℂ))‖ ≤
         (reducedFormsCoeffs (reducedFormsOfDiscriminant (-(d : ℤ))) ⍟
           reducedFormsCoeffs (reducedFormsOfDiscriminant (-(d : ℤ)))) n) →
-      (∀ n : ℕ, reducedFormsCoeffs (reducedFormsOfDiscriminant (-(d : ℤ))) n =
-        (AbsMoebiusKronecker.nu (-(d : ℤ)) n : ℝ)) →
       let h : ℕ := gaussClassNumber (-(d : ℤ))
       let U : ℝ := oesterleU d h
       let V : ℝ := ((d : ℝ) / 4) ^ (1 / (h : ℝ))
@@ -155,8 +153,9 @@ theorem oesterle_closing_inequalities {M : ℝ} (hM : 0 < M) {W : Set ℂ} {Ψ' 
           (2 * Real.pi ^ 4 / 3 * M ^ (3 / 2 : ℝ)) * (h / √(d : ℝ))
       let α₆ : ℝ := closingAlphaSix α β α' β' PU V d c₁ c₂ c₃
       Real.exp (lam * h) ≤ d →
-      ∑ q ∈ reducedFormsOfDiscriminant (-(d : ℤ)), ((q.1 : ℝ))⁻¹ ≤
-        α₁ * ∏ p ∈ Pd, (1 + 1 / (p : ℝ)) →
+      (1 ≤ ∑ q ∈ reducedFormsOfDiscriminant (-(d : ℤ)), ((q.1 : ℝ))⁻¹ ∧
+        ∑ q ∈ reducedFormsOfDiscriminant (-(d : ℤ)), ((q.1 : ℝ))⁻¹ ≤
+          α₁ * ∏ p ∈ Pd, (1 + 1 / (p : ℝ))) ∧
       ((1 - V ^ (-(1 / 2 : ℝ))) / (1 + V ^ (-(1 / 2 : ℝ)))) ^ 2 *
           ∏ p ∈ PU, ‖eulerFactor α β α' β' p 1‖ ≤ ‖G 1‖ ∧
         (∑ p ∈ PU, (deriv (eulerFactor α β α' β' p) 1 / eulerFactor α β α' β' p 1).re) -
@@ -177,7 +176,7 @@ theorem oesterle_closing_inequalities {M : ℝ} (hM : 0 < M) {W : Set ℂ} {Ψ' 
     (residueRemainderConst M Ψ' η η')
   obtain ⟨C, -, HC⟩ := exists_closingPrimes_bounds
   refine ⟨max lam₀ 2, c₇, hc₇, ?_⟩
-  intro lam hlam d hD g α β α' β' hg hprod hC2 hgC1 h132 h U V Pd PU G c₁ c₂ c₃ α₁ α₅ α₆ hdl hC1
+  intro lam hlam d hD g α β α' β' hg hprod hC2 hgC1 h U V Pd PU G c₁ c₂ c₃ α₁ α₅ α₆ hdl
   have hlam0 : lam₀ ≤ lam := le_trans (le_max_left _ _) hlam
   have hlam2 : 2 ≤ lam := le_trans (le_max_right _ _) hlam
   obtain ⟨hh, -, -, -, -⟩ := HC d hD
@@ -191,6 +190,15 @@ theorem oesterle_closing_inequalities {M : ℝ} (hM : 0 < M) {W : Set ℂ} {Ψ' 
     exact he.trans_le ((Real.exp_le_exp.2 (by nlinarith)).trans hdl)
   have hd4 : 4 < d := by exact_mod_cast (show (4 : ℝ) < d by linarith)
   have hnat : (-(d : ℤ)).natAbs = d := by simp
+  -- Oesterlé's (1.3.2) and (3.5.1)
+  have h132 : ∀ n : ℕ, reducedFormsCoeffs (reducedFormsOfDiscriminant (-(d : ℤ))) n =
+      (AbsMoebiusKronecker.nu (-(d : ℤ)) n : ℝ) := by
+    intro n
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · rw [reducedFormsCoeffs_zero]; simp
+    · exact reducedFormsCoeffs_eq_nu hD.2 (by omega) hn
+  have hC1 : ∑ q ∈ reducedFormsOfDiscriminant (-(d : ℤ)), ((q.1 : ℝ))⁻¹ ≤
+      α₁ * ∏ p ∈ Pd, (1 + 1 / (p : ℝ)) := (sum_inv_reducedForms_first_le hD hd4).2
   -- Lemme 1
   obtain ⟨L1, L2, L3⟩ := oesterle_lemme_one hD (by rw [hnat]; exact hd4) fun n _ => h132 n
   rw [hnat] at L1 L2 L3
@@ -227,7 +235,8 @@ theorem oesterle_closing_inequalities {M : ℝ} (hM : 0 < M) {W : Set ℂ} {Ψ' 
     (Finset.filter_subset _ _) hdl
   rw [tα6 PU hPUp] at h6pos hratio habs
   have hV1 : 1 < V := lt_of_lt_of_le (by have := Real.add_one_le_exp (2 : ℝ); linarith) hVe
-  refine ⟨?_, ?_, fun s hs => ?_, ?_, ?_, hVe, h6pos, hratio, habs⟩
+  refine ⟨sum_inv_reducedForms_first_le hD hd4, ?_, ?_, fun s hs => ?_, ?_, ?_, hVe, h6pos,
+    hratio, habs⟩
   · -- (3.5.2)
     have := norm_partialEuler_one_ge hC2' hV1 hshape
     rwa [hprod1, hG1] at this
