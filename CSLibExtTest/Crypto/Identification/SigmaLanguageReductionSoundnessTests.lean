@@ -98,24 +98,29 @@ private theorem reflect (x : Bool) (h : ∃ w, toy.Rel (!x) w) : ∃ w, rel x w 
   · have hFalse : false = true := hw.1
     contradiction
 
--- Client: specialize both soundness conclusions to the mixed prover at the derived false statement.
-example (ε : ℝ) (hε : ∀ μ : PMF (Bool × (Bool → Bool)),
-    winProb (μ.bind (trial toy false)) ≤ ε)
-    (ext : Bool → Bool → Bool → Bool → Bool → Bool → Bool) (hExt : toy.SpecialSound ext) :
-    winProb (mixture.bind (trial derived true)) ≤ ε ∧
-      winProb (mixture.bind (trial derived true)) ≤ 1 / 2 := by
+private def toyExtractor : Bool → Bool → Bool → Bool → Bool → Bool → Bool :=
+  fun _ _ _ _ _ _ => false
+
+private theorem toy_specialSound : toy.SpecialSound toyExtractor := by
+  apply toy.specialSound_of_unique_challenge (fun _ => false)
+  intro x a e z e' z' hw h h'
+  cases x with
+  | false => cases a <;> cases e <;> cases e' <;> simp_all [toy]
+  | true => exact (hw ⟨rfl, rfl⟩).elim
+
+-- Client: both soundness conclusions apply without assuming a source bound or special soundness.
+example : winProb (derived.planGame true mixture) ≤ 1 / 2 ∧
+    winProb (derived.planGame true (PMF.pure (false, Bool.not))) ≤ 1 / 2 := by
   have source (x : Bool) (hx : ¬ ∃ w, toy.Rel x w) (μ : PMF (Bool × (Bool → Bool))) :
-      winProb (μ.bind (trial toy x)) ≤ ε := by
-    cases x
-    · exact hε μ
-    · exact (hx ⟨false, show true = true ∧ false = false from ⟨rfl, rfl⟩⟩).elim
+      winProb (toy.planGame x μ) ≤ (1 : ℝ) / 2 := by
+    simpa only [Fintype.card_bool, Nat.cast_ofNat] using
+      toy.winProb_planGame_le toy_specialSound (fun w hw => hx ⟨w, hw⟩) μ
   have hFalse : ¬ ∃ w, rel true w := by
     rintro ⟨w, hw⟩
     exact Bool.noConfusion hw.1
   obtain ⟨transfer, special⟩ := (toy.derive_language_properties rel Bool.not flipWitness).2 reflect
-  refine ⟨transfer ε source true hFalse mixture, ?_⟩
-  have h := special ext hExt true hFalse mixture
-  change winProb (mixture.bind (trial derived true)) ≤ _ at h
-  simpa only [Fintype.card_bool, Nat.cast_ofNat] using h
+  refine ⟨transfer (1 / 2) source true hFalse mixture, ?_⟩
+  simpa only [Fintype.card_bool, Nat.cast_ofNat] using
+    special toyExtractor toy_specialSound true hFalse (PMF.pure (false, Bool.not))
 
 end Cslib.Crypto.Identification
