@@ -20,6 +20,10 @@ public import CSLibExt.Languages.LambdaCalculus.PCF.Activity
 * `λy. loop nat` is a value of function type that denotes `⊥`. `λf. f 0` applied to it
   diverges as well, which uses the hypothesis on denotations rather than on `loop` itself.
 * The uniform alternative of `activity` can fail: it fails for the term `x`.
+* `x` is active in `pred x`, but not in `(λy. y) x`, although the latter is strict in `x`: the
+  variable `activity` selects need not be active in the original term.
+* `λx y. y` is strict in its second argument and not in its first, which pins the direction from
+  binders to arguments in `activity_app₂`.
 -/
 
 @[expose] public section
@@ -102,5 +106,58 @@ theorem var_not_uniform :
   intro h
   exact Nat.one_ne_zero
     (numeral_injective (Eval.deterministic (Eval.numeral 1) (h (Sub.single (numeral 1)))))
+
+/-- `x` is active in `pred x`. -/
+theorem active_pred_var :
+    Active (.zero : Var [Ty.nat] Ty.nat) (.pred (.var .zero) : Tm [Ty.nat] Ty.nat) :=
+  .pred .var
+
+/-- The term `(λy. y) x` of type `nat` in the context `[nat]`. -/
+def idApVar : Tm [Ty.nat] .nat := .app (.lam (.var .zero)) (.var .zero)
+
+/-- `x` is not active in `(λy. y) x`: activity does not look inside the argument. -/
+theorem not_active_idApVar : ¬ Active (.zero : Var [Ty.nat] Ty.nat) idApVar := by
+  intro h
+  cases h with
+  | app hf => nomatch hf
+
+/-- `(λy. y) x` is nevertheless strict in `x`: filling `x` with `loop nat` gives a term with no
+evaluation. -/
+theorem idApVar_strict : ¬ ∃ v, Eval (subst (Sub.single (loop .nat)) idApVar) v := by
+  have h0 : Eval (subst (Sub.single (numeral 0)) idApVar) (numeral 0) :=
+    .app .lam (Eval.numeral 0)
+  rcases activity idApVar (Sub.single (numeral 0)) h0 with hall | ⟨B, x, hx⟩
+  · have h1 : Eval (subst (Sub.single (numeral 1)) idApVar) (numeral 1) :=
+      .app .lam (Eval.numeral 1)
+    exact absurd (numeral_injective (Eval.deterministic (hall _) h1)) Nat.zero_ne_one
+  · cases x with
+    | zero => exact hx (Sub.single (loop .nat)) (denote_loop .nat)
+    | succ y => exact nomatch y
+
+/-- The function `λx y. y`, which returns its second argument. -/
+def secondTm : Tm [] (Ty.nat ⇒ Ty.nat ⇒ Ty.nat) := .lam (.lam (.var .zero))
+
+/-- `λx y. y` gives different results on second arguments `0` and `1`. -/
+theorem secondTm_zero_one :
+    Eval (.app (.app secondTm (numeral 0)) (numeral 0)) (numeral 0) ∧
+      Eval (.app (.app secondTm (numeral 0)) (numeral 1)) (numeral 1) :=
+  ⟨.app (.app .lam .lam) (Eval.numeral 0), .app (.app .lam .lam) (Eval.numeral 1)⟩
+
+/-- `λx y. y` applied to `loop nat` and `0` evaluates to `0`: it is not strict in its first
+argument. -/
+theorem secondTm_loop_zero : Eval (.app (.app secondTm (loop .nat)) (numeral 0)) (numeral 0) :=
+  .app (.app .lam .lam) (Eval.numeral 0)
+
+/-- `λx y. y` applied to any closed term and `loop nat` has no evaluation. The first and second
+alternatives of `activity_app₂` are refuted by the two examples above, so the third one, about
+the second argument, must hold. -/
+theorem secondTm_strict_second (P : Tm [] .nat) :
+    ¬ ∃ v, Eval (.app (.app secondTm P) (loop .nat)) v := by
+  rcases activity_app₂ secondTm (numeral 0) (numeral 0) secondTm_zero_one.1 with
+    hall | hdiv | hdiv
+  · exact absurd (numeral_injective (Eval.deterministic (hall _ _) secondTm_zero_one.2))
+      Nat.zero_ne_one
+  · exact absurd ⟨_, secondTm_loop_zero⟩ (hdiv (loop .nat) (numeral 0) (denote_loop .nat))
+  · exact hdiv P (loop .nat) (denote_loop .nat)
 
 end Cslib.Languages.LambdaCalculus.PCF.ActivityTests

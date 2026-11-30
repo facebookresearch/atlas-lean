@@ -12,27 +12,33 @@ public import CSLibExt.Languages.LambdaCalculus.PCF.SmallStep
 public import CSLibExt.Languages.LambdaCalculus.PCF.Adequacy
 
 /-!
-# The activity lemma for PCF
+# A strictness consequence of the activity lemma for PCF
 
-Plotkin's activity lemma (G. D. Plotkin, *LCF considered as a programming language*, TCS 5,
-1977, §4, Lemma 4.2) for the call-by-name PCF of this library. Plotkin's program context
-`C[-, …, -]` with closed fillers becomes an open term `t : Tm Γ nat` with a closing
-substitution: the holes are the variables of `Γ`, filling them is substitution, and a hole used
-several times is a variable with several occurrences. If one filling makes `t` evaluate to the
-numeral `n`, then either every filling does, or some variable is active: every filling that puts
-a term denoting `⊥` at that variable diverges. The term `loop A = fix (λx. x)` is such a term at
-every type, and so is a λ-abstraction whose body denotes `⊥`. A variable is active when it sits
-in evaluation position (`Tm.Active`); Plotkin's "active program" bookkeeping stays inside the
-proofs.
+A consequence, for ground results, of Plotkin's activity lemma (G. D. Plotkin, *LCF considered
+as a programming language*, TCS 5, 1977, §4, Lemma 4.2) for the call-by-name PCF of this
+library. Plotkin's program context `C[-, …, -]` with closed fillers becomes an open term
+`t : Tm Γ nat` with a closing substitution: the holes are the variables of `Γ`, filling them is
+substitution, and a hole used several times is a variable with several occurrences. If one
+filling makes `t` evaluate to the numeral `n`, then either every filling does, or there is a
+variable on which the result is strict: no filling that puts a term denoting `⊥` at that
+variable makes `t` evaluate. The closed term `loop A = fix (λx. x)` denotes `⊥` at every type,
+and so does a λ-abstraction whose body denotes `⊥`.
 
-* `Tm.loop`, `Tm.denote_loop`: the term `fix (λx. x)` at every type, which denotes `⊥`.
-* `Tm.Active`, `Tm.not_eval_of_active`: a variable in evaluation position, filled with a term
-  that denotes `⊥`, makes a ground term diverge.
-* `Tm.activity`: the activity lemma for open terms of ground type.
+Plotkin's second alternative says more: it supplies a residual context and a position such that
+every filling reduces to the corresponding instance of that context, with its active program in
+that position. That operational witness is not part of the statements here. The variable the
+lemma selects need not occur in evaluation position in `t` itself (`Tm.Active`): in `(λy. y) x`
+the variable `x` is strict, but only the β-step exposes it.
+
+* `Tm.loop`, `Tm.denote_loop`: the closed term `fix (λx. x)` at every type, which denotes `⊥`.
+* `Tm.Active`, `Tm.not_eval_of_active`: a variable in the position that evaluation demands first;
+  a filler denoting `⊥` there prevents a ground term from evaluating.
+* `Tm.activity`: the strictness consequence of the activity lemma for open terms of ground type.
 * `Tm.activity_app₁`, `Tm.activity_app₂`: the same for a closed function applied to one or two
   closed arguments.
-* `Tm.diverges_or_ignores₁`, `Tm.diverges_or_ignores₂`: a closed function applied to divergent
-  arguments either diverges or ignores its arguments.
+* `Tm.diverges_or_ignores₁`, `Tm.diverges_or_ignores₂`: a closed function of natural-number
+  result either has no evaluation on the canonical loops `loop A` (and `loop B`), or returns the
+  same numeral on every argument (pair of arguments).
 -/
 
 @[expose] public section
@@ -43,24 +49,27 @@ open scoped CslibStlc
 
 namespace Tm
 
-/-- **The divergent term at every type.** For every PCF type $A$, `loop A` is the closed term
-$\mathsf{fix}\,(\lambda x.\, x)$ of type $A$, the fixed point of the identity function on
-$A$. -/
+/-- **The fixed point of the identity at every PCF type.** For every PCF type $A$, `loop A` is
+the closed term $\mathsf{fix}\,(\lambda x.\, x)$ of type $A$, the fixed point of the identity
+function on $A$. -/
 def loop (A : Ty) : Tm [] A := .fix (.lam (.var .zero))
 
-/-- **The divergent term denotes bottom.** For every PCF type $A$, the denotation of the closed
-term $\mathsf{fix}\,(\lambda x.\, x)$ of type $A$ is the least element $\bot$ of the domain of
-$A$. -/
+/-- **The fixed point of the identity denotes bottom.** For every PCF type $A$, the denotation
+of the closed term $\mathsf{fix}\,(\lambda x.\, x)$ of type $A$ is the least element $\bot$ of
+the domain of $A$. -/
 theorem denote_loop (A : Ty) : denote (loop A) PUnit.unit = ⊥ := by
   rw [loop, denote_fix]
   exact le_bot_iff.mp (OmegaCompletePartialOrder.ContinuousHom.lfp_le _ le_rfl)
 
-/-- **Variables in evaluation position.** Let $x$ be a variable of type $B$ in a typing context
-$\Gamma$. The variable $x$ is active in a PCF term in context $\Gamma$ when it occupies the
-position that call-by-name evaluation reduces first: $x$ is active in the term $x$ itself; if
-$x$ is active in $f$, then it is active in every application $f\,a$; and if $x$ is active in a
-term $t$ of the ground type of natural numbers, then it is active in $\mathsf{succ}\,t$, in
-$\mathsf{pred}\,t$ and in every zero test $\mathsf{ifz}\,t\,s_1\,s_2$. -/
+/-- **Variables in the position evaluation demands first.** Let $x$ be a variable of type $B$ in a
+typing context $\Gamma$. The variable $x$ is active in a PCF term in context $\Gamma$ when it
+occupies the position whose value call-by-name evaluation of the term demands first: $x$ is
+active in the term $x$ itself; if $x$ is active in $f$, then it is active in every application
+$f\,a$; and if $x$ is active in a term $t$ of the ground type of natural numbers, then it is
+active in $\mathsf{succ}\,t$, in $\mathsf{pred}\,t$ and in every zero test
+$\mathsf{ifz}\,t\,s_1\,s_2$. No rule looks inside a λ-abstraction or an argument, so a variable
+that only a later β-step brings into this position, such as $x$ in $(\lambda y.\, y)\,x$, is
+not active. -/
 inductive Active {Γ : List Ty} {B : Ty} (x : Var Γ B) : {A : Ty} → Tm Γ A → Prop
   /-- A variable is active in itself. -/
   | var : Active x (.var x)
@@ -93,7 +102,8 @@ private theorem denote_eq_bot_of_active {Γ : List Ty} {B : Ty} {x : Var Γ B} {
     rw [denote_ifz, ih]
     exact Part.bind_none _
 
-/-- **An active variable filled with a divergent term forces divergence.** Let $t$ be a PCF
+/-- **A bottom-denoting filler at an active variable prevents a ground term from evaluating.**
+Let $t$ be a PCF
 term of the ground type of natural numbers in typing context $\Gamma$, and let $x$ be a
 variable of type $B$ that is active in $t$. For every substitution $\sigma$ of closed terms for
 the variables of $\Gamma$ such that $x\sigma$ denotes $\bot$, the closed term $t\sigma$ has no
@@ -215,12 +225,15 @@ private theorem activity_aux {Γ : List Ty} (σ : Sub Γ []) {n : ℕ} {s : Tm [
       · exact .inr ⟨B, x, fun σ' hσ' ⟨v, hv⟩ =>
           hx σ' hσ' ⟨v, eval_of_step_of_eval (ht' σ') hv⟩⟩
 
-/-- **Plotkin's activity lemma for PCF.** Let $t$ be a PCF term of the ground type of natural
-numbers in typing context $\Gamma$, and let $\sigma$ be a substitution of closed terms for the
-variables of $\Gamma$ such that $t\sigma$ evaluates to the numeral $n$. Then either $t\sigma'$
-evaluates to the numeral $n$ for every substitution $\sigma'$ of closed terms for the variables
-of $\Gamma$, or there is a variable $x$ of $\Gamma$ such that $t\sigma'$ has no evaluation for
-every such $\sigma'$ for which $x\sigma'$ denotes $\bot$. -/
+/-- **The strictness consequence of Plotkin's activity lemma for PCF.** Let $t$ be a PCF term of
+the ground type of natural numbers in typing context $\Gamma$, and let $\sigma$ be a
+substitution of closed terms for the variables of $\Gamma$ such that $t\sigma$ evaluates to the
+numeral $n$. Then either $t\sigma'$ evaluates to the numeral $n$ for every substitution
+$\sigma'$ of closed terms for the variables of $\Gamma$, or there is a variable $x$ of $\Gamma$
+such that $t\sigma'$ has no evaluation for every such $\sigma'$ for which $x\sigma'$ denotes
+$\bot$. The variable $x$ need not be active in $t$. This is a consequence of Plotkin's Lemma 4.2,
+whose second alternative also gives a residual context and uniform reductions to it; those are
+not part of this statement. -/
 theorem activity {Γ : List Ty} (t : Tm Γ .nat) (σ : Sub Γ []) {n : ℕ}
     (h : Eval (subst σ t) (numeral n)) :
     (∀ σ' : Sub Γ [], Eval (subst σ' t) (numeral n)) ∨
@@ -233,10 +246,11 @@ private theorem subst_rename_closed {Γ : List Ty} {B : Ty} (ρ : Ren [] Γ) (σ
     (M : Tm [] B) : subst σ (rename ρ M) = M := by
   rw [subst_rename, subst_congr (τ := Sub.id) (fun (x : Var [] _) => nomatch x), subst_id]
 
-/-- **The activity lemma for one argument.** Let $M$ be a closed PCF term of type
-$A \to \mathsf{nat}$ and $N$ a closed term of type $A$ such that $M\,N$ evaluates to the numeral
-$n$. Then either $M\,P$ evaluates to $n$ for every closed term $P$ of type $A$, or $M\,P$ has no
-evaluation for every closed term $P$ of type $A$ that denotes $\bot$. -/
+/-- **The strictness consequence of the activity lemma for one argument.** Let $M$ be a closed
+PCF term of type $A \to \mathsf{nat}$ and $N$ a closed term of type $A$ such that $M\,N$
+evaluates to the numeral $n$. Then either $M\,P$ evaluates to $n$ for every closed term $P$ of
+type $A$, or $M\,P$ has no evaluation for every closed term $P$ of type $A$ that denotes
+$\bot$. -/
 theorem activity_app₁ {A : Ty} (M : Tm [] (A ⇒ Ty.nat)) (N : Tm [] A) {n : ℕ}
     (h : Eval (.app M N) (numeral n)) :
     (∀ P : Tm [] A, Eval (.app M P) (numeral n)) ∨
@@ -251,12 +265,12 @@ theorem activity_app₁ {A : Ty} (M : Tm [] (A ⇒ Ty.nat)) (N : Tm [] A) {n : �
     | zero => exact heq P ▸ hx (Sub.single P) hP
     | succ y => exact nomatch y
 
-/-- **The activity lemma for two arguments.** Let $M$ be a closed PCF term of type
-$A \to B \to \mathsf{nat}$, and $N_1$ and $N_2$ closed terms of types $A$ and $B$ such that
-$M\,N_1\,N_2$ evaluates to the numeral $n$. Then one of three things holds for all closed
-terms $P_1$ of type $A$ and $P_2$ of type $B$: $M\,P_1\,P_2$ evaluates to $n$; or $M\,P_1\,P_2$
-has no evaluation whenever $P_1$ denotes $\bot$; or $M\,P_1\,P_2$ has no evaluation whenever
-$P_2$ denotes $\bot$. -/
+/-- **The strictness consequence of the activity lemma for two arguments.** Let $M$ be a closed
+PCF term of type $A \to B \to \mathsf{nat}$, and $N_1$ and $N_2$ closed terms of types $A$ and
+$B$ such that $M\,N_1\,N_2$ evaluates to the numeral $n$. Then one of three things holds for all
+closed terms $P_1$ of type $A$ and $P_2$ of type $B$: $M\,P_1\,P_2$ evaluates to $n$; or
+$M\,P_1\,P_2$ has no evaluation whenever $P_1$ denotes $\bot$; or $M\,P_1\,P_2$ has no evaluation
+whenever $P_2$ denotes $\bot$. -/
 theorem activity_app₂ {A B : Ty} (M : Tm [] (A ⇒ B ⇒ Ty.nat)) (N₁ : Tm [] A) (N₂ : Tm [] B)
     {n : ℕ} (h : Eval (.app (.app M N₁) N₂) (numeral n)) :
     (∀ (P₁ : Tm [] A) (P₂ : Tm [] B), Eval (.app (.app M P₁) P₂) (numeral n)) ∨
@@ -280,10 +294,11 @@ theorem activity_app₂ {A B : Ty} (M : Tm [] (A ⇒ B ⇒ Ty.nat)) (N₁ : Tm [
       | zero => exact .inr (.inl fun P₁ P₂ hP => heq P₁ P₂ ▸ hx (Sub.cons P₂ (Sub.single P₁)) hP)
       | succ z => exact nomatch z
 
-/-- **A function applied to a divergent argument diverges or ignores it.** For every closed PCF
-term $M$ of type $A \to \mathsf{nat}$, either $M$ applied to $\mathsf{fix}\,(\lambda x.\, x)$
-has no evaluation, or there is a natural number $n$ such that $M\,P$ evaluates to the numeral
-$n$ for every closed term $P$ of type $A$. -/
+/-- **If a closed natural-result function evaluates on the canonical loop, it returns the same
+numeral on every argument.** For every closed PCF term $M$ of type $A \to \mathsf{nat}$, either
+$M$ applied to the specific closed term $\mathsf{fix}\,(\lambda x.\, x)$ of type $A$ has no
+evaluation, or there is a natural number $n$ such that $M\,P$ evaluates to the numeral $n$ for
+every closed term $P$ of type $A$. -/
 theorem diverges_or_ignores₁ {A : Ty} (M : Tm [] (A ⇒ Ty.nat)) :
     (¬ ∃ v, Eval (.app M (loop A)) v) ∨ ∃ n : ℕ, ∀ P : Tm [] A, Eval (.app M P) (numeral n) := by
   by_cases hM : ∃ v, Eval (.app M (loop A)) v
@@ -294,8 +309,9 @@ theorem diverges_or_ignores₁ {A : Ty} (M : Tm [] (A ⇒ Ty.nat)) :
     · exact absurd ⟨_, hv⟩ (hdiv (loop A) (denote_loop A))
   · exact .inl hM
 
-/-- **A function applied to divergent arguments diverges or ignores them.** For every closed
-PCF term $M$ of type $A \to B \to \mathsf{nat}$, either $M$ applied to
+/-- **If a closed natural-result function evaluates on the two canonical loops, it returns the
+same numeral on every pair.** For every closed PCF term $M$ of type
+$A \to B \to \mathsf{nat}$, either $M$ applied to the specific closed terms
 $\mathsf{fix}\,(\lambda x.\, x)$ at types $A$ and $B$ has no evaluation, or there is a natural
 number $n$ such that $M\,P_1\,P_2$ evaluates to the numeral $n$ for all closed terms $P_1$ of
 type $A$ and $P_2$ of type $B$. -/
