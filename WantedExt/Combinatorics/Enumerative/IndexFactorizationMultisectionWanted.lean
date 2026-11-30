@@ -16,6 +16,7 @@ public import Mathlib.NumberTheory.Padics.PadicVal.Defs
 public import MathlibExt.Analysis.Series.BaseAdicMultiples
 public import MathlibExt.Analysis.Series.LambertTwoAdicMultisection
 public import MathlibExt.Analysis.Series.ThreeAdicMultiples
+public import MathlibExt.Analysis.Series.ThreeAdicParametricMultisection
 public import MathlibExt.Analysis.Series.TwoAdicDoubleMultisection
 public import MathlibExt.Analysis.Series.TwoAdicEulerDissection
 public import MathlibExt.Analysis.Series.TwoAdicMultiples
@@ -43,24 +44,6 @@ convergence) of each family that the identity regroups.
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Parametric 3-adic multisection of a series.** Let $q$ be a complex number and let
-$(b_m)_{m \ge 1}$ be a sequence of complex numbers such that the three families
-$q^j b_{(3n-1) 3^j}$, $q^j b_{(3n-2) 3^j}$ and $q^j (q - 1) b_{3n \cdot 3^j}$, each indexed by
-the pairs $(j, n)$ with $j \ge 0$ and $n \ge 1$, are summable. Then
-$$\sum_{j \ge 0,\, n \ge 1} \Bigl( q^j \bigl( b_{(3n-1) 3^j} + b_{(3n-2) 3^j} \bigr) -
-q^j (q - 1) b_{3n \cdot 3^j} \Bigr) = \sum_{m \ge 1} b_m.$$
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Corollary 6, first display in sum form (`jis-2024-24.5.5-cor-6`). -/
-public theorem_wanted tsum_threeAdic_parametric_multisection (q : ℂ) (b : ℕ → ℂ)
-    (h₂ : Summable fun x : ℕ × ℕ => q ^ x.1 * b ((3 * x.2 + 2) * 3 ^ x.1))
-    (h₁ : Summable fun x : ℕ × ℕ => q ^ x.1 * b ((3 * x.2 + 1) * 3 ^ x.1))
-    (h₃ : Summable fun x : ℕ × ℕ => q ^ x.1 * (q - 1) * b ((3 * x.2 + 3) * 3 ^ x.1)) :
-    ∑' x : ℕ × ℕ, (q ^ x.1 * (b ((3 * x.2 + 2) * 3 ^ x.1) + b ((3 * x.2 + 1) * 3 ^ x.1))
-        - q ^ x.1 * (q - 1) * b ((3 * x.2 + 3) * 3 ^ x.1))
-      = ∑' m : ℕ, b (m + 1)
 
 /-- **Weighted base-B multisection of a series.** Let $B \ge 2$ be a natural number, let
 $\varphi, \chi : \mathbb{N} \to \mathbb{C}$ be weights and let $(c_m)_{m \ge 1}$ be a sequence
