@@ -15,7 +15,7 @@ unramified outside $N\ell$, such that
 $$\operatorname{Tr}(F_{\rho_\lambda,p}) = a_p \qquad \text{and} \qquad \det(F_{\rho_\lambda,p}) = \varepsilon(p)\, p^{k-1} \qquad \text{for every prime } p \nmid N\ell,$$
 
 where unramified, $F_{\rho_\lambda,p}$ (the image of the arithmetic Frobenius) and continuity are as on
-[Semisimple Galois representations with the same Frobenius polynomials](../semisimple-galois-representations-with-equal-frobenius-polynomials.md),
+[Semisimple Galois representations with the same Frobenius polynomials](../image-of-galois-steps/equal-frobenius-polynomials-proof/semisimple-galois-representations-with-equal-frobenius-polynomials.md),
 $K_\lambda$ carrying its $\lambda$-adic topology. By that lemma these conditions determine $\rho_\lambda$ up to isomorphism.
 
 This is Théorème 6.1 of Deligne–Serre, which they use without proof: in the introduction they ask the reader to accept
@@ -44,7 +44,7 @@ $\psi\psi'(p)\, p^{k-1} = \varepsilon(p)\, p^{k-1}$ there.
 ## Depends on
 
 - [Modular forms of type (k, ε) on Γ₀(N)](../modular-forms-of-type-k-epsilon.md), for forms of type $(k, \varepsilon)$ and the operators $T_p$
-- [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](../semisimple-galois-representations-with-equal-frobenius-polynomials.md), for the conventions on unramified representations and Frobenius elements
+- [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](../image-of-galois-steps/equal-frobenius-polynomials-proof/semisimple-galois-representations-with-equal-frobenius-polynomials.md), for the conventions on unramified representations and Frobenius elements
 
 ## Proof depends on
 
