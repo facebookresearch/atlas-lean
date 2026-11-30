@@ -757,7 +757,14 @@ theorem ae_uniform_tail_scaledNoise
     hα_adapted hB_adapted hw_meas' hw' hα01 hα_div hα_sq hB_bdd hW
   filter_upwards [hmain] with ω h using h.2
 
-/-- **Scaled-iterate lemma** (proof of Theorem 1: Lemma 2, eq. (15) and Lemma 3). -/
+/-- **Scaled-iterate lemma** (proof of Theorem 1: Lemma 2, eq. (15) and Lemma 3).
+
+The square-step hypothesis `hα_sq` is a uniform bound: one deterministic `C` bounds every
+squared-step partial sum of every coordinate, on a probability-one event. That is stronger
+than almost-sure square summability, where each path's sum is finite but no common bound
+need exist. The conclusion applies to each qualifying late start `t₀` (one with `t₀ ≥ T`
+and `runMax v (fun s => x s ω) t₀ ≤ boxProcess v G₀ ε x t₀ ω`); the theorem does not assert
+that such a start exists. -/
 theorem ae_scaledIterate
     (hx : IsAsyncIteration F α w τ x) (hτ_le : ∀ i j t ω, τ i j t ω ≤ t)
     (hx0 : StronglyMeasurable[ℱ 0] (x 0)) (hw_meas : ∀ i t, StronglyMeasurable[ℱ (t + 1)] (w i t))
