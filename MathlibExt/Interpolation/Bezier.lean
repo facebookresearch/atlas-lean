@@ -122,8 +122,9 @@ theorem curve_one (n : ℕ) (c : ℕ → V) : curve n c 1 = c n := by
     exact absurd (Finset.mem_range.mpr (Nat.lt_succ_self n)) h
 
 /-- **Convex-hull property.** For `t ∈ [0,1]`, the point at `t` of the Bézier curve of degree
-`n` lies in the convex hull of its control points `c 0, ..., c n`. Outside `[0,1]` some Bernstein
-weights are negative and the property can fail. -/
+`n` lies in the convex hull of its control points `c 0, ..., c n`. This theorem does not cover
+`t` outside `[0,1]`; there, for `n ≥ 1`, some Bernstein weights are negative and the property
+can fail (for example `n = 1`, `c 0 = 0`, `c 1 = 1` in `ℝ`, `t = 2` gives the point `2`). -/
 theorem curve_mem_convexHull {t : ℝ} (ht : t ∈ Set.Icc 0 1) (n : ℕ) (c : ℕ → V) :
     curve n c t ∈ convexHull ℝ (c '' Set.Iic n) := by
   simp only [curve]
