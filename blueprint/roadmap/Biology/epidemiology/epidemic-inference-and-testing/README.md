@@ -11,5 +11,6 @@ Estimation from epidemiological and diagnostic data: contact matrices stratified
 - [Comparative age-period-cohort analysis](comparative-age-period-cohort-analysis/README.md)
 - [Monotone-risk biomarker tests](monotone-risk-biomarker-tests/README.md)
 - [Partial identification of infection rates](partial-identification-of-infection-rates/README.md)
+- [Inference from surveillance data](inference-from-surveillance-data/README.md)
 - [Vaccine effects conditional on exposure](vaccine-effects-conditional-on-exposure/README.md)
 - [Structural identifiability of within host viral models](structural-identifiability-of-within-host-viral-models/README.md)

@@ -26,5 +26,6 @@ Epidemic models coupled to human behavior and interventions: behavioral feedback
 - [Pulse vaccination of logistic SI models](pulse-vaccination-of-logistic-si-models/README.md)
 - [SAIRS model with asymptomatic transmission and vaccination](sairs-model-with-asymptomatic-transmission-and-vaccination/README.md)
 
+- [Number needed to vaccinate](number-needed-to-vaccinate/README.md)
 - [Behavioral replicator dynamics of self-restraint](behavioral-replicator-dynamics-of-self-restraint/README.md)
 - [Real-options timing of epidemic lockdown](real-options-timing-of-epidemic-lockdown/README.md)
