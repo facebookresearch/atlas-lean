@@ -11,6 +11,7 @@ Topological and smooth manifolds in low and high dimensions: surfaces, 3- and 4-
 - [Linearization of compact group actions](linearization-of-compact-group-actions/README.md)
 - [Poincaré conjecture](poincar-conjecture/README.md)
 - [Topological 3-manifolds](topological-3-manifolds/README.md)
+- [Closed three-manifolds glued along tori](three-manifolds-glued-along-tori/README.md)
 - [Triangulation conjecture](triangulation-conjecture/README.md)
 - [Wild Cantor sets](wild-cantor-sets/README.md)
 - [Budney–Gabai knotted three-spheres in $S^1 \times S^3$](budney-gabai-knotted-three-spheres.md)
