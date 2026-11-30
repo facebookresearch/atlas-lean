@@ -60,7 +60,7 @@ theorem comap_surjective_X_pow_sub_C (u : R) {n : ℕ} (hn0 : n ≠ 0) :
   exact PrimeSpectrum.comap_surjective_of_faithfullyFlat
 
 -- The adjoined root of `Xⁿ - u` is an `n`-th root of `u`.
-theorem root_X_pow_sub_C_pow (u : R) (n : ℕ) :
+theorem root_pow_eq_of_X_pow_sub_C (u : R) (n : ℕ) :
     root (X ^ n - C u : R[X]) ^ n = of (X ^ n - C u) u := by
   have h0 : mk (X ^ n - C u : R[X]) (X ^ n - C u) = 0 := mk_self
   rwa [map_sub, map_pow, mk_X, mk_C, sub_eq_zero] at h0
@@ -69,7 +69,7 @@ theorem root_X_pow_sub_C_pow (u : R) (n : ℕ) :
 theorem isUnit_root_X_pow_sub_C {u : R} (hu : IsUnit u) {n : ℕ} (hn0 : n ≠ 0) :
     IsUnit (root (X ^ n - C u : R[X])) := by
   refine (isUnit_pow_iff hn0).mp ?_
-  rw [root_X_pow_sub_C_pow]
+  rw [root_pow_eq_of_X_pow_sub_C]
   exact hu.map _
 
 end AdjoinRoot

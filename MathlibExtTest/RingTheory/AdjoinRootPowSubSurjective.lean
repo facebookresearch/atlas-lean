@@ -14,7 +14,7 @@ open Polynomial
 
 #check @Polynomial.Monic.faithfullyFlat_adjoinRoot
 #check @AdjoinRoot.comap_surjective_X_pow_sub_C
-#check @AdjoinRoot.root_X_pow_sub_C_pow
+#check @AdjoinRoot.root_pow_eq_of_X_pow_sub_C
 #check @AdjoinRoot.isUnit_root_X_pow_sub_C
 
 -- Over `ℤ`, adjoining a square root of `-1` is surjective on spectra.
