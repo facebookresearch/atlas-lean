@@ -66,7 +66,7 @@ theorem counit (r : R₀ ≅ R₁) (M : C) :
     _ = L₀.map (r.hom.app M ≫ r.inv.app M) ≫ a.counit.app M := by
       rw [← Category.assoc, ← L₀.map_comp]
     _ = a.counit.app M := by
-      rw [(r.app M).hom_inv_id, L₀.map_id, Category.id_comp]
+      rw [r.hom_inv_id_app M, L₀.map_id, Category.id_comp]
 
 /-- At a right-adjoint object, the actual unit square retains the whole comonad component. -/
 @[reassoc]
@@ -92,7 +92,10 @@ theorem unit_at_right (r : R₀ ≅ R₁) (M : C) :
         R₁.map (c.hom.app (R₁.obj M))) (a.unit_naturality (r.hom.app M)).symm
     _ = (a.unit.app (R₀.obj M) ≫ (r.hom.app (L₀.obj (R₀.obj M)) ≫
         R₁.map (L₀.map (r.hom.app M)))) ≫ R₁.map (c.hom.app (R₁.obj M)) := by
-      rw [Category.assoc, r.hom.naturality (L₀.map (r.hom.app M))]
+      exact congrArg (fun f => f ≫ R₁.map (c.hom.app (R₁.obj M)))
+        ((Category.assoc _ _ _).trans
+          (congrArg (fun f => a.unit.app (R₀.obj M) ≫ f)
+            (r.hom.naturality (L₀.map (r.hom.app M)))))
     _ = _ := by simp only [R₁.map_comp, Category.assoc]
 
 /-- Native unit comparison and naturality give the actual comultiplication square. -/
@@ -102,29 +105,47 @@ theorem comultiplication (r : R₀ ≅ R₁) (M : C) :
       a.toComonad.δ.app M ≫ (functorIso a b r).hom.app (a.toComonad.obj M) ≫
         b.toComonad.map ((functorIso a b r).hom.app M) := by
   let c := RightIsoComparison.comparison a b r
-  let θ := (functorIso a b r).hom.app M
+  let θ : L₀.obj (R₀.obj M) ⟶ L₁.obj (R₁.obj M) :=
+    L₀.map (r.hom.app M) ≫ c.hom.app (R₁.obj M)
+  have hu : r.hom.app M ≫ b.unit.app (R₁.obj M) =
+      a.unit.app (R₀.obj M) ≫ r.hom.app (L₀.obj (R₀.obj M)) ≫ R₁.map θ :=
+    unit_at_right a b r M
+  have hn : L₀.map (b.unit.app (R₁.obj M)) ≫
+      c.hom.app (R₁.obj (L₁.obj (R₁.obj M))) =
+        c.hom.app (R₁.obj M) ≫ L₁.map (b.unit.app (R₁.obj M)) :=
+    c.hom.naturality (b.unit.app (R₁.obj M))
+  have hnθ : L₀.map (R₁.map θ) ≫ c.hom.app (R₁.obj (L₁.obj (R₁.obj M))) =
+      c.hom.app (R₁.obj (L₀.obj (R₀.obj M))) ≫ L₁.map (R₁.map θ) :=
+    c.hom.naturality (R₁.map θ)
   change (L₀.map (r.hom.app M) ≫ c.hom.app (R₁.obj M)) ≫
       L₁.map (b.unit.app (R₁.obj M)) =
     L₀.map (a.unit.app (R₀.obj M)) ≫
-      (L₀.map (r.hom.app (a.toComonad.obj M)) ≫
-        c.hom.app (R₁.obj (a.toComonad.obj M))) ≫ L₁.map (R₁.map θ)
+      (L₀.map (r.hom.app (L₀.obj (R₀.obj M))) ≫
+        c.hom.app (R₁.obj (L₀.obj (R₀.obj M)))) ≫ L₁.map (R₁.map θ)
   calc
+    _ = L₀.map (r.hom.app M) ≫
+        (c.hom.app (R₁.obj M) ≫ L₁.map (b.unit.app (R₁.obj M))) :=
+      Category.assoc _ _ _
+    _ = L₀.map (r.hom.app M) ≫
+        (L₀.map (b.unit.app (R₁.obj M)) ≫ c.hom.app (R₁.obj (L₁.obj (R₁.obj M)))) :=
+      congrArg (fun f => L₀.map (r.hom.app M) ≫ f) hn.symm
     _ = L₀.map (r.hom.app M ≫ b.unit.app (R₁.obj M)) ≫
-        c.hom.app (R₁.obj (b.toComonad.obj M)) := by
-      rw [Category.assoc, ← c.hom.naturality (b.unit.app (R₁.obj M)),
-        ← Category.assoc, ← L₀.map_comp]
-    _ = L₀.map (a.unit.app (R₀.obj M) ≫ r.hom.app (a.toComonad.obj M) ≫ R₁.map θ) ≫
-        c.hom.app (R₁.obj (b.toComonad.obj M)) :=
-      congrArg (fun f => L₀.map f ≫ c.hom.app (R₁.obj (b.toComonad.obj M)))
-        (unit_at_right a b r M)
+        c.hom.app (R₁.obj (L₁.obj (R₁.obj M))) :=
+      (Category.assoc _ _ _).symm.trans
+        (congrArg (fun f => f ≫ c.hom.app (R₁.obj (L₁.obj (R₁.obj M))))
+          (L₀.map_comp (r.hom.app M) (b.unit.app (R₁.obj M))).symm)
+    _ = L₀.map (a.unit.app (R₀.obj M) ≫ r.hom.app (L₀.obj (R₀.obj M)) ≫ R₁.map θ) ≫
+        c.hom.app (R₁.obj (L₁.obj (R₁.obj M))) :=
+      congrArg (fun f => L₀.map f ≫ c.hom.app (R₁.obj (L₁.obj (R₁.obj M)))) hu
     _ = L₀.map (a.unit.app (R₀.obj M)) ≫
-        (L₀.map (r.hom.app (a.toComonad.obj M)) ≫
-          (L₀.map (R₁.map θ) ≫ c.hom.app (R₁.obj (b.toComonad.obj M)))) := by
+        (L₀.map (r.hom.app (L₀.obj (R₀.obj M))) ≫
+          (L₀.map (R₁.map θ) ≫ c.hom.app (R₁.obj (L₁.obj (R₁.obj M))))) := by
       simp only [L₀.map_comp, Category.assoc]
     _ = L₀.map (a.unit.app (R₀.obj M)) ≫
-        (L₀.map (r.hom.app (a.toComonad.obj M)) ≫
-          (c.hom.app (R₁.obj (a.toComonad.obj M)) ≫ L₁.map (R₁.map θ))) := by
-      rw [c.hom.naturality (R₁.map θ)]
+        (L₀.map (r.hom.app (L₀.obj (R₀.obj M))) ≫
+          (c.hom.app (R₁.obj (L₀.obj (R₀.obj M))) ≫ L₁.map (R₁.map θ))) :=
+      congrArg (fun f => L₀.map (a.unit.app (R₀.obj M)) ≫
+        (L₀.map (r.hom.app (L₀.obj (R₀.obj M))) ≫ f)) hnθ
     _ = _ := by simp only [Category.assoc]
 
 /-- An actual right-adjoint iso compares the two independently supplied induced comonads. -/
@@ -164,7 +185,7 @@ theorem leftIso_unit (e : L₀ ≅ L₁) (X : D) :
   have h := unit_conjugateEquiv a b e.inv X
   have hc := congrArg (fun f => f ≫ R₁.map (e.hom.app X)) h
   exact (Category.assoc _ _ _).symm.trans (hc.trans (by
-    rw [Category.assoc, ← R₁.map_comp, (e.app X).inv_hom_id, R₁.map_id, Category.comp_id]))
+    rw [Category.assoc, ← R₁.map_comp, e.inv_hom_id_app X, R₁.map_id, Category.comp_id]))
 
 /-- Native uniqueness recovers the supplied left iso from its actual right mate. -/
 theorem comparison_of_leftIso (e : L₀ ≅ L₁) :
@@ -388,7 +409,7 @@ variable {L : D ⥤ C} {R₂ : C ⥤ D} (a : L ⊣ R₀) (b : L ⊣ R₁) (d : L
 theorem isoOfCommonLeft_comp :
     isoOfCommonLeft a b ≪≫ isoOfCommonLeft b d = isoOfCommonLeft a d := by
   have h := isoOfLeft_comp a b d (Iso.refl L) (Iso.refl L)
-  simpa only [Iso.refl_trans] using h
+  simpa only [isoOfCommonLeft, Iso.refl_trans] using h
 
 end CommonLeftComposition
 

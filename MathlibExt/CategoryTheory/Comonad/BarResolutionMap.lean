@@ -56,8 +56,11 @@ def resolutionAugmentedDataChange (φ : G ⟶ H) (M : C) :
   w := by
     apply SimplicialObject.Data.hom_eq_of_app_zero_eq
     change (powerMap φ 1).app M ≫ H.ε.app M = G.ε.app M ≫ 𝟙 M
-    rw [powerMap_one_app, Category.comp_id]
-    exact φ.app_ε M
+    calc
+      (powerMap φ 1).app M ≫ H.ε.app M = φ.app M ≫ H.ε.app M :=
+        congrArg (fun a : G.obj M ⟶ H.obj M => a ≫ H.ε.app M) (powerMap_one_app φ M)
+      _ = G.ε.app M := φ.app_ε M
+      _ = G.ε.app M ≫ 𝟙 M := (Category.comp_id (G.ε.app M)).symm
 
 /-- Identity comonad changes retain the same actual standard bar data. -/
 @[simp]
@@ -130,9 +133,17 @@ theorem resolutionChange_id (G : Comonad C) (M : C) :
 @[reassoc]
 theorem resolutionChange_comp (φ : G ⟶ H) (ψ : H ⟶ J) (M : C) :
     resolutionChange φ M ≫ resolutionChange ψ M = resolutionChange (φ ≫ ψ) M := by
-  rw [resolutionChange, resolutionChange, resolutionChange,
-    ← (SimplicialObject.Data.Augmented.toSimplicialFunctor (C := C)).map_comp,
-    resolutionAugmentedDataChange_comp]
+  let T : SimplicialObject.Data.Augmented C ⥤ SimplicialObject.Augmented C :=
+    SimplicialObject.Data.Augmented.toSimplicialFunctor
+  let a : resolutionAugmentedData G M ⟶ resolutionAugmentedData H M :=
+    resolutionAugmentedDataChange φ M
+  let b : resolutionAugmentedData H M ⟶ resolutionAugmentedData J M :=
+    resolutionAugmentedDataChange ψ M
+  let d : resolutionAugmentedData G M ⟶ resolutionAugmentedData J M :=
+    resolutionAugmentedDataChange (φ ≫ ψ) M
+  change T.map a ≫ T.map b = T.map d
+  exact (T.map_comp a b).symm.trans
+    (congrArg T.map (resolutionAugmentedDataChange_comp φ ψ M))
 
 /-- A coefficient map commutes with the native comonad change on standard bar data. -/
 theorem resolutionDataChange_naturality (φ : G ⟶ H) {M N : C} (f : M ⟶ N) :
@@ -157,15 +168,31 @@ theorem resolutionAugmentedDataChange_naturality (φ : G ⟶ H) {M N : C} (f : M
 @[reassoc]
 theorem resolutionChange_naturality (φ : G ⟶ H) {M N : C} (f : M ⟶ N) :
     resolutionChange φ M ≫ resolutionHom H f = resolutionHom G f ≫ resolutionChange φ N := by
-  have h := congrArg (SimplicialObject.Data.Augmented.toSimplicialFunctor (C := C)).map
-    (resolutionAugmentedDataChange_naturality φ f)
-  simpa only [CategoryTheory.Functor.map_comp] using h
+  let T : SimplicialObject.Data.Augmented C ⥤ SimplicialObject.Augmented C :=
+    SimplicialObject.Data.Augmented.toSimplicialFunctor
+  let aM : resolutionAugmentedData G M ⟶ resolutionAugmentedData H M :=
+    resolutionAugmentedDataChange φ M
+  let aN : resolutionAugmentedData G N ⟶ resolutionAugmentedData H N :=
+    resolutionAugmentedDataChange φ N
+  let bG : resolutionAugmentedData G M ⟶ resolutionAugmentedData G N :=
+    resolutionAugmentedDataHom G f
+  let bH : resolutionAugmentedData H M ⟶ resolutionAugmentedData H N :=
+    resolutionAugmentedDataHom H f
+  change T.map aM ≫ T.map bH = T.map bG ≫ T.map aN
+  calc
+    T.map aM ≫ T.map bH = T.map (aM ≫ bH) := (T.map_comp aM bH).symm
+    _ = T.map (bG ≫ aN) :=
+      congrArg T.map (resolutionAugmentedDataChange_naturality φ f)
+    _ = T.map bG ≫ T.map aN := T.map_comp bG aN
 
 /-- The canonical bar change is a natural transformation of the objectwise bar functors. -/
 def resolutionChangeNatTrans (φ : G ⟶ H) :
     resolutionAugmentedFunctor G ⟶ resolutionAugmentedFunctor H where
   app M := resolutionChange φ M
-  naturality f := (resolutionChange_naturality φ f).symm
+  naturality {M N} f := by
+    change resolutionHom G f ≫ resolutionChange φ N =
+      resolutionChange φ M ≫ resolutionHom H f
+    exact (resolutionChange_naturality φ f).symm
 
 /-- The existing bar construction is functorial in the native comonad. -/
 def resolutionComonadFunctor : Comonad C ⥤ C ⥤ SimplicialObject.Augmented C where
@@ -174,10 +201,12 @@ def resolutionComonadFunctor : Comonad C ⥤ C ⥤ SimplicialObject.Augmented C 
   map_id G := by
     apply NatTrans.ext
     funext M
+    change resolutionChange (𝟙 G) M = 𝟙 (resolutionAugmented G M)
     exact resolutionChange_id G M
   map_comp φ ψ := by
     apply NatTrans.ext
     funext M
+    change resolutionChange (φ ≫ ψ) M = resolutionChange φ M ≫ resolutionChange ψ M
     exact (resolutionChange_comp φ ψ M).symm
 
 /-- An actual comonad isomorphism induces the canonical isomorphism of augmented bars. -/

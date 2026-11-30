@@ -64,14 +64,6 @@ theorem homotopyDiagramMap_app {P Q : J ⥤ SimplicialObject.Augmented C} (η : 
       (HomotopyCategory.quotient C (ComplexShape.down ℕ)).map
         ((normalizedMooreComplex C).map (η.app j).left) := rfl
 
-private abbrev resolution
-    (F : C ⥤ D) [F.Additive] [F.PreservesHomology] [F.ReflectsIsomorphisms]
-    (P : SimplicialObject.Augmented C)
-    (hP : ∀ n : ℕ, Projective (P.left.obj (op (SimplexCategory.mk n))))
-    (ed : SimplicialObject.Augmented.ExtraDegeneracy (NormalizedAugmentation.mapped F P)) :
-    ProjectiveResolution P.right :=
-  SimplicialObject.Augmented.normalizedProjectiveResolutionOfExtraDegeneracy F P hP ed
-
 variable
   (F : C ⥤ D) [F.Additive] [F.PreservesHomology] [F.ReflectsIsomorphisms]
   (G : C ⥤ E) [G.Additive] [G.PreservesHomology] [G.ReflectsIsomorphisms]
@@ -92,13 +84,23 @@ def comparisonMap
     homotopyDiagram P ⟶ homotopyDiagram Q where
   app j := (HomotopyCategory.quotient C (ComplexShape.down ℕ)).map
     (ProjectiveResolution.lift (f.app j)
-      (resolution F (P.obj j) (hP j) (edP j))
-      (resolution G (Q.obj j) (hQ j) (edQ j)))
+      (SimplicialObject.Augmented.normalizedProjectiveResolutionOfExtraDegeneracy
+        F (P.obj j) (hP j) (edP j))
+      (SimplicialObject.Augmented.normalizedProjectiveResolutionOfExtraDegeneracy
+        G (Q.obj j) (hQ j) (edQ j)))
   naturality {i j} a := by
-    let Pi := resolution F (P.obj i) (hP i) (edP i)
-    let Pj := resolution F (P.obj j) (hP j) (edP j)
-    let Qi := resolution G (Q.obj i) (hQ i) (edQ i)
-    let Qj := resolution G (Q.obj j) (hQ j) (edQ j)
+    let Pi :=
+      SimplicialObject.Augmented.normalizedProjectiveResolutionOfExtraDegeneracy
+        F (P.obj i) (hP i) (edP i)
+    let Pj :=
+      SimplicialObject.Augmented.normalizedProjectiveResolutionOfExtraDegeneracy
+        F (P.obj j) (hP j) (edP j)
+    let Qi :=
+      SimplicialObject.Augmented.normalizedProjectiveResolutionOfExtraDegeneracy
+        G (Q.obj i) (hQ i) (edQ i)
+    let Qj :=
+      SimplicialObject.Augmented.normalizedProjectiveResolutionOfExtraDegeneracy
+        G (Q.obj j) (hQ j) (edQ j)
     let p : Pi.complex ⟶ Pj.complex := (normalizedMooreComplex C).map (P.map a).left
     let q : Qi.complex ⟶ Qj.complex := (normalizedMooreComplex C).map (Q.map a).left
     let s : Pi.complex ⟶ Qi.complex := ProjectiveResolution.lift (f.app i) Pi Qi
@@ -149,7 +151,9 @@ theorem comparisonMap_id :
     comparisonMap F F P P hP hP edP edP (𝟙 (P ⋙ SimplicialObject.Augmented.point)) =
       𝟙 (homotopyDiagram P) := by
   ext j
-  let R := resolution F (P.obj j) (hP j) (edP j)
+  let R :=
+    SimplicialObject.Augmented.normalizedProjectiveResolutionOfExtraDegeneracy
+      F (P.obj j) (hP j) (edP j)
   change (HomotopyCategory.quotient C (ComplexShape.down ℕ)).map
     (ProjectiveResolution.lift (𝟙 (P.obj j).right) R R) =
       𝟙 ((HomotopyCategory.quotient C (ComplexShape.down ℕ)).obj R.complex)
@@ -172,9 +176,15 @@ theorem comparisonMap_comp
       comparisonMap F G P Q hP hQ edP edQ f ≫
         comparisonMap G H Q S hQ hS edQ edS g := by
   ext j
-  let R₁ := resolution F (P.obj j) (hP j) (edP j)
-  let R₂ := resolution G (Q.obj j) (hQ j) (edQ j)
-  let R₃ := resolution H (S.obj j) (hS j) (edS j)
+  let R₁ :=
+    SimplicialObject.Augmented.normalizedProjectiveResolutionOfExtraDegeneracy
+      F (P.obj j) (hP j) (edP j)
+  let R₂ :=
+    SimplicialObject.Augmented.normalizedProjectiveResolutionOfExtraDegeneracy
+      G (Q.obj j) (hQ j) (edQ j)
+  let R₃ :=
+    SimplicialObject.Augmented.normalizedProjectiveResolutionOfExtraDegeneracy
+      H (S.obj j) (hS j) (edS j)
   change (HomotopyCategory.quotient C (ComplexShape.down ℕ)).map
       (ProjectiveResolution.lift (f.app j ≫ g.app j) R₁ R₃) =
     (HomotopyCategory.quotient C (ComplexShape.down ℕ)).map
@@ -192,8 +202,12 @@ theorem comparisonMap_eq_actual (η : P ⟶ Q) :
         (Functor.whiskerRight η SimplicialObject.Augmented.point) =
       homotopyDiagramMap η := by
   ext j
-  let R₁ := resolution F (P.obj j) (hP j) (edP j)
-  let R₂ := resolution G (Q.obj j) (hQ j) (edQ j)
+  let R₁ :=
+    SimplicialObject.Augmented.normalizedProjectiveResolutionOfExtraDegeneracy
+      F (P.obj j) (hP j) (edP j)
+  let R₂ :=
+    SimplicialObject.Augmented.normalizedProjectiveResolutionOfExtraDegeneracy
+      G (Q.obj j) (hQ j) (edQ j)
   let a : R₁.complex ⟶ R₂.complex := (normalizedMooreComplex C).map (η.app j).left
   change (HomotopyCategory.quotient C (ComplexShape.down ℕ)).map
       (ProjectiveResolution.lift (η.app j).right R₁ R₂) =
@@ -290,10 +304,14 @@ variable [HasProjectiveResolutions C]
 normalized diagram. This specialization uses Mathlib's existing structural assumption. -/
 def chosenIso :
     P ⋙ SimplicialObject.Augmented.point ⋙ projectiveResolutions C ≅ homotopyDiagram P :=
-  NatIso.ofComponents (fun j => (resolution F (P.obj j) (hP j) (edP j)).iso)
+  NatIso.ofComponents
+    (fun j => (SimplicialObject.Augmented.normalizedProjectiveResolutionOfExtraDegeneracy
+      F (P.obj j) (hP j) (edP j)).iso)
     (fun {i j} a => ProjectiveResolution.iso_hom_naturality (P.map a).right
-      (resolution F (P.obj i) (hP i) (edP i))
-      (resolution F (P.obj j) (hP j) (edP j))
+      (SimplicialObject.Augmented.normalizedProjectiveResolutionOfExtraDegeneracy
+        F (P.obj i) (hP i) (edP i))
+      (SimplicialObject.Augmented.normalizedProjectiveResolutionOfExtraDegeneracy
+        F (P.obj j) (hP j) (edP j))
       ((normalizedMooreComplex C).map (P.map a).left)
       (NormalizedResolutionDerivedDiagram.augmentation_map_zero (P.map a)))
 
@@ -318,8 +336,10 @@ theorem chosenIso_diagram_naturality (η : P ⟶ Q) :
       (chosenIso F P hP edP).hom ≫ homotopyDiagramMap η := by
   ext j
   exact ProjectiveResolution.iso_hom_naturality (η.app j).right
-    (resolution F (P.obj j) (hP j) (edP j))
-    (resolution G (Q.obj j) (hQ j) (edQ j))
+    (SimplicialObject.Augmented.normalizedProjectiveResolutionOfExtraDegeneracy
+      F (P.obj j) (hP j) (edP j))
+    (SimplicialObject.Augmented.normalizedProjectiveResolutionOfExtraDegeneracy
+      G (Q.obj j) (hQ j) (edQ j))
     ((normalizedMooreComplex C).map (η.app j).left)
     (NormalizedResolutionDerivedDiagram.augmentation_map_zero (η.app j))
 
@@ -338,8 +358,12 @@ theorem comparisonMap_eq_chosen
       (chosenIso F P hP edP).inv ≫
         Functor.whiskerRight f (projectiveResolutions C) ≫ (chosenIso G Q hQ edQ).hom := by
   ext j
-  let R₁ := resolution F (P.obj j) (hP j) (edP j)
-  let R₂ := resolution G (Q.obj j) (hQ j) (edQ j)
+  let R₁ :=
+    SimplicialObject.Augmented.normalizedProjectiveResolutionOfExtraDegeneracy
+      F (P.obj j) (hP j) (edP j)
+  let R₂ :=
+    SimplicialObject.Augmented.normalizedProjectiveResolutionOfExtraDegeneracy
+      G (Q.obj j) (hQ j) (edQ j)
   let a : R₁.complex ⟶ R₂.complex := ProjectiveResolution.lift (f.app j) R₁ R₂
   have hπ : a ≫ R₂.π = R₁.π ≫ (ChainComplex.single₀ C).map (f.app j) :=
     ProjectiveResolution.lift_commutes (f.app j) R₁ R₂
