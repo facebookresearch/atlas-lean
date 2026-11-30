@@ -40,8 +40,8 @@ namespace MathlibExt.Combinatorics.Additive.PowersOfTwoComplement
 
 private def cutoff (j : ℕ) : ℕ := (2 ^ (5 ^ j : ℕ))
 
-/-- **Ruzsa's complement set.** For each positive `j`, the set includes all positive multiples
-of `5^j` and their successors that are strictly less than `2^(5^(j+1))`. -/
+/-- **A cutoff variant of Ruzsa's construction.** For each positive `j`, the set includes all
+positive multiples of `5^j` and their successors that are strictly less than `2^(5^(j+1))`. -/
 public def ruzsaSet : Set ℕ :=
   {a | ∃ j q e : ℕ, 0 < j ∧ 0 < q ∧ e ≤ 1 ∧ a = 5 ^ j * q + e ∧ a < cutoff (j + 1)}
 
@@ -232,14 +232,13 @@ def thinComplementOfPowersOfTwo : Prop :=
       ((A ∩ Set.Icc 1 N).ncard : ℝ) ≤ C * N / Real.log N) ∧
     ∀ᶠ n : ℕ in Filter.atTop, ∃ k : ℕ, ∃ a ∈ A, n = 2 ^ k + a
 
-/--
-Resolved true: Ruzsa's set `A = {5ⁿ m : m ≥ 1, 5ⁿ ≥ C log m} + {0, 1}` has `|A ∩ [1, N]| ≪ N / log
-N`, and every large integer is `2^k + a` with `a ∈ A` because `2` is a primitive root modulo every
-`5ⁿ`; erdosproblems.com/221 lists the problem as proved. Source: T. F. Bloom, Erdős Problems,
-Problem #221, https://www.erdosproblems.com/221 (status PROVED (LEAN)); resolution: I. Z. Ruzsa, On
-a problem of P. Erdős, Canad. Math. Bull. 15 (1972), 309-310, erdosproblems.com/221: proved by Ruzsa
-with A = {5^n m : m ≥ 1, 5^n ≥ C log m} + {0, 1}, https://doi.org/10.4153/CMB-1972-058-2.
--/
+/-- **A thin additive complement of the powers of two (Erdős Problem 221).**
+There is a set `A ⊆ ℕ` and a real constant `C` such that `|A ∩ [1, N]| ≤ C * N / log N`
+for all sufficiently large `N`, and every sufficiently large `n` is `2^k + a` for some
+`k : ℕ` and `a ∈ A`.
+
+The proof uses `ruzsaSet`, a cutoff variant of Ruzsa's construction: it cuts off the element
+`5^j * q + e`, whereas Ruzsa's paper places a cutoff on the multiplier `q`. -/
 theorem thinComplementOfPowersOfTwo_holds : thinComplementOfPowersOfTwo := by
   open MathlibExt.Combinatorics.Additive.PowersOfTwoComplement in
   exact ⟨ruzsaSet, ⟨75 * Real.log 2, Filter.eventually_atTop.2 ⟨32, fun _ => counting_bound⟩⟩,
