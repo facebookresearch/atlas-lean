@@ -192,4 +192,90 @@ theorem eq_occurrences_iff [DecidableEq α] (pattern text : List α) (offsets : 
     exact eq_of_pairwise_lt_of_mem_iff _ _ hsorted (occurrences_pairwise_lt pattern text)
       fun k => (hmem k).trans (mem_occurrences_iff pattern text k).symm
 
+
+/-- **Occurrences of the empty pattern.** For every text $t$ over a type with decidable equality,
+the occurrences of the empty pattern in $t$ are exactly the offsets $0, 1, \dots, |t|$, in
+increasing order. -/
+theorem occurrences_nil [DecidableEq α] (text : List α) :
+    occurrences [] text = List.range (text.length + 1) := by
+  symm
+  rw [eq_occurrences_iff]
+  refine ⟨List.pairwise_lt_range, fun offset => ?_⟩
+  simp [List.mem_range, matchAt_iff, List.nil_prefix]
+
+/-- **A pattern longer than the text does not occur.** For lists $p$ and $t$ over a type with
+decidable equality, if $t$ is strictly shorter than $p$, then $p$ has no occurrence in $t$. -/
+theorem occurrences_eq_nil_of_length_lt [DecidableEq α] (pattern text : List α)
+    (hlen : text.length < pattern.length) : occurrences pattern text = [] := by
+  rw [List.eq_nil_iff_forall_not_mem]
+  intro offset hmem
+  rw [mem_occurrences_iff_take_drop] at hmem
+  omega
+
+/-- **The first occurrence.** For lists $p$ and $t$ over a type with decidable equality and every
+natural number $k$, the first entry of the list of occurrences of $p$ in $t$ is $k$ if and only
+if $p$ matches $t$ at $k$ and at no offset $j < k$. -/
+theorem head?_occurrences_eq_some_iff [DecidableEq α] (pattern text : List α) (offset : Nat) :
+    (occurrences pattern text).head? = some offset ↔
+      MatchAt pattern text offset ∧ ∀ earlier < offset, ¬MatchAt pattern text earlier := by
+  cases hl : occurrences pattern text with
+  | nil =>
+    simp only [List.head?_nil]
+    refine iff_of_false (by simp) fun h => ?_
+    rw [← mem_occurrences_iff, hl] at h
+    exact List.not_mem_nil h.1
+  | cons hd tl =>
+    have hmem_hd : MatchAt pattern text hd := by
+      have h : hd ∈ occurrences pattern text := by
+        rw [hl]
+        exact List.mem_cons_self
+      exact (mem_occurrences_iff pattern text hd).mp h
+    have hpair : ∀ x ∈ tl, hd < x := by
+      have h := occurrences_pairwise_lt pattern text
+      rw [hl, List.pairwise_cons] at h
+      exact h.1
+    simp only [List.head?_cons, Option.some_inj]
+    constructor
+    · rintro rfl
+      refine ⟨hmem_hd, fun earlier hlt hearly => ?_⟩
+      rw [← mem_occurrences_iff, hl, List.mem_cons] at hearly
+      cases hearly with
+      | inl heq => omega
+      | inr htl =>
+        have hlt' := hpair earlier htl
+        omega
+    · rintro ⟨hmatch, hmin⟩
+      by_contra hne
+      rcases lt_trichotomy hd offset with hlt | rfl | hgt
+      · exact absurd hmem_hd (hmin hd hlt)
+      · exact absurd rfl hne
+      · have hoff : offset ∈ tl := by
+          rw [← mem_occurrences_iff, hl, List.mem_cons] at hmatch
+          cases hmatch with
+          | inl heq => exact absurd heq (ne_of_lt hgt)
+          | inr htl => exact htl
+        have hlt' := hpair offset hoff
+        omega
+
+/-- **No first occurrence.** For lists $p$ and $t$ over a type with decidable equality, the list
+of occurrences of $p$ in $t$ has no first entry, that is, it is empty, if and only if $p$
+matches $t$ at no offset. -/
+theorem head?_occurrences_eq_none_iff [DecidableEq α] (pattern text : List α) :
+    (occurrences pattern text).head? = none ↔ ∀ offset, ¬MatchAt pattern text offset := by
+  cases hl : occurrences pattern text with
+  | nil =>
+    simp only [List.head?_nil]
+    refine iff_of_true trivial fun offset hmatch => ?_
+    rw [← mem_occurrences_iff, hl] at hmatch
+    exact List.not_mem_nil hmatch
+  | cons hd tl =>
+    have hsome : MatchAt pattern text hd := by
+      have h : hd ∈ occurrences pattern text := by
+        rw [hl]
+        exact List.mem_cons_self
+      exact (mem_occurrences_iff pattern text hd).mp h
+    have hnot : ¬∀ offset, ¬MatchAt pattern text offset := fun hall => hall hd hsome
+    simp only [List.head?_cons]
+    exact iff_of_false (by simp) hnot
+
 end Cslib.Algorithms.Lean.StringMatching

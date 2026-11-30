@@ -23,3 +23,7 @@ set_option autoImplicit false
 #check @Cslib.Algorithms.Lean.StringMatching.mem_occurrences_iff_take_drop
 #check @Cslib.Algorithms.Lean.StringMatching.occurrences_pairwise_lt
 #check @Cslib.Algorithms.Lean.StringMatching.eq_occurrences_iff
+#check @Cslib.Algorithms.Lean.StringMatching.occurrences_nil
+#check @Cslib.Algorithms.Lean.StringMatching.occurrences_eq_nil_of_length_lt
+#check @Cslib.Algorithms.Lean.StringMatching.head?_occurrences_eq_some_iff
+#check @Cslib.Algorithms.Lean.StringMatching.head?_occurrences_eq_none_iff
