@@ -67,7 +67,7 @@ def ofGradedFunctor (V : Type u) [Category.{v} V] [HasZeroMorphisms V]
     { f := f
       comm' := fun i j _ => by
         change f i ≫ (0 : _ ⟶ _) = (0 : _ ⟶ _) ≫ f j
-        rw [Category.comp_zero, Category.zero_comp] }
+        rw [CategoryTheory.comp_zero, CategoryTheory.zero_comp] }
 
 /-- The graded-object construction lands in the full zero-differential subcategory. -/
 def fromGraded (V : Type u) [Category.{v} V] [HasZeroMorphisms V]
@@ -88,7 +88,7 @@ def rebuildIso (K : Complexes V c) : (fromGraded V c).obj ((degrees V c).obj K) 
     (fun i => Iso.refl (K.obj.X i)) (by
       intro i j hij
       change 𝟙 (K.obj.X i) ≫ K.obj.d i j = (0 : K.obj.X i ⟶ K.obj.X j) ≫ 𝟙 _
-      rw [Category.id_comp, Category.zero_comp]
+      rw [Category.id_comp, CategoryTheory.zero_comp]
       exact K.property i j))
 
 /-- Zero-differential complexes in any shape are equivalent to graded objects,

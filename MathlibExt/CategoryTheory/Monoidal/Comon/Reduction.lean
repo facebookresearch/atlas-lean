@@ -43,7 +43,7 @@ variable (X : C) [ComonObj X]
 def reduced : C := kernel ε[X]
 
 /-- The reduced inclusion is the actual counit-kernel inclusion. -/
-def inclusion : reduced X ⟶ X := kernel.ι ε[X]
+abbrev inclusion : reduced X ⟶ X := kernel.ι ε[X]
 
 /-- The reduced inclusion is killed by the counit. -/
 @[reassoc (attr := simp)]
@@ -101,7 +101,8 @@ theorem tensor_retraction :
 
 /-- The tensor reduced inclusion is monic because of its actual tensor retraction,
 without any tensor-flatness or kernel-preservation assumption. -/
-theorem tensor_inclusion_mono : Mono (inclusion X ⊗ₘ inclusion X) := by
+theorem tensor_inclusion_mono (η : 𝟙_ C ⟶ X) [IsComonHom η] :
+    Mono (inclusion X ⊗ₘ inclusion X) := by
   refine ⟨fun {Y} a b h => ?_⟩
   have hp := congrArg (fun t => t ≫ (projection X η ⊗ₘ projection X η)) h
   simpa only [Category.assoc, tensor_retraction, Category.comp_id] using hp
