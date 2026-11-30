@@ -170,13 +170,12 @@ theorem involute_of_mem_exteriorPower
     {A : Type u} [CommRing A] {M : Type v} [AddCommGroup M] [Module A M]
     {n : ℕ} {x : ExteriorAlgebra A M} (hx : x ∈ ⋀[A]^n M) :
     CliffordAlgebra.involute x = (-1 : A) ^ n • x := by
-  have h :
-      (CliffordAlgebra.involute : ExteriorAlgebra A M →ₐ[A] ExteriorAlgebra A M).toLinearMap.comp
-          (⋀[A]^n M).subtype = (-1 : A) ^ n • (⋀[A]^n M).subtype := by
-    apply exteriorPower.linearMap_ext
-    apply AlternatingMap.ext
-    intro v
-    exact exteriorPower.involute_ιMulti A M n v
-  exact LinearMap.congr_fun h ⟨x, hx⟩
+  induction hx using Submodule.pow_induction_on_left' with
+  | algebraMap r => rw [AlgHom.commutes, pow_zero, one_smul]
+  | add x y i _ _ hx hy => rw [map_add, hx, hy, smul_add]
+  | mem_mul m hm i x _ ih =>
+      obtain ⟨m₀, rfl⟩ := hm
+      rw [map_mul, CliffordAlgebra.involute_ι, ih, neg_mul, mul_smul_comm, pow_succ,
+        mul_neg_one, neg_smul]
 
 end ExteriorAlgebra
