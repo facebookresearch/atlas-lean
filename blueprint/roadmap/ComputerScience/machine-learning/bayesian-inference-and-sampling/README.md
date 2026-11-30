@@ -17,3 +17,4 @@ Bayes' rule and conjugate models, expectation-maximization for mixtures and late
 - [Markov chain Monte Carlo](markov-chain-monte-carlo/README.md)
 - [Langevin Monte Carlo](langevin-monte-carlo/README.md)
 - [Likelihood weighting as importance sampling for Bayesian networks](likelihood-weighting-as-importance-sampling-for/README.md)
+- [Kernel-density acquisition](kernel-density-acquisition/README.md)
