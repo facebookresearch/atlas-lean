@@ -95,8 +95,8 @@ private lemma factor_facts {c : ℂ} {p : ℕ} (hp : p.Prime) (hc : ‖c‖ ≤ 
   linarith
 
 -- The real part of the logarithmic derivative of `G_p` at `1` is at least
--- `-4 p^{-1/2} log p / (1 - p^{-1})`.
-private lemma re_logDeriv_eulerFactor_ge
+-- `-4 p^{-1/2} log p / (1 - p^{-1})` (public helper, also used for Oesterlé's constant `c₇`).
+lemma re_logDeriv_eulerFactor_ge
     (hC2 : ∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧ ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p)
     {p : ℕ} (hp : p.Prime) :
     eulerFactor α β α' β' p 1 ≠ 0 ∧ DifferentiableAt ℂ (eulerFactor α β α' β' p) 1 ∧
