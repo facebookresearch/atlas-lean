@@ -24,3 +24,4 @@ Let $c(s)$ be a smooth regular plane curve parametrised by arclength. Write $T=c
 ## Sources
 
 - A. Petrunin and S. Zamora Barrera, [*What is differential geometry?: curves and surfaces*, v7](https://arxiv.org/pdf/2012.11814v7), §6A, Ex. 6.1, p. 55; §§6C–E, Ex. 6.7 through Ex. 6.12, pp. 59–62; semisolutions pp. 191–192. The signed displacement and the geometric radius differ when the centre is on the right.
+- A. Petrunin and S. Zamora Barrera, [“Moon in a Puddle and the Four-Vertex Theorem”](https://par.nsf.gov/servlets/purl/10421091), *American Mathematical Monthly* 129 (2022), proof of Theorem 2, p. 478 (inversion preserves contact order away from its pole).

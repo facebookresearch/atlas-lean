@@ -11,7 +11,8 @@ The same supporting line can touch a convex body along an entire segment. As the
 - Let a smooth simple arc run from $p$ to $q$ with $p\ne q$, with every other point strictly to the right of the directed line $pq$. Its signed curvature is positive somewhere; a left-side arc has negative curvature somewhere. The strict assertion fails without simplicity, and comparison just with a parallel supporting line gives only a weak sign.
 - A smooth Jordan boundary encloses a convex region exactly when its signed curvature has one weak sign throughout. With the region on the left the sign is nonnegative; strict positivity is not necessary.
 - If a nonstraight smooth simple arc has nonnegative signed curvature and its endpoints realise the diameter of its image, adding their chord gives the boundary of a convex region. For a straight segment the enclosed region degenerates to the segment.
-- A compact smooth simple plane arc with $|k|\ge1$ lies in a closed unit disc, so its diameter is at most two. Self-intersecting arcs with this lower curvature bound can have arbitrarily large diameter. A smooth simple closed plane curve of diameter greater than two must attain $|k|<1$.
+- A compact smooth simple plane arc with $|k|\ge1$ has diameter at most two. Self-intersecting arcs with this lower curvature bound can have arbitrarily large diameter. A smooth simple closed plane curve of diameter greater than two must attain $|k|<1$.
+- For a **closed convex** regular $C^2$ boundary of a compact planar convex region, curvature at least one gives an enclosing unit disc. The Euclidean Blaschke comparison places the entire region in the unit disc tangent at any chosen boundary point, on the inward-normal side. This uses a closed convex boundary, not just an arc with the same pointwise bound.
 
 ## Depends on
 
@@ -21,4 +22,5 @@ The same supporting line can touch a convex body along an entire segment. As the
 
 ## Sources
 
-- A. Petrunin and S. Zamora Barrera, [*What is differential geometry?: curves and surfaces*, v7](https://arxiv.org/pdf/2012.11814v7), §3F, Ex. 3.16, Proposition 3.17 and Corollary 3.18, pp. 33–35, hint p. 189; §7D, Proposition 7.9, Lemma 7.10 and Exs. 7.11–7.13, pp. 67–69, hints pp. 192–193.
+- A. Petrunin and S. Zamora Barrera, [*What is differential geometry?: curves and surfaces*, v7](https://arxiv.org/pdf/2012.11814v7), §3F, Ex. 3.16, Proposition 3.17 and Corollary 3.18, pp. 33–35, hint p. 189 (supporting tangents in the proof of 3.17); §7B, Observation 7.1, p. 65; §7D, Proposition 7.9, Lemma 7.10 and Exs. 7.11–7.13, pp. 67–69, hints pp. 192–193.
+- A. Borisenko and V. Miquel, [*A discrete Blaschke Theorem for convex polygons in 2-dimensional space forms*, v1](https://arxiv.org/pdf/2305.07566v1), §1, pp. 1–2: the smooth Euclidean comparison recalled before Theorem 1 and its circumradius statement for a closed convex $C^2$ curve. The discrete polygonal estimate has a different constant.

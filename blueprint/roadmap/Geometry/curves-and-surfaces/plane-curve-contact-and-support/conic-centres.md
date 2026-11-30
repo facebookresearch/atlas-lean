@@ -16,4 +16,4 @@ The normals to a noncircular ellipse do not all focus at two fixed points. Each 
 
 ## Sources
 
-- F. Paulin, [*Introduction topologique à la géométrie*, Orsay M1, 2025–26](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf#page=324), §8.3, Proposition 8.9, pp. 322–324 and Ex. E.92, p. 324. The exercise asks for the curvature and focal points; the explicit loci above result from substituting the indicated parametrisations in the curvature-centre formula.
+- F. Paulin, [*Introduction topologique à la géométrie*, Orsay M1, 2025–26](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf#page=324), §8.3, Proposition 8.9, pp. 322–324 and Ex. E.92, p. 324; see also the correction of E.92 on pp. 358–359 for a local graph parametrisation of the central conics. The exercise asks for the curvature and focal points; the explicit loci above result from substituting the indicated parametrisations in the curvature-centre formula.
