@@ -25,3 +25,5 @@ open MeasureTheory ProbabilityTheory
 #check @Cslib.Algorithms.Lean.LocalitySensitiveHashing.bandingProb
 #check @Cslib.Algorithms.Lean.LocalitySensitiveHashing.measure_andHash_collision
 #check @Cslib.Algorithms.Lean.LocalitySensitiveHashing.isLocalitySensitive_andHash
+#check @Cslib.Algorithms.Lean.LocalitySensitiveHashing.measurableSet_bandCandidate
+#check @Cslib.Algorithms.Lean.LocalitySensitiveHashing.toReal_measure_bandCandidate
