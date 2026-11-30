@@ -56,6 +56,7 @@ simply connected, locally path-connected topological groups, there is a unique i
   Smooth covering maps are represented as covering maps that are local diffeomorphisms, and
   local path-connectedness, automatic for real manifolds
   (`ChartedSpace.locallyPathConnectedSpace`), is assumed.
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section

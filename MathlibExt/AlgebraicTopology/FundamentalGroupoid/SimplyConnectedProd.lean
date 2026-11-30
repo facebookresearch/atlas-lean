@@ -26,6 +26,7 @@ assembled from homotopies in each factor.
 ## References
 
 * A. Hatcher, *Algebraic Topology*, Proposition 1.12 (the fundamental group of a product).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
