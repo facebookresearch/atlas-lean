@@ -52,6 +52,7 @@ The rank is written out as `Module.rank 𝕜 (LinearMap.range (mfderiv I J f p).
   constant-rank part of Theorem 7.25, under weaker hypotheses (maps differentiable at one point,
   groups with `C^1` multiplication, actions of arbitrary groups by `C^1` maps, any nontrivially
   normed field, models with corners allowed, and the rank taken as a cardinal).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
