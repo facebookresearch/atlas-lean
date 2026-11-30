@@ -113,4 +113,92 @@ theorem fifo_competitive {α : Type*} [DecidableEq α] {k : ℕ} (hk : 1 ≤ k) 
   rw [h2] at h
   exact h
 
+private abbrev restartPager {k : ℕ} (A : OnlinePager (Fin (k + 1)) k)
+    (q : A.State) : OnlinePager (Fin (k + 1)) k where
+  State := A.State
+  init := q
+  cache := A.cache
+  step := A.step
+  cache_le := A.cache_le
+
+private theorem restartPager_misses {k : ℕ} (A : OnlinePager (Fin (k + 1)) k)
+    (q : A.State) (q' : (restartPager A q).State) (σ : List (Fin (k + 1))) :
+    (restartPager A q).misses q' σ = A.misses q' σ := by
+  induction σ generalizing q' with
+  | nil => rfl
+  | cons p σ ih => simp only [OnlinePager.misses, ih]
+
+private theorem nodup_of_length_le_one {α : Type*} {c : List α}
+    (hck : c.length ≤ 1) : c.Nodup := by
+  cases c with
+  | nil => exact List.nodup_nil
+  | cons a l =>
+    cases l with
+    | nil => exact List.nodup_singleton a
+    | cons b l =>
+      exfalso
+      simp only [List.length_cons] at hck
+      omega
+
+/-- **No deterministic online pager beats the ratio $k$.** Let $k \ge 1$ and let $A$ be a
+deterministic online pager with cache size $k$ on the $k + 1$ pages $0, \dots, k$, started in
+any state $q$. For all natural numbers $c$ and $d$ with $c < k d$ and every natural number $b$,
+some request sequence $\sigma$ satisfies $c m + b < d a$, where $a$ is the number of misses of
+$A$ serving $\sigma$ from $q$ and $m$ is the number of misses of the furthest-in-future manager
+with capacity $k$ serving $\sigma$ from the empty cache. -/
+theorem deterministic_lower_bound {k : ℕ} (hk : 1 ≤ k) (A : OnlinePager (Fin (k + 1)) k)
+    (q : A.State) {c d : ℕ} (hc : c < k * d) (b : ℕ) :
+    ∃ σ : List (Fin (k + 1)), c * misses (furthestInFuture k σ []).1 + b < d * A.misses q σ := by
+  obtain ⟨σ, hσ⟩ := not_competitive_of_lt hk (restartPager A q) hc b
+  have heq : (restartPager A q).misses (restartPager A q).init σ = A.misses q σ :=
+    restartPager_misses A q _ σ
+  rw [heq] at hσ
+  exact ⟨σ, hσ⟩
+
+/-- **The lower bound on legal traces.** Let $k \ge 1$ and let $A$ be a deterministic online
+pager with cache size $k$ on the $k + 1$ pages $0, \dots, k$ whose every step is a legal
+transition of the cache system with capacity $k$ for the requested page. For every state $q$,
+all natural numbers $c$ and $d$ with $c < k d$ and every natural number $b$, there are a request
+sequence $\sigma$ and a legal trace from the cache of $q$ to the cache that $A$ reaches on
+$\sigma$, serving exactly $\sigma$, whose number $a$ of misses satisfies $c m + b < d a$, where
+$m$ is the number of misses of the furthest-in-future manager with capacity $k$ serving
+$\sigma$ from the empty cache. -/
+theorem legal_lower_bound {k : ℕ} (hk : 1 ≤ k) (A : OnlinePager (Fin (k + 1)) k)
+    (hstep : ∀ (q : A.State) (p : Fin (k + 1)), ∃ e : CacheEvent (Fin (k + 1)),
+      e.request = p ∧ (cacheLTS k).Tr (A.cache q) e (A.cache (A.step q p)))
+    (q : A.State) {c d : ℕ} (hc : c < k * d) (b : ℕ) :
+    ∃ (σ : List (Fin (k + 1))) (events : List (CacheEvent (Fin (k + 1)))),
+      (cacheLTS k).MTr (A.cache q) events (A.cache (σ.foldl A.step q)) ∧
+      events.map CacheEvent.request = σ ∧
+      c * misses (furthestInFuture k σ []).1 + b < d * misses events := by
+  obtain ⟨σ, hσ⟩ := deterministic_lower_bound hk A q hc b
+  obtain ⟨events, hMTr, hmap, hmiss⟩ := exists_trace_of_tr A hstep q σ
+  refine ⟨σ, events, hMTr, hmap, ?_⟩
+  rwa [hmiss]
+
+/-- **Capacity one.** Let $c$ be a list of at most one page. For every request sequence
+$\sigma$, the trace of LRU with capacity $1$ serving $\sigma$ from $c$, FIFO with capacity $1$
+serving $\sigma$ from $c$, and the furthest-in-future manager with capacity $1$ serving
+$\sigma$ from $c$ have the same number of misses. -/
+theorem capacity_one {α : Type*} [DecidableEq α] {c : List α} (hck : c.length ≤ 1)
+    (σ : List α) :
+    misses (lruTrace 1 c σ) = misses (furthestInFuture 1 σ c).1 ∧
+      policyMisses (fifoStep 1) c σ = misses (furthestInFuture 1 σ c).1 := by
+  have hnd : c.Nodup := nodup_of_length_le_one hck
+  obtain ⟨_, _, hmissL⟩ := lruTrace_spec c σ hnd hck
+  obtain ⟨hlegF, _, _, _⟩ := furthestInFuture_legal 1 σ c hnd hck
+  have hmapF := furthestInFuture_requests 1 σ c hnd hck
+  have hF : misses (furthestInFuture 1 σ c).1 = lruMisses 1 c σ := by
+    have h := misses_eq_lruMisses_one hlegF hck
+    rwa [hmapF] at h
+  refine ⟨?_, ?_⟩
+  · rw [hmissL]
+    exact hF.symm
+  · obtain ⟨events, hlegE, hmapE, hmissE⟩ := exists_trace_fifoStep hck σ
+    have hE : misses events = lruMisses 1 c σ := by
+      have h := misses_eq_lruMisses_one hlegE hck
+      rwa [hmapE] at h
+    rw [← hmissE, hE]
+    exact hF.symm
+
 end Cslib.Algorithms.Lean.Online.PagingSourceEndpoint

@@ -28,5 +28,8 @@ open Cslib.Algorithms.Lean.OfflineCaching Cslib.Algorithms.Lean.Online.Paging
 #check @offline_optimum
 #check @lru_competitive
 #check @fifo_competitive
+#check @deterministic_lower_bound
+#check @legal_lower_bound
+#check @capacity_one
 
 end Cslib.Algorithms.Lean.Online.PagingSourceEndpoint
