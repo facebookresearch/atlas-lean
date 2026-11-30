@@ -12,7 +12,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Module.Prod
 public import Mathlib.Order.Bounds.Defs
 public import Mathlib.Order.Interval.Finset.Fin
-import Mathlib.Data.Finset.Max
+import Mathlib.Algebra.BigOperators.Group.Finset.Preimage
 
 /-!
 # Consecutive weighted zero sums in products of rings and modules
@@ -28,6 +28,9 @@ once existence of the constants is assumed.
   *On Unit-Weighted Zero-Sum Constants of $\mathbb{Z}_n$*,
   INTEGERS 24 (2024), Article A38, pp. 1–16, Theorem 2.3 (pp. 3–4).
   https://math.colgate.edu/~integers/y38/y38.pdf
+- For the interval-pullback approach, see `hasConsecutiveSum_of_embedding` in ATLAS pull request
+  https://github.com/facebookresearch/atlas-lean/pull/8041. Here the separator endpoints come
+  from floor division, and the intervals within a block use the standard `Fin` interval maps.
 -/
 
 namespace MetaMathlibExt
@@ -41,66 +44,6 @@ local notation "consecutiveSet" R:max M:max A:max => {k : ℕ | 0 < k ∧ ∀ x 
   ∃ s t : Fin k, s ≤ t ∧
     ∃ a : Fin k → R, (∀ i ∈ Finset.Icc s t, a i ∈ A) ∧ ∑ i ∈ Finset.Icc s t, a i • x i = 0}
 
-private theorem exists_badWord {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
-    {A : Set R} {c : ℕ} (h : IsLeast (consecutiveSet R M A) c) :
-    ∃ x : Fin (c - 1) → M, ¬ ∃ s t : Fin (c - 1), s ≤ t ∧
-      ∃ a : Fin (c - 1) → R, (∀ i ∈ Icc s t, a i ∈ A) ∧ ∑ i ∈ Icc s t, a i • x i = 0 := by
-  classical
-  by_cases hc : 0 < c - 1
-  · have hlt : c - 1 < c := by omega
-    have hn : c - 1 ∉ consecutiveSet R M A := fun hm => (not_le_of_gt hlt) (h.2 hm)
-    exact not_forall.mp fun hall => hn ⟨hc, hall⟩
-  · have hzero : c - 1 = 0 := by omega
-    refine ⟨fun _ => 0, ?_⟩
-    rintro ⟨s, _⟩
-    exact (Nat.not_lt_zero s.val) (by simpa only [hzero] using s.isLt)
-
--- Restrict to the nonempty interval cut out in the embedded word. Terms off its image vanish.
-private theorem weightedBlock_of_embedding {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
-    {k n : ℕ} {A : Set R} (e : Fin k ↪o Fin n) (x : Fin k → M) (z : Fin n → M)
-    {s t : Fin n} (a : Fin n → R) (hne : ∃ j, e j ∈ Icc s t)
-    (ha : ∀ i ∈ Icc s t, a i ∈ A) (he : ∀ j, e j ∈ Icc s t → z (e j) = x j)
-    (hz : ∀ i ∈ Icc s t, i ∉ Set.range e → z i = 0)
-    (hsum : ∑ i ∈ Icc s t, a i • z i = 0) :
-    ∃ u v : Fin k, u ≤ v ∧ ∃ b : Fin k → R,
-      (∀ j ∈ Icc u v, b j ∈ A) ∧ ∑ j ∈ Icc u v, b j • x j = 0 := by
-  let J := univ.filter (fun j => e j ∈ Icc s t)
-  have memJ (j : Fin k) : j ∈ J ↔ e j ∈ Icc s t := by simp [J]
-  obtain ⟨j, hj⟩ := hne
-  have hJ : J.Nonempty := ⟨j, (memJ j).2 hj⟩
-  let u := J.min' hJ
-  let v := J.max' hJ
-  have hu : u ∈ J := J.min'_mem hJ
-  have hv : v ∈ J := J.max'_mem hJ
-  have hJ_eq : J = Icc u v := by
-    ext i
-    rw [mem_Icc]
-    constructor
-    · exact fun hi => ⟨J.min'_le _ hi, J.le_max' _ hi⟩
-    · rintro ⟨hui, hiv⟩
-      have hsu := (mem_Icc.mp ((memJ u).1 hu)).1
-      have hvt := (mem_Icc.mp ((memJ v).1 hv)).2
-      exact (memJ i).2 (mem_Icc.mpr ⟨hsu.trans (e.monotone hui), (e.monotone hiv).trans hvt⟩)
-  have hsub : J.map e.toEmbedding ⊆ Icc s t := by
-    intro i hi
-    obtain ⟨j, hj, rfl⟩ := mem_map.mp hi
-    exact (memJ j).1 hj
-  refine ⟨u, v, J.min'_le _ hv, fun j => a (e j), fun j hj => ?_, ?_⟩
-  · exact ha _ ((memJ j).1 (hJ_eq ▸ hj))
-  · rw [← hJ_eq]
-    calc
-      ∑ j ∈ J, a (e j) • x j = ∑ j ∈ J, a (e j) • z (e j) :=
-        sum_congr rfl fun j hj => by rw [he j ((memJ j).1 hj)]
-      _ = ∑ i ∈ J.map e.toEmbedding, a i • z i :=
-        (sum_map J e.toEmbedding (fun i => a i • z i)).symm
-      _ = ∑ i ∈ Icc s t, a i • z i := by
-        refine sum_subset hsub fun i hi hni => ?_
-        have hir : i ∉ Set.range e := by
-          rintro ⟨j, rfl⟩
-          exact hni (mem_map.mpr ⟨j, (memJ j).2 hi, rfl⟩)
-        rw [hz i hi hir, smul_zero]
-      _ = 0 := hsum
-
 -- Repeat the first word, placing the terms of the second word at the ends of all but the last
 -- block. Quotient and remainder by `cA` are the block and the within-block index, respectively.
 private theorem exists_badProductWord {R R' M N : Type*} [Ring R] [Ring R']
@@ -110,10 +53,20 @@ private theorem exists_badProductWord {R R' M N : Type*} [Ring R] [Ring R']
     ∃ z : Fin (cA * cB - 1) → M × N, ¬ ∃ s t : Fin (cA * cB - 1), s ≤ t ∧
       ∃ a : Fin (cA * cB - 1) → R × R', (∀ i ∈ Icc s t, a i ∈ A ×ˢ B) ∧
         ∑ i ∈ Icc s t, ((a i).1 • (z i).1, (a i).2 • (z i).2) = 0 := by
-  obtain ⟨x, hx⟩ := exists_badWord hA
-  obtain ⟨y, hy⟩ := exists_badWord hB
   have hApos : 0 < cA := hA.1.1
   have hBpos : 0 < cB := hB.1.1
+  obtain ⟨x, hx⟩ : ∃ x : Fin (cA - 1) → M, ¬ ∃ s t : Fin (cA - 1), s ≤ t ∧
+      ∃ a : Fin (cA - 1) → R, (∀ i ∈ Icc s t, a i ∈ A) ∧ ∑ i ∈ Icc s t, a i • x i = 0 := by
+    apply not_forall.mp
+    intro hAll
+    obtain ⟨s, _⟩ := hAll (fun _ => 0)
+    exact (show ¬ cA ≤ cA - 1 by omega) (hA.2 ⟨Nat.zero_lt_of_lt s.isLt, hAll⟩)
+  obtain ⟨y, hy⟩ : ∃ y : Fin (cB - 1) → N, ¬ ∃ s t : Fin (cB - 1), s ≤ t ∧
+      ∃ b : Fin (cB - 1) → R', (∀ i ∈ Icc s t, b i ∈ B) ∧ ∑ i ∈ Icc s t, b i • y i = 0 := by
+    apply not_forall.mp
+    intro hAll
+    obtain ⟨s, _⟩ := hAll (fun _ => 0)
+    exact (show ¬ cB ≤ cB - 1 by omega) (hB.2 ⟨Nat.zero_lt_of_lt s.isLt, hAll⟩)
   let L := cA * cB - 1
   have divLt (i : Fin L) : i.val / cA < cB := by
     apply (Nat.div_lt_iff_lt_mul hApos).2
@@ -161,20 +114,55 @@ private theorem exists_badProductWord {R R' M N : Type*} [Ring R] [Ring R']
   refine ⟨z, ?_⟩
   rintro ⟨s, t, hst, a, ha, hsum⟩
   by_cases hseps : ∃ j, sep j ∈ Icc s t
-  · -- The separator terms in the interval form a nonempty block of the second word.
+  · -- The first separator is from the block of `s`. The last satisfies `cA * (j + 1) ≤ t + 1`.
+    have sep_mem (j : Fin (cB - 1)) : sep j ∈ Icc s t ↔
+        s.val / cA ≤ j.val ∧ j.val + 1 ≤ (t.val + 1) / cA := by
+      rw [mem_Icc]
+      change s.val ≤ cA * j.val + (cA - 1) ∧ cA * j.val + (cA - 1) ≤ t.val ↔ _
+      have hs : s.val / cA < j.val + 1 ↔ s.val < (j.val + 1) * cA :=
+        Nat.div_lt_iff_lt_mul hApos
+      have ht : j.val + 1 ≤ (t.val + 1) / cA ↔ (j.val + 1) * cA ≤ t.val + 1 :=
+        Nat.le_div_iff_mul_le hApos
+      rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm j.val cA] at hs ht
+      omega
+    obtain ⟨j, hj⟩ := hseps
+    have hj₁ := ((sep_mem j).mp hj).1
+    have hj₂ := ((sep_mem j).mp hj).2
+    have hlast : (t.val + 1) / cA < cB := by
+      apply (Nat.div_lt_iff_lt_mul hApos).2
+      rw [Nat.mul_comm cB cA]
+      have := t.isLt
+      omega
+    let u : Fin (cB - 1) := ⟨s.val / cA, hj₁.trans_lt j.isLt⟩
+    let v : Fin (cB - 1) := ⟨(t.val + 1) / cA - 1, by omega⟩
+    have hmem (i : Fin (cB - 1)) : sep i ∈ Icc s t ↔ i ∈ Icc u v := by
+      rw [sep_mem, mem_Icc]
+      change _ ↔ s.val / cA ≤ i.val ∧ i.val ≤ (t.val + 1) / cA - 1
+      omega
+    have hj' := mem_Icc.mp ((hmem j).mp hj)
+    have hp := congrArg (AddMonoidHom.snd M N) hsum
+    rw [map_sum, map_zero] at hp
     apply hy
-    refine weightedBlock_of_embedding sep y (fun i => (z i).2) (fun i => (a i).2) hseps
-      (fun i hi => (ha i hi).2) ?_ ?_ ?_
-    · intro j _
-      have hj : ¬ (sep j).val % cA < cA - 1 := by rw [hsep_mod]; exact lt_irrefl _
-      simp only [z, dite_eq_right hj, hsep_div]
-    · intro i _ hi
-      by_cases hmod : i.val % cA < cA - 1
-      · simp [z, hmod]
-      · exact (hi ⟨_, hnonsep i hmod⟩).elim
-    · have hp := congrArg (AddMonoidHom.snd M N) hsum
-      rw [map_sum, map_zero] at hp
-      exact hp
+    refine ⟨u, v, hj'.1.trans hj'.2, fun i => (a (sep i)).2,
+      fun i hi => (ha _ ((hmem i).mpr hi)).2, ?_⟩
+    calc
+      ∑ i ∈ Icc u v, (a (sep i)).2 • y i = ∑ i ∈ Icc u v, (a (sep i)).2 • (z (sep i)).2 := by
+        apply sum_congr rfl
+        intro i _
+        have hi : ¬ (sep i).val % cA < cA - 1 := by rw [hsep_mod]; exact lt_irrefl _
+        simp only [z, dite_eq_right hi, hsep_div]
+      _ = ∑ i ∈ Icc s t, (a i).2 • (z i).2 := by
+        have hpre : (Icc s t).preimage sep sep.injective.injOn = Icc u v := by
+          ext i
+          exact Finset.mem_preimage.trans (hmem i)
+        rw [← hpre]
+        refine sum_preimage (⇑sep) (Icc s t) sep.injective.injOn
+          (fun i => (a i).2 • (z i).2) ?_
+        intro i _ hi
+        by_cases hmod : i.val % cA < cA - 1
+        · simp [z, hmod]
+        · exact (hi ⟨_, hnonsep i hmod⟩).elim
+      _ = 0 := hp
   · -- With no separators, the whole interval is in the block containing its first index.
     have hblock (i : Fin L) (hi : i ∈ Icc s t) : i.val / cA = s.val / cA := by
       have hle : s.val / cA ≤ i.val / cA := Nat.div_le_div_right (mem_Icc.mp hi).1
@@ -192,13 +180,12 @@ private theorem exists_badProductWord {R R' M N : Type*} [Ring R] [Ring R']
         rw [Nat.mul_succ] at hmul
         have := Nat.mod_add_div i.val cA
         omega
-    let block : Fin (cA - 1) ↪o Fin L := OrderEmbedding.ofStrictMono
-      (fun j => ⟨cA * (s.val / cA) + j.val, by
-        have hmul := Nat.mul_le_mul_left cA (divLt s)
-        rw [Nat.mul_succ] at hmul
-        have := j.isLt
-        omega⟩)
-      (fun i j hij => Nat.add_lt_add_left hij _)
+    let offset := cA * (s.val / cA)
+    have hsize : offset + (cA - 1) ≤ L := by
+      have hmul := Nat.mul_le_mul_left cA (divLt s)
+      rw [Nat.mul_succ] at hmul
+      omega
+    let block : Fin (cA - 1) ↪ Fin L := (Fin.natAddEmb offset).trans (Fin.castLEEmb hsize)
     have hpre (i : Fin L) (hi : i ∈ Icc s t) : ∃ j, block j = i := by
       have hm : i.val % cA < cA - 1 := by
         by_contra hm
@@ -206,20 +193,36 @@ private theorem exists_badProductWord {R R' M N : Type*} [Ring R] [Ring R']
       refine ⟨⟨_, hm⟩, Fin.ext ?_⟩
       change cA * (s.val / cA) + i.val % cA = i.val
       rw [← hblock i hi, Nat.add_comm, Nat.mod_add_div]
+    obtain ⟨u, hu⟩ := hpre s (mem_Icc.mpr ⟨le_rfl, hst⟩)
+    obtain ⟨v, hv⟩ := hpre t (mem_Icc.mpr ⟨hst, le_rfl⟩)
+    have huv : u ≤ v := by
+      rw [← hu, ← hv] at hst
+      change offset + u.val ≤ offset + v.val at hst
+      exact Nat.le_of_add_le_add_left hst
+    have himage : (Icc u v).map block = Icc s t := calc
+      _ = Icc (block u) (block v) := by
+        dsimp only [block]
+        rw [← map_map, Fin.map_natAddEmb_Icc, Fin.map_castLEEmb_Icc]
+        rfl
+      _ = _ := by rw [hu, hv]
+    have hp := congrArg (AddMonoidHom.fst M N) hsum
+    rw [map_sum, map_zero] at hp
     apply hx
-    obtain ⟨j, hj⟩ := hpre s (mem_Icc.mpr ⟨le_rfl, hst⟩)
-    refine weightedBlock_of_embedding block x (fun i => (z i).1) (fun i => (a i).1)
-      ⟨j, by rw [hj]; exact mem_Icc.mpr ⟨le_rfl, hst⟩⟩ (fun i hi => (ha i hi).1) ?_
-      (fun i hi hni => (hni (hpre i hi)).elim) ?_
-    · intro j _
-      have hj : (block j).val % cA = j.val := by
-        change (cA * (s.val / cA) + j.val) % cA = j.val
-        rw [Nat.mul_add_mod, Nat.mod_eq_of_lt (by have := j.isLt; omega)]
-      have hlt : (block j).val % cA < cA - 1 := hj ▸ j.isLt
-      simp only [z, dite_eq_left hlt, hj]
-    · have hp := congrArg (AddMonoidHom.fst M N) hsum
-      rw [map_sum, map_zero] at hp
-      exact hp
+    refine ⟨u, v, huv, fun i => (a (block i)).1, fun i hi => (ha _ ?_).1, ?_⟩
+    · rw [← himage]
+      exact mem_map.mpr ⟨i, hi, rfl⟩
+    · calc
+        ∑ i ∈ Icc u v, (a (block i)).1 • x i =
+            ∑ i ∈ Icc u v, (a (block i)).1 • (z (block i)).1 := by
+          apply sum_congr rfl
+          intro i _
+          have he : (block i).val % cA = i.val := by
+            change (cA * (s.val / cA) + i.val) % cA = i.val
+            rw [Nat.mul_add_mod, Nat.mod_eq_of_lt (by have := i.isLt; omega)]
+          have hi : (block i).val % cA < cA - 1 := he ▸ i.isLt
+          simp only [z, dite_eq_left hi, he]
+        _ = ∑ i ∈ Icc s t, (a i).1 • (z i).1 := by rw [← himage, sum_map]
+        _ = 0 := hp
 
 /-- **Consecutive weighted zero-sum constant of a product with product weights.** Let $R$ and
 $R'$ be rings, $M$ an $R$-module, $N$ an $R'$-module, $A \subseteq R$ and $B \subseteq R'$. Let
