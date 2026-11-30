@@ -31,7 +31,7 @@ For $c_a(t)=(t+a\sin t,a\cos t)$, $0\le t\le2\pi$, the displacement is $(2\pi,0)
 
 ## Sources
 
-- Anton Petrunin and Sergio Zamora Barrera, [*What is differential geometry? Curves and surfaces*, v7, §6C, Exercise 6.4, p. 57](https://arxiv.org/pdf/2012.11814v7#page=57), with the [velocity-circle analysis on p. 191](https://arxiv.org/pdf/2012.11814v7#page=191). The magnitude $|a|$ is needed for the absolute turn when $a$ is negative.
+- Anton Petrunin and Sergio Zamora Barrera, [*What is differential geometry? Curves and surfaces*, v7, §6C, Exercise 6.4, p. 57](https://arxiv.org/pdf/2012.11814v7#page=57), with the [velocity-circle analysis on p. 191](https://arxiv.org/pdf/2012.11814v7#page=191). The hint writes $\Phi(\gamma_a)=4\theta_a$ with $\theta_a=\arcsin a$. For $a<0$ that expression is negative; the variation is $4|\theta_a|$.
 
-- Frédéric Paulin, [*Introduction topologique à la géométrie*, M1 2025–26, §8.1.1, pp. 299–301](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf#page=299). The squared-speed denominator on p. 301 gives the time rate; passing to arclength requires the additional division by speed above.
+- Frédéric Paulin, [*Introduction topologique à la géométrie*, M1 2025–26, §8.1.1, pp. 299–301](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf#page=299). Paulin’s display on p. 301 writes $\kappa_f(t)=\det(f'(t),f''(t))/\lVert f'(t)\rVert^2$. Its right-hand side measures the turn per unit time; passing to arclength requires the additional division by speed above.
 - Anton Petrunin and Sergio Zamora Barrera, [*What is differential geometry? Curves and surfaces*, v7, §§6A–C, pp. 54–57](https://arxiv.org/pdf/2012.11814v7#page=54), for the oriented unit-speed frame and the tangent-angle increment.
