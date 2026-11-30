@@ -51,7 +51,7 @@ $1 + \sum_i x_i r_i$, so the division is exact.
 
 Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
 Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Lemma 1. -/
+A60, Setup 1, equation (2). -/
 public def setupEll {d : ℕ} (r x : Fin d → ℕ) : ℕ :=
   (1 + ∑ i, x i * r i) / weightLcm (List.ofFn r)
 
@@ -66,7 +66,7 @@ The results that use $u$ assume valid support data and reflexivity.
 
 Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
 Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 6. -/
+A60, Definition 2. -/
 public def setupU {d : ℕ} (r x : Fin d → ℕ) (α : ℕ) : ℕ :=
   α * setupEll r x - ∑ i, x i * (α / setupS r i)
 
@@ -78,7 +78,7 @@ is $0$ when $L = 0$.
 
 Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
 Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 6. -/
+A60, Definition 2. -/
 public noncomputable def setupG {d : ℕ} (r x : Fin d → ℕ) : Polynomial ℤ :=
   ∑ α ∈ Finset.range (weightLcm (List.ofFn r)), Polynomial.X ^ setupU r x α
 
