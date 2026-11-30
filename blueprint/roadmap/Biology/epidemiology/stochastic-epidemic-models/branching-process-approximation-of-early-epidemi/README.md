@@ -50,3 +50,4 @@
 - [For R₀ ≤ 1 and offspring numbers not always 1, outbreaks stay minor uniformly in the population](exists-forall-measure-real-epi-size-eq-z.md)
 - [Large-population limit of extinction by generation n](tendsto-measure-real-epi-size-eq-zero.md)
 - [Survival in the large-population limit](tendsto-measure-real-epi-size-ne-zero.md)
+- [Contact tracing with delay](contact-tracing-with-delay/README.md)

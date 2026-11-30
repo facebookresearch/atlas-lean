@@ -29,7 +29,7 @@ The fluid limits follow from the law of large numbers for density-dependent Mark
 
 ## Depends on
 
-- [Next-generation basic reproduction number](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Next-generation basic reproduction number](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Sources
 
