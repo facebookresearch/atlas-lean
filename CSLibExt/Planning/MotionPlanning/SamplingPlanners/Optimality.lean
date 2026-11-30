@@ -42,8 +42,10 @@ Pavone, *Revisiting the Asymptotic Optimality of RRT\**, ICRA 2020
   interface for exact source-minimum claims: inclusion of realized walks, cost
   domination, and, on graph success, attainment of the source infimum by a realized walk.
 * The four native length processes (`sprmBestCost`, `prmStarBestCost`, `rrtBestCost`,
-  `rrtStarBestCost`) come from the one generic functional and are measurable for every
-  measurable terminal set.
+  `rrtStarBestCost`) come from the one generic functional and, in the Borel
+  second-countable standard-Borel setting with measurable oracles, are measurable for
+  every measurable terminal set; the closure-view corollaries need no measurability of
+  the goal itself.
 * Asymptotic optimality: `AlmostSurelyOptimal` is the almost-everywhere limsup form
   (failure set outer-null) with a probability law and a finite optimum;
   `KFAsymptoticallyOptimal` binds it to source problems, the full KF cost class and the
@@ -177,7 +179,10 @@ theorem WeakClearance.exists_tendsto_bvDist {E : Type*} [NormedAddCommGroup E] {
 /-- KF's cost class (p. 6): finite nonnegative values, zero exactly on constant admissible
 paths in `F`, and, on all admissible paths, monotone under KF's concatenation (Mathlib's
 `Path.trans`) and bounded by a constant times total variation. No additivity,
-measurability or reparameterization invariance is assumed. -/
+measurability or reparameterization invariance is assumed. Here `cost` is a total
+extension of a source cost: it is defined on every path, the three laws constrain it
+only on admissible (bounded variation) paths, and two extensions of one source cost can
+disagree off that domain. -/
 structure KFCost {E : Type*} [MetricSpace E] (F : Set E) where
   /-- The cost of a path. -/
   cost : ∀ {x y : E}, Path x y → ℝ≥0
@@ -191,7 +196,8 @@ structure KFCost {E : Type*} [MetricSpace E] (F : Set E) where
   exists_le_mul_pathLength : ∃ k : ℝ≥0, ∀ {x y : E} (σ : Path x y), IsBVPath σ →
     (cost σ : ℝ≥0∞) ≤ k * pathLength σ
 
-/-- A path has length zero exactly when it is constant. -/
+/-- In a separated extended metric space, a path has length zero exactly
+when it is constant. -/
 theorem pathLength_eq_zero_iff {C : Type*} [EMetricSpace C] {x y : C} (σ : Path x y) :
     pathLength σ = 0 ↔ ∀ t, σ t = x := by
   constructor
@@ -205,7 +211,8 @@ theorem pathLength_eq_zero_iff {C : Type*} [EMetricSpace C] {x y : C} (σ : Path
       rw [Path.extend_apply σ ha, Path.extend_apply σ hb, h _, h _]
       exact edist_self _)
 
-/-- The real length of an admissible path is zero exactly when the path is constant. -/
+/-- In a separated extended metric space, the real length of an
+admissible path is zero exactly when the path is constant. -/
 theorem pathLength_toNNReal_eq_zero_iff {C : Type*} [EMetricSpace C] {x y : C}
     {σ : Path x y} (h : IsBVPath σ) : (pathLength σ).toNNReal = 0 ↔ ∀ t, σ t = x := by
   rw [ENNReal.toNNReal_eq_zero_iff]
@@ -236,7 +243,8 @@ theorem coe_toNNReal_pathLength_le {C : Type*} [PseudoEMetricSpace C] {x y : C}
   rw [one_mul]
   exact ENNReal.coe_toNNReal_le_self
 
-/-- Path length is a KF cost on every free set. -/
+/-- Path length is a KF cost on every free set. As a total extension it
+returns `0` on a path of infinite length (`toNNReal` of `⊤`). -/
 noncomputable def KFCost.length {E : Type*} [MetricSpace E] (F : Set E) : KFCost F where
   cost σ := (pathLength σ).toNNReal
   cost_eq_zero_iff _ hσ _ := pathLength_toNNReal_eq_zero_iff hσ
@@ -245,7 +253,8 @@ noncomputable def KFCost.length {E : Type*} [MetricSpace E] (F : Set E) : KFCost
 
 /-- BV-sequential continuity of a KF cost at `σ` (KF p. 22): along every sequence of
 admissible collision-free paths converging to `σ` in `bvDist`, the costs converge to the
-cost of `σ`. -/
+cost of `σ`. The base path `σ` is arbitrary here; the source reading takes it admissible
+and collision free. -/
 def KFCost.BVContinuousAt {E : Type*} [NormedAddCommGroup E] {F : Set E} (c : KFCost F)
     {x y : E} (σ : Path x y) : Prop :=
   ∀ (xs ys : ℕ → E) (σs : ∀ n, Path (xs n) (ys n)), (∀ n, IsBVPath (σs n) ∧ ∀ t, σs n t ∈ F) →
@@ -353,8 +362,8 @@ private theorem trans_mem_of_mem_factors {C : Type*} [TopologicalSpace C] {x y z
   · rw [← hs]
     exact h₂ s
 
-/-- Collision safety: a walk from a point of `F` whose edges are straight segments in `F`
-realizes a path in `F`. -/
+/-- Collision safety: if every edge in the graph has its straight
+segment in `F`, a walk from a point of `F` realizes a path in `F`. -/
 theorem PPath.realize_mem {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {edges : List (E × E)} {F : Set E} {u v : E} {k : ℕ} (hu : u ∈ F)
     (hE : ∀ e ∈ edges, segment ℝ e.1 e.2 ⊆ F) (p : PPath edges u v k) :
@@ -1406,8 +1415,9 @@ private theorem graphBestCost_eq_iInf {E : Type} [NormedAddCommGroup E]
       rw [hbr, hverts]
     exact iInf_le_of_le k (iInf_le_of_le L (le_of_eq h1))
 
-/-- The shared measurability result: the geometric length cost of measurable random vertex
-and edge lists is measurable for every measurable terminal set. -/
+/-- The shared measurability result, in a Borel second-countable
+standard-Borel space: the geometric length cost of measurable random
+vertex and edge lists is measurable for every measurable terminal set. -/
 theorem measurable_graphBestCost_pathLength {E : Type} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
     [StandardBorelSpace E] {Ω : Type*} [MeasurableSpace Ω] {V : Ω → List E}
@@ -1482,7 +1492,8 @@ theorem measurable_graphBestCost_pathLength {E : Type} [NormedAddCommGroup E]
   rw [heq]
   exact Measurable.ite hset hcost measurable_const
 
-/-- The sPRM length process is measurable for every measurable terminal set. -/
+/-- With measurable oracles, the sPRM length process is measurable for
+every measurable terminal set. -/
 theorem measurable_sprmBestCost {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E] [StandardBorelSpace E]
     [DecidableEq E] {O : Oracles E} (hO : OraclesMeasurable O) (start : E) {T : Set E}
@@ -1492,7 +1503,8 @@ theorem measurable_sprmBestCost {E : Type} [NormedAddCommGroup E] [NormedSpace �
   · exact (measurable_sprmVertices hO start).comp (measurable_rawPrefix N)
   · exact (measurable_sprmEdges hO start).comp (measurable_rawPrefix N)
 
-/-- The PRM* length process is measurable for every measurable terminal set. -/
+/-- With measurable oracles, the PRM* length process is measurable for
+every measurable terminal set. -/
 theorem measurable_prmStarBestCost {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E] [StandardBorelSpace E]
     [DecidableEq E] {O : Oracles E} (hO : OraclesMeasurable O) (radiusOf : ℕ → ℚ) (start : E)
@@ -1503,7 +1515,8 @@ theorem measurable_prmStarBestCost {E : Type} [NormedAddCommGroup E] [NormedSpac
   · exact (measurable_prmStarVertices hO start).comp (measurable_rawPrefix N)
   · exact (measurable_prmStarEdges hO radiusOf start).comp (measurable_rawPrefix N)
 
-/-- The RRT length process is measurable for every measurable terminal set. -/
+/-- With measurable oracles, the RRT length process is measurable for
+every measurable terminal set. -/
 theorem measurable_rrtBestCost {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E] [StandardBorelSpace E]
     [DecidableEq E] {O : Oracles E} (hO : OraclesMeasurable O) (start : E) {T : Set E}
@@ -1513,7 +1526,8 @@ theorem measurable_rrtBestCost {E : Type} [NormedAddCommGroup E] [NormedSpace �
   · exact ((measurable_rrt hO start).comp (measurable_rawPrefix N)).fst
   · exact ((measurable_rrt hO start).comp (measurable_rawPrefix N)).snd
 
-/-- The RRT* length process is measurable for every measurable terminal set. -/
+/-- With measurable oracles, the RRT* length process is measurable for
+every measurable terminal set. -/
 theorem measurable_rrtStarBestCost {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E] [StandardBorelSpace E]
     [DecidableEq E] {O : Oracles E} (hO : OraclesMeasurable O) (radiusOf : ℕ → ℚ) (start : E)
@@ -1525,14 +1539,16 @@ theorem measurable_rrtStarBestCost {E : Type} [NormedAddCommGroup E] [NormedSpac
   · exact (((measurable_rrtStar hO radiusOf start).comp
       (measurable_rawPrefix N)).snd).fst
 
-/-- The sPRM length process into the closure of the goal is measurable. -/
+/-- With measurable oracles, the sPRM length process into the closure
+of the goal is measurable; the goal itself need not be measurable. -/
 theorem measurable_sprmBestCost_closure {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E] [StandardBorelSpace E]
     [DecidableEq E] {O : Oracles E} (hO : OraclesMeasurable O) (start : E) (goal : Set E)
     (N : ℕ) : Measurable (sprmBestCost O start (closure goal) N) := by
   exact measurable_sprmBestCost hO start isClosed_closure.measurableSet N
 
-/-- The PRM* length process into the closure of the goal is measurable. -/
+/-- With measurable oracles, the PRM* length process into the closure
+of the goal is measurable; the goal itself need not be measurable. -/
 theorem measurable_prmStarBestCost_closure {E : Type} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
     [StandardBorelSpace E] [DecidableEq E] {O : Oracles E} (hO : OraclesMeasurable O)
@@ -1540,14 +1556,16 @@ theorem measurable_prmStarBestCost_closure {E : Type} [NormedAddCommGroup E]
     Measurable (prmStarBestCost O radiusOf start (closure goal) N) := by
   exact measurable_prmStarBestCost hO radiusOf start isClosed_closure.measurableSet N
 
-/-- The RRT length process into the closure of the goal is measurable. -/
+/-- With measurable oracles, the RRT length process into the closure
+of the goal is measurable; the goal itself need not be measurable. -/
 theorem measurable_rrtBestCost_closure {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E] [StandardBorelSpace E]
     [DecidableEq E] {O : Oracles E} (hO : OraclesMeasurable O) (start : E) (goal : Set E)
     (N : ℕ) : Measurable (rrtBestCost O start (closure goal) N) := by
   exact measurable_rrtBestCost hO start isClosed_closure.measurableSet N
 
-/-- The RRT* length process into the closure of the goal is measurable. -/
+/-- With measurable oracles, the RRT* length process into the closure
+of the goal is measurable; the goal itself need not be measurable. -/
 theorem measurable_rrtStarBestCost_closure {E : Type} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
     [StandardBorelSpace E] [DecidableEq E] {O : Oracles E} (hO : OraclesMeasurable O)
@@ -1564,7 +1582,9 @@ def AlmostSurelyOptimal {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (Y : ℕ → Ω → ℝ≥0∞) (cstar : ℝ≥0∞) : Prop :=
   IsProbabilityMeasure μ ∧ cstar < ⊤ ∧ ∀ᵐ ω ∂μ, limsup (fun N => Y N ω) atTop = cstar
 
-/-- Under the lower bound `cstar ≤ Y N ω`, the limsup kernel is almost-sure convergence. -/
+/-- Under the lower bound `cstar ≤ Y N ω`, the limsup kernel is the
+three conjuncts on the right: `μ` a probability measure, a finite
+optimum, and almost-sure convergence. -/
 theorem almostSurelyOptimal_iff_tendsto {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {Y : ℕ → Ω → ℝ≥0∞} {cstar : ℝ≥0∞} (hlb : ∀ N ω, cstar ≤ Y N ω) :
     AlmostSurelyOptimal μ Y cstar ↔
@@ -1589,8 +1609,10 @@ theorem measurableSet_limsup_eq {Ω : Type*} [MeasurableSpace Ω] {Y : ℕ → �
   have hmeas : Measurable fun ω => limsup (fun N => Y N ω) atTop := Measurable.limsup hY
   exact measurableSet_eq_fun hmeas measurable_const
 
-/-- The measurable-event bridge to KF's printed form: for measurable costs, the limsup
-kernel is the statement that the limsup event has probability one. -/
+/-- The measurable-event bridge to KF's printed form: for a probability
+law `μ`, a finite optimum `cstar < ⊤`, and measurable costs, the
+limsup kernel is the statement that the limsup event has probability
+one. -/
 theorem almostSurelyOptimal_iff_measure_eq_one {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {Y : ℕ → Ω → ℝ≥0∞} {cstar : ℝ≥0∞}
     (hc : cstar < ⊤) (hY : ∀ N, Measurable (Y N)) :
@@ -1628,8 +1650,11 @@ theorem AlmostSurelyOptimal.of_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measur
   exact le_antisymm hle' (hge.trans hle2)
 
 /-- KF Definition 24 for a planner graph on the box domain, with i.i.d. samples from the
-free-set law read through the raw prefix of size `N`: for every source problem, every KF
-cost and every robustly optimal path (selected root-BV, endpoint-fixed reading), the
+free-set law read through the raw prefix of size `N`. The planner output may depend on
+the cost being optimized, as in the source (parent selection and rewiring compare
+costs); a cost-independent planner ignores that argument. For every source problem,
+every KF cost and every robustly optimal path (selected root-BV, endpoint-fixed
+reading), the
 graph-walk cost into the goal satisfies the almost-everywhere limsup kernel with the
 optimum's cost. The graph cost uses the goal-vertex view, terminal set `P.goal`: a selected
 view, stronger than the closure view `closure P.goal` of KF's feasible paths. The closure view
@@ -1640,17 +1665,17 @@ is at most it (`graphBestCost_anti`), so with the geometric lower bound
 Exact-minimum and probability-one readings need `GraphSourceAgreement` and
 `almostSurelyOptimal_iff_measure_eq_one`. -/
 def KFAsymptoticallyOptimal {d : ℕ} (B : SourceBox d)
-    (output : RegionProblem (EuclideanSpace ℝ (Fin d)) → List (EuclideanSpace ℝ (Fin d)) →
-      PlannerGraph (EuclideanSpace ℝ (Fin d))) : Prop :=
+    (output : (P : RegionProblem (EuclideanSpace ℝ (Fin d))) → KFCost P.free →
+      List (EuclideanSpace ℝ (Fin d)) → PlannerGraph (EuclideanSpace ℝ (Fin d))) : Prop :=
   ∀ (P : RegionProblem (EuclideanSpace ℝ (Fin d))) (hP : B.IsKFProblem P) (c : KFCost P.free)
     (y : EuclideanSpace ℝ (Fin d)) (σ : Path P.init y), P.IsRobustlyOptimal c σ →
       AlmostSurelyOptimal (@streamLaw _ _ P.freeLaw (B.isProbabilityMeasure_freeLaw hP))
-        (fun N ω => graphBestCost (fun γ => (c.cost γ : ℝ≥0∞)) (output P (rawPrefix N ω)).1
-          (output P (rawPrefix N ω)).2 P.init P.goal) (c.cost σ)
+        (fun N ω => graphBestCost (fun γ => (c.cost γ : ℝ≥0∞)) (output P c (rawPrefix N ω)).1
+          (output P c (rawPrefix N ω)).2 P.init P.goal) (c.cost σ)
 
 /-- The fixed-`ε` event-limit form of Solovey et al.'s Theorem 1 for a point-goal problem:
 `μ` is a probability measure, `0 < ε < 1`, the robust optimum is finite, and the
-probability that the cost is within the factor `1 + ε` of the robust optimum tends to `1`.
+probability that the cost is at most `(1 + ε)` times the robust optimum tends to `1`.
 It is stated for one `ε`, before the source tunes its radius coefficient to that `ε`; it is
 not almost-sure convergence. For a nonmeasurable `Y N` the measure is outer
 measure; a source instantiation supplies measurability. -/
