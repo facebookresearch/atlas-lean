@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Algebra.Homology.ChainGradedPairingHomologyAdapter
+import MathlibExt.Algebra.Homology.ChainGradedPairingHomology
 import Mathlib.Algebra.Homology.SingleHomology
 import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 import Mathlib.Algebra.Category.ModuleCat.Abelian
@@ -56,7 +56,7 @@ private lemma B_d_zero (n : ℕ) : B.d (n + 1) n = 0 := by
   change p + q = n + 1 at h
   change HomologicalComplex.ιTensorObj K K p q (n + 1) h ≫ B.d (n + 1) n = _
   rw [CategoryTheory.Limits.comp_zero, HomologicalComplex.ιTensorObj_comp_d_down_nat]
-  simp [K_d_zero, MonoidalCategory.tensorHom_def]
+  simp [MonoidalCategory.tensorHom_def]
 
 private lemma input_closed : degreeOneIso.inv ≫ K.d 1 0 = 0 :=
   (congrArg (fun f : K.X 1 ⟶ K.X 0 => degreeOneIso.inv ≫ f) (K_d_zero 1 0)).trans comp_zero
@@ -228,5 +228,22 @@ example :
 
 example : detector.hom ((HomologicalComplex.homologyMap targetCoefficient 2).hom pairedClass) = 0 :=
   (congrArg detector.hom target_class_zero).trans detector.hom.map_zero
+
+section AdditivePairingRegression
+
+universe v u
+
+variable {D : Type u} [Category.{v} D] [Preadditive D] [MonoidalCategory D]
+  [(curriedTensor D).Additive] [∀ X : D, ((curriedTensor D).obj X).Additive]
+  {L₁ L₂ L₃ : ChainComplex D ℕ} [L₁.HasTensor L₂]
+  [L₁.HasHomology 1] [L₂.HasHomology 1]
+
+-- The public law must recover monoidal preadditivity from the two additive inputs.
+example (A : HomologicalComplex.ChainGradedPairing L₁ L₂ L₃) :
+    ((L₁.iCycles 1 ⊗ₘ L₂.iCycles 1) ≫ A.pair 1 1) ≫
+      L₃.d (1 + 1) ((ComplexShape.down ℕ).next (1 + 1)) = 0 :=
+  A.cycles_d_of_chainMap 1 1
+
+end AdditivePairingRegression
 
 end MathlibExtTest.ChainPairingCoefficientNaturality

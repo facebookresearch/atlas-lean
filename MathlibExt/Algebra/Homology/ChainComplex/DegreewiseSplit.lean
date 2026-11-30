@@ -9,8 +9,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Algebra.Homology.Embedding.ExtendHomotopy
-public import Mathlib.Algebra.Homology.Embedding.Splitting
 public import Mathlib.Algebra.Homology.HomotopyCategory.ChainComplex
 
 /-!

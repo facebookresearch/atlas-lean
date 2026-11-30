@@ -339,6 +339,12 @@ example :
 example : outgoingBoundaryDetector.hom ((boundaryFromMap triple 1).hom outgoingBoundaryOne) =
     (6 : ℤ) := outgoingBoundary_triple_value
 
+-- The public row-component law computes the actual image of a nonzero boundary.
+example : outgoingBoundaryDetector.hom
+    ((boundaryCyclesHomologyMap triple 0).τ₁.hom outgoingBoundaryOne) = (6 : ℤ) := by
+  rw [boundaryCyclesHomologyMap_τ₁]
+  exact outgoingBoundary_triple_value
+
 example : IsZero (Q.boundaryFrom 0) := (isZero_zero C).of_iso Q.boundaryFromZeroIso
 
 end MathlibExtTest.ChainAugmentationHomology

@@ -109,7 +109,13 @@ theorem pair_naturality
         P.f (p + q) ≫ f₃.f (p + q) := by rw [hpairComponent']
     _ = P.pair p q ≫ f₃.f (p + q) := by rw [pair, Category.assoc]
 
-/-- The chain-map differential law at any specified successor target degree. -/
+/-- Let `P : K₁ ⊗ K₂ → K₃` pair nonnegative chain complexes in a preadditive monoidal
+category with tensor additive in each variable. If `p + q = n + 1`, its component satisfies
+`P_{p,q} ≫ d₃(p+q,n) = (L_{p,q,n} + R_{p,q,n}) ≫ P_n`, where
+`L_{p,q,n} = (d₁(p,p−1) ⊗ 𝟙) ≫ ι_{p−1,q}` for `p > 0` and is zero for `p = 0`, and
+`R_{p,q,n} = (-1)^p • ((𝟙 ⊗ d₂(q,q−1)) ≫ ι_{p,q−1})` for `q > 0` and is zero for `q = 0`.
+The inclusions `ι` enter the degree-`n` tensor term; both predecessor indices are truncated
+natural-number subtraction. -/
 lemma pair_comp_d_of_eq
     (P : ChainGradedPairing K₁ K₂ K₃) (p q n : ℕ) (h : p + q = n + 1) :
     P.pair p q ≫ K₃.d (p + q) n =
@@ -140,26 +146,26 @@ lemma pair_comp_d_of_eq
           rw [← Category.assoc, ιTensorObj_comp_XIsoOfEq]
     _ = _ := by rw [← Category.assoc, ιTensorObj_comp_d_down_nat]
 
-@[instance_reducible]
-private def monoidalPreadditiveOfCurriedTensor : MonoidalPreadditive C where
-  whiskerLeft_zero := by
-    intro X Y Z
-    change ((curriedTensor C).obj X).map (0 : Y ⟶ Z) = 0
-    exact CategoryTheory.Functor.map_zero ((curriedTensor C).obj X) Y Z
-  zero_whiskerRight := by
-    intro X Y Z
-    change ((curriedTensor C).map (0 : Y ⟶ Z)).app X = 0
-    rw [CategoryTheory.Functor.map_zero, NatTrans.app_zero]
-  whiskerLeft_add := by
-    intro X Y Z f g
-    change ((curriedTensor C).obj X).map (f + g) =
-      ((curriedTensor C).obj X).map f + ((curriedTensor C).obj X).map g
-    exact CategoryTheory.Functor.map_add ((curriedTensor C).obj X)
-  add_whiskerRight := by
-    intro X Y Z f g
-    change ((curriedTensor C).map (f + g)).app X =
-      ((curriedTensor C).map f).app X + ((curriedTensor C).map g).app X
-    rw [CategoryTheory.Functor.map_add, NatTrans.app_add]
+private theorem monoidalPreadditiveOfCurriedTensor : MonoidalPreadditive C :=
+  {
+    whiskerLeft_zero := by
+      intro X Y Z
+      change ((curriedTensor C).obj X).map (0 : Y ⟶ Z) = 0
+      exact CategoryTheory.Functor.map_zero ((curriedTensor C).obj X) Y Z
+    zero_whiskerRight := by
+      intro X Y Z
+      change ((curriedTensor C).map (0 : Y ⟶ Z)).app X = 0
+      rw [CategoryTheory.Functor.map_zero, NatTrans.app_zero]
+    whiskerLeft_add := by
+      intro X Y Z f g
+      change ((curriedTensor C).obj X).map (f + g) =
+        ((curriedTensor C).obj X).map f + ((curriedTensor C).obj X).map g
+      exact CategoryTheory.Functor.map_add ((curriedTensor C).obj X)
+    add_whiskerRight := by
+      intro X Y Z f g
+      change ((curriedTensor C).map (f + g)).app X =
+        ((curriedTensor C).map f).app X + ((curriedTensor C).map g).app X
+      rw [CategoryTheory.Functor.map_add, NatTrans.app_add] }
 
 /-- Pairs of cycles have zero outgoing target differential, directly from the chain-map law. -/
 lemma cycles_d_of_chainMap
@@ -228,7 +234,11 @@ lemma left_factor_of_chainMap
     simp only [← Category.assoc, h₁, h₂, zero_comp, smul_zero, add_zero]
     simp [pair]
 
-/-- A right boundary paired with a left cycle factors with the original Leibniz sign. -/
+/-- Let `P : K₁ ⊗ K₂ → K₃` pair nonnegative chain complexes in a preadditive monoidal
+category with tensor additive in each variable. A left cycle paired with a right boundary,
+`(i_Z,p ⊗ d₂(q+1,q)) ≫ P_{p,q}`, factors through an incoming differential of `K₃`:
+there are a degree `i'` and a map `x : Z_p(K₁) ⊗ K₂,q+1 → K₃,i'` whose composite with
+`d₃(i',p+q)` is the paired boundary. -/
 lemma right_factor_of_chainMap
     (P : ChainGradedPairing K₁ K₂ K₃) (p q : ℕ) [K₁.HasHomology p] :
     ∃ (i' : ℕ) (x : K₁.cycles p ⊗ K₂.X (q + 1) ⟶ K₃.X i'),
