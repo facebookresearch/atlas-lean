@@ -21,15 +21,16 @@ A signed integer box has a finite set of lattice points. A fractional coordinate
 of its real relaxation gives two strictly smaller boxes partitioning those lattice points. For
 maximization, a certified relaxation can discard an infeasible box, prune a box whose upper bound
 is no better than the incumbent, install an integral optimizer, or split a box. The search uses a
-list of open boxes and a decreasing natural-number measure. It returns an integer maximizer or
-reports that the boxed problem is infeasible. A separate rounding argument proves validity of
-Chvátal–Gomory cuts for integer points.
+list of open boxes and a decreasing natural-number measure, independently of which open box and
+which fractional coordinate are chosen. It records the boxes examined and returns an integer
+maximizer or reports that the boxed problem is infeasible. A separate rounding argument proves
+validity of Chvátal–Gomory cuts for integer points.
 
 ## References
 
 * M. Chiarandini, *Linear and Integer Programming*, Lecture 11: *Cutting Plane Algorithms,
-  Branch and Bound*, University of Southern Denmark, 2012, PDF pp. 6, 15, 16, 23
-  (printed pp. 7, 16, 17, 24), for rounding, decomposition, bounds and pruning.
+  Branch and Bound*, University of Southern Denmark, 2012, PDF pp. 6, 15, 16, 23, 24
+  (printed pp. 7, 16, 17, 24, 25), for rounding, decomposition, bounds, pruning and branching.
   <https://imada.sdu.dk/u/march/Teaching/AY2012-2013/DM545/Slides/dm545-lec11.pdf>
   For signed variables we only round the right-hand side, once the aggregate row is integral.
   The finite-box search with a decreasing list measure is derived here.
@@ -51,11 +52,20 @@ structure Box (n : ℕ) where
   upper : Fin n → ℤ
 
 /-- Embed an integer point into the real coordinate space. -/
-@[expose] def toReal (x : Fin n → ℤ) : Fin n → ℝ := fun j ↦ x j
+def toReal (x : Fin n → ℤ) : Fin n → ℝ := fun j ↦ x j
+
+/-- Embedding casts each coordinate separately. -/
+@[simp] theorem toReal_apply (x : Fin n → ℤ) (j : Fin n) : toReal x j = (x j : ℝ) := by
+  simp only [toReal]
 
 /-- The real points satisfying the box's coordinate bounds. -/
-@[expose] def Box.Contains (B : Box n) (x : Fin n → ℝ) : Prop :=
+def Box.Contains (B : Box n) (x : Fin n → ℝ) : Prop :=
   ∀ j, (B.lower j : ℝ) ≤ x j ∧ x j ≤ (B.upper j : ℝ)
+
+/-- A real point lies in the box exactly when it satisfies each coordinate bound. -/
+theorem Box.contains_iff {B : Box n} {x : Fin n → ℝ} :
+    B.Contains x ↔ ∀ j, (B.lower j : ℝ) ≤ x j ∧ x j ≤ (B.upper j : ℝ) := by
+  simp only [Box.Contains]
 
 /-- The finite set of lattice points satisfying the box's coordinate bounds. -/
 def Box.points (B : Box n) : Finset (Fin n → ℤ) :=
@@ -67,12 +77,22 @@ theorem Box.mem_points_iff {B : Box n} {x : Fin n → ℤ} :
   simp [Box.points, Box.Contains, toReal, Fintype.mem_piFinset]
 
 /-- Replace the upper endpoint at coordinate `j` by `k`. -/
-@[expose] def Box.splitLE (B : Box n) (j : Fin n) (k : ℤ) : Box n :=
+def Box.splitLE (B : Box n) (j : Fin n) (k : ℤ) : Box n :=
   ⟨B.lower, Function.update B.upper j k⟩
 
 /-- Replace the lower endpoint at coordinate `j` by `k + 1`. -/
-@[expose] def Box.splitGE (B : Box n) (j : Fin n) (k : ℤ) : Box n :=
+def Box.splitGE (B : Box n) (j : Fin n) (k : ℤ) : Box n :=
   ⟨Function.update B.lower j (k + 1), B.upper⟩
+
+/-- Endpoint formula for the lower child of a split. -/
+theorem Box.splitLE_eq (B : Box n) (j : Fin n) (k : ℤ) :
+    B.splitLE j k = ⟨B.lower, Function.update B.upper j k⟩ := by
+  simp only [Box.splitLE]
+
+/-- Endpoint formula for the upper child of a split. -/
+theorem Box.splitGE_eq (B : Box n) (j : Fin n) (k : ℤ) :
+    B.splitGE j k = ⟨Function.update B.lower j (k + 1), B.upper⟩ := by
+  simp only [Box.splitGE]
 
 private theorem mem_points_int {B : Box n} {x : Fin n → ℤ} :
     x ∈ B.points ↔ ∀ j, B.lower j ≤ x j ∧ x j ≤ B.upper j := by
@@ -170,26 +190,140 @@ inductive Relaxation (s : Set (Fin n → ℝ)) (c : Fin n → ℝ) (B : Box n) w
 
 /-- The specification of a boxed maximization result: `none` means there is no feasible lattice
 point; `some y` supplies a feasible lattice point dominating all others. -/
-@[expose] def IsOptimum (s : Set (Fin n → ℝ)) (c : Fin n → ℝ) (B : Box n)
+def IsOptimum (s : Set (Fin n → ℝ)) (c : Fin n → ℝ) (B : Box n)
     (result : Option (Fin n → ℤ)) : Prop :=
   match result with
   | none => ∀ x ∈ B.points, toReal x ∉ s
   | some y => y ∈ B.points ∧ toReal y ∈ s ∧
       ∀ x ∈ B.points, toReal x ∈ s → dotProduct c (toReal x) ≤ dotProduct c (toReal y)
 
-private structure Frontier (n : ℕ) where
+/-- A `none` result certifies that no lattice point in the box is feasible. -/
+theorem isOptimum_none_iff {s : Set (Fin n → ℝ)} {c : Fin n → ℝ} {B : Box n} :
+    IsOptimum s c B none ↔ ∀ x ∈ B.points, toReal x ∉ s := by
+  simp only [IsOptimum]
+
+/-- A `some` result certifies box membership, feasibility and objective optimality. -/
+theorem isOptimum_some_iff {s : Set (Fin n → ℝ)} {c : Fin n → ℝ} {B : Box n} {y : Fin n → ℤ} :
+    IsOptimum s c B (some y) ↔ y ∈ B.points ∧ toReal y ∈ s ∧
+      ∀ x ∈ B.points, toReal x ∈ s → dotProduct c (toReal x) ≤ dotProduct c (toReal y) := by
+  simp only [IsOptimum]
+
+/-- A selection policy for a nonempty list of open boxes and a point with some fractional
+coordinate. The selected box and the remaining list must be a permutation of the input, so an
+occurrence is removed even when boxes appear more than once. -/
+structure Policy (n : ℕ) where
+  /-- Choose one occurrence from the open list, returning it with the remaining boxes. -/
+  selectNode (B : Box n) (rest : List (Box n)) :
+    {p : Box n × List (Box n) // (p.1 :: p.2).Perm (B :: rest)}
+  /-- Choose a fractional coordinate whenever at least one exists. -/
+  selectCoord (v : Fin n → ℝ) (h : ∃ j, (⌊v j⌋ : ℝ) ≠ v j) :
+    {j : Fin n // (⌊v j⌋ : ℝ) ≠ v j}
+
+/-- An open list of subproblems and the best feasible lattice point found so far, if any. -/
+structure Frontier (n : ℕ) where
+  /-- Boxes still to be examined. -/
   todo : List (Box n)
+  /-- The current incumbent. -/
   best : Option (Fin n → ℤ)
+
+/-- The boxes examined in order, followed by the final incumbent if one was found. -/
+structure SearchResult (n : ℕ) where
+  /-- One entry per examined box, including discarded boxes. -/
+  examined : List (Box n)
+  /-- The final incumbent. -/
+  best : Option (Fin n → ℤ)
+
+/-- Update the frontier using the certificate for a selected box. Pruning by bound takes
+precedence over installing an integral maximizer or splitting at a fractional coordinate. -/
+noncomputable def advance {s : Set (Fin n → ℝ)} {c : Fin n → ℝ} (policy : Policy n)
+    {B : Box n} (r : Relaxation s c B) (rest : List (Box n)) (best : Option (Fin n → ℤ)) :
+    Frontier n := by
+  classical
+  exact match r with
+  | .infeasible _ => ⟨rest, best⟩
+  | .optimal v _ _ _ =>
+    if ∃ y, best = some y ∧ dotProduct c v ≤ dotProduct c (toReal y) then ⟨rest, best⟩
+    else if h : ∃ j, (⌊v j⌋ : ℝ) ≠ v j then
+      let j := (policy.selectCoord v h).1
+      ⟨B.splitLE j ⌊v j⌋ :: B.splitGE j ⌊v j⌋ :: rest, best⟩
+    else ⟨rest, some fun j ↦ ⌊v j⌋⟩
+
+/-- An infeasible relaxation discards the box without changing the incumbent. -/
+theorem advance_infeasible {s : Set (Fin n → ℝ)} {c : Fin n → ℝ} (policy : Policy n)
+    {B : Box n} (he : ∀ x ∈ s, ¬ B.Contains x) (rest : List (Box n))
+    (best : Option (Fin n → ℤ)) :
+    advance policy (Relaxation.infeasible (c := c) he) rest best = ⟨rest, best⟩ := by
+  simp only [advance]
+
+variable {s : Set (Fin n → ℝ)} {c : Fin n → ℝ} {B : Box n} {v : Fin n → ℝ}
+  {hv : v ∈ s} {hb : B.Contains v}
+  {hm : ∀ x ∈ s, B.Contains x → dotProduct c x ≤ dotProduct c v}
+
+/-- A box whose upper bound is no better than the incumbent is discarded. -/
+theorem advance_prune (policy : Policy n) (rest : List (Box n)) {best : Option (Fin n → ℤ)}
+    (h : ∃ y, best = some y ∧ dotProduct c v ≤ dotProduct c (toReal y)) :
+    advance policy (.optimal v hv hb hm) rest best = ⟨rest, best⟩ := by
+  simp [advance, h]
+
+/-- When an unpruned optimizer has a fractional coordinate, install the policy's two children
+in place of the selected box. -/
+theorem advance_split (policy : Policy n) (rest : List (Box n)) {best : Option (Fin n → ℤ)}
+    (h : ¬ ∃ y, best = some y ∧ dotProduct c v ≤ dotProduct c (toReal y))
+    (hf : ∃ j, (⌊v j⌋ : ℝ) ≠ v j) :
+    let j := (policy.selectCoord v hf).1
+    advance policy (.optimal v hv hb hm) rest best =
+      ⟨B.splitLE j ⌊v j⌋ :: B.splitGE j ⌊v j⌋ :: rest, best⟩ := by
+  simp [advance, h, hf]
+
+/-- An unpruned integral optimizer replaces the incumbent and the selected box is discarded. -/
+theorem advance_integral (policy : Policy n) (rest : List (Box n)) {best : Option (Fin n → ℤ)}
+    (h : ¬ ∃ y, best = some y ∧ dotProduct c v ≤ dotProduct c (toReal y))
+    (hi : ∀ j, (⌊v j⌋ : ℝ) = v j) :
+    advance policy (.optimal v hv hb hm) rest best = ⟨rest, some fun j ↦ ⌊v j⌋⟩ := by
+  have hf : ¬ ∃ j, (⌊v j⌋ : ℝ) ≠ v j := fun ⟨j, hj⟩ ↦ hj (hi j)
+  simp [advance, h, hf]
+
+/-- Select and process one box, returning the box examined and the new frontier. An empty
+open list has no next step. -/
+noncomputable def step (policy : Policy n) (oracle : ∀ B : Box n, Relaxation s c B)
+    (state : Frontier n) : Option (Box n × Frontier n) :=
+  match state.todo with
+  | [] => none
+  | B :: rest =>
+    let p := (policy.selectNode B rest).1
+    some (p.1, advance policy (oracle p.1) p.2 state.best)
+
+/-- An empty open list stops the search. -/
+theorem step_nil (policy : Policy n) (oracle : ∀ B : Box n, Relaxation s c B)
+    (best : Option (Fin n → ℤ)) : step policy oracle ⟨[], best⟩ = none := by
+  simp only [step]
+
+/-- A nonempty step processes exactly the policy's selected box. -/
+theorem step_cons (policy : Policy n) (oracle : ∀ B : Box n, Relaxation s c B)
+    (B : Box n) (rest : List (Box n)) (best : Option (Fin n → ℤ)) :
+    let p := (policy.selectNode B rest).1
+    step policy oracle ⟨B :: rest, best⟩ = some (p.1, advance policy (oracle p.1) p.2 best) := by
+  simp only [step]
 
 private def Dominated (c : Fin n → ℝ) (best : Option (Fin n → ℤ)) (x : Fin n → ℤ) : Prop :=
   ∃ y, best = some y ∧ dotProduct c (toReal x) ≤ dotProduct c (toReal y)
 
+-- Every feasible root point is still open or is dominated by a feasible incumbent.
 private def Valid (s : Set (Fin n → ℝ)) (c : Fin n → ℝ) (root : Box n) (state : Frontier n) :
     Prop :=
   (∀ y, state.best = some y → y ∈ root.points ∧ toReal y ∈ s) ∧
   (∀ B ∈ state.todo, B.points ⊆ root.points) ∧
   ∀ x ∈ root.points, toReal x ∈ s →
     Dominated c state.best x ∨ ∃ B ∈ state.todo, x ∈ B.points
+
+private theorem valid_perm {root : Box n} {todo todo' : List (Box n)}
+    {best : Option (Fin n → ℤ)} (h : Valid s c root ⟨todo, best⟩) (hp : todo'.Perm todo) :
+    Valid s c root ⟨todo', best⟩ := by
+  refine ⟨h.1, fun D hD ↦ h.2.1 D (hp.mem_iff.mp hD), ?_⟩
+  intro x hx hs
+  rcases h.2.2 x hx hs with hd | ⟨D, hD, hxD⟩
+  · exact Or.inl hd
+  · exact Or.inr ⟨D, hp.mem_iff.mpr hD, hxD⟩
 
 -- This is 2m - 1 for a box of m > 0 lattice points, and 1 for an empty box.
 private def weight (B : Box n) : ℕ := 2 * B.points.card - 2 + 1
@@ -198,7 +332,15 @@ private def mass : List (Box n) → ℕ
   | [] => 0
   | B :: rest => weight B + mass rest
 
-private theorem mass_split_lt {B : Box n} {v : Fin n → ℝ} (hv : B.Contains v) {j : Fin n}
+private theorem mass_perm {todo todo' : List (Box n)} (h : todo.Perm todo') :
+    mass todo = mass todo' := by
+  induction h with
+  | nil => rfl
+  | cons _ _ ih => simp [mass, ih]
+  | swap => simp [mass, Nat.add_left_comm]
+  | trans _ _ h₁ h₂ => exact h₁.trans h₂
+
+private theorem mass_split_lt (hv : B.Contains v) {j : Fin n}
     (hf : (⌊v j⌋ : ℝ) ≠ v j) (rest : List (Box n)) :
     mass (B.splitLE j ⌊v j⌋ :: B.splitGE j ⌊v j⌋ :: rest) < mass (B :: rest) := by
   obtain ⟨_, hdisjoint, hunion, hL, hR⟩ := B.split_fractional hv hf
@@ -209,9 +351,8 @@ private theorem mass_split_lt {B : Box n} {v : Fin n → ℝ} (hv : B.Contains v
   simp only [mass, weight]
   omega
 
-private theorem valid_replace {s : Set (Fin n → ℝ)} {c : Fin n → ℝ} {root B : Box n}
-    {rest children : List (Box n)} {best best' : Option (Fin n → ℤ)}
-    (h : Valid s c root ⟨B :: rest, best⟩)
+private theorem valid_replace {root B : Box n} {rest children : List (Box n)}
+    {best best' : Option (Fin n → ℤ)} (h : Valid s c root ⟨B :: rest, best⟩)
     (hbest : ∀ y, best' = some y → y ∈ root.points ∧ toReal y ∈ s)
     (hmono : ∀ x, Dominated c best x → Dominated c best' x)
     (hsub : ∀ C ∈ children, C.points ⊆ B.points)
@@ -232,38 +373,40 @@ private theorem valid_replace {s : Set (Fin n → ℝ)} {c : Fin n → ℝ} {roo
         · exact Or.inr ⟨D, List.mem_append_left _ hD, hxD⟩
       · exact Or.inr ⟨C, List.mem_append_right _ hc, hxC⟩
 
-private theorem valid_remove {s : Set (Fin n → ℝ)} {c : Fin n → ℝ} {root B : Box n}
-    {rest : List (Box n)} {best : Option (Fin n → ℤ)}
+private theorem valid_remove {root B : Box n} {rest : List (Box n)} {best : Option (Fin n → ℤ)}
     (h : Valid s c root ⟨B :: rest, best⟩)
     (hcover : ∀ x ∈ B.points, toReal x ∈ s → Dominated c best x) :
     Valid s c root ⟨rest, best⟩ :=
   valid_replace (children := []) h h.1 (fun _ hx ↦ hx) (by simp) fun x hx hs ↦
     Or.inl (hcover x hx hs)
 
-private noncomputable def advance {s : Set (Fin n → ℝ)} {c : Fin n → ℝ} (root : Box n)
-    {B : Box n} (r : Relaxation s c B) (rest : List (Box n)) (best : Option (Fin n → ℤ))
-    (h : Valid s c root ⟨B :: rest, best⟩) :
-    {next : Frontier n // mass next.todo < mass (B :: rest) ∧ Valid s c root next} := by
-  classical
+private theorem advance_spec (policy : Policy n) (root : Box n) {B : Box n}
+    (r : Relaxation s c B) (rest : List (Box n)) (best : Option (Fin n → ℤ)) :
+    let next := advance policy r rest best
+    mass next.todo < mass (B :: rest) ∧
+      (Valid s c root ⟨B :: rest, best⟩ → Valid s c root next) := by
+  dsimp only
   have hdrop : mass rest < mass (B :: rest) := by
     simp only [mass, weight]
     omega
   cases r with
   | infeasible he =>
-      exact ⟨⟨rest, best⟩, hdrop, valid_remove h fun x hx hs ↦
+      rw [advance_infeasible]
+      exact ⟨hdrop, fun h ↦ valid_remove h fun x hx hs ↦
         (he (toReal x) hs (Box.mem_points_iff.mp hx)).elim⟩
   | optimal v hs hv hmax =>
       by_cases hprune : ∃ y, best = some y ∧ dotProduct c v ≤ dotProduct c (toReal y)
-      · refine ⟨⟨rest, best⟩, hdrop, valid_remove h ?_⟩
+      · rw [advance_prune policy rest hprune]
+        refine ⟨hdrop, fun h ↦ valid_remove h ?_⟩
         intro x hx hxs
         obtain ⟨y, hy, hle⟩ := hprune
         exact ⟨y, hy, (hmax _ hxs (Box.mem_points_iff.mp hx)).trans hle⟩
       · by_cases hfrac : ∃ j, (⌊v j⌋ : ℝ) ≠ v j
-        · let j := hfrac.choose
-          have hf : (⌊v j⌋ : ℝ) ≠ v j := hfrac.choose_spec
+        · rw [advance_split policy rest hprune hfrac]
+          let j := (policy.selectCoord v hfrac).1
+          have hf : (⌊v j⌋ : ℝ) ≠ v j := (policy.selectCoord v hfrac).2
           obtain ⟨_, _, hunion, hL, hR⟩ := B.split_fractional hv hf
-          refine ⟨⟨B.splitLE j ⌊v j⌋ :: B.splitGE j ⌊v j⌋ :: rest, best⟩,
-            mass_split_lt hv hf rest, ?_⟩
+          refine ⟨mass_split_lt hv hf rest, fun h ↦ ?_⟩
           apply valid_replace (children := [B.splitLE j ⌊v j⌋, B.splitGE j ⌊v j⌋]) h h.1
             (fun _ hx ↦ hx)
           · intro C hC
@@ -276,13 +419,15 @@ private noncomputable def advance {s : Set (Fin n → ℝ)} {c : Fin n → ℝ} 
             rcases hx with hx | hx
             · exact Or.inr ⟨_, by simp, hx⟩
             · exact Or.inr ⟨_, by simp, hx⟩
-        · let y : Fin n → ℤ := fun i ↦ ⌊v i⌋
-          have hy : toReal y = v := funext fun i ↦ by
-            by_contra hi
-            exact hfrac ⟨i, hi⟩
+        · have hi (i : Fin n) : (⌊v i⌋ : ℝ) = v i := by
+            by_contra hn
+            exact hfrac ⟨i, hn⟩
+          rw [advance_integral policy rest hprune hi]
+          let y : Fin n → ℤ := fun i ↦ ⌊v i⌋
+          have hy : toReal y = v := funext hi
           have hys : toReal y ∈ s := hy ▸ hs
           have hyB : y ∈ B.points := Box.mem_points_iff.mpr (hy ▸ hv)
-          refine ⟨⟨rest, some y⟩, hdrop, ?_⟩
+          refine ⟨hdrop, fun h ↦ ?_⟩
           apply valid_replace (children := []) h
           · intro z hz
             cases Option.some.inj hz
@@ -295,8 +440,22 @@ private noncomputable def advance {s : Set (Fin n → ℝ)} {c : Fin n → ℝ} 
           · intro x hx hxs
             exact Or.inl ⟨y, rfl, hy ▸ hmax _ hxs (Box.mem_points_iff.mp hx)⟩
 
-private theorem optimum_of_done {s : Set (Fin n → ℝ)} {c : Fin n → ℝ} {root : Box n}
-    {best : Option (Fin n → ℤ)} (h : Valid s c root ⟨[], best⟩) : IsOptimum s c root best := by
+private theorem step_spec (policy : Policy n) (oracle : ∀ B : Box n, Relaxation s c B)
+    (root : Box n) {state next : Frontier n} {examined : Box n}
+    (h : step policy oracle state = some (examined, next)) :
+    mass next.todo < mass state.todo ∧ (Valid s c root state → Valid s c root next) := by
+  obtain ⟨todo, best⟩ := state
+  cases todo with
+  | nil => rw [step_nil] at h; cases h
+  | cons B rest =>
+      rw [step_cons] at h
+      let p := policy.selectNode B rest
+      have hs := advance_spec policy root (oracle p.1.1) p.1.2 best
+      cases (Option.some.inj h).symm
+      exact ⟨hs.1.trans_eq (mass_perm p.2), fun hinv ↦ hs.2 (valid_perm hinv p.2)⟩
+
+private theorem optimum_of_done {root : Box n} {best : Option (Fin n → ℤ)}
+    (h : Valid s c root ⟨[], best⟩) : IsOptimum s c root best := by
   have hdom (x : Fin n → ℤ) (hx : x ∈ root.points) (hs : toReal x ∈ s) : Dominated c best x := by
     simpa using h.2.2 x hx hs
   cases best with
@@ -311,37 +470,74 @@ private theorem optimum_of_done {s : Set (Fin n → ℝ)} {c : Fin n → ℝ} {r
       cases Option.some.inj hz
       exact hle
 
-private noncomputable def run {s : Set (Fin n → ℝ)} {c : Fin n → ℝ}
-    (oracle : ∀ B : Box n, Relaxation s c B) (root : Box n)
-    (todo : List (Box n)) (best : Option (Fin n → ℤ)) (h : Valid s c root ⟨todo, best⟩) :
-    {result // IsOptimum s c root result} :=
-  match todo with
-  | [] => ⟨best, optimum_of_done h⟩
-  | B :: rest =>
-    let next := advance root (oracle B) rest best h
-    run oracle root next.1.todo next.1.best next.2.2
-termination_by mass todo
-decreasing_by exact next.2.1
+/-- Run the search from a given frontier, recording each box selected. Recursion decreases the
+sum of the positive weights of the open boxes; no bound or fairness assumption is needed on the
+policy. Use `branchAndBound` to start from a single root with no incumbent. -/
+noncomputable def runFrom (policy : Policy n) (oracle : ∀ B : Box n, Relaxation s c B)
+    (state : Frontier n) : SearchResult n :=
+  match _h : step policy oracle state with
+  | none => ⟨[], state.best⟩
+  | some (B, next) =>
+    let suffix := runFrom policy oracle next
+    ⟨B :: suffix.examined, suffix.best⟩
+termination_by mass state.todo
+decreasing_by exact (step_spec policy oracle B _h).1
 
-/-- Run branch and bound from a single root box and no incumbent, using certified real relaxation
-outcomes. Process the head of the open list and prepend both children when splitting. -/
-noncomputable def branchAndBound {s : Set (Fin n → ℝ)} {c : Fin n → ℝ}
-    (root : Box n) (oracle : ∀ B : Box n, Relaxation s c B) : Option (Fin n → ℤ) :=
-  (run oracle root [root] none (by
-    refine ⟨by simp, ?_, fun x hx _ ↦ Or.inr ⟨root, by simp, hx⟩⟩
-    intro B hB
-    have hB' : B = root := by simpa using hB
-    subst B
-    exact fun _ hx ↦ hx)).1
+/-- On an empty frontier the search records no more boxes and returns the incumbent. -/
+theorem runFrom_done (policy : Policy n) (oracle : ∀ B : Box n, Relaxation s c B)
+    (best : Option (Fin n → ℤ)) :
+    runFrom policy oracle ⟨[], best⟩ = ⟨[], best⟩ := by
+  rw [runFrom, step_nil]
 
-/-- **Correctness of boxed branch and bound.** With certified outcomes for the real relaxations,
-the finite-box search returns an optimal feasible lattice point, or reports infeasibility when
-there is none. The region need not be a polyhedron if the same certificates are available. -/
-theorem branchAndBound_correct {s : Set (Fin n → ℝ)} {c : Fin n → ℝ} (root : Box n)
+/-- A search step records its selected box, then continues on the new frontier. -/
+theorem runFrom_step (policy : Policy n) (oracle : ∀ B : Box n, Relaxation s c B)
+    {state next : Frontier n} {B : Box n} (h : step policy oracle state = some (B, next)) :
+    runFrom policy oracle state =
+      let suffix := runFrom policy oracle next
+      ⟨B :: suffix.examined, suffix.best⟩ := by
+  rw [runFrom, h]
+
+private theorem runFrom_correct (policy : Policy n) (oracle : ∀ B : Box n, Relaxation s c B)
+    (root : Box n) (state : Frontier n) (h : Valid s c root state) :
+    IsOptimum s c root (runFrom policy oracle state).best := by
+  cases he : step policy oracle state with
+  | none =>
+      obtain ⟨todo, best⟩ := state
+      cases todo with
+      | nil => rw [runFrom_done]; exact optimum_of_done h
+      | cons B rest => rw [step_cons] at he; cases he
+  | some p =>
+      obtain ⟨B, next⟩ := p
+      rw [runFrom_step policy oracle he]
+      exact runFrom_correct policy oracle root next ((step_spec policy oracle root he).2 h)
+termination_by mass state.todo
+decreasing_by exact (step_spec policy oracle root he).1
+
+/-- Run branch and bound from a single root box and no incumbent, with a legal selection policy
+and certified real relaxation outcomes. The trace lists the boxes actually examined. -/
+noncomputable def branchAndBound (root : Box n) (policy : Policy n)
+    (oracle : ∀ B : Box n, Relaxation s c B) : SearchResult n :=
+  runFrom policy oracle ⟨[root], none⟩
+
+/-- Branch and bound starts with exactly the root on its open list and no incumbent. -/
+theorem branchAndBound_start (root : Box n) (policy : Policy n)
     (oracle : ∀ B : Box n, Relaxation s c B) :
-    IsOptimum s c root (branchAndBound root oracle) := by
-  unfold branchAndBound
-  exact Subtype.property _
+    branchAndBound root policy oracle = runFrom policy oracle ⟨[root], none⟩ := by
+  simp only [branchAndBound]
+
+/-- **Correctness of boxed branch and bound.** For every legal node and coordinate policy and
+certified real relaxation oracle, the finite search returns an optimal feasible lattice point or
+reports that there is none. The region need not be a polyhedron if certificates are available. -/
+theorem branchAndBound_correct (root : Box n) (policy : Policy n)
+    (oracle : ∀ B : Box n, Relaxation s c B) :
+    IsOptimum s c root (branchAndBound root policy oracle).best := by
+  rw [branchAndBound_start]
+  apply runFrom_correct
+  refine ⟨by simp, ?_, fun x hx _ ↦ Or.inr ⟨root, by simp, hx⟩⟩
+  intro D hD
+  have hD' : D = root := by simpa using hD
+  subst D
+  exact fun _ hx ↦ hx
 
 /-- **Chvátal–Gomory validity.** Suppose the real row inequalities `Aᵢ · x ≤ bᵢ` hold at the
 integer point `x`. If nonnegative weights `u` give integral aggregate coefficients `a`, then
@@ -358,5 +554,27 @@ theorem chvatalGomory_valid {m : ℕ} (A : Fin m → Fin n → ℝ) (b u : Fin m
       simp only [dotProduct, Finset.sum_mul, Finset.mul_sum, mul_assoc]
       exact Finset.sum_comm
     _ ≤ dotProduct u b := Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_left (hx i) (hu i)
+
+/-- **Correctness of branch and bound and validity of Chvátal–Gomory cuts.** In a signed integer
+box, splitting a fractional coordinate at its floor and ceiling gives a disjoint partition into
+strict subsets. For every legal selection policy and every certified real relaxation oracle, the
+finite search returns a global integer maximizer or reports integer infeasibility. Independently,
+nonnegative aggregation of valid real rows with integral aggregate coefficients can round the
+aggregate right-hand side down without excluding any feasible integer point. -/
+theorem branchAndBound_and_chvatalGomory :
+    (∀ (B : Box n) (v : Fin n → ℝ), B.Contains v → ∀ j, (⌊v j⌋ : ℝ) ≠ v j →
+      let L := B.splitLE j ⌊v j⌋
+      let R := B.splitGE j ⌊v j⌋
+      ⌈v j⌉ = ⌊v j⌋ + 1 ∧ Disjoint L.points R.points ∧ L.points ∪ R.points = B.points ∧
+        L.points ⊂ B.points ∧ R.points ⊂ B.points) ∧
+    (∀ (S : Set (Fin n → ℝ)) (obj : Fin n → ℝ) (root : Box n) (policy : Policy n)
+      (oracle : ∀ B : Box n, Relaxation S obj B),
+      IsOptimum S obj root (branchAndBound root policy oracle).best) ∧
+    (∀ (m : ℕ) (A : Fin m → Fin n → ℝ) (b u : Fin m → ℝ) (a x : Fin n → ℤ),
+      (∀ i, 0 ≤ u i) → (∀ i, dotProduct (A i) (toReal x) ≤ b i) →
+      (∀ j, (a j : ℝ) = ∑ i, u i * A i j) → dotProduct a x ≤ ⌊dotProduct u b⌋) :=
+  ⟨fun _ _ hb _ hf ↦ Box.split_fractional hb hf,
+    fun _ _ root policy oracle ↦ branchAndBound_correct root policy oracle,
+    fun _ A b u a x ↦ chvatalGomory_valid A b u a x⟩
 
 end MathlibExt.Geometry.IntegerProgramming
