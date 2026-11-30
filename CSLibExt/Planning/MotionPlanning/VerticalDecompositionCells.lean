@@ -2933,4 +2933,106 @@ theorem mem_faceTrapList_carrier_of_notMem_critX {W : Workspace}
   rw [mem_faceTrapOf_carrier hface]
   exact ⟨lt_of_le_of_lt ha₀a ha'x, lt_of_lt_of_le hxb' hbb₀, hlt₁, hlt₂⟩
 
+/-- Every slice height has a greatest frontier height strictly below it, and
+the open interval between them lies in the slice. -/
+theorem exists_max_frontier_lt {W : Workspace} {x y : ℝ}
+    (hx : ∀ e ∈ edges W, e.1 0 ≠ x ∨ e.2 0 ≠ x) (hy : y ∈ slice W x) :
+    ∃ z ∈ frontier (slice W x), z < y ∧
+      (∀ t ∈ frontier (slice W x), t < y → t ≤ z) ∧
+      ∀ t, z < t → t < y → t ∈ slice W x := by
+  classical
+  obtain ⟨hlo, hlo_mem, hlo_lt⟩ := exists_frontier_lt_of_mem_slice hy
+  obtain ⟨e₀, he₀, rfl, -⟩ := frontier_slice_subset W x hx hlo_mem
+  have hSlow : ((edges W).toFinset.filter
+      (fun e => edgeY e x ∈ frontier (slice W x) ∧ edgeY e x < y)).Nonempty :=
+    ⟨e₀, Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr he₀, hlo_mem, hlo_lt⟩⟩
+  obtain ⟨e₁, he₁S, hmax⟩ :=
+    Finset.exists_max_image _ (fun e => edgeY e x) hSlow
+  have hz_mem : edgeY e₁ x ∈ frontier (slice W x) :=
+    (Finset.mem_filter.mp he₁S).2.1
+  have hlt₁ : edgeY e₁ x < y := (Finset.mem_filter.mp he₁S).2.2
+  have hmax' : ∀ t ∈ frontier (slice W x), t < y → t ≤ edgeY e₁ x := by
+    intro t ht_mem ht_lt
+    obtain ⟨e, he, heq, -⟩ := frontier_slice_subset W x hx ht_mem
+    have hmem_e : edgeY e x ∈ frontier (slice W x) := by
+      rw [← heq]
+      exact ht_mem
+    have hlt_e : edgeY e x < y := by
+      rw [← heq]
+      exact ht_lt
+    rw [heq]
+    exact hmax e (Finset.mem_filter.mpr
+      ⟨List.mem_toFinset.mpr he, hmem_e, hlt_e⟩)
+  refine ⟨edgeY e₁ x, hz_mem, hlt₁, hmax', ?_⟩
+  intro t hzt hty
+  have ht_nfront : t ∉ frontier (slice W x) := by
+    intro hmem
+    have hle := hmax' t hmem hty
+    linarith
+  have hy_nfront : y ∉ frontier (slice W x) := fun hmem =>
+    Set.disjoint_left.mp (disjoint_frontier_iff_isOpen.mpr (isOpen_slice W x))
+      hmem hy
+  have hbet : ∀ h ∈ frontier (slice W x),
+      ¬ (t < h ∧ h < y) ∧ ¬ (y < h ∧ h < t) := by
+    intro h hh
+    constructor
+    · rintro ⟨hlt1, hlt2⟩
+      have hle := hmax' h hh hlt2
+      linarith
+    · rintro ⟨hlt1, hlt2⟩
+      linarith
+  have hiff := mem_slice_iff_of_no_frontier_between ht_nfront hy_nfront hbet
+  exact hiff.mpr hy
+
+/-- Every slice height has a least frontier height strictly above it, and
+the open interval between them lies in the slice. -/
+theorem exists_min_frontier_gt {W : Workspace} {x y : ℝ}
+    (hx : ∀ e ∈ edges W, e.1 0 ≠ x ∨ e.2 0 ≠ x) (hy : y ∈ slice W x) :
+    ∃ z ∈ frontier (slice W x), y < z ∧
+      (∀ t ∈ frontier (slice W x), y < t → z ≤ t) ∧
+      ∀ t, y < t → t < z → t ∈ slice W x := by
+  classical
+  obtain ⟨hhi, hhi_mem, hhi_gt⟩ := exists_frontier_gt_of_mem_slice hy
+  obtain ⟨e₀, he₀, rfl, -⟩ := frontier_slice_subset W x hx hhi_mem
+  have hShi : ((edges W).toFinset.filter
+      (fun e => edgeY e x ∈ frontier (slice W x) ∧ y < edgeY e x)).Nonempty :=
+    ⟨e₀, Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr he₀, hhi_mem, hhi_gt⟩⟩
+  obtain ⟨e₂, he₂S, hmin⟩ :=
+    Finset.exists_min_image _ (fun e => edgeY e x) hShi
+  have hz_mem : edgeY e₂ x ∈ frontier (slice W x) :=
+    (Finset.mem_filter.mp he₂S).2.1
+  have hgt₂ : y < edgeY e₂ x := (Finset.mem_filter.mp he₂S).2.2
+  have hmin' : ∀ t ∈ frontier (slice W x), y < t → edgeY e₂ x ≤ t := by
+    intro t ht_mem ht_gt
+    obtain ⟨e, he, heq, -⟩ := frontier_slice_subset W x hx ht_mem
+    have hmem_e : edgeY e x ∈ frontier (slice W x) := by
+      rw [← heq]
+      exact ht_mem
+    have hgt_e : y < edgeY e x := by
+      rw [← heq]
+      exact ht_gt
+    rw [heq]
+    exact hmin e (Finset.mem_filter.mpr
+      ⟨List.mem_toFinset.mpr he, hmem_e, hgt_e⟩)
+  refine ⟨edgeY e₂ x, hz_mem, hgt₂, hmin', ?_⟩
+  intro t hyt htz
+  have ht_nfront : t ∉ frontier (slice W x) := by
+    intro hmem
+    have hle := hmin' t hmem hyt
+    linarith
+  have hy_nfront : y ∉ frontier (slice W x) := fun hmem =>
+    Set.disjoint_left.mp (disjoint_frontier_iff_isOpen.mpr (isOpen_slice W x))
+      hmem hy
+  have hbet : ∀ h ∈ frontier (slice W x),
+      ¬ (y < h ∧ h < t) ∧ ¬ (t < h ∧ h < y) := by
+    intro h hh
+    constructor
+    · rintro ⟨hlt1, hlt2⟩
+      have hle := hmin' h hh hlt1
+      linarith
+    · rintro ⟨hlt1, hlt2⟩
+      linarith
+  have hiff := mem_slice_iff_of_no_frontier_between hy_nfront ht_nfront hbet
+  exact hiff.mp hy
+
 end Cslib.Planning.MotionPlanning.VerticalDecomposition
