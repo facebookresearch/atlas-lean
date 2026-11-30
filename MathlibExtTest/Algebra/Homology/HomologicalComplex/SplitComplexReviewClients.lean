@@ -204,7 +204,6 @@ example : (mappedContraction.hom 0 1).hom (3 : ℚ) = 3 ∧
     rw [Homotopy.mapIdZero_hom, contraction_component, Functor.map_id]
   refine ⟨?_, ?_⟩
   · rw [hm]
-    rfl
   · intro h
     have hv := ConcreteCategory.congr_hom hm (3 : ℚ)
     rw [h] at hv
@@ -221,7 +220,6 @@ example : (mappedNormalizedContraction.hom 0 1).hom (3 : ℚ) = 3 ∧
     (mappedK.sc 0).Exact := by
   refine ⟨?_, sourceSplitting.exact_map_at_of_additive acyclicK forgetQ 0⟩
   rw [mapped_normalized_component]
-  rfl
 
 end SplitComplexReviewClients.ContractibleRational
 
