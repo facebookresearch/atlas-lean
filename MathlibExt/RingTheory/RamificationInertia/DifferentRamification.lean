@@ -76,9 +76,9 @@ namespace MulSemiringAction
 variable {A B : Type*} [CommRing A] [CommRing B] [Algebra A B] {G : Type*} [Group G]
   [MulSemiringAction G B] [SMulCommClass G A B]
 
-/-- **The orbit of a generator has `|G|` points.** Let a group `G` act faithfully on `B` by ring
-automorphisms fixing the image of `A`, and let `x` generate `B` as an `A`-algebra. Then
-`s ↦ s • x` is injective. -/
+-- **The orbit of a generator has `|G|` points.** Let a group `G` act faithfully on `B` by ring
+-- automorphisms fixing the image of `A`, and let `x` generate `B` as an `A`-algebra. Then
+-- `s ↦ s • x` is injective.
 theorem injective_smul_of_adjoin_eq_top [FaithfulSMul G B] {x : B}
     (hx : Algebra.adjoin A {x} = ⊤) : Function.Injective fun s : G => s • x := by
   intro s t hst
@@ -98,9 +98,9 @@ private theorem prod_X_sub_C_smul_eq [Fintype G] (x : B) :
   rw [Multiset.map_map, Finset.prod_eq_multiset_prod]
   rfl
 
-/-- **The derivative of the orbit polynomial at `x`.** Let a finite group `G` act faithfully on a
-commutative ring `B` fixing the image of `A`, and let `x` generate `B` as an `A`-algebra. For
-`f = ∏_{s ∈ G} (X - s • x)`, `f'(x) = ∏_{s ≠ 1} (x - s • x)`. -/
+-- **The derivative of the orbit polynomial at `x`.** Let a finite group `G` act faithfully on a
+-- commutative ring `B` fixing the image of `A`, and let `x` generate `B` as an `A`-algebra. For
+-- `f = ∏_{s ∈ G} (X - s • x)`, `f'(x) = ∏_{s ≠ 1} (x - s • x)`.
 theorem eval_derivative_prod_X_sub_C_smul [Fintype G] [DecidableEq G] [FaithfulSMul G B] {x : B}
     (hx : Algebra.adjoin A {x} = ⊤) :
     (derivative (∏ s : G, (X - C (s • x)))).eval x =
@@ -117,10 +117,10 @@ theorem eval_derivative_prod_X_sub_C_smul [Fintype G] [DecidableEq G] [FaithfulS
     Finset.univ.nodup.erase_eq_filter]
   rfl
 
-/-- **The orbit polynomial of a generator.** Let a finite group `G` act faithfully on `B` by ring
-automorphisms fixing the image of `A`, and let `x` generate `B` as an `A`-algebra. Then the
-stabilizer of `x` is trivial, and Mathlib's orbit polynomial `prodXSubSMul G B x`, the product of
-`X - y` over the orbit of `x`, is `∏_{s ∈ G} (X - s • x)`. -/
+-- **The orbit polynomial of a generator.** Let a finite group `G` act faithfully on `B` by ring
+-- automorphisms fixing the image of `A`, and let `x` generate `B` as an `A`-algebra. Then the
+-- stabilizer of `x` is trivial, and Mathlib's orbit polynomial `prodXSubSMul G B x`, the product of
+-- `X - y` over the orbit of `x`, is `∏_{s ∈ G} (X - s • x)`.
 theorem prodXSubSMul_eq_prod_X_sub_C_smul [Fintype G] [FaithfulSMul G B] {x : B}
     (hx : Algebra.adjoin A {x} = ⊤) : prodXSubSMul G B x = ∏ s : G, (X - C (s • x)) := by
   classical
@@ -138,13 +138,14 @@ theorem prodXSubSMul_eq_prod_X_sub_C_smul [Fintype G] [FaithfulSMul G B] {x : B}
   convert Fintype.prod_bijective _ hbij (fun s : G => X - C (s • x))
     (fun g => X - C (MulAction.ofQuotientStabilizer G x g)) fun s => rfl
 
-/-- **The minimal polynomial of a generator is the orbit polynomial.** Let `A` be an integrally
-closed domain, `B` a domain and torsion-free `A`-algebra, `G` a finite Galois group of `B` over `A`
-(`IsGaloisGroup G A B`: `G` acts faithfully, fixes `A`, and `A` is the ring of invariants), and let
-`x` generate `B` as an `A`-algebra. Then the image in `B[X]` of the minimal polynomial of `x` over
-`A` is Mathlib's orbit polynomial `prodXSubSMul G B x`, which is `∏_{s ∈ G} (X - s • x)`
-(`prodXSubSMul_eq_prod_X_sub_C_smul`). Over fields, the corresponding fact for the fixed field is
-Mathlib's `FixedPoints.minpoly.minpoly_eq_minpoly`; here `A` is a ring of invariants. -/
+-- **The minimal polynomial of a generator is the orbit polynomial.** Let `A` be an integrally
+-- closed domain, `B` a domain and torsion-free `A`-algebra, `G` a finite Galois group of `B` over
+-- `A` (`IsGaloisGroup G A B`: `G` acts faithfully, fixes `A`, and `A` is the ring of invariants),
+-- and let `x` generate `B` as an `A`-algebra. Then the image in `B[X]` of the minimal polynomial of
+-- `x` over `A` is Mathlib's orbit polynomial `prodXSubSMul G B x`, which is
+-- `∏_{s ∈ G} (X - s • x)` (`prodXSubSMul_eq_prod_X_sub_C_smul`). Over fields, the corresponding
+-- fact for the fixed field is Mathlib's `FixedPoints.minpoly.minpoly_eq_minpoly`; here `A` is a
+-- ring of invariants.
 theorem minpoly_map_eq_prodXSubSMul [IsDomain A] [IsIntegrallyClosed A] [IsDomain B]
     [Module.IsTorsionFree A B] {G : Type*} [Group G] [Fintype G] [MulSemiringAction G B]
     [IsGaloisGroup G A B] {x : B} (hx : Algebra.adjoin A {x} = ⊤) :
@@ -201,18 +202,19 @@ private theorem minpoly_map_eq_prod_X_sub_C_smul [IsDomain A] [IsIntegrallyClose
 
 end MulSemiringAction
 
-/-- **The different through a generator** (Fontaine–Ouyang, Proposition 1.80, and the proof of
-Proposition 1.82). In Mathlib's setting of `differentIdeal` (`B` a Dedekind domain, the integral
-closure of an integrally closed domain `A` in a finite separable extension `L` of the fraction field
-`K` of `A`), let a finite group `G` be a Galois group of `B` over `A` (`IsGaloisGroup G A B`), and
-let `x` generate `B` as an `A`-algebra and its image generate `L` as a `K`-algebra. Then the
-different of `B` over `A` is the principal ideal generated by `∏_{s ≠ 1} (x - s • x)`.
-
-This is the Galois case of `differentIdeal_eq_span_derivative_of_adjoin_eq_top`
-(`differentIdeal A B = (f'(x))` for the minimal polynomial `f` of `x` over `A`, there under
-`IsFractionRing B L`), with `f` the orbit polynomial `∏_{s ∈ G} (X - s • x)`
-(`MulSemiringAction.minpoly_map_eq_prodXSubSMul`); like it, the proof starts from Mathlib's
-`conductor_mul_differentIdeal`. -/
+-- **The different through a generator** (Fontaine–Ouyang, Proposition 1.80, and the proof of
+-- Proposition 1.82). In Mathlib's setting of `differentIdeal` (`B` a Dedekind domain, the integral
+-- closure of an integrally closed domain `A` in a finite separable extension `L` of the fraction
+-- field `K` of `A`), let a finite group `G` be a Galois group of `B` over `A`
+-- (`IsGaloisGroup G A B`), and let `x` generate `B` as an `A`-algebra and its image generate `L` as
+-- a `K`-algebra. Then the different of `B` over `A` is the principal ideal generated by
+-- `∏_{s ≠ 1} (x - s • x)`.
+--
+-- This is the Galois case of `differentIdeal_eq_span_derivative_of_adjoin_eq_top`
+-- (`differentIdeal A B = (f'(x))` for the minimal polynomial `f` of `x` over `A`, there under
+-- `IsFractionRing B L`), with `f` the orbit polynomial `∏_{s ∈ G} (X - s • x)`
+-- (`MulSemiringAction.minpoly_map_eq_prodXSubSMul`); like it, the proof starts from Mathlib's
+-- `conductor_mul_differentIdeal`.
 theorem differentIdeal_eq_span_prod_sub_smul {A K L B : Type*} [CommRing A] [Field K] [CommRing B]
     [Field L] [Algebra A K] [Algebra B L] [Algebra A B] [Algebra K L] [Algebra A L]
     [IsScalarTower A K L] [IsScalarTower A B L] [IsDomain A] [IsFractionRing A K]
@@ -250,10 +252,10 @@ private theorem addVal_prod_sub_smul {B : Type*} [CommRing B] [IsDomain B]
   refine Finset.sum_congr rfl fun s _ => ?_
   rw [iG_def, ← neg_sub, (addVal B).map_neg]
 
-/-- **`v_B(f'(x)) = ∑_{s ≠ 1} i_G(s)`** (Fontaine–Ouyang, proof of Proposition 1.82). Let a finite
-group `G` act faithfully on a discrete valuation ring `B` fixing the image of `A`, and let `x`
-generate `B` as an `A`-algebra. For `f = ∏_{s ∈ G} (X - s • x)`, the normalized additive valuation
-of `f'(x)` is `∑_{s ≠ 1} i_G(s)`, where `i_G = iG x`. -/
+-- **`v_B(f'(x)) = ∑_{s ≠ 1} i_G(s)`** (Fontaine–Ouyang, proof of Proposition 1.82). Let a finite
+-- group `G` act faithfully on a discrete valuation ring `B` fixing the image of `A`, and let `x`
+-- generate `B` as an `A`-algebra. For `f = ∏_{s ∈ G} (X - s • x)`, the normalized additive
+-- valuation of `f'(x)` is `∑_{s ≠ 1} i_G(s)`, where `i_G = iG x`.
 theorem addVal_eval_derivative_prod_X_sub_C_smul {A B : Type*} [CommRing A] [CommRing B]
     [IsDomain B] [IsDiscreteValuationRing B] [Algebra A B] {G : Type*} [Group G] [Fintype G]
     [DecidableEq G] [MulSemiringAction G B] [SMulCommClass G A B] [FaithfulSMul G B] {x : B}
@@ -262,10 +264,10 @@ theorem addVal_eval_derivative_prod_X_sub_C_smul {A B : Type*} [CommRing A] [Com
       ∑ s ∈ Finset.univ.erase (1 : G), iG x s := by
   rw [MulSemiringAction.eval_derivative_prod_X_sub_C_smul hx, addVal_prod_sub_smul]
 
-/-- **Hilbert's formula for the different** (Fontaine–Ouyang, Proposition 1.82, (1.53), first
-equality). In the setting of `differentIdeal_eq_span_prod_sub_smul`, with `B` moreover a discrete
-valuation ring, the exponent of the maximal ideal `𝔪_B` in the different of `B` over `A` is
-`∑_{s ≠ 1} i_G(s)`, where `i_G = iG x`: `v_L(𝔇_{L/K}) = ∑_{s ≠ 1} i_G(s)`. -/
+-- **Hilbert's formula for the different** (Fontaine–Ouyang, Proposition 1.82, (1.53), first
+-- equality). In the setting of `differentIdeal_eq_span_prod_sub_smul`, with `B` moreover a
+-- discrete valuation ring, the exponent of the maximal ideal `𝔪_B` in the different of `B` over `A`
+-- is `∑_{s ≠ 1} i_G(s)`, where `i_G = iG x`: `v_L(𝔇_{L/K}) = ∑_{s ≠ 1} i_G(s)`.
 theorem emultiplicity_differentIdeal_eq_sum_iG {A K L B : Type*} [CommRing A] [Field K]
     [CommRing B] [Field L] [Algebra A K] [Algebra B L] [Algebra A B] [Algebra K L] [Algebra A L]
     [IsScalarTower A K L] [IsScalarTower A B L] [IsDomain A] [IsFractionRing A K]
