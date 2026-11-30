@@ -1097,6 +1097,13 @@ class GitTest(unittest.TestCase):
         return rel, shard, original, resolved
 
     def test_a_resolution_staged_over_an_unchanged_file_is_kept(self) -> None:
+        for keep in (True, False):
+            with self.subTest(keep=keep):
+                self.tearDown()
+                self.setUp()
+                self.check_a_staged_resolution(keep)
+
+    def check_a_staged_resolution(self, keep: bool) -> None:
         a, new = "MathlibExt/Algebra/A.lean", "MathlibExt/Algebra/B.lean"
         rel, shard, original, resolved = self.b_in_two_files_and_a_staged_resolution(merge_main=True)
         for args, code, message in (((), 2, "some tracked files differ from what is staged"),
@@ -1108,12 +1115,41 @@ class GitTest(unittest.TestCase):
             self.assertEqual(self.git("show", f":0:{rel}").stdout, resolved, args)
             self.assertEqual(shard.read_bytes(), original, args)
             self.assertEqual(self.git("rev-list", "--count", "--merges", "HEAD").stdout.strip(), "0")
-        self.git("restore", "--", rel)  # the person takes the staged resolution
+        self.assertIn("`git add -- <file>` drops it", resolve.stdout)
+        # The two ways out that the message names: take the staged resolution, or drop it.
+        self.git("restore", "--", rel) if keep else self.git("add", "--", rel)
         resolve = self.tool("resolve-manifest")
         self.assertEqual(resolve.returncode, 0, resolve.stdout + resolve.stderr)
         ledger, errors = fms.load_revision(self.repo, "HEAD")
-        self.assertEqual((errors, bb.rows_by_path(ledger)[a]["backport"]), ([], "not-needed"))
+        self.assertEqual((errors, bb.rows_by_path(ledger)[a]["backport"]), ([], "not-needed" if keep else "pending"))
         self.assertEqual(fms.module_rows(Path(bb.MANIFEST), ledger, self.ledger_files()), {new})
+
+    def test_a_conflicted_shard_staged_as_git_left_it_is_still_merged(self) -> None:
+        sharded = fms.SHARDED_SCHEMA_VERSION
+        a, b, local = (f"MathlibExt/Algebra/{name}.lean" for name in ("A", "B", "Local"))
+        files = {a: "def a := 1\n", b: "def b := 2\n", local: "def l := 0\n"}
+        rows = [diverged(path, files[path], f"Port {path}.") for path in (a, b)]
+        self.write(files, rows, "sharded base", schema_version=sharded)
+        self.git("checkout", "-q", "-b", "bump")
+        self.write(*self.edit({**files, local: "def l := 1\n"}, rows, a, "def a : Nat := 1\n", f"Port {a}. {BUMP}"),
+                   "bump", schema_version=sharded)
+        self.git("checkout", "-q", "main")
+        self.write(*self.edit({**files, local: "def l := 2\n"}, rows, b, "def b : Nat := 2\n", "Type b (#5)."),
+                   "Type b (#5)", schema_version=sharded)
+        self.git("checkout", "-q", "bump")
+        shard = fms.shard_path(Path(bb.MANIFEST), a).as_posix()
+        merge = self.tool("merge-main", "--main", "main")
+        self.assertEqual(merge.returncode, 3, merge.stdout + merge.stderr)  # stops at Local.lean
+        self.assertEqual(self.git("diff", "--name-only", "--diff-filter=U").stdout.split(), [local, shard])
+        (self.repo / local).write_text("def l := 3\n")
+        self.git("add", "-A")  # the shard is staged too, as git merge left it, conflict markers and all
+        resolve = self.tool("resolve-manifest")
+        self.assertEqual(resolve.returncode, 0, resolve.stdout + resolve.stderr)
+        self.assertIn("ok [formal-math-sync]", resolve.stdout)
+        self.assertEqual(self.git("status", "--porcelain").stdout, "")
+        ledger, errors = fms.load_revision(self.repo, "HEAD")
+        merged = bb.rows_by_path(ledger)
+        self.assertEqual((errors, merged[a]["rationale"], merged[b]["rationale"]), ([], f"Port {a}. {BUMP}", "Type b (#5)."))
 
     def test_regenerate_saves_a_resolution_staged_by_hand(self) -> None:
         rel, shard, original, resolved = self.b_in_two_files_and_a_staged_resolution(merge_main=False)
