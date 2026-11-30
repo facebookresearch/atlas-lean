@@ -188,7 +188,10 @@ private lemma coordinate_two_inv (a : ⋀[ℤ]^2 Mat) :
   have he : ((-1 : ℤˣ) ^ 2) • Iso.refl (canonical.X 2) =
       Iso.refl (canonical.X 2) :=
     (congrArg (fun z : ℤˣ => z • Iso.refl (canonical.X 2)) hp).trans
-      (one_smul ℤˣ (Iso.refl (canonical.X 2)))
+      (by
+        apply Iso.ext
+        change (1 : ℤ) • (𝟙 (canonical.X 2)) = 𝟙 (canonical.X 2)
+        exact one_zsmul _)
   have hv := congrArg
     (fun e : canonical.X 2 ≅ canonical.X 2 => e.inv.hom a) he
   exact hv
