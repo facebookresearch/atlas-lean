@@ -27,6 +27,7 @@ public import MathlibExt.Combinatorics.Enumerative.AlzerRichardsSignedStirlingSu
 public import MathlibExt.Combinatorics.Enumerative.AlzerRichardsVanishingStirlingSum
 public import MathlibExt.Combinatorics.Enumerative.FubiniNumber
 public import MathlibExt.Combinatorics.Enumerative.SignedStirlingFirst
+public import MathlibExt.Combinatorics.Enumerative.AlzerRichardsIdentitiesSumChooseAddTwoDivChooseMulStirlingSecond
 
 /-!
 # Extensions of some combinatorial identities
@@ -48,31 +49,6 @@ namespace MetaMathlibExt
 
 open Finset Polynomial
 open MathlibExt.Analysis.Ramanujan.Part1Ch5.Entry10bEuleriansymmetry (chapter5EulerEven)
-
-/-- **Alternating Stirling sums with $\binom{n+1}{k+2}$.** Write $S(n, k)$ for the Stirling
-numbers of the second kind and $B_n$ for the Bernoulli numbers, with $B_1 = -1/2$. Let
-$n \ge 1$ be a natural number. Then for every natural number $r$ with $1 \le r \le n$,
-$$
-\sum_{k=0}^{n-1} (-1)^k \frac{\binom{n+1}{k+2}}{\binom{r+k}{k}} S(r+k, k) =
-r B_{r-1} + (n + r) B_r,
-$$
-and
-$$
-\sum_{k=0}^{n-1} (-1)^k \frac{\binom{n+1}{k+2}}{\binom{n+1+k}{k}} S(n+1+k, k) =
-(-1/2)^{n+1} (n+1)! + (n+1) B_n + (2n+1) B_{n+1}.
-$$
-
-Source: Horst Alzer and Kendall C. Richards, *Extensions of Some Combinatorial Identities and
-Various Related Results*, INTEGERS 25 (2025), Article A61, Theorem 4, Equation (6). -/
-theorem_wanted sum_choose_add_two_div_choose_mul_stirlingSecond {n : ℕ} (hn : 1 ≤ n) :
-    (∀ r, 1 ≤ r → r ≤ n → ∑ k ∈ range n, (-1 : ℚ) ^ k *
-        (((n + 1).choose (k + 2) : ℚ) / ((r + k).choose k : ℚ)) *
-          (Nat.stirlingSecond (r + k) k : ℚ) = r * bernoulli (r - 1) + (n + r) * bernoulli r) ∧
-      ∑ k ∈ range n, (-1 : ℚ) ^ k *
-          (((n + 1).choose (k + 2) : ℚ) / ((n + 1 + k).choose k : ℚ)) *
-            (Nat.stirlingSecond (n + 1 + k) k : ℚ) =
-        (-1 / 2 : ℚ) ^ (n + 1) * ((n + 1).factorial : ℚ) + (n + 1) * bernoulli n +
-          (2 * n + 1) * bernoulli (n + 1)
 
 /-- **Alzer–Richards identity for Euler numbers.** Let $n \ge 1$ be an integer. For integers
 $k, i \ge 0$ let $T(k, i) = 2^{-k} \sum_{j=0}^{k} \binom{k}{j} (k-2j)^i$ (with $0^0 = 1$), and
