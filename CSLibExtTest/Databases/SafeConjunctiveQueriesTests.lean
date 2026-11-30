@@ -16,12 +16,16 @@ public import CSLibExt.Databases.SafeConjunctiveQueries
 Queries over a binary relation `R` (relation `0`), with variables `x, y = 0, 1`:
 * The boundary query `Q(x) :-` (head `[x]`, empty body) is not safe. On the empty database
   every one-element tuple is an answer, so the answer set is infinite and leaves the (empty)
-  active domain, while the active-domain semantics gives no answer: the active-domain lemmas do
-  not apply to it.
-* `Q(x, x, 7) :- R(x, y)` is safe; on the facts `R(1, 2)` and `R(3, 4)` its answers are
-  `[1, 1, 7]` and `[3, 3, 7]`, computed by head reconstruction over the active domain
-  `{1, 2, 3, 4, 7}` (the repeated variable repeats its value, the constant `7` is kept).
+  active domain, while the active-domain semantics and `answersFin` give no answer: the
+  active-domain lemmas do not apply to it.
+* `Q(x, x, 7) :- R(x, y)` is safe; on the facts `R(1, 2)` and `R(3, 4)`, with the fact `[9]`
+  in relation `1`, which the query does not name, its answers are `[1, 1, 7]` and
+  `[3, 3, 7]`, computed by head reconstruction over the active domain `{1, 2, 3, 4, 7}` (the
+  repeated variable repeats its value, the constant `7` is kept, `9` is left out).
 * `Q(y, x, y) :- R(x, y)` fixes the head-variable order `[0, 1]`.
+* `Q(x, z) :- R(x, y), S(y, z)`, with `S` relation `1` and `z = 2`, joins two atoms on the
+  body-only variable `y`: on `R(1, 2)`, `R(3, 4)`, `S(2, 3)` and `S(1, 4)` its only answer is
+  `[1, 3]`.
 * `Q(7) :-` (a constant head, empty body) is safe, with the single answer `[7]`.
 -/
 
@@ -92,8 +96,14 @@ theorem answersAdom_boundary : answersAdom emptyDB boundary = ∅ := by
   · intro ht
     simp at ht
 
-/-- The database whose relation `0` holds the facts `R(1, 2)` and `R(3, 4)`. -/
-def twoFacts : DB := fun r => if r = 0 then {[1, 2], [3, 4]} else ∅
+/-- `answersFin` of the boundary query on the empty database is empty, so for this unsafe query
+it is a proper subset of the answer set. -/
+theorem answersFin_boundary : answersFin emptyDB boundary = ∅ := by
+  decide
+
+/-- The database whose relation `0` holds the facts `R(1, 2)` and `R(3, 4)`, and whose
+relation `1` holds the fact `[9]`. -/
+def twoFacts : DB := fun r => if r = 0 then {[1, 2], [3, 4]} else if r = 1 then {[9]} else ∅
 
 /-- `Q(x, x, 7) :- R(x, y)`: a repeated head variable and a head constant. -/
 def repeated : Query := ⟨[.var 0, .var 0, .const 7], [(0, [.var 0, .var 1])]⟩
@@ -114,55 +124,14 @@ theorem reconstruct_repeated : repeated.reconstruct [5] = [5, 5, 7] := by
 theorem activeDomain_repeated : activeDomain twoFacts repeated = {1, 2, 3, 4, 7} := by
   decide
 
+/-- The value `9`, stored only in relation `1`, which the query does not name, is not in the
+active domain. -/
+theorem not_mem_activeDomain_repeated : 9 ∉ activeDomain twoFacts repeated := by
+  decide
+
 /-- The finite answer set, computed over the active domain. -/
 theorem answersFin_repeated : answersFin twoFacts repeated = {[1, 1, 7], [3, 3, 7]} := by
-  have hvo : repeated.varOrder = [0, 1] := by decide
-  have hidx0 : ([0, 1] : List ℕ).idxOf? 0 = some 0 := by decide
-  have hidx1 : ([0, 1] : List ℕ).idxOf? 1 = some 1 := by decide
-  have hbody : repeated.body = [(0, [.var 0, .var 1])] := rfl
-  have h2f : twoFacts 0 = {[1, 2], [3, 4]} := by decide
-  have hrec1 : repeated.reconstruct [1] = [1, 1, 7] := by decide
-  have hrec3 : repeated.reconstruct [3] = [3, 3, 7] := by decide
-  have hadom12 : ∀ x ∈ ([1, 2] : List ℕ), x ∈ activeDomain twoFacts repeated := by
-    intro x hx
-    simp at hx
-    rcases hx with rfl | rfl <;> decide
-  have hadom34 : ∀ x ∈ ([3, 4] : List ℕ), x ∈ activeDomain twoFacts repeated := by
-    intro x hx
-    simp at hx
-    rcases hx with rfl | rfl <;> decide
-  ext l
-  simp only [answersFin, headVals, satisfyingTuples, Finset.mem_image, Finset.mem_filter,
-    mem_tuples, Finset.mem_insert, Finset.mem_singleton]
-  constructor
-  · rintro ⟨hv, hmem, hrec⟩
-    obtain ⟨w, hsatmem, hmap⟩ := hmem
-    obtain ⟨⟨-, -⟩, hsat⟩ := hsatmem
-    rw [hvo] at hsat hmap
-    rw [headOrder_repeated] at hmap
-    simp only [Satisfies] at hsat
-    rw [hbody] at hsat
-    have he0 : extend [0, 1] w 0 0 = w.getD 0 0 := by simp only [extend, hidx0]
-    have he1 : extend [0, 1] w 0 1 = w.getD 1 0 := by simp only [extend, hidx1]
-    have h : [extend [0, 1] w 0 0, extend [0, 1] w 0 1] ∈ twoFacts 0 :=
-      hsat (0, [.var 0, .var 1]) (by simp)
-    rw [he0, he1, h2f, Finset.mem_insert, Finset.mem_singleton] at h
-    simp only [List.map_cons, List.map_nil] at hmap
-    rw [he0] at hmap
-    rcases h with h | h <;> rw [List.cons_eq_cons] at h
-    · obtain ⟨hg0, -⟩ := h
-      rw [hg0] at hmap
-      subst hmap
-      rw [hrec1] at hrec
-      exact Or.inl hrec.symm
-    · obtain ⟨hg0, -⟩ := h
-      rw [hg0] at hmap
-      subst hmap
-      rw [hrec3] at hrec
-      exact Or.inr hrec.symm
-  · rintro (rfl | rfl)
-    · exact ⟨[1], ⟨[1, 2], ⟨⟨by decide, hadom12⟩, by decide⟩, by decide⟩, hrec1⟩
-    · exact ⟨[3], ⟨[3, 4], ⟨⟨by decide, hadom34⟩, by decide⟩, by decide⟩, hrec3⟩
+  decide
 
 /-- The answer set of `Q(x, x, 7) :- R(x, y)` on `twoFacts`, read off `coe_answersFin`. -/
 theorem answers_repeated : answers twoFacts repeated = {[1, 1, 7], [3, 3, 7]} := by
@@ -181,7 +150,29 @@ theorem headOrder_swapped : swapped.headOrder = [0, 1] := by
 theorem reconstruct_swapped : swapped.reconstruct [1, 2] = [2, 1, 2] := by
   decide
 
-/-- Extending no variable gives the default, even with surplus values. -/
+/-- The database with `R(1, 2)` and `R(3, 4)` in relation `0` and `S(2, 3)` and `S(1, 4)` in
+relation `1`. -/
+def joinFacts : DB := fun r =>
+  if r = 0 then {[1, 2], [3, 4]} else if r = 1 then {[2, 3], [1, 4]} else ∅
+
+/-- `Q(x, z) :- R(x, y), S(y, z)`, with `x, y, z = 0, 1, 2`: two atoms share the body-only
+variable `y`. -/
+def joinQuery : Query := ⟨[.var 0, .var 2], [(0, [.var 0, .var 1]), (1, [.var 1, .var 2])]⟩
+
+/-- `Q(x, z) :- R(x, y), S(y, z)` is safe. -/
+theorem safe_joinQuery : joinQuery.Safe := by
+  decide
+
+/-- Both atoms are checked under one assignment: only `R(1, 2)` and `S(2, 3)` agree on `y`. -/
+theorem answersFin_joinQuery : answersFin joinFacts joinQuery = {[1, 3]} := by
+  decide +kernel
+
+/-- The answer set of `Q(x, z) :- R(x, y), S(y, z)` on `joinFacts`, read off `coe_answersFin`. -/
+theorem answers_joinQuery : answers joinFacts joinQuery = {[1, 3]} := by
+  rw [← coe_answersFin safe_joinQuery, answersFin_joinQuery]
+  simp
+
+/-- The unused `7` does not replace the default `0`. -/
 theorem extend_nil_surplus : extend [] [7] 0 42 = 0 := by
   decide
 
