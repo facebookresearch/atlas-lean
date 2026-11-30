@@ -5,6 +5,7 @@ Direct products of groups and their internal recognition, and the dihedral group
 - [Direct product of two groups](direct-product-of-groups.md)
 - [Recognition of a group as the direct product of two normal subgroups](internal-direct-product-criterion.md)
 - [Elements of two normal subgroups with trivial intersection commute](commuting-elements-of-disjoint-normal-subgroups.md)
+- [Dihedral group](dihedral-group.md)
 
 ## In Mathlib
 

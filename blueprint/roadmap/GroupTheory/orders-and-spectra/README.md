@@ -22,3 +22,4 @@ Arithmetic of finite groups through orders: cyclic numbers and groups of a given
 - [Sums of element orders](sums-of-element-orders/README.md)
 - [Totient sums of element orders](totient-sums-of-element-orders/README.md)
 - [The integer powers of a group element that equal the identity are the multiples of its order](element-order-divides-exponent.md)
+- [Orders of elements and the exponent](element-orders/README.md)
