@@ -22,6 +22,10 @@ public import CSLibExt.Languages.LambdaCalculus.SystemT.TotalFunctions
 * T4: a closed normal term of type `nat` other than `zero` is the numeral of a successor.
 * T5: a recursor term at the arrow type `nat ⇒ nat` reduces to a normal abstraction.
 * T6: `ackT` is reducible.
+* T7: the function that `defines_total_function` gives for the successor abstraction is
+  `n ↦ n + 1`.
+* T8: a recursor on the numeral `2` with base `zero` and step `λx. λy. x` reduces to the numeral
+  `0`, which pins the argument order of the recursor step.
 -/
 
 @[expose] public section
@@ -115,5 +119,35 @@ example : Reducible (Ty.nat ⇒ Ty.nat ⇒ Ty.nat) (ackT : Tm [] _) := by
   have h := reducible_subst (ackT : Tm [] (Ty.nat ⇒ Ty.nat ⇒ Ty.nat)) Sub.id
     fun x => reducible_var x
   rwa [Tm.subst_id] at h
+
+/-- The successor abstraction $\lambda x.\,\mathsf{succ}\,x$. -/
+abbrev succAbs : Tm [] (Ty.nat ⇒ Ty.nat) := .lam (.succ (.var .zero))
+
+/-- **T7: the function defined by the successor abstraction.** The function that
+`defines_total_function` gives for $\lambda x.\,\mathsf{succ}\,x$ sends $n$ to $n + 1$: one
+beta step takes the application to the numeral of $n + 1$, and a closed term reduces to at most
+one numeral. -/
+example : ∃ f : ℕ → ℕ, (∀ n, Steps (.app succAbs (numeral n)) (numeral (f n))) ∧
+    ∀ n, f n = n + 1 := by
+  obtain ⟨f, hf, -⟩ := defines_total_function succAbs
+  exact ⟨f, hf, fun n => numeral_unique (hf n) (.single .beta)⟩
+
+/-- The recursor $\mathsf{R}\,\mathsf{zero}\,(\lambda x.\,\lambda y.\,x)\,\underline{2}$. -/
+abbrev recTwo : Tm [] .nat := .natRec .zero (.lam (.lam (.var (.succ .zero)))) (numeral 2)
+
+/-- **T8: the recursor step takes the recursive result first.** With the step
+$\mathsf{R}\,u\,v\,(\mathsf{succ}\,k) \to v\,(\mathsf{R}\,u\,v\,k)\,k$ and
+$v = \lambda x.\,\lambda y.\,x$, the recursor on $\underline{2}$ with base $\mathsf{zero}$
+reduces to $\underline{0}$ in seven steps. -/
+theorem recTwo_steps : Steps recTwo (numeral 0) :=
+  .head .natRecSucc (.head (.appFun .beta) (.head .beta (.head .natRecSucc
+    (.head (.appFun .beta) (.head .beta (.single .natRecZero))))))
+
+/-- **T8: the recursor on two does not reduce to one.** With the other argument order,
+$v\,k\,(\mathsf{R}\,u\,v\,k)$, the same term would compute $\underline{1}$. -/
+example : ¬ Steps recTwo (numeral 1) := fun h => absurd (numeral_unique h recTwo_steps) (by decide)
+
+/-- **T8: the denotation agrees.** The recursor on two denotes $0$. -/
+example : (show ℕ from recTwo.denote Env.empty) = 0 := rfl
 
 end Cslib.Languages.LambdaCalculus.SystemT.StrongNormalizationTests
