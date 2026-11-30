@@ -24,7 +24,7 @@ and only if it is forced by some condition in $G$.
 
 ## Proof depends on
 
-[Rasiowa–Sikorski lemma](../../../Order/lattices-boolean-algebras/rasiowa-sikorski-lemma.md)
+- [Rasiowa–Sikorski lemma](../../../Order/lattices-boolean-algebras/rasiowa-sikorski-lemma.md)
 
 ## Sources
 

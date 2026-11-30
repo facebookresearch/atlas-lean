@@ -4,15 +4,15 @@ A formula of the language of set theory is *strictly $\Sigma_1$* if it has the f
 $\exists \vec y\ \psi(\vec y, \vec x)$ with $\psi$ a $\Delta_0$ formula, and *strictly $\Pi_1$* if it
 has the form $\forall \vec y\ \psi(\vec y, \vec x)$ with $\psi$ a $\Delta_0$ formula; a *$\Sigma_1$*
 (resp. *$\Pi_1$*) formula is one that ZF proves equivalent to a strictly $\Sigma_1$ (resp.
-strictly $\Pi_1$) formula. Let $C$ be a class such that ZF proves that $C$ is transitive. Then for
-every strictly $\Sigma_1$ formula $\varphi(\vec x)$,
+strictly $\Pi_1$) formula. Let $C_{\vec p}$ be a class defined by a formula $C(x, \vec p)$ with
+parameters $\vec p$. Then for every strictly $\Sigma_1$ formula $\varphi(\vec x)$,
 
-$$\mathrm{ZF} \vdash \forall \vec x \in C\ \bigl(\varphi^C(\vec x) \to \varphi(\vec x)\bigr),$$
+$$\mathrm{ZF} \vdash \forall \vec p\,\bigl(C_{\vec p} \text{ is transitive} \to \forall \vec x \in C_{\vec p}\ (\varphi^{C_{\vec p}}(\vec x) \to \varphi(\vec x))\bigr),$$
 
-and for every strictly $\Pi_1$ formula $\varphi(\vec x)$,
-$\mathrm{ZF} \vdash \forall \vec x \in C\ (\varphi(\vec x) \to \varphi^C(\vec x))$. If $C$ is moreover a
-transitive model of ZF, the same holds for $\Sigma_1$ and $\Pi_1$ formulas, since the equivalences
-witnessing these classes then hold in $C$ as well; hence $\Delta_1$ formulas, those both $\Sigma_1$
+and dually for every strictly $\Pi_1$ formula $\varphi(\vec x)$, with
+$\varphi(\vec x) \to \varphi^{C_{\vec p}}(\vec x)$. If $C_{\vec p}$ is moreover a transitive model of ZF,
+the same holds for $\Sigma_1$ and $\Pi_1$ formulas, since the equivalences
+witnessing these classes then hold in $C_{\vec p}$ as well; hence $\Delta_1$ formulas, those both $\Sigma_1$
 and $\Pi_1$, are absolute for transitive models of ZF.
 
 ## Depends on

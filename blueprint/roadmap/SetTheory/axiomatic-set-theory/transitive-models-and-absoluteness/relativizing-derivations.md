@@ -1,19 +1,24 @@
 # Relativizing derivations to a nonempty class
 
-Let $T$ be a first-order theory in a language containing $\in$ and $C$ a class of $T$ (a formula
-$C(x)$ without parameters) such that $T \vdash \exists x\, C(x)$. If $\varphi_1, \dots, \varphi_n$
-and $\psi$ are sentences whose symbols are compatible with $C$ and $\psi$ follows from
-$\varphi_1, \dots, \varphi_n$ in first-order logic, then
+Let $T$ be a first-order theory in a language containing $\in$, let $C(x, \vec p)$ be a formula
+defining, for each value of the parameters $\vec p$, a class $C_{\vec p}$, and let $\theta(\vec p)$ be a
+formula such that $T \vdash \forall \vec p\,(\theta(\vec p) \to \exists x\, C(x, \vec p))$. If
+$\varphi_1, \dots, \varphi_n$ and $\psi$ are sentences of the language of set theory and $\psi$
+follows from $\varphi_1, \dots, \varphi_n$ in first-order logic, then
 
-$$T \vdash \varphi_1^C \land \dots \land \varphi_n^C \to \psi^C.$$
+$$T \vdash \forall \vec p\,\bigl(\theta(\vec p) \to (\varphi_1^{C_{\vec p}} \land \dots \land \varphi_n^{C_{\vec p}} \to \psi^{C_{\vec p}})\bigr).$$
 
-Consequently, if $T'$ is a theory such that $T \vdash \varphi^C$ for every axiom $\varphi$ of $T'$
-($C$ is an inner model of $T'$ in $T$), then $T'$ is consistent relative to $T$: if $T$ is
+Consequently, let $T'$ be a theory in the language of set theory such that
+$T \vdash \forall \vec p\,(\theta(\vec p) \to \varphi^{C_{\vec p}})$ for every axiom $\varphi$ of
+$T'$, and $T \vdash \exists \vec p\ \theta(\vec p)$. Then $T'$ is consistent relative to $T$: if $T$ is
 consistent, so is $T'$. Indeed a derivation of a contradiction from finitely many axioms of $T'$
-relativizes to a derivation of a contradiction in $T$.
+relativizes, for parameters satisfying $\theta$, to a contradiction in $T$.
 
-The same argument applies to a constant naming a set, or a set defined in $T$ such as a generic
-extension $M[G]$ in a theory with a countable transitive model constant $M$, in place of $C$.
+Without parameters, with $\theta$ true, this says that an inner model $C$ of $T'$ in $T$ gives the
+relative consistency of $T'$. With parameters it covers forcing: in the theory with a countable
+transitive model constant $M$, take $\theta(G)$ to say that $G$ is an $M$-generic filter on a given
+forcing notion in $M$ and $C_G = M[G]$; that theory proves $\exists G\ \theta(G)$ but defines no
+particular $G$.
 
 ## Depends on
 
@@ -29,5 +34,5 @@ extension $M[G]$ in a theory with a countable transitive model constant $M$, in 
   Definition 1.22 and Proposition 1.23 (relative consistency using an inner model),
   <https://www.fing.edu.uy/~amiquel/forcing/forcing-chap1.pdf>.
 - Peter Koepke, *Models of Set Theory I*, lecture notes, University of Bonn, summer semester 2013,
-  Section 2, Lemma 2, and Section 7, the proof of Theorem 40 (the same transfer for a set variable
-  $M$), <http://www.math.uni-bonn.de/ag/logik/teaching/2013SS/models_of_set_theory_1/Skript.pdf>.
+  Section 2, Lemma 2 (relativization of derivable formulas to a nonempty term, which may contain
+  parameters), and Section 7, the proof of Theorem 40 (the transfer for a set variable $M$), <http://www.math.uni-bonn.de/ag/logik/teaching/2013SS/models_of_set_theory_1/Skript.pdf>.

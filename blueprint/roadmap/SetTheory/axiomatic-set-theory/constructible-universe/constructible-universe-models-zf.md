@@ -19,6 +19,7 @@ Replacement. No choice principle is assumed.
 - [Lévy reflection theorem](../transitive-models-and-absoluteness/reflection-theorem.md)
 - [Δ₀ formulas are absolute for transitive classes](../transitive-models-and-absoluteness/delta-zero-absoluteness.md)
 - [Every ordinal is constructible](every-ordinal-is-constructible.md)
+- [Internal satisfaction agrees with relativization](../transitive-models-and-absoluteness/internal-satisfaction-agrees-with-relativization.md)
 
 ## Sources
 

@@ -13,6 +13,7 @@ In particular $\alpha \subseteq L_\alpha$, and $L$ is a proper class.
 ## Proof depends on
 
 - [Δ₀ formulas are absolute for transitive classes](../transitive-models-and-absoluteness/delta-zero-absoluteness.md)
+- [Internal satisfaction agrees with relativization](../transitive-models-and-absoluteness/internal-satisfaction-agrees-with-relativization.md)
 
 ## Sources
 
