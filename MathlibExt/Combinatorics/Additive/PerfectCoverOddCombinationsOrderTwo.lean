@@ -30,22 +30,13 @@ distinct nonzero element of order two.
   The zero-sum step uses the odd replacements from the proof of Theorem 15(a) (p. 8) and
   uses Lemma 11 (p. 6) via `isPerfectMCover_cons_oddMultiple` in
   `MathlibExt.Combinatorics.Additive.PerfectSubsetSumCoverOddMultiple`.
-* The reindexing proof adapts the private `coverCount_reindex` from
+* Reindexing uses `coverCount_reindex` from
   `MathlibExt.Combinatorics.Additive.PerfectSubsetSumCover`.
 -/
 
 namespace MetaMathlibExt
 
 open PerfectSubsetSumCover
-
-private theorem coverCount_comp_equiv_for_oddScale {ι κ G : Type*} [Fintype ι] [Fintype κ]
-    [AddCommGroup G] [DecidableEq G] (e : ι ≃ κ) (s : κ → G) (g : G) :
-    coverCount (s ∘ e) g = coverCount s g := by
-  unfold coverCount
-  rw [← Fintype.card_subtype, ← Fintype.card_subtype]
-  apply Fintype.card_congr (Equiv.subtypeEquiv (Equiv.finsetCongr e) ?_)
-  intro I
-  simp [Equiv.finsetCongr_apply, Finset.sum_map]
 
 private theorem isPerfectMCover_one_update_zsmul_odd {ι G : Type*} [Fintype ι] [DecidableEq ι]
     [AddCommGroup G] [DecidableEq G] {s : ι → G} (hs : IsPerfectMCover 1 s) (i : ι)
@@ -71,13 +62,13 @@ private theorem isPerfectMCover_one_update_zsmul_odd {ι G : Type*} [Fintype ι]
       simp [hne, t]
   have hbase : IsPerfectMCover (2 ^ 0) (Fin.cons (s i) t) := by
     intro g
-    rw [← hcons, coverCount_comp_equiv_for_oddScale]
+    rw [← hcons, coverCount_reindex]
     exact hs g
   have hscaled := isPerfectMCover_cons_oddMultiple hbase (b := c • s i) (by
     obtain ⟨j, hj⟩ := hc
     exact ⟨j, by rw [hj, two_mul]⟩)
   intro g
-  rw [← coverCount_comp_equiv_for_oddScale e, hupdate]
+  rw [← coverCount_reindex e, hupdate]
   exact hscaled g
 
 private theorem eq_empty_of_sum_eq_zero_in_perfectCover {ι G : Type*} [Fintype ι] [AddCommGroup G]
