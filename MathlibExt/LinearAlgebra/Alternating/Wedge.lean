@@ -70,6 +70,7 @@ cancelled.
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013),
   Proposition 14.11 (a)–(c) and (e).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
