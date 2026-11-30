@@ -52,6 +52,14 @@ example : ERealScoringRule.expectedScore (Fin 2) (logRule (Fin 2)) (fun _ => 1 /
       by_cases hi : i = 0 <;> simp [hi]
     · simp
 
+-- The embedded quadratic rule's expected score is the real one: the uniform belief
+-- reporting uniformly on two outcomes scores `1/4`.
+example : ERealScoringRule.expectedScore (Fin 2) (ofReal (Fin 2) (quadraticRule (Fin 2)))
+    (fun _ => 1 / 2) (fun _ => 1 / 2) = ((1 / 4 : ℝ) : EReal) := by
+  rw [expectedScore_ofReal]
+  simp only [MathlibExt.GameTheory.ProperScoring.expectedScore, quadraticRule, Fin.sum_univ_two]
+  norm_num
+
 -- The embedded real quadratic rule is strictly proper in the extended sense.
 example : IsStrictlyProper (Fin 3) (ofReal (Fin 3) (quadraticRule (Fin 3))) :=
   (isStrictlyProper_ofReal_iff (Fin 3) (quadraticRule (Fin 3))).mpr

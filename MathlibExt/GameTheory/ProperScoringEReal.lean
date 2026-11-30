@@ -205,7 +205,8 @@ private theorem ereal_coe_mul_lt_mul_left_of_pos (a : ℝ) (ha : 0 < a) {u v : E
 def ofReal (X : Type*) (S : ScoringRule X) : ERealScoringRule X :=
   fun q i => (S q i : EReal)
 
-/-- X2: the expected scores of `ofReal X S` are the real expected scores of `S`. -/
+/-- X2: on a finite outcome type, the expected scores of `ofReal X S` are the real expected
+scores of `S`. -/
 theorem expectedScore_ofReal (X : Type*) [Fintype X] (S : ScoringRule X) (p q : X → ℝ) :
     expectedScore X (ofReal X S) p q = (ProperScoring.expectedScore X S p q : EReal) := by
   simp only [expectedScore, ofReal, ← EReal.coe_mul, ← EReal.coe_finsetSum,
@@ -252,8 +253,9 @@ theorem isStrictlyProper_ofReal_iff (X : Type*) [Fintype X] (S : ScoringRule X) 
 
 /-! ### Expectation arithmetic (X3) -/
 
-/-- X3: support violations. For a probability distribution `p` (the belief), the expected score
-of reporting `q` is `⊥` if and only if `p i > 0` and `S q i = ⊥` for some outcome `i`. -/
+/-- X3: support violations, on a finite outcome type. For a probability distribution `p` (the
+belief), the expected score of reporting `q` is `⊥` if and only if `p i > 0` and `S q i = ⊥`
+for some outcome `i`. -/
 theorem expectedScore_eq_bot_iff (X : Type*) [Fintype X] (S : ERealScoringRule X)
     (p q : X → ℝ) (hp : IsSimplex p) :
     expectedScore X S p q = ⊥ ↔ ∃ i, 0 < p i ∧ S q i = ⊥ := by
@@ -274,8 +276,8 @@ theorem expectedScore_eq_bot_iff (X : Type*) [Fintype X] (S : ERealScoringRule X
     rw [hSq]
     exact EReal.mul_bot_of_pos (EReal.coe_pos.mpr hpos)
 
-/-- X3: for a regular rule and probability distributions `p` (the belief) and `q` (the report),
-the expected score is not `⊤`. -/
+/-- X3: on a finite outcome type, for a regular rule and probability distributions `p` (the
+belief) and `q` (the report), the expected score is not `⊤`. -/
 theorem expectedScore_ne_top (X : Type*) [Fintype X] (S : ERealScoringRule X)
     (hS : IsRegular X S) (p q : X → ℝ) (hp : IsSimplex p) (hq : IsSimplex q) :
     expectedScore X S p q ≠ ⊤ := by
@@ -290,7 +292,8 @@ theorem expectedScore_ne_top (X : Type*) [Fintype X] (S : ERealScoringRule X)
   exact ⟨Or.inl (EReal.coe_ne_bot _), Or.inl (EReal.coe_nonneg.mpr (hp0 i)),
     Or.inl (EReal.coe_ne_top _), Or.inr hSq⟩
 
-/-- X3: the self-expected score of a regular rule at a probability distribution is finite. -/
+/-- X3: on a finite outcome type, the self-expected score of a regular rule at a probability
+distribution is finite. -/
 theorem exists_expectedScore_self_eq_coe (X : Type*) [Fintype X] (S : ERealScoringRule X)
     (hS : IsRegular X S) (p : X → ℝ) (hp : IsSimplex p) :
     ∃ r : ℝ, expectedScore X S p p = r := by
@@ -985,8 +988,9 @@ theorem isRegular_logRule (X : Type*) [Fintype X] : IsRegular X (logRule X) := b
     rw [ENNReal.log_eq_bot_iff, ENNReal.ofReal_eq_zero] at hbot'
     exact le_antisymm hbot' (hq0 i)
 
-/-- X7: for probability distributions `p` (the belief) and `q` (the report), the expected
-logarithmic score is `⊥` if and only if `0 < p i` and `q i = 0` for some outcome `i`. -/
+/-- X7: on a finite outcome type, for probability distributions `p` (the belief) and `q` (the
+report), the expected logarithmic score is `⊥` if and only if `0 < p i` and `q i = 0` for some
+outcome `i`. -/
 theorem expectedScore_logRule_eq_bot_iff (X : Type*) [Fintype X] (p q : X → ℝ)
     (hp : IsSimplex p) (hq : IsSimplex q) :
     expectedScore X (logRule X) p q = ⊥ ↔ ∃ i, 0 < p i ∧ q i = 0 := by
@@ -997,8 +1001,8 @@ theorem expectedScore_logRule_eq_bot_iff (X : Type*) [Fintype X] (p q : X → �
   · rintro ⟨i, hpos, hzero⟩
     exact ⟨i, hpos, logRule_of_eq_zero X q i hzero⟩
 
-/-- X7: the logarithmic rule with scores in `EReal` is strictly proper on the whole probability
-simplex. -/
+/-- X7: on a finite outcome type, the logarithmic rule with scores in `EReal` is strictly
+proper on the whole probability simplex. -/
 theorem isStrictlyProper_logRule (X : Type*) [Fintype X] :
     IsStrictlyProper X (logRule X) := by
   classical
