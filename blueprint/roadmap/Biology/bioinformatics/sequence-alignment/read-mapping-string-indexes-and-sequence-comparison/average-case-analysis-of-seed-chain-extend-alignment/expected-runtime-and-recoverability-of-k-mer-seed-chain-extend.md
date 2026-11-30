@@ -1,8 +1,24 @@
 # Expected runtime and recoverability of k-mer seed-chain-extend
 
-**Model.** Let $S = x_1 \cdots x_{n+k-1}$ be a uniformly random string of i.i.d. letters over a DNA alphabet, and let $S'$ be its substring of length $m + k - 1$ starting at a fixed position, with each character independently substituted by a different letter with probability $\theta$ (no indels); $S$ and $S'$ contain $n$ and $m$ $k$-mers. Seed-chain-extend takes the $k$-mers as seeds, forms *anchors* (exact $k$-mer matches between $S'$ and $S$), computes an optimal *chain* (a maximum-score colinear set of anchors), and fills gaps between consecutive chained anchors by quadratic-time dynamic-programming *extension*. The *recoverability* of a chain is the fraction of homologous base pairs lying in regions the chain can align.
+**Model.** Let $S = x_1 \cdots x_{n+k-1}$ be a uniformly random string of i.i.d. letters over the DNA alphabet ($\sigma = 4$), and let $S'$ be a copy of its substring $S[p+1..p+m+k-1]$, with each character independently substituted by a different letter with probability $\theta$ (no indels). Index the positions of $S'$ by their homologous positions $p+1, \dots, p+m+k-1$ on $S$; then $S$ and $S'$ contain $n$ and $m$ $k$-mers. Seed-chain-extend takes the $k$-mers as seeds and forms *anchors* $(i, j)$, meaning that the $k$-mers of $S$ and $S'$ starting at positions $i$ and $j$ are equal. A *chain* is a sequence of anchors $C = ((i_1,j_1),\dots,(i_u,j_u))$ with $i_\ell < i_{\ell+1}$ and $j_\ell < j_{\ell+1}$ for all $\ell$ (consecutive anchors may overlap), and its linear-gap score is
 
-**Theorem.** Assume $\theta < 0.206$, set $\alpha = -\log_4(1 - \theta)$, choose $C > \frac{2}{1 - 2\alpha}$, and assume $m = \Omega(n^{2C\alpha + \epsilon})$ for some $\epsilon > 0$, with the longer string already seeded. Taking $k = C\log n$ and the chaining gap parameter as specified in the source,
+$$\mathrm{score}(C) = u - \zeta\big[(i_u - i_1) + (j_u - j_1)\big]$$
+
+for a gap parameter $\zeta > 0$; an *optimal chain* maximizes this score. Extension fills the gaps between consecutive chained anchors by quadratic-time dynamic programming, without extending past the ends of the chain, so the base pairs a chain can align are
+
+$$\mathrm{Align}(C) = \bigcup_{\ell=1}^{u}\{(i_\ell + t,\ j_\ell + t) : 0 \le t \le k-1\} \ \cup\ \bigcup_{\ell=1}^{u-1}[i_\ell + k\,..\,i_{\ell+1} - 1] \times [j_\ell + k\,..\,j_{\ell+1} - 1],$$
+
+where a gap rectangle is empty when the anchors overlap. With the homologous diagonal $D_H = \{(x, x) : p+1 \le x \le p+|S'|\}$, the *recoverability* of $C$ is
+
+$$R(C) = \frac{|\mathrm{Align}(C) \cap D_H|}{|S'|},$$
+
+the fraction of homologous base pairs lying in regions the chain can align.
+
+**Theorem.** Assume $\theta < 0.206$, set $\alpha = -\log_4(1 - \theta)$, choose $C > \frac{2}{1 - 2\alpha}$, and assume $m = \Omega(n^{2C\alpha + \epsilon})$ and $m < n$ for some $\epsilon > 0$, with the longer string already seeded. Take $k = C\log_4 n$ (so $4^k = n^C$ and $(1-\theta)^k = n^{-C\alpha}$) and the gap parameter
+
+$$\zeta = \frac{1}{6\,g(n)}, \qquad g(n) = \frac{50}{8}\,C\,\log_4(n)\,\ln(n)\,n^{C\alpha}.$$
+
+Then
 
 - the expected extension time is $O(m\, n^{C\alpha}\log n)$;
 - the expected optimal chaining time is $O(m\, n^{-C\alpha}\log m)$;

@@ -14,7 +14,7 @@ with the convention $0\log 0 = 0$.
 
 **Proposition.**
 1. Every summand satisfies $f(w^X_{k,t})\log_2\frac{2f(w^X_{k,t})}{f(w^X_{k,t})+f(w^Y_{k,t})} \le f(w^X_{k,t}) \le 1$; in particular $\mathrm{gre}_k$ is finite for all profiles, unlike the Kullback–Leibler divergence, which is infinite when $f^Y$ vanishes where $f^X$ does not.
-2. $\mathrm{gre}_k(X,Y) = \mathrm{KL}\big(F^X_k \,\big\|\, \tfrac12(F^X_k + F^Y_k)\big) \ge 0$, so $\mathrm{gre}_k(X,Y) + \mathrm{gre}_k(Y,X)$ is twice the Jensen–Shannon divergence of the two profiles and lies in $[0,2]$, with equality to $0$ iff $F^X_k = F^Y_k$.
+2. With $\mathrm{KL}$ the Kullback–Leibler divergence in natural logarithms, $\mathrm{gre}_k(X,Y) = \frac{1}{\ln 2}\,\mathrm{KL}\big(F^X_k \,\big\|\, \tfrac12(F^X_k + F^Y_k)\big) \ge 0$, the same divergence measured in bits. Hence $\mathrm{gre}_k(X,Y) + \mathrm{gre}_k(Y,X)$ is twice the Jensen–Shannon divergence of the two profiles in bits (base-2 logarithms) and lies in $[0,2]$, with equality to $0$ iff $F^X_k = F^Y_k$. For example, the profiles $(1,0)$ and $(0,1)$ give $\mathrm{gre}_k = 1$, while the natural-log divergence to their midpoint is $\ln 2$.
 
 ## Depends on
 
@@ -26,7 +26,7 @@ with the convention $0\log 0 = 0$.
 
 ## Expansion
 
-Writing $\log_2\frac{2p}{p+q} = 1 + \log_2\frac{p}{p+q}$ and using $p/(p+q) \le 1$ gives part 1. Part 2 is the definition of relative entropy against the midpoint distribution $M = (P+Q)/2$; non-negativity follows from Jensen's inequality, and each relative entropy to $M$ is at most $1$ bit because $P \le 2M$. The symmetric form is therefore a bounded divergence that handles words absent from one sequence, which matters for short proteins at $k \ge 2$ where most of the $20^k$ words do not occur.
+Writing $\log_2\frac{2p}{p+q} = 1 + \log_2\frac{p}{p+q}$ and using $p/(p+q) \le 1$ gives part 1. Part 2 is the definition of relative entropy against the midpoint distribution $M = (P+Q)/2$, converted from natural logarithms to bits by $\log_2 x = \ln x / \ln 2$; non-negativity follows from Jensen's inequality, and each relative entropy to $M$ is at most $1$ bit because $P \le 2M$. The symmetric form is therefore a bounded divergence that handles words absent from one sequence, which matters for short proteins at $k \ge 2$ where most of the $20^k$ words do not occur.
 
 ## Sources
 
