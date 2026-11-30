@@ -51,6 +51,7 @@ of the derivative; here forms of every degree are Mathlib's alternating-map-valu
 
 * J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Springer GTM 176 (2018),
   Lemma B.14 (the Poincaré lemma).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
