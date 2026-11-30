@@ -9,17 +9,6 @@ In particular $\omega(D) - 1 \le v_2(h(D))$, where $v_2(h(D))$ is the largest in
 The source deduces it from genus theory: the subgroup of elements of order dividing $2$ in the
 class group $\mathrm{cl}(D)$, whose order is $h(D)$, has exactly $2^{\omega(D) - 1}$ elements.
 
-## Depends on
-
-- [Gauss class number of a discriminant](kronecker-s-class-number-sums/gauss-class-number.md)
-- [Fundamental imaginary quadratic discriminant](../../algebraic-number-theory/quadratic-fields/imaginary-quadratic-discriminants/is-fundamental-imaginary-quadratic-discr.md)
-- [Prime number](../../primes-primality/prime-number.md)
-
-## Proof depends on
-
-- [Number of primitive reduced forms with $b = 0$, $b = a$ or $a = c$](binary-quadratic-forms/ncard-ambiguous-reduced-forms.md), which counts $2^{\omega(D) - 1}$ such forms of discriminant $D$ for every fundamental $D < 0$, as then $|D| \not\equiv 12 \pmod{16}$ and $|D| \not\equiv 0 \pmod{32}$
-- [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../../GroupTheory/group-basics/lagrange-theorem.md), for $|C(D)[2]|$ dividing $|C(D)| = h(D)$
-
 ## Sources
 
 - Guy Fowler, *Some uniform effective results on André–Oort for sums of powers in* $\mathbb{C}^n$, Math. Proc. Cambridge Philos. Soc. 180 (2026), 607–641, [proof of Proposition 2.6, p. 615](https://doi.org/10.1017/S0305004125101825), citing David A. Cox, *Primes of the form* $x^2 + ny^2$*: Fermat, class field theory, and complex multiplication*, 3rd ed., AMS Chelsea Publishing, Providence, RI, 2022, Proposition 3.11 and Theorem 6.1.
