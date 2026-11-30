@@ -17,9 +17,10 @@ import MathlibExt.NumberTheory.ModularForms.ModularPolynomial.JExpansion
 /-!
 # The conjugates of `j(Nτ)` in normal form
 
-`WLight.exists_jFunction_heckeDiagMatrix_smul_eq`: for `N > 0` and `γ ∈ SL₂(ℤ)` with right coset
-representative `!![a, b; 0, d] ∈ C_N` (`WLight.gamma0RightCosetsEquiv`), `j(Nγτ) = j((aτ + b)/d)`
-for every `τ` in the upper half-plane, with `a d = N` and `a, d > 0`.
+`WLight.exists_jFunction_heckeDiagMatrix_smul_eq`: for `N > 0` and `γ ∈ SL₂(ℤ)`, let
+`!![a, b; 0, d]` be the matrix in `C_N` corresponding to the right coset `Γ₀(N) γ` under
+`WLight.gamma0RightCosetsEquiv`. Then `j(Nγτ) = j((aτ + b)/d)` for every `τ` in the upper
+half-plane, with `a d = N` and `a, d > 0`.
 
 By `WLight.exists_mul_eq_gamma0RightCosetsEquiv`, `!![N, 0; 0, 1] γ = δ !![a, b; 0, d]` for some
 `δ ∈ SL₂(ℤ)`, so `Nγτ = δ((aτ + b)/d)`, and `j` is invariant under `SL₂(ℤ)`
@@ -28,9 +29,11 @@ By `WLight.exists_mul_eq_gamma0RightCosetsEquiv`, `!![N, 0; 0, 1] γ = δ !![a, 
 ## References
 
 * J. S. Milne, *Modular Functions and Modular Forms*, version 1.31 (2017), proof of Theorem 6.1,
-  p. 89 (cited as stated).
+  p. 89, after (12), for the identity `j(Nγz) = j((az + b)/d)` with integers `a, b, d` and
+  `ad = N` (cited as stated).
 * A. V. Sutherland, *18.783 Elliptic Curves*, MIT OpenCourseWare, Fall 2025, Lecture 19, proof
-  of Theorem 19.14 and Definition 19.15, pp. 6–7 (cited as stated).
+  of Theorem 19.14 and Definition 19.15, pp. 6–7, for indexing the conjugates `j(Nγᵢτ)` of
+  `j(Nτ)` by right coset representatives `γᵢ` of `Γ₀(N)` in `SL₂(ℤ)`.
 -/
 
 @[expose] public section
@@ -52,8 +55,8 @@ private theorem coe_upperTriangularGL_smul {a b d : ℝ} (ha : 0 < a) (hd : 0 < 
   simp [num, denom, ModularForm.upperTriangularGL, Matrix.GeneralLinearGroup.mkOfDetNeZero]
 
 /-- **The conjugates of `j(Nτ)` in normal form.** Let `N > 0` and `γ ∈ SL₂(ℤ)`, and let
-`!![a, b; 0, d] ∈ C_N` be the representative of the right coset `Γ₀(N) γ`
-(`WLight.gamma0RightCosetsEquiv`). Then `a, d > 0`, `a d = N`, and for every `τ` in the upper
+`!![a, b; 0, d]` be the matrix in `C_N` corresponding to the right coset `Γ₀(N) γ` under
+`WLight.gamma0RightCosetsEquiv`. Then `a, d > 0`, `a d = N`, and for every `τ` in the upper
 half-plane
 
 `j(N γτ) = j((aτ + b)/d)`,
@@ -62,8 +65,8 @@ where `j = E₄³/Δ` is `WLight.jFunction`, `Nτ` is `ModularForm.heckeDiagMatr
 `(aτ + b)/d` is `ModularForm.upperTriangularGL a b d _ • τ`.
 
 Source: J. S. Milne, *Modular Functions and Modular Forms*, version 1.31 (2017), proof of
-Theorem 6.1, p. 89 ("`j(Nγz) = j((az + b)/d)` for some integers `a, b, d` with `ad = N`"),
-cited as stated. -/
+Theorem 6.1, p. 89, after (12) ("`j(Nγz) = j((az + b)/d)` for some integers `a, b, d` with
+`ad = N`"), cited as stated. -/
 theorem exists_jFunction_heckeDiagMatrix_smul_eq (N : ℕ) [NeZero N] (γ : SL(2, ℤ)) :
     ∃ a b d : ℤ, ∃ (ha : 0 < (a : ℝ)) (hd : 0 < (d : ℝ)),
       (gamma0RightCosetsEquiv N (Quotient.mk _ γ) : Matrix (Fin 2) (Fin 2) ℤ) = !![a, b; 0, d] ∧
