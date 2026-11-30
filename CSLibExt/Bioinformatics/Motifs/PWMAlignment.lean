@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import CSLibExt.Bioinformatics.Motifs.PWM
+public import CSLibExt.Bioinformatics.Regulatory.ConvolutionPWM
 public import Mathlib.Probability.Independence.InfinitePi
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import MathlibExt.Combinatorics.JaccardEvent
@@ -110,38 +110,45 @@ private theorem continuous_frame (g : DihedralGroup 0) : Continuous (frame g) :=
     exact continuous_pi fun j => (continuous_of_discreteTopology (f := Fin.rev)).comp
       (continuous_apply _)
 
-private theorem map_complement (B : Background) :
-    B.law.toMeasure.map Fin.rev = B.law.toMeasure := by
+private theorem map_complement (p : PMF (Fin 4)) (hs : ∀ a, p a.rev = p a) :
+    p.toMeasure.map Fin.rev = p.toMeasure := by
   apply Measure.ext_of_singleton
   intro a
   rw [Measure.map_apply (measurable_of_finite _) (measurableSet_singleton _)]
   have h : Fin.rev ⁻¹' {a} = {a.rev} := by ext b; exact Fin.rev_involutive.eq_iff
   rw [h, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _),
-    PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _), B.strand]
+    PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _), hs]
 
 /-- Every shift and reverse-complement frame preserves the two-sided i.i.d. law. -/
-theorem frame_preserving (B : Background) (g : DihedralGroup 0) :
-    MeasurePreserving (frame g) B.sequence B.sequence := by
+theorem frame_preserving_law (p : PMF (Fin 4)) (hs : ∀ a, p a.rev = p a) (g : DihedralGroup 0) :
+    MeasurePreserving (frame g) (infinitePi fun _ : ℤ => p.toMeasure)
+      (infinitePi fun _ : ℤ => p.toMeasure) := by
   refine ⟨(continuous_frame g).measurable, ?_⟩
   cases g with
   | r k =>
-    exact map_infinitePi_infinitePi_of_inj (P := fun _ : ℤ => B.law.toMeasure)
+    exact map_infinitePi_infinitePi_of_inj (P := fun _ : ℤ => p.toMeasure)
       (f := fun j => Int.add k j) (fun _ _ h => add_left_cancel h)
   | sr k =>
     change ℤ at k
     let read := fun (x : ℤ → Fin 4) (j : ℤ) => x (Int.sub (Int.neg k) j)
     have hm : Measurable read := by fun_prop [read]
-    change B.sequence.map ((fun (x : ℤ → Fin 4) j => (x j).rev) ∘ read) = _
+    change (infinitePi fun _ : ℤ => p.toMeasure).map
+      ((fun (x : ℤ → Fin 4) j => (x j).rev) ∘ read) = _
     have hc : Measurable (fun (x : ℤ → Fin 4) (j : ℤ) => (x j).rev) :=
       Measurable.of_eval fun j => (measurable_of_finite Fin.rev).comp (measurable_pi_apply j)
     rw [← Measure.map_map hc hm]
-    rw [show B.sequence.map read = B.sequence from map_infinitePi_infinitePi_of_inj
-      (P := fun _ : ℤ => B.law.toMeasure) (f := fun j => Int.sub (Int.neg k) j) (by
+    rw [show (infinitePi fun _ : ℤ => p.toMeasure).map read = infinitePi (fun _ : ℤ => p.toMeasure)
+      from map_infinitePi_infinitePi_of_inj
+      (P := fun _ : ℤ => p.toMeasure) (f := fun j => Int.sub (Int.neg k) j) (by
         intro i j h
         change -k - i = -k - j at h
         exact sub_right_inj.mp h)]
-    rw [Background.sequence, infinitePi_map_pi _ (fun _ => measurable_of_finite Fin.rev)]
-    simp_rw [map_complement]
+    rw [infinitePi_map_pi _ (fun _ => measurable_of_finite Fin.rev)]
+    simp_rw [map_complement p hs]
+
+/-- In particular, alignments preserve the background used by the word-set metric. -/
+theorem frame_preserving (B : Background) (g : DihedralGroup 0) :
+    MeasurePreserving (frame g) B.sequence B.sequence := frame_preserving_law B.law B.strand g
 
 /-- Reframe a nonempty clopen event by pulling it back along the sequence transformation. -/
 def reframe {B : Background} (g : DihedralGroup 0) (s : JaccardLattice.Event B.sequence) :
@@ -238,30 +245,65 @@ theorem score_pad {w : ℕ} (l r : ℕ) (W : Fin w → Fin 4 → ℝ) (x : Fin (
 
 /-- Reverse the order of columns and exchange each letter with its complement. -/
 def reverseComplement {w : ℕ} (W : Fin w → Fin 4 → ℝ) : Fin w → Fin 4 → ℝ :=
-  fun j a => W j.rev a.rev
+  Regulatory.ConvolutionPWM.rcFilter Fin.rev W
 
 theorem score_reverseComplement {w : ℕ} (W : Fin w → Fin 4 → ℝ) (x : Fin w → Fin 4) :
     score (reverseComplement W) x = score W (fun j => (x j.rev).rev) := by
   apply Fintype.sum_equiv Fin.revPerm
   intro i
-  simp [reverseComplement, Fin.revPerm]
+  simp [reverseComplement, Regulatory.ConvolutionPWM.rcFilter, Fin.revPerm]
+
+/-- Restricting a padded word to its inner columns preserves the mass of any word event
+under any i.i.d. letter law. -/
+theorem wordMass_preimage_inner {w : ℕ} (p : PMF (Fin 4)) (l r : ℕ) (s : Set (Fin w → Fin 4)) :
+    wordMass p ((fun x => x ∘ inner l r) ⁻¹' s) = wordMass p s := by
+  let pos : Fin w ↪ ℤ := ⟨fun i => (l : ℤ) + i.val, by
+    intro i j h; exact Fin.ext (Int.ofNat_inj.mp (add_left_cancel h))⟩
+  rw [← window_mass p (origin (l + (w + r))), ← window_mass p pos]
+  congr 1
 
 /-- Zero-padding preserves every score event, including exact-score fibers and threshold tails.
 This requires only an i.i.d. probability law, not strand symmetry or full support. -/
 theorem wordMass_pad {w : ℕ} (p : PMF (Fin 4)) (l r : ℕ) (W : Fin w → Fin 4 → ℝ) (s : Set ℝ) :
     wordMass p {x | score (pad l r W) x ∈ s} = wordMass p {x | score W x ∈ s} := by
-  let pos : Fin w ↪ ℤ := ⟨fun i => (l : ℤ) + i.val, by
-    intro i j h; exact Fin.ext (Int.ofNat_inj.mp (add_left_cancel h))⟩
-  rw [← window_mass p (origin (l + (w + r))), ← window_mass p pos]
-  congr 1
-  ext x
-  change score (pad l r W) _ ∈ s ↔ score W _ ∈ s
-  rw [score_pad]
-  have he : (fun i : Fin w => x ((origin (l + (w + r))) (inner l r i))) = (fun i => x (pos i)) := by
-    funext i
-    change x (↑(l + i.val) : ℤ) = x ((l : ℤ) + i.val)
-    rw [Nat.cast_add]
-  exact iff_of_eq (congrArg (fun u => score W u ∈ s) he)
+  simp only [score_pad]
+  exact wordMass_preimage_inner p l r {u | score W u ∈ s}
+
+
+/-- In a common finite window, padding both threshold sets preserves their joint hit probability
+and the probability of a hit by at least one model. No support or strand assumption is needed. -/
+theorem wordMass_pad_inter_union {w : ℕ} (p : PMF (Fin 4)) (l r : ℕ)
+    (U V : Fin w → Fin 4 → ℝ) (a b : ℝ) :
+    let S := {u | a ≤ score U u}
+    let T := {u | b ≤ score V u}
+    let S' := {u | a ≤ score (pad l r U) u}
+    let T' := {u | b ≤ score (pad l r V) u}
+    wordMass p (S' ∩ T') = wordMass p (S ∩ T) ∧ wordMass p (S' ∪ T') = wordMass p (S ∪ T) := by
+  intro S T S' T'
+  have hU : S' = (fun x => x ∘ inner l r) ⁻¹' S := by
+    ext x
+    change a ≤ _ ↔ a ≤ _
+    rw [score_pad]
+  have hV : T' = (fun x => x ∘ inner l r) ⁻¹' T := by
+    ext x
+    change b ≤ _ ↔ b ≤ _
+    rw [score_pad]
+  rw [hU, hV, ← preimage_inter, ← preimage_union, wordMass_preimage_inner, wordMass_preimage_inner]
+  exact ⟨rfl, rfl⟩
+
+/-- Appendix Lemma 3 for arbitrary i.i.d. backgrounds: when union mass is positive,
+the padded union still has positive mass and the conditional Jaccard ratio is unchanged. -/
+theorem jaccardRatio_pad {w : ℕ} (p : PMF (Fin 4)) (l r : ℕ)
+    (U V : Fin w → Fin 4 → ℝ) (a b : ℝ) :
+    let S := {u | a ≤ score U u}
+    let T := {u | b ≤ score V u}
+    let S' := {u | a ≤ score (pad l r U) u}
+    let T' := {u | b ≤ score (pad l r V) u}
+    0 < wordMass p (S ∪ T) → 0 < wordMass p (S' ∪ T') ∧
+      wordMass p (S' ∩ T') / wordMass p (S' ∪ T') = wordMass p (S ∩ T) / wordMass p (S ∪ T) := by
+  intro S T S' T' h
+  obtain ⟨hi, hu⟩ := wordMass_pad_inter_union p l r U V a b
+  exact ⟨hu.symm ▸ h, congrArg₂ (· / ·) hi hu⟩
 
 private theorem rc_score_eq {w : ℕ} (W : Fin w → Fin 4 → ℝ) (x : ℤ → Fin 4) :
     score (reverseComplement W) (x ∘ origin w) =
@@ -274,17 +316,22 @@ private theorem rc_score_eq {w : ℕ} (W : Fin w → Fin 4 → ℝ) (x : ℤ →
   omega
 
 /-- Strand symmetry makes every score fiber and threshold tail invariant under reversal and
-complementation together. -/
-theorem wordMass_reverseComplement {w : ℕ} (B : Background) (W : Fin w → Fin 4 → ℝ) (s : Set ℝ) :
-    wordMass B.law {x | score (reverseComplement W) x ∈ s} =
-      wordMass B.law {x | score W x ∈ s} := by
-  rw [← window_mass B.law (origin w), ← window_mass B.law (origin w)]
+complementation together. Letters of zero probability are allowed. -/
+theorem wordMass_reverseComplement {w : ℕ} (p : PMF (Fin 4)) (hs : ∀ a, p a.rev = p a)
+    (W : Fin w → Fin 4 → ℝ) (s : Set ℝ) :
+    wordMass p {x | score (reverseComplement W) x ∈ s} =
+      wordMass p {x | score W x ∈ s} := by
+  rw [← window_mass p (origin w), ← window_mass p (origin w)]
   let h := DihedralGroup.sr (n := 0) (Int.sub 1 w)
   let E := (fun (x : ℤ → Fin 4) j => x (origin w j)) ⁻¹' {u | score W u ∈ s}
   have hm : MeasurableSet E :=
     ({u | score W u ∈ s} : Set (Fin w → Fin 4)).toFinite.measurableSet.preimage (by fun_prop)
-  change (B.sequence.real _) = B.sequence.real E
-  rw [← mass_preimage B h hm]
+  let μ := infinitePi fun _ : ℤ => p.toMeasure
+  change μ.real _ = μ.real E
+  have hp := frame_preserving_law p hs h
+  have hh : μ.real (frame h ⁻¹' E) = μ.real E := by
+    rw [← map_measureReal_apply hp.measurable hm, hp.map_eq]
+  rw [← hh]
   congr 1
   ext x
   change score (reverseComplement W) (x ∘ origin w) ∈ s ↔ score W (frame h x ∘ origin w) ∈ s
