@@ -25,9 +25,12 @@ nontrivial factorization is needed.
 
 * Benjamin Baily, Justine Dell, Henry L. Fleischmann, Faye Jackson, Ethan Pesikoff,
   Steven J. Miller and Luke Reifenberg, *Indecomposability Over the Max-Min Semiring*,
-  Journal of Integer Sequences 28 (2025), Article 25.2.7, pp. 1–12, Lemma 25 (p. 8).
-  The centers here are those in Definition 23, equations (3) and (4) (p. 7).
+  Journal of Integer Sequences 28 (2025), Article 25.2.7, pp. 1–12, §2, Lemma 25, p. 8.
   https://cs.uwaterloo.ca/journals/JIS/VOL28/Jackson/jackson5.html
+
+The proof uses ATLAS's bounded-factor definition with the two-sided deviations of Definition 23,
+equations (3) and (4) (p. 7). In particular, the absolute value in equation (4) gives the
+needed lower bound on the sum of the factor level counts when the product is not extremal.
 -/
 
 namespace MetaMathlibExt
