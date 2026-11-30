@@ -109,8 +109,13 @@ def comparisonMonadIso
     (hε : ∀ Y : D, L'.map (s.hom.app Y) ≫ b.counit.app Y =
       e.inv.app (R.obj Y) ≫ a.counit.app Y) : a.toMonad ≅ b.toMonad :=
   MonadIso.mk (NatIso.hcomp e s)
-    (fun X => (congrArg (fun q => a.unit.app X ≫ q)
-      (comparison_hcomp_hom_app e s X)).trans (hη X))
+    (fun X => by
+      have hcomp : (NatIso.hcomp e s).hom.app X =
+          R.map (e.hom.app X) ≫ s.hom.app (L'.obj X) := by
+        change (e.hom ◫ s.hom).app X = _
+        rw [NatTrans.hcomp_app]
+        exact (s.hom.naturality (e.hom.app X)).symm
+      exact (congrArg (fun q => a.unit.app X ≫ q) hcomp).trans (hη X))
     (comparisonEndofunctorIso_mul a b e s hε)
 
 set_option backward.isDefEq.respectTransparency.types false in
