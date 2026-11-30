@@ -121,7 +121,7 @@ namespace MarkovArm
 
 variable {S : Type} [Fintype S] [DecidableEq S] (X : MarkovArm S)
 
-/-- The unique policy of a one-action process. -/
+/-- The policy of a one-action process, which plays its only action. -/
 noncomputable def playPolicy : HistoryPolicy (fun _ : S => (Set.univ : Set Unit)) where
   actionLaw _ _ := PMF.pure ()
   available_mass _ _ a ha := (ha (Set.mem_univ a)).elim
@@ -139,24 +139,31 @@ noncomputable def law (x : S) (t : ℕ) : PMF (History S Unit t) :=
 noncomputable def expect (x : S) (t : ℕ) (f : History S Unit t → ℝ) : ℝ :=
   ∑ h : History S Unit t, (X.law x t h).toReal * f h
 
-/-- `E_x[∑_{t < τ} α^t f(S_t)]`, where `τ` is the first time the rule `ρ` stops. -/
+/-- `E_x[∑_{t < τ} α^t f(S_t)]`, where `τ` is the first time the rule `ρ` stops. This is the
+intended stopped discounted sum for `0 ≤ α < 1`; outside that range the series takes Lean's
+default `tsum` values. -/
 noncomputable def stoppedSum (α : ℝ) (ρ : StoppingRule S) (f : S → ℝ) (x : S) : ℝ :=
   ∑' t : ℕ, α ^ t *
     X.expect x t (fun h => if ρ.running t h then f (History.last t h) else 0)
 
 /-- The value `v_γ(x)` of the discounted retirement game with charge `γ` (Eq. (35.7)): the
-supremum over all stopping rules of `E_x[∑_{t < τ} α^t (r(S_t) - γ)]`. -/
+supremum over all stopping rules of `E_x[∑_{t < τ} α^t (r(S_t) - γ)]`. This is the intended
+retirement value for `0 ≤ α < 1`; outside that range, the supremum takes Lean's default
+values. -/
 noncomputable def retirementValue (α γ : ℝ) (x : S) : ℝ :=
   ⨆ ρ : StoppingRule S, X.stoppedSum α ρ (fun s => X.r s - γ) x
 
 /-- The Gittins index in ratio form (Eq. (35.9)): the supremum, over the stopping rules that do
 not stop at time `0`, of the expected discounted reward up to the stopping time divided by the
-expected discounted time. -/
+expected discounted time. This is the intended index for `0 ≤ α < 1`; outside that range, the
+supremum takes Lean's default values. -/
 noncomputable def gittinsIndex (α : ℝ) (x : S) : ℝ :=
   ⨆ ρ : {ρ : StoppingRule S // ρ 0 x = false},
     X.stoppedSum α ρ.1 X.r x / X.stoppedSum α ρ.1 (fun _ => 1) x
 
-/-- The fair charge (Eq. (35.8)): the smallest charge for which retiring at once is optimal. -/
+/-- The fair charge (Eq. (35.8)): the smallest charge for which retiring at once is optimal.
+This is the intended fair charge for `0 ≤ α < 1`; outside that range, the infimum takes Lean's
+default values. -/
 noncomputable def fairCharge (α : ℝ) (x : S) : ℝ :=
   sInf {γ : ℝ | X.retirementValue α γ x = 0}
 
@@ -493,7 +500,8 @@ private theorem gittins_ka_tsum_expect (F : (t : ℕ) → History S Unit t → �
     have h2 := Summable.tsum_le_tsum hup hsum hg
     rwa [htsum] at h2
 
-/-- A stopped sum of a function bounded by `C` is bounded by `C / (1 - α)`. -/
+/-- For a discount `0 ≤ α < 1`, a stopped sum of a function bounded by `C` in absolute value
+is bounded by `C / (1 - α)`. -/
 theorem abs_stoppedSum_le (ρ : StoppingRule S) {f : S → ℝ} {C : ℝ} (hf : ∀ s, |f s| ≤ C)
     (x : S) : |X.stoppedSum α ρ f x| ≤ C / (1 - α) := by
   have hC : 0 ≤ C := le_trans (abs_nonneg (f x)) (hf x)
@@ -508,8 +516,8 @@ theorem abs_stoppedSum_le (ρ : StoppingRule S) {f : S → ℝ} {C : ℝ} (hf : 
   exact (gittins_ka_tsum_expect X hα0 hα1
     (fun t h => if ρ.running t h then f (History.last t h) else 0) hF x).2
 
-/-- **First-step decomposition** of a stopped sum: stop at once, or collect `f x` and continue
-with the shifted rule from the next state. -/
+/-- **First-step decomposition** of a stopped sum for a discount `0 ≤ α < 1`: stop at once, or
+collect `f x` and continue with the shifted rule from the next state. -/
 theorem stoppedSum_eq (ρ : StoppingRule S) (f : S → ℝ) (x : S) :
     X.stoppedSum α ρ f x =
       if ρ 0 x then 0 else f x + α * ∑ y, X.P x y * X.stoppedSum α (ρ.shift x) f y := by
@@ -1159,7 +1167,8 @@ section Index
 variable (hα0 : 0 ≤ α) (hα1 : α < 1)
 include hα0 hα1
 
-/-- Every ratio of a stopping rule that does not stop at time `0` is at most the index. -/
+/-- For a discount `0 ≤ α < 1`, every ratio of a stopping rule that does not stop at time `0`
+is at most the index. -/
 theorem ratio_le_gittinsIndex (x : S) (ρ : StoppingRule S) (hρ : ρ 0 x = false) :
     X.stoppedSum α ρ X.r x / X.stoppedSum α ρ (fun _ => 1) x ≤ X.gittinsIndex α x := by
   have hne : Finset.univ.Nonempty := ⟨x, Finset.mem_univ x⟩
@@ -1181,7 +1190,8 @@ theorem ratio_le_gittinsIndex (x : S) (ρ : StoppingRule S) (hρ : ρ 0 x = fals
     ⟨Finset.univ.sup' hne X.r, by rintro _ ⟨σ, rfl⟩; exact hmem σ⟩
   exact le_ciSup hbdd ⟨ρ, hρ⟩
 
-/-- The index is at least the current reward: stop at time `1` (the source's `τ = 2`). -/
+/-- For a discount `0 ≤ α < 1`, the index is at least the current reward: stop at time `1`
+(the source's `τ = 2`). -/
 theorem r_le_gittinsIndex (x : S) : X.r x ≤ X.gittinsIndex α x := by
   have hstop : ∀ (f : S → ℝ) (y : S),
       X.stoppedSum α (StoppingRule.shift (fun t _ => decide (t = 1)) x) f y = 0 := by
@@ -1200,8 +1210,9 @@ theorem r_le_gittinsIndex (x : S) : X.r x ≤ X.gittinsIndex α x := by
   rw [h1, h2, div_one] at h
   exact h
 
-/-- The index is at most any upper bound of the reward (the source's Section 35.5: the largest
-index is the largest reward). -/
+/-- For a discount `0 ≤ α < 1`, the index is at most any upper bound of the reward. Together
+with `r_le_gittinsIndex`, this gives the source's Section 35.5 remark that the largest index
+is the largest reward; this declaration proves the upper bound. -/
 theorem gittinsIndex_le {c : ℝ} (hc : ∀ y, X.r y ≤ c) (x : S) : X.gittinsIndex α x ≤ c := by
   have hmem : ∀ σ : {σ : StoppingRule S // σ 0 x = false},
       X.stoppedSum α σ.1 X.r x / X.stoppedSum α σ.1 (fun _ => 1) x ≤ c := by
@@ -1331,8 +1342,8 @@ private theorem gittins_s3_retirementValue_eq {γ : ℝ} {x : S} (h : γ ≤ X.g
       field_simp
     linarith [hlip, hX', hdiv, hneg]
 
-/-- **Lemma 35.7(c).** The first exit after time `0` from the states of strictly higher index
-attains the supremum in the ratio form of the index. -/
+/-- **Lemma 35.7(c).** For a discount `0 ≤ α < 1`, the first exit after time `0` from the
+states of strictly higher index attains the supremum in the ratio form of the index. -/
 theorem ratio_firstExit_eq_gittinsIndex (x : S) :
     X.stoppedSum α (StoppingRule.firstExit {y | X.gittinsIndex α x < X.gittinsIndex α y})
         X.r x /
@@ -1450,7 +1461,8 @@ theorem ratio_firstExit_eq_gittinsIndex (x : S) :
   rw [hSr]
   exact mul_div_cancel_right₀ _ hS1ne
 
-/-- Retiring at once is optimal exactly when the charge is at least the index. -/
+/-- For a discount `0 ≤ α < 1`, retiring at once is optimal exactly when the charge is at
+least the index. -/
 theorem retirementValue_eq_zero_iff (γ : ℝ) (x : S) :
     X.retirementValue α γ x = 0 ↔ X.gittinsIndex α x ≤ γ := by
   constructor
@@ -1461,7 +1473,8 @@ theorem retirementValue_eq_zero_iff (γ : ℝ) (x : S) :
     exact (lt_irrefl 0) hpos
   · exact fun h => gittins_f_retirementValue_eq_zero X hα0 hα1 h
 
-/-- **Exercise 35.6.** The fair charge (35.8) is the index in ratio form (35.9). -/
+/-- **Exercise 35.6.** For a discount `0 ≤ α < 1`, the fair charge (35.8) is the index in
+ratio form (35.9). -/
 theorem fairCharge_eq_gittinsIndex (x : S) : X.fairCharge α x = X.gittinsIndex α x := by
   have hset : {γ : ℝ | X.retirementValue α γ x = 0} = Set.Ici (X.gittinsIndex α x) := by
     ext γ
@@ -1477,17 +1490,20 @@ section Retirement
 variable (hα0 : 0 ≤ α) (hα1 : α < 1)
 include hα0 hα1
 
-/-- The retirement value is nonnegative: stopping at once is worth `0`. -/
+/-- For a discount `0 ≤ α < 1`, the retirement value is nonnegative: stopping at once is
+worth `0`. -/
 theorem retirementValue_nonneg (γ : ℝ) (x : S) : 0 ≤ X.retirementValue α γ x := by
   exact gittins_kb_retirementValue_nonneg X hα0 hα1 γ x
 
-/-- **Lemma 35.7(a).** The Wald–Bellman equation of the retirement game. -/
+/-- **Lemma 35.7(a).** For a discount `0 ≤ α < 1`, the Wald–Bellman equation of the
+retirement game. -/
 theorem retirementValue_eq_max (γ : ℝ) (x : S) :
     X.retirementValue α γ x =
       max 0 (X.r x - γ + α * ∑ y, X.P x y * X.retirementValue α γ y) := by
   exact gittins_s2b_retirementValue_eq_max X hα0 hα1 γ x
 
-/-- **Lemma 35.7(b).** For a charge at most the index, playing one more round is optimal. -/
+/-- **Lemma 35.7(b).** For a discount `0 ≤ α < 1` and a charge at most the index, playing
+one more round is optimal. -/
 theorem retirementValue_eq_of_le_gittinsIndex {γ : ℝ} {x : S} (h : γ ≤ X.gittinsIndex α x) :
     X.retirementValue α γ x = X.r x - γ + α * ∑ y, X.P x y * X.retirementValue α γ y := by
   exact gittins_s3_retirementValue_eq X hα0 hα1 h
@@ -1500,17 +1516,17 @@ variable (hα0 : 0 ≤ α) (hα1 : α < 1)
 include hα0 hα1
 
 open scoped Classical in
-/-- The first-exit sums solve the linear system of the continuation region `C`:
-`V(x) = f(x) + α ∑_{y ∈ C} P_{xy} V(y)`. -/
+/-- For a discount `0 ≤ α < 1`, the first-exit sums solve the linear system of the
+continuation region `C`: `V(x) = f(x) + α ∑_{y ∈ C} P_{xy} V(y)`. -/
 theorem stoppedSum_firstExit (C : Set S) (f : S → ℝ) (x : S) :
     X.stoppedSum α (StoppingRule.firstExit C) f x =
       f x + α * ∑ y, X.P x y *
         (if y ∈ C then X.stoppedSum α (StoppingRule.firstExit C) f y else 0) := by
   exact gittins_s3_stoppedSum_firstExit X hα0 hα1 C f x
 
-/-- **Section 35.5.** With the continuation region `C = {y | g(x) < g(y)}` and `Q_C` the
-transition matrix restricted to moves into `C`, the index is
-`(e_x^T (I - α Q_C)^{-1} r) / (e_x^T (I - α Q_C)^{-1} 1)`. -/
+/-- **Section 35.5.** For a discount `0 ≤ α < 1`, with the continuation region
+`C = {y | g(x) < g(y)}` and `Q_C` the transition matrix restricted to moves into `C`, the
+index is `(e_x^T (I - α Q_C)^{-1} r) / (e_x^T (I - α Q_C)^{-1} 1)`. -/
 theorem gittinsIndex_eq_inv_mulVec (x : S) :
     X.gittinsIndex α x =
       ((1 - α • X.restrictTo {y | X.gittinsIndex α x < X.gittinsIndex α y})⁻¹ *ᵥ X.r) x /
@@ -1842,9 +1858,10 @@ private theorem gittins_s5b_x_exists_max (α : ℝ) (x : S) :
     ∃ zstar, ∀ y, X.gittinsIndex α y ≤ X.gittinsIndex α zstar :=
   @Finite.exists_max S ℝ inferInstance ⟨x⟩ inferInstance (X.gittinsIndex α)
 
-/-- **Prevailing-charge identity.** For the arm played forever, the expected discounted reward
-equals the expected discounted prevailing charge of the index (Part 1 of the proof of
-Theorem 35.9, where equality holds for the index policy, here for a single arm). -/
+/-- **Prevailing-charge identity.** For a discount `0 ≤ α < 1` and the arm played forever,
+the expected discounted reward equals the expected discounted prevailing charge of the index
+(Part 1 of the proof of Theorem 35.9, where equality holds for the index policy, here for a
+single arm). -/
 theorem tsum_expect_reward_eq_tsum_expect_prevailingCharge (hα0 : 0 ≤ α) (hα1 : α < 1)
     (x : S) :
     ∑' t : ℕ, α ^ t * X.expect x t (fun h => X.r (History.last t h)) =

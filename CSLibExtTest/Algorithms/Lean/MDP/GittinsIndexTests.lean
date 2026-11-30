@@ -152,8 +152,8 @@ theorem stoppedSum_stopAtOne {S : Type} [Fintype S] [DecidableEq S] (X : MarkovA
   simp only [MarkovArm.stoppedSum]
   rw [tsum_eq_single 0 (fun t ht => htermN t ht), hterm0]
 
-/-- Played forever from `true`, the flip arm pays `1` at the even times:
-`∑_t α^(2t) = 1 / (1 - α^2)`. -/
+/-- For a discount `0 ≤ α < 1`, played forever from `true`, the flip arm pays `1` at the even
+times: `∑_t α^(2t) = 1 / (1 - α^2)`. -/
 theorem flip_stoppedSum_never {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α < 1) :
     flip.stoppedSum α never flip.r true = 1 / (1 - α ^ 2) := by
   have hcond : ∀ x : Bool, (never : StoppingRule Bool) 0 x = false :=
@@ -187,7 +187,8 @@ theorem flip_stoppedSum_never {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α < 1) :
     linear_combination hV
   exact (eq_div_iff hne).mpr hsol
 
-/-- The discounted time of the rule that never stops is `1 / (1 - α)`. -/
+/-- For a discount `0 ≤ α < 1`, the discounted time of the rule that never stops is
+`1 / (1 - α)`. -/
 theorem stoppedSum_never_one {S : Type} [Fintype S] [DecidableEq S] (X : MarkovArm S)
     {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α < 1) (x : S) :
     X.stoppedSum α never (fun _ => 1) x = 1 / (1 - α) := by
@@ -212,7 +213,8 @@ theorem stoppedSum_never_one {S : Type} [Fintype S] [DecidableEq S] (X : MarkovA
 
 /-! ## The index -/
 
-/-- An arm with a constant reward `c` has index `c` in every state. -/
+/-- For a discount `0 ≤ α < 1`, an arm with a constant reward `c` has index `c` in every
+state. -/
 theorem gittinsIndex_const {S : Type} [Fintype S] [DecidableEq S] (X : MarkovArm S) {c : ℝ}
     (hc : ∀ y, X.r y = c) {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α < 1) (x : S) :
     X.gittinsIndex α x = c := by
@@ -221,7 +223,7 @@ theorem gittinsIndex_const {S : Type} [Fintype S] [DecidableEq S] (X : MarkovArm
   · rw [← hc x]
     exact X.r_le_gittinsIndex hα0 hα1 x
 
-/-- The state of largest reward of the flip arm has index `1`. -/
+/-- For a discount `0 ≤ α < 1`, the state of largest reward of the flip arm has index `1`. -/
 theorem flip_gittinsIndex_true {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α < 1) :
     flip.gittinsIndex α true = 1 := by
   have h1 : flip.r true = (1 : ℝ) := rfl
@@ -237,8 +239,8 @@ theorem flip_gittinsIndex_true {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α < 1) :
   · rw [← h1]
     exact flip.r_le_gittinsIndex hα0 hα1 true
 
-/-- Retiring at once is optimal at the charge equal to the index, and not at any smaller
-charge. -/
+/-- For a discount `0 ≤ α < 1`, retiring at once is optimal at the charge equal to the index,
+and not at any smaller charge. -/
 theorem retirementValue_at_index {S : Type} [Fintype S] [DecidableEq S] (X : MarkovArm S)
     {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α < 1) (x : S) :
     X.retirementValue α (X.gittinsIndex α x) x = 0 ∧
