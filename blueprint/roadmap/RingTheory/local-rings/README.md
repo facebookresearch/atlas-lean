@@ -26,3 +26,5 @@ Local rings and their residue fields, Krull dimension, adic completion, regular 
 - [Reading route: graduate commutative algebra](advanced-commutative-algebra-reading-route.md)
 - [Filtrations and Hilbert functions](filtrations-and-hilbert-functions/README.md)
 - [Local cohomology and duality](local-cohomology-and-duality/README.md)
+- [Adic completion: scalars, inverse limits and localization](adic-completion-scalars-inverse-limits-and-local/README.md)
+- [Units, residues, dimension and depth of local rings](units-residues-dimension-and-depth-of-local-ring/README.md)
