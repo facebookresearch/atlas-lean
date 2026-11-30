@@ -71,4 +71,18 @@ private def words : List (List (Fin 2)) := [[], [0], [1], [0,0], [0,1], [1,0], [
 -- A stream can hold nonconsecutive string IDs; equal words must retain distinct marker order.
 #guard verify (m := 4) (σ := 2) ![[1,0], [], [1,0], [0,0,0]] (k := 3) ![2,0,0,2]
 
+-- A raw stream need not encode a terminated collection. Its only bucket never splits:
+-- the row-count fuel runs out with one interior counter still increasing.
+#guard Id.run do
+  let q : Fin 1 → List (Fin 1) := fun _ => [0, 0]
+  let r := merge q
+  return r.depth == 2 && r.blocks == [[0, 0]] && interiorBits r.blocks == [false] &&
+    r.lcps == [2] && pass q r.blocks == r.blocks
+
+-- Empty blocks request nothing; an exhausted source contributes nothing to either operation.
+#guard Id.run do
+  let z : Blocks 1 := [[], [0], [0]]
+  let q : Fin 1 → List (Fin 2) := fun _ => [1]
+  return decode q z == [1] && pass q z == [[0]] && interiorBits z == [true]
+
 end CslibTest.Bioinformatics.Indexing.GapMerge
