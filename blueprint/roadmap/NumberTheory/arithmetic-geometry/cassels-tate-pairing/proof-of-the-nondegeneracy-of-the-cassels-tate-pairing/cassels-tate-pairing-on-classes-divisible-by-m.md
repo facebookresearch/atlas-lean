@@ -1,6 +1,6 @@
 # The Cassels–Tate pairing on a class divisible by m
 
-Let $K$ be a number field, $A$ an [abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md) over
+Let $K$ be a number field, $A$ an [abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md) over
 $K$ with [dual](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md) $A^\vee$, $\langle\,,\rangle$ the
 [Cassels–Tate pairing](../construction-of-the-cassels-tate-pairing/cassels-tate-pairing-of-an-abelian-variety.md), and $m \ge 1$. Let $a \in \text{Ш}(K, A)$ and
 $a' \in \text{Ш}(K, A^\vee)[m]$, and suppose that $a = ma_1$ for some $a_1 \in H^1(K, A)$. Choose

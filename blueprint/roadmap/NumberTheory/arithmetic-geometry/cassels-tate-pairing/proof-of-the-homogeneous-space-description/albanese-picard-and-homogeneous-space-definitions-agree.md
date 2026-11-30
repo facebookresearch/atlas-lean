@@ -1,6 +1,6 @@
 # The Albanese–Picard and homogeneous space definitions agree
 
-Let $K$ be a number field, $A$ an [abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md) over
+Let $K$ be a number field, $A$ an [abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md) over
 $K$ with [dual](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md) $A^\vee$, $a \in \text{Ш}(K, A)$ and
 $a' \in \text{Ш}(K, A^\vee)$. Let $X$ be a principal homogeneous space of $A$ over $K$ representing $a$, let $b'$ be the image of
 $a'$, through $\operatorname{Pic}^0(X_{\bar K}) = A^\vee(\bar K)$, in $H^2(G_K, \bar K(X)^\times/\bar K^\times)$, let

@@ -27,6 +27,7 @@ public import MathlibExt.Combinatorics.Enumerative.AlzerRichardsSignedStirlingSu
 public import MathlibExt.Combinatorics.Enumerative.AlzerRichardsVanishingStirlingSum
 public import MathlibExt.Combinatorics.Enumerative.FubiniNumber
 public import MathlibExt.Combinatorics.Enumerative.SignedStirlingFirst
+public import MathlibExt.Combinatorics.Enumerative.AlzerRichardsIdentitiesSumChooseAddTwoDivChooseMulStirlingSecond
 
 /-!
 # Extensions of some combinatorial identities
@@ -48,31 +49,6 @@ namespace MetaMathlibExt
 
 open Finset Polynomial
 open MathlibExt.Analysis.Ramanujan.Part1Ch5.Entry10bEuleriansymmetry (chapter5EulerEven)
-
-/-- **Alternating Stirling sums with $\binom{n+1}{k+2}$.** Write $S(n, k)$ for the Stirling
-numbers of the second kind and $B_n$ for the Bernoulli numbers, with $B_1 = -1/2$. Let
-$n \ge 1$ be a natural number. Then for every natural number $r$ with $1 \le r \le n$,
-$$
-\sum_{k=0}^{n-1} (-1)^k \frac{\binom{n+1}{k+2}}{\binom{r+k}{k}} S(r+k, k) =
-r B_{r-1} + (n + r) B_r,
-$$
-and
-$$
-\sum_{k=0}^{n-1} (-1)^k \frac{\binom{n+1}{k+2}}{\binom{n+1+k}{k}} S(n+1+k, k) =
-(-1/2)^{n+1} (n+1)! + (n+1) B_n + (2n+1) B_{n+1}.
-$$
-
-Source: Horst Alzer and Kendall C. Richards, *Extensions of Some Combinatorial Identities and
-Various Related Results*, INTEGERS 25 (2025), Article A61, Theorem 4, Equation (6). -/
-theorem_wanted sum_choose_add_two_div_choose_mul_stirlingSecond {n : ℕ} (hn : 1 ≤ n) :
-    (∀ r, 1 ≤ r → r ≤ n → ∑ k ∈ range n, (-1 : ℚ) ^ k *
-        (((n + 1).choose (k + 2) : ℚ) / ((r + k).choose k : ℚ)) *
-          (Nat.stirlingSecond (r + k) k : ℚ) = r * bernoulli (r - 1) + (n + r) * bernoulli r) ∧
-      ∑ k ∈ range n, (-1 : ℚ) ^ k *
-          (((n + 1).choose (k + 2) : ℚ) / ((n + 1 + k).choose k : ℚ)) *
-            (Nat.stirlingSecond (n + 1 + k) k : ℚ) =
-        (-1 / 2 : ℚ) ^ (n + 1) * ((n + 1).factorial : ℚ) + (n + 1) * bernoulli n +
-          (2 * n + 1) * bernoulli (n + 1)
 
 /-- **Alzer–Richards identity for Euler numbers.** Let $n \ge 1$ be an integer. For integers
 $k, i \ge 0$ let $T(k, i) = 2^{-k} \sum_{j=0}^{k} \binom{k}{j} (k-2j)^i$ (with $0^0 = 1$), and
@@ -147,19 +123,6 @@ theorem_wanted sum_choose_mul_choose_div_choose_shifted {m : ℕ} (hm : 1 ≤ m)
           (2 ^ (2 * k) * Ring.choose ((k : ℂ) - m + 1 / 2 - x) k) =
         (-1 : ℂ) ^ ((m - 1) / 2) * (m + 1) /
           (2 ^ m * Ring.choose ((m : ℂ) / 2 - 1) ((m - 1) / 2)))
-
-/-- **Derivatives at zero of $(1 + (1 - e^x)/x)^{n+1}$.** Let $f : \mathbb{R} \to \mathbb{R}$
-satisfy $f(0) = -1$ and $f(x) = (1 - e^x)/x$ for every $x \ne 0$, and let $n$ be a natural
-number. Then for every natural number $r \le n$, the $r$-th derivative of $(1 + f)^{n+1}$ at $0$
-is $0$, and the $(n+1)$-th derivative of $(1 + f)^{n+1}$ at $0$ equals $(-1/2)^{n+1} (n+1)!$.
-
-Source: Horst Alzer and Kendall C. Richards, *Extensions of Some Combinatorial Identities and
-Various Related Results*, INTEGERS 25 (2025), Article A61, Lemma 3, Equation (26). -/
-theorem_wanted iteratedDeriv_one_add_one_sub_exp_div_self_pow_zero {f : ℝ → ℝ}
-    (hf0 : f 0 = -1) (hf : ∀ x ≠ 0, f x = (1 - Real.exp x) / x) (n : ℕ) :
-    (∀ r ≤ n, iteratedDeriv r (fun x => (1 + f x) ^ (n + 1)) 0 = 0) ∧
-      iteratedDeriv (n + 1) (fun x => (1 + f x) ^ (n + 1)) 0 =
-        (-1 / 2 : ℝ) ^ (n + 1) * ((n + 1).factorial : ℝ)
 
 end
 

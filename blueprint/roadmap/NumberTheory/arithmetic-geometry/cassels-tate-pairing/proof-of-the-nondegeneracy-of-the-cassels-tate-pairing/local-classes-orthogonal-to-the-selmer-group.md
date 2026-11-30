@@ -1,6 +1,6 @@
 # Local classes orthogonal to the Selmer group
 
-Let $K$ be a number field, $A$ an [abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md) over
+Let $K$ be a number field, $A$ an [abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md) over
 $K$ with [dual](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md) $A^\vee$, $m \ge 1$, and $S$ a
 finite set of places of $K$ containing the archimedean places, the places of bad reduction of $A$ and the places above
 the primes dividing $m$; $A^\vee$ has good reduction outside $S$ too, the dual of an abelian scheme being one. Let $K_S$, $G_S$, $A_m = A[m](\bar K) \subseteq A(K_S)$ and
@@ -48,7 +48,7 @@ This node is still to be broken down. A good expansion states and links:
 
 - [Selmer groups and the torsion of the Shafarevich–Tate group of an abelian variety](../selmer-groups-of-abelian-varieties.md), for $G_S$, $A_m$ and $S_S(K, A^\vee)_m$ (its item 4)
 - [Dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md), for the Cartier duality of $A[m]$ and $A^\vee[m]$ (its item 3)
-- [Dual abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-scheme.md), for the good reduction of $A^\vee$ outside $S$, needed to apply item 4 of the Selmer page to $A^\vee$
+- [Dual abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/dual-abelian-scheme.md), for the good reduction of $A^\vee$ outside $S$, needed to apply item 4 of the Selmer page to $A^\vee$
 - [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for the local invariant maps (its item 2)
 - [Cohomology of profinite groups](../../../../RepresentationTheory/group-cohomology/cohomology-of-profinite-groups.md), for cup products and Tate cohomology
 
