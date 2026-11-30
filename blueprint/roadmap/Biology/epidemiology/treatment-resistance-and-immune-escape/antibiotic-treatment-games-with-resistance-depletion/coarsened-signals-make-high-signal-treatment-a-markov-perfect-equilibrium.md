@@ -22,7 +22,7 @@ That is, the gap between the two posteriors must be at least the prior probabili
 
 ## Proof depends on
 
-- [Exists is Backward Induction is Subgame Perfect](../../../../GameTheory/not-yet-classified/part-01/backward-induction/exists-is-backward-induction-is-subgame.md)
+- [Exists is Backward Induction is Subgame Perfect](../../../../GameTheory/noncooperative-games/extensive-form-repeated-and-bayesian-games/backward-induction-and-subgame-perfection/exists-is-backward-induction-is-subgame.md)
 
 ## Expansion
 
