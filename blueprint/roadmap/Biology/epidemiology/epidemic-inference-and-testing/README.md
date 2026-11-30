@@ -11,6 +11,7 @@ Estimation from epidemiological and diagnostic data: contact matrices stratified
 - [Comparative age-period-cohort analysis](comparative-age-period-cohort-analysis/README.md)
 - [Monotone-risk biomarker tests](monotone-risk-biomarker-tests/README.md)
 - [Partial identification of infection rates](partial-identification-of-infection-rates/README.md)
+- [Inference from surveillance data](inference-from-surveillance-data/README.md)
 - [Bayesian spatio-temporal disease mapping](bayesian-spatio-temporal-disease-mapping/README.md)
 - [Epidemic inference on dynamic networks](epidemic-inference-on-dynamic-networks/README.md)
 - [Optimal adaptive testing for epidemic control](optimal-adaptive-testing-for-epidemic-control/README.md)

@@ -25,3 +25,8 @@
 - [Soundness and completeness for classical theories](derivable-in-iff-bool-entails.md)
 - [Completeness for truth tables](derivable-in-cpl-iff.md)
 - [Compactness](bool-satisfiable-iff-forall-finset.md)
+
+## Subtopics
+
+- [Natural deduction for propositional logic](natural-deduction-for-propositional-logic/README.md)
+- [Propositions and theories](propositions-and-theories/README.md)

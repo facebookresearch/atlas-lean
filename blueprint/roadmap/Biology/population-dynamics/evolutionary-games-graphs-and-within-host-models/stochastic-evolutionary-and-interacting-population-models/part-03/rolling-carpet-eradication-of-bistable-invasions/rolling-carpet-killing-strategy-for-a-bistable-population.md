@@ -3,17 +3,13 @@
 A population density $u(t,x) \in [0,1]$ on the line obeys $\partial_t u - \partial_{xx} u = g(u)$, with a bistable growth term satisfying
 
 $$
-
 g(0) = g(\alpha) = g(1) = 0, \quad g'(0) < 0,\ g'(1) < 0,\ g'(\alpha) > 0, \quad \int_0^1 g(u)\,du > 0 ,
-
 $$
 
 for some $\alpha \in (0,1)$, so the natural travelling wave invades the empty state. Let $\beta \in (\alpha,1)$ be defined by $\int_0^\beta g = 0$. An intervention kills individuals at rate $\mu$ on an interval of length $L$ moving at speed $c \le 0$ (against the invasion), with $-\mu u \le g(u)$. In the moving frame the problem is the travelling wave equation
 
 $$
-
 -c u' - u'' = g(u)\,\mathbf 1_{\{x<0\}\cup\{x>L\}} - \mu\,\mathbf 1_{\{0<x<L\}}\,u, \qquad u(-\infty) = 1,\ u(+\infty) = 0. \tag{$\mathcal P_1$}
-
 $$
 
 **Theorem.** There exist $\Lambda_0 > 0$ and a decreasing bijection $\Lambda : (-\infty, 0] \to [\Lambda_0, +\infty)$ such that:
