@@ -6,7 +6,7 @@ The step function $m(x)=\mathbf 1\{x\ge 0\}$ is a version of the conditional mea
 
 ## Background
 
-- [Identification in the sharp regression-discontinuity design](../../not-yet-classified/part-13/regression-discontinuity/sharp-rd-identification.md): continuity of both potential-outcome regression functions at the cutoff, together with support on both sides, identifies the cutoff effect from the observed jump.
+- [Identification in the sharp regression-discontinuity design](regression-discontinuity-designs/sharp-rd-identification.md): if both potential-outcome regression functions are continuous at the cutoff and the running variable has support on both sides, the right limit minus the left limit of any observed regression version with both limits equals the cutoff treatment effect.
 
 ## Sources
 
