@@ -33,7 +33,7 @@ set_option autoImplicit false
 
 public section
 
-namespace WantedExt.AlgebraicGeometry.MotivicCanonicalPowerWanted
+namespace MathlibExt.AlgebraicGeometry.MotivicPrimeClasses
 
 open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.AlgebraicGeometry
 open MathlibExt.AlgebraicGeometry
@@ -43,9 +43,9 @@ open ReducedMotivicCohomologyModels
 open MotivicRealizationComparisons MotivicAffineQuotientModels MotivicAffineTateComparisons
 open MotivicCycleProducts MotivicTensorOperations MotivicCohomologyProducts MotivicPointedProducts
 open GeneralMotivicBundleThom MotivicFinitePermutationModels
-open MotivicGeometricClassifyingSpaces MotivicPrimeClassGeometry MotivicPrimeClasses
+open MotivicGeometricClassifyingSpaces MotivicPrimeClassGeometry
 open MotivicBocksteinModels MotivicTorusClassModels
-open MotivicPowerCycleSourcesWanted (bockstein_eq_reduced_integral)
+open WantedExt.AlgebraicGeometry.MotivicPowerCycleSourcesWanted (bockstein_eq_reduced_integral)
 
 variable {k : Type} [Field k]
   [HasSheafify (nisnevichTopology (k := k)) (ModuleCat.{1} ℤ)]
@@ -92,10 +92,11 @@ variable {k : Type} [Field k]
 given motivic interface data (whose comparison maps
 $\mathbb{Z}_{tr}(\mathbb{A}^m)/\mathbb{Z}_{tr}(\mathbb{A}^m - 0) \otimes M \to K(M(m), 2m)$ are
 assumed to be motivic weak equivalences, natural in $M$, multiplicative and normalized in rank one)
-and the given mod-$ℓ$ Bockstein data `betaSource`, the Bockstein of the based class `c` (for a base
-point of the geometric approximation of $BS_ℓ$, a universal Thom class `t` of its permutation bundle
-diagram and integral Bockstein data `delta`) is the mod-$ℓ$ Euler class $d$ (the reduction mod $ℓ$
-of the pullback of `t` along the zero section) in $\tilde H^{2ℓ-2, ℓ-1}(BS_ℓ, \mathbb Z/ℓ)$. -/
+and the given mod-$ℓ$ Bockstein data `betaSource`, the Bockstein of `c`, the given based lift of
+the integral Euler class (for a base point of the geometric approximation of $BS_ℓ$, a universal
+Thom class `t` of its permutation bundle diagram and integral Bockstein data `delta`), is the
+mod-$ℓ$ Euler class $d$ (the reduction mod $ℓ$ of the pullback of `t` along the zero section) in
+$\tilde H^{2ℓ-2, ℓ-1}(BS_ℓ, \mathbb Z/ℓ)$. -/
 theorem beta_prime_c [PerfectField k]
     (independentCanonicalAffineSource : CanonicalAffineSource N B I Q F J V T₀ K₀ F₀ D S M₁ hF
       Kt Et O Raff Caff Lt Zi) (hchar : (ell : k) ≠ 0)
@@ -111,4 +112,4 @@ theorem beta_prime_c [PerfectField k]
     (cDegree ell) (primeWeight ell) delta betaSource c.value, regrade_coefficientMap,
     c.integralBoundary, d]
 
-end WantedExt.AlgebraicGeometry.MotivicCanonicalPowerWanted
+end MathlibExt.AlgebraicGeometry.MotivicPrimeClasses
