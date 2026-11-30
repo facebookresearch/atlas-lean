@@ -638,7 +638,8 @@ noncomputable def horseshoe_spec : (horseshoe hS P₁ P₃).Spec :=
 /-- Let `C` be abelian, `S : X₁ → X₂ → X₃` short exact, and
 `P₁,P₃` projective resolutions of its endpoints. The degree-`n` term of the constructed middle
 resolution
-is canonically isomorphic to `P₁,n ⊞ P₃,n`. -/
+has a chosen isomorphism with `P₁,n ⊞ P₃,n`, compatible with the
+endpoint inclusion and projection. -/
 noncomputable def horseshoe_middle_X_iso (n : ℕ) :
     (horseshoe hS P₁ P₃).middle.complex.X n ≅
       P₁.complex.X n ⊞ P₃.complex.X n :=
