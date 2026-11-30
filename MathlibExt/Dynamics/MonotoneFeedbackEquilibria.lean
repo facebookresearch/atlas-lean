@@ -34,7 +34,7 @@ bijectively to the closed-loop equilibria.
 
 @[expose] public section
 
-namespace WantedExt.Biology.Biophysics.MonotoneFeedbackMultistabilityWanted
+namespace MathlibExt.Dynamics.MonotoneFeedbackEquilibria
 
 open MeasureTheory Filter Topology
 
@@ -162,4 +162,4 @@ theorem bijOn_fixedPoints_equilibria (sys : IOSystem n) (hmono : sys.IsMonotone)
       tendsto_nhds_unique_of_eventuallyEq tendsto_const_nhds (hlim x hx) hEq
     exact ⟨sys.h x, ⟨hu, congrArg sys.h hxk.symm⟩, hxk.symm⟩
 
-end WantedExt.Biology.Biophysics.MonotoneFeedbackMultistabilityWanted
+end MathlibExt.Dynamics.MonotoneFeedbackEquilibria

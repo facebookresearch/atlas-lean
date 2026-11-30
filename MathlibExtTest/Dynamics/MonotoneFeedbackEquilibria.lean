@@ -16,7 +16,7 @@ import Mathlib.Tactic.NormNum
 
 namespace MonotoneFeedbackEquilibriaTest
 
-open WantedExt.Biology.Biophysics.MonotoneFeedbackMultistabilityWanted
+open MathlibExt.Dynamics.MonotoneFeedbackEquilibria
 
 noncomputable section
 
