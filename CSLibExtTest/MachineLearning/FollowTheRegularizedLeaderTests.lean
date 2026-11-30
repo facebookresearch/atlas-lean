@@ -22,7 +22,10 @@ is a run and the be-the-leader bound is the regularizer gap. One-dimensional
 lazy descent takes the nearest-point iterate `-1`, the clamped lazy point
 `-2`, through the pinned equivalence. A two-round oscillating linear example
 has regret `1`, while the unregularized round-two objective vanishes
-identically.
+identically. At step `1 / 2` the one-round RFTL run takes `-1 / 2` with
+tight regret `1 / 2`, and the scaled round-one objective separates `-1 / 2`
+from `-1`. A two-gradient lazy sequence transfers through the equivalence
+at round index `1` to the two-loss minimizer `-1 / 2`.
 -/
 
 namespace Cslib.MachineLearning.FollowTheRegularizedLeader
@@ -549,6 +552,116 @@ example : (1:ℝ) ≤ 1 ∧ (1:ℝ) ≤ 1 := by
   simp only [stab_norm1, stab_cost1, div_one, one_pow] at hstab
   exact hstab
 
+/-! ## RFTL run at step `1 / 2` -/
+
+/-- RFTL iterates at step `1 / 2`: `0`, then `-1 / 2` forever. -/
+private noncomputable def xhalf : ℕ → ℝ := fun t => if t = 0 then 0 else -1 / 2
+
+private lemma xhalf_0 : xhalf 0 = 0 := rfl
+
+private lemma xhalf_ne0 : ∀ t, t ≠ 0 → xhalf t = -1 / 2 := fun t ht => by simp [xhalf, ht]
+
+private lemma K1_mem_neghalf : (-1 / 2 : ℝ) ∈ K1 := by
+  simp only [K1, Set.mem_Icc]
+  constructor <;> norm_num
+
+private lemma psi2_neghalf : psi2 (-1 / 2) = 1 / 8 := by
+  have h1 : ((-1 / 2 : ℝ) - 0) = -1 / 2 := by norm_num
+  have h2 : ‖(-1 / 2 : ℝ)‖ = 1 / 2 := by
+    rw [Real.norm_eq_abs, abs_of_nonpos (by norm_num)]
+    norm_num
+  simp only [psi2]
+  rw [h1, h2]
+  norm_num
+
+private lemma min_half_step : IsMinOn (fun y => (1 / 2 : ℝ) * y + psi2 y) K1 (-1 / 2) := by
+  rw [isMinOn_iff]
+  intro y _
+  show (1 / 2 : ℝ) * (-1 / 2) + psi2 (-1 / 2) ≤ (1 / 2) * y + psi2 y
+  have e : psi2 y = ‖y‖ ^ 2 / 2 := by simp only [psi2, sub_zero]
+  have hnorm : ‖y‖ ^ 2 = y ^ 2 := by
+    rw [Real.norm_eq_abs]
+    exact sq_abs y
+  rw [psi2_neghalf, e, hnorm]
+  nlinarith [sq_nonneg (y + 1 / 2)]
+
+private lemma runRFTLhalf : IsRFTLRun K1 psi2 (1 / 2) g1 xhalf := by
+  intro t
+  by_cases ht : t = 0
+  · subst ht
+    rw [xhalf_0]
+    refine ⟨K1_mem0, ?_⟩
+    have hfun : (fun y => (1 / 2 : ℝ) * ∑ s ∈ Finset.range 0, g1 s y + psi2 y) = psi2 := by
+      funext y
+      simp
+    rw [hfun]
+    exact min_psi2
+  · have hx := xhalf_ne0 t ht
+    rw [hx]
+    refine ⟨K1_mem_neghalf, ?_⟩
+    have hfun : (fun y => (1 / 2 : ℝ) * ∑ s ∈ Finset.range t, g1 s y + psi2 y) =
+        fun y => (1 / 2 : ℝ) * y + psi2 y := by
+      funext y
+      rw [sum_g1 t ht y]
+    rw [hfun]
+    exact min_half_step
+
+/-- The computed step-`1 / 2` iterates. -/
+example : xhalf 0 = 0 := rfl
+
+example : xhalf 1 = -1 / 2 := rfl
+
+private lemma runFTRLhalf :
+    IsFTRLRun K1 (fun y => psi2 y / (1 / 2)) (fun t y => g1 t y) xhalf :=
+  IsRFTLRun.isFTRLRun (by norm_num : (0 : ℝ) < 1 / 2) runRFTLhalf
+
+private lemma cumObj_half_one : cumObj (fun y => psi2 y / (1 / 2)) (fun t y => g1 t y) 1
+    = fun z => z + z ^ 2 := by
+  have hps : ∀ z, psi2 z / (1 / 2 : ℝ) = z ^ 2 := by
+    intro z
+    have e : psi2 z = ‖z‖ ^ 2 / 2 := by simp only [psi2, sub_zero]
+    have hnorm : ‖z‖ ^ 2 = z ^ 2 := by
+      rw [Real.norm_eq_abs]
+      exact sq_abs z
+    rw [e, hnorm]
+    ring
+  funext z
+  simp only [cumObj, Finset.sum_range_one, g1_0y, hps]
+  ring
+
+/-- The converted run minimizes the explicit round-one objective at `-1 / 2`. -/
+example : IsMinOn (fun z => z + z ^ 2) K1 (-1 / 2) := by
+  have h1 := (runFTRLhalf 1).2
+  have hx : xhalf 1 = -1 / 2 := xhalf_ne0 _ (by norm_num)
+  rw [hx, cumObj_half_one] at h1
+  exact h1
+
+/-- At `-1` the converted objective is strictly larger than at `-1 / 2`. -/
+example : ((-1 / 2 : ℝ) + (-1 / 2) ^ 2) < ((-1 : ℝ) + (-1) ^ 2) := by norm_num
+
+private lemma regretRFTLhalf :
+    (∑ t ∈ Finset.range 1, g1 t (xhalf t - (-1 / 2))) = 1 / 2 := by
+  have e : ((0 : ℝ) - (-1 / 2)) = 1 / 2 := by norm_num
+  rw [Finset.sum_range_one, xhalf_0, e]
+  exact g1_0y (1 / 2)
+
+private lemma gap_half : (psi2 (-1 / 2) - psi2 (xhalf 0)) / (1 / 2) = 1 / 4 := by
+  rw [psi2_neghalf, xhalf_0, psi2_zero]
+  norm_num
+
+private lemma grad_half :
+    (1 / 2 : ℝ) / (2 * 1) * ∑ t ∈ Finset.range 1, ‖g1 t‖ ^ 2 = 1 / 4 := by
+  rw [Finset.sum_range_one, nrm_g1_0]
+  norm_num
+
+/-- The step-`1 / 2` RFTL bound holds with numbers, tightly: `1 / 2 ≤ 1 / 2`. -/
+example : (1 / 2 : ℝ) ≤ 1 / 2 := by
+  have h := rftl_regret_le one_pos (by norm_num : (0 : ℝ) < 1 / 2) hpsi2
+    runRFTLhalf K1_mem_neghalf 1
+  simp only [regretRFTLhalf, gap_half, grad_half] at h
+  simp only [show (1 / 4 : ℝ) + 1 / 4 = 1 / 2 by norm_num] at h
+  exact h
+
 /-! ## FTRL run existence on the fixtures -/
 
 private lemma K1_compact : IsCompact K1 := isCompact_Icc
@@ -626,6 +739,95 @@ example : IsMinOn
   have hiff := lazyMD_eq_rftl (K := K1) (R := fun x => x ^ 2 / 2) (R' := Rp3) (y := y3)
     (g := fun s => innerSL ℝ (g3 s)) (η := 1) hinit3 hdual3 0 (-1)
   exact hiff.mp bregman_min3
+
+/-! ## Two gradients in the lazy equivalence -/
+
+/-- Two-round scalar gradients: `2` at round zero, `-1` at round one, zero after. -/
+private def g4 : ℕ → ℝ := fun s => if s = 0 then 2 else if s = 1 then -1 else 0
+
+private lemma hg4_0 : g4 0 = 2 := rfl
+
+private lemma hg4_1 : g4 1 = -1 := rfl
+
+/-- Lazy sequence at step `1 / 2`: the negated step size times the cumulative sum. -/
+private noncomputable def y4 : ℕ → ℝ := fun t => -((1 / 2 : ℝ) * ∑ s ∈ Finset.range t, g4 s)
+
+private lemma y4_two : y4 2 = -1 / 2 := by
+  have e2 : (2 : ℕ) = 1 + 1 := by norm_num
+  have hsum : ∑ s ∈ Finset.range 2, g4 s = 1 := by
+    rw [e2, Finset.sum_range_succ, Finset.sum_range_one, hg4_0, hg4_1]
+    norm_num
+  simp only [y4, hsum]
+  norm_num
+
+private lemma y4_step (t : ℕ) : y4 (t + 1) = y4 t - (1 / 2 : ℝ) • g4 t := by
+  simp only [y4, Finset.sum_range_succ, smul_eq_mul]
+  ring
+
+private lemma hinit4 : Rp3 (y4 0) = 0 := by simp [Rp3, y4]
+
+private lemma hdual4 :
+    ∀ t, Rp3 (y4 (t + 1)) = Rp3 (y4 t) - (1 / 2 : ℝ) • innerSL ℝ (g4 t) := by
+  intro t
+  rw [y4_step t]
+  simp only [Rp3, map_sub, map_smul]
+
+private lemma innerSL_neghalf_apply (w : ℝ) : innerSL ℝ (-1 / 2) w = (-1 / 2) * w := by
+  have e : (-1 / 2 : ℝ) = (-1 / 2 : ℝ) • (1 : ℝ) := by simp
+  nth_rewrite 1 [e]
+  rw [map_smul, smul_apply, innerSL_one_apply, smul_eq_mul]
+
+private lemma bregman_min4 : IsMinOn (fun z =>
+    MathlibExt.Analysis.Convex.MirrorDescent.bregman (fun x => x ^ 2 / 2) Rp3 (y4 2) z)
+    K1 (-1 / 2) := by
+  rw [y4_two, isMinOn_iff]
+  intro z _
+  simp only [MathlibExt.Analysis.Convex.MirrorDescent.bregman, Rp3, innerSL_neghalf_apply]
+  nlinarith [sq_nonneg (z + 1 / 2)]
+
+private lemma innerSL_two_apply (w : ℝ) : innerSL ℝ 2 w = 2 * w := by
+  have e : (2 : ℝ) = (2 : ℝ) • (1 : ℝ) := by simp
+  nth_rewrite 1 [e]
+  rw [map_smul, smul_apply, innerSL_one_apply, smul_eq_mul]
+
+private lemma innerSL_negone_apply (w : ℝ) : innerSL ℝ (-1) w = (-1) * w := by
+  have e : (-1 : ℝ) = (-1 : ℝ) • (1 : ℝ) := by simp
+  nth_rewrite 1 [e]
+  rw [map_smul, smul_apply, innerSL_one_apply, smul_eq_mul]
+
+private lemma rftl_obj_two :
+    (fun z => (1 / 2 : ℝ) * ∑ s ∈ Finset.range 2, innerSL ℝ (g4 s) z + z ^ 2 / 2)
+      = fun z => z ^ 2 / 2 + z / 2 := by
+  funext z
+  have e2 : (2 : ℕ) = 1 + 1 := by norm_num
+  rw [e2, Finset.sum_range_succ, Finset.sum_range_one, hg4_0, hg4_1,
+    innerSL_two_apply, innerSL_negone_apply]
+  ring
+
+/-- The equivalence at round index `1` gives the two-loss minimizer `-1 / 2`. -/
+example : IsMinOn (fun z => z ^ 2 / 2 + z / 2) K1 (-1 / 2) := by
+  have hiff := lazyMD_eq_rftl (K := K1) (R := fun x => x ^ 2 / 2) (R' := Rp3) (y := y4)
+    (g := fun s => innerSL ℝ (g4 s)) (η := 1 / 2) hinit4 hdual4 1 (-1 / 2)
+  have hmin : IsMinOn
+      (fun z => (1 / 2 : ℝ) * ∑ s ∈ Finset.range 2, innerSL ℝ (g4 s) z + z ^ 2 / 2)
+      K1 (-1 / 2) :=
+    hiff.mp bregman_min4
+  rw [rftl_obj_two] at hmin
+  exact hmin
+
+/-- At `-1 / 2` the two-loss objective is `-1 / 8`. -/
+example : ((-1 / 2 : ℝ) ^ 2 / 2 + (-1 / 2) / 2) = -1 / 8 := by norm_num
+
+/-- That value is strictly below `3 / 8` at `1 / 2`. -/
+example : ((-1 / 2 : ℝ) ^ 2 / 2 + (-1 / 2) / 2) < ((1 / 2 : ℝ) ^ 2 / 2 + (1 / 2) / 2) := by
+  norm_num
+
+/-- The last loss alone would select `1 / 2`. -/
+example : IsMinOn (fun z => z ^ 2 / 2 + (-1) * z / 2) K1 (1 / 2) := by
+  rw [isMinOn_iff]
+  intro z _
+  show (1 / 2 : ℝ) ^ 2 / 2 + (-1) * (1 / 2) / 2 ≤ z ^ 2 / 2 + (-1) * z / 2
+  nlinarith [sq_nonneg (z - 1 / 2)]
 
 /-! Closed checks: axioms of the production theorems -/
 
