@@ -41,6 +41,10 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [Numerical methods for stochastic differential equations](numerical-methods-for-stochastic-differential-equations/README.md)
 - [Adjoint formula for the gradient of an implicitly defined output](adjoint-gradient-of-an-implicitly-defined-output.md)
 - [Stochastic simulation, inverse problems and uncertainty quantification: a curriculum](stochastic-inverse-curriculum.md)
+- [Discretization error budgets for a bar and lumped cooling](discretization-error-budgets-for-a-bar-and-lumpe/README.md)
+- [Mechanical integrators: symplectic versus explicit Euler](mechanical-integrators-symplectic-versus-explici/README.md)
+- [Rational certificates for explicit Euler cooling traces](rational-certificates-for-explicit-euler-cooling/README.md)
+- [Upwind advection of a traveling wave and its nodal error](upwind-advection-of-a-traveling-wave-and-its-nod/README.md)
 
 ## Related topics
 
