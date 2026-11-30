@@ -48,11 +48,22 @@ If `D = 0` the sum is empty, and if `d = 0` there are no basis words. No normali
 positivity is imposed.
 
 Source: Kliesch, Gross and Eisert, arXiv:1404.4466v2, Definition 1. -/
-noncomputable def openBoundaryMPO (L : Fin D → ℂ) (M : Fin d → Fin d → Matrix (Fin D) (Fin D) ℂ)
-    (R : Fin D → ℂ) : Matrix (Fin (n + 1) → Fin d) (Fin (n + 1) → Fin d) ℂ :=
-  fun a b ↦ ∑ j : Fin (n + 2) → Fin D,
+noncomputable def openBoundaryMPO (n : ℕ) (L : Fin D → ℂ)
+    (M : Fin d → Fin d → Matrix (Fin D) (Fin D) ℂ) (R : Fin D → ℂ) :
+    Matrix (Fin (n + 1) → Fin d) (Fin (n + 1) → Fin d) ℂ :=
+  Matrix.of fun a b ↦ ∑ j : Fin (n + 2) → Fin D,
     L (j 0) * (∏ k : Fin (n + 1), M (a k) (b k) (j k.castSucc) (j k.succ)) *
       R (j (Fin.last (n + 1)))
+
+/-- **Entry of an open-boundary matrix product operator.** At row word `a` and column word `b`
+of length `n + 1`, the entry sums the product of site entries and the two boundary coefficients
+over all assignments of the `n + 2` bond labels. -/
+theorem openBoundaryMPO_apply (n : ℕ) (L : Fin D → ℂ)
+    (M : Fin d → Fin d → Matrix (Fin D) (Fin D) ℂ) (R : Fin D → ℂ)
+    (a b : Fin (n + 1) → Fin d) :
+    openBoundaryMPO n L M R a b = ∑ j : Fin (n + 2) → Fin D,
+      L (j 0) * (∏ k : Fin (n + 1), M (a k) (b k) (j k.castSucc) (j k.succ)) *
+        R (j (Fin.last (n + 1))) := rfl
 
 private theorem mulVec_list_prod_apply (A : Fin n → Matrix (Fin D) (Fin D) ℂ) (R : Fin D → ℂ)
     (i : Fin D) :
@@ -73,10 +84,11 @@ private theorem mulVec_list_prod_apply (A : Fin n → Matrix (Fin D) (Fin D) ℂ
 /-- **Entries via an ordered bond-matrix product.** For row and column words `a` and `b`,
 contract the product of the slices `M (a k) (b k)`, in increasing site order, against `L` on the
 left and `R` on the right. The dot product with `L` is bilinear, not conjugate-linear. -/
-theorem openBoundaryMPO_apply (L : Fin D → ℂ) (M : Fin d → Fin d → Matrix (Fin D) (Fin D) ℂ)
+theorem openBoundaryMPO_apply_eq_dotProduct (L : Fin D → ℂ)
+    (M : Fin d → Fin d → Matrix (Fin D) (Fin D) ℂ)
     (R : Fin D → ℂ) (a b : Fin (n + 1) → Fin d) :
-    openBoundaryMPO L M R a b = L ⬝ᵥ ((List.ofFn fun k ↦ M (a k) (b k)).prod *ᵥ R) := by
-  simp only [openBoundaryMPO, dotProduct, mulVec_list_prod_apply, Finset.mul_sum]
+    openBoundaryMPO n L M R a b = L ⬝ᵥ ((List.ofFn fun k ↦ M (a k) (b k)).prod *ᵥ R) := by
+  simp only [openBoundaryMPO_apply, dotProduct, mulVec_list_prod_apply, Finset.mul_sum]
   rw [← Fintype.sum_prod_type']
   refine Fintype.sum_equiv (Fin.consEquiv (fun _ : Fin (n + 2) ↦ Fin D)).symm _ _ ?_
   intro j
@@ -89,17 +101,17 @@ conjugation. -/
 theorem openBoundaryMPO_eq_diagonal (L : Fin D → ℂ)
     (M : Fin d → Fin d → Matrix (Fin D) (Fin D) ℂ) (R : Fin D → ℂ)
     (hM : ∀ a b, a ≠ b → M a b = 0) :
-    openBoundaryMPO (n := n) L M R =
+    openBoundaryMPO n L M R =
       Matrix.diagonal (fun w ↦ L ⬝ᵥ ((List.ofFn fun k ↦ M (w k) (w k)).prod *ᵥ R)) := by
   ext a b
   by_cases hab : a = b
   · subst b
-    rw [Matrix.diagonal_apply_eq, openBoundaryMPO_apply]
+    rw [Matrix.diagonal_apply_eq, openBoundaryMPO_apply_eq_dotProduct]
   · rw [Matrix.diagonal_apply_ne _ hab]
     obtain ⟨k, hk⟩ : ∃ k, a k ≠ b k := by
       by_contra! h
       exact hab (funext h)
-    unfold openBoundaryMPO
+    rw [openBoundaryMPO_apply]
     refine Finset.sum_eq_zero fun j _ ↦ ?_
     have hzero : M (a k) (b k) (j k.castSucc) (j k.succ) = 0 := by
       rw [hM _ _ hk, Matrix.zero_apply]
