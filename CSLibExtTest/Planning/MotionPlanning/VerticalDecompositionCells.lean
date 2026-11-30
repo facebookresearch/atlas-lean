@@ -1120,8 +1120,8 @@ private theorem stripCond_right_ne_four_slant {b'' : ℝ}
   · norm_num [slB_x] at hup
   · norm_num [slA_x] at hup
 
-/-- Right slab from `0` over `(0, 4)` on the slant triangle is `(0, 3)`. -/
-theorem test_exists_isSlab_right_slant :
+/-- Every slab starting at `0` on the slant triangle ends at `3`. -/
+theorem test_isSlab_right_unique_slant :
     ∀ a₁, IsSlab slantTriWorkspace 0 a₁ → a₁ = 3 := by
   intro a₁ hslab
   obtain ⟨-, ha1mem, h0lt, hnone⟩ := hslab
@@ -1136,8 +1136,8 @@ theorem test_exists_isSlab_right_slant :
       simp
     exact hnone 3 h3mem ⟨by norm_num, by norm_num⟩
 
-/-- Left slab into `4` over `(0, 4)` on the slant triangle is `(3, 4)`. -/
-theorem test_exists_isSlab_left_slant :
+/-- Every slab ending at `4` on the slant triangle starts at `3`. -/
+theorem test_isSlab_left_unique_slant :
     ∀ b₁, IsSlab slantTriWorkspace b₁ 4 → b₁ = 3 := by
   intro b₁ hslab
   obtain ⟨hb1mem, -, hlt, hnone⟩ := hslab
@@ -1286,6 +1286,44 @@ theorem test_min_stripCond_gpHole :
         (13 / 4) → a ≤ a'') → a ≤ 57 / 20 := by
   intro a _ hmin
   exact hmin (57 / 20) test_stripCond_extend_right_gpHole
+
+/-- Produced slabs from `0` and into `4` on the slant both meet at `3`. -/
+theorem test_exists_isSlab_apply_slant :
+    (∃ a₁, IsSlab slantTriWorkspace 0 a₁ ∧ a₁ ≤ 4 ∧ a₁ = 3) ∧
+    (∃ b₁, IsSlab slantTriWorkspace b₁ 4 ∧ 0 ≤ b₁ ∧ b₁ = 3) := by
+  have h0 : (0 : ℝ) ∈ critX slantTriWorkspace := by
+    rw [test_critX_slantTri]
+    simp
+  have h4 : (4 : ℝ) ∈ critX slantTriWorkspace := by
+    rw [test_critX_slantTri]
+    simp
+  have hlt : (0 : ℝ) < 4 := by norm_num
+  obtain ⟨a₁, hslab, hle⟩ := exists_isSlab_right h0 h4 hlt
+  obtain ⟨b₁, hslab', hle'⟩ := exists_isSlab_left h0 h4 hlt
+  exact ⟨⟨a₁, hslab, hle, test_isSlab_right_unique_slant a₁ hslab⟩,
+    ⟨b₁, hslab', hle', test_isSlab_left_unique_slant b₁ hslab'⟩⟩
+
+/-- Produced extremal strip extents on the slant are `3` right, `0` left. -/
+theorem test_exists_max_min_apply_slant :
+    (∃ b, StripCond slantTriWorkspace (slA, slB) (slC, slA) 0 b ∧
+      (∀ b'', StripCond slantTriWorkspace (slA, slB) (slC, slA) 0 b'' →
+        b'' ≤ b) ∧ b = 3) ∧
+    (∃ a, StripCond slantTriWorkspace (slA, slB) (slC, slA) a 3 ∧
+      (∀ a'', StripCond slantTriWorkspace (slA, slB) (slC, slA) a'' 3 →
+        a ≤ a'') ∧ a = 0) := by
+  obtain ⟨b, hstrip, hmax⟩ :=
+    exists_max_stripCond_right ⟨3, test_stripCond_isSlab_slant⟩
+  obtain ⟨a, hstrip', hmin⟩ :=
+    exists_min_stripCond_left ⟨0, test_stripCond_isSlab_slant⟩
+  exact ⟨⟨b, hstrip, hmax, test_max_min_stripCond_slant.1 b hstrip hmax⟩,
+    ⟨a, hstrip', hmin, test_max_min_stripCond_slant.2 a hstrip' hmin⟩⟩
+
+/-- The produced face trap at `0` on the slant ends at `3`. -/
+theorem test_exists_isFaceTrap_apply_slant :
+    ∃ b, IsFaceTrap slantTriWorkspace (slA, slB) (slC, slA) 0 b ∧
+      b = 3 := by
+  obtain ⟨b, htrap⟩ := exists_isFaceTrap_of_startPair test_startPair_slant
+  exact ⟨b, htrap, test_isFaceTrap_unique_slant b htrap⟩
 
 #print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY
