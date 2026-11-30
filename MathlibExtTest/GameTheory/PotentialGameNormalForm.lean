@@ -85,9 +85,10 @@ example : ¬ ∃ Φ, PotentialGame.IsExactPotential matchingPennies.cost Φ := b
   all_goals norm_num at hσ
 
 /-- The maximal path ends at a pure Nash equilibrium, through
-`CongestionGame.isPureNash_of_isMaximalImprovementPath`. -/
+the general endpoint theorem and the root-vocabulary bridge. -/
 example : PotentialGame.IsPureNash twoLinks.cost ![1, 0] :=
-  twoLinks.isPureNash_of_isMaximalImprovementPath twoLinks_isMaximalImprovementPath rfl
+  PotentialGame.isPureNash_iff_root.mpr
+    (maximal_improvement_path_ends_at_nash twoLinks_isMaximalImprovementPath rfl)
 
 #print axioms PotentialGame.isExactPotential_iff_root
 #print axioms PotentialGame.isPureNash_iff_root
@@ -97,5 +98,4 @@ example : PotentialGame.IsPureNash twoLinks.cost ![1, 0] :=
 #print axioms PotentialGame.IsExactPotential.exists_isNash
 #print axioms PotentialGame.CongestionGame.isExactPotential_potential_root
 #print axioms PotentialGame.CongestionGame.wellFounded_improvingMove
-#print axioms PotentialGame.CongestionGame.isPureNash_of_isMaximalImprovementPath
 #print axioms StrategicGame.isNash_of_isMaximalImprovementPath
