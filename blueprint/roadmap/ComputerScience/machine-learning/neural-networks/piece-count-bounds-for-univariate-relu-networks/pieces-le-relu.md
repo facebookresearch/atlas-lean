@@ -1,3 +1,5 @@
-# The ReLU has two pieces
+# The ReLU has at most two pieces
 
-The ReLU has two pieces, with breakpoint set `{0}`.
+The ReLU $x \mapsto \max(x, 0)$ has at most two affine pieces.
+
+Proof. The single breakpoint $0$ witnesses the bound.

@@ -4,4 +4,4 @@ Let $\iota$ be a finite index set, $A : \mathbb{R} \to \mathbb{R}$ a function, a
 
 $$\ell(\theta) = \sum_{k < m} \bigl(A(\theta \cdot X_k) - Y_k\, \theta \cdot X_k\bigr).$$
 
-When $A$ is the log-partition function of a one-parameter exponential family and the responses lie in its support, $\ell$ is the negative log-likelihood up to terms that do not depend on $\theta$.
+As an interpretation that this definition does not prove: when $A$ is the log-partition function of a one-parameter exponential family and the responses lie in its support, $\ell$ is the negative log-likelihood up to terms that do not depend on $\theta$. The Bernoulli case is proved by `GLM.risk_eq_glmLoss` together with `LogisticRegression.risk_eq_neg_log_likelihood`.

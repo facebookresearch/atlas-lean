@@ -1,7 +1,6 @@
 # Piece-count bounds for univariate ReLU networks
 
 - [Constant input vector](input-vec.md)
-- [Coordinates of the constant input vector](input-vec-apply.md)
 - [ReLU networks](is-relu-net.md)
 - [ReLU networks up to a layer](is-relu-net-up-to.md)
 - [A ReLU network is a ReLU network up to any layer](is-relu-net-up-to-2.md)
@@ -9,7 +8,7 @@
 - [A constant function has one piece](pieces-le-const.md)
 - [The identity has one piece](pieces-le-id.md)
 - [An affine function has one piece](pieces-le-affine.md)
-- [The ReLU has two pieces](pieces-le-relu.md)
+- [The ReLU has at most two pieces](pieces-le-relu.md)
 - [Piece bounds add under sums](pieces-le-add.md)
 - [Scaling keeps the piece bound](pieces-le-smul.md)
 - [Constant shifts keep the piece bound](pieces-le-add-const.md)
