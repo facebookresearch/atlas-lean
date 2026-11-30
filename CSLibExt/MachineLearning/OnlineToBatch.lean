@@ -39,8 +39,8 @@ import Mathlib.Probability.Martingale.Basic
 
 An online algorithm run on measurable, independent examples sharing a common law produces
 iterates whose average generalizes: with probability at least `1 - δ`, the risk of the average
-iterate is at most the risk of one fixed comparator in the convex decision set plus the regret
-against it over the positive horizon `T` plus `√(8 * log (2 / δ) / T)` for losses in `[0, 1]`,
+iterate is at most the risk of one fixed comparator in the convex decision set plus `R / T`
+plus `√(8 * log (2 / δ) / T)` for losses in `[0, 1]`,
 where the jointly measurable loss is convex in the decision on the set. In expectation the
 same conversion holds without the deviation term under a uniform absolute loss bound on the
 set; the probability form assumes a loss range on the set and a positive tolerance.
@@ -234,7 +234,7 @@ private theorem risk_average_le [NormedSpace ℝ E] {ν : Measure 𝒵}
 section GenericExpectation
 variable [NormedSpace ℝ E]
 
-/-- Expected risk of the average iterate: at most the comparator risk plus the regret over `T`.
+/-- Expected risk of the average iterate: at most the comparator risk plus `R / T`.
 The decision space is a second-countable real normed space with its Borel σ-algebra.
 The examples are measurable, independent, and share the common law; the jointly measurable
 loss is convex in the decision on the convex set; the horizon is positive; the comparison is
@@ -504,8 +504,10 @@ private theorem ogdIter_regret_le [InnerProductSpace ℝ E] {K : Set E}
 section OGDExpectation
 variable [InnerProductSpace ℝ E]
 
-/-- Projected-gradient corollary in expectation: the regret hypothesis is discharged by
-`ogd_regret` at step size `D / (G * √T)` with positive gradient and distance bounds.
+/-- Projected-gradient corollary in expectation: the expected risk of the average of the
+projected-gradient iterates at step size `D / (G * √T)` is at most the comparator risk
+`risk ℓ ν u` plus `G * D / √T`. The regret hypothesis is discharged by `ogd_regret` with
+positive gradient and distance bounds.
 The decision space is a second-countable real inner-product space with its Borel σ-algebra.
 The examples are measurable, independent, and share the common law; the jointly measurable loss
 is convex in the decision on the convex set; the horizon is positive; the comparison is with
@@ -662,7 +664,7 @@ section GenericHighProbability
 variable [NormedSpace ℝ E]
 
 /-- High-probability form: with `μ`-measure at least `1 - δ`, the risk of the average iterate
-is at most the comparator risk plus the regret over `T` plus the deviation term
+is at most the comparator risk plus `R / T` plus the deviation term
 `(b - a) * √(8 * log (1 / δ) / T)`. The constant is fixed by
 `MathlibExt.Probability.AzumaInequalityWanted.azuma_inequality`.
 The decision space is a second-countable real normed space with its Borel σ-algebra.
@@ -1088,7 +1090,7 @@ theorem measureReal_risk_average_gt_le {ν : Measure 𝒵} [IsProbabilityMeasure
   linarith [haz, hazC, hbadC, hmono]
 
 /-- Primary-source form for `[0, 1]` losses: with `μ`-measure at least `1 - δ`, the risk of the
-average iterate is at most the comparator risk plus the regret over `T` plus
+average iterate is at most the comparator risk plus `R / T` plus
 `√(8 * log (2 / δ) / T)`, recovering Hazan, *Introduction to Online Convex Optimization*,
 second edition, Section 9.2.
 The decision space is a second-countable real normed space with its Borel σ-algebra.
