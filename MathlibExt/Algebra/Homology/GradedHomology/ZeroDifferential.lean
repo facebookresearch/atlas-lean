@@ -45,22 +45,24 @@ local notation "Gr" => GradedObject ℕ V
 local notation "c" => ComplexShape.down ℕ
 local notation "H" => GradedHomology.homologyFunctor (V := V)
 
+local instance : MonoidalCategory (GradedObject ℕ V) := GradedObject.monoidalCategory
+
 omit [CategoryWithHomology V] in
 private theorem first_differential_zero {K L : Ch} (hK : ZeroDifferential K)
     (p q n : ℕ) :
     mapBifunctor.d₁ K L (curriedTensor V) c p q n = 0 := by
-  by_cases hp : c.Rel p (c.next p)
+  by_cases hp : (ComplexShape.down ℕ).Rel p ((ComplexShape.down ℕ).next p)
   · rw [mapBifunctor.d₁_eq' K L (curriedTensor V) c hp q n,
-      hK p (c.next p), Functor.map_zero, zero_app, zero_comp, smul_zero]
+      hK p ((ComplexShape.down ℕ).next p), Functor.map_zero, zero_app, zero_comp, smul_zero]
   · exact mapBifunctor.d₁_eq_zero K L (curriedTensor V) c p q n hp
 
 omit [CategoryWithHomology V] in
 private theorem second_differential_zero {K L : Ch} (hL : ZeroDifferential L)
     (p q n : ℕ) :
     mapBifunctor.d₂ K L (curriedTensor V) c p q n = 0 := by
-  by_cases hq : c.Rel q (c.next q)
+  by_cases hq : (ComplexShape.down ℕ).Rel q ((ComplexShape.down ℕ).next q)
   · rw [mapBifunctor.d₂_eq' K L (curriedTensor V) c p hq n,
-      hL q (c.next q), Functor.map_zero, zero_comp, smul_zero]
+      hL q ((ComplexShape.down ℕ).next q), Functor.map_zero, zero_comp, smul_zero]
   · exact mapBifunctor.d₂_eq_zero K L (curriedTensor V) c p q n hq
 
 omit [CategoryWithHomology V] in
@@ -75,7 +77,8 @@ theorem tensor {K L : Ch} (hK : ZeroDifferential K) (hL : ZeroDifferential L) :
     (mapBifunctor K L (curriedTensor V) c).d i j = _
   rw [mapBifunctor.d_eq, Preadditive.comp_add, mapBifunctor.ι_D₁,
     mapBifunctor.ι_D₂, first_differential_zero hK, second_differential_zero hL,
-    zero_add, comp_zero]
+    zero_add]
+  exact (CategoryTheory.Limits.comp_zero).symm
 
 omit [CategoryWithHomology V] in
 /-- The tensor unit complex is concentrated in degree zero, so all its
@@ -105,12 +108,15 @@ noncomputable instance degrees_monoidal : (degrees V c).Monoidal := by
 omit [CategoryWithHomology V] in
 /-- The raw graded-object reconstruction is strong monoidal as the inverse of the
 native degree equivalence. It does not select objects through a homology comparison. -/
-noncomputable instance fromGraded_monoidal : (fromGraded V c).Monoidal :=
-  (gradedEquivalence V c).symm.inverseMonoidal
+noncomputable instance fromGraded_monoidal : (fromGraded V c).Monoidal := by
+  let e := gradedEquivalence V c
+  letI : e.inverse.Monoidal := degrees_monoidal (V := V)
+  exact e.symm.inverseMonoidal
 
 /-- The degreewise native homology isomorphisms assemble to a graded isomorphism
 between the chosen homology of a zero-differential complex and its degree objects. -/
-def gradedIso {K : Ch} (hK : ZeroDifferential K) : H.obj K ≅ K.X :=
+def gradedIso {K : Ch} (hK : ZeroDifferential K) :
+    (GradedHomology.homologyFunctor (V := V)).obj K ≅ K.X :=
   GradedObject.isoMk _ _ (fun n => homologyIso hK n)
 
 /-- On zero-differential factors, the canonical tensorator followed by the
@@ -128,9 +134,9 @@ theorem tensorator_comparison {K L : Ch} (hK : ZeroDifferential K)
   apply GradedObject.Monoidal.tensorObj_ext
   intro p q hpq
   let _ : IsIso (K.homologyπ p) :=
-    K.isIso_homologyπ (c.prev p) p rfl (hK (c.prev p) p)
+    K.isIso_homologyπ ((ComplexShape.down ℕ).prev p) p rfl (hK ((ComplexShape.down ℕ).prev p) p)
   let _ : IsIso (L.homologyπ q) :=
-    L.isIso_homologyπ (c.prev q) q rfl (hL (c.prev q) q)
+    L.isIso_homologyπ ((ComplexShape.down ℕ).prev q) q rfl (hL ((ComplexShape.down ℕ).prev q) q)
   apply (cancel_epi (K.homologyπ p ⊗ₘ L.homologyπ q)).mp
   rw [GradedHomology.quotient_tensorator_assoc, projection_homologyIso,
     GradedHomology.cyclesPair_i, GradedObject.Monoidal.ι_tensorHom,
@@ -140,7 +146,9 @@ theorem tensorator_comparison {K L : Ch} (hK : ZeroDifferential K)
 /-- The canonical tensorator isomorphism on zero-differential factors is obtained
 from the two native graded homology comparisons and the inverse target comparison. -/
 def tensoratorIso {K L : Ch} (hK : ZeroDifferential K) (hL : ZeroDifferential L) :
-    H.obj K ⊗ H.obj L ≅ H.obj (K ⊗ L) :=
+    (GradedHomology.homologyFunctor (V := V)).obj K ⊗
+      (GradedHomology.homologyFunctor (V := V)).obj L ≅
+        (GradedHomology.homologyFunctor (V := V)).obj (K ⊗ L) :=
   GradedObject.Monoidal.tensorIso (gradedIso hK) (gradedIso hL) ≪≫
     (HomologicalComplex.Monoidal.inducingFunctorData V c).μIso K L ≪≫
       (gradedIso (tensor hK hL)).symm
@@ -172,8 +180,9 @@ theorem tensoratorIso_naturality {K L K' L' : Ch}
     (hK : ZeroDifferential K) (hL : ZeroDifferential L)
     (hK' : ZeroDifferential K') (hL' : ZeroDifferential L')
     (f : K ⟶ K') (g : L ⟶ L') :
-    (H.map f ⊗ₘ H.map g) ≫ (tensoratorIso hK' hL').hom =
-      (tensoratorIso hK hL).hom ≫ H.map (f ⊗ₘ g) := by
+    ((GradedHomology.homologyFunctor (V := V)).map f ⊗ₘ
+      (GradedHomology.homologyFunctor (V := V)).map g) ≫ (tensoratorIso hK' hL').hom =
+      (tensoratorIso hK hL).hom ≫ (GradedHomology.homologyFunctor (V := V)).map (f ⊗ₘ g) := by
   rw [tensoratorIso_hom, tensoratorIso_hom]
   exact GradedHomology.tensorator_naturality f g
 
@@ -181,7 +190,8 @@ theorem tensoratorIso_naturality {K L K' L' : Ch}
 Use the already proved canonical cycle tensorator and unit comparison for the ambient lax
 monoidal homology structure.
 -/
-local instance ambientHomologyLax : H.LaxMonoidal := GradedHomology.laxMonoidal
+local instance ambientHomologyLax :
+    (GradedHomology.homologyFunctor (V := V)).LaxMonoidal := GradedHomology.laxMonoidal
 
 /-- Graded homology restricted to zero-differential complexes is strong monoidal.
 Its actual unit comparison and tensorators are invertible by the single-unit
@@ -189,28 +199,32 @@ homology comparison and the structural zero-differential tensor theorem. -/
 noncomputable instance homologyFunctor_monoidal : (homologyFunctor V c).Monoidal := by
   let F := homologyFunctor V c
   let _ : IsIso (Functor.LaxMonoidal.ε F) := by
-    change IsIso (GradedHomology.unitMap (V := V) ≫ H.map (𝟙 (𝟙_ Ch)))
-    rw [H.map_id, Category.comp_id]
+    change IsIso (GradedHomology.unitMap (V := V) ≫
+      (GradedHomology.homologyFunctor (V := V)).map (𝟙 (𝟙_ Ch)))
+    rw [(GradedHomology.homologyFunctor (V := V)).map_id, Category.comp_id]
     infer_instance
   let _ : ∀ X Y : Complexes V c, IsIso (Functor.LaxMonoidal.μ F X Y) := by
     intro X Y
-    change IsIso (GradedHomology.tensorator X.obj Y.obj ≫ H.map (𝟙 (X.obj ⊗ Y.obj)))
-    rw [H.map_id, Category.comp_id]
+    change IsIso (GradedHomology.tensorator X.obj Y.obj ≫
+      (GradedHomology.homologyFunctor (V := V)).map (𝟙 (X.obj ⊗ Y.obj)))
+    rw [(GradedHomology.homologyFunctor (V := V)).map_id, Category.comp_id]
     exact isIso_tensorator X.property Y.property
   exact Functor.Monoidal.ofLaxMonoidal F
 
 /-- The unit of restricted homology is the original canonical graded unit map. -/
 theorem homologyFunctor_ε :
     Functor.LaxMonoidal.ε (homologyFunctor V c) = GradedHomology.unitMap (V := V) := by
-  change GradedHomology.unitMap (V := V) ≫ H.map (𝟙 (𝟙_ Ch)) = _
-  rw [H.map_id, Category.comp_id]
+  change GradedHomology.unitMap (V := V) ≫
+    (GradedHomology.homologyFunctor (V := V)).map (𝟙 (𝟙_ Ch)) = _
+  rw [(GradedHomology.homologyFunctor (V := V)).map_id, Category.comp_id]
 
 /-- The tensor map of restricted homology is the original canonical cycle tensorator. -/
 theorem homologyFunctor_μ (K L : Complexes V c) :
     Functor.LaxMonoidal.μ (homologyFunctor V c) K L =
       GradedHomology.tensorator K.obj L.obj := by
-  change GradedHomology.tensorator K.obj L.obj ≫ H.map (𝟙 (K.obj ⊗ L.obj)) = _
-  rw [H.map_id, Category.comp_id]
+  change GradedHomology.tensorator K.obj L.obj ≫
+    (GradedHomology.homologyFunctor (V := V)).map (𝟙 (K.obj ⊗ L.obj)) = _
+  rw [(GradedHomology.homologyFunctor (V := V)).map_id, Category.comp_id]
 
 /-- The inverse tensor map of restricted homology is the explicitly constructed
 zero-differential tensorator inverse. -/
