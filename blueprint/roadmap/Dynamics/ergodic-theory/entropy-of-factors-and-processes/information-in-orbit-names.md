@@ -13,6 +13,7 @@ Read a finite measurable partition $P$ as a random label, discarding null atoms 
 
 ## Depends on
 
+- [Kolmogorov–Sinai entropy](../kolmogorov-sinai-entropy/ks-entropy.md)
 - [Finite partition entropy](../kolmogorov-sinai-entropy/partition-entropy.md)
 - [Entropy relative to a partition](../kolmogorov-sinai-entropy/entropy-rel.md)
 - [Conditional entropy of two labels](../../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/finite-conditional-entropy.md)
@@ -29,5 +30,5 @@ Read a finite measurable partition $P$ as a random label, discarding null atoms 
 ## Sources
 
 - F. Paulin, [M2 course in ergodic theory and dynamical systems](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_TheoErgSysDynM2.pdf), 2026–27, §§5.1–5.2, Propositions 5.1, 5.3, 5.7; E.31–32, E.37 and their indications, pp. 138–142.
-- M. Hochman, [*Notes on ergodic theory*](https://math.huji.ac.il/~mhochman/courses/ergodic-theory-2017/notes.pdf), July 2017, §§10.4–10.5, especially Theorem 10.5.1 and its proof, pp. 89–91 (log loss, expressed here in nats).
+- M. Hochman, [*Notes on ergodic theory*](https://math.huji.ac.il/~mhochman/courses/ergodic-theory-2017/notes.pdf), July 2017, §§10.4–10.5, pp. 87–91, especially Theorem 10.5.1 and its proof (log loss, expressed here in nats).
 - Y. Benoist and F. Paulin, [*Systèmes dynamiques élémentaires*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_sysdyn.pdf), §§9.1–9.4, in particular Lemma 9.13 and Proposition 9.14, pp. 84–91.

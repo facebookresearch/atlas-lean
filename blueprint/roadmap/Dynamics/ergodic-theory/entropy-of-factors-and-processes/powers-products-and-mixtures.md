@@ -22,5 +22,5 @@ Sampling a single trajectory every $k$ steps changes the unit of time. Running t
 ## Sources
 
 - F. Paulin, [M2 course in ergodic theory and dynamical systems](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_TheoErgSysDynM2.pdf), 2026–27, Proposition 5.3(6–7), pp. 128–131, and E.35–36 with solutions, pp. 139, 141–142.
-- Y. Benoist and F. Paulin, [*Systèmes dynamiques élémentaires*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_sysdyn.pdf), §§9.4, 9.6, Proposition 9.15 and E.9.44–45, pp. 90–94.
+- Y. Benoist and F. Paulin, [*Systèmes dynamiques élémentaires*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_sysdyn.pdf), §§9.4–9.6, Propositions 9.15 and 9.18 and E.9.44–45, pp. 90–94.
 - Université Paris-Saclay, [M2 ergodic theory, TD 4](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/TD4_TheoErg2024.pdf), 2024–25, exercise 1, p. 1.
