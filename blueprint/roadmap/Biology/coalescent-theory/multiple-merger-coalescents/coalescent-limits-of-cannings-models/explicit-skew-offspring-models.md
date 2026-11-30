@@ -8,10 +8,10 @@ In the modified Moran model of Eldon and Wakeley (2006, Equation 7), at each ste
 
 ## Depends on
 
-- [Möhle–Sagitov conditions for a Λ-coalescent limit](../../../../Biology/coalescent-theory/multiple-merger-coalescents/coalescent-limits-of-cannings-models/mohle-sagitov-lambda.md)
-- [Möhle–Sagitov limit of the lineage count of Cannings models](../../../../Biology/coalescent-theory/multiple-merger-coalescents/coalescent-limits-of-cannings-models/tendsto-lineage-matrix-pow.md)
-- [The Beta-coalescent measure on the unit interval](../../../../Biology/coalescent-theory/multiple-merger-coalescents/merger-rates-and-beta-coalescents/beta-lambda.md)
-- [The α = 1 Beta-coalescent measure is the uniform measure](../../../../Biology/coalescent-theory/multiple-merger-coalescents/merger-rates-and-beta-coalescents/beta-lambda-one.md)
+- [Möhle–Sagitov conditions for a Λ-coalescent limit](mohle-sagitov-lambda.md)
+- [Möhle–Sagitov limit of the lineage count of Cannings models](tendsto-lineage-matrix-pow.md)
+- [The Beta-coalescent measure on the unit interval](../merger-rates-and-beta-coalescents/beta-lambda.md)
+- [The α = 1 Beta-coalescent measure is the uniform measure](../merger-rates-and-beta-coalescents/beta-lambda-one.md)
 
 ## Expansion
 

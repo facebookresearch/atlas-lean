@@ -7,7 +7,7 @@ Augment an open-loop stochastic reaction network with the antithetic integral co
 1. The model: the open-loop network, the four controller reactions and the closed-loop continuous-time Markov chain.
 2. The moment identity (3), its integrated form (4), and the derivation of Theorem 1 from ergodicity and bounded moments.
 3. Theorem 2: ergodicity of the closed loop under the stated conditions (7) and (8), proved in the supplementary material of the source, and the steady-state values of the first moments.
-4. The deterministic counterpart, [integral feedback gives perfect adaptation](../../../Biology/systems-biology/integral-feedback-and-perfect-adaptation/has-perfect-adaptation-of-has-integral-f.md), as background.
+4. The deterministic counterpart, [integral feedback gives perfect adaptation](has-perfect-adaptation-of-has-integral-f.md), as background.
 
 ## Sources
 

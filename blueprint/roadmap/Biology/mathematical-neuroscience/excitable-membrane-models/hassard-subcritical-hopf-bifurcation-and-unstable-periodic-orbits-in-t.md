@@ -14,7 +14,7 @@ For the space-clamped Hodgkin–Huxley equations with the [standard squid-axon p
 2. The Hopf condition: a pair of simple purely imaginary eigenvalues crossing transversally at the bifurcation current, with no other eigenvalue on the imaginary axis.
 3. The first Lyapunov coefficient at the bifurcation and a validated (interval-arithmetic) computation of its sign.
 4. The branch of unstable periodic orbits, its saddle-node bifurcations and the connection with the stable periodic orbits, as separate statements.
-5. The [slow traveling pulse of the Hodgkin–Huxley equations](../../../Biology/pattern-formation/slow-traveling-pulse-of-the-hodgkin-huxley-equations.md) is background only.
+5. The [slow traveling pulse of the Hodgkin–Huxley equations](../../pattern-formation/slow-traveling-pulse-of-the-hodgkin-huxley-equations.md) is background only.
 
 ## Sources
 

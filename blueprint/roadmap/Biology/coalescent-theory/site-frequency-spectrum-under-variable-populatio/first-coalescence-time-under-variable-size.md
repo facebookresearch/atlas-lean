@@ -13,15 +13,15 @@ $$E[T_{m,m}] = \int_0^\infty \exp\Bigl(-\binom m2 R(t)\Bigr)\, dt$$
 
 ## Proof depends on
 
-- [Survival-integral form of the first-coalescence quantity $c_m$](../../../Biology/coalescent-theory/site-frequency-spectrum-under-variable-populatio/first-coal-mean-eq-integral.md)
+- [Survival-integral form of the first-coalescence quantity $c_m$](first-coal-mean-eq-integral.md)
 - [Clock and epoch lengths of the variable-size coalescent](deterministic-coalescent-time-change.md)
 
 ## Expansion
 
 1. The first-coalescence time of $m$ lineages as $R^{-1}$ of an $\mathrm{Exp}(\binom m2)$ variable, with $R^{-1}(e) = \inf\{t : R(t) \ge e\}$ the generalized inverse and $\inf \emptyset = \infty$, so that the time is infinite when the draw is at least $R(\infty)$.
 2. The survival function and the extended layer-cake identity for $E[T_{m,m}] \in [0, \infty]$.
-3. When $E[T_{m,m}] < \infty$, the identity with the [expected time to the first coalescence](../../../Biology/coalescent-theory/site-frequency-spectrum-under-variable-populatio/first-coal-mean.md) and its [survival-integral form](../../../Biology/coalescent-theory/site-frequency-spectrum-under-variable-populatio/first-coal-mean-eq-integral.md).
-4. Identifiability of piecewise-constant histories from $(c_2, \dots, c_n)$ ([Bhaskar–Song identifiability](../../../Biology/coalescent-theory/site-frequency-spectrum-under-variable-populatio/size-fn-eq-of-first-coal-mean-eq.md)) as the downstream use.
+3. When $E[T_{m,m}] < \infty$, the identity with the [expected time to the first coalescence](first-coal-mean.md) and its [survival-integral form](first-coal-mean-eq-integral.md).
+4. Identifiability of piecewise-constant histories from $(c_2, \dots, c_n)$ ([Bhaskar–Song identifiability](size-fn-eq-of-first-coal-mean-eq.md)) as the downstream use.
 
 ## Sources
 

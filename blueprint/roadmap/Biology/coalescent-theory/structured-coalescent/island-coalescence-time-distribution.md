@@ -8,9 +8,9 @@ Hence, for a start in state $i$, $P_i(T > t) = e_i^{\top} e^{tS}\mathbf 1$, and 
 
 ## Depends on
 
-- [Transition rates of the two-lineage structured coalescent](../../../Biology/coalescent-theory/structured-coalescent/rate.md)
-- [Exit rate of a structured-coalescent state](../../../Biology/coalescent-theory/structured-coalescent/exit-rate.md)
-- [Closed-form mean coalescence times in the island model](../../../Biology/coalescent-theory/structured-coalescent/mean-coalescence-time.md)
+- [Transition rates of the two-lineage structured coalescent](rate.md)
+- [Exit rate of a structured-coalescent state](exit-rate.md)
+- [Closed-form mean coalescence times in the island model](mean-coalescence-time.md)
 
 ## Expansion
 

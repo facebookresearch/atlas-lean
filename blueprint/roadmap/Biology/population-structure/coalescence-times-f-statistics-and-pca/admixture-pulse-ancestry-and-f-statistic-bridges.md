@@ -8,9 +8,9 @@ $$\frac{1}{1 - c_x}\,\frac{t_1}{t_r} < 2\alpha(1 - \alpha)$$
 
 ## Depends on
 
-- [$f_2$ in terms of expected coalescence times](../../../Biology/population-structure/coalescence-times-f-statistics-and-pca/f2-eq.md)
-- [$f_3$ in terms of expected coalescence times](../../../Biology/population-structure/coalescence-times-f-statistics-and-pca/f3-eq.md)
-- [$f_4$ in terms of expected coalescence times](../../../Biology/population-structure/coalescence-times-f-statistics-and-pca/f4-eq.md)
+- [$f_2$ in terms of expected coalescence times](f2-eq.md)
+- [$f_3$ in terms of expected coalescence times](f3-eq.md)
+- [$f_4$ in terms of expected coalescence times](f4-eq.md)
 
 ## Expansion
 

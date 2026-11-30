@@ -13,7 +13,7 @@ This page states the statistic built from these moments. A sibship whose sibs al
 
 1. The model: sibships, marker genotypes, affection status, and the null hypothesis as within-sibship exchangeability of genotypes with respect to affection.
 2. The standardized statistic, for positive total conditional variance, and its asymptotic normality under bounded sibship sizes and diverging total conditional variance.
-3. Robustness to population stratification, and the combination with the parental transmission/disequilibrium test (whose [one-sided exact test is valid](../../../Biology/statistical-genetics/transmission-disequilibrium-test/is-valid-pvalue-tdt-pvalue.md)), as separate statements.
+3. Robustness to population stratification, and the combination with the parental transmission/disequilibrium test (whose [one-sided exact test is valid](is-valid-pvalue-tdt-pvalue.md)), as separate statements.
 
 ## Sources
 

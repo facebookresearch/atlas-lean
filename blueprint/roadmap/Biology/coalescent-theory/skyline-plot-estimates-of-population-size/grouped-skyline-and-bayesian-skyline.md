@@ -4,8 +4,8 @@ For a known genealogy whose intercoalescent intervals $u_k$ carry $k$ lineages, 
 
 ## Depends on
 
-- [Classic skyline estimate of population size](../../../Biology/coalescent-theory/skyline-plot-estimates-of-population-size/skyline-estimate.md)
-- [Log-likelihood of one coalescent interval in the skyline model](../../../Biology/coalescent-theory/skyline-plot-estimates-of-population-size/skyline-log-lik.md)
+- [Classic skyline estimate of population size](skyline-estimate.md)
+- [Log-likelihood of one coalescent interval in the skyline model](skyline-log-lik.md)
 
 ## Expansion
 

@@ -8,7 +8,7 @@ $$\frac{dWF_{\gamma,x_0}}{dWF_{\alpha,x_0}}(X) = \exp\Bigl\{\int_0^T\frac{\gamma
 
 ## Depends on
 
-- [Exact simulation of the Wright–Fisher diffusion](../../../../Biology/population-genetics/diffusion-theory/transition-densities-of-wright-fisher-diffusions/exact-simulation-of-the-wright-fisher-diffusion.md)
+- [Exact simulation of the Wright–Fisher diffusion](exact-simulation-of-the-wright-fisher-diffusion.md)
 - [Girsanov's theorem for a constant drift](../../../../Probability/stochastic-calculus/has-law-sub-drift-with-density.md)
 
 ## Expansion

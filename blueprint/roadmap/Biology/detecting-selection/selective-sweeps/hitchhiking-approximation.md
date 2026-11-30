@@ -9,7 +9,7 @@ When a favoured allele sweeps through a population, a neutral allele linked to i
 
 ## Proof depends on
 
-- [Logistic trajectory of a selective sweep](../../../Biology/detecting-selection/selective-sweeps/sweep-traj.md)
+- [Logistic trajectory of a selective sweep](sweep-traj.md)
 
 ## Expansion
 

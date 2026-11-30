@@ -8,7 +8,7 @@ because $a\pi$ behaves like $x^{\theta_1}$ near $0$ and like $(1 - x)^{\theta_2}
 
 ## Depends on
 
-- [Speed density with selection and mutation](../../../../Biology/population-genetics/diffusion-theory/scale-and-speed-of-one-dimensional-diffusions/selection-mutation-speed-density.md)
+- [Speed density with selection and mutation](../scale-and-speed-of-one-dimensional-diffusions/selection-mutation-speed-density.md)
 
 ## Expansion
 

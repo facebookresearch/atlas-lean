@@ -4,9 +4,9 @@ Under the infinite-sites model each site mutates at most once in the history of 
 
 ## Depends on
 
-- [Four-gamete condition for two sites](../../../Biology/coalescent-theory/hudson-kaplan-bound-on-recombination-events/four-gametes.md)
-- [Hudson and Kaplan's $R_m$](../../../Biology/coalescent-theory/hudson-kaplan-bound-on-recombination-events/rm.md)
-- [$R_m$ is a lower bound on the size of a valid breakpoint set](../../../Biology/coalescent-theory/hudson-kaplan-bound-on-recombination-events/rm-le-card-of-is-breakpoint-set.md)
+- [Four-gamete condition for two sites](four-gametes.md)
+- [Hudson and Kaplan's $R_m$](rm.md)
+- [$R_m$ is a lower bound on the size of a valid breakpoint set](rm-le-card-of-is-breakpoint-set.md)
 - [Perfect phylogeny and the four-gamete condition](../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/exists-perfect-phylogeny-iff.md)
 
 ## Expansion

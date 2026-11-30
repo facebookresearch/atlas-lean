@@ -8,8 +8,8 @@ $$P(x) = \frac{\Gamma(\alpha_0)\Gamma(n + 1)}{\Gamma(n + \alpha_0)}\prod_{k=1}^K
 
 ## Depends on
 
-- [Uniqueness of the Dirichlet stationary law under parent-independent mutation](../../../../Biology/population-genetics/diffusion-theory/wright-fisher-diffusion-with-mutation/dirichlet-stationary-law-under-parent-independent-mutation.md)
-- [Infinite-alleles limits of finite-allele diffusions](../../../../Biology/population-genetics/diffusion-theory/wright-fisher-diffusion-with-mutation/infinite-alleles-and-finite-allele-limits.md)
+- [Uniqueness of the Dirichlet stationary law under parent-independent mutation](dirichlet-stationary-law-under-parent-independent-mutation.md)
+- [Infinite-alleles limits of finite-allele diffusions](infinite-alleles-and-finite-allele-limits.md)
 - [Dirichlet distribution](../../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
 
 ## Expansion
