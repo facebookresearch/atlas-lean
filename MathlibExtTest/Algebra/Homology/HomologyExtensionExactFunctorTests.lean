@@ -48,7 +48,8 @@ private theorem quotient_twice : quotient.comp twice = 0 := by
   intro x
   change ((2 * x : ℤ) : ZMod 2) = 0
   rw [Int.cast_mul]
-  norm_num
+  change (2 : ZMod 2) * (x : ZMod 2) = 0
+  rw [show (2 : ZMod 2) = 0 by decide, zero_mul]
 
 private abbrev base : ShortComplex C := ShortComplex.moduleCatMk twice quotient quotient_twice
 private theorem base_exact : base.Exact := by
@@ -156,7 +157,10 @@ private theorem extension_nonsplit : ¬ ∃ s : E.X₃ ⟶ E.X₂, s ≫ E.g = �
   simp only [map_add, map_zero] at htwo
   have htwo' : (decodeMiddle.hom (s.hom kernelClass) : ℤ) +
       (decodeMiddle.hom (s.hom kernelClass) : ℤ) = 0 := htwo
-  have hzero : (decodeMiddle.hom (s.hom kernelClass) : ℤ) = 0 := by omega
+  have hmul : (2 : ℤ) * (decodeMiddle.hom (s.hom kernelClass) : ℤ) = 0 := by
+    simpa only [two_mul] using htwo'
+  have hzero : (decodeMiddle.hom (s.hom kernelClass) : ℤ) = 0 :=
+    (mul_eq_zero.mp hmul).resolve_left (by decide : (2 : ℤ) ≠ 0)
   have h := ConcreteCategory.congr_hom hs kernelClass
   change E.g.hom (s.hom kernelClass) = kernelClass at h
   have hv := congrArg decodeRight.hom h
@@ -233,9 +237,12 @@ private theorem η_middle : η.τ₂ = (3 : ℕ) • (𝟙 E.X₂) := by
     simp only [φ, show (3 : ℕ) = 2 + 1 by rfl, add_nsmul, two_nsmul, one_nsmul,
       ShortComplex.add_τ₂, ShortComplex.id_τ₂]
   rw [hφ]
-  change (HomologicalComplex.homologyFunctor C c 0).map
-    ((3 : ℕ) • (𝟙 S.X₂)) = _
-  rw [Functor.map_nsmul, Functor.map_id]
+  let H : CochainComplex C ℤ ⥤ C := HomologicalComplex.homologyFunctor C c 0
+  have hn : H.map ((3 : ℕ) • (𝟙 S.X₂)) = (3 : ℕ) • (𝟙 (H.obj S.X₂)) := by
+    rw [CategoryTheory.Functor.map_nsmul]
+    exact congrArg (fun f => (3 : ℕ) • f) (H.map_id S.X₂)
+  change H.map ((3 : ℕ) • (𝟙 S.X₂)) = (3 : ℕ) • (𝟙 (H.obj S.X₂))
+  exact hn
 
 private theorem triple_value : decodeMiddle.hom (η.τ₂.hom (E.f.hom quotientClass)) = 6 := by
   rw [η_middle]
