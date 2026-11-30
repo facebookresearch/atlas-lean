@@ -141,6 +141,28 @@ example : InequalityRefutation ({-1} : Finset P[0]) 0 0 ![-1] ![1] := by
   fin_cases i
   simp [totalDegree_neg]
 
+example : InequalityRefutation {-1 - x ^ 2} 2 (x ^ 2) ![-1 - x ^ 2] ![1] ∧
+    degree (x ^ 2) (fun i : Fin 1 => ![-1 - x ^ 2] i * ![1] i) = 2 := by
+  -- The quadratic terms cancel in the identity, but each contributes to the degree.
+  have hp : (-1 - x ^ 2).totalDegree = 2 := by
+    rw [sub_eq_add_neg, totalDegree_add_eq_right_of_totalDegree_lt, totalDegree_neg,
+      totalDegree_X_pow]
+    rw [totalDegree_neg, totalDegree_neg, totalDegree_one, totalDegree_X_pow]
+    decide
+  have hr : InequalityRefutation {-1 - x ^ 2} 2 (x ^ 2) ![-1 - x ^ 2] ![1] := by
+    refine inequalityRefutation_iff.mpr ⟨⟨x_sq_sos, by simp [totalDegree_X_pow]⟩, ?_, ?_⟩
+    · intro i
+      fin_cases i
+      refine ⟨Or.inl (by simp), IsSumSq.one, ?_⟩
+      change ((-1 - x ^ 2) * 1).totalDegree ≤ 2
+      rw [mul_one, hp]
+    · simp only [Fin.sum_univ_one, Matrix.cons_val_zero, mul_one]
+      ring
+  refine ⟨hr, ?_⟩
+  rw [degree_of_inequalityRefutation hr, Finset.univ_unique, Finset.sup_singleton]
+  change ((-1 - x ^ 2) * 1).totalDegree = 2
+  rw [mul_one, hp]
+
 example : EquationRefutation (![1] : Fin 1 → P[2]) 0 0 ![-1] (fun _ => 0) := by
   refine equationRefutation_iff.mpr ⟨⟨IsSumSq.zero, by simp⟩, ?_, by simp, by simp⟩
   intro i
@@ -180,5 +202,20 @@ example (qPos qNeg : P[2]) (hsPos : IsSumSq qPos) (hsNeg : IsSumSq qNeg)
     ring
   rw [heq, y_mul_x_degree] at hle
   omega
+
+-- At budget 3, the split with multipliers x² and 1 attains the bound: deg(x² - 1) = 2.
+example : (x ^ 2 - 1).totalDegree = 2 * ((3 - totalDegree x) / 2) := by
+  have hPos : (x * x ^ 2).totalDegree ≤ 3 := by
+    rw [show x * x ^ 2 = x ^ 3 by ring, totalDegree_X_pow]
+  have hNeg : ((-x) * 1).totalDegree ≤ 3 := by
+    rw [mul_one, totalDegree_neg, totalDegree_X]
+    decide
+  apply le_antisymm
+  · exact totalDegree_split_multiplier_le (X_ne_zero _) x_sq_sos IsSumSq.one hPos hNeg
+  · have hlt : (-1 : P[2]).totalDegree < (x ^ 2).totalDegree := by
+      rw [totalDegree_neg, totalDegree_one, totalDegree_X_pow]
+      decide
+    rw [sub_eq_add_neg, totalDegree_add_eq_left_of_totalDegree_lt hlt, totalDegree_X_pow,
+      totalDegree_X]
 
 end Cslib.Logic.SoSTests

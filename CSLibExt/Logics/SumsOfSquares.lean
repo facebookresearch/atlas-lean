@@ -19,7 +19,9 @@ These predicates check proposed identities in the real polynomial ring on $n$ va
 Inequality premises and both signs of the Boolean axioms take sum-of-squares multipliers in
 an inequality derivation. In the mixed form, the Boolean axioms instead join the equations,
 which take arbitrary polynomial multipliers. The equational refutation is the mixed form
-with no inequalities and target $-1$. Neither the degree bound nor the monomial count allows
+with no inequalities and target $-1$. In `MixedDerivation`, an equation multiplier need not
+obey the bound for a difference of two sum-of-squares multipliers in
+`totalDegree_split_multiplier_le`. The degree bound and monomial count are applied before
 cancellation between separate summands.
 
 ## References
@@ -91,8 +93,11 @@ inequalities $P$ consists of a free sum of squares $s$, a finite list (indexed b
 of premise polynomials $a_i$ and sum-of-squares multipliers $q_i$, and the identity
 $s+\sum_i a_i q_i=p-c$. Each $a_i$ must belong to $P$ or be $X_j^2-X_j$ or $X_j-X_j^2$ for some
 $j$. The free summand and every individual product have total degree at most $d$; zero products
-are allowed and contribute degree $0$. For nonzero products the bound is
-$\deg a_i + \deg q_i \le d$. See Fleming, Kothari, and Pitassi, ECCC TR19-106 rev. 3,
+are allowed and contribute degree $0$ to the natural-valued measure. In the multiplier-bound
+formulation, use the extended-degree convention $\deg 0=-\infty$, with $d-\deg 0=+\infty$.
+Then $\deg q_i\le d-\deg a_i$ is automatic when either factor is zero. For nonzero factors,
+$\deg(a_iq_i)=\deg a_i+\deg q_i$, so the two bounds agree. Zero products can also be dropped
+without changing the identity. See Fleming, Kothari, and Pitassi, ECCC TR19-106 rev. 3,
 Definition 3.54. -/
 def InequalityDerivation (P : Finset P[n]) (d : ℕ) (p : P[n]) (c : ℝ)
     (s : P[n]) (a q : Fin k → P[n]) : Prop :=
@@ -249,9 +254,7 @@ private theorem sumSq_leadingCoeff_nonneg_and_even_degree {p : P[n]} (hp : IsSum
 /-- **Degree bound for splitting an equation into two inequalities.** If $f\ne 0$ and the two
 products $f q_+$ and $(-f)q_-$ have degree at most $d$, with both multipliers sums of squares,
 then the combined multiplier $q_+-q_-$ has total degree at most
-$2\lfloor(d-\deg f)/2\rfloor$ (natural-number subtraction). In particular, if $\deg f=1$
-and $d=2$, the combined multiplier is constant. An equational multiplier need not satisfy
-this bound. -/
+$2\lfloor(d-\deg f)/2\rfloor$ (natural-number subtraction). -/
 theorem totalDegree_split_multiplier_le {f qPos qNeg : P[n]} {d : ℕ} (hf : f ≠ 0)
     (hsPos : IsSumSq qPos) (hsNeg : IsSumSq qNeg)
     (hdPos : (f * qPos).totalDegree ≤ d) (hdNeg : (-f * qNeg).totalDegree ≤ d) :
