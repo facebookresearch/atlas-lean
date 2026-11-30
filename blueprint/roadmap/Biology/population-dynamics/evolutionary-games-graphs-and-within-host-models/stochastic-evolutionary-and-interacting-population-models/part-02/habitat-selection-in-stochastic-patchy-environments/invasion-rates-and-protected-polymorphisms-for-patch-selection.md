@@ -3,12 +3,10 @@
 A population lives in $n$ patches. Patch $i$ has intrinsic growth rate $\mu_i$ and strength of intraspecific competition $\kappa_i > 0$, and the patch noise is a Brownian motion with covariance matrix $\Sigma = (\sigma_{ij})$. A **patch-selection strategy** is a probability vector $\alpha \in \Delta_n$, the fraction of time spent in each patch. Write $\langle \alpha,\beta\rangle_\kappa = \sum_i \kappa_i\alpha_i\beta_i$. Two morphs with strategies $\alpha$ and $\beta$ and abundances $X_t, Y_t$ obey
 
 $$
-
 \begin{aligned}
 dX_t &= X_t\big(\mu\cdot\alpha - \langle\alpha,\alpha\rangle_\kappa X_t - \langle\alpha,\beta\rangle_\kappa Y_t\big)\,dt + X_t\sqrt{\alpha\cdot\Sigma\alpha}\;dU_t,\\
 dY_t &= Y_t\big(\mu\cdot\beta - \langle\alpha,\beta\rangle_\kappa X_t - \langle\beta,\beta\rangle_\kappa Y_t\big)\,dt + Y_t\sqrt{\beta\cdot\Sigma\beta}\;dV_t,
 \end{aligned}
-
 $$
 
 where $U,V$ are standard Brownian motions built from the common patch noise. Alone, morph $\alpha$ is a stochastic logistic diffusion that persists with a Gamma stationary law iff $\alpha\cdot(\mu - \Sigma\alpha/2) > 0$.
@@ -16,9 +14,7 @@ where $U,V$ are standard Brownian motions built from the common patch noise. Alo
 **Invasion rate.** If $\alpha\cdot(\mu - \Sigma\alpha/2) > 0$, the per-capita growth rate of a rare $\beta$-morph against the resident at stationarity is
 
 $$
-
 \mathcal I(\alpha,\beta) = \beta\cdot\Big(\mu - \frac{\Sigma\beta}{2}\Big) - \frac{\langle\alpha,\beta\rangle_\kappa}{\langle\alpha,\alpha\rangle_\kappa}\;\alpha\cdot\Big(\mu - \frac{\Sigma\alpha}{2}\Big),
-
 $$
 
 and $\mathcal I(\alpha,\beta) = \beta\cdot(\mu - \Sigma\beta/2)$ if the resident goes extinct. Always $\mathcal I(\alpha,\beta) \le \beta\cdot(\mu - \Sigma\beta/2)$, and if the resident persists and $\mathcal I(\alpha,\beta) < 0$ then $\mathcal I(\beta,\alpha) > 0$.
