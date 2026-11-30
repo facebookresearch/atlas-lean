@@ -14,11 +14,25 @@ import Mathlib.Tactic
 @[expose] public section
 
 /-!
-Deterministic k-server lower bound on the uniform metric by reduction to paging
-(Borodin–El-Yaniv, ch. 10). This file has the uniform metric, the per-miss
-move bound, the strategy-to-pager bridge, the ratio step, the optimum-side
-conversion from legal cache runs to k-server traces, and the unconditional
-k-competitive lower bound.
+Deterministic k-server lower bound on the `(k+1)`-point uniform metric by
+reduction to paging (Borodin–El-Yaniv, Online Computation and Competitive
+Analysis, 1998, §10.3; M. S. Manasse, L. A. McGeoch and D. D. Sleator,
+*Competitive algorithms for server problems*, J. Algorithms 11(2), 1990, §5).
+
+Throughout, `k ≥ 1` servers move on the points `Fin (k + 1)` at mutual
+distance 1 (`uniform`). This file has:
+
+* `matchDist_ge_one_of_not_cover`: moving from a configuration without a server
+  at `r` to one with a server at `r` costs at least 1;
+* `pagerOf`, `pagerOf_misses_le_algCost`: a k-server strategy read as a pager,
+  whose misses are at most the strategy's cost when the strategy is feasible;
+* `exists_step_of_Tr`, `exists_trace_of_MTr`: any legal cache run from the empty
+  cache converts to a feasible k-server trace costing at most its miss count
+  (a hit costs 0; a miss costs at most 1, possibly 0);
+* `optCost_uniform_le_furthest`: the offline optimum is at most the
+  furthest-in-future miss count from the empty cache;
+* `additiveLowerBound_uniform`: no deterministic online algorithm is better
+  than k-competitive on this metric.
 -/
 
 namespace Cslib.Algorithms.Lean.Online.KServer
@@ -43,11 +57,13 @@ def uniform (m : ℕ) : RatMetric (Fin m) where
     by_contra hne
     simp [hne] at h
 
+/-- The uniform distance on `Fin m` is 0 on equal points and 1 otherwise. -/
 theorem uniform_d (m : ℕ) (x y : Fin m) :
     (uniform m).d x y = if x = y then (0 : ℚ) else 1 := rfl
 
-/-- On the uniform metric, moving from a configuration not covering `r`
-to one covering `r` costs at least 1. -/
+/-- On the `(k+1)`-point uniform metric, moving from a configuration `A` of `k`
+servers with no server at `r` to a configuration `B` with a server at `r` costs
+at least 1 in matching distance. -/
 theorem matchDist_ge_one_of_not_cover (A B : Fin k → Fin (k + 1)) (r : Fin (k + 1))
     (hA : ∀ i, A i ≠ r) (hB : ∃ i, B i = r) :
     1 ≤ RatMetric.matchDist (uniform (k + 1)) A B := by
@@ -63,8 +79,10 @@ theorem matchDist_ge_one_of_not_cover (A B : Fin k → Fin (k + 1)) (r : Fin (k 
     _ ≤ ∑ i, (uniform (k + 1)).d (A i) (B (π i)) :=
         Finset.single_le_sum (fun i _ => (uniform (k + 1)).d_nonneg _ _) (Finset.mem_univ _)
 
-/-- A k-server strategy as an online pager: the pager state is the
-request history and its cache is the strategy's current configuration. -/
+/-- A k-server strategy `A` on the `(k+1)`-point uniform metric, started at `C₀`,
+read as an online pager with cache size `k`: the pager state is the request
+history, and its cache lists the strategy's current configuration (`C₀` before
+any request). Feasibility of `A` is not required here. -/
 def pagerOf [NeZero k] (C₀ : Fin k → Fin (k + 1))
     (A : CompetitiveFramework.Strategy (Fin (k + 1)) (Fin k → Fin (k + 1))) :
     Paging.OnlinePager (Fin (k + 1)) k where
@@ -74,7 +92,9 @@ def pagerOf [NeZero k] (C₀ : Fin k → Fin (k + 1))
   step q p := q ++ [p]
   cache_le q := by simp
 
-/-- The pager's misses never exceed the strategy's k-server cost. -/
+/-- For `k ≥ 1` and a feasible k-server strategy `A` on the `(k+1)`-point uniform
+metric started at `C₀`, the induced pager's misses on any request list are at
+most the strategy's cost. -/
 theorem pagerOf_misses_le_algCost [NeZero k] (C₀ : Fin k → Fin (k + 1))
     (A : CompetitiveFramework.Strategy (Fin (k + 1)) (Fin k → Fin (k + 1)))
     (hA : CompetitiveFramework.StrategyFeasible ((uniform (k + 1)).kServer C₀) A)
@@ -139,7 +159,7 @@ theorem pagerOf_misses_le_algCost [NeZero k] (C₀ : Fin k → Fin (k + 1))
         simp
       have IH := ih (ρ ++ [r]) (A (ρ ++ [r])) hC'
       have hcache : (pagerOf C₀ A).cache ρ = List.ofFn C := by
-        show List.ofFn (if ρ = [] then C₀ else A ρ) = List.ofFn C
+        change List.ofFn (if ρ = [] then C₀ else A ρ) = List.ofFn C
         rw [← hC]
       rw [hmiss, hstep, hrun, htc]
       by_cases hcond : r ∈ (pagerOf C₀ A).cache ρ
@@ -167,9 +187,11 @@ theorem pagerOf_misses_le_algCost [NeZero k] (C₀ : Fin k → Fin (k + 1))
   have h := gen σ [] C₀ (by simp)
   exact h
 
-/-- If the framework optimum is at most the furthest-in-future miss
-count on every input, no deterministic algorithm beats ratio `k` on
-the uniform metric. -/
+/-- For `k ≥ 1` on the `(k+1)`-point uniform metric started at `C₀`: if the
+offline optimum is at most the furthest-in-future miss count from the empty
+cache on every request list, then no feasible deterministic online strategy is
+better than k-competitive (for every ratio `0 ≤ c < k` and additive constant
+`b ≥ 0` some request list makes its cost exceed `c · OPT + b`). -/
 theorem additiveLowerBound_uniform_of_optCost_le_misses [NeZero k] (hk : 1 ≤ k)
     (C₀ : Fin k → Fin (k + 1))
     (hOPT : ∀ σ : List (Fin (k + 1)),
@@ -247,7 +269,9 @@ theorem additiveLowerBound_uniform_of_optCost_le_misses [NeZero k] (hk : 1 ≤ k
   exact ⟨σ, trivial, lt_of_le_of_lt hchain hstrict⟩
 
 
-/-- One server moving to the request reproduces the uniform distance. -/
+/-- On the `(k+1)`-point uniform metric, moving the single server `i` of a
+configuration `C` to `r` costs exactly `d (C i) r` (0 if it is already at `r`,
+1 otherwise) in matching distance. -/
 theorem matchDist_update_uniform [NeZero k] (C : Fin k → Fin (k + 1)) (i : Fin k)
     (r : Fin (k + 1)) :
     RatMetric.matchDist (uniform (k + 1)) C (Function.update C i r)
@@ -318,9 +342,12 @@ theorem matchDist_update_uniform [NeZero k] (C : Fin k → Fin (k + 1)) (i : Fin
       rw [hone] at hcount
       omega
 
-/-- A configuration whose image contains the cache: every legal cache
-transition can be mirrored by moving at most one server, paying 1 on a
-miss and 0 on a hit. -/
+/-- For `k ≥ 1`, a legal cache transition with capacity `k` on the `k + 1` pages,
+from a duplicate-free cache `before` whose pages all hold a server of the
+configuration `C`, is mirrored by a configuration `C'` with a server at the
+request, a server on every page of the new cache, and matching distance from
+`C` at most 1 on a miss and 0 on a hit. A miss may cost 0, for instance when a
+server already sits on the requested page. -/
 theorem exists_step_of_Tr [NeZero k] {before after : List (Fin (k + 1))}
     {event : OfflineCaching.CacheEvent (Fin (k + 1))}
     (hTr : (OfflineCaching.cacheLTS k).Tr before event after)
@@ -484,8 +511,10 @@ private theorem exists_trace_of_MTr_aux [NeZero k] :
       rw [htc, hm]
       exact add_le_add hcost1 hcost'
 
-/-- A legal furthest-in-future cache run converts to a k-server trace
-whose uniform cost is the miss count. -/
+/-- For `k ≥ 1`, any legal cache run with capacity `k` on the `k + 1` pages from
+the empty cache converts, for every starting configuration `C₀`, to a feasible
+k-server trace serving the same requests whose cost on the uniform metric is at
+most the run's miss count (possibly less). -/
 theorem exists_trace_of_MTr [NeZero k]
     {events : List (OfflineCaching.CacheEvent (Fin (k + 1)))}
     {finalCache : List (Fin (k + 1))}
@@ -497,8 +526,9 @@ theorem exists_trace_of_MTr [NeZero k]
   exact exists_trace_of_MTr_aux events [] List.nodup_nil (Nat.zero_le _) finalCache
     hMTr C₀ (by simp)
 
-/-- The framework optimum on the uniform metric is at most the
-furthest-in-future miss count from the empty cache. -/
+/-- For `k ≥ 1` on the `(k+1)`-point uniform metric started at any `C₀`, the
+offline optimum on every request list is at most the miss count of the
+furthest-in-future cache run with capacity `k` from the empty cache. -/
 theorem optCost_uniform_le_furthest [NeZero k] (C₀ : Fin k → Fin (k + 1))
     (σ : List (Fin (k + 1))) :
     CompetitiveFramework.optCost ((uniform (k + 1)).kServer C₀) σ
@@ -517,8 +547,11 @@ theorem optCost_uniform_le_furthest [NeZero k] (C₀ : Fin k → Fin (k + 1))
   refine (optCost_le ((uniform (k + 1)).kServer C₀) hfeas hmap).trans ?_
   exact ENNReal.ofReal_le_ofReal hcast
 
-/-- No deterministic online algorithm is better than k-competitive on
-the (k+1)-point uniform metric (Borodin–El-Yaniv, ch. 10). -/
+/-- For `k ≥ 1` and any starting configuration `C₀`, no feasible deterministic
+online strategy is better than k-competitive on the `(k+1)`-point uniform
+metric: for every ratio `0 ≤ c < k` and additive constant `b ≥ 0` some request
+list makes its cost exceed `c · OPT + b` (Borodin–El-Yaniv, §10.3;
+Manasse–McGeoch–Sleator 1990, Theorem 6). -/
 theorem additiveLowerBound_uniform [NeZero k] (hk : 1 ≤ k)
     (C₀ : Fin k → Fin (k + 1)) :
     CompetitiveFramework.AdditiveLowerBound ((uniform (k + 1)).kServer C₀) k := by
