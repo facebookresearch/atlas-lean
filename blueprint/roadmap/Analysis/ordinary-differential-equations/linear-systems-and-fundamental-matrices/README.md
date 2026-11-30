@@ -53,6 +53,8 @@
 
 ## Constant-input scalar relaxation
 
+- [Integral of a decaying exponential kernel](integral-exp-neg-mul-sub.md)
+- [Decaying exponential tends to zero](tendsto-exp-neg-mul.md)
 - [Solution of the constant-input relaxation equation](amount.md)
 - [Equilibrium of the constant-input relaxation equation](steady-amount.md)
 - [Half-life of exponential decay](half-life.md)
