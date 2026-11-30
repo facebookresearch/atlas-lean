@@ -14,6 +14,7 @@ public import MathlibExt.Combinatorics.Additive.ModularSchurNumberOneClass
 public import MathlibExt.Combinatorics.Additive.ModularSchurNumbers
 public import MathlibExt.Combinatorics.Additive.ModularSchurNumberVanishing
 public import MathlibExt.Combinatorics.Additive.SingletonSumFreeMod
+public import MathlibExt.Combinatorics.Additive.ModularSchurNumberPrime
 public import MathlibExt.Combinatorics.Additive.ModularSchurNumberPrimePowerLowerBound
 
 /-!
@@ -39,18 +40,6 @@ public theorem_wanted modularSchurNumber_lt_of_modEq (m k l a : ℕ) (hk : 0 < k
     modularSchurNumber m k l < a
 
 
-/-- **Modular Schur numbers modulo a prime.** Let $p$ be a prime and let $l$ be a positive integer
-with $l \ge p - 1$ and $l \not\equiv 1 \pmod p$. Then the generalized Schur number modulo $p$
-satisfies $S_p(k, l) = k$ for every natural number $k$ with $1 \le k \le p - 1$, and
-$S_p(k, l) = p - 1$ for every natural number $k \ge p - 1$.
-
-Source: Jourdan D'orville, Kai An Sim, Kok Bin Wong, and Chee Kit Ho, *Modular
-Generalizations of Schur Numbers*, INTEGERS 25 (2025), Article A62, Corollary 8
-(`integers-2025-A62-cor-8`). -/
-public theorem_wanted modularSchurNumber_prime (p l : ℕ) (hp : p.Prime) (hl : 0 < l)
-    (hlp1 : p - 1 ≤ l) (hlp : ¬ l ≡ 1 [MOD p]) :
-    (∀ k, 1 ≤ k → k ≤ p - 1 → modularSchurNumber p k l = k) ∧
-      (∀ k, p - 1 ≤ k → modularSchurNumber p k l = p - 1)
 
 /-- **Modular Schur numbers modulo $2$.** For all positive integers $k$ and $l$, the modular
 Schur number $S_2(k, l)$ equals $0$ when $l$ is odd and equals $1$ when $l$ is even.
