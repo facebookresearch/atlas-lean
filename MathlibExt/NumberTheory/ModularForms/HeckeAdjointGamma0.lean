@@ -35,27 +35,12 @@ variable {N p : ℕ}
 local macro "glZ " A:term:max h:term:max : term =>
   `(GeneralLinearGroup.map (Rat.castHom ℝ) (intMatrixToGL $A $h))
 
-private lemma val_glZ (A : Matrix (Fin 2) (Fin 2) ℤ) (h : A.det ≠ 0) :
-    ((glZ A h : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) = A.map (Int.castRingHom ℝ) :=
-  coe_map_intMatrixToGL A h
-
-private lemma glZ_mul {A B : Matrix (Fin 2) (Fin 2) ℤ} (hA : A.det ≠ 0) (hB : B.det ≠ 0)
-    (hAB : (A * B).det ≠ 0) : glZ (A * B) hAB = glZ A hA * glZ B hB := by
-  apply Units.ext
-  rw [Units.val_mul, val_glZ, val_glZ, val_glZ, Matrix.map_mul]
-
-private lemma glZ_coe (γ : SL(2, ℤ)) (h : (γ : Matrix (Fin 2) (Fin 2) ℤ).det ≠ 0) :
-    glZ (γ : Matrix (Fin 2) (Fin 2) ℤ) h = SpecialLinearGroup.mapGL ℝ γ := by
-  apply Units.ext
-  rw [val_glZ, SpecialLinearGroup.mapGL_coe_matrix]
-  rfl
-
 private lemma glZ_congr {A B : Matrix (Fin 2) (Fin 2) ℤ} (e : A = B) (hA : A.det ≠ 0)
     (hB : B.det ≠ 0) : glZ A hA = glZ B hB :=
-  Units.ext (by rw [val_glZ, val_glZ, e])
+  Units.ext (by rw [coe_map_intMatrixToGL, coe_map_intMatrixToGL, e])
 
 private lemma det_coe_ne_zero (γ : SL(2, ℤ)) : (γ : Matrix (Fin 2) (Fin 2) ℤ).det ≠ 0 := by
-  rw [γ.2]; exact one_ne_zero
+  simp
 
 private lemma slash_mapGL_eq (f : CuspForm (Gamma0 N) 2) {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) :
     ⇑f ∣[(2 : ℤ)] SpecialLinearGroup.mapGL ℝ γ = ⇑f :=
@@ -93,10 +78,7 @@ private lemma det_adj_ne_zero (hdet : A.det = p) : A.adjugate.det ≠ 0 := by
 include hp in
 private lemma det_glZ_pos (hdet : A.det = p) :
     (0 : ℝ) < (GeneralLinearGroup.det (glZ A (det_ne_zero hp hdet)) : ℝ) := by
-  rw [GeneralLinearGroup.val_det_apply, val_glZ, ← RingHom.mapMatrix_apply,
-    ← RingHom.map_det]
-  change (0 : ℝ) < ((A.det : ℤ) : ℝ)
-  rw [hdet]; exact_mod_cast hp.pos
+  rw [det_map_intMatrixToGL, hdet]; exact_mod_cast hp.pos
 
 -- The integral matrices `!![1, j; 0, p]`, `diag(p, 1)` and `diag(1, p)`.
 private abbrev upperInt (p j : ℕ) : Matrix (Fin 2) (Fin 2) ℤ := !![1, (j : ℤ); 0, (p : ℤ)]
@@ -116,15 +98,13 @@ include hp in
 private lemma heckeUpperMatrix_eq (j : ℕ) :
     heckeUpperMatrix p j = glZ (upperInt p j) (det_ne_zero hp (det_upperInt p j)) := by
   apply Units.ext
-  rw [val_glZ, val_heckeUpperMatrix_eq_map hp.ne_zero j]
-  rfl
+  rw [coe_map_intMatrixToGL, val_heckeUpperMatrix_eq_map hp.ne_zero j]
 
 include hp in
 private lemma heckeDiagMatrix_eq :
     heckeDiagMatrix p = glZ (diagInt p) (det_ne_zero hp (det_diagInt p)) := by
   apply Units.ext
-  rw [val_glZ, val_heckeDiagMatrix_eq_map hp.ne_zero]
-  rfl
+  rw [coe_map_intMatrixToGL, val_heckeDiagMatrix_eq_map hp.ne_zero]
 
 -- `G ∣ adj !![1, j; 0, p] = G ∣ diag(p, 1)` for `G` invariant under `Γ₀(N)`.
 include hp in
@@ -135,9 +115,9 @@ private lemma slash_adjugate_upperInt (g : CuspForm (Gamma0 N) 2) (j : ℕ) :
   have hT : T ∈ Gamma0 N := Gamma0_mem.2 (by simp [T])
   have hTD : ((T : Matrix (Fin 2) (Fin 2) ℤ) * diagInt p).det ≠ 0 := by
     rw [det_mul, T.2, one_mul]; exact det_ne_zero hp (det_diagInt p)
-  rw [glZ_congr (adjugate_upper (p : ℤ) j) _ hTD, glZ_mul (det_coe_ne_zero T)
-    (det_ne_zero hp (det_diagInt p)), glZ_coe T (det_coe_ne_zero T), SlashAction.slash_mul,
-    slash_mapGL_eq g hT]
+  rw [glZ_congr (adjugate_upper (p : ℤ) j) _ hTD, map_intMatrixToGL_mul (det_coe_ne_zero T)
+    (det_ne_zero hp (det_diagInt p)), map_intMatrixToGL_coe_eq_mapGL T (det_coe_ne_zero T),
+    SlashAction.slash_mul, slash_mapGL_eq g hT]
 
 -- **The two remaining integrals agree.** `∫_{D_H} petersson f (g ∣ diag(1, p)) =
 -- ∫_{D_H} petersson f (g ∣ diag(p, 1))`, from `diag(p, 1) γ' = γ diag(1, p)` with
@@ -160,8 +140,9 @@ private lemma setIntegral_diag_eq [NeZero N] (f g : CuspForm (Gamma0 N) 2) :
   have hγΔ : ((γ : Matrix (Fin 2) (Fin 2) ℤ) * diagInt' p).det ≠ 0 := by
     rw [det_mul, γ.2, one_mul]; exact det_ne_zero hp (det_diagInt' p)
   have hGL : D * SpecialLinearGroup.mapGL ℝ γ' = SpecialLinearGroup.mapGL ℝ γ * Δ := by
-    rw [← glZ_coe γ' (det_coe_ne_zero γ'), ← glZ_coe γ (det_coe_ne_zero γ),
-      ← glZ_mul _ _ hDγ', ← glZ_mul _ _ hγΔ]
+    rw [← map_intMatrixToGL_coe_eq_mapGL γ' (det_coe_ne_zero γ'),
+      ← map_intMatrixToGL_coe_eq_mapGL γ (det_coe_ne_zero γ),
+      ← map_intMatrixToGL_mul _ _ hDγ', ← map_intMatrixToGL_mul _ _ hγΔ]
     exact glZ_congr e hDγ' hγΔ
   have hslash : ⇑g ∣[(2 : ℤ)] Δ = (⇑g ∣[(2 : ℤ)] D) ∣[(2 : ℤ)] SpecialLinearGroup.mapGL ℝ γ' := by
     rw [← SlashAction.slash_mul, hGL, SlashAction.slash_mul, slash_mapGL_eq g hγ]
