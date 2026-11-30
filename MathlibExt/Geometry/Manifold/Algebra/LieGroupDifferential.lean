@@ -41,8 +41,9 @@ The rank is written out as `Module.rank 𝕜 (LinearMap.range (mfderiv I J f p).
 * `mfderiv_mul_one_one_apply`, `mfderiv_inv_one_apply`, `mfderiv_mul_one_one`, `mfderiv_inv_one`:
   the differentials of multiplication and inversion at the identity.
 * `Diffeomorph.constSMul`: the action of a group element by `C^n` maps, as a diffeomorphism.
-* `rank_range_mfderiv_eq_of_comp_eq`: a map intertwined by maps with invertible derivatives has
-  the same rank at corresponding points.
+* `rank_range_mfderiv_eq_of_comp_eq`: if `F ∘ θ = φ ∘ F`, where `θ` and `φ` are differentiable
+  with invertible derivatives at `p` and `F p`, and `F` is differentiable at both `p` and `θ p`,
+  then `F` has the same rank at `p` and at `θ p`.
 * `rank_range_mfderiv_eq_of_isPretransitive`: constant rank of equivariant maps.
 * `MonoidHom.rank_range_mfderiv_eq`: constant rank of group homomorphisms.
 
