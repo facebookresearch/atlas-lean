@@ -53,7 +53,7 @@ private def double : M →ₗ⁅ℤ,ℤ⁆ M where
 private abbrev S := double.ker
 private abbrev Q := M ⧸ S.toSubmodule
 private def P := LieSubmodule.restrictLieHom twice S
-private abbrev QS := M ⧸ P.toSubmodule
+private abbrev QS := M ⧸ S.toSubmodule
 private def compare : QS ≃ₗ[ℤ] Q := LieSubmodule.restrictQuotientLinearEquiv twice S
 private def compareFour := LieSubmodule.restrictQuotientLinearEquiv (twice.comp twice) S
 
@@ -92,7 +92,7 @@ private def up : M →ₗ⁅ℤ,ℤ⁆ N := ULift.upLieModuleHom ℤ M ℤ
 private abbrev T := S.map up
 private def PN := LieSubmodule.restrictLieHom twice T
 private abbrev QN := N ⧸ T.toSubmodule
-private abbrev QNS := N ⧸ PN.toSubmodule
+private abbrev QNS := N ⧸ T.toSubmodule
 private def compareN : QNS ≃ₗ[ℤ] QN := LieSubmodule.restrictQuotientLinearEquiv twice T
 private def upRestricted := LieModuleHom.restrictLieHom twice up
 private theorem up_preserves : S ≤ T.comap up := by
@@ -101,15 +101,10 @@ private theorem up_preserves : S ≤ T.comap up := by
 
 private def quotientUp : Q →ₗ[ℤ] QN := (LieSubmodule.mapQ S T up up_preserves).toLinearMap
 
-private def quotientUpRestricted : QS →ₗ[ℤ] QNS := by
-  letI := LieRingModule.compLieHom M twice
-  letI := LieModule.compLieHom M twice
-  letI := LieRingModule.compLieHom N twice
-  letI := LieModule.compLieHom N twice
-  have h : P ≤ PN.comap upRestricted := by
+private def quotientUpRestricted : QS →ₗ[ℤ] QNS :=
+  Submodule.mapQ S.toSubmodule T.toSubmodule up.toLinearMap (by
     intro m hm
-    exact up_preserves hm
-  exact (LieSubmodule.mapQ P PN upRestricted h).toLinearMap
+    exact up_preserves hm)
 
 example : compare (Submodule.Quotient.mk (1 : M)) = (Submodule.Quotient.mk (1 : M) : Q) :=
   LieSubmodule.restrictQuotientLinearEquiv_mk twice S (1 : M)
