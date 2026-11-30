@@ -20,9 +20,14 @@ import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 Kourovka Notebook, Problem 20.101 (A. Thillaisundaram), marked solved in the 21st issue: let `G` be
 a finitely generated branch group. Are all finite-index maximal subgroups of `G` necessarily normal?
 
-We construct a branch group on the five-letter tree whose action on the first level is the
-alternating group. The inverse image of a point stabilizer is a non-normal maximal subgroup
-of finite index.
+The proof works on the rooted tree whose vertices are the words over five letters. It takes the
+group of automorphisms generated, for every even permutation `p` of the letters, by the
+automorphism that applies `p` to the first letter of every word and, for each letter `i ≠ 1`, by
+the automorphism that applies `p` to the letter after each prefix made of zero or more copies of
+`i` followed by `1`, changing no other letter. This group is a finitely generated branch group,
+its action on the first level maps it onto the alternating group, and the inverse image of a point
+stabilizer is a maximal subgroup of finite index that is not normal. The theorem states only that
+such a group and subgroup exist.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 20.101 (A. Thillaisundaram). UnsolvedMath
