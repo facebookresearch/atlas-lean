@@ -134,9 +134,9 @@ theorem RWValuation.measureReal_add_measureReal_eq_one (V : RWValuation) {X Y : 
   rw [← ENNReal.toReal_add hfinX hfinY, hadd]
   exact V.measureReal_Icc_zero_one
 
-/-- **Proportionality and envy-freeness coincide for two agents.** For two agents and an
-allocation `A` whose two pieces have total value one to each agent, `A` is proportional if and
-only if it is envy-free. -/
+/-- **Proportionality and envy-freeness coincide for two agents** with Robertson–Webb
+valuations. For two such agents and an allocation `A` whose two pieces have total value
+one to each agent, `A` is proportional if and only if it is envy-free. -/
 theorem isProportional_iff_isEnvyFree_of_fin_two (V : Fin 2 → RWValuation) (A : Fin 2 → Set ℝ)
     (hA : ∀ i, (V i).measure.real (A 0) + (V i).measure.real (A 1) = 1) :
     IsProportional V A ↔ IsEnvyFree V A := by
@@ -273,7 +273,8 @@ theorem measureReal_cutAndChoose_add (V : Fin 2 → RWValuation) (i : Fin 2) :
   exact (V i).measureReal_add_measureReal_eq_one (measurableSet_cutAndChoose V 1)
     (cutAndChoose_disjoint V) (cutAndChoose_union V)
 
-/-- **Cut and choose is envy-free.** For any two valuations, neither agent values the other
+/-- **Cut and choose is envy-free.** For any two Robertson–Webb valuations, neither agent
+values the other
 agent's cut-and-choose piece above its own: the cutter values both pieces at `1/2`, and the
 chooser takes a piece worth at least `1/2` to it. -/
 theorem cutAndChoose_isEnvyFree (V : Fin 2 → RWValuation) :
@@ -303,8 +304,8 @@ theorem cutAndChoose_isEnvyFree (V : Fin 2 → RWValuation) :
       linarith
   · exact le_rfl
 
-/-- **Cut and choose is proportional.** For any two valuations, each agent values its
-cut-and-choose piece at least `1/2`. -/
+/-- **Cut and choose is proportional.** For any two Robertson–Webb valuations, each agent
+values its cut-and-choose piece at least `1/2`. -/
 theorem cutAndChoose_isProportional (V : Fin 2 → RWValuation) :
     IsProportional V (cutAndChoose V) := by
   exact (isProportional_iff_isEnvyFree_of_fin_two V (cutAndChoose V)
