@@ -30,6 +30,9 @@ than combining the ordinary and odd harmonic recurrences as in the source.
 * Kunle Adegoke and Robert Frontczak, *Three Classes of Combinatorial Sums Involving Central
   Binomial Coefficients and Harmonic Numbers*, INTEGERS 26 (2026), Article A109, pp. 1–16,
   Theorem 3, pp. 8–9. https://math.colgate.edu/~integers/aa109/aa109.pdf
+* `MathlibExt.Combinatorics.Enumerative.CentralBinomHarmonicRecurrence`: the backward binomial
+  expansion here, with its removal of the top term and sign reindexing, adapts the proof of
+  `shifted_pow_sub`.
 -/
 
 namespace MetaMathlibExt
