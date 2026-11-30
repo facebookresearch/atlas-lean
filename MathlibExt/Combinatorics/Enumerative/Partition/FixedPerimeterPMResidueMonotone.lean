@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.Partition.FixedPerimeterAlder
-import MathlibExt.Combinatorics.Enumerative.Partition.FixedPerimeterPMResidueRemainders
-import Mathlib.Data.Finset.Lattice.Fold
 import Mathlib.Data.Multiset.Replicate
+import MathlibExt.Combinatorics.Enumerative.Partition.FixedPerimeterPMResidueArmLeg
+import MathlibExt.Combinatorics.Enumerative.Partition.FixedPerimeterPMResidueRemainders
 
 /-!
 # Shift inequalities for fixed-perimeter counts in two residue classes
@@ -83,8 +83,7 @@ private theorem largest_mem {n : ℕ} {s : Multiset ℕ} (hn : 0 < n)
   have hper := (mem_fixedPerimeterPartitions.mp hs).2
   have hpos : 0 < s.sup + s.card := hper ▸ hn.trans (Nat.lt_succ_self n)
   have hne : s ≠ 0 := by rintro rfl; simp at hpos
-  have hm := s.toFinset.sup_mem_of_nonempty (f := id) (toFinset_nonempty.mpr hne)
-  simpa [Finset.sup_def] using hm
+  exact sup_mem_of_card_pos (card_pos.mpr hne)
 
 private theorem perimeter_step {d a n : ℕ} (hn : 0 < n) (ha : 0 < a) (had : 2 * a < d + 3) :
     perimeterPMResidueCount d a n ≤ perimeterPMResidueCount d a (n + 1) := by
