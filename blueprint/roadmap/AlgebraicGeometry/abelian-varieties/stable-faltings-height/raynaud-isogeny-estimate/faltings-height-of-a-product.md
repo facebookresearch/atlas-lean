@@ -1,7 +1,7 @@
 # Faltings height of a product of abelian varieties
 
 Let $K$ be a number field and $A_1$, $A_2$
-[abelian varieties](../../../not-yet-classified/abelian-schemes/abelian-scheme.md) over $K$ of
+[abelian varieties](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over $K$ of
 dimensions $g_1$ and $g_2$.
 
 1. $h_F(A_1 \times A_2) = h_F(A_1) + h_F(A_2)$, for the [stable Faltings height](../faltings-height.md)
@@ -36,7 +36,7 @@ therefore add, and dividing by $[L : \mathbb{Q}]$ gives 1. The same computation 
 - [Stable Faltings height](../faltings-height.md)
 - [Degree formula for an isogeny](degree-formula-for-an-isogeny.md), for $\deg(\omega_{\mathcal{A}})$
   in item 2
-- [Abelian scheme](../../../not-yet-classified/abelian-schemes/abelian-scheme.md), for abelian
+- [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties
 
 ## Proof depends on

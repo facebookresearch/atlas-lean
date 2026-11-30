@@ -3,7 +3,7 @@
 Let $K$ be a number field or a local field as in [Extension of an isogeny to Néron
 models](extension-of-an-isogeny-to-neron-models.md), with ring of integers $\mathcal{O}$. Let $u_K
 \colon A \to B$ be an [isogeny](../../isogenies-of-abelian-schemes.md) of
-[abelian varieties](../../../not-yet-classified/abelian-schemes/abelian-scheme.md) over $K$,
+[abelian varieties](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over $K$,
 $u'_K \colon B^\vee \to A^\vee$ the dual isogeny between the [dual abelian
 varieties](../../dual-abelian-variety.md), and $d$ the common degree of $u_K$ and $u'_K$. Extend them
 to homomorphisms $u \colon \mathcal{A} \to \mathcal{B}$ and $u' \colon \mathcal{B}' \to \mathcal{A}'$
@@ -55,7 +55,7 @@ characteristic $p$, uniformizer $\pi$ and valuation $v$ with $v(\pi) = 1$:
 - [Dual abelian variety](../../dual-abelian-variety.md), for $A^\vee$, $B^\vee$ and the dual isogeny
 - [Extension of an isogeny to Néron models](extension-of-an-isogeny-to-neron-models.md), for $u$
   and $u'$
-- [Abelian scheme](../../../not-yet-classified/abelian-schemes/abelian-scheme.md), for abelian varieties
+- [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties
 
 ## Informally uses
 
