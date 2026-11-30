@@ -286,7 +286,6 @@ private lemma generatorFamily_spans : Ideal.span (Set.range generatorFamily) = I
       subst r
       exact ⟨0, rfl⟩
   rw [hr]
-  rfl
 
 private abbrev P := I.associatedGradedStandardPresentationOfSpan
   generatorFamily generatorFamily_spans
@@ -323,7 +322,8 @@ private lemma total_one_ne_zero : (1 : I.adicAssociatedGraded) ≠ 0 := by
   apply presentation_generator_ne_zero
   calc
     _ = (1 : I.adicAssociatedGraded) * (P.generator (0 : Fin 1) : _) :=
-      (one_mul _).symm
+      ((DirectSum.semiring I.adicGradedPiece).one_mul
+        (P.generator (0 : Fin 1) : I.adicAssociatedGraded)).symm
     _ = 0 := by rw [h, zero_mul]
 
 /-- The actual standard-presentation evaluation sends its variable to nonzero [X]. -/
