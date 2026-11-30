@@ -25,4 +25,3 @@ Epidemic models coupled to human behavior and interventions: behavioral feedback
 - [SAIRS model with asymptomatic transmission and vaccination](sairs-model-with-asymptomatic-transmission-and-vaccination/README.md)
 
 - [Number needed to vaccinate](number-needed-to-vaccinate/README.md)
-- [Case isolation and contact tracing](case-isolation-and-contact-tracing/README.md)

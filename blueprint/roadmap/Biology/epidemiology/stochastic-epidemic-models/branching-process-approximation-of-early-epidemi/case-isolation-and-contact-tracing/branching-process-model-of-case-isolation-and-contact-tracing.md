@@ -25,12 +25,12 @@ An outbreak is called *controlled* when no new infections occur between weeks 12
 
 ## Depends on
 
-- [Negative-binomial offspring distribution](../../stochastic-epidemic-models/superspreading-and-negative-binomial-offspring/nb-offspring.md)
+- [Negative-binomial offspring distribution](../../superspreading-and-negative-binomial-offspring/nb-offspring.md)
 
 ## Proof depends on
 
-- [Negative-binomial probability generating function](../../stochastic-epidemic-models/superspreading-and-negative-binomial-offspring/nb-pgf.md)
-- [Generating function of the negative-binomial law in closed form](../../stochastic-epidemic-models/superspreading-and-negative-binomial-offspring/pgf-nb-offspring.md)
+- [Negative-binomial probability generating function](../../superspreading-and-negative-binomial-offspring/nb-pgf.md)
+- [Generating function of the negative-binomial law in closed form](../../superspreading-and-negative-binomial-offspring/pgf-nb-offspring.md)
 
 ## Remarks
 
