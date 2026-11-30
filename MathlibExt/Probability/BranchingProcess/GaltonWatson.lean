@@ -40,6 +40,8 @@ Write `f = pgf id ν` for the offspring generating function `f(s) = ∑ ν{k} s^
 * `pgf_law`: the generating function of `Z_n` is the `n`-th iterate `f^[n]` on `[0, 1]`.
 * `law_real_zero`: `P(Z_n = 0) = f^[n](0)`.
 * `lintegral_law`: `E Z_n = m ^ n`.
+* `law_succ_eq_bind_convPow`: the branching property at the root, `Z_{n+1}` is the sum of `ξ`
+  independent copies of `Z_n`: `law ν (n + 1) = ν.bind (convPow (law ν n))`.
 * `tendsto_law_real_zero`, `isLeast_extinctionProb`: `P(Z_n = 0)` increases to the extinction
   probability `q`, which is the least fixed point of `f` in `[0, 1]`.
 * `extinctionProb_eq_one_iff`: if `ν{1} ≠ 1`, extinction is certain iff `m ≤ 1`.
@@ -332,6 +334,70 @@ instance isProbabilityMeasure_law [IsProbabilityMeasure ν] (n : ℕ) :
     rw [law]
     exact isProbabilityMeasure_bind measurable_from_nat.aemeasurable
       (ae_of_all _ fun z => Measure.isProbabilityMeasure_convPow z)
+
+private lemma measurable_nat {f : ℕ → ℝ≥0∞} : Measurable f := measurable_from_nat
+
+/-- On `ℕ`, binding a convolution through a kernel that turns sums into convolutions gives the
+convolution of the bound measures. -/
+private lemma bind_conv (μ₁ μ₂ : Measure ℕ) [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂]
+    (κ : ℕ → Measure ℕ) [∀ a, IsProbabilityMeasure (κ a)]
+    (hκ : ∀ a b, κ (a + b) = κ a ∗ κ b) :
+    (μ₁ ∗ μ₂).bind κ = μ₁.bind κ ∗ μ₂.bind κ := by
+  have hκm : Measurable κ := measurable_from_nat
+  have : IsProbabilityMeasure (μ₂.bind κ) :=
+    isProbabilityMeasure_bind hκm.aemeasurable (ae_of_all _ fun _ => inferInstance)
+  rw [Measure.ext_iff_singleton]
+  intro n
+  have hind : Measurable (({n} : Set ℕ).indicator (1 : ℕ → ℝ≥0∞)) := measurable_from_nat
+  have hconv : ∀ (ρ₁ ρ₂ : Measure ℕ) [SFinite ρ₂], (ρ₁ ∗ ρ₂) {n} =
+      ∫⁻ x, ∫⁻ y, ({n} : Set ℕ).indicator 1 (x + y) ∂ρ₂ ∂ρ₁ := by
+    intro ρ₁ ρ₂ _
+    rw [← lintegral_indicator_one (measurableSet_singleton n), Measure.lintegral_conv hind]
+  rw [Measure.bind_apply (measurableSet_singleton n) hκm.aemeasurable,
+    Measure.lintegral_conv measurable_nat, hconv,
+    Measure.lintegral_bind hκm.aemeasurable measurable_nat.aemeasurable]
+  simp_rw [hκ, hconv, Measure.lintegral_bind hκm.aemeasurable measurable_nat.aemeasurable]
+  refine lintegral_congr fun a => ?_
+  exact lintegral_lintegral_swap (measurable_of_countable _).aemeasurable
+
+private lemma bind_convPow (μ ν : Measure ℕ) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    (k : ℕ) :
+    (Measure.convPow μ k).bind (Measure.convPow ν) =
+      Measure.convPow (μ.bind (Measure.convPow ν)) k := by
+  have hκm : Measurable (Measure.convPow ν) := measurable_from_nat
+  have : ∀ a, IsProbabilityMeasure (Measure.convPow ν a) := Measure.isProbabilityMeasure_convPow
+  induction k with
+  | zero => simp [Measure.convPow_zero, Measure.dirac_bind hκm]
+  | succ k ih =>
+    have := Measure.isProbabilityMeasure_convPow (ν := μ) k
+    rw [Measure.convPow_succ, bind_conv _ _ _ (fun a b => Measure.convPow_add a b), ih,
+      Measure.convPow_succ]
+
+private lemma convPow_dirac_one (k : ℕ) :
+    Measure.convPow (Measure.dirac (1 : ℕ)) k = Measure.dirac k := by
+  induction k with
+  | zero => rfl
+  | succ k ih => rw [Measure.convPow_succ, ih, Measure.conv_dirac, Measure.map_dirac]
+
+/-- **Branching property at the root.** `law ν (n + 1)` is the `ν`-mixture of the convolution
+powers of `law ν n`. In a Galton–Watson tree, generation `n + 1` consists of the generation-`n`
+descendants of the root's `ξ ∼ ν` children, independent copies of `Z_n`; `law` describes the
+process only through its generation laws, and the theorem states the identity of laws. -/
+theorem law_succ_eq_bind_convPow (ν : Measure ℕ) [IsProbabilityMeasure ν] (n : ℕ) :
+    law ν (n + 1) = ν.bind (Measure.convPow (law ν n)) := by
+  have hm : ∀ ρ : Measure ℕ, Measurable (Measure.convPow ρ) := fun _ => measurable_from_nat
+  induction n with
+  | zero =>
+    have h1 : Measure.convPow (Measure.dirac (1 : ℕ)) = Measure.dirac := funext convPow_dirac_one
+    change (Measure.dirac 1).bind (Measure.convPow ν) = ν.bind (Measure.convPow (Measure.dirac 1))
+    rw [Measure.dirac_bind (hm ν), Measure.convPow_one, h1, Measure.bind_dirac]
+  | succ n ih =>
+    calc law ν (n + 1 + 1) = (ν.bind (Measure.convPow (law ν n))).bind (Measure.convPow ν) := by
+          rw [← ih]; rfl
+      _ = ν.bind fun a => (Measure.convPow (law ν n) a).bind (Measure.convPow ν) :=
+          Measure.bind_bind (hm _).aemeasurable (hm ν).aemeasurable
+      _ = ν.bind (Measure.convPow (law ν (n + 1))) := by
+          simp_rw [bind_convPow]; rfl
 
 /-- The generating function as a lower integral, `∫⁻ k, s ^ k ∂μ` (proof device). -/
 private noncomputable def gen (μ : Measure ℕ) (s : ℝ) : ℝ≥0∞ :=
