@@ -52,6 +52,7 @@ arbitrary `C^n` bundle and is described by the adapted-frame predicate only.
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
   Springer, 2013, Lemma 10.32 (for the adapted-frame notion) and Example 10.33 (a), (b), in
   generalised form.
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
