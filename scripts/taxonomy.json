@@ -1149,7 +1149,7 @@
   "WantedExt/AlgebraicGeometry/FactorialHypersurfacesAIMAlgebraicGeometryProblem318Wanted": {"to": "AlgebraicGeometry/varieties-and-projective-geometry", "title": "Factoriality of nodal hypersurfaces in four-dimensional projective space"},
   "WantedExt/AlgebraicGeometry/LogCanonicalThresholdACCOWR3472Problem008Wanted": {"to": "AlgebraicGeometry/varieties-and-projective-geometry", "title": "Ascending chain condition for log canonical thresholds"},
   "WantedExt/AlgebraicGeometry/SecantConjectureDivisorFormAMR17Problem0002Wanted": {"to": "AlgebraicGeometry/varieties-and-projective-geometry", "title": "Divisor form of the secant conjecture"},
-  "WantedExt/Analysis/ErdosProblem1038Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Sublevel sets of real-rooted polynomials (Erdős problem 1038)"},
+  "WantedExt/Analysis/ErdosProblem1038Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Sublevel sets of real-rooted polynomials (Erdos problem 1038)"},
   "WantedExt/Analysis/ErdosProblem1043Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Lemniscates of polynomials"},
   "WantedExt/Analysis/ErdosProblem1047Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Lemniscates of polynomials"},
   "WantedExt/Analysis/ErdosProblem1048Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Lemniscates of polynomials"},
