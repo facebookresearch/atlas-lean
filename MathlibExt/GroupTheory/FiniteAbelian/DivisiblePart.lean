@@ -22,9 +22,9 @@ by every power of `m` lies in `D`.
 
 This is the last step in the proof that the left kernel of the Cassels–Tate pairing on the
 `m`-primary part of the Shafarevich–Tate group is its maximal divisible subgroup: J. S. Milne,
-*Arithmetic Duality Theorems*, 2nd ed., 2006, Chapter I, end of the proof of Theorem 6.13 (a),
-p. 88, with the structure of the `m`-primary part (a finite group extended by a divisible group)
-from Remark 6.7, p. 77.
+*Arithmetic Duality Theorems*, 2nd ed., Chapter I, Theorem 6.13(a) (p. 82) and its proof (p. 88);
+printed page numbers. The structure of the `m`-primary part (a finite group extended by a
+divisible group) is Remark 6.7 (p. 77) there.
 -/
 
 set_option autoImplicit false
