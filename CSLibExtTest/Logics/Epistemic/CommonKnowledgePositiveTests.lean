@@ -26,8 +26,9 @@ A three-world non-transitive chain separates one-step knowledge from iteration.
 
 @[expose] public section
 
-namespace Cslib
-namespace Epistemic
+namespace Cslib.Epistemic.CommonKnowledgePositiveTests
+
+open Cslib.Epistemic
 
 /-- One-world model with empty accessibility. -/
 def emptyAccess : Model Unit Unit Unit where
@@ -55,8 +56,9 @@ theorem zero_fails {G : Set Unit} :
 
 /-- Empty-group zero-step computation on the empty-access model. -/
 theorem zero_empty_inst :
-    CommonZero emptyAccess ∅ (fun _ => False) () ↔ False :=
-  commonZero_empty emptyAccess
+    ¬ CommonZero emptyAccess ∅ (fun _ => False) () := by
+  intro h
+  exact (commonZero_empty emptyAccess).mp h
 
 /-- Two-world chain with a self-loop at `true`. -/
 def chain : Model Bool Unit Unit where
@@ -68,7 +70,7 @@ def chain : Model Bool Unit Unit where
 theorem chain_agree :
     CommonPos chain {()} (fun w => w = true) true ↔
       CommonZero chain {()} (fun w => w = true) true :=
-  commonPos_eq_commonZero_of_self chain ⟨(), rfl, Or.inl rfl⟩
+  commonPos_iff_commonZero_of_self chain ⟨(), rfl, Or.inl rfl⟩
 
 /-- The agreed value is `False`: the chain step reaches `false`. -/
 example : ¬ CommonPos chain {()} (fun w => w = true) true := by
@@ -138,14 +140,14 @@ theorem chain3_not_zero_ne_zero :
 
 #print axioms sat_common_iff_commonZero
 #print axioms commonZero_iff
-#print axioms commonPos_iff_everybody_commonZero
+#print axioms commonPos_iff_everybodyKnows_commonZero
 #print axioms commonPos_unfold
 #print axioms commonPos_greatest
 #print axioms commonPos_empty
 #print axioms commonZero_empty
 #print axioms groupRel_singleton
 #print axioms commonPos_singleton_groupRel
-#print axioms commonPos_eq_commonZero_of_self
+#print axioms commonPos_iff_commonZero_of_self
 #print axioms sat_commonPos_iff
 #print axioms commonPos_singleton_transitive
 #print axioms commonZero_singleton_transitive
@@ -160,5 +162,4 @@ theorem chain3_not_zero_ne_zero :
 #print axioms chain3_pos_ne_zero
 #print axioms chain3_not_zero_ne_zero
 
-end Epistemic
-end Cslib
+end Cslib.Epistemic.CommonKnowledgePositiveTests
