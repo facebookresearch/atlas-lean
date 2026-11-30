@@ -3417,11 +3417,12 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
         check("codex", True, f"Codex approved {short(head)} at {codex['submitted_at']}{how}")
     elif codex and codex["state"] == "CHANGES_REQUESTED":
         check("codex", False, f"Codex requested changes on {short(head)}",
-              "fix Codex's findings, push, and wait for CI and Codex")
+              "fix Codex's findings, push, wait for CI, and comment `@codex` in the pull request's "
+              "conversation for a new review")
     else:
         older = f"; its latest formal review is of {short(latest['commit'])}" if latest else ""
-        step = ("wait for Codex's review of the head, which follows a push within minutes; if none comes, "
-                "comment `@codex` on the pull request")
+        step = ("comment `@codex` in the pull request's conversation to request a formal review of the head; "
+                "automatic reviews are disabled while the review budget is out")
         if facts.get("fork"):
             step = ("ask a maintainer: Codex reviews a fork's pull request formally only for the authors and "
                     "head owners that codex.yml trusts, and an advisory review does not count")
