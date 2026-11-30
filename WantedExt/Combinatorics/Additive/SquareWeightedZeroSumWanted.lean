@@ -20,6 +20,7 @@ public import MathlibExt.Combinatorics.Additive.WeightedDavenport
 public import MathlibExt.Combinatorics.Additive.SquareSetPrimePowerCount
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSum
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumTwoPower
+public import MathlibExt.Combinatorics.Additive.UnitSquareConsecutiveTwentyFive
 
 namespace MetaMathlibExt
 
@@ -381,17 +382,6 @@ public theorem_wanted weightedDavenport_squareSet_oddSquare (n : ℕ) (hn : 2 �
     (hnOdd : Odd n) (hsquare : IsSquare n) :
     weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n) = 5
 
-/-- **Unit-square-weighted consecutive constant modulo 25 equals nine.** Let $U(25)^2$ be the set
-of squares of units of $\mathbb{Z}_{25} = \mathbb{Z}/25\mathbb{Z}$. Some positive length $k$ has the
-property that every sequence of $k$ elements of $\mathbb{Z}_{25}$ has a nonempty block of
-consecutive terms with a $U(25)^2$-weighted sum equal to zero, and the least such length, the
-$U(25)^2$-weighted consecutive constant $C_{U(25)^2}$ of $\mathbb{Z}_{25}$, equals $9$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Theorem 30. -/
-public theorem_wanted weightedConsecutiveConstant_unitSquares_twentyFive :
-    (weightedConsecutiveDefiningSet 25 (unitSquareSet 25)).Nonempty ∧
-      weightedConsecutiveConstant 25 (unitSquareSet 25) = 9
 
 /-- **Consecutive square-weighted constant of an odd square is at most nine.** For every odd
 natural number $n \ge 2$ that is a perfect square, the consecutive $S(n)$-weighted zero-sum
