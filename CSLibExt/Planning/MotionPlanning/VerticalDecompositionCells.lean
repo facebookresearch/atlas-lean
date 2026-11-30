@@ -2113,4 +2113,233 @@ theorem stripCond_extend_left {W : Workspace} {e₁ e₂ : plane × plane}
       exact hcrit v hvmem hvc
     · exact hbound c hc hgt hcb v hvmem hvc
 
+/-- There is a slab starting at `a`: the least critical abscissa above `a`
+and below `b` has no critical abscissa strictly between `a` and it. -/
+theorem exists_isSlab_right {W : Workspace} {a b : ℝ}
+    (ha : a ∈ critX W) (hb : b ∈ critX W) (hab : a < b) :
+    ∃ a₁, IsSlab W a a₁ ∧ a₁ ≤ b := by
+  classical
+  have hne : ((critX W).toFinset.filter fun c => a < c ∧ c ≤ b).Nonempty :=
+    ⟨b, Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr hb, hab, le_rfl⟩⟩
+  obtain ⟨a₁, ha₁S, hmin⟩ := Finset.exists_min_image _ id hne
+  have ha₁mem : a₁ ∈ critX W :=
+    List.mem_toFinset.mp (Finset.mem_filter.mp ha₁S).1
+  have haa₁ : a < a₁ := (Finset.mem_filter.mp ha₁S).2.1
+  have ha₁b : a₁ ≤ b := (Finset.mem_filter.mp ha₁S).2.2
+  refine ⟨a₁, ⟨ha, ha₁mem, haa₁, ?_⟩, ha₁b⟩
+  intro c hc hbet
+  obtain ⟨hlt1, hlt2⟩ := hbet
+  have hcS : c ∈ (critX W).toFinset.filter fun c => a < c ∧ c ≤ b :=
+    Finset.mem_filter.mpr
+      ⟨List.mem_toFinset.mpr hc, hlt1, le_trans (le_of_lt hlt2) ha₁b⟩
+  have hle : a₁ ≤ c := hmin c hcS
+  exact (not_le_of_gt hlt2) hle
+
+/-- There is a slab ending at `b`: the greatest critical abscissa below `b`
+and above `a` has no critical abscissa strictly between it and `b`. -/
+theorem exists_isSlab_left {W : Workspace} {a b : ℝ}
+    (ha : a ∈ critX W) (hb : b ∈ critX W) (hab : a < b) :
+    ∃ b₁, IsSlab W b₁ b ∧ a ≤ b₁ := by
+  classical
+  have hne : ((critX W).toFinset.filter fun c => a ≤ c ∧ c < b).Nonempty :=
+    ⟨a, Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr ha, le_rfl, hab⟩⟩
+  obtain ⟨b₁, hb₁S, hmax⟩ := Finset.exists_max_image _ id hne
+  have hb₁mem : b₁ ∈ critX W :=
+    List.mem_toFinset.mp (Finset.mem_filter.mp hb₁S).1
+  have hab₁ : a ≤ b₁ := (Finset.mem_filter.mp hb₁S).2.1
+  have hb₁b : b₁ < b := (Finset.mem_filter.mp hb₁S).2.2
+  refine ⟨b₁, ⟨hb₁mem, hb, hb₁b, ?_⟩, hab₁⟩
+  intro c hc hbet
+  obtain ⟨hlt1, hlt2⟩ := hbet
+  have hcS : c ∈ (critX W).toFinset.filter fun c => a ≤ c ∧ c < b :=
+    Finset.mem_filter.mpr
+      ⟨List.mem_toFinset.mpr hc, le_trans hab₁ (le_of_lt hlt1), hlt2⟩
+  have hle : c ≤ b₁ := hmax c hcS
+  exact (not_le_of_gt hlt1) hle
+
+/-- A strip extending right from `a` has a maximal right endpoint: the
+greatest critical abscissa whose strip condition from `a` holds. -/
+theorem exists_max_stripCond_right {W : Workspace}
+    {e₁ e₂ : plane × plane} {a : ℝ}
+    (h : ∃ b, StripCond W e₁ e₂ a b) :
+    ∃ b, StripCond W e₁ e₂ a b ∧
+      ∀ b'', StripCond W e₁ e₂ a b'' → b'' ≤ b := by
+  classical
+  obtain ⟨b₀, hb₀⟩ := h
+  have hb₀mem : b₀ ∈ critX W := hb₀.2.1
+  have hne : ((critX W).toFinset.filter
+      fun c => StripCond W e₁ e₂ a c).Nonempty :=
+    ⟨b₀, Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr hb₀mem, hb₀⟩⟩
+  obtain ⟨b, hbS, hmax⟩ := Finset.exists_max_image _ id hne
+  have hbcond : StripCond W e₁ e₂ a b :=
+    (Finset.mem_filter.mp hbS).2
+  refine ⟨b, hbcond, ?_⟩
+  intro b'' hb''
+  have hb''mem : b'' ∈ critX W := hb''.2.1
+  have hb''S : b'' ∈ (critX W).toFinset.filter
+      fun c => StripCond W e₁ e₂ a c :=
+    Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr hb''mem, hb''⟩
+  have hle : b'' ≤ b := hmax b'' hb''S
+  exact hle
+
+/-- A strip extending left to `b` has a minimal left endpoint: the least
+critical abscissa whose strip condition to `b` holds. -/
+theorem exists_min_stripCond_left {W : Workspace}
+    {e₁ e₂ : plane × plane} {b : ℝ}
+    (h : ∃ a, StripCond W e₁ e₂ a b) :
+    ∃ a, StripCond W e₁ e₂ a b ∧
+      ∀ a'', StripCond W e₁ e₂ a'' b → a ≤ a'' := by
+  classical
+  obtain ⟨a₀, ha₀⟩ := h
+  have ha₀mem : a₀ ∈ critX W := ha₀.1
+  have hne : ((critX W).toFinset.filter
+      fun c => StripCond W e₁ e₂ c b).Nonempty :=
+    ⟨a₀, Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr ha₀mem, ha₀⟩⟩
+  obtain ⟨a, haS, hmin⟩ := Finset.exists_min_image _ id hne
+  have hacond : StripCond W e₁ e₂ a b :=
+    (Finset.mem_filter.mp haS).2
+  refine ⟨a, hacond, ?_⟩
+  intro a'' ha''
+  have ha''mem : a'' ∈ critX W := ha''.1
+  have ha''S : a'' ∈ (critX W).toFinset.filter
+      fun c => StripCond W e₁ e₂ c b :=
+    Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr ha''mem, ha''⟩
+  have hle : a ≤ a'' := hmin a'' ha''S
+  exact hle
+
+/-- The strip condition forces weak edge order at both endpoints and strict
+order at one of them, sampled from the midpoint of an end slab. -/
+theorem stripCond_endpoint_orders {W : Workspace}
+    {e₁ e₂ : plane × plane} {a b : ℝ}
+    (h : StripCond W e₁ e₂ a b) :
+    edgeY e₁ a ≤ edgeY e₂ a ∧ edgeY e₁ b ≤ edgeY e₂ b ∧
+      (edgeY e₁ a < edgeY e₂ a ∨ edgeY e₁ b < edgeY e₂ b) := by
+  obtain ⟨ha, hb, hab, hinter, -⟩ := h
+  obtain ⟨a₁, hslab_a, ha₁b⟩ := exists_isSlab_right ha hb hab
+  have haa₁ : a < a₁ := hslab_a.2.2.1
+  have hnone_a : ∀ c ∈ critX W, ¬ (a < c ∧ c < a₁) := hslab_a.2.2.2
+  have ham : a < (a + a₁) / 2 := by linarith
+  have hma₁ : (a + a₁) / 2 < a₁ := by linarith
+  have hmb : (a + a₁) / 2 < b := lt_of_lt_of_le hma₁ ha₁b
+  have hmnc : (a + a₁) / 2 ∉ critX W :=
+    fun hmem => hnone_a _ hmem ⟨ham, hma₁⟩
+  have hcm : ConsecFreeAt W e₁ e₂ ((a + a₁) / 2) := hinter _ ham hmb hmnc
+  obtain ⟨h₁m, h₂m, h₁₂m, hltm, -, -⟩ := hcm
+  have hle_a : edgeY e₁ a ≤ edgeY e₂ a :=
+    edgeY_le_edgeY_left_of_slab ham hma₁ (hslab_of_isSlab hslab_a)
+      h₁m h₂m h₁₂m hltm
+  obtain ⟨b₁, hslab_b, hab₁⟩ := exists_isSlab_left ha hb hab
+  have hb₁b : b₁ < b := hslab_b.2.2.1
+  have hnone_b : ∀ c ∈ critX W, ¬ (b₁ < c ∧ c < b) := hslab_b.2.2.2
+  have hbn : b₁ < (b₁ + b) / 2 := by linarith
+  have hnb : (b₁ + b) / 2 < b := by linarith
+  have han : a < (b₁ + b) / 2 := lt_of_le_of_lt hab₁ hbn
+  have hnnc : (b₁ + b) / 2 ∉ critX W :=
+    fun hmem => hnone_b _ hmem ⟨hbn, hnb⟩
+  have hcn : ConsecFreeAt W e₁ e₂ ((b₁ + b) / 2) := hinter _ han hnb hnnc
+  obtain ⟨h₁n, h₂n, h₁₂n, hltn, -, -⟩ := hcn
+  have hle_b : edgeY e₁ b ≤ edgeY e₂ b :=
+    edgeY_le_edgeY_right_of_slab hbn hnb (hslab_of_isSlab hslab_b)
+      h₁n h₂n h₁₂n hltn
+  have hstrict : edgeY e₁ a < edgeY e₂ a ∨ edgeY e₁ b < edgeY e₂ b := by
+    by_contra hcon
+    have hcon1 : edgeY e₂ a ≤ edgeY e₁ a :=
+      not_lt.mp (fun hh => hcon (Or.inl hh))
+    have hcon2 : edgeY e₂ b ≤ edgeY e₁ b :=
+      not_lt.mp (fun hh => hcon (Or.inr hh))
+    have hea : edgeY e₁ a = edgeY e₂ a := le_antisymm hle_a hcon1
+    have heb : edgeY e₁ b = edgeY e₂ b := le_antisymm hle_b hcon2
+    have hab_ne : a ≠ b := ne_of_lt hab
+    rw [edgeY_eq, edgeY_eq] at hea heb
+    simp only [mul_div_assoc] at hea heb
+    have hsub : (b - a) * ((e₂.2 1 - e₂.1 1) / (e₂.2 0 - e₂.1 0)) -
+        (b - a) * ((e₁.2 1 - e₁.1 1) / (e₁.2 0 - e₁.1 0)) = 0 := by
+      linear_combination hea - heb
+    have hba : b - a ≠ 0 := sub_ne_zero.mpr (Ne.symm hab_ne)
+    have hMM : (e₁.2 1 - e₁.1 1) / (e₁.2 0 - e₁.1 0) =
+        (e₂.2 1 - e₂.1 1) / (e₂.2 0 - e₂.1 0) := by
+      have h0 : (b - a) * (((e₂.2 1 - e₂.1 1) / (e₂.2 0 - e₂.1 0)) -
+          ((e₁.2 1 - e₁.1 1) / (e₁.2 0 - e₁.1 0))) = 0 := by
+        linear_combination hsub
+      have h1 : ((e₂.2 1 - e₂.1 1) / (e₂.2 0 - e₂.1 0)) -
+          ((e₁.2 1 - e₁.1 1) / (e₁.2 0 - e₁.1 0)) = 0 := by
+        rcases mul_eq_zero.mp h0 with h | h
+        · exact absurd h hba
+        · exact h
+      have h2 : (e₂.2 1 - e₂.1 1) / (e₂.2 0 - e₂.1 0) =
+          (e₁.2 1 - e₁.1 1) / (e₁.2 0 - e₁.1 0) :=
+        eq_of_sub_eq_zero h1
+      exact h2.symm
+    have hx : edgeY e₂ ((a + a₁) / 2) - edgeY e₁ ((a + a₁) / 2) = 0 := by
+      rw [edgeY_eq, edgeY_eq]
+      simp only [mul_div_assoc]
+      linear_combination -hea + (a - (a + a₁) / 2) * hMM
+    have hpos : 0 < edgeY e₂ ((a + a₁) / 2) - edgeY e₁ ((a + a₁) / 2) :=
+      sub_pos.mpr hltm
+    rw [hx] at hpos
+    exact lt_irrefl 0 hpos
+  exact ⟨hle_a, hle_b, hstrict⟩
+
+/-- A strip start at `a`: `a` is critical, some strip starts here, and no
+consecutive-free witness merges in from a slab on the left. -/
+def StartPair (W : Workspace) (e₁ e₂ : plane × plane) (a : ℝ) : Prop :=
+  a ∈ critX W ∧ (∃ b, StripCond W e₁ e₂ a b) ∧
+    ∀ a' : ℝ, IsSlab W a' a → ∀ x : ℝ, a' < x → x < a →
+      ¬ (ConsecFreeAt W e₁ e₂ x ∧
+        ∀ v ∈ W.allVertices,
+          v 0 = a → v 1 ≤ edgeY e₁ a ∨ edgeY e₂ a ≤ v 1)
+
+/-- A maximal face strip: it starts at `a` and ends at the greatest right
+endpoint satisfying the strip condition from `a`. -/
+def IsFaceTrap (W : Workspace) (e₁ e₂ : plane × plane) (a b : ℝ) :
+    Prop :=
+  StartPair W e₁ e₂ a ∧ StripCond W e₁ e₂ a b ∧
+    ∀ b'', StripCond W e₁ e₂ a b'' → b'' ≤ b
+
+/-- A minimal left strip endpoint is a strip start: merging from the left
+would extend the strip and contradict minimality. -/
+theorem startPair_of_min {W : Workspace} {e₁ e₂ : plane × plane}
+    {a b : ℝ} (h : StripCond W e₁ e₂ a b)
+    (hmin : ∀ a'', StripCond W e₁ e₂ a'' b → a ≤ a'') :
+    StartPair W e₁ e₂ a := by
+  have ha : a ∈ critX W := h.1
+  refine ⟨ha, ⟨b, h⟩, ?_⟩
+  intro a' hslab x hx₁ hx₂ hmerge
+  obtain ⟨hc, hcrit⟩ := hmerge
+  have hmerged : StripCond W e₁ e₂ a' b :=
+    stripCond_extend_left h hslab hx₁ hx₂ hc hcrit
+  have hle : a ≤ a' := hmin a' hmerged
+  have hlt : a' < a := hslab.2.2.1
+  exact (not_le_of_gt hlt) hle
+
+/-- The right endpoint of a maximal face strip is unique. -/
+theorem isFaceTrap_unique_right {W : Workspace}
+    {e₁ e₂ : plane × plane} {a b b' : ℝ}
+    (h : IsFaceTrap W e₁ e₂ a b) (h' : IsFaceTrap W e₁ e₂ a b') :
+    b = b' := by
+  have hle : b' ≤ b := h.2.2 b' h'.2.1
+  have hge : b ≤ b' := h'.2.2 b h.2.1
+  exact le_antisymm hge hle
+
+/-- Every strip start extends to a maximal face strip on the right. -/
+theorem exists_isFaceTrap_of_startPair {W : Workspace}
+    {e₁ e₂ : plane × plane} {a : ℝ}
+    (h : StartPair W e₁ e₂ a) :
+    ∃ b, IsFaceTrap W e₁ e₂ a b := by
+  obtain ⟨b, hb, hmax⟩ := exists_max_stripCond_right h.2.1
+  exact ⟨b, h, hb, hmax⟩
+
+/-- A consecutive-free witness inside a slab lies in a maximal face strip
+covering the slab: minimize the left end, then maximize the right end. -/
+theorem consecFreeAt_exists_isFaceTrap {W : Workspace} {a b : ℝ}
+    (hslab : IsSlab W a b) {e₁ e₂ : plane × plane} {x : ℝ}
+    (hax : a < x) (hxb : x < b) (h : ConsecFreeAt W e₁ e₂ x) :
+    ∃ a₀ b₀, IsFaceTrap W e₁ e₂ a₀ b₀ ∧ a₀ ≤ a ∧ b ≤ b₀ := by
+  have hsc : StripCond W e₁ e₂ a b :=
+    stripCond_of_isSlab hslab hax hxb h
+  obtain ⟨a₀, ha₀sc, ha₀min⟩ := exists_min_stripCond_left ⟨a, hsc⟩
+  have hstart : StartPair W e₁ e₂ a₀ := startPair_of_min ha₀sc ha₀min
+  obtain ⟨b₀, hb₀sc, hb₀max⟩ := exists_max_stripCond_right ⟨b, ha₀sc⟩
+  exact ⟨a₀, b₀, ⟨hstart, hb₀sc, hb₀max⟩, ha₀min a hsc, hb₀max b ha₀sc⟩
+
 end Cslib.Planning.MotionPlanning.VerticalDecomposition
