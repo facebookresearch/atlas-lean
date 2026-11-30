@@ -3,6 +3,7 @@
 Algorithms and statistical models on biological sequences and data: sequence alignment, genome assembly, motifs, RNA secondary structure, clustering and network reconstruction.
 
 - [Sequence alignment](sequence-alignment/README.md)
+- [Approximate string matching](approximate-string-matching/README.md)
 - [ARACNE gene network reconstruction](aracne-gene-network-reconstruction/README.md)
 - [ChromHMM chromatin-state model](chromhmm-chromatin-state-model/README.md)
 - [De Bruijn graph genome assembly](de-bruijn-graph-genome-assembly/README.md)
@@ -21,8 +22,10 @@ Algorithms and statistical models on biological sequences and data: sequence ali
 
 - [Genome rearrangements](genome-rearrangements/README.md)
 - [Time and space bounds for alignment dynamic programs](time-and-space-bounds-for-alignment-dynamic-programs.md)
+- [The $q$-gram of a word at an offset](q-gram.md)
 - [q-gram (seed) filtering lemma for approximate matching](q-gram-filtering-lemma-for-approximate-matching.md)
-- [Signed reversal distance: the Hannenhalli–Pevzner formula and polynomial-time sorting](remaining-clauses-of-complexity-of-reversal-distance-signed.md)
+- [Words within Hamming distance $k$ share an aligned $q$-gram](exists-q-gram-eq-of-mul-lt.md)
+- [An exhaustive $q$-gram filter loses no pair within Hamming distance $k$](set-of-hamming-dist-le-subset.md)
 - [Shortest common superstring via maximum-overlap Hamiltonian paths](remaining-clauses-of-shortest-common-superstring-via-maximum.md)
 - [Activity-by-contact model of enhancer–gene regulation](activity-by-contact-enhancer-gene-model/README.md)
 - [Collinear block detection](collinear-block-detection/README.md)
@@ -38,3 +41,4 @@ Algorithms and statistical models on biological sequences and data: sequence ali
 - [Statistical models of genomic data](statistical-models-of-genomic-data/README.md)
 - [Sequence design and binding prediction](sequence-design-and-binding-prediction/README.md)
 - [Variant edges in bidirected pangenome graphs](variant-edges-in-bidirected-pangenome-graphs/README.md)
+- [Aberrant splicing detection](aberrant-splicing-detection/README.md)
