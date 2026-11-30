@@ -50,8 +50,9 @@ def SparseImpliesPropertyB (t : ℕ) (c : ℝ) : Prop :=
     (∀ X : Finset ℕ, X.Nonempty → ((F.filter (· ⊆ X)).card : ℝ) < c * (X.card : ℝ)) →
     F.HasPropertyB
 
-/-- For pairs, `c = 1` is the greatest working sparsity constant
-(established). -/
+/-- The proposition that `c = 1` is the greatest sparsity constant that forces property B
+for finite families whose members have size at least two. Sharpness is already witnessed by
+a family of pairs. -/
 def pairsOptimumOne : Prop :=
   IsGreatest {c : ℝ | SparseImpliesPropertyB 2 c} 1
 
@@ -161,19 +162,11 @@ private theorem triangle_card_filter_le (X : Finset ℕ) :
     rcases hAt with rfl | rfl | rfl <;> rcases hBt with rfl | rfl | rfl <;>
       first | rfl | exact False.elim ((by decide : head _ ≠ head _) hAB)
 
-/--
-Resolved false: Answered negatively per erdosproblems.com/1022: 'This is false, and c_t < 2 for
-all t': Wood [Wo13b] constructs, for any r ≥ 2, a triangle-free 2-degenerate r-uniform
-hypergraph with chromatic number 3. The registered mainPositive is refuted; the companion
-targets constantBelowTwo (c_t < 2 for every t) and pairsOptimumOne (c_2 = 1, which Erdős reports
-in [Er71] was proved by Lovász) hold. This target holds: The page records c_2=1, Erdős's
-conjecture which he reports in [Er71] was proved by Lovász; this is the target, stated in
-formal-conjectures as erdos_1022.variants.lovasz, IsGreatest {c | SparseImpliesPropertyB 2 c} 1
-(category research solved). Source: Wood [Wo13b] (triangle-free 2-degenerate r-uniform
-hypergraphs with chromatic number 3; formalized in Lean), per erdosproblems.com/1022,
-https://www.erdosproblems.com/1022; Lovasz (c_2 = 1, reported by Erdos in [Er71]), per
-erdosproblems.com/1022, https://www.erdosproblems.com/1022. Moved from
-`OpenConjectures/GraphTheory/ErdosProblem1022`.
+/-- **The optimal sparsity constant is one when all members have size at least two.**
+The sparsity condition with `c = 1` forces property B for these finite families, and no larger
+constant works: a triangle of pairs witnesses sharpness.
+
+Erdős reports the result as due to Lovász; see Problem 1022, https://www.erdosproblems.com/1022.
 -/
 theorem pairsOptimumOne_holds : pairsOptimumOne := by
   refine ⟨sparse_implies_propertyB_one, ?_⟩
