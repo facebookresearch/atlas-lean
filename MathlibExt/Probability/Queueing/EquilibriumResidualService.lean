@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Queueing.EquilibriumResidualMeasure
+import Mathlib.MeasureTheory.Integral.Layercake
 import MathlibExt.Probability.Distributions.ExponentialMemoryless
 
 /-!
@@ -60,7 +61,12 @@ public theorem equilibrium_residual_service (μ : Measure ℝ) [IsProbabilityMea
   · intro t
     rw [← survival_eq_one_sub_cdf, measureReal_def, ENNReal.ofReal_toReal (measure_ne_top μ _)]
   · intro hμ hm₀ hm₁
-    exact ⟨lintegral_strictTail_Ici_eq hμ, ⟨equilibriumResidualMeasure_univ hμ hm₀ hm₁⟩,
+    have hae : ∀ᵐ x ∂μ, 0 ≤ x := by
+      rwa [ae_iff, show {x : ℝ | ¬ 0 ≤ x} = Iio 0 by ext; simp]
+    have hmean : (∫⁻ t in Ici 0, μ (Ioi t)) = ∫⁻ x, ENNReal.ofReal x ∂μ := by
+      rw [← restrict_Ioi_eq_restrict_Ici]
+      exact (lintegral_eq_lintegral_meas_lt μ hae measurable_id.aemeasurable).symm
+    exact ⟨hmean, ⟨equilibriumResidualMeasure_univ hμ hm₀ hm₁⟩,
       lintegral_pow_equilibriumResidualMeasure hμ hm₀ hm₁⟩
   · rintro r hr rfl
     exact equilibriumResidualMeasure_expMeasure hr
