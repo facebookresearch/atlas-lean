@@ -18,11 +18,13 @@ Let $\bar f_{n,n+1}$ be the expected average prevalence between rounds $n$ and $
 
 The threshold $\tau^*$ does not depend on the carrying capacity $K$.
 
-**Proposition (rounds to elimination).** If $f(0) > C$ and $\tau \le \tau^*$ (equivalently $\alpha \ge 1$), the expected prevalence first falls to at most $C$ after round $n^*$, where
+**Proposition (rounds to elimination).** If $0 < C < f(0) \le K$ and $\tau \le \tau^*$ (equivalently $\alpha \ge 1$), the expected prevalence first falls to at most $C$ just after screening round $n^*$, that is, $f(S_n^+) > C$ for $n < n^*$ and $f(S_{n^*}^+) \le C$, where
 
 $$n^* = \begin{cases} \log_{\alpha}\dfrac{K/C - 1 + \beta/(\alpha-1)}{A_0 + \beta/(\alpha-1)}, & \alpha > 1,\\[2ex] \dfrac{K/C - 1 - A_0}{\beta}, & \alpha = 1,\end{cases}$$
 
-rounded up to an integer.
+rounded up to an integer. Since $f(0) \le K$, the prevalence is nondecreasing between rounds, so the post-screening values $f(S_n^+)$ are the only places where it can first reach $C$, and $f(t) > C$ for all $t < S_{n^*}$.
+
+The source (Proposition 3) prints the hypotheses "If $f(0) > C$ and $\tau \le -\log(1 - p \cdot s)/\kappa$" and the conclusion "the expected prevalence level is smaller than or equal to $C$ for the first time after screening round $n^*$". This page adds $C > 0$ and $f(0) \le K$. Without $f(0) \le K$ the statement fails as a first-passage claim: for $f(0) > K$ the prevalence decreases between rounds and can cross $C$ before the first round (for $K = 1/4$, $f(0) = 1/2$, $C = 0.49$, $\kappa = 1$, $\tau = 1/2$, $ps = 1/2$, the solution $\tfrac14/(1 - e^{-t}/2)$ falls below $C$ before $t = \tau$), while formula (14) counts post-screening values only. Without $C > 0$ the level $C = 0$ is never reached after finitely many rounds, since $ps < 1$.
 
 ## Expansion
 

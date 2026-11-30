@@ -4,7 +4,7 @@ Humans are split into age classes $i \in \{J, A, S\}$ (juvenile, adult, senior) 
 
 $$\lambda_i = \frac{\beta_i b_M I_M}{N_H}, \qquad \lambda_M = \frac{\beta_M b_M \sum_{j} (I_{Aj} + I_{Sj})}{N_H}.$$
 
-Infection classes move with their hosts on maturation. The feasible region $\Omega$ (human total at most $\pi_J/\mu_H$, vector total at most $\pi_M/\mu_M$) is positively invariant, and there is a unique disease-free equilibrium $\mathcal E_0$ with susceptible levels $S_J^*, S_A^*, S_S^*, S_M^*$.
+Infection classes move with their hosts on maturation. With $\mu_H = \min\{\mu_J, \mu_A, \mu_S\}$, the smallest human death rate (the source's definition in the proofs of Lemmas 1 and 2), the total human population satisfies $N_H' \le \pi_J - \mu_H N_H$, so the feasible region $\Omega$ (human total at most $\pi_J/\mu_H$, vector total at most $\pi_M/\mu_M$) is positively invariant, and there is a unique disease-free equilibrium $\mathcal E_0$ with susceptible levels $S_J^*, S_A^*, S_S^*, S_M^*$.
 
 **Theorem.**
 1. (Reproduction number) With $F$ and $V$ the new-infection and transfer matrices at $\mathcal E_0$,

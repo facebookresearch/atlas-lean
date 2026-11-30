@@ -14,7 +14,9 @@ $$\Delta_{\tilde b}(x) = \max\big(0,\; |\tilde b(x) - \tilde b(x_l)| + |\tilde b
 1. (LCA mapping) Every minimum-cost DLE-reconciliation has $\tilde s(x) = \mathrm{lca}_S\big(s(\ell(T[x]))\big)$ for all $x \in V(T)$.
 2. (Labels) Some optimal reconciliation satisfies $\tilde b(x) \in \{\tilde b(x_l), \tilde b(x_r)\}$ at every internal node.
 3. (Decomposition) $\mathrm{DLE}(T,S) = \mathrm{DL}(T,S) + \min_{\tilde b}\mathrm{cost}(T,S,\tilde b)$, and a Fitch-type two-pass algorithm on the genome labels computes $\mathrm{DLE}(T,S)$ and an optimal reconciliation in linear time.
-4. (Arbitrary costs) For costs $\delta$ (duplication), $\lambda$ (loss), $\tau_b$ (EGTcopy from genome $b$) and $\rho_b$ (EGTcut from genome $b$), a dynamic program over $T$ with states $D[x, b_x]$, $b_x \in \{0,1\}$, gives the minimum cost of a reconciliation of $T[x]$ with root genome $b_x$, and $\min(D[r(T), 0], D[r(T), 1])$ is computed in time $O(|V(T)| + |V(S)|)$.
+4. (General positive costs) For positive costs $\delta$ (duplication), $\lambda$ (loss), $\tau_b$ (EGTcopy from genome $b$) and $\rho_b$ (EGTcut from genome $b$), with speciations costing $0$ (the source's standing assumption in Sect. 2.1: "we assume a 0 cost for speciations and positive costs for all the other events"), a dynamic program over $T$ with states $D[x, b_x]$, $b_x \in \{0,1\}$, gives the minimum cost of a reconciliation of $T[x]$ with root genome $b_x$, and $\min(D[r(T), 0], D[r(T), 1])$ is computed in time $O(|V(T)| + |V(S)|)$.
+
+Positivity is needed in part 4: if $\delta + \lambda < 0$, grafting a duplication node with a loss leaf onto an edge lowers the cost by $|\delta + \lambda|$ and can be repeated, so no minimum-cost reconciliation exists, while the dynamic program still returns a finite value.
 
 ## Depends on
 
