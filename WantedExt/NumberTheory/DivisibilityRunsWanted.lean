@@ -19,25 +19,11 @@ public import MathlibExt.NumberTheory.DivisibilityRunsGibonacciNumberEqFib
 public import MathlibExt.NumberTheory.DivisibilityRunsDivRunCountTwo
 public import MathlibExt.NumberTheory.DivisibilityRunsDivRunCountThree
 public import MathlibExt.NumberTheory.DivisibilityRunsGibonacciGeneralizedTribonacciGrowthBounds
+public import MathlibExt.NumberTheory.DivisibilityRunsNoInfiniteRun
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Divisibility by a Gibonacci sequence forces a Tribonacci sequence to vanish.** Let
-$x, y, a, b, c$ be integers, let $(P_n)_{n \ge 0}$ be the Gibonacci sequence with $P_0 = x$ and
-$P_1 = y$, and let $(Q_n)_{n \ge 0}$ be the generalized Tribonacci sequence with $Q_0 = a$,
-$Q_1 = b$ and $Q_2 = c$. If $P_n \ne 0$ and $P_n \mid Q_n$ for every $n \ge 0$, then $Q_n = 0$
-for every $n \ge 0$.
-
-Source: Smirnov, *Finite Divisibility Runs Between Generalized Fibonacci and
-Tribonacci Sequences*, INTEGERS 26 (2026), Article A122, Theorem 1
-(`integers-2026-A122-thm-1`). -/
-public theorem_wanted generalizedTribonacci_eq_zero_of_dvd (x y a b c : ℤ)
-    (hP : ∀ n : ℕ, gibonacciNumber x y n ≠ 0)
-    (hdiv : ∀ n : ℕ, gibonacciNumber x y n ∣ generalizedTribonacci a b c n) :
-    ∀ n : ℕ, generalizedTribonacci a b c n = 0
-
 
 /-- **Divisibility runs have logarithmic length.** There is a real constant $C > 0$ such that for
 every natural number $B \ge 2$, all integers $x, y, a, b, c \in [-B, B]$ with $(x, y) \ne (0, 0)$
@@ -59,19 +45,6 @@ public theorem_wanted divRun_length_le_log :
       b ∈ Set.Icc (-(B : ℤ)) B → c ∈ Set.Icc (-(B : ℤ)) B →
       (x, y) ≠ (0, 0) → (a, b, c) ≠ (0, 0, 0) →
       ∀ L : ℕ, IsDivRunUpTo x y a b c L → (L : ℝ) ≤ C * Real.log B
-
-/-- **Asymptotics of the length-one run count.** There is a real constant $K$ such that for every
-natural number $B \ge 2$ the number $A_B(1)$ of integer tuples $(x, y, a, b, c) \in [-B, B]^5$
-with $(x, y) \ne (0, 0)$ and $(a, b, c) \ne (0, 0, 0)$ that have a divisibility run of length at
-least $1$ satisfies $|A_B(1) - 32 B^4 \log B| \le K B^4$; that is,
-$A_B(1) = 32 B^4 \log B + O(B^4)$.
-
-Source: Smirnov, *Finite Divisibility Runs Between Generalized Fibonacci and
-Tribonacci Sequences*, INTEGERS 26 (2026), Article A122, Proposition 4
-(`integers-2026-A122-prop-4`). -/
-public theorem_wanted divRunCount_one_asymptotic :
-    ∃ K : ℝ, ∀ B : ℕ, 2 ≤ B →
-      |(divRunCount B 1 : ℝ) - 32 * (B : ℝ) ^ 4 * Real.log B| ≤ K * (B : ℝ) ^ 4
 
 /-- **Asymptotics of the length-two run count.** There is a real constant $K$ such that for every
 natural number $B \ge 2$ the number $A_B(2)$ of integer tuples $(x, y, a, b, c) \in [-B, B]^5$
