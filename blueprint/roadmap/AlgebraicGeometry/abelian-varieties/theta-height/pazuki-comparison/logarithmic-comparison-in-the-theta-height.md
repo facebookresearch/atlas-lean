@@ -1,7 +1,7 @@
 # Comparison of the theta height and the Faltings height with an error in the theta height
 
 Let $g \ge 1$ be an integer, $r \ge 2$ an even integer, $K$ a number field, $A$ an
-[abelian variety](../../abelian-schemes/abelian-scheme.md) of dimension $g$ over $K$ and $L$ an ample
+[abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension $g$ over $K$ and $L$ an ample
 [symmetric](../../../not-yet-classified/canonical-polarization-data/is-symmetric.md) line bundle on
 $A$ defining a principal [polarization](../../polarization.md). Let $h_\Theta(A, L)$ be the
 [theta height](../theta-height.md) of level $r$ of the base change of $(A, L)$ to
@@ -40,7 +40,7 @@ $h_F^{\mathrm{Del}}(A)$ by $H_F$ uses a lower bound for $h_F^{\mathrm{Del}}(A)$,
 - [Is Symmetric](../../../not-yet-classified/canonical-polarization-data/is-symmetric.md), for
   symmetric line bundles
 - [Polarization](../../polarization.md), for principal polarizations
-- [Abelian scheme](../../abelian-schemes/abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
 - [C₁](../../../../Analysis/inequalities/constants-of-pazuki-s-theta-height-comparison/c-2.md), for $C_1(g, r)$
 
 ## Proof depends on

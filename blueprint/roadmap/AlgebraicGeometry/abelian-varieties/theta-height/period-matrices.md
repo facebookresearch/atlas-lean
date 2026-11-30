@@ -1,6 +1,6 @@
 # Period matrices of principally polarized complex abelian varieties
 
-Let $B$ be an [abelian variety](../abelian-schemes/abelian-scheme.md) of dimension $g \ge 1$ over $\mathbb{C}$ with
+Let $B$ be an [abelian variety](../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension $g \ge 1$ over $\mathbb{C}$ with
 a principal [polarization](../polarization.md) $\lambda$. For $\tau$ in the
 [Siegel upper half space](siegel-upper-half-space.md) $\mathfrak{S}_g$, the complex torus
 $\mathbb{C}^g / (\mathbb{Z}^g + \tau \mathbb{Z}^g)$ carries the principal polarization whose Riemann
@@ -51,7 +51,7 @@ This node is still to be broken down. A good expansion states and links:
 
 - [Siegel upper half space and Siegel's fundamental domain](siegel-upper-half-space.md), for
   $\mathfrak{S}_g$, the action of $\operatorname{Sp}_{2g}(\mathbb{Z})$ and $\mathfrak{F}_g$
-- [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over $\mathbb{C}$
+- [Abelian scheme](../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over $\mathbb{C}$
 - [Polarization](../polarization.md), for principal polarizations
 
 ## Sources

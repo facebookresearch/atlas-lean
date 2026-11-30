@@ -1,6 +1,6 @@
 # Néron–Tate heights on Moret-Bailly models
 
-Let $A$ be an [abelian variety](../../abelian-scheme.md) over $\overline{\mathbb{Q}}$, $L$ a
+Let $A$ be an [abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over $\overline{\mathbb{Q}}$, $L$ a
 symmetric ample line bundle on $A$, $F$ a finite subset of $A(\overline{\mathbb{Q}})$, and $(\pi
 \colon \mathcal{A} \to \operatorname{Spec} \mathcal{O}_K, i, \overline{\mathcal{L}}, \varphi,
 (\varepsilon_P)_{P \in F})$ a [Moret-Bailly model](moret-bailly-model.md) of $(A, L, F)$ over a

@@ -33,7 +33,7 @@ $\widehat{\deg}(\overline{\mathcal{E}}) = \widehat{\deg}(\det \overline{\mathcal
 [arithmetic degree](../../../arakelov-geometry/arithmetic-intersection-numbers.md) of its
 determinant with the induced metrics.
 
-Let $A$ be an [abelian variety](../../abelian-schemes/abelian-scheme.md) over $\overline{\mathbb{Q}}$, $L$ an ample
+Let $A$ be an [abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over $\overline{\mathbb{Q}}$, $L$ an ample
 [symmetric](../../../not-yet-classified/canonical-polarization-data/is-symmetric.md) line bundle on
 $A$ and $F$ a finite subset of $A(\overline{\mathbb{Q}})$. A **Moret-Bailly model** (MB-model) of
 $(A, L, F)$ over a number field $K \subset \overline{\mathbb{Q}}$ consists of:
@@ -81,7 +81,7 @@ This node is still to be broken down. A good expansion states and links:
   for hermitian line and vector bundles
 - [Arithmetic degree and arithmetic intersection numbers](../../../arakelov-geometry/arithmetic-intersection-numbers.md),
   for the Arakelov degree on $\operatorname{Spec} \mathcal{O}_K$
-- [Abelian scheme](../../abelian-schemes/abelian-scheme.md), for abelian varieties over $\overline{\mathbb{Q}}$
+- [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over $\overline{\mathbb{Q}}$
 - [Is Symmetric](../../../not-yet-classified/canonical-polarization-data/is-symmetric.md), for
   symmetric line bundles
 - [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md), for the group
