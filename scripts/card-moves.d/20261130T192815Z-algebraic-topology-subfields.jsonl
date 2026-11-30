@@ -155,3 +155,6 @@
 {"page": "Topology/algebraic-topology/poincare-duality-theorem", "to": "Topology/algebraic-topology/orientation-duality/poincare-duality-theorem", "article_id": "af_875957a0dd539e6c9f397a74"}
 {"page": "Topology/algebraic-topology/borsuk-ulam", "to": "Topology/algebraic-topology/fixed-points-antipodal-maps/borsuk-ulam", "article_id": "af_98ce0bbae78eddf6ce50c914"}
 {"page": "Topology/algebraic-topology/ham-sandwich", "to": "Topology/algebraic-topology/fixed-points-antipodal-maps/ham-sandwich", "article_id": "af_6df5973ac9656036a1ba6c9f"}
+{"page": "Topology/algebraic-topology/grothendieck-elementary-expansion", "to": "Topology/homotopical-algebra/grothendieck-elementary-expansion", "article_id": "af_64f30264db500ddfff2dcac7"}
+{"page": "Topology/algebraic-topology/strict-higher-thomason-model-structures", "to": "Topology/homotopical-algebra/strict-higher-thomason-model-structures", "article_id": "af_f0f5e13e8c702419fbd6027b"}
+{"page": "Topology/algebraic-topology/street-nerve-detection-all-strict-dimensions", "to": "Topology/simplicial-homotopy-theory/street-nerve-detection-all-strict-dimensions", "article_id": "af_bfe48ca74818b8847f03c574"}
