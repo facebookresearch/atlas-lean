@@ -24,6 +24,8 @@ public import Mathlib.GroupTheory.Coset.Defs
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.NumberTheory.Padics.PadicVal.Defs
+public import MathlibExt.Combinatorics.Additive.ConsecutiveIntervalWeights
+public import MathlibExt.Combinatorics.Additive.ConsecutiveWeightedZeroSumRingProd
 
 /-!
 # Unit-weighted zero-sum constants of `ℤ_n`: wishlist
@@ -81,26 +83,6 @@ local notation "NoConsecutiveUnitWeightedZeroSum" n:max L:max x:max =>
   ¬ ∃ s t : ℕ, s ≤ t ∧ t < L ∧ ∃ a : ℕ → ZMod n,
     (∀ i ∈ Finset.Icc s t, IsUnit (a i)) ∧ ∑ i ∈ Finset.Icc s t, a i * x i = 0
 
-/-- **Consecutive weighted zero-sum constant of a product with product weights.** Let $R$ and
-$R'$ be rings, $M$ an $R$-module, $N$ an $R'$-module, $A \subseteq R$ and $B \subseteq R'$. Let
-$C_A(M)$ be the least positive integer $k$, if one exists, such that every sequence
-$x_1, \dots, x_k$ in $M$ has indices $s \le t$ and weights $a_s, \dots, a_t \in A$ with
-$a_s x_s + \dots + a_t x_t = 0$, and define $C_B(N)$ in the same way. Let
-$C_{A \times B}(M \times N)$ be the least positive integer $k$, if one exists, such that every
-sequence $(y_1, z_1), \dots, (y_k, z_k)$ in $M \times N$ has indices $s \le t$ and weights
-$(a_i, b_i) \in A \times B$ for $s \le i \le t$ with $\sum_{i=s}^{t} (a_i y_i, b_i z_i) = 0$. If
-all three constants exist, then $C_{A \times B}(M \times N) \ge C_A(M) \, C_B(N)$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
-of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Theorem 2.3 (`integers-2024-A38-thm-2-3`). -/
-public theorem_wanted consecutive_prod_ring_ge {R R' M N : Type*} [Ring R] [Ring R']
-    [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R' N] (A : Set R) (B : Set R')
-    {cA cB c : ℕ} (hA : IsLeast (consecutiveSet R M A) cA)
-    (hB : IsLeast (consecutiveSet R' N B) cB)
-    (h : IsLeast {k : ℕ | 0 < k ∧ ∀ x : Fin k → M × N, ∃ s t : Fin k, s ≤ t ∧
-      ∃ a : Fin k → R × R', (∀ i ∈ Finset.Icc s t, a i ∈ A ×ˢ B) ∧
-        ∑ i ∈ Finset.Icc s t, ((a i).1 • (x i).1, (a i).2 • (x i).2) = 0} c) :
-    cA * cB ≤ c
 
 /-- **Consecutive weighted zero-sum constant of a product of modules.** Let $R$ be a ring and
 $A \subseteq R$. For an $R$-module $P$, let $C_A(P)$ be the least positive integer $k$, if one
@@ -262,18 +244,6 @@ public theorem_wanted cExtremal_iff_halves (s : ℕ) (x : ℕ → ZMod (2 ^ (s +
         (NoConsecutiveUnitWeightedZeroSum (2 ^ s) (2 ^ s - 1)
           (fun j => (((x (2 ^ s + j)).val / 2 : ℕ) : ZMod (2 ^ s))))
 
-/-- **Consecutive weighted zero-sum constant for interval weights.** Let $n \ge 2$ and
-$1 \le r \le n - 1$, and let $A \subseteq \mathbb{Z}_n$ be the set of residues of
-$1, 2, \dots, r$. Let $C_A(n)$ be the least positive integer $k$ such that every sequence
-$x_1, \dots, x_k$ in $\mathbb{Z}_n$ has indices $s \le t$ and weights $a_s, \dots, a_t \in A$
-with $a_s x_s + \dots + a_t x_t = 0$. Then $C_A(n) = \lceil n / r \rceil$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
-of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Theorem 7.1 (`integers-2024-A38-thm-7-1`). -/
-public theorem_wanted consecutive_interval_weights {n r : ℕ} (hn : 2 ≤ n) (hr : 1 ≤ r)
-    (hrn : r ≤ n - 1) :
-    IsLeast (consecutiveSet (ZMod n) (ZMod n) ((fun j : ℕ => (j : ZMod n)) '' Set.Icc 1 r))
-      ⌈(n : ℚ) / r⌉₊
 
 /-- **Consecutive weighted zero-sum constant for odd weights.** Let $n$ be a positive even
 integer, let $2^r$ be the largest power of $2$ dividing $n$ and let $m = n / 2^r$. Let
