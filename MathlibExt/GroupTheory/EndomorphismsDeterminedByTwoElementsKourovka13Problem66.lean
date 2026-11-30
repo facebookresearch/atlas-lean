@@ -42,9 +42,10 @@ Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theor
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 13.66 (V. E.
 Shpil'rain). UnsolvedMath record UM-00700984 (`KOU-13.66`), dataset ulamai/UnsolvedMath v1.8.0.
 
-Ranks `n` are arbitrary finite; for `n ≤ 1` every image is cyclic, so (a) is vacuous there. (a) is
-stated for every rank; (b) is stated for every rank and refuted, which says that for some finite
-rank no such pair exists ("not always"). The free metabelian group of rank `n` is `F_n / F_n''`.
+Ranks `n` are arbitrary finite. Part (b) is stated for every rank and refuted, which says that
+for some finite rank no such pair exists ("not always"); the refutation works in rank three. The
+free metabelian group of rank `n` is `F_n / F_n''`. Part (a), for free groups, is not proved here
+and stays a wanted statement.
 -/
 
 @[ext]
@@ -401,15 +402,6 @@ private def linAdd (f : (Fin 2 → ℤ) → (Fin 2 → ℤ)) (hf : ∀ x y, f (x
 private def linHom (f : (Fin 2 → ℤ) → (Fin 2 → ℤ)) (hf : ∀ x y, f (x + y) = f x + f y) :
     Multiplicative (Fin 2 → ℤ) →* Multiplicative (Fin 2 → ℤ) :=
   (linAdd f hf).toMultiplicative
-
-example (a b z : Fin 3 → ℤ) :
-    qHom a b (Multiplicative.ofAdd z) = Multiplicative.ofAdd (qFun a b z) := by
-  simp [qHom, qAdd]
-
-example (f : (Fin 2 → ℤ) → (Fin 2 → ℤ)) (hf : ∀ x y, f (x + y) = f x + f y)
-    (z : Fin 2 → ℤ) :
-    linHom f hf (Multiplicative.ofAdd z) = Multiplicative.ofAdd (f z) := by
-  simp [linHom, linAdd]
 
 private lemma dot3_single_left (j : Fin 3) (z : Fin 3 → ℤ) :
     dot3 (Pi.single j (1 : ℤ)) z = z j := by

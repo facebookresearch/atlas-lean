@@ -647,8 +647,9 @@ private theorem scan_run {R : List Bool × List Bool → Bool}
 termination_by w.length
 decreasing_by omega
 
-/-- Evaluate the strict majority of the verifier's answers on delimiter-framed coin strings.
-Empty advice, a tie, or a truncated frame gives `false`. -/
+/-- **Majority vote over framed coin strings.** Evaluate the strict majority of the verifier's
+answers on delimiter-framed coin strings. Empty advice, a tie, or a truncated frame gives
+`false`. -/
 @[expose] public def majorityVerifier (R : List Bool × List Bool → Bool)
     (q : List Bool × List Bool) : Bool :=
   ((undelimitBlocks q.2).map fun rows =>
@@ -682,8 +683,9 @@ private theorem machine_emit (M : FinTM2) (ei : M.Γ M.k₀ ≃ Bool) (eo : M.Γ
   · cases k <;> rfl
   · rfl
 
-/-- A polynomial-time verifier can be run once per framed coin string and its votes counted
-in polynomial time in the combined encoded input length. -/
+/-- **The majority verifier runs in polynomial time.** A polynomial-time verifier can be run once
+per framed coin string and its votes counted in polynomial time in the combined encoded input
+length. -/
 public theorem isPolyTime_majorityVerifier {R : List Bool × List Bool → Bool}
     (hR : IsPolyTime R) : IsPolyTime (majorityVerifier R) := by
   obtain ⟨h⟩ : Nonempty (TM2ComputableInPolyTime bitEncode bitEncode R) := hR
@@ -807,14 +809,12 @@ private theorem error_count {L : DecisionProblem} {p : Polynomial ℕ}
 P/poly.
 
 Adleman proved that every language in R (now usually written RP) has polynomial-size circuits.
-Bennett and Gill remark that the second part of their Corollary to Theorem 5, that every language
-in BPP is in P^A with probability 1 for a random oracle A, generalizes Adleman's result to BPP.
+Bennett and Gill extended this from one-sided to two-sided error, that is, to BPP.
 
 Source: L. Adleman, "Two theorems on
 random polynomial time", Proceedings of the Nineteenth Annual Symposium on Foundations of
 Computer Science (FOCS 1978), 75-83; C. H. Bennett and J. Gill, "Relative to a random oracle A,
-P^A ≠ NP^A ≠ co-NP^A with probability 1", SIAM J. Comput. 10 (1981), no. 1, 96-113, Remark
-after the Corollary to Theorem 5 (p. 105). -/
+P^A ≠ NP^A ≠ co-NP^A with probability 1", SIAM J. Comput. 10 (1981), no. 1, 96-113. -/
 public theorem adleman :
     BPP ⊆ PPoly := by
   classical
