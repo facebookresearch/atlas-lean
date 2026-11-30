@@ -390,11 +390,6 @@ private theorem measurable_history_unusedStack {n : ℕ} :
     Measurable.prodMk measurable_fst (Measurable.prodMk hadd measurable_const)
   exact measurable_stack_apply.comp hinner
 
-private theorem measurable_pullCount_prod {n : ℕ} :
-    Measurable (fun p : Fin k × History k n ↦ pullCount p.1 p.2) := by
-  refine measurable_from_prod_countable_right fun i ↦ ?_
-  exact measurable_pullCount i
-
 /- **The unused rewards of the reward-stack model.** Fix a stochastic `k`-armed bandit
 `ν = (P_1, …, P_k)`, a policy `π` and a horizon `n`. In the reward-stack model, after the `n`
 rounds `(A_1, X_1, …, A_n, X_n)`, arm `i` has been pulled `T_i(n)` times, and its unused rewards
