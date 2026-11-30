@@ -138,21 +138,21 @@ theorem charpolyRev_conj {K : Type*} [Field K] (h g : GL (Fin 2) K) :
 theorem satisfiesFewCharpolys_of_chebotarev (hCheb : ChebotarevDensity) {N : ℕ} [NeZero N]
     {R : Type*} [CommRing R] (a e : ℕ → R) (he : (Set.range e).Finite)
     (hX : ∀ η > 0, ∃ X : Set ℕ, UpperDensityLE X η ∧
-      ∃ Y : Finset R, ∀ p : ℕ, p.Prime → ¬p ∣ N → p ∉ X → a p ∈ Y)
-    (L : Set ℕ) (hL : ∀ ℓ ∈ L, ℓ.Prime) (ρ : ∀ ℓ : ℕ, GQ →* GL (Fin 2) (ZMod ℓ))
-    (r : ∀ ℓ : ℕ, R →+* ZMod ℓ) (hopen : ∀ ℓ ∈ L, IsOpen ((ρ ℓ).ker : Set GQ))
-    (hfrob : ∀ ℓ ∈ L, ∀ p : ℕ, p.Prime → ¬p ∣ N * ℓ →
-      ∀ 𝔭 : Ideal (integralClosure ℤ (AlgebraicClosure ℚ)), 𝔭.IsMaximal →
-        𝔭.under ℤ = Ideal.span {(p : ℤ)} → ∀ σ : GQ, IsArithFrobAt ℤ σ 𝔭 →
-          (ρ ℓ σ : Matrix (Fin 2) (Fin 2) (ZMod ℓ)).charpolyRev =
-            (frobPoly (a p) (e p)).map (r ℓ)) :
-    ∀ η > 0, ∃ M : ℕ, ∀ ℓ ∈ L,
-      Matrix.GeneralLinearGroup.SatisfiesFewCharpolys η M (ρ ℓ).range := by
+      ∃ Y : Finset R, ∀ p : ℕ, p.Prime → ¬p ∣ N → p ∉ X → a p ∈ Y) :
+    ∀ η > 0, ∃ M : ℕ, ∀ (L : Set ℕ), (∀ ℓ ∈ L, ℓ.Prime) →
+      ∀ (ρ : ∀ ℓ : ℕ, GQ →* GL (Fin 2) (ZMod ℓ)) (r : ∀ ℓ : ℕ, R →+* ZMod ℓ),
+      (∀ ℓ ∈ L, IsOpen ((ρ ℓ).ker : Set GQ)) →
+      (∀ ℓ ∈ L, ∀ p : ℕ, p.Prime → ¬p ∣ N * ℓ →
+        ∀ 𝔭 : Ideal (integralClosure ℤ (AlgebraicClosure ℚ)), 𝔭.IsMaximal →
+          𝔭.under ℤ = Ideal.span {(p : ℤ)} → ∀ σ : GQ, IsArithFrobAt ℤ σ 𝔭 →
+            (ρ ℓ σ : Matrix (Fin 2) (Fin 2) (ZMod ℓ)).charpolyRev =
+              (frobPoly (a p) (e p)).map (r ℓ)) →
+      ∀ ℓ ∈ L, Matrix.GeneralLinearGroup.SatisfiesFewCharpolys η M (ρ ℓ).range := by
   classical
   intro η hη
   obtain ⟨X, hXd, Y, hY⟩ := hX η hη
   set 𝓜 : Finset (Polynomial R) := (Y ×ˢ he.toFinset).image fun yz ↦ frobPoly yz.1 yz.2
-  refine ⟨𝓜.card, fun ℓ hℓ ↦ ?_⟩
+  refine ⟨𝓜.card, fun L hL ρ r hopen hfrob ℓ hℓ ↦ ?_⟩
   have hℓp := hL ℓ hℓ
   have : Fact ℓ.Prime := ⟨hℓp⟩
   set G := (ρ ℓ).range
@@ -228,6 +228,31 @@ theorem semisimple_range {K : Type*} [Field K] {G : Type*} [Group G] (ρ : G →
   · rintro g ⟨s, rfl⟩ v hv
     exact T.apply_mem_toSubmodule s hv
 
+-- Lemme 8.4 with `A` independent of the family: it depends only on the data `a`, `e` and `X_η`.
+theorem exists_card_range_le_uniform (hCheb : ChebotarevDensity) {N : ℕ} [NeZero N]
+    {R : Type*} [CommRing R] (a e : ℕ → R) (he : (Set.range e).Finite)
+    (hX : ∀ η > 0, ∃ X : Set ℕ, UpperDensityLE X η ∧
+      ∃ Y : Finset R, ∀ p : ℕ, p.Prime → ¬p ∣ N → p ∉ X → a p ∈ Y) :
+    ∃ A : ℝ, ∀ (L : Set ℕ), (∀ ℓ ∈ L, ℓ.Prime) →
+      ∀ (ρ : ∀ ℓ : ℕ, GQ →* GL (Fin 2) (ZMod ℓ)) (r : ∀ ℓ : ℕ, R →+* ZMod ℓ),
+      (∀ ℓ ∈ L, IsSemisimpleModule (MonoidAlgebra (ZMod ℓ) GQ)
+        (Representation.asModule ((Matrix.GeneralLinearGroup.stdRep (Fin 2) (ZMod ℓ)).comp
+          (ρ ℓ)))) →
+      (∀ ℓ ∈ L, IsOpen ((ρ ℓ).ker : Set GQ)) →
+      (∀ ℓ ∈ L, ∀ p : ℕ, p.Prime → ¬p ∣ N * ℓ →
+        ∀ 𝔭 : Ideal (integralClosure ℤ (AlgebraicClosure ℚ)), 𝔭.IsMaximal →
+          𝔭.under ℤ = Ideal.span {(p : ℤ)} → ∀ σ : GQ, IsArithFrobAt ℤ σ 𝔭 →
+            (ρ ℓ σ : Matrix (Fin 2) (Fin 2) (ZMod ℓ)).charpolyRev =
+              (frobPoly (a p) (e p)).map (r ℓ)) →
+      ∀ ℓ ∈ L, (Nat.card (ρ ℓ).range : ℝ) ≤ A := by
+  obtain ⟨M, hM⟩ := satisfiesFewCharpolys_of_chebotarev hCheb a e he hX (1 / 4) (by norm_num)
+  obtain ⟨A, hA⟩ := Matrix.GeneralLinearGroup.exists_card_le_of_satisfiesFewCharpolys (1 / 4) M
+    (by norm_num)
+  refine ⟨A, fun L hL ρ r hss hopen hfrob ℓ hℓ ↦ ?_⟩
+  have : Fact ℓ.Prime := ⟨hL ℓ hℓ⟩
+  exact hA ℓ (ρ ℓ).range (fun L' _ hL' ↦ semisimple_range (ρ ℓ) (hss ℓ hℓ) L' hL')
+    (hM L hL ρ r hopen hfrob ℓ hℓ)
+
 /-- **Uniform bound on the images of the representations modulo `ℓ`** (Lemmes 8.3–8.4 of
 Deligne–Serre). Let `N ≥ 1`, let `a_p, e_p` be elements of a commutative ring `R` (the eigenvalues
 of a weight-one cuspidal eigenform and the values `ε(p)` of its character, in the ring of integers
@@ -266,12 +291,7 @@ theorem exists_card_range_le (hCheb : ChebotarevDensity) {N : ℕ} [NeZero N]
           (ρ ℓ σ : Matrix (Fin 2) (Fin 2) (ZMod ℓ)).charpolyRev =
             (frobPoly (a p) (e p)).map (r ℓ)) :
     ∃ A : ℝ, ∀ ℓ ∈ L, (Nat.card (ρ ℓ).range : ℝ) ≤ A := by
-  obtain ⟨M, hM⟩ := satisfiesFewCharpolys_of_chebotarev hCheb a e he hX L hL ρ r hopen hfrob
-    (1 / 4) (by norm_num)
-  obtain ⟨A, hA⟩ := Matrix.GeneralLinearGroup.exists_card_le_of_satisfiesFewCharpolys (1 / 4) M
-    (by norm_num)
-  refine ⟨A, fun ℓ hℓ ↦ ?_⟩
-  have : Fact ℓ.Prime := ⟨hL ℓ hℓ⟩
-  exact hA ℓ (ρ ℓ).range (fun L' _ hL' ↦ semisimple_range (ρ ℓ) (hss ℓ hℓ) L' hL') (hM ℓ hℓ)
+  obtain ⟨A, hA⟩ := exists_card_range_le_uniform hCheb a e he hX
+  exact ⟨A, hA L hL ρ r hss hopen hfrob⟩
 
 end MetaMathlibExt.UniformBoundModL
