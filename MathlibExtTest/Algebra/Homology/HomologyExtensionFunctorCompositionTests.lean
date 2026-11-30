@@ -54,7 +54,6 @@ private theorem quotient_twice : quotient.comp twice = 0 := by
 private abbrev base : ShortComplex C := ShortComplex.moduleCatMk twice quotient quotient_twice
 private theorem base_exact : base.Exact := by
   rw [ShortComplex.moduleCat_exact_iff]
-  change Function.Exact twice quotient
   intro x hx
   change (x : ZMod 2) = 0 at hx
   obtain ⟨y, hy⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd x 2).1 hx
@@ -190,13 +189,17 @@ private def finalRight : EG.X₃ ⟶ (F ⋙ G).obj N :=
 private theorem middle_transport :
     direct.hom.τ₂ ≫ finalMiddle = (F ⋙ G).map decodeMiddle := by
   rw [homologyExtensionMapFunctorIso_hom_τ₂]
-  simp only [finalMiddle, Category.assoc, Iso.inv_hom_id_assoc]
+  unfold finalMiddle
+  change middleFG.inv ≫ (middleFG.hom ≫ (F ⋙ G).map decodeMiddle) =
+    (F ⋙ G).map decodeMiddle
+  rw [← Category.assoc, middleFG.inv_hom_id, Category.id_comp]
 
 private theorem left_transport :
     direct.hom.τ₁ ≫ finalLeft = (F ⋙ G).map decodeLeft := by
   change direct.hom.τ₁ ≫ (EG.f ≫ finalMiddle) = _
-  rw [← Category.assoc, direct.hom.comm₁₂, Category.assoc, middle_transport,
-    ← CategoryTheory.Functor.map_comp]
+  rw [← Category.assoc, direct.hom.comm₁₂, Category.assoc, middle_transport]
+  change (F ⋙ G).map E.f ≫ (F ⋙ G).map decodeMiddle = (F ⋙ G).map (E.f ≫ decodeMiddle)
+  exact ((F ⋙ G).map_comp E.f decodeMiddle).symm
 
 private theorem right_transport :
     direct.hom.τ₃ ≫ finalRight = (F ⋙ G).map decodeRight := by
@@ -205,6 +208,7 @@ private theorem right_transport :
     (kernel.ι (hG.δ 0 1 hij) ≫ (rightFG.hom ≫ (F ⋙ G).map residueIso.hom)) = _
   rw [← Category.assoc, connectingKernelMapFunctorIso_hom_ι]
   simp only [Category.assoc, Iso.inv_hom_id_assoc, ← CategoryTheory.Functor.map_comp]
+  rfl
 
 private theorem successive_eq_direct : successive = direct.hom :=
   homologyExtensionMapFunctorIso_comp hS F G (-1) 0 1 hki hij
@@ -239,6 +243,13 @@ private def φ : S ⟶ S := (3 : ℕ) • (𝟙 S)
 private abbrev η := homologyExtensionSequenceMap φ hS hS (-1) 0 1 hki hij
 private theorem η_middle : η.τ₂ = (3 : ℕ) • (𝟙 E.X₂) := by
   rw [homologyExtensionSequenceMap_τ₂]
+  have hτ (n : ℕ) : (n • (𝟙 S)).τ₂ = n • (𝟙 S.X₂) := by
+    induction n with
+    | zero => rw [zero_nsmul, ShortComplex.zero_τ₂, zero_nsmul]
+    | succ n ih =>
+      rw [succ_nsmul, ShortComplex.add_τ₂, ih, ShortComplex.id_τ₂, succ_nsmul]
+  have hφ : φ.τ₂ = (3 : ℕ) • (𝟙 S.X₂) := hτ 3
+  rw [hφ]
   change (HomologicalComplex.homologyFunctor C c 0).map ((3 : ℕ) • (𝟙 S.X₂)) =
     (3 : ℕ) • (𝟙 ((HomologicalComplex.homologyFunctor C c 0).obj S.X₂))
   rw [CategoryTheory.Functor.map_nsmul,

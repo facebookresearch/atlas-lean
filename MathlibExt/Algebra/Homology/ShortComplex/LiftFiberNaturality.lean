@@ -32,7 +32,7 @@ construction or homology comparison is introduced.
 @[expose] public section
 noncomputable section
 
-open CategoryTheory CategoryTheory.Opposite
+open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u v
 

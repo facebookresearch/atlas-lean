@@ -74,14 +74,27 @@ theorem homologyExtension_lift_eq_iff (hS : S.ShortExact)
     (l : A ⟶ S.X₂.homology i) (u : A ⟶ kernel (hS.δ i j hij)) :
     l ≫ (hS.homologyExtensionSequence k i j hki hij).g = u ↔
       l ≫ HomologicalComplex.homologyMap S.g i = u ≫ kernel.ι (hS.δ i j hij) := by
-  have hg := hS.homologyExtensionSequence_g_ι k i j hki hij
+  let g : S.X₂.homology i ⟶ kernel (hS.δ i j hij) :=
+    (hS.homologyExtensionSequence k i j hki hij).g
+  let ι : kernel (hS.δ i j hij) ⟶ S.X₃.homology i := kernel.ι (hS.δ i j hij)
+  have hg : g ≫ ι = HomologicalComplex.homologyMap S.g i :=
+    hS.homologyExtensionSequence_g_ι k i j hki hij
+  change l ≫ g = u ↔ l ≫ HomologicalComplex.homologyMap S.g i = u ≫ ι
   constructor
   · intro h
-    rw [← hg, ← Category.assoc, h]
+    calc
+      l ≫ HomologicalComplex.homologyMap S.g i = l ≫ (g ≫ ι) :=
+        congrArg (fun f => l ≫ f) hg.symm
+      _ = (l ≫ g) ≫ ι := (Category.assoc _ _ _).symm
+      _ = u ≫ ι := congrArg (fun f => f ≫ ι) h
   · intro h
-    apply (cancel_mono (kernel.ι (hS.δ i j hij))).1
-    rw [Category.assoc, hg]
-    exact h
+    have hι : Mono ι := by dsimp only [ι]; infer_instance
+    apply (@cancel_mono C _ _ _ _ ι hι _ _).1
+    calc
+      (l ≫ g) ≫ ι = l ≫ (g ≫ ι) := Category.assoc _ _ _
+      _ = l ≫ HomologicalComplex.homologyMap S.g i :=
+        congrArg (fun f => l ≫ f) hg
+      _ = u ≫ ι := h
 
 /-- For S short exact in abelian C and k→i→j, a map r:Hᵢ(S₂)→A
 extends v:coker δₖ,ᵢ→A through the first extension arrow exactly when
@@ -92,14 +105,27 @@ theorem homologyExtension_extension_eq_iff (hS : S.ShortExact)
     (r : S.X₂.homology i ⟶ A) (v : cokernel (hS.δ k i hki) ⟶ A) :
     (hS.homologyExtensionSequence k i j hki hij).f ≫ r = v ↔
       HomologicalComplex.homologyMap S.f i ≫ r = cokernel.π (hS.δ k i hki) ≫ v := by
-  have hf := hS.homologyExtensionSequence_π_f k i j hki hij
+  let f : cokernel (hS.δ k i hki) ⟶ S.X₂.homology i :=
+    (hS.homologyExtensionSequence k i j hki hij).f
+  let π : S.X₁.homology i ⟶ cokernel (hS.δ k i hki) := cokernel.π (hS.δ k i hki)
+  have hf : π ≫ f = HomologicalComplex.homologyMap S.f i :=
+    hS.homologyExtensionSequence_π_f k i j hki hij
+  change f ≫ r = v ↔ HomologicalComplex.homologyMap S.f i ≫ r = π ≫ v
   constructor
   · intro h
-    rw [← hf, Category.assoc, h]
+    calc
+      HomologicalComplex.homologyMap S.f i ≫ r = (π ≫ f) ≫ r :=
+        congrArg (fun g => g ≫ r) hf.symm
+      _ = π ≫ (f ≫ r) := Category.assoc _ _ _
+      _ = π ≫ v := congrArg (fun g => π ≫ g) h
   · intro h
-    apply (cancel_epi (cokernel.π (hS.δ k i hki))).1
-    rw [← Category.assoc, hf]
-    exact h
+    have hπ : Epi π := by dsimp only [π]; infer_instance
+    apply (@cancel_epi C _ _ _ _ π hπ _ _).1
+    calc
+      π ≫ (f ≫ r) = (π ≫ f) ≫ r := (Category.assoc _ _ _).symm
+      _ = HomologicalComplex.homologyMap S.f i ≫ r :=
+        congrArg (fun g => g ≫ r) hf
+      _ = π ≫ v := h
 
 /-- Let S be short exact in abelian C, k→i→j actual shape arrows,
 and u:A→ker δᵢ,ⱼ. There exists l:A→Hᵢ(S₂) with
@@ -172,15 +198,24 @@ theorem homologyExtensionClass_eq_zero_of_splitting [HasExt.{e} C]
     homologyExtensionClass hS k i j hki hij = 0 := by
   let E : ShortComplex C := hS.homologyExtensionSequence k i j hki hij
   let hE : E.ShortExact := hS.homologyExtensionSequence_shortExact k i j hki hij
-  let σ : E.X₃ ⟶ E.X₂ :=
-    kernel.ι (hS.δ i j hij) ≫ HomologicalComplex.homologyMap s.s i
-  have hσ : σ ≫ E.g = 𝟙 E.X₃ := by
-    apply (cancel_mono (kernel.ι (hS.δ i j hij))).1
-    rw [Category.assoc, hS.homologyExtensionSequence_g_ι, Category.id_comp]
-    change (kernel.ι (hS.δ i j hij) ≫ HomologicalComplex.homologyMap s.s i) ≫
-      HomologicalComplex.homologyMap S.g i = kernel.ι (hS.δ i j hij)
-    rw [Category.assoc, ← HomologicalComplex.homologyMap_comp, s.s_g,
-      HomologicalComplex.homologyMap_id, Category.comp_id]
+  let H : HomologicalComplex C c ⥤ C := HomologicalComplex.homologyFunctor C c i
+  let ι : kernel (hS.δ i j hij) ⟶ S.X₃.homology i := kernel.ι (hS.δ i j hij)
+  let g : S.X₂.homology i ⟶ kernel (hS.δ i j hij) := E.g
+  let σ : kernel (hS.δ i j hij) ⟶ S.X₂.homology i := ι ≫ H.map s.s
+  have hg : g ≫ ι = H.map S.g := hS.homologyExtensionSequence_g_ι k i j hki hij
+  have hs : H.map s.s ≫ H.map S.g = 𝟙 (H.obj S.X₃) :=
+    (H.map_comp s.s S.g).symm.trans
+      ((congrArg H.map s.s_g).trans (H.map_id S.X₃))
+  have hσ : σ ≫ g = 𝟙 (kernel (hS.δ i j hij)) := by
+    have hι : Mono ι := by dsimp only [ι]; infer_instance
+    apply (@cancel_mono C _ _ _ _ ι hι _ _).1
+    calc
+      (σ ≫ g) ≫ ι = σ ≫ (g ≫ ι) := Category.assoc _ _ _
+      _ = σ ≫ H.map S.g := congrArg (fun f => σ ≫ f) hg
+      _ = ι ≫ (H.map s.s ≫ H.map S.g) := Category.assoc _ _ _
+      _ = ι ≫ 𝟙 (H.obj S.X₃) := congrArg (fun f => ι ≫ f) hs
+      _ = ι := Category.comp_id _
+      _ = 𝟙 (kernel (hS.δ i j hij)) ≫ ι := (Category.id_comp _).symm
   exact (extClass_eq_zero_iff_exists_section hE).2 ⟨σ, hσ⟩
 
 end CategoryTheory.ShortComplex.ShortExact
