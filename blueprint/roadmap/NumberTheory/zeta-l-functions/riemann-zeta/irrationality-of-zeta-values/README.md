@@ -7,7 +7,6 @@ Euler's even-value formula and the transcendence of $\pi$ give a uniform answer 
 ## Reading order
 
 - [The zeta series at integer arguments](zeta-series-at-integers.md)
-- [Even zeta values and Bernoulli numbers](../zeta-even-integers-bernoulli.md)
 - [Transcendence of positive even zeta values](even-zeta-transcendence.md)
 - [Apéry's irrationality theorem for $\zeta(3)$](apery-zeta-three-irrational.md)
 - [Ball–Rivoal's dimension bound for odd zeta values](ball-rivoal-dimension-bound.md)
@@ -18,7 +17,7 @@ Euler's even-value formula and the transcendence of $\pi$ give a uniform answer 
 
 ## Results from 2026 preprints
 
-- [Irrationality of $\zeta(5)$](zeta-five-irrational.md), with a source-pinned external Lean proof to reuse.
+- [Irrationality of $\zeta(5)$](zeta-five-irrational.md), with a pinned external Lean 4 formalization.
 - [A Hankel-determinant bound on the number of irrational odd zeta values](hankel-determinant-irrationality-count.md).
 
 The bounds are stated with their authors and dates, not as claims of optimality. In particular, none of these pages asserts that every odd zeta value is irrational, that an odd zeta value is transcendental, or that the odd values are algebraically independent.

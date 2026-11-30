@@ -18,7 +18,7 @@ The integer-sequence construction and estimates below are the prerequisites to s
 
 ## Expansion
 
-Follow Rajkumar's Sections 2–3. Construct the two rational sequences satisfying the Apéry recurrence, identify their initial conditions, and prove that their quotient tends to $\zeta(3)$. Separate the integrality and denominator bounds, the nonvanishing of the resulting linear forms, and the decay estimate strong enough to survive clearing denominators. Finish with the elementary contradiction: if $x=p/q$ were rational, a sequence of nonzero integer linear forms $A_nx-B_n$ could not tend to zero, since its absolute value would be at least $1/q$.
+Follow Rajkumar's Sections 2–3. Construct the two-dimensional tables $p_{i,j}$ and $q_{i,j}$ from the recurrence system in Proposition 1, prove their arithmetic properties as in Proposition 2, and identify the limiting quotients with $\zeta(3)$. Separate the denominator bounds, the nonvanishing of the resulting linear forms, and the decay estimate strong enough to survive clearing denominators. Finish with the elementary contradiction: if $x=p/q$ were rational, a sequence of nonzero integer linear forms $A_nx-B_n$ could not tend to zero, since its absolute value would be at least $1/q$.
 
 Convergence of rational approximants alone is not sufficient; the denominator-adjusted error and nonvanishing are essential.
 
