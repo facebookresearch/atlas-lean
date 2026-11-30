@@ -3,9 +3,7 @@
 Let $T_1, T_2$ be phylogenetic trees (rooted or unrooted) on a taxon set $X$ with $|X| = n$. A character is a map $f : X \to \{1,\dots,r\}$ and $l_f(T)$ its parsimony score on $T$ (the minimum number of edges whose endpoints receive different states, over extensions of $f$ to all vertices). The **maximum parsimony distance** is
 
 $$
-
 d_{MP}(T_1,T_2) = \max_f\,\big|l_f(T_1) - l_f(T_2)\big|,
-
 $$
 
 the maximum over all characters on $X$ with any number of states. A character with $r$ states is **convex** on $T$ if $l_f(T) = r - 1$.
