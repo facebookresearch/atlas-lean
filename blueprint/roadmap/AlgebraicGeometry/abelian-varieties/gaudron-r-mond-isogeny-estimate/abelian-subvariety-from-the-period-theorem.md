@@ -47,7 +47,7 @@ This node is still to be broken down. A good expansion states and links:
   lattice of periods (Corollaire 3.6, p. 2072, after Banaszczyk);
 - Lemme 8.4 (p. 2094): the bound $\lVert \varpi_i \rVert^2_{\sigma_0} \le e^{12.5} b^4 \max(1,
   h_F(A), h_F(B))$ for the eight periods, through [Autissier's matrix
-  lemma](autissier-matrix-lemma.md) and the choice of $\sigma_0$;
+  lemma](autissier-matrix-lemma-proof/matrix-lemma.md) and the choice of $\sigma_0$;
 - the elementary [Lemme 8.5](../../../Analysis/inequalities/le-two-mul-mul-log-add-of-le-mul-add-log.md) (p. 2096), which has a page, and the final numerical
   estimates (pp. 2096–2097).
 
@@ -70,7 +70,7 @@ isogénies*, pp. 2095–2097).
 ## Proof depends on
 
 - [Gaudron–Rémond period theorem](period-theorem.md), for the degree of $H$
-- [Autissier's matrix lemma](autissier-matrix-lemma.md), with $\varepsilon = 1/8$, for the norms
+- [Autissier's matrix lemma](autissier-matrix-lemma-proof/matrix-lemma.md), with $\varepsilon = 1/8$, for the norms
   of the eight periods (Lemme 8.4)
 - [Faltings height of an abelian subvariety](../stable-faltings-height/faltings-height-of-abelian-subvariety.md),
   for $h_F(H) \le h_F(Z) + \log h^0(H, N) + \frac{3}{2} \dim H^\perp$
