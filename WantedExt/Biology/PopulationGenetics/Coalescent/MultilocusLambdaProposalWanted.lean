@@ -46,7 +46,8 @@ normalization by the total mutation-plus-merger rate. The weights are:
 These are event probabilities: when several labels yield the same predecessor their masses are
 added. The probability law on complete finite histories is the target ancestral mass divided by
 the ordered likelihood of the observation. Thus the importance weight (target mass divided by
-positive probability: the estimator has zero variance. The complete history law includes the
+proposal probability) equals the likelihood on every history with positive proposal probability;
+the estimator has zero variance. The complete history law includes the
 case of zero target mass, rather than imposing a full-support mutation model. Rates include
 mutation events that can leave the allele unchanged. -/
 theorem_wanted optimalProposal_zeroVariance (Λ : Measure I) [IsFiniteMeasure Λ]

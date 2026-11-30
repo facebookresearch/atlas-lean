@@ -160,8 +160,10 @@ def proposalWeight (Λ : Measure I) [IsFiniteMeasure Λ] (M : MutationModel E)
       (π (copies (Function.update h l a) 1) (n - copies h 1) / π (copies h 1) (n - copies h 1))
   | e@(.inr (h, k)) => compatibleRate Λ M n e / π (copies h (k - 1)) (predecessor n e)
 
-/-- The backward event probabilities from the exact CSD, with the total event rate as
-normalizer. Singleton roots are terminal. -/
+/-- The exact CSD formula divided by the total event rate. For a stationary lookdown law with
+`Λ ≠ 0` and a current sample of size at least two and positive ordered likelihood, these
+weights are normalized probabilities (see `optimalProposal_zeroVariance`). This total
+function is zero at singleton roots and uses `x / 0 = 0` at zero denominators. -/
 def exactProposal (Λ : Measure I) [IsFiniteMeasure Λ] (M : MutationModel E)
     (μ : ProbabilityMeasure (frequencyVectors E)) (n : Counts E) (e : Event E) : ℝ :=
   if 1 < sampleSize n then proposalWeight Λ M (csd μ) n e / totalEventRate Λ M (sampleSize n)
@@ -179,8 +181,9 @@ def historyWeight (Λ : Measure I) [IsFiniteMeasure Λ] (M : MutationModel E)
         historyWeight Λ M μ (predecessor n e) es
     else 0
 
-/-- The probability assigned to a complete labelled history by consecutive exact backward
-proposals; the empty history has probability one at a singleton root. -/
+/-- The product of exact backward event weights on a complete history. This is a normalized
+history law under the stationary lookdown, nonzero `Λ`, and positive observed likelihood
+conditions of `exactProposal`; the empty history has weight one at a singleton root. -/
 def historyProposal (Λ : Measure I) [IsFiniteMeasure Λ] (M : MutationModel E)
     (μ : ProbabilityMeasure (frequencyVectors E)) (n : Counts E) : List (Event E) → ℝ
   | [] => if sampleSize n = 1 then 1 else 0
@@ -200,10 +203,11 @@ def trunkTransition (Λ : Measure I) [IsFiniteMeasure Λ] (M : MutationModel E)
   fun g h => (M.eventRate g h + trunkRate Λ n * trunkFrequencies n h) /
     (M.totalRate + trunkRate Λ n)
 
-/-- The extra-lineage trunk law. For `j` mutations before absorption, the reset contribution
-has weight `α / (θ + α)` and the mutation transition carries `1 / (θ + α)` per step. After
-copying its trunk parent the lineage is read forward through the `j` mutation steps. This
-construction does not require a normalized mutation matrix when `θ = 0`. -/
+/-- The geometric mixture for the extra lineage on a nonempty trunk with positive reset rate
+`α`: for `j` mutations before absorption, the reset term carries `α / (θ + α)` and each mutation
+step has matrix `M.eventRate / (θ + α)`. Read forward from the sampled trunk parent, this gives
+the normalized absorption distribution under these conditions. This total formula also accepts
+zero reset rates or empty trunks; its values there are not an absorption distribution. -/
 def trunkCsd (Λ : Measure I) [IsFiniteMeasure Λ] (M : MutationModel E)
     (n : Counts E) (h : Haplotype E) : ℝ :=
   ∑' j : ℕ, (trunkRate Λ n / (M.totalRate + trunkRate Λ n)) *
@@ -222,18 +226,23 @@ def homogeneousCsd (π : Counts E → Haplotype E → ℝ) (m n : Counts E) : �
   if sampleSize m = 0 then 1 else
     ∑ h, if m = copies h (sampleSize m) then repeatedCsd π n h (sampleSize m) else 0
 
-/-- The trunk-based backward proposal uses the univariate trunk law and the product for
-homogeneous merger extras, then normalizes over all admissible events. The merger rate still
-uses the target measure `Λ`. With zero total approximate weight this formula is zero; use as a
-proposal requires positive normalizer and support for the target histories. No bound on the
-variance or the approximation error is asserted. -/
-def trunkProposal (Λ : Measure I) [IsFiniteMeasure Λ] (M : MutationModel E) (n : Counts E)
-    (e : Event E) : ℝ :=
-  let weight := proposalWeight Λ M (homogeneousCsd (trunkCsd Λ M)) n
+/-- The trunk CSD can use one measure `Λ₀` while the proposal uses a different target genealogy
+`Λ`. In particular `Λ₀ = δ₀` uses the Stephens–Donnelly CSD without replacing the target
+multiple-merger rates; see Koskela–Jenkins–Spanò, Definition 3.1. -/
+def trunkProposalWith (Λ Λ₀ : Measure I) [IsFiniteMeasure Λ] [IsFiniteMeasure Λ₀]
+    (M : MutationModel E) (n : Counts E) (e : Event E) : ℝ :=
+  let weight := proposalWeight Λ M (homogeneousCsd (trunkCsd Λ₀ M)) n
   if 1 < sampleSize n then
     weight e / ((∑ h, ∑ l, ∑ a : E l, weight (.inl (h, ⟨l, a⟩))) +
       ∑ h, ∑ k ∈ Icc 2 (n h), weight (.inr (h, k)))
   else 0
+
+/-- The trunk-based backward proposal uses the target `Λ` also for the approximate CSD. It
+multiplies univariate CSDs for homogeneous merger extras and normalizes over admissible events.
+With zero total approximate weight this formula is zero; its use as a proposal requires a
+positive normalizer and support for the target histories. -/
+def trunkProposal (Λ : Measure I) [IsFiniteMeasure Λ] (M : MutationModel E) (n : Counts E)
+    (e : Event E) : ℝ := trunkProposalWith Λ Λ M n e
 
 omit [∀ l, DecidableEq (E l)] in
 /-- The reset rate is half the trunk size for unit pairwise merger rates (`Λ = δ₀`). -/
@@ -252,5 +261,30 @@ theorem trunkTransition_dirac_zero (M : MutationModel E) (n : Counts E) (g h : H
       (M.eventRate g h + (sampleSize n : ℝ) / 2 * trunkFrequencies n h) /
         (M.totalRate + (sampleSize n : ℝ) / 2) := by
   rw [trunkTransition, trunkRate_dirac_zero]
+
+/-- With no mutation events and a nonempty, positive-rate trunk, the extra lineage has the
+empirical type distribution of the trunk. Only the zero-mutation term survives. -/
+theorem trunkCsd_of_rate_zero (Λ : Measure I) [IsFiniteMeasure Λ] (M : MutationModel E)
+    (hM : ∀ l, M.rate l = 0) (n : Counts E) (hα : trunkRate Λ n ≠ 0) (h : Haplotype E) :
+    trunkCsd Λ M n h = trunkFrequencies n h := by
+  have ht : M.totalRate = 0 := by simp [MutationModel.totalRate, hM]
+  have hR : M.eventRate = 0 := by
+    ext g k
+    simp [MutationModel.eventRate, hM]
+  rw [trunkCsd, ht, hR]
+  rw [tsum_eq_single 0]
+  · simp [hα]
+  · intro j hj
+    simp [zero_pow hj]
+
+/-- The unit Kingman extra-lineage CSD is the geometric mutation-or-copy mixture with
+copying rate `n / 2`. Its weight for `j` mutation steps is represented using the raw mutation
+rate matrix and one factor `(θ + n / 2)⁻¹` per step. -/
+theorem trunkCsd_dirac_zero (M : MutationModel E) (n : Counts E) (h : Haplotype E) :
+    trunkCsd (Measure.dirac 0) M n h =
+      ∑' j : ℕ, ((sampleSize n : ℝ) / 2 / (M.totalRate + (sampleSize n : ℝ) / 2)) *
+        (trunkFrequencies n ᵥ*
+          (((M.totalRate + (sampleSize n : ℝ) / 2)⁻¹ • M.eventRate) ^ j)) h := by
+  rw [trunkCsd, trunkRate_dirac_zero]
 
 end Domains.Biology.PopulationGenetics.Coalescent.MultilocusLambda
