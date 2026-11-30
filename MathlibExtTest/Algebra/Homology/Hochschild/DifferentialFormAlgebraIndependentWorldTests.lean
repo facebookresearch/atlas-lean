@@ -43,24 +43,32 @@ private instance targetModule :
     Module (ULift.{1} (Polynomial (ZMod 6))) (ULift.{2} (Polynomial (ZMod 6))) :=
   Module.compHom N (ULift.ringEquiv : B ≃+* A).toRingHom
 
-private instance targetSmulCommClass :
-    SMulCommClass (ZMod 6) (ULift.{1} (Polynomial (ZMod 6)))
-      (ULift.{2} (Polynomial (ZMod 6))) where
-  smul_comm r b n := by
-    apply ULift.ext
-    change r • (b.down * n.down) = b.down * (r • n.down)
-    simp only [Algebra.smul_def]
-    ring
+private def targetSmulCommClass :
+    letI : Module k N := groundModule
+    letI : Module B N := targetModule
+    SMulCommClass k B N := by
+  letI : Module k N := groundModule
+  letI : Module B N := targetModule
+  refine ⟨?_⟩
+  intro r b n
+  apply ULift.ext
+  change r • (b.down * n.down) = b.down * (r • n.down)
+  simp only [Algebra.smul_def]
+  ring
 
-private instance targetScalarTower :
-    IsScalarTower (ZMod 6) (ULift.{1} (Polynomial (ZMod 6)))
-      (ULift.{2} (Polynomial (ZMod 6))) where
-  smul_assoc r b n := by
-    apply ULift.ext
-    change (r • b.down) * n.down = r • (b.down * n.down)
-    simp only [Algebra.smul_def, mul_assoc]
+private def targetScalarTower :
+    letI : Module k N := groundModule
+    letI : Module B N := targetModule
+    IsScalarTower k B N := by
+  letI : Module k N := groundModule
+  letI : Module B N := targetModule
+  refine ⟨?_⟩
+  intro r b n
+  apply ULift.ext
+  change (r • b.down) * n.down = r • (b.down * n.down)
+  simp only [Algebra.smul_def, mul_assoc]
 
-attribute [local instance] groundModule targetModule targetSmulCommClass targetScalarTower
+attribute [local instance] groundModule targetModule
 
 private def g : A →ₐ[k] B := (ULift.algEquiv : B ≃ₐ[k] A).symm.toAlgHom
 private def h : B →ₐ[k] A := (ULift.algEquiv : B ≃ₐ[k] A).toAlgHom
@@ -110,25 +118,61 @@ private lemma baseRead_word (m a : A) :
     exteriorPower.oneEquiv_ιMulti, Derivation.liftKaehlerDifferential_comp_D,
     smul_eq_mul]
 
-private def read : N ⊗[B] (⋀[B]^1 (KaehlerDifferential k B)) →ₗ[k] A :=
-  (baseRead.restrictScalars k).comp
+private def read :
+    letI : Module k N := groundModule
+    letI : Module B N := targetModule
+    letI : SMulCommClass k B N := targetSmulCommClass
+    letI : IsScalarTower k B N := targetScalarTower
+    N ⊗[B] (⋀[B]^1 (KaehlerDifferential k B)) →ₗ[k] A := by
+  letI : Module k N := groundModule
+  letI : Module B N := targetModule
+  letI : SMulCommClass k B N := targetSmulCommClass
+  letI : IsScalarTower k B N := targetScalarTower
+  exact (baseRead.restrictScalars k).comp
     (coefficientFormAlgebraLinearMap h back backCompatible 1)
 
 private abbrev word : A ⊗[k] TensorPower k 1 A :=
   (1 : A) ⊗ₜ[k] PiTensorProduct.tprod k (fun _ : Fin 1 => (Polynomial.X : A))
 
-private def forwardImage : N ⊗[B] (⋀[B]^1 (KaehlerDifferential k B)) :=
-  coefficientFormAlgebraLinearMap g f compatible 1 (coefficientFormProjection k A A 1 word)
+private def forwardImage :
+    letI : Module k N := groundModule
+    letI : Module B N := targetModule
+    letI : SMulCommClass k B N := targetSmulCommClass
+    letI : IsScalarTower k B N := targetScalarTower
+    N ⊗[B] (⋀[B]^1 (KaehlerDifferential k B)) := by
+  letI : Module k N := groundModule
+  letI : Module B N := targetModule
+  letI : SMulCommClass k B N := targetSmulCommClass
+  letI : IsScalarTower k B N := targetScalarTower
+  exact coefficientFormAlgebraLinearMap g f compatible 1
+    (coefficientFormProjection k A A 1 word)
 
-private def image : N ⊗[B] (⋀[B]^1 (KaehlerDifferential k B)) :=
-  coefficientFormProjection k B N 1
+private def image :
+    letI : Module k N := groundModule
+    letI : Module B N := targetModule
+    letI : SMulCommClass k B N := targetSmulCommClass
+    letI : IsScalarTower k B N := targetScalarTower
+    N ⊗[B] (⋀[B]^1 (KaehlerDifferential k B)) := by
+  letI : Module k N := groundModule
+  letI : Module B N := targetModule
+  letI : SMulCommClass k B N := targetSmulCommClass
+  letI : IsScalarTower k B N := targetScalarTower
+  exact coefficientFormProjection k B N 1
     (ModuleCat.Algebra.Hochschild.linearMap g.toNonUnitalAlgHom f 1 word)
 
 private lemma square : forwardImage = image := by
+  letI : Module k N := groundModule
+  letI : Module B N := targetModule
+  letI : SMulCommClass k B N := targetSmulCommClass
+  letI : IsScalarTower k B N := targetScalarTower
   simpa only [LinearMap.comp_apply] using
     LinearMap.congr_fun (coefficientFormProjection_algebra g f compatible 1) word
 
 private lemma read_forward : read forwardImage = (2 : A) := by
+  letI : Module k N := groundModule
+  letI : Module B N := targetModule
+  letI : SMulCommClass k B N := targetSmulCommClass
+  letI : IsScalarTower k B N := targetScalarTower
   change baseRead
     (coefficientFormAlgebraLinearMap h back backCompatible 1
       (coefficientFormAlgebraLinearMap g f compatible 1
@@ -140,6 +184,10 @@ private lemma read_forward : read forwardImage = (2 : A) := by
 
 example :
     read forwardImage = (2 : A) ∧ read image = (2 : A) ∧ image ≠ 0 := by
+  letI : Module k N := groundModule
+  letI : Module B N := targetModule
+  letI : SMulCommClass k B N := targetSmulCommClass
+  letI : IsScalarTower k B N := targetScalarTower
   have hv : read image = (2 : A) := by
     rw [← square]
     exact read_forward
