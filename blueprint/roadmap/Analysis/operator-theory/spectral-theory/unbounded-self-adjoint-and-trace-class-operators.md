@@ -24,11 +24,28 @@ second variable, as in Reed and Simon.
   converges absolutely and does not depend on the orthonormal basis, $\operatorname{tr}$ is linear, and
   $\operatorname{tr}(AB) = \operatorname{tr}(BA)$ for every bounded $B$.
 
+## Linked development
+
+The following pages separate operator domains, spectral integration, the
+separable multiplication model, arbitrary-Hilbert spectral resolution,
+polar decomposition and trace class.
+
+- [Densely defined Hilbert operators and their adjoints](densely-defined-hilbert-operators-and-adjoints.md)
+- [Projection-valued measures](projection-valued-measures.md)
+- [Spectral integration against a projection-valued measure](spectral-integration-against-a-pvm.md)
+- [Bounded-normal spectral multiplication](bounded-normal-spectral-multiplication.md)
+- [Separable unbounded spectral multiplication](separable-unbounded-spectral-multiplication.md)
+- [Arbitrary-Hilbert spectral resolution and calculus](unbounded-spectral-resolution-and-calculus.md)
+- [Closed nonnegative form representation](closed-nonnegative-form-representation.md)
+- [Polar decomposition of closed operators](polar-decomposition-of-closed-operators.md)
+- [Trace-class operators](trace-class-operators.md)
+- [The trace-class ideal and cyclic trace](trace-class-ideal-and-cyclic-trace.md)
+
 ## Expansion
 
 A good expansion has statement pages for the multiplication-operator, functional-calculus and
 projection-valued-measure forms of the spectral theorem, for the polar decomposition, and definition and statement
-pages for the trace class and the trace, each citing the sources below with locators.
+pages for the trace class and the trace. The source references remain at book level.
 
 - Reed and Simon deduce the unbounded spectral theorem from the spectral theorem for the bounded normal operator
   $(A + i)^{-1}$, an extension of the bounded self-adjoint case through the commuting self-adjoint real and imaginary
@@ -58,12 +75,5 @@ pages for the trace class and the trace, each citing the sources below with loca
 
 ## Sources
 
-- M. Reed and B. Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged
-  edition, Academic Press, 1980: §VI.6, pp. 206–212 (the trace class on a separable Hilbert space: the definition through
-  $\operatorname{tr} \lvert A \rvert$, Theorem VI.19, the $*$-ideal, Theorem VI.24 and the definition of the trace, Theorem VI.25,
-  linearity and $\operatorname{tr} AB = \operatorname{tr} BA$), §VIII.3, pp. 259–264 (Theorem VIII.4, the spectral theorem in multiplication
-  operator form on a separable Hilbert space, proved on p. 261 through the bounded normal operator $(A + i)^{-1}$ and
-  "the easy extension of the spectral theorem for bounded self-adjoint operators to bounded normal operators",
-  outlined in Problems 3–5 of Chapter VII; Theorem VIII.5, functional calculus form; Theorem VIII.6,
-  projection-valued measure form), and §VIII.9, Theorem VIII.32, pp. 297–298 (the polar decomposition of a closed
-  operator, with $D(\lvert T \rvert) = D(T)$, through the quadratic forms of Theorem VIII.15).
+- Michael Reed and Barry Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*.
+- John B. Conway, *A Course in Functional Analysis*.
