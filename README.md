@@ -52,7 +52,8 @@ regression clients in `CSLibExtTest`. It uses the root toolchain rather than an
 independent package; its original source and verification provenance are retained.
 
 The other existing `Atlas/` developments and the archived `v1/` release are not
-part of this root build. They retain their own build configuration.
+part of this root build; `Atlas/CDISProbability/` and `v1/` keep their own build
+configuration.
 
 ## Dependency explorer
 
