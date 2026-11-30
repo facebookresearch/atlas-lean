@@ -178,12 +178,11 @@ private theorem union_bound_condition {n r k : ℕ} (hn : 0 < n) (hr : 0 < r)
 
 /--
 Resolved false: Answered negatively per erdosproblems.com/753 (DISPROVED (LEAN)): Alon [Al92]
-proved that for every n ≥ 2 some n-vertex graph G has χ_L(G) + χ_L(G^c) ≪ (n log n)^(1/2),
-so no c > 0 gives the n^(1/2+c) lower bound. The registered lowerBoundClaim is refuted;
-the companion target alonUpperBound records Alon's bound, which holds. This target holds:
-Alon's theorem as recorded on erdosproblems.com/753 ([Al92]): for every n ≥ 2 there is an
-n-vertex graph with χ_L(G) + χ_L(G^c) at most an absolute constant times (n log n)^{1/2}.
-Source: Alon [Al92], per
+proved that for every n ≥ 2 some n-vertex graph G has χ_L(G) + χ_L(G^c) ≪ (n log n)^(1/2), so no c >
+0 gives the n^(1/2+c) lower bound. The registered lowerBoundClaim is refuted; the companion
+target alonUpperBound records Alon's bound, which holds. This target holds: Alon's theorem as
+recorded on erdosproblems.com/753 ([Al92]): for every n ≥ 2 there is an n-vertex graph with χ_L(G) +
+χ_L(G^c) at most an absolute constant times (n log n)^{1/2}. Source: Alon [Al92], per
 erdosproblems.com/753, https://www.erdosproblems.com/753. Moved from
 `OpenConjectures/GraphTheory/ErdosProblem753`.
 -/
