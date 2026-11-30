@@ -157,8 +157,8 @@ theorem HorseshoeData.extendedConnectingRepresentative_eq (H : HorseshoeData S h
   change ((f ≫ e₃.inv) ≫ e₃.hom ≫ (H.split q).s ≫ e₂.inv) ≫
     (e₂.hom ≫ H.res₂.cocomplex.d q (q + 1) ≫ e₂'.inv) ≫
       e₂'.hom ≫ (H.split (q + 1)).r ≫ e₁.inv =
-    f ≫ (H.split q).s ≫ H.res₂.cocomplex.d q (q + 1) ≫
-      (H.split (q + 1)).r ≫ e₁.inv
+    (f ≫ (H.split q).s ≫ H.res₂.cocomplex.d q (q + 1) ≫
+      (H.split (q + 1)).r) ≫ e₁.inv
   simp only [Category.assoc]
   rw [e₃.inv_hom_id_assoc, e₂.inv_hom_id_assoc, e₂'.inv_hom_id_assoc]
 
@@ -190,7 +190,7 @@ theorem HorseshoeData.originalConnectingRepresentative_cycle (H : HorseshoeData 
       HorseshoeData.diagram] at h ⊢
   have h' : (f ≫ (H.split q).s ≫ H.res₂.cocomplex.d q (q + 1) ≫
       (H.split (q + 1)).r) ≫ H.res₁.cocomplex.d (q + 1) (q + 2) = 0 := by
-    convert h using 1 <;> simp only [Category.assoc]
+    convert h using 1 <;> simp only [Category.assoc] <;> rfl
   exact h'
 
 /-- In an abelian category `C`, let `H` be compatible injective
