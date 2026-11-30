@@ -130,3 +130,30 @@ example : ContinuousAt (deriv (moistureTrajectory 1 3 7 (3 * 4 / 6) 1)) 2 := by
   have htc : ((7 : ℝ) - 3) / (3 * 4 / 6) = 2 := by norm_num
   rw [htc] at hmatch
   exact hmatch.mpr (by norm_num)
+
+-- With kd = 2, the slopes -2 and -4 do not match at the internal switch.
+example : ¬ DifferentiableAt ℝ (moistureTrajectory 1 3 7 (3 * 4 / 6) 2) 2 ∧
+    ¬ ContinuousAt (deriv (moistureTrajectory 1 3 7 (3 * 4 / 6) 2)) 2 := by
+  have h := two_regime_drying_with_equilibrium_floor
+    (Xeq := 1) (Xc := 3) (X0 := 7) (ms := 6) (A := 3) (Nc := 4) (kd := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have hswitch := h.2.2.2.1 (by norm_num)
+  have hdiff := hswitch.2.2.2.2.2.1
+  have hcont := hswitch.2.2.2.2.2.2
+  have htc : ((7 : ℝ) - 3) / (3 * 4 / 6) = 2 := by norm_num
+  have hne : (2 : ℝ) * (3 - 1) ≠ 3 * 4 / 6 := by norm_num
+  rw [htc] at hdiff hcont
+  exact ⟨fun hd ↦ hne (hdiff.mp hd), fun hc ↦ hne (hcont.mp hc)⟩
+
+-- At a critical start, the public falling-rate law gives slope -6 at time zero.
+example : HasDerivAt (moistureTrajectory 1 3 3 (3 * 4 / 6) 3) (-6) 0 := by
+  have h := two_regime_drying_with_equilibrium_floor
+    (Xeq := 1) (Xc := 3) (X0 := 3) (ms := 6) (A := 3) (Nc := 4) (kd := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have hderiv := (h.2.2.2.2 (by norm_num)).1 0
+  have hzero : moistureTrajectory 1 3 3 (3 * 4 / 6) 3 0 = 3 := h.1
+  have hslope : (-3 : ℝ) * (3 - 1) = -6 := by norm_num
+  rw [hzero, hslope] at hderiv
+  exact hderiv
