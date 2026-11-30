@@ -1,6 +1,6 @@
 # Ramification theory
 
-How primes split, ramify and stay inert in finite extensions of Dedekind domains and discrete valuation rings, measured by the different, the discriminant, ramification indices, inertia degrees and Frobenius elements.
+How primes split, ramify and stay inert in finite extensions of Dedekind domains and discrete valuation rings, measured by the different, the discriminant, ramification indices, inertia degrees and Frobenius elements, and by higher ramification groups and the Artin and Swan conductors.
 
 - [Decomposition and inertia groups](decomposition-and-inertia-groups/README.md)
 - [Different and discriminant ideals](different-and-discriminant-ideals/README.md)
@@ -13,3 +13,4 @@ How primes split, ramify and stay inert in finite extensions of Dedekind domains
 - [Tame ramification and the different](tame-ramification-and-the-different/README.md)
 - [Totally ramified extensions and Eisenstein polynomials](totally-ramified-extensions-and-eisenstein-polyn/README.md)
 - [Unramified extensions and residue field extensions](unramified-extensions-and-residue-field-extensio/README.md)
+- [Galois-invariant ideals in an unramified extension are extended](map-comap-eq-of-unramified-of-galois-inv.md)
