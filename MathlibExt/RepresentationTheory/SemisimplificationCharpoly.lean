@@ -16,6 +16,7 @@ public import Mathlib.LinearAlgebra.Dimension.RankNullity
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.RingTheory.SimpleModule.Basic
 public import Mathlib.RepresentationTheory.Semisimple
+public import MathlibExt.LinearAlgebra.Charpoly.CompositionSeries
 
 /-!
 # Semisimplification with the same characteristic polynomials
@@ -39,60 +40,6 @@ open Module
 namespace MetaMathlibExt.Semisimplification
 
 variable {k V : Type*} [Field k] [AddCommGroup V] [Module k V] [FiniteDimensional k V]
-
--- The characteristic polynomial of an endomorphism preserving a subspace `U` is the product of
--- those of its restriction to `U` and of the induced map on `V ⧸ U`.
-theorem charpoly_eq_mul_restrict_mapQ (f : Module.End k V) (U : Submodule k V)
-    (hU : U ≤ U.comap f) :
-    f.charpoly =
-      (f.restrict (p := U) (q := U) (fun _ hx => hU hx)).charpoly * (U.mapQ U f hU).charpoly := by
-  classical
-  obtain ⟨C, hC⟩ := U.exists_isCompl
-  set e := Submodule.prodEquivOfIsCompl U C hC with he
-  set g := e.symm.conj f with hg
-  have h1 : g.charpoly = f.charpoly := e.symm.charpoly_conj f
-  set bU := Module.Free.chooseBasis k U
-  set bC := Module.Free.chooseBasis k C
-  set b := bU.prod bC with hb
-  set pC := Submodule.projectionOnto C U hC.symm with hpC
-  set hCC : Module.End k C := pC ∘ₗ f ∘ₗ C.subtype with hhCC
-  have hgu : ∀ u : U, g (u, 0) = (⟨f u, hU u.2⟩, 0) := by
-    intro u
-    simp only [hg, LinearEquiv.conj_apply_apply, he, LinearEquiv.symm_symm,
-      Submodule.coe_prodEquivOfIsCompl', ZeroMemClass.coe_zero, add_zero]
-    exact Submodule.prodEquivOfIsCompl_symm_apply_left U C hC ⟨f u, hU u.2⟩
-  have hgc : ∀ c : C, (g (0, c)).2 = hCC c := by
-    intro c
-    simp only [hg, LinearEquiv.conj_apply_apply, he, LinearEquiv.symm_symm,
-      Submodule.coe_prodEquivOfIsCompl', ZeroMemClass.coe_zero, zero_add, hhCC, hpC,
-      Submodule.subtype_apply, LinearMap.comp_apply]
-    rw [Submodule.prodEquivOfIsCompl_symm_apply]
-  have h21 : (LinearMap.toMatrix b b g).toBlocks₂₁ = 0 := by
-    ext i j
-    simp only [Matrix.toBlocks₂₁, Matrix.of_apply, LinearMap.toMatrix_apply, hb,
-      Module.Basis.prod_apply, Module.Basis.prod_repr_inr, Matrix.zero_apply, Sum.elim_inl,
-      Function.comp_apply, LinearMap.inl_apply]
-    rw [hgu]
-    simp
-  have hconj : (Submodule.quotientEquivOfIsCompl U C hC).conj (U.mapQ U f hU) = hCC := by
-    ext c
-    simp only [LinearEquiv.conj_apply_apply, Submodule.quotientEquivOfIsCompl_symm_apply,
-      Submodule.mapQ_apply, Submodule.quotientEquivOfIsCompl_apply_mk, hhCC, hpC,
-      LinearMap.comp_apply, Submodule.subtype_apply]
-  rw [← h1, ← LinearMap.charpoly_toMatrix g b,
-    ← Matrix.fromBlocks_toBlocks (LinearMap.toMatrix b b g), h21,
-    Matrix.charpoly_fromBlocks_zero₂₁, ← (Submodule.quotientEquivOfIsCompl U C hC).charpoly_conj,
-    hconj, ← LinearMap.charpoly_toMatrix (f.restrict (p := U) (q := U) (fun _ hx => hU hx)) bU,
-    ← LinearMap.charpoly_toMatrix hCC bC]
-  congr 2
-  · ext i j
-    simp only [Matrix.toBlocks₁₁, Matrix.of_apply, LinearMap.toMatrix_apply, hb,
-      Module.Basis.prod_apply, Module.Basis.prod_repr_inl, Sum.elim_inl, Function.comp_apply,
-      LinearMap.inl_apply, hgu, LinearMap.restrict_apply]
-  · ext i j
-    simp only [Matrix.toBlocks₂₂, Matrix.of_apply, LinearMap.toMatrix_apply, hb,
-      Module.Basis.prod_apply, Module.Basis.prod_repr_inr, Sum.elim_inr, Function.comp_apply,
-      LinearMap.inr_apply, hgc]
 
 universe u v w
 
@@ -176,7 +123,8 @@ theorem exists_semisimple_charpoly_eq_module (k : Type u) [Field k] (A : Type v)
       ext x <;> rfl
     rw [hprod, LinearMap.charpoly_prodMap, hc₁, hc₂]
     have hstab : Uk ≤ Uk.comap (DistribSMul.toLinearMap k M a) := fun x hx => U.smul_mem a hx
-    rw [charpoly_eq_mul_restrict_mapQ _ Uk hstab]
+    rw [LinearMap.charpoly_eq_charpoly_restrict_mul_charpoly_mapQ Uk
+      (DistribSMul.toLinearMap k M a) hstab]
     congr 1
 
 /-- **Semisimplification with the same characteristic polynomials.** Let `G` be a group, `k` a field
