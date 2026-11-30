@@ -39,14 +39,30 @@ theorem derivable_iff_subset_liberalPre (c : Cmd) (P Q : Assertion) :
     IMP.Derivable P c Q ↔ {s | P s} ⊆ liberalPre (commandRel c) {s | Q s} :=
   (derivable_iff_triple c P Q).trans (map_rel_iff_subset_liberalPre _ _ _)
 
-/-- One backward while step: establish the postcondition on exit, or preserve the assertion. -/
+/-- **Guarded liberal while transformer.** For an IMP guard $b$, a body $c$ and a postcondition $Q$,
+this is the monotone transformer $F$ on sets of states, ordered by inclusion, given by
+$$F(I) = \{s : (b(s) = \mathrm{false} \Rightarrow Q(s)) \land
+  (b(s) = \mathrm{true} \Rightarrow \operatorname{wlp}(c, \mathbf{1}_I)(s))\},$$
+where $\mathbf{1}_I$ is the membership predicate $t \mapsto t \in I$, not a numeric indicator.
+So a state $s$ lies in $F(I)$ when, if the guard is false at $s$, the postcondition $Q$ holds at
+$s$, and, if the guard is true at $s$, every terminating run of the body $c$ from $s$ ends in a
+state of $I$. -/
 def whileStep (b : BExp) (c : Cmd) (Q : Assertion) : Set State →o Set State where
   toFun I := {s | (b.eval s = false → Q s) ∧ (b.eval s = true → wlp c (fun t => t ∈ I) s)}
   monotone' := by
     intro I J h s hs
     exact ⟨hs.1, fun hb t hc => h (hs.2 hb hc)⟩
 
-/-- The IMP guarded functional is the generic categorical hidden safety transformer. -/
+/-- **Categorical feedback gives the guarded while step.** For every IMP guard $b$, body $c$ and
+postcondition $Q$, the generic hidden-state safety transformer of the categorical loop body of
+$\mathrm{while}\ b\ c$ for $Q$ equals the guarded liberal while transformer $F$ (`whileStep`): for
+every set of states $I$,
+$$F(I) = \{s : (b(s) = \mathrm{false} \Rightarrow Q(s)) \land
+  (b(s) = \mathrm{true} \Rightarrow \operatorname{wlp}(c, \mathbf{1}_I)(s))\},$$
+where $\mathbf{1}_I$ is the membership predicate $t \mapsto t \in I$. If the guard is false, the
+state must satisfy $Q$; if the guard is true, every terminating run of the body must end in $I$.
+The loop body exits with the unchanged state when $b$ is false and continues through the command
+relation of $c$ when $b$ is true. -/
 theorem feedbackStep_loopBody (b : BExp) (c : Cmd) (Q : Assertion) :
     feedbackStep (loopBody b c) {s | Q s} = whileStep b c Q := by
   ext I s
@@ -76,7 +92,13 @@ theorem safeInvariant_loopBody (b : BExp) (c : Cmd) (Q : Assertion) :
   · intro h t ht
     exact h ((loopBody_path_iff b c (Sum.inr s) t).mp ht)
 
-/-- The while liberal precondition is the greatest fixed point of its guarded functional. -/
+/-- **While liberal preconditions are greatest fixed points.** For any IMP guard $b$, body $c$ and
+assertion $Q$, the set of states satisfying $\operatorname{wlp}(\mathrm{while}\ b\ c, Q)$ is the
+greatest fixed point, for inclusion, of the guarded liberal while transformer $F$ (`whileStep`),
+$$F(I) = \{s : (b(s) = \mathrm{false} \Rightarrow Q(s)) \land
+  (b(s) = \mathrm{true} \Rightarrow \operatorname{wlp}(c, \mathbf{1}_I)(s))\},$$
+where $\mathbf{1}_I$ is the membership predicate $t \mapsto t \in I$. No termination is assumed: the
+result concerns partial correctness. -/
 theorem wlp_while_eq_gfp (b : BExp) (c : Cmd) (Q : Assertion) :
     {s | wlp (.while b c) Q s} = (whileStep b c Q).gfp := by
   rw [← safeInvariant_loopBody, safeInvariant_eq_gfp, feedbackStep_loopBody]
