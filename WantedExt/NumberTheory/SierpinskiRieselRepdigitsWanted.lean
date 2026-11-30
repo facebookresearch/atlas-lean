@@ -15,6 +15,7 @@ public import Mathlib.Algebra.GCDMonoid.Finset
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import MathlibExt.NumberTheory.InfiniteRieselRepdigits
 public import MathlibExt.NumberTheory.InfiniteRieselRepintegers
+public import MathlibExt.NumberTheory.InfiniteSierpinskiRepintegers
 public import MathlibExt.NumberTheory.PrimitiveDivisor
 public import MathlibExt.NumberTheory.RieselRepdigit101
 public import MathlibExt.NumberTheory.SierpinskiRepinteger18107
@@ -32,20 +33,6 @@ INTEGERS 26 (2026), Article A12.
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Covering-produced Sierpiński numbers give infinitely many Sierpiński repintegers.** Let $k$
-be a Sierpiński number that has Sierpiński covering data, so that $k$ is produced as a Sierpiński
-number by the covering system method. Then for every natural number $b \ge 2$ there are infinitely
-many $t \ge 1$ such that the $b$-repinteger $k_b^{(t)} = k\,(b^{\ell t} - 1)/(b^{\ell} - 1)$, where
-$\ell$ is the number of base-$b$ digits of $k$ (so $k_b^{(t)}$ is $k$ written $t$ times in base
-$b$), is a Sierpiński number.
-
-Source: Bispels, Cohen, Harrington, Lowrance, Pontes, Schaumann and Wong, *On Sierpiński and
-Riesel Repdigits and Repintegers*, INTEGERS 26 (2026), Article A12, Theorem 3.3
-(`integers-2026-A12-thm-3-3`). -/
-public theorem_wanted infinite_sierpinski_repintegers {k : ℕ} (hk : IsSierpinskiNumber k)
-    {S : Finset (ℕ × ℕ × ℕ)} (hS : IsSierpinskiCoveringData k S) {b : ℕ} (hb : 2 ≤ b) :
-    {t : ℕ | 1 ≤ t ∧ IsSierpinskiNumber (repstring b k 0 t)}.Infinite
 
 
 /-- **Repdigits with digit 41 that are Sierpiński numbers.** Let $b$ and $t$ be natural numbers
