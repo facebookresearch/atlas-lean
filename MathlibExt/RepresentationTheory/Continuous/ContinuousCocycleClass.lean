@@ -112,12 +112,10 @@ theorem homOneCochain_mem_ker (X : TopRep k G) (c : G → X)
     simp only [TopRep.homogeneousCochains.d_apply] at ⊢
     simp only [TopRep.hom_d_succ, TopRep.hom_ofHom, TopRep.d_zero,
       ContIntertwiningMap.sub_apply,
-      ContRepresentation.coind₁ι_toFun, ContRepresentation.coind₁Map_toFun,
-      ] at ⊢
+      ContRepresentation.coind₁ι_toFun, ContRepresentation.coind₁Map_toFun] at ⊢
     ext x y z
     simp only [ContinuousMap.sub_apply,
-      ContinuousMap.const_apply, ContinuousMap.comp_apply,
-      ] at ⊢
+      ContinuousMap.const_apply, ContinuousMap.comp_apply] at ⊢
     let hFx : C(G, X) := (homOneCochain X c hcont).val x
     have hRem : ((X.ρ.coind₁ι (hFx y)) z) = hFx y := by
       simp only [ContRepresentation.coind₁ι_toFun, ContinuousMap.const_apply]
@@ -148,15 +146,6 @@ theorem homOneCochain_mem_ker (X : TopRep k G) (c : G → X)
     exact h
   exact LinearMap.mem_ker.mp hker
 
-/-- The continuous scalar map from a raised universe.
-
-This continuous k-linear map sends an element of ULift k to its underlying scalar in k. It is
-the forward map of the canonical continuous linear equivalence. -/
-noncomputable def uliftDown : ULift.{w, u} k →L[k] k :=
-  (ContinuousLinearEquiv.ulift).toContinuousLinearMap
-
--- File-local named instance reusing the pinned transfer lemma, registered locally
--- so it reaches TC search at the `TopModuleCat.of/ofHom` sites below.
 /-- Continuous scalar multiplication on the lifted scalar module.
 
 The canonical continuous linear equivalence ULift k ≃L[k] k transports continuity of scalar
@@ -168,7 +157,8 @@ local instance uliftContinuousSMul : ContinuousSMul k (ULift.{w, u} k) :=
 
 For an inhomogeneous cocycle c with jointly continuous homogenization Ψ, this map from ULift k
 to the degree-one continuous cycles sends r to the cycle with included cochain r.down·Ψ. The
-lift and coefficient carrier have the explicitly stated independent universe levels. -/
+lifted scalar module and coefficient carrier both live in
+`Type (max v (max u w))`. -/
 noncomputable def oneCocycleMor (X : TopRep.{max v (max u w), u, v} k G) (c : G → X)
     (hcocycle : ∀ g h : G, c (g * h) = X.ρ g (c h) + c g)
     (hcont : Continuous (fun p : G × G => X.ρ p.1 (c (p.1⁻¹ * p.2)))) :
@@ -177,11 +167,9 @@ noncomputable def oneCocycleMor (X : TopRep.{max v (max u w), u, v} k G) (c : G 
   (TopRep.homogeneousCochains.{u, v, max u w} X).liftCycles
     (TopModuleCat.ofHom
       ((ContinuousLinearMap.toSpanSingleton k (homOneCochain.{u, v, max u w} X c hcont)).comp
-        uliftDown.{u, max v (max u w)}))
+        (ContinuousLinearEquiv.ulift : ULift.{max v (max u w), u} k ≃L[k] k).toContinuousLinearMap))
     2 (by simp) (by
       ext r
-      simp only [
-        ]
       change ((TopRep.homogeneousCochains.{u, v, max u w} X).d 1 2).hom
         (r.down • homOneCochain.{u, v, max u w} X c hcont) = 0
       rw [map_smul, homOneCochain_mem_ker.{u, v, max u w} X c hcocycle hcont, smul_zero])
@@ -245,13 +233,16 @@ theorem rankOne_zeroClass_eq_boundary
     (X : TopRep.{max v (max u w), u, v} k G)
     (y : (TopRep.homogeneousCochains.{u, v, max u w} X).X 1)
     (hz : TopModuleCat.ofHom
-      ((ContinuousLinearMap.toSpanSingleton k y).comp uliftDown.{u, max v (max u w)} :
+      ((ContinuousLinearMap.toSpanSingleton k y).comp
+        (ContinuousLinearEquiv.ulift :
+          ULift.{max v (max u w), u} k ≃L[k] k).toContinuousLinearMap :
         ULift.{max v (max u w), u} k →L[k] _) ≫
       (TopRep.homogeneousCochains.{u, v, max u w} X).d 1 2 = 0)
     (hzero : (TopRep.homogeneousCochains.{u, v, max u w} X).liftCycles
       (TopModuleCat.ofHom
         ((ContinuousLinearMap.toSpanSingleton k y).comp
-          uliftDown.{u, max v (max u w)} :
+          (ContinuousLinearEquiv.ulift :
+            ULift.{max v (max u w), u} k ≃L[k] k).toContinuousLinearMap :
         ULift.{max v (max u w), u} k →L[k] _))
         2 (by simp) hz ≫
       (TopRep.homogeneousCochains.{u, v, max u w} X).homologyπ 1 = 0) :
@@ -259,13 +250,14 @@ theorem rankOne_zeroClass_eq_boundary
         (TopRep.homogeneousCochains.{u, v, max u w} X).X 0,
       TopModuleCat.ofHom
         ((ContinuousLinearMap.toSpanSingleton k y).comp
-          uliftDown.{u, max v (max u w)} :
+          (ContinuousLinearEquiv.ulift :
+            ULift.{max v (max u w), u} k ≃L[k] k).toContinuousLinearMap :
         ULift.{max v (max u w), u} k →L[k] _) =
         w ≫ (TopRep.homogeneousCochains.{u, v, max u w} X).d 0 1 := by
   let K := TopRep.homogeneousCochains.{u, v, max u w} X
   let z := TopModuleCat.ofHom
     ((ContinuousLinearMap.toSpanSingleton k y).comp
-      uliftDown.{u, max v (max u w)})
+      (ContinuousLinearEquiv.ulift : ULift.{max v (max u w), u} k ≃L[k] k).toContinuousLinearMap)
   have h_next1 : (ComplexShape.up ℕ).next 1 = 2 := (ComplexShape.up ℕ).next_eq' rfl
   have h_prev1 : (ComplexShape.up ℕ).prev 1 = 0 := (ComplexShape.up ℕ).prev_eq' rfl
   have hCoker := K.homologyIsCokernel 0 1 h_prev1
@@ -326,16 +318,17 @@ theorem rankOne_zeroClass_eq_boundary
   have hw_r : ∀ (r : ULift.{max v (max u w), u} k),
       (TopModuleCat.ofHom
         ((ContinuousLinearMap.toSpanSingleton k w0).comp
-          uliftDown.{u, max v (max u w)} :
+          (ContinuousLinearEquiv.ulift :
+            ULift.{max v (max u w), u} k ≃L[k] k).toContinuousLinearMap :
         ULift.{max v (max u w), u} k →L[k] K.X 0)).hom r = r.down • w0 := by
     intro r
     simp only [TopModuleCat.hom_ofHom, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.toSpanSingleton_apply, uliftDown]
+      ContinuousLinearMap.toSpanSingleton_apply, ContinuousLinearEquiv.coe_coe]
     rfl
   let w : TopModuleCat.of k (ULift.{max v (max u w), u} k) ⟶ K.X 0 :=
     TopModuleCat.ofHom
       ((ContinuousLinearMap.toSpanSingleton k w0).comp
-        uliftDown.{u, max v (max u w)})
+        (ContinuousLinearEquiv.ulift : ULift.{max v (max u w), u} k ≃L[k] k).toContinuousLinearMap)
   have h_w_toCycles : w ≫ K.toCycles 0 1 = cyc := by
     apply (CategoryTheory.cancel_mono (K.iCycles 1)).mp
     ext r
