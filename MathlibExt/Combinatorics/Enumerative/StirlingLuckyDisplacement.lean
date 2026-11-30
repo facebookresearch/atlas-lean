@@ -10,7 +10,6 @@ module
 
 import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Data.Fin.VecNotation
-import Mathlib.Data.Fintype.Fin
 import Mathlib.Data.List.Count
 import Mathlib.Data.List.Forall2
 import Mathlib.Data.List.GetD
@@ -797,19 +796,19 @@ private theorem isStirlingPermutation_extendWord {n d c : ℕ} {w : Fin (2 * n) 
     (hw : IsStirlingPermutation n w) (hd : d ≤ 1) (hc : c ∈ Finset.Icc 1 (n + 1))
     (hfresh : c < 1 + d ∨ n + d < c) : IsStirlingPermutation (n + 1) (extendWord w d c) := by
   have hne (i : Fin (2 * n)) : w i + d ≠ c := by
-    obtain ⟨hlo, hhi⟩ := Finset.mem_Icc.mp (hw.1 i)
+    obtain ⟨hlo, hhi⟩ := Finset.mem_Icc.mp (hw.letter_mem_Icc i)
     omega
-  refine ⟨?_, ?_, ?_⟩
+  apply IsStirlingPermutation.of_count_ofFn
   · intro i
     refine Fin.addCases (motive := fun j => extendWord w d c j ∈ Finset.Icc 1 (n + 1))
       (fun j => ?_) (fun j : Fin 2 => ?_) i
-    · obtain ⟨hlo, hhi⟩ := Finset.mem_Icc.mp (hw.1 j)
+    · obtain ⟨hlo, hhi⟩ := Finset.mem_Icc.mp (hw.letter_mem_Icc j)
       rw [show extendWord w d c (j.castAdd 2) = w j + d from Fin.append_left ..]
       exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
     · have hj : extendWord w d c (j.natAdd (2 * n)) = c := Fin.append_right ..
       exact hj.symm ▸ hc
   · intro v hv
-    rw [← List.count_ofFn, extendWord, List.ofFn_fin_append, List.ofFn_const, List.count_append]
+    rw [extendWord, List.ofFn_fin_append, List.ofFn_const, List.count_append]
     simp only [List.count_replicate, beq_iff_eq]
     by_cases hvc : v = c
     · subst v
@@ -827,7 +826,7 @@ private theorem isStirlingPermutation_extendWord {n d c : ℕ} {w : Fin (2 * n) 
           List.count_map_of_injective _ (· + d) (fun a b h => Nat.add_right_cancel h),
           hw.count_ofFn, ite_eq_left hsub]
       simp [hcount, Ne.symm hvc]
-  · intro v _ a b k hab hbk ha hk
+  · intro a b k hab hbk hak
     -- An equal pair either lies in the old prefix or is the adjacent pair at the end.
     by_cases hprefix : k.val < 2 * n
     · let k' : Fin (2 * n) := ⟨k.val, hprefix⟩
@@ -836,20 +835,17 @@ private theorem isStirlingPermutation_extendWord {n d c : ℕ} {w : Fin (2 * n) 
       have ea : a = a'.castAdd 2 := Fin.ext rfl
       have eb : b = b'.castAdd 2 := Fin.ext rfl
       have ek : k = k'.castAdd 2 := Fin.ext rfl
-      simp only [ea, ek, extendWord, Fin.append_left] at ha hk
+      simp only [ea, ek, extendWord, Fin.append_left] at hak
       have hlt := hw.lt_of_eq_of_between (i := a') (j := b') (k := k') hab hbk
-        (Nat.add_right_cancel (ha.trans hk.symm))
-      rw [eb, extendWord, Fin.append_left, ← ha]
-      exact Nat.add_lt_add_right hlt d
-    · have hv' : v = c := by
-        let j : Fin 2 := ⟨k.val - 2 * n, by have := k.isLt; omega⟩
+        (Nat.add_right_cancel hak)
+      simpa only [ea, eb, extendWord, Fin.append_left] using Nat.add_lt_add_right hlt d
+    · by_cases hap : a.val < 2 * n
+      · let j : Fin 2 := ⟨k.val - 2 * n, by have := k.isLt; omega⟩
         have ek : k = j.natAdd (2 * n) := Fin.ext (by simp [j]; omega)
-        rw [ek] at hk
-        exact hk.symm.trans (show extendWord w d c (j.natAdd (2 * n)) = c from Fin.append_right ..)
-      by_cases hap : a.val < 2 * n
-      · let i : Fin (2 * n) := ⟨a.val, hap⟩
+        have hk : extendWord w d c k = c := ek.symm ▸ (Fin.append_right ..)
+        let i : Fin (2 * n) := ⟨a.val, hap⟩
         have ea : a = i.castAdd 2 := Fin.ext rfl
-        exact (hne i (by simpa only [ea, extendWord, Fin.append_left, hv'] using ha)).elim
+        exact (hne i (by simpa only [ea, extendWord, Fin.append_left] using hak.trans hk)).elim
       · have hkn := k.isLt
         simp only [Fin.lt_def] at hab hbk
         omega
@@ -865,11 +861,11 @@ private theorem extendWord_parkSpot {n d c : ℕ} {w : Fin (2 * n) → ℕ}
   induction i using (wellFounded_lt (α := Fin (2 * n))).induction with
   | h i ih =>
     have hvi : v (i.castAdd 2) = w i + d := Fin.append_left ..
-    have hOld := stirlingTotalDisplacement_eq.pref_le_spot hw.1 i
-    have hNew := stirlingTotalDisplacement_eq.pref_le_spot hv.1 (i.castAdd 2)
+    have hOld := stirlingTotalDisplacement_eq.pref_le_spot hw.letter_mem_Icc i
+    have hNew := stirlingTotalDisplacement_eq.pref_le_spot hv.letter_mem_Icc (i.castAdd 2)
     rw [hvi] at hNew
     have hBound : stirlingParkSpot w i ≤ 2 * n := (parkSpots (stirlingPref w) i).isLt
-    have hPos := (Finset.mem_Icc.mp (hw.1 i)).1
+    have hPos := (Finset.mem_Icc.mp (hw.letter_mem_Icc i)).1
     apply le_antisymm
     · by_contra! hlt
       -- If the new run passes the translated spot, it must have filled it earlier.
