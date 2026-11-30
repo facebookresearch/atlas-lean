@@ -9,9 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Foundations.Semantics.LTS.OmegaExecution
+import CSLibExt.Security.InformationFlow.LowEquivalence
 import CSLibExt.Security.InformationFlow.ObservationalDeterminism
 
-/-! Regression tests for per-location stuttering and prefix comparisons of complete runs. -/
+/-! Regression tests for per-location stuttering and prefix comparisons of finite and infinite runs. -/
 
 namespace Cslib.Security.InformationFlow.Tests
 
@@ -170,8 +171,8 @@ private def entryRel (c d : ℕ) : Prop := LowEquiv (fun _ : Unit => true) true 
 -- At the final state of the finite run the value is 1; at the first step of the infinite
 -- run it is 2. The distinct starts have low-equivalent stores. Comparing only identical
 -- initial configurations or only pairs of the same kind would miss this mismatch.
-example : ¬ ObservationallyDeterministic system ({0, 4} : Set ℕ) ({1} : Set ℕ)
-    store entryRel (fun _ => eqClass) := by
+example : ¬ ObservationallyDeterministic system ({0, 4} : Set ℕ) store entryRel
+    (fun _ => eqClass) := by
   intro h
   obtain ⟨r, h0, h1, hr⟩ := one_step
   have he : entryRel (r 0) (diverge 0) := by
@@ -180,62 +181,57 @@ example : ¬ ObservationallyDeterministic system ({0, 4} : Set ℕ) ({1} : Set �
     simp [store, h0, diverge]
   have hcases := (observationallyDeterministic_iff ..).1 h r diverge
     (by simp [h0]) (by simp [diverge]) he
-  have hmix := hcases.2.1 1 hr (by simpa using h1) diverge_run
+  have hmix := hcases.2.1 1 hr diverge_run
   have hp := (locationTracesCompatible_iff ..).1 hmix () 1 1 rfl rfl
   simp [List.range_succ, store, h0, h1, diverge, List.destutter_cons_cons,
     q_eq, List.cons_prefix_cons] at hp
 
--- A stuck state at 1 has a visible value but is not a complete endpoint. The only
--- observable traces of this system are therefore the singleton [0], not [0] and [1].
-private def halted : LTS ℕ Unit := ⟨fun _ _ _ => False⟩
+-- From the same entry, both one-step runs stop at stuck states. Their traces [0,1]
+-- and [0,2] differ in the last observation, so ignoring stuck runs misses the violation.
+private def halted : LTS ℕ Unit := ⟨fun c _ d => c = 0 ∧ (d = 1 ∨ d = 2)⟩
 
-private theorem halted_reaches_eq {c d : ℕ} (h : halted.CanReach c d) : c = d := by
-  obtain ⟨_, path⟩ := h
-  cases path with
-  | refl => rfl
-  | stepL hstep _ => exact False.elim hstep
-
-private theorem halted_no_omega {r : ℕ → ℕ} (h : halted.OmegaRun r) : False := by
-  obtain ⟨_, run⟩ := LTS.omegaExecution_of_omegaRun h
-  exact run 0
-
-example : halted.FiniteRun (fun _ => 1) 0 ∧ store 1 () ≠ store 0 () ∧
-    ObservationallyDeterministic halted Set.univ ({0} : Set ℕ) store
-      (fun _ _ => True) (fun _ => eqClass) := by
-  refine ⟨LTS.finiteRun_zero, by decide, (observationallyDeterministic_iff ..).2 ?_⟩
-  intro r s _ _ _
-  refine ⟨?_, fun _ _ _ hs => (halted_no_omega hs).elim,
-    fun _ hr _ _ => (halted_no_omega hr).elim, fun hr _ => (halted_no_omega hr).elim⟩
-  intro m n hr hm hs hn
-  apply (locationTracesCompatible_iff ..).2
-  intro x i j hi hj
-  have hi' : m = i := hi
-  have hj' : n = j := hj
-  subst i j
-  have word (t : ℕ → ℕ) (k : ℕ) (ht : halted.FiniteRun t k) (hk : t k = 0) :
-      ((List.range (k + 1)).map fun l => Quotient.mk eqClass (store (t l) x)) =
-        List.replicate (k + 1) (Quotient.mk eqClass 0) := by
-    conv_rhs => rw [← List.length_range (n := k + 1), ← List.map_const']
-    apply List.map_congr_left
-    intro l hl
-    have h₀ := halted_reaches_eq (LTS.finiteRun_canReach ht)
-    have hl' := halted_reaches_eq (LTS.finiteRun_canReach
-      (LTS.finiteRun_mono ht (Nat.lt_succ_iff.mp (List.mem_range.mp hl))))
-    simp [← hl', h₀, hk, store]
-  dsimp only [Function.comp_apply]
-  rw [word r m hr hm, word s n hs hn]
-  simp [List.replicate_succ, List.destutter_cons', collapse_repeat]
+example : (∀ a d, ¬ halted.Tr 1 a d) ∧ (∀ a d, ¬ halted.Tr 2 a d) ∧
+    ¬ ObservationallyDeterministic halted ({0} : Set ℕ) store entryRel
+      (fun _ => eqClass) := by
+  refine ⟨by simp [halted], by simp [halted], ?_⟩
+  intro h
+  obtain ⟨r, hr0, hr1, hr⟩ :=
+    LTS.exists_finiteRun_of_mtr (.stepL (by simp [halted]) .refl : halted.MTr 0 [()] 1)
+  obtain ⟨s, hs0, hs1, hs⟩ :=
+    LTS.exists_finiteRun_of_mtr (.stepL (by simp [halted]) .refl : halted.MTr 0 [()] 2)
+  change r 1 = 1 at hr1
+  change s 1 = 2 at hs1
+  have he : entryRel (r 0) (s 0) := by
+    apply lowEquiv_iff.mpr
+    intro x _
+    simp only [hr0, hs0]
+  have hcases := (observationallyDeterministic_iff ..).1 h r s
+    (by simp [hr0]) (by simp [hs0]) he
+  have hp := (locationTracesCompatible_iff ..).1 (hcases.1 1 1 hr hs) () 1 1 rfl rfl
+  simp [List.range_succ, store, hr0, hr1, hs0, hs1, List.destutter_cons_cons,
+    q_eq, List.cons_prefix_cons] at hp
 
 -- The reader-facing restriction API preserves the same observation policy when the scheduler
 -- permits only self-loops at 0, dropping both writes.
 private def restricted : LTS ℕ Unit := ⟨fun c _ d => c = 0 ∧ d = 0⟩
 
-example (h : ObservationallyDeterministic system ({0, 4} : Set ℕ) {1} store entryRel
+example (h : ObservationallyDeterministic system ({0, 4} : Set ℕ) store entryRel
     (fun _ => eqClass)) :
-    ObservationallyDeterministic restricted ({0, 4} : Set ℕ) {1} store entryRel
+    ObservationallyDeterministic restricted ({0, 4} : Set ℕ) store entryRel
       (fun _ => eqClass) := by
   apply h.restrict
   intro c a d hstep
   exact Or.inl ⟨hstep.1, Or.inl hstep.2⟩
+
+-- A control condition can strengthen the existing store-equivalence comparison.
+example {Config Label Loc Level Value : Type*} [LE Level]
+    {lts : LTS Config Label} {entry : Set Config} {memory : Config → Loc → Value}
+    {obs : Loc → Setoid Value} {Γ : Loc → Level} {ℓ : Level}
+    (control : Config → Config → Prop)
+    (h : ObservationallyDeterministic lts entry memory
+      (fun c d => LowEquiv Γ ℓ (memory c) (memory d)) obs) :
+    ObservationallyDeterministic lts entry memory
+      (fun c d => LowEquiv Γ ℓ (memory c) (memory d) ∧ control c d) obs :=
+  h.mono (fun _ hmem => hmem) (fun _ _ he => he.1)
 
 end Cslib.Security.InformationFlow.Tests
