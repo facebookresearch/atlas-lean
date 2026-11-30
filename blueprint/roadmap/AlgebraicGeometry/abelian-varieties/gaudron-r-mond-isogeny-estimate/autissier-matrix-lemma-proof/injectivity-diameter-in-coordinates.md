@@ -8,8 +8,10 @@ $$N(m, n) = {}^t(m + X n)\, Y^{-1} (m + X n) + {}^t n Y n,$$
 
 the value $H(\gamma, \gamma) = {}^t \bar\gamma\, Y^{-1} \gamma$ at $\gamma = m + \Omega n$ of the
 hermitian form $H(z, z') = {}^t \bar z\, Y^{-1} z'$ on $\mathbb{C}^g$, and let $\rho(\Omega) =
-\min_{(m, n) \ne (0, 0)} \sqrt{N(m, n)}$. With $\lambda_1(Y^{-1})$ the first minimum of $Y^{-1}$
-([Minima of the integer lattice for a positive definite matrix](lattice-minima-of-a-positive-definite-matrix.md)),
+\min_{(m, n) \ne (0, 0)} \sqrt{N(m, n)}$. With $\lambda_1(Y^{-1}) = \min_{m \in \mathbb{Z}^g
+\setminus \{0\}} \sqrt{{}^t m Y^{-1} m}$ the
+[first minimum](../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum.md)
+of $\mathbb{Z}^g$ for the norm of $Y^{-1}$,
 
 $$\min\Bigl(\rho(\Omega), \sqrt{\frac{\pi}{3g}}\Bigr) = \min\Bigl(\lambda_1(Y^{-1}),
 \sqrt{\frac{\pi}{3g}}\Bigr).$$
@@ -30,7 +32,8 @@ the Lean library, which has no page yet.
 
 ## Depends on
 
-- [Minima of the integer lattice for a positive definite matrix](lattice-minima-of-a-positive-definite-matrix.md)
+- [First minimum](../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum.md),
+  for $\lambda_1(Y^{-1})$
 
 ## Proof depends on
 

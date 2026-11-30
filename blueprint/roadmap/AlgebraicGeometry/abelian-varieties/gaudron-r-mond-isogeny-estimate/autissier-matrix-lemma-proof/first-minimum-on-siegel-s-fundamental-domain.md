@@ -3,8 +3,11 @@
 Let $g \ge 1$ and let $\Omega$ be a point of Siegel's fundamental domain $\mathfrak{F}_g$: a
 symmetric complex $g \times g$ matrix with positive definite imaginary part, reduced in the sense
 of Siegel (conditions S. 1–S. 3 of Igusa, *Theta functions*, Chapter V, §4). Let $Y =
-\operatorname{Im} \Omega$ and $\lambda_1(Y)$ its first minimum
-([Minima of the integer lattice for a positive definite matrix](lattice-minima-of-a-positive-definite-matrix.md)).
+\operatorname{Im} \Omega$ and $\lambda_1(Y) = \min_{m \in \mathbb{Z}^g \setminus \{0\}} \sqrt{{}^t m Y
+m}$ the
+[first minimum](../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum.md)
+of $\mathbb{Z}^g$ for the norm of $Y$ (its square is `Matrix.PosDef.succMin` at the index $0$ in
+the Lean library).
 Then
 
 $$\lambda_1(Y)^2 \ge \frac{\sqrt 3}{2},$$
@@ -22,7 +25,8 @@ once the pages of these declarations are written.
 
 ## Depends on
 
-- [Minima of the integer lattice for a positive definite matrix](lattice-minima-of-a-positive-definite-matrix.md)
+- [First minimum](../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum.md),
+  for $\lambda_1(Y)$
 
 ## Sources
 

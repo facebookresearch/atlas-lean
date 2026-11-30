@@ -1,8 +1,8 @@
 # Mean square distance to the integer lattice
 
-Let $g \ge 1$ and $Y$ a real symmetric positive definite $g \times g$ matrix, with the distance
-$\psi_Y$ to $\mathbb{Z}^g$ and the inhomogeneous minimum $\mu(Y)$ of
-[Minima of the integer lattice for a positive definite matrix](lattice-minima-of-a-positive-definite-matrix.md).
+Let $g \ge 1$ and $Y$ a real symmetric positive definite $g \times g$ matrix, with the
+[distance](distance-to-the-integer-lattice.md) $\psi_Y$ to $\mathbb{Z}^g$ and the
+[inhomogeneous minimum](inhomogeneous-minimum.md) $\mu(Y)$.
 Let $\nu$ be the Lebesgue measure on $\mathbb{R}^g$ and $F = [0, 1]^g$. Then
 
 $$\int_F \psi_Y(x)^2 \, d\nu(x) \ge \frac{\mu(Y)^2}{3}.$$
@@ -21,7 +21,8 @@ fundamental domain counted $2^g$ times with the measure multiplied by $2^g$. Hen
 
 ## Depends on
 
-- [Minima of the integer lattice for a positive definite matrix](lattice-minima-of-a-positive-definite-matrix.md)
+- [Distance to the integer lattice for a positive definite matrix](distance-to-the-integer-lattice.md)
+- [Inhomogeneous minimum of a positive definite matrix](inhomogeneous-minimum.md)
 
 ## Sources
 

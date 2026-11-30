@@ -2,7 +2,7 @@
 
 Let $g \ge 1$, $Y$ a real symmetric positive definite $g \times g$ matrix, $\psi_Y$ the distance
 to $\mathbb{Z}^g$ for the norm $\lVert \cdot \rVert_Y$
-([Minima of the integer lattice for a positive definite matrix](lattice-minima-of-a-positive-definite-matrix.md)),
+([Distance to the integer lattice for a positive definite matrix](distance-to-the-integer-lattice.md)),
 and $f_Y$ the [periodized Gaussian](periodized-gaussian.md). Let $\nu$ be the Lebesgue measure on
 $\mathbb{R}^g$ and $F = [0, 1]^g$.
 
@@ -22,7 +22,7 @@ Y} \int_{\mathbb{R}^g} \exp\bigl(-\pi t \lVert x \rVert_Y^2\bigr) \, d\nu(x)\Big
 
 ## Depends on
 
-- [Minima of the integer lattice for a positive definite matrix](lattice-minima-of-a-positive-definite-matrix.md),
+- [Distance to the integer lattice for a positive definite matrix](distance-to-the-integer-lattice.md),
   for $\psi_Y$
 - [The periodized Gaussian of a positive definite matrix](periodized-gaussian.md)
 

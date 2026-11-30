@@ -1,4 +1,4 @@
-# Autissier's matrix lemma
+# Autissier's matrix lemma and its proof
 
 The pages follow P. Autissier, *Un lemme matriciel effectif*, which bounds the stable Faltings
 height of a principally polarized abelian variety over a number field from below by its
@@ -14,7 +14,8 @@ inequality and Parseval's formula.
 - [Autissier's lower bound for the height by the injectivity diameters](height-lower-bound-by-injectivity-diameters.md)
 - [Bost's lower bound for the height by Autissier's invariant](bost-lower-bound-by-the-invariant-i.md)
 - [Lower bound for Autissier's invariant](lower-bound-for-the-invariant-i.md)
-- [Minima of the integer lattice for a positive definite matrix](lattice-minima-of-a-positive-definite-matrix.md)
+- [Distance to the integer lattice for a positive definite matrix](distance-to-the-integer-lattice.md)
+- [Inhomogeneous minimum of a positive definite matrix](inhomogeneous-minimum.md)
 - [Inhomogeneous minimum and the first minimum of the inverse matrix](inhomogeneous-minimum-and-first-minimum-of-the-inverse.md)
 - [Mean square distance to the integer lattice](mean-square-distance-to-the-integer-lattice.md)
 - [The periodized Gaussian of a positive definite matrix](periodized-gaussian.md)
@@ -28,10 +29,10 @@ inequality and Parseval's formula.
 - [Bost's bound by integrals of theta functions](bost-theta-integral-bound.md)
 - [Complex uniformization, Riemann form and injectivity diameter](complex-uniformization-and-riemann-form.md)
 
-Several steps use statements about the Siegel upper half space, Siegel's fundamental domain and
-the norm of the theta function that the Lean library proves but that have no pages yet; each proof
-names them in its prose, and those steps get dependency links once the pages of these declarations
-are written.
+Several steps use statements about the Siegel upper half space, Siegel's fundamental domain, the
+norm of the theta function and the first successive minimum of a positive definite matrix that the
+Lean library proves but that have no pages yet; each proof names them in its prose, and those steps
+get dependency links once the pages of these declarations are written.
 
 ## Sources
 
