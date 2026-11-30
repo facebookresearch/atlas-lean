@@ -18,12 +18,17 @@ public import MathlibExt.NumberTheory.LSeries.QuadraticZetaQuotientCoefficients
 * `MetaMathlibExt.norm_coeff_le_zeta_two_mul_sub_one_sq_of_isSatakePair`: for Satake parameters of
   absolute value `1`, `∏_p ((1 - α_p² p^{1-2s})(1 - β_p² p^{1-2s}))^{-1} ≪ ζ(2s - 1)²`;
 * `MetaMathlibExt.norm_coeff_le_dedekindZeta_div_zeta_sq`: for `|γ(p)|, |η(p)| ≤ 1`,
-  `∏_p (1 + γ(p) u)(1 + η(p) u)/((1 - χ(p)γ(p) u)(1 - χ(p)η(p) u)) ≪ (ζ_K(s - 1/2)/ζ(2s - 1))²`,
-  `u = p^{1/2-s}`;
+  `∏_p (1 + γ(p) u)(1 + η(p) u)/((1 - χ(p)γ(p) u)(1 - χ(p)η(p) u)) ≪ (∑_n √n ν_D(n) n^{-s})²`,
+  `u = p^{1/2-s}`, `ν_D = |μ| ⋆ χ`; for `D ≠ 1` and `K = ℚ(√D)`, `ζ_K(s) = ζ(s) L(s, χ)` makes
+  `∑_n √n ν_D(n) n^{-s}` the series `ζ_K(s - 1/2)/ζ(2s - 1)` (Oesterlé §1.1 and (1.3.2), stated
+  there for imaginary `K`), an identification not proved here;
 
 where `A ≪ B` means that each coefficient of `A` is at most the corresponding coefficient of `B` in
-absolute value. These are the two halves of condition (C1) of Oesterlé's form of Goldfeld's
-criterion for `Ψ = L(f, s) L(f ⊗ λ, s)` and `G = L(f ⊗ χ, s)/L(f ⊗ λ, s)`.
+absolute value; the products are written for the Dirichlet series whose coefficients the
+declarations bound, and their Euler products are not proved here. These are the coefficient
+bounds behind the two halves of condition (C1) of Oesterlé's form of Goldfeld's criterion for
+`Ψ = L(f, s) L(f ⊗ λ, s)` and `G = L(f ⊗ χ, s)/L(f ⊗ λ, s)`; those identifications are not proved
+here either.
 
 Both series are Dirichlet convolutions of series whose coefficients are bounded termwise: for `Ψ`
 by `|c(m)| = 1`, and for `G` by `|γ(n)| ≤ 1` after grouping `|μ| γ √· ⋆ χ γ √·` into
@@ -91,7 +96,8 @@ the absolute value of the `n`-th coefficient of `Ψ`, `(sqCoeff c ⍟ sqCoeff c'
 
 For a normalized newform `f` of weight two, `Ψ` is `L(f, s) L(f ⊗ λ, s)` at the primes not dividing
 the level, `λ` being completely multiplicative with `λ(p) = -1`: the first half of condition (C1)
-of Oesterlé's form of Goldfeld's criterion.
+of Oesterlé's form of Goldfeld's criterion. This declaration proves only the coefficient bound;
+the Euler product of `Ψ` and its identification with `L(f, s) L(f ⊗ λ, s)` are not proved here.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, condition (C1) of §3 and §4.1, Proposition 2. -/
@@ -120,13 +126,15 @@ private theorem norm_le_one_of_norm_prime_le_one (c : ℕ →*₀ ℂ) (hc : ∀
     rw [map_mul, norm_mul]
     exact (mul_le_mul (iha ha) (ihb hb) (norm_nonneg _) zero_le_one).trans_eq (one_mul 1)
 
--- The coefficients of `∏_p (1 + γ(p) p^{1/2-s}) / (1 - χ(p) γ(p) p^{1/2-s})`: the Dirichlet
--- convolution of `|μ(n)| γ(n) √n` and `χ(n) γ(n) √n`.
+-- The Dirichlet convolution of `|μ(n)| γ(n) √n` and `χ(n) γ(n) √n`; its Dirichlet series is
+-- formally `∏_p (1 + γ(p) p^{1/2-s}) / (1 - χ(p) γ(p) p^{1/2-s})`, an Euler product not proved
+-- here.
 noncomputable def twistedFactorCoeff (D : ℤ) (γ : ℕ →*₀ ℂ) : ℕ → ℂ :=
   (fun n => ((|ArithmeticFunction.moebius n| : ℤ) : ℂ) * γ n * (Real.sqrt n : ℂ)) ⍟
     (fun n => (kroneckerSym D n : ℂ) * γ n * (Real.sqrt n : ℂ))
 
--- The coefficients `√n ν_D(n)` of `ζ_K(s - 1/2)/ζ(2s - 1)`, `ν_D = |μ| ⋆ χ_D`.
+-- The coefficients `√n ν_D(n)` of `∑_n √n ν_D(n) n^{-s}`, `ν_D = |μ| ⋆ χ_D`. For `D ≠ 1` and
+-- `K = ℚ(√D)` this series is `ζ_K(s - 1/2)/ζ(2s - 1)`, an identification not proved here.
 noncomputable def dedekindZetaQuotientCoeff (D : ℤ) (n : ℕ) : ℝ :=
   Real.sqrt n * (AbsMoebiusKronecker.nu D n : ℝ)
 
@@ -158,17 +166,20 @@ private theorem norm_twistedFactorCoeff_le {D : ℤ} (hD : IsFundamentalDiscrimi
 
 /-- **Coefficientwise bound for `L(f ⊗ χ, s) / L(f ⊗ λ, s)`.** Let `D` be a fundamental
 discriminant with Kronecker symbol `χ(n) = (D/n)`, and let `γ`, `η` be completely multiplicative
-with `|γ(p)| ≤ 1` and `|η(p)| ≤ 1` at every prime `p`. Then the Dirichlet series
-$$G(s) = \prod_p \frac{(1 + \gamma(p) p^{1/2-s})(1 + \eta(p) p^{1/2-s})}
+with `|γ(p)| ≤ 1` and `|η(p)| ≤ 1` at every prime `p`. Then the Dirichlet series `G(s)`, the
+product of `∑_n |μ(n)| γ(n) √n n^{-s}`, `∑_n χ(n) γ(n) √n n^{-s}` and the same two series for `η`
+(`twistedFactorCoeff`), formally the Euler product
+$$\prod_p \frac{(1 + \gamma(p) p^{1/2-s})(1 + \eta(p) p^{1/2-s})}
   {(1 - \chi(p)\gamma(p) p^{1/2-s})(1 - \chi(p)\eta(p) p^{1/2-s})},$$
-the product of `∑_n |μ(n)| γ(n) √n n^{-s}`, `∑_n χ(n) γ(n) √n n^{-s}` and the same two series for
-`η` (`twistedFactorCoeff`), is dominated, coefficient by coefficient, by
-`(ζ_K(s - 1/2)/ζ(2s - 1))²`, whose coefficients are those of the square of `∑_n √n ν_D(n) n^{-s}`
+is dominated, coefficient by coefficient, by the square of `∑_n √n ν_D(n) n^{-s}`
 (`dedekindZetaQuotientCoeff`), `ν_D = |μ| ⋆ χ` (`MetaMathlibExt.AbsMoebiusKronecker.nu`).
 
-For a normalized newform `f` of weight two and level prime to `D`, `G` is
-`L(f ⊗ χ, s) / L(f ⊗ λ, s)`: the second half of condition (C1) of Oesterlé's form of Goldfeld's
-criterion.
+For a normalized newform `f` of weight two and level prime to `D`, Oesterlé applies this with
+`G = L(f ⊗ χ, s) / L(f ⊗ λ, s)`: the second half of condition (C1) of his form of Goldfeld's
+criterion. For `D ≠ 1` and `K = ℚ(√D)`, `ζ_K(s) = ζ(s) L(s, χ)` makes `∑_n √n ν_D(n) n^{-s}` the
+series `ζ_K(s - 1/2)/ζ(2s - 1)` (Oesterlé §1.1 and (1.3.2), stated there for imaginary `K`); this
+declaration does not prove that identification, the Euler product of `G`, or its identification
+with `L(f ⊗ χ, s)/L(f ⊗ λ, s)`.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, condition (C1) of §3 and §4.1, Proposition 2. -/
