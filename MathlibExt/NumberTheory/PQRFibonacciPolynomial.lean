@@ -391,12 +391,9 @@ public theorem pqRFibonacci_succ_eq_right {R : Type*} [CommSemiring R] {r n : �
         + q * y * pqRFibonacci r (q * x) (q ^ (m + 1) * y) p q m (n - r) := by
   exact pqRFibonacci_succ_of_pascal (pqBinomial_succ_succ_swap p q) (by omega) x y m
 
-private theorem choose_two_succ (d : ℕ) : (d + 1).choose 2 = d.choose 2 + d := by
-  rw [Nat.choose_succ_succ' d 1, Nat.choose_one_right, add_comm]
-
 private theorem pqRFibonacci_qExponent (m k : ℕ) :
     (k + 1).choose 2 + m * k.choose 2 = (m + 1) * k.choose 2 + k := by
-  rw [choose_two_succ]
+  rw [Nat.choose_succ_succ' k 1, Nat.choose_one_right]
   ring
 
 -- Removing the p- and q-powers contributed by the rescaled x and y aligns the weights.
@@ -405,7 +402,7 @@ private theorem pqRFibonacciWeight_div {K : Type*} [Field K] (x y p q : K)
     pqRFibonacciWeight (x / p) (y / q) p q m d k =
       p ^ d.choose 2 * q ^ ((m + 1) * k.choose 2) * pqBinomial p q (d + k) k * x ^ d * y ^ k := by
   unfold pqRFibonacciWeight
-  rw [choose_two_succ, pqRFibonacci_qExponent]
+  rw [Nat.choose_succ_succ' d 1, Nat.choose_one_right, pqRFibonacci_qExponent]
   simp only [pow_add, div_pow]
   calc
     _ = p ^ d.choose 2 * q ^ ((m + 1) * k.choose 2) * pqBinomial p q (d + k) k *
