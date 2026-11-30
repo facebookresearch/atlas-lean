@@ -12,7 +12,7 @@ $K$ is chosen by inspecting solution stability (silhouette score of the replicat
 
 ## Depends on
 
-- [Reconstruction matrix in nonnegative matrix factorization](../../../../cancer-genomics/mutational-signatures-and-bayesian-nmf/recon.md)
+- [Reconstruction matrix in nonnegative matrix factorization](../../../../../cancer-genomics/mutational-signatures-and-bayesian-nmf/recon.md)
 
 ## Expansion
 

@@ -14,7 +14,7 @@ where $Y_i = \sum_j y_{ij}$. Moreover, $\omega_i \mid y_i, \upsilon_i \sim \math
 
 ## Proof depends on
 
-- [Pooled Gamma–Poisson conjugacy](../../../../../Probability/bayesian-statistics/gamma-poisson-counts-and-empirical-bayes-shrinka/pooled-posterior-eq-gamma-pdfreal.md)
+- [Pooled Gamma–Poisson conjugacy](../../../../../../Probability/bayesian-statistics/gamma-poisson-counts-and-empirical-bayes-shrinka/pooled-posterior-eq-gamma-pdfreal.md)
 
 ## Expansion
 
