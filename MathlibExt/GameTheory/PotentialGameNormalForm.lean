@@ -24,13 +24,16 @@ namespace without finiteness and proves Rosenthal's theorem with them. The strat
 `StrategicGame` has payoffs, and its cost view `StrategicGame.cost` is minus the payoff
 (`MathlibExt.GameTheory.NormalForm`).
 
-Under the finiteness assumptions the two vocabularies agree. In a strategic-form game, an exact
-potential `Φ` of the costs is, read for payoffs, the exact potential `-Φ` in the orientation of
-Monderer and Shapley; Nash equilibria are the pure Nash equilibria of the costs, a game with
-finitely many profiles and an exact potential has a Nash equilibrium, and the last profile of a
-maximal improvement path is a Nash equilibrium. For congestion games, Rosenthal's potential gives
-the finite improvement property, and every maximal improvement path ends at a pure Nash
-equilibrium.
+Under the finiteness assumptions the two vocabularies agree. In a strategic-form game with
+finitely many players and finite nonempty strategy sets, an exact potential `Φ` of the costs is,
+read for payoffs, the exact potential `-Φ` in the orientation of Monderer and Shapley; Nash
+equilibria are the pure Nash equilibria of the costs, a game with finitely many profiles and an
+exact potential has a Nash equilibrium, and the last profile of a finite strict improvement path
+that cannot be extended is a pure Nash equilibrium (an endpoint statement; it does not say play
+reaches such a path, and improvement cycles can run forever in general). For congestion games,
+Rosenthal's potential gives the finite improvement property: there is no infinite sequence of
+strictly improving moves, so improvement paths terminate, and the same endpoint statement
+applies to their last profiles.
 
 ## Main results
 
@@ -40,12 +43,13 @@ equilibrium.
 * `PotentialGame.isPureNash_cost_iff_isNash`, `PotentialGame.isPureNash_iff_isNash_ofCost`:
   Nash equilibria of strategic-form games and of games given by costs.
 * `PotentialGame.IsExactPotential.exists_isNash`: Monderer–Shapley, Corollary 2.2.
-* `StrategicGame.isNash_of_isMaximalImprovementPath`: maximal improvement paths end at Nash
-  equilibria.
+* `StrategicGame.isNash_of_isMaximalImprovementPath`: the last profile of a finite strict
+  improvement path that cannot be extended is a Nash equilibrium.
 * `PotentialGame.CongestionGame.isExactPotential_potential_root`,
-  `PotentialGame.CongestionGame.wellFounded_improvingMove`,
-  `PotentialGame.CongestionGame.isPureNash_of_isMaximalImprovementPath`: Rosenthal's theorem in
-  the root vocabulary, the finite improvement property and the end of maximal improvement paths.
+  `PotentialGame.CongestionGame.wellFounded_improvingMove`: Rosenthal's theorem in the root
+  vocabulary and the finite improvement property (termination). Combined with the general
+  endpoint theorem `maximal_improvement_path_ends_at_nash`, maximal improvement paths in a
+  congestion game end at pure Nash equilibria.
 
 ## References
 
@@ -158,21 +162,15 @@ theorem wellFounded_improvingMove [Finite R] [∀ i, Finite (S i)] :
   cases nonempty_fintype R
   exact G.isExactPotential_potential.wellFounded_improvingMove
 
-/-- In a congestion game every maximal improvement path ends at a pure Nash equilibrium. -/
-theorem isPureNash_of_isMaximalImprovementPath [∀ i, Fintype (S i)] [∀ i, Nonempty (S i)]
-    {path : List (∀ i, S i)} {s : ∀ i, S i} (hmax : IsMaximalImprovementPath G.cost path)
-    (hlast : path.getLast? = some s) : IsPureNash G.cost s := by
-  exact isPureNash_iff_root.mpr
-    (_root_.maximal_improvement_path_ends_at_nash hmax hlast)
-
 end CongestionGame
 
 end PotentialGame
 
 namespace StrategicGame
 
-/-- The last profile of a maximal improvement path of the costs of `G` is a Nash equilibrium of
-`G` (`maximal_improvement_path_ends_at_nash` for the strategic-form game). -/
+/-- In a game with finitely many players and finite nonempty strategy sets, the last profile
+of a finite strict improvement path of the costs of `G` that cannot be extended is a Nash
+equilibrium of `G` (`maximal_improvement_path_ends_at_nash` for the strategic-form game). -/
 theorem isNash_of_isMaximalImprovementPath {ι : Type*} [Fintype ι] [DecidableEq ι]
     {S : ι → Type*} [∀ i, Fintype (S i)] (G : StrategicGame ι S) {path : List (∀ i, S i)}
     {σ : ∀ i, S i} (hmax : @IsMaximalImprovementPath ι _ _ S _ G.strategy_nonempty G.cost path)
