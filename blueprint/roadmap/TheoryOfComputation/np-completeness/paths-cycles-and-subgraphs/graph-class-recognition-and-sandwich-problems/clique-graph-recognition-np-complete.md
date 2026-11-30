@@ -4,7 +4,7 @@ The CLIQUE GRAPH (clique graph recognition) decision problem belongs to NP, and 
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-The proof has two independent parts: [CLIQUE GRAPH (clique graph recognition) belongs to NP](clique-graph-recognition-mem-np.md), and [SAT reduces to CLIQUE GRAPH (clique graph recognition)](sat-dec-poly-many-one-red-clique-graph-r.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+The proof has two independent parts: [CLIQUE GRAPH (clique graph recognition) belongs to NP](part-03/clique-graph-recognition-mem-np.md), and [SAT reduces to CLIQUE GRAPH (clique graph recognition)](part-03/sat-dec-poly-many-one-red-clique-graph-r.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Depends on
 
@@ -13,8 +13,8 @@ The proof has two independent parts: [CLIQUE GRAPH (clique graph recognition) be
 
 ## Proof depends on
 
-- [CLIQUE GRAPH (clique graph recognition) belongs to NP](clique-graph-recognition-mem-np.md)
-- [SAT reduces to CLIQUE GRAPH (clique graph recognition)](sat-dec-poly-many-one-red-clique-graph-r.md)
+- [CLIQUE GRAPH (clique graph recognition) belongs to NP](part-03/clique-graph-recognition-mem-np.md)
+- [SAT reduces to CLIQUE GRAPH (clique graph recognition)](part-03/sat-dec-poly-many-one-red-clique-graph-r.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
