@@ -11,8 +11,9 @@ The statement of `exists_positive_degree_equation_of_homogeneous_cycle` is adapt
 `lean/ComparatorChallenges/Nagata.lean` in OpenAI's `openai/math` repository
 (https://github.com/openai/math), revision `3344da59991ed94f9ba711217b29c1d760badfa6`, under the
 Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0). The source file carries
-no copyright notice and names no individual authors. The source states the result without a
-proof; no source Lean proof is included.
+no copyright notice and names no individual authors. That file states the result without a proof.
+The same repository proves it in `lean/OAI/AlgebraicGeometry/PlaneCurves/IdealCycles.lean`; that
+proof is not used, and the proof here follows the proof outline on the theorem's blueprint page.
 Authors: OpenAI (project attribution in lean/formalization.yaml).
 -/
 
