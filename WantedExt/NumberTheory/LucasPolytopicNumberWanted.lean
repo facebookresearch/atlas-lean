@@ -16,7 +16,11 @@ public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 public import MathlibExt.NumberTheory.LucasnomialSum
 public import MathlibExt.NumberTheory.LucasSequence
+public import MathlibExt.NumberTheory.LucasTetrahedralRecurrence
 public import MathlibExt.NumberTheory.PellNumberSequence
+public import MathlibExt.NumberTheory.LucasPolytopicNumberHasSumInvLucasBracketMulSucc
+public import MathlibExt.NumberTheory.LucasPolytopicNumberEvenLambertSeries
+public import MathlibExt.NumberTheory.LucasPolytopicNumberDerivative
 
 /-!
 # Simplicial `d`-polytopic numbers on Lucas sequences
@@ -28,8 +32,10 @@ The bracket `{n}_{s,t}` is `lucasBracket P n` and the fibonomial `[n, k]_{s,t}` 
 `lucasnomial P n k` from `MathlibExt.NumberTheory.LucasPolytopicNumber`. The constants
 `φ_{s,t}`, `φ'_{s,t}` are the two roots of `x ^ 2 - s x - t`; in the polynomial identities
 they are any real pair with `φ + φ' = s` and `φ φ' = -t` (each identity was checked for both
-orderings), and in the series identities they are the paper's
-`φ = (s + √(s ^ 2 + 4 t)) / 2`, `φ' = (s - √(s ^ 2 + 4 t)) / 2`. The paper's `q` is
+orderings), and in the series identity they are the paper's
+`φ = (s + √(s ^ 2 + 4 t)) / 2`, `φ' = (s - √(s ^ 2 + 4 t)) / 2`. The series identity
+`hasSum_inv_lucasBracket_mul_succ` is proved in
+`MathlibExt.NumberTheory.LucasPolytopicNumberHasSumInvLucasBracketMulSucc`. The paper's `q` is
 `φ' / φ` (stated in the proof of Theorem 13), so
 `(φ^d x; q)_{d+1} = ∏_{k ≤ d} (1 - φ^{d-k} φ'^k x)`.
 -/
@@ -120,93 +126,6 @@ public theorem_wanted sum_cubes_specializations (n : ℕ) :
           ((1 - q ^ k) / (1 - q)) ^ 2 =
         ((1 - q ^ (n + 1)) * (1 - q ^ n) / ((1 - q) * (1 - q ^ 2))) ^ 2
 
-/-- **Recurrence for the Lucas tetrahedral numbers.** Let $(s, t)$ be nondegenerate Lucas
-parameters, and write $\{n\}_{s,t}$ for the Lucas brackets and $\binom{n}{k}_{s,t}$ for the
-Lucasnomial coefficients. For every natural number $n$,
-$$\binom{n+3}{3}_{s,t} = st\binom{n+2}{3}_{s,t} + \{n+1\}_{s,t}\binom{n+2}{2}_{s,t}.$$
-
-Source: Ronald Orozco López, *Simplicial d-Polytopic Numbers Defined on Lucas Sequences*,
-Journal of Integer Sequences 28 (2025), Article 25.5.6, Theorem 7
-(`jis-2025-25.5.6-thm-7`). -/
-public theorem_wanted lucasTetrahedral_recurrence (P : LucasParameters) (n : ℕ) :
-    lucasnomial P (n + 3) 3 =
-      P.s * P.t * lucasnomial P (n + 2) 3 + lucasBracket P (n + 1) * lucasnomial P (n + 2) 2
-
-/-- **Lucas derivative.** For real numbers $\varphi$ and $\varphi'$, the Lucas derivative
-$D_{\varphi,\varphi'}$ sends a function $f : \mathbb{R} \to \mathbb{R}$ to the function whose
-value at $x \ne 0$ is $(f(\varphi x) - f(\varphi' x))/((\varphi - \varphi')x)$, read as $0$ when
-$\varphi = \varphi'$, and whose value at $0$ is the derivative $f'(0)$, read as $0$ when $f$ is
-not differentiable at $0$.
-
-In the paper $\varphi \ne \varphi'$ are the roots of $x^2 - sx - t$; its separate definition for
-$s^2 + 4t = 0$ is not covered.
-
-Source: Ronald Orozco López, *Simplicial d-Polytopic Numbers Defined on Lucas Sequences*,
-Journal of Integer Sequences 28 (2025), Article 25.5.6, Section 2 (definition of the
-Lucas-derivative). -/
-noncomputable def lucasDerivative (φ φ' : ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
-  if x = 0 then deriv f 0 else (f (φ * x) - f (φ' * x)) / ((φ - φ') * x)
-
-/-- **The Lucas derivative away from the origin.** For all real numbers $\varphi$, $\varphi'$
-and $x \ne 0$ and every function $f : \mathbb{R} \to \mathbb{R}$, the Lucas derivative
-$D_{\varphi,\varphi'}$ satisfies
-$D_{\varphi,\varphi'} f(x) = (f(\varphi x) - f(\varphi' x))/((\varphi - \varphi')x)$, where the
-quotient is read as $0$ when $\varphi = \varphi'$.
-
-Source: Ronald Orozco López, *Simplicial d-Polytopic Numbers Defined on Lucas Sequences*,
-Journal of Integer Sequences 28 (2025), Article 25.5.6, Section 2 (definition of the
-Lucas-derivative). -/
-theorem lucasDerivative_of_ne_zero (φ φ' : ℝ) (f : ℝ → ℝ) {x : ℝ} (hx : x ≠ 0) :
-    lucasDerivative φ φ' f x = (f (φ * x) - f (φ' * x)) / ((φ - φ') * x) := by
-  simp [lucasDerivative, hx]
-
-/-- **The Lucas derivative at the origin.** For all real numbers $\varphi$, $\varphi'$ and every
-function $f : \mathbb{R} \to \mathbb{R}$, the Lucas derivative $D_{\varphi,\varphi'}$ satisfies
-$D_{\varphi,\varphi'} f(0) = f'(0)$, where $f'(0)$ is read as $0$ when $f$ is not differentiable
-at $0$.
-
-Source: Ronald Orozco López, *Simplicial d-Polytopic Numbers Defined on Lucas Sequences*,
-Journal of Integer Sequences 28 (2025), Article 25.5.6, Section 2 (definition of the
-Lucas-derivative). -/
-theorem lucasDerivative_zero (φ φ' : ℝ) (f : ℝ → ℝ) :
-    lucasDerivative φ φ' f 0 = deriv f 0 := by
-  simp [lucasDerivative]
-
-/-- **The Lucas derivative of the identity.** For distinct real numbers $\varphi \ne \varphi'$,
-the Lucas derivative $D_{\varphi,\varphi'}$ of the identity function $y \mapsto y$ equals $1$ at
-every real number $x$.
-
-Source: Ronald Orozco López, *Simplicial d-Polytopic Numbers Defined on Lucas Sequences*,
-Journal of Integer Sequences 28 (2025), Article 25.5.6, Section 2 (definition of the
-Lucas-derivative). -/
-theorem lucasDerivative_id {φ φ' : ℝ} (h : φ ≠ φ') (x : ℝ) :
-    lucasDerivative φ φ' (fun y => y) x = 1 := by
-  by_cases hx : x = 0
-  · simp [lucasDerivative, hx]
-  · rw [lucasDerivative_of_ne_zero _ _ _ hx, ← sub_mul]
-    exact div_self (mul_ne_zero (sub_ne_zero.mpr h) hx)
-
-/-- **Iterated Lucas derivatives of $1/(1 - x)$.** Let $(s, t)$ be nondegenerate Lucas
-parameters, let $\varphi \ne \varphi'$ be real numbers with $\varphi + \varphi' = s$ and
-$\varphi\varphi' = -t$, write $D_{\varphi,\varphi'}$ for the Lucas derivative and
-$\{n\}_{s,t}!$ for the $s,t$-factorial. For every natural number $n$ and every real number $x$
-with $\prod_{k=0}^{n} (1 - \varphi^{n-k}\varphi'^k x) \ne 0$, the $n$-fold iterate of
-$D_{\varphi,\varphi'}$ applied to the function $y \mapsto 1/(1 - y)$ has value at $x$
-$$\frac{\{n\}_{s,t}!}{\prod_{k=0}^{n} (1 - \varphi^{n-k}\varphi'^k x)}.$$
-
-With $q = \varphi'/\varphi$ the denominator is the $q$-Pochhammer symbol
-$(\varphi^n x; q)_{n+1}$ of the paper, which states the identity for $n \ge 1$. Real distinct
-$\varphi, \varphi'$ exist only when $s^2 + 4t > 0$.
-
-Source: Ronald Orozco López, *Simplicial d-Polytopic Numbers Defined on Lucas Sequences*,
-Journal of Integer Sequences 28 (2025), Article 25.5.6, Theorem 8
-(`jis-2025-25.5.6-thm-8`). -/
-public theorem_wanted iterate_lucasDerivative_inv_one_sub (P : LucasParameters) (φ φ' : ℝ)
-    (hsum : φ + φ' = P.s) (hprod : φ * φ' = -P.t) (hne : φ ≠ φ') (n : ℕ) (x : ℝ)
-    (hx : ∏ k ∈ Finset.range (n + 1), (1 - φ ^ (n - k) * φ' ^ k * x) ≠ 0) :
-    (lucasDerivative φ φ')^[n] (fun y => 1 / (1 - y)) x =
-      lucasFactorial P n / ∏ k ∈ Finset.range (n + 1), (1 - φ ^ (n - k) * φ' ^ k * x)
-
 /-- **Generating function of the simplicial Lucas-polytopic numbers.** Let $(s, t)$ be
 nondegenerate Lucas parameters, let $\varphi, \varphi'$ be real numbers with
 $\varphi + \varphi' = s$ and $\varphi\varphi' = -t$, let $d$ be a natural number and write
@@ -255,50 +174,6 @@ public theorem_wanted lucasTriangular_sq_generatingFunction (P : LucasParameters
         PowerSeries.C (lucasBracket P 3 * φ ^ 3 * φ' ^ 3) * PowerSeries.X ^ 3 +
         PowerSeries.C (lucasBracket P 3 * φ ^ 7 * φ' ^ 3 - lucasBracket P 4 * φ ^ 6 * φ' ^ 3) *
           PowerSeries.X ^ 4
-
-/-- **Even-index Lucas-bracket series as Lambert series.** Let $(s, t)$ be nondegenerate Lucas
-parameters with $s > 0$ and $s^2 + 4t > 0$, write $\{n\}_{s,t}$ for the Lucas brackets, let
-$\varphi' = (s - \sqrt{s^2 + 4t})/2$ and let $L(x) = \sum_{n \ge 1} x^n/(1 - x^n)$ be the Lambert
-series. Then the series $\sum_{n \ge 1} t^n/\{2n\}_{s,t}$ converges absolutely, and its sum is
-$\sqrt{s^2 + 4t}\,\bigl(L(\varphi'^2/t) - L(\varphi'^4/t^2)\bigr)$.
-
-The hypotheses make $\varphi'$ real with $|\varphi'| < (s + \sqrt{s^2 + 4t})/2$, so both Lambert
-arguments lie in $(-1, 1)$.
-
-Source: Ronald Orozco López, *Simplicial d-Polytopic Numbers Defined on Lucas Sequences*,
-Journal of Integer Sequences 28 (2025), Article 25.5.6, Theorem 11
-(`jis-2025-25.5.6-thm-11`). -/
-public theorem_wanted hasSum_pow_div_lucasBracket_two_mul (P : LucasParameters) (hs : 0 < P.s)
-    (hdisc : 0 < P.s ^ 2 + 4 * P.t) :
-    HasSum (fun n : ℕ => P.t ^ (n + 1) / lucasBracket P (2 * (n + 1)))
-      (Real.sqrt (P.s ^ 2 + 4 * P.t) *
-        ((∑' n : ℕ, (((P.s - Real.sqrt (P.s ^ 2 + 4 * P.t)) / 2) ^ 2 / P.t) ^ (n + 1) /
-            (1 - (((P.s - Real.sqrt (P.s ^ 2 + 4 * P.t)) / 2) ^ 2 / P.t) ^ (n + 1))) -
-          ∑' n : ℕ, (((P.s - Real.sqrt (P.s ^ 2 + 4 * P.t)) / 2) ^ 4 / P.t ^ 2) ^ (n + 1) /
-            (1 - (((P.s - Real.sqrt (P.s ^ 2 + 4 * P.t)) / 2) ^ 4 / P.t ^ 2) ^ (n + 1))))
-
-/-- **Sum of reciprocals of products of consecutive Lucas brackets.** Let $(s, t)$ be
-nondegenerate Lucas parameters with $s > 0$, $s^2 + 4t > 0$ and $|t| > 1$, write $\{n\}_{s,t}$
-for the Lucas brackets and let $\varphi = (s + \sqrt{s^2 + 4t})/2$. Then the series
-$\sum_{n \ge 1} 1/(\{n\}_{s,t}\{n+1\}_{s,t})$ converges absolutely, and its sum is
-$\varphi - (1 + t)\ln_{s,t}(1 + \varphi/t)$, where
-$\ln_{s,t}(1 + \varphi/t) = -\sum_{n \ge 1} (-\varphi/t)^n/\{n\}_{s,t}$ is the Lucas logarithm.
-
-The hypotheses $s > 0$ and $s^2 + 4t > 0$ make $\varphi$ real with $0 < |q| < 1$, where
-$q = \varphi'/\varphi$ and $\varphi' = (s - \sqrt{s^2 + 4t})/2$; and $|t| > 1$ puts $-\varphi/t$ in
-the paper's convergence range $(-|\varphi|, |\varphi|)$ of the Lucas logarithm. Without
-$|t| > 1$ the logarithm series diverges: for $s = t = 1$ its terms $(-\varphi)^n/F_n$, with $F_n$
-the Fibonacci numbers, do not tend to $0$.
-
-Source: Ronald Orozco López, *Simplicial d-Polytopic Numbers Defined on Lucas Sequences*,
-Journal of Integer Sequences 28 (2025), Article 25.5.6, Theorem 13
-(`jis-2025-25.5.6-thm-13`). -/
-public theorem_wanted hasSum_inv_lucasBracket_mul_succ (P : LucasParameters) (hs : 0 < P.s)
-    (hdisc : 0 < P.s ^ 2 + 4 * P.t) (ht : 1 < |P.t|) :
-    HasSum (fun n : ℕ => 1 / (lucasBracket P (n + 1) * lucasBracket P (n + 2)))
-      ((P.s + Real.sqrt (P.s ^ 2 + 4 * P.t)) / 2 -
-        (1 + P.t) * -∑' n : ℕ, (-((P.s + Real.sqrt (P.s ^ 2 + 4 * P.t)) / 2) / P.t) ^ (n + 1) /
-          lucasBracket P (n + 1))
 
 end
 
