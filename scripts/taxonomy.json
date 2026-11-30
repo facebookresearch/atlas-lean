@@ -4492,7 +4492,7 @@
   "Mathlib/AlgebraicGeometry/Morphisms/ClosedImmersion": {"to": "AlgebraicGeometry/schemes-and-morphisms", "title": "Closed and open immersions"},
   "Mathlib/AlgebraicGeometry/Morphisms/Constructors": {"to": "AlgebraicGeometry/schemes-and-morphisms", "title": "Zariski-local properties of morphisms"},
   "Mathlib/AlgebraicGeometry/Morphisms/Descent": {"to": "AlgebraicGeometry/schemes-and-morphisms", "title": "Flat descent for properties of morphisms"},
-  "Mathlib/AlgebraicGeometry/Morphisms/Etale": {"to": "AlgebraicGeometry/schemes-and-morphisms", "title": "Étale morphisms"},
+  "Mathlib/AlgebraicGeometry/Morphisms/Etale": {"to": "AlgebraicGeometry/schemes-and-morphisms", "title": "Etale morphisms"},
   "Mathlib/AlgebraicGeometry/Morphisms/Finite": {"to": "AlgebraicGeometry/schemes-and-morphisms", "title": "Finite morphisms"},
   "Mathlib/AlgebraicGeometry/Morphisms/FinitePresentation": {"to": "AlgebraicGeometry/schemes-and-morphisms", "title": "Morphisms of finite type and finite presentation"},
   "Mathlib/AlgebraicGeometry/Morphisms/FiniteType": {"to": "AlgebraicGeometry/schemes-and-morphisms", "title": "Morphisms of finite type and finite presentation"},
