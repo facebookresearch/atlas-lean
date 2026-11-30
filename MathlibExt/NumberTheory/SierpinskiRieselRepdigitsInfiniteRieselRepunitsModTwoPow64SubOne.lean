@@ -284,7 +284,7 @@ private theorem isRiesel_of_residues {b t : ℕ} (hb2 : 2 ≤ b)
         rw [Finset.sum_congr rfl hterm, hsum1]
         exact ht2
       exact Nat.odd_iff.mpr hNmod2
-  refine ⟨hoddN, ?_⟩
+  refine IsRieselNumber.intro hoddN ?_
   intro n hn1
   have h2n : (2 : ℕ) ≤ 2 ^ n := by
     have h := pow_le_pow_right₀ (by decide : (1 : ℕ) ≤ 2) hn1
@@ -567,7 +567,7 @@ public theorem infinite_riesel_repunits_of_primitive_divisors (τ : ℕ) (p : �
   have htM : t ≡ 1 [MOD 2 * M] :=
     (by simpa only [t, add_zero] using ht₀M.add (hshift.of_dvd (dvd_mul_left (2 * M) P)))
   refine ⟨N, ⟨t, ht, rfl, ?_⟩, lt_of_le_of_lt (le_max_left _ _) (hBt.trans_le htN)⟩
-  refine ⟨?_, ?_⟩
+  refine IsRieselNumber.intro ?_ ?_
   · apply ZMod.natCast_eq_one_iff_odd.1
     change (repstring b 1 0 t : ZMod 2) = 1
     rw [repunit_cast_eq_sum hb2]

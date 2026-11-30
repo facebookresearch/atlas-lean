@@ -50,6 +50,12 @@ Riesel Repdigits and Repintegers*, INTEGERS 26 (2026), Article A12, abstract and
 public def IsRieselNumber (k : ℕ) : Prop :=
   Odd k ∧ ∀ n : ℕ, 1 ≤ n → ¬ (k * 2 ^ n - 1).Prime
 
+/-- **Riesel number from oddness and nonprimality.** An odd natural number `k` is a Riesel number
+if `k * 2 ^ n - 1` is not prime for every natural number `n ≥ 1`. -/
+public theorem IsRieselNumber.intro {k : ℕ} (hk : Odd k)
+    (h : ∀ n : ℕ, 1 ≤ n → ¬ (k * 2 ^ n - 1).Prime) : IsRieselNumber k :=
+  ⟨hk, h⟩
+
 /-- **$1$ is not a Sierpiński number.** The number $1$ is not a Sierpiński number, since
 $1 \cdot 2 + 1 = 3$ is prime.
 
