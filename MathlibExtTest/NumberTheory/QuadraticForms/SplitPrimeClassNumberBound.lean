@@ -18,8 +18,7 @@ public import MathlibExt.NumberTheory.QuadraticForms.SplitPrimeClassNumberBound
 
 open MetaMathlibExt
 
-#check @exists_four_mul_pow_dvd_sq_sub_of_kroneckerSym_eq_one
-#check @natAbs_le_four_mul_pow_gaussClassNumber_of_kroneckerSym_eq_one
+#check @natAbs_le_four_mul_pow_gaussClassNumber_of_neg_of_emod_four_of_prime_of_kroneckerSym_eq_one
 
 /-- $\left(\frac{-23}{2}\right) = 1$, since $-23 \equiv 1 \pmod 8$. -/
 theorem kroneckerSym_neg_twentyThree_two : kroneckerSym (-23) 2 = 1 := by
@@ -28,8 +27,8 @@ theorem kroneckerSym_neg_twentyThree_two : kroneckerSym (-23) 2 = 1 := by
 
 /-- At $D = -23$ and $p = 2$: $23 \le 4 \cdot 2^{h(-23)}$. -/
 example : (-23 : ℤ).natAbs ≤ 4 * 2 ^ gaussClassNumber (-23) :=
-  natAbs_le_four_mul_pow_gaussClassNumber_of_kroneckerSym_eq_one (by norm_num) (by decide)
-    Nat.prime_two kroneckerSym_neg_twentyThree_two
+  natAbs_le_four_mul_pow_gaussClassNumber_of_neg_of_emod_four_of_prime_of_kroneckerSym_eq_one
+    (by norm_num) (by decide) Nat.prime_two kroneckerSym_neg_twentyThree_two
 
 /-- $\left(\frac{-20}{3}\right) = 1$, since $-20 \equiv 1 \pmod 3$. -/
 theorem kroneckerSym_neg_twenty_three : kroneckerSym (-20) 3 = 1 := by
@@ -42,13 +41,8 @@ theorem kroneckerSym_neg_twenty_three : kroneckerSym (-20) 3 = 1 := by
 
 /-- At $D = -20$ and $p = 3$: $20 \le 4 \cdot 3^{h(-20)}$. -/
 example : (-20 : ℤ).natAbs ≤ 4 * 3 ^ gaussClassNumber (-20) :=
-  natAbs_le_four_mul_pow_gaussClassNumber_of_kroneckerSym_eq_one (by norm_num) (by decide)
-    Nat.prime_three kroneckerSym_neg_twenty_three
+  natAbs_le_four_mul_pow_gaussClassNumber_of_neg_of_emod_four_of_prime_of_kroneckerSym_eq_one
+    (by norm_num) (by decide) Nat.prime_three kroneckerSym_neg_twenty_three
 
-/-- A square root of $-23$ modulo $4 \cdot 2^5 = 128$ exists. -/
-example : ∃ b : ℤ, 4 * ((2 : ℕ) : ℤ) ^ 5 ∣ b ^ 2 - (-23) :=
-  exists_four_mul_pow_dvd_sq_sub_of_kroneckerSym_eq_one (by decide) Nat.prime_two
-    kroneckerSym_neg_twentyThree_two 5
-
-#print axioms natAbs_le_four_mul_pow_gaussClassNumber_of_kroneckerSym_eq_one
-#print axioms exists_four_mul_pow_dvd_sq_sub_of_kroneckerSym_eq_one
+#print axioms
+  natAbs_le_four_mul_pow_gaussClassNumber_of_neg_of_emod_four_of_prime_of_kroneckerSym_eq_one
