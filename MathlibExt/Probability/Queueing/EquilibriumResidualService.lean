@@ -11,6 +11,7 @@ module
 public import Mathlib.Probability.Distributions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.Layercake
+import MathlibExt.Probability.Distributions.ExponentialMemoryless
 import MathlibExt.Probability.Distributions.ExponentialMoments
 
 /-!
@@ -26,7 +27,7 @@ law is fixed by this construction. No renewal-process interpretation is asserted
 
 - Ivo Adan and Jacques Resing, *Queueing Systems*, lecture notes, Eindhoven University of
   Technology, 26 March 2015, §7.7, p. 71, the displays for $f_R(t)$ and $E(R^n)$;
-  §2.4.3, pp. 13–14, for the exponential distribution.
+  §2.4.3, p. 13, for the exponential distribution.
   https://www.win.tue.nl/~iadan/queueing.pdf
 -/
 
@@ -35,20 +36,11 @@ open scoped ENNReal
 
 namespace ProbabilityTheory
 
-private theorem ofReal_one_sub_cdf_eq_tail (μ : Measure ℝ) [IsProbabilityMeasure μ] (t : ℝ) :
-    ENNReal.ofReal (1 - cdf μ t) = μ (Ioi t) := by
-  rw [cdf_eq_real, ← probReal_univ (μ := μ), ← measureReal_compl measurableSet_Iic, compl_Iic,
-    Measure.real, ENNReal.ofReal_toReal (measure_ne_top μ _)]
-
 private theorem residual_eq_expMeasure {r : ℝ} (hr : 0 < r) :
     (volume.restrict (Ici 0)).withDensity
       (fun t ↦ expMeasure r (Ioi t) / (∫⁻ x, ENNReal.ofReal x ∂expMeasure r)) = expMeasure r := by
   let _ := isProbabilityMeasure_expMeasure hr
-  have hae : ∀ᵐ x ∂expMeasure r, 0 ≤ x := by
-    simp only [ae_iff, not_le]
-    change expMeasure r (Iio 0) = 0
-    rw [expMeasure, gammaMeasure, withDensity_apply _ measurableSet_Iio]
-    exact lintegral_exponentialPDF_of_nonpos le_rfl
+  have hae : ∀ᵐ x ∂expMeasure r, 0 ≤ x := ae_nonneg_gammaMeasure 1 r
   have hm : (∫⁻ x, ENNReal.ofReal x ∂expMeasure r) = ENNReal.ofReal r⁻¹ := by
     have hi : Integrable (fun x : ℝ ↦ x) (expMeasure r) := integrable_id_expMeasure hr
     rw [← ofReal_integral_eq_lintegral_ofReal hi hae, integral_id_expMeasure hr]
@@ -58,7 +50,8 @@ private theorem residual_eq_expMeasure {r : ℝ} (hr : 0 < r) :
   change (Ici (0 : ℝ)).indicator (fun x ↦ expMeasure r (Ioi x) / ENNReal.ofReal r⁻¹) t =
     exponentialPDF r t
   by_cases ht : 0 ≤ t
-  · rw [indicator_of_mem ht, ← ofReal_one_sub_cdf_eq_tail, cdf_expMeasure_eq hr, ite_eq_left ht,
+  · rw [indicator_of_mem ht, ← ENNReal.ofReal_toReal (measure_ne_top (expMeasure r) (Ioi t)),
+      ← measureReal_def, survival_eq_one_sub_cdf, cdf_expMeasure_eq hr, ite_eq_left ht,
       sub_sub_cancel, exponentialPDF_of_nonneg ht, ← ENNReal.ofReal_div_of_pos (inv_pos.mpr hr),
       div_inv_eq_mul, mul_comm]
   · rw [indicator_of_notMem (show t ∉ Ici (0 : ℝ) from ht),
@@ -86,7 +79,9 @@ public theorem equilibrium_residual_service (μ : Measure ℝ) [IsProbabilityMea
           (∫⁻ x, ENNReal.ofReal (x ^ (n + 1)) ∂μ) / ((↑(n + 1) : ℝ≥0∞) * m)) ∧
       (∀ r > 0, μ = expMeasure r → ρ = μ) := by
   intro m ρ
-  refine ⟨ofReal_one_sub_cdf_eq_tail μ, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
+  · intro t
+    rw [← survival_eq_one_sub_cdf, measureReal_def, ENNReal.ofReal_toReal (measure_ne_top μ _)]
   · intro hμ hm₀ hm₁
     have hae : ∀ᵐ x ∂μ, 0 ≤ x := by rwa [ae_iff, show {x : ℝ | ¬ 0 ≤ x} = Iio 0 by ext; simp]
     have htail : Measurable (fun t : ℝ ↦ μ (Ioi t)) :=
