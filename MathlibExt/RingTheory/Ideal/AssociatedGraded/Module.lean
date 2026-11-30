@@ -228,6 +228,23 @@ def firstOrderModuleLayerEquivGradedPiece (I : Ideal R)
         LinearMap.range_eq_top.mpr e.surjective])
   exact eQ.extendScalarsOfSurjective Ideal.Quotient.mk_surjective
 
+/-- For an ideal I of a commutative ring R and an R-module M, the canonical first-order
+equivalence sends the class of x in IM/I²M to the degree-one class of the same vector x.
+The target membership is the original IM membership transported through I¹ = I; no
+flatness or additional hypothesis on M is required. -/
+@[simp]
+theorem firstOrderModuleLayerEquivGradedPiece_mk (I : Ideal R)
+    (M : Type v) [AddCommGroup M] [Module R M]
+    (x : ↥(I • (⊤ : Submodule R M))) :
+    I.firstOrderModuleLayerEquivGradedPiece M (Submodule.Quotient.mk x) =
+      initialFormModule I M 1
+        ⟨(x : M), by simpa only [pow_one] using x.property⟩ := by
+  unfold firstOrderModuleLayerEquivGradedPiece
+  simp only [LinearEquiv.extendScalarsOfSurjective_apply,
+    Submodule.Quotient.equiv_apply, Submodule.mapQ_apply, initialFormModule_apply]
+  apply congrArg Submodule.Quotient.mk
+  exact Subtype.ext (LinearEquiv.coe_ofEq_apply _ x)
+
 private def firstOrderLayerMapRestricted (I : Ideal R)
     {M : Type v} [AddCommGroup M] [Module R M]
     {N : Type w} [AddCommGroup N] [Module R N]

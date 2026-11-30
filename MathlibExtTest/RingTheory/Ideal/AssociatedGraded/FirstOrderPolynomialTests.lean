@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.RingTheory.Ideal.AssociatedGraded.ModuleFirstOrder
+public import MathlibExt.RingTheory.Ideal.AssociatedGraded.Standard
 public import Mathlib.Algebra.Polynomial.Div
 public import Mathlib.Tactic.NormNum
 
@@ -190,5 +191,161 @@ example : multiplyX.linearizationAtIdeal I range_multiplyX
           change X * (1 : R) = X
           exact mul_one _))
     _ = _ := one_value.symm
+
+
+/- The public representative equation is consumed before any comparison is used to
+construct a class. The input remains the original independently represented X class. -/
+
+example :
+    I.firstOrderModuleLayerEquivGradedPiece R xClass =
+      I.initialFormModule R 1
+        ⟨X, by simpa only [pow_one] using xElement.property⟩ :=
+  Ideal.firstOrderModuleLayerEquivGradedPiece_mk I R xElement
+
+private abbrev I2M : Submodule R R := I ^ 2 • ⊤
+
+private lemma square_mem : X ^ 2 ∈ I ^ 2 := by
+  rw [I, Ideal.span_singleton_pow]
+  exact Ideal.mem_span_singleton_self _
+
+private abbrev squareElement : I2M :=
+  ⟨(X ^ 2) • (1 : R), Submodule.smul_mem_smul square_mem Submodule.mem_top⟩
+
+private abbrev twoSquareElement : I2M := (2 : R) • squareElement
+private abbrev cubeElement : I2M := X • squareElement
+private abbrev squareLayer : I.AssociatedGradedModulePiece R 2 :=
+  I.initialFormModule R 2 squareElement
+private abbrev twoSquareLayer : I.AssociatedGradedModulePiece R 2 :=
+  I.initialFormModule R 2 twoSquareElement
+private abbrev twice : R →ₗ[R] R := (2 : R) • LinearMap.id
+
+private lemma degree_two_value :
+    I.associatedGradedModuleMap twice 2 squareLayer = twoSquareLayer := by
+  rw [squareLayer, Ideal.initialFormModule_apply,
+    Ideal.associatedGradedModuleMap_initialFormModule]
+  apply congrArg (I.initialFormModule R 2)
+  apply Subtype.ext
+  rfl
+
+private lemma coeff_two_of_degree_two_zero (z : I2M)
+    (hz : I.initialFormModule R 2 z = 0) : (z : R).coeff 2 = 0 := by
+  have hm : (z : R) ∈ I ^ 3 • (⊤ : Submodule R R) :=
+    (Ideal.initialFormModule_eq_zero_iff I R 2 z).mp hz
+  have hs : I ^ 3 • (⊤ : Submodule R R) = (I ^ 3 : Submodule R R) := by
+    change I ^ 3 • (⊤ : Ideal R) = I ^ 3
+    rw [Ideal.smul_eq_mul, Ideal.mul_top]
+  have hp : (z : R) ∈ (Ideal.span {X ^ 3} : Ideal R) := by
+    rw [hs] at hm
+    simpa only [I, Ideal.span_singleton_pow] using hm
+  have hd : X ^ 3 ∣ (z : R) := Ideal.mem_span_singleton.mp hp
+  exact (Polynomial.X_pow_dvd_iff.mp hd) 2 (by decide)
+
+private lemma square_layer_ne_zero : squareLayer ≠ 0 := by
+  intro h
+  have hc := coeff_two_of_degree_two_zero squareElement h
+  have hOne : (1 : ℤ) = 0 := by
+    simpa [squareElement, smul_eq_mul, X] using hc
+  exact one_ne_zero hOne
+
+private lemma two_square_layer_ne_zero : twoSquareLayer ≠ 0 := by
+  intro h
+  have hc := coeff_two_of_degree_two_zero twoSquareElement h
+  have hTwo : (2 : ℤ) = 0 := by
+    simpa [twoSquareElement, squareElement, smul_eq_mul, two_mul, X] using hc
+  norm_num at hTwo
+
+/-- The actual degree-two module map doubles the independently represented X² class. -/
+example : I.associatedGradedModuleMap twice 2 squareLayer = twoSquareLayer :=
+  degree_two_value
+
+/-- Coefficient two detects the nonzero degree-two source and its doubled image. -/
+example : squareLayer ≠ 0 ∧ I.associatedGradedModuleMap twice 2 squareLayer ≠ 0 := by
+  constructor
+  · exact square_layer_ne_zero
+  · rw [degree_two_value]
+    exact two_square_layer_ne_zero
+
+/-- The X³ representative is in the actual degree-two denominator. -/
+example : I.initialFormModule R 2 cubeElement = 0 := by
+  change (Submodule.Quotient.mk (X • squareElement) :
+    I.AssociatedGradedModulePiece R 2) = 0
+  exact (Submodule.Quotient.mk_eq_zero (I • (⊤ : Submodule R I2M))).mpr
+    (Submodule.smul_mem_smul iX.property
+      (Submodule.mem_top : squareElement ∈ (⊤ : Submodule R I2M)))
+
+private abbrev generatorFamily : Fin 1 → R := fun _ => X
+
+private lemma generatorFamily_spans : Ideal.span (Set.range generatorFamily) = I := by
+  have hr : Set.range generatorFamily = {X} := by
+    ext r
+    constructor
+    · rintro ⟨i, rfl⟩
+      rfl
+    · intro h
+      rw [Set.mem_singleton_iff] at h
+      subst r
+      exact ⟨0, rfl⟩
+  rw [hr]
+  rfl
+
+private abbrev P := I.associatedGradedStandardPresentationOfSpan
+  generatorFamily generatorFamily_spans
+
+private abbrev gradedX : I.adicGradedPiece 1 :=
+  I.adicSymbol 1 ⟨X, by simpa only [pow_one] using iX.property⟩
+
+private lemma gradedX_ne_zero : gradedX ≠ 0 := by
+  intro h
+  have hm : X ∈ I ^ 2 :=
+    (Ideal.adicSymbol_eq_zero_iff I 1
+      ⟨X, by simpa only [pow_one] using iX.property⟩).mp h
+  have hc := coeff_one_of_mem_square X hm
+  have hOne : (1 : ℤ) = 0 := by simpa [X] using hc
+  exact one_ne_zero hOne
+
+private lemma presentation_generator_value :
+    (P.generator (0 : Fin 1) : I.adicAssociatedGraded) =
+      DirectSum.of I.adicGradedPiece 1 gradedX :=
+  Ideal.coe_associatedGradedStandardPresentationOfSpan_generator
+    I generatorFamily generatorFamily_spans 0
+
+private lemma presentation_generator_ne_zero :
+    (P.generator (0 : Fin 1) : I.adicAssociatedGraded) ≠ 0 := by
+  rw [presentation_generator_value]
+  intro h
+  have hz : gradedX = 0 :=
+    (DirectSum.of_injective (β := I.adicGradedPiece) (1 : ℕ))
+      (h.trans (map_zero (DirectSum.of I.adicGradedPiece 1)).symm)
+  exact gradedX_ne_zero hz
+
+private lemma total_one_ne_zero : (1 : I.adicAssociatedGraded) ≠ 0 := by
+  intro h
+  apply presentation_generator_ne_zero
+  calc
+    _ = (1 : I.adicAssociatedGraded) * (P.generator (0 : Fin 1) : _) :=
+      (one_mul _).symm
+    _ = 0 := by rw [h, zero_mul]
+
+/-- The actual standard-presentation evaluation sends its variable to nonzero [X]. -/
+example :
+    P.polynomialAlgHom (MvPolynomial.X (0 : Fin 1)) =
+        (P.generator (0 : Fin 1) : I.adicAssociatedGraded) ∧
+      P.polynomialAlgHom (MvPolynomial.X (0 : Fin 1)) ≠ 0 := by
+  constructor
+  · exact P.polynomialAlgHom_X 0
+  · rw [P.polynomialAlgHom_X]
+    exact presentation_generator_ne_zero
+
+/-- The same actual polynomial evaluation is unital with a nonzero target unit. -/
+example : P.polynomialAlgHom (1 : MvPolynomial (Fin 1) (R ⧸ I)) =
+    (1 : I.adicAssociatedGraded) ∧
+    P.polynomialAlgHom (1 : MvPolynomial (Fin 1) (R ⧸ I)) ≠ 0 := by
+  constructor
+  · exact map_one _
+  · rw [map_one]
+    exact total_one_ne_zero
+
+/-- Surjectivity is earned from this explicit one-generator presentation. -/
+example : Function.Surjective P.polynomialAlgHom := P.polynomialAlgHom_surjective
 
 end FirstOrderPolynomialTests
