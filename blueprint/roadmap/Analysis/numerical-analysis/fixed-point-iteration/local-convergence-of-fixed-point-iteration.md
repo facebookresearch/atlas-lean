@@ -4,7 +4,8 @@ Let $I \subseteq \mathbb{R}$ be an open interval, let $g : I \to \mathbb{R}$ be 
 
 1. every $x_k$ lies in $[p - \delta, p + \delta]$, and $|x_k - p| \le L^{k-1} |x_1 - p|$ for every $k \ge 1$, so $x_k \to p$;
 2. if $x_k \ne p$ for every $k$, then
-   $$\lim_{k \to \infty} \frac{|x_{k+1} - p|}{|x_k - p|} = |g'(p)| .$$
+
+    $$\lim_{k \to \infty} \frac{|x_{k+1} - p|}{|x_k - p|} = |g'(p)| .$$
 
 So when $g'(p) \ne 0$ the iteration converges linearly with rate $\sigma = |g'(p)|$, and when $g'(p) = 0$ the error ratios tend to $0$. The constant $L$ can be taken to be any number with $|g'(p)| < L < 1$, with $\delta$ depending on $L$.
 
