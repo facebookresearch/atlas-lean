@@ -629,8 +629,9 @@ public theorem reflexive_iff_weight_dvd {n : ℕ} (q : Fin n → ℕ)
     IsReflexive (weightedSimplex q) ↔ ∀ i, q i ∣ 1 + ∑ j, q j :=
   isReflexive_weightedSimplex_iff q hq
 
-/-- The reflexivity criterion for a list of positive weights. -/
-private theorem isReflexive_weightedSimplexList_iff (l : List ℕ) (hl : ∀ a ∈ l, 1 ≤ a) :
+/-- **Reflexivity criterion for a weight list.** If every entry of the list is positive, its
+weighted projective simplex is reflexive exactly when each entry divides one plus their sum. -/
+public theorem isReflexive_weightedSimplexList_iff (l : List ℕ) (hl : ∀ a ∈ l, 1 ≤ a) :
     IsReflexive (weightedSimplexList l) ↔ ∀ a ∈ l, a ∣ 1 + l.sum := by
   have hsum : ∑ j, l.get j = l.sum := by simp
   rw [weightedSimplexList, isReflexive_weightedSimplex_iff l.get fun i => hl _ (l.get_mem i),
@@ -823,9 +824,9 @@ $\operatorname{lcm}(r)$ divides every $M r_i$, hence also their gcd
 $M \gcd(r_1, \dots, r_d) = M$.
 -/
 
-/-- A support value $r_i$ with positive multiplicity $x_i$ occurs in the expansion
-$(r_1^{x_1}, \dots, r_d^{x_d})$. -/
-private theorem mem_expandSupport {d : ℕ} {r x : Fin d → ℕ} {i : Fin d} (hi : x i ≠ 0) :
+/-- **Occurrence of a support weight.** If the multiplicity of `r i` is nonzero, then `r i`
+occurs in the expansion of the support weights `r` with multiplicities `x`. -/
+public theorem mem_expandSupport {d : ℕ} {r x : Fin d → ℕ} {i : Fin d} (hi : x i ≠ 0) :
     r i ∈ expandSupport r x :=
   List.mem_flatten.2 ⟨_, List.mem_ofFn.2 ⟨i, rfl⟩, List.mem_replicate.2 ⟨hi, rfl⟩⟩
 

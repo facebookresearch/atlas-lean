@@ -46,14 +46,24 @@ root validation with:
 scripts/check.sh
 ```
 
+The [Formal Conjectures migration record](docs/provenance/formal-conjectures-migration.md)
+links the seven mathematical developments moved into `MathlibExt`, the
+existing A022030 proof reused there, and the absolutely-maximally-entangled-state
+development in `PhyslibExt`, with their tests and source-statement comparisons.
+
 The [CPython listsort model](CSLibExt/Algorithms/Sorting/CPythonListsort/README.md)
 is integrated into `CSLibExt`, with kernel-checked proof layers and asserting
 regression clients in `CSLibExtTest`. It uses the root toolchain rather than an
 independent package; its original source and verification provenance are retained.
 
-The other existing `Atlas/` developments and the archived `v1/` release are not
-part of this root build; `Atlas/CDISProbability/` and `v1/` keep their own build
-configuration.
+The remaining `Atlas/` developments and the archived `v1/` release are not part
+of this root build; `Atlas/CDISProbability/` and `v1/` keep their own build
+configuration. The remaining developments' destinations or archival
+dispositions are tracked in
+[#5408](https://github.com/facebookresearch/atlas-lean/issues/5408) and the
+[remaining-Atlas record](docs/provenance/remaining-atlas.md); that issue stays
+open until every remaining directory is accounted for and `Atlas/` is retired
+as a development directory.
 
 ## Dependency explorer
 
