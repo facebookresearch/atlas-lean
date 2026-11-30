@@ -27,5 +27,3 @@ Compartmental ODE, delay, age-structured and reaction-diffusion models of transm
 - [Hepatitis B model with general incidence](hepatitis-b-model-with-general-incidence/README.md)
 - [SICA HIV model on time scales](sica-hiv-model-on-time-scales/README.md)
 
-- [Fractional Routh–Hurwitz conditions](fractional-routh-hurwitz-conditions/README.md)
-- [Hamiltonian structure of compartmental models](hamiltonian-structure-of-compartmental-models/README.md)

@@ -6,4 +6,3 @@ Linear and replicator-type population models of tumour cells that switch reversi
 
 ## Subtopics
 
-- [Clonal phylogeny, interval adjacency and copy-number models](clonal-phylogeny-and-copy-number/README.md)

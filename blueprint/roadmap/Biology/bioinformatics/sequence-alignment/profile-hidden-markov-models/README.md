@@ -27,3 +27,5 @@
 - [Pseudocount emission estimate of a match state](pseudocount-emission.md)
 - [Pseudocount emission estimates sum to one](sum-pseudocount-emission.md)
 - [Pseudocount emission estimates are positive](pseudocount-emission-pos.md)
+- [Linear-memory Baum–Welch training](linear-memory-baum-welch-training/README.md)
+- [Linear-memory hidden Markov model training](linear-memory-hidden-markov-model-training/README.md)

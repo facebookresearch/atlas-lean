@@ -26,6 +26,3 @@ Identifiability, reparametrization and experiment design for biochemical and com
 - [Recursive elastic net for VAR gene networks](recursive-elastic-net-for-var-gene-networks/README.md)
 - [Reporter gene transcription reconstruction](reporter-gene-transcription-reconstruction/README.md)
 - [Upstream regulator inference on causal graphs](upstream-regulator-inference-on-causal-graphs/README.md)
-- [Effective number of experiments in expression compendia](effective-number-of-experiments-in-expression-compendia/README.md)
-- [Globally optimal high-order dynamic Bayesian networks](globally-optimal-high-order-dynamic-bayesian-networks/README.md)
-- [Structural equation models of gene regulatory networks](structural-equation-models-of-gene-regulatory-networks/README.md)

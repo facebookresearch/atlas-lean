@@ -19,5 +19,3 @@ Trees described by their splits, clusters, triplets and quartets: compatibility 
 - [Coalescent-based summary methods](coalescent-based-summary-methods/README.md)
 - [Exact recovery of CRISPR lineage trees](exact-recovery-of-crispr-lineage-trees/README.md)
 - [Nested perfect phylogeny mixtures](nested-perfect-phylogeny-mixtures/README.md)
-- [Polynomial-time quartet species-tree dynamic programming](polynomial-time-quartet-species-tree-dynamic-programming/README.md)
-- [Quartet max-cut species tree estimation](quartet-max-cut-species-tree-estimation/README.md)

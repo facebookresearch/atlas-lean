@@ -26,8 +26,3 @@ Rooted, unrooted and semi-directed phylogenetic networks: classes such as tree-c
 
 - [Generating tree-child and normal networks](generating-tree-child-and-normal-networks/README.md)
 - [Soft Robinson–Foulds distance between networks](soft-robinson-foulds-distance-between-networks/README.md)
-- [Hybridization number of two trees](hybridization-number-of-two-trees/README.md)
-- [LGT networks and secondary subtrees](lgt-networks-and-secondary-subtrees/README.md)
-- [Edge-sum parsimony on phylogenetic networks](edge-sum-parsimony-on-phylogenetic-networks/README.md)
-- [Height functions for triplet-based network construction](height-functions-for-triplet-based-network-construction/README.md)
-- [Treewidth-parameterized parsimony on networks](treewidth-parameterized-parsimony-on-networks/README.md)
