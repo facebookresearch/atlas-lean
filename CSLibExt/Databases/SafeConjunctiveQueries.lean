@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Computability.Decidability.ContextFree
 public import CSLibExt.Databases.ConjunctiveQueriesConstants
 public import Mathlib.Data.Finset.Union
 public import Mathlib.Data.List.Dedup
@@ -238,18 +237,44 @@ theorem mem_activeDomain_of_mem_answers {D : DB} {Q : Query} (hQ : Q.Safe) {t : 
     exact ⟨Term.var v, htm, by simp [Term.vars]⟩
 
 /-- All lists of length `n` whose entries lie in `s`. -/
-def tuples (s : Finset ℕ) (n : ℕ) : Finset (List ℕ) :=
-  (Cslib.Language.EncodedCFG.wordsOver (s.sort (· ≤ ·)) n).toFinset
+def tuples (s : Finset ℕ) : ℕ → Finset (List ℕ)
+  | 0 => {[]}
+  | n + 1 => s.biUnion fun x => (tuples s n).image (x :: ·)
 
 /-- Membership in `tuples s n`: the lists of length `n` with every entry in `s`. -/
 theorem mem_tuples {s : Finset ℕ} {n : ℕ} {l : List ℕ} :
     l ∈ tuples s n ↔ l.length = n ∧ ∀ x ∈ l, x ∈ s := by
-  simp only [tuples, List.mem_toFinset, Cslib.Language.EncodedCFG.mem_wordsOver]
-  constructor
-  · rintro ⟨hlen, h⟩
-    exact ⟨hlen, fun x hx => (Finset.mem_sort _).1 (h x hx)⟩
-  · rintro ⟨hlen, h⟩
-    exact ⟨hlen, fun x hx => (Finset.mem_sort _).2 (h x hx)⟩
+  induction n generalizing l with
+  | zero =>
+    cases l <;> simp [tuples]
+  | succ n ih =>
+    cases l with
+    | nil =>
+      simp only [tuples, Finset.mem_biUnion, Finset.mem_image, ih]
+      constructor
+      · rintro ⟨x, -, tl, -, hcon⟩
+        simp at hcon
+      · rintro ⟨hlen, -⟩
+        simp at hlen
+    | cons hd tl =>
+      simp only [tuples, Finset.mem_biUnion, Finset.mem_image, ih]
+      constructor
+      · rintro ⟨x, hxs, tl', ⟨htllen, htladom⟩, hcon⟩
+        rw [List.cons_eq_cons] at hcon
+        obtain ⟨rfl, rfl⟩ := hcon
+        constructor
+        · simp [htllen]
+        · intro y hy
+          simp only [List.mem_cons] at hy
+          cases hy with
+          | inl heq => rw [heq]; exact hxs
+          | inr hmem => exact htladom y hmem
+      · rintro ⟨hlen, hadom⟩
+        refine ⟨hd, hadom hd (by simp), tl, ⟨?_, ?_⟩, rfl⟩
+        · rw [List.length_cons] at hlen
+          omega
+        · intro y hy
+          exact hadom y (List.mem_cons_of_mem hd hy)
 
 /-- The satisfying tuples of `Q` on `D` over the active domain: value lists for the variables
 `Q.varOrder`, with entries in `activeDomain D Q`, whose extension by the default `0` satisfies
@@ -263,12 +288,13 @@ values of the head variables in the order `Q.headOrder`. -/
 def headVals (D : DB) (Q : Query) : Finset (List ℕ) :=
   (satisfyingTuples D Q).image fun vals => Q.headOrder.map (extend Q.varOrder vals 0)
 
-/-- The finite answer set of `Q` on `D`: the head reconstructions of the head valuations over
-the active domain. -/
+/-- The head reconstructions of the head valuations of `Q` on `D` over the active domain, a
+`Finset`. For a safe query it is the answer set `answers D Q` (`coe_answersFin`); otherwise it
+can be smaller (`answersFin_subset`). -/
 def answersFin (D : DB) (Q : Query) : Finset (List ℕ) :=
   (headVals D Q).image Q.reconstruct
 
-/-- Every head valuation takes its values in the active domain, for every query. -/
+/-- Every entry of a list in `headVals D Q` lies in the active domain, for every query. -/
 theorem mem_activeDomain_of_mem_headVals {D : DB} {Q : Query} {vals : List ℕ}
     (h : vals ∈ headVals D Q) {x : ℕ} (hx : x ∈ vals) : x ∈ activeDomain D Q := by
   simp only [headVals, Finset.mem_image] at h
@@ -289,6 +315,21 @@ theorem mem_activeDomain_of_mem_headVals {D : DB} {Q : Query} {vals : List ℕ}
   rw [hEq]
   exact hwadom _ (List.getElem_mem hlt)
 
+/-- Every tuple of `answersFin D Q` is an answer, for every query. Safety is needed only for the
+converse inclusion (`coe_answersFin`). -/
+theorem answersFin_subset (D : DB) (Q : Query) :
+    (answersFin D Q : Set (List ℕ)) ⊆ answers D Q := by
+  intro t ht
+  rw [Finset.mem_coe] at ht
+  simp only [answersFin, Finset.mem_image] at ht
+  obtain ⟨hv, hhead, hrecon⟩ := ht
+  simp only [headVals, Finset.mem_image] at hhead
+  obtain ⟨w, hsat_tup, hheadval⟩ := hhead
+  simp only [satisfyingTuples, Finset.mem_filter] at hsat_tup
+  obtain ⟨-, hsat⟩ := hsat_tup
+  refine ⟨extend Q.varOrder w 0, hsat, ?_⟩
+  rw [← hrecon, ← hheadval, Query.reconstruct_map]
+
 /-- **Safe answer sets are the head reconstructions over the active domain.** For a safe query
 `Q` and every database `D`, the finite set `answersFin D Q` is the answer set `answers D Q`, in
 which assignments range over all of `ℕ`. -/
@@ -298,14 +339,7 @@ theorem coe_answersFin {Q : Query} (hQ : Q.Safe) (D : DB) :
   rw [Finset.mem_coe]
   constructor
   · intro ht
-    simp only [answersFin, Finset.mem_image] at ht
-    obtain ⟨hv, hhead, hrecon⟩ := ht
-    simp only [headVals, Finset.mem_image] at hhead
-    obtain ⟨w, hsat_tup, hheadval⟩ := hhead
-    simp only [satisfyingTuples, Finset.mem_filter] at hsat_tup
-    obtain ⟨-, hsat⟩ := hsat_tup
-    refine ⟨extend Q.varOrder w 0, hsat, ?_⟩
-    rw [← hrecon, ← hheadval, Query.reconstruct_map]
+    exact answersFin_subset D Q (Finset.mem_coe.2 ht)
   · rintro ⟨σ, hσ, rfl⟩
     have hagree : ∀ v ∈ Q.varOrder, extend Q.varOrder (Q.varOrder.map σ) 0 v = σ v :=
       fun v hv => extend_map_apply _ σ 0 hv
@@ -390,7 +424,8 @@ theorem answersAdom_eq_answers {Q : Query} (hQ : Q.Safe) (D : DB) :
     | inl hh => exact apply_mem_activeDomain_of_mem_bodyVars hσ (hQ v hh)
     | inr hb => exact apply_mem_activeDomain_of_mem_bodyVars hσ hb
 
-/- Safety is needed in the four results above: see the boundary query in the module overview. -/
+/- Safety is needed in `mem_activeDomain_of_mem_answers`, `coe_answersFin`, `finite_answers` and
+`answersAdom_eq_answers`: see the boundary query in the module overview. -/
 
 /-- The embedding of a constant-free query is safe exactly when every head variable occurs in
 the argument tuple of some body atom. -/
