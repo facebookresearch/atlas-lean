@@ -27,11 +27,12 @@ None.
 
 ## Expansion
 
-Item 1: $x/(e^x-1)<1$ and $y\coth y>1$ for $x,y>0$. Item 2 follows from the Bernoulli series $x/(e^x-1)=1-x/2+x^2/12-x^4/720+O(x^6)$, multiplied by $kT$ and using $kTx^n=O(T^{1-n})$; adding $h\nu/2=kTx/2$ cancels the constant term.
+For an oscillator with levels $(n+\tfrac12)h\nu$ in the canonical ensemble, the geometric-series partition function gives the mean energy $\varepsilon_{1/2}$ (Ellgen, Section 22.6, per oscillator); $\varepsilon_0$ is Planck's oscillator energy, the same with the zero-point term removed. Item 1: $x/(e^x-1)<1$ and $y\coth y>1$ for $x,y>0$. Item 2 follows from the Bernoulli series $x/(e^x-1)=1-x/2+x^2/12-x^4/720+O(x^6)$, multiplied by $kT$ and using $kTx^n=O(T^{1-n})$; adding $h\nu/2=kTx/2$ cancels the constant term.
 
 Einstein and Stern applied the expansion to rotating molecules, whose frequency depends on their energy, so that the offset does change the heat capacity, and compared the result with the rotational heat capacity of hydrogen; Milonni and Shih recount the argument.
 
 ## Sources
 
 - A. Einstein and O. Stern, Einige Argumente für die Annahme einer molekularen Agitation beim absoluten Nullpunkt, *Annalen der Physik* 345 (1913) 551–560, [doi:10.1002/andp.19133450309](https://doi.org/10.1002/andp.19133450309).
+- P. Ellgen, *Thermodynamics and Chemical Equilibrium*, LibreTexts, [Section 22.6](https://chem.libretexts.org/Bookshelves/Physical_and_Theoretical_Chemistry_Textbook_Maps/Thermodynamics_and_Chemical_Equilibrium_%28Ellgen%29/22%3A_Some_Basic_Applications_of_Statistical_Thermodynamics/22.06%3A_Energy_and_Heat_Capacity_of_the_Einstein_Crystal), the partition function and mean energy of a harmonic oscillator with zero-point energy.
 - P. W. Milonni and M.-L. Shih, Zero-point energy in early quantum theory, *American Journal of Physics* 59 (1991) 684–698, [doi:10.1119/1.16772](https://doi.org/10.1119/1.16772).

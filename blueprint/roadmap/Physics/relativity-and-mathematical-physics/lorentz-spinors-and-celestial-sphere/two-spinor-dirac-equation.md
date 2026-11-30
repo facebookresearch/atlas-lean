@@ -32,3 +32,4 @@ With $\mu = 0$ the same system decouples into the two massless Weyl equations of
 
 - R. Penrose and W. Rindler, *Spinors and Space-Time, Volume 1*, Cambridge University Press, 1984, Chapter 4 (two-spinor form of the Dirac equation). https://doi.org/10.1017/CBO9780511564048
 - R. Penrose and W. Rindler, *Spinors and Space-Time, Volume 2*, Cambridge University Press, 1986. https://doi.org/10.1017/CBO9780511524486
+- H. K. Dreiner, H. E. Haber and S. P. Martin, "Two-component spinor techniques and Feynman rules for quantum field theory and supersymmetry", Physics Reports 494 (2010), 1–196; arXiv:0812.1594v6, Section 3.2, eq. (3.2.18) (a Dirac fermion as two two-component fields coupled by the mass), and Section 3.1, the identities after eq. (3.1.12) (the mass shell $p^2 = m^2$). Their sigma-matrix derivative carries no factor $1/\sqrt 2$, so their $m$ corresponds to $\sqrt 2\, \mu$ here, up to phase and sign conventions. https://doi.org/10.1016/j.physrep.2010.05.002

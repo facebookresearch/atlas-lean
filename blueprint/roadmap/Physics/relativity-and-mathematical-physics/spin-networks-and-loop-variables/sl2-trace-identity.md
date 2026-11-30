@@ -24,4 +24,4 @@ By the Cayley–Hamilton theorem a $2 \times 2$ matrix with determinant one sati
 
 - C. Rovelli and L. Smolin, "Loop space representation of quantum general relativity", Nuclear Physics B 331 (1990), 80–152. https://doi.org/10.1016/0550-3213(90)90019-A
 - S. A. Major, "A spin network primer", American Journal of Physics 67 (1999), 972–980; arXiv:gr-qc/9905020v2. https://doi.org/10.1119/1.19175
-- W. M. Goldman, "Trace coordinates on Fricke spaces of some simple hyperbolic surfaces", arXiv:0901.1404v1, Section 2.2, Theorem 2.2.1 and eqs. (2.2.1)–(2.2.4) (part 1 and $\operatorname{tr}\xi = \operatorname{tr}\xi^{-1}$). https://arxiv.org/abs/0901.1404v1
+- W. M. Goldman, "Trace coordinates on Fricke spaces of some simple hyperbolic surfaces", in *Handbook of Teichmüller Theory*, Vol. II (EMS, 2009), pp. 611–684, [doi:10.4171/055-1/16](https://doi.org/10.4171/055-1/16); arXiv:0901.1404v1, Section 2.2, Theorem 2.2.1 and eqs. (2.2.1)–(2.2.4) (part 1 and $\operatorname{tr}\xi = \operatorname{tr}\xi^{-1}$). https://arxiv.org/abs/0901.1404v1

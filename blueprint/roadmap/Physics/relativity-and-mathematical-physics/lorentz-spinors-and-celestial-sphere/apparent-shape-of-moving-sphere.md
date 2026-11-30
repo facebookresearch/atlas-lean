@@ -21,4 +21,5 @@ In the rest frame $W$ is static, so a past null ray from $O$ meets $W$ exactly w
 ## Sources
 
 - R. Penrose, "The apparent shape of a relativistically moving sphere", Proceedings of the Cambridge Philosophical Society 55 (1959), 137–139. https://doi.org/10.1017/S0305004100033776
-- J. Terrell, "Invisibility of the Lorentz contraction", Physical Review 116 (1959), 1041–1045. https://doi.org/10.1103/PhysRev.116.1041
+- J. Terrell, "Invisibility of the Lorentz contraction", Physical Review 116 (1959), 1041–1045; the abstract states that a sphere photographs with the same circular outline whether stationary or in motion relative to the camera. https://doi.org/10.1103/PhysRev.116.1041
+- B. Oblak, "From the Lorentz group to the celestial sphere", arXiv:1508.00920v3, Section 4.2.3, eq. (4.8) (Lorentz transformations act on an observer's sphere of incoming light rays by Möbius maps), used in the Expansion. https://arxiv.org/abs/1508.00920v3

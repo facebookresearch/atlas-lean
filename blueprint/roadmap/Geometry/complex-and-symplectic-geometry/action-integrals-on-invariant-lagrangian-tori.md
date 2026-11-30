@@ -13,7 +13,8 @@ Let $Q$ be a smooth manifold of dimension $n\ge1$, $M=T^*Q$ with its Liouville o
 
 ## Depends on
 
-None.
+- [Smooth one-forms](weinstein-conjecture/one-form.md)
+- [Exterior derivative of a one-form](weinstein-conjecture/is-exterior-derivative.md)
 
 ## Proof depends on
 
@@ -28,11 +29,12 @@ A good expansion of this node states:
 - the integral of a smooth one-form along a piecewise $C^1$ curve in a manifold, and Stokes' theorem for piecewise smooth singular $2$-chains, building on the pages for smooth forms and the exterior derivative under the Weinstein conjecture;
 - singular first homology with piecewise smooth representatives, and the homomorphism $H_1\to\mathbb R$ given by integrating a closed one-form.
 
-With these, the proof is short. The restriction $\lambda|_\Lambda$ is closed, since $d(\lambda|_\Lambda)=\omega|_\Lambda=0$, and Stokes' theorem for the $2$-chain $c$ with $\partial c=\gamma_0-\gamma_1$ gives $\oint_{\gamma_0}\lambda-\oint_{\gamma_1}\lambda=\int_cd\lambda=0$. Additivity under concatenation gives item 2, and item 3 follows because every class is an integer combination of the basis. For a Liouville-integrable system on a compact connected regular level set, the [Liouville–Arnold theorem](liouville-arnold-theorem/liouville-arnold.md) supplies the invariant tori to which item 3 applies.
+With these, the proof is short. The restriction $\lambda|_\Lambda$ is closed, since $d(\lambda|_\Lambda)=\omega|_\Lambda=0$; Bates and Weinstein state this for every Lagrangian immersion into a cotangent bundle and call the resulting class in $H^1(\Lambda;\mathbb R)$ the Liouville class (they write $\omega=-d\lambda$, which gives the same Lagrangian condition). Stokes' theorem for the $2$-chain $c$ with $\partial c=\gamma_0-\gamma_1$ gives $\oint_{\gamma_0}\lambda-\oint_{\gamma_1}\lambda=\int_cd\lambda=0$. Additivity under concatenation gives item 2; the values $\oint_\gamma\lambda$ are the periods of the closed form $\lambda|_\Lambda$ in Bates and Weinstein's sense. Item 3 follows because every class is an integer combination of the basis. For a Liouville-integrable system on a compact connected regular level set, the [Liouville–Arnold theorem](liouville-arnold-theorem/liouville-arnold.md) supplies the invariant tori to which item 3 applies.
 
 Einstein proposed item 3's condition in 1917 in place of the Sommerfeld–Epstein rule $\oint p_k\,dq_k=n_kh$, which depends on choosing separating coordinates. He also noted that it can be stated only when the motion fills invariant tori, and not for motion that explores a region of higher dimension. The semiclassical refinement adds Maslov-index terms, $\oint_{\gamma_k}\lambda=h(n_k+\alpha_k/4)$. Stone's article recounts both points.
 
 ## Sources
 
 - A. Einstein, Zum Quantensatz von Sommerfeld und Epstein, *Verhandlungen der Deutschen Physikalischen Gesellschaft* 19 (1917) 82–92.
+- S. Bates and A. Weinstein, *Lectures on the Geometry of Quantization*, Berkeley Mathematics Lecture Notes, American Mathematical Society, 1997; [the authors' manuscript](https://math.berkeley.edu/~alanw/GofQ.pdf), Section 3.2, the paragraph after Example 3.27 (Liouville class, p. 30), and Section 4.1, Example 4.2 (periods, p. 37).
 - A. D. Stone, Einstein's unknown insight and the problem of quantizing chaos, *Physics Today* 58 (2005) 37–43, [doi:10.1063/1.2062917](https://doi.org/10.1063/1.2062917).

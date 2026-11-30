@@ -24,5 +24,5 @@ The Weyl tensor with one index raised is invariant under $g \mapsto e^{2\phi} g$
 
 ## Sources
 
-- M. Ibison, "On the conformal forms of the Robertson-Walker metric", Journal of Mathematical Physics 48 (2007), 122501. https://doi.org/10.1063/1.2815811
+- M. Ibison, "On the conformal forms of the Robertson-Walker metric", Journal of Mathematical Physics 48 (2007), 122501; arXiv:0704.2788v2, Section I, first sentence (the Weyl tensor of every Robertson–Walker metric vanishes) and Section IV, transformation (24), valid for every $K$, with the conformal factor (27)–(28). https://doi.org/10.1063/1.2815811
 - S. W. Hawking and G. F. R. Ellis, *The Large Scale Structure of Space-Time*, Cambridge University Press, 1973, Chapter 5. https://doi.org/10.1017/CBO9780511524646
