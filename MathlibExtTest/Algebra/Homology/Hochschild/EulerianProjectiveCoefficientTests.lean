@@ -96,8 +96,8 @@ private lemma evaluate_word (i j : Fin 2) (m : ℚ) (a b : A) :
   simp only [evaluate, word, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     TensorProduct.lid_tmul, map_smul,
     PiTensorProduct.lift.tprod, MultilinearMap.compLinearMap_apply,
-    MultilinearMap.mkPiAlgebra_apply, Fin.prod_univ_two, Fin.cons_zero, Fin.cons_succ,
-    if_pos rfl, if_neg (by decide : (1 : Fin 2) ≠ 0), smul_eq_mul]
+    MultilinearMap.mkPiAlgebra_apply, Fin.prod_univ_two, Fin.cons_zero, Fin.cons_one,
+    if_true, if_neg (by decide : (1 : Fin 2) ≠ 0), smul_eq_mul]
 private def boundaryCoordinate : C₁ →ₗ[ℚ] ℚ :=
   (LinearMap.snd ℚ ℚ ℚ).comp
     ((PiTensorProduct.subsingletonEquiv (R := ℚ) (s := fun _ : Fin 1 => A) 0).toLinearMap.comp
@@ -130,7 +130,7 @@ private lemma rational_single (σ : Equiv.Perm (Fin 2)) (c : ℚ) :
     TensorPower.coefficientRationalPermutationAction (k := ℚ) (M := ℚ) (V := A) 2
         (MonoidAlgebra.single σ c) =
       c • TensorPower.coefficientPermutationRepresentation (k := ℚ) (M := ℚ) (V := A) 2 σ := by
-  simpa only [algebraMap_self, RingHom.id_apply] using
+  simpa only [_root_.Algebra.algebraMap_self_apply] using
     TensorPower.coefficientRationalPermutationAction_single
       (k := ℚ) (M := ℚ) (V := A) 2 σ c
 
@@ -205,8 +205,8 @@ private lemma boundary_pair (m : ℚ) (a b : A) :
     change (b.1 * m) ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ
       (ModuleCat.Algebra.Hochschild.hochschildDropLast t) = _
     rw [hlast]
-  change ((ModuleCat.Algebra.Hochschild.chainComplex ℚ A ℚ).d 2 1).hom (word m a b) = _
-  rw [ModuleCat.Algebra.Hochschild.chainComplex_d]
+  dsimp only [d, ModuleCat.Algebra.Hochschild.Symmetric.chainComplex]
+  rw [ModuleCat.Algebra.Hochschild.chainComplex_d ℚ A ℚ 1]
   have h := ModuleCat.Algebra.Hochschild.boundary_tprod ℚ A ℚ 1 m t
   rw [Fin.sum_univ_three] at h
   have htwo : (-1 : ℤ) ^ (2 : Fin 3).val = 1 := by decide
