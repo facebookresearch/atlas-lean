@@ -335,19 +335,19 @@ private theorem zeroExtend_corner {r s : ℕ} (h : r ≤ s) {N : Type*}
   by_cases hi : i.val < r + 1
   · by_cases hl : l.val < r + 1
     · simp only [Matrix.zeroExtend_apply, hi, hl, ↓reduceDIte, Matrix.singleLinearMap_apply,
-        Fin.ext_iff, Fin.val_mk, Fin.val_zero]
+        Matrix.single_apply, Fin.ext_iff, Fin.val_mk, Fin.val_zero]
     · have hl0 : l ≠ 0 := by
         intro he
         subst l
         exact hl (Nat.succ_pos r)
-      simp only [Matrix.zeroExtend_apply, hi, hl, ↓reduceDIte, Matrix.singleLinearMap_apply,
-        hl0, ite_false, ite_self]
+      simp only [Matrix.zeroExtend_apply, hi, hl, ↓reduceDIte, Matrix.singleLinearMap_apply]
+      exact (Matrix.single_apply_of_col_ne (0 : Fin (s + 1)) i hl0.symm x).symm
   · have hi0 : i ≠ 0 := by
       intro he
       subst i
       exact hi (Nat.succ_pos r)
-    simp only [Matrix.zeroExtend_apply, hi, ↓reduceDIte,
-      Matrix.singleLinearMap_apply, hi0, ite_false]
+    simp only [Matrix.zeroExtend_apply, hi, ↓reduceDIte, Matrix.singleLinearMap_apply]
+    exact (Matrix.single_apply_of_row_ne hi0.symm (0 : Fin (s + 1)) l x).symm
 
 /-- For a k-algebra A, a compatible A-bimodule M and r≤s,
 the corners at index zero satisfy D(r→s) ∘ I_r = I_s.
