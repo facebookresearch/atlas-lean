@@ -17,6 +17,8 @@ import MathlibExt.GroupTheory.GroupAction.TorsorHom
 open MulAction
 
 #check @MulAction.nonempty_equiv_iff_torsorHom_eq
+#check @MulAction.free_of_torsor
+#check @MulAction.isPretransitive_of_torsor
 #check @MulAction.torsorHom
 #check @MulAction.smul_eq_torsorHom_smul
 #check @MulAction.torsorHom_unique
