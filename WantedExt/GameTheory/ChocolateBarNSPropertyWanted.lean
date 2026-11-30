@@ -102,22 +102,6 @@ public theorem_wanted sections_hasNSProperty_iff_heightChocolateBarGrundy_eq_xor
       ∀ w x y, y ≤ F w x →
         heightChocolateBarGrundy (fun v ↦ F (v 0) (v 1)) ![w, x] y = w ^^^ x ^^^ y
 
-/-- **Nim-sum Grundy numbers of chocolate bars with four functions.** Let
-$f_1, f_2, f_3, f_4 : \mathbb{N} \to \mathbb{N}$ be monotone. Then all four have the NS property if
-and only if, for all natural numbers $x_1, x_2, x_3, x_4, z$ with $x_t \le f_t(z)$ for every $t$,
-the Grundy number of the chocolate bar $\mathrm{CB}(f_1, f_2, f_3, f_4, x_1, x_2, x_3, x_4, z)$
-equals $x_1 \oplus x_2 \oplus x_3 \oplus x_4 \oplus z$, where $\oplus$ is nim-sum (bitwise
-exclusive or).
-
-Source: Ryohei Miyadera, Hikaru Manabe and Aditi Singh, *Generalizations of
-Two-Dimensional and Three-Dimensional Chocolate Bar Games*, INTEGERS 25 (2025),
-Article G3, Theorem 5 (`integers-2025-G3-thm-5`). -/
-public theorem_wanted forall_hasNSProperty_iff_chocolateBarGrundy_eq_xor_four
-    {f : Fin 4 → ℕ → ℕ} (hf : ∀ t, Monotone (f t)) :
-    (∀ t, HasNSProperty (f t)) ↔
-      ∀ (x : Fin 4 → ℕ) z, (∀ t, x t ≤ f t z) →
-        chocolateBarGrundy f x z = x 0 ^^^ x 1 ^^^ x 2 ^^^ x 3 ^^^ z
-
 /-- **P-positions of a three-dimensional chocolate bar with floor-quotient height.** Let $k$ be a
 natural number with $k \equiv 3 \pmod 4$, and let $F(w, x) = \lfloor (w + x) / k \rfloor$. For
 all $w, x, y \in \mathbb{N}$ with $y \le F(w, x)$, the three-dimensional chocolate bar

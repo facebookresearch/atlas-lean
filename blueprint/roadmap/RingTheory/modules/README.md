@@ -16,3 +16,4 @@ Projective, free and finitely generated modules over commutative rings and modul
 - [Finitely generated module](finitely-generated-module.md)
 - [Support of the quotient M/IM of a finitely generated module](support-quotient-by-ideal-times-module.md)
 - [Tensoring with a flat module preserves exactness](tensor-with-a-flat-module-preserves-exactness.md)
+- [Descent coface maps](descent-coface-maps/README.md)
