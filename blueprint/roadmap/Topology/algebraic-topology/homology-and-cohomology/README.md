@@ -2,6 +2,7 @@
 
 Relative groups and excision lead to cellular computations and gluing. Cup products retain multiplicative information, local coefficients record transport, and cap products express duality for manifolds.
 
+- [Small singular chains for an open cover](small-singular-chains.md)
 - [Excision in relative singular homology](excision.md)
 - [The singular homology Mayer–Vietoris sequence](mayer-vietoris.md)
 - [The cellular chain complex of a CW complex](cellular-chain-complex.md)
@@ -15,6 +16,10 @@ Relative groups and excision lead to cellular computations and gluing. Cup produ
 - [Poincaré–Lefschetz duality](poincare-lefschetz-duality.md)
 
 - [Relative cap pairings](relative-cap-product.md)
+
+- [Relative singular cohomology](relative-cohomology.md)
+- [Singular homology with local coefficients](homology-with-local-coefficients.md)
+- [Singular cohomology with local coefficients](cohomology-with-local-coefficients.md)
 
 ## Related pages
 

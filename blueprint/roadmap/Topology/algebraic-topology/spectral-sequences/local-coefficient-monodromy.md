@@ -8,6 +8,7 @@ Cohomology is contravariant. A covariant cohomology local system assigns to $\ga
 
 ## Depends on
 
+- [Serre fibrations](../homotopy-and-cw-complexes/serre-fibration.md)
 - [Local coefficients](../homology-and-cohomology/local-coefficients.md): a local system specifies how the group at one vertex is compared with the group at another.
 - [Singular homology](../singular-homology/README.md): the induced maps on ordinary fibre homology supply the transport isomorphisms.
 

@@ -8,13 +8,29 @@ A complex orientation gives a multiplicative cohomology theory a first Chern cla
 - [Ring spectra](../stable-homotopy-theory/ring-spectra.md)
 - [Cohomology of projective space](../homology-and-cohomology/projective-space-cohomology.md)
 
-## Topics
+## Bundle geometry
 
-- Bundle geometry: [Complex orientation](complex-orientation.md), [Projective bundle theorem](projective-bundle-theorem.md), [Thom isomorphism](thom-isomorphism.md), and [Chern classes](chern-classes.md).
-- Universal theory: [Complex cobordism](complex-cobordism.md), [Characteristic numbers](characteristic-numbers.md), [Lazard ring](lazard-ring.md), and [Quillen's theorem](quillen-theorem.md).
-- Coordinates and change of coefficients: [Formal group laws](orientation-formal-group-law.md), [Strict isomorphisms](formal-group-isomorphisms.md), [Height](formal-group-height.md), [Complex cobordism cooperations](mu-cooperations.md), and [Landweber exactness](landweber-exactness.md).
+- [Complex orientation](complex-orientation.md)
+- [Projective bundle theorem](projective-bundle-theorem.md)
+- [Thom isomorphism for complex bundles](thom-isomorphism.md)
+- [Chern classes in a complex oriented theory](chern-classes.md)
+
+## Formal groups
 
 - [One-dimensional commutative formal group laws](formal-group-law.md)
+- [Formal group law of a complex orientation](orientation-formal-group-law.md)
+- [Strict isomorphisms of formal group laws](formal-group-isomorphisms.md)
+- [Height of a formal group law](formal-group-height.md)
+- [p-typical formal group laws](p-typical-formal-groups.md)
+
+## Complex cobordism
+
+- [Complex cobordism](complex-cobordism.md)
+- [Chern numbers and the Newton number](characteristic-numbers.md)
+- [Lazard ring](lazard-ring.md)
+- [Quillen's theorem on complex cobordism](quillen-theorem.md)
+- [Complex cobordism cooperations](mu-cooperations.md)
+- [Landweber exact functor theorem](landweber-exactness.md)
 
 ## Sources
 

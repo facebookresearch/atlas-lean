@@ -6,6 +6,8 @@ Cell attachments build a space one skeleton at a time. The homotopy extension pr
 - [Cofibrations and homotopy extension](cofibration.md)
 - [A CW subcomplex is a cofibration](cw-pair-cofibration.md)
 
+- [Serre fibrations](serre-fibration.md)
+
 ## Related pages
 
 - [Paths and path homotopies](../paths-and-path-homotopies/README.md)

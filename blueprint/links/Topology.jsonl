@@ -3813,7 +3813,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/chromatic-homotopy-theory/morava-e-theory.md"}], "id": "af_65df1bdef73697f1ca607b04", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/chromatic-homotopy-theory/morava-k-theory.md"}], "id": "af_77e1ae048ed993425224d20b", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/chromatic-homotopy-theory/nilpotence-theorem.md"}], "id": "af_57945c5090eaeedd5bcf7603", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
-{"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/chromatic-homotopy-theory/p-typical-formal-groups.md"}], "id": "af_3373fb3794038f89c7a59c39", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/complex-oriented-cohomology/p-typical-formal-groups.md"}], "id": "af_3373fb3794038f89c7a59c39", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/chromatic-homotopy-theory/periodicity-theorem.md"}], "id": "af_43bf978be9854716a473e335", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/chromatic-homotopy-theory/thick-subcategory-theorem.md"}], "id": "af_56a91dc0291d76b100e762c8", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/complex-oriented-cohomology/README.md"}], "id": "af_c4ca35e24277a98ba434891f"}
@@ -3823,7 +3823,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/complex-oriented-cohomology/complex-orientation.md"}], "id": "af_95390b21875986dddf9fbb94", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/complex-oriented-cohomology/formal-group-height.md"}], "id": "af_4523ffe7bc66cae6bfb5cded", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/complex-oriented-cohomology/formal-group-isomorphisms.md"}], "id": "af_916fe5e06c7e2177efd23b52", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
-{"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/complex-oriented-cohomology/formal-group-law.md"}], "id": "af_adfc954238f7a05191148267", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/complex-oriented-cohomology/formal-group-law.md"}], "id": "af_adfc954238f7a05191148267"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/complex-oriented-cohomology/landweber-exactness.md"}], "id": "af_b190966ecf3f8619c60cdcad", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/complex-oriented-cohomology/lazard-ring.md"}], "id": "af_82e9fe4f425bd8acdb84664a", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/complex-oriented-cohomology/mu-cooperations.md"}], "id": "af_5ddb8f888156a1a0b704bbb5", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
@@ -3846,7 +3846,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/homology-and-cohomology/relative-fundamental-class.md"}], "id": "af_7495d9a226fdad949e7dab9f", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/homotopy-and-cw-complexes/README.md"}], "id": "af_6fdc8a302637f4c3e2303d1a"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/homotopy-and-cw-complexes/cofibration.md"}], "id": "af_888338701a26e70160ea3f5c", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
-{"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/homotopy-and-cw-complexes/cw-complex.md"}], "id": "af_9e6908e45e3dad0944c13f58", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/homotopy-and-cw-complexes/cw-complex.md"}], "id": "af_9e6908e45e3dad0944c13f58"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/homotopy-and-cw-complexes/cw-pair-cofibration.md"}], "id": "af_ad929c8bfa6f785e0ed6c8bd", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/spectral-sequences/README.md"}], "id": "af_1aac3220531067fc53de1c8d"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/spectral-sequences/atiyah-hirzebruch-spectral-sequence.md"}], "id": "af_6a4dd534c869291c1a390d12", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
@@ -3872,3 +3872,9 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/stable-homotopy-theory/spectrum-cohomology.md"}], "id": "af_96bfb13c586bf15a61851513", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/stable-homotopy-theory/stable-homotopy-groups.md"}], "id": "af_ef2ef2d691e1fcff150a3f75", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/stable-homotopy-theory/suspension-spectra.md"}], "id": "af_97d3009309e52417f00df5fe", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/homotopy-and-cw-complexes/serre-fibration.md"}], "id": "af_7ecf30a31fca751a75a0d4c4", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/homology-and-cohomology/relative-cohomology.md"}], "id": "af_1557e4cb016d39230c950c27", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/homology-and-cohomology/homology-with-local-coefficients.md"}], "id": "af_d4ab6d5032dd15eeaf4b2083", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/homology-and-cohomology/cohomology-with-local-coefficients.md"}], "id": "af_ee83889e62955795c21f2b2e", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/stable-homotopy-theory/milnor-exact-sequence.md"}], "id": "af_97d351efb511fca9f8417dad", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/homology-and-cohomology/small-singular-chains.md"}], "id": "af_ae7c5a2a00285f2103881876", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}

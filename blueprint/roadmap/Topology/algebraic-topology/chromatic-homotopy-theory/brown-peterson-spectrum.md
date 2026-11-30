@@ -8,7 +8,7 @@ The chosen orientation gives the universal $p$-typical formal group law. Its coo
 
 ## Depends on
 
-- [p-typical formal group laws](p-typical-formal-groups.md)
+- [p-typical formal group laws](../complex-oriented-cohomology/p-typical-formal-groups.md)
 - [Quillen's theorem](../complex-oriented-cohomology/quillen-theorem.md)
 - [MU cooperations](../complex-oriented-cohomology/mu-cooperations.md)
 - [Ring spectra](../stable-homotopy-theory/ring-spectra.md)

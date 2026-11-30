@@ -16,7 +16,7 @@ These loci are independent of the coordinate used to measure height.
 ## Depends on
 
 - [Height of a formal group law](../complex-oriented-cohomology/formal-group-height.md)
-- [p-typical formal group laws](p-typical-formal-groups.md)
+- [p-typical formal group laws](../complex-oriented-cohomology/p-typical-formal-groups.md)
 
 ## Sources
 

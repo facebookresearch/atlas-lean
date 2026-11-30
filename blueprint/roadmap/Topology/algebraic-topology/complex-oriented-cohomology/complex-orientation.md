@@ -9,6 +9,7 @@ Use the dual tautological line as the universal bundle on $\mathbb{CP}^{\infty}$
 
 ## Depends on
 
+- [Cohomology represented by a spectrum](../stable-homotopy-theory/spectrum-cohomology.md)
 - [Ring spectra](../stable-homotopy-theory/ring-spectra.md)
 - [Cohomology of projective space](../homology-and-cohomology/projective-space-cohomology.md)
 

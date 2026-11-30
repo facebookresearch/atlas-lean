@@ -6,7 +6,7 @@ The universal $p$-typical law is defined over $\mathbb Z_{(p)}[v_1,v_2,\ldots]$.
 
 ## Depends on
 
-- [Formal group laws](../complex-oriented-cohomology/formal-group-law.md)
+- [Formal group laws](formal-group-law.md)
 
 ## Sources
 

@@ -11,7 +11,6 @@ The convention here is that height zero is rational, so $K(0)=E(0)=H\mathbb Q$. 
 
 ## Concepts
 
-- [p-typical formal group laws](p-typical-formal-groups.md)
 - [Height strata in p-typical coordinates](height-strata.md)
 - [The Brown–Peterson spectrum](brown-peterson-spectrum.md)
 - [Johnson–Wilson theory](johnson-wilson-theory.md)

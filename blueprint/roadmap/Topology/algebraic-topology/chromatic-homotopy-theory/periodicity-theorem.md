@@ -8,7 +8,7 @@ In addition, $v_n$ self-maps are asymptotically unique and compatible with maps 
 
 - [Chromatic type](chromatic-type.md)
 
-## Proof context
+## Proof depends on
 
 - [The nilpotence theorem](nilpotence-theorem.md) and [the thick subcategory theorem](thick-subcategory-theorem.md) provide the detection and finite-category structure behind periodicity.
 

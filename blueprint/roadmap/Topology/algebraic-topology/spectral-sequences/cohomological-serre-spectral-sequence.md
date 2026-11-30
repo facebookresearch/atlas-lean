@@ -14,6 +14,10 @@ The cohomological sequence is built from cohomology of the filtered space, with 
 
 ## Depends on
 
+- [Relative singular cohomology](../homology-and-cohomology/relative-cohomology.md)
+- [Cohomology with local coefficients](../homology-and-cohomology/cohomology-with-local-coefficients.md)
+- [CW complexes](../homotopy-and-cw-complexes/cw-complex.md)
+- [Serre fibrations](../homotopy-and-cw-complexes/serre-fibration.md)
 - [Singular cohomology](../singular-cohomology-coefficients.md): relative cohomology gives the exact sequences of the skeletal pairs and restriction defines the fibre edge.
 - [Fibre monodromy and local coefficients](local-coefficient-monodromy.md): the inverse path action on cohomology defines the coefficient systems on the base.
 - [Pages and indexing](pages-and-indexing.md): the cohomological differential increases total degree and moves towards larger base degree.

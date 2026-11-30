@@ -9,6 +9,8 @@ a CW structure, with skeleton $X^n$ and a characteristic map $D^n\to X$
 for each cell. A subcomplex is a union of cells that contains the image
 of each of their characteristic maps.
 
+The skeletal construction records a chosen CW structure. [Admitting a CW structure](../solid-condensed-homology-of-cw-complexes/is-cwtop-cat.md) forgets that choice.
+
 ## Sources
 
 - [Allen Hatcher, *Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002, Chapter 0, “Cell Complexes”.

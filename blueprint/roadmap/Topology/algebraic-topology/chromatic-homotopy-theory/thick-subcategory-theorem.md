@@ -4,13 +4,13 @@ A thick subcategory is a full stable subcategory closed under retracts. Hopkins 
 
 $$\mathcal C_n=\{X: K(n-1)_*X=0\}=\{X:\operatorname{type}(X)\ge n\}.$$
 
-The nonzero thick subcategories are exactly the $\mathcal C_n$. They form a strictly descending chain whose intersection is the zero subcategory. Equivalently, any finite spectrum of type $n$ generates $\mathcal C_n$ under suspensions, cofibres, finite sums, and retracts. If $Y$ has type at least that of $X$, it can be built from $X$ using these operations. The classification concerns finite spectra; dropping finiteness changes the problem.
+For a nonzero finite spectrum of type $n$, Morava $K(m)$ detects it precisely for $m\geq n$. Only the zero finite spectrum has infinite type. The nonzero thick subcategories are exactly the $\mathcal C_n$. They form a strictly descending chain whose intersection is the zero subcategory. Equivalently, any finite spectrum of type $n$ generates $\mathcal C_n$ under suspensions, cofibres, finite sums, and retracts. If $Y$ has type at least that of $X$, it can be built from $X$ using these operations. The classification concerns finite spectra; dropping finiteness changes the problem.
 
 ## Depends on
 
 - [Chromatic type](chromatic-type.md)
 
-## Proof context
+## Proof depends on
 
 - [The nilpotence theorem](nilpotence-theorem.md) supplies the detection used in the Hopkins–Smith argument.
 
