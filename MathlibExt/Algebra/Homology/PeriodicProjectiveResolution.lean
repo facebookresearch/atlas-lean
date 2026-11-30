@@ -88,16 +88,15 @@ private lemma alternatingComplex_augment_acyclic
       ((alternatingComplex U hOdd hEven).augment π w') 2 1 0 (by simp) (by simp)]
     dsimp only [ChainComplex.augment, HomologicalComplex.sc',
       HomologicalComplex.shortComplexFunctor']
-    change (ShortComplex.mk ((alternatingComplex U hOdd hEven).d 1 0) π _).Exact
-    simpa only [alternatingComplex_d_one_zero] using hAug
+    simpa [alternatingComplex, HomologicalComplex.alternatingConst] using hAug
   · rw [HomologicalComplex.exactAt_iff'
       ((alternatingComplex U hOdd hEven).augment π w')
         (n + 3) (n + 2) (n + 1) (by simp) (by simp)]
     have hn := alternatingComplex_exact_succ U hOdd hEven hOddExact hEvenExact n
     rw [HomologicalComplex.exactAt_iff'
       (alternatingComplex U hOdd hEven) (n + 2) (n + 1) n (by simp) (by simp)] at hn
-    simpa only [ChainComplex.augment, HomologicalComplex.sc',
-      HomologicalComplex.shortComplexFunctor'] using hn
+    simpa only [HomologicalComplex.sc', HomologicalComplex.shortComplexFunctor',
+      ChainComplex.augment_X_succ, ChainComplex.augment_d_succ_succ] using hn
 
 variable [Projective U]
 
@@ -110,7 +109,8 @@ def ofAlternatingConst
     {X : C} (π : U ⟶ X) (w : ψ ≫ π = 0)
     (hAug : (ShortComplex.mk ψ π w).Exact) (hEpi : Epi π) :
     ProjectiveResolution X := by
-  let K := alternatingComplex U hOdd hEven
+  let K : ChainComplex C ℕ := HomologicalComplex.alternatingConst U hOdd hEven
+    (fun _ _ => ComplexShape.down_nat_odd_add)
   let w' : K.d 1 0 ≫ π = 0 := by
     rw [alternatingComplex_d_one_zero]
     exact w

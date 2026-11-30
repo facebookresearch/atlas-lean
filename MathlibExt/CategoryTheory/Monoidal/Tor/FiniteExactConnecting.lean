@@ -88,10 +88,15 @@ theorem nativeTorConnecting_apply_eq_zero_iff (M : ModuleCat.{max u v} R)
     (h₂ : IsZero (((Tor (ModuleCat.{max u v} R) (q + 1)).obj M).obj S.X₂))
     (x : ((Tor (ModuleCat.{max u v} R) (q + 1)).obj M).obj S.X₃) :
     (nativeTorConnecting R M S hS q).hom x = 0 ↔ x = 0 := by
+  let δ := nativeTorConnecting R M S hS q
+  have hi : Function.Injective δ.hom :=
+    nativeTorConnecting_injective_of_isZero R M S hS q h₂
   constructor
   · intro h
-    exact nativeTorConnecting_injective_of_isZero R M S hS q h₂
-      (h.trans (nativeTorConnecting R M S hS q).hom.map_zero.symm)
+    apply hi
+    change δ.hom x = δ.hom 0
+    rw [map_zero]
+    exact h
   · intro h
     rw [h, map_zero]
 

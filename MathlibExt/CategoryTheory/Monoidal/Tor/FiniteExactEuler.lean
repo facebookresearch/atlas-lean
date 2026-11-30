@@ -82,7 +82,7 @@ theorem euler_ofExactMiddle (N : ModuleCat.{u} R)
     torEulerCharacteristic R (ofExactMiddle R N hS h₁ h₃) =
       torEulerCharacteristic R h₁ + torEulerCharacteristic R h₃ := by
   let h₂ := ofExactMiddle R N hS h₁ h₃
-  let c := max h₁.cutoff h₃.cutoff
+  let c := max (max h₁.cutoff h₃.cutoff) h₂.cutoff
   let A (j : ℕ) := ((Tor (ModuleCat.{u} R) j).obj S.X₁).obj N
   let B (j : ℕ) := ((Tor (ModuleCat.{u} R) j).obj S.X₂).obj N
   let C (j : ℕ) := ((Tor (ModuleCat.{u} R) j).obj S.X₃).obj N
@@ -125,7 +125,9 @@ theorem euler_ofExactMiddle (N : ModuleCat.{u} R)
     omega
   have hsum := Module.alternating_sum_of_consecutive_ranges a r c ha0 hastep
   have hzero : IsZero (C (c + 1)) :=
-    h₃.vanishes (c + 1) ((le_max_right h₁.cutoff h₃.cutoff).trans (Nat.le_succ c))
+    h₃.vanishes (c + 1)
+      ((le_max_right h₁.cutoff h₃.cutoff).trans
+        ((le_max_left _ _).trans (Nat.le_succ c)))
   have hd : d c = 0 := hzero.eq_of_src _ _
   have hr : r c = 0 := by
     change ((Module.length R (LinearMap.range (d c).hom)).toNat : ℤ) = 0
@@ -135,10 +137,12 @@ theorem euler_ofExactMiddle (N : ModuleCat.{u} R)
     have hl : Module.length R (⊥ : Submodule R (A c)) = 0 :=
       Module.length_eq_zero_iff.mpr inferInstance
     rw [hl]
+    rw [ENat.toNat_zero]
+    rfl
   rw [hr, mul_zero] at hsum
-  have hχ₁ := euler_as_sum R h₁ c (le_max_left _ _)
-  have hχ₂ := euler_as_sum R h₂ c (by rfl)
-  have hχ₃ := euler_as_sum R h₃ c (le_max_right _ _)
+  have hχ₁ := euler_as_sum R h₁ c ((le_max_left _ _).trans (le_max_left _ _))
+  have hχ₂ := euler_as_sum R h₂ c (le_max_right _ _)
+  have hχ₃ := euler_as_sum R h₃ c ((le_max_right _ _).trans (le_max_left _ _))
   have hseparate :
       (∑ j ∈ Finset.range (c + 1), (-1 : ℤ) ^ j * a j) =
         torEulerCharacteristic R h₁ - torEulerCharacteristic R h₂ +
