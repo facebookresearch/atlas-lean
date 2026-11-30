@@ -67,6 +67,7 @@ public theorem_wanted perimeterDistinctCount_le_perimeterPMResidueCount {d a n :
     (hn : 0 < n) (ha : 0 < a) (had : 2 * a < d + 3) :
     perimeterDistinctCount d a n ≤ perimeterPMResidueCount d a n
 
+
 end
 
 end MetaMathlibExt
