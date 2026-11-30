@@ -199,19 +199,15 @@ private lemma one_lt_profile_one : 1 < profile 1 := by
     1 = Real.exp 0 := Real.exp_zero.symm
     _ < profile 1 := Real.exp_lt_exp.mpr (div_pos (sq_pos_of_ne_zero hn) (by norm_num))
 
-/--
-Resolved false: the growth condition cannot be removed. Mooney and Savin construct non-quadratic
-entire solutions of `u₁₁u₂₂ = 1` that are convex along coordinate lines (Theorem 1.7; smooth by
-their Corollary 1.5, and by their Corollary 1.2 they grow faster than quadratically, like `|x|² log
-|x|` along the diagonals). Source: AimPL: Nonlinear PDEs in real and complex geometry, Section 1
-(Monge-Ampère equations), https://aimpl.org/nonlinpdegeom/1/, Problem 1.45 (Xiangwen Zhang);
-resolution: C. Mooney and O. Savin, Regularity results for the equation u11u22 = 1, Discrete Contin.
-Dyn. Syst. 39 (2019), no. 12, arXiv:1806.05532, Theorem 1.7: there exist non-quadratic entire
-solutions to (1), the equation (u11u22)^{1/2} = 1 for coordinate-convex u; Corollary 1.5: viscosity
-solutions of (1) are smooth; Corollary 1.2: a smooth entire solution with |u| < C(1 + |x|²) is a
-quadratic polynomial; the solution constructed grows like |x|² log |x| along the diagonals,
-https://doi.org/10.3934/dcds.2019235.
--/
+/-- **Non-quadratic entire solution.** There is a smooth, coordinate-convex, non-quadratic
+entire solution of `u₁₁u₂₂ = 1`; hence the growth condition in AimPL Problem 1.45 cannot be
+removed. Separately, Mooney and Savin's Corollary 1.2 implies that a non-quadratic solution in this
+class cannot satisfy a global quadratic bound on `|u|`.
+
+Sources: AimPL: Nonlinear PDEs in real and complex geometry, §1, Problem 1.45 (Xiangwen Zhang),
+https://aimpl.org/nonlinpdegeom/1/; C. Mooney and O. Savin, *Regularity results for the equation
+u11u22 = 1*, Discrete Contin. Dyn. Syst. 39 (2019), no. 12, Theorem 1.3 and §4 for the construction,
+https://doi.org/10.3934/dcds.2019235. -/
 public theorem entireSolutionsQuadratic_refuted : ¬ entireSolutionsQuadratic := by
   let u : ℝ × ℝ → ℝ := fun x => profile x.1 * profile x.2
   have hs : ContDiff ℝ ∞ u :=
