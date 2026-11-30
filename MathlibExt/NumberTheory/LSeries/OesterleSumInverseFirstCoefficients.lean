@@ -120,8 +120,9 @@ private lemma prod_one_add_inv_mono {s t : Finset ℕ} (hst : s ⊆ t) :
   have h0 : 0 ≤ ∏ p ∈ s, (1 + 1 / (p : ℝ)) := prod_nonneg fun p _ => by positivity
   nlinarith
 
--- The coefficient `b_0` of the reduced-forms series vanishes.
-private lemma reducedFormsCoeffs_zero (D : ℤ) :
+-- The coefficient `b_0` of the reduced-forms series vanishes (public helper, also used by the
+-- closing inequalities).
+lemma reducedFormsCoeffs_zero (D : ℤ) :
     reducedFormsCoeffs (reducedFormsOfDiscriminant D) 0 = 0 := by
   unfold reducedFormsCoeffs reducedFormsFirstCoeffs
   have h1 : ∀ q ∈ reducedFormsOfDiscriminant D, (if q.1 = ((0 : ℕ) : ℤ) then (1 : ℝ) else 0) = 0 :=
