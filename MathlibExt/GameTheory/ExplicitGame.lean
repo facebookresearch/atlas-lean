@@ -22,7 +22,8 @@ import Mathlib.Data.Fintype.BigOperators
 
 A finite game is given explicitly by the number `n` of players, the number of pure strategies
 of each player, and, for every player and every pure strategy profile, a rational payoff. Its
-size is the total bit length of these data under the convention below. Bimatrix games are the
+size is the sum of the binary lengths of these data under the convention below. Bimatrix games
+are the
 case `n = 2`. Succinct representations are out of scope.
 
 Semantic notions are not redefined for explicit games. The realization
@@ -188,7 +189,8 @@ structure ExplicitBimatrix where
 
 namespace ExplicitBimatrix
 
-/-- **Bimatrix games are the explicit games with `n = 2`.** The explicit game whose player `0`
+/-- **View an explicit bimatrix game as a two-player explicit game:** the explicit game whose
+player `0`
 has the pure strategies `Fin rows` and payoffs `rowPayoff`, and whose player `1` has the pure
 strategies `Fin cols` and payoffs `colPayoff`. -/
 def toExplicitGame (G : ExplicitBimatrix) : ExplicitGame where
