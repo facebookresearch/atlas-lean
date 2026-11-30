@@ -9,7 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Group.Action.Pretransitive
+public import Mathlib.Algebra.Torsor.Defs
 public import Mathlib.Topology.Algebra.MulAction
+public import MathlibExt.GroupTheory.KuroshRank
 
 /-!
 # Principal homogeneous sets with a commuting group action and homomorphisms
@@ -32,6 +34,10 @@ with a compatible action of `G`.
 For `G = π₁(X, x̄)` acting on the geometric fibre of a covering, this is the classification of
 torsors under a finite commutative group `M` by `Hom_cont(π₁(X, x̄), M)`.
 
+The freeness and transitivity hypotheses hold for Mathlib's multiplicative `Torsor M X`
+(`MulAction.free_of_torsor`, `MulAction.isPretransitive_of_torsor`), and cancellation in a free
+action is main's `GroupTheory.GraphTransversal.eq_of_smul_eq_smul_of_free`.
+
 ## References
 
 * A. Grothendieck, *Revêtements étales et groupe fondamental* (SGA 1), Exposé XI, §5,
@@ -47,14 +53,29 @@ noncomputable section
 
 namespace MulAction
 
+section Torsor
+
+variable {M X : Type*} [Group M] [Torsor M X]
+
+-- Mathlib's multiplicative `Torsor M X` is a nonempty free transitive `M`-set, the setting of the
+-- results below. They assume freeness, transitivity and nonemptiness of an `M`-action directly,
+-- since they use no `SDiv` structure and need a second, commuting action of `G`; these two
+-- lemmas let them apply to a `Torsor M X` (with `Torsor.nonempty`).
+theorem free_of_torsor (m : M) (x : X) (h : m • x = x) : m = 1 := by
+  have h1 := smul_sdiv (1 : M) x
+  rw [one_smul] at h1
+  rw [← smul_sdiv m x, h, h1]
+
+-- See `free_of_torsor`.
+theorem isPretransitive_of_torsor : IsPretransitive M X :=
+  ⟨fun x y => ⟨y /ₛ x, sdiv_smul y x⟩⟩
+
+end Torsor
+
 variable {G M X : Type*} [Group G] [CommGroup M] [MulAction G X] [MulAction M X]
   [SMulCommClass G M X]
 
--- In a free `M`-set, `m • x = n • x` forces `m = n`.
-theorem eq_of_smul_eq_smul_of_free (hfree : ∀ (m : M) (x : X), m • x = x → m = 1)
-    {m n : M} {x : X} (h : m • x = n • x) : m = n := by
-  have h' : (n⁻¹ * m) • x = x := by rw [mul_smul, h, inv_smul_smul]
-  exact (inv_mul_eq_one.1 (hfree _ _ h')).symm
+open GroupTheory.GraphTransversal (eq_of_smul_eq_smul_of_free)
 
 -- In a free transitive `M`-set, `m ↦ m • x` is a bijection.
 theorem bijective_smul_of_free [IsPretransitive M X]
@@ -73,13 +94,13 @@ def torsorHom [IsPretransitive M X] [Nonempty X]
     (hfree : ∀ (m : M) (x : X), m • x = x → m = 1) : G →* M where
   toFun g := Classical.choose (exists_smul_eq M (Classical.arbitrary X) (g • Classical.arbitrary X))
   map_one' := by
-    apply eq_of_smul_eq_smul_of_free hfree (x := Classical.arbitrary X)
+    apply eq_of_smul_eq_smul_of_free hfree (v := Classical.arbitrary X)
     rw [Classical.choose_spec (exists_smul_eq M (Classical.arbitrary X) _), one_smul, one_smul]
   map_mul' g h := by
     set x₀ := Classical.arbitrary X
     have hc : ∀ g : G, Classical.choose (exists_smul_eq M x₀ (g • x₀)) • x₀ = g • x₀ :=
       fun g => Classical.choose_spec (exists_smul_eq M x₀ (g • x₀))
-    apply eq_of_smul_eq_smul_of_free hfree (x := x₀)
+    apply eq_of_smul_eq_smul_of_free hfree (v := x₀)
     rw [hc, mul_smul]
     conv_rhs => rw [mul_comm, mul_smul, hc, ← smul_comm, hc]
 
@@ -96,7 +117,7 @@ theorem torsorHom_unique [IsPretransitive M X] [Nonempty X]
     (hfree : ∀ (m : M) (x : X), m • x = x → m = 1) (ρ : G →* M)
     (hρ : ∀ (g : G) (x : X), g • x = ρ g • x) : ρ = torsorHom hfree := by
   ext g
-  apply eq_of_smul_eq_smul_of_free hfree (x := Classical.arbitrary X)
+  apply eq_of_smul_eq_smul_of_free hfree (v := Classical.arbitrary X)
   rw [← hρ, ← smul_eq_torsorHom_smul]
 
 -- For a continuous action of `G` on a discrete `X`, `torsorHom` is continuous.
@@ -108,7 +129,7 @@ theorem continuous_torsorHom [TopologicalSpace G] [TopologicalSpace X] [Discrete
   have hφ : ⇑(torsorHom (G := G) hfree) =
       (fun y => Classical.choose (exists_smul_eq M x₀ y)) ∘ fun g : G => g • x₀ := by
     funext g
-    apply eq_of_smul_eq_smul_of_free hfree (x := x₀)
+    apply eq_of_smul_eq_smul_of_free hfree (v := x₀)
     rw [← smul_eq_torsorHom_smul]
     exact (Classical.choose_spec (exists_smul_eq M x₀ (g • x₀))).symm
   rw [hφ]
@@ -142,7 +163,7 @@ theorem nonempty_equiv_iff_torsorHom_eq {Y : Type*} [MulAction G Y] [MulAction M
   · rintro ⟨e, heG, heM⟩
     ext g
     obtain ⟨x⟩ := ‹Nonempty X›
-    apply eq_of_smul_eq_smul_of_free hY (x := e x)
+    apply eq_of_smul_eq_smul_of_free hY (v := e x)
     rw [← heM, ← smul_eq_torsorHom_smul, ← smul_eq_torsorHom_smul, heG]
   · intro hρ
     obtain ⟨x₀⟩ := ‹Nonempty X›
