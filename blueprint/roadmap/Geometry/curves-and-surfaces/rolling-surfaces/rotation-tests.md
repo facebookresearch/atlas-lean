@@ -1,6 +1,6 @@
 # Rotation in the tangent and normal spaces
 
-For a smooth contact motion write $E=T_{x(t)}M$, $F=T_{y(t)}S$ and $A=A(t)$, so $AE=F$. A motion can carry one plane onto the other while spinning a frame inside it. The derivative $\dot A$ tests for that spin: it differentiates the linear map, not a vector field to which the map is applied.
+For a smooth contact motion write $E=T_{x(t)}M$, $F=T_{y(t)}S$ and $A=A(t)$, so $AE=F$. A motion can carry one plane onto the other while spinning a frame inside it. The derivative $\dot A$ tests for that spin: it differentiates the linear map, not a vector field to which the map is applied. On each of the tangent and normal bundles, the corresponding rotation defect vanishes exactly when the motion intertwines parallel transport on that bundle.
 
 ## Expansion
 
@@ -18,8 +18,9 @@ For a smooth contact motion write $E=T_{x(t)}M$, $F=T_{y(t)}S$ and $A=A(t)$, so 
 ## Proof depends on
 
 - [Existence and uniqueness for a globally Lipschitz ODE](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md): the parallel-basis test uses a unique field through each initial vector **in the chosen bundle**. In a smooth local frame the tangent equation, or separately the normal equation, is linear. On compact time subintervals in the frame its coefficient is bounded and can be extended constantly beyond each end; uniqueness patches the solutions along the path.
+- [Skewness of the spatial angular velocity](../../not-yet-classified/rotations/angular-velocity-skew.md)
 - [Dimension of an orthogonal complement](../../../Analysis/hilbert-spaces/orthogonal-complement-dimension.md)
 
 ## Sources
 
-- Joel W. Robbin and Dietmar A. Salamon, [*Introduction to Differential Geometry*](https://web.archive.org/web/20120526142843id_/http://www.math.ethz.ch:80/~salamon/PREPRINTS/diffgeo.pdf), 12 January 2011, §3.1, Theorems 3.3–3.4 and the normal-bundle construction, pp. 135–141; §3.3.1, Examples 3.22–3.23, pp. 152–153; §3.3.3, Lemmas 3.29–3.30 and the three-dimensional interpretation, pp. 156–157.
+- Joel W. Robbin and Dietmar A. Salamon, [*Introduction to Differential Geometry*](https://web.archive.org/web/20120526142843id_/http://www.math.ethz.ch:80/~salamon/PREPRINTS/diffgeo.pdf), 12 January 2011, §3.1, Theorems 3.3–3.4 and the normal-bundle construction, pp. 133–141; §3.3.1, Examples 3.22–3.23, pp. 152–153; §3.3.3, Lemmas 3.29–3.30 and the three-dimensional interpretation, pp. 156–157.

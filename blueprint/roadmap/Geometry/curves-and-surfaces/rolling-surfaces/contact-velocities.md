@@ -1,6 +1,6 @@
 # The two contact velocities
 
-A point marked on a rolling wheel stops for an instant when it meets the track. The place on the track where contact occurs need not stop. These velocities come from differentiating two different curves: the trajectory of a fixed material point and the changing location of contact.
+A point marked on a rolling wheel stops for an instant when it meets the track. The place on the track where contact occurs need not stop. The rigid alignment carries the velocity of the contact path on the wheel to the velocity of the contact path on the track exactly when the material point touching at that instant has zero velocity.
 
 ## Expansion
 
