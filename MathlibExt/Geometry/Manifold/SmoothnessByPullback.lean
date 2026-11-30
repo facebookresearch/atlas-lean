@@ -35,6 +35,7 @@ the quotient of `(ψ • φ) ∘ F` by `ψ ∘ F`.
 ## References
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer, 2013, Problem 2-10.
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
