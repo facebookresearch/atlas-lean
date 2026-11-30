@@ -175,12 +175,11 @@ example : ¬ IsCapacityTwoWitness (fun _ => 0) (fun _ => 0) (fun _ => id) (fun _
   rw [derivWithin_fun_const] at heq
   exact (div_ne_zero two_ne_zero Complex.I_ne_zero) heq.symm
 
--- A client recovers the origin and the vertical tip for an arbitrary capacity-two trace.
-example {U : ℝ≥0 → ℝ} {γ : ℝ≥0 → ℂ} (h : IsCapacityTwoTrace U γ) (t : ℝ≥0) :
-    γ 0 = 0 ∧ ∃ f : ℂ → ℂ,
-      Tendsto (fun y : ℝ => f ((U t : ℂ) + (y : ℂ) * I)) (𝓝[>] 0) (𝓝 (γ t)) := by
-  obtain ⟨_, f, hmaps⟩ := isCapacityTwoTrace_iff.mp h
-  exact ⟨hmaps.trace_zero, f t, hmaps.tip t⟩
+-- A client recovers the origin and the vertical tip of the witness's inverse map.
+example {U : ℝ≥0 → ℝ} {γ : ℝ≥0 → ℂ} (g f : ℝ≥0 → ℂ → ℂ)
+    (h : IsCapacityTwoWitness U γ g f) (t : ℝ≥0) :
+    γ 0 = 0 ∧ Tendsto (fun y : ℝ => f t ((U t : ℂ) + (y : ℂ) * I)) (𝓝[>] 0) (𝓝 (γ t)) :=
+  ⟨h.trace_zero, h.tip t⟩
 
 -- Time-one evaluation must be measurable, not merely almost-everywhere measurable. The
 -- driving process must have almost-surely continuous paths even though scaling by zero
