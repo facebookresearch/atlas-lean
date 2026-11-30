@@ -14,6 +14,7 @@ public import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
 public import Mathlib.Algebra.Category.ModuleCat.Ulift
 public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
 public import Mathlib.CategoryTheory.Discrete.Basic
+public import Mathlib.CategoryTheory.Whiskering
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic.NormNum
 meta import Lean.Elab.Tactic.Omega
@@ -45,8 +46,8 @@ private abbrev K : CochainComplex C ℤ :=
 private theorem K_d (i j : ℤ) : K.d i j = 0 := by
   by_cases h : i + 1 = j
   · subst j
-    exact CochainComplex.of_d _ _ i
-  · exact CochainComplex.of_d_ne _ _ h
+    exact CochainComplex.of_d (fun _ : ℤ => N) (fun _ : ℤ => (0 : N ⟶ N)) i
+  · exact CochainComplex.of_d_ne (fun _ : ℤ => N) (fun _ : ℤ => (0 : N ⟶ N)) h
 
 private def q : N ⟶ N := (3 : ℤ) • 𝟙 N
 
@@ -61,12 +62,28 @@ private abbrev M := mappingCone f
 private abbrev P := K⟦(1 : ℤ)⟧
 private abbrev shiftX (n : ℤ) := K.shiftFunctorObjXIso 1 n (n + 1) (by omega)
 
-private def S : ShortComplex (CochainComplex C ℤ) :=
-  ShortComplex.mk (mappingCone.inr f) (-(mappingCone.triangle f).mor₃) (by
-    apply HomologicalComplex.hom_ext
-    intro n
-    simp only [HomologicalComplex.comp_f, HomologicalComplex.neg_f, comp_neg,
-      mappingCone.inr_f_triangle_mor₃_f, neg_zero])
+private def coneProjection : M ⟶ P := -(mappingCone.triangle f).mor₃
+
+@[reassoc]
+private theorem coneProjection_inl (n : ℤ) :
+    (mappingCone.inl f).v (n + 1) n (by omega) ≫ coneProjection.f n = (shiftX n).inv := by
+  change (mappingCone.inl f).v (n + 1) n (by omega) ≫
+    (-(mappingCone.triangle f).mor₃).f n = (shiftX n).inv
+  rw [HomologicalComplex.neg_f_apply, comp_neg,
+    mappingCone.inl_v_triangle_mor₃_f, neg_neg]
+  rfl
+
+@[reassoc]
+private theorem coneProjection_inr (n : ℤ) :
+    (mappingCone.inr f).f n ≫ coneProjection.f n = 0 := by
+  change (mappingCone.inr f).f n ≫ (-(mappingCone.triangle f).mor₃).f n = 0
+  rw [HomologicalComplex.neg_f_apply, comp_neg,
+    mappingCone.inr_f_triangle_mor₃_f, neg_zero]
+
+private abbrev S : ShortComplex (CochainComplex C ℤ) :=
+  ShortComplex.mk (mappingCone.inr f) coneProjection (by
+    unfold coneProjection
+    rw [comp_neg, mappingCone.inr_triangleδ, neg_zero])
 
 private def splitDegree (n : ℤ) : (S.map (HomologicalComplex.eval C c n)).Splitting where
   r := (mappingCone.snd f).v n n (add_zero n)
@@ -76,22 +93,19 @@ private def splitDegree (n : ℤ) : (S.map (HomologicalComplex.eval C c n)).Spli
     exact mappingCone.inr_f_snd_v f n
   s_g := by
     change ((shiftX n).hom ≫ (mappingCone.inl f).v (n + 1) n (by omega)) ≫
-      (-(mappingCone.triangle f).mor₃.f n) = 𝟙 _
-    simp only [Category.assoc, comp_neg, mappingCone.inl_v_triangle_mor₃_f, neg_neg]
+      coneProjection.f n = 𝟙 _
+    rw [Category.assoc, coneProjection_inl]
     exact (shiftX n).hom_inv_id
   id := by
     change (mappingCone.snd f).v n n (add_zero n) ≫ (mappingCone.inr f).f n +
-      (-(mappingCone.triangle f).mor₃.f n) ≫
-        ((shiftX n).hom ≫ (mappingCone.inl f).v (n + 1) n (by omega)) = 𝟙 _
+      coneProjection.f n ≫
+        ((shiftX n).hom ≫ (mappingCone.inl f).v (n + 1) n (by omega)) = 𝟙 (M.X n)
     apply (mappingCone.ext_from_iff f (n + 1) n rfl _ _).2
     constructor
-    · dsimp only [shiftX]
-      simp only [comp_add, Category.assoc, mappingCone.inl_v_snd_v, zero_comp,
-        zero_add, comp_neg, neg_comp, mappingCone.inl_v_triangle_mor₃_f, neg_neg,
-        Iso.inv_hom_id_assoc, Category.comp_id]
+    · simp only [comp_add, Category.assoc, mappingCone.inl_v_snd_v, zero_comp,
+        zero_add, coneProjection_inl_assoc, Iso.inv_hom_id_assoc, Category.comp_id]
     · simp only [comp_add, Category.assoc, mappingCone.inr_f_snd_v, Category.id_comp,
-        comp_neg, neg_comp, mappingCone.inr_f_triangle_mor₃_f, neg_zero, zero_comp,
-        add_zero, Category.comp_id]
+        coneProjection_inr_assoc, zero_comp, add_zero, Category.comp_id]
 
 private theorem hS : S.ShortExact :=
   HomologicalComplex.shortExact_of_degreewise_shortExact S (fun n => (splitDegree n).shortExact)
@@ -167,12 +181,12 @@ private theorem target_value :
 
 -- The positive projection fixes the actual sign; coefficient3 is nonzero in ℤ/9.
 private theorem P_d (i j : ℤ) : P.d i j = 0 := by
-  simp only [P, CochainComplex.shiftFunctor_obj_d', K_d, smul_zero]
+  change (1 : ℤ).negOnePow • K.d (i + 1) (j + 1) = 0
+  rw [K_d, smul_zero]
 
 private theorem x₃_projection : x₃ = (shiftX (-1)).inv := by
-  change (mappingCone.inl f).v 0 (-1) rfl ≫
-    (-(mappingCone.triangle f).mor₃.f (-1)) = (shiftX (-1)).inv
-  rw [comp_neg, mappingCone.inl_v_triangle_mor₃_f, neg_neg]
+  change (mappingCone.inl f).v 0 (-1) rfl ≫ coneProjection.f (-1) = (shiftX (-1)).inv
+  exact coneProjection_inl (-1)
 
 private theorem q_square : q ≫ q = 0 := by
   apply ModuleCat.hom_ext
@@ -180,7 +194,8 @@ private theorem q_square : q ≫ q = 0 := by
   intro x
   change q.hom (q.hom x) = 0
   rw [q_apply, q_apply, ← mul_assoc]
-  norm_num
+  change ((3 : ZMod 9) * 3) * x = 0
+  rw [show (3 : ZMod 9) * 3 = 0 by decide, zero_mul]
 
 private def middleMap : K.X 0 ⟶ M.X (-1) := q ≫ x₂
 
@@ -251,11 +266,18 @@ private abbrev RFunctor :=
     homologyExtensionFunctor (C := D) (-2) (-1) 0 hki hij
 private abbrev comparison : LFunctor ≅ RFunctor :=
   homologyExtensionFunctorIso U (-2) (-1) 0 hki hij
-private abbrev diagramComparison := isoWhiskerLeft diagram comparison
+private abbrev diagramComparison := Functor.isoWhiskerLeft diagram comparison
 
 private theorem scalar_homology (n : ℕ) :
     HomologicalComplex.homologyMap (scalarMap n).τ₃ (-1) =
       n • (𝟙 (P.homology (-1))) := by
+  have hτ : (scalarMap n).τ₃ = n • (𝟙 P) := by
+    change (n • (𝟙 S)).τ₃ = n • (𝟙 P)
+    induction n with
+    | zero => rw [zero_nsmul, ShortComplex.zero_τ₃, zero_nsmul]
+    | succ n ih =>
+      rw [succ_nsmul, ShortComplex.add_τ₃, ih, ShortComplex.id_τ₃, succ_nsmul]
+  rw [hτ]
   change (HomologicalComplex.homologyFunctor C c (-1)).map (n • (𝟙 P)) = _
   rw [Functor.map_nsmul, Functor.map_id]
 
@@ -266,7 +288,7 @@ private theorem scalar_delta_value (n : ℕ) :
       n • (3 : ZMod 9) := by
   rw [scalar_homology]
   change (zeroIncomingDecode K 0 (K_d (c.prev 0) 0)).hom
-    ((hS.δ (-1) 0 (show c.Rel (-1) 0 from rfl)).hom (n • sourceClass)) = _
+    ((hS.δ (-1) 0 hij).hom (n • sourceClass)) = _
   rw [map_nsmul, delta_source, map_nsmul, target_value]
 
 private abbrev E := hS.homologyExtensionSequence (-2) (-1) 0 hki hij
@@ -280,7 +302,9 @@ private theorem comparison_middle_value :
       ULift.up (3 : ZMod 9) := by
   have ht : (comparison.app Q).hom.hom.τ₂ ≫ middleDecode = U.map middleDetect := by
     rw [homologyExtensionFunctorIso_app_hom, homologyExtensionMapFunctorIso_hom_τ₂]
-    simp only [middleDecode, Category.assoc, Iso.inv_hom_id_assoc]
+    unfold middleDecode
+    change eMiddle.inv ≫ (eMiddle.hom ≫ U.map middleDetect) = U.map middleDetect
+    rw [← Category.assoc, eMiddle.inv_hom_id, Category.id_comp]
   have hv := ConcreteCategory.congr_hom ht (ULift.up middleClass)
   change middleDecode.hom ((comparison.app Q).hom.hom.τ₂.hom (ULift.up middleClass)) =
     ULift.up (middleDetect.hom middleClass) at hv
@@ -292,25 +316,24 @@ example :
       ((hS.δ (-1) 0 (show c.Rel (-1) 0 from rfl)).hom
         ((HomologicalComplex.homologyMap (scalarMap 2).τ₃ (-1)).hom sourceClass)) =
       (6 : ZMod 9) := by
-  rw [scalar_delta_value]
-  norm_num
+  exact (scalar_delta_value 2).trans (show (2 : ℕ) • (3 : ZMod 9) = 6 by decide)
 
 example :
     (zeroIncomingDecode K 0 (K_d (c.prev 0) 0)).hom
       ((hS.δ (-1) 0 (show c.Rel (-1) 0 from rfl)).hom
         ((HomologicalComplex.homologyMap (scalarMap 3).τ₃ (-1)).hom sourceClass)) =
       (0 : ZMod 9) := by
-  rw [scalar_delta_value]
-  norm_num
+  exact (scalar_delta_value 3).trans (show (3 : ℕ) • (3 : ZMod 9) = 0 by decide)
 
 example :
     (HomologicalComplex.homologyMap (scalarMap 2).τ₃ (-1)).hom sourceClass ≠ 0 := by
   intro h
   have hv := congrArg
-    (fun x => (zeroIncomingDecode K 0 (K_d (c.prev 0) 0)).hom
-      ((hS.δ (-1) 0 (show c.Rel (-1) 0 from rfl)).hom x)) h
-  rw [scalar_delta_value, map_zero, map_zero] at hv
-  norm_num at hv
+    (fun x : P.homology (-1) => (zeroIncomingDecode K 0 (K_d (c.prev 0) 0)).hom
+      ((hS.δ (-1) 0 hij).hom x)) h
+  have hd : (2 : ℕ) • (3 : ZMod 9) = 0 := (scalar_delta_value 2).symm.trans
+    (hv.trans (by rw [map_zero, map_zero]))
+  exact (by decide : (2 : ℕ) • (3 : ZMod 9) ≠ 0) hd
 
 example : middleClass ≠ 0 := by
   intro h
@@ -339,7 +362,7 @@ example :
 private abbrev J := Discrete (ULift.{1} PUnit)
 private abbrev select : J ⥤ WalkingParallelPair := (Functor.const J).obj WalkingParallelPair.zero
 private abbrev probe : J := Discrete.mk (ULift.up PUnit.unit)
-private abbrev reindexed := isoWhiskerLeft select diagramComparison
+private abbrev reindexed := Functor.isoWhiskerLeft select diagramComparison
 
 -- Precomposition from a Type1 category uses the same actual component map.
 example : (reindexed.app probe).hom.hom =
