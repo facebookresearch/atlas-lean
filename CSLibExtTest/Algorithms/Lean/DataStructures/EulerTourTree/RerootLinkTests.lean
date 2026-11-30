@@ -27,7 +27,6 @@ open EulerTourTree.Tree
 #check mem_rotateTour
 #check List.consecutivePairs
 #check perm_consecutivePairs_rotateTour
-#check consecutivePairs_tour
 #check ettLink
 #check ettLink_length
 #check ettLink_head
@@ -58,11 +57,11 @@ private theorem tour_linkB : tour linkB = [3, 4, 3] := by
 
 example : rotateTour (tour path) 3 = [3, 2, 1, 2, 3] := by
   rw [tour_path]
-  simp [rotateTour, List.findIdx_cons]
+  simp [rotateTour]
 
 example : rotateTour (tour path) 2 = [2, 3, 2, 1, 2] := by
   rw [tour_path]
-  simp [rotateTour, List.findIdx_cons]
+  simp [rotateTour]
 
 example : rotateTour (tour path) 1 = tour path := by
   rw [tour_path]
@@ -74,7 +73,7 @@ example : rotateTour (tour star) 1 = tour star := by
 
 example : rotateTour (tour star) 2 = [2, 1, 3, 1, 2] := by
   rw [tour_star]
-  simp [rotateTour, List.findIdx_cons]
+  simp [rotateTour]
 
 -- The naive rotation keeps the old root at the seam.
 example : (tour path).drop 2 ++ (tour path).take 2 ≠
@@ -84,7 +83,7 @@ example : (tour path).drop 2 ++ (tour path).take 2 ≠
     decide
   have h2 : rotateTour (tour path) 3 = [3, 2, 1, 2, 3] := by
     rw [tour_path]
-    simp [rotateTour, List.findIdx_cons]
+    simp [rotateTour]
   rw [h1, h2]
   decide
 
@@ -100,6 +99,21 @@ example : ((rotateTour (tour path) 3).consecutivePairs).Perm (arcTour path) :=
 example : ettLink (tour linkA) 2 (tour linkB) 4 =
     [2, 1, 2, 4, 3, 4, 2] := by
   rw [tour_linkA, tour_linkB]
+  decide
+
+-- An absent vertex: the rotation is `l.tail ++ [x]` and does not start at `x`.
+example : rotateTour [1, 2, 1] 3 = [2, 1, 3] := by
+  decide
+
+example : (rotateTour [1, 2, 1] 3).head? ≠ some 3 := by
+  decide
+
+-- Absent attach vertices: the link of two empty tours has length 3, not 0 + 0 + 1.
+example : ettLink ([] : List Nat) 5 [] 6 = [5, 6, 5] := by
+  decide
+
+-- One-sided membership: `x` occurs in the first tour, `y` does not occur in the second.
+example : ettLink [1, 2, 1] 2 [3, 4, 3] 5 = [2, 1, 2, 4, 3, 5, 2] := by
   decide
 
 end Cslib.Algorithms.Lean.EulerTourTreeTests

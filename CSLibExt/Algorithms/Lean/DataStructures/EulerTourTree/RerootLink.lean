@@ -15,23 +15,26 @@ public import CSLibExt.Algorithms.Lean.DataStructures.EulerTourTree
 
 Rerooting of Euler-tour trees at the sequence level, following Tarjan 1997
 (Dynamic trees as search trees via Euler tours) and Henzinger–King 1995/1999.
-`rotateTour` rotates a tour at the first occurrence of the new root, drops the
-old root's copy at the seam, and appends the new root at the end.
+`rotateTour l x` rotates a tour at the first occurrence of the new root `x`, drops the
+old root's copy at the seam, and appends `x` at the end. If `x` does not occur in `l` (and
+`l` does not start with `x`), the construction still returns a list, `l.tail ++ [x]`, which
+is not a rerooted tour.
 
 ## Main results
 
-This module defines the rotation operation and proves its list-level facts: the
-rotated list starts (`rotateTour_head`) at the new root, and ends there
-(`rotateTour_getLast`) for closed inputs; it keeps the same length
-(`rotateTour_length`), with membership characterized exactly (`mem_rotateTour`).
-Rotation permutes the consecutive pairs — the edge multiset — of a closed tour
-(`perm_consecutivePairs_rotateTour`); consecutive pairs of a tour are its arc
-sequence (`consecutivePairs_tour`). Two rerooted tours are spliced by `ettLink`
-(`ettLink_length`, `ettLink_head`).
+This module defines the rotation operation and proves its list-level facts. If `x` occurs
+in `l`, the rotated list starts at `x` (`rotateTour_head`) and keeps the length of `l`
+(`rotateTour_length`). If `l` starts and ends at the same vertex, the rotated list ends at
+`x` (`rotateTour_getLast`), with or without membership. Membership is characterized
+exactly (`mem_rotateTour`). For a closed `l` in which `x` occurs, rotation permutes the
+consecutive pairs, that is, the arc multiset (`perm_consecutivePairs_rotateTour`); the
+consecutive pairs of `Tree.tour t` are `Tree.arcTour t` by `Tree.arcTour_eq_zip`. Two
+tours are rerooted and spliced by `ettLink`: if `x` occurs in the first tour, the result
+starts at `x` (`ettLink_head`), and if moreover `y` occurs in the second, its length is the
+summed length plus one (`ettLink_length`).
 
-The structural correctness theorem (the rotated list is the tour of a valid
-rerooted tree rooted at the new root, with the same vertices and edges) is the goal of
-this module family and comes in a later part.
+The structural correctness theorem (the rotated list is the tour of a valid rerooted tree
+rooted at the new root, with the same vertices and edges) is not proved here.
 
 ## Cost model
 
@@ -51,12 +54,15 @@ namespace EulerTourTree
 
 variable {V : Type u}
 
-/-- Rotation of an Euler tour to start at a new root; ends there for closed inputs. -/
+/-- **Rerooting rotation of a tour.** For a list `l` and a vertex `x`: if `l` starts with
+`x`, the rotation is `l` itself. Otherwise, with `i = l.idxOf x` the position of the first
+occurrence of `x` in `l` (`i = l.length` if `x` does not occur), it is the entries of `l` from
+position `i` on, then the entries at positions `1, …, i - 1`, then `x`. When `x` occurs in a
+closed tour, this starts and ends the tour at `x`; when `x` does not occur in a list that
+does not start with `x`, the result is `l.tail ++ [x]`. -/
 def rotateTour [DecidableEq V] (l : List V) (x : V) : List V :=
   if l.head? = some x then l
-  else
-    let i := l.findIdx (fun v => decide (v = x))
-    l.drop i ++ (l.take i).tail ++ [x]
+  else l.drop (l.idxOf x) ++ (l.take (l.idxOf x)).tail ++ [x]
 
 /-- Rotating a tour at its head vertex leaves the tour unchanged. -/
 theorem rotateTour_of_head_eq [DecidableEq V] {l : List V} {x : V}
@@ -64,72 +70,56 @@ theorem rotateTour_of_head_eq [DecidableEq V] {l : List V} {x : V}
   unfold rotateTour
   rw [ite_eq_left h]
 
-/-- The rotated tour starts at the new root. -/
+private theorem rotateTour_of_head_ne [DecidableEq V] {l : List V} {x : V}
+    (h : ¬l.head? = some x) :
+    rotateTour l x = l.drop (l.idxOf x) ++ (l.take (l.idxOf x)).tail ++ [x] := by
+  unfold rotateTour
+  rw [ite_eq_right h]
+
+private theorem head?_drop_idxOf [DecidableEq V] {l : List V} {x : V} (hx : x ∈ l) :
+    (l.drop (l.idxOf x)).head? = some x := by
+  rw [List.head?_drop]
+  exact List.getElem?_eq_some_iff.mpr
+    ⟨List.idxOf_lt_length_of_mem hx, List.getElem_idxOf _⟩
+
+private theorem idxOf_pos [DecidableEq V] {l : List V} {x : V} (hx : x ∈ l)
+    (h : ¬l.head? = some x) : 0 < l.idxOf x := by
+  cases l with
+  | nil => simp at hx
+  | cons a as =>
+    have hne : a ≠ x := fun hax => h (by simp [hax])
+    rw [List.idxOf_cons_ne _ hne]
+    exact Nat.succ_pos _
+
+/-- If `x` occurs in `l`, the rotated tour starts at `x`. -/
 theorem rotateTour_head [DecidableEq V] {l : List V} {x : V} (hx : x ∈ l) :
     (rotateTour l x).head? = some x := by
-  unfold rotateTour
   by_cases h : l.head? = some x
-  · rw [ite_eq_left h]
+  · rw [rotateTour_of_head_eq h]
     exact h
-  · rw [ite_eq_right h]
-    change ((l.drop (l.findIdx (fun v => decide (v = x))) ++
-      (l.take (l.findIdx (fun v => decide (v = x)))).tail) ++ [x]).head? =
-      some x
-    have hmem : ∃ v, v ∈ l ∧ (fun v => decide (v = x)) v = true :=
-      ⟨x, hx, by simp⟩
-    have hlt : l.findIdx (fun v => decide (v = x)) < l.length :=
-      List.findIdx_lt_length.mpr hmem
-    have hfind := List.findIdx_getElem
-      (p := (fun v => decide (v = x))) (xs := l) (w := hlt)
-    have hval := of_decide_eq_true hfind
-    have hdrop : (l.drop (l.findIdx (fun v => decide (v = x)))).head? =
-        some x := by
-      rw [List.head?_drop]
-      exact List.getElem?_eq_some_iff.mpr ⟨hlt, hval⟩
-    have hor : ∀ (o : Option V), (some x).or o = some x := fun o => rfl
-    rw [List.head?_append, List.head?_append, hdrop, hor, hor]
+  · rw [rotateTour_of_head_ne h, List.head?_append, List.head?_append, head?_drop_idxOf hx]
+    rfl
 
-/-- The rotated tour ends at the new root if the input starts and ends together. -/
+/-- If `l` starts and ends at the same vertex (`l.head? = l.getLast?`), the rotated tour
+ends at `x`. No membership hypothesis is needed. -/
 theorem rotateTour_getLast [DecidableEq V] {l : List V} {x : V}
     (hends : l.head? = l.getLast?) :
     (rotateTour l x).getLast? = some x := by
-  unfold rotateTour
   by_cases h : l.head? = some x
-  · rw [ite_eq_left h]
+  · rw [rotateTour_of_head_eq h]
     rw [h] at hends
     exact hends.symm
-  · rw [ite_eq_right h]
-    change ((l.drop (l.findIdx (fun v => decide (v = x))) ++
-      (l.take (l.findIdx (fun v => decide (v = x)))).tail) ++ [x]).getLast? =
-      some x
+  · rw [rotateTour_of_head_ne h]
     exact List.getLast?_concat
 
-/-- Rotation of a tour containing the new root preserves its length. -/
+/-- If `x` occurs in `l`, rotation at `x` preserves the length of `l`. -/
 theorem rotateTour_length [DecidableEq V] {l : List V} {x : V} (hx : x ∈ l) :
     (rotateTour l x).length = l.length := by
-  unfold rotateTour
   by_cases h : l.head? = some x
-  · rw [ite_eq_left h]
-  · rw [ite_eq_right h]
-    change ((l.drop (l.findIdx (fun v => decide (v = x))) ++
-      (l.take (l.findIdx (fun v => decide (v = x)))).tail) ++ [x]).length =
-      l.length
-    have hmem : ∃ v, v ∈ l ∧ (fun v => decide (v = x)) v = true :=
-      ⟨x, hx, by simp⟩
-    have hlt : l.findIdx (fun v => decide (v = x)) < l.length :=
-      List.findIdx_lt_length.mpr hmem
-    have hpos : 0 < l.findIdx (fun v => decide (v = x)) := by
-      cases l with
-      | nil => simp at hx
-      | cons a as =>
-        rw [List.findIdx_cons]
-        by_cases hp : (fun v => decide (v = x)) a = true
-        · exfalso
-          apply h
-          have hax : a = x := of_decide_eq_true hp
-          simp [hax]
-        · rw [ite_eq_right hp]
-          omega
+  · rw [rotateTour_of_head_eq h]
+  · rw [rotateTour_of_head_ne h]
+    have hlt := List.idxOf_lt_length_of_mem hx
+    have hpos := idxOf_pos hx h
     simp only [List.length_append, List.length_drop, List.length_take,
       List.length_tail, List.length_cons, List.length_nil]
     omega
@@ -138,9 +128,8 @@ theorem rotateTour_length [DecidableEq V] {l : List V} {x : V} (hx : x ∈ l) :
 list, or being the new root. -/
 theorem mem_rotateTour [DecidableEq V] {l : List V} {x y : V} :
     y ∈ rotateTour l x ↔ y ∈ l.tail ∨ y = x := by
-  unfold rotateTour
   by_cases hhead : l.head? = some x
-  · rw [ite_eq_left hhead]
+  · rw [rotateTour_of_head_eq hhead]
     cases l with
     | nil => simp at hhead
     | cons a as =>
@@ -148,39 +137,24 @@ theorem mem_rotateTour [DecidableEq V] {l : List V} {x y : V} :
       subst hhead
       simp only [List.mem_cons, List.tail_cons]
       exact or_comm
-  · rw [ite_eq_right hhead]
+  · rw [rotateTour_of_head_ne hhead]
     cases l with
     | nil => simp
     | cons a as =>
-      have hax : (fun v => decide (v = x)) a ≠ true := by
-        simp only [List.head?_cons, Option.some.injEq] at hhead
-        intro hp
-        apply hhead
-        exact of_decide_eq_true hp
-      change y ∈ (List.drop (List.findIdx (fun v => decide (v = x)) (a :: as)) (a :: as) ++
-          (List.take (List.findIdx (fun v => decide (v = x)) (a :: as)) (a :: as)).tail ++
-          [x]) ↔ y ∈ (a :: as).tail ∨ y = x
-      rw [List.findIdx_cons, ite_eq_right hax, List.take_succ_cons,
-        List.drop_succ_cons]
-      simp only [List.tail_cons]
+      have hne : a ≠ x := fun hax => hhead (by simp [hax])
+      rw [List.idxOf_cons_ne _ hne, List.take_succ_cons, List.drop_succ_cons]
+      simp only [List.tail_cons, List.mem_append, List.mem_singleton]
       constructor
-      · intro hmem
-        simp only [List.mem_append, List.mem_singleton] at hmem
-        rcases hmem with (hdrop | htake) | rfl
+      · rintro ((hdrop | htake) | rfl)
         · exact Or.inl (List.drop_subset _ _ hdrop)
         · exact Or.inl (List.take_subset _ _ htake)
         · exact Or.inr rfl
       · rintro (hmem | rfl)
-        · have hmem' : y ∈ List.take
-              (List.findIdx (fun v => decide (v = x)) as) as ++
-              List.drop (List.findIdx (fun v => decide (v = x)) as) as := by
-            rw [List.take_append_drop]
-            exact hmem
-          simp only [List.mem_append] at hmem' ⊢
-          rcases hmem' with htake | hdrop
+        · rw [← List.take_append_drop (as.idxOf x) as, List.mem_append] at hmem
+          rcases hmem with htake | hdrop
           · exact Or.inl (Or.inr htake)
           · exact Or.inl (Or.inl hdrop)
-        · simp
+        · exact Or.inr rfl
 
 /-- Rotating a closed tour at a member permutes its consecutive pairs. -/
 theorem perm_consecutivePairs_rotateTour [DecidableEq V] {l : List V} {x : V}
@@ -233,31 +207,10 @@ theorem perm_consecutivePairs_rotateTour [DecidableEq V] {l : List V} {x : V}
   have hcp_nil : ([] : List V).consecutivePairs = [] := rfl
   by_cases h : l.head? = some x
   · rw [rotateTour_of_head_eq h]
-  · unfold rotateTour
-    rw [ite_eq_right h]
-    have hmem : ∃ v, v ∈ l ∧ (fun v => decide (v = x)) v = true :=
-      ⟨x, hx, by simp⟩
-    have hlt : l.findIdx (fun v => decide (v = x)) < l.length :=
-      List.findIdx_lt_length.mpr hmem
-    have hpos : 0 < l.findIdx (fun v => decide (v = x)) := by
-      cases l with
-      | nil => simp at hx
-      | cons a as =>
-        rw [List.findIdx_cons]
-        by_cases hp : (fun v => decide (v = x)) a = true
-        · exfalso
-          apply h
-          have hax : a = x := of_decide_eq_true hp
-          simp [hax]
-        · rw [ite_eq_right hp]
-          omega
-    have hfind := List.findIdx_getElem
-      (p := (fun v => decide (v = x))) (xs := l) (w := hlt)
-    have hval := of_decide_eq_true hfind
-    have hdrop : (l.drop (l.findIdx (fun v => decide (v = x)))).head? =
-        some x := by
-      rw [List.head?_drop]
-      exact List.getElem?_eq_some_iff.mpr ⟨hlt, hval⟩
+  · rw [rotateTour_of_head_ne h]
+    have hlt := List.idxOf_lt_length_of_mem hx
+    have hpos := idxOf_pos hx h
+    have hdrop := head?_drop_idxOf hx
     cases l with
     | nil => simp at hx
     | cons hd tl =>
@@ -266,37 +219,37 @@ theorem perm_consecutivePairs_rotateTour [DecidableEq V] {l : List V} {x : V}
         rw [← hclosed]
         exact hhead_some
       have hAhead : ((hd :: tl).take
-          ((hd :: tl).findIdx (fun v => decide (v = x)))).head?
+          ((hd :: tl).idxOf x)).head?
           = (hd :: tl).head? := by
         rw [List.head?_take]
         rw [ite_eq_right (Nat.ne_of_gt hpos)]
       have hBlast : ((hd :: tl).drop
-          ((hd :: tl).findIdx (fun v => decide (v = x)))).getLast?
+          ((hd :: tl).idxOf x)).getLast?
           = (hd :: tl).getLast? := by
         rw [List.getLast?_drop]
         rw [ite_eq_right (Nat.not_le_of_gt hlt)]
       rw [hhead_some] at hAhead
       rw [hlast_some] at hBlast
       have hAB : (hd :: tl).take
-          ((hd :: tl).findIdx (fun v => decide (v = x))) ++
+          ((hd :: tl).idxOf x) ++
           (hd :: tl).drop
-          ((hd :: tl).findIdx (fun v => decide (v = x)))
+          ((hd :: tl).idxOf x)
           = hd :: tl :=
         List.take_append_drop _ _
       have hTake_eq : (hd :: tl).take
-          ((hd :: tl).findIdx (fun v => decide (v = x)))
+          ((hd :: tl).idxOf x)
           = hd :: ((hd :: tl).take
-          ((hd :: tl).findIdx (fun v => decide (v = x)))).tail :=
+          ((hd :: tl).idxOf x)).tail :=
         List.eq_cons_of_mem_head? (by simp [hAhead])
       obtain ⟨p, hp⟩ : ∃ p, ((hd :: tl).take
-          ((hd :: tl).findIdx (fun v => decide (v = x)))).getLast?
+          ((hd :: tl).idxOf x)).getLast?
           = some p := by
         cases hc : ((hd :: tl).take
-            ((hd :: tl).findIdx (fun v => decide (v = x)))).getLast?
+            ((hd :: tl).idxOf x)).getLast?
           with
         | none =>
           have hnil : (hd :: tl).take
-              ((hd :: tl).findIdx (fun v => decide (v = x))) = [] := by
+              ((hd :: tl).idxOf x) = [] := by
             rw [List.getLast?_eq_none_iff] at hc
             exact hc
           rw [hnil] at hAhead
@@ -304,16 +257,16 @@ theorem perm_consecutivePairs_rotateTour [DecidableEq V] {l : List V} {x : V}
         | some v => exact ⟨v, rfl⟩
       have hcp_l : (hd :: tl).consecutivePairs
           = ((hd :: tl).take
-            ((hd :: tl).findIdx (fun v => decide (v = x)))).consecutivePairs
+            ((hd :: tl).idxOf x)).consecutivePairs
             ++ [(p, x)] ++ ((hd :: tl).drop
-            ((hd :: tl).findIdx (fun v => decide (v = x)))).consecutivePairs := by
+            ((hd :: tl).idxOf x)).consecutivePairs := by
         have htmp := happ hp hdrop
         rw [hAB] at htmp
         exact htmp
       set T := (hd :: tl).take
-        ((hd :: tl).findIdx (fun v => decide (v = x))) with hTdef
+        ((hd :: tl).idxOf x) with hTdef
       set D := (hd :: tl).drop
-        ((hd :: tl).findIdx (fun v => decide (v = x))) with hDdef
+        ((hd :: tl).idxOf x) with hDdef
       set T' := T.tail with hT'def
       by_cases hT : T' = []
       · have hTake_single : T = [hd] := by
@@ -382,16 +335,15 @@ theorem perm_consecutivePairs_rotateTour [DecidableEq V] {l : List V} {x : V}
         rw [← hM]
         exact List.perm_append_comm
 
-/-- Consecutive pairs of a tour are its arc sequence. -/
-theorem consecutivePairs_tour (t : Tree V) : (Tree.tour t).consecutivePairs = Tree.arcTour t :=
-  (Tree.arcTour_eq_zip t).symm
-
-/-- Link two tours by rerooting each at its attach vertex, then splicing. -/
+/-- **Linking two tours at attach vertices.** The rotation of `tour₁` at `x`, then the
+rotation of `tour₂` at `y`, then `x` (`Tree.spliceLink` of the two rotations at `x`). This is
+a list construction only; no forest-validity statement is made about the result. -/
 def ettLink [DecidableEq V] (tour₁ : List V) (x : V) (tour₂ : List V) (y : V) :
     List V :=
   Tree.spliceLink (rotateTour tour₁ x) (rotateTour tour₂ y) x
 
-/-- The linked tour has the summed length plus one. -/
+/-- If `x` occurs in `tour₁` and `y` occurs in `tour₂`, the linked tour has length
+`tour₁.length + tour₂.length + 1`. -/
 theorem ettLink_length [DecidableEq V] {tour₁ tour₂ : List V} {x y : V}
     (hx : x ∈ tour₁) (hy : y ∈ tour₂) :
     (ettLink tour₁ x tour₂ y).length = tour₁.length + tour₂.length + 1 := by
@@ -399,7 +351,7 @@ theorem ettLink_length [DecidableEq V] {tour₁ tour₂ : List V} {x y : V}
   simp only [List.length_append, List.length_cons, List.length_nil,
     rotateTour_length hx, rotateTour_length hy]
 
-/-- The linked tour starts at the first attach vertex. -/
+/-- If `x` occurs in `tour₁`, the linked tour starts at `x`. -/
 theorem ettLink_head [DecidableEq V] {tour₁ tour₂ : List V} {x y : V}
     (hx : x ∈ tour₁) :
     (ettLink tour₁ x tour₂ y).head? = some x := by
