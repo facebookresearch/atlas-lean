@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Logics.LTL.FreezeDataWord
+import Mathlib.Order.Hom.Set
 
 /-! # Regression tests for freeze LTL on nonempty finite words -/
 
@@ -89,12 +90,8 @@ private def north : Grid := (0, 1)
 private def origin : Grid := (0, 0)
 
 -- The two adjacent roots have isomorphic two-element downsets, via swapping coordinates.
-private def swapDownsets : Set.Iic west ≃o Set.Iic north where
-  toFun a := ⟨a.val.swap, ⟨a.property.2, a.property.1⟩⟩
-  invFun a := ⟨a.val.swap, ⟨a.property.2, a.property.1⟩⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_rel_iff' := ⟨fun h => ⟨h.2, h.1⟩, fun h => ⟨h.2, h.1⟩⟩
+private def swapDownsets : Set.Iic west ≃o Set.Iic north :=
+  (OrderIso.prodComm : Grid ≃o Grid).Iic west
 
 private def gridWord (last : Grid → ℕ) (i : Fin 2) : Bool × (Grid → ℕ) :=
   if i = 0 then (false, fun a => a.1.val) else (true, last)
@@ -166,6 +163,38 @@ example : ¬ SatisfiesAt indiscreteWord (.freeze .first (.next (.check .first)))
   cases hval
 
 end
+
+private def chainWord (i : Fin 2) : Bool × (Fin 2 → ℕ) := (i != 0, Fin.val)
+
+-- A freeze at 0 saves only the bottom of the chain. The two-value top downset cannot match it.
+example : ¬ SatisfiesAt chainWord (.freeze 0 (.next (.check 1))) 0 none := by
+  rw [SatisfiesAt.freeze_iff, SatisfiesAt.next_iff]
+  rintro ⟨j, hj, h⟩
+  have hj' : j = 1 := Fin.ext hj
+  subst j
+  obtain ⟨y, hy, e, he⟩ := SatisfiesAt.check_some_iff.mp h
+  let one : Set.Iic (1 : Fin 2) := ⟨1, by
+    change (1 : Fin 2) ≤ 1
+    exact le_rfl⟩
+  let a := e.symm one
+  have ha : a.val ≤ (0 : Fin 2) := le_trans a.property hy
+  have hz : a.val = 0 := le_antisymm ha (Fin.zero_le _)
+  have hv := he a
+  rw [show e a = one from e.apply_symm_apply one] at hv
+  change a.val.val = 1 at hv
+  rw [hz] at hv
+  cases hv
+
+-- Until first sees the true letter at 1. Its left operand reads the saved value at position 0.
+example : SatisfiesAt chainWord (.freeze 0 (.until (.check 0) (.atom true))) 0 none := by
+  apply SatisfiesAt.freeze_iff.mpr
+  apply SatisfiesAt.until_iff.mpr
+  refine ⟨1, Fin.zero_le _, SatisfiesAt.atom_iff.mpr rfl, ?_⟩
+  intro j _ hj
+  change j.val < 1 at hj
+  have hj' : j = 0 := Fin.ext (Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ hj))
+  subst j
+  exact SatisfiesAt.check_some_iff.mpr ⟨0, le_rfl, OrderIso.refl _, fun _ => rfl⟩
 
 private def sequenceWord (i : Fin 2) : Bool × (Fin 1 → ℕ) := (true, fun _ => i.val)
 
