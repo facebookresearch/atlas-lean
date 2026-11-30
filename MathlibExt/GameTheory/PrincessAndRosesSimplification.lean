@@ -164,14 +164,15 @@ private theorem one_two_move_perm {p q : Fin 4 → ℕ} (σ : Equiv.Perm (Fin 4)
   exact mem_slowANimGame_moves_one_two_iff.mpr
     ⟨fun i => hb (σ i), by simpa [Function.comp_def, Equiv.sum_comp] using And.intro hlo hhi⟩
 
--- Since each pile loses at most one, sorting by the sum of the old and new heights
--- sorts both tuples. In particular, a tie in the old heights is broken by the new heights.
-private theorem sort_one_two_move {p q : Fin 4 → ℕ}
-    (h : q ∈ (slowANimGame 4 {1, 2}).moves p) :
-    ∃ τ : Equiv.Perm (Fin 4), Antitone (p ∘ τ) ∧ Antitone (q ∘ τ) := by
+/-- **Simultaneous sorting after unit decrements.** Let $p$ and $q$ be two lists of $k$
+natural pile heights such that $q_i \le p_i \le q_i + 1$ at every label $i$. There is a
+permutation of the labels that puts both lists in non-increasing order. Sorting by the sum of
+the old and new heights breaks ties in the old heights by the new heights. -/
+public theorem exists_antitone_comp_perm_of_le_add_one {k : ℕ} {p q : Fin k → ℕ}
+    (hb : ∀ i, q i ≤ p i ∧ p i ≤ q i + 1) :
+    ∃ τ : Equiv.Perm (Fin k), Antitone (p ∘ τ) ∧ Antitone (q ∘ τ) := by
   let τ := Tuple.sortDesc fun i => p i + q i
   have hs := Tuple.antitone_sortDesc (fun i => p i + q i)
-  have hb := (mem_slowANimGame_moves_one_two_iff.mp h).1
   refine ⟨τ, ?_, ?_⟩ <;> intro i j hij
   all_goals
     have hsum : p (τ j) + q (τ j) ≤ p (τ i) + q (τ i) := hs hij
@@ -179,6 +180,11 @@ private theorem sort_one_two_move {p q : Fin 4 → ℕ}
     have hj := hb (τ j)
     dsimp only [Function.comp_apply]
     omega
+
+private theorem sort_one_two_move {p q : Fin 4 → ℕ}
+    (h : q ∈ (slowANimGame 4 {1, 2}).moves p) :
+    ∃ τ : Equiv.Perm (Fin 4), Antitone (p ∘ τ) ∧ Antitone (q ∘ τ) :=
+  exists_antitone_comp_perm_of_le_add_one (mem_slowANimGame_moves_one_two_iff.mp h).1
 
 private theorem mem_vec_moves_iff {a b c d a' b' c' d' : ℕ} :
     ![a', b', c', d'] ∈ (slowANimGame 4 {1, 2}).moves ![a, b, c, d] ↔
