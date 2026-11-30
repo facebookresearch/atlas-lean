@@ -50,8 +50,12 @@ theorem integrandDist_comp_lipschitz_le {Ω : Type*} [MeasurableSpace Ω]
     _ = _ := by
       simp_rw [lintegral_const_mul' _ _ (by simp : (K : ℝ≥0∞)^2 ≠ ∞)]
 
-/-- On a finite measure space, Lipschitz composition preserves finite integrand
-energy, including scalar maps which do not vanish at zero. -/
+/-- **Lipschitz composition preserves finite integrand energy.** Let $P$ be a finite measure, let
+$X$ be a real process indexed by nonnegative time that is progressively measurable for a filtration
+$F$, and let $f \colon \mathbb{R} \to \mathbb{R}$ be $K$-Lipschitz, not necessarily with $f(0) = 0$.
+If $X$ has finite energy up to time $t$,
+$$\int_\Omega \int_{(0,t]} |X_s(\omega)|^2 \, ds \, dP(\omega) < \infty,$$
+then so does the composed process $f \circ X$. -/
 theorem integrandDist_comp_zero_ne_top {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} [IsFiniteMeasure P] {F : Filtration ℝ≥0 mΩ}
     {X : ℝ≥0 → Ω → ℝ} (hX : IsProgressive F X)
@@ -73,8 +77,11 @@ theorem integrandDist_comp_zero_ne_top {Ω : Type*} {mΩ : MeasurableSpace Ω}
       (hf.continuous.measurable.comp (IsProgressive.measurable_toNNReal hX))
       measurable_const measurable_const t)
 
-/-- A progressive finite-energy process remains Itô-approximable after a
-globally Lipschitz scalar composition, without assuming the scalar map fixes zero. -/
+/-- **Lipschitz composition preserves Itô approximability.** Let $P$ be a finite measure, let $X$ be
+a real process indexed by nonnegative time that is progressively measurable for a filtration $F$
+and has finite energy up to time $t$, and let $f \colon \mathbb{R} \to \mathbb{R}$ be $K$-Lipschitz,
+not necessarily with $f(0) = 0$. Then the composed process $f \circ X$ is Itô-approximable for $P$
+and $F$ up to time $t$. -/
 theorem isItoApproximable_comp_lipschitz {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} [IsFiniteMeasure P] {F : Filtration ℝ≥0 mΩ}
     {X : ℝ≥0 → Ω → ℝ} (hX : IsProgressive F X)
@@ -84,9 +91,14 @@ theorem isItoApproximable_comp_lipschitz {Ω : Type*} {mΩ : MeasurableSpace Ω}
   apply isItoApproximable_of_isProgressive (fun s ↦ hf.continuous.measurable.comp (hX s)) t
   simpa only [integrandDist, sub_zero] using integrandDist_comp_zero_ne_top hX hf t hX2
 
-/-- The actual stochastic integrals of two Lipschitz-composed progressive
-finite-energy processes satisfy the squared Lipschitz difference bound.
-Only pre-Brownian laws and independence from the past are needed. -/
+/-- **Lipschitz difference bound for Itô integrals.** Let $B$ be a real pre-Brownian motion under
+$P$ that is adapted to a filtration $F$ and whose increments $B_t - B_s$, for $s \le t$, are
+independent of $F_s$. Let $X$ and $Y$ be real processes indexed by nonnegative time that are
+progressively measurable for $F$ and have finite energy up to time $t$, and let $f$ be
+$K$-Lipschitz. Then the Itô integrals of $f \circ X$ and $f \circ Y$ against $B$ satisfy
+$$\int_\Omega \left| \int_0^t f(X_s) \, dB_s - \int_0^t f(Y_s) \, dB_s \right|^2 dP \le
+  K^2 \int_\Omega \int_{(0,t]} |X_s - Y_s|^2 \, ds \, dP.$$
+Nothing beyond these hypotheses is assumed of $B$ or of the filtration. -/
 theorem lintegral_itoIntegral_sub_comp_lipschitz_le
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     {F : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}
