@@ -1,5 +1,1 @@
 # Part 4 of 5
-
-## [Part 3 of 20](part-03/README.md)
-
-- [Second Order Copeland Manipulation](part-03/second-order-copeland-manipulation/README.md)
