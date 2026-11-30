@@ -6,25 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-The nth-prime asymptotic argument is adapted from
-`MathlibExt/NumberTheory/PrimeCounting/PrimePrimeRatio.lean` in `facebookresearch/atlas-lean`,
-revision `23d85f13aa5470466339c40e7dc0a9f142c4737d`.
-Copyright (c) Meta Platforms, Inc. and affiliates.
-Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
-The source file does not name individual authors.
--/
-
 module
 
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Nat.Nth
 import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
-import Mathlib.NumberTheory.LSeries.WeakPNT
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import MathlibExt.NumberTheory.ConsecutivePrimePowerSumsLowerBound
+import MathlibExt.NumberTheory.PrimeCounting.PrimePrimeRatio
 
 /-!
 # Length of the longest sum of consecutive prime powers
@@ -41,37 +33,6 @@ namespace MetaMathlibExt
 
 open Asymptotics Filter Finset
 open scoped Topology
-
-private theorem nth_prime_asymptotic :
-    (fun n : ℕ => (Nat.nth Nat.Prime n : ℝ)) ~[atTop]
-      (fun n : ℕ => (n : ℝ) * Real.log n) := by
-  let p := fun n : ℕ => (Nat.nth Nat.Prime n : ℝ)
-  have hp : Tendsto p atTop atTop :=
-    tendsto_natCast_atTop_atTop.comp (Nat.nth_strictMono Nat.infinite_setOfPred_prime).tendsto_atTop
-  have hcount : (fun n : ℕ => (n : ℝ) + 1) ~[atTop] (fun n => p n / Real.log (p n)) := by
-    simpa only [p, Function.comp_def, Nat.floor_natCast, Nat.primeCounting,
-      Nat.primeCounting', Nat.count_nth_succ_of_infinite Nat.infinite_setOfPred_prime,
-      Nat.cast_add_one] using
-      Nat.isEquivalent_primeCounting.comp_tendsto hp
-  have hlog : (fun x : ℝ => Real.log (x / Real.log x)) ~[atTop] Real.log := by
-    have h := IsEquivalent.refl.sub_isLittleO
-      (Real.isLittleO_log_id_atTop.comp_tendsto Real.tendsto_log_atTop)
-    refine h.congr_left ?_
-    filter_upwards [eventually_gt_atTop (1 : ℝ)] with x hx
-    simp only [Pi.sub_apply, Function.comp_apply, id_eq,
-      Real.log_div (by linarith : x ≠ 0) (Real.log_pos hx).ne']
-  have hn : (fun n : ℕ => (n : ℝ) + 1) ~[atTop] (fun n : ℕ => (n : ℝ)) :=
-    IsEquivalent.refl.add_const_of_norm_tendsto_atTop
-      (tendsto_norm_atTop_atTop.comp tendsto_natCast_atTop_atTop)
-  have hlp : (fun n => Real.log (p n)) ~[atTop] (fun n : ℕ => Real.log n) :=
-    (hlog.comp_tendsto hp).symm.trans
-      ((hcount.symm.log (tendsto_atTop_add_const_right atTop 1 tendsto_natCast_atTop_atTop)).trans
-        (hn.log tendsto_natCast_atTop_atTop))
-  have h := (hcount.symm.trans hn).mul hlp
-  refine h.congr_left ?_
-  filter_upwards [hp.eventually (eventually_gt_atTop (1 : ℝ))] with n hn
-  simp only [Pi.mul_apply]
-  exact div_mul_cancel₀ _ (Real.log_pos hn).ne'
 
 private noncomputable def modelSum (k : ℕ) (x : ℝ) : ℝ :=
   x ^ (k + 1) * Real.log x ^ k / (k + 1)
@@ -172,7 +133,7 @@ private theorem prime_sum_asymptotic (k : ℕ) (hk : 0 < k) :
     simpa only [g, f, Nat.cast_add, Nat.cast_one, add_assoc,
       show (1 : ℝ) + 2 = 3 by norm_num] using modelSum_increment k hk
   have hpg : (fun n : ℕ => (Nat.nth Nat.Prime n : ℝ) ^ k) ~[atTop] g :=
-    (nth_prime_asymptotic.pow k).trans hg.symm
+    (nth_prime_isEquivalent_mul_log.pow k).trans hg.symm
   have hgpos (n : ℕ) : 0 ≤ g n := by
     obtain ⟨c, hc, _, he⟩ := modelSum_mean_value k hk n
     have hc1 : 1 < c := by have := Nat.cast_nonneg (α := ℝ) n; linarith [hc]
@@ -197,62 +158,39 @@ private theorem prime_sum_asymptotic (k : ℕ) (hk : 0 < k) :
   simpa only [Nat.cast_sum, Nat.cast_pow] using
     (hsum.trans hsub).trans (modelSum_shift k 2)
 
-private noncomputable def primeSum (k n : ℕ) : ℕ := ∑ i ∈ range n, Nat.nth Nat.Prime i ^ k
-
-private noncomputable def maxLength (k x : ℕ) : ℕ := Nat.findGreatest (fun m => primeSum k m ≤ x) x
-
-private theorem primeSum_ge (k n : ℕ) : n ≤ primeSum k n := by
-  calc
-    n = ∑ i ∈ range n, (1 : ℕ) := by simp
-    _ ≤ primeSum k n := sum_le_sum fun i _ =>
-      Nat.one_le_pow k _ (Nat.prime_nth_prime i).pos
-
-private theorem maxLength_bounds (k x : ℕ) :
-    primeSum k (maxLength k x) ≤ x ∧ x < primeSum k (maxLength k x + 1) := by
-  constructor
-  · change primeSum k (Nat.findGreatest (fun m => primeSum k m ≤ x) x) ≤ x
-    apply Nat.findGreatest_spec (P := fun m => primeSum k m ≤ x) (m := 0) (Nat.zero_le x)
-    simp [primeSum]
-  · by_cases h : maxLength k x + 1 ≤ x
-    · exact lt_of_not_ge (Nat.findGreatest_is_greatest (P := fun m => primeSum k m ≤ x)
-        (n := x) (Nat.lt_succ_self (maxLength k x)) h)
-    · exact (lt_of_not_ge h).trans_le (primeSum_ge k _)
-
-private theorem maxLength_tendsto (k : ℕ) : Tendsto (maxLength k) atTop atTop := by
-  apply tendsto_atTop.2
-  intro n
-  filter_upwards [eventually_ge_atTop (max n (primeSum k n))] with x hx
-  exact Nat.le_findGreatest ((le_max_left _ _).trans hx) ((le_max_right _ _).trans hx)
-
-private theorem inverse_asymptotic (k : ℕ) (hk : 0 < k) :
-    (fun x : ℕ => (x : ℝ)) ~[atTop] (fun x => modelSum k (maxLength k x)) := by
-  have hm := maxLength_tendsto k
+/-- A length `M x` whose prefix sum is at most `x` and whose next prefix sum exceeds `x` makes
+`x` asymptotic to `modelSum k (M x)`. -/
+private theorem inverse_asymptotic (k : ℕ) (hk : 0 < k) (M : ℕ → ℕ)
+    (hm : Tendsto M atTop atTop)
+    (hle : ∀ x, ∑ i ∈ range (M x), Nat.nth Nat.Prime i ^ k ≤ x)
+    (hlt : ∀ x, x < ∑ i ∈ range (M x + 1), Nat.nth Nat.Prime i ^ k) :
+    (fun x : ℕ => (x : ℝ)) ~[atTop] (fun x => modelSum k (M x)) := by
   have hf := (modelSum_tendsto k hk).comp (tendsto_natCast_atTop_atTop.comp hm)
-  have hlo : (fun x => (primeSum k (maxLength k x) : ℝ)) ~[atTop]
-      (fun x => modelSum k (maxLength k x)) := by
-    simpa only [primeSum, Function.comp_def] using (prime_sum_asymptotic k hk).comp_tendsto hm
-  have hhi : (fun x : ℕ => (primeSum k (maxLength k x + 1) : ℝ)) ~[atTop]
-      (fun x => modelSum k (maxLength k x)) := by
+  have hlo : (fun x => ((∑ i ∈ range (M x), Nat.nth Nat.Prime i ^ k : ℕ) : ℝ)) ~[atTop]
+      (fun x => modelSum k (M x)) := by
+    simpa only [Function.comp_def] using (prime_sum_asymptotic k hk).comp_tendsto hm
+  have hhi : (fun x : ℕ => ((∑ i ∈ range (M x + 1), Nat.nth Nat.Prime i ^ k : ℕ) : ℝ)) ~[atTop]
+      (fun x => modelSum k (M x)) := by
     have hs := (prime_sum_asymptotic k hk).comp_tendsto ((tendsto_add_atTop_nat 1).comp hm)
     have hshift := (modelSum_shift k 1).comp_tendsto hm
-    have hs' : (fun x => (primeSum k (maxLength k x + 1) : ℝ)) ~[atTop]
-        (fun x => modelSum k ((maxLength k x : ℝ) + 1)) := by
-      simpa only [primeSum, Function.comp_def, Nat.cast_add, Nat.cast_one] using hs
+    have hs' : (fun x => ((∑ i ∈ range (M x + 1), Nat.nth Nat.Prime i ^ k : ℕ) : ℝ)) ~[atTop]
+        (fun x => modelSum k ((M x : ℝ) + 1)) := by
+      simpa only [Function.comp_def, Nat.cast_add, Nat.cast_one] using hs
     exact hs'.trans hshift
   have hne := hf.eventually_ne_atTop 0
   apply isEquivalent_of_tendsto_one
-  change Tendsto (fun x : ℕ => (x : ℝ) / modelSum k (maxLength k x)) atTop (𝓝 1)
+  change Tendsto (fun x : ℕ => (x : ℝ) / modelSum k (M x)) atTop (𝓝 1)
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le'
     ((isEquivalent_iff_tendsto_one hne).mp hlo)
     ((isEquivalent_iff_tendsto_one hne).mp hhi)
   · filter_upwards [hf.eventually (eventually_gt_atTop (0 : ℝ))] with x hx
     apply div_le_div_of_nonneg_right _ hx.le
-    change (primeSum k (maxLength k x) : ℝ) ≤ x
-    exact_mod_cast (maxLength_bounds k x).1
+    dsimp only
+    exact_mod_cast hle x
   · filter_upwards [hf.eventually (eventually_gt_atTop (0 : ℝ))] with x hx
     apply div_le_div_of_nonneg_right _ hx.le
-    change (x : ℝ) ≤ primeSum k (maxLength k x + 1)
-    exact_mod_cast (maxLength_bounds k x).2.le
+    dsimp only
+    exact_mod_cast (hlt x).le
 
 private theorem log_modelSum (k : ℕ) :
     (fun n : ℕ => Real.log (modelSum k n)) ~[atTop]
@@ -305,25 +243,23 @@ private theorem modelSum_root_identity (k n : ℕ) (hn : 1 < n) :
   field_simp
   linear_combination -hdpow
 
-private theorem finish_asymptotic (k : ℕ) (hk : 0 < k) :
-    (fun x : ℕ =>
-      (Nat.findGreatest (fun m => ∑ i ∈ range m, Nat.nth Nat.Prime i ^ k ≤ x) x : ℝ)) ~[atTop]
+private theorem finish_asymptotic (k : ℕ) (hk : 0 < k) (M : ℕ → ℕ)
+    (hm : Tendsto M atTop atTop)
+    (hle : ∀ x, ∑ i ∈ range (M x), Nat.nth Nat.Prime i ^ k ≤ x)
+    (hlt : ∀ x, x < ∑ i ∈ range (M x + 1), Nat.nth Nat.Prime i ^ k) :
+    (fun x : ℕ => (M x : ℝ)) ~[atTop]
       (fun x : ℕ => (k + 1) * (x : ℝ) ^ ((1 : ℝ) / (k + 1)) /
         Real.log x ^ ((k : ℝ) / (k + 1))) := by
-  change (fun x : ℕ => (maxLength k x : ℝ)) ~[atTop]
-    (fun x : ℕ => (k + 1) * (x : ℝ) ^ ((1 : ℝ) / (k + 1)) /
-      Real.log x ^ ((k : ℝ) / (k + 1)))
-  have hm := maxLength_tendsto k
   have hf := (modelSum_tendsto k hk).comp (tendsto_natCast_atTop_atTop.comp hm)
-  have hx := inverse_asymptotic k hk
+  have hx := inverse_asymptotic k hk M hm hle hlt
   have hlog : (fun x : ℕ => Real.log x) ~[atTop]
-      (fun x => ((k : ℝ) + 1) * Real.log (maxLength k x)) :=
+      (fun x => ((k : ℝ) + 1) * Real.log (M x)) :=
     (hx.log hf).trans ((log_modelSum k).comp_tendsto hm)
-  have hfnn (x : ℕ) : 0 ≤ modelSum k (maxLength k x) := by
+  have hfnn (x : ℕ) : 0 ≤ modelSum k (M x) := by
     unfold modelSum
     exact div_nonneg (mul_nonneg (pow_nonneg (Nat.cast_nonneg _) _)
       (pow_nonneg (Real.log_natCast_nonneg _) _)) (by positivity)
-  have hlnn (x : ℕ) : 0 ≤ ((k : ℝ) + 1) * Real.log (maxLength k x) :=
+  have hlnn (x : ℕ) : 0 ≤ ((k : ℝ) + 1) * Real.log (M x) :=
     mul_nonneg (by positivity) (Real.log_natCast_nonneg _)
   have hroot := hx.rpow hfnn (r := (1 : ℝ) / (k + 1))
   have hlogroot := hlog.rpow hlnn (r := (k : ℝ) / (k + 1))
@@ -355,6 +291,9 @@ public theorem maxConsecutivePrimePowerSumLength_isEquivalent (k : ℕ) (hk : 1 
         Real.log x ^ ((k : ℝ) / (k + 1))
     := by
   exact finish_asymptotic k (Nat.zero_lt_of_lt hk)
+    (fun x => Nat.findGreatest (fun m => ∑ i ∈ range m, Nat.nth Nat.Prime i ^ k ≤ x) x)
+    (tendsto_findGreatest_sum_range_nth_prime_pow k)
+    (sum_range_nth_prime_pow_findGreatest_le k) (lt_sum_range_nth_prime_pow_findGreatest_succ k)
 
 end
 
