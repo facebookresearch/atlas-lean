@@ -42,26 +42,14 @@ namespace MetaMathlibExt
 
 variable {N : ℕ} {k : ℤ}
 
--- `Γ₁(N) ≤ SL₂(ℤ)` inside `GL₂(ℝ)`.
-theorem gamma1_map_le_range (N : ℕ) :
-    (Gamma1 N).map (Matrix.SpecialLinearGroup.mapGL ℝ) ≤
-      (Matrix.SpecialLinearGroup.mapGL (n := Fin 2) (R := ℤ) ℝ).range :=
-  Subgroup.map_le_range _ _
-
--- `Γ₀(N) ≤ SL₂(ℤ)` inside `GL₂(ℝ)`.
-theorem gamma0_map_le_range (N : ℕ) :
-    (Gamma0 N).map (Matrix.SpecialLinearGroup.mapGL ℝ) ≤
-      (Matrix.SpecialLinearGroup.mapGL (n := Fin 2) (R := ℤ) ℝ).range :=
-  Subgroup.map_le_range _ _
-
 -- The product of a form of type `(k, ε)` and a form on `SL₂(ℤ)` has type `(k + n, ε)`.
 theorem hasNebentypus_mul_restrict {ε : DirichletCharacter ℂ N}
     {f : ModularForm ((Gamma1 N).map (Matrix.SpecialLinearGroup.mapGL ℝ)) k}
     (hf : ModularForm.HasNebentypus ε f) {n : ℤ}
     (E : ModularForm (Matrix.SpecialLinearGroup.mapGL (n := Fin 2) (R := ℤ) ℝ).range n) :
-    ModularForm.HasNebentypus ε (f.mul (E.restrict (gamma1_map_le_range N))) := by
+    ModularForm.HasNebentypus ε (f.mul (E.restrict (Subgroup.map_le_range _ _))) := by
   intro γ hγ τ
-  have hE := SlashInvariantForm.slash_action_eqn_SL'' (E.restrict (gamma0_map_le_range N)) hγ τ
+  have hE := SlashInvariantForm.slash_action_eqn_SL'' (E.restrict (Subgroup.map_le_range _ _)) hγ τ
   simp only [ModularForm.coe_restrict] at hE
   set j : ℂ := ((γ 1 0 : ℤ) : ℂ) * (τ : ℂ) + ((γ 1 1 : ℤ) : ℂ) with hjdef
   have hden : UpperHalfPlane.denom (Matrix.SpecialLinearGroup.toGL
@@ -142,15 +130,16 @@ theorem eisenstein_congruent_mul (ℓ : ℕ) [hℓp : Fact ℓ.Prime] {n : ℕ} 
     ∀ {N : ℕ} {k : ℤ} {ε : DirichletCharacter ℂ N}
       (f : ModularForm ((Gamma1 N).map (Matrix.SpecialLinearGroup.mapGL ℝ)) k),
       ModularForm.HasNebentypus ε f → (∀ m : ℕ, qCoeff f m ∈ O) →
-      ModularForm.HasNebentypus ε (f.mul ((ModularForm.E hn).restrict (gamma1_map_le_range N))) ∧
-      (∀ m : ℕ, qCoeff (f.mul ((ModularForm.E hn).restrict (gamma1_map_le_range N))) m ∈ O) ∧
+      ModularForm.HasNebentypus ε
+        (f.mul ((ModularForm.E hn).restrict (Subgroup.map_le_range _ _))) ∧
+      (∀ m : ℕ, qCoeff (f.mul ((ModularForm.E hn).restrict (Subgroup.map_le_range _ _))) m ∈ O) ∧
       (∀ m : ℕ, ∃ y ∈ IsLocalRing.maximalIdeal O, (y : ℂ) =
-        qCoeff (f.mul ((ModularForm.E hn).restrict (gamma1_map_le_range N))) m - qCoeff f m) ∧
+        qCoeff (f.mul ((ModularForm.E hn).restrict (Subgroup.map_le_range _ _))) m - qCoeff f m) ∧
       k + n ≡ k [ZMOD ((ℓ : ℤ) - 1)] := by
   have hc0 : qCoeff (ModularForm.E hn) 0 = 1 := EisensteinSeries.E_qExpansion_coeff_zero hn hev
   have hcm := fun m (hm : 0 < m) => exists_mem_maximalIdeal_coeff_E O ℓ hℓ hn hev hdvd hm
   refine ⟨⟨hc0, hcm⟩, fun {N k ε} f hf hO => ?_⟩
-  set E' := (ModularForm.E hn).restrict (gamma1_map_le_range N) with hE'
+  set E' := (ModularForm.E hn).restrict (Subgroup.map_le_range _ _) with hE'
   have h1 : (1 : ℝ) ∈ ((Gamma1 N).map (Matrix.SpecialLinearGroup.mapGL ℝ)).strictPeriods := by
     rw [strictPeriods_Gamma1]
     exact AddSubgroup.mem_zmultiples 1
