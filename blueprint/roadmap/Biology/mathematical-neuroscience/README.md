@@ -17,6 +17,9 @@ Models of excitable membranes and neurons: the Nernst potential and passive cabl
 - [Wilson–Cowan neural population model](wilson-cowan-neural-population-model/README.md)
 - [Coupled biological oscillators](coupled-oscillators/README.md)
 
+- [Neural fields, rate networks and oscillators](neural-fields-rate-networks-and-oscillators/README.md)
+- [Spiking neurons, coding, learning and control](spiking-neurons-coding-learning-and-control/README.md)
+
 ## [Neural dynamics, oscillators and learning](part-01/README.md)
 
 - [Behavioral time scale synaptic plasticity](part-01/behavioral-time-scale-synaptic-plasticity/README.md)

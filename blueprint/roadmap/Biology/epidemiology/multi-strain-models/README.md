@@ -7,3 +7,10 @@ Transmission models with several competing pathogen strains or variants: co-colo
 - [Two-strain competition with delayed cross-immunity](two-strain-competition-with-delayed-cross-immunity/README.md)
 - [Two-variant logistic replacement and the selection coefficient](two-variant-logistic-replacement-and-the-selection-coefficient.md)
 - [Competitive exclusion of viral variants](competitive-exclusion-of-viral-variants/README.md)
+- [Infection-age-structured multi-strain virus dynamics](infection-age-structured-multi-strain-virus-dynamics/README.md)
+- [Multistrain malaria intrahost models](multistrain-malaria-intrahost-models/README.md)
+- [Slow–fast coinfection by opportunistic diseases](slow-fast-coinfection-by-opportunistic-diseases/README.md)
+- [Two-strain periodic reaction–diffusion malaria model](two-strain-periodic-reaction-diffusion-malaria-model/README.md)
+
+- [Density-dependent two-strain coinfection](density-dependent-two-strain-coinfection/README.md)
+- [Evolution of latency under superinfection](evolution-of-latency-under-superinfection/README.md)
