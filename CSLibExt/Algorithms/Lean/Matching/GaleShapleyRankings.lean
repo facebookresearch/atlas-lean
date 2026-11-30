@@ -149,7 +149,7 @@ theorem isManOptimalStable_gsMatching (mp wp : Fin n → Equiv.Perm (Fin n)) :
 
 /-- **The man-optimal stable matching is the Gale–Shapley matching.** For rankings of $n$
 proposers and $n$ receivers, a perfect matching is man-optimal stable for the preferences of the
-rankings if and only if it is the Gale–Shapley matching. -/
+rankings if and only if it is the Gale–Shapley matching (Gale and Shapley 1962, Theorem 2). -/
 theorem isManOptimalStable_iff_eq_gsMatching (mp wp : Fin n → Equiv.Perm (Fin n))
     (μ : PerfectMatching (Fin n) (Fin n)) :
     IsManOptimalStable (mprefs mp) (wprefs wp) μ ↔ μ = gsMatching mp wp := by
@@ -162,7 +162,8 @@ theorem isManOptimalStable_iff_eq_gsMatching (mp wp : Fin n → Equiv.Perm (Fin 
 
 /-- **Receiver-proposing deferred acceptance is stable.** For rankings of $n$ proposers and $n$
 receivers, running deferred acceptance with the receivers proposing and reading the outcome from
-the proposers' side gives a stable matching of the same market. -/
+the proposers' side gives a stable matching of the same market (Gale and Shapley 1962,
+Theorem 2, the receiver-optimal outcome). -/
 theorem isStable_gsMatching_symm (mp wp : Fin n → Equiv.Perm (Fin n)) :
     IsStable (mprefs mp) (wprefs wp) (gsMatching wp mp).symm := by
   intro m w hcon
