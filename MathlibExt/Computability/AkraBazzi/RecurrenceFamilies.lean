@@ -20,9 +20,9 @@ Akra-Bazzi recurrence and `c * (1 - ∑ i, a i)` to its toll `g`. The result is
 again an Akra-Bazzi recurrence with the same weights, ratios, children and
 cutoff, provided that `T n + c` is positive below the cutoff and that the
 shifted toll is nonnegative on nonnegative inputs and grows polynomially.
-These three conditions cannot be dropped: a negative `c` can make a base value
-nonpositive, and a positive `c` can make the toll negative when
-`∑ i, a i > 1`.
+These are exactly the fields of the recurrence that the shift changes. For
+example, a negative `c` can make a base value nonpositive, and a positive `c`
+can make the toll negative when `∑ i, a i > 1`.
 
 `AkraBazziRecurrence.ofFloorCeilFamily` covers a finite nonempty family of
 branches in which branch `i` has a floor child `T ⌊n / d i⌋₊` and a ceiling
