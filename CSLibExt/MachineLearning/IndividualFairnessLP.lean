@@ -85,10 +85,12 @@ Correspondence with the paper (arXiv:1104.3913v2):
 * This is a semantics-preserving linear formulation of polynomial size: the same fair classifiers,
   the same optimal value and the same optimal solutions. Nothing is claimed about algorithms for
   linear programs or about running times.
-* The paper writes no linear program for `D = D_tv`, and a program in the variables `M x a` alone
-  cannot have polynomial size: already for two individuals the set of pairs of distributions at
-  total variation distance at most `r` needs the `2 ^ |A| - 2` subset inequalities. The slack
-  encoding is therefore a choice made here.
+* The paper writes no linear program for Figure 1 with `D = D_tv` (Lemma 2.1 has no proof
+  in the paper), and a program in the variables `M x a` alone cannot have polynomial size:
+  already for two individuals and `0 < r < 1`, the set of pairs of distributions at total
+  variation distance at most `r` needs the `2 ^ |A| - 2` subset inequalities (each is a
+  facet; this lower bound is not formalized here). The slack encoding is therefore a choice
+  made here.
 * The expectation over individuals is the uniform average `(card V)⁻¹ * ∑ x`; there is no weight
   vector.
 * Two values are totalizations, not mathematical claims: for empty `V` the expected loss is `0`
@@ -96,7 +98,8 @@ Correspondence with the paper (arXiv:1104.3913v2):
   empty while `V` is not) `fairnessOpt d L` is the infimum `0` of the empty family.
 * The relative `ℓ∞` distance `D_∞` (Lemma 2.2) is not treated.
 * This loss program is distinct from the bias linear program in the proof of Theorem 3.3
-  (maximize `∑ x, (S x - T x) * μ_x(0)` subject to `μ_x(0) - μ_y(0) ≤ d(x, y)`). Neither that
+  (maximize `∑ x, (S x - T x) * μ_x(0)` subject to `μ_x(0) - μ_y(0) ≤ d(x, y)`,
+  `μ_x(0) + μ_x(1) = 1` and `μ_x(a) ≥ 0`). Neither that
   program nor its duality with the earthmover program, by which the paper derives
   `bias ≤ d_EM` for an arbitrary metric `d`, is treated here.
 
@@ -378,8 +381,9 @@ theorem card_slackCon {V O : Type*} [Fintype V] [Fintype O] :
 `M : V → O → ℝ` on a finite outcome set is individually fair with respect to a task metric `d`
 if and only if its entries are nonnegative, each row sums to `1`, and there are slack values
 `t x y a` with both sign bounds `M x a - M y a ≤ t x y a` and `M y a - M x a ≤ t x y a` and the
-slack sum `∑ a, t x y a ≤ 2 * d x y` for all `x, y, a` (Dwork et al. (2012), Lemma 2.1: the
-fair classifiers are the projections of the feasible pairs). -/
+slack sum `∑ a, t x y a ≤ 2 * d x y` for all `x, y, a` (the slack form of Dwork et al.
+(2012), Lemma 2.1, used here: the fair classifiers are the projections of the feasible
+pairs). -/
 theorem isLipschitzFair_iff_exists_slack {V O : Type*} [Fintype O] {d : V → V → ℝ}
     {M : V → O → ℝ} :
     IsLipschitzFair d M ↔ (∀ x a, 0 ≤ M x a) ∧ (∀ x, ∑ a, M x a = 1) ∧
