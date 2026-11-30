@@ -1,0 +1,20 @@
+# Hadamard three-lines inequality in a normed complex space
+
+Let $E$ be a normed complex vector space, not necessarily complete, and let
+$f:\mathbb C\to E$ be bounded and continuous on $0\le\operatorname{Re}z\le1$ and
+complex differentiable on $0<\operatorname{Re}z<1$.
+Let $a,b\in\mathbb R$ satisfy $\|f(it)\|\le a$ and $\|f(1+it)\|\le b$ for every real $t$.
+These bounds imply $a,b\ge0$. Then, for every $z$ in the closed strip,
+
+$$\|f(z)\|\le a^{1-\operatorname{Re}z}b^{\operatorname{Re}z}.$$
+
+Use nonnegative real powers, including $0^0=1$.
+
+## Idea
+
+Holomorphy interpolates boundary norm bounds multiplicatively across a strip. Applying the
+scalar maximum principle to continuous linear functionals yields the vector-valued inequality.
+
+## Sources
+
+- Jöran Bergh and Jörgen Löfström, *Interpolation Spaces: An Introduction*.
