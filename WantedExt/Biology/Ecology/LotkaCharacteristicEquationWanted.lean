@@ -35,6 +35,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Domains.Biology.Ecology.LotkaCharacteristicRoot
 
 @[expose] public section
 
@@ -42,26 +43,9 @@ namespace WantedExt.Biology.Ecology.LotkaCharacteristicEquationWanted
 
 open MeasureTheory Filter Topology Real
 
-/-- The **Lotka characteristic function** `f(s) = ∫ e^{-sa} φ(a) da` of a net maternity
-function `φ`. -/
-noncomputable def charFun (φ : ℝ → ℝ) (s : ℝ) : ℝ :=
-  ∫ a, exp (-(s * a)) * φ a
-
 /-- The characteristic function at a complex argument, `∫ e^{-za} φ(a) da`. -/
 noncomputable def charFunComplex (φ : ℝ → ℝ) (z : ℂ) : ℂ :=
   ∫ a : ℝ, Complex.exp (-(z * a)) * φ a
-
-/-- Standing hypotheses on a **net maternity function**: measurable, nonnegative, zero at
-negative ages and beyond some last age of reproduction `β` (a bounded reproductive span, as in
-Jones's notes), not almost everywhere zero, and with `a ↦ e^{-sa} φ(a)` integrable for every
-real `s` (true, for example, when `φ` is bounded). -/
-structure IsNetMaternity (φ : ℝ → ℝ) : Prop where
-  measurable : Measurable φ
-  nonneg : ∀ a, 0 ≤ φ a
-  eq_zero_of_neg : ∀ a < 0, φ a = 0
-  exists_eq_zero_of_gt : ∃ β : ℝ, ∀ a, β < a → φ a = 0
-  not_ae_eq_zero : ¬ φ =ᵐ[volume] 0
-  integrable_exp : ∀ s : ℝ, Integrable (fun a => exp (-(s * a)) * φ a)
 
 /-- **Shape of the characteristic function** (Jones 2008). Assuming `IsNetMaternity φ`
 (measurable, nonnegative, vanishing on negative ages and beyond some age `β`, not almost
@@ -73,15 +57,6 @@ Source: Jones, "Population growth in continuous time" (2008), slides 12–14, eq
 public theorem_wanted charFun_shape {φ : ℝ → ℝ} (hφ : IsNetMaternity φ) :
     Continuous (charFun φ) ∧ StrictAnti (charFun φ) ∧
       Tendsto (charFun φ) atBot atTop ∧ Tendsto (charFun φ) atTop (𝓝 0)
-
-/-- **Unique real root** (Sharpe–Lotka 1911; Fisher 1930, ch. II). Assuming `IsNetMaternity φ`
-(so `φ` vanishes outside a bounded reproductive span), the characteristic equation
-`∫ e^{-ra} φ(a) da = 1` has exactly one real solution `r`.
-
-Source: Sharpe and Lotka (1911); Fisher (1930), ch. II; Jones, "Population growth in
-continuous time" (2008), slides 12–14. -/
-public theorem_wanted existsUnique_charFun_eq_one {φ : ℝ → ℝ} (hφ : IsNetMaternity φ) :
-    ∃! r : ℝ, charFun φ r = 1
 
 /-- **Sign of the intrinsic rate** (Fisher 1930, ch. II). Assuming `IsNetMaternity φ` (so `φ`
 vanishes outside a bounded reproductive span), if `r` is the real root of `charFun φ r = 1`,
