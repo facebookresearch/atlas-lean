@@ -10,7 +10,7 @@ module
 
 public import MathlibExt.GameTheory.Matching.RuralHospitals
 import Mathlib.Data.Fintype.Option
-import Mathlib.Order.FixedPoints
+public import Mathlib.Order.FixedPoints
 import Mathlib.Order.WellFoundedSet
 
 /-! # Existence of stable marriage matchings with singles
@@ -20,6 +20,8 @@ all women he prefers have rejected him. A woman rejects unacceptable men and men
 some proposer. At a fixed point the men's best unrejected choices and the women's best offers
 are partial inverses. The outside option is available to both sides.
 -/
+
+@[expose] public section
 
 namespace MathlibExt.GameTheory.Matching.RuralHospitals
 
