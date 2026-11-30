@@ -14,9 +14,13 @@ $$\dot q_i = q_i\Big[\Big(V_i - \sum_jq_jV_j\Big)\Big(1 - \frac nK\Big) + s_i - 
 
 $$\dot n = n\Big[\Big(\Phi + \sum_iq_iV_i\Big)\Big(1 - \frac nK\Big) + \sum_iq_is_i - 1 - \Psi\Big],$$
 
-and for fixed $q$ the population size is attracted to the density nullcline
+and, for fixed $q$ with $\Phi + \sum_iq_iV_i > 0$, let
 
-$$\tilde n = \Big(1 - \frac{\Psi + 1 - \sum_iq_is_i}{\Phi + \sum_iq_iV_i}\Big)K.$$
+$$\tilde n = \Big(1 - \frac{\Psi + 1 - \sum_iq_is_i}{\Phi + \sum_iq_iV_i}\Big)K$$
+
+be the density nullcline. Every solution with $n(0) > 0$ is attracted to $\tilde n$ when $\tilde n > 0$; otherwise ($\tilde n \le 0$) $n \to 0$.
+
+The source states the attraction without the sign condition: "The attractor of the population size is given by the nontrivial zero of the right-hand side of Eq. (7), constituting the density nullcline". For fixed $q$ the size equation is logistic, $\dot n = n\,(\Phi + \sum_iq_iV_i)\,(\tilde n - n)/K$, so a non-positive $\tilde n$ is not an attractor of the positive half-line and the population goes extinct; the page adds the condition $\tilde n > 0$ for that reason. The source's own Fig. 6 shows such a case: the rest point lies "in the region of extinction, since the stable population size is negative".
 
 ## Depends on
 

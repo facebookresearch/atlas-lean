@@ -5,7 +5,9 @@ Consider bond percolation on $\mathbb{Z}^2$ with edge-open probability $p > p_c 
 **Theorem (Appendix 3, Lemma 1 and Theorem 3 of the source).**
 
 1. There is $\alpha'$ such that for every $\alpha > \alpha'$, with high probability $S_\alpha \cap C^\infty$ contains a path from the left to the right border, so $\tilde D_\alpha < \infty$.
-2. For $\alpha$ as in part 1, every $\epsilon > 0$ and all sufficiently large $d$, there is a constant $\gamma > \alpha$ such that, with high probability, a walker with vision radius $\gamma \log d$ finds a path from $s$ to $t$ of length at most $(1 + \epsilon)\, \tilde D_\alpha$.
+2. There is $\alpha_0 \ge \alpha'$ such that for every $\alpha > \alpha_0$ and every $\epsilon > 0$ there are constants $\gamma > \alpha$ and $d_0$, independent of $d$, such that for all $d \ge d_0$, with high probability, a walker with vision radius $\gamma \log d$ finds a path from $s$ to $t$ of length at most $(1 + \epsilon)\, \tilde D_\alpha$.
+
+The source prints Theorem 3 as "Consider the percolated strip with a sufficiently large $\alpha$ as given by Lemma 1. Assume that $d$ is sufficiently large. For any $\epsilon > 0$, there exists a constant $\gamma > \alpha$ such that w.h.p, an agent with vision-radius of $\gamma \log d$ can find a path from $s$ to $t$ whose length is at most $(1 + \epsilon)\tilde D$." Read literally, the threshold on $d$ would be uniform in $\epsilon$, and $\gamma$ could vary with $d$. The page fixes the quantifiers as the proof uses them: the proof fixes constants $\gamma \gg \beta \gg \alpha$ with $\beta > c\alpha/\epsilon$, none depending on $d$, and then takes $d$ large enough for its high-probability bounds.
 
 ## Depends on
 

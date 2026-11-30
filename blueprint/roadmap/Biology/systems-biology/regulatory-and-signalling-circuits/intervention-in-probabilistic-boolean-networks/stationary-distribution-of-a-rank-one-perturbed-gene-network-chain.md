@@ -4,13 +4,17 @@
 
 $$P_y(x) = (1-p)^n\,\mathbf 1[f(y) = x] + p^{\eta(x,y)}(1-p)^{n-\eta(x,y)}\,\mathbf 1[x \ne y],$$
 
-where $\eta$ is Hamming distance; an instantaneously random PBN with network functions $f_1,\dots,f_m$ chosen with probabilities $c_1,\dots,c_m$ replaces the indicator by $\sum_l c_l\mathbf 1[f_l(y) = x]$. For $p > 0$ the chain is irreducible and aperiodic with stationary distribution $\pi$, $\pi^{\mathsf T}P = \pi^{\mathsf T}$, and fundamental matrix $Z = (I - P + e\pi^{\mathsf T})^{-1}$.
+where $\eta$ is Hamming distance; an instantaneously random PBN with network functions $f_1,\dots,f_m$ chosen with probabilities $c_1,\dots,c_m$ replaces the indicator by $\sum_l c_l\mathbf 1[f_l(y) = x]$. For $0 < p < 1$ every transition $y \to x$ with $x \ne y$ has positive probability, so the chain is irreducible, with a unique stationary distribution $\pi$, $\pi^{\mathsf T}P = \pi^{\mathsf T}$, and fundamental matrix $Z = (I - P + e\pi^{\mathsf T})^{-1}$. For $n \ge 2$ it is also aperiodic, since every state lies on closed walks of lengths $2$ and $3$. Both restrictions are needed: for $n = 1$ and $f = \mathrm{NOT}$ the two states alternate deterministically for every $p$ (period $2$), and for $p = 1$ every gene flips at each step, so $y$ moves only to its complement and the chain is reducible when $n \ge 2$. The source asserts only that random perturbation "makes the corresponding Markov chain of a PBN irreducible".
 
 **Theorem (rank-one perturbation).** Let $\tilde P = P + ab^{\mathsf T}$ be a stochastic irreducible perturbation, so $b^{\mathsf T}e = 0$. Then
 
 $$\tilde\pi^{\mathsf T} = \pi^{\mathsf T} + \frac{\pi^{\mathsf T}a}{1 - b^{\mathsf T}Za}\;b^{\mathsf T}Z,$$
 
-and the perturbed fundamental matrix is likewise an explicit rank-one update of $Z$.
+and the perturbed fundamental matrix is the product of two rank-one corrections (Theorem 3 of the source, Eq. (12)):
+
+$$\tilde Z = \Big[I - \frac{(\pi^{\mathsf T}a)\,e\,b^{\mathsf T}Z}{1 - b^{\mathsf T}Za}\Big]\Big[Z + \frac{Zab^{\mathsf T}Z}{1 - b^{\mathsf T}Za}\Big].$$
+
+The difference $\tilde Z - Z$ can have rank $2$ (already for a $3$-state chain with one replaced row), so $\tilde Z$ is not in general a rank-one update of $Z$.
 
 **Corollary (gene flipping at one state).** If control flips gene $g$ whenever the network is in state $x$, row $p_x$ of $P$ is replaced by the row $p_{\tilde x}$ of the flipped state $\tilde x$, i.e. $a = e_x$, $b = p_{\tilde x} - p_x$, and
 
