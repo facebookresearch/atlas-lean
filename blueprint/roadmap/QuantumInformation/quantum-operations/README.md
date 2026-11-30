@@ -13,6 +13,7 @@ Quantum operations and channels covers the physically allowed transformations of
 - [Holevo–Helstrom theorem](holevohelstrom-theorem.md)
 - [Capacity comparison: $Q(\Phi) \le C(\Phi) \le \log_2 \dim X$](remaining-clauses-of-operational-capacities-and-converse-bou.md)
 - [Solovay-Kitaev Gate Compilation](solovay-kitaev-gate-compilation/README.md)
+- [Parameterized quantum gates](parameterized-quantum-gates/README.md)
 
 ## Related topics
 
@@ -29,3 +30,5 @@ Quantum operations and channels covers the physically allowed transformations of
 - [A trace-preserving PPT channel whose square is not entanglement breaking](ppt-channel-square-dimension-twenty-one.md)
 - [A dimension-ten PPT pair with non-entanglement-breaking composition](ppt-composition-dimension-ten.md)
 - [POVMs, Naimark Dilation and Measurement Readout](povms-and-measurement-readout/README.md)
+- [Tensor-stable positive maps](tensor-stable-positive-maps/README.md)
+- [Digitized quantum control](digitized-quantum-control/README.md)
