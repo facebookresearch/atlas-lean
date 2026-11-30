@@ -117,8 +117,8 @@ variable {n : ℕ}
 
 /-- **Independent sets of size at most two.** A finset of at most two elements is independent in
 a matroid exactly when its elements are nonloops lying in distinct parallel classes, the class of a
-nonloop being identified by the closure of its singleton, as in Anari, Liu, Oveis Gharan and
-Vinzant, *Log-concave polynomials III*, Lemma 4.2. -/
+nonloop being identified by the closure of its singleton, as in the proof of Lemma 4.2 of Anari,
+Liu, Oveis Gharan and Vinzant, *Log-concave polynomials III*. -/
 lemma small_indep (M : _root_.Matroid (Fin n)) (A : Finset (Fin n)) (hd : A.card ≤ 2) :
     M.Indep (A : Set (Fin n)) ↔
       (∀ i ∈ A, M.IsNonloop i) ∧ Set.InjOn (fun i => M.closure {i}) A := by
