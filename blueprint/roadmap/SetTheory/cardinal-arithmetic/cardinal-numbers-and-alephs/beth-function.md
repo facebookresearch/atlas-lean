@@ -4,7 +4,7 @@ The beth function iterates the power set along the ordinals: $\beth_0 = \aleph_0
 
 ## Sources
 
-- Tim Button, *Set Theory: An Open Introduction*, Open Logic Project, Fall 2021 edition, §15.5, Definition 15.17 (the ℶ sequence). <https://builds.openlogicproject.org/courses/set-theory/settheory-screen.pdf>
+- Tim Button, *Set Theory: An Open Introduction*, Open Logic Project, Fall 2021 edition, §15.4, Definition 15.17 (the ℶ sequence) and the statement of the generalized continuum hypothesis as ℵ_α = ℶ_α for all α. <https://builds.openlogicproject.org/courses/set-theory/settheory-screen.pdf>
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for the beth function: `Cardinal.beth`, https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Cardinal/Aleph.lean#L682-L690.
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for its definition from the pre-beth function: `Cardinal.preBeth`, https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Cardinal/Aleph.lean#L552-L560.
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for its values and its comparison with the alephs: `Cardinal.beth_zero`, `Cardinal.beth_add_one`, `Cardinal.beth_limit` and `Cardinal.aleph_le_beth`, https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Cardinal/Aleph.lean#L715-L734.

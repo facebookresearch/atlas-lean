@@ -5,7 +5,7 @@ The aleph function lists the infinite cardinals in increasing order, indexed by 
 ## Sources
 
 - Peter Koepke, *Set Theory*, lecture notes, University of Bonn, winter semester 2018/19, §10, Definition 97 (the aleph sequence by recursion). <https://www.math.uni-bonn.de/ag/logik/teaching/2018WS/set_theory/current_scriptum.pdf>
-- Tim Button, *Set Theory: An Open Introduction*, Open Logic Project, Fall 2021 edition, §15.5, Definition 15.17 (the ℵ sequence) and Proposition 15.19 (every infinite cardinal is some ℵ_γ). <https://builds.openlogicproject.org/courses/set-theory/settheory-screen.pdf>
+- Tim Button, *Set Theory: An Open Introduction*, Open Logic Project, Fall 2021 edition, §15.4, Definition 15.17 (the ℵ sequence) and Proposition 15.19 (every infinite cardinal is some ℵ_γ). <https://builds.openlogicproject.org/courses/set-theory/settheory-screen.pdf>
 - Jonathan Pila, *B1.2 Set Theory*, lecture notes, Mathematical Institute, University of Oxford, Michaelmas Term 2022, §16, Definitions 16.4 and 16.5 (the initial ordinals ω_α and ℵ_α). <https://courses.maths.ox.ac.uk/pluginfile.php/30839/mod_resource/content/1/SetTheoryMT22.pdf>
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for the aleph function: `Cardinal.aleph`, https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Cardinal/Aleph.lean#L404-L409.
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for the enumeration of all cardinals: `Cardinal.preAleph`, https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Cardinal/Aleph.lean#L286-L290.

@@ -1,6 +1,6 @@
 # An infinite cardinal is equal to its square
 
-For every infinite cardinal $\kappa$, $\kappa \cdot \kappa = \kappa$; equivalently, every infinite set $X$ is equinumerous with $X \times X$. For well-orderable sets this holds without the axiom of choice, through the canonical well-ordering of pairs of ordinals; for arbitrary infinite sets it uses choice. Mathlib states: for every cardinal $c$ with $\aleph_0 \le c$, $c \cdot c = c$, where the product of the cardinals of types $\alpha$ and $\beta$ is the cardinal of $\alpha \times \beta$.
+For every infinite cardinal $\kappa$, $\kappa \cdot \kappa = \kappa$; equivalently, every infinite set $X$ is equinumerous with $X \times X$. For an infinite ordinal $\alpha$, the canonical well-ordering of pairs of ordinals gives a bijection between $\alpha \times \alpha$ and $\alpha$; the statement for arbitrary infinite sets uses the axiom of choice. Mathlib states: for every cardinal $c$ with $\aleph_0 \le c$, $c \cdot c = c$, where the product of the cardinals of types $\alpha$ and $\beta$ is the cardinal of $\alpha \times \beta$.
 
 ## Sources
 
