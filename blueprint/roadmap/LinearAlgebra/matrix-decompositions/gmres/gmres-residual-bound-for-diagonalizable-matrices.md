@@ -4,7 +4,7 @@ Let $A$ be a real $n \times n$ matrix that is diagonalizable over $\mathbb{C}$, 
 
 $$\epsilon(m) = \min_{\substack{p \in \mathcal{P}_m \\ p(0) = 1}} \ \max_{i = 1, \dots, n} |p(\lambda_i)|,$$
 
-the minimum over real polynomials $p$ of degree at most $m$ with $p(0) = 1$. Then every $m$-th [GMRES iterate](../gmres/is-gmresiterate.md) $x_m$ for $Ax = b$ from $x_0$ satisfies
+the minimum over real polynomials $p$ of degree at most $m$ with $p(0) = 1$. Then every $m$-th [GMRES iterate](is-gmresiterate.md) $x_m$ for $Ax = b$ from $x_0$ satisfies
 
 $$\|b - A x_m\|_2 \le \kappa_2(X)\, \epsilon(m)\, \|r_0\|_2 .$$
 
@@ -14,11 +14,11 @@ Proof: for each admissible $p$ the vector $y = x_0 + q(A) r_0$ with $1 - \lambda
 
 ## Depends on
 
-- [GMRES iterate](../gmres/is-gmresiterate.md)
+- [GMRES iterate](is-gmresiterate.md)
 
 ## Proof depends on
 
-- [The GMRES polynomial bound](../gmres/rss-le-of-is-gmresiterate.md)
+- [The GMRES polynomial bound](rss-le-of-is-gmresiterate.md)
 
 ## Related topics
 
