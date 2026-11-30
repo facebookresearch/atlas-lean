@@ -11,6 +11,7 @@ Fix a primitive zero-one matrix $A$ on a nonempty finite alphabet. A path must f
 
 ## Depends on
 
+- [Kolmogorov–Sinai entropy](../kolmogorov-sinai-entropy/ks-entropy.md)
 - [Stationary Markov path laws and their entropy](stationary-laws-on-markov-paths.md)
 - [Mod-zero isomorphism of systems](../kolmogorov-sinai-entropy/is-isomorphic-mod0.md)
 
