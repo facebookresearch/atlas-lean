@@ -6,15 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-Portions of this file are adapted from:
-
-`Mathlib/Analysis/Calculus/Taylor.lean` (Mathlib):
-Copyright (c) 2022 Moritz Doll. All rights reserved.
-Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
-Authors: Moritz Doll
--/
-
 module
 
 public import Mathlib.Analysis.Calculus.Taylor
@@ -33,8 +24,8 @@ use the ordinary second derivative.
 
 * D. Levy, *Introduction to Numerical Analysis*, 4 January 2021, §5.1, (5.2)–(5.3),
   and §5.2, Example 5.1. <https://www.math.umd.edu/~dlevy/resources/notes.pdf>
-* The interior derivative conversion follows Mathlib's
-  `taylor_mean_remainder_lagrange_iteratedDeriv`.
+* The proof uses Mathlib's `taylor_mean_remainder_lagrange_iteratedDeriv` for the ordinary
+  derivative at the interior remainder point.
 -/
 
 public section
@@ -52,17 +43,8 @@ theorem exists_derivWithin_eq_oneSidedDifference_sub_remainder {f : ℝ → ℝ}
     ∃ ξ ∈ uIoo x (x + h), derivWithin f (uIcc x (x + h)) x =
       (f (x + h) - f x) / h - h / 2 * iteratedDeriv 2 f ξ := by
   have hne : x ≠ x + h := fun heq ↦ hh (add_left_cancel (heq.symm.trans (add_zero x).symm))
-  have hu : UniqueDiffOn ℝ (uIcc x (x + h)) := uniqueDiffOn_uIcc hne
-  have hd : DifferentiableOn ℝ (iteratedDerivWithin 1 f (uIcc x (x + h)))
-      (uIcc x (x + h)) :=
-    hf.differentiableOn_iteratedDerivWithin (by norm_num) hu
-  obtain ⟨ξ, hξ, hTaylor⟩ :=
-    taylor_mean_remainder_lagrange (n := 1) hne hf.of_succ (hd.mono Ioo_subset_Icc_self)
-  have hderiv : iteratedDerivWithin 2 f (uIcc x (x + h)) ξ = iteratedDeriv 2 f ξ := by
-    rw [iteratedDeriv_eq_iteratedFDeriv, iteratedDerivWithin_eq_iteratedFDerivWithin,
-      iteratedFDerivWithin_eq_iteratedFDeriv hu _ ⟨le_of_lt hξ.1, le_of_lt hξ.2⟩]
-    exact hf.contDiffAt (Icc_mem_nhds_iff.2 hξ)
-  rw [hderiv, taylorWithinEval_succ f 0] at hTaylor
+  obtain ⟨ξ, hξ, hTaylor⟩ := taylor_mean_remainder_lagrange_iteratedDeriv (n := 1) hne hf
+  rw [taylorWithinEval_succ f 0] at hTaylor
   norm_num [taylor_within_zero_eval, iteratedDerivWithin_one, smul_eq_mul, Nat.factorial]
     at hTaylor
   refine ⟨ξ, hξ, eq_sub_iff_add_eq.mpr ((eq_div_iff hh).mpr ?_)⟩
