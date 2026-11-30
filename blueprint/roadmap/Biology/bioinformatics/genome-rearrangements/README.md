@@ -9,3 +9,5 @@ Distances between genomes under rearrangement operations (signed and unsigned re
 - [Signed reversal distance](signed-reversal-distance/README.md)
 - [Sorting by transpositions](sorting-by-transpositions/README.md)
 - [Transposition diameter of the symmetric group](transposition-diameter-of-the-symmetric-group.md)
+- [Breakpoint refinement and conflict-free synteny blocks](breakpoint-refinement-and-conflict-free-synteny-blocks/README.md)
+- [DCJ-indel distance of natural genomes](dcj-indel-distance-of-natural-genomes/README.md)

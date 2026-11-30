@@ -5,6 +5,7 @@ Enzyme mechanisms and their reduced rate laws: the Michaelis–Menten mechanism 
 - [Michaelis–Menten kinetics and the quasi-steady state](michaelis-menten-kinetics-and-the-quasi-steady-s/README.md)
 - [Reversible Michaelis–Menten kinetics](reversible-michaelis-menten-kinetics/README.md)
 - [Goldbeter–Koshland ultrasensitivity](goldbeter-koshland-ultrasensitivity/README.md)
+- [Identifiability of ERK phosphorylation kinetics](identifiability-of-erk-phosphorylation-kinetics/README.md)
 - [Futile cycles and processive phosphorylation](futile-cycles-and-processive-phosphorylation/README.md)
 - [Selkov glycolytic oscillator](selkov-glycolytic-oscillator/README.md)
 - [Speed-coefficient model reduction](speed-coefficient-model-reduction/README.md)

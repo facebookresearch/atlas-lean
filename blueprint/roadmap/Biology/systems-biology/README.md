@@ -15,6 +15,8 @@ Dynamics of biochemical reaction networks and gene regulatory circuits: mass-act
 - [Stochastic biochemical dynamics](stochastic-biochemical-dynamics/README.md)
 - [Regulatory and signalling circuits](regulatory-and-signalling-circuits/README.md)
 - [Enzyme kinetics](enzyme-kinetics/README.md)
+- [Metabolic networks and constraint-based models](metabolic-networks/README.md)
+- [Control and stability of biological networks](network-control-and-stability/README.md)
 - [Actin–myosin bistability of lamellipodia](actin-myosin-bistability-of-lamellipodia/README.md)
 - [Nucleated polymerization models of prion strains](nucleated-polymerization-models-of-prion-strains/README.md)
 - [Structured cell-cycle models](structured-cell-cycle-models/README.md)
