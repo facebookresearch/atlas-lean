@@ -16,6 +16,7 @@ public import Mathlib.CategoryTheory.Abelian.Injective.Ext
 public import MathlibExt.Algebra.Homology.HomComplex.CocycleBoundary
 public import MathlibExt.Algebra.Homology.ShortComplex.CycleClassProjection
 public import MathlibExt.CategoryTheory.Abelian.Ext.DerivedCoyoneda
+public import MathlibExt.CategoryTheory.Preadditive.HomCongr
 
 /-!
 # Hom-complex classes, shifts and triangle representatives
@@ -150,19 +151,6 @@ universe u v
 namespace CochainComplex.HomComplex
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-/-- Let D be a preadditive category, X an object and e : Y ≅ Z an isomorphism. Postcomposition with
-e.hom gives the additive equivalence Hom_D(X,Y) ≅ Hom_D(X,Z), with inverse postcomposition by
-e.inv. -/
-def homPostcompAddEquiv {D : Type*} [Category* D] [Preadditive D]
-    (X : D) {Y Z : D} (e : Y ≅ Z) : (X ⟶ Y) ≃+ (X ⟶ Z) where
-  toFun f := f ≫ e.hom
-  invFun f := f ≫ e.inv
-  left_inv f := (Category.assoc f e.hom e.inv).trans
-    ((congrArg (fun a => f ≫ a) e.hom_inv_id).trans (Category.comp_id f))
-  right_inv f := (Category.assoc f e.inv e.hom).trans
-    ((congrArg (fun a => f ≫ a) e.inv_hom_id).trans (Category.comp_id f))
-  map_add' f g := @CategoryTheory.Preadditive.add_comp D _ _ X Y Z f g e.hom
-
 /-- Let C be abelian, K,L integer cochain complexes and q ∈ ℤ. There is an additive equivalence
 H^q(HomComplex(K,L)) ≅ Hom_{K(C)}([K],[L][q]), where K(C) is the homotopy category of integer
 cochain complexes. It sends the class of a cocycle to the quotient class of the corresponding
@@ -173,12 +161,12 @@ def homologyShiftedHomEquiv (K L : CochainComplex C ℤ) (q : ℤ) :
         ((HomotopyCategory.quotient C (.up ℤ)).obj L)⟦q⟧) :=
   (homologyAddEquiv K L q).trans
     ((CohomologyClass.homAddEquiv (K := K) (L := L) (n := q)).trans
-      (homPostcompAddEquiv ((HomotopyCategory.quotient C (.up ℤ)).obj K)
+      (Iso.homPostcompAddEquiv ((HomotopyCategory.quotient C (.up ℤ)).obj K)
         (((HomotopyCategory.quotient C (.up ℤ)).commShiftIso q).app L)))
 
 /-- Let C be abelian, K,L integer cochain complexes, q ∈ ℤ and z a degree-q cocycle from K to L. The
 shifted-Hom equivalence sends originalCycleClassMap(z) to z.shiftedHom : [K] → [L][q] in the
-homotopy category, retaining the cochain map represented by z. -/
+homotopy category: the quotient homotopy class of the cochain map represented by z. -/
 theorem homologyShiftedHomEquiv_originalCycleClass
     (K L : CochainComplex C ℤ) (q : ℤ) (z : Cocycle K L q) :
     homologyShiftedHomEquiv K L q (originalCycleClassMap K L q z) = z.shiftedHom := by
