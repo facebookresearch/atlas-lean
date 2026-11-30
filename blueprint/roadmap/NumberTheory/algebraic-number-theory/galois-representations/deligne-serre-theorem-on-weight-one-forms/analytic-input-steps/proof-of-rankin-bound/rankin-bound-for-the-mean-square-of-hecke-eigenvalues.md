@@ -36,16 +36,22 @@ $\sum_{p \nmid M} |b_p|^2 p^{-s} \le \log(1/(s-k)) + O(1)$. The series of the st
 of the finitely many primes that divide $N$ but not $M$, which are nonnegative and bounded for real $s$ near $k$; so
 it converges for real $s > k$ and satisfies the same bound.
 
-Remark: the bound also holds by an argument that does not pass to a primitive form, and the Lean proof follows it.
+Remark: the bound also holds by an argument that does not pass to a primitive form.
 Write $f = \sum_{n \ge 1} c_n q^n$. Not all $c_n$ vanish, so by the recurrence (1.6.1) some $m$ whose prime factors all
 divide $N$ has $c_m \ne 0$; then $c_{mn} = c_m \Lambda(n)$ for $n$ prime to $N$, with $\Lambda$ multiplicative,
 $\Lambda(p) = a_p$ and $\sum_r \Lambda(p^r) X^r = (1 - a_p X + \varepsilon(p) p^{k-1} X^2)^{-1}$ for $p \nmid N$. The
-pole of the Rankin–Selberg series of $f$ itself bounds $\sum_n |c_n|^2 n^{-s}$ by $C/(s-k)$ for real $s \in (k, k+1]$,
+pole of the Rankin–Selberg series of $f$ itself (the
+[common-character remark of Rankin's convolution theorem](../proof-of-the-rankin-selberg-continuation/rankin-selberg-convolution-continuation.md),
+applied with $g = f$) bounds $\sum_n |c_n|^2 n^{-s}$ by $C/(s-k)$ for real $s \in (k, k+1]$,
 hence also $\sum_{(n, N) = 1} |\Lambda(n)|^2 n^{-s} \le |c_m|^{-2} m^{s} \sum_n |c_n|^2 n^{-s}$. This last series is
-the product over $p \nmid N$ of the local sums $S_p = \sum_r |\Lambda(p^r)|^2 p^{-rs}$. With
-$\lambda_p + \mu_p = a_p$ and $\lambda_p \mu_p = \varepsilon(p) p^{k-1}$, the local identity of Rankin's Euler product
+the product over $p \nmid N$ of the local sums $S_p = \sum_r |\Lambda(p^r)|^2 p^{-rs}$. For $p \nmid N$ let
+$\lambda_p + \mu_p = a_p$ and $\lambda_p \mu_p = \varepsilon(p) p^{k-1}$, and let $\varphi_p \in \mathrm{GL}_2(\mathbb{C})$ have
+eigenvalues $\lambda_p, \mu_p$, so that $\operatorname{Tr}(\varphi_p) = a_p$ and $\det(\varphi_p) = \varepsilon(p) p^{k-1}$. The local identity of
+Rankin's Euler product
 gives $S_p = (1 - p^{2k-2-2s}) \det(1 - \varphi_p \otimes \overline{\varphi}_p\, p^{-s})^{-1}$, and the convergence
-of $S_p$ forces $|\lambda_p|^2 p^{-s} < 1$ and $|\mu_p|^2 p^{-s} < 1$. So
+of $S_p$ forces $|\lambda_p|^2 p^{-s} < 1$ and $|\mu_p|^2 p^{-s} < 1$: as a power series in $X = p^{-s}$, $S_p$ has nonnegative
+coefficients, its radius of convergence is $1/\max(|\lambda_p|^2, |\mu_p|^2)$, a pole of the right side that the numerator
+$1 - p^{2k-2} X^2$ does not cancel, and such a series does not converge at a pole on its circle of convergence. So
 $\log \det(1 - \varphi_p \otimes \overline{\varphi}_p\, p^{-s})^{-1} = \sum_{m \ge 1} |\operatorname{Tr}(\varphi_p^m)|^2
 p^{-ms}/m \ge |a_p|^2 p^{-s}$, and summing over $p \nmid N$ gives
 $\sum_{p \nmid N} |a_p|^2 p^{-s} \le \log(1/(s-k)) + O(1)$. The argument needs neither the values of $b_p$ at

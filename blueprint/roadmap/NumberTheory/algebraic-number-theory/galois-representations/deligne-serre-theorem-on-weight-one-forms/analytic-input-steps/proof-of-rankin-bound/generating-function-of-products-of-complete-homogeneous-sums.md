@@ -11,8 +11,12 @@ $$\Bigl(\sum_{r \ge 0} h_r(\alpha, \beta)\, h_r(\gamma, \delta)\, X^r\Bigr) (1 -
 = 1 - \alpha\beta\gamma\delta X^2.$$
 
 Since the four factors on the left have constant term $1$, they are units of the ring of formal power series, and this is
-the identity $\sum_r h_r(\alpha, \beta) h_r(\gamma, \delta) X^r = (1 - \alpha\beta\gamma\delta X^2) / \prod (1 - e X)$, the product
-over $e \in \{\alpha\gamma, \alpha\delta, \beta\gamma, \beta\delta\}$.
+the identity
+
+$$\sum_{r \ge 0} h_r(\alpha, \beta)\, h_r(\gamma, \delta)\, X^r = \frac{1 - \alpha\beta\gamma\delta X^2}{(1 - \alpha\gamma X)(1 - \alpha\delta X)(1 - \beta\gamma X)(1 - \beta\delta X)},$$
+
+with the four factors of the denominator taken with multiplicity, also when two of the products $\alpha\gamma$, $\alpha\delta$,
+$\beta\gamma$, $\beta\delta$ coincide.
 
 Proof. The sequence $u_r = h_r(\alpha, \beta)$ satisfies $u_{r+1} = \beta u_r + \alpha^{r+1}$, hence the recurrence
 $u_{r+2} = (\alpha + \beta) u_{r+1} - \alpha\beta u_r$, and likewise $v_r = h_r(\gamma, \delta)$ with $\gamma, \delta$. Writing

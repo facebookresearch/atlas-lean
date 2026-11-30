@@ -29,7 +29,7 @@ $\int_0^\infty e^{-4\pi n y}\, y^{s+k-2}\, dy = \Gamma(s+k-1)\, (4\pi n)^{-(s+k-
 $s > 1$ every term is nonnegative, so the identity also shows that $\sum_n |a_n|^2 n^{-\sigma}$ is finite for $\sigma > k$;
 with $|a_n \overline{b_n}| \le (|a_n|^2 + |b_n|^2)/2$ this gives the absolute convergence in general. The absolute convergence
 of the $q$-expansions of $f$ and $g$ on the upper half-plane and the boundedness of $y^{k/2} |f(z)|$ for a cusp form make the
-integrals of $|f|^2 y^{\sigma + k - 2}$ and $|f \overline{g}| y^{k + \sigma}$ over the strip finite for $\sigma > 1$, which
+integrals of $|f|^2 y^{\sigma + k}\, d\mu$ and $|f \overline{g}|\, y^{\sigma + k}\, d\mu$ over the strip finite for $\sigma > 1$, which
 justifies the exchanges of sums and integrals; since the integrand is invariant under $\Gamma_0(N)$, the integral over $D$ is
 the integral over any measurable fundamental set for $\Gamma_0(N)$.
 
