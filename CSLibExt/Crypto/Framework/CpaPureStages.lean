@@ -42,10 +42,11 @@ theorem SymmEncScheme.ofEncScheme_ciphertextDist.{u} {M K C : Type u}
     (E : Cslib.Crypto.Protocols.PerfectSecrecy.EncScheme M K C) (m : M) :
     ((ofEncScheme E).gen.bind fun k => (ofEncScheme E).enc k m) = E.ciphertextDist m := rfl
 
-/-- **CPA experiment with pure stages.** If, after sampling coins `r`, the first stage returns the
+/-- **CPA experiment with pure stages.** If for every coin value `r` the first stage returns the
 pair `m r` and the continuation `c ↦ OracleComp.done (guess r c)` without querying the oracle,
 `cpaExp` samples `r`, encrypts the selected message under a fresh key, and applies `guess r` to the
-ciphertext. Both the key distribution and the encryption PMFs are arbitrary. -/
+ciphertext. Key generation, encryption, and the adversary's coins are modeled by arbitrary,
+possibly nonuniform, probability mass functions. The carrier types need not be finite. -/
 theorem cpaExp_eq_bind_map_of_run_eq_pure (S : SymmEncScheme M K C) (A : CPAAdversary M C R)
     {m : R → M × M} {guess : R → C → Bool}
     (h : ∀ r, A.run r = OracleComp.done (m r, fun c => OracleComp.done (guess r c))) (b : Bool) :
@@ -59,10 +60,12 @@ theorem cpaExp_eq_bind_map_of_run_eq_pure (S : SymmEncScheme M K C) (A : CPAAdve
 /-- **Zero one-time advantage from equal admissible ciphertext laws.** If the adversary makes
 zero encryption queries across both stages and only selects `Admissible` challenge pairs at
 supported coin values, equality of the ciphertext laws for every `Admissible` pair suffices for
-zero guessing advantage. The laws average over arbitrary key generation and randomized encryption;
-no equality is required for inadmissible pairs. This generalizes the equal-length restriction of
-Boneh and Shoup's one-time semantic-security game (§2.2.2, Attack Game 2.1). -/
-theorem cpaAdvantage_eq_zero_of_equal_admissible_ciphertext_laws
+zero guessing advantage. The ciphertext laws average over key generation and encryption
+randomness, and no equality is required for inadmissible pairs. Key generation, encryption,
+and adversary randomness may be arbitrary, possibly nonuniform, probability mass functions.
+The carrier types need not be finite. This generalizes the equal-length restriction of Boneh
+and Shoup's one-time semantic-security game (§2.2.2, Attack Game 2.1). -/
+theorem cpaAdvantage_eq_zero_of_equal_admissible_ciphertext_laws_of_queryBounded_zero
     (S : SymmEncScheme M K C) (A : CPAAdversary M C R) (Admissible : M → M → Prop)
     (hA : A.QueryBounded 0)
     (hPairs : ∀ r ∈ A.coins.support, ∀ out,
