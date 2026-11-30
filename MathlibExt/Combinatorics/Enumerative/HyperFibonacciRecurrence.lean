@@ -27,6 +27,9 @@ partial sums and uses Pascal's identity on the recurrence defects.
 - Ligia L. Cristea, Ivica Martinjak, and Igor Urbiha, *Hyperfibonacci Sequences and Polytopic
   Numbers*, Journal of Integer Sequences 19 (2016), Article 16.7.6, pp. 1–13, Equation (3)
   and Lemma 2, pp. 3–4. https://cs.uwaterloo.ca/journals/JIS/VOL19/Urbiha/urbiha4.pdf
+- The proof adapts the argument of `MathlibExt.Combinatorics.Enumerative.HyperLucasRecurrence`:
+  the signed recurrence defect, the consecutive partial-sum identity, and the double induction
+  with Pascal's identity.
 -/
 
 namespace MetaMathlibExt
