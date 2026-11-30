@@ -964,10 +964,10 @@ structure UCQAdmissible (S : Schema) (H : List Term) (U : List Query) : Prop whe
   /-- Every disjunct has the head list `H`. -/
   head_eq : ∀ q ∈ U, q.head = H
 
-/-- **Containment of unions of conjunctive queries.** On every database, a union `U` of queries
-is contained in a union `U'` exactly when every disjunct of `U` is contained in some disjunct
-of `U'`. Unions of conjunctive queries over a schema with a shared head list (`UCQAdmissible`)
-are a special case. -/
+/-- **Containment of unions of conjunctive queries.** The following are equivalent: (1) on every
+database, every answer of `U` is an answer of `U'`; (2) for each disjunct `q` of `U`, some
+disjunct `q'` of `U'` contains `q` on every database. Unions of conjunctive queries over a schema
+with a shared head list (`UCQAdmissible`) are a special case. -/
 theorem ucontained_iff (U U' : List Query) :
     UContained U U' ↔ ∀ q ∈ U, ∃ q' ∈ U', Contained q q' := by
   constructor
