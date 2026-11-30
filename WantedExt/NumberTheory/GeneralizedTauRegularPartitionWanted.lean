@@ -19,6 +19,7 @@ public import Mathlib.RingTheory.PowerSeries.Inverse
 public import MathlibExt.NumberTheory.ChooseAddModEqPrime
 public import MathlibExt.NumberTheory.FourRegularPartitionParity
 public import MathlibExt.NumberTheory.GeneralizedTau
+public import MathlibExt.NumberTheory.GeneralizedTauPartitionSum
 public import MathlibExt.NumberTheory.GeneralizedTauPentagonalVanishing
 public import MathlibExt.NumberTheory.GeneralizedTauPrimeSquare
 public import MathlibExt.NumberTheory.NineRegularPartitionIteration
@@ -47,29 +48,6 @@ and the generalized pentagonal numbers `(3r² ± r)/2` are Mathlib's `pentagonal
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Partition formulas for the generalized tau function.** Let $k \ge 1$ and $n \ge 0$ be natural
-numbers. For a partition $\lambda$ of $n$ and a part $a$ of $\lambda$, write $f_a$ for the number
-of times $a$ occurs in $\lambda$. Then
-$$\tau_k(n + 1) = \sum_{\lambda} \prod_{a} (-1)^{f_a} \binom{k}{f_a},$$
-where $\lambda$ runs over the partitions of $n$ with $f_a \le k$ for every part $a$ and the
-product runs over the distinct parts $a$ of $\lambda$, and
-$$\tau_{-k}(n + 1) = \sum_{\lambda} \prod_{a} \binom{f_a + k - 1}{k - 1},$$
-where $\lambda$ runs over all partitions of $n$ and the product again runs over the distinct parts
-$a$ of $\lambda$.
-
-Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
-Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Theorem 1 (`integers-2024-A39-thm-1`). -/
-public theorem_wanted generalizedTau_succ_eq_partition_sum (k : ℕ) (hk : 0 < k) (n : ℕ) :
-    (generalizedTau k (n + 1) =
-        ∑ p ∈ Finset.univ.filter
-            (fun p : Nat.Partition n => ∀ a ∈ p.parts, p.parts.count a ≤ k),
-          ∏ a ∈ p.parts.toFinset,
-            (-1 : ℤ) ^ p.parts.count a * (k.choose (p.parts.count a) : ℤ)) ∧
-      (generalizedTau (-(k : ℤ)) (n + 1) =
-        ∑ p : Nat.Partition n,
-          ∏ a ∈ p.parts.toFinset, ((p.parts.count a + k - 1).choose (k - 1) : ℤ))
 
 /-- **Parity of the generalized tau function via part frequencies.** Let $k \ge 1$ and $n \ge 0$ be
 natural numbers, and let $A$ be the set of integers $a$ with $1 \le a \le k$ and $\binom{k}{a}$
