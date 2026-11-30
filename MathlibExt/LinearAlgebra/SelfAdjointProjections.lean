@@ -16,8 +16,9 @@ public import MathlibExt.LinearAlgebra.SelfAdjointKernels
 
 Let `V` be a finite-dimensional vector space over a field `K` with an involution, and let
 `B` be an anisotropic sesquilinear form on `V` (`B x x = 0` only for `x = 0`). Let
-`p i`, `q i` be idempotent endomorphisms that are self-adjoint for `B`, where the
-operators with index `i` commute with those of every index `j ≠ i`. Then
+`p i`, `q i` be idempotent endomorphisms that are self-adjoint for `B`, where the `p i`
+commute with each other, the `q i` commute with each other, and `p i` commutes with `q j`
+whenever `j ≠ i` (`p i` and `q i` need not commute). Then
 
 `(⨅ i, range (p i)) ⊓ (⨆ i, range (q i)) ≤ ⨆ i, (range (q i) ⊓ ⨅ j, range (p j))`.
 
@@ -31,11 +32,13 @@ Applying the product of the `p j` moves each `v i` into
 
 ## Main statement
 
-* `LinearMap.iInf_range_inf_iSup_range_le_of_isAdjointPair`
+* `iInf_range_inf_iSup_range_le_of_anisotropic_of_isIdempotentElem_of_isAdjointPair_of_commute`
+  (in `LinearMap`): the commutation premises are that the `p i` commute with each other, the
+  `q i` commute with each other, and `p i` commutes with `q j` for `i ≠ j`.
 
 ## References
 
-* D. Carlton, *On a result of Atkin and Lehner*, arXiv:math/9903131, proof of Theorem 1.
+* D. Carlton, *On a Result of Atkin and Lehner*, arXiv:math/9903131, proof of Theorem 1.
 * M. Corato Zanarella, *Atkin-Lehner theory* (2018), Theorem 4.6.
 -/
 
@@ -114,8 +117,11 @@ private theorem mul_list_prod_of_mem (hp : ∀ i, IsIdempotentElem (p i))
     · have hjt : j ∈ t := (List.mem_cons.mp hj).resolve_left hji
       rw [← mul_assoc, (hpp j i).eq, mul_assoc, ih hjt]
 
--- Fixed vectors of commuting families of self-adjoint projections.
-theorem iInf_range_inf_iSup_range_le_of_isAdjointPair [StarRing K]
+-- Fixed vectors of commuting families of self-adjoint projections, over a finite set `s` of
+-- indices. The `p i` commute with each other and the `q i` commute with each other; across the
+-- families only `Commute (p i) (q j)` for `i ≠ j` is assumed, not for `i = j`.
+theorem iInf_range_inf_iSup_range_le_of_anisotropic_of_isIdempotentElem_of_isAdjointPair_of_commute
+    [StarRing K]
     {B : V →ₗ[K] V →ₗ⋆[K] K} [FiniteDimensional K V]
     (hB : ∀ x, B x x = 0 → x = 0) (s : Finset ι)
     (hp : ∀ i, IsIdempotentElem (p i)) (hq : ∀ i, IsIdempotentElem (q i))
@@ -139,14 +145,14 @@ theorem iInf_range_inf_iSup_range_le_of_isAdjointPair [StarRing K]
   have hQv : (l.map fun i => 1 - q i).prod v = 0 := by
     have hsup : (⨆ i ∈ l, range (q i)) = ⨆ i ∈ s, range (q i) := by
       simp only [hmem]
-    rw [← mem_ker, ker_list_prod_one_sub_eq_iSup_range l q (fun i _ => hq i)
-      (fun i _ j _ => hqq i j), hsup]
+    rw [← mem_ker, ker_list_prod_one_sub_eq_iSup_range_of_isIdempotentElem_of_commute l q
+      (fun i _ => hq i) (fun i _ j _ => hqq i j), hsup]
     exact hvq
   set A : ι → Module.End K V := fun i => p i * (1 - q i) * p i with hA
   have hAv : v ∈ ker (l.map A).prod := by
     rw [mem_ker, hA, list_prod_compress hpp hpq l (Finset.nodup_toList s),
       mul_apply_eq_comp, mul_apply_eq_comp, hPv, hQv, map_zero]
-  have hker := ker_list_prod_le_iSup_ker_of_isAdjointPair hB l A
+  have hker := ker_list_prod_le_iSup_ker_of_anisotropic_of_isAdjointPair_of_commute hB l A
     (fun i => isAdjointPair_mul_one_sub_mul (hpB i) (hqB i))
     (commute_compress hpp hqq hpq) hAv
   -- Apply `P = ∏ p j` to the decomposition of `v` along the kernels of the `A i`.
@@ -178,8 +184,8 @@ theorem iInf_range_inf_iSup_range_le_of_isAdjointPair [StarRing K]
       refine ⟨P x, ?_⟩
       rw [← mul_apply_eq_comp, hPdef, mul_list_prod_of_mem hp hpp l ((hmem j).mpr hj)]
     have hq' : P x ∈ range (q i) :=
-      ((ker_mul_one_sub_mul_inf_range_eq hB (hp i) (hq i) (hpB i) (hqB i)).le
-        ⟨hPx_ker, hPx_range i ((hmem i).mp hi)⟩).2
+      ((ker_mul_one_sub_mul_inf_range_eq_of_anisotropic_of_isIdempotentElem_of_isAdjointPair hB
+          (hp i) (hq i) (hpB i) (hqB i)).le ⟨hPx_ker, hPx_range i ((hmem i).mp hi)⟩).2
     refine Submodule.mem_iSup_of_mem i (Submodule.mem_iSup_of_mem ((hmem i).mp hi)
       (Submodule.mem_inf.mpr ⟨hq', ?_⟩))
     exact (Submodule.mem_iInf _).mpr fun j => (Submodule.mem_iInf _).mpr fun hj =>
