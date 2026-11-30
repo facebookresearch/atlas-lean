@@ -20,14 +20,14 @@ import Mathlib.Order.Interval.Finset.Fin
 /-!
 # Seidel's backward analysis with a fixed seed
 
-Suppose the constraint rows have nonzero normals and that each subsystem in `ℝ^d` containing the
-first `d` rows has bounded objective values and, when feasible, has a unique maximizer tight on
-exactly `d` rows of that subsystem. At any
-insertion `1 ≤ i ≤ n - d` of a uniform ordering of the remaining rows, the probability of a
-feasible optimum changing is at most `d / i`. A change forces the new row to be tight. Swapping
-two positions in the random prefix preserves its unordered constraint set, so the probability
-that the last row is tight is the average of the corresponding probabilities over the `i`
-positions. Infeasible prefixes contribute zero to this average.
+Fix the first `d` of `d + n` indexed constraint rows for a linear objective in `ℝ^d`. Assume that
+any feasible subsystem containing those rows has a unique maximizer at which exactly `d` rows
+of that subsystem are tight. In a uniform ordering of the `n` remaining rows, the probability
+at insertion `1 ≤ i ≤ n` that the prefix remains feasible and its optimal point changes is at
+most `d / i`. A change forces the new row to be tight. Swapping two positions in the random
+prefix preserves its unordered constraint set, so the probability that the last row is tight
+is the average of the corresponding probabilities over the `i` positions. Infeasible prefixes
+contribute zero to this average.
 
 ## References
 
@@ -73,11 +73,13 @@ private theorem tight_of_optimum_change {d n : ℕ} (lp : LinearProgram d n)
     hconv lp.c (lp.A j) hx hxmax hxuniq hviol (hregion ▸ hy) (hregion ▸ hymax)
 
 /-- **The optimum changes with probability at most `d / i`.** Let `lp` supply the coefficients
-of a linear objective and `d + n` indexed closed halfspaces in `ℝ^d`, each with a nonzero
-normal. There is no sign restriction on the coordinates. For every subset of rows containing
-the first `d`, assume the objective is bounded above, and that if the region is nonempty it
-has a unique maximizer lying on exactly `d` of the subset's bounding hyperplanes, counted by
-row index. A row is tight when its inequality is an equality.
+of a linear objective and `d + n` indexed inequalities in `ℝ^d`, with no sign restriction on
+the coordinates. The theorem allows arbitrary constraint rows, including the roadmap page's
+closed halfspaces with nonzero normals. For every subset of rows containing the first `d`,
+assume that if its feasible region is nonempty, it has a unique maximizer at which exactly
+`d` of the subset's rows are tight, counted by index. A row is tight when its inequality is an
+equality. No separate boundedness assumption is needed: a maximizer bounds the objective
+from above, and an empty feasible region has no objective values to bound.
 
 Keep the first `d` rows fixed, and uniformly rearrange the `n` remaining row labels. For
 `1 ≤ i ≤ n`, the probability, read as a real number, that the `i`-th random insertion leaves a
@@ -87,7 +89,7 @@ optimal point and do not count as changes. The probability is the total PMF mass
 Source: David M. Mount, *CMSC 754: Computational Geometry*, Spring 2020, Lecture 7,
 “Backwards Analysis for Randomized LP,” pp. 51–52 (adapted to a fixed seed). -/
 public theorem prob_optimum_changes_le {d n i : ℕ} (lp : LinearProgram d (d + n))
-    (hi : 1 ≤ i) (hin : i ≤ n) (_hnormal : ∀ j, lp.A j ≠ 0) :
+    (hi : 1 ≤ i) (hin : i ≤ n) :
     let seed := (univ : Finset (Fin (d + n))).filter (fun j => j.val < d)
     let P (s : Finset (Fin (d + n))) : Set (Fin d → ℝ) := ⋂ j ∈ (s : Set (Fin (d + n))),
       {x | lp.A j ⬝ᵥ x ≤ lp.b j}
@@ -95,8 +97,7 @@ public theorem prob_optimum_changes_le {d n i : ℕ} (lp : LinearProgram d (d + 
       x ∈ P s ∧ IsMaxOn (dotProduct lp.c) (P s) x
     let rows (order : List (Fin n)) (k : ℕ) :=
       seed ∪ (order.take k).toFinset.map (Fin.natAddEmb d)
-    (∀ s, seed ⊆ s → BddAbove (dotProduct lp.c '' P s) ∧
-      ((P s).Nonempty → ∃! x, Opt s x) ∧
+    (∀ s, seed ⊆ s → ((P s).Nonempty → ∃! x, Opt s x) ∧
       ∀ x, Opt s x → (s.filter (fun j => lp.A j ⬝ᵥ x = lp.b j)).card = d) →
     ((uniformPermutation (List.finRange n)).toOuterMeasure
       {order | ∃ x y, Opt (rows order (i - 1)) x ∧ Opt (rows order i) y ∧ x ≠ y}).toReal ≤
@@ -134,7 +135,7 @@ public theorem prob_optimum_changes_le {d n i : ℕ} (lp : LinearProgram d (d + 
       rfl
     have huniq (s : Finset (Fin (d + n))) (hseed : seed ⊆ s) {z : Fin d → ℝ} (hz : Opt s z) :
         ∀ w, Opt s w → w = z := by
-      obtain ⟨m, _, hm⟩ := (hprogram s hseed).2.1 ⟨z, hz.1⟩
+      obtain ⟨m, _, hm⟩ := (hprogram s hseed).1 ⟨z, hz.1⟩
       exact fun w hw => (hm w hw).trans (hm z hz).symm
     have hxuniq := huniq (R σ (i - 1)) subset_union_left hx
     have hyuniq := huniq (R σ i) subset_union_left hy
@@ -148,8 +149,8 @@ public theorem prob_optimum_changes_le {d n i : ℕ} (lp : LinearProgram d (d + 
   let positions := Finset.Iic last
   have hcount (σ : Perm) : (positions.filter (active σ)).card ≤ d := by
     by_cases hf : (P (R σ i)).Nonempty
-    · obtain ⟨x, hx, huniq⟩ := (hprogram _ subset_union_left).2.1 hf
-      rw [← (hprogram _ subset_union_left).2.2 x hx]
+    · obtain ⟨x, hx, huniq⟩ := (hprogram _ subset_union_left).1 hf
+      rw [← (hprogram _ subset_union_left).2 x hx]
       apply card_le_card_of_injOn (row σ) _ (hrowInj σ).injOn
       intro k hk
       obtain ⟨hk, y, hy, hytight⟩ := mem_filter.mp hk

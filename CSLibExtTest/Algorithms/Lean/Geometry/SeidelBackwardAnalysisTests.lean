@@ -177,13 +177,8 @@ example : prob clash 2 = 0 := by
 example : prob caps 2 ≤ 1 / 2 := by
   classical
   rw [show (1 / 2 : ℝ) = (↑(1 : ℕ) : ℝ) / ↑(2 : ℕ) by norm_num]
-  have hnormal (j : Fin 3) : caps.A j ≠ 0 := by
-    intro h
-    have h0 := congrFun h 0
-    norm_num [caps] at h0
-  refine prob_optimum_changes_le (d := 1) (n := 2) (i := 2) caps (by decide) (by decide) hnormal ?_
-  change ∀ s, seed ⊆ s → BddAbove (dotProduct caps.c '' region caps s) ∧
-    ((region caps s).Nonempty → ∃! x, Opt caps s x) ∧
+  refine prob_optimum_changes_le (d := 1) (n := 2) (i := 2) caps (by decide) (by decide) ?_
+  change ∀ s, seed ⊆ s → ((region caps s).Nonempty → ∃! x, Opt caps s x) ∧
     ∀ x, Opt caps s x → (s.filter fun j => caps.A j ⬝ᵥ x = caps.b j).card = 1
   intro s hs
   have h0 : (0 : Fin 3) ∈ s := hs (by decide)
@@ -194,10 +189,7 @@ example : prob caps 2 ≤ 1 / 2 := by
     apply Fin.ext
     have : (a.val : ℝ) = b.val := by dsimp [caps] at e; linarith
     exact_mod_cast this
-  refine ⟨⟨caps.b j, ?_⟩, fun _ => ⟨fun _ => caps.b j, (hopt _).2 rfl, ?_⟩,
-    fun x hx => ?_⟩
-  · rintro _ ⟨x, hx, rfl⟩
-    simpa [caps, dotProduct, Fin.sum_univ_one] using (caps_region.mp hx) j hj
+  refine ⟨fun _ => ⟨fun _ => caps.b j, (hopt _).2 rfl, ?_⟩, fun x hx => ?_⟩
   · exact fun x hx => funext fun k => by rw [Fin.eq_zero k, (hopt x).1 hx]
   · have hfilt : (s.filter fun k => caps.A k ⬝ᵥ x = caps.b k) = {j} := by
       ext k
