@@ -21,6 +21,8 @@ exists. This gives a criterion for both cars to park with a specified last spot.
 
 * Spencer Daugherty, Pamela E. Harris, Ian Klein, and Matt McClinton, *Metered Parking Functions*,
   INTEGERS 25 (2025), Article A73, pp. 1–37, Section 1 (the metered parking scheme).
+* The occupied-spot search in the proof adapts the private lemmas `nextSpot_eq_some_iff` and
+  `nextSpot_eq_none_iff` in `MathlibExt.Combinatorics.Enumerative.OneMeteredParkingFunctions`.
 -/
 
 namespace MetaMathlibExt
