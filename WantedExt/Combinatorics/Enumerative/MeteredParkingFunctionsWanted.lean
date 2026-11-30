@@ -32,6 +32,7 @@ source's car `i + 1`. Classical `(m, n)`-parking functions are MathlibExt's
 `IsPartialParkingFunction m n` (and `IsParkingFunction n` for `m = n`).
 -/
 
+
 /-- **One-metered parking functions and laces.** Let $0 < m \le n$ and
 $f : \{0, \dots, m-1\} \to \{0, \dots, n-1\}$. Then $f$ is a $1$-metered parking function if and
 only if, in the lace decomposition of $(f(0), \dots, f(m-1))$, the last spot $n - 1$ occurs in
@@ -43,19 +44,6 @@ public theorem_wanted isMeteredParkingFunction_one_iff_lace {m n : ℕ} (hm : 0 
     (f : Fin m → Fin n) :
     IsMeteredParkingFunction 1 f ↔
       ∀ c ∈ laceDecomposition (List.ofFn fun i => (f i : ℕ)), n - 1 ∉ c.tail
-
-/-- **Equal last-spot counts for 1-metered parking functions.** Let $1 \le m \le j < k \le n$
-and number the spots $1, \dots, n$. The number of $1$-metered $(m, n)$-parking functions whose
-last car parks in spot $j$ equals the number of those whose last car parks in spot $k$.
-
-Source: Spencer Daugherty, Pamela E. Harris, Ian Klein, and Matt McClinton, *Metered Parking
-Functions*, INTEGERS 25 (2025), Article A73, Lemma 2 (`integers-2025-A73-lem-2`). -/
-public theorem_wanted one_metered_last_spot_card_eq {m n j k : ℕ} (hm : 1 ≤ m) (hmj : m ≤ j)
-    (hjk : j < k) (hkn : k ≤ n) :
-    (Finset.univ.filter fun f : Fin m → Fin n => IsMeteredParkingFunction 1 f ∧
-        (meteredOutcome 1 n (List.ofFn fun i => (f i : ℕ))).getLast? = some (some (j - 1))).card =
-      (Finset.univ.filter fun f : Fin m → Fin n => IsMeteredParkingFunction 1 f ∧
-        (meteredOutcome 1 n (List.ofFn fun i => (f i : ℕ))).getLast? = some (some (k - 1))).card
 
 /-- **1-metered parking functions whose last car parks in the last spot.** Let $1 \le m \le n$
 and number the spots $1, \dots, n$. The number of $1$-metered $(m, n)$-parking functions whose
