@@ -38,7 +38,10 @@ import Mathlib.RingTheory.PowerSeries.Order
 # Sturm bound for `Γ₀(N)`
 
 A modular form on `Γ₀(N)` of integer weight `k` whose `q`-expansion
-coefficients vanish through `(k * [SL(2, ℤ) : Γ₀(N)]).toNat / 12` is zero.
+coefficients vanish through `(k * [SL(2, ℤ) : Γ₀(N)]).toNat / 12` is zero
+(`ModularForm.sturm_bound_Gamma0`), a case of the same bound for every
+arithmetic subgroup with `1` as a strict period
+(`ModularForm.sturm_bound_of_isArithmetic`).
 The bound uses `Int.toNat`, so for negative `k` it is `0`: the constant
 coefficient must vanish, with no floor-of-a-negative-number convention.
 -/
@@ -237,8 +240,12 @@ private theorem exists_nat_mem_strictPeriods_conj_aux
     ← map_mul, ← map_mul]
   exact hconj
 
-/-- Sturm bound for arithmetic subgroups, in coefficient form. -/
-private theorem sturm_bound_of_isArithmetic_aux {𝒢 : Subgroup (GL (Fin 2) ℝ)}
+/-- **Sturm bound for arithmetic subgroups.** For an arithmetic subgroup `𝒢` of `GL(2, ℝ)` with
+`1` as a strict period, a modular form on `𝒢` of weight `k` whose period-`1` `q`-expansion
+coefficients vanish for every `n ≤ (k * [𝒮ℒ : 𝒮ℒ ∩ 𝒢]).toNat / 12`, with `𝒮ℒ` the image of
+`SL(2, ℤ)` and `[𝒮ℒ : 𝒮ℒ ∩ 𝒢]` the relative index `𝒢.relIndex 𝒮ℒ`, is zero. For negative `k`
+the bound is `0`, so this requires the constant coefficient to vanish. -/
+theorem ModularForm.sturm_bound_of_isArithmetic {𝒢 : Subgroup (GL (Fin 2) ℝ)}
     [𝒢.IsArithmetic] {k : ℤ} {f : ModularForm 𝒢 k}
     (h1 : (1 : ℝ) ∈ 𝒢.strictPeriods)
     (h : ∀ n : ℕ, n ≤ (k * 𝒢.relIndex 𝒮ℒ).toNat / 12 →
@@ -248,7 +255,7 @@ private theorem sturm_bound_of_isArithmetic_aux {𝒢 : Subgroup (GL (Fin 2) ℝ
     refine lt_of_lt_of_le (by exact_mod_cast Nat.lt_succ_self _)
       (PowerSeries.nat_le_order _ _ fun n hn ↦ h n (Nat.le_of_lt_succ hn))
   obtain ⟨M, hM, hconj⟩ := exists_nat_mem_strictPeriods_conj_aux 𝒢
-  haveI : Fact (IsCusp OnePoint.infty 𝒢) := ⟨𝒢.isCusp_of_mem_strictPeriods one_pos h1⟩
+  have : Fact (IsCusp OnePoint.infty 𝒢) := ⟨𝒢.isCusp_of_mem_strictPeriods one_pos h1⟩
   refine eq_zero_of_lt_order_aux f hM hconj ?_
   refine lt_of_lt_of_le (by exact_mod_cast Nat.lt_succ_self _)
     (PowerSeries.nat_le_order _ _ fun n hn ↦ ?_)
@@ -280,6 +287,6 @@ public theorem ModularForm.sturm_bound_Gamma0 (N : ℕ) [NeZero N] {k : ℤ}
   have h1 : (1 : ℝ) ∈
       (CongruenceSubgroup.Gamma0 N : Subgroup (GL (Fin 2) ℝ)).strictPeriods := by
     simp [CongruenceSubgroup.strictPeriods_Gamma0]
-  refine sturm_bound_of_isArithmetic_aux h1 ?_
+  refine ModularForm.sturm_bound_of_isArithmetic h1 ?_
   rw [relIndex_mapGL_aux]
   exact h
