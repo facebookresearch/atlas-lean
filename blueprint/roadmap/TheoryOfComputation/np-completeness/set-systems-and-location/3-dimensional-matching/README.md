@@ -6,7 +6,7 @@
 - [3-DIMENSIONAL MATCHING as a decision problem](three-dimensional-matching-dec.md)
 - [3-DIMENSIONAL MATCHING is NP-complete](three-dimensional-matching-np-complete.md)
 - [Incidence graph in PLANAR 3-DIMENSIONAL MATCHING](incidence-graph.md)
-- [Well-formed instances of PLANAR 3-DIMENSIONAL MATCHING](well-formed-2.md)
+- [Well-formed instances of PLANAR 3-DIMENSIONAL MATCHING](well-formed-4.md)
 - [PLANAR 3-DIMENSIONAL MATCHING as a decision problem](planar-three-dimensional-matching-dec.md)
 - [PLANAR 3-DIMENSIONAL MATCHING is NP-complete](planar-three-dimensional-matching-np-com.md)
 - [Instances of PLANAR 3-INDEX ASSIGNMENT](planar-three-index-assignment-instance.md)
