@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import CSLibExt.MachineLearning.ExternalRegretComputations
 import CSLibExt.MachineLearning.ExternalRegretMatrixGame
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -15,7 +16,7 @@ import Mathlib.Tactic.NormNum
 namespace Cslib.MachineLearning
 
 open Convexity Matrix
-open MathlibExt.GameTheory.Regret (externalRegret)
+open MathlibExt.GameTheory.Regret (externalRegret externalRegret_le_iff_forall_comparator_gap_le)
 
 -- Row losses 1 and 3 against the only column. The complementary losses are 4 and 2.
 private def rowLoss : Matrix (Fin 2) (Fin 1) ℝ := fun i _ => if i = 0 then 1 else 3
@@ -101,24 +102,37 @@ example :
   rw [row_total, column_total]
   norm_num [Set.mem_Icc]
 
--- Client: use the public theorem with the actual regret propositions as hypotheses.
-example
-    (hrow : externalRegret (fun t => (rows t).weights) (fun t => rowLoss *ᵥ (cols t).weights) ≤ 2)
-    (hcol : externalRegret (fun t => (cols t).weights) (fun t => colLoss *ᵥ (rows t).weights) ≤ 0) :
+-- Turn the independent gap calculations into the actual regret premises.
+private theorem row_regret_le :
+    externalRegret (fun t => (rows t).weights) (fun t => rowLoss *ᵥ (cols t).weights) ≤ 2 := by
+  apply (externalRegret_le_iff_forall_comparator_gap_le _ _ _).mpr
+  rw [Fin.forall_fin_two]
+  have hgap := row_comparator_gap
+  simp only [dotProduct] at hgap
+  rw [← hgap]
+  exact ⟨sub_le_sub_left (min_le_left _ _) _, sub_le_sub_left (min_le_right _ _) _⟩
+
+private theorem column_regret_le :
+    externalRegret (fun t => (cols t).weights) (fun t => colLoss *ᵥ (rows t).weights) ≤ 0 := by
+  apply (externalRegret_le_iff_forall_comparator_gap_le _ _ _).mpr
+  intro a
+  rw [Subsingleton.elim a (0 : Fin 1)]
+  simpa only [dotProduct] using column_comparator_gap.le
+
+example :
     ((∑ t, (rows t).weights ⬝ᵥ (rowLoss *ᵥ (cols t).weights)) / 2) ∈
       Set.Icc (1 - 0 / 2) (1 + 2 / 2) ∧
     (∑ t, (cols t).weights ⬝ᵥ (colLoss *ᵥ (rows t).weights)) / 2 ≤ 4 := by
   obtain ⟨rowBound, colBound⟩ :=
     (average_loss_bounds_of_external_regret rowLoss 5).2 (by decide) rows cols 2 0
-  have r := rowBound hrow
-  obtain ⟨s, t⟩ := colBound hcol
+  have r := rowBound row_regret_le
+  obtain ⟨s, t⟩ := colBound column_regret_le
   rw [row_value] at r s t
   exact ⟨⟨by simpa using t, by simpa using r⟩, by norm_num at s ⊢; exact s⟩
 
 -- Client with only a column guarantee: in the swapped game the nonzero column regret
 -- gives the lower endpoint 3 for the row and the upper endpoint 2 for the column.
-example
-    (hcol : externalRegret (fun t => (rows t).weights) (fun t => rowLoss *ᵥ (cols t).weights) ≤ 2) :
+example :
     (∑ t, (rows t).weights ⬝ᵥ (rowLoss *ᵥ (cols t).weights)) / 2 ≤ 2 ∧
     3 ≤ (∑ t, (cols t).weights ⬝ᵥ (colLoss *ᵥ (rows t).weights)) / 2 := by
   have hflip : (fun i j => 5 - colLoss j i : Matrix (Fin 2) (Fin 1) ℝ) = rowLoss := by
@@ -127,7 +141,7 @@ example
   have h := ((average_loss_bounds_of_external_regret colLoss 5).2 (by decide) cols rows 0 2).2
   rw [hflip, column_value] at h
   simpa only [Nat.cast_ofNat, show (5 : ℝ) - 4 + 2 / 2 = 2 by norm_num,
-    show (4 : ℝ) - 2 / 2 = 3 by norm_num] using h hcol
+    show (4 : ℝ) - 2 / 2 = 3 by norm_num] using h row_regret_le
 
 -- Signed costs and the minimum horizon: one action per player, one round, zero regret.
 example :
@@ -145,5 +159,32 @@ example :
     norm_num [dotProduct, mulVec, hx, hy]
   dsimp only
   simp only [Fin.sum_univ_one, div_one, h, ciSup_const, ciInf_const, Set.mem_Icc, le_refl, and_self]
+
+-- Public client for signed costs at the minimum horizon; both regrets are zero.
+example :
+    let p : StdSimplex ℝ (Fin 1) := StdSimplex.single 0
+    let M : Matrix (Fin 1) (Fin 1) ℝ := fun _ _ => -2
+    let N : Matrix (Fin 1) (Fin 1) ℝ := fun j i => 0 - M i j
+    let v := ⨅ x : StdSimplex ℝ (Fin 1), ⨆ y : StdSimplex ℝ (Fin 1),
+      x.weights ⬝ᵥ (M *ᵥ y.weights)
+    (⨅ y : StdSimplex ℝ (Fin 1), ⨆ x : StdSimplex ℝ (Fin 1),
+      y.weights ⬝ᵥ (N *ᵥ x.weights)) = 0 - v ∧
+    (∑ _ : Fin 1, p.weights ⬝ᵥ (M *ᵥ p.weights)) ∈ Set.Icc v v ∧
+    (∑ _ : Fin 1, p.weights ⬝ᵥ (N *ᵥ p.weights)) ≤ 0 - v := by
+  intro p M N v
+  have regret_le (A : Matrix (Fin 1) (Fin 1) ℝ) :
+      externalRegret (fun _ : Fin 1 => p.weights) (fun _ => A *ᵥ p.weights) ≤ 0 := by
+    apply (externalRegret_le_iff_forall_comparator_gap_le _ _ _).mpr
+    intro a
+    rw [Subsingleton.elim a (0 : Fin 1)]
+    simp [p]
+  have game := average_loss_bounds_of_external_regret M 0
+  obtain ⟨rowBound, colBound⟩ := game.2 (by decide) (fun _ : Fin 1 => p) (fun _ => p) 0 0
+  have hrow := rowBound (regret_le M)
+  obtain ⟨hcol, hlower⟩ := colBound (regret_le N)
+  refine ⟨game.1, ⟨?_, ?_⟩, ?_⟩
+  · simpa only [Nat.cast_one, div_one, sub_zero] using hlower
+  · simpa only [Nat.cast_one, div_one, add_zero] using hrow
+  · simpa only [Nat.cast_one, div_one, add_zero] using hcol
 
 end Cslib.MachineLearning
