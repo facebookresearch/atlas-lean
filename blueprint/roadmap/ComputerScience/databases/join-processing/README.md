@@ -32,3 +32,4 @@
 - [GYO ear deletion](ear-step.md)
 - [Empty output of GYO](gyoempties.md)
 - [Existence of a terminal GYO output](exists-terminal-ear-removal.md)
+- [Edge covers of full joins](edge-covers/README.md)
