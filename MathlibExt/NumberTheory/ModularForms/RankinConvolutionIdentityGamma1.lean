@@ -155,9 +155,7 @@ substituting `2π^{-s} Γ(s) ζ_N(2s) E_N(z, s) = N^{-s} ∑_{d ∣ N} μ(d) d^{
 (`two_mul_cpow_mul_Gamma_mul_eisensteinSeriesGamma0Cont`) gives the identity, with
 `(2π/√N)^{-2s} (4π)^s π^s N^{-s} = 1` (`cpow_rankin_factor`).
 
-Source: A. P. Ogg, *On a convolution of L-series*, Invent. Math. 7 (1969), 297–312, §2, p. 304,
-formula (4′) (cited, not read); the proof here is worked out from the unfolding identity and the
-Eisenstein continuation. -/
+Source: worked out from the unfolding identity and the Eisenstein continuation. -/
 theorem rankin_identity_of_one_lt_re (hN : 0 < N) (hk : 0 ≤ k)
     (f g : CuspForm (CongruenceSubgroup.Gamma1 N) k) (hinv : RankinInvariant N k f g) {s : ℂ}
     (hs : 1 < s.re) :
