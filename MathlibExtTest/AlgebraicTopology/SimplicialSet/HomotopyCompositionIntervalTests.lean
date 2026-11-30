@@ -35,9 +35,15 @@ private def zeroEdge : D _⦋1⦌ :=
 private def zeroMap : D ⟶ D := SSet.const vzero
 private def oneMap : D ⟶ D := SSet.const vone
 
+private def minimumMap {n : ℕ} (x y : Fin (n + 1) →o Fin 2) :
+    Fin (n + 1) →o Fin 2 :=
+  ⟨fun i => min (x i) (y i), by
+    intro i j h
+    exact min_le_min (x.monotone h) (y.monotone h)⟩
+
 private def minimumCylinder : D ⊗ D ⟶ D where
   app n := ↾fun p => SSet.stdSimplex.objMk
-    ((SSet.stdSimplex.objEquiv p.1).toOrderHom ⊓
+    (minimumMap (SSet.stdSimplex.objEquiv p.1).toOrderHom
       (SSet.stdSimplex.objEquiv p.2).toOrderHom)
   naturality {m n} f := by
     rcases m with ⟨⟨m⟩⟩
@@ -48,13 +54,25 @@ private def minimumCylinder : D ⊗ D ⟶ D where
 private def H : SSet.Homotopy zeroMap (𝟙 D) where
   h := minimumCylinder
   h₀ := by
-    ext n x i
-    change x i ⊓ (0 : Fin 2) = 0
-    exact inf_bot_eq
+    apply NatTrans.ext
+    intro n
+    rcases n with ⟨⟨n⟩⟩
+    apply ConcreteCategory.hom_ext
+    funext x
+    apply SSet.stdSimplex.ext
+    intro i
+    change min (x i) (0 : Fin 2) = 0
+    exact min_eq_right (Fin.zero_le _)
   h₁ := by
-    ext n x i
-    change x i ⊓ (1 : Fin 2) = x i
-    exact inf_top_eq
+    apply NatTrans.ext
+    intro n
+    rcases n with ⟨⟨n⟩⟩
+    apply ConcreteCategory.hom_ext
+    funext x
+    apply SSet.stdSimplex.ext
+    intro i
+    change min (x i) (1 : Fin 2) = x i
+    exact min_eq_left (Fin.le_last _)
   rel := by
     ext n p
     exact False.elim p.1.property
@@ -86,15 +104,17 @@ example : (SSet.ι₁ ≫ H.h).app (op ⦋0⦌) vone = vone := by
   rfl
 
 example : H.h.app (op ⦋1⦌) (zeroEdge, edge) = zeroEdge := by
-  ext i
-  change (0 : Fin 2) ⊓ i = 0
-  exact bot_inf_eq
+  apply SSet.stdSimplex.ext
+  intro i
+  change min (0 : Fin 2) i = 0
+  exact min_eq_left (Fin.zero_le _)
 
 example : (H.precomp oneMap).h.app (op ⦋1⦌) (zeroEdge, edge) = edge := by
   rw [SSet.Homotopy.precomp_h]
-  ext i
-  change (1 : Fin 2) ⊓ i = i
-  exact top_inf_eq
+  apply SSet.stdSimplex.ext
+  intro i
+  change min (1 : Fin 2) i = i
+  exact min_eq_right (Fin.le_last _)
 
 example : (H.postcomp zeroMap).h.app (op ⦋1⦌) (edge, edge) = zeroEdge := by
   rw [SSet.Homotopy.postcomp_h]

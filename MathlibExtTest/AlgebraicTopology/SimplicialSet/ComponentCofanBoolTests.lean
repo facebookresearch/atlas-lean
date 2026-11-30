@@ -28,12 +28,12 @@ namespace ComponentCofanBoolTests
 
 private abbrev X : SSet.{0} := (Functor.const SimplexCategoryᵒᵖ).obj Bool
 private def label : SSet.π₀ X → Bool :=
-  SSet.π₀.lift (fun x : X _⦋0⦌ => x) (fun e => e.src_eq.symm.trans e.tgt_eq)
+  SSet.π₀.lift (fun x : X _⦋0⦌ => x) (fun _ _ e => e.src_eq.symm.trans e.tgt_eq)
 private def cfalse : SSet.π₀ X := SSet.π₀.mk false
 private def ctrue : SSet.π₀ X := SSet.π₀.mk true
 
 private lemma label_mk (x : Bool) : label (SSet.π₀.mk (X := X) x) = x :=
-  SSet.π₀.lift_mk _ _ x
+  SSet.π₀.lift_mk (X := X) _ _ x
 
 private lemma labels_ne : cfalse ≠ ctrue := by
   intro h
@@ -76,8 +76,8 @@ private def collapsedCofan : Cofan (fun c : SSet.π₀ X =>
     SSet.π₀ (SSet.π₀.component c : SSet)) :=
   Cofan.mk (SSet.π₀ X) (fun _ => ↾fun _ => cfalse)
 
-example : ¬ IsColimit collapsedCofan := by
-  intro hc
+example : ¬ Nonempty (IsColimit collapsedCofan) := by
+  rintro ⟨hc⟩
   obtain ⟨⟨c⟩, z, hz⟩ := Types.jointly_surjective_of_isColimit hc ctrue
   exact labels_ne (show cfalse = ctrue from hz)
 
