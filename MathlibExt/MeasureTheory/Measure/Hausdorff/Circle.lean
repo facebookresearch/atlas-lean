@@ -46,6 +46,7 @@ limit, as `n → ∞`, of the resulting lower bounds `2 |R| n sin ((b - a) / (2n
 
 * J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Graduate Texts in Mathematics 176,
   Springer, 2018, Theorem 1.4 (circumference theorem).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
