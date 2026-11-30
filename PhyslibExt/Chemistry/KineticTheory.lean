@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.MeasureTheory.Integral.Gamma
+import MathlibExt.Analysis.SpecialFunctions.Exp.ExpNeg
 
 /-!
 # Kinetic theory of gases
@@ -229,13 +230,6 @@ lemma rmsSpeed_eq {R T M : ℝ} (hR : 0 < R) (hT : 0 < T) (hM : 0 < M) :
     rmsSpeed R T M = Real.sqrt (3 * R * T / M) := by
   rw [rmsSpeed, integral_sq_mul_mbSpeed hR hT hM]
 
-private lemma mul_exp_neg_lt_exp_neg_one {x : ℝ} (hx : x ≠ 1) :
-    x * Real.exp (-x) < Real.exp (-1) := by
-  have h := Real.add_one_lt_exp (sub_ne_zero.mpr hx)
-  calc x * Real.exp (-x) < Real.exp (x - 1) * Real.exp (-x) :=
-        mul_lt_mul_of_pos_right (by linarith) (Real.exp_pos _)
-    _ = Real.exp (-1) := by rw [← Real.exp_add]; congr 1; ring
-
 /-- `mbSpeed R T M v = K * (x * exp (-x))` with `x = M * v ^ 2 / (2 * R * T)`. -/
 private lemma mbSpeed_eq_mul {R T M : ℝ} (hR : 0 < R) (hT : 0 < T) (hM : 0 < M) (v : ℝ) :
     mbSpeed R T M v = 4 * π * (M / (2 * π * R * T)) ^ (3 / 2 : ℝ) * (2 * R * T / M) *
@@ -271,7 +265,7 @@ lemma mbSpeed_lt_mbSpeed_mostProbableSpeed {R T M v : ℝ} (hR : 0 < R) (hT : 0 
     rw [mostProbableSpeed, ← hv2, Real.sqrt_sq hv]
   rw [mbSpeed_eq_mul hR hT hM v, mbSpeed_eq_mul hR hT hM, mul_mostProbableSpeed_sq_div hR hT hM,
     one_mul]
-  exact mul_lt_mul_of_pos_left (mul_exp_neg_lt_exp_neg_one hx) (by positivity)
+  exact mul_lt_mul_of_pos_left (Real.mul_exp_neg_lt_exp_neg_one hx) (by positivity)
 
 /-- The most probable speed is the unique maximizer of the Maxwell-Boltzmann density on `[0, ∞)`
 (CH08.2): for `0 < R`, `0 < T`, `0 < M` and `0 ≤ w`, `w` maximizes `mbSpeed R T M` on `Set.Ici 0`

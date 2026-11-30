@@ -1,7 +1,7 @@
 # Rate and time are confounded at a single branch
 
 Let `ι` be a finite set of states. Write `Q(π, s)` for the
-[GTR rate matrix](../../time-reversible-nucleotide-substitution-models/gtr-rate.md) with base
+[GTR rate matrix](../../substitution-models/time-reversible-nucleotide-substitution-models/gtr-rate.md) with base
 frequencies `π` and exchangeabilities `s`: `Q(π, s) i j = s i j · π j` for `i ≠ j` and
 `Q(π, s) i i = -∑_{k ≠ i} s i k · π k`. For all real `π`, `s`, `c` and `t`, the exchangeabilities
 `c · s` over time `t` give the same
