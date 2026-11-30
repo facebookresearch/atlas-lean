@@ -175,22 +175,20 @@ lemma exists_norm_binaryThetaΛ₀_mul_le (σ₀ σ₁ : ℝ) :
   refine (h _ (γ • w).im_pos hy s hs₀ hs₁).trans ?_
   exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (γ • w).im_pos.le hle hA) hC
 
--- The Petersson product of two cusp forms on `Γ₀(N)` is bounded, and decays exponentially in
--- `Im (σ z)` uniformly in `σ ∈ SL₂(ℤ)`.
+-- The Petersson product of two cusp forms on `Γ₁(N)` with `|f ḡ yᵏ|` invariant under `Γ₀(N)` is
+-- bounded, and decays exponentially in `Im (σ z)` uniformly in `σ ∈ SL₂(ℤ)`.
 lemma exists_norm_petersson_le_exp {N : ℕ} (hN : 0 < N) {k : ℤ}
-    (f g : CuspForm (CongruenceSubgroup.Gamma0 N) k) :
+    (f g : CuspForm (CongruenceSubgroup.Gamma1 N) k)
+    (hinv : ∀ γ ∈ CongruenceSubgroup.Gamma0 N, ∀ z : ℍ,
+      ‖petersson k f g (γ • z)‖ = ‖petersson k f g z‖) :
     ∃ B C A : ℝ, (∀ z : ℍ, ‖petersson k f g z‖ ≤ B) ∧ ∀ (z : ℍ) (σ : SL(2, ℤ)), A ≤ (σ • z).im →
       ‖petersson k f g z‖ ≤ C * Real.exp (-(2 * π / N) * (σ • z).im) := by
   have : NeZero N := ⟨hN.ne'⟩
   have := Fintype.ofFinite (SL(2, ℤ) ⧸ CongruenceSubgroup.Gamma0 N)
   obtain ⟨B, hB⟩ := CuspFormClass.petersson_bounded_left k
-    (CongruenceSubgroup.Gamma0 N : Subgroup (GL (Fin 2) ℝ)) f g
-  have hle : (CongruenceSubgroup.Gamma1 N : Subgroup (GL (Fin 2) ℝ)) ≤
-      (CongruenceSubgroup.Gamma0 N : Subgroup (GL (Fin 2) ℝ)) :=
-    Subgroup.map_mono (CongruenceSubgroup.Gamma1_in_Gamma0 N)
+    (CongruenceSubgroup.Gamma1 N : Subgroup (GL (Fin 2) ℝ)) f g
   have hq := fun q : SL(2, ℤ) ⧸ CongruenceSubgroup.Gamma0 N =>
-    CuspForm.exists_bound_petersson_smul hN (CuspForm.restrict hle f) (CuspForm.restrict hle g)
-      (Quotient.out q)⁻¹
+    CuspForm.exists_bound_petersson_smul hN f g (Quotient.out q)⁻¹
   choose C A hCA using hq
   refine ⟨B, ∑ q, |C q|, ∑ q, |A q|, hB, fun z σ hz => ?_⟩
   set q : SL(2, ℤ) ⧸ CongruenceSubgroup.Gamma0 N := QuotientGroup.mk σ
@@ -198,49 +196,48 @@ lemma exists_norm_petersson_le_exp {N : ℕ} (hN : 0 < N) {k : ℤ}
   have hzτ : z = (h : SL(2, ℤ)) • ((Quotient.out q)⁻¹ • (σ • z)) := by
     rw [show Quotient.out q = σ * h from hh, smul_smul, smul_smul, mul_inv_rev]
     simp
-  have hhmem : ((h : SL(2, ℤ)) : GL (Fin 2) ℝ) ∈
-      (CongruenceSubgroup.Gamma0 N : Subgroup (GL (Fin 2) ℝ)) :=
-    Subgroup.mem_map_of_mem _ h.2
   have hnorm : ‖petersson k f g z‖ = ‖petersson k f g ((Quotient.out q)⁻¹ • (σ • z))‖ := by
     conv_lhs => rw [hzτ]
-    exact SlashInvariantFormClass.norm_petersson_smul hhmem
+    exact hinv _ h.2 _
   have hAq : A q ≤ (σ • z).im := (le_abs_self _).trans
     ((Finset.single_le_sum (fun i _ => abs_nonneg (A i)) (Finset.mem_univ q)).trans hz)
   have h1 := hCA q (σ • z) hAq
-  rw [CuspForm.coe_restrict, CuspForm.coe_restrict] at h1
   rw [hnorm]
   refine h1.trans (mul_le_mul_of_nonneg_right ((le_abs_self _).trans
     (Finset.single_le_sum (fun i _ => abs_nonneg (C i)) (Finset.mem_univ q)))
     (Real.exp_pos _).le)
 
-/-- **The Rankin–Epstein integrand is bounded.** Let `N ≥ 1`, let `f, g` be cusp forms of weight
-`k` on `Γ₀(N)`, let `d ∣ N`, and let `Λ₀(w, s)` (`binaryThetaΛ₀`) be the entire part
-`Λ(w, s) + 1/s - 1/(s - 1)` of the completed Epstein zeta function of `Q_w`. For real `σ₀, σ₁`
-there is a constant `K` with
+/-- **The Rankin–Epstein integrand is bounded.** Let `N ≥ 1`, let `f, g` be cusp forms of weight `k`
+on `Γ₁(N)` such that `|f ḡ yᵏ|` is invariant under `Γ₀(N)` (for example cusp forms on `Γ₀(N)`, or
+cusp forms of type `(k, ε)` for one Dirichlet character `ε`), let `d ∣ N`, and let `Λ₀(w, s)`
+(`binaryThetaΛ₀`) be the entire part `Λ(w, s) + 1/s - 1/(s - 1)` of the completed Epstein zeta
+function of `Q_w`. For real `σ₀, σ₁` there is a constant `K` with
 $$\left| f(z)\, \overline{g(z)}\, (\operatorname{Im} z)^k\, \Lambda_0(Nz/d, s) \right| \le K$$
 for every `z` in the upper half-plane and every `s` with `σ₀ ≤ Re s ≤ σ₁`.
 
-Pick `σ ∈ SL₂(ℤ)` with `τ = σ z` in the standard fundamental domain `𝒟`. The product
-`f ḡ yᵏ` at `z` equals, in absolute value, its value at `q⁻¹ τ` for the representative `q` of the
-coset of `σ` in `SL₂(ℤ)/Γ₀(N)`; at each of these finitely many cusps it decays like
-`e^{-2π Im τ / N}` (`CuspForm.exists_bound_petersson_smul`, through `CuspForm.restrict` to
-`Γ₁(N)`), and it is bounded everywhere (`CuspFormClass.petersson_bounded_left`). By the
-`SL₂(ℤ)`-invariance of `Λ₀(·, s)` (`binaryThetaFEPair_Λ₀_smul`), `Λ₀(Nz/d, s) = Λ₀(γ (Nz/d), s)`
-with `γ (Nz/d) ∈ 𝒟`, and `√3/2 ≤ Im γ (Nz/d) ≤ (N/d) Im τ` (`im_smul_le_of_mem_fd`, from
-`|uτ + v| ≥ 1` on `𝒟`), so the uniform bound for `Λ₀` (`exists_norm_binaryThetaFEPair_Λ₀_le`)
-gives `|Λ₀(Nz/d, s)| ≤ C ((N/d) Im τ)^A`. The exponential decay beats this polynomial growth.
+Pick `σ ∈ SL₂(ℤ)` with `τ = σ z` in the standard fundamental domain `𝒟`. The product `f ḡ yᵏ` at `z`
+equals, in absolute value, its value at `q⁻¹ τ` for the representative `q` of the coset of `σ` in
+`SL₂(ℤ)/Γ₀(N)`; at each of these finitely many cusps it decays like `e^{-2π Im τ / N}`
+(`CuspForm.exists_bound_petersson_smul`), and it is bounded everywhere
+(`CuspFormClass.petersson_bounded_left`). By the `SL₂(ℤ)`-invariance of `Λ₀(·, s)`
+(`binaryThetaFEPair_Λ₀_smul`), `Λ₀(Nz/d, s) = Λ₀(γ (Nz/d), s)` with `γ (Nz/d) ∈ 𝒟`, and `√3/2 ≤ Im γ
+(Nz/d) ≤ (N/d) Im τ` (`im_smul_le_of_mem_fd`, from `|uτ + v| ≥ 1` on `𝒟`), so the uniform bound for
+`Λ₀` (`exists_norm_binaryThetaFEPair_Λ₀_le`) gives `|Λ₀(Nz/d, s)| ≤ C ((N/d) Im τ)^A`. The
+exponential decay beats this polynomial growth.
 
 Source: A. P. Ogg, *On a convolution of L-series*, Invent. Math. 7 (1969), 297–312, §2, p. 304
 (cited, not read); the proof here is worked out from the bounds above. -/
-theorem exists_norm_mul_binaryThetaΛ₀_le {N : ℕ} (hN : 0 < N) {k : ℤ}
-    (f g : CuspForm (CongruenceSubgroup.Gamma0 N) k) {d : ℕ} (hd : d ∣ N) (σ₀ σ₁ : ℝ) :
+theorem exists_norm_mul_binaryThetaΛ₀_le_of_gamma1 {N : ℕ} (hN : 0 < N) {k : ℤ}
+    (f g : CuspForm (CongruenceSubgroup.Gamma1 N) k)
+    (hinv : ∀ γ ∈ CongruenceSubgroup.Gamma0 N, ∀ z : ℍ,
+      ‖petersson k f g (γ • z)‖ = ‖petersson k f g z‖) {d : ℕ} (hd : d ∣ N) (σ₀ σ₁ : ℝ) :
     ∃ K : ℝ, ∀ s : ℂ, σ₀ ≤ s.re → s.re ≤ σ₁ → ∀ z : ℍ,
       ‖f z * starRingEnd ℂ (g z) * ((z.im : ℝ) : ℂ) ^ k * binaryThetaΛ₀ ((N : ℂ) * z / d) s‖ ≤
         K := by
   obtain ⟨m, rfl⟩ := hd
   have hd0 : 0 < d := Nat.pos_of_ne_zero (by rintro rfl; simp at hN)
   have hm0 : 0 < m := Nat.pos_of_ne_zero (by rintro rfl; simp at hN)
-  obtain ⟨B, C, A₀, hB, hC⟩ := exists_norm_petersson_le_exp hN f g
+  obtain ⟨B, C, A₀, hB, hC⟩ := exists_norm_petersson_le_exp hN f g hinv
   obtain ⟨C', A, hC', hA, hΛ⟩ := exists_norm_binaryThetaΛ₀_mul_le σ₀ σ₁
   set c : ℝ := 2 * π / (d * m : ℕ) with hc
   have hc0 : 0 < c := by positivity
@@ -285,5 +282,19 @@ theorem exists_norm_mul_binaryThetaΛ₀_le {N : ℕ} (hN : 0 < N) {k : ℤ}
             (Real.rpow_le_rpow (by positivity) hyle hA) hC'
       _ = |B| * C' * ((m : ℝ) * A₂) ^ A := by ring
       _ ≤ _ := by linarith
+
+-- The bound for cusp forms on `Γ₀(N)`, through `CuspForm.restrict` to `Γ₁(N)`.
+theorem exists_norm_mul_binaryThetaΛ₀_le {N : ℕ} (hN : 0 < N) {k : ℤ}
+    (f g : CuspForm (CongruenceSubgroup.Gamma0 N) k) {d : ℕ} (hd : d ∣ N) (σ₀ σ₁ : ℝ) :
+    ∃ K : ℝ, ∀ s : ℂ, σ₀ ≤ s.re → s.re ≤ σ₁ → ∀ z : ℍ,
+      ‖f z * starRingEnd ℂ (g z) * ((z.im : ℝ) : ℂ) ^ k * binaryThetaΛ₀ ((N : ℂ) * z / d) s‖ ≤
+        K := by
+  have hle := Subgroup.map_mono (f := Matrix.SpecialLinearGroup.mapGL ℝ)
+    (CongruenceSubgroup.Gamma1_in_Gamma0 N)
+  have h := exists_norm_mul_binaryThetaΛ₀_le_of_gamma1 hN (CuspForm.restrict hle f)
+    (CuspForm.restrict hle g) (fun γ hγ z => by
+      simp only [CuspForm.coe_restrict]
+      exact SlashInvariantFormClass.norm_petersson_smul (Subgroup.mem_map_of_mem _ hγ)) hd σ₀ σ₁
+  simpa only [CuspForm.coe_restrict] using h
 
 end MetaMathlibExt
