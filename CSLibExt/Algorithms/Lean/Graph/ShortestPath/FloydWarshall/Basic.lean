@@ -20,6 +20,11 @@ public import Mathlib.Data.Vector.Basic
 Path semantics, the executable bottom-up matrix recurrence, and its exact event counts. The
 algorithm follows CLRS, fourth edition, Section 23.2. It counts one initialization event per
 matrix cell and one transition event per `(k, i, j)` triple.
+
+## References
+
+* Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest, and Clifford Stein,
+  *Introduction to Algorithms*, 4th ed., MIT Press, 2022, §23.2.
 -/
 
 @[expose] public section
@@ -94,6 +99,45 @@ the vertices $v_0, \dots, v_{m-1}$ are pairwise distinct, $w(v_{i-1}, v_i) \ne \
 $1 \le i \le m$, and $w(v_0, v_1) + \cdots + w(v_{m-1}, v_m) < 0$. -/
 def NoNegativeCycle {n : Nat} (weight : Fin n → Fin n → WithTop Int) : Prop :=
   ¬HasNegativeCycle weight
+
+/-- **Chain characterization of a weighted path.** A list is a weighted path from $s$ to $t$
+precisely when it is a chain from $s$ to $t$ along edges of finite weight. -/
+theorem isWeightedPath_iff {n : Nat} {weight : Fin n → Fin n → WithTop Int}
+    {s t : Fin n} {p : List (Fin n)} :
+    IsWeightedPath weight s t p ↔ p.IsChainFromTo (fun u v => weight u v ≠ ⊤) s t :=
+  Iff.rfl
+
+/-- **Weight of a three-vertex sequence.** The weight of $[u,v,z]$ is the sum of the
+weights of $(u,v)$ and $(v,z)$, whether or not the weights are finite. -/
+theorem pathWeight_triple {n : Nat} (weight : Fin n → Fin n → WithTop Int) (u v z : Fin n) :
+    pathWeight weight [u, v, z] = weight u v + weight v z := by
+  simp [pathWeight]
+
+/-- **Full-stage shortest-path characterization.** At stage $n$ on `Fin n` there is no
+restriction on intermediate vertices. A distance $d$ is a full-stage shortest-path weight if
+and only if it is a lower bound for all weighted paths with the given endpoints and either is
+infinite or is attained by such a path. -/
+theorem isStageShortestPathWeight_full_iff {n : Nat} {weight : Fin n → Fin n → WithTop Int}
+    {s t : Fin n} {d : WithTop Int} :
+    IsStageShortestPathWeight weight n s t d ↔
+      (∀ p, IsWeightedPath weight s t p → d ≤ pathWeight weight p) ∧
+      (d = ⊤ ∨ ∃ p, IsWeightedPath weight s t p ∧ pathWeight weight p = d) := by
+  have unbounded (p : List (Fin n)) : InternalVerticesBelow n p := fun v _ => v.isLt
+  constructor
+  · rintro ⟨hlower, htop | ⟨p, hp, _, hd⟩⟩
+    · exact ⟨fun p hp => hlower p hp (unbounded p), Or.inl htop⟩
+    · exact ⟨fun p hp => hlower p hp (unbounded p), Or.inr ⟨p, hp, hd⟩⟩
+  · rintro ⟨hlower, htop | ⟨p, hp, hd⟩⟩
+    · exact ⟨fun p hp _ => hlower p hp, Or.inl htop⟩
+    · exact ⟨fun p hp _ => hlower p hp, Or.inr ⟨p, hp, unbounded p, hd⟩⟩
+
+/-- **A negative cycle is a nontrivial closed path.** Every negative cycle has a base vertex
+from which it is a weighted path back to that same vertex with at least two list entries. -/
+theorem IsNegativeCycle.exists_closed_path {n : Nat} {weight : Fin n → Fin n → WithTop Int}
+    {p : List (Fin n)} (h : IsNegativeCycle weight p) :
+    ∃ v, IsWeightedPath weight v v p ∧ 2 ≤ p.length := by
+  obtain ⟨v, hp, hlen, _, _⟩ := h
+  exact ⟨v, hp, hlen⟩
 
 /-- **Floyd–Warshall cost record.** A cost record for the Floyd–Warshall algorithm is a pair of
 natural numbers: the number of initialization events (input matrix cells copied into the initial

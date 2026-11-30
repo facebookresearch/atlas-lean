@@ -95,7 +95,7 @@ example : exteriorPower.toTensorPower ℤ V 2 (exteriorPower.ιMulti ℤ 2 basis
 example : TensorPower.exteriorProjection ℤ V 2
     (exteriorPower.toTensorPower ℤ V 2 (exteriorPower.ιMulti ℤ 2 basisWord)) =
       2 • exteriorPower.ιMulti ℤ 2 basisWord := by
-  simpa using TensorPower.exteriorProjection_exteriorAntisymmetrization
+  simpa using TensorPower.exteriorProjection_toTensorPower
     ℤ V 2 (exteriorPower.ιMulti ℤ 2 basisWord)
 
 private def evenSubmodule : Submodule ℤ ℤ := Submodule.span ℤ {(2 : ℤ)}
@@ -166,6 +166,16 @@ private lemma projectors_complete :
   apply Prod.ext <;>
     simp [Fin.sum_univ_two, projectors, firstProjector, secondProjector]
 
+private lemma projectors_orthogonal_native : OrthogonalIdempotents projectors :=
+  OrthogonalIdempotents.iff_mul_eq.mpr projectors_orthogonal
+
+private lemma projectors_complete_native :
+    CompleteOrthogonalIdempotents (fun i : Fin 2 => projectors i.val) where
+  toOrthogonalIdempotents :=
+    projectors_orthogonal_native.embedding
+      ⟨fun i : Fin 2 => i.val, fun _ _ h => Fin.ext h⟩
+  complete := projectors_complete
+
 private lemma diagonal_intertwines :
     diagonalMap.comp (LinearMap.dyadicProjectorSum projectors 1) =
       (LinearMap.dyadicProjectorSum projectors 1).comp diagonalMap := by
@@ -173,20 +183,27 @@ private lemma diagonal_intertwines :
   intro x
   apply Prod.ext <;>
     simp [LinearMap.dyadicProjectorSum, Fin.sum_univ_two, projectors,
-      firstProjector, secondProjector, diagonalMap, LinearMap.comp_apply] <;> ring
+      firstProjector, secondProjector, diagonalMap, LinearMap.comp_apply]
+  ring
 
 example : (projectors 1).comp (diagonalMap.comp (projectors 0)) (3, 5) = 0 := by
-  have h := LinearMap.dyadicProjectorIntertwiner_cross_zero projectors projectors 1 1
-    diagonalMap projectors_orthogonal projectors_orthogonal projectors_support
+  have h := LinearMap.dyadicProjectorIntertwiner_cross_zero_of_orthogonalIdempotents
+    projectors projectors 1 1
+    diagonalMap projectors_orthogonal_native projectors_orthogonal_native projectors_support
     projectors_support diagonal_intertwines 0 1 (by decide)
   exact LinearMap.congr_fun h (3, 5)
 
 example : diagonalMap (projectors 1 (3, 5)) = (0, 25) := by
-  have h := LinearMap.dyadicProjectorIntertwiner_comp projectors projectors 1 1
-    diagonalMap projectors_orthogonal projectors_orthogonal projectors_support
-    projectors_support projectors_complete projectors_complete diagonal_intertwines 1
+  have h := LinearMap.dyadicProjectorIntertwiner_comp_of_completeOrthogonalIdempotents
+    projectors projectors 1 1
+    diagonalMap projectors_complete_native projectors_complete_native projectors_support
+    projectors_support diagonal_intertwines 1
   calc
     _ = projectors 1 (diagonalMap (3, 5)) := LinearMap.congr_fun h (3, 5)
     _ = (0, 25) := by norm_num [projectors, secondProjector, diagonalMap]
+
+example : Fintype.card (DoubleComplex.Diag 2) = 3 := by decide
+
+example : Fintype.card (TensorPower.ProperShuffleDegreeCut 2) = 1 := by decide
 
 end SignedCutQuotientTests
