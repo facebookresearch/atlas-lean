@@ -41,6 +41,7 @@ All results have additive versions.
   (c) and Problem 21-18 (for Lie groups), Problem 7-8 (for topological groups), and
   Proposition 21.33 (for a topological group acting continuously, freely and properly; only
   continuity of the action is used here).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
