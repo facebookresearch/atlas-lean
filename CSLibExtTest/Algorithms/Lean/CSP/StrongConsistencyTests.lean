@@ -16,9 +16,10 @@ public import CSLibExtTest.Algorithms.Lean.CSP.TreeCSPWidthTests
 
 Closed checks, by `decide` unless noted, reusing the tree-CSP fixtures:
 
-* width two: the triangle with three colors has width two in every ordering, is strongly
-  3-consistent, and every ordering is backtrack-free, both evaluated directly and through the
-  theorem; a chosen first value extends to a solution;
+* width two: for the triangle with three colors, the imported width facts for the same arc
+  list give width two in every ordering; with strong 3-consistency, Freuder's theorem covers
+  every ordering, while the direct `decide` check evaluates only the index ordering; a chosen
+  first value extends to a solution;
 * the same triangle with two colors is strongly 2-consistent (directly and from arc consistency)
   but not 3-consistent, and no ordering is backtrack-free, so `w < k` cannot be weakened;
 * Freuder's binary tree, a root with two children: with two colors the preorder (width one) is
@@ -48,20 +49,6 @@ open CSLibExtTest.Algorithms.Lean.CSP.TreeCSP CSLibExtTest.Algorithms.Lean.CSP.T
 /-- Three pairwise-different variables with three colors. -/
 def triangle3 : BinaryCSP (Fin 3) (Fin 3) := edgeCSP [(0, 1), (1, 2), (0, 2)] fun a b => a ≠ b
 
-theorem triangle3_orderWidth (d : Fin 3 ≃ Fin (Fintype.card (Fin 3))) :
-    triangle3.orderWidth d = 2 := by
-  have hall : ∀ e : Equiv.Perm (Fin 3), triangle3.orderWidth (e.trans ord3) = 2 := by
-    decide
-  have hex : d = (d.trans ord3.symm).trans ord3 := by
-    rw [Equiv.trans_assoc, Equiv.symm_trans_self, Equiv.trans_refl]
-  rw [hex]
-  exact hall _
-
-theorem triangle3_constraintWidth : triangle3.constraintWidth = 2 := by
-  obtain ⟨d, hd⟩ := BinaryCSP.exists_orderWidth_eq_constraintWidth triangle3
-  rw [← hd]
-  exact triangle3_orderWidth d
-
 theorem triangle3_stronglyKConsistent :
     StronglyKConsistent triangle3 (fun _ => Finset.univ) 3 := by
   decide
@@ -70,7 +57,7 @@ theorem triangle3_stronglyKConsistent :
 example (d : Fin 3 ≃ Fin (Fintype.card (Fin 3))) :
     BacktrackFree triangle3 (fun _ => Finset.univ) d := by
   have hw : triangle3.orderWidth d < 3 := by
-    calc triangle3.orderWidth d = 2 := triangle3_orderWidth d
+    calc triangle3.orderWidth d = 2 := triangle_orderWidth d
       _ < 3 := by decide
   exact backtrackFree_of_stronglyKConsistent (k := 3) hw triangle3_stronglyKConsistent
 
@@ -82,12 +69,12 @@ example : BacktrackFree triangle3 (fun _ => Finset.univ) ord3 := by
 example : ∃ d : Fin 3 ≃ Fin (Fintype.card (Fin 3)),
     BacktrackFree triangle3 (fun _ => Finset.univ) d := by
   have hk : triangle3.constraintWidth < 3 := by
-    calc triangle3.constraintWidth = 2 := triangle3_constraintWidth
+    calc triangle3.constraintWidth = 2 := triangle_constraintWidth
       _ < 3 := by decide
   exact exists_backtrackFree_of_stronglyKConsistent (k := 3) hk triangle3_stronglyKConsistent
 example : ∃ σ, IsSolution triangle3 (fun _ => Finset.univ) σ := by
   have hk : triangle3.constraintWidth < 3 := by
-    calc triangle3.constraintWidth = 2 := triangle3_constraintWidth
+    calc triangle3.constraintWidth = 2 := triangle_constraintWidth
       _ < 3 := by decide
   exact exists_isSolution_of_stronglyKConsistent (k := 3) hk triangle3_stronglyKConsistent
 
@@ -212,9 +199,7 @@ example : ∃ σ, IsSolution unaryEdge (fun _ => Finset.univ) σ := by
           BinaryCSP.constraintWidth_le_orderWidth unaryEdge ord2
       _ < 2 := hw
   exact exists_isSolution_of_stronglyKConsistent (k := 2) hk hs
-/-- A self-arc allowing nothing: a nonempty domain, yet not 1-consistent. -/
-def deadLoop : BinaryCSP (Fin 1) (Fin 2) := ⟨[(0, 0)], fun _ _ _ _ => false⟩
-example : ¬KConsistent deadLoop (fun _ => Finset.univ) 1 := by
+example : ¬KConsistent loopCSP (fun _ => Finset.univ) 1 := by
   decide
 
 /-! ## Each hypothesis of the arc-consistency characterization is needed -/
@@ -330,7 +315,6 @@ example {X D : Type*} [DecidableEq X] [Fintype X] [DecidableEq D] (P : BinaryCSP
 #print axioms BacktrackFree.exists_isSolution_extend
 #print axioms BacktrackFree.exists_isSolution
 #print axioms exists_isSolution_of_stronglyKConsistent
-#print axioms triangle3_constraintWidth
 #print axioms triangle3_stronglyKConsistent
 
 end CSLibExtTest.Algorithms.Lean.CSP.StrongConsistency

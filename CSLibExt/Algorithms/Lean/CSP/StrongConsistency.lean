@@ -395,10 +395,10 @@ theorem stronglyKConsistent_two_iff {X D : Type*} [DecidableEq X] {P : BinaryCSP
           rw [hz] at hcz
           exact absurd hcz (Option.not_mem_none c)
 
-/-- **Arc consistency is strong 2-consistency.** Let $P$ be a binary CSP whose constraints are
-symmetric and whose arcs are listed in both orientations, and let the domains $\mathrm{dom}$ be
-nonempty and node consistent. Then every arc of $P$ is consistent exactly when $P$ is strongly
-$2$-consistent within $\mathrm{dom}$. -/
+/-- **Characterizing strong 2-consistency in nonempty, node-consistent domains.** Let $P$ be
+a binary CSP whose constraints are symmetric and whose arcs are listed in both orientations,
+and let the domains $\mathrm{dom}$ be nonempty and node consistent. Then every arc of $P$ is
+consistent exactly when $P$ is strongly $2$-consistent within $\mathrm{dom}$. -/
 theorem arcConsistent_iff_stronglyKConsistent_two {X D : Type*} [DecidableEq X]
     {P : BinaryCSP X D} {dom : X → Finset D} (hsym : Symmetric P)
     (hrev : ∀ e ∈ P.arcs, e.swap ∈ P.arcs) (hnode : NodeConsistent P dom)
@@ -578,10 +578,11 @@ private theorem sc_b_extend_support {X D : Type*} [DecidableEq X] [Fintype X]
       · intro _
         exact lt_of_lt_of_le hxN (le_trans hge (Nat.le_add_right m t))
 
-/-- **Backtrack-free search finds a solution from every partial solution.** Let $d$ be a
-backtrack-free ordering of the variables of a binary CSP $P$ within domains $\mathrm{dom}$. Every
-partial solution of $P$ within $\mathrm{dom}$ that assigns exactly the variables in the first
-$m$ positions of $d$ extends to a solution of $P$ within $\mathrm{dom}$. -/
+/-- **Every consistent prefix of a backtrack-free ordering extends to a solution.** Let $d$
+be a backtrack-free ordering of the variables of a binary CSP $P$ within domains
+$\mathrm{dom}$. Every partial solution of $P$ within $\mathrm{dom}$ that assigns exactly the
+variables in the first $m$ positions of $d$ extends to a solution of $P$ within
+$\mathrm{dom}$. -/
 theorem BacktrackFree.exists_isSolution_extend {X D : Type*} [DecidableEq X] [Fintype X]
     {P : BinaryCSP X D} {dom : X → Finset D} {d : X ≃ Fin (Fintype.card X)}
     (h : BacktrackFree P dom d) {m : ℕ} {τ : X → Option D}
