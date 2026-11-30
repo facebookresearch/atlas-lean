@@ -77,9 +77,11 @@ private def zeroEval (C : Type) [Ring C] [Algebra ℤ C] :
 @[simp]
 private lemma zeroEval_word0 (C : Type) [Ring C] [Algebra ℤ C] (a : C) :
     zeroEval C (word0 C a) = a := by
-  simp only [zeroEval, AddEquiv.coe_toIntLinearEquiv, word0,
-    LinearEquiv.trans_apply, TensorProduct.congr_tmul,
-    LinearEquiv.refl_apply, TensorPower.zeroEquiv, PiTensorProduct.isEmptyEquiv_apply_tprod,
+  change (TensorProduct.rid ℤ C)
+    ((TensorProduct.congr (LinearEquiv.refl ℤ C) (TensorPower.zeroEquiv ℤ C))
+      (word0 C a)) = a
+  simp only [word0, TensorProduct.congr_tmul, LinearEquiv.refl_apply,
+    TensorPower.zeroEquiv, PiTensorProduct.isEmptyEquiv_apply_tprod,
     TensorProduct.rid_tmul, one_smul]
 
 private lemma word1_zero_right (C : Type) [Ring C] [Algebra ℤ C] (a : C) :
