@@ -113,12 +113,13 @@ an eigenvector of the Hecke operators `T_p`, `p ∤ N`, with eigenvalues `a p`. 
 This is conditional on two explicit hypotheses: the Chebotarev density theorem
 (`UniformBoundModL.ChebotarevDensity`) and `Rankin511`, Rankin's bound (5.1.1) for `k = 1`. The
 proof follows §8.7 of Deligne–Serre: a reducible `ρ` is `χ₁ ⊕ χ₂`
-(`ReducibleFiniteImage.exists_chars_of_reducible`), and `|a_p|² = 2 + 2 Re χ(Frob_p)` for `χ =
-χ₁χ₂⁻¹`. If `χ = 1` this is `4`; otherwise the Chebotarev density theorem gives `|∑_{p ∤ N}
-χ(Frob_p) p^{-s}| ≤ (1/4) ∑_p p^{-s}` near `s = 1`
+(`ReducibleFiniteImage.exists_chars_of_reducible`), and `|a_p|² = 2 + 2 Re χ(Frob_p)` for
+`χ = χ₁χ₂⁻¹`. If `χ = 1` this is `4`; otherwise the Chebotarev density theorem gives
+`|∑_{p ∤ N} χ(Frob_p) p^{-s}| ≤ (1/4) ∑_p p^{-s}` near `s = 1`
 (`ChebotarevCharacterSums.norm_tsum_le_of_chebotarev`), in place of Deligne–Serre's appeal to class
-field theory. Either way, with `prime_sums_near_one`, `∑_{p ∤ N} |a_p|² p^{-s} ≥ (3/2) log (1/(s-1))
-- O(1)`, contradicting Rankin's bound. The case split replaces Deligne–Serre's use of `ε(-1) = -1`.
+field theory. Either way, with `prime_sums_near_one`,
+`∑_{p ∤ N} |a_p|² p^{-s} ≥ (3/2) log (1/(s-1)) - O(1)`, contradicting Rankin's bound. The case split
+replaces Deligne–Serre's use of `ε(-1) = -1`.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
 7 (1974), 507–530, §8.7, pp. 526–527; §8.3, p. 525; (5.1.1), p. 515. -/
