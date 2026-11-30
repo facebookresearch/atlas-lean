@@ -156,13 +156,14 @@ theorem norm_partialEuler_le_of_three_quarters_le
     ‖partialEuler α β α' β' U s‖ ≤
       (1 + V ^ (-(1 / 2 : ℝ))) ^ 2 / (1 - V ^ (-(1 / 4 : ℝ))) ^ 4 *
         (∏ p ∈ P, ((1 - (p : ℝ) ^ (-(1 / 4 : ℝ))) ^ 2)⁻¹) * ‖partialEuler α β α' β' U 1‖ := by
+  classical
   obtain ⟨hP, hrest, huniq⟩ := hshape
   obtain ⟨hV2, hV0, hV1⟩ := rpow_quarter_facts hV
   set S := (Finset.range ⌈U⌉₊).filter Nat.Prime
   have hPS : P ⊆ S := fun p hp => by
     obtain ⟨hpp, hpU, -⟩ := hP p hp
     exact Finset.mem_filter.2 ⟨Finset.mem_range.2 (Nat.lt_ceil.2 hpU), hpp⟩
-  set A := (S \ P).filter fun p : ℕ => V ≤ (p : ℝ)
+  set A := (S \ P).filter fun p : ℕ => ¬ ∀ s, eulerFactor α β α' β' p s = 1
   have hA : A.card ≤ 1 := by
     rw [Finset.card_le_one]
     intro p hp q hq
@@ -171,16 +172,11 @@ theorem norm_partialEuler_le_of_three_quarters_le
   have hsplit : ∀ z : ℂ, partialEuler α β α' β' U z = (∏ p ∈ P, eulerFactor α β α' β' p z) *
       ∏ p ∈ A, eulerFactor α β α' β' p z := by
     intro z
-    have hrest1 : ∀ p ∈ (S \ P).filter (fun p : ℕ => ¬ V ≤ (p : ℝ)),
-        eulerFactor α β α' β' p z = 1 := by
-      intro p hp
-      simp only [S, Finset.mem_filter, Finset.mem_sdiff, Finset.mem_range, Nat.lt_ceil] at hp
-      rcases hrest p hp.1.1.2 hp.1.1.1 hp.1.2 with h | h
-      · exact absurd h hp.2
-      · exact h z
+    have hrest1 : ∀ p ∈ (S \ P).filter (fun p : ℕ => ¬ ¬ ∀ s, eulerFactor α β α' β' p s = 1),
+        eulerFactor α β α' β' p z = 1 := fun p hp => (not_not.1 (Finset.mem_filter.1 hp).2) z
     unfold partialEuler
     rw [← Finset.prod_sdiff hPS, mul_comm, ← Finset.prod_filter_mul_prod_filter_not (S \ P)
-      (fun p : ℕ => V ≤ (p : ℝ)), Finset.prod_eq_one hrest1, mul_one]
+      (fun p : ℕ => ¬ ∀ s, eulerFactor α β α' β' p s = 1), Finset.prod_eq_one hrest1, mul_one]
   set a4 := (1 + V ^ (-(1 / 2 : ℝ))) ^ 2 / (1 - V ^ (-(1 / 4 : ℝ))) ^ 4
   have ha4 : a4 = (1 + (V ^ (-(1 / 4 : ℝ))) ^ 2) ^ 2 / (1 - V ^ (-(1 / 4 : ℝ))) ^ 4 := by
     simp only [a4]; rw [hV2]
@@ -192,12 +188,14 @@ theorem norm_partialEuler_le_of_three_quarters_le
     · have hmem : p₀ ∈ A := by rw [h]; exact Finset.mem_singleton_self p₀
       simp only [A, S, Finset.mem_filter, Finset.mem_sdiff, Finset.mem_range] at hmem
       have hpp := hmem.1.1.2
+      have hVp : V ≤ (p₀ : ℝ) :=
+        (hrest p₀ hpp (Nat.lt_ceil.1 hmem.1.1.1) hmem.1.2).resolve_right hmem.2
       rw [h, Finset.prod_singleton, Finset.prod_singleton]
       refine (norm_eulerFactor_le_gen hC2 hpp hs).trans
         (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
       obtain ⟨-, hp0, hp1⟩ := rpow_quarter_facts (x := (p₀ : ℝ)) (by exact_mod_cast hpp.one_lt)
       rw [ha4]
-      exact (alpha4_mono hp0 (Real.rpow_le_rpow_of_nonpos (by linarith) hmem.2 (by norm_num))
+      exact (alpha4_mono hp0 (Real.rpow_le_rpow_of_nonpos (by linarith) hVp (by norm_num))
         hV1).1
   have hPb : ∏ p ∈ P, ‖eulerFactor α β α' β' p s‖ ≤
       (∏ p ∈ P, ((1 - (p : ℝ) ^ (-(1 / 4 : ℝ))) ^ 2)⁻¹) * ∏ p ∈ P, ‖eulerFactor α β α' β' p 1‖ := by
