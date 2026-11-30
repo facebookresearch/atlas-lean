@@ -118,14 +118,9 @@ private def joinedCoefficientEquiv
     Sheaf.H.{max u w, max u w, u, u + 1} ((liftCoefficients.{u, w} X).obj F) q ≃+
       ((Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w}).rightDerived q).obj
         ((liftCoefficients.{u, w} X).obj F) :=
-  joinDegree
-    (H := fun q => Sheaf.H.{max u w, max u w, u, u + 1}
-      ((liftCoefficients.{u, w} X).obj F) q)
-    (D := fun q =>
-      ((Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w}).rightDerived q).obj
-        ((liftCoefficients.{u, w} X).obj F))
-    (zeroDerivedEquiv.{u, w} X ((liftCoefficients.{u, w} X).obj F))
-    (fun n => ep ((liftCoefficients.{u, w} X).obj F) n) q
+  match q with
+  | 0 => zeroDerivedEquiv.{u, w} X ((liftCoefficients.{u, w} X).obj F)
+  | n + 1 => ep ((liftCoefficients.{u, w} X).obj F) n
 
 private theorem joinedCoefficientEquiv_naturality
     (ep : ∀ (Q : Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w}) (n : ℕ),
@@ -144,7 +139,8 @@ private theorem joinedCoefficientEquiv_naturality
           ((liftCoefficients.{u, w} X).map f) (joinedCoefficientEquiv.{u, w} X ep F q x) := by
   cases q with
   | zero => exact zeroDerivedEquiv_naturality.{u, w} X ((liftCoefficients.{u, w} X).map f) x
-  | succ n => exact hn ((liftCoefficients.{u, w} X).obj F)
+  | succ n =>
+    exact hn ((liftCoefficients.{u, w} X).obj F)
       ((liftCoefficients.{u, w} X).obj F') ((liftCoefficients.{u, w} X).map f) n x
 
 private theorem joinedCoefficientEquiv_zero
