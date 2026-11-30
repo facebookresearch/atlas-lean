@@ -7,3 +7,7 @@
 - [Soundness of abstract sign addition](sign-add-mem-add-signs.md)
 - [Abstract sign multiplication is exact](mul-signs-eq-singleton.md)
 - [Soundness of abstract sign multiplication](sign-mul-mem-mul-signs.md)
+
+The collecting semantics of IMP is the concrete semantics that abstract interpretation approximates.
+
+- [Collecting semantics of IMP](collecting-semantics-of-imp/README.md)
