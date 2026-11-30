@@ -17,7 +17,7 @@ public import Mathlib.RingTheory.Ideal.Cotangent
 
 Let `R` be a commutative ring, `f ∈ R[x, y]` (as `MvPolynomial (Fin 2) R`) and `p = (a, b) ∈ R²`.
 If `f`, `∂f/∂x` and `∂f/∂y` all vanish at `p`, then `f` lies in `𝔪_p²`, where
-`𝔪_p = (x - a, y - b)` (`MvPolynomial.mem_span_X_sub_C_sq_of_eval_pderiv_eq_zero`).
+`𝔪_p = (x - a, y - b)` (`MvPolynomial.mem_span_X_sub_C_sq_of_eval_eq_zero_of_eval_pderiv_eq_zero`).
 
 The proof compares two derivations `R[x, y] → 𝔪_p / 𝔪_p²`: `h ↦ [h - h(p)]` and
 `h ↦ ∂h/∂x · [x - a] + ∂h/∂y · [y - b]`. They agree on `x` and `y`, hence everywhere.
@@ -47,10 +47,11 @@ theorem sub_C_eval_mem_span_X_sub_C {σ : Type*} (p : σ → R) (h : MvPolynomia
 be a commutative ring, `f ∈ R[x, y]` with `x = X 0` and `y = X 1`, and `p = (a, b) ∈ R²`. If
 `f(p) = 0`, `∂f/∂x (p) = 0` and `∂f/∂y (p) = 0`, then `f ∈ (x - a, y - b)²`.
 
-This is the first-order Taylor expansion of `f` at `p`, used for the Jacobian criterion for a plane
-curve at a rational point. It is elementary and is proved here. -/
-theorem mem_span_X_sub_C_sq_of_eval_pderiv_eq_zero (f : MvPolynomial (Fin 2) R) (p : Fin 2 → R)
-    (h0 : eval p f = 0) (h1 : ∀ i, eval p (pderiv i f) = 0) :
+This is the case of the first-order Taylor expansion of `f` at `p` in which `f(p)` and both first
+partial derivatives vanish. It is used for the Jacobian criterion for a plane curve at a rational
+point. -/
+theorem mem_span_X_sub_C_sq_of_eval_eq_zero_of_eval_pderiv_eq_zero (f : MvPolynomial (Fin 2) R)
+    (p : Fin 2 → R) (h0 : eval p f = 0) (h1 : ∀ i, eval p (pderiv i f) = 0) :
     f ∈ Ideal.span (Set.range fun i => X i - C (p i)) ^ 2 := by
   set I := Ideal.span (Set.range fun i : Fin 2 => X i - C (p i))
   have hmem := sub_C_eval_mem_span_X_sub_C p
