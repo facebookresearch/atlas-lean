@@ -13,6 +13,8 @@ import MathlibExt.Algebra.Homology.LinearYonedaCochainPairingAssociativity
 import MathlibExt.AlgebraicTopology.SimplicialObject.AlexanderWhitney.LinearYonedaPairing
 import MathlibExt.CategoryTheory.Linear.Yoneda.Limits
 import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
+import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 meta import Mathlib.Tactic.NormNum
 meta import Lean.Elab.Tactic.Omega
 meta import Mathlib.Tactic.Ring
@@ -28,11 +30,12 @@ on the second basis vector. A genuine nonzero null-homotopic map also detects th
 signs in the precomposition and postcomposition Hom homotopies.
 
 For nonnegative integer complexes, the tensor/Yoneda pairing evaluates to 90 on the actual
-(2,3) tensor generator with coefficient maps 3 and 5. A coefficient square with maps 2,3,6
+pure tensor 2 ⊗ 3 with coefficient maps 3 and 5. A coefficient square with maps 2,3,6
 gives 540, and the odd right differential gives -180. The same coefficient maps are tested
 against the Alexander–Whitney pairing of a constant simplicial module.
 -/
 
+open MathlibExt.DGSource
 open CategoryTheory CategoryTheory.Limits MonoidalCategory HomologicalComplex
 open CochainComplex.HomComplex
 open scoped TensorProduct
@@ -126,7 +129,8 @@ private def degreeOneFamily : Cochain matrixComplex matrixComplex 1 :=
 example : (matrixComplex.d 0 1).hom (0, 1) = (2, 0) := rfl
 
 example :
-    ((((linearComplex ℤ matrixComplex matrixComplex).d 0 1).hom projectionFamily).v
+    ((((CochainComplex.linearHomComplex ℤ matrixComplex matrixComplex).d 0 1).hom
+      projectionFamily).v
       0 1 rfl).hom (0, 1) = (-2, 0) := by
   change ((δ 0 1 projectionFamily).v 0 1 rfl).hom (0, 1) = (-2, 0)
   rw [δ_v 0 1 rfl projectionFamily 0 1 rfl 0 1 rfl rfl]
@@ -134,7 +138,8 @@ example :
   norm_num
 
 example :
-    ((((linearComplex ℤ matrixComplex matrixComplex).d 0 1).hom projectionFamily).v
+    ((((CochainComplex.linearHomComplex ℤ matrixComplex matrixComplex).d 0 1).hom
+      projectionFamily).v
       0 1 rfl).hom (0, 1) ≠ (2, 0) := by
   change ((δ 0 1 projectionFamily).v 0 1 rfl).hom (0, 1) ≠ (2, 0)
   rw [δ_v 0 1 rfl projectionFamily 0 1 rfl 0 1 rfl rfl]
@@ -142,8 +147,9 @@ example :
   norm_num
 
 example :
-    ((((linearComplexMap ℤ sourceSwap targetShear).f 0).hom identityFamily).v
+    ((((linearHomComplexMap ℤ sourceSwap targetShear).f 0).hom identityFamily).v
       0 0 rfl).hom (1, 0) = (1, 1) := by
+  rw [linearHomComplexMap_f]
   change ((mapLinearOver ℤ sourceSwap targetShear 0 identityFamily).v 0 0 rfl).hom
     (1, 0) = (1, 1)
   rw [mapLinearOver_v]
@@ -156,28 +162,31 @@ example : (swap ≫ shear).hom (1, 0) ≠ (shear ≫ swap).hom (1, 0) := by
   norm_num
 
 example :
-    ((((linearComplexMap ℤ sourceSwap targetShear ≫
-      linearComplexMap ℤ sourceProjection targetShear).f 0).hom identityFamily).v
+    ((((linearHomComplexMap ℤ sourceSwap targetShear ≫
+      linearHomComplexMap ℤ sourceProjection targetShear).f 0).hom identityFamily).v
       0 0 rfl).hom (1, 0) = (2, 1) := by
-  rw [linearComplexMap_comp]
+  rw [linearHomComplexMap_comp]
+  rw [linearHomComplexMap_f]
   change ((mapLinearOver ℤ (sourceProjection ≫ sourceSwap)
     (targetShear ≫ targetShear) 0 identityFamily).v 0 0 rfl).hom (1, 0) = (2, 1)
   rw [mapLinearOver_v]
   rfl
 
 example :
-    ((((linearComplexMap ℤ (sourceSwap ≫ sourceProjection)
+    ((((linearHomComplexMap ℤ (sourceSwap ≫ sourceProjection)
       (targetShear ≫ targetShear)).f 0).hom identityFamily).v
       0 0 rfl).hom (1, 0) = (0, 0) := by
+  rw [linearHomComplexMap_f]
   change ((mapLinearOver ℤ (sourceSwap ≫ sourceProjection)
     (targetShear ≫ targetShear) 0 identityFamily).v 0 0 rfl).hom (1, 0) = (0, 0)
   rw [mapLinearOver_v]
   rfl
 
 example :
-    ((((linearComplexMap ℤ sourceSwap targetShear).f 1).hom
-      (((linearComplex ℤ zeroComplex matrixComplex).d 0 1).hom identityFamily)).v
+    ((((linearHomComplexMap ℤ sourceSwap targetShear).f 1).hom
+      (((CochainComplex.linearHomComplex ℤ zeroComplex matrixComplex).d 0 1).hom identityFamily)).v
       0 1 rfl).hom (1, 0) = (2, 0) := by
+  rw [linearHomComplexMap_f]
   change ((mapLinearOver ℤ sourceSwap targetShear 1 (δ 0 1 identityFamily)).v
     0 1 rfl).hom (1, 0) = (2, 0)
   rw [mapLinearOver_v, δ_v 0 1 rfl identityFamily 0 1 rfl 0 1 rfl rfl]
@@ -185,9 +194,10 @@ example :
   rfl
 
 example :
-    ((((linearComplex ℤ zeroComplex matrixComplex).d 0 1).hom
-      (((linearComplexMap ℤ sourceSwap targetShear).f 0).hom identityFamily)).v
+    ((((CochainComplex.linearHomComplex ℤ zeroComplex matrixComplex).d 0 1).hom
+      (((linearHomComplexMap ℤ sourceSwap targetShear).f 0).hom identityFamily)).v
       0 1 rfl).hom (1, 0) = (2, 0) := by
+  rw [linearHomComplexMap_f]
   change ((δ 0 1 (mapLinearOver ℤ sourceSwap targetShear 0 identityFamily)).v
     0 1 rfl).hom (1, 0) = (2, 0)
   rw [← mapLinearOver_δ ℤ sourceSwap targetShear]
@@ -217,8 +227,9 @@ example : (nullMap.f 1).hom (1, 0) = (2, 0) := by
   rfl
 
 example :
-    ((((linearPostHomotopyCochain ℤ matrixComplex actualHomotopy).v
+    ((((linearHomComplexPostHomotopyCochain ℤ matrixComplex actualHomotopy).v
       1 0 (by decide)).hom degreeOneFamily).v 0 0 rfl).hom (1, 0) = (0, 1) := by
+  rw [linearHomComplexPostHomotopyCochain_v]
   change ((degreeOneFamily.comp (Cochain.ofHomotopy actualHomotopy) (by decide)).v
     0 0 rfl).hom (1, 0) = (0, 1)
   rw [Cochain.comp_v _ _ (by decide) 0 1 0 rfl (by decide)]
@@ -227,8 +238,9 @@ example :
   rfl
 
 example :
-    ((((linearPreHomotopyCochain ℤ actualHomotopy matrixComplex).v
+    ((((linearHomComplexPreHomotopyCochain ℤ actualHomotopy matrixComplex).v
       1 0 (by decide)).hom degreeOneFamily).v 1 1 rfl).hom (1, 0) = (0, -1) := by
+  rw [linearHomComplexPreHomotopyCochain_v]
   change (((1 : ℤ).negOnePow •
     (Cochain.ofHomotopy actualHomotopy).comp degreeOneFamily (by decide)).v
       1 1 rfl).hom (1, 0) = (0, -1)
@@ -456,5 +468,214 @@ example :
   change (λ_ A).hom ((6 : ℤ) ⊗ₜ[ℤ] (15 : ℤ)) = 90
   rw [ModuleCat.MonoidalCategory.leftUnitor_hom_apply]
   norm_num
+
+
+/- Quotient-pair replacement: both input morphisms are actual homotopy quotient classes. -/
+private abbrev inputQuotient := HomotopyCategory.quotient C (.up ℤ)
+private abbrev outputQuotient := HomotopyCategory.quotient (ModuleCat.{0} ℤ) (.up ℤ)
+
+example :
+    (Functor.uncurry.obj (linearHomotopyBifunctor ℤ (C := C))).map
+      (X := (Opposite.op (inputQuotient.obj zeroComplex), inputQuotient.obj matrixComplex))
+      (Y := (Opposite.op (inputQuotient.obj zeroComplex), inputQuotient.obj matrixComplex))
+      ((inputQuotient.map sourceSwap).op, inputQuotient.map targetShear) =
+        outputQuotient.map (linearHomComplexMap ℤ sourceSwap targetShear) :=
+  linearHomotopyBifunctor_uncurry_map ℤ sourceSwap targetShear
+
+example : PreservesLimitsOfSize.{0, 0} ((linearCoyoneda ℤ C).obj (Opposite.op V)) :=
+  inferInstance
+
+example : (linearHomCochainComplexFunctor ℤ C A).Additive := inferInstance
+
+example : PreservesLimitsOfShape (Discrete (Fin 2))
+    (linearHomCochainComplexFunctor ℤ C A) := inferInstance
+
+example : ((linearHomComplexFunctor ℤ (C := C)).obj (Opposite.op matrixComplex)).Additive :=
+  inferInstance
+
+example : (linearHomComplexFunctor ℤ (C := C)).Additive := inferInstance
+
+/- Coefficient-H⁰ replacement: raw cycles, native projection and an independent unit detector. -/
+private def zeroNatComplex : ChainComplex C ℕ where
+  X _ := A
+  d _ _ := 0
+  shape _ _ _ := rfl
+  d_comp_d' _ _ _ _ _ := by simp
+
+private abbrev coefficientCochains :=
+  (linearHomCochainComplexFunctor ℤ C A).obj (Opposite.op zeroNatComplex)
+
+private def identityCochain : A ⟶ coefficientCochains.X 0 := ModuleCat.ofHom
+  { toFun := fun r => coefficient r
+    map_add' := by
+      intro r t
+      apply ModuleCat.hom_ext
+      apply LinearMap.ext
+      intro x
+      simp only [coefficient_apply, ModuleCat.hom_add, LinearMap.add_apply, add_mul]
+    map_smul' := by
+      intro r t
+      apply ModuleCat.hom_ext
+      apply LinearMap.ext
+      intro x
+      change (r * t) * x = r * (t * x)
+      exact mul_assoc r t x }
+
+private lemma identityCochain_closed : identityCochain ≫ coefficientCochains.d 0 1 = 0 := by
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro r
+  change (0 : A ⟶ A) ≫ coefficient r = 0
+  exact Limits.zero_comp
+
+private def unitCycle : A ⟶ coefficientCochains.cycles 0 :=
+  coefficientCochains.liftCycles identityCochain 1 rfl identityCochain_closed
+
+private lemma unitCycle_inclusion :
+    unitCycle ≫ coefficientCochains.iCycles 0 = identityCochain :=
+  coefficientCochains.liftCycles_i identityCochain 1 rfl identityCochain_closed
+
+private def coefficientClass (r : ℤ) : coefficientCochains.homology 0 :=
+  (coefficientCochains.homologyπ 0).hom (unitCycle.hom r)
+
+private def evaluateAtOne : coefficientCochains.X 0 ⟶ A := ModuleCat.ofHom
+  { toFun := fun z => z.hom 1
+    map_add' := by intro z w; rfl
+    map_smul' := by intro r z; rfl }
+
+private def coefficientDetector : coefficientCochains.homology 0 ⟶ A :=
+  coefficientCochains.isoHomologyπ₀.inv ≫ coefficientCochains.iCycles 0 ≫ evaluateAtOne
+
+private lemma coefficientDetector_projection :
+    coefficientCochains.homologyπ 0 ≫ coefficientDetector =
+      coefficientCochains.iCycles 0 ≫ evaluateAtOne := by
+  dsimp only [coefficientDetector]
+  rw [← Category.assoc, HomologicalComplex.isoHomologyπ_hom_inv_id, Category.id_comp]
+
+private lemma unitCycle_detector :
+    (unitCycle ≫ coefficientCochains.homologyπ 0) ≫ coefficientDetector =
+      identityCochain ≫ evaluateAtOne := by
+  rw [Category.assoc, coefficientDetector_projection, ← Category.assoc, unitCycle_inclusion]
+
+private lemma coefficientClass_coordinate (r : ℤ) :
+    coefficientDetector.hom (coefficientClass r) = r := by
+  have h := congrArg (fun f : A ⟶ A => f.hom r) unitCycle_detector
+  change coefficientDetector.hom (coefficientClass r) = (coefficient r).hom 1 at h
+  simpa only [coefficient_apply, mul_one] using h
+
+private def coefficientDouble : coefficientCochains ⟶ coefficientCochains :=
+  ((linearHomCochainComplexBifunctor ℤ C).map (coefficient 2)).app
+    (Opposite.op zeroNatComplex)
+
+private lemma coefficientDouble_on_identity :
+    identityCochain ≫ coefficientDouble.f 0 = coefficient 2 ≫ identityCochain := by
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro r
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  change (coefficient r ≫ coefficient 2).hom x = (coefficient (2 * r)).hom x
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, coefficient_apply]
+  ring
+
+private lemma coefficientDouble_on_cycles :
+    unitCycle ≫ cyclesMap coefficientDouble 0 = coefficient 2 ≫ unitCycle := by
+  apply (cancel_mono (coefficientCochains.iCycles 0)).1
+  calc
+    (unitCycle ≫ cyclesMap coefficientDouble 0) ≫ coefficientCochains.iCycles 0 =
+        (unitCycle ≫ coefficientCochains.iCycles 0) ≫ coefficientDouble.f 0 := by
+      rw [Category.assoc, cyclesMap_i, ← Category.assoc]
+    _ = identityCochain ≫ coefficientDouble.f 0 := by rw [unitCycle_inclusion]
+    _ = coefficient 2 ≫ identityCochain := coefficientDouble_on_identity
+    _ = (coefficient 2 ≫ unitCycle) ≫ coefficientCochains.iCycles 0 := by
+      rw [Category.assoc, unitCycle_inclusion]
+
+private lemma coefficientHomology_on_cycle :
+    unitCycle ≫ coefficientCochains.homologyπ 0 ≫ homologyMap coefficientDouble 0 =
+      coefficient 2 ≫ unitCycle ≫ coefficientCochains.homologyπ 0 := by
+  rw [homologyπ_naturality, ← Category.assoc, coefficientDouble_on_cycles, Category.assoc]
+
+private lemma coefficientHomology_double (r : ℤ) :
+    ((linearHomCochainComplexHomologyFunctor ℤ C zeroNatComplex 0).map
+        (coefficient 2)).hom (coefficientClass r) = coefficientClass (2 * r) := by
+  change (homologyMap coefficientDouble 0).hom (coefficientClass r) = _
+  have h := congrArg
+    (fun f : A ⟶ coefficientCochains.homology 0 => f.hom r) coefficientHomology_on_cycle
+  change (homologyMap coefficientDouble 0).hom (coefficientClass r) =
+    coefficientClass ((coefficient 2).hom r) at h
+  simpa only [coefficient_apply] using h
+
+example : coefficientDetector.hom (coefficientClass 1) = 1 ∧ coefficientClass 1 ≠ 0 := by
+  refine ⟨coefficientClass_coordinate 1, ?_⟩
+  intro h
+  have hc := coefficientClass_coordinate 1
+  rw [h, map_zero] at hc
+  norm_num at hc
+
+example :
+    coefficientDetector.hom
+        (((linearHomCochainComplexHomologyFunctor ℤ C zeroNatComplex 0).map
+          (coefficient 2)).hom (coefficientClass 1)) = 2 ∧
+      ((linearHomCochainComplexHomologyFunctor ℤ C zeroNatComplex 0).map
+        (coefficient 2)).hom (coefficientClass 1) ≠ 0 ∧
+      ((linearHomCochainComplexHomologyFunctor ℤ C zeroNatComplex 0).map
+        (coefficient 2)).hom (coefficientClass 1) ≠ coefficientClass 1 := by
+  have hv : coefficientDetector.hom
+      (((linearHomCochainComplexHomologyFunctor ℤ C zeroNatComplex 0).map
+        (coefficient 2)).hom (coefficientClass 1)) = 2 := by
+    rw [coefficientHomology_double, coefficientClass_coordinate]
+  refine ⟨hv, ?_, ?_⟩
+  · intro hz
+    have hc := hv
+    rw [hz, map_zero] at hc
+    norm_num at hc
+  · intro heq
+    have hc := hv
+    rw [heq, coefficientClass_coordinate] at hc
+    norm_num at hc
+
+/- A nonzero chain null-homotopy is sent through the contravariant Hom construction
+in its reversed homotopy direction, with the negative component retained. -/
+private def chainHomotopyData (i j : ℕ) : natComplex.X i ⟶ natComplex.X j :=
+  if i = 0 ∧ j = 1 then 𝟙 A else 0
+
+private lemma chainHomotopyData_zero (i j : ℕ) (h : ¬ (ComplexShape.down ℕ).Rel j i) :
+    chainHomotopyData i j = 0 := by
+  dsimp only [chainHomotopyData]
+  split_ifs with h'
+  · rcases h' with ⟨rfl, rfl⟩
+    exact (h rfl).elim
+  · rfl
+
+private def chainNullMap : natComplex ⟶ natComplex :=
+  Homotopy.nullHomotopicMap chainHomotopyData
+
+private def chainNullHomotopy : Homotopy chainNullMap 0 :=
+  Homotopy.nullHomotopy chainHomotopyData chainHomotopyData_zero
+
+example : (chainNullMap.f 0).hom 1 = 2 := by
+  dsimp only [chainNullMap]
+  rw [ChainComplex.nullHomotopicMap_f_zero]
+  change (coefficient 2).hom 1 = 2
+  rw [coefficient_apply]
+  rfl
+
+example :
+    ((chainNullHomotopy.symm.mapLinearHomCochainComplex ℤ A).hom 1 0).hom (coefficient 3) =
+      coefficient (-3) := by
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  change ((-𝟙 A) ≫ coefficient 3).hom x = (coefficient (-3)).hom x
+  simp only [ModuleCat.hom_comp, ModuleCat.hom_neg, ModuleCat.hom_id,
+    LinearMap.comp_apply, LinearMap.neg_apply, LinearMap.id_apply, coefficient_apply]
+  ring
+
+example :
+    homologyMap ((linearHomCochainComplexFunctor ℤ C A).map
+        (0 : natComplex ⟶ natComplex).op) 0 =
+      homologyMap ((linearHomCochainComplexFunctor ℤ C A).map chainNullMap.op) 0 :=
+  chainNullHomotopy.symm.linearHomCochainComplex_homologyMap_eq ℤ A 0
 
 end MathlibExtTest.LinearYonedaEnrichedHom
