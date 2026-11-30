@@ -153,10 +153,10 @@ private lemma NX_d_zero : NX.d 1 0 = 0 := by
   let f : Fin 2 → (A ⟶ A) := fun i => (-1 : ℤ) ^ i.val • X.δ i
   have h0 : f 0 = 𝟙 A := by
     change (1 : ℤ) • X.δ (0 : Fin 2) = 𝟙 A
-    simpa only [one_smul] using (rfl : X.δ (0 : Fin 2) = 𝟙 A)
+    exact (one_smul ℤ (X.δ (0 : Fin 2))).trans (rfl : X.δ (0 : Fin 2) = 𝟙 A)
   have h1 : f 1 = -𝟙 A := by
     change (-1 : ℤ) • X.δ (1 : Fin 2) = -𝟙 A
-    exact (neg_one_smul (X.δ (1 : Fin 2))).trans
+    exact (neg_one_smul ℤ (X.δ (1 : Fin 2))).trans
       (congrArg (fun m : A ⟶ A => -m) (rfl : X.δ (1 : Fin 2) = 𝟙 A))
   exact (Fin.sum_univ_two f).trans
     ((congrArg₂ (fun a b : A ⟶ A => a + b) h0 h1).trans (add_neg_cancel (𝟙 A)))
@@ -175,7 +175,7 @@ private lemma NY_d_zero : NY.d 1 0 = 0 := by
     simpa only [one_smul] using hδ 0
   have h1 : f 1 = -𝟙 raw := by
     change (-1 : ℤ) • Y.δ (1 : Fin 2) = -𝟙 raw
-    exact (neg_one_smul (Y.δ (1 : Fin 2))).trans
+    exact (neg_one_smul ℤ (Y.δ (1 : Fin 2))).trans
       (congrArg (fun m : raw ⟶ raw => -m) (hδ 1))
   exact (Fin.sum_univ_two f).trans
     ((congrArg₂ (fun a b : raw ⟶ raw => a + b) h0 h1).trans (add_neg_cancel (𝟙 raw)))
