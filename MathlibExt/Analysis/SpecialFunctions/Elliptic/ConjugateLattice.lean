@@ -39,9 +39,9 @@ noncomputable def conj (L : PeriodPair) : PeriodPair where
     rw [h]
     exact L.indep.map' _ (LinearMap.ker_eq_bot_of_injective Complex.conjLIE.injective)
 
-/-- The first period of `L̄`. -/
+/-- The first period of `L̄` is the complex conjugate `ω̄₁` of the first period `ω₁` of `L`. -/
 @[simp] theorem conj_ω₁ (L : PeriodPair) : L.conj.ω₁ = starRingEnd ℂ L.ω₁ := rfl
-/-- The second period of `L̄`. -/
+/-- The second period of `L̄` is the complex conjugate `ω̄₂` of the second period `ω₂` of `L`. -/
 @[simp] theorem conj_ω₂ (L : PeriodPair) : L.conj.ω₂ = starRingEnd ℂ L.ω₂ := rfl
 
 /-- The lattice of `L̄` is the complex conjugate of the lattice of `L`. -/
