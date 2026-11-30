@@ -19,8 +19,8 @@ import MathlibExt.NumberTheory.RunLengthTransformLinearRecurrence
 # Binomial parity sums with upper argument `n + 5 * k`
 
 We prove the run length transform identities for lower arguments `2 * n + 2 * k` and `2 * k`.
-In both cases the sequence satisfies `S (m + 4) = S (m + 3) + S (m + 2) - S (m + 1) + S m`
-for every natural `m`. The initial values are `1, 1, 1, 1` in the first case and `1, 2, 2, 3`
+In both cases the run weights `S` satisfy `S (m + 4) = S (m + 3) + S (m + 2) - S (m + 1) + S m`
+for every natural `m`. Their initial values are `1, 1, 1, 1` in the first case and `1, 2, 2, 3`
 in the second. We use Lucas's theorem on the low binary digits of both binomial coefficients
 and derive the carry transitions directly instead of computing them with Walnut.
 
