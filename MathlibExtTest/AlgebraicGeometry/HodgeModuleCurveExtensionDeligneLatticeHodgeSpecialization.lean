@@ -38,6 +38,37 @@ example {V : ModuleCat.{0} ℚ} (C : RationalComplexification V)
   have : Subsingleton C.complexSpace := e.injective.subsingleton
   exact Subsingleton.elim _ _
 
+-- A rank-one extension of type (0, 0) has different fibers at the two possible indices.
+-- Compute the image directly from constant sections, without the specialization theorem.
+example {V : ModuleCat.{0} ℚ} (C : RationalComplexification V)
+    (e : C.complexSpace ≃ₗ[ℂ] EuclideanSpace ℂ (Fin 1))
+    {H : PolarizedPeriodVariation C e 0} (E : PeriodExtension C e H 1)
+    (hF : ∀ t : ℂ, ‖t‖ < 1 → ∀ q : ℤ, E.F t q = if q ≤ 0 then ⊤ else ⊥) :
+    let image := ((hodgeLattice C e H 1 E 1).restrictScalars ℂ).map (constantCoefficient C e)
+    image = E.F 0 (-(1 : ℤ)) ∧ image ≠ E.F 0 1 := by
+  intro image
+  have htop : image = ⊤ := by
+    apply top_unique
+    intro v _
+    let q : Fin 1 → PowerSeries ℂ := fun i ↦ PowerSeries.C (e v i)
+    have hq : latticeEmbedding 1 q ∈ hodgeLattice C e H 1 E 1 := by
+      apply latticeEmbedding_const_mem_hodgeLattice C e E 1 v (ε := 1) zero_lt_one
+      · intro t ht
+        simpa [Metric.mem_ball, dist_zero_right] using ht
+      · intro t ht
+        have ht' : ‖t‖ < 1 := by simpa [Metric.mem_ball, dist_zero_right] using ht
+        rw [hF t ht' (-1)]
+        simp
+    refine Submodule.mem_map.mpr ⟨latticeEmbedding 1 q, hq, ?_⟩
+    apply e.injective
+    apply PiLp.ext
+    intro i
+    simp [constantCoefficient_latticeEmbedding_apply, q]
+  have hminus : E.F 0 (-(1 : ℤ)) = ⊤ := by simp [hF 0 (by simp)]
+  have hplus : E.F 0 1 = ⊥ := by simp [hF 0 (by simp)]
+  have : Nontrivial C.complexSpace := e.symm.injective.nontrivial
+  simp [htop, hminus, hplus]
+
 -- A client using degree one gets the decreasing filtration step at index minus one.
 example (V : ModuleCat.{0} ℚ) [FiniteDimensional ℚ V] (C : RationalComplexification V) (r : ℕ)
     (e : C.complexSpace ≃ₗ[ℂ] EuclideanSpace ℂ (Fin r)) (w : ℤ)
