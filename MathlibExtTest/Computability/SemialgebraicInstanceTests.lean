@@ -34,7 +34,8 @@ def pDeg3 : Poly 1 := ⟨[{coeff := 1, exps := ![3]}]⟩
 /-- Test instance with degrees `0` and `3`. -/
 def Ideg : Instance := ⟨1, [pDeg0, pDeg3], .tt⟩
 
-/-- Total degree of a single-monomial polynomial. -/
+/-- Total degree of a single-monomial polynomial with nonzero
+coefficient. -/
 theorem totalDegree_single {n : ℕ} (c : ℚ) (e : Fin n → ℕ) (hc : c ≠ 0) :
     (Poly.eval ⟨[{coeff := c, exps := e}]⟩).totalDegree = ∑ v, e v := by
   unfold Poly.eval
@@ -159,7 +160,8 @@ def If3 : Instance := ⟨3, [⟨[{coeff := 1, exps := ![0, 0, 0]}]⟩], .tt⟩
 `1 + bits 0` unit appears). -/
 theorem framing : If2.size = 11 ∧ If3.size = 12 := by decide
 
-/-- S4 instantiated at `n = 3`. -/
+/-- The three polynomial-free instance facts at `n = 3`: size,
+degree, and denotation. -/
 theorem s4_at_3 : (⟨3, [], Formula.tt⟩ : Instance).size = 1 + Nat.size 3 + 1 ∧
     (⟨3, [], Formula.tt⟩ : Instance).d = 0 ∧
     (⟨3, [], Formula.tt⟩ : Instance).denote = Set.univ :=
@@ -180,7 +182,7 @@ theorem roundTrip_concrete :
         (MetaMathlibExt.BitstringEncoding.bitEncode Irt) = some Irt :=
   instance_roundTrip Irt
 
-/-- Decoding a length-3 bitstring at `Fin 2 → ℕ` fails. -/
+/-- Decoding an encoded three-element list at `Fin 2 → ℕ` fails. -/
 theorem decode_wrong_length_none :
     (MetaMathlibExt.BitstringEncoding.bitDecode
         (MetaMathlibExt.BitstringEncoding.bitEncode [1, 2, 3]) :
@@ -192,6 +194,59 @@ theorem decode_wrong_length_none :
     MetaMathlibExt.BitstringEncoding.bitDecode_bitEncode _
   rw [hlist, Option.bind_some]
   simp
+
+/-- Decoding the pair `(1, 0)` as a rational fails. -/
+theorem decode_rat_zero_den_none :
+    (MetaMathlibExt.BitstringEncoding.bitDecode
+        (MetaMathlibExt.BitstringEncoding.bitEncode ((1 : ℤ), (0 : ℕ))) :
+        Option ℚ) = none := by
+  show Option.bind (MetaMathlibExt.BitstringEncoding.bitDecode
+      (MetaMathlibExt.BitstringEncoding.bitEncode ((1 : ℤ), (0 : ℕ))) :
+      Option (ℤ × ℕ)) (fun (p : ℤ × ℕ) =>
+        let q₀ := (p.1 : ℚ) / (p.2 : ℚ)
+        if q₀.num = p.1 ∧ q₀.den = p.2 then some q₀ else none) = none
+  rw [MetaMathlibExt.BitstringEncoding.bitDecode_bitEncode, Option.bind_some]
+  show (if (((1 : ℤ) : ℚ) / ((0 : ℕ) : ℚ)).num = (1 : ℤ) ∧
+      (((1 : ℤ) : ℚ) / ((0 : ℕ) : ℚ)).den = (0 : ℕ)
+    then some ((((1 : ℤ) : ℚ) / ((0 : ℕ) : ℚ))) else none) = none
+  have h10 : ((1 : ℤ) : ℚ) / ((0 : ℕ) : ℚ) = 0 := by
+    rw [Int.cast_one, Nat.cast_zero, div_zero]
+  have hfalse : ¬ ((((1 : ℤ) : ℚ) / ((0 : ℕ) : ℚ)).num = (1 : ℤ) ∧
+      (((1 : ℤ) : ℚ) / ((0 : ℕ) : ℚ)).den = (0 : ℕ)) := by
+    rw [h10, Rat.num_zero]
+    intro h
+    exact zero_ne_one h.1
+  exact ite_eq_right hfalse
+
+/-- Decoding the non-canonical pair `(2, 4)` as a rational fails. -/
+theorem decode_rat_noncanon_none :
+    (MetaMathlibExt.BitstringEncoding.bitDecode
+        (MetaMathlibExt.BitstringEncoding.bitEncode ((2 : ℤ), (4 : ℕ))) :
+        Option ℚ) = none := by
+  show Option.bind (MetaMathlibExt.BitstringEncoding.bitDecode
+      (MetaMathlibExt.BitstringEncoding.bitEncode ((2 : ℤ), (4 : ℕ))) :
+      Option (ℤ × ℕ)) (fun (p : ℤ × ℕ) =>
+        let q₀ := (p.1 : ℚ) / (p.2 : ℚ)
+        if q₀.num = p.1 ∧ q₀.den = p.2 then some q₀ else none) = none
+  rw [MetaMathlibExt.BitstringEncoding.bitDecode_bitEncode, Option.bind_some]
+  show (if (((2 : ℤ) : ℚ) / ((4 : ℕ) : ℚ)).num = (2 : ℤ) ∧
+      (((2 : ℤ) : ℚ) / ((4 : ℕ) : ℚ)).den = (4 : ℕ)
+    then some ((((2 : ℤ) : ℚ) / ((4 : ℕ) : ℚ))) else none) = none
+  have hfalse : ¬ ((((2 : ℤ) : ℚ) / ((4 : ℕ) : ℚ)).num = (2 : ℤ) ∧
+      (((2 : ℤ) : ℚ) / ((4 : ℕ) : ℚ)).den = (4 : ℕ)) := by
+    intro h
+    have hred := Rat.reduced ((((2 : ℤ) : ℚ) / ((4 : ℕ) : ℚ)))
+    rw [h.1, h.2] at hred
+    exact absurd hred (by decide)
+  exact ite_eq_right hfalse
+
+/-- A valid token prefix with leftovers does not parse. -/
+theorem parse_leftover_none : Formula.parse [0, 1] = none := by
+  decide
+
+/-- An incomplete atom token does not parse. -/
+theorem parse_incomplete_atom_none : Formula.parse [2] = none := by
+  decide
 
 #print axioms m_le_size
 #print axioms size_empty_size
