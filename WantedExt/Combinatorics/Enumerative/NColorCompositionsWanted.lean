@@ -64,6 +64,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 public import MathlibExt.Combinatorics.Enumerative.NColorCompositionBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.NColorCompositions
 public import MathlibExt.Combinatorics.Enumerative.TribonacciAlternateTail
+public import MathlibExt.Combinatorics.Enumerative.NColorCompositionAllowedRecurrence
 
 set_option autoImplicit false
 
@@ -104,12 +105,6 @@ is the number of $n$-color compositions of $n$ in which no part has color $2$. -
 noncomputable def ccoProhibit2 (n : ℕ) : ℕ :=
   Nat.card (ColorCompProhibit2 n)
 
-/-- **Integer extension of the count of n-color compositions with two consecutive colors.** For
-a natural number $b$, this is the function from the integers to the integers that sends
-$n \ge 0$ to $\operatorname{cco}_{b,b+1}(n)$, the number of $n$-color compositions of $n$ in
-which every part has color $b$ or $b+1$, and sends every $n < 0$ to $0$. -/
-noncomputable def ccoAllowedZ (b : ℕ) (n : ℤ) : ℤ :=
-  if 0 ≤ n then (ccoAllowed b n.toNat : ℤ) else 0
 
 /-- **Integer extension of the count of n-color compositions avoiding two consecutive colors.**
 For a natural number $b$, this is the function from the integers to the integers that sends
@@ -162,22 +157,6 @@ def TwoTypeComp (n : ℕ) : Type :=
     (l.map (fun s => if s.val < 2 then 1 else 2)).sum = n ∧
       l.IsChain (fun x y => 2 ≤ x.val ∨ 2 ≤ y.val ∨ x ≠ y) }
 
-/-- **Recurrence for n-color compositions with two consecutive colors.** Fix a natural number
-$b \ge 1$. For an integer $m$, let $c(m)$ be the number of $n$-color compositions of $m$ in
-which every part has color $b$ or $b+1$ when $m \ge 0$, and $c(m) = 0$ when $m < 0$. Then for
-every integer $n \ge 2$,
-$$c(n) = c(n-1) + c(n-b) + c(n-b-1).$$
-
-The source states the recurrence for positive $n$, but it fails at $n = 1$: for $b = 1$ the
-left side is $1$ and the right side is $2$.
-
-Source: Brian Hopkins and Hua Wang, "Allowing or Prohibiting
-Two Consecutive Colors in `n`-Color Compositions",
-Proposition 1. -/
-theorem_wanted ccoAllowedZ_recurrence (b : ℕ) (hb : 1 ≤ b)
-    (n : ℤ) (hn : 2 ≤ n) :
-    ccoAllowedZ b n = ccoAllowedZ b (n - 1) +
-      ccoAllowedZ b (n - b) + ccoAllowedZ b (n - b - 1)
 
 /-- **Double-sum formula for n-color compositions with two consecutive colors.** Let $b \ge 1$
 and $n \ge 1$ be natural numbers, and let $\operatorname{cco}_{b,b+1}(n)$ be the number of
