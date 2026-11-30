@@ -59,7 +59,7 @@ private lemma baseChangeCompTo_inv_fst {X Y Z : Scheme.{u}}
       pullback.fst (pullback.snd U.hom g) f ≫ pullback.fst U.hom g := by
   change (pullback.congrHom rfl hfg ≪≫ (pullbackLeftPullbackSndIso U.hom g f).symm).inv ≫
       pullback.fst U.hom fg = _
-  simp only [Iso.trans_inv, Iso.symm_inv, Category.assoc, pullback.congrHom_inv,
+  simp only [Iso.trans_inv, Iso.symm_inv, Category.assoc, pullback.congrHom_inv, pullback.map,
     pullback.lift_fst, Category.comp_id, pullbackLeftPullbackSndIso_hom_fst]
 
 @[reassoc]
@@ -69,7 +69,7 @@ private lemma baseChangeCompTo_inv_snd {X Y Z : Scheme.{u}}
       pullback.snd (pullback.snd U.hom g) f := by
   change (pullback.congrHom rfl hfg ≪≫ (pullbackLeftPullbackSndIso U.hom g f).symm).inv ≫
       pullback.snd U.hom fg = _
-  simp only [Iso.trans_inv, Iso.symm_inv, Category.assoc, pullback.congrHom_inv,
+  simp only [Iso.trans_inv, Iso.symm_inv, Category.assoc, pullback.congrHom_inv, pullback.map,
     pullback.lift_snd, Category.comp_id, pullbackLeftPullbackSndIso_hom_snd]
 
 @[reassoc]
