@@ -302,4 +302,184 @@ theorem mem_slabTrap_carrier {a b : ℝ} {eBot eTop : plane × plane}
         p 1 < edgeY eTop (p 0) := by
   simp only [slabTrap, VTrap.carrier, affineEdge_apply, Set.mem_ofPred_eq]
 
+private theorem edge_mem_outer_or_hole {W : Workspace} {e : plane × plane}
+    (h : e ∈ edges W) :
+    e ∈ cyclicEdges W.outer.vertices ∨
+      ∃ H ∈ W.holes, e ∈ cyclicEdges H.vertices := by
+  simp only [edges] at h
+  rw [List.mem_append] at h
+  rcases h with h | h
+  · exact Or.inl h
+  · rw [List.mem_flatten] at h
+    obtain ⟨l, hl, hmem⟩ := h
+    rw [List.mem_map] at hl
+    obtain ⟨H, hH, heq⟩ := hl
+    subst heq
+    exact Or.inr ⟨H, hH, hmem⟩
+
+private theorem exists_edgeOcc_of_mem {vs : List plane}
+    {e : plane × plane} (h : e ∈ cyclicEdges vs) :
+    ∃ i hi, edgeOcc vs i hi = e := by
+  obtain ⟨n, hn⟩ := List.mem_iff_get.mp h
+  exact ⟨n.1, n.2, hn⟩
+
+private theorem eq_of_mem_segment_samePoly {W : Workspace} {vs : List plane}
+    (hsimple : PolySimple vs) {e₁ e₂ : plane × plane} {i₁ i₂ : ℕ}
+    {hi₁ : i₁ < (cyclicEdges vs).length}
+    {hi₂ : i₂ < (cyclicEdges vs).length}
+    (he₁ : edgeOcc vs i₁ hi₁ = e₁) (he₂ : edgeOcc vs i₂ hi₂ = e₂)
+    {p : plane} (hp₁ : p ∈ segment ℝ e₁.1 e₁.2)
+    (hp₂ : p ∈ segment ℝ e₂.1 e₂.2)
+    (hverts : e₁.1 ∈ W.allVertices ∧ e₁.2 ∈ W.allVertices)
+    (hpv : p ∉ W.allVertices) : e₁ = e₂ := by
+  by_cases hij : i₁ = i₂
+  · subst hij
+    rw [← he₁, ← he₂]
+  · obtain ⟨-, -, -, hpair⟩ := hsimple
+    have hconj := hpair i₁ i₂ hi₁ hi₂ hij
+    rw [he₁, he₂] at hconj
+    obtain ⟨hadj, hnadj⟩ := hconj
+    have hfalse_of_adj :
+        (∃ q ∈ (({e₁.1, e₁.2} ∩ {e₂.1, e₂.2} : Set plane)),
+          segment ℝ e₁.1 e₁.2 ∩ segment ℝ e₂.1 e₂.2 = {q}) →
+        False := by
+      rintro ⟨q, hqmem, hinter⟩
+      have hmem : p ∈ segment ℝ e₁.1 e₁.2 ∩ segment ℝ e₂.1 e₂.2 :=
+        (Set.mem_inter_iff _ _ _).mpr ⟨hp₁, hp₂⟩
+      rw [hinter] at hmem
+      have hqeq : p = q := Set.mem_singleton_iff.mp hmem
+      have hq12 : q = e₁.1 ∨ q = e₁.2 := by
+        have h1 : q ∈ ({e₁.1, e₁.2} : Set plane) :=
+          ((Set.mem_inter_iff _ _ _).mp hqmem).1
+        simpa using h1
+      rcases hq12 with rfl | rfl
+      · subst hqeq
+        exact hpv hverts.1
+      · subst hqeq
+        exact hpv hverts.2
+    have hfalse_of_disj :
+        Disjoint (segment ℝ e₁.1 e₁.2) (segment ℝ e₂.1 e₂.2) →
+        False :=
+      fun hdisj => (Set.disjoint_left.mp hdisj) hp₁ hp₂
+    have hnH := fun h => hfalse_of_adj (hadj h)
+    exact (hfalse_of_disj (hnadj hnH)).elim
+
+private theorem outer_hole_segment_false {W : Workspace} {H : Poly}
+    (hH : H ∈ W.holes) {e₁ e₂ : plane × plane}
+    (hc₁ : e₁ ∈ cyclicEdges W.outer.vertices)
+    (hc₂ : e₂ ∈ cyclicEdges H.vertices) {p : plane}
+    (hp₁ : p ∈ segment ℝ e₁.1 e₁.2)
+    (hp₂ : p ∈ segment ℝ e₂.1 e₂.2) : False := by
+  have hfront₁ : p ∈ frontier W.outer.region := by
+    rw [W.outer.boundary_eq]
+    exact ⟨e₁, hc₁, hp₁⟩
+  have hfront₂ : p ∈ frontier H.region := by
+    rw [H.boundary_eq]
+    exact ⟨e₂, hc₂, hp₂⟩
+  have hclos : p ∈ closure H.region := frontier_subset_closure hfront₂
+  have hinter : p ∈ interior W.outer.region := W.hole_inside H hH hclos
+  exact (Set.disjoint_left.mp disjoint_interior_frontier) hinter hfront₁
+
+private theorem eq_of_mem_segment_holes {W : Workspace} {H₁ H₂ : Poly}
+    (hH₁ : H₁ ∈ W.holes) (hH₂ : H₂ ∈ W.holes) {e₁ e₂ : plane × plane}
+    (hc₁ : e₁ ∈ cyclicEdges H₁.vertices) (hc₂ : e₂ ∈ cyclicEdges H₂.vertices)
+    {p : plane} (hp₁ : p ∈ segment ℝ e₁.1 e₁.2)
+    (hp₂ : p ∈ segment ℝ e₂.1 e₂.2)
+    (hverts : e₁.1 ∈ W.allVertices ∧ e₁.2 ∈ W.allVertices)
+    (hpv : p ∉ W.allVertices) : e₁ = e₂ := by
+  obtain ⟨n₁, hget₁⟩ := List.mem_iff_get.mp hH₁
+  obtain ⟨n₂, hget₂⟩ := List.mem_iff_get.mp hH₂
+  rcases lt_trichotomy n₁ n₂ with hlt | heq | hlt
+  · have hpair :=
+      (List.pairwise_iff_get.mp W.holes_disjoint) n₁ n₂ hlt
+    rw [hget₁, hget₂] at hpair
+    have hdisj : Disjoint (closure H₁.region) (closure H₂.region) := hpair
+    have hc₁' : p ∈ closure H₁.region := by
+      apply frontier_subset_closure
+      rw [H₁.boundary_eq]
+      exact ⟨e₁, hc₁, hp₁⟩
+    have hc₂' : p ∈ closure H₂.region := by
+      apply frontier_subset_closure
+      rw [H₂.boundary_eq]
+      exact ⟨e₂, hc₂, hp₂⟩
+    exact ((Set.disjoint_left.mp hdisj) hc₁' hc₂').elim
+  · rw [heq] at hget₁
+    rw [hget₁] at hget₂
+    rw [← hget₂] at hc₂
+    obtain ⟨i₁, hi₁, he₁⟩ := exists_edgeOcc_of_mem hc₁
+    obtain ⟨i₂, hi₂, he₂⟩ := exists_edgeOcc_of_mem hc₂
+    exact eq_of_mem_segment_samePoly H₁.simple he₁ he₂ hp₁ hp₂ hverts hpv
+  · have hpair :=
+      (List.pairwise_iff_get.mp W.holes_disjoint) n₂ n₁ hlt
+    rw [hget₂, hget₁] at hpair
+    have hdisj : Disjoint (closure H₂.region) (closure H₁.region) := hpair
+    have hc₁' : p ∈ closure H₁.region := by
+      apply frontier_subset_closure
+      rw [H₁.boundary_eq]
+      exact ⟨e₁, hc₁, hp₁⟩
+    have hc₂' : p ∈ closure H₂.region := by
+      apply frontier_subset_closure
+      rw [H₂.boundary_eq]
+      exact ⟨e₂, hc₂, hp₂⟩
+    exact ((Set.disjoint_left.mp hdisj.symm) hc₁' hc₂').elim
+
+/-- Two workspace edges whose closed segments meet outside the vertex set
+coincide. -/
+theorem eq_of_mem_segment_of_not_mem_allVertices {W : Workspace}
+    {e₁ e₂ : plane × plane} (h₁ : e₁ ∈ edges W) (h₂ : e₂ ∈ edges W)
+    {p : plane} (hp₁ : p ∈ segment ℝ e₁.1 e₁.2)
+    (hp₂ : p ∈ segment ℝ e₂.1 e₂.2) (hpv : p ∉ W.allVertices) : e₁ = e₂ := by
+  have hverts := mem_allVertices_of_mem_edges h₁
+  rcases edge_mem_outer_or_hole h₁ with hc₁ | ⟨H₁, hH₁, hc₁⟩
+  · rcases edge_mem_outer_or_hole h₂ with hc₂ | ⟨H₂, hH₂, hc₂⟩
+    · obtain ⟨i₁, hi₁, he₁⟩ := exists_edgeOcc_of_mem hc₁
+      obtain ⟨i₂, hi₂, he₂⟩ := exists_edgeOcc_of_mem hc₂
+      exact eq_of_mem_segment_samePoly W.outer.simple he₁ he₂ hp₁ hp₂
+        hverts hpv
+    · exact (outer_hole_segment_false hH₂ hc₁ hc₂ hp₁ hp₂).elim
+  · rcases edge_mem_outer_or_hole h₂ with hc₂ | ⟨H₂, hH₂, hc₂⟩
+    · exact (outer_hole_segment_false hH₁ hc₂ hc₁ hp₂ hp₁).elim
+    · exact eq_of_mem_segment_holes hH₁ hH₂ hc₁ hc₂ hp₁ hp₂ hverts hpv
+
+/-- Distinct crossing edges have distinct heights, when no vertex lies on
+the line. -/
+theorem edgeY_ne_of_mem_crossingEdges {W : Workspace} {x : ℝ}
+    (hv : ∀ v ∈ W.allVertices, v 0 ≠ x) {e₁ e₂ : plane × plane}
+    (h₁ : e₁ ∈ crossingEdges W x) (h₂ : e₂ ∈ crossingEdges W x)
+    (h₁₂ : e₁ ≠ e₂) : edgeY e₁ x ≠ edgeY e₂ x := by
+  rw [mem_crossingEdges] at h₁ h₂
+  obtain ⟨he₁, ho₁⟩ := h₁
+  obtain ⟨he₂, ho₂⟩ := h₂
+  have hnv₁ : e₁.1 0 ≠ e₁.2 0 := by
+    rcases ho₁ with ⟨a, b⟩ | ⟨a, b⟩
+    · exact ne_of_lt (lt_trans a b)
+    · exact ne_of_gt (lt_trans a b)
+  have hnv₂ : e₂.1 0 ≠ e₂.2 0 := by
+    rcases ho₂ with ⟨a, b⟩ | ⟨a, b⟩
+    · exact ne_of_lt (lt_trans a b)
+    · exact ne_of_gt (lt_trans a b)
+  have hp0 : (!₂[x, edgeY e₁ x] : plane) 0 = x := rfl
+  have hp1 : (!₂[x, edgeY e₁ x] : plane) 1 = edgeY e₁ x := rfl
+  intro hcontra
+  have hclosed₁ :
+      e₁.1 0 ≤ x ∧ x ≤ e₁.2 0 ∨ e₁.2 0 ≤ x ∧ x ≤ e₁.1 0 := by
+    rcases ho₁ with ⟨a, b⟩ | ⟨a, b⟩
+    · exact Or.inl ⟨le_of_lt a, le_of_lt b⟩
+    · exact Or.inr ⟨le_of_lt a, le_of_lt b⟩
+  have hclosed₂ :
+      e₂.1 0 ≤ x ∧ x ≤ e₂.2 0 ∨ e₂.2 0 ≤ x ∧ x ≤ e₂.1 0 := by
+    rcases ho₂ with ⟨a, b⟩ | ⟨a, b⟩
+    · exact Or.inl ⟨le_of_lt a, le_of_lt b⟩
+    · exact Or.inr ⟨le_of_lt a, le_of_lt b⟩
+  have hp₁ : (!₂[x, edgeY e₁ x] : plane) ∈ segment ℝ e₁.1 e₁.2 := by
+    rw [mem_segment_iff_edgeY hnv₁, hp1, hp0]
+    exact ⟨rfl, hclosed₁⟩
+  have hp₂ : (!₂[x, edgeY e₁ x] : plane) ∈ segment ℝ e₂.1 e₂.2 := by
+    rw [mem_segment_iff_edgeY hnv₂, hp1, hp0]
+    exact ⟨hcontra, hclosed₂⟩
+  have hpv : (!₂[x, edgeY e₁ x] : plane) ∉ W.allVertices := by
+    intro hmem
+    exact hv _ hmem hp0
+  exact h₁₂ (eq_of_mem_segment_of_not_mem_allVertices he₁ he₂ hp₁ hp₂ hpv)
+
 end Cslib.Planning.MotionPlanning.VerticalDecomposition

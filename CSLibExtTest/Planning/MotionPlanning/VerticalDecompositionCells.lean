@@ -237,11 +237,44 @@ theorem test_slabTrap_slant_not_mem :
   norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_fin_one, slA_x, slB_x, slC_x, slA_y, slB_y, slC_y] at hgt
 
+/-- On the slant triangle at `x = 1`, the two crossing edges have distinct
+heights. -/
+theorem test_edgeY_ne_crossing_slant :
+    edgeY (slA, slB) 1 ≠ edgeY (slC, slA) 1 := by
+  have hall : slantTriWorkspace.allVertices = [slA, slB, slC] := by
+    simp [Workspace.allVertices, slantTriWorkspace, slantTriPoly,
+      slantTriVerts]
+  have hv : ∀ v ∈ slantTriWorkspace.allVertices, v 0 ≠ 1 := by
+    intro v hmem
+    rw [hall] at hmem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
+    rcases hmem with rfl | rfl | rfl
+    · show slA 0 ≠ (1 : ℝ)
+      norm_num [slA_x]
+    · show slB 0 ≠ (1 : ℝ)
+      norm_num [slB_x]
+    · show slC 0 ≠ (1 : ℝ)
+      norm_num [slC_x]
+  have h₁ : (slA, slB) ∈ crossingEdges slantTriWorkspace 1 := by
+    rw [test_crossingEdges_slant]
+    simp
+  have h₂ : (slC, slA) ∈ crossingEdges slantTriWorkspace 1 := by
+    rw [test_crossingEdges_slant]
+    simp
+  have hne : (slA, slB) ≠ (slC, slA) := by
+    intro hcon
+    have hfst : slA = slC := congrArg Prod.fst hcon
+    have hx : slA 0 = slC 0 := congrArg (fun v => v 0) hfst
+    norm_num [slA_x, slC_x] at hx
+  exact edgeY_ne_of_mem_crossingEdges hv h₁ h₂ hne
+
 #print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY
 #print axioms frontier_slice_subset
 #print axioms exists_finset_frontier_slice
 #print axioms frontier_slice_subset_crossing
 #print axioms mem_slabTrap_carrier
+#print axioms eq_of_mem_segment_of_not_mem_allVertices
+#print axioms edgeY_ne_of_mem_crossingEdges
 
 end Cslib.Planning.MotionPlanning.VerticalDecompositionCellsTests
