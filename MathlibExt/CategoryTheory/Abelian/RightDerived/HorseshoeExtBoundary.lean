@@ -150,7 +150,17 @@ theorem HorseshoeData.extendedConnectingRepresentative_eq (H : HorseshoeData S h
         (H.res₂.cochainComplexXIso ((q : ℤ) + 1) (q + 1) (by simp)).inv :=
     H.res₂.cochainComplex_d q (q + 1) q (q + 1) rfl (by simp)
   rw [hs, hr, hd]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+  let e₃ := H.res₃.cochainComplexXIso q q rfl
+  let e₂ := H.res₂.cochainComplexXIso q q rfl
+  let e₂' := H.res₂.cochainComplexXIso ((q : ℤ) + 1) (q + 1) (by simp)
+  let e₁ := H.res₁.cochainComplexXIso ((q : ℤ) + 1) (q + 1) (by simp)
+  change ((f ≫ e₃.inv) ≫ e₃.hom ≫ (H.split q).s ≫ e₂.inv) ≫
+    (e₂.hom ≫ H.res₂.cocomplex.d q (q + 1) ≫ e₂'.inv) ≫
+      e₂'.hom ≫ (H.split (q + 1)).r ≫ e₁.inv =
+    f ≫ (H.split q).s ≫ H.res₂.cocomplex.d q (q + 1) ≫
+      (H.split (q + 1)).r ≫ e₁.inv
+  simp only [Category.assoc]
+  rw [e₃.inv_hom_id_assoc, e₂.inv_hom_id_assoc, e₂'.inv_hom_id_assoc]
 
 end CategoryTheory.Functor.RightDerived
 
@@ -178,7 +188,10 @@ theorem HorseshoeData.originalConnectingRepresentative_cycle (H : HorseshoeData 
   dsimp only [HomologicalComplex.SplitBoundary.representative,
     HomologicalComplex.SplitBoundary.cycleLift, HorseshoeData.originalConnectingRepresentative,
       HorseshoeData.diagram] at h ⊢
-  simpa only [Category.assoc] using h
+  have h' : (f ≫ (H.split q).s ≫ H.res₂.cocomplex.d q (q + 1) ≫
+      (H.split (q + 1)).r) ≫ H.res₁.cocomplex.d (q + 1) (q + 2) = 0 := by
+    convert h using 1 <;> simp only [Category.assoc]
+  exact h'
 
 /-- In an abelian category `C`, let `H` be compatible injective
 horseshoe data for short exact `S : X₁ → X₂ → X₃`, with resolutions
@@ -321,9 +334,17 @@ theorem HorseshoeData.extMk_original_boundary (H : HorseshoeData S hS)
     (Cocycle.mappedShiftedHom DerivedCategory.Q
       (Cocycle.fromSingleMk (f ≫ (H.res₃.cochainComplexXIso q q rfl).inv)
         (zero_add _) ((q : ℤ) + 1) rfl (H.originalCycle_extended q f hf)))
-  have hh := h
-  rw [Pretriangulated.preadditiveCoyoneda_homologySequenceδ_apply] at hh
-  dsimp only [DerivedCategory.triangleOfSES, Triangle.mk_mor₃] at hh
+  let T := DerivedCategory.triangleOfSES H.extended_shortExact
+  let A : (DerivedCategory C)ᵒᵖ :=
+    op (DerivedCategory.Q.obj ((CochainComplex.singleFunctor C 0).obj Z))
+  let z : A.unop ⟶ T.obj₃⟦(q : ℤ)⟧ :=
+    Cocycle.mappedShiftedHom DerivedCategory.Q
+      (Cocycle.fromSingleMk (f ≫ (H.res₃.cochainComplexXIso q q rfl).inv)
+        (zero_add _) ((q : ℤ) + 1) rfl (H.originalCycle_extended q f hf))
+  have hd := Pretriangulated.preadditiveCoyoneda_homologySequenceδ_apply
+    (C := DerivedCategory C) (A := A) T (q : ℤ) ((q : ℤ) + 1) rfl z
+  have hh := hd.symm.trans h
+  dsimp only [T, DerivedCategory.triangleOfSES, Triangle.mk_mor₃] at hh
   dsimp only [asIso, Triangle.mk_obj₁] at ht hh
   have hh' := congrArg (fun t => t ≫
     (CategoryTheory.inv (DerivedCategory.Q.map H.res₁.ι'))⟦(q : ℤ) + 1⟧') hh
