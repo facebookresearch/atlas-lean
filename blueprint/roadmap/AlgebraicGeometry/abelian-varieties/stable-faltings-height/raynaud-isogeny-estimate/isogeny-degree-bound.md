@@ -2,7 +2,7 @@
 
 Let $K$ be a number field and $u_K \colon A \to B$ an
 [isogeny](../../isogenies-of-abelian-schemes.md) of degree $d$ between
-[abelian varieties](../../../not-yet-classified/abelian-schemes/abelian-scheme.md) over $K$, with
+[abelian varieties](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over $K$, with
 Néron models $\mathcal{A}$ and $\mathcal{B}$, and let $\deg(\omega_{\mathcal{A}})$ and
 $\deg(\omega_{\mathcal{B}})$ be as in the [degree formula](degree-formula-for-an-isogeny.md).
 

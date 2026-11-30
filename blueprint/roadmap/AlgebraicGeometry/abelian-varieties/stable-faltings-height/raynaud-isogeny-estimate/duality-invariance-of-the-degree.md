@@ -1,7 +1,7 @@
 # Duality invariance of the degree of an abelian variety
 
 Let $K$ be a number field with ring of integers $\mathcal{O}$, $A$ an
-[abelian variety](../../../not-yet-classified/abelian-schemes/abelian-scheme.md) over $K$, $A^\vee$
+[abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over $K$, $A^\vee$
 its [dual abelian variety](../../dual-abelian-variety.md), and $\mathcal{A}$, $\mathcal{A}'$ the
 [Néron models](../../neron-model.md) of $A$ and $A^\vee$ over $\mathcal{O}$. Then the Arakelov
 invertible sheaves $\omega_{\mathcal{A}}^{\otimes 2}$ and $\omega_{\mathcal{A}'}^{\otimes 2}$, with

@@ -1,7 +1,7 @@
 # Archimedean factor of the different of an isogeny
 
 Let $K$ be a number field and $u_K \colon A \to B$ an [isogeny](../../isogenies-of-abelian-schemes.md)
-of degree $d$ between [abelian varieties](../../../not-yet-classified/abelian-schemes/abelian-scheme.md)
+of degree $d$ between [abelian varieties](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md)
 of dimension $g$ over $K$, with [different](different-of-an-isogeny.md) $\mathcal{D}_u$ and
 $\omega_u = \omega_{\mathcal{A}} \otimes \omega_{\mathcal{B}}^{-1} = \mathcal{D}_u^{-1}$. For an
 embedding $\sigma \colon K \to \mathbb{C}$, $\omega_{\mathcal{A}} \otimes_\sigma \mathbb{C} =

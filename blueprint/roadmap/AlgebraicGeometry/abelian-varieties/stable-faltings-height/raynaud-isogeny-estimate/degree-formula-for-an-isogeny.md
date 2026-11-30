@@ -8,7 +8,7 @@ $$\widehat{\deg}(\omega) = \log \# \bigl( \omega / s \mathcal{O} \bigr) - \sum_{
 \mathbb{C}} \log \|s\|_\sigma$$
 
 for any nonzero $s \in \omega$, which does not depend on $s$ by the product formula. For an
-[abelian variety](../../../not-yet-classified/abelian-schemes/abelian-scheme.md) $A$ of dimension
+[abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) $A$ of dimension
 $g$ over $K$ with [Néron model](../../neron-model.md) $\mathcal{A}$, let $\deg(\omega_{\mathcal{A}})$
 be the Arakelov degree of $\omega_{\mathcal{A}} = \varepsilon^* \Omega^g_{\mathcal{A}/\mathcal{O}}$
 with the metrics of the [stable Faltings height](../faltings-height.md).
