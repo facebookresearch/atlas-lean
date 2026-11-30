@@ -38,7 +38,7 @@ same argument covers constant carrying capacity with `p = 1`.
   Cushing-Henson conjectures*, Journal of Difference Equations and Applications 11 (2005),
   337–346, §4, the fixed-point argument for the first conjecture.
 * Stevo Stević, *A Short Proof of the Cushing-Henson Conjecture*, Discrete Dynamics in Nature
-  and Society (2006), Article ID 37264, 1–5, §2, equations (1.2)–(1.4) and Remark 1.4.
+  and Society (2006), Article ID 37264, 1–5, equations (1.2)–(1.4) and Remark 1.4.
   The proof uses the reciprocal change of variables from this argument.
   https://doi.org/10.1155/DDNS/2006/37264
 * The homogeneous difference formula uses `IsAffineRecurrence.eq_pow_mul_add_geom_sum`
