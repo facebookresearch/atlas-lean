@@ -15,10 +15,10 @@ public import CSLibExt.Algorithms.Lean.MDP.SimulationLemma
 # The simulation lemma for action values
 
 Two finite MDPs `M` and `M̂` on the same states and actions, with the same rewards but different
-transition probabilities, give a stochastic policy `π` two action-value functions `Q^π` and `Q̂^π`
-(`stochQValue`). View action values as vectors indexed by state-action pairs and let
-`P^π((s, a), (s', a')) = P(s' | s, a) π(a' | s')` be the transition matrix on state-action pairs
-(`stateActionKernel`). This file proves:
+transition probabilities, give a stationary stochastic policy `π` two action-value functions
+`Q^π` and `Q̂^π` (`stochQValue`). For a discount `0 ≤ γ < 1`, view action values as vectors
+indexed by state-action pairs and let `P^π((s, a), (s', a')) = P(s' | s, a) π(a' | s')` be the
+matrix on state-action pairs (`stateActionKernel`). This file proves:
 
 * `stochQValue_sub_stochQValue_eq`: **the simulation lemma** in the form of Agarwal, Brantley,
   Jiang, Kakade and Sun, *Reinforcement Learning: Theory and Algorithms*, Lemma 2.2:
@@ -42,8 +42,10 @@ open Finset Matrix StochasticPolicy
 
 variable {S A : Type*} [Fintype S] [DecidableEq S] [Fintype A]
 
-/-- The transition matrix `P^π((s, a), (s', a')) = P(s' | s, a) π(a' | s')` on state-action pairs
-induced by the stochastic policy `π` (AJKS Section 1.1.2). -/
+/-- The matrix with entries `P^π((s, a), (s', a')) = P(s' | s, a) π(a' | s')` on state-action
+pairs induced by the stationary stochastic policy `π` (AJKS Section 1.1.2). When
+`M.Stochastic` holds, `stateActionKernel_mem` proves it is the transition matrix for the induced
+chain. -/
 def stateActionKernel (M : MDP S A ℝ) (π : StochasticPolicy S A) : Matrix (S × A) (S × A) ℝ :=
   fun p q => M.prob p.1 p.2 q.1 * π.prob q.1 q.2
 
@@ -85,7 +87,7 @@ private theorem gensim_a_kernel_sum {M M' : MDP S A ℝ} {γ : ℝ} (hM : M.Stoc
   rw [← stochValue_eq hM hγ0 hγ1 π s', ← stochValue_eq hM' hγ0 hγ1 π s']
 
 /-- **The simulation lemma** (AJKS Lemma 2.2): if the MDPs `M` and `M'` have the same rewards,
-then for every stochastic policy `π`, as vectors on state-action pairs,
+then for every stationary stochastic policy `π`, as vectors on state-action pairs,
 `Q^π_M - Q^π_{M'} = γ (I - γ P^π_{M'})⁻¹ (P_M - P_{M'}) V^π_M`. -/
 theorem stochQValue_sub_stochQValue_eq [DecidableEq A] (hr : M.reward = M'.reward)
     (π : StochasticPolicy S A) :
@@ -114,8 +116,8 @@ theorem stochQValue_sub_stochQValue_eq [DecidableEq A] (hr : M.reward = M'.rewar
 
 /-- **Model accuracy gives action-value accuracy** (AJKS Lemmas 2.2 and 2.3, as in the proof of
 Proposition 2.1): if `M` and `M'` have the same rewards, all in `[0, 1]`, and
-`∑ s', |P(s, a, s') - P'(s, a, s')| ≤ ε` for all `s, a`, then for every stochastic policy `π`,
-state `s` and action `a`, `|Q^π_M(s, a) - Q^π_{M'}(s, a)| ≤ γ ε / (1 - γ)²`. -/
+`∑ s', |P(s, a, s') - P'(s, a, s')| ≤ ε` for all `s, a`, then for every stationary stochastic
+policy `π`, state `s` and action `a`, `|Q^π_M(s, a) - Q^π_{M'}(s, a)| ≤ γ ε / (1 - γ)²`. -/
 theorem abs_stochQValue_sub_stochQValue_le (hr : M.reward = M'.reward)
     (hr01 : ∀ s a, 0 ≤ M.reward s a ∧ M.reward s a ≤ 1) {ε : ℝ}
     (hε : ∀ s a, ∑ s', |M.prob s a s' - M'.prob s a s'| ≤ ε) (π : StochasticPolicy S A) (s : S)
