@@ -24,7 +24,7 @@ order, rather than Lynch's unique-element-if-singleton-else-default rule).
 
 Why `f + 1` rounds suffice: with at most `f` crashes spread over `f + 1` rounds, some round is
 clean, so any value held by a correct process reaches every correct process and all of them
-decide the same minimum. `CrashConsensusRounds.f_add_one_le_of_solves` shows `f + 1` rounds are
+decide the same minimum. `CrashProtocol.f_add_one_le_of_solves` shows `f + 1` rounds are
 also necessary when there are at least `f + 2` processes and at least two values, so the bound is
 tight in that setting: FloodSet meets the lower bound exactly there, while fewer processes can
 suffice with fewer rounds.
@@ -45,8 +45,11 @@ suffice with fewer rounds.
 
 namespace Cslib.Distributed.CrashConsensus
 
-/-- The FloodSet protocol: the state pairs the input with the seen set; each round broadcasts
-the seen set; the decision is the minimum seen value. -/
+/-- The FloodSet protocol on a finite process type with linearly ordered values (minimum-rule
+variant): the state pairs the input with the seen set; each round broadcasts the seen set; the
+decision is the minimum of the seen set together with the own input (on reachable states the own
+input is always in the seen set, so this is the minimum seen value; carrying the input keeps
+`decide` total). -/
 def floodSet (G V : Type*) [Fintype G] [DecidableEq V] [LinearOrder V] :
     CrashProtocol G V (V × Finset V) (Finset V) where
   init _i v := (v, {v})
@@ -319,9 +322,7 @@ private theorem _fs_collapse (G V : Type*) [DecidableEq G] [Fintype G]
     rw [← hbase]
     exact _fs_mem_init G V x π (r + 1) i
 
-/-- FloodSet (Lynch, Distributed Algorithms, Chapter 6, §6.2.1) tolerating f crashes decides
-after f+1 rounds, matching the lower bound when there are at least f+2 processes and at least
-two values; fewer processes can need fewer rounds. -/
+/-- For a finite process type and linearly ordered values, with at most `f` crashes, any two correct processes agree after `f + 1` synchronous rounds, and each correct process decides some process's input. -/
 theorem floodSet_solves (G V : Type*) [DecidableEq G] [Fintype G] [DecidableEq V]
     [LinearOrder V] (f : ℕ) : (floodSet G V).Solves f (f + 1) := by
   intro x π hcard
