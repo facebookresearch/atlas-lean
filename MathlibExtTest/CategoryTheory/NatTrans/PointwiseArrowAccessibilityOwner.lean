@@ -68,4 +68,3 @@ theorem originalMappedArrows (F : B ⥤ C) (μ : Cardinal.{w}) [Fact μ.IsRegula
   exact F.mapArrow.isCardinalAccessible_toArrow μ
 
 end CategoryTheory.Functor.ArrowAccessibilityOwner
-

@@ -117,7 +117,13 @@ abbrev wMapWIdx {W W' : Jᵒᵖ ⥤ Type uW} (n : ℕ) (ψ : W ⟶ W') (p : WIdx
   ⟨p.1, ψ.app (Opposite.op p.1.right) p.2⟩
 
 /-- Degree `n` of the strict ordinary weighted bar: the coproduct of diagram values at
-left endpoints, indexed over weighted chains. -/
+left endpoints, indexed over weighted chains.
+
+For an ordinary contravariant weight `W : Jᵒᵖ ⥤ Type` and a covariant diagram
+`F : J ⥤ C`, the indices are pairs `(s, w)` with `w` over the right endpoint
+of the chain `s`. Whenever the corresponding coproduct exists in `C`, its
+summand at `(s, w)` is `F(s.left)`. The weight is Type-valued and the
+coefficient construction is an ordinary coproduct. -/
 noncomputable def wbarObj (W : Jᵒᵖ ⥤ Type uW) (F : J ⥤ C) (n : ℕ)
     [Limits.HasCoproduct (fun p : WIdx J W n => F.obj p.1.left)] : C :=
   ∐ fun p : WIdx J W n => F.obj p.1.left

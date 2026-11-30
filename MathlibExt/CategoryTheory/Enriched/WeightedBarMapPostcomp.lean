@@ -64,7 +64,6 @@ noncomputable def wbarObjMapIso (n : ℕ)
   Limits.PreservesCoproduct.iso G (fun p : WIdx J W n => F.obj p.1.left)
 
 /-- The inverse direction is the coproduct comparison map. -/
-@[nolint unusedArguments]
 theorem wbarObjMapIso_inv_eq (n : ℕ)
     [Limits.HasCoproduct (fun p : WIdx J W n => F.obj p.1.left)]
     [Limits.HasCoproduct (fun p : WIdx J W n => (F ⋙ G).obj p.1.left)]
@@ -72,8 +71,14 @@ theorem wbarObjMapIso_inv_eq (n : ℕ)
     [Limits.PreservesColimit
       (Discrete.functor (fun p : WIdx J W n => F.obj p.1.left)) G] :
     (wbarObjMapIso (G := G) n).inv =
-      Limits.sigmaComparison G (fun p : WIdx J W n => F.obj p.1.left) :=
-  rfl
+      Limits.sigmaComparison G (fun p : WIdx J W n => F.obj p.1.left) := by
+  rename_i hF hFG hGF hPres
+  apply @Limits.Sigma.hom_ext (WIdx J W n) D _
+    (fun p : WIdx J W n => (F ⋙ G).obj p.1.left) hFG _ _ _
+  intro p
+  trans G.map (Limits.Sigma.ι (fun p : WIdx J W n => F.obj p.1.left) p)
+  · exact Limits.IsColimit.comp_coconePointUniqueUpToIso_inv _ _ (Discrete.mk p)
+  · exact (Limits.ι_comp_sigmaComparison G _ p).symm
 
 /-- Coproduct-inclusion law for the inverse direction. -/
 theorem wbarObjMapIso_inv_ι (n : ℕ)

@@ -80,7 +80,6 @@ variable {C : Type uC} [Category.{vC} C]
 /-- Interior omission fixes the zeroth vertex: omitting at `i ≠ 0` preserves
 the left endpoint object. This is the left-endpoint transport used by interior
 face coefficients. -/
-@[simp]
 theorem wOmitInner_obj_zero {n : ℕ} [NeZero (n + 1)] {i : Fin (n + 2)}
     (hi0 : i ≠ 0) (s : SrepBridge.SrepIdx J (n + 1)) :
     ((StrictOmitDup.omitAt i).obj s).obj 0 = s.obj 0 :=
@@ -89,7 +88,6 @@ theorem wOmitInner_obj_zero {n : ℕ} [NeZero (n + 1)] {i : Fin (n + 2)}
 /-- Interior omission fixes the last vertex: omitting at `i ≠ Fin.last _`
 preserves the right endpoint object. This is the right-endpoint transport used
 by interior face weight elements. -/
-@[simp]
 theorem wOmitInner_obj_last {n : ℕ} {i : Fin (n + 2)}
     (hiLast : i ≠ Fin.last (n + 1)) (s : SrepBridge.SrepIdx J (n + 1)) :
     ((StrictOmitDup.omitAt i).obj s).obj (Fin.last n) =
@@ -99,7 +97,6 @@ theorem wOmitInner_obj_last {n : ℕ} {i : Fin (n + 2)}
 /-- Duplication fixes the zeroth vertex unconditionally: duplicating at any
 position preserves the left endpoint object. This is the left-endpoint
 transport used by interior degeneracy coefficients. -/
-@[simp]
 theorem wDupInner_obj_zero {n : ℕ} [NeZero (n + 1)] {i : Fin (n + 1)}
     (s : SrepBridge.SrepIdx J n) :
     ((StrictOmitDup.dupAt i).obj s).obj 0 = s.obj 0 :=
@@ -108,7 +105,6 @@ theorem wDupInner_obj_zero {n : ℕ} [NeZero (n + 1)] {i : Fin (n + 1)}
 /-- Duplication fixes the last vertex unconditionally: duplicating at any
 position preserves the right endpoint object. This is the right-endpoint
 transport used by interior degeneracy weight elements. -/
-@[simp]
 theorem wDupInner_obj_last {n : ℕ} {i : Fin (n + 1)}
     (s : SrepBridge.SrepIdx J n) :
     ((StrictOmitDup.dupAt i).obj s).obj (Fin.last (n + 1)) =

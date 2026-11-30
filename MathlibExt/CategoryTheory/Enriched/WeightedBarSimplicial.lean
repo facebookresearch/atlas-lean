@@ -37,7 +37,14 @@ variable {C : Type uC} [Category.{vC} C]
 variable (W : Jᵒᵖ ⥤ Type uW) (F : J ⥤ C)
 variable [∀ n, Limits.HasCoproduct (fun p : WIdx J W n => F.obj p.1.left)]
 
-/-- The strict ordinary weighted bar as a genuine simplicial object. -/
+/-- The strict ordinary weighted bar as a genuine simplicial object.
+
+With an ordinary weight `W : Jᵒᵖ ⥤ Type` and diagram `F : J ⥤ C`, assume the
+weighted-chain coproduct exists in every degree. The six simplicial identities
+assemble these ordinary coproducts into a functor from the opposite simplex
+category to `C`. The first outer face acts on the left diagram coefficient,
+and the last outer face acts on the right weight element. Day convolution's
+weighted-end right adjoints have a separate enriched construction. -/
 noncomputable def wbarSimplicial : SimplicialObject C :=
   (wbarData W F).toSimplicialObject
 
