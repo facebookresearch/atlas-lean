@@ -275,7 +275,7 @@ private lemma product_postcomp {B B' : H} [MonObj B] [MonObj B']
     cast (congrArg (HomComplex.Cochain I B') (zero_add (0 : ℤ)))
       (conv (z.comp (HomComplex.Cochain.ofHom φ) (add_zero 0))
         (z'.comp (HomComplex.Cochain.ofHom φ) (add_zero 0)))
-  rw [cochain_cast_postcomp]
+  rw [cochain_cast_postcomp (zero_add (0 : ℤ)) (conv z z') φ]
   exact congrArg
     (cast (congrArg (HomComplex.Cochain I B') (zero_add (0 : ℤ))))
     (CochainComplex.conv_postcomp z z' φ)
@@ -338,7 +338,8 @@ example : measure 0 (product ((-1 : ℤˣ) • f) g) = -2 := by
     have hscalar := congrArg
       (cast (congrArg (HomComplex.Cochain I A) (zero_add (0 : ℤ))))
       (CochainComplex.conv_smul_left (-1 : ℤˣ) f g)
-    simpa only [product, cochain_cast_units_smul] using hscalar
+    rw [cochain_cast_units_smul (zero_add (0 : ℤ)) (-1 : ℤˣ) (conv f g)] at hscalar
+    exact hscalar
   rw [hs]
   simp only [Units.neg_smul, one_smul, map_neg]
   rw [product_first_value]
@@ -348,7 +349,8 @@ example : measure 0 (product f ((-1 : ℤˣ) • g)) = -2 := by
     have hscalar := congrArg
       (cast (congrArg (HomComplex.Cochain I A) (zero_add (0 : ℤ))))
       (CochainComplex.conv_smul_right (-1 : ℤˣ) f g)
-    simpa only [product, cochain_cast_units_smul] using hscalar
+    rw [cochain_cast_units_smul (zero_add (0 : ℤ)) (-1 : ℤˣ) (conv f g)] at hscalar
+    exact hscalar
   rw [hs]
   simp only [Units.neg_smul, one_smul, map_neg]
   rw [product_first_value]
@@ -360,8 +362,21 @@ example : product (product f g) h = product f (product g h) ∧
       (cast (congrArg (HomComplex.Cochain I A)
         (show (0 : ℤ) + (0 + 0) = 0 by decide)))
       (CochainComplex.conv_assoc f g h)
-    simpa only [product, cochain_cast_conv_left, cochain_cast_conv_right,
-      cochain_cast_trans] using hassoc
+    rw [cochain_cast_trans (add_assoc (0 : ℤ) 0 0)
+      (show (0 : ℤ) + (0 + 0) = 0 by decide) (conv (conv f g) h)] at hassoc
+    change cast (congrArg (HomComplex.Cochain I A) (zero_add (0 : ℤ)))
+        (conv (cast (congrArg (HomComplex.Cochain I A) (zero_add (0 : ℤ)))
+          (conv f g)) h) =
+      cast (congrArg (HomComplex.Cochain I A) (zero_add (0 : ℤ)))
+        (conv f (cast (congrArg (HomComplex.Cochain I A) (zero_add (0 : ℤ)))
+          (conv g h)))
+    rw [cochain_cast_conv_left (zero_add (0 : ℤ)) (conv f g) h,
+      cochain_cast_conv_right (zero_add (0 : ℤ)) f (conv g h)]
+    rw [cochain_cast_trans (congrArg (fun n : ℤ => n + 0) (zero_add (0 : ℤ)))
+        (zero_add (0 : ℤ)) (conv (conv f g) h),
+      cochain_cast_trans (congrArg (fun n : ℤ => 0 + n) (zero_add (0 : ℤ)))
+        (zero_add (0 : ℤ)) (conv f (conv g h))]
+    exact hassoc
   · change scalarProbe (projection 2 (product (product f g) h)) = 6
     rw [projection_product, projection_product]
     rw [show projection 2 f = firstWeights 2 • scalarUnit from
