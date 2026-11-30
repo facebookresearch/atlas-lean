@@ -15,6 +15,7 @@ public import MathlibExt.NumberTheory.IteratedRemainderSet
 public import MathlibExt.NumberTheory.PrimeSquareTail
 public import MathlibExt.NumberTheory.RemainderSet
 public import MathlibExt.NumberTheory.RemainderSetBoundsCardLeastPrimeFactorIntervalError
+public import MathlibExt.NumberTheory.RemainderSetBoundsPrimeCounting
 
 /-!
 # Bounds for sets of remainders (statements)
@@ -26,11 +27,12 @@ Remainders*, Journal of Integer Sequences 29 (2026), Article 26.1.4.
 structural lemmas, its `O(log log n)` drop bound, and its iterated-set bounds are proved in
 `FormalizedPapers/NumberTheory/BaraskarVukusic2026` (there `S 1 n` is this `remainderSet n`);
 `WantedExt` and `MathlibExt` may not import `FormalizedPapers`, so the set is restated in
-`MathlibExt.NumberTheory.RemainderSet`, which also proves the unbounded drops. This file states
-the remaining results that `FormalizedPapers` does not prove: the asymptotic
-`s(n) = cn + O(n/(log n log log n))`, the theorem on consecutive differences, and one
-auxiliary analytic lemma; the other auxiliary analytic lemma, `card_leastPrimeFactor_interval_error`,
-is proved in `MathlibExt.NumberTheory.RemainderSetBoundsCardLeastPrimeFactorIntervalError`.
+`MathlibExt.NumberTheory.RemainderSet`, which also proves the theorem on consecutive
+differences. This file states the asymptotic `s(n) = cn + O(n/(log n log log n))`.
+The upper bound on the prime-counting function is proved in
+`MathlibExt.NumberTheory.RemainderSetBoundsPrimeCounting`. The auxiliary lemma
+`card_leastPrimeFactor_interval_error` is proved in
+`MathlibExt.NumberTheory.RemainderSetBoundsCardLeastPrimeFactorIntervalError`.
 The inverse-prime-square tail bound is proved in
 `MathlibExt.NumberTheory.PrimeSquareTail`. The iterated remainder sets `S_j(n)` are defined, and
 Lemma 19 (`S_j(n)` versus the Pierce length `P(n)`, in corrected form) is proved, in
@@ -84,30 +86,6 @@ public theorem_wanted remainderCount_asymptotic :
         (fun n : ℕ => (n : ℝ) / (Real.log n * Real.log (Real.log n))) ∧
       Filter.Tendsto (fun n : ℕ => (remainderCount n : ℝ) / n) Filter.atTop
         (nhds remainderConstant)
-
-/-- **Consecutive differences of the number of remainders.** Let $s(n)$ be the number of
-distinct remainders $n \bmod k$ with $1 \le k \le \lfloor n/2 \rfloor$. Then
-$s(n+1) \le s(n) + 1$ for every $n \ge 1$; there is a real constant $C$ with
-$s(n) - C \log \log n \le s(n+1)$ for all sufficiently large $n$; and for every natural number
-$M$ there are infinitely many $n$ with $s(n+1) + M \le s(n)$, that is,
-$\liminf_{n \to \infty} (s(n+1) - s(n)) = -\infty$.
-
-Source: Omkar Baraskar and Ingrid Vukusic, *Bounds for Sets of Remainders*, Journal of
-Integer Sequences 29 (2026), Article 26.1.4, Theorem 2 (`thm:diffs`). -/
-public theorem_wanted remainderCount_consecutive_differences :
-    (∀ n, 1 ≤ n → remainderCount (n + 1) ≤ remainderCount n + 1) ∧
-      (∃ C : ℝ, ∀ᶠ n : ℕ in Filter.atTop,
-        (remainderCount n : ℝ) - C * Real.log (Real.log n) ≤ remainderCount (n + 1)) ∧
-      ∀ M : ℕ, ∃ᶠ n in Filter.atTop, remainderCount (n + 1) + M ≤ remainderCount n
-
-/-- **Upper bound $1.3\, n / \log n$ for the prime-counting function.** For every natural
-number $n \ge 2$, the number $\pi(n)$ of primes at most $n$ satisfies
-$\pi(n) \le 1.3\, n / \log n$, where $\log$ is the natural logarithm.
-
-Source: Omkar Baraskar and Ingrid Vukusic, *Bounds for Sets of Remainders*, Journal of
-Integer Sequences 29 (2026), Article 26.1.4, Lemma 7 (`lem:primecounting_ub`). -/
-public theorem_wanted primeCounting_le_thirteen_tenths {n : ℕ} (hn : 2 ≤ n) :
-    (Nat.primeCounting n : ℝ) ≤ 13 / 10 * n / Real.log n
 
 /-- **The first iterated remainder set is the remainder set.** For every natural number $n$, the
 iterated remainder set $S_1(n)$ equals the remainder set
