@@ -318,8 +318,12 @@ example : detectorNeg.hom ((recoveredHomotopy.hom 0 (-1)).hom unitVector) = -1 :
   have hd : cone.d (-1) 0 ≫ detector0 = detectorNeg := by
     have h := CochainComplex.mappingCone.d_snd_v (𝟙 stalk) (-1) 0 rfl
     dsimp only [cone, detector0, detectorNeg, stalk, HomologicalComplex.single] at h ⊢
-    simpa only [HomologicalComplex.id_f, HomologicalComplex.single_obj_d,
-      Category.comp_id, comp_zero, add_zero] using h
+    simp only [HomologicalComplex.id_f, HomologicalComplex.single_obj_d,
+      Category.comp_id, comp_zero] at h
+    have ht : cone.d (-1) 0 ≫ detector0 =
+        detectorNeg + (0 : cone.X (-1) ⟶ Q) := by
+      exact h
+    exact ht.trans (add_zero detectorNeg)
   have he := congrArg (fun f : cone.X 0 ⟶ cone.X 0 => f ≫ detector0) hc
   rw [Preadditive.add_comp, Category.assoc, hd, Category.id_comp, zero_comp] at he
   have hv := ConcreteCategory.congr_hom he unitVector
