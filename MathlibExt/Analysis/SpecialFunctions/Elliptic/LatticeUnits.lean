@@ -33,10 +33,13 @@ Call `L` *square* if it is homothetic to the period pair `PeriodPair.square = (1
 The `j`-invariants of these lattices are in
 `MathlibExt.Analysis.SpecialFunctions.Elliptic.LatticeUnitsJInvariant`.
 
-The proof is lattice algebra. If `c • Λ = Λ`, then `c` is a root of a monic integer quadratic and
-so is `c⁻¹`; this forces `c = ±1` or `|c| = 1` with `2 Re c ∈ {-1, 0, 1}`. In the latter cases a
-shortest nonzero vector `ℓ` of `Λ` and its image under `i` or `ρ` generate `Λ`, by rounding
-coordinates.
+The proof is lattice algebra. Suppose `c • Λ = Λ`, so that `c⁻¹ • Λ = Λ` as well. If `c` is real,
+then `c` and `c⁻¹` are integers, because the periods are linearly independent over `ℝ`; hence
+`c = ±1`. If `c` is not real, then `c` and `c⁻¹` are roots of monic integer quadratics whose
+constant terms are `|c| ^ 2` and `|c| ^ (-2)`. These are positive integers inverse to each other,
+so both equal `1`; then the integer trace `2 Re c` lies strictly between `-2` and `2`, so
+`2 Re c ∈ {-1, 0, 1}`. In these non-real cases a shortest nonzero vector `ℓ` of `Λ` and its image
+under `i` or `ρ` generate `Λ`, by rounding coordinates.
 
 ## Main declarations
 
