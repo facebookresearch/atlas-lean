@@ -46,3 +46,13 @@ This node has no prerequisites.
 - A. P. Ogg, *On a convolution of L-series*, Invent. Math. 7 (1969), 297–312: Proposition, p. 305, as the proof of
   Rankin's Euler product records it, in Ogg's normalization, with its proof by cross-multiplication left to the reader;
   not read here.
+- P. Garrett, *Basic Rankin–Selberg*, lecture notes, July 9, 2010,
+  [pdf](https://www-users.cse.umn.edu/~garrett/m/v/basic_rankin_selberg.pdf): proof of Corollary [0.0.2], pp. 3–4. For the
+  numbers $\alpha, \beta$ and $\gamma, \delta$ attached at a prime $p$ to two normalized Hecke eigenforms for
+  $\mathrm{SL}_2(\mathbb{Z})$, with $\alpha \ne \beta$, $\gamma \ne \delta$ and $X = p^{-s}$, it sums four geometric series and obtains
+  $\sum_{\ell \ge 0} X^\ell \cdot \frac{\alpha^{\ell+1} - \beta^{\ell+1}}{\alpha - \beta} \cdot \frac{\gamma^{\ell+1} - \delta^{\ell+1}}{\gamma - \delta}
+  = \frac{1 - \alpha\beta\gamma\delta X^2}{(1 - \alpha\gamma X)(1 - \alpha\delta X)(1 - \beta\gamma X)(1 - \beta\delta X)}$, where
+  $(\alpha^{\ell+1} - \beta^{\ell+1})/(\alpha - \beta) = h_\ell(\alpha, \beta)$. Its computation is algebraic and holds for all
+  complex $\alpha \ne \beta$, $\gamma \ne \delta$. The identity of this page follows for arbitrary elements of a commutative ring:
+  the coefficient of each $X^r$ in the difference of its two sides is a polynomial over $\mathbb{Z}$ in
+  $\alpha, \beta, \gamma, \delta$ that vanishes at all complex $\alpha \ne \beta$, $\gamma \ne \delta$, hence is zero.
