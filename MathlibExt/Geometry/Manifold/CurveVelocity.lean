@@ -33,6 +33,7 @@ curve with velocity `v` at time `0` that stays in the chart target when `c > 0` 
 ## References
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Proposition 3.23 (boundaryless case).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
