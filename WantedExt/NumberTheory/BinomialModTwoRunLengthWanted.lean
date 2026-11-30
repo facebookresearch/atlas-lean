@@ -17,6 +17,7 @@ public import MathlibExt.NumberTheory.LucasSequence
 public import MathlibExt.NumberTheory.PadovanSequence
 public import MathlibExt.NumberTheory.RunLengthTransformLinearRecurrence
 public import MathlibExt.NumberTheory.BinomialModTwoRunLengthRunLengthTransformChooseAddSubSucc
+public import MathlibExt.NumberTheory.BinomialParityDoubledRunLength
 
 /-!
 # Sums of products of binomial coefficients mod 2 as run length transforms
@@ -69,18 +70,6 @@ Sequences*, INTEGERS 24 (2024), Article A73, Theorem 7. -/
 public theorem_wanted runLengthTransform_choose_sub_six_mul_narayanaCows (n : ℕ) :
     ((∑ k ∈ Finset.range (n + 1), ((n - k).choose (6 * k) * n.choose k) % 2 : ℕ) : ℤ) =
       runLengthTransform (fun i => (narayanaCowsSequence (i + 1) : ℤ)) n
-
-/-- **Sum of $\binom{n+3k}{6k}\binom{n}{k} \bmod 2$ as a run length transform.** For every
-natural number $n$, the sum $\sum_{k=0}^{n} \bigl(\binom{n+3k}{6k}\binom{n}{k} \bmod 2\bigr)$
-equals the value at $n$ of the run length transform of the sequence
-$S(i) = \lfloor i / 2 \rfloor + 1$ of doubled positive integers $1, 1, 2, 2, 3, 3, \dots$.
-
-Source: Narad Rampersad and Max Wiebe, *Sums of Products of Binomial Coefficients Mod 2 and
-2-Regular
-Sequences*, INTEGERS 24 (2024), Article A73, Theorem 8. -/
-public theorem_wanted runLengthTransform_choose_add_three_mul_six_mul_doubled (n : ℕ) :
-    ((∑ k ∈ Finset.range (n + 1), ((n + 3 * k).choose (6 * k) * n.choose k) % 2 : ℕ) : ℤ) =
-      runLengthTransform (fun i => (i / 2 + 1 : ℤ)) n
 
 /-- **Sum of $\binom{n+2k}{2n-k}\binom{n}{k} \bmod 2$ as a run length transform.** For every
 natural number $n$, the sum $\sum_{k=0}^{n} \bigl(\binom{n+2k}{2n-k}\binom{n}{k} \bmod 2\bigr)$
@@ -152,6 +141,7 @@ Sequences*, INTEGERS 24 (2024), Article A73, Theorem 15. -/
 public theorem_wanted runLengthTransform_choose_eight_mul_sub_period_three (n : ℕ) :
     ((∑ k ∈ Finset.range (n + 1), ((8 * k - 2 * n).choose (n + k) * n.choose k) % 2 : ℕ) : ℤ) =
       runLengthTransform (fun i => if i % 3 = 2 then 0 else 1) n
+
 
 /-- **Binomial parity sums detect run length divisibility.** For all natural numbers $m$ and $n$,
 the sum
