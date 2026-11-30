@@ -49,6 +49,7 @@ This file adds three results on the growth of groups, in terms of the growth fun
 * J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Exercise 12.31 (free groups of rank
   two do not have polynomial growth) and the counting step of Problem 12-11, used in the proof of
   Milnor's theorem (Theorem 12.29).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
