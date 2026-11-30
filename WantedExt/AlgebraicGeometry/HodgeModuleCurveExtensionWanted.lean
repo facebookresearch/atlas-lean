@@ -12,8 +12,8 @@ public import Mathlib.Algebra.Homology.QuasiIso
 public import Mathlib.Algebra.Homology.Single
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import MathlibExt.AlgebraicGeometry.HodgeModuleCurveExtension
-public import MathlibExt.AlgebraicGeometry.HodgeModuleCurveExtensionDeligneLatticeHodgeSpecialization
 public import MathlibExt.AlgebraicGeometry.HodgeModuleCurveExtensionMinimalExtensionNoBoundaryQuotient
+public import MathlibExt.AlgebraicGeometry.HodgeModuleCurveExtensionDeligneLatticeHodgeSpecialization
 
 /-!
 # The unipotent curve Hodge-module boundary construction
@@ -43,6 +43,7 @@ public theorem_wanted minimal_extension_good_hodge_filtration
     (H : PolarizedPeriodVariation C e w) (b : ℕ) (hb : 0 < b)
     (hT : (H.rationalDeck.toLinearMap - 1) ^ b = 0)
     (E : PeriodExtension C e H b) : GoodHodgeFiltration C e H b E
+
 
 /-- The local minimal-extension de Rham complex realizes the IC boundary
 stalk: its unshifted degree-zero cohomology is exactly the horizontal
