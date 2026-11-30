@@ -1,5 +1,9 @@
 # Featherweight Java type soundness
 
+Featherweight Java: its core calculus and the proof of its type soundness.
+
+- [Featherweight Java core](featherweight-java-core/README.md)
+
 ## Stuck casts
 
 - [Cast Stuck](cast-stuck.md)
