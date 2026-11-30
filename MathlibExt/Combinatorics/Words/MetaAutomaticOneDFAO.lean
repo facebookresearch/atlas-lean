@@ -11,7 +11,7 @@ module
 public import Mathlib.Data.Nat.Digits.Defs
 public import MathlibExt.Combinatorics.Words.CobhamUniformMorphism
 public import MathlibExt.Combinatorics.Words.MetaAutomaticOne
-import Mathlib.Data.Fintype.Pi
+import Mathlib.Data.List.GetD
 import Mathlib.Data.Nat.Digits.Lemmas
 import Mathlib.Tactic.FinCases
 import MathlibExt.Combinatorics.Words.MetaAutomaticOneInitialValues
@@ -22,17 +22,18 @@ import MathlibExt.Combinatorics.Words.MetaAutomaticOneInitialValues
 The state is the encoded pair $(\mathcal{M}_1(n), b(n))$, where
 $b(n) = \mathcal{M}_1(2n + 1 - \mathcal{M}_1(n))$. The joint recurrence gives the transitions
 at positive indices, and the four transitions from the initial pair are checked separately.
-The same transitions give a least-significant-digit-first automaton by storing a composition
-of state maps, so it works on every representation, including those padded with high zeros.
+The transition rows form a prolongable $4$-uniform morphism. Cobham's characterization then
+gives automaticity for least-significant-digit-first representations, including those padded
+with high zeros.
 
 ## References
 
 * John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of Integer Sequences
   29 (2026), Article 26.4.1, pp. 1–23. Lemma 12 and Theorem 13 (§3.1, pp. 8–10).
   The proof uses `MetaMathlibExt.metaAutomaticOne_pair_closure` for Lemma 12.
-* The function-state construction follows the argument of `auto_of_morphic` in
-  `MathlibExt.Combinatorics.Words.CobhamUniformMorphism` (using a single fold invariant
-  rather than the separate private `foldlEq` and `morphComp_val` lemmas).
+* `MetaMathlibExt.cobham_automatic_iff_uniform_morphic`, from
+  `MathlibExt.Combinatorics.Words.CobhamUniformMorphism`, gives the least-significant-digit-first
+  automaton from the uniform morphism.
 -/
 
 namespace MetaMathlibExt
@@ -107,29 +108,15 @@ private theorem stateAt_digits (n : ℕ) :
     exact he.symm
 
 private theorem automaticFromTransitions : IsKAutomaticSequence 4 metaAutomaticOne := by
-  classical
-  let e := Fintype.equivFin (Fin 4 → Fin 4)
-  -- A low digit acts on the state supplied by the unread higher digits.
-  let step (g : Fin (Fintype.card (Fin 4 → Fin 4))) (d : Fin 4) :=
-    e (fun q => e.symm g (transition q d))
-  have run (ds : List (Fin 4)) (g : Fin (Fintype.card (Fin 4 → Fin 4))) :
-      e.symm (ds.foldl step g) 0 = e.symm g (stateAt (baseWordValueLSD ds)) := by
-    induction ds generalizing g with
-    | nil =>
-      change e.symm g 0 = e.symm g (stateAt 0)
-      rw [stateAt_zero]
-    | cons d ds ih =>
-      rw [List.foldl_cons, ih]
-      simp only [step, Equiv.symm_apply_apply]
-      change e.symm g (transition (stateAt (baseWordValueLSD ds)) d) =
-        e.symm g (stateAt (d.val + 4 * baseWordValueLSD ds))
-      rw [Nat.add_comm d.val, stateAt_append_digit]
-  refine ⟨by decide, _, Fintype.card_pos_iff.mpr ⟨id⟩, e id, step,
-    fun g => decide ((e.symm g 0).val % 2 = 1), ?_⟩
-  intro n ds hds
-  change decide ((e.symm (ds.foldl step (e id)) 0).val % 2 = 1) = metaAutomaticOne n
-  rw [run, hds, Equiv.symm_apply_apply]
-  exact (stateAt_output n).symm
+  apply (cobham_automatic_iff_uniform_morphic metaAutomaticOne (by decide : 2 ≤ 4)).2
+  refine ⟨by decide, 4, by decide, fun q => List.ofFn (transition q), fun _ => List.length_ofFn,
+    0, [1, 1, 2], by decide, by decide, stateAt, stateAt_zero, ?_,
+    fun q => decide (q.val % 2 = 1), stateAt_output⟩
+  intro n j hj
+  have hj' : j < (List.ofFn (transition (stateAt n))).length := by
+    simpa only [List.length_ofFn] using hj
+  rw [List.getD_eq_getElem _ _ hj', List.getElem_ofFn]
+  exact (stateAt_append_digit n ⟨j, hj⟩).symm
 
 /-- **An automaton for the meta-automatic sequence $\mathcal{M}_1$.** The meta-automatic sequence
 $\mathcal{M}_1$ is $4$-automatic. Moreover, let $\delta$ be the transition map on the states
