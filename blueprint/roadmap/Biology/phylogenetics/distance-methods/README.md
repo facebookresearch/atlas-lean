@@ -7,3 +7,8 @@ Tree reconstruction from pairwise distances and its statistical behaviour: neigh
 - [Neighbor joining and balanced minimum evolution](neighbor-joining-and-balanced-minimum-evolution/README.md)
 - [Pauplin's formula and balanced minimum evolution](pauplin-s-formula-and-balanced-minimum-evolution/README.md)
 - [Pulley principle, LogDet distances and Felsenstein zone](pulley-principle-logdet-distances-and-felsenstei/README.md)
+- [Computational geometry of BHV Fréchet means](computational-geometry-of-bhv-frechet-means/README.md)
+- [Polyhedral covers of BHV tree space](polyhedral-covers-of-bhv-tree-space/README.md)
+- [Principal geodesic analysis in BHV tree space](principal-geodesic-analysis-in-bhv-tree-space/README.md)
+- [Tree-space geometry near a polytomy](tree-space-geometry-near-a-polytomy/README.md)
+- [Tree reconstruction, rates, and comparisons](tree-reconstruction-rates-and-comparisons/README.md)
