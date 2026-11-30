@@ -26,5 +26,3 @@ Epidemic models coupled to human behavior and interventions: behavioral feedback
 - [Pulse vaccination of logistic SI models](pulse-vaccination-of-logistic-si-models/README.md)
 - [SAIRS model with asymptomatic transmission and vaccination](sairs-model-with-asymptomatic-transmission-and-vaccination/README.md)
 
-- [Games and behaviour in epidemics](games-and-behaviour-in-epidemics/README.md)
-- [Optimal and feedback control of epidemics](optimal-and-feedback-control-of-epidemics/README.md)
