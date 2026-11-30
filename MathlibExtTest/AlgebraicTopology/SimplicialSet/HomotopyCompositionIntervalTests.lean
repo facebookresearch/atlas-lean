@@ -58,7 +58,7 @@ private def H : SSet.Homotopy zeroMap (𝟙 D) where
     funext n
     rcases n with ⟨⟨n⟩⟩
     apply ConcreteCategory.hom_ext
-    funext x
+    intro x
     apply SSet.stdSimplex.ext
     intro i
     change min (x i) (0 : Fin 2) = 0
@@ -68,7 +68,7 @@ private def H : SSet.Homotopy zeroMap (𝟙 D) where
     funext n
     rcases n with ⟨⟨n⟩⟩
     apply ConcreteCategory.hom_ext
-    funext x
+    intro x
     apply SSet.stdSimplex.ext
     intro i
     change min (x i) (1 : Fin 2) = x i
