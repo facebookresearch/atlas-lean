@@ -11,3 +11,8 @@ Epidemic models coupled to human behavior and interventions: behavioral feedback
 - [Forest malaria with cyclic migration](forest-malaria-with-cyclic-migration/README.md)
 - [SCAR model of adolescent substance use](scar-model-of-adolescent-substance-use/README.md)
 - [Vector-borne transmission with protective behaviour](vector-borne-transmission-with-protective-behaviour/README.md)
+- [Kinetic crowd evacuation with contagion](kinetic-crowd-evacuation-with-contagion/README.md)
+- [Adaptive-contact SAIS on multilayer networks](adaptive-contact-sais-on-multilayer-networks/README.md)
+- [Information-dependent vaccination with asymptomatic carriers](information-dependent-vaccination-with-asymptomatic-carriers/README.md)
+- [Quarantine and hospitalization intervention models](quarantine-and-hospitalization-intervention-models/README.md)
+- [SIR control with a limited strict quarantine](sir-control-with-a-limited-strict-quarantine/README.md)
