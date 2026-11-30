@@ -25,6 +25,7 @@ model vector space is second countable.
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
   Springer, 2013, Proposition 3.18 (the second countability of the tangent bundle, proved here
   for all fiber bundles).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
