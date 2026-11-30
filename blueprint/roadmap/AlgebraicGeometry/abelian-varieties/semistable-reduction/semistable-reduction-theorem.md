@@ -9,7 +9,7 @@ change $T_{\bar k}$ is isomorphic, as a group scheme, to a split torus over $\ba
 since affineness descends along $\operatorname{Spec} \bar k \to \operatorname{Spec} k$. A group scheme
 $G$ over $k$ is an [extension of an abelian variety by a torus](is-extension-of-abelian-variety-by-torus.md)
 if there are a torus $T$, an abelian variety $B$ over $k$ (an
-[abelian scheme](../../not-yet-classified/abelian-schemes/abelian-scheme.md) over $\operatorname{Spec} k$)
+[abelian scheme](../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over $\operatorname{Spec} k$)
 and homomorphisms $T \to G \to B$ such that $G \to B$ is flat and surjective and $T$ is its kernel,
 the fibre of $G \to B$ over the zero section of $B$. For a group scheme $G$ locally of finite type
 over $k$, a homomorphism $G^0 \to G$ is the [identity component](is-identity-component.md) of $G$ if
@@ -64,9 +64,9 @@ Raynaud's description of the identity component of the Néron model of a Jacobia
 ## Depends on
 
 - [Semistable reduction of an abelian variety](has-semistable-reduction.md)
-- [Abelian scheme](../../not-yet-classified/abelian-schemes/abelian-scheme.md), for abelian varieties
+- [Abelian scheme](../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties
   over $F$
-- [Base change of an abelian scheme](../../not-yet-classified/abelian-schemes/base-change.md), for
+- [Base change of an abelian scheme](../abelian-schemes/abelian-schemes-and-relative-poincare-families/base-change.md), for
   $X_L$
 
 ## Proof depends on
