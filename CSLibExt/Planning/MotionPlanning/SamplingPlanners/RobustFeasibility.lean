@@ -47,8 +47,10 @@ the point-goal robustness of Solovey, Janson, Schmerling, Frazzoli and Pavone,
   edge of a native output was accepted by the local planner, so with a sound local
   planner every edge segment lies in the free set.
 * Success events: KF Definition 14's event for each native planner at raw sample
-  size `N`, their measurability, the liminf form of the limit clause, and the
-  free-set sampling law of the box domain.
+  size `N`; their measurability under measurable oracles, a measurable goal, and a
+  standard Borel configuration space (the closure-of-goal forms drop the goal
+  hypothesis); the liminf form of the limit clause; and the free-set sampling law
+  of the box domain.
 
 No planner completeness or optimality theorem is proved here, and no path-returning
 planner answer is decoded from the native graphs.
@@ -109,7 +111,7 @@ theorem exists_strongClearance_iff_exists_thickening {C : Type*} [PseudoMetricSp
       Metric.closedBall_subset_ball (by linarith)
     exact hsub.trans ((Metric.ball_subset_thickening (Set.mem_range_self t) δ).trans h)
 
-/-- Strong clearance is monotone in the radius. -/
+/-- Strong clearance is preserved when the radius decreases. -/
 theorem StrongClearance.mono {C : Type*} [PseudoMetricSpace C] {F : Set C} {δ δ' : ℝ}
     (hδ : δ' ≤ δ) {x y : C} {σ : Path x y} (h : StrongClearance F δ σ) :
     StrongClearance F δ' σ := by
@@ -493,8 +495,9 @@ theorem RegionProblem.isGoalRelOpen_of_isOpen {C : Type*} [TopologicalSpace C]
     {P : RegionProblem C} (h : IsOpen P.goal) : P.IsGoalRelOpen := by
   exact ⟨P.goal, h, Set.inter_eq_self_of_subset_left P.goal_subset⟩
 
-/-- A KF feasible path (Definition 1 and Section 2): finite total variation, collision
-free, and ending in the closure of the goal. -/
+/-- A KF feasible path (Definition 1 and Section 2): starts at `P.init`,
+finite total variation, collision free, and ending in the closure of
+the goal. -/
 def RegionProblem.IsFeasiblePath {C : Type*} [PseudoMetricSpace C] (P : RegionProblem C)
     {y : C} (σ : Path P.init y) : Prop :=
   IsBVPath σ ∧ (∀ t, σ t ∈ P.free) ∧ y ∈ closure P.goal
@@ -693,9 +696,10 @@ theorem RegionProblem.RobustlyFeasible.exists_pathProblem {E : Type*}
   refine ⟨g, hgmem, ⟨σ.trans (Path.segment y g), δ', hδ', fun t => (hclear2 t).1, hsub'⟩,
     σ.trans (Path.segment y g), hbvτ, δ / 2, hδ2, hclear2⟩
 
-/-- An ambient-open goal of a robustly feasible problem has positive mass under every
-open-positive measure. A restricted law such as a box law is not open-positive on the
-ambient space; see `SamplingPlanners.SourceBox.IsKFProblem.euclidLaw_goal_pos`. -/
+/-- An ambient-open goal of a robustly feasible problem has positive mass
+under every open-positive measure. A restricted law need not be
+open-positive on the ambient space (a box law is not); see
+`SamplingPlanners.SourceBox.IsKFProblem.euclidLaw_goal_pos`. -/
 theorem RegionProblem.RobustlyFeasible.measure_goal_pos {C : Type*} [MetricSpace C]
     [MeasurableSpace C] {P : RegionProblem C} (h : P.RobustlyFeasible)
     (hopen : IsOpen P.goal) (μ : Measure C) [μ.IsOpenPosMeasure] : 0 < μ P.goal := by
@@ -1329,7 +1333,8 @@ private theorem measurableSet_goalReached_preimage {C : Type}
   rw [heq]
   exact (measurableSet_list_exists_mem hgoal).preimage hFilt
 
-/-- The sPRM success event is measurable. -/
+/-- With measurable oracles and a measurable goal, the sPRM success
+event is measurable. -/
 theorem measurableSet_sprmSuccess {C : Type} [DecidableEq C] [MeasurableSpace C]
     [StandardBorelSpace C] {O : Oracles C} (hO : OraclesMeasurable O) (start : C)
     {goal : Set C} (hgoal : MeasurableSet goal) (N : ℕ) :
@@ -1340,7 +1345,8 @@ theorem measurableSet_sprmSuccess {C : Type} [DecidableEq C] [MeasurableSpace C]
     (measurable_sprmEdges hO start).comp (measurable_rawPrefix N)
   exact measurableSet_goalReached_preimage hV hE start hgoal
 
-/-- The PRM* success event is measurable, with its count-dependent radius. -/
+/-- With measurable oracles and a measurable goal, the PRM* success
+event is measurable, with its count-dependent radius. -/
 theorem measurableSet_prmStarSuccess {C : Type} [DecidableEq C] [MeasurableSpace C]
     [StandardBorelSpace C] {O : Oracles C} (hO : OraclesMeasurable O) (radiusOf : ℕ → ℚ)
     (start : C) {goal : Set C} (hgoal : MeasurableSet goal) (N : ℕ) :
@@ -1352,7 +1358,8 @@ theorem measurableSet_prmStarSuccess {C : Type} [DecidableEq C] [MeasurableSpace
     (measurable_prmStarEdges hO radiusOf start).comp (measurable_rawPrefix N)
   exact measurableSet_goalReached_preimage hV hE start hgoal
 
-/-- The RRT success event is measurable. -/
+/-- With measurable oracles and a measurable goal, the RRT success
+event is measurable. -/
 theorem measurableSet_rrtSuccess {C : Type} [DecidableEq C] [MeasurableSpace C]
     [StandardBorelSpace C] {O : Oracles C} (hO : OraclesMeasurable O) (start : C)
     {goal : Set C} (hgoal : MeasurableSet goal) (N : ℕ) :
@@ -1360,7 +1367,8 @@ theorem measurableSet_rrtSuccess {C : Type} [DecidableEq C] [MeasurableSpace C]
   rw [rrtSuccess_eq_vertex_event]
   exact measurableSet_rrt_vertex_event hO start N hgoal
 
-/-- The RRT* success event is measurable. -/
+/-- With measurable oracles and a measurable goal, the RRT* success
+event is measurable. -/
 theorem measurableSet_rrtStarSuccess {C : Type} [DecidableEq C] [MeasurableSpace C]
     [StandardBorelSpace C] {O : Oracles C} (hO : OraclesMeasurable O) (radiusOf : ℕ → ℚ)
     (start : C) {goal : Set C} (hgoal : MeasurableSet goal) (N : ℕ) :
@@ -1394,8 +1402,9 @@ theorem tendsto_found_of_success_subset {Ω : Type*} [MeasurableSpace Ω] {μ : 
     (Eventually.of_forall fun N => measure_mono (hsub N))
     (Eventually.of_forall fun N => prob_le_one)
 
-/-- When the collision test accepts a set of full sample mass, almost surely no raw
-prefix loses a sample to the filter, simultaneously for every `N`. This is a
+/-- When the (measurable) collision test accepts a set of full sample
+mass under the probability law `ν`, almost surely no raw prefix loses
+a sample to the filter, simultaneously for every `N`. This is a
 no-rejection identity, not a time change between raw and accepted samples. -/
 theorem ae_rawPrefix_filter_eq {C : Type} [MeasurableSpace C] (O : Oracles C)
     (hfree : Measurable O.free) (ν : Measure C) [IsProbabilityMeasure ν]
@@ -1671,7 +1680,10 @@ private theorem streamLaw_apply_le_one {C : Type*} [MeasurableSpace C] {ν : Mea
   have hZ := @instIsZeroOrProbabilityMeasureOfIsProbabilityMeasure _ _ _ hS
   exact @prob_le_one _ _ _ hZ _
 
-/-- KF Definition 14's liminf clause is convergence of the success probabilities to `1`. -/
+/-- KF Definition 14's liminf clause is convergence of the success
+probabilities to `1`. For unrestricted `output` the two sides compare
+outer measures of the success events unless those events are
+measurable. -/
 theorem kf_graph_success_liminf_eq_one_iff_tendsto {d : ℕ} (B : SourceBox d)
     (output : RegionProblem (EuclideanSpace ℝ (Fin d)) → List (EuclideanSpace ℝ (Fin d)) →
       PlannerGraph (EuclideanSpace ℝ (Fin d))) :
