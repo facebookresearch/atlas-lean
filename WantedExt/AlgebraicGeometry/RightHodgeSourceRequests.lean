@@ -13,6 +13,7 @@ public import MathlibExt.AlgebraicGeometry.RightDifferentialCoefficientModels
 public import MathlibExt.AlgebraicGeometry.CoefficientPerverseModels
 public import MathlibExt.AlgebraicGeometry.RightHodgeSourceRequestsActualGradedEulerLocalNilpotence
 public import MathlibExt.AlgebraicGeometry.RightHodgeSourceRequestsActualNearbyEulerComposition
+public import MathlibExt.AlgebraicGeometry.RightHodgeSourceRequestsActualVanishingEulerComposition
 
 /-!
 # Shared source requests for actual right-D and coefficient-perverse primitives
@@ -69,9 +70,5 @@ variable (k : Type) [CommRing k] [Algebra ℚ k] (M : Type) [TopologicalSpace M]
 
 /-- The original t, partial and right Euler actions descend to their actual native V-cokernels. -/
 def_wanted actual_right_graded_v_operators : GradedVOperators k M O C N V
-
-/-- The actual Weyl relation identifies vanishing var-can with partial*t-1. -/
-theorem_wanted actual_vanishing_euler_composition (A : GradedVOperators k M O C N V) :
-    vanishingNilpotent k M O C N V A = A.eulerMap (-1)
 
 end WantedExt.AlgebraicGeometry.RightHodgeSourceRequests
