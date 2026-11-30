@@ -10,12 +10,12 @@ $$d_{\mathrm{rSPR}}(T_1,T_2)=d_{\mathrm{Head}}(\overline{T}_1,\overline{T}_2).$$
 
 ## Depends on
 
-- [rSPR distance](../../../../not-yet-classified/rooted-spragreement-forest/rspr-dist.md)
+- [rSPR distance](../../../../../not-yet-classified/rooted-spragreement-forest/rspr-dist.md)
 
 ## Proof depends on
 
-- [rSPR DISTANCE is NP-complete](../../../../not-yet-classified/rooted-spragreement-forest/rspr-distance-np-complete.md)
-- [rSPR distance equals the maximum agreement forest number](../../../../not-yet-classified/rooted-spragreement-forest/rspr-dist-eq-rooted-maf-number.md)
+- [rSPR DISTANCE is NP-complete](../../../../../not-yet-classified/rooted-spragreement-forest/rspr-distance-np-complete.md)
+- [rSPR distance equals the maximum agreement forest number](../../../../../not-yet-classified/rooted-spragreement-forest/rspr-dist-eq-rooted-maf-number.md)
 
 ## Expansion
 

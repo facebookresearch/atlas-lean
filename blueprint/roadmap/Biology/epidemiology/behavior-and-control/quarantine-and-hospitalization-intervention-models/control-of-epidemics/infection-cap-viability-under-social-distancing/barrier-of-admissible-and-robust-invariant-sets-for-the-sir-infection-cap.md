@@ -19,7 +19,7 @@ In both cases the axis $I = 0$ (equilibria) and the segment $S = 0$, $0 < I \le 
 
 ## Depends on
 
-- [Solution of the Kermack–McKendrick SIR system](../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
+- [Solution of the Kermack–McKendrick SIR system](../../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
 
 ## Expansion
 

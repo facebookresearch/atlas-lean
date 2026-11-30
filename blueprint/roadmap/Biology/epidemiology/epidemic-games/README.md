@@ -5,3 +5,4 @@ Population and dynamic games in which individuals choose social contact or vacci
 - [Activity-network social distancing game](activity-network-social-distancing-game/README.md)
 - [Social distancing games with heterogeneous players](social-distancing-games-with-heterogeneous-players/README.md)
 - [Smoothed best-response vaccination](smoothed-best-response-vaccination/README.md)
+- [Vaccination strategies and epidemic games](vaccination-strategies-and-epidemic-games/README.md)
