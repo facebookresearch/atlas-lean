@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.LucasSequence
 public import MathlibExt.NumberTheory.Recurrences.SubsequenceSecondOrderRecurrence
 public import Mathlib.NumberTheory.LegendreSymbol.Basic
+public import MathlibExt.NumberTheory.Recurrences.IrregularRecurrenceDivisibility
 
 namespace MetaMathlibExt
 
@@ -53,14 +54,6 @@ Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
 public def IsUniformlyDistributedMod (w : ℕ → ℤ) (m : ℕ) : Prop :=
   0 < recurrencePeriodMod w m ∧
     ∀ x : ℤ, m * residueCount w m (recurrencePeriodMod w m) x = recurrencePeriodMod w m
-
-/-- `w` is regular modulo `p` (`p`-regular): `w₀ w₂ - w₁² ≢ 0 (mod p)`.
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Section 2. -/
-public def IsRegularMod (w : ℕ → ℤ) (p : ℕ) : Prop :=
-  ¬ (p : ℤ) ∣ w 0 * w 2 - w 1 ^ 2
 
 /-- A constant sequence has period length `1` modulo every `m`.
 
@@ -297,17 +290,6 @@ public theorem_wanted not_isRegularMod_two_iff
         (hw01 : ¬ ((2 : ℤ) ∣ w 0 ∧ (2 : ℤ) ∣ w 1)) :
     (¬ IsRegularMod w 2 ↔ (2 : ℤ) ∣ a ∧ ¬ (2 : ℤ) ∣ b ∧ ¬ (2 : ℤ) ∣ w 0 ∧ ¬ (2 : ℤ) ∣ w 1) ∧
       (¬ IsRegularMod w 2 → (2 : ℤ) ∣ a ^ 2 + 4 * b ∧ ∀ n : ℕ, ¬ (2 : ℤ) ∣ w n)
-
-/-- **Lemma 2.2 (vi).** If `p ∤ b` and `w` is `p`-irregular, then either `p ∣ w_n` for all `n`
-or `p ∤ w_n` for all `n`.
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Lemma 2.2 (vi) (`integers-2025-A1-lem-2-2`). -/
-public theorem_wanted dvd_all_or_not_dvd_all_of_not_isRegularMod
-    {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) {p : ℕ} [Fact p.Prime]
-        (hb : ¬ (p : ℤ) ∣ b) (hirr : ¬ IsRegularMod w p) :
-    (∀ n : ℕ, (p : ℤ) ∣ w n) ∨ ∀ n : ℕ, ¬ (p : ℤ) ∣ w n
 
 /-- **Lemma 2.2 (vii)**, without the multiplier. If `p ∤ b` and two recurrences `w, w'` with the
 same parameters `(a, b)` are both `p`-regular, then for every `e ≥ 1` they have the same period
