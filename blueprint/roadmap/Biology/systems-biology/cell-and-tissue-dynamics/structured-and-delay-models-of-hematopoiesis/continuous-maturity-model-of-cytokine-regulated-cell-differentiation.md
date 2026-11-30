@@ -4,7 +4,7 @@
 
 $$\frac{dw}{dt}=\alpha(v)w,\qquad \partial_tu+\partial_x\bigl[g(x,v)u\bigr]=p(x)u,\qquad u(0,t)=w(t),\qquad \frac{dv}{dt}=g(x^*,v)\,u(x^*,t)-\mu v .$$
 
-Assume $g_x,g_{xx}$ bounded, $p\in C^1$, $\alpha$ continuous and decreasing with values in $[\alpha_\infty,\alpha(0)]$ and $\alpha_\infty<0$, and $0<g_-\le g\le g_+$. The model is the continuum limit of the multi-compartment hematopoiesis model with many intermediate compartments.
+The initial data are nonnegative: $w(0)=w_0\ge0$, $u(x,0)=u_0(x)\ge0$ and $v(0)=v_0\ge0$. Assume $g_x,g_{xx}$ bounded, $p\in C^1$, $\alpha$ continuous and decreasing with values in $[\alpha_\infty,\alpha(0)]$ and $\alpha(v)\to\alpha_\infty<0$ as $v\to\infty$ (the source's (25)), and $0<g_-\le g\le g_+$. The model is the continuum limit of the multi-compartment hematopoiesis model with many intermediate compartments.
 
 **Theorem.**
 1. *(Well-posedness)* For $u_0\in C^1([0,x^*])$ there is a unique global solution, and $w,u,v$ are uniformly bounded.

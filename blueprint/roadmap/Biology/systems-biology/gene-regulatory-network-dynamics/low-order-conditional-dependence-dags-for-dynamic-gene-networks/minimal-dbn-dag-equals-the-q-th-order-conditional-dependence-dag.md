@@ -1,6 +1,6 @@
 # Minimal DBN DAG equals the $q$-th order conditional dependence DAG
 
-**Setting.** Expression levels $X_t=(X^1_t,\dots,X^p_t)$ of $p$ genes are observed at times $t=1,\dots,n$. A dynamic Bayesian network (DBN) represents the law of $X$ by a DAG whose edges point from time $t-1$ to time $t$. Assume
+**Setting.** Expression levels $X_t=(X^1_t,\dots,X^p_t)$ of $p$ genes are observed at times $t=1,\dots,n$. The process takes real values, and its joint law has a density with respect to Lebesgue measure on $\mathbb R^{p\times n}$ (as assumed in Section 1 of the source and used in its Lemmas 1–2). A dynamic Bayesian network (DBN) represents the law of $X$ by a DAG whose edges point from time $t-1$ to time $t$. Assume
 - (A1) $X$ is first-order Markov: $X_t\perp X_{1:t-2}\mid X_{t-1}$ for $t\ge3$;
 - (A2) genes at a given time are conditionally independent given the past: $X^i_t\perp X^j_t\mid X_{1:t-1}$ for $i\ne j$.
 

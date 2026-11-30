@@ -1,6 +1,6 @@
 # Awareness decay removes the die-out threshold in SAIS epidemics
 
-**Model.** On a $k$-regular random network, individuals are susceptible ($s$), aware ($a$) or infectious ($i=1-s-a$). Infectious individuals recover at rate $\delta$; susceptibles are infected at per-node rate $\beta$ and become aware at rate $\kappa$ through contact with infectious neighbours; aware individuals are infected at the reduced rate $\beta_a<\beta$ and lose awareness at rate $\delta_a$. The mean-field system on regular random networks (with $\beta,\kappa,\beta_a$ per-node rates, $k$ times the per-contact rates) is
+**Model.** On a $k$-regular random network, individuals are susceptible ($s$), aware ($a$) or infectious ($i=1-s-a$). Infectious individuals recover at rate $\delta$; susceptibles are infected at per-node rate $\beta$ and become aware at rate $\kappa$ through contact with infectious neighbours; aware individuals are infected at the reduced rate $\beta_a<\beta$ and lose awareness at rate $\delta_a\ge0$. Throughout, $\beta,\beta_a,\kappa,\delta>0$ with $\beta_a<\beta$, as in the source's Theorems 4.2 and 5.7. The mean-field system on regular random networks (with $\beta,\kappa,\beta_a$ per-node rates, $k$ times the per-contact rates) is
 
 $$\dot s=(1-s-a)\bigl(\delta-(\kappa+\beta)s\bigr)+\delta_aa,\qquad \dot a=(1-s-a)(\kappa s-\beta_aa)-\delta_aa,$$
 

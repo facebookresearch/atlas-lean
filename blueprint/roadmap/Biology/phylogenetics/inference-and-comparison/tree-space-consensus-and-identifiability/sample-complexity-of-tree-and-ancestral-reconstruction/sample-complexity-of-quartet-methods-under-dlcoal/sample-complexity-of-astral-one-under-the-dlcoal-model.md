@@ -6,7 +6,7 @@ $$Q_k(\widetilde T)=\sum_{i=1}^k\ \sum_{\mathcal J=\{a,b,c,d\}}\mathbf 1\big(\wi
 
 where $\widetilde T_{ext}$ attaches all copies of a species at its leaf.
 
-**Theorem.** Suppose gene trees are generated i.i.d. under the DLCoal model (duplication rate $\lambda$, loss rate $\mu\ne\lambda$) on a species tree with finite minimum branch length $f$ (coalescent units) and depth $\Delta$. For every $\epsilon>0$ there are universal constants $C,C'>0$ such that exact ASTRAL-one returns the true unrooted species tree with probability at least $1-\epsilon$ whenever
+**Theorem.** Suppose gene trees are generated i.i.d. under the DLCoal model (duplication rate $\lambda$, loss rate $\mu\ne\lambda$, starting from a single gene copy at the root of the species tree) on a species tree with finite minimum branch length $f$ (coalescent units) and depth $\Delta$. For every $\epsilon>0$ there are universal constants $C,C'>0$ such that exact ASTRAL-one returns the true unrooted species tree with probability at least $1-\epsilon$ whenever
 
 $$k\ \ge\ C'\,\frac1{f^2}\,\frac{e^{C|\mu-\lambda|\Delta}}{\big(1-\frac\lambda\mu\wedge\frac\mu\lambda\big)^{C}}\,\log\frac n\epsilon .$$
 

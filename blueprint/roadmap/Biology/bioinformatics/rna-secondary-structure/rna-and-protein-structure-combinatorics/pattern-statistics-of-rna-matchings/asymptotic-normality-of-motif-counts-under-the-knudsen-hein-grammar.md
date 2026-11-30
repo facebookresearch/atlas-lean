@@ -4,7 +4,7 @@
 
 $$S\to LS\ (p_1)\mid L\ (q_1),\qquad L\to dFd'\ (p_2)\mid s\ (q_2),\qquad F\to dFd'\ (p_3)\mid LS\ (q_3),$$
 
-with $p_i+q_i=1$. Here $s$ is an unpaired base and $d\,d'$ a base pair. The probability generating functions in the number $n$ of nucleotides satisfy $S=p_1LS+q_1L$, $L=p_2z^2F+q_2z$ and $F=p_3z^2F+q_3LS$, so
+with $p_i+q_i=1$ and $p_i,q_i>0$ for $i=1,2,3$. Here $s$ is an unpaired base and $d\,d'$ a base pair. The probability generating functions in the number $n$ of nucleotides satisfy $S=p_1LS+q_1L$, $L=p_2z^2F+q_2z$ and $F=p_3z^2F+q_3LS$, so
 
 $$p_2q_3z^2S(z)^2-(1-p_1q_2z)(1-p_3z^2)S(z)+q_1q_2z(1-p_3z^2)=0 .$$
 

@@ -12,13 +12,15 @@ with positive constants $a_i,b_i,c_i$. The classical model is $p=q=1$. For $0<p<
 
 *(1)* For every $p\in(0,1)$ there is an interior equilibrium $E_3$, where the $u$-nullcline $v=u^{1-p}(a_1-b_1u)/c_1$ crosses the unchanged $v$-nullcline. It is a saddle under the parametric restriction (A.8) of Theorem A.1 (Lemma 2.2).
 
-*(2)* **Theorem (FTE of the stronger competitor).** Let $0<p<1$ and let $u(0)>0$, $v(0)>0$ with $u(0)\le a_1/b_1$. If
+*(2)* **Theorem (FTE of the stronger competitor).** Let $0<p<1$ and let $u(0)>0$, $v(0)>0$ with $u(0)\le a_1/b_1$ and $v(0)\le a_2/b_2$. If
 
 $$
 v(0)>f(u(0)),\qquad f(u)=\frac{a_1c_2+(1-p)a_1b_1+a_2b_1}{(1-p)\,c_1b_1}\,u^{1-p},
 $$
 
 then $u$ goes extinct in finite time and the trajectory approaches $(0,a_2/b_2)$. If instead $E_3$ is a saddle and $(u(0),v(0))$ lies below its stable manifold $W^s(E_3)$, the trajectory converges to $(a_1/b_1,0)$.
+
+The bound $v(0)\le a_2/b_2$ is part of the hypothesis because the argument below uses $v\le a_2/b_2$ to bound the decay of $v$; without it the threshold claim fails. For example, with $a_1=1.8$, $a_2=3$, $b_1=1$, $b_2=100$, $c_1=0.5$, $c_2=1.8$, $p=0.4$, $u(0)=1$ and $v(0)=25>f(1)\approx24.4$, the strong self-limitation of $v$ makes it drop at once to about $0.03$, while $u$ stays above $0.99$ and tends to $a_1/b_1$.
 
 So the classically dominant species loses from initial conditions where the weaker species starts abundant enough.
 

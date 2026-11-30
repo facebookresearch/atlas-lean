@@ -8,7 +8,7 @@ with known stationary distribution $\pi>0$. Assume $\liminf_n\bar s>0$, where $\
 
 $$\hat s=\arg\max_s\sum_\rho P_\pi(\rho)\prod_kP_{\rho y_k}(s_k),\qquad \hat\rho_B=\arg\max_\rho P_\pi(\rho)\prod_kP_{\rho y_k}(\hat s_k).$$
 
-**Theorem.** As $n\to\infty$ with $N$ fixed or slowly growing:
+**Theorem.** As $n\to\infty$, with $N$ fixed in items (1)–(3) and $N=O(\sqrt{n/\log n})$ allowed to grow in item (4):
 
 *(1)* The empirical Bayes estimator concentrates on the set $\mathcal H$ of maximizers of the limiting averaged likelihood: $\mathbb P(\hat\rho_B\in\mathcal H)\to1$. Both estimators are therefore consistent if $\mathcal H=\{\rho^*\}$ and inconsistent if $\rho^*\notin\mathcal H$; the case $\rho^*\in\mathcal H$ with $|\mathcal H|\ge2$ is not settled.
 

@@ -1,6 +1,6 @@
 # Connectivity and diameters of tree-based and level-k unrooted network spaces
 
-**Setting.** Unrooted binary proper phylogenetic networks on $X=\{1,\dots,n\}$, reticulation number $r=|E|-(|V|-1)$, and the moves NNI, PR (prune and regraft, generalizing SPR) and TBR, each with a version that keeps the tier ($^0$), adds an edge ($^+$) or removes an edge ($^-$). A network is *tree-based* with base tree $T$ if a subdivision of $T$ is a spanning tree of it; it is *level-$k$* if every blob (nontrivial 2-connected component) can be made acyclic by deleting at most $k$ edges. A subclass is *connected* under a move if any two members are joined by a sequence of moves staying in the subclass, and *isometric* if its intrinsic distance equals the distance in the full space.
+**Setting.** Unrooted binary proper phylogenetic networks on $X=\{1,\dots,n\}$ (multigraphs: as in the source, Section 2, parallel edges are allowed), their reticulation number $r=|E|-(|V|-1)$, and the moves NNI, PR (prune and regraft, generalizing SPR) and TBR, each with a version that keeps the tier ($^0$), adds an edge ($^+$) or removes an edge ($^-$). A network is *tree-based* with base tree $T$ if a subdivision of $T$ is a spanning tree of it; it is *level-$k$* if every blob (nontrivial 2-connected component) can be made acyclic by deleting at most $k$ edges. A subclass is *connected* under a move if any two members are joined by a sequence of moves staying in the subclass, and *isometric* if its intrinsic distance equals the distance in the full space.
 
 **Theorem.**
 

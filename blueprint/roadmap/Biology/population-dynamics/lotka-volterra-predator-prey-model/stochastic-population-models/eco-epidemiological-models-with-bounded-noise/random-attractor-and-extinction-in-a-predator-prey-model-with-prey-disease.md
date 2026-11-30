@@ -22,7 +22,9 @@ $$\frac{\beta\,\Theta^u}{a^u}<c\qquad\text{and}\qquad\gamma f\Big(\frac{\Theta^u
 
 then the attractor has singleton sections $\mathcal A(\omega)=(S^*(\omega),0,0)$.
 
-For the sub-model without predators (random SI model) the attractor is deterministic, $A_S(\omega)\ge\Lambda^\ell/(\mu+\beta\Lambda^u/\mu)$, and the infection dies out, $\mathcal A_{SI}(\omega)=(S^*(\omega),0)$, whenever $\beta\Lambda^u/\mu<c$.
+For the sub-model without predators (random SI model) there is a global random attractor $\mathcal A_{SI}$, with deterministic absorbing sets, $A_S(\omega)\ge\Lambda^\ell/(\mu+\beta\Lambda^u/\mu)$, and the infection dies out, $\mathcal A_{SI}(\omega)=(S^*(\omega),0)$, whenever $\beta\Lambda^u/\mu<c$, where $S^*(\omega)=\int_{-\infty}^0\Lambda(\theta_s\omega)e^{\mu s}\,ds$ (the source's (23) prints the integrand as $\Lambda(\theta_s\omega)e^{-\mu s}$; that is a sign misprint, since for $s\le0$ that integral diverges, while solving $S'=\Lambda(\theta_t\omega)-\mu S$ in the pullback sense gives the factor $e^{\mu s}$).
+
+The source's Theorem 4 prints that this sub-model "possesses a deterministic global random attractor $\mathcal A_{SI}$". The page does not say the attractor is deterministic because, under the source's own definition (Section 2: a random set is deterministic if its $\omega$-sections are constant), that is false in general: by Proposition 9 the sections are $\{(S^*(\omega),0)\}$, and $S^*(\omega)$ varies with $\omega$ when $\Lambda$ is not constant. What Proposition 7 proves is that the absorbing sets can be chosen deterministic.
 
 ## Expansion
 

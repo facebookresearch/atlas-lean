@@ -17,7 +17,7 @@ $$\lambda_{\mathcal{E}}(P)=\sum_{x\in\mathcal{X}^d}\min_{y\in[x]}P(y)=\sum_{z\in
 and if $\lambda_{\mathcal{E}}(P)>0$ the exchangeable component is unique: $Q(x)=\min_{y\in[x]}P(y)/\lambda_{\mathcal{E}}(P)$.
 
 **Properties.**
-1. If $P=\beta Q'+(1-\beta)R'$ with $Q'$ exchangeable and $\lambda_{\mathcal{E}}(R')=0$, then $\lambda_{\mathcal{E}}(P)=\beta$.
+1. If $P=\beta Q'+(1-\beta)R'$ with $0\le\beta\le1$, $Q'$ exchangeable and $\lambda_{\mathcal{E}}(R')=0$, then $\lambda_{\mathcal{E}}(P)=\beta$.
 2. Marginalizing cannot decrease the weight: $\lambda_{\mathcal{E}}(P)\le\lambda_{\mathcal{E}}(P_I)$ for every nonempty coordinate set $I$; equality forces the exchangeable component of $P_I$ to be $d$-extendable.
 3. Lumping symbols coordinatewise by a map $r:\mathcal{X}\to\mathcal{Y}$ cannot decrease the weight.
 4. *(Inference.)* For the plug-in estimator $\hat\lambda_n$ from $n$ i.i.d. samples, $\sqrt n(\hat\lambda_n-\lambda)$ converges in law to $\sum_z|z|\min_{x\in C_z}Z_z^{(x)}$, where $C_z$ is the set of minimizers of $P$ in the orbit $z$ and $Z$ is the multinomial Gaussian limit. If each orbit has a unique minimizer the limit is a centered normal, and the bootstrap of $\sqrt n(\hat\lambda^*-\hat\lambda)$ is then consistent.

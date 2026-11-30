@@ -1,6 +1,6 @@
 # Global stability and Hopf bifurcation in a delayed stem-cell model
 
-**Model.** Hematopoietic stem cells are proliferating ($P$) or resting ($N$); both die at rate $\delta$; resting cells enter proliferation at rate $\beta(S)$, which depends on the total stem-cell population $S=P+N$; a proliferating phase lasts $\tau$ and ends with division into two resting cells. Then
+**Model.** Hematopoietic stem cells are proliferating ($P$) or resting ($N$); both die at rate $\delta>0$; resting cells enter proliferation at rate $\beta(S)$, which depends on the total stem-cell population $S=P+N$; a proliferating phase lasts $\tau$ and ends with division into two resting cells. Then
 
 $$\frac{dS}{dt}=-\delta S(t)+e^{-\delta\tau}\beta\bigl(S(t-\tau)\bigr)N(t-\tau),$$
 

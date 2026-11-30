@@ -4,7 +4,7 @@
 
 $$X(t) = x + \int_0^t b(X)\,ds + \int_0^t\sigma(X)\,dw - Y(t) + Z(t), \qquad X(t) \ge 0.$$
 
-With prices $f_i$ and seeding costs $g_i$ (continuous, non-increasing, $f_i < g_i$) and discount $\delta > 0$, the value is
+With prices $f_i>0$ and seeding costs $g_i>0$ (as in the source, $f_i,g_i\colon S\to(0,\infty)$; continuous, non-increasing, $f_i < g_i$) and discount $\delta > 0$, the value is
 
 $$V(x) = \sup_{(Y,Z)}\ \mathbb{E}_x\Big[\int_0^\infty e^{-\delta s}f(X(s-))\cdot dY(s) - \int_0^\infty e^{-\delta s}g(X(s-))\cdot dZ(s)\Big].$$
 

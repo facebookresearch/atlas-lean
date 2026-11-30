@@ -8,7 +8,7 @@ dI &= \big(\beta SI - (\mu_2 + \delta + \gamma)I\big)dt + \sigma_2I\,dW_2 + \int
 dQ &= \big(\delta I - (\mu_3 + k)Q\big)dt + \sigma_3Q\,dW_3 + \int_Z\eta_3(u)Q(t^-)\widetilde{N}(dt,du).
 \end{aligned}$$
 
-The noise $\sigma_\beta\,dW_\beta$ perturbs the transmission rate; $\widetilde{N}$ is a compensated Poisson random measure with Lévy measure $\nu$ on $Z\subseteq(0,\infty)$, $\nu(Z)<\infty$, and the $\eta_i$ are bounded. Write $\bar\sigma=\max_i\sigma_i^2$, $\bar\eta=\max_i\eta_i$, $\underline\eta=\min_i\eta_i$, $\hat\rho_{n,p}(u)=(1+\bar\eta(u))^{np}-1-np\,\bar\eta(u)$, $\check\rho_{n,p}(u)=(1+\underline\eta(u))^{np}-1-np\,\underline\eta(u)$ and $\ell_{n,p}=\int_Z\hat\rho_{n,p}\vee\check\rho_{n,p}\,d\nu$. The source assumes throughout:
+Here $W_1,W_2,W_3,W_\beta$ are mutually independent standard Brownian motions, independent of $\widetilde{N}$. The noise $\sigma_\beta\,dW_\beta$ perturbs the transmission rate; $\widetilde{N}$ is a compensated Poisson random measure with Lévy measure $\nu$ on $Z\subseteq(0,\infty)$, $\nu(Z)<\infty$, and the $\eta_i$ are bounded. Write $\bar\sigma=\max_i\sigma_i^2$, $\bar\eta=\max_i\eta_i$, $\underline\eta=\min_i\eta_i$, $\hat\rho_{n,p}(u)=(1+\bar\eta(u))^{np}-1-np\,\bar\eta(u)$, $\check\rho_{n,p}(u)=(1+\underline\eta(u))^{np}-1-np\,\underline\eta(u)$ and $\ell_{n,p}=\int_Z\hat\rho_{n,p}\vee\check\rho_{n,p}\,d\nu$. The source assumes throughout:
 - (A1) $\int_Z\eta_i^2\,d\nu<\infty$ for $i=1,2,3$;
 - (A2) $1+\eta_i(u)>0$ for all $u\in Z$, and $\int_Z\big(\eta_i-\ln(1+\eta_i)\big)\,d\nu<\infty$;
 - (A3) $\int_Z\big(\ln(1+\eta_i)\big)^2\,d\nu<\infty$;

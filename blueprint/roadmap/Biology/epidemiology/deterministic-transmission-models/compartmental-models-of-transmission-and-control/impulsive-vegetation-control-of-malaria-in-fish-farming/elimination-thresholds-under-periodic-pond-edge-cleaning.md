@@ -4,7 +4,7 @@
 
 $$\dot V=r(1-V)\ (t\ne n\tau),\qquad V(n\tau^+)=\big(1-\gamma(n\tau)\big)V(n\tau^-),$$
 
-with cleaning intensity $\gamma(t)\to\gamma^*\in[0,1]$. Larvae in ponds ($L_p$) and in other water bodies ($L_w$), susceptible and infected mosquitoes ($M_S,M_I$) and the fractions of susceptible and infected humans ($S,I$, $S+I=1$) satisfy
+with growth rate $r>0$ and cleaning intensity $\gamma(t)\to\gamma^*\in[0,1]$. Larvae in ponds ($L_p$) and in other water bodies ($L_w$), susceptible and infected mosquitoes ($M_S,M_I$) and the fractions of susceptible and infected humans ($S,I$, $S+I=1$) satisfy
 
 $$\dot L_p=\alpha\frac{K_p(V)}{K_w(V)+K_p(V)}(M_S+M_I)\Big(1-\frac{L_p}{K_p(V)}\Big)-\big(\nu+\mu_L+\mu_p(1-V)\big)L_p,$$
 
@@ -12,7 +12,7 @@ $$\dot L_w=\alpha\frac{K_w(V)}{K_w(V)+K_p(V)}(M_S+M_I)\Big(1-\frac{L_w}{K_w(V)}\
 
 $$\dot M_S=\nu(L_w+L_p)-\beta_{hv}IM_S-\mu_MM_S,\quad \dot M_I=\beta_{hv}IM_S-\mu_MM_I,\quad \dot I=\beta_{vh}(1-I)M_I-\kappa I,$$
 
-where $\mu_p(1-V)$ is extra larval mortality in cleared ponds (predation by fish).
+where $\mu_p(1-V)$ is extra larval mortality in cleared ponds (predation by fish), and the carrying capacities $K_p,K_w$ are positive-valued, strictly increasing, continuous functions of $V$ (Section 2.3 of the source).
 
 **Vegetation.** Every trajectory converges to the $\tau$-periodic profile
 
