@@ -63,21 +63,6 @@ def jacobsthalSeq : ℕ → ℤ
   | 1 => 1
   | n + 2 => jacobsthalSeq (n + 1) + 2 * jacobsthalSeq n
 
-/-- **Truncated convolution of the $m$-step and $(m+1)$-step Fibonacci numbers.** Write
-$F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each later
-term is the sum of the $m$ terms before it, terms at negative indices being $0$). For all natural
-numbers $m \ge 1$ and $n \ge m$,
-$$\sum_{j=0}^{n-m} F^{(m)}_j F^{(m+1)}_{n-m-j} = F^{(m+1)}_n - F^{(m)}_n.$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 1. -/
-theorem_wanted sum_fibStep_mul_succ (m n : ℕ) (hm : 1 ≤ m)
-    (hn : m ≤ n) :
-    ∑ j ∈ Finset.range (n - m + 1),
-        fibStep m j * fibStep (m + 1) (n - m - j) =
-      fibStep (m + 1) n - fibStep m n
-
 /-- **Iterated convolution of Fibonacci $m$-step and $(m+p)$-step numbers.** Let $F^{(k)}_j$ be
 the $j$-th Fibonacci $k$-step number: the sequence starts $F^{(k)}_0 = 0$, $F^{(k)}_1 = 1$, and each
 later term is the sum of the $k$ terms before it (terms of negative index being $0$). For all
