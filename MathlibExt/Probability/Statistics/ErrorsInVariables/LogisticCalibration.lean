@@ -222,7 +222,7 @@ theorem bayesPosterior_gaussianPDFReal {p : ℝ} (hp₀ : 0 < p) (hp₁ : p < 1)
   field_simp
   ring
 
-/-- Clearing the denominator of `bayesPosterior`: for `p ∈ (0, 1)` (`hp₀`, `hp₁`) and densities
+/-- Clearing the denominator of `bayesPosterior`: for `p ∈ (0, 1)` (`hp₀`, `hp₁`) and functions
 with `f₀ x > 0` (`h₀`) and `f₁ x > 0` (`h₁`),
 `bayesPosterior p f₀ f₁ x * (p * f₁ x + (1 - p) * f₀ x) = p * f₁ x`. -/
 theorem bayesPosterior_mul_add {p : ℝ} (hp₀ : 0 < p) (hp₁ : p < 1) {f₀ f₁ : ℝ → ℝ} {x : ℝ}
@@ -373,8 +373,7 @@ measurable true regressor `X ~ N(μ_y, v)` (`hX`, `v ≠ 0`) and the measurable 
 Items 1 and 2 are stated as versions of the conditional probabilities: their integrals over
 `{X ∈ A}`, respectively `{W ∈ A}`, are `P(Y = 1, X ∈ A)`, respectively `P(Y = 1, W ∈ A)`.
 
-Item 3 is slope deattenuation, not regression calibration: `E[X | W]` is not linear in `W` for
-this mixture (see the module docstring). -/
+Item 3 is slope deattenuation, not regression calibration. -/
 theorem logistic_errorsInVariables_attenuation {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {Y : Ω → Bool} {X U : Ω → ℝ}
     (hY : Measurable Y) (hX : Measurable X) (hU : Measurable U)
