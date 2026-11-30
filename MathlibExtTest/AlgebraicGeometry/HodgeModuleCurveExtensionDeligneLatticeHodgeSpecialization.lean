@@ -19,7 +19,6 @@ open CategoryTheory
 open MathlibExt.Geometry.RationalHodgeStructures
 open MathlibExt.Geometry.LimitingHodgeStructures
 open MathlibExt.AlgebraicGeometry.HodgeModuleCurveExtension
-open WantedExt.AlgebraicGeometry.HodgeModuleCurveExtensionWanted
 
 -- For the regular series 3 + X a constant term survives, but multiplying it by X kills that term.
 example {V : ModuleCat.{0} ℚ} (C : RationalComplexification V)
