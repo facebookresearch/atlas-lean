@@ -12,13 +12,13 @@ A shadow that moves out and back along the same segment travels twice its span. 
 
 ## Depends on
 
-- [Variation of a metric-valued map on an ordered set](../../../MeasureTheory/real-functions/bounded-variation-and-total-variation/bounded-variation-on.md)
-- [Normalised surface area on the unit sphere](../../discrete-geometry/part-04/spherical-cap-discrepancy/normalized-area.md)
+- [Function of bounded variation on a set](../../../MeasureTheory/real-functions/bounded-variation-and-total-variation/bounded-variation-on.md)
+- [Normalized surface area on $S^2$](../../discrete-geometry/part-04/spherical-cap-discrepancy/normalized-area.md)
 
 ## Proof depends on
 
-- [Monotone convergence for nonnegative integrals](../../../MeasureTheory/integration/monotone-convergence-theorem/lintegral-i-sup.md)
+- [Monotone convergence theorem with suprema](../../../MeasureTheory/integration/monotone-convergence-theorem/lintegral-i-sup.md)
 
 ## Sources
 
-- Anton Petrunin and Sergio Zamora Barrera, [*What is differential geometry?: curves and surfaces*, v7](https://arxiv.org/pdf/2012.11814v7), §2F, Theorem 2.17 and Exercise 2.19(a,b), pp. 21–23; segment averages in the solution to 2.19, p. 187.
+- Anton Petrunin and Sergio Zamora Barrera, [*What is differential geometry?: curves and surfaces*, v7](https://arxiv.org/pdf/2012.11814v7), §2F, Theorem 2.17 and Advanced Exercise 2.19(a,b), pp. 21–23; segment averages in the solution to 2.19, p. 187.

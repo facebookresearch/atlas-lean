@@ -12,9 +12,10 @@ Two experiments recover the length of a rectifiable traversal $x:[a,b]\to S^2$. 
 
 ## Depends on
 
-- [Lengths and normalised direction averages](../length-by-projection/directional-variation.md)
-- [Lengths of arcs on a great circle](great-circle-motion.md)
+- [Length seen from a random direction](../length-by-projection/directional-variation.md)
+- [Following a great circle past its shortest arc](great-circle-motion.md)
 
 ## Sources
 
-- Anton Petrunin and Sergio Zamora Barrera, [*What is differential geometry?: curves and surfaces*, v7](https://arxiv.org/pdf/2012.11814v7), §2H, Exercise 2.27(a,b) and the great-circle intersection formula immediately following, pp. 26–27; projection argument, p. 188.
+- Anton Petrunin and Sergio Zamora Barrera, [*What is differential geometry?: curves and surfaces*, v7](https://arxiv.org/pdf/2012.11814v7), §2H, Advanced Exercises 2.27(a,b) and the great-circle intersection formula immediately following, pp. 26–27; projection argument, p. 188.
+- Theodore Shifrin, [*Differential Geometry: A First Course in Curves and Surfaces*](https://math.franklin.uga.edu/sites/default/files/inline-files/ShifrinDiffGeo.pdf), April 2021, ch. 1, §3, Proposition 3.2, p. 25, and Exercise 12, pp. 33–34 (the piecewise $C^1$ crossing formula; the parametrisation in the exercise counts visits).
