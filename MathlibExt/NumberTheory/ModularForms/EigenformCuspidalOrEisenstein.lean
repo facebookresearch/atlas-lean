@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ModularForms.EisensteinBasis
+public import MathlibExt.NumberTheory.ModularForms.HeckeTpNebentypusCuspForms
 
 /-!
 # Eigenforms are cuspidal or Eisenstein
@@ -83,8 +84,9 @@ eigenvector of the Hecke operators `T_p`, `p ∤ N`, with eigenvalues `a_p`. The
 or there are Dirichlet characters `ψ`, `φ` with `ψ φ = ε` mod `N` such that
 `a_p = ψ(p) + φ(p) p^{k-1}` for every prime `p ∤ N`.
 
-The cuspidal and Eisenstein parts of `f` are eigenvectors with the eigenvalues `a_p`, the
-decomposition being stable under the `T_p` and direct; if the Eisenstein part vanishes, `f` is
+The cuspidal and Eisenstein parts of `f` are eigenvectors with the eigenvalues `a_p`, the cusp forms
+of type `(k, ε)` being stable under the `T_p` (`CuspForm.hasNebentypus_heckeT_and_qCoeff`) and the
+decomposition direct; if the Eisenstein part vanishes, `f` is
 its cuspidal part. Otherwise the Eisenstein part, a nonzero combination of eigenvectors with
 eigenvalues `ψ(p) + φ(p) p^{k-1}` (`EisensteinHecke.isHeckeRec_eisCoeff`), has the eigenvalues of
 one of them (`JointEigenvectors.exists_eq_of_sum`).
@@ -100,7 +102,16 @@ theorem cuspForm_or_eisenstein [NeZero N] {k : ℕ} (hk : 1 ≤ k) (hB : Eisenst
     (∃ g : CuspForm (Gamma1 N) k, ⇑g = ⇑f) ∨
       ∃ D : EisData N ε, ∀ p : ℕ, p.Prime → ¬p ∣ N → a p = D.eigenvalue k p := by
   classical
-  obtain ⟨hdec, hdir, hstab⟩ := hB
+  obtain ⟨hdec, hdir⟩ := hB
+  -- the cusp forms of type `(k, ε)` are stable under `T_p`, `p ∤ N`
+  have hstab : ∀ g : CuspForm (Gamma1 N) k, CuspForm.HasNebentypus ε g → ∀ p : ℕ, p.Prime →
+      ¬p ∣ N → ∃ g' : CuspForm (Gamma1 N) k, CuspForm.HasNebentypus ε g' ∧ ∀ n, qCoeff g' n =
+        qCoeff g (p * n) + ε (p : ZMod N) * (p : ℂ) ^ (k - 1) *
+          (if p ∣ n then qCoeff g (n / p) else 0) := by
+    intro g hg p hp hpN
+    obtain ⟨h1, h2⟩ := CuspForm.hasNebentypus_heckeT_and_qCoeff hg hp hpN
+    refine ⟨_, h1, fun n => ?_⟩
+    rw [h2 n, show ((k : ℤ) - 1) = ((k - 1 : ℕ) : ℤ) by omega, zpow_natCast]
   obtain ⟨g, m, D, y, hgε, hfg⟩ := hdec f hfε
   set P := {p : ℕ // p.Prime ∧ ¬p ∣ N}
   set T : P → (ℕ → ℂ) →ₗ[ℂ] (ℕ → ℂ) := fun p => heckeOp N k ε p
