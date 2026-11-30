@@ -56,7 +56,7 @@ uses the adjacency convention, with no diagonal shift. There is no spectral conc
   the existence and self-adjointness clauses of `OAI.PlanarAnderson.anderson_spectrum_ae`.
 -/
 
-namespace WantedExt.Physics
+namespace Domains.Physics.QuantumMechanics.PlanarAndersonOperator
 
 open MeasureTheory
 open scoped ENNReal InnerProductSpace lp
@@ -139,4 +139,4 @@ public theorem anderson_operator_exists_ae {h : ℝ} (hh : 0 < h) :
       diagonalCLM (fun x => (v x : ℂ)) hnorm u x = _
     simp only [diagonalCLM_apply, Prod.add_def, Prod.sub_def, add_zero, sub_zero, add_assoc]
 
-end WantedExt.Physics
+end Domains.Physics.QuantumMechanics.PlanarAndersonOperator
