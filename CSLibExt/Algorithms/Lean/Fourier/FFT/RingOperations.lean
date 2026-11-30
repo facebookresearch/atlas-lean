@@ -145,4 +145,76 @@ theorem fftR_ret (d : Nat) (omega : R) (xs : Vector R (2 ^ d)) :
       simp only [fftR, fft, fftR_ret_bind]
       rw [hq, hr, fftButterfliesR_ret]
 
+private theorem fftButterflyR_time {m : Nat} (omega : R) (q r : Vector R m)
+    (state : R × Vector R (m * 2)) (k : Fin m) :
+    (fftButterflyR omega q r state k).time = 4 := by
+  rcases state with ⟨w, out⟩
+  simp [fftButterflyR]
+
+private theorem fftButterfliesR_fold_time {m : Nat} (omega : R) (q r : Vector R m)
+    (indices : List (Fin m)) (state : R × Vector R (m * 2)) :
+    (indices.foldlM (fftButterflyR omega q r) state).time = 4 * indices.length := by
+  induction indices generalizing state with
+  | nil => simp
+  | cons k indices ih =>
+      simp only [List.foldlM_cons, time_bind, fftButterflyR_time, ih, List.length_cons]
+      omega
+
+private theorem fftButterfliesR_time {m : Nat} (omega : R) (q r : Vector R m)
+    (out : Vector R (m * 2)) :
+    (fftButterfliesR omega q r out).time = 4 * m := by
+  simpa only [fftButterfliesR, List.length_finRange] using
+    fftButterfliesR_fold_time omega q r (List.finRange m) (1, out)
+
+/-- **Exact ring-operation count of the radix-two FFT.** Let $R$ be a commutative ring. For every
+natural number $d$, every $\omega \in R$ and every vector $x \in R^{2^d}$, the radix-two FFT of
+$x$ with root $\omega$ performs $C$ ring additions, subtractions and multiplications, where
+$C + 1 = (2d + 1) \cdot 2^d$; that is, $C = (2d + 1) \cdot 2^d - 1$: the $2^d - 1$ squarings of
+the root, and four operations in each of the $d \cdot 2^d / 2$ butterflies, the last twiddle
+advance of each butterfly pass included. This is a count for this executor, not for every
+FFT. -/
+theorem fftR_time_add_one (d : Nat) (omega : R) (xs : Vector R (2 ^ d)) :
+    (fftR d omega xs).time + 1 = (2 * d + 1) * 2 ^ d := by
+  induction d generalizing omega with
+  | zero => simp [fftR]
+  | succ d ih =>
+      have hq := ih (omega * omega) (fftSplit xs).ret.1
+      have hr := ih (omega * omega) (fftSplit xs).ret.2
+      simp only [fftR, time_bind, time_pure, fftButterfliesR_time, Nat.pow_succ]
+      nlinarith [hq, hr]
+
+/-- **The charge of the FFT is its ring operations plus $5d \cdot 2^d$.** Let $R$ be a
+commutative ring. For every natural number $d$, every $\omega \in R$ and every vector
+$x \in R^{2^d}$, the charge of the radix-two FFT of $x$ with root $\omega$ equals its number of
+ring operations plus $5d \cdot 2^d$. In the cost model of the FFT this remainder is its array
+element reads and writes: on each of the $d$ recursion levels, $2 \cdot 2^d$ in the even/odd
+splits, $2^d$ in the zero output vectors and $2 \cdot 2^d$ in the butterflies. -/
+theorem fft_time_eq_fftR_time_add (d : Nat) (omega : R) (xs : Vector R (2 ^ d)) :
+    (fft d omega xs).time = (fftR d omega xs).time + 5 * d * 2 ^ d := by
+  have h1 := fft_time_add_one d omega xs
+  have h2 := fftR_time_add_one d omega xs
+  nlinarith [h1, h2]
+
+/-- **The ring operations of the FFT are at most its charge.** Let $R$ be a commutative ring. For
+every natural number $d$, every $\omega \in R$ and every vector $x \in R^{2^d}$, the number of ring
+operations of the radix-two FFT of $x$ with root $\omega$ is at most its charge, which also counts
+its array element reads and writes. -/
+theorem fftR_time_le_fft_time (d : Nat) (omega : R) (xs : Vector R (2 ^ d)) :
+    (fftR d omega xs).time ≤ (fft d omega xs).time := by
+  have h := fft_time_eq_fftR_time_add d omega xs
+  omega
+
+/-- **Ring-operation bound for the radix-two FFT.** Let $R$ be a commutative ring. For every
+natural number $d$, every $\omega \in R$ and every vector $x \in R^{2^d}$, the radix-two FFT of
+$x$ with root $\omega$ performs at most $3 \cdot 2^d \cdot d$ ring operations, that is,
+$O(n \log n)$ on $n = 2^d$ entries; at $d = 0$ it performs none. -/
+theorem fftR_time_le (d : Nat) (omega : R) (xs : Vector R (2 ^ d)) :
+    (fftR d omega xs).time ≤ 3 * 2 ^ d * d := by
+  by_cases hd : d = 0
+  · subst d
+    simp [fftR]
+  · have hd1 : 1 ≤ d := by omega
+    have hmul := Nat.mul_le_mul_right (2 ^ d) hd1
+    nlinarith [fftR_time_add_one d omega xs, hmul]
+
 end Cslib.Algorithms.Lean.TimeM

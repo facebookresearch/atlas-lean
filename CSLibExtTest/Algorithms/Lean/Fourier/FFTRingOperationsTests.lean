@@ -30,5 +30,9 @@ namespace Cslib.Algorithms.Lean.TimeM
 #check @fftButterfliesR
 #check @fftR
 #check @fftR_ret
+#check @fftR_time_add_one
+#check @fft_time_eq_fftR_time_add
+#check @fftR_time_le_fft_time
+#check @fftR_time_le
 
 end Cslib.Algorithms.Lean.TimeM
