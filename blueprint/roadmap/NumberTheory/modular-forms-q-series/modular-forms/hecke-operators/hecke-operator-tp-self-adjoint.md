@@ -1,13 +1,13 @@
 # Hecke operators $T_p$, $p \nmid N$, are self-adjoint for the Petersson product on $S_2(\Gamma_0(N))$
 
 Let $N \ge 1$, let $p$ be a prime with $p \nmid N$, and let $S_2(\Gamma_0(N))$ be the space of
-[cusp forms](../cusp-form.md) of weight $2$ for [$\Gamma_0(N)$](../congruence-subgroup-gamma0.md). Let
+[cusp forms](../modular-curves-and-hecke-operators-of-level-n/cusp-form.md) of weight $2$ for [$\Gamma_0(N)$](../modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md). Let
 $\langle f, g \rangle$ be the [Petersson pairing](../petersson-inner-product/petersson.md) on
 $S_2(\Gamma_0(N))$,
 
 $$\langle f, g \rangle = \int_{\Gamma_0(N) \backslash \mathbb{H}} \overline{f(\tau)} \, g(\tau) \, (\operatorname{Im} \tau)^2 \, d\mu(\tau),$$
 
-with $d\mu = dx \, dy / y^2$, and let $T_p$ be the [Hecke operator](../hecke-operators-of-level-n.md)
+with $d\mu = dx \, dy / y^2$, and let $T_p$ be the [Hecke operator](../modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n.md)
 
 $$T_p f = \sum_{j=0}^{p-1} f \mid_2 \begin{pmatrix} 1 & j \\ 0 & p \end{pmatrix} + f \mid_2 \begin{pmatrix} p & 0 \\ 0 & 1 \end{pmatrix},$$
 
@@ -29,10 +29,10 @@ $\gamma, \gamma' \in \Gamma_0(N)$, from $mp - nN = 1$, identifies the two remain
 
 ## Depends on
 
-- [Cusp form](../cusp-form.md), for $S_2(\Gamma_0(N))$
-- [Congruence subgroup $\Gamma_0(N)$](../congruence-subgroup-gamma0.md), for the group
+- [Cusp form](../modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for $S_2(\Gamma_0(N))$
+- [Congruence subgroup $\Gamma_0(N)$](../modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md), for the group
 - [Petersson pairing of cusp forms for Γ₀(N)](../petersson-inner-product/petersson.md), for $\langle f, g \rangle$
-- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../hecke-operators-of-level-n.md), for $T_p$
+- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n.md), for $T_p$
 
 ## Proof depends on
 
