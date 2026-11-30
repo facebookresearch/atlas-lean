@@ -134,16 +134,16 @@ theorem Scheme.Hom.cotangentMap_id (X : Over (Spec (.of k))) (x : X.left) :
   exact DFunLike.congr_fun
     (congrArg CommRingCat.Hom.hom (Scheme.Hom.stalkMap_id X.left x)) m.1
 
-/-- **The tangent space of a `k`-scheme at a point.** For a field `k`, a scheme `X` over `k` and a
-point `x` of `X`, the tangent space `T_x X` is the `k`-linear dual of the cotangent space
-`𝔪_x/𝔪_x²` of the local ring `𝒪_{X,x}`, a `k`-algebra through the structure map of `X`. -/
+-- The tangent space of a `k`-scheme at a point: for a field `k`, a scheme `X` over `k` and a
+-- point `x` of `X`, the tangent space `T_x X` is the `k`-linear dual of the cotangent space
+-- `𝔪_x/𝔪_x²` of the local ring `𝒪_{X,x}`, a `k`-algebra through the structure map of `X`.
 abbrev Scheme.tangentSpace (X : Over (Spec (.of k))) (x : X.left) : Type u :=
   Module.Dual k (CotangentSpace (X.left.presheaf.stalk x))
 
-/-- **The differential of a morphism of `k`-schemes.** For a morphism `φ : X → Y` of schemes over
-a field `k` and a point `x` of `X`, the differential `dφ_x : T_x X → T_{φ(x)} Y` is the `k`-linear
-dual of the map of cotangent spaces `𝔪_{φ(x)}/𝔪_{φ(x)}² → 𝔪_x/𝔪_x²` induced by the local
-homomorphism of stalks `𝒪_{Y,φ(x)} → 𝒪_{X,x}`. -/
+-- The differential of a morphism of `k`-schemes: for a morphism `φ : X → Y` of schemes over a
+-- field `k` and a point `x` of `X`, the differential `dφ_x : T_x X → T_{φ(x)} Y` is the
+-- `k`-linear dual of the map of cotangent spaces `𝔪_{φ(x)}/𝔪_{φ(x)}² → 𝔪_x/𝔪_x²` induced by
+-- the local homomorphism of stalks `𝒪_{Y,φ(x)} → 𝒪_{X,x}`.
 def Scheme.Hom.differential {X Y : Over (Spec (.of k))} (φ : X ⟶ Y) (x : X.left) :
     Scheme.tangentSpace X x →ₗ[k] Scheme.tangentSpace Y (φ.left x) :=
   (Scheme.Hom.cotangentMap φ x).dualMap
