@@ -18,6 +18,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+public import MathlibExt.NumberTheory.TotientOfTotientComplement
 
 @[expose] public section
 
@@ -41,10 +42,6 @@ noncomputable def totientExceedsProportion (N : ℕ) : ℝ :=
 def totientExceedsAlmostAll : Prop :=
   Filter.Tendsto totientExceedsProportion Filter.atTop (nhds 1)
 
-/-- Erdős Problem 1064, second part: `φ(n) < φ(n - φ(n))` for infinitely many `n`. -/
-def totientDeficitInfinitelyOften : Prop :=
-  {n : ℕ | Nat.totient n < Nat.totient (n - Nat.totient n)}.Infinite
-
 /--
 Resolved true: Luca and Pomerance proved that `φ(n) > φ(n - φ(n))` holds on a set of natural density
 `1` (indeed `φ(n) > φ(n - φ(n)) + f(n)` for almost all `n` whenever `f(n) = o(n)`);
@@ -57,18 +54,5 @@ inequalities for the Euler totient function, Publ. Math. Debrecen (2001), 9-16, 
 15 · 2^k (erdosproblems.com/1064), https://www.erdosproblems.com/1064.
 -/
 public theorem_wanted totientExceedsAlmostAll_holds : totientExceedsAlmostAll
-
-/--
-Resolved true: Grytczuk, Luca and Wójtowicz proved that `φ(n) < φ(n - φ(n))` for infinitely many
-`n`; for example `n = 15 · 2^k` (`k ≥ 1`) has `φ(n) = 4 · 2^k` and `φ(n - φ(n)) = φ(11 · 2^k) = 5 ·
-2^k`. Source: T. F. Bloom, Erdős Problems, Problem #1064, https://www.erdosproblems.com/1064 (status
-PROVED); resolution: F. Luca and C. Pomerance, On some problems of Mąkowski-Schinzel and Erdős
-concerning the arithmetical functions φ and σ, Colloq. Math. (2002), 111-130; A. Grytczuk, F. Luca
-and M. Wójtowicz, A conjecture of Erdős concerning inequalities for the Euler totient function,
-Publ. Math. Debrecen (2001), 9-16, Luca-Pomerance: φ(n) > φ(n - φ(n)) has density 1;
-Grytczuk-Luca-Wójtowicz: φ(n) < φ(n - φ(n)) infinitely often, e.g. n = 15 · 2^k
-(erdosproblems.com/1064), https://www.erdosproblems.com/1064.
--/
-public theorem_wanted totientDeficitInfinitelyOften_holds : totientDeficitInfinitelyOften
 
 end MathlibExt.NumberTheory.TotientOfTotientComplementErdosProblem1064Wanted
