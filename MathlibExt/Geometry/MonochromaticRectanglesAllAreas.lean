@@ -40,13 +40,15 @@ namespace MathlibExt.Geometry.MonochromaticRectanglesAllAreasErdosProblem189Want
 @[expose] public section
 
 /-- `a b c d` are, in order, the vertices of a rectangle of area `A`: `b - a ⊥ c - b`,
-`d = a + (c - b)` and `|ab| |bc| = A`. -/
+`d = a + (c - b)` and `|ab| |bc| = A`. For `A = 0`, a vanishing edge is allowed, so vertices
+can coincide. -/
 def IsRectangleOfArea (a b c d : EuclideanSpace ℝ (Fin 2)) (A : ℝ) : Prop :=
   inner ℝ (b - a) (c - b) = 0 ∧ d = a + (c - b) ∧ dist a b * dist b c = A
 
 /-- **A rectangle from perpendicular edges.** If the vectors `u` and `v` are perpendicular and
 have length product `A`, then `a`, `a + u`, `a + u + v`, and `a + v` are, in order, the vertices
-of a rectangle of area `A`. -/
+of a rectangle of area `A`. This includes `A = 0`: if an edge vanishes, vertices repeat, and
+if both `u` and `v` vanish, all four vertices coincide with `a`. -/
 lemma isRectangleOfArea_add (a u v : EuclideanSpace ℝ (Fin 2)) {A : ℝ}
     (hperp : inner ℝ u v = 0) (harea : ‖u‖ * ‖v‖ = A) :
     IsRectangleOfArea a (a + u) (a + u + v) (a + v) A := by
