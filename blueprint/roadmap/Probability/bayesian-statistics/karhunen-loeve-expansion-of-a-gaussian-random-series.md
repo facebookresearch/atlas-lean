@@ -1,10 +1,10 @@
 # Karhunen–Loève expansion of a Gaussian random series
 
-Let $H$ be a separable real Hilbert space with orthonormal basis $(\varphi_j)_{j \ge 1}$, let $(\gamma_j)_{j \ge 1}$ be real numbers with $\sum_j \gamma_j^2 < \infty$, and let $(\xi_j)_{j \ge 1}$ be independent standard normal random variables on a probability space $(\Omega, \mathcal{F}, \mathbb{P})$. Put
+Let $H$ be a separable real Hilbert space with orthonormal basis $(\varphi_j)_{j \ge 1}$, let $(\gamma_j)_{j \ge 1}$ be nonnegative real numbers with $\sum_j \gamma_j^2 < \infty$, and let $(\xi_j)_{j \ge 1}$ be independent standard normal random variables on a probability space $(\Omega, \mathcal{F}, \mathbb{P})$. Put
 
 $$u_N = \sum_{j=1}^N \gamma_j\, \xi_j\, \varphi_j \qquad (N \ge 1).$$
 
-**Theorem.** (Derived: the computation of the source's Theorem 2.10 with $t = 0$, which needs only $\sum_j \gamma_j^2 < \infty$; the source states that theorem for $\gamma_j \asymp j^{-s/d}$ and the scale $H^t$.)
+**Theorem.**
 
 1. $(u_N)$ is a Cauchy sequence in $L^2(\Omega; H)$, so it converges in $L^2(\Omega; H)$ to an $H$-valued random variable
 
@@ -13,9 +13,9 @@ $$u_N = \sum_{j=1}^N \gamma_j\, \xi_j\, \varphi_j \qquad (N \ge 1).$$
 2. $u$ is a centered Gaussian random variable in $H$: for every $\ell \in H$, $\langle \ell, u \rangle$ is a centered real Gaussian variable with variance $\sum_j \gamma_j^2 \langle \ell, \varphi_j \rangle^2$.
 3. The covariance operator $C \ell = \mathbb{E}\bigl[\langle \ell, u \rangle\, u\bigr]$ of $u$ is $C = \sum_j \gamma_j^2\, \varphi_j \otimes \varphi_j$, that is $C\ell = \sum_j \gamma_j^2 \langle \ell, \varphi_j \rangle \varphi_j$. It is a positive self-adjoint trace-class operator with eigenpairs $C \varphi_k = \gamma_k^2 \varphi_k$ and trace $\sum_j \gamma_j^2$.
 
-The series is the *Karhunen–Loève expansion* of the Gaussian measure $N(0, C)$, the law of $u$, and $(\varphi_j)$ is its *Karhunen–Loève basis*: $|\gamma_j|$ is the standard deviation of the measure in the direction $\varphi_j$. Truncating at $N$ terms leaves mean square error $\mathbb{E}\|u - u_N\|^2 = \sum_{j > N} \gamma_j^2$. Such series are the standard way to build and sample Gaussian priors on function spaces in [Bayesian inverse problems](bayesian-inverse-problems/README.md), and they are the priors for which [function-space MCMC](function-space-mcmc/README.md) is designed; when $(\varphi_j)$ are the eigenfunctions of a Laplacian-type operator, faster decay of $\gamma_j$ gives samples in smoother Sobolev-type spaces (the source's Theorem 2.10, in the Hilbert scale of that basis).
+The series is the *Karhunen–Loève expansion* of the Gaussian measure $N(0, C)$, the law of $u$, and $(\varphi_j)$ is its *Karhunen–Loève basis*: $\gamma_j$ is the standard deviation in the direction $\varphi_j$. Applying Hairer's Proposition 4.17 to the tail covariance $C_N\ell = \sum_{j>N}\gamma_j^2\langle\ell,\varphi_j\rangle\varphi_j$ gives the truncation error $\mathbb{E}\|u-u_N\|^2 = \operatorname{tr} C_N = \sum_{j>N}\gamma_j^2$. Such series build and sample Gaussian priors on function spaces in [Bayesian inverse problems](bayesian-inverse-problems/README.md). Dashti and Stuart's Theorem 2.10 treats the more specific coefficients $\gamma_j \asymp j^{-s/d}$ in the Hilbert scale of a Laplacian-type eigenbasis, where faster decay gives samples in smoother Sobolev-type spaces.
 
-**Proof.** For $N > M$, orthonormality and independence give $\mathbb{E}\|u_N - u_M\|^2 = \sum_{j=M+1}^N \gamma_j^2\, \mathbb{E}\,\xi_j^2 = \sum_{j=M+1}^N \gamma_j^2 \to 0$, so $(u_N)$ is Cauchy in $L^2(\Omega; H)$, which is complete (a Bochner $L^2$ space of a Hilbert space), and the same computation gives $\mathbb{E}\|u\|^2$. Each $\langle \ell, u_N \rangle = \sum_{j \le N} \gamma_j \langle \ell, \varphi_j \rangle \xi_j$ is centered Gaussian, and these converge in $L^2(\mathbb{P})$ to $\langle \ell, u \rangle$, which is therefore centered Gaussian with the limiting variance. Finally $\mathbb{E}[\langle \ell, u \rangle \langle u, \ell' \rangle] = \sum_{j,k} \gamma_j \gamma_k \langle \ell, \varphi_j \rangle \langle \varphi_k, \ell' \rangle \mathbb{E}[\xi_j \xi_k] = \sum_j \gamma_j^2 \langle \ell, \varphi_j \rangle \langle \varphi_j, \ell' \rangle$, which identifies $C$.
+**Proof reference.** This is the random-series construction in the proof of Hairer's Proposition 4.17, with $\lambda_j=\gamma_j^2$. Its Gaussianity and covariance are established there by reference to Exercise 4.7, and (4.7) gives the second moment.
 
 ## Depends on
 
@@ -27,4 +27,5 @@ Its statement uses only the notions recalled above.
 
 ## Sources
 
-- M. Dashti and A. M. Stuart, *The Bayesian approach to inverse problems*, lecture notes, arXiv:1302.6989v4 (2 July 2015), <https://arxiv.org/abs/1302.6989>: §2.4 (Gaussian priors), the random series (2.8)–(2.9) with i.i.d. standard normal $\xi_j$, Theorem 2.10 (the partial sums are Cauchy in $L^2_{\mathbb{P}}(\Omega; H^t)$; the case $t = 0$ with $\sum_j \gamma_j^2 < \infty$ is the same computation) and Remarks 2.11 (the series generates a mean-zero Gaussian measure, is the Karhunen–Loève expansion, the covariance operator (2.14)–(2.15) and the computation of its eigenpairs $C\varphi_k = \gamma_k^2 \varphi_k$).
+- M. Hairer, *An Introduction to Stochastic PDEs*, lecture notes, arXiv:0907.4178v2 (3 July 2023), <https://arxiv.org/abs/0907.4178v2>: §4, Definition 4.4 (Gaussian measures), covariance (4.2), Corollary 4.14 with (4.6), and Proposition 4.17 with its proof. For a positive symmetric trace-class operator $K$ with $K e_j = \lambda_j e_j$, the proof constructs $\sum_j\sqrt{\lambda_j}\,\xi_j e_j$ in mean square with centered Gaussian law and covariance $K$; (4.7) gives its second moment $\operatorname{tr}K$. Here $\lambda_j=\gamma_j^2$; for the truncation error use $\lambda_j=0$ for $j\le N$ and $\lambda_j=\gamma_j^2$ otherwise.
+- M. Dashti and A. M. Stuart, *The Bayesian approach to inverse problems*, lecture notes, arXiv:1302.6989v4 (2 July 2015), <https://arxiv.org/abs/1302.6989v4>: §2.4, Gaussian priors and the random series (2.8)–(2.9), Remarks 2.11 (Karhunen–Loève terminology and directional standard deviations), and Theorems 2.10 and 2.12 (sample smoothness under the power-law coefficient hypothesis).

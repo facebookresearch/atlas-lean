@@ -16,7 +16,7 @@ Consequently $\underline{\tau}_u^2 = \operatorname{Cov}\bigl(f(x), f(x_u{:}z_{-u
 
 **Proof.** Expand $f(x) = \sum_v f_v(x)$. If $v$ contains some $j \notin u$, integrating $f_v(x) f(x_u{:}z_{-u})$ first in $x_j$ gives $0$, since the second factor does not depend on $x_j$ and $\int_0^1 f_v\,dx_j = 0$. For $v \subseteq u$, expanding the second factor too and using orthogonality of the ANOVA terms leaves $\int f_v(x) f_v(x_u{:}z_{-u}) = \int f_v^2 = \sigma_v^2$ when $v \ne \emptyset$, and $\mu^2$ when $v = \emptyset$. Summing over $v \subseteq u$ gives the identity. Since $f(x)$ and $f(x_u{:}z_{-u})$ both have mean $\mu$, the covariance form follows; the total index follows from $\overline{\tau}_u^2 = \sigma^2 - \underline{\tau}_{-u}^2$ and the identity for $-u$.
 
-Freezing $x_u$ at a value $c_u$ drawn uniformly costs mean square error $\mathbb{E}\bigl[(f(x) - f(x_{-u}{:}c_u))^2\bigr] = 2\overline{\tau}_u^2$ on average over $c_u$; a particular default value needs the further assumption the source notes, that $f$ is well enough behaved that unimportance in this mean-square sense suffices.
+Freezing $x_u$ at a value $c_u$ drawn uniformly costs mean square error $\mathbb{E}\bigl[(f(x) - f(x_{-u}{:}c_u))^2\bigr] = 2\overline{\tau}_u^2$ on average over $c_u$.
 
 ## Depends on
 
@@ -29,5 +29,4 @@ Freezing $x_u$ at a value $c_u$ drawn uniformly costs mean square error $\mathbb
 
 ## Sources
 
-- A. B. Owen, *Monte Carlo theory, methods and examples*, Appendix A (The ANOVA decomposition of $[0,1]^d$), <https://artowen.su.domains/mc/A-anova.pdf>: §A.6 (Sobol' indices and mean dimension), the definitions of the lower and upper indices, the relation $\underline{\tau}_u^2 = \sigma^2 - \overline{\tau}_{-u}^2$, the closed and total sensitivity indices, the interpretation for freezing variables, and the pick-freeze identity (A.14) with its proof.
-- A. B. Owen, Variance components and generalized Sobol' indices, *SIAM/ASA Journal on Uncertainty Quantification* 1 (2013), 19–41, preprint <https://arxiv.org/abs/1205.1774>: §2 (Background and notation: the recursive ANOVA effects, their orthogonality and $\sigma^2 = \sum_u \sigma_u^2$) and §3 (Generalized Sobol' indices).
+- A. B. Owen, Variance components and generalized Sobol' indices, *SIAM/ASA Journal on Uncertainty Quantification* 1 (2013), 19–41, author version <https://arxiv.org/abs/1205.1774v1>: §2 (the ANOVA effects, orthogonality and variance decomposition) and §2.1 (Sobol' indices), the lower and upper variance-component sums, their complement relation and normalized forms, the pick-freeze integral and covariance identities, and the half-mean-square-difference formula for the total index.

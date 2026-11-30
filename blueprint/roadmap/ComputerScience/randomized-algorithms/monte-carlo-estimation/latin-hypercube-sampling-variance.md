@@ -17,11 +17,11 @@ where $\pi_1, \dots, \pi_d$ are uniformly random permutations of $\{0, 1, \dots,
 
     where $e = f - f_{\mathrm{add}}$ is the residual from additivity and $f_{\mathrm{add}}(x) = \mu + \sum_{j=1}^d f_{\{j\}}(x_j)$ is the additive part of $f$, with main effects $f_{\{j\}}(x_j) = \int (f(x) - \mu)\,dx_{-j}$ from the [functional ANOVA decomposition](../../../Probability/moments/functional-anova-decomposition.md).
 
-Plain Monte Carlo with $n$ independent uniform points has variance $\frac1n \int (f - \mu)^2$, which by the ANOVA decomposition exceeds the leading term above by $\frac1n \sum_j \int f_{\{j\}}^2$. So Latin hypercube sampling removes the variance of the additive part asymptotically and helps most when $f$ is nearly additive.
+Plain Monte Carlo with $n$ independent uniform points has variance $\frac1n \int (f - \mu)^2$. Stein interprets the asymptotic formula above as filtering out the additive component: Latin hypercube sampling helps most when $f$ is nearly additive.
 
 ## Expansion
 
-A good expansion has: a definition page for the Latin hypercube sample with its stratification property; the uniformity of each point (the source's Theorem 10.1, an elementary computation conditioning on $\pi_j(i-1)$), with unbiasedness as a corollary; and Stein's variance expansion, whose proof the source attributes to M. Stein, Large sample properties of simulations using Latin hypercube sampling, *Technometrics* 29 (1987), 143–151, which an expansion must open for its locators. The source also records a central limit theorem (Loh, 1996) and moment comparisons with independent sampling (Owen, 1992), candidates for further pages.
+A good expansion has: a definition page for the Latin hypercube sample with its stratification property; the uniformity of each point and resulting unbiasedness (McKay, Beckman and Conover, §8.3); and Stein's variance expansion, Corollary 1, obtained from his covariance expansion in Theorem 1 and Appendix A. A separate central limit theorem needs a correct proof: Stein's published correction withdraws the proof of his Theorem 2, while leaving the variance results unchanged.
 
 ## Depends on
 
@@ -33,4 +33,5 @@ A good expansion has: a definition page for the Latin hypercube sample with its 
 
 ## Sources
 
-- A. B. Owen, *Monte Carlo theory, methods and examples*, Chapter 10 (Advanced variance reduction), <https://artowen.su.domains/mc/Ch-var-adv.pdf>: §10.3 (Latin hypercube sampling), the construction (10.6), the stratification property (10.7), Theorem 10.1 (each $X_i \sim U[0,1)^d$) with its proof, the additive approximation and residual $e = f - f_{\mathrm{add}}$, and Proposition 10.1 (Stein's variance formula, proof cited to Stein, 1987).
+- M. Stein, Large sample properties of simulations using Latin hypercube sampling, *Technometrics* 29 (1987), 143–151, <https://www.stat.cmu.edu/technometrics/80-89/VOL-29-02/v2902143.pdf>: §2, the construction (2) and stratification of each margin (p. 144); §3, unbiasedness, Theorem 1, the best additive fit (5)–(6), and Corollary 1, the variance formula (7) (pp. 144–145); Appendix A (pp. 148–150). The [published correction](https://www.stat.cmu.edu/technometrics/90-00/vol-32-03/v3203367.pdf), *Technometrics* 32 (1990), 367, concerns only the proof of Theorem 2, not these variance results.
+- M. D. McKay, R. J. Beckman and W. J. Conover, A comparison of three methods for selecting values of input variables in the analysis of output from a computer code, *Technometrics* 21 (1979), 239–245, <https://www.stat.cmu.edu/technometrics/70-79/VOL-21-02/v2102239.pdf>: §2 (Latin hypercube sampling) and Appendix §8.3 (p. 244), each sample point has the distribution of a randomly drawn input and the estimator is unbiased.

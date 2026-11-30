@@ -14,4 +14,5 @@ Quasi-Monte Carlo (QMC) rules estimate $\int_{[0,1]^d} f(x)\,dx$ by the equal-we
 
 ## Sources
 
-- A. B. Owen, *Practical Quasi-Monte Carlo Integration*, draft of January 2023, <https://artowen.su.domains/mc/practicalqmc.pdf>: Chapter 15, §§15.2–15.5.
+- H. Niederreiter, *Random Number Generation and Quasi-Monte Carlo Methods*, CBMS-NSF Regional Conference Series in Applied Mathematics 63, SIAM, Philadelphia, 1992: §§2.1–2.2 (discrepancy and Koksma–Hlawka) and §3.1 (Halton sequences).
+- J. Dick, F. Y. Kuo and I. H. Sloan, High-dimensional integration: the quasi-Monte Carlo way, *Acta Numerica* 22 (2013), 133–288, author copy <https://web.maths.unsw.edu.au/~z2265001/preprints/DKS2013_Acta_Num_Version.pdf>: §2.3, Example 2.4, and §3.5.

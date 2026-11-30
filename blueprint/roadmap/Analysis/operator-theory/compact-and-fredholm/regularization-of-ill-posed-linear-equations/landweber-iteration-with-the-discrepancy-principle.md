@@ -1,6 +1,6 @@
 # Landweber iteration stopped by the discrepancy principle
 
-This node is still to be broken down: its proof uses a spectral step that no page records yet (see Expansion).
+This node is still to be broken down: its proof uses the operator-convergence prerequisites described under Expansion.
 
 Let $A : X \to Y$ be a bounded linear operator between real Hilbert spaces with $\|A\| \le 1$. For data $y^\delta \in Y$ the *Landweber iteration* is
 
@@ -18,11 +18,15 @@ $$k(\delta) = \min\{k \ge 0 : \|y^\delta - A x^\delta_k\| \le \tau \delta\}.$$
 
 With exact data the iteration converges to $x^\dagger$. With noisy data and an unbounded inverse, the iterates can first approach $x^\dagger$ and then move away from it (semi-convergence), so stopping is the regularization: in the singular system of $A$, $x^\delta_k = \sum_n s_n^{-1}\bigl(1 - (1 - s_n^2)^k\bigr) \langle y^\delta, u_n \rangle v_n$ when $A$ is compact, a filtered version of the [Picard series](picard-criterion.md) whose filter factors are small for $s_n^2 \ll 1/k$. Under the source condition $x^\dagger = A^* w$ the stopped iterate also attains the order-optimal rate $\|x^\delta_{k(\delta)} - x^\dagger\| = O(\sqrt{\delta})$.
 
-**Proof sketch.** With residuals $r_k = y^\delta - A x^\delta_k$, $r_{k+1} = (I - A A^*) r_k$ and $\|A\| \le 1$ give $\|r_{k+1}\| \le \|r_k\|$; density of the range gives $r_k = (I - AA^*)^k y^\delta \to 0$, so $k(\delta) < \infty$. Expanding $\|x^\delta_k - x^\dagger\|^2 - \|x^\delta_{k-1} - x^\dagger\|^2$ and using $\|y^\delta - y^\dagger\| \le \delta < \tau\delta < \|r_k\|$ for $k < k(\delta)$ gives monotonicity. For convergence along $\delta_j \to 0$, either $k(\delta_j)$ stays bounded along a subsequence, and then the bounded linear maps $R_k : y \mapsto x_k$ and the stopping condition force the limit to solve $A x = y^\dagger$, or $k(\delta_j) \to \infty$, and then monotonicity reduces the error to that of exact-data iterates $R_k y^\dagger$, which converge to $x^\dagger$.
+**Proof sketch.** With residuals $r_k = y^\delta - A x^\delta_k$, $r_{k+1} = (I - A A^*) r_k$ and $\|A\| \le 1$ give $\|r_{k+1}\| \le \|r_k\|$; density of the range gives $r_k = (I - AA^*)^k y^\delta \to 0$, so $k(\delta) < \infty$. Expanding the squared error gives
+
+$$\|x^\delta_k-x^\dagger\|^2-\|x^\delta_{k-1}-x^\dagger\|^2 \le 2(\delta-\|r_k\|)\|r_{k-1}\|.$$
+
+For $1 \le k \le k(\delta)-1$, the residual $r_k$ after the step satisfies $\|r_k\|>\tau\delta>\delta$, giving monotonicity as in Jin's slide 29. This does not assert a decrease on the step entering the stopping index. For convergence along $\delta_j \to 0$, either $k(\delta_j)$ stays bounded along a subsequence, and then the bounded linear maps $R_k : y \mapsto x_k$ and the stopping condition force the limit to solve $A x = y^\dagger$, or $k(\delta_j) \to \infty$, and then monotonicity bounds the next-to-last iterate by a fixed earlier iterate and gives $x^{\delta_j}_{k(\delta_j)-1}\to x^\dagger$. The final update $A^*(y^{\delta_j}-Ax^{\delta_j}_{k(\delta_j)-1})$ tends to zero, so the stopped iterate has the same limit (slide 32).
 
 ## Expansion
 
-A good expansion supplies the spectral step the proof uses: for a bounded self-adjoint operator $T$ with $0 \le T \le I$ on a Hilbert space, the powers $T^k$ converge strongly to the orthogonal projection onto $\ker(I - T)$. Applied to $T = I - AA^*$ and $T = I - A^*A$ (whose kernels of $I - T$ are $\ker A^*$ and $\ker A$), it gives $r_k \to 0$ for data with dense range and the convergence of exact-data iterates. It follows from the spectral theorem for bounded self-adjoint operators, or from monotone convergence of the decreasing positive operators $T^{2k}$; a page for it needs a source with locators. The rest of the argument, the residual monotonicity lemma, the error monotonicity for $k < k(\delta)$ and the two-case consistency proof, is elementary and can be stated on separate pages following the slides cited below.
+A good expansion supplies the operator-theoretic prerequisites for residual convergence and exact-data convergence in the general bounded case, rather than relying only on the compact spectral theorem linked below. It separates the residual monotonicity and convergence argument (Jin, slides 26–27), the error monotonicity for $k < k(\delta)$ (slides 28–29), and the two-case consistency proof (slides 30–32), with each result's hypotheses stated before it is used.
 
 ## Depends on
 
@@ -31,7 +35,7 @@ Its statement uses only the notions recalled above.
 ## Proof depends on
 
 - [Uniform boundedness principle](../../bounded-operators/uniform-boundedness-principle/uniform-boundedness-principle.md), for the convergence of the exact-data iterates $R_k y^\dagger \to x^\dagger$ from convergence on a dense set of data.
-- [Spectral theorem for compact self-adjoint operators (range decomposition form)](../../spectral-theory/spectral-theorem-for-compact-self-adjoint-operat/spectral-theorem-range-decomposition.md), which gives the spectral step when $A$ is compact; the general bounded case is the missing step described under Expansion.
+- [Spectral theorem for compact self-adjoint operators (range decomposition form)](../../spectral-theory/spectral-theorem-for-compact-self-adjoint-operat/spectral-theorem-range-decomposition.md), which gives the spectral step when $A$ is compact; the general bounded case requires the operator-convergence prerequisites described under Expansion.
 
 ## Informally uses
 

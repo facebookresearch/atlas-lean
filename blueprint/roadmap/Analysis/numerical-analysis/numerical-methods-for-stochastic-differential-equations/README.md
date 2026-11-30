@@ -17,4 +17,5 @@ Time-stepping schemes for an Itô stochastic differential equation $dX_t = a(t, 
 ## Sources
 
 - D. J. Higham, An algorithmic introduction to numerical simulation of stochastic differential equations, *SIAM Review* 43 (2001), 525–546, author copy <https://www.maths.ed.ac.uk/~dhigham/Publications/P42.pdf>: §§4–6.
-- A. B. Owen, *Monte Carlo theory, methods and examples*, book in progress, <https://artowen.su.domains/mc/>, Chapter 6 (Processes), <https://artowen.su.domains/mc/Ch-processes.pdf>: §6.5 (Stochastic differential equations).
+- S. Larsson, *Numerical Methods for Stochastic ODEs*, Chalmers University of Technology, Halmstad course notes, revised February 10, 2009, <https://www.math.chalmers.se/~stig/underv/halmstad/NumericalLectureNotes.pdf>: §§1.2 and 2.2–2.4.
+- M. B. Giles, Multilevel Monte Carlo methods, *Acta Numerica* 24 (2015), 259–328, author copy <https://people.maths.ox.ac.uk/gilesm/files/acta15.pdf>: §§2.1 and 5.1–5.2.

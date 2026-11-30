@@ -4,7 +4,7 @@ Consider the state-space model
 
 $$v_{j+1} = \Psi(v_j) + \xi_j, \quad \xi_j \sim N(0, \Sigma) \text{ i.i.d.}, \qquad y_{j+1} = h(v_{j+1}) + \eta_{j+1}, \quad \eta_j \sim N(0, \Gamma) \text{ i.i.d.},$$
 
-on $\mathbb{R}^d$, with $v_0 \sim \pi_0 = N(m_0, C_0)$ independent of the noise sequences, $\Sigma$ and $\Gamma$ positive definite, and a fixed observed record $y_1, \dots, y_J$. Let $\pi_j$ be the filtering distribution, the conditional law of $v_j$ given $y_1, \dots, y_j$. By the [Bayesian filtering equations](../../bayesian-statistics/bayesian-filtering-equations.md), $\pi_{j+1} = \mathcal{A}_j \mathcal{P} \pi_j$, where the *prediction* operator applies the Markov kernel of the dynamics,
+on $\mathbb{R}^d$, with continuous $\Psi : \mathbb{R}^d \to \mathbb{R}^d$ and $h : \mathbb{R}^d \to \mathbb{R}^k$. Let $v_0 \sim \pi_0 = N(m_0, C_0)$. Assume $v_0$ and the two noise sequences are mutually independent, and $C_0$, $\Sigma$ and $\Gamma$ are positive definite. Fix an observed record $y_1, \dots, y_J$. Let $\pi_j$ be the filtering distribution, the conditional law of $v_j$ given $y_1, \dots, y_j$. By the [Bayesian filtering equations](../../bayesian-statistics/bayesian-filtering-equations.md), $\pi_{j+1} = \mathcal{A}_j \mathcal{P} \pi_j$, where the *prediction* operator applies the Markov kernel of the dynamics,
 
 $$(\mathcal{P}\pi)(dv) = \int p(u, dv)\, \pi(du), \qquad p(u, \cdot) = N(\Psi(u), \Sigma),$$
 
@@ -24,7 +24,7 @@ the supremum over measurable $f : \mathbb{R}^d \to \mathbb{R}$ with $\sup |f| \l
 
 $$d(\pi_j, \pi^N_j) \le \frac{c}{\sqrt N} \qquad (j = 1, \dots, J).$$
 
-Since $\ell_j$ is defined only up to a constant factor, the hypothesis is a bound on the ratio $\sup \ell_j / \inf \ell_j$; it holds, for example, when $h$ is bounded.
+Since $\ell_j$ is defined only up to a constant factor, the hypothesis is a bound on the ratio $\sup \ell_j / \inf \ell_j$.
 
 **Proof.** The proof follows the pattern "consistency plus stability gives convergence". Consistency: $d(\mu, S^N \mu) \le N^{-1/2}$ for every law $\mu$, since $\mathbb{E}[(S^N\mu(f) - \mu(f))^2] = \operatorname{Var}_\mu(f)/N \le 1/N$. Stability: $d(\mathcal{P}\mu, \mathcal{P}\nu) \le d(\mu, \nu)$, because $\mathcal{P}\mu(f) = \mu(\mathcal{P}f)$ with $|\mathcal{P} f|_\infty \le 1$; and $d(\mathcal{A}_j \mu, \mathcal{A}_j \nu) \le (2/\kappa^2)\, d(\mu, \nu)$ from the bounds on $\ell_j$. With $e_j = d(\pi_j, \pi^N_j)$ and the triangle inequality,
 
@@ -45,4 +45,4 @@ The constant grows exponentially in $J$ in this argument. For linear $\Psi$ and 
 
 ## Sources
 
-- D. Sanz-Alonso, A. M. Stuart and A. Taeb, *Inverse Problems and Data Assimilation*, lecture notes, arXiv:1810.06191v5 (14 February 2023), <https://arxiv.org/abs/1810.06191>: §11.1 (The Setting: the model, the operators $\mathcal{P}$ (11.1) and $\mathcal{A}_j$), §11.2 (The Bootstrap Particle Filter, the operator $S^N$ and Algorithm 11.1), §11.3 (Bootstrap Particle Filter Convergence): the metric $d$, Lemma 11.2 (consistency), Lemma 11.3 (stability of $\mathcal{P}$), Assumption 11.4, Lemma 11.5 (stability of $\mathcal{A}_j$, constant $2/\kappa^2$) and Theorem 11.6 (convergence of the BPF) with its proof; Chapter 5, Theorem 5.2 (Monte Carlo error).
+- D. Sanz-Alonso, A. M. Stuart and A. Taeb, *Inverse Problems and Data Assimilation*, lecture notes, arXiv:1810.06191v5 (14 February 2023), <https://arxiv.org/abs/1810.06191v5>: §7.1 (the independent-noise model and the standing continuity and positive-definiteness hypotheses in Assumption 7.1); §11.1 (The Setting: the model, the operators $\mathcal{P}$ (11.1) and $\mathcal{A}_j$), §11.2 (The Bootstrap Particle Filter, the operator $S^N$ and Algorithm 11.1), §11.3 (Bootstrap Particle Filter Convergence): the metric $d$, Lemma 11.2 (consistency), Lemma 11.3 (stability of $\mathcal{P}$), Assumption 11.4, Lemma 11.5 (stability of $\mathcal{A}_j$, constant $2/\kappa^2$) and Theorem 11.6 (convergence of the BPF) with its proof; Chapter 5, Theorem 5.2 (Monte Carlo error).

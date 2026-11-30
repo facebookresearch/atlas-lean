@@ -1,6 +1,6 @@
 # Regularization of ill-posed linear equations
 
-A linear equation $Ax = y$ with a compact operator $A$ between Hilbert spaces, whose range is infinite-dimensional, is ill-posed: the singular values of $A$ accumulate at $0$, solvability is the Picard condition on the decay of the data's singular coefficients, and the minimal-norm solution depends discontinuously on $y$. Regularization replaces the unbounded inverse by a family of bounded operators together with a rule that ties the regularization parameter to the noise level, such as Tikhonov regularization, truncated singular value expansion, or an iteration stopped by the discrepancy principle.
+A linear equation $Ax = y$ with a compact operator $A$ between Hilbert spaces, whose range is infinite-dimensional, is ill-posed: the singular values of $A$ accumulate at $0$, solvability is the Picard condition that the data lie in the closure of the range and satisfy the required decay of their singular coefficients, and the minimal-norm solution depends discontinuously on $y$. Regularization replaces the unbounded inverse by a family of bounded operators together with a rule that ties the regularization parameter to the noise level, such as Tikhonov regularization, truncated singular value expansion, or an iteration stopped by the discrepancy principle.
 
 - [Singular value expansion of a compact operator](singular-value-expansion-of-a-compact-operator.md)
 - [Picard criterion](picard-criterion.md)

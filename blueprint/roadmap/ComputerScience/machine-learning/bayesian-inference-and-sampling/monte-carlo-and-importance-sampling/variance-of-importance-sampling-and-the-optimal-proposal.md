@@ -8,19 +8,13 @@ $$\hat\mu_q = \frac1n \sum_{i=1}^n \frac{f(X_i)\, p(X_i)}{q(X_i)}.$$
 
 1. $\mathbb{E}_q[\hat\mu_q] = \mu$ and $\operatorname{Var}_q(\hat\mu_q) = \sigma_q^2 / n$, where
 
-    $$\sigma_q^2 = \int_Q \frac{(f(x)p(x))^2}{q(x)}\,dx - \mu^2 = \int_Q \frac{\bigl(f(x)p(x) - \mu q(x)\bigr)^2}{q(x)}\,dx \in [0, \infty],$$
+    $$\sigma_q^2 = \int_Q \frac{(f(x)p(x))^2}{q(x)}\,dx - \mu^2 \in [0, \infty].$$
 
-    The first integral may be taken over $D$ instead of $Q$ (with the convention $0/0 = 0$, since $fp = 0$ off $D$ and wherever $q = 0$). The second may be taken over $D$ only when $\mu = 0$ or $q$ puts all its mass on $D$: on $Q \setminus D$ its integrand is $\mu^2 q$. The source's remark that $Q$ may be replaced by $D$ in both integrals is corrected here.
+2. Suppose $\int |f| p > 0$ and let $q^*(x) = |f(x)| p(x) / \int_D |f| p$. Then $\sigma_{q^*}^2 = \bigl(\int_D |f| p\bigr)^2 - \mu^2$, and $\sigma_{q^*}^2 \le \sigma_q^2$ for every density $q$ as above. In particular, if $f \ge 0$ almost everywhere on $\{p > 0\}$ and $\mu > 0$, then $q^* = f p / \mu$ has $\sigma_{q^*}^2 = 0$.
 
-2. (Kahn–Marshall.) Suppose $\int |f| p > 0$ and let $q^*(x) = |f(x)| p(x) / \int_D |f| p$. Then $\sigma_{q^*}^2 = \bigl(\int_D |f| p\bigr)^2 - \mu^2$, and $\sigma_{q^*}^2 \le \sigma_q^2$ for every density $q$ as above. In particular, if $f \ge 0$ almost everywhere on $\{p > 0\}$ and $\mu > 0$, then $q^* = f p / \mu$ has $\sigma_{q^*}^2 = 0$.
+Unbiasedness and the second-moment formula are Kroese's (6.11)–(6.12) and (6.17); §6.1 gives the independent sample-mean variance. His §6.5.1 presents $q^*$ as the minimum-variance density. Evaluating the second moment at that density gives the displayed value of $\sigma_{q^*}^2$.
 
-**Proof.** Unbiasedness is [unbiasedness of importance sampling](integral-is-estimate.md); the variance of an average of $n$ independent copies is $1/n$ times the variance of one, and $\operatorname{Var}_q(f p / q) = \int_Q (fp)^2/q - \mu^2$, which rearranges to the second integral. For optimality, by the Cauchy–Schwarz inequality,
-
-$$\Bigl(\int_D |f| p\Bigr)^2 = \Bigl(\mathbb{E}_q \frac{|f(X)| p(X)}{q(X)}\Bigr)^2 \le \mathbb{E}_q\Bigl[\frac{f(X)^2 p(X)^2}{q(X)^2}\Bigr] = \mu^2 + \sigma_q^2,$$
-
-while direct substitution gives $\mu^2 + \sigma_{q^*}^2 = (\int_D |f| p)^2$.
-
-The optimal density is unusable as it stands, since its normalizer is the integral being sought, but it says what a good proposal looks like: roughly proportional to $|f| p$, with tails at least as heavy as those of $f p$, because small values of $q$ in the denominator of $\sigma_q^2$ magnify any lack of proportionality. When $f p$ changes sign, the optimum $q^*$ has positive variance.
+The optimal density is generally not directly usable because its normalizer is an unknown integral. Kroese's guidance is to choose $q$ close to $q^* \propto |f|p$, with tails no lighter than those of the nominal density $p$ and preferably a bounded likelihood ratio $p/q$; the second-moment integral determines whether a proposed choice has finite variance.
 
 ## Depends on
 
@@ -34,4 +28,4 @@ The optimal density is unusable as it stands, since its normalizer is the integr
 
 ## Sources
 
-- A. B. Owen, *Monte Carlo theory, methods and examples*, Chapter 9 (Importance sampling), <https://artowen.su.domains/mc/Ch-var-is.pdf>: §9.1 (Basic importance sampling), the support condition and equations (9.1)–(9.3), Theorem 9.1 with equation (9.4) and its proof, the zero-variance density for $f \ge 0$, and the proof that $q^* \propto |f| p$ is optimal (Kahn and Marshall, 1953) by the Cauchy–Schwarz inequality.
+- D. P. Kroese, *Monte Carlo Methods*, lecture notes for the 2011 Summer School of the Australian Mathematical Sciences Institute, The University of Queensland, <https://people.smp.uq.edu.au/DirkKroese/mccourse.pdf>: §6.1, p. 104 (variance of an independent sample mean); §6.5, pp. 113–115, the support condition, unbiased estimator (6.10)–(6.12) and weighted second moment (6.17); §6.5.1, the optimal proposal (6.14)–(6.15), zero-variance case (6.16) and tail guidance. The displayed variance uses the weighted sample's second moment and mean; substituting the stated optimal proposal into that second moment gives the optimal variance.

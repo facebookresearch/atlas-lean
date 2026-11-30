@@ -30,7 +30,7 @@ Its statement uses only the notions recalled above.
 
 ## Proof depends on
 
-- [Implicit function theorem](../real-functions/multivariable-calculus/implicit-function-theorem.md), for the derivative $x_p = -f_x^{-1} f_p$ of the state map.
+- [Chain rule for Jacobian matrices](../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md), for differentiating $f(x(p), p) = 0$ and $G(p) = g(x(p), p)$.
 
 ## Sources
 

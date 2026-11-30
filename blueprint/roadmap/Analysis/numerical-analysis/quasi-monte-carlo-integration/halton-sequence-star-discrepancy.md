@@ -2,25 +2,29 @@
 
 This node is still to be broken down. It covers the Halton sequence and its low-discrepancy bound.
 
-**Definitions.** For an integer base $b \ge 2$, write each integer $i \ge 0$ in base $b$ as $i = \sum_{k \ge 0} d_k(i)\, b^k$ with digits $d_k(i) \in \{0, \dots, b-1\}$, only finitely many nonzero. The *radical inverse* of $i$ in base $b$ is
+**Definitions.** For an integer base $b\ge2$, write $i\ge0$ as $i=\sum_{k\ge0}d_k(i)b^k$, with digits $d_k(i)\in\{0,\dots,b-1\}$ and finitely many nonzero digits. The *radical inverse* is
 
-$$\phi_b(i) = \sum_{k \ge 0} d_k(i)\, b^{-k-1} \in [0, 1),$$
+$$\phi_b(i)=\sum_{k\ge0}d_k(i)b^{-k-1}\in[0,1),$$
 
-the base-$b$ expansion of $i$ reflected about the radix point. The *van der Corput sequence* in base $b$ is $x_i = \phi_b(i-1)$, $i \ge 1$. Let $p_j$ be the $j$-th prime ($p_1 = 2$, $p_2 = 3$, ...). The *Halton sequence* in dimension $d$ is $x_1, x_2, \dots \in [0,1)^d$ with
+the digits reflected about the radix point. The *van der Corput sequence* is $x_i=\phi_b(i-1)$ for $i\ge1$. Let $p_j$ be the $j$-th prime. The *Halton sequence* in dimension $d$ is
 
-$$x_{ij} = \phi_{p_j}(i - 1), \qquad i \ge 1,\ 1 \le j \le d.$$
+$$x_{ij}=\phi_{p_j}(i-1),\qquad i\ge1,\quad 1\le j\le d.$$
 
-**Theorem.** Fix $d \ge 1$. The first $n \ge 2$ points of the Halton sequence have [star discrepancy](star-discrepancy.md)
+**Theorem.** Fix $d\ge1$. For every $n\ge1$, the first $n$ points have [star discrepancy](star-discrepancy.md) satisfying
 
-$$D_n^*(x_1, \dots, x_n) \le \frac{1}{n\, d!} \prod_{j=1}^d \left( \frac{\lfloor p_j/2 \rfloor \log n}{\log p_j} + d \right) + O\!\left( \frac{(\log n)^{d-1}}{n} \right) \qquad (n \to \infty).$$
+$$nD_n^*\le\frac1{d!}\prod_{j=1}^d\left(\frac{\lfloor p_j/2\rfloor\log n}{\log p_j}+d\right)+\sum_{k=0}^{d-1}\frac{p_{k+1}}{k!}\prod_{j=1}^k\left(\frac{\lfloor p_j/2\rfloor\log n}{\log p_j}+k\right),$$
 
-In particular $D_n^* = O(n^{-1} (\log n)^d)$: the Halton sequence is a low-discrepancy sequence, and by the [Koksma–Hlawka inequality](koksma-hlawka-inequality.md) its equal-weight rule integrates functions of bounded Hardy–Krause variation with error $O(n^{-1}(\log n)^d)$.
+where an empty product is $1$. In particular $D_n^*=O(n^{-1}(\log n)^d)$ as $n\to\infty$. Thus Halton is a low-discrepancy sequence; its equal-weight rule integrates a fixed function of bounded Hardy–Krause variation with error $O(n^{-1}(\log n)^d)$ by the [Koksma–Hlawka inequality](koksma-hlawka-inequality.md).
 
-The bases must be pairwise coprime for equidistribution. The source states the stratification this gives for $d = 2$ ($n = 2^a 3^b$ consecutive points put exactly one point in each of $n$ congruent rectangles) and, more generally, that the projection of $n = \prod_j p_j^{a_j}$ consecutive points onto the coordinates in a subset $u$ places $\prod_{j \notin u} p_j^{a_j}$ points in each of $\prod_{j \in u} p_j^{a_j}$ congruent boxes. With all $d$ coordinates this is one point in each of the $n$ boxes $\prod_j [\ell_j p_j^{-a_j}, (\ell_j + 1) p_j^{-a_j})$, by the same radical-inverse argument (the Chinese remainder theorem on the last $a_j$ base-$p_j$ digits).
+The construction $x_{ij}=\phi_{b_j}(i-1)$ in integer bases $b_1,\dots,b_d\ge2$ is uniformly distributed if and only if the bases are pairwise coprime. For integers $a_1,\dots,a_d\ge0$ and $m=\prod_j p_j^{a_j}$, any $m$ consecutive Halton points contain exactly one point in each box
+
+$$\prod_{j=1}^d[\ell_jp_j^{-a_j},(\ell_j+1)p_j^{-a_j}),\qquad 0\le\ell_j<p_j^{a_j},\quad\ell_j\in\mathbb Z.$$
+
+This follows by prescribing the last $a_j$ digits of the index in each base and applying the Chinese remainder theorem, as in Niederreiter's proof of Theorem 3.6. Taking $a_j=0$ outside a subset $u$ gives boxes with sides $[0,1)$ outside $u$. In dimension two, any $2^a3^b$ consecutive points put exactly one point in each of the $2^a3^b$ corresponding rectangles.
 
 ## Expansion
 
-A good expansion has: a definition page for the radical inverse and the Halton sequence; the elementary stratification property of blocks of $\prod_j p_j^{a_j}$ consecutive points (by the Chinese remainder theorem on the last $a_j$ digits); the one-dimensional bound for the van der Corput sequence (the source's Theorem 15.6); and the $d$-dimensional bound above, whose proof follows Atanassov (2004) as presented in Chapter 2 of Dick and Pillichshammer, *Digital Nets and Sequences* (Cambridge, 2010), the reference the source gives. The last step needs that book, or Atanassov's paper, opened for its theorem numbers and its explicit lower-order term.
+A good expansion separates the radical-inverse and Halton definitions, the consecutive-block stratification, the van der Corput discrepancy bound (Niederreiter's Theorem 3.6 with dimension one), and the multidimensional bound above. Faure and Lemieux, §2, give Atanassov's proof scheme; their §6 explains the version with $\lfloor b_j/2\rfloor$ and no even-base correction term.
 
 ## Depends on
 
@@ -29,7 +33,11 @@ A good expansion has: a definition page for the radical inverse and the Halton s
 ## Proof depends on
 
 - [Star discrepancy](star-discrepancy.md)
+- [Koksma–Hlawka inequality](koksma-hlawka-inequality.md), for the integration-error bound.
 
 ## Sources
 
-- A. B. Owen, *Practical Quasi-Monte Carlo Integration*, draft of January 2023, <https://artowen.su.domains/mc/practicalqmc.pdf>: §15.5 (van der Corput and Halton sequences): the radical inverse, equation (15.14), the van der Corput sequence, Definition 15.2 (the Halton sequence), the stratification remark for $n = \prod_j p_j^{a_j}$, and Theorem 15.7, equation (15.15), with its attribution to Atanassov (2004) through Dick and Pillichshammer (2010).
+- H. Faure, P. Kritzer and F. Pillichshammer, From van der Corput to modern constructions of sequences for quasi-Monte Carlo rules, *Indagationes Mathematicae* 26 (2015), 760–822, author version <https://arxiv.org/abs/1506.03764v1>: §4.2, Theorem 45 (uniform distribution and pairwise coprime bases) and Theorem 48 (Atanassov's explicit bound). Theorem numbers refer to this fixed author version.
+- H. Faure and C. Lemieux, Low-discrepancy sequences: Atanassov's methods revisited, *Mathematics and Computers in Simulation* 132 (2017), 236–256, [publisher's in-press version on the author's page](https://www.math.uwaterloo.ca/~clemieux/papers/onlineVersionOct5.pdf): §1 (indexing from $n=1$), Theorem 1(i), §2 (proof) and §6 (the variant using $\lfloor b_j/2\rfloor$).
+- H. Niederreiter, *Random Number Generation and Quasi-Monte Carlo Methods*, CBMS-NSF Regional Conference Series in Applied Mathematics 63, SIAM, Philadelphia, 1992: §3.1, Definitions 3.1–3.2 (pp. 24–25), Theorem 3.6 and its proof (p. 29, including the exact count in consecutive blocks), and the quasi-Monte Carlo error rate on p. 32.
+- J. Dick, F. Y. Kuo and I. H. Sloan, High-dimensional integration: the quasi-Monte Carlo way, *Acta Numerica* 22 (2013), 133–288, author copy <https://web.maths.unsw.edu.au/~z2265001/preprints/DKS2013_Acta_Num_Version.pdf>: §2.3, Example 2.4, Halton in the first $d$ primes and its integration-error bound.
