@@ -64,8 +64,9 @@ private lemma slash_mapGL_eq (f : CuspForm (Gamma0 N) 2) {γ : SL(2, ℤ)} (hγ 
 private lemma neg_one_mem_Gamma0' : (-1 : SL(2, ℤ)) ∈ Gamma0 N :=
   Gamma0_mem.2 (by simp)
 
-private lemma neg_one_mem_H : (-1 : SL(2, ℤ)) ∈ Gamma0 N ⊓ pmGamma (p ^ 2) :=
-  ⟨neg_one_mem_Gamma0', neg_one_mem_pmGamma _⟩
+private lemma neg_one_mem_H :
+    (-1 : SL(2, ℤ)) ∈ Gamma0 N ⊓ (CongruenceSubgroup.Gamma (p ^ 2)).adjoinNegOne :=
+  ⟨neg_one_mem_Gamma0', Subgroup.neg_one_mem_adjoinNegOne _⟩
 
 -- `petersson 2 (f ∣ b) g` is integrable on every fundamental set, for `det b > 0`.
 private lemma intL [NeZero N] (f g : CuspForm (Gamma0 N) 2) {b : GL (Fin 2) ℝ}
@@ -143,15 +144,15 @@ private lemma slash_adjugate_upperInt (g : CuspForm (Gamma0 N) 2) (j : ℕ) :
 -- `γ, γ' ∈ Γ₀(N)`; `γ'` normalizes `H`.
 include hp hpN in
 private lemma setIntegral_diag_eq [NeZero N] (f g : CuspForm (Gamma0 N) 2) :
-    ∫ τ in gammaFundamentalSet (Gamma0 N ⊓ pmGamma (p ^ 2)),
+    ∫ τ in gammaFundamentalSet (Gamma0 N ⊓ (CongruenceSubgroup.Gamma (p ^ 2)).adjoinNegOne),
         UpperHalfPlane.petersson 2 ⇑f
           (⇑g ∣[(2 : ℤ)] glZ (diagInt' p) (det_ne_zero hp (det_diagInt' p))) τ =
-      ∫ τ in gammaFundamentalSet (Gamma0 N ⊓ pmGamma (p ^ 2)),
+      ∫ τ in gammaFundamentalSet (Gamma0 N ⊓ (CongruenceSubgroup.Gamma (p ^ 2)).adjoinNegOne),
         UpperHalfPlane.petersson 2 ⇑f
           (⇑g ∣[(2 : ℤ)] glZ (diagInt p) (det_ne_zero hp (det_diagInt p))) τ := by
   have := neZero_p hp
   obtain ⟨γ, hγ, γ', hγ', e⟩ := exists_diag_mul_eq_mul_diag (N := N) hp hpN
-  set H := Gamma0 N ⊓ pmGamma (p ^ 2)
+  set H := Gamma0 N ⊓ (CongruenceSubgroup.Gamma (p ^ 2)).adjoinNegOne
   set D := glZ (diagInt p) (det_ne_zero hp (det_diagInt p))
   set Δ := glZ (diagInt' p) (det_ne_zero hp (det_diagInt' p))
   have hDγ' : ((diagInt p) * (γ' : Matrix (Fin 2) (Fin 2) ℤ)).det ≠ 0 := by
@@ -172,12 +173,13 @@ private lemma setIntegral_diag_eq [NeZero N] (f g : CuspForm (Gamma0 N) 2) :
       (SpecialLinearGroup.mapGL ℝ γ' • τ)) = UpperHalfPlane.petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] Δ) := by
     funext τ
     rw [← petersson_slash_of_det_pos hdet, slash_mapGL_eq f hγ', hslash]
+  have hN2 : ((CongruenceSubgroup.Gamma (p ^ 2)).adjoinNegOne).Normal := inferInstance
   have hmem : ∀ γ₀ ∈ H, γ' * γ₀ * γ'⁻¹ ∈ H := fun γ₀ h =>
     ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hγ' h.1) (Subgroup.inv_mem _ hγ'),
-      (inferInstance : (pmGamma (p ^ 2)).Normal).conj_mem γ₀ h.2 γ'⟩
+      hN2.conj_mem γ₀ h.2 γ'⟩
   have hmem' : ∀ δ ∈ H, γ'⁻¹ * δ * γ'⁻¹⁻¹ ∈ H := fun δ h =>
     ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hγ') h.1)
-      (by rw [inv_inv]; exact hγ'), (inferInstance : (pmGamma (p ^ 2)).Normal).conj_mem δ h.2 γ'⁻¹⟩
+      (by rw [inv_inv]; exact hγ'), hN2.conj_mem δ h.2 γ'⁻¹⟩
   have hinv : ∀ δ ∈ H, ∀ τ : ℍ, UpperHalfPlane.petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] D) (δ • τ) =
       UpperHalfPlane.petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] D) τ := by
     intro δ hδ τ
@@ -193,13 +195,14 @@ private lemma setIntegral_diag_eq [NeZero N] (f g : CuspForm (Gamma0 N) 2) :
 -- `∫_{D_H} petersson (T_p f) g = (p + 1) • ∫_{D_H} petersson f (g ∣ diag(p, 1))`.
 include hp hpN in
 private lemma setIntegral_heckeTLin [NeZero N] (f g : CuspForm (Gamma0 N) 2) :
-    ∫ τ in gammaFundamentalSet (Gamma0 N ⊓ pmGamma (p ^ 2)),
+    ∫ τ in gammaFundamentalSet (Gamma0 N ⊓ (CongruenceSubgroup.Gamma (p ^ 2)).adjoinNegOne),
         UpperHalfPlane.petersson 2 ⇑(heckeTLin 2 hp hpN f) ⇑g τ =
-      (p + 1) • ∫ τ in gammaFundamentalSet (Gamma0 N ⊓ pmGamma (p ^ 2)),
+      (p + 1) •
+        ∫ τ in gammaFundamentalSet (Gamma0 N ⊓ (CongruenceSubgroup.Gamma (p ^ 2)).adjoinNegOne),
         UpperHalfPlane.petersson 2 ⇑f
           (⇑g ∣[(2 : ℤ)] glZ (diagInt p) (det_ne_zero hp (det_diagInt p))) τ := by
   have := neZero_p hp
-  set S := gammaFundamentalSet (Gamma0 N ⊓ pmGamma (p ^ 2))
+  set S := gammaFundamentalSet (Gamma0 N ⊓ (CongruenceSubgroup.Gamma (p ^ 2)).adjoinNegOne)
   have hT : (⇑(heckeTLin 2 hp hpN f) : ℍ → ℂ) = (∑ j ∈ Finset.range p,
       ⇑f ∣[(2 : ℤ)] glZ (upperInt p j) (det_ne_zero hp (det_upperInt p j))) +
       ⇑f ∣[(2 : ℤ)] glZ (diagInt p) (det_ne_zero hp (det_diagInt p)) := by
@@ -257,7 +260,7 @@ theorem petersson_heckeTLin [NeZero N] {p : ℕ} (hp : p.Prime) (hpN : ¬ p ∣ 
     (f g : CuspForm (Gamma0 N) 2) :
     petersson (heckeTLin 2 hp hpN f) g = petersson f (heckeTLin 2 hp hpN g) := by
   have := neZero_p hp
-  set H := Gamma0 N ⊓ pmGamma (p ^ 2)
+  set H := Gamma0 N ⊓ (CongruenceSubgroup.Gamma (p ^ 2)).adjoinNegOne
   have hle : H ≤ Gamma0 N := inf_le_left
   have key : ∀ f g : CuspForm (Gamma0 N) 2, H.relIndex (Gamma0 N) •
       petersson (heckeTLin 2 hp hpN f) g = (p + 1) • ∫ τ in gammaFundamentalSet H,
