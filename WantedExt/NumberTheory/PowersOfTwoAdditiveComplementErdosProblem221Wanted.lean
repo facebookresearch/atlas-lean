@@ -15,6 +15,8 @@ every large integer is `2^k + a` with `k ≥ 0` and `a ∈ A`?
 
 module
 
+public import Batteries.Util.ProofWanted
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import MathlibExt.Combinatorics.Additive.PowersOfTwoComplement
 
 @[expose] public section
@@ -28,5 +30,7 @@ Source: T. F. Bloom, Erdős Problems, Problem #221, https://www.erdosproblems.co
 `≪ N / log N` is a constant `C` with `|A ∩ [1, N]| ≤ C N / log N` for all large `N`. Compared with
 the formal-conjectures statement `ErdosProblems/221.lean` (equivalent; no code imported).
 -/
+
+
 
 end MathlibExt.NumberTheory.PowersOfTwoAdditiveComplementErdosProblem221Wanted
