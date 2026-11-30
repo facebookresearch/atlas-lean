@@ -3,17 +3,13 @@
 Let $m$ interacting species have stage-structured densities $X_t^i \in \mathbb{R}_+^{n_i}$ (row vectors) and $X_t = (X_t^1,\dots,X_t^m) \in \mathbb{R}_+^n$, evolving by
 
 $$
-
 X_{t+1}^i = X_t^i\,A_i(\xi_{t+1}, X_t), \qquad i = 1,\dots,m,
-
 $$
 
 under the hypotheses: (H1) $(\xi_t)$ is an ergodic stationary sequence in a compact Polish space; (H2) $(\xi,X) \mapsto A_i(\xi,X)$ is continuous into nonnegative $n_i \times n_i$ matrices; (H3) each $A_i$ has the fixed sign pattern of a primitive matrix; (H4) all trajectories eventually enter a compact set $S$. Let $S_0 = \{x \in S : \prod_i \|x^i\| = 0\}$ (some species absent) and $S_\eta = \{x : \min_i \|x^i\| \le \eta\}$. The long-term growth rate of species $i$ along the trajectory from $x$ is
 
 $$
-
 r_i(x) = \limsup_{t\to\infty} \frac1t \log\big\|A_i(\xi_1,X_0)A_i(\xi_2,X_1)\cdots A_i(\xi_t,X_{t-1})\big\|, \qquad X_0 = x .
-
 $$
 
 The model is **stochastically persistent** if for every $\varepsilon > 0$ there is $\eta > 0$ such that, almost surely, the empirical occupation measure $\Pi_t^x$ satisfies $\Pi_t^x(S_\eta) \le \varepsilon$ for all large $t$ and all $x \in S \setminus S_0$.
