@@ -24,5 +24,8 @@ Statistical models, scores and significance tests for functional-genomics measur
 - [Network-regularized logistic regression](network-regularized-logistic-regression/README.md)
 - [Penalized matrix decomposition of interaction networks](penalized-matrix-decomposition-of-interaction-networks/README.md)
 - [Metric learning pairwise kernel](metric-learning-pairwise-kernel/README.md)
+
+- [Comparing genome segmentations](comparing-genome-segmentations/README.md)
+- [Ranges of optimal transcript abundance under nonidentifiability](ranges-of-optimal-transcript-abundance-under-nonidentifiability/README.md)
 - [Entropy of synonymous codon usage](entropy-of-synonymous-codon-usage/README.md)
 - [Statistical models of omics and imaging data](statistical-models-of-omics-and-imaging-data/README.md)
