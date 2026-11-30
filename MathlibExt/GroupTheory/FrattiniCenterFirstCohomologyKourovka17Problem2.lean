@@ -48,11 +48,11 @@ two-dimensional subspace `a₁₂ = a₂₃`, `a₃₄ = a₄₅`. -/
 def UT5Pred (M : Matrix (Fin 5) (Fin 5) (ZMod 2)) : Prop :=
   (∀ i, M i i = 1) ∧ (∀ i j, M i j = 0 ∨ i ≤ j) ∧ M 0 1 = M 1 2 ∧ M 2 3 = M 3 4
 
-instance decidableUT5Pred : DecidablePred UT5Pred := fun M =>
+instance decidableUT5Pred : DecidablePred UT5Pred := fun _ =>
   @instDecidableAnd _ _
     (@Fintype.decidableForallFintype _ _ (fun _ => inferInstance) inferInstance)
     (@instDecidableAnd _ _
-      (@Fintype.decidableForallFintype _ _ (fun i =>
+      (@Fintype.decidableForallFintype _ _ (fun _ =>
         @Fintype.decidableForallFintype _ _ (fun _ => inferInstance) inferInstance) inferInstance)
       (@instDecidableAnd _ _ inferInstance inferInstance))
 
@@ -210,21 +210,21 @@ instance instGroupG5 : Group G5 where
 entries vanish. -/
 private def phiSub : Subgroup G5 where
   carrier := {g | g.1 0 1 = 0 ∧ g.1 2 3 = 0}
-  one_mem' := ⟨by show (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) 0 1 = 0; simp,
-    by show (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) 2 3 = 0; simp⟩
+  one_mem' := ⟨by change (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) 0 1 = 0; simp,
+    by change (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) 2 3 = 0; simp⟩
   mul_mem' := by
     intro a b ha hb
     refine ⟨?_, ?_⟩
-    · show (a.1 * b.1) 0 1 = 0
+    · change (a.1 * b.1) 0 1 = 0
       rw [mul_sup01, ha.1, hb.1]; simp
-    · show (a.1 * b.1) 2 3 = 0
+    · change (a.1 * b.1) 2 3 = 0
       rw [mul_sup23, ha.2, hb.2]; simp
   inv_mem' := by
     intro a ha
     refine ⟨?_, ?_⟩
-    · show (invMat a.1) 0 1 = 0
+    · change (invMat a.1) 0 1 = 0
       simp [invMat, ha.1]
-    · show (invMat a.1) 2 3 = 0
+    · change (invMat a.1) 2 3 = 0
       simp [invMat, ha.2]
 
 private theorem mem_phiSub {g : G5} : g ∈ phiSub ↔ g.1 0 1 = 0 ∧ g.1 2 3 = 0 :=
@@ -399,7 +399,8 @@ private theorem word_e15 : e15 = ((y * x) * (y * x)) * ((y * x) * (y * x)) := by
 private theorem word_e24 : e24 = ((y * x) * (y * x)) * (x * x) * (y * y) := by
   decide
 
-private theorem word_e25 : e25 = ((y * x * x) * (y * x * x)) * ((x * y * x) * (x * y * x)) := by decide
+private theorem word_e25 : e25 = ((y * x * x) * (y * x * x)) * ((x * y * x) * (x * y * x)) := by
+  decide
 
 
 /-- The factor matrix with `(2, 4)` entry `φ.1 2 4` and no other nonzero
@@ -737,10 +738,10 @@ private theorem mem_closure_of_superdiag {g : G5} (w : G5)
   have hwg : w⁻¹ * g ∈ phiSub := by
     rw [mem_phiSub]
     refine ⟨?_, ?_⟩
-    · show ((w⁻¹).1 * g.1) 0 1 = 0
+    · change ((w⁻¹).1 * g.1) 0 1 = 0
       rw [mul_sup01, inv_sup01, hw01]
       exact CharTwo.add_self_eq_zero _
-    · show ((w⁻¹).1 * g.1) 2 3 = 0
+    · change ((w⁻¹).1 * g.1) 2 3 = 0
       rw [mul_sup23, inv_sup23, hw23]
       exact CharTwo.add_self_eq_zero _
   have hg : g = w * (w⁻¹ * g) := by group
@@ -755,15 +756,15 @@ private theorem closure_eq_top : Subgroup.closure ({x, y} : Set G5) = ⊤ := by
   have hy01 : y.1 0 1 = 0 := rfl
   have hy23 : y.1 2 3 = 1 := rfl
   have hxy01 : (x * y).1 0 1 = 1 := by
-    show (x.1 * y.1) 0 1 = 1
+    change (x.1 * y.1) 0 1 = 1
     rw [mul_sup01, hx01, hy01]; simp
   have hxy23 : (x * y).1 2 3 = 1 := by
-    show (x.1 * y.1) 2 3 = 1
+    change (x.1 * y.1) 2 3 = 1
     rw [mul_sup23, hx23, hy23]; simp
   rcases zmod2_cases (g.1 0 1) with ha | ha <;> rcases zmod2_cases (g.1 2 3) with hb | hb
   · exact mem_closure_of_superdiag (g := g) 1 (Subgroup.one_mem _)
-      (by show (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) 0 1 = g.1 0 1; simp [ha])
-      (by show (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) 2 3 = g.1 2 3; simp [hb])
+      (by change (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) 0 1 = g.1 0 1; simp [ha])
+      (by change (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) 2 3 = g.1 2 3; simp [hb])
   · exact mem_closure_of_superdiag (g := g) y hy_mem
       (by rw [hy01]; exact ha.symm) (by rw [hy23]; exact hb.symm)
   · exact mem_closure_of_superdiag (g := g) x hx_mem
@@ -775,26 +776,26 @@ private theorem closure_eq_top : Subgroup.closure ({x, y} : Set G5) = ⊤ := by
 private def hom1 : G5 →* Multiplicative (ZMod 2) where
   toFun g := Multiplicative.ofAdd (g.1 0 1)
   map_one' := by
-    show Multiplicative.ofAdd ((1 : G5).1 0 1) = 1
-    show Multiplicative.ofAdd ((1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) 0 1) = 1
+    change Multiplicative.ofAdd ((1 : G5).1 0 1) = 1
+    change Multiplicative.ofAdd ((1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) 0 1) = 1
     simp
   map_mul' a b := by
-    show Multiplicative.ofAdd ((a * b).1 0 1) =
+    change Multiplicative.ofAdd ((a * b).1 0 1) =
       Multiplicative.ofAdd (a.1 0 1) * Multiplicative.ofAdd (b.1 0 1)
-    show Multiplicative.ofAdd ((a.1 * b.1) 0 1) =
+    change Multiplicative.ofAdd ((a.1 * b.1) 0 1) =
       Multiplicative.ofAdd (a.1 0 1 + b.1 0 1)
     rw [mul_sup01]
 
 private def hom2 : G5 →* Multiplicative (ZMod 2) where
   toFun g := Multiplicative.ofAdd (g.1 2 3)
   map_one' := by
-    show Multiplicative.ofAdd ((1 : G5).1 2 3) = 1
-    show Multiplicative.ofAdd ((1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) 2 3) = 1
+    change Multiplicative.ofAdd ((1 : G5).1 2 3) = 1
+    change Multiplicative.ofAdd ((1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) 2 3) = 1
     simp
   map_mul' a b := by
-    show Multiplicative.ofAdd ((a * b).1 2 3) =
+    change Multiplicative.ofAdd ((a * b).1 2 3) =
       Multiplicative.ofAdd (a.1 2 3) * Multiplicative.ofAdd (b.1 2 3)
-    show Multiplicative.ofAdd ((a.1 * b.1) 2 3) =
+    change Multiplicative.ofAdd ((a.1 * b.1) 2 3) =
       Multiplicative.ofAdd (a.1 2 3 + b.1 2 3)
     rw [mul_sup23]
 
@@ -804,7 +805,7 @@ private theorem mem_ker_hom1 (g : G5) : g ∈ hom1.ker ↔ g.1 0 1 = 0 := by
     have h2 := congrArg Multiplicative.toAdd h
     simpa [hom1] using h2
   · intro h
-    show hom1 g = 1
+    change hom1 g = 1
     simp [hom1, h]
 
 private theorem mem_ker_hom2 (g : G5) : g ∈ hom2.ker ↔ g.1 2 3 = 0 := by
@@ -813,7 +814,7 @@ private theorem mem_ker_hom2 (g : G5) : g ∈ hom2.ker ↔ g.1 2 3 = 0 := by
     have h2 := congrArg Multiplicative.toAdd h
     simpa [hom2] using h2
   · intro h
-    show hom2 g = 1
+    change hom2 g = 1
     simp [hom2, h]
 
 
@@ -914,10 +915,10 @@ private theorem comm_mem_of_coatom {M : Subgroup G5} (hM : IsCoatom M) (g h : G5
 private theorem sq_mem_phiSub (g : G5) : g ^ 2 ∈ phiSub := by
   rw [mem_phiSub, pow_two]
   refine ⟨?_, ?_⟩
-  · show (g.1 * g.1) 0 1 = 0
+  · change (g.1 * g.1) 0 1 = 0
     rw [mul_sup01]
     exact CharTwo.add_self_eq_zero _
-  · show (g.1 * g.1) 2 3 = 0
+  · change (g.1 * g.1) 2 3 = 0
     rw [mul_sup23]
     exact CharTwo.add_self_eq_zero _
 
@@ -1265,25 +1266,25 @@ private theorem center_mul {a b : G5} (ha : InFrattiniCenter a) (hb : InFrattini
   have b23 : b.1 2 3 = 0 := hbφ.2
   rw [mem_center_iff]
   refine ⟨mul_mem haφ hbφ, ?_, ?_⟩
-  · show (a.1 * b.1) 0 2 = 0
+  · change (a.1 * b.1) 0 2 = 0
     simp [Matrix.mul_apply, Fin.sum_univ_five, hda, hdb, hla, hlb, a01, ha02, hb02]
-  · show (a.1 * b.1) 2 4 = 0
+  · change (a.1 * b.1) 2 4 = 0
     simp [Matrix.mul_apply, Fin.sum_univ_five, hda, hdb, hla, hlb, a23, ha24, hb24]
 
 private theorem center_sq {a : G5} (ha : InFrattiniCenter a) : a * a = 1 := by
   have h1 : InFrattiniCenter (1 : G5) := by
     refine ⟨Subgroup.one_mem _, fun y _ => by simp⟩
   apply center_eq (center_mul ha ha) h1
-  · show (a.1 * a.1) 0 3 = 0
+  · change (a.1 * a.1) 0 3 = 0
     rw [(center_mul_coords ha ha).1]
     exact CharTwo.add_self_eq_zero _
-  · show (a.1 * a.1) 0 4 = 0
+  · change (a.1 * a.1) 0 4 = 0
     rw [(center_mul_coords ha ha).2.1]
     exact CharTwo.add_self_eq_zero _
-  · show (a.1 * a.1) 1 3 = 0
+  · change (a.1 * a.1) 1 3 = 0
     rw [(center_mul_coords ha ha).2.2.1]
     exact CharTwo.add_self_eq_zero _
-  · show (a.1 * a.1) 1 4 = 0
+  · change (a.1 * a.1) 1 4 = 0
     rw [(center_mul_coords ha ha).2.2.2]
     exact CharTwo.add_self_eq_zero _
 
@@ -1307,22 +1308,22 @@ private theorem center_conj {g a : G5} (ha : InFrattiniCenter a) :
   have hinv : ∀ u : G5, (u⁻¹).1 = invMat u.1 := fun u => rfl
   refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
   · -- `(g * a * g⁻¹).1 0 1 = 0`
-    show ((g.1 * a.1) * invMat g.1) 0 1 = 0
+    change ((g.1 * a.1) * invMat g.1) 0 1 = 0
     simp [Matrix.mul_apply, Fin.sum_univ_five, hda, hdg, hla, hlg, a01, a23, a12, a34,
       invMat] <;>
       ring_nf <;> simp [mul_two_zmod2, two_mul_zmod2]
   · -- `(g * a * g⁻¹).1 2 3 = 0`
-    show ((g.1 * a.1) * invMat g.1) 2 3 = 0
+    change ((g.1 * a.1) * invMat g.1) 2 3 = 0
     simp [Matrix.mul_apply, Fin.sum_univ_five, hda, hdg, hla, hlg, a01, a23, a12, a34,
       invMat] <;>
       ring_nf <;> simp [mul_two_zmod2, two_mul_zmod2]
   · -- `(g * a * g⁻¹).1 0 2 = 0`
-    show ((g.1 * a.1) * invMat g.1) 0 2 = 0
+    change ((g.1 * a.1) * invMat g.1) 0 2 = 0
     simp [Matrix.mul_apply, Fin.sum_univ_five, hda, hdg, hla, hlg, a01, a23, a12, a34,
       ha02, invMat] <;>
       ring_nf <;> simp [mul_two_zmod2, two_mul_zmod2]
   · -- `(g * a * g⁻¹).1 2 4 = 0`
-    show ((g.1 * a.1) * invMat g.1) 2 4 = 0
+    change ((g.1 * a.1) * invMat g.1) 2 4 = 0
     simp [Matrix.mul_apply, Fin.sum_univ_five, hda, hdg, hla, hlg, a01, a23, a12, a34,
       ha24, invMat] <;>
       ring_nf <;> simp [mul_two_zmod2, two_mul_zmod2]
@@ -1353,19 +1354,19 @@ private theorem conj_x_coords {a : G5} (ha : InFrattiniCenter a) :
   have a34 : a.1 3 4 = 0 := by rw [← a.2.2.2.2]; exact a23
   have hxentry : ∀ i j, x.1 i j = xMat i j := fun i j => rfl
   refine ⟨?_, ?_, ?_, ?_⟩
-  · show ((x.1 * a.1) * invMat x.1) 0 3 = a.1 0 3 + a.1 1 3
+  · change ((x.1 * a.1) * invMat x.1) 0 3 = a.1 0 3 + a.1 1 3
     simp [Matrix.mul_apply, Fin.sum_univ_five, hda, hla, a01, a23, a12, a34, ha02, ha24,
       hxentry, xMat, invMat] <;>
       ring_nf <;> simp [mul_two_zmod2, two_mul_zmod2]
-  · show ((x.1 * a.1) * invMat x.1) 0 4 = a.1 0 4 + a.1 1 4
+  · change ((x.1 * a.1) * invMat x.1) 0 4 = a.1 0 4 + a.1 1 4
     simp [Matrix.mul_apply, Fin.sum_univ_five, hda, hla, a01, a23, a12, a34, ha02, ha24,
       hxentry, xMat, invMat] <;>
       ring_nf <;> simp [mul_two_zmod2, two_mul_zmod2]
-  · show ((x.1 * a.1) * invMat x.1) 1 3 = a.1 1 3
+  · change ((x.1 * a.1) * invMat x.1) 1 3 = a.1 1 3
     simp [Matrix.mul_apply, Fin.sum_univ_five, hda, hla, a01, a23, a12, a34, ha02, ha24,
       hxentry, xMat, invMat] <;>
       ring_nf <;> simp [mul_two_zmod2, two_mul_zmod2]
-  · show ((x.1 * a.1) * invMat x.1) 1 4 = a.1 1 4
+  · change ((x.1 * a.1) * invMat x.1) 1 4 = a.1 1 4
     simp [Matrix.mul_apply, Fin.sum_univ_five, hda, hla, a01, a23, a12, a34, ha02, ha24,
       hxentry, xMat, invMat] <;>
       ring_nf <;> simp [mul_two_zmod2, two_mul_zmod2]
@@ -1384,26 +1385,26 @@ private theorem conj_y_coords {a : G5} (ha : InFrattiniCenter a) :
   have a34 : a.1 3 4 = 0 := by rw [← a.2.2.2.2]; exact a23
   have hyentry : ∀ i j, y.1 i j = yMat i j := fun i j => rfl
   refine ⟨?_, ?_, ?_, ?_⟩
-  · show ((y.1 * a.1) * invMat y.1) 0 3 = a.1 0 3
+  · change ((y.1 * a.1) * invMat y.1) 0 3 = a.1 0 3
     simp [Matrix.mul_apply, Fin.sum_univ_five, hda, hla, a01, a23, a12, a34, ha02, ha24,
       hyentry, yMat, invMat] <;>
       ring_nf <;> simp [mul_two_zmod2, two_mul_zmod2]
-  · show ((y.1 * a.1) * invMat y.1) 0 4 = a.1 0 3 + a.1 0 4
+  · change ((y.1 * a.1) * invMat y.1) 0 4 = a.1 0 3 + a.1 0 4
     simp [Matrix.mul_apply, Fin.sum_univ_five, hda, hla, a01, a23, a12, a34, ha02, ha24,
       hyentry, yMat, invMat] <;>
       ring_nf <;> simp [mul_two_zmod2, two_mul_zmod2]
-  · show ((y.1 * a.1) * invMat y.1) 1 3 = a.1 1 3
+  · change ((y.1 * a.1) * invMat y.1) 1 3 = a.1 1 3
     simp [Matrix.mul_apply, Fin.sum_univ_five, hda, hla, a01, a23, a12, a34, ha02, ha24,
       hyentry, yMat, invMat] <;>
       ring_nf <;> simp [mul_two_zmod2, two_mul_zmod2]
-  · show ((y.1 * a.1) * invMat y.1) 1 4 = a.1 1 3 + a.1 1 4
+  · change ((y.1 * a.1) * invMat y.1) 1 4 = a.1 1 3 + a.1 1 4
     simp [Matrix.mul_apply, Fin.sum_univ_five, hda, hla, a01, a23, a12, a34, ha02, ha24,
       hyentry, yMat, invMat] <;>
       ring_nf <;> simp [mul_two_zmod2, two_mul_zmod2]
 
 
 private theorem delta_one {δ : G5 → G5}
-    (hcen : ∀ g, InFrattiniCenter (δ g))
+    (_hcen : ∀ g, InFrattiniCenter (δ g))
     (hcoc : ∀ g h, δ (g * h) = δ g * (g * δ h * g⁻¹)) : δ 1 = 1 := by
   have h := hcoc 1 1
   simp only [mul_one, one_mul, inv_one] at h
@@ -1411,7 +1412,7 @@ private theorem delta_one {δ : G5 → G5}
   exact (mul_left_cancel h1).symm
 
 private theorem delta_factor_right {δ : G5 → G5}
-    (hcen : ∀ g, InFrattiniCenter (δ g))
+    (_hcen : ∀ g, InFrattiniCenter (δ g))
     (hcoc : ∀ g h, δ (g * h) = δ g * (g * δ h * g⁻¹))
     (hφ : ∀ g ∈ frattini G5, δ g = 1) {g φ : G5} (hφmem : φ ∈ frattini G5) :
     δ (g * φ) = δ g := by
@@ -1432,10 +1433,10 @@ private theorem inv_mul_mem_phiSub {g : G5} (w : G5)
     (hw01 : w.1 0 1 = g.1 0 1) (hw23 : w.1 2 3 = g.1 2 3) : w⁻¹ * g ∈ phiSub := by
   rw [mem_phiSub]
   refine ⟨?_, ?_⟩
-  · show ((w⁻¹).1 * g.1) 0 1 = 0
+  · change ((w⁻¹).1 * g.1) 0 1 = 0
     rw [mul_sup01, inv_sup01, hw01]
     exact CharTwo.add_self_eq_zero _
-  · show ((w⁻¹).1 * g.1) 2 3 = 0
+  · change ((w⁻¹).1 * g.1) 2 3 = 0
     rw [mul_sup23, inv_sup23, hw23]
     exact CharTwo.add_self_eq_zero _
 
@@ -1446,19 +1447,19 @@ private theorem decomp (g : G5) :
   have hy01 : y.1 0 1 = 0 := rfl
   have hy23 : y.1 2 3 = 1 := rfl
   have hxy01 : (x * y).1 0 1 = 1 := by
-    show (x.1 * y.1) 0 1 = 1
+    change (x.1 * y.1) 0 1 = 1
     rw [mul_sup01, hx01, hy01]; simp
   have hxy23 : (x * y).1 2 3 = 1 := by
-    show (x.1 * y.1) 2 3 = 1
+    change (x.1 * y.1) 2 3 = 1
     rw [mul_sup23, hx23, hy23]; simp
   rcases zmod2_cases (g.1 0 1) with ha | ha <;> rcases zmod2_cases (g.1 2 3) with hb | hb
   · refine ⟨1, 1⁻¹ * g, ?_, Or.inl rfl, by group⟩
     apply inv_mul_mem_phiSub
     · show (1 : G5).1 0 1 = g.1 0 1
-      show (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) 0 1 = g.1 0 1
+      change (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) 0 1 = g.1 0 1
       simp [ha]
     · show (1 : G5).1 2 3 = g.1 2 3
-      show (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) 2 3 = g.1 2 3
+      change (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) 2 3 = g.1 2 3
       simp [hb]
   · refine ⟨y, y⁻¹ * g, inv_mul_mem_phiSub y ?_ ?_, Or.inr (Or.inr (Or.inl rfl)), by group⟩
     · rw [hy01]; exact ha.symm
@@ -1582,8 +1583,8 @@ private theorem cobound_center (U V : G5) : InFrattiniCenter (cobound U V) := by
 
 private theorem cobound_x {δ : G5 → G5}
     (hcen : ∀ g, InFrattiniCenter (δ g))
-    (hcoc : ∀ g h, δ (g * h) = δ g * (g * δ h * g⁻¹))
-    (hφ : ∀ g ∈ frattini G5, δ g = 1)
+    (_hcoc : ∀ g h, δ (g * h) = δ g * (g * δ h * g⁻¹))
+    (_hφ : ∀ g ∈ frattini G5, δ g = 1)
     (hU13 : (δ x).1 1 3 = 0) (hU14 : (δ x).1 1 4 = 0)
     (hVU : (δ y).1 1 4 = (δ x).1 0 3) :
     x * cobound (δ x) (δ y) * x⁻¹ * (cobound (δ x) (δ y))⁻¹ = δ x := by
@@ -1591,57 +1592,57 @@ private theorem cobound_x {δ : G5 → G5}
   have hX : InFrattiniCenter (x * cobound (δ x) (δ y) * x⁻¹) := center_conj ha
   rw [center_inv ha]
   apply center_eq (center_mul hX ha) (hcen x)
-  · show ((x * cobound (δ x) (δ y) * x⁻¹).1 * (cobound (δ x) (δ y)).1) 0 3 = (δ x).1 0 3
+  · change ((x * cobound (δ x) (δ y) * x⁻¹).1 * (cobound (δ x) (δ y)).1) 0 3 = (δ x).1 0 3
     rw [(center_mul_coords hX ha).1, (conj_x_coords ha).1]
-    show ((δ y).1 0 4 + (δ y).1 1 4) + (δ y).1 0 4 = (δ x).1 0 3
+    change ((δ y).1 0 4 + (δ y).1 1 4) + (δ y).1 0 4 = (δ x).1 0 3
     have h2 : ((δ y).1 0 4 + (δ y).1 1 4) + (δ y).1 0 4 = (δ y).1 1 4 := by
       ring_nf
       simp [mul_two_zmod2, two_mul_zmod2]
     rw [h2]
     exact hVU
-  · show ((x * cobound (δ x) (δ y) * x⁻¹).1 * (cobound (δ x) (δ y)).1) 0 4 = (δ x).1 0 4
+  · change ((x * cobound (δ x) (δ y) * x⁻¹).1 * (cobound (δ x) (δ y)).1) 0 4 = (δ x).1 0 4
     rw [(center_mul_coords hX ha).2.1, (conj_x_coords ha).2.1]
-    show ((0 + (δ x).1 0 4) + 0) = (δ x).1 0 4
+    change ((0 + (δ x).1 0 4) + 0) = (δ x).1 0 4
     simp
-  · show ((x * cobound (δ x) (δ y) * x⁻¹).1 * (cobound (δ x) (δ y)).1) 1 3 = (δ x).1 1 3
+  · change ((x * cobound (δ x) (δ y) * x⁻¹).1 * (cobound (δ x) (δ y)).1) 1 3 = (δ x).1 1 3
     rw [(center_mul_coords hX ha).2.2.1, (conj_x_coords ha).2.2.1]
-    show (δ y).1 1 4 + (δ y).1 1 4 = (δ x).1 1 3
+    change (δ y).1 1 4 + (δ y).1 1 4 = (δ x).1 1 3
     rw [CharTwo.add_self_eq_zero]
     exact hU13.symm
-  · show ((x * cobound (δ x) (δ y) * x⁻¹).1 * (cobound (δ x) (δ y)).1) 1 4 = (δ x).1 1 4
+  · change ((x * cobound (δ x) (δ y) * x⁻¹).1 * (cobound (δ x) (δ y)).1) 1 4 = (δ x).1 1 4
     rw [(center_mul_coords hX ha).2.2.2, (conj_x_coords ha).2.2.2]
-    show (δ x).1 0 4 + (δ x).1 0 4 = (δ x).1 1 4
+    change (δ x).1 0 4 + (δ x).1 0 4 = (δ x).1 1 4
     rw [CharTwo.add_self_eq_zero]
     exact hU14.symm
 
 private theorem cobound_y {δ : G5 → G5}
     (hcen : ∀ g, InFrattiniCenter (δ g))
-    (hcoc : ∀ g h, δ (g * h) = δ g * (g * δ h * g⁻¹))
-    (hφ : ∀ g ∈ frattini G5, δ g = 1)
+    (_hcoc : ∀ g h, δ (g * h) = δ g * (g * δ h * g⁻¹))
+    (_hφ : ∀ g ∈ frattini G5, δ g = 1)
     (hV03 : (δ y).1 0 3 = 0) (hV13 : (δ y).1 1 3 = 0)
-    (hVU : (δ y).1 1 4 = (δ x).1 0 3) :
+    (_hVU : (δ y).1 1 4 = (δ x).1 0 3) :
     y * cobound (δ x) (δ y) * y⁻¹ * (cobound (δ x) (δ y))⁻¹ = δ y := by
   have ha : InFrattiniCenter (cobound (δ x) (δ y)) := cobound_center _ _
   have hY : InFrattiniCenter (y * cobound (δ x) (δ y) * y⁻¹) := center_conj ha
   rw [center_inv ha]
   apply center_eq (center_mul hY ha) (hcen y)
-  · show ((y * cobound (δ x) (δ y) * y⁻¹).1 * (cobound (δ x) (δ y)).1) 0 3 = (δ y).1 0 3
+  · change ((y * cobound (δ x) (δ y) * y⁻¹).1 * (cobound (δ x) (δ y)).1) 0 3 = (δ y).1 0 3
     rw [(center_mul_coords hY ha).1, (conj_y_coords ha).1]
-    show (δ y).1 0 4 + (δ y).1 0 4 = (δ y).1 0 3
+    change (δ y).1 0 4 + (δ y).1 0 4 = (δ y).1 0 3
     rw [CharTwo.add_self_eq_zero]
     exact hV03.symm
-  · show ((y * cobound (δ x) (δ y) * y⁻¹).1 * (cobound (δ x) (δ y)).1) 0 4 = (δ y).1 0 4
+  · change ((y * cobound (δ x) (δ y) * y⁻¹).1 * (cobound (δ x) (δ y)).1) 0 4 = (δ y).1 0 4
     rw [(center_mul_coords hY ha).2.1, (conj_y_coords ha).2.1]
-    show (((δ y).1 0 4 + 0) + 0) = (δ y).1 0 4
+    change (((δ y).1 0 4 + 0) + 0) = (δ y).1 0 4
     simp
-  · show ((y * cobound (δ x) (δ y) * y⁻¹).1 * (cobound (δ x) (δ y)).1) 1 3 = (δ y).1 1 3
+  · change ((y * cobound (δ x) (δ y) * y⁻¹).1 * (cobound (δ x) (δ y)).1) 1 3 = (δ y).1 1 3
     rw [(center_mul_coords hY ha).2.2.1, (conj_y_coords ha).2.2.1]
-    show (δ y).1 1 4 + (δ y).1 1 4 = (δ y).1 1 3
+    change (δ y).1 1 4 + (δ y).1 1 4 = (δ y).1 1 3
     rw [CharTwo.add_self_eq_zero]
     exact hV13.symm
-  · show ((y * cobound (δ x) (δ y) * y⁻¹).1 * (cobound (δ x) (δ y)).1) 1 4 = (δ y).1 1 4
+  · change ((y * cobound (δ x) (δ y) * y⁻¹).1 * (cobound (δ x) (δ y)).1) 1 4 = (δ y).1 1 4
     rw [(center_mul_coords hY ha).2.2.2, (conj_y_coords ha).2.2.2]
-    show (((δ y).1 1 4 + (δ x).1 0 4) + (δ x).1 0 4) = (δ y).1 1 4
+    change (((δ y).1 1 4 + (δ x).1 0 4) + (δ x).1 0 4) = (δ y).1 1 4
     have h2 : (((δ y).1 1 4 + (δ x).1 0 4) + (δ x).1 0 4) = (δ y).1 1 4 := by
       ring_nf
       simp [mul_two_zmod2, two_mul_zmod2]
