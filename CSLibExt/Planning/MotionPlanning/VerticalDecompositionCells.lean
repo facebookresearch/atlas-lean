@@ -2933,8 +2933,9 @@ theorem mem_faceTrapList_carrier_of_notMem_critX {W : Workspace}
   rw [mem_faceTrapOf_carrier hface]
   exact ⟨lt_of_le_of_lt ha₀a ha'x, lt_of_lt_of_le hxb' hbb₀, hlt₁, hlt₂⟩
 
-/-- Every slice height has a greatest frontier height strictly below it, and
-the open interval between them lies in the slice. -/
+/-- When no edge lies on the vertical line at `x`, every slice height
+has a greatest frontier height strictly below it, and the open interval
+between them lies in the slice. -/
 theorem exists_max_frontier_lt {W : Workspace} {x y : ℝ}
     (hx : ∀ e ∈ edges W, e.1 0 ≠ x ∨ e.2 0 ≠ x) (hy : y ∈ slice W x) :
     ∃ z ∈ frontier (slice W x), z < y ∧
@@ -2984,8 +2985,9 @@ theorem exists_max_frontier_lt {W : Workspace} {x y : ℝ}
   have hiff := mem_slice_iff_of_no_frontier_between ht_nfront hy_nfront hbet
   exact hiff.mpr hy
 
-/-- Every slice height has a least frontier height strictly above it, and
-the open interval between them lies in the slice. -/
+/-- When no edge lies on the vertical line at `x`, every slice height
+has a least frontier height strictly above it, and the open interval
+between them lies in the slice. -/
 theorem exists_min_frontier_gt {W : Workspace} {x y : ℝ}
     (hx : ∀ e ∈ edges W, e.1 0 ≠ x ∨ e.2 0 ≠ x) (hy : y ∈ slice W x) :
     ∃ z ∈ frontier (slice W x), y < z ∧
