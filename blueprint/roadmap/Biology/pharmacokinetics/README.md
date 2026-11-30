@@ -12,6 +12,7 @@ models of concentration measurements. Enzyme kinetics as such is under Systems b
 - [Saturable Michaelis–Menten elimination](saturable-michaelis-menten-elimination/README.md)
 - [Two-compartment pharmacokinetics](two-compartment-pharmacokinetics/README.md)
 - [Optimal combination therapy for positive bilinear systems](optimal-combination-therapy-for-positive-bilinear-systems/README.md)
+- [Mutant selection window](mutant-selection-window/README.md)
 - [Branching-process models of antibiotic killing](branching-process-models-of-antibiotic-killing/README.md)
 - [Medication nonadherence](medication-nonadherence/README.md)
 - [Missed-dose protocols under random nonadherence](missed-dose-protocols-under-random-nonadherence/README.md)
