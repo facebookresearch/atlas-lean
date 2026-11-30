@@ -95,6 +95,116 @@ theorem mh_card_eq_two : (mooreHodgson p₁ d₁).card = 2 := by
   have hhi := card_le_two_of_feasible _ (mooreHodgson_feasible p₁ d₁ hp₁)
   omega
 
+-- The greedy set drops the longest job `0`: the EDD order is a permutation of the three
+-- jobs, the first two always fit (`≤ 5`), and the third step erases the longest job `0`.
+theorem mh_drops_longest : (0 : Fin 3) ∉ mooreHodgson p₁ d₁ := by
+  have hnod : (eddOrder d₁).Nodup := (eddOrder_spec d₁).1.1
+  have hlen : (eddOrder d₁).length = 3 := by
+    have hmem : ∀ j, j ∈ eddOrder d₁ := (eddOrder_spec d₁).1.2
+    have hsub : Finset.univ ⊆ (eddOrder d₁).toFinset :=
+      fun x _ => List.mem_toFinset.mpr (hmem x)
+    have hcard := Finset.card_le_card hsub
+    have h3 : (Finset.univ : Finset (Fin 3)).card = 3 := by decide
+    have hlen2 := List.toFinset_card_of_Nodup hnod
+    have hle := Finset.card_le_univ (eddOrder d₁).toFinset
+    have hC : Fintype.card (Fin 3) = 3 := by decide
+    omega
+  obtain ⟨a, b, c, hL⟩ : ∃ a b c : Fin 3, eddOrder d₁ = [a, b, c] := by
+    generalize heq : eddOrder d₁ = L
+    rw [heq] at hlen
+    cases L with
+    | nil => simp only [List.length_nil] at hlen; omega
+    | cons a t =>
+      cases t with
+      | nil => simp only [List.length_cons, List.length_nil] at hlen; omega
+      | cons b t2 =>
+        cases t2 with
+        | nil => simp only [List.length_cons, List.length_nil] at hlen; omega
+        | cons c t3 =>
+          cases t3 with
+          | nil => exact ⟨a, b, c, rfl⟩
+          | cons _ t4 =>
+            simp only [List.length_cons, List.length_nil] at hlen; omega
+  rw [hL] at hnod
+  have hnod_ab : a ∉ [b, c] := (List.nodup_cons.mp hnod).1
+  have hnod_bc : ([b, c] : List (Fin 3)).Nodup := (List.nodup_cons.mp hnod).2
+  have hnod_b : b ∉ [c] := (List.nodup_cons.mp hnod_bc).1
+  have hne_ab : a ≠ b := fun h => hnod_ab (by rw [h]; exact List.mem_cons_self)
+  have hne_ac : a ≠ c :=
+    fun h => hnod_ab (by rw [h]; exact List.mem_cons_of_mem b List.mem_cons_self)
+  have hne_bc : b ≠ c := fun h => hnod_b (by rw [h]; exact List.mem_cons_self)
+  have h5 : ∀ j : Fin 3, p₁ j ≤ 5 := by decide
+  have h30 : ∀ j : Fin 3, p₁ j = 3 → j = 0 := by decide
+  have hcond1 : (∑ i ∈ insert a (∅ : Finset (Fin 3)), p₁ i) ≤ d₁ a := by
+    rw [Finset.insert_emptyc_eq, Finset.sum_singleton, hd₁ a]
+    exact h5 a
+  have hstep1 : mooreHodgsonStep p₁ d₁ ∅ a = {a} := by
+    unfold mooreHodgsonStep
+    rw [if_pos hcond1]
+    exact Finset.insert_emptyc_eq
+  have hb : b ∉ ({a} : Finset (Fin 3)) :=
+    fun h => hne_ab.symm (Finset.mem_singleton.mp h)
+  have hpair : p₁ a + p₁ b ≤ 5 := by
+    have hcases : ∀ j : Fin 3, p₁ j = 3 ∨ p₁ j = 2 := by decide
+    rcases hcases a with ha3 | ha2 <;> rcases hcases b with hb3 | hb2
+    · exfalso; exact hne_ab (by rw [h30 a ha3, h30 b hb3])
+    · omega
+    · omega
+    · omega
+  have hcond2 : (∑ i ∈ insert b ({a} : Finset (Fin 3)), p₁ i) ≤ d₁ b := by
+    rw [Finset.sum_insert hb, Finset.sum_singleton, hd₁ b]
+    omega
+  have hstep2 : mooreHodgsonStep p₁ d₁ {a} b = insert b {a} := by
+    unfold mooreHodgsonStep
+    rw [if_pos hcond2]
+  have hc : c ∉ insert b ({a} : Finset (Fin 3)) := by
+    rw [Finset.mem_insert, Finset.mem_singleton]
+    rintro (h | h)
+    · exact hne_bc h.symm
+    · exact hne_ac h.symm
+  have hcardT : (insert c (insert b ({a} : Finset (Fin 3)))).card = 3 := by
+    rw [Finset.card_insert_of_notMem hc, Finset.card_insert_of_notMem hb,
+      Finset.card_singleton]
+  have hTuniv : insert c (insert b ({a} : Finset (Fin 3))) = Finset.univ := by
+    apply Finset.eq_of_subset_of_card_le (Finset.subset_univ _)
+    have h3 : (Finset.univ : Finset (Fin 3)).card = 3 := by decide
+    omega
+  have hsumT : (∑ i ∈ insert c (insert b ({a} : Finset (Fin 3))), p₁ i) = 7 := by
+    rw [hTuniv]
+    have hsum : ∑ i ∈ (Finset.univ : Finset (Fin 3)), p₁ i = 7 := by decide
+    exact hsum
+  have hcond3 : ¬ (∑ i ∈ insert c (insert b ({a} : Finset (Fin 3))), p₁ i) ≤ d₁ c := by
+    rw [hsumT, hd₁ c]
+    omega
+  unfold mooreHodgson
+  rw [hL]
+  simp only [List.foldl_cons, List.foldl_nil]
+  rw [hstep1, hstep2]
+  unfold mooreHodgsonStep
+  rw [if_neg hcond3]
+  set m := Classical.choose
+    ((insert c (insert b ({a} : Finset (Fin 3)))).exists_max_image p₁
+      ⟨c, Finset.mem_insert_self c (insert b ({a} : Finset (Fin 3)))⟩) with hm_def
+  have hm_spec := Classical.choose_spec
+    ((insert c (insert b ({a} : Finset (Fin 3)))).exists_max_image p₁
+      ⟨c, Finset.mem_insert_self c (insert b ({a} : Finset (Fin 3)))⟩)
+  rw [←hm_def] at hm_spec
+  obtain ⟨hm_mem, hm_max⟩ := hm_spec
+  have h0T : (0 : Fin 3) ∈ insert c (insert b ({a} : Finset (Fin 3))) := by
+    rw [hTuniv]
+    exact Finset.mem_univ 0
+  have hle0 : ∀ j : Fin 3, p₁ j ≤ p₁ 0 := by decide
+  have hmax0 : ∀ x ∈ insert c (insert b ({a} : Finset (Fin 3))), p₁ x ≤ p₁ 0 := by
+    rw [hTuniv]
+    intro x _
+    exact hle0 x
+  have hmeq : p₁ m = p₁ 0 := le_antisymm (hmax0 m hm_mem) (hm_max 0 h0T)
+  have hm0 : m = 0 := by
+    have hm3 : p₁ m = 3 := by rw [hmeq]; decide
+    exact h30 m hm3
+  rw [hm0, hTuniv]
+  decide
+
 -- From maximality: every feasible set has at most two jobs.
 example (S : Finset (Fin 3)) (hS : FeasibleSet p₁ d₁ S) : S.card ≤ 2 := by
   have h := mooreHodgson_maximal p₁ d₁ hp₁ S hS

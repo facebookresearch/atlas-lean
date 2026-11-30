@@ -24,23 +24,29 @@ import Mathlib.Data.Fintype.Basic
 On a single machine with all jobs available at time `0`, the Moore–Hodgson algorithm finds a
 largest set of jobs that can all complete no later than their due dates: it scans the jobs in
 earliest-due-date order, keeps them, and whenever the kept set becomes infeasible discards a job
-of maximum processing time. Scheduling the resulting set first minimizes the number of tardy
-jobs, the objective `1 ‖ ∑ Uⱼ` of Moore 1968 and Hodgson.
+of maximum processing time. Some schedule whose on-time jobs are exactly this set (in a feasible
+order) followed by the remaining jobs minimizes the number of tardy jobs, the objective
+`1 ‖ ∑ Uⱼ` of Moore 1968 and Hodgson. The theorems below are for a finite job type, processing
+times and due dates in a linearly ordered additive commutative group, and nonnegative processing
+times.
 
 ## Main definitions
 
-* `numTardy`: the number of tardy jobs of a list of jobs.
-* `onTimeSet`: the jobs of a list completed no later than their due dates.
+* `numTardy`: the number of jobs of the whole job type that are tardy in a list.
+* `onTimeSet`: the jobs of the whole job type completed no later than their due dates in a list.
 * `FeasibleSet`: the sets of jobs that some list completes on time.
-* `eddOrder`: an earliest-due-date ordering of all jobs.
+* `eddOrder`: an earliest-due-date ordering of all (finitely many) jobs.
 * `mooreHodgsonStep`: one greedy step, inserting a job and dropping a longest job if late.
 * `mooreHodgson`: the greedy on-time set of the Moore–Hodgson algorithm.
 
 ## Main results
 
-* `mooreHodgson_feasible`: the greedy set can be scheduled on time.
-* `mooreHodgson_maximal`: the greedy set is a largest feasible set.
-* `mooreHodgson_optimal`: scheduling the greedy set first minimizes the number of tardy jobs.
+* `mooreHodgson_feasible`: for nonnegative processing times, the greedy set can be scheduled on
+  time.
+* `mooreHodgson_maximal`: for nonnegative processing times, the greedy set is a largest feasible
+  set.
+* `mooreHodgson_optimal`: for nonnegative processing times, some schedule attains the fewest
+  tardy jobs with the greedy set on time.
 
 ## References
 
@@ -52,22 +58,28 @@ jobs, the objective `1 ‖ ∑ Uⱼ` of Moore 1968 and Hodgson.
 
 namespace Cslib.Scheduling.SingleMachine
 
-/-- Number of tardy jobs of a list for `1 ‖ ∑ Uⱼ`. -/
+/-- Number of tardy jobs for `1 ‖ ∑ Uⱼ`: every job of the finite type `J` is classified once
+by `completionTime p σ j` (first occurrence if `j` repeats in `σ`, the total duration of `σ`
+if `j` is absent). For a full schedule this is its number of tardy jobs. -/
 def numTardy {J R : Type*} [DecidableEq J] [Fintype J]
     [AddCommGroup R] [LinearOrder R] (p d : J → R) (σ : List J) : ℕ :=
   (Finset.univ.filter (fun j => d j < completionTime p σ j)).card
 
-/-- Jobs of a list completed no later than their due dates. -/
+/-- On-time jobs for `1 ‖ ∑ Uⱼ`: every job of the finite type `J` is classified once by
+`completionTime p σ j` (first occurrence if `j` repeats in `σ`, the total duration of `σ`
+if `j` is absent). For a full schedule this is its on-time set. -/
 def onTimeSet {J R : Type*} [DecidableEq J] [Fintype J]
     [AddCommGroup R] [LinearOrder R] (p d : J → R) (σ : List J) : Finset J :=
   Finset.univ.filter (fun j => completionTime p σ j ≤ d j)
 
-/-- Sets of jobs that some list completes on time for `1 ‖ ∑ Uⱼ`. -/
+/-- Sets of jobs that some duplicate-free list of exactly that set completes on time for
+`1 ‖ ∑ Uⱼ`. -/
 def FeasibleSet {J R : Type*} [DecidableEq J] [Fintype J]
     [AddCommGroup R] [LinearOrder R] (p d : J → R) (S : Finset J) : Prop :=
   ∃ σ : List J, σ.Nodup ∧ (∀ j, j ∈ σ ↔ j ∈ S) ∧ ∀ j ∈ S, completionTime p σ j ≤ d j
 
-/-- An earliest-due-date ordering of all jobs. -/
+/-- An earliest-due-date ordering of all (finitely many) jobs; ties are broken by the chosen
+witness, not specified further. -/
 noncomputable def eddOrder {J R : Type*} [DecidableEq J] [Fintype J]
     [AddCommGroup R] [LinearOrder R] (d : J → R) : List J :=
   Classical.choose (exists_isSchedule_pairwise_dueDate_le d)
@@ -78,7 +90,8 @@ theorem eddOrder_spec {J R : Type*} [DecidableEq J] [Fintype J]
     IsSchedule (eddOrder d) ∧ (eddOrder d).Pairwise fun i j => d i ≤ d j :=
   Classical.choose_spec (exists_isSchedule_pairwise_dueDate_le d)
 
-/-- One Moore–Hodgson step: insert `j`, dropping a longest job if late. -/
+/-- One Moore–Hodgson step: insert `j`; if the enlarged set's total processing time exceeds
+`d j`, drop a longest job of the enlarged set. -/
 noncomputable def mooreHodgsonStep {J R : Type*} [DecidableEq J] [Fintype J]
     [AddCommGroup R] [LinearOrder R] (p d : J → R) (S : Finset J) (j : J) : Finset J :=
   if (∑ i ∈ insert j S, p i) ≤ d j then insert j S
@@ -563,7 +576,9 @@ private theorem _mh_Feasible_implies_D {J R : Type*}
     _ ≤ d l := hwit_l
     _ ≤ d k := hle_dl
 
-/-- The Moore–Hodgson set can be scheduled on time. -/
+/-- For nonnegative processing times (finite job type, times in a linearly ordered additive
+commutative group), the Moore–Hodgson greedy set is feasible: some ordering of exactly that
+set meets every due date. -/
 theorem mooreHodgson_feasible {J R : Type*} [DecidableEq J] [Fintype J]
     [AddCommGroup R] [LinearOrder R]
     [IsOrderedAddMonoid R] (p d : J → R) (hp : ∀ j, 0 ≤ p j) :
@@ -1097,7 +1112,7 @@ private theorem _mh_onTimeSet_feasible {J R : Type*}
       ≤ ∑ i ∈ (τ.take (τ.idxOf l + 1)).toFinset, p i := hle1
     _ = completionTime p τ l := hC.symm
     _ ≤ d l := hwit_l
-    _ ≤ d k := hle_dl
+_ ≤ d k := hle_dl
 
 private theorem _mh_card_tardy_add_ontime {J R : Type*}
     [DecidableEq J] [Fintype J] [AddCommGroup R]
@@ -1122,7 +1137,10 @@ private theorem _mh_card_tardy_add_ontime {J R : Type*}
   rw [add_comm]
   exact hAdd
 
-/-- The Moore–Hodgson set is a largest feasible set. -/
+/-- For nonnegative processing times (finite job type, times in a linearly
+    ordered additive commutative group), no feasible set has more jobs than
+    the Moore–Hodgson greedy set (which is itself feasible by
+    `mooreHodgson_feasible`). -/
 theorem mooreHodgson_maximal {J R : Type*} [DecidableEq J] [Fintype J]
     [AddCommGroup R] [LinearOrder R]
     [IsOrderedAddMonoid R] (p d : J → R) (hp : ∀ j, 0 ≤ p j) (S : Finset J)
@@ -1154,7 +1172,13 @@ theorem mooreHodgson_maximal {J R : Type*} [DecidableEq J] [Fintype J]
   obtain ⟨hle, _⟩ := hoptF S hS hSsub
   exact hle
 
-/-- Scheduling the Moore–Hodgson set first minimizes the number of tardy jobs. -/
+/-- For nonnegative processing times (finite job type, times in a linearly
+    ordered additive commutative group), there is a schedule in which every
+    greedy-set job is on time, whose tardy count is
+    `Fintype.card J - (mooreHodgson p d).card`, and no schedule has fewer
+    tardy jobs. (The proof schedules a feasible ordering of the greedy set
+    first; the statement claims the resulting on-time/tardy counts, not that
+    every ordering of the greedy set first is optimal.) -/
 theorem mooreHodgson_optimal {J R : Type*} [DecidableEq J] [Fintype J]
     [AddCommGroup R] [LinearOrder R]
     [IsOrderedAddMonoid R] (p d : J → R) (hp : ∀ j, 0 ≤ p j) :
