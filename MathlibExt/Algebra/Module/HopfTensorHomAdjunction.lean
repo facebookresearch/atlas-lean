@@ -47,7 +47,7 @@ theorem comul_antipode_right_triangle (a : A) :
     LinearMap.comp_assoc, HopfAlgebra.mul_antipode_rTensor_comul,
     LinearMap.lTensor_comp_apply,
     Coalgebra.lTensor_counit_comul, LinearMap.lTensor_tmul]
-  rfl
+  simp only [Algebra.linearMap_apply, map_one]
 
 /-- The second cancellation law contracts the last two factors in the opposite order. -/
 theorem comul_antipode_left_triangle (a : A) :
@@ -58,7 +58,7 @@ theorem comul_antipode_left_triangle (a : A) :
     LinearMap.comp_assoc, HopfAlgebra.mul_antipode_lTensor_comul,
     LinearMap.lTensor_comp_apply,
     Coalgebra.lTensor_counit_comul, LinearMap.lTensor_tmul]
-  rfl
+  simp only [Algebra.linearMap_apply, map_one]
 
 end Cancellation
 
@@ -186,6 +186,14 @@ theorem tensor_antipode_action_sum (a : A) (m : M) (n : N) :
       LinearMap.lTensor_tmul, K, LinearMap.comp_apply,
       LinearMap.mul'_apply, F, TensorProduct.lift.tmul, LinearMap.mk₂_apply,
       Algebra.lsmul_apply, mul_smul]
+    change (∑ i ∈ (ℛ R b).index,
+      ((ℛ R b).left i • m) ⊗ₜ[R] ((ℛ R b).right i • (antipode R c • n))) =
+        ∑ i ∈ (ℛ R b).index,
+          ((ℛ R b).left i • m) ⊗ₜ[R] (((ℛ R b).right i * antipode R c) • n)
+    apply Finset.sum_congr rfl
+    intro i hi
+    exact congrArg (fun z : N => ((ℛ R b).left i • m) ⊗ₜ[R] z)
+      (mul_smul ((ℛ R b).right i) (antipode R c) n).symm
   calc
     _ = T (Coalgebra.comul a) := by
       rw [← (ℛ R a).eq]
@@ -197,8 +205,10 @@ theorem tensor_antipode_action_sum (a : A) (m : M) (n : N) :
     _ = F (K.lTensor A ((Coalgebra.comul (R := R)).lTensor A
         (Coalgebra.comul a))) := by rw [Coalgebra.coassoc_apply]
     _ = F (a ⊗ₜ[R] (1 : A)) := by rw [comul_antipode_left_triangle]
-    _ = (a • m) ⊗ₜ[R] n := by simp only [F, TensorProduct.lift.tmul,
-        LinearMap.mk₂_apply, one_smul]
+    _ = (a • m) ⊗ₜ[R] n := by
+      simp only [F, TensorProduct.lift.tmul, LinearMap.mk₂_apply, one_smul]
+      change (a • m) ⊗ₜ[R] ((1 : A) • n) = (a • m) ⊗ₜ[R] n
+      rw [one_smul]
 
 end ModuleValues
 
@@ -275,13 +285,31 @@ theorem curry_intertwines_iff (f : X ⊗[R] M →ₗ[R] N) :
 
 /-- Hopf-linear currying uses the native ground-linear curry and the actual Hom action. -/
 def tensorHomCurry :
-    letI := Bialgebra.tensorModule (Algebra.lsmul R R X) (Algebra.lsmul R R M)
-    letI := Bialgebra.tensorModuleScalarTower (Algebra.lsmul R R X) (Algebra.lsmul R R M)
-    letI := homModule (Algebra.lsmul R R M) (Algebra.lsmul R R N)
+    letI : Module A (X ⊗[R] M) :=
+      Bialgebra.tensorModule
+        (Algebra.lsmul R R X : A →ₐ[R] Module.End R X)
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+    letI : IsScalarTower R A (X ⊗[R] M) :=
+      Bialgebra.tensorModuleScalarTower
+        (Algebra.lsmul R R X : A →ₐ[R] Module.End R X)
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+    letI : Module A (M →ₗ[R] N) :=
+      homModule
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+        (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
     (X ⊗[R] M →ₗ[A] N) → (X →ₗ[A] M →ₗ[R] N) := by
-  letI := Bialgebra.tensorModule (Algebra.lsmul R R X) (Algebra.lsmul R R M)
-  letI := Bialgebra.tensorModuleScalarTower (Algebra.lsmul R R X) (Algebra.lsmul R R M)
-  letI := homModule (Algebra.lsmul R R M) (Algebra.lsmul R R N)
+  letI : Module A (X ⊗[R] M) :=
+    Bialgebra.tensorModule
+      (Algebra.lsmul R R X : A →ₐ[R] Module.End R X)
+      (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+  letI : IsScalarTower R A (X ⊗[R] M) :=
+    Bialgebra.tensorModuleScalarTower
+      (Algebra.lsmul R R X : A →ₐ[R] Module.End R X)
+      (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+  letI : Module A (M →ₗ[R] N) :=
+    homModule
+      (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+      (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
   intro f
   let fR := f.restrictScalars R
   let c := TensorProduct.curry fR
@@ -294,13 +322,31 @@ def tensorHomCurry :
 
 /-- Hopf-linear uncurrying uses the native tensor lift and the coproduct action. -/
 def tensorHomUncurry :
-    letI := Bialgebra.tensorModule (Algebra.lsmul R R X) (Algebra.lsmul R R M)
-    letI := homModule (Algebra.lsmul R R M) (Algebra.lsmul R R N)
-    letI := homModuleScalarTower (Algebra.lsmul R R M) (Algebra.lsmul R R N)
+    letI : Module A (X ⊗[R] M) :=
+      Bialgebra.tensorModule
+        (Algebra.lsmul R R X : A →ₐ[R] Module.End R X)
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+    letI : Module A (M →ₗ[R] N) :=
+      homModule
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+        (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
+    letI : IsScalarTower R A (M →ₗ[R] N) :=
+      homModuleScalarTower
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+        (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
     (X →ₗ[A] M →ₗ[R] N) → (X ⊗[R] M →ₗ[A] N) := by
-  letI := Bialgebra.tensorModule (Algebra.lsmul R R X) (Algebra.lsmul R R M)
-  letI := homModule (Algebra.lsmul R R M) (Algebra.lsmul R R N)
-  letI := homModuleScalarTower (Algebra.lsmul R R M) (Algebra.lsmul R R N)
+  letI : Module A (X ⊗[R] M) :=
+    Bialgebra.tensorModule
+      (Algebra.lsmul R R X : A →ₐ[R] Module.End R X)
+      (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+  letI : Module A (M →ₗ[R] N) :=
+    homModule
+      (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+      (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
+  letI : IsScalarTower R A (M →ₗ[R] N) :=
+    homModuleScalarTower
+      (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+      (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
   intro g
   let gR := g.restrictScalars R
   let f := TensorProduct.lift gR
@@ -313,15 +359,27 @@ def tensorHomUncurry :
 
 /-- Evaluation is linear for the actual coproduct tensor and antipode Hom actions. -/
 def tensorHomEval :
-    letI := homModule (Algebra.lsmul R R M) (Algebra.lsmul R R N)
-    letI := Bialgebra.tensorModule
-      (homRepresentation (Algebra.lsmul R R M) (Algebra.lsmul R R N))
-      (Algebra.lsmul R R M)
+    letI : Module A (M →ₗ[R] N) :=
+      homModule
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+        (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
+    letI : Module A ((M →ₗ[R] N) ⊗[R] M) :=
+      Bialgebra.tensorModule
+        (homRepresentation
+          (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+          (Algebra.lsmul R R N : A →ₐ[R] Module.End R N))
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
     (M →ₗ[R] N) ⊗[R] M →ₗ[A] N := by
-  letI := homModule (Algebra.lsmul R R M) (Algebra.lsmul R R N)
-  letI := Bialgebra.tensorModule
-    (homRepresentation (Algebra.lsmul R R M) (Algebra.lsmul R R N))
-    (Algebra.lsmul R R M)
+  letI : Module A (M →ₗ[R] N) :=
+    homModule
+      (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+      (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
+  letI : Module A ((M →ₗ[R] N) ⊗[R] M) :=
+    Bialgebra.tensorModule
+      (homRepresentation
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+        (Algebra.lsmul R R N : A →ₐ[R] Module.End R N))
+      (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
   let e : (M →ₗ[R] N) ⊗[R] M →ₗ[R] N :=
     TensorProduct.lift (LinearMap.id : (M →ₗ[R] N) →ₗ[R] M →ₗ[R] N)
   exact
@@ -346,41 +404,83 @@ def tensorHomEval :
 
 /-- Hopf-linear evaluation retains every coefficient value. -/
 theorem tensorHomEval_tmul (f : M →ₗ[R] N) (m : M) :
-    letI := homModule (Algebra.lsmul R R M) (Algebra.lsmul R R N)
-    letI := Bialgebra.tensorModule
-      (homRepresentation (Algebra.lsmul R R M) (Algebra.lsmul R R N))
-      (Algebra.lsmul R R M)
+    letI : Module A (M →ₗ[R] N) :=
+      homModule
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+        (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
+    letI : Module A ((M →ₗ[R] N) ⊗[R] M) :=
+      Bialgebra.tensorModule
+        (homRepresentation
+          (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+          (Algebra.lsmul R R N : A →ₐ[R] Module.End R N))
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
     tensorHomEval (A := A) (f ⊗ₜ[R] m) = f m := rfl
 
 /-- Evaluation intertwines the actual representation operators, independently of scalar notation. -/
 theorem tensorHomEval_action (a : A) (t : (M →ₗ[R] N) ⊗[R] M) :
-    letI := homModule (Algebra.lsmul R R M) (Algebra.lsmul R R N)
-    letI := Bialgebra.tensorModule
-      (homRepresentation (Algebra.lsmul R R M) (Algebra.lsmul R R N))
-      (Algebra.lsmul R R M)
+    letI : Module A (M →ₗ[R] N) :=
+      homModule
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+        (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
+    letI : Module A ((M →ₗ[R] N) ⊗[R] M) :=
+      Bialgebra.tensorModule
+        (homRepresentation
+          (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+          (Algebra.lsmul R R N : A →ₐ[R] Module.End R N))
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
     tensorHomEval (A := A)
         (Bialgebra.tensorRepresentation
           (homRepresentation (Algebra.lsmul R R M) (Algebra.lsmul R R N))
           (Algebra.lsmul R R M) a t) =
       Algebra.lsmul R R N a (tensorHomEval (A := A) t) := by
-  letI := homModule (Algebra.lsmul R R M) (Algebra.lsmul R R N)
-  letI := Bialgebra.tensorModule
-    (homRepresentation (Algebra.lsmul R R M) (Algebra.lsmul R R N))
-    (Algebra.lsmul R R M)
+  letI : Module A (M →ₗ[R] N) :=
+    homModule
+      (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+      (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
+  letI : Module A ((M →ₗ[R] N) ⊗[R] M) :=
+    Bialgebra.tensorModule
+      (homRepresentation
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+        (Algebra.lsmul R R N : A →ₐ[R] Module.End R N))
+      (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
   let e : (M →ₗ[R] N) ⊗[R] M →ₗ[A] N := tensorHomEval (A := A)
   exact e.map_smul a t
 
 /-- The tensor–Hom adjunction is linear over the original scalar ring. -/
 def tensorHomEquiv :
-    letI := Bialgebra.tensorModule (Algebra.lsmul R R X) (Algebra.lsmul R R M)
-    letI := Bialgebra.tensorModuleScalarTower (Algebra.lsmul R R X) (Algebra.lsmul R R M)
-    letI := homModule (Algebra.lsmul R R M) (Algebra.lsmul R R N)
-    letI := homModuleScalarTower (Algebra.lsmul R R M) (Algebra.lsmul R R N)
+    letI : Module A (X ⊗[R] M) :=
+      Bialgebra.tensorModule
+        (Algebra.lsmul R R X : A →ₐ[R] Module.End R X)
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+    letI : IsScalarTower R A (X ⊗[R] M) :=
+      Bialgebra.tensorModuleScalarTower
+        (Algebra.lsmul R R X : A →ₐ[R] Module.End R X)
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+    letI : Module A (M →ₗ[R] N) :=
+      homModule
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+        (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
+    letI : IsScalarTower R A (M →ₗ[R] N) :=
+      homModuleScalarTower
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+        (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
     (X ⊗[R] M →ₗ[A] N) ≃ₗ[R] X →ₗ[A] M →ₗ[R] N := by
-  letI := Bialgebra.tensorModule (Algebra.lsmul R R X) (Algebra.lsmul R R M)
-  letI := Bialgebra.tensorModuleScalarTower (Algebra.lsmul R R X) (Algebra.lsmul R R M)
-  letI := homModule (Algebra.lsmul R R M) (Algebra.lsmul R R N)
-  letI := homModuleScalarTower (Algebra.lsmul R R M) (Algebra.lsmul R R N)
+  letI : Module A (X ⊗[R] M) :=
+    Bialgebra.tensorModule
+      (Algebra.lsmul R R X : A →ₐ[R] Module.End R X)
+      (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+  letI : IsScalarTower R A (X ⊗[R] M) :=
+    Bialgebra.tensorModuleScalarTower
+      (Algebra.lsmul R R X : A →ₐ[R] Module.End R X)
+      (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+  letI : Module A (M →ₗ[R] N) :=
+    homModule
+      (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+      (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
+  letI : IsScalarTower R A (M →ₗ[R] N) :=
+    homModuleScalarTower
+      (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+      (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
   exact
     { toFun := tensorHomCurry (A := A)
       invFun := tensorHomUncurry (A := A)
@@ -415,10 +515,22 @@ def tensorHomEquiv :
 
 /-- The forward adjunction evaluates on a coefficient tensor. -/
 theorem tensorHomEquiv_apply :
-    letI := Bialgebra.tensorModule (Algebra.lsmul R R X) (Algebra.lsmul R R M)
-    letI := Bialgebra.tensorModuleScalarTower (Algebra.lsmul R R X) (Algebra.lsmul R R M)
-    letI := homModule (Algebra.lsmul R R M) (Algebra.lsmul R R N)
-    letI := homModuleScalarTower (Algebra.lsmul R R M) (Algebra.lsmul R R N)
+    letI : Module A (X ⊗[R] M) :=
+      Bialgebra.tensorModule
+        (Algebra.lsmul R R X : A →ₐ[R] Module.End R X)
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+    letI : IsScalarTower R A (X ⊗[R] M) :=
+      Bialgebra.tensorModuleScalarTower
+        (Algebra.lsmul R R X : A →ₐ[R] Module.End R X)
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+    letI : Module A (M →ₗ[R] N) :=
+      homModule
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+        (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
+    letI : IsScalarTower R A (M →ₗ[R] N) :=
+      homModuleScalarTower
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+        (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
     ∀ (f : X ⊗[R] M →ₗ[A] N) (x : X) (m : M),
       tensorHomEquiv (A := A) f x m = f (x ⊗ₜ[R] m) := by
   dsimp only
@@ -427,10 +539,22 @@ theorem tensorHomEquiv_apply :
 
 /-- The inverse adjunction evaluates its curried coefficient map. -/
 theorem tensorHomEquiv_symm_apply :
-    letI := Bialgebra.tensorModule (Algebra.lsmul R R X) (Algebra.lsmul R R M)
-    letI := Bialgebra.tensorModuleScalarTower (Algebra.lsmul R R X) (Algebra.lsmul R R M)
-    letI := homModule (Algebra.lsmul R R M) (Algebra.lsmul R R N)
-    letI := homModuleScalarTower (Algebra.lsmul R R M) (Algebra.lsmul R R N)
+    letI : Module A (X ⊗[R] M) :=
+      Bialgebra.tensorModule
+        (Algebra.lsmul R R X : A →ₐ[R] Module.End R X)
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+    letI : IsScalarTower R A (X ⊗[R] M) :=
+      Bialgebra.tensorModuleScalarTower
+        (Algebra.lsmul R R X : A →ₐ[R] Module.End R X)
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+    letI : Module A (M →ₗ[R] N) :=
+      homModule
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+        (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
+    letI : IsScalarTower R A (M →ₗ[R] N) :=
+      homModuleScalarTower
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+        (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
     ∀ (g : X →ₗ[A] M →ₗ[R] N) (x : X) (m : M),
       (tensorHomEquiv (A := A)).symm g (x ⊗ₜ[R] m) = g x m := by
   dsimp only
@@ -475,11 +599,23 @@ theorem tensorMap_intertwines (f : X' →ₗ[A] X) (g : M' →ₗ[A] M)
 
 /-- The native tensor coefficient map is linear for the actual coproduct modules. -/
 def tensorCoefficientMap (f : X' →ₗ[A] X) (g : M' →ₗ[A] M) :
-    letI := Bialgebra.tensorModule (Algebra.lsmul R R X') (Algebra.lsmul R R M')
-    letI := Bialgebra.tensorModule (Algebra.lsmul R R X) (Algebra.lsmul R R M)
+    letI : Module A (X' ⊗[R] M') :=
+      Bialgebra.tensorModule
+        (Algebra.lsmul R R X' : A →ₐ[R] Module.End R X')
+        (Algebra.lsmul R R M' : A →ₐ[R] Module.End R M')
+    letI : Module A (X ⊗[R] M) :=
+      Bialgebra.tensorModule
+        (Algebra.lsmul R R X : A →ₐ[R] Module.End R X)
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
     X' ⊗[R] M' →ₗ[A] X ⊗[R] M := by
-  letI := Bialgebra.tensorModule (Algebra.lsmul R R X') (Algebra.lsmul R R M')
-  letI := Bialgebra.tensorModule (Algebra.lsmul R R X) (Algebra.lsmul R R M)
+  letI : Module A (X' ⊗[R] M') :=
+    Bialgebra.tensorModule
+      (Algebra.lsmul R R X' : A →ₐ[R] Module.End R X')
+      (Algebra.lsmul R R M' : A →ₐ[R] Module.End R M')
+  letI : Module A (X ⊗[R] M) :=
+    Bialgebra.tensorModule
+      (Algebra.lsmul R R X : A →ₐ[R] Module.End R X)
+      (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
   exact
     { toFun := TensorProduct.map (f.restrictScalars R) (g.restrictScalars R)
       map_add' := map_add _
@@ -488,8 +624,14 @@ def tensorCoefficientMap (f : X' →ₗ[A] X) (g : M' →ₗ[A] M) :
 /-- Tensor coefficient transport has its original value on each pure tensor. -/
 theorem tensorCoefficientMap_tmul (f : X' →ₗ[A] X) (g : M' →ₗ[A] M)
     (x : X') (m : M') :
-    letI := Bialgebra.tensorModule (Algebra.lsmul R R X') (Algebra.lsmul R R M')
-    letI := Bialgebra.tensorModule (Algebra.lsmul R R X) (Algebra.lsmul R R M)
+    letI : Module A (X' ⊗[R] M') :=
+      Bialgebra.tensorModule
+        (Algebra.lsmul R R X' : A →ₐ[R] Module.End R X')
+        (Algebra.lsmul R R M' : A →ₐ[R] Module.End R M')
+    letI : Module A (X ⊗[R] M) :=
+      Bialgebra.tensorModule
+        (Algebra.lsmul R R X : A →ₐ[R] Module.End R X)
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
     tensorCoefficientMap f g (x ⊗ₜ[R] m) = f x ⊗ₜ[R] g m := rfl
 
 /-- Precomposition and postcomposition intertwine the complete antipode Hom action. -/
@@ -513,11 +655,23 @@ theorem homMap_intertwines (f : M' →ₗ[A] M) (g : N →ₗ[A] N')
 
 /-- Contravariant and covariant Hom coefficient transport is Hopf-linear. -/
 def homCoefficientMap (f : M' →ₗ[A] M) (g : N →ₗ[A] N') :
-    letI := homModule (Algebra.lsmul R R M) (Algebra.lsmul R R N)
-    letI := homModule (Algebra.lsmul R R M') (Algebra.lsmul R R N')
+    letI : Module A (M →ₗ[R] N) :=
+      homModule
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+        (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
+    letI : Module A (M' →ₗ[R] N') :=
+      homModule
+        (Algebra.lsmul R R M' : A →ₐ[R] Module.End R M')
+        (Algebra.lsmul R R N' : A →ₐ[R] Module.End R N')
     (M →ₗ[R] N) →ₗ[A] M' →ₗ[R] N' := by
-  letI := homModule (Algebra.lsmul R R M) (Algebra.lsmul R R N)
-  letI := homModule (Algebra.lsmul R R M') (Algebra.lsmul R R N')
+  letI : Module A (M →ₗ[R] N) :=
+    homModule
+      (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+      (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
+  letI : Module A (M' →ₗ[R] N') :=
+    homModule
+      (Algebra.lsmul R R M' : A →ₐ[R] Module.End R M')
+      (Algebra.lsmul R R N' : A →ₐ[R] Module.End R N')
   let p : (M →ₗ[R] N) →ₗ[R] M' →ₗ[R] N' :=
     (LinearMap.compRight R (g.restrictScalars R)).comp
       ((LinearMap.llcomp R M' M N).flip (f.restrictScalars R))
@@ -529,20 +683,50 @@ def homCoefficientMap (f : M' →ₗ[A] M) (g : N →ₗ[A] N') :
 /-- Hom coefficient transport keeps actual precomposition and postcomposition values. -/
 theorem homCoefficientMap_apply (f : M' →ₗ[A] M) (g : N →ₗ[A] N')
     (h : M →ₗ[R] N) (m : M') :
-    letI := homModule (Algebra.lsmul R R M) (Algebra.lsmul R R N)
-    letI := homModule (Algebra.lsmul R R M') (Algebra.lsmul R R N')
+    letI : Module A (M →ₗ[R] N) :=
+      homModule
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+        (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
+    letI : Module A (M' →ₗ[R] N') :=
+      homModule
+        (Algebra.lsmul R R M' : A →ₐ[R] Module.End R M')
+        (Algebra.lsmul R R N' : A →ₐ[R] Module.End R N')
     homCoefficientMap f g h m = g (h (f m)) := rfl
 
 /-- Currying is jointly natural in the first factor, second factor and target coefficients. -/
 theorem tensorHomEquiv_naturality :
-    letI := Bialgebra.tensorModule (Algebra.lsmul R R X) (Algebra.lsmul R R M)
-    letI := Bialgebra.tensorModuleScalarTower (Algebra.lsmul R R X) (Algebra.lsmul R R M)
-    letI := Bialgebra.tensorModule (Algebra.lsmul R R X') (Algebra.lsmul R R M')
-    letI := Bialgebra.tensorModuleScalarTower (Algebra.lsmul R R X') (Algebra.lsmul R R M')
-    letI := homModule (Algebra.lsmul R R M) (Algebra.lsmul R R N)
-    letI := homModuleScalarTower (Algebra.lsmul R R M) (Algebra.lsmul R R N)
-    letI := homModule (Algebra.lsmul R R M') (Algebra.lsmul R R N')
-    letI := homModuleScalarTower (Algebra.lsmul R R M') (Algebra.lsmul R R N')
+    letI : Module A (X ⊗[R] M) :=
+      Bialgebra.tensorModule
+        (Algebra.lsmul R R X : A →ₐ[R] Module.End R X)
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+    letI : IsScalarTower R A (X ⊗[R] M) :=
+      Bialgebra.tensorModuleScalarTower
+        (Algebra.lsmul R R X : A →ₐ[R] Module.End R X)
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+    letI : Module A (X' ⊗[R] M') :=
+      Bialgebra.tensorModule
+        (Algebra.lsmul R R X' : A →ₐ[R] Module.End R X')
+        (Algebra.lsmul R R M' : A →ₐ[R] Module.End R M')
+    letI : IsScalarTower R A (X' ⊗[R] M') :=
+      Bialgebra.tensorModuleScalarTower
+        (Algebra.lsmul R R X' : A →ₐ[R] Module.End R X')
+        (Algebra.lsmul R R M' : A →ₐ[R] Module.End R M')
+    letI : Module A (M →ₗ[R] N) :=
+      homModule
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+        (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
+    letI : IsScalarTower R A (M →ₗ[R] N) :=
+      homModuleScalarTower
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+        (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
+    letI : Module A (M' →ₗ[R] N') :=
+      homModule
+        (Algebra.lsmul R R M' : A →ₐ[R] Module.End R M')
+        (Algebra.lsmul R R N' : A →ₐ[R] Module.End R N')
+    letI : IsScalarTower R A (M' →ₗ[R] N') :=
+      homModuleScalarTower
+        (Algebra.lsmul R R M' : A →ₐ[R] Module.End R M')
+        (Algebra.lsmul R R N' : A →ₐ[R] Module.End R N')
     ∀ (f : X' →ₗ[A] X) (g : M' →ₗ[A] M) (k : N →ₗ[A] N')
       (b : X ⊗[R] M →ₗ[A] N),
       tensorHomEquiv (A := A) (k.comp (b.comp (tensorCoefficientMap f g))) =
@@ -557,14 +741,38 @@ theorem tensorHomEquiv_naturality :
 
 /-- Uncurrying satisfies the inverse joint coefficient naturality square. -/
 theorem tensorHomEquiv_symm_naturality :
-    letI := Bialgebra.tensorModule (Algebra.lsmul R R X) (Algebra.lsmul R R M)
-    letI := Bialgebra.tensorModuleScalarTower (Algebra.lsmul R R X) (Algebra.lsmul R R M)
-    letI := Bialgebra.tensorModule (Algebra.lsmul R R X') (Algebra.lsmul R R M')
-    letI := Bialgebra.tensorModuleScalarTower (Algebra.lsmul R R X') (Algebra.lsmul R R M')
-    letI := homModule (Algebra.lsmul R R M) (Algebra.lsmul R R N)
-    letI := homModuleScalarTower (Algebra.lsmul R R M) (Algebra.lsmul R R N)
-    letI := homModule (Algebra.lsmul R R M') (Algebra.lsmul R R N')
-    letI := homModuleScalarTower (Algebra.lsmul R R M') (Algebra.lsmul R R N')
+    letI : Module A (X ⊗[R] M) :=
+      Bialgebra.tensorModule
+        (Algebra.lsmul R R X : A →ₐ[R] Module.End R X)
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+    letI : IsScalarTower R A (X ⊗[R] M) :=
+      Bialgebra.tensorModuleScalarTower
+        (Algebra.lsmul R R X : A →ₐ[R] Module.End R X)
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+    letI : Module A (X' ⊗[R] M') :=
+      Bialgebra.tensorModule
+        (Algebra.lsmul R R X' : A →ₐ[R] Module.End R X')
+        (Algebra.lsmul R R M' : A →ₐ[R] Module.End R M')
+    letI : IsScalarTower R A (X' ⊗[R] M') :=
+      Bialgebra.tensorModuleScalarTower
+        (Algebra.lsmul R R X' : A →ₐ[R] Module.End R X')
+        (Algebra.lsmul R R M' : A →ₐ[R] Module.End R M')
+    letI : Module A (M →ₗ[R] N) :=
+      homModule
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+        (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
+    letI : IsScalarTower R A (M →ₗ[R] N) :=
+      homModuleScalarTower
+        (Algebra.lsmul R R M : A →ₐ[R] Module.End R M)
+        (Algebra.lsmul R R N : A →ₐ[R] Module.End R N)
+    letI : Module A (M' →ₗ[R] N') :=
+      homModule
+        (Algebra.lsmul R R M' : A →ₐ[R] Module.End R M')
+        (Algebra.lsmul R R N' : A →ₐ[R] Module.End R N')
+    letI : IsScalarTower R A (M' →ₗ[R] N') :=
+      homModuleScalarTower
+        (Algebra.lsmul R R M' : A →ₐ[R] Module.End R M')
+        (Algebra.lsmul R R N' : A →ₐ[R] Module.End R N')
     ∀ (f : X' →ₗ[A] X) (g : M' →ₗ[A] M) (k : N →ₗ[A] N')
       (b : X →ₗ[A] M →ₗ[R] N),
       (tensorHomEquiv (A := A)).symm

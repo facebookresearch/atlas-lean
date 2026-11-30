@@ -89,8 +89,14 @@ theorem quotientTensorEquiv_naturality (g : M →ₗ⁅R,L⁆ P) (h : N →ₗ�
   | tmul qm qn =>
     obtain ⟨m, rfl⟩ := LieSubmodule.Quotient.surjective_mk' S qm
     obtain ⟨n, rfl⟩ := LieSubmodule.Quotient.surjective_mk' T qn
-    simp only [LieModuleHom.comp_apply, quotientTensorEquiv_tmul_mk,
-      LieSubmodule.mapQ_mk, map_tmul]
+    change (LieSubmodule.mapQ (quotientRelations S T) (quotientRelations S' T') (map g h)
+        (quotientRelations_le_comap g h S T S' T' hg hh))
+        (quotientTensorEquiv S T
+          (LieSubmodule.Quotient.mk' S m ⊗ₜ[R] LieSubmodule.Quotient.mk' T n)) =
+      quotientTensorEquiv S' T'
+        (map (LieSubmodule.mapQ S S' g hg) (LieSubmodule.mapQ T T' h hh)
+          (LieSubmodule.Quotient.mk' S m ⊗ₜ[R] LieSubmodule.Quotient.mk' T n))
+    simp only [quotientTensorEquiv_tmul_mk, LieSubmodule.mapQ_mk, map_tmul]
   | add x y hx hy => rw [map_add, map_add, hx, hy]
 
 /-- The inverse Lie tensor quotient comparisons satisfy the same joint coefficient square. -/
@@ -103,16 +109,17 @@ theorem quotientTensorEquiv_symm_naturality (g : M →ₗ⁅R,L⁆ P) (h : N →
           (quotientRelations_le_comap g h S T S' T' hg hh)) =
       (map (LieSubmodule.mapQ S S' g hg) (LieSubmodule.mapQ T T' h hh)).comp
         (quotientTensorEquiv S T).symm.toLieModuleHom := by
+  let F := map (LieSubmodule.mapQ S S' g hg) (LieSubmodule.mapQ T T' h hh)
+  let G := LieSubmodule.mapQ (quotientRelations S T) (quotientRelations S' T') (map g h)
+    (quotientRelations_le_comap g h S T S' T' hg hh)
   apply LieModuleHom.ext
   intro x
-  obtain ⟨t, rfl⟩ := LieSubmodule.Quotient.surjective_mk' (quotientRelations S T) x
-  induction t using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
-  | tmul m n =>
-    simp only [LieModuleHom.comp_apply, LieSubmodule.mapQ_mk, map_tmul,
-      quotientTensorEquiv_symm_mk_tmul]
-  | add x y hx hy =>
-    simp only [map_add] at hx hy ⊢
-    rw [hx, hy]
+  change (quotientTensorEquiv S' T').symm (G x) = F ((quotientTensorEquiv S T).symm x)
+  apply (quotientTensorEquiv S' T').symm_apply_eq.mpr
+  have hv := LieModuleHom.congr_fun (quotientTensorEquiv_naturality g h S T S' T' hg hh)
+    ((quotientTensorEquiv S T).symm x)
+  change G (quotientTensorEquiv S T ((quotientTensorEquiv S T).symm x)) =
+    quotientTensorEquiv S' T' (F ((quotientTensorEquiv S T).symm x)) at hv
+  simpa only [(quotientTensorEquiv S T).apply_symm_apply x] using hv
 
 end TensorProduct.LieModule
