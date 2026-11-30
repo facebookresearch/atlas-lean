@@ -4,18 +4,18 @@ On a smooth surface the ambient turn of a unit-speed arc is the length of its **
 
 ## Expansion
 
-- There is a finite absolute constant $C$ such that for every convex body $K$ in Euclidean three-space and every shortest arc on $\partial K$ between two prescribed points, the ambient turn is at most $C$ (Lebedeva–Petrunin). Neither smoothness of the boundary nor a prescribed inner-to-outer radius ratio is required. This is a cited theorem, not the limit of a concentric-ball estimate as the inner radius vanishes.
+- Lebedeva–Petrunin's Theorem 1.1 gives $\Phi(c)\le 1000^{1000}$ for a geodesic $c$ that realises the intrinsic boundary distance between its two endpoints on a convex surface in $\mathbb R^3$. Here a convex surface is the boundary of a closed convex set with nonempty interior. The boundary need not be smooth, bounded or strictly convex; $\Phi$ is measured in ambient three-space by the inscribed polygons above. The numerical bound is universal, not claimed optimal, and does not come from taking a limit of a concentric-ball estimate.
 - The universal constant cannot be $2\pi$: Bárány, Kuperberg and Zamfirescu construct a convex polyhedron and two boundary points whose **unique** shortest boundary path has turn strictly greater than $2\pi$. The turn here sums angles at interior joints; no closing chord or angle at an endpoint is included.
 - A uniform bound on tangent turn does not bound the travel of the normal. In the polyhedral formulation, join the successive outward normals of the faces visited across edges by shorter great-circle arcs. For each $M>0$ there is a convex polytope in three-space and a shortest boundary path for which the sum of these normal angles exceeds $M$. This is a family of finite examples, not a claim that a smooth compact geodesic arc on one smooth surface has a nonrectifiable normal trace.
 - Even an upper bound on length by the intrinsic diameter does not let one replace a minimiser by an arbitrary geodesic. On the ellipsoid $x^2+y^2+z^2/A^2=1$ with $A>1$, the unit equator is a geodesic: its unit-speed acceleration is inward normal. Follow it for $2\pi n+1$ units to a point also reachable by an arc of length $1$. Its turn is $2\pi n+1$, yet the distance between the poles is at least their chord $2A$. Taking $2A>2\pi n+1$ gives arbitrarily large turn with length below the diameter and with distinct endpoints.
-
-Lebedeva and Petrunin allow more than compact bodies: in their theorem the surface may be the boundary of an unbounded closed convex set with nonempty interior in three-space.
 
 ## Depends on
 
 For nonsmooth arcs the statement uses polygonal-supremum turn (Lebedeva–Petrunin, §2), rather than an integral of classical pointwise curvature.
 
-- [A convex body in Euclidean space](../../convex-geometry/hyperplane-slicing-problem/is-convex-body.md)
+For the general theorem the solid is closed, convex, and has nonempty interior, as in §2 of Lebedeva–Petrunin. Compactness is an extra hypothesis for the polyhedral examples below the theorem, not a prerequisite for its bound.
+
+- [The compact case: a convex body in Euclidean space](../../convex-geometry/hyperplane-slicing-problem/is-convex-body.md)
 - [Length of the unit tangent from its speed](../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
 - [A distance-realising segment in a metric space](../../metric-geometry/geodesics-in-metric-spaces/is-geodesic-segment.md) (use boundary distance, not chord distance)
 
