@@ -74,7 +74,8 @@ theorem dlAssociation_fst_eq (v y : Fin k → ℝ) (hk : 2 ≤ k) (hv : ∀ i, 0
 /-- **Two-study association statistic.** With two effects `y₀, y₁` and positive sampling
 variances `v₀, v₁`, the between-study variance added to each sampling variance is
 `τ̂² = max 0 (((y₀ - y₁)² - (v₀ + v₁)) / 2)`. With these total variances, the statistic is
-the square of `y₀ / (v₀ + τ̂²) + y₁ / (v₁ + τ̂²)` divided by the sum of the two inverse weights. -/
+the square of `y₀ / (v₀ + τ̂²) + y₁ / (v₁ + τ̂²)` divided by the sum of the inverse-total-variance
+weights. -/
 theorem dlAssociation_fst_fin_two (v y : Fin 2 → ℝ) (hv : ∀ i, 0 < v i) :
     (dlAssociation v y le_rfl hv).1 =
       let τ := max 0 (((y 0 - y 1) ^ 2 - (v 0 + v 1)) / 2)
@@ -106,8 +107,8 @@ theorem dlAssociation_fst_fin_two (v y : Fin 2 → ℝ) (hv : ∀ i, 0 < v i) :
 /-- **Comparison with fixed effects for equal sampling variances.** For at least two studies
 with the same positive sampling variance, the random-effects statistic is at most the square
 of the fixed-effect pooled mean times the total fixed-effect inverse-variance weight. Both
-means are the arithmetic mean, and adding the nonnegative heterogeneity estimate cannot
-increase the total inverse-variance weight. -/
+means are the arithmetic mean by `equal_variances`, and adding the nonnegative heterogeneity
+estimate cannot increase the total inverse-variance weight. -/
 theorem dlAssociation_fst_le_of_constant_variance (hk : 2 ≤ k) {s : ℝ} (hs : 0 < s)
     (y : Fin k → ℝ) :
     (dlAssociation (fun _ => s) y hk (fun _ => hs)).1 ≤
