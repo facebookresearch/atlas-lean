@@ -11,11 +11,13 @@ simple algebra over an algebraically closed field is a matrix algebra $M_n(\bar 
 
 ## Depends on
 
-This node has no prerequisites.
+- [Field](../rings-and-fields/field.md)
+- [Finite-dimensional vector space](../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
 ## Proof depends on
 
 - [Tensor products with a central simple algebra are simple](tensor-products-with-central-simple-algebras-are-simple.md)
+- [Every field has an algebraic closure](../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
 
 ## Sources
 
