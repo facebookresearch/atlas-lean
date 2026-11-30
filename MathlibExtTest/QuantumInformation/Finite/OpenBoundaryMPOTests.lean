@@ -53,7 +53,13 @@ example : openBoundaryMPO ![1, 0] diagonalSlices ![5, 0] ![1, 0] ![1, 0] = 0 := 
   norm_num [diagonalSlices, List.ofFn_succ, Matrix.mul_apply, Matrix.mulVec, dotProduct,
     Fin.sum_univ_two]
 
--- One mismatched physical index kills the entry even though the other indices agree.
+-- The second bond slice is M(1, 0) = 0, so the ordered product gives a zero entry.
+example : openBoundaryMPO ![1, 0] diagonalSlices ![5, 0] ![0, 1] ![0, 0] = 0 := by
+  rw [openBoundaryMPO_apply]
+  norm_num [diagonalSlices, List.ofFn_succ, Matrix.mul_apply, Matrix.mulVec, dotProduct,
+    Fin.sum_univ_two]
+
+-- A client can also use diagonality to get zero at these distinct words.
 example : openBoundaryMPO ![1, 0] diagonalSlices ![5, 0] ![0, 1] ![0, 0] = 0 := by
   rw [openBoundaryMPO_eq_diagonal _ diagonalSlices _ diagonalSlices_offdiag, Matrix.diagonal_apply_ne]
   intro h
