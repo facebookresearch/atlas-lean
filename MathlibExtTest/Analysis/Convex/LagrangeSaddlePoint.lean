@@ -90,7 +90,7 @@ example (μ : Unit → ℝ) (hμ : 0 ≤ μ) :
 -- A client recovers the saddle inequalities from the independently computed optima.
 example : IsSaddlePointOn domain {η | 0 ≤ η} (lagrangian objective constraint) 0 (fun _ => 1) := by
   obtain ⟨hg, hd, hp⟩ := optimal_values
-  exact (lagrangian_saddle_iff_optimal zero_mem_domain (fun _ => zero_le_one)).2
+  exact (lagrangian_saddle_iff_optimal_and_value_eq zero_mem_domain (fun _ => zero_le_one)).2
     ⟨fun _ => by simp [constraint], by simpa [objective] using hp,
       hg.trans hd.symm, hd.trans hp.symm⟩
 
