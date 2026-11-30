@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Computability.Complexity.Classes
 public import CSLibExt.Algorithms.Lean.MDP.MarkovPolicy
+import CSLibExt.Computability.Complexity.ACGateBridge
 
 /-!
 # Finite-horizon MDPs evaluate monotone circuits
@@ -75,12 +76,14 @@ def IsFanInTwo {n : ℕ} (C : List (ACGate n)) : Prop :=
 
 variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
-/-- Indicator of gate number `k` among the states of `ptMDP`; the sink `none` is no gate. -/
+/-- **Transition row of `ptMDP` moving to one gate.** Indicator of gate number `k` among the
+states of `ptMDP`; the sink `none` is no gate. -/
 def atIdx {m : ℕ} (k : ℕ) : Option (Fin m) → K
   | some j => if j.val = k then 1 else 0
   | none => 0
 
-/-- Indicator of the sink state `none` of `ptMDP`. -/
+/-- **Transition row of `ptMDP` moving to the sink.** Indicator of the sink state `none` of
+`ptMDP`. -/
 def atSink {m : ℕ} : Option (Fin m) → K
   | some _ => 0
   | none => 1
@@ -105,8 +108,8 @@ def ptMDP {n : ℕ} (C : List (ACGate n)) (x : Fin n → Bool) :
       | .andGate l => (1 / 2 : K) * atIdx (l.getD 0 0) s' + (1 / 2 : K) * atIdx (l.getD 1 0) s'
       | _ => atSink s'
 
-/-- **Start state**: the last gate of a nonempty circuit (PT87: the initial state is the last
-gate). -/
+/-- **Start state of the PT87 MDP**: the last gate of a nonempty circuit (PT87: the initial
+state is the last gate). -/
 def ptStart {n : ℕ} (C : List (ACGate n)) (hne : C ≠ []) : Option (Fin C.length) :=
   some ⟨C.length - 1, by
     have := List.length_pos_of_ne_nil hne
@@ -194,44 +197,36 @@ private theorem pt87_a_prob_nonneg {K : Type*} [Field K]
       exact pt87_a_atSink_nonneg s'
 
 private theorem pt87_a_gateIdx_lt {n : ℕ} (C : List (ACGate n))
-    (hwf : WellFormedCircuit C) (h2 : IsFanInTwo C)
+    (hwf : WellFormedCircuit C)
     (j : Fin C.length) (l : List ℕ)
     (hc : C[j] = ACGate.orGate l ∨ C[j] = ACGate.andGate l)
     (i : ℕ) (hi : i < 2) : l.getD i 0 < C.length := by
-  have hmem : C[j] ∈ C := List.getElem_mem j.isLt
-  have hlen : l.length = 2 := by
-    cases hc with
-    | inl hor =>
-      have h := h2 (C[j]) hmem
-      simp only [hor] at h
-      exact h
-    | inr hand =>
-      have h := h2 (C[j]) hmem
-      simp only [hand] at h
-      exact h
-  have hi_len : i < l.length := by omega
-  have hmem_get : l[i]'hi_len ∈ l := List.getElem_mem hi_len
-  have heq : l[i]'hi_len = l.getD i 0 := List.getElem_eq_getD 0
-  have hmem_l : l.getD i 0 ∈ l := by
-    rw [← heq]
-    exact hmem_get
-  have hc' : C[j.val]'j.isLt = ACGate.orGate l ∨
-      C[j.val]'j.isLt = ACGate.andGate l := hc
-  have hgate : gateInputs (C[j.val]'j.isLt) = l := by
-    cases hc' with
-    | inl hor =>
-      simp [hor, gateInputs]
-    | inr hand =>
-      simp [hand, gateInputs]
-  have hmem_gate : l.getD i 0 ∈ gateInputs (C[j.val]'j.isLt) := by
-    rw [hgate]
-    exact hmem_l
-  have hlt : l.getD i 0 < j.val := hwf j.val j.isLt _ hmem_gate
-  exact Nat.lt_trans hlt j.isLt
+  have _ : i < 2 := hi
+  by_cases hi' : i < l.length
+  · have hget : l.getD i 0 = l[i]'hi' := by
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi',
+        Option.getD_some]
+    rw [hget]
+    have hmem : l[i]'hi' ∈ gateInputs C[j] := by
+      cases hc with
+      | inl hor =>
+        simp [hor, gateInputs]
+      | inr hand =>
+        simp [hand, gateInputs]
+    have hlt := hwf j.val j.isLt _ hmem
+    have hj := j.isLt
+    omega
+  · have hle : l.length ≤ i := Nat.le_of_not_gt hi'
+    have hget : l.getD i 0 = 0 := by
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none hle]
+      rfl
+    rw [hget]
+    have hj := j.isLt
+    omega
 
-/-- **The construction is stochastic**: for a well-formed circuit whose and/or gates have exactly
-two references, every transition row of `ptMDP C x` is a probability distribution. -/
-theorem ptMDP_stochastic (hwf : WellFormedCircuit C) (h2 : IsFanInTwo C) :
+/-- **The PT87 MDP is stochastic**: for a well-formed circuit, every transition row of
+`ptMDP C x` is a probability distribution. -/
+theorem ptMDP_stochastic (hwf : WellFormedCircuit C) :
     (ptMDP (K := K) C x).Stochastic := by
   constructor
   · intro s a s'
@@ -255,23 +250,22 @@ theorem ptMDP_stochastic (hwf : WellFormedCircuit C) (h2 : IsFanInTwo C) :
       | andGate l =>
         simp only [ptMDP, hc]
         have hk0 : l.getD 0 0 < C.length :=
-          pt87_a_gateIdx_lt C hwf h2 j l (Or.inr hc) 0 (by omega)
+          pt87_a_gateIdx_lt C hwf j l (Or.inr hc) 0 (by omega)
         have hk1 : l.getD 1 0 < C.length :=
-          pt87_a_gateIdx_lt C hwf h2 j l (Or.inr hc) 1 (by omega)
-        have h0 := pt87_a_atIdx_sum (K := K) (l.getD 0 0) hk0
-        have h1 := pt87_a_atIdx_sum (K := K) (l.getD 1 0) hk1
-        rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
-        rw [h0, h1, mul_one]
-        exact add_halves 1
+          pt87_a_gateIdx_lt C hwf j l (Or.inr hc) 1 (by omega)
+        rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
+          pt87_a_atIdx_sum _ hk0, pt87_a_atIdx_sum _ hk1, mul_one]
+        exact add_halves (1 : K)
       | orGate l =>
-        simp only [ptMDP, hc]
-        have hk : (if a then l.getD 1 0 else l.getD 0 0) < C.length := by
-          cases a
-          · exact pt87_a_gateIdx_lt C hwf h2 j l (Or.inl hc) 0
-              (by omega)
-          · exact pt87_a_gateIdx_lt C hwf h2 j l (Or.inl hc) 1
-              (by omega)
-        exact pt87_a_atIdx_sum _ hk
+        cases a with
+        | false =>
+          simp only [ptMDP, hc]
+          exact pt87_a_atIdx_sum _
+            (pt87_a_gateIdx_lt C hwf j l (Or.inl hc) 0 (by omega))
+        | true =>
+          simp only [ptMDP, hc]
+          exact pt87_a_atIdx_sum _
+            (pt87_a_gateIdx_lt C hwf j l (Or.inl hc) 1 (by omega))
       | modGate m0 l =>
         simp only [ptMDP, hc]
         exact pt87_a_atSink_sum
@@ -305,8 +299,9 @@ private theorem pt87_a_reward_nonpos {K : Type*} [Field K]
       simp only [ptMDP, hc]
       simp
 
-/-- **Values are nonpositive**: every undiscounted value iterate of `ptMDP C x` from the zero
-terminal value is `≤ 0`, since every reward is `≤ 0`. So the threshold `0 ≤ V` means `V = 0`. -/
+/-- **Values of the PT87 MDP are nonpositive**: every undiscounted value iterate of
+`ptMDP C x` from the zero terminal value is `≤ 0`, since every reward is `≤ 0`. So the
+threshold `0 ≤ V` means `V = 0`. -/
 theorem valueIteration_ptMDP_nonpos (T : ℕ) (s : Option (Fin C.length)) :
     valueIteration (ptMDP (K := K) C x) 1 T (fun _ => 0) s ≤ 0 := by
   induction T generalizing s with
@@ -344,19 +339,6 @@ theorem valueIteration_ptMDP_nonpos (T : ℕ) (s : Option (Fin C.length)) :
       rw [one_mul]
       exact hsum
     exact add_nonpos hrew hgam
-
-private theorem pt87_b1_evalLen {n : ℕ} (C : List (ACGate n))
-    (x : Fin n → Bool) :
-    (circuitEval C x).length = C.length := by
-  unfold circuitEval
-  have h : ∀ (l : List (ACGate n)) (vs : List Bool),
-      (l.foldl (fun vs g => vs ++ [gateValue vs x g]) vs).length =
-      vs.length + l.length := by
-    intro l vs
-    induction l generalizing vs with
-    | nil => simp
-    | cons hd tl ih => simp [ih]; omega
-  simp [h]
 
 private theorem pt87_b1_viSucc {K : Type*} [Field K] [LinearOrder K]
     [IsStrictOrderedRing K] {n : ℕ} (C : List (ACGate n))
@@ -400,26 +382,8 @@ private theorem pt87_b1_sink {K : Type*} [Field K] [LinearOrder K]
         (valueIteration (ptMDP (K := K) C x) 1 T (fun _ => 0))
         none = 0 := by
       unfold bellman
-      apply le_antisymm
-      · apply Finset.sup'_le
-        intro a _
-        simp [hq a]
-      · have hle : qValue (ptMDP (K := K) C x) 1
-            (valueIteration (ptMDP (K := K) C x) 1 T (fun _ => 0))
-            none false ≤
-            Finset.univ.sup' Finset.univ_nonempty
-              (qValue (ptMDP (K := K) C x) 1
-                (valueIteration (ptMDP (K := K) C x) 1 T
-                  (fun _ => 0)) none) := by
-          apply Finset.le_sup'
-          exact Finset.mem_univ false
-        rw [hq false] at hle
-        exact hle
+      exact Finset.sup'_eq_of_forall _ _ fun a _ => hq a
     simp [pt87_b1_viSucc, hbell]
-
-private theorem pt87_b1_getMem {α : Type*} (l : List α) (j : ℕ)
-    (hj : j < l.length) : l[j]'hj ∈ l := by
-  simp
 
 private theorem pt87_b1_lenTwo (l : List ℕ) (hlen : l.length = 2) :
     ∃ r0 r1, l = [r0, r1] := by
@@ -474,11 +438,6 @@ private theorem pt87_b1_atIdxSum {K : Type*} [Field K] [LinearOrder K]
   rw [hsum]
   simp [atIdx]
 
-private theorem pt87_b1c1_evalLen {n : ℕ} (C : List (ACGate n))
-    (x : Fin n → Bool) :
-    (circuitEval C x).length = C.length :=
-  pt87_b1_evalLen C x
-
 private theorem pt87_b1c1_foldlPrefix {n : ℕ} (x : Fin n → Bool)
     (vs : List Bool) (l : List (ACGate n)) :
     ∃ s, l.foldl (fun vs g => vs ++ [gateValue vs x g]) vs
@@ -489,29 +448,13 @@ private theorem pt87_b1c1_foldlPrefix {n : ℕ} (x : Fin n → Bool)
     obtain ⟨s, hs⟩ := ih (vs ++ [gateValue vs x g])
     exact ⟨[gateValue vs x g] ++ s, by simp [hs]⟩
 
-private theorem pt87_b1c1_foldlLen {n : ℕ} (x : Fin n → Bool)
-    (vs : List Bool) (l : List (ACGate n)) :
-    (l.foldl (fun vs g => vs ++ [gateValue vs x g]) vs).length
-      = vs.length + l.length := by
-  induction l generalizing vs with
-  | nil => simp
-  | cons hd tl ih => simp [ih]; omega
-
-private theorem pt87_b1c1_evalSnoc {n : ℕ} (C : List (ACGate n))
-    (x : Fin n → Bool) (g : ACGate n) :
-    circuitEval (C ++ [g]) x =
-      circuitEval C x ++ [gateValue (circuitEval C x) x g] := by
-  unfold circuitEval
-  rw [List.foldl_append]
-  simp
-
 private theorem pt87_b1c1_evalTake {n : ℕ} (C : List (ACGate n))
     (x : Fin n → Bool) (j : ℕ) (hj : j ≤ C.length) :
     circuitEval (C.take j) x = (circuitEval C x).take j := by
   have hsplit : C = C.take j ++ C.drop j :=
     (List.take_append_drop j C).symm
   have hlen : (circuitEval (C.take j) x).length = j := by
-    rw [pt87_b1_evalLen, List.length_take, Nat.min_eq_left hj]
+    rw [length_circuitEval, List.length_take, Nat.min_eq_left hj]
   obtain ⟨s, hs⟩ :=
     pt87_b1c1_foldlPrefix x (circuitEval (C.take j) x) (C.drop j)
   have hfold : circuitEval C x = circuitEval (C.take j) x ++ s := by
@@ -531,11 +474,11 @@ private theorem pt87_b1c1_evalTake {n : ℕ} (C : List (ACGate n))
 
 private theorem pt87_b1c1_evalGet {n : ℕ} (C : List (ACGate n))
     (x : Fin n → Bool) (j : ℕ) (hj : j < C.length) :
-    (circuitEval C x)[j]'(by rw [pt87_b1_evalLen]; exact hj) =
+    (circuitEval C x)[j]'(by rw [length_circuitEval]; exact hj) =
       gateValue (circuitEval (C.take j) x) x (C[j]'hj) := by
   have hj1 : j + 1 ≤ C.length := by omega
   have hlen : (circuitEval (C.take j) x).length = j := by
-    rw [pt87_b1_evalLen, List.length_take,
+    rw [length_circuitEval, List.length_take,
       Nat.min_eq_left (by omega : j ≤ C.length)]
   have htakeLen : (C.take j).length = j := by
     rw [List.length_take, Nat.min_eq_left (by omega : j ≤ C.length)]
@@ -558,15 +501,15 @@ private theorem pt87_b1c1_evalGet {n : ℕ} (C : List (ACGate n))
         simp only [List.getElem_take, List.getElem_append_right hle,
           htakeLen, Nat.sub_self, List.getElem_cons_zero]
   have htake := pt87_b1c1_evalTake C x (j + 1) hj1
-  rw [hsplit, pt87_b1c1_evalSnoc] at htake
+  rw [hsplit, circuitEval_append_singleton] at htake
   have hle : (circuitEval (C.take j) x).length ≤ j := by rw [hlen]
   have hget : ((circuitEval C x).take (j + 1))[j]'(by
-        rw [List.length_take, pt87_b1_evalLen, Nat.min_eq_left hj1]
+        rw [List.length_take, length_circuitEval, Nat.min_eq_left hj1]
         omega) =
-      (circuitEval C x)[j]'(by rw [pt87_b1_evalLen]; exact hj) :=
+      (circuitEval C x)[j]'(by rw [length_circuitEval]; exact hj) :=
     List.getElem_take
   have hmid : ((circuitEval C x).take (j + 1))[j]'(by
-        rw [List.length_take, pt87_b1_evalLen, Nat.min_eq_left hj1]
+        rw [List.length_take, length_circuitEval, Nat.min_eq_left hj1]
         omega) =
       gateValue (circuitEval (C.take j) x) x (C[j]'hj) := by
     simp only [← htake, List.getElem_append_right hle, hlen, Nat.sub_self,
@@ -604,21 +547,7 @@ private theorem pt87_b1c2_varStep {K : Type*} [Field K]
     rw [hsum, one_mul]
   rw [pt87_b1_viSucc]
   simp only [bellman]
-  apply le_antisymm
-  · apply Finset.sup'_le
-    intro a _
-    simp [hq a]
-  · have hle : qValue (ptMDP (K := K) C x) 1
-        (valueIteration (ptMDP (K := K) C x) 1 N V) (some j)
-        false ≤
-        Finset.univ.sup' Finset.univ_nonempty
-          (qValue (ptMDP (K := K) C x) 1
-            (valueIteration (ptMDP (K := K) C x) 1 N V)
-            (some j)) := by
-      apply Finset.le_sup'
-      exact Finset.mem_univ false
-    rw [hq false] at hle
-    exact hle
+  exact Finset.sup'_eq_of_forall _ _ fun a _ => hq a
 
 private theorem pt87_b1c2_orStep {K : Type*} [Field K]
     [LinearOrder K] [IsStrictOrderedRing K] {n : ℕ}
@@ -764,26 +693,12 @@ private theorem pt87_b1c2_andStep {K : Type*} [Field K]
     rw [hsum, zero_add, one_mul]
   rw [pt87_b1_viSucc]
   simp only [bellman]
-  apply le_antisymm
-  · apply Finset.sup'_le
-    intro a _
-    simp [hq a]
-  · have hle : qValue (ptMDP (K := K) C x) 1
-        (valueIteration (ptMDP (K := K) C x) 1 N V) (some j)
-        false ≤
-        Finset.univ.sup' Finset.univ_nonempty
-          (qValue (ptMDP (K := K) C x) 1
-            (valueIteration (ptMDP (K := K) C x) 1 N V)
-            (some j)) := by
-      apply Finset.le_sup'
-      exact Finset.mem_univ false
-    rw [hq false] at hle
-    exact hle
+  exact Finset.sup'_eq_of_forall _ _ fun a _ => hq a
 
 private theorem pt87_case_bridge {n : ℕ} (C : List (ACGate n)) (x : Fin n → Bool)
     (hwf : WellFormedCircuit C) (m : ℕ) (hm : m < C.length) :
     (circuitEval C x).getD m false = gateValue (circuitEval C x) x (C[m]'hm) := by
-  have hlen : (circuitEval C x).length = C.length := pt87_b1_evalLen C x
+  have hlen : (circuitEval C x).length = C.length := length_circuitEval C x
   have hmem : m < (circuitEval C x).length := by
     rw [hlen]
     exact hm
@@ -1109,9 +1024,10 @@ private theorem pt87_main_induction {K : Type*} [Field K] [LinearOrder K]
         rw [hc] at h
         exact False.elim h
 
-/-- **PT87 Theorem 1, finite horizon** (p. 445): for a well-formed monotone circuit whose and/or
-gates have exactly two references and every horizon `T ≥ |C|`, the optimal undiscounted `T`-stage
-value of `ptMDP C x` from the last gate is `≥ 0` (optimal expected cost `≤ 0`) iff the circuit is
+/-- **Correctness of the PT87 reduction, finite horizon** (the claim in the proof of PT87
+Theorem 1, p. 445): for a well-formed monotone circuit whose and/or gates have exactly two
+references and every horizon `T ≥ |C|`, the optimal undiscounted `T`-stage value of
+`ptMDP C x` from the last gate is `≥ 0` (optimal expected cost `≤ 0`) iff the circuit is
 true. -/
 theorem pt87_finiteHorizon_iff (hwf : WellFormedCircuit C) (hmono : IsMonotoneCircuit C)
     (h2 : IsFanInTwo C) (hne : C ≠ []) (T : ℕ) (hT : C.length ≤ T) :
@@ -1119,7 +1035,7 @@ theorem pt87_finiteHorizon_iff (hwf : WellFormedCircuit C) (hmono : IsMonotoneCi
       (circuitEval C x).getLast? = some true := by
   have hpos : 0 < C.length := List.length_pos_of_ne_nil hne
   have hlt : C.length - 1 < T := by omega
-  have hlen : (circuitEval C x).length = C.length := pt87_b1_evalLen C x
+  have hlen : (circuitEval C x).length = C.length := length_circuitEval C x
   have hmem : C.length - 1 < (circuitEval C x).length := by
     rw [hlen]
     omega
@@ -1148,37 +1064,34 @@ theorem pt87_finiteHorizon_iff (hwf : WellFormedCircuit C) (hmono : IsMonotoneCi
       rw [← hgd] at hcon
       simp at hcon
 
-/-- **PT87 Theorem 1 for Markov policies**: under the hypotheses of `pt87_finiteHorizon_iff`, some
-Markov policy has undiscounted `T`-stage value `≥ 0` from the last gate (expected cost `≤ 0`) iff
-the circuit is true. -/
+/-- **Correctness of the PT87 reduction for Markov policies**: under the hypotheses of
+`pt87_finiteHorizon_iff`, some Markov policy has undiscounted `T`-stage value `≥ 0` from the
+last gate (expected cost `≤ 0`) iff the circuit is true. -/
 theorem pt87_finiteHorizon_policy_iff (hwf : WellFormedCircuit C) (hmono : IsMonotoneCircuit C)
     (h2 : IsFanInTwo C) (hne : C ≠ []) (T : ℕ) (hT : C.length ≤ T) :
     (∃ π : ℕ → Option (Fin C.length) → Bool,
         0 ≤ nStageValue (ptMDP (K := K) C x) 1 π T (fun _ => 0) (ptStart C hne)) ↔
       (circuitEval C x).getLast? = some true := by
-  have hStoch : (ptMDP (K := K) C x).Stochastic :=
-    ptMDP_stochastic C x hwf h2
-  have hS3 := pt87_finiteHorizon_iff (K := K) C x hwf hmono h2 hne T hT
-  have hG := isGreatest_nStageValue (M := ptMDP (K := K) C x) (γ := 1)
-    hStoch zero_le_one T (fun _ => 0)
-  have hVI : valueIteration (ptMDP (K := K) C x) 1 T (fun _ => 0)
-      = (bellman (ptMDP (K := K) C x) 1)^[T] (fun _ => 0) := rfl
+  have hM : (ptMDP (K := K) C x).Stochastic :=
+    ptMDP_stochastic C x hwf
+  have hthresh :=
+    pt87_finiteHorizon_iff (K := K) C x hwf hmono h2 hne T hT
+  have hG :=
+    isGreatest_nStageValue (M := ptMDP (K := K) C x) (γ := (1 : K)) hM
+      zero_le_one T (fun _ => 0)
+  obtain ⟨p0, hp0⟩ := hG.1
+  have hp0' : nStageValue (ptMDP (K := K) C x) 1 p0 T (fun _ => 0) =
+      (bellman (ptMDP (K := K) C x) 1)^[T] (fun _ => 0) := hp0
   constructor
-  · rintro ⟨π, hπ⟩
-    apply hS3.mp
-    rw [hVI]
-    have hle : nStageValue (ptMDP (K := K) C x) 1 π T (fun _ => 0)
-        ≤ (bellman (ptMDP (K := K) C x) 1)^[T] (fun _ => 0) :=
-      hG.2 (Set.mem_range_self π)
-    exact le_trans hπ (hle (ptStart C hne))
-  · intro htrue
-    obtain ⟨π₀, hπ₀⟩ := hG.1
-    have hEq : nStageValue (ptMDP (K := K) C x) 1 π₀ T (fun _ => 0)
-        = (bellman (ptMDP (K := K) C x) 1)^[T] (fun _ => 0) := hπ₀
-    refine ⟨π₀, ?_⟩
-    have h0 := hS3.mpr htrue
-    rw [hVI] at h0
-    rw [hEq]
-    exact h0
+  · intro h
+    obtain ⟨π, hπ⟩ := h
+    have hle :=
+      nStageValue_le_iterate (M := ptMDP (K := K) C x) (γ := (1 : K)) hM
+        zero_le_one π T (fun _ => 0)
+    exact hthresh.mp (le_trans hπ (hle _))
+  · intro hlast
+    refine ⟨p0, ?_⟩
+    rw [hp0']
+    exact hthresh.mpr hlast
 
 end Cslib.Algorithms.Lean.MarkovDecision.CircuitValue
