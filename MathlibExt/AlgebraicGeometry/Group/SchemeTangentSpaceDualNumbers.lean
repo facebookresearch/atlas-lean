@@ -42,10 +42,6 @@ namespace SchemeTangentSpaceDualNumbers
 abbrev structMap : Spec (.of (DualNumber k)) ⟶ Spec (.of k) :=
   Spec.map (CommRingCat.ofHom (algebraMap k (DualNumber k)))
 
--- The closed immersion `Spec k → Spec k[ε]`.
-abbrev closedMap : Spec (.of k) ⟶ Spec (.of (DualNumber k)) :=
-  Spec.map (CommRingCat.ofHom (fstHom k k k).toRingHom)
-
 -- A ring map from a local `k`-algebra with residue field `k` to `k` that is `k`-linear and kills
 -- the maximal ideal is the residue map.
 lemma eq_lift {R : Type*} [CommRing R] [IsLocalRing R] [Algebra k R]
@@ -112,9 +108,10 @@ lemma stalkClosedPointTo_eq_lift (r : X.left.presheaf.stalk (Scheme.pointOfSecti
   exact (mem_maximalIdeal _).1 hm
     ((Scheme.isLocalHom_stalkClosedPointTo p.left).map_nonunit _ (isUnit_iff_ne_zero.2 h))
 
-lemma closedMap_comp_toPoint
+lemma specFst_comp_toPoint
     (φ : X.left.presheaf.stalk (Scheme.pointOfSection p) →ₐ[k] DualNumber k)
-    (hφ : ∀ m ∈ maximalIdeal _, (φ m).fst = 0) : closedMap ≫ toPoint p φ = p.left := by
+    (hφ : ∀ m ∈ maximalIdeal _, (φ m).fst = 0) :
+    Spec.map (CommRingCat.ofHom (fstHom k k k).toRingHom) ≫ toPoint p φ = p.left := by
   conv_rhs => rw [← Scheme.Spec_stalkClosedPointTo_fromSpecStalk p.left]
   rw [toPoint, ← Category.assoc, ← Spec.map_comp]
   congr 1
@@ -128,21 +125,24 @@ lemma closedMap_comp_toPoint
 instance : IsLocalHom (CommRingCat.Hom.hom (CommRingCat.ofHom (fstHom k k k).toRingHom)) :=
   ⟨fun _ ha => isUnit_iff_isUnit_fst.2 ha⟩
 
-lemma point_eq (q : Spec (.of (DualNumber k)) ⟶ X.left) (hb : closedMap ≫ q = p.left) :
+lemma point_eq (q : Spec (.of (DualNumber k)) ⟶ X.left)
+    (hb : Spec.map (CommRingCat.ofHom (fstHom k k k).toRingHom) ≫ q = p.left) :
     Scheme.pointOfSection p = q (closedPoint (CommRingCat.of (DualNumber k))) := by
-  have h1 : closedMap (closedPoint (CommRingCat.of k)) =
+  have h1 : Spec.map (CommRingCat.ofHom (fstHom k k k).toRingHom) (closedPoint (CommRingCat.of k)) =
       closedPoint (CommRingCat.of (DualNumber k)) := Spec_closedPoint
   have h2 := congrArg (fun f : Spec (.of k) ⟶ X.left => f (closedPoint (CommRingCat.of k))) hb
   exact h2.symm.trans ((Scheme.Hom.comp_apply _ _ _).trans (congrArg q h1))
 
 -- The `k`-algebra map `𝒪_{X,x} → k[ε]` of a morphism `Spec k[ε] → X` over `k` restricting to `p`.
-def ofPointHom (q : Spec (.of (DualNumber k)) ⟶ X.left) (hb : closedMap ≫ q = p.left) :
+def ofPointHom (q : Spec (.of (DualNumber k)) ⟶ X.left)
+    (hb : Spec.map (CommRingCat.ofHom (fstHom k k k).toRingHom) ≫ q = p.left) :
     X.left.presheaf.stalk (Scheme.pointOfSection p) ⟶ .of (DualNumber k) :=
   (X.left.presheaf.stalkCongr (Inseparable.of_eq (point_eq p q hb))).hom ≫
     Scheme.stalkClosedPointTo q
 
 lemma ofPointHom_algebraMap (q : Spec (.of (DualNumber k)) ⟶ X.left)
-    (ha : q ≫ X.hom = structMap) (hb : closedMap ≫ q = p.left) (c : k) :
+    (ha : q ≫ X.hom = structMap)
+    (hb : Spec.map (CommRingCat.ofHom (fstHom k k k).toRingHom) ≫ q = p.left) (c : k) :
     (ofPointHom p q hb).hom (algebraMap k _ c) = algebraMap k (DualNumber k) c := by
   have hcat : (Scheme.ΓSpecIso (.of k)).inv ≫ X.hom.appTop ≫
       X.left.presheaf.germ ⊤ (Scheme.pointOfSection p) (TopologicalSpace.Opens.mem_top _) ≫
@@ -160,7 +160,8 @@ lemma ofPointHom_algebraMap (q : Spec (.of (DualNumber k)) ⟶ X.left)
   exact congrArg (fun F => F.hom c) hcat
 
 lemma fst_ofPointHom_of_mem (q : Spec (.of (DualNumber k)) ⟶ X.left)
-    (hb : closedMap ≫ q = p.left) {m : X.left.presheaf.stalk (Scheme.pointOfSection p)}
+    (hb : Spec.map (CommRingCat.ofHom (fstHom k k k).toRingHom) ≫ q = p.left)
+    {m : X.left.presheaf.stalk (Scheme.pointOfSection p)}
     (hm : m ∈ maximalIdeal _) : ((ofPointHom p q hb).hom m).fst = 0 := by
   by_contra h
   have hu : IsUnit ((ofPointHom p q hb).hom m) := isUnit_iff_isUnit_fst.2 (isUnit_iff_ne_zero.2 h)
@@ -172,7 +173,7 @@ lemma fst_ofPointHom_of_mem (q : Spec (.of (DualNumber k)) ⟶ X.left)
 
 -- The `k`-algebra map of a morphism `Spec k[ε] → X` over `k` restricting to `p`.
 def ofPoint (q : Spec (.of (DualNumber k)) ⟶ X.left) (ha : q ≫ X.hom = structMap)
-    (hb : closedMap ≫ q = p.left) :
+    (hb : Spec.map (CommRingCat.ofHom (fstHom k k k).toRingHom) ≫ q = p.left) :
     X.left.presheaf.stalk (Scheme.pointOfSection p) →ₐ[k] DualNumber k :=
   { (ofPointHom p q hb).hom with commutes' := ofPointHom_algebraMap p q ha hb }
 
@@ -184,7 +185,8 @@ lemma isLocalHom_ofHom (φ : X.left.presheaf.stalk (Scheme.pointOfSection p) →
     exact isUnit_iff_ne_zero.1 (isUnit_iff_isUnit_fst.1 hr) (hφ r ((mem_maximalIdeal _).2 hnu))⟩
 
 lemma toPoint_ofPoint (q : Spec (.of (DualNumber k)) ⟶ X.left) (ha : q ≫ X.hom = structMap)
-    (hb : closedMap ≫ q = p.left) : toPoint p (ofPoint p q ha hb) = q := by
+    (hb : Spec.map (CommRingCat.ofHom (fstHom k k k).toRingHom) ≫ q = p.left) :
+    toPoint p (ofPoint p q ha hb) = q := by
   have hφ : CommRingCat.ofHom (ofPoint p q ha hb).toRingHom = ofPointHom p q hb :=
     CommRingCat.ofHom_hom _
   rw [toPoint, hφ, ofPointHom, Spec.map_comp, Category.assoc, TopCat.Presheaf.stalkCongr_hom]
@@ -197,9 +199,10 @@ lemma toPoint_ofPoint (q : Spec (.of (DualNumber k)) ⟶ X.left) (ha : q ≫ X.h
 def pointsEquiv :
     {φ : X.left.presheaf.stalk (Scheme.pointOfSection p) →ₐ[k] DualNumber k //
       ∀ m ∈ maximalIdeal _, (φ m).fst = 0} ≃
-      {q : Spec (.of (DualNumber k)) ⟶ X.left // q ≫ X.hom = structMap ∧ closedMap ≫ q = p.left}
+      {q : Spec (.of (DualNumber k)) ⟶ X.left //
+        q ≫ X.hom = structMap ∧ Spec.map (CommRingCat.ofHom (fstHom k k k).toRingHom) ≫ q = p.left}
     where
-  toFun φ := ⟨toPoint p φ.1, toPoint_comp_hom p φ.1, closedMap_comp_toPoint p φ.1 φ.2⟩
+  toFun φ := ⟨toPoint p φ.1, toPoint_comp_hom p φ.1, specFst_comp_toPoint p φ.1 φ.2⟩
   invFun q := ⟨ofPoint p q.1 q.2.1 q.2.2, fun _ hm => fst_ofPointHom_of_mem p q.1 q.2.2 hm⟩
   left_inv φ := by
     obtain ⟨φ, hφ⟩ := φ
