@@ -74,6 +74,27 @@ example : ‖(0 : ℝ) - growing 2‖ ≤ exp 1 := by
     (fun _ _ ↦ by simp) 2 (by norm_num)
   simpa [growing] using bound
 
+-- With y=0 and Ψ(t,u;s)=u-s, two half-steps from 0 go through -1/4 to -5/8.
+-- Each defect has magnitude 1/4, and the final error exceeds the unamplified sum 1/2.
+private def shiftedIncrement (_ u s : ℝ) : ℝ := u - s
+
+private noncomputable def shiftedIterates (k : ℕ) : ℝ := (1 / 2) * (1 - (3 / 2) ^ k)
+
+example : shiftedIterates 1 = -(1 / 4) ∧ ‖(0 : ℝ) - shiftedIterates 2‖ = 5 / 8 ∧
+    (1 / 2 : ℝ) < ‖(0 : ℝ) - shiftedIterates 2‖ := by
+  norm_num [shiftedIterates, Real.norm_eq_abs]
+
+example : ‖(0 : ℝ) - shiftedIterates 2‖ ≤ exp 1 * (1 / 2) := by
+  have bound := ODE.one_step_global_error_le (y := fun _ ↦ (0 : ℝ))
+    (Ψ := shiftedIncrement) (Y := shiftedIterates) (t₀ := 0) (D := 1) (h₀ := 1 / 2)
+    (h := 1 / 2) (L := 1) (C := 1) zero_le_one zero_le_one (by norm_num [mem_Ioc])
+    (fun _ _ s _ ↦ LipschitzWith.of_dist_le_mul fun u v ↦ by
+      simp [shiftedIncrement, dist_eq_norm, sub_sub_sub_cancel_right])
+    (fun k _ ↦ by simp only [shiftedIterates, shiftedIncrement, pow_succ, smul_eq_mul]; ring)
+    (fun _ _ ↦ by norm_num [shiftedIncrement, smul_eq_mul, Real.norm_eq_abs])
+    2 (by norm_num)
+  simpa [shiftedIterates] using bound
+
 -- The zero horizon uses just the prescribed starting value, which need not be exact.
 private lemma zero_horizon_error : ‖quadratic 2 - iterates 0 (1 / 2) 0‖ = 1 := by
   norm_num [quadratic, iterates, Real.norm_eq_abs]

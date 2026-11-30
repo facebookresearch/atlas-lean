@@ -15,11 +15,15 @@ import MathlibExt.Analysis.ODE.OneStepStability
 /-!
 # Global error of a one-step method from its local defect
 
-The exact samples of a trajectory form a perturbed run of the numerical method. The weighted
-perturbation bound for one-step methods, applied on the uniform mesh, bounds the contribution of
-an arbitrary initial mismatch and sums the quadratic defects up to the observation time.
+Let $y$ take values in a real normed space, and consider the uniform mesh on
+$[t_0,t_0+D]$ with $D \ge 0$ and $0 < h \le h_0$. Assume that the increment is $L$-Lipschitz
+in the state, with the same $L \ge 0$ for every time in the interval and every allowed step size.
+If every step ending in the interval satisfies the numerical update and has local defect of norm
+at most $Ch^2$, with $C \ge 0$, the exact samples form a perturbed run. The weighted perturbation
+bound controls both the propagated initial mismatch and the accumulated defects.
 
-With an exact start the initial term vanishes, giving the uniform first-order mesh error bound.
+For an exact start, the initial term vanishes; if the same $C$ works across step sizes, the
+mesh error is uniformly first-order in $h$.
 For explicit Euler the increment is independent of the step size and equals the vector field
 at the left endpoint. For a $C^2$ solution on the compact time interval, the derivative is
 Lipschitz there, giving a quadratic defect by the mean value inequality applied to the solution
