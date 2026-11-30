@@ -41,6 +41,10 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [Operator splitting](operator-splitting/README.md)
 - [Scientific and engineering computing curriculum](scientific-computing-curriculum.md)
 - [Numerical foundations: a reading path through numerical methods and numerical linear algebra](numerical-foundations-curriculum.md)
+- [Discretization error budgets for a bar and lumped cooling](discretization-error-budgets-for-a-bar-and-lumpe/README.md)
+- [Mechanical integrators: symplectic versus explicit Euler](mechanical-integrators-symplectic-versus-explici/README.md)
+- [Rational certificates for explicit Euler cooling traces](rational-certificates-for-explicit-euler-cooling/README.md)
+- [Upwind advection of a traveling wave and its nodal error](upwind-advection-of-a-traveling-wave-and-its-nod/README.md)
 
 ## Related topics
 
