@@ -44,6 +44,7 @@ public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import Mathlib.NumberTheory.Harmonic.Defs
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardCatalanLucasV
 
 set_option autoImplicit false
 
@@ -107,27 +108,6 @@ theorem_wanted hasSum_harmonic_mul_lucasU
             x * Real.log (1 - (params.p : ℝ) * x + (params.q : ℝ) * x ^ 2)) /
           (2 * (1 - (params.p : ℝ) * x + (params.q : ℝ) * x ^ 2))))
 
-/-- **Corollary 4** (integer specialization): with `a = P`,
-`b = -Q`, `V₂(x) = ∑_n C_n L_{n+1} x ^ n` satisfies
-`V₂(x) = (1 - √((1 - 2 a x + √(1 - 4 a x - 16 b x²)) / 2)) / x`.
-
-Source: Vladimir V. Kruchinin and Maria Y. Perminova,
-"Identities and Hadamard Product of the Generalized
-Fibonacci, Lucas, Catalan, and Harmonic Numbers",
-Journal of Integer Sequences 28 (2025), Article 25.8.8, Corollary 4 (`jis-2025-25.8.8-cor-4`).
-Stated over
-`ℚ⟦X⟧` with `S` the square root of `1 - 4 a X - 16 b X²` with
-constant term `1`; the outer square root is removed by
-squaring `1 - X V₂` (both sides have constant term `1`). -/
-theorem_wanted catalan_mul_lucasV_succ_powerSeries
-    (params : MetaMathlibExt.LucasSequenceParams) (S : PowerSeries ℚ)
-    (hS0 : PowerSeries.constantCoeff S = 1)
-    (hS : S ^ 2 = 1 - PowerSeries.C (4 * (params.p : ℚ)) * PowerSeries.X +
-      PowerSeries.C (16 * (params.q : ℚ)) * PowerSeries.X ^ 2) :
-    2 * (1 - PowerSeries.X *
-        PowerSeries.mk
-            (fun n => ((catalan n : ℚ) * (MetaMathlibExt.lucasV params (n + 1) : ℚ)))) ^ 2 =
-      1 - PowerSeries.C (2 * (params.p : ℚ)) * PowerSeries.X + S
 
 /-- **Corollary 5** (integer specialization): with `a = P`,
 `b = -Q`, `V₃(x) = ∑_n C_n F_n x ^ n` satisfies
