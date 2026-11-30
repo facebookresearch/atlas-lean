@@ -127,7 +127,8 @@ theorem norm_scaled_sq (hd : ∀ v, 0 ≤ degree A v) (g : V → ℝ) :
   rw [← real_inner_self_eq_norm_sq, scaled, EuclideanSpace.inner_toLp_toLp, star_trivial]
   simp only [dotProduct, ← sq, mul_pow, Real.sq_sqrt (hd _)]
 
-/-- The normalized matrix has the original edge energy on the degree-scaled signal. -/
+/-- On a degree-scaled signal, the normalized quadratic form equals the combinatorial quadratic
+form of the original signal. For symmetric adjacency this also equals its edge energy. -/
 theorem scaled_quadratic (hd : ∀ v, 0 < degree A v) (g : V → ℝ) :
     ⇑(scaled A g) ⬝ᵥ (normalized A *ᵥ ⇑(scaled A g)) = g ⬝ᵥ (laplacian A *ᵥ g) := by
   rw [normalized, ← Matrix.mulVec_mulVec, unscale_scaled A hd, ← Matrix.mulVec_mulVec,
@@ -251,8 +252,8 @@ theorem rayleigh_eq_sum_eigenscore (hA : A.IsSymm) (g : V → ℝ) :
   simpa [MathlibExt.Analysis.InnerProductSpace.CourantFischer.rayleighForm,
     ContinuousLinearMap.reApplyInnerSelf_apply] using hex
 
-/-- For a positive-variance signal, the Laplacian score is the eigenvalue-weighted average of
-the squared eigenscores of its degree-centered signal; those weights sum to one. -/
+/-- For a positive-variance signal, the Laplacian score is an average of the eigenvalues.
+The weights are the squared eigenscores of the degree-centered signal and sum to one. -/
 theorem laplacianScore_decomposition (hA : A.IsSymm) (hd : ∀ v, 0 < degree A v) (g : V → ℝ)
     (hg : 0 < variance A g) :
     laplacianScore A g = some (∑ i,
