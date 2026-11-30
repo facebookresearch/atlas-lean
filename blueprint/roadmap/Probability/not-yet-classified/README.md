@@ -30,16 +30,10 @@ Topics added since this subject's fields were last revised.
 - [Gaussian Affine Failure](part-06/gaussian-affine-failure/README.md)
 - [Gaussian Selection](part-06/gaussian-selection/README.md)
 
-## [Part 8 of 17](part-08/README.md)
-
-
 ## [Part 9 of 17](part-09/README.md)
 
 - [Kriging Variance](part-09/kriging-variance/README.md)
 - [Limit State](part-09/limit-state/README.md)
-
-## [Part 10 of 17](part-10/README.md)
-
 
 ## [Part 11 of 17](part-11/README.md)
 
@@ -55,9 +49,6 @@ Topics added since this subject's fields were last revised.
 - [Spatial Predictor](part-14/spatial-predictor/README.md)
 - [System Lifetime](part-14/system-lifetime/README.md)
 - [System Survival](part-14/system-survival/README.md)
-
-## [Part 15 of 17](part-15/README.md)
-
 
 ## [Part 16 of 17](part-16/README.md)
 
