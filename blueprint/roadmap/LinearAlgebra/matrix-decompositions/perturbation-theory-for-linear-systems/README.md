@@ -9,6 +9,7 @@ Together with backward stability (the computed solution exactly solves a system 
 The statements follow J. W. Demmel's graduate course (Math 221, UC Berkeley, Lecture 3 notes of 10 September 2024; course text J. W. Demmel, *Applied Numerical Linear Algebra*, SIAM, 1997). They hold for bounded operators on Banach spaces, and the 2-norm results on inner product spaces (the distance to the nearest singular operator on nonzero finite-dimensional ones), which include square matrices with an operator norm.
 - [Condition number bound for linear systems](condition-number-bound/README.md)
 - [Backward error of an approximate solution](backward-error/README.md)
+- [Condition number of the normal equations](condition-number-of-the-normal-equations.md)
 
 ## Related topics
 
