@@ -92,7 +92,8 @@ def directLimitGenerator : DirectLimit M f →ₗ[R] directLimitAlgebra R M f :=
       intro i j h x
       change DirectLimit.Algebra.of (fun a => ExteriorAlgebra R (M a))
           (directLimitTransition R M f) j (ι R (f i j h x)) =
-        DirectLimit.Algebra.of (fun a => ExteriorAlgebra R (M a)) (directLimitTransition R M f) i (ι R x)
+        DirectLimit.Algebra.of (fun a => ExteriorAlgebra R (M a)) (directLimitTransition R M f) i (ι
+            R x)
       rw [← map_apply_ι (f i j h) x]
       exact DirectLimit.Algebra.of_f (R := R) (G := fun a => ExteriorAlgebra R (M a))
         (f := directLimitTransition R M f) (i := i) (j := j) h (ι R x))
@@ -140,7 +141,8 @@ def fromDirectLimit : directLimitAlgebra R M f →ₐ[R] ExteriorAlgebra R (Dire
     (ExteriorAlgebra R (DirectLimit M f)) (fun i => map (DirectLimit.Module.of R I M f i))
     (by
       intro i j h x
-      have hof : (DirectLimit.Module.of R I M f j).comp (f i j h) = DirectLimit.Module.of R I M f i := by
+      have hof : (DirectLimit.Module.of R I M f j).comp (f i j h) = DirectLimit.Module.of R I M f i
+          := by
         ext y
         exact DirectLimit.Module.of_f
       have hc := (map_comp_map (f i j h) (DirectLimit.Module.of R I M f j)).trans (congrArg map hof)
@@ -153,7 +155,8 @@ maps, `C=colim_i ExteriorAlgebra R M_i`, and `j_i` for the stage algebra maps. F
 `a : ExteriorAlgebra R M_i`, `fromDirectLimit(j_i a)=ExteriorAlgebra.map u_i a`. -/
 theorem fromDirectLimit_of (i : I) (x : ExteriorAlgebra R (M i)) :
     fromDirectLimit R M f
-        (DirectLimit.Algebra.of (fun a => ExteriorAlgebra R (M a)) (directLimitTransition R M f) i x) =
+        (DirectLimit.Algebra.of (fun a => ExteriorAlgebra R (M a)) (directLimitTransition R M f) i
+            x) =
       map (DirectLimit.Module.of R I M f i) x := by
   rw [fromDirectLimit, DirectLimit.Algebra.lift_of]
 
@@ -230,7 +233,8 @@ maps, `C=colim_i ExteriorAlgebra R M_i`, and `j_i` for the stage algebra maps. F
 `a : ExteriorAlgebra R M_i`, `directLimitEquiv(j_i a)=ExteriorAlgebra.map u_i a`. -/
 theorem directLimitEquiv_of (i : I) (x : ExteriorAlgebra R (M i)) :
     directLimitEquiv R M f
-        (DirectLimit.Algebra.of (fun a => ExteriorAlgebra R (M a)) (directLimitTransition R M f) i x) =
+        (DirectLimit.Algebra.of (fun a => ExteriorAlgebra R (M a)) (directLimitTransition R M f) i
+            x) =
       map (DirectLimit.Module.of R I M f i) x :=
   fromDirectLimit_of R M f i x
 
