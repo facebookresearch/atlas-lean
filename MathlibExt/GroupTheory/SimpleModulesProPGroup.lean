@@ -24,7 +24,7 @@ by open normal subgroups are `p`-groups. Let `A` be a discrete `G`-module, that 
 on which `G` acts by additive maps with open stabilizers.
 
 * If every element of `A` has `p`-power order, then `A = 0` as soon as `0` is the only `G`-invariant
-  element (`ProPGroup.eq_zero_of_forall_smul_eq_self_imp_eq_zero`).
+  element (`ProPGroup.discrete_eq_zero_of_forall_smul_eq_self_imp_eq_zero`).
 * If moreover `A` is simple, that is, nonzero with no `G`-stable subgroups other than `0` and `A`,
   then `G` acts trivially on `A` and `A ≅ ℤ/pℤ`
   (`ProPGroup.smul_eq_self_and_nonempty_addEquiv_of_simple`).
@@ -36,7 +36,7 @@ nonzero invariant element of order `p` generates a `G`-stable subgroup, which is
 
 ## Main results
 
-* `ProPGroup.eq_zero_of_forall_smul_eq_self_imp_eq_zero`
+* `ProPGroup.discrete_eq_zero_of_forall_smul_eq_self_imp_eq_zero`
 * `ProPGroup.smul_eq_self_and_nonempty_addEquiv_of_simple`
 -/
 
@@ -103,7 +103,7 @@ a pro-`p` group, that is, a compact totally disconnected group whose quotients b
 subgroups are `p`-groups, and let `A` be a discrete `G`-module (the stabilizer of every element is
 open) every element of which has `p`-power order. If `0` is the only `G`-invariant element of `A`,
 then `A = 0`. -/
-theorem eq_zero_of_forall_smul_eq_self_imp_eq_zero
+theorem discrete_eq_zero_of_forall_smul_eq_self_imp_eq_zero
     (hG : ∀ U : OpenNormalSubgroup G, IsPGroup p (G ⧸ (U : Subgroup G)))
     (hdisc : ∀ a : A, IsOpen (MulAction.stabilizer G a : Set G))
     (hprim : ∀ a : A, ∃ n : ℕ, p ^ n • a = 0)
@@ -144,7 +144,7 @@ theorem smul_eq_self_and_nonempty_addEquiv_of_simple
     by_contra hno
     push Not at hno
     obtain ⟨x, hx⟩ := exists_ne (0 : A)
-    exact hx (eq_zero_of_forall_smul_eq_self_imp_eq_zero hG hdisc hprim hno x)
+    exact hx (discrete_eq_zero_of_forall_smul_eq_self_imp_eq_zero hG hdisc hprim hno x)
   -- an invariant element of order `p`
   have hex : ∃ n, p ^ n • a = 0 := hprim a
   let n := Nat.find hex
