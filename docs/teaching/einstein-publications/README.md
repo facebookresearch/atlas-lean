@@ -18,7 +18,7 @@ This index covers 359 bibliographic records from 1901 to 1955, including Einstei
 - Year is the publication year of the edition cited, not the date of writing or of the lecture. For Schilpp 72 and 73 the volume is dated by the 1913 meeting, as in the Princeton edition list for Schilpp 73; the scanned title pages give no separate printing year. A reprint or later edition is a record only when Schilpp numbers it; otherwise it is mentioned in the venue.
 - A *talk summary* gives some of the speaker’s argument or results. A *meeting notice* records that a talk took place and may point to its printed text without summarizing the argument. Schilpp 72 points to Schilpp 73; Schilpp 125 names the topics and refers to Schilpp 123. Both notices retain their roster numbers but neither counts as a separate article.
 - Within each publication year, entries with Schilpp numbers come first, then Collected Papers numbers in numeric volume and document order, then Weil numbers and unnumbered entries. This order does not imply a month or day of publication.
-- Authors other than Einstein are listed under *With*. An interviewer is named in the title, not as a coauthor.
+- Authors other than Einstein are listed under *With*. For the Dutch and French translations of *The Evolution of Physics* (Schilpp 280 and 281), the credits come from catalogue records for the 1938 editions, not from inspection of their title pages. An interviewer is named in the title, not as a coauthor.
 
 ## Sources
 
@@ -30,7 +30,7 @@ This index covers 359 bibliographic records from 1901 to 1955, including Einstei
 - **Edition list.** The [List of Writings, 1891–1921](https://assets.press.princeton.edu/books/einstein11/writings.pdf) of the Collected Papers (volume 11), which gives the original publication of each document. It is the reference for titles, venues, pages, coauthors and Collected Papers numbers of the writings to 1921.
 - **Publisher records.** Crossref metadata for the records with a DOI.
 - **Scans.** Internet Archive scans of the *Beiblätter zu den Annalen der Physik* (vols. 29–31), *Physikalische Zeitschrift* (vols. 10 and 18), the *Sitzungsberichte* of the Prussian Academy (1915–1929) and other volumes, read through their search-inside text.
-- **Catalogues.** The Online Books Page, Open Library, HathiTrust and the KNAW Digital Library, for books and collective volumes.
+- **Catalogues.** The Online Books Page, Open Library, HathiTrust, the KNAW Digital Library, the National Library of the Netherlands (KB) and the Bibliothèque nationale de France (BnF), for volumes, editions and author credits.
 - **Not used.** The printed bibliographies of Schilpp and Weil, and the Collected Papers lists for writings after 1921, were not available. Full-text pages at HathiTrust and the Einstein Archives Online catalogue answered automated requests with a bot check, which was not circumvented; titles behind them are marked unverified.
 
 ## What was checked
@@ -40,14 +40,14 @@ The *Checked against* column names, for title and venue (or date, for a newspape
 | | Records |
 |---|---|
 | All records | 359 |
-| Checked against the edition list, a publisher record, a scan or a catalogue | 245 |
+| Checked against the edition list, a publisher record, a scan or a catalogue | 248 |
 | of which against the edition list (writings to 1921) | 160 |
 | of which identify Einstein as an author and match volume, first page or column, and year in the DOI record | 111 |
 | of which checked against a scan | 41 |
-| of which against a catalogue | 12 |
+| of which against a catalogue | 15 |
 | Agreement credited to the second list only | 27 |
-| No corroboration credited | 87 |
-| of which marked *none* | 84 |
+| No corroboration credited | 84 |
+| of which marked *none* | 81 |
 | of which marked *none (second list only)* | 3 |
 | Carrying an unverified correction (†) | 4 |
 
@@ -75,7 +75,7 @@ The *Checked against* column names, for title and venue (or date, for a newspape
 | with a Schilpp number | 320 |
 | with a Collected Papers number | 160 |
 | with a Weil number | 31 |
-| with one or more coauthors | 51 |
+| with one or more coauthors | 53 |
 
 ## Completeness and known issues
 
