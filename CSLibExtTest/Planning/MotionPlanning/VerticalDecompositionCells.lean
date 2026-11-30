@@ -1735,6 +1735,141 @@ theorem test_mem_faceTrapList_carrier_gpHole :
       norm_num [slA_x, slB_x, slC_x, h2A_x, h2B_x, h2C_x] at heq
   exact mem_faceTrapList_carrier_of_notMem_critX sample_free_gpHole hx
 
+/-- Greatest frontier height below `1 / 2` on the slant triangle at `x = 1`. -/
+theorem test_max_frontier_lt_slant :
+    ∃ z ∈ frontier (slice slantTriWorkspace 1), z < 1 / 2 ∧
+    (∀ t ∈ frontier (slice slantTriWorkspace 1), t < 1 / 2 → t ≤ z) ∧
+    (∀ t, z < t → t < 1 / 2 → t ∈ slice slantTriWorkspace 1) ∧
+    z = 1 / 3 := by
+  have hx : ∀ e ∈ edges slantTriWorkspace,
+      e.1 0 ≠ (1 : ℝ) ∨ e.2 0 ≠ (1 : ℝ) := by
+    have hedges : edges slantTriWorkspace =
+        [(slA, slB), (slB, slC), (slC, slA)] := by
+      simp [edges, slantTriWorkspace, slantTriPoly, slantTriVerts, cyclicEdges,
+        cyclicEdgesAux]
+    intro e he
+    rw [hedges] at he
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at he
+    rcases he with rfl | rfl | rfl
+    · exact Or.inl (by show slA 0 ≠ (1 : ℝ); norm_num [slA_x])
+    · exact Or.inl (by show slB 0 ≠ (1 : ℝ); norm_num [slB_x])
+    · exact Or.inl (by show slC 0 ≠ (1 : ℝ); norm_num [slC_x])
+  have hv : ∀ v ∈ slantTriWorkspace.allVertices, v 0 ≠ (1 : ℝ) := by
+    intro v hmem
+    rw [allVertices_slantTri] at hmem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
+    rcases hmem with rfl | rfl | rfl
+    · show slA 0 ≠ (1 : ℝ)
+      norm_num [slA_x]
+    · show slB 0 ≠ (1 : ℝ)
+      norm_num [slB_x]
+    · show slC 0 ≠ (1 : ℝ)
+      norm_num [slC_x]
+  obtain ⟨z, hzmem, hlt, hmax, hbetween⟩ :=
+    exists_max_frontier_lt hx test_slice_slant_mem
+  have hsub := frontier_slice_subset_crossing (W := slantTriWorkspace)
+    (x := (1 : ℝ)) hv
+  obtain ⟨e, he, hY⟩ := hsub hzmem
+  rw [test_crossingEdges_slant] at he
+  simp only [Set.mem_ofPred_eq, List.mem_cons, List.not_mem_nil, or_false] at he
+  have e1 : edgeY (slA, slB) 1 = 1 / 3 := by
+    rw [edgeY_eq]
+    norm_num [slA_x, slB_x, slA_y, slB_y]
+  have e2 : edgeY (slC, slA) 1 = 3 / 4 := by
+    rw [edgeY_eq]
+    norm_num [slA_x, slC_x, slA_y, slC_y]
+  rcases he with rfl | rfl
+  · have hid : z = 1 / 3 := by linarith
+    exact ⟨z, hzmem, hlt, hmax, hbetween, hid⟩
+  · have hid : z = 1 / 3 := by linarith
+    exact ⟨z, hzmem, hlt, hmax, hbetween, hid⟩
+
+/-- Least frontier height above `1 / 2` on the slant triangle at `x = 1`. -/
+theorem test_min_frontier_gt_slant :
+    ∃ z ∈ frontier (slice slantTriWorkspace 1), 1 / 2 < z ∧
+    (∀ t ∈ frontier (slice slantTriWorkspace 1), 1 / 2 < t → z ≤ t) ∧
+    (∀ t, 1 / 2 < t → t < z → t ∈ slice slantTriWorkspace 1) ∧
+    z = 3 / 4 := by
+  have hx : ∀ e ∈ edges slantTriWorkspace,
+      e.1 0 ≠ (1 : ℝ) ∨ e.2 0 ≠ (1 : ℝ) := by
+    have hedges : edges slantTriWorkspace =
+        [(slA, slB), (slB, slC), (slC, slA)] := by
+      simp [edges, slantTriWorkspace, slantTriPoly, slantTriVerts, cyclicEdges,
+        cyclicEdgesAux]
+    intro e he
+    rw [hedges] at he
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at he
+    rcases he with rfl | rfl | rfl
+    · exact Or.inl (by show slA 0 ≠ (1 : ℝ); norm_num [slA_x])
+    · exact Or.inl (by show slB 0 ≠ (1 : ℝ); norm_num [slB_x])
+    · exact Or.inl (by show slC 0 ≠ (1 : ℝ); norm_num [slC_x])
+  have hv : ∀ v ∈ slantTriWorkspace.allVertices, v 0 ≠ (1 : ℝ) := by
+    intro v hmem
+    rw [allVertices_slantTri] at hmem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
+    rcases hmem with rfl | rfl | rfl
+    · show slA 0 ≠ (1 : ℝ)
+      norm_num [slA_x]
+    · show slB 0 ≠ (1 : ℝ)
+      norm_num [slB_x]
+    · show slC 0 ≠ (1 : ℝ)
+      norm_num [slC_x]
+  obtain ⟨z, hzmem, hgt, hmin, hbetween⟩ :=
+    exists_min_frontier_gt hx test_slice_slant_mem
+  have hsub := frontier_slice_subset_crossing (W := slantTriWorkspace)
+    (x := (1 : ℝ)) hv
+  obtain ⟨e, he, hY⟩ := hsub hzmem
+  rw [test_crossingEdges_slant] at he
+  simp only [Set.mem_ofPred_eq, List.mem_cons, List.not_mem_nil, or_false] at he
+  have e1 : edgeY (slA, slB) 1 = 1 / 3 := by
+    rw [edgeY_eq]
+    norm_num [slA_x, slB_x, slA_y, slB_y]
+  have e2 : edgeY (slC, slA) 1 = 3 / 4 := by
+    rw [edgeY_eq]
+    norm_num [slA_x, slC_x, slA_y, slC_y]
+  rcases he with rfl | rfl
+  · have hid : z = 3 / 4 := by linarith
+    exact ⟨z, hzmem, hgt, hmin, hbetween, hid⟩
+  · have hid : z = 3 / 4 := by linarith
+    exact ⟨z, hzmem, hgt, hmin, hbetween, hid⟩
+
+/-- Greatest frontier height below `2` on the holed workspace at `x = 3`. -/
+theorem test_max_frontier_lt_gpHole :
+    ∃ z ∈ frontier (slice gpHoleWorkspace 3), z < 2 ∧
+    (∀ t ∈ frontier (slice gpHoleWorkspace 3), t < 2 → t ≤ z) ∧
+    ∀ t, z < t → t < 2 → t ∈ slice gpHoleWorkspace 3 := by
+  have hx : ∀ e ∈ edges gpHoleWorkspace,
+      e.1 0 ≠ (3 : ℝ) ∨ e.2 0 ≠ (3 : ℝ) := by
+    intro e he
+    rw [edges_gpHole] at he
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at he
+    rcases he with rfl | rfl | rfl | rfl | rfl | rfl
+    · exact Or.inl (by show slA 0 ≠ (3 : ℝ); norm_num [slA_x])
+    · exact Or.inr (by show slC 0 ≠ (3 : ℝ); norm_num [slC_x])
+    · exact Or.inl (by show slC 0 ≠ (3 : ℝ); norm_num [slC_x])
+    · exact Or.inl (by show h2A 0 ≠ (3 : ℝ); norm_num [h2A_x])
+    · exact Or.inl (by show h2B 0 ≠ (3 : ℝ); norm_num [h2B_x])
+    · exact Or.inl (by show h2C 0 ≠ (3 : ℝ); norm_num [h2C_x])
+  have hmem3 : ((!₂[3, 2] : plane)) ∈ gpHoleWorkspace.freeSpace := by
+    have hfree : gpHoleWorkspace.freeSpace =
+        interior slantTriRegion \ holeUnion [hole2Poly] := by
+      simp [Workspace.freeSpace, gpHoleWorkspace, slantTriPoly, hole2Poly]
+    rw [hfree, Set.mem_sdiff]
+    constructor
+    · rw [frontier_interior_eq]
+      simp only [slantTriInterior, Set.mem_ofPred_eq]
+      norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_fin_one, slA_x, slA_y, slB_x, slB_y, slC_x, slC_y]
+    · intro hcon
+      simp only [holeUnion, Set.union_empty] at hcon
+      obtain ⟨-, -, hthird⟩ := hcon
+      simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_fin_one] at hthird
+      norm_num at hthird
+  have hy : (2 : ℝ) ∈ slice gpHoleWorkspace 3 := mem_slice.mpr hmem3
+  obtain ⟨z, hzmem, hlt, hmax, hbetween⟩ := exists_max_frontier_lt hx hy
+  exact ⟨z, hzmem, hlt, hmax, hbetween⟩
+
 #print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY
 #print axioms frontier_slice_subset
@@ -1780,5 +1915,7 @@ theorem test_mem_faceTrapList_carrier_gpHole :
 #print axioms faceTrapList_nodup
 #print axioms consecFreeAt_of_mem_freeSpace
 #print axioms mem_faceTrapList_carrier_of_notMem_critX
+#print axioms exists_max_frontier_lt
+#print axioms exists_min_frontier_gt
 
 end Cslib.Planning.MotionPlanning.VerticalDecompositionCellsTests
