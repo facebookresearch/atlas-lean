@@ -10,9 +10,17 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Algebra.Homology.ChainGradedPairingPositiveQuotient
+import MathlibExt.Algebra.Homology.ChainGradedPairingFirstPositive
+import MathlibExt.Algebra.Homology.ChainGradedPairingFirstPositiveImages
+import MathlibExt.Algebra.Homology.ChainGradedPairingPositivePostcomp
+import MathlibExt.Algebra.Homology.SplitHomotopyKernel
+import MathlibExt.AlgebraicTopology.AlternatingSingleTotal
+import Mathlib.Algebra.Category.ModuleCat.Abelian
+import Mathlib.CategoryTheory.Functor.Const
 import MathlibExt.Algebra.Category.ModuleCat.Monoidal.Universe
 import Mathlib.Algebra.Homology.Single
 import Mathlib.Data.ZMod.Basic
+public meta import Mathlib.Tactic.NormNum
 public meta import Lean.Elab.Tactic.Omega
 
 /-!
@@ -25,8 +33,11 @@ nonzero tensor represented by 3 ⊗ 1, and the quotient class of 1 survives.
 
 The smart-positive cokernel, strict-positive cokernel and component-image
 quotient give the same nonzero class through their canonical projection
-comparisons. Multiplication by 3 detects it. A nonidentity scalar-five
-morphism of pairings also preserves the comparison square.
+comparisons. Multiplication by 3 detects it. The scalar-five
+morphism is nonidentity on the target and acts as identity on this quotient.
+Additional controls below distinguish first-positive degree-zero second factors,
+postcomposition with a changed quotient value, actual kernel contractions and
+the alternating single-row total comparison.
 The scalar ring is in Type 0 and the coefficient modules are in Type 1.
 -/
 
@@ -554,5 +565,492 @@ example :
   · rw [targetFive_value, mul_one]
     intro heq
     exact (by decide : (5 : R) ≠ 1) (targetValue_injective heq)
+
+namespace FirstPositiveCorner
+
+private def rightFactor : ChainComplex C ℕ :=
+  (HomologicalComplex.single C shape 0).obj coefficient
+
+private def rightCoordinate : rightFactor.X 0 ≅ coefficient :=
+  HomologicalComplex.singleObjXSelf shape 0 coefficient
+
+private def rightValue (r : R) : rightFactor.X 0 :=
+  rightCoordinate.inv.hom (ULift.up r : U)
+
+private lemma rightCoordinate_value (r : R) :
+    rightCoordinate.hom.hom (rightValue r) = (ULift.up r : U) :=
+  ModuleCat.hom_inv_apply rightCoordinate (ULift.up r : U)
+
+private lemma right_d (i j : ℕ) : rightFactor.d i j = 0 := rfl
+
+private lemma corner_tensor_d (n : ℕ) :
+    (HomologicalComplex.tensorObj source rightFactor).d (n + 1) n = 0 := by
+  apply HomologicalComplex.mapBifunctor.hom_ext
+    (K₁ := source) (K₂ := rightFactor) (F := MonoidalCategory.curriedTensor C) (c := shape)
+  intro p q h
+  change ιTensorObj source rightFactor p q (n + 1) h ≫
+      (HomologicalComplex.tensorObj source rightFactor).d (n + 1) n =
+    ιTensorObj source rightFactor p q (n + 1) h ≫ 0
+  rw [ιTensorObj_comp_d_down_nat source rightFactor p q n h]
+  simp [source_d, right_d]
+
+private def cornerComponent (p q : ℕ) (_h : p + q = 1) :
+    source.X p ⊗ rightFactor.X q ⟶ coefficient :=
+  if hp : p = 1 then
+    if hq : q = 0 then
+      ((HomologicalComplex.singleObjXIsoOfEq shape 1 coefficient p hp).hom ⊗ₘ
+        (HomologicalComplex.singleObjXIsoOfEq shape 0 coefficient q hq).hom) ≫ product 1
+    else 0
+  else 0
+
+private def cornerTotal : (HomologicalComplex.tensorObj source rightFactor).X 1 ⟶ coefficient :=
+  HomologicalComplex.mapBifunctorDesc
+    (K₁ := source) (K₂ := rightFactor) (F := MonoidalCategory.curriedTensor C) (c := shape)
+    cornerComponent
+
+private def corner : ChainGradedPairing source rightFactor source :=
+  HomologicalComplex.mkHomToSingle cornerTotal (by
+    intro i hi
+    change 1 + 1 = i at hi
+    subst i
+    rw [corner_tensor_d, zero_comp])
+
+private lemma corner_pairAt (p q : ℕ) (h : p + q = 1) :
+    pairAt corner p q 1 h = cornerComponent p q h ≫ sourceCoordinate.inv := by
+  rw [pairAt, corner, HomologicalComplex.mkHomToSingle_f]
+  change ιMapBifunctor source rightFactor (MonoidalCategory.curriedTensor C) shape p q 1 h ≫
+    (cornerTotal ≫ sourceCoordinate.inv) = _
+  rw [← Category.assoc, cornerTotal, HomologicalComplex.ι_mapBifunctorDesc]
+
+private lemma corner_value (r s : R) :
+    (pairAt corner 1 0 1 rfl).hom (sourceValue r ⊗ₜ[R] rightValue s) = sourceValue (r * s) := by
+  rw [corner_pairAt]
+  simp only [cornerComponent, dite_eq_left rfl]
+  change sourceCoordinate.inv.hom
+      ((product 1).hom (TensorProduct.map sourceCoordinate.hom.hom rightCoordinate.hom.hom
+        (sourceValue r ⊗ₜ[R] rightValue s))) = _
+  rw [TensorProduct.map_tmul, sourceCoordinate_value, rightCoordinate_value, product_tmul,
+    one_mul]
+  rfl
+
+private lemma first_images : firstPositiveImages corner 1 = ⊤ := by
+  apply top_unique
+  intro x _
+  obtain ⟨r, rfl⟩ := sourceValue_surjective x
+  have h := pairAt_mem_firstPositiveImages corner 1 0 1 rfl (by decide)
+    (sourceValue r ⊗ₜ[R] rightValue 1)
+  simpa only [corner_value, mul_one] using h
+
+private lemma both_images : positiveImages corner 1 = ⊥ := by
+  apply le_antisymm
+  · rw [positiveImages]
+    apply iSup_le
+    rintro ⟨⟨p, q⟩, hp, hq, h⟩
+    omega
+  · exact bot_le
+
+private abbrev rightBoundaryZero : rightFactor.d 1 0 = 0 := by rfl
+private abbrev bothQuotient := positiveImageQuotient corner inputBoundaryZero rightBoundaryZero
+
+private def bothClass (r : R) : bothQuotient.X 1 :=
+  ((positiveImageProjection corner inputBoundaryZero rightBoundaryZero).f 1).hom (sourceValue r)
+
+private def bothDetector : bothQuotient.X 1 →ₗ[R] source.X 1 :=
+  (positiveImages corner 1).liftQ LinearMap.id (by rw [both_images]; exact bot_le)
+
+private lemma bothDetector_class (r : R) : bothDetector (bothClass r) = sourceValue r :=
+  DFunLike.congr_fun (Submodule.liftQ_mkQ (positiveImages corner 1) LinearMap.id
+    (by rw [both_images]; exact bot_le)) (sourceValue r)
+
+private lemma source_one_ne_zero : sourceValue 1 ≠ 0 := by
+  intro h
+  have hv := congrArg sourceCoordinate.hom.hom h
+  rw [sourceCoordinate_value, map_zero] at hv
+  exact (by decide : (1 : R) ≠ 0) (congrArg ULift.down hv)
+
+example :
+    (pairAt corner 1 0 1 rfl).hom (sourceValue 1 ⊗ₜ[R] rightValue 1) = sourceValue 1 ∧
+      sourceValue 1 ≠ 0 :=
+  ⟨by simpa only [mul_one] using corner_value 1 1, source_one_ne_zero⟩
+
+example : firstPositiveImages corner 1 = ⊤ ∧ positiveImages corner 1 = ⊥ :=
+  ⟨first_images, both_images⟩
+
+example : LinearMap.range ((firstPositivePairing corner inputBoundaryZero).f 1).hom = ⊤ := by
+  rw [range_firstPositivePairing, first_images]
+
+example : ((firstPositiveProjection corner inputBoundaryZero).f 1).hom (sourceValue 1) = 0 := by
+  have h := pairAt_comp_firstPositiveProjection corner inputBoundaryZero 1 0 1 rfl
+    (by decide) (sourceValue 1 ⊗ₜ[R] rightValue 1)
+  simpa only [corner_value, mul_one] using h
+
+example : (firstPositiveProjection corner inputBoundaryZero).f 1 ≫
+      (firstPositiveCokernelDegreeIso corner inputBoundaryZero 1).hom =
+    ModuleCat.ofHom (firstPositiveImages corner 1).mkQ :=
+  firstPositiveProjection_degreeIso corner inputBoundaryZero 1
+
+example : bothDetector (bothClass 1) = sourceValue 1 ∧ bothClass 1 ≠ 0 := by
+  refine ⟨bothDetector_class 1, ?_⟩
+  intro h
+  have hv := bothDetector_class 1
+  rw [h, map_zero] at hv
+  exact source_one_ne_zero hv.symm
+
+example : ((strictPositiveProjection corner inputBoundaryZero rightBoundaryZero).f 1).hom
+    (sourceValue 1) ≠ 0 := by
+  intro hz
+  let e := strictPositiveCokernelIsoPositiveImageQuotient
+    corner inputBoundaryZero rightBoundaryZero
+  have h := congrArg (fun f : source ⟶ bothQuotient => (f.f 1).hom (sourceValue 1))
+    (strictPositiveProjection_isoPositiveImage_hom corner inputBoundaryZero rightBoundaryZero)
+  change (e.hom.f 1).hom
+    (((strictPositiveProjection corner inputBoundaryZero rightBoundaryZero).f 1).hom
+      (sourceValue 1)) = bothClass 1 at h
+  rw [hz, map_zero] at h
+  have hv := congrArg bothDetector h
+  rw [map_zero, bothDetector_class] at hv
+  exact source_one_ne_zero hv.symm
+
+end FirstPositiveCorner
+
+namespace Postcomposition
+
+private lemma targetValue_surjective : Function.Surjective targetValue := by
+  intro x
+  refine ⟨(targetCoordinate.hom.hom x).down, ?_⟩
+  exact ModuleCat.hom_inv_apply targetCoordinate x
+
+private def targetThree : target ⟶ target :=
+  (HomologicalComplex.single C shape 2).map
+    (ModuleCat.ofHom (X := coefficient) (Y := coefficient)
+      ((3 : R) • (LinearMap.id : U →ₗ[R] U)))
+
+private lemma targetThree_value (r : R) :
+    (targetThree.f 2).hom (targetValue r) = targetValue (3 * r) := by
+  rw [targetThree, HomologicalComplex.single_map_f_self]
+  change targetCoordinate.inv.hom
+    ((3 : R) • targetCoordinate.hom.hom (targetValue r)) = _
+  rw [targetCoordinate_value]
+  rfl
+
+private abbrev postPairing := (pairing 2).postcomp targetThree
+
+private lemma post_images : positiveImages postPairing 2 = ⊥ := by
+  rw [positiveImages_postcomp, relations_two]
+  apply le_antisymm
+  · rintro z ⟨x, hx, rfl⟩
+    obtain ⟨y, rfl⟩ := hx
+    obtain ⟨r, rfl⟩ := targetValue_surjective y
+    rw [Submodule.mem_bot, scale_value, targetThree_value]
+    have h : (3 : R) * (2 * r) = 0 := by
+      rw [← mul_assoc, show (3 : R) * 2 = 0 by decide, zero_mul]
+    rw [h]
+    exact targetCoordinate.inv.hom.map_zero
+  · exact bot_le
+
+private abbrev postQuotient := positiveImageQuotient postPairing inputBoundaryZero inputBoundaryZero
+private abbrev postMap :=
+  positiveImageQuotientPostcompMap (pairing 2) targetThree inputBoundaryZero inputBoundaryZero
+
+private def postClass (r : R) : postQuotient.X 2 :=
+  ((positiveImageProjection postPairing inputBoundaryZero inputBoundaryZero).f 2).hom
+    (targetValue r)
+
+private def postDetector : postQuotient.X 2 →ₗ[R] target.X 2 :=
+  (positiveImages postPairing 2).liftQ LinearMap.id (by rw [post_images]; exact bot_le)
+
+private lemma postDetector_class (r : R) : postDetector (postClass r) = targetValue r :=
+  DFunLike.congr_fun (Submodule.liftQ_mkQ (positiveImages postPairing 2) LinearMap.id
+    (by rw [post_images]; exact bot_le)) (targetValue r)
+
+private lemma postMap_value (r : R) : (postMap.f 2).hom (imageClass r) = postClass (3 * r) := by
+  have h := positiveImageQuotientPostcompMap_mk (pairing 2) targetThree
+    inputBoundaryZero inputBoundaryZero 2 (targetValue r)
+  change (postMap.f 2).hom (imageClass r) =
+    ((positiveImageProjection postPairing inputBoundaryZero inputBoundaryZero).f 2).hom
+      ((targetThree.f 2).hom (targetValue r)) at h
+  rw [targetThree_value] at h
+  exact h
+
+private lemma postClass_three_ne_zero : postClass 3 ≠ 0 := by
+  intro h
+  have hv := postDetector_class 3
+  rw [h, map_zero] at hv
+  exact targetValue_ne_zero (by decide : (3 : R) ≠ 0) hv.symm
+
+private lemma postClass_three_ne_one : postClass 3 ≠ postClass 1 := by
+  intro h
+  have hv := congrArg postDetector h
+  rw [postDetector_class, postDetector_class] at hv
+  exact (by decide : (3 : R) ≠ 1) (targetValue_injective hv)
+
+private lemma post_compatible :
+    tensorHom (𝟙 source) (𝟙 source) ≫ postPairing = pairing 2 ≫ targetThree := by
+  simp only [HomologicalComplex.tensorHom,
+    mapBifunctorMap_id (MonoidalCategory.curriedTensor C) shape, Category.id_comp, postcomp]
+
+private abbrev postSmartMap := truncationQuotientMap positiveEmbedding (pairing 2)
+  postPairing (𝟙 source) (𝟙 source) targetThree post_compatible
+private abbrev postComparison :=
+  truncationQuotientIsoPositiveImageQuotient postPairing inputBoundaryZero inputBoundaryZero
+
+example : positiveImages postPairing 2 = ⊥ := post_images
+
+example : (positiveImages postPairing 2).comap (targetThree.f 2).hom =
+    positiveImages (pairing 2) 2 ⊔ LinearMap.ker (targetThree.f 2).hom :=
+  comap_positiveImages_postcomp (pairing 2) targetThree 2
+
+example : LinearMap.ker (postMap.f 2).hom =
+    (LinearMap.ker (targetThree.f 2).hom).map (positiveImages (pairing 2) 2).mkQ :=
+  ker_positiveImageQuotientPostcompMap (pairing 2) targetThree
+    inputBoundaryZero inputBoundaryZero 2
+
+example : positiveImageProjection (pairing 2) inputBoundaryZero inputBoundaryZero ≫ postMap =
+    targetThree ≫ positiveImageProjection postPairing inputBoundaryZero inputBoundaryZero :=
+  positiveImageQuotientPostcompMap_projection (pairing 2) targetThree
+    inputBoundaryZero inputBoundaryZero
+
+example : (postMap.f 2).hom (imageClass 1) = postClass 3 ∧ postClass 3 ≠ 0 ∧
+    postClass 3 ≠ postClass 1 :=
+  ⟨by simpa only [mul_one] using postMap_value 1,
+    postClass_three_ne_zero, postClass_three_ne_one⟩
+
+example : postDetector ((postMap.f 2).hom (imageClass 1)) = targetValue 3 := by
+  rw [postMap_value, mul_one, postDetector_class]
+
+example : (targetThree.f 2).hom (targetValue 2) = 0 ∧ targetValue 2 ≠ 0 := by
+  refine ⟨?_, targetValue_ne_zero (by decide)⟩
+  rw [targetThree_value, show (3 : R) * 2 = 0 by decide]
+  exact targetCoordinate.inv.hom.map_zero
+
+example :
+    (postComparison.hom.f 2).hom ((postSmartMap.f 2).hom (smartClass 1)) = postClass 3 ∧
+      postClass 3 ≠ postClass 1 := by
+  have h := congrArg
+    (fun f : smartQuotient ⟶ postQuotient => (f.f 2).hom (smartClass 1))
+    (truncationQuotientIsoPositiveImageQuotient_naturality (pairing 2)
+      inputBoundaryZero inputBoundaryZero postPairing inputBoundaryZero inputBoundaryZero
+      (𝟙 source) (𝟙 source) targetThree post_compatible)
+  change (postComparison.hom.f 2).hom ((postSmartMap.f 2).hom (smartClass 1)) =
+    (postMap.f 2).hom ((smartToImage.hom.f 2).hom (smartClass 1)) at h
+  rw [smart_image_value, postMap_value, mul_one] at h
+  exact ⟨h, postClass_three_ne_one⟩
+
+end Postcomposition
+
+namespace KernelDisk
+
+private def diskTerm : ℕ → C
+  | 0 => coefficient
+  | 1 => coefficient
+  | _ => 0
+
+private def diskDifferential : ∀ n : ℕ, diskTerm (n + 1) ⟶ diskTerm n
+  | 0 => 𝟙 coefficient
+  | _ => 0
+
+private lemma disk_squared (n : ℕ) :
+    diskDifferential (n + 1) ≫ diskDifferential n = 0 := by
+  cases n <;> simp only [diskDifferential, zero_comp]
+
+private abbrev disk := ChainComplex.of diskTerm diskDifferential disk_squared
+
+private lemma disk_d_zero : disk.d 1 0 = 𝟙 coefficient :=
+  ChainComplex.of_d diskTerm diskDifferential 0
+
+private lemma disk_d_succ (n : ℕ) : disk.d (n + 2) (n + 1) = 0 :=
+  ChainComplex.of_d diskTerm diskDifferential (n + 1)
+
+private def diskSplit : Splitting disk := Splitting.ofEdgewise (by
+  intro i j hij
+  change j + 1 = i at hij
+  subst i
+  cases j with
+  | zero =>
+    refine ⟨𝟙 coefficient, ?_⟩
+    rw [disk_d_zero]
+    simp only [Category.id_comp]
+  | succ j =>
+    refine ⟨0, ?_⟩
+    rw [disk_d_succ]
+    simp only [zero_comp])
+
+private theorem disk_acyclic : disk.Acyclic := by
+  intro n
+  cases n with
+  | zero =>
+    apply (disk.exactAt_iff' (i := 1) (j := 0) (k := 0) (by simp) (by simp)).mpr
+    apply (disk.sc' 1 0 0).moduleCat_exact_iff.mpr
+    intro x _
+    refine ⟨x, ?_⟩
+    change (disk.d 1 0).hom x = x
+    rw [disk_d_zero]
+    rfl
+  | succ n =>
+    cases n with
+    | zero =>
+      apply (disk.exactAt_iff' (i := 2) (j := 1) (k := 0) (by simp) (by simp)).mpr
+      apply (disk.sc' 2 1 0).moduleCat_exact_iff.mpr
+      intro x hx
+      change (disk.d 1 0).hom x = 0 at hx
+      rw [disk_d_zero] at hx
+      refine ⟨0, ?_⟩
+      change (disk.d 2 1).hom 0 = x
+      exact (disk.d 2 1).hom.map_zero.trans hx.symm
+    | succ n =>
+      apply HomologicalComplex.ExactAt.of_isZero
+      change IsZero (0 : C)
+      exact isZero_zero C
+
+private abbrev zeroComplex : ChainComplex C ℕ := 0
+private def projection : disk ⟶ zeroComplex := 0
+private def sectionMap : zeroComplex ⟶ disk := 0
+private lemma section_projection : sectionMap ≫ projection = 𝟙 zeroComplex :=
+  (isZero_zero (ChainComplex C ℕ)).eq_of_tgt _ _
+
+private def ambientHomotopy : Homotopy (projection ≫ sectionMap) (𝟙 disk) :=
+  (Homotopy.ofEq (by simp only [projection, sectionMap, zero_comp])).trans
+    (diskSplit.contractingHomotopy disk_acyclic).symm
+
+private abbrev actualKernel := kernel projection
+private abbrev retract := splitHomotopyKernelRetraction projection sectionMap section_projection
+private abbrev actualContraction :=
+  splitHomotopyKernelContraction projection sectionMap section_projection ambientHomotopy
+
+private def kernelPoint : actualKernel.X 0 := (retract.f 0).hom (ULift.up (1 : R) : U)
+
+private lemma kernelPoint_value :
+    ((kernel.ι projection).f 0).hom kernelPoint = (ULift.up (1 : R) : U) := by
+  have h : retract ≫ kernel.ι projection = 𝟙 disk := by
+    rw [splitHomotopyKernelRetraction_ι]
+    simp only [projection, sectionMap, zero_comp, sub_zero]
+  have h0 := HomologicalComplex.congr_hom h 0
+  change retract.f 0 ≫ (kernel.ι projection).f 0 = 𝟙 (disk.X 0) at h0
+  exact ConcreteCategory.congr_hom h0 (ULift.up (1 : R) : U)
+
+private lemma kernelPoint_ne_zero : kernelPoint ≠ 0 := by
+  intro h
+  have hv := kernelPoint_value
+  rw [h, map_zero] at hv
+  exact (by decide : (1 : R) ≠ 0) (congrArg ULift.down hv.symm)
+
+private lemma contraction_boundary :
+    (actualKernel.d 1 0).hom ((actualContraction.hom 0 1).hom kernelPoint) = kernelPoint := by
+  have h := actualContraction.comm 0
+  change 𝟙 (actualKernel.X 0) =
+    actualKernel.d 0 (shape.next 0) ≫ actualContraction.hom (shape.next 0) 0 +
+      actualContraction.hom 0 (shape.prev 0) ≫ actualKernel.d (shape.prev 0) 0 + 0 at h
+  rw [show shape.next 0 = 0 by simp, show shape.prev 0 = 1 by simp,
+    actualKernel.shape 0 0 (by decide), zero_comp, zero_add, add_zero] at h
+  exact (ConcreteCategory.congr_hom h kernelPoint).symm
+
+example : ((kernel.ι projection).f 0).hom kernelPoint = (ULift.up (1 : R) : U) :=
+  kernelPoint_value
+
+example : kernelPoint ≠ 0 := kernelPoint_ne_zero
+
+example : (actualKernel.d 1 0).hom ((actualContraction.hom 0 1).hom kernelPoint) =
+    kernelPoint ∧ kernelPoint ≠ 0 := ⟨contraction_boundary, kernelPoint_ne_zero⟩
+
+example : Nonempty (Homotopy (𝟙 actualKernel) 0) :=
+  splitHomotopyKernel_contractible projection sectionMap section_projection ambientHomotopy
+
+example : actualKernel.Acyclic :=
+  splitHomotopyKernel_acyclic projection sectionMap section_projection ambientHomotopy
+
+example (n : ℕ) : IsZero (actualKernel.homology n) := by
+  have hn : actualKernel.ExactAt n :=
+    splitHomotopyKernel_acyclic projection sectionMap section_projection ambientHomotopy n
+  exact hn.isZero_homology
+
+end KernelDisk
+
+namespace AlternatingTotal
+
+private abbrev X : SimplicialObject C := (Functor.const SimplexCategoryᵒᵖ).obj coefficient
+private abbrev A := (AlgebraicTopology.alternatingFaceMapComplex C).obj X
+private abbrev B₀ := HomologicalComplex₂.singleMapBicomplexFunctorDownNat.obj A
+private abbrev B := (AlgebraicTopology.alternatingSingleBicomplexFunctor C).obj X
+private abbrev T := HomologicalComplex₂.totalFunctor C shape shape shape
+
+private def a : B₀ ≅ B :=
+  (AlgebraicTopology.alternatingFaceMapComplexCompMapHomologicalComplexIso
+    (ChainComplex.single₀ C)).app X
+
+private abbrev e := AlgebraicTopology.alternatingSingleTotalIso C X
+private abbrev singleCoordinate := HomologicalComplex.singleObjXSelf shape 0 (A.X 1)
+
+private def rowPoint (r : R) : (T.obj B₀).X 1 :=
+  (B₀.ιTotal shape 1 0 1 rfl).hom (singleCoordinate.inv.hom (ULift.up r : U))
+
+private def totalPoint (r : R) : (T.obj B).X 1 :=
+  ((T.map a.hom).f 1).hom (rowPoint r)
+
+private lemma a_cancel : T.map a.hom ≫ e.hom =
+    (HomologicalComplex₂.single₀MapTotalIso A).hom := by
+  change T.map a.hom ≫ (T.map a.inv ≫ (HomologicalComplex₂.single₀MapTotalIso A).hom) = _
+  rw [← Category.assoc, ← T.map_comp, a.hom_inv_id, T.map_id, Category.id_comp]
+
+private lemma totalPoint_value (r : R) :
+    (e.hom.f 1).hom (totalPoint r) = (ULift.up r : U) := by
+  have h := HomologicalComplex.congr_hom a_cancel 1
+  have hv := ConcreteCategory.congr_hom h (rowPoint r)
+  change (e.hom.f 1).hom (totalPoint r) =
+    ((HomologicalComplex₂.single₀MapTotalIso A).hom.f 1).hom (rowPoint r) at hv
+  have hi := ConcreteCategory.congr_hom
+    (HomologicalComplex₂.ιTotal_comp_singleMapTotalIsoDownNat_hom_single A 1)
+    (singleCoordinate.inv.hom (ULift.up r : U))
+  change ((HomologicalComplex₂.single₀MapTotalIso A).hom.f 1).hom (rowPoint r) =
+    singleCoordinate.hom.hom (singleCoordinate.inv.hom (ULift.up r : U)) at hi
+  exact hv.trans (hi.trans (ModuleCat.hom_inv_apply singleCoordinate (ULift.up r : U)))
+
+private def coefficientDouble : coefficient ⟶ coefficient :=
+  ModuleCat.ofHom (X := coefficient) (Y := coefficient)
+    ((2 : R) • (LinearMap.id : U →ₗ[R] U))
+
+private def f : X ⟶ X := (Functor.const SimplexCategoryᵒᵖ).map coefficientDouble
+private abbrev totalMap := (AlgebraicTopology.alternatingSingleTotalFunctor C).map f
+
+private lemma faceMap_value (r : R) :
+    (((AlgebraicTopology.alternatingFaceMapComplex C).map f).f 1).hom (ULift.up r : U) =
+      (ULift.up (2 * r) : U) := by
+  change coefficientDouble.hom (ULift.up r : U) = (ULift.up (2 * r) : U)
+  rfl
+
+private lemma mapped_total_value :
+    (e.hom.f 1).hom ((totalMap.f 1).hom (totalPoint 1)) = (ULift.up (2 : R) : U) := by
+  have h := HomologicalComplex.congr_hom
+    (AlgebraicTopology.alternatingSingleTotalIso_naturality C f) 1
+  have hv := ConcreteCategory.congr_hom h (totalPoint 1)
+  change (e.hom.f 1).hom ((totalMap.f 1).hom (totalPoint 1)) =
+    (((AlgebraicTopology.alternatingFaceMapComplex C).map f).f 1).hom
+      ((e.hom.f 1).hom (totalPoint 1)) at hv
+  rw [totalPoint_value, faceMap_value, mul_one] at hv
+  exact hv
+
+example : (e.hom.f 1).hom (totalPoint 1) = (ULift.up (1 : R) : U) := totalPoint_value 1
+
+example : totalPoint 1 ≠ 0 := by
+  intro h
+  have hv := totalPoint_value 1
+  rw [h, map_zero] at hv
+  exact (by decide : (1 : R) ≠ 0) (congrArg ULift.down hv.symm)
+
+example : (e.hom.f 1).hom ((totalMap.f 1).hom (totalPoint 1)) =
+    (ULift.up (2 : R) : U) := mapped_total_value
+
+example : (totalMap.f 1).hom (totalPoint 1) ≠ totalPoint 1 := by
+  intro h
+  have hv := congrArg (e.hom.f 1).hom h
+  rw [mapped_total_value, totalPoint_value] at hv
+  exact (by decide : (2 : R) ≠ 1) (congrArg ULift.down hv)
+
+example : totalMap ≫ e.hom = e.hom ≫ (AlgebraicTopology.alternatingFaceMapComplex C).map f :=
+  AlgebraicTopology.alternatingSingleTotalIso_naturality C f
+
+example : (((AlgebraicTopology.alternatingSingleTotalNatIso C).hom.app X).f 1).hom
+    (totalPoint 1) = (ULift.up (1 : R) : U) := totalPoint_value 1
+
+end AlternatingTotal
 
 end PositivePairingQuotientComparisonTests
