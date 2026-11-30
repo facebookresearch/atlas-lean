@@ -29,7 +29,7 @@ open CategoryTheory
 
 namespace TopCat
 
-universe w v u
+universe w
 
 section SubspaceGeneral
 

@@ -60,15 +60,6 @@ theorem realizedBoundaryZero_range_empty :
   rintro ⟨x, _⟩
   exact hElim x
 
-/-- Full complement of the realized zero-boundary range.
-
-Since the range of |∂Δ[0]| → |Δ[0]| is empty, its complement is the whole ambient realized
-zero-simplex. -/
-private theorem realizedBoundaryZero_compl_range_univ :
-    (Set.range (SSet.toTop.map (SSet.boundary.{u} (0 : ℕ)).ι).hom)ᶜ =
-      Set.univ := by
-  rw [realizedBoundaryZero_range_empty, Set.compl_empty]
-
 /-- Homeomorphism from the zero-boundary complement to the ambient realization.
 
 The complement of the range of |∂Δ[0]| → |Δ[0]| is the whole space. Its subspace is
