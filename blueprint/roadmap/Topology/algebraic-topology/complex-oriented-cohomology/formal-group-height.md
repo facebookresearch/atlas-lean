@@ -6,7 +6,7 @@ For the additive law, $[p](T)=pT=0$, so the height is infinite. For the multipli
 
 ## Depends on
 
-- [Formal group law of a complex orientation](formal-group-law.md)
+- [One-dimensional commutative formal group laws](formal-group-law.md)
 - [Strict isomorphisms of formal group laws](formal-group-isomorphisms.md)
 
 ## Sources

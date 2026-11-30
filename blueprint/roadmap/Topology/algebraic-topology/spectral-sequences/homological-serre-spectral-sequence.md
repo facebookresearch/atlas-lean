@@ -14,6 +14,9 @@ In total degree $n$, the limiting entry at $(s,n-s)$ is the quotient of the imag
 
 ## Depends on
 
+- [Relative singular homology](../singular-homology/relative-homology.md)
+- [Homology with local coefficients](../homology-and-cohomology/homology-with-local-coefficients.md)
+- [Serre fibrations](../homotopy-and-cw-complexes/serre-fibration.md)
 - [Pages and indexing](pages-and-indexing.md): the homological bidegrees determine which base and fibre groups can interact.
 - [Convergence and extensions](convergence-and-extensions.md): the limiting page gives the graded pieces of the homology of the total space.
 - [Fibre monodromy and local coefficients](local-coefficient-monodromy.md): the coefficient of each cellular summand and its action along the boundary come from the fibration.

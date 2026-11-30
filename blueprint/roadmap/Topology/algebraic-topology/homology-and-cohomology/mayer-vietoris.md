@@ -20,7 +20,7 @@ sequence of the two small-chain summands.
 
 ## Proof depends on
 
-- [Excision in relative singular homology](excision.md)
+- [Small singular chains for an open cover](small-singular-chains.md)
 
 ## Sources
 

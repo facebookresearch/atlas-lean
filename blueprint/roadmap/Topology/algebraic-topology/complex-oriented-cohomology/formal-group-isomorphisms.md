@@ -12,7 +12,8 @@ If the coordinate of a complex orientation changes from $x$ to $f(x)$, the tenso
 
 ## Depends on
 
-- [Formal group law of a complex orientation](formal-group-law.md)
+- [Isomorphism of formal group laws](../../../RingTheory/formal-power-series/power-series-quotients-and-subrings/homomorphisms-and-isomorphisms-of-formal-group-l/law-iso.md)
+- [One-dimensional commutative formal group laws](formal-group-law.md)
 - [Complex orientation](complex-orientation.md)
 
 ## Sources

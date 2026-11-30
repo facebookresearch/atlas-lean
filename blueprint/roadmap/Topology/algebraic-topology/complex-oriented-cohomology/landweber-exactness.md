@@ -13,7 +13,7 @@ Under this condition, $X\mapsto MU_*(X)\otimes_{MU_*} R$ is a generalized homolo
 ## Depends on
 
 - [Generalized homology represented by a spectrum](../stable-homotopy-theory/generalized-homology.md)
-- [p-typical formal group laws](../chromatic-homotopy-theory/p-typical-formal-groups.md)
+- [p-typical formal group laws](p-typical-formal-groups.md)
 - [Complex cobordism](complex-cobordism.md)
 - [Complex cobordism cooperations](mu-cooperations.md)
 - [Height of a formal group law](formal-group-height.md)

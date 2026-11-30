@@ -6,6 +6,7 @@ A finite-spectrum form uses the height theories: if a map $f:X\to Y$ of finite $
 
 ## Depends on
 
+- [Complex cobordism](../complex-oriented-cohomology/complex-cobordism.md)
 - [Morava K-theory](morava-k-theory.md)
 - [Finite spectra](../stable-homotopy-theory/finite-spectra.md)
 - [Ring spectra](../stable-homotopy-theory/ring-spectra.md)

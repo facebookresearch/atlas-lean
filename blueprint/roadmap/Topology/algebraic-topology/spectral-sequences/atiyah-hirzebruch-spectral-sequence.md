@@ -1,6 +1,6 @@
 # Atiyah–Hirzebruch spectral sequence
 
-Let $T$ be a spectrum representing a generalized theory and $X$ a finite CW complex. Filter $X$ by its skeleta and apply the long exact sequences in the theory. The quotients of consecutive skeleta are wedges of spheres, one sphere for each cell. Suspension identifies the contribution of a cell with a coefficient group of the theory. The first differential is the ordinary cellular differential with those coefficients.
+Let $T$ be a spectrum representing a generalized theory and $X$ a finite CW complex. Filter $X$ by its skeleta and apply the long exact sequences in the theory. The pointed cofibers $X^s_+/X^{s-1}_+$ are wedges of spheres, one $S^s$ for each $s$-cell. Here $X^{-1}=\varnothing$ and $+$ adjoins a disjoint basepoint, so the formula includes degree zero. Suspension identifies the contribution of a cell with a coefficient group of the theory. The first differential is the ordinary cellular differential with those coefficients.
 
 The resulting second pages, with constant coefficients given by the theory at a point, are
 

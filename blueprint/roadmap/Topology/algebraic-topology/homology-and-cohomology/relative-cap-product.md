@@ -18,6 +18,7 @@ front-face and back-face formula as the absolute cap product.
 
 ## Depends on
 
+- [Relative singular cohomology](relative-cohomology.md)
 - [Cap product](../cap-product.md)
 - [Relative singular homology](../singular-homology/relative-homology.md)
 - [Singular cohomology with coefficients](../singular-cohomology-coefficients.md)
