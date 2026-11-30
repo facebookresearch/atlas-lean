@@ -24,4 +24,4 @@ This node has no prerequisites.
 
 - P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,
   [doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277): §8.6, p. 526 ("par un argument standard"), which uses the
-  lifting this page and the next give.
+  lifting this page and the [lifting over a complete ring](lifting-a-representation-over-a-complete-ring.md) give.
