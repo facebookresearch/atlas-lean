@@ -24,8 +24,9 @@ public import Mathlib.Order.LiminfLimsup
 /-!
 # Logarithmic cardinality rates
 
-The base-two logarithmic rate of a sequence of sizes is its limiting upper exponential growth
-rate, given by the limsup of the logarithm of the size divided by the index.
+The base-two logarithmic rate of a sequence of sizes is the real limsup of the logarithm of the
+size divided by the index. When these normalized logarithms are eventually bounded above, it is
+the upper exponential growth rate; otherwise Mathlib's real `limsup` returns `0`.
 
 ## References
 
@@ -43,7 +44,8 @@ namespace MathlibExt.Asymptotics
 /-- **Logarithmic cardinality rate.** For a natural-number size sequence $a$, take the real
 limsup of $\log_2(a_n)/n$ as $n\to\infty$. Mathlib's total logarithm and division make the
 term zero at both $a_n=0$ and $n=0$. No boundedness of the sequence of normalized logarithms
-is assumed by the definition.
+is assumed by the definition; if they have no eventual real upper bound (for example
+$a_n=2^{n^2}$), the real `limsup` falls back to $0$ rather than $+\infty$.
 
 Source: OpenAI, `ten-proofs`, `ComparatorChallenges/B_SphericalCodes.lean`, lines 239–244,
 with the spherical code sizes replaced by a general sequence.
