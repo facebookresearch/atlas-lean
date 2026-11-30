@@ -120,17 +120,36 @@ example :
   exact LieModule.universalEnvelopingEval_tmul ℤ ℤ inclusion (1 : M)
 
 example :
+    letI : Module ℤ H := LinearMap.module
+    letI : Module ℤ (H ⊗[ℤ] M) := TensorProduct.instModule
     letI := LieModule.universalEnvelopingModule ℤ ℤ (H ⊗[ℤ] M)
+    letI : SMul U (H ⊗[ℤ] M) :=
+      (LieModule.universalEnvelopingModule ℤ ℤ (H ⊗[ℤ] M)).toDistribMulAction.toDistribSMul.toSMul
     letI := LieModule.universalEnvelopingModule ℤ ℤ N
     LieModule.universalEnvelopingEval ℤ ℤ
       ((UniversalEnvelopingAlgebra.ι ℤ (1 : ℤ)) • (inclusion ⊗ₜ[ℤ] (1 : M))) =
       ULift.up (1 : M) := by
+  letI : Module ℤ H := LinearMap.module
+  letI : Module ℤ (H ⊗[ℤ] M) := TensorProduct.instModule
   letI := LieModule.universalEnvelopingModule ℤ ℤ (H ⊗[ℤ] M)
+  letI : SMul U (H ⊗[ℤ] M) :=
+    (LieModule.universalEnvelopingModule ℤ ℤ (H ⊗[ℤ] M)).toDistribMulAction.toDistribSMul.toSMul
   letI := LieModule.universalEnvelopingModule ℤ ℤ N
-  rw [(LieModule.universalEnvelopingEval ℤ ℤ (M := M) (N := N)).map_smul,
-    LieModule.universalEnvelopingEval_tmul, LieModule.universalEnvelopingModule_smul_ι]
-  change ULift.up ((1 : ℤ) • (1 : M)) = ULift.up (1 : M)
-  decide
+  let ev : H ⊗[ℤ] M →ₗ[U] N :=
+    LieModule.universalEnvelopingEval ℤ ℤ (M := M) (N := N)
+  change ev ((UniversalEnvelopingAlgebra.ι ℤ (1 : ℤ)) • (inclusion ⊗ₜ[ℤ] (1 : M))) = _
+  have he : ev (inclusion ⊗ₜ[ℤ] (1 : M)) = ULift.up (1 : M) :=
+    LieModule.universalEnvelopingEval_tmul ℤ ℤ inclusion (1 : M)
+  calc
+    ev ((UniversalEnvelopingAlgebra.ι ℤ (1 : ℤ)) • (inclusion ⊗ₜ[ℤ] (1 : M))) =
+        (UniversalEnvelopingAlgebra.ι ℤ (1 : ℤ)) • ev (inclusion ⊗ₜ[ℤ] (1 : M)) :=
+      ev.map_smul _ _
+    _ = (UniversalEnvelopingAlgebra.ι ℤ (1 : ℤ)) • (ULift.up (1 : M) : N) :=
+      congrArg (fun n : N => (UniversalEnvelopingAlgebra.ι ℤ (1 : ℤ)) • n) he
+    _ = ULift.up (1 : M) := by
+      rw [LieModule.universalEnvelopingModule_smul_ι]
+      change ULift.up ((1 : ℤ) • (1 : M)) = ULift.up (1 : M)
+      decide
 
 example :
     letI := LieModule.universalEnvelopingModule ℤ ℤ (H ⊗[ℤ] M)
