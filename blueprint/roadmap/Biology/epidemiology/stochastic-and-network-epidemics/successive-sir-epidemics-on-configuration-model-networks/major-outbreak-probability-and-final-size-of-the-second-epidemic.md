@@ -17,15 +17,17 @@ and their root versions $f_{\mathbf Y_1}$, $f_{\mathbf Y_3}$, obtained by replac
 1. *Probability of a major second outbreak.* Let $\boldsymbol\xi$ be the minimal solution in $[0,1]^3$ of $\xi_i = \tilde f_i(\boldsymbol\xi)$, $i = 1,2,3$ (the vector of extinction probabilities from one non-root individual of each type; it can have coordinates equal to $1$, for instance under complete cross-immunity, $\pi_{00}=p'$ and all other $\pi_{ij}=0$, where types $1$ and $2$ have no infected offspring). If the initial infective is chosen uniformly at random, the forward three-type branching process survives with probability
 
 $$
-1 - q\,f_1(\boldsymbol\xi) - (1-q)\,f_3(\boldsymbol\xi);
+1 - (1-q)\,f_1(\boldsymbol\xi) - q\,f_3(\boldsymbol\xi);
 $$
 
 more precisely $1 - f_1(\boldsymbol\xi)$ if the initial infective was infected in the first epidemic and $1 - f_3(\boldsymbol\xi)$ if not.
 2. *Final size.* Let $\hat{\boldsymbol\xi}$ be the minimal solution in $[0,1]^3$ of $\hat\xi_i = \hat f_i(\hat{\boldsymbol\xi})$. The backward (susceptibility-set) three-type branching process from a uniformly chosen root survives with probability
 
 $$
-1 - q\,\check f_1(\hat{\boldsymbol\xi}) - (1-q)\,\check f_3(\hat{\boldsymbol\xi}).
+1 - (1-q)\,\check f_1(\hat{\boldsymbol\xi}) - q\,\check f_3(\hat{\boldsymbol\xi}).
 $$
+
+   In items 1 and 2 the root is of type $1$ (infected in the first epidemic) with probability $1-q$ and of type $3$ with probability $q$, since $q$ is the probability that a vertex escapes the large first epidemic; this matches the normalisations $1/(1-q)$ of $f_{\mathbf Y_1}$ and $1/q$ of $f_{\mathbf Y_3}$. This corrects the formulas as displayed in the source's Theorems 2 and 3, which print the weights swapped, as $1 - q f_1(\boldsymbol\xi) - (1-q) f_3(\boldsymbol\xi)$ and $1 - q \check f_1(\hat{\boldsymbol\xi}) - (1-q) \check f_3(\hat{\boldsymbol\xi})$; the source's own paragraph after Theorem 3 weights them as here (an individual is infected by the first epidemic but not the second with probability $(1-q)$ times the type-$1$ escape probability, and avoids both with probability $q$ times the type-$3$ one). Check: under complete cross-immunity $f_1(\boldsymbol\xi) = 1$, and only first-epidemic escapees, a fraction $q$ of the population, can start a second outbreak, so the probability in item 1 is $q(1 - f_3(\boldsymbol\xi))$, while the printed weights would give $(1-q)(1 - f_3(\boldsymbol\xi))$, which differs whenever $q \ne 1/2$ and $f_3(\boldsymbol\xi) < 1$.
 
 3. Under polarized partial immunity (each first-epidemic case independently regains susceptibility with probability $\alpha$; $\pi_{00} = \pi_{10} = p'$, $\pi_{01} = \pi_{11} = \alpha p'$), item 1 holds unchanged, and item 2 holds after replacing, for $i \in \{1,2\}$, $\hat f_i(\mathbf s) = 1 - \alpha + \alpha f_{\tilde{\mathbf Y}_i}(1 - p' + p's_1, 1 - p' + p's_2, 1 - p' + p's_3)$ and $\hat f_3(\mathbf s) = f_{\tilde{\mathbf Y}_3}(1 - p' + p's_1, 1 - p' + p's_2, 1 - p' + p's_3)$, and analogously $\check f_1, \check f_3$ with $f_{\mathbf Y_1}, f_{\mathbf Y_3}$. These survival probabilities are the source's approximations to the probability of a major second outbreak on $G_n$ and to the fraction of vertices it infects; the source justifies that transfer only heuristically. The correction in item 3 is needed because once the second epidemic is established, contacts with the same previously infected vertex are not independent: its immunity status is a single coin flip.
 

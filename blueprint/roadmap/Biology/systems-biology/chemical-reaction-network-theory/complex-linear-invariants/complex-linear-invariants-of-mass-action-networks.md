@@ -9,9 +9,9 @@ where $Y$ is the $n\times m$ stoichiometric matrix of complexes, $\mathcal L(G)$
 **Theorem.**
 
 1. The space $I_k$ of type 1 complex-linear invariants on $C_1,\dots,C_k$ has dimension $\dim I_k=k-\operatorname{rk}B'$.
-2. Choose a set $U$ of $l=\operatorname{rk}B'$ linearly independent rows of $B'$, and let $V$ be the remaining $k-l$ rows. Then at every steady state
+2. Let $l=\operatorname{rk}B'$ and $d=\dim\ker M$, so $B'$ is $k\times d$. Choose the basis $B$ so that its first $k$ rows have exactly $l$ non-zero columns, the first $l$ (elementary column operations on any basis matrix achieve this and keep its columns a basis of $\ker M$; this is the source's block form (4)), and let $\hat B$ be the $k\times l$ block of those rows and columns, so $\operatorname{rk}\hat B = l$. Choose a set $U$ of $l$ linearly independent rows of $\hat B$, and let $V$ be the remaining $k-l$ rows; then $\hat B_U$ is an invertible $l\times l$ matrix and $\hat B_V$ is $(k-l)\times l$. At every steady state
 
-$$\Psi(x)_V=B'_V\,(B'_U)^{-1}\,\Psi(x)_U ,$$
+$$\Psi(x)_V=\hat B_V\,(\hat B_U)^{-1}\,\Psi(x)_U ,$$
 
 and each of the $k-l$ rows of this matrix identity is an independent type 1 complex-linear invariant. The coefficients are rational functions of the rate constants and can be computed by linear algebra alone.
 3. The method applies to bifunctional enzymes, whose networks have deficiency up to four, with the source's labelling of complexes and rate constants $k_i$. For the EnvZ/OmpR osmoregulator the invariants on four complexes combine, at every positive steady state with $[\text{EnvZ-ATP}] \ne 0$, into
