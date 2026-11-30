@@ -80,19 +80,19 @@ example (Λ : Measure I) [IsFiniteMeasure Λ] (n : ℕ) (θ : ℝ≥0) :
 /-- Bolthausen–Sznitman, two genes, `rootSteps`: given these steps, the number of mutations carried
 by exactly one gene is Poisson with mean `θ ℓ_{2,1} = 2 θ`. -/
 example (θ : ℝ≥0) :
-    (sfsKernel volume 2 θ rootSteps).map (fun N => N 1) = poissonMeasure (θ * 2) := by
-  rw [map_sfsKernel_apply, familyLength_rootSteps_one]
+    (familySFSKernel volume 2 θ rootSteps).map (fun N => N 1) = poissonMeasure (θ * 2) := by
+  rw [map_familySFSKernel_apply, familyLength_rootSteps_one]
   rfl
 
 /-- Bolthausen–Sznitman, two genes, `rootSteps`: no mutation is carried by both genes. -/
 example (θ : ℝ≥0) :
-    (sfsKernel volume 2 θ rootSteps).map (fun N => N 2) = Measure.dirac 0 := by
-  rw [map_sfsKernel_apply, familyLength_eq_zero_of_le volume le_rfl rootSteps,
+    (familySFSKernel volume 2 θ rootSteps).map (fun N => N 2) = Measure.dirac 0 := by
+  rw [map_familySFSKernel_apply, familyLength_eq_zero_of_le volume le_rfl rootSteps,
     ENNReal.toNNReal_zero, mul_zero, poissonMeasure_zero]
 
 /-- With mutation rate `0`, given any genealogy, no mutation is carried by any number of genes. -/
 example (Λ : Measure I) [IsFiniteMeasure Λ] (n : ℕ) (ω) (b : ℕ) :
-    (sfsKernel Λ n 0 ω).map (fun N => N b) = Measure.dirac 0 := by
-  rw [map_sfsKernel_apply, zero_mul, poissonMeasure_zero]
+    (familySFSKernel Λ n 0 ω).map (fun N => N b) = Measure.dirac 0 := by
+  rw [map_familySFSKernel_apply, zero_mul, poissonMeasure_zero]
 
 end DomainsTest.Biology.PopulationGenetics.Coalescent.LambdaPartitionSFS
