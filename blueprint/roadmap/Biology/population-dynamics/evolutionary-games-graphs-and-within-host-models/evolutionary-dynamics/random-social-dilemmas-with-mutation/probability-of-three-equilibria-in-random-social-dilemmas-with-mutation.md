@@ -12,7 +12,7 @@ Equilibria are the roots in $[0,1]$; $x = 0$ is always one, so there are $1$, $2
 
 Write $p_k^{G}$ for the probability that game $G$ has $k$ equilibria.
 
-**Known baseline.** $p_2^{SD} = p_2^{H} = 1$; $p_2^{SH} = \frac{q}{2(1-q)}$; $p_2^{PD} = \frac{3q}{2(1-q)}$ for $0 < q \le 1/3$ and $p_2^{PD} = 3 - \frac{1}{2q(1-q)}$ for $1/3 \le q \le 1/2$.
+**Known baseline.** For $0 < q \le 1/2$: $p_2^{SD} = p_2^{H} = 1$; $p_2^{SH} = \frac{q}{2(1-q)}$; $p_2^{PD} = \frac{3q}{2(1-q)}$ for $0 < q \le 1/3$ and $p_2^{PD} = 3 - \frac{1}{2q(1-q)}$ for $1/3 \le q \le 1/2$. The case $q = 0$ is excluded, as in the source ("When mutation is absent ($q = 0$), the answer is trivial"): the cubic is then $x[(T+S-1)x^2 + (1-T-2S)x + S]$ with roots $0$, $1$ and $S/(T+S-1)$, so every Snowdrift and Stag Hunt game has three equilibria (for example $T = 3/2$, $S = 1/2$ gives $\dot x = x(x - 1/2)(x - 1)$), and every Prisoner's Dilemma and Harmony game has two.
 
 **Theorem (three equilibria).** For $0 < q < 1/2$, let
 
