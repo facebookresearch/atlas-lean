@@ -16,6 +16,7 @@ public import Mathlib.Data.Finset.Sigma
 public import Mathlib.Logic.Relation
 public import Mathlib.Order.Lattice.Nat
 public import MathlibExt.NumberTheory.CommaSequence
+public import MathlibExt.NumberTheory.Digits.CommaNotReachShift
 
 namespace MetaMathlibExt
 
@@ -205,26 +206,6 @@ public theorem_wanted commaSucc_overline_iff (b k x y r s : ℕ) (hb : 3 ≤ b) 
         ((b - 1) ^ k - (b - 1) ^ 2 + r * (b - 1) + s) ↔
       IsCommaSucc b (b ^ k - b ^ 2 + (x + 1) * b + y) (b ^ k - b ^ 2 + (r + 1) * b + s)
 
-/-- For `b ≥ 3`, with `I_k(c)` the initial values in `[c^k - c², c^k)` whose base-`c` comma sequence
-never reaches `c^k` (`k ≥ 3`), the map `f(overline{(r, s)}_{b-1}) = overline{(r + 1, s)}_b` sends
-`I_k(b - 1)` injectively into `I_k(b)`, and every element of `I_k(b)` outside its image is
-`overline{(1, b - 2)}_b` or some `overline{(0, y)}_b` with `0 < y < b - 1`.
-
-Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
-Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5,
-Lemma 15 (`jis-2025-25.5.5-lem-15`). -/
-public theorem_wanted commaNotReach_shift_injection (b k : ℕ) (hb : 3 ≤ b) (hk : 3 ≤ k) :
-    let I : ℕ → Set ℕ := fun c =>
-      {v | c ^ k - c ^ 2 ≤ v ∧ v < c ^ k ∧
-        ∀ t, Relation.ReflTransGen (IsCommaSucc c) v t → t < c ^ k}
-    (∀ r s, r < b - 1 → s < b - 1 → (b - 1) ^ k - (b - 1) ^ 2 + r * (b - 1) + s ∈ I (b - 1) →
-      b ^ k - b ^ 2 + (r + 1) * b + s ∈ I b) ∧
-    (∀ r s r' s', r < b - 1 → s < b - 1 → r' < b - 1 → s' < b - 1 →
-      b ^ k - b ^ 2 + (r + 1) * b + s = b ^ k - b ^ 2 + (r' + 1) * b + s' → r = r' ∧ s = s') ∧
-    ∀ w ∈ I b, (¬ ∃ r s, r < b - 1 ∧ s < b - 1 ∧
-        (b - 1) ^ k - (b - 1) ^ 2 + r * (b - 1) + s ∈ I (b - 1) ∧
-        w = b ^ k - b ^ 2 + (r + 1) * b + s) →
-      w = b ^ k - b ^ 2 + b + (b - 2) ∨ ∃ y, 0 < y ∧ y < b - 1 ∧ w = b ^ k - b ^ 2 + y
 
 open Classical in
 /-- For `b ≥ 3`, the elements of `I_k(b)` (`k ≥ 3`) not covered by the injection of Lemma 15 are in
