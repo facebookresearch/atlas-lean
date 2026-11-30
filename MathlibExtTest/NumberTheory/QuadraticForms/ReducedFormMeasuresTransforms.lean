@@ -18,7 +18,8 @@ public import MathlibExt.NumberTheory.QuadraticForms.ReducedFormMeasuresTransfor
 
 open MetaMathlibExt Real MeasureTheory Set
 
-/-- For `x² + y²` (`d = 4`), `μ̂'(2) = (π/2) · 2 · 1^{-2} = π`. -/
+/-- For `x² + y²` (`d = 4`), the transform `μ̂'(2)` in the theorem's unsimplified form
+`(π/2) · (2/(2 - 1)) · (√4/2)^{-2}` (which equals `π`; that simplification is not checked here). -/
 example :
     ∫ t : ℝ in Ioi 0, (t : ℂ) ^ (-(2 : ℂ))
         ∂(ENNReal.ofReal (π / 2) •
