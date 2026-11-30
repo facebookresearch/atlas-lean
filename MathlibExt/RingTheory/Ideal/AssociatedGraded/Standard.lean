@@ -42,6 +42,14 @@ universe u
 
 variable {R : Type u} [CommRing R]
 
+-- The standard presentation uses the algebra-induced action on the same coordinate ranges.
+private noncomputable def canonicalInternalGradedAlgebra (I : Ideal R) :
+    GradedAlgebra (DirectSum.internalGrade (R ⧸ I) ℕ I.adicGradedPiece) := by
+  change GradedAlgebra (DirectSum.algebraInternalGrade (R ⧸ I) I.adicGradedPiece)
+  exact DirectSum.algebraInternalGradeGradedAlgebra (R ⧸ I) I.adicGradedPiece
+
+attribute [local instance] canonicalInternalGradedAlgebra
+
 private theorem associatedGraded_adjoin_degreeOne_eq_top
     (I : Ideal R) {r : ℕ} (g : Fin r → R)
     (hg : Ideal.span (Set.range g) = I) :
