@@ -63,8 +63,8 @@ variable {A H : Type*} [Finite A] [Nonempty A] (M : HousingMarket A H)
 open Classical in
 /-- **Top owner.** Agent `i` points to the agent `j ∈ R` whose original house `i` strictly
 prefers to the original house of every other agent of `R`, if such an agent exists, and to
-itself otherwise. That such an agent exists whenever `R` is nonempty is shown separately in
-`exists_best`. -/
+itself otherwise. When `R` is nonempty such an agent exists, and then the pointer lies in
+`R` and is the strict best (`topOwner_mem`, `topOwner_best`). -/
 noncomputable def topOwner (R : Set A) (i : A) : A :=
   if h : ∃ j ∈ R, ∀ k ∈ R, k ≠ j → (M.pref i).lt (M.endowment j) (M.endowment k) then
     Classical.choose h
@@ -82,8 +82,8 @@ noncomputable def ttcRemaining (k : ℕ) : Set A :=
 
 /-- **Round of an agent.** The round, counted from `0`, in which agent `i` leaves: the infimum
 of the set `{k | i ∉ M.ttcRemaining (k + 1)}`. An infimum of naturals is `0` when the set is
-empty, but this set is nonempty by `ttcRound_set_nonempty`, so the infimum is its least
-element. -/
+empty, but every agent leaves (`ttcRemaining_natCard`), so this set is nonempty and the
+infimum is its least element. -/
 noncomputable def ttcRound (i : A) : ℕ :=
   sInf {k | i ∉ M.ttcRemaining (k + 1)}
 
@@ -429,7 +429,10 @@ theorem ttcRound_ttcTrade (i : A) : M.ttcRound (M.ttcTrade i) = M.ttcRound i := 
   exact M.ttcRound_of_mem_topCycleAgents hmem
 
 /-- Every agent receives its favorite house among the houses of the agents present in its
-round. -/
+round: for every other agent `j` present in the round, `i` strictly prefers the house it
+receives, and the partner whose house it receives is itself present (independently of `j`,
+that presence follows from `mem_topCycleAgents_ttcRound` and
+`bijOn_topOwner_topCycleAgents`). -/
 theorem ttcAssign_best (i : A) {j : A} (hj : j ∈ M.ttcRemaining (M.ttcRound i))
     (hne : j ≠ M.ttcTrade i) : (M.pref i).lt (M.ttcAssign i) (M.endowment j) ∧
       M.ttcTrade i ∈ M.ttcRemaining (M.ttcRound i) := by
