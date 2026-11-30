@@ -31,8 +31,8 @@ $c = R_0 / D$, where $D = 1/r$ is the mean time from onset to isolation.
 
 ## Depends on
 
-- [The SEIR vector field on ℝ⁴](../../sir-seir-and-sis-models/seir-epidemic-model/seir-field.md)
-- [For β ≥ 0 and σ, γ > 0, the SEIR R₀ = ρ(F V⁻¹) equals β / γ](../../sir-seir-and-sis-models/seir-epidemic-model/r0-eq.md)
+- [The SEIR vector field on ℝ⁴](../../../sir-seir-and-sis-models/seir-epidemic-model/seir-field.md)
+- [For β ≥ 0 and σ, γ > 0, the SEIR R₀ = ρ(F V⁻¹) equals β / γ](../../../sir-seir-and-sis-models/seir-epidemic-model/r0-eq.md)
 
 ## Remarks
 
