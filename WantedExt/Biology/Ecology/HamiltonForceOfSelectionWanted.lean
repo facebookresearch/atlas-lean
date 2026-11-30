@@ -37,6 +37,7 @@ public import Domains.Biology.Ecology.HamiltonFecunditySensitivity
 namespace WantedExt.Biology.Ecology.HamiltonForceOfSelectionWanted
 
 open Finset Filter Topology Real
+open Domains.Biology.Ecology.HamiltonFecunditySensitivity
 
 /-- **Hamilton's survival indicator** at age `a`: `(∑_{x=a+1}^N e^{-rx} l_x m_x) / T`. -/
 noncomputable def survivalIndicator (N : ℕ) (p m : ℕ → ℝ) (r : ℝ) (a : ℕ) : ℝ :=
