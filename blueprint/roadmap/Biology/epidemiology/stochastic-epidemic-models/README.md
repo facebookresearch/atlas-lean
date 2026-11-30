@@ -18,5 +18,7 @@ Epidemics driven by random transmission, movement or immunity: stochastic differ
 - [Stress-structured epidemic models](stress-structured-epidemic-models/README.md)
 - [Superspreading and negative-binomial offspring](superspreading-and-negative-binomial-offspring/README.md)
 - [Varying-infectivity epidemics with infection memory](varying-infectivity-epidemics-with-infection-memory/README.md)
+- [Stratonovich SIS model with noisy transmission](stratonovich-sis-model-with-noisy-transmission/README.md)
+- [Branching processes with lagged Poisson offspring](branching-processes-with-lagged-poisson-offspring/README.md)
 - [Metastable coarse-graining of agent-based epidemics](metastable-coarse-graining-of-agent-based-epidemics/README.md)
 - [Persistence time of stochastic SIS infections](persistence-time-of-stochastic-sis-infections/README.md)
