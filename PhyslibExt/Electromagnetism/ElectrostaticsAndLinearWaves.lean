@@ -162,12 +162,12 @@ noncomputable def conductivity (n q mu : ℝ) : ℝ := n * |q| * mu
 noncomputable def conductivityTwoCarrier (n1 q1 mu1 n2 q2 mu2 : ℝ) : ℝ :=
   conductivity n1 q1 mu1 + conductivity n2 q2 mu2
 
-/-- Potential vanishes at both ends of `[0, L]`. -/
+/-- Potential vanishes at the end `x = 0` of `[0, L]`. -/
 lemma uniformChargePotential_zero (rho eps L : ℝ) :
     uniformChargePotential rho eps L 0 = 0 := by
   simp [uniformChargePotential]
 
-/-- Potential vanishes at both ends of `[0, L]`. -/
+/-- Potential vanishes at the end `x = L` of `[0, L]`. -/
 lemma uniformChargePotential_L (rho eps L : ℝ) :
     uniformChargePotential rho eps L L = 0 := by
   simp [uniformChargePotential]

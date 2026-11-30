@@ -4,7 +4,7 @@ A finite AC network with node-voltage phasors, branch and shunt admittances and 
 matrix: branch drops, injected currents and the complex power each node supplies, the balance of the
 total supplied power against the branch and shunt terms, the nodal injection equations, and their
 per-unit and balanced three-phase forms. The balances hold for all complex data; nonnegativity of
-the total real power needs nonnegative conductances.
+the total real power follows from nonnegative conductances.
 
 ## Network data and supplied power
 

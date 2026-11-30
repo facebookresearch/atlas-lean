@@ -38,7 +38,7 @@
 - [Power-balance identity for the reflection coefficient](one-sub-norm-sq-reflection-coefficient.md)
 - [Passivity criterion for the reflection coefficient](norm-reflection-coefficient-le-one-iff.md)
 - [For Z₀ > 0 and Z_L ≠ −Z₀, the reflection modulus is below one iff Re Z_L > 0](norm-reflection-coefficient-lt-one-iff.md)
-- [The reflection coefficient has modulus one iff Re Z_L = 0](norm-reflection-coefficient-eq-one-iff.md)
+- [For Z₀ > 0 and Z_L ≠ −Z₀, the reflection modulus is one iff Re Z_L = 0](norm-reflection-coefficient-eq-one-iff.md)
 - [For Z₀ > 0 and Z_L ≠ −Z₀, the reflection modulus exceeds one iff Re Z_L < 0](one-lt-norm-reflection-coefficient-iff.md)
 - [Load power from the incident and reflected amplitudes](load-power-eq-incident-sub-reflected.md)
 - [Load power from the load impedance and the current](load-power-eq-re-mul-norm-sq.md)
