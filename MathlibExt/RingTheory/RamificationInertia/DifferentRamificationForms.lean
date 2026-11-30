@@ -290,8 +290,9 @@ private theorem ramificationIdx_eq_card_ramificationGroup_zero :
 -- **The different through the upper numbering, over `K`** (Fontaine–Ouyang, Proposition 1.82,
 -- (1.54)). In the setting of `emultiplicity_differentIdeal_eq_sum_iG`, with `A` moreover a discrete
 -- valuation ring, `A → B` a local homomorphism and `B` a finite flat `A`-module with separable
--- residue field extension, `v_K(𝔇_{L/K}) = ∫_{-1}^{∞} (1 - |G^v|⁻¹) dv`, where `v_K = v_L / e_{L/K}`
--- on `L`: the exponent of `𝔪_B` in the different, divided by the ramification index
+-- residue field extension, `v_K(𝔇_{L/K}) = ∫_{-1}^{∞} (1 - |G^v|⁻¹) dv`, where
+-- `v_K = v_L / e_{L/K}` on `L`: the exponent of `𝔪_B` in the different, divided by the ramification
+-- index
 -- `e_{L/K} = (𝔪_B).ramificationIdx A`, is the integral over `(-1, ∞)` of `1 - |G^v|⁻¹`, with
 -- `G^v = upperRamificationGroup G 𝔪_B v`. Here `e_{L/K} = |G_0|` by Mathlib's
 -- `Ideal.card_inertia_eq_ramificationIdxIn`.
