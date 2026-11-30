@@ -10,6 +10,7 @@ Fix the query noises of the rounds before the stopping index; the output pattern
 
 - [AboveThreshold and the sparse vector technique](above-threshold-algorithm.md)
 - [The discrete Laplace (two-sided geometric) distribution](discrete-laplace-distribution.md)
+- [Differential privacy](../differential-privacy/differentially-private.md)
 
 ## Proof depends on
 
