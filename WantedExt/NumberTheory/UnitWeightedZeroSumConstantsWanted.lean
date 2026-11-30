@@ -237,6 +237,7 @@ public theorem_wanted unitEquiv_profile_of_eExtremal {r : ℕ} (hr : 1 ≤ r)
         ∃ b : Fin (2 ^ r + r - 1) → ZMod (2 ^ r), (∀ i, IsUnit (b i)) ∧
           ∀ i, c * y (σ i) = b i * x i
 
+
 /-- **Consecutive weighted zero-sum constant for interval weights.** Let $n \ge 2$ and
 $1 \le r \le n - 1$, and let $A \subseteq \mathbb{Z}_n$ be the set of residues of
 $1, 2, \dots, r$. Let $C_A(n)$ be the least positive integer $k$ such that every sequence
