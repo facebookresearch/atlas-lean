@@ -1,0 +1,43 @@
+# Landweber iteration stopped by the discrepancy principle
+
+This node is still to be broken down: its proof uses a spectral step that no page records yet (see Expansion).
+
+Let $A : X \to Y$ be a bounded linear operator between real Hilbert spaces with $\|A\| \le 1$. For data $y^\delta \in Y$ the *Landweber iteration* is
+
+$$x^\delta_0 = 0, \qquad x^\delta_{k+1} = x^\delta_k + A^*\bigl(y^\delta - A x^\delta_k\bigr) \qquad (k \ge 0),$$
+
+gradient descent with unit step for $\tfrac12 \|A x - y^\delta\|^2$. Let $y^\dagger = A x^\dagger$ be exact data and $y^\delta$ noisy data with $\|y^\delta - y^\dagger\| \le \delta$. For a fixed $\tau > 1$, the *discrepancy principle* stops at the first index
+
+$$k(\delta) = \min\{k \ge 0 : \|y^\delta - A x^\delta_k\| \le \tau \delta\}.$$
+
+**Theorem.** Assume $A$ is injective with dense range and $\delta > 0$.
+
+1. The index $k(\delta)$ is finite.
+2. *Monotonicity.* The errors $\|x^\delta_k - x^\dagger\|$ are nonincreasing for $0 \le k \le k(\delta) - 1$: before stopping, each step does not move the iterate away from $x^\dagger$.
+3. *Convergence.* $x^\delta_{k(\delta)} \to x^\dagger$ as $\delta \to 0$, uniformly over all data $y^\delta$ with $\|y^\delta - y^\dagger\| \le \delta$.
+
+With exact data the iteration converges to $x^\dagger$. With noisy data and an unbounded inverse, the iterates can first approach $x^\dagger$ and then move away from it (semi-convergence), so stopping is the regularization: in the singular system of $A$, $x^\delta_k = \sum_n s_n^{-1}\bigl(1 - (1 - s_n^2)^k\bigr) \langle y^\delta, u_n \rangle v_n$ when $A$ is compact, a filtered version of the [Picard series](picard-criterion.md) whose filter factors are small for $s_n^2 \ll 1/k$. Under the source condition $x^\dagger = A^* w$ the stopped iterate also attains the order-optimal rate $\|x^\delta_{k(\delta)} - x^\dagger\| = O(\sqrt{\delta})$.
+
+**Proof sketch.** With residuals $r_k = y^\delta - A x^\delta_k$, $r_{k+1} = (I - A A^*) r_k$ and $\|A\| \le 1$ give $\|r_{k+1}\| \le \|r_k\|$; density of the range gives $r_k = (I - AA^*)^k y^\delta \to 0$, so $k(\delta) < \infty$. Expanding $\|x^\delta_k - x^\dagger\|^2 - \|x^\delta_{k-1} - x^\dagger\|^2$ and using $\|y^\delta - y^\dagger\| \le \delta < \tau\delta < \|r_k\|$ for $k < k(\delta)$ gives monotonicity. For convergence along $\delta_j \to 0$, either $k(\delta_j)$ stays bounded along a subsequence, and then the bounded linear maps $R_k : y \mapsto x_k$ and the stopping condition force the limit to solve $A x = y^\dagger$, or $k(\delta_j) \to \infty$, and then monotonicity reduces the error to that of exact-data iterates $R_k y^\dagger$, which converge to $x^\dagger$.
+
+## Expansion
+
+A good expansion supplies the spectral step the proof uses: for a bounded self-adjoint operator $T$ with $0 \le T \le I$ on a Hilbert space, the powers $T^k$ converge strongly to the orthogonal projection onto $\ker(I - T)$. Applied to $T = I - AA^*$ and $T = I - A^*A$ (whose kernels of $I - T$ are $\ker A^*$ and $\ker A$), it gives $r_k \to 0$ for data with dense range and the convergence of exact-data iterates. It follows from the spectral theorem for bounded self-adjoint operators, or from monotone convergence of the decreasing positive operators $T^{2k}$; a page for it needs a source with locators. The rest of the argument, the residual monotonicity lemma, the error monotonicity for $k < k(\delta)$ and the two-case consistency proof, is elementary and can be stated on separate pages following the slides cited below.
+
+## Depends on
+
+Its statement uses only the notions recalled above.
+
+## Proof depends on
+
+- [Uniform boundedness principle](../../bounded-operators/uniform-boundedness-principle/uniform-boundedness-principle.md), for the convergence of the exact-data iterates $R_k y^\dagger \to x^\dagger$ from convergence on a dense set of data.
+- [Spectral theorem for compact self-adjoint operators](../../spectral-theory/spectral-theorem-for-compact-self-adjoint-operat/README.md), which gives the spectral step when $A$ is compact; the general bounded case is the missing step described under Expansion.
+
+## Informally uses
+
+- [Singular value expansion of a compact operator](singular-value-expansion-of-a-compact-operator.md), for the filter-factor form of the iterates in the compact case.
+
+## Sources
+
+- B. Jin, *Computational Inverse Problems*, lecture slides, Chinese University of Hong Kong, autumn 2024, Lecture 6, <https://www.math.cuhk.edu.hk/course_builder/2425/math6221/lect6.pdf>: slide 6 (the Landweber method, Landweber 1951), slides 7–9 (explicit form of the iterates in the singular system), slide 10 and slide 28 (discrepancy principle with $\tau > 1$, monotone decrease of the error and of the residual), slides 26–27 (monotonicity lemma for residuals), slides 30–32 (for $A$ injective with dense range and $\|A\| \le 1$ the discrepancy principle is consistent, with the two-case proof), and the following slide (order optimality under $x^\dagger = A^* w$).
+- M. Benning and M. Burger, Modern regularization methods for inverse problems, *Acta Numerica* 27 (2018), 1–111, preprint <https://arxiv.org/abs/1801.09922>: §6 (Iterative regularization methods), the Landweber iteration, semi-convergence and Definition 6.1 (Morozov's discrepancy principle with $\eta \ge 1$).
