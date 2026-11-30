@@ -38,3 +38,8 @@ example (hY : Y.PosDef) (x : Fin g → ℝ) {s t : ℝ} (hs : 0 < s) (hst : s �
     ring_nf
   rw [he, mul_div_assoc', le_div_iff₀ (Real.exp_pos _)]
   exact h
+
+-- For `t > 0`, `f_Y(t; ·)` is continuous on `[0, 1]^g`.
+example (hY : Y.PosDef) {t : ℝ} (ht : 0 < t) :
+    ContinuousOn (hY.periodizedGaussian t) (Set.Icc 0 1) :=
+  hY.continuousOn_periodizedGaussian ht
