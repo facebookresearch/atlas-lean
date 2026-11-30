@@ -101,7 +101,7 @@ then the reverse fill process adds no edge and the induced graph is the graph it
 Source: R. Dechter, *Bucket elimination: a unifying framework for reasoning*, §4.2, Example 2:
 the ordered graph and its induced graph coincide when all earlier neighbours of each node are
 already connected. -/
-theorem inducedGraph_eq_self (order : V ≃ Fin n) (G : SimpleGraph V)
+theorem inducedGraph_eq_self_of_isClique_earlierNeighbours (order : V ≃ Fin n) (G : SimpleGraph V)
     (h : ∀ v, G.IsClique {u | order u < order v ∧ G.Adj v u}) : inducedGraph order G = G :=
  by
   unfold inducedGraph
@@ -119,7 +119,7 @@ private theorem iw_p_pathGraph_earlier {n : ℕ} (v x : Fin n)
 theorem inducedGraph_pathGraph :
     inducedGraph (Equiv.refl (Fin n)) (pathGraph n) = pathGraph n :=
  by
-  apply inducedGraph_eq_self
+  apply inducedGraph_eq_self_of_isClique_earlierNeighbours
   intro v x hx y hy hne
   simp only [Set.mem_ofPred_eq, Equiv.refl_apply] at hx hy
   obtain ⟨hxlt, hxadj⟩ := hx
