@@ -3,7 +3,6 @@
 Propositional logics: classical truth-table semantics, natural deduction and its completeness, functional completeness, normal forms and CNF transformations, resolution, interpolation, SAT-solving procedures (Davis–Putnam, DPLL, 2-SAT, Horn-SAT) and binary decision diagrams; intuitionistic, many-valued and substructural propositional logics and the decision problems of their calculi.
 
 - [Propositional natural deduction](propositional-natural-deduction/README.md)
-- [Propositions and theories](propositions-and-theories/README.md)
 - [Binary decision diagrams](binary-decision-diagrams/README.md)
 - [Conjunctive normal form](conjunctive-normal-form/README.md)
 - [Craig interpolation](craig-interpolation/README.md)
@@ -11,7 +10,6 @@ Propositional logics: classical truth-table semantics, natural deduction and its
 - [Functional completeness](functional-completeness/README.md)
 - [Horn satisfiability](horn-satisfiability/README.md)
 - [Model-count-preserving CNF transformations](model-count-preserving-cnf-transformations/README.md)
-- [Natural deduction for propositional logic](natural-deduction-for-propositional-logic/README.md)
 - [Resolution](resolution/README.md)
 - [Resolution size and width](resolution-size-and-width/README.md)
 - [Semantic tableaux](semantic-tableaux/README.md)
