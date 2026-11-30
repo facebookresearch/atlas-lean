@@ -34,6 +34,7 @@ here that assumption is derived from the model with corners.
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Propositions 1.11 and 1.40 (manifolds,
   with or without boundary, are locally path-connected).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
