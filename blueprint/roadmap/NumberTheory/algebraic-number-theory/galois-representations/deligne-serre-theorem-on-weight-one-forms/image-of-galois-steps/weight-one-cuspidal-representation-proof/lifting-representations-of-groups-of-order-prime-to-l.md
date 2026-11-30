@@ -12,19 +12,24 @@ most $A < \ell$ and $K$ containing the $n$-th roots of unity for every $n \le A$
 cannot be dropped: the character of order $3$ of $\mathbb{Z}/3\mathbb{Z}$ that sends a generator to $2 \in \mathbb{F}_7^\times$
 does not lift to $\mathbb{Z}_{(7)}^\times$, which has no element of order $3$.
 
-## Expansion
+Proof. Let $\widehat{\mathcal{O}}_\lambda$ be the completion of $\mathcal{O}_\lambda$, with the same residue field $k_\lambda$; as $\ell \nmid |H|$, the order
+$|H|$ is a unit there. [The lifting over a complete ring](lifting-representations-of-groups-of-order-prime-to-l-proof/lifting-a-representation-over-a-complete-ring.md) gives
+$\hat r \colon H \to \mathrm{GL}_n(\widehat{\mathcal{O}}_\lambda)$ reducing to $r$, and
+[the descent of the characteristic polynomials](lifting-representations-of-groups-of-order-prime-to-l-proof/descent-of-the-characteristic-polynomials-to-the-valuation-ring.md) a
+homomorphism $\sigma \colon H \to \mathrm{GL}_n(\mathcal{O}_\lambda)$ with the characteristic polynomials of $\hat r$, so that the reduction of $\sigma$
+has those of $r$. By [the conjugation to a lift](lifting-representations-of-groups-of-order-prime-to-l-proof/conjugating-a-representation-to-a-lift.md) there is
+$P \in \mathrm{GL}_n(\mathcal{O}_\lambda)$ such that $\tilde r = P \sigma P^{-1}$ reduces to $r$. The steps are in
+[the folder of the proof](lifting-representations-of-groups-of-order-prime-to-l-proof/README.md).
 
-This node is still to be broken down. A good expansion states and links:
+## Depends on
 
-- the lifting of $r$ to the completion $\widehat{\mathcal{O}}_\lambda$, where the obstructions vanish because $|H|$ is invertible in
-  $k_\lambda$;
-- [Brauer's splitting field theorem](../../../../../../GroupTheory/characters-of-finite-groups/brauer-s-splitting-field-theorem/brauer-splitting-field.md),
-  which realizes the lifted representation, over the fraction field of $\widehat{\mathcal{O}}_\lambda$, as a representation of $H$
-  over $K$, and an $\mathcal{O}_\lambda$-lattice of it stable under $H$;
-- the identification of the reduction of that lattice with $r$: both are semisimple, by Maschke's theorem in
-  characteristic prime to $|H|$, and have the same characteristic polynomials, so they are isomorphic by
-  [the theorem of Brauer and Nesbitt](../../proof-of-realizability-over-a-finite-subfield/semisimple-representations-with-equal-characteristic-polynomials-are-isomorphic.md), and an isomorphism
-  lifts to $\mathrm{GL}_n(\mathcal{O}_\lambda)$.
+This node has no prerequisites.
+
+## Proof depends on
+
+- [Lifting a representation of order prime to the residue characteristic over a complete ring](lifting-representations-of-groups-of-order-prime-to-l-proof/lifting-a-representation-over-a-complete-ring.md), for $\hat r$
+- [Descent of the characteristic polynomials to the valuation ring](lifting-representations-of-groups-of-order-prime-to-l-proof/descent-of-the-characteristic-polynomials-to-the-valuation-ring.md), for $\sigma$
+- [Conjugating a representation to a lift with the same characteristic polynomials](lifting-representations-of-groups-of-order-prime-to-l-proof/conjugating-a-representation-to-a-lift.md), for $P$
 
 ## Sources
 
