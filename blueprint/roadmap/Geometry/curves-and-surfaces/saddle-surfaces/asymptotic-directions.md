@@ -1,6 +1,6 @@
 # Tangent-plane sections and asymptotic directions
 
-At an interior point of negative Gaussian curvature a sheet crosses its tangent plane. The directions in which the crossing occurs are not the principal directions: they are the directions in which normal curvature vanishes.
+In a sufficiently small neighbourhood of an interior point of negative Gaussian curvature, the tangent plane cuts the surface in two smooth arcs that cross transversely. Their tangent lines are the two directions of zero normal curvature, not the principal directions.
 
 ## Expansion
 
@@ -9,7 +9,7 @@ At an interior point of negative Gaussian curvature a sheet crosses its tangent 
 - If through every point of a smooth surface there passes a whole straight line contained in it, the surface is saddle: each ruling has zero acceleration and supplies a null direction. Neither a second ruling nor a global graph is required.
 - At an interior point with $K<0$, normal height over the tangent plane has a nondegenerate critical point of index one. Locally its zero set consists of two smooth arcs crossing transversely, tangent to the two null lines. The surface visits both sides of the plane in every neighbourhood of the point. On $z=xy$ this section can be read globally: subtracting the affine tangent height at $(a,b,ab)$ leaves $(x-a)(y-b)$, so the two branches are precisely the two straight rulings through the point.
 - For $z=x^2-y^2$ the origin has $K=-4$ and its tangent-plane section is the pair of diagonals. At a point with $K=0$ no such two-arc conclusion follows: at the origin $z=x^3-3xy^2$ cuts its tangent plane in three distinct lines, whereas $z=(x^2+y^2)^2$ touches it only at the origin.
-- A smooth convex function on the ambient space has no **strict** local maximum on the interior of a strictly saddle surface. A nonzero gradient at a restricted maximum would give a supporting tangent plane; a zero gradient of the convex function gives an ambient minimum instead.
+- A smooth convex function on the ambient space has no **strict** local maximum on the interior of a strictly saddle surface. Strictness matters here: a constant convex function has non-strict local maxima. A nonzero gradient at a restricted maximum would give a supporting tangent plane; a zero gradient of the convex function gives an ambient minimum instead.
 - Let a regular closed asymptotic curve on a smooth height graph project to a simple closed plane curve. If $K<0$ along a neighbourhood of the lifted curve, the closed region enclosed by the projection is not star-shaped: no point of it sees all of it by segments contained in the region.
 
 ## Depends on
@@ -24,6 +24,6 @@ At an interior point of negative Gaussian curvature a sheet crosses its tangent 
 
 ## Sources
 
-- A. Petrunin and S. Zamora Barrera, [*What is differential geometry?*, v7](https://arxiv.org/pdf/2012.11814v7), §§13A–B, pp. 110–111, exercises 13.2–13.5 and hints p. 198.
+- A. Petrunin and S. Zamora Barrera, [*What is differential geometry?*, v7](https://arxiv.org/pdf/2012.11814v7), §§13A–B, pp. 110–111, exercises 13.2–13.5 and hints p. 198. The maximum assertion uses the strict form of exercise 13.3.
 - F. Paulin, [*Introduction topologique à la géométrie*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf), 2025–26, §8.4.2, pp. 333–335 (hyperbolic and degenerate contact); 2023 final, problem III, p. 374 and pp. 412–413 (tangent planes and rulings on $z=xy$).
 - J. W. Robbin and D. A. Salamon, [*Introduction to Differential Geometry*](https://web.archive.org/web/20120526142843id_/http://www.math.ethz.ch:80/~salamon/PREPRINTS/diffgeo.pdf), 12 January 2011, §4.3.4, exercise 4.36 and figure 4.1, pp. 188–189.

@@ -1,6 +1,6 @@
 # Detecting saddle surfaces by planar caps
 
-A loop in a plane is not by itself an obstruction to being saddle. What matters is whether the loop cuts out a disc on the surface whose interior rises entirely above the plane, or falls entirely below it.
+A smooth surface is saddle if and only if it contains no planar cap: a disc whose boundary lies in a plane and whose interior stays strictly on one side. A planar loop alone is no obstruction.
 
 ## Expansion
 

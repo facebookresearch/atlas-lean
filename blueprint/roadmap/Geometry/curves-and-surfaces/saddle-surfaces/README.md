@@ -6,4 +6,4 @@ On a smooth saddle surface in Euclidean three-space the principal curvatures hav
 - [How the boundary constrains a saddle surface](boundary-bounds.md)
 - [Detecting saddle surfaces by planar caps](planar-caps.md)
 - [Area and the missing rim of a pseudosphere](pseudospherical-end.md)
-- [Height and projection of entire saddle graphs](height-and-projection.md)
+- [Height and projection of entire strictly saddle graphs](height-and-projection.md)

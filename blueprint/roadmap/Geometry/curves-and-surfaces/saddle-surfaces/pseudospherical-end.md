@@ -1,6 +1,6 @@
 # Area and the missing rim of a pseudosphere
 
-The tractrix pseudosphere is a strictly saddle surface with a finite area and two quite different ends. One runs out to infinite height; the other approaches an omitted circle after a finite meridian length. Constant curvature $-1$ here does not make the surface the complete hyperbolic plane.
+The tractrix pseudosphere swept out for $t>0$, with its rim circle omitted, is a strictly saddle surface of area $2\pi$ with two different ends. One runs out to infinite height; the other approaches an omitted circle after a finite meridian length. Constant curvature $-1$ here does not make the surface the complete hyperbolic plane.
 
 ## Expansion
 
@@ -16,6 +16,11 @@ The tractrix pseudosphere is a strictly saddle surface with a finite area and tw
 - [Sectional curvature of a tangent plane](../../riemannian-geometry/curvature-of-riemannian-manifolds/sectional-curvature.md)
 - [Area as Riemannian volume](../../riemannian-geometry/riemannian-volume/riemannian-volume.md)
 - [Length from the speed of a meridian](../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
+
+## Proof depends on
+
+- [Profiles with prescribed or bounded curvature](../surfaces-of-revolution/curvature-models.md)
+- [Reading lengths from a pair of parameters](../smooth-embedded-surface-patches/length-in-parameters.md)
 
 ## Sources
 

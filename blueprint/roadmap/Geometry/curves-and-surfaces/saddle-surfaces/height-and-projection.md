@@ -1,4 +1,4 @@
-# Height and projection of entire saddle graphs
+# Height and projection of entire strictly saddle graphs
 
 A smooth graph over the whole plane is complete for its induced distance: an intrinsically Cauchy sequence is Euclidean Cauchy, its limit is on the closed graph, and intrinsic distance induces the surface topology. If the graph also has negative Gaussian curvature everywhere, it cannot stay between two fixed heights. This is Bernstein’s height theorem for strictly saddle graphs; it makes no zero-mean-curvature assumption.
 
@@ -18,6 +18,9 @@ For the last assertion, a vertical tangent plane would cut the sheet in four bra
 - [Convex hull containment for compact pieces](boundary-bounds.md)
 
 ## Proof depends on
+
+- [Regular heights and exceptional plane slices](../smooth-embedded-surface-patches/slicing-by-planes.md)
+- [First-order contact and differentiation along a sheet](../smooth-embedded-surface-patches/contact-and-velocity.md)
 
 - [Regular values for smooth height functions in charts](../../differential-topology/sard-s-theorem/sard-euclidean-open.md)
 - [Local graphs at regular levels](../../differential-topology/regular-level-sets/regular-level-set-local-graph.md)
