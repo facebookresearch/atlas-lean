@@ -35,8 +35,6 @@ private abbrev c := ComplexShape.down ℕ
 private def incoming : Z ⟶ V := ModuleCat.ofHom (LinearMap.inl ℚ ℚ (ℚ × ℚ))
 private def outgoing : V ⟶ Z := ModuleCat.ofHom
   ((LinearMap.snd ℚ ℚ ℚ).comp (LinearMap.snd ℚ ℚ (ℚ × ℚ)))
-private def middle : V ⟶ Z := ModuleCat.ofHom
-  ((LinearMap.fst ℚ ℚ ℚ).comp (LinearMap.snd ℚ ℚ (ℚ × ℚ)))
 
 private def X : ℕ → MC
   | 1 => V
@@ -55,10 +53,13 @@ private def K : ChainComplex MC ℕ := ChainComplex.of X differential (by
     apply LinearMap.ext
     intro x
     rfl
-  | succ n => cases n <;> exact CategoryTheory.Limits.zero_comp _)
+  | succ n => cases n <;> exact CategoryTheory.Limits.zero_comp)
 
-private theorem d10 : K.d 1 0 = outgoing := ChainComplex.of_d X differential _ 0
-private theorem d21 : K.d 2 1 = incoming := ChainComplex.of_d X differential _ 1
+private theorem d10 : K.d 1 0 = outgoing := ChainComplex.of_d X differential 0
+private theorem d21 : K.d 2 1 = incoming := ChainComplex.of_d X differential 1
+
+private def middle : K.X 1 ⟶ Z := ModuleCat.ofHom
+  ((LinearMap.fst ℚ ℚ ℚ).comp (LinearMap.snd ℚ ℚ (ℚ × ℚ)))
 
 private def boundaryPoint : K.X 1 := (1, (0, 0))
 private def middlePoint : K.X 1 := (0, (1, 0))
@@ -104,15 +105,15 @@ private theorem detector_projection : K.homologyπ 1 ≫ detector = K.iCycles 1 
     (CokernelCofork.ofπ (K.iCycles 1 ≫ middle) detector_boundary) WalkingParallelPair.one
 
 private theorem middleClass_value : detector.hom middleClass = (1 : ℚ) := by
-  have h := ConcreteCategory.congr_hom detector_projection ((K.sc 1).cyclesMk
-    middlePoint middle_cycle)
-  change detector.hom middleClass = middle.hom
-    ((K.iCycles 1).hom ((K.sc 1).cyclesMk middlePoint middle_cycle)) at h
-  rw [moduleCat_iCycles_cyclesMk] at h
-  exact h
+  let z : K.cycles 1 := (K.sc 1).cyclesMk middlePoint middle_cycle
+  have hz : (K.iCycles 1).hom z = middlePoint :=
+    moduleCat_iCycles_cyclesMk K 1 middlePoint middle_cycle
+  have h := ConcreteCategory.congr_hom detector_projection z
+  change detector.hom middleClass = middle.hom ((K.iCycles 1).hom z) at h
+  exact h.trans (congrArg middle.hom hz)
 
 example : boundaryPoint ≠ (0 : K.X 1) := by
-  change (1, (0, 0) : ℚ × (ℚ × ℚ)) ≠ 0
+  change ((1, (0, 0)) : ℚ × (ℚ × ℚ)) ≠ 0
   intro h
   exact one_ne_zero (congrArg Prod.fst h)
 
@@ -142,7 +143,10 @@ example : (K.sc 1).g noncyclePoint ≠ 0 := by
 
 example : detector.hom (moduleCatCycleClass K 1 ((2 : ℚ) • middlePoint)
     (((K.sc 1).g.hom.map_smul 2 middlePoint).trans (by rw [middle_cycle, smul_zero]))) = 2 := by
-  rw [moduleCatCycleClass_smul, map_smul, middleClass_value]
+  rw [moduleCatCycleClass_smul, map_smul]
+  have h : detector.hom (moduleCatCycleClass K 1 middlePoint middle_cycle) = 1 :=
+    middleClass_value
+  rw [h]
   exact mul_one 2
 
 end MathlibExtTest.ConcreteCycleClass
