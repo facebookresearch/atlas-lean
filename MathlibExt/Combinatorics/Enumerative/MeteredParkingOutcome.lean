@@ -10,7 +10,17 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.MeteredParkingFunctions
 
-/-! # Computing metered parking outcomes -/
+/-!
+# Computing metered parking outcomes
+
+## References
+
+* Spencer Daugherty, Pamela E. Harris, Ian Klein, and Matt McClinton, *Metered Parking Functions*,
+  INTEGERS 25 (2025), Article A73, Section 1 (the metered parking scheme).
+* The one-arrival calculation generalizes the fold-append calculation in
+  `meteredOutcome_one_append` in `MathlibExt.Combinatorics.Enumerative.OneMeteredParkingFunctions`
+  from meter length one to every meter length.
+-/
 
 namespace MetaMathlibExt
 
