@@ -58,6 +58,7 @@ Let `f : M → N` be a `C^n` submersion at every point, in the sense of Mathlib'
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Theorem 4.26, Proposition 4.28 and
   Theorems 4.29, 4.30 and 4.31.
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
