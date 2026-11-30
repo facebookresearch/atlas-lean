@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.Recurrences.CircuitArray
 import MathlibExt.NumberTheory.Recurrences.CircuitArrayM
+import MathlibExt.NumberTheory.Recurrences.CircuitArrayXRowOneReduction
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -28,8 +29,8 @@ Table 2, not the row-zero denominator printed in Corollary 4.5.
   Corollary 4.5 (with the denominator corrected from Table 2).
 - ATLAS: `MathlibExt.NumberTheory.Recurrences.CircuitArrayM`, `circuitArrayM_row_one` and
   `circuitArrayM_row_one.rightEdge_value` (the right-edge reduction); and
-  `MathlibExt.NumberTheory.Recurrences.CircuitArray`, `circuitArrayX_row_zero` (the
-  polynomial-evaluation argument for nonsingularity).
+  `MathlibExt.NumberTheory.Recurrences.CircuitArray`, `circuitArrayX_front_nonsingular` (the
+  polynomial-evaluation argument extracted from `circuitArrayX_row_zero`).
 -/
 
 namespace MetaMathlibExt
@@ -52,37 +53,24 @@ public theorem circuitArrayX_row_one (s : ℕ) (hs : 2 ≤ s) :
   obtain ⟨k, rfl⟩ : ∃ k, s = k + 2 := ⟨s - 2, by omega⟩
   let bdry (m : ℕ) := if m = 1 then some ((x - 3) / x) else none
   have hX : x ≠ 0 := RatFunc.X_ne_zero
-  have hc (n : ℕ) : 3 / x ≠ 3 * 9 ^ n := by
-    intro h
-    have h' : (9 : RatFunc ℚ) ^ n * x = 1 := by
-      apply mul_left_cancel₀ (show (3 : RatFunc ℚ) ≠ 0 by norm_num)
-      simpa only [mul_assoc, mul_one] using ((div_eq_iff hX).mp h).symm
-    have hp : (9 : Polynomial ℚ) ^ n * Polynomial.X = 1 := by
-      apply RatFunc.algebraMap_injective ℚ
-      simpa only [map_mul, map_pow, map_one, RatFunc.algebraMap_X, map_ofNat] using h'
-    simpa using congrArg (Polynomial.eval 0) hp
   have hstart : (bdry 1).getD (2 / 3) = 1 - 3 / x := by
     simp only [bdry, ite_true, Option.getD_some]
     field_simp
   obtain ⟨_, hR, hB⟩ := circuitGrid_eq_one bdry (k + 1)
   -- At diagonal k + 1 only the left edge has changed; both neighbors on diagonal k + 2 are all-one.
-  change circuitArrayOf bdry 1 (k + 2) = _
-  rw [circuitArrayOf, show 2 * (k + 2) - 1 = 2 * k + 3 by omega,
-    show k + 2 - (1 + 1) / 2 = k + 1 by omega, ite_eq_right (by decide),
-    circuitGrid_succ_right bdry (k + 1) (2 * k + 3) (k + 1) (by omega),
-    circuitGrid_eq_one_fun bdry (k + 1) (2 * k + 3) (k + 1 + 1) le_rfl (by omega),
-    circuitGrid_eq_one_fun bdry (k + 1) (2 * k + 3 + 1) (k + 1 + 1) le_rfl (by omega)]
-  simp only [circuitRightEdge, circuitLeftArm, circuitRightArm, circuitTopArm]
-  rw [hR _ _ le_rfl (by omega), hB _ _ le_rfl (by omega),
-    circuitGrid_front bdry (3 / x) hstart hc k _ (by omega),
+  rw [circuitArrayX_row_one_reduce]
+  rw [circuitGrid_eq_one_fun bdry (k + 1) (2 * k + 3) (k + 2) (by omega) (by omega),
+    circuitGrid_eq_one_fun bdry (k + 1) (2 * k + 4) (k + 2) (by omega) (by omega),
+    hR _ _ le_rfl (by omega), hB _ _ le_rfl (by omega),
+    circuitGrid_front bdry (3 / x) hstart circuitArrayX_front_nonsingular k _ (by omega),
     show ((↑(k + 2) : ℤ) - 2) = (k : ℤ) by omega, zpow_natCast]
   have hq : (9 : RatFunc ℚ) ^ k ≠ 0 := pow_ne_zero _ (by norm_num)
   have hd : 1 - 3 / x + 3 * 9 ^ k - 1 ≠ 0 := by
     rw [show 1 - 3 / x + 3 * 9 ^ k - 1 = 3 * 9 ^ k - 3 / x by ring]
-    exact sub_ne_zero.mpr (hc k).symm
+    exact sub_ne_zero.mpr (circuitArrayX_front_nonsingular k).symm
   have hden : 3 * 9 ^ k * x - 3 ≠ 0 := by
     intro h
-    exact hc k ((div_eq_iff hX).mpr (sub_eq_zero.mp h).symm)
+    exact circuitArrayX_front_nonsingular k ((div_eq_iff hX).mpr (sub_eq_zero.mp h).symm)
   calc
     _ = (9 * 9 ^ k - 1 + (1 - 3 / x)) / (3 * ((1 - 3 / x) + 3 * 9 ^ k - 1)) := by
       simpa only [sub_sub_cancel] using
