@@ -66,6 +66,14 @@ example : wordsWithAscents 2 = { [0, 1, 2, 0], [0, 1, 2, 1], [0, 1, 2, 2] } := b
   simp only [wordsWithAscents, wordAscents_eq_countP_zip]
   decide
 
+-- This ascent sequence has no 001, but its final three letters form 210.
+example : IsAscentSeq [0, 1, 2, 1, 0] ∧ wordAscents [0, 1, 2, 1, 0] = 2 ∧
+    (([0, 1, 2, 1, 0] : List ℕ).sublistsLen 3).all (fun
+      | [x, y, z] => decide (¬ (x = y ∧ y < z))
+      | _ => true) = true ∧ ¬ Avoids001210 [0, 1, 2, 1, 0] := by
+  simp only [isAscentSeq_iff_all, wordAscents_eq_countP_zip, avoids001210_iff_sublistsLen_all]
+  decide
+
 end
 
 end MathlibExt.Combinatorics.Enumerative.RascalNumbersWanted
