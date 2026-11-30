@@ -8,7 +8,7 @@ $n = \ell^m$ for an integer $m \ge 1$. Write $A_n(k)$ for the group of points of
    acting on $A$ by translations, makes it a Galois covering with group $A_n(k)$: the morphism
    $A \times A_n(k) \to A \times_{n_A, A, n_A} A$, $(a, x) \mapsto (a, a + x)$, is an isomorphism.
 2. Let $\pi_1(A, 0)$ be the
-   [étale fundamental group](../etale-fundamental-group-and-first-cohomology.md)
+   [étale fundamental group](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md)
    at a geometric point over $0$. The fibre of $n_A$ over $0$ is $A_n(k)$, and
    $\rho_n(\gamma) = \gamma \cdot 0$ defines a continuous homomorphism
    $\rho_n \colon \pi_1(A, 0) \to A_n(k)$, which is surjective. For $1 \le j \le m$,
@@ -34,7 +34,7 @@ forces $f = 0$ as $\rho_n$ is surjective.
 ## Depends on
 
 - [Abelian scheme](../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
-- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group-and-first-cohomology.md),
+- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
   for $\pi_1(A, 0)$ and $H^1(A_{\mathrm{et}}, \mathbb{Z}/n\mathbb{Z})$
 
 ## Proof depends on
@@ -44,16 +44,23 @@ forces $f = 0$ as $\rho_n$ is surjective.
   and 3)
 - [Homomorphisms of abelian schemes and commutativity](../../abelian-varieties/homomorphisms-of-abelian-schemes.md), for the
   commutativity of $A$
-- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group-and-first-cohomology.md),
+- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
   for the classification of finite étale coverings, the transitivity of the action on the fibre of a
   connected covering (its item 1), and the identification of $H^1$ (its item 2)
 
 ## Sources
 
-- J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008), <https://www.jmilne.org/math/CourseNotes/AV.pdf>: Chapter I, Theorem 7.2, p. 33, and Remark 7.3, p. 34; §12, the paragraph after Theorem
-  12.1, p. 55 (multiplication by $\ell^n$ is a finite étale covering with group of covering
+- J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008), <https://www.jmilne.org/math/CourseNotes/AV.pdf>: Chapter I, Theorem 7.2, p. 33, and Remark 7.3, p. 34; §12, the proof of Theorem
+  12.1, in the paragraph after its statement, p. 55 (multiplication by $\ell^n$ is a finite étale covering with group of covering
   transformations $A_{\ell^n}(k)$, the epimorphism $\pi_1(A, 0) \to A_{\ell^n}(k)$, with a reference
   to Milne's *Étale Cohomology*, I 5, its limit $\pi_1(A, 0) \to T_\ell A$, and the injection
   $\operatorname{Hom}_{\mathbb{Z}_\ell}(T_\ell A, \mathbb{Z}_\ell) \to H^1(A, \mathbb{Z}_\ell)$).
 - J. S. Milne, *Étale Cohomology*, Princeton University Press, 1980: I 5, as cited by Milne,
   *Abelian Varieties*, p. 55 (not read).
+- J. S. Milne, *Lectures on Étale Cohomology*, version 2.21 (2013),
+  <https://www.jmilne.org/math/CourseNotes/LEC.pdf>: Chapter I, §3, p. 27 (the action of
+  $\pi_1(X, \bar x)$ on the fibre of a finite étale covering is continuous for the discrete topology, and
+  Theorem 3.1), and §11, Example 11.3, p. 78, for the continuity of $\rho_n$.
+- A. Grothendieck, M. Raynaud, *Revêtements étales et groupe fondamental (SGA 1)*, arXiv:math/0206203:
+  Exposé V, Proposition 5.3 (an object of a Galois category is connected exactly when the fundamental
+  group acts transitively on its fibre) and Proposition 5.5, for the general form.
