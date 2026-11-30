@@ -5,8 +5,8 @@ Names and auxiliary definitions may be refined as the implementation model
 matures, but weakening either conclusion requires explicit human approval.
 
 The subject is a Lean model transcribed from CPython's pinned `listobject.c`.
-The correspondence between that model and C is established by cited,
-human-reviewed transcription, not by a machine-checked C refinement proof.
+The correspondence between that model and C rests on a transcription that cites
+the C it transcribes, not on a machine-checked C refinement proof.
 
 ## Selected platform and input domain
 

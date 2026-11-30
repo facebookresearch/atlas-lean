@@ -146,9 +146,9 @@ merge-cost accounting do not.  Both forward and reverse modes are covered.
 Key-function evaluation, exception-raising or stateful comparisons, mutation
 during sorting, allocation failure, interpreter reentrancy, compiler
 correctness, and runtime behavior below C are outside scope.  These theorems
-concern the Lean model.  Its correspondence to the pinned C is supported by
-machine-verified source excerpts and human-reviewed transcription, not by a
-machine-checked C-refinement proof.
+concern the Lean model.  Its correspondence to the pinned C rests on
+machine-verified source excerpts and a transcription whose nodes each cite the C
+they transcribe, not on a machine-checked C-refinement proof.
 
 **Key storage for short keyed sorts.** The model keeps the list being sorted
 and the merge scratch storage in two separate stores. In C, a keyed sort of

@@ -69,8 +69,8 @@ checks of the same concrete predicates and expected results. They introduce no
 theorem axioms and are not production proof dependencies. Other kernel-checked
 boundary examples retain their propositions in the matching test modules.
 These execution witnesses do not themselves prove correspondence to the pinned
-C implementation; source excerpts and the original transcription-review record
-remain separate evidence with the documented claim boundary.
+C implementation; the source excerpts and the transcription chapter's citations
+of the C remain separate evidence, within the documented claim boundary.
 
 Build and execute the clients with:
 

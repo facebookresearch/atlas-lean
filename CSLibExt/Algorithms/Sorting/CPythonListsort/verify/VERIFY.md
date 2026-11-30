@@ -46,10 +46,11 @@ and the twelve original propositions are in
 - `verify_citations.py` confirms that every `path:line` citation in this
   development's Markdown resolves to an existing, non-blank line, and that
   the roadmap trust ledger cites each of the twelve regressions at its
-  `def … : IO Unit :=` line. The integration updated the roadmap's citations
-  to their current targets: it corrected the eight-line offset from the
-  license header, which the standalone sources lack, and retargeted citations
-  of tests that moved or became `IO Unit` checks.
+  `def … : IO Unit :=` line. The integration kept the roadmap's `path:line`
+  convention and updated citations where needed, including the eight-line
+  license-header shift, which the standalone sources lack, and the citations
+  of tests that moved or became `IO Unit` checks. A cited line is not always
+  the cited declaration's own line.
 
 ### Compatibility notes for reviewers
 

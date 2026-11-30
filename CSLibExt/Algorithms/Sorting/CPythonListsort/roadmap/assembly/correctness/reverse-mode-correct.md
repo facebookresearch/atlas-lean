@@ -55,8 +55,8 @@ does not pretend that the C performs a second keyed two-phase reversal.  The
 phase trace still returns a paired-snapshot semantic update rather than a
 literal intermediate separate-array C store; that declared abstraction
 boundary is documented at
-`Assembly/ReverseSliceSafety.lean:91` and remains part of the
-human-reviewed C-to-model transcription, not a machine-checked C refinement.
+`Assembly/ReverseSliceSafety.lean:91` and remains part of the C-to-model
+transcription, not a machine-checked C refinement.
 
 ## Depends on
 
