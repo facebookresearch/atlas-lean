@@ -18,7 +18,7 @@ public import Mathlib.RingTheory.Localization.LocalizationLocalization
 Let `A` be a commutative ring, `f ∈ A[x, y]` (as `MvPolynomial (Fin 2) A`) and
 `B = A[x, y] / (f)`. If `q` is a prime of `B` not containing the image of a partial derivative
 `∂f/∂x_i`, then `B` is smooth over `A` at `q`
-(`MvPolynomial.isSmoothAt_quotient_span_singleton_of_pderiv_notMem`).
+(`MvPolynomial.isSmoothAt_planeCurve_of_pderiv_notMem`).
 
 The proof localizes at the image `g` of `∂f/∂x_i`: the presentation of `B` with the single
 relation `f`, composed with the presentation of the localization `B[1/g]`, is submersive, since
@@ -33,8 +33,8 @@ namespace MvPolynomial
 variable {A : Type*} [CommRing A]
 
 /-- The localization of `A[x, y] / (v ())` away from the image of a partial derivative of
-`v ()` is smooth over `A`; stated for the ideal spanned by the range of `v : Unit → A[x, y]`, the
-form `Algebra.PreSubmersivePresentation.naive` takes. -/
+`v ()` is formally smooth over `A`; stated for the ideal spanned by the range of
+`v : Unit → A[x, y]`, the form `Algebra.PreSubmersivePresentation.naive` takes. -/
 private lemma formallySmooth_localizationAway_pderiv (v : Unit → MvPolynomial (Fin 2) A)
     (i : Fin 2) :
     Algebra.FormallySmooth A (Localization.Away
@@ -68,12 +68,20 @@ does not contain the image of the partial derivative `∂f/∂x_i` (`MvPolynomia
 some `i`, then `B` is smooth over `A` at `q`. With `i = 1` this is: `A → B` is smooth at `q` if
 `f_y ∉ q`; with `i = 0`, if `f_x ∉ q`.
 
-This is the converse direction of item 2 of the Jacobian criterion for a plane curve over a ring;
-the differentials of `B` are described by `MvPolynomial.kaehlerDifferential_planeCurve`.
+This is the "if" direction of the Jacobian criterion, The Stacks Project, Lemma 10.137.15
+(Tag 00TE), for one equation in two variables, but without that lemma's hypothesis that `B` is a
+relative global complete intersection. With `g` the image of `∂f/∂x_i`,
+`B[1/g] = A[x, y, t]/(f, t g - 1)` is standard smooth (Definition 10.137.5, Tag 00T6): the
+determinant of the partial derivatives of `f` and `t g - 1` with respect to `x_i` and `t` is `g²`,
+a unit. So `B[1/g]` is smooth over `A` (Lemma 10.137.6 (1), Tag 00T7), and as `g ∉ q`, `A → B` is
+smooth at `q` in the sense of Definition 10.137.10 (Tag 00TB). The differentials of `B` are
+described by `MvPolynomial.kaehlerDifferential_planeCurve`.
 
-Source: The Stacks Project, Lemma 10.137.15 (Tag 00TE), the Jacobian criterion for relative
-global complete intersections, here for one relation in two variables. -/
-theorem isSmoothAt_quotient_span_singleton_of_pderiv_notMem (f : MvPolynomial (Fin 2) A)
+Source: The Stacks Project, read on its website on 30 November 2026, whose source repository
+<https://github.com/stacks/stacks-project> was then at commit
+`a04446e57ec1fbc252a871afcec7752fb2807b14` (28 July 2026): Lemma 10.137.15 (Tag 00TE),
+Definition 10.137.5 (Tag 00T6), Lemma 10.137.6 (Tag 00T7) and Definition 10.137.10 (Tag 00TB). -/
+theorem isSmoothAt_planeCurve_of_pderiv_notMem (f : MvPolynomial (Fin 2) A)
     (i : Fin 2) (q : Ideal (MvPolynomial (Fin 2) A ⧸ Ideal.span {f})) [q.IsPrime]
     (hq : Ideal.Quotient.mk (Ideal.span {f}) (pderiv i f) ∉ q) :
     Algebra.IsSmoothAt A q := by
