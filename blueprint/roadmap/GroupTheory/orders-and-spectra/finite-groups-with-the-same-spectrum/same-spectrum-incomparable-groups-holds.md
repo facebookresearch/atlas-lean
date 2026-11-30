@@ -9,8 +9,7 @@ There exist finite groups $G_1$ and $G_2$ such that:
 - $G_1$ is not isomorphic to a subgroup of $G_2$ or to a quotient of a normal subgroup of $G_2$,
   and $G_2$ is not isomorphic to a subgroup of $G_1$ or to a quotient of a normal subgroup of $G_1$.
 
-The bound on orders says that only finitely many finite groups have spectrum $\pi_e(G_1)$, up to
-isomorphism. The Kourovka Archive gives the example $G_1 = L_{15}(2^{60}).3$ and
+The Kourovka Archive gives the example $G_1 = L_{15}(2^{60}).3$ and
 $G_2 = L_{15}(2^{60}).5$ (Grechkoseeva).
 
 ## Sources
