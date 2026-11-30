@@ -13,3 +13,6 @@
 - [SI infection on a dynamic partnership network](si-infection-on-a-dynamic-partnership-network/README.md)
 - [SIS epidemics on hypergraphs](sis-epidemics-on-hypergraphs/README.md)
 - [Discrete-time approximation of Markovian contagion](discrete-time-approximation-of-markovian-contagion/README.md)
+- [Epidemic spread through a transportation hub](epidemic-spread-through-a-transportation-hub/README.md)
+- [Residence-tracked metapopulation models](residence-tracked-metapopulation-models/README.md)
+- [Urban–satellite metapopulation SIR model](urban-satellite-metapopulation-sir-model/README.md)

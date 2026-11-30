@@ -17,3 +17,4 @@
 - [Parameter regions for multistationarity via positive parameterizations](parameter-regions-for-multistationarity-via-positive-parameterizations.md)
 - [Chemical organization theory](chemical-organization-theory/README.md)
 - [Autocatalytic sets and RAF theory](autocatalytic-sets-and-raf-theory/README.md)
+- [Reaction network inference from mass-action ODEs](reaction-network-inference-from-mass-action-odes/README.md)

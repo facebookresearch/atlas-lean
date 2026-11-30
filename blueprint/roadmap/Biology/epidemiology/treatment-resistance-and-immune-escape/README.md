@@ -11,3 +11,8 @@ Transmission and within-host models under treatment and vaccination: competition
 - [Within-host effector T-cell model](within-host-effector-t-cell-model/README.md)
 - [Within-host viral dynamics with receptor depletion and CTL response](within-host-viral-dynamics-with-receptor-depletion-and-ctl-response/README.md)
 - [Multiscale within- and between-host transmission models](multiscale-within-and-between-host-transmission-models/README.md)
+- [Immunity-status-structured models with waning and boosting](immunity-status-structured-models-with-waning-and-boosting/README.md)
+- [Imperfect vaccination compartmental models](imperfect-vaccination-compartmental-models/README.md)
+- [Pulse vaccination strategy](pulse-vaccination-strategy/README.md)
+- [Vertical transmission and leaky vaccination](vertical-transmission-and-leaky-vaccination/README.md)
+- [Waning and boosting of immune status](waning-and-boosting-of-immune-status/README.md)
