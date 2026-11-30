@@ -77,6 +77,8 @@ local instance : ∀ (W X Y Z : GradedObject ℤ M),
   intros
   infer_instance
 
+private instance instUnitComonObjForConvolutionClient : ComonObj I := ComonObj.instTensorUnit H
+
 private abbrev diagram : Discrete (Fin 3) ⥤ Mon H :=
   Discrete.functor (fun _ => Mon.mk I)
 
@@ -108,7 +110,7 @@ private def valueHom (v : Fin 3 → ℤ) : I ⟶ A :=
 private lemma valueHom_projection (v : Fin 3 → ℤ) (i : Fin 3) :
     valueHom v ≫ projectionHom i = (v i) • 𝟙 I := by
   change limit.lift underlying (valueCone v) ≫ limit.π underlying ⟨i⟩ = _
-  exact limit.lift_π _ _ _
+  exact limit.lift_π (valueCone v) ⟨i⟩
 
 private abbrev valueCochain (v : Fin 3 → ℤ) : HomComplex.Cochain I A 0 :=
   HomComplex.Cochain.ofHom (valueHom v)
@@ -287,7 +289,9 @@ example : product (product f g) h = product f (product g h) ∧
           projection_value secondWeights 2,
       show projection 2 h = thirdWeights 2 • scalarUnit from
           projection_value thirdWeights 2]
-    rw [product_scalar_units, product_scalar_units, scalarProbe_smul, scalarProbe_unit]
+    rw [product_scalar_units (firstWeights 2) (secondWeights 2)]
+    rw [product_scalar_units (firstWeights 2 * secondWeights 2) (thirdWeights 2)]
+    rw [scalarProbe_smul, scalarProbe_unit]
     norm_num [firstWeights, secondWeights, thirdWeights]
 
 private abbrev coefficientUnit : HomComplex.Cochain I A 0 :=
@@ -297,15 +301,24 @@ example : measure 2 (product coefficientUnit f) = 3 ∧
     measure 2 (product f coefficientUnit) = 3 := by
   have hl : product coefficientUnit f = f := CochainComplex.conv_one_left f
   have hr : product f coefficientUnit = f := CochainComplex.conv_one_right f
-  rw [hl, hr]
-  norm_num [f, measure_value, firstWeights]
+  constructor
+  · rw [hl]
+    norm_num [f, measure_value, firstWeights]
+  · rw [hr]
+    norm_num [f, measure_value, firstWeights]
 
 example : HomComplex.δ 0 1 (product f g) = 0 := by
-  have hleibniz := CochainComplex.conv_leibniz f g
-  simpa only [f, g, valueCochain, product, HomComplex.δ_ofHom,
-    CochainComplex.tensorCochain_zero_left, CochainComplex.tensorCochain_zero_right,
-    HomComplex.Cochain.comp_zero, HomComplex.Cochain.zero_comp,
-    smul_zero, add_zero] using hleibniz
+  have hf : HomComplex.δ 0 (0 + 1) f = 0 :=
+    HomComplex.δ_ofHom (valueHom firstWeights)
+  have hg : HomComplex.δ 0 (0 + 1) g = 0 :=
+    HomComplex.δ_ofHom (valueHom secondWeights)
+  have hleibniz := CochainComplex.conv_leibniz (R := ℤ) (C := I) (A := A) f g
+  rw [hf, hg] at hleibniz
+  simp only [CochainComplex.tensorCochain_zero_left,
+    CochainComplex.tensorCochain_zero_right, HomComplex.Cochain.comp_zero,
+    HomComplex.Cochain.zero_comp, smul_zero, add_zero] at hleibniz
+  change HomComplex.δ ((0 : ℤ) + 0) (((0 : ℤ) + 0) + 1) (conv f g) = 0
+  exact hleibniz
 
 private def permutationCone (e : Equiv.Perm (Fin 3)) : Cone diagram where
   pt := algebra
@@ -340,6 +353,7 @@ private lemma valueHom_permutation (v : Fin 3 → ℤ) (e : Equiv.Perm (Fin 3)) 
   change (valueHom v ≫ permutation e) ≫ projectionHom j.as =
     valueHom (v ∘ e) ≫ projectionHom j.as
   rw [Category.assoc, permutation_projection, valueHom_projection, valueHom_projection]
+  rfl
 
 private lemma post_value (v : Fin 3 → ℤ) (e : Equiv.Perm (Fin 3)) :
     post e (valueCochain v) = valueCochain (v ∘ e) := by
