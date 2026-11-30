@@ -44,9 +44,9 @@ def IsTotallyMixedNash {ι : Type*} [Fintype ι] [DecidableEq ι] {A : ι → Ty
 nonempty pure action sets and real costs `c`, a profile `σ` of independent mixed strategies is
 totally mixed Nash exactly when no unilateral mixed deviation lowers a player's expected cost
 and every pure action of every player has positive weight. -/
-theorem isTotallyMixedNash_iff_forall_cost_le {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {A : ι → Type*} [∀ i, Fintype (A i)] [∀ i, Nonempty (A i)] (c : ι → (∀ j, A j) → ℝ)
-    (σ : ∀ i, StdSimplex ℝ (A i)) :
+theorem isTotallyMixedNash_iff_forall_cost_le_and_weights_pos {ι : Type*} [Fintype ι]
+    [DecidableEq ι] {A : ι → Type*} [∀ i, Fintype (A i)] [∀ i, Nonempty (A i)]
+    (c : ι → (∀ j, A j) → ℝ) (σ : ∀ i, StdSimplex ℝ (A i)) :
     IsTotallyMixedNash c σ ↔
       (∀ i (τ : StdSimplex ℝ (A i)),
         expectedPayoff c σ i ≤ expectedPayoff c (Function.update σ i τ) i) ∧

@@ -60,7 +60,8 @@ private theorem boundary_zero : (boundary ()).weights true = 0 := by
 
 -- Both the current cost and every deviation cost are 3. The weights are positive and unequal.
 example : IsTotallyMixedNash flatCost biased := by
-  refine (isTotallyMixedNash_iff_forall_cost_le flatCost biased).mpr ⟨?_, biased_pos⟩
+  refine (isTotallyMixedNash_iff_forall_cost_le_and_weights_pos flatCost biased).mpr
+    ⟨?_, biased_pos⟩
   intro i τ
   cases i
   rw [flat_cost, flat_cost]
@@ -80,7 +81,8 @@ example : IsMixedNash (fun i s => -flatCost i s) boundary := by
 -- Nash alone does not suffice: the point mass gives action true zero weight.
 example : ¬ IsTotallyMixedNash flatCost boundary := by
   intro h
-  have hpos := (isTotallyMixedNash_iff_forall_cost_le flatCost boundary).mp h |>.2 () true
+  have hpos :=
+    (isTotallyMixedNash_iff_forall_cost_le_and_weights_pos flatCost boundary).mp h |>.2 () true
   simp only [boundary_zero, lt_irrefl] at hpos
 
 private theorem unequal_biased_cost : expectedPayoff unequalCost biased () = 4 := by
@@ -100,15 +102,15 @@ private theorem unequal_deviation_cost :
 -- Both weights are positive, but switching to false lowers cost from 4 to 1.
 example : ¬ IsTotallyMixedNash unequalCost biased := by
   intro h
-  have hle := (isTotallyMixedNash_iff_forall_cost_le unequalCost biased).mp h |>.1 ()
-    (StdSimplex.single false)
+  have hle := (isTotallyMixedNash_iff_forall_cost_le_and_weights_pos unequalCost biased).mp h |>.1
+    () (StdSimplex.single false)
   rw [unequal_biased_cost, unequal_deviation_cost] at hle
   norm_num at hle
 
 -- With one available action per player, weight 1 is allowed and no deviation changes the cost.
 example (c : Unit → (Unit → Unit) → ℝ) :
     IsTotallyMixedNash c (fun _ => StdSimplex.single ()) := by
-  apply (isTotallyMixedNash_iff_forall_cost_le c _).mpr
+  apply (isTotallyMixedNash_iff_forall_cost_le_and_weights_pos c _).mpr
   constructor
   · intro i τ
     cases i
