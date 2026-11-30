@@ -22,7 +22,8 @@ social cost is `OPT = min_s C(s)` (`optCost`). For a class `E` of equilibria, vi
 probability distributions on profiles, the *price of anarchy* is `sup_{μ ∈ E} E_μ[C] / OPT` and
 the *price of stability* is `inf_{μ ∈ E} E_μ[C] / OPT`.
 
-Both measures are undefined when `OPT ≤ 0` or when the class is empty, so they are stated as
+Both measures are undefined when `OPT ≤ 0`, when the class is empty, or when a member of
+`E` is not a distribution, so they are stated as
 relations, without division: `IsPriceOfAnarchy cost E ρ` says that `0 < OPT` and that `ρ · OPT`
 is the least upper bound of the expected social costs of the members of `E`. Since `ℝ` has no
 least element, no `ρ` satisfies it for an empty class (`IsPriceOfAnarchy.nonempty`); for a
@@ -241,16 +242,19 @@ theorem isDistribution_of_mem_coarseCorrelatedEquilibria [DecidableEq ι] [∀ i
 social cost `OPT` is positive and `ρ · OPT` is the least upper bound of the expected social costs
 `∑ₛ μ(s) C(s)` of the members `μ` of `E`, that is, `ρ = sup_{μ ∈ E} E_μ[C] / OPT`
 (Koutsoupias and Papadimitriou 1999; Roughgarden 2015, §1). No `ρ` qualifies when `E` is empty
-(`IsPriceOfAnarchy.nonempty`) or when `OPT ≤ 0`: the price of anarchy is then undefined. -/
+(`IsPriceOfAnarchy.nonempty`), when `OPT ≤ 0`, or when a member of `E` is not a distribution:
+the price of anarchy is then undefined. -/
 def IsPriceOfAnarchy [DecidableEq ι] [∀ i, Fintype (S i)] (cost : ι → (∀ i, S i) → ℝ)
     (E : Set ((∀ i, S i) → ℝ)) (ρ : ℝ) : Prop :=
   (∀ μ ∈ E, IsDistribution μ) ∧ 0 < optCost cost ∧
     IsLUB ((fun μ => ∑ s, μ s * socialCost cost s) '' E) (ρ * optCost cost)
 
-/-- `ρ` is the **price of stability** of the class `E`: `OPT` is positive and `ρ · OPT` is the
+/-- `ρ` is the **price of stability** of the class `E` of distributions: `OPT` is positive and
+`ρ · OPT` is the
 greatest lower bound of the expected social costs of the members of `E`, that is,
 `ρ = inf_{μ ∈ E} E_μ[C] / OPT` (Anshelevich et al. 2008). It is undefined when `E` is empty
-(`IsPriceOfStability.nonempty`) or when `OPT ≤ 0`. -/
+(`IsPriceOfStability.nonempty`), when `OPT ≤ 0`, or when a member of `E` is not a
+distribution. -/
 def IsPriceOfStability [DecidableEq ι] [∀ i, Fintype (S i)] (cost : ι → (∀ i, S i) → ℝ)
     (E : Set ((∀ i, S i) → ℝ)) (ρ : ℝ) : Prop :=
   (∀ μ ∈ E, IsDistribution μ) ∧ 0 < optCost cost ∧
@@ -261,8 +265,8 @@ section Measures
 variable [DecidableEq ι] [∀ i, Fintype (S i)] {cost : ι → (∀ i, S i) → ℝ}
   {E E' : Set ((∀ i, S i) → ℝ)} {ρ ρ' r : ℝ}
 
-/-- The price of anarchy is the least upper bound of the ratios `E_μ[C] / OPT` over the class,
-with `OPT > 0`. -/
+/-- The price of anarchy is the least upper bound of the ratios `E_μ[C] / OPT` over the class
+of distributions, with `OPT > 0`. -/
 theorem isPriceOfAnarchy_iff : IsPriceOfAnarchy cost E ρ ↔ (∀ μ ∈ E, IsDistribution μ) ∧
     0 < optCost cost ∧
     IsLUB ((fun μ => (∑ s, μ s * socialCost cost s) / optCost cost) '' E) ρ := by
@@ -297,7 +301,7 @@ theorem isPriceOfAnarchy_iff : IsPriceOfAnarchy cost E ρ ↔ (∀ μ ∈ E, IsD
       rwa [le_div_iff₀ hopt] at hle
 
 /-- The price of stability is the greatest lower bound of the ratios `E_μ[C] / OPT` over the
-class, with `OPT > 0`. -/
+class of distributions, with `OPT > 0`. -/
 theorem isPriceOfStability_iff : IsPriceOfStability cost E ρ ↔ (∀ μ ∈ E, IsDistribution μ) ∧
     0 < optCost cost ∧
     IsGLB ((fun μ => (∑ s, μ s * socialCost cost s) / optCost cost) '' E) ρ := by
