@@ -49,9 +49,9 @@ noncomputable def runMax (v : ι → ℝ) (x : ℕ → ι → ℝ) : ℕ → ℝ
   | 0 => weightedMaxNorm v (x 0)
   | t + 1 => max (runMax v x t) (weightedMaxNorm v (x (t + 1)))
 
-/-- Box radius (p. 191): `G(0) = max (M 0) G₀`; unchanged while `M(t+1) ≤ (1+ε) G(t)`, otherwise
-reset to a grid point `G₀ (1+ε)^k` at least `M(t+1)` (for `G₀ > 0` and `ε > 0`, the least such
-grid point). -/
+/-- Box radius (p. 191): `G(0) = max (M 0) G₀`; unchanged while `M(t+1) ≤ (1+ε) G(t)`,
+otherwise reset by the `sInf` grid rule below. For `G₀ > 0` and `ε > 0`, that reset is the
+least grid point `G₀ (1+ε)^k` at least `M(t+1)`. -/
 noncomputable def boxRadius (G₀ ε : ℝ) (M : ℕ → ℝ) : ℕ → ℝ
   | 0 => max (M 0) G₀
   | t + 1 =>
@@ -173,7 +173,8 @@ theorem le_boxRadius_zero (G₀ ε : ℝ) (M : ℕ → ℝ) : M 0 ≤ boxRadius 
   rw [boxRadius_zero]
   exact le_max_left _ _
 
-/-- If `M` is unbounded above, the box radius grows infinitely often. -/
+/-- For `G₀ > 0` and `ε > 0`, if `M` is unbounded above, the box radius grows infinitely
+often. -/
 theorem frequently_boxRadius_lt_succ (hG₀ : 0 < G₀) (hε : 0 < ε) {M : ℕ → ℝ}
     (hM : ¬ BddAbove (Set.range M)) :
     ∃ᶠ t in atTop, boxRadius G₀ ε M t < boxRadius G₀ ε M (t + 1) := by
