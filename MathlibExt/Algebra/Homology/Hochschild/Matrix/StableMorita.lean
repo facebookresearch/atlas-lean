@@ -329,24 +329,25 @@ theorem finiteTransitionAt_comp_trace {r s : ℕ} (h : r ≤ s) :
 
 private theorem zeroExtend_corner {r s : ℕ} (h : r ≤ s) {N : Type*}
     [AddCommGroup N] [Module k N] (x : N) :
-    Matrix.zeroExtend (Nat.succ_le_succ h) (cornerLinear k (Fin (r + 1)) 0 x) =
-      cornerLinear k (Fin (s + 1)) 0 x := by
+    Matrix.zeroExtend (Nat.succ_le_succ h) (Matrix.singleLinearMap k (0 : Fin (r + 1)) 0 x) =
+      Matrix.singleLinearMap k (0 : Fin (s + 1)) 0 x := by
   ext i l
   by_cases hi : i.val < r + 1
   · by_cases hl : l.val < r + 1
-    · simp only [Matrix.zeroExtend_apply, hi, hl, ↓reduceDIte, cornerLinear_apply,
+    · simp only [Matrix.zeroExtend_apply, hi, hl, ↓reduceDIte, Matrix.singleLinearMap_apply,
         Fin.ext_iff, Fin.val_mk, Fin.val_zero]
     · have hl0 : l ≠ 0 := by
         intro he
         subst l
         exact hl (Nat.succ_pos r)
-      simp only [Matrix.zeroExtend_apply, hi, hl, ↓reduceDIte, cornerLinear_apply,
+      simp only [Matrix.zeroExtend_apply, hi, hl, ↓reduceDIte, Matrix.singleLinearMap_apply,
         hl0, ite_false, ite_self]
   · have hi0 : i ≠ 0 := by
       intro he
       subst i
       exact hi (Nat.succ_pos r)
-    simp only [Matrix.zeroExtend_apply, hi, ↓reduceDIte, cornerLinear_apply, hi0, ite_false]
+    simp only [Matrix.zeroExtend_apply, hi, ↓reduceDIte,
+      Matrix.singleLinearMap_apply, hi0, ite_false]
 
 /-- For a k-algebra A, a compatible A-bimodule M and r≤s,
 the corners at index zero satisfy D(r→s) ∘ I_r = I_s.
@@ -368,26 +369,27 @@ theorem corner_comp_finiteTransitionAt {r s : ℕ} (h : r ≤ s) :
       (ULift.up m ⊗ₜ[k] PiTensorProduct.tprod k a)
   rw [Morita.cornerChainMapAt_f_tprod.{t} k A M (Fin (r + 1)) 0 n m a,
     finiteTransitionAt_f_tprod.{t} k A M h n
-      (cornerLinear k (Fin (r + 1)) 0 m)
-      (fun i => cornerLinear k (Fin (r + 1)) 0 (a i)),
+      (Matrix.singleLinearMap k (0 : Fin (r + 1)) 0 m)
+      (fun i => Matrix.singleLinearMap k (0 : Fin (r + 1)) 0 (a i)),
     Morita.cornerChainMapAt_f_tprod.{t} k A M (Fin (s + 1)) 0 n m a]
   have hm : Matrix.zeroExtend (Nat.succ_le_succ h)
-      (cornerLinear k (Fin (r + 1)) 0 m) = cornerLinear k (Fin (s + 1)) 0 m :=
+      (Matrix.singleLinearMap k (0 : Fin (r + 1)) 0 m) =
+      Matrix.singleLinearMap k (0 : Fin (s + 1)) 0 m :=
     zeroExtend_corner (k := k) h m
   have ha : (fun i : Fin n => Matrix.zeroExtend (Nat.succ_le_succ h)
-        (cornerLinear k (Fin (r + 1)) 0 (a i))) =
-      (fun i : Fin n => cornerLinear k (Fin (s + 1)) 0 (a i)) :=
+        (Matrix.singleLinearMap k (0 : Fin (r + 1)) 0 (a i))) =
+      (fun i : Fin n => Matrix.singleLinearMap k (0 : Fin (s + 1)) 0 (a i)) :=
     funext (fun i => zeroExtend_corner (k := k) h (a i))
   have hcoords :
       (ULift.up (Matrix.zeroExtend (Nat.succ_le_succ h)
-        (cornerLinear k (Fin (r + 1)) 0 m)) ⊗ₜ[k]
+        (Matrix.singleLinearMap k (0 : Fin (r + 1)) 0 m)) ⊗ₜ[k]
           PiTensorProduct.tprod k
             (fun i => Matrix.zeroExtend (Nat.succ_le_succ h)
-              (cornerLinear k (Fin (r + 1)) 0 (a i))) :
+              (Matrix.singleLinearMap k (0 : Fin (r + 1)) 0 (a i))) :
         ULift.{max u v w t} (Matrix (Fin (s + 1)) (Fin (s + 1)) M) ⊗[k]
           TensorPower k n (Matrix (Fin (s + 1)) (Fin (s + 1)) A)) =
-      ULift.up (cornerLinear k (Fin (s + 1)) 0 m) ⊗ₜ[k]
-        PiTensorProduct.tprod k (fun i => cornerLinear k (Fin (s + 1)) 0 (a i)) :=
+      ULift.up (Matrix.singleLinearMap k (0 : Fin (s + 1)) 0 m) ⊗ₜ[k]
+        PiTensorProduct.tprod k (fun i => Matrix.singleLinearMap k (0 : Fin (s + 1)) 0 (a i)) :=
     congrArg₂ (fun (x : Matrix (Fin (s + 1)) (Fin (s + 1)) M)
         (b : Fin n → Matrix (Fin (s + 1)) (Fin (s + 1)) A) =>
       (ULift.up x : ULift.{max u v w t} (Matrix (Fin (s + 1)) (Fin (s + 1)) M)) ⊗ₜ[k]
