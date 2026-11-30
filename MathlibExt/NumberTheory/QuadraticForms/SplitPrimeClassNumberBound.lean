@@ -20,16 +20,17 @@ import Mathlib.Tactic.Positivity
 # A split prime to the power of the class number is at least $|D|/4$
 
 For a negative discriminant $D$ and a prime $p$ with $\left(\frac{D}{p}\right) = 1$, this file
-proves Oesterlé's inequality $p^{h(D)} \ge |D|/4$, in the form $|D| \le 4 p^{h(D)}$
-(`MetaMathlibExt.natAbs_le_four_mul_pow_gaussClassNumber_of_kroneckerSym_eq_one`).
+proves $p^{h(D)} \ge |D|/4$, in the form $|D| \le 4 p^{h(D)}$
+(`natAbs_le_four_mul_pow_gaussClassNumber_of_neg_of_emod_four_of_prime_of_kroneckerSym_eq_one`).
+This is a generalization of Oesterlé's inequality, which he states for fundamental
+discriminants.
 
 The proof uses binary quadratic forms instead of ideals. A square root $b$ of $D$ modulo
-$4 p^{h}$ (`MetaMathlibExt.exists_four_mul_pow_dvd_sq_sub_of_kroneckerSym_eq_one`, from Hensel's
-lemma in $\mathbb{Z}_p$) gives the forms $g_n = (p^n, b, (b^2 - D)/4p^n)$, $1 \le n \le h$, with
-$[g_1]^n = [g_n]$ in the form class group; as $h$ is the order of the group of classes of positive
-definite forms, $g_h$ is properly equivalent to the principal form
-$(1, \varepsilon, (\varepsilon - D)/4)$, $\varepsilon \in \{0, 1\}$, which therefore takes the
-value $p^h$ at a coprime pair $(x, y)$.
+$4 p^{h}$ (from Hensel's lemma in $\mathbb{Z}_p$) gives the forms
+$g_n = (p^n, b, (b^2 - D)/4p^n)$, $1 \le n \le h$, with $[g_1]^n = [g_n]$ in the form class
+group; as $h$ is the order of the group of classes of positive definite forms, $g_h$ is properly
+equivalent to the principal form $(1, \varepsilon, (\varepsilon - D)/4)$,
+$\varepsilon \in \{0, 1\}$, which therefore takes the value $p^h$ at a coprime pair $(x, y)$.
 Then $4 p^h = (2x + \varepsilon y)^2 + |D| y^2$, and $y \ne 0$ since $p^h \ne 1$.
 -/
 
@@ -143,7 +144,7 @@ private theorem four_dvd_sq_sub {b D : ℤ} (h4 : D % 4 = 0 ∨ D % 4 = 1) (hb :
 -- `ℤ_p`; for `p = 2`, `D ≡ 1 (mod 8)` and Hensel's lemma applies in `ℤ_2` to the approximate
 -- root `1`. Reducing modulo `p^k` (or `2^(k + 2)`), and for odd `p` adjusting `b` by `p^k` to
 -- have `b ≡ D (mod 2)`, gives `b`.
-theorem exists_four_mul_pow_dvd_sq_sub_of_kroneckerSym_eq_one {D : ℤ}
+private theorem exists_four_mul_pow_dvd_sq_sub_of_kroneckerSym_eq_one {D : ℤ}
     (h4 : D % 4 = 0 ∨ D % 4 = 1) {p : ℕ} (hp : p.Prime) (hk : kroneckerSym D p = 1) (k : ℕ) :
     ∃ b : ℤ, 4 * (p : ℤ) ^ k ∣ b ^ 2 - D := by
   have := Fact.mk hp
@@ -219,14 +220,15 @@ $\left(\frac{D}{p}\right) = 1$ (the Kronecker symbol `MetaMathlibExt.kroneckerSy
 
 $$|D| \le 4\, p^{h(D)}, \qquad \text{that is,} \qquad p^{h(D)} \ge \frac{|D|}{4}.$$
 
-For a fundamental discriminant $D < 0$ this is Oesterlé's §1.4 a): the primes with
-$\left(\frac{D}{p}\right) = 1$ are those that split in $\mathbb{Q}(\sqrt D)$, whose discriminant is
-$D$ (`NumberField.primeDecomposition_kroneckerSym_discr`), and $h(D)$ is the class number of
-$\mathbb{Q}(\sqrt D)$ (`BinaryQuadraticForm.formClasses_equiv_properIdealClasses`). The statement
-does not need $D$ to be fundamental.
+This is a generalization of Oesterlé's inequality §1.4 a), which he states for fundamental
+discriminants: if $D < 0$ is the discriminant of $K = \mathbb{Q}(\sqrt D)$, a prime $p$ with
+$\left(\frac{D}{p}\right) = 1$ splits in $K$ (`NumberField.primeDecomposition_kroneckerSym_discr`),
+and $h(D)$ is the class number of $K$
+(`NumberField.natCard_classGroup_integralClosure_eq_gaussClassNumber`). The statement does not need
+$D$ to be fundamental.
 
-The proof uses forms instead of ideals. With $b^2 \equiv D \pmod{4p^h}$
-(`MetaMathlibExt.exists_four_mul_pow_dvd_sq_sub_of_kroneckerSym_eq_one`), the primitive forms
+The proof uses forms instead of ideals. With $b^2 \equiv D \pmod{4p^h}$ (from Hensel's lemma in
+$\mathbb{Z}_p$), the primitive forms
 $g_n = (p^n, b, (b^2 - D)/4p^n)$ for $1 \le n \le h$ are aligned with $g_1$, so
 $[g_1]^n = [g_n]$ (`BinaryQuadraticForm.FormClass.mk_mul_mk`). The class of $g_1$ lies in the
 group of classes of positive definite forms, of order $h$
@@ -239,8 +241,9 @@ If $y = 0$ then $x = \pm 1$ and $p^h = 1$, which is impossible; so $y \ne 0$ and
 Source: Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire
 Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §1.4 a), p. 312, with
 §§1.1–1.3, pp. 311–312. -/
-theorem natAbs_le_four_mul_pow_gaussClassNumber_of_kroneckerSym_eq_one {D : ℤ} (hD : D < 0)
-    (h4 : D % 4 = 0 ∨ D % 4 = 1) {p : ℕ} (hp : p.Prime) (hk : kroneckerSym D p = 1) :
+theorem natAbs_le_four_mul_pow_gaussClassNumber_of_neg_of_emod_four_of_prime_of_kroneckerSym_eq_one
+    {D : ℤ} (hD : D < 0) (h4 : D % 4 = 0 ∨ D % 4 = 1) {p : ℕ} (hp : p.Prime)
+    (hk : kroneckerSym D p = 1) :
     D.natAbs ≤ 4 * p ^ gaussClassNumber D := by
   have : Fact (¬ IsSquare D) := ⟨fun ⟨r, hr⟩ => by nlinarith [mul_self_nonneg r]⟩
   have : Fact (D % 4 = 0 ∨ D % 4 = 1) := ⟨h4⟩
