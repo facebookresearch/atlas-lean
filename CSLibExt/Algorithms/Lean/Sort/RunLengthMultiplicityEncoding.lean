@@ -23,7 +23,9 @@ this encoding uniquely among lists of pairs with strictly increasing keys and po
 ## References
 
 * Donald E. Knuth, *The Art of Computer Programming, Volume 3: Sorting and Searching*, 2nd ed.,
-  Addison-Wesley, 1998, §5.2 (background on sorting).
+  Addison-Wesley, 1998, §5.2.5, Algorithm R, pp. 171–173 (radix-sort step only).
+
+The run-packing construction and its correctness proofs are separate from Knuth's algorithm.
 -/
 
 public section
@@ -79,16 +81,17 @@ private theorem radixSorted_correct (xs : List Nat) :
 private def packedRun (run : List Nat) : Nat × Nat :=
   (run.headD 0, run.length)
 
-/-- **Run-length multiplicity encoding of a multiset.** For a finite list $x$ of natural
-numbers, radix sort orders $x$ using fixed-width binary keys, and each maximal run of equal
-values is replaced by its key and length. The empty list gives the empty encoding. The keys
-strictly increase and are exactly the values occurring in $x$. Each count is positive and
-is the key's multiplicity in $x$. Expanding each pair into that many copies of its key gives
-$x$ in nondecreasing order, and these order, positivity and expansion conditions uniquely
-determine the list of pairs.
+/-- **Run-length multiplicity encoding of a multiset.** Given a finite list $x$ of natural
+numbers, radix-sort $x$ using binary keys padded to a common width, then replace each maximal
+run of equal values by its key and length. The empty list encodes as the empty list.
 
-Source: Donald E. Knuth, *The Art of Computer Programming, Volume 3: Sorting and Searching*,
-2nd ed., Addison-Wesley, 1998, §5.2 (background on sorting). -/
+`runLengthMultiplicityEncoding_eq_iff` proves that strictly increasing keys, positive counts,
+and expansion to the sorted rearrangement of $x$ characterize the output uniquely.
+`mem_runLengthMultiplicityEncoding_iff` identifies its keys and their multiplicities in $x$.
+
+Source for the radix-sort step only: Donald E. Knuth, *The Art of Computer Programming,
+Volume 3: Sorting and Searching*, 2nd ed., Addison-Wesley, 1998, §5.2.5, Algorithm R,
+pp. 171–173. The run-packing construction and proofs are separate. -/
 def runLengthMultiplicityEncoding (xs : List Nat) : List (Nat × Nat) :=
   ((radixSorted xs).splitBy (· == ·)).map packedRun
 

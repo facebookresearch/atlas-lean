@@ -9,8 +9,15 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Algorithms.Lean.Sort.RunLengthMultiplicityEncoding
+meta import CSLibExt.Algorithms.Lean.Sort.RunLengthMultiplicityEncoding
 
 namespace Cslib.Algorithms.Lean.TimeM
+
+-- Execute the encoder against hand-computed outputs without either correctness theorem.
+#guard runLengthMultiplicityEncoding [] == []
+#guard runLengthMultiplicityEncoding [0, 0] == [(0, 2)]
+#guard runLengthMultiplicityEncoding [8, 3, 0, 8, 1, 3, 0, 8] ==
+  [(0, 2), (1, 1), (3, 2), (8, 3)]
 
 -- Check the hand-written pairs and their expansion independently of the encoder.
 example :
