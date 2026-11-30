@@ -204,7 +204,6 @@ theorem perm_consecutivePairs_rotateTour [DecidableEq V] {l : List V} {x : V}
         rw [h1, ih', h2]
         simp
   have hcp_single : ∀ {a : V}, [a].consecutivePairs = [] := fun {a} => rfl
-  have hcp_nil : ([] : List V).consecutivePairs = [] := rfl
   by_cases h : l.head? = some x
   · rw [rotateTour_of_head_eq h]
   · rw [rotateTour_of_head_ne h]
@@ -264,10 +263,10 @@ theorem perm_consecutivePairs_rotateTour [DecidableEq V] {l : List V} {x : V}
         rw [hAB] at htmp
         exact htmp
       set T := (hd :: tl).take
-        ((hd :: tl).idxOf x) with hTdef
+        ((hd :: tl).idxOf x)
       set D := (hd :: tl).drop
-        ((hd :: tl).idxOf x) with hDdef
-      set T' := T.tail with hT'def
+        ((hd :: tl).idxOf x)
+      set T' := T.tail
       by_cases hT : T' = []
       · have hTake_single : T = [hd] := by
           rw [hTake_eq, hT]
@@ -336,8 +335,8 @@ theorem perm_consecutivePairs_rotateTour [DecidableEq V] {l : List V} {x : V}
         exact List.perm_append_comm
 
 /-- **Linking two tours at attach vertices.** The rotation of `tour₁` at `x`, then the
-rotation of `tour₂` at `y`, then `x` (`Tree.spliceLink` of the two rotations at `x`). This is
-a list construction only; no forest-validity statement is made about the result. -/
+rotation of `tour₂` at `y`, then `x` (`Tree.spliceLink` of the two rotations at `x`). Its
+inputs need not be tours. -/
 def ettLink [DecidableEq V] (tour₁ : List V) (x : V) (tour₂ : List V) (y : V) :
     List V :=
   Tree.spliceLink (rotateTour tour₁ x) (rotateTour tour₂ y) x
