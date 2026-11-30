@@ -24,6 +24,7 @@ public import Mathlib.GroupTheory.Coset.Defs
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.NumberTheory.Padics.PadicVal.Defs
+public import MathlibExt.Combinatorics.Additive.ConsecutiveIntervalWeights
 
 /-!
 # Unit-weighted zero-sum constants of `ℤ_n`: wishlist
@@ -262,18 +263,6 @@ public theorem_wanted cExtremal_iff_halves (s : ℕ) (x : ℕ → ZMod (2 ^ (s +
         (NoConsecutiveUnitWeightedZeroSum (2 ^ s) (2 ^ s - 1)
           (fun j => (((x (2 ^ s + j)).val / 2 : ℕ) : ZMod (2 ^ s))))
 
-/-- **Consecutive weighted zero-sum constant for interval weights.** Let $n \ge 2$ and
-$1 \le r \le n - 1$, and let $A \subseteq \mathbb{Z}_n$ be the set of residues of
-$1, 2, \dots, r$. Let $C_A(n)$ be the least positive integer $k$ such that every sequence
-$x_1, \dots, x_k$ in $\mathbb{Z}_n$ has indices $s \le t$ and weights $a_s, \dots, a_t \in A$
-with $a_s x_s + \dots + a_t x_t = 0$. Then $C_A(n) = \lceil n / r \rceil$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
-of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Theorem 7.1 (`integers-2024-A38-thm-7-1`). -/
-public theorem_wanted consecutive_interval_weights {n r : ℕ} (hn : 2 ≤ n) (hr : 1 ≤ r)
-    (hrn : r ≤ n - 1) :
-    IsLeast (consecutiveSet (ZMod n) (ZMod n) ((fun j : ℕ => (j : ZMod n)) '' Set.Icc 1 r))
-      ⌈(n : ℚ) / r⌉₊
 
 /-- **Consecutive weighted zero-sum constant for odd weights.** Let $n$ be a positive even
 integer, let $2^r$ be the largest power of $2$ dividing $n$ and let $m = n / 2^r$. Let
