@@ -11,6 +11,7 @@ module
 public import CSLibExt.Bioinformatics.Assembly.DeBruijn
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Finset.Dedup
+public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Data.Sym.Card
 
@@ -50,7 +51,10 @@ private theorem card_of_mem_abelianFactors {α : Type*} [DecidableEq α]
   rw [Multiset.coe_card]
   exact length_of_mem_kmers (List.mem_toFinset.mp hv)
 
-private theorem abelianFactorComplexity_le_alphabet {α : Type*} [DecidableEq α] [Fintype α]
+/-- Over a finite alphabet with `q` letters, at most `(q + n - 1).choose n` distinct
+letter multisets occur in the length-`n` factors of a finite word. This counts all size-`n`
+multisets over the alphabet, whether or not the word contains them. -/
+theorem abelianFactorComplexity_le_alphabet {α : Type*} [DecidableEq α] [Fintype α]
     (w : List α) (n : ℕ) :
     abelianFactorComplexity w n ≤ (Fintype.card α + n - 1).choose n := by
   let f : ↥(abelianFactors w n) → Sym α n := fun p =>
