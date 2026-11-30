@@ -174,4 +174,39 @@ theorem exists_true_eigenform_of_isDatum
     rw [hab]
     exact h2
 
+/-- **Eigenvalues modulo `λ` are reductions of the eigenvalues of a true eigenform.** Let
+`O ⊆ ℂ` be a discrete valuation ring with maximal ideal `𝔪` and residue field `k_λ`, let `N ≥ 1`,
+`k ≥ 1`, `ε` a Dirichlet character mod `N` with values in `O`, and `f` a modular form of type
+`(k, ε)` on `Γ₀(N)` with coefficients in `O`, `f ≢ 0 (mod 𝔪)`, that is an eigenvector of `T_p`
+modulo `𝔪` with eigenvalue `a_p ∈ k_λ` for every prime `p ∤ Nℓ`
+(`MetaMathlibExt.DeligneSerre67.IsDatum`). Then there are a discrete valuation ring `O' ⊆ ℂ`
+containing `O` with `𝔪' ∩ O = 𝔪` (so that `k_λ` is contained in the residue field of `O'`, which is
+finite when `k_λ` is) and a modular form `f'` of type `(k, ε)` on `Γ₀(N)` such that
+
+* the coefficients of `f'` lie in `O'` and `f' ≢ 0 (mod 𝔪')`;
+* `f'` is an eigenvector of `T_p` for every prime `p ∤ N`, with an eigenvalue `a'_p ∈ O'`:
+  `c_{pn}(f') + ε(p) p^{k-1} c_{n/p}(f') = a'_p c_n(f')` for all `n` (Deligne–Serre's (1.6.1));
+* `a'_p ≡ a_p (mod 𝔪')` for every prime `p ∤ Nℓ`.
+
+The Hecke operators are main's `ModularForm.heckeTGamma1` (`heckeFamily`), and the proof is
+`exists_true_eigenform_of_isDatum`: main's Lemme 6.11 applied once to the `T_p`, `p ∤ Nℓ`, and to
+`π T_q` for the primes `q ∤ N` dividing `ℓ`.
+
+Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
+7 (1974), 507–530, §6.10, Lemme 6.11, p. 522, and §6.12, p. 523 ("comme $T_l$ commute aux $T_p$,
+on peut aussi supposer que f est vecteur propre de $T_l$ si l ∤ N"). -/
+theorem exists_eigenform_of_isDatum {f : ModularForm (Gamma1 N) (k : ℤ)}
+    {a : ℕ → IsLocalRing.ResidueField O} (hf : IsDatum O N ℓ k ε f a) :
+    ∃ (O' : Subring ℂ) (_ : IsDiscreteValuationRing O') (hO : O ≤ O'),
+      (IsLocalRing.maximalIdeal O').comap (Subring.inclusion hO) = IsLocalRing.maximalIdeal O ∧
+      (Finite (IsLocalRing.ResidueField O) → Finite (IsLocalRing.ResidueField O')) ∧
+      ∃ f' : ModularForm (Gamma1 N) (k : ℤ), ModularForm.HasNebentypus ε f' ∧
+        (∀ n, qCoeff f' n ∈ O') ∧ (∃ n, ¬InMax O' (qCoeff f' n)) ∧
+        ∃ a' : ℕ → O', (∀ p : ℕ, p.Prime → ¬p ∣ N → ∀ n,
+          heckeCoeff N ε f' p n = a' p * qCoeff f' n) ∧
+          ∀ p : ℕ, p.Prime → ¬p ∣ N * ℓ → ∃ y : O, IsLocalRing.residue O y = a p ∧
+            a' p - Subring.inclusion hO y ∈ IsLocalRing.maximalIdeal O' :=
+  exists_true_eigenform_of_isDatum (heckeFamily N k ε) (isHeckeFamily_heckeFamily hf.1 ε) hf
+
+
 end MetaMathlibExt.DeligneSerre67
