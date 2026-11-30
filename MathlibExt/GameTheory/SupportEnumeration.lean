@@ -12,6 +12,9 @@ public import MathlibExt.GameTheory.LemkeHowson
 
 import MathlibExt.Analysis.Convex.StdSimplexWeights
 
+import Mathlib.Data.List.Nodup
+import Mathlib.Data.List.ProdSigma
+
 /-! # Support enumeration for bimatrix games
 
 Let `A B : Fin m → Fin n → ℚ` be the payoff matrices of a bimatrix game; both players maximize.
@@ -25,10 +28,11 @@ no positivity or nondegeneracy is assumed.
 An oracle (`SupportOracle`) is a Lean function, hence total and terminating; it answers `some w`
 with a rational witness `w = (x, y, u, v)` or `none`. Its laws at `(A, B)` (`SupportOracle.Lawful`)
 are hypotheses of the theorems: a returned witness solves the rational system, and `none` excludes
-every real solution. `supportEnumeration` queries the pairs of nonempty supports in the fixed order
-of `supportPairs` and returns the witness of the first pair reported feasible, after at most
-`(2 ^ m - 1) * (2 ^ n - 1)` queries (`length_supportPairs`). Matching pennies is evaluated with a
-fixture oracle that is proved lawful on its whole query domain.
+every real solution. `supportEnumeration` returns the witness of the first pair reported
+feasible, in the fixed order of `supportPairs`. Informally, `List.findSome?` stops at that first
+pair, so at most `(2 ^ m - 1) * (2 ^ n - 1)` pairs — the count in `length_supportPairs` — are
+examined; no declaration counts oracle calls. Matching pennies is evaluated with a fixture oracle
+proved lawful at matching pennies, on every support pair (it is not lawful at other games).
 
 ## Clause map
 
@@ -36,7 +40,7 @@ fixture oracle that is proved lawful on its whole query domain.
   `SupportSystem.ratCast`, `SupportSystem.exists_isBimatrixNash`,
   `isBimatrixNash_iff_exists_supportSystem`.
 * S2, oracle model: `SupportWitness`, `SupportOracle`, `SupportOracle.Lawful`.
-* S3, procedure and query count: `supports`, `supportPairs`, `mem_supportPairs`,
+* S3, procedure and pair count: `supports`, `supportPairs`, `mem_supportPairs`,
   `nodup_supportPairs`, `length_supportPairs`, `supportEnumeration`,
   `supportEnumeration_first_feasible`.
 * S4, soundness and completeness: `supportEnumeration_sound`, `isSome_of_isBimatrixNash`,
@@ -48,6 +52,10 @@ fixture oracle that is proved lawful on its whole query domain.
 
 * R. Savani and B. von Stengel, *Hard-to-solve bimatrix games*, Econometrica 74 (2006), 397–429,
   Section 1 (support enumeration) and Lemma 1 (best responses are characterized by supports).
+  Savani and von Stengel, Section 1, credit support enumeration to Dickhaut and Kaplan (1991),
+  Porter, Nudelman and Shoham (2004), and Bárány, Vempala and Vetta (2005).
+* J. Nash, *Non-cooperative games*, Ann. of Math. 54 (1951), 286-295, for the best-response
+  condition.
 -/
 
 @[expose] public section
@@ -142,7 +150,7 @@ theorem SupportSystem.exists_isBimatrixNash {A B : M → N → ℝ} {I : Finset 
 /-- Helper: a simplex-weighted average equals a uniform upper bound attained on the
 support. -/
 private theorem sum_weights_mul_eq {X : Type*} [Fintype X] (σ : StdSimplex ℝ X)
-    (p : X → ℝ) (u : ℝ) (_hle : ∀ i, p i ≤ u)
+    (p : X → ℝ) (u : ℝ)
     (heq : ∀ i ∈ σ.weights.support, p i = u) :
     ∑ i, σ.weights i * p i = u := by
   have hterm : ∀ i ∈ (Finset.univ : Finset X), σ.weights i * p i = σ.weights i * u := by
@@ -153,9 +161,9 @@ private theorem sum_weights_mul_eq {X : Type*} [Fintype X] (σ : StdSimplex ℝ 
   calc ∑ i, σ.weights i * p i = ∑ i, σ.weights i * u := Finset.sum_congr rfl hterm
     _ = u := by rw [← Finset.sum_mul, σ.total_of_fintype, one_mul]
 
-/-- **Best-response condition as a support system** (Savani and von Stengel, Lemma 1). A mixed
-pair is a Nash equilibrium iff, for some levels `u` and `v`, it solves the support system of its
-own supports. -/
+/-- **Best-response condition as a support system** (Savani and von Stengel, Lemma 1, after
+Nash 1951). A mixed pair is a Nash equilibrium iff, for some levels `u` and `v`, it solves
+the support system of its own supports. -/
 theorem isBimatrixNash_iff_exists_supportSystem (A B : M → N → ℝ) (σ : StdSimplex ℝ M)
     (τ : StdSimplex ℝ N) :
     IsBimatrixNash A B σ τ ↔
@@ -189,7 +197,7 @@ theorem isBimatrixNash_iff_exists_supportSystem (A B : M → N → ℝ) (σ : St
         intro i' hi'
         exact le_antisymm (rowmax i hne i') (rowmax i' (Finsupp.mem_support_iff.mp hi') i)
       have havg := sum_weights_mul_eq σ (fun i' => ∑ j, A i' j * τ.weights j)
-        (∑ j, A i j * τ.weights j) (fun i' => rowmax i hne i') heq
+        (∑ j, A i j * τ.weights j) heq
       rw [bilinPayoff_eq_left]
       exact havg.symm
     · intro i'
@@ -202,7 +210,7 @@ theorem isBimatrixNash_iff_exists_supportSystem (A B : M → N → ℝ) (σ : St
           intro i'' hi''
           exact le_antisymm (rowmax i hne i'') (rowmax i'' (Finsupp.mem_support_iff.mp hi'') i)
         have havg := sum_weights_mul_eq σ (fun i'' => ∑ j, A i'' j * τ.weights j)
-          (∑ j, A i j * τ.weights j) (fun i'' => rowmax i hne i'') heq'
+          (∑ j, A i j * τ.weights j) heq'
         rw [bilinPayoff_eq_left]
         exact havg
       rw [heq]
@@ -215,7 +223,7 @@ theorem isBimatrixNash_iff_exists_supportSystem (A B : M → N → ℝ) (σ : St
         intro j' hj'
         exact le_antisymm (colmax j hne j') (colmax j' (Finsupp.mem_support_iff.mp hj') j)
       have havg := sum_weights_mul_eq τ (fun j' => ∑ i, σ.weights i * B i j')
-        (∑ i, σ.weights i * B i j) (fun j' => colmax j hne j') heq
+        (∑ i, σ.weights i * B i j) heq
       rw [bilinPayoff_eq_right]
       exact havg.symm
     · intro j'
@@ -228,7 +236,7 @@ theorem isBimatrixNash_iff_exists_supportSystem (A B : M → N → ℝ) (σ : St
           intro j'' hj''
           exact le_antisymm (colmax j hne j'') (colmax j'' (Finsupp.mem_support_iff.mp hj'') j)
         have havg := sum_weights_mul_eq τ (fun j'' => ∑ i, σ.weights i * B i j'')
-          (∑ i, σ.weights i * B i j) (fun j'' => colmax j hne j'') heq'
+          (∑ i, σ.weights i * B i j) heq'
         rw [bilinPayoff_eq_right]
         exact havg
       rw [heq]
@@ -250,7 +258,7 @@ def supports (m : ℕ) : List (Finset (Fin m)) :=
 /-- The pairs `(I, J)` of nonempty supports in a fixed order: `I` in the order of `supports m`
 and, for each `I`, `J` in the order of `supports n`. -/
 def supportPairs (m n : ℕ) : List (Finset (Fin m) × Finset (Fin n)) :=
-  (supports m).flatMap fun I => (supports n).map fun J => (I, J)
+  supports m ×ˢ supports n
 
 /-- Helper: the enumerated supports are exactly the nonempty finsets. -/
 private theorem mem_supports {m : ℕ} {I : Finset (Fin m)} :
@@ -286,17 +294,10 @@ private theorem mem_supports {m : ℕ} {I : Finset (Fin m)} :
 /-- Every pair of nonempty supports, of any cardinalities, is enumerated. -/
 theorem mem_supportPairs {p : Finset (Fin m) × Finset (Fin n)} :
     p ∈ supportPairs m n ↔ p.1.Nonempty ∧ p.2.Nonempty := by
-  constructor
-  · intro h
-    rw [supportPairs, List.mem_flatMap] at h
-    obtain ⟨I, hI, hmap⟩ := h
-    rw [List.mem_map] at hmap
-    obtain ⟨J, hJ, hIJ⟩ := hmap
-    subst hIJ
-    exact ⟨mem_supports.mp hI, mem_supports.mp hJ⟩
-  · intro h
-    rw [supportPairs, List.mem_flatMap]
-    exact ⟨p.1, mem_supports.mpr h.1, List.mem_map.mpr ⟨p.2, mem_supports.mpr h.2, rfl⟩⟩
+  obtain ⟨I, J⟩ := p
+  rw [supportPairs, List.mem_product]
+  exact ⟨fun h => ⟨mem_supports.mp h.1, mem_supports.mp h.2⟩,
+    fun h => ⟨mem_supports.mpr h.1, mem_supports.mpr h.2⟩⟩
 
 /-- Helper: a sublist of a duplicate-free list is the filter by its own elements. -/
 private theorem filter_toFinset_mem_of_sublist {m : ℕ} (L : List (Fin m)) :
@@ -358,44 +359,10 @@ private theorem nodup_supports {m : ℕ} : (supports m).Nodup := by
     exact e1.symm.trans e2
   · exact List.Nodup.filter _ (List.nodup_sublists.mpr (List.nodup_finRange m))
 
-/-- Helper: the pairing rows for distinct supports are disjoint. -/
-private theorem disjoint_map_pair_of_ne {m n : ℕ} {S : List (Finset (Fin n))}
-    {I J : Finset (Fin m)} (hne : I ≠ J) :
-    (S.map fun K => (I, K)).Disjoint (S.map fun K => (J, K)) := by
-  rw [List.disjoint_left]
-  intro p hp1 hp2
-  rw [List.mem_map] at hp1 hp2
-  obtain ⟨K₁, -, h1⟩ := hp1
-  obtain ⟨K₂, -, h2⟩ := hp2
-  exact hne ((Prod.mk.inj (h1.trans h2.symm)).1)
-
-/-- Helper: the pairing rows are pairwise disjoint over a duplicate-free list. -/
-private theorem pairwise_disjoint_map {m n : ℕ} {S : List (Finset (Fin n))}
-    {l : List (Finset (Fin m))} (hl : l.Nodup) :
-    l.Pairwise (Function.onFun List.Disjoint fun I => S.map fun K => (I, K)) := by
-  induction l with
-  | nil => exact List.Pairwise.nil
-  | cons I l' ih =>
-    have hnotin : I ∉ l' := (List.nodup_cons.mp hl).1
-    have hl' : l'.Nodup := (List.nodup_cons.mp hl).2
-    rw [List.pairwise_cons]
-    constructor
-    · intro J hJ
-      change List.Disjoint _ _
-      apply disjoint_map_pair_of_ne
-      rintro rfl
-      exact hnotin hJ
-    · exact ih hl'
-
 /-- No pair is enumerated twice. -/
 theorem nodup_supportPairs : (supportPairs m n).Nodup := by
-  rw [supportPairs, List.nodup_flatMap]
-  constructor
-  · intro I _
-    refine List.Nodup.map ?_ nodup_supports
-    intro J₁ J₂ h
-    exact (Prod.mk.inj h).2
-  · exact pairwise_disjoint_map nodup_supports
+  rw [supportPairs]
+  exact nodup_supports.product nodup_supports
 
 /-- Helper: filtering out the empty sublist is erasing it. -/
 private theorem filter_erase_nil {m : ℕ} (S : List (List (Fin m))) (hn : S.Nodup)
@@ -453,22 +420,9 @@ private theorem length_supports {m : ℕ} : (supports m).length = 2 ^ m - 1 := b
     filter_erase_nil _ hnod hmem, List.length_erase_of_mem hmem,
     List.length_sublists, List.length_finRange]
 
-/-- Helper: `flatMap` with constant-length rows. -/
-private theorem length_flatMap_const {α β : Type*} {l : List α} {f : α → List β} {k : ℕ}
-    (h : ∀ x ∈ l, (f x).length = k) : (l.flatMap f).length = l.length * k := by
-  induction l with
-  | nil => simp
-  | cons x xs ih =>
-    have hx : (f x).length = k := h x (List.mem_cons.mpr (Or.inl rfl))
-    have ih' : (xs.flatMap f).length = xs.length * k :=
-      ih (fun y hy => h y (List.mem_cons_of_mem x hy))
-    simp only [List.flatMap_cons, List.length_append, hx, ih', List.length_cons]
-    ring
-
-/-- Support enumeration makes at most `(2 ^ m - 1) * (2 ^ n - 1)` oracle queries. -/
+/-- There are exactly `(2 ^ m - 1) * (2 ^ n - 1)` pairs of nonempty supports. -/
 theorem length_supportPairs : (supportPairs m n).length = (2 ^ m - 1) * (2 ^ n - 1) := by
-  rw [supportPairs, length_flatMap_const (k := (supports n).length) (fun I _ => by simp),
-    length_supports, length_supports]
+  rw [supportPairs, List.length_product, length_supports, length_supports]
 
 /-- A rational witness `(x, y, u, v)` for a support system of an `m × n` game. -/
 structure SupportWitness (m n : ℕ) where
@@ -482,8 +436,8 @@ structure SupportWitness (m n : ℕ) where
   v : ℚ
 deriving DecidableEq
 
-/-- An exact feasibility oracle for the support systems of `m × n` rational bimatrix games: on the
-query `(A, B, I, J)` it answers `some w` with a rational witness, or `none`. -/
+/-- An oracle for the support systems of `m × n` rational bimatrix games: on the query
+`(A, B, I, J)` it answers `some w` with a rational witness, or `none`. -/
 abbrev SupportOracle (m n : ℕ) : Type :=
   (Fin m → Fin n → ℚ) → (Fin m → Fin n → ℚ) → Finset (Fin m) → Finset (Fin n) →
     Option (SupportWitness m n)
@@ -733,7 +687,8 @@ theorem matchingPenniesOracle_lawful :
       simp at hnone
     · exact absurd (matchingPennies_forces_univ hsys) hc
 
-/-- **Evaluated return on matching pennies**: `x = y = (1/2, 1/2)` with levels `u = v = 0`. -/
+/-- Evaluated return of `matchingPenniesOracle` on matching pennies: `x = y = (1/2, 1/2)`
+with levels `u = v = 0`. -/
 theorem supportEnumeration_matchingPennies :
     supportEnumeration matchingPenniesOracle matchingPenniesA matchingPenniesB =
       some ⟨![1 / 2, 1 / 2], ![1 / 2, 1 / 2], 0, 0⟩ := by

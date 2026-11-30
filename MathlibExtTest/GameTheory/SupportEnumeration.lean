@@ -31,6 +31,41 @@ example : (supportPairs 2 2).length = 9 ∧ (supportPairs 2 2).Nodup := by
   rw [length_supportPairs]
   norm_num
 
+/-- A fixture oracle for the `1 × 2` zero game: on a pair of nonempty supports it
+answers the point masses on the only row and on the least column of `J`, so different
+support pairs get different witnesses. -/
+private def firstOracle : SupportOracle 1 2 :=
+  fun _ _ I J =>
+    if h : I.Nonempty ∧ J.Nonempty then
+      some ⟨fun _ => 1, Pi.single (J.min' h.2) 1, 0, 0⟩
+    else none
+
+/-- The three support pairs of the `1 × 2` zero game are all feasible: the oracle's
+witness on each pair solves that pair's rational support system. -/
+example : SupportSystem (0 : Fin 1 → Fin 2 → ℚ) 0 {0} {0} (fun _ => 1)
+    (Pi.single (0 : Fin 2) 1) 0 0 := by
+  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+    by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+    by decide +kernel, by decide +kernel⟩
+
+example : SupportSystem (0 : Fin 1 → Fin 2 → ℚ) 0 {0} {1} (fun _ => 1)
+    (Pi.single (1 : Fin 2) 1) 0 0 := by
+  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+    by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+    by decide +kernel, by decide +kernel⟩
+
+example : SupportSystem (0 : Fin 1 → Fin 2 → ℚ) 0 {0} {0, 1} (fun _ => 1)
+    (Pi.single (0 : Fin 2) 1) 0 0 := by
+  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+    by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+    by decide +kernel, by decide +kernel⟩
+
+/-- First-feasible selection: although all three pairs are feasible and the second
+pair's witness differs, enumeration returns the witness of the first pair `({0}, {0})`. -/
+example : supportEnumeration firstOracle (0 : Fin 1 → Fin 2 → ℚ) 0 =
+    some ⟨fun _ => 1, Pi.single (0 : Fin 2) 1, 0, 0⟩ := by
+  decide
+
 #print axioms SupportSystem.ratCast
 #print axioms SupportSystem.exists_isBimatrixNash
 #print axioms isBimatrixNash_iff_exists_supportSystem
