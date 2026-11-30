@@ -1543,6 +1543,157 @@ theorem test_faceTrap_carrier_nonempty_slant :
       test_isFaceTrap_slant).carrier.Nonempty :=
   faceTrap_carrier_nonempty test_isFaceTrap_slant
 
+/-- Crossing edges at `x = 7 / 2` on the slant triangle. -/
+private theorem crossing_slant_right :
+    crossingEdges slantTriWorkspace (7 / 2) = [(slB, slC), (slC, slA)] := by
+  have hedges : edges slantTriWorkspace =
+      [(slA, slB), (slB, slC), (slC, slA)] := by
+    simp [edges, slantTriWorkspace, slantTriPoly, slantTriVerts, cyclicEdges,
+      cyclicEdgesAux]
+  have h1 : ¬ ((slA 0 < (7 / 2 : ℝ) ∧ 7 / 2 < slB 0) ∨
+      slB 0 < 7 / 2 ∧ 7 / 2 < slA 0) := by
+    norm_num [slA_x, slB_x]
+  have h2 : (slB 0 < (7 / 2 : ℝ) ∧ 7 / 2 < slC 0) ∨
+      slC 0 < 7 / 2 ∧ 7 / 2 < slB 0 :=
+    Or.inl ⟨by norm_num [slB_x], by norm_num [slC_x]⟩
+  have h3 : (slC 0 < (7 / 2 : ℝ) ∧ 7 / 2 < slA 0) ∨
+      slA 0 < 7 / 2 ∧ 7 / 2 < slC 0 :=
+    Or.inr ⟨by norm_num [slA_x], by norm_num [slC_x]⟩
+  have n1 : ¬ (decide ((slA 0 < (7 / 2 : ℝ) ∧ 7 / 2 < slB 0) ∨
+      slB 0 < 7 / 2 ∧ 7 / 2 < slA 0) = true) :=
+    fun h => absurd (of_decide_eq_true h) h1
+  rw [crossingEdges, hedges]
+  simp only [List.filter_cons, List.filter_nil]
+  rw [ite_eq_right n1, ite_eq_left (decide_eq_true h2),
+    ite_eq_left (decide_eq_true h3)]
+
+/-- Consecutive free edges on the slant triangle at `x = 7 / 2`. -/
+theorem test_consecFreeAt_slant_right :
+    ConsecFreeAt slantTriWorkspace (slB, slC) (slC, slA) (7 / 2) := by
+  have h₁ : (slB, slC) ∈ crossingEdges slantTriWorkspace (7 / 2) := by
+    rw [crossing_slant_right]
+    simp
+  have h₂ : (slC, slA) ∈ crossingEdges slantTriWorkspace (7 / 2) := by
+    rw [crossing_slant_right]
+    simp
+  have hne : (slB, slC) ≠ (slC, slA) := by
+    intro hcon
+    have hfst : slB = slC := congrArg Prod.fst hcon
+    have hx : slB 0 = slC 0 := congrArg (fun v => v 0) hfst
+    norm_num [slB_x, slC_x] at hx
+  have e1 : edgeY (slB, slC) (7 / 2) = 2 := by
+    rw [edgeY_eq]
+    norm_num [slB_x, slB_y, slC_x, slC_y]
+  have e2 : edgeY (slC, slA) (7 / 2) = 21 / 8 := by
+    rw [edgeY_eq]
+    norm_num [slA_x, slC_x, slA_y, slC_y]
+  have hlt : edgeY (slB, slC) (7 / 2) < edgeY (slC, slA) (7 / 2) := by
+    rw [e1, e2]
+    norm_num
+  have hconsec : ∀ e ∈ crossingEdges slantTriWorkspace (7 / 2),
+      ¬ (edgeY (slB, slC) (7 / 2) < edgeY e (7 / 2) ∧
+        edgeY e (7 / 2) < edgeY (slC, slA) (7 / 2)) := by
+    intro e he
+    rw [crossing_slant_right] at he
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at he
+    rcases he with rfl | rfl
+    · rintro ⟨hlow, -⟩
+      rw [e1] at hlow
+      norm_num at hlow
+    · rintro ⟨-, hup⟩
+      rw [e2] at hup
+      norm_num at hup
+  have hmem : (9 / 4 : ℝ) ∈ slice slantTriWorkspace (7 / 2) := by
+    have hfree : slantTriWorkspace.freeSpace = interior slantTriRegion := by
+      simp only [Workspace.freeSpace, slantTriWorkspace, slantTriPoly,
+        holeUnion_nil, Set.sdiff_empty]
+    rw [mem_slice, hfree, frontier_interior_eq]
+    simp only [slantTriInterior, Set.mem_ofPred_eq]
+    norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one]
+  refine ⟨h₁, h₂, hne, hlt, hconsec, 9 / 4, hmem, ?_, ?_⟩
+  · rw [e1]
+    norm_num
+  · rw [e2]
+    norm_num
+
+/-- Strip condition on the right slab of the slant triangle. -/
+private theorem stripCond_slant_right :
+    StripCond slantTriWorkspace (slB, slC) (slC, slA) 3 4 := by
+  have hax : (3 : ℝ) < 7 / 2 := by norm_num
+  have hxb : (7 / 2 : ℝ) < 4 := by norm_num
+  exact stripCond_of_isSlab test_isSlab_slant_right hax hxb
+    test_consecFreeAt_slant_right
+
+/-- Start pair at `3` for the right slant strip. -/
+theorem test_startPair_slant_right :
+    StartPair slantTriWorkspace (slB, slC) (slC, slA) 3 := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [test_critX_slantTri]
+    simp
+  · exact ⟨4, stripCond_slant_right⟩
+  · intro a' hslab x₀ hlo hhi hconsec
+    obtain ⟨ha'mem, -, hlt, -⟩ := hslab
+    rw [test_critX_slantTri] at ha'mem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at ha'mem
+    rcases ha'mem with rfl | rfl | rfl
+    · obtain ⟨hcf, -⟩ := hconsec
+      obtain ⟨hmem, -⟩ := hcf
+      rw [mem_crossingEdges] at hmem
+      obtain ⟨-, h⟩ := hmem
+      rcases h with ⟨hlx, -⟩ | ⟨hlx, -⟩
+      · norm_num [slB_x] at hlx
+        linarith
+      · norm_num [slC_x] at hlx
+        linarith
+    · norm_num at hlt
+    · norm_num at hlt
+
+/-- Face trap on `(3, 4)` for the right slant strip. -/
+theorem test_isFaceTrap_slant_right :
+    IsFaceTrap slantTriWorkspace (slB, slC) (slC, slA) 3 4 := by
+  refine ⟨test_startPair_slant_right, stripCond_slant_right, ?_⟩
+  intro b'' hstrip
+  obtain ⟨-, hbmem, -, -⟩ := hstrip
+  rw [test_critX_slantTri] at hbmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hbmem
+  rcases hbmem with rfl | rfl | rfl
+  · norm_num
+  · norm_num
+  · exact le_rfl
+
+/-- The face trap through `!₂[1, 1 / 2]` is the left slant trap. -/
+theorem test_eq_of_mem_faceTrap_carriers_slant :
+    ∀ (e₁' e₂' : plane × plane) (a' b' : ℝ)
+      (h' : IsFaceTrap slantTriWorkspace e₁' e₂' a' b'),
+      (!₂[1, 1 / 2] : plane) ∈
+        (faceTrapOf slantTriWorkspace e₁' e₂' a' b' h').carrier →
+      e₁' = (slA, slB) ∧ e₂' = (slC, slA) ∧ a' = 0 ∧ b' = 3 := by
+  intro e₁' e₂' a' b' h' hmem'
+  have hEq := eq_of_mem_faceTrap_carriers test_isFaceTrap_slant h'
+    test_mem_faceTrapOf_carrier_slant.1 hmem'
+  exact ⟨hEq.1.symm, hEq.2.1.symm, hEq.2.2.1.symm, hEq.2.2.2.symm⟩
+
+/-- The two slant face-trap carriers are disjoint. -/
+theorem test_faceTrapOf_disjoint_slant : Disjoint
+    (faceTrapOf slantTriWorkspace (slA, slB) (slC, slA) 0 3
+      test_isFaceTrap_slant).carrier
+    (faceTrapOf slantTriWorkspace (slB, slC) (slC, slA) 3 4
+      test_isFaceTrap_slant_right).carrier := by
+  have hne : ((slA, slB), (slC, slA), (0 : ℝ), (3 : ℝ)) ≠
+      ((slB, slC), (slC, slA), (3 : ℝ), (4 : ℝ)) := by
+    intro hcon
+    have h03 : (0 : ℝ) = 3 := by
+      simpa using congrArg (fun q => q.2.2.1) hcon
+    norm_num at h03
+  exact faceTrapOf_carrier_disjoint test_isFaceTrap_slant
+    test_isFaceTrap_slant_right hne
+
+/-- The slant face-trap list has no duplicates. -/
+theorem test_faceTrapList_nodup_slant :
+    (faceTrapList slantTriWorkspace).Nodup :=
+  faceTrapList_nodup
+
 #print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY
 #print axioms frontier_slice_subset
@@ -1583,5 +1734,8 @@ theorem test_faceTrap_carrier_nonempty_slant :
 #print axioms mem_faceTrapList
 #print axioms consecFreeAt_pair_unique
 #print axioms faceTrap_carrier_nonempty
+#print axioms eq_of_mem_faceTrap_carriers
+#print axioms faceTrapOf_carrier_disjoint
+#print axioms faceTrapList_nodup
 
 end Cslib.Planning.MotionPlanning.VerticalDecompositionCellsTests
