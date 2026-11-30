@@ -8,6 +8,7 @@ for pro-étale and ℓ-adic cohomology, and for nearby and vanishing cycles. Gro
 and sheaves on general sites are under category theory.
 
 - [The fppf topology on schemes](fppf-topology-on-schemes.md)
+- [Flat topologies on schemes](flat-topologies-on-schemes/README.md)
 - [The étale fundamental group and first étale cohomology](etale-fundamental-group/README.md)
 - [Cyclic étale coverings and Kummer theory](cyclic-etale-coverings/README.md)
 - [First pro-étale cohomology with ℓ-adic coefficients](first-pro-etale-cohomology/README.md)
