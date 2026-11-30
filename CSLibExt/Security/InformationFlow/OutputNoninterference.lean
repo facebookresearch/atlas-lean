@@ -18,8 +18,9 @@ A program runs in a labelled transition system on command and memory pairs, with
 outgoing label–successor pair at each configuration. For each initial low memory, observing
 another output can narrow the possible initial high memories, but its value must not reveal
 more than the fact that there was another output. No condition is imposed on what can be learned
-from observing that no further output occurs. The model does not distinguish normal termination,
-stuckness and divergence without further output.
+from observing that no further output occurs. Normal termination and stuckness are both
+represented by a terminal configuration, so the model does not distinguish them; since every
+transition emits an output, it does not model silent divergence.
 
 ## References
 
