@@ -76,6 +76,13 @@ example {act : G →* (S →ₐ[F] S)} {H : Subgroup G} (hS : IsRegularPeriodRin
       Function.Bijective (ρ.comparison act H) :=
   hS.finrank_periods_eq_iff ρ
 
+-- A nonzero invariant gives `dim_E D_S(V) ≥ 1`.
+example {act : G →* (S →ₐ[F] S)} {H : Subgroup G} (hS : IsRegularPeriodRing act H)
+    (ρ : Representation F G V) [FiniteDimensional F V] {x : S ⊗[F] V}
+    (hx : x ∈ ρ.periods act H) (hx0 : x ≠ 0) :
+    1 ≤ Module.finrank (fixedSubalgebra S act H) (ρ.periods act H) :=
+  hS.one_le_finrank_periods ρ hx hx0
+
 -- `E`-linearly independent vectors of `D_S(V)` are `S`-linearly independent.
 example {act : G →* (S →ₐ[F] S)} {H : Subgroup G} (hS : IsRegularPeriodRing act H)
     (ρ : Representation F G V) {ι : Type*} {v : ι → ρ.periods act H}
