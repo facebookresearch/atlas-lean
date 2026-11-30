@@ -34,8 +34,9 @@ we may assume that `V` is finite-dimensional. There an anisotropic `G`-invariant
 sesquilinear form exists (`exists_invariant_sesqForm`). The averages `p i` over `H i` and
 `q i` over `K i` are self-adjoint idempotents for it, with ranges the invariants. The
 averages for different indices commute, because their subgroups do. The projection lemma
-`LinearMap.iInf_range_inf_iSup_range_le_of_isAdjointPair` then gives the inclusion,
-since the vectors fixed by all `H i` are those fixed by `H`.
+`iInf_range_inf_iSup_range_le_of_anisotropic_of_isIdempotentElem_of_isAdjointPair_of_commute`
+(in `LinearMap`) then gives the inclusion, since the vectors fixed by all `H i` are those fixed
+by `H`.
 -/
 
 @[expose] public section
@@ -90,6 +91,8 @@ private theorem commute_averageMap_comp_subtype (ρ : Representation ℂ G V) {S
 
 -- The statement in finite dimension, from the projection lemma for self-adjoint
 -- idempotents applied to the averages over the `H i` and the `K i`.
+open LinearMap
+  (iInf_range_inf_iSup_range_le_of_anisotropic_of_isIdempotentElem_of_isAdjointPair_of_commute) in
 private theorem invariants_iSup_inf_iSup_invariants_le_of_finiteDimensional [Finite G]
     [FiniteDimensional ℂ V] (ρ : Representation ℂ G V) {ι : Type*} (s : Finset ι)
     (H K L : ι → Subgroup G) (hHL : ∀ i, H i ≤ L i) (hKL : ∀ i, K i ≤ L i)
@@ -112,7 +115,8 @@ private theorem invariants_iSup_inf_iSup_invariants_le_of_finiteDimensional [Fin
       by_cases hij : i = j
       · subst hij; exact Commute.refl _
       · exact hcomm A A hA hA i j hij
-  have key := LinearMap.iInf_range_inf_iSup_range_le_of_isAdjointPair
+  have key :=
+    iInf_range_inf_iSup_range_le_of_anisotropic_of_isIdempotentElem_of_isAdjointPair_of_commute
     (p := fun i => averageMap (ρ.comp (H i).subtype))
     (q := fun i => averageMap (ρ.comp (K i).subtype)) hB s
     (fun i => (isProj_averageMap _).isIdempotentElem)
