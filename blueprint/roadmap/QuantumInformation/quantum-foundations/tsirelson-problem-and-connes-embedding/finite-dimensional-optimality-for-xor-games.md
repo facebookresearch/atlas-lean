@@ -13,7 +13,7 @@ The bias of an XOR game strategy depends only on the correlation matrix $\langle
 
 ## Proof depends on
 
-- [Classical and entangled values of the CHSH game](../classical-and-entangled-values-of-the-chsh-game.md)
+- [Classical and entangled values of the CHSH game](../the-chsh-game/classical-and-entangled-values-of-the-chsh-game.md)
 - [Tsirelson's bound is attained](../tsirelson-bound-tight.md)
 
 ## Sources

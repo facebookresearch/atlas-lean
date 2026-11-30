@@ -10,6 +10,8 @@ On the two-dimensional mesh of the five-point Laplacian the products $\varphi_m(
 
 ## Depends on
 
+- [Five-point Laplacian](five-point-laplacian.md): for the two-dimensional statement after the numbered parts.
+
 ## Proof depends on
 
 ## Related topics
