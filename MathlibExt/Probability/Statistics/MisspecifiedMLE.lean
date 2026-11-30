@@ -101,7 +101,9 @@ variable [MeasurableSpace Ω] {P : Measure Ω} {X : ℕ → Ω → α} {ℓ : Θ
   {μ₀ : Measure α} {μ : Θ → Measure α} {ℓ₀ : α → ℝ}
 
 /-- **The expected log-likelihood of a misspecified model** is `E_{μ₀} ℓ₀ - KL(μ₀ ‖ μ θ)`, where
-`μ₀` is the law of `X 0` and `ℓ₀ - ℓ θ = llr μ₀ (μ θ)` `μ₀`-almost everywhere. -/
+`X 0` is almost everywhere measurable (`hX`) with law `μ₀` (`hlaw`), `μ₀` and `μ θ` are
+probability measures with `μ₀ ≪ μ θ` (`hac`), `ℓ₀` and `ℓ θ` are `μ₀`-integrable (`hint₀`,
+`hint`), and `ℓ₀ - ℓ θ = llr μ₀ (μ θ)` `μ₀`-almost everywhere. -/
 theorem popCrit_eq_integral_sub_toReal_klDiv [IsProbabilityMeasure μ₀] {θ : Θ}
     [IsProbabilityMeasure (μ θ)] (hX : AEMeasurable (X 0) P) (hlaw : P.map (X 0) = μ₀)
     (hint₀ : Integrable ℓ₀ μ₀) (hint : Integrable (ℓ θ) μ₀) (hac : μ₀ ≪ μ θ)
@@ -128,7 +130,8 @@ theorem popCrit_lt_popCrit_iff [IsProbabilityMeasure μ₀] {θ θ' : Θ}
   constructor <;> intro h <;> linarith
 
 /-- **The pseudo-true value is the Kullback–Leibler projection** (abstract form; cf. White 1982,
-§2). Let `μ₀`, the law of `X 0`, be a probability measure with `ℓ₀` integrable, and for
+§2). Let `X 0` be almost everywhere measurable (`hX`) with law `μ₀` (`hlaw`), a probability
+measure with `ℓ₀` integrable, and for
 every `θ ∈ K` let `μ θ` be a probability measure with `μ₀ ≪ μ θ`, `ℓ θ` integrable under `μ₀` and
 `ℓ₀ - ℓ θ = llr μ₀ (μ θ)` `μ₀`-a.e. Then `θstar` is the unique maximizer of the expected
 log-likelihood on `K` if and only if it is the unique minimizer of `θ ↦ KL(μ₀ ‖ μ θ)` on `K`.
