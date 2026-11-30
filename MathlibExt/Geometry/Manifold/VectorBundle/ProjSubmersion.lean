@@ -34,6 +34,7 @@ bundle over a `C^n` manifold this makes the projection a `C^n` submersion
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
   Springer, 2013, Exercise 10.1.
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
