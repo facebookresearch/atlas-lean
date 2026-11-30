@@ -120,11 +120,32 @@ example (k d : ℕ) (hk : 1 ≤ k) : ¬ ∃ σ : List (Fin (k + 1)),
   rw [Nat.mul_add, ← Nat.mul_assoc, Nat.mul_comm d k] at this
   omega
 
+-- the lower bound from an arbitrary state, at ratio `5 / 2 < 3`
+example (A : OnlinePager (Fin 4) 3) (q : A.State) (b : ℕ) :
+    ∃ σ : List (Fin 4), 5 * misses (furthestInFuture 3 σ []).1 + b < 2 * A.misses q σ :=
+  deterministic_lower_bound (by decide) A q (by decide) b
+
+-- the trace form for FIFO, whose steps are legal
+example (q : (fifoPager (Fin 4) 3).State) (b : ℕ) :
+    ∃ (σ : List (Fin 4)) (events : List (CacheEvent (Fin 4))),
+      (cacheLTS 3).MTr q.1 events (σ.foldl (fifoPager (Fin 4) 3).step q).1 ∧
+      events.map CacheEvent.request = σ ∧
+      5 * misses (furthestInFuture 3 σ []).1 + b < 2 * misses events :=
+  legal_lower_bound (by decide) (fifoPager (Fin 4) 3) (fun q p => exists_tr_fifoStep q.2.2 p) q
+    (by decide) b
+
 -- LRU's trace needs a legal initial cache: from `[0, 1]` with one slot the count is still
 -- `lruMisses`, but the first step is not a legal transition
 example : misses (lruTrace 1 [0, 1] [2]) = lruMisses 1 [0, 1] [2] ∧
     ¬ (cacheLTS 1).Tr [0, 1] (lruEvent 1 [0, 1] 2) (lruStep 1 [0, 1] 2) := by
   refine ⟨by decide, ?_⟩
   simp [cacheLTS, lruEvent]
+
+#print axioms offline_optimum
+#print axioms lru_competitive
+#print axioms fifo_competitive
+#print axioms deterministic_lower_bound
+#print axioms legal_lower_bound
+#print axioms capacity_one
 
 end Cslib.Algorithms.Lean.Online.PagingSourceEndpoint
