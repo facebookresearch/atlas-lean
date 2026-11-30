@@ -66,7 +66,7 @@ private def castM : M →ₗ[ℤ] P where
   map_add' := cast3.map_add
   map_smul' z m := by
     change cast3 (z • m) = z • cast3 m
-    exact map_zsmul cast3.toAddMonoidHom m z
+    exact map_zsmul cast3.toAddMonoidHom z m
 
 private def castN : N →ₗ[ℤ] P :=
   castM.comp (ULift.moduleEquiv : N ≃ₗ[ℤ] M).toLinearMap
@@ -92,7 +92,7 @@ private def mulCast (m : M) : N →ₗ[ℤ] P where
   map_add' n₁ n₂ := by rw [castN.map_add, mul_add]
   map_smul' z n := by
     rw [castN.map_smul]
-    simp only [zsmul_eq_mul]
+    simp only [zsmul_eq_mul, RingHom.id_apply]
     ring
 
 private def pairing : M →ₗ⁅ℤ,ℤ⁆ N →ₗ[ℤ] P where
@@ -110,7 +110,7 @@ private def pairing : M →ₗ⁅ℤ,ℤ⁆ N →ₗ[ℤ] P where
         intro n
         change castM (z • m) * castN n = z • (castM m * castN n)
         rw [castM.map_smul]
-        simp only [zsmul_eq_mul]
+        simp only [zsmul_eq_mul, RingHom.id_apply]
         ring }
   map_lie' := by
     intro x m
@@ -152,7 +152,7 @@ private theorem value_one :
 
 private theorem three_mem : (3 : M) ∈ S := by
   change cast3 (3 : M) = 0
-  have h : cast3 (3 : M) = (3 : P) := cast3.map_natCast 3
+  have h : cast3 (3 : M) = (3 : P) := map_natCast cast3 3
   exact h.trans (by decide : (3 : P) = 0)
 
 private def rawPairing :

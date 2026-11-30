@@ -127,6 +127,7 @@ theorem envelopingRestrictQuotientIso_naturality (f : L →ₗ⁅R⁆ L')
   letI := LieModule.compLieHom M f
   letI := LieRingModule.compLieHom N f
   letI := LieModule.compLieHom N f
+  dsimp only
   intro q
   induction q using Submodule.Quotient.induction_on with
   | _ m => rfl
@@ -209,6 +210,7 @@ theorem restrictedQuotientMap_id (S : LieSubmodule R L M) :
     ∀ q : M ⧸ S,
       (κ.hom).hom (restrictedQuotientMap (LieHom.id : L →ₗ⁅R⁆ L)
         (LinearMap.id : M →ₗ[R] M) (fun _ _ => rfl) S S (fun _ hm => hm) q) = q := by
+  dsimp only
   intro q
   obtain ⟨m, rfl⟩ := LieSubmodule.Quotient.surjective_mk' S q
   rfl
@@ -250,6 +252,7 @@ theorem restrictedQuotientMap_comp (f : L →ₗ⁅R⁆ L') (g : L' →ₗ⁅R�
     ∀ q : M ⧸ S,
       (κ.hom).hom (restrictedQuotientMap (g.comp f) (b.comp a) hba S V hSV q) =
         restrictedQuotientMap g b hb T V hT (restrictedQuotientMap f a ha S T hS q) := by
+  dsimp only
   intro q
   obtain ⟨m, rfl⟩ := LieSubmodule.Quotient.surjective_mk' S q
   rfl
