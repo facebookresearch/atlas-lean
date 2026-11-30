@@ -28,7 +28,9 @@ Boundary convention (inclusive last-valid-offset): with relocation `l`,
 bound `b`, and memory size `q`, a relative address `a` succeeds exactly when
 `a ≤ b` and `a + l < q` (cell `E[a + l]`); it memory-traps when `a > b` or the
 physical bound fails. So `a = b` is allowed when physically valid, `a = b + 1`
-traps, and `a + l = q` traps. Full memory is `(l, b) = (0, q - 1)`.
+traps, and `a + l = q` traps. Full memory is `(l, b) = (0, q - 1)`. In this file `MemTrap` is
+nevertheless an abstract predicate, tied to the address rule only through the `TrapCellDiscipline`
+hypothesis where stated.
 -/
 
 @[expose] public section
@@ -88,7 +90,8 @@ instance (q w : Nat) : Fintype (MachineState q w) :=
       left_inv := fun p => by cases p; rfl
       right_inv := fun s => by cases s; rfl }
 
-/-- Address rule: `a ≤ b` and `a + l < q`. -/
+/-- Address rule for relocation-bounds register `r`: relative address `a` is valid when
+`a ≤ r.bound` and `a + r.reloc < q`. -/
 @[reducible]
 def AddressOk (q : Nat) (r : RelocBounds q) (a : Nat) : Prop :=
   a ≤ (r.bound : Nat) ∧ a + (r.reloc : Nat) < q
@@ -194,7 +197,8 @@ mechanism may read physical cell 1 and, on a trap transfer, write cell 0;
 otherwise storage outside the accessible section is neither read nor written,
 and only the pre-step accessible cells' new values are determined by the
 pre-step PSW, visible section, and cell 1.
-The definition also determines the next PSW and whether the step memory-traps from the same data. -/
+The definition also determines, from the same data, whether the step memory-traps and, for a step
+that does not, the next PSW. -/
 def StepLocality (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w) (Instr : Type)
     (step : ∀ {q : Nat}, Instr → MachineState q w → MachineState q w)
     (MemTrap : Instr → MachineState q w → Prop)
@@ -290,7 +294,7 @@ structure VMMap (q w : Nat) (Instr : Type)
   /-- Domain-relative commutation on the non-trapping direct-execution path:
   steps leaving the domain are the resource/halt boundary and are
   unconstrained. Control-program scratch cells (trap save, allocator/return
-  inputs, mode flag) are compared modulo the map. -/
+  inputs, mode flag) are not compared directly. -/
   commute : ∀ (i : Instr) (s : MachineState q w)
     (h : WindowSupported q w hw vmCells s)
     (h' : WindowSupported q w hw vmCells (step i s)),
@@ -301,12 +305,13 @@ structure VMMap (q w : Nat) (Instr : Type)
       VisibleMem q w hw (RunSeq Instr step (seqCorr i) (toHost ⟨s, h⟩)) ∧
     (toHost ⟨step i s, h'⟩).store ⟨1, by omega⟩ =
       (RunSeq Instr step (seqCorr i) (toHost ⟨s, h⟩)).store ⟨1, by omega⟩
-  /-- Trap reflection at guest instruction boundaries: a memory-trapping
+  /-- Trap reflection at guest instruction boundaries, when the post-step state stays in
+  the window: a memory-trapping
   guest step is reflected through the control program's dispatcher, and the
   host image traps as well. The paper compares executions at instruction
   boundaries after control-program intervention reflects the trap.
   Control-program scratch cells (trap save, allocator/return inputs, mode
-  flag) are compared modulo the map. -/
+  flag) are not compared directly. -/
   commuteTrap : ∀ (i : Instr) (s : MachineState q w)
     (h : WindowSupported q w hw vmCells s)
     (h' : WindowSupported q w hw vmCells (step i s)),
@@ -342,7 +347,9 @@ def ResourceControl (q w : Nat) (hq : 2 ≤ q) (Instr : Type)
             cp.routine i = pre ++ cp.allocator ++ post
 
 /-- Window equivalence: window-supported guest states run as user code
-through the injective map. Every host image is in user mode with cell 1
+through the injective map. Its first component identifies the map's instruction correspondence
+with the control program's routine table, which is what ties `Efficiency` to direct execution.
+Every host image is in user mode with cell 1
 holding the shared supervisor entry encoding. This is weaker than the
 equivalence property of Popek and Goldberg's Theorem 1: it is
 single-step, restricted to the window, and compares only the host PSW,
@@ -479,9 +486,9 @@ def TrapCellDiscipline (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w) (Instr : Type)
 
 /-- There is a shared full-memory supervisor entry, traps through its encoding
 land there under the codec law, and finite table lookup over a list of input
-cells can copy the resulting word to any chosen output cell while staying in
-supervisor mode; the control program builds its dispatcher and interpretive
-routines by composing these copies with allocator and return.
+cells can copy the resulting word to any chosen output cell by a nonempty sequence that keeps
+the relocation-bounds register and stays in supervisor mode; the control program builds its
+dispatcher and interpretive routines by composing these copies with allocator and return.
 The copies are required only from states whose relocation-bounds register is the full-memory one. -/
 def DispatcherTableExpressible (q w : Nat) (hq : 2 ≤ q) (Instr : Type)
     (step : ∀ {q : Nat}, Instr → MachineState q w → MachineState q w)
@@ -3812,10 +3819,11 @@ private theorem gapSensitive (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
 
 /-- Restricted sufficiency construction: when sensitive instructions are
 privileged, the PSW codec is lawful (`hCodec`), every memory trap has the
-cell-0/cell-1 shape (`hTrap`), steps are local to the accessible section
-(`hLocal`), dispatcher, allocator, return, and table lookup are
-expressible, and memory has at least six cells (`hRoom`), a window
-virtual machine monitor (in the sense of `ExistsWindowVMM`) may be
+cell-0/cell-1 shape, and whether a step memory-traps depends neither on the
+mode nor on where a window that fits in memory is relocated (`hTrap`), steps
+are local to the accessible section (`hLocal`), dispatcher, allocator, return,
+and table lookup are expressible, and memory has at least six cells (`hRoom`),
+a window virtual machine monitor (in the sense of `ExistsWindowVMM`) may be
 constructed. The equivalence obtained covers one-cell-window guest
 states, one guest step at a time; it is not the full equivalence
 property of Popek and Goldberg's Theorem 1. -/
