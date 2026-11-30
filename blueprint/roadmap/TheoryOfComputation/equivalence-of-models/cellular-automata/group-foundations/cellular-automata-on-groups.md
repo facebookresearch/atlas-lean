@@ -27,8 +27,8 @@ $x(\vec v + \vec x_i)$. Whether a cellular automaton has a least memory set is t
 
 ## Depends on
 
-- [Subshifts over a countable group](subshifts-on-groups.md)
-- [Finite patterns and cylinders over a group](finite-patterns-and-cylinders.md)
+- [Subshifts over monoids and groups](subshifts-on-groups.md)
+- [Finite patterns and cylinders](finite-patterns-and-cylinders.md)
 
 ## Proof depends on
 

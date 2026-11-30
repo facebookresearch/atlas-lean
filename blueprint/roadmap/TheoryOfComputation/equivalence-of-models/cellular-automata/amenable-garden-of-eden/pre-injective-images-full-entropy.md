@@ -1,6 +1,6 @@
 # Pre-injective images have full entropy
 
-Let $G$ be a countable group with a right Følner sequence $\mathcal F$, let $A$ be a finite nonempty alphabet, and let $\tau:A^G\to A^G$ be a [pre-injective cellular automaton](../group-foundations/pre-injectivity.md). Then
+Let $G$ be a countable group with a right Følner sequence $\mathcal F=(F_n)$, let $A$ be a finite nonempty alphabet, and let $\tau:A^G\to A^G$ be a [pre-injective cellular automaton](../group-foundations/pre-injectivity.md). Then
 
 $$
 h_{\mathcal F}(\tau(A^G))=\log|A|.
@@ -21,8 +21,8 @@ Fix $a_0\in A$ and vary the input arbitrarily on $F_n$, fixing it equal to $a_0$
 
 ## Depends on
 
-- [Pre-injectivity](../group-foundations/pre-injectivity.md)
-- [Pattern entropy](pattern-entropy.md)
+- [Pre-injective cellular automata over a group](../group-foundations/pre-injectivity.md)
+- [Pattern entropy along a Følner sequence](pattern-entropy.md)
 
 ## Proof depends on
 

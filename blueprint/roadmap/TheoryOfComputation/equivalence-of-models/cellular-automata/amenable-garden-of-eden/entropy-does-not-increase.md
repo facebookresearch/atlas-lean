@@ -1,6 +1,6 @@
 # Cellular automata do not increase pattern entropy
 
-Let $G$ be a countable group with a [right Følner sequence](right-folner-sequences.md) $\mathcal F$, let $A,B$ be finite nonempty alphabets, and let $\tau:A^G\to B^G$ be a [cellular automaton](../group-foundations/cellular-automata-on-groups.md). For every nonempty subset $X\subseteq A^G$,
+Let $G$ be a countable group with a [right Følner sequence](right-folner-sequences.md) $\mathcal F=(F_n)$, let $A,B$ be finite nonempty alphabets, and let $\tau:A^G\to B^G$ be a [cellular automaton](../group-foundations/cellular-automata-on-groups.md). For every nonempty subset $X\subseteq A^G$,
 
 $$
 h_{\mathcal F}(\tau(X))\le h_{\mathcal F}(X).
@@ -20,8 +20,8 @@ Take logarithms, divide by $|F_n|$, and use negligible finite thickening before 
 
 ## Depends on
 
-- [Cellular automata on groups](../group-foundations/cellular-automata-on-groups.md)
-- [Pattern entropy](pattern-entropy.md)
+- [Cellular automata between subshifts over a group](../group-foundations/cellular-automata-on-groups.md)
+- [Pattern entropy along a Følner sequence](pattern-entropy.md)
 
 ## Proof depends on
 

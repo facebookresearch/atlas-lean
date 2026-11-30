@@ -7,11 +7,11 @@ $$
 \qquad F_ng=\{fg:f\in F_n\}.
 $$
 
-The sets need not be nested or exhaust $G$. Each cellular-automaton memory window $gS$ is a left translate of $S$, while its thickening $F_nS=\bigcup_{s\in S}F_ns$ is controlled by the right Følner condition. Left and right translation must not be interchanged in a noncommutative group.
+The definition places no nesting or exhaustion condition on $(F_n)$.
 
 ## Depends on
 
-- [Amenable groups and the left Følner condition](../../../../GroupTheory/geometric-group-theory/amenable-groups/is-amenable.md)
+- [Amenable group (Følner condition)](../../../../GroupTheory/geometric-group-theory/amenable-groups/is-amenable.md)
 
 ## Proof depends on
 

@@ -15,7 +15,7 @@ Choose a finite covering shape $E'\supseteq E$ and put $T_n^+=\{t\in T:tE'\cap F
 ## Depends on
 
 - [Right Følner sequences](right-folner-sequences.md)
-- [Separated covering sets](separated-covering-sets.md)
+- [$E$-tilings of groups](separated-covering-sets.md)
 
 ## Proof depends on
 

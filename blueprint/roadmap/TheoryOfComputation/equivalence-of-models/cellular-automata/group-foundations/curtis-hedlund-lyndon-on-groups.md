@@ -29,8 +29,8 @@ $\tau(x)(g) = (g^{-1}\tau(x))(1_G) = \tau(g^{-1}x)(1_G) = \mu((g^{-1}x)|_S)$.
 ## Depends on
 
 - [Cellular automata between subshifts over a group](cellular-automata-on-groups.md)
-- [Subshifts over a countable group](subshifts-on-groups.md)
-- [Configurations and the shift action of a countable group](group-configurations.md)
+- [Subshifts over monoids and groups](subshifts-on-groups.md)
+- [Configurations and translation shifts](group-configurations.md)
 
 ## Proof depends on
 

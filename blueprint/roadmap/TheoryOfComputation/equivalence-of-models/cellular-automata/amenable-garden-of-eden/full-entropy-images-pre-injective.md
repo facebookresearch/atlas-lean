@@ -1,6 +1,6 @@
 # Full-entropy images force pre-injectivity
 
-Let $G$ be a countable group with a right Følner sequence $\mathcal F$, let $A$ be a finite nonempty alphabet, and let $\tau:A^G\to A^G$ be a cellular automaton. If
+Let $G$ be a countable group with a right Følner sequence $\mathcal F=(F_n)$, let $A$ be a finite nonempty alphabet, and let $\tau:A^G\to A^G$ be a cellular automaton. If
 
 $$
 h_{\mathcal F}(\tau(A^G))=\log|A|,
@@ -29,15 +29,15 @@ a contradiction. The existence of distinct patterns ensures $|A|\ge2$.
 
 ## Depends on
 
-- [Pre-injectivity](../group-foundations/pre-injectivity.md)
-- [Pattern entropy](pattern-entropy.md)
+- [Pre-injective cellular automata over a group](../group-foundations/pre-injectivity.md)
+- [Pattern entropy along a Følner sequence](pattern-entropy.md)
 
 ## Proof depends on
 
-- [Pre-injectivity and mutually erasable patterns](../group-foundations/pre-injectivity-and-patterns.md)
-- [Existence of separated coverings](existence-of-separated-coverings.md)
-- [Missing-pattern entropy gap](missing-pattern-entropy-gap.md)
-- [Entropy does not increase](entropy-does-not-increase.md)
+- [Pre-injectivity is the absence of distinct mutually erasable patterns](../group-foundations/pre-injectivity-and-patterns.md)
+- [Existence of $E$-tilings](existence-of-separated-coverings.md)
+- [A missing pattern on each tile forces an entropy gap](missing-pattern-entropy-gap.md)
+- [Cellular automata do not increase pattern entropy](entropy-does-not-increase.md)
 
 ## Sources
 

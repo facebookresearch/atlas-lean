@@ -1,6 +1,6 @@
-# Existence of separated coverings
+# Existence of $E$-tilings
 
-Let $G$ be a countable group and $E\subseteq G$ a finite nonempty set. There is a [separated covering set](separated-covering-sets.md) $T$ for $E$ for which the enlarged shape can be chosen as $E'=EE^{-1}$:
+Let $G$ be a countable group and $E\subseteq G$ a finite nonempty set. There is an [$E$-tiling](separated-covering-sets.md) $T$ for which the enlarged shape can be chosen as $E'=EE^{-1}$:
 
 $$
 (tE)_{t\in T}\text{ are pairwise disjoint},\qquad
@@ -14,7 +14,7 @@ Enumerate $G$ and greedily retain an element whenever its translate of $E$ is di
 
 ## Depends on
 
-- [Separated covering sets](separated-covering-sets.md)
+- [$E$-tilings of groups](separated-covering-sets.md)
 
 ## Proof depends on
 

@@ -16,7 +16,7 @@ configurations of [finite, periodic and Garden-of-Eden configurations](../finite
 ## Depends on
 
 - [Cellular automata between subshifts over a group](cellular-automata-on-groups.md)
-- [Finite patterns and cylinders over a group](finite-patterns-and-cylinders.md)
+- [Finite patterns and cylinders](finite-patterns-and-cylinders.md)
 
 ## Proof depends on
 
