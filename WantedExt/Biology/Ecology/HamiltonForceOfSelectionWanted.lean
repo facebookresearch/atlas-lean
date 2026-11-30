@@ -39,6 +39,9 @@ namespace WantedExt.Biology.Ecology.HamiltonForceOfSelectionWanted
 open Finset Filter Topology Real
 open Domains.Biology.Ecology.HamiltonFecunditySensitivity
 
+
+
+
 /-- **Hamilton's survival indicator** at age `a`: `(∑_{x=a+1}^N e^{-rx} l_x m_x) / T`. -/
 noncomputable def survivalIndicator (N : ℕ) (p m : ℕ → ℝ) (r : ℝ) (a : ℕ) : ℝ :=
   (∑ x ∈ Icc (a + 1) N, exp (-(r * x)) * survivorship p x * m x) / generationTime N p m r
@@ -58,6 +61,7 @@ public theorem_wanted hasDerivAt_root_log_survival (N : ℕ) (p m : ℕ → ℝ)
     (hr : lotkaSum N p m r = 1) (a : ℕ) :
     ∃ R : ℝ → ℝ, R 0 = r ∧ (∀ᶠ u in 𝓝 0, lotkaSum N (scaleSurvival p a u) m (R u) = 1) ∧
       HasDerivAt R (survivalIndicator N p m r a) 0
+
 
 /-- **The force of selection on survival declines with age** (Hamilton 1966). With `p_a > 0` for
 all `a`, `m_x ≥ 0` for all `x`, some `m_x > 0` with `1 ≤ x ≤ N`, and `r` solving the discrete
