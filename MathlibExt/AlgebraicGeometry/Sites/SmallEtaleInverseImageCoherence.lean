@@ -57,8 +57,8 @@ private lemma baseChangeCompTo_inv_fst {X Y Z : Scheme.{u}}
     (f : X ⟶ Y) (g : Y ⟶ Z) (fg : X ⟶ Z) (hfg : fg = f ≫ g) (U : Z.Etale) :
     ((smallEtaleBaseChangeCompTo f g fg hfg).inv.app U).left ≫ pullback.fst U.hom fg =
       pullback.fst (pullback.snd U.hom g) f ≫ pullback.fst U.hom g := by
-  dsimp only [smallEtaleBaseChangeCompTo]
-  rw [MorphismProperty.Over.pullbackComp_inv_app_left]
+  change (pullback.congrHom rfl hfg ≪≫ (pullbackLeftPullbackSndIso U.hom g f).symm).inv ≫
+      pullback.fst U.hom fg = _
   simp only [Iso.trans_inv, Iso.symm_inv, Category.assoc, pullback.congrHom_inv,
     pullback.map_fst, Category.comp_id, pullbackLeftPullbackSndIso_hom_fst]
 
@@ -67,8 +67,8 @@ private lemma baseChangeCompTo_inv_snd {X Y Z : Scheme.{u}}
     (f : X ⟶ Y) (g : Y ⟶ Z) (fg : X ⟶ Z) (hfg : fg = f ≫ g) (U : Z.Etale) :
     ((smallEtaleBaseChangeCompTo f g fg hfg).inv.app U).left ≫ pullback.snd U.hom fg =
       pullback.snd (pullback.snd U.hom g) f := by
-  dsimp only [smallEtaleBaseChangeCompTo]
-  rw [MorphismProperty.Over.pullbackComp_inv_app_left]
+  change (pullback.congrHom rfl hfg ≪≫ (pullbackLeftPullbackSndIso U.hom g f).symm).inv ≫
+      pullback.snd U.hom fg = _
   simp only [Iso.trans_inv, Iso.symm_inv, Category.assoc, pullback.congrHom_inv,
     pullback.map_snd, Category.comp_id, pullbackLeftPullbackSndIso_hom_snd]
 
@@ -77,16 +77,18 @@ private lemma baseChange_map_fst {X Y : Scheme.{u}} (f : X ⟶ Y)
     {U V : Y.Etale} (g : U ⟶ V) :
     ((smallEtaleBaseChange f).map g).left ≫ pullback.fst V.hom f =
       pullback.fst U.hom f ≫ g.left := by
-  dsimp only [smallEtaleBaseChange]
-  rw [MorphismProperty.Over.pullback_map_left, pullback.lift_fst]
+  change pullback.lift (pullback.fst U.hom f ≫ g.left) (pullback.snd U.hom f)
+      (by simp [pullback.condition]) ≫ pullback.fst V.hom f = _
+  exact pullback.lift_fst _ _ _
 
 @[reassoc]
 private lemma baseChange_map_snd {X Y : Scheme.{u}} (f : X ⟶ Y)
     {U V : Y.Etale} (g : U ⟶ V) :
     ((smallEtaleBaseChange f).map g).left ≫ pullback.snd V.hom f =
       pullback.snd U.hom f := by
-  dsimp only [smallEtaleBaseChange]
-  rw [MorphismProperty.Over.pullback_map_left, pullback.lift_snd]
+  change pullback.lift (pullback.fst U.hom f ≫ g.left) (pullback.snd U.hom f)
+      (by simp [pullback.condition]) ≫ pullback.snd V.hom f = _
+  exact pullback.lift_snd _ _ _
 
 private lemma baseChangeComp_eq_compTo {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     smallEtaleBaseChangeComp f g = smallEtaleBaseChangeCompTo f g (f ≫ g) rfl := rfl
@@ -105,13 +107,15 @@ theorem smallEtaleBaseChange_comp_id {X Y : Scheme.{u}} (f : X ⟶ Y) :
   apply MorphismProperty.Over.Hom.ext
   change ((smallEtaleBaseChangeCompTo f (𝟙 Y) f (Category.comp_id f).symm).inv.app U).left =
     ((smallEtaleBaseChange f).map ((smallEtaleBaseChangeId Y).hom.app U)).left ≫ 𝟙 _
+  suffices h :
+      ((smallEtaleBaseChangeCompTo f (𝟙 Y) f (Category.comp_id f).symm).inv.app U).left =
+        ((smallEtaleBaseChange f).map ((smallEtaleBaseChangeId Y).hom.app U)).left by
+    exact h.trans (Category.comp_id _).symm
   apply pullback.hom_ext
-  · simp only [Category.assoc, Category.id_comp, Category.comp_id,
-      baseChangeCompTo_inv_fst, baseChange_map_fst, smallEtaleBaseChangeId_hom_app_left,
-      smallEtaleBaseChange, MorphismProperty.Over.pullback_obj_hom]
-  · simp only [Category.assoc, Category.id_comp, Category.comp_id,
-      baseChangeCompTo_inv_snd, baseChange_map_snd,
-      smallEtaleBaseChange, MorphismProperty.Over.pullback_obj_hom]
+  · exact (baseChangeCompTo_inv_fst f (𝟙 Y) f (Category.comp_id f).symm U).trans
+      (baseChange_map_fst f ((smallEtaleBaseChangeId Y).hom.app U)).symm
+  · exact (baseChangeCompTo_inv_snd f (𝟙 Y) f (Category.comp_id f).symm U).trans
+      (baseChange_map_snd f ((smallEtaleBaseChangeId Y).hom.app U)).symm
 
 /-- Base change composition with a left identity has its unitor.
 
@@ -127,15 +131,19 @@ theorem smallEtaleBaseChange_id_comp {X Y : Scheme.{u}} (f : X ⟶ Y) :
   apply MorphismProperty.Over.Hom.ext
   change ((smallEtaleBaseChangeCompTo (𝟙 X) f f (Category.id_comp f).symm).inv.app U).left =
     ((smallEtaleBaseChangeId X).hom.app ((smallEtaleBaseChange f).obj U)).left ≫ 𝟙 _
+  suffices h :
+      ((smallEtaleBaseChangeCompTo (𝟙 X) f f (Category.id_comp f).symm).inv.app U).left =
+        ((smallEtaleBaseChangeId X).hom.app ((smallEtaleBaseChange f).obj U)).left by
+    exact h.trans (Category.comp_id _).symm
   apply pullback.hom_ext
-  · simp only [Category.assoc, Category.id_comp, Category.comp_id,
-      baseChangeCompTo_inv_fst, smallEtaleBaseChangeId_hom_app_left,
-      smallEtaleBaseChange, MorphismProperty.Over.pullback_obj_hom]
-  · simp only [Category.assoc, Category.id_comp, Category.comp_id,
-      baseChangeCompTo_inv_snd, smallEtaleBaseChangeId_hom_app_left,
-      smallEtaleBaseChange, MorphismProperty.Over.pullback_obj_hom]
-    simpa only [Category.comp_id] using
-      (pullback.condition (f := pullback.snd U.hom f) (g := 𝟙 X)).symm
+  · exact (baseChangeCompTo_inv_fst (𝟙 X) f f (Category.id_comp f).symm U).trans
+      (congrArg (fun a => a ≫ pullback.fst U.hom f)
+        (smallEtaleBaseChangeId_hom_app_left X ((smallEtaleBaseChange f).obj U))).symm
+  · exact (baseChangeCompTo_inv_snd (𝟙 X) f f (Category.id_comp f).symm U).trans
+      (((Category.comp_id _).symm.trans
+        (pullback.condition (f := pullback.snd U.hom f) (g := 𝟙 X)).symm).trans
+        (congrArg (fun a => a ≫ pullback.snd U.hom f)
+          (smallEtaleBaseChangeId_hom_app_left X ((smallEtaleBaseChange f).obj U))).symm)
 
 /-- Base change composition comparisons are associative.
 
@@ -159,16 +167,68 @@ theorem smallEtaleBaseChange_assoc {X Y Z T : Scheme.{u}}
       ((smallEtaleBaseChangeComp f g).inv.app ((smallEtaleBaseChange h).obj U)).left ≫
         ((smallEtaleBaseChangeCompTo (f ≫ g) h (f ≫ g ≫ h)
           (Category.assoc f g h).symm).inv.app U).left
-  rw [baseChangeComp_eq_compTo g h, baseChangeComp_eq_compTo f g]
+  let a := (smallEtaleBaseChangeComp g h).inv.app U
+  let A := ((smallEtaleBaseChange f).map a).left
+  let B := ((smallEtaleBaseChangeCompTo f (g ≫ h) (f ≫ g ≫ h) rfl).inv.app U).left
+  let C := ((smallEtaleBaseChangeComp f g).inv.app ((smallEtaleBaseChange h).obj U)).left
+  let D := ((smallEtaleBaseChangeCompTo (f ≫ g) h (f ≫ g ≫ h)
+    (Category.assoc f g h).symm).inv.app U).left
+  have hAf : A ≫ pullback.fst (pullback.snd U.hom (g ≫ h)) f =
+      pullback.fst (pullback.snd (pullback.snd U.hom h) g) f ≫ a.left :=
+    baseChange_map_fst f a
+  have hBf : B ≫ pullback.fst U.hom (f ≫ g ≫ h) =
+      pullback.fst (pullback.snd U.hom (g ≫ h)) f ≫ pullback.fst U.hom (g ≫ h) :=
+    baseChangeCompTo_inv_fst f (g ≫ h) (f ≫ g ≫ h) rfl U
+  have haf : a.left ≫ pullback.fst U.hom (g ≫ h) =
+      pullback.fst (pullback.snd U.hom h) g ≫ pullback.fst U.hom h :=
+    baseChangeCompTo_inv_fst g h (g ≫ h) rfl U
+  have hCf : C ≫ pullback.fst (pullback.snd U.hom h) (f ≫ g) =
+      pullback.fst (pullback.snd (pullback.snd U.hom h) g) f ≫
+        pullback.fst (pullback.snd U.hom h) g :=
+    baseChangeCompTo_inv_fst f g (f ≫ g) rfl ((smallEtaleBaseChange h).obj U)
+  have hDf : D ≫ pullback.fst U.hom (f ≫ g ≫ h) =
+      pullback.fst (pullback.snd U.hom h) (f ≫ g) ≫ pullback.fst U.hom h :=
+    baseChangeCompTo_inv_fst (f ≫ g) h (f ≫ g ≫ h) (Category.assoc f g h).symm U
+  have hAs : A ≫ pullback.snd (pullback.snd U.hom (g ≫ h)) f =
+      pullback.snd (pullback.snd (pullback.snd U.hom h) g) f :=
+    baseChange_map_snd f a
+  have hBs : B ≫ pullback.snd U.hom (f ≫ g ≫ h) =
+      pullback.snd (pullback.snd U.hom (g ≫ h)) f :=
+    baseChangeCompTo_inv_snd f (g ≫ h) (f ≫ g ≫ h) rfl U
+  have hCs : C ≫ pullback.snd (pullback.snd U.hom h) (f ≫ g) =
+      pullback.snd (pullback.snd (pullback.snd U.hom h) g) f :=
+    baseChangeCompTo_inv_snd f g (f ≫ g) rfl ((smallEtaleBaseChange h).obj U)
+  have hDs : D ≫ pullback.snd U.hom (f ≫ g ≫ h) =
+      pullback.snd (pullback.snd U.hom h) (f ≫ g) :=
+    baseChangeCompTo_inv_snd (f ≫ g) h (f ≫ g ≫ h) (Category.assoc f g h).symm U
+  change A ≫ B = C ≫ D
   apply pullback.hom_ext
-  · simp only [Category.assoc, baseChangeCompTo_inv_fst, baseChangeCompTo_inv_fst_assoc,
-      baseChange_map_fst, baseChange_map_fst_assoc,
-      smallEtaleBaseChangeComp, smallEtaleBaseChange,
-      MorphismProperty.Over.pullback_obj_hom]
-  · simp only [Category.assoc, baseChangeCompTo_inv_snd, baseChangeCompTo_inv_snd_assoc,
-      baseChange_map_snd, baseChange_map_snd_assoc,
-      smallEtaleBaseChangeComp, smallEtaleBaseChange,
-      MorphismProperty.Over.pullback_obj_hom]
+  · calc
+      (A ≫ B) ≫ pullback.fst U.hom (f ≫ g ≫ h) =
+          A ≫ (B ≫ pullback.fst U.hom (f ≫ g ≫ h)) := Category.assoc _ _ _
+      _ = A ≫ (pullback.fst (pullback.snd U.hom (g ≫ h)) f ≫
+          pullback.fst U.hom (g ≫ h)) := congrArg (fun e => A ≫ e) hBf
+      _ = (A ≫ pullback.fst (pullback.snd U.hom (g ≫ h)) f) ≫
+          pullback.fst U.hom (g ≫ h) := (Category.assoc _ _ _).symm
+      _ = (pullback.fst (pullback.snd (pullback.snd U.hom h) g) f ≫ a.left) ≫
+          pullback.fst U.hom (g ≫ h) := congrArg (fun e => e ≫ _) hAf
+      _ = pullback.fst (pullback.snd (pullback.snd U.hom h) g) f ≫
+          (a.left ≫ pullback.fst U.hom (g ≫ h)) := Category.assoc _ _ _
+      _ = pullback.fst (pullback.snd (pullback.snd U.hom h) g) f ≫
+          (pullback.fst (pullback.snd U.hom h) g ≫ pullback.fst U.hom h) :=
+        congrArg (fun e => _ ≫ e) haf
+      _ = (C ≫ pullback.fst (pullback.snd U.hom h) (f ≫ g)) ≫
+          pullback.fst U.hom h :=
+        (Category.assoc _ _ _).symm.trans (congrArg (fun e => e ≫ _) hCf).symm
+      _ = C ≫ (pullback.fst (pullback.snd U.hom h) (f ≫ g) ≫
+          pullback.fst U.hom h) := Category.assoc _ _ _
+      _ = C ≫ (D ≫ pullback.fst U.hom (f ≫ g ≫ h)) :=
+        (congrArg (fun e => C ≫ e) hDf).symm
+      _ = (C ≫ D) ≫ pullback.fst U.hom (f ≫ g ≫ h) := (Category.assoc _ _ _).symm
+  · exact ((Category.assoc _ _ _).trans
+      ((congrArg (fun e => A ≫ e) hBs).trans hAs)).trans
+      ((Category.assoc _ _ _).trans
+        ((congrArg (fun e => C ≫ e) hDs).trans hCs)).symm
 
 
 /-- Equal scheme maps have equal direct image coordinates.
