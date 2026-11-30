@@ -31,6 +31,9 @@ be checked over $\mathbb{Q}$.
 * Tobias Kreisel and Sascha Kurz, *There Are Integral Heptagons, no Three Points on a Line,
   no Four on a Circle*, Discrete & Computational Geometry 39 (2008), 786–790,
   §2, distance matrix (1) and Fig. 1. https://doi.org/10.1007/s00454-007-9038-6
+* An earlier Lean formalization by Finn Doolan checks the same distance and determinant
+  certificates with integer numerators, `Heptagon/Basic.lean` at commit `9b880985`:
+  https://github.com/finndoolan-m/erdos-213-heptagon/blob/9b88098545008bd15b6cf4aaf2cc831337c05d56/Heptagon/Basic.lean
 -/
 
 namespace MathlibExt.Geometry.IntegralHeptagonGeneralPositionAMR38Problem0008Wanted
