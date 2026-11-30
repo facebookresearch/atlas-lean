@@ -38,7 +38,6 @@ public import Mathlib.Tactic.Lemma
 public import Mathlib.Tactic.NormNum.Prime
 public import MathlibExt.Algebra.BigOperators.SeparableSum
 public import MathlibExt.Analysis.Fourier.ZModAddCharSum
-public import MathlibExt.Data.Finset.PasteSplit
 public import MathlibExt.LinearAlgebra.Matrix.DetFinSmall
 
 @[expose] public section
@@ -102,9 +101,8 @@ reduction maximally mixed are a minimum-weight bound for the `ZMod 2` code
 `combineFirst`, `reducedDensityFirst`, `maximallyMixed`, `HasMaximallyMixedFirstReduction`,
 `IsAME`, `ExistsAME`, `IsConstantConfig` and the statement of `ame_9_10_open` are copied
 verbatim from `FormalConjectures/OpenQuantumProblems/35.lean` of
-[google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures);
-`ame_9_10_open_statement` is a `Prop`-valued abbreviation for `ExistsAME 9 10`, added by
-this development. The statement carried the Formal Conjectures attribute
+[google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures).
+The statement carried the Formal Conjectures attribute
 `@[category research open, AMS 5 15 81 94]` at the revision this development was written
 against; at commit `d8d031d4998c78575159ccab9a7a9e95ce043883` upstream records it as
 `research solved`, citing a Lean proof derived from
@@ -114,11 +112,11 @@ changed. Following this repository's `PhyslibExt` convention, `ame_9_10_open` is
 `lemma` rather than `theorem`, which does not change its name or statement.
 
 General-purpose helpers of the original development were moved to `MathlibExt`:
-small-matrix determinants (`MathlibExt.LinearAlgebra.Matrix.DetFinSmall`), gluing and
-splitting functions along a finset (`MathlibExt.Data.Finset.PasteSplit`), additive-character
+small-matrix determinants (`MathlibExt.LinearAlgebra.Matrix.DetFinSmall`), additive-character
 sums over `ZMod N` (`MathlibExt.Analysis.Fourier.ZModAddCharSum`) and separable multiple
 sums (`MathlibExt.Algebra.BigOperators.SeparableSum`); they now live in the
-`MetaMathlibExt` namespace, which this module opens.
+`MetaMathlibExt` namespace, which this module opens. Functions are glued along a finset with
+Mathlib's `Equiv.piEquivPiSubtypeProd`, written `paste(A, x, z)` in this file.
 -/
 
 open scoped BigOperators
@@ -126,6 +124,12 @@ open scoped BigOperators
 namespace OpenQuantumProblem35
 
 open MetaMathlibExt
+
+/-- `paste(A, x, z)` glues `x : A → R` and `z : {i // i ∉ A} → R` into a function on the whole
+index type: it is the inverse of Mathlib's `Equiv.piEquivPiSubtypeProd` for the predicate
+`· ∈ A`, applied to `(x, z)`. -/
+local notation:max "paste(" A ", " x ", " z ")" =>
+  Equiv.symm (Equiv.piEquivPiSubtypeProd (fun i => i ∈ A) fun _ => _) (x, z)
 
 /-! ## A. States, reductions, and absolute maximal entanglement -/
 
@@ -327,9 +331,6 @@ or columns use the fallback vertex `0`, and vertices past the fifth are dropped.
 def q5MaskMatrix (mask : Fin 10 → Bool) : Matrix (Fin 5) (Fin 5) ℤ :=
   fun i j => q5GraphNat (q5Select mask false i) (q5Select mask true j)
 
-set_option maxHeartbeats 0
-set_option maxRecDepth 100000
-
 lemma q5Indices_mem_sort (A : Finset (Fin 10)) :
     q5Indices (fun i => decide (i ∈ A)) true = A.sort (· ≤ ·) := by
   apply List.SortedLT.eq_of_mem_iff
@@ -352,7 +353,6 @@ lemma q5Select_mem (A : Finset (Fin 10)) (hA : A.card = 5) (k : Fin 5) :
   rw [List.getElem?_eq_getElem (by simpa [hA] using k.2)]
   rfl
 
-set_option maxHeartbeats 0 in
 lemma q5Select_not_mem (A : Finset (Fin 10)) (hA : A.card = 5) (k : Fin 5) :
     q5Select (fun i => decide (i ∈ A)) false k =
       ((Aᶜ.orderIsoOfFin (by simp [Finset.card_compl, hA])) k).1.1 := by
@@ -388,6 +388,9 @@ lemma q5Representatives_card (R : Finset (Fin 10)) (hR : R ∈ q5Representatives
   rcases hR with (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) <;> decide
 
+set_option maxHeartbeats 600000 in
+-- Deciding the orbit classification of all five-element subsets of `Fin 10` takes about
+-- 300000 heartbeats.
 lemma q5Cut_classification (A : Finset (Fin 10)) (hA : A.card = 5) :
     ∃ R ∈ q5Representatives, ∃ s : Fin 10, ∃ flip : Bool,
       A = R.map (q5Affine s flip).toEmbedding := by
@@ -447,10 +450,12 @@ lemma q5CutMatrix_det_map (A : Finset (Fin 10)) (hA : A.card = 5)
   let eC := Aᶜ.orderIsoOfFin hAc
   let eD := Bᶜ.orderIsoOfFin hBc
   let mapA := Finset.equivMap g.toEmbedding A
+  let mapC : ↥(Aᶜ) ≃ ↥(Bᶜ) := g.subtypeEquiv fun x => by
+    simp only [B, Finset.mem_compl, Finset.mem_map_equiv, Equiv.symm_apply_apply]
   let pA : Equiv.Perm (Fin 5) :=
     eA.toEquiv.trans (mapA.trans eB.toEquiv.symm)
   let pC : Equiv.Perm (Fin 5) :=
-    eC.toEquiv.trans ((finsetMapComplEquiv g A).trans eD.toEquiv.symm)
+    eC.toEquiv.trans (mapC.trans eD.toEquiv.symm)
   have hmat : q5CutMatrix A hA =
       (q5CutMatrix B hB).submatrix pC pA := by
     ext i j
@@ -459,9 +464,8 @@ lemma q5CutMatrix_det_map (A : Finset (Fin 10)) (hA : A.card = 5)
       change (eB (eB.symm (mapA (eA j)))).1 = (mapA (eA j)).1
       exact congrArg Subtype.val (eB.apply_symm_apply (mapA (eA j)))
     have hpC : (eD (pC i)).1 = g (eC i).1 := by
-      change (eD (eD.symm ((finsetMapComplEquiv g A) (eC i)))).1 =
-        ((finsetMapComplEquiv g A) (eC i)).1
-      exact congrArg Subtype.val (eD.apply_symm_apply ((finsetMapComplEquiv g A) (eC i)))
+      change (eD (eD.symm (mapC (eC i)))).1 = (mapC (eC i)).1
+      exact congrArg Subtype.val (eD.apply_symm_apply (mapC (eC i)))
     rw [hpA, hpC]
     exact (hg _ _).symm
   intro hz
@@ -722,10 +726,6 @@ noncomputable def ameAmplitude (x : Config 9 10) : ℂ :=
 /-- The candidate $\mathrm{AME}(9, 10)$ state: the vector with amplitudes `ameAmplitude`. -/
 noncomputable def ameState : StateVector 9 10 := mkStateVector ameAmplitude
 
-/-- The assertion that an $\mathrm{AME}(9, 10)$ state exists, named so that the proof can be
-stated against it. -/
-def ame_9_10_open_statement : Prop := ExistsAME 9 10
-
 lemma q5Graph_zero_of_supported (A : Finset (Fin 10)) (hA : A.card = 5)
     (d : Fin 10 → ZMod 5) (hsupp : ∀ i, i ∉ A → d i = 0)
     (hcoeff : ∀ j, j ∉ A → (∑ i, q5Graph j i * d i) = 0) : d = 0 := by
@@ -768,42 +768,41 @@ lemma q2Cycle_zero_of_small_supported (A : Finset (Fin 9)) (hA : A.card ≤ 4)
   have hcard : B.card ≤ A.card := Finset.card_le_card hBA
   omega
 
-set_option maxHeartbeats 0
-
 lemma q2_phase_paste_affine (A : Finset (Fin 9)) (a : Fin 2 → ZMod 2)
     (x y : A → ZMod 2) (z : {i : Fin 9 // i ∉ A} → ZMod 2) :
-    let d := pasteOn A x 0 - pasteOn A y 0
-    binaryPhase a (pasteOn A x z) - binaryPhase a (pasteOn A y z) =
+    let d := paste(A, x, 0) - paste(A, y, 0)
+    binaryPhase a (paste(A, x, z)) - binaryPhase a (paste(A, y, z)) =
       (graphPhase q2Cycle d +
         ∑ i ∈ A.attach, y i * ∑ j, q2Cycle i.1 j * d j +
         ∑ i, q2Label a i * d i) +
         ∑ i : {i : Fin 9 // i ∉ A},
           z i * (∑ j, q2Cycle i.1 j * d j) := by
   dsimp only
-  have hd : pasteOn A x z - pasteOn A y z =
-      pasteOn A x 0 - pasteOn A y 0 := by
+  have hd : paste(A, x, z) - paste(A, y, z) =
+      paste(A, x, 0) - paste(A, y, 0) := by
     funext i
-    by_cases hi : i ∈ A <;> simp [pasteOn, hi]
-  have hg := q2Phase_sub (pasteOn A x z) (pasteOn A y z)
+    by_cases hi : i ∈ A <;> simp [Equiv.piEquivPiSubtypeProd_symm_apply, hi]
+  have hg := q2Phase_sub (paste(A, x, z)) (paste(A, y, z))
   simp only [binaryPhase]
   rw [show
-    (graphPhase q2Cycle (pasteOn A x z) +
-        ∑ i, q2Label a i * pasteOn A x z i) -
-      (graphPhase q2Cycle (pasteOn A y z) +
-        ∑ i, q2Label a i * pasteOn A y z i) =
-      (graphPhase q2Cycle (pasteOn A x z) -
-        graphPhase q2Cycle (pasteOn A y z)) +
-      ((∑ i, q2Label a i * pasteOn A x z i) -
-        ∑ i, q2Label a i * pasteOn A y z i) by ring]
+    (graphPhase q2Cycle (paste(A, x, z)) +
+        ∑ i, q2Label a i * paste(A, x, z) i) -
+      (graphPhase q2Cycle (paste(A, y, z)) +
+        ∑ i, q2Label a i * paste(A, y, z) i) =
+      (graphPhase q2Cycle (paste(A, x, z)) -
+        graphPhase q2Cycle (paste(A, y, z))) +
+      ((∑ i, q2Label a i * paste(A, x, z) i) -
+        ∑ i, q2Label a i * paste(A, y, z) i) by ring]
   rw [hg, hd]
   simp only [Finset.sum_sub_distrib, ← Finset.sum_sub_distrib, ← mul_sub]
-  have hdj (j : Fin 9) : pasteOn A x z j - pasteOn A y z j =
-      (pasteOn A x 0 - pasteOn A y 0) j := congrFun hd j
+  have hdj (j : Fin 9) : paste(A, x, z) j - paste(A, y, z) j =
+      (paste(A, x, 0) - paste(A, y, 0)) j := congrFun hd j
   simp_rw [hdj]
   rw [← Fintype.sum_subtype_add_sum_subtype (fun i : Fin 9 => i ∈ A)
-    (fun i => pasteOn A y z i *
-      ∑ j, q2Cycle i j * (pasteOn A x 0 - pasteOn A y 0) j)]
-  simp only [pasteOn_mem, pasteOn_not_mem]
+    (fun i => paste(A, y, z) i *
+      ∑ j, q2Cycle i j * (paste(A, x, 0) - paste(A, y, 0)) j)]
+  simp only [Equiv.piEquivPiSubtypeProd_symm_apply, Finset.coe_mem,
+    fun i : {i : Fin 9 // i ∉ A} => i.2, dite_true, dite_false, Subtype.coe_eta]
   rw [add_assoc]
   have hu : (@Finset.univ {i : Fin 9 // i ∈ A} (Subtype.fintype _)) =
       (@Finset.univ (↥A) (Finset.Subtype.fintype A)) := by
@@ -845,16 +844,16 @@ lemma q2_phase_paste_sum (A : Finset (Fin 9)) (hA : A.card = 4)
     (x y : A → ZMod 2) :
     (∑ a : Fin 2 → ZMod 2,
       ∑ z : {i : Fin 9 // i ∉ A} → ZMod 2,
-        ZMod.stdAddChar (binaryPhase a (pasteOn A x z)) *
-          star (ZMod.stdAddChar (binaryPhase a (pasteOn A y z)))) =
+        ZMod.stdAddChar (binaryPhase a (paste(A, x, z))) *
+          star (ZMod.stdAddChar (binaryPhase a (paste(A, y, z))))) =
       if x = y then (2 ^ 7 : ℂ) else 0 := by
-  let d : Fin 9 → ZMod 2 := pasteOn A x 0 - pasteOn A y 0
+  let d : Fin 9 → ZMod 2 := paste(A, x, 0) - paste(A, y, 0)
   let c : {i : Fin 9 // i ∉ A} → ZMod 2 :=
     fun i => ∑ j, q2Cycle i.1 j * d j
   let b : ZMod 2 := graphPhase q2Cycle d +
     ∑ i ∈ A.attach, y i * ∑ j, q2Cycle i.1 j * d j
   have hform (a : Fin 2 → ZMod 2) (z : {i : Fin 9 // i ∉ A} → ZMod 2) :
-      binaryPhase a (pasteOn A x z) - binaryPhase a (pasteOn A y z) =
+      binaryPhase a (paste(A, x, z)) - binaryPhase a (paste(A, y, z)) =
         (b + ∑ i, q2Label a i * d i) + ∑ i, c i * z i := by
     rw [q2_phase_paste_affine]
     dsimp [b, c, d]
@@ -866,14 +865,14 @@ lemma q2_phase_paste_sum (A : Finset (Fin 9)) (hA : A.card = 4)
     rw [Fintype.card_subtype_compl (fun i : Fin 9 => i ∈ A)]
     simpa [hA] using (show Fintype.card (Fin 9) - A.card = 5 by simp [hA])
   by_cases hc : c = 0
-  · rw [if_pos hc]
+  · rw [ite_eq_left hc]
     simp only [hcard]
     rw [← Finset.sum_mul, sum_binary_labels]
     by_cases hh : q2Check₁ d = 0 ∧ q2Check₂ d = 0
     · have hd : d = 0 := by
         apply q2Cycle_zero_of_small_supported A (by omega)
         · intro i hi
-          simp [d, pasteOn, hi]
+          simp [d, Equiv.piEquivPiSubtypeProd_symm_apply, hi]
         · intro i hi
           exact congrFun hc ⟨i, hi⟩
         · exact hh.1
@@ -881,7 +880,7 @@ lemma q2_phase_paste_sum (A : Finset (Fin 9)) (hA : A.card = 4)
       have hxy : x = y := by
         funext i
         have hi := congrFun hd i.1
-        exact sub_eq_zero.mp (by simpa [d, pasteOn, i.2] using hi)
+        exact sub_eq_zero.mp (by simpa [d, Equiv.piEquivPiSubtypeProd_symm_apply, i.2] using hi)
       subst y
       have hh0 : q2Check₁ (0 : Fin 9 → ZMod 2) = 0 ∧
           q2Check₂ (0 : Fin 9 → ZMod 2) = 0 := by
@@ -924,51 +923,54 @@ def liftPhysicalSet (A : Finset (Fin 9)) : Finset (Fin 10) :=
 lemma q5Logical_injective : Function.Injective q5Logical := by
   decide +revert
 
+set_option maxHeartbeats 600000 in
+-- The case analysis and character sums over `ZMod 5` take about 300000 heartbeats.
 lemma quinary_phase_physical_sum (A : Finset (Fin 9)) (hA : A.card = 4)
     (a b : Fin 2 → ZMod 2) (x y : A → ZMod 5) :
     (∑ z : {i : Fin 9 // i ∉ A} → ZMod 5,
-      ZMod.stdAddChar (quinaryPhase a (pasteOn A x z)) *
-        star (ZMod.stdAddChar (quinaryPhase b (pasteOn A y z)))) =
+      ZMod.stdAddChar (quinaryPhase a (paste(A, x, z))) *
+        star (ZMod.stdAddChar (quinaryPhase b (paste(A, y, z))))) =
       if a = b ∧ x = y then (5 ^ 5 : ℂ) else 0 := by
   let d : Fin 10 → ZMod 5 :=
-    quinaryWord a (pasteOn A x 0) - quinaryWord b (pasteOn A y 0)
+    quinaryWord a (paste(A, x, 0)) - quinaryWord b (paste(A, y, 0))
   let c : {i : Fin 9 // i ∉ A} → ZMod 5 :=
     fun i => ∑ j, q5Graph (Fin.succ i.1) j * d j
   let e : ZMod 5 := graphPhase q5Graph d +
     q5Logical b * (∑ j, q5Graph 0 j * d j) +
     ∑ i ∈ A.attach, y i * ∑ j, q5Graph (Fin.succ i.1) j * d j
   have hd (z : {i : Fin 9 // i ∉ A} → ZMod 5) :
-      quinaryWord a (pasteOn A x z) - quinaryWord b (pasteOn A y z) = d := by
+      quinaryWord a (paste(A, x, z)) - quinaryWord b (paste(A, y, z)) = d := by
     funext i
     refine Fin.cases ?_ (fun k => ?_) i
     · simp [d]
-    · by_cases hk : k ∈ A <;> simp [d, pasteOn, hk]
+    · by_cases hk : k ∈ A <;> simp [d, Equiv.piEquivPiSubtypeProd_symm_apply, hk]
   have hform (z : {i : Fin 9 // i ∉ A} → ZMod 5) :
-      quinaryPhase a (pasteOn A x z) - quinaryPhase b (pasteOn A y z) =
+      quinaryPhase a (paste(A, x, z)) - quinaryPhase b (paste(A, y, z)) =
         e + ∑ i, c i * z i := by
     unfold quinaryPhase
     rw [q5Phase_sub]
     have hdj (j : Fin 10) :
-        quinaryWord a (pasteOn A x z) j - quinaryWord b (pasteOn A y z) j = d j :=
+        quinaryWord a (paste(A, x, z)) j - quinaryWord b (paste(A, y, z)) j = d j :=
       congrFun (hd z) j
     simp_rw [hdj]
     have hsplit :
-        (∑ i : Fin 10, quinaryWord b (pasteOn A y z) i *
+        (∑ i : Fin 10, quinaryWord b (paste(A, y, z)) i *
           ∑ j, q5Graph i j * d j) =
         q5Logical b * (∑ j, q5Graph 0 j * d j) +
-          ∑ i : Fin 9, pasteOn A y z i *
+          ∑ i : Fin 9, paste(A, y, z) i *
             ∑ j, q5Graph (Fin.succ i) j * d j := by
       rw [Fin.sum_univ_succ]
       simp only [quinaryWord_zero, quinaryWord_succ]
     rw [hsplit]
     have hparts :
-        (∑ i : Fin 9, pasteOn A y z i *
+        (∑ i : Fin 9, paste(A, y, z) i *
           ∑ j, q5Graph (Fin.succ i) j * d j) =
         (∑ i ∈ A.attach, y i * ∑ j, q5Graph (Fin.succ i.1) j * d j) +
           ∑ i : {i : Fin 9 // i ∉ A}, z i *
             ∑ j, q5Graph (Fin.succ i.1) j * d j := by
       rw [← Fintype.sum_subtype_add_sum_subtype (fun i : Fin 9 => i ∈ A)]
-      simp only [pasteOn_mem, pasteOn_not_mem]
+      simp only [Equiv.piEquivPiSubtypeProd_symm_apply, Finset.coe_mem,
+        fun i : {i : Fin 9 // i ∉ A} => i.2, dite_true, dite_false, Subtype.coe_eta]
       have hu : (@Finset.univ {i : Fin 9 // i ∈ A} (Subtype.fintype _)) =
           (@Finset.univ (↥A) (Finset.Subtype.fintype A)) := by
         ext i
@@ -1004,7 +1006,7 @@ lemma quinary_phase_physical_sum (A : Finset (Fin 9)) (hA : A.card = 4)
             exact hi (liftPhysicalSet_zero A)
           obtain ⟨k, rfl⟩ := Fin.eq_succ_of_ne_zero hi0
           have hk : k ∉ A := by simpa using hi
-          simp [d, pasteOn, hk]
+          simp [d, Equiv.piEquivPiSubtypeProd_symm_apply, hk]
         · intro i hi
           have hi0 : i ≠ 0 := by
             intro hiEq
@@ -1019,13 +1021,13 @@ lemma quinary_phase_physical_sum (A : Finset (Fin 9)) (hA : A.card = 4)
         exact sub_eq_zero.mp (by simpa [d] using hz)
       · funext i
         have hi := congrFun hd0 (Fin.succ i.1)
-        exact sub_eq_zero.mp (by simpa [d, pasteOn, i.2] using hi)
+        exact sub_eq_zero.mp (by simpa [d, Equiv.piEquivPiSubtypeProd_symm_apply, i.2] using hi)
     · rintro ⟨rfl, rfl⟩
       funext i
       simp [c, d]
   by_cases h : a = b ∧ x = y
   · have hc0 := hc.mpr h
-    rw [if_pos hc0, if_pos h]
+    rw [ite_eq_left hc0, ite_eq_left h]
     simp only [hcard]
     rcases h with ⟨rfl, rfl⟩
     have hd0 : d = 0 := by
@@ -1037,27 +1039,28 @@ lemma quinary_phase_physical_sum (A : Finset (Fin 9)) (hA : A.card = 4)
 
 lemma q5_phase_paste_affine (A : Finset (Fin 10))
     (x y : A → ZMod 5) (z : {i : Fin 10 // i ∉ A} → ZMod 5) :
-    let d := pasteOn A x 0 - pasteOn A y 0
-    graphPhase q5Graph (pasteOn A x z) - graphPhase q5Graph (pasteOn A y z) =
+    let d := paste(A, x, 0) - paste(A, y, 0)
+    graphPhase q5Graph (paste(A, x, z)) - graphPhase q5Graph (paste(A, y, z)) =
       (graphPhase q5Graph d +
         ∑ i ∈ A.attach, y i * ∑ j, q5Graph i.1 j * d j) +
         ∑ i : {i : Fin 10 // i ∉ A},
           z i * (∑ j, q5Graph i.1 j * d j) := by
   dsimp only
-  have hd : pasteOn A x z - pasteOn A y z =
-      pasteOn A x 0 - pasteOn A y 0 := by
+  have hd : paste(A, x, z) - paste(A, y, z) =
+      paste(A, x, 0) - paste(A, y, 0) := by
     funext i
     by_cases hi : i ∈ A
-    · simp [pasteOn, hi]
-    · simp [pasteOn, hi]
+    · simp [Equiv.piEquivPiSubtypeProd_symm_apply, hi]
+    · simp [Equiv.piEquivPiSubtypeProd_symm_apply, hi]
   rw [q5Phase_sub, hd]
-  have hdj (j : Fin 10) : pasteOn A x z j - pasteOn A y z j =
-      (pasteOn A x 0 - pasteOn A y 0) j := congrFun hd j
+  have hdj (j : Fin 10) : paste(A, x, z) j - paste(A, y, z) j =
+      (paste(A, x, 0) - paste(A, y, 0)) j := congrFun hd j
   simp_rw [hdj]
   rw [← Fintype.sum_subtype_add_sum_subtype (fun i : Fin 10 => i ∈ A)
-    (fun i => pasteOn A y z i *
-      ∑ j, q5Graph i j * (pasteOn A x 0 - pasteOn A y 0) j)]
-  simp only [pasteOn_mem, pasteOn_not_mem]
+    (fun i => paste(A, y, z) i *
+      ∑ j, q5Graph i j * (paste(A, x, 0) - paste(A, y, 0)) j)]
+  simp only [Equiv.piEquivPiSubtypeProd_symm_apply, Finset.coe_mem,
+    fun i : {i : Fin 10 // i ∉ A} => i.2, dite_true, dite_false, Subtype.coe_eta]
   rw [add_assoc]
   congr 2
   have hu : (@Finset.univ {i : Fin 10 // i ∈ A} (Subtype.fintype _)) =
@@ -1067,21 +1070,23 @@ lemma q5_phase_paste_affine (A : Finset (Fin 10))
   rw [hu]
   exact (Finset.sum_coe_sort_eq_attach A
     (fun i : A => y i * ∑ j, q5Graph i.1 j *
-      (pasteOn A x 0 - pasteOn A y 0) j))
+      (paste(A, x, 0) - paste(A, y, 0)) j))
 
+set_option maxHeartbeats 450000 in
+-- The character sums over `ZMod 5` take about 225000 heartbeats.
 lemma q5_phase_paste_sum (A : Finset (Fin 10)) (hA : A.card = 5)
     (x y : A → ZMod 5) :
     (∑ z : {i : Fin 10 // i ∉ A} → ZMod 5,
-      ZMod.stdAddChar (graphPhase q5Graph (pasteOn A x z)) *
-        star (ZMod.stdAddChar (graphPhase q5Graph (pasteOn A y z)))) =
+      ZMod.stdAddChar (graphPhase q5Graph (paste(A, x, z))) *
+        star (ZMod.stdAddChar (graphPhase q5Graph (paste(A, y, z))))) =
       if x = y then (5 ^ 5 : ℂ) else 0 := by
-  let d : Fin 10 → ZMod 5 := pasteOn A x 0 - pasteOn A y 0
+  let d : Fin 10 → ZMod 5 := paste(A, x, 0) - paste(A, y, 0)
   let c : {i : Fin 10 // i ∉ A} → ZMod 5 :=
     fun i => ∑ j, q5Graph i.1 j * d j
   let b : ZMod 5 := graphPhase q5Graph d +
     ∑ i ∈ A.attach, y i * ∑ j, q5Graph i.1 j * d j
   have hform (z : {i : Fin 10 // i ∉ A} → ZMod 5) :
-      graphPhase q5Graph (pasteOn A x z) - graphPhase q5Graph (pasteOn A y z) =
+      graphPhase q5Graph (paste(A, x, z)) - graphPhase q5Graph (paste(A, y, z)) =
         b + ∑ i, c i * z i := by
     rw [q5_phase_paste_affine]
     dsimp [b, c, d]
@@ -1096,12 +1101,12 @@ lemma q5_phase_paste_sum (A : Finset (Fin 10)) (hA : A.card = 5)
       have hd : d = 0 := by
         apply q5Graph_zero_of_supported A hA
         · intro i hi
-          simp [d, pasteOn, hi]
+          simp [d, Equiv.piEquivPiSubtypeProd_symm_apply, hi]
         · intro i hi
           exact congrFun hc ⟨i, hi⟩
       funext i
       have hi := congrFun hd i.1
-      exact sub_eq_zero.mp (by simpa [d, pasteOn, i.2] using hi)
+      exact sub_eq_zero.mp (by simpa [d, Equiv.piEquivPiSubtypeProd_symm_apply, i.2] using hi)
     · intro hxy
       subst y
       funext i
@@ -1112,7 +1117,7 @@ lemma q5_phase_paste_sum (A : Finset (Fin 10)) (hA : A.card = 5)
       rw [Fintype.card_subtype_compl (fun i : Fin 10 => i ∈ A)]
       simpa [hA] using (show Fintype.card (Fin 10) - A.card = 5 by simp [hA])
     have hczero : c = 0 := hc.mpr rfl
-    rw [if_pos hczero]
+    rw [ite_eq_left hczero]
     simp [d, b, graphPhase, hcard]
   · have hc0 : c ≠ 0 := fun hc0 => hxy (hc.mp hc0)
     simp [hc0, hxy]
@@ -1144,31 +1149,28 @@ def splitFunctionsEquiv (ι : Type*) :
 lemma ameAmplitude_paste_split (A : Finset (Fin 9)) (x : A → Fin 10)
     (u : {i : Fin 9 // i ∉ A} → ZMod 2)
     (v : {i : Fin 9 // i ∉ A} → ZMod 5) :
-    ameAmplitude (pasteOn A x
-      ((splitFunctionsEquiv {i : Fin 9 // i ∉ A}).symm (u, v))) =
+    ameAmplitude (paste(A, x, (splitFunctionsEquiv {i : Fin 9 // i ∉ A}).symm (u, v))) =
       ((Real.sqrt (2 ^ 11 * 5 ^ 9 : ℝ) : ℂ)⁻¹) *
         ∑ a : Fin 2 → ZMod 2,
           ZMod.stdAddChar
-              (binaryPhase a (pasteOn A (fun i => bitPart (x i)) u)) *
+              (binaryPhase a (paste(A, fun i => bitPart (x i), u))) *
             ZMod.stdAddChar
-              (quinaryPhase a (pasteOn A (fun i => quintPart (x i)) v)) := by
+              (quinaryPhase a (paste(A, fun i => quintPart (x i), v))) := by
   unfold ameAmplitude
-  dsimp only
-  congr 1
-  apply Finset.sum_congr rfl
-  intro a ha
-  congr 2
-  · congr 1
+  refine congrArg (_ * ·) (Finset.sum_congr rfl fun a _ => ?_)
+  let z := (splitFunctionsEquiv {i : Fin 9 // i ∉ A}).symm (u, v)
+  have hu : (fun i => bitPart (paste(A, x, z) i)) = paste(A, fun i => bitPart (x i), u) := by
     funext i
-    by_cases hi : i ∈ A <;> simp [pasteOn, splitFunctionsEquiv, hi]
-  · congr 1
+    by_cases hi : i ∈ A <;> simp [z, splitFunctionsEquiv, hi]
+  have hv : (fun i => quintPart (paste(A, x, z) i)) = paste(A, fun i => quintPart (x i), v) := by
     funext i
-    by_cases hi : i ∈ A <;> simp [pasteOn, splitFunctionsEquiv, hi]
+    by_cases hi : i ∈ A <;> simp [z, splitFunctionsEquiv, hi]
+  rw [hu, hv]
 
 lemma ameAmplitude_paste_sum (A : Finset (Fin 9)) (hA : A.card = 4)
     (x y : A → Fin 10) :
     (∑ z : {i : Fin 9 // i ∉ A} → Fin 10,
-      ameAmplitude (pasteOn A x z) * star (ameAmplitude (pasteOn A y z))) =
+      ameAmplitude (paste(A, x, z)) * star (ameAmplitude (paste(A, y, z)))) =
       if x = y then ((10 ^ 4 : ℂ)⁻¹) else 0 := by
   let xb : A → ZMod 2 := fun i => bitPart (x i)
   let yb : A → ZMod 2 := fun i => bitPart (y i)
@@ -1188,27 +1190,27 @@ lemma ameAmplitude_paste_sum (A : Finset (Fin 9)) (hA : A.card = 4)
   rw [Fintype.sum_prod_type]
   simp_rw [ameAmplitude_paste_split]
   change (∑ u, ∑ v,
-    (C * ∑ a, ZMod.stdAddChar (binaryPhase a (pasteOn A xb u)) *
-        ZMod.stdAddChar (quinaryPhase a (pasteOn A xq v))) *
+    (C * ∑ a, ZMod.stdAddChar (binaryPhase a (paste(A, xb, u))) *
+        ZMod.stdAddChar (quinaryPhase a (paste(A, xq, v)))) *
       (starRingEnd ℂ) (C * ∑ b,
-        ZMod.stdAddChar (binaryPhase b (pasteOn A yb u)) *
-        ZMod.stdAddChar (quinaryPhase b (pasteOn A yq v)))) = _
+        ZMod.stdAddChar (binaryPhase b (paste(A, yb, u))) *
+        ZMod.stdAddChar (quinaryPhase b (paste(A, yq, v))))) = _
   simp_rw [map_mul, map_sum]
   have hstar (b : Fin 2 → ZMod 2)
       (u : {i : Fin 9 // i ∉ A} → ZMod 2)
       (v : {i : Fin 9 // i ∉ A} → ZMod 5) :
       (starRingEnd ℂ)
-          (ZMod.stdAddChar (binaryPhase b (pasteOn A yb u)) *
-            ZMod.stdAddChar (quinaryPhase b (pasteOn A yq v))) =
-        (starRingEnd ℂ) (ZMod.stdAddChar (binaryPhase b (pasteOn A yb u))) *
-          (starRingEnd ℂ) (ZMod.stdAddChar (quinaryPhase b (pasteOn A yq v))) := by
+          (ZMod.stdAddChar (binaryPhase b (paste(A, yb, u))) *
+            ZMod.stdAddChar (quinaryPhase b (paste(A, yq, v)))) =
+        (starRingEnd ℂ) (ZMod.stdAddChar (binaryPhase b (paste(A, yb, u)))) *
+          (starRingEnd ℂ) (ZMod.stdAddChar (quinaryPhase b (paste(A, yq, v)))) := by
     exact map_mul (starRingEnd ℂ) _ _
   simp_rw [hstar]
   rw [sum_product_separable]
   have hqsum (a b : Fin 2 → ZMod 2) :
       (∑ v : {i : Fin 9 // i ∉ A} → ZMod 5,
-        ZMod.stdAddChar (quinaryPhase a (pasteOn A xq v)) *
-          (starRingEnd ℂ) (ZMod.stdAddChar (quinaryPhase b (pasteOn A yq v)))) =
+        ZMod.stdAddChar (quinaryPhase a (paste(A, xq, v))) *
+          (starRingEnd ℂ) (ZMod.stdAddChar (quinaryPhase b (paste(A, yq, v))))) =
         if a = b ∧ xq = yq then (5 ^ 5 : ℂ) else 0 :=
     quinary_phase_physical_sum A hA a b xq yq
   simp_rw [hqsum]
@@ -1221,14 +1223,14 @@ lemma ameAmplitude_paste_sum (A : Finset (Fin 9)) (hA : A.card = 4)
     have hbsum :
         (∑ a : Fin 2 → ZMod 2,
           ∑ u : {i : Fin 9 // i ∉ A} → ZMod 2,
-            ZMod.stdAddChar (binaryPhase a (pasteOn A xb u)) *
+            ZMod.stdAddChar (binaryPhase a (paste(A, xb, u))) *
               (starRingEnd ℂ) (ZMod.stdAddChar
-                (binaryPhase a (pasteOn A yb u)))) =
+                (binaryPhase a (paste(A, yb, u))))) =
           if xb = yb then (2 ^ 7 : ℂ) else 0 :=
       q2_phase_paste_sum A hA xb yb
     rw [hbsum]
     by_cases hb : xb = yb
-    · rw [if_pos hb, if_pos (hx_iff.mpr hb)]
+    · rw [ite_eq_left hb, ite_eq_left (hx_iff.mpr hb)]
       dsimp [C]
       norm_num [map_inv₀]
       have hs : Real.sqrt (4000000000 : ℝ) ^ 2 = 4000000000 :=
@@ -1238,7 +1240,7 @@ lemma ameAmplitude_paste_sum (A : Finset (Fin 9)) (hA : A.card = 4)
         exact_mod_cast hnR
       field_simp
       exact_mod_cast hs.symm
-    · rw [if_neg hb, if_neg (fun h => hb (hx_iff.mp h))]
+    · rw [ite_eq_right hb, ite_eq_right (fun h => hb (hx_iff.mp h))]
       ring
   · have hxy : x ≠ y := fun h => hq (hparts.mp h).2
     simp [hq, hxy]
@@ -1255,10 +1257,10 @@ lemma ameState_norm_sq_sum :
     exact (RCLike.mul_conj z).symm
   simp_rw [hn]
   change (∑ x : A → Fin 10, ∑ z : {i : Fin 9 // i ∉ A} → Fin 10,
-    ameAmplitude (pasteOn A x z) * star (ameAmplitude (pasteOn A x z))) = 1
+    ameAmplitude (paste(A, x, z)) * star (ameAmplitude (paste(A, x, z)))) = 1
   have hc (x : A → Fin 10) :
       (∑ z : {i : Fin 9 // i ∉ A} → Fin 10,
-        ameAmplitude (pasteOn A x z) * star (ameAmplitude (pasteOn A x z))) =
+        ameAmplitude (paste(A, x, z)) * star (ameAmplitude (paste(A, x, z)))) =
         ((10 ^ 4 : ℂ)⁻¹) := by
     simpa using ameAmplitude_paste_sum A hA x x
   simp_rw [hc]
@@ -1319,16 +1321,15 @@ lemma permFirstSet_card (π : Equiv.Perm (Fin 9)) : (permFirstSet π).card = 4 :
 lemma permuteConfig_combineFirst_four (π : Equiv.Perm (Fin 9))
     (x : Config 4 10) (z : Config 5 10) :
     permuteConfig π (combineFirst 4 (by omega) x z) =
-      pasteOn (permFirstSet π) (fun i => x (permFrontEquiv π i))
-        (fun i => z (permRestEquiv π i)) := by
+      paste(permFirstSet π, fun i => x (permFrontEquiv π i), fun i => z (permRestEquiv π i)) := by
   funext i
   by_cases hi : i ∈ permFirstSet π
-  · simp only [permuteConfig, combineFirst, pasteOn, hi, ↓reduceDIte]
-    rw [dif_pos ((permFirstSet_mem π i).mp hi)]
+  · simp only [permuteConfig, combineFirst, Equiv.piEquivPiSubtypeProd_symm_apply, hi, ↓reduceDIte]
+    rw [dite_eq_left ((permFirstSet_mem π i).mp hi)]
     rfl
-  · simp only [permuteConfig, combineFirst, pasteOn, hi, ↓reduceDIte]
+  · simp only [permuteConfig, combineFirst, Equiv.piEquivPiSubtypeProd_symm_apply, hi, ↓reduceDIte]
     have hn : ¬(π i).1 < 4 := by simpa using hi
-    rw [dif_neg hn]
+    rw [dite_eq_right hn]
     rfl
 
 lemma ameState_reduction_permuted (π : Equiv.Perm (Fin 9)) :
@@ -1346,12 +1347,12 @@ lemma ameState_reduction_permuted (π : Equiv.Perm (Fin 9)) :
   let e : Config 5 10 ≃ ({i : Fin 9 // i ∉ A} → Fin 10) :=
     Equiv.arrowCongr (permRestEquiv π).symm (Equiv.refl (Fin 10))
   change (∑ z : Config 5 10,
-    ameAmplitude (pasteOn A xb (e z)) * star (ameAmplitude (pasteOn A yb (e z)))) = _
+    ameAmplitude (paste(A, xb, e z)) * star (ameAmplitude (paste(A, yb, e z)))) = _
   calc
     _ = ∑ z : {i : Fin 9 // i ∉ A} → Fin 10,
-        ameAmplitude (pasteOn A xb z) * star (ameAmplitude (pasteOn A yb z)) :=
+        ameAmplitude (paste(A, xb, z)) * star (ameAmplitude (paste(A, yb, z))) :=
       e.sum_comp (fun z =>
-        ameAmplitude (pasteOn A xb z) * star (ameAmplitude (pasteOn A yb z)))
+        ameAmplitude (paste(A, xb, z)) * star (ameAmplitude (paste(A, yb, z))))
     _ = if xb = yb then ((10 ^ 4 : ℂ)⁻¹) else 0 :=
       ameAmplitude_paste_sum A (permFirstSet_card π) xb yb
     _ = _ := by
@@ -1377,12 +1378,10 @@ whose every four-party reduced density matrix is maximally mixed. This is the ca
 $(n, d) = (9, 10)$ of Open Quantum Problem 35; `ameState` is the witness.
 
 Statement copied verbatim from `FormalConjectures/OpenQuantumProblems/35.lean`
-(`OpenQuantumProblem35.ame_9_10_open`), via the abbreviation `ame_9_10_open_statement`.
+(`OpenQuantumProblem35.ame_9_10_open`).
 -/
-lemma ame_9_10_open :
-    ame_9_10_open_statement := by
-  unfold ame_9_10_open_statement ExistsAME IsAME
-  exact ⟨ameState, ameState_normalized, ameState_reduction_permuted⟩
+lemma ame_9_10_open : ExistsAME 9 10 :=
+  ⟨ameState, ameState_normalized, ameState_reduction_permuted⟩
 
 
 end OpenQuantumProblem35

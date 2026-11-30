@@ -97,8 +97,9 @@ A subset $s \subseteq V(G)$ is an *induced path* when the induced subgraph
 vertex, and the value is their maximum when they are bounded, as on a finite vertex type.
 Lean's `sSup` on `ℕ` gives `0` when they are unbounded and when `G` has no vertices.
 
-This is *not* the `SimpleGraph.path` invariant of Mathlib, which is the floor of
-the average distance. -/
+Formal Conjectures' `SimpleGraph.path` (in
+`FormalConjecturesForMathlib/Combinatorics/SimpleGraph/VertexDistance.lean`) is documented
+as the same quantity, the number of vertices of a largest induced path. -/
 noncomputable def largestInducedPathSize (G : SimpleGraph α) [DecidableRel G.Adj] : ℕ :=
   sSup { n | ∃ s : Finset α,
               s.card = n ∧
@@ -109,7 +110,7 @@ noncomputable def largestInducedPathSize (G : SimpleGraph α) [DecidableRel G.Ad
 private lemma pathGraph_five_isTree : (pathGraph 5).IsTree := by
   classical
   rw [isTree_iff_connected_and_card]
-  refine ⟨pathGraph_connected 4, ?_⟩
+  refine ⟨connected_pathGraph_add_one 4, ?_⟩
   let f : Fin 4 → (pathGraph 5).edgeSet := fun i =>
     ⟨s(i.castSucc, i.succ), by
       rw [mem_edgeSet]
@@ -182,35 +183,34 @@ private lemma inducedP5_witness (G : SimpleGraph α) [DecidableRel G.Adj]
     (hbd : ¬ G.Adj b d) (hbe : ¬ G.Adj b e) (hce : ¬ G.Adj c e) :
     ∃ s : Finset α, s.card = 5 ∧ (G.induce (s : Set α)).IsTree ∧
       ∀ v : (s : Set α), (G.induce (s : Set α)).degree v ≤ 2 := by
-  set_option maxHeartbeats 100000 in
-    let s : Finset α := {a, b, c, d, e}
-    have hcard : s.card = 5 := by
-      simp [s, habn, hacn, hadn, haen, hbcn, hbdn, hben, hcdn, hcen, hden]
-    let f : Fin 5 → (s : Set α) := fun i =>
-      ⟨![a, b, c, d, e] i, by fin_cases i <;> simp [s]⟩
-    have hv : Function.Injective (![a, b, c, d, e] : Fin 5 → α) :=
-      five_tuple_injective a b c d e habn hacn hadn haen hbcn hbdn hben hcdn hcen hden
-    have hfinj : Function.Injective f := by
-      intro i j hij
-      apply hv
-      exact congrArg Subtype.val hij
-    have hfbij : Function.Bijective f :=
-      (Fintype.bijective_iff_injective_and_card f).2 ⟨hfinj, by simp [hcard]⟩
-    let ef : Fin 5 ≃ (s : Set α) := Equiv.ofBijective f hfbij
-    let gi : pathGraph 5 ≃g G.induce (s : Set α) :=
-      { ef with
-        map_rel_iff' := by
-          intro i j
-          simpa [ef, f] using
-            (five_tuple_path_adj G a b c d e hab hbc hcd hde hac had hae hbd hbe hce i j).symm }
-    refine ⟨s, hcard, gi.isTree_iff.mp pathGraph_five_isTree, ?_⟩
-    intro v
-    letI (i : Fin 5) : Fintype ↑((pathGraph 5).neighborSet i) := Fintype.ofFinite _
-    calc
-      (G.induce (s : Set α)).degree v =
-          (G.induce (s : Set α)).degree (gi (gi.symm v)) := by simp
-      _ = (pathGraph 5).degree (gi.symm v) := gi.degree_eq _
-      _ ≤ 2 := pathGraph_five_degree _
+  let s : Finset α := {a, b, c, d, e}
+  have hcard : s.card = 5 := by
+    simp [s, habn, hacn, hadn, haen, hbcn, hbdn, hben, hcdn, hcen, hden]
+  let f : Fin 5 → (s : Set α) := fun i =>
+    ⟨![a, b, c, d, e] i, by fin_cases i <;> simp [s]⟩
+  have hv : Function.Injective (![a, b, c, d, e] : Fin 5 → α) :=
+    five_tuple_injective a b c d e habn hacn hadn haen hbcn hbdn hben hcdn hcen hden
+  have hfinj : Function.Injective f := by
+    intro i j hij
+    apply hv
+    exact congrArg Subtype.val hij
+  have hfbij : Function.Bijective f :=
+    (Fintype.bijective_iff_injective_and_card f).2 ⟨hfinj, by simp [hcard]⟩
+  let ef : Fin 5 ≃ (s : Set α) := Equiv.ofBijective f hfbij
+  let gi : pathGraph 5 ≃g G.induce (s : Set α) :=
+    { ef with
+      map_rel_iff' := by
+        intro i j
+        simpa [ef, f] using
+          (five_tuple_path_adj G a b c d e hab hbc hcd hde hac had hae hbd hbe hce i j).symm }
+  refine ⟨s, hcard, gi.isTree_iff.mp pathGraph_five_isTree, ?_⟩
+  intro v
+  letI (i : Fin 5) : Fintype ↑((pathGraph 5).neighborSet i) := Fintype.ofFinite _
+  calc
+    (G.induce (s : Set α)).degree v =
+        (G.induce (s : Set α)).degree (gi (gi.symm v)) := by simp
+    _ = (pathGraph 5).degree (gi.symm v) := gi.degree_eq _
+    _ ≤ 2 := pathGraph_five_degree _
 
 private lemma no_inducedP5 (G : SimpleGraph α) [DecidableRel G.Adj]
     (hPath : largestInducedPathSize G ≤ 4)

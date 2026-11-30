@@ -281,7 +281,7 @@ lemma complemented_digit_partition (Q m r : ℕ) (hQ : 2 ≤ Q) (heven : 2 ∣ Q
       have hh := congrFun hv i
       have hhval := congrArg Fin.val hh
       have hji : (⟨i, hij⟩ : Fin r) = j := Fin.ext rfl
-      simp only [flipVector, dif_pos hij, hji] at hhval
+      simp only [flipVector, dite_eq_left hij, hji] at hhval
       have hn := ne_complement Q (v i) (v i).isLt heven
       cases hb : b j <;> cases hc : c j
       · rfl
@@ -683,7 +683,7 @@ private def repeatPartition25 {B : ℕ} (q : ℕ) (hB : 0 < B)
         _ = Icc 1 (q * B) := hsup
     bot_notMem := by
       rw [Finset.mem_biUnion]
-      push_neg
+      push Not
       exact fun i _ => (part i).bot_notMem }
 
 private lemma repeatPartition25_card_le {B : ℕ} (q : ℕ) (hB : 0 < B)
@@ -911,7 +911,7 @@ private lemma selectedPartition25_spec (N : ℕ)
     #(selectedPartition25 N).parts ≤
         (N / scale25 (level25 N) + 1) * candidate25 (scale25 (level25 N)) ∧
       10 * #((selectedPartition25 N).parts.biUnion Finset.restrictedSumset) < N := by
-  rw [selectedPartition25, dif_pos h]
+  rw [selectedPartition25, dite_eq_left h]
   simpa [scale25] using
     (Classical.choose_spec
       (tiled_digit_partition (level25 N) N h.1 (by simpa [scale25] using h.2)))
@@ -928,8 +928,6 @@ private lemma linear_le_pow25 (u : ℕ) (hu : 5 ≤ u) : 4 + 4 * u ≤ 2 ^ u := 
         4 ≤ 2 ^ 5 := by norm_num
         _ ≤ 2 ^ (5 + v) := Nat.pow_le_pow_right (by omega) (by omega)
     nlinarith
-
-set_option maxHeartbeats 800000 in
 
 /--
 **`Property25` fails along some `k = o(N / log N)`.** There is a

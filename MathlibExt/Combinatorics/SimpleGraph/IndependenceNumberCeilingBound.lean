@@ -65,32 +65,6 @@ statement is changed. `SimpleGraph.indepNeighborsCard` and
 - `WrittenOnTheWallII.GraphConjecture100.conjecture100`: the ceiling bound.
 -/
 
-set_option maxHeartbeats 1000000
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 namespace WrittenOnTheWallII.GraphConjecture100
 
 open SimpleGraph
@@ -108,6 +82,8 @@ variable {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
 
 
 
+set_option maxHeartbeats 1000000 in
+-- The proof's real-number estimates take about 470000 heartbeats.
 /--
 **Written on the Wall II, Conjecture 100.** For a simple connected graph `G` on a
 nontrivial finite vertex type,
@@ -337,7 +313,7 @@ theorem conjecture100 (G : SimpleGraph α) [DecidableRel G.Adj] (h : G.Connected
       exact_mod_cast hcover
     push_cast [Nat.cast_sub hmS, Nat.cast_sub honeS] at hquant
     by_contra hcontra
-    push_neg at hcontra
+    push Not at hcontra
     by_cases hlarge : 16 ≤ S.card
     · have hmSR : (m : ℝ) ≤ (S.card : ℝ) := by exact_mod_cast hmS
       have hlargeR : (16 : ℝ) ≤ (S.card : ℝ) := by exact_mod_cast hlarge

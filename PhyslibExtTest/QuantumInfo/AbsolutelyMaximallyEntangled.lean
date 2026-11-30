@@ -32,9 +32,6 @@ open OpenQuantumProblem35
 -- `OpenQuantumProblem35.ame_9_10_open`, verbatim.
 example : ExistsAME 9 10 := ame_9_10_open
 
--- The `Prop` abbreviation really is that statement.
-example : ame_9_10_open_statement = ExistsAME 9 10 := rfl
-
 -- Sanity checks carried by the Formal Conjectures file.
 example (ψ : Config 2 3 → ℂ) (x : Config 2 3) : mkStateVector ψ x = ψ x := rfl
 
