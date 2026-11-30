@@ -1,6 +1,6 @@
 # Dual abelian variety
 
-Let $A$ be an [abelian variety](abelian-scheme.md) over a field $k$, with zero $0$. Its Picard
+Let $A$ be an [abelian variety](abelian-schemes/abelian-scheme.md) over a field $k$, with zero $0$. Its Picard
 functor $\mathcal{P}ic_{A/k}$ sends a $k$-scheme $T$ to the group of isomorphism classes of line
 bundles on $A \times T$ rigidified along $\{0\} \times T$, that is, with an isomorphism
 $\mathcal{O}_T \cong L|_{\{0\} \times T}$. Let $\operatorname{Pic}^0(A)$ be the group of isomorphism
@@ -63,7 +63,7 @@ constructs $A^\vee$ instead as the quotient of $A$ by $K(L)$, after Mumford's *A
 
 ## Depends on
 
-- [Abelian scheme](abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](abelian-schemes/abelian-scheme.md), for abelian varieties over a field
 - [Finite locally free group schemes and Cartier duality](deformations-and-p-divisible-groups/finite-locally-free-group-schemes-and-cartier-duality.md),
   for the Cartier dual of $\operatorname{Ker}(f)$ in 3
 
