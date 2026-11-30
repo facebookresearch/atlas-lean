@@ -1,0 +1,28 @@
+# Apéry's irrationality theorem for $\zeta(3)$
+
+The real number
+
+$$
+\zeta(3)=\sum_{n=1}^{\infty}\frac{1}{n^3}
+$$
+
+is irrational. Explicitly, for all integers $p$ and $q$ with $q>0$, one has $\zeta(3)\ne p/q$.
+
+## Depends on
+
+- [The zeta series at integer arguments](zeta-series-at-integers.md)
+
+## Proof depends on
+
+The integer-sequence construction and estimates below are the prerequisites to separate in an expansion.
+
+## Expansion
+
+Follow Rajkumar's Sections 2–3. Construct the two rational sequences satisfying the Apéry recurrence, identify their initial conditions, and prove that their quotient tends to $\zeta(3)$. Separate the integrality and denominator bounds, the nonvanishing of the resulting linear forms, and the decay estimate strong enough to survive clearing denominators. Finish with the elementary contradiction: if $x=p/q$ were rational, a sequence of nonzero integer linear forms $A_nx-B_n$ could not tend to zero, since its absolute value would be at least $1/q$.
+
+Convergence of rational approximants alone is not sufficient; the denominator-adjusted error and nonvanishing are essential.
+
+## Sources
+
+- R. Apéry, *Irrationalité de $\zeta(2)$ et $\zeta(3)$*, *Astérisque* 61 (1979), pp. 11–13 (original result, announced in 1978).
+- K. Rajkumar, [*A simplification of Apéry's proof of the irrationality of $\zeta(3)$*](https://arxiv.org/abs/1212.5881), theorem in Section 1 and proof in Sections 2–3 (the proof route followed here).
