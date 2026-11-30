@@ -21,7 +21,7 @@ import Mathlib.Algebra.Homology.SingleHomology
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
-import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed.Braided
+import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 import Mathlib.Algebra.Homology.Monoidal
 import Mathlib.LinearAlgebra.BilinearMap
 
