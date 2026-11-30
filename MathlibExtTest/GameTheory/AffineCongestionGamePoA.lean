@@ -32,9 +32,10 @@ example : socialCost tightGame.cost (fun _ => true) ≤
     5 / 2 * socialCost tightGame.cost (fun _ => false) ≤
       socialCost tightGame.cost (fun _ => true) := by
   refine ⟨socialCost_le_of_isPureNash_of_affine (G := tightGame) (a := fun _ => 1)
-    (b := fun _ => 0) (fun _ => zero_le_one) (fun _ => le_refl 0) (fun _ n => by show (n : ℝ) = 1 * n + 0; ring)
+    (b := fun _ => 0) (fun _ => zero_le_one) (fun _ => le_refl 0)
+    (fun _ n => by show (n : ℝ) = 1 * n + 0; ring)
     isPureNash_tightGame _, ?_⟩
-  rw [socialCost_tightGame_true_eq.2.2]
+  rw [tightGame_isPureNash_and_socialCost_eq.2.2]
 
 /-- The bound for coarse correlated equilibria is attained too: the point mass at the
 equilibrium of `tightGame` is a coarse correlated equilibrium with expected social cost
@@ -51,11 +52,11 @@ example :
         add_zero]
       exact isPureNash_tightGame i a
   · simp only [ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-    exact socialCost_tightGame_true_eq.2.2
+    exact tightGame_isPureNash_and_socialCost_eq.2.2
 
 #print axioms expected_socialCost_le_of_isCoarseCorrelatedEq
 #print axioms isPureNash_tightGame
 #print axioms socialCost_tightGame_true
 #print axioms socialCost_tightGame_false
 #print axioms socialCost_tightGame_false_le
-#print axioms socialCost_tightGame_true_eq
+#print axioms tightGame_isPureNash_and_socialCost_eq
