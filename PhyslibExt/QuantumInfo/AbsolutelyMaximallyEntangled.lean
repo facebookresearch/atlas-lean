@@ -71,7 +71,7 @@ reduction maximally mixed are a minimum-weight bound for the `ZMod 2` code
 
 - `OpenQuantumProblem35.IsAME`, `OpenQuantumProblem35.ExistsAME`: absolute maximal
   entanglement of a pure state, and its existence for given `(n, d)`.
-- `OpenQuantumProblem35.ameState`: the graph state constructed here.
+- `OpenQuantumProblem35.ameState`: the AME state constructed here from graph-state phases.
 - `OpenQuantumProblem35.ame_9_10_open`: an `AME(9, 10)` state exists.
 
 ## iii. Table of contents
