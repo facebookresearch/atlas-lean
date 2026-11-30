@@ -12,3 +12,6 @@ Structure of finite soluble groups: supersolubility criteria, p-solubility and p
 - [Schmidt subgroups](schmidt-subgroups/README.md)
 - [Supersoluble maximal subgroups](supersoluble-maximal-subgroups/README.md)
 - [Supplements of maximal subgroups of Sylow subgroups](supplements-of-maximal-subgroups-of-sylow-subgro/README.md)
+- [Solvable group](solvable-group.md)
+- [Carter subgroups](carter-subgroups/README.md)
+- [Fitting and Frattini structure](fitting-and-frattini-subgroups/README.md)
