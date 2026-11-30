@@ -8,7 +8,9 @@ The quartet-intersection score of $T$ and $M$ is
 
 $$\mathrm{QI}(T, M) = \sum_{i \in [d]} \; \sum_{j \in [d]\setminus\{i\}} \; \sum_{k \in [d]\setminus\{i,j\}} \frac{a_i + b_j + c_k - 3}{2}\, a_i b_j c_k ,$$
 
-which counts (twice) the quartet topologies shared by a tree whose only internal node is $T$ and a tree whose only internal node is $M$. Evaluated literally it costs $\Theta(d^3)$.
+which counts the quartets $\{x, y, z, u\}$ whose topology is induced in the same way by both nodes: two leaves $x, y$ in one part of $T$ and in one part of $M$, and the other two leaves $z, u$ in the two remaining parts of $T$ and in two further distinct parts of $M$ (with matching roles), so that both $T$ and $M$ induce the topology $xy \mid zu$. Evaluated literally it costs $\Theta(d^3)$.
+
+This corrects the source, which says that QI "computes twice the number of quartet trees that are going to be shared between any two trees if one includes only $T$ and the other includes only $M$" (and Lemma 1 likewise defines QI as "twice the number of quartet tree topologies shared"). For $L = \{1,2,3,4\}$ and $T = M = (\{1,2\} \mid \{3\} \mid \{4\})$ the two one-node trees share the single quartet topology $12 \mid 34$, while the formula gives $\mathrm{QI}(T, M) = \frac{2+1+1-3}{2}\cdot 2\cdot 1\cdot 1 = 1$, not $2$. The factor $\tfrac12$ in $w(T)$ below has a different origin: in binary trees a resolved quartet $xy \mid zu$ is induced at two internal nodes of each tree (the two ends of its internal path, with patterns $x \mid y \mid zu$ and $xy \mid z \mid u$), so a quartet shared by the species tree and a gene tree is counted at two matching node pairs.
 
 **Lemma.** Let $S_a = \sum_i a_i$ and $S_{a,b} = \sum_i a_i b_i$, and define $S_b, S_c, S_{a,c}, S_{b,c}$ analogously. Then
 

@@ -14,7 +14,9 @@ $$X_i = \epsilon_{SM}\,\epsilon_{M,i}\,Z_i + \epsilon_{SA} + \epsilon_{A,i}, \qq
 
 $$\operatorname{Var}(\hat\theta) \approx I_{Z_1}^{-1} + b_1^2\,I_{Z_1}^{-1}M\operatorname{Cov}(X_1\mid Z_1)M^{\mathsf T}I_{Z_1}^{-1},$$
 
-where $G = \operatorname{diag}\big(t_i e^{a_0 + a_1C_{1,i}+a_2C_{2,i}+a_3C_{3,i}}\big)$ and the columns $Q_i$ of $Q$ are the derivatives of $\log(\text{rate})$ with respect to $\theta$ evaluated at $Z_{1,i}$.
+where $G = \operatorname{diag}\big(t_i e^{a_0 + a_1C_{1,i}+a_2C_{2,i}+a_3C_{3,i}}\, e^{a_4A_{1,i} + a_5A_{2,i}}\big)$ and the columns $Q_i$ of $Q$ are the derivatives of $\log(\text{rate})$ with respect to $\theta$ evaluated at $Z_{1,i}$.
+
+The factor $e^{a_4A_{1,i} + a_5A_{2,i}}$ in $G$ corrects the source, which prints $G = \operatorname{diag}\big([t_1\exp(a_0 + a_1C_{1,1} + a_2C_{2,1} + a_3C_{3,1}), \dots, t_n\exp(a_0 + a_1C_{1,n} + a_2C_{2,n} + a_3C_{3,n})]\big)$, without the effect-modifier factor. The extra term of $\operatorname{Var}(S_{Z_1})$ is the variance of $\sum_i Q_i\,t_ih_i(X)$ over the dose error, and $\partial(t_ih_i)/\partial X_{1,i} = b_1\,t_i e^{a_0 + a_1C_{1,i}+a_2C_{2,i}+a_3C_{3,i}} e^{a_4A_{1,i}+a_5A_{2,i}}$, so with the printed $G$ the identity holds only when $a_4A_{1,i} + a_5A_{2,i} = 0$ for every $i$ (for instance $a_4 = a_5 = 0$).
 
 **Computation.** With an $n\times k$ matrix $\mathbf X_1$ of $k$ Monte Carlo dose replicates, the sample covariance of $W = M\mathbf X_1$ equals $M\widehat{\operatorname{Cov}}(X_1\mid Z_1)M^{\mathsf T}$, at cost $\Theta(pnk + p^2k)$ instead of $\Theta(n^2k + p^2n^2)$.
 

@@ -16,7 +16,13 @@ A $k$-Dollo completion $B$ of $A$ is **consistent** with $\sigma$ if, for every 
 
 The source states the characterization for SNVs and SNPs together, but its proof treats SNVs only, and with SNP columns the "if" direction fails for $k \ge 1$: for $k = 1$, $p = 1$, one cell and one SNP column with $A = (0)$, the completion $B = (2)$ is consistent with $\sigma$, but every node carries clone 1, so condition 4 forbids any loss and the leaf keeps the root's state 1.
 
-**Theorem (hardness).** Finding $A$ and $T$ that maximize a read-count likelihood $\Pr(Q \mid R, A)$ subject to $T$ being a constrained $k$-Dollo phylogeny for $(A,\sigma)$ is NP-hard, even for $k = 0$.
+**Read-count likelihood.** The data are a variant read count matrix $Q \in \mathbb Z_{\ge 0}^{n\times m}$, where $q_{i,j}$ is the number of reads carrying the variant allele of mutation $j$ in cell $i$, and a total read count matrix $R \in \mathbb Z_{\ge 0}^{n\times m}$, where $r_{i,j}$ is the total number of reads covering mutation $j$ in cell $i$. Cells and mutations are sequenced independently, so (the source's Eq. 1)
+
+$$\Pr(Q \mid R, A) = \prod_{i=1}^n \prod_{j=1}^m \Pr(q_{i,j} \mid r_{i,j}, a_{i,j}),$$
+
+where each factor is a beta-binomial probability: given $a_{i,j}$, $q_{i,j}$ is binomial with $r_{i,j}$ trials and a beta-distributed success probability whose mean is the probability of reading the variant allele, accounting for sequencing error and allelic imbalance.
+
+**Theorem (hardness).** Finding $A$ and $T$ that maximize $\Pr(Q \mid R, A)$ subject to $T$ being a constrained $k$-Dollo phylogeny for $(A,\sigma)$ is NP-hard, even for $k = 0$.
 
 ## Depends on
 

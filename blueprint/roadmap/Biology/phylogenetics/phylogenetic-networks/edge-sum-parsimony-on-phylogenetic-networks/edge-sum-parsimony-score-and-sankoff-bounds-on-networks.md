@@ -12,7 +12,7 @@ $$\min_i S_{\mathrm{root}}(i) \le \min_{\hat\lambda} P_2(\hat\lambda),$$
 
 since the relaxation drops only the requirement that a reticulate vertex's two copies agree. If the relaxed optimum is conflict-free at every reticulate vertex, it is optimal.
 
-**Upper bound.** Any conflict-free extension gives an upper bound; one is obtained by a pre-order pass that fixes the root state, propagates Sankoff back-pointers, and at each conflicting reticulate vertex $w$ chooses the single state $j$ minimizing the updated total $S' - c_{i'j'} + c_{i'j}$. A Fitch-style variant gives an upper bound on the number of state changes under unit costs for any network and a lower bound for networks without sister reticulations.
+**Upper bound.** Any conflict-free extension gives an upper bound; the source's Algorithm 2 obtains one by a pre-order pass that fixes the root state $i_r$ with $S_{\mathrm{root}}(i_r) = S = \min_i S_{\mathrm{root}}(i)$ and propagates Sankoff back-pointers. At a conflicting reticulate vertex $w$, with parents $v$ and $v'$ assigned states $i$ and $i'$ and back-pointer states $j = t(v,w)(i) \ne j' = t(v',w)(i')$, it keeps the state $j$ supplied by the parent $v$ that is traversed first in the pre-order (no minimization over the states of $w$), and starting from $S' = S$ it updates the score at each such vertex as $S' \leftarrow S' - c_{i'j'} + c_{i'j}$. The final $S'$ is the edge-sum score of the resulting conflict-free extension. A Fitch-style variant gives an upper bound on the number of state changes under unit costs for any network and a lower bound for networks without sister reticulations.
 
 ## Depends on
 

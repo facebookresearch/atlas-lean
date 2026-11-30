@@ -1,10 +1,10 @@
 # Nested optimal stopping for lockdown entry and exit in a stochastic SIR chain
 
-**Chain.** A population of $N$ individuals has $I_t$ infected and $R_t$ removed members, $S_t = N - I_t - R_t$, and state $X_t = (I_t, R_t) \in E = \{(i,r) \in \mathbb{N}^2 : i + r \le N\}$. In policy mode $m \in \{0,1\}$ (no lockdown, lockdown) the generator $Q^m = (q^m_{xy})$ has
+**Chain.** A population of $N$ individuals has $I_t$ infected and $R_t$ removed members, $S_t = N - I_t - R_t$, and state $X_t = (I_t, R_t) \in E = \{(i,r) \in \mathbb{N}^2 : i + r \le N\}$. In policy mode $m \in \{0,1\}$ (no lockdown, lockdown), with infection rate $\beta_m > 0$ and recovery rate $\gamma_m > 0$, the generator $Q^m = (q^m_{xy})$ has
 
 $$q^m_{xy} = \begin{cases} \lambda_m(x) = \beta_m\, i\, S(x)/N, & y - x = (1,0),\\ \mu_m(x) = \gamma_m\, i, & y - x = (-1,1),\\ 0, & \text{otherwise}, \end{cases}\qquad q^m_{xx} = -\sum_{y \ne x} q^m_{xy},$$
 
-and the absorbing set is $\Lambda = \{(i,r) \in E : i = 0\}$. Running costs are $c_m(i,r) = \delta_E(i,r)\, i + \delta_L\, \mathbf{1}\{m=1\}$ with $\delta_E(0,r) = 0$ and $\delta_L > 0$; switching from mode $m$ to $m'$ costs $K_{mm'} \ge 0$; costs are discounted at rate $\rho > 0$.
+and the absorbing set is $\Lambda = \{(i,r) \in E : i = 0\}$. Running costs are $c_m(i,r) = \delta_E(i,r)\, i + \delta_L\, \mathbf{1}\{m=1\}$ with a function $\delta_E : E \to [0, \infty)$ satisfying $\delta_E(0,r) = 0$, and $\delta_L > 0$, so that $c_m : E \to [0, \infty)$ and the value functions $\varphi, \psi$ below take values in $\mathbb R_{\ge 0}$; switching from mode $m$ to $m'$ costs $K_{mm'} \ge 0$; costs are discounted at rate $\rho > 0$.
 
 **Value after lockdown (Proposition 1).** $G(x) = \mathbb{E}^0_x\big[\int_0^\infty e^{-\rho t} c_0(X_t)\,dt\big]$ satisfies
 

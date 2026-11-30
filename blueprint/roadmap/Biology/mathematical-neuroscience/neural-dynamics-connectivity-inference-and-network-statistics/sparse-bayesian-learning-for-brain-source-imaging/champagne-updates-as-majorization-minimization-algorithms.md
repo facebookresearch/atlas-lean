@@ -1,6 +1,6 @@
 # Champagne updates as majorization–minimization algorithms
 
-**Model.** Sensor data $y(t) \in \mathbb{R}^M$, $t = 1,\dots,T$, satisfy $y(t) = L x(t) + \varepsilon(t)$ with lead field $L \in \mathbb{R}^{M \times N}$ (columns $L_n$), Gaussian noise $\varepsilon(t) \sim \mathcal{N}(0, \sigma^2 I)$ and sources $x(t) \sim \mathcal{N}(0, \Gamma)$ independently over $t$, $\Gamma = \operatorname{diag}(\gamma)$, $\gamma \in \mathbb{R}^N_{\ge 0}$. The posterior of the sources is Gaussian with
+**Model.** Sensor data $y(t) \in \mathbb{R}^M$, $t = 1,\dots,T$, satisfy $y(t) = L x(t) + \varepsilon(t)$ with lead field $L \in \mathbb{R}^{M \times N}$ (columns $L_n$), noise $\varepsilon(t) \sim \mathcal{N}(0, \sigma^2 I)$ with known variance $\sigma^2$, sources $x(t) \sim \mathcal{N}(0, \Gamma)$, $\Gamma = \operatorname{diag}(\gamma)$, $\gamma \in \mathbb{R}^N_{\ge 0}$, the noise independent of the sources, and the pairs $(x(t), \varepsilon(t))$ independent over $t$. The posterior of the sources is Gaussian with
 
 $$\bar x(t) = \Gamma L^{\mathsf T}\Sigma_y^{-1} y(t),\qquad \Sigma_x = \Gamma - \Gamma L^{\mathsf T}\Sigma_y^{-1} L\Gamma,\qquad \Sigma_y = \sigma^2 I + L\Gamma L^{\mathsf T},$$
 

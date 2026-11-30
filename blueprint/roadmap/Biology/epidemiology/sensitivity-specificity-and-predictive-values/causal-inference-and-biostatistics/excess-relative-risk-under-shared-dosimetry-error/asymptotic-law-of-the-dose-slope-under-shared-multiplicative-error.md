@@ -6,13 +6,15 @@
 
 1. If $\sigma_M^2 = 0$, $E(Z^2) < \infty$ and $\max_i Z_i = o_p(n^{1/2})$, then
 
-    $$\hat b_n \approx_d b\,\epsilon_{SM} + N, \qquad N \sim \mathcal N\Big(0, \frac{\sigma^2 + \sigma_A^2}{n\operatorname{Var}(Z)}\Big),\; N \perp \epsilon_{SM}.$$
+    $$\hat b_n \approx_d b\,\epsilon_{SM} + N, \qquad N \sim \mathcal N\Big(0, \frac{\sigma^2 + b^2\sigma_A^2}{n\operatorname{Var}(Z)}\Big),\; N \perp \epsilon_{SM}.$$
 
 2. If $\sigma_M^2 > 0$, $E(Z^4) < \infty$ and $\max_i Z_i^2 = o_p(n^{1/2})$, then
 
     $$\hat b_n \approx_d b\,\epsilon_{SM}N' + N, \qquad N' \sim \mathcal N\Big(1, \frac{E[Z^2(Z - EZ)^2]}{n\operatorname{Var}(Z)^2}\sigma_M^2\Big),$$
 
     with $N$ as above and $\epsilon_{SM}, N', N$ independent.
+
+The variance of $N$ corrects the source. Theorem 1 of the source prints $N \sim \mathrm{Gaussian}\big(0, \frac{\sigma^2 + \sigma_A^2}{n\operatorname{Var}(Z)}\big)$ in both parts, without the factor $b^2$ on $\sigma_A^2$. The unshared additive dose error enters the response as $b\,\epsilon_{A,i}$, since $Y_i = a + b\epsilon_{SA} + b\epsilon_{SM}\epsilon_{M,i}Z_i + b\epsilon_{A,i} + \epsilon_i$, so the least-squares residual noise has variance $\sigma^2 + b^2\sigma_A^2$; the printed form is right only when $b^2 = 1$ or $\sigma_A^2 = 0$. For example, $b = 2$, $\sigma = 0$, $\sigma_A = 1$ gives variance $4/(n\operatorname{Var}Z)$, four times the printed value.
 
 **Inference rule ($bL+N$).** Approximate the law of the dose-effect estimate in an ERR model by $b_1L + N$, with $L$ lognormal, $EL = 1$, $N$ normal, $EN = 0$, and match $\operatorname{Var}(\hat b_1) = b_1^2\operatorname{Var}(L) + \operatorname{Var}(N)$ to the SUMA-corrected variance. The confidence limits $b_{1,l}, b_{1,u}$ solve
 

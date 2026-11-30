@@ -16,9 +16,9 @@ for the one-tailed tests of each type separately.
 
 **Theorem (false positives).** If $C$ is the event that the sample mean falls in the confidence interval, then
 
-$$P(C) = \sum_{k \ge 1} P(K = k)\, P(C \mid k),$$
+$$P(C) = \sum_{k = 0}^{\infty} P(K = k)\, P(C \mid k),$$
 
-and calling a variant whenever $\mathcal{M} \notin C$ has false-positive rate $\alpha = 1 - P(C)$. The **standard model** uses separate one-tailed intervals with type-specific $m$ for ISV and DSV; the **symmetric model** uses the two-tailed interval and treats them as opposites.
+the sum starting at $k = 0$ as in the source's Eq. (8), with $P(C \mid k)$ given by the sampling probabilities above; at $k = 0$ they give $P(C \mid 0) = \tfrac12[1 + \operatorname{erf}(0)] = \tfrac12$ for a one-tailed interval and $\operatorname{erf}(0) = 0$ for the two-tailed interval, so for a one-tailed test the $k = 0$ term adds $P(K = 0)/2$ to $P(C)$. Calling a variant whenever $\mathcal{M} \notin C$ has false-positive rate $\alpha = 1 - P(C)$. The **standard model** uses separate one-tailed intervals with type-specific $m$ for ISV and DSV; the **symmetric model** uses the two-tailed interval and treats them as opposites.
 
 ## Depends on
 

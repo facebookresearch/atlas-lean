@@ -2,7 +2,7 @@
 
 **Setting.** A point process $N$ on $[0,T_{\max}]$ with conditional intensity $\lambda(\cdot)$ has compensator $\Lambda(t) = \int_0^t\lambda(u)\,du$. By the time-rescaling theorem, $\{\Lambda(T) : T \in N\}$ is a homogeneous Poisson process of rate $1$ on $[0,\Lambda(T_{\max})]$. Let $K$ denote the Kolmogorov distribution, the law of $\sup_{u\in[0,1]}|B(u)|$ for a Brownian bridge $B$.
 
-**Plug-in lemma.** If $X_1,\dots,X_p$ are i.i.d. with continuous c.d.f. $F$, empirical c.d.f. $F_p$, and $\hat F$ satisfies $\sqrt p\,\sup_x|\hat F(x) - F(x)| \to 0$ in probability, then $\sqrt p\,\sup_x|F_p(x) - \hat F(x)| \to K$ in law. This fails for parametric $\hat F$ fitted on the same data, but holds when $\hat F$ is fitted on a much larger disjoint sample and the test uses a subsample of size $p \ll n$.
+**Plug-in lemma.** If $X_1,\dots,X_p$ are i.i.d. with continuous c.d.f. $F$, empirical c.d.f. $F_p$, and $\hat F$ satisfies $\sqrt p\,\sup_x|\hat F(x) - F(x)| \to 0$ in probability, then $\sqrt p\,\sup_x|F_p(x) - \hat F(x)| \to K$ in law. The rate condition is the whole hypothesis; subsampling is only a way to meet it. In most parametric cases it fails for $\hat F$ fitted on the same $p$ observations as $F_p$. It holds when $\hat F$ is fitted on a larger sample of size $n$ with $\sup_x|\hat F(x) - F(x)| = O_P(r_n)$ and $\sqrt p\,r_n \to 0$, for instance $p/n \to 0$ for a $\sqrt n$-consistent parametric fit (the source uses $p = \lfloor n^{2/3} \rfloor$); taking $p \ll n$ alone does not guarantee it.
 
 **Theorem (cumulated test).** Let $N_1,\dots,N_p$ be i.i.d. processes with conditional intensities $\lambda_i$ and non-negative estimates $\hat\lambda_i$ with
 

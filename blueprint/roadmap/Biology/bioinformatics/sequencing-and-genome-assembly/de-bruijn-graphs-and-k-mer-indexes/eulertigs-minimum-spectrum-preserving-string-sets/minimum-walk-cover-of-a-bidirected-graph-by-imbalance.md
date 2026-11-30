@@ -1,13 +1,13 @@
 # Minimum walk cover of a bidirected graph by imbalance
 
-**Setting.** A *bidirected graph* (bigraph) $G = (V, E, c)$ has arcs whose two ends each attach to a node with an orientation ($\oplus$ forward or $\ominus$ reverse), modeling DNA strands; $c$ maps a node to its reverse complement. For a node $v$ that is not self-complemental, its outdegree $\delta^+(v)$ and indegree $\delta^-(v)$ count arc ends leaving $v^{\oplus}$ and $v^{\ominus}$, and $\mathrm{imbalance}(v) = \delta^+(v) - \delta^-(v)$; for a self-complemental node, $\mathrm{imbalance}(v) = 1$ if its degree is odd and $0$ otherwise. The imbalance of the graph is $\mathrm{imbalance}(G) = \sum_{v} |\mathrm{imbalance}(v)|$. A *unique walk cover* is a set of walks using every arc exactly once (in either direction).
+**Setting.** A *bidirected graph* (bigraph) $G = (V, E, c)$ has arcs whose two ends each attach to a node with a sign, modeling DNA strands, and $c : V \to \{0, 1\}$ is the indicator of self-complemental nodes: $c(v) = 1$ marks a self-complemental node (a $(k-1)$-mer equal to its own reverse complement in a de Bruijn graph), which admits only incidences $v^{\odot}$, and $c(v) = 0$ marks a normal node, which admits only incidences $v^{\oplus}$ (forward) and $v^{\ominus}$ (reverse). For a normal node $v$ ($c(v) = 0$), its outdegree $\delta^+(v)$ and indegree $\delta^-(v)$ count arc ends leaving $v^{\oplus}$ and $v^{\ominus}$, and $\mathrm{imbalance}(v) = \delta^+(v) - \delta^-(v)$; for a self-complemental node ($c(v) = 1$), with degree $\delta(v)$ the number of its incidences $v^{\odot}$, $\mathrm{imbalance}(v) = 1$ if $\delta(v)$ is odd and $0$ otherwise. The imbalance of the graph is $\mathrm{imbalance}(G) = \sum_{v} |\mathrm{imbalance}(v)|$. A *unique walk cover* is a set of walks using every arc exactly once (in either direction).
 
 **Results.**
 
 1. $\mathrm{imbalance}(G)$ is even.
 2. In any unique walk cover, at least $|\mathrm{imbalance}(v)|$ walks start at $v$, or at least that many end at $v$.
 3. Every unique walk cover of $G$ has at least $\mathrm{imbalance}(G)/2$ walks.
-4. A connected bigraph can be made Eulerian (all imbalances zero) by inserting arcs between unbalanced nodes in $O(|V| + |E|)$ time, and a Eulerian cycle of a connected Eulerian bigraph can be found in $O(|V| + |E|)$ time. Breaking the cycle at the inserted arcs gives a walk cover with $\max\bigl(1, \mathrm{imbalance}(G)/2\bigr)$ walks, which is minimum.
+4. A connected bigraph can be made Eulerian (all imbalances zero) by inserting arcs between unbalanced nodes in $O(|V| + |E|)$ time, choosing the arcs by $c$: a node with $c(v) = 1$ and odd degree receives one inserted arc end $v^{\odot}$, and a node with $c(v) = 0$ and imbalance $i \ne 0$ receives $|i|$ inserted arc ends of the sign that cancels it; and a Eulerian cycle of a connected Eulerian bigraph can be found in $O(|V| + |E|)$ time. Breaking the cycle at the inserted arcs gives a walk cover with $\max\bigl(1, \mathrm{imbalance}(G)/2\bigr)$ walks, which is minimum.
 
 ## Proof depends on
 
