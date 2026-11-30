@@ -17,7 +17,7 @@ The prerequisites to separate are described under Expansion.
 
 ## Expansion
 
-Reuse Nielsen–Schreier for freeness; separate the count of vertices and edges in the finite-index Schreier graph and the maximal-tree basis count. Avoid truncated natural subtraction at rank zero.
+Reuse the [Nielsen–Schreier theorem](../free-groups-and-actions-on-trees/nielsen-schreier-theorem.md) for freeness; separate the count of vertices and edges in the finite-index Schreier graph and the maximal-tree basis count. Avoid truncated natural subtraction at rank zero.
 
 ## Sources
 
