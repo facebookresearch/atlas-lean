@@ -18,20 +18,22 @@ public import PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.Cluste
 # Cluster-size tails for the finite random-cluster model
 
 Tails of the cluster size of a vertex under the finite-volume random-cluster measure, their
-domination by Bernoulli percolation for `q ≥ 1`, and finite moments.
+domination by Bernoulli percolation for `q ≥ 1`, and moment bounds.
 
 ## i. Overview
 
 `fkClusterSizeTail G p q x N` is the probability that the cluster of `x` has at least `N` vertices.
 The event is increasing, so for `q ≥ 1` the tail is dominated by the Bernoulli tail
 (`fkClusterSizeTail_le_bernoulli`, via Holley). A Bernoulli geometric tail transfers to the
-random-cluster measure, giving finite moments (conditional on the supplied Bernoulli tail bound
-`hbtail`). `exists_geometricTail` is unconditional because the graph is finite.
+random-cluster measure, so that each moment of the tail is at most the corresponding moment of the
+geometric bound (conditional on the supplied Bernoulli tail bound `hbtail`, with `0 ≤ r < 1`).
+`exists_geometricTail` is unconditional because the graph is finite.
 
 ## ii. Key results
 
 - `fkClusterSizeTail_le_bernoulli`: stochastic domination by Bernoulli percolation for `q ≥ 1`.
-- `fkClusterSizeMoment_lt_top`: finite moments, conditional on a Bernoulli geometric tail `hbtail`.
+- `fkClusterSizeMoment_lt_top`: moment bound by the geometric series, given a Bernoulli geometric
+  tail `hbtail`.
 - `exists_geometricTail`: on a finite graph the tail is eventually zero, hence geometric.
 
 ## iii. Table of contents

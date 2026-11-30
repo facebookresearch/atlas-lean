@@ -22,13 +22,15 @@ subcritical branching-process comparison.
 ## i. Overview
 
 A `ClusterSizeDomination` packages a nonnegative tail with a geometric bound `C r ^ n`, `r < 1`;
-then every moment is finite. The file also records the subcritical Galton–Watson facts (`b p < 1`)
-used for tree comparisons. All results are unconditional.
+then every moment series converges, and each moment is at most that of the geometric bound. The
+file also records the subcritical Galton–Watson facts (`b p < 1`) used for tree comparisons. All
+results are unconditional.
 
 ## ii. Key results
 
 - `clusterMoment_le_of_geometricTail`: moment bound from a geometric tail.
-- `ClusterSizeDomination.allMoments_lt_top`: all moments are finite.
+- `ClusterSizeDomination.summand_summable`: every moment series `∑ n ^ d · dist n` converges.
+- `ClusterSizeDomination.allMoments_lt_top`: each moment is at most `∑ n ^ d · const · rate ^ n`.
 - `subcritical_expMomentRadius`: a subcritical tree generating function has radius larger than `1`.
 
 ## iii. Table of contents

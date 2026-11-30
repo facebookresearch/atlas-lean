@@ -41,7 +41,7 @@ noncomputable def geomDom : ClusterSizeDomination :=
     (fun n => by unfold geomDist; positivity) (by norm_num) (by norm_num)
     (fun n => by simp [geomDist])
 
--- All moments of the packaged domination are finite.
+-- The moments of the packaged domination are bounded by those of the geometric bound.
 example (d : ℕ) := geomDom.allMoments_lt_top d
 
 -- A binary-free branching process with `p = 1/2` has expected progeny `2`.
