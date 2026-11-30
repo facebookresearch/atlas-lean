@@ -34,7 +34,15 @@ $2\pi^{-s}\Gamma(s)\zeta_N(2s)$ and substituting the expression of $\zeta_N(2s) 
 $s = 1$ and $-1$ at $s = 0$, do not depend on $w$, which gives the residues of the integrals and, with
 $\sum_{d \mid N} \mu(d)/d = \varphi(N)/N$, the residue of $L_{f,g}$ at $s = 1$. Since $1/(\Gamma(s)\Gamma(s+k-1))$ is entire and
 vanishes at $s = 0$, $L_{f,g}$ has no other pole. For $g = f \ne 0$, $\langle f, f \rangle > 0$, so the pole is there and its
-residue is positive.
+residue is positive. Each integral converges absolutely and is a meromorphic function of $s$ with only the poles stated,
+because $\Lambda(w, s) - \frac{1}{s - 1} + \frac{1}{s}$ is bounded by a polynomial in $\operatorname{Im}(w)$ on
+$\operatorname{Im}(w) \ge \sqrt{3}/2$, uniformly for $s$ in compact subsets of $\mathbb{C}$ (from the theta integral that
+continues $\Lambda$), $\Lambda(\gamma w, s) = \Lambda(w, s)$ for $\gamma \in \mathrm{SL}_2(\mathbb{Z})$ (Ogg, p. 304), which
+together control $\Lambda(Nz/d, s)$ near each cusp of $\Gamma_0(N)$, and $f(z) \overline{g(z)} y^k$ decays exponentially at
+every cusp of $\Gamma_0(N)$. The continuation alone does not bound $L_{f,g}$ in vertical strips: that needs bounds for the
+$\Lambda(Nz/d, s)$ uniform in $z$ over a Siegel domain of $\Gamma_0(N)$ and polynomial in $|\operatorname{Im}(s)|$, either by
+Phragmén–Lindelöf from the functional equation of $\Lambda$, or from the Fourier expansions of the Eisenstein series at the
+cusps of $\Gamma_0(N)$, whose nonconstant terms are $K$-Bessel functions.
 
 *Remark (a common character).* For cusp forms $f$ and $g$ of type $(k, \varepsilon)$ on $\Gamma_0(N)$ with one Dirichlet
 character $\varepsilon$ mod $N$, $\varepsilon(-1) = (-1)^k$, and any $k \ge 1$, the function $f(z) \overline{g(z)} y^k$ is still
@@ -58,21 +66,6 @@ $s = k$ as its only pole (Démonstration 5.2).
 - [Rankin's unfolding identity on Γ₀(N)](rankin-unfolding-identity.md), for the integral of $f \overline{g} y^k E_N(z, s)$ on $\operatorname{Re}(s) > 1$
 - [Continuation of the Eisenstein series of Γ₀(N) at the cusp ∞](continuation-of-the-eisenstein-series-of-gamma0.md), for $2\pi^{-s}\Gamma(s)\zeta_N(2s)E_N(z, s)$ in terms of the $\Lambda(Nz/d, s)$
 - [Functional equation of the Epstein zeta function of a binary form](../../../../../modular-forms-q-series/modular-forms/epstein-zeta-binary-functional-equation.md), for the poles of $\Lambda(w, s)$ at $s = 1$ and $s = 0$, of residues $1$ and $-1$
-
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- a bound for $\Lambda(w, s) - \frac{1}{s - 1} + \frac{1}{s}$ on $\operatorname{Im}(w) \ge \sqrt{3}/2$, polynomial in
-  $\operatorname{Im}(w)$ uniformly for $s$ in compact subsets of $\mathbb{C}$, from the theta integral that continues $\Lambda$;
-- the invariance $\Lambda(\gamma w, s) = \Lambda(w, s)$ for $\gamma \in \mathrm{SL}_2(\mathbb{Z})$ (Ogg, p. 304), which with that
-  bound controls $\Lambda(Nz/d, s)$ near each cusp of $\Gamma_0(N)$;
-- the exponential decay of $f(z) \overline{g(z)} y^k$ at every cusp of $\Gamma_0(N)$, so that each integral converges
-  absolutely, locally uniformly in $s$ away from $0$ and $1$, and defines a meromorphic function with the poles stated;
-- for the growth of $L_{f,g}$ in vertical strips, which the continuation alone does not give, bounds for the Eisenstein pieces
-  $\Lambda(Nz/d, s)$ of $\Gamma_0(N)$ that are uniform in $z$ over a Siegel domain of $\Gamma_0(N)$ and polynomial in
-  $|\operatorname{Im}(s)|$, either by Phragmén–Lindelöf from the functional equation of $\Lambda$, or from the Fourier
-  expansions of the Eisenstein series at the cusps of $\Gamma_0(N)$, whose nonconstant terms are $K$-Bessel functions.
 
 ## Sources
 
