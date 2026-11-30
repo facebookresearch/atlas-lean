@@ -25,8 +25,8 @@ volume comparison works even when the original hull is not full-dimensional.
 ## References
 
 * L. Danzer and B. Grünbaum, *Über zwei Probleme bezüglich konvexer Körper von P. Erdös und von
-  V. L. Klee*, Mathematische Zeitschrift **79** (1962), 95–99, the antipodal-set bound.
-  https://doi.org/10.1007/BF01193107
+  V. L. Klee*, Mathematische Zeitschrift **79** (1962), 95–99, Sätze I a) and II a), p. 96;
+  proofs pp. 97–98, especially Eq. (7). https://doi.org/10.1007/BF01193107
 * T. F. Bloom, Erdős Problems, Problem 224: https://www.erdosproblems.com/224
 * An earlier Lean formalization by GPT-5.2 Thinking, Codex and Coder-Osman uses the slab and
   volume argument with an affine-span reduction instead of thickening:
