@@ -50,9 +50,7 @@ coefficient `F = 1 - (1 - 1/M)^t` lies in `[0,1)`, including `F = 0` at `t = 0`.
 See Ewens (2004), Chapter 3, for the neutral chain and the decay of heterozygosity. -/
 theorem independent_drift_moments {ι : Type*} [Fintype ι] {M : ℕ} (hM : 2 ≤ M)
     (t : ℕ) (start : ι → Fin (M + 1)) :
-    let P : StochasticMatrix M :=
-      ⟨(wrightFisher M).matPow t, (wrightFisher M).matPow_nonneg t,
-        (wrightFisher M).matPow_row_sum t⟩
+    let P := (wrightFisher M).pow t
     let μ := Measure.pi (fun i ↦ finiteChainKernel P (start i))
     let p := fun i (ω : ι → Fin (M + 1)) ↦ (bernstein.z (ω i) : ℝ)
     let p₀ := fun i ↦ (bernstein.z (start i) : ℝ)
@@ -66,7 +64,8 @@ theorem independent_drift_moments {ι : Type*} [Fintype ι] {M : ℕ} (hM : 2 �
     have h := finiteChainKernel_apply P (start i) ({j} : Finset (Fin (M + 1)))
     simp only [Finset.coe_singleton, Finset.sum_singleton] at h
     change (finiteChainKernel P (start i) {j}).toReal = _
-    rw [h, ENNReal.toReal_ofReal (P.nonneg _ _)]
+    rw [h, ENNReal.toReal_ofReal (P.nonneg _ _), ← StochasticMatrix.matPow_one P]
+    simpa only [Nat.mul_one] using (wrightFisher M).matPow_pow t 1 (start i) j
   have hIntegral (i : ι) (f : Fin (M + 1) → ℝ) :
       (∫ ω, f (ω i) ∂μ) = ∑ j, (wrightFisher M).matPow t (start i) j * f j := by
     calc

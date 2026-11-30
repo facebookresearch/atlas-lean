@@ -21,8 +21,7 @@ namespace DomainsTest.Biology.PopulationGenetics.WrightFisherDriftMoments
 
 noncomputable section
 
-private def oneGeneration : StochasticMatrix 2 :=
-  ⟨(wrightFisher 2).matPow 1, (wrightFisher 2).matPow_nonneg 1, (wrightFisher 2).matPow_row_sum 1⟩
+private def oneGeneration : StochasticMatrix 2 := (wrightFisher 2).pow 1
 
 private def frequency (j : Fin 3) : ℝ := (bernstein.z j : ℝ)
 
@@ -38,9 +37,11 @@ private lemma law_mass (j : Fin 3) :
     (finiteChainKernel oneGeneration 1).real {j} = if j = 1 then 1 / 2 else 1 / 4 := by
   have h := finiteChainKernel_apply oneGeneration 1 ({j} : Finset (Fin 3))
   simp only [Finset.coe_singleton, Finset.sum_singleton] at h
-  rw [measureReal_def, h, ENNReal.toReal_ofReal (oneGeneration.nonneg _ _)]
-  change (wrightFisher 2).matPow 1 1 j = _
-  rw [StochasticMatrix.matPow_one, wrightFisher_prob, coe_z]
+  have hp : oneGeneration.prob 1 j = (wrightFisher 2).prob 1 j := by
+    rw [oneGeneration, ← StochasticMatrix.matPow_one ((wrightFisher 2).pow 1),
+      StochasticMatrix.matPow_pow, Nat.mul_one, StochasticMatrix.matPow_one]
+  rw [measureReal_def, h, ENNReal.toReal_ofReal (oneGeneration.nonneg _ _),
+    hp, wrightFisher_prob, coe_z]
   fin_cases j <;> norm_num
 
 private lemma exact_integral (f : Fin 3 → ℝ) :
@@ -75,6 +76,27 @@ example : (∫ x, frequency (x ()) ∂law) = 1 / 2 ∧
   · have hv := h.2.2.2.2.2 ()
     norm_num [law, oneGeneration, frequency, coe_z] at hv ⊢
     exact hv
+
+-- From one copy at each locus, the two loss events each have probability 1/4.
+-- Their intersection has probability 1/16, not the 1/4 from reusing a single draw.
+example :
+    let ν := Measure.pi (fun _ : Fin 2 ↦ finiteChainKernel oneGeneration 1)
+    ν.real {x | x 0 = 0 ∧ x 1 = 0} = 1 / 16 ∧
+      iIndepFun (fun i x ↦ frequency (x i)) ν := by
+  intro ν
+  constructor
+  · have he : {x : Fin 2 → Fin 3 | x 0 = 0 ∧ x 1 = 0} = {fun _ ↦ 0} := by
+      ext x
+      simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, funext_iff, Fin.forall_fin_two]
+    change (Measure.pi (fun _ : Fin 2 ↦ finiteChainKernel oneGeneration 1)).real _ = _
+    rw [he, measureReal_def, Measure.pi_singleton, Fin.prod_univ_two, ENNReal.toReal_mul]
+    change (finiteChainKernel oneGeneration 1).real {0} *
+      (finiteChainKernel oneGeneration 1).real {0} = _
+    rw [law_mass 0]
+    norm_num
+  · -- Check that this is also the two-locus law in the public theorem.
+    have h := independent_drift_moments (M := 2) (by norm_num) 1 (fun _ : Fin 2 ↦ 1)
+    exact h.2.2.2.1
 
 end
 
