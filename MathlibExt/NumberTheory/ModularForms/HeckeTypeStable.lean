@@ -187,11 +187,21 @@ theorem HasNebentypus.heckeTGamma1 [NeZero N] (hp : p.Prime) (hpN : ¬ p ∣ N)
     HasNebentypus ε (ModularForm.heckeTGamma1 hp f) := by
   classical
   set α := CuspForm.intMatrixToGL _ (CuspForm.det_diag_ne_zero hp)
-  obtain ⟨t, ht, hdisj, -⟩ :=
-    CuspForm.exists_finset_eq_iUnion ((Gamma1 N).map (SpecialLinearGroup.mapGL ℝ)) α
   set S : Set (GL (Fin 2) ℝ) :=
     (((Gamma1 N).map (SpecialLinearGroup.mapGL ℝ) : Subgroup (GL (Fin 2) ℝ)) :
       Set (GL (Fin 2) ℝ)) with hS
+  -- a decomposition of `Γ₁(N) α Γ₁(N)` into right cosets, from main's
+  -- `exists_finset_mul_singleton_mul_eq_iUnion` with the representatives `α β`
+  obtain ⟨s, -, heq, hdisj₀⟩ := Subgroup.IsArithmetic.exists_finset_mul_singleton_mul_eq_iUnion
+    ((Gamma1 N).map (SpecialLinearGroup.mapGL ℝ)) α
+  obtain ⟨t, ht, hdisj⟩ : ∃ t : Finset (GL (Fin 2) ℝ),
+      S * {GeneralLinearGroup.map (Rat.castHom ℝ) α} * S = ⋃ a ∈ t, S * {a} ∧
+        ∀ a ∈ t, ∀ a' ∈ t, ((S * {a}) ∩ (S * {a'})).Nonempty → a = a' := by
+    refine ⟨s.image (GeneralLinearGroup.map (Rat.castHom ℝ) α * ·), ?_, ?_⟩
+    · rw [heq, Finset.set_biUnion_finset_image]
+    · simp only [Finset.mem_image]
+      rintro _ ⟨β, hβ, rfl⟩ _ ⟨β', hβ', rfl⟩ hne
+      rw [hdisj₀ β hβ β' hβ' hne]
   have hD := CuspForm.doubleCoset_diag_Gamma1_eq (N := N) hp hpN
   rw [hasNebentypus_iff_slash] at hf ⊢
   intro γ hγ
