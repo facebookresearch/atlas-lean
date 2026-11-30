@@ -10,7 +10,9 @@ A geodesic between fully resolved trees is *simple* if at most one edge length c
 
 **Theorem.**
 1. If, on a mutual support region, all geodesics from $T$ to the vertex trees are simple, then $\mathcal L$ restricted to that region is contained in an affine subspace of dimension at most $k$.
-2. Within any mutual support region in a fully resolved orthant, the matrix of second derivatives of $T \mapsto \sum_i w_i d(T,T_i)^2$ with respect to the internal edge lengths is positive definite, and $\mathcal L$ is a submanifold of dimension at most $k$; for generic vertex trees its dimension is exactly $k$.
+2. Within any mutual support region in a fully resolved orthant, the matrix of second derivatives of $T \mapsto \sum_i w_i d(T,T_i)^2$ with respect to the internal edge lengths is positive definite, and $\mathcal L$ is a submanifold of dimension at most $\min(k, m)$; provided $k \le m$, for generic vertex trees its dimension is exactly $k$.
+
+The source (Theorem 1) prints "the locus of the Fréchet mean is a submanifold of dimension $k$ or lower. For generic selections of the points, the dimension is $k$." This page adds $k \le m$ because, with pendant edges dropped, a mutual support region lies in an orthant of dimension $m$ (the number of internal edges of a fully resolved tree), so the locus there has dimension at most $m$ for every choice of vertex trees: with $5$ leaf labels, $m = 2$ and $k = 3$, the dimension is at most $2$, not $3$. With the pendant coordinates kept, the corresponding bound is $k \le 2N - 1$ in the source's notation (its leaf set has $N + 1$ labels, the root included); Theorem 1 states neither restriction.
 
 ## Depends on
 

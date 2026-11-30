@@ -4,7 +4,15 @@
 
 $$\frac{dn_i}{dt} = n_i\,F(s_i; s'; n'),$$
 
-where the fitness-generating function $F$ is smooth in all arguments and invariant under exchanging phenotypes together with their densities, so that nearly identical phenotypes act almost as one. Phenotypes closer than a threshold distance $\varepsilon = \rho_\mu\varepsilon_\mu$, for a constant $\rho_\mu > 1$ (so a mutant shares its parent's cluster), are grouped into clusters, each represented by an **approximate phenotype** $s_a$ carrying the cluster's total density $m_a$; clusters are assumed well separated, and before the invasion the approximate phenotypes sit at a stable equilibrium $\breve m$.
+where the fitness-generating function $F(z; s; n)$, the per capita growth rate of a rare phenotype $z$ in a resident community with phenotypes $s = (s_1, \dots, s_N)$ in a compact one-dimensional trait space $\mathcal S$ and densities $n = (n_1, \dots, n_N)$, satisfies the source's axioms (Sect. 2.1), for every $N$:
+
+- (i) **Smoothness**: $F$ is smooth on each component $\mathcal S \times \mathcal S^N \times \mathbb R^N$ of its domain.
+- (ii) **Symmetry**: $F(z; \sigma s; \sigma n) = F(z; s; n)$ for every permutation $\sigma$ of the indices.
+- (iii) **Reducibility**: $F(z; (s_1, \dots, s_N); (n_1, \dots, n_{N-1}, 0)) = F(z; (s_1, \dots, s_{N-1}); (n_1, \dots, n_{N-1}))$.
+- (iv) **Exchangeability**: if $s_N = s_{N-1}$, then $F(z; (s_1, \dots, s_N); (n_1, \dots, n_N)) = F(z; (s_1, \dots, s_{N-1}); (n_1, \dots, n_{N-2}, n_{N-1} + n_N))$.
+- (v) **Bounded world**: there is $\eta > 0$ such that the dynamics eventually keep $\sum_i n_i \le \eta$; densities are restricted to $[0, \eta]^N$.
+
+Exchangeability with smoothness is what makes nearly identical phenotypes act almost as one; smoothness and symmetry alone do not ($F = g(z) - \sum_j n_j^2$ is smooth and symmetric but violates (iv)). Phenotypes closer than a threshold distance $\varepsilon = \rho_\mu\varepsilon_\mu$, for a constant $\rho_\mu > 1$ (so a mutant shares its parent's cluster), are grouped into clusters, each represented by an **approximate phenotype** $s_a$ carrying the cluster's total density $m_a$; clusters are assumed well separated, and before the invasion the approximate phenotypes sit at a stable equilibrium $\breve m$.
 
 **Theorem.**
 1. (Lotka–Volterra approximation) If during the transient after the invasion the approximate-phenotype densities stay close to their pre-invasion values, $\|m - \breve m\| \le \varepsilon C_m$, then
@@ -17,7 +25,11 @@ $$\frac{dn_i}{dt} = n_i\Big(\gamma_i + \sum_{j=1}^{N+1}a_{ij}n_j + R_i\Big), \qq
 
 a Lotka–Volterra system up to a remainder of order $\varepsilon^2$.
 2. (Approximability) The closeness condition holds when within-cluster differences are small relative to the leading eigenvalue of the community Jacobian at $\breve m$, both when all approximate densities are large and, with a refined analysis, when some are small.
-3. (Invasion implies substitution in one-dimensional trait space) In a one-dimensional trait space, for a monomorphic resident—or more generally an arbitrary set of resident phenotypes forming well-recognizable and well-separated clusters (Sect. 8, Appendix K)—if a mutant $s_{N+1}$ arising from resident $s_i$ satisfies the sufficient condition (8.3), $\breve F_z(s_i)(s_{N+1} - s_i) > \varepsilon^2 [C_{Fzz} + C'_{Fzm} C'_m]$ (positive first-order invasion fitness away from evolutionary singular points dominating the $O(\varepsilon^2)$ remainder), then the approximating Lotka–Volterra system has the mutant replacing its parent while the rest of the community stays near its equilibrium. (Higher-dimensional trait spaces are covered in Sect. 5.4 / Appendix I for Theorems 1–3 and Corollary 1, whereas local coexistence regions can occur around the zero fitness contour in higher dimensions.)
+3. (Invasion implies substitution in one-dimensional trait space) Let the residents be monomorphic or, more generally, form well-separated clusters (Sect. 8, Appendix K), with $M$ approximate phenotypes, and suppose the clusters satisfy the approximability condition of Theorem 3 (Eq. (5.8a)), so that during the transient the approximate-phenotype densities $m'$ stay within $\varepsilon C'_m$ of their pre-invasion values $\breve m'$, where $C'_m = \sqrt{C_m^2 + (N + 1 - M)\eta^2}$ (Eq. (5.10b)) and $C_m$ is the constant of Theorem 3. Write $\breve F(z; s'; m')$ for $F(z; s'; n')$ expressed through the approximate-phenotype densities. Let $s_i$ be the phenotype of the mutant's cluster closest to the mutant, let $\breve F_z(s_i) = \partial F(z; s'; \breve n')/\partial z$ at $z = s_i$ be the fitness gradient at the pre-invasion state $\breve n'$, and let $C_{Fzz}$ and $C'_{Fzm}$ bound $|\partial^2 F(z; s'; n')/\partial z^2|$ and $\|\partial^2 \breve F(z; s'; m')/\partial m' \partial z\|$ during the transient, at every point $z$ between a phenotype and its cluster's representative (Eq. (8.2b); the source writes this curvature bound as $C'_{Fzz}$ there and as $C_{Fzz}$ in (8.3)). If the mutant $s_{N+1}$ satisfies the sufficient condition (8.3),
+
+$$\breve F_z(s_i)\,(s_{N+1} - s_i) > \varepsilon^2\big[C_{Fzz} + C'_{Fzm} C'_m\big],$$
+
+then the mutant's share $n_{N+1}/m_i$ of its cluster's density increases monotonically to $1$: the mutant excludes the other phenotypes of its cluster (its parent when the cluster is monomorphic), while the rest of the community stays near its equilibrium. (Higher-dimensional trait spaces are covered in Sect. 5.4 / Appendix I for Theorems 1–3 and Corollary 1, whereas local coexistence regions can occur around the zero fitness contour in higher dimensions.)
 
 ## Depends on
 
@@ -30,4 +42,4 @@ Rewrite the fitness of each phenotype as a function of the approximate densities
 
 ## Sources
 
-- H. C. Ito, U. Dieckmann, J. A. J. Metz, "Lotka–Volterra approximations for evolutionary trait-substitution processes", Journal of Mathematical Biology 80(7) (2020) 2141–2226, axioms and Eq. (2.3), Proposition 1, Lemmas 1–2, Theorem 1 (Eqs. (3.4a), (3.6a)–(3.6b)) Sect. 5.4 / Appendix I (higher-dimensional Theorems 1–3 and Corollary 1), and Sect. 8 / Appendix K (Eq. (8.3), invasion-implies-substitution in one-dimensional trait space), <https://doi.org/10.1007/s00285-020-01493-y>, PMCID PMC7250815.
+- H. C. Ito, U. Dieckmann, J. A. J. Metz, "Lotka–Volterra approximations for evolutionary trait-substitution processes", Journal of Mathematical Biology 80(7) (2020) 2141–2226, axioms (i)–(v) of Sect. 2.1 and Eq. (2.3), Proposition 1, Lemmas 1–2, Theorem 1 (Eqs. (3.4a), (3.6a)–(3.6b)) Theorem 3 (Eqs. (5.8a), (5.9a)) and Corollary 1 (Eq. (5.10b)), Sect. 5.4 / Appendix I (higher-dimensional Theorems 1–3 and Corollary 1), and Sect. 8 / Appendix K (Eqs. (8.2a)–(8.3), invasion-implies-substitution in one-dimensional trait space), <https://doi.org/10.1007/s00285-020-01493-y>, PMCID PMC7250815.
