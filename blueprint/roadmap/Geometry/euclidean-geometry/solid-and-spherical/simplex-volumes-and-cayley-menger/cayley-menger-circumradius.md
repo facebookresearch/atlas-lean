@@ -20,4 +20,5 @@ None. The Cayley–Menger determinant and the matrix $D$ are defined in the stat
 
 ## Sources
 
-- Wikipedia, *Cayley–Menger determinant*, revision 1368189119 (7 August 2026), section "Finding the circumradius of a simplex": the vanishing of the Cayley–Menger determinant of the vertices and the circumcenter, and the resulting formula for $r$, of which the displayed formula is the equivalent determinant form (the Schur complement identity $\det D \cdot \mathbf{1}^{\mathsf T} D^{-1} \mathbf{1} = -\operatorname{CM}$ when $D$ is invertible).
+- F. Vallentin, [*Problem Sheet 3: Application to lattice sphere coverings*](https://www.epfl.ch/labs/tn/wp-content/uploads/2020/08/Exercises-Frank-3.pdf), lecture exercises for the Online Summer School on Optimization, Interpolation and Modular Forms, August 2020, Problem 3.1: part (a) states the vanishing for $n+2$ points in $\mathbb{R}^n$; part (b) states exactly $R^2=-\det D/(2\operatorname{CM})$ for an $n$-dimensional simplex, with the bordered determinant defined there.
+- I. Pak, [*Lectures on Discrete and Polyhedral Geometry*](https://www.math.ucla.edu/~pak/geompol8.pdf), Theorem 34.5, for $\operatorname{CM}=(-1)^{n+1}2^n(n!)^2\operatorname{vol}^2$ and hence its nonvanishing for affinely independent vertices.
