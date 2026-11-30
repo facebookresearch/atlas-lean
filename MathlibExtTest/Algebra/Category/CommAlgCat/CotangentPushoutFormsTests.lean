@@ -192,7 +192,7 @@ private lemma square_value :
       exact (congrArg (fun z => cotangentTensor K B Q 1 (j z)) hs).trans
         (basis_X (1 : Fin 2)).symm
   rw [hv, basis.det.map_update_smul, Function.update_eq_self, Module.Basis.det_self]
-  simpa only [map_one, one_mul, smul_eq_mul, mul_one] using (map_natCast evaluateB 2)
+  simpa only [map_one, one_mul, smul_eq_mul, mul_one] using (map_ofNat evaluateB 2)
 
 private abbrev Kobj : CommAlgCat.{0} K := CommAlgCat.of K K
 private def evalTwo : S →ₐ[ℤ] K :=
