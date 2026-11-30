@@ -23,8 +23,8 @@ class field theory.
 
 This node is still to be broken down. A good expansion states and links:
 
-- the Kronecker–Weber theorem: every abelian extension of $\mathbb{Q}$ is contained in a cyclotomic extension (Milne,
-  Theorem I.4.16), applied to the finite cyclic extension of $\mathbb{Q}$ cut out by the open kernel of $\chi$;
+- [the Kronecker–Weber theorem](../../../../cyclotomic-fields/subfields-of-cyclotomic-fields/kronecker-weber-theorem.md): every abelian extension of $\mathbb{Q}$ is contained in a cyclotomic extension
+  (Milne, Theorem I.4.16), applied to the finite cyclic extension of $\mathbb{Q}$ cut out by the open kernel of $\chi$;
 - the inertia group of a prime $p \mid m$ in $\operatorname{Gal}(\mathbb{Q}(\mu_m)/\mathbb{Q}) \cong (\mathbb{Z}/m\mathbb{Z})^*$, the factor
   $(\mathbb{Z}/p^a\mathbb{Z})^*$ for $p^a$ the exact power of $p$ dividing $m$, so that a subfield of $\mathbb{Q}(\mu_m)$ unramified outside
   $N$ lies in $\mathbb{Q}(\mu_M)$, with $M$ the largest divisor of $m$ whose prime factors divide $N$.
