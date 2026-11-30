@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Probability.BrownianMotion.CapacityTwoSLETrace
+import Mathlib.Analysis.SpecialFunctions.Complex.CircleMap
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -82,6 +84,53 @@ example : I ∉ traceSurvivingDomain (fun t => ((t : ℝ) : ℂ) * I) 1 := by
   exact (mem_traceSurvivingDomain.mp hz).1.2
     (mem_traceSegment.mpr ⟨1, by simp, le_rfl, by simp⟩)
 
+-- A full circle about 2i cuts off a bounded pocket. Its center is in the half-plane off the
+-- trace, but a component containing the center cannot cross the missing circle.
+example :
+    let c : ℂ := 2 * I
+    let γ (u : ℝ≥0) := circleMap c 1 ((u : ℝ) - Real.pi)
+    let T : ℝ≥0 := ⟨2 * Real.pi, by positivity⟩
+    c ∈ upperHalfPlaneSet \ traceSegment γ 0 T ∧ c ∉ traceSurvivingDomain γ T := by
+  intro c γ T
+  have hcircle : traceSegment γ 0 T = Metric.sphere c 1 := by
+    apply Subset.antisymm
+    · intro z hz
+      obtain ⟨u, _, _, rfl⟩ := mem_traceSegment.mp hz
+      exact circleMap_mem_sphere c (by norm_num) _
+    · intro z hz
+      have hnorm : ‖z - c‖ = 1 := by simpa [Complex.dist_eq] using Metric.mem_sphere.mp hz
+      have hlo := Complex.neg_pi_lt_arg (z - c)
+      have hhi := Complex.arg_le_pi (z - c)
+      let u : ℝ≥0 := ⟨(z - c).arg + Real.pi, by linarith⟩
+      refine mem_traceSegment.mpr ⟨u, bot_le, ?_, ?_⟩
+      · change (z - c).arg + Real.pi ≤ 2 * Real.pi
+        linarith
+      · change circleMap c 1 ((z - c).arg + Real.pi - Real.pi) = z
+        rw [add_sub_cancel_right]
+        apply sub_left_injective (b := c)
+        change circleMap c 1 (z - c).arg - c = z - c
+        rw [circleMap_sub_center, ← hnorm, circleMap_zero_norm_arg]
+  let D := upperHalfPlaneSet \ traceSegment γ 0 T
+  have hc : c ∈ D := by
+    change c ∈ upperHalfPlaneSet \ traceSegment γ 0 T
+    rw [hcircle]
+    exact ⟨mem_upperHalfPlane.mpr (by norm_num [c, Complex.mul_im]), by simp⟩
+  refine ⟨hc, fun hsurvives => (mem_traceSurvivingDomain.mp hsurvives).2 ?_⟩
+  let C := connectedComponentIn D c
+  refine Metric.isBounded_closedBall.subset (show C ⊆ Metric.closedBall c 1 from ?_)
+  intro z hz
+  by_cases hz' : dist z c ≤ 1
+  · exact Metric.mem_closedBall.mpr hz'
+  · have hrad : IsPreconnected ((fun w : ℂ => dist w c) '' C) :=
+      isPreconnected_connectedComponentIn.image _ (continuous_id.dist continuous_const).continuousOn
+    have h0 : (0 : ℝ) ∈ (fun w : ℂ => dist w c) '' C :=
+      ⟨c, mem_connectedComponentIn hc, dist_self c⟩
+    have hzrad := mem_image_of_mem (fun w : ℂ => dist w c) hz
+    obtain ⟨w, hw, hw₁⟩ := hrad.ordConnected.out h0 hzrad
+      (show (1 : ℝ) ∈ Icc 0 (dist z c) from ⟨by norm_num, (lt_of_not_ge hz').le⟩)
+    have hwD : w ∈ D := connectedComponentIn_subset D c hw
+    exact (hwD.2 (hcircle.symm ▸ Metric.mem_sphere.mpr hw₁)).elim
+
 example : Continuous (fun _ : ℝ≥0 => (0 : ℂ)) ∧
     (∀ _ : ℝ≥0, (0 : ℂ) ∈ closedUpperHalfPlane) :=
   ⟨continuous_const, fun _ => mem_closedUpperHalfPlane.mpr (by simp)⟩
@@ -104,7 +153,9 @@ example : Tendsto (fun y : ℝ => id ((0 : ℂ) + (y : ℂ) * I)) (𝓝[>] 0) (�
 -- Capacity at time one is two, whereas for identity maps the normalization expression is zero.
 example : ¬ IsCapacityTwoWitness (fun _ => 0) (fun _ => 0) (fun _ => id) (fun _ => id) := by
   intro h
-  have hcap := h.capacity 1
+  have hcap : Tendsto (fun z : ℂ => z * (id z - z))
+      (cocompact ℂ ⊓ 𝓟 (traceSurvivingDomain (fun _ => 0) 1)) (𝓝 (2 : ℂ)) := by
+    simpa only [NNReal.coe_one, Complex.ofReal_one, mul_one] using h.capacity 1
   rw [zero_trace_domain] at hcap
   have : NeBot (cocompact ℂ ⊓ 𝓟 upperHalfPlaneSet) := by
     rw [neBot_iff, Ne, inf_principal_eq_bot, ← Metric.cobounded_eq_cocompact]
@@ -131,11 +182,16 @@ example {U : ℝ≥0 → ℝ} {γ : ℝ≥0 → ℂ} (h : IsCapacityTwoTrace U �
   obtain ⟨_, f, hmaps⟩ := isCapacityTwoTrace_iff.mp h
   exact ⟨hmaps.trace_zero, f t, hmaps.tip t⟩
 
--- In the Brownian predicate the scaled driver at κ = 0 is the zero function for every sample.
+-- Time-one evaluation must be measurable, not merely almost-everywhere measurable. The
+-- driving process must have almost-surely continuous paths even though scaling by zero
+-- makes its values immaterial to the deterministic trace condition.
 example {Ω : Type*} [MeasurableSpace Ω] {γ : Ω → ℝ≥0 → ℂ} {P : Measure Ω}
     (h : IsOrdinaryChordalSLE 0 γ P) :
-    ∀ᵐ ω ∂P, IsCapacityTwoTrace (fun _ => 0) (γ ω) := by
-  obtain ⟨B, _, htrace⟩ := h.brownian_driver
+    Measurable (fun ω => γ ω 1) ∧
+      ∃ B : ℝ≥0 → Ω → ℝ, (∀ᵐ ω ∂P, Continuous (fun t => B t ω)) ∧
+        ∀ᵐ ω ∂P, IsCapacityTwoTrace (fun _ => 0) (γ ω) := by
+  obtain ⟨B, hB, htrace⟩ := h.brownian_driver
+  refine ⟨h.measurable_eval 1, B, hB.cont, ?_⟩
   have hdriver (ω : Ω) : (fun t => Real.sqrt 0 * B t ω) = fun _ => 0 := by
     funext t
     simp
