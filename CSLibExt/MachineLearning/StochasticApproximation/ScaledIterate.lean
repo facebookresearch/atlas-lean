@@ -592,8 +592,8 @@ theorem isCenteredNoise_scaledNoise [Finite ι] {m0 : MeasurableSpace Ω} {μ : 
   unfold scaledNoise
   exact IsCenteredNoise.div hwm hGm hG₀' hle (hw i t)
 
-/-- For positive weights, `G₀ > 0` and `ε > 0`, for each path and coordinate the rescaled
-envelope is bounded above over time. -/
+/-- For finitely many coordinates, positive weights, `G₀ > 0` and `ε > 0`, for each path and
+coordinate the rescaled envelope is bounded above over time. -/
 theorem bddAbove_scaledEnvelope [Finite ι] {x : ℕ → Ω → ι → ℝ} {v : ι → ℝ} {A B G₀ ε : ℝ}
     (hv : ∀ i, 0 < v i) (hG₀ : 0 < G₀) (hε : 0 < ε) (ω : Ω) (i : ι) :
     BddAbove (Set.range fun t => (A + B * runMax (fun _ => 1) (fun s => x s ω) t ^ 2) /
