@@ -15,6 +15,7 @@ public import Mathlib.Topology.Instances.Matrix
 public import Mathlib.RingTheory.Localization.Module
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import Mathlib.LinearAlgebra.Matrix.Basis
+public import Mathlib.Algebra.Group.Submonoid.Units
 
 /-!
 # A continuous representation of a compact group stabilizes a lattice
@@ -41,26 +42,10 @@ namespace MetaMathlibExt.StableLattice
 
 variable {K : Type*} [Field K] (O : Subring K) {n : Type*} [Fintype n] [DecidableEq n]
 
--- The matrices `A ∈ GL_n(K)` with `A` and `A⁻¹` in `M_n(O)`: `GL_n(O)` inside `GL_n(K)`.
-def integralGL : Subgroup (GL n K) where
-  carrier := {A | (∀ i j, (A : Matrix n n K) i j ∈ O) ∧
-    ∀ i j, ((A⁻¹ : GL n K) : Matrix n n K) i j ∈ O}
-  mul_mem' := by
-    rintro A B ⟨hA, hA'⟩ ⟨hB, hB'⟩
-    refine ⟨fun i j => ?_, fun i j => ?_⟩
-    · rw [Units.val_mul, Matrix.mul_apply]
-      exact O.sum_mem fun k _ => O.mul_mem (hA i k) (hB k j)
-    · rw [_root_.mul_inv_rev, Units.val_mul, Matrix.mul_apply]
-      exact O.sum_mem fun k _ => O.mul_mem (hB' i k) (hA' k j)
-  one_mem' := by
-    refine ⟨fun i j => ?_, fun i j => ?_⟩ <;>
-    · simp only [inv_one, Units.val_one, Matrix.one_apply]
-      split_ifs
-      · exact O.one_mem
-      · exact O.zero_mem
-  inv_mem' := by
-    rintro A ⟨hA, hA'⟩
-    exact ⟨hA', by simpa using hA⟩
+-- The matrices `A ∈ GL_n(K)` with `A` and `A⁻¹` in `M_n(O)`: `GL_n(O)` inside `GL_n(K)`, as the
+-- units of Mathlib's subring `O.matrix` of the matrices with entries in `O`.
+def integralGL : Subgroup (GL n K) :=
+  (O.matrix : Subring (Matrix n n K)).toSubmonoid.units
 
 -- `GL_n(O)` is open in `GL_n(K)` when `O` is open in `K`.
 theorem isOpen_integralGL [TopologicalSpace K] (hO : IsOpen (O : Set K)) :
@@ -75,7 +60,8 @@ theorem isOpen_integralGL [TopologicalSpace K] (hO : IsOpen (O : Set K)) :
       (⋂ i, ⋂ j, {A : GL n K | (A : Matrix n n K) i j ∈ O}) ∩
         ⋂ i, ⋂ j, {A : GL n K | ((A⁻¹ : GL n K) : Matrix n n K) i j ∈ O} := by
     ext A
-    simp [integralGL]
+    simp only [SetLike.mem_coe, Set.mem_inter_iff, Set.mem_iInter, Set.mem_ofPred_eq]
+    exact Iff.rfl
   rw [this]
   exact (isOpen_iInter_of_finite fun i => isOpen_iInter_of_finite fun j => h1 i j).inter
     (isOpen_iInter_of_finite fun i => isOpen_iInter_of_finite fun j => h2 i j)
