@@ -29,7 +29,9 @@ open IsDedekindDomain
 variable {K F : Type*} [Field K] [Field F] [Algebra K F] {R : Type*} [CommRing R]
   [IsDedekindDomain R] [Algebra R F] [IsFractionRing R F] [Algebra K R] [IsScalarTower K R F]
 
-/-- The order at the place of a height-one prime `w` is `-log` of the `w`-adic valuation. -/
+/-- The order at the place of a height-one prime `w` is `-log` of the `w`-adic valuation. This
+generalizes `AlgebraicCurve.RationalFunctionField.ord_ofHeightOneSpectrum_eq_neg_log` from `K[X]`
+to any Dedekind domain. -/
 theorem ord_ofHeightOneSpectrum_eq_neg_log (w : HeightOneSpectrum R) {f : F} (hf : f ≠ 0) :
     (ofHeightOneSpectrum (K := K) w).ord f = -((w.valuation F) f).log := by
   obtain ⟨π, hπ⟩ := w.valuation_exists_uniformizer F
