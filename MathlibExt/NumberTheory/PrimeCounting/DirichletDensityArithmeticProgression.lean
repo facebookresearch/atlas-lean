@@ -570,11 +570,12 @@ private lemma tsum_prime_char_eq_sum (M : ℕ) [NeZero M] (χ : DirichletCharact
     simp
   · simp [Set.indicator, hn]
 
-/-- **Prime sums of Dirichlet characters near `s = 1`.** As the real number `s` tends to `1` from
-above, with `p` running over the primes,
-$$\sum_p p^{-s} = \log\bigl(1/(s-1)\bigr) + O(1),$$
-and for every Dirichlet character `χ` mod `M`, `M ≥ 1`, other than the principal character (with
-`χ(p) = 0` for `p ∣ M`), `∑_p χ(p) p^{-s} = O(1)`.
+/-- **Prime sums of Dirichlet characters near `s = 1`.** As the real number $s$ tends to $1$ from
+above, with $p$ running over the primes,
+$$\sum_p p^{-s} = \log\frac{1}{s-1} + O(1),$$
+and for every Dirichlet character $\chi$ mod $M$, $M \ge 1$, other than the principal character
+(with $\chi(p) = 0$ for $p \mid M$),
+$$\sum_p \chi(p)\, p^{-s} = O(1).$$
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup.
 (4) 7 (1974), 507–530, §8.7, p. 526; J. S. Milne, *Class Field Theory*, version 4.03 (2020),
@@ -582,10 +583,10 @@ chap. V, §2, pp. 154–155. -/
 theorem prime_sums_near_one :
     (fun s : ℝ ↦ (∑' p : {p : ℕ // p.Prime}, (p.val : ℝ) ^ (-s)) - Real.log (1 / (s - 1)))
         =O[nhdsWithin 1 (Set.Ioi 1)] (fun _ ↦ (1 : ℝ)) ∧
-      ∀ (M : ℕ) [NeZero M] (χ : DirichletCharacter ℂ M), χ ≠ 1 →
+      ∀ {M : ℕ} [NeZero M] (χ : DirichletCharacter ℂ M), χ ≠ 1 →
         (fun s : ℝ ↦ ∑' p : {p : ℕ // p.Prime}, χ p * (((p.val : ℝ) ^ (-s) : ℝ) : ℂ))
           =O[nhdsWithin 1 (Set.Ioi 1)] (fun _ ↦ (1 : ℝ)) := by
-  refine ⟨?_, fun M _ χ hχ ↦ ?_⟩
+  refine ⟨?_, fun {M} _ χ hχ ↦ ?_⟩
   · obtain ⟨C, hC⟩ := abs_primeAPRpowSum_add_log_le 1 1 Nat.zero_lt_one (Nat.coprime_one_right 1)
     refine Asymptotics.IsBigO.of_bound C ?_
     filter_upwards [Ioc_mem_nhdsGT one_lt_two] with x hx

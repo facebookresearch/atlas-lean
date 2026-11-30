@@ -16,4 +16,4 @@ open MetaMathlibExt.NumberTheory.PrimeCounting
 example (χ : DirichletCharacter ℂ 4) (hχ : χ ≠ 1) :
     (fun s : ℝ ↦ ∑' p : {p : ℕ // p.Prime}, χ p * (((p.val : ℝ) ^ (-s) : ℝ) : ℂ))
       =O[nhdsWithin 1 (Set.Ioi 1)] (fun _ ↦ (1 : ℝ)) :=
-  prime_sums_near_one.2 4 χ hχ
+  prime_sums_near_one.2 χ hχ
