@@ -50,18 +50,6 @@ variable {g : ℕ}
     √((riemannForm τ ((τ *ᵥ fun k ↦ (mn.1.2 k : ℂ)) + fun k ↦ (mn.1.1 k : ℂ))
       ((τ *ᵥ fun k ↦ (mn.1.2 k : ℂ)) + fun k ↦ (mn.1.1 k : ℂ))).re)
 
-/- For a real matrix `M` and `z = a + i b ∈ ℂ^g`, `Re(ᵗz M z̄) = ᵗa M a + ᵗb M b`. -/
-private lemma re_dotProduct_mulVec_star (M : Matrix (Fin g) (Fin g) ℝ) (z : Fin g → ℂ) :
-    (z ⬝ᵥ (M.map Complex.ofReal) *ᵥ star z).re =
-      (fun i ↦ (z i).re) ⬝ᵥ M *ᵥ (fun i ↦ (z i).re) +
-        (fun i ↦ (z i).im) ⬝ᵥ M *ᵥ (fun i ↦ (z i).im) := by
-  simp only [dotProduct, mulVec, Complex.re_sum, Complex.mul_re, Complex.mul_im,
-    map_apply, Complex.ofReal_re, Complex.ofReal_im, Pi.star_apply, Complex.star_def,
-    Complex.conj_re, Complex.conj_im, zero_mul, sub_zero, mul_neg, add_zero, neg_zero,
-    Finset.mul_sum, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-  ring
-
 /- The real part of the lattice vector `τ n + m` is `m + X n`. -/
 private lemma re_lattice (τ : Matrix (Fin g) (Fin g) ℂ) (m n : Fin g → ℤ) :
     (fun i ↦ (((τ *ᵥ fun k ↦ (n k : ℂ)) + fun k ↦ (m k : ℂ)) i).re) =
@@ -105,7 +93,7 @@ public theorem injectivityDiameter_eq_iInf_sqrt_quadForm {τ : Matrix (Fin g) (F
         (Int.cast ∘ mn.1.2 : Fin g → ℝ) ⬝ᵥ (τ.map im) *ᵥ (Int.cast ∘ mn.1.2)) := by
   have hdet : IsUnit (τ.map Complex.im).det := hτ.2.isUnit.map detMonoidHom
   refine iInf_congr fun mn ↦ ?_
-  rw [riemannForm, re_dotProduct_mulVec_star, re_lattice, im_lattice, mulVec_mulVec,
+  rw [riemannForm, re_dotProduct_map_ofReal_mulVec_star, re_lattice, im_lattice, mulVec_mulVec,
     nonsing_inv_mul _ hdet, one_mulVec, dotProduct_comm ((τ.map im) *ᵥ _)]
 
 end Siegel
