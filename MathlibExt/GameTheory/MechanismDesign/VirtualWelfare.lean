@@ -52,9 +52,10 @@ noncomputable def valueLaw {ι : Type*} (f : ι → ℝ → ℝ) (a b : ι → �
 written as an integral over the whole profile law `μ`, whose `i`-th coordinate is
 overwritten by `s`. When `μ` is the product of the bidders' value laws, the overwritten
 `i`-th factor has mass `1` and integrates out, leaving (4.1); for a general `μ` this is
-just the displayed integral. It is an allocation probability when `p` is a measurable rule
-with values in `[0, 1]`; for a general real-valued `p` it is a Bochner integral, zero on a
-nonintegrable slice. -/
+just the displayed integral. When `μ` is a probability measure, such as the product of the
+value laws, it is an allocation probability if `p` is a measurable rule with values in
+`[0, 1]`; for a general real-valued `p` it is a Bochner integral, zero on a nonintegrable
+slice. -/
 noncomputable def interimAlloc {ι : Type*} [DecidableEq ι] (μ : Measure (ι → ℝ))
     (p : (ι → ℝ) → ι → ℝ) (i : ι) (s : ℝ) : ℝ :=
   ∫ t, p (Function.update t i s) i ∂μ
@@ -92,20 +93,8 @@ private theorem measurePreserving_update_pi {ι : Type*} [Fintype ι] [Decidable
     (ν : ι → Measure ℝ) [∀ j, IsProbabilityMeasure (ν j)] (i : ι) :
     MeasurePreserving (fun p : (ι → ℝ) × ℝ => Function.update p.1 i p.2)
       ((Measure.pi ν).prod (ν i)) (Measure.pi ν) := by
-  have hMeas : Measurable (fun p : (ι → ℝ) × ℝ => Function.update p.1 i p.2) := by
-    rw [measurable_pi_iff]
-    intro j
-    by_cases hj : j = i
-    · have heq : (fun p : (ι → ℝ) × ℝ => Function.update p.1 i p.2 j) = Prod.snd := by
-        ext p
-        simp [Function.update, hj]
-      rw [heq]
-      exact measurable_snd
-    · have heq : (fun p : (ι → ℝ) × ℝ => Function.update p.1 i p.2 j) = fun p => p.1 j := by
-        ext p
-        simp [Function.update, hj]
-      rw [heq]
-      exact (measurable_pi_apply j).comp measurable_fst
+  have hMeas : Measurable (fun p : (ι → ℝ) × ℝ => Function.update p.1 i p.2) :=
+    measurable_update'
   refine ⟨hMeas, ?_⟩
   symm
   apply Measure.pi_eq
