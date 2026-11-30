@@ -46,6 +46,7 @@ the measure-zero input named in the TODO of Mathlib's
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer, 2013, Chapter 6; the
   higher-dimension statements generalise the Euclidean case of Corollary 6.11.
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
