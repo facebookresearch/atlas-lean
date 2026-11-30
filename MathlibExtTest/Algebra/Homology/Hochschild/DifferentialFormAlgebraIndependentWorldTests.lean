@@ -36,24 +36,31 @@ private abbrev A := Polynomial k
 private abbrev B := ULift.{1} A
 private abbrev N := ULift.{2} A
 
-private instance groundModule : Module k N :=
+private instance groundModule : Module (ZMod 6) (ULift.{2} (Polynomial (ZMod 6))) :=
   inferInstanceAs (Module (ZMod 6) (ULift.{2} (Polynomial (ZMod 6))))
 
-private instance : Module B N :=
+private instance targetModule :
+    Module (ULift.{1} (Polynomial (ZMod 6))) (ULift.{2} (Polynomial (ZMod 6))) :=
   Module.compHom N (ULift.ringEquiv : B ≃+* A).toRingHom
 
-private instance : SMulCommClass k B N where
+private instance targetSmulCommClass :
+    SMulCommClass (ZMod 6) (ULift.{1} (Polynomial (ZMod 6)))
+      (ULift.{2} (Polynomial (ZMod 6))) where
   smul_comm r b n := by
     apply ULift.ext
     change r • (b.down * n.down) = b.down * (r • n.down)
     simp only [Algebra.smul_def]
     ring
 
-private instance : IsScalarTower k B N where
+private instance targetScalarTower :
+    IsScalarTower (ZMod 6) (ULift.{1} (Polynomial (ZMod 6)))
+      (ULift.{2} (Polynomial (ZMod 6))) where
   smul_assoc r b n := by
     apply ULift.ext
     change (r • b.down) * n.down = r • (b.down * n.down)
     simp only [Algebra.smul_def, mul_assoc]
+
+attribute [local instance] groundModule targetModule targetSmulCommClass targetScalarTower
 
 private def g : A →ₐ[k] B := (ULift.algEquiv : B ≃ₐ[k] A).symm.toAlgHom
 private def h : B →ₐ[k] A := (ULift.algEquiv : B ≃ₐ[k] A).toAlgHom
