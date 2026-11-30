@@ -26,7 +26,7 @@ where $\mu^S_{XY}$ is the mean number of movers in the within-complex susceptibi
 
 ## Depends on
 
-- [Epidemic percolation network for SIR epidemics](../../epidemics-on-networks/kenah-robins-epidemic-percolation-network-exact-isomorphism-of-network.md)
+- [Epidemic percolation network for SIR epidemics](../../epidemics-on-networks/epidemics-on-random-graphs/kenah-robins-epidemic-percolation-network-exact-isomorphism-of-network.md)
 
 ## Proof sketch
 
