@@ -1,6 +1,6 @@
 # Recovering the original clock from a tower
 
-An induced map forgets how many time steps elapse before the next visit. A tower restores those steps: its points record both the last visited point of a section and an integer level above it. The law **conditional** on level zero is not the total probability mass of that level.
+Let $T$ be an invertible, bimeasurable, ergodic transformation preserving a probability $\mu$, and let $A$ be measurable with $\mu(A)>0$. On the recurrent part of $A$, write $r(a)$ for the first positive return time and $I(a)=T^{r(a)}a$ for the induced map. The tower over $I$ of height $r$ reconstructs the original system modulo null sets: its isomorphism sends the level point $(a,j)$ to $T^j a$ for $0\le j<r(a)$. Level $j$ carries the restriction of $\mu$ to $\{a\in A:r(a)>j\}$. In particular level zero has mass $\mu(A)$, whereas its conditional law is $\mu|_A/\mu(A)$.
 
 ## Expansion
 

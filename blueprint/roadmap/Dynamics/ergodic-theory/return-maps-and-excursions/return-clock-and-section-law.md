@@ -1,6 +1,6 @@
 # What a return time measures
 
-Let $T$ be a measurable map on a measurable space $X$ preserving a measure $\mu$, and let $A\subseteq X$ be measurable with $0<\mu(A)<\infty$. Here conservativity means that, for every measurable set, almost every point starting there visits it infinitely often. Write $m_A$ for the restriction of $\mu$ to $A$ and $P_A=m_A/\mu(A)$ for its normalisation to a probability. Starting inside $A$ and starting at an arbitrary point of $X$ are different experiments. In particular a system can preserve a probability while some orbits never see the section $A$.
+Let $T$ be a measurable map on a measurable space $X$ preserving a measure $\mu$, and let $A\subseteq X$ be measurable with $0<\mu(A)<\infty$. Here conservativity means that, for every measurable set, almost every point starting there visits it infinitely often. Write $m_A$ for the restriction of $\mu$ to $A$ and $P_A=m_A/\mu(A)$ for its normalisation to a probability. Starting inside $A$ and starting at an arbitrary point of $X$ are different experiments. In particular a system can preserve a probability while some orbits never see the section $A$. For finite $\mu$, let $r$ be the first positive return time on $A$, with value $\infty$ if there is none. Then $\int_A r\,dm_A=\mu\bigl(\bigcup_{n\ge1}T^{-n}A\bigr)$: it is the mass of the points that eventually hit $A$, not necessarily the mass of $X$.
 
 ## Expansion
 
