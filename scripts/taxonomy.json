@@ -16887,6 +16887,7 @@
   "MathlibExt/Probability/Statistics/MannWhitneyAUC": {"to": "Probability/hypothesis-testing", "title": "Mann–Whitney statistic and ROC area"},
   "MathlibExt/Probability/Statistics/Measurement/AbilityMLE": {"to": "Probability/statistical-estimation", "title": "Item response models"},
   "MathlibExt/Probability/Statistics/Measurement/ContinuousLatentTrait": {"to": "Probability/statistical-estimation", "title": "Item response models"},
+  "MathlibExt/Probability/Statistics/Measurement/CorrelatedTwoFactor": {"to": "Probability/linear-models-multivariate", "title": "Factor analysis and structural equation models"},
   "MathlibExt/Probability/Statistics/Measurement/DIFVersusImpact": {"to": "Probability/linear-models-multivariate", "title": "Factor analysis and structural equation models"},
   "MathlibExt/Probability/Statistics/Measurement/GaussianLatentMean": {"to": "Probability/linear-models-multivariate", "title": "Factor analysis and structural equation models"},
   "MathlibExt/Probability/Statistics/Measurement/ItemResponse": {"to": "Probability/statistical-estimation", "title": "Item response models"},
