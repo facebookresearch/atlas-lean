@@ -6,6 +6,8 @@ In the input-server variant each relation resides on its own server, which sends
 
 The [raw-position model](../parallel-query-communication/raw-position-communication.md) specifies public input shapes and wiring, integer load caps and the semantics of an aborted round. Its reporting guarantee must be instantiated with the public parameter domain and failure tolerance of the result in question, not necessarily all worker counts at each fixed input size. Its definition alone does not establish the source's simulation. Section 2.3 studies full conjunctive queries without self-joins: $q(x)=S(x,y)$ is not full, and $S(x,y),S(y,z)$ repeats a relation. Reporting all tuples differs from producing one witness.
 
+The one-round lower-bound argument in §3.2 needs an additional condition on local reports. Fix the public parameters and the common seed. If a worker reports a tuple from a given local view, that tuple must belong to the query answer on **every** matching database giving that worker the same view. Instantiating `Computes` with the source's parameter domain and failure tolerance does not imply this condition: on a failing draw the union may contain every true answer and also a false tuple.
+
 ## Depends on
 
 - [Query reporting with public raw-bit layouts](../parallel-query-communication/raw-position-communication.md)
@@ -16,4 +18,4 @@ The [raw-position model](../parallel-query-communication/raw-position-communicat
 
 ## Sources
 
-- Paul Beame, Paraschos Koutris and Dan Suciu, *Communication Steps for Parallel Query Processing*, PODS 2013, §§2.1–2.4. [Authors' copy](https://homes.cs.washington.edu/~beame/papers/mpcpods.pdf).
+- Paul Beame, Paraschos Koutris and Dan Suciu, *Communication Steps for Parallel Query Processing*, PODS 2013, §§2.1–2.4 and §3.2 (tuples known to a worker). [Authors' copy](https://homes.cs.washington.edu/~beame/papers/mpcpods.pdf).
