@@ -180,6 +180,62 @@ example : ¬ IsNaturalCubicSpline ![0, 1, 2, 3] ![0, 0, 1, 1] lateJoin := by
   rw [hm, hr, middleJets.2.2.1] at hs
   norm_num at hs
 
+-- The pieces 0 and 3(X - 1)^2 - (X - 1)^3 meet every condition except the join curvature.
+private noncomputable def curvaturePiece : ℝ[X] := C 3 * (X - C 1) ^ 2 - (X - C 1) ^ 3
+
+private noncomputable def curvatureJoin (x : ℝ) : ℝ :=
+  if x ≤ 1 then 0 else curvaturePiece.eval x
+
+private lemma curvatureJets :
+    curvaturePiece.eval 1 = 0 ∧ curvaturePiece.eval 2 = 2 ∧
+    curvaturePiece.derivative.eval 1 = 0 ∧
+    curvaturePiece.derivative.derivative.eval 2 = 0 ∧
+    curvaturePiece.derivative.derivative.eval 1 = 6 := by
+  norm_num [curvaturePiece, derivative_sub, derivative_pow, derivative_mul, derivative_X_sub_C]
+
+example : StrictMono (![0, 1, 2] : Fin 3 → ℝ) ∧
+    (0 : ℝ[X]).natDegree ≤ 3 ∧ curvaturePiece.natDegree ≤ 3 := by
+  refine ⟨Fin.strictMono_iff_lt_succ.mpr ?_, by simp, ?_⟩
+  · intro i
+    fin_cases i
+    · change (0 : ℝ) < 1
+      norm_num
+    · change (1 : ℝ) < 2
+      norm_num
+  · have hShift : (X - C (1 : ℝ)).natDegree ≤ 1 := by
+      simpa using natDegree_sub_le (X : ℝ[X]) (C 1)
+    have hSquare : ((X - C (1 : ℝ)) ^ 2).natDegree ≤ 2 :=
+      natDegree_pow_le_of_le 2 hShift
+    have hQuad : (C (3 : ℝ) * (X - C 1) ^ 2).natDegree ≤ 0 + 2 :=
+      natDegree_mul_le_of_le (by simp) hSquare
+    exact natDegree_sub_le_of_le (hQuad.trans (by decide : 0 + 2 ≤ 3))
+      (natDegree_pow_le_of_le 3 hShift)
+
+example : (0 : ℝ[X]).eval 0 = 0 ∧ (0 : ℝ[X]).eval 1 = 0 ∧
+    (0 : ℝ[X]).derivative.eval 1 = curvaturePiece.derivative.eval 1 ∧
+    (0 : ℝ[X]).derivative.derivative.eval 0 = 0 := by
+  simp [curvatureJets.2.2.1]
+
+example : ¬ IsNaturalCubicSpline ![0, 1, 2] ![0, 0, 2] curvatureJoin := by
+  intro h
+  obtain ⟨_, p, hp, _, hj, _, _⟩ := isNaturalCubicSpline_iff.mp h
+  have hLeft : Set.EqOn curvatureJoin (0 : ℝ[X]).eval (Set.Icc 0 1) := by
+    intro x hx
+    simp [curvatureJoin, hx.2]
+  have hRight : Set.EqOn curvatureJoin curvaturePiece.eval (Set.Icc 1 2) := by
+    intro x hx
+    rcases hx.1.eq_or_lt with h | h
+    · subst x
+      simp [curvatureJoin, curvatureJets.1]
+    · simp [curvatureJoin, h.not_ge]
+  have hl : p 0 = 0 := (p 0).eq_of_infinite_eval_eq _ <|
+    (Set.Icc_infinite (by norm_num : (0 : ℝ) < 1)).mono ((hp 0).2.symm.trans hLeft)
+  have hr : p 1 = curvaturePiece := (p 1).eq_of_infinite_eval_eq _ <|
+    (Set.Icc_infinite (by norm_num : (1 : ℝ) < 2)).mono ((hp 1).2.symm.trans hRight)
+  have hc : (p 0).derivative.derivative.eval 1 = (p 1).derivative.derivative.eval 1 := (hj 0).2
+  rw [hl, hr, curvatureJets.2.2.2.2] at hc
+  norm_num at hc
+
 -- Repeated knots are invalid even for a constant function with zero curvature.
 example : ¬ IsNaturalCubicSpline ![0, 0] ![0, 0] (fun _ => 0) := by
   intro h
