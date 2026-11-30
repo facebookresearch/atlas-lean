@@ -16,7 +16,7 @@ public import MathlibExt.Combinatorics.WeightedProjectiveSimplexWeightLcm
 For a nonempty tuple of pairwise distinct positive weights and positive multiplicities,
 the simplex of the expanded list is reflexive exactly when the least common multiple of
 its support weights divides one plus the multiplicity-weighted sum. This follows by applying
-the per-coordinate reflexivity criterion and using that repeating a weight does not change
+the per-entry reflexivity criterion and using that repeating a weight does not change
 which integers are common multiples.
 
 ## References
@@ -26,9 +26,9 @@ which integers are common multiples.
   (2024), Article A60, pp. 1–59, Theorem 1, p. 4.
 * Heinke Conrads, *Weighted projective spaces and reflexive simplices*, Manuscripta Mathematica
   107 (2002), no. 2, pp. 215–227 (the per-coordinate criterion cited in Theorem 1 above).
-* `MathlibExt.Combinatorics.WeightedProjectiveSimplexReflexive` provides
-  `reflexive_iff_weight_dvd`. The same reduction from expanded weights to support values and
-  their multiplicity-weighted sum is used in `support_gcd_and_complementary_lcm`.
+* `MathlibExt.Combinatorics.WeightedProjectiveSimplexReflexive` provides the list criterion
+  `isReflexive_weightedSimplexList_iff` and the expansion lemmas `mem_expandSupport` and
+  `sum_expandSupport`.
 -/
 
 namespace MetaMathlibExt
@@ -48,30 +48,22 @@ public theorem reflexive_support_iff_lcm_dvd {d : ℕ} (r x : Fin d → ℕ)
     IsReflexive (weightedSimplexList (expandSupport r x)) ↔
       weightLcm (List.ofFn r) ∣ 1 + ∑ i, x i * r i := by
   obtain ⟨-, -, hr, hx⟩ := hvalid
-  have hmem (a : ℕ) : a ∈ expandSupport r x ↔ ∃ i, r i = a := by
-    simp only [expandSupport, List.mem_flatten, List.mem_ofFn]
-    constructor
-    · rintro ⟨_, ⟨i, rfl⟩, ha⟩
-      exact ⟨i, (List.mem_replicate.mp ha).2.symm⟩
-    · rintro ⟨i, rfl⟩
-      exact ⟨_, ⟨i, rfl⟩, List.mem_replicate.mpr ⟨Nat.one_le_iff_ne_zero.mp (hx i), rfl⟩⟩
-  have hweights (i : Fin (expandSupport r x).length) : 1 ≤ (expandSupport r x).get i := by
-    obtain ⟨j, hj⟩ := (hmem _).mp (List.get_mem _ _)
-    rw [← hj]
-    exact hr j
-  have hsum : ∑ j, (expandSupport r x).get j = ∑ j, x j * r j := by
-    calc
-      _ = (expandSupport r x).sum := by simp
-      _ = _ := by simp [expandSupport, List.sum_flatten, List.sum_ofFn]
-  rw [weightedSimplexList, reflexive_iff_weight_dvd _ hweights, hsum,
+  have hsupport {a : ℕ} (ha : a ∈ expandSupport r x) : ∃ i, r i = a := by
+    rw [expandSupport] at ha
+    obtain ⟨l, hl, hal⟩ := List.mem_flatten.mp ha
+    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hl
+    exact ⟨i, (List.mem_replicate.mp hal).2.symm⟩
+  have hpositive : ∀ a ∈ expandSupport r x, 1 ≤ a := by
+    intro a ha
+    obtain ⟨i, rfl⟩ := hsupport ha
+    exact hr i
+  rw [isReflexive_weightedSimplexList_iff _ hpositive, sum_expandSupport,
     weightLcm_eq_multiset_lcm, Multiset.lcm_dvd]
   simp only [Multiset.mem_coe, List.mem_ofFn]
   constructor
   · rintro h _ ⟨i, rfl⟩
-    obtain ⟨j, hj⟩ := List.get_of_mem ((hmem (r i)).mpr ⟨i, rfl⟩)
-    rw [← hj]
-    exact h j
-  · intro h j
-    exact h _ ((hmem _).mp (List.get_mem _ _))
+    exact h (r i) (mem_expandSupport (Nat.one_le_iff_ne_zero.mp (hx i)))
+  · intro h a ha
+    exact h a (hsupport ha)
 
 end MetaMathlibExt
