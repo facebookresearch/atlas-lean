@@ -326,5 +326,81 @@ theorem toReal_measure_bandCandidate [MeasurableSpace Ω] (μ : Measure Ω) [IsP
     Fintype.card_fin]
   rfl
 
+private theorem toReal_measure_le_one [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (A : Set Ω) : (μ A).toReal ≤ 1 := by
+  have hle : μ A ≤ 1 := prob_le_one
+  have h := ENNReal.toReal_mono ENNReal.one_ne_top hle
+  rwa [ENNReal.toReal_one] at h
+
+/-- **The banding probability is monotone on `[0, 1]`**, for every number of bands `b` and rows
+`r`. Outside `[0, 1]` it need not be: for `b = 1` and `r = 2` it is `s ^ 2`. -/
+theorem bandingProb_monotoneOn (b r : ℕ) : MonotoneOn (bandingProb b r) (Set.Icc 0 1) := by
+  intro s hs t ht hst
+  obtain ⟨hs0, -⟩ := hs
+  obtain ⟨ht0, ht1⟩ := ht
+  have hpow : s ^ r ≤ t ^ r := pow_le_pow_left₀ hs0 hst r
+  have htr1 : t ^ r ≤ 1 := by
+    calc t ^ r ≤ 1 ^ r := pow_le_pow_left₀ ht0 ht1 r
+    _ = 1 := one_pow r
+  have h2 : 0 ≤ 1 - t ^ r := by linarith
+  have h3 : (1 - t ^ r) ^ b ≤ (1 - s ^ r) ^ b := pow_le_pow_left₀ h2 (by linarith) b
+  unfold bandingProb
+  linarith
+
+/-- **The banding probability is strictly monotone on `[0, 1]`** when there is at least one band
+and each band has at least one row. For `b = 0` or `r = 0` it is constant. -/
+theorem bandingProb_strictMonoOn {b r : ℕ} (hb : b ≠ 0) (hr : r ≠ 0) :
+    StrictMonoOn (bandingProb b r) (Set.Icc 0 1) := by
+  intro s hs t ht hst
+  obtain ⟨hs0, -⟩ := hs
+  obtain ⟨ht0, ht1⟩ := ht
+  have hpow : s ^ r < t ^ r := pow_lt_pow_left₀ hst hs0 hr
+  have htr1 : t ^ r ≤ 1 := by
+    calc t ^ r ≤ 1 ^ r := pow_le_pow_left₀ ht0 ht1 r
+    _ = 1 := one_pow r
+  have h2 : 0 ≤ 1 - t ^ r := by linarith
+  have h3 : (1 - t ^ r) ^ b < (1 - s ^ r) ^ b := pow_lt_pow_left₀ (by linarith) h2 hb
+  unfold bandingProb
+  linarith
+
+/-- **Near pairs become candidates.** Let `h` be `(d₁, d₂, p₁, p₂)`-sensitive for the
+probability measure `μ`, with `0 ≤ p₁`. Under `b` bands of `r` rows with seeds drawn
+independently, every pair at distance at most `d₁` becomes a candidate with probability at least
+`1 - (1 - p₁ ^ r) ^ b`. The hypothesis `0 ≤ p₁` is needed: every family is sensitive with
+`p₁ = -1`, for which the bound is `1` when `b = 1` and `r = 2`. -/
+theorem bandCandidate_near [MeasurableSpace Ω] [Finite Y] {d : X → X → ℝ} {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {h : Ω → X → Y} {d₁ d₂ p₁ p₂ : ℝ}
+    (hs : IsLocalitySensitive d μ h d₁ d₂ p₁ p₂) (hp₁ : 0 ≤ p₁) (b r : ℕ) {x y : X}
+    (hxy : d x y ≤ d₁) :
+    bandingProb b r p₁ ≤
+      (Measure.pi (fun _ : Fin b × Fin r => μ) (bandCandidate h b r x y)).toReal := by
+  rw [isLocalitySensitive_iff] at hs
+  obtain ⟨-, hmeas, hlo, -⟩ := hs
+  have hle : p₁ ≤ (μ {ω | h ω x = h ω y}).toReal := hlo x y hxy
+  have hs1 : (μ {ω | h ω x = h ω y}).toReal ≤ 1 :=
+    toReal_measure_le_one μ {ω | h ω x = h ω y}
+  rw [toReal_measure_bandCandidate μ (hmeas x y) b r]
+  exact bandingProb_monotoneOn b r ⟨hp₁, hle.trans hs1⟩ ⟨ENNReal.toReal_nonneg, hs1⟩ hle
+
+/-- **Far pairs rarely become candidates.** Let `h` be `(d₁, d₂, p₁, p₂)`-sensitive for the
+probability measure `μ`, with `p₂ ≤ 1`. Under `b` bands of `r` rows with seeds drawn
+independently, every pair at distance at least `d₂` becomes a candidate with probability at most
+`1 - (1 - p₂ ^ r) ^ b`. The hypothesis `p₂ ≤ 1` is needed: every family is sensitive with
+`p₂ = 2`, for which the bound is `0` when `b = 2` and `r = 1`. -/
+theorem bandCandidate_far [MeasurableSpace Ω] [Finite Y] {d : X → X → ℝ} {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {h : Ω → X → Y} {d₁ d₂ p₁ p₂ : ℝ}
+    (hs : IsLocalitySensitive d μ h d₁ d₂ p₁ p₂) (hp₂ : p₂ ≤ 1) (b r : ℕ) {x y : X}
+    (hxy : d₂ ≤ d x y) :
+    (Measure.pi (fun _ : Fin b × Fin r => μ) (bandCandidate h b r x y)).toReal ≤
+      bandingProb b r p₂ := by
+  rw [isLocalitySensitive_iff] at hs
+  obtain ⟨-, hmeas, -, hhi⟩ := hs
+  have hle : (μ {ω | h ω x = h ω y}).toReal ≤ p₂ := hhi x y hxy
+  have hs1 : (μ {ω | h ω x = h ω y}).toReal ≤ 1 :=
+    toReal_measure_le_one μ {ω | h ω x = h ω y}
+  rw [toReal_measure_bandCandidate μ (hmeas x y) b r]
+  exact bandingProb_monotoneOn b r ⟨ENNReal.toReal_nonneg, hs1⟩
+    ⟨ENNReal.toReal_nonneg.trans hle, hp₂⟩ hle
+
 
 end Cslib.Algorithms.Lean.LocalitySensitiveHashing
