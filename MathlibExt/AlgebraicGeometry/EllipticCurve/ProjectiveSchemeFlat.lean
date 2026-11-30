@@ -14,7 +14,7 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
 
 /-!
-# The projective Weierstrass curve is flat and of finite presentation
+# The projective Weierstrass curve is flat and locally of finite presentation
 
 Let `W` be a Weierstrass curve over a commutative ring `R`. The structure morphism
 `Proj S_W ⟶ Spec R` of the projective curve (the zero scheme of
@@ -77,8 +77,9 @@ private lemma of_charts (P : MorphismProperty Scheme.{u}) [IsZariskiLocalAtSourc
 /-- **The projective Weierstrass curve is flat.** For a Weierstrass curve `W` (of any
 discriminant) over a commutative ring `R`, the structure morphism `Proj S_W ⟶ Spec R` is flat:
 it is so on the chart `Z ≠ 0`, where `A_W` is free over `R` (Mathlib), and on the chart `Y ≠ 0`,
-where `B_W` is free over `R` (`WeierstrassCurve.flat_coordinateRingAtInfinity`). The source
-states this for `R` a discrete valuation ring, which is not used.
+where `B_W` is free over `R` (the `Module.Free R W.CoordinateRingAtInfinity` instance), hence flat
+(`WeierstrassCurve.flat_coordinateRingAtInfinity`). The source states this for `R` a discrete
+valuation ring, which is not used.
 
 Source: B. Conrad, "Minimal models for elliptic curves", notes (version of 21 November 2015),
 <http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, p. 2 ("the monicity of the
@@ -89,10 +90,11 @@ instance flat_projectiveSchemeToSpec : Flat W.projectiveSchemeToSpec := by
   · rw [Flat.SpecMap_iff]
     exact RingHom.flat_algebraMap_iff.mpr inferInstance
 
-/-- **The projective Weierstrass curve is of finite presentation.** For a Weierstrass curve `W`
-over a commutative ring `R`, the structure morphism `Proj S_W ⟶ Spec R` is locally of finite
-presentation (and quasi-compact, being proper): `A_W` and `B_W` are finitely presented
-`R`-algebras.
+/-- **The projective Weierstrass curve is locally of finite presentation.** For a Weierstrass
+curve `W` over a commutative ring `R`, the structure morphism `Proj S_W ⟶ Spec R` is locally of
+finite presentation: `A_W` and `B_W` are finitely presented `R`-algebras. (It is also
+quasi-compact, being proper (`WeierstrassCurve.isProper_projectiveSchemeToSpec`); this statement
+gives only the local property.)
 
 Source: B. Conrad, "Minimal models for elliptic curves", notes (version of 21 November 2015),
 <http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, p. 2. -/
@@ -117,6 +119,8 @@ noncomputable def fibreIso (p : Ideal R) [p.IsPrime] :
       (W.baseChange p.ResidueField).ProjectiveScheme :=
   (W.baseChangeIso p.ResidueField).symm
 
+/-- The fibre isomorphism `fibreIso` is over `Spec κ(p)`: followed by the structure morphism of
+`W_{κ(p)}`, it is the second projection of the fibre product. -/
 theorem fibreIso_hom_projectiveSchemeToSpec (p : Ideal R) [p.IsPrime] :
     (W.fibreIso p).hom ≫ (W.baseChange p.ResidueField).projectiveSchemeToSpec =
       pullback.snd _ _ := by

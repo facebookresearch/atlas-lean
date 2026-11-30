@@ -55,6 +55,7 @@ noncomputable def PlanarWeierstrassModel.ofBaseChange (W : WeierstrassCurve R)
   zeroSection_i_hom := by
     rw [Iso.symm_hom, Iso.comp_inv_eq, zeroSection_baseChangeIso_hom]
 
+/-- The Weierstrass curve of the planar model `PlanarWeierstrassModel.ofBaseChange W` is `W`. -/
 @[simp]
 theorem PlanarWeierstrassModel.ofBaseChange_W (W : WeierstrassCurve R)
     [(W.baseChange K).IsElliptic] : (PlanarWeierstrassModel.ofBaseChange (K := K) W).W = W :=

@@ -114,7 +114,8 @@ variable {ι B σ : Type*} [CommRing B] [SetLike σ B] [AddSubgroupClass σ B] [
 def Away.congr {s t : B} (h : s = t) : Away ℬ s ≃+* Away ℬ t := by
   subst h; exact RingEquiv.refl _
 
-/-- `Away.congr` sends `a / s ^ n` to `a / t ^ n`. -/
+/-- For `s = t` with `s ∈ ℬ d` and `a ∈ ℬ (n • d)`, `Away.congr` sends `a / s ^ n` to
+`a / t ^ n`. -/
 theorem Away.congr_mk {s t : B} (h : s = t) {d : ι} (hs : s ∈ ℬ d) (n : ℕ) (a : B)
     (ha : a ∈ ℬ (n • d)) :
     Away.congr ℬ h (Away.mk ℬ hs n a ha) = Away.mk ℬ (h ▸ hs) n a ha := by
@@ -128,7 +129,8 @@ theorem Away.congr_fromZeroRingHom {s t : B} (h : s = t) (x : ℬ 0) :
 
 end HomogeneousLocalization
 
-/-- Transport of the chart `Proj.awayι` along an equality `s = t` of homogeneous elements. -/
+/-- Transport of the chart `Proj.awayι` of a homogeneous element of positive degree `d` along an
+equality `s = t`. -/
 theorem AlgebraicGeometry.Proj.awayι_congr {B σ : Type u} [CommRing B] [SetLike σ B]
     [AddSubgroupClass σ B] (ℬ : ℕ → σ) [GradedRing ℬ] {s t : B} (h : s = t) {d : ℕ}
     (hs : s ∈ ℬ d) (hd : 0 < d) :
@@ -158,8 +160,8 @@ theorem isPullback_awayι_map {s : A} {d : ℕ} (hs : s ∈ 𝒜 d) (hd : 0 < d)
   refine IsOpenImmersion.isPullback _ _ _ _ (awayι_comp_map φ hφ hd s hs) ?_
   rw [opensRange_awayι, opensRange_awayι, map_preimage_basicOpen]
 
-/-- The chart `Spec A_(s) → Proj 𝒜` followed by `Proj 𝒜 → Spec 𝒜₀ → Spec R` is `Spec` of
-`R → 𝒜₀ → A_(s)`. -/
+/-- For a homogeneous `s` of positive degree `d`, the chart `Spec A_(s) → Proj 𝒜` followed by
+`Proj 𝒜 → Spec 𝒜₀ → Spec R` is `Spec` of `R → 𝒜₀ → A_(s)`. -/
 theorem awayι_toSpecZero_algebraMap {s : A} {d : ℕ} (hs : s ∈ 𝒜 d) (hd : 0 < d) :
     awayι 𝒜 s hs hd ≫ toSpecZero 𝒜 ≫ Spec.map (CommRingCat.ofHom (algebraMap R (𝒜 0))) =
       Spec.map (CommRingCat.ofHom ((fromZeroRingHom 𝒜 (Submonoid.powers s)).comp

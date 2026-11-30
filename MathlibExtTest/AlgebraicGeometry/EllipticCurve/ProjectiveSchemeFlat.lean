@@ -27,7 +27,7 @@ namespace ProjectiveSchemeFlatTest
 /-- The curve `y² + y = x³ - x` over `ℤ`. -/
 abbrev E : WeierstrassCurve ℤ := ⟨0, 0, 1, -1, 0⟩
 
-/-- Its projective curve is flat and of finite presentation over `ℤ`. -/
+/-- Its projective curve is flat and locally of finite presentation over `ℤ`. -/
 example : Flat E.projectiveSchemeToSpec ∧ LocallyOfFinitePresentation E.projectiveSchemeToSpec :=
   ⟨inferInstance, inferInstance⟩
 
