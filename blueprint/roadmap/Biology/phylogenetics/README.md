@@ -19,3 +19,11 @@ Reconstruction of evolutionary trees from sequence data: substitution models, li
 - [Displayed-tree measures on phylogenetic networks](displayed-tree-measures-on-phylogenetic-networks/README.md)
 - [Best match graphs and orthology](best-match-graphs-and-orthology/README.md)
 - [Ranked nearest neighbour interchange](ranked-nearest-neighbour-interchange/README.md)
+- [Liggett–Schinazi viral type model](liggett-schinazi-viral-type-model/README.md)
+- [Segregating sites and phylogenetic diversity](segregating-sites-and-phylogenetic-diversity/README.md)
+- [TBR neighbourhood size of unrooted trees](tbr-neighbourhood-size-of-unrooted-trees/README.md)
+- [Versions of the phylogenetic Shapley value](versions-of-the-phylogenetic-shapley-value/README.md)
+
+- [Taxonomy–phylogeny discord and taxonomic rooting](taxonomy-phylogeny-discord-and-taxonomic-rooting/README.md)
+- [Reconciliation and cophylogeny](reconciliation-and-cophylogeny/README.md)
+- [Algorithms on phylogenetic networks](algorithms-on-phylogenetic-networks/README.md)
