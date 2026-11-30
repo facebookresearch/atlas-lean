@@ -168,11 +168,11 @@ lemma complementBundle_fiber :
 /-- Directly consume the actual complement transport constructor. -/
 def transportedBundle :=
   TopCat.trivialBundleWithFiberOverPushoutComplement collapseSquare collapse_closed_range
-    productIdentitySquare Two complementBundle
+    productIdentitySquare complementBundle
 
 /-- Directly consume the reverse ambient-complement constructor. -/
 def reverseBundle :=
-  TopCat.trivialBundleWithFiberOverComplementOfAmbient productIdentitySquare Two
+  TopCat.trivialBundleWithFiberOverComplementOfAmbient productIdentitySquare
     transportedBundle (fun _ hx => hx)
 
 lemma transportedBundle_fiber :
@@ -185,18 +185,18 @@ lemma transportedBundle_fiber :
 
 /-- Restriction is sampled through its actual canonical pullback data laws. -/
 def restrictedBundle :=
-  TopCat.trivialBundleWithFiberOverSubset Two complementBundle
+  TopCat.trivialBundleWithFiberOverSubset complementBundle
     (U := Complement) (fun _ hx => hx)
 
 example : restrictedBundle.E' =
     Limits.pullback complementBundle.p'
       (TopCat.subspaceInclOfSubset (show Complement ⊆ Complement from fun _ hx => hx)) :=
-  TopCat.trivialBundleWithFiberOverSubset_total Two complementBundle (fun _ hx => hx)
+  TopCat.trivialBundleWithFiberOverSubset_total complementBundle (fun _ hx => hx)
 
 example : restrictedBundle.p' =
     Limits.pullback.snd complementBundle.p'
       (TopCat.subspaceInclOfSubset (show Complement ⊆ Complement from fun _ hx => hx)) :=
-  TopCat.trivialBundleWithFiberOverSubset_projection Two complementBundle (fun _ hx => hx)
+  TopCat.trivialBundleWithFiberOverSubset_projection complementBundle (fun _ hx => hx)
 
 /-- The raw ambient point and base point determine a point in the returned pullback.
 No trivialization inverse is used to select it. -/
@@ -271,13 +271,13 @@ example : flipGauge.e.hom (true, false) ≠ (true, false) := by
 
 /-- The categorical local-triviality API is applied to the independently built product data. -/
 example : TopCat.IsLocallyTrivialAt productProjection Two (true : Two) :=
-  TopCat.isLocallyTrivialAt_of_open_subset Two complementBundle complement_open true
+  TopCat.isLocallyTrivialAt_of_open_subset complementBundle complement_open
     true_mem_complement (fun _ hx => hx)
 
 /-- The pushout-local-triviality API sees the untouched second point. -/
 example : TopCat.IsLocallyTrivialAt productProjection Two (true : Two) :=
-  TopCat.isLocallyTrivialAt_of_isPushout_compl_range Two collapseSquare collapse_closed_range
-    productIdentitySquare complementBundle true true_mem_complement
+  TopCat.isLocallyTrivialAt_of_isPushout_compl_range collapseSquare collapse_closed_range
+    productIdentitySquare complementBundle true_mem_complement
 
 example : transportedBundle.t (transportedPoint PUnit.unit) = (true, true) :=
   ConcreteCategory.congr_hom transportedPoint_ambient PUnit.unit
@@ -434,10 +434,38 @@ private def nativeProductTrivialization : Bundle.Trivialization Two productProje
   proj_toFun := by intros; rfl
 
 example : TopCat.IsLocallyTrivialAt productProjection Two (true : Two) :=
-  TopCat.isLocallyTrivialAt_of_trivialization Two nativeProductTrivialization true
+  TopCat.isLocallyTrivialAt_of_trivialization nativeProductTrivialization
     (Set.mem_univ _)
 
-example : (TopCat.trivialBundleWithFiberOverOfTrivialization Two
+example : (TopCat.trivialBundleWithFiberOverOfTrivialization
     nativeProductTrivialization).t ⟨(true, false), Set.mem_univ _⟩ = (true, false) := rfl
+
+example (pt : Two) : TopCat.IsLocallyTrivialAt productProjection Two pt :=
+  TopCat.isLocallyTrivialAt_of_trivialization nativeProductTrivialization (Set.mem_univ pt)
+
+/-- The reverse bridge uses the original product presentation on the proper open complement.
+The nonempty fiber supplies the total function required by native domain extension. -/
+private noncomputable def nativeComplementTrivialization :
+    Bundle.Trivialization Two productProjection :=
+  TopCat.trivializationOfTrivialBundleWithFiberOver complementBundle complement_open
+    ⟨true, true_mem_complement⟩
+
+example : nativeComplementTrivialization.baseSet = Complement :=
+  TopCat.trivializationOfTrivialBundleWithFiberOver_baseSet complementBundle complement_open
+    ⟨true, true_mem_complement⟩
+
+example : (nativeComplementTrivialization (true, true)).1 = (true : Two) := by
+  have h_base : nativeComplementTrivialization.baseSet = Complement :=
+    TopCat.trivializationOfTrivialBundleWithFiberOver_baseSet complementBundle complement_open
+      ⟨true, true_mem_complement⟩
+  have hx : (true, true) ∈ nativeComplementTrivialization.source := by
+    rw [nativeComplementTrivialization.source_eq, h_base]
+    exact true_mem_complement
+  exact nativeComplementTrivialization.proj_toFun (true, true) hx
+
+example : ∃ e : Bundle.Trivialization Two productProjection, (true : Two) ∈ e.baseSet :=
+  (TopCat.isLocallyTrivialAt_iff_exists_trivialization (p := productProjection)).mp
+    (TopCat.isLocallyTrivialAt_of_open_subset complementBundle complement_open
+      true_mem_complement (fun _ hx => hx))
 
 end MathlibExtTest.TopCatTwoPointProductBundle

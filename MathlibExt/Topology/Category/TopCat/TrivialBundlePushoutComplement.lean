@@ -78,7 +78,7 @@ noncomputable def trivialBundleWithFiberOverPushoutComplement
     (sqBase : IsPushout t l r b)
     (hr : IsClosed (Set.range r.hom))
     (sqQ : IsPullback e p₃ p b)
-    (F : TopCat.{u})
+    {F : TopCat.{u}}
     (h_new : CategoryTheory.MorphismProperty.TrivialBundleWithFiberOver F p₃
       (TopCat.subspaceIncl ((Set.range l.hom)ᶜ))) :
     CategoryTheory.MorphismProperty.TrivialBundleWithFiberOver F p
@@ -129,10 +129,10 @@ along the inverse complement map. No equality cast changes that input projection
 @[simp]
 theorem trivialBundleWithFiberOverPushoutComplement_total
     (sqBase : IsPushout t l r b) (hr : IsClosed (Set.range r.hom))
-    (sqQ : IsPullback e p₃ p b) (F : TopCat.{u})
+    (sqQ : IsPullback e p₃ p b) {F : TopCat.{u}}
     (h_new : CategoryTheory.MorphismProperty.TrivialBundleWithFiberOver F p₃
       (subspaceIncl ((Set.range l.hom)ᶜ))) :
-    (trivialBundleWithFiberOverPushoutComplement sqBase hr sqQ F h_new).E' =
+    (trivialBundleWithFiberOverPushoutComplement sqBase hr sqQ h_new).E' =
       Limits.pullback h_new.p' (pushoutComplementBaseIso sqBase hr).inv := rfl
 
 /-- The transported projection is the native pullback projection over the ambient
@@ -140,10 +140,10 @@ complement, with the caller's original chart map retained. -/
 @[simp]
 theorem trivialBundleWithFiberOverPushoutComplement_projection
     (sqBase : IsPushout t l r b) (hr : IsClosed (Set.range r.hom))
-    (sqQ : IsPullback e p₃ p b) (F : TopCat.{u})
+    (sqQ : IsPullback e p₃ p b) {F : TopCat.{u}}
     (h_new : CategoryTheory.MorphismProperty.TrivialBundleWithFiberOver F p₃
       (subspaceIncl ((Set.range l.hom)ᶜ))) :
-    (trivialBundleWithFiberOverPushoutComplement sqBase hr sqQ F h_new).p' =
+    (trivialBundleWithFiberOverPushoutComplement sqBase hr sqQ h_new).p' =
       Limits.pullback.snd h_new.p' (pushoutComplementBaseIso sqBase hr).inv := rfl
 
 /-- The transported map to the ambient total space is the first pullback projection,
@@ -151,10 +151,10 @@ then the original chart map and the given ambient pullback map. -/
 @[simp]
 theorem trivialBundleWithFiberOverPushoutComplement_map
     (sqBase : IsPushout t l r b) (hr : IsClosed (Set.range r.hom))
-    (sqQ : IsPullback e p₃ p b) (F : TopCat.{u})
+    (sqQ : IsPullback e p₃ p b) {F : TopCat.{u}}
     (h_new : CategoryTheory.MorphismProperty.TrivialBundleWithFiberOver F p₃
       (subspaceIncl ((Set.range l.hom)ᶜ))) :
-    (trivialBundleWithFiberOverPushoutComplement sqBase hr sqQ F h_new).t =
+    (trivialBundleWithFiberOverPushoutComplement sqBase hr sqQ h_new).t =
       (Limits.pullback.fst h_new.p' (pushoutComplementBaseIso sqBase hr).inv ≫ h_new.t) ≫ e := rfl
 
 /-- The fiber coordinate of the transported chart is the first pullback projection
@@ -162,10 +162,10 @@ followed by the caller's original fiber coordinate. -/
 @[simp]
 theorem trivialBundleWithFiberOverPushoutComplement_fiber
     (sqBase : IsPushout t l r b) (hr : IsClosed (Set.range r.hom))
-    (sqQ : IsPullback e p₃ p b) (F : TopCat.{u})
+    (sqQ : IsPullback e p₃ p b) {F : TopCat.{u}}
     (h_new : CategoryTheory.MorphismProperty.TrivialBundleWithFiberOver F p₃
       (subspaceIncl ((Set.range l.hom)ᶜ))) :
-    (trivialBundleWithFiberOverPushoutComplement sqBase hr sqQ F h_new).trivial.r =
+    (trivialBundleWithFiberOverPushoutComplement sqBase hr sqQ h_new).trivial.r =
       Limits.pullback.fst h_new.p' (pushoutComplementBaseIso sqBase hr).inv ≫ h_new.trivial.r := rfl
 
 /-- Let `p : E ⟶ X₄`, `p₃ : E₃ ⟶ X₃`, `b : X₃ ⟶ X₄`, and `e : E₃ ⟶ E` form a pullback square in
@@ -175,7 +175,7 @@ l.hom)ᶜ` into that complement, then restriction yields a trivial pullback pres
 with fiber `F` over `(Set.range l.hom)ᶜ`. -/
 noncomputable def trivialBundleWithFiberOverComplementOfAmbient
     (sqQ : IsPullback e p₃ p b)
-    (F : TopCat.{u})
+    {F : TopCat.{u}}
     (hAmb : CategoryTheory.MorphismProperty.TrivialBundleWithFiberOver F p
       (TopCat.subspaceIncl ((Set.range r.hom)ᶜ)))
     (hMaps : Set.MapsTo b ((Set.range l.hom)ᶜ) ((Set.range r.hom)ᶜ)) :

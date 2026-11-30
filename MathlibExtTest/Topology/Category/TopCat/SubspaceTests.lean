@@ -51,7 +51,7 @@ example : subspaceMap plusOne one_maps ≫ subspaceMap plusTwo two_maps =
   simp
 
 private def zeroPoint : S :=
-  ⟨0, by simpa only [S, Set.mem_setOf_eq] using (le_refl (0 : ℝ))⟩
+  ⟨0, by simpa only [S, Set.mem_ofPred_eq] using (le_refl (0 : ℝ))⟩
 
 example : ((subspaceMap plusOne one_maps ≫ subspaceMap plusTwo two_maps) zeroPoint).val = 3 := by
   norm_num [TopCat.comp_app, TopCat.subspaceMap, TopCat.ofHom_apply,
