@@ -32,6 +32,7 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.RingTheory.PowerSeries.Basic
+public import MathlibExt.NumberTheory.Recurrences.JacobsthalEvenOddIntegral
 public import MathlibExt.NumberTheory.Recurrences.JacobsthalOffsetIntegral
 public import MathlibExt.NumberTheory.Recurrences.KJacobsthal
 public import MathlibExt.NumberTheory.Recurrences.KJacobsthalGeneratingFunction
@@ -166,25 +167,6 @@ Corollary 1 (`integers-2025-A74-cor-1`). -/
 public theorem_wanted jacobsthal_mul_eq_integral (ℓ n : ℕ) :
     (lucasU (kJacobsthalParams 1) (ℓ * n) : ℝ) =
       n * J[1, ℓ] / 2 ^ n * ∫ x in (-1 : ℝ)..1, (jL[1, ℓ] + 3 * J[1, ℓ] * x) ^ ((n : ℤ) - 1)
-
-/-- **Integral formulas for even- and odd-indexed Jacobsthal numbers.** Let $J_n = U_n(1, -2)$ be
-the Jacobsthal numbers ($J_0 = 0$, $J_1 = 1$, $J_{n+2} = J_{n+1} + 2J_n$). For every natural
-number $n$, in $\mathbb{R}$,
-$$
-J_{2n} = \frac{n}{2^n} \int_{-1}^{1} (5 + 3x)^{n-1}\,dx \quad\text{and}\quad
-J_{2n+1} = \frac{1}{2^{n+1}} \int_{-1}^{1} \bigl(n + 5 + 3(n+1)x\bigr)(5 + 3x)^{n-1}\,dx,
-$$
-where $(5 + 3x)^{n-1}$ is an integer power (for $n = 0$ it is $(5 + 3x)^{-1}$).
-
-Source: Weerayuth Nilsrakoo and Achariya Nilsrakoo, *An Integral Representation of k-Jacobsthal and
-k-Jacobsthal-Lucas Numbers*, INTEGERS 25 (2025), Article A74,
-Corollary 2 (`integers-2025-A74-cor-2`). -/
-public theorem_wanted jacobsthal_even_odd_eq_integral (n : ℕ) :
-    (lucasU (kJacobsthalParams 1) (2 * n) : ℝ) =
-        n / 2 ^ n * ∫ x in (-1 : ℝ)..1, (5 + 3 * x) ^ ((n : ℤ) - 1) ∧
-      (lucasU (kJacobsthalParams 1) (2 * n + 1) : ℝ) =
-        1 / 2 ^ (n + 1) * ∫ x in (-1 : ℝ)..1,
-          (n + 5 + 3 * (n + 1) * x) * (5 + 3 * x) ^ ((n : ℤ) - 1)
 
 /-- **Integral representation of the Jacobsthal-Lucas numbers at multiples of an index.** Let
 $J_m = U_m(1, -2)$ be the Jacobsthal numbers and $j_m = V_m(1, -2)$ the Jacobsthal-Lucas numbers

@@ -30128,6 +30128,7 @@
 "Cslib.MachineLearning.Bandit.pullCount": "8c059a8a69b97b6a",
 "Cslib.MachineLearning.Bandit.regret": "134bb347f0b80f19",
 "Cslib.MachineLearning.Bandit.regret_nonneg": "6e679a14464a9e2a",
+"Cslib.MachineLearning.Bandit.rewardStackLaw": "f22a5b5d7f9fed15",
 "Cslib.MachineLearning.BayesClassifier.IsPosteriorArgmax": "7bb3669e1cb52f1b",
 "Cslib.MachineLearning.BayesClassifier.IsPosteriorArgmax.avgRisk_le": "224e40860421aec2",
 "Cslib.MachineLearning.BayesClassifier.IsPosteriorArgmax.isArgminEstimator": "6e10d9e5284d5c4f",
