@@ -343,3 +343,58 @@ theorem boyerMooreMatches_ret_eq_occurrences {σ : Nat} (pattern text : List (Fi
   exact ⟨boyerMooreMatches_pairwise pattern text, mem_boyerMooreMatches_iff pattern text⟩
 
 end Cslib.Algorithms.Lean.TimeM
+
+namespace Cslib.Algorithms.Lean.StringMatching
+
+universe u
+
+variable {α : Type u}
+
+/-- **The finite-automaton matcher returns the occurrences.** For every pattern $P$ and text $T$
+over the alphabet $\{0, \dots, A - 1\}$, the list of shifts returned by the finite-automaton
+matcher on $P$ and $T$ is the list of occurrences of $P$ in $T$. -/
+theorem finiteAutomatonMatches_ret_eq_occurrences {A : Nat} (pattern text : List (Fin A)) :
+    (finiteAutomatonMatches pattern text).ret = occurrences pattern text := by
+  rw [finiteAutomatonMatches_ret]
+  exact Cslib.Algorithms.Lean.TimeM.naiveMatches_ret_eq_occurrences pattern text
+
+/-- **Occurrences read off the Z-array.** Let $p$ and $t$ be lists over a type with a lawful
+Boolean equality, and let $Z$ be the Z-array computed by the Z-algorithm on the concatenation
+$p t$, a word of length $|p| + |t|$. For every offset $k < |t|$, the pattern $p$ matches $t$ at
+$k$ if and only if $|p| \le Z_{|p| + k}$. No separator is placed between $p$ and $t$, so
+$Z_{|p| + k}$ may exceed $|p|$. -/
+theorem matchAt_iff_length_le_computeZ [BEq α] [LawfulBEq α] (pattern text : List α)
+    (offset : Nat) (hoffset : offset < text.length) :
+    MatchAt pattern text offset ↔
+      pattern.length ≤ (computeZ (n := pattern.length + text.length)
+        ((pattern ++ text).toArray.toVector.cast (by simp))).ret[pattern.length + offset] := by
+  have hlt : pattern.length + offset < pattern.length + text.length := by omega
+  have hlist : (((pattern ++ text).toArray.toVector.cast (by simp)) :
+      Vector α (pattern.length + text.length)).toList = pattern ++ text := by
+    simp only [Vector.cast_mk, Vector.toList_mk]
+  have htake : (pattern ++ text).take pattern.length = pattern := by
+    rw [List.take_append_of_le_length (le_refl _), List.take_length]
+  have hple : pattern.length ≤ pattern.length + offset := by omega
+  have hdrop : (pattern ++ text).drop (pattern.length + offset) = text.drop offset := by
+    rw [List.drop_append, List.drop_eq_nil_of_le hple, Nat.add_sub_cancel_left,
+      List.nil_append]
+  have h := computeZ_prefix_iff
+    (((pattern ++ text).toArray.toVector.cast (by simp)) :
+      Vector α (pattern.length + text.length))
+    ⟨pattern.length + offset, hlt⟩ pattern.length
+  rw [hlist, htake, hdrop] at h
+  rw [matchAt_iff, List.prefix_iff_eq_take]
+  constructor
+  · rintro ⟨hle, heq⟩
+    have hpref : pattern <+: text.drop offset := List.prefix_iff_eq_take.mpr heq
+    have hlen := hpref.length_le
+    rw [List.length_drop] at hlen
+    have hm : pattern.length ≤ pattern.length + text.length - (pattern.length + offset) := by
+      omega
+    exact h.mpr ⟨hm, heq⟩
+  · intro hz
+    rcases h.mp hz with ⟨hm, heq⟩
+    have hm2 : pattern.length ≤ pattern.length + text.length - (pattern.length + offset) := hm
+    exact ⟨by omega, heq⟩
+
+end Cslib.Algorithms.Lean.StringMatching

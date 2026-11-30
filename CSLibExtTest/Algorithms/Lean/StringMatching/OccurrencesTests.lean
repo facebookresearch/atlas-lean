@@ -32,3 +32,5 @@ set_option autoImplicit false
 #check @Cslib.Algorithms.Lean.TimeM.naiveMatches_ret_eq_occurrences
 #check @Cslib.Algorithms.Lean.TimeM.rabinKarpMatches_ret_eq_occurrences
 #check @Cslib.Algorithms.Lean.TimeM.boyerMooreMatches_ret_eq_occurrences
+#check @Cslib.Algorithms.Lean.StringMatching.finiteAutomatonMatches_ret_eq_occurrences
+#check @Cslib.Algorithms.Lean.StringMatching.matchAt_iff_length_le_computeZ
