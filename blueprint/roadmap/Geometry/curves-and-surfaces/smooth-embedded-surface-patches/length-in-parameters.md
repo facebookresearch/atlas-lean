@@ -1,6 +1,6 @@
 # Reading lengths from a pair of parameters
 
-Two coordinate directions need neither meet at right angles nor have unit length. The ambient dot products of the chart velocities record the length of every path through the patch, including paths that run diagonally across the parameter grid.
+For a smooth rank-two patch $X$, the induced metric in its parameters is the Gram matrix $g_X=(DX)^T DX$. It pairs parameter velocities by the ambient dot product of their images. In particular the squared speed of a path with parameter velocity $v$ is $v^Tg_Xv$, including for paths running diagonally across the parameter grid.
 
 ## Expansion
 

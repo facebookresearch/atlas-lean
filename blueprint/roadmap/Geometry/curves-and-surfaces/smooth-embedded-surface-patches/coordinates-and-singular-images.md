@@ -1,6 +1,6 @@
 # Where surface coordinates break down
 
-A pole on a sphere needs another chart; a vertex on a double cone cannot be repaired that way. Graphs, equations and surfaces of revolution give concrete tests for the difference.
+Failure of a parametrisation need not mean failure of embeddedness. The coordinate poles of a sphere admit regular graph charts, whereas no change of coordinates turns the vertex of a double cone into a surface point: its punctured neighbourhood has two components. The examples below apply this distinction to graphs, equations and surfaces of revolution.
 
 ## Expansion
 

@@ -1,6 +1,6 @@
 # Recognising a sheet in a subset of space
 
-A map can draw a smooth sheet near one parameter without describing the whole image near the corresponding point in space. For a subset $S\subset\mathbb R^3$ without boundary, the distinction is whether the patch fills a neighbourhood in the **subspace topology**.
+A subset of three-space is a smooth embedded surface near a point precisely when it is locally a smooth graph in suitable Cartesian coordinates, or equivalently the image of a rank-two chart filling a neighbourhood in the subspace topology. Full rank alone describes only a branch; it does not exclude a second sheet accumulating there.
 
 ## Expansion
 

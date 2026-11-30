@@ -1,13 +1,13 @@
 # Regular heights and exceptional plane slices
 
-Moving a plane parallel to itself changes just one real parameter. At a transverse intersection its slice is a curve; there is no comparable description of all critical slices, even on a single smooth graph.
+For a smooth boundaryless surface in three-space and a fixed unit direction, almost every plane perpendicular to that direction cuts the surface transversely or misses it. A critical slice need not be a curve: even a proper smooth graph can meet a plane in an arbitrarily prescribed nonempty closed subset of that plane.
 
 ## Expansion
 
 - For a fixed unit vector $e$, the height $s\mapsto e\cdot s$ is critical at $p$ precisely when $e$ is perpendicular to both chart velocities. Otherwise its level is locally a smooth curve whose tangent direction lies in both the cutting plane and the column plane of the chart.
 - For a smooth real function on a smooth surface with a countable atlas, almost every level is empty or consists of smooth one-dimensional components. Applied to height, this gives regular slices by arbitrarily small parallel displacements of any plane.
 - On the ring torus with major radius two and minor radius one about the $z$-axis, slicing by $x=c$ has critical heights $-3,-1,1,3$. The extreme slices are single points; at either inner critical height two arcs cross. The regular slices have two components for $|c|<1$, one for $1<|c|<3$, and none for $|c|>3$. Each nonempty regular component is a smooth simple closed curve, not necessarily a round circle.
-- Every closed subset $K$ of the horizontal plane occurs as the entire horizontal slice of a proper smooth graph on that plane: use a smooth nonnegative height whose nonzero set is the complement of $K$. At points of $K$ the height differential vanishes; for $K=\varnothing$ the slice is empty and zero is a regular value.
+- Every closed subset $K$ of the horizontal plane occurs as the entire horizontal slice of a proper smooth graph on that plane: apply the smooth prescribed-zero-set theorem on the plane to obtain a nonnegative height vanishing exactly on $K$, then take its entire graph. At points of $K$ the height differential vanishes; for $K=\varnothing$ the slice is empty and zero is a regular value.
 
 ## Depends on
 

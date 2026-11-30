@@ -1,6 +1,6 @@
 # First-order contact and differentiation along a sheet
 
-At $p=X(q)$ in an embedded chart, let $A=DX(q)$. Its column plane gives tests that do not require extending a function off the sheet: which projections are coordinates, which plane approximates the sheet, and what a moving point measures.
+For a smooth embedded chart $X$ with $X(q)=p$, the affine plane $p+\operatorname{im}DX(q)$ is the unique plane through $p$ with first-order contact. Any two curves in the sheet with the same velocity there give the same derivative of every smooth surface function. Both tests can be made in the chart, without extending the function off the sheet. Write $A=DX(q)$.
 
 ## Expansion
 
@@ -10,7 +10,7 @@ At $p=X(q)$ in an embedded chart, let $A=DX(q)$. Its column plane gives tests th
 - If a plane meets a boundaryless smooth surface in a locally isolated point, it is the affine tangent plane there. If the plane through the point is not tangent, signed height relative to it has a nonzero derivative on the chart and its zero set contains an arc.
 - Given $w=A(a,b)$, every smooth curve in the sheet with initial velocity $w$ differentiates a smooth scalar $f$ to the same number: $a\,\partial_u(f\circ X)(q)+b\,\partial_v(f\circ X)(q)$. The resulting point derivation determines $w$; the restrictions of the three ambient coordinate functions recover its components.
 - For a smooth surface-to-surface map $H$, componentwise differentiation in direction $w$ gives the velocity of the image curve. On scalar test functions this vector acts by differentiating their composites with $H$.
-- A tangent field is smooth precisely when its two coefficients in each chart frame are smooth. Two smooth tangent fields independent at $p$ admit local coordinates in which they follow the two coordinate directions up to nonzero scalar factors: use the local flow of each field to construct a coordinate constant along it. The fields themselves need not commute.
+- A tangent field is smooth precisely when its two coefficients in each chart frame are smooth. Two smooth tangent fields independent at $p$ admit local coordinates in which they follow the two coordinate directions up to nonzero scalar factors: use smooth local existence of the flow, including smooth dependence on initial conditions, to carry a transverse coordinate constantly along each field. The fields themselves need not commute.
 
 ## Depends on
 
