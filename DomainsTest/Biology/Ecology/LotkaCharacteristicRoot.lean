@@ -13,7 +13,7 @@ import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
-open WantedExt.Biology.Ecology.LotkaCharacteristicEquationWanted
+open Domains.Biology.Ecology.LotkaCharacteristicRoot
 
 namespace DomainsTest.Biology.Ecology.LotkaCharacteristicRoot
 

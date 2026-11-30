@@ -36,7 +36,7 @@ continuity and decay, and bounds growth toward negative infinity by the positive
 
 @[expose] public section
 
-namespace WantedExt.Biology.Ecology.LotkaCharacteristicEquationWanted
+namespace Domains.Biology.Ecology.LotkaCharacteristicRoot
 
 open MeasureTheory Filter Topology Real
 
@@ -169,4 +169,4 @@ theorem existsUnique_charFun_eq_one {φ : ℝ → ℝ} (hφ : IsNetMaternity φ)
     (hlo.imp fun _ hs => hs.le) hhi
   exact ⟨r, hr, fun s hs => (charFun_strictAnti hφ).injective (hs.trans hr.symm)⟩
 
-end WantedExt.Biology.Ecology.LotkaCharacteristicEquationWanted
+end Domains.Biology.Ecology.LotkaCharacteristicRoot
