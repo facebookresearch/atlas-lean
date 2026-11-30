@@ -1,7 +1,7 @@
 # Pazuki's comparison of the theta height and the Faltings height
 
 Let $g \ge 1$ be an integer and $r \ge 2$ an even integer. Let $K$ be a number field, $A$ an
-[abelian variety](../abelian-scheme.md) of dimension $g$ over $K$, and $L$ an ample line bundle on
+[abelian variety](../abelian-schemes/abelian-scheme.md) of dimension $g$ over $K$, and $L$ an ample line bundle on
 $A$ that is [symmetric](../../not-yet-classified/canonical-polarization-data/is-symmetric.md),
 $[-1]^* L \cong L$, and defines a principal [polarization](../polarization.md): $\varphi_L \colon A
 \to A^\vee$ is an isomorphism. Let $h_\Theta(A, L)$ be the [theta height](theta-height.md) of level
@@ -55,7 +55,7 @@ $C_2(g, r)$.
 - [Is Symmetric](../../not-yet-classified/canonical-polarization-data/is-symmetric.md), for
   symmetric line bundles
 - [Polarization](../polarization.md), for principal polarizations
-- [Abelian scheme](../abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over a field
 - [C₂](../../../Analysis/inequalities/constants-of-pazuki-s-theta-height-comparison/c-3.md), for $C_2(g, r)$
 
 ## Proof depends on
