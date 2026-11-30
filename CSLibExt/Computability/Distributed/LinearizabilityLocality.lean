@@ -19,14 +19,17 @@ The converse of the projection direction proved in
 `CSLibExt.Computability.Distributed.Linearizability`: a well-formed history
 whose projection onto every object is linearizable is itself linearizable.
 Together the two directions characterize linearizability of a history by
-linearizability of its per-object projections.
+linearizability of its per-object projections. The characterization assumes the empty trace is
+legal for every object (`spec o []`), which the projection direction needs (projecting to
+another object can yield the empty history); the composition direction
+(`linearizable_of_forall_proj`) does not require it.
 
 ## Main results
 
 * `rtBefore`: real-time precedence between two completed operations.
 * `linearizable_of_forall_proj`: Herlihy-Wing locality, composition direction.
-* `linearizable_iff_forall_proj`: a well-formed history is linearizable if and
-  only if every per-object projection is.
+* `linearizable_iff_forall_proj`: a well-formed history is linearizable if and only if every
+  per-object projection is, provided the empty trace is legal for every object.
 
 ## References
 
