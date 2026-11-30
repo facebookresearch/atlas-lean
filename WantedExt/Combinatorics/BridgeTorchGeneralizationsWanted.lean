@@ -13,17 +13,9 @@ Statements from Thang Pang Ern and Gerard Sayson, "Some Generalizations of the
 Bridge and Torch Problem", *Journal of Integer Sequences* 29 (2026),
 Article 26.5.6 (<https://cs.uwaterloo.ca/journals/JIS/VOL29/Ern/ern6.html>).
 
-The schedule model is the one of the paper (Theorem 1 proof, Section 2): the
-people are `1, …, n`, person `i` has crossing time `i`, crossings alternate
-between forward moves (left to right) and returns (right to left) starting with
-a forward move, every crossing carries between `1` and `c` people who are on
-the torch's side, a crossing costs the largest crossing time among its people,
-and a schedule ends when everyone is on the right bank with the torch.
-`bridgeTime c n` is the optimal total time (`T(n) = bridgeTime 2 n`,
-`T₃(n) = bridgeTime 3 n`). The model and the capacity-2 and capacity-3 records
-were checked against the arXiv version (arXiv:2608.05190v1) of the paper; the
-admissible bags of Section 3.2, Definition 13, and the star model of Section 4, Definition 25,
-are taken from the journal version (JIS TeX source `ern6.tex`).
+The capacity-two case is Section 2 and the capacity-three case is Section 3.
+The admissible bags are those of Section 3.2 (Definition 13 and Proposition 14) and the star
+model is that of Section 4 (Definition 25).
 -/
 module
 
@@ -36,6 +28,7 @@ public import MathlibExt.Combinatorics.BridgeTorchThreeInitialValues
 public import MathlibExt.Combinatorics.BridgeTorchThreeUpperBound
 public import MathlibExt.Combinatorics.BridgeTorchTwo
 public import MathlibExt.Combinatorics.BridgeTorchWeights
+public import MathlibExt.Combinatorics.BridgeTorchGeneralizationsIsAdmissibleBagForwardCrossingsOfSingleReturns
 
 set_option autoImplicit false
 
@@ -46,29 +39,6 @@ namespace BridgeTorchGeneralizations
 @[expose] public section
 
 open Finset
-
-/-- **Forward crossings.** The forward crossings of a list of crossings are its entries at the
-even positions $0, 2, 4, \dots$ (counting from $0$), in their original order. For a schedule
-these are its forward moves, from left to right.
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Lemma 7. -/
-def forwardCrossings {α : Type*} : List α → List α
-  | [] => []
-  | [a] => [a]
-  | a :: _ :: l => a :: forwardCrossings l
-
-/-- **Return crossings.** For a list $\sigma = (A_0, A_1, \dots, A_{\ell - 1})$ whose entries may
-come from any type, the returns of $\sigma$ are its entries at odd positions, $A_1, A_3, A_5, \dots$
-in order, with positions counted from $0$. For the list of crossings of a bridge schedule these
-are the crossings from right to left.
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Lemma 7. -/
-def returnCrossings {α : Type*} (σ : List α) : List α :=
-  forwardCrossings σ.tail
 
 /-- **Right bank after a sequence of crossings.** Let $n$ be a natural number and let
 $\tau = (A_1, \dots, A_k)$ be a finite sequence of finite sets of natural numbers. The right bank
@@ -206,30 +176,6 @@ public theorem_wanted bridgeTime_three_recurrence (n : ℕ) (hn : 13 ≤ n) :
     bridgeTime 3 n = bridgeTime 3 (n - 6) + 2 * n + 6
 
 
-/-- **Admissible bags.** Let $n$ be a natural number. A finite multiset $F$ of finite sets of
-natural numbers is an admissible bag for $n$ people (bridge capacity $3$) when (i) every $T \in F$
-is a nonempty subset of $\{1, \dots, n\}$ with $|T| \le 3$, (ii) every $i \in \{1, \dots, n\}$
-lies in some $T \in F$, and (iii) $\sum_{T \in F} (|T| - 1) = n - 1$, where the sum counts each
-member of $F$ with its multiplicity and $n - 1$ is read as $0$ when $n = 0$.
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Definition 13 (admissible bag), Section 3.2 (journal version). -/
-def IsAdmissibleBag (n : ℕ) (F : Multiset (Finset ℕ)) : Prop :=
-  (∀ T ∈ F, T.Nonempty ∧ T ⊆ Icc 1 n ∧ T.card ≤ 3) ∧
-    (∀ i ∈ Icc 1 n, ∃ T ∈ F, i ∈ T) ∧ (F.map fun T => T.card - 1).sum = n - 1
-
-/-- **Weight of a bag.** For a natural number $n$ and a bag $F$, that is, a finite multiset of
-finite sets of natural numbers, the weight of $F$ for $n$ people is the real number
-$w(F) = \sum_{T \in F} \left(\max T + \sum_{i \in T} i\right) - \frac{n(n+1)}{2}$, where each
-set counts with its multiplicity in $F$ and $\max \emptyset = 0$.
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Definition 13 (admissible bag), Section 3.2 (journal version). -/
-noncomputable def bagWeight (n : ℕ) (F : Multiset (Finset ℕ)) : ℝ :=
-  (((F.map fun T => T.sup id + ∑ i ∈ T, i).sum : ℕ) : ℝ) - n * (n + 1) / 2
-
 /-- **A one-trip admissible bag for three people.** The multiset whose only member is the set
 $\{1, 2, 3\}$ is an admissible bag for $3$ people, and its weight for $3$ people is $3$.
 
@@ -250,21 +196,6 @@ theorem isAdmissibleBag_three_and_bagWeight :
       omega⟩
   · simp only [bagWeight, Multiset.map_singleton, Multiset.sum_singleton]
     norm_num [Finset.sup_insert, Finset.sum_insert]
-
-/-- **Schedules with single-person returns give admissible bags.** Let $n$ be a natural number
-and let $\sigma$ be a schedule for the people $1, \dots, n$ on a bridge of capacity $3$ in which
-every return carries exactly one person. Let $F(\sigma)$ be the multiset of the forward crossings
-of $\sigma$. Then $F(\sigma)$ is an admissible bag for $n$ people, and the total time of $\sigma$
-equals the weight $w(F(\sigma))$ of this bag for $n$ people.
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Proposition 14 (`jis-2026-26.5.6-prop-14`), first assertion. -/
-public theorem_wanted isAdmissibleBag_forwardCrossings_of_single_returns (n : ℕ)
-    (σ : List (Finset ℕ)) (hσ : IsBridgeSchedule 3 n σ)
-    (hret : ∀ A ∈ returnCrossings σ, A.card = 1) :
-    IsAdmissibleBag n (forwardCrossings σ : Multiset (Finset ℕ)) ∧
-      (scheduleCost σ : ℝ) = bagWeight n (forwardCrossings σ : Multiset (Finset ℕ))
 
 /-- **Some admissible bag weighs at most the capacity-3 optimal time.** For every natural number
 $n$, some admissible bag $F$ for $n$ people has weight $w(F)$ at most the capacity-3 optimal

@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.GroupTheory.Chernikov
+public import MathlibExt.GroupTheory.GroupClassesShared
 import Mathlib.Algebra.Module.CharacterModule
 import Mathlib.GroupTheory.Torsion
 import Mathlib.LinearAlgebra.Projection
