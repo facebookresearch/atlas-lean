@@ -2,6 +2,7 @@
 
 Derivatives of real functions of one real variable: mean-value and second-derivative tests, Taylor polynomials and remainders, Borel's lemma, interchange of limits and derivatives, monotone and C^n gluing results; not nowhere-differentiable constructions (see continuity subfield).
 
+- [Functions with zero fourth derivative on an interval](functions-with-zero-fourth-derivative-on-an-inte/README.md)
 - [Interchange of limits and derivatives](interchange-of-limits-and-derivatives/README.md)
 - [Local extrema and the second-derivative test](local-extrema-and-the-second-derivative-test/README.md)
 - [A monotone differentiable function with discontinuous derivative](exists-monotone-differentiable-not-conti.md)

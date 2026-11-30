@@ -8,7 +8,6 @@ Functions on R^n: partial derivatives, gradients, Jacobians, Hessians, implicit 
 - [Euler's identity for positively homogeneous functions](euler-s-identity-for-positively-homogeneous-func/README.md)
 - [Euler's identity on the positive orthant](euler-s-identity-on-the-positive-orthant/README.md)
 - [Existence of mixed partial derivatives](existence-of-mixed-partial-derivatives/README.md)
-- [Functions with zero fourth derivative on an interval](functions-with-zero-fourth-derivative-on-an-inte/README.md)
 - [Gradient](gradient/README.md)
 - [Hessian matrix](hessian-matrix/README.md)
 - [Jacobian matrix](jacobian-matrix/README.md)
