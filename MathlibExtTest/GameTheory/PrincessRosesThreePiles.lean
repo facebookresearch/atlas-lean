@@ -92,6 +92,15 @@ example : Equiv (princessRoses ![2, 1, 0]) (nimHeap 3) := (smallValue_eq _ _ (by
 example : Equiv (princessRoses ![1, 1, 1]) (nimHeap 0) := (smallValue_eq _ _ (by decide)).mpr rfl
 example : Equiv (princessRoses ![0, 1, 2]) (nimHeap 3) := (smallValue_eq _ _ (by decide)).mpr rfl
 
+-- The top two piles start tied. A decrement in the first pile makes the swap necessary.
+example : Antitone (![2, 2, 1] ∘ Equiv.swap (0 : Fin 3) 1) ∧
+    Antitone (![1, 2, 1] ∘ Equiv.swap (0 : Fin 3) 1) := by
+  unfold Antitone
+  decide
+
+example : ∃ σ : Equiv.Perm (Fin 3), Antitone (![2, 2, 1] ∘ σ) ∧ Antitone (![1, 2, 1] ∘ σ) :=
+  exists_antitone_comp_perm_of_le_add_one (by decide)
+
 -- Client check of the public theorem at a position with no empty piles.
 example : Equiv (princessRoses ![4, 3, 2]) (nimHeap 3) :=
   princessRoses_three_piles_equiv_nimHeap 4 3 2 (by decide) (by decide)

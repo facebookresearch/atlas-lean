@@ -27,9 +27,10 @@ lowers each pile by at most one: in a tie, order the piles by their heights afte
   Article G4, pp. 1–40, Corollary 10 (p. 7), https://zenodo.org/records/23217410/files/aag4.pdf.
   The proof here uses the mex rule directly instead of reducing to two piles via Lemma 9.
 - The induction on total pile size follows `size_eq_pileValue` in
-  `MathlibExt.GameTheory.PrincessRosesTwoPiles`. The simultaneous sorting argument follows
-  `sort_one_two_move` in `MathlibExt.GameTheory.PrincessAndRosesSimplification`, which also
-  supplies `mem_princessRoses_moves_iff`.
+  `MathlibExt.GameTheory.PrincessRosesTwoPiles`. The proof shares the sorting lemma
+  `exists_antitone_comp_perm_of_le_add_one` with the four-pile proof in
+  `MathlibExt.GameTheory.PrincessAndRosesSimplification`, which also supplies
+  `mem_princessRoses_moves_iff`.
 -/
 
 namespace MetaMathlibExt
@@ -45,21 +46,12 @@ private theorem sortedPiles_eq_self {p : Fin 3 → ℕ} (hp : Antitone p) : sort
 private theorem sum_sortedPiles (p : Fin 3 → ℕ) : ∑ i, sortedPiles p i = ∑ i, p i :=
   Equiv.sum_comp (Tuple.sortDesc p) p
 
--- Sorting a move preserves the coordinate bounds. Use the sum of the old and new
--- heights as a common sort key, then use uniqueness of the sorted tuple on both sides.
+-- The common sorting permutation preserves the coordinate bounds, and uniqueness
+-- identifies its two outputs with the independently sorted positions.
 private theorem sorted_move_bounds {p q : Fin 3 → ℕ}
     (h : ∀ i, q i ≤ p i ∧ p i ≤ q i + 1) :
     ∀ i, sortedPiles q i ≤ sortedPiles p i ∧ sortedPiles p i ≤ sortedPiles q i + 1 := by
-  let σ := Tuple.sortDesc fun i => p i + q i
-  have ⟨hp, hq⟩ : Antitone (p ∘ σ) ∧ Antitone (q ∘ σ) := by
-    constructor <;> intro i j hij
-    all_goals
-      have hs : p (σ j) + q (σ j) ≤ p (σ i) + q (σ i) :=
-        Tuple.antitone_sortDesc (fun k => p k + q k) hij
-      have hi := h (σ i)
-      have hj := h (σ j)
-      dsimp only [Function.comp_apply]
-      omega
+  obtain ⟨σ, hp, hq⟩ := exists_antitone_comp_perm_of_le_add_one h
   have ep : p ∘ σ = sortedPiles p := Tuple.unique_antitone hp (Tuple.antitone_sortDesc p)
   have eq : q ∘ σ = sortedPiles q := Tuple.unique_antitone hq (Tuple.antitone_sortDesc q)
   intro i
