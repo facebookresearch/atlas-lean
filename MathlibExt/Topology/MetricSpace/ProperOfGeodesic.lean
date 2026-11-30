@@ -41,8 +41,8 @@ The second point contradicts the definition of `R`.
 
 ## References
 
-* J. G. Ratcliffe, *Foundations of Hyperbolic Manifolds*, 2nd ed., Graduate Texts in Mathematics
-  149, Springer, 2006, Chapter 8, §8.5 (used there for metric `(X, G)`-manifolds).
+* J. G. Ratcliffe, *Foundations of Hyperbolic Manifolds*, Graduate Texts in Mathematics 149,
+  Springer, Chapter 8, §8.5 (used there for metric `(X, G)`-manifolds).
 * M. R. Bridson and A. Haefliger, *Metric Spaces of Non-Positive Curvature*, Grundlehren der
   mathematischen Wissenschaften 319, Springer, 1999, Chapter I.3 (the Hopf–Rinow theorem for
   length spaces).
