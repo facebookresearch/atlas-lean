@@ -85,4 +85,26 @@ example : groupMean cell (fun i => y i) 0 = 3 ∧ groupMean cell (fun i => y i) 
   have h := ((saturated_cell_least_squares cell y).1 b).mp hb
   exact ⟨(h 0 ⟨0, rfl⟩).symm, (h 1 ⟨2, rfl⟩).symm⟩
 
+-- Client: prescribe the empty cell's coefficient and read the fit from the theorem.
+example (r : ℝ) : ∃ b : EuclideanSpace ℝ (Fin 3),
+    (∀ a, ‖y - X.toEuclideanLin b‖ ≤ ‖y - X.toEuclideanLin a‖) ∧
+      b 2 = r ∧ X.toEuclideanLin b = toLp 2 ![3, 3, 8] := by
+  obtain ⟨hcoeff, hfit, hexists⟩ := saturated_cell_least_squares cell y
+  obtain ⟨b, hb, hempty⟩ := hexists (fun _ => r)
+  have h2 : ∀ i, cell i ≠ 2 := by
+    intro i
+    fin_cases i <;> decide
+  refine ⟨b, hb, hempty 2 h2, ?_⟩
+  obtain ⟨hb0, hb1⟩ := (minimizes_iff b).mp hb
+  have hm0 : groupMean cell (fun i => y i) 0 = 3 :=
+    ((hcoeff b).mp hb 0 ⟨0, rfl⟩).symm.trans hb0
+  have hm1 : groupMean cell (fun i => y i) 1 = 8 :=
+    ((hcoeff b).mp hb 1 ⟨2, rfl⟩).symm.trans hb1
+  ext i
+  have hi := hfit b hb i
+  fin_cases i
+  · exact hi.trans hm0
+  · exact hi.trans hm0
+  · exact hi.trans hm1
+
 end MathlibExtTest.Probability.Statistics.SaturatedCellRegression
