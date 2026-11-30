@@ -48,6 +48,7 @@ Indeed the toral count is the lattice index $|\det(I-h^n)|$, not the signed dete
 
 ## Depends on
 
+- [The torus as a product of circles](../../ergodic-theory/lax-approximation-theorem/torus.md)
 - [The bilateral full shift](../full-shift-and-cellular-automata/full-shift-space.md)
 - [The unit shift](../full-shift-and-cellular-automata/unit-shift.md)
 - [Subshifts specified by finite constraints](../decision-problems-for-subshifts-of-finite-type/subshifts-of-finite-type-on-groups.md)
@@ -59,5 +60,5 @@ Indeed the toral count is the lattice index $|\det(I-h^n)|$, not the signed dete
 ## Sources
 
 - Université Paris-Saclay, *Dynamical Systems 2026*, [TD 3](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/TD03_2026.pdf), exercises 1–2, and [solutions](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/TD03_2026_corr.pdf), pp. 1–4: three-piece diagram, periodic names, zeta and horseshoe. The compatible-window proof above replaces the raw closed intersections on p. 1.
-- Y. Benoist and F. Paulin, [*Systèmes dynamiques élémentaires*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_sysdyn.pdf), §12.3, pp. 135–138, and exercises E.12.66–67, p. 142. The five boxes and transition data come from the diagrams; the deck-offset and sector arguments identify the fibre, which is not determined by the requested counts alone.
+- Y. Benoist and F. Paulin, [*Systèmes dynamiques élémentaires*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_sysdyn.pdf), §12.3, pp. 135–138, and exercises E.12.66–67, p. 142. The five boxes come from the diagrams and the transition matrix is printed on p. 138; the deck-offset and sector arguments identify the fibre, which is not determined by the requested counts alone.
 - R. L. Adler, [*Symbolic dynamics and Markov partitions*](https://arxiv.org/pdf/math/9607214v1), §5, pp. 20–22, especially (5.9)–(5.11), for closing finite open intersections. His own presentation of the Fibonacci map in §3.3 has a different graph.
