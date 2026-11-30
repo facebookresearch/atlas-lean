@@ -35,6 +35,11 @@ under stutter equivalence.
 * `block_unique`: the block of a position is unique.
 * `stutterEquiv_refl` and `stutterEquiv_symm`: reflexivity and symmetry.
 * `stutter_equiv_ltlx`: stutter-equivalent words agree on `next`-free formulas.
+
+## References
+
+* C. Baier and J.-P. Katoen, *Principles of Model Checking*, MIT Press, 2008,
+  Section 7.7 (stuttering equivalence).
 -/
 
 @[expose] public section
@@ -103,16 +108,6 @@ theorem nextFree_release {Atom : Type*} {φ ψ : Formula Atom} :
 
 /-! ### Cut arithmetic -/
 
-/-- **Cuts grow at least linearly.** If $c : \mathbb{N} \to \mathbb{N}$ is strictly monotone with
-$c(0) = 0$, then $k \le c(k)$ for every $k$. -/
-theorem cut_le {c : ℕ → ℕ} (hc0 : c 0 = 0) (hmono : StrictMono c) (k : ℕ) :
-    k ≤ c k := by
-  induction k with
-  | zero => simp [hc0]
-  | succ k ih =>
-      have h : c k < c (k + 1) := hmono (by omega)
-      omega
-
 /-- **Every position lies in a block.** If $c : \mathbb{N} \to \mathbb{N}$ is strictly monotone
 with $c(0) = 0$, then every position $i$ lies in some block $[c(k), c(k+1))$. -/
 theorem stutter_exists_block (c : ℕ → ℕ) (hc0 : c 0 = 0) (hmono : StrictMono c)
@@ -154,7 +149,7 @@ theorem blockOf_spec (c : ℕ → ℕ) (hc0 : c 0 = 0) (hmono : StrictMono c) (i
   Classical.choose_spec (stutter_exists_block c hc0 hmono i)
 
 /-- **The block of a position in its block.** If position $i$ lies in block $k$ of strictly
-monotone cuts $c$, then `blockOf` returns $k$. -/
+monotone cuts $c$ with `c 0 = 0`, then `blockOf` returns $k$. -/
 theorem blockOf_eq_of_mem (c : ℕ → ℕ) (hc0 : c 0 = 0) (hmono : StrictMono c)
     {k i : ℕ} (hk : c k ≤ i) (hki : i < c (k + 1)) :
     blockOf c hc0 hmono i = k := by
@@ -208,8 +203,8 @@ def shiftCut (c : ℕ → ℕ) (k i : ℕ) : ℕ → ℕ :=
     | 0 => 0
     | m + 1 => c (k + m + 1) - i
 
-/-- **Shifted cuts are strictly monotone.** The shifted cuts of a position in block $k$ are
-strictly monotone: block $0$ ends past $i$, and later blocks inherit strictness from $c$. -/
+/-- **Shifted cuts are strictly monotone.** For strictly monotone `c` with `i < c (k + 1)`,
+the shifted cuts are strictly monotone. -/
 theorem strictMono_shiftCut (c : ℕ → ℕ) {k i : ℕ} (hmono : StrictMono c)
     (hi2 : i < c (k + 1)) : StrictMono (shiftCut c k i) := by
   apply strictMono_nat_of_lt_succ
@@ -225,8 +220,9 @@ theorem strictMono_shiftCut (c : ℕ → ℕ) {k i : ℕ} (hmono : StrictMono c)
         le_trans (le_of_lt hi2) (hmono.monotone (by omega))
       omega
 
-/-- **Blocks of shifted cuts.** Position $t$ in block $m$ of the shifted cuts is position $i + t$
-in block $k + m$ of the original cuts. -/
+/-- **Blocks of shifted cuts.** Let $c$ be strictly monotone and let position $i$ lie in block
+$k$ of $c$, that is `c k ≤ i` and `i < c (k + 1)`. If $t$ lies in block $m$ of the shifted
+cuts `shiftCut c k i`, then $i + t$ lies in block $k + m$ of $c$. -/
 theorem shiftCut_mem_of_mem (c : ℕ → ℕ) {k i : ℕ} (hmono : StrictMono c)
     (hi : c k ≤ i) (hi2 : i < c (k + 1)) {m t : ℕ}
     (ht : shiftCut c k i m ≤ t) (ht2 : t < shiftCut c k i (m + 1)) :
@@ -246,8 +242,11 @@ theorem shiftCut_mem_of_mem (c : ℕ → ℕ) {k i : ℕ} (hmono : StrictMono c)
       change c (k + m + 1) ≤ i + t ∧ i + t < c (k + m + 1 + 1)
       constructor <;> omega
 
-/-- **Stutter equivalence of aligned suffixes.** If position $i$ of $u$ and position $j$ of $v$
-lie in block $k$ of their words' cuts, the suffixes from $i$ and $j$ are stutter equivalent. -/
+/-- **Stutter equivalence of aligned suffixes.** Let `cu` and `cv` be strictly monotone, and let
+`A` be a sequence of atom labels such that every block of `u` under `cu` and every block of `v`
+under `cv` carries the corresponding label `A k` under the valuation. If position `i` of `u`
+lies in block `k` of `cu` and position `j` of `v` lies in block `k` of `cv`, then the suffix
+of `u` from `i` and the suffix of `v` from `j` are stutter equivalent. -/
 theorem stutterEquiv_drop_of_mem_blocks {Symbol Atom : Type*}
     {valuation : Symbol → Atom → Prop} {u v : ωSequence Symbol}
     {A : ℕ → Atom → Prop} {cu cv : ℕ → ℕ}
