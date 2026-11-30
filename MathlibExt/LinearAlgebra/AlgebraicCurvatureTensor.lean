@@ -65,6 +65,7 @@ This file studies such tensors as pure linear algebra.
 * J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Propositions 8.31 and 8.32 and the
   algebraic part of Proposition 8.36, stated for algebraic curvature tensors on a real inner
   product space (Proposition 8.31 without the finite-dimensionality assumption).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
