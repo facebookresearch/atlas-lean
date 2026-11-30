@@ -282,7 +282,8 @@ theorem intAccessibleDec_npHard :
     natAccessible_polyManyOneRed_intAccessible
 
 /-- For integer scores, the difference between adjacent exact tails is the mass at that score.
-This identity is about weighted sums; normalization makes the tails probabilities. -/
+The identity holds for arbitrary real letter weights. The tails are probabilities when the letter
+weights are nonnegative and sum to one. -/
 theorem pValue_sub_succ {α : Type*} [Fintype α] {m : ℕ} (q : α → ℝ)
     (W : Fin m → α → ℤ) (t : ℤ) : pValue q W t - pValue q W (t + 1) = scoreDist q W t := by
   classical
