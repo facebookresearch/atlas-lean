@@ -170,11 +170,12 @@ theorem runLazy_twoQueries_eq_resume (t : Fin 2 → Bool) :
 
 /-- **The query-index lemma for two distinct queries.** Forked at position `1`, the rerun of
 `twoQueries` keeps the answer `t 0` to its first query, which the memo table records, and gets the
-fresh answer `t' 1` at the forked query (`runLazy_forkTape_of_runLazyUntil`). -/
+fresh answer `t' 1` at the forked query (`runLazy_forkTape_of_runLazyUntil_of_lookup_eq_none`). -/
 theorem runLazy_forkTape_twoQueries (t t' : Fin 2 → Bool) :
     runLazy (forkTape 1 t t') none 0 Table.empty (twoQueries ()) = some (1, (t 0, t' 1)) := by
   have hx : (fun x : Bool => if x = false then some (t 0) else none) true = none := rfl
-  exact (OracleComp.runLazy_forkTape_of_runLazyUntil t' none (runLazyUntil_twoQueries t)
+  exact (OracleComp.runLazy_forkTape_of_runLazyUntil_of_lookup_eq_none t' none
+    (runLazyUntil_twoQueries t)
     hx).2
 
 /-- **The rerun changes the forked answer.** When `t 1 ≠ t' 1`, the rerun of `twoQueries` forked
@@ -233,7 +234,8 @@ theorem map_runLazy_forkTape_oneQuery :
   exact OracleComp.map_runLazy_forkTape 0 none 0 Table.empty _
 
 /-- The rerun of `twoQueries` forked at position `1` is its run against the lazy random oracle:
-it makes two queries and the tape has two entries (`map_runLazy_forkTape_eq_lazyRF`). -/
+it makes two queries and the tape has two entries
+(`map_runLazy_forkTape_eq_lazyRF_of_isQueryBounded_of_add_le`). -/
 theorem map_runLazy_forkTape_twoQueries :
     ((uniformOfFintype (Fin 2 → Bool)).bind fun t =>
         (uniformOfFintype (Fin 2 → Bool)).map fun t' =>
@@ -242,7 +244,8 @@ theorem map_runLazy_forkTape_twoQueries :
   have hq : FreeM.IsQueryBounded 2 (twoQueries ()) :=
     FreeM.isQueryBounded_liftBind (q := 1) fun _ =>
       FreeM.isQueryBounded_liftBind (q := 0) fun _ => FreeM.isQueryBounded_pure _ _
-  exact OracleComp.map_runLazy_forkTape_eq_lazyRF 1 none 0 Table.empty hq (by omega)
+  exact OracleComp.map_runLazy_forkTape_eq_lazyRF_of_isQueryBounded_of_add_le 1 none 0
+    Table.empty hq (by omega)
 
 /-- **With one possible answer the fork never succeeds** (`|α| = 1`): the forked query cannot get
 a new answer. -/
