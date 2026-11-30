@@ -174,11 +174,8 @@ example : StateSat chain p releaseFormula true := by
   rw [pathSat_next, Semantics.shiftSeq_add, pathSat_state_shift, stateSat_atom_iff]
   exact hrun k
 
--- The added constant root run falsifies the same formula at position zero. In particular,
--- simulation does not preserve ACTL* from the simulated state to the simulating state.
-example : chain.IsSimulation loop rel ∧ ¬chain.IsBisimulation loop rel ∧
-    StateSat chain p releaseFormula false ∧ ¬StateSat loop q releaseFormula none := by
-  refine ⟨sim, not_bis, release_chain, ?_⟩
+/-- The constant root run falsifies the release formula in the loop system. -/
+private theorem release_loop_false : ¬StateSat loop q releaseFormula none := by
   rw [releaseFormula, stateSat_forall_unit_iff]
   intro h
   have bad := h (fun _ => none) rfl fun _ => Or.inr ⟨rfl, rfl⟩
@@ -186,6 +183,19 @@ example : chain.IsSimulation loop rel ∧ ¬chain.IsBisimulation loop rel ∧
   · rw [Semantics.shiftSeq_zero, pathSat_next, pathSat_state_shift, stateSat_atom_iff] at hn
     exact Bool.noConfusion hn
   · exact (Nat.not_lt_zero j hj).elim
+
+/-- The release formula distinguishes the chain root from the loop root. -/
+private theorem distinguishing_releaseFormula :
+    StateSat chain p releaseFormula false ∧ ¬StateSat loop q releaseFormula none :=
+  ⟨release_chain, release_loop_false⟩
+
+#print axioms distinguishing_releaseFormula
+
+-- The added constant root run falsifies the same formula at position zero. In particular,
+-- simulation does not preserve ACTL* from the simulated state to the simulating state.
+example : chain.IsSimulation loop rel ∧ ¬chain.IsBisimulation loop rel ∧
+    StateSat chain p releaseFormula false ∧ ¬StateSat loop q releaseFormula none :=
+  ⟨sim, not_bis, distinguishing_releaseFormula⟩
 
 -- Clients use each arm of the compound theorem, with a formula containing `E` in the first.
 example : StateSat chain p nestedUntil false ↔ StateSat split q nestedUntil none :=
@@ -208,16 +218,6 @@ example : StateSat chain p initialRelease false := by
     (show rel false none from rfl)).2 sim initialRelease
     (.forall (.release (.state (.notAtom ())) (.state (.notAtom ())))) hsat
 
-/-- The constant root run falsifies the release formula in the loop system. -/
-private theorem release_loop_false : ¬StateSat loop q releaseFormula none := by
-  rw [releaseFormula, stateSat_forall_unit_iff]
-  intro h
-  have bad := h (fun _ => none) rfl fun _ => Or.inr ⟨rfl, rfl⟩
-  rcases (pathSat_release_iff _ _ _).mp bad 0 with hn | ⟨j, hj, _⟩
-  · rw [Semantics.shiftSeq_zero, pathSat_next, pathSat_state_shift, stateSat_atom_iff] at hn
-    exact Bool.noConfusion hn
-  · exact (Nat.not_lt_zero j hj).elim
-
 /-- No label-respecting bisimulation relates the chain root to the loop root. -/
 private theorem not_bisimilar_chain_loop :
     ¬ ∃ R : Bool → Option Bool → Prop, R false none ∧
@@ -227,12 +227,6 @@ private theorem not_bisimilar_chain_loop :
     hlabels hR).1 hbis releaseFormula
   exact release_loop_false (hiff.mp release_chain)
 
-/-- The release formula distinguishes the chain root from the loop root. -/
-private theorem distinguishing_releaseFormula :
-    StateSat chain p releaseFormula false ∧ ¬StateSat loop q releaseFormula none :=
-  ⟨release_chain, release_loop_false⟩
-
 #print axioms not_bisimilar_chain_loop
-#print axioms distinguishing_releaseFormula
 
 end Cslib.CTLStar.Tests
