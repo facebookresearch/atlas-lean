@@ -82,14 +82,9 @@ example :
         ∫ ω, f ω ∂defierLaw[|defierModel.instrument ⁻¹' {z}] :=
     (defierModel_armMean f z).trans (cond_arm_integral f z).symm
   obtain ⟨hd1, hd0, hy1, hy0⟩ := checked_arm_integrals
-  have hD : defierModel.armMean defierLaw defierModel.treated true -
-      defierModel.armMean defierLaw defierModel.treated false ≠ 0 := by
-    simp only [h, hd1, hd0]
-    norm_num
-  have hW := (eq_div_iff hD).2 (defierModel.waldEstimand_mul_firstStage defierLaw hD)
-  simp only [h, hd1, hd0, hy1, hy0] at hW ⊢
-  norm_num at hW
-  exact ⟨by norm_num, by norm_num, hW⟩
+  simp only [h, defierModel_waldEstimand_eq_armSums]
+  simp only [← cond_arm_integral, hd1, hd0, hy1, hy0]
+  norm_num
 
 example (z : Bool) :
     (∫ ω, defierModel.outcome z true ω - defierModel.outcome z false ω
@@ -102,7 +97,7 @@ example (z : Bool) :
     (defierModel_potentials _ _ _ _).2]
   norm_num [defierModel_compliers, Set.indicator]
 
--- Client: extract nonidentification from the two exact values.
+-- Client: the Wald identity fails in this model without monotonicity.
 example (z : Bool) : defierModel.waldEstimand defierLaw ≠
     ∫ ω, defierModel.outcome z true ω - defierModel.outcome z false ω
       ∂defierLaw[|defierModel.compliers] := by
