@@ -1,0 +1,184 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.NumberTheory.ModularForms.EisensteinHecke
+public import MathlibExt.LinearAlgebra.Eigenspace.JointEigenvectors
+public import MathlibExt.NumberTheory.ModularForms.EigenformWith
+public import MathlibExt.NumberTheory.ModularForms.TypeKEpsilon
+
+/-!
+# The decomposition into cusp forms and Eisenstein series
+
+* `MetaMathlibExt.EisensteinBasis`: the decomposition of the forms of type `(k, ε)` into cusp forms
+  and Eisenstein series, stable under the Hecke operators, as an explicit hypothesis on
+  `q`-coefficients.
+* `MetaMathlibExt.EisensteinBasis.EisData.isHeckeRec`: the coefficients of the Eisenstein series
+  satisfy the Hecke recurrence with eigenvalue `ψ(p) + φ(p) p^{k-1}`.
+* `MetaMathlibExt.EisensteinBasis.eq_zero_of_qCoeff_eq_zero`: a form of nonzero weight whose
+  coefficients `a_n`, `n ≥ 1`, vanish is `0`.
+-/
+
+@[expose] public section
+open CongruenceSubgroup ModularFormClass UpperHalfPlane MetaMathlibExt.HeckeMultiplicative
+  MetaMathlibExt.EisensteinHecke
+open scoped MatrixGroups
+
+namespace MetaMathlibExt.EisensteinBasis
+
+-- The data of an Eisenstein series of type `(k, ε)` on `Γ₀(N)`: characters `ψ` mod `u` and `φ` mod
+-- `v` with `ψ φ = ε` mod `N`, a level-raising factor `t`, and, for `e2`, the combination
+-- `E(q) - t E(q^t)` (the series `E₂(q) - t E₂(q^t)` of weight two).
+structure EisData (N : ℕ) (ε : DirichletCharacter ℂ N) where
+  u : ℕ
+  v : ℕ
+  t : ℕ
+  ψ : DirichletCharacter ℂ u
+  φ : DirichletCharacter ℂ v
+  hu : u ∣ N
+  hv : v ∣ N
+  ht : t ∣ N
+  mul_eq : ψ.changeLevel hu * φ.changeLevel hv = ε
+  e2 : Bool
+
+variable {N : ℕ} {ε : DirichletCharacter ℂ N}
+
+-- The `n`-th `q`-coefficient, `n ≥ 1`, of the Eisenstein series with data `D`.
+noncomputable def EisData.coeff (D : EisData N ε) (k n : ℕ) : ℂ :=
+  if D.e2 then eisCoeff k D.ψ D.φ n -
+      D.t * (if D.t ∣ n then eisCoeff k D.ψ D.φ (n / D.t) else 0)
+  else if D.t ∣ n then eisCoeff k D.ψ D.φ (n / D.t) else 0
+
+-- Its Hecke eigenvalue at `p`: `ψ(p) + φ(p) p^{k-1}`.
+noncomputable def EisData.eigenvalue (D : EisData N ε) (k p : ℕ) : ℂ :=
+  D.ψ (p : ZMod D.u) + D.φ (p : ZMod D.v) * (p : ℂ) ^ (k - 1)
+
+/-- **The decomposition of the forms of type `(k, ε)` into cusp forms and Eisenstein series**, as
+an explicit hypothesis, stated on `q`-coefficients. For `N ≥ 1`, `k ≥ 1` and a Dirichlet character
+`ε` mod `N`:
+
+1. every form `f` of type `(k, ε)` on `Γ₀(N)` is a cusp form `g` of type `(k, ε)` plus a finite
+   combination of Eisenstein series: for `n ≥ 1`, `a_n(f) = a_n(g) + ∑_i y_i c_i(n)`, where each
+   `c_i` is the coefficient sequence `n ↦ σ^{ψ,φ}_{k-1}(n/t)` (zero unless `t ∣ n`) of
+   `E_k^{ψ,φ}(q^t)` with `ψ φ = ε`, or the combination `E_k^{ψ,φ}(q) - t E_k^{ψ,φ}(q^t)`;
+2. the sum is direct: a cusp form of type `(k, ε)` whose coefficients are such a combination is `0`;
+3. the cusp forms of type `(k, ε)` are stable under the Hecke operator `T_p`, `p ∤ N`, acting on
+   `q`-coefficients by `a_n ↦ a_{pn} + ε(p) p^{k-1} a_{n/p}`.
+
+This is the decomposition `M_k(N, ε) = E_k(N, ε) ⊕ S_k(N, ε)` as modules over the Hecke algebra,
+with the basis of `E_k(N, ε)` of the series `E_k^{ψ,φ}(q^t)` (and `E₂(q) - t E₂(q^t)`). These
+Eisenstein series, and this decomposition, are not in Lean.
+
+Source: W. Stein, *Modular Forms, a Computational Approach*, Graduate Studies in Mathematics 79,
+AMS (2007), author's copy <https://wstein.org/books/modform/stein-modform.pdf>: §5.1, p. 83, for
+the decomposition as modules over the Hecke algebra, and §5.3, Theorems 5.8 and 5.9, p. 88, for the
+basis (stated there from T. Miyake, *Modular Forms*, Springer (1989), Chapter 7); P. Deligne and
+J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,
+§1.9, p. 510. -/
+def _root_.MetaMathlibExt.EisensteinBasis (k : ℕ) (N : ℕ) [NeZero N]
+    (ε : DirichletCharacter ℂ N) : Prop :=
+  (∀ f : ModularForm (Gamma1 N) k, ModularForm.HasNebentypus ε f →
+    ∃ (g : CuspForm (Gamma1 N) k) (m : ℕ) (D : Fin m → EisData N ε) (y : Fin m → ℂ),
+      CuspForm.HasNebentypus ε g ∧
+        ∀ n, n ≠ 0 → qCoeff f n = qCoeff g n + ∑ i, y i * (D i).coeff k n) ∧
+  (∀ (g : CuspForm (Gamma1 N) k) (m : ℕ) (D : Fin m → EisData N ε) (y : Fin m → ℂ),
+    CuspForm.HasNebentypus ε g → (∀ n, n ≠ 0 → qCoeff g n = ∑ i, y i * (D i).coeff k n) →
+      ⇑g = 0) ∧
+  (∀ g : CuspForm (Gamma1 N) k, CuspForm.HasNebentypus ε g → ∀ p : ℕ, p.Prime → ¬p ∣ N →
+    ∃ g' : CuspForm (Gamma1 N) k, CuspForm.HasNebentypus ε g' ∧ ∀ n, qCoeff g' n =
+      qCoeff g (p * n) + ε (p : ZMod N) * (p : ℂ) ^ (k - 1) *
+        (if p ∣ n then qCoeff g (n / p) else 0))
+
+-- `ε(p) = ψ(p) φ(p)` at primes `p ∤ N`.
+theorem EisData.eps_eq (D : EisData N ε) {p : ℕ} (hp : p.Prime) (hpN : ¬p ∣ N) [NeZero N] :
+    ε (p : ZMod N) = D.ψ (p : ZMod D.u) * D.φ (p : ZMod D.v) := by
+  have hu : IsUnit (p : ZMod N) :=
+    (ZMod.isUnit_iff_coprime p N).2 ((Nat.Prime.coprime_iff_not_dvd hp).2 hpN)
+  have h := congrArg (fun χ : DirichletCharacter ℂ N => χ (hu.unit : ZMod N)) D.mul_eq
+  rw [MulChar.mul_apply, DirichletCharacter.changeLevel_eq_cast_of_dvd,
+    DirichletCharacter.changeLevel_eq_cast_of_dvd, IsUnit.unit_spec, ZMod.cast_natCast D.hu,
+    ZMod.cast_natCast D.hv] at h
+  exact h.symm
+
+-- The coefficients of an Eisenstein series satisfy the Hecke recurrence of type `(k, ε)` at
+-- `p ∤ N`, with eigenvalue `ψ(p) + φ(p) p^{k-1}`.
+theorem EisData.isHeckeRec [NeZero N] (D : EisData N ε) (k : ℕ) :
+    IsHeckeRec (D.eigenvalue k) (fun p => ε (p : ZMod N) * (p : ℂ) ^ (k - 1)) N
+      (D.coeff k) := by
+  have hbase : IsHeckeRec (D.eigenvalue k) (fun p => ε (p : ZMod N) * (p : ℂ) ^ (k - 1)) N
+      (eisCoeff k D.ψ D.φ) := fun p hp hpN n => by
+    have h := isHeckeRec_eisCoeff (k := k) (ψ := D.ψ) (φ := D.φ) p hp
+      (fun h => hpN ((Nat.Prime.dvd_mul hp).1 h |>.elim (fun h => h.trans D.hu)
+        (fun h => h.trans D.hv))) n
+    dsimp only at h ⊢
+    rw [EisData.eigenvalue, D.eps_eq hp hpN]
+    linear_combination h
+  have hr := isHeckeRec_raise D.ht hbase
+  rcases hD : D.e2 with _ | _
+  · have : D.coeff k = fun n => if D.t ∣ n then eisCoeff k D.ψ D.φ (n / D.t) else 0 := by
+      funext n; simp [EisData.coeff, hD]
+    rw [this]; exact hr
+  · have : D.coeff k = eisCoeff k D.ψ D.φ +
+        (-(D.t : ℂ)) • fun n => if D.t ∣ n then eisCoeff k D.ψ D.φ (n / D.t) else 0 := by
+      funext n; simp [EisData.coeff, hD, sub_eq_add_neg]
+    rw [this]; exact isHeckeRec_add hbase (isHeckeRec_smul _ hr)
+
+-- A form of weight `k ≥ 1` on `Γ₁(N)` whose `q`-coefficients `a_n`, `n ≥ 1`, vanish is `0`.
+theorem eq_zero_of_qCoeff_eq_zero [NeZero N] {k : ℤ} (hk : k ≠ 0)
+    (f : ModularForm (Gamma1 N) k) (hf : ∀ n, n ≠ 0 → qCoeff f n = 0) : ⇑f = 0 := by
+  have h1 : (1 : ℝ) ∈ ((Gamma1 N : Subgroup SL(2, ℤ)) : Subgroup (GL (Fin 2) ℝ)).strictPeriods := by
+    rw [strictPeriods_Gamma1]; exact AddSubgroup.mem_zmultiples 1
+  have hconst : ∀ τ, f τ = qCoeff f 0 := fun τ => by
+    have hs := ModularForm.hasSum_qExpansion f one_pos h1 τ
+    refine hs.unique ?_
+    convert hasSum_single (f := fun m => (PowerSeries.coeff m) (qExpansion 1 ⇑f) *
+      Function.Periodic.qParam 1 ↑τ ^ m) 0 (fun m hm => by
+        rw [show (PowerSeries.coeff m) (qExpansion 1 ⇑f) = qCoeff f m from rfl, hf m hm,
+          zero_mul]) using 1
+    simp [qCoeff]
+  set γ : SL(2, ℤ) := ⟨!![1, 0; (N : ℤ), 1], by simp [Matrix.det_fin_two]⟩
+  have hγ : γ ∈ Gamma1 N := by
+    rw [Gamma1_mem]; simp [γ]
+  set τ : ℍ := UpperHalfPlane.I
+  have h := SlashInvariantForm.slash_action_eqn_SL'' f hγ τ
+  have hden : UpperHalfPlane.denom (Matrix.SpecialLinearGroup.toGL
+      ((Matrix.SpecialLinearGroup.map (Int.castRingHom ℝ)) γ)) (τ : ℂ) = N * Complex.I + 1 := by
+    have e10 : ((γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0) = N := rfl
+    have e11 : ((γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1) = 1 := rfl
+    have h0 : UpperHalfPlane.denom (Matrix.SpecialLinearGroup.toGL
+        ((Matrix.SpecialLinearGroup.map (Int.castRingHom ℝ)) γ)) (τ : ℂ) =
+        (((γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 : ℤ) : ℂ) * (τ : ℂ) +
+          (((γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1 : ℤ) : ℂ) := by
+      simp [UpperHalfPlane.denom]
+    rw [h0, e10, e11]
+    simp [τ]
+  rw [hden, hconst, hconst] at h
+  have hne : (N * Complex.I + 1 : ℂ) ^ k ≠ 1 := by
+    intro h'
+    have := congrArg norm h'
+    rw [norm_zpow, norm_one] at this
+    have hgt : 1 < ‖(N * Complex.I + 1 : ℂ)‖ := by
+      have hN : (1 : ℝ) ≤ N := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (NeZero.ne N)
+      rw [Complex.norm_eq_sqrt_sq_add_sq]
+      simp only [Complex.add_re, Complex.mul_re, Complex.natCast_re, Complex.I_re, mul_zero,
+        Complex.natCast_im, Complex.I_im, mul_one, sub_zero, Complex.one_re, Complex.add_im,
+        Complex.mul_im, add_zero, Complex.one_im, zero_add]
+      rw [Real.lt_sqrt (by norm_num : (0 : ℝ) ≤ 1)]
+      nlinarith
+    rcases lt_or_gt_of_ne hk with hk | hk
+    · exact absurd this (ne_of_lt (zpow_lt_one_of_neg₀ hgt hk))
+    · exact absurd this (ne_of_gt (one_lt_zpow₀ hgt hk))
+  have h0 : qCoeff f 0 = 0 := by
+    have : (1 - (N * Complex.I + 1 : ℂ) ^ k) * qCoeff f 0 = 0 := by
+      rw [sub_mul, one_mul, ← h, sub_self]
+    exact (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 (Ne.symm hne))
+  funext τ
+  rw [hconst, h0, Pi.zero_apply]
+
+end MetaMathlibExt.EisensteinBasis
