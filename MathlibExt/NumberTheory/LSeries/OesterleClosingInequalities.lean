@@ -200,7 +200,7 @@ theorem oesterle_closing_inequalities {M : ℝ} (hM : 0 < M) {W : Set ℂ} {Ψ' 
   have hC1 : ∑ q ∈ reducedFormsOfDiscriminant (-(d : ℤ)), ((q.1 : ℝ))⁻¹ ≤
       α₁ * ∏ p ∈ Pd, (1 + 1 / (p : ℝ)) := (sum_inv_reducedForms_first_le hD hd4).2
   -- Lemme 1
-  obtain ⟨L1, L2, L3⟩ := oesterle_lemme_one hD (by rw [hnat]; exact hd4) fun n _ => h132 n
+  obtain ⟨L1, L2, L3⟩ := oesterle_lemme_one hD (by rw [hnat]; exact hd4)
   rw [hnat] at L1 L2 L3
   have hdvd : ∀ p : ℕ, p.Prime → (kroneckerSym (-(d : ℤ)) p = 0 ↔ p ∣ d) := fun p hp => by
     rw [(kroneckerSym_prime_facts hp).1, Int.dvd_neg, Int.natCast_dvd_natCast]
