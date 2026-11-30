@@ -27,15 +27,18 @@ solve Kakuma's auxiliary equation (3). The bound `a * lam ^ p < a + p * d` for
 * Hiroaki Kakuma, *Irreducibility of Polynomials with Coefficients in a Positive Arithmetic
   Progression*, INTEGERS 26 (2026), Article A92, pp. 7–8, Proposition 4; p. 5, Lemmas 2 and 3.
   https://math.colgate.edu/~integers/aa92/aa92.pdf
-* The factorization of the cubic at the rational comparison point follows `upper_at_last` in
-  `MathlibExt.Algebra.Polynomial.ArithmeticProgressionAuxiliaryFloor`, proposed in
-  https://github.com/facebookresearch/atlas-lean/pull/8083.
+* The cubic factorization and monotonicity comparison, normalization by `a`, and weighted AM–GM
+  interpolation are adapted from #8083 (https://github.com/facebookresearch/atlas-lean/pull/8083),
+  specifically `upper_at_last` and the upper-bound argument in
+  `arithProgPoly_floor_lam_pow_eq_of_eight` in
+  `MathlibExt.Algebra.Polynomial.ArithmeticProgressionAuxiliaryFloor`. Here the monotonicity
+  comparison uses the cubic divided by its positive argument.
 -/
 
 namespace MetaMathlibExt
 
 -- Compare the normalized cubic to its value at the rational lower bound for the root.
-private theorem auxiliaryCubic_pos {u t x : ℝ} (hu : 0 < u) (ht : 0 < t) (ht₁ : t ≤ 1)
+private theorem auxiliary_cubic_pos {u t x : ℝ} (hu : 0 < u) (ht : 0 < t) (ht₁ : t ≤ 1)
     (hcut : u + 2 * t < 2) (hx : (2 + (u + 2 * t)) / (2 + u) < x) :
     0 < (1 + u) * (x ^ 3 + (1 - t) * x ^ 2) - (1 + (u + 2 * t)) * x - (1 + (u + t)) := by
   let v := u + 2 * t
@@ -45,12 +48,9 @@ private theorem auxiliaryCubic_pos {u t x : ℝ} (hu : 0 < u) (ht : 0 < t) (ht�
   have hv : 0 < v := by dsimp only [v]; positivity
   have hv₂ : v < 2 := hcut
   have hden : 0 < 2 + u := by positivity
-  have hy : 1 ≤ y := by
-    apply (le_div_iff₀ hden).2
-    dsimp only [v]
-    linarith
+  have hy : 0 < y := div_pos (by positivity) hden
   have hyx : y < x := hx
-  have hx₁ : 1 ≤ x := hy.trans hyx.le
+  have hx' : 0 < x := hy.trans hyx
   have hNy : 0 < N y := by
     have hid : N y * (2 + u) ^ 3 = u * t * ((2 + u) * (4 - v ^ 2) + 4 * t ^ 2) := by
       dsimp only [N, y, v]
@@ -62,22 +62,16 @@ private theorem auxiliaryCubic_pos {u t x : ℝ} (hu : 0 < u) (ht : 0 < t) (ht�
         _ = _ := by ring
     have hpos : 0 < N y * (2 + u) ^ 3 := by rw [hid]; positivity
     exact pos_of_mul_pos_left hpos (by positivity)
-  have hsum : 3 ≤ x ^ 2 + x * y + y ^ 2 + (1 - t) * (x + y) := by
-    have hxx : (1 : ℝ) ^ 2 ≤ x ^ 2 := by gcongr
-    have hxy : (1 : ℝ) * 1 ≤ x * y := by gcongr
-    have hyy : (1 : ℝ) ^ 2 ≤ y ^ 2 := by gcongr
-    have htxy := mul_nonneg (sub_nonneg.mpr ht₁) (show 0 ≤ x + y by linarith)
-    linarith only [hxx, hxy, hyy, htxy]
-  have hinc : 0 < (1 + u) * (x ^ 2 + x * y + y ^ 2 + (1 - t) * (x + y)) - (1 + v) := by
-    have hweighted := mul_le_mul_of_nonneg_left hsum (show 0 ≤ 1 + u by positivity)
-    linarith only [hweighted, hu, hv₂]
-  have hdiff : N x - N y = (x - y) *
-      ((1 + u) * (x ^ 2 + x * y + y ^ 2 + (1 - t) * (x + y)) - (1 + v)) := by
+  -- After division by the positive argument, the comparison is termwise.
+  have hratio (z : ℝ) (hz : 0 < z) : N z / z =
+      (1 + u) * (z ^ 2 + (1 - t) * z) - (1 + v) - (1 + (u + t)) / z := by
     dsimp only [N]
-    ring
-  apply hNy.trans
-  rw [← sub_pos, hdiff]
-  exact mul_pos (sub_pos.mpr hyx) hinc
+    field_simp [hz.ne']
+  have hmono : N y / y ≤ N x / x := by
+    rw [hratio y hy, hratio x hx']
+    have ht₀ : 0 ≤ 1 - t := sub_nonneg.mpr ht₁
+    gcongr
+  exact (div_pos_iff_of_pos_right hx').mp ((div_pos hNy hy).trans_le hmono)
 
 /-- **Strict upper bound on floors at powers of the auxiliary root.** Let $m \ge 2$, let $a$, $d$
 be natural numbers with $d > 0$ and $(m + 1)d < 2a$, and let $\lambda > 0$ be a real number with
@@ -123,7 +117,7 @@ public theorem arithProgPoly_floor_lam_pow_lt {m a d : ℕ} (hm : 2 ≤ m) (hd :
   have hu : 0 < u := mul_pos hn' ht
   have hv : u + 2 * t = ((m : ℝ) + 1) * t := by dsimp only [u]; rw [hcast]; ring
   have hw : u + t = (m : ℝ) * t := by dsimp only [u]; rw [hcast]; ring
-  have hN := auxiliaryCubic_pos hu ht ht₁ (hv.trans_lt hcut) (x := lam) (by
+  have hN := auxiliary_cubic_pos hu ht ht₁ (hv.trans_lt hcut) (x := lam) (by
     rw [hv]
     simpa only [u, hcast] using hrat)
   rw [hv, hw] at hN
