@@ -10,7 +10,7 @@ The statement holds for every nondegenerate triangle. When the angle at $B$ is r
 
 ## Proof sketch
 
-The sources state the result without proof; the standard argument is an angle chase. Write $\beta = \angle ABC$. The central angle $\angle AOC$ is $2\beta$ when $\beta \le \pi/2$ and $2\pi - 2\beta$ otherwise, so the isosceles triangle $AOC$ has base angle $\angle OAC = |\pi/2 - \beta|$; when $H_A \ne B$ the right triangle $ABH_A$ has angle $\beta$ or $\pi - \beta$ at $B$, as $\beta$ is acute or obtuse, which gives $\angle BAH_A = |\pi/2 - \beta|$ as well; checking on which side of the lines $AB$ and $AC$ the points $H_A$ and $O$ lie shows that the reflection in the bisector maps the line $AH_A$ to the line $AO$. The central angle theorem (both cases), the angle sum and the isosceles base angles are Mathlib results listed in the [triangle geometry reading guide](../reading-guide.md).
+Zhao states the result without proof; Johnson derives it from the angles at the circumcenter, with the same case split for an obtuse angle (§§252–253). The argument is an angle chase. Write $\beta = \angle ABC$. The central angle $\angle AOC$ is $2\beta$ when $\beta \le \pi/2$ and $2\pi - 2\beta$ otherwise, so the isosceles triangle $AOC$ has base angle $\angle OAC = |\pi/2 - \beta|$; when $H_A \ne B$ the right triangle $ABH_A$ has angle $\beta$ or $\pi - \beta$ at $B$, as $\beta$ is acute or obtuse, which gives $\angle BAH_A = |\pi/2 - \beta|$ as well; checking on which side of the lines $AB$ and $AC$ the points $H_A$ and $O$ lie shows that the reflection in the bisector maps the line $AH_A$ to the line $AO$. The central angle theorem (both cases), the angle sum and the isosceles base angles are Mathlib results listed in the [triangle geometry reading guide](../reading-guide.md).
 
 ## Depends on
 
@@ -22,5 +22,7 @@ None among the graph's pages; the proof sketch above names the classical facts a
 
 ## Sources
 
+- Roger A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, Boston, 1929, §252 and §253 a, pp. 162–163, https://archive.org/details/bwb_P9-AFM-481.
+- Paul Yiu, *Introduction to the Geometry of the Triangle*, lecture notes, Florida Atlantic University, version 13.0411, April 2013, §5.1.1, Example 3, p. 62, https://web.archive.org/web/20230418101349/http://math.fau.edu/Yiu/YIUIntroductionToTriangleGeometry130411.pdf.
 - Wikipedia, *Isogonal conjugate*, revision 1358482870, https://en.wikipedia.org/w/index.php?title=Isogonal_conjugate&oldid=1358482870.
 - Yufei Zhao, *Lemmas in Euclidean Geometry*, IMO training notes, 2007, Lemma 10 (O and H are isogonal conjugates), https://yufeizhao.com/olympiad/geolemmas.pdf.

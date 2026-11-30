@@ -8,7 +8,7 @@ $$
 
 with equality if and only if $a = b = c$.
 
-The inequality follows from the Hadwiger–Finsler inequality by dropping the nonnegative squared differences; equality in it forces $a = b = c$, and an equilateral triangle of side $a$ has area $\sqrt{3} a^2 / 4$, which gives equality.
+The inequality follows from the Hadwiger–Finsler inequality by dropping the nonnegative squared differences. By inequality (1) of the cited article, $a^2 + b^2 + c^2 - 4\sqrt3\,\Delta \ge (a-b)^2 + (b-c)^2 + (c-a)^2$, so equality forces $a = b = c$; conversely an equilateral triangle of side $a$ has $\Delta = \sqrt3\,a^2/4$, which gives equality.
 
 ## Depends on
 
@@ -20,5 +20,6 @@ None among the graph's pages: the statement uses only the side lengths and the a
 
 ## Sources
 
+- D. Ş. Marinescu, M. Monea, M. Opincariu and M. Stroe, Note on Hadwiger–Finsler's inequalities, *Journal of Mathematical Inequalities* 6 (2012), no. 1, 57–64, §2.1 and inequality (1), https://files.ele-math.com/articles/jmi-06-05.pdf.
 - Wikipedia, *Weitzenböck's inequality*, revision 1363842456, https://en.wikipedia.org/w/index.php?title=Weitzenb%C3%B6ck%27s_inequality&oldid=1363842456.
 - Wikipedia, *Hadwiger–Finsler inequality*, revision 1373522519, section on related inequalities, https://en.wikipedia.org/w/index.php?title=Hadwiger%E2%80%93Finsler_inequality&oldid=1373522519.

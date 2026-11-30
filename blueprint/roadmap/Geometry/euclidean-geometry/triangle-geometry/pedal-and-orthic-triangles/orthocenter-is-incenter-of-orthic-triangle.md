@@ -22,4 +22,6 @@ None among the graph's pages; the proof sketch above names the classical facts a
 
 ## Sources
 
+- Roger A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, Boston, 1929, §253 d, p. 163, https://archive.org/details/bwb_P9-AFM-481.
+- Kiran S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, Fact 7.3.2, p. 59, where the hypothesis that the triangle is acute is left implicit, https://kskedlaya.org/geometryunbound/gu-060118.pdf.
 - Wikipedia, *Orthocenter*, revision 1368357951, section on the orthic triangle, https://en.wikipedia.org/w/index.php?title=Orthocenter&oldid=1368357951.

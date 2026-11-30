@@ -12,11 +12,11 @@ $$
 \cot \omega = \cot \alpha + \cot \beta + \cot \gamma.
 $$
 
-The source labels the vertices counterclockwise; with unoriented angles and an interior point the condition is invariant under reflection, so the statement holds for either orientation. Applied to the ordering $A$, $C$, $B$ it gives the second Brocard point, with $\angle QAC = \angle QCB = \angle QBA$, and the same angle $\omega$, since the right-hand side of the formula is symmetric. For an equilateral triangle both Brocard points are the center and $\omega = \pi/6$.
+The Wikipedia article labels the vertices counterclockwise; with unoriented angles and an interior point the condition is invariant under reflection, so the statement holds for either orientation. Applied to the ordering $A$, $C$, $B$ it gives the second Brocard point, with $\angle QAC = \angle QCB = \angle QBA$, and the same angle $\omega$, since the right-hand side of the formula is symmetric. For an equilateral triangle both Brocard points are the center and $\omega = \pi/6$.
 
 ## Proof sketch
 
-The source asserts that three circles, each through two vertices and tangent to a side at one of them, meet in $P$, and states the formula for $\cot \omega$; it proves neither, nor the uniqueness. The standard argument identifies the common point by the tangent–chord angle theorem and derives the formula from the laws of sines and cosines in the triangles $PAB$, $PBC$, $PCA$; these are Mathlib results, the tangent–chord theorem in oriented form, listed in the [triangle geometry reading guide](../reading-guide.md).
+Johnson proves existence and uniqueness by showing that such a point lies on three circles, each through two vertices and tangent to a side at one of them, which meet in a single interior point (§433), and derives the formula for $\cot \omega$ from the feet of the perpendiculars to a side (§434). The tangent–chord angle theorem behind the first step is a Mathlib result, in oriented form, listed in the [triangle geometry reading guide](../reading-guide.md).
 
 ## Depends on
 
@@ -28,4 +28,6 @@ None among the graph's pages; the proof sketch above names the classical facts a
 
 ## Sources
 
+- Roger A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, Boston, 1929, §§433–434, pp. 264–266, https://archive.org/details/bwb_P9-AFM-481.
+- Kiran S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, §7.6, Fact 7.6.1, p. 61, https://kskedlaya.org/geometryunbound/gu-060118.pdf.
 - Wikipedia, *Brocard points*, revision 1320682382, section on the definition, https://en.wikipedia.org/w/index.php?title=Brocard_points&oldid=1320682382.

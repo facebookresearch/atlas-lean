@@ -14,7 +14,7 @@ $$
 
 So $I$, $G$ and $N$ lie on one line, the Nagel line, with $G$ on the segment $IN$ and $|GN| = 2 |IG|$. The lines $AE_A$ and $BE_B$ do meet, since they join vertices to interior points of the opposite sides. The three points coincide exactly when $I = G$, which happens exactly for an equilateral triangle; otherwise they are distinct.
 
-The sources give the two barycentric coordinate triples, $(s - a : s - b : s - c)$ for the Nagel point and $(a : b : c)$ for the incenter, and the collinearity; the vector identity is the computation $3G - 2I = N$ from them.
+Yiu gives the two barycentric coordinate triples, $(s - a : s - b : s - c)$ for the Nagel point and $(a : b : c)$ for the incenter (§3.1.1, §3.2.2), and Johnson proves the collinearity with $|GN| = 2|IG|$ (§361); the vector identity is the computation $3G - 2I = N$ from the coordinates.
 
 ## Proof sketch
 
@@ -31,5 +31,7 @@ None among the graph's pages: the statement uses only the excircles, their touch
 
 ## Sources
 
+- Roger A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, Boston, 1929, §361, p. 225, https://archive.org/details/bwb_P9-AFM-481.
+- Paul Yiu, *Introduction to the Geometry of the Triangle*, lecture notes, Florida Atlantic University, version 13.0411, April 2013, §3.1.1, Example 2, and §3.2.2, pp. 25 and 30, https://web.archive.org/web/20230418101349/http://math.fau.edu/Yiu/YIUIntroductionToTriangleGeometry130411.pdf.
 - Wikipedia, *Nagel point*, revision 1338623414, sections on the relation to other triangle centers and on barycentric coordinates, https://en.wikipedia.org/w/index.php?title=Nagel_point&oldid=1338623414.
 - Wikipedia, *Incircle and excircles*, revision 1373073045, section on barycentric coordinates of the incenter, https://en.wikipedia.org/w/index.php?title=Incircle_and_excircles&oldid=1373073045.

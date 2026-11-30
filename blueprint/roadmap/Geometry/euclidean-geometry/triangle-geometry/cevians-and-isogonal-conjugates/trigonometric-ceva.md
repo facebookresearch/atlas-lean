@@ -10,7 +10,7 @@ All six angles lie strictly between $0$ and $\pi$, so every sine is positive and
 
 ## Proof sketch
 
-By the law of sines in the triangles $ABD$ and $ADC$, $|BD| / |DC| = (c \sin \angle BAD) / (b \sin \angle DAC)$, and similarly at $B$ and $C$; the product of the three ratios is therefore the quotient of the two sides of the displayed identity. Ceva's theorem and the law of sines are Mathlib results listed in the [triangle geometry reading guide](../reading-guide.md); the converse of Ceva's theorem gives the other direction. This route is the standard one; the cited page argues with areas instead.
+By the law of sines in the triangles $ABD$ and $ADC$, $|BD| / |DC| = (c \sin \angle BAD) / (b \sin \angle DAC)$, and similarly at $B$ and $C$; the product of the three ratios is therefore the quotient of the two sides of the displayed identity. Ceva's theorem and the law of sines are Mathlib results listed in the [triangle geometry reading guide](../reading-guide.md); the converse of Ceva's theorem gives the other direction. This route is the standard one; the Cut the Knot page argues with areas instead.
 
 ## Depends on
 
@@ -22,4 +22,6 @@ None among the graph's pages: the statement uses only points, segments and unori
 
 ## Sources
 
+- Kiran S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, Fact 5.1.2, p. 42, https://kskedlaya.org/geometryunbound/gu-060118.pdf.
+- Roger A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, Boston, 1929, §216, p. 147, https://archive.org/details/bwb_P9-AFM-481.
 - Alexander Bogomolny, *Trigonometric Form of Ceva's Theorem*, Cut the Knot, accessed 2026-11-30, https://www.cut-the-knot.org/triangle/TrigCeva.shtml.
