@@ -10,7 +10,7 @@
 
 ## Depends on
 
-- [Dirichlet distribution](../../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
+- [Dirichlet distribution](../../../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
 
 ## Proof sketch
 

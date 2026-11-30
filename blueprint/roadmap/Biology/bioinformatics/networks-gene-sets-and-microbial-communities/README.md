@@ -10,3 +10,4 @@ Network, gene-set and multivariate analyses of high-throughput biological data: 
 - [Zero-inflated autoregressive models of microbial dynamics](zero-inflated-autoregressive-models-of-microbial-dynamics/README.md)
 - [Three-way similarity networks](three-way-similarity-networks/README.md)
 - [Compression-based metabolic network alignment](compression-based-metabolic-network-alignment/README.md)
+- [Statistical and combinatorial analysis of genomic data](statistical-and-combinatorial-genomic-data-analysis/README.md)

@@ -24,7 +24,7 @@ $$[x^r]f(x^a)^b = \begin{cases} 1, & b = r = 0,\\ \binom{r/a - 1}{b - 1}, & b \g
 
 ## Depends on
 
-- [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
+- [Euler's totient function](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
 
 ## Proof sketch
 
