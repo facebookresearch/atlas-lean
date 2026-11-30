@@ -9,22 +9,25 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.SBISequence
-public import Mathlib.CategoryTheory.Abelian.FunctorCategory
+public import Mathlib.CategoryTheory.Limits.Shapes.ZeroMorphisms
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Zero
 public import Mathlib.CategoryTheory.Limits.Connected
 public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 
 /-!
 # Functorial colimits of SBI diagrams
 
-The ordinary and cyclic homology families of an SBI diagram can be transported
-by an additive functor. A diagram of SBI diagrams can therefore be regarded as
+The ordinary and cyclic families of an SBI diagram can be transported by a
+zero-preserving functor. A diagram of SBI diagrams can therefore be regarded as
 one SBI diagram in a functor category, then mapped by the native colimit functor.
 Its inclusion, periodicity and connecting maps are the colimits of the original
 maps. The structure used throughout is the existing NatSBIDiagram.
 
 Connected colimits of a constant SBI diagram are canonically that diagram.
 Exactness transports through an earned SBI-diagram isomorphism. These statements
-keep the indexing and coefficient-category universes independent.
+keep the indexing and coefficient-category universes independent. The native
+colimit functor preserves zero morphisms because it is a left adjoint. Neither
+addition on morphisms nor an abelian category is required by this assembly.
 -/
 
 @[expose] public section
@@ -36,13 +39,13 @@ universe u v u' v' j j'
 
 namespace CategoryTheory.NatSBIDiagram
 
-section AdditiveTransport
+section ZeroPreservingTransport
 
-variable {C : Type u} [Category.{v} C] [Preadditive C]
-  {D : Type u'} [Category.{v'} D] [Preadditive D]
+variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+  {D : Type u'} [Category.{v'} D] [HasZeroMorphisms D]
 
-/-- An additive functor transports the actual I, S and B maps of an SBI diagram. -/
-def mapFunctor (F : C ⥤ D) [F.Additive] :
+/-- A zero-preserving functor transports the actual I, S and B maps of an SBI diagram. -/
+def mapFunctor (F : C ⥤ D) [F.PreservesZeroMorphisms] :
     NatSBIDiagram (A := C) ⥤ NatSBIDiagram (A := D) where
   obj X :=
     { H n := F.obj (X.H n)
@@ -65,22 +68,25 @@ def mapFunctor (F : C ⥤ D) [F.Additive] :
     apply hom_ext <;> intro n <;> exact F.map_comp _ _
 
 @[simp]
-theorem map_functor_obj_I (F : C ⥤ D) [F.Additive] (X : NatSBIDiagram (A := C)) (n : ℕ) :
+theorem map_functor_obj_I (F : C ⥤ D) [F.PreservesZeroMorphisms]
+    (X : NatSBIDiagram (A := C)) (n : ℕ) :
     ((mapFunctor F).obj X).I n = F.map (X.I n) := rfl
 
 @[simp]
-theorem map_functor_obj_S (F : C ⥤ D) [F.Additive] (X : NatSBIDiagram (A := C)) (n : ℕ) :
+theorem map_functor_obj_S (F : C ⥤ D) [F.PreservesZeroMorphisms]
+    (X : NatSBIDiagram (A := C)) (n : ℕ) :
     ((mapFunctor F).obj X).S n = F.map (X.S n) := rfl
 
 @[simp]
-theorem map_functor_obj_B (F : C ⥤ D) [F.Additive] (X : NatSBIDiagram (A := C)) (n : ℕ) :
+theorem map_functor_obj_B (F : C ⥤ D) [F.PreservesZeroMorphisms]
+    (X : NatSBIDiagram (A := C)) (n : ℕ) :
     ((mapFunctor F).obj X).B n = F.map (X.B n) := rfl
 
-end AdditiveTransport
+end ZeroPreservingTransport
 
 section IndexedDiagrams
 
-variable {C : Type u} [Category.{v} C] [Preadditive C]
+variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
   {J : Type j} [Category.{j'} J]
 
 /-- The existing SBI diagram in the functor category whose components are the indexed families. -/
@@ -114,13 +120,12 @@ end IndexedDiagrams
 
 section Colimits
 
-variable {C : Type u} [Category.{v} C] [Abelian C]
+variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
   {J : Type j} [Category.{j'} J] [HasColimitsOfShape J C]
 
 /-- Pointwise native colimits assemble the actual maps of indexed SBI diagrams. -/
 def colimitFunctor : (J ⥤ NatSBIDiagram (A := C)) ⥤ NatSBIDiagram (A := C) := by
-  letI : (colim (J := J) (C := C)).Additive :=
-    preservesFiniteColimits_le_additiveFunctor (J ⥤ C) C _ (by infer_instance)
+  letI : (colim (J := J) (C := C)).PreservesZeroMorphisms := by infer_instance
   exact indexingFunctor ⋙ mapFunctor (colim (J := J) (C := C))
 
 /-- The SBI diagram with ordinary and cyclic terms the native colimits of those terms. -/
@@ -217,7 +222,7 @@ end Colimits
 
 section Exactness
 
-variable {C : Type u} [Category.{v} C] [Abelian C]
+variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
 
 /-- Exactness transports along the actual I/S/B components of an SBI-diagram isomorphism. -/
 theorem exact_of_iso {X Y : NatSBIDiagram (A := C)} (e : X ≅ Y) (hX : X.Exact) : Y.Exact where
