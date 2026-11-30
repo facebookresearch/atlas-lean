@@ -136,8 +136,10 @@ private lemma signed_shuffle (a b : A) :
   classical
   have ho : shuffleSignZ ordered = 1 := by simp [shuffleSignZ, shuffleSign, ordered]
   have hc : shuffleSignZ crossing = -1 := by simp [shuffleSignZ, shuffleSign, crossing]
+  have hn : ordered ∉ ({crossing} : Finset (Shuffle 1 1)) := by
+    simpa only [Finset.mem_singleton] using ordered_ne_crossing
   simp only [signedRawShuffle, shuffles_univ,
-    Finset.sum_insert (by simpa only [Finset.mem_singleton] using ordered_ne_crossing),
+    Finset.sum_insert hn,
     Finset.sum_singleton,
     LinearMap.add_apply, LinearMap.smul_apply, ho, hc, one_smul, neg_one_smul]
   simp only [raw_ordered, raw_crossing, sub_eq_add_neg]
@@ -211,7 +213,7 @@ example : ((chainComplex ℚ A A).d 2 1).hom relation = 0 := by
   change ((chainComplex ℚ A A).d 2 1).hom relation ∈
     HomologicalComplex.ChainGradedPairing.positiveImages (pairing ℚ A A) 1 at h
   rw [HomologicalComplex.ChainGradedPairing.positiveImages_one] at h
-  exact Submodule.mem_bot.mp h
+  simpa only [Submodule.mem_bot] using h
 
 private abbrev degreeOneClass (m p : A) :=
   (rawPositiveRelations ℚ A A 1).mkQ
@@ -253,8 +255,15 @@ example : differentialCoordinate
 example : differentialCoordinate
     (properCotangentHomologyZeroEquiv ℚ A A (cotangentClass 1 (Polynomial.X ^ 2))) =
       (2 : A) * Polynomial.X := by
+  have hC : Polynomial.C (2 : ℚ) = (2 : A) := by
+    calc
+      _ = Polynomial.C ((1 : ℚ) + 1) :=
+        congrArg Polynomial.C
+          (show (2 : ℚ) = (1 : ℚ) + 1 from one_add_one_eq_two.symm)
+      _ = (1 : A) + 1 := by rw [map_add, map_one]
+      _ = (2 : A) := one_add_one_eq_two
   rw [cotangentCoordinate]
-  simp [Polynomial.derivative_X_sq, one_add_one_eq_two]
+  simp [Polynomial.derivative_X_sq, one_add_one_eq_two, hC]
 
 example : cotangentClass 1 Polynomial.X ≠ 0 := by
   intro h
@@ -306,9 +315,17 @@ example : ((1 : A) ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ
           ((1 : A) ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ
             (fun i => Fin.append (fun _ : Fin 1 => (Polynomial.X : A))
               Fin.elim0 (s.perm.symm i))) := by
-      simpa only [ULift.down_up, one_smul] using
+      have hNative := congrArg
+        (fun y : ((chainComplex ℚ A A).X (1 + 0)) =>
+          (show A ⊗[ℚ] TensorPower ℚ 1 A from y))
         (pairing_pair_tprod ℚ A A 1 0 (ULift.up (1 : A)) (1 : A)
           (fun _ : Fin 1 => (Polynomial.X : A)) Fin.elim0)
+      change L x =
+        ∑ s : Shuffle 1 0, shuffleSignZ s •
+          (((ULift.up (1 : A)).down • (1 : A)) ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ
+            (fun i => Fin.append (fun _ : Fin 1 => (Polynomial.X : A))
+              Fin.elim0 (s.perm.symm i))) at hNative
+      simpa only [ULift.down_up, one_smul] using hNative
     rw [hPair, Fintype.sum_unique]
     rw [Shuffle.eq_rightUnitShuffle (default : Shuffle 1 0), Shuffle.rightUnitShuffle_sign]
     simp only [one_smul, ULift.down_up]
