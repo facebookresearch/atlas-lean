@@ -1,0 +1,16 @@
+# Metabolic networks and constraint-based models
+
+Steady-state flux analysis of metabolic networks: flux cones with their elementary-vector and conformal decompositions, projected flux cones, flux coupling, the thermodynamic loop law, yield and specific-flux optimization, growth balance analysis, isotope-labeling (cumomer) networks, glycan assembly in the Golgi and the design of microbial consortia.
+
+- [Conformal decomposition into elementary vectors](conformal-decomposition-into-elementary-vectors/README.md)
+- [Cumomer labeling networks](cumomer-labeling-networks/README.md)
+- [Directed Steiner hypertrees for consortium design](directed-steiner-hypertrees-for-consortium-design/README.md)
+- [Flux coupling analysis](flux-coupling-analysis/README.md)
+- [Glycan assembly in Golgi compartments](glycan-assembly-in-golgi-compartments/README.md)
+- [Growth balance analysis](growth-balance-analysis/README.md)
+- [Projected flux cones](projected-flux-cones/README.md)
+- [Specific flux optimization by enzyme expression control](specific-flux-optimization-by-enzyme-expression-control/README.md)
+- [Thermodynamic loop law in constraint-based models](thermodynamic-loop-law-in-constraint-based-models/README.md)
+- [Yield optimization in constraint-based models](yield-optimization-in-constraint-based-models/README.md)
+
+- [Sets of organizational reactions](sets-of-organizational-reactions/README.md)

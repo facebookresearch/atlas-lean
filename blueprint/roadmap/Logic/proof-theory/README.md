@@ -17,7 +17,6 @@ Structural study of formal proofs and provability: sequent calculi, linear logic
 - [Substructural sequent calculi beyond classical linear logic](substructural-calculi-beyond-classical-linear-logic.md)
 
 - [Arithmetization of syntax and the diagonal lemma](arithmetization-of-syntax-and-the-diagonal-lemma.md)
-- [Logic of bunched implications](logic-of-bunched-implications.md)
 - [Reverse mathematics](reverse-mathematics.md)
 - [Craig interpolation for first-order logic](craig-interpolation-for-first-order-logic.md)
 - [Cut elimination for the classical sequent calculus LK](cut-elimination-for-the-classical-sequent-calculus.md)
@@ -25,6 +24,7 @@ Structural study of formal proofs and provability: sequent calculi, linear logic
 - [Simulations, Lower Bounds and Refutation Certificates](simulations-lower-bounds-and-refutation-certificates/README.md)
 - [Resolution Separations and Supercritical Trade-offs](resolution-separations-and-supercritical-tradeoffs/README.md)
 - [Stabbing Planes and Semi-Algebraic Branching](stabbing-planes-and-semi-algebraic-branching/README.md)
+- [Logic of bunched implications](bunched-implications-foundations/README.md)
 - [Resolution Trade-offs, Lifting and QBF](resolution-tradeoffs-lifting-and-qbf/README.md)
 - [Algebraic and Semialgebraic Proof Systems](algebraic-and-semialgebraic-proof-systems/README.md)
 - [Extended Frege and bounded arithmetic](extended-frege-and-bounded-arithmetic/README.md)
