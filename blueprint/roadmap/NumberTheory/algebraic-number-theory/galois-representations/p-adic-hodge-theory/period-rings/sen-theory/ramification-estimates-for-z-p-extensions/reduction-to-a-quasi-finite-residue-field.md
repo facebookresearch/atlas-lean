@@ -25,6 +25,8 @@ A good expansion states and links:
 2. the descent of $L/K$ to a finite totally ramified extension $L_1/K_1$ with $K_1$ finite over $W(k_0)[1/p]$, $K/K_1$ unramified and $L_1K = L$ (Fontaine–Ouyang cite Serre, *Local Fields*, Lemma 7, p. 89, not read here);
 3. a finite extension of a quasi-finite field is quasi-finite.
 
+The inputs these steps need are missing: neither Mathlib nor `main` has a theory of quasi-finite fields (Mathlib's `Algebra.QuasiFinite` is the finite-fibre notion for algebras, a different one), and steps 1 and 2 rest on J.-P. Serre, *Local Fields*, Exercise 3, p. 192, and Lemma 7, p. 89, as cited by Fontaine–Ouyang and not read here; step 3 has no source on this page yet.
+
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),

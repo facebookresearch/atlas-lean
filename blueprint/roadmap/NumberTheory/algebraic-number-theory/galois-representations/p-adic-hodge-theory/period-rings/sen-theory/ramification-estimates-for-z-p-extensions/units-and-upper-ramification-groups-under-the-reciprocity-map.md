@@ -18,6 +18,8 @@ A good expansion states and links:
 2. the image of $U_K^n$ under $\omega$ is the upper ramification group $G^n$ (Fontaine–Ouyang cite J.-P. Serre, *Local Fields*, Theorem 1, p. 228, not read here);
 3. the upper breaks of a finite abelian extension are integers (the Hasse–Arf theorem), so that $G^v = G^{\lceil v \rceil}$ for real $v \ge -1$, which the use of this lemma at real $v$ in Fontaine–Ouyang's proof of Proposition 1.85 needs.
 
+The inputs these steps need are missing: neither Mathlib nor `main` has local reciprocity over a complete discretely valued field with quasi-finite residue field, the image of the unit groups under it, or the Hasse–Arf theorem. Step 2 rests on J.-P. Serre, *Local Fields*, Theorem 1, p. 228, as cited by Fontaine–Ouyang and not read here.
+
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
