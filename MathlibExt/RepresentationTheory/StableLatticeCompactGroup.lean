@@ -87,8 +87,7 @@ discrete valuation and its valuation ring. Let `Φ` be a compact group whose mul
 separately continuous (for instance a compact topological group, such as `Gal(ℚ̄/ℚ)` with its Krull
 topology), and `ρ : Φ →* GL_n(K)` a continuous homomorphism. Then there is `P ∈ GL_n(K)` such that
 `P⁻¹ ρ(s) P ∈ GL_n(O)` (`integralGL O`: the matrix and its inverse have entries in `O`) for every
-`s ∈ Φ`. The columns of `P` are a basis of a `Φ`-stable `O`-lattice: the `O`-span of the columns of
-the `ρ(s_i)`, for finitely many cosets `s_i H` of the open subgroup `H = ρ⁻¹(GL_n(O))` covering `Φ`.
+`s ∈ Φ`. Equivalently, the columns of `P` are a basis of a `Φ`-stable `O`-lattice.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
 (1974), 507–530, §6.12, p. 523, for the `λ`-adic representation of an eigenform, and Remarque 6.4,
@@ -97,6 +96,10 @@ theorem exists_conj_mem_integralGL [TopologicalSpace K] (hO : IsOpen (O : Set K)
     [IsPrincipalIdealRing O] [IsFractionRing O K] {Φ : Type*} [Group Φ] [TopologicalSpace Φ]
     [CompactSpace Φ] [SeparatelyContinuousMul Φ] (ρ : Φ →* GL n K) (hρ : Continuous ρ) :
     ∃ P : GL n K, ∀ s : Φ, P⁻¹ * ρ s * P ∈ integralGL O := by
+  -- Proof: the open subgroup `H = ρ⁻¹(GL_n(O))` has finitely many cosets `s_i H` covering `Φ`.
+  -- The `O`-span `L` of the columns of the `ρ(s_i)` is a `Φ`-stable lattice, and the proof takes
+  -- for `P` a basis of `L`. This is the proof's choice of witness; the theorem asserts only the
+  -- conjugacy, which other matrices `P` may satisfy as well.
   classical
   set H : Subgroup Φ := (integralGL O (n := n)).comap ρ with hHdef
   have hH : IsOpen (H : Set Φ) := (isOpen_integralGL O hO).preimage hρ
