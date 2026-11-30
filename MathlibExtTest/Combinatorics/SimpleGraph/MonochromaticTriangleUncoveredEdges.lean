@@ -29,7 +29,12 @@ private def bipartite : Sym2 (Fin 7) → Fin 2 := Sym2.lift
 example : countedPairs bipartite =
     Finset.univ.filter (fun p : Fin 7 × Fin 7 => p.1 < 3 ∧ 3 ≤ p.2) := by decide +kernel
 
-example : (countedPairs bipartite).card = 12 := by decide +kernel
+example :
+    {e : Sym2 (Fin 7) | ∃ x y, x ≠ y ∧ e = s(x, y) ∧ ¬ InMonoTriangle bipartite x y}.ncard =
+      12 := by
+  calc
+    _ = (countedPairs bipartite).card := ncard_uncovered_edges_eq_card_ordered_pairs bipartite
+    _ = 12 := by decide +kernel
 
 -- On eight vertices colour 12 and the edges 0i (i ≥ 3) blue, and all other edges red.
 private def mixed (e : Sym2 (Fin 8)) : Fin 2 :=
@@ -40,7 +45,11 @@ private def mixed (e : Sym2 (Fin 8)) : Fin 2 :=
 example : countedPairs mixed =
     {(0, 1), (0, 2), (1, 2), (0, 3), (0, 4), (0, 5), (0, 6), (0, 7)} := by decide +kernel
 
-example : (countedPairs mixed).card = 8 := by decide +kernel
+example :
+    {e : Sym2 (Fin 8) | ∃ x y, x ≠ y ∧ e = s(x, y) ∧ ¬ InMonoTriangle mixed x y}.ncard = 8 := by
+  calc
+    _ = (countedPairs mixed).card := ncard_uncovered_edges_eq_card_ordered_pairs mixed
+    _ = 8 := by decide +kernel
 
 -- The public counting characterization allows this client without unfolding either predicate.
 example : (countedPairs bipartite).card ≤ 12 :=
