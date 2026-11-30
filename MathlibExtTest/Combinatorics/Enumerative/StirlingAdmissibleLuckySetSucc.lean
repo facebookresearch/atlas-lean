@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacement
+import MathlibExt.Combinatorics.Enumerative.StirlingLuckySetComputation
 
 open MetaMathlibExt
 
@@ -40,3 +41,28 @@ example : stirlingLuckySet (n := 2) ![2, 2, 1, 1] = {1, 3} := by
 example (h : IsAdmissibleLuckySet 1 {1}) :
     IsAdmissibleLuckySet 2 {1} ∧ IsAdmissibleLuckySet 2 {3, 1} :=
   h.succ 1 (by decide) {1}
+
+-- The cars in 2211 park at 2, 3, 1, 4.
+private theorem orderTwoFixture :
+    stirlingLuckySet (n := 2) ![2, 2, 1, 1] = {1, 3} ∧ IsAdmissibleLuckySet 2 {1, 3} := by
+  have hw : IsStirlingPermutation 2 ![2, 2, 1, 1] :=
+    IsStirlingPermutation.of_count_ofFn (by decide) (by decide) (by decide)
+  exact stirlingLuckySet_of_greedy_assignment hw ![1, 2, 0, 3] {1, 3} (by decide) (by decide)
+
+-- In 221133, the last two cars take 5 and 6, leaving cars 1 and 3 as the only lucky cars.
+example : stirlingLuckySet (n := 3) ![2, 2, 1, 1, 3, 3] = {1, 3} := by
+  have hw : IsStirlingPermutation 3 ![2, 2, 1, 1, 3, 3] :=
+    IsStirlingPermutation.of_count_ofFn (by decide) (by decide) (by decide)
+  exact (stirlingLuckySet_of_greedy_assignment hw ![1, 2, 0, 3, 4, 5] {1, 3}
+    (by decide) (by decide)).1
+
+-- The cars in 332211 take 3, 4, 2, 5, 1, 6, so car 5 joins cars 1 and 3.
+example : stirlingLuckySet (n := 3) ![3, 3, 2, 2, 1, 1] = {1, 3, 5} := by
+  have hw : IsStirlingPermutation 3 ![3, 3, 2, 2, 1, 1] :=
+    IsStirlingPermutation.of_count_ofFn (by decide) (by decide) (by decide)
+  exact (stirlingLuckySet_of_greedy_assignment hw ![2, 3, 1, 4, 0, 5] {1, 3, 5}
+    (by decide) (by decide)).1
+
+example : IsAdmissibleLuckySet 3 {1, 3} ∧ IsAdmissibleLuckySet 3 {1, 3, 5} := by
+  rw [← (show insert (2 * 2 + 1) ({1, 3} : Finset ℕ) = {1, 3, 5} by decide)]
+  exact orderTwoFixture.2.succ 2 (by decide) {1, 3}
