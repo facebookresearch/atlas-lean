@@ -17,3 +17,7 @@ Group axioms and homomorphisms, subgroups and their lattice, cosets and index, n
 - [First isomorphism theorem for groups](first-isomorphism-groups.md)
 - [The image of a group homomorphism is a subgroup](homomorphism-image-subgroup.md)
 - [Congruence modulo an element of an additive commutative monoid](congruence-modulo.md)
+- [Homomorphisms and the isomorphism theorems](homomorphisms-and-isomorphism-theorems/README.md)
+- [Cosets, index and normality](cosets-index-and-normality/README.md)
+- [Cyclic groups](cyclic-groups/README.md)
+- [Direct products and standard examples](products-and-standard-examples/README.md)
