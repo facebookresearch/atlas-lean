@@ -133,10 +133,10 @@ theorem intervalQuotientFunctorMapIso_naturality_coefficient
   calc
     _ = (pU ≫ eU.hom) ≫ qγ := (Category.assoc _ _ _).symm
     _ = cokernel.π (U.map f) ≫ qγ := congrArg (fun q => q ≫ qγ) hpU
-    _ = γ.app (F.obj (S.obj' 1)) ≫ cokernel.π (V.map f) := hq
-    _ = γ.app (F.obj (S.obj' 1)) ≫ (pV ≫ eV.hom) :=
-      congrArg (fun q => γ.app (F.obj (S.obj' 1)) ≫ q) hpV.symm
-    _ = (γ.app (F.obj (S.obj' 1)) ≫ pV) ≫ eV.hom := (Category.assoc _ _ _).symm
+    _ = γ.app (F.obj (S.obj' 1 (by decide))) ≫ cokernel.π (V.map f) := hq
+    _ = γ.app (F.obj (S.obj' 1 (by decide))) ≫ (pV ≫ eV.hom) :=
+      congrArg (fun q => γ.app (F.obj (S.obj' 1 (by decide))) ≫ q) hpV.symm
+    _ = (γ.app (F.obj (S.obj' 1 (by decide))) ≫ pV) ≫ eV.hom := (Category.assoc _ _ _).symm
     _ = (pU ≫ γ.app (cokernel f)) ≫ eV.hom :=
       congrArg (fun q => q ≫ eV.hom) hγ.symm
     _ = _ := Category.assoc _ _ _
@@ -190,6 +190,8 @@ end Quotients
 section Cochain
 
 variable (U : C ⥤ D) [U.Additive] [U.PreservesHomology]
+
+attribute [local instance] Functor.PreservesHomology.preservesCokernel
 
 /-- The mapped-complex functor of an additive homology-preserving coefficient functor
 preserves homology. Its finite-limit/colimit dictionaries come from the existing native
