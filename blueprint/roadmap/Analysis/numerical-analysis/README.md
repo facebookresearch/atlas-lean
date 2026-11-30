@@ -9,6 +9,7 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [Conservative finite-volume schemes](conservative-finite-volume-schemes/README.md)
 - [CÃ©a's lemma](c-a-s-lemma/README.md)
 - [Eigenvalue error bounds](eigenvalue-error-bounds/README.md)
+- [Error bounds for finite sums](error-bounds-for-finite-sums/README.md)
 - [Euler method](euler-method/README.md)
 - [Finite element method in one dimension](finite-element-method-in-one-dimension/README.md)
 - [Interval arithmetic](interval-arithmetic/README.md)
@@ -35,6 +36,18 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [Nonconvergence of schemes violating the CFL condition](nonconvergence-of-schemes-violating-the-cfl-condition.md)
 - [Upwind scheme](upwind-scheme/README.md)
 - [Operator splitting](operator-splitting/README.md)
+- [Implicit Rungeâ€“Kutta methods](implicit-runge-kutta-methods/README.md)
+- [Geometric numerical integration](geometric-numerical-integration/README.md)
+- [Numerical methods for boundary value problems](numerical-boundary-value-problems/README.md)
+- [Stability of finite-difference schemes for evolution equations](stability-of-finite-difference-schemes/README.md)
+- [Multigrid methods](multigrid-methods/README.md)
+- [Spectral collocation methods](spectral-collocation-methods/README.md)
+- [Error estimates for Lagrange finite elements](error-estimates-for-lagrange-finite-elements.md)
+- [Deterministic simulation and differential equations: a curriculum guide](deterministic-simulation-curriculum.md)
+- [Discretization error budgets for a bar and lumped cooling](discretization-error-budgets-for-a-bar-and-lumpe/README.md)
+- [Mechanical integrators: symplectic versus explicit Euler](mechanical-integrators-symplectic-versus-explici/README.md)
+- [Rational certificates for explicit Euler cooling traces](rational-certificates-for-explicit-euler-cooling/README.md)
+- [Upwind advection of a traveling wave and its nodal error](upwind-advection-of-a-traveling-wave-and-its-nod/README.md)
 
 ## Related topics
 
