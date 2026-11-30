@@ -385,16 +385,38 @@ class BlueprintWorkflowTests(unittest.TestCase):
             "test the site scripts", ["changes", "scope"],
             "${{ !cancelled() && needs.changes.outputs.build == 'false' && needs.scope.outputs.site_tests != 'false' }}"))
         self.assertNotIn("permissions", tests)
-        # The wiki job's first three steps: its checkout, the Autoform pin and uv.
-        self.assertEqual(tests["steps"][:3], jobs["wiki"]["steps"][:3])
-        self.assertEqual([step.get("name") for step in tests["steps"][:3]],
-                         ["Check out project", "Read the reviewed Autoform pin", "Install uv"])
+        # The wiki job's first four steps: its checkout, the notice of the merge commit tested, the Autoform pin and uv.
+        self.assertEqual(tests["steps"][:4], jobs["wiki"]["steps"][:4])
+        self.assertEqual([step.get("name") for step in tests["steps"][:4]],
+                         ["Check out project", "Annotate the merge commit tested", "Read the reviewed Autoform pin",
+                          "Install uv"])
         # Then every unit test step of the build's jobs, as written there.
         unit = [step for name in ("wiki", "mathlib", "mathlib-pages", "cards") for step in jobs[name]["steps"]
                 if "python -m unittest" in step.get("run", "")]
-        self.assertEqual(tests["steps"][3:], unit)
+        self.assertEqual(tests["steps"][4:], unit)
         self.assertEqual([step["name"] for step in unit], ["Test the wiki scripts", "Test the Mathlib pages script",
                                                            "Test the Pages packing script", "Test the card scripts"])
+
+    def test_the_jobs_that_check_out_a_pull_requests_merge_commit_name_it_in_a_notice(self):
+        # The wiki job, the card job, whose checkout is the wiki job's, and the two jobs that run the wiki job's first
+        # steps or CI's `changes` job's, say which merge commit they test in a notice, with CI's own step
+        # (scripts/test_ci_scope.py runs it), right after their checkout, on a pull request only. It can neither fail
+        # the job nor hold it.
+        name = "Annotate the merge commit tested"
+        ci = yaml.load((WORKFLOW.parent / "ci.yml").read_text(), Loader=yaml.BaseLoader)
+        step = next(step for step in ci["jobs"]["build"]["steps"] if step.get("name") == name)
+        self.assertEqual((step["if"], step["continue-on-error"], step["timeout-minutes"]),
+                         ("github.event_name == 'pull_request'", "true", "1"))
+        self.assertIn('echo "::notice title=atlas-tested-merge::merge=$merge head=${parents[1]} base=${parents[0]}"',
+                      step["run"])
+        jobs = self.workflow["jobs"]
+        named = [job for job, body in jobs.items() if any(s.get("name") == name for s in body["steps"])]
+        self.assertEqual(named, ["scope", "tests", "wiki", "cards"])
+        for job in named:
+            first, second = jobs[job]["steps"][:2]
+            self.assertIn("actions/checkout@", first["uses"], job)
+            self.assertEqual(second, step, job)
+        self.assertEqual(jobs["cards"]["steps"][0], jobs["wiki"]["steps"][0])
 
     def test_only_a_run_of_main_itself_may_publish(self):
         # The ref is compared exactly: GitHub's expressions would take `Main` for `main`.
@@ -1054,10 +1076,10 @@ elif "/compare/" in path:
             for run in (steps["Test the card scripts"]["run"], check, self.step(derive)["run"]):
                 self.assertIn(f"--with {pin}", run)
         # The site's card data comes from the same inputs as the strict check: its command, without the moves since
-        # the base commit, which only the card job checks.
+        # the base commit, which only the card job checks, and without what keeps the check's output and status.
         def command(script: str) -> list[str]:
-            return [word for word in shlex.split(script[script.index("uv run"):].replace("\\\n", " "))
-                    if word != "${base[@]}"]
+            script = script[script.index("uv run"):].split(" 2>&1 | tee ", 1)[0]
+            return [word for word in shlex.split(script.replace("\\\n", " ")) if word != "${base[@]}"]
 
         self.assertEqual(command(self.step(derive)["run"]), command(check))
         # The base commit's ledger, its frozen file and its fragments, against which the check holds the PR's (the
@@ -1080,10 +1102,90 @@ elif "/compare/" in path:
         self.assertIn('"${base[@]}"', check)
         self.assertLess(names.index("Read the move ledger and annotations the base commit published"),
                         names.index("Check the cards and derive their edges"))
-        # Only the upload may fail without failing the check.
-        self.assertEqual([name for name, step in steps.items() if "continue-on-error" in step], ["Keep the card data"])
+        # Only the upload and the notices may fail without failing the check.
+        self.assertEqual([name for name, step in steps.items() if "continue-on-error" in step],
+                         ["Annotate the merge commit tested", "Annotate the card check", "Keep the card data"])
         self.assertEqual(steps["Keep the card data"]["with"]["name"], "cards")
         self.assertEqual(steps["Keep the card data"]["if"], "always()")
+
+    def test_the_card_check_reports_its_result_in_notices(self):
+        # The check keeps its output, as the log shows it, and its exit status, and its outcome stays its own. The next
+        # step makes notices of them: the summary, with the status, and each line that finds an address gone with no
+        # row to move it, as many as the runner keeps of a step (ten notices), escaped as a workflow command's message.
+        steps = {step.get("name"): step for step in self.workflow["jobs"]["cards"]["steps"]}
+        names = list(steps)
+        check, notes = "Check the cards and derive their edges", "Annotate the card check"
+        self.assertEqual(names.index(notes), names.index(check) + 1)
+        self.assertEqual(steps[check]["id"], "check")
+        self.assertNotIn("if", steps[check])
+        self.assertEqual(steps[notes]["if"], "${{ !cancelled() && (steps.check.outcome == 'success' || "
+                                             "steps.check.outcome == 'failure') }}")
+        self.assertEqual((steps[notes]["continue-on-error"], steps[notes]["timeout-minutes"]), ("true", "2"))
+        for name in (check, notes):
+            self.assertNotIn("${{", steps[name]["run"])
+        self.assertIn('python3 -I - "$RUNNER_TEMP/cards-check.log" "$RUNNER_TEMP/cards-check.status" <<\'PY\' || true',
+                      steps[notes]["run"])
+        # The lines the notices read, as scripts/cards.py writes them: its summary on stdout, its errors on stderr.
+        source = (ROOT / "scripts" / "cards.py").read_text()
+        for written in ('MOVES = "card-moves.jsonl"\n',
+                        '        print(f"error: {error}", file=sys.stderr)\n',
+                        "errors.append(f\"{MOVES}: {old.address} ({old.id or 'no id'}) is gone, and no row moves it; "
+                        'an article "\n                          "keeps its address or moves with its row")',
+                        'print(f"{len(cards)} cards, {sum(len(leaves(folder)) for folder in cards)} statement pages in '
+                        'them; "\n          f"{len(errors)} errors, {len(warnings)} warnings")'):
+            self.assertIn(written, source)
+        gone = [f"card-moves.jsonl: A/gone-{n} (af_{n:024x}) is gone, and no row moves it; an article keeps its "
+                "address or moves with its row" for n in range(11)]
+        # A line holds what a pull request can write: `%`, a CR, a command of its own.
+        gone.insert(1, gone[0].replace("A/gone-0 (af_" + "0" * 24 + ")", "A/100% gone\r::error::forged (no id)"))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "bin").mkdir()
+            # The check's command, as `uv` runs it: what it writes on stderr, then on stdout, and its status.
+            (root / "bin" / "uv").write_text('#!/usr/bin/env bash\nprintf %s "$ERR" >&2\nprintf %s "$OUT"\n'
+                                             'exit "$STATUS"\n')
+            (root / "bin" / "uv").chmod(0o755)
+            env = {**os.environ, "PATH": f"{root / 'bin'}:{os.environ['PATH']}", "RUNNER_TEMP": directory,
+                   "AUTOFORM_SOURCE": "https://example.invalid/autoform.git", "AUTOFORM_REF": "0" * 40}
+            env.pop("BASE_LEDGER", None)
+
+            def run(status, out, err):
+                ran = subprocess.run(["bash", "-e", "-c", steps[check]["run"]], cwd=root, capture_output=True,
+                                     env={**env, "STATUS": str(status), "OUT": out, "ERR": err})
+                # The log shows what the check wrote, and the step ends with its status.
+                self.assertEqual((ran.returncode, ran.stdout.decode(), ran.stderr), (status, err + out, b""))
+                self.assertEqual((root / "cards-check.log").read_bytes().decode(), err + out)
+                self.assertEqual((root / "cards-check.status").read_text(), f"{status}\n")
+                return notices()
+
+            def notices():
+                ran = subprocess.run(["bash", "-e", "-c", steps[notes]["run"]], cwd=root, capture_output=True,
+                                     text=True, env=env)
+                self.assertEqual((ran.returncode, ran.stderr), (0, ""))
+                return ran.stdout.split("\n")
+
+            summary = "::notice title=atlas-cards-summary::"
+            self.assertEqual(run(0, "12 cards, 40 statement pages in them; 0 errors, 2 warnings\n3 card edges\n",
+                                 "warning: a\nwarning: b\n"),
+                             [summary + "cards=12 statement_pages=40 errors=0 warnings=2 exit=0 gone_total=0 "
+                              "gone_shown=0", ""])
+            # A summary within an error is not the check's, which comes after its errors.
+            errors = "error: x\n9 cards, 9 statement pages in them; 0 errors, 0 warnings\n"
+            errors += "".join(f"error: {line}\n" for line in gone) + "error: y\n"
+            written = run(1, "5 cards, 9 statement pages in them; 14 errors, 0 warnings\n", errors)
+            self.assertEqual(written[0], summary + "cards=5 statement_pages=9 errors=14 warnings=0 exit=1 "
+                                                   "gone_total=12 gone_shown=9")
+            escaped = [line.replace("%", "%25").replace("\r", "%0D") for line in gone[:9]]
+            self.assertEqual(written[1:], [f"::notice title=atlas-cards-gone::{line}" for line in escaped] + [""])
+            self.assertIn("A/100%25 gone%0D::error::forged (no id)", written[2])
+            # A check that wrote no summary, or a step that kept neither output nor status.
+            self.assertEqual(run(2, "", "uv: no such package\n"),
+                             [summary + "cards=unknown statement_pages=unknown errors=unknown warnings=unknown exit=2 "
+                              "gone_total=0 gone_shown=0", ""])
+            for kept in ("cards-check.log", "cards-check.status"):
+                (root / kept).unlink()
+            self.assertEqual(notices(), [summary + "cards=unknown statement_pages=unknown errors=unknown "
+                                         "warnings=unknown exit=unknown gone_total=0 gone_shown=0", ""])
 
     def test_mathlib_credited_pages_get_their_edges_from_the_same_dump(self):
         # The credited Mathlib names are listed before the dump, which records their uses; the extraction writes the
@@ -1159,26 +1261,33 @@ elif "/compare/" in path:
         row = '{"page": "A/old", "to": "A/new", "article_id": "af_' + "0" * 24 + '"}\n'
         fragment = "scripts/card-moves.d/20261127T000000Z-move.jsonl"
         made = header + "\n   rewritten to where the address leads before the explorer starts. */\n"
+        # Each case's files, the step's status, and the ledger's rows its notice counts.
         cases = [
             # A row and the hook's table: the site keeps the moved addresses.
-            ({ledger: row, f"site/{table}": made}, 0),
+            ({ledger: row, f"site/{table}": made}, 0, 1),
             # A row, and no table, an empty one, one that is not the hook's, as the theme's would be, or one from the
             # site source, which the hook never replaces (it then keeps nothing).
-            ({ledger: row}, 1),
-            ({ledger: row, f"site/{table}": ""}, 1),
-            ({ledger: row, f"theme/{table}": "var moves = {};\n", f"site/{table}": "var moves = {};\n"}, 1),
-            ({ledger: row, f"site/{table}": made, f"site-src/{table}": made}, 1),
+            ({ledger: row}, 1, 1),
+            ({ledger: row, f"site/{table}": ""}, 1, 1),
+            ({ledger: row, f"theme/{table}": "var moves = {};\n", f"site/{table}": "var moves = {};\n"}, 1, 1),
+            ({ledger: row, f"site/{table}": made, f"site-src/{table}": made}, 1, 1),
             # A row in a fragment only.
-            ({ledger: "", fragment: row, f"site/{table}": made}, 0),
-            ({ledger: "", fragment: row}, 1),
+            ({ledger: "", fragment: row, f"site/{table}": made}, 0, 1),
+            ({ledger: "", fragment: row}, 1, 1),
+            # The rows of the frozen file and every fragment, blank lines aside, each file read on its own: a file
+            # without a final newline joins no two rows.
+            ({ledger: row + "\n" + row, fragment: " \n" + row, f"site/{table}": made}, 0, 3),
+            ({ledger: row + "\n" + row, fragment: " \n" + row}, 1, 3),
+            ({ledger: row.rstrip("\n"), fragment: row, f"site/{table}": made}, 0, 2),
             # No row, blank lines aside: the hook writes no table.
-            ({ledger: ""}, 0),
-            ({ledger: "\n \t\n"}, 0),
-            # No frozen file is no empty ledger: the hook keeps nothing.
-            ({}, 1),
+            ({ledger: ""}, 0, 0),
+            ({ledger: "\n \t\n"}, 0, 0),
+            # No frozen file is no empty ledger: the hook keeps nothing, not even a fragment's rows.
+            ({}, 1, 0),
+            ({fragment: row}, 1, 1),
         ]
         with tempfile.TemporaryDirectory() as directory:
-            for files, expected in cases:
+            for files, expected, rows in cases:
                 root = Path(tempfile.mkdtemp(dir=directory))
                 for path, text in files.items():
                     (root / path).parent.mkdir(parents=True, exist_ok=True)
@@ -1186,6 +1295,12 @@ elif "/compare/" in path:
                 run = subprocess.run(["bash", "-c", script], cwd=root, capture_output=True, text=True)
                 self.assertEqual(run.returncode, expected, (files, run.stdout, run.stderr))
                 self.assertEqual("::error title=Moved addresses not kept::" in run.stdout, bool(expected), run.stdout)
+                # Whatever the outcome, one notice says it, last, so that its absence means that the step did not run.
+                notices = [line for line in run.stdout.splitlines() if line.startswith("::notice")]
+                verdict = "lost" if expected else "none"
+                self.assertEqual(notices, [f"::notice title=atlas-moved-addresses::{verdict} rows={rows}"], run.stdout)
+                self.assertTrue(run.stdout.endswith(notices[0] + "\n"), run.stdout)
+                self.assertEqual(run.stderr, "")
 
     def test_the_mathlib_pages_cannot_hold_back_the_site(self):
         # The pages have their own read-only job after the wiki and the Mathlib layer; deployment waits for the
