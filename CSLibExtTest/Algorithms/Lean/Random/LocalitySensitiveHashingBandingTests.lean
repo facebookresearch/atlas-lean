@@ -108,6 +108,13 @@ example : ∃ ω : Fin 2 × Fin 1 → (Fin 3 → Fin 2),
   refine ⟨fun p => if p.1 = 0 then ![0, 0, 1] else ![1, 0, 0], ?_⟩
   simp only [bandCandidate, Set.mem_ofPred_eq]
   decide
+
+/- One disagreeing row breaks its band: rows must all agree, and each row reads its own
+seed. -/
+example : (fun p : Fin 1 × Fin 2 => (if p.2 = 0 then ![0, 0] else ![0, 1] : Fin 2 → Fin 2)) ∉
+    bandCandidate (fun (h : Fin 2 → Fin 2) x => h x) 1 2 0 1 := by
+  simp only [bandCandidate, Set.mem_ofPred_eq]
+  decide
 end Events
 
 section Coin
@@ -177,6 +184,12 @@ example :
     simp [uniformOn_univ]
     norm_num
   · norm_num [bandingProb]
+
+/- Two bands of two rows: this seed function makes no band agree on both rows, even though
+each band has an agreeing row. -/
+example : (fun p : Fin 2 × Fin 2 => decide (p.1 ≠ p.2)) ∉ bandCandidate gate 2 2 true false := by
+  simp only [bandCandidate, Set.mem_ofPred_eq, gate]
+  decide
 end Coin
 
 section Necessity
