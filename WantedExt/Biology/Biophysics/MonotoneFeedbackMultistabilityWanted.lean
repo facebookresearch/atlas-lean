@@ -78,6 +78,12 @@ open MeasureTheory Filter Topology
 
 variable {n : ℕ}
 
+namespace IOSystem
+
+variable (sys : IOSystem n)
+
+end IOSystem
+
 /-- A map `k` has non-degenerate fixed points on `U`: at every `u ∈ U` with `k u = u`, `k` is
 differentiable within `U` and its derivative `k'(u)` within `U` is not `1`. -/
 def HasNondegenerateFixedPoints (U : Set ℝ) (k : ℝ → ℝ) : Prop :=
