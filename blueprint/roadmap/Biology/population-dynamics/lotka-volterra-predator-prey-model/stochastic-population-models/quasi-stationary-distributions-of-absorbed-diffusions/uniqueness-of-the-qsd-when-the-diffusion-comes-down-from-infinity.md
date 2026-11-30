@@ -6,7 +6,7 @@
 
 $$\lim_{|z|\to\infty}V^{-\gamma-2}\sum_{i}a_i|\partial_{z_i}V|^2=0,\qquad \tfrac12\sum_i a_i\,\partial^2_{z_iz_i}V+b\cdot\nabla V\le -C\,V^{\gamma+1}\quad\text{outside } B^+_{R_*}.$$
 
-(H4) implies that $Z$ **comes down from infinity**: for each $\lambda>0$ there is $R$ with $\sup_{z}\mathbb{E}^z[e^{\lambda T_R}]<\infty$, where $T_R$ is the entrance time into the box $B^+_R$.
+Write $\mathcal U=(0,\infty)^d$ and $\Gamma=\partial\mathcal U$, so that $T_\Gamma$ is the absorption time. (H4) implies that $Z$ **comes down from infinity**: for each $\lambda>0$ there is $R$ with $\sup_{z\in\mathcal U\setminus B^+_R}\mathbb{E}^z[e^{\lambda T_R}]<\infty$, where $T_R=\inf\{t\ge0: Z_t\notin\mathcal U\setminus B^+_R\}$ is the exit time from $\mathcal U\setminus B^+_R$: the first time $Z$ either enters the box $B^+_R$ or reaches $\Gamma$. (It is not the entrance time into $B^+_R$ alone: for $d\ge2$ a path absorbed on a face of $\Gamma$ outside the box never enters it, with positive probability, so that entrance time has no finite exponential moment.)
 
 **Theorem.** Under (H1)–(H4), $\mu_1$ is the unique QSD of $Z$, and for every initial law $\mu$ on $(0,\infty)^d$ (no compact support needed), every $f\in C_b$ and small $\varepsilon>0$,
 
@@ -24,4 +24,4 @@ Strong dissipativity at infinity makes the process enter a fixed bounded box in 
 
 ## Sources
 
-- Alexandru Hening, Weiwei Qi, Zhongwei Shen and Yingfei Yi, "Quasi-stationary distributions of multi-dimensional diffusion processes", arXiv:2102.05785 (2021), Theorem B, assumption (H4) and Section 6 (applications), <https://doi.org/10.48550/arXiv.2102.05785>.
+- Alexandru Hening, Weiwei Qi, Zhongwei Shen and Yingfei Yi, "Quasi-stationary distributions of multi-dimensional diffusion processes", arXiv:2102.05785 (2021), Theorem B, assumption (H4) and the definition of $T_R$ after it, and Section 6 (applications), <https://doi.org/10.48550/arXiv.2102.05785>.

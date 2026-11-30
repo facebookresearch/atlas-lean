@@ -12,7 +12,7 @@ $$T=\Omega\big(\min\{N,\ N\,p_{\min}\log N\}\big).$$
 
 If $\mathbf{p}$ is $\eta$-bounded for a constant $\eta$, then $T=\Omega(\min\{N,\,N\bar p\log N\})=\Omega(\min\{N,\,Np_{\max}\log N\})$, with $\bar p$ the mean prior.
 
-*(3)* *(Daily testing under SIR community spread.)* In a discrete-time SIR stochastic block model with $N$ people in communities of size $C$, within- and between-community daily transmission probabilities $q_1,q_2$ and initial infection probability $p_{\rm init}$: if $p_{\rm init}\le\tfrac12$, $q_1\le(1-1/\sqrt2)/C$ and $q_2\le(1-1/\sqrt2)/N$, then every day's infection probabilities stay $\le\tfrac12$, and if $q_1/q_2\le\eta$ each day's prior vector is $\eta$-bounded. So identifying every new infection each day needs $\Omega(\min\{N,N\bar p_t\log N\})$ tests on day $t$, and this lower bound falls below $N$ (complete testing) only while daily infection probabilities are $o(1/\log N)$.
+*(3)* *(Daily testing under SIR community spread.)* In a discrete-time SIR stochastic block model with $N$ people in communities of size $C$, within- and between-community daily transmission probabilities $q_1,q_2$ and initial infection probability $p_{\rm init}$: if $p_{\rm init}\le\tfrac12$, $q_1\le(1-1/\sqrt2)/C$ and $q_2\le(1-1/\sqrt2)/N$, then every day's infection probabilities stay $\le\tfrac12$, and if $q_2\le q_1$ and $q_1/q_2\le\eta$, each day's prior vector is $\eta$-bounded. (The source's Theorem 3(ii) prints only "Suppose $q_1/q_2\le\eta$"; its proof begins "Since $q_1\ge q_2$ in our model", a condition the model's description does not state. It is needed: with previous-day infections only in community 1 and $q_1=q_2/2$, so that $q_1/q_2\le\eta=1$, the ratio of the priors outside community 1 to those inside tends to $2>\eta$ as $q_2\to0$.) So identifying every new infection each day needs $\Omega(\min\{N,N\bar p_t\log N\})$ tests on day $t$, and this lower bound falls below $N$ (complete testing) only while daily infection probabilities are $o(1/\log N)$.
 
 ## Expansion
 
@@ -20,4 +20,4 @@ With priors at most $\tfrac12$, lowering a prior makes the unknown infection vec
 
 ## Sources
 
-- Sundara Rajan Srinivasavaradhan, Pavlos Nikolopoulos, Christina Fragouli and Suhas Diggavi, "Dynamic group testing to control and monitor disease progression in a population", arXiv:2106.10765 (2021), Theorems 1–3 and Corollaries 1–2, including the definition of $\eta$-bounded priors, <https://doi.org/10.48550/arXiv.2106.10765>.
+- Sundara Rajan Srinivasavaradhan, Pavlos Nikolopoulos, Christina Fragouli and Suhas Diggavi, "Dynamic group testing to control and monitor disease progression in a population", arXiv:2106.10765 (2021), Theorems 1–3 and Corollaries 1–2, including the definition of $\eta$-bounded priors, Section III-B (the SIR stochastic block model) and the proof of Theorem 3(ii), <https://doi.org/10.48550/arXiv.2106.10765>.

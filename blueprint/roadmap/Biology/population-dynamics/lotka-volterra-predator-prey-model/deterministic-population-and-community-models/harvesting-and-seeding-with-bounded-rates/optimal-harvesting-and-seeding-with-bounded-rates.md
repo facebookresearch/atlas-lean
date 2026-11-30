@@ -20,7 +20,7 @@ $$(\mathcal{L} - \delta)V + \max_{\xi\in[-\mu,\lambda]}\big[\xi^-\cdot(f - \nabl
 
 where $\mathcal{L}$ is the generator of the uncontrolled diffusion and $\xi = C - R$ is the net seeding rate, so $-\mu \le \xi \le \lambda$. (The source's (2.19) and Theorem 2.6 print $[-\lambda,\mu]$; its Section 2 and (2.18) use $[-\mu,\lambda]$.)
 
-*(3)* (Numerical approximation) Assume the source's Assumption B.1 on $a=\sigma\sigma'$: $a_{ii}(x)-\sum_{j\ne i}a_{ij}(x)\ge0$ for all $i$ and $x$. Let $V^h$ be the values of the locally consistent controlled Markov chains with step $h$. In the first regime (bounded seeding), with constant prices $f_i(x)\equiv f_i$ and the truncation condition of (1) (the source's (2.10)), $V^h\to V$ on $[0,U]^d$ (Theorem 2.5). In the second regime (both rates bounded), $V^h\to V^U$ on $[0,U]^d$ (Theorem 2.7). In the third regime (unbounded seeding), with constant seeding costs $g_i(x)\equiv g_i$, $V^h\to V^U$ on $[0,U]^d$ (Theorem 2.8). In each case near-optimal chain policies are near-optimal for the diffusion.
+*(3)* (Numerical approximation) Assume the source's Assumption B.1 on $a=\sigma\sigma'$: $a_{ii}(x)-\sum_{j\ne i}|a_{ij}(x)|\ge0$ for all $i$ and $x\in\overline S$ (diagonal dominance, which makes the chain's transition probabilities well defined). Let $V^h$ be the values of the locally consistent controlled Markov chains with step $h$. In the first regime (bounded seeding), with constant prices $f_i(x)\equiv f_i$ and the truncation condition of (1) (the source's (2.10)), $V^h\to V$ on $[0,U]^d$ (Theorem 2.5). In the second regime (both rates bounded), $V^h\to V^U$ on $[0,U]^d$ (Theorem 2.7). In the third regime (unbounded seeding), with constant seeding costs $g_i(x)\equiv g_i$, $V^h\to V^U$ on $[0,U]^d$ (Theorem 2.8). In each case near-optimal chain policies are near-optimal for the diffusion.
 
 ## Expansion
 
@@ -28,4 +28,4 @@ When harvesting is unbounded and prices are fixed, harvesting a marginal unit is
 
 ## Sources
 
-- Alexandru Hening and Ky Tran, "Harvesting and seeding of stochastic populations: analysis and numerical approximation", arXiv:1911.00734 (2019), Section 2, Proposition 2.3 and Theorems 2.5-2.8, <https://doi.org/10.48550/arXiv.1911.00734>.
+- Alexandru Hening and Ky Tran, "Harvesting and seeding of stochastic populations: analysis and numerical approximation", arXiv:1911.00734 (2019), Section 2, Proposition 2.3, Theorems 2.5-2.8 and Assumption B.1 of Appendix B, <https://doi.org/10.48550/arXiv.1911.00734>.

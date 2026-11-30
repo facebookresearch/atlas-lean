@@ -8,7 +8,7 @@ with adhesion strength $\alpha$, adhesive force function $h$, and an odd kernel 
 
 $$M_n(\omega) = \int_0^1 \sin\!\Big(\frac{2\pi n r}{L}\Big)\,\omega(r)\,dr > 0$$
 
-for infinitely many $n$. Steady states solve $u'' = \alpha\,(u\,\mathcal K[u])'$ on $S^1_L$ with prescribed mean $\bar u > 0$; the constant $\bar u$ is a solution for every $\alpha$.
+for infinitely many $n$. The adhesive force function satisfies the source's (H1)–(H4): $h\in C^2(\mathbb R)$; $h(u)\ge0$ for $u\ge0$; $h(u)\le C(1+u)$ for all $u\ge0$ and some constant $C\ge0$; and the mean $\bar u>0$ used below is one with $h'(\bar u)\ne0$ (the source's (H4) asks that such $\bar u$ exist). Steady states solve $u'' = \alpha\,(u\,\mathcal K[u])'$ on $S^1_L$ with prescribed mean $\bar u > 0$; the constant $\bar u$ is a solution for every $\alpha$.
 
 **Local bifurcation.** For each $n$ with $M_n(\omega)>0$, the constant state bifurcates at
 
@@ -31,4 +31,4 @@ The proof combines the Rabinowitz–López-Gómez unilateral global bifurcation 
 
 ## Sources
 
-- Andreas Buttenschön and Thomas Hillen, "Non-Local Cell Adhesion Models: Steady States and Bifurcations", arXiv:2001.00286 (2020); chapter "Local Bifurcation" (Theorem 4.13, the local bifurcation theorem on the reflection-symmetric space $H^2_P=\{u\in H^2_B: u(x)=u(L-x)\}$ of (4.7), and the eigenvalue formula for $\alpha_n$) and chapter "Global Bifurcation" (global bifurcation theorem, spiky function spaces, and the theorem on at least two $n$-spiked solutions), <https://doi.org/10.48550/arXiv.2001.00286>.
+- Andreas Buttenschön and Thomas Hillen, "Non-Local Cell Adhesion Models: Steady States and Bifurcations", arXiv:2001.00286 (2020); chapter on the model (kernel conditions and the hypotheses (H1)–(H4) on $h$), chapter "Local Bifurcation" (Theorem 4.13, the local bifurcation theorem on the reflection-symmetric space $H^2_P=\{u\in H^2_B: u(x)=u(L-x)\}$ of (4.7), and the eigenvalue formula for $\alpha_n$) and chapter "Global Bifurcation" (global bifurcation theorem, spiky function spaces, and the theorem on at least two $n$-spiked solutions), <https://doi.org/10.48550/arXiv.2001.00286>.

@@ -34,6 +34,10 @@ $$\mathbb E\exp\!\big(-\theta\,t^{k+p_k}e^{-(\lambda_0+kb)t}Z_k(t)\big)\to\exp\!
 
 so $t^{k+p_k}e^{-(\lambda_0+kb)t}Z_k(t)\Rightarrow V_k$. Since $p_k>0$, the mean overstates the typical size by a polynomial factor in every generation.
 
+## Depends on
+
+- [Stable distribution of a given index](../../../../../Probability/infinite-divisibility-regular-variation/stable-distributions-and-domains-of-attraction/is-stable.md)
+
 ## Expansion
 
 Mutations to type 1 form a Poisson process on $[0,t]\times[0,b]$ with intensity $V_0e^{\lambda_0s}\,ds\,g(x)dx$, a point $(s,x)$ meaning a mutant born at time $s$ with birth rate $a_0+x$. Conditioning on this process gives the exact Laplace transform

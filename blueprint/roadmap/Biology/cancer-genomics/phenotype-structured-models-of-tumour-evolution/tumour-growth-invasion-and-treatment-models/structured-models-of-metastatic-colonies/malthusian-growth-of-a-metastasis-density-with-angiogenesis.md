@@ -24,7 +24,11 @@ Let $\Phi_\tau(\sigma)$ denote the flow of $G$ started at $\sigma\in\Gamma$.
 
 $$\int_0^\infty\int_\Gamma\beta(\Phi_\tau(\sigma))N(\sigma)e^{-\lambda_0\tau}\,d\sigma\,d\tau=1,$$
 
-and a unique positive eigentriple $(\lambda_0,V,\Psi)$ of $A$ and $A^*$, with $V(\Phi_\tau(\sigma))=C\,N(\sigma)e^{-\lambda_0\tau}|J_\Phi(\tau,\sigma)|^{-1}$.
+and the eigenproblem
+
+$$(\lambda,V,\Psi)\in(0,\infty)\times D(A)\times D(A^*),\qquad AV=\lambda V,\quad A^*\Psi=\lambda\Psi,\qquad \int_\Omega V\Psi\,dx\,d\theta=1,\quad \Psi\ge0,\quad \int_\Gamma N\Psi\,d\sigma=1$$
+
+has a unique solution, namely $(\lambda_0,V,\Psi)$ with $V(\Phi_\tau(\sigma))=C\,N(\sigma)e^{-\lambda_0\tau}|J_\Phi(\tau,\sigma)|^{-1}$ for a positive constant $C$ and $\Psi(\Phi_\tau(\sigma))=e^{\lambda_0\tau}\int_\tau^\infty\beta(\Phi_s(\sigma))e^{-\lambda_0s}\,ds$. Uniqueness holds only under these normalisations: without them $(\lambda_0,2V,\Psi)$ would be another eigentriple.
 
 *(3)* (Asymptotic behavior) If moreover $\beta-\mu\Psi\ge0$ for some $\mu>0$, then with $m(t)=\int_\Omega\rho^0\Psi+\int_0^te^{-\lambda_0s}\int_\Gamma f\Psi$,
 
@@ -36,4 +40,4 @@ Along characteristics the problem reduces to a renewal equation for the boundary
 
 ## Sources
 
-- Sebastien Benzekry, "Mathematical analysis of a two-dimensional population model of metastatic growth including angiogenesis", arXiv:1009.2863 (2010), Section 2 (model, Proposition 2.1), Propositions 3.2–3.3, Corollary 3.1, Proposition 4.1, Theorem 4.1 and Proposition 4.3, <https://doi.org/10.48550/arXiv.1009.2863>.
+- Sebastien Benzekry, "Mathematical analysis of a two-dimensional population model of metastatic growth including angiogenesis", arXiv:1009.2863 (2010), Section 2 (model, Proposition 2.1), Proposition 3.2, the normalized eigenproblem (17) and Proposition 3.3, Corollary 3.1, Proposition 4.1, Theorem 4.1 and Proposition 4.3, <https://doi.org/10.48550/arXiv.1009.2863>.

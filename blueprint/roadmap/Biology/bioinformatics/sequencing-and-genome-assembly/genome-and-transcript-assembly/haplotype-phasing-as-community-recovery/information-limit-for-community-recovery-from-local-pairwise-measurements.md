@@ -12,7 +12,11 @@ If $m\ge(1+\epsilon)m^*$, two nearly linear-time spectral-plus-local-refinement 
 
 $$m^*=\frac{\max\{\tfrac12,\beta\}\,n\log n}{1-e^{-\mathrm{KL}(0.5\|\theta)}}\quad\text{(lines, } r=n^\beta,\ 0<\beta<1),\qquad m^*=\frac{\max\{\tfrac12,4\beta\}\,n\log n}{1-e^{-\mathrm{KL}(0.5\|\theta)}}\quad\text{(grids, } r=n^\beta,\ 0<\beta<\tfrac12).$$
 
-For $L$-wise measurements (e.g. linked reads covering $L$ SNPs, each vertex read with error rate $p$) the threshold becomes $m^*=\frac{n\log n}{L(1-e^{-D(P_0,P_1)})}$, where $D$ is the Chernoff-type information between $P_0=(1-p)\,\mathrm{Bin}(L-1,p)+p\,\mathrm{Bin}(L-1,1-p)$ and $P_1=p\,\mathrm{Bin}(L-1,p)+(1-p)\,\mathrm{Bin}(L-1,1-p)$.
+**$L$-wise measurements.** Fix $L\ge2$ and $p\in(0,\tfrac12)$. Let $\mathcal G$ be a hypergraph on the vertices of the ring $\mathcal R_r$ in which every hyperedge has $L$ vertices that are pairwise adjacent in $\mathcal R_r$ (linked reads covering $L$ nearby SNPs). On each hyperedge $e=(i_1,\dots,i_L)$ an independent $\mathrm{Poisson}(\lambda)$ number of samples is taken, $m=\lambda|E(\mathcal G)|$, and, given that number, each sample is an independent copy of
+
+$$Y_e=\begin{cases}(Z_{i_1},\dots,Z_{i_L})&\text{with probability }\tfrac12,\\(Z_{i_1}\oplus1,\dots,Z_{i_L}\oplus1)&\text{otherwise,}\end{cases}$$
+
+where, independently for each vertex and each sample, $Z_i=X_i$ with probability $1-p$ and $Z_i=X_i\oplus1$ otherwise. So every sample carries its own random global flip and reveals only the relative labels of its $L$ vertices. Under this model the ring theorem holds (with the source's Algorithms 4 and 5, which split each sample into pairwise parities and use a local maximum-likelihood rule) with $m^*=\frac{n\log n}{L(1-e^{-D(P_0,P_1)})}$, where $D$ is the Chernoff information between $P_0=(1-p)\,\mathrm{Bin}(L-1,p)+p\,\mathrm{Bin}(L-1,1-p)$ and $P_1=p\,\mathrm{Bin}(L-1,p)+(1-p)\,\mathrm{Bin}(L-1,1-p)$. For $L=2$ this is $\mathrm{KL}(0.5\,\|\,\theta)$ with $\theta=2p(1-p)$, the pairwise case. The random flip matters: without it a pair would give the two vertex readings separately, and the exponent would be $-\log(2\sqrt{p(1-p)})$ rather than $-\log(2\sqrt{\theta(1-\theta)})$.
 
 ## Expansion
 
@@ -20,4 +24,4 @@ The converse is a local argument: exact recovery fails as soon as some vertex ha
 
 ## Sources
 
-- Yuxin Chen, Govinda Kamath, Changho Suh, David Tse, "Community Recovery in Graphs with Locality", ICML 2016, PMLR 48 (sampling model of §2.1 and the theorems for rings, lines and grids); preprint arXiv:1602.03828 (2016), Theorems 1–2 and 5, <https://doi.org/10.48550/arXiv.1602.03828>.
+- Yuxin Chen, Govinda Kamath, Changho Suh, David Tse, "Community Recovery in Graphs with Locality", ICML 2016, PMLR 48 (sampling model of §2.1 and the theorems for rings, lines and grids); preprint arXiv:1602.03828 (2016), Theorems 1–2, Section 4.2 (the $L$-wise model (13)–(14)) and Theorem 5, <https://doi.org/10.48550/arXiv.1602.03828>.

@@ -4,13 +4,23 @@
 
 $$\begin{aligned}\partial_tm&=\nabla\cdot\big(D(m,p,v)\nabla m\big)-\nabla\cdot\Big(\frac{c_1v}{1+v}\,m\nabla v\Big)+\nabla\cdot(c_2\,m\nabla p)+\lambda p-\gamma m,\\ \partial_tp&=\mu p\big(1-(m+p)-\eta_1v\big)-\lambda p+\gamma m,\\ \partial_tv&=-\alpha mv-\beta pv+\mu_v v(1-v),\end{aligned}$$
 
-with no-flux boundary conditions, phenotype switching rates $\lambda$ ($p\to m$) and $\gamma$ ($m\to p$), and all parameters positive. Initial data: $m_0\in C^0(\bar\Omega)$, $p_0,v_0\in W^{1,2}\cap C^0(\bar\Omega)$, all nonnegative. The diffusivity satisfies (3.5): $D\in C^3([0,\infty)^3)\cap W^{2,\infty}\big([0,\infty)\times[0,A]\times[0,L]\big)$ and $0<C_2\le D(m,p,v)\le C_1$ there, where $A=\max\{\|p_0\|_\infty,1-\lambda/\mu,\gamma/\mu\}$ and $L=\max\{\|v_0\|_\infty,1\}$ bound $p$ and $v$.
+with no-flux boundary conditions, phenotype switching rates $\lambda$ ($p\to m$) and $\gamma$ ($m\to p$), and all parameters positive. Initial data: $m_0\in C^0(\bar\Omega)$, $p_0,v_0\in W^{1,2}\cap C^0(\bar\Omega)$, all nonnegative.
 
-**Theorem.** If the repellence sensitivity is small, $0<c_2<\dfrac{4\gamma C_2}{\mu A^2}$, there is a global weak solution, which moreover satisfies
+**Regularized problem.** For $\varepsilon\in(0,1)$ and a fixed $\theta>\max\{2,n\}$, the approximating solutions $(m_\varepsilon,p_\varepsilon,v_\varepsilon)$ solve
+
+$$\begin{aligned}\partial_tm_\varepsilon&=\nabla\cdot\big(D(m_\varepsilon,p_\varepsilon,v_\varepsilon)\nabla m_\varepsilon\big)-\nabla\cdot\Big(\frac{c_1v_\varepsilon}{1+v_\varepsilon}\,m_\varepsilon\nabla v_\varepsilon\Big)+\nabla\cdot(c_2\,m_\varepsilon\nabla p_\varepsilon)+\lambda p_\varepsilon-\gamma m_\varepsilon-\varepsilon m_\varepsilon^\theta,\\ \partial_tp_\varepsilon&=\varepsilon\Delta p_\varepsilon+\mu p_\varepsilon\big(1-(m_\varepsilon+p_\varepsilon)-\eta_1v_\varepsilon\big)-\lambda p_\varepsilon+\gamma m_\varepsilon,\\ \partial_tv_\varepsilon&=\varepsilon\Delta v_\varepsilon-\alpha m_\varepsilon v_\varepsilon-\beta p_\varepsilon v_\varepsilon+\mu_vv_\varepsilon(1-v_\varepsilon),\end{aligned}$$
+
+with homogeneous Neumann conditions for all three components and initial data $(m_{0\varepsilon},p_{0\varepsilon},v_{0\varepsilon})$ that are $C^3(\bar\Omega)$, positive on $\bar\Omega$ and satisfy the Neumann condition, and that converge as $\varepsilon\to0$: $m_{0\varepsilon}\to m_0$ in $C^0(\bar\Omega)$ and $p_{0\varepsilon}\to p_0$, $v_{0\varepsilon}\to v_0$ in $W^{1,2}(\Omega)\cap C^0(\bar\Omega)$. Set
+
+$$A=\max\Big\{\sup_{\varepsilon\in(0,1)}\|p_{0\varepsilon}\|_{L^\infty(\Omega)},\,1-\frac\lambda\mu,\,\frac\gamma\mu\Big\},\qquad L=\max\Big\{\sup_{\varepsilon\in(0,1)}\|v_{0\varepsilon}\|_{L^\infty(\Omega)},\,1\Big\},\qquad B=\max\Big\{\sup_{\varepsilon\in(0,1)}\int_\Omega m_{0\varepsilon},\,\frac{\lambda A|\Omega|}{\gamma}\Big\},$$
+
+which are finite by the convergence of the data and bound $p_\varepsilon\le A$, $v_\varepsilon\le L$ and $\int_\Omega m_\varepsilon(\cdot,t)\le B$ for all $t$ and $\varepsilon$. The diffusivity satisfies (3.5): $D\in C^3([0,\infty)^3)\cap W^{2,\infty}\big([0,\infty)\times[0,A]\times[0,L]\big)$ and $0<C_2\le D(m,p,v)\le C_1$ there.
+
+**Theorem.** Let (3.5) hold with $A$, $L$ as above. If the repellence sensitivity is small, $0<c_2<\dfrac{4\gamma C_2}{\mu A^2}$, there is a global weak solution, which moreover satisfies
 
 $$m\in L^\infty\big((0,\infty);L^1(\Omega)\big),\qquad p,v\in L^\infty\big(\Omega\times(0,\infty)\big),$$
 
-where, for the approximating solutions, $\int_\Omega m(\cdot,t)\le\max\{\int_\Omega m_0,\ \lambda A|\Omega|/\gamma\}$.
+and, for the approximating solutions, $\int_\Omega m_\varepsilon(\cdot,t)\le B=\max\{\sup_{\varepsilon}\int_\Omega m_{0\varepsilon},\ \lambda A|\Omega|/\gamma\}$ for all $t$ and $\varepsilon$ (the source's (3.15)). The bound uses $\sup_\varepsilon\int_\Omega m_{0\varepsilon}$, not $\int_\Omega m_0$: an approximating family with $\int_\Omega m_{0\varepsilon}>\int_\Omega m_0$ violates the latter as $t\to0^+$.
 
 ## Expansion
 
@@ -22,4 +32,4 @@ whose dissipation controls $D|\nabla m|^2/m$, $m|\nabla v|^2/(1+v)^2$ and $m|\na
 
 ## Sources
 
-- Niklas Kolbe, Nikolaos Sfakianakis, Christian Stinner, Christina Surulescu and Jonas Lenz, "Modeling multiple taxis: tumor invasion with phenotypic heterogeneity, haptotaxis, and unilateral interspecies repellence", arXiv:2005.01444 (2020), Section 3, system (3.1)–(3.3), assumption (3.5), Lemma 3.4, Proposition 3.6 and Theorem 3.2, <https://doi.org/10.48550/arXiv.2005.01444>.
+- Niklas Kolbe, Nikolaos Sfakianakis, Christian Stinner, Christina Surulescu and Jonas Lenz, "Modeling multiple taxis: tumor invasion with phenotypic heterogeneity, haptotaxis, and unilateral interspecies repellence", arXiv:2005.01444 (2020), Section 3, system (3.1)–(3.3), assumption (3.5), the regularized problem (3.9)–(3.11), Lemma 3.4 (bounds (3.13)–(3.15)), Proposition 3.6 and Theorem 3.2, <https://doi.org/10.48550/arXiv.2005.01444>.

@@ -16,7 +16,11 @@ $$\epsilon_g(n)=\sum_{0=g_0<g_1<\dots<g_r=g}\ \prod_{i=1}^r\frac1{2g_i}\binom{n+
 
 *(2)* (Uniform sampler) Draw a uniform plane tree with $n$ edges, then repeatedly glue vertices to raise the genus along a path $0=g_0<g_1<\dots<g_r=g$ chosen with probabilities proportional to the summands above. The result is a uniformly distributed unicellular map, and hence a uniformly distributed RNA diagram, of genus $g$ with $n$ arcs. The algorithm runs in time linear in $n$ for each fixed $g$.
 
-*(3)* (Energy-weighted sampler) For a simplified loop-based energy of the planar skeleton, computing the partition function once in $O(n^2)$ time allows Boltzmann-weighted structures of genus $g$ to be sampled in linear time each.
+*(3)* (Energy-weighted sampler, genus one) For a structure $S_g$ of genus $g$ with $n$ arcs and dual unicellular map $m_g$ with vertex set $V$, the source's simplified loop energy (its equation (9)) is
+
+$$\eta(S_g)=n\,b+\sum_{v\in V}T(v)+L^{\mathrm{pk}}_g,$$
+
+where $b$ is the contribution of an arc, $L^{\mathrm{pk}}_g$ a contribution of the pseudoknot loop types of genus $g$, and $T(v)$, with $d(v)$ the degree of $v$, is $L^{\mathrm{hp}}$ (hairpin loop) if $d(v)=1$, $L^{\mathrm{int}}$ (interior loop) if $d(v)=2$, $L^{\mathrm{mul}}$ (multi-loop) if $d(v)>2$ and $v$ has no trisection, and $0$ if $v$ is attached to the root; unpaired vertices contribute nothing. For genus one, let $\mathcal S_{1,n}$ be the genus-one matchings with $n$ arcs and $\theta_1(n)=\sum_{S\in\mathcal S_{1,n}}e^{\eta(S)}$. Then $\theta_1(n)=\theta^{(3)}_0(n)/2$, where $\theta^{(3)}_0(n)$ is the same sum over secondary structures with three labelled boundary components, each labelled vertex scored $T=(L^{\mathrm{pk}}_1+L^{\mathrm{mul}})/3$. So $\theta_1(n)$ is computed in $O(n^2)$ time, and once it is computed a genus-one structure $S_1$ is sampled with probability $e^{\eta(S_1)}/\theta_1(n)$ in $O(n)$ time. The source works this out only for genus one.
 
 ## Expansion
 
@@ -24,4 +28,4 @@ Gluing three distinct vertices of a unicellular map of genus $g$ into one keeps 
 
 ## Sources
 
-- Fenix W. D. Huang, Markus E. Nebel, Christian M. Reidys, "Uniform generation of RNA pseudoknot structures with genus filtration", arXiv:1304.7397 (2013), Section 2 (fatgraphs, genus formula $2-2g-r=1-n$), Proposition 1, Theorem 1 (after Chapuy), Corollaries 1–2, sampling algorithm and complexity analysis (Sections 3–4), <https://doi.org/10.48550/arXiv.1304.7397>.
+- Fenix W. D. Huang, Markus E. Nebel, Christian M. Reidys, "Uniform generation of RNA pseudoknot structures with genus filtration", arXiv:1304.7397 (2013), Section 2 (fatgraphs, genus formula $2-2g-r=1-n$), Proposition 1, Theorem 1 (after Chapuy), Corollaries 1–2, sampling algorithm and complexity analysis (Sections 3–4), and Section 5 (energy (9), Proposition 2 and Lemma 5, genus one), <https://doi.org/10.48550/arXiv.1304.7397>.

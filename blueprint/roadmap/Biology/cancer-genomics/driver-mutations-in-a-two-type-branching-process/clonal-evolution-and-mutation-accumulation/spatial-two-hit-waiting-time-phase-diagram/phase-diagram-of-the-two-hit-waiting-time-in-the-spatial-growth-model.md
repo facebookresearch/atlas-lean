@@ -6,11 +6,11 @@
 
 *(1)* *(Fast sweep, rare second hit.)* If $\mu_1 \ll \alpha/N^{(d+1)/d}$ and $\mu_2 \ll \mu_1$, then $N\mu_2\sigma_2 \Rightarrow W$.
 
-*(2)* *(Many small type-1 regions, deterministic coverage.)* If $\mu_1 \gg \alpha/N^{(d+1)/d}$ and $(\mu_1\alpha^d)^{1/(d+1)}/N \ll \mu_2 \ll (N\mu_1)^{d+1}/\alpha^d$, then
+*(2)* *(Many small type-1 regions, deterministic coverage.)* If $\mu_1 \gg \alpha/N^{(d+1)/d}$ and $(\mu_1\alpha^d)^{1/(d+1)}/N \ll \mu_2 \ll (N\mu_1)^{d+1}/\alpha^d$, then for every $t>0$
 
 $$\mathbb{P}(\sigma_2 > \beta_2t) \to \exp\Big(-\frac{\gamma_dt^{d+2}}{(d+1)(d+2)}\Big).$$
 
-*(3)* *(Overlapping coverage.)* If $\mu_1 \gg \alpha/N^{(d+1)/d}$ and $N\mu_2/(\mu_1\alpha^d)^{1/(d+1)} \to c \in (0,\infty)$, then
+*(3)* *(Overlapping coverage.)* If $\mu_1 \gg \alpha/N^{(d+1)/d}$ and $N\mu_2/(\mu_1\alpha^d)^{1/(d+1)} \to c \in (0,\infty)$, then for every $t>0$
 
 $$\mathbb{P}(\sigma_2 > \beta_2t) \to \exp\Big(-c^{(d+1)/(d+2)}\int_0^t\Big(1 - \exp\Big(-\frac{\gamma_du^{d+1}}{(d+1)c^{(d+1)/(d+2)}}\Big)\Big)du\Big).$$
 

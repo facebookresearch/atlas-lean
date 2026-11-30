@@ -16,7 +16,7 @@ $$ Q_g(z) = \frac{S_{g+1}(z)}{1+z} - \sum_{i=1}^{g}S_i(z)\,S_{g+1-i}(z), \qquad 
 
 (The source's Theorem 4.5 prints the exponent $2g+t+1$, which counts one rainbow fewer than its own $S_{g+1}$ and $\eta_n$; the exponent above follows from $S_{g+1} = (1 + 1/z)A_{g+1}$ and $\mathcal{Q}'_g(z) = A_{g+1}(z)/z$.)
 
-Inverting $\eta$ applied to a uniform $A$-shape gives a linear-time uniform sampler of two-backbone shapes of fixed genus.
+**Uniform sampler.** Repeat: draw a uniformly random one-backbone shape $s_1$ of genus $g+1$; set $s_2=\eta^{-1}(s_1)$ if $s_1$ is an $A$-shape and $s_2=\eta^{-1}(\theta^{-1}(s_1))$ if it is a $B$-shape; stop and output $s_2$ if it lies in $\mathcal Q_g$ (it is not a concatenation of two one-backbone shapes), otherwise draw again. Every element of $\mathcal Q'_g$ is reached from exactly two one-backbone shapes (one $A$-shape and one $B$-shape), so before the test $s_2$ is uniform on $\mathcal Q'_g$, and the rejection of concatenations makes the output uniform on the two-backbone shapes $\mathcal Q_g$ of genus $g$. Without the rejection step the output would be uniform on the larger set $\mathcal Q'_g$, not on $\mathcal Q_g$.
 
 **Theorem (fibers).** For a two-backbone shape $\mathfrak{s}_{l,g}$ with $l$ arcs besides its two rainbows, the matchings of genus $g$ projecting to it have generating function
 
@@ -34,4 +34,4 @@ The bound $n \le 6g - 1$ follows from Euler's formula for the fatgraph. A shape 
 
 ## Sources
 
-- Benjamin MingMing Fu and Christian M. Reidys, "Shapes of interacting RNA complexes", arXiv:1405.3390 (2014), Section 3 (Lemma 3.1, Theorem 3.2, Proposition 3.3), Section 4 (Lemma 4.1, Theorem 4.2, Corollaries 4.3–4.4, Theorem 4.5), Section 5 (Theorem 5.1, Corollary 5.2), <https://doi.org/10.48550/arXiv.1405.3390>.
+- Benjamin MingMing Fu and Christian M. Reidys, "Shapes of interacting RNA complexes", arXiv:1405.3390 (2014), Section 3 (Lemma 3.1, Theorem 3.2, Proposition 3.3), Section 4 (Lemma 4.1, Theorem 4.2, Corollary 4.3, Algorithm 1 and Corollary 4.4, Theorem 4.5), Section 5 (Theorem 5.1, Corollary 5.2), <https://doi.org/10.48550/arXiv.1405.3390>.
