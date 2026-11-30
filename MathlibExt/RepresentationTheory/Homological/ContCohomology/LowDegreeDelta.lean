@@ -28,9 +28,9 @@ differential, and pull the result back along `X₁ → X₂`.
   `(a, b, e) ↦ y b e - y a e + y a b`.
 
 Cochains are homogeneous: a cochain of degree `n` is a `G`-invariant element of
-`C(G, C(G, …, C(G, X)))` with `n + 1` arguments, and the inhomogeneous value at `(g, h)` is the
-homogeneous value at `(1, g, g * h)`. With this convention the two low-degree formulas are
-Mathlib's discrete `d₀₁` and `d₁₂`.
+`C(G, C(G, …, C(G, X)))` with `n + 1` arguments. In degree two, the inhomogeneous value at
+`(g, h)` is the homogeneous value at `(1, g, g * h)`. With this convention the two low-degree
+formulas are Mathlib's discrete `d₀₁` and `d₁₂`.
 -/
 
 @[expose] public section
@@ -99,7 +99,8 @@ homogeneous `i`-cochain of `X₂` whose image under `X₂ → X₃` is the cocha
 continuous homogeneous `j`-cocycle of `X₁` whose cochain is sent by `X₁ → X₂` to the differential
 of `y`. Then the connecting map `ContinuousCohomology.δ` sends the class of `z` to the class of `x`.
 Here a homogeneous cochain of degree `n` is a `G`-invariant element of `C(G, C(G, …, C(G, X)))`
-with `n + 1` arguments; its inhomogeneous value at `(g, h)` is its value at `(1, g, g * h)`. -/
+with `n + 1` arguments. In degree two, the inhomogeneous value at `(g, h)` is the homogeneous
+value at `(1, g, g * h)`. -/
 theorem δ_apply {i j : ℕ} (hij : i + 1 = j) (z : cocycles S.X₃ i)
     (y : (homogeneousCochains S.X₂).X i)
     (hy : (cochainsMap (.id G) S.g).f i y = (homogeneousCochains S.X₃).iCycles i z)
