@@ -8,9 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Crypto.SymmetricKey.PRF
-public import CSLibExt.Crypto.Framework.Presampling
-import Mathlib.Logic.Equiv.Set
+public import CSLibExt.Crypto.SymmetricKey.PRFExperiments
 
 /-!
 # Pseudorandom coins derived from a pseudorandom function
@@ -48,25 +46,6 @@ open Cslib.Crypto.Framework Cslib.Probability.PMF
 local notation "Bits" => (fun n : ℕ => Fin n → Bool)
 local notation "Request" => (fun n : ℕ => Subtype (fun w : List Bool => List.length w < n))
 
-/-- Restricting a uniform table to an embedded set of coordinates discards an independent factor. -/
-private theorem uniform_map_restrict {I J A : Type*} [Fintype I] [DecidableEq I]
-    [Fintype J] [DecidableEq J] [Fintype A] [Nonempty A] (e : I ↪ J) :
-    (uniformOfFintype (J → A)).map (fun f => f ∘ e) = uniformOfFintype (I → A) := by
-  classical
-  let C := (Set.range e)ᶜ
-  let split : I ⊕ C ≃ J :=
-    (Equiv.sumCongr (Equiv.ofInjective e e.injective) (Equiv.refl C)).trans
-      (Equiv.Set.sumCompl (Set.range e))
-  let tables : (J → A) ≃ (I → A) × (C → A) :=
-    (Equiv.arrowCongr split.symm (Equiv.refl A)).trans (Equiv.sumArrowEquivProdArrow I C A)
-  calc
-    _ = (uniformOfFintype ((I → A) × (C → A))).map Prod.fst := by
-      rw [← uniformOfFintype_map_equiv tables, PMF.map_comp]
-      rfl
-    _ = _ := by
-      rw [show (Prod.fst : (I → A) × (C → A) → I → A) = (fun p => id p.1) from rfl,
-        uniformOfFintype_map_fst, PMF.map_id]
-
 private theorem uniform_map_padded_prefix {N ℓ : ℕ} [Fintype (Request N)] (hℓ : ℓ ≤ N)
     (pad : Request N ↪ Bits N) :
     (uniformOfFintype (Bits N → Bits N)).map (fun f w i => f (pad w) (Fin.castLE hℓ i)) =
@@ -75,7 +54,7 @@ private theorem uniform_map_padded_prefix {N ℓ : ℕ} [Fintype (Request N)] (h
     pad.prodMap ⟨Fin.castLE hℓ, Fin.castLE_injective hℓ⟩
   rw [← uniformOfFintype_map_equiv (Equiv.curry (Bits N) (Fin N) Bool),
     ← uniformOfFintype_map_equiv (Equiv.curry (Request N) (Fin ℓ) Bool),
-    ← uniform_map_restrict e (A := Bool), PMF.map_comp, PMF.map_comp]
+    ← uniformOfFintype_map_restrict e (A := Bool), PMF.map_comp, PMF.map_comp]
   rfl
 
 private theorem coins_advantage_eq {N ℓ : ℕ} {S : Type*} [Fintype S] [Nonempty S]
@@ -88,14 +67,11 @@ private theorem coins_advantage_eq {N ℓ : ℕ} {S : Type*} [Fintype S] [Nonemp
     prfAdvantage F (fun s => Framework.OracleComp.reindex pad
       (fun _ y i => y (Fin.castLE hℓ i)) (D s)) := by
   let : Fintype (Request N) := Fintype.ofInjective pad pad.injective
-  unfold prfAdvantage advantage winProb prfReal prfRand
-  simp only [Framework.OracleComp.run_reindex, LazySampling.lazyRF_map_fst]
-  suffices h : (uniformOfFintype S).bind (fun s =>
-      (uniformOfFintype (Request N → Bits ℓ)).map fun f => (D s).run f) =
-      (uniformOfFintype ((Bits N → Bits N) × S)).map (fun fs =>
-        (D fs.2).run fun w i => fs.1 (pad w) (Fin.castLE hℓ i)) by rw [h]
-  rw [← uniformOfFintype_map_equiv (Equiv.prodComm S (Bits N → Bits N)), PMF.map_comp,
+  rw [prfAdvantage_eq_advantage_bind,
+    ← uniformOfFintype_map_equiv (Equiv.prodComm S (Bits N)), PMF.map_comp,
     uniformOfFintype_map_prod]
+  simp only [Framework.OracleComp.run_reindex, LazySampling.lazyRF_map_fst]
+  congr 1
   congr 1
   funext s
   rw [← uniform_map_padded_prefix hℓ pad, PMF.map_comp]
