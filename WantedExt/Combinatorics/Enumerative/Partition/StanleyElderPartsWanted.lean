@@ -10,7 +10,9 @@ module
 
 import Batteries.Util.ProofWanted
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
+public import MathlibExt.Combinatorics.Enumerative.Partition.NColorEvenPartsDivisorSum
 public import MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderParts
+public import MathlibExt.Combinatorics.Enumerative.Partition.NColorDistinctPartCountSeries
 
 /-!
 # Stanley's and Elder's theorems on parts of partitions
@@ -76,19 +78,6 @@ public theorem_wanted sigmaOdd_eq_sum_nColor_partsDiff_mul_distinct (m : ℕ) (h
         (((∑ s ∈ (nColorPartitions k).filter (fun s => Odd s.card), s.card : ℕ) : ℤ) -
             ((∑ s ∈ (nColorPartitions k).filter (fun s => Even s.card), s.card : ℕ) : ℤ)) *
           ((nColorPartitions (m - k)).filter fun s => s.Nodup).card
-
-/-- **Even divisor sums count the even parts of $n$-color partitions.** For $m \ge 1$, let
-$A_e(m)$ be the total number of parts of even size, counted with multiplicity, over the
-$n$-color partitions of $m$, and for $r \ge 0$ let $C(r)$ be the number of $n$-color partitions
-of $r$. Then
-$$A_e(m) = \sum_{k=1}^{m} \sigma_{\mathrm{even}}(k) \, C(m - k),$$
-where $\sigma_{\mathrm{even}}(k)$ is the sum of the even divisors of $k$.
-
-Source: Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
-INTEGERS 25 (2025), Article A94, Corollary 3 (`integers-2025-A94-cor-3`). -/
-public theorem_wanted nColor_evenParts_eq_sum_sigmaEven (m : ℕ) (hm : 1 ≤ m) :
-    ∑ s ∈ nColorPartitions m, (s.filter fun p => Even p.1).card =
-      ∑ k ∈ Finset.Icc 1 m, sigmaEven k * (nColorPartitions (m - k)).card
 
 /-- **Number of odd parts in n-color partitions as a divisor sum.** For $i \ge 0$ let $A_o(i)$ be
 the total number of odd parts (parts of odd size, counted with multiplicity) over the $n$-color
@@ -318,23 +307,6 @@ public theorem_wanted nColor_oddPartitionParts_generatingFunction :
         PowerSeries.mk fun n =>
           ((∑ s ∈ (nColorPartitions n).filter (fun s => ∀ p ∈ s, Odd p.1), s.card : ℕ) : ℚ)
 
-/-- **Generating function for parts of a given size in distinct $n$-color partitions.** Call an
-$n$-color partition distinct when no colored part occurs more than once. For a natural number
-$j$, let $Q(D, j, m)$ be the total number of parts of size $j$ (of any color) over the distinct
-$n$-color partitions of $m$, and let $C(D, m)$ be the number of distinct $n$-color partitions of
-$m$. Then, as formal power series in $q$ over $\mathbb{Q}$,
-$$\sum_{m \ge 0} Q(D, j, m) \, q^m = \frac{j q^j}{1 + q^j} \sum_{m \ge 0} C(D, m) \, q^m.$$
-
-The paper assumes $j \ge 1$; for $j = 0$ both sides vanish.
-
-Source: Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
-INTEGERS 25 (2025), Article A94, Theorem 11 (`integers-2025-A94-thm-11`). -/
-public theorem_wanted nColor_distinctPartsCountOf_generatingFunction (j : ℕ) :
-    (PowerSeries.mk fun n =>
-        ((∑ s ∈ (nColorPartitions n).filter (fun s => s.Nodup), (s.filter fun p => p.1 = j).card :
-          ℕ) : ℚ)) =
-      (j : ℚ⟦X⟧) * X ^ j * (1 + X ^ j)⁻¹ *
-        PowerSeries.mk fun n => (((nColorPartitions n).filter fun s => s.Nodup).card : ℚ)
 
 /-- **Parts of n-color partitions into odd parts, by parity of the number of parts.** For
 $i \ge 0$ let $U_o(i)$ (resp. $U_e(i)$) be the total number of parts, counted with multiplicity,
