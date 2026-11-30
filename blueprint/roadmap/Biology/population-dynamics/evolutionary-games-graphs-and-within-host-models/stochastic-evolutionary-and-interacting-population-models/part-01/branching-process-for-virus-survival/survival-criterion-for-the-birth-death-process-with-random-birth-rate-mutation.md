@@ -5,10 +5,8 @@ Let $\mu$ be a probability distribution on $[0,\infty)$, absolutely continuous w
 **Theorem.** The process survives with positive probability iff at least one of the following holds:
 
 $$
-
 \text{(I)}\quad \mu\big(\{\lambda : \lambda(1-r) > 1\}\big) > 0, \qquad\qquad
 \text{(II)}\quad \int_{\{\lambda(1-r) \le 1\}} \frac{\lambda r}{1 - \lambda(1-r)}\,d\mu(\lambda) > 1 .
-
 $$
 
 Condition (I) says some genotype is supercritical on its own (its non-mutant offspring rate exceeds the death rate); condition (II) says that, when every genotype is subcritical, a single genotype nevertheless produces on average more than one mutant founder.

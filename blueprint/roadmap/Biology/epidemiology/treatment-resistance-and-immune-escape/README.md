@@ -14,3 +14,5 @@ Transmission and within-host models under treatment and vaccination: competition
 - [HIV model with logistic T-cell growth and viral diffusion](hiv-model-with-logistic-t-cell-growth-and-viral-diffusion/README.md)
 - [Spatially heterogeneous in-host viral dynamics](spatially-heterogeneous-in-host-viral-dynamics/README.md)
 - [Within-host HIV dynamics in a heterogeneous viral environment](within-host-hiv-dynamics-in-a-heterogeneous-viral-environment/README.md)
+
+- [EIAV antibody–CTL within-host model](eiav-antibody-ctl-within-host-model/README.md)

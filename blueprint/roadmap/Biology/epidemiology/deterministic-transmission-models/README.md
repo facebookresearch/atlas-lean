@@ -26,3 +26,4 @@ Compartmental ODE, delay, age-structured and reaction-diffusion models of transm
 - [Diffusive SVIR model with distributed delay](diffusive-svir-model-with-distributed-delay/README.md)
 - [Hepatitis B model with general incidence](hepatitis-b-model-with-general-incidence/README.md)
 - [SICA HIV model on time scales](sica-hiv-model-on-time-scales/README.md)
+
