@@ -23,7 +23,7 @@ which for stationary series can be rewritten as weighted sums over lags of produ
 
 ## Proof depends on
 
-- [Expected output quadratic form equals a trace](../../../../InformationTheory/not-yet-classified/part-01/linear-gaussian-all-law-converse/integral-output-quadratic-eq-trace.md)
+- [Expected output quadratic form equals a trace](../../../../InformationTheory/channel-coding/gaussian-mimo-channel/log-determinant-converse-for-the-linear-gaussian/integral-output-quadratic-eq-trace.md)
 
 ## Expansion
 
