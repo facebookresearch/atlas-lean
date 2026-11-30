@@ -21,15 +21,12 @@ namespace OesterleLemmeOneTest
 /-- A split prime below `U` is at least `(d/4)^{1/h}`, the form used for `P_U(d)`. -/
 example {D : ℤ}
     (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant D)
-    (hd : 4 < D.natAbs)
-    (hB : ∀ n : ℕ, (n : ℝ) ≤ √(D.natAbs : ℝ) / 2 →
-      reducedFormsCoeffs (reducedFormsOfDiscriminant D) n = (AbsMoebiusKronecker.nu D n : ℝ))
-    {p : ℕ} (hp : p.Prime) (hχ : kroneckerSym D p = 1)
+    (hd : 4 < D.natAbs) {p : ℕ} (hp : p.Prime) (hχ : kroneckerSym D p = 1)
     (hpU : (p : ℝ) < oesterleU D.natAbs (gaussClassNumber D)) :
     ((D.natAbs : ℝ) / 4) ^ (1 / (gaussClassNumber D : ℝ)) ≤ p ∧
       ∀ q : ℕ, q.Prime → (q : ℝ) < oesterleU D.natAbs (gaussClassNumber D) →
         kroneckerSym D q = 1 → q = p :=
-  ⟨(oesterle_lemme_one hD hd hB).2.1 p hp hχ, fun q hq hqU hχq =>
-    (oesterle_lemme_one hD hd hB).1 q p hq hp hqU.le hpU.le hχq hχ⟩
+  ⟨(oesterle_lemme_one hD hd).2.1 p hp hχ, fun q hq hqU hχq =>
+    (oesterle_lemme_one hD hd).1 q p hq hp hqU.le hpU.le hχq hχ⟩
 
 end OesterleLemmeOneTest
