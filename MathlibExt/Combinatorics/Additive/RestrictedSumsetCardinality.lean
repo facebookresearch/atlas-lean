@@ -12,8 +12,8 @@ public import MathlibExt.Combinatorics.AP.Basic
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumset
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Data.Finset.Sort
-import MathlibExt.Combinatorics.Additive.FinsetAPMembership
 import MathlibExt.Combinatorics.Additive.NathansonRestrictedSumset
+import MathlibExt.Combinatorics.Additive.VosperTheorem
 import MathlibExt.Combinatorics.Additive.YangChen
 
 /-!
@@ -152,7 +152,7 @@ private lemma exists_pos_step {A : Finset ℤ} (hA : 2 ≤ A.card)
   obtain ⟨a, d, hcard, hterms⟩ := hap
   rcases lt_trichotomy d 0 with hd | rfl | hd
   · let b := a + (A.card - 1) • d
-    refine ⟨b, -d, by omega, Finset.isAPOfLengthWith_of_eq_image_range rfl ?_⟩
+    refine ⟨b, -d, by omega, isAPOfLengthWith_of_image_eq A b (-d) ?_⟩
     ext x
     have hmem : x ∈ A ↔ ∃ i : ℕ, i < A.card ∧ a + i • d = x := by
       change x ∈ (A : Set ℤ) ↔ _

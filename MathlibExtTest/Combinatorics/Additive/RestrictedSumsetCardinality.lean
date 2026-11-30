@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Combinatorics.Additive.FinsetAPMembership
 import MathlibExt.Combinatorics.Additive.RestrictedSumset
 import MathlibExt.Combinatorics.Additive.RestrictedSumsetCardinality
+import MathlibExt.Combinatorics.Additive.VosperTheorem
 
 open MetaMathlibExt Finset
 
@@ -33,7 +33,7 @@ example : restrictedSumset 2 ({-3, -1, 1, 3, 5} : Finset ℤ) = {-4, -2, 0, 2, 4
   decide
 
 example : (({-3, -1, 1, 3, 5} : Finset ℤ) : Set ℤ).IsAPOfLengthWith 5 (-3) 2 := by
-  exact isAPOfLengthWith_of_eq_image_range (by decide) (by decide)
+  exact isAPOfLengthWith_of_image_eq {-3, -1, 1, 3, 5} (-3) 2 (by decide)
 
 -- Breaking the last gap gives nine pair sums instead of seven.
 example : restrictedSumset 2 ({0, 1, 2, 3, 6} : Finset ℤ) = {1, 2, 3, 4, 5, 6, 7, 8, 9} := by
