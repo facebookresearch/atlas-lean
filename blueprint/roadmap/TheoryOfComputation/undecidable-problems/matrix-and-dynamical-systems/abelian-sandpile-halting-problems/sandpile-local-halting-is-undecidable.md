@@ -17,7 +17,7 @@ Unlike vertex prediction and global halting, which reduce to the halting problem
 
 ## Expansion
 
-The fuse circuit simulating a Turing machine is embedded in a background *bomb*: every vertex receives enough chips that a vertex with at least two coordinates zero in its cell has five chips, one with exactly one coordinate zero has four, and every vertex has at least three, and alarm wires connect the final states of the machine to corner vertices. If a corner topples once, induction on the coordinate sum shows that every vertex of $\mathbb{Z}^3$ topples at least once (Lemma 5 of the source), and then every vertex topples infinitely often (Lemma 10 in the appendix). If the machine never halts, the origin never topples. So the origin topples infinitely often exactly when the Turing machine halts.
+The fuse circuit simulating a Turing machine is embedded in a background *bomb*: every vertex receives enough chips that a vertex with at least two coordinates zero in its cell has five chips, one with exactly one coordinate zero has at least four, and every vertex has at least three, and alarm wires connect the final states of the machine to corner vertices. If a corner topples once, induction on the coordinate sum shows that every vertex of $\mathbb{Z}^3$ topples at least once (Lemma 5 of the source), and then every vertex topples infinitely often (Lemma 10 in the appendix). If the machine never halts, the origin never topples. So the origin topples infinitely often exactly when the Turing machine halts.
 
 ## Sources
 
