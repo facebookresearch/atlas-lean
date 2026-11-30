@@ -58,3 +58,9 @@ example :
   simp [LSeries.term, LSeries.delta, hn]
 
 #check @oesterleIntegral_shift_kernel_nonneg_norm_le
+
+/-- The transform of `gammaMeasure` at `s = 1/2` is `Γ(1) = 1`. -/
+example : ∫ t in Set.Ioi 0, (t : ℂ) ^ (-(1 / 2 : ℂ))
+    ∂OesterleDominatingSeriesBound.gammaMeasure = 1 := by
+  rw [OesterleDominatingSeriesBound.transform_gammaMeasure (by norm_num)]
+  norm_num [Complex.Gamma_one]
