@@ -1,6 +1,6 @@
 # Complement of an abelian subvariety
 
-Let $A$ be an [abelian variety](../../../not-yet-classified/abelian-schemes/abelian-scheme.md) over a
+Let $A$ be an [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over a
 perfect field $k$, $B$ an [abelian subvariety](../../quotient-by-an-abelian-subvariety.md) of $A$
 with inclusion $\imath \colon B \hookrightarrow A$, and $L$ an ample invertible sheaf on $A$. Let
 $\phi_L \colon A \to A^\vee$ and $\imath^\vee \colon A^\vee \to B^\vee$ be the homomorphisms of the
@@ -39,7 +39,7 @@ positive definite form, the kernel of $V \to V^\vee \to W^\vee$: a
 
 ## Depends on
 
-- [Abelian Scheme](../../../not-yet-classified/abelian-schemes/abelian-scheme.md), for abelian
+- [Abelian Scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $k$
 - [Quotient of an abelian variety by an abelian subvariety](../../quotient-by-an-abelian-subvariety.md),
   for abelian subvarieties

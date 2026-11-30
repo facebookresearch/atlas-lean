@@ -1,7 +1,7 @@
 # Dimension of the kernel of a homomorphism of abelian varieties
 
 Let $f \colon A \to C$ be a [homomorphism](../../homomorphisms-of-abelian-schemes.md) of
-[abelian varieties](../../../not-yet-classified/abelian-schemes/abelian-scheme.md) over a field $k$,
+[abelian varieties](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over a field $k$,
 $\operatorname{Ker}(f) = f^{-1}(0_C)$ its kernel, a closed subgroup scheme of $A$, and
 $\operatorname{Ker}(f)^0$ the connected component of $\operatorname{Ker}(f)$ that contains $0$. Then
 
@@ -24,7 +24,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Abelian Scheme](../../../not-yet-classified/abelian-schemes/abelian-scheme.md), for abelian
+- [Abelian Scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $k$
 - [Homomorphisms of abelian schemes and commutativity](../../homomorphisms-of-abelian-schemes.md), for
   homomorphisms of abelian varieties

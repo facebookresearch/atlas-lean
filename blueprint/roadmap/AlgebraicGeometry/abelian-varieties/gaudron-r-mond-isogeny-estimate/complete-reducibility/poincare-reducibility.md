@@ -1,6 +1,6 @@
 # Poincaré's complete reducibility theorem
 
-Let $A$ be an [abelian variety](../../../not-yet-classified/abelian-schemes/abelian-scheme.md) over a
+Let $A$ be an [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over a
 perfect field $k$. An abelian variety is simple if it is nonzero and has no
 [abelian subvariety](../../quotient-by-an-abelian-subvariety.md) other than $0$ and itself. Then there
 are simple abelian subvarieties $A_1, \dots, A_n$ of $A$ ($n = 0$ when $A = 0$) such that the addition
@@ -37,7 +37,7 @@ estimate, over number fields and their extensions, for instance
 
 ## Depends on
 
-- [Abelian Scheme](../../../not-yet-classified/abelian-schemes/abelian-scheme.md), for abelian
+- [Abelian Scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $k$
 - [Quotient of an abelian variety by an abelian subvariety](../../quotient-by-an-abelian-subvariety.md),
   for abelian subvarieties

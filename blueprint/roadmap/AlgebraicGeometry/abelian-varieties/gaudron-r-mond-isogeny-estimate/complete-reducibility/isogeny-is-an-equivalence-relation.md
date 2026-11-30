@@ -1,7 +1,7 @@
 # Isogeny is an equivalence relation on abelian varieties
 
 Let $\alpha \colon A \to B$ be an [isogeny](../is-isogeny.md) of
-[abelian varieties](../../../not-yet-classified/abelian-schemes/abelian-scheme.md) over a field $k$.
+[abelian varieties](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over a field $k$.
 Then there are an integer $n \ge 1$ and an isogeny $\beta \colon B \to A$ such that $\beta \circ
 \alpha = n_A$ and $\alpha \circ \beta = n_B$, where $n_A$ is multiplication by $n$ on $A$.
 Consequently, writing $A \sim B$ when there is an isogeny $A \to B$, the relation $\sim$ is an
@@ -30,7 +30,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Abelian Scheme](../../../not-yet-classified/abelian-schemes/abelian-scheme.md), for abelian
+- [Abelian Scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $k$
 - [Isogeny of abelian schemes](../is-isogeny.md), for isogenies
 

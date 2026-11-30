@@ -1,6 +1,6 @@
 # Reduced identity component of a closed subgroup of an abelian variety
 
-Let $A$ be an [abelian variety](../../../not-yet-classified/abelian-schemes/abelian-scheme.md) over a
+Let $A$ be an [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over a
 perfect field $k$, $G$ a closed subgroup scheme of $A$, and $G^0$ the connected component of $G$ that
 contains $0$, an open and closed subscheme of $G$. Then the reduced closed subscheme $(G^0)_{\mathrm{red}}$
 of $A$ on the underlying space of $G^0$ is an
@@ -31,7 +31,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Abelian Scheme](../../../not-yet-classified/abelian-schemes/abelian-scheme.md), for abelian
+- [Abelian Scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $k$
 - [Quotient of an abelian variety by an abelian subvariety](../../quotient-by-an-abelian-subvariety.md),
   for abelian subvarieties
