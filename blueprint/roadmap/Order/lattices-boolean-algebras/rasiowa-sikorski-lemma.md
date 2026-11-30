@@ -9,8 +9,9 @@ $i \in \iota$, and $p_{n+1} = p_n$ if $n$ codes no element of $\iota$. Let
 
 $$I = \{x \in P : \exists n\ x \le p_n\}.$$
 
-Then $I$ is an ideal of $P$ (nonempty, downward closed and directed) containing $p$, and $I$ meets
-every $D_i$: for each $i \in \iota$ there is $x \in D_i \cap I$.
+Then $I$ is an ideal of $P$ (nonempty, downward closed and directed), and $I$ meets every $D_i$:
+for each $i \in \iota$ there is $x \in D_i \cap I$. Moreover $p \in I$, which Mathlib states
+separately as `Order.mem_idealOfCofinals`.
 
 ## Forcing reading
 

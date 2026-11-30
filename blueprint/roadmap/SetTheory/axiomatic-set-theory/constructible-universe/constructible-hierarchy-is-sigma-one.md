@@ -13,6 +13,10 @@ $\Sigma_1$.
 - [The constructible hierarchy and the constructible universe L](constructible-hierarchy.md)
 - [Σ₁ formulas are upward absolute for transitive classes](../transitive-models-and-absoluteness/sigma-one-upward-absoluteness.md)
 
+## Proof depends on
+
+- [Codes of formulas and internal satisfaction](../transitive-models-and-absoluteness/codes-of-formulas-and-satisfaction.md)
+
 ## Sources
 
 - Alexandre Miquel, *An Introduction to Forcing*, graduate course notes, Facultad de Ingeniería,

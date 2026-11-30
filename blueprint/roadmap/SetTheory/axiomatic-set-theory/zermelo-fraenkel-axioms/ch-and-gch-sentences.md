@@ -15,8 +15,8 @@ ZFC proves that GCH implies CH (the instance $\alpha = 0$). These are sentences 
 theory, about which statements such as "ZFC + CH is consistent" are made. They are different from
 a statement about the cardinals of one fixed model, such as the
 [continuum hypothesis](../../cardinal-arithmetic/continuum-hypothesis/continuum-hypothesis.md) for
-the cardinals of Lean's universes, whose truth in that model says nothing about derivability from
-ZFC.
+the cardinals of Lean's universes, which is a statement about one model rather than about
+derivability or independence.
 
 ## Depends on
 
