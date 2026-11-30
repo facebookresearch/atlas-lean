@@ -21,6 +21,7 @@ public import MathlibExt.NumberTheory.RieselRepdigit101
 public import MathlibExt.NumberTheory.SierpinskiRepinteger18107
 public import MathlibExt.NumberTheory.SierpinskiRieselRepdigitsInfiniteRieselRepunitsModTwoPow64SubOne
 public import MathlibExt.NumberTheory.SierpinskiRieselRepdigitsInfiniteSierpinskiRepdigits
+public import MathlibExt.NumberTheory.RieselRepinteger18107
 
 /-!
 # Further results on Sierpiński and Riesel repdigits, repintegers and repstrings
@@ -33,16 +34,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Binary repintegers of 18107 that are Riesel numbers.** For every natural number
-$t \equiv 31 \pmod{56}$, the binary repinteger $18107_2^{(t)} = 18107\,(2^{15t} - 1)/(2^{15} - 1)$,
-whose binary expansion is that of $18107$ (fifteen binary digits) written $t$ times, is a Riesel
-number.
-
-Source: Bispels, Cohen, Harrington, Lowrance, Pontes, Schaumann and Wong, *On Sierpiński and
-Riesel Repdigits and Repintegers*, INTEGERS 26 (2026), Article A12, Theorem 3.6
-(`integers-2026-A12-thm-3-6`). -/
-public theorem_wanted isRieselNumber_repstring_18107 {t : ℕ} (ht : t ≡ 31 [MOD 56]) :
-    IsRieselNumber (repstring 2 18107 0 t)
 
 /-- **Repdigits with digit 41 that are Sierpiński numbers.** Let $b$ and $t$ be natural numbers
 with $b \equiv 87 \pmod{11184810}$ and $t \equiv 59 \pmod{120}$. Then the base-$b$ repdigit
