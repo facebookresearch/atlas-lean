@@ -16,7 +16,8 @@ public import CSLibExt.Languages.LambdaCalculus.DeBruijn.Stlc.CEKCorrectness
 # Tests for the correctness of the CEK machine on simply typed terms
 
 Signature pins for the public declarations; the erasure and the machine run of Church numeral
-`2 2` and of `(λx. x) (λx. x)`, with their big-step values and representing closures; two
+`2 2`, of `(λx. x) (λx. x)` and of a lookup past the newest binding, with their big-step values
+and representing closures; two
 distinct closures that represent the identity; a closure that represents two distinct values of
 one type, which refutes the value-level form of correctness; a stuck state that is not typed; the
 divergence of `ω ω`; typed states; and ill-typed environments and continuations.
@@ -44,59 +45,64 @@ example {Γ : List (Ty Base)} {A B : Ty Base} (f : Tm Γ (A ⇒ B)) (a : Tm Γ A
 example {Γ : List (Ty Base)} {A B : Ty Base} (body : Tm (A :: Γ) B) :
     (Tm.lam body).toCEK = .lam body.toCEK := Tm.toCEK_lam body
 example {Γ : List (Ty Base)} {A B : Ty Base} {e : List CEK.Clos} {σ : Sub Γ []}
-    (body : Tm (A :: Γ) B) (he : CEK.EnvRepresents e Γ σ) :
-    CEK.Represents (.clos body.toCEK e) (Tm.subst σ (.lam body)) := .mk body he
-example {σ : Sub [] []} : CEK.EnvRepresents ([] : List CEK.Clos) ([] : List (Ty Base)) σ := .nil
+    (body : Tm (A :: Γ) B) (he : CEKCorrect.EnvRepresents e Γ σ) :
+    CEKCorrect.Represents (.clos body.toCEK e) (Tm.subst σ (.lam body)) := .mk body he
+example {σ : Sub [] []} :
+    CEKCorrect.EnvRepresents ([] : List CEK.Clos) ([] : List (Ty Base)) σ := .nil
 example {c : CEK.Clos} {e : List CEK.Clos} {A : Ty Base} {Γ : List (Ty Base)}
-    {σ : Sub (A :: Γ) []} (hc : CEK.Represents c (σ .zero))
-    (he : CEK.EnvRepresents e Γ (fun x => σ (.succ x))) :
-    CEK.EnvRepresents (c :: e) (A :: Γ) σ := .cons hc he
+    {σ : Sub (A :: Γ) []} (hc : CEKCorrect.Represents c (σ .zero))
+    (he : CEKCorrect.EnvRepresents e Γ (fun x => σ (.succ x))) :
+    CEKCorrect.EnvRepresents (c :: e) (A :: Γ) σ := .cons hc he
 example {e : List CEK.Clos} {Γ : List (Ty Base)} {σ : Sub Γ []}
-    (h : CEK.EnvRepresents e Γ σ) {A : Ty Base} (x : Var Γ A) :
-    ∃ c, e[x.toNat]? = some c ∧ CEK.Represents c (σ x) := h.lookup x
+    (h : CEKCorrect.EnvRepresents e Γ σ) {A : Ty Base} (x : Var Γ A) :
+    ∃ c, e[x.toNat]? = some c ∧ CEKCorrect.Represents c (σ x) := h.lookup x
 example {c : CEK.Clos} {A A' : Ty Base} {w : Tm [] A} {w' : Tm [] A'}
-    (h : CEK.Represents c w) (h' : CEK.Represents c w') :
+    (h : CEKCorrect.Represents c w) (h' : CEKCorrect.Represents c w') :
     w.toCEK = w'.toCEK := h.toCEK_eq h'
 example {Γ : List (Ty Base)} {A B : Ty Base} {e : List CEK.Clos} (body : Tm (A :: Γ) B)
-    (he : CEK.EnvTy e Γ) : CEK.ClosTy (.clos body.toCEK e) (A ⇒ B) := .mk body he
-example : CEK.EnvTy ([] : List CEK.Clos) ([] : List (Ty Base)) := .nil
+    (he : CEKCorrect.EnvTy e Γ) : CEKCorrect.ClosTy (.clos body.toCEK e) (A ⇒ B) := .mk body he
+example : CEKCorrect.EnvTy ([] : List CEK.Clos) ([] : List (Ty Base)) := .nil
 example {c : CEK.Clos} {e : List CEK.Clos} {A : Ty Base} {Γ : List (Ty Base)}
-    (hc : CEK.ClosTy c A) (he : CEK.EnvTy e Γ) : CEK.EnvTy (c :: e) (A :: Γ) := .cons hc he
-example {R : Ty Base} : CEK.KontTy .mt R R := .mt
+    (hc : CEKCorrect.ClosTy c A) (he : CEKCorrect.EnvTy e Γ) :
+    CEKCorrect.EnvTy (c :: e) (A :: Γ) := .cons hc he
+example {R : Ty Base} : CEKCorrect.KontTy .mt R R := .mt
 example {Γ : List (Ty Base)} {A B R : Ty Base} {e : List CEK.Clos} {k : CEK.Kont}
-    (a : Tm Γ A) (he : CEK.EnvTy e Γ) (hk : CEK.KontTy k B R) :
-    CEK.KontTy (.arg a.toCEK e k) (A ⇒ B) R := .arg a he hk
-example {A B R : Ty Base} {c : CEK.Clos} {k : CEK.Kont} (hc : CEK.ClosTy c (A ⇒ B))
-    (hk : CEK.KontTy k B R) : CEK.KontTy (.fn c k) A R := .fn hc hk
+    (a : Tm Γ A) (he : CEKCorrect.EnvTy e Γ) (hk : CEKCorrect.KontTy k B R) :
+    CEKCorrect.KontTy (.arg a.toCEK e k) (A ⇒ B) R := .arg a he hk
+example {A B R : Ty Base} {c : CEK.Clos} {k : CEK.Kont} (hc : CEKCorrect.ClosTy c (A ⇒ B))
+    (hk : CEKCorrect.KontTy k B R) : CEKCorrect.KontTy (.fn c k) A R := .fn hc hk
 example {Γ : List (Ty Base)} {A R : Ty Base} {e : List CEK.Clos} {k : CEK.Kont} (t : Tm Γ A)
-    (he : CEK.EnvTy e Γ) (hk : CEK.KontTy k A R) : CEK.StateTy (.eval t.toCEK e k) R :=
+    (he : CEKCorrect.EnvTy e Γ) (hk : CEKCorrect.KontTy k A R) :
+    CEKCorrect.StateTy (.eval t.toCEK e k) R :=
   .eval t he hk
-example {A R : Ty Base} {c : CEK.Clos} {k : CEK.Kont} (hc : CEK.ClosTy c A)
-    (hk : CEK.KontTy k A R) : CEK.StateTy (.ret c k) R := .ret hc hk
-example {c : CEK.Clos} {A : Ty Base} {w : Tm [] A} (h : CEK.Represents c w) :
-    CEK.ClosTy c A := h.closTy
+example {A R : Ty Base} {c : CEK.Clos} {k : CEK.Kont} (hc : CEKCorrect.ClosTy c A)
+    (hk : CEKCorrect.KontTy k A R) : CEKCorrect.StateTy (.ret c k) R := .ret hc hk
+example {c : CEK.Clos} {A : Ty Base} {w : Tm [] A} (h : CEKCorrect.Represents c w) :
+    CEKCorrect.ClosTy c A := h.closTy
 example {e : List CEK.Clos} {Γ : List (Ty Base)} {σ : Sub Γ []}
-    (h : CEK.EnvRepresents e Γ σ) : CEK.EnvTy e Γ := h.envTy
-example {A : Ty Base} (t : Tm [] A) : CEK.inj t = .eval t.toCEK [] .mt := rfl
-example {A : Ty Base} (t : Tm [] A) : CEK.StateTy (CEK.inj t) A := CEK.stateTy_inj t
-example {s s' : CEK.State} {R : Ty Base} (h : CEK.StateTy s R) (hs : CEK.Step s s') :
-    CEK.StateTy s' R := h.step hs
-example {s s' : CEK.State} {R : Ty Base} (h : CEK.StateTy s R)
-    (hs : Relation.ReflTransGen CEK.Step s s') : CEK.StateTy s' R := h.steps hs
-example {s : CEK.State} {R : Ty Base} (h : CEK.StateTy s R) :
+    (h : CEKCorrect.EnvRepresents e Γ σ) : CEKCorrect.EnvTy e Γ := h.envTy
+example {A : Ty Base} (t : Tm [] A) : CEKCorrect.inj t = .eval t.toCEK [] .mt := rfl
+example {A : Ty Base} (t : Tm [] A) : CEKCorrect.StateTy (CEKCorrect.inj t) A :=
+  CEKCorrect.stateTy_inj t
+example {s s' : CEK.State} {R : Ty Base} (h : CEKCorrect.StateTy s R) (hs : CEK.Step s s') :
+    CEKCorrect.StateTy s' R := h.step hs
+example {s s' : CEK.State} {R : Ty Base} (h : CEKCorrect.StateTy s R)
+    (hs : Relation.ReflTransGen CEK.Step s s') : CEKCorrect.StateTy s' R := h.steps hs
+example {s : CEK.State} {R : Ty Base} (h : CEKCorrect.StateTy s R) :
     (∃ s', CEK.Step s s') ∨ ∃ c, s = .ret c .mt := h.progress
 example {A : Ty Base} {t w : Tm [] A} (h : t ⇓ w) :
-    ∃ c, Relation.ReflTransGen CEK.Step (CEK.inj t) (.ret c .mt) ∧ CEK.Represents c w :=
-  CEK.complete h
+    ∃ c, Relation.ReflTransGen CEK.Step (CEKCorrect.inj t) (.ret c .mt) ∧
+      CEKCorrect.Represents c w :=
+  CEKCorrect.complete h
 example {A : Ty Base} {t : Tm [] A} {c : CEK.Clos}
-    (h : Relation.ReflTransGen CEK.Step (CEK.inj t) (.ret c .mt)) :
-    ∃ w, t ⇓ w ∧ CEK.Represents c w := CEK.sound h
+    (h : Relation.ReflTransGen CEK.Step (CEKCorrect.inj t) (.ret c .mt)) :
+    ∃ w, t ⇓ w ∧ CEKCorrect.Represents c w := CEKCorrect.sound h
 example {A : Ty Base} (t : Tm [] A) (u : CEK.Tm) :
-    (∃ c, Relation.ReflTransGen CEK.Step (CEK.inj t) (.ret c .mt) ∧
-        ∃ w' : Tm [] A, CEK.Represents c w' ∧ w'.toCEK = u) ↔
-      ∃ w, t ⇓ w ∧ w.toCEK = u := CEK.correct t u
+    (∃ c, Relation.ReflTransGen CEK.Step (CEKCorrect.inj t) (.ret c .mt) ∧
+        ∃ (A' : Ty Base) (w' : Tm [] A'), CEKCorrect.Represents c w' ∧ w'.toCEK = u) ↔
+      ∃ w, t ⇓ w ∧ w.toCEK = u := CEKCorrect.correct t u
 example {A : Ty Base} (t : Tm [] A) :
-    ∃ c, Relation.ReflTransGen CEK.Step (CEK.inj t) (.ret c .mt) := CEK.terminates t
+    ∃ c, Relation.ReflTransGen CEK.Step (CEKCorrect.inj t) (.ret c .mt) := CEKCorrect.terminates t
 
 end Pins
 
@@ -136,18 +142,18 @@ example : twoTwo.toCEK =
 /-! ### T2: the run of `2 2` -/
 
 /-- **T2.** The run of `2 2` reaches its final closure in six steps. -/
-example : Relation.ReflTransGen CEK.Step (CEK.inj twoTwo) (.ret twoTwoResult .mt) :=
+example : Relation.ReflTransGen CEK.Step (CEKCorrect.inj twoTwo) (.ret twoTwoResult .mt) :=
   .head .app (.head .lam (.head .arg (.head .lam (.head .fn (.single .lam)))))
 
 /-- **T2.** The big-step derivation of `2 2`. -/
 example : twoTwo ⇓ twoTwoValue := .app (.lam _) (.lam _) (.lam _)
 
 /-- **T2.** The closure of the argument numeral represents it. -/
-theorem represents_twoClos : CEK.Represents twoClos (two X) :=
+theorem represents_twoClos : CEKCorrect.Represents twoClos (two X) :=
   .mk (Γ := []) (A := X ⇒ X) (B := X ⇒ X) (σ := Sub.id) (.lam (twoBody X)) .nil
 
 /-- **T2.** The final closure represents the big-step value of `2 2`. -/
-example : CEK.Represents twoTwoResult twoTwoValue :=
+example : CEKCorrect.Represents twoTwoResult twoTwoValue :=
   .mk (Γ := [(X ⇒ X) ⇒ (X ⇒ X)]) (A := X ⇒ X) (B := X ⇒ X) (σ := Sub.single (two X))
     (twoBody (X ⇒ X)) (.cons represents_twoClos .nil)
 
@@ -163,15 +169,57 @@ abbrev idXX : Tm [] ((X ⇒ X) ⇒ (X ⇒ X)) := .lam (.var .zero)
 abbrev idClos : CEK.Clos := .clos (.var 0) []
 
 /-- **T3.** The run of `(λx. x) (λx. x)` returns the closure of the identity. -/
-example : Relation.ReflTransGen CEK.Step (CEK.inj (.app idXX idX)) (.ret idClos .mt) :=
+example : Relation.ReflTransGen CEK.Step (CEKCorrect.inj (.app idXX idX)) (.ret idClos .mt) :=
   .head .app (.head .lam (.head .arg (.head .lam (.head .fn (.single (.var rfl))))))
 
 /-- **T3.** The big-step value of `(λx. x) (λx. x)` is the identity. -/
 example : Tm.app idXX idX ⇓ idX := .app (.lam _) (.lam _) (.lam _)
 
 /-- **T3.** The closure of the identity represents it. -/
-theorem represents_idClos : CEK.Represents idClos idX :=
+theorem represents_idClos : CEKCorrect.Represents idClos idX :=
   .mk (Γ := []) (A := X) (B := X) (σ := Sub.id) (.var .zero) .nil
+
+/-! ### T3b: a lookup past the newest binding -/
+
+/-- The type of both arguments of the lookup test. -/
+abbrev T₂ : Ty Unit := (X ⇒ X) ⇒ (X ⇒ X)
+
+/-- `λg. f` under the binder of `f`: its body `f` is the index `1`, past the newest binding `g`. -/
+abbrev skipConst : Tm [T₂] (T₂ ⇒ T₂) := .lam (.var (.succ .zero))
+
+/-- `second`, the identity at type `X ⇒ X`, under the binder of `f`. -/
+abbrev skipSecond : Tm [T₂] T₂ := .lam (.var .zero)
+
+/-- `(λf. (λg. f) second) first`, with `first` Church numeral two at type `X` and `second` the
+identity at type `X ⇒ X`. The inner body `f` is the index `1`, past the newest binding `g`. -/
+abbrev skipTm : Tm [] T₂ :=
+  .app (.lam (.app skipConst skipSecond)) (two X)
+
+/-- **T3b.** The erasure of the lookup test: the inner body is the index `1`. -/
+example : skipTm.toCEK =
+    .app (.lam (.app (.lam (.var 1)) (.lam (.var 0))))
+      (.lam (.lam (.app (.var 1) (.app (.var 1) (.var 0))))) := rfl
+
+/-- **T3b.** The two arguments have distinct erasures. -/
+example : (two X).toCEK ≠ idXX.toCEK := by
+  change CEK.Tm.lam (.lam (.app (.var 1) (.app (.var 1) (.var 0)))) ≠ .lam (.var 0)
+  intro h
+  cases h
+
+/-- **T3b.** The run of the lookup test returns the closure of `first` in eleven steps; the last
+step looks up the index `1` in an environment whose newest entry is the closure of `second`. -/
+example : Relation.ReflTransGen CEK.Step (CEKCorrect.inj skipTm) (.ret twoClos .mt) :=
+  .head .app (.head .lam (.head .arg (.head .lam (.head .fn (.head .app (.head .lam
+    (.head .arg (.head .lam (.head .fn (.single (.var rfl)))))))))))
+
+/-- **T3b.** The machine does not return the closure of `second`. -/
+example : twoClos ≠ .clos (.var 0) [twoClos] := by simp
+
+/-- **T3b.** The big-step value of the lookup test is `first`. -/
+example : skipTm ⇓ two X := .app (.lam _) (.lam _) (.app (.lam _) (.lam _) (.lam _))
+
+/-- **T3b.** The returned closure represents the big-step value `first`. -/
+example : CEKCorrect.Represents twoClos (two X) := represents_twoClos
 
 /-! ### T4: a value does not determine its closure -/
 
@@ -179,7 +227,7 @@ theorem represents_idClos : CEK.Represents idClos idX :=
 abbrev idClos' : CEK.Clos := .clos (.var 0) [idClos]
 
 /-- **T4.** The second closure also represents the identity. -/
-theorem represents_idClos' : CEK.Represents idClos' idX :=
+theorem represents_idClos' : CEKCorrect.Represents idClos' idX :=
   .mk (Γ := [X ⇒ X]) (A := X) (B := X) (σ := Sub.single idX) (.var .zero)
     (.cons represents_idClos .nil)
 
@@ -187,11 +235,11 @@ theorem represents_idClos' : CEK.Represents idClos' idX :=
 example : idClos ≠ idClos' := by simp
 
 /-- **T4.** The run of the identity returns the first closure. -/
-example : Relation.ReflTransGen CEK.Step (CEK.inj idX) (.ret idClos .mt) := .single .lam
+example : Relation.ReflTransGen CEK.Step (CEKCorrect.inj idX) (.ret idClos .mt) := .single .lam
 
 /-- **T4.** The run of the identity never returns the second closure. -/
 theorem not_steps_idClos' :
-    ¬ Relation.ReflTransGen CEK.Step (CEK.inj idX) (.ret idClos' .mt) := by
+    ¬ Relation.ReflTransGen CEK.Step (CEKCorrect.inj idX) (.ret idClos' .mt) := by
   intro h
   change Relation.ReflTransGen CEK.Step (.eval (.lam (.var 0)) [] .mt) (.ret idClos' .mt) at h
   rcases Relation.ReflTransGen.cases_head h with h0 | ⟨s, hs, hrest⟩
@@ -202,8 +250,8 @@ theorem not_steps_idClos' :
     · exact CEK.ret_mt_terminal _ _ hs'
 
 /-- **T4.** Reaching every closure that represents the value is false. -/
-example : ¬ ∀ c : CEK.Clos, CEK.Represents c idX →
-    Relation.ReflTransGen CEK.Step (CEK.inj idX) (.ret c .mt) :=
+example : ¬ ∀ c : CEK.Clos, CEKCorrect.Represents c idX →
+    Relation.ReflTransGen CEK.Step (CEKCorrect.inj idX) (.ret c .mt) :=
   fun h => not_steps_idClos' (h idClos' represents_idClos')
 
 /-! ### T4b: a closure does not determine its value -/
@@ -220,7 +268,7 @@ abbrev wF (F : Ty Unit) : Tm [] (X ⇒ X) := .lam (bodyF F)
 abbrev cF : CEK.Clos := .clos (.app (.lam (.var 1)) (.lam (.var 0))) []
 
 /-- **T4b.** The closure represents `wF F` for every `F`. -/
-theorem represents_cF (F : Ty Unit) : CEK.Represents cF (wF F) :=
+theorem represents_cF (F : Ty Unit) : CEKCorrect.Represents cF (wF F) :=
   .mk (Γ := []) (A := X) (B := X) (σ := Sub.id) (bodyF F) .nil
 
 /-- **T4b.** Two of these values differ. -/
@@ -228,7 +276,7 @@ theorem wF_ne : wF X ≠ wF (X ⇒ X) := by
   simp
 
 /-- **T4b.** The run of `wF X` returns the closure. -/
-example : Relation.ReflTransGen CEK.Step (CEK.inj (wF X)) (.ret cF .mt) := .single .lam
+example : Relation.ReflTransGen CEK.Step (CEKCorrect.inj (wF X)) (.ret cF .mt) := .single .lam
 
 /-- **T4b.** `wF X` does not evaluate to `wF (X ⇒ X)`. -/
 theorem not_eval_wF : ¬ wF X ⇓ wF (X ⇒ X) := fun h => wF_ne (Eval.deterministic (.lam _) h)
@@ -236,7 +284,8 @@ theorem not_eval_wF : ¬ wF X ⇓ wF (X ⇒ X) := fun h => wF_ne (Eval.determini
 /-- **T4b.** The value-level form of correctness is false: the run of `wF X` reaches a closure
 that represents `wF (X ⇒ X)`, a value that `wF X` does not evaluate to. -/
 example : ¬ ∀ t w : Tm [] (X ⇒ X),
-    (∃ c, Relation.ReflTransGen CEK.Step (CEK.inj t) (.ret c .mt) ∧ CEK.Represents c w) →
+    (∃ c, Relation.ReflTransGen CEK.Step (CEKCorrect.inj t) (.ret c .mt) ∧
+        CEKCorrect.Represents c w) →
       t ⇓ w :=
   fun h => not_eval_wF (h (wF X) (wF (X ⇒ X)) ⟨cF, .single .lam, represents_cF _⟩)
 
@@ -252,7 +301,7 @@ theorem stuck_var (s : CEK.State) : ¬ CEK.Step (.eval (.var 0) [] .mt) s := by
   cases h with
   | var hv => simp at hv
 
-private theorem not_stateTy_var_aux {s : CEK.State} {R : Ty Unit} (h : CEK.StateTy s R)
+private theorem not_stateTy_var_aux {s : CEK.State} {R : Ty Unit} (h : CEKCorrect.StateTy s R)
     (hs : s = .eval (.var 0) [] .mt) : False := by
   cases h with
   | eval t he hk =>
@@ -266,7 +315,7 @@ private theorem not_stateTy_var_aux {s : CEK.State} {R : Ty Unit} (h : CEK.State
   | ret hc hk => cases hs
 
 /-- **T5.** The stuck state is not typed at any type. -/
-example (R : Ty Unit) : ¬ CEK.StateTy (.eval (.var 0) [] .mt) R :=
+example (R : Ty Unit) : ¬ CEKCorrect.StateTy (.eval (.var 0) [] .mt) R :=
   fun h => not_stateTy_var_aux h rfl
 
 /-- **T5.** Progress needs its typing hypothesis. -/
@@ -327,26 +376,26 @@ example (c : CEK.Clos) :
 /-! ### T7: typed states -/
 
 /-- **T7.** The initial state of `2 2` is typed. -/
-example : CEK.StateTy (CEK.inj twoTwo) ((X ⇒ X) ⇒ (X ⇒ X)) := .eval twoTwo .nil .mt
+example : CEKCorrect.StateTy (CEKCorrect.inj twoTwo) ((X ⇒ X) ⇒ (X ⇒ X)) := .eval twoTwo .nil .mt
 
 /-- **T7.** The final state of the run of `2 2` is typed. -/
-example : CEK.StateTy (.ret twoTwoResult .mt) ((X ⇒ X) ⇒ (X ⇒ X)) :=
+example : CEKCorrect.StateTy (.ret twoTwoResult .mt) ((X ⇒ X) ⇒ (X ⇒ X)) :=
   .ret (.mk (twoBody (X ⇒ X)) (.cons (.mk (.lam (twoBody X)) .nil) .nil)) .mt
 
 /-! ### T8: ill-typed environments and continuations -/
 
 /-- **T8.** The empty environment is not typed by a nonempty context. -/
-example : ¬ CEK.EnvTy ([] : List CEK.Clos) [X] := fun h => nomatch h
+example : ¬ CEKCorrect.EnvTy ([] : List CEK.Clos) [X] := fun h => nomatch h
 
 /-- **T8.** A nonempty environment is not typed by the empty context. -/
-example : ¬ CEK.EnvTy [idClos] ([] : List (Ty Unit)) := fun h => nomatch h
+example : ¬ CEKCorrect.EnvTy [idClos] ([] : List (Ty Unit)) := fun h => nomatch h
 
 /-- **T8.** The empty continuation does not take a value of one type to a result of another. -/
-example : ¬ CEK.KontTy .mt X (X ⇒ X) := fun h => nomatch h
+example : ¬ CEKCorrect.KontTy .mt X (X ⇒ X) := fun h => nomatch h
 
 /-- **T8.** An argument frame does not take a value of base type. -/
 example (u : CEK.Tm) (e : List CEK.Clos) (k : CEK.Kont) (R : Ty Unit) :
-    ¬ CEK.KontTy (.arg u e k) X R := by
+    ¬ CEKCorrect.KontTy (.arg u e k) X R := by
   intro h
   cases h
 
