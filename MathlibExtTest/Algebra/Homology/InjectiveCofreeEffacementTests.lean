@@ -122,7 +122,7 @@ example : D.d 0 1 ≠ 0 := by
   have he : i ≫ D.d 0 1 ≫ p = 𝟙 Q := differential_coordinate
   have hz : i ≫ D.d 0 1 ≫ p = 0 := by
     have h' := congrArg (fun d : D.X 0 ⟶ D.X 1 => i ≫ d ≫ p) h
-    exact h'.trans (by rw [CategoryTheory.Limits.comp_zero, CategoryTheory.Limits.zero_comp])
+    exact h'.trans (by rw [CategoryTheory.Limits.zero_comp, CategoryTheory.Limits.comp_zero])
   have hx := ConcreteCategory.congr_hom (hz.symm.trans he) (1 : ℚ)
   change (0 : ℚ) = 1 at hx
   exact (by decide : (0 : ℚ) ≠ 1) hx
