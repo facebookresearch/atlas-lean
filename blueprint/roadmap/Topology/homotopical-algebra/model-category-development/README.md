@@ -1,0 +1,47 @@
+# Development of model categories
+
+This chapter connects the model-category foundations to stable homotopy theory and structured algebra. Its reading order follows the prerequisites of the constructions: generating-source factorizations and diagram models lead to localization and stabilization; derived mappings and tensor structure lead to exactness, algebra and module models; comparison theorems join the presentations and support structured localization.
+
+Start with [the existing foundations](foundations.md). The scope nodes below separate the mathematical constructions and the hypotheses that make them valid. Their expansions use one canonical result for each definition or theorem and reuse the existing Quillen chapters.
+
+## Generating sources, diagrams and localization
+
+- [Functorial factorization and replacement](functorial-replacements.md)
+- [Diagram model structures and realization](diagram-models-realization.md)
+- [Enriched and monoidal left Bousfield localization](left-bousfield-localization.md)
+- [Stable models for general T-spectra](stable-spectrum-models.md)
+
+## Stable mappings, tensor and exactness
+
+- [Closed symmetric monoidal stable structure](stable-monoidal-structure.md)
+- [Derived mapping objects and stable invariants](derived-mappings.md)
+- [Stable exactness and long exact sequences](stable-exactness.md)
+- [Quillen presentation comparisons and coherence](presentation-comparisons.md)
+
+## Operadic algebra and modules
+
+- [Transfer to operadic algebras and modules](algebra-module-transfer.md)
+- [A concrete E-infinity operad and algebra model](concrete-e-infinity.md)
+- [Replacement preserving algebraic structure](structured-replacements.md)
+- [Positive models and rectification](positive-models-rectification.md)
+- [Relative tensor, Hom and change of scalars](relative-modules-scalars.md)
+- [Structured algebra under monoidal Quillen comparison](structured-quillen-transport.md)
+
+## Indexed and structured localization
+
+- [Localization and stabilization comparison](localization-stabilization.md)
+- [Coherent change of indexing and base](indexed-base-change.md)
+- [Iterated stabilization and independent shifts](iterated-stabilization.md)
+- [Localization of structured algebra at homotopy classes](structured-homogeneous-localization.md)
+
+## Conventions and source boundaries
+
+Existence is derived from conventional sufficient hypotheses. Existence of a localized model and the final comparison are conclusions of the stated hypotheses. Sequential and symmetric spectra retain their actual free/evaluation maps. Naive symmetric stable-group detection has a semistability boundary. A cellular native source is not silently replaced by a combinatorial one. Semi-model transfer, positive cofibrancy and strict commutative rectification each have their own hypotheses.
+
+
+## Higher-category interfaces
+
+- [Bicategories, tricategories and strict higher categories](../../../CategoryTheory/higher-categories/development-route/README.md)
+- [Enriched categories, Yoneda and Day convolution](../../../CategoryTheory/enriched-categories/development-route/README.md)
+- [Simplicial higher-category presentations](../../simplicial-homotopy-theory/development-route/README.md)
+- [Higher-category semantics, dualizability and structured cores](../../../CategoryTheory/higher-categories/development-route/complete-segal-semantics/README.md)

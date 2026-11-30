@@ -2,6 +2,7 @@
 
 Quillen model categories and categories with fibrations, cofibrations and weak equivalences: fibrant and cofibrant objects, cylinders, path objects and homotopies, homotopy categories and the fundamental lemma, Reedy categories and relative cell complexes; localization of categories as such is in Category theory.
 
+- [Development of model categories](model-category-development/README.md)
 - [Quillen adjunctions and Quillen functors](quillen-adjunctions-and-quillen-functors/README.md)
 - [Quillen equivalences and their recognition](quillen-equivalences-and-their-recognition/README.md)
 - [Waldhausen categories and cofibration sequences](waldhausen-categories-and-cofibration-sequences/README.md)
