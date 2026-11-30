@@ -2,7 +2,7 @@
 
 The COVERING BY CLIQUES decision problem belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
-By the theorem of Erdős, Goodman and Pósa, INTERSECTION GRAPH BASIS ([GT59]) is equivalent to COVERING BY CLIQUES, so this also establishes its NP-completeness.
+By §3 and Theorem 3 of Erdős, Goodman and Pósa (1966), INTERSECTION GRAPH BASIS ([GT59]) is equivalent to COVERING BY CLIQUES, so this also establishes its NP-completeness.
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
