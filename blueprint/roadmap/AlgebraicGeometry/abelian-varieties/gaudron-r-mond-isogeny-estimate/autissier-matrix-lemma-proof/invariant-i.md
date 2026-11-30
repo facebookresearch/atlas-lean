@@ -30,7 +30,7 @@ This node is still to be broken down. A good expansion states and links:
 ## Depends on
 
 - [Polarization](../../polarization.md), for principal polarizations
-- [Abelian scheme](../../../not-yet-classified/abelian-schemes/abelian-scheme.md), for complex
+- [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for complex
   abelian varieties
 - [Complex uniformization, Riemann form and injectivity diameter](complex-uniformization-and-riemann-form.md),
   for $A(\mathbb{C})$ as a complex torus

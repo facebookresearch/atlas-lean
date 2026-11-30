@@ -1,6 +1,6 @@
 # Complex uniformization, Riemann form and injectivity diameter
 
-Let $A$ be a complex [abelian variety](../../../not-yet-classified/abelian-schemes/abelian-scheme.md)
+Let $A$ be a complex [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md)
 of dimension $g \ge 1$. Put $T_A = \Gamma(A; \Omega_{A/\mathbb{C}})^\vee$, the tangent space at the
 origin, and let $\Gamma_A$ be the lattice of periods of $A$, so that $A(\mathbb{C}) \simeq T_A /
 \Gamma_A$ as analytic groups. A [polarization](../../polarization.md) $L \colon A \to A^\vee$, with
@@ -42,7 +42,7 @@ dependency links once those pages are written.
 
 ## Depends on
 
-- [Abelian scheme](../../../not-yet-classified/abelian-schemes/abelian-scheme.md), for complex
+- [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for complex
   abelian varieties
 - [Polarization](../../polarization.md)
 - [Dual abelian variety](../../dual-abelian-variety.md), for $A^\vee$
