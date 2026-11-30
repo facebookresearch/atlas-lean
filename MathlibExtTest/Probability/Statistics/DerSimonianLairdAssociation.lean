@@ -41,6 +41,16 @@ example :
 private theorem variances_pos (i : Fin 2) : 0 < (![1, 4] : Fin 2 → ℝ) i := by
   fin_cases i <;> norm_num
 
+-- Independently, the equal-variance API gives sample variance 2 minus sampling variance 1.
+example : dlEstimator (fun _ : Fin 2 => 1) ![1, 3] = 1 := by
+  have h := (equal_variances (k := 2) le_rfl 1 one_pos ![1, 3] 0 le_rfl).1
+  norm_num [Fin.sum_univ_two, max_def] at h
+  exact h
+
+-- With variances (1, 4), squared differences 25 and 1 exercise both truncation branches.
+example : dlEstimator ![1, 4] ![1, -4] = 10 ∧ dlEstimator ![1, 4] ![0, 1] = 0 := by
+  constructor <;> rw [dlEstimator_fin_two _ _ variances_pos] <;> norm_num [max_def]
+
 -- The fixed-effect numerator is 1 - 4/4 = 0. With Q = 5 and scale 2/5, the extra
 -- variance is 10. The new numerator is -15/77 and the total precision is 25/154.
 -- The random-effects reference p-value is strictly below the fixed-effect value of 1.
