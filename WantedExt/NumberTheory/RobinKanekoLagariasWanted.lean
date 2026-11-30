@@ -23,6 +23,7 @@ public import MathlibExt.NumberTheory.PrimeCounting.DusartMertensReciprocalSumDe
 public import MathlibExt.NumberTheory.RobinKanekoLagariasExpFiveDivLogBoundLt
 public import MathlibExt.NumberTheory.RobinKanekoLagariasExpHarmonicMulLogDivMonotoneOn
 public import MathlibExt.NumberTheory.HarmonicExtensionNatCast
+public import MathlibExt.NumberTheory.HarmonicExtensionLogBound
 
 namespace MetaMathlibExt
 
@@ -161,15 +162,6 @@ Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 6 (`integers
 public theorem_wanted harmonicExtension_lt_log_add (x : ℝ) (hx : 1 ≤ x) :
     harmonicExtension x < log x + eulerMascheroniConstant + 1 / (2 * x)
 
-/-- **Logarithmic upper bound for $H(x)$ with a $\pi^2$ correction.** With $H$ the real extension of
-the harmonic numbers and $\log$ the natural logarithm, every real $x \ge 4$ satisfies
-$$H(x) < \frac{2 \log x}{1 + 6/(\pi^2 x)}.$$
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 7 (`integers-2026-A86-lem-7`).
--/
-public theorem_wanted harmonicExtension_lt_two_log (x : ℝ) (hx : 4 ≤ x) :
-    harmonicExtension x < 2 * log x / (1 + 6 / (π ^ 2 * x))
 
 /-- **Upper bounds for harmonic numbers and for the logarithm of their real extension.** Let
 $H_m = 1 + \frac{1}{2} + \cdots + \frac{1}{m}$ be the $m$-th harmonic number, $H(x)$ the real
