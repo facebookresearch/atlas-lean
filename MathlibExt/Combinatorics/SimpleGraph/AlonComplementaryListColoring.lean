@@ -38,7 +38,9 @@ open Real SimpleGraph
 
 namespace MathlibExt.GraphTheory.ErdosProblem753Wanted
 
-/-- The list chromatic number: least list-colorable `k`. -/
+/-- **List chromatic number.** The natural-number infimum of the bounds `k` for which `G` is
+`k`-list-colorable. If there is such a bound, this is the least one. For an arbitrary vertex type
+there need not be a feasible bound; in that case the infimum in `ℕ` is `0`. -/
 noncomputable def listChromaticNumber {V : Type*} (G : SimpleGraph V) : ℕ :=
   sInf {k : ℕ | G.IsListColorable k}
 
