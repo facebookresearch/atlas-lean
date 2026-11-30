@@ -10,6 +10,10 @@ where $C(U)$ is the [straightedge-and-compass closure](straightedge-and-compass-
 
 This concerns exact finite constructions with an unmarked straightedge and compass, not marked-ruler constructions or approximations.
 
+## Proof sketch
+
+The minimal polynomial of $\alpha$ over $\mathbb Q$ is $X^3-2$, irreducible by Eisenstein at $2$, so $[\mathbb Q(\alpha):\mathbb Q]=3$. The degree theorem for constructible numbers excludes $3$. This uses only the necessary degree condition; a power-of-two degree by itself is not asserted to be sufficient for constructibility.
+
 ## Depends on
 
 - [Straightedge-and-compass point constructions](straightedge-and-compass-closure.md).
@@ -18,8 +22,6 @@ This concerns exact finite constructions with an unmarked straightedge and compa
 
 - [Coordinates of constructible points](coordinates-of-constructible-points.md).
 - [Algebraicity and degree of a constructible real number](../../../FieldTheory/galois-theory/gauss-wantzel-theorem-on-constructible-polygons/constructible-degree-pow-two.md).
-
-The minimal polynomial of $\alpha$ over $\mathbb Q$ is $X^3-2$, irreducible by Eisenstein at $2$, so $[\mathbb Q(\alpha):\mathbb Q]=3$. The degree theorem for constructible numbers excludes $3$. This uses only the necessary degree condition; a power-of-two degree by itself is not asserted to be sufficient for constructibility.
 
 ## Sources
 

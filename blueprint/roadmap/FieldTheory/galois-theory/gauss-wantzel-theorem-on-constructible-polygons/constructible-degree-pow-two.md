@@ -8,13 +8,17 @@ $$
 
 Here $\mathbb Q(x)$ is the smallest subfield of $\mathbb R$ containing $\mathbb Q$ and $x$. The case $k=0$ includes rational numbers. The conclusion is a necessary condition for constructibility, not a sufficient one for an arbitrary algebraic real number.
 
+## Proof sketch
+
+Induction on the finite expression using rational constants, field operations and square roots places $x$ in a finite tower of extensions, each of degree one or two. For a binary operation, build the second operand's tower over the first operand's field so both lie in a common tower. The tower law gives a finite extension $L/\mathbb Q$ containing $x$ with $[L:\mathbb Q]=2^n$. Thus $x$ is algebraic and $[\mathbb Q(x):\mathbb Q]$ divides $2^n$, so it is itself a power of two.
+
 ## Depends on
 
 - [Constructible real numbers](is-constructible.md).
 
 ## Proof depends on
 
-None beyond the statement prerequisite. Induction on the finite expression using rational constants, field operations and square roots places $x$ in a finite tower of extensions, each of degree one or two. For a binary operation, build the second operand's tower over the first operand's field so both lie in a common tower. The tower law gives a finite extension $L/\mathbb Q$ containing $x$ with $[L:\mathbb Q]=2^n$. Thus $x$ is algebraic and $[\mathbb Q(x):\mathbb Q]$ divides $2^n$, so it is itself a power of two.
+None beyond the statement prerequisite.
 
 ## Sources
 
