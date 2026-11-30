@@ -240,9 +240,7 @@ with `c(s) = ((4π)^{k-1}/2) (2π/√N)^{2s} / Γ(s + k - 1)`. Ogg's identity on
 (`sum_moebius_div`) gives the residue. The page states the theorem for even `k ≥ 2` and trivial
 character, and remarks that it extends to a common character; it holds for every `k ≥ 1`.
 
-Source: A. P. Ogg, *On a convolution of L-series*, Invent. Math. 7 (1969), 297–312, §2, p. 304,
-Theorem 3 (Rankin), and W.-C. W. Li, *Newforms and functional equations*, Math. Ann. 212 (1975),
-§4, pp. 312–313 (both cited, not read); the proof here is worked out from the identity. -/
+Source: the statement of the page; the proof is worked out from the identity. -/
 theorem rankin_convolution_continuation [NeZero N] (hk : 1 ≤ k)
     (f g : CuspForm (CongruenceSubgroup.Gamma1 N) k)
     (hinv : RankinInvariant N k f g) :
