@@ -30,7 +30,9 @@ ordinary ones.
 * Baruch Awerbuch, Yossi Azar and Amir Epstein, *The Price of Routing Unsplittable Flow*,
   SIAM Journal on Computing 42(1) (2013), 160–177, §§2.1–2.2 (load and path latency)
   and Definition 2.4 (aggregate cost). We use resource sets rather than paths and
-  charge each player its latency times its weight, so the charges sum to total latency.
+  charge each player its latency times its weight, so the charges sum to the weighted social
+  cost: each resource contributes its load times its latency, and a zero-weight player pays
+  nothing even when its latency is nonzero.
 -/
 
 namespace MathlibExt.GameTheory.PotentialGame.CongestionGame
