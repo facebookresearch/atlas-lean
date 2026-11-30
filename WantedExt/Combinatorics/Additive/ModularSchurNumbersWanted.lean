@@ -14,6 +14,7 @@ public import MathlibExt.Combinatorics.Additive.ModularSchurNumberOneClass
 public import MathlibExt.Combinatorics.Additive.ModularSchurNumbers
 public import MathlibExt.Combinatorics.Additive.ModularSchurNumberVanishing
 public import MathlibExt.Combinatorics.Additive.SingletonSumFreeMod
+public import MathlibExt.Combinatorics.Additive.ModularSchurNumberPrimePowerLowerBound
 
 /-!
 # Wanted results on modular Schur numbers
@@ -37,17 +38,6 @@ public theorem_wanted modularSchurNumber_lt_of_modEq (m k l a : ℕ) (hk : 0 < k
     (ha : 0 < a) (ham : a ≤ m - 1) (hla : l ≡ 1 [MOD m / Nat.gcd a m]) :
     modularSchurNumber m k l < a
 
-/-- **Lower bound for modular Schur numbers modulo a prime power.** Let $p$ be a prime, let $i$
-and $l$ be positive integers with $l \not\equiv 1 \pmod{p}$, and let $1 \le k \le p - 1$. Then
-the generalized Schur number $S_{p^i}(k, l)$, the largest $n$ such that $\{1, \dots, n\}$ admits
-a partition into $k$ classes that are $l$-sum-free modulo $p^i$, is at least $k$.
-
-Source: Jourdan D'orville, Kai An Sim, Kok Bin Wong, and Chee Kit Ho, *Modular
-Generalizations of Schur Numbers*, INTEGERS 25 (2025), Article A62, Corollary 6
-(`integers-2025-A62-cor-6`). -/
-public theorem_wanted le_modularSchurNumber_prime_pow (p i k l : ℕ) (hp : p.Prime) (hi : 0 < i)
-    (hl : 0 < l) (hlp : ¬ l ≡ 1 [MOD p]) (hk : 1 ≤ k) (hkp : k ≤ p - 1) :
-    k ≤ modularSchurNumber (p ^ i) k l
 
 /-- **Modular Schur numbers modulo a prime.** Let $p$ be a prime and let $l$ be a positive integer
 with $l \ge p - 1$ and $l \not\equiv 1 \pmod p$. Then the generalized Schur number modulo $p$
