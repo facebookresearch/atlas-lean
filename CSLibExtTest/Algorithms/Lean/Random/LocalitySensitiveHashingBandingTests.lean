@@ -31,3 +31,4 @@ open MeasureTheory ProbabilityTheory
 #check @Cslib.Algorithms.Lean.LocalitySensitiveHashing.bandingProb_strictMonoOn
 #check @Cslib.Algorithms.Lean.LocalitySensitiveHashing.bandCandidate_near
 #check @Cslib.Algorithms.Lean.LocalitySensitiveHashing.bandCandidate_far
+#check @Cslib.Algorithms.Lean.LocalitySensitiveHashing.toReal_measure_bandCandidate_minHash
