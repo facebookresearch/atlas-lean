@@ -17,11 +17,14 @@ public import Mathlib.Algebra.Algebra.Rat
 public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
-# Bitstring encoding of semialgebraic planning instances
+# Bitstring encoding of semialgebraic constraint systems used in planning
 
-This module defines a bitstring encoding of semialgebraic planning instances:
-rational polynomial constraints over `n` variables, with `m` polynomials of degree
-at most `d` (see LaValle, *Planning Algorithms*, §3.1.2 and §6.5).
+This module defines a bitstring encoding of semialgebraic constraint
+systems used in planning: rational polynomial constraints over `n`
+variables, with `m` polynomials of degree at most `d` (see LaValle,
+*Planning Algorithms*, §3.1.2 and §6.5). Only the constraint geometry
+is encoded; initial and goal configurations and reachability between
+them are not part of the data.
 
 The list representation of polynomials and the size framing below are explicit
 modeling choices, not a source-mandated byte layout. The denotation of an instance
@@ -64,7 +67,8 @@ inductive Formula where
   | not : Formula → Formula
 deriving DecidableEq, Repr
 
-/-- A semialgebraic planning instance: dimension, polynomials, and formula. -/
+/-- A semialgebraic constraint system used in planning: dimension,
+polynomials, and formula. Query endpoints are not recorded. -/
 structure Instance where
   /-- The number of variables. -/
   n : ℕ
@@ -92,28 +96,35 @@ def Instance.WellFormed (I : Instance) : Prop :=
 noncomputable def Instance.d (I : Instance) : ℕ :=
   (I.polys.map fun p => (Poly.eval p).totalDegree).max?.getD 0
 
-/-- Bit cost of a monomial: framing plus coefficient bits
-    (`1 + bits coeff.num.natAbs` and `bits coeff.den`) plus per-variable exponent bits. -/
+/-- Modeled structural cost of a monomial: framing plus coefficient
+bits (`1 + bits coeff.num.natAbs` and `bits coeff.den`) plus
+per-variable exponent bits. This is a structural size measure, not
+the length of the encoded bitstring. -/
 def Monomial.size {n : ℕ} (m : Monomial n) : ℕ :=
   1 + (1 + Nat.size m.coeff.num.natAbs) + Nat.size m.coeff.den +
     Finset.univ.sum fun v => (1 + Nat.size (m.exps v))
 
-/-- Bit cost of a polynomial: framing plus the sum of its monomial costs. -/
+/-- Modeled structural cost of a polynomial: framing plus the sum of
+its monomial costs. -/
 def Poly.size {n : ℕ} (p : Poly n) : ℕ :=
   1 + (p.monomials.map Monomial.size).sum
 
-/-- Bit cost of a formula: every node costs `1`, `atom i` costs an extra `bits i`. -/
+/-- Modeled structural cost of a formula: every node costs `1`,
+`atom i` costs an extra `bits i`. -/
 def Formula.size : Formula → ℕ
   | .tt | .ff => 1
   | .atom i => 1 + Nat.size i
   | .and l r | .or l r => 1 + l.size + r.size
   | .not f => 1 + f.size
 
-/-- Bit cost of an instance: `1 + bits I.n` plus polynomial and formula costs. -/
+/-- Modeled structural cost of an instance: `1 + bits I.n` plus
+polynomial and formula costs. -/
 def Instance.size (I : Instance) : ℕ :=
   1 + Nat.size I.n + (I.polys.map Poly.size).sum + I.formula.size
 
-/-- The set of points satisfying the formula; `atom i` means `polys[i] ≤ 0`. -/
+/-- The set of points satisfying the formula; `atom i` means
+`polys[i] ≤ 0`, and a failed atom lookup (index out of range) denotes
+the empty set. -/
 noncomputable def Instance.denote (I : Instance) : Set (Fin I.n → ℝ) :=
   go I.formula
 where
@@ -144,7 +155,9 @@ theorem m_le_size (I : Instance) : I.m ≤ I.size := by
   unfold Instance.m Instance.size
   omega
 
-/-- Coefficient bits are bounded by the instance size. -/
+/-- For a monomial `m` of a polynomial `p` in `I.polys`, the two
+separate coefficient bounds hold: sign plus numerator magnitude bits
+and denominator bits are each at most `I.size`. -/
 theorem coeff_bits_le_size {I : Instance} {p : Poly I.n} {m : Monomial I.n}
     (hp : p ∈ I.polys) (hm : m ∈ p.monomials) :
     1 + Nat.size m.coeff.num.natAbs ≤ I.size ∧
@@ -167,14 +180,14 @@ theorem coeff_bits_le_size {I : Instance} {p : Poly I.n} {m : Monomial I.n}
     omega
   exact ⟨le_trans hnum hmono, le_trans hden hmono⟩
 
-/-- Size of the empty instance. -/
+/-- Size of the polynomial-free instance `⟨n, [], tt⟩`. -/
 theorem size_empty_size (n : ℕ) :
     (⟨n, [], Formula.tt⟩ : Instance).size = 1 + Nat.size n + 1 := rfl
 
-/-- Degree of the empty instance. -/
+/-- Degree of the polynomial-free instance `⟨n, [], tt⟩`. -/
 theorem size_empty_d (n : ℕ) : (⟨n, [], Formula.tt⟩ : Instance).d = 0 := rfl
 
-/-- Denotation of the empty instance. -/
+/-- Denotation of the polynomial-free instance `⟨n, [], tt⟩`. -/
 theorem size_empty_denote (n : ℕ) :
     (⟨n, [], Formula.tt⟩ : Instance).denote = Set.univ := rfl
 
@@ -457,7 +470,8 @@ theorem instance_roundTrip (I : Instance) :
     BitstringEncoding.bitDecode (BitstringEncoding.bitEncode I) = some I :=
   BitstringEncoding.bitDecode_bitEncode I
 
-/-- A sum is bounded by the product of successors over any finset. -/
+/-- A sum of natural-valued `e : ι → ℕ` over a finset is bounded by
+the product of successors. -/
 theorem sum_le_prod_add_one {ι : Type*} (s : Finset ι)
     (e : ι → ℕ) : ∑ v ∈ s, e v ≤ ∏ v ∈ s, (e v + 1) := by
   classical
@@ -473,7 +487,8 @@ theorem sum_le_prod_add_one {ι : Type*} (s : Finset ι)
         ≤ e a * ∏ v ∈ s, (e v + 1) + ∏ v ∈ s, (e v + 1) := by omega
       _ = (e a + 1) * ∏ v ∈ s, (e v + 1) := by rw [add_mul, one_mul]
 
-/-- A monomial size is bounded by the instance size. -/
+/-- For a monomial `m` of a polynomial `p` in `I.polys`, the monomial
+size is at most `I.size`. -/
 theorem monomial_size_le {I : Instance} {p : Poly I.n} {m : Monomial I.n}
     (hp : p ∈ I.polys) (hm : m ∈ p.monomials) : Monomial.size m ≤ I.size := by
   have h1 : Monomial.size m ≤ (p.monomials.map Monomial.size).sum :=
@@ -486,7 +501,8 @@ theorem monomial_size_le {I : Instance} {p : Poly I.n} {m : Monomial I.n}
   unfold Instance.size
   omega
 
-/-- The exponent sum of a monomial is bounded by `2 ^ size`. -/
+/-- For a monomial `m` of a polynomial `p` in `I.polys`, the exponent
+sum is at most `2 ^ I.size`. -/
 theorem expSum_le_two_pow_size {I : Instance} {p : Poly I.n} {m : Monomial I.n}
     (hp : p ∈ I.polys) (hm : m ∈ p.monomials) :
     ∑ v, m.exps v ≤ 2 ^ I.size := by
@@ -522,7 +538,9 @@ theorem termDegree_le_expSum {n : ℕ} (m : Monomial n) :
   · rw [MvPolynomial.totalDegree_monomial _ hc,
       Finsupp.equivFunOnFinite_symm_sum]
 
-/-- The degree of a sum is bounded when every term degree is. -/
+/-- For a list of rational polynomials in `Fin n` variables with a
+common natural bound `B` on term degrees, the sum's degree is at most
+`B`. -/
 theorem totalDegree_list_sum_le {n : ℕ}
     (l : List (MvPolynomial (Fin n) ℚ)) :
     ∀ (B : ℕ), (∀ t ∈ l.map MvPolynomial.totalDegree, t ≤ B) →
@@ -546,7 +564,8 @@ theorem totalDegree_list_sum_le {n : ℕ}
             MvPolynomial.totalDegree_add a l.sum
         _ ≤ B := max_le ha hl
 
-/-- A `max?.getD 0` is bounded when every element is. -/
+/-- For `l : List ℕ` and `B : ℕ`, `l.max?.getD 0` is at most `B` when
+every element is. -/
 theorem max_getD_le (l : List ℕ) (B : ℕ) (h : ∀ x ∈ l, x ≤ B) :
     l.max?.getD 0 ≤ B := by
   match hm : l.max? with
