@@ -132,11 +132,9 @@ theorem one_not_mem_quadSchatunowskySet (K : Type*) [Field K] [NumberField K] (�
     (1 : 𝓞 K) ∉ quadSchatunowskySet K ℓ := by
   simp [quadSchatunowskySet]
 
-namespace quadSchatunowskySet_norm_bound_and_finite
-
 /-- The set of absolute norms of nonzero prime ideals of a number field is infinite:
 above every rational prime there is a prime ideal whose norm is divisible by that prime. -/
-private theorem primeNormSet_infinite {K : Type*} [Field K] [NumberField K] :
+theorem infinite_setOfPred_exists_isPrime_ne_bot_absNorm_eq {K : Type*} [Field K] [NumberField K] :
     (Set.ofPred (fun x => ∃ P : Ideal (𝓞 K), P.IsPrime ∧ P ≠ ⊥ ∧
       Ideal.absNorm P = x)).Infinite := by
   apply Set.infinite_of_not_bddAbove
@@ -168,18 +166,20 @@ private theorem primeNormSet_infinite {K : Type*} [Field K] [NumberField K] :
 
 /-- For `n ≥ 1`, the prime norm `quadPrimeNorm K n` is the `(n - 1)`-st element of the
 set of prime ideal norms. -/
-private theorem primeNorm_eq_nth {K : Type*} [Field K] [NumberField K] (n : ℕ) :
+theorem quadPrimeNorm_succ_eq_nth {K : Type*} [Field K] [NumberField K] (n : ℕ) :
     quadPrimeNorm K (n + 1) =
       Nat.nth (fun x => ∃ P : Ideal (𝓞 K), P.IsPrime ∧ P ≠ ⊥ ∧ Ideal.absNorm P = x) n := by
   simp only [quadPrimeNorm, Nat.succ_ne_zero, ite_false, Nat.add_sub_cancel]
+
+namespace quadSchatunowskySet_norm_bound_and_finite
 
 /-- The prime norms `quadPrimeNorm K (n + 1)`, for `n` varying, are strictly increasing. -/
 private theorem primeNorm_strictMono {K : Type*} [Field K] [NumberField K] :
     StrictMono (fun n => quadPrimeNorm K (n + 1)) := by
   intro a b hab
   change quadPrimeNorm K (a + 1) < quadPrimeNorm K (b + 1)
-  rw [primeNorm_eq_nth, primeNorm_eq_nth]
-  exact Nat.nth_strictMono (primeNormSet_infinite (K := K)) hab
+  rw [quadPrimeNorm_succ_eq_nth, quadPrimeNorm_succ_eq_nth]
+  exact Nat.nth_strictMono (infinite_setOfPred_exists_isPrime_ne_bot_absNorm_eq (K := K)) hab
 
 /-- The `(n + 1)`-st prime norm is at least `n`. -/
 private theorem primeNorm_ge {K : Type*} [Field K] [NumberField K] (n : ℕ) :
@@ -444,7 +444,7 @@ private theorem primeNorm_ge_one {K : Type*} [Field K] [NumberField K] (m : ℕ)
   · rw [hm, quadPrimeNorm_zero]
   · rw [primeNorm_eq_nth_of_ne_zero hm]
     have hmem := Nat.nth_mem_of_infinite
-      (quadSchatunowskySet_norm_bound_and_finite.primeNormSet_infinite (K := K)) (m - 1)
+      (infinite_setOfPred_exists_isPrime_ne_bot_absNorm_eq (K := K)) (m - 1)
     obtain ⟨P, hPprime, hPne, hPeq⟩ := hmem
     have hne : Ideal.absNorm P ≠ 0 := fun h => hPne (Ideal.absNorm_eq_zero_iff.mp h)
     omega
@@ -465,12 +465,12 @@ private theorem primeNorm_le_of_mem_gt {K : Type*} [Field K] [NumberField K] (n 
   rw [hnth, ← hk]
   by_cases hle : n - 1 ≤ k
   · exact (Nat.nth_strictMono
-      (quadSchatunowskySet_norm_bound_and_finite.primeNormSet_infinite (K := K))).monotone hle
+      (infinite_setOfPred_exists_isPrime_ne_bot_absNorm_eq (K := K))).monotone hle
   · have hkn : k < n - 1 := not_le.mp hle
     have hn2 : 2 ≤ n := by omega
     have hkle : k ≤ n - 2 := by omega
     have hmono := (Nat.nth_strictMono
-      (quadSchatunowskySet_norm_bound_and_finite.primeNormSet_infinite (K := K))).monotone hkle
+      (infinite_setOfPred_exists_isPrime_ne_bot_absNorm_eq (K := K))).monotone hkle
     have hsub : n - 1 - 1 = n - 2 := by omega
     have heq : quadPrimeNorm K (n - 1) =
         Nat.nth (fun x => ∃ P : Ideal (𝓞 K), P.IsPrime ∧ P ≠ ⊥ ∧ Ideal.absNorm P = x) (n - 2) := by
