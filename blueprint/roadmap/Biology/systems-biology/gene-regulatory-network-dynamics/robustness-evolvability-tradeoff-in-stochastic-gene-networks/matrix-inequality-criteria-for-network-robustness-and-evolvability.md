@@ -8,7 +8,9 @@ $$dx = \big(Ax + Bv\big)\,dt + \sum_{l=1}^L A_l x\, dw_l, \qquad dw_l = n_l\, dt
 
 $$PA + A^{\mathsf T}P + \sum_{l=1}^L A_l^{\mathsf T}PA_l \preceq 0,$$
 
-then the network without stimuli ($v = 0$) is robustly (mean-square) stable at $x_e = 0$ despite the parameter fluctuations; with $A_l = 0$ this reduces to the Lyapunov inequality $PA + A^{\mathsf T}P \preceq 0$.
+then, for the network without stimuli ($v = 0$), $E[x^{\mathsf T}Px]$ is non-increasing along solutions despite the parameter fluctuations, so $x_e = 0$ is stable in mean square in the Lyapunov sense ($E|x(t)|^2 \le \kappa(P)\,|x(0)|^2$ with $\kappa(P)$ the condition number of $P$); asymptotic mean-square stability needs the strict inequality $\prec 0$. With $A_l = 0$ this reduces to the Lyapunov inequality $PA + A^{\mathsf T}P \preceq 0$.
+
+The source states Proposition 1 with the non-strict inequality and concludes that the network "is said to be robustly stable in evolution". The page states only what the non-strict inequality gives: $A = A_1 = \dots = A_L = 0$ satisfies it for every $P \succ 0$, yet every state is then an equilibrium and $x(t) = x(0)$ does not return to $x_e = 0$.
 
 **Evolvability level.** For the stimulus-driven network, the attenuation level is the smallest $\rho$ such that, for zero initial state and all $v$,
 

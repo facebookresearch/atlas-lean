@@ -23,10 +23,10 @@ where $n_1$ is the smallest length greater than $n_0$ that allows one more error
 1. filters with SWIFT ($q = s_{\min}$);
 2. finds all ε-cores in SWIFT hits;
 3. extends each ε-core with ε-X-drop extension;
-4. cuts from each extension the longest ε-match containing that ε-core;
+4. cuts from each extension the longest ε-match $A$ containing that ε-core, and then searches the same extension again, twice and recursively, for further ε-matches containing the core: once among those that start no earlier than $A$ and end at least $n_0$ columns after the end of $A$, and once among those that end no later than $A$ and start at least $n_0$ columns before the start of $A$;
 5. removes overlaps: it sorts the resulting ε-matches, discards duplicates, and for every two overlapping ε-matches discards the shorter one unless its part outside the longer one has length at least $n_0$.
 
-It reports exactly the ε-matches in $\mathcal{M}$. Step 5 is needed: an ε-match cut in step 4 is the longest one containing its ε-core but need not be maximal, and an ε-match containing two ε-cores is found twice.
+It reports exactly the ε-matches in $\mathcal{M}$. The repeated search in step 4 is needed: a maximal ε-match through the same core as $A$ but overhanging it by at least $n_0$ columns is never the longest ε-match containing that core, so cutting $A$ alone would never report it. The source describes the step as "In case there is another maximal ε-match containing the ε-core, we have to recurse this search twice with the lists reduced by the following entries", followed by the admissible start and end positions; the page states the two restrictions by the overhang they enforce. Step 5 is needed: an ε-match cut in step 4 is the longest one containing its ε-core but need not be maximal, and an ε-match containing two ε-cores is found twice.
 
 For example, $n_0 = 20$ and $\varepsilon = 0.1$ give $l(20, 0.1) = \lceil 18/3 \rceil = 6$ and $l(30, 0.1) = \lceil 27/4\rceil = 7$, so $q = s_{\min} = 6$.
 
@@ -37,7 +37,7 @@ For example, $n_0 = 20$ and $\varepsilon = 0.1$ give $l(20, 0.1) = \lceil 18/3 \
 
 ## Expansion
 
-Errors spread evenly over the alignment minimize the longest error-free run, which gives Lemma 1. SWIFT guarantees, for suitable parallelogram parameters $(w, e, \tau)$ derived from $\varepsilon$ and $n_0$, at least one hit overlapping every ε-match, and the overlap contains at least $\tau$ $q$-hits interspersed by at most $e$ errors; hence some run of consecutive $q$-hits spans at least $q$ error-free columns, which is an ε-core once $q = s_{\min}$ (Lemma 2). In the theorem, every ε-match in $\mathcal{M}$ thus has a detected core; because it contains no ε-X-drop, X-drop extension of that core spans the whole ε-match, cutting the longest ε-match containing the core from the extension yields it or a longer ε-match that overlaps it, and the overlap removal of step 5 keeps exactly the maximal ones. Setting a seed-and-extend aligner's word size to $s_{\min}$ gives the same lossless seeding guarantee.
+Errors spread evenly over the alignment minimize the longest error-free run, which gives Lemma 1. SWIFT guarantees, for suitable parallelogram parameters $(w, e, \tau)$ derived from $\varepsilon$ and $n_0$, at least one hit overlapping every ε-match, and the overlap contains at least $\tau$ $q$-hits interspersed by at most $e$ errors; hence some run of consecutive $q$-hits spans at least $q$ error-free columns, which is an ε-core once $q = s_{\min}$ (Lemma 2). In the theorem, every ε-match in $\mathcal{M}$ thus has a detected core; because it contains no ε-X-drop, X-drop extension of that core spans the whole ε-match, cutting the longest ε-match $A$ containing the core yields it or a longer ε-match that overlaps it. In the second case $A$ is strictly longer, so the ε-match from $\mathcal{M}$ cannot reach beyond both ends of $A$, and its maximality gives it a part outside $A$ of length at least $n_0$, so it lies in one of the two classes searched again in step 4. The overlap removal of step 5 then keeps exactly the maximal ones. Setting a seed-and-extend aligner's word size to $s_{\min}$ gives the same lossless seeding guarantee.
 
 ## Sources
 

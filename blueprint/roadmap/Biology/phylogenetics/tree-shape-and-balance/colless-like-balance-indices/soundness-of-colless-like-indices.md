@@ -4,7 +4,7 @@
 
 $$\delta_f(T) = \sum_{v \in V(T)} f(\deg(v)),$$
 
-where $\deg(v)$ is the out-degree; it satisfies $\delta_f(T_1 \star \cdots \star T_k) = \delta_f(T_1) + \cdots + \delta_f(T_k) + f(k)$ for the tree whose root has subtrees $T_1, \dots, T_k$. (Taking $f(0) = 1$ and $f(n) = 0$ otherwise gives the number of leaves; $f \equiv 1$ gives the number of nodes.) Let $D$ be a dissimilarity on finite lists of non-negative reals, such as the mean deviation from the median (MDM), the sample standard deviation (sd) or the sample variance (var). For an internal node $v$ with children $v_1, \dots, v_k$, its *balance value* is $\mathrm{bal}_{D,f}(v) = D\bigl(\delta_f(T_{v_1}), \dots, \delta_f(T_{v_k})\bigr)$, and the *Colless-like index* is
+where $\deg(v)$ is the out-degree; it satisfies $\delta_f(T_1 \star \cdots \star T_k) = \delta_f(T_1) + \cdots + \delta_f(T_k) + f(k)$ for the tree whose root has subtrees $T_1, \dots, T_k$. (Taking $f(0) = 1$ and $f(n) = 0$ otherwise gives the number of leaves; $f \equiv 1$ gives the number of nodes.) A *dissimilarity* is a map $D$ from the non-empty finite sequences of real numbers to $\mathbb R_{\ge 0}$ that is invariant under permuting the entries, $D(x_1, \dots, x_k) = D(x_{\sigma(1)}, \dots, x_{\sigma(k)})$ for every permutation $\sigma$, and vanishes exactly on constant sequences: $D(x_1, \dots, x_k) = 0$ if and only if $x_1 = \dots = x_k$. Examples are the mean deviation from the median (MDM), the sample standard deviation (sd) and the sample variance (var). Fix a dissimilarity $D$. For an internal node $v$ with children $v_1, \dots, v_k$, its *balance value* is $\mathrm{bal}_{D,f}(v) = D\bigl(\delta_f(T_{v_1}), \dots, \delta_f(T_{v_k})\bigr)$, and the *Colless-like index* is
 
 $$C_{D,f}(T) = \sum_{v \in V_{int}(T)} \mathrm{bal}_{D,f}(v).$$
 
@@ -16,6 +16,10 @@ A tree is *fully symmetric* if at every internal node all child subtrees have th
 2. For $f(n) = e^n$ and for $f(n) = \ln(n + e)$, $C_{D,f}$ is sound for every dissimilarity $D$.
 3. On bifurcating trees these indices reduce to the classical Colless index $C(T) = \sum_v |\kappa(v_1) - \kappa(v_2)|$ (with $\kappa$ the number of descendant leaves): $C_{\mathrm{MDM},f} = \frac{f(0)+f(2)}{2}\, C$, $C_{\mathrm{sd},f} = \frac{f(0)+f(2)}{\sqrt 2}\, C$ and $C_{\mathrm{var},f} = \frac{(f(0)+f(2))^2}{2}\, C^{(2)}$, where $C^{(2)}$ sums squared differences.
 4. If $D$ costs $O(k)$ on $k$ values and each $f(k)$ costs $O(k)$, then $C_{D,f}(T)$ is computable in $O(n)$ time for $T$ with $n$ leaves.
+
+## Depends on
+
+- [Colless index and its root decomposition](../tree-balance-indices/colless-index.md)
 
 ## Proof depends on
 

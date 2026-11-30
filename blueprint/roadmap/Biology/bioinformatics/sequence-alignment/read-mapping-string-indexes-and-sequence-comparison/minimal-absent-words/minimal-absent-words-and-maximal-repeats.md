@@ -12,9 +12,11 @@ A **maximal repeated pair** is a triple $(p_1, p_2, \alpha)$ with $p_1 \ne p_2$ 
 
 **Theorem 1.** If $l \alpha r$ (with $l, r \in \Sigma$) is a minimal absent word of $S$, then $\alpha$ is a maximal repeat of $S$.
 
-**Theorem 2.** For $l \in \mathcal{L}_\alpha \cap \Sigma$ and $r \in \mathcal{R}_\alpha \cap \Sigma$, the string $l \alpha r$ is a minimal absent word of $S$ if and only if $(l, r) \notin \mathcal{E}_\alpha$.
+**Theorem 2.** For a nonempty substring $\alpha$ of $S$, $l \in \mathcal{L}_\alpha \cap \Sigma$ and $r \in \mathcal{R}_\alpha \cap \Sigma$, the string $l \alpha r$ is a minimal absent word of $S$ if and only if $(l, r) \notin \mathcal{E}_\alpha$.
 
-**Consequences.** Since a string of length $|S|$ has at most $|S|$ maximal repeats, and each contributes at most $|\Sigma|^2$ pairs $(l, r)$, $S$ has at most $|S| \, |\Sigma|^2$ minimal absent words of length at least $3$. Maximal repeats are the path labels of the left-diverse internal nodes of the suffix tree of $S$, so all minimal absent words can be enumerated from a suffix tree, or equivalently from a suffix array with its LCP and Burrows-Wheeler arrays, in time linear in $|S|$ plus the output size.
+The source considers only nonempty $\alpha$ ("The restriction could be removed by allowing $\alpha$ to be the empty string. For the sake of clarity, we do not consider this case here."), and the hypothesis is needed: for $S = ab$, $\alpha$ empty, $l = b$ and $r = a$, the pair $(b, a)$ encloses no occurrence of the empty word, yet $ba$ has length $2$ and is not a minimal absent word in the sense above.
+
+**Consequences.** Since a string of length $|S|$ has at most $|S|$ maximal repeats, and each contributes at most $|\Sigma|^2$ pairs $(l, r)$, $S$ has at most $|S| \, |\Sigma|^2$ minimal absent words of length at least $3$. Maximal repeats are the path labels of the left-diverse internal nodes of the suffix tree of $S$, so all minimal absent words can be enumerated from a suffix tree, or equivalently from a suffix array with its LCP and Burrows-Wheeler arrays, by checking the pairs $(l, r)$ of each maximal repeat against Theorem 2.
 
 ## Depends on
 
@@ -28,7 +30,7 @@ A **maximal repeated pair** is a triple $(p_1, p_2, \alpha)$ with $p_1 \ne p_2$ 
 
 ## Expansion
 
-If $l \alpha r$ is absent while $l \alpha$ and $\alpha r$ occur, at positions $p_1$ and $p_2$ say, the character after the occurrence of $l \alpha$ cannot be $r$ and the character before the occurrence of $\alpha r$ cannot be $l$; hence the two occurrences of $\alpha$ differ on both sides, a maximal repeated pair. Theorem 2 restates minimal absence locally: $l \alpha$ and $\alpha r$ occur exactly when $l \in \mathcal{L}_\alpha$ and $r \in \mathcal{R}_\alpha$, and $l \alpha r$ occurs exactly when $(l, r)$ encloses some occurrence of $\alpha$. Minimal absent words (unlike all absent words or nullomers) form a set of linear size that determines the string, which makes them a compact signature for comparing genomes.
+If $l \alpha r$ is absent while $l \alpha$ and $\alpha r$ occur, at positions $p_1$ and $p_2$ say, the character after the occurrence of $l \alpha$ cannot be $r$ and the character before the occurrence of $\alpha r$ cannot be $l$; hence the two occurrences of $\alpha$ differ on both sides, a maximal repeated pair. Theorem 2 restates minimal absence locally: $l \alpha$ and $\alpha r$ occur exactly when $l \in \mathcal{L}_\alpha$ and $r \in \mathcal{R}_\alpha$, and $l \alpha r$ occurs exactly when $(l, r)$ encloses some occurrence of $\alpha$. The source's suffix-array algorithm (lcp-intervals from the LCP array, left diversity from the BWT array) is described as one "that, in practice, runs in approximately linear time"; this is an empirical observation from its benchmarks, not a proved bound. Minimal absent words (unlike all absent words or nullomers) form a set of linear size that determines the string, which makes them a compact signature for comparing genomes.
 
 ## Sources
 
