@@ -3,26 +3,33 @@
 Keep the notation of [the Hecke polynomials modulo λ_ℓ](hecke-polynomials-modulo-lambda.md): $K$ contains the $n$-th roots of
 unity for every $n \le A$, and $Y$ is the finite set of the polynomials $(1 - \alpha T)(1 - \beta T)$ with $\alpha, \beta \in K$ roots
 of unity of order at most $A$. Let $L'$ be the set of $\ell \in L$ with $\ell > A$ such that distinct elements of $Y$ remain
-distinct modulo $\lambda_\ell$, and let $\ell \in L'$, with $\mathcal{O}_{\lambda_\ell} \subset K$ the valuation ring of $\lambda_\ell$. Then there is a
-representation
+distinct modulo $\lambda_\ell$, and let $\ell \in L'$, with $\widehat{\mathcal{O}}_{\lambda_\ell}$ the completion of the valuation ring of
+$\lambda_\ell$ and $K_{\lambda_\ell}$ its fraction field. Then there is a representation
 
-$$\rho \colon G \to \mathrm{GL}_2(\mathcal{O}_{\lambda_\ell}) \subset \mathrm{GL}_2(\mathbb{C}), \qquad G = \operatorname{Gal}(\overline{\mathbb{Q}}/\mathbb{Q}),$$
+$$\rho \colon G \to \mathrm{GL}_2(\mathbb{C}), \qquad G = \operatorname{Gal}(\overline{\mathbb{Q}}/\mathbb{Q}),$$
 
-with the same kernel as $\rho_\ell$, hence finite image isomorphic to $G_\ell$, whose reduction modulo $\lambda_\ell$ is $\rho_\ell$,
-unramified outside $N\ell$, and such that for every prime $p \nmid N\ell$
+with the same kernel as $\rho_\ell$, hence finite image isomorphic to $G_\ell$, of the form $\iota \circ \hat\rho$ for a representation
+$\hat\rho \colon G \to \mathrm{GL}_2(\widehat{\mathcal{O}}_{\lambda_\ell})$ whose reduction modulo $\lambda_\ell$ is $\rho_\ell$ and a field embedding
+$\iota \colon K_{\lambda_\ell} \to \mathbb{C}$ extending $K \subset \mathbb{C}$, unramified outside $N\ell$, and such that for every prime
+$p \nmid N\ell$
 
 $$\det(1 - F_{\rho,p} T) \in Y \qquad \text{and} \qquad \det(1 - F_{\rho,p} T) \equiv 1 - a_p T + \varepsilon(p) T^2 \pmod{\lambda_\ell}.$$
 
 This is the construction of §8.6 of Deligne–Serre, before they compare the representations obtained at two primes of
-$L'$.
+$L'$; they lift to the valuation ring of $\lambda_\ell$, and the lift is taken here over its completion, which is then embedded
+into $\mathbb{C}$.
 
-Proof. As $|G_\ell| \le A < \ell$, the order of $G_\ell$ is prime to $\ell$, and its exponent is at most $A$. By
-[the lifting lemma](lifting-representations-of-groups-of-order-prime-to-l.md), the identity representation
-$G_\ell \to \mathrm{GL}_2(\mathbb{F}_\ell)$ is the reduction of some $\tilde r \colon G_\ell \to \mathrm{GL}_2(\mathcal{O}_{\lambda_\ell})$, which is injective
-because its reduction is. Put $\rho = \tilde r \circ \rho_\ell$. Then $\ker \rho = \ker \rho_\ell$, so $\rho$ is unramified wherever
-$\rho_\ell$ is, in particular outside $N\ell$. For $p \nmid N\ell$ the element $F_{\rho,p}$ has order at most $A$, so its eigenvalues are
-roots of unity of order at most $A$, which lie in $K$; hence $\det(1 - F_{\rho,p} T) \in Y$. Its reduction modulo $\lambda_\ell$ is
-$\det(1 - F_{\rho_\ell,p} T)$, which is congruent to $1 - a_p T + \varepsilon(p) T^2$.
+Proof. As $|G_\ell| \le A < \ell$, the order of $G_\ell$ is invertible in $\widehat{\mathcal{O}}_{\lambda_\ell}$, whose residue field is $\mathbb{F}_\ell$. By
+[the lifting over a complete ring](lifting-a-representation-over-a-complete-ring.md), the identity representation
+$G_\ell \to \mathrm{GL}_2(\mathbb{F}_\ell)$ is the reduction of some $\tilde r \colon G_\ell \to \mathrm{GL}_2(\widehat{\mathcal{O}}_{\lambda_\ell})$, which is injective
+because its reduction is. Put $\hat\rho = \tilde r \circ \rho_\ell$. Then $\ker \hat\rho = \ker \rho_\ell$, so $\hat\rho$ is unramified wherever
+$\rho_\ell$ is, in particular outside $N\ell$. For $p \nmid N\ell$, by
+[the eigenvalues of a representation of a finite group](eigenvalues-of-a-representation-of-a-finite-group-are-roots-of-unity.md),
+applied to $\tilde r$ with $n = |G_\ell| \le A$ (the $n$-th roots of unity of $K$ lie in $\widehat{\mathcal{O}}_{\lambda_\ell}$),
+$\det(1 - F_{\hat\rho,p} T) = (1 - \alpha T)(1 - \beta T)$ with $\alpha$, $\beta$ roots of unity of order at most $A$ in $K$, so it lies in $Y$; its
+reduction modulo $\lambda_\ell$ is $\det(1 - F_{\rho_\ell,p} T)$, which is congruent to $1 - a_p T + \varepsilon(p) T^2$. Finally
+[the embedding of the completion](embedding-a-completion-of-a-number-field-into-the-complex-numbers.md) gives $\iota$, and
+$\rho = \iota \circ \hat\rho$ has the same kernel and, as $\iota$ is the identity on $K$, the same polynomials $\det(1 - F_{\rho,p} T) \in Y$.
 
 ## Depends on
 
@@ -31,8 +38,9 @@ $\det(1 - F_{\rho_\ell,p} T)$, which is congruent to $1 - a_p T + \varepsilon(p)
 
 ## Proof depends on
 
-- [Lifting a representation of a finite group of order prime to ℓ to characteristic 0](lifting-representations-of-groups-of-order-prime-to-l.md), for $\tilde r$
-- [Eigenvalues of ρ(g) are roots of unity of order dividing that of g](../../../../../../RepresentationTheory/finite-group-representations/characters-of-representations/has-eigenvalue-pow-order-of-eq-one.md), for the eigenvalues of $F_{\rho,p}$
+- [Lifting a representation of order prime to the residue characteristic over a complete ring](lifting-a-representation-over-a-complete-ring.md), for $\tilde r$
+- [Eigenvalues of a representation of a finite group are roots of unity](eigenvalues-of-a-representation-of-a-finite-group-are-roots-of-unity.md), for $\det(1 - F_{\hat\rho,p} T) \in Y$
+- [Embedding a completion of a number field into the complex numbers](embedding-a-completion-of-a-number-field-into-the-complex-numbers.md), for $\iota$
 - [Representations modulo ℓ attached to a weight-one cuspidal eigenform](../../representations-mod-l-of-a-weight-one-cuspidal-eigenform.md), for the congruence of $\det(1 - F_{\rho_\ell,p} T)$
 - [Uniform bound on the images of the representations modulo ℓ](../../uniform-bound-on-the-images-of-the-representations-mod-l.md), for $|G_\ell| \le A$
 

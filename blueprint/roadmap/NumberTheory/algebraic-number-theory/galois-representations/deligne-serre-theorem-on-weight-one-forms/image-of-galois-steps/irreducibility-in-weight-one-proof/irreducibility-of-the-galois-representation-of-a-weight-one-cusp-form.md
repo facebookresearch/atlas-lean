@@ -12,22 +12,25 @@ Then $\rho$ is irreducible: no line of $\mathbb{C}^2$ is stable under every $\rh
 This is §8.7 of Deligne–Serre, the last step of their proof of Théorème 4.1, applied to the representation of
 [the cuspidal case](../weight-one-cuspidal-representation-proof/galois-representation-of-a-weight-one-cuspidal-eigenform.md).
 
-Their proof (pp. 526–527). If $\rho$ were reducible it would be, by Maschke's theorem applied to its finite image, the
-sum of two representations of degree $1$, characters of $G$ of finite order unramified outside $N$; these come from
-[Dirichlet characters](galois-characters-unramified-outside-n.md) $\chi_1$, $\chi_2$, with
-$F_{\chi_i,p} = \chi_i(\mathrm{Frob}_p) = \chi_i(p)$ for $p \nmid N$ (the character of $G$ in the middle, the Dirichlet character on the right), so that $a_p = \chi_1(p) + \chi_2(p)$ and
-$\chi_1(p)\chi_2(p) = \varepsilon(p)$ for $p \nmid N$; as every class prime to the modulus contains primes,
-$\chi_1 \chi_2 = \varepsilon$. Then
+The proof follows §8.7 of Deligne–Serre (pp. 526–527). Suppose that some line is stable. By
+[the reducible case](reducible-two-dimensional-representation-with-finite-image.md) there are characters $\chi_1$, $\chi_2$ of $G$
+with $\operatorname{Tr} \rho(\sigma) = \chi_1(\sigma) + \chi_2(\sigma)$ for every $\sigma \in G$; they are trivial on the kernel of $\rho$, so
+they have finite order, their values are roots of unity, and they are unramified outside $N$. By
+[the correspondence with Dirichlet characters](galois-characters-unramified-outside-n.md), applied to $\chi = \chi_1 \chi_2^{-1}$, there is a
+Dirichlet character $\psi$ mod $M$, the prime factors of $M$ dividing $N$, with $\chi(F_p) = \psi(p)$ at the Frobenius elements of the
+primes $p \nmid N$. As $|\chi_1| = |\chi_2| = 1$,
 
-$$\sum |a_p|^2 p^{-s} = 2 \sum p^{-s} + \sum \chi_1(p) \overline{\chi}_2(p) p^{-s} + \sum \chi_2(p) \overline{\chi}_1(p) p^{-s}.$$
+$$|a_p|^2 = |\chi_1(F_p) + \chi_2(F_p)|^2 = 2 + 2 \operatorname{Re} \psi(p) \qquad (p \nmid N).$$
 
-As $s \to 1$, $\sum p^{-s} = \log(1/(s-1)) + O(1)$. The character $\chi_1 \overline{\chi}_2$ is not trivial, since otherwise
-$\varepsilon = \chi_1^2$ and $\varepsilon(-1) = 1$; so the two last sums are $O(1)$ by the
-[estimates for prime sums](prime-sums-of-dirichlet-characters-near-one.md), and
+If $\psi \ne 1$, the sum $\sum_p \psi(p) p^{-s}$ is $O(1)$ by the [estimates for prime sums](prime-sums-of-dirichlet-characters-near-one.md);
+if $\psi = 1$, then $\psi(p) = 1$ for every $p \nmid N$, and $\sum_{p \nmid N} \operatorname{Re} \psi(p) p^{-s} \ge 0$. In both cases, as
+$\sum_p p^{-s} = \log\bigl(1/(s-1)\bigr) + O(1)$ and the finitely many primes dividing $N$ change each sum by $O(1)$,
 
-$$\sum |a_p|^2 p^{-s} = 2 \log\bigl(1/(s-1)\bigr) + O(1) \qquad (s \to 1),$$
+$$\sum_{p \nmid N} |a_p|^2 p^{-s} \ge 2 \log\bigl(1/(s-1)\bigr) - O(1) \qquad (s \to 1,\ s > 1),$$
 
-which contradicts (5.1.1) of [Rankin's bound](../../rankin-bound-for-the-mean-square-of-hecke-eigenvalues.md) for $k = 1$.
+which contradicts (5.1.1) of [Rankin's bound](../../rankin-bound-for-the-mean-square-of-hecke-eigenvalues.md) for $k = 1$. Deligne and
+Serre instead show that $\chi_1 \overline{\chi}_2$ is nontrivial, from $\chi_1 \chi_2 = \varepsilon$ and $\varepsilon(-1) = -1$; the two cases above make
+that step unnecessary.
 
 ## Depends on
 
@@ -36,12 +39,10 @@ which contradicts (5.1.1) of [Rankin's bound](../../rankin-bound-for-the-mean-sq
 
 ## Proof depends on
 
-- [Maschke's theorem](../../../../../../RepresentationTheory/finite-group-representations/maschke-decomposition.md), applied to the finite image of $\rho$, for the decomposition of a reducible $\rho$ into two characters
-- [Characters of Gal(Q̄/Q) of finite order unramified outside N come from Dirichlet characters](galois-characters-unramified-outside-n.md), for $\chi_1$ and $\chi_2$
-- [Dirichlet density of primes in an arithmetic progression](../../../../../distribution-of-primes/primes-in-progressions/dirichlet-density-primes-arithmetic-prog.md), for $\chi_1 \chi_2 = \varepsilon$ from the equality at the primes
-- [Prime sums of Dirichlet characters near s = 1](prime-sums-of-dirichlet-characters-near-one.md), for $\sum p^{-s} = \log(1/(s-1)) + O(1)$ and $\sum \chi_1(p) \overline{\chi}_2(p) p^{-s} = O(1)$
+- [A reducible two-dimensional representation with finite image is a sum of two characters](reducible-two-dimensional-representation-with-finite-image.md), for $\chi_1$ and $\chi_2$
+- [Characters of Gal(Q̄/Q) of finite order unramified outside N come from Dirichlet characters](galois-characters-unramified-outside-n.md), for $\psi$
+- [Prime sums of Dirichlet characters near s = 1](prime-sums-of-dirichlet-characters-near-one.md), for $\sum p^{-s} = \log(1/(s-1)) + O(1)$ and $\sum \psi(p) p^{-s} = O(1)$ when $\psi \ne 1$
 - [Rankin's bound for the mean square of Hecke eigenvalues](../../rankin-bound-for-the-mean-square-of-hecke-eigenvalues.md), for the contradiction
-- [Cyclotomic character and Tate twists](../../../cyclotomic-character-and-tate-twists.md), for the action of $G$ on the roots of unity through which a Dirichlet character is a character of $G$: complex conjugation $c$ acts on them by inversion, so $\varepsilon(c) = \varepsilon(-1)$ (Remarques 4.4 and 4.5)
 
 ## Sources
 
