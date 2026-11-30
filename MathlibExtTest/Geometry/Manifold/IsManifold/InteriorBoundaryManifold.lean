@@ -31,6 +31,19 @@ example {M : Type*} [TopologicalSpace M] [ChartedSpace (EuclideanQuadrant 2) M]
     [IsManifold (𝓡c 2) ω M] : IsManifold (𝓡 2) ω ((𝓡c 2).interior M) :=
   inferInstance
 
+/-! Induced regularity `0`: with the ambient `C¹` structure assumed by the charts, the interior and
+the boundary are `C⁰` manifolds. -/
+
+example {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M] :
+    IsManifold 𝓘(𝕜, E) 0 (I.interior M) :=
+  inferInstance
+
+example {n : ℕ} {M : Type*} [TopologicalSpace M] [ChartedSpace (EuclideanHalfSpace (n + 1)) M]
+    [IsManifold (𝓡∂ (n + 1)) 1 M] : IsManifold (𝓡 n) 0 ((𝓡∂ (n + 1)).boundary M) :=
+  inferInstance
+
 /-! A manifold with boundary: its interior and its boundary. -/
 
 section HalfSpaceModel
