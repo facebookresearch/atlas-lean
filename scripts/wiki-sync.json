@@ -30125,6 +30125,7 @@
 "Cslib.MachineLearning.Bandit.Adversarial.actionLaw": "08ee3c35ca0d0bc9",
 "Cslib.MachineLearning.Bandit.Adversarial.history": "8553a7186934fc53",
 "Cslib.MachineLearning.Bandit.Adversarial.regret": "10b0010b98e7607d",
+"Cslib.MachineLearning.Bandit.Adversarial.regret_uniform_two_arms": "29a3499547a14056",
 "Cslib.MachineLearning.Bandit.History": "34ff80dc83a0a489",
 "Cslib.MachineLearning.Bandit.Policy": "a40feca38235c8ec",
 "Cslib.MachineLearning.Bandit.StochasticBandit": "be174a7360d89022",
