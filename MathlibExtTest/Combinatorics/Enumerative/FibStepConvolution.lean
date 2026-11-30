@@ -86,4 +86,14 @@ example :
       PowerSeries.X ^ 2 * fibStepGF 2 * fibStepGF 4 - fibStepGF 3 + fibStepGF 2 :=
   fibStepGF_triple_consecutive (m := 2) (hm := by decide)
 
+-- At the threshold `n = m`, the convolution and the difference are both zero.
+example : fibStep 3 2 - fibStep 2 2 = 0 := by
+  rw [← sum_fibStep_mul_succ 2 2 (by decide) (by decide)]
+  decide
+
+-- The four- and five-step sequences already differ at degree eight.
+example : fibStep 5 8 - fibStep 4 8 = 5 := by
+  rw [← sum_fibStep_mul_succ 4 8 (by decide) (by decide)]
+  decide
+
 end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
