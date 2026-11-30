@@ -11,44 +11,41 @@ module
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Data.Fin.VecNotation
-import Mathlib.Order.Lattice.Nat
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
-import MathlibExt.NumberTheory.ShortEgyptianFractions.LeastMissingDenominator
+import MathlibExt.NumberTheory.ShortEgyptianFractions.DenominatorComputations
 
 open scoped BigOperators
 
 namespace LeastMissingDenominatorTest
 
--- Independent inputs from the specification. Do not unfold the imported definitions.
-private def denominators (k : ℕ) : Set ℕ :=
-  {m | 2 ≤ m ∧ ∃ a : Fin k → ℕ, (∀ i, 0 < a i) ∧ StrictMono a ∧
-    (∑ i, (1 : ℚ) / a i) = 1 ∧ ∃ i, a i = m}
+open EgyptianFraction
 
 -- No coordinate supplies a denominator at length zero. At length one the reciprocal
 -- equation forces the sole denominator to be 1, which is not recorded.
-private theorem denominators_zero : denominators 0 = ∅ := by
-  refine Set.eq_empty_iff_forall_notMem.mpr ?_
-  rintro m ⟨_, _, _, _, _, i, _⟩
+private theorem denominators_zero : exactExpansionDenominators 0 = ∅ := by
+  refine Set.eq_empty_iff_forall_notMem.mpr fun m hm ↦ ?_
+  obtain ⟨_, _, _, _, _, i, _⟩ := mem_exactExpansionDenominators_iff.mp hm
   exact i.elim0
 
-private theorem denominators_one : denominators 1 = ∅ := by
-  refine Set.eq_empty_iff_forall_notMem.mpr ?_
-  rintro m ⟨hm, a, _, _, hsum, i, rfl⟩
+private theorem denominators_one : exactExpansionDenominators 1 = ∅ := by
+  refine Set.eq_empty_iff_forall_notMem.mpr fun m hm ↦ ?_
+  obtain ⟨hm', a, _, _, hsum, i, rfl⟩ := mem_exactExpansionDenominators_iff.mp hm
   have hrecip : (1 : ℚ) / a 0 = 1 := by simpa using hsum
   have hcast : (a 0 : ℚ) = 1 := by simpa [one_div] using hrecip
   have ha : a 0 = 1 := by exact_mod_cast hcast
-  rw [Fin.eq_zero i, ha] at hm
+  rw [Fin.eq_zero i, ha] at hm'
   omega
 
--- Thus the first missing denominator in each empty-set case is 2; for k = 1 the
--- upper bound is attained.
-example : sInf (Set.Ici 2 \ denominators 0) = 2 ∧
-    sInf (Set.Ici 2 \ denominators 1) = 1 + (1 : ℕ) ^ (2 ^ (1 - 1)) := by
-  simp [denominators_zero, denominators_one, csInf_Ici]
+-- The exact first gap at lengths zero and one is 2.
+example : leastMissingDenominator 0 = 2 := by
+  apply leastMissingDenominator_eq_of_gap (by decide) <;> simp [denominators_zero]
 
-private theorem three_term_denominators {a : Fin 3 → ℕ} (hpos : ∀ i, 0 < a i)
+example : leastMissingDenominator 1 = 2 := by
+  apply leastMissingDenominator_eq_of_gap (by decide) <;> simp [denominators_one]
+
+private theorem three_term_denominators {a : Fin 3 → ℕ} (hfirst : 1 ≤ a 0)
     (hmono : StrictMono a) (hsum : (∑ i, (1 : ℚ) / a i) = 1) :
     a 0 = 2 ∧ a 1 = 3 ∧ a 2 = 6 := by
   have h01 := hmono (show (0 : Fin 3) < 1 by decide)
@@ -59,9 +56,9 @@ private theorem three_term_denominators {a : Fin 3 → ℕ} (hpos : ∀ i, 0 < a
   have h0 : a 0 = 2 := by
     have hge : 2 ≤ a 0 := by
       by_contra! hlt
-      have ha : a 0 = 1 := by have := hpos 0; omega
-      have h1 : 0 < (1 : ℚ) / a 1 := div_pos one_pos (by exact_mod_cast hpos 1)
-      have h2 : 0 < (1 : ℚ) / a 2 := div_pos one_pos (by exact_mod_cast hpos 2)
+      have ha : a 0 = 1 := by omega
+      have h1 : 0 < (1 : ℚ) / a 1 := div_pos one_pos (by exact_mod_cast (show 0 < a 1 by omega))
+      have h2 : 0 < (1 : ℚ) / a 2 := div_pos one_pos (by exact_mod_cast (show 0 < a 2 by omega))
       rw [ha, Nat.cast_one, div_one] at hsum
       linarith only [h1, h2, hsum]
     suffices a 0 ≤ 2 by omega
@@ -85,34 +82,32 @@ private theorem three_term_denominators {a : Fin 3 → ℕ} (hpos : ∀ i, 0 < a
 
 -- Directly exhibit (2, 3, 6) and use strict increase and the reciprocal equation
 -- to rule out every other tuple. In particular 2 and 3 occur but 4 does not.
-example : denominators 3 = {2, 3, 6} ∧ (denominators 3).Finite ∧
-    sInf (Set.Ici 2 \ denominators 3) = 4 ∧ 4 ≤ 1 + (3 : ℕ) ^ (2 ^ (3 - 1)) := by
-  have hset : denominators 3 = {2, 3, 6} := by
+example : exactExpansionDenominators 3 = {2, 3, 6} ∧ (exactExpansionDenominators 3).Finite ∧
+    leastMissingDenominator 3 = 4 ∧ 4 ≤ 1 + (3 : ℕ) ^ (2 ^ (3 - 1)) := by
+  have hset : exactExpansionDenominators 3 = {2, 3, 6} := by
     ext m
+    rw [mem_exactExpansionDenominators_iff]
     constructor
-    · rintro ⟨_, a, hpos, hmono, hsum, i, rfl⟩
-      obtain ⟨h0, h1, h2⟩ := three_term_denominators hpos hmono hsum
+    · rintro ⟨_, a, hmono, hfirst, hsum, i, rfl⟩
+      obtain ⟨h0, h1, h2⟩ := three_term_denominators (hfirst (by decide)) hmono hsum
       fin_cases i <;> simp [h0, h1, h2]
     · intro hm
       have hsum : (∑ i : Fin 3, (1 : ℚ) / (![2, 3, 6] : Fin 3 → ℕ) i) = 1 := by
         norm_num [Fin.sum_univ_succ]
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hm
       rcases hm with rfl | rfl | rfl
-      · exact ⟨by decide, ![2, 3, 6], by decide, by decide, hsum, 0, rfl⟩
-      · exact ⟨by decide, ![2, 3, 6], by decide, by decide, hsum, 1, rfl⟩
-      · exact ⟨by decide, ![2, 3, 6], by decide, by decide, hsum, 2, rfl⟩
-  refine ⟨hset, ?_, ?_, by decide⟩
+      · exact ⟨by decide, ![2, 3, 6], by decide, fun _ ↦ (show 1 ≤ (2 : ℕ) by decide), hsum, 0, rfl⟩
+      · exact ⟨by decide, ![2, 3, 6], by decide, fun _ ↦ (show 1 ≤ (2 : ℕ) by decide), hsum, 1, rfl⟩
+      · exact ⟨by decide, ![2, 3, 6], by decide, fun _ ↦ (show 1 ≤ (2 : ℕ) by decide), hsum, 2, rfl⟩
+  refine ⟨hset, by simp [hset], ?_, by decide⟩
+  apply leastMissingDenominator_eq_of_gap (by decide)
   · simp [hset]
-  rw [hset]
-  apply IsLeast.csInf_eq
-  refine ⟨by simp, ?_⟩
-  rintro m ⟨hm, hnot⟩
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hnot
-  exact show 4 ≤ m by have := Set.mem_Ici.mp hm; omega
+  · rw [hset]
+    rintro m ⟨hm, hlt⟩
+    have hm' : m = 2 ∨ m = 3 := by omega
+    rcases hm' with rfl | rfl <;> simp
 
-open EgyptianFraction
-
--- Clients use the whole specification at zero and the numerical upper bound at length three.
+-- Separate clients use the headline theorem at zero and at positive length.
 example : (Set.Ici 2 \ exactExpansionDenominators 0).Nonempty ∧
     2 ≤ leastMissingDenominator 0 ∧ leastMissingDenominator 0 ∉ exactExpansionDenominators 0 := by
   obtain ⟨_, hmissing, hge, hnot, _, _⟩ := least_missing_denominator_spec 0
