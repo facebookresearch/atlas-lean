@@ -15,6 +15,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.FixedPerimeterPMRes
 public import MathlibExt.Combinatorics.Enumerative.Partition.FixedPerimeterResidueArmLeg
 public import MathlibExt.Combinatorics.Enumerative.Partition.FixedPerimeterAlderIdentity
 public import MathlibExt.Combinatorics.Enumerative.Partition.FixedPerimeterAlderDegenerate
+public import MathlibExt.Combinatorics.Enumerative.Partition.FixedPerimeterAlderReverse
 
 /-!
 # Alder-type inequalities for fixed perimeter partitions
@@ -51,20 +52,6 @@ public theorem_wanted perimeterDistinctArmLegCount_eq_perimeterResidueArmLegCoun
     {d a m k : ℕ} (hd : 0 < d) (ha : 1 ≤ a) (had : a ≤ d + 1) (hm : 0 < m) (hk : 0 < k) :
     perimeterDistinctArmLegCount d a m k =
       perimeterResidueArmLegCount d a (a + (d + 1) * (k - 1)) (m + 1 - a - d * (k - 1))
-
-/-- **Reverse Alder-type inequality for fixed perimeter partitions.** Let $d$, $n$ and $a$ be
-positive integers with $a < (d + 3)/2$. Then the number $h_d^{(a)}(n)$ of partitions of perimeter
-$n$ into $d$-distinct parts (no part repeats and any two parts differ by at least $d$), all at
-least $a$, is at most the number $\ell_d^{(a)}(n)$ of partitions of perimeter $n$ into parts
-congruent to $a$ or $-a$ modulo $d + 3$. Here the perimeter of a partition is its largest part
-plus its number of parts minus $1$.
-
-Source: Ling Chen, Isabelle Hernandez, Zain Shields, and Holly Swisher, *Analogues of Alder-Type
-Partition Inequalities for Fixed Perimeter Partitions*, INTEGERS 24 (2024), Article A102,
-Theorem 2. -/
-public theorem_wanted perimeterDistinctCount_le_perimeterPMResidueCount {d a n : ℕ} (hd : 0 < d)
-    (hn : 0 < n) (ha : 0 < a) (had : 2 * a < d + 3) :
-    perimeterDistinctCount d a n ≤ perimeterPMResidueCount d a n
 
 /-- **Monotonicity of fixed perimeter counts with parts $\equiv \pm a \pmod{d+3}$.** For natural
 numbers $d$, $a$ and $n$, let $\ell_d^{(a)}(n)$ be the number of partitions of perimeter $n$
