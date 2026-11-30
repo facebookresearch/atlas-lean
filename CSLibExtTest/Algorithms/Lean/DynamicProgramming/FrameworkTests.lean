@@ -13,6 +13,7 @@ public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.BottomUp
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.Memoized
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.RodCutting
 import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework
+meta import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.Memoized
 meta import CSLibExt.Algorithms.Lean.DynamicProgramming.RodCutting
 import Mathlib.Tactic
 
@@ -138,6 +139,31 @@ example : (POneWay.memo false fun _ => none).time = 1 := by
       | tail _ hstep => exact absurd hstep (hall _)
   rw [h]
   simp [POneWay]
+
+/-- Dependencies of a diamond with an extra isolated vertex, on `Fin 5`: `d = 3` depends on
+`b = 1` and `c = 2`, which both depend on `a = 0`; `e = 4` is not reachable from `d`. -/
+def diamondDeps : Fin 5 → List (Fin 5) := ![[], [0], [0], [1, 2], []]
+
+/-- Size measure for `diamondDeps`: dependencies are strictly smaller. -/
+def diamondSize : Fin 5 → ℕ := ![0, 1, 1, 2, 0]
+
+/-- The diamond problem. Costs `a, b, c, d, e = 1, 2, 4, 8, 16` are distinct powers of two,
+so a total cost determines which subproblems were charged and how often. Each value is one
+plus the sum of the dependency values. -/
+def PDiamond : Cslib.Algorithms.Lean.DynamicProgramming.Problem (Fin 5) ℕ where
+  deps := diamondDeps
+  wf := Cslib.Algorithms.Lean.DynamicProgramming.Problem.wf_of_size diamondSize (by decide)
+  step x vals := ((diamondDeps x).attach.map fun y => vals y.1 y.2).sum + 1
+  cost := ![1, 2, 4, 8, 16]
+
+-- Memoized evaluation of `d` from the empty cache, computed directly (not through `memo_time`
+-- or `memo_computed`): the shared dependency `a` is computed once, so the cost is
+-- `1 + 2 + 4 + 8 = 15` (charging `a` twice would give `16`), the cache holds exactly
+-- `a, b, c, d` (not `e`), and the value is `5`.
+#guard (PDiamond.memo 3 fun _ => none).time == 15
+#guard (List.finRange 5).filter (fun y => ((PDiamond.memo 3 fun _ => none).ret.2 y).isSome) ==
+  [0, 1, 2, 3]
+#guard (PDiamond.memo 3 fun _ => none).ret.1 == 5
 
 /-- A repeated occurrence: `[false, true, false]` is a dependency schedule for `POneWay`,
 though not a topological order. -/
