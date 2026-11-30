@@ -12,9 +12,10 @@ import MathlibExt.AlgebraicGeometry.EnhancedConvolutionSourceRequestsActualTimeS
 /-!
 # Tests for the finite time-sum graph over the real base
 
-An independent coordinate model checks the compact fiber over `(0, 1, 2)`, including the point
-with output `(0, 3)` and excluding the point with output `(1, 3)`. A client uses properness of
-the actual graph projection to get compact fibers over this noncompact base.
+The graph closure over the real base contains the output `(0, 3)` at input `(0, 1, 2)`, but
+it does not contain the subtraction output `(0, -1)`. These checks and the compactness of this
+fiber use the finite-fiber formula, independently of properness. A separate client uses
+properness of the actual graph projection to get compact fibers over this noncompact base.
 -/
 
 set_option autoImplicit false
@@ -27,30 +28,21 @@ open MathlibExt.AlgebraicGeometry.EnhancedIndQuotientModels
 open MathlibExt.AlgebraicGeometry.BorderedRealTimeModels
 open WantedExt.AlgebraicGeometry.EnhancedConvolutionSourceRequests
 
-private noncomputable def referenceGraph : Set ((ℝ × (EReal × EReal)) × (ℝ × EReal)) :=
-  closure (range (fun p : ℝ × (ℝ × ℝ) ↦ ((p.1, (↑p.2.1, ↑p.2.2)), (p.1, ↑(p.2.1 + p.2.2)))))
+-- The actual target-coordinate fiber at the sample input `(0, 1, 2)`.
+local notation "sampleFiberEq" =>
+  timeSumGraphClosure_finite_fiber (TopCat.of ℝ) (0 : ℝ) 1 2
 
-private noncomputable def sampleInput : ℝ × (EReal × EReal) := (0, (↑(1 : ℝ), ↑(2 : ℝ)))
+example := Eq.mpr
+  (congrArg (fun s : Set (ℝ × EReal) ↦ ((0 : ℝ), ((3 : ℝ) : EReal)) ∈ s) sampleFiberEq)
+  (by norm_num)
 
-example : IsCompact ((fun t : EReal ↦ (sampleInput, ((0 : ℝ), t))) ⁻¹' referenceGraph) :=
-  (isClosed_closure.preimage
-    (continuous_const.prodMk (continuous_const.prodMk continuous_id))).isCompact
+example := Eq.mpr
+  (congrArg (fun s : Set (ℝ × EReal) ↦ ((0 : ℝ), ((-1 : ℝ) : EReal)) ∉ s) sampleFiberEq)
+  (by
+    simp only [mem_singleton_iff, Prod.mk.injEq, true_and, EReal.coe_eq_coe_iff]
+    norm_num)
 
-example : (sampleInput, ((0 : ℝ), ((3 : ℝ) : EReal))) ∈ referenceGraph := by
-  apply subset_closure
-  refine ⟨(0, (1, 2)), ?_⟩
-  have h : (1 : ℝ) + 2 = 3 := by norm_num
-  exact congrArg (fun t : ℝ ↦ (sampleInput, ((0 : ℝ), (t : EReal)))) h
-
-example : (sampleInput, ((1 : ℝ), ((3 : ℝ) : EReal))) ∉ referenceGraph := by
-  have h : referenceGraph ⊆ {p | p.1.1 = p.2.1} := by
-    refine closure_minimal ?_ (isClosed_eq (continuous_fst.comp continuous_fst)
-      (continuous_fst.comp continuous_snd))
-    rintro _ ⟨p, rfl⟩
-    rfl
-  intro hp
-  have h01 : (0 : ℝ) = 1 := h hp
-  exact zero_ne_one h01
+example := Eq.mpr (congrArg IsCompact sampleFiberEq) isCompact_singleton
 
 example (b : (doubleTimeSpace (TopCat.of ℝ)).ambient) :
     IsCompact ((graphProjection (doubleTimeSpace (TopCat.of ℝ)) (enhancedSpace (TopCat.of ℝ))

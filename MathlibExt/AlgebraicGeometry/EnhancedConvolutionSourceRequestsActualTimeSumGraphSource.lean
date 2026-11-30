@@ -30,6 +30,50 @@ infinities is needed.
 set_option autoImplicit false
 public section
 
+namespace MathlibExt.AlgebraicGeometry.BorderedRealTimeModels
+
+open Set Topology
+open BorderedRealSpaceModels EnhancedIndQuotientModels
+
+/-- **Finite time-sum fiber.** Over two finite real times at a point of a Hausdorff base,
+the fiber of the graph closure consists of the same base point with the sum of those times. -/
+theorem timeSumGraphClosure_finite_fiber (M : TopCat.{0}) [T2Space M] (m : M) (t₁ t₂ : ℝ) :
+    (fun y : M × EReal ↦ ((m, ((t₁ : EReal), (t₂ : EReal))), y)) ⁻¹'
+        graphClosure (doubleTimeSpace M) (enhancedSpace M) (timeSumInterior M) =
+      {(m, ((t₁ + t₂ : ℝ) : EReal))} := by
+  let f : (doubleTimeSpace M).openSet → M × EReal := fun x ↦ (timeSumInterior M x).val
+  have hVal : Continuous (Subtype.val : (enhancedSpace M).openSet → (enhancedSpace M).ambient) :=
+    continuous_subtype_val
+  have hf : Continuous f := hVal.comp (timeSumInterior M).hom.continuous
+  let e : (doubleTimeSpace M).openSet × (M × EReal) → (M × (EReal × EReal)) × (M × EReal) :=
+    Prod.map Subtype.val id
+  have he : IsOpenEmbedding e :=
+    (doubleTimeSpace M).openSet.isOpen.isOpenEmbedding_subtypeVal.prodMap IsOpenEmbedding.id
+  have hGraph : f.graph = range (fun x ↦ (x, f x)) := by
+    ext ⟨x, y⟩
+    simp only [Function.mem_graph, mem_range, Prod.mk.injEq, exists_eq_left]
+  have hImage : e '' f.graph = range (fun x : (doubleTimeSpace M).openSet ↦ (x.val, f x)) := by
+    rw [hGraph, ← range_comp]
+    rfl
+  have hPullback : e ⁻¹' graphClosure (doubleTimeSpace M) (enhancedSpace M) (timeSumInterior M) =
+      f.graph := calc
+    _ = e ⁻¹' closure (e '' f.graph) := congrArg (fun s ↦ e ⁻¹' closure s) hImage.symm
+    _ = _ := he.isOpenMap.preimage_closure_image he.isEmbedding.injective he.continuous _
+      hf.isClosed_graph
+  let x : (doubleTimeSpace M).openSet :=
+    ⟨(m, ((t₁ : EReal), (t₂ : EReal))), trivial,
+      ⟨EReal.bot_lt_coe t₁, EReal.coe_lt_top t₁⟩, ⟨EReal.bot_lt_coe t₂, EReal.coe_lt_top t₂⟩⟩
+  have hx : f x = (m, ((t₁ + t₂ : ℝ) : EReal)) := by
+    change (m, (↑((t₁ : EReal).toReal + (t₂ : EReal).toReal) : EReal)) = _
+    rw [EReal.toReal_coe, EReal.toReal_coe]
+  change (fun y : M × EReal ↦ (x, y)) ⁻¹'
+    (e ⁻¹' graphClosure (doubleTimeSpace M) (enhancedSpace M) (timeSumInterior M)) = _
+  rw [hPullback]
+  ext y
+  simp only [mem_preimage, Function.mem_graph, mem_singleton_iff, hx, eq_comm]
+
+end MathlibExt.AlgebraicGeometry.BorderedRealTimeModels
+
 namespace WantedExt.AlgebraicGeometry.EnhancedConvolutionSourceRequests
 
 open Set
