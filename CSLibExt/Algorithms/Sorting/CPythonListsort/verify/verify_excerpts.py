@@ -35,7 +35,7 @@ class Excerpt:
 
 def fetch(path: str) -> bytes:
     request = urllib.request.Request(
-        f"{CPYTHON_RAW}/{path}", headers={"User-Agent": "cpython-listsort-lean"}
+        f"{CPYTHON_RAW}/{path}", headers={"User-Agent": "atlas-lean"}
     )
     with urllib.request.urlopen(request, timeout=30) as response:
         return response.read()

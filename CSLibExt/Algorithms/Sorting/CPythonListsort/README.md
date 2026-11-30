@@ -245,18 +245,16 @@ These modules have not yet been converted to the Lean module system
 (`module` / `public import`) that the rest of `CSLibExt` uses, so they emit
 non-module import warnings on `Mathlib` imports.
 
-## Transcription-review provenance
+## Transcription provenance
 
-The development workflow human-reviewed and signed off all 22 non-container
-transcription nodes.  The local [`roadmap`](roadmap/README.md), including its
-[`transcription` chapter](roadmap/transcription/README.md), is exported from
-development commit
-[`7a5f47de2501d41980fafa0a363c61c2a2fa688c`](https://github.com/neelsomani/cpython-listsort-lean/commit/7a5f47de2501d41980fafa0a363c61c2a2fa688c)
-and retains the source citations and reviewed Lean targets.  Its
-[`commit history`](https://github.com/neelsomani/cpython-listsort-lean/commits/main/blueprint/roadmap/transcription)
-is the development-repository review record.  This provenance records human
-review; it is not a machine-checked refinement proof or a cryptographic
-signature.
+The [`transcription` chapter](roadmap/transcription/README.md) of the local
+[`roadmap`](roadmap/README.md) is the review boundary between the pinned C and
+the Lean model: each of its 22 non-container nodes cites the C source it
+transcribes and its Lean target. The C excerpts in [`sources/`](sources/README.md)
+are checked byte for byte against the pinned commit by
+[`verify/verify_excerpts.py`](verify/verify_excerpts.py). Checking a
+transcription against its C lines means reading the two side by side; it is not
+a machine-checked refinement proof.
 
 ## Verification
 

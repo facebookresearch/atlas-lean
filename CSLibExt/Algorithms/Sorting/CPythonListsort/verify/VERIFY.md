@@ -46,9 +46,10 @@ and the twelve original propositions are in
 - `verify_citations.py` confirms that every `path:line` citation in this
   development's Markdown resolves to an existing, non-blank line, and that
   the roadmap trust ledger cites each of the twelve regressions at its
-  `def … : IO Unit :=` line. The roadmap's pins were short by eight lines
-  because the development repository it was exported from carries no license
-  header; they were recomputed against this tree.
+  `def … : IO Unit :=` line. The integration updated the roadmap's citations
+  to their current targets: it corrected the eight-line offset from the
+  license header, which the standalone sources lack, and retargeted citations
+  of tests that moved or became `IO Unit` checks.
 
 ### Compatibility notes for reviewers
 
@@ -79,32 +80,9 @@ record, kept as provenance. Its module paths (`Code`, `Code/...`), its build
 output, its `native_decide` trust ledger, and its line numbers describe the
 standalone package, **not** this repository: `Code` no longer exists here, the
 twelve compiler-evaluated witnesses are no longer theorems, and the line
-numbers are those of the development repository, whose sources carry no
-license header. Use the root integration section above for anything about the
-current tree. The old build configuration is saved under
-`sources/standalone-build-4.33.1/`; the original development commit provides
-the complete historical package.
-
-The exported development snapshot is
-`7a5f47de2501d41980fafa0a363c61c2a2fa688c`, as recorded in
-[`sources/upstream-pins.md`](../sources/upstream-pins.md). This is the source
-commit for the export, not the ATLAS repository's own commit ID.
-
-## Source identity
-
-These commands were run in the development repository immediately before the
-export:
-
-```console
-$ git rev-parse main
-7a5f47de2501d41980fafa0a363c61c2a2fa688c
-
-$ git rev-parse origin/main
-7a5f47de2501d41980fafa0a363c61c2a2fa688c
-
-$ git status --porcelain
-# no output
-```
+numbers are those of the standalone sources, which carry no license header.
+Use the root integration section above for anything about the current tree.
+The old build configuration is saved under `sources/standalone-build-4.33.1/`.
 
 ## Build
 
@@ -291,8 +269,7 @@ unconditional arbitrary-call band through
 
 ## Verdict
 
-**PASS (standalone, 4.33.1).** The export of development commit `7a5f47d`
-builds completely, has no proof gaps, preserves the two-tier trust boundary,
+**PASS (standalone, 4.33.1).** The standalone package builds completely, has no proof gaps, preserves the two-tier trust boundary,
 restricts exact minrun equivalence honestly, and includes a kernel-checked
 proof of `1 ≤ minrun ≤ 64` for every reachable call count. This verdict is
 about the standalone package; the root-toolchain verdict is in the root

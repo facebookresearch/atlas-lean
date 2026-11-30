@@ -16,13 +16,11 @@ and verification use the full commit rather than the moving branch.
 
 ## Development formalization
 
-- Repository: [`neelsomani/cpython-listsort-lean`](https://github.com/neelsomani/cpython-listsort-lean)
-- Exported commit:
-  [`7a5f47de2501d41980fafa0a363c61c2a2fa688c`](https://github.com/neelsomani/cpython-listsort-lean/commit/7a5f47de2501d41980fafa0a363c61c2a2fa688c)
-
-The Lean sources, source notes, and roadmap in this entry are an export of that
-merged development-repository snapshot, with module imports rewritten from
-`CPythonListsort.*` to `Code.*`; declaration namespaces are unchanged.
+The Lean sources, source notes, and roadmap in this entry come from a standalone
+Lean package that preceded this repository's copy. Moving them here rewrote
+their module imports to the `CSLibExt.Algorithms.Sorting.CPythonListsort` and
+`CSLibExtTest.Algorithms.Sorting.CPythonListsort` paths; declaration namespaces
+are unchanged.
 
 ## Munro-Wild paper
 
