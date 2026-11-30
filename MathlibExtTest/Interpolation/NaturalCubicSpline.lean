@@ -139,6 +139,47 @@ example : ¬ IsNaturalCubicSpline ![0, 1] ![-1, 0] ((X - C 1) ^ 3 : ℝ[X]).eval
     norm_num [derivative_pow, derivative_mul, derivative_X_sub_C]
   exact (by norm_num : (-6 : ℝ) ≠ 0) (h₀.symm.trans (onePiece_endpoints h).1)
 
+-- The pieces 0, (X - 1)^3 and 1 interpolate (0, 0, 1, 1) with zero outer curvatures.
+-- The derivatives match at 1, but the slopes and second derivatives differ at 2.
+private noncomputable def middlePiece : ℝ[X] := (X - C 1) ^ 3
+
+private noncomputable def lateJoin (x : ℝ) : ℝ :=
+  if x ≤ 1 then 0 else if x ≤ 2 then middlePiece.eval x else 1
+
+private lemma middleJets :
+    (middlePiece.eval 1 = 0 ∧ middlePiece.derivative.eval 1 = 0 ∧
+      middlePiece.derivative.derivative.eval 1 = 0) ∧
+    (middlePiece.eval 2 = 1 ∧ middlePiece.derivative.eval 2 = 3 ∧
+      middlePiece.derivative.derivative.eval 2 = 6) := by
+  norm_num [middlePiece, derivative_pow, derivative_mul, derivative_X_sub_C]
+
+private lemma lateJoin_middle : Set.EqOn lateJoin middlePiece.eval (Set.Icc 1 2) := by
+  intro x hx
+  rcases hx.1.eq_or_lt with h | h
+  · subst x
+    simpa only [lateJoin, le_rfl, ite_true] using middleJets.1.1.symm
+  · simp only [lateJoin, ite_eq_right h.not_ge, ite_eq_left hx.2]
+
+private lemma lateJoin_right : Set.EqOn lateJoin (1 : ℝ[X]).eval (Set.Icc 2 3) := by
+  intro x hx
+  have h₁ : (1 : ℝ) < x := (by norm_num : (1 : ℝ) < 2).trans_le hx.1
+  rcases hx.1.eq_or_lt with h | h
+  · subst x
+    simpa only [lateJoin, ite_eq_right h₁.not_ge, le_rfl, ite_true, eval_one] using middleJets.2.1
+  · simp only [lateJoin, ite_eq_right h₁.not_ge, ite_eq_right h.not_ge, eval_one]
+
+example : ¬ IsNaturalCubicSpline ![0, 1, 2, 3] ![0, 0, 1, 1] lateJoin := by
+  intro h
+  obtain ⟨_, p, hp, _, hj, _, _⟩ := isNaturalCubicSpline_iff.mp h
+  -- Agreement on each nontrivial interval forces any proposed pieces to be these polynomials.
+  have hm : p 1 = middlePiece := (p 1).eq_of_infinite_eval_eq _ <|
+    (Set.Icc_infinite (by norm_num : (1 : ℝ) < 2)).mono ((hp 1).2.symm.trans lateJoin_middle)
+  have hr : p 2 = 1 := (p 2).eq_of_infinite_eval_eq _ <|
+    (Set.Icc_infinite (by norm_num : (2 : ℝ) < 3)).mono ((hp 2).2.symm.trans lateJoin_right)
+  have hs : (p 1).derivative.eval 2 = (p 2).derivative.eval 2 := (hj (1 : Fin 2)).1
+  rw [hm, hr, middleJets.2.2.1] at hs
+  norm_num at hs
+
 -- Repeated knots are invalid even for a constant function with zero curvature.
 example : ¬ IsNaturalCubicSpline ![0, 0] ![0, 0] (fun _ => 0) := by
   intro h

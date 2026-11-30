@@ -20,6 +20,12 @@ Adjacent pieces match in value and in their first and second derivatives, and th
 outer endpoint second derivatives vanish. The spline is represented by a real function
 whose values off the knot interval do not matter.
 
+Levy (§3.10.1, after (3.54)) counts $4m$ coefficients for $m$ pieces of degree
+at most three. Interpolation at both ends of each piece gives $2m$ linear
+conditions, and matching the first and second derivatives at the $m - 1$ interior
+knots gives $2(m - 1)$ more, for $4m - 2$ equations before the two natural endpoint
+conditions.
+
 ## References
 
 * Doron Levy, *Introduction to Numerical Analysis*, lecture notes, Department of
@@ -60,9 +66,7 @@ real data, `s` is a natural cubic spline exactly when the knots are strictly inc
 and there are degree-at-most-three polynomial pieces that agree with `s` on the closed
 knot intervals, interpolate the prescribed data at both ends of each piece, match first
 and second derivatives at the interior knots, and have zero second derivative at the
-outer endpoints. In this form, for `m = n + 1` pieces there are `2m` interpolation and
-`2(m - 1)` derivative matching equations on the coefficients, hence `4m - 2` before
-adding the two natural endpoint equations. -/
+outer endpoints. -/
 theorem isNaturalCubicSpline_iff {n : ℕ} {t y : Fin (n + 2) → ℝ} {s : ℝ → ℝ} :
     IsNaturalCubicSpline t y s ↔
       StrictMono t ∧
