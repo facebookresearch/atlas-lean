@@ -22,7 +22,7 @@ Social diffusion therefore makes the transmission rate eventually increase again
 ## Depends on
 
 - [Gaussian self-similar reduction of the heterogeneous SIR model](gaussian-self-similar-sir-reduction.md)
-- [Final size of the SIR epidemic](../../../kermack-mckendrick-sir-model/final-size-eq.md)
+- [Final size of the SIR epidemic](../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/final-size-eq.md)
 
 ## Expansion
 
