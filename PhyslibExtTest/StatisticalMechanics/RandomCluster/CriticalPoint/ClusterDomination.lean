@@ -16,7 +16,7 @@ public import PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.Cluste
 
 In `ℤ²`, with `S = {0}` inside `box 2 0` and `p = 0` (where `φ_p(S) = 0 < 1`, a satisfiable
 instance of the finite-volume criterion):
-* `crossProb_geometricTail` and `clusterSizeMoment_lt_top` apply;
+* `crossProb_geometricTail` and `clusterSizeMoment_summable` apply;
 * `clusterRadiusDomination` packages the crossing tail, with `dist` the crossing probability;
 * `geometricTail_of_expDecay` for `f n = exp (-n)`;
 * `clusterSizeLargeEvent_subset_crossing` (unconditional).
@@ -52,8 +52,8 @@ example := crossProb_geometricTail 0 zero_le_one {origin 2} origin_mem phi_zero_
 example : (clusterRadiusDomination 0 zero_le_one {origin 2} origin_mem phi_zero_lt_one 1 le_rfl
     singleton_sub_box).dist = fun n => crossProb 2 0 zero_le_one n := rfl
 
--- All moments of the cluster size are finite.
-example := clusterSizeMoment_lt_top 0 zero_le_one {origin 2} origin_mem phi_zero_lt_one 1 le_rfl
+-- The third moment series of the cluster size converges.
+example := clusterSizeMoment_summable 0 zero_le_one {origin 2} origin_mem phi_zero_lt_one 1 le_rfl
   singleton_sub_box 3
 
 -- Exponential decay gives a geometric tail.

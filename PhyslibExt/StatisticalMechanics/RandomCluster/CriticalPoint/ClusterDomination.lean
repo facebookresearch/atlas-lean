@@ -23,13 +23,15 @@ finite-volume criterion `φ_p(S) < 1` holds.
 
 If `phi d p S < 1` for a finite set `S ∋ 0` inside a box, crossing probabilities decay exponentially
 (`crossProb_exp_decay_of_phi_lt_one`, MathlibExt), hence geometrically. The cluster-size large event
-is contained in the crossing event, so cluster size has a geometric tail too, and all its moments
-are finite. All results are unconditional given `hphi : phi d p hp S < 1`.
+is contained in the crossing event, so cluster size has a geometric tail too. Hence for every `d'`
+the moment series `∑ n ^ d' ℙ_p(·)` of the radius and of the size of the origin cluster converge
+(`clusterRadiusMoment_summable`, `clusterSizeMoment_summable`). All results assume only
+`hphi : phi d p hp S < 1` for a finite set `S ∋ 0` inside the box of radius `L - 1`, `L ≥ 1`.
 
 ## ii. Key results
 
 - `crossProb_geometricTail`: geometric tail of the crossing probability.
-- `clusterSizeMoment_lt_top`: finite moments of the origin cluster size.
+- `clusterSizeMoment_summable`: every moment series of the size of the origin cluster converges.
 
 ## iii. Table of contents
 
@@ -104,17 +106,6 @@ lemma clusterRadiusMoment_summable (p : ℝ≥0) (hp : p ≤ 1) (S : Finset (Sit
     (L : ℕ) (hL : 1 ≤ L) (hSbox : (S : Set (Site d)) ⊆ box d (L - 1)) (d' : ℕ) :
     Summable (fun n : ℕ => (n : ℝ) ^ d' * crossProb d p hp n) :=
   (clusterRadiusDomination p hp S hoS hphi L hL hSbox).summand_summable d'
-
-lemma clusterRadiusMoment_lt_top (p : ℝ≥0) (hp : p ≤ 1) (S : Finset (Site d))
-    (hoS : origin d ∈ (S : Set (Site d))) (hphi : phi d p hp S < 1)
-    (L : ℕ) (hL : 1 ≤ L) (hSbox : (S : Set (Site d)) ⊆ box d (L - 1)) (d' : ℕ) :
-    ∃ C r, 0 ≤ r ∧ r < 1 ∧
-      clusterMoment (fun n => crossProb d p hp n) d'
-        ≤ ∑' n : ℕ, (n : ℝ) ^ d' * (C * r ^ n) := by
-  set D := clusterRadiusDomination p hp S hoS hphi L hL hSbox with hD
-  refine ⟨D.const, D.rate, D.rate_nonneg, D.rate_lt_one, ?_⟩
-  have := D.allMoments_lt_top d'
-  exact this
 
 lemma clusterRadiusMoment_nonneg (p : ℝ≥0) (hp : p ≤ 1) (d' : ℕ) :
     0 ≤ clusterMoment (fun n => crossProb d p hp n) d' :=
@@ -204,18 +195,18 @@ noncomputable def clusterSizeDomination (p : ℝ≥0) (hp : p ≤ 1) (S : Finset
     h.choose_spec.2.choose_spec.2.1
     h.choose_spec.2.choose_spec.2.2
 
-/-- Finite moments of the origin cluster size. -/
-lemma clusterSizeMoment_lt_top (p : ℝ≥0) (hp : p ≤ 1) (S : Finset (Site d))
+/-- Finite moments of the size of the origin cluster for Bernoulli bond percolation on `ℤ^d` with
+  edge density `p`, below the finite-volume criterion: if `φ_p(S) < 1` (`phi d p hp S`) for a
+  finite set `S` that contains the origin and lies in the box of radius `L - 1`, `L ≥ 1`, then for
+  every `d'` the series `∑ₙ n ^ d' ℙ_p(clusterSizeLargeEvent d n)` converges, where
+  `clusterSizeLargeEvent d n` is the event that the origin cluster is not a finite set of at most
+  as many sites as the box of radius `n - 1`. -/
+lemma clusterSizeMoment_summable (p : ℝ≥0) (hp : p ≤ 1) (S : Finset (Site d))
     (hoS : origin d ∈ (S : Set (Site d))) (hphi : phi d p hp S < 1)
     (L : ℕ) (hL : 1 ≤ L) (hSbox : (S : Set (Site d)) ⊆ box d (L - 1)) (d' : ℕ) :
-    ∃ C r, 0 ≤ r ∧ r < 1 ∧
-      clusterMoment (fun n => (bernoulliProductMeasure (E := Sym2 (Site d)) p hp).real
-            (clusterSizeLargeEvent d n)) d'
-        ≤ ∑' n : ℕ, (n : ℝ) ^ d' * (C * r ^ n) := by
-  set D := clusterSizeDomination p hp S hoS hphi L hL hSbox with hD
-  refine ⟨D.const, D.rate, D.rate_nonneg, D.rate_lt_one, ?_⟩
-  have := D.allMoments_lt_top d'
-  exact this
+    Summable (fun n : ℕ => (n : ℝ) ^ d' *
+      (bernoulliProductMeasure (E := Sym2 (Site d)) p hp).real (clusterSizeLargeEvent d n)) :=
+  (clusterSizeDomination p hp S hoS hphi L hL hSbox).summand_summable d'
 
 end BeffaraDC
 
