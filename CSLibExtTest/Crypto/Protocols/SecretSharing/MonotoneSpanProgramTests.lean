@@ -40,7 +40,24 @@ private def noCoins : MonotoneSpanProgram K Bool 0 where
   rows p := if p then 2 else 0
   matrix _p i _ := if i.val = 0 then 0 else 1
 
+-- Add one random coordinate with coefficient zero in every row.
+private def noCoinsPadded : MonotoneSpanProgram K Bool 1 where
+  rows := noCoins.rows
+  matrix p i := ![noCoins.matrix p i 0, 0]
+
 private abbrev both : Finset Bool := .univ
+
+-- The true party's rows sum to `[1]`; adding the zero-row party leaves that sum unchanged.
+example : ({true} : Finset Bool) ⊂ both ∧ noCoins.Accepts {true} ∧ noCoins.Accepts both := by
+  refine ⟨by decide, ?_, ?_⟩
+  · refine (noCoins.accepts_iff_exists_coefficients {true}).2 ⟨fun _ => 1, ?_⟩
+    funext j
+    fin_cases j
+    decide
+  · refine (noCoins.accepts_iff_exists_coefficients both).2 ⟨fun _ => 1, ?_⟩
+    funext j
+    fin_cases j
+    decide
 
 private theorem both_coefficients :
     ∑ i : Σ p : both, Fin (twoOfTwo.rows p), (1 : K) • twoOfTwo.matrix i.1 i.2 =
@@ -147,6 +164,22 @@ example : twoOfTwo.ShareLawEquivalent swapped := by
   funext r p
   have hz : ∀ a b : K, b + (a + b) = a := by decide
   cases p <;> simp [twoOfTwo_share, swapped_share, e, hz, add_comm z]
+
+-- Both full assignments are deterministic, even when the padded program samples a coin.
+example : noCoins.ShareLawEquivalent noCoinsPadded := by
+  apply (noCoins.shareLawEquivalent_iff noCoinsPadded).2
+  intro z
+  let v : Bool → List K := fun p => if p then [0, z] else []
+  have h₀ : (fun r => noCoins.toScheme.share r z) = Function.const _ v := by
+    funext r p
+    rw [noCoins.toScheme_share]
+    cases p <;> simp [noCoins, Function.const, v, Matrix.mulVec, dotProduct]
+  have h₁ : (fun r => noCoinsPadded.toScheme.share r z) = Function.const _ v := by
+    funext r p
+    rw [noCoinsPadded.toScheme_share]
+    cases p <;> simp [noCoinsPadded, noCoins, Function.const, v, Matrix.mulVec, dotProduct,
+      Fin.sum_univ_two]
+  simp only [Scheme.shareDist, h₀, h₁, PMF.map_const]
 
 -- At secret 1, (0, 1) has positive probability for twoOfTwo and zero for blind.
 example : ¬ twoOfTwo.ShareLawEquivalent blind := by
