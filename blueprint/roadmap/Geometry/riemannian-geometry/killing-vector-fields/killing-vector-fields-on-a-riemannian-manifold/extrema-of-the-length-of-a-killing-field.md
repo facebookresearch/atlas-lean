@@ -9,7 +9,7 @@ Let $X$ be a smooth Killing field on a smooth finite-dimensional Riemannian mani
 1. **Critical points.** The gradient is $-\nabla_X X$: at $p$, the differential of $f$ vanishes precisely when $X_p$ belongs to the kernel of $A_p$. Neither $X_p$ nor the whole map $A_p$ has to vanish at a critical point.
 2. **Second derivative along a geodesic.** For every $v\in T_pM$, the second derivative of $f$ along the local affinely parametrised geodesic with initial velocity $v$ is $\nabla^2 f_p(v,v)=|A_p v|^2-\langle R(v,X_p)X_p,v\rangle$. For a general extending field $V$, the iterated derivative $V(Vf)$ includes the additional term $df(\nabla_V V)$.
 3. **Vanishing under a Ricci bound.** On a closed connected manifold with nonpositive Ricci curvature every Killing field is parallel. If Ricci is also negative definite at one point, every such field vanishes everywhere. In dimension at least two, strictly negative sectional curvature gives the same vanishing directly at a maximum of $f$.
-4. **A zero under positive sectional curvature (Berger).** On a closed even-dimensional manifold of strictly positive sectional curvature, every Killing field vanishes somewhere. Under nonnegative sectional curvature, a nowhere-zero Killing field instead forces a plane of zero sectional curvature at each minimum of $f$.
+4. **A zero under positive sectional curvature (Berger).** On a closed even-dimensional manifold of strictly positive sectional curvature, every Killing field vanishes somewhere. On the same closed even-dimensional manifold with merely nonnegative sectional curvature, a nowhere-zero Killing field instead forces a plane of zero sectional curvature at each minimum of $f$.
 
 ## Why the extrema differ
 
@@ -33,9 +33,9 @@ Here $K$ is evaluated only on the plane of the two independent vectors. The last
 
 ## Examples and limits
 
-- Rotation about the vertical axis on the unit $S^2$ has $2f=1-z^2$. Its two poles are zeros, whereas its equator is a critical set with positive length. At a pole the derivative of the field is an infinitesimal rotation, not the zero map.
+- Rotation about the vertical axis on the unit $S^2$ has $2f=1-z^2$. Its two poles are zeros, whereas its equator is a critical set with positive length. At a pole the derivative is a nonzero infinitesimal rotation; compare the [skew-linear Euclidean model](../killing-vector-fields-on-euclidean-space/is-killing-vector-field-continuous-linea.md).
 - On the unit $S^3\subset\mathbb C^2$, the isometries $z\mapsto e^{it}z$ have generator $iz$ of constant length one. Thus the even dimension in Berger's conclusion matters.
-- A translation field on a flat torus is parallel and can have positive constant length. On a closed hyperbolic surface times a circle, the circle field is another such example: Ricci is nonpositive, with negative directions and negative scalar curvature, but not negative definite anywhere.
+- A [constant Euclidean field](../killing-vector-fields-on-euclidean-space/is-killing-vector-field-const.md) descends to a parallel translation field on a flat torus and can have positive constant length. On a closed hyperbolic surface times a circle, the circle field is another such example: Ricci is nonpositive, with negative directions and negative scalar curvature, but not negative definite anywhere.
 - In the complete hyperbolic upper half-plane with metric $y^{-2}(dx^2+dy^2)$, horizontal translation gives $X=\partial_x$ and $2f=y^{-2}$. There is no maximum; completeness does not replace compactness in the vanishing argument.
 
 ## Depends on
@@ -47,9 +47,10 @@ Here $K$ is evaluated only on the plane of the two independent vectors. The last
 ## Proof depends on
 
 - [Metric compatibility](../../levi-civita-connection/is-metric-compatible.md) and [the metric Lie-derivative criterion](is-killing-vector-field-iff-mvfderiv-inn.md)
+- [Covariant differentiation along a curve at a parameter value](../../covariant-derivatives-along-curves-jacobi-fields/has-covariant-deriv-along.md) for the geodesic calculation
 - [Orthonormal bases in finite dimension](../../../../Analysis/hilbert-spaces/orthonormal-basis-existence-finite-dimensional.md) and [the Laplace–Beltrami trace and sign](../../laplace-beltrami-operator/laplacian.md)
 - [Riemannian volume](../../riemannian-volume/riemannian-volume.md) for the density; the integral identity uses Stokes' theorem as described below.
-- [Rank–nullity](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md); the even rank is the determinant argument above. For the rotation and translation models, see [constant](../killing-vector-fields-on-euclidean-space/is-killing-vector-field-const.md) and [skew-linear Euclidean fields](../killing-vector-fields-on-euclidean-space/is-killing-vector-field-continuous-linea.md).
+- [Rank–nullity](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md); the even rank is the determinant argument above.
 
 ## Sources
 
