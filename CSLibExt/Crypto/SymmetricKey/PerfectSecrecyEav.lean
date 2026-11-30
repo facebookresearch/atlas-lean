@@ -15,9 +15,11 @@ public import CSLibExt.Crypto.Framework.CpaPureStages
 
 When a symmetric cipher has the same ciphertext law for every message, every zero-query
 adversary that selects admissible challenge pairs has zero guessing advantage, for any
-admissibility relation. Key generation, encryption, and the adversary's coins may have arbitrary
-distributions. For a length-revealing one-time pad, the more general
-`cpaAdvantage_eq_zero_of_equal_admissible_ciphertext_laws` instead applies to equal-length pairs.
+admissibility relation. Key generation, encryption, and the adversary's coins are modeled by
+arbitrary, possibly nonuniform, probability mass functions. The carrier types need not be finite.
+For a length-revealing one-time pad, the more general
+`cpaAdvantage_eq_zero_of_equal_admissible_ciphertext_laws_of_queryBounded_zero` instead applies
+to equal-length pairs.
 
 ## References
 
@@ -37,21 +39,23 @@ namespace Cslib.Crypto.Framework
 ciphertext laws of all pairs of messages coincide, averaging over key generation and any
 randomness in encryption. For any predicate `Admissible`, an adversary that selects an
 `Admissible` challenge pair at each supported coin value and makes zero encryption queries
-across both stages has guessing advantage `|Pr[correct guess] - 1/2| = 0`. There is no
-restriction on computation, key or coin distributions, type cardinalities, or decryption.
+across both stages has guessing advantage `|Pr[correct guess] - 1/2| = 0`. Key generation,
+encryption, and the adversary's coins are modeled by arbitrary, possibly nonuniform, probability
+mass functions. The carrier types need not be finite. There is no restriction on the adversary's
+computation or on decryption.
 
 This combines the ciphertext-law characterization of perfect secrecy (Shannon, §10, Theorem 6;
 Boneh and Shoup, Theorem 2.1) with the one-time game (Boneh and Shoup, §2.2.2, Attack Game 2.1).
 The guessing normalization is half the absolute difference in the two probabilities of guessing
 `1`. -/
-theorem cpaAdvantage_eq_zero_of_perfect_secrecy {M K C R : Type*}
+theorem cpaAdvantage_eq_zero_of_perfect_secrecy_of_queryBounded_zero {M K C R : Type*}
     (S : SymmEncScheme M K C) (A : CPAAdversary M C R) (Admissible : M → M → Prop)
     (hA : A.QueryBounded 0)
     (hPairs : ∀ r ∈ A.coins.support, ∀ out,
       A.run r = OracleComp.done out → Admissible out.1.1 out.1.2)
     (hLaw : ∀ m₀ m₁, (S.gen.bind fun k => S.enc k m₀) = (S.gen.bind fun k => S.enc k m₁)) :
     cpaAdvantage S A = 0 :=
-  cpaAdvantage_eq_zero_of_equal_admissible_ciphertext_laws S A Admissible hA hPairs
-    (fun m₀ m₁ _ => hLaw m₀ m₁)
+  cpaAdvantage_eq_zero_of_equal_admissible_ciphertext_laws_of_queryBounded_zero
+    S A Admissible hA hPairs (fun m₀ m₁ _ => hLaw m₀ m₁)
 
 end Cslib.Crypto.Framework

@@ -87,7 +87,7 @@ example : ((otp 2).ciphertextDist 1#2) 3#2 = 1 / 4 := by
 
 example {G R : Type*} [Group G] [Fintype G] (A : CPAAdversary G G R) (hA : A.QueryBounded 0) :
     cpaAdvantage (SymmEncScheme.ofEncScheme (groupOTP G)) A = 0 := by
-  refine cpaAdvantage_eq_zero_of_perfect_secrecy _ _ (fun _ _ => True) hA
+  refine cpaAdvantage_eq_zero_of_perfect_secrecy_of_queryBounded_zero _ _ (fun _ _ => True) hA
     (fun _ _ _ _ => trivial) ?_
   intro m₀ m₁
   rw [SymmEncScheme.ofEncScheme_ciphertextDist, SymmEncScheme.ofEncScheme_ciphertextDist,
@@ -95,7 +95,7 @@ example {G R : Type*} [Group G] [Fintype G] (A : CPAAdversary G G R) (hA : A.Que
 
 example {R : Type*} {n : ℕ} (A : CPAAdversary (BitVec n) (BitVec n) R)
     (hA : A.QueryBounded 0) : cpaAdvantage (SymmEncScheme.ofEncScheme (otp n)) A = 0 := by
-  refine cpaAdvantage_eq_zero_of_perfect_secrecy _ _ (fun _ _ => True) hA
+  refine cpaAdvantage_eq_zero_of_perfect_secrecy_of_queryBounded_zero _ _ (fun _ _ => True) hA
     (fun _ _ _ _ => trivial) ?_
   intro m₀ m₁
   rw [SymmEncScheme.ofEncScheme_ciphertextDist, SymmEncScheme.ofEncScheme_ciphertextDist,
@@ -188,7 +188,7 @@ example {L : ℕ} {R : Type*} (A : CPAAdversary (Message L) (Message L) R)
     (hLen : ∀ r ∈ A.coins.support, ∀ out,
       A.run r = OracleComp.done out → out.1.1.1 = out.1.2.1) :
     cpaAdvantage (variableOTP L) A = 0 := by
-  refine cpaAdvantage_eq_zero_of_equal_admissible_ciphertext_laws _ _
+  refine cpaAdvantage_eq_zero_of_equal_admissible_ciphertext_laws_of_queryBounded_zero _ _
     (fun m₀ m₁ => m₀.1 = m₁.1) hA hLen ?_
   rintro ⟨n, m₀⟩ ⟨j, m₁⟩ h
   change n = j at h
