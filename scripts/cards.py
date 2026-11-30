@@ -919,7 +919,7 @@ def check(annotations: dict[Path, dict] | None = None, graph=None, committed: di
     for cycle in cycles(teaching):
         warnings.append("`## Background` links go round: " + " -> ".join(node_id(path / "README.md") for path in cycle))
     errors += check_moves(annotations, cards, base_ledger, dependencies is not None, base_annotations, renames,
-                          notes=warnings)
+                          notes=warnings, graph=graph)
     pin = mathlib_pin()
     for folder, card in cards.items():
         readme = folder / "README.md"
@@ -1033,7 +1033,7 @@ class LiveFolders:
 def check_moves(annotations: dict[Path, dict], cards: dict[Path, Card], base: card_moves.BaseLedger | None = None,
                 required: bool = False, base_annotations: dict[Path, dict] | None = None,
                 renames: list[tuple[str, str]] | None = None, files: card_moves.Files | None = None,
-                notes: list[str] | None = None) -> list[str]:
+                notes: list[str] | None = None, graph=None) -> list[str]:
     """The errors of the move ledger: the frozen scripts/card-moves.jsonl and the fragments of scripts/card-moves.d/,
     read as one logical ledger (scripts/card_moves.py), each row named by its file and line. First the rules among
     the rows that need no other file, card_moves.check's, which the required check of every change runs on its own
@@ -1050,8 +1050,10 @@ def check_moves(annotations: dict[Path, dict], cards: dict[Path, Card], base: ca
     exist. With ``base_annotations``, the base commit's rows, and ``renames``, the roadmap files Git finds renamed
     since (old and new path below roadmap/), the rows of the fragments the base does not have, in the ledger's order,
     account for every change since the base (reconcile), the base's rows being published history; reconcile's
-    advisory notes go to ``notes``, which check reports as warnings. ``files``: the ledger's files as the caller read
-    them (the moves command reads them once, to check and hash the same bytes), instead of the checkout's."""
+    advisory notes go to ``notes``, which check reports as warnings, and the site hook's routes it asks about are found
+    on ``graph``, Autoform's graph of the checkout, loaded when first needed if not given (site_routes). ``files``:
+    the ledger's files as the caller read them (the moves command reads them once, to check and hash the same bytes),
+    instead of the checkout's."""
     errors: list[str] = []
     if files is None:
         try:
@@ -1179,7 +1181,7 @@ def check_moves(annotations: dict[Path, dict], cards: dict[Path, Card], base: ca
             """Where the site hook leads the old address of ``folder`` on the checkout (site_routes, once), and None;
             or None and why that cannot be told."""
             if not cache:
-                cache.append(site_routes(files, annotations))
+                cache.append(site_routes(files, annotations, graph))
             found, problem = cache[0]
             return (None, problem) if found is None else (found.get(("folder", folder)), None)
 
@@ -1260,46 +1262,59 @@ def roadmap_markdown(top: Path | None = None):
                 yield here, name
 
 
-def render_index(root: str = "roadmap") -> dict[str, dict]:
+def withheld(graph, path: Path) -> bool:
+    """Whether the roadmap file ``path`` lies in a folder whose folder page says `published: false` (Autoform's
+    Graph.unpublished), which render leaves out of the site, with all it holds."""
+    found = Path(os.path.realpath(path))
+    return any(Path(folder) in found.parents for folder in graph.unpublished)
+
+
+def render_index(root: str = "roadmap", graph=None) -> dict[str, dict]:
     """Render's search index of the checkout's roadmap as pinned Autoform writes it, by id, with each entry's kind and
-    a folder page's document, the entries hooks/card_pages.py's Pages reads: the roadmap's own scope (``root``); a node
-    for each page, any `<address>.md` that roadmap_markdown finds but a folder page; and for each folder with a folder
-    page, a scope when anything is below it, a page or another folder page at any depth, or else a node whose document
-    is the folder's own page, plain or transparent alike. Directories without a folder page, and hidden ones with all
-    they hold, have no entry."""
+    a folder page's document, the entries hooks/card_pages.py's Pages reads, built from Autoform's own graph of the
+    checkout (``graph``, or load_graph) as render builds its index from it: the articles in a folder whose folder page
+    says `published: false`, that folder's own page included, are left out (withheld), as render leaves them out of
+    the site; of the others, a folder page is a scope when another of them has it as its parent, or else a node whose
+    document is the folder's own page, plain or transparent alike, and every other article is a node; and the roadmap's
+    own page (``root``) is a scope. Directories without a folder page, and hidden ones with all they hold, which
+    Autoform does not read, have no entry."""
+    graph = load_graph() if graph is None else graph
+    published = {node: article for node, article in graph.nodes.items()
+                 if node != root and not withheld(graph, article.path)}
+    parents = {article.parent for article in published.values() if article.parent is not None}
     entries = {root: {"kind": "scope", "path": f"{root}/index.html", "fragment": "", "title": root}}
-    filled: set[str] = set()
-    folders: list[str] = []
-    for here, name in roadmap_markdown():
-        if name == "README.md":
-            if here != ".":
-                folders.append(here)
-                filled.update(card_moves.ancestors(here))
-            continue
-        node = name[:-3] if here == "." else f"{here}/{name[:-3]}"
-        entries[node] = {"kind": "node", "path": f"{root}/{node}.html", "fragment": "", "title": node}
-        filled.update(card_moves.ancestors(node))
-    for folder in folders:
-        entries[folder] = {"kind": "scope" if folder in filled else "node", "path": f"{root}/{folder}/index.html",
-                           "fragment": "", "title": folder}
+    for node, article in sorted(published.items()):
+        folder = Path(article.path).name == "README.md"
+        entries[node] = {"kind": "scope" if node in parents else "node",
+                         "path": f"{root}/{node}/index.html" if folder else f"{root}/{node}.html", "fragment": "",
+                         "title": node}
     return entries
 
 
-def site_routes(files: card_moves.Files, annotations: dict[Path, dict]) -> tuple[dict | None, str | None]:
+def site_routes(files: card_moves.Files, annotations: dict[Path, dict], graph=None) -> tuple[dict | None, str | None]:
     """The routes the site hook keeps for the ledger ``files`` once the checkout is built: hooks/card_pages.py's own
-    routes (history()), with render's index as render_index gives it, the site source being the roadmap, and each
+    routes (history()), with render's index as render_index gives it from Autoform's graph of the checkout (``graph``,
+    or load_graph), the site source being the roadmap but for the folders render leaves out (withheld), and each
     retirement's final replacement where the annotations put it; by kind and old address, the page or folder each
     leads to, and None; or None and why they cannot be told."""
     hook = site_hook()
     if hook is None:
         return None, "the site hook, hooks/card_pages.py, cannot be loaded"
+    try:
+        graph = load_graph() if graph is None else graph
+    except Exception as error:  # noqa: BLE001 - said, not raised: Autoform refuses the wiki, as check() says too
+        return None, f"Autoform cannot load the wiki: {error}"
     replacements = {annotation["id"]: ("folder" if page.name == "README.md" else "page", node_id(page))
                     for page, annotation in annotations.items()
                     if isinstance(annotation.get("id"), str) and page.is_file()}
+
+    def served(folder: str) -> bool:
+        readme = wiki.ROADMAP / folder / "README.md"
+        return readme.is_file() and not withheld(graph, readme)
+
     try:
         ledger = hook.read_ledger([(path, data.decode("utf-8")) for path, data in files])
-        found, _ = hook.routes(ledger, hook.Pages(render_index(hook.ROOT)), replacements,
-                               lambda folder: (wiki.ROADMAP / folder / "README.md").is_file())
+        found, _ = hook.routes(ledger, hook.Pages(render_index(hook.ROOT, graph)), replacements, served)
     except Exception as error:  # noqa: BLE001 - said, not raised: the ledger's own errors are reported apart
         return None, str(error) if isinstance(error, hook.CardDataError) else f"{type(error).__name__}: {error}"
     return found, None
