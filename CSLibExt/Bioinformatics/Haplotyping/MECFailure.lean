@@ -164,8 +164,9 @@ theorem profiledMEC_flipSite_lt (h : Fin m → Bool) (s : Fin n → Bool) (k : F
   have := D.flips_flipSite_add h s k
   omega
 
-/-- Neither member of the true complementary pair can occur in a joint MEC solution,
-regardless of which origins the optimizer assigns. -/
+/-- Suppose every read is at least as close to its true copy as to the opposite copy (ties
+allowed). If a strict majority of the observed calls at one site are erroneous, neither member
+of the true complementary pair can occur in a joint MEC solution, for any assignment of origins. -/
 theorem not_isMEC_of_site_majority (h : Fin m → Bool) (s : Fin n → Bool) (k : Fin m)
     (hrow : ∀ i, 2 * D.rowFlips h i (s i) ≤ (D.covered i).card)
     (hsite : (D.observedReads k).card < 2 * D.siteErrors h s k) (t : Fin n → Bool) :
@@ -249,9 +250,10 @@ private lemma prob_half {α : Type*} [Fintype α] (p : I) :
   simpa [Set.ncard_univ] using map_ncard_setBernoulli_real_singleton
     (Set.finite_univ : (Set.univ : Set α).Finite) p a
 
-/-- Probability of no strict erroneous majority for the generated read matrix on a fixed mask.
-The cutoff includes ties, and sites with no observations contribute one. There is no
-conditioning on the true origins being minimizing, and no claim of haplotype recovery. -/
+/-- With independent Bernoulli errors of common probability `p` on the observed cells of a
+fixed mask, the probability of no strict error majority is the product of the per-site binomial
+lower tails. Ties count toward the event, and an unobserved site contributes one. This is not
+a recovery probability and does not condition on the true read origins minimizing the score. -/
 theorem prob_no_site_majority (h : Fin m → Bool) (s : Fin n → Bool) (p : I) :
     (D.errorLaw p).real {e | ∀ j, 2 * (D.withErrors h s e).siteErrors h s j ≤
         (D.observedReads j).card} =
