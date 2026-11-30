@@ -22,6 +22,12 @@ weight `2` on `Γ₀(N)`, the integrals of `petersson 2 (f ∣ A) g` and `peters
 over the fundamental set of `Γ₀(N) ⊓ ±Γ(p²)` agree
 (`CuspForm.setIntegral_petersson_slash_eq_adjugate`). This step of the self-adjointness of the
 Hecke operators `T_p` (`CuspForm.petersson_heckeTLin`) moves one coset representative.
+
+For the images `GeneralLinearGroup.map (Rat.castHom ℝ) (CuspForm.intMatrixToGL A h)` in
+`GL(2, ℝ)` of integral matrices of nonzero determinant, `CuspForm.map_intMatrixToGL_mul`,
+`CuspForm.map_intMatrixToGL_coe_eq_mapGL`, `CuspForm.det_map_intMatrixToGL` and
+`CuspForm.map_intMatrixToGL_mul_mapGL` give products, elements of `SL(2, ℤ)`, determinants and
+`A γ = δ A`; `CuspForm.adjugate_mul_eq_of_mul_eq` turns `A γ = δ A` into `adj(A) δ = γ adj(A)`.
 -/
 
 @[expose] public section
@@ -37,43 +43,59 @@ variable {N p : ℕ}
 local macro "glZ " A:term:max h:term:max : term =>
   `(GeneralLinearGroup.map (Rat.castHom ℝ) (intMatrixToGL $A $h))
 
-private lemma val_glZ (A : Matrix (Fin 2) (Fin 2) ℤ) (h : A.det ≠ 0) :
-    ((glZ A h : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) = A.map (Int.castRingHom ℝ) :=
-  coe_map_intMatrixToGL A h
-
-private lemma glZ_mul {A B : Matrix (Fin 2) (Fin 2) ℤ} (hA : A.det ≠ 0) (hB : B.det ≠ 0)
-    (hAB : (A * B).det ≠ 0) : glZ (A * B) hAB = glZ A hA * glZ B hB := by
+-- The image in `GL(2, ℝ)` of a product of integral matrices is the product of the images.
+theorem map_intMatrixToGL_mul {A B : Matrix (Fin 2) (Fin 2) ℤ} (hA : A.det ≠ 0)
+    (hB : B.det ≠ 0) (hAB : (A * B).det ≠ 0) : glZ (A * B) hAB = glZ A hA * glZ B hB := by
   apply Units.ext
-  rw [Units.val_mul, val_glZ, val_glZ, val_glZ, Matrix.map_mul]
+  rw [Units.val_mul, coe_map_intMatrixToGL, coe_map_intMatrixToGL, coe_map_intMatrixToGL]
+  exact Matrix.map_mul (f := Int.castRingHom ℝ)
 
-private lemma det_coe_ne_zero (γ : SL(2, ℤ)) : (γ : Matrix (Fin 2) (Fin 2) ℤ).det ≠ 0 := by
-  rw [γ.2]; exact one_ne_zero
-
-private lemma glZ_coe (γ : SL(2, ℤ)) (h : (γ : Matrix (Fin 2) (Fin 2) ℤ).det ≠ 0) :
+-- The image in `GL(2, ℝ)` of `γ ∈ SL(2, ℤ)`, as an integral matrix, is `mapGL ℝ γ`.
+theorem map_intMatrixToGL_coe_eq_mapGL (γ : SL(2, ℤ))
+    (h : (γ : Matrix (Fin 2) (Fin 2) ℤ).det ≠ 0) :
     glZ (γ : Matrix (Fin 2) (Fin 2) ℤ) h = SpecialLinearGroup.mapGL ℝ γ := by
   apply Units.ext
-  rw [val_glZ, SpecialLinearGroup.mapGL_coe_matrix]
+  rw [coe_map_intMatrixToGL, SpecialLinearGroup.mapGL_coe_matrix]
   rfl
 
-private lemma det_glZ (A : Matrix (Fin 2) (Fin 2) ℤ) (h : A.det ≠ 0) :
+-- The determinant of the image in `GL(2, ℝ)` of an integral matrix `A` is `det A`.
+theorem det_map_intMatrixToGL (A : Matrix (Fin 2) (Fin 2) ℤ) (h : A.det ≠ 0) :
     (GeneralLinearGroup.det (glZ A h) : ℝ) = (A.det : ℝ) := by
-  rw [GeneralLinearGroup.val_det_apply, val_glZ, ← RingHom.mapMatrix_apply,
-    ← RingHom.map_det]
-  rfl
+  rw [GeneralLinearGroup.val_det_apply, coe_map_intMatrixToGL]
+  exact (RingHom.map_det (Int.castRingHom ℝ) A).symm
 
--- From `A γ = δ A` over `ℤ`, the same identity in `GL(2, ℝ)`.
-private lemma glZ_mul_mapGL {A : Matrix (Fin 2) (Fin 2) ℤ} (hA : A.det ≠ 0)
+-- From `A γ = δ A` over `ℤ`, for `γ, δ ∈ SL(2, ℤ)`, the same identity in `GL(2, ℝ)`.
+theorem map_intMatrixToGL_mul_mapGL {A : Matrix (Fin 2) (Fin 2) ℤ} (hA : A.det ≠ 0)
     {γ δ : SL(2, ℤ)}
     (e : A * (γ : Matrix (Fin 2) (Fin 2) ℤ) = (δ : Matrix (Fin 2) (Fin 2) ℤ) * A) :
     glZ A hA * SpecialLinearGroup.mapGL ℝ γ =
       SpecialLinearGroup.mapGL ℝ δ * glZ A hA := by
+  have hγ : (γ : Matrix (Fin 2) (Fin 2) ℤ).det ≠ 0 := by simp
+  have hδ : (δ : Matrix (Fin 2) (Fin 2) ℤ).det ≠ 0 := by simp
   have h1 : (A * (γ : Matrix (Fin 2) (Fin 2) ℤ)).det ≠ 0 := by
-    rw [det_mul]; exact mul_ne_zero hA (det_coe_ne_zero γ)
+    rw [det_mul]; exact mul_ne_zero hA hγ
   have h2 : ((δ : Matrix (Fin 2) (Fin 2) ℤ) * A).det ≠ 0 := by
-    rw [det_mul]; exact mul_ne_zero (det_coe_ne_zero δ) hA
-  rw [← glZ_coe γ (det_coe_ne_zero γ), ← glZ_coe δ (det_coe_ne_zero δ),
-    ← glZ_mul hA (det_coe_ne_zero γ) h1, ← glZ_mul (det_coe_ne_zero δ) hA h2]
-  exact Units.ext (by rw [val_glZ, val_glZ, e])
+    rw [det_mul]; exact mul_ne_zero hδ hA
+  rw [← map_intMatrixToGL_coe_eq_mapGL γ hγ, ← map_intMatrixToGL_coe_eq_mapGL δ hδ,
+    ← map_intMatrixToGL_mul hA hγ h1, ← map_intMatrixToGL_mul hδ hA h2]
+  exact Units.ext (by rw [coe_map_intMatrixToGL, coe_map_intMatrixToGL, e])
+
+-- `adj(A) δ = γ adj(A)` from `A γ = δ A`, for an integral `A` of determinant `p ≠ 0`, as
+-- `adj(A) A = det(A) • 1`.
+theorem adjugate_mul_eq_of_mul_eq {A : Matrix (Fin 2) (Fin 2) ℤ} (hp0 : p ≠ 0)
+    (hdet : A.det = p) {γ δ : SL(2, ℤ)}
+    (e : A * (γ : Matrix (Fin 2) (Fin 2) ℤ) = (δ : Matrix (Fin 2) (Fin 2) ℤ) * A) :
+    A.adjugate * (δ : Matrix (Fin 2) (Fin 2) ℤ) =
+      (γ : Matrix (Fin 2) (Fin 2) ℤ) * A.adjugate := by
+  apply smul_right_injective (Matrix (Fin 2) (Fin 2) ℤ)
+    (show A.det ≠ 0 by rw [hdet]; exact_mod_cast hp0)
+  calc A.det • (A.adjugate * (δ : Matrix (Fin 2) (Fin 2) ℤ))
+      = A.adjugate * (δ : Matrix (Fin 2) (Fin 2) ℤ) * (A * A.adjugate) := by
+        rw [mul_adjugate, Matrix.mul_smul, Matrix.mul_one]
+    _ = A.adjugate * (A * (γ : Matrix (Fin 2) (Fin 2) ℤ)) * A.adjugate := by
+        rw [e]; simp only [Matrix.mul_assoc]
+    _ = A.det • ((γ : Matrix (Fin 2) (Fin 2) ℤ) * A.adjugate) := by
+        rw [← Matrix.mul_assoc, adjugate_mul, Matrix.smul_mul, Matrix.one_mul, Matrix.smul_mul]
 
 -- Slashing both factors of the pointwise Petersson product by `b` with `det b > 0` moves the
 -- point by `b`.
@@ -165,28 +187,13 @@ variable {A : Matrix (Fin 2) (Fin 2) ℤ} (hA : A 1 0 = 0) (hdet : A.det = p)
 include hp hdet in
 private lemma det_glZ_pos (h : A.det ≠ 0) :
     (0 : ℝ) < (GeneralLinearGroup.det (glZ A h) : ℝ) := by
-  rw [det_glZ, hdet]; exact_mod_cast hp.pos
+  rw [det_map_intMatrixToGL, hdet]; exact_mod_cast hp.pos
 
 include hp hdet in
 private lemma det_glZ_adj_pos (h : A.adjugate.det ≠ 0) :
     (0 : ℝ) < (GeneralLinearGroup.det (glZ A.adjugate h) : ℝ) := by
-  rw [det_glZ, det_adjugate, Fintype.card_fin, pow_one, hdet]; exact_mod_cast hp.pos
-
--- `adj(A) δ = γ adj(A)` from `A γ = δ A`, as `adj(A) A = det(A) • 1`.
-include hp hdet in
-private lemma adjugate_mul_eq {γ δ : SL(2, ℤ)}
-    (e : A * (γ : Matrix (Fin 2) (Fin 2) ℤ) = (δ : Matrix (Fin 2) (Fin 2) ℤ) * A) :
-    A.adjugate * (δ : Matrix (Fin 2) (Fin 2) ℤ) =
-      (γ : Matrix (Fin 2) (Fin 2) ℤ) * A.adjugate := by
-  apply smul_right_injective (Matrix (Fin 2) (Fin 2) ℤ)
-    (show A.det ≠ 0 by rw [hdet]; exact_mod_cast hp.ne_zero)
-  calc A.det • (A.adjugate * (δ : Matrix (Fin 2) (Fin 2) ℤ))
-      = A.adjugate * (δ : Matrix (Fin 2) (Fin 2) ℤ) * (A * A.adjugate) := by
-        rw [mul_adjugate, Matrix.mul_smul, Matrix.mul_one]
-    _ = A.adjugate * (A * (γ : Matrix (Fin 2) (Fin 2) ℤ)) * A.adjugate := by
-        rw [e]; simp only [Matrix.mul_assoc]
-    _ = A.det • ((γ : Matrix (Fin 2) (Fin 2) ℤ) * A.adjugate) := by
-        rw [← Matrix.mul_assoc, adjugate_mul, Matrix.smul_mul, Matrix.one_mul, Matrix.smul_mul]
+  rw [det_map_intMatrixToGL, det_adjugate, Fintype.card_fin, pow_one, hdet]
+  exact_mod_cast hp.pos
 
 -- `petersson 2 (f ∣ A) g` is invariant under `Γ₀(N) ⊓ ±Γ(p)`.
 include hA hdet hp hpN in
@@ -197,7 +204,7 @@ private lemma invariant_left (h₁ : A.det ≠ 0) (f g : CuspForm (Gamma0 N) 2) 
   intro γ hγ τ
   obtain ⟨δ, hδ, e⟩ := exists_Gamma0_mul_eq hA hdet hp hpN hγ
   refine petersson_smul_eq_of_slash_eq ?_ (slash_mapGL_eq g hγ.1) τ
-  rw [← SlashAction.slash_mul, glZ_mul_mapGL _ e, SlashAction.slash_mul,
+  rw [← SlashAction.slash_mul, map_intMatrixToGL_mul_mapGL _ e, SlashAction.slash_mul,
     slash_mapGL_eq f hδ]
 
 -- `petersson 2 f (g ∣ adj A)` is invariant under the conjugate of `Γ₀(N) ⊓ ±Γ(p)` by `A`,
@@ -211,7 +218,8 @@ theorem petersson_slash_adjugate_smul_eq (h₂ : A.adjugate.det ≠ 0)
   rintro δ ⟨γ, hγ, e⟩ τ
   refine petersson_smul_eq_of_slash_eq
     (slash_mapGL_eq f (conjByIntMatrix_le_Gamma0 hA hdet hp hpN ⟨γ, hγ, e⟩)) ?_ τ
-  rw [← SlashAction.slash_mul, glZ_mul_mapGL _ (adjugate_mul_eq hp hdet e),
+  rw [← SlashAction.slash_mul,
+    map_intMatrixToGL_mul_mapGL _ (adjugate_mul_eq_of_mul_eq hp.ne_zero hdet e),
     SlashAction.slash_mul, slash_mapGL_eq g hγ.1]
 
 -- **Moving one representative across the pairing.** For a prime `p ∤ N`, an upper triangular
@@ -240,10 +248,10 @@ theorem setIntegral_petersson_slash_eq_adjugate [NeZero N] (h₁ : A.det ≠ 0)
   have hα : ∀ γ ∈ H', ∃ δ ∈ K, glZ A h₁ * SpecialLinearGroup.mapGL ℝ γ =
       SpecialLinearGroup.mapGL ℝ δ * glZ A h₁ := fun γ hγ => by
     obtain ⟨δ, -, e⟩ := exists_Gamma0_mul_eq hA hdet hp hpN hγ
-    exact ⟨δ, ⟨γ, hγ, e⟩, glZ_mul_mapGL _ e⟩
+    exact ⟨δ, ⟨γ, hγ, e⟩, map_intMatrixToGL_mul_mapGL _ e⟩
   have hα' : ∀ δ ∈ K, ∃ γ ∈ H', glZ A h₁ * SpecialLinearGroup.mapGL ℝ γ =
       SpecialLinearGroup.mapGL ℝ δ * glZ A h₁ := fun δ ⟨γ, hγ, e⟩ =>
-    ⟨γ, hγ, glZ_mul_mapGL _ e⟩
+    ⟨γ, hγ, map_intMatrixToGL_mul_mapGL _ e⟩
   have htrans := setIntegral_gammaFundamentalSet_comp_smul hK1 neg_one_mem_H' _ hα hα'
     (petersson_slash_adjugate_smul_eq hp hpN hA hdet h₂ f g)
   have hpt : (fun τ => petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] glZ A.adjugate h₂)
