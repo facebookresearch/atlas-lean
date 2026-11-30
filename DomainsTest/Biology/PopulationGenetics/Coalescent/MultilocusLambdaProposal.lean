@@ -9,7 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.PopulationGenetics.Coalescent.MultilocusLambdaSampling
+import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 /-! Numeric regressions for the exact and approximate multilocus proposal formulas. -/
 
@@ -282,6 +285,154 @@ example : compatibleRate mixed asym (copies A 3) (.inr (A, 3)) = 1 / 2 := by
 example : predecessor (copies A 3) (.inr (A, 3)) = copies A 1 := by
   funext h
   obtain rfl | rfl := hap_eq h <;> simp [predecessor, copies, Pi.sub_apply, a_ne_b]
+
+-- From a homogeneous A trunk, the j-step A coordinate is a sum of two geometric terms.
+-- The mutation-event matrix is [[2,1],[3,0]], with stationary row (3/4,1/4) and
+-- remaining row eigenvector (1/4,-1/4) of eigenvalue -1.
+private def colPair (a b : ℝ) : H → ℝ := fun h => if h = A then a else b
+
+private theorem asym_matrix (g h : H) :
+    asym.eventRate g h = if g = A then (if h = A then 2 else 1)
+      else if h = A then 3 else 0 := by
+  have haa : Function.update A 0 0 = A := by decide
+  have hab : Function.update A 0 1 = B := by decide
+  have hbb : Function.update B 0 1 = B := by decide
+  obtain rfl | rfl := hap_eq g <;> obtain rfl | rfl := hap_eq h <;>
+    norm_num [MutationModel.eventRate, Fin.sum_univ_two, haa, hab, update_b, hbb, asym, A, B,
+      a_ne_b, b_ne_a, show (1 : Fin 2) ≠ 0 by decide]
+
+private theorem asym_pow (v : ℝ) (j : ℕ) :
+    colPair 1 0 ᵥ* ((v • asym.eventRate) ^ j) =
+      colPair (3 / 4 * (3 * v) ^ j + 1 / 4 * (-v) ^ j)
+        (1 / 4 * (3 * v) ^ j - 1 / 4 * (-v) ^ j) := by
+  induction j with
+  | zero => norm_num
+  | succ j ih =>
+    rw [pow_succ, ← Matrix.vecMul_vecMul, ih]
+    funext h
+    obtain rfl | rfl := hap_eq h <;>
+      simp [Matrix.vecMul_apply_eq_sum, univ_hap, colPair, asym_matrix, Matrix.smul_apply,
+        a_ne_b, b_ne_a, pow_succ] <;> ring
+
+private theorem csd_homogeneous_A (Λ : Measure I) [IsFiniteMeasure Λ]
+    (m : ℕ) (hm : 0 < m) (α : ℝ) (hα : 0 < α) (hr : trunkRate Λ (copies A m) = α) :
+    trunkCsd Λ asym (copies A m) A = (α + 3) / (α + 4) ∧
+      trunkCsd Λ asym (copies A m) B = 1 / (α + 4) := by
+  have hsz : sampleSize (copies A m) = m := by simp [size_two, copies, a_ne_b]
+  have hfreq : trunkFrequencies (copies A m) = colPair 1 0 := by
+    funext h
+    unfold trunkFrequencies
+    rw [hsz]
+    obtain rfl | rfl := hap_eq h
+    · simp [colPair, copies, Nat.ne_of_gt hm]
+    · simp [colPair, copies, b_ne_a]
+  have ht : asym.totalRate = 3 := by norm_num [MutationModel.totalRate, asym]
+  let v : ℝ := (3 + α)⁻¹
+  have hv : 0 < v := by dsimp [v]; positivity
+  have h3v : 3 * v < 1 := by
+    dsimp [v]
+    rw [← div_eq_mul_inv, div_lt_one (by positivity)]
+    linarith
+  have hv' : v < 1 := by linarith
+  have hs : Summable (fun j : ℕ => (3 * v) ^ j) :=
+    summable_geometric_of_lt_one (by positivity) h3v
+  have ht' : Summable (fun j : ℕ => (-v) ^ j) :=
+    summable_geometric_of_abs_lt_one (by simpa [abs_of_pos hv] using hv')
+  have hsval : (∑' j : ℕ, (3 * v) ^ j) = (1 - 3 * v)⁻¹ := by
+    exact tsum_geometric_of_lt_one (by positivity) h3v
+  have htval : (∑' j : ℕ, (-v) ^ j) = (1 - -v)⁻¹ := by
+    exact tsum_geometric_of_abs_lt_one (by simpa [abs_of_pos hv] using hv')
+  simp only [trunkCsd, hr, ht, hfreq]
+  change (∑' j : ℕ, α / (3 + α) * (colPair 1 0 ᵥ* ((v • asym.eventRate) ^ j)) A) = _ ∧
+    (∑' j : ℕ, α / (3 + α) * (colPair 1 0 ᵥ* ((v • asym.eventRate) ^ j)) B) = _
+  simp only [asym_pow, colPair, ite_true, ite_eq_right b_ne_a, tsum_mul_left]
+  rw [(hs.mul_left (3 / 4 : ℝ)).tsum_add (ht'.mul_left (1 / 4 : ℝ)),
+    (hs.mul_left (1 / 4 : ℝ)).tsum_sub (ht'.mul_left (1 / 4 : ℝ))]
+  simp only [tsum_mul_left, hsval, htval]
+  have hden : 3 + α ≠ 0 := by positivity
+  have hden' : α + 4 ≠ 0 := by positivity
+  have hα' : α ≠ 0 := ne_of_gt hα
+  have h₁ : 1 - 3 * v = α / (3 + α) := by
+    dsimp [v]
+    field_simp
+    ring
+  have h₂ : 1 - -v = (α + 4) / (3 + α) := by
+    dsimp [v]
+    field_simp
+    ring
+  rw [h₁, h₂]
+  constructor <;> (field_simp; ring)
+
+private theorem homogeneous_fixture (π : Counts Alleles → H → ℝ) (h : H) (n : Counts Alleles)
+    (k : ℕ) (hk : 0 < k) : homogeneousCsd π (copies h k) n = repeatedCsd π n h k := by
+  have hsize : sampleSize (copies h k) = k := by
+    obtain rfl | rfl := hap_eq h <;> simp [size_two, copies, a_ne_b, b_ne_a]
+  have hd (g : H) (hg : g ≠ h) : copies h k ≠ copies g k := by
+    intro he
+    have hx := congrFun he h
+    simp [copies, hg] at hx
+    omega
+  unfold homogeneousCsd
+  rw [hsize, ite_eq_right hk.ne', Finset.sum_eq_single_of_mem h (Finset.mem_univ _)]
+  · simp
+  · intro g _ hg
+    simp [hd g hg]
+
+private theorem fixture_triple_proposal (Λ₀ : Measure I) [IsFiniteMeasure Λ₀]
+    (qa qb ra : ℝ) (hqa₀ : qa ≠ 0) (hqa : trunkCsd Λ₀ asym aa A = qa)
+    (hqb : trunkCsd Λ₀ asym aa B = qb) (hra : trunkCsd Λ₀ asym (copies A 1) A = ra) :
+    trunkProposalWith mixed Λ₀ asym (copies A 3) (.inr (A, 3)) =
+      ((1 / 2) / (ra * qa)) / (6 + 9 * (qb / qa) + (3 / 2) / qa + (1 / 2) / (ra * qa)) := by
+  have hdrop : copies A 3 - copies A 1 = aa := by
+    funext h
+    obtain rfl | rfl := hap_eq h <;> simp [aa, copies, Pi.sub_apply, a_ne_b]
+  have hdrop₂ : copies A 3 - copies A 2 = copies A 1 := by
+    funext h
+    obtain rfl | rfl := hap_eq h <;> simp [copies, Pi.sub_apply, a_ne_b]
+  have hzero (h : H) : copies h 0 = (0 : Counts Alleles) := by simp [copies]
+  have haa : Function.update A 0 0 = A := by decide
+  have hab : Function.update A 0 1 = B := by decide
+  have hk : Icc (2 : ℕ) 3 = {2, 3} := by decide
+  unfold trunkProposalWith
+  simp only [size_aaa, ite_eq_left (by decide : 1 < 3)]
+  simp only [univ_hap, Finset.sum_insert (by simp [a_ne_b] : A ∉ ({B} : Finset H)),
+    Finset.sum_singleton, Fin.sum_univ_one, Fin.sum_univ_two]
+  have hkB : Icc 2 (copies A 3 B) = ∅ := by simp [copies, a_ne_b]
+  have hkA : Icc 2 (copies A 3 A) = {2, 3} := by simpa [copies] using hk
+  simp only [hkA, hkB, Finset.sum_empty, Finset.sum_insert (by decide : 2 ∉ ({3} : Finset ℕ)),
+    Finset.sum_singleton, proposalWeight, compatibleRate, size_aaa, mixed₂, mixed₃,
+    predecessor, Nat.reduceSub, hdrop, hdrop₂, haa, hab]
+  simp only [homogeneous_fixture _ _ _ 1 (by decide), homogeneous_fixture _ _ _ 2 (by decide),
+    repeatedCsd, Finset.prod_range_succ, Finset.prod_range_zero, hzero, add_zero, one_mul,
+    hqa, hqb, hra, a_plus_a]
+  norm_num [copies, a_ne_b, asym, A, Fin.zero_eta, div_self hqa₀,
+    show (1 : Fin 2) ≠ 0 by decide]
+  ring
+
+-- Both proposals use the same genuine three-merger rate. Only the CSD measure changes.
+example : trunkProposalWith mixed king asym (copies A 3) (.inr (A, 3)) = 5 / 68 ∧
+    trunkProposalWith mixed mixed asym (copies A 3) (.inr (A, 3)) = 3 / 41 := by
+  have hα : trunkRate mixed (copies A 1) = 1 / 2 := by
+    rw [trunkRate, size_a, totalMergerRate]
+    have h22 : mergerRate mixed 2 2 = 1 := by
+      rw [mergerRate_of_le mixed (by decide : 2 ≤ 2) (by decide : 2 ≤ 2), mixed_moment]
+      norm_num
+    norm_num [show Icc (2 : ℕ) 2 = {2} by decide, h22]
+  have ki₁ := csd_homogeneous_A king 1 (by decide) (1 / 2) (by norm_num) (by
+    unfold king
+    rw [trunkRate_dirac_zero, size_a]
+    norm_num)
+  have ki₂ := csd_homogeneous_A king 2 (by decide) 1 (by norm_num) (by
+    unfold king
+    rw [trunkRate_dirac_zero, ← show aa = copies A 2 from rfl, size_aa]
+    norm_num)
+  have mx₁ := csd_homogeneous_A mixed 1 (by decide) (1 / 2) (by norm_num) hα
+  have mx₂ := csd_homogeneous_A mixed 2 (by decide) (2 / 3) (by norm_num) mixed_trunk_rate_aa
+  constructor
+  · rw [fixture_triple_proposal king _ _ _ (by norm_num) ki₂.1 ki₂.2 ki₁.1]
+    norm_num
+  · rw [fixture_triple_proposal mixed _ _ _ (by norm_num) mx₂.1 mx₂.2 mx₁.1]
+    norm_num
 
 private theorem caa : compatibleRate king asym aa eCoal = 1 := by
   change (↑((aa A).choose 2) : ℝ) * mergerRate king (sampleSize aa) 2 = 1

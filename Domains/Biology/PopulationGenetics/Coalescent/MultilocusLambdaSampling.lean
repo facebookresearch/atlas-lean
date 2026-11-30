@@ -228,7 +228,10 @@ def homogeneousCsd (π : Counts E → Haplotype E → ℝ) (m n : Counts E) : �
 
 /-- The trunk CSD can use one measure `Λ₀` while the proposal uses a different target genealogy
 `Λ`. In particular `Λ₀ = δ₀` uses the Stephens–Donnelly CSD without replacing the target
-multiple-merger rates; see Koskela–Jenkins–Spanò, Definition 3.1. -/
+multiple-merger rates; see Koskela–Jenkins–Spanò, Definition 3.1. The total formula can return
+zero mass for an event, and returns all zero weights when the normalizer is zero. Use as an
+importance-sampling proposal requires a positive normalizer at nonterminal samples and
+positive proposal mass on every history with positive target mass. -/
 def trunkProposalWith (Λ Λ₀ : Measure I) [IsFiniteMeasure Λ] [IsFiniteMeasure Λ₀]
     (M : MutationModel E) (n : Counts E) (e : Event E) : ℝ :=
   let weight := proposalWeight Λ M (homogeneousCsd (trunkCsd Λ₀ M)) n
