@@ -17,7 +17,7 @@ public import Mathlib.Data.Nat.Factorial.BigOperators
 
 This file supports Lemme 5.2 of É. Gaudron and G. Rémond, *Théorème des périodes et degrés
 minimaux d'isogénies*, read in arXiv:1105.1230v1, p. 15, which bounds the polynomial
-`P = ∏_{j = 1 - S}^{S - 1} (X - j)`. The lemma itself is stated in a separate module.
+`P = ∏_{j = 1 - S}^{S - 1} (X - j)`. Lemme 5.2 itself is not stated in this file.
 
 * `P(z) = z ∏_{j = 1}^{S - 1} (z² - j²)`, over any commutative ring.
 * Two consequences of Euler's product `sin πt = πt ∏_{j ≥ 1} (1 - t²/j²)`:
