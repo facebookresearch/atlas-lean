@@ -62,19 +62,23 @@ opens, or were replaced by existing Mathlib APIs at their use sites.
 
 | Declarations | Destination |
 | --- | --- |
-| `detFinThreeInt`, `detFinFourInt`, `detFinFiveInt` and their `_eq` lemmas | `MathlibExt/LinearAlgebra/Matrix/DetFinSmall.lean` |
-| `pasteOn`, `pasteOn_mem`, `pasteOn_not_mem`, `finsetMapComplEquiv` | `MathlibExt/Data/Finset/PasteSplit.lean` |
+| `detFinFourInt`, `detFinFiveInt` and their `_eq` lemmas | `MathlibExt/LinearAlgebra/Matrix/DetFinSmall.lean` |
+| `detFinThreeInt`, `detFinThreeInt_eq` | Replaced by Mathlib's `Matrix.det_fin_three`, whose right-hand side `detFinFourInt` writes out for its `3 × 3` minors. |
+| `pasteOn`, `pasteOn_mem`, `pasteOn_not_mem` | Replaced at their use sites by the inverse of Mathlib's `Equiv.piEquivPiSubtypeProd` (written `paste(A, x, z)` by a local notation) and its simp lemma `Equiv.piEquivPiSubtypeProd_symm_apply`. |
+| `finsetMapComplEquiv` | Replaced at its use site by Mathlib's `Equiv.subtypeEquiv`. |
 | `splitOnEquiv` | Replaced in the normalization proof by the inverse of Mathlib's `Equiv.piEquivPiSubtypeProd`. |
 | `finsetMapEquiv` | Replaced at its use site by Mathlib's `Finset.equivMap`. |
-| `sum_stdAddChar_dot`, `sum_stdAddChar_affine`, `stdAddChar_mul_star`, `norm_stdAddChar` | `MathlibExt/Analysis/Fourier/ZModAddCharSum.lean` |
+| `sum_stdAddChar_dot`, `sum_stdAddChar_affine`, `stdAddChar_mul_star` | `MathlibExt/Analysis/Fourier/ZModAddCharSum.lean` |
+| `norm_stdAddChar` | Removed: it is Mathlib's simp lemma `AddChar.norm_apply` for `ZMod.stdAddChar`, and nothing used it. |
 | `sum_four_comm`, `sum_separable`, `sum_product_separable` | `MathlibExt/Algebra/BigOperators/SeparableSum.lean` |
 
 ## Statement faithfulness
 
 Each main statement was compared with its source in
 [google-deepmind/formal-conjectures at `d8d031d4998c78575159ccab9a7a9e95ce043883`](https://github.com/google-deepmind/formal-conjectures/tree/d8d031d4998c78575159ccab9a7a9e95ce043883).
-Seven are moved verbatim; the test modules write out each source statement and
-prove it using the corresponding declaration.
+Seven are moved verbatim and stated directly in the signature of their main
+declaration, with no intermediate `Prop`-valued abbreviation; the test modules
+write out each source statement and prove it using the corresponding declaration.
 
 For OEIS A022030, the existing `MathlibExt.NumberTheory.OeisA022030Wanted.a`
 uses the same initial values and recursive equations as the standalone

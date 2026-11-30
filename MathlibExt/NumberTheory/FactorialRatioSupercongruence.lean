@@ -236,7 +236,7 @@ private lemma prod_dvd_part (p n : ℕ) (hp0 : 0 < p) :
         have hn : n + 1 = p * (n / p + 1) := by
           rw [← hs]
           exact (Nat.mul_div_cancel' h).symm
-        simp only [h, if_pos]
+        simp only [h, ite_eq_left]
         rw [hs, hn, pow_succ, Nat.factorial_succ]
         ring
       · rw [Nat.succ_div_of_not_dvd h]

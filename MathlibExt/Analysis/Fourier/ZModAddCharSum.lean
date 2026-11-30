@@ -72,13 +72,6 @@ lemma stdAddChar_mul_star {N : ℕ} [NeZero N] (a b : ZMod N) :
   change ZMod.stdAddChar a * (starRingEnd ℂ) (ZMod.stdAddChar b) = _
   rw [← AddChar.map_neg_eq_conj, ← AddChar.map_add_eq_mul, sub_eq_add_neg]
 
-/-- For a positive modulus `N`, the standard additive character of `ZMod N` takes values of
-modulus one: `‖stdAddChar a‖ = 1` for every `a : ZMod N`. -/
-lemma norm_stdAddChar {N : ℕ} [NeZero N] (a : ZMod N) :
-    ‖ZMod.stdAddChar a‖ = 1 := by
-  rw [ZMod.stdAddChar_apply]
-  exact Circle.norm_coe _
-
 /-- The character sum of an affine form, for a positive modulus `N` and a finite index type
 `ι`: summing `stdAddChar (b + ∑ i, c i * z i)` over all `z : ι → ZMod N` gives
 `stdAddChar b * N ^ card ι` when the coefficient vector `c` vanishes and `0` otherwise;

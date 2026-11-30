@@ -28,7 +28,6 @@ public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Algebra.Polynomial.Basic
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Combinatorics.HalesJewett
 public import Mathlib.Data.Finset.Defs
 public import Mathlib.Data.Nat.GCD.Basic
 public import Mathlib.Data.Nat.GCD.BigOperators
@@ -62,6 +61,7 @@ public import Mathlib.Tactic.Linarith.Frontend
 public import Mathlib.Tactic.NormNum.Core
 public import Mathlib.Tactic.Positivity.Core
 public import MathlibExt.Combinatorics.AP.Basic
+public import MathlibExt.Combinatorics.Additive.VanDerWaerdenAP
 
 @[expose] public section
 
@@ -88,9 +88,8 @@ The definitions of `monoAP_guarantee_set`, `monoAPNumber` and `W` (whose docstri
 expanded here to state their colour and boundary conventions) and the statement of
 `erdos_138.variants.dvd_two_pow` are copied verbatim from
 `FormalConjectures/ErdosProblems/138.lean` of
-[google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures);
-`erdos_138_variants_dvd_two_pow_statement` is a `Prop`-valued abbreviation for that
-statement, added by this development. The statement carried the Formal Conjectures
+[google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures).
+The statement carried the Formal Conjectures
 attribute `@[category research open, AMS 11]` at the revision this development was
 written against; at commit `d8d031d4998c78575159ccab9a7a9e95ce043883` upstream records it as
 `research solved`, citing a Lean proof
@@ -141,102 +140,40 @@ lemma one_mem_monoAP_guarantee_set_one : 1 ∈ monoAP_guarantee_set 2 1 := by
   · simp
   · simp [x]
 
+/-- Every two-colouring of a long enough initial interval `{1, ..., N}` has a monochromatic
+arithmetic progression of length `k`: the case `k = 0` is
+`zero_mem_monoAP_guarantee_set_zero`, and for `k > 0` this is van der Waerden's theorem
+`MetaMathlibExt.vanDerWaerden`. -/
 lemma monoAP_guarantee_set_two_nonempty (k : ℕ) :
     (monoAP_guarantee_set 2 k).Nonempty := by
   rcases k with _ | k
   · exact ⟨0, zero_mem_monoAP_guarantee_set_zero⟩
-  · obtain ⟨ι, inst, hι⟩ :=
-      Combinatorics.Line.exists_mono_in_high_dimension (Fin (k + 1)) (Fin 2)
-    letI : Fintype ι := inst
-    let N := Fintype.card ι * k + 1
-    refine ⟨N, ?_⟩
-    intro coloring
-    let encode : (ι → Fin (k + 1)) → ℕ := fun v => 1 + ∑ i, (v i).val
-    have encode_mem (v : ι → Fin (k + 1)) : encode v ∈ Finset.Icc 1 N := by
-      rw [Finset.mem_Icc]
-      constructor
-      · simp [encode]
-      · have hv : ∀ i, (v i).val ≤ k := fun i => Nat.le_of_lt_succ (v i).isLt
-        dsimp [encode, N]
-        calc
-          1 + ∑ i, (v i).val ≤ 1 + ∑ _i : ι, k :=
-            Nat.add_le_add_left (Finset.sum_le_sum fun i _ => hv i) 1
-          _ = Fintype.card ι * k + 1 := by
-            simp [Nat.mul_comm, Nat.add_comm]
-    let C : (ι → Fin (k + 1)) → Fin 2 :=
-      fun v => coloring ⟨encode v, encode_mem v⟩
-    obtain ⟨line, c, hline⟩ := hι C
-    let d := (Finset.univ.filter fun i => line.idxFun i = none).card
-    have d_pos : 0 < d := by
-      obtain ⟨i, hi⟩ := line.proper
-      exact Finset.card_pos.mpr ⟨i, by simp [d, hi]⟩
-    have encode_line (x : Fin (k + 1)) :
-        encode (line x) = encode (line 0) + x.val * d := by
-      classical
-      have hp (i : ι) : (line x i).val = (line 0 i).val +
-          if line.idxFun i = none then x.val else 0 := by
-        cases hopt : line.idxFun i with
-        | none => simp [Combinatorics.Line.coe_apply, hopt]
-        | some a => simp [Combinatorics.Line.coe_apply, hopt]
-      dsimp [encode, d]
-      calc
-        1 + ∑ i, (line x i).val = 1 + ∑ i, ((line 0 i).val +
-            if line.idxFun i = none then x.val else 0) := by simp_rw [hp]
-        _ = 1 + ∑ i, (line 0 i).val +
-            ∑ i, (if line.idxFun i = none then x.val else 0) := by
-          rw [Finset.sum_add_distrib]
-          omega
-        _ = (1 + ∑ i, (line 0 i).val) + x.val *
-            (Finset.univ.filter fun i => line.idxFun i = none).card := by
-          simp [Finset.sum_ite, Nat.mul_comm]
-    let f : Fin (k + 1) → (Finset.Icc 1 N : Set ℕ) :=
-      fun x => ⟨encode (line x), encode_mem (line x)⟩
-    refine ⟨c, Set.range f, ?_, ?_⟩
-    · rw [Set.IsAPOfLength]
-      refine ⟨encode (line 0), d, ?_, ?_⟩
-      · let g : Fin (k + 1) → ℕ := fun x => encode (line x)
-        have hg : Function.Injective g := by
-          intro x y hxy
-          have hx := encode_line x
-          have hy := encode_line y
-          dsimp [g] at hxy
-          rw [hx, hy] at hxy
-          have hm : x.val * d = y.val * d := Nat.add_left_cancel hxy
-          apply Fin.ext
-          exact Nat.mul_right_cancel d_pos hm
-        have himage : (fun x : (Finset.Icc 1 N : Set ℕ) => (x : ℕ)) '' Set.range f =
-            Set.range g := by
-          ext z
-          constructor
-          · rintro ⟨m, ⟨x, rfl⟩, rfl⟩
-            exact ⟨x, rfl⟩
-          · rintro ⟨x, rfl⟩
-            exact ⟨f x, ⟨x, rfl⟩, rfl⟩
-        rw [himage]
-        calc
-          ENat.card (Set.range g) = ENat.card (Fin (k + 1)) :=
-            ENat.card_congr (Equiv.ofInjective g hg).symm
-          _ = (k + 1 : ℕ) := by
-            rw [ENat.card_eq_coe_fintype_card]
-            simp
-      · ext y
-        constructor
-        · rintro ⟨m, ⟨x, rfl⟩, rfl⟩
-          refine ⟨x.val, ?_, ?_⟩
-          · exact_mod_cast x.isLt
-          · simpa [f, nsmul_eq_mul] using (encode_line x).symm
-        · rintro ⟨j, hj, rfl⟩
-          have hj' : j < k + 1 := by exact_mod_cast hj
-          let x : Fin (k + 1) := ⟨j, hj'⟩
-          refine ⟨f x, ⟨x, rfl⟩, ?_⟩
-          change encode (line x) = encode (line 0) + j * d
-          simpa [x] using encode_line x
-    · rintro m ⟨x, rfl⟩
-      exact hline x
-
-
-
-
+  obtain ⟨N, hN⟩ := MetaMathlibExt.vanDerWaerden 2 (k + 1) two_pos k.succ_pos
+  refine ⟨N, fun coloring => ?_⟩
+  obtain ⟨a, d, ha, hd, haN, hmono⟩ := hN fun m => coloring ⟨m.1, Finset.mem_Icc.2 m.2⟩
+  have hbound (x : Fin (k + 1)) : 1 ≤ a + x.val * d ∧ a + x.val * d ≤ N := by
+    have : x.val * d ≤ k * d := Nat.mul_le_mul_right d (Nat.lt_succ_iff.1 x.isLt)
+    rw [Nat.add_sub_cancel] at haN
+    omega
+  let f : Fin (k + 1) → (Finset.Icc 1 N : Set ℕ) :=
+    fun x => ⟨a + x.val * d, Finset.mem_Icc.2 (hbound x)⟩
+  have hf : Function.Injective fun x : Fin (k + 1) => a + x.val * d := fun x y hxy =>
+    Fin.ext (Nat.mul_right_cancel hd (Nat.add_left_cancel hxy))
+  refine ⟨coloring (f 0), Set.range f, ⟨a, d, ?_, ?_⟩, ?_⟩
+  · rw [← Set.range_comp]
+    change ENat.card (Set.range fun x : Fin (k + 1) => a + x.val * d) = _
+    rw [ENat.card_congr (Equiv.ofInjective _ hf).symm, ENat.card_eq_coe_fintype_card]
+    simp
+  · ext y
+    constructor
+    · rintro ⟨m, ⟨x, rfl⟩, rfl⟩
+      exact ⟨x.val, by exact_mod_cast x.isLt, by simp [f]⟩
+    · rintro ⟨j, hj, rfl⟩
+      have hj' : j < k + 1 := by exact_mod_cast hj
+      exact ⟨f ⟨j, hj'⟩, ⟨_, rfl⟩, by simp [f]⟩
+  · rintro m ⟨x, rfl⟩
+    exact (hmono x.val x.isLt (hbound x).1 (hbound x).2 (by simpa using hbound 0)).trans
+      (by simp [f])
 
 /--
 The **van der Waerden number**: the least natural number `N` (possibly `0`) such that every
@@ -250,7 +187,7 @@ lemma le_monoAPNumber_of_not_guarantee_before {r k L : ℕ}
     (hne : (monoAP_guarantee_set r k).Nonempty)
     (hbad : ∀ N < L, N ∉ monoAP_guarantee_set r k) :
     L ≤ monoAPNumber r k := by
-  rw [monoAPNumber, le_csInf_iff'' hne]
+  rw [monoAPNumber, le_csInf_iff' hne]
   intro N hN
   by_contra hLN
   exact hbad N (Nat.lt_of_not_ge hLN) hN
@@ -365,7 +302,7 @@ lemma le_W_iff_exists_bad_coloring {k L : ℕ} (hL : 0 < L) :
   constructor
   · intro hle
     by_contra hn
-    push_neg at hn
+    push Not at hn
     have hm : L - 1 ∈ monoAP_guarantee_set 2 k := hn
     have hWle : W k ≤ L - 1 := Nat.sInf_le hm
     omega
@@ -401,14 +338,10 @@ lemma W_one : W 1 = 1 := by
   · exact Nat.sInf_le one_mem_monoAP_guarantee_set_one
   · exact W_ge_length 1
 
-/-- The assertion `W k / 2 ^ k → ∞`, named so that the proof can be stated against it;
-it is definitionally the statement of `erdos_138.variants.dvd_two_pow` upstream. -/
-def erdos_138_variants_dvd_two_pow_statement : Prop := atTop.Tendsto (fun k => ((W k : ℚ)/ (2 ^ k))) atTop
-
 lemma tendsto_ratio_of_nat_lower
     (h : ∀ n : ℕ, ∀ᶠ k : ℕ in atTop, n * 2 ^ k ≤ W k) :
-    erdos_138_variants_dvd_two_pow_statement := by
-  rw [erdos_138_variants_dvd_two_pow_statement, Filter.tendsto_atTop]
+    atTop.Tendsto (fun k => (W k : ℚ) / 2 ^ k) atTop := by
+  rw [Filter.tendsto_atTop]
   intro b
   obtain ⟨n : ℕ, hn⟩ := exists_nat_ge b
   filter_upwards [h n] with k hk
@@ -419,18 +352,18 @@ lemma tendsto_ratio_of_nat_lower
       exact_mod_cast hk
 
 lemma tendsto_ratio_iff_nat_lower :
-    erdos_138_variants_dvd_two_pow_statement ↔
+    atTop.Tendsto (fun k => (W k : ℚ) / 2 ^ k) atTop ↔
       ∀ n : ℕ, ∀ᶠ k : ℕ in atTop, n * 2 ^ k ≤ W k := by
   constructor
   · intro h n
-    rw [erdos_138_variants_dvd_two_pow_statement, Filter.tendsto_atTop] at h
+    rw [Filter.tendsto_atTop] at h
     filter_upwards [h (n : ℚ)] with k hk
     rw [le_div_iff₀ (by positivity : (0 : ℚ) < 2 ^ k)] at hk
     exact_mod_cast hk
   · exact tendsto_ratio_of_nat_lower
 
 lemma tendsto_ratio_iff_eventually_bad_coloring :
-    erdos_138_variants_dvd_two_pow_statement ↔
+    atTop.Tendsto (fun k => (W k : ℚ) / 2 ^ k) atTop ↔
       ∀ n : ℕ, ∀ᶠ k : ℕ in atTop,
         ∃ coloring : Finset.Icc 1 ((n + 1) * 2 ^ k - 1) → Fin 2,
           ¬ ContainsMonoAPofLength coloring k := by
@@ -656,8 +589,8 @@ noncomputable def recurrenceOfMonic {R : Type*} [CommRing R]
 lemma recurrenceOfMonic_charPoly {R : Type*} [CommRing R] {P : Polynomial R}
     (hP : P.Monic) : (recurrenceOfMonic P).charPoly = P := by
   classical
-  apply Polynomial.ext
-  intro n
+  refine AddMonoidAlgebra.ext ?_
+  ext n
   rw [LinearRecurrence.charPoly]
   simp only [recurrenceOfMonic, Polynomial.coeff_sub, Polynomial.coeff_monomial,
     Polynomial.coeff_X_pow]
@@ -872,7 +805,7 @@ lemma exists_active_prime {S : Finset ℕ} (hS : ∀ p ∈ S, Nat.Prime p)
     {d : ℕ} (hdQ : ¬ (S.prod fun p => 2 ^ p - 1) ∣ d) :
     ∃ p ∈ S, ¬ 2 ^ p - 1 ∣ d := by
   by_contra h
-  push_neg at h
+  push Not at h
   exact hdQ (prod_mersenne_dvd hS h)
 
 lemma mersenne_coprime_prod_erase {S : Finset ℕ}
@@ -907,7 +840,7 @@ lemma componentDifference_nonzero_somewhere {p a d T : ℕ} (hp : Nat.Prime p)
   obtain ⟨b, hb⟩ : ∃ b : BinaryGaloisField p,
       (Algebra.trace (ZMod 2) (BinaryGaloisField p)) (c * b) ≠ 0 := by
     by_contra hn
-    push_neg at hn
+    push Not at hn
     apply hc
     apply (traceForm_nondegenerate (ZMod 2) (BinaryGaloisField p)).1 c
     intro b
@@ -923,7 +856,7 @@ lemma componentDifference_nonzero_somewhere {p a d T : ℕ} (hp : Nat.Prime p)
       simp [GaloisField.finrank 2 hp.ne_zero])
   have hbexp := B.sum_repr b
   by_contra hall
-  push_neg at hall
+  push Not at hall
   have hzero (i : Fin p) :
       (Algebra.trace (ZMod 2) (BinaryGaloisField p)) (c * β ^ (i : ℕ)) = 0 := by
     have heq : componentDifference p a d ((i : ℕ) + T) -
@@ -1103,11 +1036,10 @@ lemma bad_coloring_from_prime_set {S : Finset ℕ} {k N : ℕ}
 $W(k)/2^k \to \infty$ for the two-colour van der Waerden numbers; it does.
 
 Statement copied verbatim from `FormalConjectures/ErdosProblems/138.lean`
-(`Erdos138.erdos_138.variants.dvd_two_pow`), via the abbreviation
-`erdos_138_variants_dvd_two_pow_statement`.
+(`Erdos138.erdos_138.variants.dvd_two_pow`).
 -/
 theorem erdos_138.variants.dvd_two_pow :
-    erdos_138_variants_dvd_two_pow_statement := by
+    atTop.Tendsto (fun k => ((W k : ℚ)/ (2 ^ k))) atTop := by
   rw [tendsto_ratio_iff_eventually_bad_coloring]
   intro n
   filter_upwards [eventually_ge_atTop (8 * (n + 1) + 2)] with k hk

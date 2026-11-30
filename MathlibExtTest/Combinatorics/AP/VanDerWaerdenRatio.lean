@@ -36,11 +36,6 @@ open Filter Erdos138
 example : atTop.Tendsto (fun k => ((W k : ℚ) / (2 ^ k))) atTop :=
   erdos_138.variants.dvd_two_pow
 
--- The `Prop` abbreviation really is that statement.
-example :
-    erdos_138_variants_dvd_two_pow_statement =
-      atTop.Tendsto (fun k => ((W k : ℚ) / (2 ^ k))) atTop := rfl
-
 -- `W k` is the two-colour van der Waerden number: it is the infimum of the guarantee set.
 example (k : ℕ) : W k = sInf (monoAP_guarantee_set 2 k) := rfl
 
