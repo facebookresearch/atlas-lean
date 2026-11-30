@@ -63,8 +63,8 @@ def ChebotarevDensity : Prop :=
       Tendsto (primeRatio (frobPrimes φ C S)) (𝓝[>] 1)
         (𝓝 ((Nat.card (C ∩ Set.range φ : Set G) : ℝ) / Nat.card φ.range))
 
--- `∑ n^{-s}` converges for `s > 1`.
-theorem summable_rpow_neg {s : ℝ} (hs : 1 < s) : Summable fun n : ℕ ↦ (n : ℝ) ^ (-s) := by
+-- `∑ n^{-s}` converges for `s > 1` (`Real.summable_nat_rpow_inv`).
+private theorem summable_rpow_neg {s : ℝ} (hs : 1 < s) : Summable fun n : ℕ ↦ (n : ℝ) ^ (-s) := by
   simpa [Real.rpow_neg (Nat.cast_nonneg _)] using Real.summable_nat_rpow_inv.2 hs
 
 -- `primeRatio` is monotone in the set of primes.
