@@ -388,6 +388,45 @@ theorem test_consecutive_crossing_slant :
   · rw [e2] at hlt₁
     norm_num at hlt₁
 
+/-- Slab strip on the slant triangle: the strip between the two crossing
+edges at `x = 1` is contained in free space and holds `!₂[1, 1 / 2]`. -/
+theorem test_slabTrap_slant :
+    ∃ (hab : (0 : ℝ) < 3) (h1 : edgeY (slA, slB) 0 ≤ edgeY (slC, slA) 0)
+      (h2 : edgeY (slA, slB) 3 ≤ edgeY (slC, slA) 3)
+      (hnd : edgeY (slA, slB) 0 < edgeY (slC, slA) 0 ∨
+        edgeY (slA, slB) 3 < edgeY (slC, slA) 3),
+      (slabTrap 0 3 (slA, slB) (slC, slA) hab h1 h2 hnd).carrier ⊆
+        slantTriWorkspace.freeSpace ∧
+      (!₂[1, 1 / 2] : plane) ∈
+        (slabTrap 0 3 (slA, slB) (slC, slA) hab h1 h2 hnd).carrier := by
+  have hfree : ((!₂[(1 : ℝ), 1 / 2] : plane)) ∈ slantTriWorkspace.freeSpace :=
+    mem_slice.mp test_slice_slant_mem
+  have hp0 : ((!₂[(1 : ℝ), 1 / 2] : plane)) 0 = 1 := rfl
+  have hp1 : ((!₂[(1 : ℝ), 1 / 2] : plane)) 1 = 1 / 2 := rfl
+  obtain ⟨e₁, he₁, e₂, he₂, h1, h2, hnd, hmem, hsub⟩ :=
+    exists_slabTrap_mem_of_slab (W := slantTriWorkspace) (a := (0 : ℝ))
+      (b := (3 : ℝ)) (by norm_num) slab_slantTri (by rw [hp0]; norm_num)
+      (by rw [hp0]; norm_num) hfree
+  have e1 : edgeY (slA, slB) 1 = 1 / 3 := by
+    rw [edgeY_eq]
+    norm_num [slA_x, slB_x, slA_y, slB_y]
+  have e2 : edgeY (slC, slA) 1 = 3 / 4 := by
+    rw [edgeY_eq]
+    norm_num [slA_x, slC_x, slA_y, slC_y]
+  rw [hp0] at he₁ he₂
+  rw [test_crossingEdges_slant] at he₁ he₂
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at he₁ he₂
+  have hmem2 := hmem
+  rw [mem_slabTrap_carrier, hp0, hp1] at hmem2
+  obtain ⟨-, -, hlow, hup⟩ := hmem2
+  rcases he₁ with rfl | rfl
+  · rcases he₂ with rfl | rfl
+    · rw [e1] at hup
+      norm_num at hup
+    · exact ⟨by norm_num, h1, h2, hnd, hsub, hmem⟩
+  · rw [e2] at hlow
+    norm_num at hlow
+
 #print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY
 #print axioms frontier_slice_subset
@@ -400,5 +439,7 @@ theorem test_consecutive_crossing_slant :
 #print axioms edgeY_lt_of_slab
 #print axioms mem_slice_iff_of_no_frontier_between
 #print axioms exists_consecutive_crossing_around
+#print axioms slabTrap_carrier_subset_of_slab
+#print axioms exists_slabTrap_mem_of_slab
 
 end Cslib.Planning.MotionPlanning.VerticalDecompositionCellsTests
