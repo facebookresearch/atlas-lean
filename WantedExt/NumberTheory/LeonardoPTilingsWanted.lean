@@ -45,6 +45,7 @@ public import MathlibExt.NumberTheory.LucasLeonardoPPrefixSum
 public import MathlibExt.NumberTheory.LucasLeonardoPStrideSum
 public import WantedExt.NumberTheory.LeonardoPWanted
 public import MathlibExt.NumberTheory.LeonardoPTilingsCardLeonardoPTilings
+public import MathlibExt.NumberTheory.LucasLeonardoPHyperIncomplete
 
 namespace MetaMathlibExt
 
@@ -135,21 +136,6 @@ public theorem_wanted sum_choose_mul_incompleteLucasLeonardoP (p n r k : ℕ) (h
         (r.choose i : ℚ) * incompleteLucasLeonardoP p (n + p * i) (k + i) +
         ((2 : ℚ) ^ r - 1) * p =
       incompleteLucasLeonardoP p (n + (p + 1) * r) (k + r)
-
-/-- **Hyper Lucas–Leonardo numbers from incomplete ones.** For natural numbers $p \ge 1$, $n > p$
-and $k \ge 1$, write $R_{p,m}$ for the Lucas–Leonardo $p$-numbers and $R_{p,m}(j)$ for the
-incomplete Lucas–Leonardo $p$-numbers. Then the hyper Lucas–Leonardo $p$-number $R^{(k)}_{p,n}$
-satisfies
-
-$$R^{(k)}_{p,n} = R_{p,n+(p+1)k} - R_{p,n+(p+1)k}(k - 1) - p \binom{n + k}{k}.$$
-
-Source: Amine Belkhir and Elif Tan, *Combinatorial Insights into Leonardo `p`-Numbers and
-Lucas-Leonardo `p`-Numbers*, INTEGERS 25 (2025), Article A57, Proposition 19. -/
-public theorem_wanted hyperLucasLeonardoP_eq (p n k : ℕ) (hp : 1 ≤ p) (hn : p < n)
-    (hk : 1 ≤ k) :
-    hyperLucasLeonardoP p n k =
-      lucasLeonardoP p (n + (p + 1) * k) -
-        incompleteLucasLeonardoP p (n + (p + 1) * k) (k - 1) - p * ((n + k).choose k : ℚ)
 
 end
 

@@ -8,7 +8,7 @@ and the full shift are the special case treated in the [parent chapter](../READM
 $\mathbb{Z}^d$, such as the [Curtis–Hedlund–Lyndon theorem on $\mathbb{Z}^d$](../curtis-hedlund-lyndon-theorem-on-z-d.md)
 and the [Garden-of-Eden theorem](../garden-of-eden-theorem.md), have group forms or group prerequisites here.
 
-The shift, cylinder and subshift prerequisites use the canonical Mathlib definitions; the left-action and finite-domain-pattern notation below is explained alongside them. The topology page is a reading guide to the existing product-topology and compactness results.
+Translation shifts act on configurations and their finite patterns. Cylinders describe the prodiscrete topology, and compactness underlies the finite-memory characterization of cellular automata.
 
 The pages read in order: configurations, patterns and their topology; subshifts; cellular automata and their
 memory sets; the Curtis–Hedlund–Lyndon characterization and its consequences (composition, inverses, images);
