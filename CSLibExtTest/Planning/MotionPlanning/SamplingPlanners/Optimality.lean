@@ -714,4 +714,303 @@ theorem test_graphSourceAgreement_no_success :
     obtain rfl : v = 0 := List.mem_singleton.mp hvV
     exact absurd hvT (by norm_num)
 
+/-- Oracles on the line: everything free, identity steering, unit cost
+between distinct points, radius `2`; the link test is the parameter. -/
+noncomputable def lineOracles (linkOk : Bool) : Oracles ℝ where
+  free := fun _ => true
+  link := fun _ _ => linkOk
+  steer := fun _ s => s
+  cost := fun a b => if a = b then 0 else 1
+  radius := 2
+  cost_nonneg := fun a b => by
+    show (0 : ℚ) ≤ (if a = b then 0 else 1)
+    by_cases h : a = b
+    · rw [ite_eq_left h]
+    · rw [ite_eq_right h]
+      exact zero_le_one
+  cost_self := fun a => by
+    show (if a = a then (0 : ℚ) else 1) = 0
+    exact ite_eq_left rfl
+  cost_pos := fun a b h => by
+    show (0 : ℚ) < (if a = b then 0 else 1)
+    rw [ite_eq_right h]
+    exact zero_lt_one
+
+/-- The sPRM edge test is symmetric. -/
+private theorem lineEdge_symm {C : Type} [DecidableEq C] (O : Oracles C)
+    (u v : C) (h : edgeCond O u v = true) : edgeCond O v u = true := by
+  have hE := of_decide_eq_true h
+  show decide (IsSprmEdge O v u) = true
+  rw [decide_eq_true_eq]
+  exact ⟨Ne.symm hE.1, hE.2.2.1, hE.2.1, hE.2.2.2.2, hE.2.2.2.1⟩
+
+/-- A tested pair of vertices contributes one directed edge to the
+forward pair list. -/
+private theorem lineEdge_or_mem {C : Type} [DecidableEq C] (O : Oracles C)
+    (u v : C) (l : List C) (hu : u ∈ l) (hv : v ∈ l)
+    (huv : edgeCond O u v = true) :
+    (u, v) ∈ allPairs O l ∨ (v, u) ∈ allPairs O l := by
+  revert hu hv
+  induction l with
+  | nil =>
+    intro hu hv
+    exact (List.not_mem_nil hu).elim
+  | cons a t ih =>
+    intro hu hv
+    simp only [allPairs]
+    by_cases hua : u = a
+    · subst u
+      by_cases hva : v = a
+      · subst v
+        have hE := of_decide_eq_true huv
+        exact (hE.1 rfl).elim
+      · have hvt : v ∈ t := by
+          rw [List.mem_cons] at hv
+          exact hv.resolve_left hva
+        have hmem : (a, v) ∈ pairsWith O a t := by
+          simp only [pairsWith, List.mem_map]
+          exact ⟨v, List.mem_filter.mpr ⟨hvt, huv⟩, rfl⟩
+        rw [List.mem_append, List.mem_append]
+        exact Or.inl (Or.inl hmem)
+    · have hut : u ∈ t := by
+        rw [List.mem_cons] at hu
+        exact hu.resolve_left hua
+      by_cases hva : v = a
+      · subst v
+        have hvu := lineEdge_symm O u a huv
+        have hmem : (a, u) ∈ pairsWith O a t := by
+          simp only [pairsWith, List.mem_map]
+          exact ⟨u, List.mem_filter.mpr ⟨hut, hvu⟩, rfl⟩
+        rw [List.mem_append, List.mem_append]
+        exact Or.inr (Or.inl hmem)
+      · have hvt : v ∈ t := by
+          rw [List.mem_cons] at hv
+          exact hv.resolve_left hva
+        have hih := ih hut hvt
+        rw [List.mem_append, List.mem_append]
+        obtain h | h := hih
+        · exact Or.inl (Or.inr h)
+        · exact Or.inr (Or.inr h)
+
+/-- A tested pair of vertices gives a directed sPRM edge. -/
+private theorem lineEdge_mem_of {C : Type} [DecidableEq C] (O : Oracles C)
+    (u v : C) (l : List C) (hu : u ∈ l) (hv : v ∈ l)
+    (huv : edgeCond O u v = true) :
+    (u, v) ∈ withReversals (allPairs O l) := by
+  have h := lineEdge_or_mem O u v l hu hv huv
+  simp only [withReversals, List.mem_append]
+  cases h with
+  | inl h => exact Or.inl h
+  | inr h => exact Or.inr (List.mem_map.mpr ⟨(v, u), h, rfl⟩)
+
+/-- Every forward pair-list edge joins listed vertices and passes the
+edge test. -/
+private theorem lineEdge_fwd_mem {C : Type} [DecidableEq C] (O : Oracles C)
+    (x y : C) (l : List C) (h : (x, y) ∈ allPairs O l) :
+    x ∈ l ∧ y ∈ l ∧ edgeCond O x y = true := by
+  revert h
+  induction l with
+  | nil =>
+    intro h
+    simp only [allPairs] at h
+    exact (List.not_mem_nil h).elim
+  | cons a t ih =>
+    intro h
+    simp only [allPairs, List.mem_append] at h
+    cases h with
+    | inl h =>
+      simp only [pairsWith, List.mem_map] at h
+      obtain ⟨z, hz, hxy⟩ := h
+      have hxy' : (a, z) = (x, y) := hxy
+      simp only [Prod.mk.injEq] at hxy'
+      obtain ⟨hax, hzy⟩ := hxy'
+      rw [List.mem_filter] at hz
+      obtain ⟨hzt, hcond⟩ := hz
+      refine ⟨?_, ?_, ?_⟩
+      · rw [← hax, List.mem_cons]
+        exact Or.inl rfl
+      · rw [← hzy, List.mem_cons]
+        exact Or.inr hzt
+      · rw [← hax, ← hzy]
+        exact hcond
+    | inr h =>
+      obtain ⟨hx, hy, he⟩ := ih h
+      refine ⟨?_, ?_, he⟩
+      · rw [List.mem_cons]
+        exact Or.inr hx
+      · rw [List.mem_cons]
+        exact Or.inr hy
+
+/-- A path is at least as long as the distance of its endpoints. -/
+private theorem edist_le_pathLength_of {x y : ℝ} (γ : Path x y) :
+    edist x y ≤ pathLength γ := by
+  have h := eVariationOn.edist_le γ.extend
+    (show (0 : ℝ) ∈ Set.Icc 0 1 from ⟨le_rfl, zero_le_one⟩)
+    (show (1 : ℝ) ∈ Set.Icc 0 1 from ⟨zero_le_one, le_rfl⟩)
+  rwa [Path.extend_zero, Path.extend_one] at h
+
+/-- With the link accepted, the native sPRM best cost is the segment
+length `1`. -/
+theorem test_sprmBestCost_line :
+    sprmBestCost (lineOracles true) 0 {1} 1 (fun _ => (1 : ℝ)) = 1 := by
+  have h0V : (0 : ℝ) ∈ sprmVertices (lineOracles true) 0
+      (rawPrefix 1 (fun _ => (1 : ℝ))) := by
+    simp only [sprmVertices]
+    rw [List.mem_dedup, List.mem_cons]
+    exact Or.inl rfl
+  have h1V : (1 : ℝ) ∈ sprmVertices (lineOracles true) 0
+      (rawPrefix 1 (fun _ => (1 : ℝ))) := by
+    simp only [sprmVertices]
+    rw [List.mem_dedup, List.mem_cons]
+    refine Or.inr (List.mem_filter.mpr ⟨?_, rfl⟩)
+    simp only [rawPrefix]
+    rw [List.mem_ofFn]
+    exact ⟨0, rfl⟩
+  have hEdge : edgeCond (lineOracles true) (0 : ℝ) (1 : ℝ) = true := by
+    show decide (IsSprmEdge (lineOracles true) 0 1) = true
+    rw [decide_eq_true_eq]
+    refine ⟨by norm_num, ?_, ?_, rfl, rfl⟩
+    · show (if (0 : ℝ) = 1 then (0 : ℚ) else 1) ≤ 2
+      rw [ite_eq_right (by norm_num)]
+      norm_num
+    · show (if (1 : ℝ) = 0 then (0 : ℚ) else 1) ≤ 2
+      rw [ite_eq_right (by norm_num)]
+      norm_num
+  have h01E : ((0 : ℝ), 1) ∈ sprmEdges (lineOracles true) 0
+      (rawPrefix 1 (fun _ => (1 : ℝ))) := by
+    simp only [sprmEdges]
+    exact lineEdge_mem_of _ _ _ _ h0V h1V hEdge
+  unfold sprmBestCost graphBestCost
+  refine le_antisymm ?_ ?_
+  · refine iInf_le_of_le (1 : ℝ) ?_
+    refine iInf_le_of_le h1V ?_
+    refine iInf_le_of_le rfl ?_
+    refine iInf_le_of_le 1 ?_
+    refine iInf_le_of_le (PPath.step (PPath.refl 0) h01E) ?_
+    show pathLength ((Path.refl (0 : ℝ)).trans (Path.segment 0 1)) ≤ 1
+    rw [pathLength_trans, pathLength_refl, pathLength_segment, edist_dist,
+      Real.dist_eq, zero_sub, abs_neg, abs_one, ENNReal.ofReal_one, zero_add]
+  · refine le_iInf fun v => le_iInf fun hvV => le_iInf fun hvT =>
+      le_iInf fun k => le_iInf fun p => ?_
+    have hv1 : v = 1 := hvT
+    subst hv1
+    have h := edist_le_pathLength_of p.realize
+    have he : edist (0 : ℝ) (1 : ℝ) = 1 := by
+      rw [edist_dist, Real.dist_eq, zero_sub, abs_neg, abs_one,
+        ENNReal.ofReal_one]
+    rw [he] at h
+    exact h
+
+/-- With the link rejected, the native sPRM best cost is `⊤`. -/
+theorem test_sprmBestCost_line_rejected :
+    sprmBestCost (lineOracles false) 0 {1} 1 (fun _ => (1 : ℝ)) = ⊤ := by
+  unfold sprmBestCost graphBestCost
+  simp only [iInf_eq_top]
+  intro v hvV hvT k p
+  cases p with
+  | refl =>
+    have h01 : (0 : ℝ) ≠ 1 := by norm_num
+    exact (h01 hvT).elim
+  | step _ hmem =>
+    simp only [sprmEdges, withReversals, List.mem_append] at hmem
+    cases hmem with
+    | inl h =>
+      have h3 := lineEdge_fwd_mem _ _ _ _ h
+      have hE := of_decide_eq_true h3.2.2
+      exact (Bool.false_ne_true hE.2.2.2.1).elim
+    | inr h =>
+      rw [List.mem_map] at h
+      obtain ⟨x, hx, -⟩ := h
+      obtain ⟨a, b⟩ := x
+      have h3 := lineEdge_fwd_mem _ _ _ _ hx
+      have hE := of_decide_eq_true h3.2.2
+      exact (Bool.false_ne_true hE.2.2.2.1).elim
+
+/-- The unit-interval problem on the line with everything free. -/
+def unitProblem : PathProblem ℝ where
+  free := Set.univ
+  qI := 0
+  qG := 1
+  qI_mem := Set.mem_univ 0
+  qG_mem := Set.mem_univ 1
+
+/-- Its robust optimum is `1`. -/
+theorem test_unitProblem_robustOptimum : unitProblem.robustOptimum = 1 := by
+  unfold PathProblem.robustOptimum
+  refine le_antisymm ?_ ?_
+  · refine iInf_le_of_le (Path.segment (0 : ℝ) 1) ?_
+    refine iInf_le_of_le ⟨1, one_pos, fun x _ => Set.mem_univ x⟩ ?_
+    show pathLength (Path.segment (0 : ℝ) 1) ≤ 1
+    rw [pathLength_segment, edist_dist, Real.dist_eq, zero_sub, abs_neg,
+      abs_one, ENNReal.ofReal_one]
+  · refine le_iInf fun γ => le_iInf fun _ => ?_
+    have h := edist_le_pathLength_of γ
+    have heq : edist unitProblem.qI unitProblem.qG = 1 := by
+      show edist (0 : ℝ) (1 : ℝ) = 1
+      rw [edist_dist, Real.dist_eq, zero_sub, abs_neg, abs_one,
+        ENNReal.ofReal_one]
+    rw [heq] at h
+    exact h
+
+/-- A deterministic cost exactly at `(1 + ε)` times the optimum passes
+the fixed-`ε` predicate: the threshold is non-strict. -/
+theorem test_solovey_at_threshold :
+    SoloveyOptimalInProb unitProblem (Measure.dirac ())
+      (fun _ _ => ENNReal.ofReal (3 / 2)) (1 / 2) := by
+  have hthr : ENNReal.ofReal (1 + (1 / 2 : ℝ)) * unitProblem.robustOptimum
+      = ENNReal.ofReal (3 / 2) := by
+    rw [test_unitProblem_robustOptimum, mul_one]
+    congr 1
+    norm_num
+  have hset : ∀ N : ℕ, {ω : Unit | (fun _ _ => ENNReal.ofReal (3 / 2)) N ω
+      ≤ ENNReal.ofReal (1 + 1 / 2) * unitProblem.robustOptimum} = Set.univ := by
+    intro N
+    rw [hthr]
+    ext ω
+    simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
+    exact le_rfl
+  have hfun : (fun N : ℕ => Measure.dirac ()
+      {ω | (fun _ _ => ENNReal.ofReal (3 / 2)) N ω
+        ≤ ENNReal.ofReal (1 + 1 / 2) * unitProblem.robustOptimum})
+      = fun _ => 1 := by
+    funext N
+    rw [hset N]
+    exact measure_univ
+  refine ⟨inferInstance, by norm_num, by norm_num, ?_, ?_⟩
+  · rw [test_unitProblem_robustOptimum]
+    exact ENNReal.one_lt_top
+  · rw [hfun]
+    exact tendsto_const_nhds
+
+/-- A zero deterministic cost also passes: the predicate has no lower
+bound. -/
+theorem test_solovey_zero :
+    SoloveyOptimalInProb unitProblem (Measure.dirac ())
+      (fun _ _ => 0) (1 / 2) := by
+  have hset : ∀ N : ℕ, {ω : Unit | (fun _ _ => (0 : ℝ≥0∞)) N ω
+      ≤ ENNReal.ofReal (1 + 1 / 2) * unitProblem.robustOptimum} = Set.univ := by
+    intro N
+    ext ω
+    simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
+    exact zero_le
+  have hfun : (fun N : ℕ => Measure.dirac ()
+      {ω | (fun _ _ => (0 : ℝ≥0∞)) N ω
+        ≤ ENNReal.ofReal (1 + 1 / 2) * unitProblem.robustOptimum})
+      = fun _ => 1 := by
+    funext N
+    rw [hset N]
+    exact measure_univ
+  refine ⟨inferInstance, by norm_num, by norm_num, ?_, ?_⟩
+  · rw [test_unitProblem_robustOptimum]
+    exact ENNReal.one_lt_top
+  · rw [hfun]
+    exact tendsto_const_nhds
+
+/-- `ε = 1` is outside the predicate's range. -/
+theorem test_not_solovey_eps_one :
+    ¬ SoloveyOptimalInProb unitProblem (Measure.dirac ())
+      (fun _ _ => 0) 1 := by
+  rintro ⟨-, -, hlt, -, -⟩
+  exact lt_irrefl 1 hlt
+
 end Cslib.Planning.MotionPlanning.SamplingPlanners
