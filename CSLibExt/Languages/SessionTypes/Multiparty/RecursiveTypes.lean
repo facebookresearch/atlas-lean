@@ -26,9 +26,13 @@ Contents:
   unfolding and head normal form;
 * regular-tree equality `TreeEq`, the strong bisimilarity of an observation system on head
   normal forms that observes completion, constructor, peer and payload, the head of a
-  choice, and every label of a choice with its continuation (branch order is irrelevant);
-* finite binding graphs (`resolve`), and the decision procedure `treeEqB` for `TreeEq` on
-  closed guarded types;
+  choice, and every label of a choice with its continuation. Read as branch-order-
+  independent session-tree equality, this is for closed, guarded, label-valid terms; on raw
+  syntax the observation relation uses the first matching branch for a repeated label, and a
+  free variable has no observation edges;
+* finite binding graphs (`resolve`), and the decision procedure `treeEqB` for the stated
+  observation relation `TreeEq` on closed guarded types; `treeEqB` is not a closedness,
+  guardedness, or label-validity check;
 * the embeddings `GlobalType.toRec` and `LocalType.toRec` of the finite types.
 
 Guardedness is checked inside each variable's own binder: a prefix outside the binder does
@@ -2624,7 +2628,8 @@ private theorem RecGlobalType.length_pairCheck_resolve {P S L : Type} [Decidable
     have := length_labelPairs_le ts ts'
     omega
 
-/-- `treeEqB` decides regular-tree equality of closed guarded recursive global types. -/
+/-- `treeEqB` decides the observation relation `TreeEq` on closed guarded recursive global
+types; it does not check label validity. -/
 theorem RecGlobalType.treeEqB_iff {P S L : Type} [DecidableEq P] [DecidableEq S]
     [DecidableEq L] {G G' : RecGlobalType P S L} (hc : G.Closed) (hg : G.Guarded)
     (hc' : G'.Closed) (hg' : G'.Guarded) : G.treeEqB G' = true ↔ G.TreeEq G' := by
@@ -5747,7 +5752,8 @@ private theorem RecLocalType.length_pairCheck_resolve {P S L : Type} [DecidableE
     have := length_labelPairs_le ts ts'
     omega
 
-/-- `treeEqB` decides regular-tree equality of closed guarded recursive local types. -/
+/-- `treeEqB` decides the observation relation `TreeEq` on closed guarded recursive local
+types; it does not check label validity. -/
 theorem RecLocalType.treeEqB_iff {P S L : Type} [DecidableEq P] [DecidableEq S]
     [DecidableEq L] {T T' : RecLocalType P S L} (hc : T.Closed) (hg : T.Guarded)
     (hc' : T'.Closed) (hg' : T'.Guarded) : T.treeEqB T' = true ↔ T.TreeEq T' := by
