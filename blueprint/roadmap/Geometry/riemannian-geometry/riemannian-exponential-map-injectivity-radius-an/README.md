@@ -5,7 +5,7 @@ The exponential follows geodesics from a fixed point. Two questions distinguish 
 - [When a radial geodesic stops minimising](when-a-radial-geodesic-stops-minimising.md)
 - [Which lift sets the injectivity radius?](which-lift-sets-the-injectivity-radius.md)
 
-The definitions and their values at the origin are:
+These questions draw on the [covering and cut-time sections of the Riemannian geometry roadmap](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/RiemannianGeometry/README.md#L2544-L2600). The definitions and their values at the origin are:
 
 - [Is Riemannian Exp](is-riemannian-exp.md)
 - [Apply zero](apply-zero.md)
