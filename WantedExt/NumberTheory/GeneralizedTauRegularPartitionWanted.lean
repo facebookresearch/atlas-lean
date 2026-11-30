@@ -30,6 +30,7 @@ public import MathlibExt.NumberTheory.RamanujanTauModThree
 public import MathlibExt.NumberTheory.GeneralizedTauRegularPartitionCardPrimeRegularModEqGeneralizedTauPred
 public import MathlibExt.NumberTheory.GeneralizedTauCoprime
 public import MathlibExt.NumberTheory.GeneralizedTauPrimePower
+public import MathlibExt.NumberTheory.RamanujanTauModTwentyFive
 
 /-!
 # Regular partition functions and a generalized tau function
@@ -192,24 +193,6 @@ public theorem_wanted ramanujanTau_succ_modEq_pentagonal_sum_twentythree (n : �
         if pentagonal r + 23 * pentagonal s = n then ((r + s).negOnePow : ℤ) else 0
       [ZMOD 23]
 
-/-- **Ramanujan's $\tau$ modulo $25$ via $5$-regular partitions.** Let $\tau = \tau_{24}$ be
-Ramanujan's tau function, where $\tau_k$ is the generalized tau function. Let $R_5(m)$ be the
-number of partitions of $m$ with no part divisible by $5$, and let $P(t) = t(3t - 1)/2$ for
-integers $t$. For every integer $n \ge 1$,
-$$\tau(n + 1) \equiv \sum (-1)^{s + t} (2s + 1) R_5\big(n - 5s(s + 1)/2 - 5P(t)\big) \pmod{25},$$
-the sum running over all integers $s \ge 0$ and $t$ with $5s(s + 1)/2 + 5P(t) \le n$.
-
-Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
-Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Theorem 14 (`integers-2024-A39-thm-14`). -/
-public theorem_wanted ramanujanTau_succ_modEq_five_regular_sum_twentyfive (n : ℕ) (hn : 0 < n) :
-    generalizedTau 24 (n + 1) ≡
-      ∑ s ∈ Finset.range (n + 1), ∑ t ∈ Finset.Icc (-(n : ℤ)) n,
-        if 5 * (s * (s + 1) / 2) + 5 * pentagonal t ≤ n then
-          (((s : ℤ) + t).negOnePow : ℤ) * ((2 * s + 1 : ℕ) : ℤ) *
-            ((Nat.Partition.restricted (n - 5 * (s * (s + 1) / 2) - 5 * pentagonal t)
-                (¬ 5 ∣ ·)).card : ℤ)
-        else 0 [ZMOD 25]
 
 /-- **Generalized tau function $\tau_{2p}$ modulo $p$.** Let $p$ be an odd prime, let $\tau_k$ be
 the generalized tau function, and for an integer $r$ let $P(r) = r(3r - 1)/2$ be the generalized
