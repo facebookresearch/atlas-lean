@@ -6,7 +6,7 @@ Analytic behaviour of complex polynomials: location of zeros (Eneström–Kakeya
 - [Flat Littlewood polynomials](flat-littlewood-polynomials/README.md)
 - [Lemniscates of polynomials](lemniscates-of-polynomials/README.md)
 - [Sendov's conjecture](sendov-s-conjecture/README.md)
-- [Sublevel sets of real-rooted polynomials (Erdős problem 1038)](sublevel-sets-of-real-rooted-polynomials-erd-s-p/README.md)
+- [Sublevel sets of real-rooted polynomials (Erdos problem 1038)](sublevel-sets-of-real-rooted-polynomials-erdos-p/README.md)
 - [Unimodular polynomials](unimodular-polynomials/README.md)
 - [Zeros of random sign polynomials](zeros-of-random-sign-polynomials/README.md)
 - [Complementary polynomial on the unit circle](exists-complementary-polynomial-on-unit.md)
