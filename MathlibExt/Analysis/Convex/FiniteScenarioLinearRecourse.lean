@@ -34,7 +34,7 @@ independent first-stage decisions by scenario gives a lower bound on the shared-
   <https://bpb-us-e1.wpmucdn.com/sites.gatech.edu/dist/4/1470/files/2021/03/SPbook.pdf>
 -/
 
-@[expose] public section
+public section
 
 namespace MathlibExt.Analysis.Convex
 
@@ -111,45 +111,59 @@ noncomputable def relaxedCost [Fintype S]
 
 /-- **First-stage feasibility criterion.** A first-stage vector is feasible exactly when it
 satisfies the componentwise upper bound `A *ᵥ x ≤ b`. -/
-theorem mem_firstStageFeasible {x : Fin n → ℝ} : x ∈ P.firstStageFeasible ↔ P.A *ᵥ x ≤ P.b :=
-  Iff.rfl
+theorem mem_firstStageFeasible {x : Fin n → ℝ} : x ∈ P.firstStageFeasible ↔ P.A *ᵥ x ≤ P.b := by
+  unfold firstStageFeasible
+  rfl
 
 /-- **Recourse feasibility criterion.** A vector is feasible recourse for `s` at `x` exactly when
 it satisfies the scenario equality and is componentwise nonnegative. -/
 theorem mem_recourseFeasible {s : S} {x : Fin n → ℝ} {y : Fin (d s) → ℝ} :
-    y ∈ P.recourseFeasible s x ↔ P.W s *ᵥ y = P.h s - P.T s *ᵥ x ∧ 0 ≤ y := Iff.rfl
+    y ∈ P.recourseFeasible s x ↔ P.W s *ᵥ y = P.h s - P.T s *ᵥ x ∧ 0 ≤ y := by
+  unfold recourseFeasible
+  rfl
 
 /-- **Real infimum formula for recourse.** At any `x` and `s`, the recourse value equals the real
 `sInf` of the set of linear costs of feasible recourse decisions. -/
 theorem recourseValue_eq_sInf (s : S) (x : Fin n → ℝ) :
-    P.recourseValue s x = sInf ((fun y => P.q s ⬝ᵥ y) '' P.recourseFeasible s x) := rfl
+    P.recourseValue s x = sInf ((fun y => P.q s ⬝ᵥ y) '' P.recourseFeasible s x) := by
+  unfold recourseValue
+  rfl
 
 /-- **Cost formula for the nested problem.** With finitely many scenarios, the cost at any `x`
 equals its linear first-stage cost plus the sum of weighted recourse values. -/
 theorem firstStageCost_eq [Fintype S] (x : Fin n → ℝ) :
-    P.firstStageCost x = P.c ⬝ᵥ x + ∑ s, P.p s * P.recourseValue s x := rfl
+    P.firstStageCost x = P.c ⬝ᵥ x + ∑ s, P.p s * P.recourseValue s x := by
+  unfold firstStageCost
+  rfl
 
 /-- **Shared-decision feasibility criterion.** A pair is jointly feasible exactly when its common
 first stage is feasible and each scenario's recourse is feasible at that first stage. -/
 theorem mem_jointFeasible {z : (Fin n → ℝ) × ((s : S) → Fin (d s) → ℝ)} :
-    z ∈ P.jointFeasible ↔ z.1 ∈ P.firstStageFeasible ∧ ∀ s, z.2 s ∈ P.recourseFeasible s z.1 :=
-  Iff.rfl
+    z ∈ P.jointFeasible ↔ z.1 ∈ P.firstStageFeasible ∧ ∀ s, z.2 s ∈ P.recourseFeasible s z.1 := by
+  unfold jointFeasible
+  rfl
 
 /-- **Cost formula for a shared decision.** With finitely many scenarios, the cost at any tuple
 is the common first-stage cost plus the sum of weighted linear recourse costs. -/
 theorem jointCost_eq [Fintype S] (z : (Fin n → ℝ) × ((s : S) → Fin (d s) → ℝ)) :
-    P.jointCost z = P.c ⬝ᵥ z.1 + ∑ s, P.p s * (P.q s ⬝ᵥ z.2 s) := rfl
+    P.jointCost z = P.c ⬝ᵥ z.1 + ∑ s, P.p s * (P.q s ⬝ᵥ z.2 s) := by
+  unfold jointCost
+  rfl
 
 /-- **Scenario-dependent feasibility criterion.** A pair of families is feasible for the relaxation
 exactly when in every scenario both the first-stage decision and its recourse are feasible. -/
 theorem mem_relaxedFeasible {z : (S → Fin n → ℝ) × ((s : S) → Fin (d s) → ℝ)} :
     z ∈ P.relaxedFeasible ↔ ∀ s, z.1 s ∈ P.firstStageFeasible ∧
-      z.2 s ∈ P.recourseFeasible s (z.1 s) := Iff.rfl
+      z.2 s ∈ P.recourseFeasible s (z.1 s) := by
+  unfold relaxedFeasible
+  rfl
 
 /-- **Cost formula for the relaxation.** With finitely many scenarios, the cost at any pair of
 families equals the sum of weighted first-stage plus recourse costs per scenario. -/
 theorem relaxedCost_eq [Fintype S] (z : (S → Fin n → ℝ) × ((s : S) → Fin (d s) → ℝ)) :
-    P.relaxedCost z = ∑ s, P.p s * (P.c ⬝ᵥ z.1 s + P.q s ⬝ᵥ z.2 s) := rfl
+    P.relaxedCost z = ∑ s, P.p s * (P.c ⬝ᵥ z.1 s + P.q s ⬝ᵥ z.2 s) := by
+  unfold relaxedCost
+  rfl
 
 -- Apply public LP duality to the two inequalities encoding the recourse equality.
 private lemma exists_recourse_cost_eq_sInf {m d : ℕ} (W : Matrix (Fin m) (Fin d) ℝ)

@@ -144,7 +144,35 @@ theorem two_stage_deterministic_equivalent :
   refine ⟨?_, scalar_relaxation_example⟩
   intro S _ n k m d A b c W h T q p X Y Q F J G R H hp hp_sum _ hrec
   let P : TwoStageLinearProgram S n k m d := ⟨A, b, c, W, h, T, q, p⟩
-  exact ⟨P.firstStage_iInf_eq_joint_iInf hp hrec, fun _ hz => P.isMinOn_jointCost_iff hp hrec hz,
-    fun _ hx hmin => P.exists_joint_minimizer hp hrec hx hmin, P.relaxed_iInf_le_joint_iInf hp_sum⟩
+  have hX : P.firstStageFeasible = X := Set.ext fun _ => P.mem_firstStageFeasible
+  have hY : P.recourseFeasible = Y := funext fun _ => funext fun _ =>
+    Set.ext fun _ => P.mem_recourseFeasible
+  have hQ : P.recourseValue = Q := funext fun s => funext fun x => by
+    simpa only [hY] using P.recourseValue_eq_sInf s x
+  have hF : P.firstStageCost = F := funext fun x => by
+    simpa only [hQ] using P.firstStageCost_eq x
+  have hJ : P.jointFeasible = J := Set.ext fun z => by
+    change z ∈ P.jointFeasible ↔ z.1 ∈ X ∧ ∀ s, z.2 s ∈ Y s z.1
+    rw [P.mem_jointFeasible, hX, hY]
+  have hG : P.jointCost = G := funext P.jointCost_eq
+  have hR : P.relaxedFeasible = R := Set.ext fun z => by
+    change z ∈ P.relaxedFeasible ↔ ∀ s, z.1 s ∈ X ∧ z.2 s ∈ Y s (z.1 s)
+    rw [P.mem_relaxedFeasible, hX, hY]
+  have hH : P.relaxedCost = H := funext P.relaxedCost_eq
+  have hrec' : ∀ x ∈ P.firstStageFeasible, ∀ s, (P.recourseFeasible s x).Nonempty ∧
+      BddBelow ((fun y => P.q s ⬝ᵥ y) '' P.recourseFeasible s x) := by
+    simpa only [hX, hY] using hrec
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · have heq := P.firstStage_iInf_eq_joint_iInf hp hrec'
+    rwa [hX, hF, hJ, hG] at heq
+  · intro z hz
+    have hz' : z ∈ P.jointFeasible := by rwa [hJ]
+    simpa only [hX, hF, hJ, hG, hQ] using P.isMinOn_jointCost_iff hp hrec' hz'
+  · intro x hx hmin
+    have hx' : x ∈ P.firstStageFeasible := by rwa [hX]
+    have hmin' : IsMinOn P.firstStageCost P.firstStageFeasible x := by rwa [hF, hX]
+    simpa only [hJ, hG] using P.exists_joint_minimizer hp hrec' hx' hmin'
+  · have hle := P.relaxed_iInf_le_joint_iInf hp_sum
+    rwa [hR, hH, hJ, hG] at hle
 
 end MathlibExt.Analysis.Convex.LPDuality
