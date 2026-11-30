@@ -244,6 +244,50 @@ theorem plurality_spoiler_destructive_addition :
   rw [h, pluralityOn_univ_univ, t3_plurality_spoiler.1]
   decide
 
+/-- Second toy rule, for the remaining two voter predicates: it elects every active
+candidate when at most two voter identities are active, and nobody with three. -/
+private def capRule : ElectionRule (Fin 2) (Fin 3) :=
+  fun _ V _ => if V.card ≤ 2 then Finset.univ else ∅
+
+/-- All three voter identities cast the same ranking `0` over `1`. -/
+private def capProfile : Profile (Fin 2) (Fin 3) :=
+  fun _ => ballotOfRanking ⟨[0, 1], by unfold IsRanking; decide⟩
+
+private theorem winnersOn_capRule (C : Finset (Fin 2)) (V : Finset (Fin 3)) :
+    winnersOn capRule capProfile C V = if V.card ≤ 2 then C else ∅ := by
+  by_cases h : V.card ≤ 2
+  · simp only [h, ite_true, winnersOn, capRule]
+    ext a
+    simp only [Finset.mem_map, Finset.mem_univ, Function.Embedding.coeFn_mk, true_and]
+    exact ⟨fun ⟨b, hb⟩ => hb ▸ b.2, fun ha => ⟨⟨a, ha⟩, rfl⟩⟩
+  · simp only [h, ite_false, winnersOn, capRule, Finset.map_empty]
+
+/-- Destructive voter addition for the cap rule: from two active identities the
+candidate wins; adding the third with budget `1` makes it a non-winner, budget `0`
+cannot. -/
+theorem capRule_destructive_addingVoters :
+    DestructiveControlByAddingVoters capRule capProfile {0} {0, 1} {2} 0 1 ∧
+      ¬ DestructiveControlByAddingVoters capRule capProfile {0} {0, 1} {2} 0 0 := by
+  constructor
+  · exact ⟨by decide, by decide, {2}, by decide, by decide, by
+      rw [winnersOn_capRule]; decide⟩
+  · rintro ⟨-, -, A, hA, hcard, hwin⟩
+    have hA0 : A = ∅ := Finset.card_eq_zero.mp (Nat.le_zero.mp hcard)
+    rw [hA0, winnersOn_capRule] at hwin
+    simp at hwin
+
+/-- Constructive voter deletion for the cap rule: from three active identities the
+candidate loses; deleting one with budget `1` makes it win alone, budget `0` cannot. -/
+theorem capRule_constructive_deletingVoters :
+    ConstructiveControlByDeletingVoters capRule capProfile {0} {0, 1, 2} 0 1 ∧
+      ¬ ConstructiveControlByDeletingVoters capRule capProfile {0} {0, 1, 2} 0 0 := by
+  constructor
+  · exact ⟨by decide, {2}, by decide, by decide, by rw [winnersOn_capRule]; decide⟩
+  · rintro ⟨-, A, hA, hcard, hwin⟩
+    have hA0 : A = ∅ := Finset.card_eq_zero.mp (Nat.le_zero.mp hcard)
+    rw [hA0, winnersOn_capRule] at hwin
+    simp at hwin
+
 end MathlibExtTest.GameTheory.SocialChoice.ElectionControl
 
 #print axioms MathlibExt.GameTheory.SocialChoice.ElectionControl.mem_winnersOn_iff
