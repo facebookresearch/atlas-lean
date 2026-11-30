@@ -131,13 +131,6 @@ theorem isKResilient_one_iff_isPureNash : IsKResilient 1 c s ↔ PotentialGame.I
       Function.eq_update_iff.mpr ⟨rfl, fun j hj => hagree j (by simpa using hj)⟩
     exact (not_lt_of_ge (h i (t i))) (ht ▸ hstrict i (Finset.mem_singleton_self i))
 
-/-- **Finite singleton resilience is pure Nash.** For finitely many players with
-decidable equality and finite nonempty strategy types, `1`-resilience is equivalent
-to the finite-game predicate `_root_.IsPureNash`. -/
-theorem isKResilient_one_iff_isPureNash_finite [Fintype ι] [∀ i, Fintype (S i)]
-    [∀ i, Nonempty (S i)] : IsKResilient 1 c s ↔ _root_.IsPureNash c s :=
-  isKResilient_one_iff_isPureNash
-
 /-- **Singleton resilience in the cost view of a strategic game.** With decidable equality
 on players, `s` is `1`-resilient for `G.cost` (the negative payoffs) if and only if `s`
 is a pure Nash equilibrium of `G`. No finiteness assumption is needed. -/
