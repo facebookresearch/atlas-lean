@@ -21,4 +21,4 @@ The Riemann integral via tagged partitions, iterated-integral formulas, moments,
 
 ## Sources
 
-- For the use of endpoint differentiation in the arc-length parameter, see [Tau Ceti’s geometric measure theory roadmap, G1](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/GeometricMeasureTheory/README.md#L106-L139).
+- [Tau Ceti’s geometric measure theory roadmap, G1](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/GeometricMeasureTheory/README.md#L106-L139): application of endpoint differentiation to the arc-length coordinate of a regular curve.
