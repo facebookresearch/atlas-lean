@@ -2,6 +2,8 @@
 
 Let $T$ preserve a probability $\mu$ and let $p=(p_a)_{a\in A}$ be a law on a nonempty finite alphabet. Use natural logarithms and omit zero-mass letters in $H(p)=-\sum_a p_a\log p_a$. A Bernoulli observation is a measurable label whose readings at distinct times are jointly independent with law $p$. It need not tell us the whole state. A factor map must push $\mu$ to the target law and commute with the transformations almost everywhere; it need not have an inverse.
 
+If $T$ is an ergodic automorphism of a standard probability space modulo null sets, the two-sided shift on $A^{\mathbb Z}$ with law $p^{\mathbb Z}$ is a factor of $T$ exactly when $H(p)\le h_\mu(T)$. Equality gives a factor, not necessarily an isomorphism.
+
 ## Expansion
 
 - Characterise factors onto the one-sided shift with law $p^{\mathbb N}$ by labels $f:X\to A$: send $x$ to $(f(T^j x))_{j\ge0}$. This map has the required law exactly when the probability of each finite list of prescribed readings at distinct times is the product of the corresponding $p_a$. Cylinders determine the law. Conversely read coordinate zero of a factor map; intertwining recovers all its coordinates on one conull set. This criterion constructs a map **from a given label**, not a label from an entropy bound.

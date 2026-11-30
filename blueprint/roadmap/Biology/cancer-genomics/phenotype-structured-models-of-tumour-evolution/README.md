@@ -4,3 +4,9 @@ Partial integro-differential models in which a tumour cell population is structu
 
 - [Phenotype-structured model of oxygen- and lactate-driven selection](phenotype-structured-model-of-hypoxia-and-acidity-selection.md)
 - [Steady-state cell density and mean phenotype under concave quadratic fitness](steady-state-density-and-mean-phenotype-under-quadratic-fitness.md)
+
+- [Darwinian dynamics of cancer drug resistance](darwinian-dynamics-of-drug-resistance/README.md)
+- [Multi-copy copy-number profile transformation](multi-copy-copy-number-profile-transformation/README.md)
+- [Mutational burden after treatment in birth–death tumours](mutational-burden-after-treatment-in-birth-death-tumours/README.md)
+- [Stability of persistence curves for copy-number signals](stability-of-persistence-curves-for-copy-number-signals/README.md)
+- [Survival-associated mutated subnetworks](survival-associated-mutated-subnetworks/README.md)

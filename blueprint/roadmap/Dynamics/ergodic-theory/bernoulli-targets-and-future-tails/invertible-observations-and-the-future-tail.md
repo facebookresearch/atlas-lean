@@ -2,6 +2,8 @@
 
 After $n$ steps of a noninvertible transformation, some events about the starting point can no longer be read from the current state. Which events can still be read after *every* number of steps? Let $T$ preserve a probability on $(X,\mathcal B,\mu)$. Work in its measure algebra $\mathfrak B$, so events equal almost everywhere are the same. Write $U[B]=[T^{-1}B]$ for pullback, not for a pointwise inverse. It is injective since it preserves the measure of each symmetric difference.
 
+The **future tail** of $T$ is the sub-σ-algebra $\mathfrak D=\bigcap_{n\ge0} U^n\mathfrak B$ of the measure algebra. Its events are exactly those that, up to null sets, can be recovered from the state at time $n$ for every $n$. Starting the intersection with the whole algebra, rather than a chosen family of observations, is essential here.
+
 ## Expansion
 
 - Define the future tail of the whole system by $\mathfrak D=\bigcap_{n\ge0}U^n\mathfrak B$. Membership means that for each $n$ the event agrees modulo null sets with the pullback of some event at time $n$; the representative can depend on $n$. Prove $U\mathfrak D=\mathfrak D$. Indeed, if $b\in\mathfrak D$, write $b=Uc$; membership of $b$ in $U^{n+1}\mathfrak B$ and injectivity force $c\in U^n\mathfrak B$ for every $n$. Thus $\mathfrak D$ is the largest sub-σ-algebra on which pullback acts bijectively: every such subalgebra lies in each $U^n\mathfrak B$.

@@ -11,6 +11,7 @@ Ergodic theory studies measure-preserving transformations and their statistical 
 - [Multiplicative recurrence along Pythagorean pairs](multiplicative-recurrence-along-pythagorean-pair/README.md)
 - [Rokhlin lemma](rokhlin-lemma/README.md)
 - [Birkhoff ergodic theorem](birkhoff-ergodic-theorem/README.md)
+- [Orbit averages in discrete and continuous time](orbit-averages-in-discrete-and-continuous-time/README.md)
 - [Von Neumann mean ergodic theorem](von-neumann-mean-ergodic-theorem/README.md)
 - [Kingman's subadditive ergodic theorem](kingman-s-subadditive-ergodic-theorem/README.md)
 - [Furstenberg multiple recurrence theorem](furstenberg-multiple-recurrence.md)
