@@ -16,7 +16,7 @@ public import Mathlib.RepresentationTheory.Subrepresentation
 
 For a topological group `G`, a topological representation `A` of `G` over a commutative
 topological ring `k`, a subgroup `H` of `G`, an `H`-subrepresentation `B` of `A` (Mathlib's
-`Representation.Subrepresentation` of the restriction of `A` to `H`, made a topological
+`Subrepresentation` of the restriction of `A` to `H`, made a topological
 representation by `TopRep.subrep`) and `σ : G`, the compatible pair of `σ H σ⁻¹ → H`,
 `x ↦ σ⁻¹ x σ`, and `B → σ B`, `b ↦ σ b`, induces
 `ContinuousCohomology.conj σ : Hⁿ(H, B) ⟶ Hⁿ(σ H σ⁻¹, σ B)`. The subgroup `σ H σ⁻¹` and the
@@ -50,9 +50,9 @@ namespace TopRep
 variable {k : Type u} [CommRing k] [TopologicalSpace k] {G : Type v} [Group G]
 
 -- An `H`-subrepresentation `B` of a topological representation `A` of `G` (Mathlib's
--- `Representation.Subrepresentation` of the restriction of `A` to `H`), as a topological
--- representation of `H` with the subspace topology. Its underlying representation is Mathlib's
--- `Representation.Subrepresentation.toRepresentation B`.
+-- `Subrepresentation` of the restriction of `A` to `H`), as a topological representation of
+-- `H` with the subspace topology. It packages Mathlib's `Subrepresentation.toRepresentation B`
+-- with a topology: its underlying representation is `B.toRepresentation`.
 noncomputable def subrep (A : TopRep k G) {H : Subgroup G}
     (B : Subrepresentation (A.ρ.toRepresentation.comp H.subtype)) : TopRep k H :=
   TopRep.of (X := B.toSubmodule) <| ContRepresentation.ofMonoidHom
@@ -167,17 +167,17 @@ profinite and `A` a discrete `G`-module). The following are maps of continuous c
 through Mathlib's `ContinuousCohomology.map`, by compatible pairs `(φ : G' → G, f : A → A')`,
 `f(φ(σ') a) = σ' f(a)`, which act on cochains by `x ↦ f ∘ x ∘ φ`; for every `n ≥ 0`:
 
-1. **Conjugation.** For a subgroup `H`, an `H`-submodule `B` of `A` (a
-   `Representation.Subrepresentation` of the restriction of `A` to `H`) and `σ ∈ G`, the pair
+1. **Conjugation.** For a subgroup `H`, an `H`-submodule `B` of `A` (a Mathlib
+   `Subrepresentation` of the restriction of `A` to `H`) and `σ ∈ G`, the pair
    `ˢH → H`, `τ ↦ σ⁻¹ τ σ`, and `B → σ B`, `b ↦ σ b`, where `ˢH = σ H σ⁻¹`, induces
    `σ_* : Hⁿ(H, B) → Hⁿ(ˢH, σ B)` (`ContinuousCohomology.conj`), an isomorphism with
    `1_* = id` and `(σ τ)_* = σ_* τ_*`. Here `ˢH` and `σ B` are any subgroup `K` and
    `K`-submodule `B'` with `x ∈ K ↔ σ⁻¹ x σ ∈ H` and `a ∈ B' ↔ σ⁻¹ a ∈ B`.
 2. **Inflation.** For a normal subgroup `H`, the projection `G → G ⧸ H` and the inclusion
-   `A^H → A` induce `inf : Hⁿ(G ⧸ H, A^H) → Hⁿ(G, A)` (`ContinuousCohomology.inf`), with `A^H`
-   the topological representation `TopRep.quotientToInvariants A H`.
+   `A^H → A` induce `inf : Hⁿ(G ⧸ H, A^H) → Hⁿ(G, A)` (`ContinuousCohomology.inflation`), with
+   `A^H` the topological representation `TopRep.quotientToInvariants A H`.
 3. **Restriction.** For a subgroup `H`, the inclusion `H → G` and the identity of `A` induce
-   `res : Hⁿ(G, A) → Hⁿ(H, A)` (`ContinuousCohomology.res`).
+   `res : Hⁿ(G, A) → Hⁿ(H, A)` (`ContinuousCohomology.restriction`).
 
 Subgroups carry the subspace topology; they need not be closed. -/
 theorem inflation_restriction_conjugation (A : TopRep k G) (n : ℕ) :
@@ -218,13 +218,13 @@ theorem inflation_restriction_conjugation (A : TopRep k G) (n : ℕ) :
         (hB₁₂ : ∀ a, a ∈ B₂ ↔ A.ρ (σ * τ)⁻¹ a ∈ B),
         conj τ h₁ hB₁ n ≫ conj σ h₂ hB₂ n = conj (σ * τ) h₁₂ hB₁₂ n) ∧
       (∀ (H : Subgroup G) [H.Normal],
-        inf H A n =
+        inflation H A n =
           map ⟨QuotientGroup.mk' H, QuotientGroup.continuous_mk⟩
             (TopRep.ofHom ⟨Submodule.subtypeL
               (Representation.invariants (A.ρ.toRepresentation.comp H.subtype)), fun _ ↦ by
                 ext
                 rfl⟩) n) ∧
-      ∀ H : Subgroup G, res H A n = map ⟨H.subtype, continuous_subtype_val⟩ (𝟙 _) n :=
+      ∀ H : Subgroup G, restriction H A n = map ⟨H.subtype, continuous_subtype_val⟩ (𝟙 _) n :=
   ⟨fun σ _ _ hK _ _ hB' ↦ ⟨rfl, isIso_conj σ hK hB' n⟩, fun hK _ hB' ↦ conj_one hK hB' n,
     fun σ τ _ _ _ h₁ h₂ h₁₂ _ _ _ hB₁ hB₂ hB₁₂ ↦ conj_mul σ τ h₁ h₂ h₁₂ hB₁ hB₂ hB₁₂ n,
     fun _ _ ↦ rfl, fun _ ↦ rfl⟩
