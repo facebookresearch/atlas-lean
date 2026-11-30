@@ -156,7 +156,7 @@ theorem coef_eq_integral (r n : ℕ) {y : ℝ} (hy : 0 < y) :
 
 /- Per factor: `1 − ‖x‖ ≤ ‖1 − x‖ e^{−(‖x‖ − Re x)}` for `‖x‖ < 1`
 (the first term of `−log(1−|x|) + log|1−x| = ∑ₖ (|x|ᵏ − Re xᵏ)/k`, all terms `≥ 0`). -/
-private lemma one_sub_norm_le {x : ℂ} (hx : ‖x‖ < 1) :
+lemma one_sub_norm_le {x : ℂ} (hx : ‖x‖ < 1) :
     1 - ‖x‖ ≤ ‖1 - x‖ * Real.exp (-(‖x‖ - x.re)) := by
   have h1x : 1 - x ≠ 0 := by
     intro h

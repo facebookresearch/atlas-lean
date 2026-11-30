@@ -388,7 +388,7 @@ private theorem bM_le (ha : 0 ≤ a) (j : ℕ) {z : ℝ} (hz : 0 < z) : bM a j z
 
 /- **`M_j ∈ S_{−j}`, to every order.** By induction on the order, from `M_j' = M_j M_1 − M_{j+1}`.
 -/
-private theorem inS_bM (ha : 0 ≤ a) : ∀ (d j : ℕ), InS (-(j : ℝ)) d (bM a j) := by
+theorem inS_bM (ha : 0 ≤ a) : ∀ (d j : ℕ), InS (-(j : ℝ)) d (bM a j) := by
   intro d
   induction d with
   | zero =>
@@ -485,12 +485,12 @@ end Moments
 noncomputable def besselModel (a κ x : ℝ) : ℝ := Real.log (besselInt a (κ * Real.sqrt x))
 
 /- **`besselModel ∈ S_{1/2}`**, to every order. -/
-private theorem inS_besselModel {a κ : ℝ} (ha : 0 ≤ a) (hκ : 0 < κ) (d : ℕ) :
+theorem inS_besselModel {a κ : ℝ} (ha : 0 ≤ a) (hκ : 0 < κ) (d : ℕ) :
     InS (1 / 2) d (besselModel a κ) :=
   ((inS_logBesselInt ha d).comp_sqrt hκ).congr (a := 0) fun _ _ => rfl
 
 /- **Concavity:** `besselModel'' ≤ −(κ/8) x^{−3/2}` far out. -/
-private theorem besselModel_concave {a κ : ℝ} (ha : 0 ≤ a) (hκ : 0 < κ) :
+theorem besselModel_concave {a κ : ℝ} (ha : 0 ≤ a) (hκ : 0 < κ) :
     ∀ᶠ x in atTop, iteratedDeriv 2 (besselModel a κ) x ≤ -(κ / 8) * x ^ ((1 / 2 : ℝ) - 2) := by
   set R : ℝ → ℝ := fun x => Real.log (bN a 0 (κ * Real.sqrt x)) with hR
   have hL0 : ∀ z, HasDerivAt (fun z => Real.log (bN a 0 z)) (-1 * bM a 1 z) z := fun z =>

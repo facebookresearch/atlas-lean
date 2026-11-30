@@ -289,7 +289,7 @@ theorem bMom_odd (k : ℕ) : ∫ t in (-1 : ℝ)..1, (1 - t ^ 2) ^ a * t ^ (2 * 
   linarith
 
 /- **Positive representation**: `besselInt a z = M₀(a) Γ(a+3/2) bT (a+3/2) (z²/4)`. -/
-private theorem besselInt_eq_bT (ha : 0 ≤ a) (z : ℝ) :
+theorem besselInt_eq_bT (ha : 0 ≤ a) (z : ℝ) :
     besselInt a z = bMom a 0 * Real.Gamma (a + 3 / 2) * bT (a + 3 / 2) (z ^ 2 / 4) := by
   have h := hasSum_besselInt_all ha z
   have h2 : HasSum (fun k : ℕ => z ^ (2 * k) / (2 * k) ! * bMom a k) (besselInt a z) := by
