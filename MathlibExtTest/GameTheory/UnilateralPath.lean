@@ -21,7 +21,7 @@ private def square : UnilateralPath (fun _ : Fin 2 => Bool) 4 where
   profile := ![bits false false, bits true false, bits true true, bits false true, bits false false]
   mover := ![0, 1, 0, 1]
   step k := by
-    apply isUnilateralStep_iff_update.mpr
+    apply isUnilateralStep_iff_ne_and_eq_update.mpr
     fin_cases k <;> exact ⟨by decide, by decide⟩
 
 private noncomputable def game : StrategicGame (Fin 2) (fun _ => Bool) where
@@ -41,7 +41,7 @@ example : square.pathIntegral game = -1 := by
 
 -- Client use of the step API: the third edge is a change by player 0 to false.
 example : square.profile (2 : Fin 4).succ = Function.update (square.profile 2) 0 false :=
-  (isUnilateralStep_iff_update.mp (square.step 2)).2
+  (isUnilateralStep_iff_ne_and_eq_update.mp (square.step 2)).2
 
 example : square.IsSimpleClosed := by
   refine square.isSimpleClosed_iff.mpr ⟨square.isClosed_iff.mpr rfl, ?_⟩
@@ -57,7 +57,7 @@ private def repeated : UnilateralPath (fun _ : Fin 2 => Bool) 4 where
   profile := ![bits false false, bits true false, bits true true, bits true false, bits false false]
   mover := ![0, 1, 1, 0]
   step k := by
-    apply isUnilateralStep_iff_update.mpr
+    apply isUnilateralStep_iff_ne_and_eq_update.mpr
     fin_cases k <;> exact ⟨by decide, by decide⟩
 
 -- The endpoints agree, but profile 1 repeats immediately before the endpoint.
@@ -71,7 +71,7 @@ private def singleStep : UnilateralPath (fun _ : Fin 2 => Bool) 1 where
   profile := ![bits false true, bits true true]
   mover := fun _ => 0
   step k := by
-    apply isUnilateralStep_iff_update.mpr
+    apply isUnilateralStep_iff_ne_and_eq_update.mpr
     fin_cases k
     exact ⟨by decide, by decide⟩
 
@@ -100,7 +100,8 @@ example : singleStep.pathIntegral costGame = -3 := by
   norm_num [costGame, cost, singleStep, bits, Fin.succ, Fin.castSucc]
 
 example : -singleStep.pathIntegral costGame = 3 :=
-  (singleStep.neg_pathIntegral_eq_sum_cost costGame cost (fun _ _ => rfl)).trans singleStep_cost_sum
+  (singleStep.neg_pathIntegral_eq_sum_cost_of_payoff_eq_neg_cost costGame cost
+    (fun _ _ => rfl)).trans singleStep_cost_sum
 
 -- No repeated preterminal profiles does not suffice for simplicity without closure.
 example : ¬ singleStep.IsClosed ∧ ¬ singleStep.IsSimpleClosed := by
@@ -111,12 +112,12 @@ example : ¬ singleStep.IsClosed ∧ ¬ singleStep.IsSimpleClosed := by
 
 -- A stuttering step changes no strategy, for either possible label.
 example (i : Fin 2) : ¬ IsUnilateralStep i (bits false false) (bits false false) :=
-  fun h => (isUnilateralStep_iff_update.mp h).1 rfl
+  fun h => (isUnilateralStep_iff_ne_and_eq_update.mp h).1 rfl
 
 -- Both players change in 00 → 11; neither player alone can be the mover.
 example (i : Fin 2) : ¬ IsUnilateralStep i (bits false false) (bits true true) := by
   intro h
-  have heq := (isUnilateralStep_iff_update.mp h).2
+  have heq := (isUnilateralStep_iff_ne_and_eq_update.mp h).2
   fin_cases i
   · have h' := (congrFun heq (1 : Fin 2)).trans (Function.update_of_ne (by decide) _ _)
     cases h'

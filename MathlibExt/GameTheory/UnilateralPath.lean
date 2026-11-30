@@ -41,10 +41,10 @@ and leaves every other player's strategy unchanged (Monderer–Shapley, §2, p. 
 def IsUnilateralStep (i : ι) (s t : ∀ j, S j) : Prop :=
   t i ≠ s i ∧ ∀ j, j ≠ i → t j = s j
 
-/-- **Unilateral steps as updates.** With decidable equality on players, a step from `s` to
-`t` is a unilateral deviation by `i` exactly when `i` changes strategy and updating `s` at
-`i` to `t i` yields `t`. -/
-theorem isUnilateralStep_iff_update [DecidableEq ι] {i : ι} {s t : ∀ j, S j} :
+/-- **Unilateral steps as strategy-changing updates.** With decidable equality on players, a step
+from `s` to `t` is a unilateral deviation by `i` exactly when `i` changes strategy and updating `s`
+at `i` to `t i` yields `t`. -/
+theorem isUnilateralStep_iff_ne_and_eq_update [DecidableEq ι] {i : ι} {s t : ∀ j, S j} :
     IsUnilateralStep i s t ↔ t i ≠ s i ∧ t = Function.update s i (t i) := by
   constructor
   · rintro ⟨hne, heq⟩
@@ -77,8 +77,8 @@ variable {m : ℕ} (γ : UnilateralPath S m)
 of each step minus their payoff at its start. The empty sum is zero for a path of zero
 steps (Monderer–Shapley, §2, p. 130, with the payoff vector of `G`). If
 `G.payoff i s = -c i s` for all `i` and `s`, then by
-`UnilateralPath.neg_pathIntegral_eq_sum_cost` the signed cost sum with the same
-end-minus-start convention is `-γ.pathIntegral G`. -/
+`UnilateralPath.neg_pathIntegral_eq_sum_cost_of_payoff_eq_neg_cost` the signed cost sum with the
+same end-minus-start convention is `-γ.pathIntegral G`. -/
 noncomputable def pathIntegral (G : StrategicGame ι S) : ℝ :=
   ∑ k : Fin m, (G.payoff (γ.mover k) (γ.profile k.succ) -
     G.payoff (γ.mover k) (γ.profile k.castSucc))
@@ -89,10 +89,11 @@ theorem pathIntegral_eq_sum (G : StrategicGame ι S) :
     γ.pathIntegral G = ∑ k : Fin m, (G.payoff (γ.mover k) (γ.profile k.succ) -
       G.payoff (γ.mover k) (γ.profile k.castSucc)) := rfl
 
-/-- **Cost path integral from negative payoffs.** If `G.payoff i s = -c i s` for every
-player `i` and profile `s`, then the negative of the payoff integral in `G` is the sum of
-the movers' cost changes, each taken as the cost after the step minus the cost before it. -/
-theorem neg_pathIntegral_eq_sum_cost (G : StrategicGame ι S) (c : ι → (∀ i, S i) → ℝ)
+/-- **Cost path integral when payoffs equal negative costs.** If `G.payoff i s = -c i s` for every
+player `i` and profile `s`, then the negative of the payoff integral in `G` is the sum of the
+movers' cost changes, each taken as the cost after the step minus the cost before it. -/
+theorem neg_pathIntegral_eq_sum_cost_of_payoff_eq_neg_cost
+    (G : StrategicGame ι S) (c : ι → (∀ i, S i) → ℝ)
     (hpayoff : ∀ i s, G.payoff i s = -c i s) :
     -γ.pathIntegral G = ∑ k : Fin m, (c (γ.mover k) (γ.profile k.succ) -
       c (γ.mover k) (γ.profile k.castSucc)) := by
