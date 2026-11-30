@@ -45,6 +45,8 @@ private abbrev C := ModuleCat.{0} ℤ
 private abbrev V : C := ModuleCat.of ℤ (ℤ × ℤ)
 private abbrev A : C := ModuleCat.of ℤ ℤ
 
+local instance instLinearModuleCatForYonedaClient : Linear ℤ C := ModuleCat.Algebra.instLinear
+
 private def differential : V ⟶ V := ModuleCat.ofHom
   { toFun := fun x => (2 * x.2, 0)
     map_add' := by intro x y; ext <;> simp [mul_add]
@@ -128,16 +130,16 @@ example :
       0 1 rfl).hom (0, 1) = (-2, 0) := by
   change ((δ 0 1 projectionFamily).v 0 1 rfl).hom (0, 1) = (-2, 0)
   rw [δ_v 0 1 rfl projectionFamily 0 1 rfl 0 1 rfl rfl]
-  norm_num [projectionFamily, Cochain.mk_v, matrixComplex, differential, projection,
-    ModuleCat.hom_comp, ModuleCat.hom_add, ModuleCat.hom_zsmul]
+  change ((0, 0) + (1 : ℤ).negOnePow • ((2, 0) : ℤ × ℤ)) = (-2, 0)
+  norm_num
 
 example :
     ((((linearComplex ℤ matrixComplex matrixComplex).d 0 1).hom projectionFamily).v
       0 1 rfl).hom (0, 1) ≠ (2, 0) := by
   change ((δ 0 1 projectionFamily).v 0 1 rfl).hom (0, 1) ≠ (2, 0)
   rw [δ_v 0 1 rfl projectionFamily 0 1 rfl 0 1 rfl rfl]
-  norm_num [projectionFamily, Cochain.mk_v, matrixComplex, differential, projection,
-    ModuleCat.hom_comp, ModuleCat.hom_add, ModuleCat.hom_zsmul]
+  change ((0, 0) + (1 : ℤ).negOnePow • ((2, 0) : ℤ × ℤ)) ≠ (2, 0)
+  norm_num
 
 example :
     ((((linearComplexMap ℤ sourceSwap targetShear).f 0).hom identityFamily).v
@@ -179,9 +181,8 @@ example :
   change ((mapLinearOver ℤ sourceSwap targetShear 1 (δ 0 1 identityFamily)).v
     0 1 rfl).hom (1, 0) = (2, 0)
   rw [mapLinearOver_v, δ_v 0 1 rfl identityFamily 0 1 rfl 0 1 rfl rfl]
-  norm_num [identityFamily, Cochain.mk_v, matrixComplex, zeroComplex, differential,
-    sourceSwap, targetShear, swap, shear, ModuleCat.hom_comp, ModuleCat.hom_add,
-    ModuleCat.hom_zsmul]
+  change ((2, 0) : ℤ × ℤ) = (2, 0)
+  rfl
 
 example :
     ((((linearComplex ℤ zeroComplex matrixComplex).d 0 1).hom
@@ -191,9 +192,8 @@ example :
     0 1 rfl).hom (1, 0) = (2, 0)
   rw [← mapLinearOver_δ ℤ sourceSwap targetShear]
   rw [mapLinearOver_v, δ_v 0 1 rfl identityFamily 0 1 rfl 0 1 rfl rfl]
-  norm_num [identityFamily, Cochain.mk_v, matrixComplex, zeroComplex, differential,
-    sourceSwap, targetShear, swap, shear, ModuleCat.hom_comp, ModuleCat.hom_add,
-    ModuleCat.hom_zsmul]
+  change ((2, 0) : ℤ × ℤ) = (2, 0)
+  rfl
 
 private def homotopyData (i j : ℤ) (_ : (ComplexShape.up ℤ).Rel j i) :
     matrixComplex.X i ⟶ matrixComplex.X j :=
@@ -208,7 +208,8 @@ example : (nullMap.f 1).hom (1, 0) = (2, 0) := by
   dsimp only [nullMap]
   rw [Homotopy.nullHomotopicMap'_f (by simp : (ComplexShape.up ℤ).Rel 0 1)
     (by simp : (ComplexShape.up ℤ).Rel 1 2) homotopyData]
-  norm_num [homotopyData, matrixComplex, lowering, differential, ModuleCat.hom_comp]
+  change ((2, 0) : ℤ × ℤ) = (2, 0)
+  rfl
 
 example :
     ((((linearPostHomotopyCochain ℤ matrixComplex actualHomotopy).v
@@ -216,8 +217,8 @@ example :
   change ((degreeOneFamily.comp (Cochain.ofHomotopy actualHomotopy) (by decide)).v
     0 0 rfl).hom (1, 0) = (0, 1)
   rw [Cochain.comp_v _ _ (by decide) 0 1 0 rfl (by decide)]
-  simp [degreeOneFamily, Cochain.mk_v, Cochain.ofHomotopy, actualHomotopy,
-    Homotopy.nullHomotopy', homotopyData, lowering, ModuleCat.hom_comp]
+  change ((0, 1) : ℤ × ℤ) = (0, 1)
+  rfl
 
 example :
     ((((linearPreHomotopyCochain ℤ actualHomotopy matrixComplex).v
@@ -226,9 +227,8 @@ example :
     (Cochain.ofHomotopy actualHomotopy).comp degreeOneFamily (by decide)).v
       1 1 rfl).hom (1, 0) = (0, -1)
   rw [Cochain.units_smul_v, Cochain.comp_v _ _ (by decide) 1 0 1 (by decide) rfl]
-  norm_num [degreeOneFamily, Cochain.mk_v, Cochain.ofHomotopy, actualHomotopy,
-    Homotopy.nullHomotopy', homotopyData, lowering, ModuleCat.hom_comp,
-    ModuleCat.hom_zsmul]
+  change (1 : ℤ).negOnePow • ((0, 1) : ℤ × ℤ) = (0, -1)
+  norm_num
 
 example :
     linearHomotopyPrecomp ℤ nullMap = linearHomotopyPrecomp ℤ
@@ -239,6 +239,10 @@ example : PreservesLimitsOfSize.{0, 0} ((linearYoneda ℤ C).obj V) := inferInst
 
 private def coefficient (r : ℤ) : A ⟶ A :=
   ModuleCat.ofHom (r • LinearMap.id)
+
+private lemma coefficient_apply (r x : ℤ) : (coefficient r).hom x = r * x := by
+  change r • x = r * x
+  exact smul_eq_mul r x
 
 private def natComplex : ChainComplex C ℕ where
   X _ := A
@@ -254,7 +258,7 @@ private def natComplex : ChainComplex C ℕ where
       (if j = 1 ∧ k = 0 then coefficient 2 else 0) = 0
     split_ifs <;> simp_all
 
-private abbrev T := tensorObj natComplex natComplex
+private abbrev T := HomologicalComplex.tensorObj natComplex natComplex
 private def mu : A ⊗ A ⟶ A := (λ_ A).hom
 
 private def tensorWord (p q : ℕ) : T.X (p + q) :=
@@ -262,19 +266,23 @@ private def tensorWord (p q : ℕ) : T.X (p + q) :=
     ((2 : ℤ) ⊗ₜ[ℤ] (3 : ℤ))
 
 private def pairCoefficient (p q : ℕ) : T.X (p + q) ⟶ A :=
-  (linearYonedaCochainPair ℤ C (𝟙 T) mu p q).hom
+  (linearYonedaCochainPair ℤ C (K₁ := natComplex) (K₂ := natComplex) (𝟙 T) mu p q).hom
     (coefficient 3 ⊗ₜ[ℤ] coefficient 5)
 
 private lemma pairCoefficient_value (p q : ℕ) :
     (pairCoefficient p q).hom (tensorWord p q) = 90 := by
-  have h := ιTensorObj_comp_linearYonedaPairingDesc C mu p q
+  have h := ιTensorObj_comp_linearYonedaPairingDesc
+    (K₁ := natComplex) (K₂ := natComplex) C mu p q
     (coefficient 3) (coefficient 5)
   change (ιTensorObj natComplex natComplex p q (p + q) rfl ≫
     linearYonedaPairingDesc C mu p q (coefficient 3) (coefficient 5)).hom
       ((2 : ℤ) ⊗ₜ[ℤ] (3 : ℤ)) = 90
   rw [h]
-  norm_num [mu, coefficient, ModuleCat.hom_comp, ModuleCat.MonoidalCategory.hom_tensorHom,
-    TensorProduct.map_tmul, ModuleCat.MonoidalCategory.leftUnitor_hom_apply]
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_tensorHom,
+    TensorProduct.map_tmul, coefficient_apply]
+  change (λ_ A).hom ((6 : ℤ) ⊗ₜ[ℤ] (15 : ℤ)) = 90
+  rw [ModuleCat.MonoidalCategory.leftUnitor_hom_apply]
+  norm_num
 
 example : (pairCoefficient 0 0).hom (tensorWord 0 0) = 90 := pairCoefficient_value 0 0
 example : (pairCoefficient 1 0).hom (tensorWord 1 0) = 90 := pairCoefficient_value 1 0
@@ -290,9 +298,14 @@ private lemma coefficientSquare :
   apply ModuleCat.hom_ext
   apply TensorProduct.ext'
   intro x y
-  simp [mu, coefficient, ModuleCat.hom_comp, ModuleCat.MonoidalCategory.hom_tensorHom,
-    TensorProduct.map_tmul, ModuleCat.MonoidalCategory.leftUnitor_hom_apply,
-    smul_eq_mul] <;> ring
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_tensorHom,
+    TensorProduct.map_tmul, coefficient_apply]
+  change (λ_ A).hom ((2 * x) ⊗ₜ[ℤ] (3 * y)) =
+    6 * ((λ_ A).hom (x ⊗ₜ[ℤ] y))
+  rw [ModuleCat.MonoidalCategory.leftUnitor_hom_apply,
+    ModuleCat.MonoidalCategory.leftUnitor_hom_apply]
+  change (2 * x) * (3 * y) = 6 * (x * y)
+  ring
 
 private def targetComparison := linearYonedaCochainComparison ℤ C (𝟙 T) (coefficient 6)
 
@@ -301,8 +314,9 @@ private lemma targetComparison_value :
   dsimp only [targetComparison]
   rw [linearYonedaCochainComparison_f_apply]
   simp only [HomologicalComplex.id_f, Category.id_comp, ModuleCat.hom_comp,
-    LinearMap.comp_apply, pairCoefficient_value]
-  norm_num [coefficient]
+    LinearMap.comp_apply]
+  rw [coefficient_apply, pairCoefficient_value]
+  norm_num
 
 example :
     ((targetComparison.f 1).hom (pairCoefficient 1 0)).hom (tensorWord 1 0) = 540 :=
@@ -312,7 +326,8 @@ private lemma targetComparison_eq :
     targetComparison = ((linearHomCochainComplexBifunctor ℤ C).map
       (coefficient 6)).app (Opposite.op T) := by
   dsimp only [targetComparison, linearYonedaCochainComparison]
-  rw [show (𝟙 T).op = 𝟙 (Opposite.op T) from rfl, Functor.map_id, Category.id_comp]
+  rw [show (𝟙 T).op = 𝟙 (Opposite.op T) from rfl,
+    (linearHomCochainComplexFunctor ℤ C A).map_id (Opposite.op T), Category.id_comp]
 
 example :
     ((((((linearHomCochainComplexBifunctor ℤ C).map (coefficient 2)).app
@@ -342,13 +357,15 @@ private lemma inclusion_pairCoefficient (p q : ℕ) :
       (coefficient 3 ⊗ₘ coefficient 5) ≫ mu := by
   change ιTensorObj natComplex natComplex p q (p + q) rfl ≫
     linearYonedaPairingDesc C mu p q (coefficient 3) (coefficient 5) = _
-  exact ιTensorObj_comp_linearYonedaPairingDesc C mu p q (coefficient 3) (coefficient 5)
+  exact ιTensorObj_comp_linearYonedaPairingDesc (K₁ := natComplex) (K₂ := natComplex)
+    C mu p q (coefficient 3) (coefficient 5)
 
 private lemma otherCut_pairCoefficient :
     ιTensorObj natComplex natComplex 0 1 1 rfl ≫ pairCoefficient 1 0 = 0 := by
   change ιTensorObj natComplex natComplex 0 1 1 rfl ≫
     linearYonedaPairingDesc C mu 1 0 (coefficient 3) (coefficient 5) = 0
-  exact ιTensorObj_comp_linearYonedaPairingDesc_of_ne_left C mu 1 0 0 1 rfl
+  exact ιTensorObj_comp_linearYonedaPairingDesc_of_ne_left
+    (K₁ := natComplex) (K₂ := natComplex) C mu 1 0 0 1 rfl
     (coefficient 3) (coefficient 5) (by decide)
 
 private lemma oddRightDifferential_value :
@@ -360,7 +377,7 @@ private lemma oddRightDifferential_value :
     neg_one_zsmul, Preadditive.add_comp, Preadditive.neg_comp, Category.assoc,
     otherCut_pairCoefficient, inclusion_pairCoefficient, Category.comp_zero, zero_add]
   norm_num [natComplex, mu, coefficient, ModuleCat.hom_comp, ModuleCat.hom_neg,
-    ModuleCat.MonoidalCategory.hom_tensorHom, TensorProduct.map_tmul,
+    ModuleCat.hom_tensorHom, TensorProduct.map_tmul,
     ModuleCat.MonoidalCategory.leftUnitor_hom_apply]
 
 example :
@@ -386,10 +403,15 @@ example :
     (AlgebraicTopology.AlexanderWhitney.alternatingComponent constantSimplex constantSimplex 1 ≫
       linearYonedaPairingDesc C mu 1 0 (coefficient 3) (coefficient 5)).hom
         ((2 : ℤ) ⊗ₜ[ℤ] (3 : ℤ)) = 90 := by
-  rw [AlgebraicTopology.AlexanderWhitney.alternatingComponent_comp_linearYonedaPairingDesc]
-  simp [constantSimplex, AlgebraicTopology.AlexanderWhitney.frontFace,
-    AlgebraicTopology.AlexanderWhitney.backFace, mu, coefficient, ModuleCat.hom_comp,
-    ModuleCat.MonoidalCategory.hom_tensorHom, TensorProduct.map_tmul,
-    ModuleCat.MonoidalCategory.leftUnitor_hom_apply]
+  rw [AlgebraicTopology.AlexanderWhitney.alternatingComponent_comp_linearYonedaPairingDesc
+    constantSimplex constantSimplex mu 1 0 (coefficient 3) (coefficient 5)]
+  change ((𝟙 A ⊗ₘ 𝟙 A) ≫ (coefficient 3 ⊗ₘ coefficient 5) ≫ mu).hom
+    ((2 : ℤ) ⊗ₜ[ℤ] (3 : ℤ)) = 90
+  rw [MonoidalCategory.tensorHom_id, Category.id_comp]
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_tensorHom,
+    TensorProduct.map_tmul, coefficient_apply]
+  change (λ_ A).hom ((6 : ℤ) ⊗ₜ[ℤ] (15 : ℤ)) = 90
+  rw [ModuleCat.MonoidalCategory.leftUnitor_hom_apply]
+  norm_num
 
 end MathlibExtTest.LinearYonedaEnrichedHom
