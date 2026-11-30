@@ -23,7 +23,7 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Sources
 
-- The Stacks Project, Section 10.110 (Regular rings and global dimension), Lemma 10.110.6,
+- The Stacks Project, version a04446e (28 July 2026), Section 10.110 (Regular rings and global dimension), Lemma 10.110.6,
   <https://stacks.math.columbia.edu/tag/065U>.
-- The Stacks Project, Section 10.109 (Rings of finite global dimension), Lemma 10.109.13,
+- The Stacks Project, version a04446e (28 July 2026), Section 10.109 (Rings of finite global dimension), Lemma 10.109.13,
   <https://stacks.math.columbia.edu/tag/00O2>.

@@ -8,8 +8,8 @@ componentwise order: $a \le b$ coordinatewise implies $a \preceq b$. It is prese
 additive, order-preserving bijection of $\sigma \to_0 \mathbb N$ onto a well-ordered,
 linearly ordered cancellative commutative monoid.
 
-The lexicographic order is a monomial order when the variables are well-ordered by the reverse of
-their order, which holds whenever $\sigma$ is finite.
+For a linearly ordered $\sigma$ whose reverse order is well-founded, the lexicographic order is a
+monomial order ([`MonomialOrder.lex`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finsupp/MonomialOrder.lean#L203 "MonomialOrder.lex")).
 
 ## Sources
 

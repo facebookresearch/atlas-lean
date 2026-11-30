@@ -19,11 +19,15 @@ $\omega_A = H^{-\dim A}(\omega_A^\bullet)$.
 
 A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: Noetherian rings; injective modules; the derived category of a ring and derived Hom.
 
+## Depends on
+
+- [Finitely generated module](../../modules/finitely-generated-module.md)
+
 ## Sources
 
-- The Stacks Project, Section 47.15 (Dualizing complexes), Definition 47.15.1, <https://stacks.math.columbia.edu/tag/0A7A>.
-- The Stacks Project, Section 47.16 (Dualizing complexes over local rings), <https://stacks.math.columbia.edu/tag/0A7M>.
-- The Stacks Project, Section 47.19 (Dualizing modules), <https://stacks.math.columbia.edu/tag/0DW3>.
-- The Stacks Project, Section 47.22 (The ubiquity of dualizing complexes), Lemma 47.22.4,
+- The Stacks Project, version a04446e (28 July 2026), Section 47.15 (Dualizing complexes), Definition 47.15.1, <https://stacks.math.columbia.edu/tag/0A7A>.
+- The Stacks Project, version a04446e (28 July 2026), Section 47.16 (Dualizing complexes over local rings), <https://stacks.math.columbia.edu/tag/0A7M>.
+- The Stacks Project, version a04446e (28 July 2026), Section 47.19 (Dualizing modules), <https://stacks.math.columbia.edu/tag/0DW3>.
+- The Stacks Project, version a04446e (28 July 2026), Section 47.22 (The ubiquity of dualizing complexes), Lemma 47.22.4,
   <https://stacks.math.columbia.edu/tag/0DWB>.
-- The Stacks Project, Section 15.71 (Injective dimension), Definition 15.71.1, <https://stacks.math.columbia.edu/tag/0A5R>.
+- The Stacks Project, version a04446e (28 July 2026), Section 15.71 (Injective dimension), Definition 15.71.1, <https://stacks.math.columbia.edu/tag/0A5R>.

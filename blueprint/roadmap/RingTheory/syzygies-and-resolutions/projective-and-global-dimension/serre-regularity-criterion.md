@@ -37,5 +37,5 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Sources
 
-- The Stacks Project, Section 10.110 (Regular rings and global dimension), Proposition 10.110.1,
+- The Stacks Project, version a04446e (28 July 2026), Section 10.110 (Regular rings and global dimension), Proposition 10.110.1,
   Lemmas 10.110.3 and 10.110.4 and Proposition 10.110.5, <https://stacks.math.columbia.edu/tag/065U>.

@@ -24,5 +24,5 @@ Local rings and their residue fields, Krull dimension, adic completion, regular 
 - [Dutta multiplicity bounds Hilbert–Samuel multiplicity for complete domains](dutta-multiplicity-complete-domain.md)
 - [Ring-theoretic properties of the completed surface-cone candidate](complete-normal-threefold-local-domain.md)
 - [Reading route: graduate commutative algebra](advanced-commutative-algebra-reading-route.md)
-- [Filtrations, Rees algebras and Hilbert functions](filtrations-and-hilbert-functions/README.md)
+- [Filtrations and Hilbert functions](filtrations-and-hilbert-functions/README.md)
 - [Local cohomology and duality](local-cohomology-and-duality/README.md)

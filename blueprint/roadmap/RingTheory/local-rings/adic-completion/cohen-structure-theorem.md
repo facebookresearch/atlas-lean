@@ -11,9 +11,9 @@ $$
 of a power series ring in finitely many variables, where $\Lambda$ is either a field or a
 [Cohen ring](cohen-ring.md). Such an $R$ is Noetherian.
 
-When the residue field has characteristic $0$, or has characteristic $p$ with $p = 0$ in $R$, the
-coefficient ring constructed in the proof is a field mapping isomorphically onto the residue field,
-and $\Lambda$ can be taken to be that field.
+When $R$ contains a field, that is, when $\mathbb Q \subseteq R$ or $pR = 0$ for the characteristic
+$p$ of the residue field, a coefficient ring of $R$ is a field mapping isomorphically onto the
+residue field, and $\Lambda$ can be taken to be that field.
 
 ## Proof sketch
 
@@ -35,5 +35,6 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Sources
 
-- The Stacks Project, Section 10.160 (The Cohen structure theorem), Definition 10.160.1,
-  Theorem 10.160.8 and Lemmas 10.160.3 and 10.160.10, <https://stacks.math.columbia.edu/tag/0323>.
+- The Stacks Project, version a04446e (28 July 2026), Section 10.160 (The Cohen structure theorem), Definition 10.160.1,
+  Lemma 10.160.3, Definition 10.160.4 with the remarks after it, and Theorem 10.160.8 with its
+  proof, <https://stacks.math.columbia.edu/tag/0323>.

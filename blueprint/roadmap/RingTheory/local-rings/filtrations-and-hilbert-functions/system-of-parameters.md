@@ -17,6 +17,10 @@ A good expansion of this node links, under Depends on, each notion its statement
 - [Krull dimension of a commutative semiring](../krull-dimension/krull-dimension.md)
 - [Radical of an ideal](../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
 
+## Proof depends on
+
+- [Dimension theorem for Noetherian local rings](dimension-theorem.md)
+
 ## Sources
 
-- The Stacks Project, Section 10.60 (Dimension), Definition 10.60.10, <https://stacks.math.columbia.edu/tag/00KD>.
+- The Stacks Project, version a04446e (28 July 2026), Section 10.60 (Dimension), Definition 10.60.10, <https://stacks.math.columbia.edu/tag/00KD>.

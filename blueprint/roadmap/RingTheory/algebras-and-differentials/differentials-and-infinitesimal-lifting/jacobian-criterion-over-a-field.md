@@ -31,4 +31,6 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Sources
 
-- The Stacks Project, Section 10.140 (Smooth algebras over fields), Lemma 10.140.3, <https://stacks.math.columbia.edu/tag/00TQ>.
+- The Stacks Project, version a04446e (28 July 2026), Section 10.140 (Smooth algebras over fields), Lemma 10.140.3, <https://stacks.math.columbia.edu/tag/00TQ>.
+- For the Jacobian matrix: the Stacks Project, version a04446e (28 July 2026), Section 10.131 (Differentials), Lemmas 10.131.9 and
+  10.131.14, <https://stacks.math.columbia.edu/tag/00RM>.

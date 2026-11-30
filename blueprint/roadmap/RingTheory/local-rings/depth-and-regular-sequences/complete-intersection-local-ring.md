@@ -23,5 +23,5 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Sources
 
-- The Stacks Project, Section 23.8 (Local complete intersection rings), Lemma 23.8.1 and
+- The Stacks Project, version a04446e (28 July 2026), Section 23.8 (Local complete intersection rings), Lemma 23.8.1 and
   Definition 23.8.5, <https://stacks.math.columbia.edu/tag/09PY>.

@@ -10,10 +10,7 @@ cohomology and duality, differentials and smoothness, and Gröbner bases, togeth
 Koszul complexes as tools. Topics such as the homological conjectures, rigidity of Tor, tight
 closure, Macaulayfication and patching are outside it.
 
-Results that pinned Mathlib already states, and that no page here needs as a prerequisite, are
-cited directly by their Mathlib declarations rather than given pages of their own.
-
-The main source throughout is the Stacks Project, Chapter 10 (Commutative Algebra), with
+The main source throughout is the Stacks Project, version a04446e (28 July 2026), Chapter 10 (Commutative Algebra), with
 Chapter 47 (Dualizing Complexes) and Chapter 51 (Local Cohomology) for the electives.
 
 ## 1. Adic filtrations, Artin–Rees and completion
@@ -202,8 +199,8 @@ solve the system; eliminate $t$ from $x = t^2, y = t^3$ to find the cusp $y^2 = 
 
 ## Sources
 
-- The Stacks Project, Chapter 10 (Commutative Algebra), <https://stacks.math.columbia.edu/tag/00AO>.
-- The Stacks Project, Chapter 47 (Dualizing Complexes), <https://stacks.math.columbia.edu/tag/08XG>.
-- The Stacks Project, Chapter 51 (Local Cohomology), <https://stacks.math.columbia.edu/tag/0DWN>.
+- The Stacks Project, version a04446e (28 July 2026), Chapter 10 (Commutative Algebra), <https://stacks.math.columbia.edu/tag/00AO>.
+- The Stacks Project, version a04446e (28 July 2026), Chapter 47 (Dualizing Complexes), <https://stacks.math.columbia.edu/tag/08XG>.
+- The Stacks Project, version a04446e (28 July 2026), Chapter 51 (Local Cohomology), <https://stacks.math.columbia.edu/tag/0DWN>.
 - B. Hassett, *Math 465 Lecture Notes*, Brown University, 2002, Lectures 2 to 5 (https://www.math.brown.edu/bhassett/teaching/465spring02/).
 - C. Huneke, *Commutative Algebra III*, lecture notes taken by A. Banerjee, A. De Stefani and B. Stone, University of Kansas, 2011, Chapter 1, <https://home.adelphi.edu/~bstone/commalg-notes/commalg-3/algebra-notes-iii.pdf>.

@@ -34,5 +34,5 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Sources
 
-- The Stacks Project, Section 10.106 (Regular local rings), Lemma 10.106.1, <https://stacks.math.columbia.edu/tag/00NN>.
-- The Stacks Project, Section 10.58 (Noetherian graded rings), Lemma 10.58.10, <https://stacks.math.columbia.edu/tag/00JV>.
+- The Stacks Project, version a04446e (28 July 2026), Section 10.106 (Regular local rings), Lemma 10.106.1, <https://stacks.math.columbia.edu/tag/00NN>.
+- The Stacks Project, version a04446e (28 July 2026), Section 10.58 (Noetherian graded rings), Lemma 10.58.10, <https://stacks.math.columbia.edu/tag/00JV>.

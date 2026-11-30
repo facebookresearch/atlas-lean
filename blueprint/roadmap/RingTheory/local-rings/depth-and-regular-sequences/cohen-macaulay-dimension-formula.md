@@ -25,5 +25,5 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Sources
 
-- The Stacks Project, Section 10.104 (Cohen-Macaulay rings), Lemmas 10.104.3 and 10.104.4,
+- The Stacks Project, version a04446e (28 July 2026), Section 10.104 (Cohen-Macaulay rings), Lemmas 10.104.3 and 10.104.4,
   <https://stacks.math.columbia.edu/tag/00N7>.

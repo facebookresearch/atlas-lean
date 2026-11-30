@@ -39,6 +39,7 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Sources
 
-- The Stacks Project, Section 10.58 (Noetherian graded rings), Definition 10.58.3, Lemma 10.58.5,
-  Proposition 10.58.7 and Example 10.58.9, <https://stacks.math.columbia.edu/tag/00JV>.
-- The Stacks Project, Section 10.55 (K-groups), Lemma 10.55.1, <https://stacks.math.columbia.edu/tag/00JC>.
+- The Stacks Project, version a04446e (28 July 2026), Section 10.58 (Noetherian graded rings), Definition 10.58.3, Lemmas 10.58.4,
+  10.58.5 and 10.58.6, Proposition 10.58.7 and Example 10.58.9, <https://stacks.math.columbia.edu/tag/00JV>.
+- The Stacks Project, version a04446e (28 July 2026), Section 10.55 (K-groups), Lemma 10.55.1, <https://stacks.math.columbia.edu/tag/00JC>.
+- C. Huneke, *Commutative Algebra III*, lecture notes taken by A. Banerjee, A. De Stefani and B. Stone, University of Kansas, 2011, Chapter 1 (Hilbert Functions and Multiplicities), Section 1 (Hilbert Functions), Proposition 2 and Corollary 4 (for non-negatively graded $M$), <https://home.adelphi.edu/~bstone/commalg-notes/commalg-3/algebra-notes-iii.pdf>.

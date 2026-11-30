@@ -25,4 +25,4 @@ A good expansion of this node links, under Proof depends on, the results its pro
 
 ## Sources
 
-- The Stacks Project, Section 47.21 (Gorenstein rings), Lemma 47.21.3, <https://stacks.math.columbia.edu/tag/0DW6>.
+- The Stacks Project, version a04446e (28 July 2026), Section 47.21 (Gorenstein rings), Lemma 47.21.3, <https://stacks.math.columbia.edu/tag/0DW6>.
