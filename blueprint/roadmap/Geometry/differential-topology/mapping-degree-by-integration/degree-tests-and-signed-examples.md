@@ -21,12 +21,12 @@ $$
 
 ## Proof depends on
 
-- [Addition of degrees over source components](top-degree-pullback-and-integration.md) accounts for cancellation in the two-circle example.
+- [The multiplier of the top-form integral](top-degree-pullback-and-integration.md): addition over source components accounts for cancellation in the two-circle example.
 - The angular coordinate on the circle and the outward-normal-first orientation of a sphere fix the signs. In the polynomial example use the fundamental theorem of algebra with root multiplicities, the simple-root criterion, and the real determinant of complex multiplication.
 
 ## Sources
 
-- F. Paulin, [*Géométrie différentielle élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf#page=274), ENS, 2006–07, §6.6.1, pp. 270 and 274, Cor. 6.61(1–3, 5), the circle example and Ex. E.143(1–2) (the polynomial case of the exercise).
-- F. Paulin, [*Variétés différentielles et formes différentielles*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/polyPaulin2018.pdf#page=66), Paris-Saclay, 2018–19, §4.6.1, Cor. 4.61 and Ex. E.38, printed pp. 131–132 (two-up PDF p. 66).
+- F. Paulin, [*Géométrie différentielle élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf#page=274), ENS, 2006–07, §6.6.1, pp. 270 and 274, Porisme 6.61(1–3, 5), the circle example and Ex. E.143(1–2) (the polynomial case of the exercise).
+- F. Paulin, [*Variétés différentielles et formes différentielles*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/polyPaulin2018.pdf#page=66), Paris-Saclay, 2018–19, §4.6.1, Porisme 4.61 and Ex. E.38, printed pp. 131–132 (two-up PDF p. 66).
 - F. Paulin, [*Introduction topologique à la géométrie*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf#page=201), Orsay, 2025–26, §5.5, pp. 201–202, examples (4–5) and note 114.
-- Tau Ceti Project, [Differential geometry roadmap, §10.5 and checks for §§10.3–10.4](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md#L2713-L2761).
+- Tau Ceti Project, [Differential geometry roadmap, §10.5 and checks for §§10.3–10.4](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md#L2716-L2766).

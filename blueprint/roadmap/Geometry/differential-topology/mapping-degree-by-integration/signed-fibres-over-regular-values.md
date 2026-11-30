@@ -18,17 +18,17 @@ $$
 ## Depends on
 
 - [The multiplier of the top-form integral](top-degree-pullback-and-integration.md)
-- [The differential on tangent spaces](../differential-smooth-map.md)
+- [Differential of a smooth map at a point, acting on derivations](../differential-smooth-map.md); for finite-dimensional real manifolds these derivations describe the tangent spaces used here.
 
 ## Proof depends on
 
-- [The inverse function theorem](../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md), applied in source and target coordinates.
-- [Sard's theorem on Euclidean opens](../sard-s-theorem/sard-euclidean-open.md) suffices in charts for smooth maps; Paulin’s equal-dimensional estimate below only needs one continuous derivative.
+- [Inverse function theorem](../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md), applied in source and target coordinates.
+- [Sard's theorem on open subsets of finite-dimensional spaces](../sard-s-theorem/sard-euclidean-open.md) suffices in charts for smooth maps; Paulin’s equal-dimensional estimate below only needs one continuous derivative.
 - The signed substitution rule in oriented coordinates, the characterisation of exact top forms by zero integral on the target, and boundaryless Stokes on the source.
 
 ## Sources
 
-- F. Paulin, [*Géométrie différentielle élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf#page=272), ENS, 2006–07, Lem. 6.36, p. 249; Cor. 6.54, p. 268; §6.6.1, Thm. 6.58, pp. 272–273, and Prop. 6.59 with Lem. 6.60, p. 273.
+- F. Paulin, [*Géométrie différentielle élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf#page=272), ENS, 2006–07, Lem. 6.36, p. 249; Porisme 6.54, p. 268; §6.6.1, Thm. 6.58, pp. 272–273, and Prop. 6.59 with Lem. 6.60, p. 273.
 - F. Paulin, [*Variétés différentielles et formes différentielles*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/polyPaulin2018.pdf#page=65), Paris-Saclay, 2018–19, §4.6.1, Thm. 4.58 and Prop. 4.59, printed pp. 130–131 (two-up PDF pp. 65–66). For the compact-complement step see also [*Introduction topologique à la géométrie*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf#page=198), Orsay, 2025–26, §5.5, Lem. 5.13, p. 198.
 - L. Sadun, [*Notes on Differential Forms*](https://arxiv.org/pdf/1604.07862v1#page=56), 2016, ch. 6 §4, Thm. 4.1, p. 56 (from a local bump to all forms).
 - Tau Ceti Project, [Differential geometry roadmap, §§10.1–10.4](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md#L2681-L2749); [degree formula for proper maps and compactly supported forms](https://github.com/TauCetiProject/TauCeti/blob/451e4f3361f10fa454e7fe85b0ad62bdf0066c86/TauCeti/Geometry/Manifold/Degree/Global.lean#L94-L154). For closed manifolds the properness and compact-support conditions are automatic.

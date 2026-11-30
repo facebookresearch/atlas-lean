@@ -19,16 +19,16 @@ To see why, write $I_X$ for integration on ordinary top de Rham cohomology. Top 
 
 ## Depends on
 
-- [Closed manifolds without a connectedness assumption](../../../Topology/manifolds-geometric-topology/closed-topological-manifold.md)
-- [The differential of a smooth map](../differential-smooth-map.md), used to pull an alternating form back on each tangent space.
+- [Closed manifold, not required to be connected](../../../Topology/manifolds-geometric-topology/closed-topological-manifold.md)
+- [Differential of a smooth map at a point, acting on derivations](../differential-smooth-map.md), used to pull an alternating form back on each tangent space.
 
 ## Proof depends on
 
-- [Smooth partitions of unity](../partition-of-unity-existence.md) for oriented chart integration. The other inputs are Stokes on a compact oriented manifold with smooth boundary, naturality of the exterior derivative, and the isomorphism given by top-degree integration on a connected closed oriented manifold.
+- [Existence of smooth partitions of unity](../partition-of-unity-existence.md) for oriented chart integration. The other inputs are Stokes on a compact oriented manifold with smooth boundary, naturality of the exterior derivative, and the isomorphism given by top-degree integration on a connected closed oriented manifold.
 
 ## Sources
 
-- F. Paulin, [*Géométrie différentielle élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf#page=268), ENS, 2006–07, Cor. 6.54, p. 268, and §6.6.1, pp. 269–272 (the integration square, components, orientations, homotopy and composition).
+- F. Paulin, [*Géométrie différentielle élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf#page=268), ENS, 2006–07, Porisme 6.54, p. 268, and §6.6.1, pp. 269–272 (the integration square, components, orientations, homotopy and composition).
 - L. Sadun, [*Notes on Differential Forms*](https://arxiv.org/pdf/1604.07862v1#page=52), 2016, ch. 6 §2, Thm. 2.1, pp. 52–54 (the top class).
 - R. Sjamaar, [*Manifolds and Differential Forms*](https://pi.math.cornell.edu/~sjamaar/manifolds/manifold.pdf#page=136), revised 2017, §10.2, Thm. 10.10, p. 130 (the cylinder argument).
-- Tau Ceti Project, [Differential geometry roadmap, §§10.3–10.5](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md#L2713-L2761).
+- Tau Ceti Project, [Differential geometry roadmap, §§10.3–10.5](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md#L2716-L2766).
