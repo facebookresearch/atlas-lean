@@ -15,8 +15,11 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Int.Fib.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 public import Mathlib.Topology.Instances.Real.Lemmas
+public import MathlibExt.Analysis.SpecialFunctions.Pow.NegRpowBranch
 public import MathlibExt.NumberTheory.LucasSequence
+public import MathlibExt.NumberTheory.Recurrences.FibonacciLucasCubeDivisibility
 public import MathlibExt.NumberTheory.Recurrences.GelinCesaroAlternatingSum
+public import MathlibExt.NumberTheory.Recurrences.GibonacciCandido
 public import MathlibExt.NumberTheory.Recurrences.GibonacciCatalanIdentity
 public import MathlibExt.NumberTheory.Recurrences.GibonacciDOcagneIdentity
 public import MathlibExt.NumberTheory.Recurrences.GibonacciFibonacciFactorIdentity
@@ -127,18 +130,6 @@ public theorem_wanted fib_cube_mul_sum_choose_lucas_pow (k n : ℕ) :
           (lucasNumber k : ℝ) ^ (2 * j) =
       1 / 10 * ((2 * n + 1) * (Nat.fib (2 * k) : ℝ) * (lucasNumber ((2 * n + 1) * k) : ℝ) -
         (Nat.fib ((2 * n + 1) * k) : ℝ) * (lucasNumber k : ℝ) ^ 2)
-
-/-- **Ten times a Fibonacci cube divides a Fibonacci–Lucas combination.** Let $F_m$ denote the
-Fibonacci numbers and $L_m$ the Lucas numbers. For all natural numbers $k$ and $n$, the integer
-$10 F_k^3$ divides $(2n+1) F_{2k} L_{(2n+1)k} - F_{(2n+1)k} L_k^2$.
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 6
-(`jis-2024-24.6.2-prop-6`). -/
-public theorem_wanted ten_mul_fib_cube_dvd (k n : ℕ) :
-    10 * (Nat.fib k : ℤ) ^ 3 ∣
-      (2 * n + 1) * (Nat.fib (2 * k) : ℤ) * (lucasNumber ((2 * n + 1) * k) : ℤ) -
-        (Nat.fib ((2 * n + 1) * k) : ℤ) * (lucasNumber k : ℤ) ^ 2
 
 /-- **Cubic gibonacci identity from Candido's identity.** Let $G : \mathbb{Z} \to \mathbb{R}$ be
 a gibonacci sequence, that is, $G_{j+2} = G_{j+1} + G_j$ for every integer $j$. Then for every
@@ -478,54 +469,6 @@ public theorem_wanted gibonacci_product_four_index_identity
         (-1 : ℝ) ^ r * G k * H (s - r + t) =
       G (k + s) * H (r + t)
 
-/-- **Two-sequence Candido-type identity for gibonacci sequences.** Let $G$ and $H$ be gibonacci
-sequences, that is, functions $X : \mathbb{Z} \to \mathbb{R}$ with $X_{j+2} = X_{j+1} + X_j$
-for every integer $j$. Then for all integers $r$ and $k$,
-
-$$
-2 (H_r G_k^3 + H_{r+1} G_{k+1}^3 + H_{r+2} G_{k+2}^3) =
-(G_k^2 + G_{k+1}^2 + G_{k+2}^2)(H_r G_k + H_{r+1} G_{k+1} + H_{r+2} G_{k+2}).
-$$
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 37
-(`jis-2024-24.6.2-prop-37`). -/
-public theorem_wanted gibonacci_candido_two_sequence
-    (G H : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j)
-    (hH : ∀ j : ℤ, H (j + 2) = H (j + 1) + H j) (r k : ℤ) :
-    2 * (H r * G k ^ 3 + H (r + 1) * G (k + 1) ^ 3 + H (r + 2) * G (k + 2) ^ 3) =
-      (G k ^ 2 + G (k + 1) ^ 2 + G (k + 2) ^ 2) *
-        (H r * G k + H (r + 1) * G (k + 1) + H (r + 2) * G (k + 2))
-
-/-- **Four-sequence Candido-type identity for gibonacci sequences.** Let $G$, $H$, $M$, $N$ be
-gibonacci sequences, that is, functions $X : \mathbb{Z} \to \mathbb{R}$ with
-$X_{j+2} = X_{j+1} + X_j$ for every integer $j$. For two such sequences $X$, $Y$ and integers
-$x$, $y$ write $T(X, x; Y, y) = X_x Y_y + X_{x+1} Y_{y+1} + X_{x+2} Y_{y+2}$. Then for all
-integers $k$, $r$, $s$, $t$,
-
-$$
-6 (G_k H_r M_s N_t + G_{k+1} H_{r+1} M_{s+1} N_{t+1} + G_{k+2} H_{r+2} M_{s+2} N_{t+2}) =
-T(G, k; M, s) \, T(H, r; N, t) + T(G, k; H, r) \, T(M, s; N, t) +
-T(G, k; N, t) \, T(H, r; M, s).
-$$
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 38
-(`jis-2024-24.6.2-prop-38`). -/
-public theorem_wanted gibonacci_candido_four_sequence
-    (G H M N : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j)
-    (hH : ∀ j : ℤ, H (j + 2) = H (j + 1) + H j)
-    (hM : ∀ j : ℤ, M (j + 2) = M (j + 1) + M j)
-    (hN : ∀ j : ℤ, N (j + 2) = N (j + 1) + N j) (k r s t : ℤ) :
-    6 * (G k * H r * M s * N t + G (k + 1) * H (r + 1) * M (s + 1) * N (t + 1) +
-        G (k + 2) * H (r + 2) * M (s + 2) * N (t + 2)) =
-      (G k * M s + G (k + 1) * M (s + 1) + G (k + 2) * M (s + 2)) *
-          (H r * N t + H (r + 1) * N (t + 1) + H (r + 2) * N (t + 2)) +
-        (G k * H r + G (k + 1) * H (r + 1) + G (k + 2) * H (r + 2)) *
-          (M s * N t + M (s + 1) * N (t + 1) + M (s + 2) * N (t + 2)) +
-        (G k * N t + G (k + 1) * N (t + 1) + G (k + 2) * N (t + 2)) *
-          (H r * M s + H (r + 1) * M (s + 1) + H (r + 2) * M (s + 2))
-
 /-- **Two-sequence Gelin–Cesàro derivative identity for gibonacci sequences.** Let
 $G, H : \mathbb{Z} \to \mathbb{R}$, written $j \mapsto G_j$ and $j \mapsto H_j$, satisfy
 $G_{j+2} = G_{j+1} + G_j$ and $H_{j+2} = H_{j+1} + H_j$ for every integer $j$, and put
@@ -683,25 +626,6 @@ public theorem_wanted generalizedFibonacci_binet_add_eq_add
     (W : ℤ → ℝ) (p : ℝ) (hW : ∀ j : ℤ, W (j + 2) = p * W (j + 1) + W j) (σ τ : ℝ)
     (hσ : σ = (p + √(p ^ 2 + 4)) / 2) (hτ : τ = (p - √(p ^ 2 + 4)) / 2) (j : ℤ) :
     (W 1 - W 0 * τ) * σ ^ j + (W 1 - W 0 * σ) * τ ^ j = W (j + 1) + W (j - 1)
-
-/-- **Derivative of a branch of $\lambda^x$ for negative $\lambda$.** Let $\lambda < 0$ be real
-and $m$ an integer, and consider the branch $\lambda^y = (-\lambda)^y e^{i\pi(2m+1)y}$, a function
-of real $y$ with complex values, where $(-\lambda)^y$ is the real power of the positive number
-$-\lambda$. For every real $x$ this function has derivative
-$\lambda^x \bigl(i\pi(2m+1) + \ln(-\lambda)\bigr)$ at $x$. The branch corresponds to the
-journal proof's evaluation $\ln(-1) = i\pi(2m+1)$.
-
-The case of a positive base, where $\lambda^x$ has derivative $\lambda^x \ln \lambda$, is standard
-and is not part of this statement.
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Lemma 14
-(`jis-2024-24.6.2-lem-14`). -/
-public theorem_wanted hasDerivAt_neg_rpow_branch (lam : ℝ) (hlam : lam < 0) (m : ℤ) (x : ℝ) :
-    HasDerivAt
-      (fun y : ℝ => (((-lam) ^ y : ℝ) : ℂ) * Complex.exp (Real.pi * (2 * m + 1) * y * Complex.I))
-      ((((-lam) ^ x : ℝ) : ℂ) * Complex.exp (Real.pi * (2 * m + 1) * x * Complex.I) *
-        (Real.pi * (2 * m + 1) * Complex.I + Real.log (-lam))) x
 
 /-- **Real part of the derivative of the generalized Fibonacci function at integers.** Let $p$
 be a real number and let $W : \mathbb{Z} \to \mathbb{R}$ satisfy $W_{j+2} = p W_{j+1} + W_j$ for

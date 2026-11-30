@@ -39,6 +39,8 @@ public import Mathlib.Combinatorics.HalesJewett
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Algebra.Order.Ring.Rat
 public import MathlibExt.GameTheory.FastVanDerWaerdenGame
+public import MathlibExt.Combinatorics.FastVanDerWaerdenGameIsSymmetricOfMakerWinsWithinCard
+public import MathlibExt.Combinatorics.FastVanDerWaerdenGameMakerWinsWithinOfTree
 
 set_option autoImplicit false
 
@@ -124,18 +126,6 @@ public theorem_wanted makerWinsWithin_card_of_card_le_three (S : Finset ℕ)
     (hS : S.card ≤ 3) :
     MakerWinsWithin S S.card ∅ ∅
 
-/-- **A fast Maker win forces symmetry.** Let $S$ be a finite set of natural numbers with at
-least two elements. If Maker, moving first with no numbers claimed, can force a win in the
-game on $S$ within $|S|$ selections, then $S$, viewed as a set of rational numbers, is
-symmetric.
-
-Source: Alpert, Barham, Freidin, Tan, and Weiner, *Fast Winning Strategies in a
-Generalized van der Waerden Game*, INTEGERS 26 (2026), Article A40, Lemma 1
-(`integers-2026-A40-lem-1`). -/
-public theorem_wanted isSymmetric_of_makerWinsWithin_card (S : Finset ℕ)
-    (hS : 2 ≤ S.card) (h : MakerWinsWithin S S.card ∅ ∅) :
-    IsSymmetric (S.image fun s : ℕ => (s : ℚ))
-
 /-- **Zero-geometric copies of symmetric sets.** Let $S = \{s_0 < s_1 < \dots < s_{n-1}\}$ be a
 finite set of $n$ rational numbers, and let $i, j < n$ be such that $S$ is symmetric of type
 $(i, j)$, with positions counted from $0$. If $i = 1$ and $j = n - 1$, then there is a rational
@@ -177,6 +167,17 @@ public theorem_wanted not_makerWinsWithin_card_of_five_le (S : Finset ℕ)
     (hS : 5 ≤ S.card) :
     ¬ MakerWinsWithin S S.card ∅ ∅
 
+/-- **Four-element sets with a four-move win are the symmetric ones.** If $S$ is a set of four
+natural numbers, then, starting from the position where no number has been claimed, Maker wins
+the $S$-game within $4$ moves if and only if $S$, viewed as a set of rationals, is symmetric.
+
+Source: Alpert, Barham, Freidin, Tan, and Weiner, *Fast Winning Strategies in a
+Generalized van der Waerden Game*, INTEGERS 26 (2026), Article A40, Theorem 6
+(`integers-2026-A40-thm-6`). -/
+public theorem_wanted makerWinsWithin_four_iff_isSymmetric (S : Finset ℕ)
+    (hS : S.card = 4) :
+    MakerWinsWithin S 4 ∅ ∅ ↔ IsSymmetric (S.image fun s : ℕ => (s : ℚ))
+
 /-- **Maker wins the $S$-game in five moves when $|S| = 4$.** If $S$ is a set of four natural
 numbers, then, starting from the position where no number has been claimed, Maker wins the
 $S$-game within $5$ moves.
@@ -187,32 +188,6 @@ Generalized van der Waerden Game*, INTEGERS 26 (2026), Article A40, Theorem 7
 public theorem_wanted makerWinsWithin_five_of_card_eq_four (S : Finset ℕ)
     (hS : S.card = 4) :
     MakerWinsWithin S 5 ∅ ∅
-
-/-- **Tree criterion for fast wins.** Let $S$ be a finite set of natural numbers and $p$ a
-natural number. Let $T$ be a finite rooted tree with root $r$ whose vertices are pairwise
-distinct rationals, such that every path from $r$ down to a vertex has at most $p$ vertices and
-some such path has exactly $p$ vertices (so $T$ has height $p - 1$). Suppose that for every leaf
-$v$ the set of vertices on the path from $r$ to $v$ contains a copy $aS + b$ of $S$ with
-rationals $a > 0$ and $b$, and that every vertex other than the root that is not a leaf has at
-least two children. Then, starting from the position where no number has been claimed, Maker
-wins the $S$-game within $p$ moves.
-
-The tree is given by the finite set of its root-to-vertex paths, each recorded as the list of
-rationals along it.
-
-Source: Alpert, Barham, Freidin, Tan, and Weiner, *Fast Winning Strategies in a
-Generalized van der Waerden Game*, INTEGERS 26 (2026), Article A40, Proposition 1
-(`integers-2026-A40-prop-1`). -/
-public theorem_wanted makerWinsWithin_of_tree (S : Finset ℕ) (p : ℕ) (r : ℚ)
-    (N : Finset (List ℚ)) (hroot : [r] ∈ N) (hstart : ∀ l ∈ N, [r] <+: l)
-    (hprefix : ∀ l ∈ N, ∀ l', l' <+: l → l' ≠ [] → l' ∈ N)
-    (hdistinct : ∀ l₁ ∈ N, ∀ l₂ ∈ N, l₁.getLast? = l₂.getLast? → l₁ = l₂)
-    (hheight : (∀ l ∈ N, l.length ≤ p) ∧ ∃ l ∈ N, l.length = p)
-    (hcopy : ∀ l ∈ N, (∀ x, l ++ [x] ∉ N) →
-      ∃ C ⊆ l.toFinset, IsRatCopy (S.image fun s : ℕ => (s : ℚ)) C)
-    (hdeg : ∀ l ∈ N, l ≠ [r] → (∃ x, l ++ [x] ∈ N) →
-      2 ≤ (N.filter fun l' => l <+: l' ∧ l'.length = l.length + 1).card) :
-    MakerWinsWithin S p ∅ ∅
 
 end
 
