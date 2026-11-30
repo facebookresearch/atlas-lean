@@ -29,6 +29,10 @@ universal property. These choices supply kernel-resolving data for F. If E has a
 binary biproducts and an exact-category structure, and F reflects admissible exactness, then K
 → P → Q is a conflation in E. In that case i is a kernel of f and f is a cokernel of i in E.
 
+For any kernel lift with epic mapped quotient map, reflection of admissible exactness gives
+the source kernel and cokernel universal properties. Fullness, faithfulness and image closure
+enter the construction of a chosen lift.
+
 The source and target object and morphism universes are independent.
 -/
 
@@ -92,7 +96,7 @@ def kernelLiftOfEpi {P Q : E} (f : P ⟶ Q) [Epi (F.map f)] : KernelLift F f := 
 For a fully faithful additive functor F from a preadditive category to an abelian category,
 closure of its essential image under kernels of epimorphisms supplies a KernelLift for each f
 whose image F(f) is epic. These lifts satisfy the kernelOfEpi clause of KernelResolvingData F. -/
-theorem kernelResolvingDataOfKernelImageClosure : KernelResolvingData F where
+theorem kernelResolvingData_of_kernel_image_closure : KernelResolvingData F where
   kernelOfEpi f hf := by
     let _ := hf
     exact ⟨kernelLiftOfEpi F hKernelClosure f⟩
@@ -126,70 +130,32 @@ theorem kernelLiftOfEpi_map_ι {P Q : E} (f : P ⟶ Q) [Epi (F.map f)] :
       (kernelOfEpi_mem_essImage F hKernelClosure f).getIso.hom ≫ Limits.kernel.ι (F.map f) :=
   F.map_preimage _
 
-/-- Vanishing of the lifted inclusion followed by the epimorphism.
-
-For the kernel lift i : K → P of f : P → Q through a fully faithful additive functor F, the
-composite i ≫ f is zero. Its image under F vanishes by the ambient kernel equation, and
-faithfulness reflects this equality. -/
-theorem kernelLiftOfEpi_zero {P Q : E} (f : P ⟶ Q) [Epi (F.map f)] :
-    (kernelLiftOfEpi F hKernelClosure f).ι ≫ f = 0 :=
-  (kernelLiftOfEpi F hKernelClosure f).zero
-
-/-- Kernel universal property of the mapped lift.
-
-Let F be fully faithful and additive from a preadditive category to an abelian category, with
-essential image closed under epimorphism kernels. For f with F(f) epic, the fork F(K) → F(P) →
-F(Q) defined by the lifted inclusion is a limit kernel fork of F(f). -/
-def kernelLiftOfEpiMappedIsLimit {P Q : E} (f : P ⟶ Q) [Epi (F.map f)] :
-    IsLimit (KernelFork.ofι (f := F.map f) (F.map (kernelLiftOfEpi F hKernelClosure f).ι)
-      (by rw [← F.map_comp, kernelLiftOfEpi_zero, F.map_zero])) :=
-  (kernelLiftOfEpi F hKernelClosure f).mappedIsLimit
-
-/-- Short exactness of the mapped kernel lift.
-
-For a kernel lift of f : P → Q through F, where F(f) is an epimorphism, the sequence F(K) →
-F(P) → F(Q) is short exact in the ambient abelian category. The first map is the chosen
-representative of the kernel inclusion. -/
-theorem kernelLiftOfEpi_mappedShortExact {P Q : E} (f : P ⟶ Q) [Epi (F.map f)] :
-    ((kernelLiftOfEpi F hKernelClosure f).shortComplex.map F).ShortExact :=
-  (kernelLiftOfEpi F hKernelClosure f).mappedShortExact
-
-variable [HasZeroObject E] [HasBinaryBiproducts E] [ExactCategory E]
-  [F.ReflectsAdmissibleExact]
-
-/-- Conflation obtained by reflecting the mapped kernel sequence.
-
-Let E be an exact category with zero object and binary biproducts, and let F : E ⥤ A be fully
-faithful, additive and reflecting admissible exactness, with A abelian and essential image
-closed under epimorphism kernels. For f with F(f) epic, the lifted sequence K → P → Q is
-admissible exact in E. -/
-theorem kernelLiftOfEpi_isAdmissibleExact {P Q : E} (f : P ⟶ Q) [Epi (F.map f)] :
-    IsAdmissibleExact (kernelLiftOfEpi F hKernelClosure f).shortComplex :=
-  (kernelLiftOfEpi F hKernelClosure f).isAdmissibleExact
-
-/-- Kernel universal property of the lift in the source category.
-
-Assume E is an exact category with zero object and binary biproducts and F : E ⥤ A is fully
-faithful, additive and reflects admissible exactness, with the stated epimorphism-kernel
-closure. For f with F(f) epic, its lifted inclusion i : K → P defines a limit kernel fork of f
-in E. -/
-def kernelLiftOfEpiIsLimit {P Q : E} (f : P ⟶ Q) [Epi (F.map f)] :
-    IsLimit (KernelFork.ofι (f := f) (kernelLiftOfEpi F hKernelClosure f).ι
-      (kernelLiftOfEpi_zero F hKernelClosure f)) :=
-  isLimit_kernelFork_of_isAdmissibleExact
-    (kernelLiftOfEpi_isAdmissibleExact F hKernelClosure f)
-
-/-- Cokernel universal property of the lifted source sequence.
-
-Under the exact-category and reflection assumptions on F : E ⥤ A, the lifted sequence K → P →
-Q is a conflation whenever F(f) is epic. Consequently f : P → Q defines a colimit cokernel
-cofork of the lifted inclusion i : K → P. -/
-def kernelLiftOfEpiIsColimit {P Q : E} (f : P ⟶ Q) [Epi (F.map f)] :
-    IsColimit (CokernelCofork.ofπ (f := (kernelLiftOfEpi F hKernelClosure f).ι) f
-      (kernelLiftOfEpi_zero F hKernelClosure f)) :=
-  isColimit_cokernelCofork_of_isAdmissibleExact
-    (kernelLiftOfEpi_isAdmissibleExact F hKernelClosure f)
-
 end CategoryTheory.Functor
+
+namespace CategoryTheory.Functor.KernelLift
+
+variable {E : Type uE} [Category.{vE} E] [Preadditive E]
+  [HasZeroObject E] [HasBinaryBiproducts E] [ExactCategory E]
+  {A : Type uA} [Category.{vA} A] [Abelian A]
+  {F : E ⥤ A} [F.Additive] [F.ReflectsAdmissibleExact]
+  {P Q : E} {f : P ⟶ Q}
+
+/-- For an additive functor from an exact category with zero object and binary biproducts
+into an abelian category, reflecting admissible exactness, any kernel lift of `f` whose
+image `F(f)` is epic gives a limit kernel fork in the source category. The lift supplies
+its inclusion and zero-composite relation. -/
+def isLimit (lift : KernelLift F f) [Epi (F.map f)] :
+    IsLimit (KernelFork.ofι (f := f) lift.ι lift.zero) :=
+  isLimit_kernelFork_of_isAdmissibleExact lift.isAdmissibleExact
+
+/-- For an additive functor from an exact category with zero object and binary biproducts
+into an abelian category, reflecting admissible exactness, any kernel lift of `f` with
+`F(f)` epic is a conflation. Thus `f` is the colimit cokernel of the lifted inclusion in
+the source category. -/
+def isColimit (lift : KernelLift F f) [Epi (F.map f)] :
+    IsColimit (CokernelCofork.ofπ (f := lift.ι) f lift.zero) :=
+  isColimit_cokernelCofork_of_isAdmissibleExact lift.isAdmissibleExact
+
+end CategoryTheory.Functor.KernelLift
 
 end
