@@ -14,9 +14,8 @@ public import Domains.Biology.PopulationGenetics.Coalescent.LambdaFlemingViot
 # Tests for the Λ-Fleming–Viot setting
 
 The generator on constants and on the coordinate functions (where only the mutation drift
-survives on the simplex), the type counts, the one-time case of the time-series likelihood,
-the prior condition and the weak-topology distance at the truth, the subbasic open sets of the
-weak topology, and the support of a measure with a density on `[η, 1]`.
+survives on the simplex), the type counts, the posterior of the empty set and of everything,
+and a witness that the characterization of the transition semigroup is satisfiable (one type).
 -/
 
 @[expose] public section
@@ -88,50 +87,41 @@ example (ξ : ℕ → Fin d) (n : ℕ) : ∑ i, sampleCounts ξ n i = n := by
   ext k
   simp
 
-/-- At one time, the time-series likelihood is the likelihood of one sample. -/
-example (μ : Measure (freqSimplex d)) (κ : Kernel (freqSimplex d) (freqSimplex d))
-    (c : ℕ → Fin d → ℕ) :
-    seriesLikelihood μ κ (∑ i, c 0 i) c 0 = sampleLikelihood μ (c 0) := by
-  simp [seriesLikelihood, sampleLikelihood, chainWeight]
+/-- The posterior of the empty set is `0`. -/
+example (Q : Measure (Measure I)) (μ : Measure I → Measure (freqSimplex d)) (c : Fin d → ℕ) :
+    samplePosterior Q μ c ∅ = 0 := by
+  simp [samplePosterior]
 
-/-- One more time step multiplies by the sampling probability and integrates against the
-kernel. -/
-example (κ : Kernel (freqSimplex d) (freqSimplex d)) (g : ℕ → freqSimplex d → ℝ≥0∞) (j k : ℕ)
-    (x : freqSimplex d) :
-    chainWeight κ g (j + 1) k x = g k x * ∫⁻ y, chainWeight κ g j (k + 1) y ∂(κ x) := rfl
+/-- When the evidence is positive and finite, the posterior of every measure is `1`. -/
+example (Q : Measure (Measure I)) (μ : Measure I → Measure (freqSimplex d)) (c : Fin d → ℕ)
+    (h0 : ∫⁻ Λ, sampleLikelihood (μ Λ) c ∂Q ≠ 0) (htop : ∫⁻ Λ, sampleLikelihood (μ Λ) c ∂Q ≠ ∞) :
+    samplePosterior Q μ c Set.univ = 1 := by
+  simp [samplePosterior, ENNReal.div_self h0 htop]
 
-/-- The prior condition holds at the truth: the functional vanishes at `Λ = Λ₀`. -/
-example (Λ₀ : Measure I) [SigmaFinite Λ₀] : klPriorFunctional Λ₀ Λ₀ = 0 := by
-  rw [klPriorFunctional, lintegral_eq_zero_iff']
-  · filter_upwards [Measure.rnDeriv_self Λ₀] with r hr
-    simp [hr]
-  · exact (Measurable.ennreal_ofReal (by fun_prop)).aemeasurable
-
-/-- The weak-topology distance of a measure to itself is `0`. -/
-example (κ : Measure I → Kernel (freqSimplex d) (freqSimplex d)) (ν : Measure (freqSimplex d))
-    (f : C(freqSimplex d, ℝ)) (Λ : Measure I) : semigroupDist κ ν f Λ Λ = 0 := by
-  simp [semigroupDist]
-
-/-- The sets `U^φ_{f,ε}` are open in the weak topology, and contain `φ`. -/
-example (κ : Measure I → Kernel (freqSimplex d) (freqSimplex d)) (ν : Measure (freqSimplex d))
-    (D : Set (Measure I)) (φ : D) (f : C(freqSimplex d, ℝ)) {ε : ℝ} (hε : 0 < ε) :
-    @IsOpen D (weakTopology κ ν D) {φ' | semigroupDist κ ν f φ φ' < ENNReal.ofReal ε} ∧
-      φ ∈ {φ' : D | semigroupDist κ ν f φ φ' < ENNReal.ofReal ε} := by
-  refine ⟨TopologicalSpace.GenerateOpen.basic _ ⟨φ, f, ε, hε, rfl⟩, ?_⟩
-  simp [semigroupDist, hε]
-
-/-- A measure with a density on `[η, 1]` charges nothing below `η`. -/
-example {η : ℝ} {Λ : Measure I} (h : IsBoundedDensityOn η Λ) :
-    Λ {r | (r : ℝ) < η} = 0 := by
-  obtain ⟨-, φ, -, -, rfl⟩ := h
-  have hm : MeasurableSet {r : I | (r : ℝ) < η} :=
-    measurableSet_lt measurable_subtype_coe measurable_const
-  have he : {r : I | (r : ℝ) < η} ∩ {r : I | η ≤ (r : ℝ)} = ∅ := by
-    ext r
-    simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and,
-      not_le]
-    exact id
-  rw [withDensity_apply _ hm, Measure.restrict_restrict hm, he, Measure.restrict_empty,
-    lintegral_zero_measure]
+/-- **Non-vacuity of the characterization of the transition semigroup** (one type). With a
+single type the simplex is a point, the generator vanishes there, and the constant kernel
+`δₓ` is the transition semigroup, for every `θ`, `Λ` and stochastic `1 × 1` matrix `M`. -/
+example (θ : ℝ) (Λ : Measure I) (M : Matrix (Fin 1) (Fin 1) ℝ) (hM : ∑ j, M 0 j = 1) :
+    IsTransitionSemigroup (d := 1) θ M Λ (fun _ => Kernel.id) where
+  isMarkovKernel _ _ := inferInstance
+  apply_zero x := Kernel.id_apply x
+  hasDerivWithinAt p x t _ := by
+    have hx : (x : Fin 1 → ℝ) = Pi.single 0 1 := by
+      funext i
+      fin_cases i
+      simpa using x.2.2
+    have hpt : ∀ r : ℝ,
+        (1 - r) • (Pi.single 0 1 : Fin 1 → ℝ) + r • Pi.single 0 1 = Pi.single 0 1 := by
+      intro r
+      funext i
+      fin_cases i
+      simp
+    have hM0 : M 0 0 = 1 := by simpa using hM
+    have hG : generator θ M Λ p x = 0 := by
+      simp only [generator, hx, hpt, sub_self, mul_zero, zero_div,
+        integral_zero, add_zero, Fin.sum_univ_one, Pi.single_eq_same, hM0]
+      simp
+    simp only [Kernel.id_apply, integral_dirac, hG]
+    exact hasDerivWithinAt_const _ _ _
 
 end MathlibExtTest.Biology.PopulationGenetics.Coalescent.LambdaFlemingViot
