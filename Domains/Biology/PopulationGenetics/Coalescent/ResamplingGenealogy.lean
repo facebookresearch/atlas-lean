@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.PopulationGenetics.Coalescent.CanningsKingman
-public import Mathlib.Basic.Real.ENatENNReal
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 
 /-!
@@ -41,7 +40,10 @@ the source's indexing, `A r` is the parental index vector `a_{r+1}`, and its off
   generation `v`; in the source's indexing of generations it is `∑_{r = u + 1}^{v}`.
 * `RandomAssignment μ A` is the source's standing assumption, in the form its proof of Theorem 1
   uses: given the offspring counts of all the steps, the parent maps of distinct steps are
-  independent and each is uniform over the parent maps with its offspring counts.
+  independent and each is uniform over the parent maps with its offspring counts. This is strictly
+  stronger than the source's statement for each generation separately, and fails in general when
+  fitness is inherited, as in sequential Monte Carlo (Rubenthaler 2023; Koskela, Jenkins, Johansen
+  and Spanò 2024, Section 1).
 
 For `N ≤ 1`, `(N)_2 = 0`, so `c_N = D_N = 0` by the convention `x / 0 = 0`; the source's
 quantities concern `N ≥ 2`. The elementary bounds `0 ≤ D_N ≤ c_N ≤ 1` of the source
@@ -54,6 +56,11 @@ quantities concern `N ≥ 2`. The elementary bounds `0 ≤ D_N ≤ c_N ≤ 1` of
   particle systems with an application to sequential Monte Carlo*, Ann. Statist. 48 (2020),
   560–583, Section 2; erratum, Ann. Statist. 50 (2022), 2467–2468. Numbering of the preprint
   arXiv:1804.01811v7.
+* S. Rubenthaler, *Counterexample to a transition probability formula for the ancestral process*,
+  preprint arXiv:2305.03560 (2023).
+* J. Koskela, P. A. Jenkins, A. M. Johansen and D. Spanò, *Genealogical processes of sequential
+  Monte Carlo methods and other non-neutral population models under rapid mutation*, preprint
+  arXiv:2406.16465v3, Section 1.
 -/
 
 @[expose] public section
@@ -150,9 +157,16 @@ The source states the assumption for each generation (given `ν_t`, the parental
 is uniform over the vectors with these offspring counts); its proof of Theorem 1 conditions on the
 offspring counts of all the generations at once, writing the finite-dimensional distributions of
 the genealogy as expectations of products of the transition matrices given the offspring counts.
-It holds, for instance, when the parent maps of distinct generations are independent and each has
-a law invariant under relabelling the children, as in a Cannings model
-(`Cannings.CanningsModel`). -/
+`RandomAssignment` implies the statement for each generation and is strictly stronger. It holds,
+for instance, when the parent maps of distinct generations are independent and each has a law
+invariant under relabelling the children, as in a Cannings model (`Cannings.CanningsModel`). It
+fails in general when fitness is inherited, as in sequential Monte Carlo: a parent with many
+children tends to be fit, and so do its children, who then tend to have many children of their
+own, so the offspring counts of the children carry information on which parents they descend
+from. Rubenthaler (2023, arXiv:2305.03560) gives such a counterexample to the transition formula
+of the source's proof, and Koskela, Jenkins, Johansen and Spanò (2024, arXiv:2406.16465v3,
+Section 1) state that the formula holds when fitness is not inherited but is incorrect in
+general. -/
 def RandomAssignment {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (A : Ω → ℕ → Fin N → Fin N) : Prop :=
   ∀ (s : Finset ℕ) (b : ℕ → Fin N → Fin N),
