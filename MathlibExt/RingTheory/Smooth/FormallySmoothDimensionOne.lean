@@ -308,9 +308,9 @@ private theorem relDim_eq_one {k R : Type*} [Field k] [CommRing R] [IsDomain R] 
 
 end L1BE1
 
-/-- Localizing a finitely presented formally smooth domain of Krull
-dimension at most one at a nonzero rational maximal ideal gives a discrete
-valuation ring. -/
+/-- Let `k` be a field and `R` a domain that is a finitely presented, formally smooth `k`-algebra
+of Krull dimension at most one. If `𝔫` is a nonzero maximal ideal of `R` such that `k → R ⧸ 𝔫` is
+surjective, then the localization of `R` at `𝔫` is a discrete valuation ring. -/
 theorem Algebra.FormallySmooth.isDiscreteValuationRing_localizationAtPrime_of_krullDimLE_one
     {k : Type*} [Field k] {R : Type*} [CommRing R] [IsDomain R] [Algebra k R]
     [Algebra.FormallySmooth k R] [Algebra.FinitePresentation k R] (hdim : Ring.KrullDimLE 1 R)
