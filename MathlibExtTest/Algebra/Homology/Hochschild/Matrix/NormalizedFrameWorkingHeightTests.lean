@@ -141,13 +141,24 @@ private theorem sum_finOne_function {D : Type*} [AddCommMonoid D]
       (congrArg γ (show (0 : Fin 1) = default from Subsingleton.elim _ _))
       (congrArg γ (show (1 : Fin 1) = default from Subsingleton.elim _ _)))
 
+private theorem baseZeroEval_tprod (x : A) (a : Fin 0 → A) :
+    baseZeroEval (x ⊗ₜ[R] PiTensorProduct.tprod R a) = x := by
+  have ha : a = (fun i : Fin 0 => Fin.elim0 i) := by
+    funext i
+    exact Fin.elim0 i
+  rw [ha]
+  exact baseZeroEval_pure x
+
+private theorem regular_bimodule_action {T : Type*} [Monoid T] (a x b : T) :
+    a • (op b • x) = a * (x * b) := rfl
+
 private theorem frame_zero_eval (x : A) :
     zeroEval ((frameMap.f 0).hom (point x)) = e10 * (x * e01) + e01 * (x * e10) := by
   have hp := ModuleCat.Algebra.Hochschild.Matrix.normalizedFrameChainMapAt_down_tprod.{2}
     R A A J μ «λ» normalization 0 x (fun i : Fin 0 => Fin.elim0 i)
   have he := congrArg (fun z => baseZeroEval z) hp
   change zeroEval ((frameMap.f 0).hom (point x)) = _ at he
-  simp only [map_sum, baseZeroEval_pure] at he
+  simp only [map_sum, baseZeroEval_tprod, regular_bimodule_action] at he
   calc
     _ = ∑ γ : Fin 1 → J, «λ» (γ 0) * (x * μ (γ 1)) := he
     _ = ∑ j : J, «λ» j * (x * μ j) :=
