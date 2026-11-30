@@ -33,12 +33,13 @@ variable {α β α' β' : ℕ → ℂ}
 -- real numbers `U`, `V`: every `p ∈ P` is a prime `< U` with `α'_p = β'_p = 0` (so `G_p` is the
 -- polynomial `(1 + α_p p^{-s})(1 + β_p p^{-s})`, the case of a ramified prime); every other prime
 -- `p < U` satisfies `p ≥ V` or `G_p = 1` identically (the case of an inert prime); and there is at
--- most one prime `p < U` outside `P` with `p ≥ V` (the split prime of Oesterlé's Lemme 1).
+-- most one prime `p < U` outside `P` with `G_p` not identically `1` (the split prime of Oesterlé's
+-- Lemme 1), every such prime being `≥ V` by the second condition.
 def LocalShapeBelow (α β α' β' : ℕ → ℂ) (P : Finset ℕ) (U V : ℝ) : Prop :=
   (∀ p ∈ P, p.Prime ∧ (p : ℝ) < U ∧ α' p = 0 ∧ β' p = 0) ∧
   (∀ p : ℕ, p.Prime → (p : ℝ) < U → p ∉ P → V ≤ p ∨ ∀ s, eulerFactor α β α' β' p s = 1) ∧
-  (∀ p q : ℕ, p.Prime → q.Prime → (p : ℝ) < U → (q : ℝ) < U → p ∉ P → q ∉ P → V ≤ p →
-    V ≤ q → p = q)
+  (∀ p q : ℕ, p.Prime → q.Prime → (p : ℝ) < U → (q : ℝ) < U → p ∉ P → q ∉ P →
+    ¬ (∀ s, eulerFactor α β α' β' p s = 1) → ¬ (∀ s, eulerFactor α β α' β' q s = 1) → p = q)
 
 -- `t ↦ ((1 - t) / (1 + t))²` is antitone on `[0, 1]`.
 private lemma sq_ratio_anti {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y ≤ 1) :
@@ -105,29 +106,25 @@ theorem norm_partialEuler_one_ge
     {P : Finset ℕ} {U V : ℝ} (hV : 1 < V) (hshape : LocalShapeBelow α β α' β' P U V) :
     ((1 - V ^ (-(1 / 2 : ℝ))) / (1 + V ^ (-(1 / 2 : ℝ)))) ^ 2 *
         ∏ p ∈ P, ‖eulerFactor α β α' β' p 1‖ ≤ ‖partialEuler α β α' β' U 1‖ := by
+  classical
   obtain ⟨hP, hrest, huniq⟩ := hshape
   set S := (Finset.range ⌈U⌉₊).filter Nat.Prime
   have hPS : P ⊆ S := fun p hp => by
     obtain ⟨hpp, hpU, -⟩ := hP p hp
     exact Finset.mem_filter.2 ⟨Finset.mem_range.2 (Nat.lt_ceil.2 hpU), hpp⟩
-  set A := (S \ P).filter fun p : ℕ => V ≤ (p : ℝ)
+  set A := (S \ P).filter fun p : ℕ => ¬ ∀ s, eulerFactor α β α' β' p s = 1
   have hA : A.card ≤ 1 := by
     rw [Finset.card_le_one]
     intro p hp q hq
     simp only [A, S, Finset.mem_filter, Finset.mem_sdiff, Finset.mem_range, Nat.lt_ceil] at hp hq
     exact huniq p q hp.1.1.2 hq.1.1.2 hp.1.1.1 hq.1.1.1 hp.1.2 hq.1.2 hp.2 hq.2
-  have hrest1 : ∀ p ∈ (S \ P).filter (fun p : ℕ => ¬ V ≤ (p : ℝ)),
-      eulerFactor α β α' β' p 1 = 1 := by
-    intro p hp
-    simp only [S, Finset.mem_filter, Finset.mem_sdiff, Finset.mem_range, Nat.lt_ceil] at hp
-    rcases hrest p hp.1.1.2 hp.1.1.1 hp.1.2 with h | h
-    · exact absurd h hp.2
-    · exact h 1
+  have hrest1 : ∀ p ∈ (S \ P).filter (fun p : ℕ => ¬ ¬ ∀ s, eulerFactor α β α' β' p s = 1),
+      eulerFactor α β α' β' p 1 = 1 := fun p hp => (not_not.1 (Finset.mem_filter.1 hp).2) 1
   have hsplit : partialEuler α β α' β' U 1 = (∏ p ∈ P, eulerFactor α β α' β' p 1) *
       ∏ p ∈ A, eulerFactor α β α' β' p 1 := by
     unfold partialEuler
     rw [← Finset.prod_sdiff hPS, mul_comm, ← Finset.prod_filter_mul_prod_filter_not (S \ P)
-      (fun p : ℕ => V ≤ (p : ℝ)), Finset.prod_eq_one hrest1, mul_one]
+      (fun p : ℕ => ¬ ∀ s, eulerFactor α β α' β' p s = 1), Finset.prod_eq_one hrest1, mul_one]
   have hα₂ : 0 ≤ ((1 - V ^ (-(1 / 2 : ℝ))) / (1 + V ^ (-(1 / 2 : ℝ)))) ^ 2 := sq_nonneg _
   have hV0 : 0 ≤ V ^ (-(1 / 2 : ℝ)) := by positivity
   have hV1 : V ^ (-(1 / 2 : ℝ)) ≤ 1 := (Real.rpow_lt_one_of_one_lt_of_neg hV (by norm_num)).le
@@ -140,13 +137,14 @@ theorem norm_partialEuler_one_ge
             sq_ratio_anti le_rfl hV0 hV1
         _ = 1 := by norm_num
     · have hmem : p₀ ∈ A := by rw [h]; exact Finset.mem_singleton_self p₀
-      simp only [A, S, Finset.mem_filter, Finset.mem_sdiff, Finset.mem_range] at hmem
+      simp only [A, S, Finset.mem_filter, Finset.mem_sdiff, Finset.mem_range, Nat.lt_ceil] at hmem
       have hpp := hmem.1.1.2
+      have hVp : V ≤ (p₀ : ℝ) := (hrest p₀ hpp hmem.1.1.1 hmem.1.2).resolve_right hmem.2
       rw [h, Finset.prod_singleton]
       refine le_trans ?_ (norm_eulerFactor_one_ge hC2 hpp)
       have hp1 : (1 : ℝ) < p₀ := by exact_mod_cast hpp.one_lt
       exact sq_ratio_anti (by positivity)
-        (Real.rpow_le_rpow_of_nonpos (by linarith) hmem.2 (by norm_num)) hV1
+        (Real.rpow_le_rpow_of_nonpos (by linarith) hVp (by norm_num)) hV1
   rw [hsplit, norm_mul, norm_prod]
   exact mul_le_mul_of_nonneg_right hAbound
     (Finset.prod_nonneg fun p _ => norm_nonneg (eulerFactor α β α' β' p 1)) |>.trans_eq
