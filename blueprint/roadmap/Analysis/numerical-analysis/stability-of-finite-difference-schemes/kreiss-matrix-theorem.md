@@ -3,9 +3,13 @@
 Let $A$ be a complex $N \times N$ matrix and $\|\cdot\|$ the operator norm induced by the Euclidean norm on $\mathbb{C}^N$.
 
 1. If $\|A^n\| \le C$ for all $n \ge 0$, then
-   $$\|(zI - A)^{-1}\| \le \frac{C}{|z| - 1} \qquad \text{for all } z \in \mathbb{C} \text{ with } |z| > 1 .$$
+
+    $$\|(zI - A)^{-1}\| \le \frac{C}{|z| - 1} \qquad \text{for all } z \in \mathbb{C} \text{ with } |z| > 1 .$$
+
 2. Conversely, if $\|(zI - A)^{-1}\| \le C/(|z| - 1)$ for all $|z| > 1$, then
-   $$\|A^n\| \le e\, C \min\{N, n + 1\} \qquad \text{for all } n \ge 0 .$$
+
+    $$\|A^n\| \le e\, C \min\{N, n + 1\} \qquad \text{for all } n \ge 0 .$$
+
 
 Equivalently, in terms of pseudospectra: $\|A^n\| \le C$ for all $n$ implies $|z| \le 1 + C\varepsilon$ for every $\varepsilon > 0$ and every $z$ in the $\varepsilon$-pseudospectrum of $A$. Since the constants are explicit, the theorem applies uniformly to a family of matrices of one fixed dimension, which makes it a criterion for the stability of finite-difference schemes whose matrices are not normal, where the eigenvalues alone do not decide.
 

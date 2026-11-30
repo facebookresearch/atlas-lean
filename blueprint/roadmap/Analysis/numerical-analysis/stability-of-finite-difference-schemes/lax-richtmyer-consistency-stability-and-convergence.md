@@ -3,9 +3,13 @@
 Let $\mathcal B$ be a Banach space and $T > 0$. A *well-posed linear initial value problem* on $[0, T]$ is given here by its solution operators: bounded linear operators $E(t)$ on $\mathcal B$, $0 \le t \le T$, with $E(0) = I$, $E(t + t') = E(t)E(t')$ whenever $t, t', t + t' \in [0, T]$, $t \mapsto E(t)u_0$ continuous for every $u_0$, and $\sup_{0 \le t \le T} \|E(t)\| < \infty$; the solution with initial data $u_0$ is $u(t) = E(t)u_0$. A *linear scheme* is a family of bounded linear operators $S_k : \mathcal B \to \mathcal B$ indexed by time steps $k \in (0, k_0]$, used as $v^{n+1} = S_k v^n$, so $v^n = S_k^n v^0$; any spatial mesh is a fixed function of $k$. The scheme is
 
 - *consistent* if there is a dense subspace $\mathcal D \subseteq \mathcal B$ with $E(t)\mathcal D \subseteq \mathcal D$ such that for every $u_0 \in \mathcal D$
-  $$\sup_{0 \le t \le T - k} \frac{\|E(t + k)u_0 - S_k E(t) u_0\|}{k} \to 0 \quad \text{as } k \to 0,$$
-  and *consistent of order $p > 0$* if the supremum is $O(k^{p})$ for each $u_0 \in \mathcal D$;
+
+    $$\sup_{0 \le t \le T - k} \frac{\|E(t + k)u_0 - S_k E(t) u_0\|}{k} \to 0 \quad \text{as } k \to 0,$$
+
+    and *consistent of order $p > 0$* if the supremum is $O(k^{p})$ for each $u_0 \in \mathcal D$;
+
 - *convergent* if for every $u_0 \in \mathcal B$, every $t \in [0, T]$ and all sequences $k_j \to 0$ and integers $n_j \ge 0$ with $n_j k_j \to t$, $\|S_{k_j}^{n_j} u_0 - E(t)u_0\| \to 0$;
+
 - *stable* if there are $\tau \in (0, k_0]$ and a constant $C$ with $\|S_k^n\| \le C$ for all $k \in (0, \tau)$ and all integers $n \ge 0$ with $0 \le nk \le T$.
 
 Stability, like consistency and convergence, concerns only small time steps: the operators $S_k$ for $k \ge \tau$ are unrestricted. It refers only to the scheme, not to the problem it approximates, and all three notions depend on the norm of $\mathcal B$: a scheme can be stable in one norm and unstable in another. Implicit schemes are included when each step defines a bounded operator, and multistep schemes after rewriting them as one-step schemes for vectors of consecutive levels.

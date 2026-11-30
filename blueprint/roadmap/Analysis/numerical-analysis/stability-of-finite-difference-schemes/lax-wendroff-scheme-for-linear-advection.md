@@ -5,11 +5,16 @@ For $u_t + a u_x = 0$ on $\mathbb{R}$ with constant $a$, mesh size $h$, time ste
 $$U^{n+1}_j = U^n_j - \tfrac{\nu}{2}\bigl(U^n_{j+1} - U^n_{j-1}\bigr) + \tfrac{\nu^2}{2}\bigl(U^n_{j+1} - 2U^n_j + U^n_{j-1}\bigr).$$
 
 1. **Accuracy.** If $u_0 \in C^4(\mathbb{R})$ has bounded derivatives up to order $4$ and $u(x, t) = u_0(x - at)$, then, with $\nu$ fixed, the local error of one step applied to grid values of $u(\cdot, t)$ is
-   $$\tfrac{\nu(1 - \nu^2)}{6}\, h^3\, u_0^{(3)}(x_j - at) + O(h^4)$$
-   uniformly in $j$ and $t$, so the scheme has order of accuracy two; it is exact when $\nu \in \{-1, 0, 1\}$.
+
+    $$\tfrac{\nu(1 - \nu^2)}{6}\, h^3\, u_0^{(3)}(x_j - at) + O(h^4)$$
+
+    uniformly in $j$ and $t$, so the scheme has order of accuracy two; it is exact when $\nu \in \{-1, 0, 1\}$.
+
 2. **Stability.** Its amplification factor is $g(\theta) = 1 - \nu^2(1 - \cos\theta) - i\nu\sin\theta$, with
-   $$|g(\theta)|^2 = 1 - 4\nu^2(1 - \nu^2)\sin^4\tfrac{\theta}{2},$$
-   so for fixed $\nu$ the scheme is stable in $\ell^2_h$ if and only if $|\nu| \le 1$.
+
+    $$|g(\theta)|^2 = 1 - 4\nu^2(1 - \nu^2)\sin^4\tfrac{\theta}{2},$$
+
+    so for fixed $\nu$ the scheme is stable in $\ell^2_h$ if and only if $|\nu| \le 1$.
 
 The second-order term is the diffusion $\tfrac{\nu^2}{2}$ times the second difference needed to cancel the $\tfrac{k^2}{2}u_{tt} = \tfrac{k^2 a^2}{2} u_{xx}$ term of the Taylor expansion in time. For $0 < |\nu| < 1$ some coefficients are negative, so the scheme is not monotone and produces oscillations near discontinuities, as Godunov's theorem requires of a linear second-order scheme.
 
