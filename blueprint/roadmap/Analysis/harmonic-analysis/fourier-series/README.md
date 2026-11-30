@@ -8,6 +8,7 @@ Fourier series on the circle and torus: Fejér and Dirichlet kernels, pointwise 
 - [Exponential frames](exponential-frames/README.md)
 - [Fejér kernel and Fejér's theorem](fej-r-kernel-and-fej-r-s-theorem/README.md)
 - [Fourier coefficients of measures on the circle](fourier-coefficients-of-measures-on-the-circle/README.md)
+- [Fourier coefficients of products on the circle](fourier-coefficients-of-products-on-the-circle/README.md)
 - [Riemann–Lebesgue lemma](riemann-lebesgue-lemma/README.md)
 - [Trigonometric polynomials with real roots](trigonometric-polynomials-with-real-roots/README.md)
 - [Absolutely convergent Fourier series](absolutely-convergent-fourier-series/README.md)
@@ -16,3 +17,5 @@ Fourier series on the circle and torus: Fejér and Dirichlet kernels, pointwise 
 - [Periodic convolution](periodic-convolution.md)
 - [Poisson summation formula for functions with power decay](poisson-summation-formula.md)
 - [Theta transformation of a Gaussian sum with a linear term](gaussian-sum-with-linear-term-transformation.md)
+- [Exponential characters are continuous](exp-char-continuous.md)
+- [Poisson summation formula in Euclidean space](tsum-eq-tsum-fourier-euclidean-space.md)
