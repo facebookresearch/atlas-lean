@@ -11,16 +11,16 @@ module
 
 public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.Algebra.Homology.Monoidal
-public import MathlibExt.CategoryTheory.DGSource.CochainTensorSummands
-public import MathlibExt.CategoryTheory.DGSource.CochainBifunctor
 
 /-!
 # Functoriality and additivity of tensor maps of complexes
 
 Let C be preadditive and monoidal with tensor product additive in both variables, and let c be a
 complex shape on an additive monoid with tensor signs. When the relevant tensor complexes exist,
-tensoring complex maps preserves identities and componentwise composition, vanishes if either
-factor is zero, and distributes over finite sums in either factor.
+tensoring complex maps distributes over finite sums in either factor.
+The identity and composition laws are `mapBifunctorMap_id` and `mapBifunctorMap_comp` in
+`CochainBifunctor`. The zero-factor laws `tensorHom_zero` and `zero_tensorHom` are in
+`CochainTensorSummands`.
 -/
 
 @[expose] public section
@@ -41,8 +41,6 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C]
 
 variable {I : Type*} [DecidableEq I] [AddMonoid I]
   {c : ComplexShape I} [c.TensorSigns]
-
-attribute [simp] tensorHom_zero zero_tensorHom
 
 /-- Let C be a preadditive monoidal category with tensor product additive in each variable, I an
 additive monoid with decidable equality, and c a complex shape on I equipped with tensor signs.
