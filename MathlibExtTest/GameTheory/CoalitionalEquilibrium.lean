@@ -120,8 +120,8 @@ example : PotentialGame.IsPureNash (pairCost 1) bothFalse := tied_strong.isPureN
 
 example : PotentialGame.IsPureNash (pairCost 0) bothTrue := zeroCost_strongNash.isPureNash
 
-example : _root_.IsPureNash (pairCost 0) bothFalse :=
-  isKResilient_one_iff_isPureNash_finite.mp (one_resilient 0)
+example : PotentialGame.IsPureNash (pairCost 0) bothFalse :=
+  isKResilient_one_iff_isPureNash.mp (one_resilient 0)
 
 example : (StrategicGame.ofCost (pairCost 0) (fun _ => ⟨false⟩)).IsNash bothFalse := by
   refine (isKResilient_one_cost_iff_isNash _).mp ?_
