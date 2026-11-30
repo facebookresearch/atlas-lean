@@ -17,6 +17,7 @@ None. The reflections and rotations are defined in the statement.
 
 - [Isometries of Euclidean space are affine](../isometries-of-euclidean-space/isometry-apply-eq-linear-apply-add-map-z.md): $f(x) = Rx + f(0)$.
 - [Rodrigues' formula and exponential coordinates of rotations](../../../../Physics/classical-mechanics/robot-kinematics/rodrigues-formula-and-exponential-coordinates-of-rotations.md): $-R \in \mathrm{SO}(3)$ is a rotation $\rho_{u,\varphi}$.
+- [Chasles's screw theorem](chasles-screw-theorem.md): the orientation-preserving half of the full isometry classification.
 
 ## Sources
 
