@@ -24,8 +24,12 @@ This node has no prerequisites.
 
 ## Proof depends on
 
-- [Meromorphic continuation of Hecke L-functions](../../../../../zeta-l-functions/dirichlet-l-functions/hecke-l-function-meromorphic-continuation.md), for the simple pole of $\zeta$ at $s = 1$ and the holomorphy of $L(s, \chi)$ there
-- [Non-vanishing of Hecke L-functions on the line Re s = 1](../../../../../zeta-l-functions/dirichlet-l-functions/hecke-l-function-nonvanishing-on-re-one.md), for $L(1, \chi) \neq 0$
+- [Dirichlet density of primes in an arithmetic progression](../../../../../distribution-of-primes/primes-in-progressions/dirichlet-density-primes-arithmetic-prog.md), whose proof gives, for $a$ prime to $M$, $\sum_{p \equiv a \bmod M} p^{-s} = \varphi(M)^{-1} \log\bigl(1/(s-1)\bigr) + O(1)$ as $s \to 1^+$: the case $a = M = 1$ is the first estimate, and summing $\chi(a)$ times these over the residues $a$ prime to $M$, with $\sum_a \chi(a) = 0$, gives the second
+
+## Informally uses
+
+- [Meromorphic continuation of Hecke L-functions](../../../../../zeta-l-functions/dirichlet-l-functions/hecke-l-function-meromorphic-continuation.md), for the simple pole of $\zeta$ at $s = 1$ and the holomorphy of $L(s, \chi)$ there, in the proof through the Euler product
+- [Non-vanishing of Hecke L-functions on the line Re s = 1](../../../../../zeta-l-functions/dirichlet-l-functions/hecke-l-function-nonvanishing-on-re-one.md), for $L(1, \chi) \neq 0$, in the same proof
 
 ## Sources
 
