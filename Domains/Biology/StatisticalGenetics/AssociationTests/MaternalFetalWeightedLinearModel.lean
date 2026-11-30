@@ -46,7 +46,7 @@ open scoped ENNReal
 
 universe u
 
-namespace Domains.Biology.StatisticalGenetics
+namespace Domains.Biology.StatisticalGenetics.MaternalFetal
 
 local notation "dosage" =>
   (fun g : Bool × Bool ↦ (Bool.toNat (Prod.fst g) : ℝ) + (Bool.toNat (Prod.snd g) : ℝ))
@@ -152,7 +152,8 @@ private theorem adjusted_variance {Ξ : Type*} [MeasurableSpace Ξ] {ν : Measur
   ring
 
 /-- **Weighted linear model for maternal and fetal genetic effects.** Let `mother` and `own` be
-ordered biallelic genotypes on a probability space, with joint law `maternalFetalGenotypeLaw G`
+ordered biallelic genotypes on a probability space, with joint law given by
+`Domains.Biology.StatisticalGenetics.MaternalFetal.maternalFetalGenotypeLaw` applied to `G`
 (Hardy–Weinberg maternal proportions, fair segregation, and independent paternal transmission).
 The counts of `true` alleles `Gm` and `Gf` both have variance `v = 2p(1-p)`, where `p` is the
 frequency of `true`, and their covariance is `v/2`. For the linear trait
@@ -248,4 +249,4 @@ theorem maternal_fetal_weighted_linear_model :
     refine ⟨hfvar, hmvar, fun hind ↦ ?_⟩
     simpa only [hind.covariance_eq_zero hBf hBm, mul_zero, sub_zero] using And.intro hfvar hmvar
 
-end Domains.Biology.StatisticalGenetics
+end Domains.Biology.StatisticalGenetics.MaternalFetal

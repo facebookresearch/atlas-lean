@@ -28,7 +28,7 @@ public section
 
 open MathlibExt.Biology.PopulationGenetics.HardyWeinberg
 
-namespace Domains.Biology.StatisticalGenetics
+namespace Domains.Biology.StatisticalGenetics.MaternalFetal
 
 /-- **Joint maternal and fetal genotype law.** For a biallelic parental genotype law `G`, draw
 an ordered maternal genotype at the Hardy–Weinberg proportions of `gamete G`. Draw a maternal
@@ -49,4 +49,4 @@ theorem maternalFetalGenotypeLaw_apply (G : PMF (Bool × Bool)) (a b t d : Bool)
     simp [maternalFetalGenotypeLaw, PMF.bind_apply, PMF.map_apply, tsum_fintype,
       offspring_apply, mul_assoc]
 
-end Domains.Biology.StatisticalGenetics
+end Domains.Biology.StatisticalGenetics.MaternalFetal
