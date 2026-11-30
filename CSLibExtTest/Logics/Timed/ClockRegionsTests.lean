@@ -427,7 +427,7 @@ theorem t3_fin_two_bound :
 25:A/O0 26:A/N1 27:A/A. -/
 
 /-- Classifier for `atNat` values. -/
-theorem t2_atNat {m d : ℕ} {t : ℝ} (_ht : 0 ≤ t) (hval : t = (d : ℝ))
+theorem t2_atNat {m d : ℕ} {t : ℝ} (hval : t = (d : ℝ))
     (hle : d ≤ m) : intvClass m t = .atNat d :=
   (intvClass_atNat m d t).mpr ⟨hval, hle⟩
 
@@ -438,7 +438,7 @@ theorem t2_openIvl {m d : ℕ} {t : ℝ} (ht : 0 ≤ t)
   (intvClass_openIvl m d t ht).mpr ⟨hlo, hhi, hlt⟩
 
 /-- Classifier for `above` values. -/
-theorem t2_above {m : ℕ} {t : ℝ} (_ht : 0 ≤ t) (hgt : (m : ℝ) < t) :
+theorem t2_above {m : ℕ} {t : ℝ} (hgt : (m : ℝ) < t) :
     intvClass m t = .above :=
   (intvClass_above m t).mpr hgt
 
@@ -546,15 +546,15 @@ theorem t2_r00_cls : intvClass 2 (t2_r00.1 0) = .atNat 0 ∧
   have h0 : t2_r00.1 0 = (0 : ℝ) := by simp [t2_r00]
   have h1 : t2_r00.1 1 = (0 : ℝ) := by simp [t2_r00]
   refine ⟨?_, ?_⟩
-  · rw [h0]; exact t2_atNat (by norm_num) (by norm_num) (by decide)
-  · rw [h1]; exact t2_atNat (by norm_num) (by norm_num) (by decide)
+  · rw [h0]; exact t2_atNat (by norm_num) (by decide)
+  · rw [h1]; exact t2_atNat (by norm_num) (by decide)
 
 theorem t2_r01_cls : intvClass 2 (t2_r01.1 0) = .atNat 0 ∧
     intvClass 1 (t2_r01.1 1) = .openIvl 0 := by
   have h0 : t2_r01.1 0 = (0 : ℝ) := by simp [t2_r01]
   have h1 : t2_r01.1 1 = (1 / 2 : ℝ) := by simp [t2_r01]
   refine ⟨?_, ?_⟩
-  · rw [h0]; exact t2_atNat (by norm_num) (by norm_num) (by decide)
+  · rw [h0]; exact t2_atNat (by norm_num) (by decide)
   · rw [h1]
     exact t2_openIvl (by norm_num) (by norm_num) (by norm_num) (by decide)
 
@@ -563,16 +563,16 @@ theorem t2_r02_cls : intvClass 2 (t2_r02.1 0) = .atNat 0 ∧
   have h0 : t2_r02.1 0 = (0 : ℝ) := by simp [t2_r02]
   have h1 : t2_r02.1 1 = (1 : ℝ) := by simp [t2_r02]
   refine ⟨?_, ?_⟩
-  · rw [h0]; exact t2_atNat (by norm_num) (by norm_num) (by decide)
-  · rw [h1]; exact t2_atNat (by norm_num) (by norm_num) (by decide)
+  · rw [h0]; exact t2_atNat (by norm_num) (by decide)
+  · rw [h1]; exact t2_atNat (by norm_num) (by decide)
 
 theorem t2_r03_cls : intvClass 2 (t2_r03.1 0) = .atNat 0 ∧
     intvClass 1 (t2_r03.1 1) = .above := by
   have h0 : t2_r03.1 0 = (0 : ℝ) := by simp [t2_r03]
   have h1 : t2_r03.1 1 = (3 / 2 : ℝ) := by simp [t2_r03]
   refine ⟨?_, ?_⟩
-  · rw [h0]; exact t2_atNat (by norm_num) (by norm_num) (by decide)
-  · rw [h1]; exact t2_above (by norm_num) (by norm_num)
+  · rw [h0]; exact t2_atNat (by norm_num) (by decide)
+  · rw [h1]; exact t2_above (by norm_num)
 
 theorem t2_r04_cls : intvClass 2 (t2_r04.1 0) = .openIvl 0 ∧
     intvClass 1 (t2_r04.1 1) = .atNat 0 := by
@@ -581,7 +581,7 @@ theorem t2_r04_cls : intvClass 2 (t2_r04.1 0) = .openIvl 0 ∧
   refine ⟨?_, ?_⟩
   · rw [h0]
     exact t2_openIvl (by norm_num) (by norm_num) (by norm_num) (by decide)
-  · rw [h1]; exact t2_atNat (by norm_num) (by norm_num) (by decide)
+  · rw [h1]; exact t2_atNat (by norm_num) (by decide)
 
 theorem t2_r05_cls : intvClass 2 (t2_r05.1 0) = .openIvl 0 ∧
     intvClass 1 (t2_r05.1 1) = .openIvl 0 := by
@@ -620,7 +620,7 @@ theorem t2_r08_cls : intvClass 2 (t2_r08.1 0) = .openIvl 0 ∧
   refine ⟨?_, ?_⟩
   · rw [h0]
     exact t2_openIvl (by norm_num) (by norm_num) (by norm_num) (by decide)
-  · rw [h1]; exact t2_atNat (by norm_num) (by norm_num) (by decide)
+  · rw [h1]; exact t2_atNat (by norm_num) (by decide)
 
 theorem t2_r09_cls : intvClass 2 (t2_r09.1 0) = .openIvl 0 ∧
     intvClass 1 (t2_r09.1 1) = .above := by
@@ -629,22 +629,22 @@ theorem t2_r09_cls : intvClass 2 (t2_r09.1 0) = .openIvl 0 ∧
   refine ⟨?_, ?_⟩
   · rw [h0]
     exact t2_openIvl (by norm_num) (by norm_num) (by norm_num) (by decide)
-  · rw [h1]; exact t2_above (by norm_num) (by norm_num)
+  · rw [h1]; exact t2_above (by norm_num)
 
 theorem t2_r10_cls : intvClass 2 (t2_r10.1 0) = .atNat 1 ∧
     intvClass 1 (t2_r10.1 1) = .atNat 0 := by
   have h0 : t2_r10.1 0 = (1 : ℝ) := by simp [t2_r10]
   have h1 : t2_r10.1 1 = (0 : ℝ) := by simp [t2_r10]
   refine ⟨?_, ?_⟩
-  · rw [h0]; exact t2_atNat (by norm_num) (by norm_num) (by decide)
-  · rw [h1]; exact t2_atNat (by norm_num) (by norm_num) (by decide)
+  · rw [h0]; exact t2_atNat (by norm_num) (by decide)
+  · rw [h1]; exact t2_atNat (by norm_num) (by decide)
 
 theorem t2_r11_cls : intvClass 2 (t2_r11.1 0) = .atNat 1 ∧
     intvClass 1 (t2_r11.1 1) = .openIvl 0 := by
   have h0 : t2_r11.1 0 = (1 : ℝ) := by simp [t2_r11]
   have h1 : t2_r11.1 1 = (1 / 2 : ℝ) := by simp [t2_r11]
   refine ⟨?_, ?_⟩
-  · rw [h0]; exact t2_atNat (by norm_num) (by norm_num) (by decide)
+  · rw [h0]; exact t2_atNat (by norm_num) (by decide)
   · rw [h1]
     exact t2_openIvl (by norm_num) (by norm_num) (by norm_num) (by decide)
 
@@ -653,16 +653,16 @@ theorem t2_r12_cls : intvClass 2 (t2_r12.1 0) = .atNat 1 ∧
   have h0 : t2_r12.1 0 = (1 : ℝ) := by simp [t2_r12]
   have h1 : t2_r12.1 1 = (1 : ℝ) := by simp [t2_r12]
   refine ⟨?_, ?_⟩
-  · rw [h0]; exact t2_atNat (by norm_num) (by norm_num) (by decide)
-  · rw [h1]; exact t2_atNat (by norm_num) (by norm_num) (by decide)
+  · rw [h0]; exact t2_atNat (by norm_num) (by decide)
+  · rw [h1]; exact t2_atNat (by norm_num) (by decide)
 
 theorem t2_r13_cls : intvClass 2 (t2_r13.1 0) = .atNat 1 ∧
     intvClass 1 (t2_r13.1 1) = .above := by
   have h0 : t2_r13.1 0 = (1 : ℝ) := by simp [t2_r13]
   have h1 : t2_r13.1 1 = (3 / 2 : ℝ) := by simp [t2_r13]
   refine ⟨?_, ?_⟩
-  · rw [h0]; exact t2_atNat (by norm_num) (by norm_num) (by decide)
-  · rw [h1]; exact t2_above (by norm_num) (by norm_num)
+  · rw [h0]; exact t2_atNat (by norm_num) (by decide)
+  · rw [h1]; exact t2_above (by norm_num)
 
 theorem t2_r14_cls : intvClass 2 (t2_r14.1 0) = .openIvl 1 ∧
     intvClass 1 (t2_r14.1 1) = .atNat 0 := by
@@ -671,7 +671,7 @@ theorem t2_r14_cls : intvClass 2 (t2_r14.1 0) = .openIvl 1 ∧
   refine ⟨?_, ?_⟩
   · rw [h0]
     exact t2_openIvl (by norm_num) (by norm_num) (by norm_num) (by decide)
-  · rw [h1]; exact t2_atNat (by norm_num) (by norm_num) (by decide)
+  · rw [h1]; exact t2_atNat (by norm_num) (by decide)
 
 theorem t2_r15_cls : intvClass 2 (t2_r15.1 0) = .openIvl 1 ∧
     intvClass 1 (t2_r15.1 1) = .openIvl 0 := by
@@ -710,7 +710,7 @@ theorem t2_r18_cls : intvClass 2 (t2_r18.1 0) = .openIvl 1 ∧
   refine ⟨?_, ?_⟩
   · rw [h0]
     exact t2_openIvl (by norm_num) (by norm_num) (by norm_num) (by decide)
-  · rw [h1]; exact t2_atNat (by norm_num) (by norm_num) (by decide)
+  · rw [h1]; exact t2_atNat (by norm_num) (by decide)
 
 theorem t2_r19_cls : intvClass 2 (t2_r19.1 0) = .openIvl 1 ∧
     intvClass 1 (t2_r19.1 1) = .above := by
@@ -719,22 +719,22 @@ theorem t2_r19_cls : intvClass 2 (t2_r19.1 0) = .openIvl 1 ∧
   refine ⟨?_, ?_⟩
   · rw [h0]
     exact t2_openIvl (by norm_num) (by norm_num) (by norm_num) (by decide)
-  · rw [h1]; exact t2_above (by norm_num) (by norm_num)
+  · rw [h1]; exact t2_above (by norm_num)
 
 theorem t2_r20_cls : intvClass 2 (t2_r20.1 0) = .atNat 2 ∧
     intvClass 1 (t2_r20.1 1) = .atNat 0 := by
   have h0 : t2_r20.1 0 = (2 : ℝ) := by simp [t2_r20]
   have h1 : t2_r20.1 1 = (0 : ℝ) := by simp [t2_r20]
   refine ⟨?_, ?_⟩
-  · rw [h0]; exact t2_atNat (by norm_num) (by norm_num) (by decide)
-  · rw [h1]; exact t2_atNat (by norm_num) (by norm_num) (by decide)
+  · rw [h0]; exact t2_atNat (by norm_num) (by decide)
+  · rw [h1]; exact t2_atNat (by norm_num) (by decide)
 
 theorem t2_r21_cls : intvClass 2 (t2_r21.1 0) = .atNat 2 ∧
     intvClass 1 (t2_r21.1 1) = .openIvl 0 := by
   have h0 : t2_r21.1 0 = (2 : ℝ) := by simp [t2_r21]
   have h1 : t2_r21.1 1 = (1 / 2 : ℝ) := by simp [t2_r21]
   refine ⟨?_, ?_⟩
-  · rw [h0]; exact t2_atNat (by norm_num) (by norm_num) (by decide)
+  · rw [h0]; exact t2_atNat (by norm_num) (by decide)
   · rw [h1]
     exact t2_openIvl (by norm_num) (by norm_num) (by norm_num) (by decide)
 
@@ -743,31 +743,31 @@ theorem t2_r22_cls : intvClass 2 (t2_r22.1 0) = .atNat 2 ∧
   have h0 : t2_r22.1 0 = (2 : ℝ) := by simp [t2_r22]
   have h1 : t2_r22.1 1 = (1 : ℝ) := by simp [t2_r22]
   refine ⟨?_, ?_⟩
-  · rw [h0]; exact t2_atNat (by norm_num) (by norm_num) (by decide)
-  · rw [h1]; exact t2_atNat (by norm_num) (by norm_num) (by decide)
+  · rw [h0]; exact t2_atNat (by norm_num) (by decide)
+  · rw [h1]; exact t2_atNat (by norm_num) (by decide)
 
 theorem t2_r23_cls : intvClass 2 (t2_r23.1 0) = .atNat 2 ∧
     intvClass 1 (t2_r23.1 1) = .above := by
   have h0 : t2_r23.1 0 = (2 : ℝ) := by simp [t2_r23]
   have h1 : t2_r23.1 1 = (3 / 2 : ℝ) := by simp [t2_r23]
   refine ⟨?_, ?_⟩
-  · rw [h0]; exact t2_atNat (by norm_num) (by norm_num) (by decide)
-  · rw [h1]; exact t2_above (by norm_num) (by norm_num)
+  · rw [h0]; exact t2_atNat (by norm_num) (by decide)
+  · rw [h1]; exact t2_above (by norm_num)
 
 theorem t2_r24_cls : intvClass 2 (t2_r24.1 0) = .above ∧
     intvClass 1 (t2_r24.1 1) = .atNat 0 := by
   have h0 : t2_r24.1 0 = (5 / 2 : ℝ) := by simp [t2_r24]
   have h1 : t2_r24.1 1 = (0 : ℝ) := by simp [t2_r24]
   refine ⟨?_, ?_⟩
-  · rw [h0]; exact t2_above (by norm_num) (by norm_num)
-  · rw [h1]; exact t2_atNat (by norm_num) (by norm_num) (by decide)
+  · rw [h0]; exact t2_above (by norm_num)
+  · rw [h1]; exact t2_atNat (by norm_num) (by decide)
 
 theorem t2_r25_cls : intvClass 2 (t2_r25.1 0) = .above ∧
     intvClass 1 (t2_r25.1 1) = .openIvl 0 := by
   have h0 : t2_r25.1 0 = (5 / 2 : ℝ) := by simp [t2_r25]
   have h1 : t2_r25.1 1 = (1 / 2 : ℝ) := by simp [t2_r25]
   refine ⟨?_, ?_⟩
-  · rw [h0]; exact t2_above (by norm_num) (by norm_num)
+  · rw [h0]; exact t2_above (by norm_num)
   · rw [h1]
     exact t2_openIvl (by norm_num) (by norm_num) (by norm_num) (by decide)
 
@@ -776,16 +776,16 @@ theorem t2_r26_cls : intvClass 2 (t2_r26.1 0) = .above ∧
   have h0 : t2_r26.1 0 = (5 / 2 : ℝ) := by simp [t2_r26]
   have h1 : t2_r26.1 1 = (1 : ℝ) := by simp [t2_r26]
   refine ⟨?_, ?_⟩
-  · rw [h0]; exact t2_above (by norm_num) (by norm_num)
-  · rw [h1]; exact t2_atNat (by norm_num) (by norm_num) (by decide)
+  · rw [h0]; exact t2_above (by norm_num)
+  · rw [h1]; exact t2_atNat (by norm_num) (by decide)
 
 theorem t2_r27_cls : intvClass 2 (t2_r27.1 0) = .above ∧
     intvClass 1 (t2_r27.1 1) = .above := by
   have h0 : t2_r27.1 0 = (5 / 2 : ℝ) := by simp [t2_r27]
   have h1 : t2_r27.1 1 = (3 / 2 : ℝ) := by simp [t2_r27]
   refine ⟨?_, ?_⟩
-  · rw [h0]; exact t2_above (by norm_num) (by norm_num)
-  · rw [h1]; exact t2_above (by norm_num) (by norm_num)
+  · rw [h0]; exact t2_above (by norm_num)
+  · rw [h1]; exact t2_above (by norm_num)
 
 theorem t2_r05_fract :
     Int.fract (t2_r05.1 0) < Int.fract (t2_r05.1 1) := by

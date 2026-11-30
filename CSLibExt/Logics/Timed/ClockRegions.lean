@@ -40,7 +40,8 @@ interpretation assigns a real value to each clock (Section 3.3).
 
 Main definitions: `ClockInterp`, `intvClass`, `regionEquiv`, `Region`.
 Main results: the equivalence with `sigEquiv`, agreement on atomic
-constraints with constants up to the ceiling, finiteness of regions, and the Lemma 4.5 bound.
+constraints with natural constants up to the ceiling, finiteness of
+regions for a finite set of clocks, and the Lemma 4.5 bound.
 References: Alur-Dill, TCS 126 (1994) 183-235.
 -/
 
@@ -467,8 +468,8 @@ def regionSetoid (X : Type u) (c : X → ℕ) : Setoid (ClockInterp X) :=
 /-- Regions: the quotient of clock interpretations by `regionEquiv`. -/
 def Region (X : Type u) (c : X → ℕ) : Type u := Quotient (regionSetoid X c)
 
-/-- Remark after Example 4.4: equivalent interpretations agree on all
-comparisons of `x` against `k` for `k ≤ c x`. -/
+/-- Remark after Example 4.4: for every natural number `k ≤ c x`,
+region-equivalent interpretations agree on comparisons of clock `x` with `k`. -/
 theorem regionEquiv_cmp_nat {X : Type u} (x : X) (k : ℕ) {c : X → ℕ}
     {v w : ClockInterp X} (h : regionEquiv c v w) (hkm : k ≤ c x) :
     ((v.1 x ≤ (k : ℝ) ↔ w.1 x ≤ (k : ℝ)) ∧
@@ -1103,7 +1104,7 @@ private theorem regionCode_injective {X : Type u} [Fintype X] (c : X → ℕ) :
   have hr : regionEquiv c a b := (regionEquiv_iff_sigEquiv c a b).mpr hs
   exact Quotient.sound hr
 
-/-- There are finitely many regions. -/
+/-- There are finitely many regions for a finite set of clocks. -/
 instance regions_finite (X : Type u) [Finite X] (c : X → ℕ) : Finite (Region X c) := by
   let _fint := Fintype.ofFinite X
   let _deceq := Classical.decEq X
