@@ -49,7 +49,7 @@ Thm. 1).
   dendrogram.
 - [Mapper](../../../../Topology/algebraic-topology/topological-data-analysis/mapper/README.md): Mapper clusters the
   preimages of a cover by single linkage.
-- [Splits, compatibility, ultrametrics and UPGMA](../../../../Biology/phylogenetics/splits-compatibility-ultrametrics-and-upgma/README.md):
+- [Splits, compatibility, ultrametrics and UPGMA](../../../../Biology/phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/README.md):
   ultrametrics and the average-linkage method UPGMA in phylogenetics.
 - [Kruskal's algorithm](../../../graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/README.md):
   adding edges in increasing order of length and merging components, as Kruskal's algorithm does,
