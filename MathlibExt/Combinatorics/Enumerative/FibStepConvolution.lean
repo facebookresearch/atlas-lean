@@ -126,7 +126,12 @@ theorem two_mul_sum_neg_one_pow_trib (n : ℕ) :
 
 open PowerSeries
 
-private lemma coeff_shift (m j n : ℕ) :
+namespace FibStepGF
+
+/-- **Coefficient of a shifted Fibonacci step generating function.** For natural numbers
+`m`, `j` and `n`, the coefficient at `n` of $X^j F^{(m)}(X)$ is $F^{(m)}_{n-j}$.
+When `n < j`, the natural subtraction gives index zero, whose value is zero. -/
+lemma coeff_shift (m j n : ℕ) :
     coeff n (X ^ j * fibStepGF m) = (fibStep m (n - j) : ℚ) := by
   rw [coeff_X_pow_mul']
   split_ifs with hj
@@ -134,7 +139,9 @@ private lemma coeff_shift (m j n : ℕ) :
   · rw [Nat.sub_eq_zero_of_le (by omega)]
     rfl
 
-private lemma fibStepGF_denom (m : ℕ) :
+/-- **Denominator of the Fibonacci step generating function.** For every natural number `m`,
+multiplying the Fibonacci $m$-step generating function by $1 - \sum_{j=1}^m X^j$ gives $X$. -/
+lemma fibStepGF_denom (m : ℕ) :
     (1 - ∑ j ∈ Finset.Icc 1 m, X ^ j) * fibStepGF m = X := by
   ext n
   simp only [sub_mul, one_mul, Finset.sum_mul, map_sub, map_sum, coeff_shift, coeff_X]
@@ -147,6 +154,10 @@ private lemma fibStepGF_denom (m : ℕ) :
       simp [Nat.sub_eq_zero_of_le (Finset.mem_Icc.mp hj).1, h0]
     simp [Finset.sum_eq_zero hz, show fibStep m 1 = 1 from rfl]
   | n + 2 => simp [fibStep_add_two m n]
+
+end FibStepGF
+
+open FibStepGF
 
 private lemma fibStepGF_sub_succ (m : ℕ) :
     fibStepGF m - fibStepGF (m + 1) =

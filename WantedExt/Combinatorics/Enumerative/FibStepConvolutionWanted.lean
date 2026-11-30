@@ -49,6 +49,7 @@ public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionTribonacciT
 public import MathlibExt.NumberTheory.PellNumberSequence
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionTetranacciPentanacci
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumEven
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionPentaTribSecond
 
 set_option autoImplicit false
 
@@ -283,23 +284,6 @@ theorem_wanted sum_neg_one_pow_sub_odd (m n : ℕ)
         ∑ j ∈ Finset.range (n - 2 * m + 1),
           fibStep (2 * m + 1) j * fibStep (2 * m - 1) (n - 2 * m - j)
 
-/-- **Convolution of the pentanacci and tribonacci numbers, second closed form.** Write $P_n$ for
-the pentanacci numbers and $T_n$ for the tribonacci numbers (the Fibonacci $m$-step numbers
-$F^{(m)}_n$ with $m = 5$ and $m = 3$). For every integer $n \ge 0$,
-$2 \sum_{j=0}^{n} P_j T_{n-j} = -P_{n+7} + 2P_{n+6} - P_{n+5} + 2P_{n+4} + P_{n+3} - T_{n+4} +
-T_{n+2}$.
-
-The source prints this identity with a factor $1/2$; it is stated here multiplied by $2$.
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Corollary 18. -/
-theorem_wanted two_mul_sum_penta_mul_trib' (n : ℕ) :
-    2 * ∑ j ∈ Finset.range (n + 1),
-        fibStep 5 j * fibStep 3 (n - j) =
-      -fibStep 5 (n + 7) + 2 * fibStep 5 (n + 6) -
-        fibStep 5 (n + 5) + 2 * fibStep 5 (n + 4) +
-        fibStep 5 (n + 3) - fibStep 3 (n + 4) + fibStep 3 (n + 2)
 
 /-- **Convolution of the $m$-step and $(m-2)$-step Fibonacci numbers via Jacobsthal numbers.**
 Write $F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each
