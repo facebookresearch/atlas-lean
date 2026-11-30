@@ -924,21 +924,23 @@ public theorem bishopsBlack_recurrence (m k : ℕ) :
 
 namespace AnassaRooks
 
-open scoped Classical
 
 variable {α β : Type*} [DecidableEq α] [DecidableEq β]
 
+open scoped Classical in
 private noncomputable def rooks (b : Finset (α × β)) (mark : α × β → Prop) (k p : ℕ) :
     Finset (Finset (α × β)) :=
   (b.powersetCard k).filter fun s =>
     Set.InjOn Prod.fst (s : Set (α × β)) ∧ Set.InjOn Prod.snd (s : Set (α × β)) ∧
       (s.filter mark).card = p
 
+open scoped Classical in
 private theorem mem_rooks {b s : Finset (α × β)} {mark : α × β → Prop} {k p : ℕ} :
     s ∈ rooks b mark k p ↔ s ⊆ b ∧ s.card = k ∧ Set.InjOn Prod.fst (s : Set (α × β)) ∧
       Set.InjOn Prod.snd (s : Set (α × β)) ∧ (s.filter mark).card = p := by
   simp only [rooks, mem_filter, mem_powersetCard, and_assoc]
 
+open scoped Classical in
 private theorem card_filter_insert_rook (mark : α × β → Prop) {s : Finset (α × β)}
     {x : α × β} (hx : x ∉ s) :
     ((insert x s).filter mark).card = (s.filter mark).card + (if mark x then 1 else 0) := by
@@ -957,6 +959,7 @@ private theorem injOn_insert_rook {γ : Type*} {f : α × β → γ} {s : Finset
   · exact hi ha' hb' h
 
 -- A placement either avoids the new row or comes from inserting a rook in a free column.
+open scoped Classical in
 private theorem rook_step (b : Finset (α × β)) (mark : α × β → Prop) (r : α)
     (cols : Finset β) (k p d c : ℕ) (fresh : ∀ x ∈ b, x.1 ≠ r)
     (hmark : ∀ y ∈ cols, (if mark (r, y) then 1 else 0) = d)
@@ -1068,6 +1071,7 @@ private theorem image_swap_image (s : Finset (α × β)) :
     (s.image Prod.swap).image Prod.swap = s := by
   simp [image_image, Function.comp_def]
 
+open scoped Classical in
 private theorem mem_rooks_swap {b s : Finset (α × β)} {mark : α × β → Prop} {k p : ℕ}
     (hs : s ∈ rooks b mark k p) :
     s.image Prod.swap ∈ rooks (b.image Prod.swap) (fun x => mark x.swap) k p := by
@@ -1119,6 +1123,7 @@ private def encode (m : ℕ) (x : Cell) : Cell :=
   let d := x.1 - x.2
   (x.1, if 0 < d then d else -((m : ℤ) + d))
 
+open scoped Classical in
 private noncomputable def decode (m : ℕ) (x : Cell) : Cell :=
   (x.1, if below x then x.1 - x.2 else (m : ℤ) + x.1 + x.2)
 
@@ -1206,6 +1211,7 @@ private theorem card_filter_image {α β : Type*} [DecidableEq β]
   congr 1
   exact filter_congr h
 
+open scoped Classical in
 private theorem anassas_eq_rooks (m k p : ℕ) :
     anassasBelow m k p = (rooks (board m) below k p).card := by
   have he {s : Finset Cell} (hs : s ⊆ squareBoard m) :
@@ -1260,6 +1266,7 @@ private theorem board_succ (m : ℕ) : board (m + 1) = withCol (withRow m) m := 
   simp only [mem_withCol, mem_withRow, mem_board, indices, mem_Icc, Nat.cast_add, Nat.cast_one]
   omega
 
+open scoped Classical in
 private noncomputable def upper (m : ℕ) : Finset Cell := (board m).filter (fun x => ¬ below x)
 
 private theorem mem_upper {m : ℕ} {x : Cell} :
@@ -1306,6 +1313,7 @@ private theorem rooks_zero (b : Finset Cell) (p : ℕ) :
   split <;> simp
 
 -- With no marked rooks, the original placement is supported on the unmarked subboard.
+open scoped Classical in
 private theorem rooks_unmarked (m k : ℕ) :
     rooks (board m) below k 0 = rooks (upper m) below k 0 := by
   ext s
@@ -1320,6 +1328,7 @@ private theorem rooks_unmarked (m k : ℕ) :
   rw [hz] at this
   exact notMem_empty _ this
 
+open scoped Classical in
 private theorem rooks_one (b : Finset Cell) (p : ℕ) :
     (rooks b below 1 p).card = (b.filter fun x => (if below x then 1 else 0) = p).card := by
   symm
@@ -1342,6 +1351,7 @@ private theorem board_zero : board 0 = ∅ := by
 private theorem upper_zero : upper 0 = ∅ := by
   simp [upper, board_zero]
 
+open scoped Classical in
 private theorem positive_card (m : ℕ) :
     ((board (m + 1)).filter below).card = (upper m).card := by
   apply card_nbij (fun x : Cell => (x.2, 1 - x.1))
@@ -1373,6 +1383,7 @@ private theorem cols_withRow {m : ℕ} {x : Cell} (hx : x ∈ withRow m) :
   simp only [indices, mem_Icc] at hx
   omega
 
+open scoped Classical in
 private theorem positive_columns {m : ℕ} {s : Finset Cell} (hs : s ⊆ board m) :
     (s.filter below).image Prod.snd ⊆ indices m := by
   intro j hj
@@ -1383,6 +1394,7 @@ private theorem positive_columns {m : ℕ} {s : Finset Cell} (hs : s ⊆ board m
   simp only [indices, mem_Icc]
   omega
 
+open scoped Classical in
 private theorem row_step_nat (m k p : ℕ) :
     (rooks (withRow m) below (k + 1) (p + 1)).card =
       (rooks (board m) below (k + 1) (p + 1)).card +
@@ -1450,6 +1462,7 @@ private theorem cast_mul_sub (n j a : ℕ) (ha : a ≠ 0 → j ≤ n) :
   · simp [h]
   · rw [Nat.cast_sub (ha h)]
 
+open scoped Classical in
 private theorem row_step (m k p : ℕ) :
     ((rooks (withRow m) below (k + 1) (p + 1)).card : ℤ) =
       (rooks (board m) below (k + 1) (p + 1)).card +
@@ -1506,6 +1519,7 @@ private theorem upper_count (m k : ℕ) :
       rw [h1, h2, h3, show ((m + 1 + 1 : ℕ) : ℤ) = ((m + 1 : ℕ) : ℤ) + 1 by omega,
         bishopsSquare_eq_sum.stirling_step _ _ (by omega), add_comm]
 
+open scoped Classical in
 private theorem one_count (m p : ℕ) :
     (rooks (board m) below 1 p).card =
       (if p = 0 then Nat.stirlingSecond (m + 1) m else 0) +
