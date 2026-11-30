@@ -20,3 +20,16 @@ example {N : ℕ} [NeZero N] {k : ℤ} (f : CuspForm (CongruenceSubgroup.Gamma0 
       CuspForm.coe_toGammaN f ▸ CuspForm.slash_heckeDiagMatrix_inv_slash_of_dvd f hγ) = ⇑f := by
   rw [CuspForm.coe_ofGammaNUpper, CuspForm.coe_toGammaN, ← SlashAction.slash_mul,
     inv_mul_cancel, SlashAction.slash_one]
+
+/-- For `N = 12` and `p = 3`, `CuspForm.upperUnipotentZMod N p` is the matrix `!![1, 4; 0, 1]`. -/
+example : (CuspForm.upperUnipotentZMod 12 3 : Matrix (Fin 2) (Fin 2) (ZMod 12)) =
+    !![1, 4; 0, 1] := by
+  rw [CuspForm.coe_upperUnipotentZMod, show ((12 / 3 : ℕ) : ZMod 12) = 4 from rfl]
+
+/-- `!![1, 6; 0, 1]` has order `2` in `SL(2, ZMod 12)`. -/
+example : orderOf (CuspForm.upperUnipotentZMod 12 2) = 2 :=
+  CuspForm.orderOf_upperUnipotentZMod Nat.prime_two ⟨6, rfl⟩
+
+/-- `!![1, 4; 0, 1]` has order `3` in `SL(2, ZMod 12)`. -/
+example : orderOf (CuspForm.upperUnipotentZMod 12 3) = 3 :=
+  CuspForm.orderOf_upperUnipotentZMod Nat.prime_three ⟨4, rfl⟩
