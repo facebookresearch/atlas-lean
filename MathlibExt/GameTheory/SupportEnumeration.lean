@@ -32,7 +32,7 @@ every real solution. `supportEnumeration` returns the witness of the first pair 
 feasible, in the fixed order of `supportPairs`. Informally, `List.findSome?` stops at that first
 pair, so at most `(2 ^ m - 1) * (2 ^ n - 1)` pairs — the count in `length_supportPairs` — are
 examined; no declaration counts oracle calls. Matching pennies is evaluated with a fixture oracle
-proved lawful at matching pennies, on every support pair (it is not lawful at other games).
+proved lawful at matching pennies, on every support pair.
 
 ## Clause map
 
