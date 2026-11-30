@@ -40,3 +40,10 @@ This node is still to be broken down. A good expansion states and links:
   [doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277): §1.9, p. 510, for the decomposition; Remarque 6.2, p. 521, for the
   Eisenstein series, from Hecke's results.
 - E. Hecke, *Mathematische Werke*, p. 690, as cited in Deligne–Serre (1974), p. 521; not read.
+- W. Stein, *Modular Forms, a Computational Approach*, Graduate Studies in Mathematics 79, AMS (2007), author's copy
+  <https://wstein.org/books/modform/stein-modform.pdf>: §5.1, p. 83, for the decomposition
+  $M_k(N, \varepsilon) = E_k(N, \varepsilon) \oplus S_k(N, \varepsilon)$ as modules over the Hecke algebra, for every $k$;
+  §5.3, Theorems 5.8–5.10, p. 88 (from Miyake, *Modular Forms*, Ch. 7), for the basis of $E_k(N, \varepsilon)$ of the
+  series $E_{k,\chi,\psi}(q^t)$ with $\chi\psi = \varepsilon$, which are eigenforms with $T_p$-eigenvalue
+  $\chi(p) + \psi(p)\, p^{k-1}$ (the coefficient of $q^p$), and for $k = 2$, $\varepsilon = 1$ the forms
+  $E_2(q) - t E_2(q^t)$, with eigenvalue $1 + p$.
