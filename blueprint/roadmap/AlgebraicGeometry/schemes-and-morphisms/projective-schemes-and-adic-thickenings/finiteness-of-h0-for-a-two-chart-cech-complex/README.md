@@ -1,4 +1,4 @@
-# Finiteness of H⁰ for a two-chart Čech complex
+# Finiteness of H0 for a two-chart Cech complex
 
 ## Two Chart Cech
 

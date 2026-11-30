@@ -1,4 +1,4 @@
-# Abelian schemes and relative Poincaré families
+# Abelian schemes and relative Poincare families
 
 ## Abelian Schemes
 
