@@ -16,7 +16,9 @@ public import Mathlib.GroupTheory.Index
 
 For $\mathbb{Z}$-submodules $L_1 \subseteq L_2$ of a real normed space with $L_1 \ne 0$ and
 finite index $d = [L_2 : L_1]$, the first minima satisfy
+
 $$\lambda(L_2) \le \lambda(L_1) \le d\, \lambda(L_2).$$
+
 The first inequality holds because every nonzero vector of $L_1$ lies in $L_2$; the second because
 $d\, x \in L_1$ for every $x \in L_2$. Applied to the period lattices of an isogeny of complex
 abelian varieties, for the norm of the Riemann form, these are the two inequalities of Lemme 3.4
@@ -41,6 +43,7 @@ private lemma bddBelow_norm_image (L : Submodule ℤ E) :
 form). Let $E$ be a real normed space and $L_1 \subseteq L_2$ two $\mathbb{Z}$-submodules of $E$
 with $L_1 \ne 0$, such that $L_1$ has finite index $d = [L_2 : L_1]$ in $L_2$. Let $\lambda(L)$
 be the first minimum, the infimum of the norms of the nonzero vectors of $L$. Then
+
 $$\lambda(L_2) \le \lambda(L_1) \le d\, \lambda(L_2).$$
 
 The first inequality holds because the nonzero vectors of $L_1$ are nonzero vectors of $L_2$. For
