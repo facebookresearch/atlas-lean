@@ -136,9 +136,7 @@ theorem euler_ofExactMiddle (N : ModuleCat.{u} R)
     rw [LinearMap.range_zero]
     have hl : Module.length R (⊥ : Submodule R (A c)) = 0 :=
       Module.length_eq_zero_iff.mpr inferInstance
-    rw [hl]
-    rw [ENat.toNat_zero]
-    rfl
+    simpa only [hl, ENat.toNat_zero, Nat.cast_zero]
   rw [hr, mul_zero] at hsum
   have hχ₁ := euler_as_sum R h₁ c ((le_max_left _ _).trans (le_max_left _ _))
   have hχ₂ := euler_as_sum R h₂ c (le_max_right _ _)
