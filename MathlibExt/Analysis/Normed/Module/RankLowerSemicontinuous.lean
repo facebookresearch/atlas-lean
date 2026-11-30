@@ -37,6 +37,7 @@ Mathlib's `ContinuousLinearMap.isOpen_injective`.
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., proof of Proposition 4.1, which uses
   the openness of the full-rank conditions on linear maps.
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
