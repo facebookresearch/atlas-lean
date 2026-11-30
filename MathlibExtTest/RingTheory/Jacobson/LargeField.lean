@@ -25,8 +25,8 @@ example {k : Type} [Field k] (hk : ℵ₀ < #k) : IsJacobsonRing (MvPolynomial �
     (MvPolynomial.X : ℕ → MvPolynomial ℕ k) (MvPolynomial.adjoin_range_X) ?_).2
   simpa using hk
 
-/-- The residue fields of a polynomial ring in countably many variables over an uncountable field
-are algebraic. -/
+/-- The residue fields at maximal ideals of a polynomial ring in countably many variables over an
+uncountable field `k` are algebraic over `k`. -/
 example {k : Type} [Field k] (hk : ℵ₀ < #k) (m : Ideal (MvPolynomial ℕ k)) (hm : m.IsMaximal) :
     Algebra.IsAlgebraic k (MvPolynomial ℕ k ⧸ m) :=
   (Algebra.isAlgebraic_quotient_and_isJacobsonRing_of_lift_mk_lt (k := k)
