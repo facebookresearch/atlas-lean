@@ -9,7 +9,7 @@
   ],
   "schema_version": 2,
   "upstream": {
-    "commit": "290ce6981c6a215c5892666d549a63ed130bd178",
+    "commit": "92300bc3895250360f182835464d589958b470c2",
     "repository": "fairinternal/formal-math"
   }
 }
