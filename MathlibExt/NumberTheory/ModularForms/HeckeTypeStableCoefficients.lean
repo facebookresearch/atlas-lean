@@ -29,23 +29,14 @@ namespace ModularForm
 
 variable {N p : ℕ} {k : ℤ}
 
--- A matrix of `Γ₀(N)` whose lower right entry is `p` modulo `N`, for `p` prime to `N`.
-theorem exists_mem_Gamma0_eq [NeZero N] (hp : p.Prime) (hpN : ¬ p ∣ N) :
-    ∃ σ : SL(2, ℤ), σ ∈ Gamma0 N ∧ ((σ 1 1 : ℤ) : ZMod N) = p := by
-  have hu : IsUnit (p : ZMod N) := by
-    rw [ZMod.isUnit_iff_coprime]
-    exact (Nat.Prime.coprime_iff_not_dvd hp).2 hpN
-  obtain ⟨σ, hσ⟩ := gamma0Units_surjective N hu.unit
-  refine ⟨σ, σ.2, ?_⟩
-  have := congrArg (fun u : (ZMod N)ˣ => (u : ZMod N)) hσ
-  simpa [gamma0Units, Gamma0Map] using this
-
 -- On a form of type `(k, ε)`, `T_p f = U_p f + ε(p) f ∣[k] (p 0; 0 1)`.
 theorem coe_heckeTGamma1_of_hasNebentypus [NeZero N] (hp : p.Prime) (hpN : ¬ p ∣ N)
     {ε : DirichletCharacter ℂ N}
     {f : ModularForm ((Gamma1 N).map (SpecialLinearGroup.mapGL ℝ)) k} (hf : HasNebentypus ε f) :
     ⇑(heckeTGamma1 hp f) = heckeU k p ⇑f + ε (p : ZMod N) • (⇑f ∣[k] heckeDiagMatrix p) := by
-  obtain ⟨σ, hσ, hσp⟩ := exists_mem_Gamma0_eq hp hpN
+  obtain ⟨σ, hσ, hσp⟩ : ∃ σ : SL(2, ℤ), σ ∈ Gamma0 N ∧ ((σ 1 1 : ℤ) : ZMod N) = p :=
+    ⟨_, (CuspForm.gammaLift N (CuspForm.unitOfPrimeNotDvd hp hpN)).2,
+      CuspForm.gammaLift_apply_11 hp hpN⟩
   rw [heckeTGamma1, coe_doubleCosetMap_eq_sum _ _ f
     ((CuspForm.doubleCoset_diag_Gamma1_eq hp hpN).trans
       (CuspForm.image_heckeSetGamma1_eq_iUnion hp hpN hσ hσp))
