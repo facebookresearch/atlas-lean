@@ -3,7 +3,7 @@
 nodes of the graph still to expand.
 
     python3 scripts/next_task.py [-n N] [--json] [--graph] [--tasks FILE_OR_URL] [--priorities FILE_OR_URL]
-                                 [--repo OWNER/NAME]
+                                 [--repo OWNER/NAME] [--domain NODE_ID_START]... [--type statement|proof|graph|all]
 
 The site publishes tasks.json: the articles Autoform finds ready to state or to prove (docs/BLUEPRINT.md,
 What the tools own), as `autoform work list --json` lists them on the last main build, with the commit they come
@@ -45,6 +45,21 @@ the two commits differ, as the pull requests merged since tasks.json's commit wo
 misses. A pull request takes a node when its title, body or branch name holds the node id
 (`Logic/modal-logic/epistemic-logic/common-knowledge`), or the path of its page, as a whole word. Of the free ones it
 prints the next N too, by priority, highest first, then in graph-tasks.json's order.
+
+--domain and --type narrow what it prints. They apply after the pull requests are matched against every task and
+every node, so a name is as specific as it is among all the tasks (an end two tasks' declarations share still takes
+neither, even when only one of them is shown), and the counts of all the tasks and nodes stay as they are. --domain
+names an area of the graph by the start of its node ids: a subject, a field or a node id (`Biology`,
+`Biology/population-genetics`), each part a text without spaces around it. A task or a node is in it when its node id
+is that, or starts with it and a slash; the parts are compared without regard to case, so `biology` names `Biology`
+too. Given more than once, it keeps the tasks and nodes of any of them. It names node ids only, not the Lean library
+or namespace a declaration is in. --type statement or proof prints only the statements still to write or only the
+proofs; graph prints only the nodes to expand, reading graph-tasks.json as --graph does, and no ready task; all
+prints both, as --graph does. --graph goes with no other --type. With either option, --json adds a `selection`: the
+domains, the type (the --type given, `all` with --graph alone, or else `formalization`, the statements and the
+proofs) and the ready, taken and free counts of the tasks it narrows to; and, with the nodes to expand, a
+`graph.selection` with the to_expand, taken and free counts of the nodes it narrows to. Of those it prints the next N
+as above, N of the tasks and N of the nodes.
 
 Reading the open pull requests uses GitHub GraphQL when GH_TOKEN (or GITHUB_TOKEN) is set, so a pull request
 closing on an earlier page does not shift the remaining pages. Without a token the open list still uses REST
@@ -699,6 +714,22 @@ def ordered(items: list[dict], priorities: dict | None = None) -> list[dict]:
     return sorted(items, key=lambda item: (item.get("phase") != "statement", -priority(item, priorities)))
 
 
+def domain(text: str) -> str:
+    """A --domain: a node id or the start of one that ends before a slash, each part a nonempty text without spaces
+    around it, as priorities.json names its areas."""
+    if any(part == "" or part.strip() != part for part in text.split("/")):
+        raise argparse.ArgumentTypeError("expected a node id or the start of one, such as Biology or "
+                                         "Biology/population-genetics")
+    return text
+
+
+def within(node_id: str, domains: list[str]) -> bool:
+    """Whether *node_id* is one of *domains* or under one: its first parts are the parts of a domain, compared without
+    regard to case. With no domains, every node id is."""
+    parts = node_id.casefold().split("/")
+    return not domains or any(parts[:len(names)] == names for names in (name.casefold().split("/") for name in domains))
+
+
 def positive(text: str) -> int:
     if not text.isdigit() or int(text) < 1:
         raise argparse.ArgumentTypeError("expected a positive whole number")
@@ -717,27 +748,55 @@ def main(argv: list[str] | None = None) -> int:
                         help=f"the repository whose pull requests take tasks (default {REPOSITORY})")
     parser.add_argument("--graph", action="store_true",
                         help="also print the next nodes of the graph still to expand, the graph-building tasks")
+    parser.add_argument("--domain", action="append", type=domain, default=[], metavar="NODE_ID_START",
+                        help="print only the tasks and nodes whose node id is this or starts with it and a slash, "
+                             "such as Biology or Biology/population-genetics, without regard to case; give it more "
+                             "than once for several")
+    parser.add_argument("--type", choices=("statement", "proof", "graph", "all"),
+                        help="print only the statements to write, only the proofs, only the nodes to expand (graph), "
+                             "or the tasks and the nodes (all, as --graph does)")
     args = parser.parse_args(argv)
-    if args.graph and args.repo != REPOSITORY:
+    if args.graph and args.type not in (None, "all"):
+        parser.error(f"--graph prints the tasks and the nodes to expand, as --type all does, so it does not go with "
+                     f"--type {args.type}")
+    kind = args.type or ("all" if args.graph else None)
+    with_graph = kind in ("graph", "all")
+    if with_graph and args.repo != REPOSITORY:
         # The graph is this repository's, so its pull requests are the ones that take its nodes.
-        parser.error("--graph lists this repository's graph, so it reads this repository's pull requests, not --repo")
+        parser.error(f"{'--graph' if args.graph else '--type ' + kind} lists this repository's graph, so it reads this "
+                     "repository's pull requests, not --repo")
+    narrowed = bool(args.domain) or args.type is not None
+    domains: list[str] = []
+    for name in args.domain:
+        if all(name.casefold() != other.casefold() for other in domains):
+            domains.append(name)
+    phases = {"statement": ("statement",), "proof": ("proof",), "graph": ()}.get(kind, ("statement", "proof"))
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or None
     source = args.priorities if args.priorities is not None else str(PRIORITIES) if PRIORITIES.is_file() else None
     try:
         tasks = load_tasks(args.tasks)
-        graph = load_graph(tasks) if args.graph else []
+        graph = load_graph(tasks) if with_graph else []
         priorities = None if source is None else load_priorities(source)
         pulls = pull_requests(args.repo, tasks.get("commit_date"), token)
     except Failure as failure:
         print(f"error: {shown(failure)}", file=sys.stderr)
         return 1
+    # Every task and every node is matched, whatever --domain and --type keep: they only narrow what is printed.
     held = taken(tasks["items"], pulls)
     free = [item for item in ordered(tasks["items"], priorities) if item["node_id"] not in held]
-    chosen = free[:args.count]
+
+    def kept(item: dict) -> bool:
+        return item["phase"] in phases and within(item["node_id"], domains)
+
+    picked = [item for item in tasks["items"] if kept(item)]
+    picked_free = [item for item in free if kept(item)]
+    chosen = picked_free[:args.count]
     graph_held = graph_taken(graph, pulls) if graph else {}
     graph_free = sorted((item for item in graph if item["node_id"] not in graph_held),
                         key=lambda item: -priority(item, priorities))
-    graph_chosen = graph_free[:args.count]
+    graph_picked = [item for item in graph if within(item["node_id"], domains)]
+    graph_picked_free = [item for item in graph_free if within(item["node_id"], domains)]
+    graph_chosen = graph_picked_free[:args.count]
     if args.json:
         report = {
             "tasks": args.tasks, "commit": tasks.get("commit"), "commit_date": tasks.get("commit_date"),
@@ -746,19 +805,35 @@ def main(argv: list[str] | None = None) -> int:
             "priority": {item["node_id"]: priority(item, priorities) for item in chosen},
             "taken_by": [{"node_id": node_id, "pull_requests": numbers} for node_id, numbers in held.items()],
         }
-        if args.graph:
+        if narrowed:
+            report["selection"] = {
+                "domains": domains, "type": kind or "formalization", "ready": len(picked),
+                "taken": sum(item["node_id"] in held for item in picked), "free": len(picked_free),
+            }
+        if with_graph:
             report["graph"] = {
                 "to_expand": len(graph), "taken": len(graph_held), "free": len(graph_free),
                 "next": [dict(item, priority=priority(item, priorities)) for item in graph_chosen],
                 "taken_by": [{"node_id": node_id, "pull_requests": numbers}
                              for node_id, numbers in graph_held.items()],
             }
+            if narrowed:
+                report["graph"]["selection"] = {
+                    "to_expand": len(graph_picked),
+                    "taken": sum(item["node_id"] in graph_held for item in graph_picked),
+                    "free": len(graph_picked_free),
+                }
         print(json.dumps(report, indent=2))  # ASCII only, so no character of the list reaches the terminal unescaped.
         return 0
     # The list comes from a download or a file: its fields are shown escaped.
     commit = shown((tasks.get("commit") or "")[:12]) or "an unrecorded commit"
     print(f"{len(tasks['items'])} ready tasks at {commit}; pull requests take {len(held)} of them, so {len(free)} "
           "are free.")
+    under = f" under {', '.join(map(shown, domains))}" if domains else ""
+    if narrowed and kind != "graph":
+        what = {"statement": "statements to write", "proof": "proofs"}.get(kind, "tasks")
+        print(f"Selected the {what}{under}: {len(picked)} ready; pull requests take "
+              f"{sum(item['node_id'] in held for item in picked)} of them, so {len(picked_free)} are free.")
     if not tasks.get("commit_date"):
         print("This task list records no commit date, so pull requests merged since it was computed are not read.")
     print(f"Priorities from {shown(source)}." if source is not None else
@@ -769,9 +844,13 @@ def main(argv: list[str] | None = None) -> int:
               f"  article      {shown(item.get('article_path'))}\n  priority     {shown(priority(item, priorities))}")
     if chosen:
         print("\nTo take one, open a draft pull request that names its article id (CONTRIBUTING.md, Picking a task).")
-    if args.graph:
+    if with_graph:
         print(f"\n{len(graph)} nodes to expand; pull requests take {len(graph_held)} of them, so {len(graph_free)} "
               "are free.")
+        if narrowed:
+            print(f"Selected the nodes{under}: {len(graph_picked)} to expand; pull requests take "
+                  f"{sum(item['node_id'] in graph_held for item in graph_picked)} of them, so "
+                  f"{len(graph_picked_free)} are free.")
         for item in graph_chosen:
             print(f"\nexpand: {shown(item.get('title'))}\n  node         {shown(item['node_id'])}\n"
                   f"  page         {shown(item.get('page'))}\n  article      {shown(item['article_path'])}\n"

@@ -1054,5 +1054,249 @@ class Graph(unittest.TestCase):
         self.assertIn("Read its page's `## Expansion` section first", out)
 
 
+def placed(number: int, phase: str, declaration: str, node_id: str) -> dict:
+    """A task at *node_id*, elsewhere in the graph than Algebra."""
+    return dict(item(number, phase, declaration), node_id=node_id, article_path=f"blueprint/roadmap/{node_id}.md")
+
+
+# Tasks in three areas. #31 and #32 end with one name, in two areas and two phases; #33 is held by its article id;
+# the Algebra tasks are statements, which come before every proof, so they are the first N of all the tasks.
+AREAS = [
+    item(41, "statement", "Ext.alg1"),
+    item(42, "statement", "Ext.alg2"),
+    item(43, "statement", "Ext.alg3"),
+    placed(31, "statement", "BioExt.Pop.fixation_time", "Biology/population-genetics/fixation"),
+    placed(32, "proof", "ChemExt.Kinetics.fixation_time", "Chemistry/kinetics/fixation"),
+    placed(33, "proof", "BioExt.Pop.drift", "Biology/population-genetics/drift"),
+    placed(34, "proof", "BioExt.Epi.r0_bound", "Biology/epidemiology/r0"),
+    placed(35, "proof", "BioExt.PopX.other", "Biology/population-genetics-extra/other"),
+    placed(36, "proof", "BioXExt.thing", "BiologyX/thing"),
+    placed(37, "statement", "BioExt.Pop.wright", "Biology/population-genetics/wright"),
+]
+AREA_TASKS = dict(TASKS, items=AREAS)
+AREA_PULLS = [
+    # The last component that #31 and #32 share, in code: it would take either alone, so it takes neither.
+    pull(51, title="Prove `fixation_time`", body=None),
+    pull(52, body=f"Tasks: {AREAS[5]['article_id']}"),
+]
+AREA_GRAPH = dict(GRAPH, nodes=[
+    node("Biology/population-genetics/selection"),
+    node("Biology/epidemiology/sir"),         # an open pull request's branch names it
+    node("Chemistry/kinetics/rates"),
+    node("BiologyX/other"),
+])
+AREA_GRAPH_PULLS = [pull(53, "Graph work", "", branch="expand/Biology/epidemiology/sir")]
+
+
+def areas(*args: str, graph: bool = False) -> tuple[int, dict | str, str]:
+    """next_task.py on AREA_TASKS (and AREA_GRAPH when *graph*), with JSON read back when it printed JSON."""
+    site = Site(tasks=AREA_TASKS, open_pages=(AREA_PULLS + AREA_GRAPH_PULLS,), merged={})
+    site.pages[next_task.GRAPH_TASKS] = json.dumps(AREA_GRAPH).encode()
+    code, out, err = run(site, *args, env=TOKEN)
+    return code, (json.loads(out) if code == 0 and "--json" in args else out), err
+
+
+def ids(rows: list[dict]) -> list[str]:
+    return [row["node_id"] for row in rows]
+
+
+def refused(site: Site, *args: str) -> tuple[object, str]:
+    """The exit code with which next_task.py's arguments stop it, and what it printed to say why."""
+    err = io.StringIO()
+    with mock.patch.object(next_task, "request", site), mock.patch.dict(os.environ, TOKEN, clear=True), \
+            redirect_stdout(io.StringIO()), redirect_stderr(err):
+        try:
+            next_task.main(list(args))
+        except SystemExit as stop:
+            return stop.code, err.getvalue()
+    return None, err.getvalue()
+
+
+class Selecting(unittest.TestCase):
+    def test_an_end_two_areas_share_stays_ambiguous_when_only_one_is_selected(self) -> None:
+        for args in (("--domain", "Biology"), ("--domain", "Chemistry"), ("--type", "statement"),
+                     ("--type", "proof"), ("--domain", "Biology", "--type", "statement")):
+            code, result, err = areas("--json", "-n", "20", *args)
+            self.assertEqual((code, err), (0, ""), args)
+            shown = ids(result["next"])
+            self.assertNotIn("Biology/population-genetics/fixation", ids(result["taken_by"]), args)
+            self.assertNotIn("Chemistry/kinetics/fixation", ids(result["taken_by"]), args)
+            self.assertTrue({"Biology/population-genetics/fixation", "Chemistry/kinetics/fixation"} & set(shown), args)
+        # Matched against the selected tasks alone, the name would have taken each of them: the selection must not
+        # be what the pull requests are matched against.
+        self.assertEqual(next_task.taken([AREAS[3]], AREA_PULLS), {"Biology/population-genetics/fixation": [51]})
+        self.assertEqual(next_task.taken([AREAS[4]], AREA_PULLS), {"Chemistry/kinetics/fixation": [51]})
+
+    def test_a_task_held_by_its_article_id_stays_out_of_its_domain(self) -> None:
+        code, result, _ = areas("--json", "-n", "20", "--domain", "Biology/population-genetics")
+        self.assertEqual(code, 0)
+        self.assertNotIn("Biology/population-genetics/drift", ids(result["next"]))
+        self.assertIn({"node_id": "Biology/population-genetics/drift", "pull_requests": [52]}, result["taken_by"])
+        self.assertEqual(result["selection"], {"domains": ["Biology/population-genetics"], "type": "formalization",
+                                               "ready": 3, "taken": 1, "free": 2})
+
+    def test_the_selection_is_made_before_the_first_n_are_taken(self) -> None:
+        # The three Algebra statements are the first three of all the tasks.
+        code, result, _ = areas("--json", "-n", "3")
+        self.assertEqual(ids(result["next"]), ["Algebra/t41", "Algebra/t42", "Algebra/t43"])
+        code, result, _ = areas("--json", "-n", "3", "--domain", "Biology")
+        self.assertEqual(code, 0)
+        # Statements first, then proofs, in tasks.json's order, as without the selection.
+        self.assertEqual(ids(result["next"]), ["Biology/population-genetics/fixation",
+                                               "Biology/population-genetics/wright", "Biology/epidemiology/r0"])
+        self.assertEqual(sorted(result["priority"]), sorted(ids(result["next"])))
+        code, result, _ = areas("--json", "-n", "1", "--domain", "Chemistry", "--type", "proof")
+        self.assertEqual(ids(result["next"]), ["Chemistry/kinetics/fixation"])
+        # The nodes too: the first free node of all is in Biology.
+        code, result, _ = areas("--json", "-n", "1", "--type", "graph")
+        self.assertEqual(ids(result["graph"]["next"]), ["Biology/population-genetics/selection"])
+        code, result, _ = areas("--json", "-n", "1", "--type", "graph", "--domain", "Chemistry")
+        self.assertEqual(ids(result["graph"]["next"]), ["Chemistry/kinetics/rates"])
+
+    def test_a_domain_is_a_start_of_node_ids_that_ends_at_a_slash_compared_without_case(self) -> None:
+        cases = {
+            ("Biology",): ["Biology/population-genetics/fixation", "Biology/population-genetics/wright",
+                           "Biology/epidemiology/r0", "Biology/population-genetics-extra/other"],
+            ("biology",): ["Biology/population-genetics/fixation", "Biology/population-genetics/wright",
+                           "Biology/epidemiology/r0", "Biology/population-genetics-extra/other"],
+            ("Biology/population-genetics",): ["Biology/population-genetics/fixation",
+                                               "Biology/population-genetics/wright"],
+            ("Biology/epidemiology/r0",): ["Biology/epidemiology/r0"],
+            ("Bio",): [], ("Biology/population",): [], ("BiologyX",): ["BiologyX/thing"],
+            # Of several domains, in tasks.json's order, whatever the order of the domains.
+            ("Biology/epidemiology", "Chemistry"): ["Chemistry/kinetics/fixation", "Biology/epidemiology/r0"],
+        }
+        for domains, expected in cases.items():
+            args = [part for name in domains for part in ("--domain", name)]
+            code, result, err = areas("--json", "-n", "20", *args)
+            self.assertEqual((code, err), (0, ""), domains)
+            self.assertEqual(ids(result["next"]), expected, domains)
+            self.assertEqual(result["selection"]["domains"], list(domains))
+            self.assertEqual(result["selection"]["free"], len(expected), domains)
+        # A domain given twice, in any case, is one domain, as first written.
+        code, result, _ = areas("--json", "--domain", "Chemistry", "--domain", "chemistry", "--domain", "CHEMISTRY")
+        self.assertEqual(result["selection"]["domains"], ["Chemistry"])
+        self.assertEqual(ids(result["next"]), ["Chemistry/kinetics/fixation"])
+
+    def test_a_domain_that_is_no_start_of_a_node_id_is_refused_before_anything_is_read(self) -> None:
+        for name in ("", "/", "/Biology", "Biology/", "Biology//genetics", " Biology", "Biology /genetics"):
+            site = Site(tasks=AREA_TASKS)
+            code, err = refused(site, "--domain", "Chemistry", "--domain", name)
+            self.assertEqual(code, 2, name)
+            self.assertIn("expected a node id or the start of one", err, name)
+            self.assertEqual(site.read, [], name)
+        self.assertEqual(refused(Site(), "--domain")[0], 2)
+
+    def test_within(self) -> None:
+        self.assertTrue(next_task.within("Biology/a", []))
+        self.assertTrue(next_task.within("Biology/a", ["BIOLOGY"]))
+        self.assertTrue(next_task.within("Biology", ["Biology"]))
+        self.assertFalse(next_task.within("Biology", ["Biology/a"]))
+        self.assertFalse(next_task.within("BiologyX/a", ["Biology"]))
+        self.assertTrue(next_task.within("Chemistry/a", ["Biology", "Chemistry"]))
+
+    def test_a_type_keeps_one_kind_of_task(self) -> None:
+        code, result, _ = areas("--json", "-n", "20", "--type", "statement")
+        self.assertEqual(code, 0)
+        self.assertEqual(ids(result["next"]), ["Algebra/t41", "Algebra/t42", "Algebra/t43",
+                                               "Biology/population-genetics/fixation",
+                                               "Biology/population-genetics/wright"])
+        self.assertEqual(result["selection"], {"domains": [], "type": "statement", "ready": 5, "taken": 0, "free": 5})
+        self.assertNotIn("graph", result)
+        code, result, _ = areas("--json", "-n", "20", "--type", "proof", "--domain", "Biology")
+        self.assertEqual(ids(result["next"]), ["Biology/epidemiology/r0", "Biology/population-genetics-extra/other"])
+        self.assertEqual(result["selection"], {"domains": ["Biology"], "type": "proof", "ready": 3, "taken": 1,
+                                               "free": 2})
+
+    def test_type_graph_prints_only_the_nodes_and_type_all_both(self) -> None:
+        code, result, err = areas("--json", "-n", "20", "--type", "graph", "--domain", "Biology")
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual((result["next"], result["priority"]), ([], {}))
+        self.assertEqual(result["selection"], {"domains": ["Biology"], "type": "graph", "ready": 0, "taken": 0,
+                                               "free": 0})
+        graph = result["graph"]
+        self.assertEqual(ids(graph["next"]), ["Biology/population-genetics/selection"])
+        self.assertEqual(graph["selection"], {"to_expand": 2, "taken": 1, "free": 1})
+        self.assertEqual((graph["to_expand"], graph["taken"], graph["free"]), (4, 1, 3))
+        self.assertEqual(graph["taken_by"], [{"node_id": "Biology/epidemiology/sir", "pull_requests": [53]}])
+        # all is --graph, with the selection: N tasks and N nodes.
+        code, every, _ = areas("--json", "-n", "2", "--type", "all")
+        code, legacy, _ = areas("--json", "-n", "2", "--graph")
+        self.assertEqual(every.pop("selection"), {"domains": [], "type": "all", "ready": 10, "taken": 1, "free": 9})
+        self.assertEqual(every["graph"].pop("selection"), {"to_expand": 4, "taken": 1, "free": 3})
+        self.assertEqual(every, legacy)
+        self.assertEqual((len(legacy["next"]), len(legacy["graph"]["next"])), (2, 2))
+        self.assertEqual(areas("--json", "-n", "2", "--graph", "--type", "all")[1], areas("--json", "-n", "2",
+                                                                                         "--type", "all")[1])
+        # --domain with --graph keeps both kinds, as all.
+        code, result, _ = areas("--json", "--graph", "--domain", "Chemistry")
+        self.assertEqual(result["selection"]["type"], "all")
+        self.assertEqual((ids(result["next"]), ids(result["graph"]["next"])),
+                         (["Chemistry/kinetics/fixation"], ["Chemistry/kinetics/rates"]))
+
+    def test_graph_with_another_type_is_refused_before_anything_is_read(self) -> None:
+        for kind in ("statement", "proof", "graph"):
+            site = graph_site()
+            code, err = refused(site, "--graph", "--type", kind)
+            self.assertEqual(code, 2)
+            self.assertIn(f"does not go with --type {kind}", err)
+            self.assertEqual(site.read, [])
+        self.assertEqual(refused(Site(), "--type", "statements")[0], 2)
+
+    def test_the_counts_of_all_the_tasks_stay_and_the_selection_has_its_own(self) -> None:
+        code, plain, _ = areas("--json", "-n", "20", "--graph")
+        self.assertNotIn("selection", plain)
+        self.assertNotIn("selection", plain["graph"])
+        for args in (("--graph", "--domain", "Biology"), ("--type", "proof"), ("--type", "graph"),
+                     ("--type", "all", "--domain", "Nowhere"), ("--domain", "Chemistry", "--type", "statement")):
+            code, result, _ = areas("--json", "-n", "20", *args)
+            self.assertEqual(code, 0, args)
+            self.assertIn("selection", result)
+            self.assertEqual("graph" in result, "proof" not in args and "statement" not in args, args)
+            for key in ("ready", "taken", "free", "taken_by", "commit", "commit_date"):
+                self.assertEqual(result[key], plain[key], (args, key))
+            if "graph" in result:
+                for key in ("to_expand", "taken", "free", "taken_by"):
+                    self.assertEqual(result["graph"][key], plain["graph"][key], (args, key))
+        code, result, _ = areas("--json", "--domain", "Nowhere")
+        self.assertEqual((result["next"], result["selection"]["ready"], result["selection"]["free"]), ([], 0, 0))
+
+    def test_lists_from_two_builds_still_stop_a_selection(self) -> None:
+        for args in (("--type", "graph"), ("--type", "all"), ("--graph", "--domain", "Algebra")):
+            code, out, err = run(graph_site(dict(GRAPH, commit="d" * 40)), *args, env=TOKEN)
+            self.assertEqual((code, out), (1, ""), args)
+            self.assertIn("run this script again in a few minutes", err)
+        # Without the graph, it is not read.
+        site = graph_site(dict(GRAPH, commit="d" * 40))
+        self.assertEqual(run(site, "--type", "proof", env=TOKEN)[0], 0)
+        self.assertNotIn(next_task.GRAPH_TASKS, [url for url, _ in site.read])
+
+    def test_the_graph_types_read_this_repositorys_pull_requests_only(self) -> None:
+        for kind in ("graph", "all"):
+            site = graph_site()
+            code, err = refused(site, "--type", kind, "--repo", "someone/fork")
+            self.assertEqual(code, 2)
+            self.assertIn(f"--type {kind} lists this repository's graph", err)
+            self.assertEqual(site.read, [])
+        self.assertEqual(run(Site(), "--type", "proof", "--repo", REPO, env=TOKEN)[0], 0)
+
+    def test_the_text_says_what_it_selected(self) -> None:
+        code, out, _ = areas("-n", "1", "--domain", "Biology", "--domain", "Chemistry", "--type", "proof")
+        self.assertEqual(code, 0)
+        self.assertIn("10 ready tasks at cccccccccccc; pull requests take 1 of them, so 9 are free.\n"
+                      "Selected the proofs under Biology, Chemistry: 4 ready; pull requests take 1 of them, so 3 are "
+                      "free.\n", out)
+        self.assertIn("proof: Task 32", out)
+        self.assertEqual(out.count("\n  article id"), 1)
+        code, out, _ = areas("-n", "5", "--type", "graph", "--domain", "Biology")
+        self.assertNotIn("Selected the tasks", out)
+        self.assertNotIn("\n  article id", out)
+        self.assertIn("4 nodes to expand; pull requests take 1 of them, so 3 are free.\nSelected the nodes under "
+                      "Biology: 2 to expand; pull requests take 1 of them, so 1 are free.", out)
+        self.assertIn("expand: Node Biology/population-genetics/selection", out)
+        code, out, _ = areas("-n", "1")
+        self.assertNotIn("Selected", out)
+
+
 if __name__ == "__main__":
     unittest.main()
