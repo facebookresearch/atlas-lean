@@ -42,6 +42,7 @@ public import Domains.Biology.Ecology.LotkaCharacteristicRoot
 namespace WantedExt.Biology.Ecology.LotkaCharacteristicEquationWanted
 
 open MeasureTheory Filter Topology Real
+open Domains.Biology.Ecology.LotkaCharacteristicRoot (IsNetMaternity charFun)
 
 /-- The characteristic function at a complex argument, `∫ e^{-za} φ(a) da`. -/
 noncomputable def charFunComplex (φ : ℝ → ℝ) (z : ℂ) : ℂ :=
