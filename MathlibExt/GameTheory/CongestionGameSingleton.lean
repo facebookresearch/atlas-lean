@@ -23,16 +23,18 @@ choose a resource `s i : R`, `loadOf s r` counts the players on `r`, and with af
 
 This module embeds that model in the congestion games of `MathlibExt.GameTheory.PotentialGame`
 (Rosenthal 1973), in which a strategy uses an arbitrary set of resources:
-`CongestionGame.singleton d` is the congestion game in which every player chooses a resource `r`
-and uses exactly `{r}`, a resource used by `k` players costing each of them `d r k`. Its loads and
-costs are those of the singleton model, its social cost with affine delays is
+`CongestionGame.singleton d` is the symmetric singleton game in which every player chooses a
+resource `r` and uses exactly `{r}`, a resource used by `k` players costing each of them `d r k`.
+Its loads and costs are those of the singleton model, its social cost with affine delays is
 `CongestionPoA`'s `socialCost`, and the deviation hypothesis of `congestion_poa` says that no
 player of the embedded game lowers its cost by switching to its resource in the profile it is
 compared with. Results on general congestion games with finitely many players (and, where
 the statement needs it, finitely many resources), such as Rosenthal's theorem
 (`CongestionGame.isExactPotential_potential`) and, for nonnegative affine coefficients, the
-price of anarchy `5/2` of `MathlibExt.GameTheory.AffineCongestionGame`, therefore apply to
-singleton games.
+upper bound `5/2` on the price of anarchy of `MathlibExt.GameTheory.AffineCongestionGame`,
+therefore apply to singleton games. The bound is not tight for the symmetric singleton games,
+whose worst-case price of anarchy of pure Nash equilibria with nonnegative affine delays is
+precisely `4/3` (Roughgarden, Example 2.10).
 
 ## Main results
 
@@ -48,7 +50,7 @@ singleton games.
 * R. W. Rosenthal, "A class of games possessing pure-strategy Nash equilibria",
   Int. J. Game Theory 2 (1973), 65–67.
 * T. Roughgarden, "Intrinsic robustness of the price of anarchy", J. ACM 62(5) (2015),
-  Article 32, Example 2.5.
+  Article 32, Examples 2.5 and 2.10.
 -/
 
 namespace MathlibExt.GameTheory.PotentialGame.CongestionGame
@@ -116,15 +118,17 @@ theorem socialCost_singleton {n : ℕ} (a b : R → ℝ) (s : Fin n → R) :
   intro i _
   rfl
 
-/-- The deviation hypothesis of `congestion_poa` for player `i`: in the singleton game with
-affine delays `a e k + b e`, player `i` does not lower its cost by switching to `opt i`. -/
-theorem cost_le_cost_update_singleton_iff {n : ℕ} (a b : R → ℝ) (s opt : Fin n → R)
-    (i : Fin n) :
+/-- In the singleton game with affine delays `a e * k + b e`, player `i` does not lower
+its cost by switching to `r` exactly when `a (s i) * loadOf s (s i) + b (s i) ≤ a r *
+loadOf (Function.update s i r) r + b r`, the deviation hypothesis of `congestion_poa` for `i`
+at `r = opt i`. -/
+theorem cost_le_cost_update_singleton_iff {n : ℕ} (a b : R → ℝ) (s : Fin n → R)
+    (i : Fin n) (r : R) :
     (singleton fun e k => a e * k + b e).cost i s ≤
-        (singleton fun e k => a e * k + b e).cost i (Function.update s i (opt i)) ↔
+        (singleton fun e k => a e * k + b e).cost i (Function.update s i r) ↔
       a (s i) * (MathlibExt.GameTheory.CongestionGame.loadOf s (s i) : ℝ) + b (s i) ≤
-        a (opt i) * (MathlibExt.GameTheory.CongestionGame.loadOf
-          (Function.update s i (opt i)) (opt i) : ℝ) + b (opt i) := by
+        a r * (MathlibExt.GameTheory.CongestionGame.loadOf
+          (Function.update s i r) r : ℝ) + b r := by
   simp only [cost_singleton, Function.update_self]
   rfl
 
