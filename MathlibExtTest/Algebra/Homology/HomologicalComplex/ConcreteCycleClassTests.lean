@@ -139,6 +139,7 @@ example : middleClass ≠ boundaryClass := by
 example : (K.sc 1).g noncyclePoint ≠ 0 := by
   change (K.d 1 ((ComplexShape.down ℕ).next 1)).hom noncyclePoint ≠ 0
   rw [show (ComplexShape.down ℕ).next 1 = 0 from ChainComplex.next_nat_succ 0, d10]
+  change (1 : ℚ) ≠ 0
   exact one_ne_zero
 
 example : detector.hom (moduleCatCycleClass K 1 ((2 : ℚ) • middlePoint)
