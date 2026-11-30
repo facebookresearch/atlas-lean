@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.Enumerative.FenceTilingSum
+public import MathlibExt.Combinatorics.Enumerative.FenceTilingWeightNormalization
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
@@ -224,68 +224,31 @@ private theorem activitySum_rec {R : Type*} [CommSemiring R] (x : R) (m : ℕ) :
     show 2 * (m + 1) + 1 - 2 = 2 * m + 1 by omega, add_assoc, ← mul_add, vacancies]
   ring
 
--- The value of a half-square depends on its zero-based cell index.
-private def cellFactor {R : Type*} (a b : R) (i : ℕ) : R := if i % 2 = 0 then a else b
-
-private def fullBoardWeight {R : Type*} [CommSemiring R] (a b : R) (n : ℕ) : R :=
-  ∏ k ∈ range (2 * n), cellFactor a b (k / 2)
-
-private theorem fullBoardWeight_succ {R : Type*} [CommSemiring R] (a b : R) (n : ℕ) :
-    fullBoardWeight a b (n + 1) = fullBoardWeight a b n * cellFactor a b n ^ 2 := by
-  unfold fullBoardWeight
+private theorem fenceTilingWeight_empty_succ {R : Type*} [CommSemiring R] (a b : R) (n : ℕ) :
+    fenceTilingWeight a b (n + 1) ∅ =
+      fenceTilingWeight a b n ∅ * (if n % 2 = 0 then a else b) ^ 2 := by
+  simp only [fenceTilingWeight, image_empty, union_empty, sdiff_empty]
   rw [show 2 * (n + 1) = (2 * n + 1) + 1 by omega, prod_range_succ, prod_range_succ,
     show (2 * n + 1) / 2 = n by omega, show (2 * n) / 2 = n by omega, pow_two, mul_assoc]
 
--- Each fence covers an a-post and a b-post. The two sets of posts are disjoint,
--- so multiplying back the total weight of all posts restores the full board weight.
-private theorem fenceTilingWeight_mul_activity {K : Type*} [Field K] {a b : K}
-    (hab : a * b ≠ 0) {n : ℕ} {F : Finset ℕ} (hF : F ∈ legalStarts (n - 1)) :
-    fenceTilingWeight a b n F = fullBoardWeight a b n * (a * b)⁻¹ ^ F.card := by
-  obtain ⟨hbound, hgap, _⟩ := mem_legalStarts.mp hF
-  let P := F ∪ F.image (· + 2)
-  let w := fun k : ℕ => cellFactor a b (k / 2)
-  have hsub : P ⊆ range (2 * n) := by
-    intro k hk
-    rw [mem_range]
-    rcases mem_union.mp hk with hk | hk
-    · have := hbound k hk
-      omega
-    · obtain ⟨j, hj, rfl⟩ := mem_image.mp hk
-      have := hbound j hj
-      omega
-  have hdisj : Disjoint F (F.image (· + 2)) := by
-    rw [disjoint_left]
-    intro k hk h
-    obtain ⟨j, hj, rfl⟩ := mem_image.mp h
-    exact hgap j hj hk
-  have hprod : ∏ k ∈ P, w k = (a * b) ^ F.card := by
-    dsimp only [P]
-    rw [prod_union hdisj, prod_image (fun j _ k _ h => by omega), ← prod_mul_distrib]
-    have hpair (k : ℕ) : w k * w (k + 2) = a * b := by
-      dsimp [w, cellFactor]
-      by_cases h : k / 2 % 2 = 0
-      · rw [ite_eq_left h, ite_eq_right (by omega)]
-      · rw [ite_eq_right h, ite_eq_left (by omega), mul_comm]
-    simp only [hpair, prod_const]
-  have h := prod_sdiff (f := w) hsub
-  rw [hprod] at h
-  change fenceTilingWeight a b n F * (a * b) ^ F.card = fullBoardWeight a b n at h
-  rw [inv_pow, ← div_eq_mul_inv, eq_div_iff (pow_ne_zero _ hab)]
-  exact h
-
 private theorem noFreeBifenceTilingSum_eq_activity {K : Type*} [Field K] {a b : K}
     (hab : a * b ≠ 0) (n : ℕ) :
-    noFreeBifenceTilingSum a b n = fullBoardWeight a b n * activitySum (a * b)⁻¹ (n - 1) := by
+    noFreeBifenceTilingSum a b n = fenceTilingWeight a b n ∅ * activitySum (a * b)⁻¹ (n - 1) := by
   rw [noFreeBifenceTilingSum_eq_sum, activitySum, mul_sum]
-  exact sum_congr rfl fun _ hF => fenceTilingWeight_mul_activity hab hF
+  apply sum_congr rfl
+  intro F hF
+  have htiling : F ∈ fenceTilings n := by
+    have h := mem_legalStarts.mp hF
+    simp only [fenceTilings, mem_filter, mem_powerset, Finset.subset_iff, mem_range]
+    exact ⟨fun k hk => by have := h.1 k hk; omega, h.2.1⟩
+  rw [inv_pow, ← div_eq_mul_inv, eq_div_iff (pow_ne_zero _ hab)]
+  exact fenceTilingWeight_mul_pow_card_eq_empty a b htiling
 
 -- The uncovered half-cells of a given set of starts can be enumerated on a small board.
 private theorem smallWeight {R : Type*} [CommSemiring R] (a b : R) (n : ℕ) (F U : Finset ℕ)
     (h : range (2 * n) \ (F ∪ F.image (· + 2)) = U) :
-    fenceTilingWeight a b n F = ∏ k ∈ U, cellFactor a b (k / 2) := by
-  unfold fenceTilingWeight
-  rw [h]
-  rfl
+    fenceTilingWeight a b n F = ∏ k ∈ U, if k / 2 % 2 = 0 then a else b := by
+  rw [fenceTilingWeight, h]
 
 /-- **Two cells with no free bifence.** For weights $a,b$ in a commutative semiring, the
 weighted sum is $a^2 b^2 + 2ab$: there is one all-half-square tiling and two one-fence tilings. -/
@@ -296,7 +259,7 @@ public theorem noFreeBifenceTilingSum_two {R : Type*} [CommSemiring R] (a b : R)
   simp (disch := decide) only [sum_insert, sum_singleton]
   rw [smallWeight a b 2 ∅ {0, 1, 2, 3} (by decide),
     smallWeight a b 2 {0} {1, 3} (by decide), smallWeight a b 2 {1} {0, 2} (by decide)]
-  simp (disch := decide) only [prod_insert, prod_singleton, cellFactor, ite_eq_left, ite_eq_right]
+  simp (disch := decide) only [prod_insert, prod_singleton, ite_eq_left, ite_eq_right]
   ring
 
 /-- **Three cells with no free bifence.** For weights $a,b$ in a commutative semiring, an
@@ -314,7 +277,7 @@ public theorem noFreeBifenceTilingSum_three {R : Type*} [CommSemiring R] (a b : 
     smallWeight a b 3 {3} {0, 1, 2, 4} (by decide),
     smallWeight a b 3 {0, 3} {1, 4} (by decide),
     smallWeight a b 3 {1, 2} {0, 5} (by decide)]
-  simp (disch := decide) only [prod_insert, prod_singleton, cellFactor, ite_eq_left, ite_eq_right]
+  simp (disch := decide) only [prod_insert, prod_singleton, ite_eq_left, ite_eq_right]
   ring
 
 /-- **Recurrence for weighted tilings with no free bifence.** Let $a$ and $b$ be nonzero elements
@@ -355,14 +318,14 @@ public theorem noFreeBifenceTilingSum_rec {K : Type*} [Field K] {a b : K} (ha : 
       noFreeBifenceTilingSum_eq_activity hab (k + 1),
       show k + 3 - 1 = k + 2 by omega, show k + 2 - 1 = k + 1 by omega,
       show k + 1 - 1 = k by omega, activitySum_rec,
-      fullBoardWeight_succ a b (k + 2), fullBoardWeight_succ a b (k + 1)]
+      fenceTilingWeight_empty_succ a b (k + 2), fenceTilingWeight_empty_succ a b (k + 1)]
     by_cases he : Even (k + 3)
     · have h := Nat.even_iff.mp he
-      simp only [ite_eq_left he, cellFactor, ite_eq_right (show (k + 2) % 2 ≠ 0 by omega),
+      simp only [ite_eq_left he, ite_eq_right (show (k + 2) % 2 ≠ 0 by omega),
         ite_eq_left (show (k + 1) % 2 = 0 by omega)]
       field_simp
     · have h := mt Nat.even_iff.mpr he
-      simp only [ite_eq_right he, cellFactor, ite_eq_left (show (k + 2) % 2 = 0 by omega),
+      simp only [ite_eq_right he, ite_eq_left (show (k + 2) % 2 = 0 by omega),
         ite_eq_right (show (k + 1) % 2 ≠ 0 by omega)]
       field_simp
 
