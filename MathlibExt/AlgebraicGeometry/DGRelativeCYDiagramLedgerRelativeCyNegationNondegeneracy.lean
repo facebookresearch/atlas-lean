@@ -28,8 +28,6 @@ component is the original component followed by the target's negation isomorphis
   Calabi–Yau structure (Definition 4.11).
 -/
 
-namespace WantedExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerWanted
-
 open CategoryTheory Opposite
 open CochainComplex.HomComplex
 open MathlibExt.DGSource
@@ -43,18 +41,36 @@ open MathlibExt.Algebra.Homology.RelativeCyclicGluing
 
 universe u
 
+namespace MathlibExt.CategoryTheory.DGModuleUniversalConeModels
+
+private theorem negatedModuleMap_component {k : Type u} [Field k] {C : DGCat k}
+    {M N : RightModule k C} (a : M ⟶ N) (x : Cᵒᵖ) :
+    moduleComponent (negatedModuleMap a) x = moduleComponent a x ≫ (negationIso _).hom := by
+  rw [negationIso, Preadditive.comp_neg, Category.comp_id]
+  ext1 r
+  simp only [HomologicalComplex.neg_f_apply, moduleComponent, Cocycle.homOf, Cocycle.mk,
+    DGNatTrans.dgApp_eq_dgClosedHom, ← DGFunctor.dgApp_homEquivDGCycles_apply,
+    negatedModuleMap, Equiv.apply_symm_apply, Submodule.coe_neg, map_neg]
+  exact Cochain.neg_v _ _ _ _
+
+/-- **Component of a negated DG-module identity.** Over a field, the negation of the identity
+of a right DG module evaluates at each object of the opposite DG category to minus the identity
+of the module's cochain complex at that object. -/
+public theorem moduleComponent_negatedModuleMap_id {k : Type u} [Field k] {C : DGCat k}
+    (M : RightModule k C) (x : Cᵒᵖ) :
+    moduleComponent (negatedModuleMap (𝟙 M)) x = -(𝟙 (M.toEnrichedFunctor.obj x)) := by
+  have hid : moduleComponent (𝟙 M) x = 𝟙 _ := (moduleEvaluationFunctor x).map_id M
+  rw [negatedModuleMap_component, hid, Category.id_comp, negationIso]
+
 private theorem quasiIso_negatedModuleMap {k : Type u} [Field k] {C : DGCat k}
     {M N : RightModule k C} (a : M ⟶ N) (x : Cᵒᵖ) :
     QuasiIso (moduleComponent (negatedModuleMap a) x) ↔ QuasiIso (moduleComponent a x) := by
-  have h : moduleComponent (negatedModuleMap a) x = moduleComponent a x ≫ (negationIso _).hom := by
-    rw [negationIso, Preadditive.comp_neg, Category.comp_id]
-    ext1 r
-    simp only [HomologicalComplex.neg_f_apply, moduleComponent, Cocycle.homOf, Cocycle.mk,
-      DGNatTrans.dgApp_eq_dgClosedHom, ← DGFunctor.dgApp_homEquivDGCycles_apply,
-      negatedModuleMap, Equiv.apply_symm_apply, Submodule.coe_neg, map_neg]
-    exact Cochain.neg_v _ _ _ _
-  rw [h]
+  rw [negatedModuleMap_component]
   exact quasiIso_iff_comp_right _ _
+
+end MathlibExt.CategoryTheory.DGModuleUniversalConeModels
+
+namespace WantedExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerWanted
 
 /-- Multiplication by -1 preserves the three actual module quasi-isomorphisms. -/
 public theorem relative_cy_negation_nondegeneracy (k : Type u) [Field k] (A B : DGCat k)
