@@ -16,6 +16,8 @@ point that is the limit of an interior orbit is a Nash equilibrium; (d) a stable
 stable) rest point is a Nash equilibrium. Part (b) follows from the asymptotic stability of
 every ESS (a strict Nash equilibrium is an ESS), recorded in
 `WantedExt.Biology.Ecology.BoundaryESSStabilityWanted`; it is restated here as a corollary.
+Part (c), `isNash_of_tendsto`, is proved in
+`Domains.Biology.Ecology.EvolutionaryFolkTheoremIsNashOfTendsto`.
 
 The simplex, replicator field and solution predicate are shared with
 `WantedExt.Biology.Ecology.BoundaryESSStabilityWanted`. The related interior-ESS development
@@ -29,6 +31,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Ecology.EvolutionaryFolkTheoremLyapunovStable
 public import WantedExt.Biology.Ecology.BoundaryESSStabilityWanted
+public import Domains.Biology.Ecology.EvolutionaryFolkTheoremIsNashOfTendsto
 
 @[expose] public section
 
@@ -62,14 +65,5 @@ public theorem_wanted IsStrictNash.asymptoticallyStable {A : Matrix ι ι ℝ} {
     (h : IsStrictNash A p) :
     IsLyapunovStable A p ∧ ∃ δ > 0, ∀ x : ℝ → ι → ℝ, IsReplicatorSolution A x →
       x 0 ∈ simplex ι → ‖x 0 - p‖ < δ → Tendsto x atTop (𝓝 p)
-
-/-- **Folk theorem (c)** (Hofbauer and Sigmund 2003, §2.3). For every payoff matrix `A`, if a
-solution `x` of the replicator equation starts at an interior state (`x 0 ∈ Δ` and `x 0 i > 0`
-for all `i`) and converges to `p` as `t → ∞`, then `p` is a Nash equilibrium of `A`.
-
-Source: Hofbauer and Sigmund (2003), §2.3, p. 482. -/
-public theorem_wanted isNash_of_tendsto {A : Matrix ι ι ℝ} {x : ℝ → ι → ℝ} {p : ι → ℝ}
-    (hx : IsReplicatorSolution A x) (hx₀ : x 0 ∈ simplex ι) (hpos : ∀ i, 0 < x 0 i)
-    (hlim : Tendsto x atTop (𝓝 p)) : IsNash A p
 
 end WantedExt.Biology.Ecology.EvolutionaryFolkTheoremWanted
