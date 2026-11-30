@@ -141,7 +141,8 @@ private lemma detector_word : detector mappedWord = 1 := by
   change (exteriorPower.oneEquiv ℚ A
     (exteriorPower.ιMulti ℚ 1 (fun _ => E01))) e1 0 * e1 1 = 1
   rw [exteriorPower.oneEquiv_ιMulti]
-  rfl
+  rw [E01_e1]
+  norm_num [e0, e1]
 
 private def decodeZero : target.X 0 →ₗ[ℚ] N :=
   (TensorProduct.lid ℚ N).toLinearMap.comp
@@ -156,8 +157,14 @@ private lemma decodeZero_tmul (a : ⋀[ℚ]^0 A) (m : N) :
   rfl
 
 private lemma boundary_coordinate : decodeZero boundaryWord 0 = -1 := by
-  rw [boundaryWord, map_neg, decodeZero_tmul, exteriorPower.zeroEquiv_ιMulti, one_smul]
-  rfl
+  have ht : decodeZero (exteriorPower.ιMulti ℚ 0 Fin.elim0 ⊗ₜ[ℚ] (e0 : N)) =
+      (e0 : N) := by
+    exact (decodeZero_tmul (exteriorPower.ιMulti ℚ 0 Fin.elim0) (e0 : N)).trans
+      (by rw [exteriorPower.zeroEquiv_ιMulti, one_smul])
+  have hn : decodeZero boundaryWord = -(e0 : N) :=
+    (decodeZero.map_neg (exteriorPower.ιMulti ℚ 0 Fin.elim0 ⊗ₜ[ℚ] (e0 : N))).trans
+      (congrArg Neg.neg ht)
+  exact congrArg (fun v : N => v 0) hn
 
 example : E01 * E01 = 0 := nilpotent
 
@@ -203,11 +210,21 @@ private lemma naturality_value :
     detector
       ((((coefficientComplexFunctor ℚ A).map twice).f 1).hom
         (((α.app N).f 1).hom input)) = 2 := by
-  dsimp only [α, coefficientRestrictionNatTrans]
-  rw [restriction_input, mappedWord, coefficientComplexFunctor_map_f_tmul]
-  simp [detector, mappedWord, twice, smul_apply, LieModuleHom.id_apply,
-    LinearMap.comp_apply, TensorProduct.map_tmul, TensorProduct.lid_tmul,
-    operatorCoordinate, vectorCoordinate, E01, e1]
+  change detector (((coefficientComplexMap ℚ A N twice).f 1).hom
+    ((restriction.f 1).hom input)) = 2
+  have hr := congrArg
+    (fun a : target.X 1 => detector (((coefficientComplexMap ℚ A N twice).f 1).hom a))
+      restriction_input
+  have hm : ((coefficientComplexMap ℚ A N twice).f 1).hom mappedWord =
+      (2 : ℚ) • mappedWord := by
+    have hmap := coefficientComplexMap_f_tmul ℚ A N twice 1
+      (exteriorPower.ιMulti ℚ 1 (fun _ => E01)) (e1 : N)
+    exact hmap.trans (TensorProduct.tmul_smul (2 : ℚ)
+      (exteriorPower.ιMulti ℚ 1 (fun _ => E01)) (e1 : N))
+  have hv : detector ((2 : ℚ) • mappedWord) = 2 :=
+    (detector.map_smul (2 : ℚ) mappedWord).trans
+      ((congrArg (fun q : ℚ => (2 : ℚ) • q) detector_word).trans (by norm_num))
+  exact hr.trans ((congrArg detector hm).trans hv)
 
 example :
     detector

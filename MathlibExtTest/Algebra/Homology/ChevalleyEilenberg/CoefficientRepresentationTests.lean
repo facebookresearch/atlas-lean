@@ -185,10 +185,12 @@ private lemma coordinate_one (a : ⋀[ℤ]^1 Mat) :
 private lemma coordinate_two_inv (a : ⋀[ℤ]^2 Mat) :
     (signedCoordinates 2).inv.hom a = a := by
   have hp : (-1 : ℤˣ) ^ 2 = 1 := by decide
-  have he : signedCoordinates 2 = Iso.refl (chainObject ℤ Mat 2) := by
-    rw [signedCoordinates, hp, one_smul]
+  have he : ((-1 : ℤˣ) ^ 2) • Iso.refl (canonical.X 2) =
+      Iso.refl (canonical.X 2) :=
+    (congrArg (fun z : ℤˣ => z • Iso.refl (canonical.X 2)) hp).trans
+      (one_smul ℤˣ (Iso.refl (canonical.X 2)))
   have hv := congrArg
-    (fun e : canonical.X 2 ≅ chainObject ℤ Mat 2 => e.inv.hom a) he
+    (fun e : canonical.X 2 ≅ canonical.X 2 => e.inv.hom a) he
   exact hv
 
 private lemma transported_word :
@@ -220,7 +222,10 @@ example : transportedData.d 1 transportWord ≠ 0 := by
   intro hz
   have h := congrArg (fun a : ⋀[ℤ]^1 Mat => decodeOne a 0 0) hz
   have h1 := congrArg (fun a : Mat => a 0 0) transported_boundary_value
-  have hzero : decodeOne (0 : ⋀[ℤ]^1 Mat) 0 0 = 0 := by simp
+  have hdecode : decodeOne (0 : ⋀[ℤ]^1 Mat) = (0 : Mat) :=
+    (exteriorPower.oneEquiv ℤ Mat).map_zero
+  have hzero : decodeOne (0 : ⋀[ℤ]^1 Mat) 0 0 = 0 :=
+    congrArg (fun a : Mat => a 0 0) hdecode
   exact (by decide : (1 : ℤ) ≠ 0) (h1.symm.trans (h.trans hzero))
 
 example : transportedData.d 1 ≠ differential ℤ Mat 1 := by
