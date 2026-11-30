@@ -33,6 +33,9 @@ formula over all integers, not just in its interpretation with nonnegative color
   INTEGERS 26 (2026), Article A22, Section 1.1.
 * The Laurent coefficient shift uses the same approach as the modular version
   `centralTrinomial_cast_eq_coeff` in `MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModP`.
+
+The inherited theorem docstring has two stale locators: read "Section 4" as "Section 3" for
+Djadi–Belbachir, and "Definitions" as "Section 1.1" for Kohen.
 -/
 
 namespace MathlibExt.NumberTheory.DelannoyTriangleWanted
@@ -45,9 +48,9 @@ term of `(a x⁻¹ + b + a x)ⁿ`
 
 Source: Chahinaze Djadi and Hacène Belbachir,
 "Congruence Properties for the Delannoy Triangle
-Coefficients", Section 3; Nadav Kohen, *Density and
+Coefficients", Section 4; Nadav Kohen, *Density and
 Symmetry in the Generalized Motzkin Numbers Modulo p*,
-INTEGERS 26 (2026), Article A22, Section 1.1. -/
+INTEGERS 26 (2026), Article A22, Definitions. -/
 public theorem centralTrinomial_eq_generalizedCentralTrinomial
     (a b : ℤ) (n : ℕ) :
     MetaMathlibExt.centralTrinomial a b n =
