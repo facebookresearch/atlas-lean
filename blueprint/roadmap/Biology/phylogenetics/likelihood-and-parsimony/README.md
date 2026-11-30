@@ -7,6 +7,11 @@ Character-based computation on a given tree: Felsenstein's pruning algorithm for
 - [Maximum-likelihood ancestral reconstruction](maximum-likelihood-ancestral-reconstruction/README.md)
 - [PhyloCSF coding classifier](phylocsf-coding-classifier/README.md)
 - [Evolutionary conservation scores](evolutionary-conservation-scores/README.md)
+- [Hardwired and softwired parsimony complexity](hardwired-and-softwired-parsimony-complexity/README.md)
+- [Microergodicity of Ornstein–Uhlenbeck tree models](microergodicity-of-ornstein-uhlenbeck-tree-models/README.md)
+- [Ornstein–Uhlenbeck trait evolution on trees](ornstein-uhlenbeck-trait-evolution-on-trees/README.md)
+
+- [Generalized pruning on subsplit DAGs](generalized-pruning-on-subsplit-dags/README.md)
 - [Ancestral genome linearization](ancestral-genome-linearization/README.md)
 - [Direct optimization for tree alignment](direct-optimization-for-tree-alignment/README.md)
 - [Indels as missing data in maximum likelihood](indels-as-missing-data-in-maximum-likelihood/README.md)
