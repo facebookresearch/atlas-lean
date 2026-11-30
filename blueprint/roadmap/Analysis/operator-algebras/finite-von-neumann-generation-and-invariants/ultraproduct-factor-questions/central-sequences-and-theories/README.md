@@ -1,0 +1,12 @@
+# Central sequences, Gamma and McDuff factors
+
+Literature labels are the dated source assessment on each question, not proof credit.
+
+- [Problem 15: Gamma ultraproducts of non-Gamma factors](gamma-ultraproducts-of-non-gamma-factors.md) (Open (source-reported))
+- [Problem 16: Distinct theories of non-Gamma factors](distinct-theories-of-non-gamma-factors.md) (Solved (source-reported))
+- [Problem 17: Non-inner-amenable group factors and free group theories](non-inner-amenable-group-factors-and-free-group-theories.md) (Solved (source-reported))
+- [Problem 18: Distinct theories of Connes-embeddable super McDuff factors](distinct-theories-of-connes-embeddable-super-mcduff-factors.md) (Solved (source-reported))
+- [Problem 19: Elementary equivalence and uniform super McDuffness](elementary-equivalence-and-uniform-super-mcduffness.md) (Resolution claimed (separable case))
+- [Problem 20: Distinct theories of Gamma non-McDuff factors](distinct-theories-of-gamma-non-mcduff-factors.md) (Solved (source-reported))
+- [Problem 21: Super McDuffness of Thompson’s group factor](super-mcduffness-of-thompson-s-group-factor.md) (Open (source-reported))
+- [Problem 22: McDuffness of tensor factors](mcduffness-of-tensor-factors.md) (Open (source-reported))
