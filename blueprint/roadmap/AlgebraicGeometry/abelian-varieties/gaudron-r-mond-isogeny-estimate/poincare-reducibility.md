@@ -1,6 +1,6 @@
 # Poincaré's complete reducibility theorem
 
-Let $A$ be an [abelian variety](../abelian-scheme.md) over a perfect field $k$. An abelian variety is
+Let $A$ be an [abelian variety](../abelian-schemes/abelian-scheme.md) over a perfect field $k$. An abelian variety is
 simple if it is nonzero and has no abelian subvariety other than $0$ and itself. Then there are
 simple abelian subvarieties $A_1, \dots, A_n$ of $A$ such that the addition map
 
@@ -40,7 +40,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Abelian scheme](../abelian-scheme.md), for abelian varieties over $k$
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over $k$
 - [Isogenies of abelian schemes](../isogenies-of-abelian-schemes.md)
 
 ## Proof depends on
