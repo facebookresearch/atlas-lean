@@ -222,7 +222,9 @@ theorem bayesPosterior_gaussianPDFReal {p : ℝ} (hp₀ : 0 < p) (hp₁ : p < 1)
   field_simp
   ring
 
-/-- Clearing the denominator of `bayesPosterior`. -/
+/-- Clearing the denominator of `bayesPosterior`: for `p ∈ (0, 1)` (`hp₀`, `hp₁`) and functions
+with `f₀ x > 0` (`h₀`) and `f₁ x > 0` (`h₁`),
+`bayesPosterior p f₀ f₁ x * (p * f₁ x + (1 - p) * f₀ x) = p * f₁ x`. -/
 theorem bayesPosterior_mul_add {p : ℝ} (hp₀ : 0 < p) (hp₁ : p < 1) {f₀ f₁ : ℝ → ℝ} {x : ℝ}
     (h₀ : 0 < f₀ x) (h₁ : 0 < f₁ x) :
     bayesPosterior p f₀ f₁ x * (p * f₁ x + (1 - p) * f₀ x) = p * f₁ x := by
@@ -240,8 +242,9 @@ theorem setIntegral_gaussianReal_eq {m : ℝ} {s : ℝ≥0} (hs : s ≠ 0) {A : 
   rw [← integral_indicator hA, integral_gaussianReal_eq_integral_smul hs]
   rfl
 
-/-- **The Bayes posterior integrates the mixture correctly**: against the mixture
-`p N(m₁, s) + (1 - p) N(m₀, s)`, the integral of the posterior over `A` is `p N(m₁, s)(A)`. -/
+/-- **The Bayes posterior integrates the mixture correctly**: for `p ∈ (0, 1)` (`hp₀`, `hp₁`),
+`s ≠ 0` (`hs`) and measurable `A` (`hA`), against the mixture `p N(m₁, s) + (1 - p) N(m₀, s)`,
+the integral of the posterior over `A` is `p N(m₁, s)(A)`. -/
 theorem bayesPosterior_gaussian_mixture {p : ℝ} (hp₀ : 0 < p) (hp₁ : p < 1) (m₀ m₁ : ℝ)
     {s : ℝ≥0} (hs : s ≠ 0) {A : Set ℝ} (hA : MeasurableSet A) :
     p * ∫ x in A, bayesPosterior p (gaussianPDFReal m₀ s) (gaussianPDFReal m₁ s) x
@@ -281,9 +284,10 @@ theorem bayesPosterior_gaussian_mixture {p : ℝ} (hp₀ : 0 < p) (hp₁ : p < 1
     linear_combination this
   · simp [hx]
 
-/-- **The Bayes posterior is a version of `P(Y = 1 | Z)`.** Let `Y` be a binary label with
-`p = P(Y = 1) ∈ (0, 1)`, and let `Z` have law `N(m_y, s)`, `s ≠ 0`, conditionally on `Y = y`.
-Then for every measurable `A`, `∫_{Z ∈ A} q(Z) dP = P(Y = 1, Z ∈ A)` for
+/-- **The Bayes posterior is a version of `P(Y = 1 | Z)`.** Let `P` be a probability measure,
+`Y` a measurable binary label (`hY`) with `p = P(Y = 1) ∈ (0, 1)`, and let `Z` be measurable
+(`hZ`) with law `N(m_y, s)`, `s ≠ 0`, conditionally on `Y = y`. Then for every measurable `A`,
+`∫_{Z ∈ A} q(Z) dP = P(Y = 1, Z ∈ A)` for
 `q = bayesPosterior p (gaussianPDFReal m₀ s) (gaussianPDFReal m₁ s)`. -/
 theorem setIntegral_bayesPosterior_eq_measureReal_inter {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {Y : Ω → Bool} {Z : Ω → ℝ}
@@ -332,8 +336,8 @@ theorem setIntegral_bayesPosterior_eq_measureReal_inter {Ω : Type*} [Measurable
 /-! ### Attenuation and its correction -/
 
 /-- **Attenuation of the logistic slope**: adding independent measurement error of variance `vu`
-to the class-conditional variance `v` multiplies the discriminant slope by the reliability ratio
-`attenuationFactor v vu = v / (v + vu)`. -/
+to a nonzero class-conditional variance `v` (`hv`) multiplies the discriminant slope by the
+reliability ratio `attenuationFactor v vu = v / (v + vu)`. -/
 theorem discriminantSlope_add_eq_attenuationFactor_mul (μ₀ μ₁ : ℝ) {v vu : ℝ} (hv : v ≠ 0) :
     discriminantSlope μ₀ μ₁ (v + vu) = attenuationFactor v vu * discriminantSlope μ₀ μ₁ v := by
   rw [discriminantSlope, discriminantSlope, attenuationFactor]
@@ -355,9 +359,10 @@ theorem discriminantIntercept_add_slope_mul_midpoint (p μ₀ μ₁ v : ℝ) :
   rw [discriminantIntercept]
   ring
 
-/-- **Slope attenuation for logistic errors-in-variables.** Let `Y` be a binary label with
-`p = P(Y = 1) ∈ (0, 1)`. Given `Y = y`, let the true regressor `X ~ N(μ_y, v)` (`v ≠ 0`) and the
-measurement error `U ~ N(0, vu)` be independent, and observe `W = X + U`. With
+/-- **Slope attenuation for logistic errors-in-variables.** Let `P` be a probability measure and
+`Y` a measurable binary label (`hY`) with `p = P(Y = 1) ∈ (0, 1)`. Given `Y = y`, let the
+measurable true regressor `X ~ N(μ_y, v)` (`hX`, `v ≠ 0`) and the measurable measurement error
+`U ~ N(0, vu)` (`hU`) be independent, and observe `W = X + U`. With
 `β = discriminantSlope μ₀ μ₁ v` and `ρ = attenuationFactor v vu`:
 
 1. `P(Y = 1 | X) = σ(discriminantIntercept p μ₀ μ₁ v + β X)`, an exact logistic model in `X`;
@@ -368,8 +373,7 @@ measurement error `U ~ N(0, vu)` be independent, and observe `W = X + U`. With
 Items 1 and 2 are stated as versions of the conditional probabilities: their integrals over
 `{X ∈ A}`, respectively `{W ∈ A}`, are `P(Y = 1, X ∈ A)`, respectively `P(Y = 1, W ∈ A)`.
 
-Item 3 is slope deattenuation, not regression calibration: `E[X | W]` is not linear in `W` for
-this mixture (see the module docstring). -/
+Item 3 is slope deattenuation, not regression calibration. -/
 theorem logistic_errorsInVariables_attenuation {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {Y : Ω → Bool} {X U : Ω → ℝ}
     (hY : Measurable Y) (hX : Measurable X) (hU : Measurable U)
