@@ -30,6 +30,10 @@ This file studies the quotient `cs_κ / sn_κ` of the model functions `Alexandro
   (`√κ cot (√κ t)`) and `modelCos_div_modelSin_of_neg` (`√(-κ) cosh (√(-κ) t) / sinh (√(-κ) t)`).
 * `AlexandrovGeometry.tendsto_modelCos_div_modelSin_sub_inv`: `cs_κ t / sn_κ t - 1 / t → 0` as
   `t → 0⁺`.
+
+## References
+
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section

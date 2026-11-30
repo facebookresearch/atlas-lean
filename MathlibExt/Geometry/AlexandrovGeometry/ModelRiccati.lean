@@ -36,6 +36,7 @@ the general comparison theorems of `MathlibExt.Analysis.ODE.RiccatiComparison`. 
 
 * J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Springer, 2018, Theorem 11.6 (in
   dimension one).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
