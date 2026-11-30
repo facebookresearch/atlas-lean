@@ -12,7 +12,7 @@ space $A^G$, $X$ is compact; so $\tau(X)$ is compact, hence closed in the Hausdo
 ## Depends on
 
 - [Cellular automata between subshifts over a group](cellular-automata-on-groups.md)
-- [Subshifts over a countable group](subshifts-on-groups.md)
+- [Subshifts over monoids and groups](subshifts-on-groups.md)
 
 ## Proof depends on
 

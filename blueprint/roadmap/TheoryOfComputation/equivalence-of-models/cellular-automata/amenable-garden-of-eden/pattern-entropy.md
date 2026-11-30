@@ -6,20 +6,20 @@ $$
 h_{\mathcal F}(X)=\limsup_{n\to\infty}\frac{\log |X_{F_n}|}{|F_n|},
 $$
 
-where $\log$ is the natural logarithm. Since $1\le |X_{F_n}|\le |A|^{|F_n|}$, this is a real number between $0$ and $\log|A|$.
+where $\log$ is the natural logarithm. The entropy satisfies $h_{\mathcal F}(X)\le\log|A|$.
 
-No closedness or shift invariance is required of $X$. The fixed sequence is part of this definition; no assertion of sequence-independence or existence of a true limit is needed here. The empty set is excluded, so there is no convention for $\log0$ hidden in the definition. This is a pattern-counting quantity, not measure-theoretic entropy of an unspecified probability measure.
+The set $X$ need not be closed or shift-invariant. The fixed sequence $\mathcal F$ is part of the definition.
 
 ## Depends on
 
-- [Configurations on groups](../group-foundations/group-configurations.md)
-- [Finite patterns](../group-foundations/finite-patterns-and-cylinders.md)
+- [Configurations and translation shifts](../group-foundations/group-configurations.md)
+- [Finite patterns and cylinders](../group-foundations/finite-patterns-and-cylinders.md)
 - [Right Følner sequences](right-folner-sequences.md)
 
 ## Proof depends on
 
-None; this page defines the quantity and records its immediate counting bounds.
+None; this page defines the quantity and records the entropy upper bound.
 
 ## Sources
 
-- T. Ceccherini-Silberstein and M. Coornaert, *The Garden of Eden theorem: old and new*, [arXiv:1707.08898v2](https://arxiv.org/abs/1707.08898v2), §5.2, equation (5.12) and Remark 5.9. The nonempty-set restriction makes all logarithms in this development ordinary real logarithms.
+- T. Ceccherini-Silberstein and M. Coornaert, *The Garden of Eden theorem: old and new*, [arXiv:1707.08898v2](https://arxiv.org/abs/1707.08898v2), §5.2, equation (5.12), the entropy bound immediately following it, and Remark 5.9.

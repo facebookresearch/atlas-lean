@@ -10,7 +10,8 @@ all other coordinates free. Neither a group structure nor a topology is needed f
 ## Pattern convention for cellular automata
 
 For a countable group $G$ and a finite nonempty alphabet $A$, a *pattern* of support $\Omega$ means simply a
-function $p:\Omega\to A$. The notation $\operatorname{supp}(p)$ names this chosen finite domain, not a set of
+function $p:\Omega\to A$. Write $\mathcal P(G,A)$ for the set of all such patterns, with their finite supports.
+The notation $\operatorname{supp}(p)$ names this chosen finite domain, not a set of
 nondefault coordinates. Every such pattern extends to a configuration, so it specifies a nonempty cylinder.
 This unbundled notation also describes Mathlib's `Pattern`: after choosing a default letter, extend $p$ by that
 letter outside $\Omega$; restrict the resulting `config` field to `support` to recover $p$. The default letter is

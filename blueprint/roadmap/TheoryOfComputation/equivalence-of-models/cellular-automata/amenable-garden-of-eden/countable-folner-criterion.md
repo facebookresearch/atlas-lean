@@ -10,7 +10,7 @@ Conversely, given a finite $K\subseteq G$ and $\varepsilon>0$, choose one suffic
 
 ## Depends on
 
-- [Amenable groups](../../../../GroupTheory/geometric-group-theory/amenable-groups/is-amenable.md)
+- [Amenable group (Følner condition)](../../../../GroupTheory/geometric-group-theory/amenable-groups/is-amenable.md)
 - [Right Følner sequences](right-folner-sequences.md)
 
 ## Proof depends on
@@ -19,4 +19,6 @@ None beyond these definitions and the diagonal choice over an enumeration of a c
 
 ## Sources
 
-- T. Ceccherini-Silberstein and M. Coornaert, *The Garden of Eden theorem: old and new*, [arXiv:1707.08898v2](https://arxiv.org/abs/1707.08898v2), §5.1, Definition 5.1 and equations (5.1)–(5.3). The proof above explicitly translates that right-sequence convention to the left finite-set convention used by the linked amenability page.
+- T. G. Ceccherini-Silberstein, A. Machì and F. Scarabotti, *Amenable groups and cellular automata*, [Annales de l'Institut Fourier 49(2) (1999), 673–685](https://aif.centre-mersenne.org/item/10.5802/aif.1686.pdf), §4, Theorem 2, p. 678: the left finite-set Følner characterization of amenability.
+- T. Ceccherini-Silberstein and M. Coornaert, *Linear cellular automata: Garden of Eden Theorem, L-surjunctivity and group rings*, [Algebra and Discrete Mathematics, no. 2 (2006), 22–35](https://nasplib.isofts.kiev.ua/server/api/core/bitstreams/d5c6ca51-12ac-4ca5-a89c-1c130a55836b/content), §1.4, pp. 26–27: left- and right-invariant means and the countable Følner-sequence characterization.
+- T. Ceccherini-Silberstein and M. Coornaert, *The Garden of Eden theorem: old and new*, [arXiv:1707.08898v2](https://arxiv.org/abs/1707.08898v2), §5.1, Definition 5.1 and equations (5.1)–(5.3) for the right-sequence convention, Example 5.2 for finite groups, and the closing paragraph on p. 18 for the invariant-measure definition of amenability.

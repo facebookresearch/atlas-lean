@@ -15,8 +15,8 @@ Start with [group foundations](../group-foundations/README.md), then follow the 
 
 ## Packing local losses
 
-- [Separated covering sets](separated-covering-sets.md)
-- [Existence of separated coverings](existence-of-separated-coverings.md)
+- [$E$-tilings of groups](separated-covering-sets.md)
+- [Existence of $E$-tilings](existence-of-separated-coverings.md)
 - [Positive density of interior tiles](positive-density-of-tiles.md)
 - [A missing pattern on each tile forces an entropy gap](missing-pattern-entropy-gap.md)
 - [Proper nonempty subshifts have an entropy gap](proper-subshift-entropy-gap.md)
@@ -37,4 +37,4 @@ Start with [group foundations](../group-foundations/README.md), then follow the 
 
 ## Sources
 
-- T. Ceccherini-Silberstein and M. Coornaert, *The Garden of Eden theorem: old and new*, [arXiv:1707.08898v2](https://arxiv.org/abs/1707.08898v2), §§3–5. Each statement gives its own locator and proof prerequisites.
+- T. Ceccherini-Silberstein and M. Coornaert, *The Garden of Eden theorem: old and new*, [arXiv:1707.08898v2](https://arxiv.org/abs/1707.08898v2), §§3–5.

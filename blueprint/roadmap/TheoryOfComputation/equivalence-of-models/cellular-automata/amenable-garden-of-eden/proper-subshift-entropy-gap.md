@@ -1,6 +1,6 @@
 # Proper nonempty subshifts have an entropy gap
 
-Let $G$ be a countable group with a right Følner sequence $\mathcal F$, let $A$ be a finite nonempty alphabet, and let $X\subsetneq A^G$ be a nonempty [subshift](../group-foundations/subshifts-on-groups.md). Then
+Let $G$ be a countable group with a right Følner sequence $\mathcal F=(F_n)$, let $A$ be a finite nonempty alphabet, and let $X\subsetneq A^G$ be a nonempty [subshift](../group-foundations/subshifts-on-groups.md). Then
 
 $$
 h_{\mathcal F}(X)<\log|A|.
@@ -13,15 +13,15 @@ Choose $y\notin X$. Closedness and the cylinder basis give a finite set $E$ with
 
 ## Depends on
 
-- [Subshifts on groups](../group-foundations/subshifts-on-groups.md)
-- [Pattern entropy](pattern-entropy.md)
+- [Subshifts over monoids and groups](../group-foundations/subshifts-on-groups.md)
+- [Pattern entropy along a Følner sequence](pattern-entropy.md)
 
 ## Proof depends on
 
 - [Finite patterns and cylinders](../group-foundations/finite-patterns-and-cylinders.md)
 - [Product topology](../../../../Topology/topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md)
-- [Existence of separated coverings](existence-of-separated-coverings.md)
-- [Missing-pattern entropy gap](missing-pattern-entropy-gap.md)
+- [Existence of $E$-tilings](existence-of-separated-coverings.md)
+- [A missing pattern on each tile forces an entropy gap](missing-pattern-entropy-gap.md)
 
 ## Sources
 

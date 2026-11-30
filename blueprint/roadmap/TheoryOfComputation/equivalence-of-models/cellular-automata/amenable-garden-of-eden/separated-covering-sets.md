@@ -1,6 +1,6 @@
-# Separated covering sets
+# $E$-tilings of groups
 
-Let $G$ be a countable group and $\varnothing\ne E\subseteq G$ finite. An **$E$-tiling**, in the convention used here, is a subset $T\subseteq G$ such that the translates $tE$ for $t\in T$ are pairwise disjoint and there is a finite set $E'\subseteq G$ with
+Let $G$ be a countable group and $\varnothing\ne E\subseteq G$ finite. An **$E$-tiling** is a subset $T\subseteq G$ such that the translates $tE$ for $t\in T$ are pairwise disjoint and there is a finite set $E'\subseteq G$ with
 
 $$
 G=\bigcup_{t\in T}tE'.

@@ -1,6 +1,6 @@
 # Entropy of the full shift
 
-For a countable group $G$, a finite nonempty alphabet $A$, and a [right Følner sequence](right-folner-sequences.md) $\mathcal F$, the [pattern entropy](pattern-entropy.md) of the full shift is
+For a countable group $G$, a finite nonempty alphabet $A$, and a [right Følner sequence](right-folner-sequences.md) $\mathcal F=(F_n)$, the [pattern entropy](pattern-entropy.md) of the full shift is
 
 $$
 h_{\mathcal F}(A^G)=\log|A|.
@@ -9,11 +9,11 @@ $$
 
 ## Proof sketch
 
-Every pattern on $F_n$ extends to a configuration by filling the complement with a fixed letter of $A$. Thus $|(A^G)_{F_n}|=|A|^{|F_n|}$, and every normalized logarithm in the defining sequence equals $\log|A|$. For a one-letter alphabet both sides are zero; finite groups and the trivial group require no exception.
+Every pattern on $F_n$ extends to a configuration by filling the complement with a fixed letter of $A$. Thus $|(A^G)_{F_n}|=|A|^{|F_n|}$, and every normalized logarithm in the defining sequence equals $\log|A|$.
 
 ## Depends on
 
-- [Pattern entropy](pattern-entropy.md)
+- [Pattern entropy along a Følner sequence](pattern-entropy.md)
 
 ## Proof depends on
 
