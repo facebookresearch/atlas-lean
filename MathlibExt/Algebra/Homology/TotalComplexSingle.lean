@@ -180,41 +180,13 @@ theorem ιTotal_comp_singleMapTotalIsoUpNat_hom
   rw [HomologicalComplex₂.ι_totalDesc]
   rfl
 
-/-- Let C be preadditive with a zero object and finite coproducts. Let L be a nonnegative cochain
-complex, B its componentwise degree-zero bicomplex and e : Tot(B) ≅ L. For j ∈ ℕ, ι_{j,0} ≫
-e.hom_j is the canonical identification from the degree-zero term of the single complex on L_j
-to L_j. -/
-@[reassoc]
-theorem ιTotal_comp_singleMapTotalIsoUpNat_hom_single
-    (L : CochainComplex C ℕ) (j : ℕ) :
-    HomologicalComplex₂.ιTotal
-        (singleMapBicomplexFunctorUpNat.obj L)
-        (ComplexShape.up ℕ) j 0 j (Nat.add_zero j) ≫
-      (singleMapTotalIsoUpNat L).hom.f j =
-        (HomologicalComplex.singleObjXSelf
-          (ComplexShape.up ℕ) 0 (L.X j)).hom := by
-  unfold singleMapTotalIsoUpNat
-  dsimp only [HomologicalComplex.Hom.isoOfComponents_hom_f]
-  rw [HomologicalComplex₂.ι_totalDesc]
-  rfl
+/-- Compatibility spelling used by existing single-total clients. The canonical up-shape
+summand rewrite is ιTotal_comp_singleMapTotalIsoUpNat_hom and its one reassociated law. -/
+alias ιTotal_comp_singleMapTotalIsoUpNat_hom_single := ιTotal_comp_singleMapTotalIsoUpNat_hom
 
-/-- Let C be preadditive with a zero object and finite coproducts. Let L be a nonnegative chain
-complex, B its componentwise degree-zero bicomplex and e : Tot(B) ≅ L. For j ∈ ℕ, ι_{j,0} ≫
-e.hom_j is the canonical identification from the degree-zero term of the single complex on L_j
-to L_j. -/
-@[reassoc]
-theorem ιTotal_comp_singleMapTotalIsoDownNat_hom_single
-    (L : ChainComplex C ℕ) (j : ℕ) :
-    HomologicalComplex₂.ιTotal
-        (singleMapBicomplexFunctorDownNat.obj L)
-        (ComplexShape.down ℕ) j 0 j (Nat.add_zero j) ≫
-      (single₀MapTotalIso L).hom.f j =
-        (HomologicalComplex.singleObjXSelf
-          (ComplexShape.down ℕ) 0 (L.X j)).hom := by
-  unfold single₀MapTotalIso
-  dsimp only [HomologicalComplex.Hom.isoOfComponents_hom_f]
-  rw [HomologicalComplex₂.ι_totalDesc]
-  rfl
+/-- Compatibility spelling used by existing single-total clients. The canonical down-shape
+summand rewrite is ιTotal_comp_single₀MapTotalIso_hom and its one reassociated law. -/
+alias ιTotal_comp_singleMapTotalIsoDownNat_hom_single := ιTotal_comp_single₀MapTotalIso_hom
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Let C be preadditive with a zero object and finite coproducts. For a map f : L → L′ of
