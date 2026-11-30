@@ -16,8 +16,6 @@ open MetaMathlibExt
 
 namespace OesterleProp2PsiCoefficientsTest
 
-#check @norm_convolution_liouville_le_sqrt_mul_zetaTwoSqCoeffs
-
 -- At `n = 1` the bound reads `|a 1| ≤ z 1`.
 example {N : ℕ} {a : ℕ → ℂ} (ha1 : a 1 = 1)
     (hmul : ∀ m n : ℕ, m.Coprime n → a (m * n) = a m * a n)

@@ -24,15 +24,10 @@ coefficients of `ζ(2s)²`
 
 ## Proof
 
-`ψ` is multiplicative. At a prime `p` the power series `∑_k ψ(p^k) X^k` is the inverse of
-`(1 - a_p X + p X²)(1 + a_p X + p X²) = (1 - α² X²)(1 - β² X²)`, with `α + β = a_p`, `αβ = p`,
-`|α| = |β| = √p` (as `a_p` is real and `|a_p| ≤ 2√p`), and of `1 - a_p² X²` when `p ∣ N`. So
-`ψ(p^k) = 0` for odd `k` and `|ψ(p^{2m})| ≤ (m + 1) p^m = √(p^{2m}) z(p^{2m})`
-(`MetaMathlibExt.liouvilleTwistLocalFactor_coeff`); multiplicativity gives `|ψ(n)| ≤ √n z(n)`.
-
-## Main results
-
-* `MetaMathlibExt.norm_convolution_liouville_le_sqrt_mul_zetaTwoSqCoeffs`.
+`ψ` is multiplicative, and at a prime `p` the series `∑_k ψ(p^k) X^k` is the inverse of
+`(1 - a_p X + p X²)(1 + a_p X + p X²) = (1 - α² X²)(1 - β² X²)`, `αβ = p`, `|α| = |β| = √p`
+(of `1 - a_p² X²` when `p ∣ N`). So `ψ(p^k) = 0` for odd `k` and
+`|ψ(p^{2m})| ≤ (m + 1) p^m ≤ √(p^{2m}) z(p^{2m})` (`liouvilleTwistLocalFactor_coeff`).
 -/
 
 @[expose] public section
