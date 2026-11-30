@@ -125,4 +125,192 @@ theorem test_euclidLaw_not_openPos :
       linarith
     linarith
 
+/-- Oracles on the line: everything free, identity steering, unit cost
+between distinct points, radius `2`; the link test is the parameter. -/
+noncomputable def lineOracles (linkOk : Bool) : Oracles ℝ where
+  free := fun _ => true
+  link := fun _ _ => linkOk
+  steer := fun _ s => s
+  cost := fun a b => if a = b then 0 else 1
+  radius := 2
+  cost_nonneg := fun a b => by
+    show (0 : ℚ) ≤ (if a = b then 0 else 1)
+    by_cases h : a = b
+    · rw [ite_eq_left h]
+    · rw [ite_eq_right h]
+      exact zero_le_one
+  cost_self := fun a => by
+    show (if a = a then (0 : ℚ) else 1) = 0
+    exact ite_eq_left rfl
+  cost_pos := fun a b h => by
+    show (0 : ℚ) < (if a = b then 0 else 1)
+    rw [ite_eq_right h]
+    exact zero_lt_one
+
+/-- The sPRM edge test is symmetric. -/
+private theorem lineEdge_symm {C : Type} [DecidableEq C] (O : Oracles C)
+    (u v : C) (h : edgeCond O u v = true) : edgeCond O v u = true := by
+  have hE := of_decide_eq_true h
+  show decide (IsSprmEdge O v u) = true
+  rw [decide_eq_true_eq]
+  exact ⟨Ne.symm hE.1, hE.2.2.1, hE.2.1, hE.2.2.2.2, hE.2.2.2.1⟩
+
+/-- A tested pair of vertices contributes one directed edge to the
+forward pair list. -/
+private theorem lineEdge_or_mem {C : Type} [DecidableEq C] (O : Oracles C)
+    (u v : C) (l : List C) (hu : u ∈ l) (hv : v ∈ l)
+    (huv : edgeCond O u v = true) :
+    (u, v) ∈ allPairs O l ∨ (v, u) ∈ allPairs O l := by
+  revert hu hv
+  induction l with
+  | nil =>
+    intro hu hv
+    exact (List.not_mem_nil hu).elim
+  | cons a t ih =>
+    intro hu hv
+    simp only [allPairs]
+    by_cases hua : u = a
+    · subst u
+      by_cases hva : v = a
+      · subst v
+        have hE := of_decide_eq_true huv
+        exact (hE.1 rfl).elim
+      · have hvt : v ∈ t := by
+          rw [List.mem_cons] at hv
+          exact hv.resolve_left hva
+        have hmem : (a, v) ∈ pairsWith O a t := by
+          simp only [pairsWith, List.mem_map]
+          exact ⟨v, List.mem_filter.mpr ⟨hvt, huv⟩, rfl⟩
+        rw [List.mem_append, List.mem_append]
+        exact Or.inl (Or.inl hmem)
+    · have hut : u ∈ t := by
+        rw [List.mem_cons] at hu
+        exact hu.resolve_left hua
+      by_cases hva : v = a
+      · subst v
+        have hvu := lineEdge_symm O u a huv
+        have hmem : (a, u) ∈ pairsWith O a t := by
+          simp only [pairsWith, List.mem_map]
+          exact ⟨u, List.mem_filter.mpr ⟨hut, hvu⟩, rfl⟩
+        rw [List.mem_append, List.mem_append]
+        exact Or.inr (Or.inl hmem)
+      · have hvt : v ∈ t := by
+          rw [List.mem_cons] at hv
+          exact hv.resolve_left hva
+        have hih := ih hut hvt
+        rw [List.mem_append, List.mem_append]
+        obtain h | h := hih
+        · exact Or.inl (Or.inr h)
+        · exact Or.inr (Or.inr h)
+
+/-- A tested pair of vertices gives a directed sPRM edge. -/
+private theorem lineEdge_mem_of {C : Type} [DecidableEq C] (O : Oracles C)
+    (u v : C) (l : List C) (hu : u ∈ l) (hv : v ∈ l)
+    (huv : edgeCond O u v = true) :
+    (u, v) ∈ withReversals (allPairs O l) := by
+  have h := lineEdge_or_mem O u v l hu hv huv
+  simp only [withReversals, List.mem_append]
+  cases h with
+  | inl h => exact Or.inl h
+  | inr h => exact Or.inr (List.mem_map.mpr ⟨(v, u), h, rfl⟩)
+
+/-- Every forward pair-list edge joins listed vertices and passes the
+edge test. -/
+private theorem lineEdge_fwd_mem {C : Type} [DecidableEq C] (O : Oracles C)
+    (x y : C) (l : List C) (h : (x, y) ∈ allPairs O l) :
+    x ∈ l ∧ y ∈ l ∧ edgeCond O x y = true := by
+  revert h
+  induction l with
+  | nil =>
+    intro h
+    simp only [allPairs] at h
+    exact (List.not_mem_nil h).elim
+  | cons a t ih =>
+    intro h
+    simp only [allPairs, List.mem_append] at h
+    cases h with
+    | inl h =>
+      simp only [pairsWith, List.mem_map] at h
+      obtain ⟨z, hz, hxy⟩ := h
+      have hxy' : (a, z) = (x, y) := hxy
+      simp only [Prod.mk.injEq] at hxy'
+      obtain ⟨hax, hzy⟩ := hxy'
+      rw [List.mem_filter] at hz
+      obtain ⟨hzt, hcond⟩ := hz
+      refine ⟨?_, ?_, ?_⟩
+      · rw [← hax, List.mem_cons]
+        exact Or.inl rfl
+      · rw [← hzy, List.mem_cons]
+        exact Or.inr hzt
+      · rw [← hax, ← hzy]
+        exact hcond
+    | inr h =>
+      obtain ⟨hx, hy, he⟩ := ih h
+      refine ⟨?_, ?_, he⟩
+      · rw [List.mem_cons]
+        exact Or.inr hx
+      · rw [List.mem_cons]
+        exact Or.inr hy
+
+/-- With the link accepted, one sample at the goal makes the native
+sPRM run succeed. -/
+theorem test_sprmSuccess_line :
+    (fun _ => (1 : ℝ)) ∈ sprmSuccess (lineOracles true) 0 {1} 1 := by
+  have h0V : (0 : ℝ) ∈ sprmVertices (lineOracles true) 0
+      (rawPrefix 1 (fun _ => (1 : ℝ))) := by
+    simp only [sprmVertices]
+    rw [List.mem_dedup, List.mem_cons]
+    exact Or.inl rfl
+  have h1V : (1 : ℝ) ∈ sprmVertices (lineOracles true) 0
+      (rawPrefix 1 (fun _ => (1 : ℝ))) := by
+    simp only [sprmVertices]
+    rw [List.mem_dedup, List.mem_cons]
+    refine Or.inr (List.mem_filter.mpr ⟨?_, rfl⟩)
+    simp only [rawPrefix]
+    rw [List.mem_ofFn]
+    exact ⟨0, rfl⟩
+  have hEdge : edgeCond (lineOracles true) (0 : ℝ) (1 : ℝ) = true := by
+    show decide (IsSprmEdge (lineOracles true) 0 1) = true
+    rw [decide_eq_true_eq]
+    refine ⟨by norm_num, ?_, ?_, rfl, rfl⟩
+    · show (if (0 : ℝ) = 1 then (0 : ℚ) else 1) ≤ 2
+      rw [ite_eq_right (by norm_num)]
+      norm_num
+    · show (if (1 : ℝ) = 0 then (0 : ℚ) else 1) ≤ 2
+      rw [ite_eq_right (by norm_num)]
+      norm_num
+  have h01E : ((0 : ℝ), 1) ∈ sprmEdges (lineOracles true) 0
+      (rawPrefix 1 (fun _ => (1 : ℝ))) := by
+    simp only [sprmEdges]
+    exact lineEdge_mem_of _ _ _ _ h0V h1V hEdge
+  simp only [sprmSuccess, Set.mem_ofPred_eq]
+  exact ⟨1, h1V, rfl, 1, ⟨PPath.step (PPath.refl 0) h01E⟩⟩
+
+/-- With the link rejected, the same native sPRM run fails: the goal
+vertex is present but unreachable. -/
+theorem test_not_sprmSuccess_line :
+    (fun _ => (1 : ℝ)) ∉ sprmSuccess (lineOracles false) 0 {1} 1 := by
+  simp only [sprmSuccess, Set.mem_ofPred_eq]
+  rintro ⟨v, hvV, hvT, k, ⟨p⟩⟩
+  cases p with
+  | refl =>
+    have h01 : (0 : ℝ) ≠ 1 := by norm_num
+    exact (h01 hvT).elim
+  | step _ hmem =>
+    have hv1 : v = 1 := hvT
+    subst hv1
+    simp only [sprmEdges, withReversals, List.mem_append] at hmem
+    cases hmem with
+    | inl h =>
+      have h3 := lineEdge_fwd_mem _ _ _ _ h
+      have hE := of_decide_eq_true h3.2.2
+      exact Bool.false_ne_true hE.2.2.2.1
+    | inr h =>
+      rw [List.mem_map] at h
+      obtain ⟨x, hx, -⟩ := h
+      obtain ⟨a, b⟩ := x
+      have h3 := lineEdge_fwd_mem _ _ _ _ hx
+      have hE := of_decide_eq_true h3.2.2
+      exact Bool.false_ne_true hE.2.2.2.1
+
 end Cslib.Planning.MotionPlanning.SamplingPlanners
