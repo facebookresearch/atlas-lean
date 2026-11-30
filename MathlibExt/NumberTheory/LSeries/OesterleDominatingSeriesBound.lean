@@ -336,8 +336,10 @@ Then:
 Here the integrals are `oesterleIntegral` and its normalisation `(2π)⁻¹ ∫_ℝ … dt` on
 `s = σ + it`, `K(x)` is Mathlib's
 `mellinInv σ (fun s => d^(s - 1/2) * (M^(s + 1/2) * Γ(s + 1/2)^2) * ((s - 1/2)^3)⁻¹) x`, and 2 and 3
-are stated in `ComplexOrder`. For Oesterlé's `J(U*)`, `H` is `G(U*, ·)` and 3 applies to any
-dominating `φ`, such as the squared reduced-forms series.
+are stated in `ComplexOrder`. For Oesterlé's `J(U*)`, `H` is `G(U*, ·)`. Oesterlé applies 3, under
+his condition (C1), with `φ` the square of the reduced-forms series less the terms
+`a(q)^{-s} a(q')^{-s} ζ(2s)²` with `a(q) a(q') < U` (§3.4, p. 316); this theorem does not prove that
+domination.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, §3.4, (3.4.1)–(3.4.2) (p. 316). -/
