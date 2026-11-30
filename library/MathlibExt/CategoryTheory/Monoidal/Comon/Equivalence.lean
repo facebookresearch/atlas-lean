@@ -73,6 +73,8 @@ end Reduction
 
 namespace Reconstruction
 
+omit [HasKernels C]
+
 variable {B D : Noncounital C}
   [HasBinaryBiproduct (𝟙_ C) (Noncounital.carrier B)]
   [HasBinaryBiproduct (𝟙_ C) (Noncounital.carrier D)]
@@ -305,6 +307,7 @@ local instance coaugmented_unitBiproduct (A : Coaugmented C) :
   change HasBinaryBiproduct (𝟙_ C) (Noncounital.carrier B)
   exact unitBiproducts B
 
+omit [HasKernels C] in
 /-- Reconstruction is a functor using only biproducts of the unit and each
 noncounital carrier. Its maps retain the actual coaugmentation and coproduct. -/
 def reconstructionFunctor : Noncounital C ⥤ Coaugmented C where
