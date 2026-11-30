@@ -117,7 +117,8 @@ theorem copelandTrialScore_eq_copelandScore {Alt Voter : Type*} [Fintype Alt] [F
   unfold copelandTrialScore
   rw [dite_eq_left r.2]
 
-/-- Co-winning under the Copeland trial score is membership in the `winners`. -/
+/-- For a complete ranking `r`, `p` co-wins under `copelandTrialScore P` at `r` if and only
+if `p` is a Copeland co-winner of `P` with the ballot of `r` added. -/
 theorem scoreWinner_copelandTrialScore_iff {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
     [DecidableEq Alt] (P : Profile Alt Voter) (r : {l : List Alt // IsRanking l}) (p : Alt) :
     ScoreWinner (copelandTrialScore P) p r.1 ↔
@@ -335,7 +336,9 @@ theorem maximinTrialScore_eq_maximinScore {Alt Voter : Type*} [Fintype Alt] [Fin
   unfold maximinTrialScore
   rw [dite_eq_left r.2]
 
-/-- Co-winning under the maximin trial score is membership in the `winners`. -/
+/-- With at least two candidates, for a complete ranking `r`, `p` co-wins under
+`maximinTrialScore P` at `r` if and only if `p` is a maximin co-winner of `P` with the ballot
+of `r` added. -/
 theorem scoreWinner_maximinTrialScore_iff {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
     [DecidableEq Alt] [Nontrivial Alt] (P : Profile Alt Voter)
     (r : {l : List Alt // IsRanking l}) (p : Alt) :
