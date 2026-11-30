@@ -22,7 +22,7 @@ A cusp form `f` on `Γ₀(N)` whose `q`-coefficients `a_n(f)` vanish for every `
 is a sum, over the primes `p ∣ N`, of the rescalings `rescaleLin` (with `d = p`, `R = N / p`) of
 cusp forms on `Γ₀(N / p)` (`CuspForm.mem_iSup_range_rescaleLin_of_qCoeff_eq_zero`).
 
-The proof is Carlton's (*On a result of Atkin and Lehner*, arXiv:math/9903131, Theorem 1): the
+The proof is Carlton's (*On a Result of Atkin and Lehner*, arXiv:math/9903131, Theorem 1): the
 form `v = f ∣ diag(N, 1)⁻¹` lies in `S_k(Γ(N))`, it is fixed by the lower-triangular group `B` of
 `SL(2, ZMod N)`, and by the coefficient condition it lies in the sum over `p ∣ N` of the vectors
 fixed by `u_p = !![1, N / p; 0, 1]`. The fixed-vector lemma for the commuting local subgroups of
@@ -190,7 +190,7 @@ theorem mem_iSup_range_rescaleLin_of_qCoeff_eq_zero {N : ℕ} [NeZero N] {k : �
         (fun p hp => (Nat.mem_primeFactors.mp (Finset.mem_toList.mp hp)).imp_right And.left)
         (coe_toGammaN f), foldr_sub_avgFun_eq_zero f hf, SlashAction.zero_slash]
       rfl
-    rw [LinearMap.ker_list_prod_one_sub_eq_iSup_range _ _
+    rw [LinearMap.ker_list_prod_one_sub_eq_iSup_range_of_isIdempotentElem_of_commute _ _
       (fun p _ => avgUpper_isIdempotentElem N p k) (fun p _ q _ => commute_avgUpper N p q k)]
       at hker
     have hsup : (⨆ p ∈ s.toList, LinearMap.range (avgUpper N p k)) =
