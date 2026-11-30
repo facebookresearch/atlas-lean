@@ -2,12 +2,16 @@
 
 Groups defined by laws and quasi-identities: varieties, relatively free groups, test ranks, quasivarieties and their lattices, Hall's verbal conjectures, plus equations over groups, equationally Noetherian groups, geometric equivalence and elementary theories of groups.
 
+- [Varieties of groups](varieties-of-groups/README.md)
 - [Automorphisms of categories of relatively free groups](automorphisms-of-categories-of-relatively-free-g/README.md)
 - [Axiomatizable classes of groups](axiomatizable-classes-of-groups/README.md)
+- [Bases of identities and quasi-identities](bases-of-identities-and-quasi-identities/README.md)
 - [Elementary theory of torsion-free hyperbolic groups](elementary-theory-of-torsion-free-hyperbolic-gro/README.md)
 - [Equationally Noetherian groups](equationally-noetherian-groups/README.md)
 - [Equations over free groups](equations-over-free-groups/README.md)
+- [Finite basis problem for varieties of algebras](finite-basis-problem-for-varieties-of-algebras/README.md)
 - [Geometric equivalence of groups](geometric-equivalence-of-groups/README.md)
+- [Groups with nilpotent subsets of generators](groups-with-nilpotent-subsets-of-generators/README.md)
 - [Hall's verbal conjectures](hall-s-verbal-conjectures/README.md)
 - [Lattices of quasivarieties](lattices-of-quasivarieties/README.md)
 - [Presentations in the torsion-free quasivariety](presentations-in-the-torsion-free-quasivariety/README.md)
