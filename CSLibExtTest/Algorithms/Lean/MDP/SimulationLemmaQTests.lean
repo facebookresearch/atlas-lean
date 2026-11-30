@@ -60,7 +60,9 @@ private meta def sas : List (St × Ac) := sts.flatMap fun s => acs.map fun a => 
 private meta def sumS (f : St → ℚ) : ℚ := sts.foldl (fun x s => x + f s) 0
 private meta def sumA (f : Ac → ℚ) : ℚ := acs.foldl (fun x a => x + f a) 0
 
-/-- Solve `(I - γ K) x = b` exactly by Gauss-Jordan elimination over the index list `ix`. -/
+/-- Solve `(I - γ K) x = b` exactly by Gauss-Jordan elimination over the index list `ix`.
+Preconditions (met by the stochastic fixtures below): `ix` has distinct entries and `I - γ K`
+is nonsingular. On a missing pivot the result is unspecified. -/
 private meta def solveOn {ι : Type} [DecidableEq ι] (ix : List ι) (K : ι → ι → ℚ) (b : ι → ℚ) :
     ι → ℚ := Id.run do
   let n := ix.length
