@@ -14,11 +14,11 @@ Assume (A1) $r$ is $L^1$-continuous under translation in its first argument; (A2
 
 ## Expansion
 
-Compactness of $\Phi$ comes from writing it as compact linear integral operators (Riesz–Fréchet–Kolmogorov) composed with continuous Nemytskii maps. The source's Theorem 4.2 on vanishing fomites ($c_n\to0$ a.e.) is not stated here: with $c_n=n\mathbf 1_{(0,1/n)}$ the fomite term $\Phi_n(0)$ stays bounded away from $0$, a term its proof of Proposition 4.7 drops, and the inequality $\rho(T_n)\ge\rho(T_0)$ of Lemma 4.9 runs the other way, since the next-generation operators $T_n$ with fomites satisfy $T_n\le T_0$ pointwise. With $T_0\psi(a)=\int_0^{a_m}\phi(a,\sigma)\psi(\sigma)\,d\sigma$ the next-generation operator without fomites, $\rho(T_0)$ plays the role of $R_0$ for direct transmission, the age-structured analogue of the [Kermack–McKendrick SIR system](../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md).
+Compactness of $\Phi$ comes from writing it as compact linear integral operators (Riesz–Fréchet–Kolmogorov) composed with continuous Nemytskii maps. The source's Theorem 4.2 on vanishing fomites ($c_n\to0$ a.e.) is not stated here: with $c_n=n\mathbf 1_{(0,1/n)}$ the fomite term $\Phi_n(0)$ stays bounded away from $0$, a term its proof of Proposition 4.7 drops, and the inequality $\rho(T_n)\ge\rho(T_0)$ of Lemma 4.9 runs the other way, since the next-generation operators $T_n$ with fomites satisfy $T_n\le T_0$ pointwise. With $T_0\psi(a)=\int_0^{a_m}\phi(a,\sigma)\psi(\sigma)\,d\sigma$ the next-generation operator without fomites, $\rho(T_0)$ plays the role of $R_0$ for direct transmission, the age-structured analogue of the [Kermack–McKendrick SIR system](../../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md).
 
 ## Depends on
 
-- [Solution of the Kermack–McKendrick SIR system](../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
+- [Solution of the Kermack–McKendrick SIR system](../../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
 
 ## Sources
 
