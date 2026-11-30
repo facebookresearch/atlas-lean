@@ -17,8 +17,8 @@ public import Mathlib.Algebra.BigOperators.GroupWithZero.Action
 /-!
 # Lifting a representation through a square-zero extension
 
-* `MetaMathlibExt.SquareZeroLift.exists_lift_of_mul_eq_bot`: for a finite group `H` whose order is
-  invertible in a commutative ring `A`, and an ideal `J` with `J * J = ⊥`, every homomorphism
+* `MetaMathlibExt.SquareZeroLift.exists_lift_of_sq_eq_bot`: for a finite group `H` whose order is
+  invertible in a commutative ring `A`, and an ideal `J` with `J ^ 2 = ⊥`, every homomorphism
   `H →* GL n (A ⧸ J)` lifts to `H →* GL n A`.
 
 ## References
@@ -48,8 +48,8 @@ theorem mapMatrix_eq_zero_iff {X : Matrix n n A} :
     ext i j
     simpa [RingHom.mapMatrix_apply, Ideal.Quotient.eq_zero_iff_mem] using h i j
 
--- When `J * J = ⊥`, two matrices with entries in `J` multiply to `0`.
-theorem mul_eq_zero_of_mapMatrix (hJ : J * J = ⊥) {X Y : Matrix n n A}
+-- When `J ^ 2 = ⊥`, two matrices with entries in `J` multiply to `0`.
+theorem mul_eq_zero_of_mapMatrix (hJ : J ^ 2 = ⊥) {X Y : Matrix n n A}
     (hX : (Ideal.Quotient.mk J).mapMatrix X = 0) (hY : (Ideal.Quotient.mk J).mapMatrix Y = 0) :
     X * Y = 0 := by
   rw [mapMatrix_eq_zero_iff] at hX hY
@@ -57,10 +57,10 @@ theorem mul_eq_zero_of_mapMatrix (hJ : J * J = ⊥) {X Y : Matrix n n A}
   rw [Matrix.mul_apply, Matrix.zero_apply]
   refine Finset.sum_eq_zero fun k _ ↦ ?_
   have := Ideal.mul_mem_mul (hX i k) (hY k j)
-  rwa [hJ, Ideal.mem_bot] at this
+  rwa [← pow_two, hJ, Ideal.mem_bot] at this
 
 -- An invertible matrix modulo a square-zero ideal lifts to an invertible matrix.
-theorem exists_lift_GL (hJ : J * J = ⊥) (g : GL n (A ⧸ J)) :
+theorem exists_lift_GL (hJ : J ^ 2 = ⊥) (g : GL n (A ⧸ J)) :
     ∃ E : GL n A, GeneralLinearGroup.map (Ideal.Quotient.mk J) E = g := by
   have hlift : ∀ M : Matrix n n (A ⧸ J), ∃ M' : Matrix n n A,
       (Ideal.Quotient.mk J).mapMatrix M' = M := fun M ↦
@@ -82,14 +82,16 @@ theorem exists_lift_GL (hJ : J * J = ⊥) (g : GL n (A ⧸ J)) :
   simpa using hM
 
 /-- **Lifting a representation through a square-zero extension.** Let `H` be a finite group, `A` a
-commutative ring in which `|H|` is invertible, and `J` an ideal of `A` with `J * J = ⊥`. Every
+commutative ring in which `|H|` is invertible, and `J` an ideal of `A` with `J ^ 2 = ⊥`. Every
 homomorphism `ρ : H →* GL n (A ⧸ J)` lifts to a homomorphism `ρ' : H →* GL n A` whose reduction
 modulo `J` is `ρ`.
 
 Deligne and Serre, *Formes modulaires de poids 1*, §8.6, p. 526 ("par un argument standard"). -/
-theorem exists_lift_of_mul_eq_bot (hJ : J * J = ⊥) {H : Type*} [Group H] [Fintype H]
-    (hH : IsUnit ((Fintype.card H : ℕ) : A)) (ρ : H →* GL n (A ⧸ J)) :
+theorem exists_lift_of_sq_eq_bot (hJ : J ^ 2 = ⊥) {H : Type*} [Group H] [Finite H]
+    (hH : IsUnit (Nat.card H : A)) (ρ : H →* GL n (A ⧸ J)) :
     ∃ ρ' : H →* GL n A, (GeneralLinearGroup.map (Ideal.Quotient.mk J)).comp ρ' = ρ := by
+  have := Fintype.ofFinite H
+  rw [Nat.card_eq_fintype_card] at hH
   set φ := (Ideal.Quotient.mk J).mapMatrix (m := n) with hφ
   have hsq : ∀ X Y : Matrix n n A, φ X = 0 → φ Y = 0 → X * Y = 0 :=
     fun X Y hX hY ↦ mul_eq_zero_of_mapMatrix hJ hX hY
