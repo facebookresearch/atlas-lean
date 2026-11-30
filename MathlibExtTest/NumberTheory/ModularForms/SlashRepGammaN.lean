@@ -13,7 +13,7 @@ import MathlibExt.NumberTheory.ModularForms.SlashRepGammaN
 open Matrix CongruenceSubgroup ModularForm
 open scoped MatrixGroups ModularForm
 
-/-- The class of `γ` acts on `S_k(Γ(N))` as the slash by `γ⁻¹`. -/
+/-- For positive `N`, the class of `γ` acts on `S_k(Γ(N))` as the slash by `γ⁻¹`. -/
 example (N : ℕ) [NeZero N] (k : ℤ) (γ : SL(2, ℤ)) (f : CuspForm (Gamma N) k) :
     ⇑(CuspForm.gammaNRep N k (SpecialLinearGroup.map (Int.castRingHom (ZMod N)) γ) f) =
       ⇑f ∣[k] γ⁻¹ :=
