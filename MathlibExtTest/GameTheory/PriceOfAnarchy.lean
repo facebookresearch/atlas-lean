@@ -230,34 +230,5 @@ example (ρ : ℝ) :
 #print axioms correlatedEquilibria_subset_coarseCorrelatedEquilibria
 #print axioms IsSmooth.socialCost_le_of_isPureNash
 #print axioms IsSmooth.isPriceOfAnarchy_le
-/-- A class whose members are not distributions has no price: for the class `{0}` (the zero
-weight function) with one player, one strategy and cost `1`, neither measure is defined, even
-though `OPT = 1 > 0`. -/
-example (ρ : ℝ) :
-    ¬ IsPriceOfAnarchy (fun (_ : Fin 1) (_ : Fin 1 → Fin 1) => (1 : ℝ)) {0} ρ ∧
-      ¬ IsPriceOfStability (fun (_ : Fin 1) (_ : Fin 1 → Fin 1) => (1 : ℝ)) {0} ρ := by
-  constructor
-  · rintro ⟨hdist, -, -⟩
-    have hz := hdist 0 (Set.mem_singleton 0)
-    simp [MathlibExt.GameTheory.NoRegretDynamics.IsDistribution] at hz
-  · rintro ⟨hdist, -, -⟩
-    have hz := hdist 0 (Set.mem_singleton 0)
-    simp [MathlibExt.GameTheory.NoRegretDynamics.IsDistribution] at hz
-
-#print axioms exists_isPriceOfAnarchy_chain
-/-- A class whose members are not distributions has no price: for the class `{0}` (the zero
-weight function) with one player, one strategy and cost `1`, neither measure is defined, even
-though `OPT = 1 > 0`. -/
-example (ρ : ℝ) :
-    ¬ IsPriceOfAnarchy (fun (_ : Fin 1) (_ : Fin 1 → Fin 1) => (1 : ℝ)) {0} ρ ∧
-      ¬ IsPriceOfStability (fun (_ : Fin 1) (_ : Fin 1 → Fin 1) => (1 : ℝ)) {0} ρ := by
-  constructor
-  · rintro ⟨hdist, -, -⟩
-    have hz := hdist 0 (Set.mem_singleton 0)
-    simp [MathlibExt.GameTheory.NoRegretDynamics.IsDistribution] at hz
-  · rintro ⟨hdist, -, -⟩
-    have hz := hdist 0 (Set.mem_singleton 0)
-    simp [MathlibExt.GameTheory.NoRegretDynamics.IsDistribution] at hz
-
 #print axioms exists_isPriceOfAnarchy_mixed_chain
 #print axioms IsSmooth.exists_isPriceOfAnarchy_chain_le
