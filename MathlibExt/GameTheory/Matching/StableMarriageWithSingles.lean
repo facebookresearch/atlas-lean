@@ -26,14 +26,14 @@ namespace MathlibExt.GameTheory.Matching.RuralHospitals
 open MathlibExt.Order
 
 /-- A finite set of options containing `none` has a most preferred element. -/
-theorem exists_favorite {α : Type*} [Finite α] (T : StrictTotalOrder (Option α))
+public theorem exists_favorite {α : Type*} [Finite α] (T : StrictTotalOrder (Option α))
     (A : Set (Option α)) (h : none ∈ A) : ∃ p ∈ A, ∀ q ∈ A, ¬ T.lt q p := by
   have hw : A.WellFoundedOn T.lt := Set.Finite.wellFoundedOn (r := T.lt) (Set.toFinite A)
   obtain ⟨a, -, ha⟩ := hw.has_min Set.univ ⟨⟨none, h⟩, Set.mem_univ _⟩
   exact ⟨a.1, a.2, fun q hq hlt => ha ⟨q, hq⟩ (Set.mem_univ _) hlt⟩
 
 /-- A most preferred element of a set is unique. -/
-theorem favorite_unique {α : Type*} (T : StrictTotalOrder α) {A : Set α} {p q : α}
+public theorem favorite_unique {α : Type*} (T : StrictTotalOrder α) {A : Set α} {p q : α}
     (hp : p ∈ A) (hq : q ∈ A) (h₁ : ∀ r ∈ A, ¬ T.lt r p) (h₂ : ∀ r ∈ A, ¬ T.lt r q) : p = q := by
   by_contra hne
   rcases T.total hne with h | h
@@ -43,14 +43,14 @@ theorem favorite_unique {α : Type*} (T : StrictTotalOrder α) {A : Set α} {p q
 /-- Whether receiver `w` rejects proposer `m` given the cumulative proposals `P`:
 `m` is not preferred to being single, or some proposer in `P` whom `w` prefers to
 `m` has proposed to `w`. -/
-def rejects {M W : Type*} (wp : WPrefsSingle M W) (P : Set (M × W))
+public def rejects {M W : Type*} (wp : WPrefsSingle M W) (P : Set (M × W))
     (m : M) (w : W) : Prop :=
   ¬ (wp w).lt (some m) none ∨ ∃ t, (t, w) ∈ P ∧ (wp w).lt (some t) (some m)
 
 /-- One round of cumulative proposals, as a monotone operator: `(m, w)` is in the
 image when `m` finds `w` acceptable and has been rejected by every receiver `m`
 prefers to `w`. -/
-def proposalStep {M W : Type*} (mp : MPrefsSingle M W) (wp : WPrefsSingle M W) :
+public def proposalStep {M W : Type*} (mp : MPrefsSingle M W) (wp : WPrefsSingle M W) :
     Set (M × W) →o Set (M × W) where
   toFun P := {x | (mp x.1).lt (some x.2) none ∧
     ∀ v, (mp x.1).lt (some v) (some x.2) → rejects wp P x.1 v}
@@ -60,26 +60,26 @@ def proposalStep {M W : Type*} (mp : MPrefsSingle M W) (wp : WPrefsSingle M W) :
 
 /-- The cumulative proposals of the market: the least fixed point of
 `proposalStep`. -/
-def proposals {M W : Type*} (mp : MPrefsSingle M W) (wp : WPrefsSingle M W) :
+public def proposals {M W : Type*} (mp : MPrefsSingle M W) (wp : WPrefsSingle M W) :
     Set (M × W) :=
   (proposalStep mp wp).lfp
 
 /-- The options still available to proposer `m` after the cumulative proposals `P`:
 being single, or a receiver who has not rejected `m`. -/
-def available {M W : Type*} (wp : WPrefsSingle M W) (P : Set (M × W))
+public def available {M W : Type*} (wp : WPrefsSingle M W) (P : Set (M × W))
     (m : M) : Set (Option W) := {p | match p with
   | none => True
   | some w => ¬ rejects wp P m w}
 
 /-- The offers receiver `w` holds in `P`: being single, or a proposer in `P`. -/
-def offers {M W : Type*} (P : Set (M × W)) (w : W) : Set (Option M) :=
+public def offers {M W : Type*} (P : Set (M × W)) (w : W) : Set (Option M) :=
   {p | match p with
     | none => True
     | some m => (m, w) ∈ P}
 
 /-- At a fixed point of `proposalStep`, a proposer's most preferred available
 option is `some w` if and only if `(m, w)` is a proposal that `w` has not rejected. -/
-theorem man_favorite_iff {M W : Type*} (mp : MPrefsSingle M W) (wp : WPrefsSingle M W)
+public theorem man_favorite_iff {M W : Type*} (mp : MPrefsSingle M W) (wp : WPrefsSingle M W)
     {P : Set (M × W)} (hP : proposalStep mp wp P = P) {m : M} {w : W} {p : Option W}
     (hp : p ∈ available wp P m) (hbest : ∀ q ∈ available wp P m, ¬ (mp m).lt q p) :
     p = some w ↔ (m, w) ∈ P ∧ ¬ rejects wp P m w := by
@@ -112,7 +112,7 @@ theorem man_favorite_iff {M W : Type*} (mp : MPrefsSingle M W) (wp : WPrefsSingl
 
 /-- A receiver's most preferred offer is `some m` if and only if `(m, w)` is a
 proposal that `w` has not rejected. -/
-theorem woman_favorite_iff {M W : Type*} (wp : WPrefsSingle M W) {P : Set (M × W)}
+public theorem woman_favorite_iff {M W : Type*} (wp : WPrefsSingle M W) {P : Set (M × W)}
     {m : M} {w : W} {p : Option M} (hp : p ∈ offers P w)
     (hbest : ∀ q ∈ offers P w, ¬ (wp w).lt q p) :
     p = some m ↔ (m, w) ∈ P ∧ ¬ rejects wp P m w := by
