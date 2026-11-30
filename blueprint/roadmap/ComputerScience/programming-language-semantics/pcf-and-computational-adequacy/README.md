@@ -77,6 +77,12 @@
 - [Contextual equivalence is mutual contextual approximation in PCF](ctx-equiv-iff-ctx-approx.md)
 - [Effectful extensions of Boolean PCF](effectful-extensions-of-boolean-pcf/README.md)
 
+## Operational semantics and program equivalence
+
+Operational semantics over labelled transition systems, program behaviors and contextual equivalence in general, with its PCF and STLC instances, are developed alongside.
+
+- [Operational semantics and program equivalence](operational-semantics-and-program-equivalence/README.md)
+
 ## Related topics
 
 - [Scott-continuous maps and least fixed points](../../../Order/fixed-points-domain-theory/scott-continuous-maps-and-least-fixed-points/README.md): the ω-complete partial orders, continuous function spaces and least fixed points that the denotational semantics uses.
