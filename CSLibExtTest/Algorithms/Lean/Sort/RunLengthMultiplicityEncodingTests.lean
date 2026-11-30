@@ -78,4 +78,9 @@ example : (2, 0) ∉ runLengthMultiplicityEncoding [8, 3, 0, 8, 1, 3, 0, 8] := b
   rw [mem_runLengthMultiplicityEncoding_iff]
   decide
 
+-- A present key with the wrong positive count is still rejected.
+example : (8, 2) ∉ runLengthMultiplicityEncoding [8, 3, 0, 8, 1, 3, 0, 8] := by
+  rw [mem_runLengthMultiplicityEncoding_iff]
+  decide
+
 end Cslib.Algorithms.Lean.TimeM
