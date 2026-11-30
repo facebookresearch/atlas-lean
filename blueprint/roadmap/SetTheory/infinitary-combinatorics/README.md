@@ -12,6 +12,7 @@ Combinatorics of infinite and uncountable sets: clubs and stationary sets, parti
 - [Δ-system lemmas](delta-systems/README.md)
 - [Partition calculus](partition-calculus/README.md)
 - [Partition relations for infinite cardinals](partition-relations-for-infinite-cardinals/README.md)
+- [Pseudo-intersection and tower numbers](pseudo-intersection-and-tower-numbers/README.md)
 - [Square principle](square-principle/README.md)
 - [Ramsey ultrafilter](is-ramsey-ultrafilter.md)
 - [Δ-system](is-delta-system.md)
