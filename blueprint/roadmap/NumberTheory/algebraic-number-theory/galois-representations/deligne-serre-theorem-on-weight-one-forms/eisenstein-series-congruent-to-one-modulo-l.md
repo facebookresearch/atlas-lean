@@ -15,7 +15,7 @@ $(k + n, \varepsilon)$ on $\Gamma_0(N)$ with coefficients in $\mathcal{O}_\lambd
 coefficient by coefficient, and its weight satisfies $k + n \equiv k \pmod{\ell - 1}$.
 
 This is the step 6.9 of Deligne–Serre's proof of
-[the representations modulo λ attached to eigenforms modulo λ](representations-mod-lambda-of-eigenforms-mod-lambda.md),
+[the representations modulo λ attached to eigenforms modulo λ](proof-of-the-representations-mod-lambda/representations-mod-lambda-of-eigenforms-mod-lambda.md),
 which brings a form of weight $1$ to weight $1 + n \ge 2$ without changing it modulo $\lambda$ or changing $k$ modulo
 $\ell - 1$; they cite Swinnerton-Dyer for the congruence $E_n \equiv 1 \pmod{\ell}$.
 
