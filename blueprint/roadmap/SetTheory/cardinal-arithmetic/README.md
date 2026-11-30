@@ -6,8 +6,6 @@ The arithmetic of infinite cardinals, including the continuum hypothesis and the
 - [Continuum hypothesis](continuum-hypothesis/README.md)
 - [Tukey reducibility and cofinal types](tukey-reducibility-and-cofinal-types/README.md)
 - [Cantor–Schröder–Bernstein theorem](cantor-schr-der-bernstein-theorem/README.md)
-- [Cardinal numbers and the aleph and beth hierarchies](cardinal-numbers-and-alephs/README.md)
-- [Cofinality, regular cardinals and König's theorem](cofinality-and-k-nig-s-theorem/README.md)
 - [Singular cardinals hypothesis](singular-cardinals-hypothesis.md)
 - [Well-ordering theorem: every set admits a well-ordering](well-ordering-theorem.md)
 - [Strongly inaccessible cardinal: an uncountable regular strong limit cardinal](strongly-inaccessible-cardinal.md)
