@@ -6,4 +6,7 @@
 - [IND-CPA security of K-PKE from Module-LWE](k-pke-ind-cpa-from-module-lwe.md)
 - [ML-KEM byte encoding and seed-expansion conventions](ml-kem-byte-encoding.md)
 - [Bounded-noise correctness of K-PKE](k-pke-correctness.md)
+- [ML-KEM input-validation predicates](ml-kem-input-validation.md)
+- [ML-KEM key generation, encapsulation and decapsulation](ml-kem-scheme.md)
+- [Generated ML-KEM keys pass the input checks](ml-kem-generated-key-validation.md)
 - [Correctness and implicit rejection of ML-KEM](ml-kem-correctness.md)

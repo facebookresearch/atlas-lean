@@ -6,8 +6,10 @@
 
 **Theorem.**
 1. $\mathrm{norm}(N) = \mathrm{cov}(N) \ominus \mathrm{dvis}(N) = (N \ominus \overline{\mathrm{vis}}(N))^- \ominus \mathrm{dvis}(N) = \bigl(N \ominus (\overline{\mathrm{vis}}(N) \cup \mathrm{dvis}(N))\bigr)^-$, and $\mathrm{norm}(N)$ is a normal network on $X$ with vertex set $\mathrm{vis}(N) \setminus \mathrm{dvis}(N)$ whose ancestor order is the restriction of that of $N$.
-2. For a normal network $N$, $\mathrm{reg}(N)$ is normal, and $\mathrm{reg}(N) = N$ iff $N$ is regular iff $N$ is strongly normal iff $\mathrm{reg}_i(N) = N$ for all $2 \le i \le |X|$. Moreover a network is strongly normal iff it is normal and $2$-lca-relevant iff it is normal and lca-relevant.
-3. For every network $N$ and $i \ge 2$, $\mathrm{norm}(N) = \mathrm{reg}_i(N)$ iff $\mathrm{vis}(N) \setminus \mathrm{dvis}(N)$ equals the set of $k$-lca vertices ($k \le i$) of $N$. For each fixed $i$, and for $i = |X|$, this can be tested in polynomial time (Proposition 3.9, Corollary 4.8); with $k$ part of the input, testing $k$-lca-relevance is NP-complete.
+2. For a normal network $N$ on $X$, $\mathrm{reg}(N)$ is a normal phylogenetic network on $X$, and $\mathrm{reg}(N) = N$ iff $N$ is regular iff $N$ is strongly normal; if $|X| \ge 2$, these are also equivalent to $\mathrm{reg}_i(N) = N$ for all $2 \le i \le |X|$. Moreover a network is strongly normal iff it is normal and $2$-lca-relevant iff it is normal and lca-relevant.
+3. For every network $N$ and $i \ge 2$, $\mathrm{norm}(N) = \mathrm{reg}_i(N)$ iff $\mathrm{vis}(N) \setminus \mathrm{dvis}(N)$ equals the set of $k$-lca vertices ($k \le i$) of $N$. For $i = |X|$ this can be tested in polynomial time in $|V(N)|$ (Corollary 4.8). For each fixed constant $i$ a polynomial test follows by the same argument (derived here, not stated in the source): $\mathrm{vis}(N) \setminus \mathrm{dvis}(N)$ is read off from $\mathrm{norm}(N)$, which is computable in polynomial time as in the proof of Corollary 4.8, $\mathrm{reg}_i(N)$ and hence its vertex set of $k$-lca vertices ($k \le i$) is constructible in polynomial time (Proposition 3.9), and the two vertex sets are compared directly. With $k$ part of the input, testing $k$-lca-relevance is NP-complete (Lindeberg and Hellmuth, cited in the source's Section 3).
+
+Statement 4 requires $|X| \ge 2$ (as stated in the published Theorem 3.14 of *Bull. Math. Biol.* 88 (2026) 209; for $|X| = 1$ the index set $\{2, \dots, |X|\}$ is empty).
 
 ## Depends on
 
