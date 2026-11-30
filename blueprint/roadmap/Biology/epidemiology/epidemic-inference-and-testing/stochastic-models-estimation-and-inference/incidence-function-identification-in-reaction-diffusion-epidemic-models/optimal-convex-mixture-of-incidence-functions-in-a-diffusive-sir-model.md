@@ -1,6 +1,6 @@
 # Optimal convex mixture of incidence functions in a diffusive SIR model
 
-**State system.** On a bounded smooth domain $\mathcal O \subset \mathbb R^N$ and $Q_T = \mathcal O\times(0,T)$, let
+**State system.** On a bounded smooth domain $\mathcal O \subset \mathbb R^N$ with $N \in \{1, 2, 3\}$ and $Q_T = \mathcal O\times(0,T)$, let
 
 $$S_t - d_1\Delta S = -\sum_{i=1}^m \theta_i f_i(S,I), \qquad I_t - d_2\Delta I = \sum_{i=1}^m \theta_i f_i(S,I) - \gamma I, \qquad R_t - d_3\Delta R = \gamma I,$$
 
