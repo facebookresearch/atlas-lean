@@ -34,7 +34,7 @@ late-age mortality gives exponential decay and justifies differentiation under t
 
 @[expose] public section
 
-namespace WantedExt.Biology.Ecology.KeyfitzEntropyWanted
+namespace Domains.Biology.Ecology.KeyfitzEntropy
 
 open Filter MeasureTheory Real Set
 open scoped Topology
@@ -162,4 +162,4 @@ theorem hasDerivAt_lifeExpectancy_proportional {μ : ℝ → ℝ}
   rw [hfamily, keyfitzEntropy, div_mul_cancel₀ _ hpos.ne', neg_neg]
   simpa only [F', F, add_zero, neg_one_mul, survival, A, m, log_exp, mul_comm] using hderiv
 
-end WantedExt.Biology.Ecology.KeyfitzEntropyWanted
+end Domains.Biology.Ecology.KeyfitzEntropy

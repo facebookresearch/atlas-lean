@@ -23,7 +23,6 @@ public section
 namespace Domains.Biology.Ecology.KeyfitzEntropy
 
 open MeasureTheory Real
-open WantedExt.Biology.Ecology.KeyfitzEntropyWanted
 
 /-- **Life expectancy at constant mortality.** For a constant mortality rate `c > 0`, life
 expectancy is `c⁻¹`. -/

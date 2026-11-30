@@ -15,7 +15,6 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 
 open Filter MeasureTheory Set
 open Domains.Biology.Ecology.KeyfitzEntropy
-open WantedExt.Biology.Ecology.KeyfitzEntropyWanted
 open scoped Topology
 
 -- At mortality rate 2 the baseline expectancy is 1/2.
