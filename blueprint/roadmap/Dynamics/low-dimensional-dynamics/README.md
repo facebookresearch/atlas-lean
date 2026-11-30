@@ -11,3 +11,8 @@ Low-dimensional dynamics covers maps of the interval and circle, continued-fract
 - [Computability of attractors](computability-of-attractors/README.md)
 - [Decidability of chaos](decidability-of-chaos/README.md)
 - [Reachability problems for piecewise maps](reachability-problems-for-piecewise-maps/README.md)
+
+## Ulam's method for interval maps
+
+- [Ulam's discretization of the transfer operator](ulam-discretization-of-the-transfer-operator.md)
+- [Convergence of Ulam's method for expanding interval maps](convergence-of-ulams-method-for-expanding-interval-maps.md)
