@@ -45,6 +45,7 @@ points of `EuclideanSpace ℝ (Fin n)` with nonnegative coordinates.
 ## References
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Proposition 16.20 and Exercise 16.18.
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
