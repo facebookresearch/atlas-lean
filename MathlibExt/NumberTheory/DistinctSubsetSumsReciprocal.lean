@@ -74,17 +74,9 @@ private lemma two_pow_card_le_sum_add_one {A B : Finset ℕ} (hA : HasDistinctSu
     exact mem_range.mpr (Nat.lt_succ_of_le (sum_le_sum_of_subset (mem_powerset.mp hX)))
   simpa only [card_image_of_injOn hf, card_powerset, card_range] using card_le_card hsub
 
-/--
-Resolved true: Ryavec proved (the proof is reproduced by Benkoski and Erdős) that such `A` has `∑_{n
-∈ A} 1/n ≤ 2 - 2^{1 - |A|} < 2`, with equality in the first inequality for nonempty `A` only for
-`A = {1, 2, …, 2^k}`; erdosproblems.com/350
-lists the problem as proved. Source: T. F. Bloom, Erdős Problems, Problem #350,
-https://www.erdosproblems.com/350 (status PROVED (LEAN)); resolution: S. J. Benkoski and P. Erdős,
-On weird and pseudoperfect numbers, Math. Comp. (1974), 617-623, reproducing Ryavec's unpublished
-proof; formal proof plby/lean-proofs, src/v4.24.0/ErdosProblems/Erdos350.lean, Ryavec: ∑_{n ∈ A} 1/n
-≤ 2 - 2^{1-|A|} (erdosproblems.com/350),
-https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos350.lean.
--/
+/-- **Reciprocal sum bound for distinct subset sums (Erdős Problem 350).**
+If `A` is a finite set of natural numbers and unequal subsets of `A` have unequal sums, then
+the real reciprocal sum $\sum_{n \in A} 1/n$ is strictly less than `2`. -/
 public theorem reciprocalSumLtTwoOfDistinctSubsetSums_holds :
     reciprocalSumLtTwoOfDistinctSubsetSums := by
   intro A hA
