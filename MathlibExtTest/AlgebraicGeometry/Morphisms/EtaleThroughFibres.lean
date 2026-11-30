@@ -22,7 +22,13 @@ example {S : Scheme.{u}} {X Y : Over S} (f : X ⟶ Y) [Etale f.left] (x : X.left
   rw [← mem_etaleLocus_iff_mem_etaleLocus_fiberHom, Scheme.Hom.etaleLocus_eq_top]
   trivial
 
--- The criterion, from the fibre to the morphism.
+-- The page form, from the fibre to the morphism.
+example {S : Scheme.{u}} {X Y : Over S} [LocallyOfFinitePresentation X.hom]
+    [LocallyOfFinitePresentation Y.hom] (f : X ⟶ Y) [Flat f.left] (x : X.left)
+    (h : X.hom.asFiber x ∈ (Over.fiberHom f (X.hom x)).etaleLocus) : x ∈ f.left.etaleLocus :=
+  (Over.mem_etaleLocus_iff_mem_etaleLocus_fiberHom_of_locallyOfFinitePresentation f x).2 h
+
+-- The general criterion, from the fibre to the morphism.
 example {S : Scheme.{u}} {X Y : Over S} (f : X ⟶ Y) [Flat f.left]
     [LocallyOfFinitePresentation f.left] (x : X.left)
     (h : X.hom.asFiber x ∈ (Over.fiberHom f (X.hom x)).etaleLocus) : x ∈ f.left.etaleLocus :=
