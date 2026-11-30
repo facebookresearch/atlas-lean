@@ -45,6 +45,8 @@ example : occurrences ([0, 1, 0] : List Nat) [0, 1, 0, 1, 0] = [0, 2] := by deci
 
 example : occurrences ([0, 1, 0] : List Nat) [0, 1, 1, 0, 0, 0, 1, 0] = [5] := by decide
 
+example : occurrences ([0, 1, 2, 3] : List Nat) [0, 1, 2, 4, 0, 1, 2, 3] = [4] := by decide
+
 example : (occurrences ([0, 0] : List Nat) [1, 0, 0, 0]).head? = some 1 := by decide
 
 example : 4 ∉ occurrences ([] : List Nat) [0, 0, 0] := by decide
