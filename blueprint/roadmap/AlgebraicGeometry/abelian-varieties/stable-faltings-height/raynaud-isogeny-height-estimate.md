@@ -1,6 +1,6 @@
 # Raynaud's estimate for the Faltings height under isogeny
 
-Let $k$ be a number field and $A$, $A'$, $A_1$, $A_2$ [abelian varieties](../abelian-scheme.md) over
+Let $k$ be a number field and $A$, $A'$, $A_1$, $A_2$ [abelian varieties](../abelian-schemes/abelian-scheme.md) over
 $k$, and let $h_F$ be the [stable Faltings height](faltings-height.md).
 
 1. If $\varphi \colon A \to A'$ is an [isogeny](../isogenies-of-abelian-schemes.md), then
