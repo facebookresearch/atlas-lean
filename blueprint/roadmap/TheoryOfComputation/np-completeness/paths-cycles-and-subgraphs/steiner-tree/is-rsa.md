@@ -1,3 +1,3 @@
 # Is rsa in RECTILINEAR STEINER ARBORESCENCE
 
-In RECTILINEAR STEINER ARBORESCENCE: the edge list `T` is a rectilinear Steiner arborescence for the points `P` when its edges are rectilinear and oriented right or up, each listed once, drawn without crossings, and form a directed tree rooted at the origin whose vertices include every point of `P`.
+In RECTILINEAR STEINER ARBORESCENCE: the edge list `T` is a rectilinear Steiner arborescence for the points `P`, which have natural coordinates, while the edge endpoints are arbitrary real points. Its edges are rectilinear, oriented right or up, and listed once each; distinct edges, as closed segments, meet only at points that are endpoints of both; the arrows `a → b`, one for each edge `(a, b)`, form a directed tree on the vertices of `T` rooted at the origin; and every point of `P` is a vertex of `T`, the vertices being the origin and the edge endpoints.
