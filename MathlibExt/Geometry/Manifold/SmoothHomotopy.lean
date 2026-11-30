@@ -38,6 +38,7 @@ time with `Real.smoothTransition`, so that the two homotopies are constant near 
 ## References
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer, 2013, Lemma 6.28.
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
