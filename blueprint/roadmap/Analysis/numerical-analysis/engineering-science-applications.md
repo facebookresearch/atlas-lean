@@ -183,7 +183,7 @@ Graph pages: [Process material balances](../../Chemistry/amounts-and-stoichiomet
 **M1 (G). Molecular dynamics of a Lennard-Jones fluid.**
 - Model: classical particles with a truncated and shifted Lennard-Jones pair potential in a periodic cubic box.
 - Task: integrate Newton's equations with a time-reversible, symplectic integrator and cell or neighbour lists; equilibrate, then sample.
-- Diagnostics: total energy fluctuates without drift, and its fluctuation scales with the time step as the order of the integrator predicts; the cut-off obeys the minimum image restriction; the radial distribution function tends to one at large distance; temperature and pressure estimates carry error bars from block averaging.
+- Diagnostics: energy-error and drift measurements under time-step refinement, including the effect of the cut-off treatment: an energy-only shift can leave a force jump, so the integrator's smooth-force energy-error order must not be assumed at cut-off crossings; the cut-off obeys the minimum image restriction; the radial distribution function tends to one at large distance; temperature and pressure estimates carry error bars from block averaging.
 - Validity: classical dynamics (thermal de Broglie wavelength small compared with interparticle spacing), pair-additive forces, system size large enough that finite-size effects are below the statistical error.
 - Outcomes: energy-error scaling exponent; the self-diffusion coefficient from the mean-squared displacement with error bars; dependence of the results on box size.
 
@@ -303,11 +303,11 @@ These problems teach long-time integration with conservation, boundary-value pro
 Graph pages: [Gravitation and orbits](../../Physics/classical-mechanics/gravitation-and-orbits/README.md), [Two-body orbits, vis-viva and impulses](../../Physics/classical-mechanics/gravitation-and-orbits/two-body-orbits-vis-viva-impulses-and-the-eccent/README.md), [Restricted three-body problem](../../Physics/classical-mechanics/gravitation-and-orbits/restricted-three-body-problem-and-thrust-only-re/README.md), [Hyperbolic motions in the N-body problem](../ordinary-differential-equations/hyperbolic-motions-in-the-n-body-problem/README.md), [Lane–Emden equation](../../Physics/astrophysics/stellar-structure/lane-emden-equation.md), [Exact solutions of the Lane–Emden equation](../../Physics/astrophysics/stellar-structure/lane-emden-exact-solutions.md), [Polytrope mass–radius relation](../../Physics/astrophysics/stellar-structure/polytrope-mass-radius-relation.md), [Riemann problem for hyperbolic systems](../partial-differential-equations/riemann-problem-for-hyperbolic-systems/README.md), [Scalar shocks](../../Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/README.md), [One-group criticality of a bare slab reactor](../../Physics/nuclear-reactor-physics/one-group-criticality-of-a-bare-slab-reactor.md), [Particle in a box and one-dimensional models](../../Physics/quantum-mechanics/particle-in-a-box-and-one-dimensional-models/README.md), [Harmonic oscillator eigenstates](../../Physics/quantum-mechanics/harmonic-oscillator-eigenstates/README.md), [Quantum circuits as unitary channels](../../QuantumInformation/quantum-operations/quantum-circuits-as-unitary-channels/README.md), [Tensor network states](../../QuantumInformation/quantum-states-distances-and-entropy/tensor-network-states/README.md).
 
 **A1 (U). Orbits and few-body dynamics.**
-- Model: Newtonian point masses.
-- Task: integrate the two-body and restricted three-body problems with fixed-step fourth-order Runge–Kutta, an adaptive Runge–Kutta method and a time-symmetric (symplectic) method.
-- Diagnostics: energy and angular-momentum errors over many orbits; orbital period against Kepler's third law; on long runs the energy error stays bounded for the time-symmetric method and drifts for the others.
+- Model: Newtonian point masses; circular primary orbits in the restricted three-body example.
+- Task: compare fixed-step fourth-order Runge–Kutta, adaptive Runge–Kutta and fixed-step Störmer–Verlet (a symplectic, time-symmetric method) on the two-body problem; extend the Runge–Kutta experiments to the circular restricted three-body problem.
+- Diagnostics: for the Kepler problem, energy and angular-momentum errors over many orbits and the period against Kepler's third law; compare long-time energy behavior after a step-refinement study that resolves closest approach, rather than assuming every time-symmetric method has bounded error. Naive state-dependent step adaptation of Störmer–Verlet can introduce energy drift. For the circular restricted three-body problem, monitor the [Jacobi integral](../../Physics/classical-mechanics/gravitation-and-orbits/restricted-three-body-problem-and-thrust-only-re/jacobi-constant-eq-of-rotating-equations.md), not conservation of the test particle's inertial energy or angular momentum separately.
 - Validity: point masses, no relativistic corrections, no close encounters below the softening or regularization scale.
-- Outcomes: conserved-quantity drift per orbit for each method at equal cost.
+- Outcomes: drift of the appropriate invariant per reference period for each method at equal cost.
 
 **A2 (G). Polytropic stellar structure.**
 - Model: the Lane–Emden equation for polytropic index $n$.
@@ -394,7 +394,7 @@ Graph pages: [Optimality system for linear-quadratic elliptic optimal control](.
 **R1 (G). Projection-based model reduction.**
 - Model: a linear system from a discretized heat equation with a parameter (conductivity or a Biot number), or a large RC network driven at its ports.
 - Task: collect snapshots over training parameters, extract a basis by the SVD (proper orthogonal decomposition) and build a Galerkin reduced model; for the network, compare with a moment-matching reduction built by the Arnoldi process.
-- Diagnostics: the decay of the singular values; the reduced model reproduces the training snapshots to the truncation level; on test parameters, a residual-based error indicator computed from the reduced solution tracks the true error from full solves; the reduced model is stable.
+- Diagnostics: the decay of the singular values; the sum of squared snapshot-projection errors matches the sum of discarded squared singular values, while the reduced model's own solutions at the training parameters are compared separately with full solves; on test parameters, a residual-based error indicator computed from the reduced solution tracks the true error from full solves; the reduced model is stable.
 - Validity: parameters inside the training range; linear or weakly nonlinear models, since nonlinear terms need further approximation (hyper-reduction) before the reduced model saves time.
 - Outcomes: error against reduced dimension on test parameters; speedup per online solve; correlation between the error indicator and the true error.
 
@@ -410,16 +410,16 @@ Graph pages: [Parallel performance models](../../ComputerScience/parallel-algori
 - Outcomes: strong-scaling and weak-scaling efficiency curves; the serial fraction fitted by Amdahl's law, which absorbs every overhead that grows with the process count, and its breakdown into serial work, communication and idle time.
 
 **H2 (G). Roofline analysis of simulation kernels.**
-- Model: the roofline of one compute node, with measured sustainable bandwidth and peak rate.
+- Model: an empirical roofline of one compute node, with peak floating-point rate and sustainable DRAM bandwidth estimated from optimized microbenchmarks, using the same byte count as the kernels' traffic.
 - Task: measure attained rates of a dense matrix product, a stencil sweep and a sparse matrix–vector product; then optimize the stencil by blocking or fusion.
-- Diagnostics: operation and traffic counts checked against hardware counters or analytic estimates; attained rates never exceed the roof.
-- Validity: kernels whose working sets exceed the caches; single-node behaviour only.
-- Outcomes: each kernel's position relative to its roof before and after optimization, as a fraction of the bound.
+- Diagnostics: operation and traffic counts checked against hardware counters or analytic estimates; a rate above the empirical roof triggers a check of counting conventions, timings and the bandwidth estimate.
+- Validity: kernels whose working sets exceed the caches; single-node behaviour only. A measured bandwidth is an estimate, not a proof that every kernel obeys that ceiling.
+- Outcomes: each kernel's attained rate divided by its empirical roof before and after optimization, with the counting conventions and calibration stated.
 
 **H3 (E). A parallel Krylov solver.**
 - Model: the Poisson equation discretized by finite differences.
 - Task: preconditioned conjugate gradients with a domain-decomposed matrix–vector product and global reductions for inner products.
-- Diagnostics: iteration counts against the condition-number estimate; the time per iteration split into halo exchange and global reductions; residual histories at different process counts differ only by reduction-order round-off.
+- Diagnostics: iteration counts against the condition-number estimate; the time per iteration split into halo exchange and global reductions; for a fixed grid and a partition-independent preconditioner, residual histories across process counts agree in exact arithmetic, so floating-point variation can be studied separately. If the smoother or coarse solve depends on the partition, record the change in the preconditioner rather than attributing every difference to round-off.
 - Validity: the time per iteration weak-scales only while reductions remain a small share of it; time to solution weak-scales only with a preconditioner whose iteration count stays bounded as the grid is refined (multigrid, for example), since with a fixed grid per process the condition number grows like $h^{-2}$ and the unpreconditioned iteration count like $h^{-1}$.
 - Outcomes: time per iteration and iteration count against process count, with Jacobi and with a multigrid preconditioner; the process count at which reductions dominate.
 
