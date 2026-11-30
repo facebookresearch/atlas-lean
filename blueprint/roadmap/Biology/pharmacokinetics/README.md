@@ -12,6 +12,7 @@ models of concentration measurements. Enzyme kinetics as such is under Systems b
 - [Saturable Michaelis–Menten elimination](saturable-michaelis-menten-elimination/README.md)
 - [Two-compartment pharmacokinetics](two-compartment-pharmacokinetics/README.md)
 - [Optimal combination therapy for positive bilinear systems](optimal-combination-therapy-for-positive-bilinear-systems/README.md)
+- [Mutant selection window](mutant-selection-window/README.md)
 - [Friberg myelosuppression model](friberg-myelosuppression-model/README.md)
 - [Interstitial-fluid monitoring of plasma pharmacokinetics](interstitial-fluid-monitoring-of-plasma-pharmacokinetics/README.md)
 - [Threshold pharmacodynamics under periodic bolus dosing](threshold-pharmacodynamics-under-periodic-bolus-dosing/README.md)
