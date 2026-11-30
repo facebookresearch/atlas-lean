@@ -13,7 +13,7 @@ import Mathlib.Tactic.NormNum
 
 /-! # Two independent cherries with unequal likelihoods and endpoint ties -/
 
-namespace ComputationalBiology.DMC.Tests
+namespace Domains.Biology.ComputationalBiology.DMC.Tests
 
 private abbrev V := Fin 4
 private abbrev l (x : V) := Live.singleton x
@@ -141,4 +141,4 @@ example : ¬ Nonempty (History obs [t 0, t 1, t 2, t 2]) := by
   have hm := p.mem_iff.mpr (obs.covers 3)
   simp [leafList, t] at hm
 
-end ComputationalBiology.DMC.Tests
+end Domains.Biology.ComputationalBiology.DMC.Tests

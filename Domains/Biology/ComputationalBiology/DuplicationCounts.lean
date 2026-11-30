@@ -22,7 +22,7 @@ See Li, Choi, Wu and Zhang, arXiv:1203.2430v1, §2.6 and Appendix.
 -/
 
 @[expose] public section
-namespace ComputationalBiology.DMC
+namespace Domains.Biology.ComputationalBiology.DMC
 
 variable {V : Type*}
 
@@ -163,4 +163,4 @@ theorem edges_eq_card (G : SimpleGraph V) (s : List (FreeMagma V)) :
   · rw [ite_eq_left h, ite_eq_left (show i ≠ j ∧ Cross G (s.get i) (s.get j) from h)]
   · rw [ite_eq_right h, ite_eq_right (show ¬ (i ≠ j ∧ Cross G (s.get i) (s.get j)) from h)]
 
-end ComputationalBiology.DMC
+end Domains.Biology.ComputationalBiology.DMC

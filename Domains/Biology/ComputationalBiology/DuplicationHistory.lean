@@ -27,7 +27,7 @@ from extant network topology and duplication history*, arXiv:1203.2430v1, §2 an
 
 @[expose] public section
 
-namespace ComputationalBiology.DMC
+namespace Domains.Biology.ComputationalBiology.DMC
 
 variable {V : Type*}
 
@@ -267,4 +267,4 @@ theorem history_nonempty_iff (obs : Observation V) (forest : List (FreeMagma V))
   obtain ⟨s, hs, ⟨run⟩⟩ := build forest [] (by simpa using initial)
   exact ⟨⟨s, by simpa using run, hs⟩⟩
 
-end ComputationalBiology.DMC
+end Domains.Biology.ComputationalBiology.DMC

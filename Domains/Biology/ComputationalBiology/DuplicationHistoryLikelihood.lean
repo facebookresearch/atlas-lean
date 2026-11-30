@@ -27,7 +27,7 @@ complementarity edge contributes `1 - pc`. The ratio is asserted only on positiv
 
 @[expose] public section
 noncomputable section
-namespace ComputationalBiology.DMC
+namespace Domains.Biology.ComputationalBiology.DMC
 variable {V : Type*}
 
 open Classical in
@@ -155,8 +155,9 @@ theorem likelihood_empty (G : SimpleGraph V) (p pc : ℝ) (h : History obs fores
 
 end History
 
-/-- On the closed parameter square, the common factor vanishes precisely when a recorded coin
-outcome is impossible: a present or absent complement, or a shared neighbor at `p = 0`. -/
+/-- The common factor is positive exactly when its three factors permit the recorded present
+and absent sibling edges and shared neighbors. At `p = 1`, a positive loss can still make the
+likelihood zero even when the common factor is positive. -/
 theorem History.common_pos_iff (G : SimpleGraph V) {p pc : ℝ} (hp : 0 ≤ p)
     (hc : 0 ≤ pc) (hc' : pc ≤ 1) {obs : Observation V} {forest : List (FreeMagma V)}
     (h : History obs forest) :
@@ -187,4 +188,4 @@ theorem compatible_histories (G : SimpleGraph V) {obs : Observation V} {forest :
   exact ⟨⟨h.seedIso G k⟩, d, a, h.cross_likelihood G p pc k,
     fun hp' hc => ⟨h.likelihood_ratio G p pc k hp' hc, h.maximizes_iff_minimizes G p pc hp hp' hc⟩⟩
 
-end ComputationalBiology.DMC
+end Domains.Biology.ComputationalBiology.DMC
