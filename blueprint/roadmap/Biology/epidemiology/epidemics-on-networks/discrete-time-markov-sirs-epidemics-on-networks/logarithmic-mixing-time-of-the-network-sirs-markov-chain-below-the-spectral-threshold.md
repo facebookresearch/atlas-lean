@@ -25,7 +25,7 @@ $$
 2. If $\beta\lambda_{\max}(A)/\delta < 1$, the mixing time of the exact Markov chain is $O(\log n)$: the epidemic dies out quickly.
 3. If $\beta\lambda_{\max}(A)/\delta > 1$, the nonlinear map has a unique nontrivial fixed point (the endemic state).
 
-**Direct immunization.** Allow a susceptible node to become recovered (vaccinated) with probability $\theta$ per step.
+**Direct immunization.** Allow a susceptible node to become recovered (vaccinated) with probability $\theta \in [0,1]$ per step, where $\gamma\theta \ne 1$ (if $\gamma = \theta = 1$, disease-free nodes alternate between susceptible and recovered and the chain does not converge, as the source notes).
 - *Infection-dominant model* (a node that is both infected and vaccinated becomes infected): the disease-free fixed point of the mean-field map is locally stable if $\frac{\gamma}{\gamma+\theta}\frac{\beta}{\delta}\lambda_{\max}(A) < 1$ and globally stable if $\frac{\beta}{\delta}\lambda_{\max}(A) < 1$, and the chain mixes in $O(\log n)$ steps under the latter condition.
 - *Vaccination-dominant model* (vaccination wins): local stability holds if $(1-\theta)\frac{\gamma}{\gamma+\theta}\frac{\beta}{\delta}\lambda_{\max}(A) < 1$, global stability if $(1-\theta)\frac{\beta}{\delta}\lambda_{\max}(A) < 1$, and the chain mixes in $O(\log n)$ steps under $(1-\theta)\frac{\beta\lambda_{\max}(A)}{\delta} < 1$.
 
