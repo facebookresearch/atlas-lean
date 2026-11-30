@@ -55,8 +55,9 @@ theorem coe_heckeTGamma1_of_hasNebentypus [NeZero N] (hp : p.Prime) (hpN : ¬ p 
     hσp]
   rfl
 
--- `1` is a strict period of `Γ₁(N)`.
-theorem one_mem_strictPeriods_Gamma1 :
+-- `1` is a strict period of `Γ₁(N)`; private, as it is `by simp` from Mathlib's
+-- `strictPeriods_Gamma1`.
+private theorem one_mem_strictPeriods_Gamma1 :
     (1 : ℝ) ∈
       ((Gamma1 N).map (SpecialLinearGroup.mapGL ℝ) : Subgroup (GL (Fin 2) ℝ)).strictPeriods := by
   rw [strictPeriods_Gamma1]
