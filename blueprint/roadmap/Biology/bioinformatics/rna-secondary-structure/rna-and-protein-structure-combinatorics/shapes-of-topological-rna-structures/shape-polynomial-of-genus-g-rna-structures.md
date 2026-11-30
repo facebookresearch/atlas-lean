@@ -6,7 +6,16 @@
 
 $$S_g(z)=\sum_{t=0}^{g-1}\kappa^{(g)}_t\,z^{2g+t}(1+z)^{2g+t}.$$
 
-In particular $S_g$ is a polynomial: for fixed genus there are finitely many shapes, every shape of genus $g$ has between $2g$ and $6g-2$ arcs, and $\eta_g(n,0)=\sum_{t=0}^{g-1}a^{(g)}_t\binom{2g+t}{n-2g-t}\mathrm{Cat}(2g+t)$. For $g=1$, $S_1(z)=z^2(1+z)^2=z^2+2z^3+z^4$: four genus-one shapes, with two, three, three and four arcs. Moreover, choosing $t$ with probability proportional to $a^{(g)}_t\eta_0(n,2g+t+1)$ and then gluing a uniformly random planar shape gives a uniform random generator of genus-$g$ shapes with $n$ arcs.
+In particular $S_g$ is a polynomial: for fixed genus there are finitely many shapes, every shape of genus $g$ has between $2g$ and $6g-2$ arcs, and $\eta_g(n,0)=\sum_{t=0}^{g-1}a^{(g)}_t\binom{2g+t}{n-2g-t}\mathrm{Cat}(2g+t)$. For $g=1$, $S_1(z)=z^2(1+z)^2=z^2+2z^3+z^4$: four genus-one shapes, with two, three, three and four arcs. Here $\eta_0(n,k)=|S^{(k)}_{0,n}|$, where $S^{(k)}_{0,n}$ is the set of rooted plane trees with $n$ edges and $k$ labelled vertices in which every unlabelled vertex has degree at least $3$ (the genus-$0$ case of the source's $S^{(k)}_{g,n}$, unicellular maps with $k$ labelled vertices whose unlabelled vertices have degree at least $3$); $\eta_0(n,k)=\binom{k-1}{n+1-k}\mathrm{Cat}(k-1)$.
+
+**Uniform generation.** Fix $g\ge1$ and $n$ with $\eta_g(n,0)>0$. The following procedure outputs every shape of genus $g$ with $n$ arcs with probability $1/\eta_g(n,0)$:
+
+1. choose $t\in\{0,\dots,g-1\}$ with probability proportional to $a^{(g)}_t\,\eta_0(n,2g+t+1)$ and set $k=2g+t+1$;
+2. draw a uniform element of $S^{(k)}_{0,n}$: a uniform plane tree with $k-1$ edges, all $k$ vertices labelled, into which $n+1-k$ unlabelled vertices are inserted by Rémy's procedure at uniformly chosen shape-sectors (sectors where a non-leaf unlabelled vertex can be inserted keeping every unlabelled degree at least $3$);
+3. choose a glue path $\big((g_i,t_i)\big)_{i\le r}$ with probability equal to its summand in the formula for $a^{(g)}_t$ divided by $a^{(g)}_t$;
+4. for $i=1,\dots,r$, choose $2(g_i-g_{i-1})+1$ of the current labelled vertices uniformly and glue them into one vertex by Chapuy's gluing, which raises the genus from $g_{i-1}$ to $g_i$; the new vertex is labelled exactly when $i<r$ and $t_{i+1}-t_i=1$.
+
+In steps 1 and 3 the page uses $t=k-2g-1$, as in the source's probability $P_g(n,k)\propto a^{(g)}_{k-2g-1}\eta_0(n,k)$, and the glue-path convention $t_1=1$ of the unicellular-map page; the source's Algorithm 1 prints $t\leftarrow k-2g$ and the initial status $t_0=t_1=0$, which do not match its own $P_g(n,k)$ or Table 2.
 
 ## Expansion
 
@@ -18,4 +27,4 @@ Every vertex of the unicellular map dual to a shape has degree at least $3$, sin
 
 ## Sources
 
-- F. W. D. Huang, C. M. Reidys, "Shapes of topological RNA structures", arXiv:1403.2908 (2014), Section "Some basic facts" (Proposition 1), Section "Shapes of fixed genus": Proposition 3, Theorem 3 (after Rémy), Corollary 3, Theorem 4; Section "Uniform generation", Proposition 4, <https://doi.org/10.48550/arXiv.1403.2908>.
+- F. W. D. Huang, C. M. Reidys, "Shapes of topological RNA structures", arXiv:1403.2908 (2014), Section "Some basic facts" (Proposition 1), Section "Shapes of fixed genus": Proposition 3, Theorem 3 (after Rémy), Corollary 3, Theorem 4; Section "Uniform generation" (the probabilities $P_g(n,k)$, Algorithm 1 and Proposition 4), and Lemma 3 and Corollary 3 (shape-sectors, $\eta_0(n,k)$), <https://doi.org/10.48550/arXiv.1403.2908>.

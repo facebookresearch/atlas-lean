@@ -8,7 +8,7 @@ Let $r_m(n)$ count $m$-regular linear stacks on $[n]$, $R_m(x)=\sum_{n\ge0}r_m(n
 
 *(1)* *(Zigzag stacks.)* $x^2(x-1)Z^3(x)+2xZ^2(x)-(x+1)Z(x)+1=0$, and $z(n)\sim 0.4781905\times4.6107186^n\,n^{-3/2}$.
 
-*(2)* *(Reduction.)* If $Z_m$ counts $m$-reduced zigzag stacks, then $z_m(n)=r_m(n+m-1)$, i.e. $R_m(x)=1+x+\dots+x^{m-2}+x^{m-1}Z_m(x)$.
+*(2)* *(Reduction.)* For a vertex $v$ of a diagram, let $\mathrm{ldeg}(v)$ be the number of arcs $(u,v)$ with $u<v$ and $\mathrm{rdeg}(v)$ the number of arcs $(v,w)$ with $w>v$. An **$m$-reduced zigzag stack** on $[n]$ is a zigzag stack such that (a) $\mathrm{ldeg}(i)+\mathrm{rdeg}(i+m-1)\le2$ for $1\le i\le n-m+1$, and (b) for $1\le i<j\le n$, if $\mathrm{ldeg}(i)>0$ and $\mathrm{rdeg}(j)>0$ then $j-i\ge m-1$. Let $z_m(n)$ count them, with $z_m(0)=1$, and $Z_m(x)=\sum_{n\ge0}z_m(n)x^n$. The reduction $\theta_m$, which replaces every arc $(i,j)$ of an $m$-regular linear stack on $[n+m-1]$ by $(i,j-m+1)$ and then deletes the vertices $n+1,\dots,n+m-1$, is a bijection onto the $m$-reduced zigzag stacks on $[n]$. Hence $z_m(n)=r_m(n+m-1)$, i.e. $R_m(x)=1+x+\dots+x^{m-2}+x^{m-1}Z_m(x)$.
 
 *(3)* *(Main equation.)* For every $m\ge2$, $R_m$ satisfies the quintic
 
@@ -24,4 +24,4 @@ The Chen–Deng–Du reduction shortens every arc by $m-1$ in a way that is bije
 
 ## Sources
 
-- William Y. C. Chen, Qiang-Hui Guo, Lisa H. Sun and Jian Wang, "Zigzag Stacks and m-Regular Linear Stacks", arXiv:1406.0947 (2014), Theorems 1.5, 2.1 and 2.2, the reduction relation between $R_m$ and $Z_m$ in Section 1, and Section 4, <https://doi.org/10.48550/arXiv.1406.0947>.
+- William Y. C. Chen, Qiang-Hui Guo, Lisa H. Sun and Jian Wang, "Zigzag Stacks and m-Regular Linear Stacks", arXiv:1406.0947 (2014), Theorems 1.5, 2.1 and 2.2, the definition of $m$-reduced zigzag stacks and the relation (1.5) in Section 1, Section 3 (the reduction $\theta_m$ and Theorem 3.1), and Section 4, <https://doi.org/10.48550/arXiv.1406.0947>.

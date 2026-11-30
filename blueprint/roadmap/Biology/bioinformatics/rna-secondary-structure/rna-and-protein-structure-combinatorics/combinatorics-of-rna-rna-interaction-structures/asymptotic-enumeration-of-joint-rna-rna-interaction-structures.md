@@ -4,7 +4,7 @@
 
 $$\mathbf T_\sigma(z)=\frac{1}{u_\sigma(z)z^2-z+1}\,\mathbf F\!\left(\Big(\frac{\sqrt{u_\sigma(z)}\,z}{u_\sigma(z)z^2-z+1}\Big)^2\right),\qquad u_\sigma(z)=\frac{z^{2\sigma-2}}{z^{2\sigma}-z^2+1},\quad \mathbf F(z)=\frac{1-\sqrt{1-4z}}{2z}.$$
 
-**Shapes.** Every joint structure decomposes uniquely into tight structures and maximal secondary segments, and collapsing stacks gives its *shape*. The trivariate generating function of shapes satisfies
+**Shapes.** A *secondary segment* is an interval $R[i,j]$ (or $S[i',j']$) of one strand containing no endpoint of an exterior arc. An *interior stack* of length $\ell$ is a maximal sequence of parallel interior arcs $R_iR_j,R_{i+1}R_{j-1},\dots,R_{i+\ell-1}R_{j-\ell+1}$ (or the same on $S$), and an *exterior stack* of length $\ell$ is a maximal sequence of parallel exterior arcs $R_iS_{i'},R_{i+1}S_{i'+1},\dots,R_{i+\ell-1}S_{i'+\ell-1}$. Every joint structure decomposes uniquely into tight structures and maximal secondary segments. A **shape** is a joint structure that contains no secondary segment and in which every interior stack and every exterior stack has length exactly one; the shape of a joint structure is obtained by removing all its secondary segments and then collapsing every interior or exterior stack into a single arc. Let $\mathbf G(u,v,z)=\sum G(t_1,t_2,h)\,u^{t_1}v^{t_2}z^h$, where $G(t_1,t_2,h)$ is the number of shapes with $t_1$ interior arcs on $R$, $t_2$ interior arcs on $S$ and $h$ exterior arcs. It satisfies
 
 $$(u+v+uv)(z+1)\,\mathbf G^2-\big((u+v+uv)(z+2)+1\big)\mathbf G+(1+u)(1+v)(1+z)=0,$$
 
@@ -26,4 +26,4 @@ Inflating each arc of a shape into a stack of length at least $\sigma$ and each 
 
 ## Sources
 
-- Thomas J. X. Li, Christian M. Reidys, "Combinatorics of RNA-RNA interaction", arXiv:1006.2924 (2010), Proposition 2, Theorems 3–6 and Corollary 1, <https://doi.org/10.48550/arXiv.1006.2924>.
+- Thomas J. X. Li, Christian M. Reidys, "Combinatorics of RNA-RNA interaction", arXiv:1006.2924 (2010), Section 2 (secondary segments, stacks), Definition 2 (shapes), Proposition 2, Theorems 3–6 and Corollary 1, <https://doi.org/10.48550/arXiv.1006.2924>.

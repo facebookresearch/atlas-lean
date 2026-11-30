@@ -19,6 +19,8 @@ This corrects Theorem 6 and Corollary 3 of the source, which state $\delta(S,\ma
 ## Depends on
 
 - [Split-sum sufficient condition for a split in the BHV Fréchet mean](split-sum-sufficient-condition-for-a-split-in-the-bhv-frechet-mean.md)
+- [Tree space](../../../../../../not-yet-classified/phylogenetic-tree-space/tree-space.md)
+- [BHV distance](../../../../../../not-yet-classified/phylogenetic-tree-space/bhv-dist.md)
 
 ## Expansion
 
