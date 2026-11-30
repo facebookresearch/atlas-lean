@@ -2857,4 +2857,80 @@ theorem faceTrapList_nodup {W : Workspace} :
     Prod.ext he1 (Prod.ext he2 (Prod.ext ha_eq hb_eq))
   exact Subtype.ext hqq
 
+/-- A free-space point off critical lines sits strictly between consecutive
+crossing edges that are consecutive and free at its abscissa. -/
+theorem consecFreeAt_of_mem_freeSpace {W : Workspace} {p : plane}
+    (hp : p ∈ W.freeSpace) (hx : p 0 ∉ critX W) :
+    ∃ e₁ e₂, ConsecFreeAt W e₁ e₂ (p 0) ∧
+      edgeY e₁ (p 0) < p 1 ∧ p 1 < edgeY e₂ (p 0) := by
+  have hv : ∀ v ∈ W.allVertices, v 0 ≠ p 0 := by
+    intro v hvmem hcontra
+    exact hx (mem_critX.mpr ⟨v, hvmem, hcontra⟩)
+  have hmem_slice : p 1 ∈ slice W (p 0) := by
+    rw [mem_slice]
+    have hcoord := VerticalCells.mkPoint_eq_self p
+    rw [← hcoord]
+    exact hp
+  obtain ⟨e₁, he₁, e₂, he₂, hlt₁, hlt₂, hmax, hmin⟩ :=
+    exists_consecutive_crossing_around hv hmem_slice
+  have hlt : edgeY e₁ (p 0) < edgeY e₂ (p 0) := lt_trans hlt₁ hlt₂
+  have h₁₂ : e₁ ≠ e₂ := fun h =>
+    ne_of_lt hlt (congrArg (fun e => edgeY e (p 0)) h)
+  have hconsec : ∀ e ∈ crossingEdges W (p 0),
+      ¬ (edgeY e₁ (p 0) < edgeY e (p 0) ∧
+        edgeY e (p 0) < edgeY e₂ (p 0)) := by
+    intro e he hbet
+    obtain ⟨hlow, hup⟩ := hbet
+    rcases lt_trichotomy (edgeY e (p 0)) (p 1) with hcmp | hcmp | hcmp
+    · have hle := hmax e he hcmp
+      exact not_le_of_gt hlow hle
+    · have he_mem := mem_crossingEdges.mp he
+      have hnv : e.1 0 ≠ e.2 0 := by
+        rcases he_mem.2 with ⟨hr1, hr2⟩ | ⟨hr1, hr2⟩
+        · exact ne_of_lt (lt_trans hr1 hr2)
+        · exact ne_of_gt (lt_trans hr1 hr2)
+      have hclosed : e.1 0 ≤ p 0 ∧ p 0 ≤ e.2 0 ∨
+          e.2 0 ≤ p 0 ∧ p 0 ≤ e.1 0 := by
+        rcases he_mem.2 with ⟨hr1, hr2⟩ | ⟨hr1, hr2⟩
+        · exact Or.inl ⟨le_of_lt hr1, le_of_lt hr2⟩
+        · exact Or.inr ⟨le_of_lt hr1, le_of_lt hr2⟩
+      have hseg : p ∈ segment ℝ e.1 e.2 := by
+        rw [mem_segment_iff_edgeY hnv]
+        exact ⟨hcmp.symm, hclosed⟩
+      have hbound : p ∈ boundary W :=
+        mem_boundary_iff_exists_edge.mpr ⟨e, he_mem.1, hseg⟩
+      exact Set.disjoint_left.mp (disjoint_boundary_freeSpace W)
+        hbound hp
+    · have hle := hmin e he hcmp
+      exact not_le_of_gt hup hle
+  exact ⟨e₁, e₂, ⟨he₁, he₂, h₁₂, hlt, hconsec,
+    p 1, hmem_slice, hlt₁, hlt₂⟩, hlt₁, hlt₂⟩
+
+/-- A free-space point off critical lines lies in the carrier of some listed
+face cell. -/
+theorem mem_faceTrapList_carrier_of_notMem_critX {W : Workspace}
+    {p : plane} (hp : p ∈ W.freeSpace) (hx : p 0 ∉ critX W) :
+    ∃ T ∈ faceTrapList W, p ∈ T.carrier := by
+  obtain ⟨e₁, e₂, hconsec, hlt₁, hlt₂⟩ :=
+    consecFreeAt_of_mem_freeSpace hp hx
+  have he₁ : e₁ ∈ crossingEdges W (p 0) := hconsec.1
+  obtain ⟨he₁mem, hcross⟩ := mem_crossingEdges.mp he₁
+  have hverts := mem_allVertices_of_mem_edges he₁mem
+  have h1crit : e₁.1 0 ∈ critX W := mem_critX.mpr ⟨e₁.1, hverts.1, rfl⟩
+  have h2crit : e₁.2 0 ∈ critX W := mem_critX.mpr ⟨e₁.2, hverts.2, rfl⟩
+  have hsurround :
+      ∃ a b, a ∈ critX W ∧ b ∈ critX W ∧ a < p 0 ∧ p 0 < b := by
+    rcases hcross with ⟨hlo, hhi⟩ | ⟨hlo, hhi⟩
+    · exact ⟨e₁.1 0, e₁.2 0, h1crit, h2crit, hlo, hhi⟩
+    · exact ⟨e₁.2 0, e₁.1 0, h2crit, h1crit, hlo, hhi⟩
+  obtain ⟨a, b, ha, hb, hax, hxb⟩ := hsurround
+  obtain ⟨a', b', hslab, -, ha'x, hxb', -⟩ :=
+    exists_isSlab_around ha hb hax hxb hx
+  obtain ⟨a₀, b₀, hface, ha₀a, hbb₀⟩ :=
+    consecFreeAt_exists_isFaceTrap hslab ha'x hxb' hconsec
+  refine ⟨faceTrapOf W e₁ e₂ a₀ b₀ hface,
+    mem_faceTrapList.mpr ⟨e₁, e₂, a₀, b₀, hface, rfl⟩, ?_⟩
+  rw [mem_faceTrapOf_carrier hface]
+  exact ⟨lt_of_le_of_lt ha₀a ha'x, lt_of_lt_of_le hxb' hbb₀, hlt₁, hlt₂⟩
+
 end Cslib.Planning.MotionPlanning.VerticalDecomposition
