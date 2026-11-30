@@ -127,8 +127,8 @@ private theorem upConflict_restrict {F : CNF} (h : UPConflict F) (l : Nat × Boo
       rw [restrict_comm (Ne.symm hx)]
       exact ih
 
--- If every other literal of a clause is falsified by a known unit, its remaining literal
--- can be propagated without adding it as a new assumption.
+-- The complementary units either expose the remaining literal or already yield a conflict.
+-- Thus a conflict obtained with the extra unit can also be obtained without it.
 private theorem upConflict_of_forced_unit {F : CNF} {D : CNFClause} {p : Nat × Bool}
     (hD : D ∈ F) (hN : D.Nodup) (hp : p ∈ D)
     (hneg : ∀ m ∈ D, m ≠ p → [(m.1, !m.2)] ∈ F)
