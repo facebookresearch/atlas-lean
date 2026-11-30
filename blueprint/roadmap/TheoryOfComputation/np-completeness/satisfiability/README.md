@@ -35,6 +35,7 @@ Variants of SAT and CSP: 3SAT and the SAT-to-3SAT reduction, bounded-occurrence,
 - [Satisfiability variants](satisfiability-variants/README.md)
 - [Unification and subsumption](unification-and-subsumption/README.md)
 - [Logic problems](logic-problems/README.md)
+- [Training a 3-node neural network](training-a-3-node-neural-network/README.md)
 - [Absorption, Strong Subalgebras and Zhuk's Algorithm](absorption-and-zhuks-algorithm/README.md)
 - [Promise and Quantified Constraint Satisfaction](promise-and-quantified-csp/README.md)
 - [The Finite-Domain CSP Dichotomy](finite-domain-csp-dichotomy/README.md)
