@@ -12,7 +12,14 @@ import MathlibExt.AlgebraicGeometry.HomogeneousPlaneCycle
 import Mathlib.Algebra.MvPolynomial.Division
 import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
 
-namespace MathlibExtTest.HomogeneousPlaneCycle
+/-!
+# Tests for equations of homogeneous plane cycles
+
+A coordinate line taken with any positive weight has an equation, and the hypothesis that the
+cycle is nonzero cannot be dropped.
+-/
+
+namespace MathlibExtTest.AlgebraicGeometry.HomogeneousPlaneCycle
 
 open MvPolynomial UniqueFactorizationMonoid MathlibExt.AlgebraicGeometry.HomogeneousPlaneCycle
 
@@ -59,4 +66,4 @@ example :
   rw [hG, totalDegree_one] at this
   omega
 
-end MathlibExtTest.HomogeneousPlaneCycle
+end MathlibExtTest.AlgebraicGeometry.HomogeneousPlaneCycle
