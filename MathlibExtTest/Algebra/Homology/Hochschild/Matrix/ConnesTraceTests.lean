@@ -65,13 +65,15 @@ private abbrev word1 (C : Type) [Ring C] [Algebra ℤ C] (a b : C) :
 
 private def zeroEval (C : Type) [Ring C] [Algebra ℤ C] :
     NonUnital.chainLevel ℤ C C 0 →ₗ[ℤ] C :=
-  ((TensorProduct.congr (LinearEquiv.refl ℤ C) (TensorPower.zeroEquiv ℤ C)).trans
-    (TensorProduct.rid ℤ C)).toLinearMap
+  (((TensorProduct.congr (LinearEquiv.refl ℤ C) (TensorPower.zeroEquiv ℤ C)).trans
+    (TensorProduct.rid ℤ C)).toAddEquiv.toIntLinearEquiv
+      (modM := inferInstance) (modM₂ := Algebra.toModule)).toLinearMap
 
 @[simp]
 private lemma zeroEval_word0 (C : Type) [Ring C] [Algebra ℤ C] (a : C) :
     zeroEval C (word0 C a) = a := by
-  simp only [zeroEval, word0, LinearEquiv.trans_apply, TensorProduct.congr_tmul,
+  simp only [zeroEval, AddEquiv.coe_toIntLinearEquiv, word0,
+    LinearEquiv.trans_apply, TensorProduct.congr_tmul,
     LinearEquiv.refl_apply, TensorPower.zeroEquiv, PiTensorProduct.isEmptyEquiv_apply_tprod,
     TensorProduct.rid_tmul, one_smul]
 
@@ -183,7 +185,7 @@ private lemma boundary_pair (C : Type) [Ring C] [Algebra ℤ C] (a b : C) :
       word0 C (a * b) - word0 C (b * a) := by
     rw [first_face_pair, last_face_pair] at h
     have hn : (-1 : ℤ) • (show V from word0 C (b * a)) = -(show V from word0 C (b * a)) := by
-      simp only [neg_one_smul]
+      exact neg_one_smul ℤ (show V from word0 C (b * a))
     rw [hn] at h
     exact h.trans (sub_eq_add_neg _ _).symm
   exact hs.trans (TensorProduct.sub_tmul (a * b) (b * a) _).symm
