@@ -88,7 +88,10 @@ def allTop : ℕ → Ty Var → Ty Var
   | 0, t => t
   | k + 1, t => all top (allTop k t)
 
-/-- **Bounded quantifiers.** `allBounds [φ₀, .., φₖ] t` is `∀α₀≤φ₀..αₖ≤φₖ. t`. -/
+/-- **Bounded quantifiers.** `allBounds [φ₀, .., φₖ] t` is `∀α₀≤φ₀..αₖ≤φₖ. t`. The raw bounds
+are nested as given, without shifting their indices: a bound variable of `φᵢ` refers to the
+binders of the enclosing terms that are in scope at that position, the first `i` block binders
+included. -/
 def allBounds : List (Ty Var) → Ty Var → Ty Var
   | [], t => t
   | φ :: φs, t => all φ (allBounds φs t)
@@ -790,8 +793,8 @@ private theorem negEnv_extendBlock (n : ℕ) {Γ : Env Var} (hΓ : NegEnv n Γ) 
       · exact ⟨φ, rfl, hφs φ (by simp)⟩
       · exact hΓ b hb
 
-/-- **Premise closure, DVar** (Pierce, Fact 6.3.2). The premise of a fragment statement under DVar
-is a fragment statement. -/
+/-- **Premise closure, DVar** (cf. Pierce, Fact 6.3.2). The premise of a fragment statement
+under DVar is a fragment statement. -/
 theorem IsStmt.var_premise [DecidableEq Var] {n : ℕ} {Γ : Env Var} {X : Var} {B τ : Ty Var}
     (hs : IsStmt n Γ (fvar X) τ) (hB : Binding.sub B ∈ Γ.dlookup X) : IsStmt n Γ B τ := by
   obtain ⟨B', hb, hB'⟩ := hs.1 _ (List.of_mem_dlookup hB)
@@ -809,7 +812,8 @@ private theorem not_pos_fvar {n : ℕ} {X : Var} : ¬ Frag n true (fvar X) := by
   · cases h
   · exact allBounds_neg_ne_fvar φs τ X h.symm
 
-/-- **Negative block body.** The body of a negative block is positive at every list of names. -/
+/-- **Negative block body.** The body of a negative block is positive at every list of length
+`n + 1`. -/
 private theorem frag_neg_block_body (n : ℕ) [HasFresh Var] {σ : Ty Var}
     (h : Frag n false (allTop (n + 1) (neg σ))) :
     ∀ Xs : List Var, Xs.length = n + 1 → Frag n true (openBlock Xs σ) := by
@@ -825,7 +829,8 @@ private theorem frag_neg_block_body (n : ℕ) [HasFresh Var] {σ : Ty Var}
     rwa [show Xs.reverse.map some = Xs.reverse.map some ++ [] by simp, ← openBlock_openE,
       List.append_nil, openE_replicate_none] at this
 
-/-- **Positive block body.** The body of a positive block is negative at every list of names. -/
+/-- **Positive block body.** The body of a positive block is negative at every list of length
+`n + 1`. -/
 private theorem frag_pos_block_body (n : ℕ) [HasFresh Var] {φs : List (Ty Var)} {τ : Ty Var}
     (h : Frag n true (allBounds φs (neg τ))) :
     ∀ Xs : List Var, Xs.length = n + 1 → Frag n false (openBlock Xs τ) := by
@@ -1351,7 +1356,8 @@ private theorem D_of_sub [DecidableEq Var] [HasFresh Var] (n : ℕ) {Γ : Env Va
         exact ⟨h + 1, by rw [hA, hB]; exact .dall_neg L₁ hlen hD⟩
 
 /-- **Conservativity.** On well-formed fragment statements, full F-sub subtyping is the
-deterministic relation (Pierce, Lemma 6.3.9; Álvarez Castro, Theorem 5.9). -/
+deterministic relation (Pierce, Lemma 6.3.9; Álvarez Castro, Theorem 5.9). The type of variables
+`Var` has a fresh name for every finite set. -/
 theorem sub_iff_exists_D [DecidableEq Var] [HasFresh Var] {n : ℕ} {Γ : Env Var} {σ τ : Ty Var}
     (hs : IsStmt n Γ σ τ) (hΓ : Γ.Wf) (hσ : σ.Wf Γ) (hτ : τ.Wf Γ) :
     Sub Γ σ τ ↔ ∃ h, D n Γ h σ τ := by
@@ -1425,9 +1431,9 @@ theorem D.height_unique [DecidableEq Var] [HasFresh Var] {n : ℕ} {Γ : Env Var
     rw [ih Xs hl hnd (fun X hX hm => hfr X hX (Finset.mem_union_left _ hm))
       (hD' Xs hl hnd (fun X hX hm => hfr X hX (Finset.mem_union_right _ hm)))]
 
-/-- **Premise closure, DAllNeg** (Pierce, Fact 6.3.2). The premises of a fragment statement under
-DAllNeg are fragment statements, at every list of `n + 1` distinct names avoiding some finite
-set. -/
+/-- **Premise closure, DAllNeg** (cf. Pierce, Fact 6.3.2). The premises of a fragment statement
+under DAllNeg are fragment statements, at every list of `n + 1` distinct names avoiding some
+finite set. -/
 theorem IsStmt.all_neg_premise {n : ℕ} {Γ : Env Var} {σ τ : Ty Var}
     {φs : List (Ty Var)} (hs : IsStmt n Γ (allTop (n + 1) (neg σ)) (allBounds φs (neg τ))) :
     ∃ L : Finset Var, ∀ Xs : List Var, Xs.length = n + 1 → Xs.Nodup → (∀ X ∈ Xs, X ∉ L) →
@@ -1453,15 +1459,16 @@ def peel : ℕ → Ty Var → Ty Var → Option (List (Ty Var) × Ty Var × Ty V
   | _, _, _ => none
 
 /-- **Fresh names.** `freshList k s` is a list of `k` distinct names outside `s`, each chosen by
-`HasFresh.fresh`. -/
+`HasFresh.fresh`. Its length, distinctness and avoidance of `s` are proved below, before
+`D.succ_iff_elabStep`, which uses them. -/
 def freshList [DecidableEq Var] [HasFresh Var] : ℕ → Finset Var → List Var
   | 0, _ => []
   | k + 1, s => HasFresh.fresh s :: freshList k (insert (HasFresh.fresh s) s)
 
 /-- **One-step elaboration** (Pierce, Definition 6.3.10). The premise of the only rule that can
 derive the statement other than DTop: `none` on statements `Γ ⊢ σ ≤ ⊤`; DVar replaces a variable
-by its bound; DAllNeg opens both blocks at names fresh for the context and both sides, and flips
-the sides. -/
+by its bound; DAllNeg opens both blocks at names fresh for the context's domain and both sides,
+and flips the sides. -/
 def elabStep [DecidableEq Var] [HasFresh Var] (n : ℕ) (Γ : Env Var) (σ τ : Ty Var) :
     Option (Env Var × Ty Var × Ty Var) :=
   match τ with
@@ -1482,8 +1489,11 @@ def elabStep [DecidableEq Var] [HasFresh Var] (n : ℕ) (Γ : Env Var) (σ τ : 
 
 /-- **Running the elaboration.** `elabRun n k Γ σ τ`: at most `k` elaboration steps from
 `Γ ⊢ σ ≤ τ` reach a statement whose right side is `⊤`. The fuel `k` bounds the run, so `false` at
-one fuel does not refute subtyping: `sub_iff_elabRun` characterizes subtyping by the existence of
-some fuel. The check `isStmt` reads the shape of a statement only, not its well-formedness. -/
+one fuel does not refute subtyping. On well-formed fragment statements, `sub_iff_elabRun` says
+that subtyping holds exactly when some fuel succeeds. On other inputs the two can disagree: an
+unbound variable against `⊤` succeeds with no fuel although it is not a subtype of `⊤` in the
+empty context, and an arrow type is a subtype of itself although `elabStep` has no arrow case.
+The check `isStmt` reads the shape of a statement only, not its well-formedness. -/
 def elabRun [DecidableEq Var] [HasFresh Var] (n : ℕ) : ℕ → Env Var → Ty Var → Ty Var → Bool
   | _, _, _, top => true
   | 0, _, _, _ => false
@@ -1581,7 +1591,8 @@ private theorem elabStep_block [DecidableEq Var] [HasFresh Var] (n : ℕ) {Γ : 
   simp only [hp]
 
 /-- **The elaboration step.** On a fragment statement in a well-formed context, a derivation of
-height `h+1` is a derivation of height `h` of the elaborated statement. -/
+height `h+1` is a derivation of height `h` of the elaborated statement. The type of variables
+`Var` has a fresh name for every finite set. -/
 theorem D.succ_iff_elabStep [DecidableEq Var] [HasFresh Var] {n : ℕ} {Γ : Env Var}
     {σ τ : Ty Var} {h : ℕ} (hs : IsStmt n Γ σ τ) (hΓ : Γ.Wf) :
     D n Γ (h + 1) σ τ ↔ ∃ J, elabStep n Γ σ τ = some J ∧ D n J.1 h J.2.1 J.2.2 := by
@@ -1733,7 +1744,8 @@ private theorem D_of_run [DecidableEq Var] [HasFresh Var] (n : ℕ) : ∀ (k : �
 
 /-- **The algorithm.** On well-formed fragment statements, full F-sub subtyping holds exactly when
 iterating the elaboration reaches a statement whose right side is `⊤`: on the fragment, the full
-subtyping algorithm is the iteration of one partial function. -/
+subtyping algorithm is the iteration of one partial function. The type of variables `Var` has a
+fresh name for every finite set. -/
 theorem sub_iff_elabRun [DecidableEq Var] [HasFresh Var] {n : ℕ} {Γ : Env Var} {σ τ : Ty Var}
     (hs : IsStmt n Γ σ τ) (hΓ : Γ.Wf) (hσ : σ.Wf Γ) (hτ : τ.Wf Γ) :
     Sub Γ σ τ ↔ ∃ k, elabRun n k Γ σ τ = true := by

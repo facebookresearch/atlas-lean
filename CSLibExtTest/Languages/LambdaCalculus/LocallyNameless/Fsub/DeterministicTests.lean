@@ -27,6 +27,9 @@ elaboration. The remaining tests compute by kernel reduction over natural-number
 - **Exclusions.** `⊤` is never negative. Pierce's `⊢ ¬⊤ ≤ ∀α. α` is not a fragment statement,
   although full subtyping derives it. At width 1, a bound that mentions its own block's first
   variable is excluded, while the same statement with an outer bound is admitted.
+- **A two-binder step.** At width 1, with distinct right bounds and right bodies naming the outer
+  and the inner binder, one elaboration step gives the whole successor statement: both new
+  bindings in order, the opened left side and the right side `⊤`.
 
 Tests that go through a theorem of `Fsub.Deterministic` are proved by applying it; every other
 fact is proved directly or by computation.
@@ -237,6 +240,27 @@ theorem derivable_elabStep_dtop :
 /-- **One elaboration step reaches `⊤`.** -/
 theorem derivable_elabRun : elabRun 0 1 [] lhs rhs = true := by
   decide
+
+/-! ### A two-binder elaboration step -/
+
+/-- **Two binders, the outer index.** At width 1, the step from `⊢ ∀α₀α₁. ¬⊤` against
+`∀α₀≤u α₁≤v. ¬α₀`, with distinct bounds `u = 0` and `v = 1`, opens both blocks at the fresh names
+`2` (outer) and `3` (inner): the context gains `2 <: u` and then `3 <: v`, newest first, the new
+left side is the right body opened at the outer name, and the new right side is `⊤`. The expected
+statement is written out without the block helpers. -/
+theorem two_binder_elabStep_outer :
+    elabStep 1 [] (all top (all top (all top (bvar 0))))
+        (all (fvar 0) (all (fvar 1) (all (bvar 1) (bvar 0)))) =
+      some ([⟨3, Binding.sub (fvar 1)⟩, ⟨2, Binding.sub (fvar 0)⟩], fvar 2, top) :=
+  rfl
+
+/-- **Two binders, the inner index.** The same step with right body `¬α₁` gives the right body
+opened at the inner name as the new left side. -/
+theorem two_binder_elabStep_inner :
+    elabStep 1 [] (all top (all top (all top (bvar 0))))
+        (all (fvar 0) (all (fvar 1) (all (bvar 0) (bvar 0)))) =
+      some ([⟨3, Binding.sub (fvar 1)⟩, ⟨2, Binding.sub (fvar 0)⟩], fvar 3, top) :=
+  rfl
 
 /-- The left side is well formed. -/
 theorem lhs_wf : lhs.Wf ([] : Env ℕ) := by
