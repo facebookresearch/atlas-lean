@@ -123,6 +123,8 @@ example :
     letI : Module ℤ H := LinearMap.module
     letI : Module ℤ (H ⊗[ℤ] M) := TensorProduct.instModule
     letI := LieModule.universalEnvelopingModule ℤ ℤ (H ⊗[ℤ] M)
+    letI : SMul U (H ⊗[ℤ] M) :=
+      (LieModule.universalEnvelopingModule ℤ ℤ (H ⊗[ℤ] M)).toDistribMulAction.toDistribSMul.toSMul
     letI := LieModule.universalEnvelopingModule ℤ ℤ N
     LieModule.universalEnvelopingEval ℤ ℤ
       ((UniversalEnvelopingAlgebra.ι ℤ (1 : ℤ)) • (inclusion ⊗ₜ[ℤ] (1 : M))) =
@@ -130,6 +132,8 @@ example :
   letI : Module ℤ H := LinearMap.module
   letI : Module ℤ (H ⊗[ℤ] M) := TensorProduct.instModule
   letI := LieModule.universalEnvelopingModule ℤ ℤ (H ⊗[ℤ] M)
+  letI : SMul U (H ⊗[ℤ] M) :=
+    (LieModule.universalEnvelopingModule ℤ ℤ (H ⊗[ℤ] M)).toDistribMulAction.toDistribSMul.toSMul
   letI := LieModule.universalEnvelopingModule ℤ ℤ N
   let ev : H ⊗[ℤ] M →ₗ[U] N :=
     LieModule.universalEnvelopingEval ℤ ℤ (M := M) (N := N)
