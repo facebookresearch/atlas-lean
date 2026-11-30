@@ -1443,6 +1443,106 @@ theorem test_stripCond_disjoint_slant :
   exact slabTrap_carrier_disjoint_wallSet_of_stripCond slant_gp
     test_stripCond_isSlab_slant
 
+/-- Face-trap cell membership on the slant triangle, interior
+height versus above the strip. -/
+theorem test_mem_faceTrapOf_carrier_slant :
+    (!₂[1, 1 / 2] : plane) ∈
+      (faceTrapOf slantTriWorkspace (slA, slB) (slC, slA) 0 3
+        test_isFaceTrap_slant).carrier ∧
+    (!₂[1, 3] : plane) ∉
+      (faceTrapOf slantTriWorkspace (slA, slB) (slC, slA) 0 3
+        test_isFaceTrap_slant).carrier := by
+  have e1 : edgeY (slA, slB) 1 = 1 / 3 := by
+    rw [edgeY_eq]
+    norm_num [slA_x, slB_x, slA_y, slB_y]
+  have e2 : edgeY (slC, slA) 1 = 3 / 4 := by
+    rw [edgeY_eq]
+    norm_num [slA_x, slC_x, slA_y, slC_y]
+  constructor
+  · rw [mem_faceTrapOf_carrier]
+    have hp0 : ((!₂[1, 1 / 2] : plane)) 0 = 1 := rfl
+    have hp1 : ((!₂[1, 1 / 2] : plane)) 1 = 1 / 2 := rfl
+    rw [hp0, hp1, e1, e2]
+    norm_num
+  · rw [mem_faceTrapOf_carrier]
+    intro h
+    obtain ⟨-, -, -, hup⟩ := h
+    have hp0 : ((!₂[1, 3] : plane)) 0 = 1 := rfl
+    have hp1 : ((!₂[1, 3] : plane)) 1 = 3 := rfl
+    rw [hp0, hp1, e2] at hup
+    norm_num at hup
+
+/-- The slant face trap appears among the enumerated quadruples. -/
+theorem test_mem_faceQuadruples_slant :
+    ((slA, slB), (slC, slA), 0, 3) ∈ faceQuadruples slantTriWorkspace := by
+  have hedges : edges slantTriWorkspace =
+      [(slA, slB), (slB, slC), (slC, slA)] := by
+    simp [edges, slantTriWorkspace, slantTriPoly, slantTriVerts, cyclicEdges,
+      cyclicEdgesAux]
+  rw [mem_faceQuadruples]
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · show (slA, slB) ∈ edges slantTriWorkspace
+    rw [hedges]
+    simp
+  · show (slC, slA) ∈ edges slantTriWorkspace
+    rw [hedges]
+    simp
+  · show (0 : ℝ) ∈ critX slantTriWorkspace
+    rw [test_critX_slantTri]
+    simp
+  · show (3 : ℝ) ∈ critX slantTriWorkspace
+    rw [test_critX_slantTri]
+    simp
+  · show IsFaceTrap slantTriWorkspace (slA, slB) (slC, slA) 0 3
+    exact test_isFaceTrap_slant
+
+/-- The slant face-trap cell appears in the enumerated trap list. -/
+theorem test_mem_faceTrapList_slant :
+    faceTrapOf slantTriWorkspace (slA, slB) (slC, slA) 0 3 test_isFaceTrap_slant ∈
+      faceTrapList slantTriWorkspace := by
+  rw [mem_faceTrapList]
+  exact ⟨(slA, slB), (slC, slA), 0, 3, test_isFaceTrap_slant, rfl⟩
+
+/-- Uniqueness of the consecutive pair around `1 / 2` at `x = 1`
+on the slant triangle. -/
+theorem test_consecFreeAt_pair_unique_slant : ∀ e₁' e₂',
+    ConsecFreeAt slantTriWorkspace e₁' e₂' 1 →
+    edgeY e₁' 1 < 1 / 2 → 1 / 2 < edgeY e₂' 1 →
+    e₁' = (slA, slB) ∧ e₂' = (slC, slA) := by
+  intro e₁' e₂' h' hlo' hhi'
+  have hv : ∀ v ∈ slantTriWorkspace.allVertices, v 0 ≠ 1 := by
+    intro v hmem
+    rw [allVertices_slantTri] at hmem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
+    rcases hmem with rfl | rfl | rfl
+    · show slA 0 ≠ (1 : ℝ)
+      norm_num [slA_x]
+    · show slB 0 ≠ (1 : ℝ)
+      norm_num [slB_x]
+    · show slC 0 ≠ (1 : ℝ)
+      norm_num [slC_x]
+  have e1 : edgeY (slA, slB) 1 = 1 / 3 := by
+    rw [edgeY_eq]
+    norm_num [slA_x, slB_x, slA_y, slB_y]
+  have e2 : edgeY (slC, slA) 1 = 3 / 4 := by
+    rw [edgeY_eq]
+    norm_num [slA_x, slC_x, slA_y, slC_y]
+  have h1lo : edgeY (slA, slB) 1 < 1 / 2 := by
+    rw [e1]
+    norm_num
+  have h1hi : (1 / 2 : ℝ) < edgeY (slC, slA) 1 := by
+    rw [e2]
+    norm_num
+  have hEq := consecFreeAt_pair_unique hv test_consecFreeAt_slant h'
+    h1lo h1hi hlo' hhi'
+  exact ⟨hEq.1.symm, hEq.2.symm⟩
+
+/-- The slant face-trap cell has nonempty carrier. -/
+theorem test_faceTrap_carrier_nonempty_slant :
+    (faceTrapOf slantTriWorkspace (slA, slB) (slC, slA) 0 3
+      test_isFaceTrap_slant).carrier.Nonempty :=
+  faceTrap_carrier_nonempty test_isFaceTrap_slant
+
 #print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY
 #print axioms frontier_slice_subset
@@ -1478,5 +1578,10 @@ theorem test_stripCond_disjoint_slant :
 #print axioms exists_isSlab_around
 #print axioms slabTrap_carrier_subset_of_stripCond
 #print axioms slabTrap_carrier_disjoint_wallSet_of_stripCond
+#print axioms mem_faceTrapOf_carrier
+#print axioms mem_faceQuadruples
+#print axioms mem_faceTrapList
+#print axioms consecFreeAt_pair_unique
+#print axioms faceTrap_carrier_nonempty
 
 end Cslib.Planning.MotionPlanning.VerticalDecompositionCellsTests
