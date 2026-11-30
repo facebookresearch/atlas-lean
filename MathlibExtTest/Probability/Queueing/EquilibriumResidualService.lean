@@ -99,7 +99,7 @@ example :
         norm_num
 
 -- At rate 2 the mean is 1/2, so the normalized tail is 2 exp(-2t).
-example :
+private theorem rate_two_residual :
     (volume.restrict (Ici 0)).withDensity (fun t ↦ expMeasure 2 (Ioi t) /
       (∫⁻ x, ENNReal.ofReal x ∂expMeasure 2)) = expMeasure 2 := by
   have hr : (0 : ℝ) < 2 := by norm_num
@@ -173,7 +173,7 @@ private theorem pareto_two_tail (t : ℝ) (ht : 1 < t) :
   ring
 
 -- The residual mean diverges: above 1 the integrand is 1/(2t).
-example :
+private theorem pareto_two_residual_mean :
     (∫⁻ t, ENNReal.ofReal t ∂(volume.restrict (Ici 0)).withDensity
       (fun t ↦ paretoMeasure 1 2 (Ioi t) / (∫⁻ x, ENNReal.ofReal x ∂paretoMeasure 1 2))) = ∞ := by
   rw [pareto_two_mean, lintegral_withDensity_eq_lintegral_mul _
@@ -205,13 +205,14 @@ example :
   rw [← hIoi]
   exact lintegral_mono_set (fun t ht ↦ zero_le_one.trans (le_of_lt ht))
 
--- A client recovers the mean 1 from the service law's second moment 4.
-example :
-    (∫⁻ t, ENNReal.ofReal t ∂(volume.restrict (Ici 0)).withDensity
-      (fun t ↦ Measure.dirac (2 : ℝ) (Ioi t) /
-        (∫⁻ x, ENNReal.ofReal x ∂Measure.dirac (2 : ℝ)))) = 1 := by
-  have hs : Measure.dirac (2 : ℝ) (Iio 0) = 0 := by
-    norm_num [Measure.dirac_apply' _ measurableSet_Iio]
+private theorem dirac_two_nonneg : Measure.dirac (2 : ℝ) (Iio 0) = 0 := by
+  norm_num [Measure.dirac_apply' _ measurableSet_Iio]
+
+example : equilibriumResidualMeasure (Measure.dirac (2 : ℝ)) univ = 1 := by
+  apply equilibriumResidualMeasure_univ dirac_two_nonneg <;> rw [dirac_two_mean] <;> norm_num
+
+-- A client recovers the independently computed mean 1 from the service law's second moment 4.
+example : (∫⁻ t, ENNReal.ofReal t ∂equilibriumResidualMeasure (Measure.dirac (2 : ℝ))) = 1 := by
   have hp : (0 : ℝ≥0∞) < ∫⁻ x, ENNReal.ofReal x ∂Measure.dirac (2 : ℝ) := by
     rw [dirac_two_mean]
     norm_num
@@ -221,8 +222,34 @@ example :
   have h₂ : (∫⁻ x, ENNReal.ofReal (x ^ (1 + 1 : ℕ)) ∂Measure.dirac (2 : ℝ)) = 4 := by
     rw [lintegral_dirac]
     norm_num
-  have h := ((equilibrium_residual_service (Measure.dirac (2 : ℝ))).2.1 hs hp hf).2.2 1
+  have h := lintegral_pow_equilibriumResidualMeasure dirac_two_nonneg hp hf 1
   rw [h₂, dirac_two_mean] at h
   simp only [pow_one] at h
-  rw [dirac_two_mean]
   convert h using 1; norm_num [ENNReal.div_self]
+
+-- Check the exponential client on the named measure, as well as the direct density computation.
+example : equilibriumResidualMeasure (expMeasure 2) = expMeasure 2 := by
+  exact equilibriumResidualMeasure_expMeasure (by norm_num)
+
+example : equilibriumResidualMeasure (expMeasure 2) = expMeasure 2 := by
+  rw [equilibriumResidualMeasure_eq_withDensity, rate_two_residual]
+
+-- At the independently computed Pareto mean, the moment formula must give the same divergence.
+example : (∫⁻ x, ENNReal.ofReal (x ^ (2 : ℕ)) ∂paretoMeasure 1 2) / 4 = ∞ := by
+  have hs : paretoMeasure 1 2 (Iio 0) = 0 := by
+    rw [paretoMeasure, withDensity_apply _ measurableSet_Iio]
+    trans ∫⁻ _ in Iio (0 : ℝ), (0 : ℝ≥0∞)
+    · exact setLIntegral_congr_fun measurableSet_Iio fun x hx ↦
+        paretoPDF_of_lt (lt_trans hx zero_lt_one)
+    · simp
+  have hp : (0 : ℝ≥0∞) < ∫⁻ x, ENNReal.ofReal x ∂paretoMeasure 1 2 := by
+    rw [pareto_two_mean]
+    norm_num
+  have hf : (∫⁻ x, ENNReal.ofReal x ∂paretoMeasure 1 2) < ∞ := by
+    rw [pareto_two_mean]
+    norm_num
+  have h := lintegral_pow_equilibriumResidualMeasure hs hp hf 1
+  calc
+    _ = ∫⁻ t, ENNReal.ofReal t ∂equilibriumResidualMeasure (paretoMeasure 1 2) := by
+      convert h.symm using 1 <;> norm_num [pow_one, pareto_two_mean]
+    _ = ∞ := by rw [equilibriumResidualMeasure_eq_withDensity, pareto_two_residual_mean]
