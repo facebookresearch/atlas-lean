@@ -13,8 +13,10 @@ public import MathlibExt.NumberTheory.LSeries.OesterleEulerValueBound
 /-!
 # Oesterlé's (3.5.4): the partial Euler product on the path `Δ`
 
-Under Oesterlé's condition (C2) and the description of the Euler factors below `U`
-(`MetaMathlibExt.OesterleFundamentalIdentity.LocalShapeBelow`), with `V > 1`, for `Re s ≥ 3/4`
+Under Oesterlé's condition (C2), let `V > 1` and `P` be a finite set of primes below `U`, with
+`α'_p = β'_p = 0` for every `p ∈ P`, and suppose that among the primes below `U` outside `P`, all
+Euler factors are identically one except possibly at a single prime, which must be at least `V`
+(`MetaMathlibExt.OesterleFundamentalIdentity.LocalShapeBelow`). Then for `Re s ≥ 3/4`
 `|G(U, s)| ≤ (1 + V^{-1/2})² / (1 - V^{-1/4})⁴ ∏_{p ∈ P} (1 - p^{-1/4})^{-2} |G(U, 1)|`
 (`MetaMathlibExt.OesterleFundamentalIdentity.norm_partialEuler_le_of_three_quarters_le`).
 -/
@@ -135,8 +137,9 @@ private lemma alpha4_mono {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y < 1
 
 /-- **Oesterlé's (3.5.4).** Let `α_p, β_p, α'_p, β'_p` satisfy Oesterlé's condition (C2),
 `|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p`, let `G_p` be the Euler factors and
-`G(U, s) = ∏_{p<U} G_p(s)` the partial Euler product, let `V > 1` and let `P` be a finite set of
-primes such that the Euler factors at the primes `p < U` have Oesterlé's shape
+`G(U, s) = ∏_{p<U} G_p(s)` the partial Euler product. Let `V > 1` and `P` be a finite set of
+primes below `U`, with `α'_p = β'_p = 0` for every `p ∈ P`. Among the primes below `U` outside
+`P`, all factors are identically one except possibly at a single prime, which must be at least `V`
 (`LocalShapeBelow`). Then for every `s` with `Re s ≥ 3/4` (in particular on Oesterlé's path `Δ`,
 whose points have real part at least `1 - η ≥ 3/4`)
 `|G(U, s)| ≤ α₄ ∏_{p ∈ P} (1 - p^{-1/4})^{-2} |G(U, 1)|` with
