@@ -21,53 +21,28 @@ finite subalgebra `S'` for all the `qᵢ` at once, the supremum of the `Sᵢ`.
 It supports the decomposition of a quasi-finite algebra over a henselian local ring into a finite
 part and a part with empty closed fibre (Stacks Project, Tag 04GG, item (13); M. Raynaud,
 *Hauteurs et isogénies*, Astérisque 127 (1985), Exposé VII, §1.2, p. 202), which is stated in a
-module built on this one. The declarations carry `--` comments and no docstrings:
+module built on this one. Its declaration carries a `--` comment and no docstring:
 
-* `Localization.awayMap_injective_of_injective`: localization away from an element preserves
-  injectivity;
-* `Subalgebra.awayMap_val_bijective_of_le`: if `T ≤ T'` and `T_r → S_r` is bijective, so is
-  `T'_r → S_r`;
 * `Algebra.exists_finite_subalgebra_forall_awayMap_val_bijective`: the finite subalgebra for
   finitely many primes.
 -/
 
 @[expose] public section
 
-namespace Localization
-
--- Localization away from an element preserves injectivity of a ring homomorphism.
-theorem awayMap_injective_of_injective {A B : Type*} [CommRing A] [CommRing B] {f : A →+* B}
-    (hf : Function.Injective f) (r : A) : Function.Injective (awayMap f r) := by
-  rw [injective_iff_map_eq_zero]
-  intro x hx
-  obtain ⟨⟨a, s⟩, rfl⟩ := IsLocalization.mk'_surjective (Submonoid.powers r) x
-  rw [awayMap, IsLocalization.Away.map, IsLocalization.map_mk',
-    IsLocalization.mk'_eq_zero_iff] at hx
-  obtain ⟨⟨m, hm⟩, hk⟩ := hx
-  obtain ⟨k, rfl⟩ := (Submonoid.mem_powers_iff _ _).mp hm
-  rw [IsLocalization.mk'_eq_zero_iff]
-  refine ⟨⟨r ^ k, k, rfl⟩, hf ?_⟩
-  rw [map_mul, map_pow, map_zero]
-  exact hk
-
-end Localization
-
 namespace Subalgebra
 
 variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
 
 -- If `T ≤ T'` and `T_r → S_r` is bijective for some `r ∈ T`, then so is `T'_r → S_r`.
-theorem awayMap_val_bijective_of_le {T T' : Subalgebra R S} (h : T ≤ T') {r : T}
+private theorem awayMap_val_bijective_of_le {T T' : Subalgebra R S} (h : T ≤ T') {r : T}
     (hr : Function.Bijective (Localization.awayMap T.val.toRingHom r)) :
     Function.Bijective (Localization.awayMap T'.val.toRingHom (inclusion h r)) := by
-  refine ⟨Localization.awayMap_injective_of_injective Subtype.val_injective _, fun y => ?_⟩
-  obtain ⟨x, rfl⟩ := hr.2 y
-  obtain ⟨⟨a, s⟩, rfl⟩ := IsLocalization.mk'_surjective (Submonoid.powers r) x
-  obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff _ _).mp s.2
-  refine ⟨IsLocalization.mk' (Localization.Away (inclusion h r)) (inclusion h a)
-    (⟨inclusion h r ^ n, n, rfl⟩ : Submonoid.powers (inclusion h r)), ?_⟩
-  simp only [Localization.awayMap, IsLocalization.Away.map, IsLocalization.map_mk']
-  exact IsLocalization.mk'_eq_iff_eq.mpr (by simp [← hn, mul_comm])
+  refine ⟨Localization.awayMap_injective_iff.2 fun a ha => ⟨0, ?_⟩,
+    Localization.awayMap_surjective_iff.2 fun a => ?_⟩
+  · have ha' : a = 0 := by simpa using ha
+    simp [ha']
+  · obtain ⟨b, m, hb⟩ := Localization.awayMap_surjective_iff.1 hr.2 a
+    exact ⟨inclusion h b, m, hb⟩
 
 end Subalgebra
 
