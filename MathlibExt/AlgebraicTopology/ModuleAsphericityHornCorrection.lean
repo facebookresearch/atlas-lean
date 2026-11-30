@@ -47,8 +47,8 @@ local notation "normalized" P => AlgebraicTopology.NormalizedAugmentation.comple
 local notation "augmentation" P => AlgebraicTopology.NormalizedAugmentation.augmentation P
 local notation "underlying" P =>
   Functor.obj
-    (Functor.obj (SimplicialObject.Augmented.whiskering (ModuleCat.{v} R) (Type v))
-      (forget (ModuleCat.{v} R))) P
+    (Functor.obj (SimplicialObject.Augmented.whiskering (ModuleCat R) (Type v))
+      (forget (ModuleCat R))) P
 
 
 /--

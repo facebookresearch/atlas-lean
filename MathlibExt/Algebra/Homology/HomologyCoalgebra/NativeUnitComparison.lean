@@ -220,11 +220,31 @@ theorem left_unitality_inv (C : LiftedUnitChain R) :
       ((unitIso (R := R)).inv.f 0 ⊗ₘ 𝟙 ((toNative.obj C).X n)) ≫
         ιTensorObj (𝟙_ (ChainComplex (ModuleCat.{u} R) ℕ)) (toNative.obj C)
           0 n n (zero_add n) := by
-    simpa only [tensorHom_def, HomologicalComplex.id_f, Category.assoc] using
-      HomologicalComplex.ι_mapBifunctorMap
+    change HomologicalComplex.ιMapBifunctor
+        (toNative.obj (𝟙_ (LiftedUnitChain R))) (toNative.obj C)
+        (CategoryTheory.MonoidalCategory.curriedTensor (ModuleCat.{u} R))
+        (ComplexShape.down ℕ) 0 n n (zero_add n) ≫
+          (HomologicalComplex.mapBifunctorMap (unitIso (R := R)).inv
+            (𝟙 (toNative.obj C))
+            (CategoryTheory.MonoidalCategory.curriedTensor (ModuleCat.{u} R))
+            (ComplexShape.down ℕ)).f n =
+      ((unitIso (R := R)).inv.f 0 ⊗ₘ 𝟙 ((toNative.obj C).X n)) ≫
+        HomologicalComplex.ιMapBifunctor
+          (𝟙_ (ChainComplex (ModuleCat.{u} R) ℕ)) (toNative.obj C)
+          (CategoryTheory.MonoidalCategory.curriedTensor (ModuleCat.{u} R))
+          (ComplexShape.down ℕ) 0 n n (zero_add n)
+    have hb := HomologicalComplex.ι_mapBifunctorMap
       (unitIso (R := R)).inv (𝟙 (toNative.obj C))
       (CategoryTheory.MonoidalCategory.curriedTensor (ModuleCat.{u} R))
       (ComplexShape.down ℕ) 0 n n (zero_add n)
+    simp only [HomologicalComplex.id_f] at hb
+    change _ = (unitIso (R := R)).inv.f 0 ▷ (toNative.obj C).X n ≫
+      (𝟙_ (ChainComplex (ModuleCat.{u} R) ℕ)).X 0 ◁ 𝟙 ((toNative.obj C).X n) ≫
+        HomologicalComplex.ιMapBifunctor
+          (𝟙_ (ChainComplex (ModuleCat.{u} R) ℕ)) (toNative.obj C)
+          (CategoryTheory.MonoidalCategory.curriedTensor (ModuleCat.{u} R))
+          (ComplexShape.down ℕ) 0 n n (zero_add n) at hb
+    exact hb.trans (by rw [tensorHom_def, Category.assoc])
   have ht := congrArg (fun f => f.hom
       (((singleObjXSelf (ComplexShape.down ℕ) 0 (ModuleCat.of R (ULift.{u} R))).inv
         (ULift.up (1 : R))) ⊗ₜ[R] x))
@@ -274,11 +294,32 @@ theorem right_unitality_inv (C : LiftedUnitChain R) :
       (𝟙 ((toNative.obj C).X n) ⊗ₘ (unitIso (R := R)).inv.f 0) ≫
         ιTensorObj (toNative.obj C) (𝟙_ (ChainComplex (ModuleCat.{u} R) ℕ))
           n 0 n (add_zero n) := by
-    simpa only [tensorHom_def, HomologicalComplex.id_f, Category.assoc] using
-      HomologicalComplex.ι_mapBifunctorMap
+    change HomologicalComplex.ιMapBifunctor
+        (toNative.obj C) (toNative.obj (𝟙_ (LiftedUnitChain R)))
+        (CategoryTheory.MonoidalCategory.curriedTensor (ModuleCat.{u} R))
+        (ComplexShape.down ℕ) n 0 n (add_zero n) ≫
+          (HomologicalComplex.mapBifunctorMap (𝟙 (toNative.obj C))
+            (unitIso (R := R)).inv
+            (CategoryTheory.MonoidalCategory.curriedTensor (ModuleCat.{u} R))
+            (ComplexShape.down ℕ)).f n =
+      (𝟙 ((toNative.obj C).X n) ⊗ₘ (unitIso (R := R)).inv.f 0) ≫
+        HomologicalComplex.ιMapBifunctor (toNative.obj C)
+          (𝟙_ (ChainComplex (ModuleCat.{u} R) ℕ))
+          (CategoryTheory.MonoidalCategory.curriedTensor (ModuleCat.{u} R))
+          (ComplexShape.down ℕ) n 0 n (add_zero n)
+    have hb := HomologicalComplex.ι_mapBifunctorMap
       (𝟙 (toNative.obj C)) (unitIso (R := R)).inv
       (CategoryTheory.MonoidalCategory.curriedTensor (ModuleCat.{u} R))
       (ComplexShape.down ℕ) n 0 n (add_zero n)
+    simp only [HomologicalComplex.id_f] at hb
+    change _ = 𝟙 ((toNative.obj C).X n) ▷
+        (toNative.obj (𝟙_ (LiftedUnitChain R))).X 0 ≫
+      (toNative.obj C).X n ◁ (unitIso (R := R)).inv.f 0 ≫
+        HomologicalComplex.ιMapBifunctor (toNative.obj C)
+          (𝟙_ (ChainComplex (ModuleCat.{u} R) ℕ))
+          (CategoryTheory.MonoidalCategory.curriedTensor (ModuleCat.{u} R))
+          (ComplexShape.down ℕ) n 0 n (add_zero n) at hb
+    exact hb.trans (by rw [tensorHom_def, Category.assoc])
   have ht := congrArg (fun f => f.hom
       (x ⊗ₜ[R] ((singleObjXSelf (ComplexShape.down ℕ) 0
         (ModuleCat.of R (ULift.{u} R))).inv (ULift.up (1 : R)))))
