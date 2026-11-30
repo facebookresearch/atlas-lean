@@ -41,6 +41,7 @@ def mappedCoaugmentationCycle (F : C ⥤ D) [F.Additive]
         rw [HomologicalComplex.single_obj_d, zero_comp]))).trans (F.map_zero _ _)))
 
 /-- The mapped augmentation cycle retains its exact coefficient arrow. -/
+@[reassoc]
 theorem mappedCoaugmentationCycle_i (F : C ⥤ D) [F.Additive]
     {X : C} (I : CochainComplex C ℕ) (ι : (CochainComplex.single₀ C).obj X ⟶ I) :
     F.mappedCoaugmentationCycle I ι ≫
@@ -71,6 +72,25 @@ theorem mappedCoaugmentationCycle_transport_i (F : C ⥤ D) [F.Additive]
         rw [hid, Category.comp_id]
         exact hi
       simpa only [Category.assoc] using h'))
+
+/-- A cochain map and its actual degree-zero coaugmentation square transport the mapped cycle.
+Only the input square is required; the equality of cycles follows by their kernel inclusions. -/
+theorem mappedCoaugmentationCycle_naturality (F : C ⥤ D) [F.Additive]
+    {X Y : C} (I J : CochainComplex C ℕ)
+    (ι : (CochainComplex.single₀ C).obj X ⟶ I)
+    (κ : (CochainComplex.single₀ C).obj Y ⟶ J)
+    (f : X ⟶ Y) (g : I ⟶ J) (h : ι.f 0 ≫ g.f 0 = f ≫ κ.f 0) :
+    F.map f ≫ F.mappedCoaugmentationCycle J κ =
+      F.mappedCoaugmentationCycle I ι ≫
+        HomologicalComplex.cyclesMap
+          ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map g) 0 := by
+  let K := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj J
+  apply (cancel_mono (K.iCycles 0)).mp
+  simp only [Category.assoc, mappedCoaugmentationCycle_i,
+    HomologicalComplex.cyclesMap_i, mappedCoaugmentationCycle_i_assoc]
+  change F.map f ≫ F.map (κ.f 0) = F.map (ι.f 0) ≫ F.map (g.f 0)
+  rw [← F.map_comp, ← F.map_comp]
+  exact F.congr_map h.symm
 
 end CategoryTheory.Functor
 end

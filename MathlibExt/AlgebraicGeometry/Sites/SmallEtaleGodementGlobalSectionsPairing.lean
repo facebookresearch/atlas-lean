@@ -10,7 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.Sites.SmallEtaleGodementCupProduct
-public import MathlibExt.Algebra.Homology.CochainCoaugmentationExact
+public import MathlibExt.CategoryTheory.Abelian.CoaugmentationH0Comparison
 
 /-!
 # Global sections as degree-zero Godement classes
@@ -74,24 +74,20 @@ instance smallEtaleGodementGlobalSectionCyclesMap_isIso (X : Scheme.{u})
   let C := smallEtaleGodementSectionsComplex.{u, w} X F
   let η : F ⟶ K.X 0 := (smallEtaleGodementUnit.{u, w} X).app F
   let ι := smallEtaleGodementCochainCoaugmentation.{u, w} X F
-  let : QuasiIso ι := smallEtaleGodementCochainCoaugmentation_quasiIso.{u, w} X F
-  have hι := CochainComplex.coaugmentation_exact_and_mono ι
-  have hη : Mono η := by
-    simpa only [ι, smallEtaleGodementCochainCoaugmentation_f_zero] using hι.2
-  let : Mono η := hη
-  let : PreservesFiniteLimits Γ := inferInstance
-  have hS : (ShortComplex.mk η (K.d 0 1)
-      (smallEtaleGodementUnit_d_zero.{u, w} X F)).Exact :=
-    smallEtaleGodementCochainCoaugmentation_exact.{u, w} X F
-  have hmap := hS.map_of_mono_of_preservesKernel Γ inferInstance inferInstance
+  have hη : Mono (ι.f 0) := by
+    simpa only [ι, smallEtaleGodementCochainCoaugmentation_f_zero] using
+      (smallEtaleGodementUnit_mono.{u, w} X F)
+  let : PreservesLimit (parallelPair (K.d 0 1) 0) Γ := inferInstance
+  have hS : (ShortComplex.mk (ι.f 0) (K.d 0 1)
+      (by rw [ι.comm 0 1, HomologicalComplex.single_obj_d, zero_comp])).Exact := by
+    simpa only [ι, smallEtaleGodementCochainCoaugmentation_f_zero] using
+      (smallEtaleGodementCochainCoaugmentation_exact.{u, w} X F)
+  have hmap : IsIso (Γ.mappedCoaugmentationCycle K ι) :=
+    Γ.mappedCoaugmentationCycle_isIso K ι hS hη
   change IsIso (C.liftCycles (Γ.map η) 1 (by simp)
     (globalSectionUnit_closed.{u, w} X F))
-  apply (CochainComplex.isIso_liftCycles_iff C (Γ.map η)
-    (globalSectionUnit_closed.{u, w} X F)).2
-  refine ⟨?_, inferInstance⟩
-  change (ShortComplex.mk (Γ.map η) (Γ.map (K.d 0 1))
-    (globalSectionUnit_closed.{u, w} X F)).Exact
-  exact hmap
+  simpa only [CategoryTheory.Functor.mappedCoaugmentationCycle, ι,
+    smallEtaleGodementCochainCoaugmentation_f_zero] using hmap
 
 /-- The degree-zero Godement class of a global section is its unit-created cycle projection. -/
 def smallEtaleGodementGlobalSectionClassMap (X : Scheme.{u})
@@ -124,13 +120,23 @@ theorem smallEtaleGodementGlobalSectionCyclesMap_naturality (X : Scheme.{u})
         smallEtaleGodementGlobalSectionCyclesMap.{u, w} X F ≫
           HomologicalComplex.cyclesMap (smallEtaleGodementSectionsMap.{u, w} X f) 0 := by
   let Γ := Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w}
-  apply (cancel_mono ((smallEtaleGodementSectionsComplex.{u, w} X F').iCycles 0)).1
-  simp only [Category.assoc, smallEtaleGodementGlobalSectionCyclesMap_iCycles,
-    HomologicalComplex.cyclesMap_i,
-    smallEtaleGodementGlobalSectionCyclesMap_iCycles_assoc]
-  rw [smallEtaleGodementSectionsMap_degree, Monad.coresolutionFunctor_map_app]
-  have h := congrArg (fun k => Γ.map k) ((smallEtaleGodementUnit.{u, w} X).naturality f)
-  simpa only [Functor.map_comp] using h
+  let A := smallEtaleGodementCochainComplex.{u, w} X F
+  let B := smallEtaleGodementCochainComplex.{u, w} X F'
+  let η := smallEtaleGodementCochainCoaugmentation.{u, w} X F
+  let η' := smallEtaleGodementCochainCoaugmentation.{u, w} X F'
+  let φ : A ⟶ B := (alternatingCofaceMapComplex _).map
+    ((Monad.coresolutionFunctor (smallEtaleGodementMonad.{u, w} X)).map f)
+  have hsquare : η.f 0 ≫ φ.f 0 = f ≫ η'.f 0 := by
+    simp only [η, η', smallEtaleGodementCochainCoaugmentation_f_zero]
+    change (smallEtaleGodementUnit.{u, w} X).app F ≫
+      ((Monad.coresolutionFunctor (smallEtaleGodementMonad.{u, w} X)).map f).app
+        (SimplexCategory.mk 0) = f ≫ (smallEtaleGodementUnit.{u, w} X).app F'
+    rw [Monad.coresolutionFunctor_map_app]
+    exact ((smallEtaleGodementUnit.{u, w} X).naturality f).symm
+  have h := Γ.mappedCoaugmentationCycle_naturality A B η η' f φ hsquare
+  simpa only [smallEtaleGodementGlobalSectionCyclesMap,
+    CategoryTheory.Functor.mappedCoaugmentationCycle, η, η',
+    smallEtaleGodementCochainCoaugmentation_f_zero, smallEtaleGodementSectionsMap] using h
 
 /-- The global-section class map is natural in coefficient sheaves. -/
 @[reassoc]
