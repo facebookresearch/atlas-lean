@@ -1,7 +1,7 @@
 # The cuspidal divisor $(0) - (\infty)$ has finite order
 
 Let $N \ge 1$ and let $J_0(N)$ be the Jacobian of the
-[modular curve](../../modular-forms-q-series/modular-forms/modular-curve-of-a-group-of-level-n.md) $X_0(N)$ over
+[modular curve](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md) $X_0(N)$ over
 $\mathbb{Q}$, with its cusps $0$ and $\infty$, both rational over $\mathbb{Q}$. Then the divisor class of $(0) - (\infty)$
 is a point of finite order of $J_0(N)(\mathbb{Q})$. Moreover the Fricke involution $w_N$ sends the cusp $\infty$ to
 the cusp $0$.
@@ -26,11 +26,11 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../modular-forms-q-series/modular-forms/modular-curve-of-a-group-of-level-n.md), for $X_0(N)$ and its Jacobian
+- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md), for $X_0(N)$ and its Jacobian
 
 ## Proof depends on
 
-- [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../modular-forms-q-series/modular-forms/hecke-endomorphisms-of-the-modular-jacobian.md), for the Hecke operators on $J_0(N)$
+- [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), for the Hecke operators on $J_0(N)$
 - [Ramanujan bound for the Hecke eigenvalues of weight two](../../modular-forms-q-series/modular-forms/hecke-eigenvalues-of-weight-two-normalized-eigen/ramanujan-bound-for-weight-two-hecke-eigenvalues.md), for $\lvert \lambda \rvert \le 2\sqrt{p} < p + 1$, so that $T_p - (p + 1)$ is an isogeny of $J_0(N)$
 
 The rest of its proof is that of the sources below, as the Expansion describes.

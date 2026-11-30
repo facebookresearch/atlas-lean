@@ -12,7 +12,7 @@ $L(f, s) = L(E, s)$ that the modularity theorem provides.
 
     satisfies $\Lambda(E, s) = w(E) \, \Lambda(E, 2 - s)$ for a sign $w(E) \in \{1, -1\}$, the **root number** of $E$.
 2. **The sign.** Let $w_N$ be the Fricke involution of the
-   [modular curve](../../modular-forms-q-series/modular-forms/modular-curve-of-a-group-of-level-n.md)
+   [modular curve](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md)
    $X_0(N) = X_{\Gamma_0(N)}$ over $\mathbb{Q}$, which sends a cyclic $N$-isogeny
    $\varphi \colon A \to A'$ to its dual $\varphi' \colon A' \to A$ and which, on
    [the complex points as cyclic isogenies](../../arithmetic-geometry/heegner-points-on-x0-n/complex-points-of-x0-n-as-cyclic-isogenies.md),
@@ -37,7 +37,7 @@ equation gives $c_k = w(E)(-1)^k c_k$ for every $k$, and $c_m \ne 0$ forces $(-1
 ## Depends on
 
 - [Modularity of elliptic curves over $\mathbb{Q}$](../../../AlgebraicGeometry/elliptic-curves/modularity-of-elliptic-curves-over-q.md), for $L(E, s)$ and the newform $f$ of item 2
-- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../modular-forms-q-series/modular-forms/modular-curve-of-a-group-of-level-n.md), for $X_0(N) = X_{\Gamma_0(N)}$ over $\mathbb{Q}$, on which $w_N$ acts in item 2
+- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md), for $X_0(N) = X_{\Gamma_0(N)}$ over $\mathbb{Q}$, on which $w_N$ acts in item 2
 - [Fricke eigenvalue of a newform](fricke-eigenvalue-of-a-newform.md), for the eigenvalue $\varepsilon$ of item 2 and its description by $w_N^*\omega_f = \varepsilon\omega_f$
 - [Complex points of $X_0(N)$ as cyclic $N$-isogenies](../../arithmetic-geometry/heegner-points-on-x0-n/complex-points-of-x0-n-as-cyclic-isogenies.md), for $w_N$ as the dual-isogeny involution, induced by $z \mapsto -1/(Nz)$, in item 2
 
