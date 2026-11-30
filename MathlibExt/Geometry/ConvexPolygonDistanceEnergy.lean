@@ -185,11 +185,15 @@ private theorem sum_sq_neighbors_le {A : Finset Plane}
               Nat.add_le_add_left (Nat.mul_le_mul_right 2 (Nat.sub_le _ _)) _
             _ = _ := by ring
 
-/-- **Erdős Problem 94.** Resolved true: Lefmann and Thiele proved `∑_i f(u_i)² ≪ n³` for every
-set of `n` points of the plane with no three on a line, in particular for points in convex position;
-erdosproblems.com/94 lists the problem as proved. Source: T. F. Bloom, Erdős Problems, Problem #94,
-https://www.erdosproblems.com/94 (status PROVED (LEAN)); resolution: Hanno Lefmann and Torsten Thiele,
-*Point sets with distinct distances*, Combinatorica 15 (1995), 379–408, Theorem 5.4. -/
+/--
+Resolved true: Lefmann and Thiele proved `∑_i f(u_i)² ≪ n³` for every set of `n` points of the plane
+with no three on a line, in particular for points in convex position; erdosproblems.com/94 lists the
+problem as proved. Source: T. F. Bloom, Erdős Problems, Problem #94,
+https://www.erdosproblems.com/94 (status PROVED (LEAN)); resolution: H. Lefmann and T. Thiele, Point
+sets with distinct distances, Combinatorica (1995), 379-408, erdosproblems.com/94: Lefmann and
+Thiele prove ∑ f(u_i)² ≪ n³ under the weaker assumption that no three points are on a line,
+https://www.erdosproblems.com/94.
+-/
 public theorem convexPositionDistanceEnergy_holds : convexPositionDistanceEnergy := by
   classical
   refine ⟨3 / 4, fun A hA ↦ ?_⟩
