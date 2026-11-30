@@ -20,6 +20,7 @@ public import MathlibExt.Combinatorics.Additive.WeightedDavenport
 public import MathlibExt.Combinatorics.Additive.SquareSetPrimePowerCount
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSum
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumTwoPower
+public import MathlibExt.Combinatorics.Additive.SquareWeightedConsecutiveOddTwoPower
 
 namespace MetaMathlibExt
 
@@ -286,16 +287,6 @@ public theorem_wanted squareSet_constants_nonsquare_even_twoValuation (n : ℕ)
     (weightedConsecutiveDefiningSet n (squareSet n)).Nonempty ∧
       weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n) = 3 ∧
       weightedConsecutiveConstant n (squareSet n) = 3
-
-/-- **Consecutive square-weighted constant of an odd power of two is at most two.** For every
-odd natural number $r$, the consecutive $S(2^r)$-weighted zero-sum constant satisfies
-$C_{S(2^r)} \le 2$, where $S(2^r)$ is the set of nonzero squares of $\mathbb{Z}/2^r\mathbb{Z}$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Theorem 23. -/
-public theorem_wanted weightedConsecutiveConstant_squareSet_odd_twoPower_le_two (r : ℕ)
-    (hrOdd : Odd r) :
-    weightedConsecutiveConstant (2 ^ r) (squareSet (2 ^ r)) ≤ 2
 
 /-- **Square-weighted constants of numbers with odd $2$-adic valuation.** Let $n$ be a positive
 even natural number whose $2$-adic valuation $v_2(n)$ is odd, and let $S(n)$ be the set of
