@@ -1103,6 +1103,149 @@ theorem test_stripCond_extend_left_gpHole :
   exact stripCond_extend_left stripCond_gpHole_right test_isSlab_gpHole_left
     hax hxc test_consecFreeAt_gpHole_x0 hcrit_gpHole
 
+private theorem stripCond_right_ne_four_slant {b'' : ℝ}
+    (h : StripCond slantTriWorkspace (slA, slB) (slC, slA) 0 b'') :
+    b'' ≠ 4 := by
+  rintro rfl
+  obtain ⟨-, -, -, hconsec, -⟩ := h
+  have h7 : ConsecFreeAt slantTriWorkspace (slA, slB) (slC, slA) (7 / 2) :=
+    hconsec (7 / 2) (by norm_num) (by norm_num) (by
+      rw [test_critX_slantTri]
+      simp only [List.mem_cons, List.not_mem_nil, or_false]
+      norm_num)
+  obtain ⟨hmem, -⟩ := h7
+  rw [mem_crossingEdges] at hmem
+  obtain ⟨-, h⟩ := hmem
+  rcases h with ⟨-, hup⟩ | ⟨-, hup⟩
+  · norm_num [slB_x] at hup
+  · norm_num [slA_x] at hup
+
+/-- Right slab from `0` over `(0, 4)` on the slant triangle is `(0, 3)`. -/
+theorem test_exists_isSlab_right_slant :
+    ∃ a₁, IsSlab slantTriWorkspace 0 a₁ ∧ a₁ ≤ 4 ∧ a₁ = 3 := by
+  have ha : (0 : ℝ) ∈ critX slantTriWorkspace := by
+    rw [test_critX_slantTri]
+    simp
+  have hb : (4 : ℝ) ∈ critX slantTriWorkspace := by
+    rw [test_critX_slantTri]
+    simp
+  obtain ⟨a₁, hslab, hle⟩ := exists_isSlab_right ha hb (by norm_num)
+  have hslab' := hslab
+  obtain ⟨-, ha1mem, h0lt, hnone⟩ := hslab
+  rw [test_critX_slantTri] at ha1mem
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at ha1mem
+  rcases ha1mem with rfl | rfl | rfl
+  · exact absurd h0lt (by norm_num)
+  · exact ⟨3, hslab', hle, rfl⟩
+  · exfalso
+    have h3mem : (3 : ℝ) ∈ critX slantTriWorkspace := by
+      rw [test_critX_slantTri]
+      simp
+    exact hnone 3 h3mem ⟨by norm_num, by norm_num⟩
+
+/-- Left slab into `4` over `(0, 4)` on the slant triangle is `(3, 4)`. -/
+theorem test_exists_isSlab_left_slant :
+    ∃ b₁, IsSlab slantTriWorkspace b₁ 4 ∧ 0 ≤ b₁ ∧ b₁ = 3 := by
+  have ha : (0 : ℝ) ∈ critX slantTriWorkspace := by
+    rw [test_critX_slantTri]
+    simp
+  have hb : (4 : ℝ) ∈ critX slantTriWorkspace := by
+    rw [test_critX_slantTri]
+    simp
+  obtain ⟨b₁, hslab, hle⟩ := exists_isSlab_left ha hb (by norm_num)
+  have hslab' := hslab
+  obtain ⟨hb1mem, -, hlt, hnone⟩ := hslab
+  rw [test_critX_slantTri] at hb1mem
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hb1mem
+  rcases hb1mem with rfl | rfl | rfl
+  · exfalso
+    have h3mem : (3 : ℝ) ∈ critX slantTriWorkspace := by
+      rw [test_critX_slantTri]
+      simp
+    exact hnone 3 h3mem ⟨by norm_num, by norm_num⟩
+  · exact ⟨3, hslab', hle, rfl⟩
+  · exact absurd hlt (by norm_num)
+
+/-- Start pair at `0` for the slant strip. -/
+theorem test_startPair_slant :
+    StartPair slantTriWorkspace (slA, slB) (slC, slA) 0 := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [test_critX_slantTri]
+    simp
+  · exact ⟨3, test_stripCond_isSlab_slant⟩
+  · intro a' hslab _ _ _ _
+    obtain ⟨ha'mem, -, hlt, -⟩ := hslab
+    rw [test_critX_slantTri] at ha'mem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at ha'mem
+    rcases ha'mem with rfl | rfl | rfl <;> norm_num at hlt
+
+/-- Face trap on `(0, 3)` for the slant strip. -/
+theorem test_isFaceTrap_slant :
+    IsFaceTrap slantTriWorkspace (slA, slB) (slC, slA) 0 3 := by
+  refine ⟨test_startPair_slant, test_stripCond_isSlab_slant, ?_⟩
+  intro b'' hstrip
+  have hstrip' := hstrip
+  obtain ⟨-, hbmem, -, -⟩ := hstrip
+  rw [test_critX_slantTri] at hbmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hbmem
+  rcases hbmem with rfl | rfl | rfl
+  · norm_num
+  · exact le_rfl
+  · exact absurd rfl (stripCond_right_ne_four_slant hstrip')
+
+/-- The face trap at `0` on the slant is unique to the right. -/
+theorem test_isFaceTrap_unique_slant :
+    ∃ b, IsFaceTrap slantTriWorkspace (slA, slB) (slC, slA) 0 b ∧
+      b = 3 := by
+  obtain ⟨b, hb⟩ := exists_isFaceTrap_of_startPair test_startPair_slant
+  have heq : b = 3 := isFaceTrap_unique_right hb test_isFaceTrap_slant
+  exact ⟨b, hb, heq⟩
+
+/-- Endpoint orders for the slant strip. -/
+theorem test_endpoint_orders_slant :
+    edgeY (slA, slB) 0 ≤ edgeY (slC, slA) 0 ∧
+      edgeY (slA, slB) 3 ≤ edgeY (slC, slA) 3 ∧
+      (edgeY (slA, slB) 0 < edgeY (slC, slA) 0 ∨
+        edgeY (slA, slB) 3 < edgeY (slC, slA) 3) := by
+  exact stripCond_endpoint_orders test_stripCond_isSlab_slant
+
+/-- Face trap from the left slab on the holed workspace. -/
+theorem test_exists_isFaceTrap_gpHole :
+    ∃ a₀ b₀, IsFaceTrap gpHoleWorkspace (h2C, h2A) (slC, slA) a₀ b₀ ∧
+      a₀ ≤ 57 / 20 ∧ 3 ≤ b₀ := by
+  have hax : (57 / 20 : ℝ) < 29 / 10 := by norm_num
+  have hxb : (29 / 10 : ℝ) < 3 := by norm_num
+  exact consecFreeAt_exists_isFaceTrap test_isSlab_gpHole_left hax hxb
+    test_consecFreeAt_gpHole_x0
+
+/-- Maximal and minimal strip extents on the slant are `3` and `0`. -/
+theorem test_max_min_stripCond_slant :
+    (∃ b_max, StripCond slantTriWorkspace (slA, slB) (slC, slA) 0 b_max ∧
+      b_max = 3) ∧
+    (∃ a_min, StripCond slantTriWorkspace (slA, slB) (slC, slA) a_min 3 ∧
+      a_min = 0) := by
+  constructor
+  · obtain ⟨b_max, hstrip, _⟩ :=
+      exists_max_stripCond_right ⟨3, test_stripCond_isSlab_slant⟩
+    have hstrip' := hstrip
+    obtain ⟨-, hbmem, hlt, -⟩ := hstrip
+    rw [test_critX_slantTri] at hbmem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hbmem
+    rcases hbmem with rfl | rfl | rfl
+    · exact absurd hlt (by norm_num)
+    · exact ⟨3, hstrip', rfl⟩
+    · exact absurd rfl (stripCond_right_ne_four_slant hstrip')
+  · obtain ⟨a_min, hstrip, _⟩ :=
+      exists_min_stripCond_left ⟨0, test_stripCond_isSlab_slant⟩
+    have hstrip' := hstrip
+    obtain ⟨hamem, -, hlt, -⟩ := hstrip
+    rw [test_critX_slantTri] at hamem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hamem
+    rcases hamem with rfl | rfl | rfl
+    · exact ⟨0, hstrip', rfl⟩
+    · exact absurd hlt (by norm_num)
+    · exact absurd hlt (by norm_num)
+
 #print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY
 #print axioms frontier_slice_subset
@@ -1126,5 +1269,14 @@ theorem test_stripCond_extend_left_gpHole :
 #print axioms stripCond_of_isSlab
 #print axioms stripCond_extend_right
 #print axioms stripCond_extend_left
+#print axioms exists_isSlab_right
+#print axioms exists_isSlab_left
+#print axioms exists_max_stripCond_right
+#print axioms exists_min_stripCond_left
+#print axioms stripCond_endpoint_orders
+#print axioms startPair_of_min
+#print axioms isFaceTrap_unique_right
+#print axioms exists_isFaceTrap_of_startPair
+#print axioms consecFreeAt_exists_isFaceTrap
 
 end Cslib.Planning.MotionPlanning.VerticalDecompositionCellsTests
