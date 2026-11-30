@@ -80,4 +80,17 @@ example (t : ℝ) :
   rw [← Module.finrank_self ℝ, ← injective_mfderiv_iff_finrank_range_eq id t, mfderiv_id]
   exact Function.injective_id
 
+-- Regression test: the injectivity statements need no finite-dimensionality of the target. Here
+-- the target is an arbitrary real normed space.
+example {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {f : ℝ → F}
+    (hf : ∀ᶠ y in 𝓝 (0 : ℝ), ContMDiffAt 𝓘(ℝ) 𝓘(ℝ, F) 1 f y)
+    (h : Function.Injective (mfderiv 𝓘(ℝ) 𝓘(ℝ, F) f 0)) :
+    ∀ᶠ y in 𝓝 (0 : ℝ), Function.Injective (mfderiv 𝓘(ℝ) 𝓘(ℝ, F) f y) :=
+  eventually_injective_mfderiv hf h
+
+example {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {f : ℝ → F}
+    (hf : ContMDiff 𝓘(ℝ) 𝓘(ℝ, F) 1 f) :
+    IsOpen {t : ℝ | Function.Injective (mfderiv 𝓘(ℝ) 𝓘(ℝ, F) f t)} :=
+  hf.isOpen_setOf_injective_mfderiv
+
 end MathlibExtTest.Geometry.Manifold.RankSemicontinuous

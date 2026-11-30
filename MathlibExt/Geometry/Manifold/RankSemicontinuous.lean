@@ -56,6 +56,7 @@ The rank is written out as `Module.finrank 𝕜 (LinearMap.range (mfderiv I J f 
   submersions read as maps with injective, respectively surjective, differential, not as
   Mathlib's normal-form `Manifold.IsImmersion` and `Manifold.IsSubmersion`; and the rank of a
   smooth map as defined at the beginning of Chapter 4.
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
