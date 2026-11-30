@@ -10,7 +10,7 @@ and for [return-distribution functions](../return-distributions-and-policy-evalu
 
 $$\bar \ell_2(\eta, \mu) = \max_{(x,a) \in \mathcal{X} \times \mathcal{A}} \ell_2\bigl(\eta^{(x,a)}, \mu^{(x,a)}\bigr).$$
 
-$\ell_2$ is an extended metric on Borel probability measures on $\mathbb{R}$, and $\bar \ell_2$ one on $\mathscr{P}(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$. They are finite on laws with finite first moments, where $\ell_2^2(\nu_1, \nu_2) \le \int |t| \, \nu_1(dt) + \int |t| \, \nu_2(dt)$, and on laws supported in a common interval $[c, d]$, where $\ell_2^2 \le d - c$. A difference of two distribution functions can be square integrable, though not every pair is at finite distance; a single $F_\nu$ never is, since it tends to $1$.
+$\ell_2$ is an extended metric on Borel probability measures on $\mathbb{R}$, and $\bar \ell_2$ one on $\mathscr{P}(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$.
 
 ## Depends on
 
@@ -22,7 +22,9 @@ None.
 
 ## Expansion
 
-Symmetry is clear, and the triangle inequality is Minkowski's inequality in $L^2(\mathbb{R})$ applied to differences of distribution functions. If $\ell_2(\nu_1, \nu_2) = 0$ then $F_{\nu_1} = F_{\nu_2}$ almost everywhere, hence everywhere by right continuity, and a distribution function determines its Borel probability measure. Since $|F_{\nu_1} - F_{\nu_2}| \le 1$, $\ell_2^2 \le \int |F_{\nu_1} - F_{\nu_2}|$. On $(-\infty, 0)$ this is at most $\int_{-\infty}^0 (F_{\nu_1} + F_{\nu_2})$, and on $[0, \infty)$ at most $\int_0^\infty ((1 - F_{\nu_1}) + (1 - F_{\nu_2}))$; together these equal the sum of the first absolute moments. If both laws live in $[c, d]$, the integrand vanishes outside $[c, d)$ and is at most $1$. Rowland and coauthors define $\ell_2$ on all of $\mathscr{P}(\mathbb{R})$ without remarking that it can be infinite.
+**Metric.** Symmetry is clear, and the triangle inequality is Minkowski's inequality in $L^2(\mathbb{R})$ applied to differences of distribution functions. If $\ell_2(\nu_1, \nu_2) = 0$ then $F_{\nu_1} = F_{\nu_2}$ almost everywhere, hence everywhere by right continuity, and a distribution function determines its Borel probability measure.
+
+**Finiteness (derived here, not in the source, and not part of the statement).** Since $|F_{\nu_1} - F_{\nu_2}| \le 1$, $\ell_2^2 \le \int |F_{\nu_1} - F_{\nu_2}|$. On $(-\infty, 0)$ this is at most $\int_{-\infty}^0 (F_{\nu_1} + F_{\nu_2})$, and on $[0, \infty)$ at most $\int_0^\infty ((1 - F_{\nu_1}) + (1 - F_{\nu_2}))$; together these equal the sum of the first absolute moments. If both laws live in $[c, d]$, the integrand vanishes outside $[c, d)$ and is at most $1$. So $\ell_2$ and $\bar \ell_2$ are finite on laws with finite first moments, where $\ell_2^2(\nu_1, \nu_2) \le \int |t| \, \nu_1(dt) + \int |t| \, \nu_2(dt)$, and on laws supported in a common interval $[c, d]$, where $\ell_2^2 \le d - c$. A difference of two distribution functions can be square integrable, though not every pair is at finite distance; a single $F_\nu$ never is, since it tends to $1$. Rowland and coauthors define $\ell_2$ on all of $\mathscr{P}(\mathbb{R})$ without remarking that it can be infinite.
 
 ## Sources
 
