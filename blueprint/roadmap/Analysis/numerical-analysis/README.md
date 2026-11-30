@@ -45,6 +45,10 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [Spectral collocation methods](spectral-collocation-methods/README.md)
 - [Error estimates for Lagrange finite elements](error-estimates-for-lagrange-finite-elements.md)
 - [Deterministic simulation and differential equations: a curriculum guide](deterministic-simulation-curriculum.md)
+- [Discretization error budgets for a bar and lumped cooling](discretization-error-budgets-for-a-bar-and-lumpe/README.md)
+- [Mechanical integrators: symplectic versus explicit Euler](mechanical-integrators-symplectic-versus-explici/README.md)
+- [Rational certificates for explicit Euler cooling traces](rational-certificates-for-explicit-euler-cooling/README.md)
+- [Upwind advection of a traveling wave and its nodal error](upwind-advection-of-a-traveling-wave-and-its-nod/README.md)
 
 ## Related topics
 
