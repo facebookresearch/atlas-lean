@@ -37,6 +37,7 @@ A scalar Riccati inequality is a differential inequality of the form `u' + u ^ 2
 
 * J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Springer, 2018, Theorem 11.6 (in
   dimension one).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
