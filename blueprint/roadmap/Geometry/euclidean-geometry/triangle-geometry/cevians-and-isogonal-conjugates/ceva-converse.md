@@ -14,7 +14,7 @@ The forward direction, that concurrent cevians satisfy the product condition, is
 
 ## Proof sketch
 
-Kedlaya states the converse with both alternatives, concurrent or parallel (Theorem 5.1.1); the argument below is the standard one. If two of the lines, say $BE$ and $CF$, meet at a point $Q$, the line $AQ$ is not parallel to $BC$: if it were, a coordinate computation gives $\frac{\overline{AF}}{\overline{FB}} \cdot \frac{\overline{CE}}{\overline{EA}} = -1$, so the hypothesis would force $\overline{BD}/\overline{DC} = -1$, which no point satisfies. So $AQ$ meets $BC$ at a point $D'$, Ceva's theorem (Mathlib, listed in the [triangle geometry reading guide](../reading-guide.md)) gives the product condition for $D'$, the ratios $\overline{BD}/\overline{DC}$ and $\overline{BD'}/\overline{D'C}$ agree, and $D = D'$. If no two of the lines meet, they are pairwise parallel.
+Johnson proves the converse with the parallel case included (§215): if no two of the three lines meet, they are concurrent at infinity, that is, pairwise parallel; otherwise he joins the third vertex to the common point of the other two lines and applies Ceva's theorem (§214). His ratios $\overline{P_1A_2}/\overline{P_1A_3}$ are the negatives of the ratios here, so his product $-1$ is the product $1$ of the statement. Kedlaya states the same converse with both alternatives (Theorem 5.1.1). In the notation of the statement: if two of the lines, say $BE$ and $CF$, meet at a point $Q$, the line $AQ$ is not parallel to $BC$: if it were, a coordinate computation gives $\frac{\overline{AF}}{\overline{FB}} \cdot \frac{\overline{CE}}{\overline{EA}} = -1$, so the hypothesis would force $\overline{BD}/\overline{DC} = -1$, which no point satisfies. So $AQ$ meets $BC$ at a point $D'$, Ceva's theorem (Mathlib, listed in the [triangle geometry reading guide](../reading-guide.md)) gives the product condition for $D'$, the ratios $\overline{BD}/\overline{DC}$ and $\overline{BD'}/\overline{D'C}$ agree, and $D = D'$. If no two of the lines meet, they are pairwise parallel.
 
 ## Depends on
 
@@ -26,5 +26,6 @@ None among the graph's pages; the proof sketch above names the classical facts a
 
 ## Sources
 
+- Roger A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, Boston, 1929, §§214–215, pp. 145–146, https://archive.org/details/bwb_P9-AFM-481.
 - Kiran S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, Theorem 5.1.1, p. 41, https://kskedlaya.org/geometryunbound/gu-060118.pdf.
 - Wikipedia, *Ceva's theorem*, revision 1379377640, section on the converse, https://en.wikipedia.org/w/index.php?title=Ceva%27s_theorem&oldid=1379377640.

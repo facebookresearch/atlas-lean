@@ -12,7 +12,7 @@ The converse, that the two bisectors of an isosceles triangle with $|AB| = |AC|$
 
 ## Proof sketch
 
-Oláh-Gál and Sándor survey trigonometric proofs, and Kedlaya poses the proof by Stewart's formula as an exercise (§7.9, Problem 2); the Wikipedia article only notes that the bisector lengths have simple algebraic expressions in the side lengths whose difference factors with one positive factor. The standard expressions come from the angle bisector theorem and Stewart's theorem (Mathlib, listed in the [triangle geometry reading guide](reading-guide.md)): $|BB'|^2 = ac \left(1 - b^2/(a + c)^2\right)$ and $|CC'|^2 = ab \left(1 - c^2/(a + b)^2\right)$, and $|CC'|^2 - |BB'|^2$ is $b - c$ times a positive quantity.
+Oláh-Gál and Sándor survey trigonometric proofs, and Kedlaya poses the proof by Stewart's formula as an exercise (§7.9, Problem 2); the Wikipedia article only notes that the bisector lengths have simple algebraic expressions in the side lengths whose difference factors with one positive factor. The standard expressions come from the [angle bisector theorem](angle-bisector-theorem/angle-bisector-theorem.md) and Stewart's theorem (Mathlib, listed in the [triangle geometry reading guide](reading-guide.md)): $|BB'|^2 = ac \left(1 - b^2/(a + c)^2\right)$ and $|CC'|^2 = ab \left(1 - c^2/(a + b)^2\right)$, and $|CC'|^2 - |BB'|^2$ is $b - c$ times a positive quantity.
 
 ## Depends on
 

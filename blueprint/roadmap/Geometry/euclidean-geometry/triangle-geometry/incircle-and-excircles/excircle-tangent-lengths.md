@@ -16,15 +16,15 @@ since $|BX| = |BE_A|$ and $|CY| = |CE_A|$ (equal tangent segments). The same hol
 
 ## Proof sketch
 
-The two tangent segments from a point to the excircle are equal (Mathlib, listed in the [triangle geometry reading guide](../reading-guide.md)). The tangent segments from $A$ therefore have total length $|AB| + |BE_A| + |E_A C| + |CA| = 2s$ and are equal, so each is $s$, which gives $|BE_A| = s - c$ and $|CE_A| = s - b$.
+The two tangent segments from a point to the excircle are equal (Mathlib, listed in the [triangle geometry reading guide](../reading-guide.md)). The tangent segments from $A$ therefore have total length $|AB| + |BE_A| + |E_A C| + |CA| = 2s$ and are equal, so each is $s$, which gives $|BE_A| = s - c$ and $|CE_A| = s - b$. The incircle's tangent lengths give $|CT_A| = s - c$, hence $|BE_A| = |CT_A|$.
 
 ## Depends on
 
-None among the graph's pages: the statement uses only the excircle opposite $A$ and its touch points, defined in its opening.
+None among the graph's pages: the statement uses the excircle opposite $A$ and its touch points, defined in its opening, and the touch point $T_A$ of the incircle with $BC$, which needs only the incircle, a Mathlib notion.
 
 ## Proof depends on
 
-None among the graph's pages; the proof sketch above names the classical facts and the Mathlib results the proof uses.
+- [Tangent lengths of the incircle](incircle-tangent-lengths.md)
 
 ## Sources
 
