@@ -11,8 +11,8 @@ A length bound can put an entire loop on one side of a plane through the centre 
 
 ## Depends on
 
-- [Angular distance and shortest arcs on the sphere](great-circle-motion.md)
-- [Variation on an ordered parameter set](../../../MeasureTheory/real-functions/bounded-variation-and-total-variation/bounded-variation-on.md)
+- [Following a great circle past its shortest arc](great-circle-motion.md)
+- [Function of bounded variation on a set](../../../MeasureTheory/real-functions/bounded-variation-and-total-variation/bounded-variation-on.md)
 
 ## Sources
 
