@@ -10,7 +10,6 @@ module
 
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.List.Palindrome
-public import MathlibExt.Combinatorics.PalindromicRecurrentOutsideP
 
 /-!
 # Maximal palindromic radii at all centers
@@ -80,19 +79,6 @@ public theorem isGreatest_maximalPalindromicRadius (w : List α) (c : Fin (2 * w
       (maximalPalindromicRadius w c) := by
   have h := (radiusCandidates w c).isGreatest_max' (radiusCandidates_nonempty w c)
   exact ⟨(mem_radiusCandidates w c _).1 h.1, fun _ hk ↦ h.2 ((mem_radiusCandidates w c _).2 hk)⟩
-
-/-- **Maximal radius for ternary words.** Over $\{0,1,2\}$, the radius is also the greatest
-$k$ with $k \le \lfloor c/2\rfloor$ and $\lceil c/2\rceil+k \le |w|$ for which the factor
-of length $2k+(c\bmod 2)$ starting at $\lfloor c/2\rfloor-k$ equals its reversal, expressed
-using the ternary palindrome predicate. -/
-public theorem isGreatest_maximalPalindromicRadius_ternary (w : List (Fin 3))
-    (c : Fin (2 * w.length + 1)) :
-    IsGreatest {k | k ≤ c.val / 2 ∧ (c.val + 1) / 2 + k ≤ w.length ∧
-      MathlibExt.Combinatorics.PalindromicRecurrentOutsidePWanted.IsPalindrome
-        ((w.drop (c.val / 2 - k)).take (2 * k + c.val % 2))}
-      (maximalPalindromicRadius w c) := by
-  simpa only [MathlibExt.Combinatorics.PalindromicRecurrentOutsidePWanted.IsPalindrome,
-    List.Palindrome.iff_reverse_eq, eq_comm] using isGreatest_maximalPalindromicRadius w c
 
 /-- **The center of a palindromic factor.** If $l \le r \le |w|$ and $w[l,r)$ is a palindrome,
 it has center $c=l+r$ and radius $k=\lfloor(r-l)/2\rfloor$. This radius is at most the
