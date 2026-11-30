@@ -31,7 +31,9 @@ The one-position case also satisfies the bound: its only sample has one rank and
   and p. 526 for the centered form of `H`. https://www.jstor.org/stable/2236578
 -/
 
-namespace WantedExt.Probability.Statistics.KruskalWallisWanted
+namespace MathlibExt.Probability.Statistics.KruskalWallis
+
+open WantedExt.Probability.Statistics.KruskalWallisWanted
 
 variable {C N : ℕ}
 
@@ -217,4 +219,4 @@ public theorem kruskalWallis_bounds (g : Fin N → Fin C) (hN : 0 < N)
     rw [hWithin] at h
     linarith only [h]
 
-end WantedExt.Probability.Statistics.KruskalWallisWanted
+end MathlibExt.Probability.Statistics.KruskalWallis

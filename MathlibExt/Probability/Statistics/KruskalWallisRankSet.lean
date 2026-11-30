@@ -17,7 +17,9 @@ An explicit set of zero-based ranks for a sample determines its size and its sum
 ranks, for any assignment of positions to samples and any permutation of those positions.
 -/
 
-namespace WantedExt.Probability.Statistics.KruskalWallisWanted
+namespace MathlibExt.Probability.Statistics.KruskalWallis
+
+open WantedExt.Probability.Statistics.KruskalWallisWanted
 
 variable {C N : ℕ}
 
@@ -38,4 +40,4 @@ public theorem sampleSize_rankSum_eq_of_ranks (g : Fin N → Fin C) (σ : Equiv.
   rw [← hmap, Finset.card_map, Finset.sum_map]
   exact ⟨rfl, rfl⟩
 
-end WantedExt.Probability.Statistics.KruskalWallisWanted
+end MathlibExt.Probability.Statistics.KruskalWallis
