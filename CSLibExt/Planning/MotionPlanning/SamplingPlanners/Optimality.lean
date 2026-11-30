@@ -13,6 +13,7 @@ public import CSLibExt.Planning.MotionPlanning.PathShortening
 public import Mathlib.Topology.Homotopy.Path
 public import Mathlib.Analysis.Convex.PathConnected
 public import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
+public import Mathlib.Data.Set.Finite.List
 
 /-!
 # Robust optimality and graph costs for sampling-based planners
@@ -579,66 +580,14 @@ private theorem PPath_exists_nodup_le {C : Type} [PseudoEMetricSpace C]
       obtain ⟨k'', q'', hnod'', hcost''⟩ := ih k' hk' q'
       exact ⟨k'', q'', hnod'', le_trans hcost'' hcost'⟩
 
-/-- The subtype of elements appearing in a list is finite. -/
-private theorem finite_mem_list {α : Type*} (l : List α) : Finite {x // x ∈ l} := by
-  have hsurj : Function.Surjective (fun i : Fin l.attach.length => l.attach[i]'i.isLt) := by
-    intro x
-    have hmem : x ∈ l.attach := List.mem_attach l x
-    obtain ⟨i, hi, heq⟩ := List.mem_iff_getElem.mp hmem
-    exact ⟨⟨i, hi⟩, heq⟩
-  exact Finite.of_surjective _ hsurj
-
-/-- Lists of bounded length over a finite type are finite. -/
-private theorem finite_list_length_le {α : Type*} [Finite α] (n : ℕ) :
-    Finite { l : List α // l.length ≤ n } := by
-  induction n with
-  | zero =>
-    have hsurj : Function.Surjective (fun _ : Unit =>
-      (⟨[], by simp⟩ : { l : List α // l.length ≤ 0 })) := by
-      intro x
-      have h0 : x.val.length = 0 := Nat.le_zero.mp x.property
-      have heq : x.val = [] := List.length_eq_zero_iff.mp h0
-      exact ⟨(), Subtype.ext heq.symm⟩
-    exact Finite.of_surjective _ hsurj
-  | succ n ih =>
-    have hIH := ih
-    let f : Option (α × { l : List α // l.length ≤ n }) → { l : List α // l.length ≤ n + 1 } :=
-      fun o => match o with
-        | none => ⟨[], by simp⟩
-        | some (a, l) => ⟨a :: l.val, by have h := l.property; simp only [List.length_cons]; omega⟩
-    have hsurj : Function.Surjective f := by
-      intro x
-      cases x with
-      | mk l h =>
-        cases l with
-        | nil => exact ⟨none, rfl⟩
-        | cons a t =>
-          have ht : t.length ≤ n := by simp only [List.length_cons] at h; omega
-          exact ⟨some (a, ⟨t, ht⟩), rfl⟩
-    exact Finite.of_surjective f hsurj
-
 /-- Every vertex of a walk is the start or an endpoint of an edge. -/
 private theorem PPath_verts_subset {C : Type} {edges : List (C × C)} {start : C} {v : C} {k : ℕ}
     (p : PPath edges start v k) :
     p.verts ⊆ start :: (edges.map Prod.fst ++ edges.map Prod.snd) := by
-  induction p with
-  | refl =>
-    intro x hx
-    rw [PPath.verts_refl] at hx
-    have heq : x = _ := List.mem_singleton.mp hx
-    subst heq
-    exact List.mem_cons_self
-  | step p hmem ih =>
-    rename_i w v k
-    intro x hx
-    rw [PPath.verts_step] at hx
-    rcases List.mem_append.mp hx with hleft | hright
-    · exact ih hleft
-    · have heq : x = v := List.mem_singleton.mp hright
-      rw [heq]
-      have hmap : v ∈ edges.map Prod.snd := List.mem_map.mpr ⟨(w, v), hmem, rfl⟩
-      have happ : v ∈ edges.map Prod.fst ++ edges.map Prod.snd := List.mem_append_right _ hmap
-      exact List.mem_cons_of_mem _ happ
+  intro x hx
+  apply PPath.verts_mem _ p List.mem_cons_self _ x hx
+  intro e he
+  exact List.mem_cons_of_mem _ (List.mem_append_right _ (List.mem_map.mpr ⟨e, he, rfl⟩))
 
 /-- On graph success, the geometric length cost is attained by a walk without repeated
 vertices (cycle removal). -/
@@ -650,9 +599,12 @@ theorem exists_pathLength_realize_eq_graphBestCost {E : Type} [NormedAddCommGrou
   obtain ⟨v₀, hvV₀, hvT₀, _, ⟨p₀⟩⟩ := h
   obtain ⟨k₁, q₁, hNodup₁, _⟩ := PPath_exists_nodup_le p₀
   let verts₀ : List E := start :: (edges.map Prod.fst ++ edges.map Prod.snd)
-  have hFinA : Finite { x // x ∈ verts₀ } := finite_mem_list verts₀
-  have hFinB : Finite { l : List { x // x ∈ verts₀ } // l.length ≤ verts₀.length } :=
-    finite_list_length_le verts₀.length
+  have hFinA : Finite { x // x ∈ verts₀ } := by
+    have := (List.finite_toSet verts₀).fintype
+    exact Finite.of_fintype _
+  have hFinB : Finite { l : List { x // x ∈ verts₀ } // l.length ≤ verts₀.length } := by
+    have := (List.finite_length_le { x // x ∈ verts₀ } verts₀.length).fintype
+    exact Finite.of_fintype _
   let S : Set ℝ≥0∞ := { x | ∃ v ∈ V, v ∈ T ∧ ∃ (k : ℕ) (p : PPath edges start v k),
     p.verts.Nodup ∧ x = pathLength p.realize }
   have hSub : S ⊆ Set.range (fun l : { l : List { x // x ∈ verts₀ } // l.length ≤ verts₀.length } =>
@@ -802,39 +754,14 @@ noncomputable def rrtStarBestCost {E : Type} [NormedAddCommGroup E] [NormedSpace
 /-- `List.getD` agrees with `getElem` on valid indices. -/
 private theorem getD_eq_getElem_of_lt {α : Type*} (l : List α) (m : ℕ) (d : α)
     (h : m < l.length) : l.getD m d = l[m]'h := by
-  revert m
-  induction l with
-  | nil => intro m h; simp at h
-  | cons x xs ih =>
-    intro m h
-    cases m with
-    | zero => rw [List.getD_cons_zero, List.getElem_cons_zero]
-    | succ n =>
-      have h' : n < xs.length := by simp only [List.length_cons] at h; omega
-      rw [List.getD_cons_succ, List.getElem_cons_succ]
-      exact ih n h'
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
+  exact Option.getD_some
 
 /-- `List.getD` returns the default on out-of-range indices. -/
 private theorem getD_eq_default_of_le {α : Type*} (l : List α) (m : ℕ) (d : α)
     (h : l.length ≤ m) : l.getD m d = d := by
-  revert m
-  induction l with
-  | nil => intro m h; rw [List.getD_nil]
-  | cons x xs ih =>
-    intro m h
-    cases m with
-    | zero => simp only [List.length_cons] at h; omega
-    | succ n =>
-      have h' : xs.length ≤ n := by simp only [List.length_cons] at h; omega
-      rw [List.getD_cons_succ]
-      exact ih n h'
-
-/-- The vertex list of a `PPath` has length `k + 1`. -/
-private theorem length_verts {C : Type} {Es : List (C × C)} {u v : C} {k : ℕ}
-    (p : PPath Es u v k) : p.verts.length = k + 1 := by
-  induction p with
-  | refl => simp [PPath.verts_refl]
-  | step p _hmem ih => simp [PPath.verts_step, ih]
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none_iff.mpr h]
+  exact Option.getD_none
 
 /-- The first vertex of a `PPath` is its source. -/
 private theorem verts_get_zero {C : Type} {Es : List (C × C)} {u v : C} {k : ℕ}
@@ -844,7 +771,7 @@ private theorem verts_get_zero {C : Type} {Es : List (C × C)} {u v : C} {k : �
   | refl => intro h; simp [PPath.verts_refl]
   | step p _hmem ih =>
     intro h
-    have h0 : 0 < p.verts.length := by rw [length_verts p]; omega
+    have h0 : 0 < p.verts.length := by rw [PPath.verts_length p]; omega
     simp only [PPath.verts_step, List.getElem_append_left h0]
     exact ih h0
 
@@ -856,7 +783,7 @@ private theorem verts_get_last {C : Type} {Es : List (C × C)} {u v : C} {k : �
   | refl => intro h; simp [PPath.verts_refl]
   | step p _hmem _ih =>
     intro h
-    have hlen := length_verts p
+    have hlen := PPath.verts_length p
     have h1 : p.verts.length ≤ _ + 1 := le_of_eq hlen
     simp only [PPath.verts_step, List.getElem_append_right h1, hlen]
     simp
@@ -864,26 +791,7 @@ private theorem verts_get_last {C : Type} {Es : List (C × C)} {u v : C} {k : �
 /-- `List.ofFn` over `Fin (n + 1)` splits off the last value. -/
 private theorem ofFn_append_last {α : Type} (n : ℕ) (f : Fin (n + 1) → α) :
     List.ofFn f = List.ofFn (fun i : Fin n => f i.castSucc) ++ [f (Fin.last n)] := by
-  refine List.ext_getElem ?_ ?_
-  · simp [List.length_ofFn]
-  · intro i h₁ h₂
-    rw [List.getElem_ofFn]
-    by_cases hi : i < n
-    · have hi' : i < (List.ofFn (fun i : Fin n => f i.castSucc)).length := by
-        rwa [List.length_ofFn]
-      rw [List.getElem_append_left hi', List.getElem_ofFn hi']
-      congr 1
-    · have hlen : (List.ofFn f).length = n + 1 := List.length_ofFn
-      have hin : i = n := by omega
-      have hle : (List.ofFn (fun i : Fin n => f i.castSucc)).length ≤ i := by
-        rw [List.length_ofFn]; omega
-      have hlen2 : (List.ofFn (fun i : Fin n => f i.castSucc)).length = n :=
-        List.length_ofFn
-      have hsub : i - n = 0 := by omega
-      simp only [List.getElem_append_right hle, hlen2, hsub,
-        List.getElem_singleton (by omega : (0 : ℕ) < 1)]
-      subst hin
-      rfl
+  rw [List.ofFn_succ', List.concat_eq_append]
 
 /-- Reading a fixed list entry by `List.getD` is measurable. -/
 private theorem measurable_getD_apply {α : Type*} [MeasurableSpace α] (m : ℕ) (d : α) :
@@ -930,47 +838,6 @@ private theorem measurable_polyLength_cons {α : Type*} [PseudoEMetricSpace α]
     refine Measurable.add ?_ ?_
     · exact measurable_edist.comp (hx.prodMk (hu 0))
     · exact ih (hu 0) (fun i => hu i.succ)
-
-/-- Equality of two measurable functions holds on a measurable set. -/
-private theorem measSet_eq_of_measurable {α : Type*} [EMetricSpace α]
-    [MeasurableSpace α] [OpensMeasurableSpace α] [SecondCountableTopology α]
-    {Ω : Type*} [MeasurableSpace Ω] {f g : Ω → α} (hf : Measurable f)
-    (hg : Measurable g) : MeasurableSet {ω | f ω = g ω} := by
-  have hed : Measurable fun ω => edist (f ω) (g ω) :=
-    measurable_edist.comp (hf.prodMk hg)
-  have heq : {ω | f ω = g ω} = (fun ω => edist (f ω) (g ω)) ⁻¹' {0} := by
-    ext ω
-    simp only [Set.mem_ofPred_eq, Set.mem_preimage]
-    exact (edist_eq_zero (x := f ω) (y := g ω)).symm
-  rw [heq]
-  exact hed (measurableSet_singleton 0)
-
-/-- Membership of a measurable point in a random list is measurable. -/
-private theorem measSet_mem_list {E : Type*} [EMetricSpace E] [MeasurableSpace E]
-    [OpensMeasurableSpace E] [SecondCountableTopology E] {Ω : Type*}
-    [MeasurableSpace Ω] {u : Ω → E} {V : Ω → List E} (hu : Measurable u)
-    (hV : Measurable V) (d : E) :
-    MeasurableSet {ω | u ω ∈ V ω} := by
-  have hunion : {ω | u ω ∈ V ω}
-      = ⋃ m : ℕ, ({ω | (V ω).getD m d = u ω} ∩ {ω | m < (V ω).length}) := by
-    ext ω
-    simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_inter_iff]
-    constructor
-    · intro hmem
-      obtain ⟨m, hm, heq⟩ := List.getElem_of_mem hmem
-      refine ⟨m, ?_, hm⟩
-      rw [getD_eq_getElem_of_lt _ _ _ hm]
-      exact heq
-    · intro hex
-      obtain ⟨m, heq, hm⟩ := hex
-      rw [getD_eq_getElem_of_lt _ _ _ hm] at heq
-      rw [← heq]
-      exact List.getElem_mem hm
-  rw [hunion]
-  refine MeasurableSet.iUnion fun m => ?_
-  refine MeasurableSet.inter ?_ ?_
-  · exact measSet_eq_of_measurable ((measurable_getD_apply m d).comp hV) hu
-  · exact measurableSet_lt measurable_const (measurable_list_length.comp hV)
 
 /-- The set of outcomes where index data encodes a valid walk is measurable. -/
 private theorem measSet_walk_valid {E : Type*} [EMetricSpace E] [MeasurableSpace E]
@@ -1040,7 +907,7 @@ private theorem measSet_walk_valid {E : Type*} [EMetricSpace E] [MeasurableSpace
     refine MeasurableSet.iInter fun s => ?_
     by_cases hs : s.val = 0
     · rw [ite_eq_left hs]
-      exact measSet_eq_of_measurable (((measurable_getD_apply _ _).comp hEs).fst)
+      exact measurableSet_eq_fun (((measurable_getD_apply _ _).comp hEs).fst)
         measurable_const
     · rw [ite_eq_right hs]
       exact MeasurableSet.univ
@@ -1071,7 +938,7 @@ private theorem measSet_walk_valid {E : Type*} [EMetricSpace E] [MeasurableSpace
     refine MeasurableSet.iInter fun s₂ => ?_
     by_cases hs : s₁.val + 1 = s₂.val
     · rw [ite_eq_left hs]
-      exact measSet_eq_of_measurable (((measurable_getD_apply _ _).comp hEs).snd)
+      exact measurableSet_eq_fun (((measurable_getD_apply _ _).comp hEs).snd)
         (((measurable_getD_apply _ _).comp hEs).fst)
     · rw [ite_eq_right hs]
       exact MeasurableSet.univ
@@ -1083,8 +950,19 @@ private theorem measSet_walk_valid {E : Type*} [EMetricSpace E] [MeasurableSpace
     · simp only [hk, ite_false]
       exact ((measurable_getD_apply _ _).comp hEs).snd
   have m4 : MeasurableSet {ω | (if k = 0 then start
-      else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ V ω} :=
-    measSet_mem_list hu hV start
+      else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ V ω} := by
+    classical
+    have hdec : Measurable (fun ω => decide ((if k = 0 then start
+        else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ V ω)) :=
+      measurable_list_mem.comp (hu.prodMk hV)
+    have heq : {ω | (if k = 0 then start
+        else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ V ω}
+        = (fun ω => decide ((if k = 0 then start
+          else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ V ω)) ⁻¹' {true} := by
+      ext ω
+      simp
+    rw [heq]
+    exact hdec (measurableSet_singleton true)
   have m5 : MeasurableSet {ω | (if k = 0 then start
       else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ T} := hu hT
   rw [heq]
@@ -1218,14 +1096,14 @@ private theorem exists_walk_idx_of_ppath {C : Type} {Es : List (C × C)} {start 
         have hkk : kk = 0 := by omega
         have hwu : w = start := by
           rw [hkk] at p
-          have h0 : (0 : ℕ) < p.verts.length := by rw [length_verts p]; omega
+          have h0 : (0 : ℕ) < p.verts.length := by rw [PPath.verts_length p]; omega
           exact (verts_get_last p h0).symm.trans (verts_get_zero p h0)
         exact hgm1.trans hwu
       · rw [ite_eq_right hs]
         exact hHead ⟨s.val, by omega⟩ hs0
     have hcorr : ∀ (t : ℕ) (ht : t < kk + 1), (if t = 0 then start
         else (Es.getD (L.getD (t - 1) 0) (start, start)).2)
-        = p.verts[t]'(by rw [length_verts p]; omega) := by
+        = p.verts[t]'(by rw [PPath.verts_length p]; omega) := by
       intro t ht
       have h1 : t < (List.ofFn fun s : Fin (kk + 1) => (if s.val = 0 then start
           else (Es.getD (L.getD (s.val - 1) 0) (start, start)).2)).length := by
@@ -1234,7 +1112,7 @@ private theorem exists_walk_idx_of_ppath {C : Type} {Es : List (C × C)} {start 
         else (Es.getD (L.getD (s.val - 1) 0) (start, start)).2))) (i := t) h1
       have e2 : (List.ofFn fun s : Fin (kk + 1) => (if s.val = 0 then start
           else (Es.getD (L.getD (s.val - 1) 0) (start, start)).2))[t]'h1
-          = p.verts[t]'(by rw [length_verts p]; omega) := by simp only [hverts]
+          = p.verts[t]'(by rw [PPath.verts_length p]; omega) := by simp only [hverts]
       exact e1.symm.trans e2
     have hChain' : ∀ s₁ s₂ : Fin (kk + 1), s₁.val + 1 = s₂.val →
         (Es.getD (L'.getD s₁.val 0) (start, start)).2
@@ -1256,7 +1134,7 @@ private theorem exists_walk_idx_of_ppath {C : Type} {Es : List (C × C)} {start 
             rw [ite_eq_right hne1, hsub1]
           rw [eW, hs1]
           exact (hcorr kk (by omega)).trans
-            (verts_get_last p (by rw [length_verts p]; omega))
+            (verts_get_last p (by rw [PPath.verts_length p]; omega))
         · rw [ite_eq_right h1, ite_eq_right h2]
           exact hChain ⟨s₁.val, by omega⟩ ⟨s₂.val, by omega⟩ hs
     have hweq : ∀ (t : ℕ) (ht : t ≤ kk), (if t = 0 then start
@@ -1312,11 +1190,11 @@ private theorem exists_idx_of_ppath {C : Type} {Es : List (C × C)} {start : C}
     have e1 : (List.ofFn fun t : Fin (k + 1) => (if t.val = 0 then start
         else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2))[k]'(by
         rw [List.length_ofFn]; omega)
-        = p.verts[k]'(by rw [length_verts p]; omega) := by simp only [hverts]
+        = p.verts[k]'(by rw [PPath.verts_length p]; omega) := by simp only [hverts]
     have e2 := List.getElem_ofFn (f := (fun t : Fin (k + 1) => (if t.val = 0 then start
       else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2))) (i := k)
       (by rw [List.length_ofFn]; omega)
-    have e3 := verts_get_last p (by rw [length_verts p]; omega)
+    have e3 := verts_get_last p (by rw [PPath.verts_length p]; omega)
     exact e2.symm.trans (e1.trans e3)
   refine ⟨L, hLen, hHead, hChain, ?_, ?_, hverts⟩
   · rw [hWk]
