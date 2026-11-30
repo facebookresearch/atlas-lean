@@ -246,15 +246,11 @@ private theorem eventually_complement_not_mem (a : ℕ) :
   filter_upwards [he, hp] with i he hp hi
   exact (hp.trans (norm_quadraticPhase_lt hi)).not_gt he
 
-/--
-Resolved false: Konieczny proved that `A` is not an additive basis of order `2` for `α = √2` and for
-almost every `α > 0` (indeed for every `ε(n) → 0` in place of `1 / log n`, for almost every `α`);
-erdosproblems.com/1147 lists the problem as disproved. Source: T. F. Bloom, Erdős Problems, Problem
-#1147, https://www.erdosproblems.com/1147 (status DISPROVED (LEAN)); resolution: J. Konieczny, Sets
-of recurrence as bases for the positive integers, Acta Arith. (2016), 309-338,
-erdosproblems.com/1147: false for almost every α > 0 and for α = √2; formal proof plby/lean-proofs
-src/latest/ErdosProblems/Erdos1147.lean.
--/
+/-- **Negative answer to Erdős Problem 1147.** For some positive irrational `α`,
+`quadraticRecurrenceSet α` is not an asymptotic additive basis of order `2`.
+
+Source: J. Konieczny, *Sets of recurrence as bases for the positive integers*,
+Acta Arithmetica 174 (2016), 309–338, Proposition 1.3. -/
 public theorem quadraticRecurrenceSetIsBasisOfOrderTwo_refuted :
     ¬ quadraticRecurrenceSetIsBasisOfOrderTwo := by
   intro h
