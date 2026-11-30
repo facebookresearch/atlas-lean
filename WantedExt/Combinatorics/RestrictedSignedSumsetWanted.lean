@@ -16,6 +16,7 @@ public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumset
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetAPEquality
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetAPOneExtra
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFour
+public import MathlibExt.Combinatorics.Additive.RestrictedSumsetCardinality
 
 /-!
 # Restricted signed sumsets (statements)
@@ -147,21 +148,6 @@ public theorem_wanted card_restrictedSignedSumset_general_lower_bounds
       2 * ((restrictedSignedSumset h A).card : ℤ) ≥
         4 * ((h : ℤ) * k - (h : ℤ) ^ 2) + (h : ℤ) * (h - 1) + 2)
 
-/-- **Nathanson's bound for restricted sumsets and its inverse.** Let $A$ be a nonempty finite
-set of $k$ integers and let $h$ be a natural number with $1 \le h \le k$. Then the restricted
-sumset $h^{\wedge} A$ has at least $hk - h^2 + 1$ elements. Moreover, if $k \ge 5$ and
-$2 \le h \le k - 2$, then $h^{\wedge} A$ has exactly $hk - h^2 + 1$ elements if and only if there
-are integers $a$ and $d > 0$ such that $A$ is the arithmetic progression of length $k$ with
-first term $a$ and difference $d$, that is, $A = \{a + nd : 0 \le n < k\}$.
-
-Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
-Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Theorem 2. -/
-public theorem_wanted card_restrictedSumset_ge_and_eq_iff_ap
-    (h : ℕ) (A : Finset ℤ) (hA : A.Nonempty) (hh : 1 ≤ h) (hhA : h ≤ A.card) :
-    ((restrictedSumset h A).card : ℤ) ≥ (h : ℤ) * A.card - (h : ℤ) ^ 2 + 1 ∧
-    (5 ≤ A.card → 2 ≤ h → h ≤ A.card - 2 →
-      (((restrictedSumset h A).card : ℤ) = (h : ℤ) * A.card - (h : ℤ) ^ 2 + 1 ↔
-        ∃ a d : ℤ, 0 < d ∧ (A : Set ℤ).IsAPOfLengthWith A.card a d))
 
 /-- **Restricted signed sumsets of arithmetic progressions containing zero.** Let $h$ and $k$ be
 natural numbers with $4 \le h \le k - 1$, and let $0 = a_1 < a_2 < \cdots < a_k$ be nonnegative
