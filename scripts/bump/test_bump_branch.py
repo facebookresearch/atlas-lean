@@ -723,6 +723,37 @@ class GitTest(unittest.TestCase):
         self.assertIn(f"?? {fms.module_path(header, c).as_posix()}",
                       self.git("status", "--porcelain", "--untracked-files=all").stdout)
 
+    def test_an_ignored_ledger_file_is_never_overwritten(self) -> None:
+        sharded, header = fms.SHARDED_SCHEMA_VERSION, Path(bb.MANIFEST)
+        a, new = "MathlibExt/Algebra/A.lean", "MathlibExt/Algebra/B.lean"
+        files, added = {a: "def a := 1\n"}, {new: "def b := 2\n"}
+        rows = [diverged(a, files[a], "Port A.")]
+        self.write(files, rows, "sharded base", schema_version=sharded)
+        self.git("checkout", "-q", "-b", "bump")
+        self.write(*self.edit(files, rows, a, "def a : Nat := 1\n", f"Port {a}. {BUMP}"), "bump", schema_version=sharded)
+        self.git("checkout", "-q", "main")
+        self.write(added, rows + [diverged(new, added[new], "Add B (#6).")], "Add B (#6)", schema_version=sharded,
+                   modules={new})
+        self.git("checkout", "-q", "bump")
+        rel = fms.module_path(header, new).as_posix()  # main adds this file
+        exclude = Path(self.git("rev-parse", "--git-path", "info/exclude").stdout.strip())
+        exclude = exclude if exclude.is_absolute() else self.repo / exclude
+        exclude.parent.mkdir(parents=True, exist_ok=True)
+        exclude.write_text(f"/{rel}\n")
+        module = self.repo / rel
+        module.parent.mkdir(parents=True, exist_ok=True)
+        local = b'{"rows": []} a local draft\n'
+        module.write_bytes(local)
+        self.assertEqual(self.git("status", "--porcelain", "--untracked-files=all").stdout, "")
+        refused = self.tool("merge-main", "--main", "main")
+        self.assertEqual(refused.returncode, 2, refused.stdout + refused.stderr)
+        self.assertIn("ignored ones included", refused.stderr)
+        self.assertEqual(module.read_bytes(), local)
+        self.assertNotEqual(self.git("rev-parse", "--verify", "MERGE_HEAD", check=False).returncode, 0)
+        merge = self.git("merge", "--no-ff", "--no-commit", "main", check=False)  # what it protects against
+        self.assertEqual(merge.returncode, 0, merge.stdout + merge.stderr)
+        self.assertNotEqual(module.read_bytes(), local, "git merge writes over an ignored file")
+
     def test_a_clean_merge_never_leaves_a_row_in_two_files(self) -> None:
         sharded, header = fms.SHARDED_SCHEMA_VERSION, Path(bb.MANIFEST)
         a, new = "MathlibExt/Algebra/A.lean", "MathlibExt/Algebra/B.lean"
