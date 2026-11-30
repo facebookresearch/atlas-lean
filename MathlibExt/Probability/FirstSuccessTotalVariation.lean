@@ -9,17 +9,21 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.FirstSuccessLaw
+public import MathlibExt.Probability.TotalVariationDistance
 public import Mathlib.Analysis.Complex.Exponential
 
+import MathlibExt.Probability.TotalVariationMixture
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 /-!
 # Repeated simulation attempts with independent success coins
 
-The first successful output has the target law on the event of a success: using fresh draws, each
-retry adds the same successful-output submeasure times the probability of all previous failures.
-Thus the only discrepancy comes from the fixed fallback, with weight `(1 - p)^k` after `k` attempts.
+Suppose the successful-output submeasure of one attempt is `p` times a target probability law,
+where `p ∈ [0,1]`. Each fresh independent draw contributes that submeasure weighted by the
+probability that every previous draw failed. After `k` attempts, the total variation distance to
+the target is at most the mass `(1 - p)^k` assigned to the fixed fallback on exhaustion. This
+includes `p = 0` and `k = 0`, with no need to condition on a null event.
 For a uniform guess from `m > 0` challenges, `p = 1 / m` and `n * m` fresh attempts suffice for
 an `exp (-n)` bound, provided a successful attempt has the honest-view law.
 
