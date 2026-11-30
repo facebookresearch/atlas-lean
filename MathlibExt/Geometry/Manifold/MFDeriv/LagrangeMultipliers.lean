@@ -52,6 +52,7 @@ coordinate function has a local minimum at the boundary point `0` and a nonzero 
 * J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Proposition A.29, whose
   hypersurface is described here as a level set `{x | φ x = φ x₀}` of a function with nonzero
   derivative at an interior point (`IsLocalExtrOn.exists_eq_smul_mfderiv`).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
