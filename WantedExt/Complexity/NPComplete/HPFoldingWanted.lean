@@ -49,11 +49,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings are no-instances.
 
 NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
-NP-completeness proof") describes: membership of `2` in `Cslib.Complexity.NP`, and a polynomial-time
-many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to `2` from SAT (`Cslib.CookLevin.satDec`),
-which is already proved NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved
-hardness of SAT turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines
-it with membership into NP-completeness.
+NP-completeness proof") describes: membership of `hpFoldingDec 2` in `Cslib.Complexity.NP`, and a
+polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to `hpFoldingDec 2` from SAT
+(`Cslib.CookLevin.satDec`), which is already proved NP-complete.
+`Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction into
+NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 -/
 
 /-- An instance: the residue string `s` (`true` for `H`, `false` for `P`) and the bound `K`. -/
