@@ -1,6 +1,6 @@
 # Orbit averages in discrete and continuous time
 
-A long record of one observable can be averaged by counting iterates or by integrating over elapsed time. The total mass of the space determines which integrals one can recover from the limit. Reversing time, subtracting successive observations, and recording visits to a single event give three ways to interpret that limit.
+A long record of one observable can be averaged by counting iterates or by integrating over elapsed time. On an invariant set of finite measure, an integrable observable and its orbit-average limit have the same integral. On a space of infinite measure, that equality can hold or fail for the whole space. Reversing time, subtracting successive observations, and recording visits to a single event give three ways to interpret that limit.
 
 - [Time averages on an infinite measure space](averages-on-an-infinite-measure-space.md)
 - [Observation windows for a measurable flow](observation-windows-for-a-flow.md)
