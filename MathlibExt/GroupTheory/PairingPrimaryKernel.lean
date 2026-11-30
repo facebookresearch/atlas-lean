@@ -27,10 +27,10 @@ that pairs to zero with all of `N` is divisible by every positive integer
 
 For the Cassels–Tate pairing `Ш(K, A) × Ш(K, A^∨) → ℚ/ℤ` this is the passage from Milne's
 form of the nondegeneracy theorem, stated one primary component at a time (J. S. Milne,
-*Arithmetic Duality Theorems*, 2nd ed., 2006, Chapter I, Theorem 6.13 (a), p. 82), to the
-statement that the left kernel lies in the maximal divisible subgroup (B. Poonen and M. Stoll,
-*The Cassels-Tate pairing on polarized abelian varieties*, Ann. of Math. (2) 150 (1999),
-1109–1149, Section 2, p. 1112, for the maximal divisible subgroup).
+*Arithmetic Duality Theorems*, 2nd ed., Chapter I, Theorem 6.13(a) (p. 82); printed page
+numbers), to the statement that the left kernel lies in the maximal divisible subgroup
+(B. Poonen and M. Stoll, *The Cassels-Tate pairing on polarized abelian varieties*, Ann. of
+Math. (2) 150 (1999), 1109–1149, Section 2, p. 1112, for the maximal divisible subgroup).
 -/
 
 @[expose] public section
