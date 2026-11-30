@@ -11,7 +11,7 @@ module
 public import MathlibExt.Combinatorics.Additive.IrrationalStepProgressions
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDNotIsMSTDSetIntervalAPOverlapLargeDiff
 
 /-!
 # An interval and a later irrational-step progression avoiding the naturals
@@ -28,8 +28,8 @@ also handles one- and two-term progressions, which Section 3 handles separately.
   Lemma 7, pp. 10–11, using (1) and (2) on p. 4.
   https://math.colgate.edu/~integers/aa58/aa58.pdf
 * The cross-difference injectivity argument follows `evalStep_injective` in
-  `MathlibExt.Combinatorics.Additive.IrrationalStepProgressions`. The count uses the same
-  decomposition as `sum_card_le` and `signed_card_le` in
+  `MathlibExt.Combinatorics.Additive.IrrationalStepProgressions`. For the sumset and difference-set
+  bounds, we use `sum_card_le` and `signed_card_le` from
   `MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDNotIsMSTDSetIntervalAPOverlapLargeDiff`.
 -/
 
@@ -51,73 +51,6 @@ private theorem crossDifference_injective (x : ℝ) {d : ℝ} (hd : Irrational d
     linarith only [heq]
   refine Prod.ext ?_ hj
   exact_mod_cast (show (p.1 : ℝ) = q.1 by rw [hj] at heq; linarith)
-
-private theorem card_add_intervalAP_union_le (n m : ℕ) (x d : ℝ) (hd : d ≠ 0) :
-    ((realIntervalSet n ∪ realAPSet x m d) + (realIntervalSet n ∪ realAPSet x m d)).card ≤
-      (2 * n - 1) + n * (m + 1) + (2 * m + 1) := by
-  classical
-  let I := realIntervalSet n
-  let J := realAPSet x m d
-  have hI : I + I ⊆ realIntervalSet (2 * n - 1) := by
-    intro z hz
-    obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.mp hz
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp ha
-    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hb
-    have hi' := Finset.mem_range.mp hi
-    have hj' := Finset.mem_range.mp hj
-    exact Finset.mem_image.mpr ⟨i + j, Finset.mem_range.mpr (by omega), Nat.cast_add i j⟩
-  have hJ : J + J ⊆ realAPSet (2 * x) (2 * m) d := by
-    intro z hz
-    obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.mp hz
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp ha
-    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hb
-    have hi' := Finset.mem_range.mp hi
-    have hj' := Finset.mem_range.mp hj
-    exact Finset.mem_image.mpr ⟨i + j, Finset.mem_range.mpr (by omega), by push_cast; ring⟩
-  have hsum : (I ∪ J) + (I ∪ J) ⊆ ((I + I) ∪ (I + J)) ∪ (J + J) := by
-    intro z hz
-    obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.mp hz
-    rcases Finset.mem_union.mp ha with ha | ha <;> rcases Finset.mem_union.mp hb with hb | hb
-    · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.add_mem_add ha hb))
-    · exact Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.add_mem_add ha hb))
-    · rw [add_comm a b]
-      exact Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.add_mem_add hb ha))
-    · exact Finset.mem_union_right _ (Finset.add_mem_add ha hb)
-  have hII := (Finset.card_le_card hI).trans_eq (card_realIntervalSet _)
-  have hJJ := (Finset.card_le_card hJ).trans_eq (card_realAPSet _ _ hd)
-  have hIJ : (I + J).card ≤ n * (m + 1) :=
-    (Finset.card_add_le (s := I) (t := J)).trans_eq (congrArg₂ (· * ·) (card_realIntervalSet n)
-      (card_realAPSet x m hd))
-  have := Finset.card_le_card hsum
-  have := Finset.card_union_le (I + I) (I + J)
-  have := Finset.card_union_le ((I + I) ∪ (I + J)) (J + J)
-  change ((I ∪ J) + (I ∪ J)).card ≤ _
-  omega
-
--- Count the given positive differences, their negatives, and zero.
-private theorem two_mul_card_add_one_le_card_sub (A S : Finset ℝ) (hzero : 0 ∈ A)
-    (hS : S ⊆ A - A) (hpos : ∀ z ∈ S, 0 < z) :
-    2 * S.card + 1 ≤ (A - A).card := by
-  classical
-  have hdisj : Disjoint S (-S) := by
-    rw [Finset.disjoint_left]
-    intro z hz hneg
-    exact (not_lt_of_ge (neg_nonpos.mpr (hpos z hz).le)) (hpos _ (Finset.mem_neg'.mp hneg))
-  have h0 : 0 ∉ S ∪ -S := by
-    simpa only [Finset.mem_union, Finset.mem_neg', neg_zero, or_self] using
-      (fun h : 0 ∈ S => (lt_irrefl 0 (hpos 0 h)))
-  have hsub : insert 0 (S ∪ -S) ⊆ A - A := by
-    intro z hz
-    rcases Finset.mem_insert.mp hz with rfl | hz
-    · exact Finset.mem_sub.mpr ⟨0, hzero, 0, hzero, sub_self _⟩
-    rcases Finset.mem_union.mp hz with hz | hz
-    · exact hS hz
-    · obtain ⟨a, ha, b, hb, hab⟩ := Finset.mem_sub.mp (hS (Finset.mem_neg'.mp hz))
-      exact Finset.mem_sub.mpr ⟨b, hb, a, ha, by linarith⟩
-  have hcard := Finset.card_le_card hsub
-  rw [Finset.card_insert_of_notMem h0, Finset.card_union_of_disjoint hdisj,
-    Finset.card_neg] at hcard
-  omega
 
 /-- **Interval plus irrational-step progression avoiding the naturals is not MSTD.** Let
 $I_n = \{0, 1, \dots, n - 1\}$ and $J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$, as finite
@@ -185,9 +118,9 @@ public theorem not_isMSTDSet_intervalAP_irrational_of_forall_not_nat (n m : ℕ)
       have hjd : 0 ≤ (j : ℝ) * d := by positivity
       change 0 < x + (j : ℝ) * d - i
       linarith
-  have hdiff := two_mul_card_add_one_le_card_sub A (P ∪ C) h0 hsub hpos
+  have hdiff := signed_card_le A (P ∪ C) h0 hsub hpos
   rw [Finset.card_union_of_disjoint hdisj, hP, hC] at hdiff
-  have hsum := card_add_intervalAP_union_le n m x d hd.ne'
+  have hsum := sum_card_le n m x d
   have hmul : 2 * m + 1 ≤ n * (m + 1) := calc
     2 * m + 1 ≤ 2 * (m + 1) := by omega
     _ ≤ n * (m + 1) := Nat.mul_le_mul_right (m + 1) (by omega)
