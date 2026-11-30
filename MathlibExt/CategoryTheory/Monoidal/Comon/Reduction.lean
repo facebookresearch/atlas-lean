@@ -40,7 +40,7 @@ attribute [local instance] ComonObj.instTensorUnit
 variable (X : C) [ComonObj X]
 
 /-- The reduced carrier is the native kernel of the counit. -/
-def reduced : C := kernel ε[X]
+abbrev reduced : C := kernel ε[X]
 
 /-- The reduced inclusion is the actual counit-kernel inclusion. -/
 abbrev inclusion : reduced X ⟶ X := kernel.ι ε[X]
