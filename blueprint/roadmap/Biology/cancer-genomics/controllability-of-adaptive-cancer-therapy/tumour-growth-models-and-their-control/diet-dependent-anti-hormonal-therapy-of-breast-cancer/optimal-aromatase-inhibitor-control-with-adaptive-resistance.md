@@ -14,6 +14,8 @@ Sensitive cells die at low estrogen (Hill threshold $a_2$) and adapt into resist
 
 $$\mathcal{J}(u) = \int_{t_{tr}}^{t_f}\Big(\omega_SS + \omega_RR + \frac{\omega_u}{2}u^2\Big)\,dt.$$
 
+with weights $\omega_S, \omega_R \ge 0$ and $\omega_u > 0$ (the source's Table 2 lists $\omega_S, \omega_R, \omega_u$ as "Positive weight coefficients"). The existence proof uses the convex quadratic term $\frac{\omega_u}{2}u^2$, and for $\omega_u < 0$ the Hamiltonian is concave in $u$, so the projection formula of Theorem 2 fails.
+
 The source writes its control set as $u_a \le u \le u_b$ without a range; the range $0 \le u_a \le u_b < 1$ comes from its treatment parameter $p = 1 - u$, $0 < p \le 1$ (Section 3), and its computations use $u_a = 0$, $u_b = 0.99$. For $u > 1$ the estrogen equation can drive $E$ negative, where the Hill terms are undefined.
 
 **Theorem 1 (existence).** An optimal control $u^*$ with corresponding state $(S^*,R^*,E^*,F^*)$ exists.

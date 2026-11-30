@@ -16,7 +16,7 @@ with bounded Lipschitz $f,g,h,k$: $w_2(t)$ is a cytotoxic drug raising apoptosis
 
 $$J = \frac{\alpha_\Omega}{2}\|\varphi(T) - \varphi_\Omega\|^2_{L^2(\Omega)} + \frac{\alpha_Q}{2}\|\varphi - \varphi_Q\|^2_{L^2(Q)} + \frac{\alpha_{\mathcal E}}{2}\int_Q n(x,\varphi)\,|\mathcal C(\mathcal E(\mathbf u) - \bar{\mathcal E} - \varphi\mathcal E^*)|^2 + \sum_{i=1}^3 \frac{\gamma_i}{2}\|w_i\|_{L^2}^2 + \gamma_4\|w_2\|_{L^1(0,T)} + \gamma_5\|w_3\|_{L^1(0,T)}$$
 
-over box-constrained controls, with the drug controls non-negative: $0 \le w_i(t) \le \overline w$ for $i = 2,3$.
+over box-constrained controls: the boundary supply ranges over $\{w_1 \in L^\infty(\Sigma) : \underline w_1 \le w_1 \le \overline w_1 \text{ a.e. on } \Sigma\}$, $\Sigma = \partial\Omega \times (0,T)$, with fixed $\underline w_1, \overline w_1 \in L^\infty(\Sigma)$, $\underline w_1 \le \overline w_1$ a.e. on $\Sigma$ (the source's (2.2)), and the drug controls are non-negative, $w_i \in L^\infty(0,T)$ with $0 \le w_i(t) \le \overline w$ for a.e. $t \in (0,T)$, $i = 2,3$, for a fixed constant $\overline w > 0$ (the source's (5.1)). For $\overline w = 0$ the only admissible drug schedule is $w_i \equiv 0$, so the "$\Rightarrow$" half of each sparsity equivalence below can fail.
 
 **Theorem.** Under the standing assumptions an optimal control exists, the control-to-state map is Fréchet differentiable, and first-order conditions hold with adjoint variables $(p,q,r,\mathbf s)$. For an optimal $\mathbf w^* = (w_1^*, w_2^*, w_3^*)$ with state $\varphi$:
 

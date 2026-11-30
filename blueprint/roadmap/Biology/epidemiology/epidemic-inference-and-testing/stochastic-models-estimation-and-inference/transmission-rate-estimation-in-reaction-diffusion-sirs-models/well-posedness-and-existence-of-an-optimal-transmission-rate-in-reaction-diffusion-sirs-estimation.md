@@ -10,7 +10,7 @@ with homogeneous Neumann (no-flux) boundary conditions and initial data $y_{i,0}
 
 $$J(y,\beta) = \frac12\int_Q (y_2 - y_2^d)^2\, dx\, dt + \frac{\omega}{2}\int_Q \beta^2\, dx\, dt$$
 
-over $\beta \in L^\infty(0,T)$ with $\beta_{\min} \le \beta \le \beta_{\max}$ a.e., $\beta_{\min} \ge 0$, subject to the model.
+over $\beta \in L^\infty(0,T)$ with $\beta_{\min} \le \beta \le \beta_{\max}$ a.e., where the bounds $\beta_{\min}, \beta_{\max} \in L^\infty(0,T)$ satisfy $0 \le \beta_{\min} \le \beta_{\max}$ a.e. (the source's Theorems 3.1 and 3.2 take $\beta_{\min}, \beta_{\max} \in L^\infty(0,T)$ and $\beta_{\min} \ge 0$; the ordering makes the admissible set nonempty, and the $L^\infty$ bounds make it bounded), subject to the model.
 
 **Theorem.**
 

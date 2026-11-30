@@ -10,7 +10,11 @@ with $a_0 = b_0 = 1$ and $a_k = b_k = 0$ for $k < 0$.
 
 $$\mathbb E\big[X_{n+i}(tc^n)\big] = 2^{n+i}\sum_{k=0}^n a_k b_{n-k}\, e^{-c^{-i+k}t} \;\approx\; b_\infty\, 2^{n+i}\sum_{k=0}^\infty a_k\, e^{-c^{-i+k}t} \quad (n \to \infty).$$
 
-The covariances $\operatorname{Cov}[X_{n+i}(tc^n), X_{n+i'}(tc^n)]$, $i \le i'$, grow like $(2/c)^{2n}$ when $c < \sqrt2$, like $n\,2^n$ when $c = \sqrt2$, and like $2^n$ when $c > \sqrt2$, with explicit constants. Since all three rates are $o(4^n)$, the normalized profile $2^{-n}X_{n+i}(tc^n)$ concentrates around its mean for every $c > 1$.
+For $i, i' \in \mathbb Z$, $i \le i'$, the covariances satisfy, as $n \to \infty$ (the source's (2.5)-(2.6), where $x_n \approx y_n$ means $x_n/y_n \to 1$),
+
+$$\operatorname{Cov}\big[X_{n+i}(tc^n), X_{n+i'}(tc^n)\big] \;\approx\; a_{i,i'} \cdot \begin{cases} \dfrac{2}{2-c^2}\Big(\dfrac2c\Big)^{2n+i+i'}, & c < \sqrt2, \\ 2^n\, n\, \sqrt2^{\,i+i'}, & c = \sqrt2, \\ \dfrac{c^4}{2(c^2-1)(c^2-2)}\, 2^{n+i'} c^{i-i'}, & c > \sqrt2, \end{cases} \qquad a_{i,i'} = b_\infty^2 \sum_{k,k'=0}^\infty a_k a_{k'}\, e^{-c^{-i+k}t - c^{-i'+k'}t}\, c^{k+k'}.$$
+
+So they grow like $(2/c)^{2n}$ when $c < \sqrt2$, like $n\,2^n$ when $c = \sqrt2$, and like $2^n$ when $c > \sqrt2$. Since all three rates are $o(4^n)$, the normalized profile $2^{-n}X_{n+i}(tc^n)$ concentrates around its mean for every $c > 1$.
 
 **Cellular ageing.** Fix a maximal depth $h$ and a time scale $r > 0$; vertices at depth $h+1$ are senescent and never split, and a vertex at depth $|u| \le h$ splits at rate $r c^{-|u|}$. Let $Z^p(t)$ and $Z^s(t)$ count proliferating (depth $\le h$) and senescent (depth $h+1$) external vertices, and $L(t) = Z^p(t)/(Z^p(t) + Z^s(t))$.
 

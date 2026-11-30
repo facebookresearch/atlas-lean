@@ -14,7 +14,9 @@ one has
 
 $$\lim_{n\to\infty}\frac{\log\mathbb P\bigl(f_n(y)>0\ \forall y>0\bigr)}{\pi\sqrt n}=-b .$$
 
-So the probability that a random $d$-player two-strategy game has no internal equilibrium decays like $\exp(-(b+o(1))\pi\sqrt{d})$: subexponentially in the number of players, with the same exponent that governs persistence of random Kac-type polynomials.
+So the probability that a random $d$-player two-strategy game has no internal equilibrium decays like $\exp(-(b+o(1))\pi\sqrt{d})$: subexponentially in the number of players.
+
+*Remark (comparison with Kac polynomials).* The exponent $b$ is not the one that governs Kac polynomials. The source's introduction recalls that for Kac polynomials $\sum_i \xi_i x^i$ one has $\mathbb P(P^K_n(x) > 0\ \forall x \in \mathbb R) = n^{-4b_0+o(1)}$, a polynomial decay with $b_0$ the persistence exponent of the stationary Gaussian process with correlation $1/\cosh(t/2)$, whereas here the limit process has correlation $e^{-t^2/4}$ and the decay is $\exp(-(b+o(1))\pi\sqrt n)$.
 
 ## Expansion
 

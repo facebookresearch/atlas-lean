@@ -10,7 +10,7 @@ where $D = d\, \frac{(L/T)^l}{s' + (L/T)^l}$ is the ratio-dependent CD8$^+$ kill
 
 $$ \partial_t f + \nabla \cdot (F(x, U) f) = \tfrac{1}{2} \nabla \cdot (S^2 \nabla f) \ \text{ in } \Omega \times (0, T_f), \qquad \Bigl( \tfrac{\sigma_j^2}{2} \partial_{x_j} f - F_j f \Bigr)_j \cdot \hat n = 0 \ \text{ on } \partial\Omega, \qquad f(\cdot, 0) = f_0. $$
 
-The therapy $U = (u_1, u_2)$ ranges over $U_{ad} = \{ U \in L^2(0,T) : 0 \le u_i \le D_i \}$ and minimizes
+The therapy $U = (u_1, u_2)$ ranges over $U_{ad} = \{ U \in L^2(0,T) : 0 \le u_i(t) \le D_i \text{ for all } t \in [0,T],\ i = 1,2 \}$ with dose bounds $D_i > 0$ (the source's admissible set) and minimizes
 
 $$ J(f, U) = \frac{\alpha}{2} \int_Q (f - f^*)^2 \, dx\, dt + \frac{\nu_1}{2} \int_0^T u_1^2\, dt + \frac{\nu_2}{2} \int_0^T u_2^2\, dt $$
 
@@ -18,10 +18,10 @@ for a target density $f^*$ concentrated on low tumor burden.
 
 **Theorem.**
 
-1. (Proposition 1) For non-negative $f_0 \in H^1(\Omega)$ and $U \in U_{ad}$, the Fokker-Planck system has a unique non-negative solution $f \in L^2(0, T_f; H^1(\Omega)) \cap C([0, T_f]; L^2(\Omega))$.
-2. (Proposition 2) The system is conservative: $\int_\Omega f(x,t)\, dx = \int_\Omega f_0\, dx$ for all $t$.
-3. (Proposition 3) $\| f(t) \|_{L^2(\Omega)} \le \| f_0 \|_{L^2(\Omega)} \exp\bigl( \| S^{-1} \|_2^2 N^2 t \bigr)$ with $N = \sup_{\Omega \times U_{ad}} |F|$.
-4. (Existence of optimal therapies) There is $(f^*_{\mathrm{opt}}, U^*) \in C([0, T_f]; H^1(\Omega)) \times U_{ad}$ with $f^*_{\mathrm{opt}}$ solving the Fokker-Planck system for $U^*$ and $U^*$ minimizing $J$ over $U_{ad}$.
+1. (Proposition 3.1) For non-negative $f_0 \in H^1(\Omega)$ and $U \in U_{ad}$, the Fokker-Planck system has a unique non-negative solution $f \in L^2(0, T_f; H^1(\Omega)) \cap C([0, T_f]; L^2(\Omega))$.
+2. (Proposition 3.2) The system is conservative: $\int_\Omega f(x,t)\, dx = \int_\Omega f_0\, dx$ for all $t$.
+3. (Proposition 3.3) $\| f(t) \|_{L^2(\Omega)} \le \| f_0 \|_{L^2(\Omega)} \exp\bigl( \| S^{-1} \|_2^2 N^2 t \bigr)$ with $N = \sup_{(x,U) \in \Omega \times U_{ad}} |F(x,U)|$, the supremum of the drift. (The source's Proposition 3.3 prints "$N = \sup_{\Omega\times U}|F(x,\theta)|$" with $\theta$ not defined; the page reads $\theta$ as the control, since $F(x,U)$ is the drift in the source's (3.7).)
+4. (Theorem 3.1, existence of optimal therapies) There is $(f^*_{\mathrm{opt}}, U^*) \in C([0, T_f]; H^1(\Omega)) \times U_{ad}$ with $f^*_{\mathrm{opt}}$ solving the Fokker-Planck system for $U^*$ and $U^*$ minimizing $J$ over $U_{ad}$.
 
 ## Expansion
 
@@ -30,4 +30,4 @@ Well-posedness is a Galerkin argument for a linear parabolic equation with bound
 ## Sources
 
 - Souvik Roy, Suvra Pal, "Optimal Personalized Therapies in Colon Cancer Induced Immune Response using a Fokker‐Planck Framework", Mathematics and Computer Science Volume 2 (2023), 33–47, <https://doi.org/10.1002/9781119896715.ch3>. Published version of arXiv:2209.03812, cited next; locators there refer to the arXiv version.
-- Souvik Roy, Suvra Pal, "Optimal personalized therapies in colon-cancer induced immune response using a Fokker-Planck framework", arXiv (2022). Control framework section, Propositions 1-3 and the existence theorem of the theoretical results section. <https://doi.org/10.48550/arXiv.2209.03812>
+- Souvik Roy, Suvra Pal, "Optimal personalized therapies in colon-cancer induced immune response using a Fokker-Planck framework", arXiv (2022). Section 3: the admissible set $U_{ad}$, Propositions 3.1-3.3 and Theorem 3.1. <https://doi.org/10.48550/arXiv.2209.03812>

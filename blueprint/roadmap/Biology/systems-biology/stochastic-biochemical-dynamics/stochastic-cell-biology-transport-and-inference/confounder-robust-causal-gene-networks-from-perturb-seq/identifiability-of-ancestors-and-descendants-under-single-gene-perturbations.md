@@ -4,7 +4,7 @@
 
 $$\log\mu_{ij} = \theta_{j0} + \sum_{k \in \mathrm{pa}(j)}\theta_{jk}\log\mu_{ik} + \tau_jD_{ij} + \beta_j^\top X_i + \gamma_j^\top U_i + \epsilon_{ij},$$
 
-with observed covariates $X_i$, unobserved confounders $U_i$ (enhancer accessibility, hidden subtypes, unmeasured genes), i.i.d. mean-zero noise $\epsilon_{ij}$, and the assignment condition $D_{ij} \perp U_i \mid \ell_i, X_i$.
+with observed covariates $X_i$, unobserved confounders $U_i$ (enhancer accessibility, hidden subtypes, unmeasured genes), i.i.d. mean-zero noise $\epsilon_{ij}$, independent of $(\ell_i, D_i, X_i, U_i)$ (the source's model (2): "$\epsilon_{ij}$ is a i.i.d mean zero noise independent of other variables"), and the assignment condition $D_{ij} \perp U_i \mid \ell_i, X_i$.
 
 **Assumption 1 (non-degenerate direct effects).** $\theta_{jk} \neq 0$ for every $k \in \mathrm{pa}(j)$, and $\tau_j \neq 0$ for every gene $j$.
 

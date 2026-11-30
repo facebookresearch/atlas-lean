@@ -8,9 +8,15 @@ be its Green's function. Nagasawa's formula expresses the time reversal of the s
 
 $$ \widetilde P(x_i, x_{i-1}) = \frac{G(\mu, x_{i-1})}{G(\mu, x_i)}\, P(x_{i-1}, x_i) . $$
 
-**Proposition.** Suppose a transition changes only some coordinates, $x_{n-1} = (z, y)$ and $x_n = (z, \bar y)$, and the conditional sampling distribution $\pi(y \mid z) = \mathbb{P}_\mu(Y_n = y \mid Z_n = z)$ does not depend on $n$ for almost every $z$. Then
+**Proposition.** Suppose a transition changes only some coordinates, $x_{n-1} = (z, y)$ and $x_n = (z, \bar y)$, and the conditional sampling distribution of the chain killed at $\tau_T$,
+
+$$ \pi(y \mid z) = \mathbb{P}_\mu\big(Y_n = y \mid Z_n = z,\ n \le \tau_T\big), $$
+
+does not depend on $n$ (among the $n$ with $\mathbb{P}_\mu(Z_n = z,\ n \le \tau_T) > 0$) for almost every $z$. Then
 
 $$ \frac{G(\mu, (z, y))}{G(\mu, (z, \bar y))} = \frac{\pi(y \mid z)}{\pi(\bar y \mid z)} . $$
+
+This corrects the source's Proposition 1, which puts the hypothesis on the unstopped chain: "Assume that the conditional sampling distribution (CSD) $\pi(y|z) := P_\mu(Y_n = y|Z_n = z)$ is independent of $n \in \mathbb{N}$ for $P_\mu$-almost every $z$." Its proof conditions instead on the killed chain $X^\partial_n$ (equal to $X_n$ for $n \le \tau_T$ and to a cemetery state afterwards), using $\pi(y|z) = E_\mu[\mathbf{1}_{\{y\}}(Y^\partial_n) \mid Z^\partial_n = z]$, which is the hypothesis stated here. With the printed hypothesis the conclusion fails: let $Z_n$ be i.i.d. uniform on $\{0,1,2\}$, $Y_n$ an independent constant chain on $\{0,1\}$ with uniform initial law, and $T = \{z = 2\} \cup \{(1,1)\}$. Then $\mathbb{P}_\mu(Y_n = y \mid Z_n = z) = 1/2$ for all $n$, but the chain survives a step with probability $2/3$ when $Y = 0$ and $1/3$ when $Y = 1$, so $G(\mu,(0,0)) = \tfrac12 \sum_{n \ge 0} (2/3)^n\, \tfrac13 = \tfrac12$ and $G(\mu,(0,1)) = \tfrac12 \sum_{n \ge 0} (1/3)^n\, \tfrac13 = \tfrac14$, a ratio of $1/2$ rather than $1$.
 
 Replacing $\pi$ by a tractable approximation $\hat\pi$ gives a reverse-time proposal $\hat P((z,\bar y),(z,y)) \propto \hat\pi(y\mid z)\,P((z,y),(z,\bar y))/\hat\pi(\bar y\mid z)$ for sequential Monte Carlo started at the target, with incremental importance weights equal to the normalizing constant times $\hat\pi(\bar y\mid z)/\hat\pi(y\mid z)$; combined with stopping-time (multilevel) resampling this estimates functionals of trajectories conditioned on ending in a rare set.
 

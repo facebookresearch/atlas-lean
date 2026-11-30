@@ -12,7 +12,7 @@ so $L(T)$ is decreasing in the cumulative effect $\int_0^T\rho$. The effect is t
 
 $$c'(t)=-\lambda c(t)+\sum_{i=1}^N\sigma d_i\,\delta(t-t_i),\qquad c(0)=0,$$
 
-with doses $d_i\in[d_{\min},d_{\max}]$ given at times $0\le t_1<\dots<t_N<T$. With $\tilde k_2=k_2/\sigma$ and $t_{N+1}=T$,
+with doses $d_i\in[d_{\min},d_{\max}]$, $0<d_{\min}<d_{\max}$ (the source's standing assumption), given at times $0\le t_1<\dots<t_N<T$. With $\tilde k_2=k_2/\sigma$ and $t_{N+1}=T$,
 
 $$\int_0^T\rho(s)\,ds=\frac{k_1}{\lambda}\log\frac{(d_1+\tilde k_2)\prod_{i=2}^N\big(\sum_{j<i}d_je^{\lambda(t_j-t_i)}+d_i+\tilde k_2\big)}{\prod_{i=1}^N\big(\sum_{j\le i}d_je^{\lambda(t_j-t_{i+1})}+\tilde k_2\big)} .$$
 
@@ -24,9 +24,11 @@ $$\hat N=\lfloor D/d_{\min}\rfloor,\qquad \hat d_i=D/\hat N .$$
 
 **Theorem (palliative problem).** Minimize the total dose $\sum_id_i$ subject to $\hat f_1(N,d)\ge e^{\tilde T_R}$ (equivalent to a final-size bound $L(T)\le L_*$, with $\tilde T_R$ determined by $\xi,\theta,L_0,L_*,T,\lambda,k_1$). For each $N\in[N_{\min},N_{\max}-1]$, where $N_{\min}=\lceil\tilde T_R/\log(1+d_{\max}/\tilde k_2)\rceil$ and $N_{\max}=\lceil\tilde T_R/\log(1+d_{\min}/\tilde k_2)\rceil$, the unique optimum is
 
-$$d_i=\tilde k_2\big(e^{\tilde T_R/N}-1\big),\qquad i=1,\dots,N,$$
+$$d_i=\tilde k_2\big(e^{\tilde T_R/N}-1\big),\qquad i=1,\dots,N.$$
 
-and the global optimum uses $\hat N=N_{\max}-1$ doses of $d^*=\tilde k_2(e^{\tilde T_R/(N_{\max}-1)}-1)$ if $(N_{\max}-1)d^*\le N_{\max}d_{\min}$, and otherwise $\hat N=N_{\max}$ doses of $d_{\min}$.
+Assume $\tilde T_R>\log(1+d_{\min}/\tilde k_2)$, equivalently $N_{\max}\ge2$, and let $d^*=\tilde k_2(e^{\tilde T_R/(N_{\max}-1)}-1)$. The global optimum uses $\hat N=N_{\max}-1$ doses of $d^*$ if $N_{\min}\le N_{\max}-1$ and $(N_{\max}-1)d^*\le N_{\max}d_{\min}$, and otherwise $\hat N=N_{\max}$ doses of $d_{\min}$. If instead $0<\tilde T_R\le\log(1+d_{\min}/\tilde k_2)$ ($N_{\max}=1$), the optimum is a single dose $d_{\min}$.
+
+The source's Corollary 2 states the global optimum assuming only "$d_{\min}>0$ and (25)", where (25) is $[N_{\min},N_{\max}]\cap\mathbb N\neq\emptyset$, with case a) "$\hat N=N_{\max}-1$ and $\hat d_i=d^*$ ... if $(N_{\max}-1)d^*\le N_{\max}d_{\min}$". The page adds two conditions. First, $N_{\max}\ge2$: for $\tilde T_R\le0$ the constraint holds for every schedule, $N_{\max}\le0$, and the stated schedules do not exist (the source's Remark 2 ii) itself gives the single dose $d_{\min}$ in the limit $e^{\tilde T_R}\to0$), and for $N_{\max}=1$ case a) asks for $0$ doses of a dose $d^*$ that is undefined, while the optimum is the single dose $d_{\min}$. Second, $N_{\min}\le N_{\max}-1$ in case a), which Theorem 3 needs for $N=N_{\max}-1$: otherwise $d^*>d_{\max}$ is not admissible. For example, $\tilde k_2=1$, $d_{\min}=1$, $d_{\max}=1.1$, $\tilde T_R=1$ give $N_{\min}=N_{\max}=2$ and $d^*=e-1\approx1.72>d_{\max}$ with $(N_{\max}-1)d^*<N_{\max}d_{\min}=2$, so case a) selects an inadmissible dose, while two doses of $d_{\min}$ are feasible ($(1+1)^2\ge e$) and optimal.
 
 Both problems are therefore solved by giving the largest admissible number of equal doses close to the minimal effective dose, which is the metronomic schedule.
 
