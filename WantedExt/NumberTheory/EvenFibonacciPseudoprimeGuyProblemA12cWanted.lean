@@ -19,11 +19,8 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Nat.ModEq
 public import Mathlib.Data.Nat.Prime.Defs
+public import MathlibExt.NumberTheory.EvenFibonacciPseudoprimeGuyProblemA12c
 public import MathlibExt.NumberTheory.LucasSequence
-
-@[expose] public section
-
-namespace MathlibExt.NumberTheory.EvenFibonacciPseudoprimeGuyProblemA12cWanted
 
 /-!
 Source: R. K. Guy, Unsolved Problems in Number Theory, Section A12 (even Fibonacci pseudoprimes; L.
@@ -39,21 +36,3 @@ pseudoprime of the `(2^k - 1)`-th kind), so the target uses the first kind. Comp
 and `n` not prime. The Lucas numbers `L₀ = 2`, `L₁ = 1`, `L_{n+2} = L_{n+1} + L_n` are
 `MetaMathlibExt.lucasNumber`.
 -/
-
-/-- There is an even Fibonacci pseudoprime of the first kind: an even composite `n` with
-`L_n ≡ 1 (mod n)`. -/
-def existsEvenFibonacciPseudoprime : Prop :=
-  ∃ n : ℕ, Even n ∧ 1 < n ∧ ¬ n.Prime ∧ MetaMathlibExt.lucasNumber n ≡ 1 [MOD n]
-
-/--
-Resolved false: Di Porto proves that there are no even Fibonacci pseudoprimes of the first kind,
-that is, no even composite `n` with `L_n ≡ 1 (mod n)`. Source: R. K. Guy, Unsolved Problems in
-Number Theory, Section A12 (even Fibonacci pseudoprimes; L. Somer), as recorded in the UnsolvedMath
-problem GUY-A12c; resolution: A. Di Porto, Nonexistence of even Fibonacci pseudoprimes of the 1st
-kind, Fibonacci Quart. 31 (1993), no. 2, 173-177, Theorem (Section 1): there do not exist even
-Fibonacci pseudoprimes of the 1st kind, defined there as composite integers n with L_n ≡ 1 (mod n),
-https://www.fq.math.ca/Scanned/31-2/diporto.pdf.
--/
-public theorem_wanted existsEvenFibonacciPseudoprime_refuted : ¬ existsEvenFibonacciPseudoprime
-
-end MathlibExt.NumberTheory.EvenFibonacciPseudoprimeGuyProblemA12cWanted
