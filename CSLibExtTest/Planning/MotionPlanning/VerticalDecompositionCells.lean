@@ -64,7 +64,7 @@ theorem test_mem_mid :
     rw [edgeY_eq]
     norm_num
   · left
-    constructor <;> (unfold testEdge; norm_num [pt_apply_zero])
+    constructor <;> (unfold testEdge; norm_num [Fin.isValue, Matrix.cons_val_zero])
 
 /-- A point off the line is not on the diagonal test segment. -/
 theorem test_not_mem_off :
@@ -103,7 +103,7 @@ theorem test_finite_slant :
 theorem test_edgeY_vertical :
     edgeY ((!₂[(2 : ℝ), 3] : plane), ((!₂[(2 : ℝ), 7] : plane))) 9 = 3 := by
   rw [edgeY_eq]
-  norm_num [pt_apply_zero, pt_apply_one]
+  norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
 
 /-- Outside the abscissa range the height can match while the point stays off
 the segment. -/
@@ -113,28 +113,28 @@ theorem test_not_mem_outside_range :
   constructor
   · unfold testEdge
     rw [edgeY_eq]
-    norm_num [pt_apply_zero, pt_apply_one]
+    norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   · have hne : testEdge.1 0 ≠ testEdge.2 0 := by
       unfold testEdge
       norm_num
     rw [mem_segment_iff_edgeY hne]
     rintro ⟨-, hbounds⟩
     unfold testEdge at hbounds
-    norm_num [pt_apply_zero] at hbounds
+    norm_num [Fin.isValue, Matrix.cons_val_zero] at hbounds
 
 /-- A point on the reversed diagonal test segment, via the second disjunct. -/
 theorem test_mem_reversed :
     ((!₂[(1 : ℝ), 1] : plane)) ∈
       segment ℝ ((!₂[(2 : ℝ), 2] : plane)) ((!₂[(0 : ℝ), 0] : plane)) := by
   have hne : ((!₂[(2 : ℝ), 2] : plane)) 0 ≠ ((!₂[(0 : ℝ), 0] : plane)) 0 := by
-    norm_num [pt_apply_zero]
+    norm_num [Fin.isValue, Matrix.cons_val_zero]
   rw [mem_segment_iff_edgeY
     (e := (((!₂[(2 : ℝ), 2] : plane)), ((!₂[(0 : ℝ), 0] : plane)))) hne]
   constructor
   · rw [edgeY_eq]
-    norm_num [pt_apply_zero, pt_apply_one]
+    norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   · right
-    constructor <;> norm_num [pt_apply_zero]
+    constructor <;> norm_num [Fin.isValue, Matrix.cons_val_zero]
 
 /-- Slice membership on the slant triangle at `x = 1`, interior height. -/
 theorem test_slice_slant_mem : (1 / 2 : ℝ) ∈ slice slantTriWorkspace 1 := by
@@ -143,7 +143,7 @@ theorem test_slice_slant_mem : (1 / 2 : ℝ) ∈ slice slantTriWorkspace 1 := by
       holeUnion_nil, Set.sdiff_empty]
   rw [mem_slice, hfree, frontier_interior_eq]
   simp only [slantTriInterior, Set.mem_ofPred_eq]
-  norm_num [pt_apply_zero, pt_apply_one]
+  norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
 
 /-- Slice non-membership on the slant triangle at `x = 1`, boundary height. -/
 theorem test_slice_slant_not_mem : (1 / 3 : ℝ) ∉ slice slantTriWorkspace 1 := by
@@ -154,7 +154,7 @@ theorem test_slice_slant_not_mem : (1 / 3 : ℝ) ∉ slice slantTriWorkspace 1 :
   simp only [slantTriInterior, Set.mem_ofPred_eq]
   intro h
   obtain ⟨h1, -, -⟩ := h
-  norm_num [pt_apply_zero, pt_apply_one] at h1
+  norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at h1
 
 /-- Crossing edges at `x = 1` on the slant triangle. -/
 theorem test_crossingEdges_slant :
@@ -218,7 +218,8 @@ theorem test_slabTrap_slant_mem :
         (by norm_num [edgeY_eq, slA_x, slB_x, slC_x, slA_y, slB_y, slC_y])
         (Or.inr
             (by norm_num [edgeY_eq, slA_x, slB_x, slC_x, slA_y, slB_y, slC_y]))).carrier := by
-  rw [mem_slabTrap_carrier, pt_apply_zero, pt_apply_one, edgeY_eq, edgeY_eq]
+  rw [mem_slabTrap_carrier, edgeY_eq, edgeY_eq]
+  simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   norm_num [slA_x, slB_x, slC_x, slA_y, slB_y, slC_y]
 
 /-- Slab cell non-membership on the slant triangle, bottom-edge height. -/
@@ -233,8 +234,8 @@ theorem test_slabTrap_slant_not_mem :
   intro h
   obtain ⟨-, -, hgt, -⟩ := h
   simp only [edgeY_eq] at hgt
-  norm_num [pt_apply_zero, pt_apply_one, slA_x, slB_x, slC_x, slA_y, slB_y,
-    slC_y] at hgt
+  norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one, slA_x, slB_x, slC_x, slA_y, slB_y, slC_y] at hgt
 
 #print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY

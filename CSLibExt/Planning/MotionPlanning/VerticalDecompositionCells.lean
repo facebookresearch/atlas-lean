@@ -41,7 +41,7 @@ theorem mem_slice {W x y} :
 
 private theorem continuous_slice_line (x : ℝ) :
     Continuous fun y : ℝ => (!₂[x, y] : plane) :=
-  (Isometry.of_dist_eq (fun s t => by rw [pt_vert_dist, Real.dist_eq])).continuous
+  (Isometry.of_dist_eq (fun s t => by rw [dist_mkPoint_left, Real.dist_eq])).continuous
 
 /-- Slices of open free space are open, as preimages under a continuous map. -/
 theorem isOpen_slice (W : Workspace) (x : ℝ) : IsOpen (slice W x) :=
@@ -176,8 +176,8 @@ theorem frontier_slice_subset (W : Workspace) (x : ℝ)
   have hbound := frontier_freeSpace_subset W hfront
   rw [mem_boundary_iff_exists_edge] at hbound
   obtain ⟨e, he_mem, hseg⟩ := hbound
-  have hp0 : (!₂[x, y] : plane) 0 = x := pt_apply_zero x y
-  have hp1 : (!₂[x, y] : plane) 1 = y := pt_apply_one x y
+  have hp0 : (!₂[x, y] : plane) 0 = x := rfl
+  have hp1 : (!₂[x, y] : plane) 1 = y := rfl
   have hne : e.1 0 ≠ e.2 0 := by
     intro hcontra
     have hpvert := segment_vertical_coord hcontra hseg
