@@ -53,10 +53,10 @@ theorem tiny_isEquilibrium : tinyMarket.IsEquilibrium (fun _ => 1) (fun _ _ => 1
     exact hyle
 
 /-- The tiny market's equilibrium satisfies the three conditions, through the agreement
-theorem at the positive price `1`. -/
+theorem (no positivity hypothesis to supply: equilibria force positive prices). -/
 example : tinyMarket.SatisfiesEquilibriumConditions (fun _ => 1) (fun _ _ => 1) :=
-  (isEquilibrium_iff_satisfiesEquilibriumConditions (M := tinyMarket)
-    (fun _ => one_pos)).mp tiny_isEquilibrium
+  (isEquilibrium_iff_satisfiesEquilibriumConditions (M := tinyMarket)).mp
+    tiny_isEquilibrium
 
 /-- Equilibrium prices in the tiny market are positive, as `IsEquilibrium.price_pos`
 requires. -/
@@ -74,7 +74,33 @@ example : ∃ x : Fin 1 → Fin 1 → ℝ, IsFeasible x ∧
     ∀ i, 0 < tinyMarket.utility i ⬝ᵥ x i :=
   tinyMarket.exists_isFeasible_forall_pos
 
+/-- The whole-good allocation solves the tiny market's Eisenberg–Gale program: every
+feasible allocation has objective `log (y 0 0) ≤ 0`, since `y 0 0 ≤ 1`. -/
+example : tinyMarket.IsEisenbergGaleOptimal (fun _ _ => 1) := by
+  refine ⟨⟨fun _ _ => zero_le_one, fun j => by simp⟩, fun i => by
+    rw [utility_dot]; exact one_pos, ?_⟩
+  intro y hy hypos
+  have hle : y 0 0 ≤ 1 := by
+    have h := hy.2 0
+    simpa using h
+  have hpos : 0 < y 0 0 := by
+    have h := hypos 0
+    rwa [utility_dot] at h
+  show tinyMarket.eisenbergGaleObjective y ≤ tinyMarket.eisenbergGaleObjective (fun _ _ => 1)
+  simp only [LinearFisherMarket.eisenbergGaleObjective, Finset.univ_unique,
+    Finset.sum_singleton, tiny_budget, utility_dot, one_mul, Real.log_one]
+  exact Real.log_nonpos hpos.le hle
+
+/-- The zero allocation does not solve it: it gives the buyer utility `0`, failing the
+positive-utility condition. -/
+example : ¬ tinyMarket.IsEisenbergGaleOptimal (fun _ _ => 0) := by
+  rintro ⟨-, hpos, -⟩
+  have h := hpos 0
+  rw [utility_dot] at h
+  exact lt_irrefl 0 h
+
 #print axioms LinearFisherMarket.IsEquilibrium.price_pos
 #print axioms LinearFisherMarket.SatisfiesEquilibriumConditions.price_pos
 #print axioms LinearFisherMarket.isEquilibrium_iff_satisfiesEquilibriumConditions
+#print axioms LinearFisherMarket.isEquilibrium_iff_satisfiesEquilibriumConditions_of_pos
 #print axioms LinearFisherMarket.exists_isFeasible_forall_pos
