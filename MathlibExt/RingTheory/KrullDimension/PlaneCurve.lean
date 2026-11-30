@@ -30,11 +30,13 @@ polynomial `g ∈ F[x, y]`, the Krull dimension of `F[x, y] / (g)` is at most `1
 holds for every nonconstant `g`, so every prime of `F[x, y] / (g)` has height at most `1`.
 
 This is the dimension of a hypersurface used for the Jacobian criterion for a plane curve over a
-ring, applied on the fibres `κ(𝔭)[x, y] / (f)`.
+ring. On a fibre, take `g` to be the image of `f` in `κ(𝔭)[x, y]`; the bound applies when this
+image is nonzero.
 
-Source: The Stacks Project, Definition 10.136.5 (Tag 00SP): the fibres of a relative global
-complete intersection `R[x_1, …, x_n] / (f_1, …, f_c)` have dimension `n - c`; here `n = 2`,
-`c = 1`, over a field. -/
+Source: The Stacks Project, Definition 10.136.5 (Tag 00SP), which uses dimension `n - c` of the
+nonempty fibres in its definition of a relative global complete intersection
+`R[x_1, …, x_n] / (f_1, …, f_c)`; here `n = 2` and `c = 1`, over a field. The result here proves
+only the upper bound. -/
 theorem ringKrullDim_quotient_span_singleton_le_one {F : Type*} [Field F]
     {g : MvPolynomial (Fin 2) F} (hg : g ≠ 0) :
     ringKrullDim (MvPolynomial (Fin 2) F ⧸ Ideal.span {g}) ≤ 1 := by
