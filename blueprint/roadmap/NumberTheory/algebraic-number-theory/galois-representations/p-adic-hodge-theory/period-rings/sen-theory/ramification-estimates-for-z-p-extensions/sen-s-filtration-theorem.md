@@ -31,4 +31,4 @@ A good expansion states and links:
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
   archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
-  §1.4.1, p. 32 (following S. Sen, "Ramification in p-adic Lie extensions", Invent. Math. 17 (1972), 44–50, as cited by Fontaine–Ouyang); the Lie filtration, p. 34; Proposition 1.91 with its proof and (1.65), and Theorem 1.92 ((1.66)), p. 35; Remark 1.93, the proof of Theorem 1.92 with (1.67) and Lemma 1.94, pp. 36–37.
+  §1.4.1, p. 32 (Fontaine–Ouyang attribute this approach to S. Sen, "Ramification in p-adic Lie extensions", Invent. Math. 17 (1972), 44–50, in their §1.4.1, p. 32); the Lie filtration, p. 34; Proposition 1.91 with its proof and (1.65), and Theorem 1.92 ((1.66)), p. 35; Remark 1.93, the proof of Theorem 1.92 with (1.67) and Lemma 1.94, pp. 36–37.

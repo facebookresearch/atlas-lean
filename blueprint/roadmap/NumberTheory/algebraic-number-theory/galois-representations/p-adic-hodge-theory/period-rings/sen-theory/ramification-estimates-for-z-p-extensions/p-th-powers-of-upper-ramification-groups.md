@@ -23,4 +23,4 @@ The proof reduces, by [Ramification groups after completed unramified base chang
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
   archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
-  §1.4.1, p. 32 (setting: $K$ a $p$-adic field, $L/K$ totally ramified Galois with group $G$, $e = e_G = v_K(p)$; following S. Sen, "Ramification in p-adic Lie extensions", Invent. Math. 17 (1972), 44–50, as cited by Fontaine–Ouyang); Lemma 1.84 with its proof, Proposition 1.85 ((1.59)) with its proof, and Lemma 1.86, p. 33.
+  §1.4.1, p. 32 (setting: $K$ a $p$-adic field, $L/K$ totally ramified Galois with group $G$, $e = e_G = v_K(p)$; Fontaine–Ouyang attribute this approach to S. Sen, "Ramification in p-adic Lie extensions", Invent. Math. 17 (1972), 44–50, in their §1.4.1, p. 32); Lemma 1.84 with its proof, Proposition 1.85 ((1.59)) with its proof, and Lemma 1.86, p. 33.
