@@ -42,8 +42,9 @@ step of the **reduced-model quasi-Newton iteration** is:
 3. If $|R_k| / |d_{ref}| \le \varepsilon$, accept and go to the next time step. Otherwise solve the approximate tangent
    problem $\tilde R \, \delta d_{\Sigma, k+1} = - R_k$ by GMRES iterates, where the product of $\tilde R$ with a vector $z$ is
    $z - \delta z$, with $\delta z$ the solution of $DK_{k+1}^{n+1} \delta z = \delta f$ and $\delta f$ the reduced fluid
-   force of $z$ defined above; stop GMRES when the linear residual is below $\varepsilon_{lin}$ times the nonlinear
-   residual.
+   force of $z$ defined above. At the first inner index whose GMRES residual is below $\varepsilon_{lin}$ times the
+   nonlinear residual, choose any such iterate as $\delta d_{\Sigma,k+1}$; if no index meets the tolerance, this inner
+   step supplies no update and the outer iteration does not proceed.
 4. Update $d_{\Sigma, k+1}^{n+1} = d_{\Sigma, k}^{n+1} + \lambda_k \, \delta d_{\Sigma, k+1}$, with $\lambda_k = 1$ unless a line
    search is needed to decrease the residual, and return to step 2.
 
