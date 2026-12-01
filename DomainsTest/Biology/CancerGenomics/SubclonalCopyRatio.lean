@@ -21,7 +21,6 @@ move the mixture copy number toward `2`. -/
 namespace DomainsTest.Biology.CancerGenomics.SubclonalCopyRatio
 
 open MathlibExt.Biology.CancerGenomics.Absolute Domains.Biology.CancerGenomics.SubclonalCopyRatio
-open Domains.Biology.CancerGenomics.SubclonalCopyRatio.logCopyRatio
 
 /-! ### Concrete values (`n = 1/2`) -/
 
