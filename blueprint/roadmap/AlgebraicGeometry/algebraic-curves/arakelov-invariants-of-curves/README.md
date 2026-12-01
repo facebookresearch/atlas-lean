@@ -9,7 +9,9 @@ differential), Noether's formula relating them to the Faltings height, and Falti
 self-intersection of the dualizing sheaf.
 
 - [Arakelov $(1,1)$-form and Arakelov–Green function](arakelov-green-function.md)
+- [Construction of the Arakelov–Green function](arakelov-green-function-proof/README.md)
 - [Merkl's bound for the Arakelov–Green function](merkl-s-theorem.md)
 - [Arakelov invariants of a curve over $\overline{\mathbb{Q}}$](arakelov-invariants-of-a-curve.md)
 - [Noether's formula for curves over $\overline{\mathbb{Q}}$](noether-formula.md)
+- [Proof of Noether's formula](noether-formula-proof/README.md)
 - [Faltings' bounds for the self-intersection of the dualizing sheaf](faltings-self-intersection-bounds.md)

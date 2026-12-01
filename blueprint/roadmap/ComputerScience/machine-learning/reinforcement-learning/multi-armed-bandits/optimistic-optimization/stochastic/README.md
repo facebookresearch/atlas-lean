@@ -7,9 +7,16 @@ node of a tree of coverings and chooses the node to play through optimistic B-va
 bounded through a near-optimality dimension defined with packing numbers.
 
 - [Noisy evaluations](noisy-evaluations.md)
+- [Mean-payoff function](mean-payoff-function.md)
+- [Best mean payoff](best-mean-payoff.md)
+- [The mean-payoff function is measurable with values in the unit interval](mean-payoff-function-is-measurable.md)
+- [Strategies and interaction](strategies-and-interaction/README.md)
 - [Stochastic simultaneous optimistic optimization (StoSOO)](stosoo.md)
-- [Tree of coverings](tree-of-coverings.md)
+- [Trees of coverings](trees-of-coverings/README.md)
 - [Dissimilarity](dissimilarity.md)
+- [Diameter of a set for a dissimilarity](diameter-of-a-set.md)
+- [Open ball of a dissimilarity](open-ball-of-a-dissimilarity.md)
+- [An open ball of a dissimilarity contains its center](open-ball-of-a-dissimilarity-contains-its-center.md)
 - [Packing number](packing-number.md)
 - [Geometrically shrinking regions](geometrically-shrinking-regions.md)
 - [Weakly Lipschitz function](weakly-lipschitz-function.md)

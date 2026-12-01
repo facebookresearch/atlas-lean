@@ -2,6 +2,22 @@
 
 The CAPACITATED ARC ROUTING decision problem belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [CAPACITATED ARC ROUTING belongs to NP](capacitated-arc-routing-mem-np.md), and [SAT reduces to CAPACITATED ARC ROUTING](sat-dec-poly-many-one-red-capacitated-ar.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [CAPACITATED ARC ROUTING as a decision problem](capacitated-arc-routing-dec.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [CAPACITATED ARC ROUTING belongs to NP](capacitated-arc-routing-mem-np.md)
+- [SAT reduces to CAPACITATED ARC ROUTING](sat-dec-poly-many-one-red-capacitated-ar.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - B. L. Golden and R. T. Wong, "Capacitated arc routing problems", Networks 11 (1981), 305-315, doi:10.1002/net.3230110308 (introduces the problem and shows it NP-hard).

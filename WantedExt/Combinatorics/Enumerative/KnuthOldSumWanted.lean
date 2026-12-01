@@ -20,13 +20,16 @@ public import MathlibExt.Combinatorics.Enumerative.AlternatingCentralBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.BinomialPolynomialRescale
 public import MathlibExt.Combinatorics.Enumerative.AlternatingWeightedCentralBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.CatalanBernstein
+public import MathlibExt.Combinatorics.Enumerative.CatalanShiftPolynomial
 public import MathlibExt.Combinatorics.Enumerative.CentralBinomialBernstein
 public import MathlibExt.Combinatorics.Enumerative.CosinePowerIntegral
 public import MathlibExt.Combinatorics.Enumerative.KnuthAlternatingBinomialPowers
+public import MathlibExt.Combinatorics.Enumerative.KnuthGammaBernstein
 public import MathlibExt.Combinatorics.Enumerative.OddCatalanBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.ParityWeightedBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.TouchardCatalanIdentity
 public import MathlibExt.Combinatorics.KnuthEvenBinomialReciprocal
+public import MathlibExt.Analysis.SpecialFunctions.HalfAngleCosineIntegral
 
 /-!
 # Knuth's old sum, generalizations and related sums
@@ -85,22 +88,6 @@ public theorem gammaBinom_zero_right (u : ℂ) (hu : -1 < u.re) : gammaBinom u 0
 
 /-! ## Lemma 1: the integrals -/
 
-/-- **Integral of a complex power of $\cos(x/2)$ over $[0, \pi]$.** For every complex number $u$
-with $\operatorname{Re} u > -1$,
-$$
-\int_0^\pi \cos(x/2)^u \, dx = 2^{-u} \pi \binom{u}{u/2},
-$$
-where $\cos(x/2)^u$ is the principal complex power of the nonnegative real $\cos(x/2)$ and
-$\binom{a}{b} = \Gamma(a+1)/(\Gamma(b+1)\,\Gamma(a-b+1))$ is the generalized binomial coefficient
-of complex arguments.
-
-This is the first equality of equation (8) of the source.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Lemma 1 (`integers-2026-A19-lem-1`). -/
-public theorem_wanted integral_cos_half_cpow (u : ℂ) (hu : -1 < u.re) :
-    ∫ x in (0 : ℝ)..Real.pi, ((Real.cos (x / 2) : ℂ)) ^ u =
-      (2 : ℂ) ^ (-u) * Real.pi * gammaBinom u (u / 2)
 
 /-- **Integral of $\sin(x/2)$ to a complex power over $[0, \pi]$.** For every complex number $u$
 with $\operatorname{Re} u > -1$,
@@ -681,20 +668,6 @@ public theorem_wanted knuth_poly_gammaBinom_one_sub_pow (n : ℕ) (v : ℝ) (hv 
         (n.choose (2 * k) : ℂ) / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) *
           (gammaBinom ((2 * k + v) / 2) k)⁻¹ * x ^ (n - 2 * k)
 
-/-- **A polynomial identity for weighted central binomial coefficients.** For every natural
-number $n$ and every complex number $x$,
-$$\sum_{k=0}^{n} (-1)^{n-k} \binom{n}{k} \frac{1}{(k+2) 2^k} \binom{2k+2}{k+1} (1-x)^{n-k} =
-\sum_{k=0}^{\lfloor n/2 \rfloor} \binom{n}{2k} \frac{1}{(k+1) 2^{2k}} \binom{2k}{k} x^{n-2k}.$$
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Corollary 4 (`integers-2026-A19-cor-4`). -/
-public theorem_wanted sum_choose_centralBinom_succ_one_sub_pow (n : ℕ) (x : ℂ) :
-    ∑ k ∈ range (n + 1),
-        (-1) ^ (n - k) * (n.choose k : ℂ) / (k + 2) / 2 ^ k * ((2 * (k + 1)).choose (k + 1) : ℂ) *
-          (1 - x) ^ (n - k) =
-      ∑ k ∈ range (n / 2 + 1),
-        (n.choose (2 * k) : ℂ) / (k + 1) / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) * x ^ (n - 2 * k)
-
 /-- **A two-parameter polynomial identity for generalized central binomial coefficients.**
 Write $\binom{a}{b} = \Gamma(a+1)/(\Gamma(b+1)\,\Gamma(a-b+1))$ for the generalized binomial
 coefficient of complex numbers $a, b$. For every natural number $n$ and all complex numbers
@@ -720,37 +693,6 @@ public theorem_wanted two_param_poly_gammaBinom_one_sub_pow (n : ℕ) (u v x : �
           (-1) ^ k * (n.choose k : ℂ) / 2 ^ (2 * k) *
             gammaBinom (2 * k + v) ((2 * k + v) / 2) *
             (gammaBinom ((2 * k + u + v) / 2) (u / 2))⁻¹ * x ^ (n - k)
-
-/-- **Reflection symmetry of the Catalan polynomial sum.** Let $C_m = \binom{2m}{m}/(m+1)$
-denote the $m$-th Catalan number. For every natural number $n$ and every complex $x$,
-$$\sum_{k=0}^{n} (-1)^{n-k} 2^{-2k} \binom{n}{k} C_{k+1} (1-x)^{n-k} =
-\sum_{k=0}^{n} (-1)^k 2^{-2k} \binom{n}{k} C_{k+1} x^{n-k}.$$
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Corollary 5 (`integers-2026-A19-cor-5`). -/
-public theorem_wanted sum_catalan_succ_choose_one_sub_pow_symm (n : ℕ) (x : ℂ) :
-    ∑ k ∈ range (n + 1),
-        (-1) ^ (n - k) / 2 ^ (2 * k) * (n.choose k : ℂ) * (catalan (k + 1) : ℂ) *
-          (1 - x) ^ (n - k) =
-      ∑ k ∈ range (n + 1),
-        (-1) ^ k / 2 ^ (2 * k) * (n.choose k : ℂ) * (catalan (k + 1) : ℂ) * x ^ (n - k)
-
-/-- **Generalized central binomial polynomial identity, Bernstein form.** Let $\binom{a}{b}$
-denote the generalized binomial coefficient $\Gamma(a+1)/(\Gamma(b+1)\Gamma(a-b+1))$. For every
-natural number $n$, every real $v > -1$ and every complex $x$,
-$$\sum_{k=0}^{n} \binom{n}{k} 2^{-k} \binom{2k+v}{(2k+v)/2} \binom{k+v}{v/2}^{-1} (1-x)^k
-x^{n-k} = \sum_{k=0}^{\lfloor n/2 \rfloor} \binom{n}{2k} 2^{-2k} \binom{2k}{k}
-\binom{(2k+v)/2}{k}^{-1} (1-x)^{2k}.$$
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Theorem 15 (`integers-2026-A19-thm-15`). -/
-public theorem_wanted knuth_poly_gammaBinom_mul_pow (n : ℕ) (v : ℝ) (hv : -1 < v) (x : ℂ) :
-    ∑ k ∈ range (n + 1),
-        (n.choose k : ℂ) / 2 ^ k * gammaBinom (2 * k + v) ((2 * k + v) / 2) *
-          (gammaBinom (k + v) (v / 2))⁻¹ * (1 - x) ^ k * x ^ (n - k) =
-      ∑ k ∈ range (n / 2 + 1),
-        (n.choose (2 * k) : ℂ) / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) *
-          (gammaBinom ((2 * k + v) / 2) k)⁻¹ * (1 - x) ^ (2 * k)
 
 /-! ## More combinatorial identities -/
 

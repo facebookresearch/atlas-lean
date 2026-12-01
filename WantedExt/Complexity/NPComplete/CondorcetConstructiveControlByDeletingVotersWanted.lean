@@ -19,6 +19,7 @@ Intelligence (AAAI 2005), 95-101 (Table 1 records the Bartholdi-Tovey-Trick resu
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -50,11 +51,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the number `m` of candidates, the votes `V`, the distinguished candidate `c`,
@@ -83,12 +82,17 @@ noncomputable def condorcetConstructiveControlByDeletingVotersDec :
   | some i => decide (WellFormed i ∧ CondorcetConstructiveControlByDeletingVotersFeasible i)
   | none => false
 
-/-- **CONDORCET CONSTRUCTIVE CONTROL BY DELETING VOTERS is NP-complete.** Source: Bartholdi,
-Tovey, and Trick (1992). -/
-public theorem_wanted condorcetConstructiveControlByDeletingVoters_npComplete :
-    condorcetConstructiveControlByDeletingVotersDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L condorcetConstructiveControlByDeletingVotersDec
+/-- **CONDORCET CONSTRUCTIVE CONTROL BY DELETING VOTERS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted condorcetConstructiveControlByDeletingVoters_mem_NP :
+    condorcetConstructiveControlByDeletingVotersDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CONDORCET CONSTRUCTIVE CONTROL BY DELETING VOTERS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Bartholdi, Tovey, and Trick (1992). -/
+public theorem_wanted satDec_polyManyOneRed_condorcetConstructiveControlByDeletingVoters :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec condorcetConstructiveControlByDeletingVotersDec
 
 end MetaMathlibExt.Complexity.NPComplete.CondorcetConstructiveControlByDeletingVoters

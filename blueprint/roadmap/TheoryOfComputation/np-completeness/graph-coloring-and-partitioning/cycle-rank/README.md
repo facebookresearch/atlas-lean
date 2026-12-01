@@ -9,4 +9,6 @@
 - [Bounded cycle rank](rank-le.md)
 - [Feasible CYCLE RANK instances](cycle-rank-feasible.md)
 - [CYCLE RANK as a decision problem](cycle-rank-dec.md)
+- [CYCLE RANK belongs to NP](cycle-rank-mem-np.md)
+- [SAT reduces to CYCLE RANK](sat-dec-poly-many-one-red-cycle-rank.md)
 - [CYCLE RANK is NP-complete](cycle-rank-np-complete.md)

@@ -18,6 +18,7 @@ public import MathlibExt.Geometry.LebesgueUniversalCoveringJung
 public import MathlibExt.Geometry.LebesgueUniversalCoveringHansen
 public import MathlibExt.Geometry.LebesgueUniversalCoveringSprague
 public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantPal1920HexagonUpperBoundHolds
+public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantPal1920TruncatedHexagonUpperBoundHolds
 
 /-!
 # Lebesgue universal covering constant
@@ -36,6 +37,10 @@ The definitions of universal convex covers, of planar area and of the constant
 The statement of Pál's hexagon bound (`pal1920HexagonUpperBound`) is defined, and its proof
 (`pal1920HexagonUpperBound_holds`) is given, in
 `MathlibExt/Geometry/LebesgueUniversalCoveringConstantPal1920HexagonUpperBoundHolds.lean`,
+which this module imports.
+The statement of Pál's truncated hexagon bound (`pal1920TruncatedHexagonUpperBound`) is defined,
+and its proof (`pal1920TruncatedHexagonUpperBound_holds`) is given, in
+`MathlibExt/Geometry/LebesgueUniversalCoveringConstantPal1920TruncatedHexagonUpperBoundHolds.lean`,
 which this module imports.
 -/
 
@@ -84,12 +89,6 @@ def vrecica1981ConstantWidthOneSuffices : Prop :=
       Convex ℝ Ω →
         (∀ K : Set Plane, IsConstantWidthOne K → CoversCongruentCopy Ω K) →
           IsUniversalConvexCover Ω
-
-/-- **Statement of Pál's truncated hexagon bound.** The proposition that the Lebesgue universal
-covering constant is at most $2 - 2/\sqrt{3}$, the bound given by Pál's truncated hexagon. -/
-def pal1920TruncatedHexagonUpperBound : Prop :=
-  lebesgueUniversalCoveringConstant ≤
-    ENNReal.ofReal (2 - 2 / Real.sqrt 3)
 
 /-- **Statement of the Baez–Bagdasaryan–Gibbs upper bound.** This is the proposition that there
 is a real number $b$ with $0.844115297128419059 \le b < 0.844115297128419060$ such that the
@@ -151,12 +150,6 @@ $\Omega$ is a universal convex cover.
 
 Source: Vrećica, A note on sets of constant width (1981). -/
 theorem_wanted vrecica1981ConstantWidthOneSuffices_holds : vrecica1981ConstantWidthOneSuffices
-
-/-- **Pál's truncated hexagon bound.** The Lebesgue universal covering constant is at most
-$2 - 2/\sqrt{3}$.
-
-Source: Pál, Über ein elementares Variationsproblem (1920), truncated hexagon bound. -/
-theorem_wanted pal1920TruncatedHexagonUpperBound_holds : pal1920TruncatedHexagonUpperBound
 
 /-- **Baez–Bagdasaryan–Gibbs upper bound.** There is a real number $b$ with
 $0.844115297128419059 \le b < 0.844115297128419060$ such that the Lebesgue universal covering
