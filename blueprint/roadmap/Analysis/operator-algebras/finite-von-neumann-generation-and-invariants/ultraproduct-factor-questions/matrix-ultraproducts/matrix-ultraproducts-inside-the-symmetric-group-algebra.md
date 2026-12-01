@@ -15,6 +15,7 @@ The sought matrix ultraproduct is $\mathbb M^{\mathcal V}$ for some nonprincipal
 ## Depends on
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
+- [Symmetric group](../../../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md)
 
 ## Proof depends on
 
@@ -22,7 +23,7 @@ No solution is assumed by this question node. A selected resolution must supply 
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution. Keep this question non-dispatchable until that work is complete.
+Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
 
 ## Sources
 

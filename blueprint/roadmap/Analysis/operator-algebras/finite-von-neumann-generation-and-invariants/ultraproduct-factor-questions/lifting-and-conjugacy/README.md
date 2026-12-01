@@ -2,9 +2,9 @@
 
 Literature labels are the dated source assessment on each question, not proof credit.
 
-- [Problem 30: Lifting independent unitaries](lifting-independent-unitaries.md) (Resolution claimed)
-- [Problem 31: Lifting freely independent unitaries](lifting-freely-independent-unitaries.md) (Solved (source-reported))
+- [Problem 30: Lifting independent unitaries](lifting-independent-unitaries.md) (Open (source-reported))
+- [Problem 31: Lifting freely independent unitaries](lifting-freely-independent-unitaries.md) (Question as posed)
 - [Problem 32: Unitary conjugacy from completely positive conjugacy](unitary-conjugacy-from-completely-positive-conjugacy.md) (Open (source-reported))
 - [Problem 33: Nonamenable factors with unique ultrapower embeddings](nonamenable-factors-with-unique-ultrapower-embeddings.md) (Open (source-reported))
 - [Problem 34: Automorphism conjugacy and the hyperfinite factor](automorphism-conjugacy-and-the-hyperfinite-factor.md) (Open (source-reported))
-- [Problem 35: Factor stability of the pentagon Artin group](factor-stability-of-the-pentagon-artin-group.md) (Open (source-reported))
+- [Problem 35: II₁-factor stability of the pentagon right-angled Artin group](factor-stability-of-the-pentagon-artin-group.md) (Open (source-reported))

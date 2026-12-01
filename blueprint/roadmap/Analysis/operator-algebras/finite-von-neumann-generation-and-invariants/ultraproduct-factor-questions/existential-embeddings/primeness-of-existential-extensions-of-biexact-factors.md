@@ -12,7 +12,7 @@ Use the [tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.m
 
 Use [Existential embeddings and existential closure](../existential-embedding-conventions.md).
 
-Bi-exactness means the von Neumann algebra notion in Ding and Peterson, [Biexact von Neumann algebras](https://arxiv.org/abs/2309.10161), as cited after source Problem 10.
+Bi-exactness means the von Neumann algebra notion of Changying Ding and Jesse Peterson, [Biexact von Neumann algebras](https://link.springer.com/article/10.1007/s00222-026-01461-1), Inventiones mathematicae (published online 2026-11-09). The introduction of the [author manuscript, arXiv:2309.10161v2](https://arxiv.org/html/2309.10161v2), defines this notion through an $N$-nuclear inclusion into the small-at-infinity operator system; it is not an unspecified discrete-group property.
 
 ## Depends on
 
@@ -25,7 +25,7 @@ No solution is assumed by this question node. A selected resolution must supply 
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution. Keep this question non-dispatchable until that work is complete.
+Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
 
 ## Sources
 
