@@ -61,4 +61,34 @@ example : ¬ space.IsMetric := by
   have he := h.1 Point.origin Point.far
   norm_num [space, distance] at he
 
+-- A nominal names the sole point, while the variable denotes no points.
+private def singletonSpace : DistanceSpace Unit where
+  nonempty := ⟨()⟩
+  dist _ _ := 0
+  dist_eq_zero x y := ⟨fun _ ↦ Subsingleton.elim x y, fun _ ↦ rfl⟩
+
+private def singletonModel : Model Unit Unit Unit where
+  space := singletonSpace
+  region _ := ∅
+  point _ := ()
+
+private def inclusion : Formula Unit Unit := .subset (.var ()) (.nominal ())
+
+private theorem holds_inclusion : Formula.Holds singletonModel inclusion := by
+  simp [Formula.Holds, inclusion, Term.denote, singletonModel]
+
+example : ¬ Formula.Holds singletonModel (.subset (.nominal ()) (.var ())) := by
+  intro h
+  have hmem := h (by simp [Term.denote, singletonModel] :
+    () ∈ (Term.nominal ()).denote singletonModel)
+  simp [Term.denote, singletonModel] at hmem
+
+example : Formula.MetricSatisfiable.{0, 0, 0} inclusion := by
+  refine ⟨Unit, singletonModel, ?_, holds_inclusion⟩
+  simp [DistanceSpace.IsMetric, singletonModel, singletonSpace]
+
+example : ¬ Formula.MetricSatisfiable.{0, 0, 0} (.conj inclusion (.neg inclusion)) := by
+  rintro ⟨X, M, _, h⟩
+  exact h.2 h.1
+
 end SpatialDistanceLogicTest
