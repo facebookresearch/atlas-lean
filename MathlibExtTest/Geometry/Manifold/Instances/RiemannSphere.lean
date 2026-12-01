@@ -34,7 +34,7 @@ example : chartAt ℂ (OnePoint.infty : OnePoint ℂ) ((2 : ℂ) : OnePoint ℂ)
 example : extChartAt 𝓘(ℂ) (OnePoint.infty : OnePoint ℂ) ((2 : ℂ) : OnePoint ℂ) = 2⁻¹ := by simp
 example : (extChartAt 𝓘(ℂ) (OnePoint.infty : OnePoint ℂ)).symm 0 = OnePoint.infty := by simp
 example : (extChartAt 𝓘(ℂ) (OnePoint.infty : OnePoint ℂ)).symm 2 = ((2⁻¹ : ℂ) : OnePoint ℂ) := by
-  simp [invCoe_of_ne_zero (two_ne_zero : (2 : ℂ) ≠ 0)]
+  simp [OnePoint.invCoe_of_ne_zero (two_ne_zero : (2 : ℂ) ≠ 0)]
 example : extChartAt 𝓘(ℂ) ((5 : ℂ) : OnePoint ℂ) ((3 : ℂ) : OnePoint ℂ) = 3 := by simp
 example : ((0 : ℂ) : OnePoint ℂ) ∉ (chartAt ℂ (OnePoint.infty : OnePoint ℂ)).source := by simp
 example : (OnePoint.infty : OnePoint ℂ) ∉ (chartAt ℂ ((1 : ℂ) : OnePoint ℂ)).source := by simp
@@ -46,7 +46,7 @@ example : ContMDiff 𝓘(ℂ) 𝓘(ℂ) ω ((↑) : ℂ → OnePoint ℂ) := con
 example : ContMDiff 𝓘(ℂ) 𝓘(ℂ) ω (fun z : ℂ ↦ ((z ^ 2 : ℂ) : OnePoint ℂ)) :=
   contMDiff_coe.comp (contDiff_id.pow 2).contMDiff
 
-example : ContMDiff 𝓘(ℂ) 𝓘(ℂ) ω invCoe := contMDiff_invCoe
+example : ContMDiff 𝓘(ℂ) 𝓘(ℂ) ω OnePoint.invCoe := contMDiff_invCoe
 
 /-! The inversion of the sphere exchanges `0` and `∞` and is analytic. -/
 
@@ -55,7 +55,7 @@ example :
   ⟨inv_infty, by simp⟩
 
 example : inv ((2 : ℂ) : OnePoint ℂ) = ((2⁻¹ : ℂ) : OnePoint ℂ) := by
-  simp [invCoe_of_ne_zero (two_ne_zero : (2 : ℂ) ≠ 0)]
+  simp [OnePoint.invCoe_of_ne_zero (two_ne_zero : (2 : ℂ) ≠ 0)]
 
 example : ContMDiff 𝓘(ℂ) 𝓘(ℂ) ω inv := contMDiff_inv
 
