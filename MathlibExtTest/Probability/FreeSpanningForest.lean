@@ -13,13 +13,14 @@ meta import Mathlib.Init
 /-!
 # Tests for the free spanning-forest cylinder law
 
-These examples cover unordered edge codes, renaming the queried edge, the
-one-vertex spanning tree, and an impossible inclusion/exclusion cylinder.
+These examples cover unordered edge codes, renaming the queried edge, the one-vertex and
+triangle spanning trees, and cylinder probabilities with inclusion and exclusion constraints.
 -/
 
 set_option autoImplicit false
 
 open MeasureTheory MetaMathlibExt.FreeSpanningForest
+open scoped ENNReal
 
 namespace MathlibExtTest.Probability.FreeSpanningForest
 
@@ -70,6 +71,88 @@ example (K : FiniteSubgraph) : cylinderProbability K {edge} {edge} = 0 :=
 example : Cylinder {edge} {edge} = ∅ := by
   ext x
   simp [Cylinder]
+
+private def e01 : EdgeCode := ⟨(0, 1), by decide⟩
+private def e02 : EdgeCode := ⟨(0, 2), by decide⟩
+private def e12 : EdgeCode := ⟨(1, 2), by decide⟩
+
+private def triangle : FiniteSubgraph := ⟨{0, 1, 2}, {e01, e02, e12}⟩
+
+-- Each pair of distinct edges has a hub adjacent to both other vertices.
+private theorem triangleTree_of_hub (T : Finset EdgeCode) (hT : T ⊆ triangle.edges)
+    (hcard : T.card = 2) (c : ↥triangle.vertices)
+    (hc : ∀ v : ↥triangle.vertices, v = c ∨ (graphOn triangle.vertices T).Adj v c) :
+    triangle.TreeOn T := by
+  refine ⟨hT, hcard ▸ rfl, ?_⟩
+  have path (v : ↥triangle.vertices) : (graphOn triangle.vertices T).Reachable v c := by
+    rcases hc v with rfl | hv
+    · exact SimpleGraph.Reachable.refl _
+    · exact hv.reachable
+  exact fun u v => (path u).trans (path v).symm
+
+private theorem triangle_hub_check (T : Finset EdgeCode) (c : ↥triangle.vertices)
+    (h : ∀ k : Fin 3, (k : ℕ) = c.val ∨ ∃ e ∈ T,
+      e.val = (min (k : ℕ) c.val, max (k : ℕ) c.val))
+    (v : ↥triangle.vertices) : v = c ∨ (graphOn triangle.vertices T).Adj v c := by
+  have hv : v.val = 0 ∨ v.val = 1 ∨ v.val = 2 := by simpa [triangle] using v.property
+  have hv' : v.val < 3 := by omega
+  obtain hv | hv := h ⟨v.val, hv'⟩
+  · exact Or.inl (Subtype.ext hv)
+  · exact Or.inr hv
+
+private theorem triangleTrees : triangle.spanningTrees = {{e01, e02}, {e01, e12}, {e02, e12}} := by
+  classical
+  ext T
+  simp only [FiniteSubgraph.mem_spanningTrees, Finset.mem_insert, Finset.mem_singleton]
+  constructor
+  · rintro ⟨hT, hcard, _⟩
+    have htwo : T.card = 2 := by
+      have hn : triangle.vertices.card = 3 := by decide
+      omega
+    have h : T ∈ triangle.edges.powersetCard 2 := Finset.mem_powersetCard.mpr ⟨hT, htwo⟩
+    have hp : triangle.edges.powersetCard 2 = {{e01, e02}, {e01, e12}, {e02, e12}} := by
+      decide
+    simpa only [hp, Finset.mem_insert, Finset.mem_singleton] using h
+  · rintro (rfl | rfl | rfl)
+    · apply triangleTree_of_hub _ (by decide) (by decide) ⟨0, by decide⟩
+      exact triangle_hub_check _ _ (by decide)
+    · apply triangleTree_of_hub _ (by decide) (by decide) ⟨1, by decide⟩
+      exact triangle_hub_check _ _ (by decide)
+    · apply triangleTree_of_hub _ (by decide) (by decide) ⟨2, by decide⟩
+      exact triangle_hub_check _ _ (by decide)
+
+example : triangle.spanningTrees.card = 3 := by
+  rw [triangleTrees]
+  decide
+
+example : cylinderProbability triangle {e01} ∅ = (2 : ℝ≥0∞) / 3 := by
+  classical
+  unfold cylinderProbability
+  rw [triangleTrees]
+  let includes (T : Finset EdgeCode) : Prop :=
+    (∀ e ∈ ({e01} : Finset EdgeCode), e ∈ T) ∧ ∀ e ∈ (∅ : Finset EdgeCode), e ∉ T
+  have h (d : DecidablePred includes) : @Finset.filter _ includes d
+      {{e01, e02}, {e01, e12}, {e02, e12}} = {{e01, e02}, {e01, e12}} := by
+    have ha : e01 ∈ ({e01, e02} : Finset EdgeCode) := by decide
+    have hb : e01 ∈ ({e01, e12} : Finset EdgeCode) := by decide
+    have hc : e01 ∉ ({e02, e12} : Finset EdgeCode) := by decide
+    ext T
+    simp only [Finset.mem_filter, includes, Finset.mem_insert, Finset.mem_singleton,
+      Finset.notMem_empty, false_implies, implies_true, and_true, forall_eq]
+    constructor
+    · rintro ⟨(rfl | rfl | rfl), h⟩
+      · exact Or.inl rfl
+      · exact Or.inr rfl
+      · exact (hc h).elim
+    · rintro (rfl | rfl)
+      · exact ⟨Or.inl rfl, ha⟩
+      · exact ⟨Or.inr (Or.inl rfl), hb⟩
+  dsimp only
+  rw [h]
+  have h₂ : ({{e01, e02}, {e01, e12}} : Finset (Finset EdgeCode)).card = 2 := by decide
+  have h₃ : ({{e01, e02}, {e01, e12}, {e02, e12}} : Finset (Finset EdgeCode)).card = 3 := by decide
+  rw [h₂, h₃]
+  rfl
 
 -- Two disjoint edges cannot both occur in a finite connected stage supported on these edges.
 private def separatedEdges (u v : ℕ) : Prop :=
