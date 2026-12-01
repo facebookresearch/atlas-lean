@@ -355,7 +355,7 @@ theorem taylorHomogeneousPart_mul {f g : (Fin n → ℂ) → ℂ} (hf : Analytic
   linear_combination (iteratedFDeriv ℂ j f 0 (fun _ => z) *
     iteratedFDeriv ℂ (k - j) g 0 (fun _ => z)) * hfact
 
-/-- Taylor coefficients of a product: the Cauchy product formula. -/
+/-- Cauchy product formula for the Taylor coefficients of `f * g`, for `f`, `g` analytic at `0`. -/
 theorem taylorCoeff_mul {f g : (Fin n → ℂ) → ℂ} (hf : AnalyticAt ℂ f 0) (hg : AnalyticAt ℂ g 0)
     (m : Fin n →₀ ℕ) :
     taylorCoeff (f * g) m =
