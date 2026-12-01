@@ -8,7 +8,7 @@ and summing gives
 
 $$d_\sigma(A^M, B^M) = d_{\mathrm{DCJ}}(A^M, B^M) + |M| - w(M),$$
 
-with $d_{\mathrm{DCJ}}$ the [double-cut-and-join distance](../double-cut-and-join-distance/dcj-distance.md) of the reduced genomes. Because the empty matching gives distance $0$, the *family-free DCJ distance* minimizes over maximal matchings $\mathbb M$:
+with $d_{\mathrm{DCJ}}$ the [double-cut-and-join distance](../../double-cut-and-join-distance/dcj-distance.md) of the reduced genomes. Because the empty matching gives distance $0$, the *family-free DCJ distance* minimizes over maximal matchings $\mathbb M$:
 
 $$d_{\mathrm{FFDCJ}}(A, B) = \min_{M \in \mathbb M} d_\sigma(A^M, B^M).$$
 
@@ -20,7 +20,7 @@ and $s_{\mathrm{FFDCJ}}(A, B) = \max_{M \in \mathbb M} s_\sigma(A^M, B^M)$ over 
 
 ## Depends on
 
-- [Double-cut-and-join distance formula](../double-cut-and-join-distance/dcj-distance.md)
+- [Double-cut-and-join distance formula](../../double-cut-and-join-distance/dcj-distance.md)
 
 ## Expansion
 
