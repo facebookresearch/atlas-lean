@@ -135,6 +135,74 @@ example : ¬ (letI := model.toStructure Γ
   change (3 : ℕ) ≠ 2
   decide
 
+-- These coordinates agree in the original data. Only the labeled node's second field
+-- lies in the radius-one ball, so the first field must no longer match the anchor.
+private def correlatedModel : DataStructure Unit 2 where
+  Node := Bool
+  finite_node := inferInstance
+  nonempty_node := ⟨false⟩
+  label _ := {true}
+  data x i := if x then (if i = 0 then 2 else 7) else (if i = 0 then 7 else 2)
+
+private def matchingLabelBody : (language Unit Γ).BoundedFormula Unit 1 :=
+  labeledBody ⊓ Language.Relations.boundedFormula₂ (L := language Unit Γ)
+    (DataRelation.dataEq ⟨((0 : Fin 2), (1 : Fin 2)), rfl⟩) (.var (.inr 0)) (.var (.inl ()))
+
+private def matchingLabel : LocalFormula Unit Γ 1 := .atView 0 matchingLabelBody.ex
+
+private theorem matchingLabel_iff (r : ℕ) :
+    matchingLabel.Realize correlatedModel r (fun _ ↦ false) ↔
+      ∃ b : correlatedModel.View Γ r false, b.val = true ∧
+        correlatedModel.viewData Γ r false correlatedModel.freshValues b 0 =
+          correlatedModel.viewData Γ r false correlatedModel.freshValues
+            (correlatedModel.anchor Γ r false) 1 := by
+  let _ := correlatedModel.viewStructure Γ r false correlatedModel.freshValues
+  change matchingLabelBody.ex.Realize (fun _ : Unit ↦ correlatedModel.anchor Γ r false)
+    Fin.elim0 ↔ _
+  rw [Language.BoundedFormula.realize_ex]
+  simp only [matchingLabelBody, Language.BoundedFormula.realize_inf]
+  rfl
+
+private theorem correlatedForward : correlatedModel.Edge Γ (false, 0) (true, 1) :=
+  Or.inr ⟨rfl, by decide⟩
+
+private theorem correlatedFirstNotReached : ¬ (true, 0) ∈ correlatedModel.Ball Γ 1 false := by
+  intro h
+  rcases (correlatedModel.mem_ball_one_iff Γ false (true, 0)).mp h with he | ⟨i, he⟩
+  · exact Bool.noConfusion he
+  · rcases he with ⟨hs, _⟩ | ⟨hs, _⟩
+    · exact Bool.noConfusion hs
+    · exact (by decide : (0 : Fin 2) ≠ 1) (congrArg Prod.snd hs)
+
+example : ¬ matchingLabel.Realize correlatedModel 1 (fun _ ↦ false) := by
+  intro h
+  obtain ⟨b, hb, hv⟩ := (matchingLabel_iff 1).mp h
+  have hmiss : ¬ (b.val, (0 : Fin 2)) ∈ correlatedModel.Ball Γ 1 false := by
+    rw [hb]
+    exact correlatedFirstNotReached
+  have hkeep : ((correlatedModel.anchor Γ 1 false).val, (1 : Fin 2)) ∈
+      correlatedModel.Ball Γ 1 false := correlatedModel.mem_ball_self Γ 1 false 1
+  unfold DataStructure.viewData at hv
+  rw [ite_eq_right hmiss, ite_eq_left hkeep] at hv
+  exact correlatedModel.freshValues.avoids (b.val, 0) (false, 1) hv
+
+-- One further arrow switches fields at the labeled node and restores the original match.
+example : matchingLabel.Realize correlatedModel 2 (fun _ ↦ false) := by
+  let _ := correlatedModel.quiver Γ
+  have within : correlatedModel.Edge Γ (true, 1) (true, 0) := Or.inl ⟨rfl, by decide⟩
+  let p : Quiver.Path ((false, 0) : correlatedModel.Node × Fin 2) (true, 1) :=
+    Quiver.Path.nil.cons (PLift.up correlatedForward)
+  have reached : (true, 0) ∈ correlatedModel.Ball Γ 2 false :=
+    ⟨0, p.cons (PLift.up within), Nat.le_refl 2⟩
+  let b : correlatedModel.View Γ 2 false := ⟨true, 0, reached⟩
+  have hb : (b.val, (0 : Fin 2)) ∈ correlatedModel.Ball Γ 2 false := reached
+  have ha : ((correlatedModel.anchor Γ 2 false).val, (1 : Fin 2)) ∈
+      correlatedModel.Ball Γ 2 false := correlatedModel.mem_ball_self Γ 2 false 1
+  refine (matchingLabel_iff 2).mpr ⟨b, rfl, ?_⟩
+  unfold DataStructure.viewData
+  rw [ite_eq_left hb, ite_eq_left ha]
+  rfl
+
 -- The outer equality and disjunction inspect their full variable assignment.
 example : ¬ (LocalFormula.equal 0 1 : LocalFormula Unit Γ 2).Realize model 1 ![false, true] := by
   change false ≠ true
