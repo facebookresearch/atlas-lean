@@ -21,7 +21,7 @@ Part 1 reduces the valuation of a claim paying $X$ at $T$ if no default has occu
 
 ## Proof depends on
 
-- [Conditional expectation given a σ-field](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md): the conditional expectation formula of part 1, obtained by conditioning on $\mathcal{F}_\infty$-measurable events (Lemma 3.1.2 and Corollary 3.1.1 of the source).
+- Conditional expectation given a σ-field, linked under Depends on: the conditional expectation formula of part 1, obtained by conditioning on $\mathcal{F}_\infty$-measurable events (Lemma 3.1.2 and Corollary 3.1.1 of the source).
 - [Tower property of conditional expectation](../../../../Probability/foundations/conditional-expectation/tower-property/tower-property.md): the tower property in the martingale verifications of part 2.
 
 ## Sources
