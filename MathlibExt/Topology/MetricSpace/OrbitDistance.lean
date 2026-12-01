@@ -49,7 +49,8 @@ theorem orbitDist_comm (x y : X) : orbitDist A x y = orbitDist A y x := by
     _ = dist (A g a) b := by rw [← (A g).dist_eq a (A g⁻¹ b), map_inv, apply_inv_self]
     _ = _ := dist_comm _ _
 
-/-- Composing candidate alignments proves the triangle inequality even without attainment. -/
+/-- For a group acting by isometries on a metric space, the orbit distances satisfy
+`orbitDist A x z ≤ orbitDist A x y + orbitDist A y z`. The infima need not be attained. -/
 theorem orbitDist_triangle (x y z : X) : orbitDist A x z ≤ orbitDist A x y + orbitDist A y z := by
   apply sub_le_iff_le_add.mp
   apply le_ciInf
