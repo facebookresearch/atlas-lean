@@ -77,20 +77,25 @@ example : basePPeriod 2 4 ∣ 1 ∧ basePDelay 2 4 ≤ -2 :=
 
 private instance : Fact (Nat.Prime 5) := ⟨by decide⟩
 
-private lemma two_thirds_base_five_period_delay :
-    basePPeriod 5 (2 / 3) = 2 ∧ basePDelay 5 (2 / 3) = 0 := by
-  let criterion := den_mul_zpow_mul_pow_sub_one_eq_one_iff 5 (x := 2 / 3) (by norm_num)
-  have h : basePPeriod 5 (2 / 3) ∣ 2 ∧ basePDelay 5 (2 / 3) ≤ 0 :=
-    (criterion 0 (L := 2) (by decide)).mp (by decide +kernel)
-  have hperiod : basePPeriod 5 (2 / 3) = 2 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp h.1 with h₁ | h₂
-    · have hden := (criterion 0 (L := 1) (by decide)).mpr ⟨by simp [h₁], h.2⟩
-      exact False.elim ((by decide +kernel : ¬ ((2 / 3 : ℚ) * 5 ^ (0 : ℤ) * (5 ^ (1 : ℕ) - 1)).den = 1) hden)
-    · exact h₂
+private lemma base_five_period_delay_of_den {x : ℚ} (hx : 0 < x) (D : ℤ)
+    (h₂ : (x * 5 ^ D * (5 ^ (2 : ℕ) - 1)).den = 1)
+    (h₁ : (x * 5 ^ D * (5 ^ (1 : ℕ) - 1)).den ≠ 1)
+    (hprev : (x * 5 ^ (D - 1) * (5 ^ (2 : ℕ) - 1)).den ≠ 1) :
+    basePPeriod 5 x = 2 ∧ basePDelay 5 x = D := by
+  let criterion := den_mul_zpow_mul_pow_sub_one_eq_one_iff 5 hx
+  have h := (criterion D (L := 2) (by decide)).mp h₂
+  have hperiod : basePPeriod 5 x = 2 := by
+    rcases (Nat.dvd_prime Nat.prime_two).mp h.1 with hone | htwo
+    · exact (h₁ ((criterion D (L := 1) (by decide)).mpr ⟨by simp [hone], h.2⟩)).elim
+    · exact htwo
   refine ⟨hperiod, le_antisymm h.2 ?_⟩
   by_contra! hlt
-  have hden := (criterion (-1) (L := 2) (by decide)).mpr ⟨h.1, by omega⟩
-  exact (by decide +kernel : ¬ ((2 / 3 : ℚ) * 5 ^ (-1 : ℤ) * (5 ^ (2 : ℕ) - 1)).den = 1) hden
+  exact hprev ((criterion (D - 1) (L := 2) (by decide)).mpr ⟨h.1, by omega⟩)
+
+private lemma two_thirds_base_five_period_delay :
+    basePPeriod 5 (2 / 3) = 2 ∧ basePDelay 5 (2 / 3) = 0 :=
+  base_five_period_delay_of_den (by norm_num) 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 -- The first three fractional parts are 2/3, 1/3, and 2/3.
 example : Int.fract ((2 / 3 : ℚ) * 5 ^ (0 : ℤ)) = 2 / 3 ∧
@@ -107,9 +112,9 @@ example :
 
 -- The digit average is (3 + 1)/2, so dividing by 5 - 1 gives the same result.
 example : basePDigitAverage 5 (2 / 3) / (5 - 1 : ℚ) = 1 / 2 := by
+  have hindices : Finset.Ico (0 : ℤ) (0 + (↑(2 : ℕ) : ℤ)) = {0, 1} := by decide
   rw [basePDigitAverage_eq_sum_Ico, two_thirds_base_five_period_delay.1,
-    two_thirds_base_five_period_delay.2, show Finset.Ico (0 : ℤ) (0 + (↑(2 : ℕ) : ℤ)) = {0, 1} by decide,
-    Finset.sum_pair (by decide : (0 : ℤ) ≠ 1)]
+    two_thirds_base_five_period_delay.2, hindices, Finset.sum_pair (by decide : (0 : ℤ) ≠ 1)]
   simp only [basePDigit_neg_eq_floor_emod]
   decide +kernel
 
@@ -118,5 +123,18 @@ example : Int.fract ((2 / 3 : ℚ) * 5 ^ (2 : ℤ)) = Int.fract (2 / 3 : ℚ) :=
     two_thirds_base_five_period_delay.2.le
   simpa only [two_thirds_base_five_period_delay.1, zero_add, zpow_zero, mul_one, Nat.cast_ofNat]
     using h
+
+-- The shift preserves 2/3 at the delay; one step earlier it changes 2/15 to 1/3.
+example :
+    let f (n : ℤ) := Int.fract ((10 / 3 : ℚ) * 5 ^ n)
+    let D := basePDelay 5 (10 / 3)
+    let L := basePPeriod 5 (10 / 3)
+    f (D + L) = f D ∧ f (D - 1 + L) ≠ f (D - 1) := by
+  have h : basePPeriod 5 (10 / 3) = 2 ∧ basePDelay 5 (10 / 3) = -1 :=
+    base_five_period_delay_of_den (by norm_num) (-1)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  dsimp only
+  rw [h.1, h.2]
+  decide +kernel
 
 end MathlibExtTest.NumberTheory.HigherANumbersBasePDigitPeriod
