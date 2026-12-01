@@ -104,10 +104,13 @@ estimation of the parameters are not formalized either.
 * J. S. Pedersen, G. Bejerano, A. Siepel, K. Rosenbloom, K. Lindblad-Toh, E. S. Lander,
   J. Kent, W. Miller and D. Haussler, *Identification and classification of conserved RNA
   secondary structures in the human genome*, PLoS Comput. Biol. 2 (2006), e33, Materials and
-  Methods ("EvoFold algorithm", "The phylo-SCFGs", "Structure and score predictions") and
-  Protocol S1. <https://doi.org/10.1371/journal.pcbi.0020033>
+  Methods ("EvoFold algorithm", "The phylo-SCFGs", "Structure and score predictions"),
+  <https://doi.org/10.1371/journal.pcbi.0020033>, and its Protocol S1 ("Phylo-SCFGs",
+  "Phylogenetic tree", "Single-nucleotide model", "Score calculation"),
+  <https://doi.org/10.1371/journal.pcbi.0020033.sd001>.
 * B. Knudsen and J. Hein, *RNA secondary structure prediction using stochastic context-free
-  grammars and evolutionary history*, Bioinformatics 15 (1999), 446–454.
+  grammars and evolutionary history*, Bioinformatics 15 (1999), 446–454,
+  <https://doi.org/10.1093/bioinformatics/15.6.446>.
 -/
 
 @[expose] public section
@@ -232,10 +235,11 @@ theorem isRateMatrix_averagedMarginalRate {Q₂ : Matrix (B × B) (B × B) ℝ} 
 
 /-! ### The fold potential score -/
 
-/-- **The fold potential score** of EvoFold (Pedersen et al. 2006, Materials and Methods),
-`fps(x) = log (P(x | φ_fRNA) / P(x | φ_bg))`, of the alignment `x` of `L` columns (the column
-at position `i < L` is `x i : Lf → B`, the nucleotides at the leaves of the tree `T` with branch
-lengths; positions `0, …, L - 1`). Both quantities are `marginalProb`,
+/-- **The fold potential score** of EvoFold (Pedersen et al. 2006, Materials and Methods; the
+"folding potential score" of its Results), `fps(x) = log (P(x | φ_fRNA) / P(x | φ_bg))`, of the
+alignment `x` of `L` columns (the column at position `i < L` is `x i : Lf → B`, the nucleotides
+at the leaves of the tree `T` with branch lengths; positions `0, …, L - 1`). Both quantities are
+`marginalProb`,
 `∑_σ P(σ | φ) ∏_{i unpaired} P(x i | T, Q₁) ∏_{(i, j) ∈ σ} P(x i, x j | T, Q₂)` over the
 secondary structures `σ` on the positions (`IsStructure (fun _ _ : Unit => True) 0
 (List.replicate L ())`), where `P(c | T, Q)` is `columnLik`, Felsenstein's likelihood of the leaf

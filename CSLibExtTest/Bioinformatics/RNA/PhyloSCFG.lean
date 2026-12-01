@@ -32,6 +32,9 @@ import Mathlib.Tactic.NormNum
   `true`, `true`, the score is `log (89/50) > 0` for the uniform single-nucleotide root
   distribution, from composition alone, and `0` for its averaged marginal
   `averagedMarginalRoot (q ⊗ q) = q`, as EvoFold takes it.
+* The averaged marginal rate matrix: for two sites evolving independently under `unitRate`, with
+  `π₂ = q ⊗ q`, it is `unitRate`; for `π₂` concentrated on `(false, false)`, its row `true`,
+  where both marginals vanish, is `0`, and its row `false` is that of `unitRate`.
 * Non-vacuity of the positivity hypotheses: with rate matrices with unit jump rates and branches
   of length `1`, all column likelihoods are positive, so the score is the log-likelihood ratio.
 -/
@@ -218,6 +221,32 @@ example :
   rw [jointProb, jointProb, prod_filter, prod_filter]
   simp [prior₀, xTrue_apply, columnLik_cherry_zero, qq, q, prod_range_succ]
   norm_num
+
+/-! ### EvoFold's averaged marginal rate matrix -/
+
+/-- Two sites evolving independently under the rate matrix `Q`: the rate from `(a, c)` to
+`(b, d)` is `Q a b` if `c = d`, plus `Q c d` if `a = b`. -/
+noncomputable def indepRate (Q : Matrix Bool Bool ℝ) : Matrix (Bool × Bool) (Bool × Bool) ℝ :=
+  fun x y => Q x.1 y.1 * (if x.2 = y.2 then 1 else 0) + (if x.1 = y.1 then 1 else 0) * Q x.2 y.2
+
+/-- For independent sites with the product distribution `q ⊗ q`, the averaged marginal rate
+matrix is the rate matrix of one site. -/
+example : averagedMarginalRate (indepRate unitRate) qq = unitRate := by
+  funext a b
+  cases a <;> cases b <;> norm_num [averagedMarginalRate, indepRate, unitRate, qq, q]
+
+/-- A di-nucleotide distribution concentrated on `(false, false)`, so both marginals of `true`
+vanish. -/
+noncomputable def δff : Bool × Bool → ℝ := fun p => if p = (false, false) then 1 else 0
+
+/-- Where both marginals vanish, the row of the averaged marginal rate matrix is `0`
+(by `x / 0 = 0`). -/
+example (b : Bool) : averagedMarginalRate (indepRate unitRate) δff true b = 0 := by
+  cases b <;> simp [averagedMarginalRate, δff]
+
+/-- The other row is that of one site under `unitRate`. -/
+example (b : Bool) : averagedMarginalRate (indepRate unitRate) δff false b = unitRate false b := by
+  cases b <;> norm_num [averagedMarginalRate, indepRate, unitRate, δff]
 
 /-! ### Non-vacuity of the positivity hypotheses -/
 
