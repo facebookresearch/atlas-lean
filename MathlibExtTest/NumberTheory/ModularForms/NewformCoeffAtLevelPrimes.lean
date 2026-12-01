@@ -24,7 +24,7 @@ example (hf : f.IsGamma0Newform) {p : ℕ} (hp : p.Prime) (hpN : p ∣ N) :
           alSlash W 2 ⇑f = w • ⇑f ∧ qCoeff ⇑f p = -w) :=
   hf.qCoeff_of_prime_dvd hp hpN
 
--- `f ∣ W_p = -a_p f`.
+-- For a prime `p`, `f ∣ W_p = -a_p f`.
 example (hf : f.IsGamma0Newform) {p : ℕ} (hp : p.Prime) (W : AtkinLehnerDatum N p) :
     alSlash W 2 ⇑f = -qCoeff ⇑f p • ⇑f :=
   hf.alSlash_eq_neg_smul hp W
