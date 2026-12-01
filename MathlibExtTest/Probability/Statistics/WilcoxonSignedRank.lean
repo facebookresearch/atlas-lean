@@ -11,7 +11,7 @@ module
 import MathlibExt.Probability.Statistics.WilcoxonSignedRank
 
 open MathlibExt.Probability.Statistics.WilcoxonSubsetSumMoments
-open WantedExt.Probability.Statistics.WilcoxonSignedRankWanted
+open MathlibExt.Probability.Statistics.WilcoxonSignedRank
 
 -- The empty family has exactly one subset, with sum zero.
 example : subsetSumCount 0 0 = 1 ∧ subsetSumCount 0 1 = 0 := by

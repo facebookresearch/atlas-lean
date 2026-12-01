@@ -14,7 +14,7 @@ public import MathlibExt.Probability.Statistics.WilcoxonSubsetSumMoments
 
 /-! # Subset counts for the Wilcoxon signed-rank test -/
 
-namespace WantedExt.Probability.Statistics.WilcoxonSignedRankWanted
+namespace MathlibExt.Probability.Statistics.WilcoxonSignedRank
 
 open MathlibExt.Probability.Statistics.WilcoxonSubsetSumMoments
 
@@ -158,4 +158,4 @@ public theorem subsetSumCount_examples :
 
 end
 
-end WantedExt.Probability.Statistics.WilcoxonSignedRankWanted
+end MathlibExt.Probability.Statistics.WilcoxonSignedRank
