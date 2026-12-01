@@ -10,7 +10,7 @@ $$(\tilde U, \tilde V, \tilde S) = \arg\min_{U,S,V} \|X - U S V^{\mathsf T}\|_{H
 
 with $S$ diagonal. For $H = I_n$, $R = I_p$ it is the truncated singular value decomposition.
 
-**Proposition.** The GMD solution satisfies
+**Proposition.** If $H$ and $R$ are positive definite, the GMD solution satisfies
 
 $$\text{(a)}\ \ X R X^{\mathsf T} H \tilde U = \tilde U \tilde S^2, \qquad \text{(b)}\ \ \tilde V \tilde S = X^{\mathsf T} H \tilde U,$$
 
@@ -25,3 +25,4 @@ The SVD biplot implicitly uses the Euclidean kernel $XX^{\mathsf T} = -\tfrac12 
 ## Sources
 
 - Y. Wang, T. W. Randolph, A. Shojaie, J. Ma, "The generalized matrix decomposition biplot and its application to microbiome data", mSystems 4:e00504-19 (2019), Materials and Methods (Equation 3 and Proposition 1) and Discussion, <https://doi.org/10.1128/mSystems.00504-19>, PMCID PMC6918030.
+- G. I. Allen, L. Grosenick, J. Taylor, "A generalized least-square matrix decomposition", *Journal of the American Statistical Association* 109(505) (2014), 145–159, <https://doi.org/10.1080/01621459.2013.852978>: Section 2.2, problem (4) (p. 147), and Section 2.3, Theorem 1 (pp. 147–148), by which the GMD factors are $U^* = \tilde Q^{-1}\tilde U$ and $V^* = \tilde R^{-1}\tilde V$ for an SVD $\tilde U\tilde D\tilde V^{\mathsf T}$ of $\tilde Q^{\mathsf T} X \tilde R$, where $Q = \tilde Q\tilde Q^{\mathsf T}$ and $R = \tilde R\tilde R^{\mathsf T}$, with $\tilde Q = Q^{1/2}$ when $Q$ is full rank, and the remark after it (p. 148) that rank-deficient $Q$ and $R$ allow possibly many optimal points for the GMD factors.
