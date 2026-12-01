@@ -116,6 +116,12 @@ example (k : ℕ) : IsKResilient k (pairCost 1) bothFalse := tied_strong.isKResi
 example (k : ℕ) : IsKResilient k (pairCost 0) bothTrue :=
   zeroCost_strongNash.isStrongEquilibrium.isKResilient k
 
+example : IsKResilient 0 (pairCost 1) bothFalse := (one_resilient 1).of_le (by decide)
+
+example : IsKResilient 2 (pairCost 1) bothFalse := by
+  have h := isStrongEquilibrium_iff_isKResilient_card.mp tied_strong
+  simpa only [Fintype.card_bool] using h
+
 example : PotentialGame.IsPureNash (pairCost 1) bothFalse := tied_strong.isPureNash
 
 example : PotentialGame.IsPureNash (pairCost 0) bothTrue := zeroCost_strongNash.isPureNash
