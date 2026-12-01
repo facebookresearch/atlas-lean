@@ -55,7 +55,9 @@ each notion. It is an exposition: it states no result of its own and counts towa
    are sheaves exactly for subcanonical topologies.
 6. **Functoriality: continuous and cocontinuous functors.** See
    [CategoryTheory.Functor.IsContinuous](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/Continuous.lean#L193 "CategoryTheory.Functor.IsContinuous") and [CategoryTheory.Functor.IsCocontinuous](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/CoverLifting.lean#L72 "CategoryTheory.Functor.IsCocontinuous"), with
-   Stacks §§7.13 and 7.20. Neither kind of functor induces a morphism of topoi by itself:
+   Stacks §§7.13 and 7.20. A continuous functor gives a morphism of topoi in the opposite
+   direction when its induced sheaf pullback is exact; a cocontinuous functor always gives one
+   in the same direction:
    - A *morphism of sites* `f : D → C` is a continuous functor `u : C → D` whose induced pullback
      on sheaves is exact (Stacks Definition 00X1, §7.14). It gives a morphism of topoi
      `Sh(D) → Sh(C)`.

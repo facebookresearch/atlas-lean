@@ -55,8 +55,9 @@ result of its own and counts toward no total.
    `[x, y]`, and each object gives representable `V`-functors (Kelly §§1.5–1.6). Extraordinary
    `V`-naturality (§1.7) is the notion that ends make universal.
 5. **Ends.** Let `V` be symmetric monoidal closed with `V₀` complete, and let `T : Aᵒᵖ ⊗ A → V`.
-   An end of `T` is an object `∫_A T(A, A)` with a `V`-natural family `λ_A : ∫_A T(A, A) →
-   T(A, A)` through which every `V`-natural family factors uniquely. For small `A` it exists and is
+   An end of `T` is an object `∫_A T(A, A)` with an extraordinary `V`-natural family
+   `λ_A : ∫_A T(A, A) → T(A, A)` through which every extraordinary `V`-natural family factors
+   uniquely. For small `A` it exists and is
    an equalizer of two maps `∏_A T(A, A) ⇉ ∏_{A,B} [A(A, B), T(A, B)]` (Kelly §2.1, (2.1)–(2.2)).
    Coends are dual.
    - Ordinary (unenriched) ends and coends, of a functor `Jᵒᵖ ⥤ J ⥤ C` into any category `C`,
