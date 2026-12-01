@@ -39,13 +39,15 @@ example : (Matrix.of fun i j : Fin 0 => ⟪I (Fin.elim0 i), Fin.elim0 j⟫_ℝ).
   (Orthonormal.det_inner_map_apply_eq_one_iff (e := (Fin.elim0 : Fin 0 → V))
     ⟨fun i => i.elim0, fun i => i.elim0⟩ I hI).mpr fun i => i.elim0
 
-/-- `v` and `I v` are orthogonal. -/
+/-- If `I` is a linear isometry with `I (I v) = -v` for all `v`, then `v` and `I v` are
+orthogonal. -/
 theorem inner_self_map_eq_zero (v : V) : ⟪v, I v⟫_ℝ = 0 := by
   have h := I.inner_map_map v (I v)
   rw [hI v, inner_neg_right, real_inner_comm] at h
   linarith
 
-/-- For a unit vector `v`, the pair `(v, I v)` is orthonormal. -/
+/-- If `I` is a linear isometry with `I (I v) = -v` for all `v`, then for a unit vector `v` the
+pair `(v, I v)` is orthonormal. -/
 theorem orthonormal_pair {v : V} (hv : ‖v‖ = 1) : Orthonormal ℝ ![v, I v] := by
   rw [orthonormal_iff_ite]
   intro i j
