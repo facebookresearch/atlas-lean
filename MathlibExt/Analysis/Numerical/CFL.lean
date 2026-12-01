@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
-public import MathlibExt.Analysis.ODE.TravelingAdvection
+import MathlibExt.Analysis.ODE.TravelingAdvection
 
 /-!
 # The CFL condition for explicit advection schemes
@@ -21,9 +21,13 @@ The same argument applies to periodic lifts at a sufficiently short observation 
 
 ## References
 
+* R. Courant, K. Friedrichs, and H. Lewy, “Über die partiellen Differenzengleichungen
+  der mathematischen Physik”, *Mathematische Annalen* 100 (1928), 32–74.
+  <https://doi.org/10.1007/BF01448839>
+* R. J. LeVeque, *Finite Volume Methods for Hyperbolic Problems*, Cambridge University
+  Press (2002), §4.4. <https://doi.org/10.1017/CBO9780511791253>
 * R. J. LeVeque, *Conservation Laws and Finite Volume Methods*, AMath 574, lecture 5,
-  slides “Numerical domain of dependence” and “The CFL Condition” (following §4.4 of
-  *Finite Volume Methods for Hyperbolic Problems*).
+  slides “Numerical domain of dependence” and “The CFL Condition”.
   <https://faculty.washington.edu/rjl/classes/hyperbolic2013/am574w2011/am574lecture5nup3.pdf>
 -/
 
@@ -171,9 +175,12 @@ private theorem equal_limits_of_agree (r : ℕ) {ratio time : ℝ} (hRatio : 0 <
     funext (refinedValue_eq_of_agree r hRatio hTime locality agree)] at hf
   exact tendsto_nhds_unique hf hg
 
-/-- **Necessity of the CFL bound on the line.** Above the bound `|a| * ratio ≤ r`, some
-smooth initial profile has numerical values at the fixed time that do not tend to the
-value of the exact shifted profile. The shift solves the constant-speed advection PDE. -/
+/-- **Necessity of the CFL bound on the line.** Let `a` be the advection speed, `time > 0`
+the observation time, and `ratio > 0` the fixed ratio of time step to grid spacing. At
+refinement `n`, apply `n + 1` radius-`r` stencils on the integer grid to pointwise samples
+with spacing `time / (ratio * (n + 1))`. If `r < |a| * ratio`, there is a smooth initial
+profile `f` for which the computed values at the origin at time `time` do not tend to
+`f (-(a * time))`. The shifted profile `f (x - a * t)` solves the advection PDE. -/
 public theorem exists_nonconvergent_advection (r : ℕ) {a ratio time : ℝ}
     (hRatio : 0 < ratio) (hTime : 0 < time) (hCFL : (r : ℝ) < |a| * ratio)
     (step : ℕ → ℕ → (ℤ → ℝ) → ℤ → ℝ)
@@ -217,10 +224,16 @@ private theorem periodic_refined_samples {ratio time p : ℝ} (hRatio : 0 < rati
   rw [add_mul, span]
   exact periodic ((k : ℝ) * dx)
 
-/-- **Periodic CFL obstruction.** If every point in the numerical interval is at most a
-half-period from the exact foot, the obstruction holds even for smooth `p`-periodic data.
-The refined samples have integer period `cells * (n+1)`, so they give initial states on
-that many periodic cells. -/
+/-- **Periodic CFL obstruction.** Let `a` be the advection speed and let `ratio`, `time`,
+and the period `p` be positive, with `ratio` the ratio of time step to grid spacing.
+At level `n`, take `n + 1` radius-`r` stencil steps on the integer grid (which may lift
+updates on a periodic grid), with spacing `time / (ratio * (n + 1))`.
+Suppose `r < |a| * ratio`, `time * cells = ratio * p`, and
+`r * time / ratio + |a * time| ≤ p / 2`, so that the whole numerical interval
+`[-r * time / ratio, r * time / ratio]` lies within a half-period of the exact foot.
+Then some smooth `p`-periodic profile `f`, whose samples have integer period
+`cells * (n + 1)` at each level, gives numerical values at the origin at time `time`
+that do not tend to the exact value `f (-(a * time))`. -/
 public theorem exists_periodic_nonconvergent_advection (r cells : ℕ) {a ratio time p : ℝ}
     (hRatio : 0 < ratio) (hTime : 0 < time) (hp : 0 < p) (hCFL : (r : ℝ) < |a| * ratio)
     (align : time * (cells : ℝ) = ratio * p)

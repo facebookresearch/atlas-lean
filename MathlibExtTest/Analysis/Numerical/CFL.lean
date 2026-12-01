@@ -90,6 +90,35 @@ example : ∃ f : ℝ → ℝ, ContDiff ℝ ∞ f ∧ Function.Periodic f 4 ∧
   norm_num at hk ⊢
   exact hk
 
+private noncomputable def laxFriedrichsTwo (_ _ : ℕ) (u : ℤ → ℝ) (j : ℤ) : ℝ :=
+  3 / 2 * u (j - 1) - 1 / 2 * u (j + 1)
+
+private theorem laxFriedrichsTwo_local (n m : ℕ) :
+    IsLocalStencil (fun j k : ℤ => j + k) 1 (laxFriedrichsTwo n m) := by
+  intro u v j agree
+  have hleft : u (j - 1) = v (j - 1) := by
+    simpa only [sub_eq_add_neg] using agree (-1) (by norm_num)
+  have hright : u (j + 1) = v (j + 1) := agree 1 (by norm_num)
+  simp only [laxFriedrichsTwo, hleft, hright]
+
+-- At Courant number two, the Lax–Friedrichs stencil uses both nearest neighbors but
+-- fails the radius-one CFL bound.
+example : ∃ f : ℝ → ℝ, ContDiff ℝ ∞ f ∧
+    ¬ Tendsto (refinedValue 1 1 laxFriedrichsTwo f) atTop (𝓝 (f (-2))) := by
+  obtain ⟨f, hf, _, h⟩ := exists_nonconvergent_advection 1 (a := 2) (ratio := 1) (time := 1)
+    (by norm_num) (by norm_num) (by norm_num) laxFriedrichsTwo laxFriedrichsTwo_local
+  exact ⟨f, hf, by simpa using h⟩
+
+-- The periodic theorem works at equality in the short-time bound: 1/6 + 1/3 = 1/2.
+example : ∃ f : ℝ → ℝ, ContDiff ℝ ∞ f ∧ Function.Periodic f 1 ∧
+    ¬ Tendsto (refinedValue 1 (1 / 6) laxFriedrichsTwo f) atTop (𝓝 (f (-1 / 3))) := by
+  obtain ⟨f, hf, hp, _, h⟩ := exists_periodic_nonconvergent_advection 1 6 (a := 2) (ratio := 1)
+    (time := 1 / 6) (p := 1) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) laxFriedrichsTwo laxFriedrichsTwo_local
+  refine ⟨f, hf, hp, ?_⟩
+  convert h using 2
+  norm_num
+
 private def doubleStep (_ _ : ℕ) (u : ℤ → ℝ) (j : ℤ) : ℝ := 2 * u j
 
 private theorem advance_double (mesh n : ℕ) (j : ℤ) :
