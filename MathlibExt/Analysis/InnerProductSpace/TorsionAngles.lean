@@ -21,13 +21,14 @@ each block an angle in `[0, π]`: `0` on a line where `T = 1`, `π` on a line wh
 rotation angle on a plane. The *torsion angles* of `T` form the multiset of the block angles of
 such a decomposition.
 
-The number of blocks of angle `θ` is determined by `T`: times the dimension of a block of angle `θ`
-(`1` if `θ ∈ {0, π}`, `2` otherwise), it is the dimension of the kernel of
-`T ^ 2 - 2 cos θ • T + 1`. Hence the torsion angles do not depend on the decomposition, they are
-invariant under conjugation by linear isometries, and two linear isometries with the same torsion
-angles are conjugate: matching the blocks of equal angles gives orthonormal bases in which both
-maps have the same matrix. Since a rotation block of `T` is a rotation block of `T⁻¹` with the same
-angle, `T` is conjugate to `T⁻¹`.
+For `θ ∈ [0, π]`, the number of blocks of angle `θ` is determined by `T`: times the dimension of
+a block of angle `θ` (`1` if `θ ∈ {0, π}`, `2` otherwise), it is the dimension of the kernel of
+`T ^ 2 - 2 cos θ • T + 1`. (Outside `[0, π]` there are no blocks of angle `θ`, but this kernel
+need not vanish: for the identity of `ℝ` and `θ = 2π` it is all of `ℝ`.) Hence the torsion angles
+do not depend on the decomposition, they are invariant under conjugation by linear isometries, and
+two linear isometries with the same torsion angles are conjugate: matching the blocks of equal
+angles gives orthonormal bases in which both maps have the same matrix. Since a rotation block of
+`T` is a rotation block of `T⁻¹` with the same angle, `T` is conjugate to `T⁻¹`.
 
 ## Main definitions
 
