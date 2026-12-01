@@ -14,10 +14,13 @@ import MathlibExt.Analysis.ODE.TravelingAdvection
 /-!
 # The CFL condition for explicit advection schemes
 
-A radius-`r` explicit stencil cannot see beyond `r * n` cells after `n` steps. If that
-numerical interval misses the foot of the exact characteristic on every refined grid, two
-smooth initial profiles can give identical numerical values and different exact ones.
-The same argument applies to periodic lifts at a sufficiently short observation time.
+A radius-`r` explicit stencil cannot see beyond `r * n` cells after `n` steps.
+For advection at speed `a`, fix the positive ratio `ratio = Δt / Δx` while refining.
+If `r < |a| * ratio`, at each fixed positive observation time the reachable physical
+interval stays a positive distance from the foot of the exact characteristic. Thus two
+smooth initial profiles can give identical numerical values but different exact values
+at the origin. The same argument applies to aligned periodic lifts at sufficiently
+short observation times.
 
 ## References
 
@@ -50,9 +53,10 @@ site. An integer shift can be taken on the integer grid or on a periodic grid. -
   | 0, u => u
   | n + 1, u => step n (advance step n u)
 
-/-- **Stencil influence lemma.** After `n` radius-`r` updates, agreement of the initial data
-at the `r * n` shifts to either side of `j` suffices for agreement at `j`. Shift composition
-includes the case where these indices wrap around a periodic grid. -/
+/-- **Stencil influence lemma.** Assume the integer shifts satisfy `shift j 0 = j` and
+`shift (shift j k) l = shift j (k + l)`, as on the integer grid or with periodic wraparound.
+After `n` radius-`r` updates, agreement of the initial data at every `shift j k` with
+`|k| ≤ r * n`, including the centre site `j`, suffices for agreement at `j`. -/
 public theorem advance_eq_of_agree (shift : ι → ℤ → ι) (r : ℕ)
     (shift_zero : ∀ j, shift j 0 = j)
     (shift_add : ∀ j k l, shift (shift j k) l = shift j (k + l))
