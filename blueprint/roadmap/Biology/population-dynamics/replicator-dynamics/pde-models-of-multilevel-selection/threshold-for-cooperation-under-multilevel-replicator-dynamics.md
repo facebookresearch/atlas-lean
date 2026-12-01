@@ -4,7 +4,7 @@
 
 $$\partial_t f(t, x) = -\partial_x\big[x(1-x)\big(\pi_C(x) - \pi_D(x)\big) f(t, x)\big] + \lambda\, f(t, x)\Big[G(x) - \int_0^1 G(y) f(t, y)\, dy\Big],$$
 
-where $\lambda > 0$ is the relative strength of among-group to within-group selection. Characteristics follow the within-group replicator equation $\dot x = x(1-x)(\pi_C - \pi_D)$, and along them $f$ is multiplied by $\exp\big(\lambda\int_0^t [G - \langle G\rangle_{f(s,\cdot)}]\,ds\big)$.
+where $\lambda > 0$ is the relative strength of among-group to within-group selection. Characteristics follow the within-group replicator equation $\dot x = x(1-x)(\pi_C - \pi_D)$, and along them the mass $f(t, x)\,dx$ is multiplied by $\exp\big(\lambda\int_0^t [G - \langle G\rangle_{f(s,\cdot)}]\,ds\big)$, with $G$ evaluated along the characteristic; the density $f$ itself also carries the factor $\partial\phi_t^{-1}(x)/\partial x$ of the inverse characteristic map $\phi_t^{-1}$ (Eq. [6]).
 
 **Hölder exponent.** The initial density $f_0$ has Hölder exponent $\theta > 0$ at $x = 1$ if $\int_{1-y}^{1} f_0(z)\,dz \,/\, y^{\Theta}$ tends to $0$ for $\Theta < \theta$, to a positive constant for $\Theta = \theta$ and to $\infty$ for $\Theta > \theta$ as $y \to 0$ (e.g. $f_0(x) = \theta(1-x)^{\theta-1}$); small $\theta$ means many nearly fully cooperative groups initially.
 

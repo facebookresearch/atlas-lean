@@ -6,7 +6,7 @@
 
 **Theorem.**
 1. *(Dummy-node structure.)* If a top-$k$ shortest path $P$ from $S$ to $A$ passes through a dummy node $B$, with suffix $P_{BA}$ from $B$ to $A$, then every top-$k$ shortest path $P_{SB}$ from $S$ to $B$ either meets $P_{BA}$ at a node other than $B$, or is the prefix of some top-$k$ shortest path from $S$ to $A$.
-2. *(Size.)* The pseudo tree has exactly $(n-1)k$ path nodes (when $k$ simple paths exist to every node) and $O(n^2 k)$ nodes in total, and for each fixed $k$ this order is attained by some graphs.
+2. *(Size.)* The pseudo tree has exactly $(n-1)k$ path nodes (when $k$ simple paths exist to every node) and $O(n^2 k)$ nodes in total, and for each fixed $k \ge 2$ this order is attained by some graphs (for $k = 1$ the pseudo tree is the shortest-path tree, with exactly $n$ nodes).
 3. *(Path-node construction.)* Growing the tree Dijkstra-style, repeatedly adding the cheapest extension $S \Rightarrow N'_a \to N'_b$ that keeps the tree-path simple and gives $N_b$ fewer than $k$ copies, with tree height capped at $h$, runs in $O\big(nk\log(nk) + mk(h + k)\big)$ time with a Fibonacci-heap priority queue, versus $O\big(nhk(m + n\log n)\big)$ for $n - 1$ runs of Yen's single-pair algorithm.
 
 ## Expansion
