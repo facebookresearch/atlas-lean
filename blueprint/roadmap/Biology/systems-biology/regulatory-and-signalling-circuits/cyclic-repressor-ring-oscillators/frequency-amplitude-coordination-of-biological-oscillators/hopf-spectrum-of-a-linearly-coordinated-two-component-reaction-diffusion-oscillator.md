@@ -25,11 +25,11 @@ $$c_0(k) = d_1d_2k^4 - [d_1(a_{22}+f_{22}) + d_2(a_{11}+f_{11})]k^2 + (a_{11}+f_
 
 ## Depends on
 
-- [Statement of the local Hopf bifurcation theorem on ℝᴺ](../../regulatory-and-signalling-circuits/three-variable-repressilator/hopf-bifurcation-theorem.md)
+- [Statement of the local Hopf bifurcation theorem on ℝᴺ](../../three-variable-repressilator/hopf-bifurcation-theorem.md)
 
 ## Proof depends on
 
-- [Routh–Hurwitz: a real 2 × 2 matrix is Hurwitz iff tr M < 0 < det M](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/is-hurwitz-iff-trace-neg-and-det-pos.md)
+- [Routh–Hurwitz: a real 2 × 2 matrix is Hurwitz iff tr M < 0 < det M](../../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/is-hurwitz-iff-trace-neg-and-det-pos.md)
 
 ## Expansion
 

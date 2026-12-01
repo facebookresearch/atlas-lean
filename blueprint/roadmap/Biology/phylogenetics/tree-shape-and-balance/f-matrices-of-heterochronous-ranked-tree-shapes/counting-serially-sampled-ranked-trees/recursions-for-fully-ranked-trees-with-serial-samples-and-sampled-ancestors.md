@@ -20,7 +20,7 @@ $$A^j(0) = R(n_j)\sum_{i=1}^{n_j}A^{j-1}(i), \qquad A^j(\alpha+1) = \frac{(n_j+\
 
 ## Depends on
 
-- [Number of ranked labeled histories](../../../coalescent-theory/ranked-labeled-histories-of-coalescent-trees/card-ranked-history.md)
+- [Number of ranked labeled histories](../../../../coalescent-theory/ranked-labeled-histories-of-coalescent-trees/card-ranked-history.md)
 
 ## Expansion
 
