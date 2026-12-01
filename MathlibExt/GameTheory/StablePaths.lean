@@ -23,8 +23,8 @@ unequal ranks. No route is represented by `none` and has rank zero.
 
 A stable assignment fixes the destination's trivial path. At every other vertex its choice
 must be an available route of maximal rank, or no route when none is available. An available
-route is a permitted one-edge extension of a neighbour's assigned route. The lemma `isStable_iff`
-states these conditions for the Nash-equilibrium encoding of stability.
+route is a permitted one-edge extension of a neighbour's assigned route. The lemma
+`Instance.isStable_iff` states these conditions for the Nash-equilibrium encoding of stability.
 
 In a dispute wheel, a positive number of cyclically indexed pivots have permitted spokes to
 the destination and positive-length rims to their successor pivots. At each pivot the rim
@@ -68,29 +68,6 @@ structure Instance {V : Type*} [Finite V] (G : SimpleGraph V) (d : V) where
 
 variable {V : Type*} [Finite V] {G : SimpleGraph V} {d : V}
 
-/-- **Instance from a walk score.** On a finite simple graph, suppose the sets `P u`
-contain only simple walks to `d` and include the trivial walk at `d`. Suppose a
-natural-number score `r` assigns that trivial walk zero, is positive on permitted walks
-away from `d`, and separates permitted walks with different next hops there. Then there
-is a stable paths problem with exactly these permitted sets and with rank given by
-restricting `r` to the permitted walks. The score on nonpermitted walks is irrelevant. -/
-theorem Instance.exists_of_walk_rank (P : ∀ u, Set (G.Walk u d)) (r : ∀ u, G.Walk u d → ℕ)
-    (simple : ∀ {u} {p : G.Walk u d}, p ∈ P u → p.IsPath) (hd : Walk.nil ∈ P d)
-    (hzero : r d Walk.nil = 0)
-    (hpos : ∀ {u} {p : G.Walk u d}, u ≠ d → p ∈ P u → 0 < r u p)
-    (hstrict : ∀ {u} {p q : G.Walk u d},
-      u ≠ d → p ∈ P u → q ∈ P u → p.snd ≠ q.snd → r u p ≠ r u q) :
-    ∃ I : Instance G d, (∀ u p, p ∈ I.permitted u ↔ p ∈ P u) ∧
-      ∀ u (p : {p // p ∈ I.permitted u}), I.rank p = r u p.val :=
-  ⟨{ permitted := P
-     isPath_of_mem := simple
-     nil_mem := hd
-     rank := fun {u} p ↦ r u p.val
-     rank_pos := fun p hu ↦ hpos hu p.property
-     rank_nil := hzero
-     rank_ne_of_snd_ne := fun p q hu ↦ hstrict hu p.property q.property },
-    fun _ _ ↦ Iff.rfl, fun _ _ ↦ rfl⟩
-
 local notation "Route(" I ", " u ")" => {p // p ∈ Instance.permitted I u}
 
 /-- **Permitted paths at the destination.** The trivial walk is the only permitted walk
@@ -121,7 +98,7 @@ neighbour's assigned path of maximal rank, or `none` when there is no such exten
 This is encoded as a pure Nash equilibrium: away from the destination, feasible routes
 have their positive rank as payoff, no route has payoff zero, and an infeasible choice
 has payoff minus one. At the destination the trivial route strictly beats no route.
-See Griffin, Shepherd and Wilfong, §III; `isStable_iff` gives the local conditions. -/
+See Griffin, Shepherd and Wilfong, §III; `Instance.isStable_iff` gives the local conditions. -/
 noncomputable def Instance.IsStable (I : Instance G d) (π : (u : V) → Option Route(I, u)) : Prop :=
   @StrategicGame.IsNash _ _ (Classical.decEq V) (routingGame I) π
 
@@ -154,7 +131,7 @@ private theorem payoff_chosen (I : Instance G d) (π : (u : V) → Option Route(
 assigns the trivial walk at the destination and satisfies two conditions at every other
 vertex: each selected route really extends a neighbour's selected route by one edge,
 and every permitted extension has rank at most the selected rank (zero for `none`). -/
-theorem isStable_iff (I : Instance G d) (π : (u : V) → Option Route(I, u)) :
+theorem Instance.isStable_iff (I : Instance G d) (π : (u : V) → Option Route(I, u)) :
     I.IsStable π ↔ π d = some ⟨Walk.nil, I.nil_mem⟩ ∧
       ∀ u, u ≠ d →
         (∀ p : Route(I, u), π u = some p →
