@@ -111,8 +111,8 @@ private def qNotP : NormalProgram Two := {.ofLists Two.q [] [Two.p]}
 
 theorem t03_same_models : ∀ I : Finset Two, pNotQ.IsFinModel I ↔ qNotP.IsFinModel I := by
   intro I
-  simp [pNotQ, qNotP, NormalProgram.IsFinModel, NormalRule.FinSatisfies,
-    NormalRule.FinBodyHolds]
+  simp [pNotQ, qNotP, NormalProgram.IsFinModel, GroundRule.FinSatisfies,
+    GroundRule.FinBodyHolds]
   by_cases hp : Two.p ∈ I <;> by_cases hq : Two.q ∈ I <;> simp_all
 
 theorem t03_finImmediateConsequence_empty_ne :
@@ -185,7 +185,7 @@ theorem t07_isFinModel_iff : ∀ I : Finset Atom, factP.IsFinModel I ↔ p ∈ I
       simp at ha
   constructor
   · intro h
-    have hr : NormalRule.ofLists p [] [] ∈ factP := by simp [factP]
+    have hr : GroundRule.ofLists p [] [] ∈ factP := by simp [factP]
     exact h _ hr (hmem _ hr)
   · intro h r hr hs
     simp only [factP, Finset.mem_singleton] at hr
@@ -193,32 +193,32 @@ theorem t07_isFinModel_iff : ∀ I : Finset Atom, factP.IsFinModel I ↔ p ∈ I
     simpa using h
 
 theorem t08_head :
-    (NormalRule.ofLists p [q, r, q] [r, r]).head = (NormalRule.ofLists p [r, q] [r]).head := by
+    (GroundRule.ofLists p [q, r, q] [r, r]).head = (GroundRule.ofLists p [r, q] [r]).head := by
   rfl
 
 theorem t08_pos :
-    (NormalRule.ofLists p [q, r, q] [r, r]).pos = (NormalRule.ofLists p [r, q] [r]).pos := by
+    (GroundRule.ofLists p [q, r, q] [r, r]).pos = (GroundRule.ofLists p [r, q] [r]).pos := by
   decide
 
 theorem t08_neg :
-    (NormalRule.ofLists p [q, r, q] [r, r]).neg = (NormalRule.ofLists p [r, q] [r]).neg := by
+    (GroundRule.ofLists p [q, r, q] [r, r]).neg = (GroundRule.ofLists p [r, q] [r]).neg := by
   decide
 
 theorem t09_not_finBodyHolds : ∀ I : Finset Atom,
-    ¬(NormalRule.ofLists p [q] [q]).FinBodyHolds I := by
+    ¬(GroundRule.ofLists p [q] [q]).FinBodyHolds I := by
   intro I h
-  have hq : q ∈ (NormalRule.ofLists p [q] [q]).pos := by simp
-  have hq' : q ∈ (NormalRule.ofLists p [q] [q]).neg := by simp
+  have hq : q ∈ (GroundRule.ofLists p [q] [q]).pos := by simp
+  have hq' : q ∈ (GroundRule.ofLists p [q] [q]).neg := by simp
   exact h.2 q hq' (h.1 q hq)
 
-theorem t09_finSatisfies : ∀ I : Finset Atom, (NormalRule.ofLists p [q] [q]).FinSatisfies I := by
+theorem t09_finSatisfies : ∀ I : Finset Atom, (GroundRule.ofLists p [q] [q]).FinSatisfies I := by
   intro I h
   exact absurd h (t09_not_finBodyHolds I)
 
 theorem t09_finImmediateConsequence : ∀ I : Finset Atom,
-    ({NormalRule.ofLists p [q] [q]} : NormalProgram Atom).finImmediateConsequence I = ∅ := by
+    ({GroundRule.ofLists p [q] [q]} : NormalProgram Atom).finImmediateConsequence I = ∅ := by
   intro I
-  have hmem : ∀ r ∈ ({NormalRule.ofLists p [q] [q]} : NormalProgram Atom),
+  have hmem : ∀ r ∈ ({GroundRule.ofLists p [q] [q]} : NormalProgram Atom),
       ¬r.FinBodyHolds I := by
     intro r hr
     simp only [Finset.mem_singleton] at hr
@@ -233,7 +233,7 @@ theorem t10_isFinModel_insert : ∀ I : Finset Atom,
     negOne.IsFinModel (insert r I) ↔ negOne.IsFinModel I := by
   intro I
   have hrule : ∀ J : Finset Atom, negOne.IsFinModel J ↔
-      (NormalRule.ofLists p [] [q]).FinSatisfies J := by
+      (GroundRule.ofLists p [] [q]).FinSatisfies J := by
     intro J
     constructor
     · intro h
@@ -243,8 +243,8 @@ theorem t10_isFinModel_insert : ∀ I : Finset Atom,
       subst hs
       exact h body
   rw [hrule, hrule]
-  simp only [NormalRule.FinSatisfies, NormalRule.FinBodyHolds,
-    NormalRule.ofLists_pos, NormalRule.ofLists_neg, NormalRule.ofLists_head]
+  simp only [GroundRule.FinSatisfies, GroundRule.FinBodyHolds,
+    GroundRule.ofLists_pos, GroundRule.ofLists_neg, GroundRule.ofLists_head]
   simp
 
 theorem t10_finImmediateConsequence_insert : ∀ I : Finset Atom,
@@ -254,8 +254,8 @@ theorem t10_finImmediateConsequence_insert : ∀ I : Finset Atom,
     intro s hs
     simp only [negOne, Finset.mem_singleton] at hs
     subst hs
-    simp only [NormalRule.FinBodyHolds, NormalRule.ofLists_pos,
-      NormalRule.ofLists_neg]
+    simp only [GroundRule.FinBodyHolds, GroundRule.ofLists_pos,
+      GroundRule.ofLists_neg]
     simp
   ext a
   simp only [mem_finImmediateConsequence]
@@ -307,7 +307,7 @@ theorem t11_no_fixed_point : ∀ I : Finset Atom, selfNeg.finImmediateConsequenc
         · intro a ha
           simp at ha
         · intro a ha
-          simp only [NormalRule.ofLists_neg, List.mem_toFinset,
+          simp only [GroundRule.ofLists_neg, List.mem_toFinset,
             List.mem_singleton] at ha
           subst ha
           exact h

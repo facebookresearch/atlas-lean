@@ -19,7 +19,7 @@ A *normal rule* `A₀ ← A₁, …, Aₘ, not Aₘ₊₁, …, not Aₙ` has a 
 `A₁, …, Aₘ` and negated body atoms `Aₘ₊₁, …, Aₙ`; a *normal program* is a finite set of such rules
 over a type `α` of ground atoms. The body of a rule is a conjunction (it is read as formula (8) of
 Lifschitz), so order and repetition of body atoms carry no meaning: bodies are finite sets, and
-`NormalRule.ofLists` builds a rule from the list form of rule (1).
+`GroundRule.ofLists` builds a rule from the list form of rule (1).
 
 This file is the finite, executable layer. An interpretation is a finite set `I : Finset α` of
 atoms, those taken to be true. Body satisfaction, rule satisfaction and models are decidable, and
@@ -31,11 +31,11 @@ arbitrary sets of atoms and relates the two layers.
 
 ## Main definitions
 
-- `NormalRule α`: a ground normal rule; `NormalRule.ofLists` builds one from lists.
+- `GroundRule α`: a ground normal rule; `GroundRule.ofLists` builds one from lists.
 - `NormalProgram α`: a finite set of ground normal rules.
-- `NormalRule.FinBodyHolds`, `NormalRule.FinSatisfies`, `NormalProgram.IsFinModel`: body
+- `GroundRule.FinBodyHolds`, `GroundRule.FinSatisfies`, `NormalProgram.IsFinModel`: body
   satisfaction, rule satisfaction and models for a finite interpretation.
-- `NormalRule.IsDefinite`, `NormalProgram.IsDefinite`: no negated body atoms.
+- `GroundRule.IsDefinite`, `NormalProgram.IsDefinite`: no negated body atoms.
 - `NormalProgram.finImmediateConsequence`: the immediate-consequence operator `T_P`.
 - `NormalProgram.finSplitConsequence`: the operator `C_P(J, K)` that reads positive body atoms in
   `J` and negated body atoms in `K`, so that `T_P(I) = C_P(I, I)`.
@@ -74,7 +74,7 @@ variable {α : Type*}
 \mathit{not}\ A_n$ over a type $\alpha$ of ground atoms has the head $A_0$, the finite set
 $\{A_1, \dots, A_m\}$ of positive body atoms and the finite set $\{A_{m+1}, \dots, A_n\}$ of negated
 body atoms. -/
-structure NormalRule (α : Type*) where
+structure GroundRule (α : Type*) where
   /-- The head $A_0$. -/
   head : α
   /-- The positive body atoms $A_1, \dots, A_m$. -/
@@ -85,45 +85,45 @@ structure NormalRule (α : Type*) where
 
 /-- **Finite ground normal program.** A finite set of ground normal rules over a type $\alpha$ of
 ground atoms. -/
-abbrev NormalProgram (α : Type*) := Finset (NormalRule α)
+abbrev NormalProgram (α : Type*) := Finset (GroundRule α)
 
-namespace NormalRule
+namespace GroundRule
 
 /-- The rule with head `head`, positive body atoms `pos` and negated body atoms `neg`, given as
 lists in the form of rule (1). -/
 @[simps]
-def ofLists [DecidableEq α] (head : α) (pos neg : List α) : NormalRule α where
+def ofLists [DecidableEq α] (head : α) (pos neg : List α) : GroundRule α where
   head := head
   pos := pos.toFinset
   neg := neg.toFinset
 
 /-- **Body satisfaction, finite layer.** The body of `r` holds in the finite interpretation `I` if
 every positive body atom is in `I` and no negated body atom is in `I`. -/
-def FinBodyHolds (r : NormalRule α) (I : Finset α) : Prop :=
+def FinBodyHolds (r : GroundRule α) (I : Finset α) : Prop :=
   (∀ a ∈ r.pos, a ∈ I) ∧ ∀ a ∈ r.neg, a ∉ I
 
-instance [DecidableEq α] (r : NormalRule α) (I : Finset α) : Decidable (r.FinBodyHolds I) :=
+instance [DecidableEq α] (r : GroundRule α) (I : Finset α) : Decidable (r.FinBodyHolds I) :=
   inferInstanceAs (Decidable ((∀ a ∈ r.pos, a ∈ I) ∧ ∀ a ∈ r.neg, a ∉ I))
 
 /-- **Rule satisfaction, finite layer.** The finite interpretation `I` satisfies `r`, read as the
 formula $A_1 \wedge \dots \wedge A_m \wedge \neg A_{m+1} \wedge \dots \wedge \neg A_n \to A_0$, if
 the head of `r` is in `I` whenever the body of `r` holds in `I`. -/
-def FinSatisfies (r : NormalRule α) (I : Finset α) : Prop :=
+def FinSatisfies (r : GroundRule α) (I : Finset α) : Prop :=
   r.FinBodyHolds I → r.head ∈ I
 
-instance [DecidableEq α] (r : NormalRule α) (I : Finset α) : Decidable (r.FinSatisfies I) :=
+instance [DecidableEq α] (r : GroundRule α) (I : Finset α) : Decidable (r.FinSatisfies I) :=
   inferInstanceAs (Decidable (r.FinBodyHolds I → r.head ∈ I))
 
 /-- **Definite rule.** A rule is definite if it has no negated body atoms. -/
-def IsDefinite (r : NormalRule α) : Prop :=
+def IsDefinite (r : GroundRule α) : Prop :=
   r.neg = ∅
 
-instance (r : NormalRule α) : Decidable r.IsDefinite :=
+instance (r : GroundRule α) : Decidable r.IsDefinite :=
   decidable_of_iff (r.neg.card = 0) Finset.card_eq_zero
 
 /-- Rule satisfaction unfolds to formula (8): if every positive body atom is in `I` and no negated
 body atom is in `I`, then the head is in `I`. -/
-theorem finSatisfies_iff (r : NormalRule α) (I : Finset α) :
+theorem finSatisfies_iff (r : GroundRule α) (I : Finset α) :
     r.FinSatisfies I ↔ ((∀ a ∈ r.pos, a ∈ I) ∧ (∀ a ∈ r.neg, a ∉ I) → r.head ∈ I) := by
   exact Iff.rfl
 
@@ -136,7 +136,7 @@ theorem isDefinite_ofLists_iff [DecidableEq α] (head : α) (pos neg : List α) 
 
 /-- The body of a definite rule holds in `I` if and only if its positive body is contained in
 `I`. -/
-theorem finBodyHolds_iff_of_isDefinite {r : NormalRule α} (hr : r.IsDefinite) (I : Finset α) :
+theorem finBodyHolds_iff_of_isDefinite {r : GroundRule α} (hr : r.IsDefinite) (I : Finset α) :
     r.FinBodyHolds I ↔ r.pos ⊆ I := by
   unfold IsDefinite at hr
   constructor
@@ -148,7 +148,7 @@ theorem finBodyHolds_iff_of_isDefinite {r : NormalRule α} (hr : r.IsDefinite) (
     rw [hr] at ha
     exact absurd ha (Finset.notMem_empty a)
 
-end NormalRule
+end GroundRule
 
 namespace NormalProgram
 
@@ -171,7 +171,7 @@ variable [DecidableEq α]
 
 /-- The heads of the rules of `P`. -/
 def heads (P : NormalProgram α) : Finset α :=
-  P.image NormalRule.head
+  P.image GroundRule.head
 
 /-- The atoms of `P`: every head, positive body atom and negated body atom of a rule of `P`. -/
 def atoms (P : NormalProgram α) : Finset α :=
@@ -180,13 +180,13 @@ def atoms (P : NormalProgram α) : Finset α :=
 /-- **Immediate-consequence operator, finite layer.** `T_P(I)` is the finite set of heads of the
 rules of `P` whose body holds in `I`. -/
 def finImmediateConsequence (P : NormalProgram α) (I : Finset α) : Finset α :=
-  (P.filter fun r => r.FinBodyHolds I).image NormalRule.head
+  (P.filter fun r => r.FinBodyHolds I).image GroundRule.head
 
 /-- **Split immediate-consequence operator, finite layer.** `C_P(J, K)` is the finite set of heads
 of the rules of `P` whose positive body atoms are all in `J` and whose negated body atoms are all
 outside `K`. -/
 def finSplitConsequence (P : NormalProgram α) (J K : Finset α) : Finset α :=
-  (P.filter fun r => (∀ a ∈ r.pos, a ∈ J) ∧ ∀ a ∈ r.neg, a ∉ K).image NormalRule.head
+  (P.filter fun r => (∀ a ∈ r.pos, a ∈ J) ∧ ∀ a ∈ r.neg, a ∉ K).image GroundRule.head
 
 /-- An atom of `P` is a head, a positive body atom or a negated body atom of a rule of `P`. -/
 @[simp]
@@ -194,18 +194,18 @@ theorem mem_atoms {P : NormalProgram α} {a : α} :
     a ∈ P.atoms ↔ ∃ r ∈ P, a = r.head ∨ a ∈ r.pos ∨ a ∈ r.neg := by
   simp [atoms]
 
-theorem head_mem_atoms {P : NormalProgram α} {r : NormalRule α} (hr : r ∈ P) :
+theorem head_mem_atoms {P : NormalProgram α} {r : GroundRule α} (hr : r ∈ P) :
     r.head ∈ P.atoms := by
   rw [mem_atoms]
   exact ⟨r, hr, Or.inl rfl⟩
 
-theorem pos_subset_atoms {P : NormalProgram α} {r : NormalRule α} (hr : r ∈ P) :
+theorem pos_subset_atoms {P : NormalProgram α} {r : GroundRule α} (hr : r ∈ P) :
     r.pos ⊆ P.atoms := by
   intro a ha
   rw [mem_atoms]
   exact ⟨r, hr, Or.inr (Or.inl ha)⟩
 
-theorem neg_subset_atoms {P : NormalProgram α} {r : NormalRule α} (hr : r ∈ P) :
+theorem neg_subset_atoms {P : NormalProgram α} {r : GroundRule α} (hr : r ∈ P) :
     r.neg ⊆ P.atoms := by
   intro a ha
   rw [mem_atoms]
@@ -322,26 +322,26 @@ theorem monotone_finImmediateConsequence_of_isDefinite {P : NormalProgram α}
 /-- **`T_P` of a normal program need not be monotone.** For any atoms `p` and `q`, not
 necessarily distinct, the immediate-consequence operator of `p ← not q` is not monotone. -/
 theorem not_monotone_finImmediateConsequence (p q : α) :
-    ¬Monotone (finImmediateConsequence ({NormalRule.ofLists p [] [q]} : NormalProgram α)) := by
+    ¬Monotone (finImmediateConsequence ({GroundRule.ofLists p [] [q]} : NormalProgram α)) := by
   intro hmono
   have hsub := hmono (Finset.empty_subset ({q} : Finset α))
   have hmem : p ∈ finImmediateConsequence
-      ({NormalRule.ofLists p [] [q]} : NormalProgram α) ∅ := by
+      ({GroundRule.ofLists p [] [q]} : NormalProgram α) ∅ := by
     simp only [mem_finImmediateConsequence]
-    refine ⟨NormalRule.ofLists p [] [q], Finset.mem_singleton_self _, ⟨?_, ?_⟩, rfl⟩
+    refine ⟨GroundRule.ofLists p [] [q], Finset.mem_singleton_self _, ⟨?_, ?_⟩, rfl⟩
     · intro a ha
-      rw [NormalRule.ofLists_pos, List.toFinset_nil] at ha
+      rw [GroundRule.ofLists_pos, List.toFinset_nil] at ha
       exact absurd ha (Finset.notMem_empty a)
     · intro a _ hmem
       exact absurd hmem (Finset.notMem_empty a)
   have hnmem : p ∉ finImmediateConsequence
-      ({NormalRule.ofLists p [] [q]} : NormalProgram α) {q} := by
+      ({GroundRule.ofLists p [] [q]} : NormalProgram α) {q} := by
     simp only [mem_finImmediateConsequence]
     rintro ⟨r, hr, ⟨-, hneg⟩, -⟩
     rw [Finset.mem_singleton] at hr
     subst hr
-    have hqmem : q ∈ (NormalRule.ofLists p [] [q]).neg := by
-      rw [NormalRule.ofLists_neg, List.mem_toFinset, List.mem_singleton]
+    have hqmem : q ∈ (GroundRule.ofLists p [] [q]).neg := by
+      rw [GroundRule.ofLists_neg, List.mem_toFinset, List.mem_singleton]
     exact hneg q hqmem (Finset.mem_singleton_self q)
   exact hnmem (hsub hmem)
 
@@ -353,11 +353,11 @@ theorem not_forall_monotone_finImmediateConsequence [Nonempty α] :
   exact not_monotone_finImmediateConsequence p p (hall _)
 
 /-- Only the atoms of `P` matter for the body of a rule of `P`. -/
-theorem finBodyHolds_inter_atoms_iff {P : NormalProgram α} {r : NormalRule α} (hr : r ∈ P)
+theorem finBodyHolds_inter_atoms_iff {P : NormalProgram α} {r : GroundRule α} (hr : r ∈ P)
     (I : Finset α) : r.FinBodyHolds (I ∩ P.atoms) ↔ r.FinBodyHolds I := by
   have hpos := pos_subset_atoms hr
   have hneg := neg_subset_atoms hr
-  unfold NormalRule.FinBodyHolds
+  unfold GroundRule.FinBodyHolds
   constructor
   · rintro ⟨h1, h2⟩
     refine ⟨?_, ?_⟩
@@ -376,7 +376,7 @@ theorem finBodyHolds_inter_atoms_iff {P : NormalProgram α} {r : NormalRule α} 
 is. -/
 theorem isFinModel_inter_atoms_iff (P : NormalProgram α) (I : Finset α) :
     P.IsFinModel (I ∩ P.atoms) ↔ P.IsFinModel I := by
-  unfold NormalProgram.IsFinModel NormalRule.FinSatisfies
+  unfold NormalProgram.IsFinModel GroundRule.FinSatisfies
   constructor
   · intro h r hr hb
     have hb' : r.FinBodyHolds (I ∩ P.atoms) :=

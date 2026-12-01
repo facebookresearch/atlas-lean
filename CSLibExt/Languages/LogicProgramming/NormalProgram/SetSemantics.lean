@@ -27,7 +27,7 @@ interpretations the two layers agree.
 
 ## Main definitions
 
-- `NormalRule.BodyHolds`, `NormalRule.Satisfies`, `NormalProgram.IsModel`: body satisfaction,
+- `GroundRule.BodyHolds`, `GroundRule.Satisfies`, `NormalProgram.IsModel`: body satisfaction,
   rule satisfaction and models for an arbitrary set of atoms.
 - `NormalProgram.immediateConsequence`: the immediate-consequence operator `T_P` on sets of atoms.
 - `NormalProgram.trace`: the finite set of atoms of `P` that lie in a set of atoms.
@@ -57,20 +57,20 @@ namespace Cslib.LogicProgramming
 
 variable {α : Type*}
 
-namespace NormalRule
+namespace GroundRule
 
 /-- **Body satisfaction.** The body of `r` holds in the set of atoms `I` if every positive body atom
 belongs to `I` and no negated body atom belongs to `I`. -/
-def BodyHolds (r : NormalRule α) (I : Set α) : Prop :=
+def BodyHolds (r : GroundRule α) (I : Set α) : Prop :=
   (∀ a ∈ r.pos, a ∈ I) ∧ ∀ a ∈ r.neg, a ∉ I
 
 /-- **Rule satisfaction.** The set of atoms `I` satisfies `r`, read as the formula
 $A_1 \wedge \dots \wedge A_m \wedge \neg A_{m+1} \wedge \dots \wedge \neg A_n \to A_0$, if the head
 of `r` belongs to `I` whenever the body of `r` holds in `I`. -/
-def Satisfies (r : NormalRule α) (I : Set α) : Prop :=
+def Satisfies (r : GroundRule α) (I : Set α) : Prop :=
   r.BodyHolds I → r.head ∈ I
 
-end NormalRule
+end GroundRule
 
 namespace NormalProgram
 
@@ -126,7 +126,7 @@ theorem trace_subset_atoms (P : NormalProgram α) (I : Set α) : P.trace I ⊆ P
   exact (mem_trace.mp ha).1
 
 /-- The body of a rule of `P` holds in `I` if and only if it holds in the trace of `I`. -/
-theorem bodyHolds_iff_finBodyHolds_trace {P : NormalProgram α} {r : NormalRule α} (hr : r ∈ P)
+theorem bodyHolds_iff_finBodyHolds_trace {P : NormalProgram α} {r : GroundRule α} (hr : r ∈ P)
     (I : Set α) : r.BodyHolds I ↔ r.FinBodyHolds (P.trace I) := by
   constructor
   · rintro ⟨hpos, hneg⟩
@@ -180,9 +180,9 @@ theorem immediateConsequence_eq_trace (P : NormalProgram α) (I : Set α) :
     exact ⟨r, hr, ha, (bodyHolds_iff_finBodyHolds_trace hr I).mpr hb_fin⟩
 
 omit [DecidableEq α] in
-theorem bodyHolds_coe_iff (r : NormalRule α) (J : Finset α) :
+theorem bodyHolds_coe_iff (r : GroundRule α) (J : Finset α) :
     r.BodyHolds (J : Set α) ↔ r.FinBodyHolds J := by
-  simp only [NormalRule.BodyHolds, NormalRule.FinBodyHolds, Finset.mem_coe]
+  simp only [GroundRule.BodyHolds, GroundRule.FinBodyHolds, Finset.mem_coe]
 
 omit [DecidableEq α] in
 /-- **Finite agreement, models.** A finite interpretation is a model of `P` as a set of atoms if
