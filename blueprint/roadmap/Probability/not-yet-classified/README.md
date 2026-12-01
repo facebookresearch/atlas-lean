@@ -11,7 +11,6 @@ Topics added since this subject's fields were last revised.
 
 - [Binary](part-02/binary/README.md)
 - [Binary Cost Adapter](part-02/binary-cost-adapter/README.md)
-- [Canonical](part-02/canonical/README.md)
 - [Common Covariance Likelihood](part-02/common-covariance-likelihood/README.md)
 - [Component Observations](part-02/component-observations/README.md)
 
