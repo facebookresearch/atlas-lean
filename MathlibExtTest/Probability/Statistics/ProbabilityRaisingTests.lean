@@ -125,8 +125,7 @@ example : (P[|(A : Set Ω)ᶜ]).real B < (P[|(A : Set Ω)]).real B ∧
     (by rw [ha]; norm_num)).2 (by rw [ha, hb, hj]; norm_num)
   refine ⟨h, (condReal_compl_lt_iff_swap A.measurableSet B.measurableSet (by rw [ha]; norm_num)
     (by rw [ha]; norm_num) (by rw [hb]; norm_num) (by rw [hb]; norm_num)).1 h, ?_⟩
-  apply (ratio_swap_lt_iff A.measurableSet B.measurableSet (by rw [ha]; norm_num)
-    (by rw [ha]; norm_num) (by rw [hb]; norm_num) (by rw [hb]; norm_num)
+  apply (ratio_swap_lt_iff A.measurableSet B.measurableSet
     (by rw [hj, ha]; norm_num) (by rw [hj, hb]; norm_num) (by rw [ha, hb, hj]; norm_num)).2
   rw [hb, ha]
   norm_num
