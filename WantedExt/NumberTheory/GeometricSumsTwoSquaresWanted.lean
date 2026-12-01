@@ -145,22 +145,6 @@ theorem_wanted geomSumPow_eq_sq_add_sq (p n k : ℕ) (hp : p.Prime)
     ∃ a b : ℤ, (∑ j ∈ Finset.range (p ^ k), (p : ℤ) ^ (n * j)) =
       a ^ 2 + b ^ 2
 
-/-- **Alternating geometric sums for primes $p \equiv 1 \pmod 4$ are sums of two squares.**
-Let $p$ be a prime with $p \equiv 1 \pmod 4$, let $n \ge 0$ be an integer, and let
-$S = \sum_{j=0}^{p-1} (-1)^j p^{nj} = 1 - p^n + p^{2n} - \cdots + p^{(p-1)n}$. Then every prime
-divisor of $S$ is $2$ or congruent to $1$ modulo $4$, and there are natural numbers $a, b$ with
-$S = a^2 + b^2$.
-
-Source: Lorenz Halbeisen, Norbert Hungerbühler, and
-Franz Lemmermeyer, "Geometric Sums as Sums of Two
-Squares", Theorem 7. -/
-theorem_wanted altGeomSum_pythagorean_one_mod_four (p n : ℕ)
-    (hp : p.Prime) (hp4 : p % 4 = 1) :
-    (∀ q : ℕ, q.Prime →
-      (q : ℤ) ∣ ∑ j ∈ Finset.range p, (-1 : ℤ) ^ j * (p : ℤ) ^ (n * j) →
-        q = 2 ∨ q % 4 = 1) ∧
-      ∃ a b : ℕ, (∑ j ∈ Finset.range p, (-1 : ℤ) ^ j * (p : ℤ) ^ (n * j)) =
-        (a : ℤ) ^ 2 + (b : ℤ) ^ 2
 
 /-- **Alternating geometric sums with $p^k$ terms, $p \equiv 1 \pmod 4$, as sums of two squares.**
 Let $p$ be a prime with $p \equiv 1 \pmod 4$, let $n$ be a positive odd integer, let $k$ be a
