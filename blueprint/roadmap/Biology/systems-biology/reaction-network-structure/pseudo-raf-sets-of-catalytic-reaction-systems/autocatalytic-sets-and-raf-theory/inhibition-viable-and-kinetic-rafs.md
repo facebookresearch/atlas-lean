@@ -3,7 +3,7 @@
 **Setting.** Let $\mathcal Q = (X, \mathcal R, C, F)$ be a catalytic reaction system with RAFs and closed RAFs as usual.
 
 - An **inhibition assignment** is $I \subseteq X \times \mathcal R$. A subset $\mathcal R'$ is an **$I$-viable RAF** if it is a closed RAF and no reaction of $\mathcal R'$ is inhibited by a molecule of $\mathrm{cl}_{\mathcal R'}(F)$.
-- A **kinetic CRS** adds fixed reaction rates $v(r) > 0$ and a diffusion rate $\delta \ge 0$. For $\mathcal R' \subseteq \mathcal R$ let $S_{\mathcal R'}$ be the stoichiometric matrix with rows indexed by the non-food molecules of $\mathrm{supp}(\mathcal R')$ and columns by $\mathcal R'$ (net production of molecule $i$ by reaction $j$), and $v_{\mathcal R'}$ the rate vector. $\mathcal R'$ is a **kinetic RAF** (kRAF) if it is a closed RAF and
+- A **kinetic CRS** adds fixed reaction rates $v(r) \ge 0$ and a diffusion rate $\delta \ge 0$. For $\mathcal R' \subseteq \mathcal R$ let $S_{\mathcal R'}$ be the stoichiometric matrix with rows indexed by the non-food molecules of $\mathrm{supp}(\mathcal R')$ and columns by $\mathcal R'$ (net production of molecule $i$ by reaction $j$), and $v_{\mathcal R'}$ the rate vector. $\mathcal R'$ is a **kinetic RAF** (kRAF) if it is a closed RAF and
 
     $$S_{\mathcal R'}\, v_{\mathcal R'} \ \ge\ \delta\, \mathbf 1 \quad \text{(componentwise)},$$
 

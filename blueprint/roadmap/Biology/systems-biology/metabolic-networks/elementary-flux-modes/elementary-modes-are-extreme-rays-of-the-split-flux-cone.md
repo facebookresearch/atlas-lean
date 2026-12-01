@@ -47,8 +47,8 @@ constraints, that is, to reverse inclusion of supports. The extreme-ray conditio
 support minimality: if some $e' \not\simeq e$ had $R(e') = R(e)$, then $e - te'$ for the largest
 $t > 0$ with $e - te' \ge 0$ would be a nonzero vector of $P$ with strictly smaller support.
 
-With reversible reactions, $P$ contains a lineality space and has no unique extreme-ray
-generating set. Splitting each reversible reaction is the same device that brings a linear program
+With reversible reactions, $P$ need not be pointed; when it contains a nontrivial lineality
+space it has no unique extreme-ray generating set. Splitting each reversible reaction is the same device that brings a linear program
 to canonical form ($v = v^{+} - v^{-}$ with $v^{\pm} \ge 0$); it makes the cone pointed, and the
 theorem shows the only new support-minimal vectors are the trivial cycles $v'_{(i,+1)} =
 v'_{(i,-1)} > 0$. Consequently any extreme-ray enumeration algorithm, such as the double
