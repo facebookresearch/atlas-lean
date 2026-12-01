@@ -225,7 +225,7 @@ set of maximizers of the likelihood is `{(Xv / Tv, Xp / Tp)}`: the likelihood ha
 theorem sep_isMaxOn_likelihood {Tv Tp : ℝ} (hTv : 0 < Tv) (hTp : 0 < Tp) (Xv : ℕ) {Xp : ℕ}
     (hXp : 0 < Xp) :
     {θ ∈ Ici (0 : ℝ) ×ˢ Ioi (0 : ℝ) |
-        IsMaxOn (fun θ : ℝ × ℝ => poissonLik (θ.1 * Tv) Xv * poissonLik (θ.2 * Tp) Xp)
+        IsMaxOn (fun q : ℝ × ℝ => poissonLik (q.1 * Tv) Xv * poissonLik (q.2 * Tp) Xp)
           (Ici 0 ×ˢ Ioi 0) θ} = {((Xv : ℝ) / Tv, (Xp : ℝ) / Tp)} := by
   refine sep_isMaxOn_eq_singleton
     ⟨div_nonneg Xv.cast_nonneg hTv.le, div_pos (Nat.cast_pos.mpr hXp) hTp⟩ ?_
@@ -252,7 +252,7 @@ Over the pairs with `e ≤ 1` and `rp > 0`, its set of maximizers is
 theorem sep_isMaxOn_likelihood_vaccineEfficacy {Tv Tp : ℝ} (hTv : 0 < Tv) (hTp : 0 < Tp) (Xv : ℕ)
     {Xp : ℕ} (hXp : 0 < Xp) :
     {ψ ∈ Iic (1 : ℝ) ×ˢ Ioi (0 : ℝ) |
-        IsMaxOn (fun ψ : ℝ × ℝ => poissonLik ((1 - ψ.1) * ψ.2 * Tv) Xv * poissonLik (ψ.2 * Tp) Xp)
+        IsMaxOn (fun q : ℝ × ℝ => poissonLik ((1 - q.1) * q.2 * Tv) Xv * poissonLik (q.2 * Tp) Xp)
           (Iic 1 ×ˢ Ioi 0) ψ} = {(vaccineEfficacy (Xv / Tv) (Xp / Tp), (Xp : ℝ) / Tp)} := by
   have hp : 0 < (Xp : ℝ) / Tp := div_pos (Nat.cast_pos.mpr hXp) hTp
   refine sep_isMaxOn_eq_singleton
@@ -299,7 +299,7 @@ in `(-∞, 1)` (`image_vaccineEfficacy_Ioi`), the likelihood
 `Xp > 0`. -/
 theorem exists_isMaxOn_likelihood_Ioi_iff {Tv Tp : ℝ} (hTv : 0 < Tv) (hTp : 0 < Tp) (Xv Xp : ℕ) :
     (∃ θ ∈ Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ),
-        IsMaxOn (fun θ : ℝ × ℝ => poissonLik (θ.1 * Tv) Xv * poissonLik (θ.2 * Tp) Xp)
+        IsMaxOn (fun q : ℝ × ℝ => poissonLik (q.1 * Tv) Xv * poissonLik (q.2 * Tp) Xp)
           (Ioi 0 ×ˢ Ioi 0) θ) ↔ 0 < Xv ∧ 0 < Xp := by
   constructor
   · rintro ⟨⟨a, b⟩, ⟨ha, hb⟩, hmax⟩

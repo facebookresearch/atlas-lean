@@ -137,7 +137,7 @@ theorem exp_neg_mul_pow_mul_lt {T : ℝ} (hT : 0 < T) (X : ℕ) {r : ℝ} (hr : 
   exact h
 
 theorem isMaxOn_exp_neg_mul_pow_iff {T : ℝ} (hT : 0 < T) (X : ℕ) {r : ℝ} (hr : 0 ≤ r) :
-    IsMaxOn (fun r : ℝ => exp (-(r * T)) * (r * T) ^ X) (Ici 0) r ↔ r = X / T :=
+    IsMaxOn (fun x : ℝ => exp (-(x * T)) * (x * T) ^ X) (Ici 0) r ↔ r = X / T :=
   isMaxOn_iff_eq_of_forall_lt (div_nonneg X.cast_nonneg hT.le)
     (fun _ hs hne => exp_neg_mul_pow_mul_lt hT X hs hne) hr
 
@@ -146,7 +146,7 @@ Over rates `r ≥ 0`, the set of maximizers of the Poisson likelihood kernel `r 
 `{X / T}`: the kernel has a maximum at `X / T` and at no other rate. For `X = 0` this is the
 boundary rate `0`. -/
 theorem sep_isMaxOn_exp_neg_mul_pow {T : ℝ} (hT : 0 < T) (X : ℕ) :
-    {r ∈ Ici (0 : ℝ) | IsMaxOn (fun r : ℝ => exp (-(r * T)) * (r * T) ^ X) (Ici 0) r} =
+    {r ∈ Ici (0 : ℝ) | IsMaxOn (fun x : ℝ => exp (-(x * T)) * (x * T) ^ X) (Ici 0) r} =
       {(X : ℝ) / T} :=
   sep_isMaxOn_eq_singleton (div_nonneg X.cast_nonneg hT.le)
     fun _ hs hne => exp_neg_mul_pow_mul_lt hT X hs hne
@@ -163,7 +163,7 @@ theorem poissonLik_mul_le {T : ℝ} (hT : 0 < T) (X : ℕ) {r : ℝ} (hr : 0 ≤
   · exact (poissonLik_mul_lt hT X hr hrX).le
 
 theorem isMaxOn_poissonLik_mul_iff {T : ℝ} (hT : 0 < T) (X : ℕ) {r : ℝ} (hr : 0 ≤ r) :
-    IsMaxOn (fun r : ℝ => poissonLik (r * T) X) (Ici 0) r ↔ r = X / T :=
+    IsMaxOn (fun x : ℝ => poissonLik (x * T) X) (Ici 0) r ↔ r = X / T :=
   isMaxOn_iff_eq_of_forall_lt (div_nonneg X.cast_nonneg hT.le)
     (fun _ hs hne => poissonLik_mul_lt hT X hs hne) hr
 
@@ -172,7 +172,7 @@ Poisson with mean `r * T`. Over rates `r ≥ 0`, the set of maximizers of the li
 `r ↦ poissonLik (r * T) X`, which is `e^{-rT} (rT)^X / X!`, is `{X / T}`: the likelihood has a
 maximum at `X / T` and at no other rate. For `X = 0` this is the boundary rate `0`. -/
 theorem sep_isMaxOn_poissonLik_mul {T : ℝ} (hT : 0 < T) (X : ℕ) :
-    {r ∈ Ici (0 : ℝ) | IsMaxOn (fun r : ℝ => poissonLik (r * T) X) (Ici 0) r} = {(X : ℝ) / T} :=
+    {r ∈ Ici (0 : ℝ) | IsMaxOn (fun x : ℝ => poissonLik (x * T) X) (Ici 0) r} = {(X : ℝ) / T} :=
   sep_isMaxOn_eq_singleton (div_nonneg X.cast_nonneg hT.le)
     fun _ hs hne => poissonLik_mul_lt hT X hs hne
 
@@ -180,7 +180,7 @@ theorem sep_isMaxOn_poissonLik_mul {T : ℝ} (hT : 0 < T) (X : ℕ) :
 exposure and `X` a count, Poisson with mean `r * T`. Over positive rates `r > 0` only, the
 likelihood `r ↦ poissonLik (r * T) X` has a maximizer if and only if `X > 0`. -/
 theorem exists_isMaxOn_poissonLik_mul_Ioi_iff {T : ℝ} (hT : 0 < T) (X : ℕ) :
-    (∃ r ∈ Ioi (0 : ℝ), IsMaxOn (fun r : ℝ => poissonLik (r * T) X) (Ioi 0) r) ↔ 0 < X := by
+    (∃ r ∈ Ioi (0 : ℝ), IsMaxOn (fun x : ℝ => poissonLik (x * T) X) (Ioi 0) r) ↔ 0 < X := by
   constructor
   · rintro ⟨r, hr, hmax⟩
     rcases Nat.eq_zero_or_pos X with rfl | hX
