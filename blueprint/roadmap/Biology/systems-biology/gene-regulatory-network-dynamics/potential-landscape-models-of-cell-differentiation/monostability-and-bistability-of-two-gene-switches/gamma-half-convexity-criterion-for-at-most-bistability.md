@@ -19,7 +19,7 @@ For cyclic $n$-dimensional systems $\dot x_1 = f_1(x_n) - x_1$, $\dot x_i = f_i(
 
 ## Depends on
 
-- [Hill repression function](../../regulatory-and-signalling-circuits/genetic-toggle-switch/hill.md)
+- [Hill repression function](../../../regulatory-and-signalling-circuits/genetic-toggle-switch/hill.md)
 
 ## Expansion
 

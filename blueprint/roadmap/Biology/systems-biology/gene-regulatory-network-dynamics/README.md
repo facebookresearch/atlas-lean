@@ -24,5 +24,3 @@
 - [Trap spaces and motif-avoidant attractors](trap-spaces-and-motif-avoidant-attractors/README.md)
 - [Three stage model of protein production](three-stage-model-of-protein-production/README.md)
 - [Time-series model rejection for regulatory networks](time-series-model-rejection-for-regulatory-networks/README.md)
-- [Impulsive models of unequal protein partitioning](impulsive-models-of-unequal-protein-partitioning/README.md)
-- [Monostability and bistability of two-gene switches](monostability-and-bistability-of-two-gene-switches/README.md)

@@ -28,7 +28,7 @@ and, by the alternative above, $G_1(E_1^>)$ lies in the bistable region and the 
 ## Depends on
 
 - [$\gamma^{1/2}$-convexity criterion for at most bistability of two-gene switches](gamma-half-convexity-criterion-for-at-most-bistability.md)
-- [Hill repression function](../../regulatory-and-signalling-circuits/genetic-toggle-switch/hill.md)
+- [Hill repression function](../../../regulatory-and-signalling-circuits/genetic-toggle-switch/hill.md)
 
 ## Expansion
 

@@ -22,7 +22,3 @@
 - [Single-molecule tracking in reaction networks](single-molecule-tracking-in-reaction-networks/README.md)
 - [Stochastic pairing of particles and agents](stochastic-pairing-of-particles-and-agents/README.md)
 - [Well-posedness of stochastic jump kinetics](well-posedness-of-stochastic-jump-kinetics/README.md)
-- [Brownian ratchet models of protein translocation](brownian-ratchet-models-of-protein-translocation/README.md)
-- [Exit time finite state projection](exit-time-finite-state-projection/README.md)
-- [Extreme first passage times of rare events](extreme-first-passage-times-of-rare-events/README.md)
-- [Stochastic models of T-cell activation](stochastic-models-of-t-cell-activation/README.md)
