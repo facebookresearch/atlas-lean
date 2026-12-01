@@ -27,7 +27,8 @@ example : (sizeFactorNormalization counts).depth 1 = 20 := by decide
 example : (sizeFactorNormalization counts).retainedGenes = ∅ := by decide
 
 -- The boundary: a count of exactly 5% of the depth is not retained.
-example : ¬ ∀ i, ((counts i 1 : ℕ) : ℝ) < 0.05 * ((sizeFactorNormalization counts).depth i : ℝ) := by
+example :
+    ¬ ∀ i, ((counts i 1 : ℕ) : ℝ) < 0.05 * ((sizeFactorNormalization counts).depth i : ℝ) := by
   rw [← mem_retainedGenes_iff]
   decide
 

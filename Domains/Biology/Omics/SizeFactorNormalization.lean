@@ -48,8 +48,15 @@ three size-factor choices of Luecken and Theis (2019, "Normalization"):
 * `mem_retainedGenes_iff`, `filteredSizeFactor_pos_iff`: the `5%` filter, and positivity of the
   filtered size factors.
 * `poolFits_expected`: applied to expected counts in which fewer than half the genes are
-  differentially expressed, pooling-based estimation recovers the cell-specific biases up to
-  one common positive factor.
+  differentially expressed and none is silent in every cell, pooling-based estimation recovers
+  the cell-specific biases up to one common factor.
+
+The statistical effects of the transform on count data are results about `log (1 + X)` for a
+random variable `X ≥ 0`, in `MathlibExt.Probability.LogOneAddMoments`: it damps the variance
+(`ProbabilityTheory.variance_log_one_add_le`, strictly for `Var X > 0`), it does not remove its
+dependence on the mean (for Poisson counts the variance of `log (1 + N)` is positive and tends to
+`0` as the mean grows, `ProbabilityTheory.not_exists_variance_log_one_add_poissonMeasure_eq_const`),
+and it does not increase the skewness (`ProbabilityTheory.skewness_log_one_add_le`).
 
 ## References
 
