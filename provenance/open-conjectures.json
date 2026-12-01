@@ -3,6 +3,39 @@
   "library": "OpenConjectures",
   "entries": [
     {
+      "path": "OpenConjectures/Combinatorics/BarkerSequence/Statement.lean",
+      "imported_sha256": "498526e0ae61a0f9caf25ef0af252afb95fc6fb64dc24424703e0572ba39ab03",
+      "statements": [
+        "OpenConjectures.Combinatorics.BarkerSequence.conjecture"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "2c817e975be7a95478b72a8429155ca568e1a3de",
+          "path": "FormalConjectures/Arxiv/2104.00502/BarkerSequence.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/Arxiv/2104.00502/BarkerSequence.lean",
+          "sha256": "084b802cc01efb2cfc09e7866e348c754f32d88fdcec99671ec3ed035bb45e68",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.Combinatorics.BarkerSequence.conjecture"
+        ],
+        "sources": [
+          {
+            "citation": "Jürgen Willms, A note on Barker sequences of even length, arXiv:2104.00502v1, Section1, pp.1–2.",
+            "url": "https://arxiv.org/abs/2104.00502v1"
+          }
+        ],
+        "comparison": "The alphabet is exactly the integers+1 and-1. zipWith against drop k gives the aperiodic overlapping product sum, with conditions at precisely0<k<length and absolute correlation at most1. The conjectured length bound is13. source_length_domain proves that allowing lengths0 and1 gives the same claim as the source domain n>1. Symbolic lag-one and concrete lag0/1/non-overlap tests check the representation. The attributed length13/4 examples and constant-four rejection are proved instances, not a general proof."
+      }
+    },
+    {
       "path": "OpenConjectures/Combinatorics/IncreasingTripleSequences/Statement.lean",
       "imported_sha256": "bbb956d5f3a7ed02d27a11871fae9d894a1aa994b255b822398864e450f5d798",
       "statements": [
