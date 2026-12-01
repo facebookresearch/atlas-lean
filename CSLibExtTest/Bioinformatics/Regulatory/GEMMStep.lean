@@ -42,6 +42,10 @@ example : mStep 2 (N₃ + αRescue) = ![2 / 3, 1 / 9, 2 / 9] := by
   funext j
   fin_cases j <;> norm_num [mStep, survivorWeight, N₃, αRescue, Fin.sum_univ_three]
 
+/-- Without a motif the middle event, with one read, is eliminated. -/
+example : mStep 2 (N₃ + 0) 1 = 0 :=
+  ((mStep_add_spec (αs := 2) ⟨0, by norm_num [N₃]⟩).2.2 1).2 (by norm_num [N₃])
+
 /-- With motif support the middle event survives. -/
 example : mStep 2 (N₃ + αRescue) 1 ≠ 0 := by
   rw [Ne, ((mStep_add_spec (αs := 2) ⟨0, by norm_num [N₃, αRescue]⟩).2.2 1)]
