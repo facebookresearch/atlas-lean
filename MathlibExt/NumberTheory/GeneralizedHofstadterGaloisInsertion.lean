@@ -22,6 +22,11 @@ For one iterate, we identify `hofL k m` as the predecessor of the first index at
 `hofstadterF k` exceeds `m`. This uses the recurrence for `hofstadterF` and the formula
 for `hofL` in terms of its iterates, rather than first proving the general fibre theorem.
 
+For `k ≥ 1` and every natural number `j`, the Galois connection gives the fibre of
+`(hofstadterF k)^[j]` over `n ≥ 1` as `Set.Ioc ((hofL k)^[j] (n - 1)) ((hofL k)^[j] n)`
+(`hofstadterF_iterate_preimage_eq_Ioc`); in particular, each `m ≥ 1` lies in this interval
+for `n = (hofstadterF k)^[j] m`.
+
 For $k,k' ≥ 1$ and natural numbers $j,j'$, the insertions for the two parameter pairs
 turn pointwise comparison of the $j$-fold and $j'$-fold iterates of $L_k$ and $L_{k'}$
 into reverse comparison of the corresponding iterates of $F_k$ and $F_{k'}$. They also
@@ -126,24 +131,24 @@ theorem hofstadterF_iterate_preimage_eq_Ioc {k : ℕ} (hk : 1 ≤ k) (j : ℕ) :
     (∀ n, 1 ≤ n →
       (hofstadterF k)^[j] ⁻¹' {n} = Set.Ioc ((hofL k)^[j] (n - 1)) ((hofL k)^[j] n)) ∧
       (∀ m, 1 ≤ m →
-        (hofL k)^[j] ((hofstadterF k)^[j] m - 1) < m ∧ m ≤ (hofL k)^[j] ((hofstadterF k)^[j] m)) :=
-  by
-    have hgc := (hofstadterF_hofL_galoisInsertion hk j).1
-    have hfibre (n : ℕ) (hn : 1 ≤ n) :
-        (hofstadterF k)^[j] ⁻¹' {n} = Set.Ioc ((hofL k)^[j] (n - 1)) ((hofL k)^[j] n) := by
-      ext m
-      simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_Ioc]
-      rw [← not_le, ← hgc m (n - 1), ← hgc m n]
-      omega
-    refine ⟨hfibre, fun m hm => ?_⟩
-    have hpos : 1 ≤ (hofstadterF k)^[j] m := by
-      cases j with
-      | zero => simpa only [Function.iterate_zero_apply] using hm
-      | succ j => exact (hofstadterF_iterate_basic (Nat.succ_pos j) hk).2.2.1 m hm
-    have hmem : m ∈ (hofstadterF k)^[j] ⁻¹' {(hofstadterF k)^[j] m} := by
-      simp only [Set.mem_preimage, Set.mem_singleton_iff]
-    rw [hfibre _ hpos] at hmem
-    exact Set.mem_Ioc.mp hmem
+        (hofL k)^[j] ((hofstadterF k)^[j] m - 1) < m ∧
+          m ≤ (hofL k)^[j] ((hofstadterF k)^[j] m)) := by
+  have hgc := (hofstadterF_hofL_galoisInsertion hk j).1
+  have hfibre (n : ℕ) (hn : 1 ≤ n) :
+      (hofstadterF k)^[j] ⁻¹' {n} = Set.Ioc ((hofL k)^[j] (n - 1)) ((hofL k)^[j] n) := by
+    ext m
+    simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_Ioc]
+    rw [← not_le, ← hgc m (n - 1), ← hgc m n]
+    omega
+  refine ⟨hfibre, fun m hm => ?_⟩
+  have hpos : 1 ≤ (hofstadterF k)^[j] m := by
+    cases j with
+    | zero => simpa only [Function.iterate_zero_apply] using hm
+    | succ j => exact (hofstadterF_iterate_basic (Nat.succ_pos j) hk).2.2.1 m hm
+  have hmem : m ∈ (hofstadterF k)^[j] ⁻¹' {(hofstadterF k)^[j] m} := by
+    simp only [Set.mem_preimage, Set.mem_singleton_iff]
+  rw [hfibre _ hpos] at hmem
+  exact Set.mem_Ioc.mp hmem
 
 /-- **Order of iterates of $L_k$ against order of iterates of $F_k$.** Let $F_k$ be the
 generalized Hofstadter function, let $x_k[0]\,x_k[1] \cdots$ be the fixed point, beginning with
