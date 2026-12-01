@@ -54,6 +54,7 @@ public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibMulPe
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumNegOnePowSubOdd
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumSumFibStepMul
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibStepMulAdd
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumJacobsthalMulTrib
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumNegOnePowSubEven
 
 set_option autoImplicit false
@@ -61,13 +62,6 @@ set_option autoImplicit false
 @[expose] public section
 
 namespace MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
-
-/-- **Jacobsthal numbers.** The Jacobsthal numbers are the integers $J_n$ defined by $J_0 = 0$,
-$J_1 = 1$ and $J_{n+2} = J_{n+1} + 2 J_n$ for all $n \ge 0$. -/
-def jacobsthalSeq : ℕ → ℤ
-  | 0 => 0
-  | 1 => 1
-  | n + 2 => jacobsthalSeq (n + 1) + 2 * jacobsthalSeq n
 
 /-- **Truncated convolution of the $m$-step and $(m+1)$-step Fibonacci numbers.** Write
 $F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each later
@@ -186,23 +180,6 @@ theorem_wanted sum_fibStep_mul_sub_two (m n : ℕ) (hm : 3 ≤ m)
       jacobsthalSeq (n - 1) +
         ∑ j ∈ Finset.range (n - 1), jacobsthalSeq j *
           (fibStep (m - 2) (n - j) - fibStep m (n - 2 - j))
-
-/-- **Convolution of the Jacobsthal and tribonacci numbers.** Write $J_n$ for the Jacobsthal
-numbers ($J_0 = 0$, $J_1 = 1$, $J_{n+2} = J_{n+1} + 2J_n$) and $T_n$ for the tribonacci numbers
-(the Fibonacci $3$-step numbers $F^{(3)}_n$). For every integer $n \ge 0$,
-$2 \sum_{j=0}^{n} J_j T_{n-j} = 2J_{n+1} + J_{n+2} - T_{n+3} - T_{n+1}$.
-
-The source prints this identity with a factor $1/2$ on part of the right-hand side; it is stated
-here multiplied by $2$.
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Corollary 20. -/
-theorem_wanted two_mul_sum_jacobsthal_mul_trib (n : ℕ) :
-    2 * ∑ j ∈ Finset.range (n + 1),
-        jacobsthalSeq j * fibStep 3 (n - j) =
-      2 * jacobsthalSeq (n + 1) + jacobsthalSeq (n + 2) -
-        fibStep 3 (n + 3) - fibStep 3 (n + 1)
 
 /-- **Triple convolution of Pell numbers with two consecutive Fibonacci step sequences.** Write
 $P_k$ for the Pell numbers ($P_0 = 0$, $P_1 = 1$, $P_{k+2} = 2P_{k+1} + P_k$), $F^{(s)}_k$ for
