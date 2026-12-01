@@ -1,4 +1,4 @@
-# Asymptotic bounds for binary codes
+# Asymptotic binary code rate
 
 - [Asymptotic binary code rate and the classical first bound](asymptotic-binary-code-rate.md)
 - [Hamming and Johnson variational rates](hamming-and-johnson-variational-rates.md)

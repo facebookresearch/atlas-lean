@@ -20,11 +20,20 @@ import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 /-!
 # Asymptotics of products of multinomial coefficients
 
-This module gives the limiting normalized product of multinomial coefficients and the bounds
-on its factorial-product constant.
+This module proves the normalized factorial-product limit for positive natural `k`, with
+limit `factorialProductConstant k`. The proof reuses `normalizedFactorialLog_limit`, the
+logarithmic asymptotic also used for the multinomial-product limit. The module also proves that
+for `r ≥ 2` positive natural parts the normalized product of multinomial coefficients converges,
+and bounds its constant ratio between zero and one.
 
-Source: Bernd C. Kellner, *Asymptotic Products of Binomial and Multinomial Coefficients
-Revisited*, INTEGERS 24 (2024), Article A59, Theorem 5.
+## References
+
+* Bernd C. Kellner, *Asymptotic Products of Binomial and Multinomial Coefficients Revisited*,
+  INTEGERS 24 (2024), Article A59, p. 1, equation (2); p. 2, Theorem 1, equation (3);
+  and p. 4, Theorem 5. https://math.colgate.edu/~integers/y59/y59.pdf
+* Bernd C. Kellner, *On Asymptotic Constants Related to Products of Bernoulli Numbers and
+  Factorials*, INTEGERS 9 (2009), Article A08, pp. 83–106, p. 88, Theorems 12 and 13.
+  https://math.colgate.edu/~integers/j8/j8.pdf
 -/
 
 namespace MetaMathlibExt
@@ -728,6 +737,63 @@ public theorem tendsto_prod_multinomial_div (r : ℕ) (hr : 2 ≤ r) (b : Fin r 
     dsimp only [Function.comp_apply]
     rw [← Real.log_div hp.ne' hq.ne', Real.exp_log (div_pos hp hq)]
   · exact factorialProductConstant_ratio_bounds r hr b hb
+
+/-- **Asymptotics of products of factorials of multiples.** Let $k \ge 1$ be a natural number, let
+$F_k$ be the $k$-th factorial product constant and $A$ the Glaisher–Kinkelin constant. As
+$n \to \infty$, the ratio of $\prod_{\nu=1}^{n} (k\nu)!$ to
+$$A^k (2\pi)^{1/4} \left(k e^{-3/2} n\right)^{k n(n+1)/2}
+\left(2\pi k e^{k/2-1} n\right)^{n/2} n^{(k^2+3k+1)/(12k)}$$
+tends to $F_k$.
+
+The divergent asymptotic expansion (4) of the source is not part of this statement.
+
+Source: Bernd C. Kellner, *Asymptotic Products of Binomial and Multinomial Coefficients
+Revisited*, INTEGERS 24 (2024), Article A59, equation (2), p. 1; $F_k$ is given by Theorem 1,
+equation (3), p. 2 (Kellner 2009, Theorems 12 and 13). -/
+public theorem tendsto_prod_factorial_mul_div (k : ℕ) (hk : 1 ≤ k) :
+    Tendsto (fun n : ℕ => (∏ ν ∈ Finset.Icc 1 n, ((k * ν).factorial : ℝ)) /
+        (glaisherKinkelinConstant ^ k * (2 * Real.pi) ^ ((1 : ℝ) / 4) *
+          ((k : ℝ) * Real.exp (-3 / 2) * n) ^ ((k : ℝ) * (n * (n + 1) / 2)) *
+          (2 * Real.pi * k * Real.exp ((k : ℝ) / 2 - 1) * n) ^ ((n : ℝ) / 2) *
+          (n : ℝ) ^ (((k : ℝ) ^ 2 + 3 * k + 1) / (12 * k))))
+      atTop (𝓝 (factorialProductConstant k)) := by
+  let numerator (n : ℕ) : ℝ := ∏ ν ∈ Finset.Icc 1 n, ((k * ν).factorial : ℝ)
+  let denominator (n : ℕ) : ℝ :=
+    glaisherKinkelinConstant ^ k * (2 * Real.pi) ^ ((1 : ℝ) / 4) *
+      ((k : ℝ) * Real.exp (-3 / 2) * n) ^ ((k : ℝ) * (n * (n + 1) / 2)) *
+      (2 * Real.pi * k * Real.exp ((k : ℝ) / 2 - 1) * n) ^ ((n : ℝ) / 2) *
+      (n : ℝ) ^ (((k : ℝ) ^ 2 + 3 * k + 1) / (12 * k))
+  change Tendsto (fun n => numerator n / denominator n) atTop (𝓝 (factorialProductConstant k))
+  have hk' : 0 < k := hk
+  have hk₀ : (0 : ℝ) < k := by exact_mod_cast hk'
+  have h := (normalizedFactorialLog_limit k hk').sub_const (Real.log (2 * Real.pi) / 4)
+  rw [add_sub_cancel_right] at h
+  have he := Real.continuous_exp.continuousAt.tendsto.comp h
+  rw [Real.exp_log (factorialProductConstant_pos k)] at he
+  refine he.congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  have hn₀ : (0 : ℝ) < n := by exact_mod_cast hn
+  have hA := glaisherKinkelinConstant_pos
+  have hnum : 0 < numerator n := Finset.prod_pos (fun ν _ => by positivity)
+  have hden : 0 < denominator n := by
+    dsimp only [denominator]
+    positivity
+  -- The paper's denominator includes both the common scale and the constant factor.
+  have hlog : Real.log (denominator n) = Real.log (factorialProductComparison k n) +
+      k * commonLogScale n + Real.log (2 * Real.pi) / 4 := by
+    rw [log_factorialProductComparison k n hk' hn]
+    dsimp only [denominator, commonLogScale]
+    simp (disch := positivity) only [Real.log_mul, Real.log_pow, Real.log_rpow, Real.log_exp]
+    field_simp
+    ring
+  have hlogNum : Real.log (numerator n) =
+      ∑ ν ∈ Finset.Icc 1 n, Real.log ((k * ν).factorial : ℝ) :=
+    Real.log_prod (fun ν _ => by positivity)
+  dsimp only [Function.comp_apply]
+  rw [← Real.exp_log (div_pos hnum hden), Real.log_div hnum.ne' hden.ne', hlogNum, hlog]
+  congr 1
+  unfold normalizedFactorialLog
+  ring
 
 end
 
