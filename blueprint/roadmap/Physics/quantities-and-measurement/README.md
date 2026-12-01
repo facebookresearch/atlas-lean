@@ -11,3 +11,4 @@ Physical quantities and their dimensions in the International System of Quantiti
 - [Noise and phase-sensitive detection](noise-and-phase-sensitive-detection/README.md)
 - [Radiation counting and detector response](radiation-counting-and-detector-response/README.md)
 - [Spectral and diffraction observables](spectral-and-diffraction-observables/README.md)
+- [Colorimetry](colorimetry/README.md)
