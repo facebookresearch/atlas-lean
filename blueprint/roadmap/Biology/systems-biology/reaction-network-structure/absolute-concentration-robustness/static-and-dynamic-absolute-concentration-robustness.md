@@ -15,7 +15,7 @@
 3. A globally attracting positive steady state makes every variable a full basin dynamic ACR variable. Conversely, if every variable is dynamic ACR, the system has a globally attracting positive steady state, so every variable is full basin dynamic ACR.
 4. Let $x_i$ be dynamic ACR with value $a_i^*$, and let $\mathcal{B}$ be the set of positive steady states. Then $x_i$ is static ACR with value $a_i^*$ iff $\varnothing\ne\mathcal{B}$ and every point of $\mathcal{B}$ is compatible with $\{x_i=a_i^*\}$.
 
-Static ACR is neither necessary nor sufficient for the long-run, initial-condition-independent robustness that experiments measure. Two one-species networks show this. In $2A\xrightarrow{k'}3A$, $A\xrightarrow{k}0$ (so $\dot a=a(k'a-k)$), the unique positive steady state $a=k/k'$ is static ACR but repelling, so the system is not dynamic ACR. In $0\rightleftharpoons A$, the steady state is globally attracting, so the system is both static and full basin dynamic ACR.
+Static ACR alone does not give the long-run, initial-condition-independent robustness that experiments measure, as the following one-species network shows; the second network has both properties (for a network with dynamic ACR that lacks static ACR, see Section 4.4 of the source, which has more than one species). In $2A\xrightarrow{k'}3A$, $A\xrightarrow{k}0$ (so $\dot a=a(k'a-k)$), the unique positive steady state $a=k/k'$ is static ACR but repelling, so the system is not dynamic ACR. In $0\rightleftharpoons A$, the steady state is globally attracting, so the system is both static and full basin dynamic ACR.
 
 ## Expansion
 

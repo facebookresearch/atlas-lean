@@ -19,7 +19,7 @@ $$\lim_{t\to\infty}\mathbb{E}[\alpha_{\mathrm{weak}}(t)] \approx n(1-p)\,(1-q)^{
 
 which the source offers as a lower bound for the final expected number of never-infected individuals under the original individual-testing algorithm. The dynamic Dorfman-type algorithm randomly partitions the non-isolated individuals into $T/2$ groups, runs the $T/2$ group tests, and individually tests $T/2$ individuals drawn from positive groups. Its weak version discards the group results, partitions all $n$ individuals, and so amounts to testing $T/2$ uniformly chosen individuals; for it the same approximation holds with $T/n$ replaced by $T/(2n)$ under $(1 - \frac{T}{2n})(1 + nq(1-p)) < 1$, offered as a lower bound for the original Dorfman-type algorithm.
 
-The stability conditions say that testing must remove infected individuals faster than the per-step reproduction factor $1 + nq(1-p)$ creates them; otherwise the epidemic is not brought under control.
+The stability conditions say that testing must remove infected individuals faster than the per-step reproduction factor $1 + nq(1-p)$ creates them; otherwise the source's approximation gives $\lim_{t\to\infty}\mathbb{E}[\alpha_{\mathrm{weak}}(t)] \approx 0$ (proof of Theorem 2): essentially every individual is infected before the epidemic is brought under control.
 
 ## Expansion
 

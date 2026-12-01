@@ -25,8 +25,8 @@ For elementary reactions the constants are explicit: linear propensities $w_r = 
 
 ## Expansion
 
-Polynomial propensities are not globally Lipschitz, so standard SDE theory does not apply; the assumptions replace global Lipschitz bounds by growth conditions in a conserved-mass-like norm $\|x\|_l$ and one-sided bounds that allow the dissipative nonlinearities typical of bimolecular chemistry. Moment bounds come from Dynkin's formula applied to $\|x\|_l^p$, and uniqueness and continuity come from a coupling in which both processes are driven by the same Poisson random measure, so that their difference only jumps when the thinned propensities disagree. Cubic autocatalysis violates the bounded-growth assumption, and its second moment indeed explodes in finite time.
+Polynomial propensities are not globally Lipschitz, so standard SDE theory does not apply; the assumptions replace global Lipschitz bounds by growth conditions in a conserved-mass-like norm $\|x\|_l$ and one-sided bounds that allow the dissipative nonlinearities typical of bimolecular chemistry. Moment bounds come from Dynkin's formula applied to $\|x\|_l^p$, and uniqueness and continuity come from a coupling in which both processes are driven by the same Poisson random measure, so that their difference only jumps when the thinned propensities disagree. Cubic propensities can violate assumption 2 even with zero drift: in the source's Example 4.2 ($3X \to X$, $3X \to 4X$, so bounded growth holds) the second moment explodes in finite time whenever $X_0 \ge 3$ (Proposition 4.1).
 
 ## Sources
 
-- Stefan Engblom, "On the Stability of Stochastic Jump Kinetics", Applied Mathematics 05 (2014), 3217–3239, <https://doi.org/10.4236/am.2014.519300>; numbering as in arXiv:1202.3892: Assumption 4.1, Propositions 3.5–3.6 and 4.2, Theorems 4.5 and 4.7–4.12, Corollary 4.11.
+- Stefan Engblom, "On the Stability of Stochastic Jump Kinetics", Applied Mathematics 05 (2014), 3217–3239, <https://doi.org/10.4236/am.2014.519300>; numbering as in arXiv:1202.3892: Assumption 4.1, Propositions 3.5–3.6 and 4.2, Theorems 4.5 and 4.7–4.12, Corollary 4.11, Example 4.2 and Proposition 4.1.

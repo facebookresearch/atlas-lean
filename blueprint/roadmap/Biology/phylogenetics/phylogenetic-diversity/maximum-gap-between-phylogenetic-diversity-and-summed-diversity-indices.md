@@ -10,10 +10,12 @@ $$\Delta_\varphi(Y) = PD(Y) - \sum_{x \in Y} \varphi(x), \qquad \varphi \in \{FP
 
 is generally positive.
 
-**Theorem.** Let $1 \le k \le n - 1$ and $m > 0$. Over all trees with $L(\mathcal T, \ell) = m$ and all $Y$ with $|Y| = k$:
+**Theorem.** Let $2 \le k \le n - 1$ and $m > 0$. Over all trees with $L(\mathcal T, \ell) = m$ and all $Y$ with $|Y| = k$:
 
 1. $\max \Delta_{FP}(Y) = m\left(1 - \dfrac{1}{n - k + 1}\right)$, attained exactly when some edge $e = (u, v)$ carries all the length $m$, $X \setminus Y$ lies below $v$, and exactly one leaf of $Y$ lies below $v$.
 2. $\max \Delta_{ES}(Y) = m\left(1 - \dfrac{1}{2^{n-k}}\right)$, attained exactly when some edge $e = (u, v)$ carries all the length $m$, $X \setminus Y$ forms a chain (caterpillar spine) whose first parent is $v$, and $Y$ has a leaf below $v$.
+
+*Remark (range of $k$).* Theorems 4.1 and 4.2 of the source print $1 \le k \le n - 1$. At $k = 1$ both characterizations need an edge $(u, v)$ with all of $X$ below $v$, which a tree whose root has out-degree two (no root edge) does not have, so neither maximum is attained; for example, for $n = 2$ and $k = 1$, $\Delta_{FP} = \Delta_{ES} = 0$ for every tree.
 
 ## Expansion
 
