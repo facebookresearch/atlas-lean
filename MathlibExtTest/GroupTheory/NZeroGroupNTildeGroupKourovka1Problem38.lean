@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.GroupTheory.InvolutionFreeQuotientKourovka18Problem94
+import MathlibExt.GroupTheory.NZeroGroupNTildeGroupKourovka1Problem38
 import Mathlib.GroupTheory.IndexNormal
 import Mathlib.GroupTheory.SpecificGroups.Dihedral
 import Mathlib.Tactic.FinCases
@@ -78,7 +78,8 @@ example : ∃ S : Set (Subgroup (DihedralGroup 4)),
     rintro (_ | _ | i)
     · exact normal_subgroupOf
     · exact hV
-    · exact (normal_subgroupOf_iff le_rfl).2 fun x y hx hy ↦ C.mul_mem (C.mul_mem hy hx) (C.inv_mem hy)
+    · exact (normal_subgroupOf_iff le_rfl).2
+        fun x y hx hy ↦ C.mul_mem (C.mul_mem hy hx) (C.inv_mem hy)
   exact ⟨_, IsNormalSystem.of_antitone K hK rfl hstep, by
     exact Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ ⟨2, rfl⟩)⟩
 

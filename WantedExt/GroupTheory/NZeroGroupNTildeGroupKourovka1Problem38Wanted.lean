@@ -19,7 +19,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 public import Mathlib.Order.CompletePartialOrder
-public import MathlibExt.GroupTheory.InvolutionFreeQuotientKourovka18Problem94
+public import MathlibExt.GroupTheory.NZeroGroupNTildeGroupKourovka1Problem38
 
 @[expose] public section
 
@@ -38,10 +38,6 @@ Theory of Groups (Springer GTM 62, 1979), §22.1, the book the Notebook cites fo
 with normal jumps, the Notebook's normal system). The Archive's answer exhibits free groups, which
 have central systems and so are `N⁰`-groups, but are not `Ñ`-groups.
 -/
-
-
-
-
 
 
 end MathlibExt.GroupTheory.NZeroGroupNTildeGroupKourovka1Problem38Wanted
