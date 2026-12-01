@@ -4,7 +4,7 @@ When voters with strict weak orders over three candidates are drawn independentl
 
 ## Idea
 
-If two candidates are not tied in the population, the law of large numbers makes the sample majority agree with the population on that pair with probability tending to one, and transitivity of the population majority leaves no cycle that is compatible with the population's strict pairwise preferences. So large-sample cycles can only come from a culture of indifference, where every pair is tied. Tsetlin, Regenwetter and Grofman go on to show that among those cultures the impartial culture maximizes the limiting cycle probability; that second step uses the normal approximation of the multinomial distribution and is not stated here.
+If two candidates are not tied in the population, the law of large numbers makes the sample majority agree with the population on that pair with probability tending to one, and transitivity of the population majority leaves no cycle that is compatible with the population's strict pairwise preferences. So large-sample cycles can only come from a culture of indifference, where every pair is tied. The source's further results on cultures of indifference are not stated here.
 
 ## Statements
 

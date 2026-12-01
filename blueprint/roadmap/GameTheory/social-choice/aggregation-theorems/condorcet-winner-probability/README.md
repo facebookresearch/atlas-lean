@@ -4,7 +4,7 @@ In a three-candidate election decided pairwise by a rule $f : \{-1, 1\}^n \to \{
 
 ## Idea
 
-Each voter's ranking gives a triple of pairwise votes that are not all equal, and there is a Condorcet winner exactly when the three pairwise outcomes are not all equal. Expanding the not-all-equal predicate in the Fourier basis turns this probability into pairwise correlations of the outcomes, and under impartial culture the votes for two different pairs are $(-1/3)$-correlated. So the chance of avoiding the Condorcet paradox is governed by the noise stability of the rule, the link behind Kalai's Fourier-analytic proof of Arrow's theorem and its quantitative versions; it makes [Arrow's impossibility theorem](../../arrow-s-impossibility-theorem/README.md) a statement about noise stability.
+Each voter's ranking gives a triple of pairwise votes that are not all equal, and there is a Condorcet winner exactly when the three pairwise outcomes are not all equal. Expanding the not-all-equal predicate in the Fourier basis turns this probability into pairwise correlations of the outcomes, and under impartial culture the votes for two different pairs are $(-1/3)$-correlated. So the chance of avoiding the Condorcet paradox is governed by the noise stability of the rule. For the deterministic counterpart, see [Arrow's impossibility theorem](../../arrow-s-impossibility-theorem/README.md).
 
 ## Statements
 
