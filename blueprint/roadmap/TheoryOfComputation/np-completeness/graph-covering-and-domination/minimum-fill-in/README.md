@@ -5,6 +5,8 @@
 - [Well-formed MINIMUM FILL-IN instances](well-formed.md)
 - [Feasible MINIMUM FILL-IN instances](minimum-fill-in-feasible.md)
 - [The MINIMUM FILL-IN (CHORDAL COMPLETION) problem](minimum-fill-in-dec.md)
+- [MINIMUM FILL-IN (CHORDAL COMPLETION) belongs to NP](minimum-fill-in-mem-np.md)
+- [SAT reduces to MINIMUM FILL-IN (CHORDAL COMPLETION)](sat-dec-poly-many-one-red-minimum-fill-i.md)
 - [MINIMUM FILL-IN (CHORDAL COMPLETION) is NP-complete](minimum-fill-in-np-complete.md)
 - [Instances of DIRECTED ELIMINATION ORDERING](directed-elimination-ordering-instance.md)
 - [Digraph of an arc list](digraph-of-arcs.md)
