@@ -215,9 +215,4 @@ theorem pairsOptimumOne_holds : pairsOptimumOne := by
       _ = 1 * (X.card : ℝ) := (one_mul _).symm
       _ < c * (X.card : ℝ) := mul_lt_mul_of_pos_right hlt hXpos
 
-/-- **Strict sparsity is sharp for pairs.** No real constant greater than `1` forces
-property B under the sparsity criterion for families whose members have size at least two. -/
-theorem not_sparseImpliesPropertyB_two_of_one_lt {c : ℝ} (hc : 1 < c) :
-    ¬ SparseImpliesPropertyB 2 c := fun h ↦ (not_le_of_gt hc) (pairsOptimumOne_holds.2 h)
-
 end MathlibExt.GraphTheory.ErdosProblem1022Wanted
