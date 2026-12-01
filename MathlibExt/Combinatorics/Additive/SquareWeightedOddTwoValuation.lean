@@ -99,18 +99,19 @@ public theorem squareSet_constants_odd_twoValuation (n : ℕ) (hn : 0 < n)
   · apply le_antisymm
     · change weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n) ≤ ((2 : ℕ) : ℕ∞)
       apply weightedDavenport_le
-      intro s hs hfree
+      intro s hs
       let S (i : Fin 2) := s.get (finCongr hs.symm i)
       obtain ⟨i, j, hij, hsum⟩ := pairBlock S
       let e : Fin 2 ↪ Fin s.length := (finCongr hs.symm).toEmbedding
       let I := Finset.Icc i j
       have hI : I.Nonempty := ⟨i, Finset.mem_Icc.mpr ⟨le_rfl, hij⟩⟩
-      apply hfree (I.map e) hI.map (fun _ => d) (fun _ _ => hd)
+      refine not_isWeightedZeroSumFree_iff.mpr ⟨I.map e, hI.map, fun _ => d, fun _ _ => hd, ?_⟩
       rw [Finset.sum_map]
       simp only [nsmul_eq_mul]
       exact hsum
     · have hfree : IsWeightedZeroSumFree (zmodWeightReps (squareSet n)) [(1 : ZMod n)] := by
-        intro I hI a ha
+        by_contra h
+        obtain ⟨I, hI, a, ha, hsum⟩ := not_isWeightedZeroSumFree_iff.mp h
         obtain ⟨i, hi⟩ := hI
         have hIsingle : I = {i} := by
           ext x
@@ -118,7 +119,7 @@ public theorem squareSet_constants_odd_twoValuation (n : ℕ) (hn : 0 < n)
           rw [hxi]
           simp [hi]
         have hai := (mem_squareSet_iff.mp (mem_zmodWeightReps.mp (ha i hi)).2).1
-        simpa [hIsingle, nsmul_eq_mul] using hai
+        exact hai (by simpa [hIsingle, nsmul_eq_mul] using hsum)
       exact (ENat.add_one_le_iff (by simp : (1 : ℕ∞) ≠ ⊤)).mpr (lt_weightedDavenport hfree)
   · intro k hk
     obtain ⟨hk₀, hk⟩ := mem_weightedConsecutiveDefiningSet.mp hk
