@@ -6,7 +6,7 @@ Let $\mu$ be a finite positive Borel measure on $\mathbb R^3$ (the mass distribu
 
 $$I_x = \int (y^2+z^2)\,d\mu,\qquad I_y = \int (x^2+z^2)\,d\mu,\qquad I_z = \int (x^2+y^2)\,d\mu.$$
 
-In general $I_x + I_y - I_z = 2\int z^2\,d\mu \ge 0$. Hence $I_z = I_x + I_y$ if and only if $\mu$ is concentrated on the plane $z = 0$ (that is, $\mu(\{z\ne0\})=0$). Example: a uniform disc of mass $M$ and radius $R$ in that plane has $I_z = MR^2/2$, so by symmetry each diameter gives $MR^2/4$.
+In general $I_x + I_y - I_z = 2\int z^2\,d\mu \ge 0$. Hence $I_z = I_x + I_y$ if and only if $\mu$ is concentrated on the plane $z = 0$ (that is, $\mu(\{z\ne0\})=0$). Example: for a uniform disc of mass $M$ and radius $R$ in the plane $z=0$, centered at the origin, $I_z=MR^2/2$. The $x$- and $y$-axes are diameters, so by rotational symmetry $I_x=I_y=MR^2/4$.
 
 ## Depends on
 
