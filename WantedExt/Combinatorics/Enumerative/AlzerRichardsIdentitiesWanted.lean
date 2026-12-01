@@ -21,6 +21,7 @@ public import MathlibExt.Combinatorics.Enumerative.AlzerRichardsEvenBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.AlzerRichardsFubiniIdentity
 public import MathlibExt.Combinatorics.Enumerative.AlzerRichardsHypergeometricSum
 public import MathlibExt.Combinatorics.Enumerative.AlzerRichardsIdentities
+public import MathlibExt.Combinatorics.Enumerative.AlzerRichardsOddBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.AlzerRichardsReciprocalSum
 public import MathlibExt.Combinatorics.Enumerative.AlzerRichardsSabarIdentity
 public import MathlibExt.Combinatorics.Enumerative.AlzerRichardsSignedStirlingSum
@@ -71,27 +72,6 @@ theorem_wanted sum_eulerNumber_mul_sum_centralPowerSum {n : ℕ} (hn : 1 ≤ n)
         ∑ ν ∈ range (n + 2), ((n + 1).choose ν : ℚ) * T ν (n - k) +
       (2 ^ (n + 1) - 1) * ((if n % 2 = 1 then 0 else chapter5EulerEven (n / 2) : ℤ) : ℚ) =
     ∑ k ∈ range (n + 1), ((n + 1).choose (k + 1) : ℚ) * T k n
-
-/-- **Closed form of the Alzer–Richards binomial sum for odd $m$.** Let $m$ be an odd positive
-integer and $x$ a complex number, and write $\binom{z}{k} = z(z-1)\cdots(z-k+1)/k!$ for complex
-$z$. Put
-$$
-S(x) = \sum_{k=0}^{(m-1)/2} \frac{\binom{m-k}{k} \binom{m+x}{m-k}}{2^{2k} \binom{k-m/2-1}{k}}.
-$$
-If $x \ne (1-m)/2$, then $S(x) = \frac{x}{x+(m-1)/2} \binom{x+m}{m}$; if $x = (1-m)/2$, then
-$S(x) = \frac{(-1)^{(m-1)/2} (m+1)}{2^m \binom{m/2}{(m-1)/2}}$.
-
-Source: Horst Alzer and Kendall C. Richards, *Extensions of Some Combinatorial Identities and
-Various Related Results*, INTEGERS 25 (2025), Article A61, Corollary 2 (ii), Equation (20). -/
-theorem_wanted sum_choose_mul_choose_div_choose_of_odd {m : ℕ} (hmo : Odd m) (x : ℂ) :
-    (x ≠ (1 - (m : ℂ)) / 2 →
-      ∑ k ∈ range (m / 2 + 1), ((m - k).choose k : ℂ) * Ring.choose ((m : ℂ) + x) (m - k) /
-          (2 ^ (2 * k) * Ring.choose ((k : ℂ) - m / 2 - 1) k) =
-        x / (x + ((m : ℂ) - 1) / 2) * Ring.choose (x + m) m) ∧
-    (x = (1 - (m : ℂ)) / 2 →
-      ∑ k ∈ range (m / 2 + 1), ((m - k).choose k : ℂ) * Ring.choose ((m : ℂ) + x) (m - k) /
-          (2 ^ (2 * k) * Ring.choose ((k : ℂ) - m / 2 - 1) k) =
-        (-1 : ℂ) ^ ((m - 1) / 2) * (m + 1) / (2 ^ m * Ring.choose ((m : ℂ) / 2) ((m - 1) / 2)))
 
 /-- **Closed form of the shifted Alzer–Richards binomial sum.** Let $m \ge 1$ be an integer and
 $x$ a complex number, write $\binom{z}{k} = z(z-1)\cdots(z-k+1)/k!$ for complex $z$, and assume

@@ -56,6 +56,7 @@ public import Mathlib.Data.Set.Finite.Basic
 public import MathlibExt.NumberTheory.JosephusFixedPointIff
 public import MathlibExt.NumberTheory.JosephusFixedSuccCases
 public import MathlibExt.NumberTheory.JosephusHighExtremal
+public import MathlibExt.NumberTheory.JosephusLinearStepBound
 public import MathlibExt.NumberTheory.JosephusWrapAround
 public import MathlibExt.NumberTheory.JosephusExtremalTwoMulSub
 public import MathlibExt.NumberTheory.JosephusJosephusAddEqOfLe
@@ -85,25 +86,6 @@ theorem_wanted josephus_add_eq_sub_of_minimal (k n m : ℕ)
     (hwrap : MetaMathlibExt.josephus k n + k * m ≤ 2 * (n + m)) :
     MetaMathlibExt.josephus k (n + m) =
       MetaMathlibExt.josephus k n + k * m - (n + m)
-
-/-- **Linear-step bound at a low extremal point.** Let $k \ge 2$ and $n$ be natural numbers, let
-$J_k$ be the Josephus function, write $j = J_k(n+1)$, and suppose $j \le k - 1$. Then for every
-natural number $m$, $j + km \le n + 1 + m$ holds if and only if
-$m \le \lfloor (n - (j - 1)) / (k - 1) \rfloor$. Moreover, if $k - 2 + j \le n$, then
-$\lfloor (n - (j - 1)) / (k - 1) \rfloor \ge 1$.
-
-Since $1 \le J_k(n+1) \le n + 1$, the hypothesis says $j \in [1, k - 1]$, that is, $n + 1$ is a
-low extremal point in the paper's sense, and none of the subtractions above is truncated.
-
-Source: Yunier Bello-Cruz and Roy Quintero-Contreras,
-"Analytical Study and Efficient Evaluation of the
-Josephus Function", Lemma 8. -/
-theorem_wanted shift_le_iff_le_div (k n : ℕ) (hk : 2 ≤ k)
-    (hj : MetaMathlibExt.josephus k (n + 1) ≤ k - 1) :
-    (∀ m : ℕ, MetaMathlibExt.josephus k (n + 1) + k * m ≤ n + 1 + m ↔
-      m ≤ (n - (MetaMathlibExt.josephus k (n + 1) - 1)) / (k - 1)) ∧
-    (k - 2 + MetaMathlibExt.josephus k (n + 1) ≤ n →
-      1 ≤ (n - (MetaMathlibExt.josephus k (n + 1) - 1)) / (k - 1))
 
 /-- **The Josephus function has infinitely many fixed points.** For every natural number
 $k \ge 2$, the set of natural numbers $n$ with $J_k(n) = n$ is infinite, where $J_k$ is the
@@ -139,7 +121,7 @@ theorem_wanted josephus_next_high_extremal (k ne : ℕ) (hk : 2 ≤ k) (hne : 2 
       ∀ n, ne + 1 ≤ n → n ≤ ne' →
         (MetaMathlibExt.josephus k n : ℤ) = k * ((n : ℤ) - ne') + MetaMathlibExt.josephus k ne'
 
-/-- **Corollary 11** (first two formulas): for a low extremal point `ň ≥ 2k - 3`, with
+/-- **Corollary 11** (first two formulas): for `k ≥ 2` and a low extremal point `ň ≥ 2k - 3`, with
 `ř = ň mod (k - 1)` and `č = 1` if `ř < J_k(ň)`, else `0`, the next low extremal
 point is `ň' = (kň - ř)/(k - 1) - č + 1`, with
 `J_k(ň') = k - ň' + J_k(ň) + k⌊(ň - J_k(ň))/(k - 1)⌋`. The corollary's last

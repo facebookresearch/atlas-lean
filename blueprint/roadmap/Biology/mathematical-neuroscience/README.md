@@ -1,6 +1,6 @@
 # Mathematical neuroscience
 
-Models of excitable membranes and neurons: the Nernst potential and passive cable theory, the Hodgkin–Huxley and FitzHugh–Nagumo equations, integrate-and-fire neurons and Wilson–Cowan models of neural populations.
+Models of excitable membranes and neurons: the Nernst potential and passive cable theory, the Hodgkin–Huxley and FitzHugh–Nagumo equations, integrate-and-fire neurons and Wilson–Cowan models of neural populations. Also coupled biological oscillators and their synchronization, Hopfield and other attractor networks, neural field models, neural coding, and first-passage times of neuron models.
 
 - [Nernst potential and the steady-state cable equation](nernst-potential-and-the-steady-state-cable-equa/README.md)
 - [Ott–Antonsen ansatz for the continuum Kuramoto model](ott-antonsen-ansatz-for-the-continuum-kuramoto-m/README.md)
@@ -18,6 +18,9 @@ Models of excitable membranes and neurons: the Nernst potential and passive cabl
 - [Wilson–Cowan neural population model](wilson-cowan-neural-population-model/README.md)
 - [Cohen–Grossberg competitive neural networks](cohen-grossberg-competitive-neural-networks/README.md)
 - [Coupled biological oscillators](coupled-oscillators/README.md)
+- [Hopfield networks](hopfield-networks/README.md)
+- [Excitable membrane models](excitable-membrane-models/README.md)
+- [Neural coding](neural-coding/README.md)
 
 - [Neural fields, rate networks and oscillators](neural-fields-rate-networks-and-oscillators/README.md)
 - [Spiking neurons, coding, learning and control](spiking-neurons-coding-learning-and-control/README.md)
