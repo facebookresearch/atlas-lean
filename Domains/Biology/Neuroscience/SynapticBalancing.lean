@@ -175,8 +175,8 @@ Nonnegative coefficients and a positive exponent give the synaptic cost model. -
     (h : Fin n → ℝ) (i : Fin n) : ℝ :=
   (∑ j, edgeCost J α p h i j) - ∑ j, edgeCost J α p h j i
 
-/-- The edge cost from the rescaled recurrent matrix is its original coefficient times
-an exponential of the log-gain difference, including for zero or negative recurrent weights. -/
+/-- The rescaled edge cost equals its cost at zero log gain, `α i j * |J i j| ^ p`,
+times `Real.exp (p * (h j - h i))`, including for zero or negative recurrent weights. -/
 public theorem edgeCost_eq {n : ℕ} (J α : Matrix (Fin n) (Fin n) ℝ) (p : ℝ)
     (h : Fin n → ℝ) (i j : Fin n) :
     edgeCost J α p h i j = α i j * |J i j| ^ p * Real.exp (p * (h j - h i)) := by
