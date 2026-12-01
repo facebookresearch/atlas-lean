@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.Geometry.Manifold.RiemannSurface.Multiplicity
 
+import MathlibExt.Topology.OpenPartialHomeomorph.NhdsNE
+
 /-!
 # Identity theorem for holomorphic maps between one-dimensional complex manifolds
 
