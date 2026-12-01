@@ -15,7 +15,7 @@ public import MathlibExt.NumberTheory.QuadraticForms.BinaryThetaCompletedBound
 
 For fixed `s`, the entire part `Λ₀(w, s)` of the completed Epstein zeta function of
 `|m + nw|²/Im w` depends continuously on `w` in the upper half-plane. It is written here as a
-function `MetaMathlibExt.binaryThetaΛ₀ w s` defined for all `w`, equal to the `Λ₀` of main's
+function `MetaMathlibExt.binaryThetaΛ₀ w s` defined for all `w`, equal to the `Λ₀` of
 `binaryThetaFEPair w` for `Im w > 0`.
 
 ## Proof
