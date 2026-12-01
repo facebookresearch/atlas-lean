@@ -10,7 +10,7 @@ and $p_N(i)$ is the probability of absorption at $N$ (fixation of $A$) from $i$.
 
 $$ \frac{1-\rho^i}{1-\rho^N}\le p_N(i)\le\frac{1-\theta^i}{1-\theta^N}\qquad\text{for all }N\ge N_0,\ 1\le i\le N-1. $$
 
-Both bounds have the form of the Moran fixation probability $(1-r^{-i})/(1-r^{-N})$ for a constant fitness ratio, so the frequency-dependent chain is sandwiched between two constant-selection benchmarks. Consequently $\liminf_{N\to\infty}p_N(i)>0$ for each fixed $i$, and $p_N(i_N)\to1$ whenever $i_N\to\infty$. For each fixed $N\ge N_0$, $p_N(i)$ is strictly increasing in $i$; and on the parameter domain $w\in(0,1)$, $a>c>0$, $b>d>0$ it is a differentiable function of $(a,b,c,d,w)$, strictly increasing in $w$ and $b$ and strictly decreasing in $c$ (Corollary 8).
+Both bounds have the form of the Moran fixation probability $(1-r^{-i})/(1-r^{-N})$ for a constant fitness ratio, so the frequency-dependent chain is sandwiched between two constant-selection benchmarks. Consequently $\liminf_{N\to\infty}p_N(i)>0$ for each fixed $i$, and $p_N(i_N)\to1$ whenever $i_N\to\infty$. For each fixed $N\ge N_0$, $p_N(i)$ is strictly increasing in $i$; and on the parameter domain $w\in(0,1)$, $a>c>0$, $b>d>0$ it has partial derivatives in each of $a,b,c,d,w$, with $\partial p_N(i)/\partial w>0$, $\partial p_N(i)/\partial b>0$ and $\partial p_N(i)/\partial c<0$, and, for $N\ge3$, also $\partial p_N(i)/\partial a>0$ and $\partial p_N(i)/\partial d<0$ (Corollary 8; Corollary 3.7(i) of the arXiv text).
 
 ## Depends on
 
@@ -19,6 +19,8 @@ Both bounds have the form of the Moran fixation probability $(1-r^{-i})/(1-r^{-N
 ## Expansion
 
 The key step is a one-step exponential-moment inequality: for these $\rho,\theta$, $E[\rho^{X_{t+1}}\mid X_t=i]\le\rho^i$ and $E[\theta^{X_{t+1}}\mid X_t=i]\ge\theta^i$ for every interior $i$, using the binomial generating function $(1-\xi(1-x))^N$ and the bounds on $g_N/f_N$. Hence $\rho^{X_t}$ is a bounded supermartingale and $\theta^{X_t}$ a bounded submartingale. Optional stopping at the absorption time gives $\rho^i\ge p_N(i)\rho^N+1-p_N(i)$ and the reverse inequality for $\theta$, which rearrange to the two bounds. Monotonicity in $i$ comes from a coupling of binomial processes driven by ordered success probabilities.
+
+Two misprints of the arXiv text are corrected on this page. First, its Assumption 1′ is printed as $w>0$, $a>b$, $c>d$, while the domain $D$ of its Corollary 3.7 and the strict dominance of $A$ that it derives from the standing assumption are $a>c$ and $b>d$; the printed form does not imply the standing assumption (for $a=2$, $b=1$, $c=3$, $d=1/2$ it holds, yet $g_N(N-1)/f_N(N-1)\to(1+2w)/(1+w)>1$). Second, after its Lemma 3.3 it calls $\rho^{X_t}$ a submartingale and $\theta^{X_t}$ a supermartingale; the inequalities of that lemma make $\rho^{X_t}$ a supermartingale and $\theta^{X_t}$ a submartingale, which is what the optional stopping inequalities written right after it use.
 
 ## Sources
 

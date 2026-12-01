@@ -20,7 +20,7 @@ d(x^*, \hat x_k) \le C \Big( \frac{\log k}{\alpha_k \sqrt{k}} + \alpha_k^{1/(m-1
 $$
 
    choosing $\alpha_k$ optimally gives $d(x^*, \hat x_k) = O\big(\log k / k^{1/(4m)}\big)$.
-3. *(Jukes–Cantor.)* Under the Jukes–Cantor model the bound holds with $m = 2$ and explicit constants polynomial in $n$ (with exponents depending on $g$ and $f$), and for $0 < \nu < 1/4$ a sequence length $k$ of order $\big[f^{-2} n^4 \operatorname{polylog} + \beta(n,g,f)^2 f^{-2}\big]^{4/(1 - 4\nu)}$ suffices to recover the topology $\tau^*$ with probability at least $1 - \delta$; with $f$ replaced by any $t_0 > 0$, the estimator recovers every edge longer than $t_0$.
+3. *(Jukes–Cantor.)* Under the Jukes–Cantor model the bound holds with $m = 2$ and explicit constants polynomial in $n$ (with exponents depending on $g$ and $f$), and, with the tuning sequence $\alpha_k = k^{-1/4}$ (the choice made in Section 6.2 before Theorems 6.2 and 6.3), for $0 < \nu < 1/4$ a sequence length $k$ of order $\big[f^{-2} n^4 \operatorname{polylog} + \beta(n,g,f)^2 f^{-2}\big]^{4/(1 - 4\nu)}$ suffices to recover the topology $\tau^*$ with probability at least $1 - \delta$; with the same $\alpha_k$ and the factors $f^{-2}$ in this length replaced by $t_0^{-2}$ for any $t_0 > 0$, the estimator recovers every edge longer than $t_0$.
 
 ## Proof depends on
 
