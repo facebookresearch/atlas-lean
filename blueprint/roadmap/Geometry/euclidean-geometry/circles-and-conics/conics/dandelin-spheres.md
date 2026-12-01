@@ -20,7 +20,7 @@ None among the pages; the cone, the plane and the ellipse are defined in the sta
 
 ## Proof depends on
 
-- [Focus–directrix property of the ellipse](ellipse-focus-directrix.md): the directrices of a section that is not a circle, named in the proof sketch. The rest of the proof sketch uses the equality of tangent segments from a point to a sphere, which Mathlib proves in any dimension.
+None among the pages; Dandelin's argument in the proof sketch uses the equality of tangent segments from a point to a sphere, which Mathlib proves in any dimension.
 
 ## Sources
 

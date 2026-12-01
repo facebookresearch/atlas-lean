@@ -6,8 +6,7 @@ In words: if one closed $n$-gon is inscribed in $C$ and circumscribed about $D$,
 
 ## Depends on
 
-- [Euler's theorem on the circumcenter–incenter distance](../triangle-geometry/euler-oi.md): the condition for $n = 3$ named after the statement.
-- [Fuss's theorem](../polygons/tangential-and-bicentric-quadrilaterals/fuss-theorem.md): the condition for $n = 4$ named after the statement.
+None among the pages; Poncelet paths are defined in the statement.
 
 ## Proof depends on
 

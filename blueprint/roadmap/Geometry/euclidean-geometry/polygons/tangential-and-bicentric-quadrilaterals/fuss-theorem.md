@@ -10,7 +10,7 @@ Proof sketch: the classical proof combines the angle bisectors through $I$, the 
 
 ## Depends on
 
-- [Euler's theorem on the circumcenter–incenter distance](../../triangle-geometry/euler-oi.md): the triangle analogue named after the statement.
+None among the pages; bicentric quadrilaterals are defined in the statement.
 
 ## Proof depends on
 

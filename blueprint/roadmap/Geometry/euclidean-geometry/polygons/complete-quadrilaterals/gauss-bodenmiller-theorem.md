@@ -8,7 +8,7 @@ Proof sketch: let $H$ be the orthocenter of the triangle of three of the lines, 
 
 ## Depends on
 
-- [Newton–Gauss line](newton-gauss-line.md): the remark after the statement derives it from the theorem.
+None among the pages; the circles and the sets $L_{ij}$ are defined in the statement.
 
 ## Proof depends on
 
