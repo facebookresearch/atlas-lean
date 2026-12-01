@@ -12,7 +12,6 @@ import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
 public import MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientInversePsiThreeDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.Overpartition
-public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanPsiFChi
 
 /-!
 # Congruences for `spt2‾(n)` (statements)

@@ -12,7 +12,6 @@ public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
 public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.Ramanujan
 import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
 import MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
-import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRamanujanPsiPrimeDissection
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -183,83 +182,5 @@ public theorem ramanujan_psi_f_chi_eq_qPochhammer (q : ℂ) (hq : ‖q‖ < 1) :
   · rw [hf, eq_div_iff (mul_ne_zero h₁ne h₄ne)]
     linear_combination qPochhammerInfRaw (q ^ 2) (q ^ 2) * hχ
   · exact (eq_div_iff (diagonal_ne_zero h₂)).2 hs₁.symm
-
-/-!
-## Three-dissection of the psi product
-
-For `‖q‖ < 1`, the product for `ψ(q)` splits into a term involving powers of `q³`
-and `q` times the product for `ψ(q⁹)`.
-
-## References
-
-* Robson da Silva, *Extending Congruences for the Number of Smallest Parts in Overpartitions
-  with Smallest Part Even*, INTEGERS 26 (2026), Article A62, Lemma 3, equation (21), p. 4.
-  https://math.colgate.edu/~integers/aa62/aa62.pdf
-* M. D. Hirschhorn, *The Power of q: A Personal Journey*, Developments in Mathematics 49,
-  Springer, 2017, equation (14.3.3), as cited by da Silva.
-* The proof specializes `ramanujanPsi_prime_dissection`, the Cui–Gu dissection
-  (S. Cui and N. Gu, *Arithmetic Properties of ℓ-Regular Partitions*,
-  Advances in Applied Mathematics 51 (2013), 507–523, Theorem 2.1).
--/
-
-/--
-**3-dissection of the product form of Ramanujan's psi function.** Let $q$ be a complex number
-with $|q| < 1$, and for $k \ge 1$ let
-$f_k = (q^k; q^k)_\infty = \prod_{n=0}^{\infty} (1 - q^k (q^k)^n)$ be the raw infinite
-q-Pochhammer product. Then
-$$\frac{f_2^2}{f_1} = \frac{f_6 f_9^2}{f_3 f_{18}} + q \frac{f_{18}^2}{f_9}.$$
-
-Here $f_2^2/f_1$ is the product form of Ramanujan's theta function
-$\psi(q) = \sum_{n \ge 0} q^{n(n+1)/2}$.
-
-Source: Robson da Silva, *Extending Congruences for the Number of Smallest Parts in
-Overpartitions with Smallest Part Even*, INTEGERS 26 (2026), Article A62, Lemma 3.
--/
-public theorem ramanujanPsi_three_dissection (q : ℂ) (hq : ‖q‖ < 1) :
-    qPochhammerInfRaw (q ^ 2) (q ^ 2) ^ 2 / qPochhammerInfRaw q q =
-      qPochhammerInfRaw (q ^ 6) (q ^ 6) *
-          qPochhammerInfRaw (q ^ 9) (q ^ 9) ^ 2 /
-        (qPochhammerInfRaw (q ^ 3) (q ^ 3) *
-          qPochhammerInfRaw (q ^ 18) (q ^ 18)) +
-      q * qPochhammerInfRaw (q ^ 18) (q ^ 18) ^ 2 /
-        qPochhammerInfRaw (q ^ 9) (q ^ 9) := by
-  have hnorm (k : ℕ) (hk : k ≠ 0) : ‖q ^ k‖ < 1 := by
-    rw [norm_pow]
-    exact pow_lt_one₀ (norm_nonneg _) hq hk
-  have hdis : ramanujanThetaRaw q (q ^ 3) =
-      ramanujanThetaRaw (q ^ 6) (q ^ 3) + q * ramanujanThetaRaw (q ^ 9) (q ^ 27) := by
-    simpa [Finset.sum_range_one] using (ramanujanPsi_prime_dissection 3 (by decide)
-      (by decide) q hq).1
-  have hpsi := (ramanujan_psi_f_chi_eq_qPochhammer q hq).1
-  have hpsi9 := (ramanujan_psi_f_chi_eq_qPochhammer (q ^ 9) (hnorm 9 (by decide))).1
-  rw [show (q ^ 9) ^ 3 = q ^ 27 by ring, show (q ^ 9) ^ 2 = q ^ 18 by ring] at hpsi9
-  have split3 (z : ℂ) (hz : ‖z‖ < 1) :
-      qPochhammerInfRaw z z = qPochhammerInfRaw z (z ^ 3) *
-        qPochhammerInfRaw (z ^ 2) (z ^ 3) * qPochhammerInfRaw (z ^ 3) (z ^ 3) := by
-    rw [qPochhammerInfRaw_split _ _ hz 3, Fin.prod_univ_three]
-    simp [pow_succ, mul_assoc, mul_comm]
-  have hs3 := split3 (q ^ 3) (hnorm 3 (by decide))
-  have hs6 := split3 (q ^ 6) (hnorm 6 (by decide))
-  rw [show (q ^ 3) ^ 2 = q ^ 6 by ring, show (q ^ 3) ^ 3 = q ^ 9 by ring] at hs3
-  rw [show (q ^ 6) ^ 2 = q ^ 12 by ring, show (q ^ 6) ^ 3 = q ^ 18 by ring] at hs6
-  have hp3 := pair_prod (q ^ 3) (q ^ 9) (hnorm 9 (by decide))
-  have hp6 := pair_prod (q ^ 6) (q ^ 9) (hnorm 9 (by decide))
-  rw [show (q ^ 3) ^ 2 = q ^ 6 by ring, show (q ^ 9) ^ 2 = q ^ 18 by ring] at hp3
-  rw [show (q ^ 6) ^ 2 = q ^ 12 by ring, show (q ^ 9) ^ 2 = q ^ 18 by ring] at hp6
-  have hbase : q ^ 6 * q ^ 3 = q ^ 9 := by ring
-  have htprod := ramanujanThetaRaw_eq_qPochhammerInfRaw
-    (a := q ^ 6) (b := q ^ 3) (by rw [hbase]; exact hnorm 9 (by decide))
-  rw [hbase] at htprod
-  have ht : ramanujanThetaRaw (q ^ 6) (q ^ 3) =
-      qPochhammerInfRaw (q ^ 6) (q ^ 6) * qPochhammerInfRaw (q ^ 9) (q ^ 9) ^ 2 /
-        (qPochhammerInfRaw (q ^ 3) (q ^ 3) * qPochhammerInfRaw (q ^ 18) (q ^ 18)) := by
-    apply (eq_div_iff (mul_ne_zero (diagonal_ne_zero (hnorm 3 (by decide)))
-      (diagonal_ne_zero (hnorm 18 (by decide))))).2
-    rw [htprod, hs3, hs6]
-    have he := congrArg₂ (· * ·) hp3 hp6
-    linear_combination (qPochhammerInfRaw (q ^ 9) (q ^ 9) ^ 2 *
-      qPochhammerInfRaw (q ^ 18) (q ^ 18)) * he
-  rw [hpsi, ht, hpsi9] at hdis
-  simpa only [mul_div_assoc] using hdis
 
 end MetaMathlibExt
