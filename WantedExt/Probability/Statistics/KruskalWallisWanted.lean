@@ -48,8 +48,21 @@ namespace WantedExt.Probability.Statistics.KruskalWallisWanted
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open MathlibExt.Probability.Statistics.Measurement (sampleRank)
+open MathlibExt.Probability.Statistics
 
 variable {C N : ℕ}
+
+/-- **Average over rankings.** Moved to
+`MathlibExt.Probability.Statistics.KruskalWallis.permAverage`. -/
+@[deprecated MathlibExt.Probability.Statistics.KruskalWallis.permAverage
+  (since := "2026-12-01")]
+noncomputable alias permAverage := MathlibExt.Probability.Statistics.KruskalWallis.permAverage
+
+/-- **Null moments of the rank sums.** Moved to
+`MathlibExt.Probability.Statistics.KruskalWallis.rankSum_moments`. -/
+@[deprecated MathlibExt.Probability.Statistics.KruskalWallis.rankSum_moments
+  (since := "2026-12-01")]
+alias rankSum_moments := MathlibExt.Probability.Statistics.KruskalWallis.rankSum_moments
 
 /-- **Null mean and variance of `H`.** For an assignment `g` of
 `N ≥ 2` positions to `C` samples of sizes `n_i ≥ 1`, under the uniform law on rankings,
@@ -60,8 +73,8 @@ Sources: W. H. Kruskal, "A nonparametric test for the several sample problem", A
 23 (1952) 525–540, p. 526 and p. 535, equations (6.2)–(6.5). -/
 public theorem_wanted kruskalWallis_mean_variance (g : Fin N → Fin C) (hN : 2 ≤ N)
     (hn : ∀ i, 0 < sampleSize g i) :
-    permAverage (kruskalWallis g) = C - 1 ∧
-      permAverage (fun σ => (kruskalWallis g σ - (C - 1)) ^ 2) =
+    KruskalWallis.permAverage (kruskalWallis g) = C - 1 ∧
+      KruskalWallis.permAverage (fun σ => (kruskalWallis g σ - (C - 1)) ^ 2) =
         2 * (C - 1) - 2 * (3 * C ^ 2 - 6 * C + N * (2 * C ^ 2 - 6 * C + 1)) / (5 * N * (N + 1)) -
           6 / 5 * ∑ i, 1 / (sampleSize g i : ℝ)
 
@@ -100,7 +113,7 @@ public theorem_wanted tendsto_kruskalWallis_chiSquare (hC : 2 ≤ C) (Nm : ℕ �
     (hNm : Tendsto Nm atTop atTop)
     (hfrac : ∀ i, Tendsto (fun m => (sampleSize (g m) i : ℝ) / Nm m) atTop (𝓝 (ν i)))
     (f : BoundedContinuousFunction ℝ ℝ) :
-    Tendsto (fun m => permAverage (fun σ => f (kruskalWallis (g m) σ))) atTop
+    Tendsto (fun m => KruskalWallis.permAverage (fun σ => f (kruskalWallis (g m) σ))) atTop
       (𝓝 (∫ x, f x ∂(chiSquareMeasure (C - 1))))
 
 end WantedExt.Probability.Statistics.KruskalWallisWanted

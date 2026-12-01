@@ -11,6 +11,7 @@ module
 import MathlibExt.Probability.Statistics.KruskalWallisRankSumMoments
 
 open WantedExt.Probability.Statistics.KruskalWallisWanted
+open MathlibExt.Probability.Statistics.KruskalWallis
 
 namespace MathlibExtTest.Probability.Statistics.KruskalWallisRankSumMoments
 

@@ -31,7 +31,9 @@ rank sums follow by expanding the sums of the centred ranks over the samples.
 
 @[expose] public section
 
-namespace WantedExt.Probability.Statistics.KruskalWallisWanted
+namespace MathlibExt.Probability.Statistics.KruskalWallis
+
+open WantedExt.Probability.Statistics.KruskalWallisWanted
 
 variable {C N : ℕ}
 
@@ -277,4 +279,4 @@ public theorem rankSum_moments (g : Fin N → Fin C) (hN : 2 ≤ N)
     simp only [Finset.card_empty, Nat.cast_zero, zero_mul, sub_zero, zero_add]
     ring
 
-end WantedExt.Probability.Statistics.KruskalWallisWanted
+end MathlibExt.Probability.Statistics.KruskalWallis
