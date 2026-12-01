@@ -62,8 +62,9 @@ local instance windingThinCounterexample_eightFact : Fact (2 < (8 : ℕ)) :=
 
 /-! ## A. The configuration -/
 
-/-- An explicit configuration on the 8-torus: a diagonal staircase plus row eight, which winds
-  vertically. -/
+/-- An explicit configuration on the `8 × 8` torus, a diagonal staircase plus the row `y = 0`: the
+  horizontal edge from `(x, y)` to `(x + 1, y)` is open iff `y = 0` or `x = y`, and the vertical
+  edge from `(x, y)` to `(x, y + 1)` is open iff `x = y + 1`. It winds vertically. -/
 noncomputable def windingThinCounterexampleConfig : TorusAmbientConfig 8 :=
   fun e =>
     match (torusEdgeCodeEquiv 8).symm e with

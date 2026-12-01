@@ -55,8 +55,8 @@ open StatMech.Lattice Ising Walls
 
 /-! ## A. The closed dual graph -/
 
-/-- The closed dual graph on faces: two faces are adjacent when a closed primal edge separates
-  them. -/
+/-- The closed dual graph on the faces of `P`: two distinct faces are adjacent when they are the two
+  faces on either side of some edge of `P.G` that is not an edge of `K` (a closed edge). -/
 noncomputable def pfdClosedDual (P : PlanarZ2Subgraph) (K : SimpleGraph P.V) :
     SimpleGraph (kwg_Face P) where
   Adj C D := C ≠ D ∧ ∃ e : kwg_Edge P,
@@ -73,7 +73,7 @@ noncomputable def pfdClosedDual (P : PlanarZ2Subgraph) (K : SimpleGraph P.V) :
       e.1 ∉ K.edgeSet ∧ kwg_dualEnds P e = s(C, D) :=
   Iff.rfl
 
-/-- The face of the planar subgraph containing the site `f`. -/
+/-- The face of `P` containing the unit face of `ℤ²` with lower left corner `f`. -/
 noncomputable def pfdFace (P : PlanarZ2Subgraph) (f : Site 2) : kwg_Face P :=
   (whb_faceRegion (imageGraph P)).connectedComponentMk f
 
@@ -207,13 +207,16 @@ lemma pfd_regionReachable_iff_dual (P : PlanarZ2Subgraph) (K : SimpleGraph P.V)
 
 /-! ## B. Face components and dual clusters -/
 
-/-- The map from face components of the open subgraph to dual clusters. -/
+/-- The map from face components of the open subgraph `K` to clusters of the closed dual graph
+  `pfdClosedDual P K`: a face component `C` goes to the cluster of the face `pfdFace P C.out` of `P`
+  containing the unit face with lower left corner `C.out`, a chosen unit face of `C`. -/
 noncomputable def pfdComponentMap (P : PlanarZ2Subgraph) (K : SimpleGraph P.V) :
     (whb_faceRegion (jei_pushGraph P K)).ConnectedComponent →
       (pfdClosedDual P K).ConnectedComponent :=
   fun C => (pfdClosedDual P K).connectedComponentMk (pfdFace P C.out)
 
-/-- The bijection between face components of the open subgraph and clusters of the closed dual. -/
+/-- The bijection `pfdComponentMap P K` from face components of the open subgraph `K` to clusters
+  of the closed dual graph `pfdClosedDual P K`, for `K ≤ P.G`. -/
 noncomputable def pfdComponentEquiv (P : PlanarZ2Subgraph) (K : SimpleGraph P.V)
     (hKP : K ≤ P.G) :
     (whb_faceRegion (jei_pushGraph P K)).ConnectedComponent ≃
@@ -292,7 +295,10 @@ noncomputable def pfdPrimalWeight (P : PlanarZ2Subgraph) (p q : ℝ)
   edgeProductCount p P.G.edgeFinset.card K.edgeSet.ncard *
     q ^ Nat.card K.ConnectedComponent
 
-/-- The dual random-cluster weight of the subgraph `K` at the dual parameter. -/
+/-- The dual random-cluster weight of the subgraph `K` with edge parameter `p` and cluster weight
+  `q`: `p ^ (m - o) (1 - p) ^ (m - (m - o)) q ^ c`, where `m` and `o` are the numbers of edges of
+  `P.G` and of `K` (natural-number subtraction, so the middle factor is `(1 - p) ^ o` when
+  `o ≤ m`) and `c` is the number of clusters of the closed dual graph `pfdClosedDual P K`. -/
 noncomputable def pfdDualWeight (P : PlanarZ2Subgraph) (p q : ℝ)
     (K : SimpleGraph P.V) : ℝ :=
   edgeProductCount p P.G.edgeFinset.card
@@ -378,7 +384,9 @@ lemma pfd_fkWeight_duality (P : PlanarZ2Subgraph)
   rw [← pfd_primalWeight_openSub P p q omega]
   exact pfd_weight_duality P (FK.openSub P.G omega) (FK.openSub_le P.G omega) hp hp1 hq
 
-/-- The partition function of the dual weights. -/
+/-- The partition function of the dual weights: the sum, over every configuration `omega` on all
+  unordered pairs of vertices of `P` (non-edges included, as in `FK.fkZ`), of the dual weight of
+  the subgraph of `P.G` formed by its edges open in `omega`. -/
 noncomputable def pfdDualZ (P : PlanarZ2Subgraph) (p q : ℝ) : ℝ :=
   ∑ omega : ConfigSpace (Sym2 P.V),
     pfdDualWeight P p q (FK.openSub P.G omega)

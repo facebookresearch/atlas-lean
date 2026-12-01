@@ -19,8 +19,8 @@ fails.
 
 ## i. Overview
 
-`osp_tailSelFixed` selects tail labels for a fixed stopping value `s`; it is measure preserving
-(`osp_tailSelFixed_mp`), and its law is computed in `osp_tailSelFixed_law`.
+`osp_tailSelFixed` selects tail labels for a fixed stopping value `k` at step `s`; it is measure
+preserving (`osp_tailSelFixed_mp`), and its law is computed in `osp_tailSelFixed_law`.
 `osp_tailSelMP_of_const_switch` derives the stopped version from a constant-switch hypothesis.
 `osp_naive_per_partition_glue_false` is a Lean-checked refutation: gluing two measure-preserving
 maps along a partition is not measure preserving in general. This file is one step of the OSSS chain
@@ -66,8 +66,10 @@ variable {E : Type*} [Fintype E] [DecidableEq E]
 
 /-! ## A. Fixed tail selection -/
 
-/-- The tail selection for a fixed stopping value `s`: the coordinates before `t` from `A`, then
-  tail labels chosen according to `s` and `k`. -/
+/-- The tail selection with the stopping value fixed to `k`, at step `s`: from tail labels `p.1`
+  (coordinates `≥ t`) and fresh labels `p.2`, the vector whose coordinate `i` is that of
+  `acp_join t A p.1` (the first `t` coordinates from `A`, the others from `p.1`) when `s ≤ i < k`,
+  and that of `p.2` otherwise. -/
 noncomputable def osp_tailSelFixed {n : ℕ} (t s k : ℕ)
     (A : {i : Fin n // (i : ℕ) < t} → ℝ)
     (p : ({i : Fin n // ¬ (i : ℕ) < t} → ℝ) × (Fin n → ℝ)) : Fin n → ℝ :=
@@ -82,7 +84,8 @@ lemma osp_tailSelFixed_meas {n : ℕ} (t s k : ℕ) (A : {i : Fin n // (i : ℕ)
       measurable_snd
   exact (measurable_adaptWt_fixed k s).comp hpair
 
-/-- The projection of the joined label triple to the tail labels used by the selection. -/
+/-- The projection `((A, B), V) ↦ (B, V)` of a label triple (head labels, tail labels, fresh
+  labels) that drops the head labels. -/
 def osp_proj {n : ℕ} (t : ℕ) :
     ((({i : Fin n // (i : ℕ) < t} → ℝ) × ({i : Fin n // ¬ (i : ℕ) < t} → ℝ)) × (Fin n → ℝ))
       → (({i : Fin n // ¬ (i : ℕ) < t} → ℝ) × (Fin n → ℝ)) :=
@@ -101,8 +104,9 @@ lemma osp_proj_measurePreserving {n : ℕ} (t : ℕ) :
       ((ubfHead n t).prod (ubfTail n t)) (ubfTail n t) := measurePreserving_snd
   exact (h1.prod (MeasurePreserving.id (Vcube n)))
 
-/-- Fill the tail coordinates of a label triple according to the stopping value `s` and the step
-  `k`. -/
+/-- The labels built from a triple `((A, B), V)` with the stopping value fixed to `k`, at step `s`:
+  coordinate `i` is that of `acp_join t A B` (the first `t` coordinates from `A`, the others from
+  `B`) when `s ≤ i < k`, and that of `V` otherwise. -/
 noncomputable def osp_fill {n : ℕ} (t s k : ℕ)
     (q : ((({i : Fin n // (i : ℕ) < t} → ℝ) × ({i : Fin n // ¬ (i : ℕ) < t} → ℝ))
             × (Fin n → ℝ))) : Fin n → ℝ :=

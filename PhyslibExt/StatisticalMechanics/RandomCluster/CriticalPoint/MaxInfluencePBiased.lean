@@ -170,7 +170,8 @@ lemma maxInfl_ge_scaled_var_mul_log_card_of_logGain [Nonempty E]
 
 /-! ## B. Corrected bound -/
 
-/-- The correction term `(1 - 4 p (1 - p)) σ_p ²` in the `p`-biased KKL bound. -/
+/-- The correction term `(1 - 4 p (1 - p)) σ_p ²` in the `p`-biased KKL bound, where
+  `σ_p = √(p (1 - p))`. -/
 noncomputable def pBiasedCorrection (p : ℝ) : ℝ :=
   (1 - 4 * p * (1 - p)) * (Probability.ptn_sigma p) ^ 2
 

@@ -129,8 +129,9 @@ variable {V : Type*} [DecidableEq V]
 
 /-! ## B. Frontier connection and reach bounds -/
 
-/-- Whenever `f` is not determined before `e` is revealed, an endpoint of `e` is connected to `B` by
-  open edges. -/
+/-- The proposition that, in every configuration `X` in which `f` is not determined by the
+  coordinates before `e` in the order `σ`, an endpoint of `e` is connected to `B` by open edges of
+  `X`. -/
 def FrontierConn {n : ℕ} (σ : Fin n ≃ E) (f : ConfigSpace E → ℝ) (endU endV : E → V)
     (B : Set V) (e : E) : Prop :=
   ∀ X : ConfigSpace E, ¬ detAtC (σ : Fin n → E) f X (σ.symm e : ℕ) →

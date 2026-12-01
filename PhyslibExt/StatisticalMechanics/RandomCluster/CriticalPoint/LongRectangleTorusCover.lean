@@ -20,7 +20,7 @@ through the planar pullback of torus configurations.
 ## i. Overview
 
 The planar pullback of a torus configuration is periodic and injective. A vertical winding of the
-torus cannot be read off a single period square (`torusSquareHorizontalCrossing_period_false`). A
+torus cannot be read off a single period square (`torusSquareHorizontalCrossing_period_false`).
 The planar lift of the thin-crossing set is contained in the long-rectangle union
 (`bdcTorusThinCrossing_planarLift_subset_longRectangleUnion`). There is no thin-cover
 wrapper: a structure stating that every configuration in a set has a thin crossing would
@@ -115,8 +115,8 @@ lemma torusPlanarPullback_injective (L : ℕ) [Fact (2 < L)] :
 
 /-! ## B. Windings and thin crossings -/
 
-/-- The torus configuration has a vertical winding: some site is connected in the planar pullback to
-  its translate by one vertical period. -/
+/-- The event that the torus configuration `omega` has a vertical winding: some site is connected
+  in the planar pullback to its translate by one vertical period `(0, L)`. -/
 def bdcTorusVerticalWinding (L : ℕ) [Fact (2 < L)]
     (omega : TorusAmbientConfig L) : Prop :=
   ∃ x : Site 2,
@@ -152,8 +152,8 @@ lemma bdcTorusVerticalWinding_not_representable_by_periodSquare
     ¬ torusSquareHorizontalCrossing L L omega :=
   torusSquareHorizontalCrossing_period_false L omega
 
-/-- Some long-rectangle translate is crossed vertically in the planar pullback of the torus
-  configuration. -/
+/-- The event that some long-rectangle translate (`bdcLongRectangleEvent alpha n k` for some index
+  `k`) is crossed vertically in the planar pullback of the torus configuration `omega`. -/
 def bdcTorusThinCrossing (L alpha n : ℕ) [Fact (2 < L)]
     (omega : TorusAmbientConfig L) : Prop :=
   ∃ k : BdcLongRectangleIndex alpha,
@@ -164,7 +164,8 @@ def bdcTorusThinCrossing (L alpha n : ℕ) [Fact (2 < L)]
       ((bdcLongRectangleYOffset n k : ℤ) +
         2 * (alpha : ℤ) * (n : ℤ))
 
-/-- The thin-crossing event, as a `Finset` of torus configurations. -/
+/-- The finset of torus configurations `omega` with `bdcTorusThinCrossing L alpha n omega`: those
+  whose planar pullback crosses some long-rectangle translate vertically. -/
 noncomputable def bdcTorusThinCrossingEvent
     (L alpha n : ℕ) [Fact (2 < L)] : Finset (TorusAmbientConfig L) := by
   classical

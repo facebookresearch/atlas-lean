@@ -148,7 +148,9 @@ lemma edgeSubsetFibreConfig_restrictActive_eq (K : SimpleGraph V)
     exact (hrho e (by
       simpa [SimpleGraph.mem_edgeFinset] using he)).symm
 
-/-- Configurations of `K` are in bijection with the configurations that agree with `ψ` off `K`. -/
+/-- The bijection between configurations of `K` and the configurations that agree with `ψ` off `K`:
+`η` goes to the configuration equal to `η` on `K` and to `ψ` elsewhere, and the inverse restricts to
+`K`. -/
 noncomputable def edgeSubsetFibreEquiv (K : SimpleGraph V)
     [DecidableRel K.Adj]
     (psi : ConfigSpace (Sym2 V)) :
@@ -237,8 +239,9 @@ lemma sup_edgeSubsetFrozen_reachable_iff_induced
         from Or.inl hA).reachable
     · exact hC.2.mono le_sup_right
 
-/-- Adding the frozen exterior graph or the induced wiring to `A` gives the same connected
-components. -/
+/-- The bijection between the connected components of `A` joined with the frozen exterior graph and
+those of `A` joined with the induced wiring, sending a component to the component of a chosen vertex
+of it (the two graphs have the same reachability relation). -/
 noncomputable def edgeSubsetExteriorComponentEquiv
     (K H B : SimpleGraph V) [DecidableRel K.Adj]
     (psi : ConfigSpace (Sym2 V))
@@ -414,7 +417,9 @@ theorem edgeSubsetFibre_condBcProb_eq_activeBCProb
     · exact hp.ne'
     · exact (sub_pos.mpr hp1).ne')
 
-/-- The conditional probability, given the exterior configuration `ψ`, of an event `A` of `K`. -/
+/-- The conditional probability of an event `A` of `K` under the random-cluster measure on `H` with
+boundary wiring `B` and parameters `p`, `q`, given that the configuration agrees with `ψ` off
+`K`. -/
 noncomputable def edgeSubsetFibreCondEventMass
     (K H B : SimpleGraph V) [DecidableRel K.Adj]
     [DecidableRel H.Adj] [DecidableRel B.Adj]

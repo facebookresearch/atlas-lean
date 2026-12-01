@@ -21,9 +21,10 @@ strict off-centre and nested domination properties for phase-covariant couplings
 
 Weighted boundary-conditioned measures are invariant under graph isomorphisms
 (`bcProbW_boundaryClique_reCfgIso`). Translated shell masses equal phase shell masses
-(`weighted_transShellEvent_mass_eq_phase`). Hence `WeightedPhaseOffCentreStrict` and
-`PeriodicWeightedNestedDominationStrict` hold for every phase-covariant coupling (`*_of_covariant`),
-unconditionally. The `Weighted*` files extend the OSSS sharpness argument to random-cluster models
+(`weighted_transShellEvent_mass_eq_phase`). Hence `WeightedPhaseOffCentreStrict` (with the wired
+phase crossing probabilities as `theta`) and `PeriodicWeightedNestedDominationStrict` hold for every
+positive phase-covariant coupling, `q ≥ 1` and `β > 0` (`*_of_covariant`), unconditionally. The
+`Weighted*` files extend the OSSS sharpness argument to random-cluster models
 with inhomogeneous, periodic couplings `J` on `ℤ^d`. A phase map `phase : Site d → P` to a finite
 set of phases, with `PhaseCovariant J phase phaseJ`, describes how translates of the box see the
 couplings. The final results are
@@ -156,8 +157,9 @@ end Relabel
 /-! ## B. Strict domination -/
 
 open Classical in
-/-- The probability, in the wired box of radius `2n` with couplings `J`, that `x` is connected to
-  the boundary of the box of radius `k` around it. -/
+/-- The probability, under the wired random-cluster measure on the box of radius `2n` with edge
+  parameters `1 - exp(-beta * J e)` and cluster weight `q`, that `x` is joined to the sites at
+  sup-norm distance exactly `k` from `x` by a path of open edges of the box of radius `n`. -/
 noncomputable def weightedOuterInnerConn
     (d n : Nat) (J : Sym2 (Site d) -> Real) (q beta : Real)
     (x : Site d) (k : Nat) : Real :=
@@ -170,15 +172,18 @@ noncomputable def weightedOuterInnerConn
         (restrictConfig (boxActiveEdgeLE d (n_le_two_mul n)) omega))
       x (centeredBoundary x k) then (1 : Real) else 0)
 
-/-- Strict off-centre domination: `weightedOuterInnerConn` at `x` is bounded by the crossing
-  probability of the phase of `x`. -/
+/-- The proposition that for every site `x` of the box of radius `n` and every `k` with `1 ≤ k`
+  and `2 * k < n`, `weightedOuterInnerConn d n J q beta x k ≤ theta (phase x) k` (strict off-centre
+  domination by the function `theta` of the phase of `x`). -/
 def WeightedPhaseOffCentreStrict (d n : Nat) {P : Type*}
     (J : Sym2 (Site d) -> Real) (phase : Site d -> P)
     (theta : P -> Nat -> Real) (q beta : Real) : Prop :=
   forall x, x ∈ StatMech.Percolation.boxFinset d n -> forall k, 1 <= k -> 2 * k < n ->
     weightedOuterInnerConn d n J q beta x k <= theta (phase x) k
 
-/-- Strict nested domination for periodic couplings. -/
+/-- The proposition that `J` is phase covariant with phase couplings `phaseJ` and that
+  `WeightedPhaseOffCentreStrict` holds when `theta a` is the wired crossing probability
+  `weightedPhaseWiredTheta d phaseJ a q beta` for the couplings of phase `a`. -/
 def PeriodicWeightedNestedDominationStrict
     (d n : Nat) {P : Type*}
     (J : Sym2 (Site d) -> Real) (phase : Site d -> P)

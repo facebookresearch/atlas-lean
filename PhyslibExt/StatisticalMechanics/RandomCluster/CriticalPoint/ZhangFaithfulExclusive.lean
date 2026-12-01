@@ -110,7 +110,8 @@ lemma zfe_faceMid_emb_adj {f g : Site 2}
   simp only [zfe_faceEmb, zfe_faceMid, Matrix.cons_val_zero, Matrix.cons_val_one]
   omega
 
-/-- The subdivision of a primal walk in the doubled lattice. -/
+/-- The subdivision of a walk of `ℤ²` from `p` to `q`: the walk from `2p` to `2q` in the doubled
+  lattice that replaces each step `u → v` by the two steps `2u → u + v → 2v`. -/
 def zfe_primalSubdiv {p q : Site 2} :
     (hypercubicLattice 2).Walk p q →
       (hypercubicLattice 2).Walk (zfe_primalEmb p) (zfe_primalEmb q)
@@ -118,7 +119,9 @@ def zfe_primalSubdiv {p q : Site 2} :
   | .cons h w => .cons (zfe_primalEmb_mid_adj h)
       (.cons (zfe_primalMid_emb_adj h) (zfe_primalSubdiv w))
 
-/-- The subdivision of a face walk in the doubled lattice. -/
+/-- The subdivision of a face walk from `f` to `g` (a walk of `ℤ²` between lower left corners):
+  the walk from `zfe_faceEmb f` to `zfe_faceEmb g` in the doubled lattice that replaces each step
+  `u → v` by the two steps `zfe_faceEmb u → zfe_faceMid u v → zfe_faceEmb v`. -/
 def zfe_faceSubdiv {f g : Site 2} :
     (hypercubicLattice 2).Walk f g →
       (hypercubicLattice 2).Walk (zfe_faceEmb f) (zfe_faceEmb g)

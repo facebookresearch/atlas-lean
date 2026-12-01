@@ -21,9 +21,10 @@ the common critical point of all phases under a positivity-transport hypothesis.
 ## i. Overview
 
 `weightedPhaseFiniteMeasure` is the wired measure on the box for the couplings of phase `a`.
-`weightedPhaseInfiniteVolume` is its weak limit and `weightedPhaseInfiniteTheta` the infinite-volume
-percolation probability. The phases share a zero set, hence a critical point, provided positivity
-transfers between phases (`WeightedPhasePositivityTransport`). This version of
+`weightedPhaseInfiniteVolume` is a weak limit of these measures along a subsequence chosen by
+compactness, and `weightedPhaseInfiniteTheta` its percolation probability. The phases share a zero
+set, hence a critical point, provided positivity transfers between phases
+(`WeightedPhasePositivityTransport`). This version of
 `covariant_weighted_phase_common_critical` is conditional on `htransport :
 CovariantWeightedPhasePositivityTransport`; `WeightedPhaseCommonCritical` proves that hypothesis and
 gives the unconditional statement. The `Weighted*` files extend the OSSS sharpness argument to
@@ -38,7 +39,7 @@ together with subcritical exponential decay.
 ## ii. Key results
 
 - `weightedPhaseInfiniteVolume_isLimit`: the infinite-volume measure is the limit of the finite
-  ones.
+  ones along a subsequence.
 - `covariant_weighted_phase_common_critical`: common critical point, conditional on `htransport`.
 
 ## iii. Table of contents
@@ -69,8 +70,8 @@ open FKSharpnessWeightedPeriodic
 
 /-! ## A. Finite and infinite-volume measures -/
 
-/-- The wired random-cluster probability mass function on the active edges of the box with couplings
-  `J`. -/
+/-- The wired random-cluster measure on the configurations of the edges of the box of radius `n`,
+  with edge parameters `1 - exp(-β J e)` and cluster weight `q`, as a probability mass function. -/
 noncomputable def weightedWiredActivePMF
     (d n : Nat) (J : Sym2 (boxVerts d n) -> Real)
     (hJ : forall e, 0 < J e) (q beta : Real)
@@ -89,8 +90,9 @@ noncomputable def weightedWiredActivePMF
       exact (activeBCProb_pos (boxGraph d n) (wiredBoxBoundaryGraph d n)
         (betaParams_pos hJ hbeta) (betaParams_lt_one J beta) hq omega).le
 
-/-- The wired random-cluster measure on the box of radius `n` for the couplings of phase `a`, pushed
-  to configurations of `ℤ^d`. -/
+/-- The wired random-cluster measure on the box of radius `n` for the couplings of phase `a` (edge
+  parameters `1 - exp(-β phaseJ a e)`) and cluster weight `q`, pushed to configurations of `ℤ^d` by
+  declaring every edge outside the box closed. -/
 noncomputable def weightedPhaseFiniteMeasure
     (d n : Nat) {P : Type*}
     (phaseJ : P -> Sym2 (Site d) -> Real) (a : P)
@@ -104,7 +106,8 @@ noncomputable def weightedPhaseFiniteMeasure
   ⟨mu.toMeasure.map (liftCfg (boxActiveEdge d n)),
     (Measure.isProbabilityMeasure_map_iff Measurable.of_discrete.aemeasurable).mpr inferInstance⟩
 
-/-- The infinite-volume measure of phase `a`: the weak limit of the finite wired measures. -/
+/-- The infinite-volume measure of phase `a`: a weak limit of the finite wired measures
+  `weightedPhaseFiniteMeasure d n` as `n → ∞`, along a subsequence chosen by compactness. -/
 noncomputable def weightedPhaseInfiniteVolume
     (d : Nat) {P : Type*}
     (phaseJ : P -> Sym2 (Site d) -> Real) (a : P)
@@ -130,8 +133,9 @@ lemma weightedPhaseInfiniteVolume_isLimit
         phaseJ a hJ q beta hq hbeta)).choose_spec
   exact ⟨phi, hphi, hlim⟩
 
-/-- The infinite-volume probability that the origin is connected to the boundary of the box of
-  radius `k`. -/
+/-- The probability, under the infinite-volume measure `weightedPhaseInfiniteVolume` of phase `a`,
+  that the origin is connected to the vertex boundary of the box of radius `k` by open edges of that
+  box (`boxBdryConnEvent d k`). -/
 noncomputable def weightedPhaseInfiniteShell
     (d : Nat) {P : Type*}
     (phaseJ : P -> Sym2 (Site d) -> Real) (a : P)
@@ -141,7 +145,8 @@ noncomputable def weightedPhaseInfiniteShell
       ProbabilityMeasure (ConfigSpace (Sym2 (Site d)))) :
       Measure (ConfigSpace (Sym2 (Site d)))).real (boxBdryConnEvent d k)
 
-/-- The infinite-volume percolation probability of phase `a`. -/
+/-- The infinite-volume percolation probability of phase `a`: the probability, under
+  `weightedPhaseInfiniteVolume` of phase `a`, that the open cluster of the origin is infinite. -/
 noncomputable def weightedPhaseInfiniteTheta
     (d : Nat) {P : Type*}
     (phaseJ : P -> Sym2 (Site d) -> Real) (a : P)
@@ -209,8 +214,10 @@ lemma PhaseCovariant.phaseCoupling_translate
   funext z
   simp [Function.comp_apply, add_assoc]
 
-/-- The finite-volume crossing probabilities of every phase converge along the diagonal to the
-  infinite-volume percolation probability. -/
+/-- The proposition that, when `q > 0`, for every phase `a` and every `β > 0`, the probability
+  `weightedPhaseWiredTheta d phaseJ a q β k` that the origin crosses the box of radius `k` in the
+  wired box of radius `2 k` tends, as `k → ∞`, to the infinite-volume percolation probability
+  `weightedPhaseInfiniteTheta` of phase `a`. -/
 def WeightedPhaseDiagonalTailConvergence
     (d : Nat) {P : Type*}
     (phaseJ : P -> Sym2 (Site d) -> Real)
@@ -235,12 +242,14 @@ lemma weightedPhaseEnvelope_tendsto_infinite_of_diagonal
 
 /-! ## C. Positivity transport and the common critical point -/
 
-/-- Positivity of `θ` transfers between phases: if one phase percolates at `β`, every phase does. -/
+/-- The proposition that positivity of `thetaInf` does not depend on the phase: for all phases `a`
+  and `b` and every `β`, `0 < thetaInf a β` if and only if `0 < thetaInf b β`. -/
 def WeightedPhasePositivityTransport {P : Type*}
     (thetaInf : P -> Real -> Real) : Prop :=
   forall a b beta, 0 < thetaInf a beta ↔ 0 < thetaInf b beta
 
-/-- The infinite-volume percolation probability of each phase, as a function of `β`. -/
+/-- The infinite-volume percolation probability of each phase, as a function of `β`, with the
+  value `0` for `β ≤ 0`. -/
 noncomputable def weightedPhaseThetaProfile
     (d : Nat) {P : Type*}
     (phaseJ : P -> Sym2 (Site d) -> Real)
@@ -262,7 +271,9 @@ lemma weightedPhaseThetaProfile_nonneg
       q beta hq hbeta
   · exact le_rfl
 
-/-- Positivity transport for the phases of a phase-covariant coupling. -/
+/-- The proposition that positivity transport (`WeightedPhasePositivityTransport`) holds for the
+  phases of the phase-covariant coupling `J`: for all phases `a`, `b` and every `β`, the profile
+  `weightedPhaseThetaProfile` of phase `a` is positive at `β` if and only if that of `b` is. -/
 def CovariantWeightedPhasePositivityTransport
     (d : Nat) {P : Type*}
     (J : Sym2 (Site d) -> Real) (phase : Site d -> P)

@@ -73,7 +73,8 @@ lemma truncInd_eq_truncIndC (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n �
   unfold truncInd truncIndC
   rw [stopVal_eq_stopValC]
 
-/-- The indicator that `f` is not determined by the first `i` coordinates of `X`. -/
+/-- The indicator that `f` is not determined by the first `i` coordinates of `X` in the order
+  `σ`. -/
 noncomputable def reachInd {n : ℕ} (σ : Fin n ≃ E) (f : ConfigSpace E → ℝ)
     (i : ℕ) (X : ConfigSpace E) : ℝ :=
   if detAtC (σ : Fin n → E) f X i then (0 : ℝ) else 1
@@ -90,7 +91,9 @@ lemma truncIndC_succ_eq_reachInd {n : ℕ} (σ : Fin n ≃ E) (f : ConfigSpace E
 
 /-! ## B. Revealment and reach probability -/
 
-/-- The probability that the procedure reaches coordinate `e` with `f` still undetermined. -/
+/-- The sum of `μ X` over the configurations `X` on which `f` is not determined by the coordinates
+  before `e` in the order `σ`: when `μ` is a probability mass function, the probability that
+  revealing in the order `σ` reaches `e` with `f` still undetermined. -/
 noncomputable def reachProb (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     (f : ConfigSpace E → ℝ) (e : E) : ℝ :=
   Lindeberg.mean μ (reachInd σ f (σ.symm e : ℕ))

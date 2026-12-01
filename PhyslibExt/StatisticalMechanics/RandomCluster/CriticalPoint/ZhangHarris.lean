@@ -66,13 +66,15 @@ open StatMech.RSW.Box
 def zih_centerShift (x : Site 2) : Multiplicative (Site 2) :=
   Multiplicative.ofAdd (-x)
 
-/-- The event that the cluster of `x` reaches distance `m`: the shifted crossing event of the box of
-  radius `m`. -/
+/-- The event that the open cluster of `x` contains a site outside the box of radius `m` centred at
+  `x` (at sup-distance at least `m + 1` from `x`): the crossing event `crossingEvent 2 (m + 1)` of
+  the origin, translated to `x`. -/
 noncomputable def zih_clusterApprox (x : Site 2) (m : ℕ) :
     Set (ConfigSpace (Sym2 (Site 2))) :=
   (ConfigSpace.shift (zih_centerShift x)) ⁻¹' crossingEvent 2 (m + 1)
 
-/-- The edges determining `zih_clusterApprox x m`. -/
+/-- All unordered pairs of sites of the box of radius `m + 1` centred at `x`; the event
+  `zih_clusterApprox x m` depends only on these coordinates. -/
 noncomputable def zih_clusterSupport (x : Site 2) (m : ℕ) :
     Finset (Sym2 (Site 2)) :=
   (boxEdgeFinset 2 (m + 1)).image
@@ -133,7 +135,7 @@ lemma zih_clusterInfinite_eq_iInter (x : Site 2) :
 noncomputable def zih_leftSquareFinset (N : ℕ) : Finset (Site 2) :=
   (rect_finite (-(N : ℤ)) (N : ℤ) (-(N : ℤ)) (N : ℤ)).toFinset
 
-/-- The edges inside the left square. -/
+/-- All unordered pairs of sites of the left square `[-N, N]²` (not only its lattice edges). -/
 noncomputable def zih_leftSquareEdges (N : ℕ) : Finset (Sym2 (Site 2)) :=
   edgesWithinFinset (zih_leftSquareFinset N)
 
@@ -158,13 +160,16 @@ lemma zih_leftArmFrom_dependsOn (x : Site 2) (N : ℕ) :
   unfold zfk_LeftArmFrom ConnectedWithin
   simp only [Set.mem_ofPred_eq, hG]
 
-/-- The finite approximation of the left arm event: a central site reaches distance `m` and the left
-  side of the square. -/
+/-- The event, approximating the left arm event, that some site `x` of the central box `box 2 k` has
+  an open cluster leaving the box of radius `m` centred at `x`, and `x` lies in `[-N, N]²` and is
+  joined to the left side of that square by an open path inside it. -/
 noncomputable def zih_LeftArmApprox (k N m : ℕ) : Set (ConfigSpace (Sym2 (Site 2))) :=
   ⋃ x : zfk_leftCentralFinset k,
     zih_clusterApprox (x : Site 2) m ∩ {omega | zfk_LeftArmFrom omega x N}
 
-/-- The edges determining the left arm approximation. -/
+/-- The pairs of sites of `[-N, N]²` together with, for each site `x` of the central box `box 2 k`,
+  the pairs of sites of the box of radius `m + 1` centred at `x`; `zih_LeftArmApprox k N m` depends
+  only on these coordinates. -/
 noncomputable def zih_leftApproxSupport (k N m : ℕ) :
     Finset (Sym2 (Site 2)) :=
   zih_leftSquareEdges N ∪
@@ -233,11 +238,12 @@ lemma zih_LeftArmEvent_eq_iInter (k N : ℕ) :
     exact fun m n hmn => inter_subset_inter (zih_clusterApprox_antitone x hmn)
       Subset.rfl
 
-/-- The right square, as a `Finset`. -/
+/-- The right square `[-N + 1, N + 1] × [-N, N]`, as a `Finset`. -/
 noncomputable def zih_rightSquareFinset (N : ℕ) : Finset (Site 2) :=
   (rect_finite (-(N : ℤ) + 1) ((N : ℤ) + 1) (-(N : ℤ)) (N : ℤ)).toFinset
 
-/-- The edges inside the right square. -/
+/-- All unordered pairs of sites of the right square `[-N + 1, N + 1] × [-N, N]` (not only its
+  lattice edges). -/
 noncomputable def zih_rightSquareEdges (N : ℕ) : Finset (Sym2 (Site 2)) :=
   edgesWithinFinset (zih_rightSquareFinset N)
 
@@ -262,12 +268,17 @@ lemma zih_rightArmFrom_dependsOn (y : Site 2) (N : ℕ) :
   unfold zfk_RightArmFrom ConnectedWithin
   simp only [Set.mem_ofPred_eq, hG]
 
-/-- The finite approximation of the right arm event. -/
+/-- The event, approximating the right arm event, that some site `y` of the shifted central box
+  (`box 2 k` translated by `(1, 0)`) has an open cluster leaving the box of radius `m` centred at
+  `y`, and `y` lies in `[-N + 1, N + 1] × [-N, N]` and is joined to the right side of that square
+  by an open path inside it. -/
 noncomputable def zih_RightArmApprox (k N m : ℕ) : Set (ConfigSpace (Sym2 (Site 2))) :=
   ⋃ y : zfk_rightCentralFinset k,
     zih_clusterApprox (y : Site 2) m ∩ {omega | zfk_RightArmFrom omega y N}
 
-/-- The edges determining the right arm approximation. -/
+/-- The pairs of sites of `[-N + 1, N + 1] × [-N, N]` together with, for each site `y` of the
+  shifted central box, the pairs of sites of the box of radius `m + 1` centred at `y`;
+  `zih_RightArmApprox k N m` depends only on these coordinates. -/
 noncomputable def zih_rightApproxSupport (k N m : ℕ) :
     Finset (Sym2 (Site 2)) :=
   zih_rightSquareEdges N ∪
@@ -369,7 +380,8 @@ lemma zih_armPair_fkg (k N : ℕ) :
 
 /-! ## B. Supports and rotations -/
 
-/-- The image of an edge set under the quarter turn. -/
+/-- The image of a finite set of unordered pairs of sites under the inverse quarter turn
+  `crossEdge.symm`, induced by `(a, b) ↦ (b, -a)`. -/
 noncomputable def zih_rotSupport (F : Finset (Sym2 (Site 2))) :
     Finset (Sym2 (Site 2)) := F.image StatMech.Lattice.crossEdge.symm
 
@@ -384,7 +396,10 @@ lemma zih_rot_dependsOn {A : Set (ConfigSpace (Sym2 (Site 2)))}
   rw [Finset.mem_coe, zih_rotSupport, Finset.mem_image]
   exact ⟨e, by simpa using he, rfl⟩
 
-/-- The support of the arm approximation for side `i` (left, top, right, bottom), via rotations. -/
+/-- The rotated copy of `F` for side `i`: `F` itself for `i = 0`, and its image under
+  `zih_rotSupport` applied twice for `i = 1`, once for `i = 2` and three times for `i = 3`. As in
+  `zrs_sideFamily`, sides `0` and `1` are opposite; for the support of the left arm approximation
+  the sides are left, right, top and bottom. -/
 noncomputable def zih_sideSupport (F : Finset (Sym2 (Site 2))) (i : Fin 4) :
     Finset (Sym2 (Site 2)) :=
   match i with

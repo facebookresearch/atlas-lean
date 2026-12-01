@@ -193,7 +193,9 @@ noncomputable def combine (n : ℕ) :
 lemma combine_apply (n : ℕ) (U V : Fin n → ℝ) (x : Fin n ⊕ Fin n) :
     combine n (U, V) x = Sum.elim U V x := by cases x <;> rfl
 
-/-- The label vector seen at step `s`: the first copy after swapping the first `s` coordinates. -/
+/-- The map sending a pair `(U, V)` of label vectors to the label vector seen at step `s`: the
+  first copy after swapping the two copies on the indices `< s`, that is, `V` on the indices `< s`
+  and `U` elsewhere. -/
 noncomputable def selMap (n s : ℕ) : ((Fin n → ℝ) × (Fin n → ℝ)) → (Fin n → ℝ) :=
   fun p => projInl n
     ((MeasurableEquiv.piCongrLeft (fun _ : Fin n ⊕ Fin n => ℝ) (swEquiv n s)) (combine n p))

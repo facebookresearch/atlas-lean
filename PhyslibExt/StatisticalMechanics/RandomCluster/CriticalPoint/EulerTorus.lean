@@ -53,10 +53,11 @@ open StatMech.Lattice (nullity faceCount euler_general card_le_edgeSet_add_compo
 
 /-! ## A. Torus face counts -/
 
-/-- The torus face count: the planar face count of `G` minus the defect `δ`. -/
+/-- The torus face count: the planar face count of `G` minus the defect `δ`, truncated at `0`. -/
 noncomputable def torusFaceCount (G : SimpleGraph V) (δ : ℕ) : ℕ := faceCount G - δ
 
-/-- The admissibility conditions on a torus defect: `δ ≤ 2` and `δ ≤ nullity G`. -/
+/-- The proposition that `δ ≤ 2` and `δ ≤ nullity G` (the admissibility conditions on a torus
+  defect). -/
 structure IsTorusDefect (G : SimpleGraph V) (δ : ℕ) : Prop where
 
   le_two : δ ≤ 2

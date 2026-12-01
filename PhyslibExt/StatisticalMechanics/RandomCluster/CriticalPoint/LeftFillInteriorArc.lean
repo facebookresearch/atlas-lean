@@ -164,8 +164,9 @@ lemma crr_nbr_of_rCorner (ω : ConfigSpace (Sym2 (Site 2))) (n : ℤ) {c c' : Si
   · exact Or.inl hL
   · exact Or.inr (crr_rightComplement_closed ω n hc hadj hc'box hL)
 
-/-- Face `f` has an interface side: it is adjacent to a left-reachable site and a right-complement
-  site that share an edge with it. -/
+/-- The proposition that face `f` (the unit square with lower-left corner `f`) has an interface
+  side: two of its corners are lattice neighbours in `[0, n]²`, one left-reachable and the other in
+  the right complement. -/
 def crr_HasInterfaceSide (ω : ConfigSpace (Sym2 (Site 2))) (n : ℤ) (f : Site 2) : Prop :=
   ∃ pL pR : Site 2, pL ∈ bcd_leftReach ω n ∧ pR ∈ bac_rightComplement ω n ∧
     (hypercubicLattice 2).Adj pL pR ∧ pL ∈ rect 0 n 0 n ∧ pR ∈ rect 0 n 0 n ∧
@@ -286,7 +287,9 @@ lemma crr_hasInterfaceSide_pmdVertex (ω : ConfigSpace (Sym2 (Site 2))) (n : ℤ
            (by rwa [Sym2.eq_swap] at hbd) hpRbox hpLbox;
          simpa using this.symm)
 
-/-- Face `f` has an interface side whose right endpoint is the given right-complement site `q`. -/
+/-- The proposition that face `f` (the unit square with lower-left corner `f`) has an interface
+  side ending at `q`: `q` is in the right complement, and `q` and a left-reachable lattice
+  neighbour of `q` are two corners of `f`, both in `[0, n]²`. -/
 def crr_InterfaceSideWith (ω : ConfigSpace (Sym2 (Site 2))) (n : ℤ) (f q : Site 2) : Prop :=
   q ∈ bac_rightComplement ω n ∧
     ∃ pL : Site 2, pL ∈ bcd_leftReach ω n ∧
@@ -305,7 +308,10 @@ lemma crr_rCoastFace_interfaceSideWith (ω : ConfigSpace (Sym2 (Site 2))) (n : �
     crr_rCoastFace_has_interface_side ω n hf
   exact ⟨pR, hpR, pL, hpL, hadj, hpLbox, hpRbox, hpLc, hpRc⟩
 
-/-- Any two interface faces of the right coast are joined in the right-coast face graph. -/
+/-- The proposition that, whenever faces `f₁` and `f₂` have interface sides with right-complement
+  endpoints `q₁` and `q₂` (`crr_InterfaceSideWith`) and `q₁`, `q₂` are joined by a lattice path in
+  the box outside the left cluster, `f₁` and `f₂` are joined in the face graph
+  `pmd_boxFaceBarrier ω n` of the boundary edges of the left cluster inside the box. -/
 def crr_InterfaceCoastConnected (ω : ConfigSpace (Sym2 (Site 2))) (n : ℤ) : Prop :=
   ∀ (f₁ f₂ q₁ q₂ : Site 2),
     crr_InterfaceSideWith ω n f₁ q₁ → crr_InterfaceSideWith ω n f₂ q₂ →
@@ -710,7 +716,8 @@ noncomputable instance crr_boxEdgeFinite (n : Int) :
     Finite (Ising.kwg_Edge (crr_boxPlanar n)) :=
   Ising.kwg_edgeFinite (crr_boxPlanar n)
 
-/-- The colouring of box sites by membership in the right complement. -/
+/-- The colouring of the sites of the box `crr_boxPlanar n` that is `true` exactly on the right
+  complement. -/
 noncomputable def crr_boxRColour (omega : ConfigSpace (Sym2 (Site 2))) (n : Int) :
     (crr_boxPlanar n).V → Bool := by
   classical
@@ -1453,7 +1460,9 @@ noncomputable def crr_boxRCut
     Finset (Ising.kwg_Edge (crr_boxPlanar n)) :=
   Ising.kwg_cutSet (Ising.kwg_primalEnds (crr_boxPlanar n)) (crr_boxRColour omega n)
 
-/-- A representative site of a face of the box face graph. -/
+/-- The lower-left corner of a unit square chosen arbitrarily (`Set.Nonempty.some`) in the face `C`
+  of the box `crr_boxPlanar n`, a connected component of the graph of unit squares of `ℤ²` in which
+  adjacent squares are joined unless the primal edge between them is an edge of the box. -/
 noncomputable def crr_boxFaceRep (n : Int) (C : Ising.kwg_Face (crr_boxPlanar n)) : Site 2 :=
   C.nonempty_supp.some
 
@@ -1462,8 +1471,9 @@ lemma crr_boxFaceRep_component (n : Int) (C : Ising.kwg_Face (crr_boxPlanar n)) 
       (crr_boxFaceRep n C) = C :=
   (ConnectedComponent.mem_supp_iff C _).mp C.nonempty_supp.some_mem
 
-/-- The graph homomorphism from the face-support graph of the cut (outer face removed) into the
-  left/right face graph. -/
+/-- The graph homomorphism, sending each face to its representative site `crr_boxFaceRep`, from the
+  face-support graph of the cut with the edges at the outer face (the face of `(-1, -1)`) deleted,
+  into the left/right face graph. -/
 noncomputable def crr_cutFaceHom
     (omega : ConfigSpace (Sym2 (Site 2))) (n : Int) :
     (Ising.kwg_faceSupportGraph
@@ -1691,8 +1701,11 @@ lemma crr_closedBoundary_select_complementaryArc
 
 /-! ## D. Frame-arc order and face-dual crossings -/
 
-/-- The frame-arc order: any two interface faces are joined inside the left/right face graph through
-  faces whose arcs are ordered along the frame. -/
+/-- The proposition that, whenever faces `f₁` and `f₂` have interface sides with right-complement
+  endpoints `q₁` and `q₂` joined by a lattice path in the box outside the left cluster, there is a
+  closed walk from `f₁` in the face-boundary graph of the left fill that visits `f₂` and whose part
+  up to its first visit of `f₂`, or whose remaining part, only crosses primal edges with both
+  endpoints in `[0, n]²`. -/
 def crr_LeftFillFrameArcOrder (ω : ConfigSpace (Sym2 (Site 2))) (n : ℤ) : Prop :=
   ∀ (f₁ f₂ q₁ q₂ : Site 2),
     crr_InterfaceSideWith ω n f₁ q₁ → crr_InterfaceSideWith ω n f₂ q₂ →
@@ -1705,8 +1718,10 @@ def crr_LeftFillFrameArcOrder (ω : ConfigSpace (Sym2 (Site 2))) (n : ℤ) : Pro
           (∀ f g : Site 2, s(f, g) ∈ (c.dropUntil f₂ hf₂).edges →
             crc2_IsBoxInteriorEdge n f g)
 
-/-- The interior-arc property: any two interface faces are joined by a path in the left/right face
-  graph through interior faces. -/
+/-- The proposition that, whenever faces `f₁` and `f₂` have interface sides with right-complement
+  endpoints `q₁` and `q₂` joined by a lattice path in the box outside the left cluster, there is a
+  walk from `f₁` to `f₂` in the face-boundary graph of the left fill that only crosses primal edges
+  with both endpoints in `[0, n]²`. -/
 def crr_LeftFillInteriorArc (ω : ConfigSpace (Sym2 (Site 2))) (n : ℤ) : Prop :=
   ∀ (f₁ f₂ q₁ q₂ : Site 2),
     crr_InterfaceSideWith ω n f₁ q₁ → crr_InterfaceSideWith ω n f₂ q₂ →
@@ -1914,12 +1929,14 @@ lemma crr_horizontalCrossing_faceBand_subset (n : ℤ) (_hn : 0 < n) :
 
 /-! ## E. The square crossing at p = 1/2 -/
 
-/-- The vertical crossing event of the face rectangle `[0, n - 1] × [-1, n]`. -/
+/-- The event that the face rectangle `[0, n - 1] × [-1, n]` has an open bottom–top crossing by a
+  path inside the rectangle. -/
 def crr_FaceRectVerticalEvent (n : ℤ) : Set (ConfigSpace (Sym2 (Site 2))) :=
   verticalCrossingEvent 0 (n - 1) (-1) n
 
-/-- The preimage of the face-rectangle vertical crossing event under the face-dual configuration
-  map. -/
+/-- The event that the face-dual configuration `fci_faceDualConfig ω` has an open bottom–top
+  crossing of the face rectangle `[0, n - 1] × [-1, n]` inside it: the preimage of
+  `crr_FaceRectVerticalEvent n` under `fci_faceDualConfig`. -/
 noncomputable def crr_FaceDualRectEvent (n : ℤ) : Set (ConfigSpace (Sym2 (Site 2))) :=
   fci_faceDualConfig ⁻¹' crr_FaceRectVerticalEvent n
 
@@ -1991,12 +2008,16 @@ lemma crr_square_half (n : ℤ) (hn : 0 < n)
   have hcomp := crr_faceRectVertical_real_le_square n hn hmeasThin
   linarith
 
-/-- The event that a bottom face and a top face of the face rectangle are connected. -/
+/-- The event that some site `(a₀, -1)` and some site `(a₁, n)` with `0 ≤ a₀, a₁ ≤ n - 1` (a bottom
+  and a top face of the face rectangle) are joined by an open path of `ℤ²`, which may leave the
+  rectangle. -/
 def crr_FaceConnectionEvent (n : ℤ) : Set (ConfigSpace (Sym2 (Site 2))) :=
   {eta | ∃ (a₀ a₁ : ℤ), 0 ≤ a₀ ∧ a₀ ≤ n - 1 ∧ 0 ≤ a₁ ∧ a₁ ≤ n - 1 ∧
     (openSubgraph 2 eta).Reachable ![a₀, -1] ![a₁, n]}
 
-/-- The event that the box has a face-dual vertical crossing. -/
+/-- The event that the box `[0, n]²` has a face-dual vertical crossing (`pmd_FaceDualVCrossing`):
+  a path of faces, each step crossing a closed primal edge, from a face `(a₀, -1)` to a face
+  `(a₁, n)` with `0 ≤ a₀, a₁ ≤ n - 1`; the path may leave the box. -/
 def crr_FaceDualConnectionEvent (n : ℤ) : Set (ConfigSpace (Sym2 (Site 2))) :=
   {ω | pmd_FaceDualVCrossing ω n}
 

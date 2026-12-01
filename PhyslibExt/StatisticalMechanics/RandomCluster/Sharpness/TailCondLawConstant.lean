@@ -18,9 +18,11 @@ stopping value is constant on each head.
 
 ## i. Overview
 
-`atl_selRand` selects tail labels at the stopping value. `atl_TailSelMP` says that this selection is
-measure preserving; under it the diagonal, marginal and cross terms are computed (`atl_diag_of_MP`,
-`atl_marg_of_MP`, `atl_cross_of_MP_mono`). `atl_tailCondLaw_of_residues` assembles them.
+`atl_selRand` takes the coordinates of the joined vector `acp_join t A B` from step `s` up to its
+stopping step `stopVal μ σ f (acp_join t A B)`, and those of a fresh vector `V` elsewhere.
+`atl_TailSelMP` says that this selection is measure preserving; under it the diagonal, marginal and
+cross terms are computed (`atl_diag_of_MP`, `atl_marg_of_MP`, `atl_cross_of_MP_mono`).
+`atl_tailCondLaw_of_residues` assembles them.
 `atl_tailCondLaw_const_switch` is conditional on `hconst`: the stopping value depends only on the
 head `A`. The tail-selection files (`TailSelMP`, `TailSelMPRecovery`, `TailSelMPSplice`,
 `OptionalStopping`) prove that the stopped tail selection is measure preserving, which
@@ -66,13 +68,17 @@ variable {E : Type*} [Fintype E] [DecidableEq E]
 
 /-! ## A. Randomized tail selection -/
 
-/-- The randomized tail selection at step `t` and stopping value `s`, given the head `A`. -/
+/-- The randomized tail selection given the head `A` (the first `t` coordinates): for a tail `B` and
+  a vector `V`, the vector equal to `U = acp_join t A B` at the coordinates `i` with
+  `s ≤ i < stopVal μ σ f U` (from step `s` up to the stopping step of `U`) and to `V` elsewhere. -/
 noncomputable def atl_selRand (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     (f : ConfigSpace E → ℝ) (t s : ℕ) (A : {i : Fin n // (i : ℕ) < t} → ℝ)
     (p : ({i : Fin n // ¬ (i : ℕ) < t} → ℝ) × (Fin n → ℝ)) : Fin n → ℝ :=
   adaptWt (acp_join t A p.1) p.2 (stopVal μ σ f (acp_join t A p.1)) s
 
-/-- The randomized tail selection is measure preserving. -/
+/-- The proposition that the randomized tail selection `atl_selRand μ σ f t s A` is measure
+  preserving from the product of the uniform measure on the tail coordinates (`ubfTail n t`) and
+  the uniform measure on `[0, 1]^n` to the uniform measure on `[0, 1]^n`. -/
 def atl_TailSelMP (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     (f : ConfigSpace E → ℝ) (t s : ℕ) (A : {i : Fin n // (i : ℕ) < t} → ℝ) : Prop :=
   MeasurePreserving (atl_selRand μ σ f t s A) ((ubfTail n t).prod (Vcube n)) (Vcube n)
@@ -141,7 +147,9 @@ lemma atl_diag_of_MP (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω) (h�
     exact mul_le_mul (hfC _) (GrandCoupling.abs_coord_le_one e _) (abs_nonneg _) (by norm_num)
   exact atl_innerRand_eq_mean μ hpos hμ1 σ (fun ω => f ω * Lindeberg.coord e ω) hgC t s A hMP
 
-/-- The randomized marginal term of `g` at step `t` and stopping value `s`. -/
+/-- The randomized marginal term of `g` at the tail `B`: the integral, over `V` uniform on
+  `[0, 1]^n`, of `g` at the configuration coded by `codeMap μ σ` from the randomized tail selection
+  `atl_selRand μ σ f t s A (B, V)`. -/
 noncomputable def atl_margRand (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     (f g : ConfigSpace E → ℝ) (t s : ℕ) (A : {i : Fin n // (i : ℕ) < t} → ℝ)
     (B : {i : Fin n // ¬ (i : ℕ) < t} → ℝ) : ℝ :=
@@ -178,7 +186,8 @@ lemma atl_marg_of_MP (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω) (h�
     (∫ B, atl_margRand μ σ f g t s A B ∂(ubfTail n t)) = Lindeberg.mean μ g :=
   atl_innerRand_eq_mean μ hpos hμ1 σ g hgC t s A hMP
 
-/-- Marginal monotonicity of the randomized marginal term. -/
+/-- The proposition that the randomized marginal term `atl_margRand μ σ f g t s A` is monotone in
+  the tail `B` (for the coordinatewise order). -/
 def atl_MargMonoRand (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     (f g : ConfigSpace E → ℝ) (t s : ℕ) (A : {i : Fin n // (i : ℕ) < t} → ℝ) : Prop :=
   Monotone (atl_margRand μ σ f g t s A)

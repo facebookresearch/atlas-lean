@@ -24,7 +24,8 @@ connection functions, and the covariance and differential bounds they satisfy.
 
 `innerCrossInd` is the indicator that the origin reaches the boundary of the box of radius `n`, read
 in the box of radius `2n`. `wiredOuterInnerConn d n q β x k` is the probability that `x` reaches
-distance `k`, and `wiredOuterInnerTheta` / `wiredOuterInnerSig` are the centered versions.
+distance `k` through open edges of the box of radius `n`, and `wiredOuterInnerTheta` /
+`wiredOuterInnerSig` are the centered versions.
 `wired_outer_inner_hcov_sharp_of_comparison` and its differential versions are conditional on the
 comparison `hcomp`: off-centre connection ≤ centered `θ`. `WiredBoxOffCentre` proves `hcomp`.
 
@@ -108,7 +109,9 @@ lemma innerCrossInd_idem (d n : Nat)
 /-! ## B. Outer-inner connection functions -/
 
 open Classical in
-/-- The OSSS denominator for the inner crossing in the doubled box. -/
+/-- The OSSS denominator for the inner crossing in the doubled box: four times the maximum, over
+  the sites `x` of the box of radius `n`, of the average over `j < n` of the connection
+  probabilities `wiredOuterInnerConn d n q beta x j`. -/
 noncomputable def wiredOuterInnerDenom (d n : Nat) (q beta : Real) : Real :=
   4 * (StatMech.Percolation.boxFinset d n).sup' ⟨0, origin_mem_osssBoxFinset d n⟩
     (fun x => ∑ j ∈ Finset.range n,
@@ -122,8 +125,10 @@ noncomputable def wiredOuterInnerDenom (d n : Nat) (q beta : Real) : Real :=
           x (centeredBoundary x j) then (1 : Real) else 0)) / (n : Real)
 
 open Classical in
-/-- The probability in the doubled wired box that `x` is connected to the boundary of the box of
-  radius `j` around it. -/
+/-- The probability, in the doubled wired box (the random-cluster measure with edge parameter
+  `1 - exp (-beta)` and cluster weight `q` on the box of radius `2n` with wired boundary), that `x`
+  is connected to the boundary of the box of radius `j` around it by open edges of the box of
+  radius `n`. -/
 noncomputable def wiredOuterInnerConn (d n : Nat) (q beta : Real)
     (x : Site d) (j : Nat) : Real :=
   Lindeberg.mean
@@ -135,7 +140,9 @@ noncomputable def wiredOuterInnerConn (d n : Nat) (q beta : Real)
         (restrictConfig (boxActiveEdgeLE d (n_le_two_mul n)) omega))
       x (centeredBoundary x j) then (1 : Real) else 0)
 
-/-- The centered crossing probability at radius `k` (equal to `1` at `k = 0`). -/
+/-- The centered crossing probability at radius `k`: `1` if `k = 0`, and otherwise the probability,
+  in the wired box of radius `2k` (edge parameter `1 - exp (-beta)`, cluster weight `q`), that the
+  origin is connected to the boundary of the box of radius `k`. -/
 noncomputable def wiredOuterInnerTheta (d : Nat) (q beta : Real) (k : Nat) : Real :=
   if k = 0 then 1 else
     Lindeberg.mean

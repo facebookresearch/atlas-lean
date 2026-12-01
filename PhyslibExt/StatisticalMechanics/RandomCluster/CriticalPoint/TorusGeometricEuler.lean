@@ -23,7 +23,7 @@ geometric defect.
 
 ## i. Overview
 
-`torusDualCutGraph L G` puts the quarter-turn image of every torus edge absent from `G`. Its
+`torusDualCutGraph L G` contains the torus edges whose quarter-turn image is absent from `G`. Its
 component count is the geometric face count, and `torusGeometricDefect` is the failure of Euler's
 formula. The face count is monotone in `G`; its values at the empty and full graphs are computed.
 All results are unconditional, except those at the empty and full graphs, which take connectivity of
@@ -86,7 +86,8 @@ lemma torusQuarterTurn_adj_iff (L : ℕ) [Fact (2 < L)]
 
 /-! ## B. Dual cut graph and face count -/
 
-/-- The dual cut graph: the quarter-turn image of every torus edge not in `G`. -/
+/-- The dual cut graph of `G`: its edges are the torus edges `{f, g}` whose quarter-turn image
+  `{torusQuarterTurn L f, torusQuarterTurn L g}` is not an edge of `G`. -/
 def torusDualCutGraph (L : ℕ) [Fact (2 < L)]
     (G : SimpleGraph (ZMod L × ZMod L)) : SimpleGraph (ZMod L × ZMod L) where
   Adj f g := (onsTorusGraph L).Adj f g ∧

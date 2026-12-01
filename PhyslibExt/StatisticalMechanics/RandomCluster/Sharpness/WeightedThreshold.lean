@@ -80,8 +80,7 @@ open BetaCMatch LogCesaroLimit
 
 /-! ## A. Phase sums and normalization -/
 
-/-- The constant `J_min exp(-β₀ J_max)` (to a dimension-dependent power) in the weighted
-  differential inequality. -/
+/-- The constant `J_min exp(-β₀ J_max)^(2d) / 8` in the weighted differential inequality. -/
 noncomputable def weightedPhaseSharpConstant
     (d : Nat) (Jmin Jmax beta0 : Real) : Real :=
   Jmin * Real.exp (-(beta0 * Jmax)) ^ (2 * d) / 8
@@ -108,7 +107,8 @@ noncomputable def weightedNormalizedPhaseSumPrime
   deriv (fun b => weightedPhaseSum d phaseJ q b n) beta /
     weightedPhaseSharpConstant d Jmin Jmax beta0
 
-/-- The sum over phases of the infinite-volume percolation probabilities. -/
+/-- The sum over phases of the infinite-volume percolation probabilities
+  `weightedPhaseThetaProfile` at `β` (so `0` for `β ≤ 0`). -/
 noncomputable def weightedSelectedPhaseSum
     (d : Nat) {P : Type*} [Fintype P]
     (phaseJ : P -> Sym2 (Site d) -> Real)
@@ -171,7 +171,9 @@ lemma weightedNormalizedPhaseSum_meanLogTerm_tendsto
 
 /-! ## B. Differential inequality -/
 
-/-- The phase sum used to define the threshold: normalized for `β > 0` and zero otherwise. -/
+/-- The phase sum used to define the threshold: for `β > 0` the normalized phase sum
+  `weightedNormalizedPhaseSum`; for `β ≤ 0` the value `card P / weightedPhaseSharpConstant` when
+  `n = 0`, and `0` when `n ≥ 1`. -/
 noncomputable def weightedThresholdPhaseSum
     (d : Nat) {P : Type*} [Fintype P]
     (phaseJ : P -> Sym2 (Site d) -> Real)
@@ -710,7 +712,8 @@ lemma weightedThresholdSet_nonempty_of_selectedPhaseSum_pos
   ⟨beta, weightedThresholdSet_mem_of_selectedPhaseSum_pos
     d phaseJ hJ Jmin Jmax q beta0 beta hJmin hq hbeta hTheta⟩
 
-/-- A witness that the selected phase sum is positive at some `β ≤ β₀`. -/
+/-- The proposition that the selected phase sum `weightedSelectedPhaseSum` is positive at some
+  `β*` with `0 < β* < β₀`. -/
 def weightedSelectedPhaseHighBetaWitness
     (d : Nat) {P : Type*} [Fintype P]
     (phaseJ : P -> Sym2 (Site d) -> Real)

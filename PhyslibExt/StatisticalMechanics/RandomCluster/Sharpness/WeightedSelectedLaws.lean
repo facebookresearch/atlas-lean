@@ -522,7 +522,8 @@ lemma weightedSelectedPhaseFiniteEnergy
 
 /-! ## C. Translated laws -/
 
-/-- The translate of the law `mu` by `x`. -/
+/-- The image of the law `mu` under the translation of configurations by `-x`, which gives each
+  edge `e` the state of `e + x`. -/
 noncomputable def coherentTranslatedLaw
     (mu : ProbabilityMeasure (ConfigSpace (Sym2 (Site d)))) (x : Site d) :
     ProbabilityMeasure (ConfigSpace (Sym2 (Site d))) :=

@@ -18,9 +18,10 @@ t + 1` reduces to the case `s = t`.
 
 ## i. Overview
 
-`sp1_tailDisint` splits the tail coordinates after `t` into those after `t + 1` and the single
-coordinate `t`; it is measure preserving (`sp1_tailSplit_mp`). The reshuffle `sp1_reshuf` is measure
-preserving too, so the randomized selection factors (`sp1_selRand_factor`), giving the
+`sp1_tailDisint` splits the tail coordinates, of index at least `t`, into those of index at least
+`t + 1` and the single coordinate `t`; it is measure preserving (`sp1_tailSplit_mp`). The
+reshuffle `sp1_reshuf` is measure preserving too, so the randomized selection factors
+(`sp1_selRand_factor`), giving the
 measure-preserving property and the restricted sums at `s = t + 1`. Unconditional. The
 tail-selection files (`TailSelMP`, `TailSelMPRecovery`, `TailSelMPSplice`, `OptionalStopping`) prove
 that the stopped tail selection is measure preserving, which `TailCondLawConstant` turns into the
@@ -85,8 +86,8 @@ lemma sp1_map_uncurry_const {γ α β : Type*} [MeasurableSpace γ] [MeasurableS
 abbrev sp1_Sing (n t : ℕ) :=
   {j : {i : Fin n // ¬ (i:ℕ) < t} // ¬ ¬ (((j : {i : Fin n // ¬ (i:ℕ) < t}) : Fin n) : ℕ) < t+1}
 
-/-- The identification of tail coordinates other than `t` with the tail coordinates after
-  `t + 1`. -/
+/-- The identification of the tail coordinates (index at least `t`) other than `t` with the
+  coordinates of index at least `t + 1`. -/
 def sp1_idxEq (n t : ℕ) :
     {j : {i : Fin n // ¬ (i:ℕ) < t} // ¬ (((j : {i : Fin n // ¬ (i:ℕ) < t}) : Fin n) : ℕ) < t+1}
       ≃ {i : Fin n // ¬ (i:ℕ) < t+1} where
@@ -95,15 +96,16 @@ def sp1_idxEq (n t : ℕ) :
   left_inv := by intro j; rfl
   right_inv := by intro i; rfl
 
-/-- Relabel a vector on tail coordinates other than `t` as a vector on the tail after `t + 1`. -/
+/-- Relabel a vector on the tail coordinates other than `t` as a vector on the coordinates of index
+  at least `t + 1`. -/
 noncomputable def sp1_renTail (n t : ℕ) :
     ({j : {i : Fin n // ¬ (i:ℕ) < t} // ¬ (((j : {i : Fin n // ¬ (i:ℕ) < t}) : Fin n) : ℕ) < t+1} →
         ℝ)
       ≃ᵐ ({i : Fin n // ¬ (i:ℕ) < t+1} → ℝ) :=
   MeasurableEquiv.piCongrLeft (fun _ : {i : Fin n // ¬ (i:ℕ) < t+1} => ℝ) (sp1_idxEq n t)
 
-/-- The measurable splitting of the tail after `t` into the tail after `t + 1` and the coordinate
-  `t`. -/
+/-- The measurable splitting of a vector on the coordinates of index at least `t` into its part on
+  the coordinates of index at least `t + 1` and its value at the coordinate `t`. -/
 noncomputable def sp1_tailDisint (n t : ℕ) :
     ({i : Fin n // ¬ (i:ℕ) < t} → ℝ) ≃ᵐ
       (({i : Fin n // ¬ (i:ℕ) < t+1} → ℝ) × (sp1_Sing n t → ℝ)) :=
@@ -175,14 +177,17 @@ lemma sp1_acp_join_compat {n : ℕ} (t : ℕ) (htn : t < n) (A : {i : Fin n // (
       show B _ = (sp1_tailDisint n t B).1 _
       unfold sp1_tailDisint sp1_renTail; rfl
 
-/-- The observable of the spliced selection, as a function of the extended head and the remaining
-  labels. -/
+/-- The randomized tail selection `atl_selRand` at step `t + 1` with `s = t + 1`, for the head
+  obtained by extending `A` with the value `c` at coordinate `t`: a map from pairs (labels of index
+  at least `t + 1`, second label vector) to label vectors. -/
 noncomputable def sp1_G (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E) (f : ConfigSpace E → ℝ)
     (t : ℕ) (htn : t < n) (A : {i : Fin n // (i:ℕ) < t} → ℝ) (c : sp1_Sing n t → ℝ) :
     (({i : Fin n // ¬ (i:ℕ) < t+1} → ℝ) × (Fin n → ℝ)) → (Fin n → ℝ) :=
   atl_selRand μ σ f (t+1) (t+1) (sp1_headExtC t htn A c)
 
-/-- The reshuffle of labels moving coordinate `t` from the tail to the head. -/
+/-- The reshuffle `(B, W) ↦ (c, (B', W))`: it splits the tail labels `B` (coordinates of index at
+  least `t`) by `sp1_tailDisint` into their value `c` at coordinate `t` and their part `B'` on the
+  coordinates of index at least `t + 1`, leaving the second label vector `W` unchanged. -/
 noncomputable def sp1_reshuf {n : ℕ} (t : ℕ)
     (p : ({i : Fin n // ¬ (i:ℕ) < t} → ℝ) × (Fin n → ℝ)) :
     (sp1_Sing n t → ℝ) × (({i : Fin n // ¬ (i:ℕ) < t+1} → ℝ) × (Fin n → ℝ)) :=

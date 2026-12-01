@@ -81,8 +81,10 @@ lemma crossProb_geometricTail (p : ℝ≥0) (hp : p ≤ 1) (S : Finset (Site d))
 
 /-! ## B. Cluster radius -/
 
-/-- The cluster-domination data (tail, constant, rate) for the radius of the origin cluster, built
-  from the geometric crossing tail. -/
+/-- The cluster-domination data for the radius of the origin cluster in Bernoulli bond percolation
+  with density `p`: the tail at `n` is the one-arm probability `crossProb d p hp n` that the origin
+  is joined to a site outside the box of radius `n - 1`, and the constant and the rate `r < 1` are
+  chosen from the geometric bound on this tail given by `φ_p(S) < 1`. -/
 noncomputable def clusterRadiusDomination (p : ℝ≥0) (hp : p ≤ 1) (S : Finset (Site d))
     (hoS : origin d ∈ (S : Set (Site d))) (hphi : phi d p hp S < 1)
     (L : ℕ) (hL : 1 ≤ L) (hSbox : (S : Set (Site d)) ⊆ box d (L - 1)) :
@@ -179,8 +181,11 @@ lemma clusterSizeTail_geometricTail (p : ℝ≥0) (hp : p ≤ 1) (S : Finset (Si
   refine ⟨C, hC, r, hr0, hr1, fun n => ?_⟩
   exact le_trans (clusterSizeLargeProb_le_crossProb p hp n) (hgeo n)
 
-/-- The cluster-domination data for the size of the origin cluster, built from the geometric size
-  tail. -/
+/-- The cluster-domination data for the size of the origin cluster in Bernoulli bond percolation
+  with density `p`: the tail at `n` is the probability of `clusterSizeLargeEvent d n` (the origin
+  cluster is not a finite set of at most as many sites as the box of radius `n - 1`), and the
+  constant and the rate `r < 1` are chosen from the geometric bound on this tail given by
+  `φ_p(S) < 1`. -/
 noncomputable def clusterSizeDomination (p : ℝ≥0) (hp : p ≤ 1) (S : Finset (Site d))
     (hoS : origin d ∈ (S : Set (Site d))) (hphi : phi d p hp S < 1)
     (L : ℕ) (hL : 1 ≤ L) (hSbox : (S : Set (Site d)) ⊆ box d (L - 1)) :

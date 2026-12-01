@@ -30,14 +30,14 @@ proves the square-crossing bound `P(H) ≥ 1/2` and the diagonal bounds `≥ 1/3
 ## i. Overview
 
 Crossing paths of a rectangle are finite, so open crossings are decomposed by first witnesses and by
-lowest (highest) open diagonal paths, ranked by the size of the explored region. Reflections and the
-rotation by `π` relate right and left diagonal events. The connector events of section F join a
-right and a left diagonal path through the vertical axis; a dual reflection of the face-dual
-configuration shows each has probability at least `1/2`, given the self-duality hypothesis `hdual`
-of the `*_of_dual_reflection` lemmas. `rlc_square_half` and `rlc_half_rightDiagonal_unconditional` /
-`rlc_half_leftDiagonal_unconditional` need only a positive size (`m > 0`, `n > 0`). The
-`Rlc*Property` / `Rlc*Reachability` predicates are hypotheses of intermediate lemmas, not proved
-here.
+lowest (highest) open diagonal paths, ordered by strict inclusion of their explored regions with
+ties broken by an enumeration index. Reflections and the rotation by `π` relate right and left
+diagonal events. The connector events of section F join a right and a left diagonal path through the
+vertical axis; a dual reflection of the face-dual configuration shows each has probability at least
+`1/2`, given the self-duality hypothesis `hdual` of the `*_of_dual_reflection` lemmas.
+`rlc_square_half` and `rlc_half_rightDiagonal_unconditional` / `rlc_half_leftDiagonal_unconditional`
+need only a positive size (`m > 0`, `n > 0`). The `Rlc*Property` / `Rlc*Reachability` predicates and
+`RlcRightCommonSafeConnectivity` are hypotheses of intermediate lemmas, not proved here.
 
 ## ii. Key results
 
@@ -86,7 +86,9 @@ variable {E : Type*}
 /-! ## A. Crossing paths and restricted events -/
 
 /-- An explicit lattice walk from a right-side site `z` back to a top-side site `x` of the rectangle
-  `[0, 2n] × [-n, n]`, along its boundary. -/
+  `[0, 2n] × [-n, n]`, running just outside it: one step right to column `2n + 1`, up that column to
+  row `n + 1`, left along that row to column `x 0`, and one step down to `x`. It meets the rectangle
+  only at `z` and `x`. -/
 noncomputable def rlc_cornerReturn {n : ℤ}
     (x : topSide 0 (2 * n) (-n) n)
     (z : rightSide 0 (2 * n) (-n) n) :
@@ -386,7 +388,8 @@ lemma rlc_connector_half_of_dual_comparison {E : Type*}
   rw [hpres, hcompl] at hmono
   linarith
 
-/-- The first-witness decomposition: configurations in `W i` but in no `W j` with `j < i`. -/
+/-- The `i`-th piece of the first-witness decomposition: the event that the configuration lies in
+  `W i` but in no `W j` with `j < i`. -/
 def rlc_firstWitness {N : ℕ} (W : Fin N → Set (ConfigSpace E)) (i : Fin N) :
     Set (ConfigSpace E) :=
   W i \ ⋃ j : Fin N, ⋃ (_hji : j < i), W j
@@ -818,8 +821,9 @@ lemma rlc_pathOpen_measurableSet {a b c d : ℤ} (gamma : RlcCrossingPath a b c 
     MeasurableSet (rlc_pathOpen gamma) :=
   measurableSet_of_dependsOn (rlc_pathOpen_dependsOn gamma)
 
-/-- A walk in the induced rectangle graph all of whose edges are open, viewed as a walk in the open
-  subgraph. -/
+/-- A walk in the lattice graph induced on the rectangle all of whose edges are open in `omega`,
+  viewed as a walk in the open subgraph of `omega` induced on the rectangle
+  (`openSubgraphInduce 2 omega (rect a b c d)`). -/
 noncomputable def rlc_openWalkOfEdges {a b c d : ℤ}
     (omega : ConfigSpace (Sym2 (Site 2))) {u v : rect a b c d}
     (w : ((hypercubicLattice 2).induce (rect a b c d)).Walk u v)
@@ -951,7 +955,8 @@ lemma rlc_verticalCrossingEvent_dependsOn (a b c d : ℤ) :
   · rw [Set.indicator_of_notMem hmem,
       Set.indicator_of_notMem (fun h => hmem (hevent.mpr h))]
 
-/-- The event of an open left-right crossing of the rectangle that starts in `L` and ends in `R`. -/
+/-- The event that some site of the left side of `rect a b c d` lying in `L` is joined to some site
+  of its right side lying in `R` by an open path inside the rectangle. -/
 def rlc_lrRestrictedEvent (a b c d : ℤ) (L R : Set (Site 2)) :
     Set (ConfigSpace (Sym2 (Site 2))) :=
   {omega | ∃ (x : leftSide a b c d) (y : rightSide a b c d),
@@ -1010,21 +1015,25 @@ def rlc_lowerHalf : Set (Site 2) := {z | z 1 ≤ 0}
 /-- The closed upper half-plane `{z | 0 ≤ z 1}`. -/
 def rlc_upperHalf : Set (Site 2) := {z | 0 ≤ z 1}
 
-/-- The right diagonal event: a crossing of `[0, 2n] × [-n, n]` from the lower half of its left side
-  to the upper half of its right side. -/
+/-- The right diagonal event: the event that some site of the left side of `[0, 2n] × [-n, n]` at
+  height `≤ 0` is joined to some site of its right side at height `≥ 0` by an open path inside the
+  rectangle. -/
 def rlc_rightDiagonal (n : ℤ) : Set (ConfigSpace (Sym2 (Site 2))) :=
   rlc_lrRestrictedEvent 0 (2 * n) (-n) n rlc_lowerHalf rlc_upperHalf
 
-/-- A crossing of `[0, 2n] × [-n, n]` ending in the upper half of the right side. -/
+/-- The event that some site of the left side of `[0, 2n] × [-n, n]` is joined to some site of its
+  right side at height `≥ 0` by an open path inside the rectangle. -/
 def rlc_rightToUpper (n : ℤ) : Set (ConfigSpace (Sym2 (Site 2))) :=
   rlc_lrRestrictedEvent 0 (2 * n) (-n) n Set.univ rlc_upperHalf
 
-/-- A crossing of `[0, 2n] × [-n, n]` starting in the lower half of the left side. -/
+/-- The event that some site of the left side of `[0, 2n] × [-n, n]` at height `≤ 0` is joined to
+  some site of its right side by an open path inside the rectangle. -/
 def rlc_lowerToRight (n : ℤ) : Set (ConfigSpace (Sym2 (Site 2))) :=
   rlc_lrRestrictedEvent 0 (2 * n) (-n) n rlc_lowerHalf Set.univ
 
-/-- The left diagonal event: a crossing of `[-2n, 0] × [-n, n]` from the lower half of its left side
-  to the upper half of its right side. -/
+/-- The left diagonal event: the event that some site of the left side of `[-2n, 0] × [-n, n]` at
+  height `≤ 0` is joined to some site of its right side at height `≥ 0` by an open path inside the
+  rectangle. -/
 def rlc_leftDiagonal (n : ℤ) : Set (ConfigSpace (Sym2 (Site 2))) :=
   rlc_lrRestrictedEvent (-2 * n) 0 (-n) n rlc_lowerHalf rlc_upperHalf
 
@@ -1143,8 +1152,9 @@ lemma rlc_isOpenEdge_flipY (omega : ConfigSpace (Sym2 (Site 2))) (x y : Site 2) 
       s(rlc_flipY x, rlc_flipY y) := Sym2.map_mk _ _ _
   rw [rlc_flipYConfig_apply, hedge]
 
-/-- Reflection in the horizontal axis as a homomorphism of open subgraphs induced on the centred
-  rectangle. -/
+/-- Reflection in the horizontal axis as a homomorphism from the open subgraph of `omega` induced on
+  the centred rectangle `[a, b] × [-n, n]` to that of the reflected configuration
+  `rlc_flipYConfig omega`. -/
 noncomputable def rlc_flipYInducedHom (a b n : ℤ)
     (omega : ConfigSpace (Sym2 (Site 2))) :
     openSubgraphInduce 2 omega (rect a b (-n) n) →g
@@ -1206,11 +1216,13 @@ lemma rlc_flipY_image_lower : rlc_flipY '' rlc_lowerHalf = rlc_upperHalf := by
     change -(x 1) ≤ 0
     omega
 
-/-- A crossing of `[0, 2n] × [-n, n]` ending in the lower half of the right side. -/
+/-- The event that some site of the left side of `[0, 2n] × [-n, n]` is joined to some site of its
+  right side at height `≤ 0` by an open path inside the rectangle. -/
 def rlc_rightToLower (n : ℤ) : Set (ConfigSpace (Sym2 (Site 2))) :=
   rlc_lrRestrictedEvent 0 (2 * n) (-n) n Set.univ rlc_lowerHalf
 
-/-- A crossing of `[0, 2n] × [-n, n]` starting in the upper half of the left side. -/
+/-- The event that some site of the left side of `[0, 2n] × [-n, n]` at height `≥ 0` is joined to
+  some site of its right side by an open path inside the rectangle. -/
 def rlc_upperToRight (n : ℤ) : Set (ConfigSpace (Sym2 (Site 2))) :=
   rlc_lrRestrictedEvent 0 (2 * n) (-n) n rlc_upperHalf Set.univ
 
@@ -1375,7 +1387,10 @@ lemma rlc_leftShift_rect (n : ℤ) :
       rect (-2 * n) 0 (-n) n := by
   congr 1 <;> simp
 
-/-- The left translation by `2n` as a homomorphism of induced open subgraphs. -/
+/-- The left translation `z ↦ z + (-2n, 0)` as a homomorphism from the open subgraph, induced on
+  `[0, 2n] × [-n, n]`, of `translateConfig (rlc_leftShift n) omega` (in which each edge `e` has the
+  state of `e + (-2n, 0)` in `omega`) to the open subgraph of `omega` induced on
+  `[-2n, 0] × [-n, n]`. -/
 noncomputable def rlc_leftShiftHom (n : ℤ)
     (omega : ConfigSpace (Sym2 (Site 2))) :
     openSubgraphInduce 2 (translateConfig (rlc_leftShift n) omega)
@@ -1389,7 +1404,9 @@ noncomputable def rlc_leftShiftHom (n : ℤ)
     rw [openSubgraphInduce_adj, openSubgraph_adj] at hxy ⊢
     exact (cti_isOpenEdge_translate (rlc_leftShift n) omega x y).mp hxy
 
-/-- The inverse of the left translation, as a homomorphism of induced open subgraphs. -/
+/-- The inverse translation `z ↦ z + (2n, 0)` as a homomorphism from the open subgraph of `omega`
+  induced on `[-2n, 0] × [-n, n]` to the open subgraph of `translateConfig (rlc_leftShift n) omega`
+  induced on `[0, 2n] × [-n, n]`. -/
 noncomputable def rlc_leftShiftHomInv (n : ℤ)
     (omega : ConfigSpace (Sym2 (Site 2))) :
     openSubgraphInduce 2 omega (rect (-2 * n) 0 (-n) n) →g
@@ -1562,8 +1579,8 @@ lemma rlc_rot180_mem_rightRect_iff_leftRect (n : ℤ) (x : Site 2) :
   simp only [mem_rect, rlc_rot180_zero, rlc_rot180_one]
   omega
 
-/-- Rotation by `π` from the right rectangle to the left rectangle, as a homomorphism of induced
-  graphs. -/
+/-- Rotation by `π` as a homomorphism from the lattice graph induced on the right rectangle
+  `[0, 2n] × [-n, n]` to the lattice graph induced on the left rectangle `[-2n, 0] × [-n, n]`. -/
 noncomputable def rlc_rot180RightInducedHom (n : ℤ) :
     ((hypercubicLattice 2).induce (rect 0 (2 * n) (-n) n)) →g
       ((hypercubicLattice 2).induce (rect (-2 * n) 0 (-n) n)) where
@@ -1612,8 +1629,8 @@ lemma rlc_rot180_mem_leftRect_iff_rightRect (n : ℤ) (x : Site 2) :
   have h := rlc_rot180_mem_rightRect_iff_leftRect n (rlc_rot180 x)
   simpa using h.symm
 
-/-- Rotation by `π` from the left rectangle to the right rectangle, as a homomorphism of induced
-  graphs. -/
+/-- Rotation by `π` as a homomorphism from the lattice graph induced on the left rectangle
+  `[-2n, 0] × [-n, n]` to the lattice graph induced on the right rectangle `[0, 2n] × [-n, n]`. -/
 noncomputable def rlc_rot180LeftInducedHom (n : ℤ) :
     ((hypercubicLattice 2).induce (rect (-2 * n) 0 (-n) n)) →g
       ((hypercubicLattice 2).induce (rect 0 (2 * n) (-n) n)) where
@@ -1714,8 +1731,8 @@ lemma rlc_iUnion_pathPairOpen (n : ℤ) :
     obtain ⟨gamma', hgamma'⟩ := Set.mem_iUnion.mp hleft
     exact Set.mem_iUnion.mpr ⟨(gamma, gamma'), hgamma, hgamma'⟩
 
-/-- The coordinate swap `(x, y) ↦ (y, x)` on the right rectangle, as a homomorphism of induced
-  graphs. -/
+/-- The coordinate swap `(x, y) ↦ (y, x)` as a graph homomorphism from the lattice graph induced on
+  the right rectangle `[0, 2n] × [-n, n]` into the full lattice `ℤ²`. -/
 noncomputable def rlc_swapRightInducedHom (n : ℤ) :
     ((hypercubicLattice 2).induce (rect 0 (2 * n) (-n) n)) →g
       hypercubicLattice 2 where
@@ -1724,7 +1741,8 @@ noncomputable def rlc_swapRightInducedHom (n : ℤ) :
     intro x y hxy
     exact (crf_adj_swap (x : Site 2) (y : Site 2)).mp hxy
 
-/-- The walk obtained by swapping the coordinates of a right diagonal path. -/
+/-- The walk in the lattice graph of `ℤ²` obtained by swapping the coordinates of every site of a
+  right diagonal path. -/
 noncomputable def rlc_swappedRightPathWalk {n : ℤ}
     (gamma : RlcRightDiagonalPath n) :
     (hypercubicLattice 2).Walk
@@ -1792,8 +1810,11 @@ lemma rlc_rightPath_arcSeparatingSet {n : ℤ} (hn : 0 < n)
     hs.1.2.2.1 hs.1.2.2.2 he.1.2.2.1 he.1.2.2.2
     V hVbox _ hVP
 
-/-- A set of sites separating the swapped right diagonal path from its other side (chosen by the
-  arc-separation lemma). -/
+/-- A set of sites chosen (by `Classical.choose`) from the arc-separation lemma for the swapped
+  right diagonal path in the swapped rectangle `[-n, n] × [0, 2n]`: it contains the sites of that
+  rectangle with first coordinate `-n`, contains none with first coordinate `n`, and every lattice
+  edge with both endpoints in that rectangle and exactly one endpoint in the set has an endpoint on
+  the swapped path. -/
 noncomputable def rlc_swappedBelowSet {n : ℤ} (hn : 0 < n)
     (gamma : RlcRightDiagonalPath n) : Set (Site 2) :=
   Classical.choose (rlc_rightPath_arcSeparatingSet hn gamma)
@@ -1812,7 +1833,10 @@ lemma rlc_swappedBelowSet_spec {n : ℤ} (hn : 0 < n)
         v ∈ rlc_swappedRightPathSupport gamma) :=
   Classical.choose_spec (rlc_rightPath_arcSeparatingSet hn gamma)
 
-/-- The sites below a right diagonal path: the swap-preimage of the swapped separating set. -/
+/-- The region below a right diagonal path given by the separating set: the preimage under the
+  coordinate swap of `rlc_swappedBelowSet`. It contains the bottom side of `[0, 2n] × [-n, n]`,
+  contains no site of its top side, and every lattice edge with both endpoints in that rectangle
+  and exactly one endpoint in the set has an endpoint on the path. -/
 noncomputable def rlc_belowSet {n : ℤ} (hn : 0 < n)
     (gamma : RlcRightDiagonalPath n) : Set (Site 2) :=
   crf_swap ⁻¹' rlc_swappedBelowSet hn gamma
@@ -1834,7 +1858,8 @@ lemma rlc_topSide_disjoint_belowSet {n : ℤ} (hn : 0 < n)
     ((crf_mem_rect_swap 0 (2 * n) (-n) n z).mp hzTop.1)
     (by simpa using hzTop.2) hzBelow
 
-/-- The coordinate swap on the left rectangle, as a homomorphism of induced graphs. -/
+/-- The coordinate swap `(x, y) ↦ (y, x)` as a graph homomorphism from the lattice graph induced on
+  the left rectangle `[-2n, 0] × [-n, n]` into the full lattice `ℤ²`. -/
 noncomputable def rlc_swapLeftInducedHom (n : ℤ) :
     ((hypercubicLattice 2).induce (rect (-2 * n) 0 (-n) n)) →g
       hypercubicLattice 2 where
@@ -1843,7 +1868,8 @@ noncomputable def rlc_swapLeftInducedHom (n : ℤ) :
     intro x y hxy
     exact (crf_adj_swap (x : Site 2) (y : Site 2)).mp hxy
 
-/-- The walk obtained by swapping the coordinates of a left diagonal path. -/
+/-- The walk in the lattice graph of `ℤ²` obtained by swapping the coordinates of every site of a
+  left diagonal path. -/
 noncomputable def rlc_swappedLeftPathWalk {n : ℤ}
     (gamma : RlcLeftDiagonalPath n) :
     (hypercubicLattice 2).Walk
@@ -1903,7 +1929,11 @@ lemma rlc_leftPath_arcSeparatingSet {n : ℤ} (hn : 0 < n)
     hs.1.2.2.1 hs.1.2.2.2 he.1.2.2.1 he.1.2.2.2
     V hVbox _ hVP
 
-/-- A set of sites separating the swapped left diagonal path from its other side. -/
+/-- A set of sites chosen (by `Classical.choose`) from the arc-separation lemma for the swapped
+  left diagonal path in the swapped rectangle `[-n, n] × [-2n, 0]`: it contains the sites of that
+  rectangle with first coordinate `-n`, contains none with first coordinate `n`, and every lattice
+  edge with both endpoints in that rectangle and exactly one endpoint in the set has an endpoint on
+  the swapped path. -/
 noncomputable def rlc_swappedLeftBelowSet {n : ℤ} (hn : 0 < n)
     (gamma : RlcLeftDiagonalPath n) : Set (Site 2) :=
   Classical.choose (rlc_leftPath_arcSeparatingSet hn gamma)
@@ -1922,7 +1952,10 @@ lemma rlc_swappedLeftBelowSet_spec {n : ℤ} (hn : 0 < n)
         v ∈ rlc_swappedLeftPathSupport gamma) :=
   Classical.choose_spec (rlc_leftPath_arcSeparatingSet hn gamma)
 
-/-- The sites above a left diagonal path. -/
+/-- The region above a left diagonal path given by the separating set: the preimage under the
+  coordinate swap of the complement of `rlc_swappedLeftBelowSet`. It contains the top side of
+  `[-2n, 0] × [-n, n]`, contains no site of its bottom side, and every lattice edge with both
+  endpoints in that rectangle and exactly one endpoint in the set has an endpoint on the path. -/
 noncomputable def rlc_aboveSet {n : ℤ} (hn : 0 < n)
     (gamma : RlcLeftDiagonalPath n) : Set (Site 2) :=
   crf_swap ⁻¹' (rlc_swappedLeftBelowSet hn gamma)ᶜ
@@ -2329,7 +2362,8 @@ lemma rlc_rightPathAvoidGraph_walk_dest {n : ℤ}
   | @cons a b c hab w ih =>
       exact ih hab.2.2.1 hab.2.2.2.2
 
-/-- The sites reachable from the top side while avoiding the path: the strict region above a right
+/-- The sites reachable from a site of the top side of `[0, 2n] × [-n, n]` not on the path, by a
+  lattice walk inside that rectangle avoiding the sites of the path: the strict region above a right
   diagonal path. -/
 def rlc_strictTopSet {n : ℤ} (gamma : RlcRightDiagonalPath n) :
     Set (Site 2) :=
@@ -2418,8 +2452,9 @@ lemma rlc_strictTopSet_mono_of_disjoint_path {n : ℤ}
           (ih hbTop)
   exact ⟨x, hxTop, hxLambda, ⟨lift_walk w hxMem⟩⟩
 
-/-- The sites reachable from the bottom side while avoiding the path: the strict region below a
-  right diagonal path. -/
+/-- The sites reachable from a site of the bottom side of `[0, 2n] × [-n, n]` not on the path, by a
+  lattice walk inside that rectangle avoiding the sites of the path: the strict region below a right
+  diagonal path. -/
 def rlc_strictBelowSet {n : ℤ} (gamma : RlcRightDiagonalPath n) :
     Set (Site 2) :=
   {z | ∃ x : Site 2, x ∈ bottomSide 0 (2 * n) (-n) n ∧
@@ -2507,7 +2542,8 @@ lemma rlc_strictBelowSet_boundary_path {n : ℤ}
       exact hu (hbd.mpr hv)
     exact hu (rlc_strictBelowSet_step gamma hv huR hup hadj.symm)
 
-/-- The coordinate swap restricted to the graph avoiding a right diagonal path. -/
+/-- The coordinate swap `(x, y) ↦ (y, x)` on the graph avoiding a right diagonal path
+  (`rlc_rightPathAvoidGraph gamma`), as a homomorphism into the lattice graph of `ℤ²`. -/
 noncomputable def rlc_swapRightAvoidHom {n : ℤ}
     (gamma : RlcRightDiagonalPath n) :
     rlc_rightPathAvoidGraph gamma →g hypercubicLattice 2 where
@@ -2716,8 +2752,9 @@ lemma rlc_leftPathAvoidGraph_walk_dest {n : ℤ}
   | @cons a b c hab w ih =>
       exact ih hab.2.2.1 hab.2.2.2.2
 
-/-- The strict region below a left diagonal path: sites reachable from the bottom side while
-  avoiding it. -/
+/-- The strict region below a left diagonal path: the sites reachable from a site of the bottom
+  side of `[-2n, 0] × [-n, n]` not on the path, by a lattice walk inside that rectangle avoiding the
+  sites of the path. -/
 def rlc_strictBottomSet {n : ℤ} (gamma : RlcLeftDiagonalPath n) :
     Set (Site 2) :=
   {z | ∃ x : Site 2, x ∈ bottomSide (-2 * n) 0 (-n) n ∧
@@ -2799,7 +2836,9 @@ lemma rlc_strictBottomSet_eq_of_pathVertices_eq {n : ℤ}
   simp only [rlc_strictBottomSet, Set.mem_ofPred_eq]
   rw [hgraph, hverts]
 
-/-- Rotation by `π` between the avoid-graphs of a right path and its rotated left path. -/
+/-- Rotation by `π` as a homomorphism from the graph avoiding a right diagonal path `gamma`
+  (`rlc_rightPathAvoidGraph gamma`) to the graph avoiding its rotated left path
+  (`rlc_leftPathAvoidGraph (rlc_rot180RightPath gamma)`). -/
 noncomputable def rlc_rot180RightAvoidHom {n : ℤ}
     (gamma : RlcRightDiagonalPath n) :
     rlc_rightPathAvoidGraph gamma →g
@@ -2844,7 +2883,9 @@ lemma rlc_rot180_mem_strictBottom_of_mem_strictTop {n : ℤ}
   exact ⟨rlc_rot180 x, hxBottom, hxNot,
     ⟨w.map (rlc_rot180RightAvoidHom gamma)⟩⟩
 
-/-- Rotation by `π` between the avoid-graphs of a left path and its rotated right path. -/
+/-- Rotation by `π` as a homomorphism from the graph avoiding a left diagonal path `gamma`
+  (`rlc_leftPathAvoidGraph gamma`) to the graph avoiding its rotated right path
+  (`rlc_rightPathAvoidGraph (rlc_rot180LeftPath gamma)`). -/
 noncomputable def rlc_rot180LeftAvoidHom {n : ℤ}
     (gamma : RlcLeftDiagonalPath n) :
     rlc_leftPathAvoidGraph gamma →g
@@ -2950,8 +2991,9 @@ lemma rlc_strictBottomSet_mono_of_disjoint_path {n : ℤ}
           (ih hbBottom)
   exact ⟨x, hxBottom, hxLambda, ⟨lift_walk w hxMem⟩⟩
 
-/-- The strict region above a left diagonal path: sites reachable from the top side while avoiding
-  it. -/
+/-- The strict region above a left diagonal path: the sites reachable from a site of the top side
+  of `[-2n, 0] × [-n, n]` not on the path, by a lattice walk inside that rectangle avoiding the
+  sites of the path. -/
 def rlc_strictAboveSet {n : ℤ} (gamma : RlcLeftDiagonalPath n) :
     Set (Site 2) :=
   {z | ∃ x : Site 2, x ∈ topSide (-2 * n) 0 (-n) n ∧
@@ -3006,7 +3048,8 @@ lemma rlc_strictAboveSet_boundary_path {n : ℤ}
       exact hu (hbd.mpr hv)
     exact hu (rlc_strictAboveSet_step gamma hv huR hup hadj.symm)
 
-/-- The coordinate swap restricted to the graph avoiding a left diagonal path. -/
+/-- The coordinate swap `(x, y) ↦ (y, x)` on the graph avoiding a left diagonal path
+  (`rlc_leftPathAvoidGraph gamma`), as a homomorphism into the lattice graph of `ℤ²`. -/
 noncomputable def rlc_swapLeftAvoidHom {n : ℤ}
     (gamma : RlcLeftDiagonalPath n) :
     rlc_leftPathAvoidGraph gamma →g hypercubicLattice 2 where
@@ -3333,7 +3376,8 @@ lemma rlc_rightPairAvoidGraph_walk_dest {n : ℤ}
   | @cons a b c hab w ih =>
       exact ih hab.2.2.1 hab.2.2.2.2.1 hab.2.2.2.2.2.2
 
-/-- The sites reachable from the bottom side while avoiding both right diagonal paths. -/
+/-- The sites reachable from a site of the bottom side of `[0, 2n] × [-n, n]` on neither path, by a
+  lattice walk inside that rectangle avoiding the sites of both right diagonal paths. -/
 def rlc_jointBottomSet {n : ℤ}
     (gamma delta : RlcRightDiagonalPath n) : Set (Site 2) :=
   {z | ∃ x : Site 2, x ∈ bottomSide 0 (2 * n) (-n) n ∧
@@ -3517,7 +3561,8 @@ lemma rlc_bottomTraceVertex_safe {n : ℤ} (hn : 0 < n)
         (rlc_strictTopSet_disjoint_strictBelowSet hn delta))
           hvTopDelta hvBelowDelta
 
-/-- The frontier of the joint bottom region along the union of the two paths. -/
+/-- The path sites adjacent to the joint bottom region (`rlc_jointBottomTraceBoundary`), together
+  with the sites of either path on the bottom side of `[0, 2n] × [-n, n]`. -/
 noncomputable def rlc_jointBottomTraceFrontier {n : ℤ}
     (gamma delta : RlcRightDiagonalPath n) : Set (Site 2) :=
   rlc_jointBottomTraceBoundary gamma delta ∪
@@ -3630,12 +3675,14 @@ noncomputable def rlc_strictBottomVertices {n : ℤ}
     z ∈ rlc_strictBottomVertices gamma ↔ z ∈ rlc_strictBottomSet gamma := by
   simp [rlc_strictBottomVertices]
 
-/-- Path `delta` lies in the strict region below path `gamma`. -/
+/-- The proposition that every site of path `delta` lies in the strict region below path `gamma`
+  (`rlc_strictBelowSet gamma`). -/
 def rlc_rightPathStrictlyBelow {n : ℤ}
     (delta gamma : RlcRightDiagonalPath n) : Prop :=
   (rlc_pathVertices delta.1 : Set (Site 2)) ⊆ rlc_strictBelowSet gamma
 
-/-- Path `delta` lies in the strict region above path `gamma`. -/
+/-- The proposition that every site of path `delta` lies in the strict region above path `gamma`
+  (`rlc_strictAboveSet gamma`). -/
 def rlc_leftPathStrictlyAbove {n : ℤ}
     (delta gamma : RlcLeftDiagonalPath n) : Prop :=
   (rlc_pathVertices delta.1 : Set (Site 2)) ⊆ rlc_strictAboveSet gamma
@@ -3665,13 +3712,14 @@ lemma rlc_leftPathStrictlyAbove_irrefl {n : ℤ}
 
 /-! ## D. Lowest and highest open paths -/
 
-/-- The sites of the right rectangle on or below a right diagonal path (the explored region of a
-  lowest-path exploration). -/
+/-- The sites of the right rectangle `[0, 2n] × [-n, n]` not in the strict region above a right
+  diagonal path (`rlc_strictTopSet`): the explored region of a lowest-path exploration. -/
 noncomputable def rlc_rightExploredVertices {n : ℤ}
     (gamma : RlcRightDiagonalPath n) : Finset (Site 2) :=
   rlc_rectFinset 0 (2 * n) (-n) n \ rlc_strictTopVertices gamma
 
-/-- The sites of the left rectangle on or above a left diagonal path. -/
+/-- The sites of the left rectangle `[-2n, 0] × [-n, n]` outside the strict region below the left
+  diagonal path `gamma`: the sites of `gamma` and those it separates from the bottom side. -/
 noncomputable def rlc_leftExploredVertices {n : ℤ}
     (gamma : RlcLeftDiagonalPath n) : Finset (Site 2) :=
   rlc_rectFinset (-2 * n) 0 (-n) n \ rlc_strictBottomVertices gamma
@@ -3712,14 +3760,15 @@ noncomputable def rlc_leftPathIndex {n : ℤ}
     (gamma : RlcLeftDiagonalPath n) : ℕ :=
   (Fintype.equivFin (RlcLeftDiagonalPath n) gamma).val
 
-/-- The rank of a right diagonal path: size of its explored region, with the index as tie-
-  breaker. -/
+/-- The rank of a right diagonal path: the size of its explored region times the number of right
+  diagonal paths, plus its enumeration index (so ties in size are broken by the index). -/
 noncomputable def rlc_rightPathRank {n : ℤ}
     (gamma : RlcRightDiagonalPath n) : ℕ :=
   (rlc_rightExploredVertices gamma).card *
       Fintype.card (RlcRightDiagonalPath n) + rlc_rightPathIndex gamma
 
-/-- The rank of a left diagonal path: size of its explored region, with the index as tie-breaker. -/
+/-- The rank of a left diagonal path: the size of its explored region times the number of left
+  diagonal paths, plus its enumeration index (so ties in size are broken by the index). -/
 noncomputable def rlc_leftPathRank {n : ℤ}
     (gamma : RlcLeftDiagonalPath n) : ℕ :=
   (rlc_leftExploredVertices gamma).card *
@@ -4288,8 +4337,8 @@ lemma rlc_leftPathEdge_exit_strictBottom_common {n : ℤ}
       (rlc_strictBottomSet_disjoint_path delta)) hu huDelta)
   · exact hvDelta
 
-/-- Configurations in `W i` but in no `W j` with `j` preceding `i`: the minimal-candidate
-  decomposition. -/
+/-- The event that a configuration lies in `W i` but in none of the `W j` with `prec j i` (`j`
+  preceding `i`): the minimal-candidate decomposition. -/
 noncomputable def rlc_rankedMinimalCandidate {I : Type*}
     (W : I → Set (ConfigSpace E)) (prec : I → I → Prop) (i : I) :
     Set (ConfigSpace E) := by
@@ -4333,7 +4382,9 @@ lemma rlc_iUnion_rankedMinimalCandidate {I : Type*} [Fintype I]
       exact (not_lt_of_ge hmin) hlt
     · simp [hji] at hj
 
-/-- The edges of all right diagonal paths below the given one. -/
+/-- The edges of all right diagonal paths below `gamma` in the order `rlc_rightPathBelow`
+  (explored region a strict subset of that of `gamma`, or the same region and a smaller
+  enumeration index). -/
 noncomputable def rlc_rightLowerPathEdges {n : ℤ}
     (gamma : RlcRightDiagonalPath n) : Finset (Sym2 (Site 2)) := by
   classical
@@ -4351,8 +4402,8 @@ lemma rlc_mem_rightLowerPathEdges {n : ℤ}
     Finset.mem_filter, Finset.mem_univ, true_and]
   exact ⟨delta, hbelow, he⟩
 
-/-- The event that `gamma` is open and no right diagonal path below it is open: `gamma` is the
-  lowest open path. -/
+/-- The event that `gamma` is open and no right diagonal path below it in the order
+  `rlc_rightPathBelow` is open: `gamma` is a lowest open path (not necessarily the only one). -/
 noncomputable def rlc_rightLowestCandidate {n : ℤ}
     (gamma : RlcRightDiagonalPath n) :
     Set (ConfigSpace (Sym2 (Site 2))) := by
@@ -4360,7 +4411,8 @@ noncomputable def rlc_rightLowestCandidate {n : ℤ}
   exact rlc_pathOpen gamma.1 \ ⋃ delta : RlcRightDiagonalPath n,
     if rlc_rightPathBelow delta gamma then rlc_pathOpen delta.1 else ∅
 
-/-- The edges determining the lowest-candidate event of `gamma`. -/
+/-- The edges of `gamma` together with those of all right diagonal paths below it in the order
+  `rlc_rightPathBelow`: the edges on which the lowest-candidate event of `gamma` depends. -/
 noncomputable def rlc_rightLowestCandidateEdges {n : ℤ}
     (gamma : RlcRightDiagonalPath n) : Finset (Sym2 (Site 2)) :=
   rlc_pathEdges gamma.1 ∪ rlc_rightLowerPathEdges gamma
@@ -4455,7 +4507,9 @@ lemma rlc_iUnion_rightLowestCandidate (n : ℤ) :
           (fun h => rlc_rightPathBelow_rank_lt h))
     _ = rlc_rightDiagonal n := rlc_iUnion_rightDiagonalPath n
 
-/-- The edges of all left diagonal paths above the given one. -/
+/-- The edges of all left diagonal paths above `gamma` in the order `rlc_leftPathAbove`
+  (explored region a strict subset of that of `gamma`, or the same region and a smaller
+  enumeration index). -/
 noncomputable def rlc_leftUpperPathEdges {n : ℤ}
     (gamma : RlcLeftDiagonalPath n) : Finset (Sym2 (Site 2)) := by
   classical
@@ -4473,8 +4527,8 @@ lemma rlc_mem_leftUpperPathEdges {n : ℤ}
     Finset.mem_filter, Finset.mem_univ, true_and]
   exact ⟨delta, habove, he⟩
 
-/-- The event that `gamma` is open and no left diagonal path above it is open: `gamma` is the
-  highest open path. -/
+/-- The event that `gamma` is open and no left diagonal path above it in the order
+  `rlc_leftPathAbove` is open: `gamma` is a highest open path (not necessarily the only one). -/
 noncomputable def rlc_leftHighestCandidate {n : ℤ}
     (gamma : RlcLeftDiagonalPath n) :
     Set (ConfigSpace (Sym2 (Site 2))) := by
@@ -4482,7 +4536,8 @@ noncomputable def rlc_leftHighestCandidate {n : ℤ}
   exact rlc_pathOpen gamma.1 \ ⋃ delta : RlcLeftDiagonalPath n,
     if rlc_leftPathAbove delta gamma then rlc_pathOpen delta.1 else ∅
 
-/-- The edges determining the highest-candidate event of `gamma`. -/
+/-- The edges of `gamma` together with those of all left diagonal paths above it in the order
+  `rlc_leftPathAbove`: the edges on which the highest-candidate event of `gamma` depends. -/
 noncomputable def rlc_leftHighestCandidateEdges {n : ℤ}
     (gamma : RlcLeftDiagonalPath n) : Finset (Sym2 (Site 2)) :=
   rlc_pathEdges gamma.1 ∪ rlc_leftUpperPathEdges gamma
@@ -4579,13 +4634,15 @@ lemma rlc_iUnion_leftHighestCandidate (n : ℤ) :
           (fun h => rlc_leftPathAbove_rank_lt h))
     _ = rlc_leftDiagonal n := rlc_iUnion_leftDiagonalPath n
 
-/-- The event that the pair is the lowest right and highest left open diagonal path. -/
+/-- The event that the right path of the pair is a lowest open right diagonal path and its left path
+  a highest open left diagonal path (neither necessarily unique): both candidate events hold. -/
 noncomputable def rlc_extremalPairCandidate {n : ℤ}
     (pair : RlcDiagonalPathPair n) :
     Set (ConfigSpace (Sym2 (Site 2))) :=
   rlc_rightLowestCandidate pair.1 ∩ rlc_leftHighestCandidate pair.2
 
-/-- The edges determining the extremal-pair event. -/
+/-- The union of the lowest-candidate edges of the right path of the pair and the highest-candidate
+  edges of its left path: the edges on which the extremal-pair event depends. -/
 noncomputable def rlc_extremalPairCandidateEdges {n : ℤ}
     (pair : RlcDiagonalPathPair n) : Finset (Sym2 (Site 2)) :=
   rlc_rightLowestCandidateEdges pair.1 ∪
@@ -5133,8 +5190,9 @@ lemma rlc_rightLeftTraceMinVertex_mem_jointBottomTraceFrontier {n : ℤ}
       omega
     exact ⟨u, huJoint, huz⟩
 
-/-- For every two right diagonal paths, the safe trace graph joins a lower-left site to an upper-
-  right site outside the regions above the paths. -/
+/-- The proposition that for every two right diagonal paths, their safe trace graph joins a site of
+  the left side at height at most `0` to a site of the right side at height at least `0`, both
+  outside the strict regions above the two paths. -/
 def RlcRightSafeTraceReachability (n : ℤ) : Prop :=
   ∀ gamma delta : RlcRightDiagonalPath n,
     ∃ (x : leftSide 0 (2 * n) (-n) n)
@@ -5661,8 +5719,9 @@ lemma rlc_rightSafeTraceReachable_of_disjoint {n : ℤ} (hn : 0 < n)
   · exact rlc_rightSafeTraceReachable_of_disjoint_start_left
       gamma delta hdisj.symm hgammaStart
 
-/-- The safe-trace reachability property, required only for intersecting pairs of right diagonal
-  paths. -/
+/-- The proposition that for every two right diagonal paths that share a site, their safe trace
+  graph joins a site of the left side at height at most `0` to a site of the right side at height
+  at least `0`, both outside the strict regions above the two paths. -/
 def RlcRightIntersectingSafeTraceReachability (n : ℤ) : Prop :=
   ∀ (gamma delta : RlcRightDiagonalPath n),
     ¬ Disjoint (rlc_pathVertices gamma.1) (rlc_pathVertices delta.1) →
@@ -5698,7 +5757,8 @@ lemma rlc_rightCommonSupport_nonempty_of_not_disjoint {n : ℤ}
   refine ⟨u, ?_⟩
   simp [rlc_rightCommonSupport, huGamma, hvDelta]
 
-/-- The position along `delta` of a common site of `gamma` and `delta`. -/
+/-- The sum of the positions along `gamma` and along `delta` of a common site of the two paths
+  (the numbers of steps from their starting sites to it). -/
 noncomputable def rlc_rightCommonRank {n : ℤ}
     (gamma delta : RlcRightDiagonalPath n)
     (z : ↑(rlc_rightCommonSupport gamma delta)) : ℕ := by
@@ -5772,7 +5832,8 @@ lemma rlc_min_rightCommon_prefixes_inter_only {n : ℤ}
     omega
   exact (not_lt_of_ge (hmin qs)) hrankLt
 
-/-- The position from the end along `delta` of a common site of `gamma` and `delta`. -/
+/-- The sum of the positions from the end along `gamma` and along `delta` of a common site of the
+  two paths (the numbers of steps from it to their final sites). -/
 noncomputable def rlc_rightCommonReverseRank {n : ℤ}
     (gamma delta : RlcRightDiagonalPath n)
     (z : ↑(rlc_rightCommonSupport gamma delta)) : ℕ := by
@@ -6063,7 +6124,8 @@ lemma rlc_last_common_reaches_safe_delta_endpoint {n : ℤ}
   simpa [rlc_rightSafeTraceGraph, rlc_rightUpperUnionSet,
     Finset.union_comm, Set.union_comm] using hz
 
-/-- Any two common sites of two right diagonal paths are joined in their safe trace graph. -/
+/-- The proposition that for every two right diagonal paths, any two of their common sites are
+  joined in their safe trace graph. -/
 def RlcRightCommonSafeConnectivity (n : ℤ) : Prop :=
   ∀ (gamma delta : RlcRightDiagonalPath n)
     (u v : ↑(rlc_rightCommonSupport gamma delta)),
@@ -6175,7 +6237,9 @@ lemma rlc_rightSafeTraceReachability_of_commonSafeConnectivity {n : ℤ}
       exact ⟨x, y, hxHalf, hyHalf, hxSafe, hySafe,
         hxu'.trans (by simpa [us] using huy)⟩
 
-/-- The lowest left-side trace site is joined in the safe trace graph to an upper-right site. -/
+/-- The proposition that for every two right diagonal paths, their safe trace graph joins the lowest
+  left-side trace site to a site of the right side at height at least `0` outside the strict
+  regions above the two paths. -/
 def RlcRightCanonicalAnchorReachability (n : ℤ) : Prop :=
   ∀ gamma delta : RlcRightDiagonalPath n,
     ∃ y : rightSide 0 (2 * n) (-n) n,
@@ -6404,7 +6468,8 @@ lemma rlc_rightSafeTraceGraph_walk_support_safe {n : ℤ}
       · exact hab.2.2.1
       · exact ih hab.2.2.2 hz
 
-/-- The safe trace graph of two left diagonal paths. -/
+/-- The safe trace graph of two left diagonal paths: the graph on the left rectangle whose edges are
+  the edges of the two paths with both endpoints outside the strict regions below the two paths. -/
 def rlc_leftSafeTraceGraph {n : ℤ}
     (gamma delta : RlcLeftDiagonalPath n) :
     SimpleGraph (rect (-2 * n) 0 (-n) n) where
@@ -6421,7 +6486,9 @@ def rlc_leftSafeTraceGraph {n : ℤ}
       h.2.2.2, h.2.2.1⟩
   loopless := ⟨fun _ h => h.1.ne rfl⟩
 
-/-- The safe-trace reachability property for left diagonal paths. -/
+/-- The proposition that for every two left diagonal paths, their safe trace graph joins a site of
+  the left side at height at most `0` to a site of the right side at height at least `0`, both
+  outside the strict regions below the two paths. -/
 def RlcLeftSafeTraceReachability (n : ℤ) : Prop :=
   ∀ gamma delta : RlcLeftDiagonalPath n,
     ∃ (x : leftSide (-2 * n) 0 (-n) n)
@@ -6450,8 +6517,8 @@ lemma rlc_leftSafeTraceGraph_walk_support_safe {n : ℤ}
       · exact hab.2.2.1
       · exact ih hab.2.2.2 hz
 
-/-- For every two right diagonal paths there is a third using only their edges whose explored region
-  lies in both explored regions. -/
+/-- The proposition that for every two right diagonal paths there is a right diagonal path using
+  only their edges whose explored region lies in both of their explored regions. -/
 def RlcRightEnvelopeProperty (n : ℤ) : Prop :=
   ∀ gamma delta : RlcRightDiagonalPath n,
     ∃ lambda : RlcRightDiagonalPath n,
@@ -6461,7 +6528,8 @@ def RlcRightEnvelopeProperty (n : ℤ) : Prop :=
           rlc_rightExploredVertices gamma ∩
             rlc_rightExploredVertices delta
 
-/-- The envelope property for left diagonal paths. -/
+/-- The proposition that for every two left diagonal paths there is a left diagonal path using only
+  their edges whose explored region lies in both of their explored regions. -/
 def RlcLeftEnvelopeProperty (n : ℤ) : Prop :=
   ∀ gamma delta : RlcLeftDiagonalPath n,
     ∃ lambda : RlcLeftDiagonalPath n,
@@ -6471,8 +6539,8 @@ def RlcLeftEnvelopeProperty (n : ℤ) : Prop :=
           rlc_leftExploredVertices gamma ∩
             rlc_leftExploredVertices delta
 
-/-- For every two right diagonal paths there is a third using only their edges that avoids both
-  strict upper regions. -/
+/-- The proposition that for every two right diagonal paths there is a right diagonal path using
+  only their edges with no site in the strict region above either of them. -/
 def RlcRightFrontierPathProperty (n : ℤ) : Prop :=
   ∀ gamma delta : RlcRightDiagonalPath n,
     ∃ lambda : RlcRightDiagonalPath n,
@@ -6481,7 +6549,9 @@ def RlcRightFrontierPathProperty (n : ℤ) : Prop :=
         Disjoint (rlc_strictTopSet gamma ∪ rlc_strictTopSet delta)
           (rlc_pathVertices lambda.1 : Set (Site 2))
 
-/-- The frontier-path property for left diagonal paths. -/
+/-- The frontier-path property for left diagonal paths: the proposition that for every two left
+  diagonal paths there is a left diagonal path using only their edges with no site in the strict
+  region below either of them. -/
 def RlcLeftFrontierPathProperty (n : ℤ) : Prop :=
   ∀ gamma delta : RlcLeftDiagonalPath n,
     ∃ lambda : RlcLeftDiagonalPath n,
@@ -6984,7 +7054,8 @@ noncomputable def rlc_connectorOriginRegion {n : ℤ}
     Finset (Site 2) :=
   (rlc_connectorOriginRegionSet_finite gamma gamma').toFinset
 
-/-- The edges with both endpoints in the origin region of the connector. -/
+/-- The unordered pairs of sites of the connector box with at least one site in the origin region
+  of the connector. -/
 noncomputable def rlc_connectorEdges {n : ℤ}
     (gamma : RlcRightDiagonalPath n) (gamma' : RlcLeftDiagonalPath n) :
     Finset (Sym2 (Site 2)) :=
@@ -7012,8 +7083,8 @@ lemma rlc_maskConfig_mono (U : Finset (Sym2 (Site 2)))
   intro e
   by_cases he : e ∈ U <;> simp [rlc_maskConfig, he, h e]
 
-/-- The event that the two diagonal paths are joined inside the connector box using only connector
-  edges. -/
+/-- The event that some site of `gamma` and some site of `gamma'` are joined by an open path inside
+  the connector box `[-2n, 2n] × [-n, n]` that uses only connector edges. -/
 def rlc_connectorEvent {n : ℤ}
   (gamma : RlcRightDiagonalPath n) (gamma' : RlcLeftDiagonalPath n) :
     Set (ConfigSpace (Sym2 (Site 2))) :=
@@ -7308,8 +7379,10 @@ lemma rlc_exists_axis_barrier_gap_of_disjoint {n : ℤ}
   · exact htA ((rlc_mem_axisHeights_iff _ _).2 hbarrier)
   · exact htB ((rlc_mem_axisHeights_iff _ _).2 hbarrier)
 
-/-- A gap on the vertical axis between a height met by the right path and a higher height met by the
-  left path, with no path site strictly in between. -/
+/-- A gap on the vertical axis between the two paths: heights `lower < upper` such that the right
+  path meets the axis at height `lower`, not below the height of its starting site, the left path
+  meets it at height `upper`, not above the height of its final site, and no site of either path
+  lies on the axis strictly between them. -/
 structure RlcAxisBarrierGap {n : ℤ}
     (gamma : RlcRightDiagonalPath n) (gamma' : RlcLeftDiagonalPath n) where
   lower : ℤ
@@ -7330,7 +7403,8 @@ lemma rlc_axisBarrierGap_nonempty_of_disjoint {n : ℤ}
     rlc_exists_axis_barrier_gap_of_disjoint gamma gamma' hdisj
   exact ⟨⟨a, b, ha, hb, hstart, hab, hfinish, hfree⟩⟩
 
-/-- An axis barrier gap of the two paths, if one exists. -/
+/-- An axis barrier gap of the two paths, chosen arbitrarily, when they share no site (one exists
+  then), and `none` when they share a site. -/
 noncomputable def rlc_axisBarrierGap? {n : ℤ}
     (gamma : RlcRightDiagonalPath n) (gamma' : RlcLeftDiagonalPath n) :
     Option (RlcAxisBarrierGap gamma gamma') :=
@@ -7424,7 +7498,8 @@ lemma RlcAxisBarrierGap.firstEdge_lattice {n : ℤ}
   simp [RlcAxisBarrierGap.lowerVertex, RlcAxisBarrierGap.seedVertex,
     hypercubicLattice_adj, Fin.sum_univ_two]
 
-/-- The allowed sites reachable from the seed vertex of an axis gap. -/
+/-- The allowed sites reachable from the seed vertex of an axis gap through allowed sites (empty if
+  the seed vertex is not allowed). -/
 def rlc_axisGapRegionSet {n : ℤ}
     {gamma : RlcRightDiagonalPath n} {gamma' : RlcLeftDiagonalPath n}
     (G : RlcAxisBarrierGap gamma gamma') : Set (Site 2) :=
@@ -7506,7 +7581,8 @@ lemma RlcAxisBarrierGap.axisVertex_mem_region_of_between {n : ℤ}
     ⟨hzAllowed, hs, hreach⟩
   simpa [rlc_axisGapRegion] using hzSet
 
-/-- The edges with both endpoints in the region of an axis gap. -/
+/-- The unordered pairs of sites of the connector box with at least one site in the region of the
+  axis gap `G`, together with the first edge of `G`. -/
 noncomputable def rlc_axisGapEdges {n : ℤ}
     {gamma : RlcRightDiagonalPath n} {gamma' : RlcLeftDiagonalPath n}
     (G : RlcAxisBarrierGap gamma gamma') : Finset (Sym2 (Site 2)) :=
@@ -7547,7 +7623,8 @@ lemma RlcAxisBarrierGap.verticalEdge_mem_axisGapEdges {n : ℤ}
       exact ⟨![0, t], htBox, ![0, t + 1], hnextBox, rfl⟩
     · exact ⟨![0, t], htRegion, Sym2.mem_mk_left _ _⟩
 
-/-- The event that the two paths are joined through the region of an axis gap. -/
+/-- The event that some site of `gamma` and some site of `gamma'` are joined by an open path inside
+  the connector box that uses only edges of `rlc_axisGapEdges G`. -/
 def rlc_axisGapConnectorEvent {n : ℤ}
     {gamma : RlcRightDiagonalPath n} {gamma' : RlcLeftDiagonalPath n}
     (G : RlcAxisBarrierGap gamma gamma') :
@@ -7583,7 +7660,9 @@ lemma rlc_axisGapConnectorEvent_measurableSet {n : ℤ}
     MeasurableSet (rlc_axisGapConnectorEvent G) :=
   measurableSet_of_dependsOn (rlc_axisGapConnectorEvent_dependsOn G)
 
-/-- The connector event chosen adaptively: through an axis gap if one exists, otherwise directly. -/
+/-- The event that some site of `gamma` and some site of `gamma'` are joined by an open path inside
+  the connector box that uses only edges of `rlc_axisGapEdges G`, for the gap `G` chosen by
+  `rlc_axisBarrierGap?` when the paths share no site; the sure event when they share one. -/
 noncomputable def rlc_adaptiveConnectorEvent {n : ℤ}
     (gamma : RlcRightDiagonalPath n) (gamma' : RlcLeftDiagonalPath n) :
     Set (ConfigSpace (Sym2 (Site 2))) :=
@@ -7789,7 +7868,8 @@ lemma rlc_exists_axis_barrier_gap_of_not_connector {n : ℤ}
   rlc_exists_axis_barrier_gap_of_disjoint gamma gamma'
     (rlc_pathVertices_disjoint_of_not_connector gamma gamma' omega hno)
 
-/-- The sites reachable from the right path in the masked configuration inside the connector box. -/
+/-- The sites of the connector box joined inside the box to a site of the right path by an open
+  path of `omega` restricted to the connector edges. -/
 def rlc_connectorReachSet {n : ℤ}
     (gamma : RlcRightDiagonalPath n) (gamma' : RlcLeftDiagonalPath n)
     (omega : ConfigSpace (Sym2 (Site 2))) : Set (Site 2) :=
@@ -8166,7 +8246,8 @@ lemma rlc_connectorReachSet_openFaceDualCircuit {n : ℤ}
 
 /-! ## G. Dual reflection -/
 
-/-- The reflection `(x, y) ↦ (-x - 1, y + 1)` that maps primal edges to dual edges of the faces. -/
+/-- The glide reflection `(x, y) ↦ (-x - 1, y + 1)` (reflection in the line `x = -1/2`, then a unit
+  upward shift), used to carry dual edges between faces onto primal edges. -/
 def rlc_dualReflectFun (x : Site 2) : Site 2 := ![-x 0 - 1, x 1 + 1]
 
 /-- The inverse of the dual reflection: `(x, y) ↦ (-x - 1, y - 1)`. -/
@@ -8218,7 +8299,9 @@ lemma rlc_dualReflectEdge_symm_apply (e : Sym2 (Site 2)) :
     rlc_dualReflectEdge.symm e = e.map rlc_dualReflect.symm := by
   simp [rlc_dualReflectEdge, sym2Congr]
 
-/-- The dual reflection, acting on configurations. -/
+/-- The face-dual configuration of `omega` transported by the dual reflection: `e` is open exactly
+  when the face-dual configuration opens `e.map rlc_dualReflect.symm`, i.e., on lattice edges, when
+  `omega` closes the primal edge crossed by that dual edge. -/
 noncomputable def rlc_dualReflectConfig
     (omega : ConfigSpace (Sym2 (Site 2))) :
     ConfigSpace (Sym2 (Site 2)) :=
@@ -8232,8 +8315,9 @@ lemma rlc_dualReflectConfig_apply
   rw [rlc_dualReflectConfig, Equiv.piCongrLeft_apply, eq_rec_constant,
     rlc_dualReflectEdge_symm_apply]
 
-/-- The composite of the inverse dual reflection with the face-edge equivalence: an equivalence of
-  edges. -/
+/-- The equivalence of edges that first applies the inverse dual reflection and then the face-edge
+  equivalence, which sends a dual edge between faces to the primal edge it crosses and fixes the
+  other pairs of sites. -/
 noncomputable def rlc_pimsEdgeEquiv :
     Sym2 (Site 2) ≃ Sym2 (Site 2) :=
   rlc_dualReflectEdge.symm.trans fci_faceEdgeEquiv
@@ -8337,7 +8421,8 @@ lemma rlc_dualReflectConfig_measurePreserving :
       rlc_dualReflectEdge
   exact hreindex.comp fci_faceDualConfig_measurePreserving
 
-/-- The dual reflection as a homomorphism from the open subgraph of the face-dual configuration. -/
+/-- The dual reflection as a homomorphism from the open subgraph of the face-dual configuration of
+  `omega` to the open subgraph of the reflected configuration `rlc_dualReflectConfig omega`. -/
 noncomputable def rlc_dualReflectOpenHom
     (omega : ConfigSpace (Sym2 (Site 2))) :
     openSubgraph 2 (fci_faceDualConfig omega) →g
@@ -8350,7 +8435,8 @@ noncomputable def rlc_dualReflectOpenHom
     rw [rlc_dualReflectConfig_mk]
     exact hxy.2
 
-/-- The image of an open walk of the face-dual configuration under the dual reflection. -/
+/-- The image under the dual reflection of an open walk of the face-dual configuration of `omega`:
+  an open walk of `rlc_dualReflectConfig omega` between the images of its endpoints. -/
 noncomputable def rlc_dualReflectOpenWalk
     (omega : ConfigSpace (Sym2 (Site 2))) {x y : Site 2}
     (w : (openSubgraph 2 (fci_faceDualConfig omega)).Walk x y) :
@@ -8365,7 +8451,8 @@ lemma rlc_dualReflectOpenWalk_isCycle
     (rlc_dualReflectOpenWalk omega w).IsCycle := by
   exact hw.map rlc_dualReflect.injective
 
-/-- The sites reachable from the lower gap vertex in the masked configuration. -/
+/-- The sites of the connector box joined inside the box to a site of the right path by an open
+  path of `omega` restricted to the axis-gap edges of `G`. -/
 def rlc_axisGapReachSet {n : ℤ}
     {gamma : RlcRightDiagonalPath n} {gamma' : RlcLeftDiagonalPath n}
     (G : RlcAxisBarrierGap gamma gamma')
@@ -8663,7 +8750,8 @@ noncomputable def rlc_reflectedPathEdges {a b c d : ℤ}
     (gamma : RlcCrossingPath a b c d) : Finset (Sym2 (Site 2)) :=
   (rlc_pathEdges gamma).image (Sym2.map rlc_flipX)
 
-/-- The axis-gap edges together with the reflected path edges. -/
+/-- The axis-gap edges of `G` together with the reflections in the vertical axis of the edges of
+  both paths, minus the edges of the two paths themselves. -/
 noncomputable def rlc_mixedAxisGapEdges {n : ℤ}
     {gamma : RlcRightDiagonalPath n} {gamma' : RlcLeftDiagonalPath n}
     (G : RlcAxisBarrierGap gamma gamma') : Finset (Sym2 (Site 2)) :=
@@ -8715,7 +8803,8 @@ lemma rlc_leftPathEdges_disjoint_mixedAxisGapEdges {n : ℤ}
   intro e he hmix
   exact (Finset.mem_sdiff.mp hmix).2 (by simp [he])
 
-/-- The event that the two paths are joined inside the connector box using only edges of `U`. -/
+/-- The event that some site of `gamma` and some site of `gamma'` are joined by an open path inside
+  the connector box `[-2n, 2n] × [-n, n]` that uses only edges of `U`. -/
 def rlc_supportConnectorEvent {n : ℤ}
     (gamma : RlcRightDiagonalPath n) (gamma' : RlcLeftDiagonalPath n)
     (U : Finset (Sym2 (Site 2))) :
@@ -8759,7 +8848,8 @@ lemma rlc_supportConnectorEvent_measurableSet {n : ℤ}
   measurableSet_of_dependsOn
     (rlc_supportConnectorEvent_dependsOn gamma gamma' U)
 
-/-- The support-connector event for the mixed axis-gap edge set. -/
+/-- The event that some site of `gamma` and some site of `gamma'` are joined by an open path inside
+  the connector box that uses only edges of `rlc_mixedAxisGapEdges G`. -/
 noncomputable def rlc_mixedAxisGapConnectorEvent {n : ℤ}
     {gamma : RlcRightDiagonalPath n} {gamma' : RlcLeftDiagonalPath n}
     (G : RlcAxisBarrierGap gamma gamma') :
@@ -8836,7 +8926,8 @@ lemma rlc_mixedAxisGapConnector_glues_horizontal (n : ℤ) (hn : 0 < n)
   rlc_supportConnector_glues_horizontal n hn gamma gamma'
     (rlc_mixedAxisGapEdges G)
 
-/-- The mixed edge set chosen adaptively from the axis gap, if any. -/
+/-- The mixed axis-gap edge set of the gap chosen by `rlc_axisBarrierGap?` when the two paths share
+  no site, and the empty set when they share one. -/
 noncomputable def rlc_mixedAdaptiveEdges {n : ℤ}
     (gamma : RlcRightDiagonalPath n) (gamma' : RlcLeftDiagonalPath n) :
     Finset (Sym2 (Site 2)) :=
@@ -8844,7 +8935,9 @@ noncomputable def rlc_mixedAdaptiveEdges {n : ℤ}
   | none => ∅
   | some G => rlc_mixedAxisGapEdges G
 
-/-- The support-connector event for the adaptive mixed edge set. -/
+/-- The event that some site of `gamma` and some site of `gamma'` are joined by an open path inside
+  the connector box that uses only edges of `rlc_mixedAxisGapEdges G`, for the gap `G` chosen by
+  `rlc_axisBarrierGap?` when the paths share no site; the sure event when they share one. -/
 noncomputable def rlc_mixedAdaptiveConnectorEvent {n : ℤ}
     (gamma : RlcRightDiagonalPath n) (gamma' : RlcLeftDiagonalPath n) :
     Set (ConfigSpace (Sym2 (Site 2))) :=
@@ -8907,7 +9000,8 @@ lemma rlc_mixedAdaptiveConnector_glues_horizontal (n : ℤ) (hn : 0 < n)
     exact ⟨⟨hgamma, hgamma'⟩,
       rlc_mem_connectorEvent_of_common_vertex gamma gamma' omega hz hz'⟩
 
-/-- The configuration with the edges of both paths forced open and the rest restricted to `U`. -/
+/-- The configuration that opens every edge of both paths, agrees with `omega` on the other edges of
+  `U`, and closes all remaining edges. -/
 noncomputable def rlc_wiredConnectorConfig {n : ℤ}
     (gamma : RlcRightDiagonalPath n) (gamma' : RlcLeftDiagonalPath n)
     (U : Finset (Sym2 (Site 2)))
@@ -9025,8 +9119,9 @@ lemma rlc_wiredConnectorConfig_le_of_pathOpen {n : ℤ}
   · rw [rlc_wiredConnectorConfig, ite_eq_right hp]
     exact rlc_maskConfig_le U omega e
 
-/-- The event that the lower and upper gap vertices are connected in the wired connector
-  configuration. -/
+/-- The event that the lower and upper gap vertices of `G` are connected inside the connector box
+  when the edges of both paths are open, the mixed axis-gap edges of `G` are as in `omega`, and all
+  other edges are closed. -/
 noncomputable def rlc_mixedWiredConnectorEvent {n : ℤ}
     {gamma : RlcRightDiagonalPath n} {gamma' : RlcLeftDiagonalPath n}
     (G : RlcAxisBarrierGap gamma gamma') :
@@ -9227,7 +9322,9 @@ lemma rlc_mixedAxisGapConnectorEvent_subset_mixedWiredConnectorEvent {n : ℤ}
         (rlc_mixedAxisGapEdges G) omega) hxyMask
   exact hlowerX.trans (hxy.trans hyUpper)
 
-/-- The sites reachable from the lower gap vertex in the wired connector configuration. -/
+/-- The sites of the connector box connected inside the box to the lower gap vertex of `G` when the
+  edges of both paths are open, the mixed axis-gap edges of `G` are as in `omega`, and all other
+  edges are closed. -/
 def rlc_mixedWiredReachSet {n : ℤ}
     {gamma : RlcRightDiagonalPath n} {gamma' : RlcLeftDiagonalPath n}
     (G : RlcAxisBarrierGap gamma gamma')

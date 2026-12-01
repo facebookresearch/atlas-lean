@@ -15,12 +15,12 @@ public import MathlibExt.Dynamics.Ergodic.KingmanSigned
 /-!
 # Signed animal values
 
-The signed animal value `animalValue ω n - c n` and its almost-sure law of large numbers through the
-signed Kingman theorem.
+The signed animal value `animalValue ω n - c * n` and its almost-sure law of large numbers through
+the signed Kingman theorem.
 
 ## i. Overview
 
-Subtracting a linear drift `c n` from the animal value keeps subadditivity, and the signed version
+Subtracting a linear drift `c * n` from the animal value keeps subadditivity, and the signed version
 of Kingman's theorem applies. The limit equals `animalLimit ρ - c`. As a consequence the signed
 value is eventually positive (negative) almost surely when `c` is below (above) the limit. All
 results are unconditional given integrability of `ρ`.

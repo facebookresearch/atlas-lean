@@ -24,7 +24,8 @@ covariances.
 
 `fkMass G p q` is the random-cluster measure as a function on configurations; the coding map has
 fibres of mass `fkMass` (`fk_volume_codeFibre`), and `fkMass_isMonotonic` holds for `q ≥ 1`.
-`MonotonicOSSSBound μ s f N c₀ D` is the inequality `N c₀ Var f ≤ D ∑_{e ∈ s} Cov(ω_e, f)`.
+`MonotonicOSSSBound μ s f N c₀ D` is the inequality
+`N c₀ genVar μ f ≤ D ∑_{e ∈ s} genCov μ ω_e f`.
 `monotonicOSSS_to_fkCov` transfers it to `fkCov`, given the bound as a hypothesis.
 `monotonicOSSSBound_of_product` derives it for product measures from a family of decision trees,
 given revealment bounds.
@@ -107,15 +108,17 @@ variable {E : Type*} [Fintype E] [DecidableEq E]
 
 /-! ## B. Generic means and covariances -/
 
-/-- The expectation of `g` under the weight `μ`. -/
+/-- The sum `∑ ω, g ω * μ ω`: the expectation of `g` when `μ` is a probability mass function. -/
 noncomputable def genMean (μ : ConfigSpace E → ℝ) (g : ConfigSpace E → ℝ) : ℝ :=
   ∑ ω, g ω * μ ω
 
-/-- The covariance of `f` and `g` under the weight `μ`. -/
+/-- The quantity `genMean μ (f * g) - genMean μ f * genMean μ g`: the covariance of `f` and `g`
+  when `μ` is a probability mass function. -/
 noncomputable def genCov (μ : ConfigSpace E → ℝ) (f g : ConfigSpace E → ℝ) : ℝ :=
   genMean μ (fun ω => f ω * g ω) - genMean μ f * genMean μ g
 
-/-- The variance of `g` under the weight `μ`. -/
+/-- The quantity `genCov μ g g = genMean μ (g * g) - (genMean μ g)²`: the variance of `g` when `μ`
+  is a probability mass function. -/
 noncomputable def genVar (μ : ConfigSpace E → ℝ) (g : ConfigSpace E → ℝ) : ℝ :=
   genCov μ g g
 
@@ -176,7 +179,8 @@ variable {E : Type*} [Fintype E] [DecidableEq E]
 
 /-! ## C. The monotonic OSSS bound -/
 
-/-- The OSSS-type bound `N c₀ Var f ≤ D ∑_{e ∈ s} Cov(ω_e, f)`. -/
+/-- The proposition that `N c₀ genVar μ f ≤ D ∑_{e ∈ s} genCov μ ω_e f`, where `ω_e` is the
+  indicator that `e` is open (an OSSS-type bound when `μ` is a probability mass function). -/
 def MonotonicOSSSBound (μ : ConfigSpace E → ℝ) (s : Finset E)
     (f : ConfigSpace E → ℝ) (N : ℕ) (c₀ D : ℝ) : Prop :=
   (N : ℝ) * c₀ * genVar μ f ≤ D * ∑ e ∈ s, genCov μ (StatMech.OSSS.CovLowerBound.coordI e) f

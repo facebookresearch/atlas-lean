@@ -231,8 +231,9 @@ lemma freshPref_Fmeas (T : DecisionTree E) (F : Finset E) (e : E) (t : ℕ) :
 
 /-! ## A. Fresh coordinates and prefix sets -/
 
-/-- The indicator that `e` is queried at step `t + 1` along the path of `ω` and the path prefix is
-  `F`. -/
+/-- The indicator that the first `t` coordinates queried along the path of `ω` form the set `F` and
+  the first `t + 1` form `insert e F`; for `e ∉ F` this says that `e` is first queried at step
+  `t + 1`, after the prefix `F`. -/
 noncomputable def freshPI (T : DecisionTree E) (ω : ConfigSpace E) (t : ℕ) (e : E)
     (F : Finset E) : ℝ :=
   if pathPrefix T ω t = F ∧ pathPrefix T ω (t + 1) = insert e F then (1 : ℝ) else 0
@@ -364,7 +365,11 @@ lemma mean_freshAt_eq_sum_prefix {μ : ConfigSpace E → ℝ} (T : DecisionTree 
 
 /-! ## B. Step covariance residues and bounds -/
 
-/-- The step covariance residue condition at step `t` and coordinate `e`. -/
+/-- The proposition that, for every set `F` of coordinates not containing `e`, the sum `mean μ`
+  against `μ` of `freshPI T ω t e F * delta μ F e f ω * (m * (1 - m))`, where
+  `m = cExp μ F (coord e) ω` is the conditional probability under `μ` that `e` is open given the
+  coordinates in `F`, is at most `cov μ f (coord e)` times the sum `mean μ` of
+  `freshPI T ω t e F`. -/
 def StepCovResidue (μ : ConfigSpace E → ℝ) (T : DecisionTree E) (f : ConfigSpace E → ℝ)
     (t : ℕ) (e : E) : Prop :=
   ∀ F ∈ prefSet e,
@@ -372,8 +377,10 @@ def StepCovResidue (μ : ConfigSpace E → ℝ) (T : DecisionTree E) (f : Config
         * (cExp μ F (coord e) ω * (1 - cExp μ F (coord e) ω)))
       ≤ Lindeberg.cov μ f (coord e) * mean μ (fun ω => freshPI T ω t e F)
 
-/-- The two-copy step covariance bound: each martingale step is bounded by a covariance computed in
-  two independent copies. -/
+/-- The proposition that, for every step `t` and coordinate `e`, the sum `mean μ` against `μ` of
+  the absolute martingale step `|adaptM μ T f (t + 1) - adaptM μ T f t|` times the indicator
+  `freshAt T ω t e` is at most `2 * (cov μ f (coord e) * mean μ (freshAt T · t e))`: the bound
+  `StepCovBound` with an extra factor `2`. -/
 def StepCovBoundTwo (μ : ConfigSpace E → ℝ) (T : DecisionTree E) (f : ConfigSpace E → ℝ) : Prop :=
   ∀ (t : ℕ) (e : E),
     mean μ (fun ω => |adaptM μ T f (t + 1) ω - adaptM μ T f t ω| * freshAt T ω t e)
@@ -516,7 +523,7 @@ lemma sum_boolfun (g : (Bool → Bool) → ℝ) :
 /-- The uniform measure on configurations of two bits. -/
 noncomputable def muU : ConfigSpace Bool → ℝ := fun _ => 1 / 4
 
-/-- The decision tree that queries the bit `false` and stops. -/
+/-- The decision tree that queries the bit `false` and stops, returning the value of that bit. -/
 def Tw : DecisionTree Bool := DecisionTree.node false (DecisionTree.leaf true) (DecisionTree.leaf
     false)
 

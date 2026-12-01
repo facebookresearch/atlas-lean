@@ -66,8 +66,9 @@ open FKSharpnessWeightedStrict
 
 /-! ## A. Localized crossing probability -/
 
-/-- The probability that the origin is connected to the boundary of the box of radius `n`, in the
-  wired box of radius `2n` with couplings `J`. -/
+/-- The probability that the origin is connected to the boundary of the box of radius `n`, under
+  the random-cluster measure on the box of radius `2n` with wired boundary, edge parameters
+  `1 - exp (-β J e)` and cluster weight `q`. -/
 noncomputable def weightedLocalizedTheta
     (d n : Nat) (J : Sym2 (Site d) -> Real) (q beta : Real) : Real :=
   Lindeberg.mean

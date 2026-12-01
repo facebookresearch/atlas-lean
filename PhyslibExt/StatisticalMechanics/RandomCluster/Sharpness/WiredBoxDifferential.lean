@@ -64,12 +64,14 @@ def boxActiveEdge (d n : Nat) :
     (boxGraph d n).edgeSet -> Sym2 (Site d) :=
   fun e => edgeIncl d n e.1
 
-/-- The first endpoint of a box edge, as a site of `ℤ^d`. -/
+/-- An endpoint of a box edge, as a site of `ℤ^d`: the first entry of the ordered pair chosen
+  (by `Quot.out`) to represent the edge. -/
 noncomputable def boxActiveEndU (d n : Nat) :
     (boxGraph d n).edgeSet -> Site d :=
   fun e => (e.1.out.1 : boxVerts d n)
 
-/-- The second endpoint of a box edge, as a site of `ℤ^d`. -/
+/-- The other endpoint of a box edge, as a site of `ℤ^d`: the second entry of the ordered pair
+  chosen (by `Quot.out`) to represent the edge. -/
 noncomputable def boxActiveEndV (d n : Nat) :
     (boxGraph d n).edgeSet -> Site d :=
   fun e => (e.1.out.2 : boxVerts d n)
@@ -144,7 +146,9 @@ noncomputable def wiredBoxBoundaryGraph (d n : Nat) :
 noncomputable instance instDecidableRelWiredBoxBoundaryGraph (d n : Nat) :
     DecidableRel (wiredBoxBoundaryGraph d n).Adj := Classical.decRel _
 
-/-- The unnormalized wired mass of configurations in which the origin reaches the boundary. -/
+/-- The probability, under the (normalized) wired random-cluster measure `wiredFkProb` on
+  configurations of the pairs of box sites, with edge parameters `1 - exp(-β)` and cluster weight
+  `q`, that the origin is connected by open edges of the box to the vertex boundary of the box. -/
 noncomputable def wiredFullCrossMass (d n : Nat) (q beta : Real) : Real :=
   ∑ omega : ConfigSpace (Sym2 (boxVerts d n)),
     (FK.restrictActive (boxGraph d n) ⁻¹'
@@ -216,7 +220,9 @@ lemma boxGraph_edgeSet_nonempty (d n : Nat) (hd : 1 <= d) (hn : 1 <= n) :
   have hstep := Lattice.adj_update_succ x0 j 0
   simpa [x1, x0] using hstep
 
-/-- The wired probability that the origin is connected to the boundary of the box. -/
+/-- The probability, under the wired random-cluster measure on the box of radius `n` with edge
+  parameters `1 - exp(-β)` and cluster weight `q`, that the origin is connected by open edges of the
+  box to the vertex boundary of the box. -/
 noncomputable def wiredActiveTheta (d n : Nat) (q beta : Real) : Real :=
   Lindeberg.mean
     (FK.activeBCProb (boxGraph d n) (wiredBoxBoundaryGraph d n)

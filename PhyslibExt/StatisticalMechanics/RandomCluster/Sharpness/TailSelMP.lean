@@ -19,7 +19,7 @@ matching restricted sums, is measure preserving; this reduces the tail selection
 ## i. Overview
 
 `tsm_measurePreserving_of_partition` is the gluing lemma, conditional on the restricted-sum
-identities. `tsm_switchPiece` is the piece on which the stopping value equals `s`.
+identities. `tsm_switchPiece` is the piece on which the stopping value equals `k`.
 `tsm_TailSelMP_restrictedSum` packages the restricted-sum identity; it holds for a head-determined
 stopping value (`tsm_restrictedSum_of_const`). The tail-selection files (`TailSelMP`,
 `TailSelMPRecovery`, `TailSelMPSplice`, `OptionalStopping`) prove that the stopped tail selection is
@@ -116,7 +116,8 @@ lemma tsm_measurable_selRand (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n 
 
 /-! ## B. Restricted sums -/
 
-/-- The set of tail labels on which the stopping value equals `s`, given the head `A`. -/
+/-- The set of pairs `(B, V)` of tail labels `B` and a second label vector `V` such that the
+  stopping value `stopVal μ σ f` at the join of the head `A` with `B` equals `k`. -/
 def tsm_switchPiece (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E) (f : ConfigSpace E → ℝ)
     (t : ℕ) (A : {i : Fin n // (i : ℕ) < t} → ℝ) (k : ℕ) :
     Set (({i : Fin n // ¬ (i : ℕ) < t} → ℝ) × (Fin n → ℝ)) :=
@@ -161,7 +162,9 @@ lemma tsm_selRand_eq_on_piece (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n
       = adaptWt (acp_join t A p.1) p.2 k s
   rw [show stopVal μ σ f (acp_join t A p.1) = k from hp]
 
-/-- The restricted-sum identity for the tail selection on the switch piece. -/
+/-- The proposition that the sum over `k` of the push-forwards by `osp_tailSelFixed t s k A` of the
+  product of the uniform tail measure `ubfTail n t` and `Vcube n`, restricted to the switch piece
+  `tsm_switchPiece μ σ f t A k`, equals the uniform measure `Vcube n` on `[0, 1]^n`. -/
 def tsm_TailSelMP_restrictedSum (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     (f : ConfigSpace E → ℝ) (t s : ℕ) (A : {i : Fin n // (i : ℕ) < t} → ℝ) : Prop :=
   (Measure.sum (fun k => Measure.map (osp_tailSelFixed t s k A)

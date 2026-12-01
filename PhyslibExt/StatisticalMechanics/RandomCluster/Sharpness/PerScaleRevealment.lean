@@ -202,7 +202,10 @@ end Lattice
 
 /-! ## C. Family frontier connection -/
 
-/-- The frontier-connection property for every order `σf k` of a family, with frontier `B k`. -/
+/-- The proposition that `FrontierConn (σf k) f endU endV (B k) e` holds for every index `k` of the
+  family and every edge `e`: in every configuration in which `f` is not determined by the
+  coordinates before `e` in the order `σf k`, an endpoint of `e` is connected to `B k` by open
+  edges. -/
 def psr_FamilyFrontierConn {κ : Type*} {nE : ℕ} (σf : κ → (Fin nE ≃ E))
     (f : ConfigSpace E → ℝ) (endU endV : E → V) (B : κ → Set V) : Prop :=
   ∀ (k : κ) (e : E), FrontierConn (σf k) f endU endV (B k) e

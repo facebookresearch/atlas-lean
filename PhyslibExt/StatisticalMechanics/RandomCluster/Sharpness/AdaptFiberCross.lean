@@ -18,8 +18,10 @@ Truncated heads, joins of coordinate vectors and the tail conditional law hypoth
 
 ## i. Overview
 
-`acp_TailCondLaw μ σ f` says that, conditionally on the first `t` revealed coordinates, the law of
-the remaining coordinates seen by the truncated function is the same in both copies of the coupling.
+`acp_TailCondLaw μ σ f` says that, for every step `t < n` and every value of the first `t` labels,
+integrating over the remaining labels gives `⟨f ω_e⟩` for the diagonal fibre terms at steps `t` and
+`t + 1`, and at least `⟨f⟩ ⟨ω_e⟩` for the two cross fibre terms, where `e = σ t` and
+`⟨g⟩ = Lindeberg.mean μ g = ∑ ω, g ω * μ ω`.
 It is a hypothesis predicate here; it is proved for monotonic measures in `TailCondLawConstant` and
 `CrossMonotone`. This file is one step of the OSSS chain for monotonic measures: `AdaptMConditional`
 (OSSS from `AdaptStepCovBound`) ← `AdaptDisintegration` (`AdaptCondBBB` ⇒ `AdaptStepCovBound`) ←
@@ -96,8 +98,9 @@ lemma acp_stopVal_gt_congr (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n �
 
 /-! ## A. Truncation and joins -/
 
-/-- The truncated function after fixing the first `t` coordinates (in the order `σ`) to the values
-  `A`. -/
+/-- The indicator `truncInd μ σ f · (t + 1)` that the stopping step `stopVal μ σ f` is at least
+  `t + 1`, evaluated at the label vector equal to `A` on the first `t` positions (in the order `σ`)
+  and to `0` on the others. -/
 noncomputable def acp_truncHead (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     (f : ConfigSpace E → ℝ) (t : ℕ) (A : {i : Fin n // (i : ℕ) < t} → ℝ) : ℝ :=
   truncInd μ σ f ((ubfSplit n t).symm (A, fun _ => 0)) (t + 1)
@@ -216,8 +219,12 @@ noncomputable def acp_join {n : ℕ} (t : ℕ) (A : {i : Fin n // (i : ℕ) < t}
 
 /-! ## B. Tail conditional law -/
 
-/-- The tail conditional law: for every step `t`, the conditional law of the tail coordinates seen
-  by the truncated function does not depend on the copy. -/
+/-- The proposition that, for every step `t < n` and every vector `A` of the first `t` labels, with
+  `e = σ t`, the remaining labels `B` uniform on `[0, 1]` and `⟨g⟩ = Lindeberg.mean μ g`
+  (`= ∑ ω, g ω * μ ω`): the integrals over `B` of the diagonal fibre terms `fiberDiag μ σ f e s` at
+  the join of `A` and `B`, for `s = t` and `s = t + 1`, both equal `⟨f ω_e⟩`, and the integrals of
+  the cross fibre terms `fiberCross μ σ f e t (t + 1)` and `fiberCross μ σ f e (t + 1) t` are both
+  at least `⟨f⟩ ⟨ω_e⟩`. -/
 def acp_TailCondLaw (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E) (f : ConfigSpace E → ℝ) :
     Prop :=
   ∀ (t : ℕ) (htn : t < n) (A : {i : Fin n // (i : ℕ) < t} → ℝ),

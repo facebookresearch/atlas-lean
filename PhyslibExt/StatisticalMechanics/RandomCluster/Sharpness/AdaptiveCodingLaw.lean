@@ -57,8 +57,9 @@ variable {E : Type*} [Fintype E] [DecidableEq E]
 
 /-! ## A. Predictable orders and fibres -/
 
-/-- An adaptive order is predictable: two configurations agreeing on the first `t` revealed
-  coordinates reveal the same coordinate at step `t`. -/
+/-- The proposition that the adaptive order `σ` is predictable: for all configurations `x`, `y` and
+  every step `t`, if `y` agrees with `x` on the first `t` coordinates in the order `σ x`, then `σ y`
+  and `σ x` reveal the same coordinate at step `t`. -/
 def PredictableOrder {n : ℕ} (σ : ConfigSpace E → (Fin n ≃ E)) : Prop :=
   ∀ (x y : ConfigSpace E) (t : Fin n),
     Agree (prefixSet (σ x : Fin n → E) (t : ℕ)) x y →
@@ -155,7 +156,8 @@ lemma predictable_fibres_disjoint (μ : ConfigSpace E → ℝ) {n : ℕ}
   intro u hux huy
   exact hxy (codeMap_eq_unique_of_predictable μ σ hσ u hux huy)
 
-/-- The labels whose adaptive code is the configuration `x`. -/
+/-- The labels `u` that the coding map in the order `σ x` selected by `x` sends to `x`, that is,
+  `codeMap μ (σ x) u = x`. -/
 def adaptiveFibre (μ : ConfigSpace E → ℝ) {n : ℕ}
     (σ : ConfigSpace E → (Fin n ≃ E)) (x : ConfigSpace E) : Set (Fin n → ℝ) :=
   {u | codeMap μ (σ x : Fin n → E) u = x}
@@ -197,7 +199,8 @@ lemma predictable_adaptive_fibres_full_measure (μ : ConfigSpace E → ℝ)
 /-! ## B. The adaptive code -/
 
 /-- The configuration coded by the labels `u` when coordinates are revealed in the
-  adaptive order. -/
+  adaptive order: a chosen configuration `x` whose fibre `adaptiveFibre μ σ x` contains `u` (it is
+  unique when `σ` is predictable), or the all-closed configuration if `u` lies in no fibre. -/
 noncomputable def adaptiveCode (μ : ConfigSpace E → ℝ) {n : ℕ}
     (σ : ConfigSpace E → (Fin n ≃ E)) (u : Fin n → ℝ) : ConfigSpace E := by
   classical

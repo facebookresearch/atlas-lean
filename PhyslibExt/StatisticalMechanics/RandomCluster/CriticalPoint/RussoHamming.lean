@@ -60,8 +60,9 @@ variable {E : Type*} [Fintype E] [DecidableEq E]
 
 /-! ## A. Expectations and FKG -/
 
-/-- The expectation of `f` under the Bernoulli(`p`) product measure on configurations of a finite
-  set. -/
+/-- The weighted sum `∑ ω, f ω * configWeight p ω` over the configurations of a finite set, where
+  `configWeight p ω` is the product of `p` over open and `1 - p` over closed coordinates; for
+  `p ∈ [0, 1]` the expectation of `f` under the Bernoulli(`p`) product measure. -/
 noncomputable def expect (p : ℝ) (f : ConfigSpace E → ℝ) : ℝ :=
   ∑ ω, f ω * configWeight p ω
 

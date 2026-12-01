@@ -69,8 +69,9 @@ lemma centeredRadius_zero {d : Nat} (y : Site d) :
   funext i
   simp
 
-/-- The inclusion of the open subgraph inside the centered box of radius `m` into the open subgraph
-  of the box of radius `R`. -/
+/-- The graph homomorphism, the identity on sites, from the open subgraph of `omega` induced on the
+  box of radius `m` centred at the origin to the open subgraph of the box graph of radius `R`
+  (with `omega` restricted to that box), for `m ≤ R`. -/
 noncomputable def zeroWithinToBoxHom (d m R : Nat) (hmR : m <= R)
     (omega : ConfigSpace (Sym2 (Site d))) :
     openSubgraphInduce d omega (centeredClosedBox (0 : Site d) m) →g
@@ -453,8 +454,10 @@ lemma innerCrossInd_le_fullOuterCrossInd
 
 /-! ## C. Translation comparison -/
 
-/-- The map from the centered open subgraph inside the doubled box to the translated box around
-  `x`. -/
+/-- The graph homomorphism, the identity on sites, from the open subgraph of `rho` (a configuration
+  of the box of radius `2n`, extended by closed edges outside it) induced on the box of radius `k`
+  centred at `x`, to the open subgraph of the translated box of radius `2k` around `x` (with `rho`
+  restricted to it). -/
 noncomputable def centeredWithinToTransHom
     (d n k : Nat) (x : Site d)
     (hsub : fvs_transBox d (2 * k) x ⊆ box d (2 * n))

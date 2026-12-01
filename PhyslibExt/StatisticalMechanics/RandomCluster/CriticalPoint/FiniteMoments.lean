@@ -105,7 +105,8 @@ lemma hammingMoment_le_one {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
         pow_le_pow_left₀ (by positivity) this d
     _ = 1 := one_pow d
 
-/-- The exponential moment `E[exp (t d(ω, A))]` of the Hamming distance to `A`. -/
+/-- The exponential moment `E[exp (t d(ω, A))]` of the Hamming distance to `A` under the
+  Bernoulli(`p`) product measure. -/
 noncomputable def expHammingMoment (p : ℝ) (A : Set (ConfigSpace E)) (t : ℝ) : ℝ :=
   expect p (fun ω => Real.exp (t * (hammingToSet A ω : ℝ)))
 
