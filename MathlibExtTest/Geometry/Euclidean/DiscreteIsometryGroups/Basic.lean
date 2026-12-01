@@ -70,6 +70,10 @@ example (Γ : Subgroup (E² ≃ᵃⁱ[ℝ] E²)) [DiscreteTopology Γ] {v w : E�
 example (Γ : Subgroup (E² ≃ᵃⁱ[ℝ] E²)) [Finite Γ] : ∃ a : E², ∀ f ∈ Γ, f a = a :=
   exists_forall_mem_apply_eq Γ
 
+-- The translation homomorphism, evaluated at a point.
+example (v x : EuclideanSpace ℝ (Fin 2)) : constVAddHom _ (Multiplicative.ofAdd v) x = v + x := by
+  simp
+
 -- The linear part of a translation is the identity.
 example (v : Multiplicative (EuclideanSpace ℝ (Fin 2))) :
     linearIsometryEquivHom _ (constVAddHom _ v) = 1 := by
