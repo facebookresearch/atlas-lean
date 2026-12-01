@@ -1107,6 +1107,7 @@ def finish_merge(commit: bool, adjacent: bool, regenerate: bool, *, sharded: boo
         written, unverified, blocked, unreadable, stale = [], [], set(), [], []
         # A ledger file someone created or edited since merge-main's merge is theirs: it stays as it is,
         # and a row it holds that differs from the merged row is theirs to finish, with its other file.
+        # So is a row it holds as merged when the merge would put that row in its other file too.
         # A file whose staged version changed while the file did not is checked in the index too.
         theirs, index, unstaged = {}, ledger_index(), ledger_unstaged()
         for path in changes:
@@ -1140,6 +1141,14 @@ def finish_merge(commit: bool, adjacent: bool, regenerate: bool, *, sharded: boo
                                         "merged one, and that edit is kept as it is: it needs only "
                                         "`git add -A provenance/` and a plain resolve-manifest")
                     blocked |= homes[row_path] - {path}
+                else:  # the merged row where they put it: the merge must not write a second copy of it
+                    copies = sorted(other for other in homes[row_path] - {path} if changes.get(other) is not None
+                                    and row_path in {entry["path"] for entry in json.loads(changes[other])["rows"]})
+                    if copies:
+                        problems.append(f"{row_path}: {path}, {how} since the merge, holds the merged row, and the "
+                                        f"merge would write a second copy to {', '.join(copies)}, so that file is "
+                                        "left as it is too: finish it by hand, with the row in one file")
+                        blocked |= set(copies)
         if unreadable:  # its rows are unknown, so no other file can be laid out safely
             manual = True
             print(f"{', '.join(unreadable)} changed since the merge and cannot be read as a ledger file: fix it, "

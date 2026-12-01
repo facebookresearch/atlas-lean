@@ -821,6 +821,61 @@ class GitTest(unittest.TestCase):
         self.assertEqual((errors, bb.rows_by_path(ledger)[a]["rationale"]), ([], "Both accounts."))
         self.assertEqual(fms.module_rows(header, ledger, self.ledger_files()), {a})
 
+    def test_a_module_file_holding_the_merged_row_keeps_it_out_of_its_shard(self) -> None:
+        for moved in (False, True):
+            with self.subTest(moved=moved):
+                self.tearDown()
+                self.setUp()
+                self.check_a_row_moved_as_merged(moved)
+
+    def check_a_row_moved_as_merged(self, moved: bool) -> None:
+        """The bump and main edit the neighbouring rows A and B of one shard, and merge-main stops at
+        Local.lean with the shard unmerged. The person writes A's module file with A exactly as the merge
+        has it and stages only that file; with `moved`, they also take A out of the conflicted shard."""
+        sharded, header = fms.SHARDED_SCHEMA_VERSION, Path(bb.MANIFEST)
+        a, b, local = (f"MathlibExt/Algebra/{name}.lean" for name in ("A", "B", "Local"))
+        files = {a: "def a := 1\n", b: "def b := 2\n", local: "def l := 0\n"}
+        rows = [diverged(path, files[path], f"Port {path}.") for path in (a, b)]
+        self.write(files, rows, "sharded base", schema_version=sharded)
+        self.git("checkout", "-q", "-b", "bump")
+        bump_files, bump_rows = self.edit({**files, local: "def l := 1\n"}, rows, a, "def a : Nat := 1\n",
+                                          f"Port {a}. {BUMP}")
+        self.write(bump_files, bump_rows, "bump", schema_version=sharded)
+        self.git("checkout", "-q", "main")
+        main_files, main_rows = self.edit({**files, local: "def l := 2\n"}, rows, b, "def b : Nat := 2\n",
+                                          "Type b (#5).")
+        self.write(main_files, main_rows, "Type b (#5)", schema_version=sharded)
+        self.git("checkout", "-q", "bump")
+        self.assertEqual(self.tool("merge-main", "--main", "main").returncode, 3)  # stops at Local.lean
+        (self.repo / local).write_text("def l := 3\n")
+        module = fms.module_path(header, a).as_posix()
+        shard = self.repo / fms.shard_path(header, a)
+        if moved:  # A's lines leave both sides of the conflict
+            shard.write_text("".join(line for line in shard.read_text().splitlines(keepends=True)
+                                     if f'"{a}"' not in line))
+        conflicted = shard.read_bytes()
+        (self.repo / module).parent.mkdir(parents=True, exist_ok=True)
+        (self.repo / module).write_text(fms.dump_manifest({"rows": [bump_rows[0]]}))  # the merged row
+        self.git("add", "--", local, module)  # staged alone; A's old shard is still unmerged
+        written = (self.repo / module).read_bytes()
+        for args in ((), ("--regenerate",)):
+            resolve = self.tool("resolve-manifest", *args)
+            self.assertEqual(resolve.returncode, 3, resolve.stdout + resolve.stderr)
+            self.assertIn(f"{module}: created since the merge, so it is left as it is", resolve.stdout)
+            self.assertEqual((self.repo / module).read_bytes(), written, args)
+            self.assertEqual(shard.read_bytes(), conflicted, args)  # never given a second copy of A
+            self.assertIn(f"{a}: {module}, created since the merge, holds the merged row, and the merge would write "
+                          f"a second copy to {shard.relative_to(self.repo).as_posix()}, so that file is left as it is",
+                          resolve.stdout)
+        shard.write_text(fms.dump_manifest({"rows": [main_rows[1]]}))  # the person finishes the shard
+        self.git("add", "-A", "provenance/")
+        resolve = self.tool("resolve-manifest")
+        self.assertEqual(resolve.returncode, 0, resolve.stdout + resolve.stderr)
+        ledger, errors = fms.load_revision(self.repo, "HEAD")
+        merged = bb.rows_by_path(ledger)
+        self.assertEqual((errors, merged[a], merged[b]), ([], bump_rows[0], main_rows[1]))
+        self.assertEqual(fms.module_rows(header, ledger, self.ledger_files()), {a})
+
     def test_a_ledger_file_deleted_since_the_merge_is_not_recreated(self) -> None:
         sharded, header = fms.SHARDED_SCHEMA_VERSION, Path(bb.MANIFEST)
         a, new = "MathlibExt/Algebra/A.lean", "MathlibExt/Algebra/B.lean"
