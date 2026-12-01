@@ -15,20 +15,29 @@ import Mathlib.Data.List.GetD
 /-!
 # Recursive prefix-free parse order
 
-A materialized reference for an ordered text without the reserved bottom symbol, using positive
-window widths and deterministic whole-window rules. The scan forces the all-bottom window to
-trigger, pads both ends, and keeps the segment through its first trigger and the phrases starting
-there. Scanning from the row context rather than its predecessor selects the *next* parse suffix,
-even at overlapping windows. Applying this twice orders exactly the original `|t|+1` rows.
-Projecting their padded predecessor **indices**, not deleting bottom letters, gives the canonical
-single-sentinel BWT. The raw `scan` takes a terminal word; its parsing interpretation requires
-that word to have the requested width and satisfy the trigger.
+This materialized reference uses a linearly ordered alphabet and a fresh least sentinel: every
+input letter is lifted with `WithBot.some`, including any separator. At each parsing level the
+padded constructors supply an accepted terminal window of the requested width. `phrases` adds
+the leading bottom window; `atSuffix` supplies the trailing one, and `trigger` accepts every
+all-bottom window. The raw `scan` adds no padding and forces no hit: its parsing interpretation
+requires a supplied terminal word of the requested width accepted by the supplied predicate.
+Raw `cuts` likewise takes its terminal word as input and includes the endpoint unconditionally.
 
-The conventions are those of Oliva, Gagie and Boucher, *Recursive Prefix-Free Parsing for
-Building Big BWTs* (DCC 2023), Lemmas 1–3, and Ferro et al., *Building a pangenome alignment
-index via recursive prefix-free parsing* (2024), doi:10.1016/j.isci.2024.110933. Both ends
-are padded, and proper phrase suffixes of length equal to the window are included. No space,
-time, compression or streaming bound is asserted.
+For positive widths and deterministic whole-window rules, start immediately after a designated
+padded predecessor. The first field contains the letters through the first trigger, the second
+all full phrase occurrences from that trigger onward. Mapping these occurrences to their dictionary
+ranks gives the parse suffix *after* the owning phrase. Applying this comparison twice sorts the
+original `|t|+1` row labels. Emitting letters at their padded predecessor indices retains the
+single legitimate sentinel.
+
+Oliva, Gagie and Boucher, *Recursive Prefix-Free Parsing for Building Big BWTs* (DCC 2023),
+Lemmas 1–3, and Ferro et al., *Building a pangenome alignment index via recursive prefix-free
+parsing* (2024), doi:10.1016/j.isci.2024.110933, give the ordering argument for overlapping
+phrases and proper suffixes of length at least the window width. The DCC example permits
+isolated `#` inside the input while excluding a run of `w` copies. Here no input letter is the
+padding sentinel: an internal separator is an ordinary letter, so the trigger cuts need not
+agree with a parse that treats that separator as padding. No such correspondence, workspace,
+time, compression or streaming bound is claimed.
 -/
 
 @[expose] public section
@@ -65,10 +74,11 @@ private theorem Stops.prefix_eq {A : Type*} {w : ℕ} {hit : List A → Bool} {s
       obtain ⟨rfl, ht'⟩ := List.cons_prefix_cons.mp hp
       rw [ih ht ht']
 
-/-- Materialize the segment through the first trigger and the full phrases beginning there.
-`endWord` is the terminal window; the final list argument contains the preceding letters. With a
-width-`w` terminal word accepted by `hit`, the scan recognizes every length-`w` hit, one start at a
-time; without those input conditions the returned pair has only the displayed recursion. -/
+/-- Scan the letters of the final list argument with the supplied `endWord` and predicate `hit`.
+This raw function adds no padding and forces no trigger. If `endWord` has length `w` and is
+accepted by `hit`, the first field extends through the first accepted width-`w` window, and the
+second lists full phrase occurrences starting at that window. For an arbitrary terminal word
+only the recursion is specified; in particular, `scan` returns `(endWord, [])` at the endpoint. -/
 def scan {A : Type*} (w : ℕ) (hit : List A → Bool) (endWord : List A) :
     List A → List A × List (List A)
   | [] => (endWord, [])
@@ -207,15 +217,19 @@ predicate on width-`w` windows; on arbitrary lists it is still a total Boolean f
 def trigger {A : Type*} [DecidableEq A] (w : ℕ) (rule : List (WithBot A) → Bool)
     (s : List (WithBot A)) := decide (s = pad w) || rule s
 
-/-- Scan `s` followed by a terminal bottom window, using the mandatory bottom trigger. The
-first component extends through the first accepted window; the second lists full phrases
-starting there, with multiplicity. For positions in a padded text this is the next parse suffix. -/
+/-- Scan `s` followed by the supplied width's all-bottom terminal window, which `trigger` accepts.
+The first field is the letters through the first accepted window. The second lists full phrase
+occurrences starting at that window, not dictionary ranks. For a real row of the padded text,
+start immediately after its designated predecessor: mapping those occurrences to their ranks
+then gives the rank-parse suffix *after* the owning phrase. Starting at the predecessor instead
+can retain that phrase. -/
 def atSuffix {A : Type*} [DecidableEq A] (w : ℕ) (rule : List (WithBot A) → Bool)
     (s : List (WithBot A)) := scan w (trigger w rule) (pad w) s
 
-/-- Full phrase occurrences of `⊥^w T ⊥^w` in text order, including repetitions. For `w > 1`,
-each phrase runs from one accepted window start through the end of the next. The all-bottom
-window is always accepted; `rule` tests the whole window, even at overlapping starts. -/
+/-- Full phrase occurrences in text order, with repetitions. Every input letter of `t`, including
+any separator, is lifted away from the fresh bottom used to pad both ends. For `w > 1`, each
+phrase runs from an accepted length-`w` window start through the end of the next one, even if
+those windows overlap. Every occurrence of the all-bottom window is accepted. -/
 def phrases {A : Type*} [DecidableEq A] (w : ℕ) (rule : List (WithBot A) → Bool) (t : List A) :=
   (atSuffix w rule (pad w ++ t.map WithBot.some)).2
 
@@ -248,8 +262,9 @@ private theorem Stops.drop {A : Type*} {w : ℕ} {hit : List A → Bool} {s : Li
     | zero => exact .more a tail no
     | succ i => exact ih i (by simp only [List.length_cons] at hi; omega)
 
-/-- The lexicographically sorted list of distinct full phrases of the doubly padded input.
-Each word accepted by `rule`, and the mandatory bottom window, cuts the scan at its start. -/
+/-- Lexicographically sorted distinct full phrases of the doubly padded text. A cut is made at
+**each occurrence of a length-`w` window** accepted by `rule` or equal to the all-bottom window.
+Accepting a list of another length creates no cut, even if that list occurs in the text. -/
 def dictionary {A : Type*} [LinearOrder A] (w : ℕ) (rule : List (WithBot A) → Bool)
     (t : List A) := (phrases w rule t).toFinset.sort
 
@@ -517,10 +532,12 @@ private theorem pred_eq {A : Type*} {w : ℕ} (hw : 0 < w) (t : List A) {j : ℕ
     congr 2
     simp [pad]; omega
 
-/-- For any ordered text, two positive widths, and two deterministic whole-window rules with
-mandatory bottom triggers, emitting the padded predecessors of exactly the real rows in recursive
-parse order gives the canonical BWT with one sentinel. Both parses and their contexts are
-materialized; this is an output theorem, not the bounded-workspace construction. -/
+/-- For any linearly ordered input alphabet, positive widths, and two deterministic whole-window
+rules, sorting by recursive parse keys and emitting the real rows' padded predecessors gives
+the canonical single-sentinel BWT. Each parsing level forces its all-bottom window to trigger;
+its bottom is fresh, distinct from every input letter, including an internal separator or a
+rank zero. Both parses and their contexts are materialized. This is an output theorem, not a
+bounded-workspace construction or a correspondence for treating internal separators as padding. -/
 theorem transform_eq_bwt {A : Type*} [LinearOrder A] {w v : ℕ} (hw : 0 < w) (hv : 0 < v)
     (r : List (WithBot A) → Bool) (s : List (WithBot ℕ) → Bool) (t : List A) :
     transform w v r s t = BWT.bwt t := by
