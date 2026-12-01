@@ -453,7 +453,10 @@ private theorem child_pos {p : ℕ × ℕ} (hp : 0 < p.1 ∧ 0 < p.2) (b : Bool)
     0 < (child p b).1 ∧ 0 < (child p b).2 := by
   cases b <;> simp [child, hp.1, hp.2]
 
-private theorem row_pos {k : ℕ} {p : ℕ × ℕ} (h : p ∈ calkinWilfRow k) :
+/-- **Both coordinates of a Calkin–Wilf vertex are positive.** A pair in any row of the tree
+has strictly positive numerator and denominator. -/
+public theorem _root_.MetaMathlibExt.calkinWilfRow_pos {k : ℕ} {p : ℕ × ℕ}
+    (h : p ∈ calkinWilfRow k) :
     0 < p.1 ∧ 0 < p.2 := by
   induction k generalizing p with
   | zero =>
@@ -489,7 +492,7 @@ public theorem calkinWilfRow_sub_mul {k a b : ℕ} (h : (a, b) ∈ calkinWilfRow
       simp
     | succ k =>
       obtain ⟨⟨x, y⟩, hxy, hchild⟩ := List.mem_flatMap.mp h
-      obtain ⟨hx, hy⟩ := row_pos hxy
+      obtain ⟨hx, hy⟩ := calkinWilfRow_pos hxy
       simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hchild
       rcases hchild with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · constructor
@@ -570,7 +573,7 @@ public theorem euclidPPosition_self_similar (k : ℕ) (V : ℕ × ℕ)
     let walk : ℕ × ℕ → ℕ × ℕ := fun p =>
       w.foldl (fun q b => if b then (q.1 + q.2, q.2) else (q.1, q.1 + q.2)) p
     euclidPPosition (walk V).1 (walk V).2 = euclidPPosition (walk (1, 1)).1 (walk (1, 1)).2 := by
-  have hp := row_pos hV
+  have hp := calkinWilfRow_pos hV
   have hr : 0 < (1 : ℕ) ∧ 0 < (1 : ℕ) := by decide
   apply walk_congr w hp hr (hP.trans euclidPPosition_small.1.symm)
   intro b
@@ -793,7 +796,7 @@ private theorem row_count_step (k : ℕ) :
     (calkinWilfRow (k + 2)).countP outcome + (calkinWilfRow (k + 1)).countP outcome =
       2 * 2 ^ k := by
   rw [row_two, row_succ, ← row_length]
-  exact count_two _ (fun _ h => row_pos h)
+  exact count_two _ (fun _ h => calkinWilfRow_pos h)
 
 private theorem row_count_sum (k : ℕ) :
     (calkinWilfRow (k + 1)).countP outcome + (calkinWilfRow k).countP outcome = 2 ^ k := by
@@ -878,7 +881,7 @@ private theorem arch_count (k : ℕ) :
     (calkinWilfRow (k + 2)).countP (archPredicate (calkinWilfRow k)) =
       (calkinWilfRow k).countP outcome := by
   rw [row_two]
-  exact arch_flatMap_count _ _ (fun _ h => row_pos h) (fun _ h => h)
+  exact arch_flatMap_count _ _ (fun _ h => calkinWilfRow_pos h) (fun _ h => h)
 
 end count_arch_tops_calkinWilfRow
 
