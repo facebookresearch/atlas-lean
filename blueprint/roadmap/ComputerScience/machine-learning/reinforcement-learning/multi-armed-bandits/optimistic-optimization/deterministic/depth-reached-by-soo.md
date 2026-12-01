@@ -83,3 +83,4 @@ $$
 - [Cardinality of a union of two finite sets](../../../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card-union-le.md)
 - [Sum over the empty range](../../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-range-zero.md)
 - [Last term of a sum over a range](../../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-range-succ.md)
+- [Each point lies in exactly one cell of each depth](../each-point-lies-in-one-cell-of-each-depth.md)
