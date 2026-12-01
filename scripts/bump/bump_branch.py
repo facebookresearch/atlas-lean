@@ -728,7 +728,8 @@ def merge_ledger() -> tuple[dict[str, str | None], dict[str, int], list[str], di
     The merge base, the bump (HEAD) and main (MERGE_HEAD) are read from their commits, so a row
     that one side moved into its module file and the other side edited in its legacy shard is
     still one row. A merged row goes to its module file if either side keeps it there, so rows
-    never move back to a legacy shard; otherwise it stays in its legacy shard. Returns
+    never move back to a legacy shard; otherwise it stays in its legacy shard. A layout with a
+    ledger file inside another stops the run (`fms.manifest_documents`). Returns
     the ledger files whose rows in the worktree differ from that layout (None: delete the file),
     the counts and the problems of `merge_manifest_data`, and the merged rows by path."""
     header = Path(MANIFEST)

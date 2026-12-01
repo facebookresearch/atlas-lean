@@ -102,18 +102,20 @@ merge of main a few minutes. A maintainer decides when to queue the bump.
 
    For a domain-sharded ledger, stage the affected JSON shards as well as the
    resolved Lean files. A row lives in its legacy shard or in its own module
-   file, and every edit moves it to its module file, so the two sides can keep
-   one row in different files. When a ledger file conflicts, or both sides
-   changed the ledger, `merge-main` therefore merges the whole ledger by path,
-   not file by file: a row goes to its module file if either side keeps it
-   there, and leaves the legacy shard on the side that still has it, so no row
-   ever moves back to a legacy shard. It then rewrites, creates or deletes each
-   ledger file that this changes, conflicted or not, as long as the file is as
-   `git merge` left it or as the tool last wrote it and no other version of it
-   is staged (staging the file as it is, as `git add -A` does, is fine), and
-   saves any file it deletes. It refuses to start while the ledger directory has
-   untracked files, ignored ones included, since `git merge` writes over an
-   ignored file.
+   file, and an edit moves it to its module file when that path is free, so the
+   two sides can keep one row in different files. When a ledger file conflicts,
+   or both sides changed the ledger, `merge-main` therefore merges the whole
+   ledger by path, not file by file: a row goes to its module file if either
+   side keeps it there, and leaves the legacy shard on the side that still has
+   it, so no row ever moves back to a legacy shard. If that would put a module
+   file inside a legacy shard's path, which takes a source directory named like
+   a ledger file, it stops and leaves the merge to you. It then rewrites,
+   creates or deletes each ledger file that this changes, conflicted or not, as
+   long as the file is as `git merge` left it or as the tool last wrote it and
+   no other version of it is staged (staging the file as it is, as `git add -A`
+   does, is fine), and saves any file it deletes. It refuses to start while the
+   ledger directory has untracked files, ignored ones included, since
+   `git merge` writes over an ignored file.
    A bump branch whose tools predate module files must first take main's
    `scripts/check_formal_math_sync.py` and `scripts/bump/` (check them out from
    main and commit them) before it merges a main that has module files: the

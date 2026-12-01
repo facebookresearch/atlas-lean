@@ -1212,6 +1212,83 @@ class ModuleFileTest(unittest.TestCase):
         self.assertEqual(c.load(self.manifest), (ledger, []))
         self.assertEqual(c.module_rows(self.manifest, ledger, c.worktree_shards(self.manifest)), set(moved))
 
+    def add_legacy_rows(self, *paths: str) -> str:
+        """Track new files as diverged rows in their legacy shards, as writers before module files
+        did, and commit them."""
+        ledger, _ = c.load(self.manifest)
+        for path in paths:
+            text = c.META + f"\ndef legacy{Path(path).stem} : Nat := 1\n"
+            write(self.root, path, text)
+            ledger["rows"].append({"path": path, "published_sha256": c.sha256(text), "disposition": "diverged",
+                                   "rationale": "Legacy Atlas change", "backport": "pending"})
+        ledger["rows"].sort(key=lambda row: row["path"])
+        for target, text in c.manifest_documents(self.manifest, ledger).items():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8")
+        self.assertEqual(c.module_rows(self.manifest, ledger, c.worktree_shards(self.manifest)), set())
+        self.assertEqual(c.check(self.root, self.manifest)[0], [])
+        return self.commit("legacy rows")
+
+    def edit(self, path: str, value: int) -> None:
+        write(self.root, path, c.META + f"\ndef edited{Path(path).stem} : Nat := {value}\n")
+        self.record(path)
+
+    def shard_rows(self, path: str) -> list[str]:
+        return [row["path"] for row in json.loads(c.shard_path(self.manifest, path).read_text())["rows"]]
+
+    def assert_valid(self, base: str, *paths: str) -> None:
+        ledger, problems = c.load(self.manifest)
+        self.assertEqual(problems, [])
+        self.assertLessEqual(set(paths), {row["path"] for row in ledger["rows"]})
+        self.assertEqual(c.check(self.root, self.manifest)[0], [])
+        self.assertEqual(c.base_problems(self.root, self.manifest, base), ([], []))
+
+    def test_a_record_stays_in_its_legacy_shard_while_a_shard_holds_its_module_path(self) -> None:
+        # Both rows are valid in the legacy layout, but X's module file, MathlibExt/Dir.json/X.lean.json,
+        # needs a directory where Y's legacy shard, MathlibExt/Dir.json, is a file.
+        y, x, w = "MathlibExt/Dir/Y.lean", "MathlibExt/Dir.json/X.lean", "MathlibExt/Dir.json/W.lean"
+        base = self.add_legacy_rows(y, x)
+        shard = c.shard_path(self.manifest, y)
+        self.assertEqual(c.module_path(self.manifest, x).parent, shard)
+        held = shard.read_bytes()
+        self.edit(x, 2)  # an edit, which would move X to its module file
+        self.edit(w, 3)  # a new row, which would go to its module file
+        self.assertEqual(shard.read_bytes(), held)
+        self.assertEqual(self.shard_rows(x), [w, x])
+        self.assertEqual(c.module_rows(self.manifest, c.load(self.manifest)[0], c.worktree_shards(self.manifest)),
+                         set())
+        self.assert_valid(base, x, y, w)
+        # Once Y leaves its shard the path is free, and the next edit of X moves X to its module file.
+        self.edit(y, 4)
+        self.assertFalse(shard.exists())
+        self.edit(x, 5)
+        self.assertEqual(c.module_rows(self.manifest, c.load(self.manifest)[0], c.worktree_shards(self.manifest)),
+                         {x, y})
+        self.assertEqual(self.shard_rows(w), [w])
+        self.assert_valid(base, x, y, w)
+
+    def test_a_module_file_never_takes_the_path_of_another(self) -> None:
+        # B's module file is MathlibExt/A/B.lean.json, a directory on Z's path; both rows share MathlibExt/A.json.
+        b, z = "MathlibExt/A/B.lean", "MathlibExt/A/B.lean.json/Z.lean"
+        base = self.add_legacy_rows(b, z)
+        ledger, _ = c.load(self.manifest)
+        with self.assertRaisesRegex(ValueError, "inside another ledger file"):
+            c.manifest_documents(self.manifest, ledger, {b, z})
+        self.assertEqual(c.placed_modules(self.manifest, ledger, {b}, {z}), {b})
+        self.assertEqual(c.placed_modules(self.manifest, ledger, {z}, {b}), {z})
+        for first, second in ((b, z), (z, b)):
+            with self.subTest(first=first):
+                try:
+                    self.edit(first, 2)
+                    self.edit(second, 3)  # its module file would sit inside, or around, the first one's
+                    self.assertEqual(c.module_rows(self.manifest, c.load(self.manifest)[0],
+                                                   c.worktree_shards(self.manifest)), {first})
+                    self.assertEqual(self.shard_rows(second), [second])
+                    self.assert_valid(base, b, z)
+                finally:
+                    run_git(self.root, "reset", "-q", "--hard", base)
+                    run_git(self.root, "clean", "-qfdx")
+
     def test_misplacement_and_symlinks_are_rejected_at_any_depth(self) -> None:
         module = self.move_to_module("MathlibExt/Identical.lean")
         text = module.read_text()
@@ -1606,6 +1683,30 @@ class SyncTest(unittest.TestCase):
         ledger, problems = c.load(path)
         self.assertEqual(problems, [])
         self.assertEqual(c.module_rows(path, ledger, c.worktree_shards(path)), {"MathlibExt/Same.lean", new})
+        self.assertEqual(self.rows_of(ledger)[new]["disposition"], "identical")
+        self.assertEqual(c.check(self.atlas, path)[0], [])
+
+    def test_sync_keeps_a_new_row_in_its_legacy_shard_while_a_shard_holds_its_module_path(self) -> None:
+        held, new = "MathlibExt/Dir/Held.lean", "MathlibExt/Dir.json/Fresh.lean"
+        for name, message in ((held, "three"), (new, "four")):
+            write(self.fm, name, UPSTREAM)
+            write(self.atlas, name, c.META + "\n" + BODY)
+            run_git(self.fm, "add", "-A")
+            run_git(self.fm, "commit", "-qm", message)
+            if name == held:
+                self.assertEqual(self.sync("--rationales", str(self.rationales))[0], 0)
+                self.assertEqual(quiet(c.main, ["--root", str(self.atlas), "--split-by-domain"])[0], 0)
+                path = self.atlas / c.MANIFEST
+                shard = c.shard_path(path, held)
+                before = shard.read_bytes()
+        code, out, err = self.sync("--rationales", str(self.rationales))
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(shard.read_bytes(), before)
+        rows = json.loads(c.shard_path(path, new).read_text())["rows"]
+        self.assertEqual([row["path"] for row in rows], [new])
+        ledger, problems = c.load(path)
+        self.assertEqual(problems, [])
+        self.assertEqual(c.module_rows(path, ledger, c.worktree_shards(path)), set())
         self.assertEqual(self.rows_of(ledger)[new]["disposition"], "identical")
         self.assertEqual(c.check(self.atlas, path)[0], [])
 

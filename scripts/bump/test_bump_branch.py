@@ -689,6 +689,45 @@ class GitTest(unittest.TestCase):
         row = bb.rows_by_path(ledger)[a]
         self.assertEqual((row["published_sha256"], row["rationale"]), (fms.sha256(text), f"Restate A (#961). {BUMP}"))
 
+    def test_sharded_merge_keeps_a_record_in_its_shard_while_a_shard_holds_its_module_path(self) -> None:
+        # X's module file, MathlibExt/Dir.json/X.lean.json, needs a directory where Y's legacy shard,
+        # MathlibExt/Dir.json, is a file. One side edits X, which stays in its legacy shard while that
+        # shard holds Y; the other edits Y, which moves to its module file and empties the shard.
+        sharded, header = fms.SHARDED_SCHEMA_VERSION, Path(bb.MANIFEST)
+        x, y = "MathlibExt/Dir.json/X.lean", "MathlibExt/Dir/Y.lean"
+        self.assertEqual(fms.module_path(header, x).parent, fms.shard_path(header, y))
+        for x_side in ("bump", "main"):
+            with self.subTest(x_side=x_side):
+                if x_side == "main":  # a fresh repository
+                    self.tearDown()
+                    self.setUp()
+                files = {path: f"/-- {name} doc -/\ndef {name.lower()} := 1\n" for path, name in ((x, "X"), (y, "Y"))}
+                rows = [diverged(path, text, f"Port {path}.") for path, text in files.items()]
+                self.write(files, rows, "sharded base", schema_version=sharded)
+                self.git("checkout", "-q", "-b", "bump")
+                for side in ("bump", "main"):
+                    self.git("checkout", "-q", side)
+                    path, number = (x, 961) if side == x_side else (y, 962)
+                    self.write(*self.edit(files, rows, path, files[path].replace("doc", "restated"),
+                                          f"Restate (#{number})."),
+                               f"Restate (#{number})", schema_version=sharded, modules={y} if path == y else ())
+                self.git("checkout", "-q", "bump")
+                merged = self.tool("merge-main", "--main", "main")
+                self.assertEqual(merged.returncode, 0, merged.stdout + merged.stderr)
+                self.assertIn("ok [formal-math-sync]", merged.stdout)
+                self.assertEqual(self.git("status", "--porcelain", "--untracked-files=all").stdout, "")
+                ledger, errors = fms.load_revision(self.repo, "HEAD")
+                self.assertEqual(errors, [])
+                self.assertEqual(fms.module_rows(header, ledger, self.ledger_files()), {y})
+                legacy = json.loads((self.repo / fms.shard_path(header, x)).read_text())
+                self.assertEqual([row["path"] for row in legacy["rows"]], [x])
+                self.assertFalse((self.repo / fms.shard_path(header, y)).exists())
+                merged_rows = bb.rows_by_path(ledger)
+                for path in (x, y):
+                    text = (self.repo / path).read_bytes()
+                    self.assertIn(b"restated", text)
+                    self.assertEqual(merged_rows[path]["published_sha256"], fms.sha256(text))
+
     def test_an_untracked_module_file_is_never_deleted(self) -> None:
         sharded, header = fms.SHARDED_SCHEMA_VERSION, Path(bb.MANIFEST)
         a, b, c = (f"MathlibExt/Algebra/{name}.lean" for name in "ABC")
