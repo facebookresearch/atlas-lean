@@ -64,18 +64,32 @@ lemma familyPacking_iff {α ι : Type*} {M : ι → Matroid α} :
       ∃ S : ι → Set α, (Pairwise fun i j ↦ Disjoint (S i) (S j)) ∧ ∀ i, (M i).Spanning (S i) :=
   Iff.rfl
 
-/-- **Separate covering criterion.** A family covers `F` if and only if for every `Y ⊆ F`, a
-packing in the restrictions to `Y` implies a covering of `Y` in those restrictions. -/
+/-- **Separate covering criterion.** The assertion that a family covers `F` if and only if
+for every `Y ⊆ F`, a packing in the restrictions to `Y` implies a covering of `Y` in those
+restrictions. This predicate does not assert that the equivalence holds for every family. -/
 def CoveringCriterion {α ι : Type*} (F : Set α) (M : ι → Matroid α) : Prop :=
   FamilyCovering F M ↔ ∀ Y ⊆ F,
     FamilyPacking (fun i ↦ M i ↾ Y) → FamilyCovering Y (fun i ↦ M i ↾ Y)
 
-/-- **Separate packing criterion.** A family has a packing if and only if for every `Y ⊆ F`, a
-covering of `Y` in the contractions onto `Y` implies a packing in those contractions. Contraction
-onto the retained set `Y` means dual, restrict to `Y`, then dual again. -/
+/-- **Separate packing criterion.** The assertion that a family has a packing if and only if
+for every `Y ⊆ F`, a covering of `Y` in the contractions onto `Y` implies a packing there.
+Contraction onto the retained set `Y` means dual, restrict to `Y`, then dual again. -/
 def PackingCriterion {α ι : Type*} (F : Set α) (M : ι → Matroid α) : Prop :=
   FamilyPacking M ↔ ∀ Y ⊆ F,
     FamilyCovering Y (fun i ↦ ((M i).dual ↾ Y).dual) →
       FamilyPacking (fun i ↦ ((M i).dual ↾ Y).dual)
+
+-- Unfold the criterion without exposing its implementation to importers.
+lemma coveringCriterion_iff {α ι : Type*} {F : Set α} {M : ι → Matroid α} :
+    CoveringCriterion F M ↔ (FamilyCovering F M ↔ ∀ Y ⊆ F,
+      FamilyPacking (fun i ↦ M i ↾ Y) → FamilyCovering Y (fun i ↦ M i ↾ Y)) :=
+  Iff.rfl
+
+-- Unfold the criterion without exposing its implementation to importers.
+lemma packingCriterion_iff {α ι : Type*} {F : Set α} {M : ι → Matroid α} :
+    PackingCriterion F M ↔ (FamilyPacking M ↔ ∀ Y ⊆ F,
+      FamilyCovering Y (fun i ↦ ((M i).dual ↾ Y).dual) →
+        FamilyPacking (fun i ↦ ((M i).dual ↾ Y).dual)) :=
+  Iff.rfl
 
 end Matroid.SeparatePackingCovering
