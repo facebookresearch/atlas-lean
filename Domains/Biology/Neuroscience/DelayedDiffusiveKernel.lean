@@ -16,12 +16,14 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 /-!
 # Delayed input for a diffusive neural field
 
-On `[-1,1]`, a signal travels from `y` to `x` in time `τ₀ + |x-y|`. For a continuous
-real firing law vanishing at zero with a nonzero derivative there, the first variation of
-the nonlinear input acts on continuous histories with their uniform norm. A single signed
-exponential connectivity gives explicit boundary corrections on complex exponential-time modes
-with even or odd hyperbolic spatial profiles, away from resonance. These evaluations do not
-impose the Neumann boundary conditions or assert that a profile is an eigenfunction.
+On `[-1,1]`, a signal travels from `y` to `x` in time `τ₀ + |x-y|`. A continuous real firing
+law differentiable at zero gives a first variation on continuous histories in the uniform norm.
+The source uses `S(0) = 0` to model a zero resting state, positive leak and diffusion in its
+diffusive regime, and nonzero connectivity amplitude. The derivative at zero need not be taken
+at an equilibrium. The calculations below allow arbitrary real leak, diffusion and amplitude.
+A single exponential kernel gives explicit boundary corrections on nonresonant exponential-time
+modes with even or odd hyperbolic spatial profiles. These evaluations neither impose the Neumann
+conditions nor assert that a profile is an eigenfunction.
 
 Source: L. Spek, Y. A. Kuznetsov and S. A. van Gils, *Neural field models with transmission
 delays and diffusion* (2020), Eq. (4), Lemma 32 and Eqs. (49), (54), (56)–(57),
@@ -42,8 +44,9 @@ abbrev Site := Icc (-1 : ℝ) 1
 histories used below, the continuous-map norm is the uniform norm on this compact rectangle. -/
 abbrev History (h : ℝ) (K : Type*) [TopologicalSpace K] := C(Icc (-h) 0 × Site, K)
 
-/-- Parameters of one exponential connectivity component: `α,d,μ > 0`, signed amplitude `η ≠ 0`,
-nonnegative offset and `h ≥ offset + 2`. Transmission speed is one in these units. -/
+/-- Parameters of one exponential kernel, with decay `μ > 0`, nonnegative propagation offset
+and `h ≥ offset + 2`. Transmission speed is one. The formulas accept real `α`, `d` and `η`
+without the positive leak and diffusion or the nonzero amplitude of the diffusive example. -/
 structure Field where
   h : ℝ
   offset : ℝ
@@ -53,10 +56,7 @@ structure Field where
   η : ℝ
   offset_nonneg : 0 ≤ offset
   horizon : offset + 2 ≤ h
-  leak_pos : 0 < α
-  diffusion_pos : 0 < d
   decay_pos : 0 < μ
-  amplitude_ne : η ≠ 0
 
 /-- Past time sampled between two sites. A nonnegative offset and a horizon of at least
 `offset + 2` put this point in the closed history interval, even at opposite endpoints. -/
@@ -158,7 +158,7 @@ theorem variation_apply {K : Type*} [RCLike K] (p : Field) (s : ℝ) (φ : Histo
   ring
 
 private theorem firingLift_hasFDerivAt {h s : ℝ} {S : ℝ → ℝ} (hS : Continuous S)
-    (h0 : S 0 = 0) (hs : HasDerivAt S s 0) :
+    (hs : HasDerivAt S s 0) :
     HasFDerivAt (fun φ : History h ℝ => (⟨S, hS⟩ : C(ℝ, ℝ)).comp φ)
       (s • ContinuousLinearMap.id ℝ _) 0 := by
   rw [hasFDerivAt_iff_isLittleO_nhds_zero, Asymptotics.isLittleO_iff]
@@ -170,16 +170,16 @@ private theorem firingLift_hasFDerivAt {h s : ℝ} {S : ℝ → ℝ} (hS : Conti
   rw [Metric.mem_ball, dist_zero_right] at hφ
   have ht := hb (φ t) (by simpa only [Metric.mem_ball, dist_zero_right] using
     (φ.norm_coe_le_norm t).trans_lt hφ)
-  have ht' : ‖S (φ t) - s * φ t‖ ≤ ε * ‖φ t‖ := by
-    simpa [h0, mul_comm s] using ht
-  simpa [h0] using ht'.trans (mul_le_mul_of_nonneg_left (φ.norm_coe_le_norm t) he.le)
+  have ht' : ‖S (φ t) - S 0 - s * φ t‖ ≤ ε * ‖φ t‖ := by
+    simpa [mul_comm s] using ht
+  simpa using ht'.trans (mul_le_mul_of_nonneg_left (φ.norm_coe_le_norm t) he.le)
 
-/-- For a continuous real firing law vanishing at zero with derivative `s` there (in particular
-for the model's nonzero slope), the actual delayed input has this Fréchet derivative at the
-zero history in the uniform norm. The derivative assertion also holds if `s = 0`. -/
-theorem input_hasFDerivAt (p : Field) {S : ℝ → ℝ} (hS : Continuous S) (h0 : S 0 = 0)
+/-- For a continuous real firing law with derivative `s` at zero, the delayed input has
+Fréchet derivative `variation ℝ p s` at the zero history in the uniform norm. The remainder
+subtracts the actual input there; neither `S 0 = 0` nor a zero equilibrium is required. -/
+theorem input_hasFDerivAt (p : Field) {S : ℝ → ℝ} (hS : Continuous S)
     {s : ℝ} (hs : HasDerivAt S s 0) : HasFDerivAt (input p S hS) (variation ℝ p s) 0 :=
-  (samplesCLM ℝ p).hasFDerivAt.comp 0 (firingLift_hasFDerivAt hS h0 hs)
+  (samplesCLM ℝ p).hasFDerivAt.comp 0 (firingLift_hasFDerivAt hS hs)
 
 /-- On real histories the complex-linear variation is the complex embedding of the real
 variation with the same slope. By complex linearity this determines its action on `u + i v`;
