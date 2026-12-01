@@ -34,6 +34,7 @@ public import MathlibExt.Combinatorics.Enumerative.FloorNonMultiples
 public import MathlibExt.Combinatorics.Enumerative.SchreierParentBBinomial
 public import MathlibExt.Combinatorics.Enumerative.SchreierParentDBinomial
 public import WantedExt.Combinatorics.Enumerative.SchreierTypeSetsWanted
+public import MathlibExt.Combinatorics.Enumerative.ColoredSchreierMultisetCount
 
 namespace MetaMathlibExt
 
@@ -75,19 +76,6 @@ theorem schreierMultisetCount_small :
     schreierMultisetCount 2 1 4 = 4 ∧ schreierMultisetCount 2 2 5 = 2 := by
   decide +kernel
 
-/-- **Counting colored Schreier-type multisets.** For natural numbers $s$, $p$ and $n$, give each
-of $1, \dots, n - 1$ the $s$ colors $0, \dots, s - 1$, writing $k_c$ for $k$ with color $c$, and
-let $n$ appear once, uncolored. Then $|B^{(s)}_{p,n}|$ is the number of sets $F$ of colored
-integers drawn from $\{1_0, \dots, 1_{s-1}, \dots, (n-1)_0, \dots, (n-1)_{s-1}, n\}$ that
-contain $n$ and satisfy $\min F \ge p|F|$, where the minimum is taken over the underlying
-integers.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Section 1 (definition of `B^{(s)}_{p,n}`). -/
-def coloredSchreierMultisetCount (s p n : ℕ) : ℕ :=
-  ((Finset.Icc 1 (n - 1) ×ˢ Finset.range s ∪ {(n, 0)}).powerset.filter fun F =>
-    (n, 0) ∈ F ∧ ∀ x ∈ F, p * F.card ≤ x.1).card
 
 /-- **Small values of the colored Schreier multiset count.** The numbers of colored Schreier-type
 multisets satisfy $|B^{(2)}_{1,4}| = 6$ and $|B^{(2)}_{2,5}| = 3$ (Table 2 of the paper).
@@ -195,24 +183,6 @@ public theorem_wanted schreierMultisetCount_formula_and_recurrence {s p : ℕ} (
       schreierMultisetCount s p n =
         ∑ i ∈ Finset.range (s + 1), schreierMultisetCount s p (n - 1 - i * p)
 
-/-- **Closed form and recurrence for colored Schreier multiset counts.** Let $s \ge 1$ and
-$p \ge 1$, and write $|B^{(s)}_{p,n}|$ for the number of colored Schreier-type multisets. For
-$1 \le n \le sp + 1$,
-$$|B^{(s)}_{p,n}| = \sum_{k=1}^{\lfloor (ns+1)/(ps+1) \rfloor} \binom{(n - kp)s}{k - 1},$$
-and for $n \ge sp + 2$,
-$$|B^{(s)}_{p,n}| = \sum_{i=0}^{s} \binom{s}{i} \, |B^{(s)}_{p,n-1-ip}|.$$
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Theorem 2 (`integers-2026-A53-thm-2`). -/
-public theorem_wanted coloredSchreierMultisetCount_formula_and_recurrence {s p : ℕ} (hs : 1 ≤ s)
-    (hp : 1 ≤ p) :
-    (∀ n, 1 ≤ n → n ≤ s * p + 1 →
-      coloredSchreierMultisetCount s p n =
-        ∑ k ∈ Finset.Icc 1 ((n * s + 1) / (p * s + 1)), ((n - k * p) * s).choose (k - 1)) ∧
-    ∀ n, s * p + 2 ≤ n →
-      coloredSchreierMultisetCount s p n =
-        ∑ i ∈ Finset.range (s + 1), s.choose i * coloredSchreierMultisetCount s p (n - 1 - i * p)
 
 /-- **Colored Schreier multiset counts are a subsequence of the parent sequence.** For all
 positive integers $s$, $p$ and $n$, the number $|B^{(s)}_{p,n}|$ of colored Schreier-type
