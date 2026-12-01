@@ -47,8 +47,8 @@ time). An arc `(i, j)` says that task `i` precedes task `j`; the assignment cond
 arcs implies it for the partial order they generate. Acyclicity is stated with Mathlib's
 `Relation.TransGen`: no task precedes itself. Without arcs the problem is BIN PACKING ([SR1]),
 which `MetaMathlibExt.Complexity.NPComplete.BinPacking.binPacking_npComplete` proves NP-complete
-under binary encoding by a reduction from PARTITION. Bin packing is also NP-complete in the
-strong sense, by a reduction from 3-PARTITION, but that is not yet proved here.
+under binary encoding by a reduction from PARTITION. NP-hardness in the strong sense, by a
+reduction from 3-PARTITION, is not yet proved here.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

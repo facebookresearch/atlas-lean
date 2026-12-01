@@ -1084,8 +1084,6 @@ private theorem finite_nonSoluble : Finite NonSoluble := inferInstance
 set_option synthInstance.maxSize 1024 in
 private theorem finite_soluble : Finite Soluble := inferInstance
 
--- Instance search for this 18-factor product exceeds the default `synthInstance.maxSize`.
-set_option synthInstance.maxSize 1024 in
 private theorem isSolvable_soluble : Group.IsSolvable Soluble := inferInstance
 
 /--

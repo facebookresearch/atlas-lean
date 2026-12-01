@@ -258,7 +258,7 @@ private theorem not_isRightOrderable_of_elementary {k : ℕ} (hk : k ≠ 0)
 
 end Elementary
 
-/-! ### Principal congruence subgroups of level divisible by `p` are residually `p` -/
+/-! ### Principal congruence subgroups of level divisible by a prime `p` are residually `p` -/
 
 /-- **Principal congruence subgroups of $\mathrm{GL}_n(\mathbb{Z})$.** For a natural number $m$,
 the principal congruence subgroup of level $m$ is the kernel of reduction modulo $m$,
