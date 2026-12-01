@@ -5,6 +5,7 @@ The Barratt–Eccles operad supplies a specific operad with contractible unbased
 ## Depends on
 
 - [Transfer to operadic algebras and modules](algebra-module-transfer.md)
+- [Quillen equivalence](../quillen-equivalences-and-their-recognition/is-quillen-equivalence.md)
 
 ## Expansion
 

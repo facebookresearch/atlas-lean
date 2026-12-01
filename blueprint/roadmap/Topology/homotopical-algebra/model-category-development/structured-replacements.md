@@ -4,7 +4,7 @@ Let D be a full transferred algebra or module model category over a model catego
 
 ## Depends on
 
-- [Functorial factorization and replacement](functorial-replacements.md)
+- [Weak preservation, replacement choices and accessibility](functorial-replacements.md)
 - [Transfer to operadic algebras and modules](algebra-module-transfer.md)
 
 ## Expansion
@@ -46,7 +46,7 @@ The adjunction is Quillen because U preserves fibrations and trivial fibrations.
 ### Related source criteria
 
 - See [Transfer to operadic algebras and modules](algebra-module-transfer.md#source-specific-criteria).
-- See [Functorial factorization and replacement](functorial-replacements.md#source-specific-criteria).
+- See [Weak preservation, replacement choices and accessibility](functorial-replacements.md#source-specific-criteria).
 - See [Relative tensor, Hom and change of scalars](relative-modules-scalars.md#source-specific-criteria).
 
 ## References

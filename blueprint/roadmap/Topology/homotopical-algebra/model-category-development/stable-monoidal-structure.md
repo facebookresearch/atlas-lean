@@ -5,8 +5,9 @@ Under the source hypotheses below, the ordinary stable model of symmetric spectr
 ## Depends on
 
 - [Stable models for general T-spectra](stable-spectrum-models.md)
-- [Functorial factorization and replacement](functorial-replacements.md)
+- [Weak preservation, replacement choices and accessibility](functorial-replacements.md)
 - [Diagram model structures and realization](diagram-models-realization.md)
+- [Quillen equivalence](../quillen-equivalences-and-their-recognition/is-quillen-equivalence.md)
 
 ## Expansion
 

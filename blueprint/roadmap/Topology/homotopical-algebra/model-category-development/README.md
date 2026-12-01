@@ -6,7 +6,7 @@ Start with [Starting points for model-category theory](foundations.md). The scop
 
 ## Generating sources, diagrams and localization
 
-- [Functorial factorization and replacement](functorial-replacements.md)
+- [Weak preservation, replacement choices and accessibility](functorial-replacements.md)
 - [Diagram model structures and realization](diagram-models-realization.md)
 - [Enriched and monoidal left Bousfield localization](left-bousfield-localization.md)
 - [Stable models for general T-spectra](stable-spectrum-models.md)
@@ -43,5 +43,5 @@ Existence is derived from conventional sufficient hypotheses. Existence of a loc
 
 - [Higher-category development route](../../../CategoryTheory/higher-categories/development-route/README.md)
 - [Enriched-category development route](../../../CategoryTheory/enriched-categories/development-route/README.md)
-- [Higher-category development route](../../simplicial-homotopy-theory/development-route/README.md)
+- [Simplicial and Segal presentations of higher categories](../../simplicial-homotopy-theory/development-route/README.md)
 - [Higher-category semantics of complete Segal models](../../../CategoryTheory/higher-categories/development-route/complete-segal-semantics/README.md)

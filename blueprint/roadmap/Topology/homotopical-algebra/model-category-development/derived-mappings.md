@@ -5,7 +5,7 @@ Use functorial replacements and frames to compute the derived mapping space of t
 ## Depends on
 
 - [Stable models for general T-spectra](stable-spectrum-models.md)
-- [Functorial factorization and replacement](functorial-replacements.md)
+- [Weak preservation, replacement choices and accessibility](functorial-replacements.md)
 - [Closed symmetric monoidal stable structure](stable-monoidal-structure.md)
 
 ## Expansion
@@ -87,7 +87,7 @@ The transition maps use the adjoint structure maps of \(Y\) and the iterates of 
 ## References
 
 - Mark Hovey, *Model Categories*, Mathematical Surveys and Monographs 63, AMS, 1999, Chapter 5 on framings, Theorem 5.7.3, Definition 6.1.1 and Lemma 6.1.2, pp. 145–148, and §§7.1–7.2 on stable model categories. [AMS edition](https://doi.org/10.1090/surv/063)
-- Mark Hovey, *Spectra and symmetric spectra in general model categories*, J. Pure Appl. Algebra 165 (2001), 63–127, §2, Definitions 1.2, 4.1–4.2 and 6.3, Propositions 3.2 and 4.4, Theorems 3.4, 4.7–4.9 and 7.8, and Corollary 4.10. [Published article](https://doi.org/10.1016/S0022-4049(00)00172-9) ([readable author version](https://arxiv.org/abs/math/0004051v3))
+- Mark Hovey, *Spectra and symmetric spectra in general model categories*, *Journal of Pure and Applied Algebra* 165 (2001), 63–127, [published article](https://doi.org/10.1016/S0022-4049(00)00172-9); [author manuscript, arXiv:math/0004051v3, 9 June 2000](https://arxiv.org/pdf/math/0004051v3). **The following are arXiv v3 numbers:** §2; Definitions 1.2, 4.1–4.2 and 6.3; Propositions 3.2 and 4.4; Theorems 3.4, 4.7–4.9 and 7.8; Corollary 4.10. Proposition 3.2 (pp. 12–13) is the generating-endpoint mapping-space test; Definition 6.3 (p. 30) is the symmetric free/evaluation construction; Theorem 7.8 (p. 32) is the symmetric Ω-spectrum criterion; Definitions 4.1–4.2 and Theorems 4.7–4.9/Corollary 4.10 (pp. 16–20) give the almost-finite-generation and sequential telescope criteria. In the published article, the corresponding symmetric fibrancy theorem is Theorem 8.8. The other displayed locators are explicitly those of arXiv v3.
 - Stefan Schwede and Brooke Shipley, *Stable model categories are categories of modules*, Topology 42 (2003), 103–153, §2.1, Definition 2.1.2, Lemma 2.2.1, Remark 2.2(ii) and Example 2.3(i), pp. 107–109. [Published article](https://doi.org/10.1016/S0040-9383(02)00006-X) ([published PDF](https://www.math.uni-bonn.de/people/schwede/stablemodelcats.pdf))
 - Mark Hovey, Brooke Shipley and Jeff Smith, *Symmetric spectra*, J. Amer. Math. Soc. 13 (2000), 149–208, Definition 2.2.5 and the paragraph preceding Proposition 2.2.6, p. 163, Definition 2.2.9 and Theorem 2.2.10, pp. 164–165, Definition 3.1.9 and Theorems 3.1.11 and 3.1.14, pp. 169–172, Corollaries 5.3.8–5.3.9, p. 201, and Definition 5.6.1 and Propositions 5.6.2 and 5.6.5, pp. 204–206. [Published article](https://doi.org/10.1090/S0894-0347-99-00320-3) ([published PDF](https://www2.math.uic.edu/~bshipley/symmetric.pdf))
 - Stefan Schwede, *On the homotopy groups of symmetric spectra*, Geom. Topol. 12 (2008), 1313–1344, (1.1) and Construction 1.2, pp. 1316–1317, §4 and Theorem 4.1, p. 1333, and the start of §5, pp. 1337–1338. [Published article](https://doi.org/10.2140/gt.2008.12.1313) ([published PDF](https://msp.org/gt/2008/12-3/gt-v12-n3-p02-s.pdf))

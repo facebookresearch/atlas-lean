@@ -8,6 +8,7 @@ When the same left adjoint defines the spectrum coordinate before and after coef
 - [Derived mapping objects and stable invariants](derived-mappings.md)
 - [Closed symmetric monoidal stable structure](stable-monoidal-structure.md)
 - [Enriched and monoidal left Bousfield localization](left-bousfield-localization.md)
+- [Quillen equivalence](../quillen-equivalences-and-their-recognition/is-quillen-equivalence.md)
 
 ## Expansion
 

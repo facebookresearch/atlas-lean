@@ -4,7 +4,8 @@ Develop strict omega-categories and strict omega-groupoids with their face, iden
 
 ## Depends on
 
-- [Bicategories and their two-cell composition](bicategories-and-two-cells.md)
+- [Bicategory](bicategories-and-two-cells.md)
+- [Strict bicategory](bicategorical-prerequisites/strict-bicategories.md)
 
 ## Expansion
 

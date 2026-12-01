@@ -10,8 +10,11 @@ The coherent nerve and rigidification form a Quillen equivalence between the Ber
 - [Actual adjunctions and walking-adjunction comparisons](adjunction-walking-comparison.md)
 - [Higher functor objects, evaluation and maximal cores](functor-objects-cores.md)
 - [Simplicial categories and coherent nerve presentations](../../../../Topology/simplicial-homotopy-theory/development-route/simplicial-category-presentations.md)
-- [Tricategories and the boundary of strictification](../tricategories-gray-boundary.md)
 - [Enriched categories and full functor mapping objects](../../../enriched-categories/development-route/enriched-functor-mapping.md)
+- [Simplicial set](../../../../Topology/simplicial-homotopy-theory/simplicial-set.md)
+- [Kan complex](../../../../Topology/simplicial-homotopy-theory/kan-complex.md)
+- [Quasicategory](../../../../Topology/simplicial-homotopy-theory/quasi-category.md)
+- [Quillen equivalence](../../../../Topology/homotopical-algebra/quillen-equivalences-and-their-recognition/is-quillen-equivalence.md)
 
 ## Expansion
 

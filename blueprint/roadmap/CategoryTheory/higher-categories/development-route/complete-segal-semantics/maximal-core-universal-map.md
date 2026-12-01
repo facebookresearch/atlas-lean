@@ -12,7 +12,7 @@ The comparison concerns the entire derived mapping space, equivalently the group
 
 - [Complete multi-fold Segal model structures](../../../../Topology/simplicial-homotopy-theory/development-route/multi-fold-segal-models.md)
 - [Quasicategory cores, equivalences and lifting](../../../../Topology/simplicial-homotopy-theory/development-route/quasicategory-core-equivalences.md)
-- [Functorial factorization and replacement](../../../../Topology/homotopical-algebra/model-category-development/functorial-replacements.md)
+- [Weak preservation, replacement choices and accessibility](../../../../Topology/homotopical-algebra/model-category-development/functorial-replacements.md)
 - [Diagram model structures and realization](../../../../Topology/homotopical-algebra/model-category-development/diagram-models-realization.md)
 - [Enriched Yoneda, weighted limits and Kan extension](../../../enriched-categories/development-route/enriched-yoneda-kan.md)
 

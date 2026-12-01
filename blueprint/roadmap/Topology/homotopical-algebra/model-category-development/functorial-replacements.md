@@ -1,16 +1,18 @@
-# Functorial factorization and replacement
+# Weak preservation, replacement choices and accessibility
 
-Let C be a cofibrantly generated model category, with fixed generating sets I and J whose domains satisfy the small-object-argument hypotheses. The small object argument gives functorial factorizations of every arrow as a cofibration followed by a trivial fibration and as a trivial cofibration followed by a fibration. Factoring the maps from the initial object and to the terminal object gives cofibrant and fibrant replacement functors Q and R, with natural weak equivalences Q to Id and Id to R. These functors preserve weak equivalences by naturality and two-out-of-three. Different choices are related naturally by weak-equivalence spans or cospans and by natural isomorphisms after localization.
+Let C be a cofibrantly generated model category, with fixed generating sets I and J and a common regular iteration length κ for which both small object arguments apply. Use the chosen functorial factorizations and their restrictions to initial and terminal arrows, giving replacement functors Q and R with natural trivial fibrations Q → Id and natural trivial cofibrations Id → R. Prove that Q and R preserve weak equivalences by naturality and two-out-of-three. Compare different choices by natural weak-equivalence spans or cospans and natural isomorphisms after localization. Under the additional combinatorial hypotheses below, prove accessibility at a common larger regular rank.
 
 ## Depends on
 
-- [Quillen adjunctions](../quillen-adjunctions-and-quillen-functors/is-quillen-adjunction.md)
+- [Cofibrant generation data](../../not-yet-classified/cofibrant-generation-data.md)
+- [Cofibrant factorization data](../../not-yet-classified/cofibrantly-generated-factorization/cofibrant-factorization-data.md)
+- [Fibrant factorization data](../../not-yet-classified/cofibrantly-generated-factorization/fibrant-factorization-data.md)
 
 ## Expansion
 
 Retain the following mathematical requirements and their distinct source hypotheses.
 
-- **2.1** Construct both functorial factorizations of arrows and the replacement functors Q and R with their natural weak maps.
+- **2.1** Use both chosen functorial factorizations of arrows from the generating-source data and their replacement functors Q and R with natural trivial-fibration and trivial-cofibration maps.
 
 - **2.2** State their object maps, morphism maps, factor equations and naturality. Prove preservation of weak equivalences from the replacement maps and two-out-of-three.
 

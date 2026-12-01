@@ -1,6 +1,6 @@
-# Higher-category development route
+# Simplicial and Segal presentations of higher categories
 
-This chapter develops higher-category constructions and their comparison theorems. Keep full cell data and the hypotheses of each construction when expanding the nodes; use explicit comparison theorems to pass between strict, weak, enriched and simplicial presentations.
+This chapter develops simplicial categories, quasicategories, Segal spaces and complete multi-fold Segal spaces, together with the comparison theorems between these presentations.
 
 - [Simplicial categories and coherent nerve presentations](simplicial-category-presentations.md)
 - [Quasicategory cores, equivalences and lifting](quasicategory-core-equivalences.md)

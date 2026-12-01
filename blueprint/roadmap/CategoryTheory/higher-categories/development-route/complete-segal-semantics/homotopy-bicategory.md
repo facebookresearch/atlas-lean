@@ -7,8 +7,8 @@ Different permitted choices in this Tamsamani reflection give comparison bicateg
 ## Depends on
 
 - [Recursive hom objects and parallel cells](recursive-hom-objects.md)
-- [Bicategories and their two-cell composition](../bicategories-and-two-cells.md)
-- [Pseudofunctors, transformations and modifications](../pseudofunctors-transformations.md)
+- [Bicategory](../bicategories-and-two-cells.md)
+- [Pseudofunctor](../pseudofunctors-transformations.md)
 - [Biequivalence and bicategory strictification](../biequivalence-strictification.md)
 
 ## Expansion

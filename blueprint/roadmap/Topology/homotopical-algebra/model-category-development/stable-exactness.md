@@ -5,7 +5,7 @@ In a pointed model category whose ordinary suspension and loop functors are inve
 ## Depends on
 
 - [Stable models for general T-spectra](stable-spectrum-models.md)
-- [Functorial factorization and replacement](functorial-replacements.md)
+- [Weak preservation, replacement choices and accessibility](functorial-replacements.md)
 - [Derived mapping objects and stable invariants](derived-mappings.md)
 - [Diagram model structures and realization](diagram-models-realization.md)
 

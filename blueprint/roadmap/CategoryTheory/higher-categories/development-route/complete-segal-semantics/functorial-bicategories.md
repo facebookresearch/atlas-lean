@@ -8,7 +8,7 @@ For these specified presentation maps, extraction respects identity and composit
 
 - [Homotopy bicategories of complete two-fold Segal objects](homotopy-bicategory.md)
 - [Dwyer–Kan recognition for higher Segal models](higher-dwyer-kan-recognition.md)
-- [Pseudofunctors, transformations and modifications](../pseudofunctors-transformations.md)
+- [Pseudofunctor](../pseudofunctors-transformations.md)
 
 ## Expansion
 

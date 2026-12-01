@@ -6,8 +6,12 @@ Construct the evaluation e : st(B) → B and singleton f : B → st(B) pseudofun
 
 ## Depends on
 
-- [Bicategorical adjunctions, mates and monads](bicategorical-adjunctions-monads.md)
-- [Pseudofunctors, transformations and modifications](pseudofunctors-transformations.md)
+- [Pseudofunctor](pseudofunctors-transformations.md)
+- [Strict bicategory](bicategorical-prerequisites/strict-bicategories.md)
+- [Adjunction in a bicategory](bicategorical-prerequisites/adjunctions.md)
+- [Adjoint equivalence in a bicategory](bicategorical-prerequisites/adjoint-equivalences.md)
+- [Strong transformation between pseudofunctors](bicategorical-prerequisites/transformations/strong-between-pseudo.md)
+- [Modifications of strong transformations between pseudofunctors](bicategorical-prerequisites/transformations/modifications-pseudo-strong.md)
 
 ## Expansion
 

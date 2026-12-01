@@ -10,6 +10,7 @@ Lift monoidal Quillen adjunctions to operadic algebras and modules, retaining th
 - [Replacement preserving algebraic structure](structured-replacements.md)
 - [Positive models and rectification](positive-models-rectification.md)
 - [Relative tensor, Hom and change of scalars](relative-modules-scalars.md)
+- [Quillen equivalence](../quillen-equivalences-and-their-recognition/is-quillen-equivalence.md)
 
 ## Expansion
 
