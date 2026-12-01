@@ -38,8 +38,10 @@ geodesic is a curve with vanishing covariant acceleration, which for the round s
 submanifold of Euclidean space is the condition used here, but neither Mathlib nor ATLAS equips
 the sphere with a Riemannian metric or a Levi-Civita connection, so nothing is stated in terms of
 `Manifold.IsGeodesicVelocityCurve`. Note also that `deriv` is `0` where a function is not
-differentiable, so `HasRadialAcceleration` holds vacuously for curves that are not twice
-differentiable.
+differentiable, so `HasRadialAcceleration` holds trivially at every time where the derivative
+function `deriv γ` is not differentiable. This is a condition on `deriv γ`, not on `γ`: where `γ`
+itself is not differentiable, `deriv γ` takes the value `0` there but may still be differentiable,
+with a derivative off the line through `γ t`.
 
 ## Main definitions
 
@@ -99,8 +101,9 @@ theorem mem_tangentSubspace (x v : EuclideanSpace ℝ (Fin (n + 1))) :
 second derivative is a multiple of its position vector, equivalently orthogonal to
 `tangentSubspace (γ t)`. For a twice-differentiable curve on a sphere centred at the origin this
 is the extrinsic form of the geodesic equation. Since `deriv` is `0` where a function is not
-differentiable, the condition also holds vacuously at times where `γ` or `deriv γ` fails to be
-differentiable, so it says nothing about such curves. -/
+differentiable, the outer derivative defaults to `0`, and the condition holds trivially, at every
+time where the derivative function `deriv γ` is not differentiable; nondifferentiability of `γ`
+itself does not force this. -/
 def HasRadialAcceleration (γ : ℝ → EuclideanSpace ℝ (Fin (n + 1))) : Prop :=
   ∀ t, deriv (fun s ↦ deriv γ s) t ∈ ℝ ∙ γ t
 
