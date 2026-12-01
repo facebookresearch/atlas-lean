@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Matrix.PosDef
+public import MathlibExt.LinearAlgebra.Matrix.Centering
 
 import Mathlib.Analysis.InnerProductSpace.Positive
 import Mathlib.Analysis.Matrix.Order
@@ -17,10 +18,11 @@ import Mathlib.Analysis.Matrix.Order
 /-!
 # Supervised principal component analysis
 
-For feature-by-observation data `X` and a symmetric response kernel `L`, maximizing empirical
-HSIC with a projected linear kernel amounts to maximizing the trace of a compression of
-`X H L H Xᵀ`. The Ky Fan principle gives both the maximum and an orthonormal maximizing frame.
-Symmetry suffices for the optimization; positive semidefiniteness is a separate property.
+For feature-by-observation data `X` and a symmetric response matrix `L`, the signed trace score
+of a projected linear kernel is the normalized trace of a compression of `X H L H Xᵀ`. The
+leading eigenframe attains its maximum by the Ky Fan principle. When `2 ≤ n` and `L` is a
+positive semidefinite Gram matrix, this score is nonnegative empirical HSIC. Symmetry alone
+suffices for the optimization, but not for that statistical interpretation.
 
 * E. Barshan et al., *Supervised principal component analysis: visualization, classification and
   regression on subspaces and submanifolds*, doi:10.1016/j.patcog.2010.12.015.
@@ -36,15 +38,12 @@ open scoped InnerProductSpace
 
 variable {n p d : ℕ}
 
--- This is the `Fin n` instance of the centering formula in
--- `MathlibExt.Probability.Statistics.PanelWithin`, without the panel estimator's probability
--- dependencies (Gaussian laws, conditional expectation, and the strong law of large numbers).
 /-- The centering matrix `I - (1/n) e eᵀ`, where every coordinate of `e` is one. -/
-noncomputable def centering (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
-  1 - (n : ℝ)⁻¹ • vecMulVec (fun _ ↦ 1) (fun _ ↦ 1)
+noncomputable abbrev centering (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+  Matrix.centering (Fin n)
 
-@[simp] theorem transpose_centering (n : ℕ) : (centering n)ᵀ = centering n := by
-  simp [centering, transpose_vecMulVec]
+@[simp] theorem transpose_centering (n : ℕ) : (centering n)ᵀ = centering n :=
+  Matrix.transpose_centering (Fin n)
 
 /-- For `2 ≤ n` and positive semidefinite Gram matrices `K` and `L`, this is the nonnegative
 empirical Hilbert–Schmidt independence criterion. If `K` is a Gram matrix but `L` is only
@@ -65,8 +64,8 @@ supervised loadings; the formula itself also accepts nonsymmetric matrices. -/
 noncomputable def featureMatrix (X : Matrix (Fin p) (Fin n) ℝ) (L : Matrix (Fin n) (Fin n) ℝ) :=
   X * centering n * L * centering n * Xᵀ
 
-/-- Moving the factors around the trace reduces projected HSIC to a compression in feature space.
-This algebraic identity does not assume symmetry or orthonormality. -/
+/-- Moving the factors around the trace reduces the projected signed trace score to a compression
+in feature space. This algebraic identity does not assume symmetry or orthonormality. -/
 theorem hsic_linearKernel (X : Matrix (Fin p) (Fin n) ℝ) (L : Matrix (Fin n) (Fin n) ℝ)
     (U : Matrix (Fin p) (Fin d) ℝ) :
     hsic (linearKernel X U) L = (1 / ((n : ℝ) - 1) ^ 2) * (Uᵀ * featureMatrix X L * U).trace := by
@@ -106,8 +105,9 @@ theorem hsic_nonneg {K L : Matrix (Fin n) (Fin n) ℝ} (hK : K.PosSemidef) (hL :
 /-- Right multiplication by `H` subtracts the mean of each feature from every observation. -/
 theorem mul_centering_apply (X : Matrix (Fin p) (Fin n) ℝ) (i : Fin p) (j : Fin n) :
     (X * centering n) i j = X i j - (∑ k, X i k) / n := by
-  simp [centering, Matrix.mul_sub, Matrix.mul_smul, mul_vecMulVec, mulVec, dotProduct,
-    vecMulVec_apply, div_eq_mul_inv, mul_comm]
+  rw [Matrix.mul_apply]
+  simp [centering, Matrix.centering, mul_sub, Finset.sum_sub_distrib, Matrix.one_apply,
+    div_eq_mul_inv, Finset.sum_mul]
 
 /-- With identity supervision the feature matrix is the centered scatter matrix, hence `(n - 1)`
 times the unbiased sample covariance for `2 ≤ n`. Observations here index columns, not rows. -/
@@ -320,7 +320,9 @@ theorem featureMatrix_eigenvalue_nonneg (X : Matrix (Fin p) (Fin n) ℝ)
     0 ≤ spec (featureMatrix_isHermitian X hL.isHermitian) i :=
   (isPositive_toEuclideanLin_iff.mpr (featureMatrix_posSemidef X hL)).nonneg_eigenvalues _ i
 
-/-- At the leading eigenframe, empirical HSIC is the normalized sum of the leading eigenvalues. -/
+/-- At the leading eigenframe, the signed trace score equals the normalized sum of the leading
+feature eigenvalues. This identity holds at every sample size with the totalized normalization;
+it gives empirical HSIC when `2 ≤ n` and `L` is a positive semidefinite Gram matrix. -/
 theorem hsic_leadingFrame (X : Matrix (Fin p) (Fin n) ℝ) {L : Matrix (Fin n) (Fin n) ℝ}
     (hL : L.IsHermitian) (hd : d ≤ p) :
     let hQ := featureMatrix_isHermitian X hL
