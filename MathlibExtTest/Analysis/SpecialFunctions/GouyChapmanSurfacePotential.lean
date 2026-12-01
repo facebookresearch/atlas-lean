@@ -14,7 +14,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
-namespace WantedExt.Biology.Biophysics.GouyChapmanWanted
+namespace MathlibExt.Analysis.SpecialFunctions.GouyChapmanSurfacePotential
 
 -- At zero surface potential both sides are one.
 example : Real.exp (-(0 : ℝ) / 2) = 1 := by norm_num
@@ -48,4 +48,4 @@ example : -Real.tanh (Real.log (Real.exp 2) / 2) =
 example : (1 - Real.exp 2) / (1 + Real.exp 2) = -Real.tanh (Real.log (Real.exp 2) / 2) :=
   surface_potential_identities.2 _ (Real.exp_pos _)
 
-end WantedExt.Biology.Biophysics.GouyChapmanWanted
+end MathlibExt.Analysis.SpecialFunctions.GouyChapmanSurfacePotential

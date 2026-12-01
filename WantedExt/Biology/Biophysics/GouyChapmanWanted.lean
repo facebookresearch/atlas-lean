@@ -47,7 +47,6 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Domains.Biology.Biophysics.GouyChapman
 public import Domains.Biology.Biophysics.GouyChapmanRescaling
 public import MathlibExt.Analysis.SpecialFunctions.GouyChapmanBridge
-public import MathlibExt.Analysis.SpecialFunctions.GouyChapmanSurfacePotential
 
 @[expose] public section
 
@@ -89,7 +88,6 @@ public theorem_wanted existsUnique_charge (h : ℝ) :
         -Φ' 0 = h) ∧
       ∀ Φ Φ' : ℝ → ℝ, IsDecayingPBSolution Φ Φ' → -Φ' 0 = h →
         ∀ X, 0 ≤ X → Φ X = gcProfile (h / (2 + Real.sqrt (4 + h ^ 2))) X
-
 
 
 /-- **The printed branch for positive charge** (Tokmakoff, Section 6.7): for `e, ε, k_B, T, C₀ > 0`
