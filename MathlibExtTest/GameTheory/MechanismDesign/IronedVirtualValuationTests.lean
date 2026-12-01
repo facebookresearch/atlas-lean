@@ -234,7 +234,7 @@ private theorem tail_gap (v : ℝ) (hv : v ∈ Icc (0 : ℝ) 1) :
   have hc : Continuous pooledValue := by unfold pooledValue; fun_prop
   have hbar : IntervalIntegrable (fun t ↦ pooledValue t * stepDensity t) volume 0 1 := by
     simpa only [mul_comm] using hden.mul_continuousOn hc.continuousOn
-  have hφ := IsIronedVirtualValue.virtual_mul_density_integrable (hf := stepTotal)
+  have hφ := intervalIntegrable_virtualValue_mul (hf := stepTotal)
     (by norm_num) (fun t _ ↦ stepDensity_pos t)
   have hv' : uIcc v 1 ⊆ uIcc (0 : ℝ) 1 := by
     rw [uIcc_of_le hv.2, uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)]

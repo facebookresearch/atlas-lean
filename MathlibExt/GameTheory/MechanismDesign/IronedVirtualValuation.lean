@@ -63,17 +63,10 @@ structure IsIronedVirtualValue (f : ℝ → ℝ) (h : ℝ) (hf : ∫ t in 0..h, 
     ∀ v ∈ Icc 0 h, virtualTail f (virtualValue f 0 h hf) v h < virtualTail f bar v h →
       ∃ ε > 0, ∀ t ∈ Icc 0 h, |t - v| < ε → bar t = bar v
 
-namespace IsIronedVirtualValue
-
-variable {f bar : ℝ → ℝ} {h : ℝ} {hf : ∫ t in 0..h, f t = 1}
-
-/-- Normalization implies that the density is interval integrable. -/
-theorem density_integrable (_ : IsIronedVirtualValue f h hf bar) :
-    IntervalIntegrable f volume 0 h :=
-  intervalIntegral.intervalIntegrable_of_integral_ne_zero (by rw [hf]; exact one_ne_zero)
-
-/-- The ordinary virtual value weighted by the density is interval integrable. -/
-theorem virtual_mul_density_integrable (hh : 0 ≤ h) (hpos : ∀ t ∈ Icc 0 h, 0 < f t) :
+/-- For `0 ≤ h` and a positive density on `[0, h]`, the ordinary virtual value
+weighted by the density is interval integrable on `[0, h]`. -/
+theorem intervalIntegrable_virtualValue_mul {f : ℝ → ℝ} {h : ℝ} {hf : ∫ t in 0..h, f t = 1}
+    (hh : 0 ≤ h) (hpos : ∀ t ∈ Icc 0 h, 0 < f t) :
     IntervalIntegrable (fun t ↦ virtualValue f 0 h hf t * f t) volume 0 h := by
   have hf' : IntervalIntegrable f volume 0 h :=
     intervalIntegral.intervalIntegrable_of_integral_ne_zero (by rw [hf]; exact one_ne_zero)
@@ -91,15 +84,24 @@ theorem virtual_mul_density_integrable (hh : 0 ≤ h) (hpos : ∀ t ∈ Icc 0 h,
   change f t * t - (1 - ∫ s in 0..t, f s) = virtualValue f 0 h hf t * f t
   rw [virtualValue_mul_density hf (hpos t (Ioo_subset_Icc_self ht)).ne', mul_comm (f t)]
 
+namespace IsIronedVirtualValue
+
+variable {f bar : ℝ → ℝ} {h : ℝ} {hf : ∫ t in 0..h, f t = 1}
+
+/-- Normalization implies that the density is interval integrable. -/
+theorem intervalIntegrable_density (_ : IsIronedVirtualValue f h hf bar) :
+    IntervalIntegrable f volume 0 h :=
+  intervalIntegral.intervalIntegrable_of_integral_ne_zero (by rw [hf]; exact one_ne_zero)
+
 /-- The ironed virtual value weighted by the density is interval integrable. -/
-theorem ironed_mul_density_integrable (H : IsIronedVirtualValue f h hf bar) :
+theorem intervalIntegrable_mul_density (H : IsIronedVirtualValue f h hf bar) :
     IntervalIntegrable (fun t ↦ bar t * f t) volume 0 h := by
   have hh := H.support_pos.le
   have hm : IntervalIntegrable bar volume 0 h := by
     apply MonotoneOn.intervalIntegrable
     simpa only [uIcc_of_le hh] using H.monotoneOn
   have hb := (intervalIntegrable_iff_integrableOn_Icc_of_le hh).mp hm
-  have hd := (intervalIntegrable_iff_integrableOn_Icc_of_le hh).mp H.density_integrable
+  have hd := (intervalIntegrable_iff_integrableOn_Icc_of_le hh).mp H.intervalIntegrable_density
   refine (intervalIntegrable_iff_integrableOn_Icc_of_le hh).mpr
     (hd.bdd_mul hb.aestronglyMeasurable (c := max |bar 0| |bar h|) ?_)
   filter_upwards [ae_restrict_mem (μ := volume) (measurableSet_Icc (a := (0 : ℝ)) (b := h))]
