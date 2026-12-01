@@ -566,8 +566,9 @@ theorem equal_incoming_iff [DecidableEq α] (A : Fin R → Fin C → α) {p : Li
     obtain ⟨hu, he⟩ := prefix_branch A hp l hs a h
     exact ⟨a :: p, ⟨hu, .inr hp, rfl⟩, by rw [← row_count A hu, he, row_count A hp]⟩
 
-/-- Nonroot explicit branch labels whose incoming one-symbol suffix links all come from
-strictly smaller leaf sets, in the tagged suffix trie built from the given finite matrix. -/
+/-- In the tagged suffix trie of a finite matrix, a nonroot explicit branch is a MaxNode if
+and only if every incoming one-symbol suffix link comes from a branch with strictly fewer
+descendant leaves than the target. This includes branches with no incoming links. -/
 def maxNodes [DecidableEq α] (A : Fin R → Fin C → α) : Finset (List (Symbol R α)) :=
   (branchLabels A).filter fun p => ∀ u ∈ branchLabels A,
     u.tail = p → (leaves A u).card < (leaves A p).card
@@ -768,9 +769,10 @@ nonroot branching label that survives the incoming leaf-count test. No time boun
 def maximalRectangles [DecidableEq α] (A : Fin R → Fin C → α) : Finset (Rectangle R) :=
   (maxNodes A).image (decode A)
 
-/-- For any finite rectangular matrix over decidable symbols, a rectangle is output exactly
-when it has positive in-bounds width, at least two distinct coherent rows, and no strictly
-larger coherent rectangle in the componentwise row-set and column-interval order. -/
+/-- For any finite rectangular matrix over symbols with decidable equality, a rectangle is output
+exactly when its column interval is in bounds and has positive width, it selects at least two
+distinct rows, all selected rows agree in every selected column, and no coherent rectangle
+strictly contains it in the componentwise row-set and column-interval order. -/
 theorem mem_maximalRectangles_iff [DecidableEq α] (A : Fin R → Fin C → α) (x : Rectangle R) :
     x ∈ maximalRectangles A ↔ Maximal A x := by
   rw [maximalRectangles, Finset.mem_image]
