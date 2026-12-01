@@ -13,6 +13,7 @@ public import Mathlib.Data.Set.Card
 import Mathlib.Analysis.Convex.SpecificFunctions.Deriv
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import MathlibExt.NumberTheory.WatsonCotangentDerivatives
 
 /-!
 # Singleton values of the cotangent ceiling sequence
@@ -28,6 +29,8 @@ any two consecutive steps on this range.
 
 * Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29 (2026),
   Article 26.1.8, pp. 1–23, Lemma 9 (p. 13) and Lemma 11 (p. 14).
+* The derivative computation uses `Real.hasDerivAt_cot` from
+  `MathlibExt.NumberTheory.WatsonCotangentDerivatives`.
 -/
 
 namespace MetaMathlibExt
@@ -148,11 +151,12 @@ private theorem cot_two_step_lt {x : ℝ} (hx : 1 ≤ x) :
         (by positivity : (2 : ℝ) * y ≠ 0) using 1
       simp only [zero_mul, zero_sub]
       field_simp
-    have hc : HasDerivAt cot (-1 / sin (θ y) ^ 2) (θ y) := by
-      rw [show cot = fun t => cos t / sin t from funext cot_eq_cos_div_sin]
-      convert (hasDerivAt_cos (θ y)).fun_div (hasDerivAt_sin (θ y)) hs using 1
-      congr 1
+    have hc := Real.hasDerivAt_cot hs
+    have hcot : -(1 + cot (θ y) ^ 2) = -1 / sin (θ y) ^ 2 := by
+      rw [cot_eq_cos_div_sin]
+      field_simp
       nlinarith [sin_sq_add_cos_sq (θ y)]
+    rw [hcot] at hc
     have heq : (-1 / sin (θ y) ^ 2) * (-π / (2 * y ^ 2)) = D y := by
       dsimp only [D]
       field_simp
