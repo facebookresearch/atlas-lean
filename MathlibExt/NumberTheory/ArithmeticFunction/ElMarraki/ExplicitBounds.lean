@@ -29,11 +29,14 @@ Instantiates `el_marraki_prop5` and `el_marraki_prop7` across all six verified S
 induction steps and wires `el_marraki_prop8` and `el_marraki_prop10` into the Section 5
 arbitrary-power induction:
 
-* `el_marraki_thm2`: $|M(x)| \le 0.10917\, x / \log x$ for $x \ge 685$ (El Marraki 1995,
-  Theorem 2), given Cohen–Dress–El Marraki's initial $|M(u)|$ bound and Schoenfeld's explicit
-  $|\rho(v)|$ estimates.
-* `el_marraki_thm3_cor`: $|M(x)| \le 362.7\, x / (\log x)^2$ for $x > 1$ (El Marraki 1995,
-  Theorem 3 corollary).
+* `el_marraki_thm2`: conditional transfer proving $|M(x)| \le 0.10917\, x / \log x$ for all
+  $x \ge 685$ (El Marraki 1995, Theorem 2) from four inputs: the large-range Mertens bound
+  $|M(u)| \le u / 4345$ ($u \ge 2160535$), the finite-range input `hM_mid`
+  ($|M(u)| \le 0.10917\, u / \log u$ on $685 \le u < 2160535$), and two explicit $|\rho(v)|$
+  estimates ($v > e^{22}$ and $v > 1$).
+* `el_marraki_thm3_cor`: conditional transfer proving $|M(x)| \le 362.7\, x / (\log x)^2$ for
+  all $x > 1$ (El Marraki 1995, Theorem 3 corollary) from all four `el_marraki_thm2` inputs plus
+  the cubic-logarithm remainder bound $|\rho(v)| \le 10644\, v / (\log v)^3$ for $v > 1$.
 * `mertens_all_powers_of_el_marraki_pnt`: Section 5 induction proving
   $|M(x)| = O_k(x / (\log x)^k)$ for every $k \in \mathbb{N}$ from any explicit
   zero-free-region PNT estimate of El Marraki's form (3.3).
@@ -51,11 +54,7 @@ private lemma abs_M_le_self {x : ℝ} (hx : 0 ≤ x) : |M x| ≤ x := by
       ≤ ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, |(μ n : ℝ)| := Finset.abs_sum_le_sum_abs _ _
     _ ≤ ∑ _n ∈ Finset.Icc 1 ⌊x⌋₊, (1 : ℝ) := by
         refine Finset.sum_le_sum fun n _ => ?_
-        by_cases hsqf : Squarefree n
-        · rw [ArithmeticFunction.moebius_apply_of_squarefree hsqf]
-          push_cast; rw [abs_pow, abs_neg, abs_one, one_pow]
-        · have hμ0 : μ n = 0 := by unfold ArithmeticFunction.moebius; simp [hsqf]
-          simp [hμ0]
+        exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := n)
     _ = (⌊x⌋₊ : ℝ) := by simp
     _ ≤ x := Nat.floor_le hx
 
@@ -494,7 +493,8 @@ set_option maxHeartbeats 400000 in
 -- Multi-stage explicit numerical interval verification.
 /-- **El Marraki's $O(x / \log x)$ explicit Mertens bound.** Let
 $M(x) = \sum_{1 \le n \le \lfloor x \rfloor} \mu(n)$ (`M`) and
-$\rho(v) = \psi(v) - \lfloor v \rfloor$ (`rho`). Assuming $|M(u)| \le u / 4345$ for
+$\rho(v) = \psi(v) - \max(0, \lfloor v \rfloor)$ (`rho`, equal to
+$\psi(v) - \lfloor v \rfloor$ for $v \ge 0$). Assuming $|M(u)| \le u / 4345$ for
 $u \ge 2160535$, $|M(u)| \le 0.10917\, u / \log u$ for $685 \le u < 2160535$,
 $|\rho(v)| \le 0.00776291\, v / \log v$ for $v > e^{22}$, and
 $|\rho(v)| \le 8.072\, v / (\log v)^2$ for $v > 1$, we have
@@ -1329,7 +1329,8 @@ private theorem el_marraki_step6
 
 /-- **El Marraki's $O(x / (\log x)^2)$ explicit Mertens bound.** Let
 $M(x) = \sum_{1 \le n \le \lfloor x \rfloor} \mu(n)$ (`M`) and
-$\rho(v) = \psi(v) - \lfloor v \rfloor$ (`rho`). Assuming $|M(u)| \le u / 4345$ for
+$\rho(v) = \psi(v) - \max(0, \lfloor v \rfloor)$ (`rho`, equal to
+$\psi(v) - \lfloor v \rfloor$ for $v \ge 0$). Assuming $|M(u)| \le u / 4345$ for
 $u \ge 2160535$, $|M(u)| \le 0.10917\, u / \log u$ for $685 \le u < 2160535$,
 $|\rho(v)| \le 0.00776291\, v / \log v$ for $v > e^{22}$,
 $|\rho(v)| \le 8.072\, v / (\log v)^2$ for $v > 1$, and
@@ -1525,19 +1526,6 @@ private theorem abs_M_le_three_tenths {x : ℝ} (hx : 40 ≤ x) : |M x| ≤ 0.3 
 
 /-! ### Capstone Chain 2: Unconditional Rung 3 → Rung 4 (Section 5) → Rung 1 Ladder -/
 
-private lemma abs_M_le_self_ladder {x : ℝ} (hx : 0 ≤ x) : |M x| ≤ x := by
-  unfold M
-  calc |∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (μ n : ℝ)|
-      ≤ ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, |(μ n : ℝ)| := Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ _n ∈ Finset.Icc 1 ⌊x⌋₊, (1 : ℝ) := by
-        refine Finset.sum_le_sum fun n _ => ?_
-        by_cases hsqf : Squarefree n
-        · rw [ArithmeticFunction.moebius_apply_of_squarefree hsqf]
-          push_cast; rw [abs_pow, abs_neg, abs_one, one_pow]
-        · have h0 : μ n = 0 := by unfold ArithmeticFunction.moebius; simp [hsqf]
-          simp [h0]
-    _ = (⌊x⌋₊ : ℝ) := by simp
-    _ ≤ x := Nat.floor_le hx
 
 set_option maxHeartbeats 400000 in
 -- Multi-stage explicit numerical interval verification.
@@ -1790,7 +1778,7 @@ private lemma el_marraki_section5_step {α : ℕ} {A B R u0 v0 : ℝ}
   have haT : 10 * ((α : ℝ) + 1) ≤ T := by
     have := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hT0_ge_T3
     linarith
-  have hMC : |M C| ≤ 1 * C := by simpa using abs_M_le_self_ladder (Real.exp_pos T0).le
+  have hMC : |M C| ≤ 1 * C := by simpa using abs_M_le_self (Real.exp_pos T0).le
   have hN_T : ∀ u, Real.exp T ≤ u →
       |N u| ≤ eps0 * u * (Real.log (Real.log u)) ^ (2 * α + 2) / (Real.log u) ^ α :=
     fun u hu => hN_C u (le_trans (Real.exp_le_exp.mpr hT0_le_T) hu)
@@ -1821,7 +1809,8 @@ private lemma el_marraki_section5_step {α : ℕ} {A B R u0 v0 : ℝ}
 
 /-- **El Marraki Section 5 induction to every logarithmic power.** Let
 $M(x) = \sum_{1 \le n \le \lfloor x \rfloor} \mu(n)$ (`M`) and
-$\rho(v) = \psi(v) - \lfloor v \rfloor$ (`rho`). Given any explicit zero-free-region prime number
+$\rho(v) = \psi(v) - \max(0, \lfloor v \rfloor)$ (`rho`, equal to
+$\psi(v) - \lfloor v \rfloor$ for $v \ge 0$). Given any explicit zero-free-region prime number
 theorem estimate of the form
 $|\rho(v)| \le B v (\log v / R)^{1/4} \exp(-\sqrt{\log v / R})$ for $v \ge v_0$ with $B > 0$
 and $R > 1$, for every natural number $k$ there exist constants $C > 0$ and $x_0 \ge 2$ such that
