@@ -48,9 +48,9 @@ the point-goal robustness of Solovey, Janson, Schmerling, Frazzoli and Pavone,
   planner every edge segment lies in the free set.
 * Success events: KF Definition 14's event for each native planner at raw sample
   size `N`; their measurability under measurable oracles, a measurable goal, and a
-  standard Borel configuration space (a closed goal meets the goal hypothesis
-  through `IsClosed.measurableSet`, a goal closure through
-  `isClosed_closure.measurableSet`); the liminf form of
+  standard Borel configuration space (in that Borel reading, a closed goal
+  meets the goal hypothesis through `IsClosed.measurableSet`, a goal
+  closure through `isClosed_closure.measurableSet`); the liminf form of
   the limit clause; and the free-set sampling law of the box domain.
 
 No planner completeness or optimality theorem is proved here, and no path-returning
@@ -1334,8 +1334,8 @@ private theorem measurableSet_goalReached_preimage {C : Type}
   rw [heq]
   exact (measurableSet_list_exists_mem hgoal).preimage hFilt
 
-/-- With measurable oracles and a measurable goal, the sPRM success
-event is measurable. -/
+/-- In a standard Borel configuration space, with measurable oracles
+and a measurable goal, the sPRM success event is measurable. -/
 theorem measurableSet_sprmSuccess {C : Type} [DecidableEq C] [MeasurableSpace C]
     [StandardBorelSpace C] {O : Oracles C} (hO : OraclesMeasurable O) (start : C)
     {goal : Set C} (hgoal : MeasurableSet goal) (N : ℕ) :
@@ -1346,8 +1346,9 @@ theorem measurableSet_sprmSuccess {C : Type} [DecidableEq C] [MeasurableSpace C]
     (measurable_sprmEdges hO start).comp (measurable_rawPrefix N)
   exact measurableSet_goalReached_preimage hV hE start hgoal
 
-/-- With measurable oracles and a measurable goal, the PRM* success
-event is measurable, with its count-dependent radius. -/
+/-- In a standard Borel configuration space, with measurable oracles
+and a measurable goal, the PRM* success event is measurable, with its
+count-dependent radius. -/
 theorem measurableSet_prmStarSuccess {C : Type} [DecidableEq C] [MeasurableSpace C]
     [StandardBorelSpace C] {O : Oracles C} (hO : OraclesMeasurable O) (radiusOf : ℕ → ℚ)
     (start : C) {goal : Set C} (hgoal : MeasurableSet goal) (N : ℕ) :
@@ -1359,8 +1360,8 @@ theorem measurableSet_prmStarSuccess {C : Type} [DecidableEq C] [MeasurableSpace
     (measurable_prmStarEdges hO radiusOf start).comp (measurable_rawPrefix N)
   exact measurableSet_goalReached_preimage hV hE start hgoal
 
-/-- With measurable oracles and a measurable goal, the RRT success
-event is measurable. -/
+/-- In a standard Borel configuration space, with measurable oracles
+and a measurable goal, the RRT success event is measurable. -/
 theorem measurableSet_rrtSuccess {C : Type} [DecidableEq C] [MeasurableSpace C]
     [StandardBorelSpace C] {O : Oracles C} (hO : OraclesMeasurable O) (start : C)
     {goal : Set C} (hgoal : MeasurableSet goal) (N : ℕ) :
@@ -1368,8 +1369,8 @@ theorem measurableSet_rrtSuccess {C : Type} [DecidableEq C] [MeasurableSpace C]
   rw [rrtSuccess_eq_vertex_event]
   exact measurableSet_rrt_vertex_event hO start N hgoal
 
-/-- With measurable oracles and a measurable goal, the RRT* success
-event is measurable. -/
+/-- In a standard Borel configuration space, with measurable oracles
+and a measurable goal, the RRT* success event is measurable. -/
 theorem measurableSet_rrtStarSuccess {C : Type} [DecidableEq C] [MeasurableSpace C]
     [StandardBorelSpace C] {O : Oracles C} (hO : OraclesMeasurable O) (radiusOf : ℕ → ℚ)
     (start : C) {goal : Set C} (hgoal : MeasurableSet goal) (N : ℕ) :
