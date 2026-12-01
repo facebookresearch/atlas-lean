@@ -22,7 +22,7 @@ None.
 
 ## Proof depends on
 
-- [Divergence theorem for the six faces of a box](../../electromagnetism-and-circuits/fields-and-waves/charge-conservation-through-the-faces-of-a-box/sum-box-outward-flux-eq-integral-diverge.md)
+- [Divergence theorem for the six faces of a box](../electromagnetic-fields-and-waves/charge-conservation-through-the-faces-of-a-box/sum-box-outward-flux-eq-integral-diverge.md)
 
 ## Expansion
 
