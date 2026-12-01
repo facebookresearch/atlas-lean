@@ -11,7 +11,7 @@
 ## Depends on
 
 - [Bounded trajectories of weakly reversible single-linkage-class mass action systems](bounded-trajectories-of-weakly-reversible-single-linkage-class-mass-action-systems.md)
-- [Weakly reversible reaction network](../../../../../Dynamics/smooth-dynamics/is-weakly-reversible.md)
+- [Weakly reversible reaction network](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
 
 ## Proof depends on
 

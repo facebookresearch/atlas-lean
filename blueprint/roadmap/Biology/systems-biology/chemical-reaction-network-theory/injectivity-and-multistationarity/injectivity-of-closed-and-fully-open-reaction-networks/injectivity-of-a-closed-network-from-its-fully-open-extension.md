@@ -16,8 +16,8 @@ When these hold, all steady states of $\mathcal{N}$ are non-degenerate.
 ## Depends on
 
 - [Mass-action reaction rate](../../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/rate.md)
-- [Stoichiometric subspace](../../../../../Dynamics/smooth-dynamics/stoichiometric-subspace.md)
-- [Mass-action vector field](../../../../../Dynamics/smooth-dynamics/mass-action-field.md)
+- [Stoichiometric subspace](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md)
+- [Mass-action vector field](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 
 ## Expansion
 

@@ -11,7 +11,7 @@
 
 - [Complex-balanced concentrations](../../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
 - [Horn–Jackson: one equilibrium per compatibility class](../../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium-of-is-complex.md)
-- [Weakly reversible reaction network](../../../../../Dynamics/smooth-dynamics/is-weakly-reversible.md)
+- [Weakly reversible reaction network](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
 - [Permanence of strongly endotactic networks](../global-attractor-conjecture/permanence-of-strongly-endotactic-networks.md)
 
 ## Proof depends on

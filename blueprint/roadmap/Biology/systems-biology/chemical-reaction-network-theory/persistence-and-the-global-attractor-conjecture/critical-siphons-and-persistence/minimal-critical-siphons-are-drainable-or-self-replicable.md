@@ -21,7 +21,7 @@ $G$ is *persistent* if for all positive rate constants and positive initial data
 ## Depends on
 
 - [Is Siphon](../../../../not-yet-classified/siphon-prime-decomposition/is-siphon.md)
-- [Weakly reversible reaction network](../../../../../Dynamics/smooth-dynamics/is-weakly-reversible.md)
+- [Weakly reversible reaction network](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
 
 ## Expansion
 

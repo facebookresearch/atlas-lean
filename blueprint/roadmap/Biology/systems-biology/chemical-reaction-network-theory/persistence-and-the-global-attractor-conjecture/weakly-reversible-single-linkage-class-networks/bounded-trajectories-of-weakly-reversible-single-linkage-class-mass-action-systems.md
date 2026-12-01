@@ -15,7 +15,7 @@ It is *weakly reversible* if every reaction lies on a directed cycle of the reac
 ## Depends on
 
 - [Weak reversibility is equivalent to strongly connected linkage classes](../../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-weakly-reversible-iff-reachable.md)
-- [Weakly reversible reaction network](../../../../../Dynamics/smooth-dynamics/is-weakly-reversible.md)
+- [Weakly reversible reaction network](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
 
 ## Expansion
 

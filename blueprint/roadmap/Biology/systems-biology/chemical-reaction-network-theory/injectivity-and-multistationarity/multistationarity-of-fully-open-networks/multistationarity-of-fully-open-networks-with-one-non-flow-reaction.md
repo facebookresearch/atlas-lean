@@ -26,7 +26,7 @@ A one-reaction fully open network has such an atom as an embedded network iff it
 
 ## Depends on
 
-- [Mass-action vector field](../../../../../Dynamics/smooth-dynamics/mass-action-field.md)
+- [Mass-action vector field](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 
 ## Expansion
 

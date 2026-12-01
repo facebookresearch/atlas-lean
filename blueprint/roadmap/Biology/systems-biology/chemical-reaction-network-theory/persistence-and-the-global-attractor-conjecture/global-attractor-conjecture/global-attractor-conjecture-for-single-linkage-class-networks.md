@@ -15,9 +15,9 @@ and trajectories stay in the positive stoichiometric compatibility class $(x_0+S
 - [Complex-balanced concentrations](../../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
 - [Horn–Jackson: one equilibrium per compatibility class](../../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium-of-is-complex.md)
 - [Horn–Jackson](../../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced-of-mass-action-field.md)
-- [Weakly reversible reaction network](../../../../../Dynamics/smooth-dynamics/is-weakly-reversible.md)
-- [Stoichiometric subspace](../../../../../Dynamics/smooth-dynamics/stoichiometric-subspace.md)
-- [Mass-action vector field](../../../../../Dynamics/smooth-dynamics/mass-action-field.md)
+- [Weakly reversible reaction network](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
+- [Stoichiometric subspace](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md)
+- [Mass-action vector field](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 
 ## Proof depends on
 
