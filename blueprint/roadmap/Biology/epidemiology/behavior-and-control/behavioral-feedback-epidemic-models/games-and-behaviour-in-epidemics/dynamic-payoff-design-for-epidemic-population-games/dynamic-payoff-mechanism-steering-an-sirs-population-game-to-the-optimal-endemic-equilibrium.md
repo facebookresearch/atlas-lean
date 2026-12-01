@@ -6,7 +6,7 @@ $$ \dot I = \bigl( \mathcal{B} (1 - I - R) - \sigma \bigr) I, \qquad \dot R = \g
 
 where $r$ is a reward vector set by a planner through an internal state $q$. Agents revise strategies by an evolutionary dynamics model $\dot x_i = \sum_{j \ne i} x_j \mathcal{T}_{ji}(x, p) - x_i \sum_{j \ne i} \mathcal{T}_{ij}(x, p)$ driven by the payoff $p = r - c$, for a Lipschitz revision protocol $\mathcal{T} : \mathbb{X} \times \mathbb{R}^n \to [0,\bar{\mathcal{T}}]^{n\times n}$ with an upper bound $\bar{\mathcal{T}} > 0$ (the source's Section 1.1; for example impartial pairwise comparison protocols such as Smith's, $\mathcal{T}_{ij} = \min\{\lambda [p_j - p_i]_+, \bar{\mathcal{T}}\}$).
 
-Given a budget $c^* \in (0, \tilde c_1)$, $\tilde c_i = c_i - c_n$, the optimal endemic transmission rate and its unique minimizer (under the convexity condition $\frac{c_i - c_{i+1}}{\beta_{i+1} - \beta_i} > \frac{c_{i+1} - c_{i+2}}{\beta_{i+2} - \beta_{i+1}}$) are
+Given a budget $c^* \in (0, \tilde c_1)$, $\tilde c_i = c_i - c_n$, the optimal endemic transmission rate and its unique minimizer (under the convexity condition $\frac{c_i - c_{i+1}}{\beta_{i+1} - \beta_i} > \frac{c_{i+1} - c_{i+2}}{\beta_{i+2} - \beta_{i+1}}$ for $1 \le i \le n-2$, imposed when $n \ge 3$; there is no condition when $n = 2$) are
 
 $$ \beta^* = \min\{ \beta^\top x : \tilde c^\top x \le c^*,\ x \in \mathbb{X} \}, \qquad I^* = \eta\Bigl(1 - \frac{\sigma}{\beta^*}\Bigr), \quad R^* = (1 - \eta)\Bigl(1 - \frac{\sigma}{\beta^*}\Bigr), \quad \eta = \frac{\omega}{\omega + \gamma}. $$
 
