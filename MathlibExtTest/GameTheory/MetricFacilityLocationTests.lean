@@ -22,11 +22,19 @@ open scoped ENNReal
 
 private def profile (i : Fin 2) : ℝ := if i = 0 then 0 else 2
 
+@[simp] private theorem expectENN_pointMass (x : ℝ) (c : ℝ → ℝ≥0∞) :
+    (PMF.pure x).expectENN c = c x := by
+  classical
+  rw [PMF.expectENN_eq_sum_of_finite_support (s := {x})]
+  · simp
+  · intro y hy
+    simpa [PMF.pure_apply] using hy
+
 example : agentCost profile 1 (PMF.pure (0 : ℝ)) = 2 := by
   norm_num [agentCost, profile, edist_dist, Real.dist_eq]
 
-example : expectedCost (PMF.pure (1 : ℝ)) (socialCost profile) = 2 := by
-  rw [expectedCost_pure]
+example : (PMF.pure (1 : ℝ)).expectENN (socialCost profile) = 2 := by
+  rw [expectENN_pointMass]
   norm_num [socialCost, Fin.sum_univ_two, profile, edist_dist, Real.dist_eq]
 
 example : IsGroupStrategyproof (ι := Fin 2) (fun _ => PMF.pure (1 : ℝ)) :=
@@ -42,8 +50,8 @@ example : ¬ IsApproximation (ι := Fin 2) (fun _ => PMF.pure (1 : ℝ)) socialC
   have hinf : (⨅ y : ℝ, socialCost x y) = 0 := by
     apply le_antisymm _ bot_le
     exact (iInf_le _ 0).trans (by simp [socialCost, x])
-  have hcost : expectedCost (PMF.pure (1 : ℝ)) (socialCost x) = 2 := by
-    rw [expectedCost_pure]
+  have hcost : (PMF.pure (1 : ℝ)).expectENN (socialCost x) = 2 := by
+    rw [expectENN_pointMass]
     norm_num [socialCost, Fin.sum_univ_two, x, edist_dist, Real.dist_eq]
   rw [hinf, hcost] at hbound
   simp at hbound
@@ -57,27 +65,27 @@ private noncomputable def coin : PMF ℝ :=
       simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ha
       simp [ha.1, ha.2])
 
-private theorem expectedCost_coin (c : ℝ → ℝ≥0∞) :
-    expectedCost coin c = 2⁻¹ * c 0 + 2⁻¹ * c 2 := by
-  rw [expectedCost, tsum_eq_sum (s := {0, 2})]
-  · rw [Finset.sum_pair (by norm_num)]
-    simp [coin, PMF.ofFinset_apply]
-  · intro y hy
+private theorem expectENN_coin (c : ℝ → ℝ≥0∞) :
+    coin.expectENN c = 2⁻¹ * c 0 + 2⁻¹ * c 2 := by
+  have hs : ∀ y ∉ ({0, 2} : Finset ℝ), coin y = 0 := by
+    intro y hy
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hy
     simp [coin, PMF.ofFinset_apply, hy.1, hy.2]
+  rw [PMF.expectENN_eq_sum_of_finite_support coin {0, 2} hs, Finset.sum_pair (by norm_num)]
+  simp [coin, PMF.ofFinset_apply]
 
 /-- With two possible locations, the expected distance is `1`, not the worst case `2`. -/
 example : agentCost profile 0 coin = 1 := by
-  rw [agentCost, expectedCost_coin]
+  rw [agentCost, expectENN_coin]
   simp [profile, edist_dist, Real.dist_eq, ENNReal.inv_mul_cancel]
 
 example : agentCost profile 1 coin = 1 := by
-  rw [agentCost, expectedCost_coin]
+  rw [agentCost, expectENN_coin]
   simp [profile, edist_dist, ENNReal.inv_mul_cancel]
 
 /-- The expected maximum is `2` even though each agent's expected distance is only `1`. -/
-example : expectedCost coin (maxCost profile) = 2 := by
-  rw [expectedCost_coin]
+example : coin.expectENN (maxCost profile) = 2 := by
+  rw [expectENN_coin]
   have hu : (Finset.univ : Finset (Fin 2)) = {0, 1} := by decide
   simp only [maxCost, hu, Finset.sup_insert, Finset.sup_singleton]
   simp [profile, edist_dist, Real.dist_eq]
