@@ -5,25 +5,19 @@ Let an individual's lifetime be $\mathrm{PH}(\boldsymbol\alpha,\mathbf{Q})$: an 
 **Proposition (uniform observation).** Suppose the phase is observed once, at a time $A_o$ uniformly distributed on $[0,t]$ after birth, and the individual is alive then, in phase $\varphi_o = j$. Then for $0 \le s \le t$
 
 $$
-
 \mathbb{P}[A_o \le s \mid \varphi_o = j] = 1 - \frac{\boldsymbol\alpha\,\big[e^{\mathbf{Q}s} - e^{\mathbf{Q}t}\big]\,(-\mathbf{Q})^{-1}\mathbf{e}_j}{\boldsymbol\alpha\,\big[\mathbf{I} - e^{\mathbf{Q}t}\big]\,(-\mathbf{Q})^{-1}\mathbf{e}_j},
-
 $$
 
 and the probability is $1$ for $s > t$. Writing $A_o = Y_j + Z_j$, with $Z_j$ the time already spent in phase $j$ at the observation and $Y_j = A_o - Z_j$ the age at which the individual last entered phase $j$, $Z_j$ satisfies, for $z \le t$,
 
 $$
-
 \mathbb{P}[Z_j \le z \mid \varphi_o = j] = 1 - \frac{\boldsymbol\alpha\,\big[\mathbf{I} - e^{\mathbf{Q}(t-z)}\big]\,(-\mathbf{Q})^{-1}\mathbf{e}_j\; e^{-\lambda_j z}}{\boldsymbol\alpha\,\big[\mathbf{I} - e^{\mathbf{Q}t}\big]\,(-\mathbf{Q})^{-1}\mathbf{e}_j}.
-
 $$
 
 **Corollary (rare-observation limit).** Letting the Poisson observation rate $\gamma \to 0$ (equivalently $t \to \infty$ in the uniform scheme), the conditional age distribution given phase $j$ converges to
 
 $$
-
 \mathbb{P}[A_o \le s \mid \varphi_o = j] = 1 - \frac{\boldsymbol\alpha\,e^{\mathbf{Q}s}(-\mathbf{Q})^{-1}\mathbf{e}_j}{\boldsymbol\alpha(-\mathbf{Q})^{-1}\mathbf{e}_j} = F_j(s),
-
 $$
 
 the age distribution of an individual found in phase $j$ in a stationary population with Poisson births; the time $Z_j$ already spent in phase $j$ at the observation becomes exponential with rate $\lambda_j$.

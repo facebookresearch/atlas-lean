@@ -27,4 +27,6 @@ $\delta(h) = 2^{-h-1}$, the cells are well shaped with constant $\nu = 1$.
 ## Depends on
 
 - [Hierarchical partition](hierarchical-partition.md)
+- [Each point lies in exactly one cell of each depth](each-point-lies-in-one-cell-of-each-depth.md)
 - [Semi-metric](semi-metric.md)
+- [Open ball of a semi-metric](open-ball-of-a-semi-metric.md)
