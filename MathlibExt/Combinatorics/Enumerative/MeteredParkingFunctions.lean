@@ -24,10 +24,15 @@ For a tail of length `m - 1`, with `1 ≤ m ≤ n` and `1 ≤ k ≤ n`, the admi
 preferences on `n` spots are exactly the zero-based preferences below `k` if and only if
 that tail is a parking-function shuffle with parameter `k`.
 
+In a successful `t`-metered parking run on `n` spots, each window of `t + 1` consecutive cars
+has at most `n - i` cars preferring spots above the one-based threshold `1 ≤ i ≤ n`. The
+window bound also covers `t = 0`, when each window contains one car.
+
 ## References
 
 * Spencer Daugherty, Pamela E. Harris, Ian Klein, and Matt McClinton, *Metered Parking Functions*,
-  INTEGERS 25 (2025), Article A73, pp. 1–37, Section 4, Definitions 5–6 and Theorem 3.
+  INTEGERS 25 (2025), Article A73, pp. 1–37, Section 2, Proposition 1 (p. 7), and Section 4,
+  Definitions 5–6 and Theorem 3.
 * Persi Diaconis and Angela Hicks, *Probabilizing parking functions*, Advances in Applied
   Mathematics 89 (2017), pp. 125–155, p. 129 and Theorem 1 (the square parking shuffle).
 * Richard Kenyon and Mei Yin, *Parking Functions: From Combinatorics to Probability*, Methodology
@@ -208,6 +213,114 @@ public instance instDecidableIsMeteredParkingFunction {m n : ℕ} (t : ℕ) (f :
     Decidable (IsMeteredParkingFunction t f) := by
   unfold IsMeteredParkingFunction
   infer_instance
+
+-- A car parks at or above its preference, and its spot differs from those of the
+-- preceding `t` cars, whose outcomes are still in the occupied suffix.
+private theorem meteredOutcome_spot_spec {t n b s : ℕ} {prefs : List ℕ} (hb : b < prefs.length)
+    (hs : (meteredOutcome t n prefs)[b]? = some (some s)) :
+    prefs[b] ≤ s ∧ s < n ∧
+      ∀ a, a < b → b ≤ a + t → (meteredOutcome t n prefs)[a]? ≠ some (some s) := by
+  let out := meteredOutcome t n (prefs.take b)
+  let next (hist : List (Option ℕ)) (a : ℕ) :=
+    (List.range' a (n - a)).find? (fun x => decide (x ∉ (hist.drop (hist.length - t)).filterMap id))
+  have hfind : next out prefs[b] = some s :=
+    Option.some.inj ((getElem?_meteredOutcome (t := t) (n := n) prefs hb).symm.trans hs)
+  obtain ⟨hlo, hhi⟩ := List.mem_range'_1.mp (List.mem_of_find?_eq_some hfind)
+  have hfresh : s ∉ (out.drop (out.length - t)).filterMap id := by
+    have hpass := List.find?_some hfind
+    exact of_decide_eq_true hpass
+  refine ⟨hlo, by omega, ?_⟩
+  intro a hab htab ha
+  obtain ⟨tail, hout, hlen⟩ := foldl_append_singleton_suffix next (prefs.take b) []
+  change out = [] ++ tail at hout
+  have houtlen : out.length = b := by
+    simpa only [hout, List.nil_append, List.length_take, Nat.min_eq_left hb.le] using hlen
+  obtain ⟨rest, hrest, _⟩ := foldl_append_singleton_suffix next (prefs.drop b) out
+  have hfull : meteredOutcome t n prefs = out ++ rest := by
+    conv_lhs => rw [← List.take_append_drop b prefs]
+    simpa only [meteredOutcome, out, List.foldl_append, next] using hrest
+  rw [hfull, List.getElem?_append_left (by omega : a < out.length)] at ha
+  have hrecent : (out.drop (out.length - t))[a - (out.length - t)]? = some (some s) := by
+    simpa only [List.getElem?_drop, Nat.add_sub_of_le (by omega : out.length - t ≤ a)] using ha
+  exact hfresh (List.mem_filterMap.mpr ⟨some s, List.mem_of_getElem? hrecent, rfl⟩)
+
+/-- **Window condition for metered parking functions.** Number the cars $1, \dots, m$ and the
+spots $1, \dots, n$, and let $a_k$ be the preferred spot of car $k$. If $(a_1, \dots, a_m)$ is a
+$t$-metered $(m, n)$-parking function, then for every $i$ with $1 \le i \le n$ and every $j$ with
+$1 \le j \le m - t$ (truncated subtraction, so there is no such $j$ when $m \le t$),
+$$t + 1 + i \le \#\{k : j \le k \le j + t,\ a_k \le i\} + n,$$
+that is, at least $t + 1 - n + i$ of the cars $j, \dots, j + t$ prefer one of the spots
+$1, \dots, i$.
+
+Source: Spencer Daugherty, Pamela E. Harris, Ian Klein, and Matt McClinton, *Metered Parking
+Functions*, INTEGERS 25 (2025), Article A73, Proposition 1 (`integers-2025-A73-prop-1`). -/
+public theorem metered_window_count_ge {m n t : ℕ} {f : Fin m → Fin n}
+    (hf : IsMeteredParkingFunction t f) (i j : ℕ) (hi : i ∈ Finset.Icc 1 n)
+    (hj : j ∈ Finset.Icc 1 (m - t)) :
+    t + 1 + i ≤
+      (Finset.univ.filter fun k : Fin m =>
+          j ≤ (k : ℕ) + 1 ∧ (k : ℕ) + 1 ≤ j + t ∧ (f k : ℕ) + 1 ≤ i).card + n := by
+  obtain ⟨_, hin⟩ := Finset.mem_Icc.mp hi
+  obtain ⟨hjpos, hjend⟩ := Finset.mem_Icc.mp hj
+  let window := Finset.univ.filter fun k : Fin m => j ≤ (k : ℕ) + 1 ∧ (k : ℕ) + 1 ≤ j + t
+  have hcard : window.card = t + 1 := by
+    calc
+      window.card = (Finset.Icc j (j + t)).card := by
+        refine Finset.card_bij (fun k _ => (k : ℕ) + 1) ?_ ?_ ?_
+        · intro k hk
+          exact Finset.mem_Icc.mpr (Finset.mem_filter.mp hk).2
+        · intro a _ b _ h
+          exact Fin.ext (Nat.add_right_cancel h)
+        · intro k hk
+          obtain ⟨hjk, hkt⟩ := Finset.mem_Icc.mp hk
+          refine ⟨⟨k - 1, by omega⟩, ?_, by dsimp; omega⟩
+          simp only [window, Finset.mem_filter, Finset.mem_univ, true_and]
+          omega
+      _ = t + 1 := by rw [Nat.card_Icc]; omega
+  let low (k : Fin m) := (f k : ℕ) + 1 ≤ i
+  suffices h : t + 1 + i ≤ (window.filter low).card + n by
+    simpa only [window, low, Finset.filter_filter, and_assoc] using h
+  by_cases ht : t = 0
+  · -- In a singleton window the bound is nontrivial only at the last threshold.
+    by_cases hi' : i = n
+    · have hall : window.filter low = window := Finset.filter_eq_self.mpr fun k _ => by
+        simpa only [low, hi'] using Nat.succ_le_of_lt (f k).isLt
+      rw [hall, hcard, hi']
+    · omega
+  let prefs := List.ofFn fun k => (f k : ℕ)
+  have hindex (k : Fin m) : (k : ℕ) < prefs.length := by simp [prefs]
+  have hsuccess (k : Fin m) : ∃ s, (meteredOutcome t n prefs)[(k : ℕ)]? = some (some s) := by
+    have hsome : ((meteredOutcome t n prefs)[(k : ℕ)]?).isSome := by
+      rw [getElem?_meteredOutcome prefs (hindex k)]
+      rfl
+    obtain ⟨o, ho⟩ := Option.isSome_iff_exists.mp hsome
+    obtain ⟨s, hs⟩ := Option.ne_none_iff_exists'.mp (hf o (List.mem_of_getElem? ho))
+    exact ⟨s, ho.trans (congrArg some hs)⟩
+  choose spot hspot using hsuccess
+  have hspec (k : Fin m) := meteredOutcome_spot_spec (hindex k) (hspot k)
+  have hne {a b : Fin m} (ha : a ∈ window) (hb : b ∈ window) (hab : (a : ℕ) < b) :
+      spot a ≠ spot b := by
+    have hja := (Finset.mem_filter.mp ha).2.1
+    have hbt := (Finset.mem_filter.mp hb).2.2
+    intro heq
+    exact (hspec b).2.2 a hab (by omega) (heq ▸ hspot a)
+  -- The high-preference cars inject into the zero-based spots in `[i, n)`.
+  have hhigh : (window.filter fun k => ¬ low k).card ≤ (Finset.Ico i n).card := by
+    refine Finset.card_le_card_of_injOn spot ?_ ?_
+    · intro k hk
+      have hnot := (Finset.mem_filter.mp (Finset.mem_coe.mp hk)).2
+      have hle : (f k : ℕ) ≤ spot k := by simpa [prefs] using (hspec k).1
+      exact Finset.mem_coe.mpr (Finset.mem_Ico.mpr ⟨by dsimp [low] at hnot; omega, (hspec k).2.1⟩)
+    · intro a ha b hb heq
+      have ha' := (Finset.mem_filter.mp (Finset.mem_coe.mp ha)).1
+      have hb' := (Finset.mem_filter.mp (Finset.mem_coe.mp hb)).1
+      rcases lt_trichotomy (a : ℕ) (b : ℕ) with hab | hab | hab
+      · exact (hne ha' hb' hab heq).elim
+      · exact Fin.ext hab
+      · exact (hne hb' ha' hab heq.symm).elim
+  rw [Nat.card_Ico] at hhigh
+  have hsplit := Finset.card_filter_add_card_filter_not (s := window) low
+  omega
 
 /-- **Number of metered parking functions.** For natural numbers $t$, $m$ and $n$,
 $\mathrm{mpf}_{m,n}(t)$ is the number of $t$-metered $(m, n)$-parking functions, that is, of maps

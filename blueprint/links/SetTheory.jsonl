@@ -1,5 +1,8 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/SetTheory/README.md"}], "id": "af_25effeca2ac935c2188790c3"}
 {"subject": [{"type": "generic", "uri": "../roadmap/SetTheory/cardinal-arithmetic/README.md"}], "id": "af_33c8a9eca08a0f2a6a84acb3"}
+{"subject": [{"type": "generic", "uri": "../roadmap/SetTheory/sets-functions-relations/axiom-of-choice/README.md"}], "id": "af_1fd339433fdfa2cb37083bf4"}
+{"subject": [{"type": "generic", "uri": "../roadmap/SetTheory/sets-functions-relations/axiom-of-choice/choice-equivalences.md"}], "id": "af_93414c9cad5a61ced609b52f", "extensions": {"org.atlas-wiki": {"kind": "theorem"}, "org.autoform": {"not_ready": true}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/SetTheory/sets-functions-relations/axiom-of-choice/hartogs-lemma.md"}], "id": "af_5d1fab173b900b69dd329e20", "extensions": {"org.atlas-wiki": {"kind": "theorem"}, "org.autoform": {"not_ready": true}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/SetTheory/cardinal-arithmetic/bounding-number/README.md"}], "id": "af_3e2f963c97008923930aa8cc", "extensions": {"org.autoform": {"navigation": "module"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/SetTheory/cardinal-arithmetic/bounding-number/bounding-number.md"}], "id": "af_b29c0acb7fa5b9ed9ff9492d", "object": [{"location": {"declaration": "MetaMathlibExt.boundingNumber"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/SetTheory/cardinal-arithmetic/bounding-number/is-unbounded-family.md"}], "id": "af_9e7b6c8a065a41ff77d068a2", "object": [{"location": {"declaration": "MetaMathlibExt.IsUnboundedFamily"}}]}
