@@ -340,6 +340,7 @@ Entries whose mathematics is stated in this graph link to those cards. The other
 
 - Guido Ascari and Sophocles Mavroeidis, "The unbearable lightness of equilibria in a low interest rate environment", *Journal of Monetary Economics* 127:1–17; first published 2022-04. <https://doi.org/10.1016/j.jmoneco.2022.01.003>
   Proves that dynamic models with occasionally binding constraints such as the zero lower bound are not generically coherent: for some shock values no equilibrium exists.
+  In this graph: [Coherency under the zero lower bound](new-keynesian-monetary-policy/coherency-under-the-zero-lower-bound/README.md).
 
 - Tom D. Holden, "Existence and Uniqueness of Solutions to Dynamic Models with Occasionally Binding Constraints", *Review of Economics and Statistics* 105(6):1481–1499; first published 2023-11-17. <https://doi.org/10.1162/rest_a_01122>
   Derives existence and uniqueness conditions for otherwise linear dynamic models with occasionally binding constraints such as the zero lower bound; the main result gives necessary and sufficient conditions for such a model to have a unique (determinate) perfect-foresight solution returning to a given steady state for any initial condition, shows that standard New Keynesian models have multiple perfect-foresight paths that eventually escape the bound while price-level targeting restores uniqueness, and derives equilibrium existence conditions under rational expectations for arbitrary nonlinear models.
