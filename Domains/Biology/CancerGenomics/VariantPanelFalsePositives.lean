@@ -32,7 +32,7 @@ and strictly increases in `p` on `(0, 1)` when `1 ≤ k ≤ n`.
 
 namespace Domains.Biology.CancerGenomics.VariantPanelFalsePositives
 
-open Finset MeasureTheory ProbabilityTheory MetaMathlibExt.BinomialTail
+open Finset MeasureTheory ProbabilityTheory
 open MathlibExt.Biology.CancerGenomics.DetectionPower
 
 /-- **Agreement of the two binomial tails.** For all `n`, `k` and real `p`, the detection-power

@@ -11,7 +11,7 @@ module
 import MathlibExt.Probability.Distributions.PoissonBinomial
 import Mathlib.Tactic.NormNum
 
-open MetaMathlibExt.BinomialTail ProbabilityTheory
+open ProbabilityTheory
 
 -- At probability one, requiring two successes goes from impossible to certain on adding a trial.
 example : binomTail 2 2 1 - binomTail 1 2 1 = 1 := by
