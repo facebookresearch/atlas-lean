@@ -20,17 +20,18 @@ namespace MathlibExtTest.Probability.Statistics.LogitLapnet
 /-- The edges 0—1 and 1—2 have weights 9 and 16. Vertex 3 is isolated. -/
 private def path : Network 4 2 := ⟨![0, 1], ![1, 2], ![9, 16]⟩
 
-private theorem degrees : path.degree = ![9, 25, 16, 0] := by
+private theorem degrees : EndpointMapMultigraph.weightedDegree path.tail path.head
+    (fun e => (path.weight e : ℝ)) = ![9, 25, 16, 0] := by
   funext v
-  fin_cases v <;> norm_num [Network.degree, path, Fin.sum_univ_two]
+  fin_cases v <;> norm_num [EndpointMapMultigraph.weightedDegree, path, Fin.sum_univ_two]
 
 /-- Unequal degrees have unequal square roots. The isolate can take any coefficient. -/
-private theorem normalized_null (s : ℝ) : path.energy ![3, 5, 4, s] = 0 := by
-  simp only [Network.energy, degrees]
+private theorem normalized_null (s : ℝ) : path.normalizedEnergy ![3, 5, 4, s] = 0 := by
+  simp only [Network.normalizedEnergy, degrees]
   norm_num [path, Fin.sum_univ_two]
 
-private theorem nonzero_contrast (s : ℝ) : path.energy ![3, 0, 0, s] = 9 := by
-  simp only [Network.energy, degrees]
+private theorem nonzero_contrast (s : ℝ) : path.normalizedEnergy ![3, 0, 0, s] = 9 := by
+  simp only [Network.normalizedEnergy, degrees]
   norm_num [path, Fin.sum_univ_two]
 
 /-- Away from zero both penalties contribute to the actual objective. The isolated coordinate
@@ -39,6 +40,23 @@ private theorem mixed_objective :
     objective path (0 : Matrix (Fin 0) (Fin 4) ℝ) 0 2 3 ![3, 0, 0, 1] = 35 := by
   rw [objective, nonzero_contrast]
   norm_num [LogisticRegression.logisticNLL, Fin.sum_univ_four]
+
+/-- Constant coefficients do not generally have zero normalized energy on irregular graphs.
+The same constant vector has zero unnormalized edge differences. -/
+private theorem constant_on_path : path.normalizedEnergy ![1, 1, 1, 1] = 1 / 5 := by
+  simp only [Network.normalizedEnergy, degrees]
+  norm_num [path, Fin.sum_univ_two]
+
+/-- A loop of weight three contributes six to its degree; a zero-weight incident edge
+contributes nothing at either endpoint. Neither edge charges energy. -/
+private theorem loop_and_zero_edge (x : Fin 2 → ℝ) :
+    let G : Network 2 2 := ⟨![0, 0], ![0, 1], ![3, 0]⟩
+    EndpointMapMultigraph.weightedDegree G.tail G.head (fun e => (G.weight e : ℝ)) = ![6, 0] ∧
+      G.normalizedEnergy x = 0 := by
+  constructor
+  · ext v
+    fin_cases v <;> norm_num [EndpointMapMultigraph.weightedDegree, Fin.sum_univ_two]
+  · simp [Network.normalizedEnergy, Fin.sum_univ_two]
 
 private def design : Matrix (Fin 2) (Fin 4) ℝ := of ![![-1, 1, 0, 0], ![1, -1, 0, 0]]
 private def labels : Fin 2 → ℝ := ![0, 1]
@@ -98,7 +116,7 @@ private theorem separable_no_fit (b : ℝ) :
       simp
   have hf : objective (edgeless 1) X ![1] 0 b = LogisticRegression.logisticNLL X ![1] := by
     funext β
-    simp [objective, Network.energy]
+    simp [objective, Network.normalizedEnergy]
   change ¬ ∃ β, IsMinOn (objective (edgeless 1) X ![1] 0 b) univ β
   rwa [hf]
 
