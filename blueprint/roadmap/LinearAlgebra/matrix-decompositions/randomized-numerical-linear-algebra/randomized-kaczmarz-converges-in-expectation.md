@@ -19,6 +19,7 @@ Proof: since $x$ solves every equation, $x_{k+1} - x$ is orthogonal to $x_{k+1} 
 ## Depends on
 
 - [Singular values of a linear map](../singular-values/singular-values.md)
+- [Pseudoinverse of a linear map](../pseudoinverse/moore-penrose-pseudoinverse.md)
 
 ## Proof depends on
 
