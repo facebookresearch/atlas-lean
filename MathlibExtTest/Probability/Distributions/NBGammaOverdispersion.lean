@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Probability.Distributions.NBGammaOverdispersion
-import Mathlib.Tactic.NormNum
 
 open MeasureTheory ProbabilityTheory Real
 open MathlibExt.Probability.Distributions.NBGammaOverdispersion
@@ -66,6 +65,14 @@ example : (∫ k : ℕ, (k : ℝ) ∂countLaw s 0 2) = 0 ∧
     variance (fun k : ℕ => (k : ℝ)) (countLaw s 0 2) = 0 := by
   rw [variance_countLaw hs le_rfl (by norm_num), mean_countLaw hs le_rfl (by norm_num)]
   norm_num
+
+-- At size zero the totalized kernel is a point mass, not an NB distribution of mean six.
+example : countKernel 3 0 2 = Measure.dirac 0 := by
+  rw [countKernel_apply (by norm_num) (by norm_num)]
+  apply Measure.ext_of_singleton
+  intro n
+  rw [negBinomialMeasure_singleton]
+  cases n <;> simp [negBinomialReal]
 
 -- Zero log-variance is a limit of the model, not a valid positive shape/rate gamma fit.
 example : ¬ (0 < shape 0 ∧ 0 < rate 0) := by norm_num [shape, rate]
