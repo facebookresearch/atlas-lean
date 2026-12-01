@@ -27,7 +27,7 @@ where $\mathbf M_i=\mathrm{diag}(A''(\hat{\boldsymbol\theta}_i))^{-1}\mathrm{dia
 
 $$\sqrt{n}\,\frac{\hat b^{\mathrm{de}}_{j1} - b^*_{j1}}{\sigma_j} \Rightarrow \mathcal{N}(0,1).$$
 
-The choice $\hat\omega_i = A''(\hat\theta_{ij})$, with $\hat\theta_{ij}$ computed from $\mathcal D_2$ (the source's sample-splitting Algorithm E.2), satisfies (ii) and makes $\hat\sigma_j$ consistent for $\sigma_j$.
+The choice $\hat\omega_i = A''(\hat\theta_{ij})$, with $\hat\theta_{ij}$ computed from $\mathcal D_2$ (the source's sample-splitting Algorithm E.2), satisfies (ii) with probability tending to one (Lemma E.3) and makes $\hat\sigma_j$ consistent for $\sigma_j$.
 
 **Proposition (simultaneous inference).** Let $t_j = \sqrt{n}(\hat b^{\mathrm{de}}_{j1} - b^*_{j1})/\hat\sigma_j$ and $\mathcal{N}_p = \{j : b^*_{j1} = 0\}$. Under the same assumptions, as $n, p, |\mathcal{N}_p| \to \infty$,
 

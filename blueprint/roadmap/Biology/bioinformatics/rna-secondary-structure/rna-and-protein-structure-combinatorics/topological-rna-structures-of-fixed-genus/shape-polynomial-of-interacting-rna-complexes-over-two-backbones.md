@@ -22,7 +22,7 @@ $$ Q_g(z) = \frac{S_{g+1}(z)}{1+z} - \sum_{i=1}^{g}S_i(z)\,S_{g+1-i}(z), \qquad 
 
 $$ Q_{\mathfrak{s}_{l,g}}(z) = C_0(z)^{2l+2}\,\frac{z^{l+2}}{\big(1 - zC_0(z)^2\big)^{l+2}}, \qquad C_0(z) = \frac{1 - \sqrt{1-4z}}{2z}, $$
 
-which depends only on $l$, and their number of length $n$ grows like $\frac{k}{(l+1)!}n^{l+1}4^{n-l-2}$ for a constant $k > 0$.
+which depends only on $l$. Using $1 - z C_0(z)^2 = \sqrt{1 - 4z}\,C_0(z)$, this simplifies to $Q_{\mathfrak{s}_{l,g}}(z) = C_0(z)^l z^{l+2} (1 - 4z)^{-(l+2)/2} \sim 2^{-l-4}(1 - 4z)^{-(l+2)/2}$ as $z \to 1/4$, so the number of matchings of length $n$ in the fiber grows asymptotically like $\frac{n^{l/2} 4^n}{2^{l+4}\,\Gamma(l/2 + 1)}$ (Theorem 5.1 of arXiv:1405.3390 prints $\frac{k}{(l+1)!}n^{l+1}4^{n-l-2}$, which is refuted by its own Corollary 5.2 at $g = 0$, where the $l = 1$ and $l = 2$ fibers sum to $W_0(z) = z^3/(1 - 4z)^2$ with linear-in-$n$ coefficients $(n - 2)4^{n-3}$).
 
 ## Depends on
 
