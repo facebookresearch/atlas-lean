@@ -65,6 +65,49 @@ private lemma exp_two_le_cV {d h : ℕ} {lam : ℝ} (hh : 1 ≤ h) (hlam : 2 + l
     rpow_le_rpow (exp_pos _).le (by rw [le_div_iff₀ (by norm_num)]; exact h4) (by positivity)
   rwa [← exp_mul, show 2 * (h : ℝ) * (1 / h) = 2 by field_simp] at this
 
+-- `(1 + U^{-1/2})^{2 log₂ h} - 1 ≤ ε` for `ε ≤ 1`, from `(h/√U)(|L| + 3)⁴ ≤ ε`: the factor
+-- `(|L| + 3)⁴` is at least `81`, so `h/√U ≤ ε/81`; with `u = U^{-1/2}` and `s = 2 log₂ h ≤ 2h`,
+-- `(1 + u)^s - 1 ≤ e^{us} - 1 ≤ 2us ≤ 4ε/81`.
+private lemma one_add_rpow_neg_half_rpow_sub_one_le {U ε L : ℝ} {h : ℕ} (hh : 1 ≤ h)
+    (hU : 0 < U) (hε : ε ≤ 1) (hb : |(h : ℝ) / √U * (|L| + 3) ^ 4| ≤ ε) :
+    |(1 + U ^ (-(1 / 2) : ℝ)) ^ (2 * logb 2 (h : ℝ)) - 1| ≤ ε := by
+  have hhR : (1 : ℝ) ≤ h := by exact_mod_cast hh
+  have hsU : 0 < √U := sqrt_pos.2 hU
+  have hx0 : 0 ≤ (h : ℝ) / √U := by positivity
+  have h3 : (3 : ℝ) ≤ |L| + 3 := by linarith [abs_nonneg L]
+  have h81 : (81 : ℝ) ≤ (|L| + 3) ^ 4 :=
+    calc (81 : ℝ) = 3 ^ 4 := by norm_num
+      _ ≤ (|L| + 3) ^ 4 := pow_le_pow_left₀ (by norm_num) h3 4
+  have hxε : (h : ℝ) / √U * 81 ≤ ε :=
+    (mul_le_mul_of_nonneg_left h81 hx0).trans ((le_abs_self _).trans hb)
+  have hε0 : 0 ≤ ε := (abs_nonneg _).trans hb
+  have hu : U ^ (-(1 / 2) : ℝ) = (√U)⁻¹ := by
+    rw [rpow_neg hU.le, sqrt_eq_rpow]
+  rw [hu]
+  set u := (√U)⁻¹ with hu_def
+  have hu0 : 0 ≤ u := by positivity
+  have hlogb : logb 2 (h : ℝ) < h := by
+    have h1 : (h : ℝ) < 2 ^ h := by exact_mod_cast Nat.lt_two_pow_self
+    have := logb_lt_logb (b := 2) (by norm_num) (by linarith) h1
+    rwa [logb_pow, logb_self_eq_one (by norm_num), mul_one] at this
+  have hs0 : 0 ≤ 2 * logb 2 (h : ℝ) := by
+    have := logb_nonneg (b := 2) (by norm_num) hhR
+    linarith
+  set s := 2 * logb 2 (h : ℝ) with hs_def
+  have hus : u * s ≤ 2 * ((h : ℝ) / √U) := by
+    rw [div_eq_mul_inv, ← hu_def]
+    nlinarith [mul_le_mul_of_nonneg_left hlogb.le hu0]
+  have hus0 : 0 ≤ u * s := mul_nonneg hu0 hs0
+  have hus1 : u * s ≤ 1 := by linarith
+  have hup : (1 + u) ^ s ≤ exp (u * s) := by
+    rw [exp_mul]
+    exact rpow_le_rpow (by linarith) (by linarith [add_one_le_exp u]) hs0
+  have hge : 1 ≤ (1 + u) ^ s := one_le_rpow (by linarith) hs0
+  have hexp := abs_exp_sub_one_le (x := u * s) (by rw [abs_of_nonneg hus0]; exact hus1)
+  rw [abs_of_nonneg hus0] at hexp
+  rw [abs_of_nonneg (by linarith)]
+  linarith [le_abs_self (exp (u * s) - 1)]
+
 
 
 -- For each small `ε`, a threshold `Λ` beyond which `V ≥ e²`, `α₆ ≥ (1 - 2ε)(1 - 14ε)` and
@@ -114,7 +157,7 @@ private lemma closing_eps {M : ℝ} (hM : 0 < M) {c₁ : ℂ} (hc₁ : c₁ ≠ 
     linarith
   have hd1 : exp (lam₁ * gaussClassNumber (-(d : ℤ))) ≤ d :=
     (exp_le_exp.2 (mul_le_mul_of_nonneg_right hlam1 (by positivity))).trans hd
-  obtain ⟨ia, ib, ic, iD, ie, -, ig⟩ :=
+  obtain ⟨ia, ib, ic, iD, -, ig⟩ :=
     H d (oesterleM (gaussClassNumber (-(d : ℤ)))) _ P hh hm1 hm2 hPprime hPcard hd1
   have hd0 : (0 : ℝ) < d := (exp_pos _).trans_le hd
   have hL : lam * gaussClassNumber (-(d : ℤ)) ≤ log d := (le_log_iff_exp_le hd0).2 hd
@@ -128,9 +171,10 @@ private lemma closing_eps {M : ℝ} (hM : 0 < M) {c₁ : ℂ} (hc₁ : c₁ ≠ 
   -- `U ≥ 1`
   have hUdef : oesterleU d (gaussClassNumber (-(d : ℤ))) =
       (√(d : ℝ) / 2) ^ (1 / oesterleM (gaussClassNumber (-(d : ℤ)))) := rfl
-  rw [← hUdef] at ia ib ie
+  rw [← hUdef] at ia ib
   have hU0 : 0 < oesterleU d (gaussClassNumber (-(d : ℤ))) :=
     rpow_pos_of_pos (div_pos (sqrt_pos.2 hd0) two_pos) _
+  have ie := one_add_rpow_neg_half_rpow_sub_one_le hh hU0 (by linarith) ib
   have hUh : (gaussClassNumber (-(d : ℤ)) : ℝ) / oesterleU d (gaussClassNumber (-(d : ℤ))) ≤ ε :=
     (abs_le.1 ia).2
   have hU1 : 1 ≤ oesterleU d (gaussClassNumber (-(d : ℤ))) := by
