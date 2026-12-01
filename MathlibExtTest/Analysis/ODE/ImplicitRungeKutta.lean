@@ -104,7 +104,7 @@ example (f : ℝ → ℝ → ℝ) (t y h : ℝ) (g : Fin 1 → ℝ)
     norm_num [ButcherTableau.IsConsistent, implicitMidpointRK]
   have hG : implicitMidpointRK.IsStageSolution (fun _ => autonomize f) t (t, y) h G :=
     (implicitMidpointRK.isStageSolution_autonomize_iff f t y h hc G).mpr ⟨fun _ => rfl, hg⟩
-  exact ⟨hG, implicitMidpointRK.step_autonomize f t y h hc hb hG⟩
+  exact ⟨hG, implicitMidpointRK.step_autonomize hc hb hG⟩
 
 private def eulerWithNode (c : ℝ) : ButcherTableau 1 where
   a := RungeKutta.eulerRK.a
@@ -123,13 +123,13 @@ example (f : ℝ → ℝ → ℝ) (t y h : ℝ) :
     intro i
     fin_cases i
     simp [eulerWithNode, RungeKutta.eulerRK]
-  exact (eulerWithNode 0).step_eq_rkStep f t y h hA hc
+  exact (eulerWithNode 0).step_eq_rkStep hA hc
     ((eulerWithNode 0).isStageSolution_explicitStages f t y h hA)
 
 -- At h = -1, the independent node changes the step by c for the field f(τ, x) = τ.
 example (c : ℝ) :
     ∃! g : Fin 1 → ℝ, (eulerWithNode c).IsStageSolution (fun τ _ => τ) 0 0 (-1) g :=
-  (eulerWithNode c).existsUnique_stageSolution (fun τ _ => τ) 0 0 (-1)
+  (eulerWithNode c).existsUnique_isStageSolution (fun τ _ => τ) 0 0 (-1)
     (eulerWithNode_isExplicit c)
 
 example (c : ℝ) :
