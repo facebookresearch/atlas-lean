@@ -58,9 +58,6 @@ open MeasureTheory Filter Topology
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 
-/-- `K` maps nonnegative functions to nonnegative functions. -/
-def IsPositive (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) : Prop :=
-  ∀ φ : Lp ℝ 1 μ, 0 ≤ φ → 0 ≤ K φ
 
 /-- `K` is ideal-irreducible: for no measurable set `E` with `μ E > 0` and `μ Eᶜ > 0` does `K`
 map the functions vanishing off `E` to functions vanishing off `E`. -/
@@ -75,11 +72,5 @@ theorem_wanted tendsto_norm_pow_apply_zero (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 �
     (hK : generationGrowth K < 1) (φ : Lp ℝ 1 μ) :
     Tendsto (fun m : ℕ => ‖(K ^ m) φ‖) atTop (𝓝 0)
 
-/-- **Supercritical growth** (Diekmann, Heesterbeek and Metz 1990, p. 367): for a positive
-next-generation operator with `R₀ > 1`, some nonnegative infective distribution `φ` has
-unbounded generation sizes `‖K^m φ‖`. -/
-theorem_wanted exists_nonneg_unbounded_of_one_lt (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ)
-    (hpos : IsPositive K) (hK : 1 < generationGrowth K) :
-    ∃ φ : Lp ℝ 1 μ, 0 ≤ φ ∧ ¬ BddAbove (Set.range fun m : ℕ => ‖(K ^ m) φ‖)
 
 end WantedExt.Biology.Epidemiology.NextGenerationOperatorWanted

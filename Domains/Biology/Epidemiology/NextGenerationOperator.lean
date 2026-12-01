@@ -9,20 +9,28 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.Analysis.Normed.Operator.BanachSteinhaus
+public import Mathlib.MeasureTheory.Function.LpOrder
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
-# Next-generation operator with a separable kernel
+# Generation growth for next-generation operators
 
 On a measure space, let `a`, `b`, and `S` be measurable nonnegative real functions, with `b`
 essentially bounded and `S a` integrable. If the bounded real operator `K` on `L¹` acts almost
 everywhere by `K φ = S a ∫ b φ` for every `φ`, its Gelfand radius is `∫ b S a`.
 
+If a bounded real operator on `L¹` is positive and its Gelfand radius exceeds one, there is a
+nonnegative input whose orbit under its powers is unbounded in norm.
+
 ## References
 
 * O. Diekmann, J. A. P. Heesterbeek and J. A. J. Metz, *On the definition and the computation of
   the basic reproduction ratio R₀ in models for infectious diseases in heterogeneous populations*,
-  Journal of Mathematical Biology 28 (1990), 365–382, Eq. (2.2) and Section 3.1, Eqs. (3.1)–(3.3).
+  Journal of Mathematical Biology 28 (1990), 365–382, p. 367 after Eq. (2.2), and Section 3.1,
+  Eqs. (3.1)–(3.3).
+* H. H. Schaefer, *Banach Lattices and Positive Operators*, Grundlehren der mathematischen
+  Wissenschaften 215, Springer, 1974, for the spectral radius formula cited at Eq. (2.2).
 * Thomas Browning, Mathlib's `Mathlib.Analysis.Normed.Algebra.GelfandRadius`, for the Gelfand radius
   API used in the proof.
 -/
@@ -42,6 +50,57 @@ spectral radius of the complexification of `K`. It is the basic reproduction rat
 Diekmann, Heesterbeek and Metz (1990, Eq. (2.2)). -/
 noncomputable abbrev generationGrowth (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) : ℝ :=
   gelfandRadius K
+
+/-- **Gelfand radius of the operator.** The generation growth factor of a bounded real
+operator on `L¹` is its Gelfand radius. -/
+theorem generationGrowth_eq_gelfandRadius (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) :
+    generationGrowth K = gelfandRadius K := rfl
+
+/-- `K` maps nonnegative functions to nonnegative functions. -/
+def IsPositive (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) : Prop :=
+  ∀ φ : Lp ℝ 1 μ, 0 ≤ φ → 0 ≤ K φ
+
+/-- **Order characterization of positivity.** A bounded real operator on `L¹` is positive
+if and only if it is monotone. -/
+theorem isPositive_iff_monotone (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) :
+    IsPositive K ↔ Monotone K := by
+  constructor
+  · intro h x y hxy
+    have hsub := h (y - x) (sub_nonneg.mpr hxy)
+    rwa [map_sub, sub_nonneg] at hsub
+  · intro h x hx
+    simpa only [map_zero] using h hx
+
+/-- **Supercritical growth** (Diekmann, Heesterbeek and Metz 1990, p. 367): for a positive
+next-generation operator with `R₀ > 1`, some nonnegative infective distribution `φ` has
+unbounded generation sizes `‖K^m φ‖`. -/
+theorem exists_nonneg_unbounded_of_one_lt (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ)
+    (hpos : IsPositive K) (hK : 1 < generationGrowth K) :
+    ∃ φ : Lp ℝ 1 μ, 0 ≤ φ ∧ ¬ BddAbove (Set.range fun m : ℕ => ‖(K ^ m) φ‖) := by
+  by_contra! hbounded
+  have hmono : Monotone K := (isPositive_iff_monotone K).mp hpos
+  have hpow (m : ℕ) : Monotone (fun φ : Lp ℝ 1 μ => (K ^ m) φ) := by
+    induction m with
+    | zero =>
+      intro x y hxy
+      simpa only [pow_zero, one_apply_eq_self] using hxy
+    | succ m hm =>
+      intro x y hxy
+      simpa only [pow_succ', mul_apply_eq_comp] using hmono (hm hxy)
+  have hpointwise (φ : Lp ℝ 1 μ) : ∃ C : ℝ, ∀ m : ℕ, ‖(K ^ m) φ‖ ≤ C := by
+    obtain ⟨C, hC⟩ := hbounded |φ| (abs_nonneg φ)
+    refine ⟨C, fun m => ?_⟩
+    have hle : |(K ^ m) φ| ≤ (K ^ m) |φ| := by
+      apply abs_le'.2
+      exact ⟨hpow m (le_abs_self φ), by simpa only [map_neg] using hpow m (neg_le_abs φ)⟩
+    exact (norm_le_norm_of_abs_le_abs (hle.trans (le_abs_self _))).trans
+      (hC (Set.mem_range_self m))
+  obtain ⟨C, hC⟩ := banach_steinhaus (g := fun m : ℕ => K ^ m) hpointwise
+  have hr : gelfandRadius K ≤ 1 :=
+    gelfandRadius_le_of_bound zero_le_one (C := C) fun m => by
+      simpa only [one_pow, mul_one] using hC m
+  rw [generationGrowth_eq_gelfandRadius] at hK
+  exact (not_lt_of_ge hr) hK
 
 /-- **`R₀` for a separable kernel** (Diekmann, Heesterbeek and Metz 1990, Section 3.1,
 Eqs. (3.1)–(3.3)). Let `a, b, S ≥ 0` be measurable with `b` essentially bounded and `S a`
