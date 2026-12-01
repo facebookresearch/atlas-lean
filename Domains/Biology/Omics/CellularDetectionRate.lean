@@ -29,8 +29,10 @@ threshold is part of this definition.
 - Greg Finak, Andrew McDavid, Masanao Yajima et al., *MAST: a flexible statistical framework for
   assessing transcriptional changes and characterizing heterogeneity in single-cell RNA
   sequencing data*, Genome Biology 16 (2015), article 278, equation (1) and Methods,
-  “Single-cell RNA-seq hurdle model.” The background-threshold discussion describes zero and a
-  conservatively estimated nonzero threshold; here the common threshold is supplied as input.
+  “Single-cell RNA-seq hurdle model.” Additional file 1, §1.3, “Thresholding expression noise
+  by adaptive gene pooling,” estimates separate background cutpoints for groups of genes
+  binned by median expression. Apply those cutpoints first, setting entries at or below their
+  group's cutpoint to zero, and use this definition with threshold zero on the resulting matrix.
 -/
 
 namespace Domains.Biology.Omics.CellularDetectionRate
@@ -39,12 +41,15 @@ open scoped NNReal
 
 /-- **Cellular detection rate.** In a real cells-by-genes expression matrix `expr` with
 `0 < genes`, the detection rate of row `i` is the number of genes `g` for which
-`threshold < expr i g`, divided by `genes` as a real number. A single nonnegative background
-threshold is used for every cell; it may be zero or positive. A measurement equal to the
-threshold is not detected. The fraction is in `[0, 1]`; there is no rate for an empty gene
-panel. For fixed `expr` and `threshold`, the function of `i` gives the shared detection-rate
-covariate for the discrete and continuous components of a two-part expression model, without
-using fitted parameters.
+`threshold < expr i g`, divided by `genes` as a real number. The same nonnegative `threshold`
+is used for every cell and every gene; ties are not detected. In the source's adaptive method,
+the background cutpoint varies by group of genes (Additional file 1, §1.3). To use that method,
+first set each entry at or below its group's cutpoint to zero, then apply this definition with
+`threshold = 0` to the thresholded matrix.
+
+The fraction is in `[0, 1]`; there is no rate for an empty gene panel. For fixed `expr` and
+`threshold`, the function of `i` gives the shared detection-rate covariate for the discrete
+and continuous components of a two-part expression model, without using fitted parameters.
 
 Source: Finak, McDavid, Yajima et al., *MAST: a flexible statistical framework for assessing
 transcriptional changes and characterizing heterogeneity in single-cell RNA sequencing data*,
