@@ -50,6 +50,7 @@ public import MathlibExt.NumberTheory.PellNumberSequence
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionTetranacciPentanacci
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumEven
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionPentaTribSecond
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumPellMulFib
 
 set_option autoImplicit false
 
@@ -313,22 +314,6 @@ theorem_wanted compProdSum_pell_fibStep (m n : ℕ)
             fibStep m (n - j)) -
         ∑ j ∈ Finset.range n,
           (MetaMathlibExt.pellNumber j : ℤ) * fibStep m (n - 1 - j)
-
-/-- **Convolution of the Pell numbers with the Fibonacci numbers.** Let $\mathcal{P}_j$ be the
-Pell numbers ($\mathcal{P}_0 = 0$, $\mathcal{P}_1 = 1$,
-$\mathcal{P}_{j+2} = 2\mathcal{P}_{j+1} + \mathcal{P}_j$) and $F_j$ the Fibonacci numbers
-($F_0 = 0$, $F_1 = 1$, $F_{j+2} = F_{j+1} + F_j$), that is, the Fibonacci $2$-step numbers. For
-every natural number $n$,
-
-$$\sum_{j=0}^{n} \mathcal{P}_j \, F_{n-j} = \mathcal{P}_n - F_n.$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Corollary 22. -/
-theorem_wanted sum_pell_mul_fib (n : ℕ) :
-    ∑ j ∈ Finset.range (n + 1),
-        (MetaMathlibExt.pellNumber j : ℤ) * fibStep 2 (n - j) =
-      (MetaMathlibExt.pellNumber n : ℤ) - fibStep 2 n
 
 /-- **Pell–Fibonacci–tribonacci triple sum via a Pell–tribonacci convolution.** Write $P_k$ for
 the Pell numbers ($P_0 = 0$, $P_1 = 1$, $P_{k+2} = 2P_{k+1} + P_k$), $F_k$ and $T_k$ for the
