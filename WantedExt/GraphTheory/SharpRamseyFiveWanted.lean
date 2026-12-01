@@ -19,7 +19,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import MathlibExt.Combinatorics.SimpleGraph.RamseyWitnessBounds
+public import MathlibExt.Combinatorics.SimpleGraph.Ramsey
 
 /-!
 # Sharp logarithmic bounds for the Ramsey number R(5,t)
