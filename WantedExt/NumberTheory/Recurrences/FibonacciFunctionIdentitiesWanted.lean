@@ -34,6 +34,7 @@ public import MathlibExt.NumberTheory.Recurrences.GibonacciTripleProduct
 public import MathlibExt.NumberTheory.Recurrences.GibonacciTripleProductSeed
 public import MathlibExt.NumberTheory.Recurrences.HoradamProductExchange
 public import MathlibExt.NumberTheory.Recurrences.LucasFibonacciTelescoping
+public import MathlibExt.NumberTheory.MelhamGibonacci
 
 /-!
 # Fibonacci identities via Fibonacci functions
@@ -352,40 +353,6 @@ public theorem_wanted six_mul_sum_gibonacci_sq_mul_sum_mixed
         (H (r + n - 2) * G (k + n - 2) ^ 3 + 4 * H (r + n - 1) * G (k + n - 1) ^ 3 +
           4 * H (r + n) * G (k + n) ^ 3 + H (r + n + 1) * G (k + n + 1) ^ 3)
 
-/-- **Four-sequence Melham-type identity for gibonacci sequences.** Let
-$G, H, I, J : \mathbb{Z} \to \mathbb{R}$ satisfy $G_{j+2} = G_{j+1} + G_j$ for every integer $j$,
-and likewise $H$, $I$ and $J$, and let $F_m$ denote the Fibonacci numbers. For every natural
-number $n$ and all integers $k$, $r$, $s$ and $t$, writing
-$S(X, x; Y, y) = \sum_{j=0}^{2n-1} X_{x+j} Y_{y+j}$ for sequences $X, Y$ and integers $x, y$,
-$$
-2 S(G, k; J, t) S(H, r; I, s) + 2 S(I, s; J, t) S(G, k; H, r) +
-2 S(G, k; I, s) S(H, r; J, t)
-= F_{2n}^2 \big(G_{k+n-2} H_{r+n-2} I_{s+n-2} J_{t+n-2} +
-4 G_{k+n-1} H_{r+n-1} I_{s+n-1} J_{t+n-1} + 4 G_{k+n} H_{r+n} I_{s+n} J_{t+n} +
-G_{k+n+1} H_{r+n+1} I_{s+n+1} J_{t+n+1}\big).
-$$
-
-The source leaves $n$ unquantified; it is taken to be a natural number.
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 34
-(`jis-2024-24.6.2-prop-34`). -/
-public theorem_wanted four_gibonacci_melham_type_identity
-    (G H I J : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j)
-    (hH : ∀ j : ℤ, H (j + 2) = H (j + 1) + H j)
-    (hI : ∀ j : ℤ, I (j + 2) = I (j + 1) + I j)
-    (hJ : ∀ j : ℤ, J (j + 2) = J (j + 1) + J j) (n : ℕ) (k r s t : ℤ) :
-    2 * (∑ j ∈ Finset.range (2 * n), G (k + j) * J (t + j)) *
-          (∑ j ∈ Finset.range (2 * n), H (r + j) * I (s + j)) +
-        2 * (∑ j ∈ Finset.range (2 * n), I (s + j) * J (t + j)) *
-          (∑ j ∈ Finset.range (2 * n), G (k + j) * H (r + j)) +
-        2 * (∑ j ∈ Finset.range (2 * n), G (k + j) * I (s + j)) *
-          (∑ j ∈ Finset.range (2 * n), H (r + j) * J (t + j)) =
-      (Nat.fib (2 * n) : ℝ) ^ 2 *
-        (G (k + n - 2) * H (r + n - 2) * I (s + n - 2) * J (t + n - 2) +
-          4 * G (k + n - 1) * H (r + n - 1) * I (s + n - 1) * J (t + n - 1) +
-          4 * G (k + n) * H (r + n) * I (s + n) * J (t + n) +
-          G (k + n + 1) * H (r + n + 1) * I (s + n + 1) * J (t + n + 1))
 
 /-- **Four-index product identity for two gibonacci sequences.** Let
 $G, H : \mathbb{Z} \to \mathbb{R}$, written $j \mapsto G_j$ and $j \mapsto H_j$, satisfy
