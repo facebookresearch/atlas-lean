@@ -42,4 +42,10 @@ example {p : ℕ} {A : Matrix (Fin 2) (Fin 2) ℤ} (hp0 : p ≠ 0) (hdet : A.det
     A.adjugate * (δ : Matrix (Fin 2) (Fin 2) ℤ) = (γ : Matrix (Fin 2) (Fin 2) ℤ) * A.adjugate :=
   CuspForm.adjugate_mul_eq_of_mul_eq hp0 hdet e
 
+-- Slashing both factors of the weight-2 Petersson product by `b` with `det b > 0` moves the point.
+example {b : Matrix.GeneralLinearGroup (Fin 2) ℝ}
+    (hb : (0 : ℝ) < (Matrix.GeneralLinearGroup.det b : ℝ)) (F G : ℍ → ℂ) (τ : ℍ) :
+    petersson 2 (F ∣[(2 : ℤ)] b) (G ∣[(2 : ℤ)] b) τ = petersson 2 F G (b • τ) :=
+  UpperHalfPlane.petersson_slash_of_det_pos hb F G τ
+
 end MathlibExtTest.PeterssonSlashMove
