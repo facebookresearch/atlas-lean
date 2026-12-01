@@ -15,7 +15,7 @@ from labor $\ell_i$ and quantities $x_{ij}$ of the goods $j$; $w_{ij}$ is the sh
 
 ## Proof depends on
 
-None.
+No further page. The invertibility claim in the definition of $v$ uses the page listed under Depends on, applied to the nonnegative matrix $(1-\alpha)W$, whose row sums are $1-\alpha < 1$; it gives that $I - (1-\alpha)W$ is invertible. Its transpose $I - (1-\alpha)W^{\top}$ is then invertible too, with inverse $\bigl((I - (1-\alpha)W)^{-1}\bigr)^{\top}$.
 
 ## Sources
 

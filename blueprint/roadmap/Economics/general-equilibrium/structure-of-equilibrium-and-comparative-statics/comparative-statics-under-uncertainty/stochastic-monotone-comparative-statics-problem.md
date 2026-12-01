@@ -9,7 +9,11 @@ Let $\Theta \subseteq \mathbb{R}$, let $X = X_1 \times \dots \times X_n$ and $S 
 
 $$U(x, \theta) = \int_S u(x, s)\, f(s; \theta)\, d\mu(s).$$
 
-- $f \ge 0$ is *log-supermodular in $(s, \theta)$ $\mu$-almost everywhere* if for all $\theta, \theta' \in \Theta$ the inequality $f(s \vee s'; \max(\theta,\theta'))\, f(s \wedge s'; \min(\theta,\theta')) \ge f(s; \theta)\, f(s'; \theta')$ holds for $(\mu \otimes \mu)$-almost every $(s, s') \in S \times S$; likewise $u \ge 0$ is log-supermodular $\mu$-almost everywhere if for all $x, x' \in X$ the inequality $u(x \vee x', s \vee s')\, u(x \wedge x', s \wedge s') \ge u(x, s)\, u(x', s')$ holds for $(\mu\otimes\mu)$-almost every $(s, s')$.
+- $f \ge 0$ is *log-supermodular in $(s, \theta)$ $\mu$-almost everywhere* if for all $\theta, \theta' \in \Theta$ the inequality
+
+    $$f(s \vee s'; \max(\theta,\theta'))\, f(s \wedge s'; \min(\theta,\theta')) \ge f(s; \theta)\, f(s'; \theta')$$
+
+    holds for $(\mu \otimes \mu)$-almost every $(s, s') \in S \times S$; likewise $u \ge 0$ is log-supermodular $\mu$-almost everywhere if for all $x, x' \in X$ the inequality $u(x \vee x', s \vee s')\, u(x \wedge x', s \wedge s') \ge u(x, s)\, u(x', s')$ holds for $(\mu\otimes\mu)$-almost every $(s, s')$.
 - *(MCS) holds* for $u$ and $f$ if $x^*(\theta, B) = \operatorname{arg\,max}_{x \in B} U(x, \theta)$ is nondecreasing in $\theta$ and $B$: $x^*(\theta_H, B_H) \succeq x^*(\theta_L, B_L)$ whenever $\theta_H > \theta_L$ in $\Theta$ and $B_H \succeq B_L$ are sublattices of $X$. Empty sets are allowed; the empty set is both greater and smaller than any set in the strong set order.
 
 ## Depends on
