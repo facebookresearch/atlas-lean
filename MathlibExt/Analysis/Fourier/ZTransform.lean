@@ -14,10 +14,13 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Basic
 public import MathlibExt.Analysis.FunctionalAnalysis.IntConvolution
 public import MathlibExt.ControlTheory.Signals.DiscreteConv
 public import MathlibExt.ControlTheory.Signals.NatTime
+import Mathlib.Algebra.Ring.CharZero
 import Mathlib.Analysis.Normed.Group.InfiniteSum
+import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
+import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
 
@@ -91,39 +94,6 @@ theorem ofReal_mem_roc_iff {x : ℤ → ℂ} {r : ℝ} (hr : 0 ≤ r) :
     (r : ℂ) ∈ roc x ↔ r ∈ rocRadii x := by
   rw [mem_roc_iff_norm_mem_rocRadii, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr]
 
--- Split the integer index into `n` and `-(n + 1)` for `n : ℕ`.
-private def signedIndex : ℕ ⊕ ℕ ≃ ℤ where
-  toFun := fun
-    | .inl n => Int.ofNat n
-    | .inr n => Int.negSucc n
-  invFun := fun
-    | .ofNat n => .inl n
-    | .negSucc n => .inr n
-  left_inv := fun i => by cases i <;> rfl
-  right_inv := fun i => by cases i <;> rfl
-
-private theorem summable_int_iff_parts {E : Type*} [NormedAddCommGroup E] [CompleteSpace E]
-    {f : ℤ → E} :
-    Summable f ↔ (Summable fun n : ℕ => f (n : ℤ)) ∧
-      (Summable fun n : ℕ => f (Int.negSucc n)) := by
-  constructor
-  · intro hs
-    exact ⟨hs.comp_injective (show Function.Injective Int.ofNat from
-      fun _ _ he => Int.ofNat.inj he), hs.comp_injective (show Function.Injective Int.negSucc from
-      fun _ _ he => Int.negSucc.inj he)⟩
-  · rintro ⟨hp, hn⟩
-    exact (signedIndex.summable_iff (f := f)).mp (Summable.sum (f ∘ signedIndex) hp hn)
-
-private theorem tsum_int_parts {E : Type*} [AddCommMonoid E] [TopologicalSpace E]
-    [ContinuousAdd E] [T2Space E] (f : ℤ → E)
-    (hp : Summable fun n : ℕ => f (n : ℤ)) (hn : Summable fun n : ℕ => f (Int.negSucc n)) :
-    (∑' n : ℤ, f n) = (∑' n : ℕ, f (n : ℤ)) + ∑' n : ℕ, f (Int.negSucc n) :=
-  ((signedIndex.hasSum_iff (f := f)).mp (hp.hasSum.sum hn.hasSum)).tsum_eq
-
-private theorem intNegSucc_lt_zero (n : ℕ) : Int.negSucc n < 0 := by
-  change -((n + 1 : ℕ) : ℤ) < 0
-  omega
-
 private theorem real_zpow_neg_natCast (r : ℝ) (n : ℕ) : r ^ (-(n : ℤ)) = r⁻¹ ^ n := by
   rw [zpow_neg, zpow_natCast, inv_pow]
 
@@ -133,8 +103,9 @@ at the larger radius. -/
 theorem mem_rocRadii_of_between {x : ℤ → ℂ} {a b r : ℝ} (ha : a ∈ rocRadii x)
     (hb : b ∈ rocRadii x) (har : a ≤ r) (hrb : r ≤ b) : r ∈ rocRadii x := by
   have hr : 0 < r := ha.1.trans_le har
-  refine ⟨hr, summable_int_iff_parts.mpr ⟨?_, ?_⟩⟩
-  · refine Summable.of_norm_bounded (summable_int_iff_parts.mp ha.2).1 fun n => ?_
+  refine ⟨hr, summable_int_iff_summable_nat_and_neg_add_zero.mpr ⟨?_, ?_⟩⟩
+  · have hs := (summable_int_iff_summable_nat_and_neg_add_zero.mp ha.2).1
+    refine Summable.of_norm_bounded hs fun n => ?_
     simp only [real_zpow_neg_natCast]
     have hInv : r⁻¹ ≤ a⁻¹ := by
       simpa only [one_div] using one_div_le_one_div_of_le ha.1 har
@@ -142,7 +113,8 @@ theorem mem_rocRadii_of_between {x : ℤ → ℂ} {a b r : ℝ} (ha : a ∈ rocR
     rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (norm_nonneg _) hNonneg)]
     exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (inv_nonneg.mpr hr.le) hInv n)
       (norm_nonneg _)
-  · refine Summable.of_norm_bounded (summable_int_iff_parts.mp hb.2).2 fun n => ?_
+  · have hs := (summable_int_iff_summable_nat_and_neg_add_zero.mp hb.2).2
+    refine Summable.of_norm_bounded hs fun n => ?_
     change ‖‖x (Int.negSucc n)‖ * r ^ ((n + 1 : ℕ) : ℤ)‖ ≤
       ‖x (Int.negSucc n)‖ * b ^ ((n + 1 : ℕ) : ℤ)
     simp only [zpow_natCast]
@@ -168,18 +140,20 @@ private theorem zTerm_geomRight_nat (a z : ℂ) (n : ℕ) :
   simp only [zTerm, geomRight, ite_eq_left (show 0 ≤ (n : ℤ) by omega), zpow_neg, zpow_natCast,
     ← inv_pow, ← mul_pow, div_eq_mul_inv]
 
-private theorem zTerm_geomRight_negSucc (a z : ℂ) (n : ℕ) :
-    zTerm (geomRight a) z (Int.negSucc n) = 0 := by
-  simp only [zTerm, geomRight, ite_eq_right (not_le_of_gt (intNegSucc_lt_zero n)), zero_mul]
+private theorem zTerm_geomRight_neg_add_one (a z : ℂ) (n : ℕ) :
+    zTerm (geomRight a) z (-(n + 1)) = 0 := by
+  have hn : -(n + 1 : ℤ) < 0 := Int.negSucc_lt_zero n
+  simp only [zTerm, geomRight, ite_eq_right (not_le_of_gt hn), zero_mul]
 
 private theorem zTerm_geomLeft_nat (a z : ℂ) (n : ℕ) :
     zTerm (geomLeft a) z (n : ℤ) = 0 := by
   simp only [zTerm, geomLeft, ite_eq_right (show ¬ (n : ℤ) < 0 by omega), zero_mul]
 
-private theorem zTerm_geomLeft_negSucc (a z : ℂ) (n : ℕ) :
-    zTerm (geomLeft a) z (Int.negSucc n) = -((z / a) ^ (n + 1)) := by
+private theorem zTerm_geomLeft_neg_add_one (a z : ℂ) (n : ℕ) :
+    zTerm (geomLeft a) z (-(n + 1)) = -((z / a) ^ (n + 1)) := by
+  have hn : -(n + 1 : ℤ) < 0 := Int.negSucc_lt_zero n
   unfold zTerm geomLeft
-  rw [ite_eq_left (intNegSucc_lt_zero n), neg_mul]
+  rw [ite_eq_left hn, neg_mul]
   change -(a ^ (-((n + 1 : ℕ) : ℤ)) * z ^ ((n + 1 : ℕ) : ℤ)) = _
   simp only [zpow_neg, zpow_natCast, ← inv_pow, mul_comm a⁻¹ z, ← mul_pow, div_eq_mul_inv]
 
@@ -191,8 +165,8 @@ private theorem summable_norm_geom_iff (q : ℂ) :
 /-- The right-sided geometric sequence converges absolutely exactly outside `‖a‖`. -/
 theorem mem_roc_geomRight_iff {a z : ℂ} : z ∈ roc (geomRight a) ↔ ‖a‖ < ‖z‖ := by
   have hs : (Summable fun n : ℤ => ‖zTerm (geomRight a) z n‖) ↔ ‖a / z‖ < 1 := by
-    rw [summable_int_iff_parts]
-    simp only [zTerm_geomRight_nat, zTerm_geomRight_negSucc, norm_zero, summable_zero,
+    rw [summable_int_iff_summable_nat_and_neg_add_zero]
+    simp only [zTerm_geomRight_nat, zTerm_geomRight_neg_add_one, norm_zero, summable_zero,
       and_true, summable_norm_geom_iff]
   change (z ≠ 0 ∧ Summable fun n : ℤ => ‖zTerm (geomRight a) z n‖) ↔ ‖a‖ < ‖z‖
   rw [hs]
@@ -209,27 +183,19 @@ theorem mem_roc_geomLeft_iff {a z : ℂ} (ha : a ≠ 0) :
       (Summable fun n : ℕ => ‖(z / a) ^ n‖) :=
     (summable_nat_add_iff (f := fun n : ℕ => ‖(z / a) ^ n‖) 1)
   have hs : (Summable fun n : ℤ => ‖zTerm (geomLeft a) z n‖) ↔ ‖z / a‖ < 1 := by
-    rw [summable_int_iff_parts]
-    simp only [zTerm_geomLeft_nat, zTerm_geomLeft_negSucc, norm_zero, norm_neg, summable_zero,
+    rw [summable_int_iff_summable_nat_and_neg_add_zero]
+    simp only [zTerm_geomLeft_nat, zTerm_geomLeft_neg_add_one, norm_zero, norm_neg, summable_zero,
       true_and, ht, summable_norm_geom_iff]
   change (z ≠ 0 ∧ Summable fun n : ℤ => ‖zTerm (geomLeft a) z n‖) ↔
     0 < ‖z‖ ∧ ‖z‖ < ‖a‖
   rw [hs, ← norm_pos_iff, norm_div, div_lt_iff₀ (norm_pos_iff.mpr ha), one_mul]
 
-/-- For `a ≠ 0`, the right-sided and signed left-sided geometric sequences have different regions
+/-- For `a ≠ 0`, the right-sided and signed left-sided geometric sequences have disjoint regions
 of convergence. -/
-theorem roc_geomRight_ne_geomLeft {a : ℂ} (ha : a ≠ 0) :
-    roc (geomRight a) ≠ roc (geomLeft a) := by
-  let z : ℂ := ((‖a‖ + 1 : ℝ) : ℂ)
-  have hnonneg : 0 ≤ ‖a‖ + 1 := add_nonneg (norm_nonneg a) zero_le_one
-  have hlarge : ‖a‖ < ‖z‖ := by
-    change ‖a‖ < ‖((‖a‖ + 1 : ℝ) : ℂ)‖
-    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hnonneg]
-    exact lt_add_of_pos_right _ zero_lt_one
-  intro heq
-  have hm := mem_roc_geomRight_iff.mpr hlarge
-  rw [heq] at hm
-  exact (lt_asymm hlarge) ((mem_roc_geomLeft_iff ha).mp hm).2
+theorem roc_geomRight_disjoint_geomLeft {a : ℂ} (ha : a ≠ 0) :
+    Disjoint (roc (geomRight a)) (roc (geomLeft a)) :=
+  Set.disjoint_left.mpr fun _ hr hl =>
+    lt_asymm (mem_roc_geomRight_iff.mp hr) ((mem_roc_geomLeft_iff ha).mp hl).2
 
 /-- On its exterior ROC, the right-sided geometric transform is `z / (z - a)`. -/
 theorem zTransform_geomRight {a z : ℂ} (h : z ∈ roc (geomRight a)) :
@@ -237,9 +203,10 @@ theorem zTransform_geomRight {a z : ℂ} (h : z ∈ roc (geomRight a)) :
   have hq : ‖a / z‖ < 1 := by
     rw [norm_div, div_lt_iff₀ (norm_pos_iff.mpr h.1), one_mul]
     exact mem_roc_geomRight_iff.mp h
-  have hs := summable_int_iff_parts.mp h.2
-  rw [zTransform, tsum_int_parts _ hs.1.of_norm hs.2.of_norm]
-  simp only [zTerm_geomRight_nat, zTerm_geomRight_negSucc, tsum_zero, add_zero,
+  have hs := summable_int_iff_summable_nat_and_neg_add_zero.mp h.2
+  rw [zTransform, tsum_of_nat_of_neg_add_one (f := zTerm (geomRight a) z)
+    hs.1.of_norm hs.2.of_norm]
+  simp only [zTerm_geomRight_nat, zTerm_geomRight_neg_add_one, tsum_zero, add_zero,
     tsum_geometric_of_norm_lt_one hq]
   have heq : 1 - a / z = (z - a) / z := by rw [sub_div, div_self h.1]
   rw [heq, inv_div]
@@ -256,11 +223,12 @@ theorem zTransform_geomLeft {a z : ℂ} (ha : a ≠ 0) (h : z ∈ roc (geomLeft 
     rw [e] at hlt
     exact (lt_irrefl _) hlt
   have heq : 1 - z / a = (a - z) / a := by rw [sub_div, div_self ha]
-  have hs := summable_int_iff_parts.mp h.2
+  have hs := summable_int_iff_summable_nat_and_neg_add_zero.mp h.2
   calc
     zTransform (geomLeft a) z = ∑' n : ℕ, -(z / a) * (z / a) ^ n := by
-      rw [zTransform, tsum_int_parts _ hs.1.of_norm hs.2.of_norm]
-      simp only [zTerm_geomLeft_nat, zTerm_geomLeft_negSucc, tsum_zero, zero_add, pow_succ',
+      rw [zTransform, tsum_of_nat_of_neg_add_one (f := zTerm (geomLeft a) z)
+        hs.1.of_norm hs.2.of_norm]
+      simp only [zTerm_geomLeft_nat, zTerm_geomLeft_neg_add_one, tsum_zero, zero_add, pow_succ',
         neg_mul]
     _ = z / (z - a) := by
       rw [tsum_mul_left, tsum_geometric_of_norm_lt_one hq, heq, inv_div]
@@ -302,24 +270,14 @@ private theorem zTerm_mul_sub {z : ℂ} (hz : z ≠ 0) (h x : ℤ → ℂ) (n k 
     _ = (h k * x (n - k)) * (z ^ (-k) * z ^ (-(n - k))) := by unfold zTerm; ac_rfl
     _ = _ := by rw [← zpow_add₀ hz, show -k + -(n - k) = -n by omega]
 
-private theorem summable_norm_mul_prod {ι κ : Type*} {f : ι → ℂ} {g : κ → ℂ}
-    (hf : Summable fun i => ‖f i‖) (hg : Summable fun j => ‖g j‖) :
-    Summable fun p : ι × κ => ‖f p.1 * g p.2‖ := by
-  simp only [norm_mul]
-  rw [summable_prod_of_nonneg (fun p => mul_nonneg (norm_nonneg _) (norm_nonneg _))]
-  refine ⟨fun i => hg.mul_left ‖f i‖, ?_⟩
-  simp_rw [tsum_mul_left]
-  exact hf.mul_right _
-
 private theorem summable_norm_convGrid {h x : ℤ → ℂ} {z : ℂ}
     (hh : z ∈ roc h) (hx : z ∈ roc x) :
     Summable fun p : ℤ × ℤ => ‖(h p.2 * x (p.1 - p.2)) * z ^ (-p.1)‖ := by
   simp only [← zTerm_mul_sub hh.1]
-  exact convIndex.summable_iff.mpr (summable_norm_mul_prod hh.2 hx.2)
+  exact convIndex.summable_iff.mpr (Summable.mul_norm hh.2 hx.2)
 
-/-- At a point in both input ROCs, each native convolution coefficient is absolutely summable,
-including the unweighted defining series at that coefficient. -/
-theorem summable_norm_intConv {h x : ℤ → ℂ} {z : ℂ} (hh : z ∈ roc h) (hx : z ∈ roc x)
+/-- If the input ROCs share a point, the series defining `intConv h x n` converges absolutely. -/
+theorem summable_norm_intConv_term {h x : ℤ → ℂ} {z : ℂ} (hh : z ∈ roc h) (hx : z ∈ roc x)
     (n : ℤ) : Summable fun k : ℤ => ‖h k * x (n - k)‖ := by
   have hs := (summable_norm_convGrid hh hx).prod_factor n
   have hc : ‖z ^ (-n)‖ ≠ 0 := (norm_pos_iff.mpr (zpow_ne_zero _ hh.1)).ne'
@@ -345,7 +303,6 @@ Absolute summability on the product index justifies regrouping by the output ind
 theorem zTransform_intConv {h x : ℤ → ℂ} {z : ℂ} (hh : z ∈ roc h) (hx : z ∈ roc x) :
     zTransform (intConv h x) z = zTransform h z * zTransform x z := by
   have hGrid := (summable_norm_convGrid hh hx).of_norm
-  have hProd := (summable_norm_mul_prod hh.2 hx.2).of_norm
   calc
     zTransform (intConv h x) z = ∑' n : ℤ, ∑' k : ℤ, (h k * x (n - k)) * z ^ (-n) := by
       simp only [zTransform, zTerm_intConv_eq_tsum]
@@ -354,7 +311,7 @@ theorem zTransform_intConv {h x : ℤ → ℂ} {z : ℂ} (hh : z ∈ roc h) (hx 
       simp only [← zTerm_mul_sub hh.1]
       exact convIndex.tsum_eq (fun p => zTerm h z p.1 * zTerm x z p.2)
     _ = zTransform h z * zTransform x z :=
-      ((summable_zTerm hh).tsum_mul_tsum (summable_zTerm hx) hProd).symm
+      (tsum_mul_tsum_of_summable_norm (f := zTerm h z) (g := zTerm x z) hh.2 hx.2).symm
 
 private theorem zeroExt_of_neg (x : ℕ → ℂ) {n : ℤ} (hn : n < 0) :
     ControlTheory.zeroExt ℂ ℂ x n = 0 := by
@@ -371,24 +328,27 @@ private theorem zTerm_zeroExt_nat (x : ℕ → ℂ) (z : ℂ) (n : ℕ) :
     zTerm (ControlTheory.zeroExt ℂ ℂ x) z (n : ℤ) = x n * z ^ (-(n : ℤ)) := by
   rw [zTerm, ControlTheory.zeroExt_apply_natCast]
 
-private theorem zTerm_zeroExt_negSucc (x : ℕ → ℂ) (z : ℂ) (n : ℕ) :
-    zTerm (ControlTheory.zeroExt ℂ ℂ x) z (Int.negSucc n) = 0 := by
-  rw [zTerm, zeroExt_of_neg x (intNegSucc_lt_zero n), zero_mul]
+private theorem zTerm_zeroExt_neg_add_one (x : ℕ → ℂ) (z : ℂ) (n : ℕ) :
+    zTerm (ControlTheory.zeroExt ℂ ℂ x) z (-(n + 1)) = 0 := by
+  have hn : -(n + 1 : ℤ) < 0 := Int.negSucc_lt_zero n
+  rw [zTerm, zeroExt_of_neg x hn, zero_mul]
 
 /-- Absolute convergence of the one-sided transform is summability of the natural-indexed
 weighted norms at a nonzero evaluation point. -/
 theorem mem_oneSidedRoc_iff {x : ℕ → ℂ} {z : ℂ} :
     z ∈ oneSidedRoc x ↔ z ≠ 0 ∧ Summable fun n : ℕ => ‖x n * z ^ (-(n : ℤ))‖ := by
   change (z ≠ 0 ∧ Summable fun n : ℤ => ‖zTerm (ControlTheory.zeroExt ℂ ℂ x) z n‖) ↔ _
-  simp only [summable_int_iff_parts, zTerm_zeroExt_nat, zTerm_zeroExt_negSucc, norm_zero,
-    summable_zero, and_true]
+  simp only [summable_int_iff_summable_nat_and_neg_add_zero, zTerm_zeroExt_nat,
+    zTerm_zeroExt_neg_add_one, norm_zero, summable_zero, and_true]
 
 /-- The one-sided transform on its ROC, written directly as a series over `ℕ`. -/
 theorem zTransformOneSided_eq_tsum {x : ℕ → ℂ} {z : ℂ} (hz : z ∈ oneSidedRoc x) :
     zTransformOneSided x z = ∑' n : ℕ, x n * z ^ (-(n : ℤ)) := by
-  have hs := summable_int_iff_parts.mp hz.2
-  rw [zTransformOneSided, zTransform, tsum_int_parts _ hs.1.of_norm hs.2.of_norm]
-  simp only [zTerm_zeroExt_nat, zTerm_zeroExt_negSucc, tsum_zero, add_zero]
+  have hs := summable_int_iff_summable_nat_and_neg_add_zero.mp hz.2
+  rw [zTransformOneSided, zTransform,
+    tsum_of_nat_of_neg_add_one (f := zTerm (ControlTheory.zeroExt ℂ ℂ x) z)
+      hs.1.of_norm hs.2.of_norm]
+  simp only [zTerm_zeroExt_nat, zTerm_zeroExt_neg_add_one, tsum_zero, add_zero]
 
 private theorem zTerm_advance {z : ℂ} (hz : z ≠ 0) (x : ℕ → ℂ) (n : ℕ) :
     x (n + 1) * z ^ (-(n : ℤ)) = z * (x (n + 1) * z ^ (-((n + 1 : ℕ) : ℤ))) := by
@@ -421,14 +381,12 @@ theorem zTransformOneSided_advance {x : ℕ → ℂ} {z : ℂ} (h : z ∈ oneSid
   simp_rw [zTerm_advance hz x]
   rw [tsum_mul_left, htail]
 
-private def natToIntEmbedding : ℕ ↪ ℤ := ⟨Int.ofNat, fun _ _ he => Int.ofNat.inj he⟩
-
 /-- At a nonnegative index the integer convolution of the two zero extensions is exactly
 the finite causal sum; no convergence hypothesis is needed for this identity. -/
 theorem intConv_zeroExt_nat (h x : ℕ → ℂ) (n : ℕ) :
     intConv (ControlTheory.zeroExt ℂ ℂ h) (ControlTheory.zeroExt ℂ ℂ x) (n : ℤ) =
       ControlTheory.causalConv h x n := by
-  let s := (Finset.range (n + 1)).map natToIntEmbedding
+  let s := (Finset.range (n + 1)).map (Nat.castEmbedding : ℕ ↪ ℤ)
   have hs : ∀ k ∉ s,
       ControlTheory.zeroExt ℂ ℂ h k * ControlTheory.zeroExt ℂ ℂ x ((n : ℤ) - k) = 0 := by
     intro k hk
@@ -442,7 +400,7 @@ theorem intConv_zeroExt_nat (h x : ℕ → ℂ) (n : ℕ) :
     · rw [zeroExt_of_neg h (lt_of_not_ge hk₀), zero_mul]
   unfold ControlTheory.causalConv
   rw [intConv, AdditiveCombinatorics.sumConv_apply, tsum_eq_sum hs]
-  change (∑ k ∈ (Finset.range (n + 1)).map natToIntEmbedding,
+  change (∑ k ∈ (Finset.range (n + 1)).map (Nat.castEmbedding : ℕ ↪ ℤ),
     ControlTheory.zeroExt ℂ ℂ h k * ControlTheory.zeroExt ℂ ℂ x ((n : ℤ) - k)) = _
   rw [Finset.sum_map]
   refine Finset.sum_congr rfl fun k hk => ?_
@@ -462,7 +420,7 @@ theorem intConv_zeroExt (h x : ℕ → ℂ) :
       ControlTheory.zeroExt ℂ ℂ (ControlTheory.causalConv h x) (n : ℤ)
     rw [intConv_zeroExt_nat, ControlTheory.zeroExt_apply_natCast]
   | negSucc n =>
-    have hn := intNegSucc_lt_zero n
+    have hn := Int.negSucc_lt_zero n
     rw [zeroExt_of_neg _ hn, intConv]
     calc
       _ = ∑' _ : ℤ, (0 : ℂ) := by
