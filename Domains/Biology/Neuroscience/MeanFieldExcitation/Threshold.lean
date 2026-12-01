@@ -41,8 +41,8 @@ namespace Domains.Biology.Neuroscience.MeanFieldExcitation
 open Set Filter Function Real
 open scoped Topology
 
-/-- For real connectivity `z` and response parameter `p`, the gain is `−z log(1 − p)`.
-It is positive in the mean-field model, where `z > 0` and `0 < p < 1`. -/
+/-- For a response probability `0 < p < 1` and positive mean connectivity `z > 0`,
+the gain of the excitation map is `−z log(1 − p)`, which is positive. -/
 @[expose] public noncomputable def gain (z p : ℝ) : ℝ := -z * log (1 - p)
 
 /-- At real gain `C` and state `q`, one update is `step C q = 1 − exp(−Cq)`. With
@@ -358,8 +358,8 @@ public theorem equilibrium_lower_bound {C r : ℝ} (hC : 0 < C) (hr : 0 < r)
   have he : -C * r < 1 - C := by nlinarith [congrArg (C * ·) hf]
   linarith [exp_lt_exp.mpr he]
 
-/-- The critical mean connectivity for a response probability `0 < p < 1` is
-`criticalConnectivity p = −1 / log(1 − p)`. The formula defines a real value for every real `p`. -/
+/-- For a response probability `0 < p < 1`, the critical mean connectivity is
+`criticalConnectivity p = −1 / log(1 − p)`. -/
 @[expose] public noncomputable def criticalConnectivity (p : ℝ) : ℝ := -1 / log (1 - p)
 
 /-- For `0 < p < 1`, put `b = −1 / log(1 − p)` and `C(z) = −z log(1 − p)`. Then
