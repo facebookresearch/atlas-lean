@@ -237,8 +237,9 @@ private theorem sum_mulVec {ι k l : Type*} [Fintype l]
     (∑ i ∈ s, M i) *ᵥ v = ∑ i ∈ s, M i *ᵥ v := by
   apply Matrix.sum_mulVec
 
-/-- In the model `y_i = X_i β + c_i 1 + u_i` with a nonempty set of periods, the within
-estimator equals truth plus noise term when the within Gram matrix is invertible. -/
+/-- In the model `y_i = X_i β + c_i 1 + u_i` with a nonempty set of periods, if the within Gram
+matrix is invertible, then
+`withinEstimator X y N ω = β + (withinGram X N ω)⁻¹ *ᵥ withinScore X u N ω`. -/
 theorem withinEstimator_eq_add {τ k Ω : Type*} [Fintype τ] [DecidableEq τ]
     [Nonempty τ] [Fintype k] [DecidableEq k]
     {X : ℕ → Ω → Matrix τ k ℝ} {y : ℕ → Ω → τ → ℝ} {c : ℕ → Ω → ℝ}

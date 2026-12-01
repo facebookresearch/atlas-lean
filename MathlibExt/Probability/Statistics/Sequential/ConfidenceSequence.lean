@@ -566,11 +566,13 @@ theorem bernoulli_null_lr_eProcess
       _ = 1 := hZ0mean
   exact ⟨hsup, hnonneg, hmean⟩
 
-/-- **Explicit Bernoulli anytime-valid confidence sequence.** For fixed
-reference `p0 ∈ (0,1)` and `0 < α < 1`, every interior null `θ` with iid Bernoulli(`θ.val`)
-data, given by strongly measurable observations `X i`, carries coverage `≥ 1 - α` through the
-inverted family. The conclusion is a confidence sequence over the interior subtype, not a
-claimed real-line interval. -/
+/-- **Explicit Bernoulli anytime-valid confidence sequence.** Fix a reference `p0 ∈ (0,1)` and
+`0 < α < 1`, and for `θ' ∈ (0,1)` let
+`Λₙ(θ') = ∏_{i ≤ n} bernoulliLik p0 (X i) / bernoulliLik θ' (X i)` be the likelihood ratio of
+`p0` against `θ'` (`bernoulliNullLR`). For every interior null `θ` with iid Bernoulli(`θ.val`)
+data, given by strongly measurable observations `X i`, with probability at least `1 - α`, for
+every `n`, `θ ∈ {θ' : Λₙ(θ') < 1/α}`. The conclusion is a confidence sequence over the interior
+subtype, not a claimed real-line interval. -/
 theorem bernoulli_anytime_coverage
     {Ω : Type u} {m0 : MeasurableSpace Ω} {X : ℕ → Ω → ℕ} {p0 : ℝ}
     (hp0 : p0 ∈ Set.Ioo (0 : ℝ) 1)

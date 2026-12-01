@@ -184,7 +184,8 @@ theorem measure_biUnion_le_card_mul {ι : Type*} (s : Finset ι) (A : ι → Set
       rw [Finset.sum_const, nsmul_eq_mul, ← ENNReal.ofReal_natCast,
         ← ENNReal.ofReal_mul (by positivity)]
 
-/-- For `α ≥ 0`, the level `α |H0| / m` is at most `α`. -/
+/-- For `α ≥ 0` and a set `H0 : Finset (Fin m)` of indices among `0, …, m - 1`, the level
+`α |H0| / m` is at most `α`; for `m = 0` it is `0`. -/
 theorem mul_card_div_le_alpha {α : ℝ} (hα : 0 ≤ α) (H0 : Finset (Fin m)) :
     α * H0.card / m ≤ α := by
   rcases Nat.eq_zero_or_pos m with rfl | hm
