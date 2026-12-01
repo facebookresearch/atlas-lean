@@ -19,7 +19,7 @@ $$
 
 for each $\delta\in(0,T)$. So the low-copy species equilibrate instantaneously to the Poisson stationary law of the complex-balanced fast subsystem, slaved to the current continuous concentrations.
 
-**Corollary 3.2.** If the scaled intensities admit two-sided bounds of the form $h_r(w)w^{\pi_c(y_r)}v^{\pi_d(y_r)}\le N^{-\beta_r}\lambda^N_r(v,\lfloor Nw\rfloor)\le\hat h_r(w)v^{\pi_d(y_r)}$ (automatic for suitably rescaled mass-action kinetics) and every complex contains at most one discrete species with coefficient $1$, the same conclusions hold without (A4) for all continuous $g$ of polynomial growth (time-averaged) and all bounded continuous $g$ (fixed times).
+**Corollary 3.2.** If, for some continuous positive functions $h_r,\hat h_r$, the scaled intensities satisfy the upper bound $N^{-\beta_r}\lambda^N_r(v,\lfloor Nw\rfloor)\le\hat h_r(w)v^{\pi_d(y_r)}$ (the source's (27)) for every reaction and the lower bound $N^{-\beta_r}\lambda^N_r(v,\lfloor Nw\rfloor)\ge h_r(w)w^{\pi_c(y_r)}v^{\pi_d(y_r)}$ (the source's (28)) for every fast reaction $y_r\to y_r'\in\mathcal{R}^*$ (the source's $\widetilde{\mathcal{R}}$) (automatic for suitably rescaled mass-action kinetics) and every complex contains at most one discrete species with coefficient $1$, the same conclusions hold without (A4) for all continuous $g$ of polynomial growth (time-averaged) and all bounded continuous $g$ (fixed times).
 
 ## Depends on
 

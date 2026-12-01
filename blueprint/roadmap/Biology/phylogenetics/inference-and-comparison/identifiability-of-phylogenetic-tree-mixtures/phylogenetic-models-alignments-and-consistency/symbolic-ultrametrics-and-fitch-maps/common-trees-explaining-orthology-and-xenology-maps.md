@@ -13,7 +13,7 @@ An edge labeling $\lambda:E(T)\to 2^N$ *explains* $\varepsilon:\mathcal L\to 2^N
 
 ## Proof sketch
 
-Both kinds of data are explained by refinements of their own least-resolved trees, so a common explanation exists exactly when the two cluster hierarchies are compatible, which means their union is again a hierarchy. Refining a tree never destroys the explanation of either map: vertex labels pass to the new lca's, and edge labels can be placed on any edge of the original path. Taking the coarsest common refinement gives uniqueness. Conditions (C) and (C1) are inherited by refinements in the right direction, so it is enough to check them on $T^*$. The complexity comes from building $T_\delta$ and $T_\varepsilon$ and testing pairwise compatibility of clusters.
+Both kinds of data are explained by refinements of their own least-resolved trees, so a common explanation exists exactly when the two cluster hierarchies are compatible, which means their union is again a hierarchy. Refining a tree never destroys the explanation of either map: vertex labels pass to the new lca's, and each edge label stays on the edge above the vertex with the same cluster, every new edge getting the empty label. Taking the coarsest common refinement gives uniqueness. Conditions (C) and (C1) are inherited by refinements in the right direction, so it is enough to check them on $T^*$. The complexity comes from building $T_\delta$ and $T_\varepsilon$ and testing pairwise compatibility of clusters.
 
 ## Sources
 

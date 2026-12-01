@@ -8,7 +8,7 @@ $$\mathbb{E}[D_{\ell,i}] = \left[{i \atop \ell}\right]\frac{2^\ell}{i!}, \qquad 
 
 $$\mathbb{E}[B_{k,i}] = \sum_{\ell=0}^{i} \left[{i \atop \ell}\right]\frac{2^\ell}{i!}\, \frac{e^{-\ell\mu}(\ell\mu)^k}{k!}, \qquad k \ge 0.$$
 
-In particular the expected MBD is the expected DD with each division class $\ell$ replaced by a $\mathrm{Pois}(\ell\mu)$ mass function, so it depends on the per-division mutation law only through its mean $\mu$.
+In particular, in this Poisson model the expected MBD is the expected DD with each division class $\ell$ replaced by a $\mathrm{Pois}(\ell\mu)$ mass function, so it is a function of $\mu$ alone. (The source's main text says that only the mean of the mutational distribution matters; its Supplement notes that the conversion fails for per-division laws of small support, and that a point mass at $\mu$ gives a rescaled DD.)
 
 ## Proof sketch
 
@@ -16,7 +16,7 @@ A cell with division count $\ell$ is picked with probability $D_{\ell,i}/(i+1)$ 
 
 $$\mathbb{E}[D_{\ell,i+1}] = \Big(1 - \tfrac{1}{i+1}\Big)\mathbb{E}[D_{\ell,i}] + \tfrac{2}{i+1}\mathbb{E}[D_{\ell-1,i}],$$
 
-which the Stirling recursion solves; summing uses $\sum_\ell \left[{i \atop \ell}\right] x^\ell = x(x+1)\cdots(x+i-1)$, giving $\sum_\ell \mathbb{E}[D_{\ell,i}] = (i+1)!/i! = i+1$. A cell with $\ell$ past divisions carries a sum of $\ell$ independent $\mathrm{Pois}(\mu)$ variables, i.e. a $\mathrm{Pois}(\ell\mu)$ burden independent of the tree shape; conditioning on the DD and using linearity gives the MBD formula. The shape of the MBD is therefore driven by lineage-level (tree) stochasticity rather than the per-division mutation distribution. With death probability $\delta = 1 - \beta > 0$, the same conversion applied to the first-order DD approximation $\mathbb{E}[D_{\ell,i}] \simeq \mathbb{E}[N_i]\, f(i,\ell)/\sum_{\ell'} f(i,\ell')$, $f(i,\ell) = \left[{i \atop \ell}\right]2^\ell(1-\delta/\beta)^{-\ell}$ (Proposition S5), gives the birth–death MBD.
+which the Stirling recursion solves; summing uses $\sum_\ell \left[{i \atop \ell}\right] x^\ell = x(x+1)\cdots(x+i-1)$, giving $\sum_\ell \mathbb{E}[D_{\ell,i}] = (i+1)!/i! = i+1$. A cell with $\ell$ past divisions carries a sum of $\ell$ independent $\mathrm{Pois}(\mu)$ variables, i.e. a $\mathrm{Pois}(\ell\mu)$ burden independent of the tree shape; conditioning on the DD and using linearity gives the MBD formula. In this Poisson model the expected MBD is therefore a function of $\mu$ alone, and its shape is driven by lineage-level (tree) stochasticity. With death probability $\delta = 1 - \beta > 0$, the same conversion applied to the first-order DD approximation $\mathbb{E}[D_{\ell,i}] \simeq \mathbb{E}[N_i]\, f(i,\ell)/\sum_{\ell'} f(i,\ell')$, $f(i,\ell) = \left[{i \atop \ell}\right]2^\ell(1-\delta/\beta)^{-\ell}$ (Proposition S5), gives the birth–death MBD.
 
 ## Sources
 
