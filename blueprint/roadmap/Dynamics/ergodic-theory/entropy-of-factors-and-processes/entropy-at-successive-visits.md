@@ -24,6 +24,7 @@ This calculation uses the entropy integral for an ergodic decomposition, not con
 
 ## Depends on
 
+- [First positive return map and its normalised section law](../return-maps-and-excursions/return-clock-and-section-law.md)
 - [Partition rate and system entropy](../kolmogorov-sinai-entropy/ks-entropy.md)
 - [Recurrence on the observation set](../ae-frequently-mem-of-mem.md)
 
