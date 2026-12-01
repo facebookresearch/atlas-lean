@@ -4,7 +4,7 @@ Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang, a complete discre
 
 $$G(n) = G(n+1)^{p^{-1}} = \{s \in G : s^p \in G(n+1)\},$$
 
-each $G(n)$ being an open normal subgroup of $G$ (Fontaine–Ouyang treat the quotients $G/G(n)$ as Galois groups of finite subextensions). Let $G^v$ be the ramification groups in the upper numbering of [Upper numbering of ramification groups](../../../../../discriminants-ramification/upper-numbering-of-ramification-groups.md), $G_u$ those in the lower numbering of a finite quotient, and for the group $Q$ of a finite subextension put $v_Q = \inf\{v \ge 0 : Q^v = 1\}$ and $u_Q = \inf\{u \ge 0 : Q_u = 1\}$ ((1.56)–(1.57)). Put
+each $G(n)$ being an open normal subgroup of $G$ (Fontaine–Ouyang treat the quotients $G/G(n)$ as Galois groups of finite subextensions). Let $G^v$ be the ramification groups in the upper numbering of [Upper numbering of an infinite Galois extension of a local field](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-of-an-infinite-galois-extension.md), $G_u$ those in the lower numbering of a finite quotient, and for the group $Q$ of a finite subextension put $v_Q = \inf\{v \ge 0 : Q^v = 1\}$ and $u_Q = \inf\{u \ge 0 : Q_u = 1\}$ ((1.56)–(1.57)). Put
 
 $$\Psi_n = \Psi_{G/G(n)}, \quad v_n = v_{G/G(n)}, \quad u_n = u_{G/G(n)} = \Psi_n(v_n), \quad e_n = e_{G(n)}, \qquad (1.61)$$
 
@@ -18,11 +18,13 @@ $$v_{G(n)/G(n+r)} = u_n + (v_{n+r} - v_n)(G : G(n)). \qquad (1.64)$$
 
 ## Depends on
 
-- [Upper numbering of ramification groups](../../../../../discriminants-ramification/upper-numbering-of-ramification-groups.md), for the upper and lower numbering of $G$, of $G(n)$ and of the finite quotients
+- [Upper numbering of an infinite Galois extension of a local field](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-of-an-infinite-galois-extension.md), for the upper numbering of $G$, of $G(n)$ and of the finite quotients
+- [The Herbrand function of a finite Galois extension of local fields](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/the-herbrand-function.md), for the lower numbering of the finite quotients
 
 ## Proof depends on
 
-- [Upper numbering of ramification groups](../../../../../discriminants-ramification/upper-numbering-of-ramification-groups.md), for $G^v \cap H = H^{\Psi_{G/H}(v)}$ for an open normal subgroup $H$ (Fontaine–Ouyang, Proposition 1.74 (1)) and for $\Psi_n(v) = \Psi_n(v_n) + \int_{v_n}^{v} (G : G(n))\,dw$ when $G^w \subseteq G(n)$ for $w > v_n$ ((1.44))
+- [Upper numbering of an infinite Galois extension under subgroups and quotients](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-of-infinite-extensions-under-subgroups-and-quotients.md), for $G^v \cap H = H^{\Psi_{G/H}(v)}$ for an open normal subgroup $H$ (Fontaine–Ouyang, Proposition 1.74 (1))
+- [Upper numbering of the ramification groups of a finite Galois extension](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-of-a-finite-galois-extension.md), for $\Psi_n(v) = \Psi_n(v_n) + \int_{v_n}^{v} (G : G(n))\,dw$ when $G^w \subseteq G(n)$ for $w > v_n$ ((1.44))
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Lower bound for the lower ramification break of a small abelian p-extension
 
-Let $K$, $L$, $G$, $e_G$, $v_G$ and $G[n]$ be as on [Largest upper ramification break of a finite abelian p-extension](largest-upper-break-of-a-finite-abelian-p-extension.md), and with the lower numbering $G_u$ of [Upper numbering of ramification groups](../../../../../discriminants-ramification/upper-numbering-of-ramification-groups.md) put
+Let $K$, $L$, $G$, $e_G$, $v_G$ and $G[n]$ be as on [Largest upper ramification break of a finite abelian p-extension](largest-upper-break-of-a-finite-abelian-p-extension.md), and with the lower numbering $G_u$ of [The Herbrand function of a finite Galois extension of local fields](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/the-herbrand-function.md) put
 
 $$u_G = \inf\{u \ge 0 : G_u = 1\}, \qquad (1.57)$$
 
@@ -13,11 +13,12 @@ Fontaine–Ouyang print the right-hand side of (1.60) with $u_{G/G[p]}$; their p
 ## Depends on
 
 - [Largest upper ramification break of a finite abelian p-extension](largest-upper-break-of-a-finite-abelian-p-extension.md), for $v_G$
-- [Upper numbering of ramification groups](../../../../../discriminants-ramification/upper-numbering-of-ramification-groups.md), for $G_u$ and $\psi_{L/K}$
+- [The Herbrand function of a finite Galois extension of local fields](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/the-herbrand-function.md), for $G_u$
+- [Properties of the Herbrand function](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/properties-of-the-herbrand-function.md), for $\psi_{L/K}$
 
 ## Proof depends on
 
-- [Upper numbering of ramification groups](../../../../../discriminants-ramification/upper-numbering-of-ramification-groups.md), for $\psi_{L/K}(v) = \int_0^v (G^0 : G^w)\,dw$ ((1.44)), which gives (1.58) and the lower bound $u_G \ge (v_G - p^{-1}v_G - \varepsilon)(G : G^{p^{-1}v_G + \varepsilon})$
+- [Upper numbering of the ramification groups of a finite Galois extension](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-of-a-finite-galois-extension.md), for $\psi_{L/K}(v) = \int_0^v (G^0 : G^w)\,dw$ ((1.44)), which gives (1.58) and the lower bound $u_G \ge (v_G - p^{-1}v_G - \varepsilon)(G : G^{p^{-1}v_G + \varepsilon})$
 - [p-th powers of the upper ramification groups of a finite abelian p-extension](p-th-powers-of-upper-ramification-groups.md), for $(G^{p^{-1}v_G + \varepsilon})^p = 1$, so that $G^{p^{-1}v_G + \varepsilon} \subseteq G[p]$
 - [Largest upper ramification break of a finite abelian p-extension](largest-upper-break-of-a-finite-abelian-p-extension.md), for $v_G \ge p^m v_{G/G[p^m]}$ (clause 1)
 

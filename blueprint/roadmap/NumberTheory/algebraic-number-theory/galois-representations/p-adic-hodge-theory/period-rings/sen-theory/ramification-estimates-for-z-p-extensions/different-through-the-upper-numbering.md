@@ -1,6 +1,6 @@
 # The different through the ramification groups
 
-Let $L/K$ be a finite Galois extension of local fields (complete discretely valued fields whose residue fields are perfect of characteristic $p > 0$) with group $G$, normalized valuations $v_L$ and $v_K$ (so that $v_K = v_L/|G_0|$ on $L$), ramification groups $G_i$ in the lower numbering, and $G_u$ ($u \ge -1$ real) and $G^v$ ($v \ge -1$) as on [Upper numbering of ramification groups](../../../../../discriminants-ramification/upper-numbering-of-ramification-groups.md). Fix $x \in \mathcal{O}_L$ generating $\mathcal{O}_L$ as an $\mathcal{O}_K$-algebra, and for $s \in G$, $s \ne 1$, put $i_G(s) = v_L(s(x) - x)$, so that $s \in G_i$ if and only if $i_G(s) \ge i + 1$. Then
+Let $L/K$ be a finite Galois extension of local fields (complete discretely valued fields whose residue fields are perfect of characteristic $p > 0$) with group $G$, normalized valuations $v_L$ and $v_K$ (so that $v_K = v_L/|G_0|$ on $L$), ramification groups $G_i$ in the lower numbering, $G_u$ ($u \ge -1$ real) as on [The Herbrand function of a finite Galois extension of local fields](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/the-herbrand-function.md), and $G^v$ ($v \ge -1$) as on [Upper numbering of the ramification groups of a finite Galois extension](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-of-a-finite-galois-extension.md). Fix $x \in \mathcal{O}_L$ generating $\mathcal{O}_L$ as an $\mathcal{O}_K$-algebra, and for $s \in G$, $s \ne 1$, put $i_G(s) = v_L(s(x) - x)$, so that $s \in G_i$ if and only if $i_G(s) \ge i + 1$. Then
 
 $$v_L(\mathfrak{D}_{L/K}) = \sum_{s \ne 1} i_G(s) = \sum_{i=0}^{\infty} (|G_i| - 1) = \int_{-1}^{\infty} (|G_u| - 1)\,du = |G_0| \int_{-1}^{\infty} (1 - |G^v|^{-1})\,dv, \qquad (1.53)$$
 
@@ -12,14 +12,16 @@ The first equality is Fontaine–Ouyang's Proposition 1.80: if $L = K[x]$ with $
 
 ## Depends on
 
-- [Ramification groups of local fields](../../../../../discriminants-ramification/ramification-groups-of-local-fields.md), for the groups $G_i$
-- [Upper numbering of ramification groups](../../../../../discriminants-ramification/upper-numbering-of-ramification-groups.md), for $G_u$ and $G^v$
+- [Ramification groups of a finite Galois extension of local fields](../../../../../../../RingTheory/ramification/ramification-groups-in-the-lower-numbering/ramification-groups-of-a-finite-galois-extension.md), for the groups $G_i$
+- [The Herbrand function of a finite Galois extension of local fields](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/the-herbrand-function.md), for $G_u$
+- [Upper numbering of the ramification groups of a finite Galois extension](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-of-a-finite-galois-extension.md), for $G^v$
 
 ## Proof depends on
 
 - [Monogenicity of extensions with separable residue field extension](../../../../../../../RingTheory/ramification/monogenic-extensions-of-discrete-valuation-rings/exists-adjoin-eq-top-of-separable-residu.md), for the generator $x$ of $\mathcal{O}_L$ over $\mathcal{O}_K$ (the residue extension is separable as the residue field of $K$ is perfect)
-- [Ramification groups of local fields](../../../../../discriminants-ramification/ramification-groups-of-local-fields.md), for $s \in G_i \iff v_L(s(x) - x) \ge i + 1$ when $x$ generates $\mathcal{O}_L$, which gives the second and third equalities of (1.53)
-- [Upper numbering of ramification groups](../../../../../discriminants-ramification/upper-numbering-of-ramification-groups.md), for $\varphi_{L/K}'(u) = (G_0 : G_u)^{-1}$ off the integers and $G^{\varphi_{L/K}(u)} = G_u$, in the change of variables of the last equality of (1.53)
+- [Ramification groups through a generator of the ring of integers](../../../../../../../RingTheory/ramification/ramification-groups-in-the-lower-numbering/ramification-groups-through-a-generator.md), for $s \in G_i \iff v_L(s(x) - x) \ge i + 1$ when $x$ generates $\mathcal{O}_L$, which gives the second and third equalities of (1.53)
+- [Properties of the Herbrand function](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/properties-of-the-herbrand-function.md), for $\varphi_{L/K}'(u) = (G_0 : G_u)^{-1}$ off the integers, in the change of variables of the last equality of (1.53)
+- [Upper numbering of the ramification groups of a finite Galois extension](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-of-a-finite-galois-extension.md), for $G^{\varphi_{L/K}(u)} = G_u$, in the same change of variables
 
 ## Sources
 
