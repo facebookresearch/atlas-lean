@@ -42,8 +42,8 @@ variable that is not identically zero on the parameter disc, since it does not v
 countable set in a disc is path-connected. The statements in dimension `≥ 2` follow
 from the Hartogs extension theorem of this library
 (`MathlibExt.Analysis.Complex.HartogsWanted.hartogs_extension`), applied to the inverse of `f`
-around the zero set, using that a punctured ball and the complement of a closed ball are connected
-in real dimension `≥ 2`.
+around the zero set, using that a punctured ball of positive radius and the complement of a closed
+ball are connected in real dimension `≥ 2`.
 
 ## Main declarations
 
@@ -131,8 +131,10 @@ theorem subset_closure_setOf_ne_zero (hU : IsOpen U) (hUc : IsPreconnected U)
 
 omit [FiniteDimensional ℂ E] in
 /-- Two points of a ball where `f` does not vanish, in the ball of a quarter of the radius, can be
-joined by a path avoiding the zeros of `f` in the larger ball: along the complex line through the
-two points, the zeros of `f` form a countable set. -/
+joined by a path avoiding the zeros of `f` in the larger ball. On the complex line
+`t ↦ x + t (y - x)` through the two points, the parameters `t` of the disc `|t| < 3 / 2` at which
+`f` vanishes form a countable set, since the restriction of `f` is holomorphic on that disc and
+nonzero at `t = 0` (the point `x`). -/
 private theorem joinedIn_setOf_ne_zero_of_mem_ball (hf : DifferentiableOn ℂ f U) {z : E} {R : ℝ}
     (hR : ball z R ⊆ U) {x y : E} (hx : x ∈ ball z (R / 4)) (hy : y ∈ ball z (R / 4))
     (hfx : f x ≠ 0) (hfy : f y ≠ 0) : JoinedIn {w | w ∈ U ∧ f w ≠ 0} x y := by
@@ -251,9 +253,9 @@ private theorem one_lt_rank_euclideanSpace (hm : 1 ≤ m) :
   rw [← Module.finrank_eq_rank, finrank_real_of_complex, finrank_euclideanSpace_fin]
   exact_mod_cast (by omega : 1 < 2 * m)
 
-/-- If `g` is holomorphic on an open subset `V` of `EuclideanSpace ℂ (Fin m)`, `m ≥ 2`, with the
-inverse of `g` holomorphic on `V \ K`, then `g` does not vanish on `V`, provided `V` is connected,
-`K ⊆ V` compact and `V \ K` connected. -/
+/-- If `g` is holomorphic on an open subset `V` of `EuclideanSpace ℂ (Fin m)`, `m ≥ 2`, and `g` is
+nonzero on `V \ K`, then `g` does not vanish on `V`, provided `V` is connected, `K ⊆ V` compact
+and `V \ K` connected. (The inverse of `g`, holomorphic on `V \ K`, extends across `K`.) -/
 private theorem ne_zero_of_hartogs (hm : 2 ≤ m) {V K : Set (EuclideanSpace ℂ (Fin m))}
     (hV : IsOpen V) (hVc : IsConnected V) (hK : IsCompact K) (hKV : K ⊆ V)
     (hVK : IsConnected (V \ K)) {g : EuclideanSpace ℂ (Fin m) → ℂ} (hg : DifferentiableOn ℂ g V)
