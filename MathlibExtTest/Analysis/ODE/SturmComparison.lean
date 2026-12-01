@@ -16,8 +16,8 @@ public import MathlibExt.Analysis.ODE.SturmComparison
 # Tests for Sturm-type comparison for squared norms
 
 The curve `J (s) = s` in `ℝ` (`w = s ^ 2`, `ψ = s`, `P = 1`) compared with `σ (s) = s` (`κ = 0`),
-where both bounds are equalities; and the strict upper bound `sin t ^ 2 ≤ t ^ 2` on `(0, π)`, from
-`w = sin ^ 2`, `ψ = sin cos`, `σ (s) = s`.
+where both bounds are equalities; and the upper bound `sin t ^ 2 ≤ t ^ 2` on `(0, π)`, a case where
+it is not attained, from `w = sin ^ 2`, `ψ = sin cos`, `σ (s) = s`.
 -/
 
 @[expose] public section
@@ -51,11 +51,11 @@ example : MonotoneOn (fun s : ℝ ↦ s ^ 2 / id s ^ 2) (Ioo 0 1) :=
   monotoneOn_div_sq_of_energy_inequality (ψ := id) (P := fun _ ↦ 1) (E := fun _ ↦ 1)
     (τ := fun _ ↦ 1) (κ := 0) (fun s _ ↦ hasDerivAt_sq' s) (fun s _ ↦ hasDerivAt_id s)
     (fun s _ ↦ hasDerivAt_id s) (fun s _ ↦ by simpa using hasDerivAt_const s (1 : ℝ))
-    (hasDerivAt_sq' 0).continuousAt.continuousWithinAt continuousWithinAt_const (by simp) rfl
+    (hasDerivAt_sq' 0).continuousAt.continuousWithinAt continuousWithinAt_const (by simp)
     (fun s hs ↦ hs.1) (fun s hs ↦ by have := hs.1; positivity) (fun s _ ↦ by simp)
     (fun s _ ↦ by simp)
 
--- A strict case of the upper bound: `sin t ^ 2 ≤ t ^ 2` on `(0, π)`.
+-- A case where the upper bound is not attained: `sin t ^ 2 ≤ t ^ 2` on `(0, π)`.
 example (t : ℝ) (ht : t ∈ Ioo 0 Real.pi) : Real.sin t ^ 2 ≤ t ^ 2 := by
   have hw : ∀ s, HasDerivAt (fun s ↦ Real.sin s ^ 2) (2 * (Real.sin s * Real.cos s)) s :=
     fun s ↦ by

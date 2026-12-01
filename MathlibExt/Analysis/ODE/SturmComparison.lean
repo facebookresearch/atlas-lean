@@ -33,7 +33,8 @@ satisfy `σ' = τ` on `(0, b)`, have right derivative `τ (0) = 1` at `0`, `σ (
   field provides (`E = ‖J'‖ ^ 2`).
 * `antitoneOn_div_sq_of_mul_sub_mul_nonpos`: if `σ ψ - τ w ≤ 0` on `(0, b)`, then `w / σ ^ 2` is
   antitone on `(0, b)`; `le_sq_mul_of_mul_sub_mul_nonpos` deduces `w (t) ≤ σ (t) ^ 2 P (0)`.
-* `tendsto_div_sq_nhdsGT_zero_of_hasDerivWithinAt`: `w (s) / σ (s) ^ 2 → P (0)` as `s → 0⁺`.
+* `tendsto_div_sq_nhdsGT_zero_of_hasDerivWithinAt`: for `0 < b`, `w (s) / σ (s) ^ 2 → P (0)` as
+  `s → 0⁺`.
 
 These are scalar inputs for a Jacobi field comparison (a Rauch-type comparison); the proofs are
 real analysis only.
@@ -53,12 +54,11 @@ variable {w ψ P E σ τ : ℝ → ℝ} {κ b : ℝ}
 
 /-- **Second-order behaviour at `0`.** Let `0 < b`, let `w' = 2 ψ` on `(0, b)` with `w` continuous
 from the right at `0`, let `ψ` have right derivative `P (0)` at `0` and `σ` right derivative `1` at
-`0`, with `w (0) = ψ (0) = σ (0) = 0` and `σ ≠ 0` on `(0, b)`. Then `w (s) / σ (s) ^ 2 → P (0)` as
-`s → 0⁺`. -/
+`0`, with `w (0) = ψ (0) = σ (0) = 0`. Then `w (s) / σ (s) ^ 2 → P (0)` as `s → 0⁺`. -/
 theorem tendsto_div_sq_nhdsGT_zero_of_hasDerivWithinAt (hb : 0 < b)
     (hw : ∀ s ∈ Ioo 0 b, HasDerivAt w (2 * ψ s) s) (hw₀ : ContinuousWithinAt w (Ici 0) 0)
     (hψ₀ : HasDerivWithinAt ψ (P 0) (Ici 0) 0) (hσ₀ : HasDerivWithinAt σ 1 (Ici 0) 0)
-    (hw0 : w 0 = 0) (hψ0 : ψ 0 = 0) (hσ0 : σ 0 = 0) (hσne : ∀ s ∈ Ioo 0 b, σ s ≠ 0) :
+    (hw0 : w 0 = 0) (hψ0 : ψ 0 = 0) (hσ0 : σ 0 = 0) :
     Tendsto (fun s ↦ w s / σ s ^ 2) (𝓝[>] 0) (𝓝 (P 0)) := by
   -- `w (s) / s ^ 2 → P 0` by l'Hôpital's rule
   have hψs : Tendsto (fun s ↦ ψ s / s) (𝓝[>] 0) (𝓝 (P 0)) := by
@@ -89,10 +89,10 @@ theorem tendsto_div_sq_nhdsGT_zero_of_hasDerivWithinAt (hb : 0 < b)
   have h := hws.div (hσs.pow 2) (by norm_num)
   rw [one_pow, div_one] at h
   refine h.congr' ?_
-  filter_upwards [self_mem_nhdsWithin, Ioo_mem_nhdsGT hb] with s (hs : 0 < s) hsb
-  have := hσne s hsb
+  -- the identity holds for every `s ≠ 0`, also where `σ s = 0` (both sides are then `0`)
+  filter_upwards [self_mem_nhdsWithin] with s (hs : 0 < s)
   simp only [Pi.div_apply]
-  field_simp
+  rw [div_pow, div_div_div_cancel_right₀ (pow_ne_zero 2 hs.ne')]
 
 /-- Derivative of `w / σ ^ 2` where `σ ≠ 0`: it is `2 (σ ψ - τ w) / σ ^ 3`. -/
 private lemma hasDerivAt_div_sq {s : ℝ} (hw : HasDerivAt w (2 * ψ s) s)
@@ -104,15 +104,15 @@ private lemma hasDerivAt_div_sq {s : ℝ} (hw : HasDerivAt w (2 * ψ s) s)
   ring
 
 /-- **Monotone ratio under an energy inequality.** Let `w' = 2 ψ`, `ψ' = P`, `σ' = τ` and
-`τ' = -κ σ` on `(0, b)`, with `w` and `τ` continuous from the right at `0`, `w (0) = 0`,
-`τ (0) = 1`, `σ > 0` and `w > 0` on `(0, b)`. If for some `E` the inequalities `ψ ^ 2 ≤ w E` and
+`τ' = -κ σ` on `(0, b)`, with `w` and `τ` continuous from the right at `0`, `w (0) = 0`, `σ > 0`
+and `w > 0` on `(0, b)`. If for some `E` the inequalities `ψ ^ 2 ≤ w E` and
 `E - κ w ≤ P` hold on `(0, b)` (together equivalent to `ψ ^ 2 ≤ w (P + κ w)`, since `w > 0`), then
 `w / σ ^ 2` is monotone on `(0, b)`. -/
 theorem monotoneOn_div_sq_of_energy_inequality
     (hw : ∀ s ∈ Ioo 0 b, HasDerivAt w (2 * ψ s) s) (hψ : ∀ s ∈ Ioo 0 b, HasDerivAt ψ (P s) s)
     (hσ : ∀ s ∈ Ioo 0 b, HasDerivAt σ (τ s) s) (hτ : ∀ s ∈ Ioo 0 b, HasDerivAt τ (-κ * σ s) s)
     (hw₀ : ContinuousWithinAt w (Ici 0) 0) (hτ₀ : ContinuousWithinAt τ (Ici 0) 0)
-    (hw0 : w 0 = 0) (hτ0 : τ 0 = 1) (hσpos : ∀ s ∈ Ioo 0 b, 0 < σ s)
+    (hw0 : w 0 = 0) (hσpos : ∀ s ∈ Ioo 0 b, 0 < σ s)
     (hwpos : ∀ s ∈ Ioo 0 b, 0 < w s) (hcs : ∀ s ∈ Ioo 0 b, ψ s ^ 2 ≤ w s * E s)
     (hP : ∀ s ∈ Ioo 0 b, E s - κ * w s ≤ P s) :
     MonotoneOn (fun s ↦ w s / σ s ^ 2) (Ioo 0 b) := by
@@ -166,9 +166,7 @@ theorem monotoneOn_div_sq_of_energy_inequality
       rwa [div_le_iff₀ hr] at h
     -- near `0`, `τ √w < -c`
     have hτw : Tendsto (fun s ↦ τ s * √(w s)) (𝓝[>] 0) (𝓝 0) := by
-      have hτc : Tendsto τ (𝓝[>] 0) (𝓝 1) := by
-        have := (hτ₀.mono Ioi_subset_Ici_self).tendsto
-        rwa [hτ0] at this
+      have hτc : Tendsto τ (𝓝[>] 0) (𝓝 (τ 0)) := (hτ₀.mono Ioi_subset_Ici_self).tendsto
       have hwc : Tendsto (fun s ↦ √(w s)) (𝓝[>] 0) (𝓝 0) := by
         have := (Real.continuous_sqrt.continuousAt.comp_continuousWithinAt
           (hw₀.mono Ioi_subset_Ici_self)).tendsto
@@ -232,10 +230,10 @@ theorem sq_mul_le_of_energy_inequality
     (hcs : ∀ s ∈ Ioo 0 b, ψ s ^ 2 ≤ w s * E s) (hP : ∀ s ∈ Ioo 0 b, E s - κ * w s ≤ P s) :
     ∀ t ∈ Ioo 0 b, σ t ^ 2 * P 0 ≤ w t := by
   intro t ht
-  have hmono := monotoneOn_div_sq_of_energy_inequality hw hψ hσ hτ hw₀ hτ₀ hw0 hτ0 hσpos hwpos
+  have hmono := monotoneOn_div_sq_of_energy_inequality hw hψ hσ hτ hw₀ hτ₀ hw0 hσpos hwpos
     hcs hP
   have hlim := tendsto_div_sq_nhdsGT_zero_of_hasDerivWithinAt (ht.1.trans ht.2) hw hw₀ hψ₀
-    (hτ0 ▸ hσ₀) hw0 hψ0 hσ0 fun s hs ↦ (hσpos s hs).ne'
+    (hτ0 ▸ hσ₀) hw0 hψ0 hσ0
   have hle : P 0 ≤ w t / σ t ^ 2 := by
     refine le_of_tendsto hlim ?_
     filter_upwards [Ioo_mem_nhdsGT ht.1] with s hs
@@ -272,7 +270,7 @@ theorem le_sq_mul_of_mul_sub_mul_nonpos (hw : ∀ s ∈ Ioo 0 b, HasDerivAt w (2
   intro t ht
   have hanti := antitoneOn_div_sq_of_mul_sub_mul_nonpos hw hσ hσpos hA
   have hlim := tendsto_div_sq_nhdsGT_zero_of_hasDerivWithinAt (ht.1.trans ht.2) hw hw₀ hψ₀
-    (hτ0 ▸ hσ₀) hw0 hψ0 hσ0 fun s hs ↦ (hσpos s hs).ne'
+    (hτ0 ▸ hσ₀) hw0 hψ0 hσ0
   have hle : w t / σ t ^ 2 ≤ P 0 := by
     refine ge_of_tendsto hlim ?_
     filter_upwards [Ioo_mem_nhdsGT ht.1] with s hs
