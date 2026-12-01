@@ -8,7 +8,7 @@ $$
 S(w, A) = \max_{\sigma \in E(w, A)} \mathbb{E}_{F(\sigma)}\Bigl[v(y) - \sum_a \sigma(a) \sum_i c_i(a_i)\Bigr], \qquad V(w, A) = \max_{\sigma \in E(w, A)} \mathbb{E}_{F(\sigma)}\Bigl[v(y) - \sum_i w_i(y)\Bigr];
 $$
 
-the contract's *surplus guarantee* and *profit guarantee* are $S(w) = \inf_{A \supseteq A^0} S(w, A)$ and $V(w) = \inf_{A \supseteq A^0} V(w, A)$.
+$E(w, A)$ is nonempty by Nash's theorem and compact, being the closed subset of a finite product of simplices cut out by finitely many continuous weak inequalities, and the objectives are continuous in $\sigma$, so the maxima exist. The contract's *surplus guarantee* and *profit guarantee* are $S(w) = \inf_{A \supseteq A^0} S(w, A)$ and $V(w) = \inf_{A \supseteq A^0} V(w, A)$.
 
 A contract *aligns the agents' interests* if for all agents $i, j$ and all distributions $F, G$ on $Y$, $\mathbb{E}_F[w_i(y)] > \mathbb{E}_G[w_i(y)]$ implies $\mathbb{E}_F[w_j(y)] \ge \mathbb{E}_G[w_j(y)]$.
 

@@ -4,7 +4,7 @@ Let $X$ be a real normed space with dual $X^*$, let $f : X \to (-\infty, \infty]
 
 $$\partial_\varepsilon f(x) = \{x^* \in X^* : f(z) \ge f(x) - \varepsilon + \langle z - x, x^* \rangle \text{ for all } z \in X\}.$$
 
-Its elements are the *ε-subgradients*, or approximate subgradients, of $f$ at $x$. Each $\partial_\varepsilon f(x)$ is a weak\* closed convex subset of $X^*$, it shrinks as $\varepsilon$ decreases, and the intersection over all $\varepsilon > 0$ is the subdifferential $\partial f(x)$. The source works in a real locally convex Hausdorff space; here $X$ is normed, as on the subdifferential page.
+Its elements are the *ε-subgradients*, or approximate subgradients, of $f$ at $x$. Each $\partial_\varepsilon f(x)$ is the intersection, over the $z$ with $f(z) < \infty$, of the weak\*-closed half-spaces $\{x^* : \langle z - x, x^* \rangle \le f(z) - f(x) + \varepsilon\}$, so it is a weak\* closed convex subset of $X^*$; these sets shrink as $\varepsilon$ decreases, and letting $\varepsilon \downarrow 0$ in each inequality shows that their intersection over all $\varepsilon > 0$ is the subdifferential $\partial f(x)$. The source works in a real locally convex Hausdorff space; here $X$ is normed, as on the subdifferential page.
 
 ## Depends on
 
