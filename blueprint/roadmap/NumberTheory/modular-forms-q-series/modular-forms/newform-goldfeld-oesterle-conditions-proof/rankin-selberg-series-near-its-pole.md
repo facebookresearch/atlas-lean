@@ -38,8 +38,8 @@ This node is still to be broken down. A good expansion states and links, each wi
 
 ## Depends on
 
-- [Cusp form](../cusp-form.md), for cusp forms of weight $2$
-- [Congruence subgroup $\Gamma_0(N)$](../congruence-subgroup-gamma0.md)
+- [Cusp form](../modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for cusp forms of weight $2$
+- [Congruence subgroup $\Gamma_0(N)$](../modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
 
 ## Proof depends on
 
