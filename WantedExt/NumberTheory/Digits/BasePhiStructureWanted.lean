@@ -41,7 +41,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 
-
 /-- **Generalized Beatty sequence.** Let $\varphi$ be the golden ratio. For integers $p, q, r$, the
 generalized Beatty sequence $V(p, q, r)$ is the integer sequence defined for every natural number
 $n$, including $n = 0$, by $V(p, q, r)(n) = p\lfloor n\varphi \rfloor + qn + r$.
@@ -200,7 +199,6 @@ Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
 public theorem_wanted basePhi_no_end_block_one_zeros_one (m : ℕ) (hm : 2 ≤ m) (N : ℕ)
     (S : Finset ℤ) (hS : IsBasePhiExpansion N S) :
     ¬ HasDigitBlock S (2 * m + 1) (1 :: List.replicate (2 * m) 0 ++ [1])
-
 
 
 /-- **Lucas numbers from Fibonacci numbers.** For every natural number $n$,
