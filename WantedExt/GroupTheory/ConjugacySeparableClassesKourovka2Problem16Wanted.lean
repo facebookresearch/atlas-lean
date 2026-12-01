@@ -39,9 +39,9 @@ normal of finite index, written as `g x g⁻¹ y⁻¹ ∈ N` for some `g`) are c
 is `IsPolycyclic` of `GroupClassesShared`: a finite subnormal series with cyclic factors. (b) is
 stated for free soluble groups `F_r / F_r^{(l)}` of finite rank `r` and every derived length `l`.
 (c) is `GLₙ(ℤ)` for every `n`; (d) finitely generated subgroups of `GLₙ(K)` over a field `K : Type`;
-(e) finitely generated groups with `derivedSeries G 2 = ⊥`. `IsConjugacySeparable` is the shared
-definition in `WantedExt/GroupTheory/KourovkaNotebookShared.lean`; `FreeSolubleGroup` is that of the
-Kourovka 1.89 entry, reused here.
+(e) finitely generated groups with `Subgroup.derivedSeries G 2 = ⊥`. `IsConjugacySeparable` is the
+shared definition in `WantedExt/GroupTheory/KourovkaNotebookShared.lean`; `FreeSolubleGroup` is that
+of the Kourovka 1.89 entry, reused here.
 -/
 
 open MathlibExt.GroupTheory.KourovkaNotebookShared

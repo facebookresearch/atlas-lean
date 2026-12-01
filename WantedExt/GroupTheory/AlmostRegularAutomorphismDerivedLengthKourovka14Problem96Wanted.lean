@@ -31,8 +31,8 @@ Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Pro
 Khukhro). UnsolvedMath record UM-00701080 (`KOU-14.96`), dataset ulamai/UnsolvedMath v1.8.0.
 
 "Bounded in terms of" is made explicit by functions `f(p, n, m)` and `g(m)` chosen before `P`, so
-the derived-length bound depends on `m` only. Derived length at most `g(m)` is `derivedSeries H (g
-m) = ⊥`; the fixed points of `φ` are the `x` with `φ x = x`.
+the derived-length bound depends on `m` only. Derived length at most `g(m)` is
+`Subgroup.derivedSeries H (g m) = ⊥`; the fixed points of `φ` are the `x` with `φ x = x`.
 -/
 
 /-- **Bounded-index subgroups of bounded derived length (Kourovka 14.96).** The proposition that
