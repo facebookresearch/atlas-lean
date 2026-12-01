@@ -43,6 +43,12 @@ Moving the letters across the pairing reverses the word and exchanges `p` and `y
 * Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
   pp. 1–41, Theorem 4 (SZ generating series) and Theorem 5 (word and block formulations
   of SZ duality).
+* Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
+  Proposition 12 (ii), p. 23, for the evaluation identity $\zeta_q^{\mathrm{OOZ}} =
+  \zeta_q^{\mathrm{SZ}} \circ V$ on indices that are empty or start with a positive entry.
+* Kurusch Ebrahimi-Fard, Dominique Manchon, and Johannes Singer,
+  *Duality and (q-)multiple zeta values*, Advances in Mathematics 298 (2016), pp. 254–285,
+  Proposition 5.7 (3), credited by Brindle for the evaluation identity.
 * Benjamin Brindle, *Dualities of q-analogs of multiple zeta values*, Master's thesis,
   University of Hamburg (2021), Theorem 2.9 (the source of Theorem 4).
 * Jianqiang Zhao, *Uniform Approach to Double Shuffle and Duality Relations of Various
@@ -296,6 +302,9 @@ public noncomputable def oozToSZ : List ℕ → (List ℕ →₀ ℚ)
   | a :: k => ∑ n ∈ Finset.Icc 1 a,
       (((a - 1).choose (n - 1) : ℕ) : ℚ) • (oozToSZTail k).mapDomain (List.cons n)
 
+/-- **The map $V$ fixes the empty index.** Its image is the empty index with coefficient $1$. -/
+public theorem oozToSZ_nil : oozToSZ [] = Finsupp.single [] 1 := rfl
+
 /-- **The map $V$ fixes $py$.** The map $V$ from OOZ to SZ words sends the word $py$ (the index
 $(1)$) to itself with coefficient $1$: $V(py) = py$.
 
@@ -511,7 +520,7 @@ private lemma eval_tail (ks : List ℕ) (M : ℕ) :
 private lemma conversion (k : List ℕ) (hk : ∀ a ∈ k.head?, 1 ≤ a) :
     Finsupp.linearCombination ℚ szQMZV (oozToSZ k) = oozQMZV k := by
   cases k with
-  | nil => simp [oozToSZ, szQMZV_nil, oozQMZV_nil]
+  | nil => simp [oozToSZ_nil, szQMZV_nil, oozQMZV_nil]
   | cons a ks =>
     obtain ⟨b, rfl⟩ : ∃ b, a = b + 1 := by
       have := hk a (by simp)
@@ -577,6 +586,19 @@ private lemma szWord_szBlockIndex_dual (kd : List (ℕ × ℕ))
   rw [szWord_szBlockIndex kd (fun p hp => (hkd p hp).2), szWord_szBlockIndex _ hd]
   simp [-List.map_reverse, List.reverse_flatMap, List.map_flatMap, List.flatMap_map,
     Function.comp_def]
+
+/-- **OOZ-qMZVs via SZ-qMZVs.** Write $\zeta_q^{\mathrm{OOZ}}$ and $\zeta_q^{\mathrm{SZ}}$ for the
+Ohno–Okuda–Zudilin and Schlesinger–Zudilin qMZVs. Let $k = (k_1, \dots, k_r)$ be an index of
+natural numbers that is empty or has $k_1 \ge 1$ (the entries $k_2, \dots, k_r$ may be $0$).
+Write the image of $k$ under the map $V$ from OOZ to SZ indices as a $\mathbb{Q}$-linear
+combination $V(k) = \sum_w c_w \, w$ of indices. Then
+$\zeta_q^{\mathrm{OOZ}}(k) = \sum_w c_w \, \zeta_q^{\mathrm{SZ}}(w)$.
+
+Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
+Proposition 12 (ii) (`integers-2024-A6-prop-12`). -/
+public theorem oozQMZV_eq_sum_szQMZV_oozToSZ (k : List ℕ) (hk₁ : ∀ a ∈ k.head?, 1 ≤ a) :
+    oozQMZV k = (oozToSZ k).sum fun w c => c • szQMZV w := by
+  simpa only [Finsupp.linearCombination_apply] using (conversion k hk₁).symm
 
 /-- **Schlesinger–Zudilin duality.** Let $\zeta_q^{SZ}$ denote the Schlesinger–Zudilin qMZV, let
 $(k_1, d_1), \dots, (k_r, d_r)$ be pairs of natural numbers with $k_j \ge 1$ and $d_j \ge 1$
