@@ -50,10 +50,10 @@ the maximizers of that product.
   the vaccine efficacy takes exactly the values in `(-∞, 1)` (`image_vaccineEfficacy_Ioi`), the
   likelihood has a maximizer if and only if `Xv > 0` and `Xp > 0`.
 * `isLUB_likelihood_Ioi_of_eq_zero`: for `Xv = 0`, the supremum of the likelihood over the
-  restricted parameter space is its value at `(0, Xp / Tp)`; it is the limit as
-  `(rv, rp) → (0, Xp / Tp)` within the restricted space and is attained at no point of it. For
-  `Xp > 0` it is also the limit as `rv → 0` with `rp = Xp / Tp`
-  (`tendsto_likelihood_of_eq_zero`).
+  restricted parameter space is its value at `(0, Xp / Tp)`. It is the limit as
+  `(rv, rp) → (0, Xp / Tp)` within the restricted space, and the limit as `rv → 0` with
+  `rp = Xp / Tp`, points of the restricted space when `Xp > 0`; it is attained at no point of the
+  restricted space.
 -/
 
 @[expose] public section
@@ -232,8 +232,6 @@ theorem sep_isMaxOn_likelihood {Tv Tp : ℝ} (hTv : 0 < Tv) (hTp : 0 < Tp) (Xv :
   rintro ⟨a, b⟩ ⟨ha, hb⟩ hne
   exact likelihood_lt hTv hTp Xv Xp ha (le_of_lt hb) hne
 
-/-- A parameter `rv ≥ 0`, `rp > 0` maximizes the likelihood on the parameter space if and only if
-it is `(Xv / Tv, Xp / Tp)` (`sep_isMaxOn_likelihood`). -/
 theorem isMaxOn_likelihood_iff {Tv Tp : ℝ} (hTv : 0 < Tv) (hTp : 0 < Tp) (Xv : ℕ) {Xp : ℕ}
     (hXp : 0 < Xp) {rv rp : ℝ} (hrv : 0 ≤ rv) (hrp : 0 < rp) :
     IsMaxOn (fun θ : ℝ × ℝ => poissonLik (θ.1 * Tv) Xv * poissonLik (θ.2 * Tp) Xp)
@@ -270,9 +268,6 @@ theorem sep_isMaxOn_likelihood_vaccineEfficacy {Tv Tp : ℝ} (hTv : 0 < Tv) (hTp
         (vaccineEfficacy_one_sub_mul hp.ne').symm
     _ = vaccineEfficacy (Xv / Tv) (Xp / Tp) := by rw [h1]
 
-/-- A pair with `e ≤ 1` and `rp > 0` maximizes the likelihood in the parametrization `(e, rp)` if
-and only if it is `(vaccineEfficacy (Xv / Tv) (Xp / Tp), Xp / Tp)`
-(`sep_isMaxOn_likelihood_vaccineEfficacy`). -/
 theorem isMaxOn_likelihood_vaccineEfficacy_iff {Tv Tp : ℝ} (hTv : 0 < Tv) (hTp : 0 < Tp) (Xv : ℕ)
     {Xp : ℕ} (hXp : 0 < Xp) {e rp : ℝ} (he : e ≤ 1) (hrp : 0 < rp) :
     IsMaxOn (fun ψ : ℝ × ℝ => poissonLik ((1 - ψ.1) * ψ.2 * Tv) Xv * poissonLik (ψ.2 * Tp) Xp)
@@ -328,15 +323,17 @@ theorem exists_isMaxOn_likelihood_Ioi_iff {Tv Tp : ℝ} (hTv : 0 < Tv) (hTp : 0 
 attained.** Let `Tv, Tp > 0` be the person-time at risk in the vaccine and control arms, with no
 case in the vaccine arm and `Xp` cases in the control arm, independent Poisson counts with means
 `rv * Tv` and `rp * Tp`. On the restricted parameter space `rv > 0`, `rp > 0`, the likelihood
-`poissonLik (rv * Tv) 0 * poissonLik (rp * Tp) Xp` has as least upper bound its value at the
-boundary point `(0, Xp / Tp)`, which is the limit of the likelihood as `(rv, rp) → (0, Xp / Tp)`
-within the restricted space, and the likelihood is below that value at every point of the
-restricted space. -/
+`poissonLik (rv * Tv) 0 * poissonLik (rp * Tp) Xp` has as least upper bound its value `M` at the
+boundary point `(0, Xp / Tp)`. The likelihood tends to `M` as `(rv, rp) → (0, Xp / Tp)` within the
+restricted space, and its value at `(rv, Xp / Tp)` tends to `M` as `rv` decreases to `0`. At every
+point of the restricted space the likelihood is below `M`. -/
 theorem isLUB_likelihood_Ioi_of_eq_zero {Tv Tp : ℝ} (hTv : 0 < Tv) (hTp : 0 < Tp) (Xp : ℕ) :
     IsLUB ((fun θ : ℝ × ℝ => poissonLik (θ.1 * Tv) 0 * poissonLik (θ.2 * Tp) Xp) ''
         (Ioi 0 ×ˢ Ioi 0)) (poissonLik (0 * Tv) 0 * poissonLik (Xp / Tp * Tp) Xp) ∧
       Tendsto (fun θ : ℝ × ℝ => poissonLik (θ.1 * Tv) 0 * poissonLik (θ.2 * Tp) Xp)
         (𝓝[Ioi 0 ×ˢ Ioi 0] (0, Xp / Tp))
+        (𝓝 (poissonLik (0 * Tv) 0 * poissonLik (Xp / Tp * Tp) Xp)) ∧
+      Tendsto (fun rv : ℝ => poissonLik (rv * Tv) 0 * poissonLik (Xp / Tp * Tp) Xp) (𝓝[>] 0)
         (𝓝 (poissonLik (0 * Tv) 0 * poissonLik (Xp / Tp * Tp) Xp)) ∧
       ∀ θ ∈ Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ),
         poissonLik (θ.1 * Tv) 0 * poissonLik (θ.2 * Tp) Xp <
@@ -353,27 +350,18 @@ theorem isLUB_likelihood_Ioi_of_eq_zero {Tv Tp : ℝ} (hTv : 0 < Tv) (hTp : 0 < 
     simpa [hL] using this
   have htends : Tendsto L (𝓝[Ioi 0 ×ˢ Ioi 0] (0, Xp / Tp)) (𝓝 (L (0, Xp / Tp))) :=
     hcont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+  have hpath : Tendsto (fun rv : ℝ => L (rv, Xp / Tp)) (𝓝[>] 0) (𝓝 (L (0, Xp / Tp))) :=
+    ((hcont.comp (continuous_id.prodMk continuous_const)).continuousAt.tendsto).mono_left
+      nhdsWithin_le_nhds
   have hmem : ((0 : ℝ), (Xp : ℝ) / Tp) ∈ closure (Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ)) := by
     rw [closure_prod_eq, closure_Ioi]
     exact ⟨le_rfl, div_nonneg Xp.cast_nonneg hTp.le⟩
   have : (𝓝[Ioi 0 ×ˢ Ioi 0] ((0 : ℝ), (Xp : ℝ) / Tp)).NeBot :=
     mem_closure_iff_nhdsWithin_neBot.mp hmem
-  refine ⟨isLUB_of_mem_closure ?_ ?_, htends, hlt⟩
+  refine ⟨isLUB_of_mem_closure ?_ ?_, htends, hpath, hlt⟩
   · rintro _ ⟨θ, hθ, rfl⟩
     exact (hlt θ hθ).le
   · exact mem_closure_of_tendsto htends
       (eventually_mem_nhdsWithin.mono fun θ hθ => mem_image_of_mem L hθ)
-
-/-- With no case in the vaccine arm, the likelihood at `(rv, Xp / Tp)` tends to its value at
-`(0, Xp / Tp)` as `rv` decreases to `0`. For `Tv, Tp > 0` that value is the least upper bound of
-the likelihood on the restricted parameter space `rv > 0`, `rp > 0`
-(`isLUB_likelihood_Ioi_of_eq_zero`), and for `Xp > 0` and `Tp > 0` the points `(rv, Xp / Tp)` with
-`rv > 0` lie in that space. -/
-theorem tendsto_likelihood_of_eq_zero {Tv Tp : ℝ} (Xp : ℕ) :
-    Tendsto (fun rv : ℝ => poissonLik (rv * Tv) 0 * poissonLik (Xp / Tp * Tp) Xp) (𝓝[>] 0)
-      (𝓝 (poissonLik (0 * Tv) 0 * poissonLik (Xp / Tp * Tp) Xp)) := by
-  have hcont : Continuous fun rv : ℝ => poissonLik (rv * Tv) 0 * poissonLik (Xp / Tp * Tp) Xp :=
-    ((continuous_poissonLik 0).comp (continuous_id.mul continuous_const)).mul continuous_const
-  exact hcont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
 
 end Domains.Biology.Epidemiology.VaccineEfficacy
