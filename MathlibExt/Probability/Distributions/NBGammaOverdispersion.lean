@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.Probability.Distributions.LogNormal
 public import MathlibExt.Probability.Distributions.NegativeBinomialMeasure
-public import Mathlib.Probability.Kernel.Composition.MeasureComp
 import MathlibExt.Probability.Distributions.GammaMoments
 import MathlibExt.Probability.Distributions.Gamma
 import Mathlib.Probability.Kernel.Composition.IntegralCompProd
@@ -106,9 +105,10 @@ theorem moments_match_logNormal {s : ℝ≥0} (hs : 0 < s) :
   rw [hsq, integral_id_logNormalMeasure, zero_add, exp_half_sq]
   exact ⟨rfl, by ring⟩
 
-/-- Given the subject effect, draw a negative binomial count of size `φ` and mean `c w`.
-The positive part extends the kernel to all real inputs; it does not change the mean on the
-support of the gamma law when `c ≥ 0`. -/
+/-- With size `φ > 0` and `c * w ≥ 0`, the conditional negative binomial law has mean `c * w`.
+The positive part extends the kernel off the gamma support when `c ≥ 0`. Nonpositive sizes are
+outside the model: `φ = 0` gives a point mass at zero, and for `φ < 0` the mass formula need
+not define a probability law. -/
 def countKernel (c φ : ℝ) : Kernel ℝ ℕ where
   toFun w := negBinomialMeasure φ (max (c * w) 0)
   measurable' := by
@@ -120,13 +120,16 @@ def countKernel (c φ : ℝ) : Kernel ℝ ℕ where
     unfold negBinomialReal
     fun_prop
 
-/-- The conditional law at any nonnegative effect is the canonical negative binomial law. -/
+/-- For `c,w ≥ 0`, the positive part disappears from the defining measure. This is a negative
+binomial distribution with mean `c * w` when `φ > 0`. -/
 theorem countKernel_apply {c w : ℝ} (hc : 0 ≤ c) (hw : 0 ≤ w) (φ : ℝ) :
     countKernel c φ w = negBinomialMeasure φ (c * w) := by
   change negBinomialMeasure φ (max (c * w) 0) = _
   rw [max_eq_left (mul_nonneg hc hw)]
 
-/-- Gamma mixture of the conditional negative binomial count law, as a measure on `ℕ`. -/
+/-- Marginal count measure obtained by mixing over the gamma subject effect. For `s > 0`,
+`φ > 0` and `c ≥ 0` this is the model with conditional mean `c * w`. At `φ = 0` every
+conditional draw is zero; no negative size represents an admissible model parameter. -/
 def countLaw (s c φ : ℝ) : Measure ℕ := countKernel c φ ∘ₘ subjectLaw s
 
 /-- The mixture has mass one for a positive variance component and positive NB size. -/
@@ -271,6 +274,26 @@ theorem marginal_moments {k : ℕ} (x β : Fin (k + 1) → ℝ) {lib s φ : ℝ}
   have hc : 0 ≤ lib * exp (∑ i, x i * β i) := (mul_pos hlib (exp_pos _)).le
   refine ⟨?_, variance_countLaw hs hc hφ⟩
   rw [mean_countLaw hs hc hφ, exp_add, mul_assoc]
+
+/-- **Overdispersion decomposition in the negative binomial–gamma mixed model.** With a single
+variance component `s = σ² > 0`, the gamma and log-normal subject effects have the same mean
+`exp(s/2)` and variance `exp(s) (exp(s) − 1)`. The resulting count has marginal mean
+`lib * exp(xᵀβ + s/2)` and its variance splits into Poisson, subject, and cell contributions.
+See He et al., *Communications Biology* 4, 629 (2021), Methods, equations (1)–(4). -/
+theorem nbgmm_overdispersion_decomposition {k : ℕ} (x β : Fin (k + 1) → ℝ) {lib s φ : ℝ}
+    (hlib : 0 < lib) (hs : 0 < s) (hφ : 0 < φ) :
+    let γ := subjectLaw s
+    let ℓ := logNormalMeasure 0 ⟨s, hs.le⟩
+    let η := ∑ i, x i * β i
+    let ν := countLaw s (lib * exp η) φ
+    let m := ∫ n : ℕ, (n : ℝ) ∂ν
+    ((∫ w, w ∂γ) = (∫ w, w ∂ℓ) ∧ (∫ w, w ∂γ) = exp (s / 2)) ∧
+      (variance id γ = variance id ℓ ∧ variance id γ = exp s * (exp s - 1)) ∧
+      m = lib * exp (η + s / 2) ∧
+      variance (fun n : ℕ => (n : ℝ)) ν = m + m ^ 2 * (exp s - 1) + m ^ 2 * exp s / φ := by
+  obtain ⟨hmean, hvar⟩ := moments_match_logNormal (s := ⟨s, hs.le⟩) hs
+  exact ⟨⟨hmean, mean_subjectLaw hs⟩, ⟨hvar, variance_subjectLaw hs⟩,
+    marginal_moments x β hlib hs hφ⟩
 
 /-- The paper's conditional log link, written for a positive library size and positive effect. -/
 theorem log_conditional_mean {lib w φ : ℝ} (η : ℝ) (hlib : 0 < lib) (hw : 0 < w)
