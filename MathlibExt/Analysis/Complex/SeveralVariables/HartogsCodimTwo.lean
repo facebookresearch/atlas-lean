@@ -21,11 +21,11 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 Let `E` be a finite-dimensional complex normed space and `U` an open subset of `ℂ × ℂ × E`. A
 function complex differentiable on `U` minus the subspace `P = {z₀ = z₁ = 0}` of codimension two
-extends to a function complex differentiable on `U`, and the extension is unique on `U`. The
-statement `existsUnique_differentiableOn_eqOn_diff_codimTwo` is about total functions, so it
-obtains uniqueness by normalising the extension to be `0` outside `U`. For `ℂⁿ`, `n ≥ 2`, with
-the subspace `{z₀ = z₁ = 0}`, this is `existsUnique_differentiableOn_eqOn_diff_codimTwo_pi`, with
-the same normalisation.
+extends to a function complex differentiable on `U`, and the extension is unique on `U`
+(`eqOn_of_eqOn_diff_codimTwo`). As a total function it is unique only once normalised to be `0`
+outside `U`: `existsUnique_zeroOutside_differentiableOn_eqOn_diff_codimTwo` gives this unique
+zero-outside representative. For `ℂⁿ`, `n ≥ 2`, with the subspace `{z₀ = z₁ = 0}`, this is
+`existsUnique_zeroOutside_differentiableOn_eqOn_diff_codimTwo_pi`.
 
 The compact Hartogs extension theorem does not apply, since `P ∩ U` is not compact in general
 (when `E ≠ 0`). Instead, near a
@@ -36,11 +36,13 @@ agrees with `f` where `z₁ ≠ 0` by the one-variable Cauchy formula, hence off
 
 ## Main declarations
 
-* `MathlibExt.SeveralComplexVariables.codimTwoLocus`: the set
-  `{p : ℂ × ℂ × E | p.1 = 0 ∧ p.2.1 = 0}`.
-* `MathlibExt.SeveralComplexVariables.exists_differentiableOn_eqOn_diff_codimTwo` and
-  `MathlibExt.SeveralComplexVariables.existsUnique_differentiableOn_eqOn_diff_codimTwo`.
-* `MathlibExt.SeveralComplexVariables.existsUnique_differentiableOn_eqOn_diff_codimTwo_pi`.
+All in the namespace `MathlibExt.SeveralComplexVariables`:
+
+* `codimTwoLocus`: the set `{p : ℂ × ℂ × E | p.1 = 0 ∧ p.2.1 = 0}`.
+* `eqOn_of_eqOn_diff_codimTwo`: uniqueness on `U`.
+* `exists_differentiableOn_eqOn_diff_codimTwo` and
+  `existsUnique_zeroOutside_differentiableOn_eqOn_diff_codimTwo`.
+* `existsUnique_zeroOutside_differentiableOn_eqOn_diff_codimTwo_pi`.
 
 ## References
 
@@ -58,15 +60,18 @@ namespace MathlibExt.SeveralComplexVariables
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
 variable (E) in
-/-- The subspace `{z₀ = z₁ = 0}` of `ℂ × ℂ × E`, of codimension two, as a set. -/
+/-- The set `{z₀ = z₁ = 0}` of `ℂ × ℂ × E`; when `E` is a complex vector space, it is a complex
+linear subspace of codimension two. -/
 def codimTwoLocus : Set (ℂ × ℂ × E) :=
   {p | p.1 = 0 ∧ p.2.1 = 0}
 
 omit [NormedAddCommGroup E] [NormedSpace ℂ E] in
+/-- A point lies in `codimTwoLocus E` exactly when its first two coordinates vanish. -/
 theorem mem_codimTwoLocus {p : ℂ × ℂ × E} : p ∈ codimTwoLocus E ↔ p.1 = 0 ∧ p.2.1 = 0 :=
   Iff.rfl
 
 omit [NormedSpace ℂ E] in
+/-- For a normed additive commutative group `E`, the set `codimTwoLocus E` is closed. -/
 theorem isClosed_codimTwoLocus : IsClosed (codimTwoLocus E) :=
   (isClosed_eq continuous_fst continuous_const).inter
     (isClosed_eq (continuous_fst.comp continuous_snd) continuous_const)
@@ -94,7 +99,8 @@ private theorem neBot_nhdsWithin_compl (p : ℂ × ℂ × E) :
   (tendsto_add_inr p).neBot
 
 omit [NormedSpace ℂ E] in
-/-- **Uniqueness.** Let `U ⊆ ℂ × ℂ × E` be open. Two functions `ℂ × ℂ × E → ℂ` continuous on `U`
+/-- **Uniqueness.** Let `E` be a normed additive commutative group (no complex structure or finite
+dimension is needed) and `U ⊆ ℂ × ℂ × E` open. Two functions `ℂ × ℂ × E → ℂ` continuous on `U`
 that agree on `U \ {z₀ = z₁ = 0}` agree on `U`. -/
 theorem eqOn_of_eqOn_diff_codimTwo {U : Set (ℂ × ℂ × E)} (hU : IsOpen U) {F G : ℂ × ℂ × E → ℂ}
     (hF : ContinuousOn F U) (hG : ContinuousOn G U) (h : EqOn F G (U \ codimTwoLocus E)) :
@@ -301,8 +307,8 @@ theorem exists_differentiableOn_eqOn_diff_codimTwo {U : Set (ℂ × ℂ × E)} (
 finite-dimensional complex normed space, `U ⊆ ℂ × ℂ × E` open, and `f : ℂ × ℂ × E → ℂ` complex
 differentiable on `U \ {z₀ = z₁ = 0}`. Then there is a unique `F : ℂ × ℂ × E → ℂ`, complex
 differentiable on `U`, equal to `f` on `U \ {z₀ = z₁ = 0}` and zero outside `U`. -/
-theorem existsUnique_differentiableOn_eqOn_diff_codimTwo {U : Set (ℂ × ℂ × E)} (hU : IsOpen U)
-    {f : ℂ × ℂ × E → ℂ} (hf : DifferentiableOn ℂ f (U \ codimTwoLocus E)) :
+theorem existsUnique_zeroOutside_differentiableOn_eqOn_diff_codimTwo {U : Set (ℂ × ℂ × E)}
+    (hU : IsOpen U) {f : ℂ × ℂ × E → ℂ} (hf : DifferentiableOn ℂ f (U \ codimTwoLocus E)) :
     ∃! F : ℂ × ℂ × E → ℂ, (DifferentiableOn ℂ F U ∧ EqOn F f (U \ codimTwoLocus E)) ∧
       ∀ x ∉ U, F x = 0 := by
   obtain ⟨F, hFd, hFf⟩ := exists_differentiableOn_eqOn_diff_codimTwo hU hf
@@ -337,8 +343,8 @@ private def piSplit (n : ℕ) : (Fin (n + 2) → ℂ) ≃L[ℂ] ℂ × ℂ × (F
 open and `f : ℂⁿ⁺² → ℂ` complex differentiable on `U \ {z₀ = z₁ = 0}`. Then there is a unique
 `F : ℂⁿ⁺² → ℂ`, complex differentiable on `U`, equal to `f` on `U \ {z₀ = z₁ = 0}` and zero outside
 `U`. -/
-theorem existsUnique_differentiableOn_eqOn_diff_codimTwo_pi {n : ℕ} {U : Set (Fin (n + 2) → ℂ)}
-    (hU : IsOpen U) {f : (Fin (n + 2) → ℂ) → ℂ}
+theorem existsUnique_zeroOutside_differentiableOn_eqOn_diff_codimTwo_pi {n : ℕ}
+    {U : Set (Fin (n + 2) → ℂ)} (hU : IsOpen U) {f : (Fin (n + 2) → ℂ) → ℂ}
     (hf : DifferentiableOn ℂ f (U \ {z | z 0 = 0 ∧ z 1 = 0})) :
     ∃! F : (Fin (n + 2) → ℂ) → ℂ, (DifferentiableOn ℂ F U ∧
       EqOn F f (U \ {z | z 0 = 0 ∧ z 1 = 0})) ∧ ∀ x ∉ U, F x = 0 := by

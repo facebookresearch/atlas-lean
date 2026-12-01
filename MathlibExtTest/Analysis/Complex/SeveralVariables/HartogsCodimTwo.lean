@@ -25,7 +25,7 @@ example {f : (Fin 3 → ℂ) → ℂ}
     (hf : DifferentiableOn ℂ f (ball 0 1 \ {z | z 0 = 0 ∧ z 1 = 0})) :
     ∃! F : (Fin 3 → ℂ) → ℂ, (DifferentiableOn ℂ F (ball 0 1) ∧
       EqOn F f (ball 0 1 \ {z | z 0 = 0 ∧ z 1 = 0})) ∧ ∀ x ∉ ball (0 : Fin 3 → ℂ) 1, F x = 0 :=
-  existsUnique_differentiableOn_eqOn_diff_codimTwo_pi isOpen_ball hf
+  existsUnique_zeroOutside_differentiableOn_eqOn_diff_codimTwo_pi isOpen_ball hf
 
 /-! The extension on all of `ℂ × ℂ × E`, for a function holomorphic off `{z₀ = z₁ = 0}`. -/
 
