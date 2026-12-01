@@ -106,8 +106,10 @@ theorem stormerVerlet_trajectory_position_recurrence (f : E → E) (h : ℝ)
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- **Momentum Störmer–Verlet step.** For a mass matrix `M` and supplied coordinate
-potential gradient `gradU`, take a half kick in momentum with force `-gradU`, drift with
-velocity `M⁻¹ *ᵥ pHalf`, then take a half kick at the new position. -/
+potential gradient `gradU`, take a half kick in momentum with force `-gradU`, drift by
+`h • (M⁻¹ *ᵥ pHalf)`, then take a half kick at the new position. When `M` is invertible,
+`M⁻¹ *ᵥ pHalf` is the unique velocity `v` with `M *ᵥ v = pHalf`. For singular `M` the
+formula uses the totalized matrix inverse and does not assert such a velocity exists. -/
 noncomputable def stormerVerletMomentum (M : Matrix ι ι ℝ) (gradU : (ι → ℝ) → (ι → ℝ))
     (h : ℝ) (z : (ι → ℝ) × (ι → ℝ)) : (ι → ℝ) × (ι → ℝ) :=
   let pHalf := z.2 - (h / 2) • gradU z.1
