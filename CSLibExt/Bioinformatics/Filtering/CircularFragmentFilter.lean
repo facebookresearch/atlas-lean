@@ -104,7 +104,8 @@ def cutPoint (m k i : ℕ) : ℕ :=
 /-- **The fragments of the doubled pattern.** For a pattern $x$ of length $m$ and natural numbers
 $k$ and $i < 2k + 4$, the $i$-th fragment is the factor $x'[c_i..c_{i+1}-1]$ of the doubled
 pattern $x'$ between the evenly spread cut points $c_i = \lfloor i(2m-1)/(2k+4) \rfloor$ and
-$c_{i+1}$. The fragments with $i \ge 2k + 4$ are empty.
+$c_{i+1}$. The fragments with $i \ge 2k + 4$ are empty. The source's Lemma 3 fixes only the two
+lengths of the fragments, not their order; its Examples 2 and 3 put the longer fragments first.
 
 Source: C. Barton, C. S. Iliopoulos, S. P. Pissis, "Fast algorithms for approximate circular
 string matching", Algorithms for Molecular Biology 9 (2014) 9, Lemma 3. -/
@@ -171,7 +172,7 @@ theorem take_drop_doubledPattern {x : List α} {s : ℕ} (hs : s < x.length) :
 
 -- A factor of `l` between positions `a ≤ b` that lie in the window `[s, s + w)` is the factor of
 -- that window between `a - s` and `b - s`.
-theorem take_drop_eq_take_drop_window (l : List α) {s w a b : ℕ} (hsa : s ≤ a)
+private theorem take_drop_eq_take_drop_window (l : List α) {s w a b : ℕ} (hsa : s ≤ a)
     (hbw : b ≤ s + w) :
     (l.drop a).take (b - a) = (((l.drop s).take w).drop (a - s)).take (b - a) := by
   rw [List.drop_take, List.drop_drop, List.take_take, Nat.add_sub_cancel' hsa]
@@ -200,7 +201,7 @@ theorem exists_eq_rotate_of_isInfix {x u : List α} (hx : x ≠ []) (hu : u <:+:
 
 -- Pigeonhole over consecutive intervals: if at most `k` positions are marked, one of the `k + 1`
 -- consecutive intervals `[b j, b (j + 1))`, `j ≤ k`, of a monotone sequence `b` holds none of them.
-theorem exists_forall_notMem_Ico {b : ℕ → ℕ} (hb : Monotone b) {k : ℕ} {D : Finset ℕ}
+private theorem exists_forall_notMem_Ico {b : ℕ → ℕ} (hb : Monotone b) {k : ℕ} {D : Finset ℕ}
     (hD : #D ≤ k) : ∃ j < k + 1, ∀ d ∈ D, d ∉ Set.Ico (b j) (b (j + 1)) := by
   simp only [Set.mem_Ico]
   by_contra! h
@@ -222,7 +223,7 @@ theorem exists_forall_notMem_Ico {b : ℕ → ℕ} (hb : Monotone b) {k : ℕ} {
 
 -- The Hamming distance of two strings of the same length counts the positions `j < |u|` at which
 -- their entries differ.
-theorem hammingDist_get_eq_card [DecidableEq α] {u v : List α} (h : u.length = v.length) :
+private theorem hammingDist_get_eq_card [DecidableEq α] {u v : List α} (h : u.length = v.length) :
     hammingDist u.get (v.get ∘ Fin.cast h) = #{j ∈ range u.length | u[j]? ≠ v[j]?} := by
   rw [hammingDist]
   apply card_nbij (fun i : Fin u.length => (i : ℕ))
@@ -244,7 +245,7 @@ theorem hammingDist_get_eq_card [DecidableEq α] {u v : List α} (h : u.length =
     simpa using heq
 
 -- Positions outside the set of mismatch positions carry equal entries.
-theorem getElem?_eq_of_notMem [DecidableEq α] {u v : List α} (huv : u.length = v.length)
+private theorem getElem?_eq_of_notMem [DecidableEq α] {u v : List α} (huv : u.length = v.length)
     {j : ℕ} (hj : j ∉ ({j ∈ range u.length | u[j]? ≠ v[j]?} : Finset ℕ)) : u[j]? = v[j]? := by
   by_contra hne
   apply hj
@@ -255,7 +256,7 @@ theorem getElem?_eq_of_notMem [DecidableEq α] {u v : List α} (huv : u.length =
   rw [List.getElem?_eq_none (by omega), List.getElem?_eq_none (by omega)]
 
 -- Two strings that agree at the positions `a, …, a + ℓ - 1` have the same factor there.
-theorem take_drop_eq_of_getElem?_eq {u v : List α} {a ℓ : ℕ}
+private theorem take_drop_eq_of_getElem?_eq {u v : List α} {a ℓ : ℕ}
     (h : ∀ i < ℓ, u[a + i]? = v[a + i]?) : (u.drop a).take ℓ = (v.drop a).take ℓ := by
   apply List.ext_getElem?
   intro i
@@ -389,8 +390,8 @@ theorem le_card_filter_cutPoint {m k s : ℕ} (hm : 0 < m) (hs : s + m ≤ 2 * m
       exact ⟨by omega, h i hi.1 (by omega)⟩
 
 -- Cut points `c 0 = 0 ≤ c 1 ≤ ⋯ ≤ c N` cut `l.take (c N)` into consecutive factors.
-theorem flatten_map_range_take_drop (l : List α) {c : ℕ → ℕ} (hc : Monotone c) (h0 : c 0 = 0)
-    (N : ℕ) :
+private theorem flatten_map_range_take_drop (l : List α) {c : ℕ → ℕ} (hc : Monotone c)
+    (h0 : c 0 = 0) (N : ℕ) :
     ((List.range N).map fun i => (l.drop (c i)).take (c (i + 1) - c i)).flatten =
       l.take (c N) := by
   induction N with
@@ -514,7 +515,7 @@ section Random
 variable [Fintype α] [DecidableEq α]
 
 -- Exactly `σ^(n - |w|)` of the `σ^n` texts of length `n` start with the word `w`, when `|w| ≤ n`.
-theorem card_isPrefix_ofFn (w : List α) (n : ℕ) :
+private theorem card_isPrefix_ofFn (w : List α) (n : ℕ) :
     #{t : Fin n → α | w <+: List.ofFn t} =
       if w.length ≤ n then Fintype.card α ^ (n - w.length) else 0 := by
   induction w generalizing n with
@@ -546,7 +547,7 @@ theorem card_isPrefix_ofFn (w : List α) (n : ℕ) :
 
 -- Exactly `σ^(n - |w|)` of the `σ^n` texts of length `n` have the word `w` at position `q ≤ n`,
 -- when `q + |w| ≤ n`, and none do otherwise.
-theorem card_isPrefix_drop_ofFn (w : List α) {q n : ℕ} (hq : q ≤ n) :
+private theorem card_isPrefix_drop_ofFn (w : List α) {q n : ℕ} (hq : q ≤ n) :
     #{t : Fin n → α | w <+: (List.ofFn t).drop q} =
       if q + w.length ≤ n then Fintype.card α ^ (n - w.length) else 0 := by
   induction q generalizing n with
@@ -681,6 +682,11 @@ The source states Lemma 3 for any arrangement of the two fragment lengths, which
 fail for containment in the factor; item 4 proves it for the evenly spread cut points. Item 7
 gives exactly the expected number of fragment occurrences, which the source counts as
 $(2k+4)n/\sigma^{(2m-1)/(2k+4)}$.
+
+All $2k + 4$ fragments are non-empty exactly when $k + 3 \le m$ (`forall_fragment_ne_nil_iff`).
+Otherwise some of them are empty. An empty fragment occurs at every position of every text, so it
+counts in items 4 and 7, and when one lies in $x'[s..s+m-1]$, item 6 holds through it whatever $t$
+is.
 
 Source: C. Barton, C. S. Iliopoulos, S. P. Pissis, "Fast algorithms for approximate circular
 string matching", Algorithms for Molecular Biology 9 (2014) 9, Fact 1, Lemmas 1–3 and the proof
