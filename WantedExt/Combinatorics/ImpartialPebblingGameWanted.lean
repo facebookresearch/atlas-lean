@@ -15,6 +15,7 @@ public import MathlibExt.GameTheory.ImpartialPebblingGame
 public import MathlibExt.GameTheory.PebblingCompleteThree
 public import MathlibExt.GameTheory.PebblingCompleteThreeEmptyPile
 public import MathlibExt.GameTheory.PebblingCompleteTwo
+public import MathlibExt.GameTheory.PebblingCompleteThreeOneThreshold
 
 /-!
 # Impartial two-player `(k+1:k)`-pebbling games on `K_3` and `C_4`
@@ -41,15 +42,6 @@ open SpragueGrundy
 
 /-! ### Theorem 1 (Fiorini, Lind, Woldar, and Wong), quoted -/
 
-/-- **All-N threshold of $(2:1)$-pebbling on $K_3$.** The least number $m$ such that every
-$(2:1)$-pebbling game on the complete graph $K_3$ with $m$ pebbles in total is an N-game, written
-$m^{(2:1)}(K_3)$, exists and equals $7$.
-
-Source: Barker, DeStefano, Fiorini, Gohn, Miller, Roeder, and Wong, *Generalized Impartial
-Two-player Pebbling Games on `K_3` and `C_4`*, Journal of Integer Sequences 27 (2024),
-Article 24.5.8, Theorem 1(b), quoting Fiorini, Lind, Woldar, and Wong (2021). -/
-public theorem_wanted isLeast_pebblingAllNTotals_completeThree_one :
-    IsLeast (pebblingAllNTotals (⊤ : SimpleGraph (Fin 3)) 1) 7
 
 /-- **All-N threshold of $(2:1)$-pebbling on $K_4$.** The least number $m$ such that every
 $(2:1)$-pebbling game on the complete graph $K_4$ with $m$ pebbles in total is an N-game, written
@@ -92,32 +84,6 @@ Two-player Pebbling Games on `K_3` and `C_4`*, Journal of Integer Sequences 27 (
 Article 24.5.8, Theorem 2. -/
 public theorem_wanted isLeast_pebblingAllNTotals_completeThree (k : ℕ) (hk : 0 < k) :
     IsLeast (pebblingAllNTotals (⊤ : SimpleGraph (Fin 3)) k) (6 * k + 1)
-
-/-- **Pebbling on the triangle: a two-parameter family of P-positions.** Let $k$ be a positive
-integer and consider the $(k+1:k)$-pebbling game on the complete graph $K_3$, where a move removes
-$k+1$ pebbles from one vertex and adds $k$ pebbles to another. Let $\ell_1 \le \ell_2$ be
-natural numbers with $\ell_1 + \ell_2 \le k - 1$. Every position whose three piles are
-$2k - 1 - \ell_1 - \ell_2$, $k - \ell_1$ and $k - \ell_2$ in some order is a P-position.
-
-Source: Barker, DeStefano, Fiorini, Gohn, Miller, Roeder, and Wong, *Generalized Impartial
-Two-player Pebbling Games on `K_3` and `C_4`*, Journal of Integer Sequences 27 (2024),
-Article 24.5.8, Lemma 5. -/
-public theorem_wanted pebbling_completeThree_isP_twoKSubOne (k ℓ₁ ℓ₂ : ℕ) (hk : 0 < k)
-    (hℓ : ℓ₁ + ℓ₂ ≤ k - 1) (h₁₂ : ℓ₁ ≤ ℓ₂) (σ : Equiv.Perm (Fin 3)) :
-    IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) k)
-      (![2 * k - 1 - (ℓ₁ + ℓ₂), k - ℓ₁, k - ℓ₂] ∘ σ)
-
-/-- **Pebbling on the triangle: piles 4k+1, k-1, k-1 form a P-position.** Let $k$ be a positive
-integer and consider the $(k+1:k)$-pebbling game on the complete graph $K_3$, where a move removes
-$k+1$ pebbles from one vertex and adds $k$ pebbles to another. Every position whose three piles
-are $4k + 1$, $k - 1$ and $k - 1$ in some order is a P-position.
-
-Source: Barker, DeStefano, Fiorini, Gohn, Miller, Roeder, and Wong, *Generalized Impartial
-Two-player Pebbling Games on `K_3` and `C_4`*, Journal of Integer Sequences 27 (2024),
-Article 24.5.8, Lemma 6. -/
-public theorem_wanted pebbling_completeThree_isP_fourKAddOne (k : ℕ) (hk : 0 < k)
-    (σ : Equiv.Perm (Fin 3)) :
-    IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) k) (![4 * k + 1, k - 1, k - 1] ∘ σ)
 
 /-- **Pebbling on the triangle: total 6k-1 with a pile of at least 4k+1.** Let $k$ be a positive
 integer and consider the $(k+1:k)$-pebbling game on the complete graph $K_3$, where a move removes
