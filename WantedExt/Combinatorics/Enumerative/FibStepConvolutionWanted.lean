@@ -114,38 +114,6 @@ theorem_wanted sum_fibStep_mul_add (m n : ℕ) (hm : 1 ≤ m)
           fibStep (m + 2) (n - m - j - 1)) =
       fibStep (m + 2) n - fibStep m n
 
-/-- **Double partial sums of Fibonacci step numbers.** For natural numbers $p$ and $n$ with
-$1 \le p \le n$, the Fibonacci $(p+1)$-step numbers $F^{(p+1)}_j$ satisfy
-$$F^{(p+1)}_n - 1 = \sum_{k=0}^{p-1} \sum_{j=0}^{n-2-k} F^{(p+1)}_j,$$
-where an inner sum whose upper limit is $-1$ is empty.
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Corollary 7. -/
-theorem_wanted fibStep_sub_one_eq_sum_sum (p n : ℕ)
-    (hp : 1 ≤ p) (hn : p ≤ n) :
-    fibStep (p + 1) n - 1 =
-      ∑ k ∈ Finset.range p, ∑ j ∈ Finset.range (n - 1 - k),
-        fibStep (p + 1) j
-
-/-- **Partial sums of the Fibonacci $m$-step numbers.** For natural numbers $m \ge 2$ and $n$,
-the Fibonacci $m$-step numbers $F^{(m)}_k$ satisfy
-$$(m-1) \sum_{k=0}^{n} F^{(m)}_k =
-F^{(m)}_{n+m} - \sum_{k=1}^{m-2} (m-1-k) F^{(m)}_{n+k} - 1.$$
-
-The source prints this identity divided by $m - 1$ and with coefficients $k$ in place of
-$m-1-k$; its proof gives $m-1-k$, and the printed form already fails at $m = 4$, $n = 1$, where
-it gives $2/3$ instead of $1$.
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 8. -/
-theorem_wanted mul_sum_fibStep (m n : ℕ) (hm : 2 ≤ m) :
-    ((m : ℤ) - 1) * ∑ k ∈ Finset.range (n + 1), fibStep m k =
-      fibStep m (n + m) -
-        ∑ k ∈ Finset.Icc 1 (m - 2),
-          ((m - 1 - k : ℕ) : ℤ) * fibStep m (n + k) - 1
-
 /-- **Convolution of the Fibonacci and tetranacci numbers.** Write $F_n$ and $Q_n$ for the
 Fibonacci and tetranacci numbers, that is, the Fibonacci $m$-step numbers $F^{(m)}_n$ for
 $m = 2, 4$ ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each later term is the sum of the $m$ terms
