@@ -46,7 +46,7 @@ public theorem_wanted setOf_isSPerfect_zero_infinite (m : ℕ) (hm : 1 ≤ m) :
     {n : ℕ | IsSPerfect {0, (m : ℤ)} n}.Infinite
 
 /-- Characterization of `{-1, m}`-perfect numbers of the form `2^k p` along
-powers of two: with `β = ν₂(m + 1)`, if `2^k p` and `2^(k+α) p` are both
+powers of two, for `m ≥ 1`: with `β = ν₂(m + 1)`, if `2^k p` and `2^(k+α) p` are both
 `{-1, m}`-perfect (`p` an odd prime, `k, α ≥ 1`) then
 `2^α ≡ 1 [(m + 1) / 2^β]`; conversely, if `2^k p` is `{-1, m}`-perfect with
 `k ≥ β` then so is `2^(k+α) p` whenever `2^α ≡ 1 [(m + 1) / 2^β]`.
@@ -64,7 +64,7 @@ public theorem_wanted isSPerfect_neg_one_two_pow_mul_prime_iff (m : ℕ) (hm : 1
       2 ^ α ≡ 1 [ZMOD ((m + 1) / 2 ^ ((m + 1).factorization 2) : ℤ)] →
       IsSPerfect {-1, (m : ℤ)} (2 ^ (k + α) * p))
 
-/-- Construction of `{-1, m}`-perfect numbers `2^k p`: with `β = ν₂(m + 1)`
+/-- Construction of `{-1, m}`-perfect numbers `2^k p` for `m ≥ 1`: with `β = ν₂(m + 1)`
 and `α > β` such that `2^α ≡ 1 [(m + 1) / 2^β]`, every prime
 `p ≡ 2 (2^(α+1) - 1) - 1 [2 (m + 1)]` has `2^k p` `{-1, m}`-perfect for some
 `k ≥ α`.

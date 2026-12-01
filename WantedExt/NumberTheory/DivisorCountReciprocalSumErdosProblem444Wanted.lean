@@ -29,15 +29,17 @@ namespace MathlibExt.NumberTheory.DivisorCountReciprocalSumErdosProblem444Wanted
 Source: T. F. Bloom, Erdős Problems, Problem #444, https://www.erdosproblems.com/444 (status
 PROVED). UnsolvedMath record UM-30006875 (`EP-444`), dataset ulamai/UnsolvedMath v1.8.0.
 
-`d_A(n)` counts positive divisors, the maximum runs over `1 ≤ n < x` (`d_A(0)` would count all of
-`A`), and `x` runs over the naturals. The limsup is `∞` iff for every `M` the quotient exceeds `M`
-infinitely often, stated without division. `k` runs over the naturals, which covers real `k` since
-the reciprocal sum is eventually at least `1` or stays bounded. Compared with the formal-conjectures
-statement `ErdosProblems/444.lean` (equivalent to its `EReal`-valued limsup; no code imported).
+`d_A(n)` counts positive divisors, the maximum runs over `1 ≤ n < x` (every element of `A` divides
+`0`, but the definition gives `d_A(0) = 0`, as `Nat.divisors 0 = ∅`), and `x` runs over the
+naturals. The limsup is `∞` iff for every `M` the quotient exceeds `M` infinitely often, stated
+without division. `k` runs over the naturals, which covers real `k` since the reciprocal sum is
+eventually at least `1` or stays bounded. Compared with the formal-conjectures statement
+`ErdosProblems/444.lean` (equivalent to its `EReal`-valued limsup; no code imported).
 -/
 
 open scoped Classical in
-/-- `d_A(n)`: the number of elements of `A` that divide `n` (positive divisors only). -/
+/-- `d_A(n)`: for `n ≥ 1`, the number of elements of `A` that divide `n`. At `n = 0` it is `0`, as
+`Nat.divisors 0 = ∅`, although every element of `A` divides `0`. -/
 noncomputable def divisorCountIn (A : Set ℕ) (n : ℕ) : ℕ :=
   (n.divisors.filter (· ∈ A)).card
 
