@@ -716,7 +716,7 @@ theorem test_graphSourceAgreement_no_success :
 
 /-- Oracles on the line: everything free, identity steering, unit cost
 between distinct points, radius `2`; the link test is the parameter. -/
-noncomputable def lineOracles (linkOk : Bool) : Oracles ℝ where
+private noncomputable def lineOracles (linkOk : Bool) : Oracles ℝ where
   free := fun _ => true
   link := fun _ _ => linkOk
   steer := fun _ s => s
@@ -979,5 +979,14 @@ theorem test_not_solovey_eps_one :
       (fun _ _ => 0) 1 := by
   rintro ⟨-, -, hlt, -, -⟩
   exact lt_irrefl 1 hlt
+
+/-- The cost-independent use of the cost-dependent output elaborates:
+the native sPRM graph, ignoring the cost argument. -/
+example {d : ℕ} (B : SourceBox d)
+    (O : RegionProblem (EuclideanSpace ℝ (Fin d)) →
+      Oracles (EuclideanSpace ℝ (Fin d))) : True := by
+  let _statement : Prop :=
+    KFAsymptoticallyOptimal B (fun P _ samples => sprmOutput O P samples)
+  trivial
 
 end Cslib.Planning.MotionPlanning.SamplingPlanners

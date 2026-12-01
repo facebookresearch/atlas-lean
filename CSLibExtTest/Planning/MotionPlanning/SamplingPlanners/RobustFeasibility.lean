@@ -127,7 +127,7 @@ theorem test_euclidLaw_not_openPos :
 
 /-- Oracles on the line: everything free, identity steering, unit cost
 between distinct points, radius `2`; the link test is the parameter. -/
-noncomputable def lineOracles (linkOk : Bool) : Oracles ℝ where
+private noncomputable def lineOracles (linkOk : Bool) : Oracles ℝ where
   free := fun _ => true
   link := fun _ _ => linkOk
   steer := fun _ s => s
