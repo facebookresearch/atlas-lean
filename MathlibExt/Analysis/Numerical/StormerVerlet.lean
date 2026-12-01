@@ -116,6 +116,14 @@ noncomputable def stormerVerletMomentum (M : Matrix ι ι ℝ) (gradU : (ι → 
   let qNext := z.1 + h • (M⁻¹ *ᵥ pHalf)
   (qNext, pHalf - (h / 2) • gradU qNext)
 
+/-- **Momentum step with a singular mass.** With the totalized inverse, the drift
+is zero and the two half kicks at the same position give a single full kick. -/
+theorem stormerVerletMomentum_of_not_isUnit_det (M : Matrix ι ι ℝ) (hM : ¬IsUnit M.det)
+    (gradU : (ι → ℝ) → (ι → ℝ)) (h : ℝ) (q p : ι → ℝ) :
+    stormerVerletMomentum M gradU h (q, p) = (q, p - h • gradU q) := by
+  simp only [stormerVerletMomentum, Matrix.nonsing_inv_apply_not_isUnit M hM,
+    Matrix.zero_mulVec, smul_zero, add_zero, sub_sub, ← add_smul, add_halves]
+
 /-- **Change from velocity to momentum.** For an invertible real mass matrix `M`, the
 momentum step at `(q, M *ᵥ v)` agrees with the velocity step for acceleration
 `q ↦ -(M⁻¹ *ᵥ gradU q)`, with its output velocity multiplied by `M`. -/

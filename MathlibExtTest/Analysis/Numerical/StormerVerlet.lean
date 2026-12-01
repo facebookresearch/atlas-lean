@@ -46,6 +46,21 @@ example : stormerVerletMomentum mass id 1 (![2], ![4]) = (![7 / 2], ![5 / 4]) :=
     norm_num [stormerVerletMomentum, mass, Matrix.inv_diagonal, Matrix.mulVec, dotProduct,
       Fin.sum_univ_succ, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
 
+-- The formal step has no drift with zero mass, even at nonzero momentum and step size.
+example : stormerVerletMomentum (0 : Matrix (Fin 1) (Fin 1) ℝ) (fun _ ↦ 0) 2
+    (![3], ![1]) = (![3], ![1]) := by
+  have hM : ¬IsUnit (0 : Matrix (Fin 1) (Fin 1) ℝ).det := by
+    rw [Matrix.det_fin_one]
+    simp
+  rw [stormerVerletMomentum_of_not_isUnit_det _ hM, smul_zero, sub_zero]
+
+-- No velocity at this mass can represent the test's nonzero momentum.
+example : ¬∃ v : Fin 1 → ℝ, (0 : Matrix (Fin 1) (Fin 1) ℝ) *ᵥ v = ![1] := by
+  rintro ⟨v, hv⟩
+  rw [Matrix.zero_mulVec] at hv
+  have h := congrFun hv (0 : Fin 1)
+  norm_num at h
+
 -- Use the change-of-variables theorem with a concrete nonidentity mass matrix.
 example (q v : Fin 1 → ℝ) :
     let z := stormerVerlet (fun x ↦ -(mass⁻¹ *ᵥ x)) 1 (q, v)
