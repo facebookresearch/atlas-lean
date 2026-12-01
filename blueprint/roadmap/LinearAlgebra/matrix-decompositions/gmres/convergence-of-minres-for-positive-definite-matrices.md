@@ -11,6 +11,7 @@ Proof: the residual of $x_m$ is at most $\|p(A) b\|_2$ for every real polynomial
 ## Depends on
 
 - [GMRES iterate](is-gmresiterate.md)
+- [Krylov subspace](../conjugate-gradient-method/krylov.md)
 - [Spectral condition number of a positive definite matrix](../conjugate-gradient-method/cond-num.md)
 
 ## Proof depends on
