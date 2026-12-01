@@ -123,11 +123,36 @@ example : ¬ Cslib.Logic.Modal.Satisfies (model W value) wleft (d[Rel.dc]p) := b
 
 example : ¬ ValidOn W p := fun h ↦ h (fun _ _ ↦ False) wleft
 
-example : ValidIn (∅ : Set (Set (Region ℝ))) p := fun _ h ↦ h.elim
+example : ValidIn (∅ : Set RegionStructure) p := fun _ h ↦ h.elim
 
 example : ¬ ValidTop (d[Rel.dc] (⊥ : Formula Unit)) := by
   intro h
-  have hb := h ℝ inferInstance ⟨0⟩ (fun _ _ ↦ False) wleft
+  have hb := (validTop_iff _).mp h ℝ inferInstance ⟨0⟩ (fun _ _ ↦ False) wleft
+  exact (satisfies_box_iff _ Rel.dc wleft ⊥).mp hb wseparate dc_left_separate
+
+private def fullLine : RegionStructure := RegionStructure.ofFamily W
+
+local instance : TopologicalSpace Unit := ⊤
+
+private def fullPoint : RegionStructure :=
+  RegionStructure.ofFamily (Set.univ : Set (Region Unit))
+
+-- A one-point space has no pair of disjoint nonempty regions.
+example : d[Rel.dc] (⊥ : Formula Unit) ∈ logicOf {fullPoint} Unit := by
+  intro S hS
+  rcases Set.mem_singleton_iff.mp hS with rfl
+  change ValidOn (Set.univ : Set (Region Unit)) (d[Rel.dc] (⊥ : Formula Unit))
+  intro v s
+  apply (satisfies_box_iff v .dc s ⊥).mpr
+  intro t h
+  obtain ⟨a, ha⟩ := s.val.nonempty
+  obtain ⟨b, hb⟩ := t.val.nonempty
+  exact Set.disjoint_left.mp h ha ((Subsingleton.elim b a) ▸ hb)
+
+-- Adding a structure with a different underlying space can destroy validity.
+example : d[Rel.dc] (⊥ : Formula Unit) ∉ logicOf {fullPoint, fullLine} Unit := by
+  intro h
+  have hb := h fullLine (by simp) (fun _ _ ↦ False) wleft
   exact (satisfies_box_iff _ Rel.dc wleft ⊥).mp hb wseparate dc_left_separate
 
 -- This box fails because `larger` is a tangential successor where the atom is false.

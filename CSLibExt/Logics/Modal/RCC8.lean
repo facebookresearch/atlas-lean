@@ -110,8 +110,8 @@ abbrev Signature := PFunctor.linear.{0, 0} Rel
 abbrev Formula (Atom : Type*) := Logic.Modal.Proposition Signature Atom
 
 /-- The concrete frame induced by a family of regions. Each label selects one RCC8 relation. -/
-def frame (W : Set (Region X)) : Cslib.Frame W Signature where
-  r := fun r s t ↦ r.Holds s.val (t PUnit.unit).val
+def frame (W : Set (Region X)) : Cslib.Frame W Signature :=
+  Cslib.Frame.ofRelations fun r s t ↦ r.Holds s.val t.val
 
 /-- Equip a concrete region frame with a valuation of its propositional atoms. -/
 def model (W : Set (Region X)) (valuation : W → Atom → Prop) :
@@ -131,16 +131,56 @@ valuation of its atoms. -/
 def ValidOn (W : Set (Region X)) (φ : Formula Atom) : Prop :=
   Logic.InferenceSystem.derivation (Logic.Modal.Axiom (frame W)) φ
 
-/-- Validity over all families in a class of concrete region structures on `X`. -/
-def ValidIn (families : Set (Set (Region X))) (φ : Formula Atom) : Prop :=
-  ∀ W ∈ families, ValidOn W φ
+/-- A concrete region structure bundles its own ambient space, topology and region family. -/
+structure RegionStructure where
+  /-- The ambient carrier in which regions live. -/
+  Space : Type u
+  /-- The topology of this particular space. -/
+  topology : TopologicalSpace Space
+  /-- The worlds of the structure, chosen from the regular closed regions in its topology. -/
+  regions : Set (@Region Space topology)
+
+/-- Bundle the family on the given topological space as a concrete region structure. -/
+def RegionStructure.ofFamily (W : Set (Region X)) : RegionStructure :=
+  ⟨X, inferInstance, W⟩
+
+/-- Validity on a concrete structure uses that structure's topology and family. -/
+def RegionStructure.Valid (S : RegionStructure) (φ : Formula Atom) : Prop :=
+  letI := S.topology
+  ValidOn S.regions φ
+
+/-- Validity of a formula in a class of concrete region structures. Neither the space
+nor its topology is fixed across structures. -/
+def ValidIn (structures : Set RegionStructure) (φ : Formula Atom) : Prop :=
+  ∀ S ∈ structures, S.Valid φ
+
+/-- The RCC8 modal logic of a class of concrete region structures is its set of valid formulas. -/
+def logicOf (structures : Set RegionStructure) (Atom : Type*) : Set (Formula Atom) :=
+  {φ | ValidIn structures φ}
+
+/-- The full regular closed structures on all nonempty spaces in universe `u`. -/
+def topStructures : Set RegionStructure.{u} :=
+  {S | Nonempty S.Space ∧ S.regions = Set.univ}
 
 /-- The modal logic of all full regular closed region structures on nonempty topological
 spaces. The ambient space is taken in the universe of the type of atoms. -/
 def ValidTop {Atom : Type u} (φ : Formula Atom) : Prop :=
-  ∀ (X : Type u) (t : TopologicalSpace X) (_ : Nonempty X),
-    letI := t
-    ValidOn (Set.univ : Set (Region X)) φ
+  ValidIn topStructures.{u} φ
+
+/-- TOP validity reduces to validity on the full family of each nonempty space. -/
+theorem validTop_iff {Atom : Type u} (φ : Formula Atom) :
+    ValidTop φ ↔ ∀ (X : Type u) (t : TopologicalSpace X) (_ : Nonempty X),
+      letI := t
+      ValidOn (Set.univ : Set (Region X)) φ := by
+  constructor
+  · intro h X t hX
+    exact h ⟨X, t, Set.univ⟩ ⟨hX, rfl⟩
+  · intro h S hS
+    rcases S with ⟨X, t, W⟩
+    rcases hS with ⟨hX, hW⟩
+    change W = Set.univ at hW
+    subst W
+    exact h X t hX
 
 /-- In Euclidean dimension `n`, the full convex family consists of all convex regions. -/
 def convexFamily (n : ℕ) : Set (Region (Fin n → ℝ)) := {s | Convex ℝ s.carrier}
@@ -158,11 +198,28 @@ inductive EuclideanFamily where
   | convex
   | rectangular
 
-/-- Validity of `φ` for all valuations on the chosen full family in dimension `n + 1`. -/
+/-- The selected region family in positive dimension `n + 1`. -/
+def euclideanRegions (n : ℕ) : EuclideanFamily → Set (Region (Fin (n + 1) → ℝ))
+  | .regularClosed => Set.univ
+  | .convex => convexFamily (n + 1)
+  | .rectangular => rectangularFamily (n + 1)
+
+/-- The concrete structure on the chosen Euclidean family. -/
+def euclideanStructure (n : ℕ) (family : EuclideanFamily) : RegionStructure :=
+  RegionStructure.ofFamily (euclideanRegions n family)
+
+/-- Validity of `φ` on the chosen full family in dimension `n + 1`. -/
 def ValidEuclidean (n : ℕ) (family : EuclideanFamily) (φ : Formula Atom) : Prop :=
-  ValidOn (X := Fin (n + 1) → ℝ) (match family with
-    | .regularClosed => Set.univ
-    | .convex => convexFamily (n + 1)
-    | .rectangular => rectangularFamily (n + 1)) φ
+  ValidOn (euclideanRegions n family) φ
+
+/-- Each full Euclidean family gives validity in a singleton class. -/
+theorem validEuclidean_iff_validIn (n : ℕ) (family : EuclideanFamily) (φ : Formula Atom) :
+    ValidEuclidean n family φ ↔ ValidIn {euclideanStructure n family} φ := by
+  constructor
+  · intro h S hS
+    rcases Set.mem_singleton_iff.mp hS with rfl
+    exact h
+  · intro h
+    exact h (euclideanStructure n family) (by simp)
 
 end Cslib.Modal.RCC8
