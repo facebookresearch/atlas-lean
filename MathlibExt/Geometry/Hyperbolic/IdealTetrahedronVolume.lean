@@ -54,7 +54,8 @@ tetrahedra in other positions, and those over right or obtuse triangles, are not
 
 * J. G. Ratcliffe, *Foundations of Hyperbolic Manifolds*, 3rd ed., Graduate Texts in Mathematics
   149, Springer, 2019, §10.4 (volumes of ideal tetrahedra in terms of the Lobachevsky function).
-* Adapted from a Lean formalization by Tsutomu Okano (toskua).
+* Adapted from Lean code by co-author Tsutomu Okano (toskua), his original work, which is not
+  publicly available.
 -/
 
 @[expose] public noncomputable section
@@ -73,8 +74,9 @@ central angles `2 θ 0, 2 θ 1, …` in turn, `vertexAngle θ m = 2 (θ 0 + ⋯ 
 argument of its `m`-th vertex. -/
 def vertexAngle (θ : ℕ → ℝ) (m : ℕ) : ℝ := 2 * ∑ i ∈ Finset.range m, θ i
 
-/-- `sideAngle θ k = vertexAngle θ k + θ k` is the argument halfway along the counterclockwise arc
-from the `k`-th to the `(k + 1)`-th vertex. When `θ` are the half central angles of a convex
+/-- `sideAngle θ k = vertexAngle θ k + θ k` is the arithmetic mean of `vertexAngle θ k` and
+`vertexAngle θ (k + 1)`. When `0 < θ k < π`, it is the argument halfway along the counterclockwise
+arc from the `k`-th to the `(k + 1)`-th vertex. When `θ` are the half central angles of a convex
 polygon containing the origin (`InscribedPolygon.IsHalfCentralAngles n θ`) and `k < n`, it is the
 direction, from the origin, of the midpoint of the `k`-th side; in general it need not be. -/
 def sideAngle (θ : ℕ → ℝ) (k : ℕ) : ℝ := vertexAngle θ k + θ k
