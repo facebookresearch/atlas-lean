@@ -10,8 +10,8 @@ module
 
 import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqNormProduct
 import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqParity
-import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqSingleAddConst
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Ring
 
 /-!
 # Tests for the parity of the `C₄ × C₄` group determinant and its factors
@@ -20,6 +20,21 @@ import Mathlib.Tactic.FinCases
 namespace MetaMathlibExt.C4SqParityTest
 
 open Matrix
+
+-- Compute the coefficient data here so the regressions can use the public determinant and norm
+-- formulas without unfolding the factor definitions themselves.
+private theorem c4Sq_sums_differences_single_add_const (x y : ℤ) :
+    let a : Fin 4 × Fin 4 → ℤ := Pi.single 0 x + fun _ => y
+    c4SqB a = Pi.single 0 x + (fun _ => 4 * y) ∧
+      c4SqC a = Pi.single 0 x ∧ c4SqD a = Pi.single 0 x := by
+  dsimp only
+  refine ⟨?_, ?_, ?_⟩
+  · funext i
+    fin_cases i <;> simp [c4SqB, Pi.single_apply] <;> ring
+  · funext i
+    fin_cases i <;> simp [c4SqC, Pi.single_apply]
+  · funext i
+    fin_cases i <;> simp [c4SqD, Pi.single_apply]
 
 private def delta : Fin 4 × Fin 4 → ℤ := Pi.single 0 1
 
