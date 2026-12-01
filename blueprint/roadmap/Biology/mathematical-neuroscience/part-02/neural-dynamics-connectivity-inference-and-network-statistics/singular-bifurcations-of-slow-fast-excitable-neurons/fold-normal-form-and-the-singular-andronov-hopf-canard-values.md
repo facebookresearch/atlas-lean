@@ -18,7 +18,7 @@ the bifurcation is supercritical if $K_1^a > 0$ and subcritical if $K_1^a < 0$. 
 
 ## Depends on
 
-- [Statement of the local Hopf bifurcation theorem on ℝᴺ](../../../systems-biology/regulatory-and-signalling-circuits/three-variable-repressilator/hopf-bifurcation-theorem.md)
+- [Statement of the local Hopf bifurcation theorem on ℝᴺ](../../../../systems-biology/regulatory-and-signalling-circuits/three-variable-repressilator/hopf-bifurcation-theorem.md)
 
 ## Expansion
 

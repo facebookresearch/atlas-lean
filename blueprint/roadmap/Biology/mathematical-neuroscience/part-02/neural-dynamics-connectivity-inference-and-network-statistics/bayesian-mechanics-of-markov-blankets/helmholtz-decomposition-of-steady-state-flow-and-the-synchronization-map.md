@@ -22,7 +22,7 @@ i.e. internal and external states are conditionally independent given blanket st
 
 ## Proof depends on
 
-- [Rotational drifts share the Gibbs stationary density](../../../../Probability/stochastic-calculus/fokker-planck-equation/divergence-flux-rotational-gibbs.md)
+- [Rotational drifts share the Gibbs stationary density](../../../../../Probability/stochastic-calculus/fokker-planck-equation/divergence-flux-rotational-gibbs.md)
 
 ## Expansion
 

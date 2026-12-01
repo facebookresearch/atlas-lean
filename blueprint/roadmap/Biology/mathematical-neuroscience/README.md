@@ -25,7 +25,6 @@ Models of excitable membranes and neurons: the Nernst potential and passive cabl
 - [Neural fields, rate networks and oscillators](neural-fields-rate-networks-and-oscillators/README.md)
 - [Spiking neurons, coding, learning and control](spiking-neurons-coding-learning-and-control/README.md)
 
-- [Neural dynamics, connectivity inference and network statistics](neural-dynamics-connectivity-inference-and-network-statistics/README.md)
 
 ## [Neural dynamics, oscillators and learning](part-01/README.md)
 

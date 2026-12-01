@@ -22,7 +22,7 @@ giving the asymptotic p-value $2e^{-2 d_o^2} - 2e^{-8 d_o^2} + 2e^{-18 d_o^2} - 
 
 ## Depends on
 
-- [Cyclomatic number $|E| + 1 - |V|$ of a finite graph](../../../../GraphTheory/planar-graphs-and-minors/euler-s-formula-and-cycle-rank/cyclomatic-number.md)
+- [Cyclomatic number $|E| + 1 - |V|$ of a finite graph](../../../../../GraphTheory/planar-graphs-and-minors/euler-s-formula-and-cycle-rank/cyclomatic-number.md)
 
 ## Expansion
 

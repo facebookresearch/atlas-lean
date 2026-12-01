@@ -20,7 +20,7 @@ $$E_{\mathcal N, \mathcal I}(\mathbf x) = E_{\mathcal N}(\mathbf x) + \sum_{i \i
 
 ## Depends on
 
-- [The Boltzmann distribution is canonical](../../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/is-canonical-boltzmann-prob.md)
+- [The Boltzmann distribution is canonical](../../../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/is-canonical-boltzmann-prob.md)
 
 ## Expansion
 

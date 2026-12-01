@@ -14,7 +14,7 @@ with prospective rates $r = \rho(u) + \tau\dot\rho(u)$, prospective errors $e = 
 
 ## Depends on
 
-- [Euler–Lagrange equation](../../../../Analysis/convex-analysis-and-variations/euler-lagrange-equation/euler-lagrange-equation.md)
+- [Euler–Lagrange equation](../../../../../Analysis/convex-analysis-and-variations/euler-lagrange-equation/euler-lagrange-equation.md)
 
 ## Expansion
 
