@@ -12,8 +12,10 @@ public import Mathlib.Analysis.Calculus.DifferentialForm.Basic
 public import Mathlib.Analysis.Convex.Star
 public import Mathlib.Analysis.Normed.Module.Alternating.Curry
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import MathlibExt.AlgebraicGeometry.ManifoldDifferentialForms
 
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
@@ -24,7 +26,8 @@ Let `E` and `F` be real normed spaces, `F` complete, and let `U ⊆ E` be an ope
 star-shaped about a point `a` (`StarConvex ℝ a U`). Differential forms are Mathlib's: a `k`-form is
 a map `E → E [⋀^Fin k]→L[ℝ] F`, and `extDeriv` is the exterior derivative. For a `(k + 1)`-form `ω`
 define the *radial homotopy* `DifferentialForm.radialHomotopy a ω`, the `k`-form
-`x ↦ ∫ t in 0..1, t ^ k • (ω (a + t • (x - a))).curryLeft (x - a)`, that is,
+`x ↦ ∫ t in 0..1, t ^ k • (ω (a + t • (x - a))).curryLeft (x - a)`. If `ω` is continuous on `U`
+and `x ∈ U`, then by `StarConvex.radialHomotopy_apply`,
 `(Kω)(x)(v₁, …, v_k) = ∫₀¹ t ^ k ω(a + t (x - a))(x - a, v₁, …, v_k) dt`.
 
 We prove:
@@ -41,6 +44,20 @@ We prove:
 
 On the whole space these give `DifferentialForm.extDeriv_radialHomotopy_add_radialHomotopy_extDeriv`
 and `DifferentialForm.exists_contDiff_extDeriv_eq_of_extDeriv_eq_zero`.
+
+The same statements hold for forms on the open set `U` itself, in the identity chart of
+`MathlibExt/AlgebraicGeometry/ManifoldDifferentialForms.lean` (forms `RoughForm ℝ V V U p`,
+smoothness `IsSmooth`, exterior derivative `exteriorDerivative`). For such a form,
+`DifferentialForm.radialHomotopyOn a α` is the radial homotopy of its extension by zero
+(`DifferentialForm.extendByZero`), restricted to `U`; only the values on `U` enter. Then:
+
+* `StarConvex.isSmooth_radialHomotopyOn`: if `α` is smooth, so is `radialHomotopyOn a α`;
+* `StarConvex.exteriorDerivative_radialHomotopyOn_add`: if `α` is smooth,
+  `exteriorDerivative (radialHomotopyOn a α) + radialHomotopyOn a (exteriorDerivative α) = α`;
+* `StarConvex.exteriorDerivative_radialHomotopyOn_of_exteriorDerivative_eq_zero`: if moreover
+  `exteriorDerivative α = 0`, then `exteriorDerivative (radialHomotopyOn a α) = α`;
+* `StarConvex.radialHomotopyOn_exteriorDerivative_eq_sub`: for a smooth `0`-form `f`,
+  `radialHomotopyOn a (exteriorDerivative f) x = f x - f a`.
 
 Mathlib's `Mathlib/MeasureTheory/Integral/CurveIntegral/Poincare.lean` proves the degree-one case
 on convex sets, for `1`-forms written as maps `E → E →L[𝕜] F` and closedness expressed by symmetry
@@ -446,3 +463,173 @@ theorem exists_contDiff_extDeriv_eq_of_extDeriv_eq_zero {ω : E → E [⋀^Fin (
   exact ⟨η, contDiffOn_univ.mp hη, funext fun x => hdη x (mem_univ x)⟩
 
 end DifferentialForm
+
+/-! ### Forms on the open set, in the identity chart -/
+
+section IdentityChart
+
+open TopologicalSpace MathlibExt.AlgebraicGeometry.ManifoldDifferentialForms
+open scoped Manifold ContDiff
+
+variable {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
+
+namespace DifferentialForm
+
+open Classical in
+/-- The extension by zero of a form `α` on an open set `U` of a real normed space `V`, in the
+identity chart: the form on `V` equal to `α x` at `x ∈ U` and to `0` outside `U`. -/
+def extendByZero {U : Opens V} {p : ℕ} (α : RoughForm ℝ V V U p) : V → V [⋀^Fin p]→L[ℝ] ℝ :=
+  fun z => if h : z ∈ U then α ⟨z, h⟩ else 0
+
+/-- On `U`, the extension by zero of a form `α` on `U` is `α`. -/
+theorem extendByZero_of_mem {U : Opens V} {p : ℕ} (α : RoughForm ℝ V V U p) {z : V}
+    (h : z ∈ U) : extendByZero α z = α ⟨z, h⟩ := by
+  simp only [extendByZero, h, ↓reduceDIte]
+  rfl
+
+private theorem mfderiv_extChartAt_symm_model (a z : V) :
+    mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (extChartAt 𝓘(ℝ, V) a).symm z = ContinuousLinearMap.id ℝ V := by
+  rw [extChartAt_model_space_eq_id, PartialEquiv.refl_symm, PartialEquiv.refl_coe]
+  exact mfderiv_id
+
+private theorem mfderiv_extChartAt_model (a z : V) :
+    mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (extChartAt 𝓘(ℝ, V) a) z = ContinuousLinearMap.id ℝ V := by
+  rw [extChartAt_model_space_eq_id, PartialEquiv.refl_coe]
+  exact mfderiv_id
+
+private theorem chartDomain_model (U : Opens V) (a : V) : chartDomain ℝ V V U a = U := by
+  simp [chartDomain]
+
+private theorem chartForm_eq_extendByZero {U : Opens V} {p : ℕ} (α : RoughForm ℝ V V U p)
+    (a : V) : chartForm ℝ V V α a = extendByZero α := by
+  classical
+  funext z
+  by_cases h : z ∈ U
+  · have h' : z ∈ chartDomain ℝ V V U a := by rwa [chartDomain_model]
+    rw [chartForm, dite_eq_left h', extendByZero_of_mem α h, mfderiv_extChartAt_symm_model]
+    rfl
+  · have h' : z ∉ chartDomain ℝ V V U a := by rwa [chartDomain_model]
+    rw [chartForm, dite_eq_right h']
+    simp [extendByZero, h]
+
+/-- In the identity chart, a form `α` on an open set `U` of `V` is smooth exactly when its
+extension by zero is `C^∞` on `U`. -/
+theorem isSmooth_iff_contDiffOn_extendByZero {U : Opens V} {p : ℕ} (α : RoughForm ℝ V V U p) :
+    IsSmooth ℝ V V α ↔ ContDiffOn ℝ ∞ (extendByZero α) U := by
+  simp only [IsSmooth, chartForm_eq_extendByZero, chartDomain_model]
+  exact ⟨fun h => h 0, fun h _ => h⟩
+
+/-- In the identity chart, the exterior derivative of a form `α` on an open set `U` of `V` is, at
+each point of `U`, Mathlib's `extDeriv` of the extension by zero of `α`. -/
+theorem exteriorDerivative_apply_eq_extDeriv {U : Opens V} {p : ℕ} (α : RoughForm ℝ V V U p)
+    (x : U) : exteriorDerivative ℝ V V α x = extDeriv (extendByZero α) x.val := by
+  ext v
+  rw [exteriorDerivative, chartForm_eq_extendByZero, chartDomain_model, mfderiv_extChartAt_model]
+  change (extDerivWithin (extendByZero α) U x.val) v = _
+  rw [extDerivWithin, extDeriv, fderivWithin_of_mem_nhds (U.isOpen.mem_nhds x.2)]
+  rfl
+
+/-- The radial homotopy, centred at `a`, of a `(k + 1)`-form `α` on an open set `U` of `V`, in the
+identity chart: the `k`-form on `U` whose value at `x` is `radialHomotopy a (extendByZero α) x`.
+When `U` is star-shaped about `a`, only the values of `α` on `U` enter
+(`DifferentialForm.radialHomotopy` integrates over the segment from `a` to `x`). -/
+def radialHomotopyOn {U : Opens V} (a : V) (α : RoughForm ℝ V V U (k + 1)) :
+    RoughForm ℝ V V U k :=
+  fun x => radialHomotopy (E := V) (F := ℝ) a (extendByZero α) x.val
+
+private theorem extendByZero_radialHomotopyOn {U : Opens V} (a : V)
+    (α : RoughForm ℝ V V U (k + 1)) :
+    EqOn (extendByZero (radialHomotopyOn a α)) (radialHomotopy a (extendByZero α)) U :=
+  fun x hx => by rw [extendByZero_of_mem _ hx]; rfl
+
+private theorem radialHomotopy_congr {U : Set V} {a : V} {p : ℕ} (hs : StarConvex ℝ a U)
+    {ω₁ ω₂ : V → V [⋀^Fin (p + 1)]→L[ℝ] ℝ} (h : EqOn ω₁ ω₂ U) {x : V} (hx : x ∈ U) :
+    radialHomotopy a ω₁ x = radialHomotopy a ω₂ x := by
+  refine integral_congr fun t ht => ?_
+  rw [uIcc_of_le zero_le_one] at ht
+  simp only [h (hs.add_smul_sub_mem hx ht.1 ht.2)]
+
+private theorem radialHomotopyOn_exteriorDerivative_apply {U : Opens V} {a : V} {p : ℕ}
+    (hs : StarConvex ℝ a U) (α : RoughForm ℝ V V U p) (x : U) :
+    radialHomotopyOn a (exteriorDerivative ℝ V V α) x =
+      radialHomotopy a (extDeriv (extendByZero α)) x.val := by
+  change radialHomotopy a (extendByZero (exteriorDerivative ℝ V V α)) x.val = _
+  exact radialHomotopy_congr hs (fun y hy => by
+    rw [extendByZero_of_mem _ hy, exteriorDerivative_apply_eq_extDeriv]) x.2
+
+end DifferentialForm
+
+namespace StarConvex
+
+open DifferentialForm
+
+/-- **Smoothness of the radial homotopy, in the identity chart.** Let `U` be an open subset of a
+real normed space `V`, star-shaped about `a`. If a `(k + 1)`-form `α` on `U` is smooth
+(`IsSmooth`), then so is the `k`-form `radialHomotopyOn a α` on `U`. -/
+theorem isSmooth_radialHomotopyOn {U : Opens V} {a : V} (hs : StarConvex ℝ a U)
+    {α : RoughForm ℝ V V U (k + 1)} (hα : IsSmooth ℝ V V α) :
+    IsSmooth ℝ V V (radialHomotopyOn a α) := by
+  rw [isSmooth_iff_contDiffOn_extendByZero] at hα ⊢
+  exact (hs.contDiffOn_radialHomotopy U.isOpen hα).congr (extendByZero_radialHomotopyOn a α)
+
+/-- **The radial homotopy formula, in the identity chart.** Let `U` be an open subset of a real
+normed space `V`, star-shaped about `a`, and let `α` be a smooth `(k + 1)`-form on `U`. Then, on
+the whole of `U`,
+`exteriorDerivative (radialHomotopyOn a α) + radialHomotopyOn a (exteriorDerivative α) = α`. -/
+theorem exteriorDerivative_radialHomotopyOn_add {U : Opens V} {a : V} (hs : StarConvex ℝ a U)
+    {α : RoughForm ℝ V V U (k + 1)} (hα : IsSmooth ℝ V V α) :
+    exteriorDerivative ℝ V V (radialHomotopyOn a α) +
+      radialHomotopyOn a (exteriorDerivative ℝ V V α) = α := by
+  rw [isSmooth_iff_contDiffOn_extendByZero] at hα
+  funext x
+  have h1 : exteriorDerivative ℝ V V (radialHomotopyOn a α) x =
+      extDeriv (radialHomotopy a (extendByZero α)) x.val := by
+    rw [exteriorDerivative_apply_eq_extDeriv]
+    refine Filter.EventuallyEq.extDeriv_eq ?_
+    filter_upwards [U.isOpen.mem_nhds x.2] with y hy
+    exact extendByZero_radialHomotopyOn a α hy
+  have h3 := hs.extDeriv_radialHomotopy_add_radialHomotopy_extDeriv U.isOpen
+    (hα.of_le (by exact_mod_cast le_top)) x.2
+  rw [extendByZero_of_mem _ x.2] at h3
+  change exteriorDerivative ℝ V V (radialHomotopyOn a α) x +
+    radialHomotopyOn a (exteriorDerivative ℝ V V α) x = α x
+  rw [h1, radialHomotopyOn_exteriorDerivative_apply hs]
+  exact h3
+
+/-- **The Poincaré lemma, in the identity chart.** Let `U` be an open subset of a real normed
+space `V`, star-shaped about `a`, and let `α` be a smooth `(k + 1)`-form on `U` with
+`exteriorDerivative α = 0`. Then the smooth `k`-form `radialHomotopyOn a α` is a primitive of `α`
+on the whole of `U`: `exteriorDerivative (radialHomotopyOn a α) = α`. -/
+theorem exteriorDerivative_radialHomotopyOn_of_exteriorDerivative_eq_zero {U : Opens V} {a : V}
+    (hs : StarConvex ℝ a U) {α : RoughForm ℝ V V U (k + 1)} (hα : IsSmooth ℝ V V α)
+    (hdα : exteriorDerivative ℝ V V α = 0) :
+    exteriorDerivative ℝ V V (radialHomotopyOn a α) = α := by
+  have h := hs.exteriorDerivative_radialHomotopyOn_add hα
+  have h0 : radialHomotopyOn a (exteriorDerivative ℝ V V α) = 0 := by
+    funext x
+    change radialHomotopy a (extendByZero (exteriorDerivative ℝ V V α)) x.val = 0
+    have hz : extendByZero (exteriorDerivative ℝ V V α) = 0 := by
+      funext z
+      by_cases hz : z ∈ U
+      · rw [extendByZero_of_mem _ hz, hdα]
+        rfl
+      · simp [extendByZero, hz]
+    rw [hz]
+    simp [radialHomotopy]
+  rwa [h0, add_zero] at h
+
+/-- **The radial homotopy in degree zero, in the identity chart.** Let `U` be an open subset of a
+real normed space `V`, star-shaped about `a`, and let `f` be a smooth `0`-form on `U`. Then for
+every `x ∈ U`, `radialHomotopyOn a (exteriorDerivative f) x = f x - f a`, the values being read
+through `extendByZero f` (`a` lies in `U` since `U` is nonempty and star-shaped about `a`). -/
+theorem radialHomotopyOn_exteriorDerivative_eq_sub {U : Opens V} {a : V}
+    (hs : StarConvex ℝ a U) {f : RoughForm ℝ V V U 0} (hf : IsSmooth ℝ V V f) (x : U) :
+    radialHomotopyOn a (exteriorDerivative ℝ V V f) x =
+      extendByZero f x.val - extendByZero f a := by
+  rw [isSmooth_iff_contDiffOn_extendByZero] at hf
+  exact (radialHomotopyOn_exteriorDerivative_apply hs f x).trans
+    (hs.radialHomotopy_extDeriv_eq_sub U.isOpen (hf.of_le (by exact_mod_cast le_top)) x.2)
+
+end StarConvex
+
+end IdentityChart

@@ -68,4 +68,44 @@ example (σ : Space [⋀^Fin 2]→L[ℝ] ℝ) (x : Space) :
     radialHomotopy 0 (fun _ => σ) x = (1 / 2 : ℝ) • σ.curryLeft x := by
   simp [radialHomotopy, intervalIntegral.integral_smul_const, integral_id]
 
+/-! Forms on an open set, in the identity chart. -/
+
+open TopologicalSpace MathlibExt.AlgebraicGeometry.ManifoldDifferentialForms
+
+/-- The open unit ball of `Space`. -/
+noncomputable def unitBall : Opens Space := ⟨ball 0 1, isOpen_ball⟩
+
+theorem starConvex_unitBall : StarConvex ℝ (0 : Space) (unitBall : Set Space) :=
+  (convex_ball 0 1).starConvex (mem_ball_self one_pos)
+
+/-- A constant `2`-form on the unit ball, in the identity chart. -/
+def constForm (c : Space [⋀^Fin 2]→L[ℝ] ℝ) : RoughForm ℝ Space Space unitBall 2 := fun _ => c
+
+theorem isSmooth_constForm (c : Space [⋀^Fin 2]→L[ℝ] ℝ) :
+    IsSmooth ℝ Space Space (constForm c) := by
+  rw [isSmooth_iff_contDiffOn_extendByZero]
+  exact contDiffOn_const.congr fun x hx => extendByZero_of_mem _ hx
+
+-- Its radial homotopy is a smooth `1`-form on the ball, and the homotopy formula holds there.
+example (c : Space [⋀^Fin 2]→L[ℝ] ℝ) :
+    IsSmooth ℝ Space Space (radialHomotopyOn 0 (constForm c)) :=
+  starConvex_unitBall.isSmooth_radialHomotopyOn (isSmooth_constForm c)
+
+example (c : Space [⋀^Fin 2]→L[ℝ] ℝ) :
+    exteriorDerivative ℝ Space Space (radialHomotopyOn 0 (constForm c)) +
+      radialHomotopyOn 0 (exteriorDerivative ℝ Space Space (constForm c)) = constForm c :=
+  starConvex_unitBall.exteriorDerivative_radialHomotopyOn_add (isSmooth_constForm c)
+
+-- A closed smooth form on the ball has the radial homotopy as a primitive, and in degree zero the
+-- radial homotopy of the derivative is the difference of values.
+example {α : RoughForm ℝ Space Space unitBall 2} (hα : IsSmooth ℝ Space Space α)
+    (hdα : exteriorDerivative ℝ Space Space α = 0) :
+    exteriorDerivative ℝ Space Space (radialHomotopyOn 0 α) = α :=
+  starConvex_unitBall.exteriorDerivative_radialHomotopyOn_of_exteriorDerivative_eq_zero hα hdα
+
+example {f : RoughForm ℝ Space Space unitBall 0} (hf : IsSmooth ℝ Space Space f) (x : unitBall) :
+    radialHomotopyOn 0 (exteriorDerivative ℝ Space Space f) x =
+      extendByZero f x.val - extendByZero f 0 :=
+  starConvex_unitBall.radialHomotopyOn_exteriorDerivative_eq_sub hf x
+
 end MathlibExtTest.Analysis.Calculus.DifferentialForm.PoincareLemma
