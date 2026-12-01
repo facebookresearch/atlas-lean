@@ -26,16 +26,17 @@ variables `w` (Mathlib's `MvPowerSeries.finSuccEquiv`). In these terms we introd
 * the embedding `embedTail` of power series in `w` as power series in `(z₁, w)` (Mathlib's
   `MvPowerSeries.rename` along `Fin.succEmb n`),
 
-and we estimate their weighted `ℓ¹` norms. The shift divides the norm by at most `R₀ ^ k`, where
-`R₀` is the radius in the `z₁`-direction.
+and we estimate their weighted `ℓ¹` norms. For a polyradius `R` with positive entries and `Φ` of
+finite norm, `‖shiftZ1 Φ k‖_R ≤ ‖Φ‖_R / R₀ ^ k`, where `R₀` is the radius in the `z₁`-direction.
 
-The main result is the division step of the classical proof of the Weierstrass division theorem:
-if `L` has finite norm and `‖L‖_R < R₀ ^ k`, every `G` with finite norm can be written as
-`G = Q (z₁ᵏ - L) + r` with `Q` and `r` of finite norm and `r` a polynomial in `z₁` of degree `< k`
-(with coefficients power series in `w`), and such a decomposition is unique. The quotient is the
-fixed point of the contraction `Q ↦ shiftZ1 (G + Q L) k`. We also show how the norm of a series
-decreases when the polyradius is shrunk in the `z₁`-direction or in the `w`-directions, which is
-how the condition `‖L‖_R < R₀ ^ k` is achieved in the division theorem.
+The main result is the division step of the classical proof of the Weierstrass division theorem: for
+a polyradius `R` with positive entries, if `L` has finite norm and `‖L‖_R < R₀ ^ k`, every `G` with
+finite norm can be written as `G = Q (z₁ᵏ - L) + r` with `Q` and `r` of finite norm and `r` a
+polynomial in `z₁` of degree `< k` (with coefficients power series in `w`), and such a decomposition
+is unique. The quotient is the fixed point of the contraction `Q ↦ shiftZ1 (G + Q L) k`. We also
+show how the norm of a series decreases when a polyradius with nonnegative entries is shrunk by a
+factor in `[0, 1]` in the `z₁`-direction or in the `w`-directions, which is how the condition
+`‖L‖_R < R₀ ^ k` is achieved in the division theorem.
 
 ## Main declarations
 
@@ -280,8 +281,9 @@ theorem HasL1Bound.z1Coeff {R : Fin (n + 1) → ℝ} (hR : ∀ i, 0 < R i)
     HasL1Bound (Fin.tail R) (z1Coeff Φ j) :=
   (hasL1Bound_and_l1Norm_z1Coeff hR hΦ j).1
 
-/-- The coefficient of `z₁ʲ` has weighted norm at most `R₀ ^ (-j)` times that of the series, for
-the polyradius `Fin.tail R` of the remaining variables. -/
+/-- For a polyradius `R` with positive entries and `Φ` of finite weighted norm for `R`, the
+coefficient of `z₁ʲ` has weighted norm at most `(R₀ ^ j)⁻¹` times that of `Φ`, for the polyradius
+`Fin.tail R` of the remaining variables. -/
 theorem l1Norm_z1Coeff_le {R : Fin (n + 1) → ℝ} (hR : ∀ i, 0 < R i)
     {Φ : MvPowerSeries (Fin (n + 1)) ℂ} (hΦ : HasL1Bound R Φ) (j : ℕ) :
     l1Norm (Fin.tail R) (z1Coeff Φ j) ≤ (R 0 ^ j)⁻¹ * l1Norm R Φ :=
@@ -292,7 +294,8 @@ theorem HasL1Bound.shiftZ1 {R : Fin (n + 1) → ℝ} (hR : ∀ i, 0 < R i)
     HasL1Bound R (shiftZ1 Φ k) :=
   (hasL1Bound_and_l1Norm_shiftZ1 hR hΦ k).1
 
-/-- The shift by `z₁ᵏ` divides the weighted norm by at least `R₀ ^ k`. -/
+/-- For a polyradius `R` with positive entries and `Φ` of finite weighted norm for `R`, the shift by
+`z₁ᵏ` satisfies `‖shiftZ1 Φ k‖_R ≤ (R₀ ^ k)⁻¹ ‖Φ‖_R`. -/
 theorem l1Norm_shiftZ1_le {R : Fin (n + 1) → ℝ} (hR : ∀ i, 0 < R i)
     {Φ : MvPowerSeries (Fin (n + 1)) ℂ} (hΦ : HasL1Bound R Φ) (k : ℕ) :
     l1Norm R (shiftZ1 Φ k) ≤ (R 0 ^ k)⁻¹ * l1Norm R Φ :=
@@ -389,8 +392,9 @@ theorem hasL1Bound_shrink_tail {R : Fin (n + 1) → ℝ} (hR : ∀ i, 0 ≤ R i)
     HasL1Bound (Fin.cons (R 0) fun i => θ * R i.succ) Φ :=
   (hasL1Bound_and_l1Norm_shrink_tail hR hΦ hθ0 hθ1 hsupp).1
 
-/-- Shrinking the polyradius by `θ ≤ 1` in the `w`-directions multiplies the norm by at most `θ`,
-for a series of finite norm with no terms that are pure powers of `z₁`. -/
+/-- For a polyradius `R` with nonnegative entries and `θ ∈ [0, 1]`, shrinking `R` by the factor `θ`
+in the `w`-directions multiplies the norm by at most `θ`, for a series of finite norm for `R` with
+no terms that are pure powers of `z₁`. -/
 theorem l1Norm_shrink_tail_le {R : Fin (n + 1) → ℝ} (hR : ∀ i, 0 ≤ R i)
     {Φ : MvPowerSeries (Fin (n + 1)) ℂ} (hΦ : HasL1Bound R Φ) {θ : ℝ} (hθ0 : 0 ≤ θ)
     (hθ1 : θ ≤ 1) (hsupp : ∀ m, coeff m Φ ≠ 0 → Finsupp.tail m ≠ 0) :
@@ -403,8 +407,9 @@ theorem hasL1Bound_shrink_head {R : Fin (n + 1) → ℝ} (hR : ∀ i, 0 ≤ R i)
     HasL1Bound (Fin.cons (σ * R 0) (Fin.tail R)) Φ :=
   (hasL1Bound_and_l1Norm_shrink_head hR hΦ hσ0 hσ1 hsupp).1
 
-/-- Shrinking the polyradius by `σ ≤ 1` in the `z₁`-direction multiplies the norm by at most
-`σ ^ s`, for a series of finite norm whose terms all have degree at least `s` in `z₁`. -/
+/-- For a polyradius `R` with nonnegative entries and `σ ∈ [0, 1]`, shrinking `R` by the factor `σ`
+in the `z₁`-direction multiplies the norm by at most `σ ^ s`, for a series of finite norm for `R`
+whose terms all have degree at least `s` in `z₁`. -/
 theorem l1Norm_shrink_head_le {R : Fin (n + 1) → ℝ} (hR : ∀ i, 0 ≤ R i)
     {Φ : MvPowerSeries (Fin (n + 1)) ℂ} (hΦ : HasL1Bound R Φ) {σ : ℝ} (hσ0 : 0 ≤ σ)
     (hσ1 : σ ≤ 1) {s : ℕ} (hsupp : ∀ m, coeff m Φ ≠ 0 → s ≤ m 0) :
@@ -419,9 +424,9 @@ private def divSeq (G L : MvPowerSeries (Fin (n + 1)) ℂ) (k : ℕ) :
   | 0 => 0
   | t + 1 => shiftZ1 (G + divSeq G L k t * L) k
 
-/-- **Division by `z₁ᵏ - L`.** If `L` has finite norm and `‖L‖_R < R₀ ^ k`, every `G` of finite
-norm can be written as `G = Q (z₁ᵏ - L) + r` with `Q` and `r` of finite norm and `r` of degree
-`< k` in `z₁`. -/
+/-- **Division by `z₁ᵏ - L`.** For a polyradius `R` with positive entries, if `L` has finite norm
+and `‖L‖_R < R₀ ^ k`, every `G` of finite norm can be written as `G = Q (z₁ᵏ - L) + r` with `Q` and
+`r` of finite norm and `r` of degree `< k` in `z₁`. -/
 theorem exists_division_of_l1Norm_lt {R : Fin (n + 1) → ℝ} (hR : ∀ i, 0 < R i) {k : ℕ}
     {G L : MvPowerSeries (Fin (n + 1)) ℂ} (hG : HasL1Bound R G) (hL : HasL1Bound R L)
     (hsmall : l1Norm R L < R 0 ^ k) :
@@ -510,8 +515,9 @@ theorem exists_division_of_l1Norm_lt {R : Fin (n + 1) → ℝ} (hR : ∀ i, 0 < 
   rw [← hfix] at h
   linear_combination h
 
-/-- **Uniqueness of division by `z₁ᵏ - L`.** If `L` has finite norm and `‖L‖_R < R₀ ^ k`, `A` has
-finite norm and `A (z₁ᵏ - L)` has degree `< k` in `z₁`, then `A = 0`. -/
+/-- **Uniqueness of division by `z₁ᵏ - L`.** For a polyradius `R` with positive entries, if `L` has
+finite norm and `‖L‖_R < R₀ ^ k`, `A` has finite norm and `A (z₁ᵏ - L)` has degree `< k` in `z₁`,
+then `A = 0`. -/
 theorem eq_zero_of_mul_X_pow_sub_eq {R : Fin (n + 1) → ℝ} (hR : ∀ i, 0 < R i) {k : ℕ}
     {L A B : MvPowerSeries (Fin (n + 1)) ℂ} (hL : HasL1Bound R L) (hsmall : l1Norm R L < R 0 ^ k)
     (hA : HasL1Bound R A) (hB : ∀ j, k ≤ j → z1Coeff B j = 0) (h : A * (X 0 ^ k - L) = B) :
