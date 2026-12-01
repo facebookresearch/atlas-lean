@@ -49,8 +49,7 @@ instance secondCountableTopology_totalSpace :
   have : Countable T := hTc.to_subtype
   -- The source of each trivialization is homeomorphic to its target in `B × F`.
   have (i : T) : SecondCountableTopology (trivializationAt F E (i : B)).source :=
-    (trivializationAt F E (i : B)).toOpenPartialHomeomorph.toHomeomorphSourceTarget
-      |>.isEmbedding.isInducing.secondCountableTopology
+    (trivializationAt F E (i : B)).toOpenPartialHomeomorph.secondCountableTopology_source
   refine TopologicalSpace.secondCountableTopology_of_countable_cover
     (U := fun i : T ↦ (trivializationAt F E (i : B)).source)
     (fun i ↦ (trivializationAt F E (i : B)).open_source) ?_
