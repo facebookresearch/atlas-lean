@@ -15,7 +15,8 @@ public import MathlibExt.NumberTheory.TakagiDyadicIdentities
 
 For natural numbers `k` and `r` with `r ≤ 2 ^ k`, the divide-and-conquer D-node counts at
 `2 ^ (k + 1) - r` and `2 ^ k + r` agree. The proof is by induction on `k`, splitting `r` by
-parity and applying the recurrences `δ(2m) = 2 δ(m)` and `δ(2m + 1) = δ(m) + δ(m + 1) + 1`.
+parity and applying, for `m ≥ 1`, the recurrences `δ(2m) = 2 δ(m)` and
+`δ(2m + 1) = δ(m) + δ(m + 1) + 1`.
 
 ## References
 
