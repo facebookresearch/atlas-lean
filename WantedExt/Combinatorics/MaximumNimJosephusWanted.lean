@@ -20,6 +20,7 @@ public import MathlibExt.Combinatorics.MaximumNimFloorNonmultiple
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic
 public import MathlibExt.Combinatorics.MaximumNimFloorDecomposition
+public import MathlibExt.Combinatorics.MaximumNimLogBounds
 
 
 namespace MetaMathlibExt
@@ -343,21 +344,6 @@ public theorem_wanted josephus_eq_mul_sub_iterate_maximumNimH_pred (k n : ℕ)
       n * (k - 1) ≤ Nat.iterate (maximumNimH k) p (k - 1) ∧
       josephus k n = n * k - Nat.iterate (maximumNimH k) p (k - 1)
 
-/-- **Logarithmic bounds on the iterates of h_k.** Let $k \ge 2$ and $n \ge 1$ be natural numbers,
-let $h_k(x) = x + \lfloor x/(k-1) \rfloor + 1$ on natural numbers, write $h_k^p$ for its $p$-fold
-iterate, and let
-$$v = \frac{\log n}{\log k - \log(k-1)}, \qquad w = \frac{\log(n+1) - \log 2}{\log k - \log(k-1)},$$
-where $\log$ is the natural logarithm. Then
-$$h_k^{\lfloor w \rfloor}(k-1) \le n(k-1) \le h_k^{\lceil v \rceil}(k-1).$$
-
-Source: Shoei Takahashi, Hikaru Manabe, Ryohei Miyadera, *Maximum Nim and the Josephus Problem*,
-        INTEGERS 24 (2024), Article G5, Lemma 8 (`integers-2024-G5-lem-8`). -/
-public theorem_wanted maximumNimH_iterate_floor_le_mul_le_iterate_ceil (k n : ℕ)
-    (hk : 2 ≤ k) (hn : 1 ≤ n) :
-    let v : ℝ := Real.log n / (Real.log k - Real.log (k - 1))
-    let w : ℝ := (Real.log (n + 1) - Real.log 2) / (Real.log k - Real.log (k - 1))
-    Nat.iterate (maximumNimH k) (Nat.floor w) (k - 1) ≤ n * (k - 1) ∧
-      n * (k - 1) ≤ Nat.iterate (maximumNimH k) (Nat.ceil v) (k - 1)
 
 /-- **Logarithmic bounds for the Josephus iteration count.** Let $k \ge 2$ and $n \ge 2$ be
 natural numbers, let $h_k(x) = x + \lfloor x/(k-1) \rfloor + 1$ for natural numbers $x$, write
