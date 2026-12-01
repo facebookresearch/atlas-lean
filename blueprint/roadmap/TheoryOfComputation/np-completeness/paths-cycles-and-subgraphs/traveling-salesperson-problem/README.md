@@ -13,6 +13,8 @@
 - [Well-formed symmetric TSP instances](well-formed.md)
 - [Feasible symmetric TSP instances](tsp-feasible.md)
 - [Symmetric TSP as a decision problem](tsp-dec.md)
+- [TRAVELING SALESPERSON (SYMMETRIC) belongs to NP](tsp-mem-np.md)
+- [SAT reduces to TRAVELING SALESPERSON (SYMMETRIC)](sat-dec-poly-many-one-red-tsp.md)
 - [TRAVELING SALESPERSON (SYMMETRIC) is NP-complete](tsp-np-complete.md)
 - [Instances of ORIENTEERING](orienteering-instance.md)
 - [Travel time in ORIENTEERING](travel-time.md)
