@@ -466,17 +466,13 @@ public theorem sum_gammaBinom_of_binomial_poly_identity_p_even (s n m r : ℕ)
         by have := (mem_Icc.mp hk).2; omega⟩)
       have hj' : p (2 * k) = 2 * j := by omega
       rw [hj', monomialMoment_even, ← evenMoment_eq t ht j]
-      have hcentral : gammaBinom ((2 * j : ℕ) : ℂ) j = ((2 * j).choose j : ℂ) := by
-        have hsub : ((2 * j : ℕ) : ℂ) - j = j := by push_cast; ring
-        rw [gammaBinom, hsub, Complex.Gamma_nat_eq_factorial, Complex.Gamma_nat_eq_factorial,
-          Nat.cast_choose ℂ (by omega : j ≤ 2 * j), show 2 * j - j = j by omega]
       have hsymm : gammaBinom (((2 * j : ℕ) + 2 * t) / 2) t =
           gammaBinom ((2 * (j : ℂ) + 2 * t) / 2) j := by
         rw [show (((2 * j : ℕ) + 2 * t) / 2 : ℂ) = (j : ℂ) + t by push_cast; ring,
           show (2 * (j : ℂ) + 2 * t) / 2 = j + t by ring, gammaBinom, gammaBinom,
           show (j : ℂ) + t - t = j by ring, show (j : ℂ) + t - j = t by ring, mul_comm]
       rw [show ((2 * j : ℕ) : ℂ) / 2 = j by push_cast; ring,
-        show (2 * t) / 2 = t by ring, hcentral, hsymm]
+        show (2 * t) / 2 = t by ring, gammaBinom_natCast, hsymm]
       ring
 
 end MetaMathlibExt
