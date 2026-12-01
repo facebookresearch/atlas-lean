@@ -17,8 +17,9 @@ import Mathlib.Tactic.Linarith
 
 In general a terminal trail may revisit vertices, but not labeled arcs. When a vertex rank
 increases strictly along each arc, every such trail is a vertex-simple path.
-A nonnegative real arc load conserved away from sources and sinks can then be recovered from
-weighted terminal paths. Sources and sinks are determined by the full network, not by which
+On a finite labeled network whose vertex rank increases strictly along every arc, every
+nonnegative real arc load conserved away from sources and sinks can be recovered from weighted
+terminal paths. Sources and sinks are determined by the full network, not by which
 arcs currently carry positive load. A vertex incident to no arc has both roles; a route with
 no arcs contributes no junction load and is unnecessary for a decomposition.
 
