@@ -12,10 +12,12 @@ module
 public import MathlibExt.CategoryTheory.Enriched.Limits.WeightedCoend
 
 /-!
-# Original coend maps along an enriched index functor
+# Weighted-coend maps along an enriched index functor
 
-Both complete enriched relation faces are retained when the actual index,
-weight and coefficient maps descend to the selected coends.
+For an enriched index functor, component maps of weights and diagrams induce
+a map of weighted coends when they commute with both full Hom-object actions.
+The induced map sends each generator to the tensor of its two components,
+followed by the generator at the image index.
 -/
 
 @[expose] public section

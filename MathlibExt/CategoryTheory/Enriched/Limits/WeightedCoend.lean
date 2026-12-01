@@ -10,31 +10,28 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.CategoryTheory.Enriched.Monoidal.Basic
+public import MathlibExt.CategoryTheory.Enriched.NaturalTransformation
 public import MathlibExt.CategoryTheory.Enriched.Representable
-import MathlibExt.CategoryTheory.Enriched.Limits.Products
+public import Mathlib.CategoryTheory.Limits.Shapes.Products
+public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
 import Mathlib.CategoryTheory.Enriched.FunctorCategory
 import Mathlib.CategoryTheory.Enriched.Opposite
 
 /-!
 # Enriched weighted coends
 
-This file constructs weighted coends from object-indexed coproducts and one
-coequalizer. The balancing relation is parametrized by the whole enriched
-hom object. It also provides functoriality, a two-variable Fubini
-isomorphism, and the enriched co-Yoneda isomorphism.
+For a contravariant weight `W` and a diagram `F` with values in the closed
+self-enrichment of a braided monoidal category, `weightedCoend W F` is the
+coequalizer of the weight and diagram actions on the Hom-object relations.
 
-## Public imports
+The characteristic maps satisfy full enriched balancing. The universal property
+constructs maps from balanced families, and the co-Yoneda isomorphism evaluates
+a diagram against a representable weight. Unit-graded transformations induce
+maps in both variables without requiring the tensor unit to be a separator.
 
-The enriched monoidal/natural-transformation API and enriched representables
-are intentional public dependencies. Product/coequalizer implementation and
-functor-category machinery remain private imports.
+## References
 
-## Public API
-
-The public surface is `weightedCoend`, its `ι`/`condition`/`desc`/`hom_ext`
-interface, graded and ordinary weight/diagram maps with identity and
-composition laws, `coyonedaIso`, and the general `fubiniIso`.
+* G. M. Kelly, *Basic Concepts of Enriched Category Theory*, Section 3.10.
 -/
 
 @[expose] public section
@@ -320,39 +317,6 @@ private noncomputable abbrev diagramRelation
     diagramAction W F ab.1 ab.2 ≫
       Sigma.ι (coendTarget W F) ab.2
 
-/-- The enriched weighted coend of a contravariant weight and a diagram. -/
-public noncomputable abbrev weightedCoend
-    (W : EnrichedFunctor V Aᵒᵖ V) (F : EnrichedFunctor V A V) :
-    let t : A → V := fun a ↦ W.obj (op a) ⊗ F.obj a
-    let s : A × A → V := fun ab ↦
-      W.obj (op ab.2) ⊗ ((ab.1 ⟶[V] ab.2) ⊗ F.obj ab.1)
-    let wa : ∀ a b, s (a, b) ⟶ t a := fun a b ↦
-      (α_ (W.obj (op b)) (a ⟶[V] b) (F.obj a)).inv ≫
-        (MonoidalClosed.uncurry (W.map (op b) (op a)) ⊗ₘ
-          𝟙 (F.obj a))
-    let da : ∀ a b, s (a, b) ⟶ t b := fun a b ↦
-      W.obj (op b) ◁
-        ((β_ (a ⟶[V] b) (F.obj a)).hom ≫
-          MonoidalClosed.uncurry (F.map a b))
-    let l [HasCoproduct s] [HasCoproduct t] : (∐ s) ⟶ ∐ t :=
-      Sigma.desc fun ab ↦ wa ab.1 ab.2 ≫ Sigma.ι t ab.1
-    let r [HasCoproduct s] [HasCoproduct t] : (∐ s) ⟶ ∐ t :=
-      Sigma.desc fun ab ↦ da ab.1 ab.2 ≫ Sigma.ι t ab.2
-    ∀ [HasCoproduct s] [HasCoproduct t] [HasCoequalizer l r], V := by
-  dsimp only
-  intro _ _ _
-  exact coequalizer
-    (Sigma.desc fun ab : A × A ↦
-      ((α_ (W.obj (op ab.2)) (ab.1 ⟶[V] ab.2) (F.obj ab.1)).inv ≫
-          (MonoidalClosed.uncurry
-            (W.map (op ab.2) (op ab.1)) ⊗ₘ 𝟙 (F.obj ab.1))) ≫
-        Sigma.ι (fun a : A ↦ W.obj (op a) ⊗ F.obj a) ab.1)
-    (Sigma.desc fun ab : A × A ↦
-      (W.obj (op ab.2) ◁
-          ((β_ (ab.1 ⟶[V] ab.2) (F.obj ab.1)).hom ≫
-            MonoidalClosed.uncurry (F.map ab.1 ab.2))) ≫
-        Sigma.ι (fun a : A ↦ W.obj (op a) ⊗ F.obj a) ab.2)
-
 namespace weightedCoend
 
 /-- The object-indexed coproduct diagram of a weighted coend. -/
@@ -365,14 +329,14 @@ public abbrev relations
     (W : EnrichedFunctor V Aᵒᵖ V) (F : EnrichedFunctor V A V) : A × A → V :=
   fun ab ↦ W.obj (op ab.2) ⊗ ((ab.1 ⟶[V] ab.2) ⊗ F.obj ab.1)
 
-/-- The original weighted-coend weight face on one relation summand. -/
+/-- The weight-action face on a relation summand. -/
 public abbrev face0
     (W : EnrichedFunctor V Aᵒᵖ V) (F : EnrichedFunctor V A V) (a b : A) :
     Enriched.weightedCoend.relations W F (a, b) ⟶ Enriched.weightedCoend.objects W F a :=
   (α_ (W.obj (op b)) (a ⟶[V] b) (F.obj a)).inv ≫
     (MonoidalClosed.uncurry (W.map (op b) (op a)) ⊗ₘ 𝟙 (F.obj a))
 
-/-- The original weighted-coend diagram-action face on one relation summand. -/
+/-- The diagram-action face on a relation summand. -/
 public abbrev face1
     (W : EnrichedFunctor V Aᵒᵖ V) (F : EnrichedFunctor V A V) (a b : A) :
     Enriched.weightedCoend.relations W F (a, b) ⟶ Enriched.weightedCoend.objects W F b :=
@@ -384,65 +348,38 @@ public noncomputable abbrev leftMap
     (W : EnrichedFunctor V Aᵒᵖ V) (F : EnrichedFunctor V A V)
     [HasCoproduct (relations W F)] [HasCoproduct (objects W F)] :
     (∐ relations W F) ⟶ ∐ objects W F :=
-  Sigma.desc fun ab ↦
-    ((α_ (W.obj (op ab.2)) (ab.1 ⟶[V] ab.2) (F.obj ab.1)).inv ≫
-        (MonoidalClosed.uncurry (W.map (op ab.2) (op ab.1)) ⊗ₘ
-          𝟙 (F.obj ab.1))) ≫ Sigma.ι (objects W F) ab.1
+  Sigma.desc fun ab ↦ face0 W F ab.1 ab.2 ≫ Sigma.ι (objects W F) ab.1
 
 /-- The parallel map expressing the diagram action in a weighted coend. -/
 public noncomputable abbrev rightMap
     (W : EnrichedFunctor V Aᵒᵖ V) (F : EnrichedFunctor V A V)
     [HasCoproduct (relations W F)] [HasCoproduct (objects W F)] :
     (∐ relations W F) ⟶ ∐ objects W F :=
-  Sigma.desc fun ab ↦
-    (W.obj (op ab.2) ◁
-        ((β_ (ab.1 ⟶[V] ab.2) (F.obj ab.1)).hom ≫
-          MonoidalClosed.uncurry (F.map ab.1 ab.2))) ≫
-      Sigma.ι (objects W F) ab.2
+  Sigma.desc fun ab ↦ face1 W F ab.1 ab.2 ≫ Sigma.ι (objects W F) ab.2
+
+end weightedCoend
+
+/-- The enriched weighted coend of a contravariant weight and a diagram. -/
+public noncomputable abbrev weightedCoend
+    (W : EnrichedFunctor V Aᵒᵖ V) (F : EnrichedFunctor V A V)
+    [HasCoproduct (weightedCoend.relations W F)]
+    [HasCoproduct (weightedCoend.objects W F)]
+    [HasCoequalizer (weightedCoend.leftMap W F) (weightedCoend.rightMap W F)] : V :=
+  coequalizer (weightedCoend.leftMap W F) (weightedCoend.rightMap W F)
+
+namespace weightedCoend
 
 variable (W : EnrichedFunctor V Aᵒᵖ V) (F : EnrichedFunctor V A V)
-variable [HasCoproduct (fun ab : A × A ↦
-    W.obj (op ab.2) ⊗ ((ab.1 ⟶[V] ab.2) ⊗ F.obj ab.1))]
-  [HasCoproduct (fun a : A ↦ W.obj (op a) ⊗ F.obj a)]
-  [HasCoequalizer
-    (Sigma.desc fun ab : A × A ↦
-      ((α_ (W.obj (op ab.2)) (ab.1 ⟶[V] ab.2)
-            (F.obj ab.1)).inv ≫
-          (MonoidalClosed.uncurry
-              (W.map (op ab.2) (op ab.1)) ⊗ₘ 𝟙 (F.obj ab.1))) ≫
-        Sigma.ι (fun a : A ↦ W.obj (op a) ⊗ F.obj a) ab.1)
-    (Sigma.desc fun ab : A × A ↦
-      (W.obj (op ab.2) ◁
-          ((β_ (ab.1 ⟶[V] ab.2) (F.obj ab.1)).hom ≫
-            MonoidalClosed.uncurry (F.map ab.1 ab.2))) ≫
-        Sigma.ι (fun a : A ↦ W.obj (op a) ⊗ F.obj a) ab.2)]
+variable [HasCoproduct (relations W F)] [HasCoproduct (objects W F)]
+  [HasCoequalizer (leftMap W F) (rightMap W F)]
 
 /-- The characteristic map from the a-summand into a weighted coend. -/
-public noncomputable def ι (a : A) :
-    (W.obj (op a) ⊗ F.obj a) ⟶ weightedCoend W F :=
-  Sigma.ι (fun a : A ↦ W.obj (op a) ⊗ F.obj a) a ≫
-    coequalizer.π
-      (Sigma.desc fun ab : A × A ↦
-        ((α_ (W.obj (op ab.2)) (ab.1 ⟶[V] ab.2) (F.obj ab.1)).inv ≫
-            (MonoidalClosed.uncurry
-              (W.map (op ab.2) (op ab.1)) ⊗ₘ 𝟙 (F.obj ab.1))) ≫
-          Sigma.ι (fun a : A ↦ W.obj (op a) ⊗ F.obj a) ab.1)
-      (Sigma.desc fun ab : A × A ↦
-        (W.obj (op ab.2) ◁
-            ((β_ (ab.1 ⟶[V] ab.2) (F.obj ab.1)).hom ≫
-              MonoidalClosed.uncurry (F.map ab.1 ab.2))) ≫
-          Sigma.ι (fun a : A ↦ W.obj (op a) ⊗ F.obj a) ab.2)
+public noncomputable def ι (a : A) : objects W F a ⟶ weightedCoend W F :=
+  Sigma.ι (objects W F) a ≫ coequalizer.π (leftMap W F) (rightMap W F)
 
 /-- The hom-object-parametrized balancing equation for the characteristic map. -/
 public theorem condition (a b : A) :
-    ((α_ (W.obj (op b)) (a ⟶[V] b) (F.obj a)).inv ≫
-        (MonoidalClosed.uncurry (W.map (op b) (op a)) ⊗ₘ
-          𝟙 (F.obj a))) ≫
-        ι W F a =
-      (W.obj (op b) ◁
-        ((β_ (a ⟶[V] b) (F.obj a)).hom ≫
-          MonoidalClosed.uncurry (F.map a b))) ≫
-        ι W F b := by
+    face0 W F a b ≫ ι W F a = face1 W F a b ≫ ι W F b := by
   have hWeight :
       Sigma.ι (coendSource W F) (a, b) ≫ weightRelation W F =
         weightAction W F a b ≫ Sigma.ι (coendTarget W F) a := by
@@ -466,14 +403,8 @@ public theorem condition (a b : A) :
 /-- Descend a balanced family from a weighted coend. -/
 @[no_expose]
 public noncomputable def desc {X : V}
-    (k : ∀ a, (W.obj (op a) ⊗ F.obj a) ⟶ X)
-    (h : ∀ a b,
-      ((α_ (W.obj (op b)) (a ⟶[V] b) (F.obj a)).inv ≫
-          (MonoidalClosed.uncurry (W.map (op b) (op a)) ⊗ₘ
-            𝟙 (F.obj a))) ≫ k a =
-        (W.obj (op b) ◁
-          ((β_ (a ⟶[V] b) (F.obj a)).hom ≫
-            MonoidalClosed.uncurry (F.map a b))) ≫ k b) :
+    (k : ∀ a, objects W F a ⟶ X)
+    (h : ∀ a b, face0 W F a b ≫ k a = face1 W F a b ≫ k b) :
     weightedCoend W F ⟶ X :=
   coequalizer.desc (Sigma.desc k) <| by
     apply Sigma.hom_ext
@@ -498,14 +429,8 @@ public noncomputable def desc {X : V}
 
 /-- A descended family agrees with its components on every summand. -/
 public theorem ι_desc {X : V}
-    (k : ∀ a, (W.obj (op a) ⊗ F.obj a) ⟶ X)
-    (h : ∀ a b,
-      ((α_ (W.obj (op b)) (a ⟶[V] b) (F.obj a)).inv ≫
-          (MonoidalClosed.uncurry (W.map (op b) (op a)) ⊗ₘ
-            𝟙 (F.obj a))) ≫ k a =
-        (W.obj (op b) ◁
-          ((β_ (a ⟶[V] b) (F.obj a)).hom ≫
-            MonoidalClosed.uncurry (F.map a b))) ≫ k b)
+    (k : ∀ a, objects W F a ⟶ X)
+    (h : ∀ a b, face0 W F a b ≫ k a = face1 W F a b ≫ k b)
     (a : A) : ι W F a ≫ desc W F k h = k a := by
   dsimp [ι, desc]
   rw [Category.assoc, coequalizer.π_desc, Sigma.ι_comp_desc]
@@ -525,46 +450,12 @@ public theorem hom_ext {X : V}
 @[no_expose]
 public noncomputable def mapWeightGraded
     {W W' : EnrichedFunctor V Aᵒᵖ V} (F : EnrichedFunctor V A V)
-    (t : GradedNatTrans ((Center.ofBraided V).obj (𝟙_ V)) W W') :
-    let t₁ : A → V := fun a ↦ W.obj (op a) ⊗ F.obj a
-    let s₁ : A × A → V := fun ab ↦
-      W.obj (op ab.2) ⊗ ((ab.1 ⟶[V] ab.2) ⊗ F.obj ab.1)
-    let l₁ [HasCoproduct s₁] [HasCoproduct t₁] :
-        (∐ s₁) ⟶ ∐ t₁ :=
-      Sigma.desc fun ab ↦
-        ((α_ (W.obj (op ab.2)) (ab.1 ⟶[V] ab.2)
-              (F.obj ab.1)).inv ≫
-            (MonoidalClosed.uncurry (W.map (op ab.2) (op ab.1)) ⊗ₘ
-              𝟙 (F.obj ab.1))) ≫ Sigma.ι t₁ ab.1
-    let r₁ [HasCoproduct s₁] [HasCoproduct t₁] :
-        (∐ s₁) ⟶ ∐ t₁ :=
-      Sigma.desc fun ab ↦
-        (W.obj (op ab.2) ◁
-            ((β_ (ab.1 ⟶[V] ab.2) (F.obj ab.1)).hom ≫
-              MonoidalClosed.uncurry (F.map ab.1 ab.2))) ≫
-          Sigma.ι t₁ ab.2
-    let t₂ : A → V := fun a ↦ W'.obj (op a) ⊗ F.obj a
-    let s₂ : A × A → V := fun ab ↦
-      W'.obj (op ab.2) ⊗ ((ab.1 ⟶[V] ab.2) ⊗ F.obj ab.1)
-    let l₂ [HasCoproduct s₂] [HasCoproduct t₂] :
-        (∐ s₂) ⟶ ∐ t₂ :=
-      Sigma.desc fun ab ↦
-        ((α_ (W'.obj (op ab.2)) (ab.1 ⟶[V] ab.2)
-              (F.obj ab.1)).inv ≫
-            (MonoidalClosed.uncurry (W'.map (op ab.2) (op ab.1)) ⊗ₘ
-              𝟙 (F.obj ab.1))) ≫ Sigma.ι t₂ ab.1
-    let r₂ [HasCoproduct s₂] [HasCoproduct t₂] :
-        (∐ s₂) ⟶ ∐ t₂ :=
-      Sigma.desc fun ab ↦
-        (W'.obj (op ab.2) ◁
-            ((β_ (ab.1 ⟶[V] ab.2) (F.obj ab.1)).hom ≫
-              MonoidalClosed.uncurry (F.map ab.1 ab.2))) ≫
-          Sigma.ι t₂ ab.2
-    ∀ [HasCoproduct s₁] [HasCoproduct t₁] [HasCoequalizer l₁ r₁]
-      [HasCoproduct s₂] [HasCoproduct t₂] [HasCoequalizer l₂ r₂],
-      coequalizer l₁ r₁ ⟶ coequalizer l₂ r₂ := by
-  dsimp only
-  intro _ _ _ _ _ _
+    (t : GradedNatTrans ((Center.ofBraided V).obj (𝟙_ V)) W W')
+    [HasCoproduct (relations W F)] [HasCoproduct (objects W F)]
+    [HasCoequalizer (leftMap W F) (rightMap W F)]
+    [HasCoproduct (relations W' F)] [HasCoproduct (objects W' F)]
+    [HasCoequalizer (leftMap W' F) (rightMap W' F)] :
+    weightedCoend W F ⟶ weightedCoend W' F := by
   exact desc W F (fun a ↦
     (gradedNatApp t (op a) ⊗ₘ 𝟙 (F.obj a)) ≫
       ι W' F a) <| by
@@ -610,96 +501,27 @@ public noncomputable def mapWeightGraded
 /-- The value of mapWeight on a characteristic map. -/
 public theorem mapWeightGraded_ι
     {W W' : EnrichedFunctor V Aᵒᵖ V} (F : EnrichedFunctor V A V)
-    (t : GradedNatTrans ((Center.ofBraided V).obj (𝟙_ V)) W W') :
-    let t₁ : A → V := fun a ↦ W.obj (op a) ⊗ F.obj a
-    let s₁ : A × A → V := fun ab ↦
-      W.obj (op ab.2) ⊗ ((ab.1 ⟶[V] ab.2) ⊗ F.obj ab.1)
-    let l₁ [HasCoproduct s₁] [HasCoproduct t₁] :
-        (∐ s₁) ⟶ ∐ t₁ :=
-      Sigma.desc fun ab ↦
-        ((α_ (W.obj (op ab.2)) (ab.1 ⟶[V] ab.2)
-              (F.obj ab.1)).inv ≫
-            (MonoidalClosed.uncurry (W.map (op ab.2) (op ab.1)) ⊗ₘ
-              𝟙 (F.obj ab.1))) ≫ Sigma.ι t₁ ab.1
-    let r₁ [HasCoproduct s₁] [HasCoproduct t₁] :
-        (∐ s₁) ⟶ ∐ t₁ :=
-      Sigma.desc fun ab ↦
-        (W.obj (op ab.2) ◁
-            ((β_ (ab.1 ⟶[V] ab.2) (F.obj ab.1)).hom ≫
-              MonoidalClosed.uncurry (F.map ab.1 ab.2))) ≫
-          Sigma.ι t₁ ab.2
-    let t₂ : A → V := fun a ↦ W'.obj (op a) ⊗ F.obj a
-    let s₂ : A × A → V := fun ab ↦
-      W'.obj (op ab.2) ⊗ ((ab.1 ⟶[V] ab.2) ⊗ F.obj ab.1)
-    let l₂ [HasCoproduct s₂] [HasCoproduct t₂] :
-        (∐ s₂) ⟶ ∐ t₂ :=
-      Sigma.desc fun ab ↦
-        ((α_ (W'.obj (op ab.2)) (ab.1 ⟶[V] ab.2)
-              (F.obj ab.1)).inv ≫
-            (MonoidalClosed.uncurry (W'.map (op ab.2) (op ab.1)) ⊗ₘ
-              𝟙 (F.obj ab.1))) ≫ Sigma.ι t₂ ab.1
-    let r₂ [HasCoproduct s₂] [HasCoproduct t₂] :
-        (∐ s₂) ⟶ ∐ t₂ :=
-      Sigma.desc fun ab ↦
-        (W'.obj (op ab.2) ◁
-            ((β_ (ab.1 ⟶[V] ab.2) (F.obj ab.1)).hom ≫
-              MonoidalClosed.uncurry (F.map ab.1 ab.2))) ≫
-          Sigma.ι t₂ ab.2
-    ∀ [HasCoproduct s₁] [HasCoproduct t₁] [HasCoequalizer l₁ r₁]
-      [HasCoproduct s₂] [HasCoproduct t₂] [HasCoequalizer l₂ r₂]
-      (a : A),
-      ι W F a ≫ mapWeightGraded F t =
-        ((eHomEquiv V).symm (t.app (op a)) ⊗ₘ
-          𝟙 (F.obj a)) ≫ ι W' F a := by
-  dsimp only
-  intro _ _ _ _ _ _ a
+    (t : GradedNatTrans ((Center.ofBraided V).obj (𝟙_ V)) W W')
+    [HasCoproduct (relations W F)] [HasCoproduct (objects W F)]
+    [HasCoequalizer (leftMap W F) (rightMap W F)]
+    [HasCoproduct (relations W' F)] [HasCoproduct (objects W' F)]
+    [HasCoequalizer (leftMap W' F) (rightMap W' F)] (a : A) :
+    ι W F a ≫ mapWeightGraded F t =
+      ((eHomEquiv V).symm (t.app (op a)) ⊗ₘ 𝟙 (F.obj a)) ≫ ι W' F a := by
   simp only [mapWeightGraded, desc, ι, Category.assoc,
-    coequalizer.π_desc, Sigma.ι_comp_desc, gradedNatApp, id_eq]
+    coequalizer.π_desc, Sigma.ι_comp_desc, gradedNatApp]
 
 /-- Covariant functoriality of the weighted coend in its diagram. -/
 @[no_expose]
 public noncomputable def mapDiagramGraded
     (W : EnrichedFunctor V Aᵒᵖ V)
-    {F F' : EnrichedFunctor V A V} (t : GradedNatTrans ((Center.ofBraided V).obj (𝟙_ V)) F F') :
-    let t₁ : A → V := fun a ↦ W.obj (op a) ⊗ F.obj a
-    let s₁ : A × A → V := fun ab ↦
-      W.obj (op ab.2) ⊗ ((ab.1 ⟶[V] ab.2) ⊗ F.obj ab.1)
-    let l₁ [HasCoproduct s₁] [HasCoproduct t₁] :
-        (∐ s₁) ⟶ ∐ t₁ :=
-      Sigma.desc fun ab ↦
-        ((α_ (W.obj (op ab.2)) (ab.1 ⟶[V] ab.2)
-              (F.obj ab.1)).inv ≫
-            (MonoidalClosed.uncurry (W.map (op ab.2) (op ab.1)) ⊗ₘ
-              𝟙 (F.obj ab.1))) ≫ Sigma.ι t₁ ab.1
-    let r₁ [HasCoproduct s₁] [HasCoproduct t₁] :
-        (∐ s₁) ⟶ ∐ t₁ :=
-      Sigma.desc fun ab ↦
-        (W.obj (op ab.2) ◁
-            ((β_ (ab.1 ⟶[V] ab.2) (F.obj ab.1)).hom ≫
-              MonoidalClosed.uncurry (F.map ab.1 ab.2))) ≫
-          Sigma.ι t₁ ab.2
-    let t₂ : A → V := fun a ↦ W.obj (op a) ⊗ F'.obj a
-    let s₂ : A × A → V := fun ab ↦
-      W.obj (op ab.2) ⊗ ((ab.1 ⟶[V] ab.2) ⊗ F'.obj ab.1)
-    let l₂ [HasCoproduct s₂] [HasCoproduct t₂] :
-        (∐ s₂) ⟶ ∐ t₂ :=
-      Sigma.desc fun ab ↦
-        ((α_ (W.obj (op ab.2)) (ab.1 ⟶[V] ab.2)
-              (F'.obj ab.1)).inv ≫
-            (MonoidalClosed.uncurry (W.map (op ab.2) (op ab.1)) ⊗ₘ
-              𝟙 (F'.obj ab.1))) ≫ Sigma.ι t₂ ab.1
-    let r₂ [HasCoproduct s₂] [HasCoproduct t₂] :
-        (∐ s₂) ⟶ ∐ t₂ :=
-      Sigma.desc fun ab ↦
-        (W.obj (op ab.2) ◁
-            ((β_ (ab.1 ⟶[V] ab.2) (F'.obj ab.1)).hom ≫
-              MonoidalClosed.uncurry (F'.map ab.1 ab.2))) ≫
-          Sigma.ι t₂ ab.2
-    ∀ [HasCoproduct s₁] [HasCoproduct t₁] [HasCoequalizer l₁ r₁]
-      [HasCoproduct s₂] [HasCoproduct t₂] [HasCoequalizer l₂ r₂],
-      coequalizer l₁ r₁ ⟶ coequalizer l₂ r₂ := by
-  dsimp only
-  intro _ _ _ _ _ _
+    {F F' : EnrichedFunctor V A V}
+    (t : GradedNatTrans ((Center.ofBraided V).obj (𝟙_ V)) F F')
+    [HasCoproduct (relations W F)] [HasCoproduct (objects W F)]
+    [HasCoequalizer (leftMap W F) (rightMap W F)]
+    [HasCoproduct (relations W F')] [HasCoproduct (objects W F')]
+    [HasCoequalizer (leftMap W F') (rightMap W F')] :
+    weightedCoend W F ⟶ weightedCoend W F' := by
   exact desc W F (fun a ↦
     (𝟙 (W.obj (op a)) ⊗ₘ gradedNatApp t a) ≫
       ι W F' a) <| by
@@ -755,52 +577,17 @@ public noncomputable def mapDiagramGraded
 /-- The value of mapDiagram on a characteristic map. -/
 public theorem mapDiagramGraded_ι
     (W : EnrichedFunctor V Aᵒᵖ V)
-    {F F' : EnrichedFunctor V A V} (t : GradedNatTrans ((Center.ofBraided V).obj (𝟙_ V)) F F') :
-    let t₁ : A → V := fun a ↦ W.obj (op a) ⊗ F.obj a
-    let s₁ : A × A → V := fun ab ↦
-      W.obj (op ab.2) ⊗ ((ab.1 ⟶[V] ab.2) ⊗ F.obj ab.1)
-    let l₁ [HasCoproduct s₁] [HasCoproduct t₁] :
-        (∐ s₁) ⟶ ∐ t₁ :=
-      Sigma.desc fun ab ↦
-        ((α_ (W.obj (op ab.2)) (ab.1 ⟶[V] ab.2)
-              (F.obj ab.1)).inv ≫
-            (MonoidalClosed.uncurry (W.map (op ab.2) (op ab.1)) ⊗ₘ
-              𝟙 (F.obj ab.1))) ≫ Sigma.ι t₁ ab.1
-    let r₁ [HasCoproduct s₁] [HasCoproduct t₁] :
-        (∐ s₁) ⟶ ∐ t₁ :=
-      Sigma.desc fun ab ↦
-        (W.obj (op ab.2) ◁
-            ((β_ (ab.1 ⟶[V] ab.2) (F.obj ab.1)).hom ≫
-              MonoidalClosed.uncurry (F.map ab.1 ab.2))) ≫
-          Sigma.ι t₁ ab.2
-    let t₂ : A → V := fun a ↦ W.obj (op a) ⊗ F'.obj a
-    let s₂ : A × A → V := fun ab ↦
-      W.obj (op ab.2) ⊗ ((ab.1 ⟶[V] ab.2) ⊗ F'.obj ab.1)
-    let l₂ [HasCoproduct s₂] [HasCoproduct t₂] :
-        (∐ s₂) ⟶ ∐ t₂ :=
-      Sigma.desc fun ab ↦
-        ((α_ (W.obj (op ab.2)) (ab.1 ⟶[V] ab.2)
-              (F'.obj ab.1)).inv ≫
-            (MonoidalClosed.uncurry (W.map (op ab.2) (op ab.1)) ⊗ₘ
-              𝟙 (F'.obj ab.1))) ≫ Sigma.ι t₂ ab.1
-    let r₂ [HasCoproduct s₂] [HasCoproduct t₂] :
-        (∐ s₂) ⟶ ∐ t₂ :=
-      Sigma.desc fun ab ↦
-        (W.obj (op ab.2) ◁
-            ((β_ (ab.1 ⟶[V] ab.2) (F'.obj ab.1)).hom ≫
-              MonoidalClosed.uncurry (F'.map ab.1 ab.2))) ≫
-          Sigma.ι t₂ ab.2
-    ∀ [HasCoproduct s₁] [HasCoproduct t₁] [HasCoequalizer l₁ r₁]
-      [HasCoproduct s₂] [HasCoproduct t₂] [HasCoequalizer l₂ r₂]
-      (a : A),
-      ι W F a ≫ mapDiagramGraded W t =
-        (𝟙 (W.obj (op a)) ⊗ₘ
-          (eHomEquiv V).symm (t.app a)) ≫
-          ι W F' a := by
-  dsimp only
-  intro _ _ _ _ _ _ a
+    {F F' : EnrichedFunctor V A V}
+    (t : GradedNatTrans ((Center.ofBraided V).obj (𝟙_ V)) F F')
+    [HasCoproduct (relations W F)] [HasCoproduct (objects W F)]
+    [HasCoequalizer (leftMap W F) (rightMap W F)]
+    [HasCoproduct (relations W F')] [HasCoproduct (objects W F')]
+    [HasCoequalizer (leftMap W F') (rightMap W F')] (a : A) :
+    ι W F a ≫ mapDiagramGraded W t =
+      (𝟙 (W.obj (op a)) ⊗ₘ
+        (eHomEquiv V).symm (t.app a)) ≫ ι W F' a := by
   simp only [mapDiagramGraded, desc, ι, Category.assoc,
-    coequalizer.π_desc, Sigma.ι_comp_desc, gradedNatApp, id_eq]
+    coequalizer.π_desc, Sigma.ι_comp_desc, gradedNatApp]
 
 section FunctorialityLaws
 
@@ -982,195 +769,53 @@ namespace weightedCoend
 /-- Covariant functoriality of the weighted coend in its weight. -/
 public noncomputable def mapWeight
     {W W' : EnrichedFunctor V Aᵒᵖ V} (F : EnrichedFunctor V A V)
-    (t : W ⟶ W') (hsep : IsSeparator (𝟙_ V)) :
-    let t₁ : A → V := fun a ↦ W.obj (op a) ⊗ F.obj a
-    let s₁ : A × A → V := fun ab ↦
-      W.obj (op ab.2) ⊗ ((ab.1 ⟶[V] ab.2) ⊗ F.obj ab.1)
-    let l₁ [HasCoproduct s₁] [HasCoproduct t₁] :
-        (∐ s₁) ⟶ ∐ t₁ :=
-      Sigma.desc fun ab ↦
-        ((α_ (W.obj (op ab.2)) (ab.1 ⟶[V] ab.2)
-              (F.obj ab.1)).inv ≫
-            (MonoidalClosed.uncurry (W.map (op ab.2) (op ab.1)) ⊗ₘ
-              𝟙 (F.obj ab.1))) ≫ Sigma.ι t₁ ab.1
-    let r₁ [HasCoproduct s₁] [HasCoproduct t₁] :
-        (∐ s₁) ⟶ ∐ t₁ :=
-      Sigma.desc fun ab ↦
-        (W.obj (op ab.2) ◁
-            ((β_ (ab.1 ⟶[V] ab.2) (F.obj ab.1)).hom ≫
-              MonoidalClosed.uncurry (F.map ab.1 ab.2))) ≫
-          Sigma.ι t₁ ab.2
-    let t₂ : A → V := fun a ↦ W'.obj (op a) ⊗ F.obj a
-    let s₂ : A × A → V := fun ab ↦
-      W'.obj (op ab.2) ⊗ ((ab.1 ⟶[V] ab.2) ⊗ F.obj ab.1)
-    let l₂ [HasCoproduct s₂] [HasCoproduct t₂] :
-        (∐ s₂) ⟶ ∐ t₂ :=
-      Sigma.desc fun ab ↦
-        ((α_ (W'.obj (op ab.2)) (ab.1 ⟶[V] ab.2)
-              (F.obj ab.1)).inv ≫
-            (MonoidalClosed.uncurry (W'.map (op ab.2) (op ab.1)) ⊗ₘ
-              𝟙 (F.obj ab.1))) ≫ Sigma.ι t₂ ab.1
-    let r₂ [HasCoproduct s₂] [HasCoproduct t₂] :
-        (∐ s₂) ⟶ ∐ t₂ :=
-      Sigma.desc fun ab ↦
-        (W'.obj (op ab.2) ◁
-            ((β_ (ab.1 ⟶[V] ab.2) (F.obj ab.1)).hom ≫
-              MonoidalClosed.uncurry (F.map ab.1 ab.2))) ≫
-          Sigma.ι t₂ ab.2
-    ∀ [HasCoproduct s₁] [HasCoproduct t₁] [HasCoequalizer l₁ r₁]
-      [HasCoproduct s₂] [HasCoproduct t₂] [HasCoequalizer l₂ r₂],
-      coequalizer l₁ r₁ ⟶ coequalizer l₂ r₂ := by
-  dsimp only
-  intro _ _ _ _ _ _
+    (t : W ⟶ W') (hsep : IsSeparator (𝟙_ V))
+    [HasCoproduct (relations W F)] [HasCoproduct (objects W F)]
+    [HasCoequalizer (leftMap W F) (rightMap W F)]
+    [HasCoproduct (relations W' F)] [HasCoproduct (objects W' F)]
+    [HasCoequalizer (leftMap W' F) (rightMap W' F)] :
+    weightedCoend W F ⟶ weightedCoend W' F := by
   exact mapWeightGraded F (t.toGradedNatTrans hsep)
 
 /-- The value of mapWeight on a characteristic map. -/
 public theorem mapWeight_ι
     {W W' : EnrichedFunctor V Aᵒᵖ V} (F : EnrichedFunctor V A V)
-    (t : W ⟶ W') (hsep : IsSeparator (𝟙_ V)) :
-    let t₁ : A → V := fun a ↦ W.obj (op a) ⊗ F.obj a
-    let s₁ : A × A → V := fun ab ↦
-      W.obj (op ab.2) ⊗ ((ab.1 ⟶[V] ab.2) ⊗ F.obj ab.1)
-    let l₁ [HasCoproduct s₁] [HasCoproduct t₁] :
-        (∐ s₁) ⟶ ∐ t₁ :=
-      Sigma.desc fun ab ↦
-        ((α_ (W.obj (op ab.2)) (ab.1 ⟶[V] ab.2)
-              (F.obj ab.1)).inv ≫
-            (MonoidalClosed.uncurry (W.map (op ab.2) (op ab.1)) ⊗ₘ
-              𝟙 (F.obj ab.1))) ≫ Sigma.ι t₁ ab.1
-    let r₁ [HasCoproduct s₁] [HasCoproduct t₁] :
-        (∐ s₁) ⟶ ∐ t₁ :=
-      Sigma.desc fun ab ↦
-        (W.obj (op ab.2) ◁
-            ((β_ (ab.1 ⟶[V] ab.2) (F.obj ab.1)).hom ≫
-              MonoidalClosed.uncurry (F.map ab.1 ab.2))) ≫
-          Sigma.ι t₁ ab.2
-    let t₂ : A → V := fun a ↦ W'.obj (op a) ⊗ F.obj a
-    let s₂ : A × A → V := fun ab ↦
-      W'.obj (op ab.2) ⊗ ((ab.1 ⟶[V] ab.2) ⊗ F.obj ab.1)
-    let l₂ [HasCoproduct s₂] [HasCoproduct t₂] :
-        (∐ s₂) ⟶ ∐ t₂ :=
-      Sigma.desc fun ab ↦
-        ((α_ (W'.obj (op ab.2)) (ab.1 ⟶[V] ab.2)
-              (F.obj ab.1)).inv ≫
-            (MonoidalClosed.uncurry (W'.map (op ab.2) (op ab.1)) ⊗ₘ
-              𝟙 (F.obj ab.1))) ≫ Sigma.ι t₂ ab.1
-    let r₂ [HasCoproduct s₂] [HasCoproduct t₂] :
-        (∐ s₂) ⟶ ∐ t₂ :=
-      Sigma.desc fun ab ↦
-        (W'.obj (op ab.2) ◁
-            ((β_ (ab.1 ⟶[V] ab.2) (F.obj ab.1)).hom ≫
-              MonoidalClosed.uncurry (F.map ab.1 ab.2))) ≫
-          Sigma.ι t₂ ab.2
-    ∀ [HasCoproduct s₁] [HasCoproduct t₁] [HasCoequalizer l₁ r₁]
-      [HasCoproduct s₂] [HasCoproduct t₂] [HasCoequalizer l₂ r₂]
-      (a : A),
-      ι W F a ≫ mapWeight F t hsep =
-        ((eHomEquiv V).symm
-            (ForgetEnrichment.homTo V
-              (t.out.app (ForgetEnrichment.of V (op a)))) ⊗ₘ
-          𝟙 (F.obj a)) ≫ ι W' F a := by
-  dsimp only
-  intro _ _ _ _ _ _ a
+    (t : W ⟶ W') (hsep : IsSeparator (𝟙_ V))
+    [HasCoproduct (relations W F)] [HasCoproduct (objects W F)]
+    [HasCoequalizer (leftMap W F) (rightMap W F)]
+    [HasCoproduct (relations W' F)] [HasCoproduct (objects W' F)]
+    [HasCoequalizer (leftMap W' F) (rightMap W' F)] (a : A) :
+    ι W F a ≫ mapWeight F t hsep =
+      ((eHomEquiv V).symm (ForgetEnrichment.homTo V
+          (t.out.app (ForgetEnrichment.of V (op a)))) ⊗ₘ 𝟙 (F.obj a)) ≫ ι W' F a := by
   simpa only [mapWeight, EnrichedNatTrans.toGradedNatTrans, id_eq] using
     mapWeightGraded_ι F (t.toGradedNatTrans hsep) a
 
 /-- Covariant functoriality of the weighted coend in its diagram. -/
 public noncomputable def mapDiagram
     (W : EnrichedFunctor V Aᵒᵖ V)
-    {F F' : EnrichedFunctor V A V} (t : F ⟶ F')
-    (hsep : IsSeparator (𝟙_ V)) :
-    let t₁ : A → V := fun a ↦ W.obj (op a) ⊗ F.obj a
-    let s₁ : A × A → V := fun ab ↦
-      W.obj (op ab.2) ⊗ ((ab.1 ⟶[V] ab.2) ⊗ F.obj ab.1)
-    let l₁ [HasCoproduct s₁] [HasCoproduct t₁] :
-        (∐ s₁) ⟶ ∐ t₁ :=
-      Sigma.desc fun ab ↦
-        ((α_ (W.obj (op ab.2)) (ab.1 ⟶[V] ab.2)
-              (F.obj ab.1)).inv ≫
-            (MonoidalClosed.uncurry (W.map (op ab.2) (op ab.1)) ⊗ₘ
-              𝟙 (F.obj ab.1))) ≫ Sigma.ι t₁ ab.1
-    let r₁ [HasCoproduct s₁] [HasCoproduct t₁] :
-        (∐ s₁) ⟶ ∐ t₁ :=
-      Sigma.desc fun ab ↦
-        (W.obj (op ab.2) ◁
-            ((β_ (ab.1 ⟶[V] ab.2) (F.obj ab.1)).hom ≫
-              MonoidalClosed.uncurry (F.map ab.1 ab.2))) ≫
-          Sigma.ι t₁ ab.2
-    let t₂ : A → V := fun a ↦ W.obj (op a) ⊗ F'.obj a
-    let s₂ : A × A → V := fun ab ↦
-      W.obj (op ab.2) ⊗ ((ab.1 ⟶[V] ab.2) ⊗ F'.obj ab.1)
-    let l₂ [HasCoproduct s₂] [HasCoproduct t₂] :
-        (∐ s₂) ⟶ ∐ t₂ :=
-      Sigma.desc fun ab ↦
-        ((α_ (W.obj (op ab.2)) (ab.1 ⟶[V] ab.2)
-              (F'.obj ab.1)).inv ≫
-            (MonoidalClosed.uncurry (W.map (op ab.2) (op ab.1)) ⊗ₘ
-              𝟙 (F'.obj ab.1))) ≫ Sigma.ι t₂ ab.1
-    let r₂ [HasCoproduct s₂] [HasCoproduct t₂] :
-        (∐ s₂) ⟶ ∐ t₂ :=
-      Sigma.desc fun ab ↦
-        (W.obj (op ab.2) ◁
-            ((β_ (ab.1 ⟶[V] ab.2) (F'.obj ab.1)).hom ≫
-              MonoidalClosed.uncurry (F'.map ab.1 ab.2))) ≫
-          Sigma.ι t₂ ab.2
-    ∀ [HasCoproduct s₁] [HasCoproduct t₁] [HasCoequalizer l₁ r₁]
-      [HasCoproduct s₂] [HasCoproduct t₂] [HasCoequalizer l₂ r₂],
-      coequalizer l₁ r₁ ⟶ coequalizer l₂ r₂ := by
-  dsimp only
-  intro _ _ _ _ _ _
+    {F F' : EnrichedFunctor V A V}
+    (t : F ⟶ F') (hsep : IsSeparator (𝟙_ V))
+    [HasCoproduct (relations W F)] [HasCoproduct (objects W F)]
+    [HasCoequalizer (leftMap W F) (rightMap W F)]
+    [HasCoproduct (relations W F')] [HasCoproduct (objects W F')]
+    [HasCoequalizer (leftMap W F') (rightMap W F')] :
+    weightedCoend W F ⟶ weightedCoend W F' := by
   exact mapDiagramGraded W (t.toGradedNatTrans hsep)
 
 /-- The value of mapDiagram on a characteristic map. -/
 public theorem mapDiagram_ι
     (W : EnrichedFunctor V Aᵒᵖ V)
-    {F F' : EnrichedFunctor V A V} (t : F ⟶ F')
-    (hsep : IsSeparator (𝟙_ V)) :
-    let t₁ : A → V := fun a ↦ W.obj (op a) ⊗ F.obj a
-    let s₁ : A × A → V := fun ab ↦
-      W.obj (op ab.2) ⊗ ((ab.1 ⟶[V] ab.2) ⊗ F.obj ab.1)
-    let l₁ [HasCoproduct s₁] [HasCoproduct t₁] :
-        (∐ s₁) ⟶ ∐ t₁ :=
-      Sigma.desc fun ab ↦
-        ((α_ (W.obj (op ab.2)) (ab.1 ⟶[V] ab.2)
-              (F.obj ab.1)).inv ≫
-            (MonoidalClosed.uncurry (W.map (op ab.2) (op ab.1)) ⊗ₘ
-              𝟙 (F.obj ab.1))) ≫ Sigma.ι t₁ ab.1
-    let r₁ [HasCoproduct s₁] [HasCoproduct t₁] :
-        (∐ s₁) ⟶ ∐ t₁ :=
-      Sigma.desc fun ab ↦
-        (W.obj (op ab.2) ◁
-            ((β_ (ab.1 ⟶[V] ab.2) (F.obj ab.1)).hom ≫
-              MonoidalClosed.uncurry (F.map ab.1 ab.2))) ≫
-          Sigma.ι t₁ ab.2
-    let t₂ : A → V := fun a ↦ W.obj (op a) ⊗ F'.obj a
-    let s₂ : A × A → V := fun ab ↦
-      W.obj (op ab.2) ⊗ ((ab.1 ⟶[V] ab.2) ⊗ F'.obj ab.1)
-    let l₂ [HasCoproduct s₂] [HasCoproduct t₂] :
-        (∐ s₂) ⟶ ∐ t₂ :=
-      Sigma.desc fun ab ↦
-        ((α_ (W.obj (op ab.2)) (ab.1 ⟶[V] ab.2)
-              (F'.obj ab.1)).inv ≫
-            (MonoidalClosed.uncurry (W.map (op ab.2) (op ab.1)) ⊗ₘ
-              𝟙 (F'.obj ab.1))) ≫ Sigma.ι t₂ ab.1
-    let r₂ [HasCoproduct s₂] [HasCoproduct t₂] :
-        (∐ s₂) ⟶ ∐ t₂ :=
-      Sigma.desc fun ab ↦
-        (W.obj (op ab.2) ◁
-            ((β_ (ab.1 ⟶[V] ab.2) (F'.obj ab.1)).hom ≫
-              MonoidalClosed.uncurry (F'.map ab.1 ab.2))) ≫
-          Sigma.ι t₂ ab.2
-    ∀ [HasCoproduct s₁] [HasCoproduct t₁] [HasCoequalizer l₁ r₁]
-      [HasCoproduct s₂] [HasCoproduct t₂] [HasCoequalizer l₂ r₂]
-      (a : A),
-      ι W F a ≫ mapDiagram W t hsep =
-        (𝟙 (W.obj (op a)) ⊗ₘ
-          (eHomEquiv V).symm
-            (ForgetEnrichment.homTo V
-              (t.out.app (ForgetEnrichment.of V a)))) ≫
-          ι W F' a := by
-  dsimp only
-  intro _ _ _ _ _ _ a
+    {F F' : EnrichedFunctor V A V}
+    (t : F ⟶ F') (hsep : IsSeparator (𝟙_ V))
+    [HasCoproduct (relations W F)] [HasCoproduct (objects W F)]
+    [HasCoequalizer (leftMap W F) (rightMap W F)]
+    [HasCoproduct (relations W F')] [HasCoproduct (objects W F')]
+    [HasCoequalizer (leftMap W F') (rightMap W F')] (a : A) :
+    ι W F a ≫ mapDiagram W t hsep =
+      (𝟙 (W.obj (op a)) ⊗ₘ
+        (eHomEquiv V).symm (ForgetEnrichment.homTo V
+          (t.out.app (ForgetEnrichment.of V a)))) ≫ ι W F' a := by
   simpa only [mapDiagram, EnrichedNatTrans.toGradedNatTrans, id_eq] using
     mapDiagramGraded_ι W (t.toGradedNatTrans hsep) a
 
@@ -1255,8 +900,8 @@ variable {A : Type uA} [EnrichedCategory V A]
 
 namespace weightedCoend
 
-/-- The actual enriched co-Yoneda contraction is balanced on the entire hom object.
-This characteristic needs no coproduct, coequalizer or separator. -/
+/-- The enriched co-Yoneda contraction is balanced on the Hom object.
+No coproduct, coequalizer, or separator assumption is required. -/
 public theorem coyonedaCondition (F : EnrichedFunctor V A V) (c a b : A) :
     ((α_ (b ⟶[V] c) (a ⟶[V] b) (F.obj a)).inv ≫
         (((β_ (b ⟶[V] c) (a ⟶[V] b)).hom ≫ eComp V a b c) ⊗ₘ
@@ -1278,27 +923,12 @@ public theorem coyonedaCondition (F : EnrichedFunctor V A V) (c a b : A) :
 coend to the value of the diagram. -/
 @[no_expose]
 public noncomputable def coyonedaIso
-    (F : EnrichedFunctor V A V) (c : A) :
-    let R := EnrichedFunctor.contravariantRepresentable V A c
-    let t : A → V := fun a ↦ R.obj (op a) ⊗ F.obj a
-    let s : A × A → V := fun ab ↦
-      R.obj (op ab.2) ⊗ ((ab.1 ⟶[V] ab.2) ⊗ F.obj ab.1)
-    let wa : ∀ a b, s (a, b) ⟶ t a := fun a b ↦
-      (α_ (R.obj (op b)) (a ⟶[V] b) (F.obj a)).inv ≫
-        (MonoidalClosed.uncurry (R.map (op b) (op a)) ⊗ₘ
-          𝟙 (F.obj a))
-    let da : ∀ a b, s (a, b) ⟶ t b := fun a b ↦
-      R.obj (op b) ◁
-        ((β_ (a ⟶[V] b) (F.obj a)).hom ≫
-          MonoidalClosed.uncurry (F.map a b))
-    let l [HasCoproduct s] [HasCoproduct t] : (∐ s) ⟶ ∐ t :=
-      Sigma.desc fun ab ↦ wa ab.1 ab.2 ≫ Sigma.ι t ab.1
-    let r [HasCoproduct s] [HasCoproduct t] : (∐ s) ⟶ ∐ t :=
-      Sigma.desc fun ab ↦ da ab.1 ab.2 ≫ Sigma.ι t ab.2
-    ∀ [HasCoproduct s] [HasCoproduct t] [HasCoequalizer l r],
-      coequalizer l r ≅ F.obj c := by
-  dsimp only
-  intro _ _ _
+    (F : EnrichedFunctor V A V) (c : A)
+    [HasCoproduct (relations (EnrichedFunctor.contravariantRepresentable V A c) F)]
+    [HasCoproduct (objects (EnrichedFunctor.contravariantRepresentable V A c) F)]
+    [HasCoequalizer (leftMap (EnrichedFunctor.contravariantRepresentable V A c) F)
+      (rightMap (EnrichedFunctor.contravariantRepresentable V A c) F)] :
+    weightedCoend (EnrichedFunctor.contravariantRepresentable V A c) F ≅ F.obj c := by
   let e :
       weightedCoend
           (EnrichedFunctor.contravariantRepresentable V A c) F ≅
@@ -1336,24 +966,6 @@ public noncomputable def coyonedaIso
           rightAction_id F c }
   exact e
 
-private theorem coyonedaIso_ι_hom_private
-    (F : EnrichedFunctor V A V) (c : A)
-    [HasCoproduct
-      (coendSource (EnrichedFunctor.contravariantRepresentable V A c) F)]
-    [HasCoproduct
-      (coendTarget (EnrichedFunctor.contravariantRepresentable V A c) F)]
-    [HasCoequalizer
-      (weightRelation (EnrichedFunctor.contravariantRepresentable V A c) F)
-      (diagramRelation (EnrichedFunctor.contravariantRepresentable V A c) F)] (a : A) :
-    ι (EnrichedFunctor.contravariantRepresentable V A c) F a ≫
-        (coyonedaIso F c).hom =
-      (β_ (a ⟶[V] c) (F.obj a)).hom ≫ MonoidalClosed.uncurry (F.map a c) := by
-  change ι (EnrichedFunctor.contravariantRepresentable V A c) F a ≫
-      desc (EnrichedFunctor.contravariantRepresentable V A c) F
-        (coyonedaCocone F c) (coyoneda_balance F c) = coyonedaCocone F c a
-  exact ι_desc (EnrichedFunctor.contravariantRepresentable V A c) F
-    (coyonedaCocone F c) (coyoneda_balance F c) a
-
 /-- The forward co-Yoneda map sends each coend generator to the enriched action.
 Only the coproducts and coequalizer defining this particular coend are required. -/
 @[reassoc]
@@ -1366,23 +978,11 @@ public theorem coyonedaIso_ι_hom
       ι (EnrichedFunctor.contravariantRepresentable V A c) F a ≫
         (coyonedaIso F c).hom =
         (β_ (a ⟶[V] c) (F.obj a)).hom ≫ MonoidalClosed.uncurry (F.map a c) := by
-  exact coyonedaIso_ι_hom_private F c a
-
-private theorem coyonedaIso_inv_private
-    (F : EnrichedFunctor V A V) (c : A)
-    [HasCoproduct
-      (coendSource (EnrichedFunctor.contravariantRepresentable V A c) F)]
-    [HasCoproduct
-      (coendTarget (EnrichedFunctor.contravariantRepresentable V A c) F)]
-    [HasCoequalizer
-      (weightRelation (EnrichedFunctor.contravariantRepresentable V A c) F)
-      (diagramRelation (EnrichedFunctor.contravariantRepresentable V A c) F)] :
-    (coyonedaIso F c).inv =
-      (λ_ (F.obj c)).inv ≫ (eId V c ⊗ₘ 𝟙 (F.obj c)) ≫
-        ι (EnrichedFunctor.contravariantRepresentable V A c) F c := by
-  change ((λ_ (F.obj c)).inv ≫ (eId V c ⊗ₘ 𝟙 (F.obj c))) ≫
-      ι (EnrichedFunctor.contravariantRepresentable V A c) F c = _
-  exact Category.assoc _ _ _
+  change ι (EnrichedFunctor.contravariantRepresentable V A c) F a ≫
+      desc (EnrichedFunctor.contravariantRepresentable V A c) F
+        (coyonedaCocone F c) (coyoneda_balance F c) = coyonedaCocone F c a
+  exact ι_desc (EnrichedFunctor.contravariantRepresentable V A c) F
+    (coyonedaCocone F c) (coyoneda_balance F c) a
 
 /-- The inverse co-Yoneda map inserts the enriched identity into its `c`-generator.
 Only the coproducts and coequalizer defining this particular coend are required. -/
@@ -1395,478 +995,10 @@ public theorem coyonedaIso_inv
       (coyonedaIso F c).inv =
         (λ_ (F.obj c)).inv ≫ (eId V c ⊗ₘ 𝟙 (F.obj c)) ≫
           ι (EnrichedFunctor.contravariantRepresentable V A c) F c := by
-  exact coyonedaIso_inv_private F c
+  change ((λ_ (F.obj c)).inv ≫ (eId V c ⊗ₘ 𝟙 (F.obj c))) ≫
+      ι (EnrichedFunctor.contravariantRepresentable V A c) F c = _
+  exact Category.assoc _ _ _
 
-section Fubini
-
-variable {B : Type uB}
-
-/-- The general Fubini isomorphism from an iterated coend presentation to
-the simultaneous two-variable coend presentation. -/
-@[no_expose]
-public noncomputable def fubiniIso
-    (T : A × B → V)
-    (BT : A × (B × B) → V)
-    (b₀ : ∀ p, BT p ⟶ T (p.1, p.2.1))
-    (b₁ : ∀ p, BT p ⟶ T (p.1, p.2.2))
-    (R : (A × A) × B → V)
-    (BR : (A × A) × (B × B) → V)
-    (r₀ : ∀ p, BR p ⟶ R (p.1, p.2.1))
-    (r₁ : ∀ p, BR p ⟶ R (p.1, p.2.2))
-    (a₀ : ∀ p, R p ⟶ T (p.1.1, p.2))
-    (a₁ : ∀ p, R p ⟶ T (p.1.2, p.2)) :
-    let tT : A → B → V := fun a b ↦ T (a, b)
-    let sT : A → B × B → V := fun a bb ↦ BT (a, bb)
-    let lT (a : A) [HasCoproduct (sT a)] [HasCoproduct (tT a)] :
-        (∐ sT a) ⟶ ∐ tT a :=
-      Sigma.desc fun bb ↦ b₀ (a, bb) ≫ Sigma.ι (tT a) bb.1
-    let rT (a : A) [HasCoproduct (sT a)] [HasCoproduct (tT a)] :
-        (∐ sT a) ⟶ ∐ tT a :=
-      Sigma.desc fun bb ↦ b₁ (a, bb) ≫ Sigma.ι (tT a) bb.2
-    let tR : A × A → B → V := fun aa b ↦ R (aa, b)
-    let sR : A × A → B × B → V := fun aa bb ↦ BR (aa, bb)
-    let lR (aa : A × A) [HasCoproduct (sR aa)]
-        [HasCoproduct (tR aa)] : (∐ sR aa) ⟶ ∐ tR aa :=
-      Sigma.desc fun bb ↦ r₀ (aa, bb) ≫ Sigma.ι (tR aa) bb.1
-    let rR (aa : A × A) [HasCoproduct (sR aa)]
-        [HasCoproduct (tR aa)] : (∐ sR aa) ⟶ ∐ tR aa :=
-      Sigma.desc fun bb ↦ r₁ (aa, bb) ≫ Sigma.ι (tR aa) bb.2
-    ∀ [∀ a, HasCoproduct (sT a)] [∀ a, HasCoproduct (tT a)]
-      [∀ a, HasCoequalizer (lT a) (rT a)]
-      [∀ aa, HasCoproduct (sR aa)] [∀ aa, HasCoproduct (tR aa)]
-      [∀ aa, HasCoequalizer (lR aa) (rR aa)],
-      let KT : A → V := fun a ↦ coequalizer (lT a) (rT a)
-      let jT : ∀ a b, T (a, b) ⟶ KT a := fun a b ↦
-        Sigma.ι (tT a) b ≫ coequalizer.π (lT a) (rT a)
-      let KR : A × A → V := fun aa ↦ coequalizer (lR aa) (rR aa)
-      ∀ (h₀ : ∀ aa bb,
-          (r₀ (aa, bb) ≫ a₀ (aa, bb.1)) ≫ jT aa.1 bb.1 =
-            (r₁ (aa, bb) ≫ a₀ (aa, bb.2)) ≫ jT aa.1 bb.2)
-        (h₁ : ∀ aa bb,
-          (r₀ (aa, bb) ≫ a₁ (aa, bb.1)) ≫ jT aa.2 bb.1 =
-            (r₁ (aa, bb) ≫ a₁ (aa, bb.2)) ≫ jT aa.2 bb.2),
-        let ā₀ : ∀ aa, KR aa ⟶ KT aa.1 := fun aa ↦
-          coequalizer.desc
-            (Sigma.desc fun b ↦ a₀ (aa, b) ≫ jT aa.1 b) (by
-              apply Sigma.hom_ext
-              intro bb
-              simpa [lR, rR, Category.assoc] using h₀ aa bb)
-        let ā₁ : ∀ aa, KR aa ⟶ KT aa.2 := fun aa ↦
-          coequalizer.desc
-            (Sigma.desc fun b ↦ a₁ (aa, b) ≫ jT aa.2 b) (by
-              apply Sigma.hom_ext
-              intro bb
-              simpa [lR, rR, Category.assoc] using h₁ aa bb)
-        let outerL [HasCoproduct KR] [HasCoproduct KT] :
-            (∐ KR) ⟶ ∐ KT :=
-          Sigma.desc fun aa ↦ ā₀ aa ≫ Sigma.ι KT aa.1
-        let outerR [HasCoproduct KR] [HasCoproduct KT] :
-            (∐ KR) ⟶ ∐ KT :=
-          Sigma.desc fun aa ↦ ā₁ aa ≫ Sigma.ι KT aa.2
-        let rel := Sum ((A × A) × B) (A × (B × B))
-        let simSource : rel → V := Sum.elim R BT
-        let simTarget : A × B → V := T
-        let simL [HasCoproduct simSource] [HasCoproduct simTarget] :
-            (∐ simSource) ⟶ ∐ simTarget :=
-          Sigma.desc (Sum.rec (motive := fun r : rel => simSource r ⟶ ∐ simTarget)
-            (fun p => a₀ p ≫ Sigma.ι simTarget (p.1.1, p.2))
-            (fun p => b₀ p ≫ Sigma.ι simTarget (p.1, p.2.1)))
-        let simR [HasCoproduct simSource] [HasCoproduct simTarget] :
-            (∐ simSource) ⟶ ∐ simTarget :=
-          Sigma.desc (Sum.rec (motive := fun r : rel => simSource r ⟶ ∐ simTarget)
-            (fun p => a₁ p ≫ Sigma.ι simTarget (p.1.2, p.2))
-            (fun p => b₁ p ≫ Sigma.ι simTarget (p.1, p.2.2)))
-        ∀ [HasCoproduct KR] [HasCoproduct KT]
-          [HasCoequalizer outerL outerR]
-          [HasCoproduct simSource] [HasCoproduct simTarget]
-          [HasCoequalizer simL simR],
-          coequalizer outerL outerR ≅ coequalizer simL simR := by
-  dsimp only
-  intro _ _ _ _ _ _ h₀ h₁ _ _ _ _ _ _
-  let tT : A → B → V := fun a b ↦ T (a, b)
-  let sT : A → B × B → V := fun a bb ↦ BT (a, bb)
-  let lT (a : A) [HasCoproduct (sT a)] [HasCoproduct (tT a)] :
-      (∐ sT a) ⟶ ∐ tT a :=
-    Sigma.desc fun bb ↦ b₀ (a, bb) ≫ Sigma.ι (tT a) bb.1
-  let rT (a : A) [HasCoproduct (sT a)] [HasCoproduct (tT a)] :
-      (∐ sT a) ⟶ ∐ tT a :=
-    Sigma.desc fun bb ↦ b₁ (a, bb) ≫ Sigma.ι (tT a) bb.2
-  let tR : A × A → B → V := fun aa b ↦ R (aa, b)
-  let sR : A × A → B × B → V := fun aa bb ↦ BR (aa, bb)
-  let lR (aa : A × A) [HasCoproduct (sR aa)]
-      [HasCoproduct (tR aa)] : (∐ sR aa) ⟶ ∐ tR aa :=
-    Sigma.desc fun bb ↦ r₀ (aa, bb) ≫ Sigma.ι (tR aa) bb.1
-  let rR (aa : A × A) [HasCoproduct (sR aa)]
-      [HasCoproduct (tR aa)] : (∐ sR aa) ⟶ ∐ tR aa :=
-    Sigma.desc fun bb ↦ r₁ (aa, bb) ≫ Sigma.ι (tR aa) bb.2
-  let KT : A → V := fun a ↦ coequalizer (lT a) (rT a)
-  let jT (a : A) (b : B) : T (a, b) ⟶ KT a :=
-    Sigma.ι (tT a) b ≫ coequalizer.π (lT a) (rT a)
-  have conditionT (a : A) (b b' : B) :
-      b₀ (a, (b, b')) ≫ jT a b = b₁ (a, (b, b')) ≫ jT a b' := by
-    let bb : B × B := (b, b')
-    have h := congrArg
-      (fun k ↦ Sigma.ι (sT a) bb ≫ k)
-      (coequalizer.condition (lT a) (rT a))
-    simpa [bb, lT, rT, jT, Category.assoc] using h
-  let KR : A × A → V := fun aa ↦ coequalizer (lR aa) (rR aa)
-  let jR (aa : A × A) (b : B) : R (aa, b) ⟶ KR aa :=
-    Sigma.ι (tR aa) b ≫ coequalizer.π (lR aa) (rR aa)
-  let descT (a : A) {X : V} (k : ∀ b, T (a, b) ⟶ X)
-      (h : ∀ bb, b₀ (a, bb) ≫ k bb.1 = b₁ (a, bb) ≫ k bb.2) :
-      KT a ⟶ X :=
-    coequalizer.desc (Sigma.desc k) (by
-      apply Sigma.hom_ext
-      intro bb
-      simpa [lT, rT, Category.assoc] using h bb)
-  have jT_desc (a : A) {X : V} (k : ∀ b, T (a, b) ⟶ X)
-      (h : ∀ bb, b₀ (a, bb) ≫ k bb.1 = b₁ (a, bb) ≫ k bb.2)
-      (b : B) : jT a b ≫ descT a k h = k b := by
-    dsimp only [jT, descT]
-    rw [Category.assoc, coequalizer.π_desc, Sigma.ι_comp_desc]
-  have homExtT (a : A) {X : V} {f g : KT a ⟶ X}
-      (h : ∀ b, jT a b ≫ f = jT a b ≫ g) : f = g := by
-    apply coequalizer.hom_ext
-    apply Sigma.hom_ext
-    intro b
-    have hb := h b
-    dsimp only [jT] at hb
-    simpa only [Category.assoc] using hb
-  let descR (aa : A × A) {X : V} (k : ∀ b, R (aa, b) ⟶ X)
-      (h : ∀ bb, r₀ (aa, bb) ≫ k bb.1 = r₁ (aa, bb) ≫ k bb.2) :
-      KR aa ⟶ X :=
-    coequalizer.desc (Sigma.desc k) (by
-      apply Sigma.hom_ext
-      intro bb
-      simpa [lR, rR, Category.assoc] using h bb)
-  have jR_desc (aa : A × A) {X : V} (k : ∀ b, R (aa, b) ⟶ X)
-      (h : ∀ bb, r₀ (aa, bb) ≫ k bb.1 = r₁ (aa, bb) ≫ k bb.2)
-      (b : B) : jR aa b ≫ descR aa k h = k b := by
-    dsimp only [jR, descR]
-    rw [Category.assoc, coequalizer.π_desc, Sigma.ι_comp_desc]
-  have homExtR (aa : A × A) {X : V} {f g : KR aa ⟶ X}
-      (h : ∀ b, jR aa b ≫ f = jR aa b ≫ g) : f = g := by
-    apply coequalizer.hom_ext
-    apply Sigma.hom_ext
-    intro b
-    have hb := h b
-    dsimp only [jR] at hb
-    simpa only [Category.assoc] using hb
-  have h₀' (aa : A × A) (bb : B × B) :
-      r₀ (aa, bb) ≫ (a₀ (aa, bb.1) ≫ jT aa.1 bb.1) =
-        r₁ (aa, bb) ≫ (a₀ (aa, bb.2) ≫ jT aa.1 bb.2) := by
-    simpa [tT, lT, rT, jT, Category.assoc] using h₀ aa bb
-  have h₁' (aa : A × A) (bb : B × B) :
-      r₀ (aa, bb) ≫ (a₁ (aa, bb.1) ≫ jT aa.2 bb.1) =
-        r₁ (aa, bb) ≫ (a₁ (aa, bb.2) ≫ jT aa.2 bb.2) := by
-    simpa [tT, lT, rT, jT, Category.assoc] using h₁ aa bb
-  let ā₀ (aa : A × A) : KR aa ⟶ KT aa.1 :=
-    descR aa (fun b ↦ a₀ (aa, b) ≫ jT aa.1 b) (h₀' aa)
-  let ā₁ (aa : A × A) : KR aa ⟶ KT aa.2 :=
-    descR aa (fun b ↦ a₁ (aa, b) ≫ jT aa.2 b) (h₁' aa)
-  have jR_ā₀ (aa : A × A) (b : B) :
-      jR aa b ≫ ā₀ aa = a₀ (aa, b) ≫ jT aa.1 b := by
-    dsimp only [ā₀]
-    exact jR_desc aa (fun b ↦ a₀ (aa, b) ≫ jT aa.1 b) (h₀' aa) b
-  have jR_ā₁ (aa : A × A) (b : B) :
-      jR aa b ≫ ā₁ aa = a₁ (aa, b) ≫ jT aa.2 b := by
-    dsimp only [ā₁]
-    exact jR_desc aa (fun b ↦ a₁ (aa, b) ≫ jT aa.2 b) (h₁' aa) b
-  let outerL [HasCoproduct KR] [HasCoproduct KT] :
-      (∐ KR) ⟶ ∐ KT :=
-    Sigma.desc fun aa ↦ ā₀ aa ≫ Sigma.ι KT aa.1
-  let outerR [HasCoproduct KR] [HasCoproduct KT] :
-      (∐ KR) ⟶ ∐ KT :=
-    Sigma.desc fun aa ↦ ā₁ aa ≫ Sigma.ι KT aa.2
-  let nested : V := coequalizer outerL outerR
-  let jO (a : A) : KT a ⟶ nested :=
-    Sigma.ι KT a ≫ coequalizer.π outerL outerR
-  have conditionO (a a' : A) :
-      ā₀ (a, a') ≫ jO a = ā₁ (a, a') ≫ jO a' := by
-    have h := congrArg
-      (fun k ↦ Sigma.ι KR (a, a') ≫ k)
-      (coequalizer.condition outerL outerR)
-    simp only [outerL, outerR] at h
-    conv_lhs at h =>
-      rw [← Category.assoc, Sigma.ι_comp_desc, Category.assoc]
-    conv_rhs at h =>
-      rw [← Category.assoc, Sigma.ι_comp_desc, Category.assoc]
-    simpa only [jO] using h
-  let descO {X : V} (k : ∀ a, KT a ⟶ X)
-      (h : ∀ aa, ā₀ aa ≫ k aa.1 = ā₁ aa ≫ k aa.2) :
-      nested ⟶ X :=
-    coequalizer.desc (Sigma.desc k) (by
-      apply Sigma.hom_ext
-      intro aa
-      simpa [outerL, outerR, Category.assoc] using h aa)
-  have jO_desc {X : V} (k : ∀ a, KT a ⟶ X)
-      (h : ∀ aa, ā₀ aa ≫ k aa.1 = ā₁ aa ≫ k aa.2)
-      (a : A) : jO a ≫ descO k h = k a := by
-    dsimp only [jO, descO]
-    rw [Category.assoc, coequalizer.π_desc, Sigma.ι_comp_desc]
-  have homExtO {X : V} {f g : nested ⟶ X}
-      (h : ∀ a, jO a ≫ f = jO a ≫ g) : f = g := by
-    apply coequalizer.hom_ext
-    apply Sigma.hom_ext
-    intro a
-    have ha := h a
-    dsimp only [jO] at ha
-    simpa only [Category.assoc] using ha
-  let rel := Sum ((A × A) × B) (A × (B × B))
-  let simSource : rel → V := Sum.elim R BT
-  let simTarget : A × B → V := T
-  let simL [HasCoproduct simSource] [HasCoproduct simTarget] :
-      (∐ simSource) ⟶ ∐ simTarget :=
-    Sigma.desc (Sum.rec (motive := fun r : rel => simSource r ⟶ ∐ simTarget)
-      (fun p => a₀ p ≫ Sigma.ι simTarget (p.1.1, p.2))
-      (fun p => b₀ p ≫ Sigma.ι simTarget (p.1, p.2.1)))
-  let simR [HasCoproduct simSource] [HasCoproduct simTarget] :
-      (∐ simSource) ⟶ ∐ simTarget :=
-    Sigma.desc (Sum.rec (motive := fun r : rel => simSource r ⟶ ∐ simTarget)
-      (fun p => a₁ p ≫ Sigma.ι simTarget (p.1.2, p.2))
-      (fun p => b₁ p ≫ Sigma.ι simTarget (p.1, p.2.2)))
-  let simultaneous : V := coequalizer simL simR
-  let jS (a : A) (b : B) : T (a, b) ⟶ simultaneous :=
-    Sigma.ι simTarget (a, b) ≫ coequalizer.π simL simR
-  have conditionSA (a a' : A) (b : B) :
-      a₀ ((a, a'), b) ≫ jS a b =
-        a₁ ((a, a'), b) ≫ jS a' b := by
-    let p : rel := .inl ((a, a'), b)
-    have h := congrArg
-      (fun k ↦ Sigma.ι simSource p ≫ k)
-      (coequalizer.condition simL simR)
-    simp only [simL, simR, p, Sigma.ι_comp_desc_assoc] at h
-    calc
-      _ = (a₀ ((a, a'), b) ≫ Sigma.ι simTarget (a, b)) ≫
-          coequalizer.π simL simR := (Category.assoc _ _ _).symm
-      _ = (a₁ ((a, a'), b) ≫ Sigma.ι simTarget (a', b)) ≫
-          coequalizer.π simL simR := h
-      _ = _ := Category.assoc _ _ _
-  have conditionSB (a : A) (b b' : B) :
-      b₀ (a, (b, b')) ≫ jS a b =
-        b₁ (a, (b, b')) ≫ jS a b' := by
-    let p : rel := .inr (a, (b, b'))
-    have h := congrArg
-      (fun k ↦ Sigma.ι simSource p ≫ k)
-      (coequalizer.condition simL simR)
-    simp only [simL, simR, p, Sigma.ι_comp_desc_assoc] at h
-    calc
-      _ = (b₀ (a, (b, b')) ≫ Sigma.ι simTarget (a, b)) ≫
-          coequalizer.π simL simR := (Category.assoc _ _ _).symm
-      _ = (b₁ (a, (b, b')) ≫ Sigma.ι simTarget (a, b')) ≫
-          coequalizer.π simL simR := h
-      _ = _ := Category.assoc _ _ _
-  let descS {X : V} (k : ∀ a b, T (a, b) ⟶ X)
-      (hA : ∀ aa b, a₀ (aa, b) ≫ k aa.1 b =
-        a₁ (aa, b) ≫ k aa.2 b)
-      (hB : ∀ a bb, b₀ (a, bb) ≫ k a bb.1 =
-        b₁ (a, bb) ≫ k a bb.2) : simultaneous ⟶ X :=
-    coequalizer.desc (Sigma.desc fun p ↦ k p.1 p.2) (by
-      apply Sigma.hom_ext
-      intro p
-      rcases p with p | p
-      · dsimp only [simL, simR]
-        rw [Sigma.ι_comp_desc_assoc, Sigma.ι_comp_desc_assoc]
-        dsimp only
-        change (a₀ p ≫ Sigma.ι simTarget (p.1.1, p.2)) ≫
-            Sigma.desc (fun q => k q.1 q.2) =
-          (a₁ p ≫ Sigma.ι simTarget (p.1.2, p.2)) ≫
-            Sigma.desc (fun q => k q.1 q.2)
-        simp only [Category.assoc, Sigma.ι_comp_desc]
-        exact hA p.1 p.2
-      · dsimp only [simL, simR]
-        rw [Sigma.ι_comp_desc_assoc, Sigma.ι_comp_desc_assoc]
-        dsimp only
-        change (b₀ p ≫ Sigma.ι simTarget (p.1, p.2.1)) ≫
-            Sigma.desc (fun q => k q.1 q.2) =
-          (b₁ p ≫ Sigma.ι simTarget (p.1, p.2.2)) ≫
-            Sigma.desc (fun q => k q.1 q.2)
-        simp only [Category.assoc, Sigma.ι_comp_desc]
-        exact hB p.1 p.2)
-  have jS_desc {X : V} (k : ∀ a b, T (a, b) ⟶ X)
-      (hA : ∀ aa b, a₀ (aa, b) ≫ k aa.1 b =
-        a₁ (aa, b) ≫ k aa.2 b)
-      (hB : ∀ a bb, b₀ (a, bb) ≫ k a bb.1 =
-        b₁ (a, bb) ≫ k a bb.2)
-      (a : A) (b : B) : jS a b ≫ descS k hA hB = k a b := by
-    dsimp only [jS, descS]
-    rw [Category.assoc, coequalizer.π_desc, Sigma.ι_comp_desc]
-  have homExtS {X : V} {f g : simultaneous ⟶ X}
-      (h : ∀ a b, jS a b ≫ f = jS a b ≫ g) : f = g := by
-    apply coequalizer.hom_ext
-    apply Sigma.hom_ext
-    intro p
-    have hp := h p.1 p.2
-    dsimp only [jS] at hp
-    simpa only [Category.assoc] using hp
-  have simBalanceA (aa : A × A) (b : B) :
-      a₀ (aa, b) ≫ (jT aa.1 b ≫ jO aa.1) =
-        a₁ (aa, b) ≫ (jT aa.2 b ≫ jO aa.2) := by
-    rw [← Category.assoc, ← jR_ā₀, Category.assoc,
-      conditionO aa.1 aa.2, ← Category.assoc, jR_ā₁,
-      Category.assoc]
-  have simBalanceB (a : A) (bb : B × B) :
-      b₀ (a, bb) ≫ (jT a bb.1 ≫ jO a) =
-        b₁ (a, bb) ≫ (jT a bb.2 ≫ jO a) := by
-    rw [← Category.assoc, conditionT]
-    rw [Category.assoc]
-  let simToNested : simultaneous ⟶ nested :=
-    descS (fun a b ↦ jT a b ≫ jO a) simBalanceA simBalanceB
-  have jS_simToNested (a : A) (b : B) :
-      jS a b ≫ simToNested = jT a b ≫ jO a := by
-    dsimp only [simToNested]
-    exact jS_desc (fun a b ↦ jT a b ≫ jO a)
-      simBalanceA simBalanceB a b
-  have innerBalance (a : A) (bb : B × B) :
-      b₀ (a, bb) ≫ jS a bb.1 = b₁ (a, bb) ≫ jS a bb.2 :=
-    conditionSB a bb.1 bb.2
-  let innerToSim (a : A) : KT a ⟶ simultaneous :=
-    descT a (fun b ↦ jS a b) (innerBalance a)
-  have jT_innerToSim (a : A) (b : B) :
-      jT a b ≫ innerToSim a = jS a b := by
-    dsimp only [innerToSim]
-    exact jT_desc a (fun b ↦ jS a b) (innerBalance a) b
-  have outerBalance (aa : A × A) :
-      ā₀ aa ≫ innerToSim aa.1 = ā₁ aa ≫ innerToSim aa.2 := by
-    apply homExtR aa
-    intro b
-    calc
-      jR aa b ≫ (ā₀ aa ≫ innerToSim aa.1) =
-          (jR aa b ≫ ā₀ aa) ≫ innerToSim aa.1 :=
-        (Category.assoc _ _ _).symm
-      _ = (a₀ (aa, b) ≫ jT aa.1 b) ≫ innerToSim aa.1 := by
-        rw [jR_ā₀]
-      _ = a₀ (aa, b) ≫ (jT aa.1 b ≫ innerToSim aa.1) :=
-        Category.assoc _ _ _
-      _ = a₀ (aa, b) ≫ jS aa.1 b := by rw [jT_innerToSim]
-      _ = a₁ (aa, b) ≫ jS aa.2 b := conditionSA aa.1 aa.2 b
-      _ = a₁ (aa, b) ≫ (jT aa.2 b ≫ innerToSim aa.2) := by
-        rw [jT_innerToSim]
-      _ = (a₁ (aa, b) ≫ jT aa.2 b) ≫ innerToSim aa.2 :=
-        (Category.assoc _ _ _).symm
-      _ = (jR aa b ≫ ā₁ aa) ≫ innerToSim aa.2 := by
-        rw [jR_ā₁]
-      _ = jR aa b ≫ (ā₁ aa ≫ innerToSim aa.2) :=
-        Category.assoc _ _ _
-  let nestedToSim : nested ⟶ simultaneous :=
-    descO innerToSim outerBalance
-  have jO_nestedToSim (a : A) :
-      jO a ≫ nestedToSim = innerToSim a := by
-    dsimp only [nestedToSim]
-    exact jO_desc innerToSim outerBalance a
-  exact
-    { hom := nestedToSim
-      inv := simToNested
-      hom_inv_id := by
-        apply homExtO
-        intro a
-        rw [Category.comp_id]
-        rw [← Category.assoc, jO_nestedToSim]
-        apply homExtT a
-        intro b
-        rw [← Category.assoc, jT_innerToSim, jS_simToNested]
-      inv_hom_id := by
-        apply homExtS
-        intro a b
-        rw [Category.comp_id]
-        rw [← Category.assoc, jS_simToNested, Category.assoc,
-          jO_nestedToSim, jT_innerToSim] }
-
-omit [MonoidalCategory V] [BraidedCategory V] [MonoidalClosed V] [EnrichedCategory V A] in
-/-- The Fubini isomorphism and its inverse preserve the original two-variable
-coend generators. The statement uses only the coproducts and coequalizers of
-these particular presentations, together with the two balancing hypotheses. -/
-public theorem fubiniIso_generators
-    (T : A × B → V)
-    (BT : A × (B × B) → V)
-    (b₀ : ∀ p, BT p ⟶ T (p.1, p.2.1))
-    (b₁ : ∀ p, BT p ⟶ T (p.1, p.2.2))
-    (R : (A × A) × B → V)
-    (BR : (A × A) × (B × B) → V)
-    (r₀ : ∀ p, BR p ⟶ R (p.1, p.2.1))
-    (r₁ : ∀ p, BR p ⟶ R (p.1, p.2.2))
-    (a₀ : ∀ p, R p ⟶ T (p.1.1, p.2))
-    (a₁ : ∀ p, R p ⟶ T (p.1.2, p.2)) :
-    let tT : A → B → V := fun a b ↦ T (a, b)
-    let sT : A → B × B → V := fun a bb ↦ BT (a, bb)
-    let lT (a : A) [HasCoproduct (sT a)] [HasCoproduct (tT a)] :
-        (∐ sT a) ⟶ ∐ tT a :=
-      Sigma.desc fun bb ↦ b₀ (a, bb) ≫ Sigma.ι (tT a) bb.1
-    let rT (a : A) [HasCoproduct (sT a)] [HasCoproduct (tT a)] :
-        (∐ sT a) ⟶ ∐ tT a :=
-      Sigma.desc fun bb ↦ b₁ (a, bb) ≫ Sigma.ι (tT a) bb.2
-    let tR : A × A → B → V := fun aa b ↦ R (aa, b)
-    let sR : A × A → B × B → V := fun aa bb ↦ BR (aa, bb)
-    let lR (aa : A × A) [HasCoproduct (sR aa)]
-        [HasCoproduct (tR aa)] : (∐ sR aa) ⟶ ∐ tR aa :=
-      Sigma.desc fun bb ↦ r₀ (aa, bb) ≫ Sigma.ι (tR aa) bb.1
-    let rR (aa : A × A) [HasCoproduct (sR aa)]
-        [HasCoproduct (tR aa)] : (∐ sR aa) ⟶ ∐ tR aa :=
-      Sigma.desc fun bb ↦ r₁ (aa, bb) ≫ Sigma.ι (tR aa) bb.2
-    ∀ [∀ a, HasCoproduct (sT a)] [∀ a, HasCoproduct (tT a)]
-      [∀ a, HasCoequalizer (lT a) (rT a)]
-      [∀ aa, HasCoproduct (sR aa)] [∀ aa, HasCoproduct (tR aa)]
-      [∀ aa, HasCoequalizer (lR aa) (rR aa)],
-      let KT : A → V := fun a ↦ coequalizer (lT a) (rT a)
-      let jT : ∀ a b, T (a, b) ⟶ KT a := fun a b ↦
-        Sigma.ι (tT a) b ≫ coequalizer.π (lT a) (rT a)
-      let KR : A × A → V := fun aa ↦ coequalizer (lR aa) (rR aa)
-      ∀ (h₀ : ∀ aa bb,
-          (r₀ (aa, bb) ≫ a₀ (aa, bb.1)) ≫ jT aa.1 bb.1 =
-            (r₁ (aa, bb) ≫ a₀ (aa, bb.2)) ≫ jT aa.1 bb.2)
-        (h₁ : ∀ aa bb,
-          (r₀ (aa, bb) ≫ a₁ (aa, bb.1)) ≫ jT aa.2 bb.1 =
-            (r₁ (aa, bb) ≫ a₁ (aa, bb.2)) ≫ jT aa.2 bb.2),
-        let ā₀ : ∀ aa, KR aa ⟶ KT aa.1 := fun aa ↦
-          coequalizer.desc
-            (Sigma.desc fun b ↦ a₀ (aa, b) ≫ jT aa.1 b) (by
-              apply Sigma.hom_ext
-              intro bb
-              simpa [lR, rR, Category.assoc] using h₀ aa bb)
-        let ā₁ : ∀ aa, KR aa ⟶ KT aa.2 := fun aa ↦
-          coequalizer.desc
-            (Sigma.desc fun b ↦ a₁ (aa, b) ≫ jT aa.2 b) (by
-              apply Sigma.hom_ext
-              intro bb
-              simpa [lR, rR, Category.assoc] using h₁ aa bb)
-        let outerL [HasCoproduct KR] [HasCoproduct KT] :
-            (∐ KR) ⟶ ∐ KT :=
-          Sigma.desc fun aa ↦ ā₀ aa ≫ Sigma.ι KT aa.1
-        let outerR [HasCoproduct KR] [HasCoproduct KT] :
-            (∐ KR) ⟶ ∐ KT :=
-          Sigma.desc fun aa ↦ ā₁ aa ≫ Sigma.ι KT aa.2
-        let rel := Sum ((A × A) × B) (A × (B × B))
-        let simSource : rel → V := Sum.elim R BT
-        let simTarget : A × B → V := T
-        let simL [HasCoproduct simSource] [HasCoproduct simTarget] :
-            (∐ simSource) ⟶ ∐ simTarget :=
-          Sigma.desc (Sum.rec (motive := fun r : rel => simSource r ⟶ ∐ simTarget)
-            (fun p => a₀ p ≫ Sigma.ι simTarget (p.1.1, p.2))
-            (fun p => b₀ p ≫ Sigma.ι simTarget (p.1, p.2.1)))
-        let simR [HasCoproduct simSource] [HasCoproduct simTarget] :
-            (∐ simSource) ⟶ ∐ simTarget :=
-          Sigma.desc (Sum.rec (motive := fun r : rel => simSource r ⟶ ∐ simTarget)
-            (fun p => a₁ p ≫ Sigma.ι simTarget (p.1.2, p.2))
-            (fun p => b₁ p ≫ Sigma.ι simTarget (p.1, p.2.2)))
-        ∀ [HasCoproduct KR] [HasCoproduct KT]
-          [HasCoequalizer outerL outerR]
-          [HasCoproduct simSource] [HasCoproduct simTarget]
-          [HasCoequalizer simL simR],
-          let e := fubiniIso T BT b₀ b₁ R BR r₀ r₁ a₀ a₁ h₀ h₁
-          ∀ a b,
-            ((jT a b ≫ (Sigma.ι KT a ≫ coequalizer.π outerL outerR)) ≫ e.hom =
-                Sigma.ι simTarget (a, b) ≫ coequalizer.π simL simR) ∧
-              ((Sigma.ι simTarget (a, b) ≫ coequalizer.π simL simR) ≫ e.inv =
-                jT a b ≫ (Sigma.ι KT a ≫ coequalizer.π outerL outerR)) := by
-  dsimp only
-  intro _ _ _ _ _ _ h₀ h₁ _ _ _ _ _ _ a b
-  constructor
-  · dsimp only [fubiniIso, id]
-    simp only [Category.assoc, coequalizer.π_desc, Sigma.ι_comp_desc]
-  · dsimp only [fubiniIso, id]
-    simp only [Category.assoc, coequalizer.π_desc, Sigma.ι_comp_desc]
-
-end Fubini
 
 end weightedCoend
 

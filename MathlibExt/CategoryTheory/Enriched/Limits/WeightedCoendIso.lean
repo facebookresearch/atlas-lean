@@ -15,9 +15,10 @@ public import MathlibExt.CategoryTheory.Enriched.FunctorCategory
 /-!
 # Isomorphisms of full weighted-coend presentations
 
-The maps are the existing complete graded weight maps. Their actual
-generator formulas and both inverse laws retain the entire weight and
-diagram functions and the particular selected colimit presentations.
+An isomorphism of unit-graded enriched weights or diagrams induces an
+isomorphism between their weighted coends, provided the named coproducts and
+coequalizers exist. On each generator, the induced maps tensor the corresponding
+weight or diagram component with the identity of the other factor.
 -/
 
 @[expose] public section

@@ -15,7 +15,9 @@ import MathlibExt.CategoryTheory.Enriched.Limits.WeightedCoend
 /-!
 # Tests for enriched weighted coends
 
-These tests bind every public declaration through the sole provider import.
+The clients exercise full-Hom balancing, both variances, and co-Yoneda
+characteristic laws through the provider import. The minimal clients use only
+the coproducts and coequalizer of the specified presentation.
 -/
 
 set_option autoImplicit false
@@ -141,14 +143,7 @@ example (c : A) :
       F.obj c :=
   CategoryTheory.Enriched.weightedCoend.coyonedaIso F c
 
-/- The obsolete four-functor, separable-only Fubini call must not elaborate. -/
-example : True := by
-  fail_if_success
-    have _e := CategoryTheory.Enriched.weightedCoend.fubiniIso W F U G
-  trivial
-
-/- Implementation helpers and the private Products import stay outside the
-sole-import client surface. -/
+/- Implementation helpers and unrelated conical-product APIs are not exported. -/
 example : True := by
   fail_if_success
     have _ := CategoryTheory.Enriched.coendTarget
@@ -425,28 +420,19 @@ variable {V : Type uV} [Category.{vV} V] [MonoidalCategory V]
   [BraidedCategory V] [MonoidalClosed V]
 variable {A : Type uA} [EnrichedCategory V A]
 
-private abbrev target (W : EnrichedFunctor V Aᵒᵖ V) (F : EnrichedFunctor V A V) :
-    A → V := fun a ↦ W.obj (Opposite.op a) ⊗ F.obj a
+private abbrev target (W : EnrichedFunctor V Aᵒᵖ V) (F : EnrichedFunctor V A V) :=
+  CategoryTheory.Enriched.weightedCoend.objects W F
 
-private abbrev source (W : EnrichedFunctor V Aᵒᵖ V) (F : EnrichedFunctor V A V) :
-    A × A → V := fun ab ↦
-      W.obj (Opposite.op ab.2) ⊗ ((ab.1 ⟶[V] ab.2) ⊗ F.obj ab.1)
+private abbrev source (W : EnrichedFunctor V Aᵒᵖ V) (F : EnrichedFunctor V A V) :=
+  CategoryTheory.Enriched.weightedCoend.relations W F
 
 private abbrev left (W : EnrichedFunctor V Aᵒᵖ V) (F : EnrichedFunctor V A V)
-    [HasCoproduct (source W F)] [HasCoproduct (target W F)] :
-    (∐ source W F) ⟶ ∐ target W F :=
-  Sigma.desc fun ab ↦
-    ((α_ (W.obj (Opposite.op ab.2)) (ab.1 ⟶[V] ab.2) (F.obj ab.1)).inv ≫
-      (MonoidalClosed.uncurry (W.map (Opposite.op ab.2) (Opposite.op ab.1)) ⊗ₘ
-        𝟙 (F.obj ab.1))) ≫ Sigma.ι (target W F) ab.1
+    [HasCoproduct (source W F)] [HasCoproduct (target W F)] :=
+  CategoryTheory.Enriched.weightedCoend.leftMap W F
 
 private abbrev right (W : EnrichedFunctor V Aᵒᵖ V) (F : EnrichedFunctor V A V)
-    [HasCoproduct (source W F)] [HasCoproduct (target W F)] :
-    (∐ source W F) ⟶ ∐ target W F :=
-  Sigma.desc fun ab ↦
-    (W.obj (Opposite.op ab.2) ◁
-      ((β_ (ab.1 ⟶[V] ab.2) (F.obj ab.1)).hom ≫
-        MonoidalClosed.uncurry (F.map ab.1 ab.2))) ≫ Sigma.ι (target W F) ab.2
+    [HasCoproduct (source W F)] [HasCoproduct (target W F)] :=
+  CategoryTheory.Enriched.weightedCoend.rightMap W F
 
 variable (F : EnrichedFunctor V A V) (c : A)
 variable
@@ -480,99 +466,7 @@ example : True := by
 
 end MinimalCoyonedaClients
 
-namespace CoupledFubini
 
-variable {V X L I J : Type u} [Category.{u} V] [MonoidalCategory V]
-  [HasColimitsOfSize.{u, u} V]
-
-variable
-  (outerWeight : X → L → V)
-  (innerWeight : I → J → X → V)
-  (i : I) (j : J)
-
-/- This deliberately nonseparable D1-shaped client models the two Day
-weights `I(x ⊗ l, k)` and `I(i ⊗ j, x)`: the abstract
-`outerWeight x l` and `innerWeight i j x` share the same `x`. Deleting
-either occurrence changes the inferred integrand of the public endpoint. -/
-private noncomputable def d1CoupledFubiniIso := by
-  let T : X × L → V := fun xl ↦
-    outerWeight xl.1 xl.2 ⊗ innerWeight i j xl.1
-  let BT : X × (L × L) → V := fun _ ↦ ⊥_ V
-  let b₀ : ∀ p, BT p ⟶ T (p.1, p.2.1) := fun _ ↦ initial.to _
-  let b₁ : ∀ p, BT p ⟶ T (p.1, p.2.2) := fun _ ↦ initial.to _
-  let R : (X × X) × L → V := fun _ ↦ ⊥_ V
-  let BR : (X × X) × (L × L) → V := fun _ ↦ ⊥_ V
-  let r₀ : ∀ p, BR p ⟶ R (p.1, p.2.1) := fun _ ↦ initial.to _
-  let r₁ : ∀ p, BR p ⟶ R (p.1, p.2.2) := fun _ ↦ initial.to _
-  let a₀ : ∀ p, R p ⟶ T (p.1.1, p.2) := fun _ ↦ initial.to _
-  let a₁ : ∀ p, R p ⟶ T (p.1.2, p.2) := fun _ ↦ initial.to _
-  exact CategoryTheory.Enriched.weightedCoend.fubiniIso
-    T BT b₀ b₁ R BR r₀ r₁ a₀ a₁
-    (fun _ _ ↦ initial.hom_ext _ _)
-    (fun _ _ ↦ initial.hom_ext _ _)
-
-example :
-    (d1CoupledFubiniIso outerWeight innerWeight i j).hom ≫
-        (d1CoupledFubiniIso outerWeight innerWeight i j).inv =
-      𝟙 _ :=
-  Iso.hom_inv_id _
-
-example :
-    (d1CoupledFubiniIso outerWeight innerWeight i j).inv ≫
-        (d1CoupledFubiniIso outerWeight innerWeight i j).hom =
-      𝟙 _ :=
-  Iso.inv_hom_id _
-
-/- The generator laws also elaborate with this coupled integrand, using only
-an ordinary target category and the specified colimits. -/
-private theorem d1CoupledFubiniGenerators :
-    let T : X × L → V := fun xl ↦
-      outerWeight xl.1 xl.2 ⊗ innerWeight i j xl.1
-    let tT : X → L → V := fun x l ↦ T (x, l)
-    let sT : X → L × L → V := fun _ _ ↦ ⊥_ V
-    let lT (x : X) : (∐ sT x) ⟶ ∐ tT x :=
-      Sigma.desc fun ll : L × L ↦
-        initial.to (T (x, ll.1)) ≫ Sigma.ι (tT x) ll.1
-    let rT (x : X) : (∐ sT x) ⟶ ∐ tT x :=
-      Sigma.desc fun ll : L × L ↦
-        initial.to (T (x, ll.2)) ≫ Sigma.ι (tT x) ll.2
-    let KT : X → V := fun x ↦ coequalizer (lT x) (rT x)
-    let jT : ∀ x l, T (x, l) ⟶ KT x := fun x l ↦
-      Sigma.ι (tT x) l ≫ coequalizer.π (lT x) (rT x)
-    let e := d1CoupledFubiniIso outerWeight innerWeight i j
-    ∀ x l,
-      ((jT x l ≫ (Sigma.ι KT x ≫ coequalizer.π _ _)) ≫ e.hom =
-          Sigma.ι T (x, l) ≫ coequalizer.π _ _) ∧
-        ((Sigma.ι T (x, l) ≫ coequalizer.π _ _) ≫ e.inv =
-          jT x l ≫ (Sigma.ι KT x ≫ coequalizer.π _ _)) := by
-  let T : X × L → V := fun xl ↦
-    outerWeight xl.1 xl.2 ⊗ innerWeight i j xl.1
-  let BT : X × (L × L) → V := fun _ ↦ ⊥_ V
-  let b₀ : ∀ p, BT p ⟶ T (p.1, p.2.1) := fun _ ↦ initial.to _
-  let b₁ : ∀ p, BT p ⟶ T (p.1, p.2.2) := fun _ ↦ initial.to _
-  let R : (X × X) × L → V := fun _ ↦ ⊥_ V
-  let BR : (X × X) × (L × L) → V := fun _ ↦ ⊥_ V
-  let r₀ : ∀ p, BR p ⟶ R (p.1, p.2.1) := fun _ ↦ initial.to _
-  let r₁ : ∀ p, BR p ⟶ R (p.1, p.2.2) := fun _ ↦ initial.to _
-  let a₀ : ∀ p, R p ⟶ T (p.1.1, p.2) := fun _ ↦ initial.to _
-  let a₁ : ∀ p, R p ⟶ T (p.1.2, p.2) := fun _ ↦ initial.to _
-  exact CategoryTheory.Enriched.weightedCoend.fubiniIso_generators
-    T BT b₀ b₁ R BR r₀ r₁ a₀ a₁
-    (fun _ _ ↦ initial.hom_ext _ _)
-    (fun _ _ ↦ initial.hom_ext _ _)
-
-
-example (x : X) (l : L) :=
-  (d1CoupledFubiniGenerators outerWeight innerWeight i j x l).1
-
-example (x : X) (l : L) :=
-  (d1CoupledFubiniGenerators outerWeight innerWeight i j x l).2
-
-#check @CategoryTheory.Enriched.weightedCoend.fubiniIso_generators.{0, 0, 1, 1}
-#print axioms CategoryTheory.Enriched.weightedCoend.fubiniIso
-#print axioms CategoryTheory.Enriched.weightedCoend.fubiniIso_generators
-
-end CoupledFubini
 
 
 namespace ParticularGradedVarianceClients
@@ -755,81 +649,3 @@ end DiagramComposition
 end ParticularOrdinaryVarianceClients
 
 
-namespace CoyonedaLegacyTypeGuards
-
-universe uV vV uA
-
-open CategoryTheory.Enriched CategoryTheory.Enriched.weightedCoend Opposite
-
-variable {V : Type uV} [Category.{vV} V] [MonoidalCategory V]
-  [BraidedCategory V] [MonoidalClosed V]
-variable {A : Type uA} [EnrichedCategory V A]
-
-@[reassoc]
-private theorem legacyCoyonedaHom
-    (F : EnrichedFunctor V A V) (c : A) :
-    let R := EnrichedFunctor.contravariantRepresentable V A c
-    let t : A → V := fun a ↦ R.obj (op a) ⊗ F.obj a
-    let s : A × A → V := fun ab ↦
-      R.obj (op ab.2) ⊗ ((ab.1 ⟶[V] ab.2) ⊗ F.obj ab.1)
-    let wa : ∀ a b, s (a, b) ⟶ t a := fun a b ↦
-      (α_ (R.obj (op b)) (a ⟶[V] b) (F.obj a)).inv ≫
-        (MonoidalClosed.uncurry (R.map (op b) (op a)) ⊗ₘ 𝟙 (F.obj a))
-    let da : ∀ a b, s (a, b) ⟶ t b := fun a b ↦
-      R.obj (op b) ◁
-        ((β_ (a ⟶[V] b) (F.obj a)).hom ≫ MonoidalClosed.uncurry (F.map a b))
-    let l [HasCoproduct s] [HasCoproduct t] : (∐ s) ⟶ ∐ t :=
-      Sigma.desc fun ab ↦ wa ab.1 ab.2 ≫ Sigma.ι t ab.1
-    let r [HasCoproduct s] [HasCoproduct t] : (∐ s) ⟶ ∐ t :=
-      Sigma.desc fun ab ↦ da ab.1 ab.2 ≫ Sigma.ι t ab.2
-    ∀ [HasCoproduct s] [HasCoproduct t] [HasCoequalizer l r] (a : A),
-      ι R F a ≫ (coyonedaIso F c).hom =
-        (β_ (a ⟶[V] c) (F.obj a)).hom ≫ MonoidalClosed.uncurry (F.map a c) := by
-  dsimp only
-  intro _ _ _ a
-  exact weightedCoend.coyonedaIso_ι_hom F c a
-
-private theorem legacyCoyonedaInverse
-    (F : EnrichedFunctor V A V) (c : A) :
-    let R := EnrichedFunctor.contravariantRepresentable V A c
-    let t : A → V := fun a ↦ R.obj (op a) ⊗ F.obj a
-    let s : A × A → V := fun ab ↦
-      R.obj (op ab.2) ⊗ ((ab.1 ⟶[V] ab.2) ⊗ F.obj ab.1)
-    let wa : ∀ a b, s (a, b) ⟶ t a := fun a b ↦
-      (α_ (R.obj (op b)) (a ⟶[V] b) (F.obj a)).inv ≫
-        (MonoidalClosed.uncurry (R.map (op b) (op a)) ⊗ₘ 𝟙 (F.obj a))
-    let da : ∀ a b, s (a, b) ⟶ t b := fun a b ↦
-      R.obj (op b) ◁
-        ((β_ (a ⟶[V] b) (F.obj a)).hom ≫ MonoidalClosed.uncurry (F.map a b))
-    let l [HasCoproduct s] [HasCoproduct t] : (∐ s) ⟶ ∐ t :=
-      Sigma.desc fun ab ↦ wa ab.1 ab.2 ≫ Sigma.ι t ab.1
-    let r [HasCoproduct s] [HasCoproduct t] : (∐ s) ⟶ ∐ t :=
-      Sigma.desc fun ab ↦ da ab.1 ab.2 ≫ Sigma.ι t ab.2
-    ∀ [HasCoproduct s] [HasCoproduct t] [HasCoequalizer l r],
-      (coyonedaIso F c).inv =
-        (λ_ (F.obj c)).inv ≫ (eId V c ⊗ₘ 𝟙 (F.obj c)) ≫ ι R F c := by
-  dsimp only
-  intro _ _ _
-  exact weightedCoend.coyonedaIso_inv F c
-
-/- The whole function types retain exactly the old presentation and binders. -/
-open Lean Elab Command Meta in
-run_cmd liftTermElabM do
-  let pairs : Array (Name × Name) := #[
-    (``CategoryTheory.Enriched.weightedCoend.coyonedaIso_ι_hom,
-      ``legacyCoyonedaHom),
-    (``CategoryTheory.Enriched.weightedCoend.coyonedaIso_ι_hom_assoc,
-      ``legacyCoyonedaHom_assoc),
-    (``CategoryTheory.Enriched.weightedCoend.coyonedaIso_inv,
-      ``legacyCoyonedaInverse)]
-  for (actualName, legacyName) in pairs do
-    let actual ← getConstInfo actualName
-    let legacy ← getConstInfo legacyName
-    unless actual.levelParams.length == legacy.levelParams.length &&
-        actual.levelParams.all (legacy.levelParams.contains ·) do
-      throwError "{actualName} has changed universe parameters"
-    unless ← isDefEq actual.type legacy.type do
-      throwError "{actualName} has changed its complete public function type"
-    logInfo m!"complete legacy type preserved: {actualName}"
-
-end CoyonedaLegacyTypeGuards

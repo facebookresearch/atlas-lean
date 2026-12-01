@@ -111,7 +111,7 @@ private theorem relationPoint_right (U A A' H : V)
     Category.assoc (ρ_ A).inv (A ◁ p) r
   exact congrArg (fun q => U ◁ q) (hAssoc.trans (hCross.trans hLast))
 
-/-- Each arbitrary unit Hom point specializes the complete original relation. -/
+/-- Each arbitrary unit Hom point specializes the full tensor relation. -/
 theorem relation_unitPoint (U U' A A' H Z : V)
     (r : U ⊗ H ⟶ U') (s : A ⊗ H ⟶ A')
     (qa : U' ⊗ A ⟶ Z) (qb : U ⊗ A' ⟶ Z)
