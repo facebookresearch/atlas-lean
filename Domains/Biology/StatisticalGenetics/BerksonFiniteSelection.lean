@@ -33,7 +33,7 @@ comparison to arbitrary finite diagnostic groups and allows background admission
 
 @[expose] public section
 
-namespace WantedExt.Biology.StatisticalGenetics.BerksonBiasWanted
+namespace Domains.Biology.StatisticalGenetics.BerksonBiasWanted
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
@@ -152,4 +152,4 @@ theorem hospitalFrequency_eq_of_rate_zero (p t : ι → ℝ) (t₀ : ℝ)
   rw [hwith, hwithout, hc, one_mul]
   ring
 
-end WantedExt.Biology.StatisticalGenetics.BerksonBiasWanted
+end Domains.Biology.StatisticalGenetics.BerksonBiasWanted
