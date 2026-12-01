@@ -20,26 +20,24 @@ open Matrix Kronecker Complex
 namespace WantedExt.Physics
 
 /-- Let `σ 0 = !![0, 1; 1, 0]`, `σ 1 = !![0, -I; I, 0]` and `σ 2 = !![1, 0; 0, -1]` be the Pauli
-matrices
-of `ℂ²` (the matrices `pauliMatrix (Sum.inr a)` of Physlib), and
-on `ℂ² ⊗ ℂ² = ℂ ^ (Fin 2 × Fin 2)` let `σ₁ · σ₂ = ∑ a, σ a ⊗ₖ σ a`. Let `P₁₂` be the matrix that
+matrices of `ℂ²` (the matrices `pauliMatrix (Sum.inr a)` of Physlib), and on
+`ℂ² ⊗ ℂ² = ℂ ^ (Fin 2 × Fin 2)` let `σ₁ · σ₂ = ∑ a, σ a ⊗ₖ σ a`. Let `P₁₂` be the matrix that
 swaps the factors, `P₁₂ (u ⊗ v) = v ⊗ u` for the tensor `u ⊗ v = fun p => u p.1 * v p.2`. Write
-`↑`, `↓`
-for `![1, 0]` and `![0, 1]`, `Sym` for the span of `↑ ⊗ ↑`, `↓ ⊗ ↓` and `↑ ⊗ ↓ + ↓ ⊗ ↑`, and `Anti`
-for the span of `↑ ⊗ ↓ - ↓ ⊗ ↑`. Then:
+`↑`, `↓` for `![1, 0]` and `![0, 1]`, `Sym` for the span of `↑ ⊗ ↑`, `↓ ⊗ ↓` and `↑ ⊗ ↓ + ↓ ⊗ ↑`,
+and `Anti` for the span of `↑ ⊗ ↓ - ↓ ⊗ ↑`. Then:
 
-1. `P₁₂ = (1 / 2) * (1 + σ₁ · σ₂)`, equivalently `σ₁ · σ₂ = 2 * P₁₂ - 1`;
+1. `P₁₂ = (1 / 2) • (1 + σ₁ · σ₂)`, equivalently `σ₁ · σ₂ = 2 • P₁₂ - 1`;
 2. `Sym` has dimension `3`, `σ₁ · σ₂` has eigenvalue `1` on it and eigenvalue `-3` on `Anti`;
-3. with `S_j = (ħ / 2) • σ_j` and `S = S₁ + S₂`, `S₁ · S₂ = (ħ ^ 2 / 4) * (2 * P₁₂ - 1)` and
-   `S · S = ħ ^ 2 * (1 + P₁₂)`, which acts as `2 * ħ ^ 2` on `Sym` and as `0` on `Anti`;
-4. for `J : ℝ`, the operator `-J * S₁ · S₂` acts as `-J * ħ ^ 2 / 4` on `Sym` and as
+3. with `S_j = (ħ / 2) • σ_j` and `S = S₁ + S₂`, `S₁ · S₂ = (ħ ^ 2 / 4) • (2 • P₁₂ - 1)` and
+   `S · S = ħ ^ 2 • (1 + P₁₂)`, which acts as `2 * ħ ^ 2` on `Sym` and as `0` on `Anti`;
+4. for `J : ℝ`, the operator `-J • S₁ · S₂` acts as `-J * ħ ^ 2 / 4` on `Sym` and as
    `3 * J * ħ ^ 2 / 4` on `Anti`;
 5. on `(ℂ²) ^ ⊗ N`, written as functions of `Fin N → Fin 2`, for sites `i ≠ j`,
-   `σ_i · σ_j = 2 * P_ij - 1`, where `σ_i` acts as `σ a` on site `i` and as the identity elsewhere
+   `σ_i · σ_j = 2 • P_ij - 1`, where `σ_i` acts as `σ a` on site `i` and as the identity elsewhere
    and `P_ij` swaps the factors `i` and `j`; hence for symmetric real couplings `J` the Heisenberg
-   Hamiltonian `H = -∑_{i < j} J i j * σ_i · σ_j` equals `∑_{i < j} (-2 * J i j) * P_ij +
-   (∑_{i < j} J i j) * 1`, and commutes with the permutation operator of every `π` that preserves
-   the couplings, `J (π i) (π j) = J i j`.
+   Hamiltonian `H = -∑_{i < j} J i j • σ_i · σ_j` equals
+   `∑_{i < j} (-2 * J i j) • P_ij + (∑_{i < j} J i j) • 1`, and commutes with the permutation
+   operator of every `π` that preserves the couplings, `J (π i) (π j) = J i j`.
 
 That the coupling in a given magnetic material has a particular sign is an empirical matter.
 
