@@ -1129,8 +1129,8 @@ elif "/compare/" in path:
         source = (ROOT / "scripts" / "cards.py").read_text()
         for written in ('MOVES = "card-moves.jsonl"\n',
                         '        print(f"error: {error}", file=sys.stderr)\n',
-                        "errors.append(f\"{MOVES}: {old.address} ({old.id or 'no id'}) is gone, and no row moves it; "
-                        'an article "\n                          "keeps its address or moves with its row")',
+                        'generic = (f"{MOVES}: {address} ({known}) is gone, and no row moves it; an article keeps its '
+                        'address or moves "\n                   "with its row")',
                         'print(f"{len(cards)} cards, {sum(len(leaves(folder)) for folder in cards)} statement pages in '
                         'them; "\n          f"{len(errors)} errors, {len(warnings)} warnings")'):
             self.assertIn(written, source)

@@ -72,28 +72,6 @@ public theorem_wanted centralBinomPowSum_oddHarmonic_recursion (n : ℕ) :
                 centralBinomPowSum oddHarmonic (r - j) n
 
 
-/-- **Power sums of $\binom{t}{k}(H_t - H_{t-k})$ in r-Stirling form.** Let $t$ be a complex
-number that is not an integer. For complex $x$ write $\binom{x}{k} = x(x-1)\cdots(x-k+1)/k!$,
-and write $H_x = \psi(x+1) + \gamma$, where $\psi$ is the digamma function and $\gamma$ is the
-Euler–Mascheroni constant (only differences $H_x - H_y = \psi(x+1) - \psi(y+1)$ occur below).
-Let ${a \brace b}_c$ denote the r-Stirling numbers of the second kind. For all natural numbers
-$n$ and $r$ (with $0^0 = 1$),
-$$\sum_{k=0}^{n} (-1)^k k^r \binom{t}{k} (H_t - H_{t-k}) =
-\sum_{k=0}^{\min(r,n)} (-1)^k k! {r+n-k \brace n}_{n-k} \binom{n-t}{n-k} (H_{k-t} - H_{n-t}).$$
-
-Source: Kunle Adegoke and Robert Frontczak, *Three Classes of Combinatorial Sums Involving
-Central Binomial Coefficients and Harmonic Numbers*, INTEGERS 26 (2026), Article A109,
-Theorem 4 (`integers-2026-A109-thm-4`). -/
-public theorem_wanted sum_choose_harmonic_diff_rStirling (n r : ℕ) (t : ℂ)
-    (ht : ∀ m : ℤ, t ≠ m) :
-    ∑ k ∈ range (n + 1),
-        (-1 : ℂ) ^ k * (k : ℂ) ^ r * Ring.choose t k *
-          (Complex.digamma (t + 1) - Complex.digamma (t - k + 1)) =
-      ∑ k ∈ range (min r n + 1),
-        (-1 : ℂ) ^ k * k.factorial * (rStirlingSecond (r + (n - k)) n (n - k) : ℂ) *
-          Ring.choose ((n : ℂ) - t) (n - k) *
-            (Complex.digamma (k - t + 1) - Complex.digamma (n - t + 1))
-
 /-- **Odd harmonic central binomial sums via r-Stirling numbers.** For natural numbers $n$ and
 $r$, let $O_m = \sum_{i=1}^{m} 1/(2i-1)$ be the odd harmonic numbers, ${a \brace b}_s$ the
 r-Stirling numbers of the second kind, and $S_r^O(n) = \sum_{k=0}^{n} \binom{2k}{k} 4^{-k} k^r O_k$,
