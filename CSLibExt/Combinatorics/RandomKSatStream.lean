@@ -38,6 +38,13 @@ assignment that satisfies all clauses in the prefix. Separately, the finite
 clause average defines a step operator on functions of assignment sets. Iterating
 it from the nonemptiness indicator gives survival values and a totalized lifetime.
 
+First failure is the infimum in `ℕ∞` of the failing prefix lengths for all
+assignments, or `⊤` if none fails. The unbounded statistic uses the natural
+projection, which sends `⊤` to zero. The clipped statistic clips at `⌊B * n⌋₊`
+in `ℕ∞` before projecting to `ℕ` and casting to `ℝ`. Use Mathlib's
+`ProbabilityTheory.variance` under the stream law for either statistic. It
+projects the extended nonnegative variance to `ℝ`, sending infinity to zero.
+
 ## References
 
 - OpenAI, [SATSharpness.lean, lines 13–56](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SATSharpness.lean#L13-L56), for the stream and survival definitions.
@@ -75,10 +82,9 @@ instance clauseLaw_isProbabilityMeasure (n k : ℕ) [Nonempty (ProperClause n k)
   unfold clauseLaw
   infer_instance
 
-/-- **Independent clause stream law.** The infinite product of the uniform clause law
-when the proper-clause space is nonempty. -/
-def streamLaw (n k : ℕ) [Nonempty (ProperClause n k)] :
-    Measure (ℕ → ProperClause n k) :=
+/-- **Independent clause stream law.** The infinite product of the uniform clause laws,
+with zero measure when the proper-clause space is empty. -/
+def streamLaw (n k : ℕ) : Measure (ℕ → ProperClause n k) :=
   Measure.infinitePi (fun _ : ℕ => clauseLaw n k)
 
 /-- **Normalization of the stream law.** The independent clause stream has total mass one. -/
@@ -99,16 +105,15 @@ theorem prefixSurvives_iff (S : Finset (Fin n → Bool)) (ω : ℕ → ProperCla
   rfl
 
 /-- **Block-kill probability.** The real mass under the stream law of the complement
-of prefix survival. The clause space must be nonempty. -/
-def blockKillProbability [Nonempty (ProperClause n k)]
-    (S : Finset (Fin n → Bool)) (g : ℕ) : ℝ :=
+of prefix survival. If there are no proper clauses, this mass is zero. -/
+def blockKillProbability (k : ℕ) (S : Finset (Fin n → Bool)) (g : ℕ) : ℝ :=
   (streamLaw n k ({ω | PrefixSurvives S ω g}ᶜ)).toReal
 
-/-- **Block-kill probability at zero.** Before any clauses are read, the kill probability
-is zero for a nonempty assignment set and one for an empty set. -/
-theorem blockKillProbability_zero [Nonempty (ProperClause n k)]
+/-- **Block-kill probability at zero.** When proper clauses exist, before any clauses
+are read the kill probability is zero for a nonempty assignment set and one for an empty set. -/
+theorem blockKillProbability_zero (k : ℕ) [Nonempty (ProperClause n k)]
     (S : Finset (Fin n → Bool)) :
-    blockKillProbability (k := k) S 0 = if S.Nonempty then 0 else 1 := by
+    blockKillProbability k S 0 = if S.Nonempty then 0 else 1 := by
   have h (ω : ℕ → ProperClause n k) : PrefixSurvives S ω 0 ↔ S.Nonempty := by
     rw [prefixSurvives_iff]
     simp [Finset.nonempty_def]
@@ -201,12 +206,6 @@ theorem clippedFirstFailure_of_failure_le (B : ℝ) {ω : ℕ → ProperClause n
     clippedFirstFailure B ω = unboundedFirstFailure ω := by
   simp only [clippedFirstFailure, unboundedFirstFailure, min_eq_left h]
 
-/-- **Clipped first-failure variance.** The real projection of the extended
-nonnegative variance of the clipped statistic under the independent stream law. -/
-def clippedFirstFailureVariance (n k : ℕ) [Nonempty (ProperClause n k)] (B : ℝ) : ℝ :=
-  (ProbabilityTheory.evariance
-    (clippedFirstFailure (n := n) (k := k) B) (streamLaw n k)).toReal
-
 /-! ### Rewriting laws for downstream probability calculations -/
 
 /-- **Uniform clause mass.** The mass of an event is its counting measure divided by
@@ -215,17 +214,16 @@ theorem clauseLaw_apply (A : Set (ProperClause n k)) :
     clauseLaw n k A = Measure.count A / (Nat.card (ProperClause n k) : ℝ≥0∞) := by
   rw [clauseLaw, ProbabilityTheory.uniformOn_univ, Nat.card_eq_fintype_card]
 
-/-- **Product representation of the stream law.** All natural-indexed marginals
-    are the same uniform proper-clause law. -/
-theorem streamLaw_eq_infinitePi (n k : ℕ) [Nonempty (ProperClause n k)] :
+/-- **Product representation of the stream law.** The stream law is the infinite product
+    with the same uniform clause law at each coordinate. -/
+theorem streamLaw_eq_infinitePi (n k : ℕ) :
     streamLaw n k = Measure.infinitePi (fun _ : ℕ => clauseLaw n k) := by
   rfl
 
 /-- **Block-kill mass formula.** Compute the block-kill probability as the real
     projection of the mass of the failing streams. -/
-theorem blockKillProbability_eq_mass [Nonempty (ProperClause n k)]
-    (S : Finset (Fin n → Bool)) (g : ℕ) :
-    blockKillProbability (k := k) S g = (streamLaw n k {ω | ¬ PrefixSurvives S ω g}).toReal := by
+theorem blockKillProbability_eq_mass (k : ℕ) (S : Finset (Fin n → Bool)) (g : ℕ) :
+    blockKillProbability k S g = (streamLaw n k {ω | ¬ PrefixSurvives S ω g}).toReal := by
   rfl
 
 /-- **Finite mean for a clause step.** Sum the value of the survivor set over each
@@ -246,13 +244,6 @@ theorem survivalValue_succ (k m : ℕ) (S : Finset (Fin n → Bool)) :
     values including time zero, with the usual totalized real sum convention. -/
 theorem lifetime_eq_tsum (k : ℕ) (S : Finset (Fin n → Bool)) :
     lifetime k S = ∑' m : ℕ, survivalValue k m S := by
-  rfl
-
-/-- **Extended variance formula.** Take the extended variance of the clipped
-    statistic under the stream law and project the result to the reals. -/
-theorem clippedFirstFailureVariance_eq (n k : ℕ) [Nonempty (ProperClause n k)] (B : ℝ) :
-    clippedFirstFailureVariance n k B = (ProbabilityTheory.evariance
-      (clippedFirstFailure (n := n) (k := k) B) (streamLaw n k)).toReal := by
   rfl
 
 end Cslib.Combinatorics.RandomKSat

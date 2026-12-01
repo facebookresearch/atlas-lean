@@ -117,11 +117,32 @@ private def noVars : Finset (Fin 0 → Bool) := {fun i => Fin.elim0 i}
 local instance : Nonempty (ProperClause 0 0) :=
   ⟨(clauseEquiv 0 0).symm ⟨⟨∅, by simp⟩, fun i => Fin.elim0 i.val⟩⟩
 
-example : blockKillProbability (n := 0) (k := 0) ∅ 0 = 1 := by
+example : blockKillProbability (n := 0) 0 ∅ 0 = 1 := by
   simp [blockKillProbability_zero]
 
-example : blockKillProbability (k := 0) noVars 0 = 0 := by
+example : blockKillProbability 0 noVars 0 = 0 := by
   simp [blockKillProbability_zero, noVars]
+
+open MeasureTheory in
+private theorem streamLaw_noClauses : streamLaw 0 1 = 0 := by
+  have huniv : (Set.univ : Set (ProperClause 0 1)) = ∅ := by
+    apply Set.eq_empty_iff_forall_notMem.mpr
+    intro c _
+    have hc := c.property
+    simp at hc
+  have h : ¬ ∀ _ : ℕ, IsProbabilityMeasure (clauseLaw 0 1) := by
+    intro hprob
+    have hm : clauseLaw 0 1 Set.univ = 1 := (hprob 0).measure_univ
+    rw [huniv, measure_empty] at hm
+    exact zero_ne_one hm
+  rw [streamLaw_eq_infinitePi, Measure.infinitePi, dite_eq_right h]
+
+-- In contrast to the nonempty clause space, even the empty set starts with zero kill mass.
+example : blockKillProbability (n := 0) 1 ∅ 0 = 0 := by
+  simp [blockKillProbability_eq_mass, streamLaw_noClauses]
+
+example (B : ℝ) : ProbabilityTheory.variance (clippedFirstFailure B) (streamLaw 0 1) = 0 := by
+  rw [streamLaw_noClauses, ProbabilityTheory.variance_zero_measure]
 
 example : survivalValue (n := 0) 0 0 ∅ = 0 := by
   simp [survivalValue_zero]
@@ -271,7 +292,7 @@ private theorem twoClauseCylinder_mass (b c : Bool) :
   · exact fun _ _ => measurableSet_singleton _
 
 -- The two disjoint mixed-sign cylinders each have product mass (1/2) * (1/2).
-example : blockKillProbability (n := 1) (k := 1) Finset.univ 2 = 1 / 2 := by
+example : blockKillProbability (n := 1) 1 Finset.univ 2 = 1 / 2 := by
   have hft := measure_ne_top (streamLaw 1 1) (twoClauseCylinder false true)
   have htf := measure_ne_top (streamLaw 1 1) (twoClauseCylinder true false)
   rw [blockKillProbability_eq_mass, killEvent_eq_twoClauseCylinders,
@@ -346,12 +367,13 @@ example : lifetime 0 noVars = 1 := by
   simp [survivalValue_zero, noVars]
 
 -- A zero variable count gives cutoff zero for every B, so the statistic is constant.
-example (B : ℝ) : clippedFirstFailureVariance 0 0 B = 0 := by
+example (B : ℝ) : ProbabilityTheory.variance (clippedFirstFailure B) (streamLaw 0 0) = 0 := by
   have hzero : clippedFirstFailure (n := 0) (k := 0) B = fun _ => 0 := by
     funext ω
     have hcap : ⌊B * ((0 : ℕ) : ℝ)⌋₊ = 0 := by simp
     rw [clippedFirstFailure_of_cap_le B (by rw [hcap]; exact zero_le), hcap]
     simp
-  simp [clippedFirstFailureVariance_eq, hzero, ProbabilityTheory.evariance]
+  rw [hzero]
+  exact ProbabilityTheory.variance_zero (streamLaw 0 0)
 
 end Cslib.Combinatorics.RandomKSat
