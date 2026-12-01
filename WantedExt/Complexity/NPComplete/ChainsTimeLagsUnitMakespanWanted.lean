@@ -23,6 +23,7 @@ Yu (1996), Yu et al. (2004)).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -68,11 +69,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the processing times `p₀, …, pₙ₋₁` (one per job), the list of triples
@@ -115,13 +114,18 @@ noncomputable def chainsTimeLagsUnitMakespanDec :
   | some i => decide (WellFormed i ∧ ChainsTimeLagsUnitMakespanFeasible i)
   | none => false
 
-/-- **SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times is NP-complete.**
-Source: Yu, Hoogeveen and Lenstra (2004), Theorem 24 (NP-hardness, chains of two jobs); Yu
-(1996). -/
-public theorem_wanted chainsTimeLagsUnitMakespan_npComplete :
-    chainsTimeLagsUnitMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L chainsTimeLagsUnitMakespanDec
+/-- **SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted chainsTimeLagsUnitMakespan_mem_NP :
+    chainsTimeLagsUnitMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times.**
+The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Yu, Hoogeveen and Lenstra (2004), Theorem 24 (NP-hardness,
+chains of two jobs); Yu (1996). -/
+public theorem_wanted satDec_polyManyOneRed_chainsTimeLagsUnitMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec chainsTimeLagsUnitMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.ChainsTimeLagsUnitMakespan
