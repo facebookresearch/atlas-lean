@@ -144,6 +144,62 @@ def constantUnitPullbackIso {Y X : Scheme.{0}} (g : Y ⟶ X) :
     (pullback g).obj (constantUnit X) ≅ constantUnit Y :=
   (constantSheafPullbackIso g).app (ModuleCat.of Scalar Scalar)
 
+section Isomorphism
+
+private instance etaleHasPullbacksAlong {Y X : Scheme.{0}} (g : Y ⟶ X) :
+    MorphismProperty.HasPullbacksAlong (@Etale : MorphismProperty Scheme.{0}) g :=
+  ⟨fun _ _ ↦ inferInstance⟩
+
+private instance etaleStableAlong {Y X : Scheme.{0}} (g : Y ⟶ X) :
+    MorphismProperty.IsStableUnderBaseChangeAlong (@Etale : MorphismProperty Scheme.{0}) g :=
+  ⟨fun pb hf ↦ MorphismProperty.IsStableUnderBaseChange.of_isPullback pb hf⟩
+
+-- Base change along `𝟙 X` is the identity: `U ×_X X ≅ U`.
+private def baseChangeId (X : Scheme.{0}) : baseChange (𝟙 X) ≅ 𝟭 X.Etale := by
+  refine NatIso.ofComponents (fun U ↦ ?_) ?_
+  · change (MorphismProperty.Over.pullback (@Etale : MorphismProperty Scheme.{0}) ⊤ (𝟙 X)).obj U ≅ U
+    have hp : IsIso (Limits.pullback.fst U.hom (𝟙 X)) :=
+      (IsPullback.of_hasPullback U.hom (𝟙 X)).isIso_fst_of_isIso
+    refine MorphismProperty.Over.isoMk (asIso (Limits.pullback.fst U.hom (𝟙 X))) ?_
+    change Limits.pullback.fst U.hom (𝟙 X) ≫ U.hom = Limits.pullback.snd U.hom (𝟙 X)
+    simpa only [Category.comp_id] using Limits.pullback.condition (f := U.hom) (g := 𝟙 X)
+  · intro U V f
+    apply MorphismProperty.Over.Hom.ext
+    change Limits.pullback.lift (Limits.pullback.fst U.hom (𝟙 X) ≫ f.left)
+        (Limits.pullback.snd U.hom (𝟙 X)) (by simp [Limits.pullback.condition]) ≫
+        Limits.pullback.fst V.hom (𝟙 X) = Limits.pullback.fst U.hom (𝟙 X) ≫ f.left
+    exact Limits.pullback.lift_fst _ _ _
+
+-- Base change along a composite is the composite of base changes.
+private def baseChangeComp {Z Y X : Scheme.{0}} (f : Z ⟶ Y) (g : Y ⟶ X) :
+    baseChange (f ≫ g) ≅ baseChange g ⋙ baseChange f :=
+  MorphismProperty.Over.pullbackComp f g
+
+-- For `α : Y ≅ X`, base change along `α.inv` and `α.hom` are inverse equivalences of small étale
+-- sites.
+private def baseChangeEquivalence {Y X : Scheme.{0}} (α : Y ≅ X) : Y.Etale ≌ X.Etale :=
+  CategoryTheory.Equivalence.mk (baseChange α.inv) (baseChange α.hom)
+    ((baseChangeId Y).symm ≪≫ MorphismProperty.Over.pullbackCongr α.hom_inv_id.symm ≪≫
+      baseChangeComp α.hom α.inv)
+    ((baseChangeComp α.inv α.hom).symm ≪≫ MorphismProperty.Over.pullbackCongr α.inv_hom_id ≪≫
+      baseChangeId X)
+
+private def baseChangeAdjunction {Y X : Scheme.{0}} (α : Y ≅ X) :
+    baseChange α.inv ⊣ baseChange α.hom :=
+  (baseChangeEquivalence α).toAdjunction
+
+/-- **Inverse image along an isomorphism is direct image along its inverse.** For an isomorphism
+of schemes `α : Y ≅ X`, the inverse image `α⁻¹` from étale sheaves on `X` to étale sheaves on `Y`
+is the direct image along `α⁻¹ : X ⟶ Y`: both are left adjoint to the direct image along `α`, as
+base change along `α` and along its inverse are inverse equivalences of the small étale sites. -/
+def pullbackIsoPushforwardInv {Y X : Scheme.{0}} (α : Y ≅ X) :
+    pullback α.hom ≅ pushforward α.inv :=
+  (pullbackAdjunction α.hom).leftAdjointUniq
+    ((baseChangeAdjunction α).sheafPushforwardContinuous
+      (E := ModuleCat.{1} Scalar) Y.smallEtaleTopology X.smallEtaleTopology)
+
+end Isomorphism
+
 variable {Y X : Scheme.{0}} [HasExt.{2} (Coefficients X)] [HasExt.{2} (Coefficients Y)]
 
 /-- **Pullback on étale cohomology.** For `g : Y ⟶ X` and a map of coefficient sheaves
