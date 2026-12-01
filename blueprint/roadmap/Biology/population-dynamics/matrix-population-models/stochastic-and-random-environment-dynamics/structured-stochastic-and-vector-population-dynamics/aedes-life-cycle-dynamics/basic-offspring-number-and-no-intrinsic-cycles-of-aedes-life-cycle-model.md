@@ -4,7 +4,7 @@
 
 $$\frac{dm}{dt}=\kappa\zeta\chi\omega\,p-\epsilon m,\qquad \frac{dp}{dt}=\phi\,m\,\psi\Bigl(\frac pC\Bigr)-(\pi+\omega)p ,$$
 
-where $\phi$ is the oviposition rate at low density, $\psi$ is a continuous decreasing saturation function with $\psi([0,1])\subset[0,1]$, $\psi(0)=1$, $\psi(1)=0$, $\omega$ the maturation rate of immatures, $\pi$ their death rate, $\chi$ and $\zeta$ the fractions passing from larva to pupa and from pupa to adult, $\kappa$ the female fraction, and $\epsilon$ the adult death rate. The biological region is $\Omega=\{m\ge0,\ 0\le p\le C\}$.
+where $\phi$ is the oviposition rate at low density, $\psi$ is a continuously differentiable saturation function with $\psi'<0$ on $(0,1)$ (the source assumes only continuity and monotonicity, but its proofs of Theorems 2 and 3 use $\psi'<0$), $\psi([0,1])\subset[0,1]$, $\psi(0)=1$, $\psi(1)=0$, $\omega$ the maturation rate of immatures, $\pi$ their death rate, $\chi$ and $\zeta$ the fractions passing from larva to pupa and from pupa to adult, $\kappa$ the female fraction, and $\epsilon$ the adult death rate. The biological region is $\Omega=\{m\ge0,\ 0\le p\le C\}$.
 
 **Basic offspring number.**
 

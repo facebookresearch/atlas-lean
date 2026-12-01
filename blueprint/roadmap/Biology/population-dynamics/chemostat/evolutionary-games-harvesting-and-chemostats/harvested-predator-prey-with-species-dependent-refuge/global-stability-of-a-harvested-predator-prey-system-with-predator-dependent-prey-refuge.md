@@ -21,4 +21,4 @@ Boundedness follows by combining the prey logistic bound with $e x + y$, whose d
 ## Sources
 
 - Md. Manarul Haque, Sahabuddin Sarwardi, "Dynamics of a Harvested Prey–Predator Model with Prey Refuge Dependent on Both Species", International Journal of Bifurcation and Chaos 28 (2018), 1830040, <https://doi.org/10.1142/s0218127418300409>. Published version of arXiv:1703.09275, cited next; locators there refer to the arXiv version.
-- Md. Manarul Haque, Sahabuddin Sarwardi, "Dynamics of a harvested prey-predator model with prey refuge depended on both species", arXiv (2017). Proposition 1, Theorem 1, Section 6 (bionomic equilibrium), Section 7 (optimal harvesting policy). <https://doi.org/10.48550/arXiv.1703.09275>
+- Md. Manarul Haque, Sahabuddin Sarwardi, "Dynamics of a harvested prey-predator model with prey refuge depended on both species", arXiv (2017). Proposition 1, Section 5 (Theorem 5.1, refuted in the Expansion), Section 6 (bionomic equilibrium), Section 7 (optimal harvesting policy). <https://doi.org/10.48550/arXiv.1703.09275>

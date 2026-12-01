@@ -10,7 +10,7 @@ $$\tilde\rho(1) = \tilde\tau\,\phi, \qquad \tilde\tau = 1 - (1 - \pi)\frac{\tild
 
 These moment equations give consistent estimators of $(\pi, \phi, \nu)$ from the reported series.
 
-**Proposition (ignoring under-reporting).** Fit the Poisson autoregression to $y_1,\dots,y_T$ as if $\pi = 1$, with any consistent estimator. As $T \to \infty$:
+**Proposition (ignoring under-reporting).** Fit the Poisson autoregression to $y_1,\dots,y_T$ as if $\pi = 1$, with the moment estimators $\hat\phi$ (the sample lag-one autocorrelation) and $\hat\nu = \bar y(1 - \hat\phi)$. (The source's Proposition 1 says "any consistent estimator", but estimators that are consistent under the Poisson autoregression can have other limits under thinning: $\hat\phi=\sqrt{1-\bar y/s_y^2}$ tends to $0.378$ for $\pi=\phi=0.5$, while $\tilde\tau\phi=0.286$.) As $T \to \infty$:
 
 1. $\hat\phi(\pi) \to \tilde\tau\phi < \phi$ for $\pi < 1$, and the limit increases with $\pi$: more severe under-reporting gives greater underestimation of the reproduction number.
 2. $\hat\nu(\pi) \to (1 - \tilde\tau\phi)\dfrac{\pi\nu}{1 - \phi}$, where $\tilde\tau = \dfrac{\pi}{\pi + (1 - \pi)(1 - \phi^2)}$, and for $\pi < 1$ this limit exceeds the true $\nu$ if and only if

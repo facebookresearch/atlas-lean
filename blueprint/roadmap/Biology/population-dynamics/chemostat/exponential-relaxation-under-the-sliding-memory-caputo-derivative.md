@@ -4,7 +4,7 @@ Let $\alpha \in (0,1)$, $L > 0$ and $k > 0$, and let ${}^{\mathrm{MC}}_{L}D_t^{\
 
 $$ {}^{\mathrm{MC}}_{L}D_t^{\alpha} z(t) = -k\, z(t) $$
 
-has exponential solutions $z(t) = z(0) e^{-\lambda t}$, and the admissible rate is the unique $\lambda > 0$ solving
+has exponential solutions $z(t) = z(0) e^{-\lambda t}$, $t \ge -L$ (the derivative at $t$ uses $z$ on $[t-L,t]$, so the exponential must also be the history on $[-L,0]$), and the admissible rate is the unique $\lambda > 0$ solving
 
 $$ \lambda \int_0^L u^{-\alpha} e^{\lambda u}\, du = k\, \Gamma(1-\alpha) . $$
 
@@ -12,7 +12,7 @@ $$ \lambda \int_0^L u^{-\alpha} e^{\lambda u}\, du = k\, \Gamma(1-\alpha) . $$
 
 $$ k = \vartheta^{1-\alpha}\, \nu'(\bar s)\, (s_{\mathrm{in}} - \bar s) > 0 , $$
 
-so perturbations decay like $e^{-\lambda t}$; solutions started below (above) $\bar s$ approach it monotonically from below (above) without reaching it in finite time, so a constant dilution rate admits no nonconstant $T$-periodic solution near $\bar s$.
+so the exponential mode of the linearization at $\bar s$ decays at the rate $\lambda$ given above. (The source's Theorem 4 also states that perturbations decay like $e^{-\lambda t}$, that solutions started below (above) $\bar s$ approach it monotonically, and that no nonconstant $T$-periodic solution exists near $\bar s$; its proof takes every solution of the linearized equation to be $z(0)e^{-\lambda t}$ and reads monotonicity from the sign of ${}^{\mathrm{MC}}_{L}D_t^{\alpha} s$, and neither step holds for this nonlocal derivative, so those claims are not stated here.)
 
 ## Depends on
 

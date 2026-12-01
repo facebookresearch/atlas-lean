@@ -6,7 +6,7 @@ $$
 x_i^{k+1} = x_i^k + h(1 - x_i^k)\sum_{j} \beta_{ij} x_j^k - h\delta_i x_i^k,
 $$
 
-which keep $x^k \in [0,1]^n$ when $h\delta_i \le 1$ and $h\sum_j \beta_{ij} < 1$. The **risk** of an outbreak is the discounted cost $J(x^1) = \sum_{k \ge 1} \alpha^k C x^k$, with nonnegative row vector $C$ and $\alpha \in (0,1]$. At each stage $k = 1,\dots,K$, resources may lower edge spreading rates within $\underline\beta_{ij}^k \le \beta_{ij}^k \le \bar\beta_{ij}^k$ or raise recovery rates within $\underline\delta_i^k \le \delta_i^k \le \bar\delta_i^k < \bar\Delta$, and the changes persist. Linearizing at the disease-free state gives the positive system $x^{k+1} = A^k x^k$ with $a^k_{ii} = 1 - h\delta_i^k$ and $a^k_{ij} = h\beta_{ij}^k$ for edges $(i,j)$.
+which keep $x^k \in [0,1]^n$ when $h\delta_i \le 1$ and $h\sum_j \beta_{ij} < 1$. The **risk** of an outbreak is the discounted cost $J(x^1) = \sum_{k \ge 1} \alpha^k C x^k$, with nonnegative row vector $C$ and $\alpha \in (0,1]$. At each stage $k = 1,\dots,K$, resources may lower edge spreading rates within $0 < \underline\beta_{ij}^k \le \beta_{ij}^k \le \bar\beta_{ij}^k$ or raise recovery rates within $0 < \underline\delta_i^k \le \delta_i^k \le \bar\delta_i^k < \bar\Delta$, and the changes persist. Linearizing at the disease-free state gives the positive system $x^{k+1} = A^k x^k$ with $a^k_{ii} = 1 - h\delta_i^k$ and $a^k_{ij} = h\beta_{ij}^k$ for edges $(i,j)$.
 
 **Proposition (dynamic-programming bound).** Suppose there are elementwise nonnegative row vectors $p^1,\dots,p^K$ with
 
@@ -16,7 +16,7 @@ $$
 
 Then $p^1 x^1 \ge J(x^1)$ for the nonlinear dynamics as well as the linear one. So linear cost-to-go functions certify upper bounds on outbreak risk.
 
-**Proposition (convex reformulation).** Suppose $h\bar\Delta < 1$. Substitute $y_i = \log p_i$, encode the reductions as $u_{ij} = f_{ij}(\beta_{ij})$ and $v_i = g_i(\bar\Delta - \delta_i)$ (logarithmic resource models whose costs lie in $[0, w_{ij}\log(\bar\beta_{ij}^k/\underline\beta_{ij}^k)]$ and $[0, w_{ii}\log((1 - \underline\delta_i^k)/(1 - \bar\delta_i^k))]$). Then both problems below become convex exponential-cone programs:
+**Proposition (convex reformulation).** Suppose $h\bar\Delta < 1$. Substitute $y_i = \log p_i$, encode the reductions as $u_{ij} = f_{ij}(\beta_{ij})$ and $v_i = g_i(\bar\Delta - \delta_i)$ (the logarithmic resource models $f_{ij}(\beta_{ij}^k) = w_{ij}\log(\bar\beta_{ij}^k/\beta_{ij}^k)$ and $g_i(\bar\Delta - \delta_i^k) = w_{ii}\log\frac{\bar\Delta - \underline\delta_i^k}{\bar\Delta - \delta_i^k}$ with weights $w_{ij}, w_{ii} > 0$, whose costs lie in $[0, w_{ij}\log(\bar\beta_{ij}^k/\underline\beta_{ij}^k)]$ and $[0, w_{ii}\log((\bar\Delta - \underline\delta_i^k)/(\bar\Delta - \bar\delta_i^k))]$; the source's (24) prints the second range as $[0, w_{ii}\log((1 - \underline\delta_i^k)/(1 - \bar\delta_i^k))]$, which agrees with its resource model (12) only when $\bar\Delta = 1$). Then both problems below become convex exponential-cone programs:
 
 1. minimizing the certified risk bound $\max_i(\log \hat x_i^1 + y_i^1)$ under per-stage resource budgets;
 2. minimizing the total resource $\sum_{ij} u_{ij}^k + \sum_i v_i^k$ subject to a certified risk bound $\log \hat x_i^1 + y_i^1 \le \gamma$.

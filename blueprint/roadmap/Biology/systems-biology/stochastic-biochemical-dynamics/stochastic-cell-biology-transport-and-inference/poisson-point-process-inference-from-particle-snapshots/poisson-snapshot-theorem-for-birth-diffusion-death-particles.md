@@ -12,7 +12,11 @@ $$ \mathcal{L}^* u - \mu u = -\lambda f \ \text{ in } \Omega, \qquad u = 0 \ \te
 
 That is, for disjoint Borel sets $A_1, \dots, A_K$ the counts $N(A_k)$ are independent with $N(A_k) \sim \mathrm{Pois}\big(\int_{A_k} u(x)\,dx\big)$.
 
-In one dimension with $\Omega = (0,L)$, no drift and a point source at $z$, the intensity is an explicit combination of hyperbolic functions,.
+In one dimension with $\Omega = (0,L)$, no drift and a point source at $z \in (0,L)$ (the source's (9), with $f$ replaced by $\delta_z$), the intensity is
+
+$$ u(x) = \frac{\lambda}{\sqrt\mu}\,\frac{\sinh\big(\sqrt\mu\,\min\{x,z\}\big)\,\sinh\big(\sqrt\mu\,(L - \max\{x,z\})\big)}{\sinh\big(\sqrt\mu\,L\big)} $$
+
+(the source's (10)).
 
 ## Expansion
 

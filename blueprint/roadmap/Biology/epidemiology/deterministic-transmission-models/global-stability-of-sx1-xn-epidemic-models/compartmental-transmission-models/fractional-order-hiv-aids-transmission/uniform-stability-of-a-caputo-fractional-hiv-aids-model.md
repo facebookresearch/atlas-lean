@@ -27,7 +27,7 @@ Uniform asymptotic stability of Caputo systems follows from a fractional Lyapuno
 
 $${}^CD^\alpha\Bigl[x-x^*-x^*\ln\frac{x}{x^*}\Bigr]\le\Bigl(1-\frac{x^*}{x}\Bigr){}^CD^\alpha x ,$$
 
-which lets Volterra-type Lyapunov functions from the classical model carry over. For $\Sigma_0$ a linear combination $c_1I+c_2C+c_3A$ has fractional derivative bounded by a negative multiple of the infected states when $R_0<1$; for $\Sigma_*$ a weighted sum of the logarithmic terms in all four variables yields a nonpositive bound by the arithmetic–geometric mean inequality, vanishing only at $\Sigma_*$. Local stability can alternatively be read from Matignon's criterion that all eigenvalues of the Jacobian satisfy $|\arg\lambda|>\alpha\pi/2$.
+which lets Volterra-type Lyapunov functions from the classical model carry over. For $\Sigma_0$ a linear combination $c_1I+c_2C+c_3A$ has fractional derivative bounded by a negative multiple of the infected states when $R_0<1$; for $\Sigma_*$ the weighted sum $V_S+V_I+\frac{\beta\eta_CS^*+\omega}{\xi_2}V_C+\frac{\beta\eta_AS^*+\gamma}{\xi_1}V_A$ of the logarithmic terms $V_x=x-x^*-x^*\ln(x/x^*)$ yields a nonpositive bound by the arithmetic-geometric mean inequality, vanishing only at $\Sigma_*$. The source's proof of its Theorem 3.2 weights $V_C$ and $V_A$ by $\omega/\xi_2$ and $\gamma/\xi_1$ only, which ignores the infectiousness of the $C$ and $A$ classes; with those weights the bound can be positive (for $\Lambda=10$ and all other parameters $1$, so $R_0=110/13$, it equals $7275/3146$ at $(S^*,2I^*,4C^*,4A^*)$). Local stability can alternatively be read from Matignon's criterion that all eigenvalues of the Jacobian satisfy $|\arg\lambda|>\alpha\pi/2$.
 
 ## Sources
 

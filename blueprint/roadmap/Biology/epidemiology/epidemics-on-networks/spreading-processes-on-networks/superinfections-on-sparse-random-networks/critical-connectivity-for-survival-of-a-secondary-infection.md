@@ -20,7 +20,7 @@ Hence, at fixed connectivity, the secondary infection survives only in a window 
 
 ## Expansion
 
-The top eigenvalue $\lambda$ of the integral operator with the explicit kernel built from exponential infection and recovery clocks solves an implicit equation in ratios of ${}_0F_1$ functions; setting $\lambda = 1$ under $\beta_2/\rho_2 = \alpha$ gives the stated equation for $c^\star$. The asymptotics follow from bounds on $\Phi_a(z) = {}_0F_1(a+2;-z)/{}_0F_1(a+1;-z)$ in terms of the first positive zero $j_a$ of the Bessel function $J_a$: $a(a+2) < j_a^2 < 4(a+1)(a+2)$ and $1 < \Phi_a(z) < 1 + 4z/(j_a^2 - 4z)$ for $0 < z < j_a$.
+The top eigenvalue $\lambda$ of the integral operator with the explicit kernel built from exponential infection and recovery clocks solves an implicit equation in ratios of ${}_0F_1$ functions; setting $\lambda = 1$ under $\beta_2/\rho_2 = \alpha$ gives the stated equation for $c^\star$. The asymptotics follow from bounds on $\Phi_a(z) = {}_0F_1(a+2;-z)/{}_0F_1(a+1;-z)$ in terms of the first positive zero $j_a$ of the Bessel function $J_a$: $a(a+2) < j_a^2 < 4(a+1)(a+2)$ and $1 < \Phi_a(z) < 1 + 4z/(j_a^2 - 4z)$ for $0 < z < j_a^2/4$, the first zero of ${}_0F_1(a+1;-z)$ (the source's Lemma 3 prints $z \in (0, j_a)$, which exceeds $j_a^2/4$ when $j_a < 4$; for $a = 1$ and $z = 3.7$ one has $\Phi_1(z) \approx -67.2$).
 
 ## Sources
 

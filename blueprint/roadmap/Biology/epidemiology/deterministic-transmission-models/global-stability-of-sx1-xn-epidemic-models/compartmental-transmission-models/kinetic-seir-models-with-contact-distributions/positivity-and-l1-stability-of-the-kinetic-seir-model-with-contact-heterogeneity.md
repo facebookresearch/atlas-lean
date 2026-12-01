@@ -13,8 +13,8 @@ $$\partial_t f_I = \zeta f_E - \gamma f_I + \tfrac1\tau Q_I(f_I), \qquad \partia
 **Theorem.**
 
 1. *(L1 contraction of contact relaxation.)* If $f_J^0 \in L^1(\mathbb{R}_+)$ for all $\mathbf{z}$, the solution of $\partial_t f_J = Q_J(f_J)$ has $\int_0^\infty |f_J|\, dx$ nonincreasing in $t$; consequently nonnegative initial data remain nonnegative.
-2. *(Positivity of the transmission step.)* Solutions of the contact-structured SEIR system without relaxation ($\partial_t f_S = -K$, $\partial_t f_E = K - \zeta(x) f_E$, $\partial_t f_I = \zeta(x) f_E - \gamma(x) f_I$, $\partial_t f_R = \gamma(x) f_I$) with nonnegative data stay nonnegative for all $t \ge 0$.
-3. *(Uniqueness and stability.)* For constant $\beta, \zeta, \gamma > 0$ and $\|\kappa\|_{L^\infty} \le \bar\kappa$, any two solutions with $L^1$ initial data satisfy, for some $C^{\max} > 0$,
+2. *(Positivity of the transmission step.)* For nonnegative rates $\zeta(x)$, $\gamma(x)$, solutions of the contact-structured SEIR system without relaxation ($\partial_t f_S = -K$, $\partial_t f_E = K - \zeta(x) f_E$, $\partial_t f_I = \zeta(x) f_E - \gamma(x) f_I$, $\partial_t f_R = \gamma(x) f_I$) with nonnegative data stay nonnegative for all $t \ge 0$.
+3. *(Uniqueness and stability.)* For constant $\zeta, \gamma > 0$ and $\|\kappa\|_{L^\infty} \le \bar\kappa$, any two solutions with nonnegative $L^1$ initial data satisfy, for some $C^{\max} > 0$ (the source's Theorem 2.6 says only "$L^1$" and also lists a rate $\beta$ that its system does not contain; its proof uses time-uniform $L^1$ bounds on $f_I$ and $g_S$, which hold for nonnegative data by items 1 and 2 and conservation of the total mass, while signed data can blow up in finite time),
 
 $$\sum_{J} \|f_J(\cdot, t) - g_J(\cdot, t)\|_{L^1(\mathbb{R}_+)} \le e^{C^{\max} t}\sum_{J}\|f_J(\cdot, 0) - g_J(\cdot, 0)\|_{L^1(\mathbb{R}_+)},$$
 

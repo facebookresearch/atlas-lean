@@ -20,10 +20,10 @@ $$R_0^*=\frac{(N_1+\sigma N_2)\ln(1/\alpha)}{1-N_1\alpha-N_2\alpha^{\sigma}-v\,(
 
 Then:
 
-1. if $R_0<R_0^*$, the optimal allocation is $(v_1,v_2)=(0,v)$: all doses to the more susceptible group;
+1. if $R_0<R_0^*$, the allocation $(v_1,v_2)=(0,v)$ (all doses to the more susceptible group) is optimal, and it is the unique optimal allocation when $R_0\ge R_h:=\frac{N_1+\sigma N_2}{N_1+\sigma N_2-\sigma(1-\varepsilon)v}$; for $R_0<R_h$ the effective reproduction number $R_0\,\frac{N_1+\sigma N_2-\sigma(1-\varepsilon)v}{N_1+\sigma N_2}$ of $(0,v)$ is below $1$, so $Z(0,v)=0$, and allocations close to $(0,v)$ also have final size $0$;
 2. if $R_0>R_0^*$, the optimal allocation is $(v_1,v_2)=(v,0)$: all doses to the less susceptible group.
 
-In particular, for $R_0 \ne R_0^*$ (above the herd-immunity threshold) a split allocation is never optimal, while at $R_0 = R_0^*$ all allocations $(v_1, v_2)$ with $v_1 + v_2 = v$ give the same final size (there $\alpha^{\sigma\varepsilon} - \alpha^\sigma = \alpha^\varepsilon - \alpha$; the source's Lemma 6(ii)); the optimal allocation changes discontinuously at $R_0^*$.
+In particular, for $R_0 \ne R_0^*$ with $R_0 \ge R_h$ a split allocation is never optimal, while at $R_0 = R_0^*$ all allocations $(v_1, v_2)$ with $v_1 + v_2 = v$ give the same final size (there $\alpha^{\sigma\varepsilon} - \alpha^\sigma = \alpha^\varepsilon - \alpha$; the source's Lemma 6(ii)); the optimal allocation changes discontinuously at $R_0^*$.
 
 ## Depends on
 

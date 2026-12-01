@@ -6,7 +6,7 @@ $$f(y) = \begin{cases} \beta, & y < k, \\ \bar\beta, & y \ge k, \end{cases} \qqu
 
 which reduces contacts once the infected fraction reaches the threshold $k$. Write $\rho = \gamma/\beta$, $\bar\rho = \gamma/\bar\beta$, and interpret solutions in the sense of Filippov. The segment $\{(x,k) : \rho \le x \le \min\{\bar\rho,1\}\}$ is a sliding manifold. Start from $(x,y,z)(0) = (1-\epsilon,\epsilon,0)$ with $(1-\epsilon)/\rho > 1$, let $M(\epsilon,\rho) = 1 - \rho + \rho\ln\rho - \rho\ln(1-\epsilon)$ be the uncontrolled peak, and
 
-$$m(\epsilon,\rho,\bar\rho) = \begin{cases} 1 - \bar\rho + \rho\ln\dfrac{\bar\rho}{1-\epsilon}, & \rho < \bar\rho < 1-\epsilon, \\ \epsilon, & 1 - \epsilon < \bar\rho. \end{cases}$$
+$$m(\epsilon,\rho,\bar\rho) = \begin{cases} 1 - \bar\rho + \rho\ln\dfrac{\bar\rho}{1-\epsilon}, & \rho < \bar\rho \le 1-\epsilon, \\ \epsilon, & 1 - \epsilon < \bar\rho. \end{cases}$$
 
 **Theorem.**
 

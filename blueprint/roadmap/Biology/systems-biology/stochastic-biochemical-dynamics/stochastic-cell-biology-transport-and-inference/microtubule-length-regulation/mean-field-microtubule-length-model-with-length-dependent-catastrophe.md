@@ -24,10 +24,10 @@ where $\psi_\alpha : \mathbb{R}_+ \to [0,1]$ is increasing and $C^1$ with $\psi_
 On every face of the box the vector field points inward: at $g^\pm = 0$ the rescue term is positive, at $g^\pm = 1$ the catastrophe rate is at least $\lambda_{\min} > 0$, at $\ell = 0$ there is growth but no loss ($\psi_\alpha(0) = 0$), and at $\ell = \tilde T/N$ free tubulin is exhausted. With Lipschitz right-hand sides this gives global existence and uniqueness. For the steady state, each $g^\pm$ balances at
 
 $$
-g_*^\pm(\ell) = \frac{1}{1 + \max\left(\tilde\lambda_{\min},\ \big(1 + \eta^\pm \phi(\ell/\ell_0)\big)\lambda^\pm\right)},
+g_*^\pm(\ell) = \frac{1}{1 + \max\left(\tilde\lambda^\pm_{\min},\ \big(1 + \eta^\pm \phi(\ell/\ell_0)\big)\lambda^\pm\right)},
 $$
 
-which decreases in $\ell$ because $\phi$ is non-decreasing; here $\lambda^\pm = \lambda^\pm_{g \to s}/\lambda^\pm_{s \to g}$ and $\tilde\lambda_{\min} = \lambda_{\min}/\lambda^+_{s \to g}$. Substituting into the length equation leaves $h_1(\ell) = h_0(\ell)$ with $h_1$ (tubulin-limited growth) positive at $0$, vanishing at $\tilde T/N$ and decreasing, and $h_0$ (shrinkage) vanishing at $0$ and increasing; the intermediate value theorem gives exactly one crossing. The steady state's asymptotic stability is supported numerically but not proved. Biologically, length-dependent catastrophe together with a limited tubulin pool is a minimal mechanism that sets a preferred MT length.
+which decreases in $\ell$ because $\phi$ is non-decreasing; here $\lambda^\pm = \lambda^\pm_{g \to s}/\lambda^\pm_{s \to g}$ and $\tilde\lambda^\pm_{\min} = \lambda_{\min}/\lambda^\pm_{s \to g}$ (the source's (13) uses $\lambda_{\min}/\lambda^+_{s \to g}$ for both ends, which is right only when $\lambda^-_{s \to g} = \lambda^+_{s \to g}$). Substituting into the length equation leaves $h_1(\ell) = h_0(\ell)$ with $h_1$ (tubulin-limited growth) positive at $0$, vanishing at $\tilde T/N$ and decreasing, and $h_0$ (shrinkage) vanishing at $0$ and increasing; the intermediate value theorem gives exactly one crossing. The steady state's asymptotic stability is supported numerically but not proved. Biologically, length-dependent catastrophe together with a limited tubulin pool is a minimal mechanism that sets a preferred MT length.
 
 ## Sources
 

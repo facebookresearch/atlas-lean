@@ -1,6 +1,6 @@
 # Probabilities of cladograms and tree shapes under Ford's alpha-model
 
-**Setting.** Under Ford's $\alpha$-model ($\alpha\in[0,1]$) with $\Gamma_\alpha(1)=1$, $\Gamma_\alpha(n)=(n-1-\alpha)\Gamma_\alpha(n-1)$, and
+**Setting.** Under Ford's $\alpha$-model with $\alpha\in[0,1)$ (at $\alpha=1$, $\Gamma_1(n)=0$ for $n\ge2$ and $\varphi_1(1,1)=0$, so the formulas below are $0/0$ and hold only as limits $\alpha\to1$) with $\Gamma_\alpha(1)=1$, $\Gamma_\alpha(n)=(n-1-\alpha)\Gamma_\alpha(n-1)$, and
 
 $$\varphi_\alpha(a,b) = \frac{\alpha}{2}\binom{a+b}{a} + (1-2\alpha)\binom{a+b-2}{a-1},$$
 

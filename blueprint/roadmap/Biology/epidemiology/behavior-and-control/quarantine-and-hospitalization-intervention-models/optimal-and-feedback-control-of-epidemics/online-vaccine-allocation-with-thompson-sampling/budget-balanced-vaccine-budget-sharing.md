@@ -8,6 +8,8 @@ and define the external infection ratio $R_k(t) = \sum_{i\in V_k}\bar I_i^{\math
 
 $$B^{\mathrm{sh}}_k(t) = B_k(t)\big(1 - R_k(t)\big) + \sum_{k'\neq k}B_{k'}(t)R_{k'}(t)\,\frac{p^I_{kk'}(t)/\Gamma_k}{\sum_{k''}p^I_{k''k'}(t)/\Gamma_{k''}}.$$
 
+Ratios with a zero denominator are read as $0$: $R_k(t)=0$ when $\sum_{i\in V_k}(\bar I_i^{\mathrm{in}}+\bar I_i^{\mathrm{out}})=0$, and the split weight of donor $k'$ is $0$ when $\sum_{k''}p^I_{k''k'}(t)/\Gamma_{k''}=0$; then $\sum_{i\in V_{k'}}\bar I_i^{\mathrm{out}}(t)=\sum_{k''\ne k'}p^I_{k''k'}(t)=0$, so $R_{k'}(t)=0$ and agent $k'$ shares nothing.
+
 **Proposition 1.** The mechanism is budget balanced: $\sum_kB^{\mathrm{sh}}_k(t) = \sum_kB_k(t)$ for every period $t$.
 
 ## Depends on

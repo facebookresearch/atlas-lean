@@ -20,7 +20,9 @@ The reference population, in which every cell ages at $\bar v$, has $\lambda_{B,
 
 $$\lambda_{B,\rho_\alpha}=\lambda_{B,\bar v}+\frac{\alpha^2}{2}\,\frac{d^2\lambda_{B,\rho_\alpha}}{d\alpha^2}\Big|_{\alpha=0}+o(\alpha^2),$$
 
-$$\frac{d^2\lambda_{B,\rho_\alpha}}{d\alpha^2}\Big|_{\alpha=0}=\sigma^2\Big(\int_0^\infty\frac{a}{\bar v}e^{-\lambda_{B,\bar v}a/\bar v}\Psi_B(a)\,da\Big)^{-1}\int_0^\infty\frac{\lambda_{B,\bar v}a}{\bar v}\Big(\frac{\lambda_{B,\bar v}a}{\bar v}-2\Big)e^{-\lambda_{B,\bar v}a/\bar v}\Psi_B(a)\,da .$$
+$$\frac{d^2\lambda_{B,\rho_\alpha}}{d\alpha^2}\Big|_{\alpha=0}=\frac{\sigma^2}{\bar v^2}\Big(\int_0^\infty\frac{a}{\bar v}e^{-\lambda_{B,\bar v}a/\bar v}\Psi_B(a)\,da\Big)^{-1}\int_0^\infty\frac{\lambda_{B,\bar v}a}{\bar v}\Big(\frac{\lambda_{B,\bar v}a}{\bar v}-2\Big)e^{-\lambda_{B,\bar v}a/\bar v}\Psi_B(a)\,da .$$
+
+(The source's Theorem 5 and Proposition 9 print the prefactor as $\sigma^2$, without $1/\bar v^2$; implicit differentiation of the characteristic equation gives the factor $1/\bar v^2$, and for $B \equiv 1$, $\bar v = 2$, $\sigma^2 = 1$ the exact value is $-1/2$ while the printed formula gives $-2$. The source's numerics use $\bar v = 1$, where the two agree.)
 
 ## Expansion
 
