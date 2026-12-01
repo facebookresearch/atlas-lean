@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Tactic.NormNum
-import MathlibExt.Combinatorics.ContinuousTuranMonotonicity
+import MathlibExt.Combinatorics.ContinuousTuranSuperadditivity
 
 open MetaMathlibExt
 
