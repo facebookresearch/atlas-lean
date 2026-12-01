@@ -202,7 +202,8 @@ theorem abs_two_mul_mul_log_add_one_sub_sq_le {x : ℝ} (hx : 0 ≤ x) :
 
 /-! ### Unit deviance against the Pearson term -/
 
-/-- With `x = N / E`, the unit deviance minus the Pearson term is `E (2 x log x + 1 - x²)`. -/
+/-- For `E > 0` and `x = N / E`, the unit deviance minus the Pearson term is
+`E (2 x log x + 1 - x²)`. -/
 theorem poissonDeviance_sub_sq_div_eq {N E : ℝ} (hE : 0 < E) :
     poissonDeviance N E - (N - E) ^ 2 / E =
       E * (2 * (N / E) * log (N / E) + 1 - (N / E) ^ 2) := by
