@@ -4,16 +4,17 @@ Let $n$ and $c$ be positive integers and $0 < \varepsilon < 1$, and put $k = \lc
 
 1. draw biases $p_1, \dots, p_m$ independently, each $p_i = \sin^2 r_i$ with $r_i$ uniform on $[t', \pi/2 - t']$, where $0 < t' < \pi/4$ and $\sin^2 t' = t$, so that every $p_i$ lies in $[t, 1 - t]$;
 2. given the biases, draw the entries $X_{ji}$ independently, each equal to $1$ with probability $p_i$;
-3. let $\sigma$ accuse user $j$ on the word $y$ when $\sum_{i \,:\, y_i = 1} U_{ji} > Z$, where $U_{ji}$ is the [Tardos weight](../differential-privacy/tardos-weight.md) of the bias $p_i$ and the bit $X_{ji}$; this sum is the [Tardos score](../differential-privacy/tardos-score.md) of user $j$ on $y$ for the biases $p$.
+3. let $\sigma$ accuse user $j$ on the word $y$ when $\sum_{i \,:\, y_i = 1} U_{ji} > Z$, where $U_{ji}$ is the [Tardos weight](../differential-privacy/tardos-weight.md) of the bias $p_i$ and the bit $X_{ji}$; this sum is the [Tardos score](../differential-privacy/tardos-score.md) of user $j$ on $y$ for the biases $p$, and the rule is [Tardos accusation](../differential-privacy/tardos-accuses.md), with the score exceeding $Z$ strictly.
 
 ## Remarks
 
-The rule $\sigma$ depends on the biases and on $X$, so the code is a distribution over the pairs $(X, \sigma)$, a fingerprint code in the sense of Tardos's Definition 1.1. The biases, and so the length, the weights and the threshold, depend only on $c$ and $\varepsilon$, not on $n$.
+The rule $\sigma$ depends on the biases and on $X$, so the code is a distribution over the pairs $(X, \sigma)$, a fingerprint code in the sense of Tardos's Definition 1.1. The biases, and so the length, the weight of each bit and the threshold, depend only on $c$ and $\varepsilon$, not on $n$ (Section 2.2).
 
 ## Depends on
 
 - [Tardos weight](../differential-privacy/tardos-weight.md)
 - [Tardos score](../differential-privacy/tardos-score.md)
+- [Tardos accusation](../differential-privacy/tardos-accuses.md)
 
 ## Sources
 

@@ -25,6 +25,7 @@ Tardos's generator draws its biases from a continuous distribution, while the ge
 - [Tardos's fingerprint code](tardos-s-fingerprint-code.md)
 - [Tardos's code rarely accuses an innocent user](tardos-s-code-rarely-accuses-an-innocent-user.md)
 - [Tardos's code accuses a member of a small coalition](tardos-s-code-accuses-a-member-of-a-small-coalit.md)
+- [Feasible words are those that satisfy the marking condition](../differential-privacy/feasible-iff-marking-feasible.md)
 
 ## Sources
 

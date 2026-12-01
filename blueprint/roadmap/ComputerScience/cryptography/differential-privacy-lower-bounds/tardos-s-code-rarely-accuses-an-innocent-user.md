@@ -1,7 +1,10 @@
 # Tardos's code rarely accuses an innocent user
 
 Let $n \ge c \ge 1$ be integers and $0 < \varepsilon < 1$, and let $(X, \sigma)$ be drawn from [Tardos's fingerprint code](tardos-s-fingerprint-code.md) $F_{nc\varepsilon}$. Let $j \in [n]$ be a user, $C \subseteq [n] \setminus \{j\}$ a coalition that does not contain $j$, of any size and possibly empty, and $\rho$ a possibly randomized algorithm that sees only the rows of $X$ indexed by $C$ and outputs a word $\rho(X) \in \{0, 1\}^m$, whether or not that word satisfies the marking condition. Then
-$$\Pr[j \in \sigma(\rho(X))] < \varepsilon.$$
+
+$$
+\Pr[j \in \sigma(\rho(X))] < \varepsilon.
+$$
 
 ## Proof sketch
 
