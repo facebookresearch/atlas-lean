@@ -51,7 +51,12 @@ no hypothesis on `G`. When `G` is `d`-regular with `d ≥ 1`, `walkCount G o o n
 probability `p_n(o, o)` of simple random walk from `o` and the left side is its spectral radius,
 which sees only the component of `o`; for a `0`-regular `G` the terms with `n ≥ 1` are `0 / 0` and
 there is no random walk. For `d ≥ 2` the right side is the spectral radius of the `d`-regular tree
-(for `d ≤ 1` it is `0`), and on an infinite connected `d`-regular graph with `d ≥ 2` the equality
+(R. Lyons and Y. Peres, Probability on Trees and Networks, corrected and updated paperback edition,
+version of 19 August 2026, https://rdlyons.pages.iu.edu/prbtree/book.pdf, Proposition 7.35 with
+`b = d - 1`; the fact is not proved here), and for `d ≤ 1` it is `0`. `Filter.limsup` of a real
+sequence that is not bounded above is `0`, so for `d = 1` the equality also holds whenever the
+sequence is unbounded above (for `d ≥ 2` it then fails). On an
+infinite connected `d`-regular graph with `d ≥ 2` the equality
 says that `G` is Ramanujan of degree `d`. It is no test for finite graphs: on `K₄`, a Ramanujan
 graph with `d = 3`, the left side is `1`. -/
 def IsRamanujan {V : Type*} (G : SimpleGraph V) (d : ℕ) (o : V) : Prop :=
