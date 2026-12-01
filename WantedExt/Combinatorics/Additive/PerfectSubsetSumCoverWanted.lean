@@ -18,10 +18,14 @@ public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.Span.Defs
 public import Mathlib.Order.Interval.Finset.Fin
 public import MathlibExt.Combinatorics.Additive.PerfectCoverCoordinateOrders
+public import MathlibExt.Combinatorics.Additive.PerfectCoverZModTwoPowerCount
 public import MathlibExt.Combinatorics.Additive.PerfectCoverPrescribedOddCoordinates
 public import MathlibExt.Combinatorics.Additive.PerfectSubsetSumCoverErase
 public import MathlibExt.Combinatorics.Additive.PerfectSubsetSumCoverInit
 public import MathlibExt.Combinatorics.Additive.PerfectSubsetSumCoverOddMultiple
+public import MathlibExt.Combinatorics.Additive.PerfectCoverOddCombinationsOrderTwo
+public import MathlibExt.Combinatorics.Additive.PerfectCoverEvenTail
+public import MathlibExt.Combinatorics.Additive.PerfectCoverOddCombinations
 
 /-!
 # Perfect subset-sum covers of abelian groups of order a power of two
@@ -34,7 +38,8 @@ index sets `I : Finset ι`, so repeated values are distinguished. The record tex
 these notions: a perfect cover of a group of order `2^n` is a set of `n` nonzero elements
 with distinct subset sums (Lemma 16), a perfect `m`-cover covers each element `m` times
 (Lemmas 5 and 8), and `C(G)` is the number of perfect covers of `G`. The relation `a ∼ b`
-("`b` is an odd multiple of `a`") and the operator `𝒯` are taken from the paper's Section 3.
+("`b` is an odd multiple of `a`") and the operator `𝒯` are introduced in the paper's Section 2
+(pp. 6 and 8, respectively).
 -/
 
 namespace MetaMathlibExt
@@ -42,26 +47,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 open PerfectSubsetSumCover
-
-/-- **Existence of perfect covers.** Every finite abelian group $G$ of order $2^n$ has a perfect
-cover, and every nonzero $x \in G$ lies in some perfect cover of $G$.
-
-Source: John Greene and Clayton Higgins, *Maximal Subset Sums in a Group of Order a Power
-of 2*, Journal of Integer Sequences 28 (2025), Article 25.7.8, Theorem 1
-(`jis-2025-25.7.8-thm-1`). -/
-public theorem_wanted exists_isPerfectCover_mem {G : Type*} [AddCommGroup G] [DecidableEq G]
-    [Fintype G] {n : ℕ} (hG : Fintype.card G = 2 ^ n) :
-    (∃ S : Finset G, IsPerfectCover S) ∧
-      ∀ x : G, x ≠ 0 → ∃ S : Finset G, IsPerfectCover S ∧ x ∈ S
-
-/-- **Number of perfect covers of a cyclic 2-group.** For every $n \ge 0$, the cyclic group
-$\mathbb{Z}_{2^n}$ has exactly $2^{n(n-1)/2}$ perfect covers.
-
-Source: John Greene and Clayton Higgins, *Maximal Subset Sums in a Group of Order a Power
-of 2*, Journal of Integer Sequences 28 (2025), Article 25.7.8, Theorem 2
-(`jis-2025-25.7.8-thm-2`). -/
-public theorem_wanted count_zmod_two_pow (n : ℕ) :
-    count (ZMod (2 ^ n)) = 2 ^ (n * (n - 1) / 2)
 
 /-- **Perfect covers of a product of two cyclic 2-groups.** Write $C(K)$ for the number of
 perfect covers of a group $K$, and $a_{m,n} = C(\mathbb{Z}_{2^m} \oplus \mathbb{Z}_{2^n})$.
@@ -198,51 +183,6 @@ public theorem_wanted exists_perfectCover_subfamily_zmod {n m : ℕ} {ι : Type*
     {s : ι → ZMod (2 ^ n)} (hs : IsPerfectMCover m s) :
     ∃ T : Finset ι, IsPerfectMCover 1 (fun i : T => s i)
 
-/-- **Odd combinations of disjoint parts of a perfect cover.** Let $G$ be an abelian group of
-order $2^n$ and $S$ a perfect cover of $G$. For a finite $A \subseteq G$, let $\mathcal{T}(A)$ be
-the set of combinations $\sum_{x \in A} c_x x$ in which every integer coefficient $c_x$ is $0$
-or odd. Then: (a) for disjoint $A, B \subseteq S$, $\mathcal{T}(A) \cap \mathcal{T}(B) = \{0\}$;
-(b) if $A \subseteq S$ and $s \in S \setminus A$, then $s \notin \mathcal{T}(A)$.
-
-Source: John Greene and Clayton Higgins, *Maximal Subset Sums in a Group of Order a Power
-of 2*, Journal of Integer Sequences 28 (2025), Article 25.7.8, Theorem 15 (a), (b)
-(`jis-2025-25.7.8-thm-15`). -/
-public theorem_wanted oddCombinations_inter_of_isPerfectCover {G : Type*} [AddCommGroup G]
-    [DecidableEq G] [Fintype G] {n : ℕ} (hG : Fintype.card G = 2 ^ n) {S : Finset G}
-    (hS : IsPerfectCover S) :
-    (∀ A B : Finset G, A ⊆ S → B ⊆ S → Disjoint A B →
-      oddCombinations A ∩ oddCombinations B = {0}) ∧
-    ∀ A : Finset G, A ⊆ S → ∀ s ∈ S, s ∉ A → s ∉ oddCombinations A
-
-/-- **Perfect covers containing a perfect cover of a subgroup.** Let $G$ be an abelian group of
-order $2^n$ and $H$ a subgroup of order $2^m$. Then the number of perfect covers of $G$ that
-contain a perfect cover of $H$ is $2^{m(n-m)} \cdot C(G/H) \cdot C(H)$, where $C(K)$ denotes the
-number of perfect covers of a group $K$.
-
-Source: John Greene and Clayton Higgins, *Maximal Subset Sums in a Group of Order a Power
-of 2*, Journal of Integer Sequences 28 (2025), Article 25.7.8, Lemma 17
-(`jis-2025-25.7.8-lem-17`). -/
-public theorem_wanted card_perfectCover_superset_subgroup {G : Type*} [AddCommGroup G]
-    [DecidableEq G] [Fintype G] {n m : ℕ} (hG : Fintype.card G = 2 ^ n) (H : AddSubgroup G)
-    (hH : Nat.card H = 2 ^ m) [DecidableEq (G ⧸ H)] :
-    Nat.card {S : Finset G // IsPerfectCover S ∧
-        ∃ A : Finset H, IsPerfectCover A ∧ A.map (Function.Embedding.subtype _) ⊆ S} =
-      2 ^ (m * (n - m)) * count (G ⧸ H) * count H
-
-/-- **Elements of order two among odd combinations of part of a perfect cover.** Let $G$ be an
-abelian group of order $2^n$, let $S$ be a perfect cover of $G$, and let $A \subseteq S$ contain
-no element of order $2$. Let $\mathcal{T}(A)$ be the set of combinations $\sum_{x \in A} c_x x$ in
-which every integer coefficient $c_x$ is $0$ or odd. Then $\mathcal{T}(A)$ does not contain
-exactly one element of order $2$: it contains none or at least two.
-
-Source: John Greene and Clayton Higgins, *Maximal Subset Sums in a Group of Order a Power
-of 2*, Journal of Integer Sequences 28 (2025), Article 25.7.8, Lemma 18
-(`jis-2025-25.7.8-lem-18`). "No elements of order `2`, or at least two" is stated as "not
-exactly one". -/
-public theorem_wanted not_existsUnique_addOrderOf_two_mem_oddCombinations {G : Type*}
-    [AddCommGroup G] [DecidableEq G] [Fintype G] {n : ℕ} (hG : Fintype.card G = 2 ^ n)
-    {S A : Finset G} (hS : IsPerfectCover S) (hA : A ⊆ S) (hA2 : ∀ x ∈ A, addOrderOf x ≠ 2) :
-    ¬ ∃! h : G, h ∈ oddCombinations A ∧ addOrderOf h = 2
 
 /-- **Elements of order $2$ in perfect covers of $\mathbb{Z}_{2^m} \oplus \mathbb{Z}_{2^n}$.**
 Let $m, n$ be natural numbers with $m + n > 0$. Every perfect cover of
@@ -255,23 +195,6 @@ cover is empty. -/
 public theorem_wanted exists_addOrderOf_eq_two_of_isPerfectCover {m n : ℕ} (hmn : 0 < m + n)
     {S : Finset (ZMod (2 ^ m) × ZMod (2 ^ n))} (hS : IsPerfectCover S) :
     ∃ x ∈ S, addOrderOf x = 2
-
-/-- **Perfect covers with exactly one odd element.** Let $H$ be an abelian group of order $2^m$,
-let $n \ge 1$ and let $G = H \oplus \mathbb{Z}_{2^n}$. Call an element of $G$ odd when its
-$\mathbb{Z}_{2^n}$-coordinate, taken as a representative in $\{0, 1, \dots, 2^n - 1\}$, is odd.
-Then the number of perfect covers of $G$ with exactly one odd element is
-$2^m \cdot 2^{n-1} \cdot C(H \oplus \mathbb{Z}_{2^{n-1}})$, where $C(K)$ denotes the number of
-perfect covers of a group $K$.
-
-Source: John Greene and Clayton Higgins, *Maximal Subset Sums in a Group of Order a Power
-of 2*, Journal of Integer Sequences 28 (2025), Article 25.7.8, Lemma 21
-(`jis-2025-25.7.8-lem-21`). "`y_1` odd, all other `y_i` even" is read as "exactly one odd
-`y`" for the unordered set; `y` odd means `y.val` odd; `n ≥ 1` added (`ℤ_{2^{n-1}}`). -/
-public theorem_wanted card_perfectCover_one_odd {H : Type*} [AddCommGroup H] [DecidableEq H]
-    [Fintype H] {m n : ℕ} (hH : Fintype.card H = 2 ^ m) (hn : 1 ≤ n) :
-    Nat.card {S : Finset (H × ZMod (2 ^ n)) // IsPerfectCover S ∧
-        (S.filter fun x => Odd x.2.val).card = 1} =
-      2 ^ m * 2 ^ (n - 1) * count (H × ZMod (2 ^ (n - 1)))
 
 /-- **Spans of the odd and even entries of a perfect cover.** Let $m$, $n$ and $k$ be natural
 numbers with $k + 1 \le m + n$, and let $s = (s_1, \dots, s_{m+n})$, $s_i = (x_i, y_i)$, be a
@@ -295,25 +218,6 @@ public theorem_wanted perfectCover_odd_even_span {m n k : ℕ} (hk : k + 1 ≤ m
     let V := Submodule.span (ZMod 2) {v | ∃ i : Fin (m + n), k + 1 ≤ i.val ∧ v = (s i).1}
     Module.finrank (ZMod 2) U = k ∧ Module.finrank (ZMod 2) V = m - k ∧ U ⊓ V = ⊥ ∧ U ⊔ V = ⊤
 
-/-- **The even tail of a perfect cover.** Let $s = (s_1, \dots, s_{m+n})$, $s_i = (x_i, y_i)$, be a
-family in $(\mathbb{Z}_2)^m \oplus \mathbb{Z}_{2^n}$ that is a perfect $1$-cover: every element of
-the group is the sum of the $s_i$ over exactly one set of indices. Let $k + 1 \le m + n$ and suppose
-that $y_i$, read as an integer in $\{0, \dots, 2^n - 1\}$, is odd exactly when $i \le k + 1$. Let
-$V$ be the $\mathbb{Z}_2$-span of $x_{k+2}, \dots, x_{m+n}$ in $(\mathbb{Z}_2)^m$. Then every
-$(x, y)$ with $x \in V$ and $y$ even (again read in $\{0, \dots, 2^n - 1\}$) is the sum of the
-$s_i$ over exactly one set of indices taken from $\{k+2, \dots, m+n\}$.
-
-Source: John Greene and Clayton Higgins, *Maximal Subset Sums in a Group of Order a Power
-of 2*, Journal of Integer Sequences 28 (2025), Article 25.7.8, Lemma 24
-(`jis-2025-25.7.8-lem-24`). The family's elements lie in `V ⊕ 2ℤ_{2^n}` by hypothesis and
-by definition of `V`; only the covering statement is stated. -/
-public theorem_wanted perfectCover_even_tail_coverCount {m n k : ℕ} (hk : k + 1 ≤ m + n)
-    {s : Fin (m + n) → (Fin m → ZMod 2) × ZMod (2 ^ n)} (hs : IsPerfectMCover 1 s)
-    (hodd : ∀ i : Fin (m + n), Odd (s i).2.val ↔ i.val < k + 1)
-    (g : (Fin m → ZMod 2) × ZMod (2 ^ n))
-    (hgV : g.1 ∈ Submodule.span (ZMod 2) {v | ∃ i : Fin (m + n), k + 1 ≤ i.val ∧ v = (s i).1})
-    (hg2 : Even g.2.val) :
-    coverCount (fun i : {i : Fin (m + n) // k + 1 ≤ i.val} => s i) g = 1
 
 end
 

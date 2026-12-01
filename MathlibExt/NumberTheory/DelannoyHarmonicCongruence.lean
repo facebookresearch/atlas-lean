@@ -469,10 +469,14 @@ private theorem choose_pred_mod (p : ℕ) (hp : p.Prime) {j : ℕ} (hj : j ≤ p
     rw [hc, hs, ih (by omega), pow_succ]
     ring
 
-private theorem signed_binomialQuotient_mod (p : ℕ) (hp : p.Prime) {j : ℕ}
+/-- **Signed binomial quotient modulo a prime.** For a prime $p$ and $j < p-1$,
+$(-1)^j \bigl(\binom{p}{j+1}/p\bigr)$ reduces to $(j+1)^{-1}$ modulo $p$, with the
+binomial quotient taken in the natural numbers. -/
+public theorem signed_binomialQuotient_mod (p : ℕ) (hp : p.Prime) {j : ℕ}
     (hj : j < p - 1) :
-    (-1 : ZMod p) ^ j * (binomialQuotient p j : ZMod p) =
+    (-1 : ZMod p) ^ j * ((p.choose (j + 1) / p : ℕ) : ZMod p) =
       (((j + 1 : ℕ) : ZMod p))⁻¹ := by
+  change (-1 : ZMod p) ^ j * (binomialQuotient p j : ZMod p) = _
   let : Fact p.Prime := ⟨hp⟩
   have hn : ((j + 1 : ℕ) : ZMod p) ≠ 0 := by
     rw [ne_eq, ZMod.natCast_eq_zero_iff]
@@ -541,7 +545,7 @@ private theorem finiteLog_eval_two (p : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p)
       convert h using 1
       apply Finset.sum_congr rfl
       intro j hj
-      rw [signed_binomialQuotient_mod p hp (Finset.mem_range.mp hj)]
+      rw [binomialQuotient, signed_binomialQuotient_mod p hp (Finset.mem_range.mp hj)]
 
 private theorem finiteHarmonic_eq_neg_comp (p : ℕ) [Fact p.Prime] (hp5 : 5 ≤ p) :
     finiteHarmonic p = -((finiteDilog p).comp (1 - X)) := by
