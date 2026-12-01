@@ -179,7 +179,6 @@ coefficientwise; the substitution `x ↦ x^q` is `AddMonoidAlgebra.mapDomain (q 
 takes `ℓ` as large as possible; the statements below hold for every such pair `(ℓ, P̃)`. -/
 
 
-
 /-- **Density-one zeros of constant terms modulo $p^a$.** Let $p$ be a prime, let $a$ be a natural
 number, and let $\tilde P$ be a Laurent polynomial in $r$ variables with integer coefficients such
 that $\tilde P^p \equiv \tilde P(x^p) \pmod{p^a}$ coefficientwise, where $\tilde P(x^p)$ is
