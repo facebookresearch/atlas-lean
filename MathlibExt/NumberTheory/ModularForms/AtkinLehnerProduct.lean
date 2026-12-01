@@ -16,16 +16,17 @@ public import MathlibExt.NumberTheory.ModularForms.FrickeCuspForm
 An Atkin–Lehner datum `W : ModularForm.AtkinLehnerDatum N q` gives the matrix
 `W.mat = !![q a, b; q R, q]` with `N = q R` and `q a - R b = 1`. This file shows:
 
-* the product of the matrices of data at `q₁` and `q₂` is the matrix of any datum at `q₁ q₂`
-  times an element of `Γ₀(N)` (`ModularForm.AtkinLehnerDatum.exists_alGL_mul_alGL_eq`), so the
-  corresponding slashes compose on forms on `Γ₀(N)` (`CuspForm.alSlash_alSlash_eq`);
+* the product of the matrices of data at `q₁` and `q₂` is an element `γ` of `Γ₀(N)` times the
+  matrix of any datum at `q₁ q₂`, `W₁.mat · W₂.mat = γ · W.mat`
+  (`ModularForm.AtkinLehnerDatum.exists_alGL_mul_alGL_eq`), so the corresponding slashes compose on
+  forms on `Γ₀(N)` (`CuspForm.alSlash_alSlash_eq`);
 * a datum at `q` exists when `q ∣ N` and `q` is prime to `N / q`
   (`ModularForm.AtkinLehnerDatum.nonempty_of_coprime`);
 * at `q = 1` the slash fixes forms on `Γ₀(N)` (`CuspForm.alSlash_eq_self_of_one`), and at `q = N`
-  it is the Fricke involution (`CuspForm.alSlash_eq_fricke`).
+  it is the Fricke operator `CuspForm.fricke` (`CuspForm.alSlash_eq_fricke`).
 
-The matrix in the first item is `W₁.mat · W₂.mat · adj(W.mat) / (q₁ q₂)`, with explicit integer
-entries; its determinant is `1` because `det (W.mat) = q₁ q₂` and its lower-left entry is a
+The matrix `γ` in the first item is `W₁.mat · W₂.mat · adj(W.mat) / (q₁ q₂)`, with explicit
+integer entries; its determinant is `1` because `det (W.mat) = q₁ q₂` and its lower-left entry is a
 multiple of `N`.
 
 ## References
@@ -33,8 +34,9 @@ multiple of `N`.
 * W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003), p. 96: the
   definition of the Atkin–Lehner operator `W^M_q` for a prime `q`, by the matrix
   `!![q^α x, y; M z, q^α]` with `q^{2α} x - y M z = q^α`.
-* S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level* (2022), §3.1, items (2)–(4),
-  p. 6: for `ℓ ∤ N`, two choices of the matrix `γ_ℓ` differ by an element of `Γ₀(Nℓ)`, `w_ℓ` is an
+* S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level with applications to
+  Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018), §3.1, items (2)–(4), p. 6: for
+  `ℓ ∤ N`, two choices of the matrix `γ_ℓ` differ by an element of `Γ₀(Nℓ)`, `w_ℓ` is an
   involution, and for `N = 1` it is the Fricke involution.
 * E. M. Baruch and S. Purkait, *Hecke algebras, new vectors and new forms on Γ₀(m)*,
   arXiv:1503.02767v1, §5.1, p. 19: for squarefree `N` and `p ∣ N`, the operator `W_p` given by the
@@ -173,7 +175,7 @@ private lemma frickeGL_mul_frickeAlSL (W : AtkinLehnerDatum N N) :
     SpecialLinearGroup.mapGL_coe_matrix, SpecialLinearGroup.map_apply_coe, coe_frickeAlSL]
   fin_cases a <;> fin_cases b <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
 
--- At `q = N` the slash is the Fricke involution.
+-- At `q = N` the slash is the Fricke operator `CuspForm.fricke`.
 theorem alSlash_eq_fricke (W : AtkinLehnerDatum N N) (f : CuspForm (Gamma0 N) k) :
     alSlash W k ⇑f = ⇑(fricke N k f) := by
   have hmem : frickeAlSL W ∈ Gamma0 N := by

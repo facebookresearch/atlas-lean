@@ -28,7 +28,7 @@ example {k : ℤ} {q₁ q₂ : ℕ} (W₁ : AtkinLehnerDatum N q₁) (W₂ : Atk
     alSlash W₂ k (alSlash W₁ k ⇑f) = alSlash W k ⇑f :=
   CuspForm.alSlash_alSlash_eq W₁ W₂ W f
 
--- A datum at `q = N` gives the Fricke involution, and one at `q = 1` the identity.
+-- A datum at `q = N` gives the Fricke operator, and one at `q = 1` the identity.
 example {k : ℤ} (W : AtkinLehnerDatum N N) (W' : AtkinLehnerDatum N 1)
     (f : CuspForm (Gamma0 N) k) :
     alSlash W k ⇑f = ⇑(CuspForm.fricke N k f) ∧ alSlash W' k ⇑f = ⇑f :=
