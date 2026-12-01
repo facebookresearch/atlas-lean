@@ -34,9 +34,11 @@ private theorem model_values (s : ℝ) :
         -35 * s + (1 + 3 * s) * (2 + 4 * s) := by
   constructor
   · funext i
-    fin_cases i <;> norm_num [field, amplification, input, signal, coupling, path, velocity,
+    rw [field_apply, Matrix.mulVec_apply_eq_sum]
+    fin_cases i <;> norm_num [amplification, input, signal, coupling, path, velocity,
       Fin.sum_univ_two]
-  · norm_num [lyapunov, input, signal, coupling, path, Fin.sum_univ_two,
+  · rw [lyapunov_eq]
+    norm_num [dotProduct, Matrix.mulVec_apply_eq_sum, input, signal, coupling, path, Fin.sum_univ_two,
       intervalIntegral.integral_const]
     ring
 

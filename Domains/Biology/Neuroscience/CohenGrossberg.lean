@@ -58,6 +58,20 @@ noncomputable def lyapunov (b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ) (lo
   -(∑ i, ∫ ξ in lowerLimit i..x i, b i ξ * deriv (d i) ξ) +
     (1 / 2) * ∑ j, ∑ k, C j k * d j (x j) * d k (x k)
 
+/-- **Coordinate velocity via matrix multiplication.** The interaction input to coordinate `i`
+is the `i`th entry of the product of `C` with the vector of signal values. -/
+theorem field_apply (a b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ) (x : ι → ℝ) (i : ι) :
+    field a b d C x i = a i (x i) * (b i (x i) - C.mulVec (fun k => d k (x k)) i) := rfl
+
+/-- **Lyapunov function as an integral term plus a quadratic form.** The interaction energy is
+half the dot product of the signal vector with its image under `C`. -/
+theorem lyapunov_eq (b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ) (lowerLimit x : ι → ℝ) :
+    lyapunov b d C lowerLimit x =
+      -(∑ i, ∫ ξ in lowerLimit i..x i, b i ξ * deriv (d i) ξ) +
+        (1 / 2) * dotProduct (fun i => d i (x i)) (C.mulVec fun i => d i (x i)) := by
+  simp only [lyapunov, dotProduct, Matrix.mulVec_apply_eq_sum, Finset.mul_sum,
+    mul_assoc, mul_comm, mul_left_comm]
+
 /-- Hypotheses a)–d) of Theorem 1 of Cohen and Grossberg (1983): `C` is symmetric with
 nonnegative entries; each `a_i` is continuous on `[0, ∞)` and positive on `(0, ∞)`; each `b_i`
 is continuous on `(0, ∞)`; each `d_i` is nonnegative, differentiable and nondecreasing on
@@ -134,14 +148,16 @@ theorem hasDerivAt_lyapunov (a b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ)
       -∑ i, a i (x t i) * p i * (b i (x t i) - ∑ k, C i k * z t k) ^ 2 := by
     simp only [← Finset.sum_neg_distrib, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun i _ => ?_
-    dsimp only [v, field, z]
+    dsimp only [v, z]
+    rw [field_apply, Matrix.mulVec_apply_eq_sum]
     ring
   constructor
   · have hI := HasDerivAt.fun_sum (u := Finset.univ) fun i _ => hint i
     have hQ := HasDerivAt.fun_sum (u := Finset.univ) fun j _ =>
       HasDerivAt.fun_sum (u := Finset.univ) fun k _ => hprod j k
     rw [← hvalue, ← hquad]
-    exact hI.neg.add (hQ.const_mul (1 / 2))
+    simpa only [lyapunov_eq, dotProduct, Matrix.mulVec_apply_eq_sum, Finset.mul_sum,
+      mul_assoc, mul_comm, mul_left_comm, z] using hI.fun_neg.fun_add (hQ.const_mul (1 / 2))
   · refine neg_nonpos.mpr (Finset.sum_nonneg fun i _ => ?_)
     have hp : 0 ≤ deriv (d i) (x t i) := by
       rw [← derivWithin_of_isOpen isOpen_Ioi (hxt i)]
