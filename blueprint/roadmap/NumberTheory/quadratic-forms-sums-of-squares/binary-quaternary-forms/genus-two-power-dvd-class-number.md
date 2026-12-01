@@ -3,8 +3,7 @@
 For every fundamental discriminant $D < 0$, the integer $2^{\omega(D) - 1}$ divides the Gauss class
 number $h(D)$, where $\omega(D)$ is the number of distinct primes dividing $D$.
 
-In particular $\omega(D) - 1 \le v_2(h(D))$, where $v_2(h(D))$ is the largest integer $k$ with $2^k \mid h(D)$; this is
-`MetaMathlibExt.card_primeFactors_sub_one_le_padicValNat_gaussClassNumber`.
+In particular $\omega(D) - 1 \le v_2(h(D))$, where $v_2(h(D))$ is the largest integer $k$ with $2^k \mid h(D)$.
 
 The source deduces it from genus theory: the subgroup of elements of order dividing $2$ in the
 class group $\mathrm{cl}(D)$, whose order is $h(D)$, has exactly $2^{\omega(D) - 1}$ elements.
