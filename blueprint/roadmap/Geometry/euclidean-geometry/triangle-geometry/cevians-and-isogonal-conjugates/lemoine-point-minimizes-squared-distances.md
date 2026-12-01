@@ -16,7 +16,7 @@ The signed distances $(x, y, z)$ of a point to the three side lines, positive to
 
 ## Depends on
 
-None among the graph's pages: the statement uses only distances to lines, medians, internal bisectors and reflections, defined in its opening.
+None among the graph's pages: the opening defines the symmedians, and the statement itself characterizes $K$ as their common point.
 
 ## Proof depends on
 
