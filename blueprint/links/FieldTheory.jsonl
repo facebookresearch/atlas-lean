@@ -1,6 +1,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/FieldTheory/README.md"}], "id": "af_ae6f74ef8bd0c375f6eb6b16"}
 {"subject": [{"type": "generic", "uri": "../roadmap/FieldTheory/extensions-and-closure/README.md"}], "id": "af_3f72acc800d1fcebd03058c3"}
 {"subject": [{"type": "generic", "uri": "../roadmap/FieldTheory/extensions-and-closure/exists-minpoly-x-pow-sub-c-of-finrank-eq.md"}], "object": [{"location": {"declaration": "IsPurelyInseparable.exists_minpoly_X_pow_sub_C_of_finrank_eq_prime"}}], "id": "af_ea66f68dd151c192b82102ab"}
+{"subject": [{"type": "generic", "uri": "../roadmap/FieldTheory/extensions-and-closure/field-theory-reading-route.md"}], "id": "af_67dc7429964dbcbf1438c39e"}
 {"subject": [{"type": "generic", "uri": "../roadmap/FieldTheory/extensions-and-closure/finite-dimensional-adjoin-range-of-finit.md"}], "id": "af_f4f34f0e5443b5aea4ef9bfc", "object": [{"location": {"declaration": "RingHom.finiteDimensional_adjoin_range_of_finite_of_forall_mem_range"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/FieldTheory/extensions-and-closure/is-separable-iff-exists-monic-irreducibl.md"}], "object": [{"location": {"declaration": "Algebra.isSeparable_iff_exists_monic_irreducible_separable"}}], "id": "af_fbadb83b333e47cada2c665c"}
 {"subject": [{"type": "generic", "uri": "../roadmap/FieldTheory/extensions-and-closure/mem-span-of-adjoin-simple-constants.md"}], "id": "af_9cba2262363f89d66f6afd15", "object": [{"location": {"declaration": "IsIntegral.mem_span_of_adjoin_simple_constants"}}], "extensions": {"org.atlas-wiki": {"from": "docstring"}}}

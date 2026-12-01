@@ -4,3 +4,4 @@
 - [Derivative bound at $i$ for a self-map of the upper half-plane](norm-deriv-i-le-sqrt-three-halves-of-map.md)
 - [Iterates of a self-map of the upper half-plane fixing $i$](tendsto-iterate-two-mul-i-of-fixed-i.md)
 - [Surjectivity for half-plane self-maps that are real on the real axis](image-upper-half-plane-eq-of-real-on-rea.md)
+- [Classification of Möbius transformations](classification-of-mobius-transformations/README.md)
