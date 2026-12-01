@@ -8,9 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Data.Finsupp.BigOperators
+public import Mathlib.NumberTheory.LucasLehmer
 public import MathlibExt.NumberTheory.MobiusFermat
 import Mathlib.Data.Finsupp.Multiset
-import Mathlib.NumberTheory.LucasLehmer
 import Mathlib.RingTheory.MvPowerSeries.Derivative
 import MathlibExt.NumberTheory.BangZsigmondy
 
@@ -27,22 +28,22 @@ open ArithmeticFunction Finsupp Finset MvPowerSeries
 namespace MetaMathlibExt
 namespace mobiusFermat_mul_factorial_eq_squarefree_part
 
-private abbrev Index := {n : ℕ // 2 ≤ n ∧ n ≠ 6}
+public abbrev Index := {n : ℕ // 2 ≤ n ∧ n ≠ 6}
 
-private def value (d : Index →₀ ℕ) : ℕ := d.prod fun i m => mersenne i ^ m
+@[expose] public def value (d : Index →₀ ℕ) : ℕ := d.prod fun i m => mersenne i ^ m
 
-private theorem gen_pos (i : Index) : 0 < mersenne i :=
+public theorem gen_pos (i : Index) : 0 < mersenne i :=
   mersenne_pos.mpr (lt_of_lt_of_le (by decide : 0 < 2) i.2.1)
 
-private theorem value_ne_zero (d : Index →₀ ℕ) : value d ≠ 0 :=
+public theorem value_ne_zero (d : Index →₀ ℕ) : value d ≠ 0 :=
   Finset.prod_ne_zero_iff.mpr fun i _ => pow_ne_zero _ (gen_pos i).ne'
 
-@[simp] private theorem value_zero : value 0 = 1 := by simp [value]
+@[simp] public theorem value_zero : value 0 = 1 := by simp [value]
 
-@[simp] private theorem value_add (a b : Index →₀ ℕ) : value (a + b) = value a * value b :=
+@[simp] public theorem value_add (a b : Index →₀ ℕ) : value (a + b) = value a * value b :=
   Finsupp.prod_add_index' (fun _ => pow_zero _) (fun _ _ _ => pow_add ..)
 
-@[simp] private theorem value_single (i : Index) (m : ℕ) :
+@[simp] public theorem value_single (i : Index) (m : ℕ) :
     value (single i m) = mersenne i ^ m := Finsupp.prod_single_index (pow_zero _)
 
 private theorem primitive (i : Index) :
@@ -69,7 +70,7 @@ private theorem primitive (i : Index) :
       hp.not_dvd_of_lt (le_trans (by decide : 1 ≤ 2) j.2.1) hj ((cast_dvd j).mp h)⟩
 
 -- A primitive prime reads off the multiplicity of the largest index still in the product.
-private theorem value_injective : Function.Injective value := by
+public theorem value_injective : Function.Injective value := by
   classical
   intro f g h
   have unique (s : Finset Index)
@@ -102,12 +103,12 @@ private theorem value_injective : Function.Injective value := by
   · simp only [s, Finset.mem_union, not_or] at hi
     simp [Finsupp.notMem_support_iff.mp hi.1, Finsupp.notMem_support_iff.mp hi.2]
 
-private abbrev two : Index := ⟨2, by decide⟩
-private abbrev three : Index := ⟨3, by decide⟩
+public abbrev two : Index := ⟨2, by decide⟩
+public abbrev three : Index := ⟨3, by decide⟩
 
-private noncomputable def base (a b : ℕ) : Index →₀ ℕ := single two a + single three b
+@[expose] public noncomputable def base (a b : ℕ) : Index →₀ ℕ := single two a + single three b
 
-private theorem value_base (a b : ℕ) : value (base a b) = 3 ^ a * 7 ^ b := by
+public theorem value_base (a b : ℕ) : value (base a b) = 3 ^ a * 7 ^ b := by
   simp only [base, value_add, value_single]
   rfl
 
@@ -116,7 +117,7 @@ private theorem base_apply {i : Index} (hi : 4 ≤ i.val) (a b : ℕ) : base a b
   have h3 : three ≠ i := ne_of_lt (show three.val < i.val from lt_of_lt_of_le (by decide) hi)
   simp [base, h2, h3]
 
-private theorem generator_cases {n : ℕ} (hn : 1 ≤ n) :
+public theorem generator_cases {n : ℕ} (hn : 1 ≤ n) :
     mersenne n = 1 ∨ mersenne n = value (base 2 1) ∨ ∃ i : Index, mersenne n = mersenne i := by
   by_cases h1 : n = 1
   · subst n; exact Or.inl rfl
@@ -124,7 +125,7 @@ private theorem generator_cases {n : ℕ} (hn : 1 ≤ n) :
   · subst n; exact Or.inr (Or.inl (by rw [value_base]; decide))
   exact Or.inr (Or.inr ⟨⟨n, by omega, h6⟩, rfl⟩)
 
-private theorem unit_index {x : ℕ} (hx : fermatUnitFunction x ≠ 0) :
+public theorem unit_index {x : ℕ} (hx : fermatUnitFunction x ≠ 0) :
     ∃ n : ℕ, 1 ≤ n ∧ x = mersenne n := by
   change (if x ≠ 0 ∧ _ then (1 : ℤ) else 0) ≠ 0 at hx
   split at hx
@@ -143,7 +144,7 @@ private theorem generator_in_range {n : ℕ} (hn : 1 ≤ n) : mersenne n ∈ Set
   · exact ⟨_, h.symm⟩
   · exact ⟨single i 1, by simpa using h.symm⟩
 
-private theorem inverse_in_range (μ : ArithmeticFunction ℤ) (hμ : μ * fermatUnitFunction = 1)
+public theorem inverse_in_range (μ : ArithmeticFunction ℤ) (hμ : μ * fermatUnitFunction = 1)
     {x : ℕ} (hx : μ x ≠ 0) : x ∈ Set.range value := by
   have hmem : x ∈ Submonoid.closure {y : ℕ | ∃ n, 2 ≤ n ∧ y = 2 ^ n - 1} := by
     by_contra h

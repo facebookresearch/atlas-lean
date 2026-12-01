@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.MobiusFermat
-import all MathlibExt.NumberTheory.MobiusFermatReduction
+import MathlibExt.NumberTheory.MobiusFermatReduction
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Data.Finsupp.Order
 import Mathlib.Data.Finsupp.Weight
@@ -35,12 +35,12 @@ the associated von Mangoldt–Fermat function `Λ_M = μ_M * (u_M · log)` on ar
 ## Proof outline
 
 Using the unique exponent-vector representation `value : (Index →₀ ℕ) → ℕ` from
-`MobiusFermatReduction`, the only nonzero divisors `b ∣ value d` with `fermatUnitFunction b ≠ 0`
-are `b = 1`, `b = mersenne i` for `i ∈ d.support`, and (when `2 ≤ d two ∧ 1 ≤ d three`)
-`b = 63 = value (base 2 1)`. Summing the recurrence term-by-term at each fixed index `j`
-gives `mobiusFermat_closed_form` by strong induction on `d.degree`, and substituting the
-logarithmic weight `w b = log b` (with `log 63 = 2 log 3 + log 7`) yields
-`vonMangoldtFermat_closed_form` directly.
+`MobiusFermatReduction` (and adapting the divisor-sum setup of `VonMangoldtFermatMultinomial`),
+if `a * b = value d` and `μ a * fermatUnitFunction b ≠ 0`, then `b` is one of `1`,
+`mersenne i` for `i ∈ d.support`, or (when `2 ≤ d two ∧ 1 ≤ d three`) `63 = value (base 2 1)`.
+Summing the recurrence term-by-term at each fixed index `j` gives `mobiusFermat_closed_form` by
+strong induction on `d.degree`, and substituting the logarithmic weight `w b = log b`
+(with `log 63 = 2 log 3 + log 7`) yields `vonMangoldtFermat_closed_form` directly.
 -/
 
 open ArithmeticFunction Finsupp Finset
