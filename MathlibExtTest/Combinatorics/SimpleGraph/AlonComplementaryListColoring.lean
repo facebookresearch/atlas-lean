@@ -46,4 +46,21 @@ example : ∃ c : graphᶜ.Coloring (Fin 3), ∀ v, c v ∈ lists v := by
   have hlist : ∀ v : Fin 3, c v ∈ lists v := by decide
   exact ⟨Coloring.mk c (fun {u v} h => hvalid u v ⟨h.1, not_ne_iff.mp h.2⟩), hlist⟩
 
+-- A graph with one vertex can use any color from a nonempty list but cannot use zero colors.
+example : listChromaticNumber (⊥ : SimpleGraph (Fin 1)) = 1 := by
+  apply listChromaticNumber_eq_of_isListColorable SimpleGraph.isListColorable_bot_one
+  intro j hj h
+  have hj0 : j = 0 := Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ hj)
+  subst j
+  obtain ⟨c⟩ := h.colorable
+  exact Fin.elim0 (c 0)
+
+-- On the countably infinite complete graph, every proper coloring is injective.
+-- Finite palettes are therefore impossible, so the set of feasible bounds is empty.
+example : listChromaticNumber (⊤ : SimpleGraph ℕ) = 0 := by
+  apply listChromaticNumber_eq_zero_of_not_isListColorable
+  intro k h
+  obtain ⟨c⟩ := h.colorable
+  exact not_injective_infinite_finite c (SimpleGraph.Hom.injective_of_top_hom c)
+
 example : alonUpperBound := alonUpperBound_holds
