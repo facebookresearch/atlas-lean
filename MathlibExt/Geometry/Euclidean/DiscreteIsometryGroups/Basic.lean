@@ -302,7 +302,8 @@ theorem linearIsometryEquiv_apply_eq_of_constVAdd_mem [FiniteDimensional ℝ E]
   have hm0 : (T ^ m) c = 0 := by
     have := congrArg (fun f : E ≃ᵃⁱ[ℝ] E ↦ f 0) (congrArg Subtype.val hm)
     simpa using this
-  -- For an orthogonal map, `ker (C - 1)ᵐ = ker (C - 1)`.
+  -- For an orthogonal map, `ker (C - 1)ᵐ = ker (C - 1)` for `m ≥ 1` (here `m = k + 1`); the
+  -- exponent `0` is treated separately below.
   have hker (k : ℕ) {x : E} (hx : (T ^ (k + 1)) x = 0) : T x = 0 := by
     induction k generalizing x with
     | zero => simpa using hx
