@@ -58,6 +58,34 @@ example : traceback ([] : List (Finset Empty)) [] 0 0 = 0 := by decide +kernel
 example : traceback tied splitBlocks 0 2 = 0 ∧ traceback tied splitBlocks 1 0 = 0 := by
   decide +kernel
 
+-- Column zero uses the default score even beyond the last table row.
+example : ((scoreTable tied splitBlocks).getD 7 []).getD 0 0 = 0 :=
+  scoreTable_zero_col tied splitBlocks 7
+#guard ((scoreTable tied splitBlocks).getD 7 []).getD 0 0 == 0
+
+-- Both support conditions matter even when all within-set comparisons agree.
+example : Feasible tied splitBlocks 1 1 {false} := by
+  apply PreservesTies.feasible
+  · unfold PreservesTies
+    decide +kernel
+  · decide +kernel
+
+-- A singleton preserves all ties even when its label is absent from the right prefix.
+example : PreservesTies tied splitBlocks {true} ∧ ¬ Feasible tied splitBlocks 1 1 {true} := by
+  unfold PreservesTies Feasible
+  decide +kernel
+
+-- A greatest element is attained, not merely an upper bound on feasible cardinalities.
+example : IsGreatest (Finset.card '' {A | Feasible tied splitBlocks 1 2 A}) 2 := by
+  have h := isGreatest_feasible_card (S := tied) (P := splitBlocks)
+    (by decide +kernel) (by decide +kernel) 1 2 (by decide) (by decide)
+  have ht : (((scoreTable tied splitBlocks).getD 1 []).getD 2 0) = 2 := by
+    rw [scoreTable_succ tied splitBlocks (i := 0) (j := 1) (by decide) (by decide),
+      scoreTable_succ tied splitBlocks (i := 0) (j := 0) (by decide) (by decide),
+      scoreTable_zero_row, scoreTable_zero_row, scoreTable_zero_col]
+    decide +kernel
+  rwa [ht] at h
+
 -- For three labels, digit 0 or 1 is a block index; digit 2 means absent. Generate the
 -- blocks from the codes but check order directly on digits, independently of `position`.
 private def digit (code a : ℕ) : ℕ := code / 3^a % 3
