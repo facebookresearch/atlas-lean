@@ -62,27 +62,14 @@ private lemma compSum_weight_two : compositionWeightedSum weight 2 = 4 := by
   norm_num [sum_range_succ, weight, compositionWeightedSum_zero, compSum_weight_one] at h
   exact h
 
-private lemma lucas_rel (k : ℕ) : lucasNumber (k + 1) = Nat.fib k + Nat.fib (k + 2) := by
-  induction k using Nat.twoStepInduction with
-  | zero => rfl
-  | one => rfl
-  | more k ih₀ ih₁ =>
-    have hL : lucasNumber (k + 3) = lucasNumber (k + 2) + lucasNumber (k + 1) := rfl
-    have ih₁' : lucasNumber (k + 2) = Nat.fib (k + 1) + Nat.fib (k + 3) := ih₁
-    have hF : Nat.fib (k + 4) = Nat.fib (k + 2) + Nat.fib (k + 3) :=
-      Nat.fib_add_two (n := k + 2)
-    have hF' := Nat.fib_add_two (n := k)
-    change lucasNumber (k + 3) = Nat.fib (k + 2) + Nat.fib (k + 4)
-    omega
-
 private lemma lucas_add (k : ℕ) :
     lucasNumber (k + 2) + lucasNumber k = 5 * Nat.fib (k + 1) := by
   cases k with
   | zero => rfl
   | succ k =>
     have h₁ : lucasNumber (k + 3) = Nat.fib (k + 2) + Nat.fib (k + 4) :=
-      lucas_rel (k + 2)
-    have h₂ := lucas_rel k
+      lucasNumber_add_one_eq_fib_add_fib (k + 2)
+    have h₂ := lucasNumber_add_one_eq_fib_add_fib k
     have h₃ : Nat.fib (k + 4) = Nat.fib (k + 2) + Nat.fib (k + 3) :=
       Nat.fib_add_two (n := k + 2)
     have h₄ : Nat.fib (k + 3) = Nat.fib (k + 1) + Nat.fib (k + 2) :=
@@ -106,7 +93,7 @@ private lemma target_recurrence (n : ℕ) :
     simp only [target, hodd₁, hnot₂, hodd₃, ite_true, ite_false]
     have hL : (lucasNumber (n + 3) : ℚ) =
         (Nat.fib (n + 2) : ℚ) + Nat.fib (n + 4) := by
-      exact_mod_cast lucas_rel (n + 2)
+      exact_mod_cast lucasNumber_add_one_eq_fib_add_fib (n + 2)
     rw [show (n + 3 - 1) / 2 = k + 1 by omega,
       show (n + 2 - 2) / 2 = k by omega,
       show (n + 1 - 1) / 2 = k by omega, pow_succ]
