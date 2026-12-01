@@ -39,5 +39,4 @@ for all compact Hausdorff spaces is in neither Mathlib nor MathlibExt.
 -/
 
 
-
 end MathlibExt.Algebra.ContinuousIntegerFunctionsFreeKourovka2Problem36Wanted
