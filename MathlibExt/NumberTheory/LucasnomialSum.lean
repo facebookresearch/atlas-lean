@@ -122,21 +122,6 @@ public theorem lucasnomial_succ_eq_sum_lucasPolytopic (P : LucasParameters) (φ 
   exact ⟨sum_formula P hsum hprod n d hn,
     sum_formula P ((add_comm φ' φ).trans hsum) ((mul_comm φ' φ).trans hprod) n d hn⟩
 
--- Cancel the common factorial; at zero the coefficient and the product both vanish.
-private theorem lucasnomial_succ_two (P : LucasParameters) (n : ℕ) :
-    lucasnomial P (n + 1) 2 = lucasBracket P (n + 1) * lucasBracket P n / lucasBracket P 2 := by
-  cases n with
-  | zero =>
-    rw [lucasnomial_eq_zero_of_lt P (by decide : 1 < 2), (lucasBracket_zero_one P).1,
-      mul_zero, zero_div]
-  | succ n =>
-    have hf : lucasFactorial P 2 = lucasBracket P 2 := by
-      rw [lucasFactorial_succ P 1, lucasFactorial_succ P 0, lucasFactorial_zero,
-        (lucasBracket_zero_one P).2, mul_one, one_mul]
-    rw [lucasnomial_of_le P (by omega : 2 ≤ n + 1 + 1), show n + 1 + 1 - 2 = n by omega,
-      lucasFactorial_succ P (n + 1), lucasFactorial_succ P n, hf]
-    field_simp [lucasFactorial_ne_zero P n, lucasBracket_ne_zero P (by decide : 2 ≠ 0)]
-
 /-- **Identities for the Lucas triangular numbers.** Let $(s, t)$ be nondegenerate Lucas
 parameters and let $\varphi, \varphi'$ be real numbers with $\varphi + \varphi' = s$ and
 $\varphi\varphi' = -t$; write $\{n\}_{s,t}$ for the Lucas brackets and $\binom{n}{k}_{s,t}$ for
