@@ -60,19 +60,6 @@ public theorem_wanted exists_tetration_eq_iterate_rpow_eventually {a b : ℝ}
       ∀ n ≥ N, 0 ≤ (n : ℤ) + k ∧ 1 < c n ∧ c n < b ∧
         (fun x : ℝ => a ^ x)^[n] 1 = (fun x : ℝ => b ^ x)^[((n : ℤ) + k).toNat] (c n)
 
-/-- **Power towers rewritten in another base.** Let $a, b > e^{1/e}$ be real numbers and $n > 0$
-a natural number. Let $a \uparrow\uparrow n$ be the $n$-fold iterate of $x \mapsto a^x$ starting
-at $1$, and $E_p(b, c)$ the $p$-fold iterate of $x \mapsto b^x$ starting at $c$. Then there are
-a natural number $p$ and a real number $c$ with $1 < c \le b$ such that
-$a \uparrow\uparrow n = E_p(b, c)$.
-
-Source: Karol Gryszka, *Exponential versus Factorial Revisited*, Journal of Integer
-Sequences 28 (2025), Article 25.2.8, Lemma 3 (`jis-2025-25.2.8-lem-3`), quoted from the
-author's earlier paper. -/
-public theorem_wanted exists_tetration_eq_iterate_rpow {a b : ℝ}
-    (ha : Real.exp (1 / Real.exp 1) < a) (hb : Real.exp (1 / Real.exp 1) < b) {n : ℕ}
-    (hn : 0 < n) :
-    ∃ p : ℕ, ∃ c ∈ Set.Ioc 1 b, (fun x : ℝ => a ^ x)^[n] 1 = (fun x : ℝ => b ^ x)^[p] c
 
 /-- **Iterated factorials as base-$10$ power towers.** Let $k \ge 3$ be a natural number, let
 $F_n(k)$ be the $n$-fold iterated factorial of $k$, viewed as a real number, and for a real

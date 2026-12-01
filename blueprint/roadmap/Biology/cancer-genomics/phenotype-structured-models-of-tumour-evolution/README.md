@@ -10,3 +10,4 @@ Partial integro-differential models in which a tumour cell population is structu
 - [Mutational burden after treatment in birth–death tumours](mutational-burden-after-treatment-in-birth-death-tumours/README.md)
 - [Stability of persistence curves for copy-number signals](stability-of-persistence-curves-for-copy-number-signals/README.md)
 - [Survival-associated mutated subnetworks](survival-associated-mutated-subnetworks/README.md)
+- [Cancer stem cell invasion paradox](cancer-stem-cell-invasion-paradox/README.md)

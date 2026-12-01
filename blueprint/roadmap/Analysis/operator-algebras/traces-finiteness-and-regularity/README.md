@@ -1,4 +1,4 @@
-# Traces, finiteness and regularity of C*-algebras
+# Traces, finiteness and regularity
 
 - [Extended traces and closed ideals](extended-traces-and-closed-ideals/README.md)
 - [Free hypergraph C*-algebras](free-hypergraph-c-star-algebras/README.md)
