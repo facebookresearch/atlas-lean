@@ -120,18 +120,6 @@ public theorem_wanted stirling_second_lucky_odd (n : ℕ) (w : Fin (2 * n) → �
     (hw : IsStirlingPermutation n w) (x : ℕ) (hx : x ∈ stirlingLuckySet w)
     (hx2 : ((stirlingLuckySet w).filter (· < x)).card = 1) (hxn : n < x) : Odd x
 
-/-- **Preference of the second lucky car.** Let $w = w_1 \cdots w_{2n}$ be a Stirling permutation
-of order $n$, read as a parking function of length $2n$, and let $x$ be a lucky car of $w$ such
-that exactly one lucky car of $w$ is smaller than $x$, so that $x$ is the second-smallest element
-of the lucky set $\mathrm{Lucky}(w)$. If $w_1 = 1$, then $x \le w_x \le n$.
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Lemma 3.9 (`jis-2024-24.6.7-lem-29`). -/
-public theorem_wanted stirling_second_lucky_pref (n : ℕ) (w : Fin (2 * n) → ℕ)
-    (hw : IsStirlingPermutation n w) (x : ℕ) (hx : x ∈ stirlingLuckySet w)
-    (hx2 : ((stirlingLuckySet w).filter (· < x)).card = 1) (i : Fin (2 * n))
-    (hi : i.val + 1 = x) (hw1 : w ⟨0, i.pos⟩ = 1) : x ≤ w i ∧ w i ≤ n
 
 /-- **The first preference bounds the lucky cars.** Let $w$ be a Stirling permutation of
 order $n$, read as a parking function of length $2n$, with at least $3$ lucky cars, and let $x$
