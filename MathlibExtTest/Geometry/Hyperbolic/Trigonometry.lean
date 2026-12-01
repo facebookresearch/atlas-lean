@@ -84,4 +84,15 @@ example {x y z x' y' z' : Hyperboloid n} (hxy : x ≠ y) (hyz : y ≠ z) (hxz : 
   rw [abs_of_nonneg dist_nonneg, abs_of_nonneg dist_nonneg] at *
   linarith
 
+-- The right-triangle identities need only pairwise distinct vertices and the right angle at `z`.
+example {x y z : Hyperboloid n} (hxy : x ≠ y) (hyz : y ≠ z) (hxz : x ≠ z)
+    (hγ : angle x z y = π / 2) :
+    Real.cosh (dist x y) = Real.cot (angle y x z) * Real.cot (angle x y z) :=
+  Hyperboloid.cosh_dist_eq_cot_mul_cot_of_angle_eq_pi_div_two hxy hyz hxz hγ
+
+-- The leg identity needs only the right angle.
+example {x y z : Hyperboloid n} (hγ : angle x z y = π / 2) :
+    Real.sinh (dist y z) = Real.sinh (dist x y) * Real.sin (angle y x z) :=
+  (Hyperboloid.sinh_dist_eq_of_angle_eq_pi_div_two hγ).1
+
 end MathlibExt.Hyperbolic.Hyperboloid.Test

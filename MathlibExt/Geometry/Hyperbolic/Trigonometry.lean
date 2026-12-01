@@ -504,18 +504,46 @@ theorem angle_add_angle_add_angle_lt_pi {x y z : Hyperboloid n} (hxy : x ≠ y)
 
 section RightTriangle
 
-variable {x y z : Hyperboloid n} (hxy : x ≠ y)
-  (h : (z : Minkowski n) ∉ Submodule.span ℝ {(x : Minkowski n), (y : Minkowski n)})
-  (hγ : angle x z y = π / 2)
-include hxy h hγ
+variable {x y z : Hyperboloid n}
 
-/-- In a right-angled triangle with the right angle at `z`, `sinh (dist y z) =
-sinh (dist x y) sin (angle y x z)` and `sinh (dist x z) = sinh (dist x y) sin (angle x y z)`: the
-hyperbolic sine of a leg is that of the hypotenuse times the sine of the opposite angle. -/
-theorem sinh_dist_eq_of_angle_eq_pi_div_two :
+/-- In a triangle with pairwise distinct vertices and a right angle at `z`, the angle at `x` has
+positive sine. -/
+private theorem sin_angle_pos_of_angle_eq_pi_div_two_left (hxy : x ≠ y) (hyz : y ≠ z)
+    (hxz : x ≠ z) (hγ : angle x z y = π / 2) : 0 < Real.sin (angle y x z) := by
+  refine lt_of_le_of_ne (sin_angle_nonneg y x z) fun hs => ?_
+  have hdual := dual_law_cos hxy hyz hxz
+  rw [← hs, hγ, Real.cos_pi_div_two, add_zero, zero_mul, zero_mul] at hdual
+  have hcosα : Real.cos (angle y x z) ≠ 0 := by
+    intro hc
+    have := Real.sin_sq_add_cos_sq (angle y x z)
+    rw [← hs, hc] at this
+    norm_num at this
+  have hcosβ : Real.cos (angle x y z) = 0 :=
+    (mul_eq_zero.mp hdual.symm).resolve_left hcosα
+  have h1 := sinh_mul_sinh_mul_cos_angle x y z
+  rw [hcosβ, mul_zero] at h1
+  have h2 := cosh_dist_eq_mul_of_angle_eq_pi_div_two hγ
+  rw [Hyperboloid.dist_comm z y] at h2
+  have hc1 : 1 < Real.cosh (dist y z) := Real.one_lt_cosh.mpr (dist_ne_zero.mpr hyz)
+  have hc0 := Real.cosh_pos (dist x z)
+  have hc2 := Real.cosh_pos (dist x y)
+  nlinarith [mul_pos hc0 (mul_pos (sub_pos.mpr hc1) (sub_pos.mpr hc1)),
+    mul_pos hc0 (sub_pos.mpr hc1)]
+
+/-- In a triangle with pairwise distinct vertices and a right angle at `z`, the angles at `x` and
+`y` have positive sine. -/
+private theorem sin_angle_pos_of_angle_eq_pi_div_two (hxy : x ≠ y) (hyz : y ≠ z)
+    (hxz : x ≠ z) (hγ : angle x z y = π / 2) :
+    0 < Real.sin (angle y x z) ∧ 0 < Real.sin (angle x y z) :=
+  ⟨sin_angle_pos_of_angle_eq_pi_div_two_left hxy hyz hxz hγ,
+    sin_angle_pos_of_angle_eq_pi_div_two_left hxy.symm hxz hyz (by rwa [angle_comm])⟩
+
+/-- If the angle at `z` is a right angle, then `sinh (dist y z) = sinh (dist x y) sin (angle y x z)`
+and `sinh (dist x z) = sinh (dist x y) sin (angle x y z)`: the hyperbolic sine of a leg is that of
+the hypotenuse times the sine of the opposite angle. -/
+theorem sinh_dist_eq_of_angle_eq_pi_div_two (hγ : angle x z y = π / 2) :
     Real.sinh (dist y z) = Real.sinh (dist x y) * Real.sin (angle y x z) ∧
       Real.sinh (dist x z) = Real.sinh (dist x y) * Real.sin (angle x y z) := by
-  obtain ⟨_, hyz, hxz⟩ := (show NonDeg x y z from ⟨hxy, h⟩).distinct
   have h1 := law_sin x z y
   rw [hγ, Real.sin_pi_div_two, mul_one, angle_comm z x y, Hyperboloid.dist_comm z y] at h1
   have h2 := law_sin y z x
@@ -523,10 +551,10 @@ theorem sinh_dist_eq_of_angle_eq_pi_div_two :
     Hyperboloid.dist_comm z x, Hyperboloid.dist_comm y x] at h2
   exact ⟨h1, h2⟩
 
-private theorem cos_angle_mul_sinh_of_angle_eq_pi_div_two :
+private theorem cos_angle_mul_sinh_of_angle_eq_pi_div_two (hxz : x ≠ z)
+    (hγ : angle x z y = π / 2) :
     Real.cos (angle y x z) * Real.sinh (dist x y) =
       Real.cosh (dist y z) * Real.sinh (dist x z) := by
-  obtain ⟨_, hyz, hxz⟩ := (show NonDeg x y z from ⟨hxy, h⟩).distinct
   have hc : Real.cosh (dist x y) = Real.cosh (dist x z) * Real.cosh (dist y z) := by
     have := cosh_dist_eq_mul_of_angle_eq_pi_div_two hγ
     rwa [Hyperboloid.dist_comm z y] at this
@@ -540,16 +568,18 @@ private theorem cos_angle_mul_sinh_of_angle_eq_pi_div_two :
     _ = Real.cosh (dist y z) * (Real.cosh (dist x z) ^ 2 - 1) := by rw [hc]; ring
     _ = _ := by rw [← hs]; ring
 
-/-- In a right-angled triangle with the right angle at `z`, `cos (angle y x z) =
-cosh (dist y z) sin (angle x y z)` and `cos (angle x y z) = cosh (dist x z) sin (angle y x z)`. -/
-theorem cos_angle_eq_cosh_mul_sin_of_angle_eq_pi_div_two :
+/-- In a right-angled triangle with pairwise distinct vertices and the right angle at `z`,
+`cos (angle y x z) = cosh (dist y z) sin (angle x y z)` and
+`cos (angle x y z) = cosh (dist x z) sin (angle y x z)`. -/
+theorem cos_angle_eq_cosh_mul_sin_of_angle_eq_pi_div_two (hxy : x ≠ y) (hyz : y ≠ z)
+    (hxz : x ≠ z) (hγ : angle x z y = π / 2) :
     Real.cos (angle y x z) = Real.cosh (dist y z) * Real.sin (angle x y z) ∧
       Real.cos (angle x y z) = Real.cosh (dist x z) * Real.sin (angle y x z) := by
   have hs := (sinh_dist_pos hxy).ne'
-  obtain ⟨h1, h2⟩ := sinh_dist_eq_of_angle_eq_pi_div_two hxy h hγ
-  have hα := cos_angle_mul_sinh_of_angle_eq_pi_div_two hxy h hγ
-  have hβ := cos_angle_mul_sinh_of_angle_eq_pi_div_two (x := y) (y := x) hxy.symm
-    (by simpa only [Set.pair_comm] using h) (by rwa [angle_comm])
+  obtain ⟨h1, h2⟩ := sinh_dist_eq_of_angle_eq_pi_div_two hγ
+  have hα := cos_angle_mul_sinh_of_angle_eq_pi_div_two hxz hγ
+  have hβ := cos_angle_mul_sinh_of_angle_eq_pi_div_two (x := y) (y := x) hyz
+    (by rwa [angle_comm])
   rw [Hyperboloid.dist_comm y x] at hβ
   constructor
   · apply mul_right_cancel₀ hs
@@ -559,20 +589,20 @@ theorem cos_angle_eq_cosh_mul_sin_of_angle_eq_pi_div_two :
     rw [hβ, h1]
     ring
 
-/-- In a right-angled triangle with the right angle at `z`,
+/-- In a right-angled triangle with pairwise distinct vertices and the right angle at `z`,
 `cos (angle y x z) = tanh (dist x z) / tanh (dist x y)` and
 `cos (angle x y z) = tanh (dist y z) / tanh (dist x y)`: the cosine of an acute angle is the
 hyperbolic tangent of the adjacent leg over that of the hypotenuse. -/
-theorem cos_angle_eq_tanh_div_tanh_of_angle_eq_pi_div_two :
+theorem cos_angle_eq_tanh_div_tanh_of_angle_eq_pi_div_two (hxy : x ≠ y) (hyz : y ≠ z)
+    (hxz : x ≠ z) (hγ : angle x z y = π / 2) :
     Real.cos (angle y x z) = Real.tanh (dist x z) / Real.tanh (dist x y) ∧
       Real.cos (angle x y z) = Real.tanh (dist y z) / Real.tanh (dist x y) := by
-  obtain ⟨_, hyz, hxz⟩ := (show NonDeg x y z from ⟨hxy, h⟩).distinct
   have hc : Real.cosh (dist x y) = Real.cosh (dist x z) * Real.cosh (dist y z) := by
     have := cosh_dist_eq_mul_of_angle_eq_pi_div_two hγ
     rwa [Hyperboloid.dist_comm z y] at this
-  have hα := cos_angle_mul_sinh_of_angle_eq_pi_div_two hxy h hγ
-  have hβ := cos_angle_mul_sinh_of_angle_eq_pi_div_two (x := y) (y := x) hxy.symm
-    (by simpa only [Set.pair_comm] using h) (by rwa [angle_comm])
+  have hα := cos_angle_mul_sinh_of_angle_eq_pi_div_two hxz hγ
+  have hβ := cos_angle_mul_sinh_of_angle_eq_pi_div_two (x := y) (y := x) hyz
+    (by rwa [angle_comm])
   rw [Hyperboloid.dist_comm y x] at hβ
   have hSc := (sinh_dist_pos hxy).ne'
   have hSa := (sinh_dist_pos hyz).ne'
@@ -591,25 +621,25 @@ theorem cos_angle_eq_tanh_div_tanh_of_angle_eq_pi_div_two :
   · field_simp
   · field_simp
 
-/-- In a right-angled triangle with the right angle at `z`,
+/-- In a right-angled triangle with pairwise distinct vertices and the right angle at `z`,
 `cosh (dist x y) = cot (angle y x z) cot (angle x y z)`. -/
-theorem cosh_dist_eq_cot_mul_cot_of_angle_eq_pi_div_two :
+theorem cosh_dist_eq_cot_mul_cot_of_angle_eq_pi_div_two (hxy : x ≠ y) (hyz : y ≠ z)
+    (hxz : x ≠ z) (hγ : angle x z y = π / 2) :
     Real.cosh (dist x y) = Real.cot (angle y x z) * Real.cot (angle x y z) := by
-  obtain ⟨_, hyz, hxz⟩ := (show NonDeg x y z from ⟨hxy, h⟩).distinct
-  obtain ⟨hα, hβ, -⟩ := sin_angle_pos hxy h
+  obtain ⟨hα, hβ⟩ := sin_angle_pos_of_angle_eq_pi_div_two hxy hyz hxz hγ
   rw [cosh_dist_eq_of_angles hxy hyz hxz hα.ne' hβ.ne', hγ, Real.cos_pi_div_two, add_zero,
     Real.cot_eq_cos_div_sin, Real.cot_eq_cos_div_sin, div_mul_div_comm]
 
-/-- In a right-angled triangle with the right angle at `z`,
+/-- In a right-angled triangle with pairwise distinct vertices and the right angle at `z`,
 `sinh (dist y z) = tanh (dist x z) cot (angle x y z)` and
 `sinh (dist x z) = tanh (dist y z) cot (angle y x z)`. -/
-theorem sinh_dist_eq_tanh_mul_cot_of_angle_eq_pi_div_two :
+theorem sinh_dist_eq_tanh_mul_cot_of_angle_eq_pi_div_two (hxy : x ≠ y) (hyz : y ≠ z)
+    (hxz : x ≠ z) (hγ : angle x z y = π / 2) :
     Real.sinh (dist y z) = Real.tanh (dist x z) * Real.cot (angle x y z) ∧
       Real.sinh (dist x z) = Real.tanh (dist y z) * Real.cot (angle y x z) := by
-  obtain ⟨_, hyz, hxz⟩ := (show NonDeg x y z from ⟨hxy, h⟩).distinct
-  obtain ⟨hαs, hβs, -⟩ := sin_angle_pos hxy h
-  obtain ⟨h1, h2⟩ := sinh_dist_eq_of_angle_eq_pi_div_two hxy h hγ
-  obtain ⟨hc1, hc2⟩ := cos_angle_eq_cosh_mul_sin_of_angle_eq_pi_div_two hxy h hγ
+  obtain ⟨hαs, hβs⟩ := sin_angle_pos_of_angle_eq_pi_div_two hxy hyz hxz hγ
+  obtain ⟨h1, h2⟩ := sinh_dist_eq_of_angle_eq_pi_div_two hγ
+  obtain ⟨hc1, hc2⟩ := cos_angle_eq_cosh_mul_sin_of_angle_eq_pi_div_two hxy hyz hxz hγ
   have hCa := (Real.cosh_pos (dist y z)).ne'
   have hCb := (Real.cosh_pos (dist x z)).ne'
   have hα := hαs.ne'
