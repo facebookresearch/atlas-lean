@@ -1,6 +1,6 @@
 # Propositional logic and satisfiability
 
-Classical propositional logic: truth-table semantics, natural deduction and its completeness, functional completeness, normal forms and CNF transformations, resolution, interpolation, SAT-solving procedures (Davis–Putnam, DPLL, 2-SAT, Horn-SAT) and binary decision diagrams.
+Propositional logics: classical truth-table semantics, natural deduction and its completeness, functional completeness, normal forms and CNF transformations, resolution, interpolation, SAT-solving procedures (Davis–Putnam, DPLL, 2-SAT, Horn-SAT) and binary decision diagrams; intuitionistic, many-valued and substructural propositional logics and the decision problems of their calculi.
 
 - [Propositional natural deduction](propositional-natural-deduction/README.md)
 - [Binary decision diagrams](binary-decision-diagrams/README.md)
@@ -17,7 +17,6 @@ Classical propositional logic: truth-table semantics, natural deduction and its 
 - [Davis–Putnam algorithm](davis-putnam-algorithm/README.md)
 - [Tseitin transformation](tseitin-transformation/README.md)
 - [Propositional proof complexity](propositional-proof-complexity/README.md)
-- [Sat solving](sat-solving/README.md)
 
 - [Intuitionistic propositional logic](intuitionistic-propositional-logic/README.md)
 - [Logic programs](logic-programs/README.md)
@@ -26,3 +25,6 @@ Classical propositional logic: truth-table semantics, natural deduction and its 
 
 - [Proof certificates](proof-certificates/README.md)
 - [SAT solving](sat-solving/README.md)
+- [Recognizing problems for propositional calculi](recognizing-problems-for-propositional-calculi/README.md)
+- [Many-valued propositional logics](many-valued-propositional-logics/README.md)
+- [Undecidable substructural calculi](undecidable-substructural-calculi/README.md)

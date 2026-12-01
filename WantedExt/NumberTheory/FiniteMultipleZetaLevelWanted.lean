@@ -16,6 +16,9 @@ public import Mathlib.NumberTheory.Cyclotomic.Basic
 public import MathlibExt.NumberTheory.WieferichPrime
 public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelColoredFiniteMZVOneEqPowMulSumProd
 public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelExistsBoundBernoulliIffFiniteIInter
+public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelFermatQuotientTwo
+public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelExistsBoundFermatQuotientIffFiniteIInter
+public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelReversal
 
 /-!
 # Regular primes, non-Wieferich primes and finite multiple zeta values of level `N`
@@ -102,17 +105,6 @@ public theorem_wanted two_mul_coloredFiniteMZV_twelve {k : ℕ} (hk : Odd k) (hk
           (((3 : ZMod p) ^ k)⁻¹ - ((4 : ZMod p) ^ k)⁻¹ - ((6 : ZMod p) ^ k)⁻¹ +
             ((12 : ZMod p) ^ k)⁻¹) * Z
 
-/-- **Kummer's theorem for regular primes.** Let $p$ be an odd prime and let $K$ be a $p$-th
-cyclotomic field over $\mathbb{Q}$ (a number field generated over $\mathbb{Q}$ by a primitive
-$p$-th root of unity). If $p$ does not divide the class number of $K$, then Fermat's Last Theorem
-holds for the exponent $p$: there are no positive integers $a, b, c$ with $a^p + b^p = c^p$.
-
-Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
-Level N*, INTEGERS 24 (2024), Article A22, Theorem 1 (`integers-2024-A22-thm-1`). -/
-public theorem_wanted fermatLastTheoremFor_of_regular {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (K : Type*) [Field K] [NumberField K] [IsCyclotomicExtension {p} ℚ K]
-    (hreg : ¬ p ∣ NumberField.classNumber K) : FermatLastTheoremFor p
-
 /-- **Wieferich's criterion for the first case of Fermat's Last Theorem.** Let $p$ be a prime
 that is not a Wieferich prime, that is, $p^2 \nmid 2^{p-1} - 1$. Then there are no integers
 $x, y, z$ with $p \nmid xyz$ and $x^p + y^p = z^p$.
@@ -122,22 +114,6 @@ Level N*, INTEGERS 24 (2024), Article A22, Theorem 2 (`integers-2024-A22-thm-2`)
 public theorem_wanted fermat_first_case_of_not_isWieferichPrime {p : ℕ} (hp : p.Prime)
     (hW : ¬ p.IsWieferichPrime) (x y z : ℤ) (hxyz : ¬ (p : ℤ) ∣ x * y * z) :
     x ^ p + y ^ p ≠ z ^ p
-
-/-- **Skula–Dobson–Ichimura congruence for the Fermat quotient of $2$.** Let $p$ be an odd prime
-and $N$ a positive integer with $p \nmid N$. Write $q_p(2) = (2^{p-1} - 1)/p$ for the Fermat
-quotient of $2$, and for integers $i \ge 0$ and $M \ge 1$ let $s_p(i, M) \in \mathbb{Z}/p\mathbb{Z}$
-be the sum of $m^{-1}$ over the integers $m$ with $0 < m < p$ and $ip/M < m < (i+1)p/M$. Then
-$(N + 1)\, q_p(2) \equiv -\sum_{0 \le j < N/2} s_p(2j, 2N) \pmod{p}$.
-
-Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
-Level N*, INTEGERS 24 (2024), Article A22, Theorem 3 (`integers-2024-A22-thm-3`). -/
-public theorem_wanted fermatQuotient_two_mul_eq_neg_sum {p N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hN : 0 < N) (hpN : ¬ p ∣ N) :
-    ((N + 1 : ℕ) : ZMod p) * (((2 ^ (p - 1) - 1) / p : ℕ) : ZMod p) =
-      -∑ j ∈ (Finset.range N).filter (fun j => 2 * j < N),
-        ∑ m ∈ (Finset.Ioo 0 p).filter
-            (fun m => 2 * j * p < 2 * N * m ∧ 2 * N * m < (2 * j + 1) * p),
-          ((m : ZMod p)⁻¹)
 
 /-- **A small odd $k$ with $p \nmid B_{p-k}$.** For every prime $p \ge 11$ there is an odd
 integer $k \ge 3$ such that $p$ does not divide the numerator of the Bernoulli number $B_{p-k}$
@@ -153,115 +129,6 @@ public theorem_wanted exists_odd_not_dvd_bernoulli_num_le {p : ℕ} (hp : p.Prim
     ∃ k, Odd k ∧ 3 ≤ k ∧ ¬ (p : ℤ) ∣ (bernoulli' (p - k)).num ∧
       k ≤ if p % 4 = 1 then (p - 3) / 2 else (p - 5) / 2
 
-/-- **Finite multiple zeta value of level $N$ with a color map.** Let $p$ and $N$ be natural
-numbers, $k = (k_1, \dots, k_r)$ a tuple of natural numbers, and $c$ a color map, which sends
-each $a \in \mathbb{Z}/N\mathbb{Z}$ either to $\emptyset$ or to a tuple in
-$(\mathbb{Z}/N\mathbb{Z})^r$. The $p$-component
-$\zeta^c_{\mathcal{A},N}(k)_p \in \mathbb{Z}/p\mathbb{Z}$ is the colored finite multiple harmonic
-sum $\zeta^{\alpha}_{p,N}(k)$ when $c(p \bmod N) = \alpha$ is a tuple, and $0$ when
-$c(p \bmod N) = \emptyset$.
-
-Color maps are taken on all of $\mathbb{Z}/N\mathbb{Z}$; only their values at units matter for all
-but finitely many $p$.
-
-Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
-Level N*, INTEGERS 24 (2024), Article A22, Definition 2.1 (finite multiple zeta values of
-level `N` with color map). -/
-noncomputable def finiteMZVColored (p N : ℕ) {r : ℕ} (k : Fin r → ℕ)
-    (c : ZMod N → Option (Fin r → ZMod N)) : ZMod p :=
-  match c (p : ZMod N) with
-  | none => 0
-  | some α => coloredFiniteMZV p N k α
-
-/-- **The empty color map gives zero.** For all natural numbers $p$ and $N$ and every tuple
-$k = (k_1, \dots, k_r)$ of natural numbers, if $c$ is the color map sending every
-$a \in \mathbb{Z}/N\mathbb{Z}$ to $\emptyset$, then the $p$-component $\zeta^c_{\mathcal{A},N}(k)_p$
-of the finite multiple zeta value of level $N$ with color map $c$ is $0$.
-
-Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
-Level N*, INTEGERS 24 (2024), Article A22, Definition 2.1. -/
-theorem finiteMZVColored_none (p N : ℕ) {r : ℕ} (k : Fin r → ℕ) :
-    finiteMZVColored p N k (fun _ => none) = 0 :=
-  rfl
-
-/-- **A constant color map gives the colored harmonic sum.** For all natural numbers $p$ and $N$,
-every tuple $k = (k_1, \dots, k_r)$ of natural numbers and every
-$\alpha \in (\mathbb{Z}/N\mathbb{Z})^r$, if $c$ is the color map sending every
-$a \in \mathbb{Z}/N\mathbb{Z}$ to $\alpha$, then the $p$-component $\zeta^c_{\mathcal{A},N}(k)_p$
-of the finite multiple zeta value of level $N$ with color map $c$ equals the colored finite
-multiple harmonic sum $\zeta^{\alpha}_{p,N}(k)$.
-
-Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
-Level N*, INTEGERS 24 (2024), Article A22, Definition 2.1. -/
-theorem finiteMZVColored_some (p N : ℕ) {r : ℕ} (k : Fin r → ℕ) (α : Fin r → ZMod N) :
-    finiteMZVColored p N k (fun _ => some α) = coloredFiniteMZV p N k α :=
-  rfl
-
-/-- **Reversal for finite multiple zeta values of level $N$.** Let $N \ge 1$, let
-$k = (k_1, \dots, k_r)$ be a tuple of natural numbers of weight $w = k_1 + \dots + k_r$, and let
-$c$ be a color map, which sends each $a \in \mathbb{Z}/N\mathbb{Z}$ either to $\emptyset$ or to a
-tuple in $(\mathbb{Z}/N\mathbb{Z})^r$. Write $k^{\leftarrow} = (k_r, \dots, k_1)$, and let
-$c^{\leftarrow}$ be the color map with $c^{\leftarrow}(a) = (a - \alpha_r, \dots, a - \alpha_1)$
-when $c(a) = (\alpha_1, \dots, \alpha_r)$ and $c^{\leftarrow}(a) = \emptyset$ when
-$c(a) = \emptyset$. Then for all but finitely many primes $p$, the $p$-components of the finite
-multiple zeta values of level $N$ with these color maps satisfy
-$\zeta^{c}_{\mathcal{A},N}(k)_p = (-1)^w \zeta^{c^{\leftarrow}}_{\mathcal{A},N}(k^{\leftarrow})_p$
-in $\mathbb{Z}/p\mathbb{Z}$.
-
-Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
-Level N*, INTEGERS 24 (2024), Article A22, Proposition 1 (`integers-2024-A22-prop-1`). -/
-public theorem_wanted finiteMZVColored_eq_neg_one_pow_mul_reverse {N r : ℕ} (hN : 0 < N)
-    (k : Fin r → ℕ) (c : ZMod N → Option (Fin r → ZMod N)) :
-    ∀ᶠ p in atTop, p.Prime →
-      finiteMZVColored p N k c = (-1) ^ (∑ i, k i) *
-        finiteMZVColored p N (k ∘ Fin.rev) (fun a => (c a).map fun β i => a - β (Fin.rev i))
-
-/-- **Raising the level of finite multiple zeta values.** Let $N$ and $M$ be positive integers
-with $N \mid M$, let $k = (k_1, \dots, k_r)$ be an index of positive integers of weight
-$w = k_1 + \dots + k_r$, and let $c$ be a color map from $\mathbb{Z}/N\mathbb{Z}$ to
-$(\mathbb{Z}/N\mathbb{Z})^r \cup \{\varnothing\}$. Write $\zeta^{c}_{p,N}(k)$ for the
-$p$-component of the finite multiple zeta value of level $N$ with color map $c$. Then there are
-rationals $q_1, \dots, q_n$, indices $k^{(1)}, \dots, k^{(n)}$ of positive integers, each of
-weight $w$, and color maps $c_1, \dots, c_n$ of level $M$ (each $c_i$ from
-$\mathbb{Z}/M\mathbb{Z}$ to $(\mathbb{Z}/M\mathbb{Z})^{r_i} \cup \{\varnothing\}$, where $r_i$
-is the depth of $k^{(i)}$) such that for all sufficiently large primes $p$
-$$
-\zeta^{c}_{p,N}(k) = \sum_{i=1}^{n} q_i \, \zeta^{c_i}_{p,M}(k^{(i)}) \quad \text{in }
-\mathbb{Z}/p\mathbb{Z},
-$$
-where a rational $q = a/b$ in lowest terms with $b > 0$ is read modulo $p$ as $a b^{-1}$.
-
-Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
-Level N*, INTEGERS 24 (2024), Article A22, Lemma 2 (`integers-2024-A22-lem-2`). -/
-public theorem_wanted exists_finiteMZVColored_eq_sum_of_dvd {N M : ℕ} (hN : 0 < N) (hM : 0 < M)
-    (hNM : N ∣ M) {r : ℕ} (k : Fin r → ℕ) (hk : ∀ i, 0 < k i)
-    (c : ZMod N → Option (Fin r → ZMod N)) :
-    ∃ (n : ℕ) (q : Fin n → ℚ) (s : Fin n → ℕ) (k' : (i : Fin n) → Fin (s i) → ℕ)
-      (c' : (i : Fin n) → ZMod M → Option (Fin (s i) → ZMod M)),
-      (∀ i j, 0 < k' i j) ∧ (∀ i, ∑ j, k' i j = ∑ j, k j) ∧
-        ∀ᶠ p in atTop, p.Prime →
-          finiteMZVColored p N k c = ∑ i, ((q i).num : ZMod p) * ((q i).den : ZMod p)⁻¹ *
-            finiteMZVColored p M (k' i) (c' i)
-
-/-- **Criterion for a uniform bound on the least non-Wieferich base.** The following are
-equivalent:
-(a) there is a natural number $M$ such that for every odd prime $p$ there is an integer $N$ with
-$1 \le N \le M$, $p \nmid N$ and $p^2 \nmid N^{p-1} - 1$;
-(b) there is a natural number $M \ge 3$ such that only finitely many primes $p$ satisfy
-$p^2 \mid N^{p-1} - 1$ for every integer $N$ with $2 \le N \le M$.
-
-For $p \nmid N$ the condition $p^2 \nmid N^{p-1} - 1$ says that $p$ does not divide the Fermat
-quotient $q_p(N) = (N^{p-1} - 1)/p$, so (a) bounds, uniformly in $p$, the least such base $N$;
-(b) says that $\bigcap_{N=2}^{M} W(N)$ is finite, where $W(N)$ is the set of primes $p$ with
-$N^{p-1} \equiv 1 \pmod{p^2}$.
-
-Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
-Level N*, INTEGERS 24 (2024), Article A22, Lemma 3 (`integers-2024-A22-lem-3`). -/
-public theorem_wanted exists_bound_fermatQuotient_iff_finite_iInter :
-    (∃ M : ℕ, ∀ p : ℕ, p.Prime → p ≠ 2 →
-        ∃ N, 1 ≤ N ∧ N ≤ M ∧ ¬ p ∣ N ∧ ¬ p ^ 2 ∣ N ^ (p - 1) - 1) ↔
-      ∃ M : ℕ, 3 ≤ M ∧
-        {p : ℕ | p.Prime ∧ ∀ N ∈ Finset.Icc 2 M, p ^ 2 ∣ N ^ (p - 1) - 1}.Finite
 
 /-- **Regular and non-Wieferich primes give non-vanishing finite multiple zeta values.**
 (i) Suppose that infinitely many odd primes $p$ are regular, in the sense that $p$ does not

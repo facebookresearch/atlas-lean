@@ -4,7 +4,7 @@
 
 Let $C$ be a
 [stochastic reaction network](../non-explosion-of-stochastic-reaction-networks/stochastic-crn.md) on
-a [chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md) $G$ with finite
+a [chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) $G$ with finite
 species set $S$, finite reaction set $\rho$ and propensities $\lambda_r$, and let $N \ge 1$. Let $X$
 satisfy the [random time-change equations](is-chain-path.md) of $C$ driven by functions
 $y_r \colon [0, \infty) \to \mathbb{N}$, and let $x$ be a

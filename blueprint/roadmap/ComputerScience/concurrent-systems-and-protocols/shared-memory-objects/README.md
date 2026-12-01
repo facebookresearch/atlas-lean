@@ -2,6 +2,7 @@
 
 - [Correctness of the Treiber stack](correctness-of-the-treiber-stack.md)
 - [Concurrent histories](concurrent-histories.md)
+- [Concurrent-history operations](concurrent-history-operations/README.md)
 - [Prefix-closed and total sequential specifications](sequential-specifications-of-objects.md)
 - [Linearizability](linearizability.md)
 - [Linearizability is nonblocking](linearizability-is-nonblocking.md)
@@ -22,3 +23,4 @@
 - [Sampled registers and polling drivers](sampled-registers-and-polling-drivers/README.md)
 - [Iterated Immediate Snapshot and Set Agreement](iterated-immediate-snapshot-and-set-agreement/README.md)
 - [Shared-Memory Synchronization](shared-memory-synchronization/README.md)
+- [Concurrent program verification](concurrent-program-verification/README.md)

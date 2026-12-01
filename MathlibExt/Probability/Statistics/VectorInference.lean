@@ -135,9 +135,9 @@ private theorem continuous_rankOne_self :
 /-- The **Fisher information operator** of the family `p` at `θ`: the second moment
 `E_θ [s sᵀ]` of the score `s = score p θ` under the law `p θ ν` (the Bochner integral of the
 rank-one operators `InnerProductSpace.rankOne ℝ s s : v ↦ ⟪s, v⟫ • s`), as a continuous linear
-map `E →L[ℝ] E`. Its quadratic form is `⟪I(θ) u, u⟫ = E_θ ⟪s, u⟫²`
-(`inner_fisherInformation_apply`). If the score is not square integrable the Bochner integral
-takes its junk value `0`. -/
+map `E →L[ℝ] E`. When the score is square integrable under `p θ ν`, its quadratic form is
+`⟪I(θ) u, u⟫ = E_θ ⟪s, u⟫²` (`inner_fisherInformation_apply`). If the score is not square
+integrable the Bochner integral takes its junk value `0`. -/
 noncomputable def fisherInformation (ν : Measure 𝓧) (p : E → 𝓧 → ℝ) (θ : E) : E →L[ℝ] E :=
   ∫ x, InnerProductSpace.rankOne ℝ (score p θ x) (score p θ x) ∂(lawOf ν p θ)
 
@@ -188,8 +188,9 @@ theorem inner_fisherInformation_comm (ν : Measure 𝓧) (p : E → 𝓧 → ℝ
 /-! ### Reduction to one-parameter submodels -/
 
 omit [FiniteDimensional ℝ E] in
-/-- The line `t ↦ θ + t • u` through `θ` in direction `u` has velocity `u`, so the
-one-parameter submodel `t ↦ f (θ + t • u)` has derivative `Df(θ) u` at `0`. -/
+/-- The line `t ↦ θ + t • u` through `θ` in direction `u` has velocity `u`, so, for `f`
+differentiable at `θ`, the one-parameter submodel `t ↦ f (θ + t • u)` has derivative `Df(θ) u`
+at `0`. -/
 theorem hasDerivAt_line {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {f : E → F}
     {θ : E} (hf : DifferentiableAt ℝ f θ) (u : E) :
     HasDerivAt (fun t : ℝ => f (θ + t • u)) (fderiv ℝ f θ u) 0 := by
@@ -230,9 +231,11 @@ private theorem integrable_lawOf_iff {ν : Measure 𝓧} {p : E → 𝓧 → ℝ
   simp only [ENNReal.toReal_ofReal (hp_nonneg x), smul_eq_mul]
 
 /-- **The quadratic form of the Fisher information is a scalar Fisher information.** For a
-positive density family differentiable at `θ` with square-integrable score, `⟪I(θ) u, u⟫` is
-the one-parameter Fisher information (`FisherInformation.fisherInformation`) at `0` of the
-submodel `t ↦ p (θ + t • u)` along the line through `θ` in direction `u`. -/
+positive density family (`hp_pos`) over a finite-dimensional parameter space `E`, with `p θ`
+measurable (`hp_meas`), differentiable at `θ` (`hp_diff`) and with square-integrable score
+(`hs`), `⟪I(θ) u, u⟫` is the one-parameter Fisher information
+(`FisherInformation.fisherInformation`) at `0` of the submodel `t ↦ p (θ + t • u)` along the line
+through `θ` in direction `u`. -/
 theorem inner_fisherInformation_self {ν : Measure 𝓧} {p : E → 𝓧 → ℝ} {θ : E}
     (hp_pos : ∀ x, 0 < p θ x) (hp_meas : Measurable (p θ))
     (hp_diff : ∀ x, DifferentiableAt ℝ (fun t => p t x) θ)
@@ -249,10 +252,12 @@ theorem inner_fisherInformation_self {ν : Measure 𝓧} {p : E → 𝓧 → ℝ
 
 variable [MeasurableSpace E] [BorelSpace E]
 
-/-- **Cramér–Rao inequality, directional form.** Let `p θ'` be positive probability densities
-with respect to `ν` for `θ'` near `θ`, differentiable in the parameter at `θ`, with a
-measurable score of finite second moment under `p θ ν`, and let `T` be an estimator with
-finite second moment that is unbiased for `g θ'` near `θ`, with `g` differentiable at `θ`. If,
+/-- **Cramér–Rao inequality, directional form.** Let the parameter space `E` be a
+finite-dimensional real inner-product space with its Borel σ-algebra, and let `p θ' x > 0` for
+every `θ'` and `x`, with
+`∫ p θ' dν = 1` for `θ'` near `θ`, `p θ` measurable and `p · x` differentiable at `θ` for every
+`x`, with a measurable score of finite second moment under `p θ ν`, and let `T` be an estimator
+with finite second moment that is unbiased for `g θ'` near `θ`, with `g` differentiable at `θ`. If,
 along the line through `θ` in direction `u`, `∫ p dν` and `∫ T p dν` can be differentiated
 under the integral sign at `θ`, then `(Dg(θ) u)² ≤ ⟪I(θ) u, u⟫ · Var_θ T`.
 
@@ -393,7 +398,9 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
   {Ω'' : Type*} [MeasurableSpace Ω''] {P'' : Measure Ω''} [IsProbabilityMeasure P'']
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- Convergence in distribution only depends on the law of the limit. -/
+/-- Convergence in distribution only depends on the law of the limit: if `X` converges in
+distribution to `Y` and an a.e.-measurable `Z` has the law of `Y`, then `X` converges in
+distribution to `Z`. -/
 theorem _root_.MeasureTheory.TendstoInDistribution.of_map_eq {F : Type*} [TopologicalSpace F]
     [MeasurableSpace F] [OpensMeasurableSpace F] {X : ℕ → Ω → F} {Y : Ω' → F} {Z : Ω'' → F}
     (h : TendstoInDistribution X atTop Y (fun _ => P) P') (hZ : AEMeasurable Z P'')
@@ -424,7 +431,11 @@ section Asymptotics
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMeasure P']
 
-/-- The variance of a projection of the score is the Fisher information quadratic form. -/
+/-- The variance of a projection of the score is the Fisher information quadratic form: if `X₀`
+has law `lawOf ν p θ₀` under the probability measure `P` (`hX_law`) and the score at `θ₀` is
+measurable (`hs_meas`), square-integrable (`hs_sq`) and of mean zero (`hs_mean`) under that law,
+then `Var[⟪score p θ₀ X₀, t⟫] = ⟪I(θ₀) t, t⟫` for every `t` in the finite-dimensional parameter
+space `E`. -/
 theorem variance_inner_score {ν : Measure 𝓧} {p : E → 𝓧 → ℝ} {θ₀ : E}
     {X₀ : Ω → 𝓧} (hX_law : HasLaw X₀ (lawOf ν p θ₀) P)
     (hs_meas : Measurable (score p θ₀))
@@ -493,7 +504,7 @@ end Asymptotics
 section ZEstimator
 
 omit [MeasurableSpace 𝓧] [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] in
-/-- **First-order Taylor bound** from a Lipschitz derivative: if `Df` is differentiable on the
+/-- **First-order Taylor bound** from a Lipschitz derivative: if `f` is differentiable on the
 ball of radius `δ` about `θ₀` with `‖Df(θ) - Df(θ₀)‖ ≤ C ‖θ - θ₀‖` there, then
 `‖f θ - f θ₀ - Df(θ₀) (θ - θ₀)‖ ≤ C ‖θ - θ₀‖²` on the ball. -/
 theorem norm_sub_sub_fderiv_le {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -636,8 +647,9 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 
 omit [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] [IsProbabilityMeasure P] in
 /-- The strong law of large numbers for a Banach-valued transform `g ∘ X i` of an i.i.d.
-sequence; only strong measurability of `g` is needed (the Borel structure on the target is
-chosen inside the proof). -/
+sequence with law `μX` (`hX_law`, `hX_indep`), for a `μX`-integrable `g` (`hgi`) with values in a
+separable space; besides integrability, only strong measurability of `g` (`hg`) is needed (the
+Borel structure on the target is chosen inside the proof). -/
 theorem ae_tendsto_average {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [CompleteSpace F] [SecondCountableTopology F] {μX : Measure 𝓧} {X : ℕ → Ω → 𝓧}
     (hX_law : ∀ i, HasLaw (X i) μX P) (hX_indep : iIndepFun X P)
@@ -672,8 +684,12 @@ private theorem tendstoInMeasure_add_zero' {U V : ℕ → Ω → ℝ}
   simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_le] at h
   linarith [abs_add_le (U i ω) (V i ω)]
 
-/-- The central limit theorem for a mean-zero square-integrable transform `g ∘ X i` of an
-i.i.d. sequence, with the limit given by the laws of its projections. -/
+/-- The central limit theorem for a measurable (`hg`), mean-zero, square-integrable transform
+`g ∘ X i` of an i.i.d. sequence under the probability measure `P`, with values in the
+finite-dimensional space `E`. Let `Y` be a.e. measurable (`hY_meas`) under the probability
+measure `P'` such that, for every `t`, the law of `⟪Y, t⟫` under `P'` is Gaussian with mean zero
+and variance `∫ x, ⟪g x, t⟫ ^ 2 ∂μX` (`hY`). Then `(√n)⁻¹ • ∑ i ∈ Finset.range n, g (X i)`
+converges in distribution to `Y`. -/
 theorem tendstoInDistribution_inv_sqrt_smul_sum_comp {μX : Measure 𝓧} {X : ℕ → Ω → 𝓧}
     (hX_law : ∀ i, HasLaw (X i) μX P) (hX_indep : iIndepFun X P)
     {g : 𝓧 → E} (hg : Measurable g) (hg_sq : Integrable (fun x => ‖g x‖ ^ 2) μX)

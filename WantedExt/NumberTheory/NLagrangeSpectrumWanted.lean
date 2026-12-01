@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
-public import MathlibExt.NumberTheory.NLagrangeSpectrum
+public import MathlibExt.NumberTheory.NLagrangeSpectrumDivisibility
 public import Mathlib.Algebra.ContinuedFractions.Computation.Basic
 public import Mathlib.Data.EReal.Basic
 public import Mathlib.NumberTheory.Divisors
@@ -22,108 +22,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 open Filter Topology
-
-/-- **$n$-Markoff approximability.** For a natural number $n$ and real numbers $\xi$ and $\xi'$, the
-$n$-Markoff approximability is the supremum in the extended reals
-$$\mu_n(\xi, \xi') = \sup_{(s,t) \ne 0} \frac{\gcd(t, n)\,|\xi - \xi'|}{|s - t\xi|\,|s - t\xi'|}$$
-over all pairs of integers $(s, t) \ne (0, 0)$. A term whose denominator is $0$, which happens only
-when $\xi$ or $\xi'$ is rational, counts as $0$.
-
-Source: Brandon Dong, Soren Dupont, Evan M. O'Dorney and W. Theo Waitkus, *Raney Transducers and the
-Lowest Point of the n-Lagrange Spectrum*, INTEGERS 25 (2025), Article A47,
-Introduction, equation (4). -/
-noncomputable def nMarkoffApproximability (n : ℕ) (ξ ξ' : ℝ) : EReal :=
-  ⨆ st : {p : ℤ × ℤ // p ≠ 0},
-    ((((Int.gcd st.1.2 n : ℝ) * |ξ - ξ'| /
-      (|(st.1.1 : ℝ) - st.1.2 * ξ| * |(st.1.1 : ℝ) - st.1.2 * ξ'|) : ℝ)) : EReal)
-
-/-- **Symmetry of the $n$-Markoff approximability.** For every natural number $n$ and all real
-numbers $\xi$ and $\xi'$, the $n$-Markoff approximability satisfies
-$\mu_n(\xi, \xi') = \mu_n(\xi', \xi)$.
-
-Source: Brandon Dong, Soren Dupont, Evan M. O'Dorney and W. Theo Waitkus, *Raney Transducers and the
-Lowest Point of the n-Lagrange Spectrum*, INTEGERS 25 (2025), Article A47,
-Introduction, equation (4). -/
-theorem nMarkoffApproximability_comm (n : ℕ) (ξ ξ' : ℝ) :
-    nMarkoffApproximability n ξ ξ' = nMarkoffApproximability n ξ' ξ := by
-  simp only [nMarkoffApproximability, abs_sub_comm ξ ξ', mul_comm |(_ : ℝ) - _ * ξ|]
-
-/-- **$n$-Lagrange spectrum.** For a natural number $n$, the $n$-Lagrange spectrum $L_n$ is the set
-of real numbers $\alpha$ such that $\lambda_n(\xi) = \alpha$ for some irrational real number
-$\xi$, where $\lambda_n$ is the $n$-Lagrange approximability; only finite values of $\lambda_n$
-count. For $n = 1$ this is the classical Lagrange spectrum $L$.
-
-Source: Brandon Dong, Soren Dupont, Evan M. O'Dorney and W. Theo Waitkus, *Raney Transducers and the
-Lowest Point of the n-Lagrange Spectrum*, INTEGERS 25 (2025), Article A47,
-Introduction, equation (3). -/
-def nLagrangeSpectrum (n : ℕ) : Set ℝ :=
-  {α | ∃ ξ : ℝ, Irrational ξ ∧ nLagrangeApproximability n ξ = α}
-
-/-- **Membership in the $n$-Lagrange spectrum.** For every natural number $n$ and real number
-$\alpha$, $\alpha$ lies in the $n$-Lagrange spectrum $L_n$ if and only if $\alpha = \lambda_n(\xi)$
-for some irrational real number $\xi$, where $\lambda_n$ is the $n$-Lagrange approximability.
-
-Source: Brandon Dong, Soren Dupont, Evan M. O'Dorney and W. Theo Waitkus, *Raney Transducers and the
-Lowest Point of the n-Lagrange Spectrum*, INTEGERS 25 (2025), Article A47,
-Introduction, equation (3). -/
-theorem mem_nLagrangeSpectrum (n : ℕ) (α : ℝ) :
-    α ∈ nLagrangeSpectrum n ↔ ∃ ξ : ℝ, Irrational ξ ∧ nLagrangeApproximability n ξ = α :=
-  Iff.rfl
-
-/-- **The $n$-Markoff spectrum.** For a natural number $n$ and irrational numbers $\xi \ne \xi'$,
-the $n$-Markoff approximability $\mu_n(\xi, \xi')$ is the extended real number
-$\sup_{(s, t) \in \mathbb{Z}^2 \setminus \{0\}}
-\gcd(t, n) \, |\xi - \xi'| / (|s - t\xi| \, |s - t\xi'|)$. The $n$-Markoff spectrum $M_n$ is the
-set of real numbers $\alpha$ such that $\mu_n(\xi, \xi') = \alpha$ for some irrational numbers
-$\xi \ne \xi'$. For $n = 1$ this is the classical Markoff spectrum $M$.
-
-Source: Brandon Dong, Soren Dupont, Evan M. O'Dorney and W. Theo Waitkus, *Raney Transducers and the
-Lowest Point of the n-Lagrange Spectrum*, INTEGERS 25 (2025), Article A47,
-Introduction, equation (4). -/
-def nMarkoffSpectrum (n : ℕ) : Set ℝ :=
-  {α | ∃ ξ ξ' : ℝ, Irrational ξ ∧ Irrational ξ' ∧ ξ ≠ ξ' ∧ nMarkoffApproximability n ξ ξ' = α}
-
-/-- **Membership in the $n$-Markoff spectrum.** For every natural number $n$ and real number
-$\alpha$, $\alpha$ lies in the $n$-Markoff spectrum $M_n$ if and only if $\alpha = \mu_n(\xi, \xi')$
-for some distinct irrational real numbers $\xi$ and $\xi'$, where $\mu_n$ is the $n$-Markoff
-approximability.
-
-Source: Brandon Dong, Soren Dupont, Evan M. O'Dorney and W. Theo Waitkus, *Raney Transducers and the
-Lowest Point of the n-Lagrange Spectrum*, INTEGERS 25 (2025), Article A47,
-Introduction, equation (4). -/
-theorem mem_nMarkoffSpectrum (n : ℕ) (α : ℝ) :
-    α ∈ nMarkoffSpectrum n ↔
-      ∃ ξ ξ' : ℝ, Irrational ξ ∧ Irrational ξ' ∧ ξ ≠ ξ' ∧ nMarkoffApproximability n ξ ξ' = α :=
-  Iff.rfl
-
-/-- **The $n$-approximabilities as maxima over divisors.** Let $n \ge 1$, let $\lambda_n$ and
-$\mu_n$ be the $n$-Lagrange and $n$-Markoff approximabilities, and let $\xi \ne \xi'$ be irrational
-real numbers. Then $\lambda_n(\xi) = \max_{g \mid n} \lambda_1(g\xi)$ and
-$\mu_n(\xi, \xi') = \max_{g \mid n} \mu_1(g\xi, g\xi')$, where $g$ runs over the positive divisors
-of $n$ and the maxima are taken in the extended reals.
-
-Source: Brandon Dong, Soren Dupont, Evan M. O'Dorney and W. Theo Waitkus, *Raney Transducers and the
-Lowest Point of the n-Lagrange Spectrum*, INTEGERS 25 (2025), Article A47,
-Proposition 6 (`integers-2025-A47-prop-6`). -/
-public theorem_wanted nApproximability_eq_sup_divisors (n : ℕ) (hn : 1 ≤ n) (ξ ξ' : ℝ)
-    (hξ : Irrational ξ) (hξ' : Irrational ξ') (hne : ξ ≠ ξ') :
-    nLagrangeApproximability n ξ =
-        n.divisors.sup (fun g => nLagrangeApproximability 1 (g * ξ)) ∧
-      nMarkoffApproximability n ξ ξ' =
-        n.divisors.sup (fun g => nMarkoffApproximability 1 (g * ξ) (g * ξ'))
-
-/-- **Divisibility inclusions of the $n$-Lagrange and $n$-Markoff spectra.** Let $m$ and $n$
-be natural numbers with $m \ge 1$, $n \ge 1$ and $m \mid n$, and write $L_k$ and $M_k$ for the
-$k$-Lagrange and $k$-Markoff spectra. Then $L_n \subseteq L_m$ and $M_n \subseteq M_m$; in
-particular $L_n \subseteq L_1$ and $M_n \subseteq M_1$, where $L_1$ and $M_1$ are the
-classical Lagrange and Markoff spectra.
-
-Source: Brandon Dong, Soren Dupont, Evan M. O'Dorney and W. Theo Waitkus, *Raney Transducers and the
-Lowest Point of the n-Lagrange Spectrum*, INTEGERS 25 (2025), Article A47,
-Corollary 7 (`integers-2025-A47-cor-7`), equations (8) and (9). -/
-public theorem_wanted nSpectrum_subset_of_dvd (m n : ℕ) (hm : 1 ≤ m) (hmn : m ∣ n) (hn : 1 ≤ n) :
-    (nLagrangeSpectrum n ⊆ nLagrangeSpectrum m ∧ nMarkoffSpectrum n ⊆ nMarkoffSpectrum m) ∧
-      nLagrangeSpectrum n ⊆ nLagrangeSpectrum 1 ∧ nMarkoffSpectrum n ⊆ nMarkoffSpectrum 1
 
 /-- **The $n$-Lagrange spectrum lies in the $n$-Markoff spectrum, with attained suprema.** Let
 $n \ge 1$, let $L_n$ and $M_n$ be the $n$-Lagrange and $n$-Markoff spectra, and let $\mu_n$ be the
@@ -141,7 +39,8 @@ public theorem_wanted nLagrangeSpectrum_subset_nMarkoffSpectrum_attained (n : �
       ∀ α ∈ nLagrangeSpectrum n, ∃ ξ ξ' : ℝ, Irrational ξ ∧ Irrational ξ' ∧ ξ ≠ ξ' ∧
         nMarkoffApproximability n ξ ξ' = α ∧
         ∃ s t : ℤ, (s, t) ≠ 0 ∧
-          (((Int.gcd t n : ℝ) * |ξ - ξ'| / (|(s : ℝ) - t * ξ| * |(s : ℝ) - t * ξ'|) : ℝ) : EReal) = α
+          (((Int.gcd t n : ℝ) * |ξ - ξ'| /
+            (|(s : ℝ) - t * ξ| * |(s : ℝ) - t * ξ'|) : ℝ) : EReal) = α
 
 /-- **Attained suprema in the $n$-Markoff spectrum.** Let $n \ge 1$, let $M_n$ be the $n$-Markoff
 spectrum, and let $\mu_n$ be the $n$-Markoff approximability. For every $\alpha \in M_n$ there are
@@ -157,7 +56,8 @@ public theorem_wanted nMarkoffSpectrum_attained (n : ℕ) (hn : 1 ≤ n) :
     ∀ α ∈ nMarkoffSpectrum n, ∃ ξ ξ' : ℝ, Irrational ξ ∧ Irrational ξ' ∧ ξ ≠ ξ' ∧
       nMarkoffApproximability n ξ ξ' = α ∧
         ∃ s t : ℤ, (s, t) ≠ 0 ∧
-          (((Int.gcd t n : ℝ) * |ξ - ξ'| / (|(s : ℝ) - t * ξ| * |(s : ℝ) - t * ξ'|) : ℝ) : EReal) = α
+          (((Int.gcd t n : ℝ) * |ξ - ξ'| /
+            (|(s : ℝ) - t * ξ| * |(s : ℝ) - t * ξ'|) : ℝ) : EReal) = α
 
 /-- **The $n$-Markoff spectrum is closed.** For every integer $n \ge 1$, the $n$-Markoff spectrum
 $M_n$ is a closed subset of $\mathbb{R}$.

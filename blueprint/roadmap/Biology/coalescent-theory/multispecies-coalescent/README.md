@@ -1,4 +1,10 @@
 # Multispecies coalescent
+- [Flattening rank under the multispecies coalescent](flattening-rank-under-the-multispecies-coalescent.md)
+- [Gene tree topology probabilities on a phylogenetic network via MUL-trees and allele mappings](gene-tree-topology-probability-on-a-network-via-mul-trees.md)
+- [Maximum-likelihood inference of phylogenetic networks from gene trees](maximum-likelihood-network-inference-from-gene-trees.md)
+- [Quartet concordance-factor pseudolikelihood of a phylogenetic network](quartet-concordance-factor-pseudolikelihood-of-a-network.md)
+- [Quartet concordance factors of a four-taxon level-1 network](quartet-concordance-factors-of-a-four-taxon-level-1-network.md)
+- [SVD quartet score](svd-quartet-score.md)
 
 ## Species trees
 
@@ -133,6 +139,7 @@
 ## Networks: the tree of blobs
 - [Tree of blobs of a species network under the coalescent](tree-of-blobs-identifiability/README.md)
 - [Species tree estimation under taxon deletion](species-tree-estimation-under-taxon-deletion/README.md)
+- [Depth and anomaly definitions for species trees](depth-and-anomaly-definitions/README.md)
 - [Depth characterization of anomaly-producing species trees](depth-characterization-of-anomaly-producing-species-trees.md)
 - [Anomalous gene trees in phylogenetic networks](anomalous-gene-trees-in-phylogenetic-networks/README.md)
 - [Ranked gene tree probabilities](ranked-gene-tree-probabilities/README.md)
@@ -148,9 +155,4 @@
 - [Nested fragmentation processes](nested-fragmentation-processes/README.md)
 - [Nested Kingman coalescent](nested-kingman-coalescent/README.md)
 - [Coalescent histories of lodgepole species trees](coalescent-histories-of-lodgepole-species-trees/README.md)
-- [Flattening rank under the multispecies coalescent](flattening-rank-under-the-multispecies-coalescent.md)
-- [Gene tree topology probabilities on a phylogenetic network via MUL-trees and allele mappings](gene-tree-topology-probability-on-a-network-via-mul-trees.md)
-- [Maximum-likelihood inference of phylogenetic networks from gene trees](maximum-likelihood-network-inference-from-gene-trees.md)
-- [Quartet concordance-factor pseudolikelihood of a phylogenetic network](quartet-concordance-factor-pseudolikelihood-of-a-network.md)
-- [Quartet concordance factors of a four-taxon level-1 network](quartet-concordance-factors-of-a-four-taxon-level-1-network.md)
-- [SVD quartet score](svd-quartet-score.md)
+- [Species-tree inference](species-tree-inference/README.md)

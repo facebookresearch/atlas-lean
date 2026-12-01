@@ -27,3 +27,7 @@
 
 - [Streett automaton with the pairs of a Rabin automaton](to-streett-2.md)
 - [Run-wise Rabin/Streett duality](accepts-run-iff-not-streett.md)
+
+## Determinization
+
+- [McNaughton's theorem](mc-naughton-wanted.md)
