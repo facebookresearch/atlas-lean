@@ -12,6 +12,9 @@ public import Mathlib.Analysis.Calculus.Implicit
 public import Mathlib.Geometry.Manifold.ContMDiff.Defs
 public import MathlibExt.Analysis.Complex.ContDiffOnPi
 
+-- `HasStrictFDerivAt.implicitFunctionDataOfComplemented` is not `@[expose]` at this Mathlib pin,
+-- and the charts below use its base point.
+import all Mathlib.Analysis.Calculus.Implicit
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Geometry.Manifold.IsManifold.Basic
@@ -45,6 +48,9 @@ domains of the charts), so it is a definition rather than an instance; use it wi
 
 `MathlibExt/Geometry/Manifold/LocalGraph.lean` and `LocalParametrization.lean` describe real regular
 level sets locally as graphs and images of immersions, without a manifold structure.
+`ComplexPlaneCurve.chartedSpace` (`MathlibExt/Geometry/Manifold/Instances/PlaneCurve.lean`) treats
+the special case `E = ℂ × ℂ`, `F = H = ℂ` with charts given by coordinate projections; the
+compatibility of the two atlases is not proved here.
 
 ## References
 
@@ -79,48 +85,33 @@ section Private
 
 variable [CompleteSpace E]
 
-/-- A continuous projection of `E` onto the kernel of `fderiv 𝕜 f a`. -/
-private def kerProj (f : E → F) (a : E) : E →L[𝕜] (fderiv 𝕜 f a).ker :=
-  Classical.choose (fderiv 𝕜 f a).ker_closedComplemented_of_finiteDimensional_range
-
-omit [CompleteSpace E] [CompleteSpace F] in
-private theorem kerProj_spec (f : E → F) (a : E) :
-    ∀ x : (fderiv 𝕜 f a).ker, kerProj f a (x : E) = x :=
-  Classical.choose_spec (fderiv 𝕜 f a).ker_closedComplemented_of_finiteDimensional_range
+omit [FiniteDimensional 𝕜 E] [CompleteSpace F] [CompleteSpace E] in
+include hU hfib hf hn in
+/-- `f` is strictly differentiable at the points of the level set. -/
+private theorem hasStrictFDerivAt_of_mem (a : f ⁻¹' {y}) :
+    HasStrictFDerivAt f (fderiv 𝕜 f a) a := by
+  have h : ContDiffAt 𝕜 n f a := hf.contDiffAt (hU.mem_nhds (hfib a.2))
+  have hn0 : n ≠ 0 := by rintro rfl; simp at hn
+  exact h.hasStrictFDerivAt ((h.differentiableAt hn0).hasFDerivAt) hn0
 
 include hU hfib hf hn hsurj in
-/-- The implicit-function data at a point `a` of the level set: `x ↦ (f x, π (x - a))`. -/
-private def straighteningData (a : f ⁻¹' {y}) : ImplicitFunctionData 𝕜 E F (fderiv 𝕜 f a).ker where
-  leftFun := f
-  leftDeriv := fderiv 𝕜 f a
-  rightFun x := kerProj (𝕜 := 𝕜) f (a : E) (x - a)
-  rightDeriv := kerProj (𝕜 := 𝕜) f (a : E)
-  pt := a
-  hasStrictFDerivAt_leftFun := by
-    have h : ContDiffAt 𝕜 n f a := hf.contDiffAt (hU.mem_nhds (hfib a.2))
-    have hn0 : n ≠ 0 := by rintro rfl; simp at hn
-    exact h.hasStrictFDerivAt ((h.differentiableAt hn0).hasFDerivAt) hn0
-  hasStrictFDerivAt_rightFun := by
-    simpa using (kerProj (𝕜 := 𝕜) f (a : E)).hasStrictFDerivAt.comp (a : E)
-      ((hasStrictFDerivAt_id (a : E)).sub_const (a : E))
-  range_leftDeriv := LinearMap.range_eq_top.mpr (hsurj a a.2)
-  range_rightDeriv := LinearMap.range_eq_of_proj (kerProj_spec (𝕜 := 𝕜) f (a : E))
-  isCompl_ker := LinearMap.isCompl_of_proj (kerProj_spec (𝕜 := 𝕜) f (a : E))
-
-private theorem straighteningData_apply (a : f ⁻¹' {y}) (x : E) :
-    (straighteningData hU hfib hf hn hsurj a).toOpenPartialHomeomorph x =
-      (f x, kerProj (𝕜 := 𝕜) f (a : E) (x - a)) := by
-  rw [ImplicitFunctionData.toOpenPartialHomeomorph_apply]
-  rfl
+/-- The implicit-function data at a point `a` of the level set: Mathlib's data for a surjective
+derivative with complemented kernel, `x ↦ (f x, π (x - a))` with `π` a continuous projection onto
+`ker (fderiv 𝕜 f a)`. -/
+private def straighteningData (a : f ⁻¹' {y}) : ImplicitFunctionData 𝕜 E F (fderiv 𝕜 f a).ker :=
+  (hasStrictFDerivAt_of_mem hU hfib hf hn a).implicitFunctionDataOfComplemented f (fderiv 𝕜 f a)
+    (LinearMap.range_eq_top.mpr (hsurj a a.2))
+    (fderiv 𝕜 f a).ker_closedComplemented_of_finiteDimensional_range
 
 private theorem contDiffOn_straighteningData (a : f ⁻¹' {y}) :
     ContDiffOn 𝕜 n (straighteningData hU hfib hf hn hsurj a).toOpenPartialHomeomorph U := by
+  set P := Classical.choose (fderiv 𝕜 f a).ker_closedComplemented_of_finiteDimensional_range
   have : ⇑(straighteningData hU hfib hf hn hsurj a).toOpenPartialHomeomorph =
-      fun x => (f x, kerProj (𝕜 := 𝕜) f (a : E) (x - a)) :=
-    funext (straighteningData_apply hU hfib hf hn hsurj a)
+      fun x => (f x, P (x - a)) :=
+    funext (HasStrictFDerivAt.implicitToOpenPartialHomeomorphOfComplemented_apply
+      (hasStrictFDerivAt_of_mem hU hfib hf hn a) _ _)
   rw [this]
-  exact hf.prodMk
-    ((kerProj (𝕜 := 𝕜) f (a : E)).contDiff.comp (contDiff_id.sub contDiff_const)).contDiffOn
+  exact hf.prodMk (P.contDiff.comp (contDiff_id.sub contDiff_const)).contDiffOn
 
 /-- The open set of points of `U` where the derivative of the straightening map at `a` is
 invertible. -/
@@ -139,8 +130,9 @@ private def straighten (a : f ⁻¹' {y}) : OpenPartialHomeomorph E (F × (fderi
     (isOpen_invertibleLocus hU hfib hf hn hsurj a)
 
 private theorem straighten_apply_fst (a : f ⁻¹' {y}) (x : E) :
-    (straighten hU hfib hf hn hsurj a x).1 = f x := by
-  simp [straighten, straighteningData_apply]
+    (straighten hU hfib hf hn hsurj a x).1 = f x :=
+  (hasStrictFDerivAt_of_mem hU hfib hf hn a).implicitToOpenPartialHomeomorphOfComplemented_fst
+    _ _ x
 
 private theorem mem_straighten_source (a : f ⁻¹' {y}) :
     (a : E) ∈ (straighten hU hfib hf hn hsurj a).source := by
@@ -260,11 +252,24 @@ private theorem contDiffAt_levelSetChart_symm_val (a : f ⁻¹' {y}) {z : H}
 private theorem levelSetChart_self (a : f ⁻¹' {y}) :
     levelSetChart hU hfib hf hn hsurj hdim a a = 0 := by
   rw [levelSetChart_apply]
-  simp [straighten, straighteningData_apply]
+  have h := HasStrictFDerivAt.implicitToOpenPartialHomeomorphOfComplemented_self
+    (hasStrictFDerivAt_of_mem hU hfib hf hn a) (LinearMap.range_eq_top.mpr (hsurj a a.2))
+    (fderiv 𝕜 f a).ker_closedComplemented_of_finiteDimensional_range
+  change kerEquiv hsurj hdim a ((straighteningData hU hfib hf hn hsurj a).toOpenPartialHomeomorph
+    a).2 = 0
+  rw [straighteningData, ← HasStrictFDerivAt.implicitToOpenPartialHomeomorphOfComplemented, h,
+    map_zero]
 
 end Private
 
-/-- The charted-space structure on the level set `f ⁻¹' {y}`, modelled on `H`. -/
+/-- Let `𝕜` be `ℝ` or `ℂ`, `E` a finite-dimensional and `F` a complete normed space over
+`𝕜`, `f : E → F` a map that is `Cⁿ` (`1 ≤ n`) on an open set `U ⊇ f ⁻¹' {y}` with `fderiv 𝕜 f x`
+surjective at every point `x` of `f ⁻¹' {y}`, and `H` a finite-dimensional normed space with
+`dim H + dim F = dim E`. This is the charted-space structure on the level set `f ⁻¹' {y}`,
+modelled on `H`, whose chart at a point `a` is `x ↦ e (π (x - a))`, where `π` is a continuous
+projection of `E` onto `ker (fderiv 𝕜 f a)` and `e : ker (fderiv 𝕜 f a) ≃ H` a linear
+isomorphism. Its domain is a neighbourhood of `a` in the level set on which
+`x ↦ (f x, π (x - a))` is a homeomorphism onto its image with invertible derivative. -/
 @[no_expose, instance_reducible]
 def chartedSpace : ChartedSpace H (f ⁻¹' {y}) :=
   haveI := FiniteDimensional.completeSpace 𝕜 E
@@ -273,7 +278,11 @@ def chartedSpace : ChartedSpace H (f ⁻¹' {y}) :=
     mem_chart_source a := mem_straighten_source hU hfib hf hn hsurj a
     chart_mem_atlas a := mem_range_self a }
 
-/-- The chart of `RegularLevelSet.chartedSpace` at a point `a` of the level set sends `a` to `0`. -/
+/-- Let `𝕜` be `ℝ` or `ℂ`, `E` a finite-dimensional and `F` a complete normed space over
+`𝕜`, `f : E → F` a map that is `Cⁿ` (`1 ≤ n`) on an open set `U ⊇ f ⁻¹' {y}` with `fderiv 𝕜 f x`
+surjective at every point `x` of `f ⁻¹' {y}`, and `H` a finite-dimensional normed space with
+`dim H + dim F = dim E`. Then the chart at a point `a` of the level set, for the charts of
+`RegularLevelSet.chartedSpace`, sends `a` to `0`. -/
 theorem chartAt_self_eq_zero (a : f ⁻¹' {y}) :
     (letI := chartedSpace hU hfib hf hn hsurj hdim; chartAt H a a) = 0 := by
   have := FiniteDimensional.completeSpace 𝕜 E
@@ -321,8 +330,12 @@ theorem isManifold :
   simp only [T, OpenPartialHomeomorph.coe_trans, Function.comp_apply]
   rw [levelSetChart_apply, levelSetChart_symm_val hU hfib hf hn hsurj hdim a h']
 
-/-- The inclusion of the level set `f ⁻¹' {y}` into `E` is `Cⁿ`, for the manifold structure of
-`RegularLevelSet.isManifold`. -/
+/-- Let `𝕜` be `ℝ` or `ℂ`, `E` a finite-dimensional and `F` a complete normed space over
+`𝕜`, `f : E → F` a map that is `Cⁿ` (`1 ≤ n`) on an open set `U ⊇ f ⁻¹' {y}` with `fderiv 𝕜 f x`
+surjective at every point `x` of `f ⁻¹' {y}`, and `H` a finite-dimensional normed space with
+`dim H + dim F = dim E`. Then the inclusion of the level set `f ⁻¹' {y}` into `E` is `Cⁿ`, for
+the charts of `RegularLevelSet.chartedSpace` (which make the level set a `Cⁿ` manifold,
+`RegularLevelSet.isManifold`). -/
 theorem contMDiff_val :
     letI := chartedSpace hU hfib hf hn hsurj hdim
     ContMDiff 𝓘(𝕜, H) 𝓘(𝕜, E) n (Subtype.val : f ⁻¹' {y} → E) := by
