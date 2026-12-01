@@ -9,25 +9,29 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Logics.Propositional.CNF.Semantics
+public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.Data.Nat.Pairing
 public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # The weak rank principle
 
-A matrix of rank greater than `n` cannot factor through `n` columns. Over the two-element
-field, the perfect-matching and bamboo-tree encodings express the factorization equations
-as CNF. In a perfect-matching cell, vertices are active monomials, with an extra active
-vertex when the target bit is `true`. In a bamboo cell, the `product` and `prefixSum`
-variables encode the individual monomials and their successive parity sums.
+A matrix of rank greater than `n` cannot factor through `n` columns. The algebraic encoding
+presents each factorization equation as a polynomial. Over the two-element field, the
+perfect-matching and bamboo-tree encodings express the same equations as CNF. In a matching
+cell, vertices are active monomials, with an extra active vertex when the target bit is `true`.
+In a bamboo cell, the `product` and `prefixSum` variables encode the individual monomials
+and their successive parity sums.
 
 See Garlík, Gryaznov, Ren, and Tzameret, [*The Weak Rank Principle: Lower Bounds and
-Applications*](https://arxiv.org/abs/2608.08760v1), Definitions 5.8 and 5.19.
+Applications*](https://arxiv.org/abs/2608.08760v1), §4.8 and Definitions 5.8 and 5.19.
 -/
 
 @[expose] public section
 
 namespace Cslib.Logic.LegacyPL.WeakRank
+
+open scoped BigOperators
 
 /-- No factorization through width `n` exists if `A` has rank greater than `n`. -/
 theorem not_factorizable_of_lt_rank {K : Type*} [Field K] {m n : ℕ}
@@ -44,6 +48,49 @@ inductive Var where
   | product (i j k : ℕ)
   | prefixSum (i j k : ℕ)
   | edge (i j lo hi : ℕ)
+
+/-- The two families of input variables of the algebraic encoding, with no CNF auxiliaries. -/
+abbrev InputVar (m n : ℕ) := (Fin m × Fin n) ⊕ (Fin n × Fin m)
+
+/-- The corresponding input variable in the Boolean encodings. -/
+def InputVar.toVar {m n : ℕ} : InputVar m n → Var
+  | .inl (i, k) => .left i.val k.val
+  | .inr (k, j) => .right k.val j.val
+
+/-- The polynomial for cell `(i, j)` in the rank system `Rank⁽ᵐ⁾ₙ(A)`.
+The rank system requires every polynomial in this family to vanish. -/
+noncomputable def rankSystem {K : Type*} [CommRing K] {m : ℕ} (n : ℕ)
+    (A : Matrix (Fin m) (Fin m) K) (i j : Fin m) : MvPolynomial (InputVar m n) K :=
+  MvPolynomial.C (A i j) - ∑ k : Fin n,
+    MvPolynomial.X (.inl (i, k)) * MvPolynomial.X (.inr (k, j))
+
+/-- Evaluating a rank polynomial gives the residual of the corresponding matrix entry. -/
+theorem eval_rankSystem {K : Type*} [CommRing K] {m n : ℕ}
+    (A : Matrix (Fin m) (Fin m) K) (v : InputVar m n → K) (i j : Fin m) :
+    MvPolynomial.eval v (rankSystem n A i j) =
+      A i j - ((Matrix.of fun i k ↦ v (.inl (i, k))) *
+        (Matrix.of fun k j ↦ v (.inr (k, j)))) i j := by
+  simp [rankSystem, Matrix.mul_apply]
+
+/-- A common zero of the rank system gives, and is given by, a factorization of `A`. -/
+theorem common_zero_iff {K : Type*} [CommRing K] {m n : ℕ}
+    (A : Matrix (Fin m) (Fin m) K) (v : InputVar m n → K) :
+    (∀ i j, MvPolynomial.eval v (rankSystem n A i j) = 0) ↔
+      (Matrix.of fun i k ↦ v (.inl (i, k))) *
+        (Matrix.of fun k j ↦ v (.inr (k, j))) = A := by
+  simp only [eval_rankSystem, sub_eq_zero]
+  constructor
+  · intro h
+    exact Matrix.ext fun i j ↦ (h i j).symm
+  · intro h i j
+    rw [h]
+
+/-- Over a field, the rank system has no common zero when `n` is below the rank of `A`. -/
+theorem no_common_zero_of_lt_rank {K : Type*} [Field K] {m n : ℕ}
+    (A : Matrix (Fin m) (Fin m) K) (h : n < A.rank) :
+    ¬ ∃ v : InputVar m n → K, ∀ i j, MvPolynomial.eval v (rankSystem n A i j) = 0 := by
+  rintro ⟨v, hv⟩
+  exact not_factorizable_of_lt_rank A h ⟨_, _, (common_zero_iff A v).mp hv⟩
 
 /-- Encode the variable families into disjoint ranges of natural-number indices. -/
 def Var.index : Var → ℕ
