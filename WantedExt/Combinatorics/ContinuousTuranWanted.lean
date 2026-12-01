@@ -47,7 +47,6 @@ public theorem_wanted opx_rotate_reflect (n : ℝ) (P : Set (ℝ × ℝ)) :
       opx n ((fun p : ℝ × ℝ => (p.1, -p.2)) '' P) = opx n P
 
 
-
 /-- **Continuity of the continuous Turán number.** For every $P \subseteq \mathbb{R}^2$, the
 continuous Turán number $\mathrm{opx}(n, P)$ is a continuous function of $n$ on $(0, \infty)$.
 
