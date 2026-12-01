@@ -5,6 +5,15 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
+/-
+Portions of this file are adapted from:
+
+`Cslib/Logics/LinearLogic/CLL/Basic.lean` (CSLib):
+Copyright (c) 2025 Fabrizio Montesi. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Fabrizio Montesi
+-/
 module
 
 public import Cslib.Logics.LinearLogic.CLL.Basic
@@ -252,8 +261,8 @@ theorem liftAt_liftAt_of_le {Atom : Type u} {c d : ℕ} (h : c ≤ d) (b : SOPro
     rw [ih (c := c + 1) (d := d + 1) (Nat.add_le_add_right h 1)]
   | _ => simp_all [liftAt]
 
-/-- For `c ≤ d`, including equal cutoffs, lifting below the depth of a substitution commutes
-with it. -/
+/-- For `c ≤ d`, including equal cutoffs, substituting `A` at `d` and then lifting at `c`
+equals lifting the body at `c` and substituting `A.liftAt c` at `d + 1`. -/
 theorem liftAt_substAt_of_le {Atom : Type u} {c d : ℕ} (h : c ≤ d) (b A : SOProposition Atom) :
     (b.substAt d A).liftAt c = (b.liftAt c).substAt (d + 1) (A.liftAt c) := by
   induction b generalizing c d A with
@@ -279,7 +288,8 @@ theorem liftAt_substAt_of_le {Atom : Type u} {c d : ℕ} (h : c ≤ d) (b A : SO
       liftAt_liftAt_of_le (Nat.zero_le c) A]
   | _ => simp_all [substAt, liftAt]
 
-/-- Lifting at or above the depth of a substitution commutes with it. -/
+/-- For `d ≤ c`, lifting the body at `c + 1` and then substituting `A.liftAt c` at `d`
+equals substituting `A` at `d` and then lifting at `c`. -/
 theorem substAt_liftAt_of_le {Atom : Type u} {c d : ℕ} (h : d ≤ c) (b A : SOProposition Atom) :
     (b.liftAt (c + 1)).substAt d (A.liftAt c) = (b.substAt d A).liftAt c := by
   induction b generalizing c d A with
