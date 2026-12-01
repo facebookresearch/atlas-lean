@@ -192,5 +192,4 @@ theorem lruStrategy_competitive [Inhabited α] {k : ℕ} (hk : 1 ≤ k) (c₀ : 
   apply ENNReal.ofReal_le_ofReal
   exact_mod_cast h
 
-
 end Cslib.Algorithms.Lean.Online.CompetitiveFramework

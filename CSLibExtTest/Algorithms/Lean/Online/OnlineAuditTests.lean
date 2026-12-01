@@ -18,7 +18,8 @@ Each `example` that ends in a provider's name restates a declaration listed in
 that the displayed theorem applications still typecheck and that the listed concrete inputs
 have the stated results. Each algorithm is also checked on one concrete input: break-even ski
 rental on a season of five days, move-to-front on three requests, greedy matching on the tight
-example, Next Fit on three items and LRU against the optimum on six requests.
+example and Next Fit on three items. The LRU instance is checked in
+`CSLibExtTest/Algorithms/Lean/Online/PagingCompetitive.lean`.
 -/
 
 set_option autoImplicit false
@@ -286,6 +287,5 @@ example : nextFitBins [1 / 2, 3 / 5, 1 / 2] ≤ 2 * 2 :=
   nextFit_le_two_mul_of_feasible feasible_two
 
 end NextFit
-
 
 end Cslib.Algorithms.Lean.OnlineAuditTests
