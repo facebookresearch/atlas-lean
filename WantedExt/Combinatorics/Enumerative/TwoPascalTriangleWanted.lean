@@ -27,6 +27,7 @@ public import MathlibExt.Combinatorics.Enumerative.TrinomialDiagonalTribonacci
 public import MathlibExt.Combinatorics.Enumerative.TrinomialEvenAlternating
 public import MathlibExt.Combinatorics.Enumerative.TrinomialEvenGenerating
 public import MathlibExt.Combinatorics.Enumerative.TrinomialInverseTransform
+public import MathlibExt.Combinatorics.Enumerative.TrinomialLineCoefficientTransform
 public import MathlibExt.Combinatorics.Enumerative.TrinomialOddGenerating
 public import MathlibExt.Combinatorics.Enumerative.TrinomialUpperHalf
 public import MathlibExt.NumberTheory.LucasSequence
@@ -239,39 +240,6 @@ public theorem_wanted trinomialCoefficient_eq_coeff_alpha_mul_beta_pow (S Q : Po
     let α := -2 * (2 * Q + X ^ 2 * S - X) * (Q * (3 * X ^ 4 + 2 * X * S - X ^ 2 - 4))⁻¹
     let β := X * (X + S) * (2 * (1 - X ^ 2))⁻¹
     (trinomialCoefficient n k : ℚ) = coeff (2 * n) (α * β ^ k)
-
-/-- **Sums of trinomial coefficients along lines by coefficient extraction.** Write $[t^j]\,g$
-for the coefficient of $t^j$ in a power series $g$, and $f_k = [t^k]\,f$. For $n \in \mathbb{N}$
-let $\binom{n}{j}_2 = [t^j]\,(1+t+t^2)^n$ be the trinomial coefficient. For complex $u$ and $z$
-let $(1 + zt + z^2t^2)^u$ be the binomial series $\sum_{i \ge 0} \binom{u}{i} (zt + z^2t^2)^i$,
-and for complex $u$ let $\binom{u}{j}_2 = [t^j]\,(1+t+t^2)^u$. Let $n, x, a, b, m, c$ be natural
-numbers with $2a < b$ and $c > 0$, let $y, z \in \mathbb{C}$, let $a'$ be an integer and let
-$f \in \mathbb{C}[[t]]$. Then
-$$\sum_{k=0}^{2n} \binom{n+ak}{x+bk}_2 z^{2(n+ak)-(x+bk)} f_k =
-[t^{2n}]\, (1-zt+z^2t^2)^n \frac{t^x}{(1-zt)^{x+1}}\,
-f\!\left(\frac{t^{b-2a} (1-zt+z^2t^2)^a}{(1-zt)^b}\right),$$
-where a term with $x + bk > 2(n+ak)$ is $0$ because its trinomial coefficient is, and
-$$\sum_{k=0}^{\lfloor m/c \rfloor} \binom{y+a'k}{m-ck}_2 z^{m-ck} f_k =
-[t^m]\, (1+zt+z^2t^2)^y\, f\big(t^c (1+zt+z^2t^2)^{a'}\big).$$
-
-The paper allows integers $x$ and $a$ in the first identity and obtains the second as the case
-$b = -c < 0$; $\binom{u}{j}_2$ for complex $u$ is Comtet's extension (the paper's Eq. (8)).
-
-Source: Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*, Journal of
-Integer Sequences 28 (2025), Article 25.3.5, Theorem 7 (`jis-2025-25.3.5-thm-7`). -/
-public theorem_wanted sum_trinomialCoefficient_mul_coeff_eq_coeff_subst (n x a b m c : ℕ)
-    (hab : 2 * a < b) (hc : 0 < c) (y z : ℂ) (a' : ℤ) (f : PowerSeries ℂ) :
-    let E : ℂ → ℕ → ℂ := fun u j =>
-      coeff j ((PowerSeries.binomialSeries ℂ u).subst (X + X ^ 2 : PowerSeries ℂ))
-    let P : ℂ → PowerSeries ℂ := fun u =>
-      (PowerSeries.binomialSeries ℂ u).subst (C z * X + C z ^ 2 * X ^ 2)
-    ∑ k ∈ Finset.range (2 * n + 1), (trinomialCoefficient (n + a * k) (x + b * k) : ℂ) *
-          z ^ (2 * (n + a * k) - (x + b * k)) * coeff k f =
-        coeff (2 * n) ((1 - C z * X + C z ^ 2 * X ^ 2) ^ n * X ^ x *
-          ((1 - C z * X) ^ (x + 1))⁻¹ * f.subst (X ^ (b - 2 * a) *
-            (1 - C z * X + C z ^ 2 * X ^ 2) ^ a * ((1 - C z * X) ^ b)⁻¹)) ∧
-      ∑ k ∈ Finset.range (m / c + 1), E (y + a' * k) (m - c * k) * z ^ (m - c * k) * coeff k f =
-        coeff m (P y * f.subst (X ^ c * P a'))
 
 /-- **Weighted diagonal sums of trinomial coefficients and the sequence A075115.** Write
 $\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $x^k$ in $(1+x+x^2)^n$. Let
