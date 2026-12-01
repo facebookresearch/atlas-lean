@@ -158,15 +158,10 @@ private abbrev C₃ := Multiplicative (ZMod 3)
 
 private instance : Fintype C₃ := inferInstanceAs (Fintype (ZMod 3))
 
-private def cycleAction {P : Type} [Group P] (e : MulAut P) (h : e ^ 3 = 1) : C₃ →* MulAut P where
-  toFun r := e ^ r.toAdd.val
-  map_one' := pow_zero _
-  map_mul' r s := by
-    change e ^ (r.toAdd + s.toAdd).val = e ^ r.toAdd.val * e ^ s.toAdd.val
-    rw [ZMod.val_add, ← pow_add]
-    generalize r.toAdd.val + s.toAdd.val = n
-    conv_rhs => rw [← Nat.mod_add_div n 3]
-    rw [pow_add, pow_mul, h, one_pow, mul_one]
+private def cycleAction {P : Type} [Group P] (e : MulAut P) (h : e ^ 3 = 1) : C₃ →* MulAut P :=
+  (ZMod.lift 3 ⟨zmultiplesHom (Additive (MulAut P)) (Additive.ofMul e), by
+    change e ^ (3 : ℤ) = 1
+    exact (zpow_natCast e 3).trans h⟩).toMultiplicative
 
 private theorem rotAut_pow_three : rotAut ^ 3 = 1 := by
   ext p
@@ -515,7 +510,8 @@ private theorem mazurov_card : Nat.card MazurovGroup = 96 := by
  subgroups do not. V. D. Mazurov's (1973) counterexample is recorded under Ya. G. Berkovich and
  M. I. Kravchuk's Problem 2.3 in the Archive of Solved Problems,
  https://arxiv.org/html/1401.0300v49#p1441. -/
-theorem quasiNilpotentIffGammaQuasiNilpotent_refuted : ¬ quasiNilpotentIffGammaQuasiNilpotent := by
+theorem quasiNilpotentIffGammaQuasiNilpotent_refuted :
+    ¬ quasiNilpotentIffGammaQuasiNilpotent := by
   intro h
   have hFinite : Finite MazurovGroup := Nat.finite_of_card_ne_zero (by rw [mazurov_card]; decide)
   have hΓ : ∀ M N : Subgroup MazurovGroup,
