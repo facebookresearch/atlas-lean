@@ -42,8 +42,8 @@ vertices; the cross product is `EuclideanSpace.cross`.
 * `SphericalTriangle.polar_sides`, `polar_angles`, `polar_polar`: polar triangles.
 * `SphericalTriangle.formulas_of_gamma_eq_pi_div_two` and
   `SphericalTriangle.tan_formulas_of_gamma_eq_pi_div_two`: right spherical triangles.
-* `SphericalTriangle.a_le_b_iff_alpha_le_beta`: for non-obtuse angles, longer sides face larger
-  angles.
+* `SphericalTriangle.a_le_b_iff_alpha_le_beta` and `SphericalTriangle.sides_le_iff_angles_le`:
+  longer sides face larger angles.
 * `SphericalTriangle.sides_eq_iff_angles_eq`: equilateral if and only if equiangular.
 * `SphericalTriangle.exists_of_angles`: a triangle with any prescribed non-obtuse angles of sum
   greater than `π`.
@@ -52,7 +52,7 @@ vertices; the cross product is `EuclideanSpace.cross`.
 ## References
 
 * J. G. Ratcliffe, *Foundations of Hyperbolic Manifolds*, Graduate Texts in Mathematics 149,
-  Springer: spherical trigonometry.
+  3rd ed., Springer, 2019, §2.5 (spherical trigonometry).
 * Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
@@ -520,29 +520,26 @@ theorem formulas_of_gamma_eq_pi_div_two (T : SphericalTriangle) (hr : T.gamma = 
   · simpa [hr, mul_comm] using h₂.1
   · simpa [hr, mul_comm] using h₂.2.1
 
-/-- **Right spherical triangles, tangent formulas.** If `γ = π / 2` and `cos a ≠ 0`,
-`cos b ≠ 0`, then `cos α = tan b cot c`, `cos β = tan a cot c`, `sin a = tan b cot β` and
-`sin b = tan a cot α`. -/
-theorem tan_formulas_of_gamma_eq_pi_div_two (T : SphericalTriangle) (hr : T.gamma = Real.pi / 2)
-    (ha : Real.cos T.a ≠ 0) (hb : Real.cos T.b ≠ 0) :
-    Real.cos T.alpha = Real.tan T.b * Real.cot T.c ∧
-    Real.cos T.beta = Real.tan T.a * Real.cot T.c ∧
-    Real.sin T.a = Real.tan T.b * Real.cot T.beta ∧
-    Real.sin T.b = Real.tan T.a * Real.cot T.alpha := by
+/-- **Right spherical triangles, tangent formulas.** If `γ = π / 2`, then `cos α = tan b cot c` and
+`sin a = tan b cot β` when `cos b ≠ 0`, and `cos β = tan a cot c` and `sin b = tan a cot α` when
+`cos a ≠ 0`. -/
+theorem tan_formulas_of_gamma_eq_pi_div_two (T : SphericalTriangle) (hr : T.gamma = Real.pi / 2) :
+    (Real.cos T.b ≠ 0 → Real.cos T.alpha = Real.tan T.b * Real.cot T.c ∧
+      Real.sin T.a = Real.tan T.b * Real.cot T.beta) ∧
+    (Real.cos T.a ≠ 0 → Real.cos T.beta = Real.tan T.a * Real.cot T.c ∧
+      Real.sin T.b = Real.tan T.a * Real.cot T.alpha) := by
   obtain ⟨hcos, _, hsa, hsb, hα, hβ⟩ := formulas_of_gamma_eq_pi_div_two T hr
   obtain ⟨sa, sb, sc, sα, sβ, _⟩ := sin_pos T
   simp only [Real.tan_eq_sin_div_cos, Real.cot_eq_cos_div_sin]
-  constructor
+  refine ⟨fun hb ↦ ⟨?_, ?_⟩, fun ha ↦ ⟨?_, ?_⟩⟩
   · rw [hsb, hcos]
     field_simp
     nlinarith [hα]
-  constructor
+  · rw [hsb, hβ, hsa]
+    field_simp
   · rw [hsa, hcos]
     field_simp
     nlinarith [hβ]
-  constructor
-  · rw [hsb, hβ, hsa]
-    field_simp
   · rw [hsa, hα, hsb]
     field_simp
 
@@ -594,37 +591,94 @@ theorem sides_le_pi_div_two_of_angles_le_pi_div_two (T : SphericalTriangle)
     (nonobtuse_iff_cos_nonneg _ (side_mem_Icc _ _)).mpr cb,
     (nonobtuse_iff_cos_nonneg _ (side_mem_Icc _ _)).mpr cc⟩
 
-private lemma positive_ratio_order (a b c d : ℝ) (ha : 0 < a) (hb : 0 < b) (hd : 0 < d)
-    (h : a / b = c / d) : (a ≤ c ↔ b ≤ d) := by
-  have hpos : 0 < a / b := div_pos ha hb
-  have h₁ : a = (a / b) * b := by field_simp
-  have h₂ : c = (a / b) * d := by rw [h]; field_simp
-  rw [h₁, h₂]
-  exact mul_le_mul_iff_right₀ hpos
+/-- `(cos α - cos β) sin a sin b sin c = sin (a - b) (cos (a + b) - cos c)`, from the law of
+cosines at the vertices `x` and `y`. -/
+private lemma cos_alpha_sub_cos_beta (T : SphericalTriangle) :
+    (Real.cos T.alpha - Real.cos T.beta) * (Real.sin T.a * Real.sin T.b * Real.sin T.c) =
+      Real.sin (T.a - T.b) * (Real.cos (T.a + T.b) - Real.cos T.c) := by
+  obtain ⟨sa, sb, sc, -⟩ := sin_pos T
+  have ca := cos_gamma_eq_div T.cycle
+  have cb := cos_gamma_eq_div T.cycle.cycle
+  change Real.cos T.alpha = (Real.cos T.a - Real.cos T.b * Real.cos T.c) /
+    (Real.sin T.b * Real.sin T.c) at ca
+  change Real.cos T.beta = (Real.cos T.b - Real.cos T.c * Real.cos T.a) /
+    (Real.sin T.c * Real.sin T.a) at cb
+  have hα : Real.cos T.alpha * (Real.sin T.b * Real.sin T.c) =
+      Real.cos T.a - Real.cos T.b * Real.cos T.c := by
+    rw [ca]; field_simp
+  have hβ : Real.cos T.beta * (Real.sin T.c * Real.sin T.a) =
+      Real.cos T.b - Real.cos T.c * Real.cos T.a := by
+    rw [cb]; field_simp
+  rw [Real.sin_sub, Real.cos_add]
+  linear_combination Real.sin T.a * hα - Real.sin T.b * hβ -
+    Real.sin T.a * Real.cos T.a * Real.sin_sq_add_cos_sq T.b +
+    Real.sin T.b * Real.cos T.b * Real.sin_sq_add_cos_sq T.a
 
-/-- If no angle of a spherical triangle is obtuse, then `a ≤ b` if and only if `α ≤ β`. -/
-theorem a_le_b_iff_alpha_le_beta (T : SphericalTriangle)
-    (hα : T.alpha ≤ Real.pi / 2) (hβ : T.beta ≤ Real.pi / 2)
-    (hγ : T.gamma ≤ Real.pi / 2) : T.a ≤ T.b ↔ T.alpha ≤ T.beta := by
-  obtain ⟨ha, hb, -⟩ := sides_le_pi_div_two_of_angles_le_pi_div_two T hα hβ hγ
-  obtain ⟨sa, -, -, sα, sβ, -⟩ := sin_pos T
-  have hs := sin_div_sin_eq T
-  have sin_domain : ∀ t : ℝ, 0 ≤ t → t ≤ Real.pi / 2 →
-      t ∈ Set.Icc (-(Real.pi / 2)) (Real.pi / 2) := fun t _ hu ↦
-    ⟨by linarith [Real.pi_pos], hu⟩
-  exact (Real.strictMonoOn_sin.le_iff_le (sin_domain _ (angle_nonneg _ _) ha)
-      (sin_domain _ (angle_nonneg _ _) hb)).symm.trans
-    ((positive_ratio_order _ _ _ _ sa sα sβ hs.1).trans
-      (Real.strictMonoOn_sin.le_iff_le (sin_domain _ (sphericalAngle_mem_Icc _ _ _).1 hα)
-        (sin_domain _ (sphericalAngle_mem_Icc _ _ _).1 hβ)))
+/-- `cos (a + b) < cos c`, since `c < a + b` and `a + b + c < 2π`. -/
+private lemma cos_add_lt_cos (T : SphericalTriangle) :
+    Real.cos (T.a + T.b) < Real.cos T.c := by
+  obtain ⟨sa, sb, sc, -⟩ := sin_pos T
+  have ha0 : 0 < T.a := (side_mem_Ioo sa).1
+  have haπ : T.a < Real.pi := (side_mem_Ioo sa).2
+  have hb0 : 0 < T.b := (side_mem_Ioo sb).1
+  have hbπ : T.b < Real.pi := (side_mem_Ioo sb).2
+  have hc0 : 0 < T.c := (side_mem_Ioo sc).1
+  have hcπ : T.c < Real.pi := (side_mem_Ioo sc).2
+  have htri := strict_angle_triangle T.x T.z T.y (by
+    rw [← EuclideanSpace.cross_anticomm T.y T.z, inner_neg_right]
+    exact neg_ne_zero.mpr T.positive.ne')
+  have h1 : angle T.x T.z = T.b := angle_comm _ _
+  have h2 : angle T.z T.y = T.a := angle_comm _ _
+  have h3 : angle T.x T.y = T.c := rfl
+  rw [h1, h2, h3] at htri
+  have hsum : T.a + T.b + T.c < 2 * Real.pi := by
+    have h := pi_lt_alpha_add_beta_add_gamma T.polar
+    obtain ⟨p1, p2, p3⟩ := polar_angles T
+    linarith
+  have hs1 : 0 < Real.sin ((T.a + T.b + T.c) / 2) :=
+    Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
+  have hs2 : 0 < Real.sin ((T.a + T.b - T.c) / 2) :=
+    Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
+  have h := Real.cos_sub_cos (T.a + T.b) T.c
+  nlinarith [mul_pos hs1 hs2]
 
-/-- If no angle of a spherical triangle is obtuse, the sides and the angles are in the same order:
-`a ≤ b ≤ c` if and only if `α ≤ β ≤ γ`. -/
-theorem sides_le_iff_angles_le_of_angles_le_pi_div_two (T : SphericalTriangle)
-    (hα : T.alpha ≤ Real.pi / 2) (hβ : T.beta ≤ Real.pi / 2)
-    (hγ : T.gamma ≤ Real.pi / 2) :
+/-- **The longer side faces the larger angle.** In a spherical triangle, `a ≤ b` if and only if
+`α ≤ β`. -/
+theorem a_le_b_iff_alpha_le_beta (T : SphericalTriangle) : T.a ≤ T.b ↔ T.alpha ≤ T.beta := by
+  obtain ⟨sa, sb, sc, -⟩ := sin_pos T
+  have ha0 : 0 < T.a := (side_mem_Ioo sa).1
+  have haπ : T.a < Real.pi := (side_mem_Ioo sa).2
+  have hb0 : 0 < T.b := (side_mem_Ioo sb).1
+  have hbπ : T.b < Real.pi := (side_mem_Ioo sb).2
+  have key := cos_alpha_sub_cos_beta T
+  have hlt := cos_add_lt_cos T
+  have hp : 0 < Real.sin T.a * Real.sin T.b * Real.sin T.c := by positivity
+  have hcos : T.alpha ≤ T.beta ↔ Real.cos T.beta ≤ Real.cos T.alpha :=
+    (Real.strictAntiOn_cos.le_iff_ge (sphericalAngle_mem_Icc _ _ _)
+      (sphericalAngle_mem_Icc _ _ _)).symm
+  rw [hcos]
+  constructor
+  · intro hab
+    have hs : Real.sin (T.a - T.b) ≤ 0 :=
+      Real.sin_nonpos_of_nonpos_of_neg_pi_le (by linarith) (by linarith)
+    have h1 : 0 ≤ Real.sin (T.a - T.b) * (Real.cos (T.a + T.b) - Real.cos T.c) :=
+      mul_nonneg_of_nonpos_of_nonpos hs (by linarith)
+    rw [← key] at h1
+    nlinarith
+  · intro hc
+    by_contra hab
+    have hs : 0 < Real.sin (T.a - T.b) :=
+      Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
+    have h1 : Real.sin (T.a - T.b) * (Real.cos (T.a + T.b) - Real.cos T.c) < 0 :=
+      mul_neg_of_pos_of_neg hs (by linarith)
+    rw [← key] at h1
+    nlinarith
+
+/-- In a spherical triangle, the sides and the angles are in the same order: `a ≤ b ≤ c` if and
+only if `α ≤ β ≤ γ`. -/
+theorem sides_le_iff_angles_le (T : SphericalTriangle) :
     (T.a ≤ T.b ∧ T.b ≤ T.c) ↔ (T.alpha ≤ T.beta ∧ T.beta ≤ T.gamma) :=
-  and_congr (a_le_b_iff_alpha_le_beta T hα hβ hγ) (a_le_b_iff_alpha_le_beta T.cycle hβ hγ hα)
+  and_congr (a_le_b_iff_alpha_le_beta T) (a_le_b_iff_alpha_le_beta T.cycle)
 
 /-- If `γ = π / 2`, then `α` and `β` are both acute if and only if the three sides are all less
 than `π / 2`. -/
@@ -687,27 +741,27 @@ private lemma inner_vec3 (a b c d e f : ℝ) :
   simp [EuclideanSpace.inner_eq_ofLp_dotProduct]
   ring
 
-/-- Given reals `a`, `b`, `c` with `c ^ 2 < 1` and `1 + 2abc - a ^ 2 - b ^ 2 - c ^ 2 > 0`, there is
-a spherical triangle with `⟪y, z⟫ = a`, `⟪z, x⟫ = b` and `⟪x, y⟫ = c`. -/
-theorem exists_inner_eq_of_gram_pos (a b c : ℝ) (hc : c ^ 2 < 1)
-    (hdet : 0 < 1 + 2 * a * b * c - a ^ 2 - b ^ 2 - c ^ 2) :
-    ∃ T : SphericalTriangle, ⟪T.y, T.z⟫ = a ∧ ⟪T.z, T.x⟫ = b ∧ ⟪T.x, T.y⟫ = c := by
-  let s := Real.sqrt (1 - c ^ 2)
-  let d := Real.sqrt (1 + 2 * a * b * c - a ^ 2 - b ^ 2 - c ^ 2)
+/-- Given reals `p`, `q`, `r` with `r ^ 2 < 1` and `1 + 2pqr - p ^ 2 - q ^ 2 - r ^ 2 > 0`, there is
+a spherical triangle with `⟪y, z⟫ = p`, `⟪z, x⟫ = q` and `⟪x, y⟫ = r`. -/
+theorem exists_inner_eq_of_gram_pos (p q r : ℝ) (hc : r ^ 2 < 1)
+    (hdet : 0 < 1 + 2 * p * q * r - p ^ 2 - q ^ 2 - r ^ 2) :
+    ∃ T : SphericalTriangle, ⟪T.y, T.z⟫ = p ∧ ⟪T.z, T.x⟫ = q ∧ ⟪T.x, T.y⟫ = r := by
+  let s := Real.sqrt (1 - r ^ 2)
+  let d := Real.sqrt (1 + 2 * p * q * r - p ^ 2 - q ^ 2 - r ^ 2)
   have hs : 0 < s := Real.sqrt_pos.mpr (sub_pos.mpr hc)
   have hd : 0 < d := Real.sqrt_pos.mpr hdet
-  have hs₂ : s ^ 2 = 1 - c ^ 2 := Real.sq_sqrt (sub_pos.mpr hc).le
-  have hd₂ : d ^ 2 = 1 + 2 * a * b * c - a ^ 2 - b ^ 2 - c ^ 2 :=
+  have hs₂ : s ^ 2 = 1 - r ^ 2 := Real.sq_sqrt (sub_pos.mpr hc).le
+  have hd₂ : d ^ 2 = 1 + 2 * p * q * r - p ^ 2 - q ^ 2 - r ^ 2 :=
     Real.sq_sqrt hdet.le
-  have hnormz : ‖(!₂[b, (a - b * c) / s, d / s] : V3)‖ = 1 := by
+  have hnormz : ‖(!₂[q, (p - q * r) / s, d / s] : V3)‖ = 1 := by
     apply (sq_eq_sq₀ (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 1)).mp
     rw [norm_vec3_sq]
     field_simp
     nlinarith [hs₂, hd₂]
   let T : SphericalTriangle :=
     { x := !₂[1, 0, 0]
-      y := !₂[c, s, 0]
-      z := !₂[b, (a - b * c) / s, d / s]
+      y := !₂[r, s, 0]
+      z := !₂[q, (p - q * r) / s, d / s]
       norm_x := by
         apply (sq_eq_sq₀ (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 1)).mp
         norm_num [norm_vec3_sq]
@@ -720,13 +774,13 @@ theorem exists_inner_eq_of_gram_pos (a b c : ℝ) (hc : c ^ 2 < 1)
         simpa [EuclideanSpace.inner_eq_ofLp_dotProduct, EuclideanSpace.cross_apply, cross_apply,
           Matrix.vec3_dotProduct] using mul_pos hs (div_pos hd hs) }
   refine ⟨T, ?_, ?_, ?_⟩
-  · change ⟪(!₂[c, s, 0] : V3), !₂[b, (a - b * c) / s, d / s]⟫ = a
+  · change ⟪(!₂[r, s, 0] : V3), !₂[q, (p - q * r) / s, d / s]⟫ = p
     rw [inner_vec3]
     field_simp
     ring
-  · change ⟪(!₂[b, (a - b * c) / s, d / s] : V3), !₂[1, 0, 0]⟫ = b
+  · change ⟪(!₂[q, (p - q * r) / s, d / s] : V3), !₂[1, 0, 0]⟫ = q
     simp [inner_vec3]
-  · change ⟪(!₂[1, 0, 0] : V3), !₂[c, s, 0]⟫ = c
+  · change ⟪(!₂[1, 0, 0] : V3), !₂[r, s, 0]⟫ = r
     simp [inner_vec3]
 
 private lemma prescribed_angles_gram_positive (alpha beta gamma : ℝ)
@@ -811,7 +865,7 @@ private lemma isometry_tangent (f : V3 ≃ₗᵢ[ℝ] V3) (x y : V3) :
   simp [sphereTangent, f.inner_map_map]
 
 /-- Congruent spherical triangles have the same angles. -/
-theorem Congruent.angles_eq (T U : SphericalTriangle) (h : Congruent T U) :
+theorem Congruent.angles_eq {T U : SphericalTriangle} (h : Congruent T U) :
     T.alpha = U.alpha ∧ T.beta = U.beta ∧ T.gamma = U.gamma := by
   obtain ⟨f, hx, hy, hz⟩ := h
   have angle_map (x y z : V3) : sphericalAngle (f x) (f y) (f z) = sphericalAngle x y z := by
@@ -904,7 +958,7 @@ private lemma sides_determine_gram (T U : SphericalTriangle)
 theorem congruent_iff_angles_eq (T U : SphericalTriangle) :
     Congruent T U ↔ T.alpha = U.alpha ∧ T.beta = U.beta ∧ T.gamma = U.gamma := by
   constructor
-  · exact Congruent.angles_eq T U
+  · exact Congruent.angles_eq
   · rintro ⟨hα, hβ, hγ⟩
     obtain ⟨ha, hb, hc⟩ := angles_determine_sides T U hα hβ hγ
     have hg := sides_determine_gram T U ha hb hc

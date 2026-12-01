@@ -67,10 +67,18 @@ example (T U : SphericalTriangle) (h : T.alpha = U.alpha ∧ T.beta = U.beta ∧
     T.Congruent U :=
   (T.congruent_iff_angles_eq U).2 h
 
--- With non-obtuse angles, the longer side faces the larger angle.
-example (T : SphericalTriangle) (hα : T.alpha ≤ Real.pi / 2) (hβ : T.beta ≤ Real.pi / 2)
-    (hγ : T.gamma ≤ Real.pi / 2) (h : T.a ≤ T.b) : T.alpha ≤ T.beta :=
-  (T.a_le_b_iff_alpha_le_beta hα hβ hγ).1 h
+-- The longer side faces the larger angle, with no hypothesis on the angles.
+example (T : SphericalTriangle) (h : T.a ≤ T.b) : T.alpha ≤ T.beta :=
+  T.a_le_b_iff_alpha_le_beta.1 h
+
+-- The sides and the angles are in the same order.
+example (T : SphericalTriangle) (h : T.alpha ≤ T.beta ∧ T.beta ≤ T.gamma) :
+    T.a ≤ T.b ∧ T.b ≤ T.c :=
+  T.sides_le_iff_angles_le.2 h
+
+-- Congruent triangles have equal angles, by dot notation on the congruence.
+example (T U : SphericalTriangle) (h : T.Congruent U) : T.alpha = U.alpha :=
+  h.angles_eq.1
 
 -- A triangle with pairwise orthogonal vertices.
 example : ∃ T : SphericalTriangle, ⟪T.y, T.z⟫ = 0 ∧ ⟪T.z, T.x⟫ = 0 ∧ ⟪T.x, T.y⟫ = 0 :=
