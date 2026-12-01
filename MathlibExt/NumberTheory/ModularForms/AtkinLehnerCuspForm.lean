@@ -229,9 +229,11 @@ theorem petersson_atkinLehner_atkinLehner (W : AtkinLehnerDatum N Q)
   rw [petersson_eq_integral, petersson_eq_integral, hpt]
   exact (setIntegral_gammaFundamentalSet_comp_smul hneg hneg W.alGL
     (fun γ hγ => W.exists_alGL_mul_mapGL_eq hγ) (fun δ hδ => W.exists_mapGL_mul_alGL_eq hδ)
-    fun δ hδ τ => petersson_smul_eq_of_slash_eq
-      (SlashInvariantFormClass.slash_action_eq f _ (Subgroup.mem_map_of_mem _ hδ))
-      (SlashInvariantFormClass.slash_action_eq g _ (Subgroup.mem_map_of_mem _ hδ)) τ).symm
+    fun δ hδ τ => by
+      rw [← UpperHalfPlane.petersson_slash_SL, ModularForm.SL_slash, ModularForm.SL_slash]
+      exact congrArg (fun φ => φ τ) (congrArg₂ (UpperHalfPlane.petersson 2)
+        (SlashInvariantFormClass.slash_action_eq f _ (Subgroup.mem_map_of_mem _ hδ))
+        (SlashInvariantFormClass.slash_action_eq g _ (Subgroup.mem_map_of_mem _ hδ)))).symm
 
 end CuspForm
 
