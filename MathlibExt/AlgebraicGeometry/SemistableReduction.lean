@@ -57,8 +57,7 @@ abbrev splitTorus (r : ℕ) : Over (Spec (.of k)) :=
 variable {k}
 
 /-- A torus over a field `k`: a group scheme `T` over `k` whose base change to an algebraic
-closure `k̄` of `k` is isomorphic, as a group scheme, to a split torus `Spec k̄[ℤʳ]`. Such a `T`
-is affine, since affineness descends along the faithfully flat `Spec k̄ → Spec k`. -/
+closure `k̄` of `k` is isomorphic, as a group scheme, to a split torus `Spec k̄[ℤʳ]`. -/
 def IsTorus (T : Over (Spec (.of k))) [GrpObj T] : Prop :=
   ∃ (r : ℕ) (e : (Over.pullback (Spec.map (CommRingCat.ofHom
       (algebraMap k (AlgebraicClosure k))))).obj T ≅ splitTorus (AlgebraicClosure k) r),
