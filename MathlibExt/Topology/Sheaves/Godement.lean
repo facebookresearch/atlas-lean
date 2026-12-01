@@ -23,16 +23,18 @@ is flasque because a family extends by zero, and the map sending a section of `F
 of germs embeds `F` into it.
 
 Together with `MathlibExt/Topology/Sheaves/FlasqueAcyclic.lean` this gives a canonical flasque
-resolution: the Godement complex `F ↪ God F ↠ God F / F` is short exact with flasque middle term,
-and when it is surjective on global sections it is a dimension-shifting resolution in the sense
-of `FlasqueShiftResolution`.
+resolution: the Godement complex `F ↪ God F ↠ God F / F`, and more generally the `n`-th complex
+`Kₙ ↪ God Kₙ ↠ God Kₙ / Kₙ` of the Godement tower (`K₀ = F`, `Kₙ₊₁ = God Kₙ / Kₙ`), is short exact
+with flasque middle term, and when these complexes are surjective on global sections at every
+stage they form a dimension-shifting resolution in the sense of `FlasqueShiftResolution`.
 
 ## Main definitions
 
 * `MathlibExt.Topology.Sheaves.godementSheaf`: the sheaf of discontinuous sections of the stalk
   space.
 * `MathlibExt.Topology.Sheaves.godementUnit`: the embedding of `F` into it by germs.
-* `MathlibExt.Topology.Sheaves.godementComplex`: the short complex `F ↪ God F ↠ God F / F`.
+* `MathlibExt.Topology.Sheaves.godementComplex`: the `n`-th short complex
+  `Kₙ ↪ God Kₙ ↠ God Kₙ / Kₙ` of the Godement tower, which for `n = 0` is `F ↪ God F ↠ God F / F`.
 
 ## Main results
 
@@ -197,7 +199,9 @@ noncomputable def godementStage
   | 0 => F
   | n + 1 => cokernel (godementUnit (godementStage F n))
 
-/-- The short complex `F ↪ God F ↠ God F / F`. -/
+/-- The `n`-th Godement short complex `Kₙ ↪ God Kₙ ↠ God Kₙ / Kₙ`, where
+`Kₙ = godementStage F n`; its third term is `godementStage F (n + 1)`, and for `n = 0` it is
+`F ↪ God F ↠ God F / F`. -/
 noncomputable def godementComplex
     (F : CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) (n : ℕ) :
     ShortComplex (CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) :=
@@ -214,7 +218,7 @@ private theorem godementComplex_X₃
     (godementComplex F n).X₃ = godementStage F (n + 1) :=
   rfl
 
-/-- That short complex is short exact. -/
+/-- The `n`-th Godement short complex `godementComplex F n` is short exact. -/
 theorem godementComplex_shortExact
     (F : CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) (n : ℕ) :
     (godementComplex F n).ShortExact := by
@@ -223,7 +227,7 @@ theorem godementComplex_shortExact
     inferInstanceAs (Epi (cokernel.π (godementUnit (godementStage F n))))
   exact { exact := ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel _) }
 
-/-- Its middle term is flasque. -/
+/-- The middle term `God Kₙ` of the `n`-th Godement short complex is flasque. -/
 theorem godementComplex_isFlasque_middle
     (F : CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) (n : ℕ) :
     TopCat.Sheaf.IsFlasque (godementComplex F n).X₂ :=
@@ -243,8 +247,8 @@ theorem godementGammaSurjective_of_isFlasque_stage
       (godementComplex_shortExact F n)
   exact (AddCommGrpCat.epi_iff_surjective _).mp hepi
 
-/-- The Godement complex provides a flasque shift resolution when it is surjective on global
-sections. -/
+/-- The Godement complexes form a flasque shift resolution of `F` when every `godementComplex F n`
+is surjective on global sections. -/
 theorem flasqueShiftResolution_of_godementGammaSurjective
     (F : CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})
     (hΓ : ∀ n, Function.Surjective ((godementComplex F n).g.hom.app
@@ -253,7 +257,8 @@ theorem flasqueShiftResolution_of_godementGammaSurjective
   ⟨godementComplex F, godementComplex_shortExact F, rfl,
     fun n => godementComplex_X₃ F n, godementComplex_isFlasque_middle F, hΓ⟩
 
-/-- The same, from flasqueness of the successive Godement stages. -/
+/-- The Godement complexes form a flasque shift resolution of `F` when `godementComplex F 0` is
+surjective on global sections and every later stage `godementStage F (n + 1)` is flasque. -/
 theorem flasqueShiftResolution_of_godementStageZero_and_flasqueStages
     (F : CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})
     (h₀ : Function.Surjective ((godementComplex F 0).g.hom.app
@@ -279,7 +284,7 @@ theorem isFlasque_godementStage
       (by simpa [godementComplex_X₁] using ih) (godementComplex_isFlasque_middle F n)
     simpa [godementComplex_X₃] using h₃
 
-/-- **The Godement tower is a flasque resolution of a flasque sheaf.** -/
+/-- **A flasque sheaf admits a flasque shift resolution**, given by its Godement tower. -/
 theorem flasqueShiftResolution_of_isFlasque
     (F : CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})
     [TopCat.Sheaf.IsFlasque F] : FlasqueShiftResolution (X := X) F :=

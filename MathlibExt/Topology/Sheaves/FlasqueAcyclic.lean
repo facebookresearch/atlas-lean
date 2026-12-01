@@ -114,7 +114,7 @@ noncomputable def deltaAddEquivOfAcyclicMiddle (hS : S.ShortExact) {n : ℕ} (hn
 
 variable {T : C}
 
-/-- The degree-zero connecting map: the sections of `X₃` over a terminal open set, identified with
+/-- The degree-zero connecting map: the sections of `X₃` over a terminal object `T`, identified with
 `H⁰(X₃)`, mapped to `H¹(X₁)`. -/
 noncomputable def deltaZero (hS : S.ShortExact) (hT : Limits.IsTerminal T) :
     ↥(S.X₃.obj.obj (Opposite.op T)) →+ Sheaf.H S.X₁ 1 :=
@@ -132,7 +132,7 @@ theorem deltaZero_surjective (hS : S.ShortExact) (hT : Limits.IsTerminal T)
   change Sheaf.H.δ hS 0 1 rfl ((Sheaf.H.equiv₀ S.X₃ hT).symm ((Sheaf.H.equiv₀ S.X₃ hT) x₃)) = y
   rw [AddEquiv.symm_apply_apply]; exact hx₃
 
-/-- A section of `X₃` over a terminal open set is killed by the connecting map exactly when it is
+/-- A section of `X₃` over a terminal object `T` is killed by the connecting map exactly when it is
 the image of a section of `X₂`. -/
 theorem mem_ker_deltaZero_iff (hS : S.ShortExact) (hT : Limits.IsTerminal T)
     (x : ↥(S.X₃.obj.obj (Opposite.op T))) :
@@ -155,7 +155,7 @@ theorem mem_ker_deltaZero_iff (hS : S.ShortExact) (hT : Limits.IsTerminal T)
     exact delta_apply_map_zero hS _
 
 /-- With the middle term acyclic in degree `1`, `H¹(X₁)` is the quotient of the sections of `X₃`
-over a terminal open set by the kernel of the connecting map, which by `mem_ker_deltaZero_iff` is
+over a terminal object `T` by the kernel of the connecting map, which by `mem_ker_deltaZero_iff` is
 the range of `S.g` on those sections. -/
 noncomputable def sheafHOneAddEquivQuotientSections (hS : S.ShortExact)
     (hT : Limits.IsTerminal T) (hA : Subsingleton (Sheaf.H S.X₂ 1)) :
@@ -186,7 +186,7 @@ private theorem injectiveShortComplex_X₂
     (injectiveShortComplex F).X₂ = Injective.under F :=
   rfl
 
-/-- That short complex is short exact. -/
+/-- The short complex `injectiveShortComplex F`, `F ↪ I ↠ I/F`, is short exact. -/
 theorem injectiveShortComplex_shortExact
     (F : CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) :
     (injectiveShortComplex F).ShortExact := by
@@ -233,8 +233,8 @@ section FreeSheaf
 
 variable (W : TopologicalSpace.Opens X) (G : (TopologicalSpace.Opens X)ᵒᵖ ⥤ AddCommGrpCat.{u})
 
-/-- The free abelian sheaf on the sections over an open set, used to represent sections of a sheaf
-as morphisms out of it. -/
+/-- The sheafification `ℤ_W` of the free abelian presheaf on `yoneda.obj W`, for an open set `W`;
+morphisms out of it represent sections over `W` (`repHomEquiv`). -/
 noncomputable def repSheaf (W : TopologicalSpace.Opens X) :
     CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u} :=
   (presheafToSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}).obj
@@ -279,8 +279,8 @@ private theorem freeYoneda_map_of_id' {V W : TopologicalSpace.Opens X} (f : V �
   rw [FreeAbelianGroup.lift_apply_of]
   simp
 
-/-- Sections of the free presheaf over `U`, as morphisms of presheaves out of the representing
-object. -/
+/-- Morphisms of presheaves from the free abelian presheaf on `yoneda.obj W` (the representing
+object) to `G` correspond to sections of `G` over `W`. -/
 noncomputable def presheafSectionEquiv :
     (((yoneda.obj W) ⋙ AddCommGrpCat.free) ⟶ G) ≃ ↥(G.obj (Opposite.op W)) where
   toFun α := α.app (Opposite.op W) (FreeAbelianGroup.of (𝟙 W))
@@ -305,7 +305,8 @@ noncomputable def presheafSectionEquiv :
 
 variable (F : CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})
 
-/-- Sections of `F` over `U` correspond to morphisms from the representing free sheaf into `F`. -/
+/-- Sections of `F` over `W` correspond to morphisms from the representing sheaf `repSheaf W`
+into `F`. -/
 noncomputable def repHomEquiv (W : TopologicalSpace.Opens X) :
     (repSheaf (X := X) W ⟶ F) ≃ ↥(F.obj.obj (Opposite.op W)) :=
   ((sheafificationAdjunction (Opens.grothendieckTopology X) AddCommGrpCat.{u}).homEquiv
@@ -382,7 +383,8 @@ private theorem freeAbelianGroup_map_injective {α β : Type u} {φ : α → β}
     rwa [Finsupp.mapDomain_apply_of_injective hφ, Finsupp.mapDomain_apply_of_injective hφ] at ha
   exact (FreeAbelianGroup.equivFinsupp α).injective h3
 
-/-- That morphism is a monomorphism. -/
+/-- The morphism `repMap f` of representing sheaves induced by an inclusion of open sets is a
+monomorphism. -/
 theorem repMap_mono {V W : TopologicalSpace.Opens X} (f : V ⟶ W) :
     Mono (repMap (X := X) f) := by
   have hcomp : ∀ (A : (TopologicalSpace.Opens X)ᵒᵖ),
