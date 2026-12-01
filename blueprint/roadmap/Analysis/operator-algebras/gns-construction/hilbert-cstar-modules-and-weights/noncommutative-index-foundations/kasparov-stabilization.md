@@ -59,3 +59,6 @@ The graded projection realization is a separate characteristic result.
 
 - Bruce Blackadar, *K-Theory for Operator Algebras*.
 - Nigel Higson and John Roe, *Analytic K-Homology*.
+
+Edition, passage and scope details are recorded in the
+[source inventory](../../../../../../sources/functional-analysis-operator-k-foundations.md#stabilization-scope).

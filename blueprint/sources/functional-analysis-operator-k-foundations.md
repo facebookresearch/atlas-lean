@@ -6,10 +6,12 @@ Its advanced KK continuation is tracked by
 [the NCG/KK roadmap](https://github.com/facebookresearch/atlas-lean/issues/4300).
 The articles state mathematics; this note records implementation scope.
 
-The inspected Atlas baseline is Main
-ac6f9d76c24a9031d81fedf669b787af3c16a8af. Existence of a source declaration
-or an article at that baseline is not a new assertion that its proof,
-compiled prerequisites or current graph status have been verified here.
+The implementation inventory uses Atlas Main
+ac6f9d76c24a9031d81fedf669b787af3c16a8af. The graph layout and annotation record were read from the published
+PR14034 revision
+b60a5b50e59ddad46730b6873de27bdabd138acf, based on the module/weight
+graph PR14030. The graph adds ten mathematical task nodes and one folder
+annotation; it adds no Lean declaration or proof-status change.
 
 ## Existing mathematics to reuse
 
@@ -35,7 +37,7 @@ the given coefficient and carrier norms. Main's standard module and
 ungraded completed interior tensor are actual constructions. The
 grading of a coefficient algebra, a module, adjointable operators and
 compact operators is already explicit in Main. The graded completed
-tensor, countability and creation-operator requirements of the proposed
+tensor, countability and creation-operator requirements of the graded-tensor
 page extend those inputs.
 
 The actual cone of a C-star algebra and its evaluation map are also
@@ -76,7 +78,7 @@ The source files and existing article paths are bound to the pinned Atlas
 revision. No current Lean declaration is given a second planned page merely
 because its canonical graph linkage needs attention.
 
-## The ten proposed gaps
+## The ten mathematical task nodes
 
 1. Atkinson: both compact-error equations for rectangular Hilbert-space
    operators, including zero and nonseparable spaces.
@@ -99,9 +101,36 @@ because its canonical graph linkage needs attention.
 10. Connections: both typed creation-operator compact errors and their
     norm-continuous path form.
 
-Atkinson and Busby reconstruction are precise theorem proposals. The
-other eight retain not_ready expansion proposals: their replacement
-leaves must separate definitions, quotient/descent laws and comparisons.
+Atkinson and Busby reconstruction are theorem task nodes. The other eight
+carry the not_ready expansion marker, separating definitions,
+quotient/descent laws and comparisons before dispatch to formalization.
+
+## Materialized articles and stable IDs
+
+All ten mathematical articles and the folder page have one annotation in
+blueprint/links/Analysis.jsonl. They are nested at
+blueprint/roadmap/Analysis/operator-algebras/gns-construction/
+hilbert-cstar-modules-and-weights/noncommutative-index-foundations/.
+The file names in this table are relative to that folder.
+
+| File | Article ID | Kind | Expansion marker |
+| --- | --- | --- | --- |
+| atkinson-compact-parametrix.md | af_ab970bfba5750bcd08477e6f | theorem | — |
+| cstar-tensor-products.md | af_10bceb97f51a6f0a5bc71a16 | def | not_ready |
+| full-and-reduced-crossed-products.md | af_412f8ef89e3e1b0b29ff2087 | def | not_ready |
+| busby-reconstruction.md | af_299928774b5d4f5c92737720 | theorem | — |
+| stable-idempotents-and-relative-k0.md | af_9e52a6d67c0f154e1a63e2f1 | def | not_ready |
+| stable-invertible-homotopy-k1.md | af_8cf6c5e44f8ed6f8856773a5 | def | not_ready |
+| graded-interior-tensor-product.md | af_7c8b63c80558f722648c31c3 | def | not_ready |
+| kasparov-stabilization.md | af_3562a79cccf06a681e068ea2 | theorem | not_ready |
+| kasparov-homotopy-and-operator-k-homology.md | af_553d45cd4a723bf9da4d47e7 | def | not_ready |
+| kasparov-connections.md | af_0303e2ad9b55fe74144d8aaa | theorem | not_ready |
+| README.md | af_b2a8b253653e94159d987be8 | — | — |
+
+The folder row has no declaration kind. The two theorem nodes without
+an expansion marker remain mathematical tasks; the table does not claim that their statements or proofs are in
+Lean. The eight expansion markers and all existing annotation fields are
+preserved by this source update.
 
 ## Source conventions that affect scope
 
@@ -136,6 +165,86 @@ Kasparov connections. The articles use broad book references.
   tensor after coefficient unitization. It is not a formula on arbitrary
   balanced D-tensors when F2 only commutes modulo compacts.
 
+## Verified passages and scope
+
+The exact passage evidence below uses Bruce Blackadar, *K-Theory for
+Operator Algebras*, second edition, Cambridge University Press, 1998,
+Mathematical Sciences Research Institute Publications 5. The roadmap
+articles keep their broad book references; this inventory records the
+edition, passage and any deduction used by a precise statement.
+
+### Atkinson scope
+
+Blackadar's paragraph 12.2.4 supplies the Calkin/Fredholm context: elements
+of a stable multiplier algebra whose quotient image is invertible are
+called generalized Fredholm operators. That paragraph is not the full
+rectangular kernel/cokernel theorem stated by the Atlas article.
+
+The article uses the classical compact-parametrix formulation with its
+Hilbert-space scope made explicit. Its scope is supported by the exact
+Atlas Riesz–Schauder kernel, closed-range, compact-adjoint and orthogonal
+kernel pages linked under its proof prerequisites:
+
+- For a Fredholm T, restrict T to the orthogonal complement of its
+  finite-dimensional kernel and invert it onto its closed range. Extend
+  that inverse by zero on the finite-dimensional orthogonal cokernel.
+  The two parametrix errors are the negative finite-rank projections.
+- Conversely, compact errors I−ST and I−TS make ker T and ker T* finite
+  dimensional by the compact-eigenspace argument. On (ker T)⊥, a unit
+  sequence with T x_n tending to zero would have a convergent subsequence
+  because x_n=(I−ST)x_n+STx_n. Its limit would be a nonzero vector in
+  both ker T and its orthogonal complement. This proves the required
+  lower bound and closed range, and the orthogonal-adjoint formula gives
+  the finite-dimensional cokernel.
+
+These arguments use Hilbert orthogonal complements and compactness, not a
+countable basis. The rectangular and nonseparable cases are the
+article's explicit formulation justified by these kernel and compactness
+arguments. The endomorphism case is the two-sided inverse equation in
+the Calkin quotient.
+
+If both spaces are finite dimensional, every operator and identity is
+compact and S=0 gives both errors. This includes the two zero spaces. If
+one space is zero and the other infinite dimensional, both the Fredholm
+criterion and the compact-parametrix criterion fail. These cases explain
+the zero-algebra quotient convention without adding a nontriviality
+assumption. Higson–Roe remains a general background reference; the scope
+evidence here is the verified Blackadar context and the named Atlas
+prerequisites.
+
+### Busby scope
+
+Blackadar's Definition 15.2.1 constructs the Busby invariant from the
+ideal action E→M(B). Definition 15.3.1 gives the pullback, and Example
+15.3.2(a) states that any short exact extension is naturally isomorphic to
+the pullback of A and M(B) along its Busby map and the multiplier quotient.
+The article writes the two coordinates in the order (M(B),A); the product
+coordinate permutation gives the same pullback. The fixed-endpoint strong
+isomorphism convention is the first equivalence in paragraph 15.4.
+
+The reconstruction passage imposes no essential-ideal hypothesis.
+Essentiality in the preceding ideal-action discussion concerns whether
+E→M(B) alone is injective. For the combined map e↦(λ_E(e),p(e)), an
+element in its kernel lies in the included B and has zero multiplier
+image, hence is zero. For surjectivity, lift a∈A to e∈E and correct e by
+the element of B represented by m−λ_E(e). This gives the prescribed
+pullback pair (m,a) without essentiality or a countability assumption.
+
+The zero-ideal case is explicit in the article: M(0)=Q(0)=0, the pullback
+is {0}×A, and the extension quotient is an isomorphism. This is a direct
+case of the reconstruction equations, not an extra hypothesis on the
+printed example.
+
+### Stabilization scope
+
+Blackadar's Theorem 13.6.2 states E⊕H_B≅H_B for a countably generated
+Hilbert B-module. Its proof reduces a nonunital coefficient algebra to
+its unitization and returns to the original B-modules; sigma-unitality
+of B is not added. The graded statement is explicitly Theorem 14.6.1,
+with E⊕Ĥ_B≅Ĥ_B as graded Hilbert B-modules. The projection realization
+in the article is the restriction of this degree-zero unitary to the
+E summand. Zero coefficients and modules satisfy the same equations.
+
 ## Current landing work and subsequent tasks
 
 [PR7628](https://github.com/facebookresearch/atlas-lean/pull/7628)
@@ -147,8 +256,8 @@ complete KK cycles, connections or products.
 [PR11958](https://github.com/facebookresearch/atlas-lean/pull/11958) are
 linked prerequisite work in the task owner's current route. An exact
 source/acceptance binding for their relevant APIs must precede credit;
-this proposal gives neither an imported theorem status nor a proof-ready
-flag to those links.
+these tracking links confer neither an imported theorem status nor a
+proof-ready flag.
 
 The next mathematical nodes after these foundations are Bott
 periodicity, exponential/index boundary maps and six-term exactness,
@@ -163,19 +272,25 @@ algebra. Likewise, the existing constructed coarse index map does not
 by itself identify its cycle presentation with native operator
 K-homology. Such comparisons must preserve the actual source relations.
 
-## Integration boundary
+## Graph integration record
 
-The norm-compatible right-module definition belongs to the preceding
-operator-algebra graph proposal. This slice links that one proposed
-page and must be based on its accepted parent or a combined reviewed
-tree. It does not duplicate the other proposal's page or claim that
-it already exists on Main.
+The canonical norm-compatible right-module definition has article ID
+af_50f6cddd31d633c756555af2 and belongs to PR14030. Its page is
+blueprint/roadmap/Analysis/operator-algebras/gns-construction/
+hilbert-cstar-modules-and-weights/norm-compatible-right-cstar-modules.md.
+The graded tensor, stabilization and Kasparov-homotopy pages link this
+one definition. They do not create another module-definition article.
 
-The proposed source layer for reusable prerequisites is MathlibExt.
-A constructor or quotient descent uses proved prerequisites, never a
-witness selected from an open assertion.
+The K-topic folder is a further-reading child of the existing
+Hilbert-module/weight topic. Its ten mathematical pages and folder
+annotation keep the eleven stable IDs listed above. The compact/Fredholm
+reading link to Atkinson follows that same article at its nested address.
+This placement keeps the operator-algebra overview at 24 children and
+adds no proof dependency through the reading link.
 
-This preparation writes Markdown and an inventory only. It creates no
-article IDs, annotations, status flags, source-index output, Lean
-declarations, Git commits or public changes. Canonical graph/task
-validation belongs to the later materialized graph tree.
+The graph contains the Markdown articles, their eleven annotation rows
+and the explicit navigation links. The reusable implementation layer is
+MathlibExt; a constructor or quotient descent uses proved prerequisites,
+never a witness selected from an open assertion. No Lean declaration,
+source-index output, generated task list or proof-status change is part
+of this graph change.
