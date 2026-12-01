@@ -16,7 +16,7 @@ $$
 \frac{d}{dt}\phi(x(t)) = x(t)^{y_i}\big(x(t)^{y_j - y_i} - \gamma_{d+1}\big)
 $$
 
-for every initial condition if and only if $\beta \in \hat\Gamma_{ij}(\kappa)$.
+for every initial condition if and only if $(\beta, \gamma_{d+1}) \in \Gamma_{ij}(\kappa)$. If moreover some steady state $c$ has $c^{y_i} > 0$, then every element of $\Gamma_{ij}(\kappa)$ has last coordinate $c^{y_j - y_i}$, so this condition is equivalent to $\beta \in \hat\Gamma_{ij}(\kappa)$, the form stated in the source's Theorems 4.2 and D.2, whose proof uses such a steady state ((C.6) of Proposition C.2). Without one, the "if" direction of that form can fail: for $X_1 \to 2X_1$, $X_2 \to 2X_2$ with $y_i = X_1$, $y_j = X_2$, $\gamma = (0, 1/\kappa_2, 0)$ and $\beta = (1, 1/\kappa_2) \in \hat\Gamma_{ij}(\kappa)$, one gets $\frac{d}{dt}\phi(x) = \kappa_1 x_1 + x_2$ rather than $x_2$.
 2. If $y_i$ and $y_j$ are distinct non-terminal complexes, the deficiency is $1$, and a steady state with $c^{y_i} \ne 0$ exists (the Shinar–Feinberg setting), then $\hat\Gamma_{ij}(\kappa) \ne \emptyset$, so a linear constrained integrator exists.
 3. $\hat\Gamma_{ij}(\kappa)$ contains $\hat\gamma + S^\perp$ for any $\hat\gamma \in \hat\Gamma_{ij}(\kappa)$, where $S$ is the stoichiometric subspace, with equality when some steady state $c$ has $c^{y_i} > 0$ and each linkage class contains exactly one terminal strong component.
 

@@ -13,12 +13,12 @@ and symmetrically for the noncompliant classes ($S^*$ gains $(1-\xi)b$ and $(\ba
 **Theorem.**
 
 1. (Global well-posedness.) For nonnegative bounded data and admissible controls, the unique local classical solution stays bounded in every $L^p(Q_t)$, $p<\infty$, and then in $L^\infty(Q_t)$ on every finite time interval; hence it exists globally in time.
-2. (Control-to-state map.) The control-to-state map $\mathcal{M}:u\mapsto y=(S,I,R,S^*,I^*,R^*)$ on $L^p$ admissible controls is Lipschitz for $p>2$, weak-to-strong continuous into $L^{\max_i p^i_s}(Q_T)^6$ for $p>\max\{2,\max_i p^i_s\}$, and Fréchet differentiable into $[L^{p/2}(Q_T)]^6$, the derivative in direction $h$ solving the linearized system $y_t-D\Delta y=F_u h+F_y y$ with zero initial data.
+2. (Control-to-state map.) The control-to-state map $\mathcal{M}:u\mapsto y=(S,I,R,S^*,I^*,R^*)$ on $L^p$ admissible controls is, for $p\ge2$, Lipschitz into $Y^6$, where $Y=W^{1,p}(0,T;L^p(\Omega))\cap L^p(0,T;W^{2,p}(\Omega))\cap C([0,T];W^{1,p}(\Omega))$; it is weak-to-strong continuous into $L^{\max_i p^i_s}(Q_T)^6$ for $p\ge\max\{2,\max_i p^i_s\}$, and Fréchet differentiable into $[L^{p/2}(Q_T)]^6$, the derivative in direction $h$ solving the linearized system $y_t-D\Delta y=F_u h+F_y y$ with zero initial data.
 3. (Existence and optimality.) For cost functionals (the source's (9))
 
 $$\mathcal{J}(y,u)=\sum_{i=1}^{m_s}\frac{\lambda_i}{p^i_s}\|p_i(y)\|^{p^i_s}_{L^{p^i_s}(Q_T)}+\sum_{i=1}^{m_c}\frac{\zeta_i}{2}\|q_i(u)\|^2_{L^2(Q_T)},$$
 
-with affine maps $p_i(y)=a_i^\top y+k_i$ of the state, affine maps $q_i(u)=c_i^\top u+l_i$ of the control, exponents $p^i_s>1$ and nonnegative weights $\lambda_i,\zeta_i$ (for example $p_1(y)=I+I^*$, total infections, and $p_2(y)=N^*$, total noncompliance), the problem $\min_u\mathcal{J}(\mathcal{M}(u),u)$ over the admissible box controls admits an optimal control $u^\circ$. If moreover $p_i(y)>0$ and $q_i(u)>0$ for all $y$, $u$ and $i$ (the source's Assumption 3.7), then $u^\circ$ satisfies a first-order optimality system: state equation, backward adjoint equation, and the variational inequality $\langle\mathcal{L}_u(y^\circ,u^\circ,\Phi^\circ),u-u^\circ\rangle\ge0$ for all admissible $u$.
+with affine maps $p_i(y)=a_i^\top y+k_i$ of the state, affine maps $q_i(u)=c_i^\top u+l_i$ of the control, exponents $p^i_s\ge1$ and nonnegative weights $\lambda_i,\zeta_i$ (for example $p_1(y)=I+I^*$, total infections, and $p_2(y)=N^*$, total noncompliance), the problem $\min_u\mathcal{J}(\mathcal{M}(u),u)$ over the admissible box controls admits an optimal control $u^\circ$. If moreover $p_i(y)\ge0$ and $q_i(u)\ge0$ for all $y$, $u$ and $i$ (the source's Assumption 3.7), then $u^\circ$ satisfies a first-order optimality system: state equation, backward adjoint equation, and the variational inequality $\langle\mathcal{L}_u(y^\circ,u^\circ,\Phi^\circ),u-u^\circ\rangle\ge0$ for all admissible $u$.
 
 ## Expansion
 

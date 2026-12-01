@@ -6,7 +6,7 @@ Let $G = (V, E, w)$ be an undirected graph on $n$ nodes with edge weights $w_{uv
 
 1. There is a polynomial-time algorithm that, for a bag $A$ with $|A| = k$, outputs a crusade $p$ from $A$ to $\emptyset$ with $\delta(A) \le z(p) \le O(\log^2 k)\,\delta(A)$.
 2. If the curing budget satisfies $r \ge \max\{\alpha\,\mathcal{W} \log^2 n,\ 8 d_{\max} \log n\}$ for a suitable absolute constant $\alpha$, a polynomial-time curing policy that cures along such a crusade drives the epidemic to extinction in expected time $O(n \log^2 n / r)$.
-3. With demographic groups $V_1,\dots,V_\ell$ ($\ell$ fixed) and checkpoints requiring each group's share among cured nodes to stay within a factor $\gamma$ of its initial share, the same $O(\log^2 k)$ approximation holds for the $\gamma$-fair impedance with one checkpoint, and a $2\gamma$-fair crusade within $O(\log^2 k)$ of the $\gamma$-fair impedance exists for doubling checkpoint sequences $\tau_i - \tau_{i-1} \ge \tau_{i-1}$.
+3. With demographic groups $V_1,\dots,V_\ell$ ($\ell$ fixed) and checkpoints requiring each group's share among cured nodes to stay within a factor $\gamma$ of its initial share, the same $O(\log^2 k)$ approximation holds for the $\gamma$-fair impedance with one checkpoint, and for doubling checkpoint sequences $\tau_i - \tau_{i-1} \ge \tau_{i-1}$ an algorithm (the source's Algorithm 2, which at each checkpoint finds a $\gamma$-fair partition by dynamic programming on a tree embedding and orders each part by recursive balanced cuts) outputs a $2\gamma$-fair crusade from $A$ to $\emptyset$ whose width is at most $O(\log^2 k)$ times the $\gamma$-fair impedance of $A$ (a bicriteria guarantee).
 
 ## Expansion
 

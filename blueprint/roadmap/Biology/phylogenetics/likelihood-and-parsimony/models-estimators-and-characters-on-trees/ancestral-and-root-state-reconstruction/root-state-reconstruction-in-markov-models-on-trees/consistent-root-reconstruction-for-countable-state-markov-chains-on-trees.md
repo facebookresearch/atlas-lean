@@ -18,7 +18,7 @@ If neither holds, there is $\epsilon>0$ with $\sup_{F_k}\mathbb{P}^\pi[F_k(X_{\p
 
 $$\mathbb{P}^\pi\bigl[F_k(X_{\partial T^k})\ne X_\rho\bigr] < \epsilon + C_0\,\Delta_\epsilon^{-2}\,q^*_\epsilon\,s + n_\epsilon\exp\bigl(-C_1\,\Delta_\epsilon^2\,|\partial T^k(s)|\bigr),$$
 
-where $C_0,C_1$ are universal constants, $n_\epsilon$ is the number of root states carrying all but $\epsilon$ of the mass of $\pi$, $q^*_\epsilon$ bounds their jump rates, and $\Delta_\epsilon$ is a total-variation separation of the corresponding rows of $\mathbf{P}_{h^*}$. Optimizing over $s$ trades off mutations near the root against the number of nearly independent lineages.
+where $C_0,C_1$ are universal constants and, with the states of $\mathcal{S}$ enumerated as $1,2,\dots$ and $q_i=-q_{ii}=\sum_{j\ne i}q_{ij}$ the jump rate of state $i$: $n_\epsilon$ is the least integer with $\sum_{i>n_\epsilon}\pi(i)<\epsilon$, $\Lambda_\epsilon=\{1,\dots,n_\epsilon\}$, $q^*_\epsilon=\max_{i\in\Lambda_\epsilon}\max(q_i,1)$, and $\Delta_\epsilon=\min_{i_1\ne i_2\in\Lambda_\epsilon}\|\mathbf{P}_{h^*}(i_1,\cdot)-\mathbf{P}_{h^*}(i_2,\cdot)\|_{\mathrm{TV}}$, which is positive by initial-state identifiability. Optimizing over $s$ trades off mutations near the root against the number of nearly independent lineages.
 
 This answers a question of Gascuel and Steel and applies to ancestral sequence reconstruction under the TKF91 insertion-deletion model.
 

@@ -12,6 +12,10 @@
 
 Since every MLLS is a subnetwork of level at most $k-1$, MLLS-reconstructibility implies level-reconstructibility (reconstructibility from all lower-level subnetworks). Every subnetwork obtained from a tree-child network by one reticulation edge deletion is again tree-child.
 
+## Depends on
+
+- [Tree-child networks](../../../classes-of-phylogenetic-networks/tree-child-networks.md)
+
 ## Expansion
 
 The proof first recovers the *blob tree* $BT(N)$ (the tree obtained by contracting each blob to a node labelled by the leaves below it): for a level-$k$ valid network a set $A \subseteq X$ labels a blob node of $BT(N)$ iff it does so in $BT(N^{mlls})$ for every MLLS. It then examines each pair of leaves $\{x,y\}$: the five local shapes in which two leaves can sit inside a tree-child blob (named $\Lambda$, $\lambda$, $A$, $H$, $\Pi$ in the source) each survive into some MLLS, and the shape on $\{x,y\}$ in $N$ is identifiable from the shapes in the MLLSs. The level-$k$ blobs are then rebuilt by reinserting reticulation edges between identified pairs, working upward from reticulated cherries. The theorem is stated for $k \ge 2$; for level-$1$ networks the source points to earlier results, which need extra hypotheses such as girth at least $5$ for reconstruction from triplets.

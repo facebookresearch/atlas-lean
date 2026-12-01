@@ -26,7 +26,7 @@ $$
 W = x - x^* \ln\frac{x}{x^*} + \sum_{i} \frac{1}{\gamma_i}\Big(y_i - y_i^* \ln\frac{y_i}{y_i^*}\Big) + \sum_j \frac{\rho_j}{\sigma_j}\Big(Z_j - Z_j^* \ln\frac{Z_j}{Z_j^*}\Big)
 $$
 
-(with the logarithmic terms dropped for zero components). The interaction terms cancel because virus–CTL interactions are antisymmetric after this weighting, leaving $\dot W = -(x - x^*)^2/x$ plus nonpositive saturation terms for the missing populations; LaSalle's invariance principle gives $x \to x^*$ and, under uniqueness and strict saturation, extinction of the missing variants and responses.
+(with the logarithmic terms dropped for zero components). The interaction terms cancel because virus–CTL interactions are antisymmetric after this weighting, leaving $\dot W = -(x - x^*)^2/(x x^*)$ plus nonpositive saturation terms for the missing populations; LaSalle's invariance principle gives $x \to x^*$ and, under uniqueness and strict saturation, extinction of the missing variants and responses.
 
 ## Sources
 

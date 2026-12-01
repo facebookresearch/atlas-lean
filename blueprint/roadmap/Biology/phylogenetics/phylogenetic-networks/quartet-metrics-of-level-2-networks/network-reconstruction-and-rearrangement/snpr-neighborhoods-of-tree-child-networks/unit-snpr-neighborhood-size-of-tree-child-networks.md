@@ -34,9 +34,13 @@ $$
 
 Every parameter and sum is computable in $O(n)$ time, so the neighborhood size of a tree-child network is computable in linear time.
 
+## Depends on
+
+- [Tree-child networks](../../../classes-of-phylogenetic-networks/tree-child-networks.md)
+
 ## Expansion
 
-First the tree-child-respecting moves are characterized: pruning a critical edge of an $r_2$, $r_3$ or triangle structure leaves a vertex without a tree child, and regrafting below certain reticulation edges creates a reticulation with a reticulation child. Counting the allowed pairs $(e,f)$ gives a sum of descendant counts. Trivial moves and redundancy sets, distinct moves yielding the same network, arise only locally around triangles, diamonds and trapezoids and from the rSPR redundancy that three SPR moves can realize one NNI; subtracting the overcount gives the exact formula. Because tree-child networks have no nontrivial leaf-fixing automorphisms, distinct edges remain distinguishable and no further identification occurs.
+First the tree-child-respecting moves are characterized: pruning a critical edge of an $r_2$, $r_3$ or triangle structure leaves a vertex without a tree child, and regrafting onto a reticulation edge can give a vertex with two reticulation children (it does when the pruned edge is itself a reticulation edge). Counting the allowed pairs $(e,f)$ gives a sum of descendant counts. Then the trivial moves (regrafting an edge to the same edge, which is trivial for every prunable edge, and moves around triangles) and the redundancy sets, sets of distinct moves yielding the same network (around triangles, diamonds and trapezoids, and the rSPR redundancy that three SPR moves can realize one NNI), are counted; subtracting the overcount gives the exact formula. Because tree-child networks have no nontrivial leaf-fixing automorphisms, distinct edges remain distinguishable and no further identification occurs.
 
 ## Sources
 
