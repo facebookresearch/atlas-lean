@@ -99,10 +99,10 @@ private def concentratedL := layered concentrated (1,63) (0,0)
 
 -- [1,64) in x-rank space takes 13 visits and 13 x probes. The six
 -- ordinary y subqueries add 65; layered adds only 13 root y probes.
-#guard concentratedO.search ≤ 91
-#guard concentratedL.search ≤ 39
-#guard concentratedO.work == concentratedO.search + 10
-#guard concentratedL.work == concentratedL.search + 10
+#guard concentratedO.search == 91
+#guard concentratedL.search == 39
+#guard concentratedO.work == 101
+#guard concentratedL.work == 49
 
 -- x-rank spans [1,2), [2,4), [4,8), [8,16) yield 0, 1, 4, 2 hits.
 -- The three equal x/y keys at x = 5 retain payload order 52,51,52;
@@ -136,13 +136,14 @@ private def missL := layered tied (1,15) (4,4)
 
 #guard missO.points.isEmpty
 #guard missL.points.isEmpty
-#guard missO.search ≤ 36
-#guard missL.search ≤ 26
+-- An empty result still incurs the search charge for visiting the relevant nodes.
+#guard missO.search == 36
+#guard missL.search == 26
 #guard missO.work == missO.search
 #guard missL.work == missL.search
 
--- Repair-only: check actual reported insertion counts against independent
--- literals, then the public work identity for both reporting paths.
+-- Check the reported insertion counts independently of the search charge,
+-- then check the public work identity for both reporting paths.
 #guard concentratedO.emitted == 10
 #guard concentratedL.emitted == 10
 #guard tiedO.emitted == 7
