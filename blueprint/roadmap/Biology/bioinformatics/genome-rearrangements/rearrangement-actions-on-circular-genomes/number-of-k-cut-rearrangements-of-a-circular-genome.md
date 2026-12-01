@@ -4,7 +4,7 @@
 
 $$\mathrm{cuts}(\alpha) = [n] \setminus \mathrm{Fix}\big([\alpha, c]\big), \qquad [\alpha, c] = \alpha^{-1}c^{-1}\alpha c,$$
 
-and it depends only on the coset $\mathcal{D}_n\alpha$. Signed inversions are exactly the rearrangements with $|\mathrm{cuts}(\alpha)| = 2$, signed transpositions those with $|\mathrm{cuts}(\alpha)| = 3$, and block interchanges (two segments swapped, with or without inverting either or both) those with $|\mathrm{cuts}(\alpha)| \in \{2, 3, 4\}$: swapping two adjacent segments and inverting both is an inversion of their union, which needs only two cuts. This follows Lemma 4.6(iii) of the journal version; the arXiv preprint prints $\{3, 4\}$ there.
+and it depends only on the coset $\mathcal{D}_n\alpha$. Signed inversions are exactly the rearrangements with $|\mathrm{cuts}(\alpha)| = 2$, signed transpositions those with $|\mathrm{cuts}(\alpha)| = 3$, while every block interchange (two segments swapped, with or without inverting either or both) has $|\mathrm{cuts}(\alpha)| \in \{2, 3, 4\}$, two exactly when both swapped adjacent segments are inverted (an inversion of their union); not every rearrangement with $4$ cuts is a block interchange. This follows Lemma 4.6(iii) of the journal version; the arXiv preprint prints $\{3, 4\}$ there.
 
 **Proposition.** For $2 \le k \le n$, the number of cosets $\mathcal{D}_n\alpha \in H_n/\mathcal{D}_n$ with $|\mathrm{cuts}(\alpha)| = k$ is
 
