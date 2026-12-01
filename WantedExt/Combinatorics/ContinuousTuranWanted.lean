@@ -45,14 +45,6 @@ public theorem_wanted opx_rotate_reflect (n : ℝ) (P : Set (ℝ × ℝ)) :
       opx n ((fun p : ℝ × ℝ => (-p.1, p.2)) '' P) = opx n P ∧
       opx n ((fun p : ℝ × ℝ => (p.1, -p.2)) '' P) = opx n P
 
-/-- **Superadditivity of the continuous Turán number.** For every set $P \subseteq \mathbb{R}^2$
-and all real numbers $m, n > 0$,
-$\operatorname{opx}(m, P) + \operatorname{opx}(n, P) \le \operatorname{opx}(m + n, P)$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 2.5
-(`integers-2024-A1-lem-2-5`). -/
-public theorem_wanted opx_superadditive (P : Set (ℝ × ℝ)) {m n : ℝ} (hm : 0 < m) (hn : 0 < n) :
-    opx m P + opx n P ≤ opx (m + n) P
 
 
 /-- **Continuity of the continuous Turán number.** For every $P \subseteq \mathbb{R}^2$, the
