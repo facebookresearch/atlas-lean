@@ -169,7 +169,8 @@ end ClockConstraint
 relation over source, action, guard, reset set and target. `ceil` is a certified
 per-clock ceiling covering every effective constant in every guard and invariant; it
 is not claimed to be the least such maximum. Guards and invariants are diagonal-free
-`ClockConstraint`s. -/
+`ClockConstraint`s. The edge relation need not be finite: only the location, action
+and clock types are. -/
 structure TimedAutomaton (Loc Act Clock : Type*) [Finite Loc] [Finite Act]
     [Finite Clock] [DecidableEq Clock] where
   /-- Initial locations (may be empty). -/
@@ -204,7 +205,7 @@ def IsInitial {Loc Act Clock : Type*} [Finite Loc] [Finite Act]
   c.1 ∈ A.initial ∧ c.2 = ClockValuation.zero Clock ∧ Valid A c
 
 /-- Delay step of duration d: same location, all clocks advance by d, and the
-invariant holds at every intermediate point. -/
+invariant holds after every `t` with `0 ≤ t ≤ d`, endpoints included. -/
 def Delay {Loc Act Clock : Type*} [Finite Loc] [Finite Act]
     [Finite Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock) (d : NNReal)
     (c c' : Config Loc Clock) : Prop :=
