@@ -1,7 +1,8 @@
 # Homotopy groups of a spectrum
 
-Choose a sequential $\Omega$-spectrum with spaces $E_n$ representing
-$E$. For an integer $k$, its $k$th stable homotopy group is
+Use the comparison of models to choose a sequential $\Omega$-spectrum
+with spaces $E_n$ representing $E$. For an integer $k$, its $k$th
+stable homotopy group is
 
 $$
 \pi_k E=\mathop{\mathrm{colim}}_{n\,:\,n+k\ge 2}\pi_{n+k}(E_n).
@@ -14,7 +15,8 @@ stable homotopy groups of spheres.
 
 ## Depends on
 
-- [The category of spectra](spectra.md)
+- [Sequential spectra of based spaces](sequential-spectra.md)
+- [Sequential and symmetric models of spectra](sequential-spectrum-comparison.md)
 - [Sphere spectrum](../../not-yet-classified/stable-spectra-infinity-source/sphere-spectrum.md)
 
 ## Sources

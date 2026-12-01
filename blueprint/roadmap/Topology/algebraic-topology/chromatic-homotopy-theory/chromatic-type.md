@@ -10,5 +10,5 @@ For a finite $p$-local spectrum $X$, its chromatic type is the least $n\ge0$ wit
 ## Sources
 
 - Michael J. Hopkins and Jeffrey H. Smith, [*Nilpotence and Stable Homotopy Theory II*](https://doi.org/10.2307/120991), *Annals of Mathematics* **148** (1998), 1–49, the Morava $K$-theory classification of finite spectra.
-- Jacob Lurie, [*Thick Subcategories*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture26.pdf), Lecture 26.
-- Jacob Lurie, [*The Thick Subcategory Theorem*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture26.pdf), Lecture 26, Definition 6; Ravenel, *Nilpotence and Periodicity in Stable Homotopy Theory*, Definition 1.5.3.
+- Jacob Lurie, [*Thick Subcategories*](https://www.math.ias.edu/~lurie/252xnotes/Lecture26.pdf), Lecture 26, Definition 6.
+- Douglas C. Ravenel, *Nilpotence and Periodicity in Stable Homotopy Theory*, Princeton University Press, 1992, Definition 1.5.3.

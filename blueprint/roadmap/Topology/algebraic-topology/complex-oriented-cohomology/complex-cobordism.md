@@ -1,7 +1,6 @@
 # Complex cobordism
 
-The spectrum $MU$ is formed from the Thom spaces of the universal complex $r$-plane bundles over $BU(r)$. Adding a trivial complex line gives the structure maps
-$\Sigma^2\operatorname{Th}(\gamma_r)\to\operatorname{Th}(\gamma_{r+1})$. Direct sum of bundles gives the multiplication, and the universal Thom classes give the orientation.
+The spectrum $MU$ is formed from the Thom spaces of the universal complex $r$-plane bundles over $BU(r)$. Adding a trivial complex line gives the structure maps $\Sigma^2\operatorname{Th}(\gamma_r)\to\operatorname{Th}(\gamma_{r+1})$. Use these Thom spaces at the even levels of a sequential spectrum and their suspensions at the odd levels. The comparison of models gives an object of $\mathrm{Sp}$. Direct sum of bundles gives the multiplication, and the universal Thom classes give the orientation.
 
 The [Pontryagin–Thom identification](pontryagin-thom.md) relates the coefficient ring of this spectrum to geometric complex bordism.
 
@@ -10,6 +9,8 @@ For a homotopy commutative ring spectrum $E$, a complex orientation determines a
 ## Depends on
 
 - [Spectra](../stable-homotopy-theory/spectra.md)
+- [Sequential spectra of based spaces](../stable-homotopy-theory/sequential-spectra.md)
+- [Sequential and symmetric models of spectra](../stable-homotopy-theory/sequential-spectrum-comparison.md)
 - [Homotopy ring spectra](../stable-homotopy-theory/homotopy-ring-spectra.md)
 - [Classifying complex vector bundles](complex-vector-bundle-classification.md)
 - [Complex orientation](complex-orientation.md)

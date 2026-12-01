@@ -1,6 +1,7 @@
 # Generalized homology represented by a spectrum
 
-Choose a sequential CW spectrum with spaces $E_m$ representing $E$.
+Use the comparison of models to choose a sequential CW spectrum
+with spaces $E_m$ representing $E$.
 For a based CW complex $X$ its reduced homology groups are
 
 $$
@@ -14,9 +15,9 @@ unbased spaces use the disjoint-basepoint construction.
 
 ## Depends on
 
-- [Stable homotopy groups](stable-homotopy-groups.md)
-- [Suspension spectra](suspension-spectra.md)
-- [The smash product of spectra](smash-product-of-spectra.md)
+- [Sequential spectra of based spaces](sequential-spectra.md): the sequential CW representative and its structure maps give the colimit.
+- [Sequential and symmetric models of spectra](sequential-spectrum-comparison.md): choose the sequential representative of the spectrum.
+- [Smash product of based spaces](smash-product-of-based-spaces.md): the formula uses the levelwise products with $X$.
 
 ## Sources
 
