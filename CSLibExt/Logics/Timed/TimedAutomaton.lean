@@ -23,7 +23,10 @@ rescaling time (Section 4.1); the rescaling changes timestamps, so it is a prese
 change, not an identity on timed words; here signed integer constants are read in
 the reals, so a negative constant keeps its real meaning.
 
-The definitions below follow Sections 3.1 and 3.3-3.4 of that paper.
+The time domain, clock constraints and valuations, and timed transition tables follow
+Sections 3.1 and 3.3 (Definition 3.6) and Definition 3.7 of Alur and Dill, transition
+tables being, as static data, the case `invariant = fun _ => .tt` here. The location
+invariants and the delay/action semantics follow Alur 1999, Section 1.
 
 ## Main definitions
 
@@ -39,6 +42,7 @@ The definitions below follow Sections 3.1 and 3.3-3.4 of that paper.
 
 * R. Alur and D. L. Dill, A theory of timed automata, Theoretical Computer Science 126
   (1994) 183-235.
+* R. Alur, Timed automata, CAV 1999, LNCS 1633, pp. 8-22.
 -/
 
 @[expose] public section
@@ -135,17 +139,17 @@ def gt {X : Type*} (x : X) (c : Int) : ClockConstraint X := .not (.le x c)
 def eq {X : Type*} (x : X) (c : Int) : ClockConstraint X := .and (.le x c) (.ge x c)
 
 @[simp]
-theorem Sat_ge {X : Type*} (v : ClockValuation X) (x : X) (c : Int) :
+theorem sat_ge {X : Type*} (v : ClockValuation X) (x : X) (c : Int) :
     (ge x c).Sat v ↔ (c : Real) ≤ v.1 x := not_lt
 
 @[simp]
-theorem Sat_gt {X : Type*} (v : ClockValuation X) (x : X) (c : Int) :
+theorem sat_gt {X : Type*} (v : ClockValuation X) (x : X) (c : Int) :
     (gt x c).Sat v ↔ (c : Real) < v.1 x := not_le
 
 @[simp]
-theorem Sat_eq {X : Type*} (v : ClockValuation X) (x : X) (c : Int) :
+theorem sat_eq {X : Type*} (v : ClockValuation X) (x : X) (c : Int) :
     (eq x c).Sat v ↔ v.1 x = (c : Real) := by
-  simp only [eq, Sat, Sat_ge]
+  simp only [eq, Sat, sat_ge]
   exact ⟨fun h => le_antisymm h.1 h.2, fun h => ⟨le_of_eq h, le_of_eq h.symm⟩⟩
 
 /-- Per-clock effective bound: the largest `Int.toNat` of a constant compared
@@ -166,8 +170,8 @@ relation over source, action, guard, reset set and target. `ceil` is a certified
 per-clock ceiling covering every effective constant in every guard and invariant; it
 is not claimed to be the least such maximum. Guards and invariants are diagonal-free
 `ClockConstraint`s. -/
-structure TimedAutomaton (Loc Act Clock : Type*) [Fintype Loc] [Fintype Act]
-    [Fintype Clock] [DecidableEq Clock] where
+structure TimedAutomaton (Loc Act Clock : Type*) [Finite Loc] [Finite Act]
+    [Finite Clock] [DecidableEq Clock] where
   /-- Initial locations (may be empty). -/
   initial : Set Loc
   /-- Location invariants; `tt` means no constraint. -/
@@ -188,43 +192,43 @@ namespace TimedAutomaton
 abbrev Config (Loc Clock : Type*) : Type _ := Loc × ClockValuation Clock
 
 /-- A configuration is valid when its location invariant holds. -/
-def Valid {Loc Act Clock : Type*} [Fintype Loc] [Fintype Act]
-    [Fintype Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock)
+def Valid {Loc Act Clock : Type*} [Finite Loc] [Finite Act]
+    [Finite Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock)
     (c : Config Loc Clock) : Prop :=
   (A.invariant c.1).Sat c.2
 
 /-- Initial configurations: initial location, all clocks zero, valid. -/
-def IsInitial {Loc Act Clock : Type*} [Fintype Loc] [Fintype Act]
-    [Fintype Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock)
+def IsInitial {Loc Act Clock : Type*} [Finite Loc] [Finite Act]
+    [Finite Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock)
     (c : Config Loc Clock) : Prop :=
   c.1 ∈ A.initial ∧ c.2 = ClockValuation.zero Clock ∧ Valid A c
 
 /-- Delay step of duration d: same location, all clocks advance by d, and the
 invariant holds at every intermediate point. -/
-def Delay {Loc Act Clock : Type*} [Fintype Loc] [Fintype Act]
-    [Fintype Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock) (d : NNReal)
+def Delay {Loc Act Clock : Type*} [Finite Loc] [Finite Act]
+    [Finite Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock) (d : NNReal)
     (c c' : Config Loc Clock) : Prop :=
   c'.1 = c.1 ∧ c'.2 = c.2.shift d ∧
     ∀ t : NNReal, t ≤ d → (A.invariant c.1).Sat (c.2.shift t)
 
 /-- Discrete step along an edge with action a: the source is valid, the guard
 holds now, resets are simultaneous, and the target invariant holds. -/
-def Step {Loc Act Clock : Type*} [Fintype Loc] [Fintype Act]
-    [Fintype Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock) (a : Act)
+def Step {Loc Act Clock : Type*} [Finite Loc] [Finite Act]
+    [Finite Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock) (a : Act)
     (c c' : Config Loc Clock) : Prop :=
   ∃ g r, A.Trans c.1 a g r c'.1 ∧ Valid A c ∧ g.Sat c.2 ∧
     c'.2 = c.2.reset r ∧ Valid A c'
 
-theorem delay_zero_of_valid {Loc Act Clock : Type*} [Fintype Loc] [Fintype Act]
-    [Fintype Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock)
+theorem delay_zero_of_valid {Loc Act Clock : Type*} [Finite Loc] [Finite Act]
+    [Finite Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock)
     {c : Config Loc Clock} (h : Valid A c) : Delay A 0 c c := by
   refine ⟨rfl, (ClockValuation.shift_zero _).symm, fun t ht => ?_⟩
   have ht0 : t = 0 := le_antisymm ht zero_le
   rw [ht0, ClockValuation.shift_zero]
   exact h
 
-theorem not_delay_of_not_valid {Loc Act Clock : Type*} [Fintype Loc] [Fintype Act]
-    [Fintype Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock)
+theorem not_delay_of_not_valid {Loc Act Clock : Type*} [Finite Loc] [Finite Act]
+    [Finite Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock)
     {d : NNReal} {c c' : Config Loc Clock} (h : ¬Valid A c) :
     ¬Delay A d c c' := by
   intro hd
@@ -233,8 +237,8 @@ theorem not_delay_of_not_valid {Loc Act Clock : Type*} [Fintype Loc] [Fintype Ac
   rw [ClockValuation.shift_zero] at h0
   exact h h0
 
-theorem delay_valid_target {Loc Act Clock : Type*} [Fintype Loc] [Fintype Act]
-    [Fintype Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock)
+theorem delay_valid_target {Loc Act Clock : Type*} [Finite Loc] [Finite Act]
+    [Finite Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock)
     {d : NNReal} {c c' : Config Loc Clock} (h : Delay A d c c') :
     Valid A c' := by
   obtain ⟨h1, h2, hmid⟩ := h
@@ -243,8 +247,8 @@ theorem delay_valid_target {Loc Act Clock : Type*} [Fintype Loc] [Fintype Act]
   rw [h1, h2]
   exact hd
 
-theorem delay_add {Loc Act Clock : Type*} [Fintype Loc] [Fintype Act]
-    [Fintype Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock)
+theorem delay_add {Loc Act Clock : Type*} [Finite Loc] [Finite Act]
+    [Finite Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock)
     {d e : NNReal} {c c' c'' : Config Loc Clock} (h1 : Delay A d c c')
     (h2 : Delay A e c' c'') : Delay A (d + e) c c'' := by
   obtain ⟨h1loc, h1val, h1mid⟩ := h1
@@ -264,14 +268,14 @@ theorem delay_add {Loc Act Clock : Type*} [Fintype Loc] [Fintype Act]
         add_tsub_cancel_of_le hlt.le] at h2s
       exact h2s
 
-theorem step_valid_source {Loc Act Clock : Type*} [Fintype Loc] [Fintype Act]
-    [Fintype Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock)
+theorem step_valid_source {Loc Act Clock : Type*} [Finite Loc] [Finite Act]
+    [Finite Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock)
     {a : Act} {c c' : Config Loc Clock} (h : Step A a c c') : Valid A c := by
   obtain ⟨-, -, -, hvalid, -, -, -⟩ := h
   exact hvalid
 
-theorem step_valid_target {Loc Act Clock : Type*} [Fintype Loc] [Fintype Act]
-    [Fintype Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock)
+theorem step_valid_target {Loc Act Clock : Type*} [Finite Loc] [Finite Act]
+    [Finite Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock)
     {a : Act} {c c' : Config Loc Clock} (h : Step A a c c') : Valid A c' := by
   obtain ⟨-, -, -, -, -, -, hvalid⟩ := h
   exact hvalid
@@ -281,38 +285,42 @@ abbrev Label (Act : Type*) : Type _ := NNReal ⊕ Act
 
 /-- The concrete semantics as a labelled transition system: delay durations and discrete
 actions as disjoint labels. -/
-def toLTS {Loc Act Clock : Type*} [Fintype Loc] [Fintype Act]
-    [Fintype Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock) :
+def toLTS {Loc Act Clock : Type*} [Finite Loc] [Finite Act]
+    [Finite Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock) :
     LTS (Config Loc Clock) (Label Act) where
   Tr c l c' := match l with
     | .inl d => Delay A d c c'
     | .inr a => Step A a c c'
 
-/-- The time-abstract view: forget the delay duration, keep the action labels. -/
-def toLTSAbstract {Loc Act Clock : Type*} [Fintype Loc] [Fintype Act]
-    [Fintype Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock) :
+/-- The time-abstract view: forget the delay duration, keep the action labels. Delay
+steps stay separate under one anonymous delay label with no duration, unlike the
+time-abstract transition system `U_A` of Alur 1999 Section 2, where an action step
+absorbs the delay before it; this is the delay/action semantics of Section 1 with
+durations erased. -/
+def toLTSAbstract {Loc Act Clock : Type*} [Finite Loc] [Finite Act]
+    [Finite Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock) :
     LTS (Config Loc Clock) (Unit ⊕ Act) where
   Tr c l c' := match l with
     | .inl _ => ∃ d, Delay A d c c'
     | .inr a => Step A a c c'
 
-theorem toLTS_tr_inl {Loc Act Clock : Type*} [Fintype Loc] [Fintype Act]
-    [Fintype Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock)
+theorem toLTS_tr_inl {Loc Act Clock : Type*} [Finite Loc] [Finite Act]
+    [Finite Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock)
     {c : Config Loc Clock} {d : NNReal} {c' : Config Loc Clock} :
     (toLTS A).Tr c (.inl d) c' ↔ Delay A d c c' := Iff.rfl
 
-theorem toLTS_tr_inr {Loc Act Clock : Type*} [Fintype Loc] [Fintype Act]
-    [Fintype Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock)
+theorem toLTS_tr_inr {Loc Act Clock : Type*} [Finite Loc] [Finite Act]
+    [Finite Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock)
     {c : Config Loc Clock} {a : Act} {c' : Config Loc Clock} :
     (toLTS A).Tr c (.inr a) c' ↔ Step A a c c' := Iff.rfl
 
-theorem toLTSAbstract_tr_inl {Loc Act Clock : Type*} [Fintype Loc] [Fintype Act]
-    [Fintype Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock)
+theorem toLTSAbstract_tr_inl {Loc Act Clock : Type*} [Finite Loc] [Finite Act]
+    [Finite Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock)
     {c : Config Loc Clock} {c' : Config Loc Clock} :
     (toLTSAbstract A).Tr c (.inl ()) c' ↔ ∃ d, Delay A d c c' := Iff.rfl
 
-theorem toLTSAbstract_tr_inr {Loc Act Clock : Type*} [Fintype Loc] [Fintype Act]
-    [Fintype Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock)
+theorem toLTSAbstract_tr_inr {Loc Act Clock : Type*} [Finite Loc] [Finite Act]
+    [Finite Clock] [DecidableEq Clock] (A : TimedAutomaton Loc Act Clock)
     {c : Config Loc Clock} {a : Act} {c' : Config Loc Clock} :
     (toLTSAbstract A).Tr c (.inr a) c' ↔ Step A a c c' := Iff.rfl
 
