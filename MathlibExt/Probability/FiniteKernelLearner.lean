@@ -30,6 +30,8 @@ A rule produces a stop bit and a next state, first without data and then after e
 Gaussian regression observation. A stop retains both its time and state; otherwise the state
 at the horizon is tagged. The output law at that tag is mixed into a joint law of tags and
 unit vectors. Lower integrals define success even in the absence of joint measurability.
+An outer lower integral over an arbitrary seed measure need not be normalized; interpreting it
+as a success probability also requires a probability seed measure.
 -/
 
 public section
@@ -313,18 +315,22 @@ The default does not restrict the terminal tag. -/
 
 variable {Ξ : Type*} [MeasurableSpace Ξ]
 
-/-- Lower-integrate the fixed-seed success values over the seed law, without exchanging
-integrals or imposing joint measurability. -/
+/-- The outer lower integral of the fixed-seed success values, without exchanging integrals or
+imposing joint measurability. This is unnormalized for an arbitrary seed measure `ρ`; a
+probability interpretation requires `ρ` to be a probability measure. -/
 @[expose] noncomputable def seededSuccess (K : Ξ → FiniteKernelLearner d M T) (ρ : Measure Ξ)
     (ε : ℝ) (tags : Set (Tag M T) := Set.univ) : ℝ≥0∞ :=
   ∫⁻ ξ, (K ξ).uniformSuccess ε tags ∂ρ
 
-/-- The outer lower integral when success is restricted to a given terminal time. -/
+/-- The outer lower integral at a given terminal time, unnormalized for an arbitrary seed
+measure `ρ`. A probability interpretation requires `ρ` to be a probability measure. -/
 @[expose] noncomputable def seededFixedSuccess (K : Ξ → FiniteKernelLearner d M T)
     (ρ : Measure Ξ) (ε : ℝ) (t : Fin (T + 1)) : ℝ≥0∞ :=
   seededSuccess K ρ ε {p | p.1 = t}
 
-/-- The separate pointwise lower mean for a fixed signal, over the seed–rows product law. -/
+/-- The lower integral for a fixed signal against the seed–rows product measure. It is
+unnormalized for arbitrary `ρ`; a probability interpretation requires a probability seed
+measure. -/
 @[expose] noncomputable def seededPointwiseSuccess (K : Ξ → FiniteKernelLearner d M T)
     (ρ : Measure Ξ) (ε : ℝ) (s : UnitSphere d) : ℝ≥0∞ :=
   ∫⁻ z : Ξ × Rows d T, (K z.1).conditionalSuccess ε s z.2

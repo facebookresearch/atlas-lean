@@ -9,11 +9,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Probability.FiniteKernelLearner
+import Mathlib.Probability.ProbabilityMassFunction.Constructions
+import Mathlib.Tactic.NormNum
 
 /-! Regression tests for finite-horizon stopping, exact labels and the joint output tag. -/
 
 open MeasureTheory ProbabilityTheory
-open scoped RealInnerProductSpace
+open scoped ENNReal NNReal RealInnerProductSpace
 
 namespace MathlibExt.Probability.FiniteKernelLearner
 
@@ -113,5 +115,100 @@ example (s : UnitSphere 1) :
   apply Set.ext
   intro y
   simp [show (2 : Fin 3) ≠ 1 by decide]
+
+private noncomputable def splitWeight (b : Bool) : ℝ≥0 := if b then 1 / 4 else 3 / 4
+
+private noncomputable def splitCoin : PMF Bool :=
+  PMF.ofFintype (fun b ↦ (splitWeight b : ℝ≥0∞)) (by
+    rw [Fintype.sum_bool, ← ENNReal.coe_add, ← ENNReal.coe_one]
+    congr 1
+    norm_num [splitWeight])
+
+private def splitState (b : Bool) : State 1 := if b then 0 else 1
+
+private noncomputable def opposite (s : UnitSphere 1) : UnitSphere 1 :=
+  ⟨-s.val, mem_sphere_zero_iff_norm.mpr (by
+    rw [norm_neg]
+    exact mem_sphere_zero_iff_norm.mp s.property)⟩
+
+private theorem alignedError (s : UnitSphere 1) : angularError s s = 0 := by
+  rw [angularError_eq, real_inner_self_eq_norm_sq,
+    mem_sphere_zero_iff_norm.mp s.property, one_pow, Real.arccos_one]
+
+private theorem oppositeError (s : UnitSphere 1) : angularError s (opposite s) = Real.pi := by
+  rw [angularError_eq]
+  change Real.arccos ⟪s.val, -s.val⟫ = Real.pi
+  rw [inner_neg_right, real_inner_self_eq_norm_sq,
+    mem_sphere_zero_iff_norm.mp s.property, one_pow, Real.arccos_neg_one]
+
+private noncomputable def splitLearner (s : UnitSphere 1) : FiniteKernelLearner 1 1 0 where
+  initial := splitCoin.map (fun b ↦ (true, splitState b))
+  transition i := Fin.elim0 i
+  output p := Measure.dirac (if p.2 = 0 then s else opposite s)
+  output_probability _ := by infer_instance
+
+private theorem split_run (s : UnitSphere 1) (obs : Fin 0 → Observation 1) :
+    (splitLearner s).run obs 0 = splitCoin.map (fun b ↦ .inr (0, splitState b)) := by
+  rw [run_zero]
+  change (splitCoin.map (fun b ↦ (true, splitState b))).bind _ = _
+  rw [PMF.bind_map, ← PMF.bind_pure_comp]
+  simp only [Function.comp_def, destination_stop]
+
+open scoped Classical in
+private theorem split_joint (s : UnitSphere 1) (obs : Fin 0 → Observation 1)
+    {B : Set (Result 1 1 0)} (hB : MeasurableSet B) :
+    (splitLearner s).jointLaw obs B =
+      (splitWeight true : ℝ≥0∞) * (if ((0, 0), s) ∈ B then 1 else 0) +
+      (splitWeight false : ℝ≥0∞) * (if ((0, 1), opposite s) ∈ B then 1 else 0) := by
+  classical
+  rw [jointLaw_apply _ _ hB, split_run]
+  have hd (p : Tag 1 0) (y : UnitSphere 1) :
+      Measure.dirac y ((fun z ↦ (p, z)) ⁻¹' B) = if (p, y) ∈ B then 1 else 0 := by
+    have h : Measurable (fun z : UnitSphere 1 ↦ (p, z)) := by fun_prop
+    rw [Measure.dirac_apply' _ (h hB)]
+    simp [Set.indicator]
+  let tagOf (b : Bool) : RunState 1 0 := .inr (0, splitState b)
+  let mass (q : RunState 1 0) :=
+    (splitLearner s).output (terminalTag q) ((fun z ↦ (terminalTag q, z)) ⁻¹' B)
+  change (∑ q, (splitCoin.map tagOf) q * mass q) = _
+  simp only [PMF.map_apply, tsum_fintype, Finset.sum_mul]
+  rw [Finset.sum_comm, Fintype.sum_bool]
+  have h (b : Bool) :
+      (∑ q, (@ite ℝ≥0∞ (q = tagOf b) (Classical.propDecidable _) (splitCoin b) 0) * mass q) =
+        splitCoin b * mass (tagOf b) := by
+    rw [Finset.sum_eq_single (tagOf b)]
+    · rw [ite_eq_left rfl]
+    · intro q _ hq
+      rw [ite_eq_right hq, zero_mul]
+    · simp
+  calc
+    _ = splitCoin true * mass (tagOf true) + splitCoin false * mass (tagOf false) :=
+      congrArg₂ (· + ·) (h true) (h false)
+    _ = _ := by simp [mass, tagOf, splitState, splitLearner, splitCoin, hd]
+
+-- Unequal weights and distinct output directions allow us to test the tag and angle separately.
+example (s : UnitSphere 1) (rows : Rows 1 0) :
+    (splitLearner s).jointLaw (labelledRows s rows) (Prod.fst ⁻¹' {(0, 0)}) =
+      ((1 / 4 : ℝ≥0) : ℝ≥0∞) ∧
+    (splitLearner s).jointLaw (labelledRows s rows) (Prod.fst ⁻¹' {(0, 1)}) =
+      ((3 / 4 : ℝ≥0) : ℝ≥0∞) := by
+  classical
+  constructor
+  · rw [split_joint _ _ (measurableSet_singleton (0, 0) |>.preimage measurable_fst)]
+    simp [splitWeight]
+  · rw [split_joint _ _ (measurableSet_singleton (0, 1) |>.preimage measurable_fst)]
+    simp [splitWeight]
+
+example (s : UnitSphere 1) (rows : Rows 1 0) :
+    (splitLearner s).conditionalSuccess 0 s rows {(0, 0)} = ((1 / 4 : ℝ≥0) : ℝ≥0∞) ∧
+    (splitLearner s).conditionalSuccess 0 s rows {(0, 1)} = 0 ∧
+    (splitLearner s).conditionalSuccess Real.pi s rows {(0, 1)} =
+      ((3 / 4 : ℝ≥0) : ℝ≥0∞) := by
+  classical
+  simp only [conditionalSuccess_eq]
+  rw [split_joint _ _ (measurableSet_successEvent _ _ _),
+    split_joint _ _ (measurableSet_successEvent _ _ _),
+    split_joint _ _ (measurableSet_successEvent _ _ _)]
+  simp [alignedError, oppositeError, splitWeight, Real.pi_pos.not_ge]
 
 end MathlibExt.Probability.FiniteKernelLearner
