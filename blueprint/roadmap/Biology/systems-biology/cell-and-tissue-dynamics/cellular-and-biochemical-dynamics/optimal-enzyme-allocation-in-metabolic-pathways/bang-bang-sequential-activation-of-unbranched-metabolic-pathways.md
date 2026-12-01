@@ -26,7 +26,7 @@ The Hamiltonian is linear in $u$, $H = 1 + \alpha^\top u + \sum_i \lambda_i (v_{
 
 ## Related topics
 
-- [Michaelis–Menten kinetics and the quasi-steady state](../../enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/README.md)
+- [Michaelis–Menten kinetics and the quasi-steady state](../../../enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/README.md)
 
 ## Sources
 

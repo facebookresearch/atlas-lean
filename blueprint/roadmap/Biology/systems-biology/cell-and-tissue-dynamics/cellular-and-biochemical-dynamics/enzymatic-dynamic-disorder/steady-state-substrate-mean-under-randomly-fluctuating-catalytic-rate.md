@@ -28,7 +28,7 @@ Solving the linear ODE gives $m_{\rm eq}(c)=k_{\rm in}\int_0^\infty\mathbb E\big
 
 ## Related topics
 
-- [Michaelis–Menten kinetics and the quasi-steady-state approximation](../../enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/README.md)
+- [Michaelis–Menten kinetics and the quasi-steady-state approximation](../../../enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/README.md)
 
 ## Sources
 
