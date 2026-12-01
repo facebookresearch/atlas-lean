@@ -5,9 +5,17 @@ Consider the brain tumor control problem with cytotoxic control $\chi_1$, lactat
 **Theorem.**
 
 1. (Differentiability) $\mathcal{S}$ is Fréchet differentiable on an open neighbourhood $\mathcal{U}_R$ of $\mathcal{U}_{ad}$, and $D\mathcal{S}(\boldsymbol{\chi})\mathbf{h} = (\xi,\rho,\boldsymbol{\omega},\zeta)$ is the unique solution of the state system linearized at $\mathcal{S}(\boldsymbol{\chi})$ with direction $\mathbf{h}$ and zero initial data.
-2. (Adjoint system) For an optimal control $\boldsymbol{\chi}^*$ with state $(\varphi^*,\sigma^*,\mathbf{u}^*,z^*)$ the backward adjoint system has a unique weak solution $(q, r, \mathbf{v}, s)$ with terminal data
+2. (Adjoint system) For an optimal control $\boldsymbol{\chi}^*$ with state $(\varphi^*,\sigma^*,\mathbf{u}^*,z^*)$ the backward adjoint system (the source's (6.1)-(6.3))
+
+$$\begin{aligned} -\partial_t q - \Delta q &= a_1 q + b_1 r + d_1 s + \mathfrak{c}_1 : \varepsilon(\mathbf{v}) + \alpha_1(\varphi^* - \varphi_Q) + \tfrac{\alpha_6}{2}\,\partial_\varphi\gamma(\varphi^*)\,\varepsilon(\mathbf{u}^*) : \varepsilon(\mathbf{u}^*), \\ -\partial_t r - \Delta r &= a_2 q + b_2 r + \alpha_4(\sigma^* - \sigma_Q), \\ -\operatorname{div}\big[-\mathbb{A}\,\varepsilon(\partial_t\mathbf{v}) + \mathbb{B}(\varphi^*,z^*)\,\varepsilon(\mathbf{v})\big] &= -\operatorname{div}\big[\mathfrak{d}_2\, s + \alpha_6\,\gamma(\varphi^*)\,\varepsilon(\mathbf{u}^*)\big], \\ -\partial_t s - \Delta s &= a_3 q + b_3 r + d_3 s + \mathfrak{c}_2 : \varepsilon(\mathbf{v}) + \alpha_7(z^* - z_Q) \end{aligned}$$
+
+in $Q$, with $\partial_\nu q = 0$, $\partial_\nu r = -r$, $\mathbf{v} = 0$, $\partial_\nu s = 0$ on $\partial\Omega \times (0,T)$, has a unique weak solution $(q, r, \mathbf{v}, s)$ with terminal data
 
 $$q(T) = \alpha_2(\varphi^*(T) - \varphi_\Omega) + \alpha_3, \qquad r(T) = \alpha_5(\sigma^*(T) - \sigma_\Omega), \qquad \mathbf{v}(T) = 0, \qquad s(T) = \alpha_8.$$
+
+Here the coefficients are those of the source's linearized system, evaluated at $(\varphi,\sigma,\mathbf{u},z) = (\varphi^*,\sigma^*,\mathbf{u}^*,z^*)$ and $\boldsymbol{\chi} = \boldsymbol{\chi}^*$, with $K(\varphi,\sigma,z) = \frac{k_1(\varphi,z)\,\sigma}{k_2(\varphi,z) + \sigma}$:
+
+$$\begin{aligned} a_1 &= \big(p(\sigma,z) - \chi_1\big)\Big(1 - \frac{2\varphi}{N}\Big) - g(\sigma,z), \quad a_2 = \varphi\Big(1 - \frac{\varphi}{N}\Big)\partial_\sigma p(\sigma,z) - \varphi\,\partial_\sigma g(\sigma,z), \quad a_3 = \varphi\Big(1 - \frac{\varphi}{N}\Big)\partial_z p(\sigma,z) - \varphi\,\partial_z g(\sigma,z), \\ b_1 &= -\partial_\varphi K(\varphi,\sigma,z) + \chi_2\,\partial_\varphi S(\varphi,z), \quad b_2 = -\partial_\sigma K(\varphi,\sigma,z), \quad b_3 = -\partial_z K(\varphi,\sigma,z) + \chi_2\,\partial_z S(\varphi,z), \\ \mathfrak{c}_1 &= -\partial_\varphi\mathbb{B}(\varphi,z)\,\varepsilon(\mathbf{u}), \quad \mathfrak{c}_2 = -\partial_z\mathbb{B}(\varphi,z)\,\varepsilon(\mathbf{u}), \quad d_1 = -\partial_\varphi\Psi(\varphi,\varepsilon(\mathbf{u})), \quad \mathfrak{d}_2 = -\partial_\varepsilon\Psi(\varphi,\varepsilon(\mathbf{u})), \quad d_3 = -\beta'(z) - \pi'(z). \end{aligned}$$
 
 3. (Variational inequality) Every optimal control satisfies, for all $\boldsymbol{\chi} = (\chi_1,\chi_2) \in \mathcal{U}_{ad}$,
 
@@ -26,4 +34,4 @@ Since $\mathcal{U}_{ad}$ is convex, optimality gives $D(\mathcal{J}\circ\mathcal
 ## Sources
 
 - Giulia Cavalleri, Alain Miranville, "Optimal control on a brain tumor growth model with lactate metabolism, viscoelastic effects, and tissue damage", Discrete and Continuous Dynamical Systems - B 32 (2026), 219–245, <https://doi.org/10.3934/dcdsb.2025129>. Published version of arXiv:2503.17049, cited next; locators there refer to the arXiv version.
-- Giulia Cavalleri, Alain Miranville, "Optimal control on a brain tumor growth model with lactate metabolism, viscoelastic effects, and tissue damage", arXiv (2025). Proposition 4.2, Theorem 5.1, Corollary 5.2, Proposition 6.1, Theorem 6.2. <https://doi.org/10.48550/arXiv.2503.17049>
+- Giulia Cavalleri, Alain Miranville, "Optimal control on a brain tumor growth model with lactate metabolism, viscoelastic effects, and tissue damage", arXiv (2025). Section 4 (linearized system and its coefficients), Proposition 4.2, Theorem 5.1, Corollary 5.2, adjoint system (6.1)-(6.3) and Proposition 6.1, Theorem 6.2. <https://doi.org/10.48550/arXiv.2503.17049>

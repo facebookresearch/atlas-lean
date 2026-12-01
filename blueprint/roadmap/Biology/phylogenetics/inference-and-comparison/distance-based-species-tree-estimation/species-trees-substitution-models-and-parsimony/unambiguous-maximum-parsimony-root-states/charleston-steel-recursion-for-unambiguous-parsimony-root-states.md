@@ -14,7 +14,7 @@ The initial values satisfy $f_{0,r} = 1$, $f_{k,r} = 2$ for $1 \le k \le p$, $f_
 
 **Odd number of states.** The conjecture fails in general for odd $r$: for $r = 2p - 1$, $p \ge 2$, it predicts $f_{p+1,r} = 2 f_{1,r} = 4$, but in fact $f_{p+1,r} = 3$ (Observation 1). For $r = 3$ (Main Theorem 1), $f_{2,3} = 2$, $f_{3,3} = 3$, and for all $k \ge 3$, $f_{k+1,3} = 2 f_{k,3}^{A_2} = 2 f_{k-1,3}$, where $A_2$ is any two-element set containing $a$. The recursion therefore holds for $r = 3$ once the initial conditions are adjusted.
 
-General monotonicity facts used along the way: $f_{k,r}^A \le f_{k,r}^B$ whenever $|A| \ge |B|$ and $a \in A \cap B$; $f_{k,r}^A \le f_{k+1,r}^A$; $f_{k+1,r}^{A_i} = f_{k,r}^{A_{i-1}} = f_{k-(i-2),r}$ for nested sets $A_i \ni a$ of size $i$; and $f_{k+1,r}^{A_i} \le f_{k+1,\tilde r}^{A_i}$ for $\tilde r \le r$.
+General monotonicity facts used along the way, each wherever the quantities involved are defined (that is, $|A| \le 2^k$ for $f_{k,r}^A$), with $A_i$ denoting a set with $a \in A_i \subseteq R$ and $|A_i| = i$: for $k \ge 1$, $f_{k,r}^A \le f_{k,r}^B$ whenever $|A| \ge |B|$ and $a \in A \cap B$ (Theorem 1); $f_{k,r}^A \le f_{k+1,r}^A$ (Theorem 2); $f_{k+1,r}^{A_i} = f_{k,r}^{A_{i-1}} = f_{k-(i-2),r}$ for $i = 2, \dots, r$ and $k + 1 \ge i - 1$ (Theorem 3); and $f_{k+1,r}^{A_i} \le f_{k+1,\tilde r}^{A_i}$ for $2 \le \tilde r \le r$ and $i \in \{1, \dots, \tilde r\}$ (Theorem 4).
 
 ## Depends on
 

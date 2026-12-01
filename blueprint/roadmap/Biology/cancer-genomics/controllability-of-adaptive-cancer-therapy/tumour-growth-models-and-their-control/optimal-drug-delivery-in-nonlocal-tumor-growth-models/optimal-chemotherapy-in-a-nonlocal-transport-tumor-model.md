@@ -14,11 +14,17 @@ $$J(I)=\int_0^T\Bigl[\alpha\int_{\mathbb{R}^N}p(t,x)\,dx+\beta I(t)^2\Bigr]dt+\g
 
 **Hypotheses.** $D\in C^1_b$ is uniformly elliptic ($0<D_0\le D\le D_1$); $d_0\in H^2\cap L^\infty$, $p_0\in L^\infty\cap W^{1,1}$; $\Gamma:\mathbb{R}\times\mathbb{R}\to\mathbb{R}$ is Lipschitz in its second variable, and there is $g\in L^2(\mathbb{R}^N)\cap L^\infty(\mathbb{R}^N)$ with $|\Gamma(I(t),d(t,x))|\le g(x)\,(1+|I(t)|+|d(t,x)|)$ for all $(t,x)\in[0,T]\times\mathbb{R}^N$; $F:\mathbb{R}\to\mathbb{R}$ and $C:\mathbb{R}\times\mathbb{R}\to\mathbb{R}$ are Lipschitz ($C$ in its second variable), and there is $h\in L^1(\mathbb{R}^N)\cap L^\infty(\mathbb{R}^N)$ with $|F(p(t,x))-C(d(t,x),p(t,x))|\le h(x)\,(1+|p(t,x)|)$ for all $(t,x)\in[0,T]\times\mathbb{R}^N$ (the source's (A3)–(A4) and (A6)–(A7)); $K\in C^2_b\cap L^1$; $\mathrm V\in C^2_b(\mathbb{R};\mathbb{R}^N)$ (assumptions (A1)–(A9)); for the optimality system additionally $F,C,\Gamma\in C^1_b$, $K$ vanishes on $\partial\Omega$ and $\mathrm V(0)=\mathrm V'(0)=0$ ((A10)–(A12)).
 
+**Adjoint system.** For $I \in U_{ad}$ with state $(p,d)$, write $g(d,p) = F'(p) - \partial_2 C(d,p)$, where $\partial_1, \partial_2$ denote derivatives in the first and second argument and $\mathrm V'$ is the derivative of $\mathrm V$. The adjoint state $(q,r) \in C(0,T;L^\infty(\mathbb{R}^N)) \times C(0,T;H^1(\mathbb{R}^N))$ is the unique solution (the source's (48) and Lemma 4.3) of the backward system on $(0,T) \times \mathbb{R}^N$
+
+$$-\partial_t q - \mathrm V[w_p] \cdot \nabla q - \int_\Omega K(y,x)\,\big(p\,\mathrm V'[w_p] \cdot \nabla q\big)(t,y)\,dy - g(d,p)\,q = \alpha, \qquad -\partial_t r - \operatorname{div}\big(D(x)\nabla r\big) - \partial_2\Gamma(I,d)\,r = -\partial_1 C(d,p)\,q,$$
+
+with terminal data $q(T,\cdot) = \gamma$ and $r(T,\cdot) = 0$. (The source's (48) prints $+g(d,p)\,q$, $+\partial_2\Gamma(I,d)\,r$ and $-\partial_2 C(d,p)\,q$; the signs and index above are the ones its proof of Theorem 4.2 uses when it pairs (48) with the linearized system of Lemma 4.1, and the projection formula in item 3 is derived with them.)
+
 **Theorem.**
 
 1. *(Well-posedness.)* For each fixed $I$, the system has a unique solution $(p,d)\in C(0,T;L^1(\mathbb{R}^N))\times C(0,T;H^1(\mathbb{R}^N))$ with $\|p(t)\|_{L^1}\le C_1(\|p_0\|_{L^1}+T)$, $\|p(t)\|_{L^\infty}\le C_2(\|p_0\|_{L^\infty}+T)$ and $\|d\|_{L^\infty L^\infty}\le C_4(1+\|d_0\|_{L^\infty}+\|I\|_{L^\infty})$; nonnegative data give nonnegative $p,d$.
 2. *(Existence.)* There is an optimal infusion $I^*\in U_{ad}$ minimizing $J$.
-3. *(Optimality.)* The control-to-state map and $J$ are Gâteaux differentiable, and with the adjoint state $(q,r)$ of the linearized system,
+3. *(Optimality.)* The control-to-state map and $J$ are Gâteaux differentiable, and with the adjoint state $(q,r)$ of $I^*$ defined above,
 
 $$I^*(t)=\max\Bigl\{0,\ \min\Bigl\{M_{tol},\ -\frac{1}{2\beta}\int_{\mathbb{R}^N}\partial_1\Gamma(I^*,d^*)\,r(t,x)\,dx\Bigr\}\Bigr\}\quad\text{a.e. }t\in[0,T].$$
 
@@ -29,4 +35,4 @@ The drug equation is solved first by the analytic semigroup of the uniformly ell
 ## Sources
 
 - Yassine Melouani, Abderrahman Bouhamidi, Imad El Harraki, "Optimal control of medical drug in a nonlocal model of solid tumor growth", Journal of Mathematical Analysis and Applications 560 (2026), 130573, <https://doi.org/10.1016/j.jmaa.2026.130573>. Published version of arXiv:2503.09208, cited next; locators there refer to the arXiv version.
-- A. Bouhamidi, I. El Harraki, Y. Melouani, "Optimal Control of Medical Drug in a Nonlocal Model of Solid Tumor Growth", arXiv:2503.09208 (2025), Section 2 (model, Assumptions (A1)–(A12), cost functional), Theorem 3.1, Lemma 3.1, Theorem 3.2, Theorems 4.1–4.2 and Corollary 4.1. <https://doi.org/10.48550/arXiv.2503.09208>
+- A. Bouhamidi, I. El Harraki, Y. Melouani, "Optimal Control of Medical Drug in a Nonlocal Model of Solid Tumor Growth", arXiv:2503.09208 (2025), Section 2 (model, Assumptions (A1)–(A12), cost functional), Theorem 3.1, Lemma 3.1, Theorem 3.2, Lemma 4.1 (linearized system), adjoint system (48) and Lemma 4.3, Theorems 4.1–4.2 and Corollary 4.1. <https://doi.org/10.48550/arXiv.2503.09208>
