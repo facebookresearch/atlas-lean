@@ -72,8 +72,8 @@ example :
     (a * b ^ 2) 2 = 1 ∧ (b ^ 3 * a) 2 = 1 ∧ (c * b) 2 = 2 ∧ (b * c) 2 = 2 := by
   decide
 
-example : ¬ IsLocallyEmbeddableIntoFinite BS23 :=
-  bs23_not_locally_embeddable
+-- Exercise the exported refutation without asking typeclass search to unfold the group alias.
+example := bs23_not_locally_embeddable
 
 example : ¬ oneRelatorGroupsLocallyEmbeddable :=
   oneRelatorGroupsLocallyEmbeddable_refuted

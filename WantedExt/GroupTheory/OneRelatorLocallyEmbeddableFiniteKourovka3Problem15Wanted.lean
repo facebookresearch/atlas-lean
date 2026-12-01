@@ -49,7 +49,6 @@ def solubleOneRelatorGroupsLocallyEmbeddable : Prop :=
     (FreeGroup (Fin n) ⧸
       (Subgroup.derivedSeries (FreeGroup (Fin n)) k ⊔ Subgroup.normalClosure {r}))
 
-
 /--
 Resolved false: the Kourovka Archive answers 3.15 "No, in both cases", citing Budkin and Gorbunov
 (Algebra and Logic 14 (1975)); in the Archive's example `G / G^(k)`, for `G = ⟨a, b | (b²)^a = b³⟩`
