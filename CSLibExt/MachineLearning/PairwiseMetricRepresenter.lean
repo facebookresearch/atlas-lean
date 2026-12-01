@@ -219,8 +219,8 @@ pair has difference `(1,1)`. Both have the origin as their second endpoint. -/
 def planeSample : Fin 2 → Pair 2 :=
   ![⟨![1, 0], 0, false⟩, ⟨![1, 1], 0, true⟩]
 
-/-- A positive multiple of the self-outer product of `(2,-1)`, used as a competitor, not as an
-asserted optimizer. -/
+/-- The matrix `(2/3)(2,-1)(2,-1)ᵀ`, used as a feasible competitor, not as an asserted
+optimizer. -/
 noncomputable def competitor : Matrix (Fin 2) (Fin 2) ℝ :=
   (2 / 3 : ℝ) • vecMulVec ![2, -1] ![2, -1]
 
@@ -316,7 +316,7 @@ private theorem compact_sublevel : IsCompact sublevel := by
 
 /-- With negative difference `(1,0)`, positive difference `(1,1)`, and price six, no global
 minimizer of the positive semidefinite margin problem lies in the sampled outer-product span. -/
-theorem not_mem_span_of_plane_minimum (M : Matrix (Fin 2) (Fin 2) ℝ) (z : Fin 2 → ℝ)
+theorem notMem_span_of_plane_minimum (M : Matrix (Fin 2) (Fin 2) ℝ) (z : Fin 2 → ℝ)
     {γ : ℝ} (hp : M.PosSemidef) (hm : Margins planeSample M γ z)
     (least : ∀ (S : Matrix (Fin 2) (Fin 2) ℝ) δ w, S.PosSemidef → Margins planeSample S δ w →
       objective 6 M z ≤ objective 6 S w) :
@@ -349,6 +349,6 @@ theorem attained_psd_outside_span :
       change planeCost (M, γ, z) ≤ planeCost (S, δ, w)
       exact hmin hy
     · exact le_trans (show objective 6 M z ≤ 12 from hc) (le_of_not_ge h)
-  exact ⟨M, γ, z, hp, hm, least, not_mem_span_of_plane_minimum M z hp hm least⟩
+  exact ⟨M, γ, z, hp, hm, least, notMem_span_of_plane_minimum M z hp hm least⟩
 
 end PairwiseMetric
