@@ -83,13 +83,6 @@ open Polynomial Real
 
 namespace MathlibExt.Analysis.Approximation.ChebyshevInterpolationWanted
 
-/-- **Convergence of Chebyshev projections for analytic functions** (ATAP Theorem 8.2, first
-bound): under the hypotheses of Theorem 8.1, `|f(x) - f_n(x)| ≤ 2 M ρ^{-n} / (ρ - 1)` on
-`[-1, 1]`. -/
-theorem_wanted norm_sub_chebProj_le_of_analytic {ρ M : ℝ} (hρ : 1 < ρ) {f : ℂ → ℂ}
-    (hf : DifferentiableOn ℂ f (bernsteinEllipse ρ))
-    (hM : ∀ z ∈ bernsteinEllipse ρ, ‖f z‖ ≤ M) (n : ℕ) {x : ℝ} (hx : x ∈ Set.Icc (-1) 1) :
-    ‖f x - chebProj (fun y => f y) n x‖ ≤ 2 * M * (ρ ^ n)⁻¹ / (ρ - 1)
 
 /-- **Convergence of Chebyshev interpolants for analytic functions** (ATAP Theorem 8.2, second
 bound): under the hypotheses of Theorem 8.1, `|f(x) - p_n(x)| ≤ 4 M ρ^{-n} / (ρ - 1)` on
@@ -111,17 +104,5 @@ theorem_wanted exists_equioscillates_of_continuousOn {f : ℝ → ℝ} {a b : �
     ∃ (p : ℝ[X]) (E σ : ℝ) (x : ℕ → ℝ),
       MathlibExt.Analysis.Approximation.Equioscillation.Equioscillates f a b n p E σ x
 
-/-- **Chebyshev interpolants are near-best** (ATAP Theorem 16.1): for `n ≥ 1`, if a polynomial
-`q` of degree `≤ n` satisfies `|f - q| ≤ E` on `[-1, 1]`, then the Chebyshev interpolant
-`p_n` of the real function `f` satisfies `|f - p_n| ≤ (2 + (2/π) log(n + 1)) E` there.
-Taking `q` the best approximation gives the usual form `‖f - p_n‖ ≤ (2 + (2/π) log(n + 1))
-‖f - p_n^*‖`. -/
-theorem_wanted abs_sub_chebInterp_le_of_near_best {f : ℝ → ℝ} {n : ℕ} (hn : 1 ≤ n)
-    {q : ℝ[X]} (hq : q.natDegree ≤ n) {E : ℝ}
-    (hE : ∀ y ∈ Set.Icc (-1 : ℝ) 1, |f y - q.eval y| ≤ E) {x : ℝ}
-    (hx : x ∈ Set.Icc (-1) 1) :
-    |f x - (Lagrange.interpolate (Finset.univ : Finset (Fin (n + 1)))
-        (fun j => Chebyshev.node n j) (fun j => f (Chebyshev.node n j))).eval x| ≤
-      (2 + 2 / π * Real.log (n + 1)) * E
 
 end MathlibExt.Analysis.Approximation.ChebyshevInterpolationWanted
