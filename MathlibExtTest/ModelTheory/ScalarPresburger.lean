@@ -107,14 +107,14 @@ example : letI := integerStructure (id : ℝ → ℝ); allExSentence.toSentence.
 example : letI := integerStructure (id : ℝ → ℝ); ¬ exAllSentence.toSentence.Realize ℤ :=
   fun h => exAll_false ((exAllSentence.realize_toSentence id).mp h)
 
-private def alphaConstant (α : ℝ) : AlphaCoefficients α :=
+private def alphaConstant (α : ℝ) : Algebra.adjoin ℤ {α} :=
   ⟨α, Algebra.subset_adjoin (Set.mem_singleton α)⟩
 
 private def alphaTest (α : ℝ) : AlphaSentence α :=
   ⟨.matrix (.leZero ⟨Fin.elim0, alphaConstant α⟩), by simp [Prenex.prefix]⟩
 
 example (α : ℝ) : alphaTest α ∈ alphaTheory α ↔ α ≤ 0 := by
-  change α + ∑ i : Fin 0, (Fin.elim0 i : AlphaCoefficients α).val *
+  change α + ∑ i : Fin 0, (Fin.elim0 i : Algebra.adjoin ℤ {α}).val *
     (Fin.elim0 i : ℤ) ≤ 0 ↔ α ≤ 0
   simp
 
