@@ -27,7 +27,8 @@ import Mathlib.Tactic.LinearCombination
 # Eigenforms modulo `λ` with congruent eigenvalues have the same representations modulo `λ`
 
 * `MetaMathlibExt.DeligneSerre67.IsDatum`, `MetaMathlibExt.DeligneSerre67.IsAttached`: the data of
-  Deligne–Serre's Théorème 6.7 and the representations modulo `λ` attached to them.
+  Deligne–Serre's Théorème 6.7 and the representations modulo `λ` attached to them, when `ℓ` is
+  the residue characteristic of `O` and `N ≥ 1` (see Conventions).
 * `MetaMathlibExt.DeligneSerre67.kf_eq_and_isAttached_iff`, `inMax_e_sub_e`,
   `isDatum_of_congruent`: Deligne–Serre's reduction §6.8 over one local ring.
 
@@ -65,9 +66,10 @@ abbrev GQ := AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ
 
 variable (O : Subring ℂ) [IsLocalRing O] (N ℓ : ℕ)
 
-/-- The coefficient of `q^n` in `f | T_p`, by Deligne–Serre's formula (1.6.1):
-`a_{pn}(f) + ε(p) p^(k-1) a_{n/p}(f)`, the second term present only when `p ∣ n`. This is (1.6.1)
-for `p ∤ N`; the definition does not assume it.
+/-- The expression of Deligne–Serre's formula (1.6.1), `a_{pn}(f) + ε(p) p^(k-1) a_{n/p}(f)`, the
+second term present only when `p ∣ n`. For `f` of type `(k, ε)` with `k ≥ 1` and a prime `p ∤ N`
+it is the coefficient of `q^n` in `f | T_p`; the definition assumes none of this (at `k = 0` the
+exponent `k - 1` is truncated to `0`).
 
 Source: Deligne–Serre, (1.6.1), p. 509. -/
 noncomputable def heckeCoeff {k : ℕ} (ε : DirichletCharacter ℂ N)
@@ -169,11 +171,11 @@ theorem residue_natCast_ne_zero (hℓ : (ℓ : O) ∈ IsLocalRing.maximalIdeal O
   push_cast
   exact add_mem (Ideal.mul_mem_left _ _ hpm) (Ideal.mul_mem_left _ _ hℓ)
 
-/-- **Item 1 of Deligne–Serre §6.8, over one local ring.** Let `ℓ ∈ 𝔪`. If two systems
-`(k, ε, (a_p))` and `(k', ε', (a'_p))` have `a p = a' p` and `ε(p) p^(k-1) ≡ ε'(p) p^(k'-1)`
-modulo `𝔪` for every prime `p ∤ Nℓ`, then they have the same field `k_f`, and a representation is
-attached to one if and only if it is attached to the other. The step from one local ring to two
-(`O ⊆ O'`) is not done here.
+/-- **Item 1 of Deligne–Serre §6.8, over one local ring.** Let `ℓ ∈ 𝔪`, and let the values of
+`ε` and `ε'` lie in `O`. If two systems `(k, ε, (a_p))` and `(k', ε', (a'_p))` have `a p = a' p`
+and `ε(p) p^(k-1) ≡ ε'(p) p^(k'-1)` modulo `𝔪` for every prime `p ∤ Nℓ`, then they have the same
+field `k_f`, and a representation is attached to one if and only if it is attached to the other.
+The step from one local ring to two (`O ⊆ O'`) is not done here.
 
 Source: Deligne–Serre, §6.8, p. 522. -/
 theorem kf_eq_and_isAttached_iff (hℓ : (ℓ : O) ∈ IsLocalRing.maximalIdeal O) {k k' : ℕ}
@@ -245,9 +247,9 @@ theorem kf_eq_and_isAttached_iff (hℓ : (ℓ : O) ∈ IsLocalRing.maximalIdeal 
     congr 1
     exact Subtype.ext hy
 
-/-- **Item 2 of Deligne–Serre §6.8.** Let `ℓ` be a prime with `ℓ ∈ 𝔪`, and let `k, k' ≥ 1` with
-`k ≡ k' (mod ℓ - 1)`. Then for every prime `p ∤ Nℓ`, `ε(p) p^(k-1) ≡ ε(p) p^(k'-1)` modulo `𝔪`,
-by Fermat's little theorem.
+/-- **Item 2 of Deligne–Serre §6.8.** Let `ℓ` be a prime with `ℓ ∈ 𝔪`, let `k, k' ≥ 1` with
+`k ≡ k' (mod ℓ - 1)`, and let the values of `ε` lie in `O`. Then for every prime `p ∤ Nℓ`,
+`ε(p) p^(k-1) ≡ ε(p) p^(k'-1)` modulo `𝔪`, by Fermat's little theorem.
 
 Source: Deligne–Serre, §6.8, p. 522. -/
 theorem inMax_e_sub_e (hℓp : ℓ.Prime) (hℓ : (ℓ : O) ∈ IsLocalRing.maximalIdeal O) {k k' : ℕ}
