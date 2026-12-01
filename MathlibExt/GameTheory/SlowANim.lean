@@ -27,7 +27,8 @@ new residue and the number of odd stacks.
 
 - Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of
   Slow A-Nim*, INTEGERS 26 (2026), Article G3, pp. 1–25, Section 1 for the move rules and
-  Lemma 5 for the parity calculation.
+  Lemma 5 for the parity calculation, and Lemma 1 for the bound on unplayable tokens.
+  The latter proof was moved from `MathlibExt.GameTheory.SlowANimReductionOutcome`.
 - Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
   INTEGERS 26 (2026), Article G4, pp. 1–40, Section 2.1 for the one- or two-stack game.
 -/
@@ -232,6 +233,31 @@ public theorem slowANimReduction_le {n : ℕ} (A : Finset ℕ) (p : Fin n → �
     slowANimReduction A p i ≤ p i :=
   Nat.sub_le _ _
 
+/-- **Unplayable tokens remain at every reachable position.** In Slow $A$-Nim on labelled
+stacks, if `q` is reachable from `p` by zero or more legal moves, then each stack of `q`
+still has at least as many tokens as the reduction removes from that stack of `p`. -/
+public theorem unplayable_le_of_reachable {n : ℕ} {A : Finset ℕ} {p q : Fin n → ℕ}
+    (hpq : Relation.ReflTransGen (fun x y => y ∈ slowANimMoves A x) p q) (i : Fin n) :
+    p i - slowANimReduction A p i ≤ q i := by
+  have hwf : WellFounded (fun x y : Fin n → ℕ => x ∈ slowANimMoves A y) :=
+    SpragueGrundy.wfRel (slowANimGame n A)
+  obtain ⟨t, hqt, ht⟩ := hwf.has_min
+    {t | Relation.ReflTransGen (fun x y => y ∈ slowANimMoves A x) q t} ⟨q, .refl⟩
+  have hterminal : slowANimMoves A t = ∅ := by
+    refine Finset.eq_empty_iff_forall_notMem.mpr fun r hr => ?_
+    exact ht r (hqt.tail hr) hr
+  have hle : t ≤ q := by
+    apply Relation.reflTransGen_le_of_le (r := (· ≥ ·)) _ _ _ hqt
+    intro x y hxy j
+    obtain ⟨S, -, rfl⟩ := Finset.mem_image.mp hxy
+    by_cases hj : j ∈ S <;> simp [slowANimAfter, hj]
+  let T : Set (Fin n → ℕ) := {r | Relation.ReflTransGen (fun x y => y ∈ slowANimMoves A x) p r ∧
+    slowANimMoves A r = ∅}
+  have hmem : t i ∈ (fun r => r i) '' T := ⟨t, ⟨hpq.trans hqt, hterminal⟩, rfl⟩
+  have hmin : sInf ((fun r => r i) '' T) ≤ q i := (Nat.sInf_le hmem).trans (hle i)
+  change p i - (p i - sInf ((fun r => r i) '' T)) ≤ q i
+  omega
+
 /-- **Legal move sequences in Slow A-Nim.** Let $A$ be a finite set of natural numbers and $p$ a
 position of Slow$A$-Nim on $n$ stacks. A finite sequence $S_1, \dots, S_m$ of sets of stacks is
 legal from $p$ when it is empty, or when $S_1$ is nonempty, $|S_1| \in A$, every stack in $S_1$
@@ -278,6 +304,31 @@ public theorem slowANimLegalSeq_iff_countP_le {n : ℕ} {A : Finset ℕ} (hA : 0
       have hne := Finset.card_pos.mp (Nat.pos_of_ne_zero fun h => hA (h ▸ hcard))
       exact ⟨hne, hcard, fun i => ((budget i).mp (hcount i)).1, hsizes,
         fun i => ((budget i).mp (hcount i)).2⟩
+
+/-- **A legal Slow A-Nim sequence accounts for the tokens used.** If a list of stack sets is
+legal from `p`, it reaches a position `q` such that on each stack, the final height plus the
+number of selections of that stack equals its initial height. -/
+public theorem SlowANimLegalSeq.exists_reachable {n : ℕ} {A : Finset ℕ} {p : Fin n → ℕ}
+    {ss : List (Finset (Fin n))} (h : SlowANimLegalSeq A p ss) :
+    ∃ q, Relation.ReflTransGen (fun x y => y ∈ slowANimMoves A x) p q ∧
+      ∀ i : Fin n, q i + ss.countP (fun S => decide (i ∈ S)) = p i := by
+  induction ss generalizing p with
+  | nil => exact ⟨p, .refl, by simp⟩
+  | cons S ss ih =>
+    rw [SlowANimLegalSeq] at h
+    obtain ⟨hne, hcard, hpos, htail⟩ := h
+    have step : slowANimAfter p S ∈ slowANimMoves A p := by
+      simp only [slowANimMoves, Finset.mem_image, Finset.mem_filter]
+      exact ⟨S, ⟨Finset.mem_univ _, hne, hcard, hpos⟩, rfl⟩
+    obtain ⟨q, hq, hcount⟩ := ih htail
+    refine ⟨q, hq.head step, fun i => ?_⟩
+    have hi' := hcount i
+    by_cases hi : i ∈ S
+    · have hp := hpos i hi
+      simp [slowANimAfter, hi] at hi'
+      simp [hi]
+      omega
+    · simpa [slowANimAfter, hi] using hi'
 
 /-- **Set of P-positions.** Let $R$ be a move relation on a type of positions, where $R\,x\,y$
 means that $y$ is an option of $x$. A set $P$ of positions is a set of P-positions for $R$ when
