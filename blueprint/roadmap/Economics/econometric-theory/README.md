@@ -4,6 +4,7 @@ Econometric theory studies what the distribution of observed economic data revea
 
 - [Partial identification](partial-identification/README.md)
 - [Inference under moment inequalities](moment-inequality-inference/README.md)
+- [Nonparametric instrumental variables](nonparametric-instrumental-variables/README.md)
 - [Nonseparable and quantile models](nonseparable-and-quantile-models/README.md)
 - [Dynamic discrete choice](dynamic-discrete-choice/README.md)
 - [Program evaluation](program-evaluation/README.md)

@@ -4,3 +4,4 @@ Causal effects of programs and policies: synthetic controls for a single treated
 
 - [Synthetic control](synthetic-control/README.md)
 - [Post-double-selection inference](post-double-selection/README.md)
+- [Nearest-neighbor matching estimators](nearest-neighbor-matching/README.md)
