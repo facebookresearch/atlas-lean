@@ -177,8 +177,8 @@ theorem oddsConst_pos {α : Type*} (M : BinaryIndependenceModel α) (Q : Finset 
     intro t _
     exact div_pos (sub_pos.mpr (hp t).2) (sub_pos.mpr (hu t).2)
 
-/-- The relevance product of every binary document is positive when every relevant-occurrence
-parameter is interior, `0 < M.p t < 1`. -/
+/-- Over a finite feature universe α ([Fintype α]), the relevance product of every binary
+document is positive when every relevant-occurrence parameter is interior, `0 < M.p t < 1`. -/
 theorem relLik_pos {α : Type*} [Fintype α] (M : BinaryIndependenceModel α)
     (hp : ∀ t, 0 < M.p t ∧ M.p t < 1) (x : α → Bool) : 0 < M.relLik x := by
   unfold BinaryIndependenceModel.relLik
@@ -190,8 +190,8 @@ theorem relLik_pos {α : Type*} [Fintype α] (M : BinaryIndependenceModel α)
   · rw [ite_eq_right h]
     exact sub_pos.mpr (hp t).2
 
-/-- The nonrelevance product of every binary document is positive when every
-nonrelevant-occurrence parameter is interior, `0 < M.u t < 1`. -/
+/-- Over a finite feature universe α ([Fintype α]), the nonrelevance product of every binary
+document is positive when every nonrelevant-occurrence parameter is interior, `0 < M.u t < 1`. -/
 theorem nonrelLik_pos {α : Type*} [Fintype α] (M : BinaryIndependenceModel α)
     (hu : ∀ t, 0 < M.u t ∧ M.u t < 1) (x : α → Bool) : 0 < M.nonrelLik x := by
   unfold BinaryIndependenceModel.nonrelLik
