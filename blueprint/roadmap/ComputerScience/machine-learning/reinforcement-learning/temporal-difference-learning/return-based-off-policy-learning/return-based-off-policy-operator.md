@@ -16,14 +16,14 @@ The source defines $\mathcal{R}$ for arbitrary nonnegative coefficients; without
 
 ## Depends on
 
-- [History-dependent randomized policies and trajectory laws](../../../../heuristic-search-and-planning/markov-decision-processes/history-dependent-randomized-policies-and-trajectory-laws.md)
+- [History-dependent randomized policies and trajectory laws](../../../../heuristic-search-and-planning/markov-decision-processes/history-dependent-policies/history-dependent-randomized-policies-and-trajectory-laws.md)
 - [Causal trace](causal-trace.md)
 - [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
 - [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
 
 ## Proof depends on
 
-- [History-dependent randomized policies and trajectory laws](../../../../heuristic-search-and-planning/markov-decision-processes/history-dependent-randomized-policies-and-trajectory-laws.md)
+- [History-dependent randomized policies and trajectory laws](../../../../heuristic-search-and-planning/markov-decision-processes/history-dependent-policies/history-dependent-randomized-policies-and-trajectory-laws.md)
 - [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
 
 ## Expansion
