@@ -9,7 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Nat.Choose.Lucas
+public import Mathlib.Data.Nat.Fib.Basic
 public import MathlibExt.NumberTheory.BinomialModTwoRunLength
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Combinatorics.Colex
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Nat.BitIndices
@@ -20,7 +22,17 @@ import Mathlib.Data.Nat.Bitwise
 
 Lucas's theorem in base two lets us evaluate binomial parity sums by comparing the binary
 digits of the binomial arguments. We evaluate a sum at one less than a power of two and
-express two other sums as run length transforms.
+express three other sums as run length transforms. For the product involving $\binom{3k}{k}$,
+the nonzero terms correspond to submasks with no adjacent set bits, counted by a two-state
+recurrence. Each maximal run of $i$ ones contributes $F_{i+2}$.
+
+## References
+
+* Narad Rampersad and Max Wiebe, *Sums of Products of Binomial Coefficients Mod 2 and
+  2-Regular Sequences*, INTEGERS 24 (2024), Article A73, pp. 1–17, Theorem 3, p. 7,
+  and Theorems 4–5 and Lemma 2.
+* Chai Wah Wu, *Sums of Products of Binomial Coefficients Mod 2 and Run Length Transforms
+  of Sequences*, INTEGERS 22 (2022), Article A81, pp. 1–16, Section 4.2, Theorem 7, p. 8.
 -/
 
 namespace MetaMathlibExt
@@ -368,5 +380,129 @@ public theorem runLengthTransform_choose_add_two_mul_one_two (n : ℕ) :
   rw [sum_choose_add_two_mul_mod_two_eq_pow, Nat.cast_pow, Nat.cast_ofNat,
     runLengthTransform, binaryRunLengths, bitRunLengths_prod_one_two]
   simp
+
+open scoped Classical in
+-- Weight of a submask with no adjacent ones, after a selected or unselected lower bit.
+private noncomputable def independentWeight (n k : ℕ) (prev : Bool) : ℤ :=
+  if (∀ i, k.testBit i → n.testBit i) ∧
+      (∀ i, k.testBit i → k.testBit (i + 1) = false) ∧
+      (prev → k.testBit 0 = false) then 1 else 0
+
+open sum_choose_two_pow_mul_mod_two_two_pow_sub_one in
+private theorem cast_choose_three_term (n k : ℕ) :
+    ((((3 * k).choose k * n.choose k) % 2 : ℕ) : ℤ) = independentWeight n k false := by
+  classical
+  have h : (3 * k).choose k % 2 = 1 ↔
+      ∀ i, k.testBit i → k.testBit (i + 1) = false := by
+    rw [show 3 * k = 2 * k + k by omega, choose_add_mod_two_eq_one_iff, ← Nat.bit_false_apply]
+    constructor
+    · intro h i hi
+      cases hnext : k.testBit (i + 1)
+      · rfl
+      · have hbad := h (i + 1) hnext
+        simp only [Nat.testBit_bit_succ, hi, Bool.true_eq_false] at hbad
+    · intro h i hi
+      cases i with
+      | zero => simp
+      | succ i =>
+        rw [Nat.testBit_bit_succ]
+        cases hprev : k.testBit i
+        · rfl
+        · simpa only [hi] using h i hprev
+  have hpar := mul_mod_two_eq_one_iff ((3 * k).choose k) (n.choose k)
+  rcases Nat.mod_two_eq_zero_or_one ((3 * k).choose k * n.choose k) with hz | ho
+  · rw [hz, Nat.cast_zero, independentWeight, ite_eq_right]
+    exact fun ⟨hn, hk, _⟩ => by
+      have := hpar.mpr ⟨h.mpr hk, (choose_mod_two_eq_one_iff n k).mpr hn⟩
+      omega
+  · rw [ho, Nat.cast_one, independentWeight, ite_eq_left]
+    obtain ⟨h₁, h₂⟩ := hpar.mp ho
+    exact ⟨(choose_mod_two_eq_one_iff n k).mp h₂, h.mp h₁, by simp⟩
+
+private theorem independentWeight_bit (n k : ℕ) (b d prev : Bool) :
+    independentWeight (Nat.bit b n) (Nat.bit d k) prev =
+      if d && (!b || prev) then 0 else independentWeight n k d := by
+  classical
+  simp only [independentWeight, forall_testBit_bit, Nat.testBit_bit_zero, Nat.testBit_bit_succ]
+  cases b <;> cases d <;> cases prev <;> simp [and_left_comm, and_comm]
+
+private noncomputable def independentCount (n : ℕ) (prev : Bool) : ℤ :=
+  ∑ k ∈ Finset.range (n + 1), independentWeight n k prev
+
+private theorem independentCount_bit (n : ℕ) (b prev : Bool) :
+    independentCount (Nat.bit b n) prev = independentCount n false +
+      if b && !prev then independentCount n true else 0 := by
+  have hbound : Nat.bit b n + 1 ≤ (n + 1) * 2 := by cases b <;> simp [Nat.bit_val] <;> omega
+  have hpad : independentCount (Nat.bit b n) prev =
+      ∑ k ∈ Finset.range ((n + 1) * 2), independentWeight (Nat.bit b n) k prev := by
+    classical
+    apply Finset.sum_subset (Finset.range_mono hbound)
+    intro k _ hk
+    rw [independentWeight, ite_eq_right]
+    exact fun h => hk (Finset.mem_range.mpr (Nat.lt_succ_of_le (Nat.le_of_testBit h.1)))
+  rw [hpad, Finset.sum_range, ← Fintype.sum_equiv
+    (finProdFinEquiv : Fin (n + 1) × Fin 2 ≃ Fin ((n + 1) * 2)) _ _ (fun _ => rfl),
+    Fintype.sum_prod_type]
+  have hpair (k : Fin (n + 1)) :
+      (∑ d : Fin 2, independentWeight (Nat.bit b n) (finProdFinEquiv (k, d)).val prev) =
+        independentWeight n k false + if b && !prev then independentWeight n k true else 0 := by
+    simp only [Fin.sum_univ_two, finProdFinEquiv_apply_val, Fin.val_zero, Fin.val_one, zero_add]
+    rw [Nat.add_comm 1, ← Nat.bit_true_apply, ← Nat.bit_false_apply,
+      independentWeight_bit, independentWeight_bit]
+    cases b <;> cases prev <;> simp
+  simp_rw [hpair, Finset.sum_add_distrib]
+  cases b <;> cases prev <;> simp [independentCount, Finset.sum_range]
+
+-- For an unfinished run of length c, ending in a zero contributes fib (c+1),
+-- and ending in a one contributes fib c. At c = 0 only the former state occurs.
+private theorem fibRunProduct (n c : ℕ) :
+    ((bitRunLengths (Nat.digits 2 n) c).map (fun i => (Nat.fib (i + 2) : ℤ))).prod =
+      (Nat.fib (c + 1) : ℤ) * independentCount n false +
+        (Nat.fib c : ℤ) * independentCount n true := by
+  have hfib (k : ℕ) : (Nat.fib (k + 2) : ℤ) = Nat.fib (k + 1) + Nat.fib k := by
+    rw [Nat.fib_add_two, Nat.cast_add, add_comm]
+  have hcount (prev : Bool) : independentCount 0 prev = 1 := by
+    rw [independentCount, Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
+    simp [independentWeight]
+  have hzero (c : ℕ) :
+      ((bitRunLengths (Nat.digits 2 0) c).map (fun i => (Nat.fib (i + 2) : ℤ))).prod =
+        (Nat.fib (c + 1) : ℤ) * independentCount 0 false +
+          (Nat.fib c : ℤ) * independentCount 0 true := by
+    by_cases hc : c = 0
+    · simp [hc, bitRunLengths, hcount]
+    · simp [hc, bitRunLengths, hcount, hfib]
+  induction n using Nat.binaryRec generalizing c with
+  | zero => exact hzero c
+  | bit b n ih =>
+    by_cases hbit : Nat.bit b n = 0
+    · simpa only [hbit] using hzero c
+    rw [Nat.digits_eq_cons_digits_div (by decide) hbit, Nat.bit_mod_two, Nat.bit_div_two,
+      independentCount_bit, independentCount_bit]
+    cases b
+    · simp only [Bool.toNat_false, bitRunLengths, zero_ne_one, Bool.false_and,
+        Bool.false_eq_true, ite_false, add_zero]
+      by_cases hc : c = 0
+      · simpa [hc] using ih 0
+      · rw [ite_eq_right hc, List.map_cons, List.prod_cons, ih 0, hfib, add_mul]
+        simp
+    · simp only [Bool.toNat_true, bitRunLengths, ite_true, Bool.true_and, Bool.not_false,
+        Bool.not_true, Bool.false_eq_true, ite_false, add_zero]
+      rw [ih (c + 1), hfib c, mul_add, add_mul]
+      ac_rfl
+
+/-- **Rampersad–Wiebe Theorem 3.** Let $(F_j)_{j \ge 0}$ be the Fibonacci numbers, $F_0 = 0$,
+$F_1 = 1$, and let $T$ be the run length transform of $S(i) = F_{i+2}$, i.e. of
+$1, 2, 3, 5, 8, \dots$. Then for every natural number $n$,
+$\sum_{k=0}^{n} \left(\binom{3k}{k} \binom{n}{k} \bmod 2\right) = T(n)$.
+
+Source: Narad Rampersad and Max Wiebe, *Sums of Products of Binomial Coefficients Mod 2 and
+2-Regular
+Sequences*, INTEGERS 24 (2024), Article A73, Theorem 3. -/
+public theorem runLengthTransform_choose_three_mul_fib (n : ℕ) :
+    ((∑ k ∈ Finset.range (n + 1), ((3 * k).choose k * n.choose k) % 2 : ℕ) : ℤ) =
+      runLengthTransform (fun i => (Nat.fib (i + 2) : ℤ)) n := by
+  rw [Nat.cast_sum]
+  simp_rw [cast_choose_three_term]
+  simpa [runLengthTransform, binaryRunLengths, independentCount] using (fibRunProduct n 0).symm
 
 end MetaMathlibExt
