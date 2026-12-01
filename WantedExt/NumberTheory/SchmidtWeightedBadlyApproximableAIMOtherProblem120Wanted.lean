@@ -59,16 +59,16 @@ def schmidtWeightedBadIntersect : Prop :=
     ∃ p : ℝ × ℝ, IsWeightedBadlyApproximable i₁ j₁ p ∧ IsWeightedBadlyApproximable i₂ j₂ p
 
 /--
-Resolved true: Badziahin, Pollington and Velani proved that any finite intersection of the sets
-`Bad(i, j)` (`0 ≤ i, j ≤ 1`, `i + j = 1`) has full Hausdorff dimension `2`, in particular `Bad(i₁,
-j₁) ∩ Bad(i₂, j₂) ≠ ∅`, which is Schmidt's conjecture. Source: AIM workshop Emerging applications of
-measure rigidity (June 2004), open problems, Conjecture 32 (W. M. Schmidt),
-https://aimath.org/WWN/measrigid/measrigid.pdf; resolution: D. Badziahin, A. Pollington and S.
-Velani, On a problem in simultaneous Diophantine approximation: Schmidt's conjecture, Ann. of Math.
-(2) 174 (2011), no. 3, 1837-1883, arXiv:1001.2694, Theorem 1: for finitely many pairs (i_t, j_t)
-with 0 ≤ i_t, j_t ≤ 1, i_t + j_t = 1, the intersection of the sets Bad(i_t, j_t) has Hausdorff
-dimension 2 (with x^{1/0} := 0), which the paper states establishes Schmidt's conjecture Bad(i₁, j₁)
-∩ Bad(i₂, j₂) ≠ ∅, https://doi.org/10.4007/annals.2011.174.3.9.
+Resolved true: Badziahin, Pollington and Velani proved Schmidt's conjecture,
+`Bad(i₁, j₁) ∩ Bad(i₂, j₂) ≠ ∅`. Their Theorem 1 gives more, not proved here: any finite
+intersection of the sets `Bad(i, j)` (`0 ≤ i, j ≤ 1`, `i + j = 1`) has full Hausdorff dimension
+`2`. Source: AIM workshop Emerging applications of measure rigidity (June 2004), open problems,
+Conjecture 32 (W. M. Schmidt), https://aimath.org/WWN/measrigid/measrigid.pdf; resolution: D.
+Badziahin, A. Pollington and S. Velani, On a problem in simultaneous Diophantine approximation:
+Schmidt's conjecture, Ann. of Math. (2) 174 (2011), no. 3, 1837-1883, arXiv:1001.2694, Theorem 1:
+for finitely many pairs (i_t, j_t) with 0 ≤ i_t, j_t ≤ 1, i_t + j_t = 1, the intersection of the
+sets Bad(i_t, j_t) has Hausdorff dimension 2 (with x^{1/0} := 0), which the paper states establishes
+Schmidt's conjecture Bad(i₁, j₁) ∩ Bad(i₂, j₂) ≠ ∅, https://doi.org/10.4007/annals.2011.174.3.9.
 -/
 public theorem_wanted schmidtWeightedBadIntersect_holds : schmidtWeightedBadIntersect
 
