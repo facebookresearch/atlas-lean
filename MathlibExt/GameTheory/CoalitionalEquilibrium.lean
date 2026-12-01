@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.Card
 public import MathlibExt.GameTheory.NormalForm
 public import MathlibExt.GameTheory.PotentialGame
 
@@ -30,10 +31,14 @@ With decidable equality on players, singleton coalitions recover the unilateral
 ## References
 
 * Amir Epstein, Michal Feldman and Yishay Mansour, *Strong equilibrium in cost sharing
-  connection games*, Games and Economic Behavior 67(1) (2009), 51–68, p. 51, Abstract
-  (all-strict strong equilibrium). https://doi.org/10.1016/j.geb.2008.07.002
-* ATLAS, *Strong equilibrium, strong Nash equilibrium and k-resilience*, for the
-  weak-all/one-strict convention and the size-bounded variant.
+  connection games*, Games and Economic Behavior 67(1) (2009), 51–68, §2.1, p. 54,
+  "Resilience to coalitions" (all-strict strong equilibrium and `k`-strong equilibrium).
+  Their introduction (p. 53) credits Aumann (1959) for strong equilibrium.
+  https://doi.org/10.1016/j.geb.2008.07.002
+* Tim Roughgarden, *CS364A: Algorithmic Game Theory*, Lecture 15, *Best-Case and Strong Nash
+  Equilibria* (11 November 2013), Definition 3.1, p. 7 (weak-all/one-strict strong Nash
+  equilibrium). https://theory.stanford.edu/~tim/f13/l/l15.pdf
+* See also the ATLAS page *Strong equilibrium, strong Nash equilibrium and k-resilience*.
 -/
 
 public section
@@ -42,25 +47,27 @@ namespace MathlibExt.GameTheory
 
 variable {ι : Type*} {S : ι → Type*}
 
-/-- **Strong equilibrium** (Epstein, Feldman and Mansour, p. 51, Abstract): no nonempty coalition
+/-- **Strong equilibrium** (Epstein, Feldman and Mansour, §2.1, p. 54): no nonempty coalition
 of players can switch from `s` to a profile agreeing with `s` outside the coalition
 and strictly lower the real cost of every member. The coalition need not be finite. -/
 def IsStrongEquilibrium (c : ι → (∀ i, S i) → ℝ) (s : ∀ i, S i) : Prop :=
   ∀ (C : Set ι), C.Nonempty → ∀ t : (∀ i, S i), (∀ i ∉ C, t i = s i) →
     ¬ ∀ i ∈ C, c i t < c i s
 
-/-- **Strong Nash equilibrium** (ATLAS convention): no nonempty coalition of players can
-switch from `s` to a profile agreeing with `s` outside the coalition, weakly lower the
-real cost of every member and strictly lower the cost of some member. The coalition need
-not be finite. -/
+/-- **Strong Nash equilibrium** (Roughgarden, Lecture 15, Definition 3.1, p. 7): no nonempty
+coalition of players can switch from `s` to a profile agreeing with `s` outside the coalition,
+weakly lower the real cost of every member and strictly lower the cost of some member. The
+coalition need not be finite. The name follows Roughgarden; Epstein, Feldman and Mansour,
+following Aumann, use *strong equilibrium* for the all-strict notion `IsStrongEquilibrium`. -/
 def IsStrongNashEquilibrium (c : ι → (∀ i, S i) → ℝ) (s : ∀ i, S i) : Prop :=
   ∀ (C : Set ι), C.Nonempty → ∀ t : (∀ i, S i), (∀ i ∉ C, t i = s i) →
     (∀ i ∈ C, c i t ≤ c i s) → ¬ ∃ i ∈ C, c i t < c i s
 
-/-- **`k`-resilience** (also called `k`-strong equilibrium): no nonempty coalition of
-at most `k` players can switch from `s` to a profile agreeing with `s` outside the
-coalition and strictly lower the real cost of every member. For `k = 0` the condition
-is vacuous. -/
+/-- **`k`-resilience.** No nonempty coalition of at most `k` players can switch from `s`
+to a profile agreeing with `s` outside the coalition and strictly lower the real cost of every
+member. For finite games and `k ≥ 1`, this agrees with Epstein, Feldman and Mansour's `k`-strong
+equilibrium (§2.1, p. 54), since blocking singleton deviations implies pure Nash. At `k = 0`
+this condition is vacuous, whereas their definition still requires pure Nash. -/
 def IsKResilient (k : ℕ) (c : ι → (∀ i, S i) → ℝ) (s : ∀ i, S i) : Prop :=
   ∀ (C : Finset ι), C.Nonempty → C.card ≤ k → ∀ t : (∀ i, S i),
     (∀ i ∉ C, t i = s i) → ¬ ∀ i ∈ C, c i t < c i s
@@ -112,6 +119,28 @@ theorem IsStrongEquilibrium.isKResilient (h : IsStrongEquilibrium c s) (k : ℕ)
     IsKResilient k c s := by
   intro C hC _ t hagree
   exact h (C : Set ι) hC.to_set t hagree
+
+/-- **Resilience at a smaller coalition bound.** If a profile blocks all strictly improving
+coalitional deviations of size at most `l`, it also blocks them at any smaller bound `k`. -/
+theorem IsKResilient.of_le {k l : ℕ} (h : IsKResilient l c s) (hkl : k ≤ l) :
+    IsKResilient k c s := by
+  intro C hC hk t hagree
+  exact h C hC (hk.trans hkl) t hagree
+
+/-- **Strong equilibrium is full-size resilience for finitely many players.** A profile in a
+finite player type is a strong equilibrium if and only if it is `k`-resilient with `k` equal to
+the number of players. -/
+theorem isStrongEquilibrium_iff_isKResilient_card [Fintype ι] :
+    IsStrongEquilibrium c s ↔ IsKResilient (Fintype.card ι) c s := by
+  refine ⟨fun h => h.isKResilient _, ?_⟩
+  intro h C hC t hagree hlt
+  classical
+  let D : Finset ι := Finset.univ.filter (· ∈ C)
+  have hmem (i : ι) : i ∈ D ↔ i ∈ C := by simp [D]
+  obtain ⟨i, hi⟩ := hC
+  exact h D ⟨i, (hmem i).mpr hi⟩ (Finset.card_le_univ _) t
+    (fun j hj => hagree j (fun hjC => hj ((hmem j).mpr hjC)))
+    (fun j hj => hlt j ((hmem j).mp hj))
 
 variable [DecidableEq ι]
 
