@@ -1,13 +1,9 @@
-# Spectral sequences
+# Spectral sequences in topology
 
-A spectral sequence organizes a computation in stages. A filtration can make the initial groups simpler, and the differentials on successive pages record the information needed to assemble them. The limiting page describes the graded pieces of a filtration on the answer; recovering the answer may still require solving extension problems.
+The Serre spectral sequence relates the homology or cohomology of a fibration to its base and fibres. The Atiyah–Hirzebruch spectral sequence computes a generalized theory from the skeleta of a space. Their common algebraic tools are collected under [spectral sequences in homological algebra](../../../CategoryTheory/homological-algebra/spectral-sequences/README.md).
 
 ## Concepts
 
-- [Spectral sequence pages and indexing](pages-and-indexing.md) describe the pages, their homology, and the direction of differentials.
-- [Filtered complexes](filtered-complexes.md) explain the input and the associated graded complex.
-- [Exact couples](exact-couples.md) explain how long exact sequences produce successive pages.
-- [Convergence and extensions](convergence-and-extensions.md) explain what the limiting page determines.
 - [Fibre monodromy and local coefficients](local-coefficient-monodromy.md) describe what a loop in the base does to the homology of a fibre.
 - [Homological Leray–Serre spectral sequence](homological-serre-spectral-sequence.md) computes homology of a total space from its base and fibres.
 - [Cohomological Serre spectral sequence](cohomological-serre-spectral-sequence.md) gives the cohomological version, including its edge maps.
@@ -18,5 +14,4 @@ A spectral sequence organizes a computation in stages. A filtration can make the
 ## Sources
 
 - Allen Hatcher, [*Spectral Sequences in Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/SSAT/SSATpage.html), for the geometric construction and applications of the Serre spectral sequence.
-- Charles A. Weibel, [*An Introduction to Homological Algebra*](https://doi.org/10.1017/CBO9781139644136), Chapter 5, for the algebra of filtrations, exact couples, and convergence.
 - John McCleary, [*A User’s Guide to Spectral Sequences*](https://doi.org/10.1017/CBO9780511626289), second edition, for constructions and topological examples.

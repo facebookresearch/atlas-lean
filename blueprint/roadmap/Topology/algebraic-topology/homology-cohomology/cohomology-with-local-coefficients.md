@@ -15,7 +15,7 @@ local coefficients.
 ## Depends on
 
 - [Local coefficient systems](local-coefficients.md)
-- [Singular cohomology with coefficients](../singular-cohomology-coefficients.md)
+- [Singular cohomology with coefficients](singular-cohomology-coefficients.md)
 
 ## Sources
 

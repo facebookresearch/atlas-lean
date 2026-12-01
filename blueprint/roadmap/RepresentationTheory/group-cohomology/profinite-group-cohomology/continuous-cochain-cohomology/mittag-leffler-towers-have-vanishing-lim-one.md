@@ -1,13 +1,24 @@
 # Mittag-Leffler towers have vanishing first derived limit
 
-Let $(B_n,d_n)_{n\geq 0}$ be a tower of abelian groups with $d_n:B_{n+1}\to B_n$. Suppose it satisfies the
-Mittag-Leffler condition: for each $n$, the images of the composite maps $B_{n+m}\to B_n$ agree for all
-sufficiently large $m$. Then the [first derived limit](first-derived-limit-of-a-tower.md), defined as the
-cokernel of the difference map of this tower, is trivial:
+Let $R$ be a ring and $(B_n, d_n)_{n \in \mathbb{N}}$ an inverse system of $R$-modules. It satisfies the
+Mittag-Leffler property if for each $n$ the images of the transition maps $B_{n+m} \to B_n$ are the same for all
+sufficiently large $m$; every inverse system of finite abelian groups has this property. If $(B_n)$ satisfies the
+Mittag-Leffler property, then its [first derived limit](first-derived-limit-of-a-tower.md) vanishes:
 
 $$
 \varprojlim\nolimits^1_n B_n = 0.
 $$
+
+In particular $\varprojlim^1_n B_n = 0$ for every inverse system of finite abelian groups.
+
+## Depends on
+
+- [The first derived limit of a tower](first-derived-limit-of-a-tower.md), for $\varprojlim^1$
+
+## Proof depends on
+
+- [The first derived limit of a tower](first-derived-limit-of-a-tower.md), for its description as the cokernel of
+  $\mathrm{id} - d$, on which the proof works, starting from the case of surjective transition maps
 
 ## Sources
 

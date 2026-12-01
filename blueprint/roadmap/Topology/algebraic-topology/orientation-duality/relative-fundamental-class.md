@@ -9,8 +9,8 @@ $\partial M=\varnothing$, this is the ordinary fundamental class.
 
 ## Depends on
 
-- [R-orientation of the interior](../homological-orientation.md)
-- [Relative singular homology](../singular-homology/relative-homology.md)
+- [R-orientation of the interior](homological-orientation.md)
+- [Relative singular homology](../homology-cohomology/singular-homology/relative-homology.md)
 
 ## Proof depends on
 

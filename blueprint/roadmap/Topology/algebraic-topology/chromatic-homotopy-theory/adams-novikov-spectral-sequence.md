@@ -14,15 +14,15 @@ The comodule records strict $p$-typical coordinate changes, so calculations can 
 ## Depends on
 
 - [Stable homotopy groups](../stable-homotopy-theory/stable-homotopy-groups.md)
-- [Convergence and extensions](../spectral-sequences/convergence-and-extensions.md)
-- [Spectral sequence pages and indexing](../spectral-sequences/pages-and-indexing.md)
+- [Convergence and extensions](../../../CategoryTheory/homological-algebra/spectral-sequences/convergence-and-extensions.md)
+- [Spectral sequence pages and indexing](../../../CategoryTheory/homological-algebra/spectral-sequences/pages-and-indexing.md)
 - [The Brown–Peterson spectrum](../complex-oriented-cohomology/brown-peterson-spectrum.md)
 - [Brown–Peterson cooperations](../complex-oriented-cohomology/bp-cooperations.md)
 
 ## Proof depends on
 
 - [Brown–Peterson cooperations](../complex-oriented-cohomology/bp-cooperations.md), for flatness and identification of the cobar terms.
-- [Convergence and extensions](../spectral-sequences/convergence-and-extensions.md), for passage from the tower to its abutment.
+- [Convergence and extensions](../../../CategoryTheory/homological-algebra/spectral-sequences/convergence-and-extensions.md), for passage from the tower to its abutment.
 
 ## Expansion
 

@@ -18,12 +18,12 @@ over $\mathbb Z$ with $G$.
 ## Depends on
 
 - [CW complexes](../homotopy-theory/cw-complex.md): the chosen cell attachments give the successive skeleta.
-- [Relative homology](../singular-homology/relative-homology.md)
-- [The long exact sequence of a pair](../singular-homology/homology-long-exact-sequence-pair.md)
+- [Relative homology](singular-homology/relative-homology.md)
+- [The long exact sequence of a pair](singular-homology/homology-long-exact-sequence-pair.md)
 
 ## Proof depends on
 
-- [A good pair and its quotient](../singular-homology/good-pair-quotient-homology.md)
+- [A good pair and its quotient](singular-homology/good-pair-quotient-homology.md)
 
 ## Sources
 

@@ -20,7 +20,7 @@ generator (or to zero when the smaller space is a point).
 ## Proof depends on
 
 - [Cellular homology](cellular-homology.md)
-- [Poincaré duality for closed manifolds](../poincare-duality-theorem.md), when using the coordinate hyperplanes to identify the powers.
+- [Poincaré duality for closed manifolds](../orientation-duality/poincare-duality-theorem.md), when using the coordinate hyperplanes to identify the powers.
 
 ## Expansion
 

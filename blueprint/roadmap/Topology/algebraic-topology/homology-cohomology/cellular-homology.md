@@ -12,7 +12,7 @@ are natural for cellular maps.
 
 ## Proof depends on
 
-- [The long exact sequence of a pair](../singular-homology/homology-long-exact-sequence-pair.md): it identifies the kernels and images of the cellular differentials in the integral argument.
+- [The long exact sequence of a pair](singular-homology/homology-long-exact-sequence-pair.md): it identifies the kernels and images of the cellular differentials in the integral argument.
 
 ## Expansion
 

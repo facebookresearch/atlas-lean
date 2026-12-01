@@ -19,14 +19,14 @@ ordinary Poincaré duality.
 
 - [The relative fundamental class](relative-fundamental-class.md)
 - [Relative cap pairings](relative-cap-product.md)
-- [Relative singular homology](../singular-homology/relative-homology.md)
+- [Relative singular homology](../homology-cohomology/singular-homology/relative-homology.md)
 - [Relative singular cohomology](../homology-cohomology/relative-cohomology.md): one cap map starts with the cohomology of the pair.
-- [Singular cohomology with coefficients](../singular-cohomology-coefficients.md)
+- [Singular cohomology with coefficients](../homology-cohomology/singular-cohomology-coefficients.md)
 
 ## Proof depends on
 
 - [The cohomology long exact sequence of a pair](../homology-cohomology/cohomology-long-exact-sequence-pair.md): compare it by capping to the homology sequence at the boundary.
-- [Long exact sequence of a pair in singular homology](../singular-homology/homology-long-exact-sequence-pair.md): its lift-and-boundary formula is the integral model for the comparison.
+- [Long exact sequence of a pair in singular homology](../homology-cohomology/singular-homology/homology-long-exact-sequence-pair.md): its lift-and-boundary formula is the integral model for the comparison.
 
 ## Expansion
 

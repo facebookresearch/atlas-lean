@@ -16,7 +16,7 @@ The classes $1$ and $xy$ survive in total degrees zero and three. The symbol $xy
 
 - [Cohomological Serre spectral sequence](cohomological-serre-spectral-sequence.md): the base and fibre cohomology give the four initial entries, and the bidegrees allow just one differential.
 - [Multiplicative Serre spectral sequence](multiplicative-serre-spectral-sequence.md): the product on the second page describes the top class, and the fibre generator transgresses to the base edge.
-- [Convergence and extensions](convergence-and-extensions.md): the known total cohomology forces the kernel and cokernel of $d_2$ to vanish.
+- [Convergence and extensions](../../../CategoryTheory/homological-algebra/spectral-sequences/convergence-and-extensions.md): the known total cohomology forces the kernel and cokernel of $d_2$ to vanish.
 
 ## Sources
 

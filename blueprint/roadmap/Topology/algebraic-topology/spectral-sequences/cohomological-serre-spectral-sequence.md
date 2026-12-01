@@ -18,14 +18,14 @@ The cohomological sequence is built from cohomology of the filtered space, with 
 - [Cohomology with local coefficients](../homology-cohomology/cohomology-with-local-coefficients.md)
 - [CW complexes](../homotopy-theory/cw-complex.md)
 - [Serre fibrations](../homotopy-theory/serre-fibration.md)
-- [Singular cohomology with coefficients](../singular-cohomology-coefficients.md): the abutment and the fibre cohomology use coefficients in $R$, and restriction defines the fibre edge.
+- [Singular cohomology with coefficients](../homology-cohomology/singular-cohomology-coefficients.md): the abutment and the fibre cohomology use coefficients in $R$, and restriction defines the fibre edge.
 - [Fibre monodromy and local coefficients](local-coefficient-monodromy.md): the inverse path action on cohomology defines the coefficient systems on the base.
-- [Spectral sequence pages and indexing](pages-and-indexing.md): the cohomological differential increases total degree and moves towards larger base degree.
-- [Convergence and extensions](convergence-and-extensions.md): the decreasing filtration explains which groups on the limiting page assemble into $H^*(E;R)$.
+- [Spectral sequence pages and indexing](../../../CategoryTheory/homological-algebra/spectral-sequences/pages-and-indexing.md): the cohomological differential increases total degree and moves towards larger base degree.
+- [Convergence and extensions](../../../CategoryTheory/homological-algebra/spectral-sequences/convergence-and-extensions.md): the decreasing filtration explains which groups on the limiting page assemble into $H^*(E;R)$.
 
 ## Proof depends on
 
-- [Exact couples](exact-couples.md): the cohomology exact sequences of consecutive inverse images build the spectral sequence.
+- [Exact couples](../../../CategoryTheory/homological-algebra/spectral-sequences/exact-couples.md): the cohomology exact sequences of consecutive inverse images build the spectral sequence.
 - [The cohomology long exact sequence of a pair](../homology-cohomology/cohomology-long-exact-sequence-pair.md): relative cohomology of consecutive stages and the connecting maps give its first page and differential.
 
 ## Expansion

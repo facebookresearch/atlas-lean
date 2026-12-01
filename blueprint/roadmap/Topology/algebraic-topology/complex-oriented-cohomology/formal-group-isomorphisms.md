@@ -13,7 +13,7 @@ For the [formal group law of a complex orientation](orientation-formal-group-law
 ## Depends on
 
 - [Isomorphism of formal group laws](../../../RingTheory/formal-power-series/power-series-quotients-and-subrings/homomorphisms-and-isomorphisms-of-formal-group-l/law-iso.md)
-- [One-dimensional formal group laws](formal-group-law.md)
+- [One-dimensional formal group laws](../../../RingTheory/formal-power-series/formal-group-law.md)
 
 ## Sources
 
