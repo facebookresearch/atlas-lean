@@ -15,13 +15,22 @@ public import MathlibExt.Combinatorics.Additive.CoprimeDenominatorProgressions
 public import MathlibExt.Combinatorics.Additive.HalfIntegerProgressions
 public import MathlibExt.Combinatorics.Additive.IrrationalStartProgressions
 public import MathlibExt.Combinatorics.Additive.IrrationalStepProgressions
+public import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTD
+public import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDNotIsMSTDSetIntervalAPNatOfTwoMulSubOneLe
+public import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDNotIsMSTDSetIntervalAPOverlapHalf
+public import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDNotIsMSTDSetIntervalAPOverlapLargeDiff
+public import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDIrrationalAvoidingNaturals
+public import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDOverlapDenNeTwo
 
 /-!
 # The union of two arithmetic progressions is not an MSTD set
 
 Statements from Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmetic
 Progressions with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026),
-Article A58.
+Article A58. The statement `MetaMathlibExt.not_isMSTDSet_intervalAP_overlap_half` is in
+`MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDNotIsMSTDSetIntervalAPOverlapHalf`.
+The statement `MetaMathlibExt.not_isMSTDSet_intervalAP_nat_of_two_mul_sub_one_le` is in
+`MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDNotIsMSTDSetIntervalAPNatOfTwoMulSubOneLe`.
 
 A finite set `A ⊆ ℝ` is an MSTD (more sums than differences) set when `|A + A| > |A - A|`. The
 paper normalizes the first progression to `I_n = {0, 1, …, n - 1}` and the second to
@@ -51,32 +60,6 @@ public theorem_wanted not_isMSTDSet_union_two_ap (a b d₁ d₂ : ℝ) (m₁ m�
     (hd₂ : 0 < d₂)
     (hlt : a + m₁ * d₁ < b) :
     ¬ IsMSTDSet (realAPSet a m₁ d₁ ∪ realAPSet b m₂ d₂)
-
-/-- **Interval plus integer progression starting in $[n + 1, 2n - 2]$ is not MSTD.** Let
-$I_n = \{0, 1, \dots, n - 1\}$ and $J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$, as finite
-sets of reals. For natural numbers $n \ge 3$, $m \ge 2$, $d \ge 2$ and $x$ with
-$n + 1 \le x \le 2n - 2$, the set $I_n \cup J(x, m, d)$ is not an MSTD set.
-
-Source: Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmetic Progressions
-with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58, Lemma 1
-(`integers-2026-A58-lem-1`). -/
-public theorem_wanted not_isMSTDSet_intervalAP_nat_of_le_two_mul_sub_two (n m d x : ℕ) (hn : 3 ≤ n)
-    (hm : 2 ≤ m) (hd : 2 ≤ d)
-    (hx₁ : n + 1 ≤ x) (hx₂ : x ≤ 2 * n - 2) :
-    ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet (x : ℝ) m (d : ℝ))
-
-/-- **Interval plus integer progression starting at $2n - 1$ or later is not MSTD.** Let
-$I_n = \{0, 1, \dots, n - 1\}$ and $J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$, as finite
-sets of reals. For natural numbers $n \ge 3$, $m \ge 2$, $d \ge 2$ and $x \ge 2n - 1$, the set
-$I_n \cup J(x, m, d)$ is not an MSTD set.
-
-Source: Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmetic Progressions
-with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58, Lemma 2
-(`integers-2026-A58-lem-2`). -/
-public theorem_wanted not_isMSTDSet_intervalAP_nat_of_two_mul_sub_one_le (n m d x : ℕ) (hn : 3 ≤ n)
-    (hm : 2 ≤ m) (hd : 2 ≤ d)
-    (hx : 2 * n - 1 ≤ x) :
-    ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet (x : ℝ) m (d : ℝ))
 
 /-- **Interval plus integer progression starting after the interval is not MSTD.** Let
 $I_n = \{0, 1, \dots, n - 1\}$ and $J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$, as finite
@@ -121,36 +104,6 @@ public theorem_wanted not_isMSTDSet_intervalAP_rat_diff_of_le (n m x : ℕ) (d :
     (hqd : q * d ≤ (n : ℝ) - 1) (hx : n + 1 ≤ x) (hm : q ≤ m) :
     ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet (x : ℝ) m d)
 
-/-- **Interval plus irrational-step progression avoiding the naturals is not MSTD.** Let
-$I_n = \{0, 1, \dots, n - 1\}$ and $J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$, as finite
-sets of reals. Let $n \ge 3$ and $m$ be natural numbers, $d$ a positive irrational real number
-and $x > n - 1$ a real number such that none of $x + id$ for $i = 0, 1, \dots, m$ is a natural
-number. Then $I_n \cup J(x, m, d)$ is not an MSTD set.
-
-Source: Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmetic Progressions
-with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58, Lemma 7
-(`integers-2026-A58-lem-7`). -/
-public theorem_wanted not_isMSTDSet_intervalAP_irrational_of_forall_not_nat (n m : ℕ) (x d : ℝ)
-    (hn : 3 ≤ n) (hxN : x ∉ Set.range ((↑) : ℕ → ℝ))
-    (hirr : Irrational d) (hd : 0 < d) (hx : (n : ℝ) - 1 < x)
-    (hnat : ∀ i ≤ m, x + i * d ∉ Set.range ((↑) : ℕ → ℝ)) :
-    ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet x m d)
-
-/-- **Interval plus irrational-step progression meeting the naturals is not MSTD.** Let
-$I_n = \{0, 1, \dots, n - 1\}$ and $J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$, as finite
-sets of reals. Let $n \ge 3$ and $m$ be natural numbers, $d$ a positive irrational real number
-and $x > n - 1$ a real number that is not a natural number, and suppose that $x + jd$ is a
-natural number for some integer $j$ with $1 \le j \le m$. Then $I_n \cup J(x, m, d)$ is not
-an MSTD set.
-
-Source: Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmetic Progressions
-with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58, Lemma 9
-(`integers-2026-A58-lem-9`). -/
-public theorem_wanted not_isMSTDSet_intervalAP_irrational_of_exists_nat (n m : ℕ) (x d : ℝ)
-    (hn : 3 ≤ n) (hxN : x ∉ Set.range ((↑) : ℕ → ℝ))
-    (hirr : Irrational d) (hd : 0 < d) (hx : (n : ℝ) - 1 < x)
-    (hnat : ∃ j, 1 ≤ j ∧ j ≤ m ∧ x + j * d ∈ Set.range ((↑) : ℕ → ℝ)) :
-    ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet x m d)
 
 /-- **An interval and a later rational-step progression with no integer term are not MSTD.** Let
 $n \ge 3$ and $m$ be natural numbers, let $x > n - 1$ be a real number that is not a natural
@@ -220,50 +173,6 @@ public theorem_wanted not_isMSTDSet_intervalAP_nat_of_le_sub_one (n m d x : ℕ)
     (hx : x ≤ n - 1) :
     ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet (x : ℝ) m (d : ℝ))
 
-/-- **An interval and an overlapping progression with small integer step are not MSTD.** Let
-$n \ge 3$, $m \ge 2$ and $d$ be natural numbers with $2 \le d \le n - 1$, and let $x$ be a real
-number with $0 < x < n - 1$ such that either $x$ is irrational or $x = s + p/q$ for natural
-numbers $s, p, q$ with $0 < p < q$, $q \ne 2$ and $\gcd(p, q) = 1$. Write
-$I_n = \{0, 1, \dots, n - 1\}$ and $J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$. Then
-$I_n \cup J(x, m, d)$ is not an MSTD set.
-
-Source: Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmetic Progressions
-with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58, Lemma 15
-(`integers-2026-A58-lem-15`). -/
-public theorem_wanted not_isMSTDSet_intervalAP_overlap_of_den_ne_two (n m d : ℕ) (x : ℝ)
-    (hn : 3 ≤ n) (hm : 2 ≤ m) (hd₁ : 2 ≤ d)
-    (hd₂ : d ≤ n - 1)
-    (hxform : Irrational x ∨ ∃ s p q : ℕ, 0 < p ∧ p < q ∧ q ≠ 2 ∧ Nat.Coprime p q ∧
-      x = s + (p : ℝ) / q)
-    (hx₀ : 0 < x) (hx₁ : x < (n : ℝ) - 1) :
-    ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet x m (d : ℝ))
-
-/-- **Interval plus integer-step progression with half-integer start is not MSTD.** Let
-$I_n = \{0, 1, \dots, n - 1\}$ and $J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$, as finite
-sets of reals. Let $n \ge 3$, $m \ge 2$, $s$ and $d$ be natural numbers with
-$2 \le d \le n - 1$, and let $x = s + 1/2$. If $x < n - 1$, then $I_n \cup J(x, m, d)$ is not an
-MSTD set.
-
-Source: Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmetic Progressions
-with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58, Lemma 16
-(`integers-2026-A58-lem-16`). -/
-public theorem_wanted not_isMSTDSet_intervalAP_overlap_half (n m d s : ℕ) (x : ℝ) (hn : 3 ≤ n)
-    (hm : 2 ≤ m) (hd₁ : 2 ≤ d)
-    (hd₂ : d ≤ n - 1) (hxs : x = s + 1 / 2) (hx : x < (n : ℝ) - 1) :
-    ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet x m (d : ℝ))
-
-/-- **Interval plus progression with non-integer start and integer step at least $n$ is not MSTD.**
-Let $n \ge 3$, $m \ge 2$ and $d \ge n$ be natural numbers, and let $x$ be a real number with
-$0 < x < n - 1$ that is not a natural number. Write $I_n = \{0, 1, \dots, n - 1\}$ and
-$J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$. Then $I_n \cup J(x, m, d)$ is not an MSTD set.
-
-Source: Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmetic Progressions
-with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58, Lemma 17
-(`integers-2026-A58-lem-17`). -/
-public theorem_wanted not_isMSTDSet_intervalAP_overlap_large_diff (n m d : ℕ) (x : ℝ) (hn : 3 ≤ n)
-    (hm : 2 ≤ m) (hd : n ≤ d)
-    (hxN : x ∉ Set.range ((↑) : ℕ → ℝ)) (hx₀ : 0 < x) (hx₁ : x < (n : ℝ) - 1) :
-    ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet x m (d : ℝ))
 
 /-- **An interval and an overlapping progression with incompatible start and step are not MSTD.**
 Let $n \ge 3$ and $m \ge 2$ be natural numbers, and let $x$ and $d$ be real numbers with

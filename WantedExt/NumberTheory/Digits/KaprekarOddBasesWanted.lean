@@ -10,7 +10,8 @@ module
 
 import Batteries.Util.ProofWanted
 public import Mathlib.NumberTheory.Divisors
-public import MathlibExt.NumberTheory.Digits.KaprekarMaximalPeriod
+public import MathlibExt.NumberTheory.Digits.KaprekarPrimeBase
+public import MathlibExt.NumberTheory.Digits.KaprekarTwoMaximalCycles
 
 /-!
 # Four-digit Kaprekar dynamics in odd bases (Chen, Ono, Schwartz, Thakur)
@@ -24,21 +25,6 @@ period criterion are in `MathlibExt/NumberTheory/Digits/KaprekarMaximalPeriod.le
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Long Kaprekar cycles force a prime base.** Let $B > 3$ be odd, let $K_B$ be the four-digit
-Kaprekar map and $X_B$ its state space. Every point of $X_B$ that is periodic for $K_B$ has
-minimal period at most $(B - 1)/2$, and if some point of $X_B$ has minimal period exactly
-$(B - 1)/2$ under $K_B$, then $B$ is prime.
-
-Source: Evan Chen, Ken Ono, Richard E. Schwartz, and Dinesh Thakur, *Four-Digit Kaprekar
-Dynamics in Odd Bases*, Journal of Integer Sequences 29 (2026), Article 26.4.7,
-Corollary 22 (`jis-2026-26.4.7-cor-22`). -/
-public theorem_wanted kaprekar_minimalPeriod_le_and_prime_of_eq (B : ℕ) (hB : Odd B)
-    (hB3 : 3 < B) :
-    (∀ d ∈ kaprekarFourDigitStates B, d ∈ Function.periodicPts (kaprekarFourDigitStep B) →
-      Function.minimalPeriod (kaprekarFourDigitStep B) d ≤ (B - 1) / 2) ∧
-      ((∃ d ∈ kaprekarFourDigitStates B,
-          Function.minimalPeriod (kaprekarFourDigitStep B) d = (B - 1) / 2) → B.Prime)
 
 /-- **Number of Kaprekar cycles of maximal length.** Let $B > 3$ be odd, let $K_B$ be the
 four-digit Kaprekar map and $X_B$ its state space, and put $q = (B - 1)/2$. If some point of
@@ -85,23 +71,6 @@ public theorem_wanted kaprekar_card_minimalPeriod_eq (B : ℕ) (hB : Odd B) (hB3
       L * (μ L * ((L - 1) / 2) + μ (2 * L) + (μ L).choose 2 * L +
         ∑ p ∈ (L.divisors ×ˢ L.divisors).filter (fun p => p.1 < p.2 ∧ Nat.lcm p.1 p.2 = L),
           μ p.1 * μ p.2 * Nat.gcd p.1 p.2)
-
-/-- **At least two Kaprekar cycles whose length is the projective order of 2.** Let $\lambda(B)$
-denote the projective order of $2$ modulo $B$. For every odd base $B > 17$, at least $2\lambda(B)$
-points of the state space $X_B$ have minimal period exactly $\lambda(B)$ under the four-digit
-Kaprekar map $K_B$.
-
-Each terminal cycle of $K_B$ of length $\lambda(B)$ consists of $\lambda(B)$ such points, so this
-says that $K_B$ has at least two terminal cycles of length $\lambda(B)$.
-
-Source: Evan Chen, Ken Ono, Richard E. Schwartz, and Dinesh Thakur, *Four-Digit Kaprekar
-Dynamics in Odd Bases*, Journal of Integer Sequences 29 (2026), Article 26.4.7,
-Corollary 27 (i) (`jis-2026-26.4.7-cor-27`). -/
-public theorem_wanted two_mul_projectiveOrderTwo_le_card_kaprekar_cycles (B : ℕ)
-    (hB : Odd B) (hB3 : 17 < B) :
-    2 * projectiveOrderTwo B ≤
-      ((kaprekarFourDigitStates B).filter fun d =>
-        Function.minimalPeriod (kaprekarFourDigitStep B) d = projectiveOrderTwo B).card
 
 /-- **Odd bases with a unique Kaprekar cycle.** Let $B \ge 3$ be odd, let $K_B$ be the
 four-digit Kaprekar map and $X_B$ its state space. There is a point $c \in X_B$, periodic for

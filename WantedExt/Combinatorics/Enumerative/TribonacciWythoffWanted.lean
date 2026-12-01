@@ -16,11 +16,13 @@ public import Mathlib.Data.Set.Card
 public import MathlibExt.Combinatorics.Enumerative.ExtraTribLeftExtension
 public import MathlibExt.Combinatorics.Enumerative.ExtraTribReversal
 public import MathlibExt.Combinatorics.Enumerative.FibternarySums
+public import MathlibExt.Combinatorics.Enumerative.TribDigitMultiples
 public import MathlibExt.Combinatorics.Enumerative.TrithoffPrecolumns
 public import MathlibExt.Combinatorics.Enumerative.TrithoffRowDifference
 public import MathlibExt.Combinatorics.Enumerative.TrithoffRowNumber
 public import MathlibExt.Combinatorics.InfiniteWord.Tribonacci
 public import MathlibExt.NumberTheory.TribonacciSequenceWithInitialValues001
+public import MathlibExt.Combinatorics.Enumerative.ExtraTribFiniteInversion
 
 /-!
 # Tribonacci analogues of Wythoff-array facts (statements)
@@ -133,18 +135,6 @@ Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
 Proposition 22 (`jis-2025-25.5.4-prop-22`). -/
 public theorem_wanted exists_fibternary_multiple (n : ℕ) (hn : 0 < n) :
     ∃ m, 0 < m ∧ n ∣ m ∧ (∀ e ∈ Nat.digits 3 m, e ≤ 1) ∧ ¬ [1, 1] <:+: Nat.digits 3 m
-
-/-- **Tribbinary and Tribternary multiples.** Every positive integer $n$ has a positive
-multiple whose binary digits contain no three consecutive $1$s (a Tribbinary number), and a
-positive multiple whose base-$3$ digits are all $0$ or $1$ with no three consecutive $1$s (a
-Tribternary number).
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Corollary 23 (`jis-2025-25.5.4-cor-23`). -/
-public theorem_wanted exists_tribbinary_and_tribternary_multiple (n : ℕ) (hn : 0 < n) :
-    (∃ m, 0 < m ∧ n ∣ m ∧ ¬ [1, 1, 1] <:+: Nat.digits 2 m) ∧
-      ∃ m, 0 < m ∧ n ∣ m ∧ (∀ e ∈ Nat.digits 3 m, e ≤ 1) ∧ ¬ [1, 1, 1] <:+: Nat.digits 3 m
 
 /-! ## Tribonacci successor, Trithoff rows and precolumns -/
 
@@ -364,17 +354,6 @@ public theorem_wanted extraTrib_difference_inverse (S : ℤ → ℤ) (hS : IsExt
     ((∃ Q : ℤ → ℤ, IsExtraTrib Q ∧ ∀ n, Q (n + 1) - Q n = S n) ↔
       ¬ ∃ k : ℤ, ∀ n, (Even (S n) ↔ (n - k) % 4 < 2))
 
-/-- **ExtraTribs cannot be inverted forever.** Let $S$ be an extraTrib. There is no sequence
-$S_0, S_1, S_2, \dots$ of functions $\mathbb{Z} \to \mathbb{Z}$ with $S_0 = S$ such that for
-every $k \ge 0$ the function $S_{k+1}$ is an extraTrib and a difference-inverse of $S_k$, that
-is, $S_{k+1}(n+1) - S_{k+1}(n) = S_k(n)$ for all $n \in \mathbb{Z}$.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Theorem 10 (`jis-2025-25.5.4-thm-10`). -/
-public theorem_wanted extraTrib_not_infinitely_invertible (S : ℤ → ℤ) (hS : IsExtraTrib S) :
-    ¬ ∃ f : ℕ → ℤ → ℤ, f 0 = S ∧
-      ∀ k, IsExtraTrib (f (k + 1)) ∧ ∀ n, f (k + 1) (n + 1) - f (k + 1) n = f k n
 
 /-- **Row numbers of divisible extraTribs.** Let $S$ be an extraTrib and let $n$ be a natural
 number dividing every term $S(k)$, $k \in \mathbb{Z}$. Let $f_0 < f_1 < f_2 < \dots$ be the
