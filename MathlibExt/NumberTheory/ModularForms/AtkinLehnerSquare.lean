@@ -1,0 +1,73 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import MathlibExt.NumberTheory.ModularForms.AtkinLehnerSlash
+
+/-!
+# The square of an Atkin–Lehner matrix at a prime
+
+For an Atkin–Lehner datum `W : ModularForm.AtkinLehnerDatum N p`, with matrix `!![p a, b; N, p]`,
+`N = p M` and `p a - M b = 1`:
+
+* `CuspForm.IsGamma0Newform.alSqSL W`: the matrix
+  `γ₀ = !![p a² + M b, b (a + 1); N (a + 1), M b + p]` of `SL(2, ℤ)`;
+* `CuspForm.IsGamma0Newform.alSqSL_mem`: `γ₀ ∈ Γ₀(N)`;
+* `CuspForm.IsGamma0Newform.alGL_mul_alGL`: in `GL(2, ℝ)`, the square of the matrix of `W` is
+  `γ₀` times the scalar `p`.
+-/
+
+@[expose] public section
+
+set_option autoImplicit false
+
+open Matrix CongruenceSubgroup ModularForm
+open scoped MatrixGroups
+
+namespace CuspForm
+
+namespace IsGamma0Newform
+
+variable {N : ℕ}
+
+-- `!![p a, b; N, p]² = p · γ₀` with `γ₀ = !![p a² + M b, b (a + 1); N (a + 1), M b + p]`.
+def alSqSL {p : ℕ} (W : AtkinLehnerDatum N p) : SL(2, ℤ) :=
+  ⟨!![(p : ℤ) * W.a ^ 2 + W.R * W.b, W.b * (W.a + 1); (p : ℤ) * W.R * (W.a + 1),
+      (W.R : ℤ) * W.b + p],
+    by rw [det_fin_two_of]; linear_combination ((p : ℤ) * W.a - W.R * W.b + 1) * W.bezout⟩
+
+private lemma coe_alSqSL {p : ℕ} (W : AtkinLehnerDatum N p) :
+    ((alSqSL W : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) =
+      !![(p : ℤ) * W.a ^ 2 + W.R * W.b, W.b * (W.a + 1); (p : ℤ) * W.R * (W.a + 1),
+        (W.R : ℤ) * W.b + p] := rfl
+
+-- `γ₀ = alSqSL W` lies in `Γ₀(N)`: its bottom-left entry is `N (a + 1)`.
+lemma alSqSL_mem {p : ℕ} (W : AtkinLehnerDatum N p) : alSqSL W ∈ Gamma0 N := by
+  have hNZ : (N : ℤ) = p * W.R := by exact_mod_cast W.hM
+  refine Gamma0_mem.2 ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).2 ?_)
+  rw [coe_alSqSL, hNZ]
+  exact ⟨W.a + 1, rfl⟩
+
+-- In `GL₂(ℝ)`, the square of the matrix of `W` is `γ₀ = alSqSL W` times the scalar `p`.
+lemma alGL_mul_alGL [NeZero N] {p : ℕ} (hp0 : (p : ℝ) ≠ 0) (W : AtkinLehnerDatum N p) :
+    W.alGL * W.alGL =
+      SpecialLinearGroup.mapGL ℝ (alSqSL W) *
+        GeneralLinearGroup.scalar (Fin 2) (Units.mk0 _ hp0) := by
+  ext a b
+  rw [Units.val_mul, Units.val_mul, AtkinLehnerDatum.alGL_coe, AtkinLehnerDatum.mat.eq_1,
+    SpecialLinearGroup.mapGL_coe_matrix, SpecialLinearGroup.map_apply_coe, coe_alSqSL,
+    show ((GeneralLinearGroup.scalar (Fin 2) (Units.mk0 (p : ℝ) hp0) : GL (Fin 2) ℝ) :
+      Matrix (Fin 2) (Fin 2) ℝ) = Matrix.scalar (Fin 2) (p : ℝ) from rfl]
+  fin_cases a <;> fin_cases b <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.map_apply, Matrix.natCast_apply] <;> ring
+
+end IsGamma0Newform
+
+end CuspForm
+
+end
