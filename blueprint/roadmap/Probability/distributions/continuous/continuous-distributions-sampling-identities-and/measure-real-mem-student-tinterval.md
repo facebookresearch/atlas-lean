@@ -9,3 +9,5 @@ Then
 $$P\Bigl( \mu \in \Bigl[ \bar{X}_n - \frac{q\, s_n}{\sqrt{n}},\ \bar{X}_n + \frac{q\, s_n}{\sqrt{n}} \Bigr] \Bigr) = 1 - \alpha.$$
 
 The tail conditions say that $q = t_{n-1, 1-\alpha/2}$ is the upper $\alpha/2$ quantile of $t_{n-1}$.
+
+This is the case $c = q$ of [Exact coverage of the two-sided one-sample t interval](../../../linear-models-multivariate/student-s-t-and-snedecor-s-f-distributions/one-sample-t-interval-measure-real-eq.md), using $t_{n-1}((-\infty, -q)) + t_{n-1}((q, \infty)) = \alpha$.

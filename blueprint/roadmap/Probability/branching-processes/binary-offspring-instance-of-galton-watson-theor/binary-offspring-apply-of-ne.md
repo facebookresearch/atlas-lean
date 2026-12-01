@@ -4,4 +4,4 @@ For every $p \in \mathbb{R}$ and every $n \in \mathbb{N}$ with $n \ne 0$ and $n 
 
 $$\nu_p(\{n\}) = 0.$$
 
-It is a probability measure, the binary offspring law, exactly when $0 \le p \le 1$.
+It is a probability measure, the binary offspring law, when $0 \le p \le 1$ (`binaryOffspring_isProbabilityMeasure`).

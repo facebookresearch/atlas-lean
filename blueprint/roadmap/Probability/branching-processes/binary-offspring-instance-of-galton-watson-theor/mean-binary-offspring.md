@@ -4,6 +4,6 @@ For every $p \in \mathbb{R}$, the mean offspring number of the binary offspring 
 
 $$m(\nu_p) = \sum_{k \in \mathbb{N}} k\, \nu_p(\{k\}) = (2p)^{+} = \max(2p, 0).$$
 
-The measure is a probability measure, the binary offspring law, exactly when $0 \le p \le 1$.
+The measure is a probability measure, the binary offspring law, when $0 \le p \le 1$ (`binaryOffspring_isProbabilityMeasure`).
 
 For $0 \le p \le 1$ this is $2p$.
