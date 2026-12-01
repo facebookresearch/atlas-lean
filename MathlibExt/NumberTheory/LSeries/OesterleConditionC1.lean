@@ -19,11 +19,12 @@ public import MathlibExt.NumberTheory.LSeries.QuadraticZetaQuotientCoefficients
   with `|c(p)|, |c'(p)| ≤ 1`, `∏_p ((1 - c(p) p^{1-2s})(1 - c'(p) p^{1-2s}))^{-1} ≪ ζ(2s - 1)²`;
   `MetaMathlibExt.norm_coeff_le_zeta_two_mul_sub_one_sq_of_isSatakePair` is the case
   `c(p) = α_p²`, `c'(p) = β_p²` for Satake parameters of absolute value `1`;
-* `MetaMathlibExt.norm_coeff_le_dedekindZeta_div_zeta_sq`: for `|γ(p)|, |η(p)| ≤ 1`,
-  `∏_p (1 + γ(p) u)(1 + η(p) u)/((1 - χ(p)γ(p) u)(1 - χ(p)η(p) u)) ≪ (∑_n √n ν_D(n) n^{-s})²`,
-  `u = p^{1/2-s}`, `ν_D = |μ| ⋆ χ`; for `D ≠ 1` and `K = ℚ(√D)`, `ζ_K(s) = ζ(s) L(s, χ)` makes
-  `∑_n √n ν_D(n) n^{-s}` the series `ζ_K(s - 1/2)/ζ(2s - 1)` (Oesterlé §1.1 and (1.3.2), stated
-  there for imaginary `K`), an identification not proved here;
+* `MetaMathlibExt.norm_coeff_le_dedekindZeta_div_zeta_sq`: for a fundamental discriminant `D`
+  with Kronecker symbol `χ_D = (D/·)` and `|γ(p)|, |η(p)| ≤ 1`,
+  `∏_p (1 + γ(p) u)(1 + η(p) u)/((1 - χ_D(p)γ(p) u)(1 - χ_D(p)η(p) u)) ≪ (∑_n √n ν_D(n) n^{-s})²`,
+  `u = p^{1/2-s}`, `ν_D = |μ| ⋆ χ_D`; for a fundamental discriminant `D ≠ 1` and `K = ℚ(√D)`,
+  `ζ_K(s) = ζ(s) L(s, χ_D)` makes `∑_n √n ν_D(n) n^{-s}` the series `ζ_K(s - 1/2)/ζ(2s - 1)`
+  (Oesterlé §1.1 and (1.3.2), stated there for imaginary `K`), an identification not proved here;
 
 where `A ≪ B` means that each coefficient of `A` is at most the corresponding coefficient of `B` in
 absolute value; the products are written for the Dirichlet series whose coefficients the
@@ -33,9 +34,9 @@ bounds behind the two halves of condition (C1) of Oesterlé's form of Goldfeld's
 here either.
 
 Both series are Dirichlet convolutions of series whose coefficients are bounded termwise: for `Ψ`
-by `|c(m)| ≤ 1`, and for `G` by `|γ(n)| ≤ 1` after grouping `|μ| γ √· ⋆ χ γ √·` into
+by `|c(m)| ≤ 1`, and for `G` by `|γ(n)| ≤ 1` after grouping `|μ| γ √· ⋆ χ_D γ √·` into
 `γ √· ν_D`, where
-`ν_D = |μ| ⋆ χ ≥ 0`.
+`ν_D = |μ| ⋆ χ_D ≥ 0`.
 -/
 
 @[expose] public section
@@ -132,8 +133,9 @@ noncomputable def twistedFactorCoeff (D : ℤ) (γ : ℕ →*₀ ℂ) : ℕ → 
   (fun n => ((|ArithmeticFunction.moebius n| : ℤ) : ℂ) * γ n * (Real.sqrt n : ℂ)) ⍟
     (fun n => (kroneckerSym D n : ℂ) * γ n * (Real.sqrt n : ℂ))
 
--- The coefficients `√n ν_D(n)` of `∑_n √n ν_D(n) n^{-s}`, `ν_D = |μ| ⋆ χ_D`. For `D ≠ 1` and
--- `K = ℚ(√D)` this series is `ζ_K(s - 1/2)/ζ(2s - 1)`, an identification not proved here.
+-- The coefficients `√n ν_D(n)` of `∑_n √n ν_D(n) n^{-s}`, `ν_D = |μ| ⋆ χ_D` with `χ_D = (D/·)`,
+-- for any integer `D`. For a fundamental discriminant `D ≠ 1` and `K = ℚ(√D)` this series is
+-- `ζ_K(s - 1/2)/ζ(2s - 1)`, an identification not proved here.
 noncomputable def dedekindZetaQuotientCoeff (D : ℤ) (n : ℕ) : ℝ :=
   Real.sqrt n * (AbsMoebiusKronecker.nu D n : ℝ)
 
