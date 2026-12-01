@@ -1,4 +1,4 @@
-# Variational formulas for random perceptrons
+# Random perceptrons
 
 - [Finiteness of the Ising perceptron variational value](ising-variational-finiteness.md)
 - [Spherical cascade field values and the attained dual entropy formula](spherical-field-dual-formula.md)
