@@ -19,4 +19,3 @@ Shape statistics of rooted trees: balance indices and their metaconcepts, extrem
 - [Integer vector encodings of tree topologies](integer-vector-encodings-of-tree-topologies/README.md)
 - [Pattern occurrences in random phylogenetic trees](pattern-occurrences-in-random-phylogenetic-trees/README.md)
 - [Phase-type diversification models](phase-type-diversification-models/README.md)
-- [Cherries in random phylogenetic trees](cherries-in-random-phylogenetic-trees/README.md)

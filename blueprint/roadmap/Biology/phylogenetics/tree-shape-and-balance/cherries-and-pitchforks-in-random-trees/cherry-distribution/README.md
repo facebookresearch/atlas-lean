@@ -1,4 +1,4 @@
-# Cherries in random phylogenetic trees
+# The cherry count of a uniform random tree
 
 - [Cherry Count](cherry-count.md)
 - [Tree Class](tree-class.md)

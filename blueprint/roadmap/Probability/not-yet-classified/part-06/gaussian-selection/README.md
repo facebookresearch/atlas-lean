@@ -1,4 +1,4 @@
-# Truncation selection on Gaussian scores
+# Gaussian Selection
 
 - [Selected-sample mean under Gaussian selection](integral-cond-selected-outcome-eq.md)
 - [Standardizing a Gaussian score](has-law-standardized-value.md)
@@ -9,4 +9,3 @@
 - [Response to truncation selection on a Gaussian score](conditional-mean-shift-standardized-uppe.md)
 - [Zero covariance gives zero response](conditional-mean-shift-eq-zero-of-covari.md)
 - [Zero cross-covariance gives zero response for every linear score](conditional-mean-shift-linear-eq-zero-of.md)
-- [Standardization and threshold selection](standardized-selection/README.md)

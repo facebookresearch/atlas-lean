@@ -1,4 +1,4 @@
-# LCA reconciliation of gene and species trees
+# LCAReconciliation
 
 ## LCAReconciliation Wanted
 

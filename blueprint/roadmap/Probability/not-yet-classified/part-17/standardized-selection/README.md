@@ -1,4 +1,4 @@
-# Standardization and threshold selection
+# Standardized Selection
 
 - [Population SD](population-sd.md)
 - [Pearson Ratio](pearson-ratio.md)
