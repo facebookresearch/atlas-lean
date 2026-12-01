@@ -21,6 +21,7 @@ public import MathlibExt.NumberTheory.PellNumberSequence
 public import MathlibExt.NumberTheory.LucasPolytopicNumberHasSumInvLucasBracketMulSucc
 public import MathlibExt.NumberTheory.LucasPolytopicNumberEvenLambertSeries
 public import MathlibExt.NumberTheory.LucasPolytopicNumberDerivative
+public import MathlibExt.NumberTheory.LucasTriangularSquareDifference
 
 /-!
 # Simplicial `d`-polytopic numbers on Lucas sequences
