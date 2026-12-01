@@ -20,7 +20,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 The continuous placement model and descriptive scores of K. Sahlin et al., *BESST — Efficient
 scaffolding of large fragmented assemblies* (2014), doi:10.1186/1471-2105-15-281, Methods,
 Theorem 1 and Additional file 1 §§2.1–2.2. Lengths use the same physical units throughout.
-For a positive library variance the SD is computed from the normalized finite placement law.
+For a positive library variance `v = σ²`, use the physical `N(μ, v)` insert-size density `f`.
+Additional file 1 §2.1 prints the boundary sum `q` with standard-normal densities evaluated at
+standardized knots. Divide that sum by `σ` to obtain `boundaryDensity`, the physical second gap
+derivative required by Theorem 1. The SD is computed from the normalized finite placement law.
 Agreement in empirical shape alone does not guarantee acceptance: the spread ratio must also pass.
 This is a descriptive edge score, not a calibrated test or an assembly guarantee. Both arrays are
 centered in the gap-facing frame, correcting the raw-mean reading of the paper's first transform.
@@ -35,7 +38,7 @@ open scoped NNReal ENNReal
 
 namespace Domains.Biology.ComputationalBiology.ScaffoldEdgeScore
 
-/-- Read length, shorter contig length and longer contig length, in bases. -/
+/-- Read length and shorter and longer contig lengths, in bases, with `0 < read ≤ short ≤ long`. -/
 structure Lengths where
   read : ℕ
   short : ℕ
@@ -186,7 +189,9 @@ private theorem integral_placementMeasure (L : Lengths) (h : ℝ → ℝ) :
   rw [integral_withDensity_eq_integral_smul (placement_continuous L).measurable.real_toNNReal]
   simp only [NNReal.smul_def, smul_eq_mul, Real.coe_toNNReal _ (placement_nonneg L _)]
 
-/-- The Gaussian kernel averaged against the physical placement count on its exact interval. -/
+/-- For feasible read/contig lengths and positive library variance `v`, the normalizer is the
+integral of `placement L x * f (x + d)` from `L.a` to `L.e`, where `f` is the `N(μ,v)` density.
+The placement count is not divided by its integral. -/
 theorem mass_eq_interval (L : Lengths) (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : ℝ) :
     shiftedGaussianMass (placementMeasure L) μ v d =
       ∫ x in L.a..L.e, placement L x * gaussianPDFReal μ v (x + d) := by
@@ -229,8 +234,10 @@ private theorem affine_ibp (a b slope t : ℝ) {f f' : ℝ → ℝ} (hf : ∀ x,
   · exact continuous_const.intervalIntegrable _ _
   · exact hc.intervalIntegrable _ _
 
-/-- Integration by parts against the trapezoid. Its outer endpoint terms vanish; both internal
-boundary terms cancel, including when the two shoulders coincide. -/
+/-- For a feasible placement trapezoid with knots `a ≤ b ≤ c ≤ e`, let the real function `f`
+have derivative `f'` everywhere, with `f'` continuous. Then the integral of `placement L * f'`
+from `a` to `e` equals the integral of `f` from `c` to `e` minus its integral from `a` to `b`.
+The internal boundary terms cancel even when the shoulders coincide. -/
 theorem placement_integral_derivative (L : Lengths) {f f' : ℝ → ℝ}
     (hf : ∀ x, HasDerivAt f (f' x) x) (hc : Continuous f') :
     (∫ x in L.a..L.e, placement L x * f' x) = (∫ x in L.c..L.e, f x) - ∫ x in L.a..L.b, f x := by
@@ -325,9 +332,10 @@ theorem integral_pdf_second_eq_boundary (L : Lengths) (μ : ℝ) (v : ℝ≥0) [
   dsimp [f]
   ring
 
-/-- The variance of the placement-weighted observation law, not the unconditioned insert-size
-variance. For `g(d) = ∫ p(x) f(x+d) dx`, the formula is `v + v²(q/g − (g'/g)²)`.
-The expression is nonnegative because it equals a variance. -/
+/-- For feasible lengths and library variance `v = σ² > 0`, the variance under the normalized
+placement-weighted law is `v + v²(q/g − (g'/g)²)`. Here `f` is the physical `N(μ,v)` PDF,
+`g(d)` integrates the placement count against `f(x+d)` over the feasible interval, and
+`q(d) = boundaryDensity L μ v d` is the signed sum of `f` at the four displaced knots. -/
 theorem observation_variance (L : Lengths) (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : ℝ) :
     let g := shiftedGaussianMass (placementMeasure L) μ v
     Var[id; weightedGaussianObservation (placementMeasure L) μ v d] =
@@ -350,8 +358,10 @@ theorem observation_variance (L : Lengths) (μ : ℝ) (v : ℝ≥0) [NeZero v] (
 def observationSpread (L : Lengths) (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : ℝ) : ℝ :=
   √(Var[id; weightedGaussianObservation (placementMeasure L) μ v d])
 
-/-- The corrected Theorem 1: the radicand is nonnegative and its square root is the standard
- deviation under the observation law. The Gaussian library variance is `v = σ² > 0`. -/
+/-- BESST Theorem 1 in physical units. For feasible lengths and `v = σ² > 0`, the conditional
+standard deviation is the square root of the displayed nonnegative variance. Its boundary sum
+uses the physical `N(μ,v)` density; divide the standardized sum printed in Additional file 1
+§2.1 by `σ` before using it in this formula. -/
 theorem observationSpread_formula (L : Lengths) (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : ℝ) :
     let g := shiftedGaussianMass (placementMeasure L) μ v
     let V := v + (v : ℝ) ^ 2 * (boundaryDensity L μ v d / g d - (deriv g d / g d) ^ 2)
