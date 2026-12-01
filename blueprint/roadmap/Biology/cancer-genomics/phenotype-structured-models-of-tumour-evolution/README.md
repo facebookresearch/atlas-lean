@@ -11,6 +11,7 @@ Partial integro-differential models in which a tumour cell population is structu
 - [Stability of persistence curves for copy-number signals](stability-of-persistence-curves-for-copy-number-signals/README.md)
 - [Survival-associated mutated subnetworks](survival-associated-mutated-subnetworks/README.md)
 - [Cancer stem cell invasion paradox](cancer-stem-cell-invasion-paradox/README.md)
+- [Tumour growth, invasion and treatment models](tumour-growth-invasion-and-treatment-models/README.md)
 - [Cyclic shift permutation testing](part-01/cyclic-shift-permutation-testing/README.md)
 - [Exact site frequency spectrum of birth–death tumors](part-01/exact-site-frequency-spectrum-of-birth-death-tumors/README.md)
 - [Avascular tumor growth with oxygen thresholds](part-02/avascular-tumor-growth-with-oxygen-thresholds/README.md)

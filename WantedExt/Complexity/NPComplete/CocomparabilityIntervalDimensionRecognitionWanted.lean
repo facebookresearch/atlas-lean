@@ -90,10 +90,10 @@ duplicate edges in either orientation, no self-loops, endpoints in range). -/
 def WellFormed (i : CocomparabilityIntervalDimensionRecognitionInstance) : Prop :=
   i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2
 
-/-- The order `r` on `Fin n` has interval dimension at most `d`: there are `k ≤ d` interval
-orders (in the `j`-th one, element `v` has the closed real interval `[l j v, h j v]`, and `u`
-precedes `v` when `h j u < l j v`) such that `r u v` holds if and only if `u` precedes `v` in
-each of them. -/
+/-- A relation `r` on `{0, …, n - 1}` (`Fin n`) has interval dimension at most `d` when there are
+`k ≤ d` interval orders (in the `j`-th one, element `v` has the closed real interval
+`[l j v, h j v]`, and `u` precedes `v` when `h j u < l j v`) such that `r u v` holds if and only
+if `u` precedes `v` in each of them. -/
 def HasIntervalDimensionAtMost {n : ℕ} (r : Fin n → Fin n → Prop) (d : ℕ) : Prop :=
   ∃ k ≤ d, ∃ l h : Fin k → Fin n → ℝ, (∀ j v, l j v ≤ h j v) ∧
     ∀ u v : Fin n, r u v ↔ ∀ j : Fin k, h j u < l j v
