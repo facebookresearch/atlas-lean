@@ -17,6 +17,7 @@ Sciences 80(4) (2014), 766-776, doi:10.1016/j.jcss.2013.11.002, arXiv:1211.7161
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -46,11 +47,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the string `w`, a list of symbols. -/
@@ -72,12 +71,17 @@ noncomputable def shuffleSquareDec :
   | some i => decide (WellFormed i ∧ ShuffleSquareFeasible i)
   | none => false
 
-/-- **UNSHUFFLING A SQUARE is NP-complete.** Source: Buss and Soltys (2014),
-Theorem 3. -/
-public theorem_wanted shuffleSquare_npComplete :
-    shuffleSquareDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L shuffleSquareDec
+/-- **UNSHUFFLING A SQUARE belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted shuffleSquare_mem_NP :
+    shuffleSquareDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to UNSHUFFLING A SQUARE.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Buss and Soltys (2014), Theorem 3. -/
+public theorem_wanted satDec_polyManyOneRed_shuffleSquare :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec shuffleSquareDec
 
 end MetaMathlibExt.Complexity.NPComplete.ShuffleSquare
