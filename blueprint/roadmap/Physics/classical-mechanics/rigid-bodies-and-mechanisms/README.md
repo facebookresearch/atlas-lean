@@ -11,3 +11,5 @@ two-link pendulum, gear trains and linkages, and impacts.
 - [Rigid-body motion, angular momentum and Euler's equations](rigid-body-motion-angular-momentum-and-euler-s-e/README.md)
 - [Rotating frames and the Coriolis force](rotating-frames-and-the-coriolis-force/README.md)
 - [Statics of force systems](statics-of-force-systems/README.md)
+- [Gyromagnetic ratio and magnetization-induced rotation](gyromagnetic-ratio-and-magnetization-induced-rotation.md)
+- [Moments of inertia and rolling](moments-of-inertia-and-rolling/README.md)
