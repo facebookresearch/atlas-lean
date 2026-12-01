@@ -18,7 +18,6 @@ April 1985, https://hdl.handle.net/1721.1/149083; Sections 1 and 4, Figures 30-3
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -97,20 +96,13 @@ noncomputable def optimalTileSalvageDec (x y : ℕ) :
   | some i => decide (WellFormed i ∧ OptimalTileSalvageFeasible x y i)
   | none => false
 
-/-- **OPTIMAL TILE SALVAGE belongs to NP for every fixed `x × y` rectangle other than `1 × 1` and
-`1 × 2`.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted optimalTileSalvage_mem_NP (x y : ℕ) (hx : 1 ≤ x) (hxy : x ≤ y)
+/-- **OPTIMAL TILE SALVAGE is NP-complete for every fixed `x × y` rectangle other than `1 × 1`
+and `1 × 2`.** Source: Berman, Johnson, Leighton, Shor and Snyder (1990), Section 4. -/
+public theorem_wanted optimalTileSalvage_npComplete (x y : ℕ) (hx : 1 ≤ x) (hxy : x ≤ y)
     (hne : (x, y) ≠ (1, 1) ∧ (x, y) ≠ (1, 2)) :
-    optimalTileSalvageDec x y ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to OPTIMAL TILE SALVAGE for every fixed `x × y` rectangle other than `1 × 1` and
-`1 × 2`.** The reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Berman, Johnson, Leighton, Shor and Snyder (1990), Section
-4. -/
-public theorem_wanted satDec_polyManyOneRed_optimalTileSalvage (x y : ℕ) (hx : 1 ≤ x)
-    (hxy : x ≤ y) (hne : (x, y) ≠ (1, 1) ∧ (x, y) ≠ (1, 2)) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (optimalTileSalvageDec x y)
+    optimalTileSalvageDec x y ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L (optimalTileSalvageDec x y)
 
 end MetaMathlibExt.Complexity.NPComplete.OptimalTileSalvage

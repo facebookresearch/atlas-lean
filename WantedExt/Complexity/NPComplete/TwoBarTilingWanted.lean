@@ -19,14 +19,8 @@ doi:10.1007/s00454-017-9884-9, Theorem 3 (2BAR-tiling).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Combinatorics.SimpleGraph.Hasse
-public import Mathlib.Combinatorics.SimpleGraph.Prod
-public import Mathlib.Data.List.Perm.Basic
+public import CSLibExt.Complexity.NPComplete.TwoBarTilingDefs
 
 @[expose] public section
 
@@ -69,50 +63,13 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: the unit cells `(x, y)` of the polygon. -/
-abbrev TwoBarTilingInstance := List (ℕ × ℕ)
-
-/-- The grid graph on the unit cells of the quadrant: cells sharing an edge are adjacent. -/
-abbrev CellGraph : SimpleGraph (ℕ × ℕ) := SimpleGraph.hasse ℕ □ SimpleGraph.hasse ℕ
-
-/-- Well-formedness: the polygon has at least one cell, no cell is listed twice, and its cells
-are connected along their edges. -/
-def WellFormed (i : TwoBarTilingInstance) : Prop :=
-  i ≠ [] ∧ i.Nodup ∧ (CellGraph.induce {x | x ∈ i}).Connected
-
-/-- The cells of the bar placed at `p`: the horizontal bar `1 × m`, cells `(x + t, y)` for
-`t < m`, if `v = false`; the vertical bar `k × 1`, cells `(x, y + t)` for `t < k`, if
-`v = true`. -/
-def barCells (m k : ℕ) (v : Bool) (p : ℕ × ℕ) : List (ℕ × ℕ) :=
-  if v then (List.range k).map fun t => (p.1, p.2 + t)
-  else (List.range m).map fun t => (p.1 + t, p.2)
-
-/-- The polygon is tiled by the bars `1 × m` and `k × 1`: some placed bars (an orientation and a
-position each) cover every cell of the polygon exactly once and nothing else. -/
-def TwoBarTilingFeasible (m k : ℕ) (i : TwoBarTilingInstance) : Prop :=
-  ∃ bs : List (Bool × (ℕ × ℕ)), (bs.flatMap fun t => barCells m k t.1 t.2).Perm i
-
-open Classical in
-/-- TILING A POLYGON WITH THE BARS `1 × m` AND `k × 1` as a decision problem over bitstrings. -/
-noncomputable def twoBarTilingDec (m k : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TwoBarTilingInstance) x with
-  | some i => decide (WellFormed i ∧ TwoBarTilingFeasible m k i)
-  | none => false
-
-/-- **TILING A POLYGON WITH TWO BARS belongs to NP for every fixed `m ≥ 2` and `k ≥ 3`.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted twoBarTiling_mem_NP (m k : ℕ) (hm : 2 ≤ m) (hk : 3 ≤ k) :
-    twoBarTilingDec m k ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to TILING A POLYGON WITH TWO BARS for every fixed `m ≥ 2` and `k ≥ 3`.** The
-reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Beauquier, Nivat, Rémila and Robson (1995); Horiyama, Ito,
-Nakatsuka, Suzuki and Uehara (2017), Theorem 3. -/
-public theorem_wanted satDec_polyManyOneRed_twoBarTiling (m k : ℕ) (hm : 2 ≤ m) (hk : 3 ≤ k) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (twoBarTilingDec m k)
+/-- **TILING A POLYGON WITH TWO BARS is NP-complete** for every fixed `m ≥ 2` and `k ≥ 3`.
+Source: Beauquier, Nivat, Rémila and Robson (1995); Horiyama, Ito, Nakatsuka, Suzuki and Uehara
+(2017), Theorem 3. -/
+public theorem_wanted twoBarTiling_npComplete (m k : ℕ) (hm : 2 ≤ m) (hk : 3 ≤ k) :
+    twoBarTilingDec m k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L (twoBarTilingDec m k)
 
 end MetaMathlibExt.Complexity.NPComplete.TwoBarTiling

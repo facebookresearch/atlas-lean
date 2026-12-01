@@ -19,7 +19,6 @@ doi:10.1016/0020-0190(81)90111-3.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -85,18 +84,12 @@ noncomputable def packingWithDiscsDec :
   | some i => decide (WellFormed i ∧ PackingWithDiscsFeasible i)
   | none => false
 
-/-- **PACKING WITH DISCS belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted packingWithDiscs_mem_NP :
-    packingWithDiscsDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to PACKING WITH DISCS.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Johnson (1982), problem [14], comment; Fowler, Paterson and
-Tanimoto (1981). -/
-public theorem_wanted satDec_polyManyOneRed_packingWithDiscs :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec packingWithDiscsDec
+/-- **PACKING WITH DISCS is NP-complete.** Source: Johnson (1982), problem [14], comment;
+Fowler, Paterson and Tanimoto (1981). -/
+public theorem_wanted packingWithDiscs_npComplete :
+    packingWithDiscsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L packingWithDiscsDec
 
 end MetaMathlibExt.Complexity.NPComplete.PackingWithDiscs

@@ -19,11 +19,8 @@ Theory of Computing (STOC 1978), 216-226, doi:10.1145/800133.804350.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.OneInThreeSatWanted
+public import CSLibExt.Complexity.NPComplete.PositiveOneInThreeSatDefs
 
 @[expose] public section
 
@@ -55,31 +52,12 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- Well-formedness of an instance: the parent's (three literals per clause, variables `< n`),
-and every literal is positive. -/
-def WellFormed (i : OneInThreeSat.OneInThreeSatInstance) : Prop :=
-  OneInThreeSat.WellFormed i ∧ ∀ clause ∈ i.2, ∀ l ∈ clause, l.2 = true
-
-open Classical in
-/-- POSITIVE ONE-IN-THREE 3SAT as a decision problem over bitstrings. -/
-noncomputable def positiveOneInThreeSatDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := OneInThreeSat.OneInThreeSatInstance) x with
-  | some i => decide (WellFormed i ∧ OneInThreeSat.OneInThreeSatFeasible i)
-  | none => false
-
-/-- **POSITIVE ONE-IN-THREE 3SAT belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted positiveOneInThreeSat_mem_NP :
-    positiveOneInThreeSatDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to POSITIVE ONE-IN-THREE 3SAT.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [LO4]; Schaefer (1978). -/
-public theorem_wanted satDec_polyManyOneRed_positiveOneInThreeSat :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec positiveOneInThreeSatDec
+/-- **POSITIVE ONE-IN-THREE 3SAT is NP-complete.** Source: Garey and Johnson (1979), [LO4];
+Schaefer (1978). -/
+public theorem_wanted positiveOneInThreeSat_npComplete :
+    positiveOneInThreeSatDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L positiveOneInThreeSatDec
 
 end MetaMathlibExt.Complexity.NPComplete.PositiveOneInThreeSat

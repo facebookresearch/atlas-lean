@@ -16,7 +16,6 @@ https://arxiv.org/abs/1501.06398.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -119,17 +118,11 @@ noncomputable def solitaireChessDec :
   | some i => decide (WellFormed i ∧ SolitaireChessFeasible i)
   | none => false
 
-/-- **SOLITAIRE CHESS belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted solitaireChess_mem_NP :
-    solitaireChessDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to SOLITAIRE CHESS.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Maßberg (2015). -/
-public theorem_wanted satDec_polyManyOneRed_solitaireChess :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec solitaireChessDec
+/-- **SOLITAIRE CHESS is NP-complete.** Source: Maßberg (2015). -/
+public theorem_wanted solitaireChess_npComplete :
+    solitaireChessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L solitaireChessDec
 
 end MetaMathlibExt.Complexity.NPComplete.SolitaireChess

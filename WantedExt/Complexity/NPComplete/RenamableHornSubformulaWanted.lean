@@ -19,7 +19,6 @@ clauses all have two literals the problem is equivalent to MAX-2-SAT).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Algorithms.SAT.Horn.Basic
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -89,18 +88,12 @@ noncomputable def renamableHornSubformulaDec :
   | some i => decide (WellFormed i ∧ RenamableHornSubformulaFeasible i)
   | none => false
 
-/-- **RENAMABLE HORN SUBFORMULA belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted renamableHornSubformula_mem_NP :
-    renamableHornSubformulaDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to RENAMABLE HORN SUBFORMULA.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM RENAMABLE HORN SUBFORMULA;
-Boros (1999). -/
-public theorem_wanted satDec_polyManyOneRed_renamableHornSubformula :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec renamableHornSubformulaDec
+/-- **RENAMABLE HORN SUBFORMULA is NP-complete.** Source: Crescenzi and Kann, MAXIMUM RENAMABLE HORN
+SUBFORMULA; Boros (1999). -/
+public theorem_wanted renamableHornSubformula_npComplete :
+    renamableHornSubformulaDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L renamableHornSubformulaDec
 
 end MetaMathlibExt.Complexity.NPComplete.RenamableHornSubformula

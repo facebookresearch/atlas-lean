@@ -20,12 +20,8 @@ Journal on Discrete Mathematics 7 (1994), 275-283, doi:10.1137/S0895480191220836
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import CSLibExt.Logics.Propositional.CNF.Semantics
+public import CSLibExt.Complexity.NPComplete.MinimumNumberOfSatisfiableFormulasDefs
 
 @[expose] public section
 
@@ -60,43 +56,12 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: the number `n` of variables, the formulas in order, and the bound `K`. -/
-abbrev MinimumNumberOfSatisfiableFormulasInstance := ℕ × List Cslib.Logic.LegacyPL.CNF × ℕ
-
-/-- Well-formedness of an instance: every clause of every formula has at most 3 literals, all
-over variables below `n`. -/
-def WellFormed (i : MinimumNumberOfSatisfiableFormulasInstance) : Prop :=
-  ∀ φ ∈ i.2.1, ∀ clause ∈ φ, clause.length ≤ 3 ∧ ∀ l ∈ clause, l.1 < i.1
-
-open Classical in
-/-- Some assignment of the `n` variables satisfies at most `K` of the formulas. -/
-def MinimumNumberOfSatisfiableFormulasFeasible
-    (i : MinimumNumberOfSatisfiableFormulasInstance) : Prop :=
-  ∃ assign : List Bool, assign.length = i.1 ∧
-    (Finset.univ.filter fun j : Fin i.2.1.length =>
-      Cslib.Logic.LegacyPL.CNF.Satisfies (fun x => assign.getD x false) (i.2.1.get j)).card ≤ i.2.2
-
-open Classical in
-/-- MINIMUM NUMBER OF SATISFIABLE FORMULAS as a decision problem over bitstrings. -/
-noncomputable def minimumNumberOfSatisfiableFormulasDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MinimumNumberOfSatisfiableFormulasInstance) x with
-  | some i => decide (WellFormed i ∧ MinimumNumberOfSatisfiableFormulasFeasible i)
-  | none => false
-
-/-- **MINIMUM NUMBER OF SATISFIABLE FORMULAS belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted minimumNumberOfSatisfiableFormulas_mem_NP :
-    minimumNumberOfSatisfiableFormulasDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MINIMUM NUMBER OF SATISFIABLE FORMULAS.** The reduction is polynomial-time
-and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM NUMBER OF SATISFIABLE FORMULAS;
-Kann (1993); Kohli, Krishnamurti, and Mirchandani (1994). -/
-public theorem_wanted satDec_polyManyOneRed_minimumNumberOfSatisfiableFormulas :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec minimumNumberOfSatisfiableFormulasDec
+/-- **MINIMUM NUMBER OF SATISFIABLE FORMULAS is NP-complete.** Source: Crescenzi and Kann,
+MINIMUM NUMBER OF SATISFIABLE FORMULAS; Kann (1993); Kohli, Krishnamurti, and Mirchandani (1994). -/
+public theorem_wanted minimumNumberOfSatisfiableFormulas_npComplete :
+    minimumNumberOfSatisfiableFormulasDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L minimumNumberOfSatisfiableFormulasDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumNumberOfSatisfiableFormulas

@@ -53,11 +53,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the number `m` of machines, and for each job the list of its processing times
@@ -67,10 +65,11 @@ abbrev UnrelatedMachinesMakespanTwoInstance := ℕ × List (List ℕ)
 /-- The jobs of the instance, `Fin n` for `n` listed rows. -/
 abbrev Job (i : UnrelatedMachinesMakespanTwoInstance) : Type := Fin i.2.length
 
-/-- The machines of the instance, `Fin m`. -/
+/-- The machines of the instance, `Fin m`, where `m = i.1` is the instance's number of machines. -/
 abbrev Machine (i : UnrelatedMachinesMakespanTwoInstance) : Type := Fin i.1
 
-/-- The processing time `p_ij` of job `j` on machine `k`: entry `k` of row `j`. -/
+/-- The processing time `p_kj` of job `j` on machine `k`, machine first: entry `k` of row `j`, read
+as `0` when the row has no entry `k`. -/
 def processingTime (i : UnrelatedMachinesMakespanTwoInstance) (j : Job i) (k : Machine i) : ℕ :=
   (i.2.get j).getD k 0
 

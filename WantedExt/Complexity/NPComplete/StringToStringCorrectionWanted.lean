@@ -20,7 +20,6 @@ problem", Proceedings of the 7th Annual ACM Symposium on Theory of Computing
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -84,17 +83,12 @@ noncomputable def stringToStringCorrectionDec :
   | some i => decide (WellFormed i ∧ StringToStringCorrectionFeasible i)
   | none => false
 
-/-- **STRING-TO-STRING CORRECTION belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted stringToStringCorrection_mem_NP :
-    stringToStringCorrectionDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to STRING-TO-STRING CORRECTION.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [SR20]; Wagner (1975). -/
-public theorem_wanted satDec_polyManyOneRed_stringToStringCorrection :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec stringToStringCorrectionDec
+/-- **STRING-TO-STRING CORRECTION is NP-complete.** Source: Garey and Johnson (1979), [SR20];
+Wagner (1975). -/
+public theorem_wanted stringToStringCorrection_npComplete :
+    stringToStringCorrectionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L stringToStringCorrectionDec
 
 end MetaMathlibExt.Complexity.NPComplete.StringToStringCorrection

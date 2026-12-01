@@ -30,7 +30,6 @@ Shor, & Snyder", with the container given as the list of its cells).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -113,19 +112,13 @@ noncomputable def packingSquaresRectilinearPolygonDec :
   | some i => decide (WellFormed i ∧ PackingSquaresRectilinearPolygonFeasible i)
   | none => false
 
-/-- **PACKING SQUARES IN A RECTILINEAR POLYGON belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted packingSquaresRectilinearPolygon_mem_NP :
-    packingSquaresRectilinearPolygonDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to PACKING SQUARES IN A RECTILINEAR POLYGON.** The reduction is polynomial-time
-and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Fowler, Paterson and Tanimoto (1981); Berman, Johnson,
-Leighton, Shor and Snyder (1990), Sections 1 and 4; Aamand, Abrahamsen, Ahle and Rasmussen (2023),
-Section 1. -/
-public theorem_wanted satDec_polyManyOneRed_packingSquaresRectilinearPolygon :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec packingSquaresRectilinearPolygonDec
+/-- **PACKING SQUARES IN A RECTILINEAR POLYGON is NP-complete.** Source: Fowler, Paterson and
+Tanimoto (1981); Berman, Johnson, Leighton, Shor and Snyder (1990), Sections 1 and 4; Aamand,
+Abrahamsen, Ahle and Rasmussen (2023), Section 1. -/
+public theorem_wanted packingSquaresRectilinearPolygon_npComplete :
+    packingSquaresRectilinearPolygonDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L packingSquaresRectilinearPolygonDec
 
 end MetaMathlibExt.Complexity.NPComplete.PackingSquaresRectilinearPolygon

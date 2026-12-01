@@ -20,7 +20,6 @@ Definitions 1 and 2 (the problem) and Section 3 ("Purely rigid E-unification is 
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.ModelTheory.Semantics
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -73,8 +72,11 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: the arities `ar` of the function symbols, the number of variables `|V|`, the
-equations of `E` as pairs of token lists, and the token lists of `s` and `t`. -/
+/-- An instance: a list `ar` of natural arities, a number `|V|`, a list of pairs of raw token
+lists (read as the equations of `E`; a list of pairs, not a set) and two raw token lists, read
+as the terms `s` and `t`. A token list may be empty or fail to parse. Each token list
+represents a term only if it parses, and a pair of lists represents an equation only if both
+sides parse. Successful parsing and the symbol and variable bounds belong to `WellFormed`. -/
 abbrev RigidEUnificationInstance :=
   List ℕ × ℕ × List (List (ℕ × ℕ) × List (ℕ × ℕ)) × List (ℕ × ℕ) × List (ℕ × ℕ)
 
@@ -115,18 +117,12 @@ noncomputable def rigidEUnificationDec :
   | some i => decide (WellFormed i ∧ RigidEUnificationFeasible i)
   | none => false
 
-/-- **RIGID E-UNIFICATION belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted rigidEUnification_mem_NP :
-    rigidEUnificationDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to RIGID E-UNIFICATION.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Gallier, Narendran, Plaisted, and Snyder (1990); Beckert
-(1994), Section 3. -/
-public theorem_wanted satDec_polyManyOneRed_rigidEUnification :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec rigidEUnificationDec
+/-- **RIGID E-UNIFICATION is NP-complete.** Source: Gallier, Narendran, Plaisted, and Snyder
+(1990); Beckert (1994), Section 3. -/
+public theorem_wanted rigidEUnification_npComplete :
+    rigidEUnificationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L rigidEUnificationDec
 
 end MetaMathlibExt.Complexity.NPComplete.RigidEUnification

@@ -17,7 +17,6 @@ puzzle rules: Nikoli Co., Ltd., "Shikaku", https://www.nikoli.co.jp/en/puzzles/s
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -99,17 +98,11 @@ noncomputable def shikakuDec :
   | some i => decide (WellFormed i ∧ ShikakuFeasible i)
   | none => false
 
-/-- **SHIKAKU belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
-polynomial time. -/
-public theorem_wanted shikaku_mem_NP :
-    shikakuDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to SHIKAKU.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: Takenaga, Aoyagi, Iwata and Kasai (2013). -/
-public theorem_wanted satDec_polyManyOneRed_shikaku :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec shikakuDec
+/-- **SHIKAKU is NP-complete.** Source: Takenaga, Aoyagi, Iwata and Kasai (2013). -/
+public theorem_wanted shikaku_npComplete :
+    shikakuDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L shikakuDec
 
 end MetaMathlibExt.Complexity.NPComplete.Shikaku

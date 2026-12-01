@@ -16,7 +16,6 @@ https://arxiv.org/abs/2601.09345.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -130,17 +129,11 @@ noncomputable def wataridoriDec :
   | some i => decide (WellFormed i ∧ WataridoriFeasible i)
   | none => false
 
-/-- **WATARIDORI belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
-in polynomial time. -/
-public theorem_wanted wataridori_mem_NP :
-    wataridoriDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to WATARIDORI.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: Ruangwises (2026). -/
-public theorem_wanted satDec_polyManyOneRed_wataridori :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec wataridoriDec
+/-- **WATARIDORI is NP-complete.** Source: Ruangwises (2026). -/
+public theorem_wanted wataridori_npComplete :
+    wataridoriDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L wataridoriDec
 
 end MetaMathlibExt.Complexity.NPComplete.Wataridori

@@ -20,11 +20,8 @@ Rozenberg").
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.InfiniteWord.PureMorphicWord
+public import CSLibExt.Complexity.NPComplete.WordHomomorphismDefs
 
 @[expose] public section
 
@@ -55,39 +52,11 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: `|Δ|`, the word `u`, `|Σ|`, and the word `w`. -/
-abbrev WordHomomorphismInstance := ℕ × List ℕ × ℕ × List ℕ
-
-/-- Well-formedness of an instance: `u` is a word over `Δ` and `w` is a word over `Σ`. -/
-def WellFormed (i : WordHomomorphismInstance) : Prop :=
-  (∀ a ∈ i.2.1, a < i.1) ∧ ∀ b ∈ i.2.2.2, b < i.2.2.1
-
-/-- A nonerasing homomorphism `h`, sending each letter of `Δ` to a nonempty word over `Σ`, with
-`h(u) = w`. -/
-def WordHomomorphismFeasible (i : WordHomomorphismInstance) : Prop :=
-  ∃ h : ℕ → List ℕ, MetaMathlibExt.IsNonErasing h ∧ (∀ a < i.1, ∀ b ∈ h a, b < i.2.2.1) ∧
-    MetaMathlibExt.morphExtend h i.2.1 = i.2.2.2
-
-open Classical in
-/-- WORD HOMOMORPHISM as a decision problem over bitstrings. -/
-noncomputable def wordHomomorphismDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := WordHomomorphismInstance) x with
-  | some i => decide (WellFormed i ∧ WordHomomorphismFeasible i)
-  | none => false
-
-/-- **WORD HOMOMORPHISM belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted wordHomomorphism_mem_NP :
-    wordHomomorphismDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to WORD HOMOMORPHISM.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Ehrenfeucht and Rozenberg (1979). -/
-public theorem_wanted satDec_polyManyOneRed_wordHomomorphism :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec wordHomomorphismDec
+/-- **WORD HOMOMORPHISM is NP-complete.** Source: Ehrenfeucht and Rozenberg (1979). -/
+public theorem_wanted wordHomomorphism_npComplete :
+    wordHomomorphismDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L wordHomomorphismDec
 
 end MetaMathlibExt.Complexity.NPComplete.WordHomomorphism

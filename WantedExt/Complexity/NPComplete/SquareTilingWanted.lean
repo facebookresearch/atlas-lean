@@ -20,7 +20,6 @@ suppl. 1, 195-208, doi:10.1007/s00373-007-0713-4 (records the attribution).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -83,18 +82,12 @@ noncomputable def squareTilingDec :
   | some i => decide (WellFormed i ∧ SquareTilingFeasible i)
   | none => false
 
-/-- **SQUARE-TILING belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted squareTiling_mem_NP :
-    squareTilingDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to SQUARE-TILING.** The reduction is polynomial-time and preserves the decision
-on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GP13]; Demaine and Demaine
-(2007). -/
-public theorem_wanted satDec_polyManyOneRed_squareTiling :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec squareTilingDec
+/-- **SQUARE-TILING is NP-complete.** Source: Garey and Johnson (1979), [GP13]; Demaine and
+Demaine (2007). -/
+public theorem_wanted squareTiling_npComplete :
+    squareTilingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L squareTilingDec
 
 end MetaMathlibExt.Complexity.NPComplete.SquareTiling

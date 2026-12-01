@@ -20,7 +20,6 @@ https://www.nikoli.co.jp/ja/puzzles/satogaeri/.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -76,7 +75,10 @@ reduction from every language in `NP`
 
 /-- An instance: the number of regions `R`, and the grid row by row, each cell
 `(region, clue)` with clue `0` (no circle), `1` (circle without a number) or `d + 2` (circle
-with number `d`). -/
+with number `d`). The grid is raw: it may be empty, its rows may have different lengths (`cols`
+is the length of the first row, and `cell` reads a missing cell as `(0, 0)`), and a region
+index may be `R` or more; a nonempty rectangular grid, region indices below `R` and nonempty
+connected regions belong to `WellFormed`. -/
 abbrev SatogaeriInstance := ℕ × List (List (ℕ × ℕ))
 
 /-- The number of rows. -/
@@ -135,17 +137,11 @@ noncomputable def satogaeriDec :
   | some i => decide (WellFormed i ∧ SatogaeriFeasible i)
   | none => false
 
-/-- **SATOGAERI belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
-in polynomial time. -/
-public theorem_wanted satogaeri_mem_NP :
-    satogaeriDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to SATOGAERI.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: Kanehiro and Takenaga (2015). -/
-public theorem_wanted satDec_polyManyOneRed_satogaeri :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec satogaeriDec
+/-- **SATOGAERI is NP-complete.** Source: Kanehiro and Takenaga (2015). -/
+public theorem_wanted satogaeri_npComplete :
+    satogaeriDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L satogaeriDec
 
 end MetaMathlibExt.Complexity.NPComplete.Satogaeri

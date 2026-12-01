@@ -4,7 +4,7 @@ For every natural number $m_0 \ge 2$, the decision problem PARALLEL MACHINES WIT
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-The proof has two independent parts: [MULTIPROCESSOR SCHEDULING WITH RELEASE DATES belongs to NP for every fixed number `m ≥ 2` of processors (`Pm|r_i|Cmax`)](parallel-fixed-machines-release-dates-ma-4-2.md), and [SAT reduces to MULTIPROCESSOR SCHEDULING WITH RELEASE DATES for every fixed number `m ≥ 2` of processors (`Pm|r_i|Cmax`)](sat-dec-poly-many-one-red-parallel-fixed.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+The proof has two independent parts: [MULTIPROCESSOR SCHEDULING WITH RELEASE DATES belongs to NP for every fixed number `m ≥ 2` of processors (`Pm|r_i|Cmax`)](part-01/parallel-fixed-machines-release-dates-ma-4-2.md), and [SAT reduces to MULTIPROCESSOR SCHEDULING WITH RELEASE DATES for every fixed number `m ≥ 2` of processors (`Pm|r_i|Cmax`)](part-01/sat-dec-poly-many-one-red-parallel-fixed.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Depends on
 
@@ -13,8 +13,8 @@ The proof has two independent parts: [MULTIPROCESSOR SCHEDULING WITH RELEASE DAT
 
 ## Proof depends on
 
-- [MULTIPROCESSOR SCHEDULING WITH RELEASE DATES belongs to NP for every fixed number `m ≥ 2` of processors (`Pm|r_i|Cmax`)](parallel-fixed-machines-release-dates-ma-4-2.md)
-- [SAT reduces to MULTIPROCESSOR SCHEDULING WITH RELEASE DATES for every fixed number `m ≥ 2` of processors (`Pm|r_i|Cmax`)](sat-dec-poly-many-one-red-parallel-fixed.md)
+- [MULTIPROCESSOR SCHEDULING WITH RELEASE DATES belongs to NP for every fixed number `m ≥ 2` of processors (`Pm|r_i|Cmax`)](part-01/parallel-fixed-machines-release-dates-ma-4-2.md)
+- [SAT reduces to MULTIPROCESSOR SCHEDULING WITH RELEASE DATES for every fixed number `m ≥ 2` of processors (`Pm|r_i|Cmax`)](part-01/sat-dec-poly-many-one-red-parallel-fixed.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 

@@ -8,6 +8,7 @@ The proof has two independent parts: [VIEW SERIALIZABILITY belongs to NP](view-s
 
 ## Depends on
 
+- [View Serializability Feasible](view-serializability-feasible.md)
 - [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on

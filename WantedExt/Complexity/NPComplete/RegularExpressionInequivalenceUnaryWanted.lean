@@ -20,7 +20,6 @@ Computing (1973), 1-9, doi:10.1145/800125.804029.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Languages.KleeneConverse
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -108,18 +107,12 @@ bitstrings. -/ noncomputable def regularExpressionInequivalenceUnaryDec :
   | some i => decide (WellFormed i ∧ RegularExpressionInequivalenceUnaryFeasible i)
   | none => false
 
-/-- **REGULAR EXPRESSION INEQUIVALENCE over a one-letter alphabet belongs to NP.** A yes-instance
-has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted regularExpressionInequivalenceUnary_mem_NP :
-    regularExpressionInequivalenceUnaryDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to REGULAR EXPRESSION INEQUIVALENCE over a one-letter alphabet.** The reduction
-is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [AL9] comment; Stockmeyer and
-Meyer (1973). -/
-public theorem_wanted satDec_polyManyOneRed_regularExpressionInequivalenceUnary :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec regularExpressionInequivalenceUnaryDec
+/-- **REGULAR EXPRESSION INEQUIVALENCE over a one-letter alphabet is NP-complete.** Source: Garey
+and Johnson (1979), [AL9] comment; Stockmeyer and Meyer (1973). -/
+public theorem_wanted regularExpressionInequivalenceUnary_npComplete :
+    regularExpressionInequivalenceUnaryDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L regularExpressionInequivalenceUnaryDec
 
 end MetaMathlibExt.Complexity.NPComplete.RegularExpressionInequivalenceUnary

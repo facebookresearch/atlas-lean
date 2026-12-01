@@ -4,7 +4,7 @@ The decision problem SINGLE-MACHINE CHAINS WITH CONSTANT TIME LAGS AND TOTAL COM
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-The proof has two independent parts: [SINGLE-MACHINE CHAINS WITH CONSTANT TIME LAGS AND TOTAL COMPLETION TIME belongs to NP](single-machine-chains-time-lags-total-co-4-2.md), and [SAT reduces to SINGLE-MACHINE CHAINS WITH CONSTANT TIME LAGS AND TOTAL COMPLETION TIME](sat-dec-poly-many-one-red-single-machine-2.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+The proof has two independent parts: [SINGLE-MACHINE CHAINS WITH CONSTANT TIME LAGS AND TOTAL COMPLETION TIME belongs to NP](part-03/single-machine-chains-time-lags-total-co-4-2.md), and [SAT reduces to SINGLE-MACHINE CHAINS WITH CONSTANT TIME LAGS AND TOTAL COMPLETION TIME](part-03/sat-dec-poly-many-one-red-single-machine-2.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Depends on
 
@@ -13,8 +13,8 @@ The proof has two independent parts: [SINGLE-MACHINE CHAINS WITH CONSTANT TIME L
 
 ## Proof depends on
 
-- [SINGLE-MACHINE CHAINS WITH CONSTANT TIME LAGS AND TOTAL COMPLETION TIME belongs to NP](single-machine-chains-time-lags-total-co-4-2.md)
-- [SAT reduces to SINGLE-MACHINE CHAINS WITH CONSTANT TIME LAGS AND TOTAL COMPLETION TIME](sat-dec-poly-many-one-red-single-machine-2.md)
+- [SINGLE-MACHINE CHAINS WITH CONSTANT TIME LAGS AND TOTAL COMPLETION TIME belongs to NP](part-03/single-machine-chains-time-lags-total-co-4-2.md)
+- [SAT reduces to SINGLE-MACHINE CHAINS WITH CONSTANT TIME LAGS AND TOTAL COMPLETION TIME](part-03/sat-dec-poly-many-one-red-single-machine-2.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 

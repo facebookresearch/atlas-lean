@@ -1,3 +1,0 @@
-# Holes
-
-The hole cells.

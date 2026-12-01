@@ -21,7 +21,6 @@ RECTANGLE TILING.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Fintype.Prod
@@ -104,18 +103,12 @@ noncomputable def rectangleTilingDec :
   | some i => decide (WellFormed i ∧ RectangleTilingFeasible i)
   | none => false
 
-/-- **RECTANGLE TILING belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted rectangleTiling_mem_NP :
-    rectangleTilingDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to RECTANGLE TILING.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Khanna, Muthukrishnan and Paterson (1998), Theorem 2.1
-(hardness); the certificate of the module docstring gives membership in NP. -/
-public theorem_wanted satDec_polyManyOneRed_rectangleTiling :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec rectangleTilingDec
+/-- **RECTANGLE TILING is NP-complete.** Source: Khanna, Muthukrishnan and Paterson (1998),
+Theorem 2.1 (hardness); the certificate of the module docstring gives membership in NP. -/
+public theorem_wanted rectangleTiling_npComplete :
+    rectangleTilingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L rectangleTilingDec
 
 end MetaMathlibExt.Complexity.NPComplete.RectangleTiling

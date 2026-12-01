@@ -18,7 +18,6 @@ weak bisplit graphs; Theorem 15: "Recognizing weak bisplit graphs is NP-complete
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -104,17 +103,12 @@ noncomputable def weakBisplitRecognitionDec :
   | some i => decide (WellFormed i ∧ WeakBisplitRecognitionFeasible i)
   | none => false
 
-/-- **WEAK BISPLIT GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted weakBisplitRecognition_mem_NP :
-    weakBisplitRecognitionDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to WEAK BISPLIT GRAPH RECOGNITION.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Brandstädt, Hammer, Le and Lozin (2005), Theorem 15. -/
-public theorem_wanted satDec_polyManyOneRed_weakBisplitRecognition :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec weakBisplitRecognitionDec
+/-- **WEAK BISPLIT GRAPH RECOGNITION is NP-complete.** Source: Brandstädt, Hammer, Le and Lozin
+(2005), Theorem 15. -/
+public theorem_wanted weakBisplitRecognition_npComplete :
+    weakBisplitRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L weakBisplitRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.WeakBisplitRecognition

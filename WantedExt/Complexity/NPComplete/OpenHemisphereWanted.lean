@@ -18,7 +18,6 @@ Computer Science 6 (1978), 93-107, doi:10.1016/0304-3975(78)90006-3.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -66,7 +65,8 @@ def WellFormed (i : OpenHemisphereInstance) : Prop :=
   (∀ x ∈ i.2.1, x.length = i.1) ∧ (i.2.1.map fun x => x.map intOf).Nodup ∧
     0 < i.2.2 ∧ i.2.2 ≤ i.2.1.length
 
-/-- A rational `m`-tuple `y` with `x · y > 0` for at least `K` elements `x` of `X`. -/
+/-- A rational `m`-tuple `y` with `x · y > 0` for at least `K` entries `x` of the list `X`,
+counted with repetition; a coordinate missing from an entry reads as `0`. -/
 def OpenHemisphereFeasible (i : OpenHemisphereInstance) : Prop :=
   ∃ y : Fin i.1 → ℚ, i.2.2 ≤
     (i.2.1.filter fun x => 0 < ∑ j : Fin i.1, (intOf (x.getD j (0, 0)) : ℚ) * y j).length
@@ -80,18 +80,12 @@ noncomputable def openHemisphereDec :
   | some i => decide (WellFormed i ∧ OpenHemisphereFeasible i)
   | none => false
 
-/-- **OPEN HEMISPHERE belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted openHemisphere_mem_NP :
-    openHemisphereDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to OPEN HEMISPHERE.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [MP6]; Johnson and Preparata
-(1978). -/
-public theorem_wanted satDec_polyManyOneRed_openHemisphere :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec openHemisphereDec
+/-- **OPEN HEMISPHERE is NP-complete.** Source: Garey and Johnson (1979), [MP6]; Johnson and
+Preparata (1978). -/
+public theorem_wanted openHemisphere_npComplete :
+    openHemisphereDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L openHemisphereDec
 
 end MetaMathlibExt.Complexity.NPComplete.OpenHemisphere

@@ -17,23 +17,28 @@ import Mathlib.Tactic.Ring
 # An interval and a progression with large integer step
 
 We compare sums and differences by counting cross-differences with positive step index.
+
+## References
+
+* Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmetic Progressions
+  with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58,
+  pp. 1–24, Lemma 17 (p. 18). https://math.colgate.edu/~integers/aa58/aa58.pdf
 -/
 
 namespace MetaMathlibExt
 
 open scoped Pointwise
 
-private theorem not_int_of_not_nat (x : ℝ) (hx : 0 < x)
+/-- **A nonnegative real outside the natural casts is not an integer cast.** If a nonnegative
+real number $x$ is not the cast of any natural number, then it is not the cast of any integer. -/
+public theorem not_int_of_not_nat (x : ℝ) (hx : 0 ≤ x)
     (hxN : x ∉ Set.range ((↑) : ℕ → ℝ)) (k : ℤ) : x ≠ k := by
-  intro h
-  have hk : 0 ≤ k := by exact_mod_cast (show (0 : ℝ) ≤ k by linarith)
-  apply hxN
-  refine ⟨k.toNat, ?_⟩
-  have heq := Int.toNat_of_nonneg hk
-  have : (k.toNat : ℝ) = k := by exact_mod_cast heq
-  exact this.trans h.symm
+  rintro rfl
+  have hk : 0 ≤ k := by exact_mod_cast hx
+  exact hxN ⟨k.toNat, by exact_mod_cast Int.toNat_of_nonneg hk⟩
 
-private theorem signed_card_le (A S : Finset ℝ) (hzero : 0 ∈ A)
+/-- **Signed count.** If $0\in A$ and $S\subseteq(A-A)_{>0}$, then $2|S|+1\le|A-A|$. -/
+public theorem signed_card_le (A S : Finset ℝ) (hzero : 0 ∈ A)
     (hS : S ⊆ A - A) (hpos : ∀ z ∈ S, 0 < z) :
     2 * S.card + 1 ≤ (A - A).card := by
   classical
@@ -73,7 +78,8 @@ private theorem signed_card_le (A S : Finset ℝ) (hzero : 0 ∈ A)
   have hN : N.card = S.card := Finset.card_image_of_injective _ neg_injective
   omega
 
-private theorem sum_card_le (n m : ℕ) (x d : ℝ) :
+/-- **Sumset bound.** For $A=I_n\cup J(x,m,d)$, $|A+A|\le\max(2n-1,0)+n(m+1)+2m+1$. -/
+public theorem sum_card_le (n m : ℕ) (x d : ℝ) :
     ((realIntervalSet n ∪ realAPSet x m d) +
       (realIntervalSet n ∪ realAPSet x m d)).card ≤
       (2 * n - 1) + n * (m + 1) + (2 * m + 1) := by
@@ -203,7 +209,7 @@ public theorem not_isMSTDSet_intervalAP_overlap_large_diff (n m d : ℕ) (x : �
     intro z hz hz'
     obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hz
     obtain ⟨⟨a, j⟩, haj, heq⟩ := Finset.mem_image.mp hz'
-    apply not_int_of_not_nat x hx.1 hxN ((i : ℤ) + 1 - ((j : ℤ) + 1) * d + a)
+    apply not_int_of_not_nat x hx.1.le hxN ((i : ℤ) + 1 - ((j : ℤ) + 1) * d + a)
     change x + ((j : ℝ) + 1) * d - a = (i : ℝ) + 1 at heq
     push_cast
     linarith
@@ -212,7 +218,7 @@ public theorem not_isMSTDSet_intervalAP_overlap_large_diff (n m d : ℕ) (x : �
     intro z hz hz'
     obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hz
     obtain ⟨⟨a, j⟩, haj, heq⟩ := Finset.mem_image.mp hz'
-    apply not_int_of_not_nat x hx.1 hxN (((i : ℤ) + 1) * d - ((j : ℤ) + 1) * d + a)
+    apply not_int_of_not_nat x hx.1.le hxN (((i : ℤ) + 1) * d - ((j : ℤ) + 1) * d + a)
     change x + ((j : ℝ) + 1) * d - a = ((i : ℝ) + 1) * d at heq
     push_cast
     linarith

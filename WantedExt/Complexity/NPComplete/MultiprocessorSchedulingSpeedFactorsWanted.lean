@@ -62,18 +62,17 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the task lengths `l(t)` (task `t` is the `t`-th entry), the speed factors (the
 `i`-th entry `(a, b)` is `s(i) = a / b`; `m` is their number), and the bound `K`. -/
 abbrev MultiprocessorSchedulingSpeedFactorsInstance := List ℕ × List (ℕ × ℕ) × ℕ
 
-/-- The underlying `MultiprocessorScheduling` instance: the task lengths, `m` and `K`. -/
+/-- The underlying `MultiprocessorScheduling` instance: the task lengths, the number `m` of speed
+records (`0` for an empty list) as the number of processors, and `K`. -/
 def toMultiprocessorScheduling (i : MultiprocessorSchedulingSpeedFactorsInstance) :
     MultiprocessorSchedulingInstance :=
   (i.1, i.2.1.length, i.2.2)

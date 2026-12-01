@@ -17,12 +17,12 @@ whether the automaton has a reset sequence of length at most `m` is NP-complete)
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Cslib.Foundations.Semantics.FLTS.Basic
 public import Mathlib.Data.Fintype.Card
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -48,16 +48,16 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the number of states `n` (states `Fin n`), the alphabet size `k` (letters
-`Fin k`), the transition table (row `q` lists `δ(q, a)` for each letter `a`), and the bound
-`m`. -/
+`Fin k`), a transition table as a list of lists of naturals (row `q` lists `δ(q, a)` for each
+letter `a`), and the bound `m`. The table need not be complete: `automaton` reads a missing
+row or entry as `0` and any entry modulo `n`. One row per state, one entry per letter and
+entries below `n` belong to `WellFormed`. -/
 abbrev ShortSynchronizingWordInstance := ℕ × ℕ × List (List ℕ) × ℕ
 
 /-- Well-formedness of an instance: the table has one row per state, every row has one entry

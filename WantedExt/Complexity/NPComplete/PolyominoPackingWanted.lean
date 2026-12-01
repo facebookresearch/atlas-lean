@@ -17,7 +17,6 @@ doi:10.1007/s00373-007-0713-4.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Data.Fin.VecNotation
 public import MathlibExt.Combinatorics.Enumerative.LunnonDimensionDecomposition
@@ -107,17 +106,12 @@ noncomputable def polyominoPackingDec :
   | some i => decide (WellFormed i ∧ PolyominoPackingFeasible i)
   | none => false
 
-/-- **POLYOMINO PACKING belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted polyominoPacking_mem_NP :
-    polyominoPackingDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to POLYOMINO PACKING.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Demaine and Demaine (2007), Theorem 1 and Corollary 3. -/
-public theorem_wanted satDec_polyManyOneRed_polyominoPacking :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec polyominoPackingDec
+/-- **POLYOMINO PACKING is NP-complete.** Source: Demaine and Demaine (2007), Theorem 1 and
+Corollary 3. -/
+public theorem_wanted polyominoPacking_npComplete :
+    polyominoPackingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L polyominoPackingDec
 
 end MetaMathlibExt.Complexity.NPComplete.PolyominoPacking

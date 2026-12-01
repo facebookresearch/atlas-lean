@@ -16,7 +16,6 @@ arXiv:2004.12849 (2020), Sections 1.4, 2 and 3.5.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
@@ -99,17 +98,11 @@ noncomputable def detourDec : MetaMathlibExt.ComplexityTheory.DecisionProblem :=
   | some i => decide (WellFormed i ∧ DetourFeasible i)
   | none => false
 
-/-- **DETOUR belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
-polynomial time. -/
-public theorem_wanted detour_mem_NP :
-    detourDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to DETOUR.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: Tang (2020), Sections 2 and 3.5. -/
-public theorem_wanted satDec_polyManyOneRed_detour :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec detourDec
+/-- **DETOUR is NP-complete.** Source: Tang (2020), Sections 2 and 3.5. -/
+public theorem_wanted detour_npComplete :
+    detourDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L detourDec
 
 end MetaMathlibExt.Complexity.NPComplete.Detour

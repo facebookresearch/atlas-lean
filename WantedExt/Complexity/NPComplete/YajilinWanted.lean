@@ -18,7 +18,6 @@ arXiv:2202.02046 (2022), Section 3.3.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -134,18 +133,12 @@ noncomputable def yajilinDec : MetaMathlibExt.ComplexityTheory.DecisionProblem :
   | some i => decide (WellFormed i ∧ YajilinFeasible i)
   | none => false
 
-/-- **YAJILIN belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
-polynomial time. -/
-public theorem_wanted yajilin_mem_NP :
-    yajilinDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to YAJILIN.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: Ishibashi, Sato and Iwata (2012); Tang (2022), Section 3.3.
--/
-public theorem_wanted satDec_polyManyOneRed_yajilin :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec yajilinDec
+/-- **YAJILIN is NP-complete.** Source: Ishibashi, Sato and Iwata (2012); Tang (2022),
+Section 3.3. -/
+public theorem_wanted yajilin_npComplete :
+    yajilinDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L yajilinDec
 
 end MetaMathlibExt.Complexity.NPComplete.Yajilin

@@ -1,4 +1,3 @@
-# Well Formed
+# Well-formed instances of PAIRED DOMINATION
 
-Well-formedness of an instance: well formed for DOMATIC NUMBER (a simple graph and
-`0 < K ≤ |V|`), and the graph is a circular-arc graph.
+Well-formedness of an instance of PAIRED DOMINATION: the edge list describes a simple graph (no duplicate edges in either orientation, no self-loops, endpoints in range), no vertex is isolated, and `K` is positive and even.

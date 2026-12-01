@@ -22,7 +22,6 @@ doi:10.1016/S0022-0000(76)80038-4.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Languages.KleeneConverse
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -93,8 +92,10 @@ strings `w₁, ..., w_k` with `L ⊆ w₁* w₂* ⋯ w_k*`. -/
 def IsBounded (L : Language ℕ) : Prop :=
   ∃ ws : List (List ℕ), L ≤ (ws.map fun w => ({w} : Language ℕ)∗).prod
 
-/-- An instance: the alphabet size `m` (letters `0, ..., m - 1`) and the postfix token lists of
-`E₁` and `E₂`. -/
+/-- An instance: the alphabet size `m` (letters `0, ..., m - 1`) and two raw lists of natural
+pairs, read as the postfix token lists of `E₁` and `E₂`. A list may be empty, fail to parse or
+use letters outside the alphabet; that both lists spell regular expressions over the alphabet
+(`ExprOver`) and that one of them represents a bounded language belong to `WellFormed`. -/
 abbrev RegularExpressionInequivalenceBoundedInstance := ℕ × List (ℕ × ℕ) × List (ℕ × ℕ)
 
 /-- Well-formedness of an instance: the token lists spell regular expressions `E₁` and `E₂` over
@@ -117,18 +118,12 @@ noncomputable def regularExpressionInequivalenceBoundedDec :
   | some i => decide (WellFormed i ∧ RegularExpressionInequivalenceBoundedFeasible i)
   | none => false
 
-/-- **REGULAR EXPRESSION INEQUIVALENCE for bounded languages belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted regularExpressionInequivalenceBounded_mem_NP :
-    regularExpressionInequivalenceBoundedDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to REGULAR EXPRESSION INEQUIVALENCE for bounded languages.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [AL9] comment; Hunt, Rosenkrantz,
-and Szymanski (1976). -/
-public theorem_wanted satDec_polyManyOneRed_regularExpressionInequivalenceBounded :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec regularExpressionInequivalenceBoundedDec
+/-- **REGULAR EXPRESSION INEQUIVALENCE for bounded languages is NP-complete.** Source: Garey and
+Johnson (1979), [AL9] comment; Hunt, Rosenkrantz, and Szymanski (1976). -/
+public theorem_wanted regularExpressionInequivalenceBounded_npComplete :
+    regularExpressionInequivalenceBoundedDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L regularExpressionInequivalenceBoundedDec
 
 end MetaMathlibExt.Complexity.NPComplete.RegularExpressionInequivalenceBounded

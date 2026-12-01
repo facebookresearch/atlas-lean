@@ -20,7 +20,6 @@ results.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -87,18 +86,12 @@ noncomputable def periodicSquareTilingDec :
   | some i => decide (SquareTiling.WellFormed i ∧ PeriodicSquareTilingFeasible i)
   | none => false
 
-/-- **PERIODIC SQUARE-TILING WITH BOUNDED PERIOD belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted periodicSquareTiling_mem_NP :
-    periodicSquareTilingDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to PERIODIC SQUARE-TILING WITH BOUNDED PERIOD.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GP13], comment (Garey, Johnson,
-and Papadimitriou, unpublished). -/
-public theorem_wanted satDec_polyManyOneRed_periodicSquareTiling :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec periodicSquareTilingDec
+/-- **PERIODIC SQUARE-TILING WITH BOUNDED PERIOD is NP-complete.** Source: Garey and Johnson
+(1979), [GP13], comment (Garey, Johnson, and Papadimitriou, unpublished). -/
+public theorem_wanted periodicSquareTiling_npComplete :
+    periodicSquareTilingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L periodicSquareTilingDec
 
 end MetaMathlibExt.Complexity.NPComplete.PeriodicSquareTiling

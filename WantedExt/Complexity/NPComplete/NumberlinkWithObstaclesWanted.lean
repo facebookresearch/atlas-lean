@@ -19,7 +19,6 @@ B. D. Sullivan, "Zig-zag Numberlink is NP-complete", Journal of Information Proc
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -69,8 +68,10 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: the board (as in `ZigZagNumberlinkWanted`) and the obstacle squares
-`(row, column)`. -/
+/-- An instance: the board (as in `ZigZagNumberlinkWanted`) and a list of natural pairs, read
+as the obstacle squares `(row, column)`. The list may repeat a square or name a square off the
+board or one with a terminal; a well-formed board and distinct obstacles on terminal-free
+squares of the board belong to `WellFormed`. -/
 abbrev NumberlinkWithObstaclesInstance := ZigZagNumberlinkInstance × List (ℕ × ℕ)
 
 /-- Well-formedness of an instance: a well-formed ZIG-ZAG NUMBERLINK board, and distinct
@@ -80,9 +81,11 @@ def WellFormed (i : NumberlinkWithObstaclesInstance) : Prop :=
     ∀ o ∈ i.2, ∃ x : Fin (rows i.1) × Fin (cols i.1),
       ((x.1 : ℕ), (x.2 : ℕ)) = o ∧ square i.1 x = 0
 
-/-- Vertex-disjoint paths connect every terminal pair and avoid the obstacles: every obstacle is
-owned by no pair (`0`), and for each pair `c` with terminals `s ≠ t` some path from `s` to `t`
-passes exactly through the squares owned by `c`. -/
+/-- One owner function on the squares, with every obstacle owned by no label (`0`), such that
+for every two distinct squares `s ≠ t` carrying the same positive label `c` some simple path
+from `s` to `t` has support exactly the squares owned by `c`. Paths for different pairs of one
+label need not be disjoint; on a well-formed board each label is on exactly two squares, so the
+paths connect the terminal pairs, are pairwise vertex-disjoint and avoid the obstacles. -/
 def NumberlinkWithObstaclesFeasible (i : NumberlinkWithObstaclesInstance) : Prop :=
   ∃ owner : Fin (rows i.1) × Fin (cols i.1) → ℕ,
     (∀ x, ((x.1 : ℕ), (x.2 : ℕ)) ∈ i.2 → owner x = 0) ∧
@@ -98,17 +101,12 @@ noncomputable def numberlinkWithObstaclesDec :
   | some i => decide (WellFormed i ∧ NumberlinkWithObstaclesFeasible i)
   | none => false
 
-/-- **NUMBERLINK with obstacles (vertex-disjoint paths in grid graphs) belongs to NP.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted numberlinkWithObstacles_mem_NP :
-    numberlinkWithObstaclesDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to NUMBERLINK with obstacles (vertex-disjoint paths in grid graphs).** The
-reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Lynch (1975); Adcock et al. (2015). -/
-public theorem_wanted satDec_polyManyOneRed_numberlinkWithObstacles :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec numberlinkWithObstaclesDec
+/-- **NUMBERLINK with obstacles (vertex-disjoint paths in grid graphs) is NP-complete.** Source:
+Lynch (1975); Adcock et al. (2015). -/
+public theorem_wanted numberlinkWithObstacles_npComplete :
+    numberlinkWithObstaclesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L numberlinkWithObstaclesDec
 
 end MetaMathlibExt.Complexity.NPComplete.NumberlinkWithObstacles

@@ -25,7 +25,6 @@ Computation 87 (1990), 129-195, doi:10.1016/0890-5401(90)90061-L, Section 1
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -58,7 +57,8 @@ equivalence relation that contains `Γ` and is compatible with every function sy
 
 Terms are given by Mathlib's prefix encoding `Term.listEncode`, as token lists (`tokens`): `(0, v)`
 is the variable `v` and `(1, s)` the function symbol `s`, followed by the tokens of its arguments.
-Since the arity of every symbol is part of the instance, a token list determines the term.
+Since the arity of every symbol is part of the instance, a token list determines the term (not
+proved here).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
@@ -92,9 +92,12 @@ def Congruent {ar : List ℕ} (Γ : List ((lang ar).Term Empty × (lang ar).Term
       (∀ k, R (u k) (v k)) → R (Term.func f u) (Term.func f v)) →
     R s t
 
-/-- An instance: the number of generators `|G|`, the arities of the operators in `O`, the
-defining relations `Γ` as pairs of token lists, the number of variables `|V|`, and the token
-lists of `x` and `y`. -/
+/-- An instance: a number `|G|` of generators, a list of natural arities of the operators in
+`O`, a list of pairs of raw token lists (read as the defining relations `Γ`), a number `|V|`,
+and two raw token lists, read as the terms `x` and `y`. A token list may be empty or fail to
+parse. Each token list represents a term only if it parses, and a pair of lists represents a
+relation only if both sides parse. Successful parsing, closed defining relations, and the
+generator, operator and variable bounds belong to `WellFormed`. -/
 abbrev UnificationForFinitelyPresentedAlgebrasInstance :=
   ℕ × List ℕ × List (List (ℕ × ℕ) × List (ℕ × ℕ)) × ℕ × List (ℕ × ℕ) × List (ℕ × ℕ)
 
@@ -134,18 +137,12 @@ noncomputable def unificationForFinitelyPresentedAlgebrasDec :
   | some i => decide (WellFormed i ∧ UnificationForFinitelyPresentedAlgebrasFeasible i)
   | none => false
 
-/-- **UNIFICATION FOR FINITELY PRESENTED ALGEBRAS belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted unificationForFinitelyPresentedAlgebras_mem_NP :
-    unificationForFinitelyPresentedAlgebrasDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to UNIFICATION FOR FINITELY PRESENTED ALGEBRAS.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [AN17]; Kozen (1977); Gallier,
-Narendran, Plaisted, and Snyder (1990). -/
-public theorem_wanted satDec_polyManyOneRed_unificationForFinitelyPresentedAlgebras :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec unificationForFinitelyPresentedAlgebrasDec
+/-- **UNIFICATION FOR FINITELY PRESENTED ALGEBRAS is NP-complete.** Source: Garey and Johnson
+(1979), [AN17]; Kozen (1977); Gallier, Narendran, Plaisted, and Snyder (1990). -/
+public theorem_wanted unificationForFinitelyPresentedAlgebras_npComplete :
+    unificationForFinitelyPresentedAlgebrasDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L unificationForFinitelyPresentedAlgebrasDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnificationForFinitelyPresentedAlgebras

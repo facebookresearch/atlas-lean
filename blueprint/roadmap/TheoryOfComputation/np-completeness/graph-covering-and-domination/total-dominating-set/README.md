@@ -8,3 +8,7 @@
 - [TOTAL DOMINATING SET belongs to NP](total-dominating-set-mem-np.md)
 - [SAT reduces to TOTAL DOMINATING SET](sat-dec-poly-many-one-red-total-dominati.md)
 - [TOTAL DOMINATING SET is NP-complete](total-dominating-set-np-complete.md)
+- [Well-formed instances of TOTAL DOMINATING SET on bipartite graphs](well-formed-2.md)
+- [The TOTAL DOMINATING SET on bipartite graphs decision problem](total-dominating-set-bipartite-dec.md)
+- [Well-formed instances of TOTAL DOMINATING SET for undirected path graphs](well-formed-2-2.md)
+- [The TOTAL DOMINATING SET for undirected path graphs decision problem](total-dominating-set-undirected-path-gra.md)

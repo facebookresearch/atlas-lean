@@ -23,11 +23,8 @@ NP-Completeness*, W. H. Freeman (1979), problem [LO1] SATISFIABILITY.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Logics.Propositional.CNF.Semantics
+public import CSLibExt.Complexity.NPComplete.ThreeOccurrenceSatDefs
 
 @[expose] public section
 
@@ -66,42 +63,12 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: the number `n` of variables and the CNF formula (its clauses). -/
-abbrev ThreeOccurrenceSatInstance := ℕ × Cslib.Logic.LegacyPL.CNF
-
-/-- Well-formedness of an instance: every clause has at most three literals, all on variables
-`< n`, and every variable occurs in at most three clauses. The bound counts the clauses that
-contain a variable, not its occurrences: a variable repeated within one clause counts once. -/
-def WellFormed (i : ThreeOccurrenceSatInstance) : Prop :=
-  (∀ clause ∈ i.2, clause.length ≤ 3 ∧ ∀ l ∈ clause, l.1 < i.1) ∧
-    ∀ v < i.1, (i.2.filter (fun clause => clause.any (fun l => l.1 == v))).length ≤ 3
-
-/-- A satisfying truth assignment. -/
-def ThreeOccurrenceSatFeasible (i : ThreeOccurrenceSatInstance) : Prop :=
-  ∃ assign : List Bool, assign.length = i.1 ∧
-    Cslib.Logic.LegacyPL.CNF.Satisfies (fun x => assign.getD x false) i.2
-
-open Classical in
-/-- SATISFIABILITY with at most three literals per clause and three clauses per variable as a
-decision problem over bitstrings. -/
-noncomputable def threeOccurrenceSatDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ThreeOccurrenceSatInstance) x with
-  | some i => decide (WellFormed i ∧ ThreeOccurrenceSatFeasible i)
-  | none => false
-
-/-- **SATISFIABILITY with at most three literals per clause and three clauses per variable belongs
-to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted threeOccurrenceSat_mem_NP :
-    threeOccurrenceSatDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to SATISFIABILITY with at most three literals per clause and three clauses per
-variable.** The reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Tovey (1984), Theorem 2.1. -/
-public theorem_wanted satDec_polyManyOneRed_threeOccurrenceSat :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec threeOccurrenceSatDec
+/-- **SATISFIABILITY with at most three literals per clause and three clauses per variable is
+NP-complete.** Source: Tovey (1984), Theorem 2.1. -/
+public theorem_wanted threeOccurrenceSat_npComplete :
+    threeOccurrenceSatDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L threeOccurrenceSatDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeOccurrenceSat

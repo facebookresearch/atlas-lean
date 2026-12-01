@@ -20,7 +20,6 @@ doi:10.1109/T-C.1973.223655.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -101,17 +100,12 @@ noncomputable def reductionOfIncompletelySpecifiedAutomataDec :
   | some i => decide (WellFormed i ∧ ReductionOfIncompletelySpecifiedAutomataFeasible i)
   | none => false
 
-/-- **REDUCTION OF INCOMPLETELY SPECIFIED AUTOMATA belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted reductionOfIncompletelySpecifiedAutomata_mem_NP :
-    reductionOfIncompletelySpecifiedAutomataDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to REDUCTION OF INCOMPLETELY SPECIFIED AUTOMATA.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [AL7]; Pfleeger (1973). -/
-public theorem_wanted satDec_polyManyOneRed_reductionOfIncompletelySpecifiedAutomata :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec reductionOfIncompletelySpecifiedAutomataDec
+/-- **REDUCTION OF INCOMPLETELY SPECIFIED AUTOMATA is NP-complete.** Source: Garey and Johnson
+(1979), [AL7]; Pfleeger (1973). -/
+public theorem_wanted reductionOfIncompletelySpecifiedAutomata_npComplete :
+    reductionOfIncompletelySpecifiedAutomataDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L reductionOfIncompletelySpecifiedAutomataDec
 
 end MetaMathlibExt.Complexity.NPComplete.ReductionOfIncompletelySpecifiedAutomata

@@ -22,7 +22,6 @@ doi:10.1145/800125.804029).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -82,17 +81,12 @@ noncomputable def regularGrammarInequivalenceFiniteDec :
   | some i => decide (WellFormed i ∧ RegularGrammarInequivalenceFeasible i)
   | none => false
 
-/-- **REGULAR GRAMMAR INEQUIVALENCE for grammars generating finite languages belongs to NP.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted regularGrammarInequivalenceFinite_mem_NP :
-    regularGrammarInequivalenceFiniteDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to REGULAR GRAMMAR INEQUIVALENCE for grammars generating finite languages.** The
-reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [AL14], comment. -/
-public theorem_wanted satDec_polyManyOneRed_regularGrammarInequivalenceFinite :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec regularGrammarInequivalenceFiniteDec
+/-- **REGULAR GRAMMAR INEQUIVALENCE for grammars generating finite languages is
+NP-complete.** Source: Garey and Johnson (1979), [AL14], comment. -/
+public theorem_wanted regularGrammarInequivalenceFinite_npComplete :
+    regularGrammarInequivalenceFiniteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L regularGrammarInequivalenceFiniteDec
 
 end MetaMathlibExt.Complexity.NPComplete.RegularGrammarInequivalenceFinite

@@ -18,7 +18,6 @@ CONNECTIVES, p. 261, comment: remains NP-complete even if `|C| = 2` (reference: 
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -75,18 +74,12 @@ noncomputable def twoExpressionsDec :
   | some i => decide (WellFormed i ∧ TruthFunctionallyCompleteConnectivesFeasible i)
   | none => false
 
-/-- **TRUTH-FUNCTIONALLY COMPLETE CONNECTIVES with `|C| = 2` belongs to NP:.** A yes-instance has
-a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted twoExpressions_mem_NP :
-    twoExpressionsDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to TRUTH-FUNCTIONALLY COMPLETE CONNECTIVES with `|C| = 2` :.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [LO10], comment (Statman, 1976).
--/
-public theorem_wanted satDec_polyManyOneRed_twoExpressions :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec twoExpressionsDec
+/-- **TRUTH-FUNCTIONALLY COMPLETE CONNECTIVES with `|C| = 2` is NP-complete:** `C` consists of
+two distinct expressions. Source: Garey and Johnson (1979), [LO10], comment (Statman, 1976). -/
+public theorem_wanted twoExpressions_npComplete :
+    twoExpressionsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L twoExpressionsDec
 
 end MetaMathlibExt.Complexity.NPComplete.TruthFunctionallyCompleteConnectivesTwoExpressions

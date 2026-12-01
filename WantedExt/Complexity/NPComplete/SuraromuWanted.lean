@@ -20,7 +20,6 @@ https://www.nikoli.co.jp/ja/puzzles/suraromu/.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -179,17 +178,11 @@ noncomputable def suraromuDec :
   | some i => decide (WellFormed i ∧ SuraromuFeasible i)
   | none => false
 
-/-- **SURAROMU belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
-polynomial time. -/
-public theorem_wanted suraromu_mem_NP :
-    suraromuDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to SURAROMU.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: Kanehiro and Takenaga (2015). -/
-public theorem_wanted satDec_polyManyOneRed_suraromu :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec suraromuDec
+/-- **SURAROMU is NP-complete.** Source: Kanehiro and Takenaga (2015). -/
+public theorem_wanted suraromu_npComplete :
+    suraromuDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L suraromuDec
 
 end MetaMathlibExt.Complexity.NPComplete.Suraromu

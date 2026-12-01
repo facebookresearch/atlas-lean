@@ -16,7 +16,6 @@ framework", arXiv:2508.11570 (2025), Section 2.3.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Paths
@@ -97,17 +96,12 @@ noncomputable def zahlenschlangeDec : MetaMathlibExt.ComplexityTheory.DecisionPr
     | some i => decide (WellFormed i ∧ ZahlenschlangeFeasible i)
     | none => false
 
-/-- **ZAHLENSCHLANGE belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted zahlenschlange_mem_NP :
-    zahlenschlangeDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to ZAHLENSCHLANGE.** The reduction is polynomial-time and preserves the decision
-on every bit string.
-
-For the underlying NP-hardness result: Kiatchaipipat and Ruangwises (2025), Section 2.3. -/
-public theorem_wanted satDec_polyManyOneRed_zahlenschlange :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec zahlenschlangeDec
+/-- **ZAHLENSCHLANGE is NP-complete.** Source: Kiatchaipipat and Ruangwises (2025),
+Section 2.3. -/
+public theorem_wanted zahlenschlange_npComplete :
+    zahlenschlangeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L zahlenschlangeDec
 
 end MetaMathlibExt.Complexity.NPComplete.Zahlenschlange

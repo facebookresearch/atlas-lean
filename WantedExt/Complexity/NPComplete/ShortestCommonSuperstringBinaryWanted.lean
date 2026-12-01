@@ -19,7 +19,6 @@ Computer and System Sciences 20 (1980), 50-58, doi:10.1016/0022-0000(80)90004-5.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -68,18 +67,12 @@ noncomputable def shortestCommonSuperstringBinaryDec :
       decide (WellFormed i ∧ ShortestCommonSuperstring.ShortestCommonSuperstringFeasible i)
   | none => false
 
-/-- **SHORTEST COMMON SUPERSTRING over a binary alphabet belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted shortestCommonSuperstringBinary_mem_NP :
-    shortestCommonSuperstringBinaryDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to SHORTEST COMMON SUPERSTRING over a binary alphabet.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [SR9], comment; Gallant, Maier,
-and Storer (1980). -/
-public theorem_wanted satDec_polyManyOneRed_shortestCommonSuperstringBinary :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec shortestCommonSuperstringBinaryDec
+/-- **SHORTEST COMMON SUPERSTRING over a binary alphabet is NP-complete.** Source: Garey and
+Johnson (1979), [SR9], comment; Gallant, Maier, and Storer (1980). -/
+public theorem_wanted shortestCommonSuperstringBinary_npComplete :
+    shortestCommonSuperstringBinaryDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L shortestCommonSuperstringBinaryDec
 
 end MetaMathlibExt.Complexity.NPComplete.ShortestCommonSuperstringBinary

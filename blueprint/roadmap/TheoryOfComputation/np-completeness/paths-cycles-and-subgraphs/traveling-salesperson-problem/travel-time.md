@@ -1,3 +1,3 @@
-# Travel Time
+# Travel time in ORIENTEERING
 
-The travel time `t_ab`: entry `b` of row `a` (`0` outside the matrix).
+In ORIENTEERING: the travel time between `u` and `v`. A list entry that is not present (an index beyond the end of its list) reads as $0$.

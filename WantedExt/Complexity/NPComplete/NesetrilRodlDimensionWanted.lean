@@ -19,7 +19,6 @@ Fundamentals of Computation Theory (FCT 1977), Lecture Notes in Computer Science
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -93,18 +92,12 @@ noncomputable def nesetrilRodlDimensionDec :
   | some i => decide (WellFormed i ∧ NesetrilRodlDimensionFeasible i)
   | none => false
 
-/-- **NESETRIL-RODL DIMENSION belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted nesetrilRodlDimension_mem_NP :
-    nesetrilRodlDimensionDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to NESETRIL-RODL DIMENSION.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT62]; Nešetřil and Pultr
-(1977). -/
-public theorem_wanted satDec_polyManyOneRed_nesetrilRodlDimension :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec nesetrilRodlDimensionDec
+/-- **NESETRIL-RODL DIMENSION is NP-complete.** Source: Garey and Johnson (1979), [GT62];
+Nešetřil and Pultr (1977). -/
+public theorem_wanted nesetrilRodlDimension_npComplete :
+    nesetrilRodlDimensionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L nesetrilRodlDimensionDec
 
 end MetaMathlibExt.Complexity.NPComplete.NesetrilRodlDimension

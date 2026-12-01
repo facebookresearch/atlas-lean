@@ -20,7 +20,6 @@ FUN 2026, LIPIcs 366, 35, doi:10.4230/LIPIcs.FUN.2026.35, Section 2.1.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
@@ -126,18 +125,12 @@ noncomputable def nurimeizuDec :
   | some i => decide (WellFormed i ∧ NurimeizuFeasible i)
   | none => false
 
-/-- **NURIMEIZU belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
-in polynomial time. -/
-public theorem_wanted nurimeizu_mem_NP :
-    nurimeizuDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to NURIMEIZU.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: Iwamoto and Ide (2022); rules as restated by Miyahara,
-Lafourcade and Puys (2026). -/
-public theorem_wanted satDec_polyManyOneRed_nurimeizu :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec nurimeizuDec
+/-- **NURIMEIZU is NP-complete.** Source: Iwamoto and Ide (2022); rules as restated by
+Miyahara, Lafourcade and Puys (2026). -/
+public theorem_wanted nurimeizu_npComplete :
+    nurimeizuDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L nurimeizuDec
 
 end MetaMathlibExt.Complexity.NPComplete.Nurimeizu

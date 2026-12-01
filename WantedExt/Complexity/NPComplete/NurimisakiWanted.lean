@@ -19,7 +19,6 @@ https://www.nikoli.co.jp/en/puzzles/nurimisaki/.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -141,17 +140,11 @@ noncomputable def nurimisakiDec :
   | some i => decide (WellFormed i ∧ NurimisakiFeasible i)
   | none => false
 
-/-- **NURIMISAKI belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
-in polynomial time. -/
-public theorem_wanted nurimisaki_mem_NP :
-    nurimisakiDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to NURIMISAKI.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: Iwamoto and Ide (2020). -/
-public theorem_wanted satDec_polyManyOneRed_nurimisaki :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec nurimisakiDec
+/-- **NURIMISAKI is NP-complete.** Source: Iwamoto and Ide (2020). -/
+public theorem_wanted nurimisaki_npComplete :
+    nurimisakiDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L nurimisakiDec
 
 end MetaMathlibExt.Complexity.NPComplete.Nurimisaki

@@ -25,7 +25,6 @@ Computing (1973), 1-9, doi:10.1145/800125.804029.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Languages.GeneralizedRegularExpression
 public import CSLibExt.Computability.Languages.KleeneConverse
@@ -116,18 +115,12 @@ noncomputable def starFreeRegularExpressionInequivalenceDec :
   | some i => decide (WellFormed i ∧ StarFreeRegularExpressionInequivalenceFeasible i)
   | none => false
 
-/-- **STAR-FREE REGULAR EXPRESSION INEQUIVALENCE belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted starFreeRegularExpressionInequivalence_mem_NP :
-    starFreeRegularExpressionInequivalenceDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to STAR-FREE REGULAR EXPRESSION INEQUIVALENCE.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [AL9] comment; Hunt, Rosenkrantz,
-and Szymanski (1976); Stockmeyer and Meyer (1973). -/
-public theorem_wanted satDec_polyManyOneRed_starFreeRegularExpressionInequivalence :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec starFreeRegularExpressionInequivalenceDec
+/-- **STAR-FREE REGULAR EXPRESSION INEQUIVALENCE is NP-complete.** Source: Garey and Johnson (1979),
+[AL9] comment; Hunt, Rosenkrantz, and Szymanski (1976); Stockmeyer and Meyer (1973). -/
+public theorem_wanted starFreeRegularExpressionInequivalence_npComplete :
+    starFreeRegularExpressionInequivalenceDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L starFreeRegularExpressionInequivalenceDec
 
 end MetaMathlibExt.Complexity.NPComplete.StarFreeRegularExpressionInequivalence

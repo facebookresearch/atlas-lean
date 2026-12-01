@@ -17,7 +17,6 @@ doi:10.1137/0222015.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Logics.Propositional.CNF.Basic
 public import Mathlib.Order.Lattice.Nat
@@ -89,21 +88,13 @@ noncomputable def kSSatDec (k s : ℕ) :
   | some φ => decide (IsKSFormula k s φ ∧ CNFSat φ)
   | none => false
 
-/-- **(k,s)-SAT belongs to NP for every `k ≥ 3` and every `s ≥ f(k) + 1` in particular at the
-occurrence threshold `s = f(k) + 1`.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted kSSatOccurrenceThreshold_mem_NP (k s : ℕ) (hk : 3 ≤ k)
+/-- **(k,s)-SAT is NP-complete for every `k ≥ 3` and every `s ≥ f(k) + 1`**, in particular at
+the occurrence threshold `s = f(k) + 1`. Source: Kratochvíl, Savický and Tuza (1993). -/
+public theorem_wanted kSSatOccurrenceThreshold_npComplete (k s : ℕ) (hk : 3 ≤ k)
     (hs : kSThreshold k + 1 ≤ s) :
-    kSSatDec k s ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to (k,s)-SAT for every `k ≥ 3` and every `s ≥ f(k) + 1` in particular at the
-occurrence threshold `s = f(k) + 1`.** The reduction is polynomial-time and preserves the decision
-on every bit string.
-
-For the underlying NP-hardness result: Kratochvíl, Savický and Tuza (1993). -/
-public theorem_wanted satDec_polyManyOneRed_kSSatOccurrenceThreshold (k s : ℕ) (hk : 3 ≤ k)
-    (hs : kSThreshold k + 1 ≤ s) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (kSSatDec k s)
+    kSSatDec k s ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L (kSSatDec k s)
 
 end MetaMathlibExt.Complexity.NPComplete.KSSatOccurrenceThreshold

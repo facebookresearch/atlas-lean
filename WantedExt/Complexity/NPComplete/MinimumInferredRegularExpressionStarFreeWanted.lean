@@ -22,7 +22,6 @@ D. Angluin, "On the complexity of minimum inference of regular sets", Informatio
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Languages.GeneralizedRegularExpression
 public import CSLibExt.Computability.Languages.KleeneConverse
@@ -85,17 +84,12 @@ noncomputable def minimumInferredRegularExpressionStarFreeDec :
       MinimumInferredRegularExpressionStarFreeFeasible i)
   | none => false
 
-/-- **MINIMUM INFERRED STAR-FREE REGULAR EXPRESSION belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted minimumInferredRegularExpressionStarFree_mem_NP :
-    minimumInferredRegularExpressionStarFreeDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MINIMUM INFERRED STAR-FREE REGULAR EXPRESSION.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [AL10]; Angluin (1976). -/
-public theorem_wanted satDec_polyManyOneRed_minimumInferredRegularExpressionStarFree :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec minimumInferredRegularExpressionStarFreeDec
+/-- **MINIMUM INFERRED STAR-FREE REGULAR EXPRESSION is NP-complete.** Source: Garey and Johnson
+(1979), [AL10]; Angluin (1976). -/
+public theorem_wanted minimumInferredRegularExpressionStarFree_npComplete :
+    minimumInferredRegularExpressionStarFreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L minimumInferredRegularExpressionStarFreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumInferredRegularExpressionStarFree

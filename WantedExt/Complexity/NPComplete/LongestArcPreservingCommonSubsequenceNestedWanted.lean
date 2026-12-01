@@ -19,7 +19,6 @@ sequences", Acta Universitatis Sapientiae, Informatica 3 (2011), 35-47, arXiv:11
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -67,7 +66,10 @@ reduction from every language in `NP`
 -/
 
 /-- An instance: the sequence `S₁` and its arc list `P₁`, the sequence `S₂` and its arc list
-`P₂`, and the bound `k`. An arc `(i₁, i₂)` joins the positions `i₁` and `i₂` (`0`-based). -/
+`P₂`, and the bound `k`. An arc `(i₁, i₂)` joins the positions `i₁` and `i₂` (`0`-based). The
+arc lists are raw lists of natural pairs: an arc may repeat, have `i₂ ≤ i₁` or a position
+outside its sequence, and the arcs need not be nested; nested arc sets (`IsNestedArcSet`) and
+`0 < k` belong to `WellFormed`. -/
 abbrev LongestArcPreservingCommonSubsequenceNestedInstance :=
   List ℕ × List (ℕ × ℕ) × List ℕ × List (ℕ × ℕ) × ℕ
 
@@ -85,7 +87,8 @@ def WellFormed (i : LongestArcPreservingCommonSubsequenceNestedInstance) : Prop 
 
 /-- There is an arc-preserving common subsequence of length at least `k`: order embeddings
 `f`, `g` of `Fin ℓ`, `k ≤ ℓ`, into the positions of `S₁` and `S₂` that match equal letters
-and map arcs of `P₁` exactly onto arcs of `P₂`. -/
+such that, for all selected indices `s` and `t`, `(f s, f t) ∈ P₁` exactly when
+`(g s, g t) ∈ P₂`. -/
 def LongestArcPreservingCommonSubsequenceNestedFeasible
     (i : LongestArcPreservingCommonSubsequenceNestedInstance) : Prop :=
   ∃ ℓ, i.2.2.2.2 ≤ ℓ ∧
@@ -102,17 +105,12 @@ noncomputable def longestArcPreservingCommonSubsequenceNestedDec :
   | some i => decide (WellFormed i ∧ LongestArcPreservingCommonSubsequenceNestedFeasible i)
   | none => false
 
-/-- **LONGEST ARC-PRESERVING COMMON SUBSEQUENCE (nested, nested) belongs to NP.** A yes-instance
-has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted longestArcPreservingCommonSubsequenceNested_mem_NP :
-    longestArcPreservingCommonSubsequenceNestedDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to LONGEST ARC-PRESERVING COMMON SUBSEQUENCE (nested, nested).** The reduction
-is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Lin, Chen, Jiang and Wen (2002). -/
-public theorem_wanted satDec_polyManyOneRed_longestArcPreservingCommonSubsequenceNested :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec longestArcPreservingCommonSubsequenceNestedDec
+/-- **LONGEST ARC-PRESERVING COMMON SUBSEQUENCE (nested, nested) is NP-complete.** Source:
+Lin, Chen, Jiang and Wen (2002). -/
+public theorem_wanted longestArcPreservingCommonSubsequenceNested_npComplete :
+    longestArcPreservingCommonSubsequenceNestedDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L longestArcPreservingCommonSubsequenceNestedDec
 
 end MetaMathlibExt.Complexity.NPComplete.LongestArcPreservingCommonSubsequenceNested

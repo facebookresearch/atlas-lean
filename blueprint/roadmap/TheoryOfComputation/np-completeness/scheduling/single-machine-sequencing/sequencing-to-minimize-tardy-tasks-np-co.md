@@ -4,7 +4,7 @@ The decision problem SEQUENCING TO MINIMIZE TARDY TASKS belongs to NP, and every
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-The proof has two independent parts: [SEQUENCING TO MINIMIZE TARDY TASKS belongs to NP](sequencing-to-minimize-tardy-tasks-mem-n.md), and [CLIQUE reduces to SEQUENCING TO MINIMIZE TARDY TASKS](clique-dec-poly-many-one-red-sequencing.md), a reduction in the direction from CLIQUE to this problem. Since CLIQUE is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+The proof has two independent parts: [SEQUENCING TO MINIMIZE TARDY TASKS belongs to NP](part-02/sequencing-to-minimize-tardy-tasks-mem-n.md), and [CLIQUE reduces to SEQUENCING TO MINIMIZE TARDY TASKS](part-02/clique-dec-poly-many-one-red-sequencing.md), a reduction in the direction from CLIQUE to this problem. Since CLIQUE is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Depends on
 
@@ -13,8 +13,8 @@ The proof has two independent parts: [SEQUENCING TO MINIMIZE TARDY TASKS belongs
 
 ## Proof depends on
 
-- [SEQUENCING TO MINIMIZE TARDY TASKS belongs to NP](sequencing-to-minimize-tardy-tasks-mem-n.md)
-- [CLIQUE reduces to SEQUENCING TO MINIMIZE TARDY TASKS](clique-dec-poly-many-one-red-sequencing.md)
+- [SEQUENCING TO MINIMIZE TARDY TASKS belongs to NP](part-02/sequencing-to-minimize-tardy-tasks-mem-n.md)
+- [CLIQUE reduces to SEQUENCING TO MINIMIZE TARDY TASKS](part-02/clique-dec-poly-many-one-red-sequencing.md)
 - [CLIQUE is NP-complete](../../graph-covering-and-domination/clique-independent-set-and-vertex-cover/part-08/clique-dec-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 

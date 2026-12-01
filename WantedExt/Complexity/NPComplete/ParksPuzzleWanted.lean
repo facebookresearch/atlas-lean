@@ -17,7 +17,6 @@ Section IV and Theorem 2.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Data.Finset.Card
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -116,18 +115,12 @@ noncomputable def parksPuzzleDec (c r : ℕ) :
   | some i => decide (WellFormed i ∧ ParksPuzzleFeasible c r i)
   | none => false
 
-/-- **`(c, r)`-TREE PARKS PUZZLE belongs to NP for all positive integers `c` and `r`.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted parksPuzzle_mem_NP (c r : ℕ) (_hc : 1 ≤ c) (_hr : 1 ≤ r) :
-    parksPuzzleDec c r ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to `(c, r)`-TREE PARKS PUZZLE for all positive integers `c` and `r`.** The
-reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Minevich, Cunningham, Karan and Gyllinsky (2024), Theorem
-2. -/
-public theorem_wanted satDec_polyManyOneRed_parksPuzzle (c r : ℕ) (_hc : 1 ≤ c) (_hr : 1 ≤ r) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (parksPuzzleDec c r)
+/-- **`(c, r)`-TREE PARKS PUZZLE is NP-complete for all positive integers `c` and `r`.**
+Source: Minevich, Cunningham, Karan and Gyllinsky (2024), Theorem 2. -/
+public theorem_wanted parksPuzzle_npComplete (c r : ℕ) (_hc : 1 ≤ c) (_hr : 1 ≤ r) :
+    parksPuzzleDec c r ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L (parksPuzzleDec c r)
 
 end MetaMathlibExt.Complexity.NPComplete.ParksPuzzle

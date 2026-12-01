@@ -18,7 +18,6 @@ CONNECTIVES, p. 261 (reference: R. Statman (1976), private communication; transf
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -68,8 +67,10 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: the number `n` of variables `u₀, …, u_{n-1}`, and the expressions of `C`, each
-a postfix token list as in `NonTautologyWanted`. -/
+/-- An instance: a number `n` and a list `C` of raw token lists, each a list of natural pairs,
+read as the postfix encodings of expressions over `u₀, …, u_{n-1}` as in `NonTautologyWanted`.
+A token list may be empty or fail to parse; which expression it represents is defined only
+when parsing succeeds. Successful parsing and the variable bound belong to `WellFormed`. -/
 abbrev TruthFunctionallyCompleteConnectivesInstance := ℕ × List (List (ℕ × ℕ))
 
 /-- The binary truth function `(a, b) ↦ s(E)` that the expression `E` defines under the
@@ -105,17 +106,12 @@ noncomputable def truthFunctionallyCompleteConnectivesDec :
   | some i => decide (WellFormed i ∧ TruthFunctionallyCompleteConnectivesFeasible i)
   | none => false
 
-/-- **TRUTH-FUNCTIONALLY COMPLETE CONNECTIVES belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted truthFunctionallyCompleteConnectives_mem_NP :
-    truthFunctionallyCompleteConnectivesDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to TRUTH-FUNCTIONALLY COMPLETE CONNECTIVES.** The reduction is polynomial-time
-and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [LO10] (Statman, 1976). -/
-public theorem_wanted satDec_polyManyOneRed_truthFunctionallyCompleteConnectives :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec truthFunctionallyCompleteConnectivesDec
+/-- **TRUTH-FUNCTIONALLY COMPLETE CONNECTIVES is NP-complete.** Source: Garey and Johnson
+(1979), [LO10] (Statman, 1976). -/
+public theorem_wanted truthFunctionallyCompleteConnectives_npComplete :
+    truthFunctionallyCompleteConnectivesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L truthFunctionallyCompleteConnectivesDec
 
 end MetaMathlibExt.Complexity.NPComplete.TruthFunctionallyCompleteConnectives

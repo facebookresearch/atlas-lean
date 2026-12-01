@@ -21,7 +21,6 @@ nonerasing pattern languages is NP-complete for `Σ = {a, b}`).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -80,17 +79,12 @@ noncomputable def patternLanguageMembershipDec :
   | some i => decide (WellFormed i ∧ PatternLanguageMembershipFeasible i)
   | none => false
 
-/-- **PATTERN LANGUAGE MEMBERSHIP belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted patternLanguageMembership_mem_NP :
-    patternLanguageMembershipDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to PATTERN LANGUAGE MEMBERSHIP.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: Angluin (1980); Ehrenfeucht and Rozenberg (1979). -/
-public theorem_wanted satDec_polyManyOneRed_patternLanguageMembership :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec patternLanguageMembershipDec
+/-- **PATTERN LANGUAGE MEMBERSHIP is NP-complete.** Source: Angluin (1980); Ehrenfeucht and
+Rozenberg (1979). -/
+public theorem_wanted patternLanguageMembership_npComplete :
+    patternLanguageMembershipDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L patternLanguageMembershipDec
 
 end MetaMathlibExt.Complexity.NPComplete.PatternLanguageMembership

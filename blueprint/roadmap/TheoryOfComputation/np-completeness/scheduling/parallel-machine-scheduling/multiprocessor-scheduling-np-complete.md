@@ -4,7 +4,7 @@ The decision problem MULTIPROCESSOR SCHEDULING belongs to NP, and every decision
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-The proof has two independent parts: [MULTIPROCESSOR SCHEDULING belongs to NP](multiprocessor-scheduling-mem-np.md), and [PARTITION reduces to MULTIPROCESSOR SCHEDULING](partition-dec-poly-many-one-red-multipro.md), a reduction in the direction from PARTITION to this problem. Since PARTITION is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+The proof has two independent parts: [MULTIPROCESSOR SCHEDULING belongs to NP](part-01/multiprocessor-scheduling-mem-np.md), and [PARTITION reduces to MULTIPROCESSOR SCHEDULING](part-01/partition-dec-poly-many-one-red-multipro.md), a reduction in the direction from PARTITION to this problem. Since PARTITION is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Depends on
 
@@ -13,8 +13,8 @@ The proof has two independent parts: [MULTIPROCESSOR SCHEDULING belongs to NP](m
 
 ## Proof depends on
 
-- [MULTIPROCESSOR SCHEDULING belongs to NP](multiprocessor-scheduling-mem-np.md)
-- [PARTITION reduces to MULTIPROCESSOR SCHEDULING](partition-dec-poly-many-one-red-multipro.md)
+- [MULTIPROCESSOR SCHEDULING belongs to NP](part-01/multiprocessor-scheduling-mem-np.md)
+- [PARTITION reduces to MULTIPROCESSOR SCHEDULING](part-01/partition-dec-poly-many-one-red-multipro.md)
 - [PARTITION is NP-complete](../../number-and-packing-problems/partition-problem/partition-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 

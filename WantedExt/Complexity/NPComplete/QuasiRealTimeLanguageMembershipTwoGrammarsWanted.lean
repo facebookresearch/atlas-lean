@@ -20,7 +20,6 @@ of Computing (1973), 20-28, doi:10.1145/800125.804031.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -60,9 +59,13 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: the number `k` of terminals (`Σ = {0, ..., k - 1}`), the grammars `G₁` and
-`G₂` over `Σ`, the size `m` of the second alphabet (`Γ = {0, ..., m - 1}`), the function
-`h : Σ → Γ` as the list `[h 0, ..., h (k - 1)]`, and the string `w`. -/
+/-- An instance: the number `k` of terminals (`Σ = {0, ..., k - 1}`), the raw data of two
+grammars `G₁` and `G₂`, the size `m` of the second alphabet (`Γ = {0, ..., m - 1}`), a list of
+naturals read as the images `[h 0, ..., h (k - 1)]` of a function `h : Σ → Γ`, and the string
+`w`. The list need not be a total map:
+`QuasiRealTimeLanguageMembershipTwoGrammarsFeasible` maps a letter without an image to `0`.
+Grammars over `Σ`, one image per letter, and images and letters of `w` below `m` belong to
+`WellFormed`. -/
 abbrev QuasiRealTimeLanguageMembershipTwoGrammarsInstance :=
   ℕ × GrammarData × GrammarData × ℕ × List ℕ × List ℕ
 
@@ -93,18 +96,12 @@ noncomputable def quasiRealTimeLanguageMembershipTwoGrammarsDec :
   | some i => decide (WellFormed i ∧ QuasiRealTimeLanguageMembershipTwoGrammarsFeasible i)
   | none => false
 
-/-- **QUASI-REAL-TIME LANGUAGE MEMBERSHIP for two grammars belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted quasiRealTimeLanguageMembershipTwoGrammars_mem_NP :
-    quasiRealTimeLanguageMembershipTwoGrammarsDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to QUASI-REAL-TIME LANGUAGE MEMBERSHIP for two grammars.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [AL18], comment; Greibach
-(1973a). -/
-public theorem_wanted satDec_polyManyOneRed_quasiRealTimeLanguageMembershipTwoGrammars :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec quasiRealTimeLanguageMembershipTwoGrammarsDec
+/-- **QUASI-REAL-TIME LANGUAGE MEMBERSHIP for two grammars is NP-complete.** Source: Garey
+and Johnson (1979), [AL18], comment; Greibach (1973a). -/
+public theorem_wanted quasiRealTimeLanguageMembershipTwoGrammars_npComplete :
+    quasiRealTimeLanguageMembershipTwoGrammarsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L quasiRealTimeLanguageMembershipTwoGrammarsDec
 
 end MetaMathlibExt.Complexity.NPComplete.QuasiRealTimeLanguageMembershipTwoGrammars

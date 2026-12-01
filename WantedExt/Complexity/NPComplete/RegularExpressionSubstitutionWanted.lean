@@ -17,7 +17,6 @@ NP-Completeness*, W. H. Freeman (1979), problem [SR24] REGULAR EXPRESSION SUBSTI
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -66,8 +65,10 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: the size `m` of `Y`, the postfix token list of `R`, the token lists of
-`R₁, ..., Rₙ`, and the string `w`. -/
+/-- An instance: the size `m` of `Y`, a raw list of natural pairs read as the postfix token
+list of `R`, a list of such lists read as the token lists of `R₁, ..., Rₙ`, and a list `w` of
+naturals. The token lists need not parse, and their letters and those of `w` need not lie in
+the alphabets; these conditions belong to `WellFormed`. -/
 abbrev RegularExpressionSubstitutionInstance :=
   ℕ × List (ℕ × ℕ) × List (List (ℕ × ℕ)) × List ℕ
 
@@ -83,8 +84,11 @@ def WellFormed (i : RegularExpressionSubstitutionInstance) : Prop :=
 def substitute (m : ℕ) (ws : List (List ℕ)) (z : List ℕ) : List ℕ :=
   z.flatMap fun a => if m ≤ a then ws.getD (a - m) [] else [a]
 
-/-- Some `z ∈ L(R)` and strings `wᵢ ∈ L(Rᵢ)`, one for each `i`, make the substitution of `wᵢ`
-for `xᵢ` in `z` equal to `w`. -/
+/-- The token list of `R` parses to an expression, each token list of `Rᵢ` parses to an
+expression, and some `z ∈ L(R)` and strings `wᵢ ∈ L(Rᵢ)`, one for each `i`, make the
+substitution of `wᵢ` for `xᵢ` in `z` equal to `w`. In `substitute`, a symbol `m + j` with `j`
+at least the number of the `Rᵢ` (an out-of-range replacement index) contributes the empty
+word. -/
 def RegularExpressionSubstitutionFeasible (i : RegularExpressionSubstitutionInstance) : Prop :=
   ∃ R, parse i.2.1 = some R ∧ ∃ z ∈ R.matches', ∃ ws : List (List ℕ),
     List.Forall₂ (fun toks wᵢ => ∃ E, parse toks = some E ∧ wᵢ ∈ E.matches') i.2.2.1 ws ∧
@@ -99,18 +103,12 @@ noncomputable def regularExpressionSubstitutionDec :
   | some i => decide (WellFormed i ∧ RegularExpressionSubstitutionFeasible i)
   | none => false
 
-/-- **REGULAR EXPRESSION SUBSTITUTION belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted regularExpressionSubstitution_mem_NP :
-    regularExpressionSubstitutionDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to REGULAR EXPRESSION SUBSTITUTION.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [SR24]; Aho and Ullman (1977,
-private communication). -/
-public theorem_wanted satDec_polyManyOneRed_regularExpressionSubstitution :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec regularExpressionSubstitutionDec
+/-- **REGULAR EXPRESSION SUBSTITUTION is NP-complete.** Source: Garey and Johnson (1979),
+[SR24]; Aho and Ullman (1977, private communication). -/
+public theorem_wanted regularExpressionSubstitution_npComplete :
+    regularExpressionSubstitutionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L regularExpressionSubstitutionDec
 
 end MetaMathlibExt.Complexity.NPComplete.RegularExpressionSubstitution

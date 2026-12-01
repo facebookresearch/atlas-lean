@@ -1,3 +1,0 @@
-# Gates
-
-The gates.

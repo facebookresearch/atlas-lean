@@ -20,7 +20,6 @@ Theorem 36.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -75,18 +74,12 @@ noncomputable def hittingStringDec :
   | some i => decide (WellFormed i ∧ HittingStringFeasible i)
   | none => false
 
-/-- **HITTING STRING belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted hittingString_mem_NP :
-    hittingStringDec ∈ Cslib.Complexity.NP
-
-/-- **3SAT reduces to HITTING STRING.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [SR12]; Fagin (1974), Theorem 36.
--/
-public theorem_wanted sat3Dec_polyManyOneRed_hittingString :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.Complexity.Karp.sat3Dec hittingStringDec
+/-- **HITTING STRING is NP-complete.** Source: Garey and Johnson (1979), [SR12]; Fagin (1974),
+Theorem 36. -/
+public theorem_wanted hittingString_npComplete :
+    hittingStringDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L hittingStringDec
 
 end MetaMathlibExt.Complexity.NPComplete.HittingString

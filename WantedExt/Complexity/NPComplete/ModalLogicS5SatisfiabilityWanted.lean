@@ -20,11 +20,8 @@ doi:10.1137/0206033.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Logics.Modal.Kripke
+public import CSLibExt.Complexity.NPComplete.ModalLogicS5SatisfiabilityDefs
 
 @[expose] public section
 
@@ -61,52 +58,12 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: the number `n` of variables and the formula as a postfix token list. -/
-abbrev ModalLogicS5SatisfiabilityInstance := ℕ × List ℕ
-
-/-- Read a postfix token list onto a stack of formulas: `0` pops `ψ` and `φ` and pushes
-`φ ∧ ψ`, `1` pops `φ` and pushes `¬φ`, `2` pops `φ` and pushes `□φ`, and `k + 3` pushes the
-variable `uₖ`. The result is the single formula left on the stack, or `none` when a token
-lacks its operands or more than one formula is left. -/
-def parse : List ℕ → List (Formula ℕ) → Option (Formula ℕ)
-  | [], [φ] => some φ
-  | [], _ => none
-  | 0 :: rest, ψ :: φ :: stack => parse rest (Formula.and φ ψ :: stack)
-  | 1 :: rest, φ :: stack => parse rest (Formula.neg φ :: stack)
-  | 2 :: rest, φ :: stack => parse rest (Formula.box φ :: stack)
-  | (k + 3) :: rest, stack => parse rest (Formula.atom k :: stack)
-  | _ :: _, _ => none
-
-/-- Well-formedness of an instance: the tokens form a formula, and every variable token names
-one of the `n` variables. -/
-def WellFormed (i : ModalLogicS5SatisfiabilityInstance) : Prop :=
-  (parse i.2 []).isSome ∧ ∀ t ∈ i.2, 3 ≤ t → t - 3 < i.1
-
-/-- The formula is true at some world of a Kripke model whose relation is an equivalence. -/
-def ModalLogicS5SatisfiabilityFeasible (i : ModalLogicS5SatisfiabilityInstance) : Prop :=
-  ∃ φ, parse i.2 [] = some φ ∧
-    ∃ (W : Type) (M : KripkeModel W ℕ) (w : W), Equivalence M.rel ∧ M.Satisfies w φ
-
-open Classical in
-/-- MODAL LOGIC S5-SATISFIABILITY as a decision problem over bitstrings. -/
-noncomputable def modalLogicS5SatisfiabilityDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ModalLogicS5SatisfiabilityInstance) x with
-  | some i => decide (WellFormed i ∧ ModalLogicS5SatisfiabilityFeasible i)
-  | none => false
-
-/-- **MODAL LOGIC S5-SATISFIABILITY belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted modalLogicS5Satisfiability_mem_NP :
-    modalLogicS5SatisfiabilityDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MODAL LOGIC S5-SATISFIABILITY.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [LO13]; Ladner (1977). -/
-public theorem_wanted satDec_polyManyOneRed_modalLogicS5Satisfiability :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec modalLogicS5SatisfiabilityDec
+/-- **MODAL LOGIC S5-SATISFIABILITY is NP-complete.** Source: Garey and Johnson (1979), [LO13];
+Ladner (1977). -/
+public theorem_wanted modalLogicS5Satisfiability_npComplete :
+    modalLogicS5SatisfiabilityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L modalLogicS5SatisfiabilityDec
 
 end MetaMathlibExt.Complexity.NPComplete.ModalLogicS5Satisfiability

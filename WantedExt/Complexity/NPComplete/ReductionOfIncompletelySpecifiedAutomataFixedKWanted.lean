@@ -20,7 +20,6 @@ doi:10.1109/T-C.1973.223655 (the reference Garey and Johnson give for [AL7]).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -77,19 +76,13 @@ noncomputable def fixedBoundDec (K : ℕ) :
       ReductionOfIncompletelySpecifiedAutomataFeasible (withBound i K))
   | none => false
 
-/-- **REDUCTION OF INCOMPLETELY SPECIFIED AUTOMATA belongs to NP for every fixed `K ≥ 6`.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted reductionOfIncompletelySpecifiedAutomataFixedK_mem_NP (K : ℕ) (hK : 6 ≤ K) :
-    fixedBoundDec K ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to REDUCTION OF INCOMPLETELY SPECIFIED AUTOMATA for every fixed `K ≥ 6`.** The
-reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [AL7], comment; Pfleeger (1973).
--/
-public theorem_wanted satDec_polyManyOneRed_reductionOfIncompletelySpecifiedAutomataFixedK (K : ℕ)
+/-- **REDUCTION OF INCOMPLETELY SPECIFIED AUTOMATA is NP-complete for every fixed `K ≥ 6`.**
+Source: Garey and Johnson (1979), [AL7], comment; Pfleeger (1973). -/
+public theorem_wanted reductionOfIncompletelySpecifiedAutomataFixedK_npComplete (K : ℕ)
     (hK : 6 ≤ K) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (fixedBoundDec K)
+    fixedBoundDec K ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L (fixedBoundDec K)
 
 end MetaMathlibExt.Complexity.NPComplete.ReductionOfIncompletelySpecifiedAutomataFixedK

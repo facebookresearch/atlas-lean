@@ -23,11 +23,11 @@ Garey and Johnson, attributed to Sethi).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Foundations.Unification.Basic
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -61,11 +61,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Equality modulo commutativity of `+` (`Term.node`): `e ≡ f` if `e = f`, or
@@ -87,8 +85,12 @@ def tokens {k : ℕ} : Term (Fin k) → List (ℕ × ℕ)
   | .const c => [(1, c.val)]
   | .node l r => (2, 0) :: (tokens l ++ tokens r)
 
-/-- An instance: the number of variables `|V|` (variables `0, ..., |V| - 1`), the number of
-constants `|C|` (constants `Fin |C|`), and the pairs `(eᵢ, fᵢ)` as prefix token lists. -/
+/-- An instance: numbers `|V|` and `|C|` and a list of pairs of raw token lists, read as the
+prefix encodings of the expression pairs `(eᵢ, fᵢ)` over the variables `0, ..., |V| - 1` and
+the constants `Fin |C|`. A token list may be empty or fail to parse. Each token list represents
+an expression only if it parses, and a pair of lists represents an expression pair only if
+both sides parse. Successful parsing and the variable and constant bounds belong to
+`WellFormed`. -/
 abbrev UnificationWithCommutativeOperatorsInstance :=
   ℕ × ℕ × List (List (ℕ × ℕ) × List (ℕ × ℕ))
 

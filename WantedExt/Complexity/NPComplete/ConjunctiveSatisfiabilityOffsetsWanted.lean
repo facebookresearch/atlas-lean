@@ -20,10 +20,8 @@ hdl:1813/7447.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ConjunctiveSatisfiabilityOffsetsDefs
 
 @[expose] public section
 
@@ -60,59 +58,12 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- A term `(u, (p, q))`: the variable `u` plus the integer offset `p - q`. -/
-abbrev OffsetTerm := ℕ × ℕ × ℕ
-
-/-- A clause `(W, r, V)`: the terms `W` and `V` related by `≤`, `>`, `=`, `≠` for
-`r = 0, 1, 2, 3`. -/
-abbrev OffsetClause := OffsetTerm × ℕ × OffsetTerm
-
-/-- An instance: the number `n` of variables and the clauses. -/
-abbrev ConjunctiveSatisfiabilityOffsetsInstance := ℕ × List OffsetClause
-
-/-- The value of a term `u + c` under the integer assignment `σ`. -/
-def termValue (σ : ℕ → ℤ) (t : OffsetTerm) : ℤ :=
-  σ t.1 + ((t.2.1 : ℤ) - t.2.2)
-
-/-- The clause `W * V` holds under the integer assignment `σ`. -/
-def ClauseHolds (σ : ℕ → ℤ) (c : OffsetClause) : Prop :=
-  match c.2.1 with
-  | 0 => termValue σ c.1 ≤ termValue σ c.2.2
-  | 1 => termValue σ c.2.2 < termValue σ c.1
-  | 2 => termValue σ c.1 = termValue σ c.2.2
-  | _ => termValue σ c.1 ≠ termValue σ c.2.2
-
-/-- Well-formedness of an instance: every clause relates two terms on variables `< n` by one of
-the relations `0` to `3`. -/
-def WellFormed (i : ConjunctiveSatisfiabilityOffsetsInstance) : Prop :=
-  ∀ c ∈ i.2, c.1.1 < i.1 ∧ c.2.1 ≤ 3 ∧ c.2.2.1 < i.1
-
-/-- Some assignment of integer values to the variables satisfies every clause. -/
-def ConjunctiveSatisfiabilityOffsetsFeasible (i : ConjunctiveSatisfiabilityOffsetsInstance) :
-    Prop :=
-  ∃ σ : ℕ → ℤ, ∀ c ∈ i.2, ClauseHolds σ c
-
-open Classical in
-/-- CONJUNCTIVE SATISFIABILITY WITH OFFSETS as a decision problem over bitstrings. -/
-noncomputable def conjunctiveSatisfiabilityOffsetsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ConjunctiveSatisfiabilityOffsetsInstance) x with
-  | some i => decide (WellFormed i ∧ ConjunctiveSatisfiabilityOffsetsFeasible i)
-  | none => false
-
-/-- **CONJUNCTIVE SATISFIABILITY WITH OFFSETS belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted conjunctiveSatisfiabilityOffsets_mem_NP :
-    conjunctiveSatisfiabilityOffsetsDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to CONJUNCTIVE SATISFIABILITY WITH OFFSETS.** The reduction is polynomial-time
-and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [LO16]; Chan (1977), Theorems 2
-and 4. -/
-public theorem_wanted satDec_polyManyOneRed_conjunctiveSatisfiabilityOffsets :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec conjunctiveSatisfiabilityOffsetsDec
+/-- **CONJUNCTIVE SATISFIABILITY WITH OFFSETS is NP-complete.** Source: Garey and Johnson (1979),
+[LO16]; Chan (1977), Theorems 2 and 4. -/
+public theorem_wanted conjunctiveSatisfiabilityOffsets_npComplete :
+    conjunctiveSatisfiabilityOffsetsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L conjunctiveSatisfiabilityOffsetsDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConjunctiveSatisfiabilityOffsets

@@ -25,7 +25,6 @@ jump from trivial to NP-complete", SIAM J. Comput. 22 (1993), 203-210, doi:10.11
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Logics.Propositional.CNF.Semantics
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -90,18 +89,12 @@ noncomputable def threeSatFiveClausesPerVariableDec :
   | some i => decide (WellFormed i ∧ ThreeSatFiveClausesPerVariableFeasible i)
   | none => false
 
-/-- **3-SATISFIABILITY with at most five clauses per variable belongs to NP.** A yes-instance has
-a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted threeSatFiveClausesPerVariable_mem_NP :
-    threeSatFiveClausesPerVariableDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to 3-SATISFIABILITY with at most five clauses per variable.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [LO2]; Tovey (1984); Kratochvíl,
-Savický and Tuza (1993). -/
-public theorem_wanted satDec_polyManyOneRed_threeSatFiveClausesPerVariable :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec threeSatFiveClausesPerVariableDec
+/-- **3-SATISFIABILITY with at most five clauses per variable is NP-complete.** Source: Garey and
+Johnson (1979), [LO2]; Tovey (1984); Kratochvíl, Savický and Tuza (1993). -/
+public theorem_wanted threeSatFiveClausesPerVariable_npComplete :
+    threeSatFiveClausesPerVariableDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L threeSatFiveClausesPerVariableDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeSatFiveClausesPerVariable
