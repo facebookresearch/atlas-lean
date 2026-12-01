@@ -6,12 +6,7 @@ In a system with fail-stop faults, synchronous processors and partially synchron
 
 - [Partial synchrony](../distributed-execution-models/partial-synchrony.md)
 - [Resilient consensus protocols](resilient-consensus-protocols.md)
-
-## Expansion
-
-This page becomes ready once:
-
-- Unresolved prerequisite named by review: consensus specification and admissible failures (statement prerequisite; not yet stated)
+- [Fail-stop, omission and Byzantine faults](../distributed-execution-models/fail-stop-omission-and-byzantine-faults.md)
 
 ## Sources
 

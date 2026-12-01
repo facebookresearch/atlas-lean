@@ -23,6 +23,7 @@ For every $k\ge0$ and $q\ge1$ there is a $q$-cuttable network that is strictly l
 ## Depends on
 
 - [Tree-child networks](../classes-of-phylogenetic-networks/tree-child-networks.md)
+- [Orchard networks and cherry picking](../orchard-phylogenetic-networks/orchard-networks-and-cherry-picking.md)
 
 ## Expansion
 
