@@ -18,4 +18,5 @@ Stochastic and game-theoretic models of evolution and of populations inside host
 - [Pulsed immunochemotherapy of tumour–immune dynamics](pulsed-immunochemotherapy-of-tumour-immune-dynamics/README.md)
 - [Size-structured tumour–immune models](size-structured-tumour-immune-models/README.md)
 - [Tumour angiogenesis compartment models](tumour-angiogenesis-compartment-models/README.md)
+- [Evolutionary dynamics and games](evolutionary-dynamics-and-games/README.md)
 - [Ecological, stochastic and evolutionary population models](ecological-stochastic-and-evolutionary-models/README.md)

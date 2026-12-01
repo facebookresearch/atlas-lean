@@ -5,6 +5,8 @@
 - [Well-formed instances of TWO MULTI-PURPOSE PARALLEL MACHINES WITH CHAINS AND UNIT TIMES, WEIGHTED COMPLETION TIME](well-formed.md)
 - [Feasible instances of TWO MULTI-PURPOSE PARALLEL MACHINES WITH CHAINS AND UNIT TIMES, WEIGHTED COMPLETION TIME](mpmparallel-two-machines-unit-chains-wei-2.md)
 - [TWO MULTI-PURPOSE PARALLEL MACHINES WITH CHAINS AND UNIT TIMES, WEIGHTED COMPLETION TIME as a decision problem](mpm-parallel-two-machines-unit-chains-we.md)
+- [`PMPM2|chains; p_i=1|Σw_iC_i` belongs to NP](mpm-parallel-two-machines-unit-chains-we-2-2.md)
+- [SAT reduces to `PMPM2|chains; p_i=1|Σw_iC_i`](sat-dec-poly-many-one-red-mpm-parallel-t.md)
 - [TWO MULTI-PURPOSE PARALLEL MACHINES WITH CHAINS AND UNIT TIMES, WEIGHTED COMPLETION TIME is NP-complete](mpm-parallel-two-machines-unit-chains-we-2.md)
 - [Well-formed instances of MULTI-PURPOSE PARALLEL MACHINES, WEIGHTED COMPLETION TIME](well-formed-2.md)
 - [MULTI-PURPOSE PARALLEL MACHINES, WEIGHTED COMPLETION TIME as a decision problem](multipurpose-parallel-machines-weighted.md)
