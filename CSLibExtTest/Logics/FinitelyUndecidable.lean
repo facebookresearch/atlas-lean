@@ -45,30 +45,59 @@ private theorem contradiction_not_satisfiable : ¬ (contradiction L).IsSatisfiab
     realize_sentence_of_mem (contradiction L) (Set.mem_singleton (⊥ : L.Sentence))
   exact (Sentence.not_realize_bot M) hbot
 
-example [Primcodable L.Sentence] : (contradiction L).DecidableConsequences :=
+variable (alphabet : FiniteAlphabet L)
+
+example : (contradiction L).DecidableConsequences alphabet :=
   decidableConsequences_of_not_isSatisfiable (contradiction_not_satisfiable L)
 
-example [Primcodable L.Sentence] : ¬ (contradiction L).FinitelyUndecidable :=
+example : ¬ (contradiction L).FinitelyUndecidable alphabet :=
   fun h => contradiction_not_satisfiable L h.isSatisfiable
 
 -- A contradictory finite fragment rules the property out even in an otherwise arbitrary theory.
-example [Primcodable L.Sentence] (T : L.Theory) (hbot : (⊥ : L.Sentence) ∈ T) :
-    ¬ T.FinitelyUndecidable := by
+example (T : L.Theory) (hbot : (⊥ : L.Sentence) ∈ T) :
+    ¬ T.FinitelyUndecidable alphabet := by
   intro h
   have hsub : contradiction L ⊆ T := Set.singleton_subset_iff.mpr hbot
   exact contradiction_not_satisfiable L (h.of_subset hsub).isSatisfiable
 
 -- If the empty theory is decidable, no theory in that same language has the property.
-example [Primcodable L.Sentence] (T : L.Theory) (h₀ : DecidableConsequences (∅ : L.Theory)) :
-    ¬ T.FinitelyUndecidable := by
+example (T : L.Theory) (h₀ : DecidableConsequences (∅ : L.Theory) alphabet) :
+    ¬ T.FinitelyUndecidable alphabet := by
   intro hT
   have hempty : IsFinitelyAxiomatizable (∅ : L.Theory) := by
     exact ⟨∅, by rw [Finset.coe_empty]⟩
   exact hT ∅ (Set.empty_subset _) hempty h₀
 
 -- Finite undecidability of a structure uses its own complete theory, not the empty theory.
-example (M : Type) [L.Structure M] [Nonempty M] [Primcodable L.Sentence] :
-    L.StructureFinitelyUndecidable M ↔ (L.completeTheory M).FinitelyUndecidable := Iff.rfl
+example (M : Type) [L.Structure M] [Nonempty M] :
+    L.StructureFinitelyUndecidable alphabet M ↔
+      (L.completeTheory M).FinitelyUndecidable alphabet := Iff.rfl
+
+-- The fixed syntax numbering distinguishes a false sentence from its negation.
+example : alphabet.codeSentence ⊥ ≠ alphabet.codeSentence (tautology L) := by
+  intro h
+  have heq := alphabet.codeSentence_injective h
+  change (BoundedFormula.falsum : L.Sentence) =
+    .imp .falsum .falsum at heq
+  cases heq
+
+example : alphabet.decodeSentence (alphabet.codeSentence (tautology L)) = some (tautology L) :=
+  alphabet.decodeSentence_codeSentence _
+
+example : alphabet.decodeSentence 0 = none := alphabet.decodeSentence_zero
+
+-- Numeric negation works even when the input contains a quantifier and a bound variable.
+example :
+    let t : L.Term (Empty ⊕ Fin 1) := .var (.inr 0)
+    let φ : L.Sentence := .all (.equal t t)
+    alphabet.negateCode (alphabet.codeSentence φ) = alphabet.codeSentence φ.not :=
+  alphabet.negateCode_codeSentence _
+
+-- Consequence code membership is not membership in the set of written-down axioms.
+example : alphabet.codeSentence (tautology L) ∈ consequenceCodes (∅ : L.Theory) alphabet := by
+  refine (codeSentence_mem_consequenceCodes (alphabet := alphabet) (tautology L)).mpr ?_
+  exact models_sentence_iff.mpr fun M =>
+    (Sentence.realize_not (M := M)).mpr (Sentence.not_realize_bot M)
 
 -- The empty theory has a nonempty model, so it does not entail falsity.
 example : (⊥ : L.Sentence) ∉ consequences (∅ : L.Theory) := by
@@ -83,5 +112,40 @@ example : IsFinitelyAxiomatizable (consequences (∅ : L.Theory)) := by
   refine Set.Subset.antisymm (consequences_mono (Set.empty_subset _)) ?_
   intro ψ hψ
   exact models_of_models_theory (fun χ hχ => hχ) hψ
+
+-- Discharging a contradictory premise yields a validity, not the original false conclusion.
+example : (∅ : L.Theory) ⊨ᵇ withPremises [⊥] ⊥ := by
+  apply (models_premises_iff [⊥] ⊥).mp
+  exact models_sentence_of_mem (by exact List.mem_cons_self ..)
+
+example : ¬((∅ : L.Theory) ⊨ᵇ withPremises [] ⊥) := by
+  intro h
+  obtain ⟨M⟩ := Theory.isSatisfiable_empty L
+  exact Sentence.not_realize_bot M (models_sentence_iff.mp h M)
+
+-- A nonempty premise list is assembled using the ordinary indexed sentence grammar.
+example : alphabet.withPremiseCodes [tautology L, ⊥] (alphabet.codeSentence ⊥) =
+    alphabet.codeSentence ((tautology L).imp ((⊥ : L.Sentence).imp ⊥)) :=
+  alphabet.withPremiseCodes_codeSentence _ _
+
+-- The recognizers require no assumed oracle for logical validity or for the sentence grammar.
+example : REPred (· ∈ consequenceCodes (∅ : L.Theory) alphabet) :=
+  re_logicalValidityCodes alphabet
+
+example : REPred (· ∈ consequenceCodes ({φ | φ ∈ [tautology L, ⊥]} : L.Theory) alphabet) :=
+  re_consequenceCodes_of_list alphabet _
+
+example : 0 ∉ consequenceCodes (∅ : L.Theory) alphabet := by
+  rintro ⟨φ, _, h⟩
+  exact alphabet.codeSentence_ne_zero φ h
+
+example : alphabet.codeSentence (⊥ : L.Sentence) ∉ consequenceCodes (∅ : L.Theory) alphabet := by
+  intro h
+  have hbot := (codeSentence_mem_consequenceCodes (alphabet := alphabet) _).mp h
+  obtain ⟨M⟩ := Theory.isSatisfiable_empty L
+  exact Sentence.not_realize_bot M (models_sentence_iff.mp hbot M)
+
+example (T : L.Theory) (h : T.FinitelyUndecidable alphabet) (hc : T.IsComplete) :
+    ¬ T.IsFinitelyAxiomatizable := h.not_isFinitelyAxiomatizable_of_complete hc
 
 end FirstOrder.Language.FinitelyUndecidableTests
