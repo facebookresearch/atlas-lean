@@ -47,12 +47,16 @@ For `A ≥ 0` in which every cell has a neighbour, and `0 ≤ lam ≤ 1`:
 
 ## Implementation notes
 
-The definitions are total. Under the source's assumption that `v i` and `x j - x i` (`j ∈ N(i)`)
-are nonconstant, `c i j` is their Pearson correlation; for a constant vector the formula divides by
-zero, and Lean's `x / 0 = 0` gives `0`. None of the results depends on the correlations: they hold
+The definitions are total. When `v i` and `x j - x i` are nonconstant, `c i j` is their Pearson
+correlation; when one of them is constant, the Pearson correlation is undefined, and the formula
+reads `0 / 0`, which is `0` in Lean. None of the results depends on the correlations: they hold
 for all `x` and `v`, and those on `P_v` for every matrix of correlations. Irreducibility is
 Mathlib's `Matrix.IsIrreducible`, and a communicating class is described through the positive
 entries of the powers of `P`, the `k`-step transition probabilities.
+
+Cells and genes live in one universe `u`: the auxiliary definitions of a `where` clause take every
+universe parameter of their declaration, and a separate universe for the genes would be left
+undetermined in statements about `velocityKernel` and `similarityKernel`.
 
 ## References
 
@@ -70,26 +74,30 @@ universe u
 
 variable {ι γ : Type u} [Fintype ι] [Fintype γ]
 
-/-- **Velocity-directed cell transition matrix** (Lange et al. 2022, Methods, "Directing the KNN
-graph based on RNA velocity", "Transforming correlations into transition probabilities" and
-"Emphasizing transcriptomic similarity"). For cells `i : ι` with expression profiles `x i` and RNA
-velocity vectors `v i` in `γ → ℝ`, the adjacency matrix `A` of the nearest-neighbour graph, an
-inverse temperature `σ` and a weight `lam`, it is
+/-- **Velocity-directed cell transition matrix.** For cells `i : ι` with expression profiles `x i`
+and RNA velocity vectors `v i` in `γ → ℝ`, the adjacency matrix `A` of the nearest-neighbour graph
+on the cells, an inverse temperature `σ` and a weight `lam`, it is the matrix
 `P = (1 - lam) • velocityKernel A c σ + lam • similarityKernel A`. Here
-`c i j = pearson (v i) (x j - x i)` is the Pearson correlation of `v i` with the state-change
-vector `x j - x i`; `velocityKernel A c σ` has `(i, j)` entry
-`exp (σ * c i j) / ∑ l with 0 < A i l, exp (σ * c i l)` when `0 < A i j`, and `0` otherwise; and
-`similarityKernel A` has `(i, j)` entry `A i j / ∑ l, A i l`. The source takes `A ≥ 0` symmetric
-with a neighbour for every cell, `σ > 0` and `lam ∈ [0, 1]`; the definition takes any real data. -/
+`c i j = pearson (v i) (x j - x i)` is the Pearson correlation of `v i` with the state-change vector
+`x j - x i`, which is `0` when one of the two vectors is constant; `velocityKernel A c σ` has
+`(i, j)` entry `exp (σ * c i j) / ∑ l with 0 < A i l, exp (σ * c i l)` when `0 < A i j`, and `0`
+otherwise; and `similarityKernel A`, the row-normalized adjacency matrix, has `(i, j)` entry
+`A i j / ∑ l, A i l`. In CellRank, `A ≥ 0` is symmetric with a neighbour for every cell, `σ > 0`
+and `lam ∈ [0, 1]`; the definition takes any real data.
+
+Source: M. Lange, V. Bergen, M. Klein, et al., "CellRank for directed single-cell fate mapping",
+Nature Methods 19 (2022) 159–170, Methods, "Directing the KNN graph based on RNA velocity",
+"Transforming correlations into transition probabilities" and "Emphasizing transcriptomic
+similarity", https://doi.org/10.1038/s41592-021-01346-6. -/
 noncomputable def transitionMatrix (x v : ι → γ → ℝ) (A : Matrix ι ι ℝ) (σ lam : ℝ) :
     Matrix ι ι ℝ :=
   (1 - lam) • velocityKernel A (of fun i j => pearson (v i) (x j - x i)) σ +
     lam • similarityKernel A
 where
   /-- The Pearson correlation of `a b : γ → ℝ`: with `a'` and `b'` the vectors minus their means
-  over `γ`, it is `(∑ g, a' g * b' g) / √((∑ g, a' g ^ 2) * ∑ g, b' g ^ 2)`. This is the cosine
-  of the angle between `a'` and `b'` when neither `a` nor `b` is constant, and `0` otherwise, by
-  `x / 0 = 0`. -/
+  over `γ`, it is `(∑ g, a' g * b' g) / √((∑ g, a' g ^ 2) * ∑ g, b' g ^ 2)`, the cosine of the
+  angle between `a'` and `b'` when neither `a` nor `b` is constant. When one of them is constant,
+  the formula reads `0 / 0`, which is `0` in Lean. -/
   pearson (a b : γ → ℝ) : ℝ :=
     let a' : γ → ℝ := fun g => a g - (∑ h, a h) / Fintype.card γ
     let b' : γ → ℝ := fun g => b g - (∑ h, b h) / Fintype.card γ
@@ -207,12 +215,16 @@ theorem transitionMatrix_pos_iff (x v : ι → γ → ℝ) (hA : ∀ i j, 0 ≤ 
     · simpa using hv
     · exact add_pos_of_nonneg_of_pos (mul_nonneg (sub_nonneg.2 hlam₁) hv.le) (mul_pos hlam hs)
 
-/-- **Velocity-directed transition matrix: stochasticity and support** (Lange et al. 2022,
-Methods, "Transforming correlations into transition probabilities" and "Emphasizing transcriptomic
-similarity"). If `A ≥ 0`, every cell `i` has a neighbour (`0 < A i j` for some `j`) and
-`0 ≤ lam ≤ 1`, then for all `x`, `v` and real `σ` the matrix `P = transitionMatrix x v A σ lam`
-is row-stochastic (`Matrix.rowStochastic`: its entries are nonnegative and each of its rows sums
-to `1`), and its support is the edge set of the graph: `0 < P i j` iff `0 < A i j`. -/
+/-- **The velocity-directed transition matrix is stochastic, with the graph as support.** If
+`A ≥ 0`, every cell `i` has a neighbour (`0 < A i j` for some `j`) and `0 ≤ lam ≤ 1`, then for all
+`x`, `v` and real `σ` the matrix `P = transitionMatrix x v A σ lam` is row-stochastic
+(`Matrix.rowStochastic`: its entries are nonnegative and each of its rows sums to `1`), and
+`0 < P i j` iff `0 < A i j`: its support is the edge set of the nearest-neighbour graph.
+
+Source: M. Lange, V. Bergen, M. Klein, et al., "CellRank for directed single-cell fate mapping",
+Nature Methods 19 (2022) 159–170, Methods, "Transforming correlations into transition
+probabilities" and "Emphasizing transcriptomic similarity",
+https://doi.org/10.1038/s41592-021-01346-6. -/
 theorem transitionMatrix_rowStochastic_and_support [DecidableEq ι] (x v : ι → γ → ℝ)
     (hA : ∀ i j, 0 ≤ A i j) (hN : ∀ i, ∃ j, 0 < A i j) (σ : ℝ) (hlam₀ : 0 ≤ lam)
     (hlam₁ : lam ≤ 1) :
@@ -344,17 +356,20 @@ theorem transitionMatrix_closed_class (x v : ι → γ → ℝ) (hA : ∀ i j, 0
   rw [hmem, hreach, hreach]
   exact ⟨fun h => ⟨h, h.symm⟩, fun h => h.1⟩
 
-/-- **Velocity-directed transition matrix: irreducibility and closed classes** (Lange et al.
-2022, Methods, "Handling reducible Markov chains"). Let `A ≥ 0` be symmetric, with a neighbour for
-every cell (`0 < A i j` for some `j`), let `0 ≤ lam ≤ 1`, and let `G` be the simple graph on the
-cells in which distinct `i` and `j` are adjacent iff `0 < A i j`. For a nonempty set of cells and
-all `x`, `v` and real `σ`, with `P = transitionMatrix x v A σ lam`:
+/-- **The velocity-directed chain is irreducible iff the graph is connected.** Let `A ≥ 0` be
+symmetric, with a neighbour for every cell (`0 < A i j` for some `j`), let `0 ≤ lam ≤ 1`, and let
+`G` be the simple graph on the cells in which distinct `i` and `j` are adjacent iff `0 < A i j`.
+For a nonempty set of cells and all `x`, `v` and real `σ`, with `P = transitionMatrix x v A σ lam`:
 * `P` is irreducible (`Matrix.IsIrreducible`: nonnegative, with a path of positive length through
   positive entries from every cell to every cell) iff `G` is connected;
 * for every connected component `C` of `G` and every cell `i` of `C`, a cell `j` lies in `C` iff
-  `i` and `j` communicate, that is `0 < (P ^ k) i j` and `0 < (P ^ l) j i` for some `k l : ℕ`; and
-  every cell `j` with `0 < (P ^ k) i j` for some `k` lies in `C`. So each component is a closed
-  communicating class. -/
+  `i` and `j` communicate, that is `0 < (P ^ k) i j` and `0 < (P ^ l) j i` for some `k l : ℕ`;
+  and every cell `j` with `0 < (P ^ k) i j` for some `k` lies in `C`. So each component is a
+  closed communicating class.
+
+Source: M. Lange, V. Bergen, M. Klein, et al., "CellRank for directed single-cell fate mapping",
+Nature Methods 19 (2022) 159–170, Methods, "Handling reducible Markov chains",
+https://doi.org/10.1038/s41592-021-01346-6. -/
 theorem transitionMatrix_irreducible_and_closed_classes [Nonempty ι] (x v : ι → γ → ℝ)
     (hA : ∀ i j, 0 ≤ A i j) (hAs : A.IsSymm) (hN : ∀ i, ∃ j, 0 < A i j) (σ : ℝ)
     (hlam₀ : 0 ≤ lam) (hlam₁ : lam ≤ 1) :
@@ -453,9 +468,8 @@ theorem velocityKernel_strictMono (c : Matrix ι ι ℝ) {σ : ℝ} (hσ : 0 < �
   rw [div_lt_div_iff₀ (add_pos (Real.exp_pos _) hS) (add_pos (Real.exp_pos _) hS)]
   nlinarith [mul_lt_mul_of_pos_right he hS]
 
-/-- **Velocity kernel: monotonicity and inverse-temperature limits** (Lange et al. 2022,
-Methods, "Transforming correlations into transition probabilities"). Let `j` be a neighbour of
-the cell `i` (`0 < A i j`), let `c` be any matrix of correlations, and write
+/-- **Velocity probabilities: monotonicity and inverse-temperature limits.** Let `j` be a
+neighbour of the cell `i` (`0 < A i j`), let `c` be any matrix of correlations, and write
 `P_v = velocityKernel A c σ` and `N(i) = {l | 0 < A i l}`.
 * If `σ > 0` and `i` has at least two neighbours, `(P_v)_ij` is strictly increasing in `c i j`,
   the other entries of `c` held fixed.
@@ -465,7 +479,11 @@ the cell `i` (`0 < A i j`), let `c` be any matrix of correlations, and write
   `l` of `i` with `c i l = c i j`: the distribution concentrates on the neighbours of maximal
   correlation, uniformly.
 * As `σ → 0⁺`, `(P_v)_ij` tends to `1 / |N(i)|`, its value under the uniform distribution on
-  `N(i)`. -/
+  `N(i)`.
+
+Source: M. Lange, V. Bergen, M. Klein, et al., "CellRank for directed single-cell fate mapping",
+Nature Methods 19 (2022) 159–170, Methods, "Transforming correlations into transition
+probabilities", https://doi.org/10.1038/s41592-021-01346-6. -/
 theorem velocityKernel_monotone_and_limits (c : Matrix ι ι ℝ) {i j : ι} (hij : 0 < A i j) :
     (∀ σ, 0 < σ → 2 ≤ #{l | 0 < A i l} →
       StrictMono fun t => velocityKernel A (c.updateRow i (Function.update (c i) j t)) σ i j) ∧
