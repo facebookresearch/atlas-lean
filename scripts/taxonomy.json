@@ -15364,6 +15364,7 @@
   "MathlibExt/NumberTheory/ExtendedContinuant": {"to": "NumberTheory/continued-fractions-expansions", "title": "Extended continuants and bi-infinite continued fractions"},
   "MathlibExt/NumberTheory/ExtendedContinuantConjugateContinuedFractionNotPurelyPeriodic": {"to": "NumberTheory/continued-fractions-expansions", "title": "Extended continuants and bi-infinite continued fractions"},
   "MathlibExt/NumberTheory/ExtendedContinuantExtendedContinuantBennett": {"to": "NumberTheory/continued-fractions-expansions", "title": "Extended continuants and bi-infinite continued fractions"},
+  "MathlibExt/NumberTheory/ExtendedContinuantExtendedContinuantBennettNat": {"to": "NumberTheory/continued-fractions-expansions", "title": "Extended continuants and bi-infinite continued fractions"},
   "MathlibExt/NumberTheory/ExtendedContinuantExtendedContinuantEuler": {"to": "NumberTheory/continued-fractions-expansions", "title": "Extended continuants and bi-infinite continued fractions"},
   "MathlibExt/NumberTheory/ExtendedContinuantOddSilentTerms": {"to": "NumberTheory/continued-fractions-expansions", "title": "Extended continuants and bi-infinite continued fractions"},
   "MathlibExt/NumberTheory/ExtendedContinuantOneSilentTerms": {"to": "NumberTheory/continued-fractions-expansions", "title": "Extended continuants and bi-infinite continued fractions"},
