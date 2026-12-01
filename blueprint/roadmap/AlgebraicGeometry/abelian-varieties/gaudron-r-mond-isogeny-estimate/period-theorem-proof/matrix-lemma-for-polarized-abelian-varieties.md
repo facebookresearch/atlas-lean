@@ -62,7 +62,7 @@ and Rémond prove in their appendix (§8, p. 34) as their Théorème 8.1.
 - [A polarization is the pullback of a principal polarization by an isogeny](principal-polarization-by-isogeny.md)
   (Lemme 3.5)
 - [Injectivity diameter under an isogeny](injectivity-diameter-under-isogeny.md) (Lemme 3.4)
-- [Raynaud's estimate for the Faltings height under isogeny](../../stable-faltings-height/raynaud-isogeny-height-estimate.md),
+- [Raynaud's estimate for the Faltings height under isogeny](../../stable-faltings-height/raynaud-isogeny-estimate/isogeny-height-estimate.md),
   item 1, for $h(B) \le h(A) + \frac{1}{2} \log \deg f$
 - [The stable Faltings height is invariant under finite extension](../../stable-faltings-height/faltings-height-field-base-change.md),
   to define the isogeny over $k$
