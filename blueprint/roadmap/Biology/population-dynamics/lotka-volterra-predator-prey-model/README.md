@@ -23,5 +23,4 @@
 - [Species co-occurrence affinity](species-co-occurrence-affinity/README.md)
 - [Stage-structured Wolbachia invasion model](stage-structured-wolbachia-invasion-model/README.md)
 - [Ecological network inference from steady-state samples](ecological-network-inference-from-steady-state-samples/README.md)
-- [Invasion graphs and permanence](../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-and-games/invasion-graphs-and-permanence/README.md)
 - [Marginal value theorem of optimal foraging](marginal-value-theorem-of-optimal-foraging/README.md)
