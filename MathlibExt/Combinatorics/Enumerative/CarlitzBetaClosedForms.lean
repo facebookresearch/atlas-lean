@@ -39,8 +39,16 @@ private theorem smul_add_smul_one_pow_apply
     Pi.smul_apply, smul_eq_mul]
   ring
 
-private theorem sum_choose_eval_zero {q : ℝ} (hq0 : 0 < q) {T : ℕ → ℝ → ℝ} {a : ℕ → ℝ}
-    (hT : IsCarlitzTypeWith q T a) (n : ℕ) (x : ℝ) :
+/-- **Binomial expansion of a Carlitz-type sequence.** For $q>0$, a Carlitz-type sequence with
+associated coefficients $(a_k)$ satisfies
+$T_n(x) = \sum_{k=0}^{n} \binom{n}{k} T_k(0) q^{kx} [x]_q^{n-k}$ for all natural $n$ and real $x$.
+Here $[x]_q$ is taken to be zero when $q=1$.
+
+Source: Bakir Farhi, *q-Analogues of Sums of Consecutive Powers of Natural Numbers and Extended
+Carlitz q-Bernoulli Numbers and Polynomials*, INTEGERS 26 (2026), Article A85, Theorem 2.1,
+pp. 5–8 (forward implication for $q \ne 1$). -/
+public theorem _root_.MetaMathlibExt.IsCarlitzTypeWith.sum_choose_eval_zero {q : ℝ} (hq0 : 0 < q)
+    {T : ℕ → ℝ → ℝ} {a : ℕ → ℝ} (hT : IsCarlitzTypeWith q T a) (n : ℕ) (x : ℝ) :
     T n x = ∑ k ∈ range (n + 1),
       (n.choose k : ℝ) * T k 0 * q ^ ((k : ℝ) * x) * qBracket q x ^ (n - k) := by
   let S : Module.End ℝ (ℕ → ℝ) := LinearMap.funLeft ℝ ℝ Nat.succ
@@ -116,7 +124,7 @@ public theorem extendedCarlitzBetaPoly_closed_forms (q : ℝ) (hq0 : 0 < q) (hq1
       intro n x
       rw [extendedCarlitzBetaPoly_succ]
       simpa only [Nat.add_assoc, Nat.add_comm 1 r] using hshift n x
-  have hexpand := extendedCarlitzBetaPoly_closed_forms.sum_choose_eval_zero hq0 (hcoeff r)
+  have hexpand := (hcoeff r).sum_choose_eval_zero hq0
   refine ⟨hcoeff r, hexpand, fun n hn => ?_⟩
   -- With a single summand at zero, the weighted power sum vanishes in degrees at least two.
   have hdiff := sum_qpow_mul_qBracket_pow_eq_extendedCarlitzBeta q hq0 hq1 r n 1

@@ -9,4 +9,4 @@ This resolves [Erdős Problem 384 with the non-strict bound p ≤ n/2 (small pri
 ## Sources
 
 - T. F. Bloom, Erdős Problems, Problem #384, https://www.erdosproblems.com/384.
-- E. F. Ecklund, Jr., On prime divisors of the binomial coefficient, Pacific J. Math. (1969), 267–270.
+- E. F. Ecklund, Jr., On prime divisors of the binomial coefficient, Pacific J. Math. 29 (1969), 267–270, Theorem.

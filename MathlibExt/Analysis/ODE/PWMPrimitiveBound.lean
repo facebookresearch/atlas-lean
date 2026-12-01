@@ -347,7 +347,8 @@ theorem abs_pwmPrimitive_partialCycle_le (T ε : ℝ) (d : ℝ → ℝ) (hε : 0
 
 /-! ### Constant duty (`Ld = 0`) -/
 
-/-- The headline at `Ld = 0`: a constant duty `c ∈ [0, 1]` gives `|q(t)| ≤ ε` on `[0, T]`. -/
+/-- The headline at `Ld = 0`: for `ε > 0`, a constant duty `c ∈ [0, 1]` gives `|q(t)| ≤ ε` on
+`[0, T]`. -/
 theorem abs_pwmPrimitive_le_of_const (T ε c : ℝ) (hT : 0 ≤ T) (hε : 0 < ε) (hc : c ∈ Icc 0 1)
     (t : ℝ) (ht : t ∈ Icc 0 T) :
     |pwmPrimitive ε (fun _ => c) t| ≤ ε * (1 + ((0 : ℝ≥0) : ℝ) * T / 2) := by
