@@ -854,23 +854,6 @@ public theorem_wanted waring_sum_gammaBinom (n : ℕ) (hn : 0 < n) (v : ℝ) (hv
       gammaBinom (2 * n + v) ((2 * n + v) / 2) * gammaBinom v (v / 2) * 2 / 2 ^ (2 * n) *
         (gammaBinom (n + v) (v / 2))⁻¹
 
-/-- **Simons-type identity for generalized central binomial coefficients.** Let $\binom{a}{b}$
-denote the generalized binomial coefficient $\Gamma(a+1)/(\Gamma(b+1)\Gamma(a-b+1))$. For every
-natural number $n$ and every real $v > -1$,
-$$\sum_{k=0}^{n} (-1)^{n-k} \binom{n}{k} 2^{-k} \binom{n+k}{k} \binom{2k+v}{(2k+v)/2}
-\binom{k+v}{v/2}^{-1} = \sum_{k=0}^{\lfloor n/2 \rfloor} \binom{n}{2k} 2^{-2k} \binom{n+2k}{2k}
-\binom{2k}{k} \binom{(2k+v)/2}{v/2}^{-1}.$$
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Proposition 7 (`integers-2026-A19-prop-7`). -/
-public theorem_wanted simons_sum_gammaBinom (n : ℕ) (v : ℝ) (hv : -1 < v) :
-    ∑ k ∈ range (n + 1),
-        (-1) ^ (n - k) * (n.choose k : ℂ) / 2 ^ k * ((n + k).choose k : ℂ) *
-          gammaBinom (2 * k + v) ((2 * k + v) / 2) * (gammaBinom (k + v) (v / 2))⁻¹ =
-      ∑ k ∈ range (n / 2 + 1),
-        (n.choose (2 * k) : ℂ) / 2 ^ (2 * k) * ((n + 2 * k).choose (2 * k) : ℂ) *
-          ((2 * k).choose k : ℂ) * (gammaBinom ((2 * k + v) / 2) (v / 2))⁻¹
-
 /-- **Two-parameter Simons-type symmetry.** Let $\binom{a}{b}$ denote the generalized binomial
 coefficient $\Gamma(a+1)/(\Gamma(b+1)\Gamma(a-b+1))$. For every natural number $n$ and all real
 $u > -1$ and $v > -1$,
