@@ -758,13 +758,15 @@ def workflow_jobs(git: "Git", commit: str) -> tuple[dict[str, set[str]], set[str
 _SYNC_ROOTS = ("MathlibExt", "MathlibExtTest", "CSLibExt", "CSLibExtTest", "WantedExt")  # ROOTS of check_formal_math_sync.py
 DATA = ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/mathgraph-map.jsonl", "scripts/card-moves.jsonl",
         "scripts/card-moves.d/*.jsonl", "provenance/formal-math-sync.json",
-        *(f"provenance/formal-math-sync.d/{root}{shard}" for root in _SYNC_ROOTS for shard in (".json", "/*.json")),
+        *(f"provenance/formal-math-sync.d/{root}{shard}" for root in _SYNC_ROOTS
+          for shard in (".json", "/*.json", "/**/*.lean.json")),
         "provenance/**/files-*.jsonl", "provenance/**/environment.json", "provenance/**/source/**/*.txt",
         "blueprint/links/*.jsonl", "NOTICE", "LICENSE")
 """The content that the checks read, by path (`*` within a directory, `**` across any): the topic
 taxonomy, the wiki map, the mathgraph map, the card-move ledger and its fragments, the sync records and
-their shards (`<library>.json` for a library's root modules, `<library>/<directory>.json` below), a
-migration's file records, environment and kept source texts, the blueprint's links, and the attribution
+their shards (`<library>.json` for a library's root modules, `<library>/<directory>.json` below) and
+module files (`<library>/<module path>.lean.json`, one record each), a migration's file records,
+environment and kept source texts, the blueprint's links, and the attribution
 notice and licence. Proofs, graph changes and migrations edit them, and main changes some of them with
 almost every merge. The blueprint's area map (atlas.json) and task priorities are settings that scripts
 read, not records: code. Documentation (`.md`) and Lean modules
