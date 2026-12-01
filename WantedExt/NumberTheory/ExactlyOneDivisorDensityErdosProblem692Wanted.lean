@@ -43,8 +43,8 @@ def exactlyOneDivisorIn (n m : ℕ) : Set ℕ :=
   {x | 0 < x ∧ ((Finset.Ioo n m).filter (· ∣ x)).card = 1}
 
 /-- `δ₁(n, m)`: the natural density of `exactlyOneDivisorIn n m`, the limit of the proportion of
-`x < N` in the set. The set is periodic modulo `lcm(n + 1, …, m - 1)`, so the limit exists
-(not proved here). -/
+`x < N` in the set. The set is periodic on the positive integers modulo `lcm(n + 1, …, m - 1)`, so
+the limit exists (not proved here). -/
 noncomputable def deltaOne (n m : ℕ) : ℝ :=
   Filter.limUnder Filter.atTop fun N : ℕ => ((exactlyOneDivisorIn n m ∩ Set.Iio N).ncard : ℝ) / N
 
