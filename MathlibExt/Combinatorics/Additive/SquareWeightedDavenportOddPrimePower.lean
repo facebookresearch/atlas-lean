@@ -35,16 +35,15 @@ Lift the resulting unit-square-weighted subsequence back to modulus $p^r$.
 * Sukumar Das Adhikari, Chantal David and Jorge Jiménez Urroz, *Generalizations of Some Zero-Sum
   Theorems*, INTEGERS 8 (2008), Article A52, pp. 1–11, proof of Theorem 7 (p. 9), credited
   by Paul and Paul for the argument behind Lemma 27.
-* For the related root-lifting step at powers of five, see `lift_unit_square_sum_mod_five`
-  in `MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumFivePower`. Here the error already
+* For related root lifting at powers of five, see
+  `unitSquareWeightedZeroSum_modFivePower_of_four_units` in
+  `MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumFivePower`. Here the error already
   has square zero, so the correction is performed directly modulo $p^2$.
 * The even-power lift is reused from `squareWeightedZeroSum_of_reduction_square` in
   `MathlibExt.Combinatorics.Additive.SquareWeightedZeroSum`.
 -/
 
 namespace MetaMathlibExt
-
-open scoped Polynomial
 
 private abbrev reducePrimeSquare (p : ℕ) : ZMod (p ^ 2) →+* ZMod p :=
   ZMod.castHom (dvd_pow_self p (by decide : 2 ≠ 0)) (ZMod p)
@@ -180,34 +179,6 @@ private theorem unitSquareSubseq_of_five_mod_primeSquare {p k : ℕ} [hp : Fact 
         (fun h => hz ⟨e i, h⟩)).resolve_left (Finset.mem_filter.mp (he i)).2
     choose u hu h using hfactor
     exact transfer e p u hu h
-
-@[expose] public section
-
-/-- **Representatives of a set of residues.** Let $n$ be a natural number and $A$ a subset of
-$\mathbb{Z}_n$. The representatives of $A$ form the finite set of natural numbers $a$ with
-$0 \le a < n$ whose residue modulo $n$ lies in $A$.
-
-A natural number $a$ acts on $\mathbb{Z}_n$ by $x \mapsto a x$. For $n \ge 1$ every residue has
-exactly one representative below $n$, so the weighted Davenport constant of $\mathbb{Z}_n$ with
-the representatives of $A$ as weights is the paper's $D_A$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Introduction. -/
-public noncomputable def zmodWeightReps {n : ℕ} (A : Set (ZMod n)) : Finset ℕ :=
-  open Classical in (Finset.range n).filter fun a => (a : ZMod n) ∈ A
-
-/-- **Membership in the weight representatives.** Let $A \subseteq \mathbb{Z}/n\mathbb{Z}$.
-A natural number $a$ lies in the set of weight representatives of $A$ if and only if $a < n$ and
-the residue of $a$ modulo $n$ lies in $A$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Introduction. -/
-public theorem mem_zmodWeightReps {n : ℕ} {A : Set (ZMod n)} {a : ℕ} :
-    a ∈ zmodWeightReps A ↔ a < n ∧ (a : ZMod n) ∈ A := by
-  classical
-  simp [zmodWeightReps]
-
-end
 
 /-- **The square-weighted Davenport constant of an even power of an odd prime is at most five.**
 Let $p$ be an odd prime, let $r$ be a nonzero even natural number, let $S(p^r)$ be the set of
