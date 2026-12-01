@@ -12,7 +12,7 @@ public import Mathlib.Algebra.Module.Pi
 public import Mathlib.LinearAlgebra.Span.Defs
 public import MathlibExt.Combinatorics.Additive.PerfectSubsetSumCover
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import MathlibExt.Combinatorics.Additive.PerfectCoverOddCombinationsOrderTwo
+import MathlibExt.Combinatorics.Additive.PerfectSubsetSumCoverOddMultiple
 import MathlibExt.Combinatorics.Additive.PerfectCoverUniqueSubsetSums
 
 /-!
@@ -31,7 +31,7 @@ first computing the dimension of that span.
   The proof uses the odd replacement argument of Lemma 23 (pp. 12–13), which uses
   Theorem 10 (p. 6).
 * The indexed replacement is `isPerfectMCover_one_update_zsmul_odd` from
-  `MathlibExt.Combinatorics.Additive.PerfectCoverOddCombinationsOrderTwo`.
+  `MathlibExt.Combinatorics.Additive.PerfectSubsetSumCoverOddMultiple`.
 -/
 
 namespace MetaMathlibExt
