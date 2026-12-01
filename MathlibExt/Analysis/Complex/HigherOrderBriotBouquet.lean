@@ -31,6 +31,14 @@ rational, doubly periodic, nor rational in an exponential. Thus even for $n \ge 
 nonzero polynomial $F$ in two variables, the equation $F(y^{(n)}, y) = 0$ does not force
 its entire solutions to belong to $W$.
 
+The question in Hayman–Lingham Problem 1.36 concerns meromorphic solutions. Here, following its
+Update 1.36, “a rational function of exponentials” means a rational function of a single
+exponential $e^{az}$ with $a \ne 0$, as in Eremenko–Liao–Ng's class $W$. The formal claim concerns
+entire solutions (a subclass of meromorphic solutions), derivative order $n \ge 1$, and a
+nonzero polynomial $F$. Identities involving a quotient are required only where its denominator
+is nonzero. This is the reading of UnsolvedMath record `UM-02301036` (`AMR-022-1036`),
+`ulamai/UnsolvedMath` v1.8.0.
+
 ## References
 
 * Walter K. Hayman and Eleanor F. Lingham, *Research Problems in Function Theory*, Fiftieth
@@ -61,6 +69,21 @@ zeros of a nonzero denominator polynomial `Q` belongs to class W. -/
 theorem IsInClassW.of_rational {y : ℂ → ℂ} (P Q : Polynomial ℂ) (hQ : Q ≠ 0)
     (h : ∀ z, Q.eval z ≠ 0 → y z = P.eval z / Q.eval z) : IsInClassW y :=
   Or.inr (Or.inl ⟨P, Q, hQ, h⟩)
+
+/-- **Doubly periodic functions belong to class W.** A pair of complex periods linearly
+independent over `ℝ` witnesses membership in class W. -/
+theorem IsInClassW.of_periods {y : ℂ → ℂ} (ω₁ ω₂ : ℂ) (hω : LinearIndependent ℝ ![ω₁, ω₂])
+    (h₁ : ∀ z, y (z + ω₁) = y z) (h₂ : ∀ z, y (z + ω₂) = y z) : IsInClassW y :=
+  Or.inl ⟨ω₁, ω₂, hω, fun z => ⟨h₁ z, h₂ z⟩⟩
+
+/-- **Rational functions of one exponential belong to class W.** For `a ≠ 0` and a nonzero
+polynomial `Q`, agreement with `P(exp (a * z)) / Q(exp (a * z))` wherever the denominator
+is nonzero witnesses membership in class W. -/
+theorem IsInClassW.of_rational_exp {y : ℂ → ℂ} (a : ℂ) (ha : a ≠ 0)
+    (P Q : Polynomial ℂ) (hQ : Q ≠ 0)
+    (h : ∀ z, Q.eval (Complex.exp (a * z)) ≠ 0 →
+      y z = P.eval (Complex.exp (a * z)) / Q.eval (Complex.exp (a * z))) : IsInClassW y :=
+  Or.inr (Or.inr ⟨a, ha, P, Q, hQ, h⟩)
 
 /-- Eremenko's question (Hayman–Lingham Problem 1.36), for entire solutions: for every `n ≥ 1` and
 every nonzero polynomial `F` in two variables, every entire solution `y` of `F(y⁽ⁿ⁾, y) = 0` is an
