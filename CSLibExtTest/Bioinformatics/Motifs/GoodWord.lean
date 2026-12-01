@@ -14,9 +14,10 @@ import Mathlib.Data.Fin.Tuple.Sort
 /-!
 # Tests for first-guarantee scoring
 
-The first column has scores `−1/2, 3/2`, the second `0, 1`. At threshold `1/2`,
-a first-column high letter always passes. After a low letter, only a second-column high
-letter passes, exactly at the threshold. Thus the two crossing masses are `1/4, 3/16`.
+The first column has scores `−1/2, 3/2`, the second `0, 1`. Under the i.i.d. law assigning
+`1/4` to `true`, a first-column high letter always passes at threshold `1/2`. After a low
+letter, only a second-column high letter passes, exactly at the threshold. The two crossing
+masses are therefore `1/4` and `3/16`.
 -/
 
 namespace Cslib.Bioinformatics.Motifs.PWM.GoodWordTest
@@ -86,13 +87,17 @@ private theorem massFirst : crossingMass law matrix (1 / 2) 0 = 1 / 4 := by
   classical
   unfold crossingMass
   rw [Fintype.sum_bool]
-  have hA : attainable (takeCols matrix (0 : Fin 2).castSucc) = {0} := by
+  let k := (0 : Fin 2).castSucc
+  have hs (u : Fin 0 → Bool) : score (Fin.take k k.is_le matrix) u = 0 := by
+    change (∑ i : Fin 0, _) = 0
+    simp
+  have hA : attainable (Fin.take k k.is_le matrix) = {0} := by
     change (univ : Finset (Fin 0 → Bool)).image _ = _
-    simp [score]
-  have hQ : scoreMass law (takeCols matrix (0 : Fin 2).castSucc) 0 = 1 := by
+    simp [hs]
+  have hQ : scoreMass law (Fin.take k k.is_le matrix) 0 = 1 := by
     unfold scoreMass
     change (∑ u : Fin 0 → Bool with _ = _, bgLik law u) = 1
-    simp [score, bgLik]
+    simp [hs, bgLik]
   rw [hA]
   unfold Crosses
   rw [remFirst, remMiddle, minFirst, minLast]
