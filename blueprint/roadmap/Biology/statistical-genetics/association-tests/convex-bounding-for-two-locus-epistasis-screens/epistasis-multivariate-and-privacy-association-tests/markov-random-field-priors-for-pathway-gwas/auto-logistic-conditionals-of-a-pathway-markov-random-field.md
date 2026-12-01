@@ -30,4 +30,4 @@ In the ratio $\pi(x_i = 1, x_{-i})/\pi(x_i = -1, x_{-i})$ every term of the expo
 
 ## Sources
 
-- M. Chen, J. Cho, H. Zhao, "Incorporating biological pathways via a Markov random field model in genome-wide association studies", PLoS Genetics 7(4):e1001353 (2011), Eqs (1)–(6), Proposition 1 with Eqs (7)–(8), and the posterior Markov property with Eqs (9)–(10), <https://doi.org/10.1371/journal.pgen.1001353>, PMCID PMC3072362.
+- M. Chen, J. Cho, H. Zhao, "Incorporating biological pathways via a Markov random field model in genome-wide association studies", PLoS Genetics 7(4):e1001353 (2011), Eqs (1)–(6), Proposition 1 with Eqs (7)–(8) and its proof in Text S1 (<https://doi.org/10.1371/journal.pgen.1001353.s003>), and the posterior Markov property with Eqs (9)–(10), <https://doi.org/10.1371/journal.pgen.1001353>, PMCID PMC3072362. The source takes $w_i = d_i^{1/2}$, with $d_i$ the degree of gene $i$, a choice its proof of Proposition 1 in Text S1 does not use; its derivation of Eq. (9) uses only that the $y_i$ are conditionally independent given the labels, and no property of the densities $f_0$, $f_1$.
