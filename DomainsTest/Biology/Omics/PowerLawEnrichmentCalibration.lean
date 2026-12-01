@@ -10,8 +10,6 @@ module
 
 import Domains.Biology.Omics.PowerLawEnrichmentCalibration
 import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum.RealSqrt
 
 /-! # Tests for power-law calibration and spillover compensation -/
