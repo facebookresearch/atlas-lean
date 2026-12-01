@@ -20,7 +20,7 @@ Moreover, for every $c > 0$, $[Wr + X + r]_+ = r$ holds if and only if $[Wr + X 
 
 $$[\,W r^\infty + X + r^\infty\,]_+ = r^\infty .$$
 
-Conversely the semi-balanced state is the large-coupling limit of networks whose rates stay $O(1)$.
+Thus every large-coupling limit of networks whose rates converge below saturation ($r^\infty_a < M$ for all $a$) is semi-balanced.
 
 ## Depends on
 

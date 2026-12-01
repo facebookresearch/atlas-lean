@@ -14,7 +14,7 @@ For $\vartheta = 1$ both become the chain-rule equalities.
 
 $${}^{C}_{0}D^{\vartheta}_t V(x(t)) \le \sum_i c_i \Big(1 - \frac{x_i^*}{x_i}\Big) f_i(x),$$
 
-which is exactly the expression $\dot V$ of the integer-order model. Any bound $\sum_i c_i(1 - x_i^*/x_i) f_i(x) \le 0$ proved for $\vartheta = 1$ therefore gives ${}^{C}_{0}D^{\vartheta}_t V \le 0$, and the fractional LaSalle invariance principle yields global asymptotic stability of $x^*$ in the positive orthant. Likewise $V = \tfrac12\sum_i x_i^2$-type functions handle the disease-free equilibrium.
+which is exactly the expression $\dot V$ of the integer-order model. Any bound $\sum_i c_i(1 - x_i^*/x_i) f_i(x) \le 0$ proved for $\vartheta = 1$ therefore gives ${}^{C}_{0}D^{\vartheta}_t V \le 0$; if moreover the largest invariant set in $\{x : \sum_i c_i(1 - x_i^*/x_i) f_i(x) = 0\}$ is $\{x^*\}$, the fractional LaSalle invariance principle yields global asymptotic stability of $x^*$ in the positive orthant. The invariant-set condition cannot be dropped: for ${}^{C}_{0}D^{\vartheta}_t x = -(x-1)(x-2)^2$ with $x^* = 1$ and $V = x - 1 - \ln x$, the bound $(1 - 1/x)f(x) = -(x-1)^2(x-2)^2/x \le 0$ holds, yet the constant $x \equiv 2$ is a solution for every order. Likewise $V = \tfrac12\sum_i x_i^2$-type functions handle the disease-free equilibrium.
 
 ## Depends on
 

@@ -4,7 +4,7 @@
 
 - at the disease-free equilibrium $x^0$ every uninfected compartment is free of both pathogens;
 - a new $P_i$ infection of a disease-free host enters $Z_i$; entry into $Z_{12}$ requires a second infection of an already infected host, so its rate is at least quadratic in infected variables;
-- the single-infection submodels (all variables of the other pathogen set to zero) have next-generation matrices $F_i V_i^{-1}$ with reproduction numbers $\mathcal{R}_i = \rho(F_i V_i^{-1})$.
+- the single-infection submodel $i$ is the restriction of the full system to the invariant set on which every compartment infected with the other pathogen (including $Z_{12}$) vanishes, each uninfected compartment keeping its value in $x^0$; its next-generation matrix at $x^0$ is $F_i V_i^{-1}$, with reproduction number $\mathcal{R}_i = \rho(F_i V_i^{-1})$. Setting all variables of the other pathogen to zero instead can change $\mathcal R_i$, because it drops any class that is protected or vaccinated against the other pathogen, positive at $x^0$ and susceptible to $P_i$.
 
 **Theorem.** The next-generation matrix of the full model at $x^0$ has the form
 
@@ -24,7 +24,7 @@ and by the van den Driessche–Watmough theorem the disease-free equilibrium is 
     $$\mathcal{R}_2 = \frac{\beta_2 \big(Y_1^0 + \epsilon Y_2^0\big)}{d + \kappa + d_P}, \qquad Y_1^0 = \frac{\Lambda(d + \tau_1 - \pi d)}{d(d+\tau_1)},\quad Y_2^0 = \frac{\Lambda \pi}{d + \tau_1},$$
 
     and the threshold of the full model is $\mathcal{R}_3 = \max\{\mathcal{R}_1, \mathcal{R}_2\}$ with $\mathcal{R}_1$ the HIV/AIDS submodel number.
-3. *COVID-19–influenza with vaccination against each pathogen* and *HBV–COVID-19:* the reproduction number of the full model is the larger of the two single-pathogen numbers, $\mathcal{R}_{HC} = \max\{\mathcal{R}_{CM}, \mathcal{R}_{HM}\}$ in the HBV–COVID-19 case.
+3. *COVID-19–influenza with vaccination against each pathogen* and *HBV–COVID-19:* the sources report the full-model number as the maximum of their single-pathogen numbers ($\max\{\mathcal{R}_C, \mathcal{R}_F\}$ and $\mathcal{R}_{HC} = \max\{\mathcal{R}_{CM}, \mathcal{R}_{HM}\}$), but their COVID-19 sub-models drop a class that is protected against the other pathogen, susceptible to COVID-19 and positive at the full disease-free equilibrium (influenza-vaccinated $V_f$; HBV-protected $H_P$, with $H_P^0 = k_3\Delta/(\alpha_2 + \mu)$). The theorem gives the maximum with each number evaluated at the full-model disease-free equilibrium. In the HBV–COVID-19 case the COVID-19 number is then $\beta_2(S^0 + H_P^0 + \varepsilon C_V^0)/(\mu + d_1 + \kappa) = \mathcal{R}_{CM} + \beta_2 k_3\Delta/\big(\mu(\mu + d_1 + \kappa)\big)$, which equals the printed $\mathcal{R}_{CM}$ only when $k_3 = 0$.
 
 ## Depends on
 

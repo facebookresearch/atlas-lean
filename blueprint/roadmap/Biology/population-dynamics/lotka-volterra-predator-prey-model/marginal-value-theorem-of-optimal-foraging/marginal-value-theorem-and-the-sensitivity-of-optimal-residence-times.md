@@ -22,7 +22,7 @@ $$\frac{\partial}{\partial x} \ln \frac{\partial F}{\partial t}(x, t^*) - \frac{
 
 i.e. iff the relative increase of the marginal gain rate at $t^*$ exceeds the relative increase of realized fitness $\partial \ln E_n^* / \partial x$. An improvement in quality lengthens residence only if it steepens the gain curve enough.
 
-**Heterogeneous habitat.** For $k \in \Omega$, increasing $x_i$ increases $t_k^*$ iff $\frac{\partial}{\partial x_i} \ln \frac{\partial F_k}{\partial t}(x_k, t_k^*) - \frac{\partial \ln E_n^*}{\partial x_i} > 0$. Hence improving the quality of one patch type shortens the optimal residence time on every other exploited type, and, for given patch-level observables, $\partial t_i^* / \partial x_i$ is larger in a heterogeneous habitat than in a homogeneous one (the habitat dilutes the feedback through $E_n^*$).
+**Heterogeneous habitat.** For $k \in \Omega$, increasing $x_i$ increases $t_k^*$ iff $\frac{\partial}{\partial x_i} \ln \frac{\partial F_k}{\partial t}(x_k, t_k^*) - \frac{\partial \ln E_n^*}{\partial x_i} > 0$. Hence improving the quality of one patch type shortens the optimal residence time on every other exploited type, and, for a metric of quality $x_i$ and given patch-level observables, $\partial t_i^* / \partial x_i$ is no smaller in a heterogeneous habitat than in a homogeneous one (Proposition 2; the habitat dilutes the feedback through $E_n^*$). For an attribute that lowers quality, such as a travel time, the inequality reverses.
 
 **Travel time.** If travel times increase while gain functions are unchanged, $\partial_{x} \ln \partial_t F_k = 0$ and $E_n^*$ decreases, so all optimal residence times increase.
 

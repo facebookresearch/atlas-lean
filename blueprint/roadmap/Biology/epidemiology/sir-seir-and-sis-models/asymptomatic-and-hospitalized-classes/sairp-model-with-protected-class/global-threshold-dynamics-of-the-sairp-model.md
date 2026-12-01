@@ -1,6 +1,6 @@
 # Global threshold dynamics of the SAIRP model
 
-Let $S, A, I, R, P$ be susceptible, asymptomatic infected, active (symptomatic) infected, removed and protected individuals, $N = S + A + I + R + P$. With recruitment $\Lambda > 0$, natural death rate $\mu > 0$, transmission rate $\beta > 0$, relative infectiousness of asymptomatics $\theta \in [0,1]$, protected fraction $p \in [0,1)$ entering protection at rate $\phi$, loss of protection at rate $\omega$, progression rate $\nu$ from $A$ to $I$ and removal rate $\delta$:
+Let $S, A, I, R, P$ be susceptible, asymptomatic infected, active (symptomatic) infected, removed and protected individuals, $N = S + A + I + R + P$. With recruitment $\Lambda > 0$, natural death rate $\mu > 0$, transmission rate $\beta > 0$, relative infectiousness of asymptomatics $\theta \in [0,1]$, protected fraction $p$ with $0 < p < 1$ entering protection at rate $\phi > 0$, loss of protection at rate $\omega > 0$, progression rate $\nu > 0$ from $A$ to $I$ and removal rate $\delta > 0$ (as in the source, which takes $0<p<1$ and all parameters positive; the Lyapunov functional below needs $p\phi > 0$):
 
 $$
 \begin{aligned}

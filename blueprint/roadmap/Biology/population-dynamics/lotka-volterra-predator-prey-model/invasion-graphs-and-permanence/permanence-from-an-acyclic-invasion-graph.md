@@ -5,9 +5,12 @@ $K = [0, \infty)^n \times Y$ satisfying the standing assumptions A1 (local Lipsc
 (dissipativity) and A3 (nonzero invasion growth rates of missing species, with signs determined by
 the species support), and let $r_i(S) \in \{-1, 0, +1\}$ and the invasion graph on the set
 $\mathcal{S}$ of proper subcommunities be as in the definition of the invasion graph. The system is
-**permanent** if there is a compact set in $K \setminus K_0$ that every trajectory starting in
-$K \setminus K_0$ eventually enters, and **robustly permanent** if it stays permanent under small
-perturbations of $f$ and $g$.
+**permanent** if there is a compact set $C \subset K \setminus K_0$ such that every trajectory $z.t$ starting in
+$K \setminus K_0$ satisfies $z.t \in C$ for all sufficiently large $t$. Let $\Gamma$ be the compact global
+attractor given by A2. The system is **robustly permanent** if for every compact neighbourhood $V$ of
+$\Gamma$ there is $\delta > 0$ such that $\dot x_i = x_i \tilde f_i(z)$, $\dot y = \tilde g(z)$ is permanent whenever
+$\lVert (f, g)(z) - (\tilde f, \tilde g)(z) \rVert \le \delta$ for all $z \in V$ and $(\tilde f, \tilde g)$ satisfies A1-A2
+with a global attractor contained in $V$ (Hofbauer and Schreiber, Sect. 2.1).
 
 **Theorem.** If the invasion graph is acyclic and every subcommunity is invadable, i.e. for every
 $S \in \mathcal{S}$ some species $i$ has $r_i(S) > 0$, then the system is robustly permanent.

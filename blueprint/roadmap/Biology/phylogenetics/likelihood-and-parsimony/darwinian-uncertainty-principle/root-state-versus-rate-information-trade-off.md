@@ -6,7 +6,7 @@
 1. $I_\rho(r)$ is monotone decreasing in $r$, with $I_\rho(r) \to 0$ as $r \to \infty$;
 2. $I_\pi(r)$ is bounded above by a monotone increasing function $J(r)$ that agrees with $I_\pi$ at $r = 0$ and in the limit $r \to \infty$, where it equals the information about $\pi$ in $n$ independent draws from $\pi$ (a tree with infinitely long edges).
 
-Hence the rates most favourable for reconstructing the root are least favourable for learning the process, and conversely: no single rate makes both estimation tasks accurate.
+Hence, for a fixed tree, the rates most favourable for reconstructing the root are least favourable for learning the process, and conversely, which generally limits the accuracy of estimating both at once; this is a trade-off, not an impossibility (compare Theorem 2).
 
 **Theorem 2.** For any continuous-time Markov model with strictly positive off-diagonal rates, on Yule trees of fixed height whose number of leaves tends to infinity, both the root state and the full rate matrix can be estimated with error tending to zero. On star trees and on Kingman coalescent trees this fails: the root-state error stays bounded away from zero however many leaves are sampled.
 

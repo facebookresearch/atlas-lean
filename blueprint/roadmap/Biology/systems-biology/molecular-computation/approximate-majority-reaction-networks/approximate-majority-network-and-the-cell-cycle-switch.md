@@ -10,7 +10,7 @@ i.e. $x$ catalyses $y \to b \to x$ and $y$ catalyses $x \to b \to y$.
 
 1. *Fast:* with high probability the population reaches a single species after $O(N \log N)$ interactions, i.e. $O(\log N)$ parallel time; this is asymptotically optimal, since $\Omega(N \log N)$ interactions are needed for every agent to be influenced, directly or indirectly, by every other.
 2. *Reliable:* if the initial margin satisfies $|x_0 - y_0| = \omega(\sqrt{N} \log N)$, the initial majority wins with high probability.
-3. *Robust:* correctness persists when a subpopulation of order $o(\sqrt N)$ behaves arbitrarily (adversarially).
+3. *Robust, in a relaxed sense:* with $o(\sqrt N)$ Byzantine agents (which may present any state in an interaction), for any fixed $c > 0$, large $N$ and $x_0 + y_0 \ge \sqrt N + c\log^7 N$, with probability $1 - N^{-c+o(1)}$ the honest agents reach $x \ge N - \sqrt N$ or $y \ge N - \sqrt N$ within $O(N \log N)$ interactions without first falling to $x + y \le \sqrt N$ (Angluin, Aspnes and Eisenstat, Theorem 4). Unanimity is not guaranteed: Byzantine agents can keep a few honest agents blank or on the other value, and after exponentially long time they can drive every honest agent to $b$. The source says that, with a somewhat larger initial margin than in item 2, this near-consensus is on the initial majority; Theorem 4 itself does not name the value.
 
 **Deterministic behaviour.** The mass-action ODE
 
