@@ -25,15 +25,17 @@ For a prime `p` and `N = pM`, with `L_j = !![1, 0; -M j, 1]` (`0 ≤ j < p`):
 * if `p ∤ M`, so that `p a - M b = 1` for an Atkin–Lehner datum (`ModularForm.AtkinLehnerDatum`),
   the `L_j` and `δ = !![a, b; M, p]` are (`CuspForm.coe_trace_Gamma0_of_atkinLehnerDatum`).
 
-Right cosets of `Γ₀(N)` in `Γ₀(M)` are told apart by the bottom row modulo `p`. If the top-left
-entry `x` of `γ ∈ Γ₀(M)` is prime to `p`, then `L_j γ ∈ Γ₀(N)` for `j ≡ c x⁻¹ (mod p)`, where
-`M c` is the bottom-left entry of `γ`. If `p ∣ x`, which happens only when `p ∤ M`, then
-`δ γ ∈ Γ₀(N)`.
+For `γ ∈ Γ₀(M)` with top-left entry `x` and bottom-left entry `M c`, the bottom-left entry of
+`L_j γ` is `M (c - j x)`. If `x` is prime to `p`, then `L_j γ ∈ Γ₀(N)` for `j ≡ c x⁻¹ (mod p)`. If
+`p ∣ x`, which happens only when `p ∤ M`, then `δ γ ∈ Γ₀(N)`. The representatives lie in distinct
+right cosets of `Γ₀(N)`: the bottom-left entries of `L_i L_j⁻¹`, `L_i δ⁻¹` and `δ L_j⁻¹` are
+`M (j - i)`, `-M (i p + 1)` and `M (1 + p j)`, none divisible by `p M` (the first for `i ≠ j`).
 
 ## References
 
-* S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level* (2022), §4, (4.1), p. 8: the
-  trace from level `Nℓ` to level `N` as the sum of `f ∣ γ` over `Γ₀(Nℓ) \ Γ₀(N)`.
+* S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level with applications to
+  Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018), §4, (4.1), p. 8: the trace from
+  level `Nℓ` to level `N` as the sum of `f ∣ γ` over `Γ₀(Nℓ) \ Γ₀(N)`.
 -/
 
 @[expose] public section
@@ -227,8 +229,8 @@ theorem coe_trace_Gamma0_of_dvd_div {p M N : ℕ} [NeZero N] [NeZero M] {k : ℤ
     exact dvd_sub (hx.mul_right _) ⟨(γ : Matrix (Fin 2) (Fin 2) ℤ) 0 1 * m * c, by ring⟩
   exact hp.not_dvd_one (by exact_mod_cast h1)
 
--- For an Atkin–Lehner datum `p a - M b = 1`, `N = pM`, the trace from `Γ₀(N)` to `Γ₀(M)` is
--- `∑_{0 ≤ j < p} g ∣ !![1, 0; -M j, 1] + g ∣ !![a, b; M, p]`.
+-- For a prime `p` and an Atkin–Lehner datum `p a - M b = 1`, `N = pM`, the trace from `Γ₀(N)` to
+-- `Γ₀(M)` is `∑_{0 ≤ j < p} g ∣ !![1, 0; -M j, 1] + g ∣ !![a, b; M, p]`.
 theorem coe_trace_Gamma0_of_atkinLehnerDatum {p N : ℕ} [NeZero N] {k : ℤ} (hp : p.Prime)
     (W : AtkinLehnerDatum N p) [NeZero W.R] (g : CuspForm (Gamma0 N) k) :
     ⇑(CuspForm.trace (Subgroup.map (SpecialLinearGroup.mapGL ℝ) (Gamma0 W.R)) g) =
