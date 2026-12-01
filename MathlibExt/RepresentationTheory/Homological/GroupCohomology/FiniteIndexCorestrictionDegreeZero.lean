@@ -55,7 +55,7 @@ private lemma constCoind_mem (A : Rep.{u} k G) (x : (res H.subtype A).ρ.invaria
   fun _ => rfl
 
 -- The counit `Coind_H^G(Res_H A) ⟶ A` sends the constant function with value `a` to
--- `∑ σ a`, over the representatives `σ = g⁻¹` of the right cosets `H g`.
+-- `∑ g⁻¹ a`, where `g` runs over representatives of the right cosets `H g`.
 private lemma counit_constCoind (A : Rep.{u} k G) (x : (res H.subtype A).ρ.invariants) :
     ((coindResAdjunction k H).counit.app A).hom (constCoind H A x) =
       ∑ q : Quotient (QuotientGroup.rightRel H), A.ρ q.out⁻¹ (x : A) := by
