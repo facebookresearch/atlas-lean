@@ -17,6 +17,14 @@ The coordinates below describe closed-up projections, not molecular dynamics. In
 paper, not the handedness of the resulting knot. The two possible orders of threading and
 flipping give the same final projection, not necessarily the same intermediate knot.
 
+This module proves statements about coordinates: the integer parameter action, its orbits, and
+how the knot labels reported in Table 1 behave on them. A `Configuration` is not a closed knot
+diagram with Reidemeister moves. For a geometric knot type, `sixteenfold_equivalence` requires
+proofs that rotation of the parameters and exchange of the loops preserve that type and that
+reflection gives its mirror. The diagram deformations of the SI Appendix and ambient isotopy
+in three-space are not formalized here. `family_knot` instead proves the corresponding result
+for the table labels, without geometric hypotheses.
+
 Source: Erica Flapan, Adam He, Helen Wong, “Topological descriptions of protein folding”,
 *Proceedings of the National Academy of Sciences of the United States of America* 116(19)
 (2019), 9360–9369, §§3–4, Lemma 1, Theorem 1 and Table 1. DOI: 10.1073/pnas.1808312116.
@@ -536,10 +544,11 @@ These are not counts of knot types. -/
 theorem census_orbit_counts : (census.map Configuration.fullKey).toFinset.card = 21 ∧
     (census.map Configuration.orbitKey).toFinset.card = 42 := by decide +kernel
 
-/-- Theorem 1, at arbitrary integer twists. The topological input is isolated: a typing is
-unchanged by the two generating diagram moves (the SI Appendix's diagram deformations),
-and reflection realizes the mirror operation on types. The eight entries need not be distinct.
-If the given type is achiral, the second conclusion gives that very same type. -/
+/-- Coordinate implication underlying Theorem 1 for arbitrary integer twists. For a knot type
+of closed diagrams, `rotate_ok` and `exchange_ok` are the two geometric invariance hypotheses;
+`mirror_ok` is compatibility with topological reflection. This theorem propagates those
+hypotheses through the generated action; it does not prove them by Reidemeister moves or
+ambient isotopy. The eight entries may repeat. If the type is achiral, its mirror is itself. -/
 theorem sixteenfold_equivalence {K : Type*} (typeOf : Configuration → K) (mirrorType : K → K)
     (rotate_ok : ∀ c, typeOf ((DihedralGroup.r 1 : DihedralGroup 4) • c) = typeOf c)
     (exchange_ok : ∀ c, typeOf ((DihedralGroup.sr 0 : DihedralGroup 4) • c) = typeOf c)
