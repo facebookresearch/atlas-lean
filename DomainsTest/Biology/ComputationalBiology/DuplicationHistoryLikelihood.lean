@@ -52,6 +52,36 @@ private theorem cross_right (a b c : FreeMagma V) :
     Cross graph a (b * c) ↔ Cross graph a b ∨ Cross graph a c := by
   rw [cross_comm graph a (b * c), cross_join, cross_comm graph b a, cross_comm graph c a]
 
+private theorem seed_edge_at_roots (h : History obs forest) :
+    (h.seed graph).Adj (h.survivors 0) (h.survivors 1) := by
+  have tree (i : Fin forest.length) :
+      (h.final.map Live.tree).get (Fin.cast (congrArg List.length h.roots.symm) i) =
+        forest.get i := List.getElem_of_eq h.roots _
+  constructor
+  · exact h.survivors.injective.ne (by decide)
+  · simp only [Equiv.symm_apply_apply, tree]
+    exact ⟨0, Or.inl rfl, 2, Or.inl rfl, Or.inl ⟨rfl, Or.inl rfl⟩⟩
+
+/- The root slots refer to different surviving labels after the two contraction orders. -/
+example : (joinRightFirst.seed graph).Adj ⟨0, by decide⟩ ⟨2, by decide⟩ := by
+  exact seed_edge_at_roots joinRightFirst
+
+example : (joinLeftFirst.seed graph).Adj ⟨1, by decide⟩ ⟨3, by decide⟩ := by
+  exact seed_edge_at_roots joinLeftFirst
+
+example : joinRightFirst.survivors.symm ⟨0, by decide⟩ = 0 ∧
+    joinRightFirst.survivors.symm ⟨2, by decide⟩ = 1 ∧
+    joinLeftFirst.survivors.symm ⟨1, by decide⟩ = 0 ∧
+    joinLeftFirst.survivors.symm ⟨3, by decide⟩ = 1 := by
+  refine ⟨(Equiv.symm_apply_eq _).2 rfl, (Equiv.symm_apply_eq _).2 rfl,
+    (Equiv.symm_apply_eq _).2 rfl, (Equiv.symm_apply_eq _).2 rfl⟩
+
+/- The cross-product clause also applies to real weights outside the probability square. -/
+example (p pc : ℝ) :
+    joinRightFirst.likelihood graph p pc * ((1 - p) / 2) ^ joinLeftFirst.loss graph =
+    joinLeftFirst.likelihood graph p pc * ((1 - p) / 2) ^ joinRightFirst.loss graph :=
+  (compatible_histories graph joinRightFirst joinLeftFirst (p := p) (pc := pc)).2.2.2.1
+
 private theorem right_steps : joinRightFirst.run.steps =
     [⟨t 2, t 3, [t 0, t 1]⟩, ⟨t 0, t 1, [t 2 * t 3]⟩] := rfl
 
