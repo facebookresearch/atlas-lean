@@ -50,6 +50,7 @@ public import MathlibExt.NumberTheory.PellNumberSequence
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionTetranacciPentanacci
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumEven
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionPentaTribSecond
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibStepMulAdd
 
 set_option autoImplicit false
 
@@ -97,23 +98,6 @@ theorem_wanted sum_sum_fibStep_mul (m p n : ℕ) (hm : 1 ≤ m)
     ∑ k ∈ Finset.range p, ∑ j ∈ Finset.range (n - m - k + 1),
         fibStep m j * fibStep (m + p) (n - m - k - j) =
       fibStep (m + p) n - fibStep m n
-
-/-- **Convolution of the $m$-step Fibonacci numbers with consecutive sums of the
-$(m+2)$-step ones.** Write $F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$,
-$F^{(m)}_1 = 1$, and each later term is the sum of the $m$ terms before it, terms at negative
-indices being $0$). For all natural numbers $m \ge 1$ and $n \ge m$,
-$$\sum_{j=0}^{n-m-1} F^{(m)}_j \bigl(F^{(m+2)}_{n-m-j} + F^{(m+2)}_{n-m-j-1}\bigr) =
-F^{(m+2)}_n - F^{(m)}_n.$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Corollary 4. -/
-theorem_wanted sum_fibStep_mul_add (m n : ℕ) (hm : 1 ≤ m)
-    (hn : m ≤ n) :
-    ∑ j ∈ Finset.range (n - m), fibStep m j *
-        (fibStep (m + 2) (n - m - j) +
-          fibStep (m + 2) (n - m - j - 1)) =
-      fibStep (m + 2) n - fibStep m n
 
 /-- **Convolution of the Fibonacci and tetranacci numbers.** Write $F_n$ and $Q_n$ for the
 Fibonacci and tetranacci numbers, that is, the Fibonacci $m$-step numbers $F^{(m)}_n$ for
