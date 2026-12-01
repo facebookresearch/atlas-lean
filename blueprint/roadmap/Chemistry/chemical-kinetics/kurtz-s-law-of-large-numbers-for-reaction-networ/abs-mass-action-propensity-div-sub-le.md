@@ -1,6 +1,6 @@
 # A c/N bound for scaled mass-action propensities on bounded sets
 
-Let $G$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md) with
+Let $G$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with
 finite species set $S$ and reaction set $\rho$, let $\kappa \in \mathbb{R}^\rho$ be any real rate
 constants (nonnegative in the model), $r$ a reaction with source complex $k = \mathrm{src}(r)$, and
 $R$ real. There is a real constant $c$, depending on $G$, $\kappa$, $r$ and $R$ but not on $N$ or
