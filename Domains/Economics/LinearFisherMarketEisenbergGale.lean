@@ -43,9 +43,9 @@ half of the Eisenberg–Gale theorem: every optimum of the program is an equilib
 * D. Chakrabarty, N. R. Devanur and V. V. Vazirani, *Rationality and strongly polynomial
   solvability of Eisenberg–Gale markets with two agents*, §2.1: the convex program (4) and the
   equilibrium conditions (1)–(3).
-* V. V. Vazirani, *Algorithmic Game Theory*, Cambridge University Press, 2007, ch. 5, §5.3:
-  optima of the Eisenberg–Gale program are market equilibria, via the Karush–Kuhn–Tucker
-  conditions.
+* V. V. Vazirani, *Algorithmic Game Theory*, Cambridge University Press, 2007, ch. 5, §5.2:
+  optima of the Eisenberg–Gale program (5.1) are market equilibria, via the
+  Karush–Kuhn–Tucker conditions (Theorem 5.1).
 -/
 
 namespace MathlibExt.Economics
@@ -500,6 +500,9 @@ private theorem increase_rate_le {x : B → G → ℝ}
     rfl
   exact hasDerivAt_nonpos_of_eventually_le hderiv hδpos hle
 
+/-- At an optimal solution of the Eisenberg–Gale program, the prices formed from the largest
+marginal rates are positive, dominate every buyer's rate, agree with it on the goods the buyer
+receives, and every good is fully sold. -/
 theorem IsEisenbergGaleOptimal.exists_price_ratio_le {x : B → G → ℝ}
     (hx : M.IsEisenbergGaleOptimal x) :
     ∃ p : G → ℝ, (∀ j, 0 < p j) ∧
@@ -560,6 +563,8 @@ theorem IsEisenbergGaleOptimal.exists_price_ratio_le {x : B → G → ℝ}
     rw [← hi₀]
     exact transfer_rate_le hxc hxij
 
+/-- An optimal solution of the Eisenberg–Gale program satisfies the three equilibrium
+conditions at the prices of `exists_price_ratio_le`. -/
 theorem IsEisenbergGaleOptimal.exists_satisfiesEquilibriumConditions {x : B → G → ℝ}
     (hx : M.IsEisenbergGaleOptimal x) :
     ∃ p : G → ℝ, M.SatisfiesEquilibriumConditions p x := by
@@ -615,6 +620,8 @@ theorem IsEisenbergGaleOptimal.exists_satisfiesEquilibriumConditions {x : B → 
         = M.utility i ⬝ᵥ x i := rfl
     rw [hdot, div_mul_cancel₀ _ (ne_of_gt hu)]
 
+/-- **Necessity in the Eisenberg–Gale theorem.** An optimal solution of the Eisenberg–Gale
+program is an equilibrium allocation. -/
 theorem IsEisenbergGaleOptimal.exists_isEquilibrium {x : B → G → ℝ}
     (hx : M.IsEisenbergGaleOptimal x) :
     ∃ p : G → ℝ, M.IsEquilibrium p x := by
