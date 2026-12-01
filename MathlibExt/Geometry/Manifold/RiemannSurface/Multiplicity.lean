@@ -32,9 +32,8 @@ structures provide this instance). For a map `f : X → Y` and `p : X`, the mult
 
 For `f` holomorphic (`MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ)`) at every point near `p`:
 
-* `RiemannSurface.multiplicityAt_eq_analyticOrderNatAt` (with the unfolded form
-  `RiemannSurface.multiplicityAt_eq_toNat_analyticOrderAt`): the multiplicity can be computed in
-  any charts of the maximal atlases around `p` and `f p`.
+* `RiemannSurface.multiplicityAt_eq_analyticOrderNatAt`: the multiplicity can be computed in any
+  charts of the maximal atlases around `p` and `f p`.
 * `RiemannSurface.one_le_multiplicityAt_iff`: `1 ≤ multiplicityAt f p` if and only if `f` is not
   constant near `p`.
 * `RiemannSurface.exists_eq_add_pow_multiplicityAt` (local normal form): if `f` is not constant
@@ -231,12 +230,10 @@ theorem multiplicityAt_eq_analyticOrderNatAt (he : e ∈ IsManifold.maximalAtlas
   rw [multiplicityAt_def, analyticOrderAt_chart_eq he (chartAt_mem_maximalAtlas p) he'
     (chartAt_mem_maximalAtlas (f p)) hp (mem_chart_source ℂ p) hfp (mem_chart_source ℂ (f p)) hf]
 
-/-- Let `X` and `Y` be one-dimensional complex manifolds (`ChartedSpace ℂ` with
-`IsManifold 𝓘(ℂ) 1`), and let `f : X → Y` be holomorphic at every point near `p`. For any charts `e`
-of the maximal atlas of `X` with `p ∈ e.source` and `e'` of the maximal atlas of `Y` with
-`f p ∈ e'.source`, `multiplicityAt f p` is `(analyticOrderAt (fun z ↦ G z - G (e p)) (e p)).toNat`,
-where `G = e' ∘ f ∘ e.symm`: `multiplicityAt_eq_analyticOrderNatAt` with `analyticOrderNatAt`
-unfolded. -/
+/-- A corollary of `multiplicityAt_eq_analyticOrderNatAt`, not a separate result: the same statement
+with `analyticOrderNatAt` unfolded to `(analyticOrderAt (fun z ↦ G z - G (e p)) (e p)).toNat`, where
+`G = e' ∘ f ∘ e.symm`, which it is by definition. It is stated for proofs that rewrite with the
+unfolded form. -/
 theorem multiplicityAt_eq_toNat_analyticOrderAt (he : e ∈ IsManifold.maximalAtlas 𝓘(ℂ) 1 X)
     (he' : e' ∈ IsManifold.maximalAtlas 𝓘(ℂ) 1 Y) (hp : p ∈ e.source) (hfp : f p ∈ e'.source)
     (hf : ∀ᶠ x in 𝓝 p, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) f x) :
@@ -433,8 +430,8 @@ private lemma eventually_not_isRamificationPoint_of_not_eventually_eq
     nhdsWithin_le_nhds (hfc.preimage_mem_nhds (ψ.open_source.mem_nhds hfp)),
     nhdsWithin_le_nhds hf.eventually_nhds] with x hx hxs hxW hfx hfx'
   have hFx : AnalyticAt ℂ F (φ x) := hWa _ hxW
-  rw [IsRamificationPoint, multiplicityAt_eq_toNat_analyticOrderAt (chartAt_mem_maximalAtlas p)
-    (chartAt_mem_maximalAtlas (f p)) hxs hfx hfx',
+  rw [IsRamificationPoint, multiplicityAt_eq_analyticOrderNatAt (chartAt_mem_maximalAtlas p)
+    (chartAt_mem_maximalAtlas (f p)) hxs hfx hfx', analyticOrderNatAt,
     hFx.analyticOrderAt_sub_eq_one_of_deriv_ne_zero hx]
   simp
 

@@ -86,8 +86,9 @@ private theorem addRight_mem_maximalAtlas :
 
 example : multiplicityAt (fun z : ℂ ↦ z ^ 2) 0 = 2 := by
   set e := (Homeomorph.addRight (1 : ℂ)).toOpenPartialHomeomorph
-  rw [multiplicityAt_eq_toNat_analyticOrderAt addRight_mem_maximalAtlas addRight_mem_maximalAtlas
-    (e := e) (e' := e) (by simp [e]) (by simp [e]) (Eventually.of_forall mdifferentiable_sq)]
+  rw [multiplicityAt_eq_analyticOrderNatAt addRight_mem_maximalAtlas addRight_mem_maximalAtlas
+    (e := e) (e' := e) (by simp [e]) (by simp [e]) (Eventually.of_forall mdifferentiable_sq),
+    analyticOrderNatAt]
   have ha : AnalyticAt ℂ (fun z ↦ (e ∘ (fun z : ℂ ↦ z ^ 2) ∘ e.symm) z -
       (e ∘ (fun z : ℂ ↦ z ^ 2) ∘ e.symm) (e 0)) (e 0) := by
     simp only [e, Homeomorph.toOpenPartialHomeomorph_apply,
