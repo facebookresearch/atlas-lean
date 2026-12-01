@@ -23,6 +23,7 @@ namespace EtaleLocallyConstantPullbackTest
 #check @torsorPullbackSectionsEquiv_act
 #check @locallyConstantPushforwardIso
 #check @pushforwardSectionsEquiv_locallyConstantPushforwardIso_inv
+#check @locallyConstantPushforwardIso_hom_app
 
 variable {Y X : Scheme.{0}} (α : Y ≅ X) (M : Type) [AddCommGroup M]
 
