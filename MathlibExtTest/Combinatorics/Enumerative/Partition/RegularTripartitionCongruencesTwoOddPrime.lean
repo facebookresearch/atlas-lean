@@ -8,34 +8,16 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Combinatorics.Enumerative.Partition.KTupleRegularPartitions
 import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesTwo
+import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCountComparison
 
 open MetaMathlibExt
-
--- Compare the antidiagonal count with the independent recursive tuple count.
-private theorem count_eq_tuple_count (n : ℕ) :
-    regularTripartitionCount 2 n = tripleRegularPartitionCount 2 n := by
-  have hone (a : ℕ) : kTupleRegularPartitionCount 2 1 a = lRegularPartitionCount 2 a := by
-    rw [kTupleRegularPartitionCount_succ]
-    simp only [kTupleRegularPartitionCount_zero, Nat.sub_eq_zero_iff_le, mul_ite, mul_one,
-      mul_zero]
-    rw [Finset.sum_eq_single a]
-    · simp
-    · intro b hb hba
-      have hab : ¬ a ≤ b := by have := Finset.mem_range.mp hb; omega
-      simp [hab]
-    · simp
-  simp only [regularTripartitionCount, tripleRegularPartitionCount,
-    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, kTupleRegularPartitionCount_succ 2 2,
-    kTupleRegularPartitionCount_succ 2 1, hone, Nat.Partition.restricted,
-    lRegularPartitionCount, Finset.mul_sum, mul_assoc]
 
 -- If n lies strictly between consecutive triangular numbers, the tuple count is even.
 private theorem count_even_between_triangular {n k : ℕ}
     (h₁ : (k + 1).choose 2 < n) (h₂ : n < (k + 2).choose 2) :
     regularTripartitionCount 2 n % 2 = 0 := by
-  rw [count_eq_tuple_count]
+  rw [regularTripartitionCount_eq_tripleRegularPartitionCount]
   by_contra hn
   obtain ⟨m, hm⟩ := (tripleTwo_odd_iff_triangular n).mp (by omega)
   have ht : n = (m + 1).choose 2 := by

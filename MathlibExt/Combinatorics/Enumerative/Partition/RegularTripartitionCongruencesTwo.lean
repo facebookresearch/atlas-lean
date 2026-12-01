@@ -15,6 +15,7 @@ import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.Tactic.Linarith
 import MathlibExt.Combinatorics.Enumerative.Partition.RamanujanPartitionCongruence
+import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCountComparison
 
 /-!
 # Congruences for 2-regular tripartitions
@@ -36,10 +37,10 @@ $p$-adic valuation. The count at that index is therefore even.
   2006, Theorem 1.3.9 (Jacobi's cube identity, cited in equation (2) above).
 * J. W. L. Glaisher, *A theorem in partitions*, Messenger of Mathematics 12 (1883),
   pp. 158–170 (equivalence of parts restricted by divisibility and by multiplicity).
+* The modulo-two argument uses `tripleTwo_odd_iff_triangular` from `KTupleRegularPartitions`.
 -/
 
 open PowerSeries
-open scoped PowerSeries.WithPiTopology
 
 namespace MetaMathlibExt
 
@@ -60,36 +61,14 @@ private theorem three_dvd_twoRegularTripartitionCount {n : ℕ} (hn : ¬ 3 ∣ n
   rw [← coeff_twoRegularPartitionSeries_cube, ← map_frobenius_expand 3 (by decide), coeff_map,
     coeff_expand_of_not_dvd _ _ _ hn, map_zero]
 
--- Glaisher's product has a factor 1 + X^(i+1) for each part size, equal to 1 - X^(i+1) mod 2.
-private theorem twoRegularPartitionSeries_zmod_two :
-    twoRegularPartitionSeries (ZMod 2) =
-      PowerSeries.map (Int.castRingHom (ZMod 2)) (pentagonalSeries ℤ) := by
-  let : TopologicalSpace (ZMod 2) := ⊥
-  have : DiscreteTopology (ZMod 2) := ⟨rfl⟩
-  let φ := PowerSeries.map (Int.castRingHom (ZMod 2))
-  have hφ : Continuous (φ : ℤ⟦X⟧ → (ZMod 2)⟦X⟧) :=
-    continuous_pi fun d ↦ (continuous_of_discreteTopology (f := fun z : ℤ ↦ (z : ZMod 2))).comp
-      (continuous_apply d)
-  have heuler := (WithPiTopology.hasProd_one_sub_X_pow ℤ).map φ hφ
-  have hneg : (-1 : (ZMod 2)⟦X⟧) = 1 := by
-    simpa only [map_neg, map_one] using
-      congrArg (C (R := ZMod 2)) (show (-1 : ZMod 2) = 1 by decide)
-  have hsub (x : (ZMod 2)⟦X⟧) : 1 - x = 1 + x := by
-    rw [sub_eq_add_neg, ← neg_one_mul x, hneg, one_mul]
-  simp only [Function.comp_def, φ, map_sub, map_one, map_pow, map_X, hsub] at heuler
-  have hparts := Nat.Partition.hasProd_powerSeriesMk_card_countRestricted (ZMod 2)
-    (m := 2) (by decide)
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, mul_zero, mul_one, pow_zero,
-    zero_add] at hparts
-  exact hparts.unique heuler
-
--- Jacobi's cube identity leaves only triangular degrees modulo two.
+-- The public tuple-count criterion gives even parity off the triangular degrees.
 private theorem two_dvd_of_not_triangular {n : ℕ} (hn : ∀ t : ℕ, (t + 1).choose 2 ≠ n) :
     2 ∣ regularTripartitionCount 2 n := by
-  apply (ZMod.natCast_eq_zero_iff _ 2).mp
-  rw [← coeff_twoRegularPartitionSeries_cube, twoRegularPartitionSeries_zmod_two,
-    ← map_pow, pentagonalSeries_pow_three, coeff_map, coeff_jacobiCubeSeries_eq_zero hn,
-    map_zero]
+  rw [regularTripartitionCount_eq_tripleRegularPartitionCount, Nat.dvd_iff_mod_eq_zero]
+  by_contra h
+  obtain ⟨t, ht⟩ := (tripleTwo_odd_iff_triangular n).mp (by omega)
+  exact hn t (by simpa only [Nat.choose_two_right, Nat.add_sub_cancel, mul_comm (t + 1) t] using
+    ht.symm)
 
 private theorem two_dvd_twoRegularTripartitionCount (n : ℕ) :
     2 ∣ regularTripartitionCount 2 (3 * n + 2) := by
