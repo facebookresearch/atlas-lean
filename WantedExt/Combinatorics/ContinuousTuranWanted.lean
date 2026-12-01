@@ -25,7 +25,9 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Analysis.Convex.Segment
 public import Mathlib.Analysis.Asymptotics.Theta
 public import Mathlib.Computability.Ackermann
+public import MathlibExt.Combinatorics.ContinuousTuranRectangleAlteration
 
+public import MathlibExt.Combinatorics.ContinuousTuranPlanarIncrement
 namespace MetaMathlibExt
 
 @[expose] public section
@@ -52,16 +54,6 @@ Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article 
 public theorem_wanted opx_superadditive (P : Set (ℝ × ℝ)) {m n : ℝ} (hm : 0 < m) (hn : 0 < n) :
     opx m P + opx n P ≤ opx (m + n) P
 
-/-- **Increment bound for the continuous Turán number.** Let $P \subseteq \mathbb{R}^2$ and let
-$n, \delta$ be real numbers with $n > 0$ and $0 < \delta < n$. Then the continuous Turán number
-$\mathrm{opx}$ satisfies $\mathrm{opx}(n, P) \le \mathrm{opx}(n + \delta, P)$ and
-$\mathrm{opx}(n + \delta, P) < \mathrm{opx}(n, P) + 3 n \delta$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 2.6
-(`integers-2024-A1-lem-2-6`). -/
-public theorem_wanted opx_add_lt (P : Set (ℝ × ℝ)) {n δ : ℝ} (hn : 0 < n) (hδ : 0 < δ) (hδn : δ < n)
-:
-    opx n P ≤ opx (n + δ) P ∧ opx (n + δ) P < opx n P + 3 * n * δ
 
 /-- **Continuity of the continuous Turán number.** For every $P \subseteq \mathbb{R}^2$, the
 continuous Turán number $\mathrm{opx}(n, P)$ is a continuous function of $n$ on $(0, \infty)$.
@@ -197,22 +189,6 @@ public theorem_wanted opx_increasing_graph_isTheta {a b : ℝ} (ha : 0 < a) {f :
     (hb : ∀ s ∈ Set.Icc 0 a, ∀ t ∈ Set.Icc 0 a, s < t → (f t - f s) / (t - s) ≤ b) :
     (fun n : ℝ => opx n ((fun t => (t, f t)) '' Set.Icc 0 a)) =Θ[Filter.atTop] (fun n : ℝ => n)
 
-/-- **Large sets of grid cells with no $r \times r$ all-ones submatrix.** For all natural numbers
-$r \ge 2$ and $n \ge 1$ there is a set $S$ of cells of the $n \times n$ grid
-$\{0, \dots, n - 1\}^2$ with $|S| \ge \frac{1}{2} n^{2 - 2/(r+1)}$ that contains no $r \times r$
-all-ones submatrix: there are no sets $R, C \subseteq \{0, \dots, n - 1\}$ with $|R| = |C| = r$
-and $R \times C \subseteq S$.
-
-In the language of 0-1 matrix extremal functions this says $\operatorname{ex}(n, J_{r,r}) \ge
-\frac{1}{2} n^{2-2/(r+1)}$ for the $r \times r$ all-ones matrix $J_{r,r}$; it is the cited
-Kővári–Sós–Turán-type lower bound, with the paper's explicit constant.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 4.4
-(`integers-2024-A1-lem-4-4`). -/
-public theorem_wanted exists_large_Jrr_free_cells {r n : ℕ} (hr : 2 ≤ r) (hn : 1 ≤ n) :
-    ∃ S : Finset (Fin n × Fin n),
-      (¬ ∃ R C : Finset (Fin n), R.card = r ∧ C.card = r ∧ R ×ˢ C ⊆ S) ∧
-      (1 / 2 : ℝ) * (n : ℝ) ^ ((2 : ℝ) - 2 / (r + 1)) ≤ S.card
 
 /-- **Continuous Turán number of the equal-sign pattern.** Let $s > 0$ and $c > 0$ be real numbers
 and let $P_{s,2,c} = [0, s] \times \{c, 2c\}$ be the equal-sign pattern, two horizontal segments of
