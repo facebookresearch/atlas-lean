@@ -19,12 +19,13 @@ of `[0, n]²`.
 module
 
 import Batteries.Util.ProofWanted
-public import MathlibExt.Combinatorics.ContinuousTuran
+public import MathlibExt.Combinatorics.ContinuousTuranGrid
 public import MathlibExt.Combinatorics.ContinuousTuranMonotonicity
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Analysis.Convex.Segment
 public import Mathlib.Analysis.Asymptotics.Theta
 public import Mathlib.Computability.Ackermann
+public import MathlibExt.Combinatorics.ContinuousTuranRectangleAlteration
 
 namespace MetaMathlibExt
 
@@ -197,22 +198,6 @@ public theorem_wanted opx_increasing_graph_isTheta {a b : ℝ} (ha : 0 < a) {f :
     (hb : ∀ s ∈ Set.Icc 0 a, ∀ t ∈ Set.Icc 0 a, s < t → (f t - f s) / (t - s) ≤ b) :
     (fun n : ℝ => opx n ((fun t => (t, f t)) '' Set.Icc 0 a)) =Θ[Filter.atTop] (fun n : ℝ => n)
 
-/-- **Large sets of grid cells with no $r \times r$ all-ones submatrix.** For all natural numbers
-$r \ge 2$ and $n \ge 1$ there is a set $S$ of cells of the $n \times n$ grid
-$\{0, \dots, n - 1\}^2$ with $|S| \ge \frac{1}{2} n^{2 - 2/(r+1)}$ that contains no $r \times r$
-all-ones submatrix: there are no sets $R, C \subseteq \{0, \dots, n - 1\}$ with $|R| = |C| = r$
-and $R \times C \subseteq S$.
-
-In the language of 0-1 matrix extremal functions this says $\operatorname{ex}(n, J_{r,r}) \ge
-\frac{1}{2} n^{2-2/(r+1)}$ for the $r \times r$ all-ones matrix $J_{r,r}$; it is the cited
-Kővári–Sós–Turán-type lower bound, with the paper's explicit constant.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 4.4
-(`integers-2024-A1-lem-4-4`). -/
-public theorem_wanted exists_large_Jrr_free_cells {r n : ℕ} (hr : 2 ≤ r) (hn : 1 ≤ n) :
-    ∃ S : Finset (Fin n × Fin n),
-      (¬ ∃ R C : Finset (Fin n), R.card = r ∧ C.card = r ∧ R ×ˢ C ⊆ S) ∧
-      (1 / 2 : ℝ) * (n : ℝ) ^ ((2 : ℝ) - 2 / (r + 1)) ≤ S.card
 
 /-- **Continuous Turán number of the equal-sign pattern.** Let $s > 0$ and $c > 0$ be real numbers
 and let $P_{s,2,c} = [0, s] \times \{c, 2c\}$ be the equal-sign pattern, two horizontal segments of
@@ -476,18 +461,6 @@ public theorem_wanted opx_grid_two_columns_isTheta {X Y : Finset ℝ} (hX : X.ca
     (hY : 2 ≤ Y.card) :
     (fun n : ℕ => opx n ((X : Set ℝ) ×ˢ (Y : Set ℝ))) =Θ[Filter.atTop]
       (fun n : ℕ => (n : ℝ) ^ (3 / 2 : ℝ))
-
-/-- **Continuous Turán number of a grid with three columns.** Let $X$ and $Y$ be finite sets of
-real numbers with $|X| = 3$ and $|Y| \ge 3$, and let $P = X \times Y$ be the grid with $3$ columns
-and $|Y|$ rows. Then $\operatorname{opx}(n, P) = \Theta(n^{5/3})$ as the natural number $n$ tends
-to infinity.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 3.7
-(`integers-2024-A1-cor-3-7`), second sentence. -/
-public theorem_wanted opx_grid_three_columns_isTheta {X Y : Finset ℝ} (hX : X.card = 3)
-    (hY : 3 ≤ Y.card) :
-    (fun n : ℕ => opx n ((X : Set ℝ) ×ˢ (Y : Set ℝ))) =Θ[Filter.atTop]
-      (fun n : ℕ => (n : ℝ) ^ (5 / 3 : ℝ))
 
 /-- **Almost linear bound for patterns with at most one point in each row.** Let
 $P \subseteq \mathbb{R}^2$ be a finite set whose points have pairwise distinct $y$-coordinates.
