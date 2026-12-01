@@ -23,6 +23,10 @@ number `Int.fib m`. For gibonacci sequences `G`, `H` and integers `r`, `s`, `k`,
 
 `H_s G_(k+r) + (-1)^(r-1) H_(s-r) G_k = F_r (G_0 H_(k+s-1) + G_1 H_(k+s))`.
 
+The four-index identity for the same sequences and integers `k`, `r`, `s`, `t` uses the shift `s`
+and index `r + t` in this formula. Combining the forward and backward shift formulas for `H`
+rewrites its sign-weighted term.
+
 ## Proof outline
 
 * Two gibonacci sequences that agree at `0` and `1` agree everywhere, by induction upwards and
@@ -39,8 +43,8 @@ number `Int.fib m`. For gibonacci sequences `G`, `H` and integers `r`, `s`, `k`,
 ## References
 
 * Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of Integer Sequences 27
-  (2024), Article 24.6.2. The identity is Proposition 28 of the preprint `arXiv:2311.06287v4`,
-  where it is derived from Binet-type identities obtained from Fibonacci functions.
+  (2024), Article 24.6.2, Propositions 20 and 21 (p. 32) and Propositions 35 and 36 (p. 41),
+  https://cs.uwaterloo.ca/journals/JIS/VOL27/Adegoke/adegoke12.pdf.
 -/
 
 @[expose] public section
@@ -199,5 +203,41 @@ theorem gibonacci_mul_gibonacci_add_eq_seed_combination
     H (k + 1) * G (s + 1) + H k * G s = G 0 * H (k + s) + G 1 * H (k + s + 1) := by
   simpa [show s + (k + 1) = k + s + 1 by ring] using
     gibonacci_mul_add_neg_one_pow_eq_fib_mul G H hG hH 1 (k + 1) s
+
+open gibonacci_mul_add_neg_one_pow_eq_fib_mul in
+/-- **Four-index product identity for two gibonacci sequences.** Let
+$G, H : \mathbb{Z} \to \mathbb{R}$, written $j \mapsto G_j$ and $j \mapsto H_j$, satisfy
+$G_{j+2} = G_{j+1} + G_j$ and $H_{j+2} = H_{j+1} + H_j$ for every integer $j$, and let $F_m$ be
+the Fibonacci numbers, extended to negative indices by $F_{-m} = (-1)^{m+1} F_m$. Then for all
+integers $k$, $r$, $s$ and $t$,
+$$
+F_s (G_0 H_{k+r+t-1} + G_1 H_{k+r+t}) - (-1)^r F_{s-r} G_k (H_{t+1} + H_{t-1}) +
+(-1)^r G_k H_{s-r+t} = G_{k+s} H_{r+t}.
+$$
+
+Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
+Integer Sequences 27 (2024), Article 24.6.2, Proposition 36
+(`jis-2024-24.6.2-prop-36`). -/
+theorem gibonacci_product_four_index_identity
+    (G H : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j)
+    (hH : ∀ j : ℤ, H (j + 2) = H (j + 1) + H j) (k r s t : ℤ) :
+    (Int.fib s : ℝ) * (G 0 * H (k + r + t - 1) + G 1 * H (k + r + t)) -
+        (-1 : ℝ) ^ r * (Int.fib (s - r) : ℝ) * G k * (H (t + 1) + H (t - 1)) +
+        (-1 : ℝ) ^ r * G k * H (s - r + t) =
+      G (k + s) * H (r + t) := by
+  have h := gibonacci_mul_add_neg_one_pow_eq_fib_mul G H hG hH s (r + t) k
+  rw [← add_assoc k r t] at h
+  have hshift : H (s - r + t) - (Int.fib (s - r) : ℝ) * (H (t + 1) + H (t - 1)) =
+      -((-1 : ℝ) ^ (s - r - 1) * H (r + t - s)) := by
+    have hforward := fib_mul_gibonacci_add_eq_gibonacci H hH (s - r - 1) t
+    rw [show s - r - 1 + 1 = s - r by omega,
+      show s - r - 1 + t + 1 = s - r + t by omega] at hforward
+    have hback := neg_one_zpow_mul_sub hH t (s - r)
+    rw [show t - (s - r) = r + t - s by omega] at hback
+    linear_combination hback - hforward
+  have hsign : (-1 : ℝ) ^ r * (-1 : ℝ) ^ (s - r - 1) = (-1 : ℝ) ^ (s - 1) := by
+    rw [← zpow_add₀ (by norm_num : (-1 : ℝ) ≠ 0), show r + (s - r - 1) = s - 1 by omega]
+  rw [← hsign] at h
+  linear_combination -h + (-1 : ℝ) ^ r * G k * hshift
 
 end MetaMathlibExt
