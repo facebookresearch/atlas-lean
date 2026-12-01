@@ -1,0 +1,224 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+import CSLibExt.Bioinformatics.TranscriptExpression.OffsetFlow
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
+
+open MathlibExt.Combinatorics.Graph.ArcNetwork Cslib.Bioinformatics.OffsetFlow
+open Cslib.Bioinformatics.OffsetFlow.Slot
+
+namespace OffsetFlowTest
+
+private def t (_ : Unit) : Fin 3 := 0
+private def h (_ : Unit) : Fin 3 := 1
+private def c (_ : Unit) : ℝ := 1
+private def exampleOffset (a : Arc t h c) : ℝ := match a.val with
+  | back => 2
+  | _ => 1
+
+private theorem net_c (v : Fin 3) : net t h c v = if v = 0 then -1 else if v = 1 then 1 else 0 :=
+  by fin_cases v <;> norm_num [net, incidence_mulVec, Finset.sum_filter, h, t, c]
+
+private theorem amount_example (a : Slot (Fin 3) Unit) : amount exampleOffset a =
+    match a with
+    | forward _ | backward _ => 1
+    | enter v => if v = 1 then 0 else 1
+    | leave v => if v = 0 then 0 else 1
+    | supply v => if v = 1 then 1 else 0
+    | drain v => if v = 0 then 1 else 0
+    | back => 2 := by
+  classical
+  rcases a with e | e | v | v | v | v | u
+  all_goals try fin_cases v
+  all_goals norm_num [amount, Present, exampleOffset, h, t, net_c]
+
+/-- A flat penalty allows forward and backward amounts both equal to one at an optimum.
+The isolated third vertex carries a free unit around the return circuit, so the return is
+two even though the original source emits only one unit. -/
+private theorem flat_isolate : IsOptimal t h c (fun _ _ => 0) exampleOffset ∧
+    amount exampleOffset (forward ()) = 1 ∧ amount exampleOffset (backward ()) = 1 ∧
+    project c exampleOffset () = 1 ∧ amount exampleOffset back = 2 := by
+  classical
+  have hfeas : Feasible t h c exampleOffset := by
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    · rintro ⟨a, _⟩
+      rcases a with e | e | v | v | v | v | ⟨⟩ <;> norm_num [exampleOffset]
+    · intro e
+      norm_num [amount_example, c]
+    · intro v
+      fin_cases v <;> norm_num [amount_example, net_c]
+    · intro v
+      fin_cases v <;> norm_num [amount_example, net_c]
+    · funext v
+      rw [net_extend]
+      rcases v with v | i <;> first | fin_cases v | fin_cases i
+      all_goals norm_num [net, Matrix.mulVec, dotProduct, incidenceMatrix, Slot,
+        Fintype.sum_sum_type, Fin.sum_univ_succ, amount_example, arcTail, arcHead, required,
+        net_c, h, t, c]
+      all_goals
+        have hc₁ : ({i : Fin 2 | i.succ = 1} : Finset _).card = 1 := by decide
+        have hc₂ : ({i : Fin 2 | i.succ = 2} : Finset _).card = 1 := by decide
+        norm_num [hc₁, hc₂]
+  refine ⟨⟨hfeas, fun y _ => by simp [offsetCost]⟩, ?_⟩
+  norm_num [project, Pi.add_apply, Pi.sub_apply, Function.comp_def, amount_example, c]
+
+private def src (e : Bool) : Fin 3 := if e then 1 else 0
+private def dst (e : Bool) : Fin 3 := if e then 2 else 1
+private def cov (e : Bool) : ℝ := if e then 1 else 0
+
+private def chain : TerminalPath src dst where
+  origin := 0
+  dest := 2
+  edges := [false, true]
+  source := by intro e; cases e <;> decide
+  sink := by intro e; cases e <;> decide
+  walk := walk_cons_mk rfl (walk_singleton rfl rfl)
+  nodup := by decide
+
+private theorem chain_fit (a : ℝ) :
+    pathFit cov (fun _ z => z ^ 2) (fun _ : Unit => chain) (fun _ => a) = a ^ 2 + (a-1)^2 := by
+  simp [pathFit, junctionFit, edgeVolume, chain, cov, sq_abs, add_comm]
+
+/-- The actual two-junction chain with coverages zero and one has square fit one half
+at weight one half. Every nonnegative integral common load has square fit at least one. -/
+private theorem half_vs_integral :
+    pathFit cov (fun _ z => z ^ 2) (fun _ : Unit => chain) (fun _ => 1/2) = 1/2 ∧
+    (∀ a : ℝ, 1/2 ≤ pathFit cov (fun _ z => z ^ 2) (fun _ : Unit => chain) (fun _ => a)) ∧
+    ∀ n : ℕ, 1 ≤ pathFit cov (fun _ z => z ^ 2) (fun _ : Unit => chain) (fun _ => n) := by
+  simp only [chain_fit]
+  refine ⟨by norm_num, fun a => by nlinarith [sq_nonneg (a - 1/2)], ?_⟩
+  rintro (_ | n)
+  · norm_num
+  · push_cast
+    nlinarith [Nat.cast_nonneg (α := ℝ) n, sq_nonneg (n : ℝ)]
+
+/-- Both directions charge their constant term on each of two labeled junctions:
+the canonical offset for the half-weight chain costs two more than its path fit. -/
+private theorem shifted_cost :
+    let p := fun _ : Unit => chain
+    let w := fun _ : Unit => (1/2 : ℝ)
+    let f := fun (_ : Bool) (z : ℝ) => 1 + z^2
+    offsetCost f (lift src dst cov (edgeVolume (fun i => (p i).edges) w)) = pathFit cov f p w + 2 :=
+  by
+    dsimp only
+    rw [cost_lift (terminalFlow_edgeVolume (fun _ : Unit => chain) (fun _ => by norm_num))]
+    norm_num [pathFit]
+
+/-- The length-zero path at an isolated vertex makes zero junction contribution whatever
+its real weight. This covers the convention that a vertex can be both source and sink. -/
+private theorem isolated_empty (r : ℝ) :
+    ∃ p : TerminalPath (fun _ : Empty => ()) (fun _ => ()), p.edges = [] ∧
+      pathFit (fun _ => 0) (fun _ z => z) (fun _ : Unit => p) (fun _ => r) = 0 := by
+  exact ⟨⟨(), (), [], (fun e => nomatch e), (fun e => nomatch e), walk_nil, .nil⟩,
+    rfl, by simp [pathFit, junctionFit]⟩
+
+private def pt (_ : Bool) : Bool := false
+private def ph (_ : Bool) : Bool := true
+private def pc (_ : Bool) : ℝ := 1
+
+private def excessive (a : Arc pt ph pc) : ℝ := match a.val with
+  | forward e => if e then 2 else 0
+  | backward e => if e then 0 else 2
+  | _ => 2
+
+private theorem pnet (v : Bool) : net pt ph pc v = if v then 2 else -2 := by
+  cases v <;> norm_num [net, incidence_mulVec, Finset.sum_filter, pt, ph, pc]
+
+private theorem pamount (a : Slot Bool Bool) : amount excessive a =
+    match a with
+    | forward e => if e then 2 else 0
+    | backward e => if e then 0 else 2
+    | enter v | drain v => if v then 0 else 2
+    | leave v | supply v => if v then 2 else 0
+    | back => 2 := by
+  classical
+  rcases a with e | e | v | v | v | v | u
+  all_goals try cases v
+  all_goals norm_num [amount, Present, excessive, pnet, pt, ph]
+
+open scoped Classical in
+/-- With two parallel arcs of coverage one, reversing two units on one and forwarding two
+on the other satisfies the physical balance equations and saturates both demands. It still
+has a negative projected load, and the actual backward capacity rejects the assignment. -/
+private theorem reverse_cap_essential :
+    (net (fun a : Arc pt ph pc => arcTail pt ph a.val) (fun a => arcHead pt ph a.val)
+      excessive = required pt ph pc) ∧
+    (∀ a, 0 ≤ excessive a) ∧ amount excessive (supply true) = 2 ∧
+    amount excessive (drain false) = 2 ∧ project pc excessive false = -1 ∧
+    ¬Feasible pt ph pc excessive := by
+  classical
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · funext v
+    rw [net_extend]
+    rcases v with v | i
+    · cases v <;> norm_num [net, Matrix.mulVec, dotProduct, incidenceMatrix, Slot,
+        Fintype.sum_sum_type, pamount, arcTail, arcHead, required, pt, ph, pc]
+    · fin_cases i <;> norm_num [net, Matrix.mulVec, dotProduct, incidenceMatrix, Slot,
+        Fintype.sum_sum_type, pamount, arcTail, arcHead, required, pt, ph, pc]
+  · rintro ⟨a, _⟩
+    rcases a with e | e | v | v | v | v | u <;> simp [excessive] <;> split <;> norm_num
+  · norm_num [pamount]
+  · norm_num [pamount]
+  · norm_num [project, Function.comp_def, pamount, pc]
+  · intro hf
+    have h := hf.2.1 false
+    norm_num [pamount, pc] at h
+
+/-- On the two-edge chain, lifting the half-unit path gives actual nonzero forward and
+backward adjustments on different junctions, a half-unit return, and the required supply
+is negative under the incoming-minus-outgoing convention. -/
+private theorem chain_lift_values :
+    let z := lift src dst cov (edgeVolume (fun _ : Unit => chain.edges) (fun _ => 1/2))
+    amount z (forward false) = 1/2 ∧ amount z (backward true) = 1/2 ∧
+      amount z back = 1/2 ∧ required src dst cov (.inr 2) = -1 := by
+  dsimp only
+  norm_num [amount, Present, lift, liftValue, edgeVolume, chain, src, dst, cov, required,
+    net, Matrix.mulVec, incidenceMatrix, dotProduct, Fin.sum_univ_succ]
+
+private def middleTail : Bool ⊕ Bool → Fin 3 := Sum.elim (fun _ => 0) (fun _ => 1)
+private def middleHead : Bool ⊕ Bool → Fin 3 := Sum.elim (fun _ => 1) (fun _ => 2)
+private def through (a b : Bool) : TerminalPath middleTail middleHead where
+  origin := 0
+  dest := 2
+  edges := [.inl a, .inr b]
+  source := by rintro (i | i) <;> decide +revert
+  sink := by rintro (i | i) <;> decide +revert
+  walk := walk_cons_mk rfl (walk_singleton rfl rfl)
+  nodup := by simp
+
+/-- Two distinct ways of pairing parallel entering and leaving arcs at a middle vertex
+realize identical unit loads. For unit target coverage both have zero absolute-error fit. -/
+private theorem distinct_pairings :
+    let p := fun b => through b b
+    let q := fun b => through b (!b)
+    let w := fun _ : Bool => (1 : ℝ)
+    p false ≠ q false ∧ edgeVolume (fun i => (p i).edges) w = (fun _ => 1) ∧
+      edgeVolume (fun i => (q i).edges) w = (fun _ => 1) ∧
+      pathFit (fun _ => 1) (fun _ y => y) p w = 0 ∧
+      pathFit (fun _ => 1) (fun _ y => y) q w = 0 := by
+  dsimp only
+  have vol (swap : Bool) : edgeVolume (fun i => (through i (if swap then !i else i)).edges)
+      (fun _ => 1) = fun _ => 1 := by
+    funext e
+    rcases e with a | a <;> cases a <;> cases swap <;> norm_num [edgeVolume, through]
+  have hp := vol false
+  have hq := vol true
+  simp only [Bool.false_eq_true, ite_false, ite_true] at hp hq
+  refine ⟨?_, hp, hq, ?_, ?_⟩
+  · intro eq
+    have hh := congrArg TerminalPath.edges eq
+    simp [through] at hh
+  · simp [pathFit, hp, junctionFit]
+  · simp [pathFit, hq, junctionFit]
+
+end OffsetFlowTest
