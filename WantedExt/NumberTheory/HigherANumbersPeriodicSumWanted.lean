@@ -81,17 +81,6 @@ Counting Lattice Points*, INTEGERS 26 (2026), Article A78, Lemma 2 (`D_{1/p} = 1
 theorem basePDelay_inv_self (p : ℕ) [Fact p.Prime] : basePDelay p (p : ℚ)⁻¹ = 1 := by
   simp [basePDelay, padicValRat.inv]
 
-/-- **Average repeating digit.** For a natural number $p$ and a rational number $x$, let $D_x$ be
-the delay and $L_x$ the period of the base-$p$ expansion of $x$, and let $[p^k](x)$ be its
-$k$-th base-$p$ digit. The average repeating digit of $x$ is
-$$\bar{x} = \frac{1}{L_x} \sum_{k=D_x+1}^{D_x+L_x} [p^{-k}](x),$$
-with $\bar{x} = 0$ when $L_x = 0$.
-
-Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
-Counting Lattice Points*, INTEGERS 26 (2026), Article A78, Definition of `x̄`. -/
-noncomputable def basePDigitAverage (p : ℕ) (x : ℚ) : ℚ :=
-  (∑ k ∈ Icc (basePDelay p x + 1) (basePDelay p x + basePPeriod p x), (basePDigit p x (-k) : ℚ)) /
-    basePPeriod p x
 
 /-- **The denominator $\tau_D$.** For natural numbers $p$ and $d$, $\tau_D$ is the denominator in
 lowest terms of the rational number $\tau = (p + 1)/d$ (when $d = 0$, $\tau$ is taken to be $0$,
@@ -249,24 +238,6 @@ public theorem_wanted higherANumberDeltaZero_average (p d : ℕ) [Fact p.Prime] 
     (∑ i ∈ Icc 1 (tauDen p d * p), (higherANumberDeltaZero p d i : ℚ)) / (tauDen p d * p) =
       1 / 2 * (1 - 1 / (p : ℚ)) * (1 - 1 / (tauDen p d : ℚ))
 
-/-- **Periodicity and average of the fractional parts of $x p^n$.** Let $p$ be a prime and $x$ a
-positive rational. Write $\lbrace t \rbrace$ for the fractional part of $t$, $D_x = -v_p(x)$ for
-the delay and $L_x$ for the period of the base-$p$ expansion of $x$ (the order of $p$ modulo the
-prime-to-$p$ part of the denominator of $x$), and $\bar x$ for the average of its repeating
-base-$p$ digits. Then $\lbrace x p^{n + L_x} \rbrace = \lbrace x p^n \rbrace$ for every integer
-$n \ge D_x$, and
-$$\frac{1}{L_x} \sum_{n = D_x}^{D_x + L_x - 1} \lbrace x p^n \rbrace = \frac{\bar x}{p - 1}.$$
-
-Here $n$ ranges over the integers, since $D_x$ can be negative.
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Lemma 6 (`integers-2026-A78-lem-6`). -/
-public theorem_wanted fract_mul_pow_periodic (p : ℕ) [Fact p.Prime] {x : ℚ} (hx : 0 < x) :
-    (∀ n : ℤ, basePDelay p x ≤ n →
-        Int.fract (x * (p : ℚ) ^ (n + basePPeriod p x)) = Int.fract (x * (p : ℚ) ^ n)) ∧
-      (∑ n ∈ Ico (basePDelay p x) (basePDelay p x + basePPeriod p x), Int.fract (x * (p : ℚ) ^ n)) /
-          basePPeriod p x = basePDigitAverage p x / ((p : ℚ) - 1)
 
 /-- **Splitting the sum of $\delta$ by powers of $p$.** Let $p$ be a prime, $d$ a natural number
 dividing $p - 1$, $x \ge 1$ a rational number and $n$ a natural number. With $\tau = (p + 1)/d$,
