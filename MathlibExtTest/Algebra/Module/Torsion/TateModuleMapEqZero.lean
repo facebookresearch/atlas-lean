@@ -17,7 +17,7 @@ import MathlibExt.Algebra.Module.Torsion.TateModuleMapEqZero
 open MathlibExt.Algebra.Module.Torsion
 
 #check @TateModule.map_eq_zero_iff
-#check @TateModule.exists_coe_eq_of_natCard_torsionBy_pow_eq
+#check @_root_.TateModule.exists_proj_eq_of_natCard_torsionBy_pow_eq
 
 /-- The zero map induces the zero map of Tate modules, as `map_eq_zero_iff` predicts. -/
 example {p : ℕ} [Fact p.Prime] {A B : Type} [AddCommGroup A] [AddCommGroup B] {r : ℕ}
