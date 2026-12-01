@@ -13,13 +13,22 @@ import Mathlib.RingTheory.TensorProduct.Finite
 /-!
 # Scalar extension of bounded constructible complexes
 
-Derived field extension preserves bounded algebraic constructibility with the
-same stratification. The proof transports local trivializations and cohomology
-through scalar extension.
+Local trivializations of a finite-rank local system over a field `k` remain
+finite-rank local trivializations after extension to a field `l` with an
+algebra structure over `k`. Derived field extension therefore preserves bounded
+algebraic constructibility with the same stratification: it transports both
+local trivializations and cohomology.
 
-Sources: A. Dimca, *Sheaves in Topology*, Chapters 2–4; M. de Cataldo and
-L. Migliorini, *The decomposition theorem, perverse sheaves and the topology
-of algebraic maps*, arXiv:0712.0349, §1.5.
+## References
+
+* Alexandru Dimca, *Sheaves in Topology*, Universitext, Springer, 2004,
+  Chapters 2–4.
+* Mark Andrea A. de Cataldo and Luca Migliorini, *The decomposition theorem,
+  perverse sheaves and the topology of algebraic maps*, Bulletin of the American
+  Mathematical Society 46 (2009), no. 4, pp. 535–633, §1.5, item 5, p. 544
+  (finite-rank local systems and constructible cohomology).
+* `scalarExtension_localSystem` exposes the existing local-trivialization
+  argument used by `constructible_scalarExtension` in this module.
 -/
 
 @[expose] public noncomputable section
@@ -46,7 +55,9 @@ private def scalarExtensionPullbackIso (k l : Type) [Field k] [Field l] [Algebra
       (ModuleCat.extendRestrictScalarsAdj (algebraMap k l)))
   exact a.leftAdjointUniq b
 
-private def scalarExtensionConstantIso (k l : Type) [Field k] [Field l] [Algebra k l]
+/-- **Scalar extension of a constant sheaf.** Extending scalars from the field `k` to
+its field extension `l` commutes with taking the constant sheaf of a coefficient module. -/
+def scalarExtensionConstantIso (k l : Type) [Field k] [Field l] [Algebra k l]
     (Z : TopCat.{0}) :
     constantSheaf (Opens.grothendieckTopology Z) (ModuleCat.{0} k) ⋙ scalarExtension k l Z ≅
       ModuleCat.extendScalars (algebraMap k l) ⋙
@@ -60,7 +71,9 @@ private def scalarExtensionConstantIso (k l : Type) [Field k] [Field l] [Algebra
       (isTerminalTop (α := Opens Z)))
   exact a.leftAdjointUniq b
 
-private theorem localSystem_of_iso (k : Type) [Field k] (Z : TopCat.{0})
+/-- **Transport of local systems.** A sheaf isomorphic to a finite-rank local system
+of vector spaces over `k` is itself a finite-rank local system. -/
+theorem localSystem_of_iso (k : Type) [Field k] (Z : TopCat.{0})
     (F G : CoefficientSheaf k Z) (e : F ≅ G)
     (hF : ConstructibleComplexes.IsFiniteRankLocalSystem k Z F) :
     ConstructibleComplexes.IsFiniteRankLocalSystem k Z G := by
@@ -69,7 +82,8 @@ private theorem localSystem_of_iso (k : Type) [Field k] (Z : TopCat.{0})
   exact ⟨U, hx, V, hV, ⟨(TopCat.Sheaf.pullback (ModuleCat.{0} k)
     (openInclusion Z U)).mapIso e.symm ≪≫ i⟩⟩
 
-private theorem scalarExtension_localSystem_local (k l : Type) [Field k] [Field l]
+/-- Field extension preserves local triviality and finite rank. -/
+public theorem scalarExtension_localSystem (k l : Type) [Field k] [Field l]
     [Algebra k l] (Z : TopCat.{0}) (F : CoefficientSheaf k Z)
     (hF : ConstructibleComplexes.IsFiniteRankLocalSystem k Z F) :
     ConstructibleComplexes.IsFiniteRankLocalSystem l Z ((scalarExtension k l Z).obj F) := by
@@ -116,6 +130,6 @@ public theorem constructible_scalarExtension (k l : Type) [Field k] [Field l]
       (((scalarExtensionPullbackIso k l (space (S.stratum a)) (space X) f).app _).symm ≪≫
         (TopCat.Sheaf.pullback (ModuleCat.{0} l) f).mapIso
           (scalarExtensionHomologyIso k l (space X) K j).symm)
-      (scalarExtension_localSystem_local k l (space (S.stratum a)) _ (hS a j))
+      (scalarExtension_localSystem k l (space (S.stratum a)) _ (hS a j))
 
 end WantedExt.AlgebraicGeometry.ConstructibleComplexesWanted

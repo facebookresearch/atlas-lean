@@ -43,11 +43,6 @@ open MathlibExt.AlgebraicGeometry.ConstructibleComplexes
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- Field extension preserves local triviality and finite rank. -/
-public theorem_wanted scalarExtension_localSystem (k l : Type) [Field k] [Field l]
-    [Algebra k l] (Z : TopCat.{0}) (F : CoefficientSheaf k Z)
-    (hF : ConstructibleComplexes.IsFiniteRankLocalSystem k Z F) :
-    ConstructibleComplexes.IsFiniteRankLocalSystem l Z ((scalarExtension k l Z).obj F)
 
 /-- Bounded algebraically constructible complexes form a triangulated subcategory. -/
 public instance_wanted constructible_isTriangulated (k : Type) [Field k]
