@@ -30,6 +30,12 @@ example {X Y : Scheme} (f : X ⟶ Y) [LocallyOfFinitePresentation f] (y : Y) :
     LocallyOfFinitePresentation (f.fiberToSpecResidueField y) :=
   inferInstance
 
+/-- The morphism of affine schemes of a ring map of finite presentation is locally of finite
+presentation. -/
+example (R S : Type) [CommRing R] [CommRing S] [Algebra R S] [Algebra.FinitePresentation R S] :
+    LocallyOfFinitePresentation (Spec.map (CommRingCat.ofHom (algebraMap R S))) :=
+  inferInstance
+
 /-- Along a pullback by an open immersion, the fibres are isomorphic. -/
 example {P X Y Z : Scheme} {fst : P ⟶ X} {snd : P ⟶ Y} {f : X ⟶ Z} {g : Y ⟶ Z}
     (h : IsPullback fst snd f g) [IsOpenImmersion g] (y : Y) (z : snd.fiber y) :
