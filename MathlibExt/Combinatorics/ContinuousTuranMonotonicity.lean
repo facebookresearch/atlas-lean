@@ -15,8 +15,9 @@ import Mathlib.MeasureTheory.Measure.Real
 # Monotonicity and symmetries of continuous Turán numbers
 
 Enlarging the ambient cube preserves each open set that avoids the pattern as a competitor.
-In the plane, a quarter-turn or reflection of any pattern preserves its continuous Turán number
-for any real side length $n$. Unlike the source, the definition here also allows $n \le 0$;
+In the plane, a quarter-turn or a reflection across either coordinate axis preserves the
+continuous Turán number of any pattern for any real side length $n$.
+Unlike the source, the definition here also allows $n \le 0$;
 the same square-preserving maps work without assuming the square has positive area.
 
 ## References
