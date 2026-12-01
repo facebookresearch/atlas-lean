@@ -16,4 +16,4 @@ Galton–Watson processes, extinction probabilities, total progeny and the hitti
 
 - [Superprocesses](superprocesses/README.md)
 
-- [Three-state broadcasting on trees](three-state-tree-broadcast/README.md)
+- [Three-state tree broadcast](three-state-tree-broadcast/README.md)
