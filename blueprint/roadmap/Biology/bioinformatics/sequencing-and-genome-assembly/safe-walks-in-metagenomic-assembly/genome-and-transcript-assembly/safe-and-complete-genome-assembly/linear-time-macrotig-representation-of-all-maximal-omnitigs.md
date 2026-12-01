@@ -1,6 +1,6 @@
 # Linear-time macrotig representation of all maximal omnitigs
 
-**Setting.** Let $G$ be a strongly connected directed graph with $n$ nodes and $m$ arcs that is not a single closed path, viewed as an assembly graph. [Omnitigs](../../omnitigs-and-safe-walks-in-genome-assembly/is-omnitig.md) of $G$ are exactly its nonempty [safe](../../omnitigs-and-safe-walks-in-genome-assembly/is-safe.md) walks: [omnitigs are safe](../../omnitigs-and-safe-walks-in-genome-assembly/is-safe-2.md), and, since a strongly connected graph has a circular arc-covering walk, [safe walks are omnitigs](../../omnitigs-and-safe-walks-in-genome-assembly/is-omnitig-of-is-safe.md). A *maximal omnitig* is an omnitig that is not a proper subwalk of another omnitig. The *univocal extension* $U(W)$ of a walk $W$ appends the longest path whose nodes, except the last, have out-degree one, and prepends the longest path whose nodes, except the first, have in-degree one.
+**Setting.** Let $G$ be a strongly connected directed graph with $n$ nodes and $m$ arcs that is not a single closed path, viewed as an assembly graph. [Omnitigs](../../../omnitigs-and-safe-walks-in-genome-assembly/is-omnitig.md) of $G$ are exactly its nonempty [safe](../../../omnitigs-and-safe-walks-in-genome-assembly/is-safe.md) walks: [omnitigs are safe](../../../omnitigs-and-safe-walks-in-genome-assembly/is-safe-2.md), and, since a strongly connected graph has a circular arc-covering walk, [safe walks are omnitigs](../../../omnitigs-and-safe-walks-in-genome-assembly/is-omnitig-of-is-safe.md). A *maximal omnitig* is an omnitig that is not a proper subwalk of another omnitig. The *univocal extension* $U(W)$ of a walk $W$ appends the longest path whose nodes, except the last, have out-degree one, and prepends the longest path whose nodes, except the first, have in-degree one.
 
 **Theorem (macrotig representation).** There is an $O(m)$-size representation of all maximal omnitigs of $G$, consisting of a set $\mathcal M$ of walks (*maximal macrotigs*) of total length $O(n)$ and a set $\mathcal F$ of arcs, such that every maximal omnitig is the univocal extension of a subwalk of a walk in $\mathcal M$ or of an arc in $\mathcal F$. The sets $\mathcal M$, $\mathcal F$ and the endpoints of the macrotig subwalks whose univocal extensions are maximal omnitigs can be computed in $O(m)$ time.
 
@@ -17,10 +17,10 @@ The graph is decomposed around *bivalent* nodes (both in- and out-degree at leas
 
 ## Depends on
 
-- [Omnitig](../../omnitigs-and-safe-walks-in-genome-assembly/is-omnitig.md)
-- [Omnitigs are safe walks](../../omnitigs-and-safe-walks-in-genome-assembly/is-safe-2.md)
-- [Safe walks are omnitigs](../../omnitigs-and-safe-walks-in-genome-assembly/is-omnitig-of-is-safe.md)
-- [Safe walk in a multigraph](../../omnitigs-and-safe-walks-in-genome-assembly/is-safe.md)
+- [Omnitig](../../../omnitigs-and-safe-walks-in-genome-assembly/is-omnitig.md)
+- [Omnitigs are safe walks](../../../omnitigs-and-safe-walks-in-genome-assembly/is-safe-2.md)
+- [Safe walks are omnitigs](../../../omnitigs-and-safe-walks-in-genome-assembly/is-omnitig-of-is-safe.md)
+- [Safe walk in a multigraph](../../../omnitigs-and-safe-walks-in-genome-assembly/is-safe.md)
 
 ## Proof depends on
 

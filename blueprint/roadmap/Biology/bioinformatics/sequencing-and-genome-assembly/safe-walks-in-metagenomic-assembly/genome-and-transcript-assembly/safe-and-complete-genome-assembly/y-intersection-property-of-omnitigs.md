@@ -1,6 +1,6 @@
 # Y-intersection property of omnitigs
 
-**Setting.** Let $G$ be a strongly connected directed graph that is not a single closed path. An arc is a *join* arc if its head has in-degree at least two and a *split* arc if its tail has out-degree at least two; two arcs are *siblings* if they share their tail (split arcs) or their head (join arcs). A walk is *join-free* (*split-free*) if none of its arcs is a join (split) arc. Omnitigs are as in [Omnitig](../../omnitigs-and-safe-walks-in-genome-assembly/is-omnitig.md).
+**Setting.** Let $G$ be a strongly connected directed graph that is not a single closed path. An arc is a *join* arc if its head has in-degree at least two and a *split* arc if its tail has out-degree at least two; two arcs are *siblings* if they share their tail (split arcs) or their head (join arcs). A walk is *join-free* (*split-free*) if none of its arcs is a join (split) arc. Omnitigs are as in [Omnitig](../../../omnitigs-and-safe-walks-in-genome-assembly/is-omnitig.md).
 
 **Theorem (Cairo–Rizzi–Tomescu–Zirondelli).** Let $fWg$ be an omnitig of $G$, where $f$ is a join arc and $g$ is a split arc.
 
@@ -9,7 +9,7 @@
 
 ## Depends on
 
-- [Omnitig](../../omnitigs-and-safe-walks-in-genome-assembly/is-omnitig.md)
+- [Omnitig](../../../omnitigs-and-safe-walks-in-genome-assembly/is-omnitig.md)
 
 ## Proof depends on
 

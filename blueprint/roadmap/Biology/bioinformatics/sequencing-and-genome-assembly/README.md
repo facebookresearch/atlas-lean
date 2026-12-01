@@ -27,4 +27,3 @@ Models and algorithms from sequencing reads to genomes: Lander–Waterman covera
 - [Hamming-shifting graphs of sequencing reads](hamming-shifting-graphs-of-sequencing-reads/README.md)
 - [Novelty detection of non-B DNA from nanopore translocation times](novelty-detection-of-non-b-dna-from-nanopore-translocation-times/README.md)
 - [Optical-map assembly reconciliation](optical-map-assembly-reconciliation/README.md)
-- [Genome and transcript assembly](genome-and-transcript-assembly/README.md)

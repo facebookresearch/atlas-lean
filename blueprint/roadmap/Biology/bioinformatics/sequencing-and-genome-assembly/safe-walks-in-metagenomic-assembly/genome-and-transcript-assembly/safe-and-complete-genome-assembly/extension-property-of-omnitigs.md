@@ -1,6 +1,6 @@
 # Extension property of omnitigs
 
-**Setting.** Let $G$ be a strongly connected directed graph that is not a single closed path. For an arc $e$ write $t(e)$ and $h(e)$ for its tail and head. An arc $f$ is a *join* arc if $h(f)$ has in-degree at least two, and $G\setminus f$ is $G$ with the arc $f$ removed. Omnitigs are as in [Omnitig](../../omnitigs-and-safe-walks-in-genome-assembly/is-omnitig.md).
+**Setting.** Let $G$ be a strongly connected directed graph that is not a single closed path. For an arc $e$ write $t(e)$ and $h(e)$ for its tail and head. An arc $f$ is a *join* arc if $h(f)$ has in-degree at least two, and $G\setminus f$ is $G$ with the arc $f$ removed. Omnitigs are as in [Omnitig](../../../omnitigs-and-safe-walks-in-genome-assembly/is-omnitig.md).
 
 **Theorem (Cairo–Rizzi–Tomescu–Zirondelli).** Let $fW$ be an omnitig of $G$, where $f$ is a join arc. Then $fWg$ is an omnitig if and only if $g$ is the only arc with $t(g)=h(W)$ such that there is a path from $h(g)$ to $h(f)$ in $G\setminus f$.
 
@@ -10,7 +10,7 @@ In particular, $fW$ has at most one extension to the right by an arc.
 
 ## Depends on
 
-- [Omnitig](../../omnitigs-and-safe-walks-in-genome-assembly/is-omnitig.md)
+- [Omnitig](../../../omnitigs-and-safe-walks-in-genome-assembly/is-omnitig.md)
 
 ## Expansion
 
