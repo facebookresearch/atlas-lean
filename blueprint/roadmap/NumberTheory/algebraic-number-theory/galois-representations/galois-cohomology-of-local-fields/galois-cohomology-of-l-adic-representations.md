@@ -30,6 +30,8 @@ carrying their $\ell$-adic topologies.
 - [Continuous cohomology as an inverse limit over finite levels](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cohomology-as-an-inverse-limit.md), for Tate's comparison of continuous cohomology with the inverse limit over finite levels when the cohomology of the open subgroups with $\mathbb{Z}/\ell$-coefficients is finite
 - [Cohomological dimension and finiteness for p-adic fields](cohomological-dimension-of-p-adic-fields.md), for the finiteness of $H^i(U, \mathbb{Z}/\ell\mathbb{Z})$ for open subgroups $U$ and for $\operatorname{cd}_\ell(G_K) = 2$
 - [Local Tate duality](local-tate-duality.md), applied to $T/\ell^n T$
+- [Finite generation of ℓ-adic cohomology](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/finite-generation-of-l-adic-cohomology.md), for the finite generation of $H^i(G_K, T)$
+- [Rational ℓ-adic cohomology](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/rational-l-adic-cohomology.md), for $H^i(G_K, V) \cong H^i(G_K, T) \otimes_{\mathbb{Z}_\ell} \mathbb{Q}_\ell$
 - [Galois cohomology of roots of unity over a p-adic field](cohomology-of-roots-of-unity-over-p-adic-fields.md), for the isomorphisms $H^2(G_K, \mu_{\ell^m}) \cong \mathbb{Z}/\ell^m\mathbb{Z}$, whose inverse limit is $H^2(G_K, T_\ell(\mu)) \cong \mathbb{Z}_\ell$
 - [Local Euler characteristic formula](local-euler-characteristic-formula.md), applied to $T/\ell^n T$
 

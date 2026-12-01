@@ -38,3 +38,5 @@ two spots); the statement here is the one for profinite groups and continuous co
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §3, Theorem (1.3.2) and its
   proof, p. 27, and the description of $\delta$ in the proof of (1.3.3), p. 28.
+- R. Sharifi, *Group and Galois Cohomology*, lecture notes, <https://www.math.ucla.edu/~sharifi/groupcoh.pdf>:
+  Proposition 2.2.10 and Theorem 2.2.13.

@@ -38,3 +38,5 @@ subgroup `S`; the statement here is the one for closed subgroups of profinite gr
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §6, the induced module
   $\operatorname{Ind}_G^H(A)$ and the projection $\pi$, pp. 61–62, and Proposition (1.6.4) (Shapiro's lemma) with
   its proof, pp. 62–63.
+- J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
+  Chapter I, Remark 0.11, p. 8.

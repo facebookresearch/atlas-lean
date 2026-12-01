@@ -37,4 +37,9 @@ This node is still to be broken down. A good expansion states and links:
 
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter II, §7, Theorem (2.7.5) and its
-  proof, pp. 141–142, with the preparations on inverse systems, pp. 138–139.
+  proof, pp. 141–142, with the preparations on inverse systems, pp. 138–139. The statement, p. 141 (for $i = 0$
+  the left-hand term is $0$):
+
+  > (2.7.5) Theorem. Suppose that the compact $G$-module $A$ has a presentation $A = \varprojlim_{n \in \mathbb{N}} A_n$
+  > as a countable inverse limit of finite, discrete $G$-modules. Then there exists a natural exact sequence
+  > $0 \longrightarrow \varprojlim^1_n H^{i-1}(G, A_n) \longrightarrow H^i_{\mathrm{cts}}(G, A) \longrightarrow \varprojlim_n H^i(G, A_n) \longrightarrow 0.$

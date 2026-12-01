@@ -13,7 +13,7 @@ An arbitrary spanning set is not enough: for $A = \begin{pmatrix} 4 & 2 & 3 & 1 
 ## Depends on
 
 - [Maximum likelihood estimation of log-affine models by detailed-balanced reaction networks](mle-of-log-affine-models-by-detailed-balanced-reaction-networks.md)
-- [Deficiency-zero theorem, weakly reversible case](../../complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium.md)
+- [Deficiency-zero theorem, weakly reversible case](../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium.md)
 
 ## Expansion
 
