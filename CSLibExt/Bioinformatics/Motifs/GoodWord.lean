@@ -9,14 +9,16 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Motifs.PWM
+public import Mathlib.Data.Fin.Tuple.Take
 import Mathlib.Algebra.Order.Rearrangement
 
 /-!
 # Good prefixes of a position weight matrix
 
-Under an i.i.d. background, the probability of passing a score threshold can be summed
-at the first prefix that guarantees success, rather than at full words. Cuts range from `0`
-to `m`; column `j : Fin m` advances from cut `j.castSucc` to cut `j.succ`.
+For i.i.d. letters with a nonnegative, normalized background law, a threshold above the
+full worst score has a tail probability given by the sum over first guarantees. At or below
+the worst score all words pass already at the empty prefix. Cuts range from `0` to `m`;
+column `j : Fin m` advances from cut `j.castSucc` to cut `j.succ`.
 
 Reference: H. Touzet and J.-S. Varré, *Efficient and accurate P-value computation for
 Position Weight Matrices*, Algorithms for Molecular Biology 2 (2007), 15,
@@ -35,10 +37,6 @@ variable {α : Type*} {m : ℕ}
 
 /-- The columns left after reading `k` letters (in particular none at the last cut). -/
 def remaining (k : Fin (m + 1)) : Finset (Fin m) := univ.filter (fun j => k.val ≤ j.val)
-
-/-- The first `k` entries of a column family or a word. -/
-def takeCols {β : Type*} (f : Fin m → β) (k : Fin (m + 1)) : Fin k.val → β :=
-  fun j => f (j.castLE (Nat.le_of_lt_succ k.isLt))
 
 variable [Fintype α] [Nonempty α]
 
@@ -78,14 +76,15 @@ private lemma best_step (W : Fin m → α → ℝ) (j : Fin m) :
 
 omit [Fintype α] [Nonempty α] in
 private lemma score_take_step (W : Fin m → α → ℝ) (w : Fin m → α) (j : Fin m) :
-    score (takeCols W j.succ) (takeCols w j.succ) =
-      score (takeCols W j.castSucc) (takeCols w j.castSucc) + W j (w j) := by
+    score (Fin.take j.succ j.succ.is_le W) (Fin.take j.succ j.succ.is_le w) =
+      score (Fin.take j.castSucc j.castSucc.is_le W) (Fin.take j.castSucc j.castSucc.is_le w) +
+        W j (w j) := by
   unfold score
   exact Fin.sum_univ_castSucc _
 
 -- Replacing the next minimum by the observed letter can only raise the guaranteed score.
 private noncomputable def floorAt (W : Fin m → α → ℝ) (w : Fin m → α) (k : Fin (m + 1)) : ℝ :=
-  score (takeCols W k) (takeCols w k) + worst W (remaining k)
+  score (Fin.take k k.is_le W) (Fin.take k k.is_le w) + worst W (remaining k)
 
 private lemma floorAt_mono (W : Fin m → α → ℝ) (w : Fin m → α) : Monotone (floorAt W w) := by
   refine Fin.monotone_iff_le_succ.mpr fun j => ?_
@@ -94,10 +93,11 @@ private lemma floorAt_mono (W : Fin m → α → ℝ) (w : Fin m → α) : Monot
 
 @[simp] private lemma floorAt_zero (W : Fin m → α → ℝ) (w : Fin m → α) :
     floorAt W w 0 = worst W univ := by
-  have h : score (takeCols W 0) (takeCols w 0) = 0 := by
+  have h : score (Fin.take 0 (Nat.zero_le m) W) (Fin.take 0 (Nat.zero_le m) w) = 0 := by
     change (∑ i : Fin 0, _) = 0
     simp
-  rw [floorAt, remaining_zero, h, zero_add]
+  rw [floorAt, remaining_zero]
+  exact (congrArg (· + worst W univ) h).trans (zero_add _)
 
 @[simp] private lemma floorAt_last (W : Fin m → α → ℝ) (w : Fin m → α) :
     floorAt W w (Fin.last m) = score W w := by
@@ -111,24 +111,25 @@ def Crosses (W : Fin m → α → ℝ) (t : ℝ) (j : Fin m) (s : ℝ) (b : α) 
 
 /-- A positive-length prefix is good when its last letter first guarantees the threshold. -/
 def IsGood (W : Fin m → α → ℝ) (t : ℝ) (j : Fin m) (u : Fin (j.val + 1) → α) : Prop :=
-  Crosses W t j (score (takeCols W j.castSucc) (fun i => u i.castSucc)) (u (Fin.last j.val))
+  Crosses W t j (score (Fin.take j.castSucc j.castSucc.is_le W) (Fin.init u)) (u (Fin.last j.val))
 
 private lemma good_iff (W : Fin m → α → ℝ) (t : ℝ) (j : Fin m) (w : Fin m → α) :
-    IsGood W t j (takeCols w j.succ) ↔ floorAt W w j.castSucc < t ∧ t ≤ floorAt W w j.succ := by
+    IsGood W t j (Fin.take j.succ j.succ.is_le w) ↔
+      floorAt W w j.castSucc < t ∧ t ≤ floorAt W w j.succ := by
   unfold IsGood Crosses floorAt
   rw [score_take_step]
   exact and_congr lt_sub_iff_add_lt sub_le_iff_le_add
 
 /-- Every full extension of a good prefix passes the threshold (Lemma 3). -/
-theorem le_score_of_good {W : Fin m → α → ℝ} {t : ℝ} {j : Fin m} {w : Fin m → α}
-    (h : IsGood W t j (takeCols w j.succ)) : t ≤ score W w := by
+theorem le_score_of_isGood {W : Fin m → α → ℝ} {t : ℝ} {j : Fin m} {w : Fin m → α}
+    (h : IsGood W t j (Fin.take j.succ j.succ.is_le w)) : t ≤ score W w := by
   rw [← floorAt_last W w]
   exact ((good_iff W t j w).mp h).2.trans (floorAt_mono W w (Fin.le_last _))
 
 /-- A passing word has exactly one good prefix when the empty prefix does not guarantee
 success (Lemma 4 with its necessary initial condition). -/
-theorem existsUnique_good {W : Fin m → α → ℝ} {t : ℝ} (ht : worst W univ < t)
-    (w : Fin m → α) (hw : t ≤ score W w) : ∃! j, IsGood W t j (takeCols w j.succ) := by
+theorem existsUnique_isGood {W : Fin m → α → ℝ} {t : ℝ} (ht : worst W univ < t)
+    (w : Fin m → α) (hw : t ≤ score W w) : ∃! j, IsGood W t j (Fin.take j.succ j.succ.is_le w) := by
   classical
   let S := univ.filter (fun k => t ≤ floorAt W w k)
   have hS : S.Nonempty := ⟨Fin.last m, mem_filter.mpr ⟨mem_univ _, by simpa using hw⟩⟩
@@ -152,8 +153,8 @@ theorem existsUnique_good {W : Fin m → α → ℝ} {t : ℝ} (ht : worst W uni
 
 /-- At or below the worst score, even the empty prefix guarantees success; no positive
 prefix can be the first one to do so. -/
-theorem not_good_of_le_worst {W : Fin m → α → ℝ} {t : ℝ} (ht : t ≤ worst W univ)
-    (w : Fin m → α) (j : Fin m) : ¬IsGood W t j (takeCols w j.succ) := by
+theorem not_isGood_of_le_worst {W : Fin m → α → ℝ} {t : ℝ} (ht : t ≤ worst W univ)
+    (w : Fin m → α) (j : Fin m) : ¬IsGood W t j (Fin.take j.succ j.succ.is_le w) := by
   intro h
   rw [← floorAt_zero W w] at ht
   exact ((good_iff ..).mp h).1.not_ge (ht.trans (floorAt_mono W w (Fin.zero_le _)))
@@ -185,7 +186,8 @@ theorem scoreMass_intCast (p : α → ℝ) (M : Fin m → α → ℤ) (s : ℤ) 
   simp only [score, ← Int.cast_sum, Int.cast_inj]
 
 omit [Nonempty α] in
-/-- On integer entries and an integer threshold, `tail` is the convolution p-value. -/
+/-- On integer entries and an integer threshold, `tail` agrees with the convolution sum
+`pValue` for arbitrary weights `p`; it is a probability when `IsDist p`. -/
 theorem tail_intCast (p : α → ℝ) (M : Fin m → α → ℤ) (t : ℤ) :
     tail p (fun i b => (M i b : ℝ)) t = pValue p M t := by
   rw [tail, pValue_eq]
@@ -194,7 +196,8 @@ theorem tail_intCast (p : α → ℝ) (M : Fin m → α → ℤ) (t : ℤ) :
   simp only [mem_filter, mem_univ, true_and]
   simp only [score, ← Int.cast_sum, Int.cast_le]
 
-/-- Every full word passes a threshold at or below the worst possible score. -/
+/-- For a normalized nonnegative background law, a threshold at or below the worst possible
+score has tail probability one: every full word passes. -/
 theorem tail_eq_one_of_le_worst {p : α → ℝ} (hp : IsDist p) {W : Fin m → α → ℝ} {t : ℝ}
     (ht : t ≤ worst W univ) : tail p W t = 1 := by
   rw [tail, filter_true_of_mem, sum_bgLik hp]
@@ -205,17 +208,18 @@ open scoped Classical in
 /-- Background-weighted mass of first crossings at column `j`, grouped by the preceding prefix
 score and next letter. When `IsDist p`, this is the probability of first crossing at `j`. -/
 noncomputable def crossingMass (p : α → ℝ) (W : Fin m → α → ℝ) (t : ℝ) (j : Fin m) : ℝ :=
-  ∑ b, ∑ s ∈ attainable (takeCols W j.castSucc) with Crosses W t j s b,
-    scoreMass p (takeCols W j.castSucc) s * p b
+  ∑ b, ∑ s ∈ attainable (Fin.take j.castSucc j.castSucc.is_le W) with Crosses W t j s b,
+    scoreMass p (Fin.take j.castSucc j.castSucc.is_le W) s * p b
 
 open scoped Classical in
 private lemma crossingMass_eq_words (p : α → ℝ) (W : Fin m → α → ℝ) (t : ℝ) (j : Fin m) :
     crossingMass p W t j = ∑ b, ∑ u,
-      if Crosses W t j (score (takeCols W j.castSucc) u) b then bgLik p u * p b else 0 := by
+      if Crosses W t j (score (Fin.take j.castSucc j.castSucc.is_le W) u) b
+        then bgLik p u * p b else 0 := by
   classical
   unfold crossingMass
   refine sum_congr rfl fun b _ => ?_
-  let V := takeCols W j.castSucc
+  let V := Fin.take j.castSucc j.castSucc.is_le W
   let S := (attainable V).filter (fun s => Crosses W t j s b)
   change ∑ s ∈ S, scoreMass p V s * p b = _
   simp only [scoreMass, sum_mul]
@@ -224,39 +228,40 @@ private lemma crossingMass_eq_words (p : α → ℝ) (W : Fin m → α → ℝ) 
   have hu : score V u ∈ attainable V := mem_image_of_mem (score V) (mem_univ u)
   simp only [S, mem_filter, hu, true_and, V]
 
--- The probability that the letters seen at cut `k` already guarantee the threshold.
+-- Weight of the prefixes at cut `k` that already guarantee the threshold.
 private noncomputable def guaranteed (p : α → ℝ) (W : Fin m → α → ℝ) (t : ℝ)
-    (k : Fin (m + 1)) : ℝ := tail p (takeCols W k) (t - worst W (remaining k))
+    (k : Fin (m + 1)) : ℝ := tail p (Fin.take k k.is_le W) (t - worst W (remaining k))
 
 omit [Nonempty α] in
 private lemma tail_snoc (p : α → ℝ) (W : Fin m → α → ℝ) (z : ℝ) (j : Fin m) :
-    tail p (takeCols W j.succ) z = ∑ b, ∑ u : Fin j.val → α,
-      if z ≤ score (takeCols W j.castSucc) u + W j b then bgLik p u * p b else 0 := by
+    tail p (Fin.take j.succ j.succ.is_le W) z = ∑ b, ∑ u : Fin j.val → α,
+      if z ≤ score (Fin.take j.castSucc j.castSucc.is_le W) u + W j b
+        then bgLik p u * p b else 0 := by
   classical
   rw [tail, sum_filter]
   let f (w : Fin (j.val + 1) → α) :=
-    if z ≤ score (takeCols W j.succ) w then bgLik p w else 0
+    if z ≤ score (Fin.take j.succ j.succ.is_le W) w then bgLik p w else 0
   change ∑ w, f w = _
   rw [← (Fin.snocEquiv (fun _ : Fin (j.val + 1) => α)).sum_comp f, Fintype.sum_prod_type]
   refine sum_congr rfl fun b _ => sum_congr rfl fun u _ => ?_
-  change (if z ≤ score (takeCols W j.succ) (Fin.snoc u b) then bgLik p (Fin.snoc u b) else 0) = _
   let v := Fin.snoc (α := fun _ : Fin (j.val + 1) => α) u b
-  have hs : score (takeCols W j.succ) v = score (takeCols W j.castSucc) u + W j b := by
-    calc _ = (∑ i : Fin j.val, takeCols W j.succ i.castSucc (v i.castSucc)) +
-        takeCols W j.succ (Fin.last _) (v (Fin.last _)) :=
-          Fin.sum_univ_castSucc (fun i => takeCols W j.succ i (v i))
+  have hs : score (Fin.take j.succ j.succ.is_le W) v =
+      score (Fin.take j.castSucc j.castSucc.is_le W) u + W j b := by
+    calc _ = (∑ i : Fin j.val, Fin.take j.succ j.succ.is_le W i.castSucc (v i.castSucc)) +
+        Fin.take j.succ j.succ.is_le W (Fin.last _) (v (Fin.last _)) :=
+          Fin.sum_univ_castSucc (fun i => Fin.take j.succ j.succ.is_le W i (v i))
       _ = _ := by simp only [v, Fin.snoc_castSucc, Fin.snoc_last]; rfl
   have hp : bgLik p v = bgLik p u * p b := by
     calc _ = (∏ i : Fin j.val, p (v i.castSucc)) * p (v (Fin.last _)) :=
             Fin.prod_univ_castSucc (fun i => p (v i))
       _ = _ := by simp only [v, Fin.snoc_castSucc, Fin.snoc_last]; rfl
-  change (if z ≤ score (takeCols W j.succ) v then bgLik p v else 0) = _
+  change (if z ≤ score (Fin.take j.succ j.succ.is_le W) v then bgLik p v else 0) = _
   rw [hs, hp]
 
 private lemma guaranteed_step {p : α → ℝ} (hp : IsDist p) (W : Fin m → α → ℝ) (t : ℝ)
     (j : Fin m) : guaranteed p W t j.succ = guaranteed p W t j.castSucc + crossingMass p W t j := by
   classical
-  let V := takeCols W j.castSucc
+  let V := Fin.take j.castSucc j.castSucc.is_le W
   let z := t - worst W (remaining j.castSucc)
   have hprev : guaranteed p W t j.castSucc = ∑ b, ∑ u,
       if z ≤ score V u then bgLik p u * p b else 0 := by
@@ -278,17 +283,18 @@ private lemma guaranteed_step {p : α → ℝ} (hp : IsDist p) (W : Fin m → α
   · simp only [Crosses, ← show z = t - worst W (remaining j.castSucc) from rfl,
       lt_of_not_ge h, true_and, h, ite_false, zero_add]
 
-/-- **Good-word decomposition of the PWM p-value** (Lemma 5). At the first guarantee,
-charge the mass of the previous score fiber times the probability of its next letter.
-The strict hypothesis excludes words for which the empty prefix already guarantees success. -/
+/-- **Good-word decomposition of the PWM p-value** (Lemma 5). For i.i.d. letters with law `p`
+satisfying `IsDist p` and threshold above the full worst score, the tail probability is the
+sum of first-crossing masses: each prior score fiber contributes its mass times the probability
+of the crossing letter. -/
 theorem tail_eq_sum_crossingMass {p : α → ℝ} (hp : IsDist p) (W : Fin m → α → ℝ) {t : ℝ}
     (ht : worst W univ < t) : tail p W t = ∑ j, crossingMass p W t j := by
   let G := guaranteed p W t
   have h0 : G 0 = 0 := by
-    change tail p (takeCols W 0) (t - worst W (remaining 0)) = 0
+    change tail p (Fin.take 0 (Nat.zero_le m) W) (t - worst W (remaining 0)) = 0
     rw [remaining_zero, tail, sum_filter]
     refine sum_eq_zero fun u _ => ite_eq_right ?_
-    have hs : score (takeCols W 0) u = 0 := by
+    have hs : score (Fin.take 0 (Nat.zero_le m) W) u = 0 := by
       change (∑ i : Fin 0, _) = 0
       simp
     linarith
@@ -312,11 +318,12 @@ end Distribution
 
 /-- If a word finishes in the target interval, its prefix score lies in the lookahead
 interval (Lemma 2). The converse need not hold: attainable suffix scores can have gaps. -/
-theorem prefix_score_bounds (W : Fin m → α → ℝ) (w : Fin m → α) (k : Fin (m + 1))
+theorem score_take_mem_Icc (W : Fin m → α → ℝ) (w : Fin m → α) (k : Fin (m + 1))
     {a b : ℝ} (hw : score W w ∈ Set.Icc a b) :
-    score (takeCols W k) (takeCols w k) ∈
+    score (Fin.take k k.is_le W) (Fin.take k k.is_le w) ∈
       Set.Icc (a - best W (remaining k)) (b - worst W (remaining k)) := by
-  let U (i : Fin (m + 1)) := score (takeCols W i) (takeCols w i) + best W (remaining i)
+  let U (i : Fin (m + 1)) :=
+    score (Fin.take i i.is_le W) (Fin.take i i.is_le w) + best W (remaining i)
   have hU : Antitone U := by
     refine Fin.antitone_iff_succ_le.mpr fun j => ?_
     simp only [U, score_take_step, best_step W j]
@@ -332,8 +339,8 @@ theorem prefix_score_bounds (W : Fin m → α → ℝ) (w : Fin m → α) (k : F
   exact ⟨sub_le_iff_le_add.mpr (hw.1.trans lo), le_sub_iff_add_le.mpr (hi.trans hw.2)⟩
 
 omit [Nonempty α] in
-/-- Reindexing columns preserves each score fiber's total mass (Lemma 6). The common
-background `p` is essential: the same reindexing also preserves the word likelihood. -/
+/-- Reindexing columns preserves each score fiber's total weight (Lemma 6). Using the same
+letter weights `p` at every position preserves the product weight under reindexing. -/
 theorem scoreMass_perm (p : α → ℝ) (W : Fin m → α → ℝ) (π : Equiv.Perm (Fin m)) (s : ℝ) :
     scoreMass p (W ∘ π) s = scoreMass p W s := by
   classical
@@ -374,8 +381,8 @@ theorem totalRangeWidth_eq (W : Fin m → α → ℝ) (a b : ℝ) :
   have hs : univ.filter (· < j) = Iio j := by ext; simp
   simp [hs, Fin.card_Iio, nsmul_eq_mul]
 
-/-- **Descending spreads minimize total range width** among column permutations (Lemma 7).
-Ties need no tie-break rule. -/
+/-- **Descending spreads minimize total range width** for a target interval `a ≤ b` (Lemma 7).
+Ties need no tie-break rule. The endpoint-difference inequality holds for any `a`, `b`. -/
 theorem totalRangeWidth_le_perm (W : Fin m → α → ℝ) (a b : ℝ)
     (hs : Antitone (fun j => spread (W j))) (π : Equiv.Perm (Fin m)) :
     totalRangeWidth W a b ≤ totalRangeWidth (W ∘ π) a b := by
