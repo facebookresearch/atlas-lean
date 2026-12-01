@@ -16,7 +16,7 @@ exact for unclustered graphs (where it reproduces Eq. 12) and approximate for cl
 
 ## Depends on
 
-- [Epidemic percolation network for SIR epidemics](../epidemics-on-networks/kenah-robins-epidemic-percolation-network-exact-isomorphism-of-network.md)
+- [Epidemic percolation network for SIR epidemics](epidemics-on-random-graphs/kenah-robins-epidemic-percolation-network-exact-isomorphism-of-network.md)
 
 ## Expansion
 

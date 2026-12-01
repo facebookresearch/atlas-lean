@@ -27,6 +27,3 @@ Compartmental, renewal and branching-process models of infectious disease transm
 - [Relapsing malaria transmission models](relapsing-malaria-transmission-models/README.md)
 - [Schistosomiasis transmission models](schistosomiasis-transmission-models/README.md)
 - [Vector maturation delay in plant disease models](vector-maturation-delay-in-plant-disease-models/README.md)
-- [Compartmental models, interventions and reproduction numbers](compartmental-models-and-reproduction-numbers/README.md)
-- [Stochastic, network, spatial, airborne and vector-borne transmission](stochastic-network-spatial-and-vector-models/README.md)
-- [Epidemic inference and surveillance](epidemic-inference-and-surveillance/README.md)

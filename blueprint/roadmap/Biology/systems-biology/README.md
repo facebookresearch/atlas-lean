@@ -28,7 +28,6 @@ Dynamics of biochemical reaction networks and gene regulatory circuits: mass-act
 - [Nucleated polymerization models of prion strains](nucleated-polymerization-models-of-prion-strains/README.md)
 - [Structured cell-cycle models](structured-cell-cycle-models/README.md)
 - [Cell and tissue dynamics](cell-and-tissue-dynamics/README.md)
-- [Metabolic networks, molecular biophysics and model selection](metabolism-biophysics-and-model-selection/README.md)
 
 ## Further mathematical reading
 
