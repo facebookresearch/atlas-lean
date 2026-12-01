@@ -19,6 +19,7 @@ public import MathlibExt.Combinatorics.Enumerative.CatalanWordsCapacity
 public import MathlibExt.Combinatorics.Enumerative.SmoothPlateauAreaDist
 public import MathlibExt.NumberTheory.TrinomialCoefficient
 public import MathlibExt.Combinatorics.Enumerative.RestrictedSmoothWordCount
+public import MathlibExt.Combinatorics.Enumerative.CatalanGrowthAreaGenFun
 
 namespace MetaMathlibExt
 
@@ -100,56 +101,6 @@ public theorem card_catalanWords_four_smoothWords_four :
       (restrictedSmoothWords 4).card = 7 := by
   decide
 
-/-- **Denominator polynomials for the area of words with unit-bounded rises.** The polynomials
-$d_j(x; q)$, viewed as formal power series in $x$ over $\mathbb{Z}[q]$, are defined by $d_0 = 1$,
-$d_1 = 1 - xq$, $d_2 = 1 - xq - xq^2$ and
-$d_j = (1 - xq^j)\, d_{j-1} - x^2 q^{2j-1} d_{j-3}$ for $j \ge 3$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 3, recurrence (4). -/
-public noncomputable def catalanGrowthDen : ℕ → PowerSeries ℤ[X]
-  | 0 => 1
-  | 1 => 1 - PowerSeries.C X * PowerSeries.X
-  | 2 => 1 - PowerSeries.C X * PowerSeries.X - PowerSeries.C (X ^ 2) * PowerSeries.X
-  | j + 3 => (1 - PowerSeries.C (X ^ (j + 3)) * PowerSeries.X) * catalanGrowthDen (j + 2) -
-      PowerSeries.C (X ^ (2 * j + 5)) * PowerSeries.X ^ 2 * catalanGrowthDen j
-
-/-- **The area denominators have constant term one.** For every $j \ge 0$, the power series
-$d_j(x; q)$ in $x$ over $\mathbb{Z}[q]$ defined by $d_0 = 1$, $d_1 = 1 - xq$, $d_2 = 1 - xq - xq^2$
-and $d_j = (1 - xq^j) d_{j-1} - x^2 q^{2j-1} d_{j-3}$ for $j \ge 3$ has constant term $1$.
-
-Consequently every $d_j(x; q)$ is invertible as a power series in $x$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 3, recurrence (4). -/
-public theorem constantCoeff_catalanGrowthDen :
-    ∀ j, PowerSeries.constantCoeff (catalanGrowthDen j) = 1
-  | 0 => by simp [catalanGrowthDen]
-  | 1 => by simp [catalanGrowthDen]
-  | 2 => by simp [catalanGrowthDen]
-  | j + 3 => by
-    simp [catalanGrowthDen, constantCoeff_catalanGrowthDen (j + 2)]
-
-/-- **Area generating function of words with unit-bounded rises, by first letter.** For natural
-numbers $i$ and $j$ with $1 \le i \le j$ and for $n \ge 0$, let $c(n, j, i; q) \in \mathbb{Z}[q]$
-be the area distribution of the words of length $n$ with letters in $\{1, \dots, j\}$, each letter
-at most one more than the letter before it, that begin with $i$ and end with $j$: the sum of
-$q^{\mathrm{area}(w)}$ over these words $w$, where $\mathrm{area}(w)$ is the sum of the letters
-of $w$. Let $d_0, d_1, \dots$ be the power series in $x$ over $\mathbb{Z}[q]$ defined by
-$d_0 = 1$, $d_1 = 1 - xq$, $d_2 = 1 - xq - xq^2$ and
-$d_k = (1 - xq^k)\, d_{k-1} - x^2 q^{2k-1} d_{k-3}$ for $k \ge 3$; each $d_k$ has constant term
-$1$, so it is invertible. Then, as formal power series in $x$ over $\mathbb{Z}[q]$,
-$$\sum_{n \ge 0} c(n, j, i; q)\, x^n =
-x^{j-i+1} q^{\binom{j+1}{2} - \binom{i}{2}}\, \frac{d_{i-1}(x; q)}{d_j(x; q)}.$$
-
-The term for $n = 0$ is zero, since there are no words of length $0$ that end with $j$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 3 (`integers-2025-A5-lem-3`). -/
-public theorem_wanted catalanGrowthAreaDist_genFun (j i : ℕ) (hi : 1 ≤ i) (hij : i ≤ j) :
-    PowerSeries.mk (fun n => catalanGrowthAreaDist n j i) =
-      PowerSeries.C (X ^ ((j + 1).choose 2 - i.choose 2)) * PowerSeries.X ^ (j - i + 1) *
-        catalanGrowthDen (i - 1) * PowerSeries.invOfUnit (catalanGrowthDen j) 1
 
 /-- **Area generating function of words with unit-bounded rises ending in their maximum.** For
 natural numbers $n$ and $j$, let $\mathcal{C}_{n,j}$ be the set of words $w = w_1 \cdots w_n$ with
@@ -310,22 +261,6 @@ public theorem_wanted catalanWords_capacity_subleading_coeff (n : ℕ) (hn : 4 �
       if n = 4 then 13 else if n = 5 then 7 else if n = 6 then 8
       else if n % 3 = 0 then 2 * (n / 3 : ℕ) else if n % 3 = 1 then (n / 3 : ℕ) + 1
       else (n / 3 : ℕ) + 2
-
-/-- **Catalan words of capacity zero.** Let $F_k$ be the Fibonacci numbers, with $F_0 = 0$ and
-$F_1 = 1$. For $n \ge 1$, let $a(n, 1; q)$ be the capacity distribution on Catalan words of length
-$n$ ending in $1$, and let $a(n; q) = \sum_{w \in \mathcal{A}_n} q^{\operatorname{cap}(w)}$ be the
-capacity distribution on the set $\mathcal{A}_n$ of all Catalan words of length $n$. Then
-$a(n, 1; 0)$, the number of Catalan words of length $n$ ending in $1$ with capacity $0$, is $1$ if
-$n = 1$ and $F_{2n-3}$ if $n \ge 2$, and $a(n; 0)$, the number of Catalan words of length $n$ with
-capacity $0$, is $F_{2n-1}$.
-
-The value $1$ for $n = 1$ is $F_{2n-3}$ under the convention $F_{-1} = 1$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Theorem 3 (`integers-2025-A5-thm-3`). -/
-public theorem_wanted catalanWords_zero_capacity_count (n : ℕ) (hn : 1 ≤ n) :
-    (catalanCapacityDist n 1).eval 0 = ((if n = 1 then 1 else Nat.fib (2 * n - 3) : ℕ) : ℤ) ∧
-      (capacityDist (catalanWords n)).eval 0 = (Nat.fib (2 * n - 1) : ℤ)
 
 /-- **Area polynomial of restricted smooth words between two top letters.** For natural numbers
 $m$ and $j$, let $\mathcal{T}^*_{m,j}$ be the set of words $w = w_1 \cdots w_m$ over
