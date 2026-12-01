@@ -14,3 +14,7 @@
 - [Public-key quantum money from hidden subspaces relative to a classical oracle](hidden-subspace-money.md)
 - [Monogamy-of-entanglement property of coset states](coset-monogamy.md)
 - [Quantum copy-protection and the impossibility of general quantum obfuscation](quantum-copy-protection.md)
+
+The error rate that an intercept-resend eavesdropper induces in the BB84 key-distribution protocol, built on the same BB84 states.
+
+- [BB84 intercept-resend error rate](bb84-intercept-resend-error-rate/README.md)
