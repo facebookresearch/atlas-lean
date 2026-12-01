@@ -11,6 +11,7 @@ module
 public import MathlibExt.GameTheory.MechanismDesign.VirtualValuation
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 @[expose] public section
 
@@ -38,23 +39,77 @@ namespace MathlibExt.GameTheory.MechanismDesign.SingleParameter
 
 open Set MeasureTheory
 
-/-- The weighted integral of a value function `g` over the tail from `v` to `h`. -/
+/-- The integral of `g` weighted by the density `f`, over the tail from `v` to `h`. -/
 noncomputable def virtualTail (f g : ℝ → ℝ) (v h : ℝ) : ℝ := ∫ t in v..h, g t * f t
 
 /-- An ironed virtual value for a normalized positive density `f` on a nondegenerate interval
 `[0, h]` is nondecreasing there. Its density-weighted tail integral dominates the ordinary
 virtual-value integral, with equality at `0`. On the strict-gap set it is locally constant
-relative to `[0, h]`. The density and both density-weighted value functions must be interval
-integrable on `[0, h]`. -/
-def IsIronedVirtualValue (f : ℝ → ℝ) (h : ℝ) (hf : ∫ t in 0..h, f t = 1)
-    (bar : ℝ → ℝ) : Prop :=
-  0 < h ∧ (∀ t ∈ Icc 0 h, 0 < f t) ∧ IntervalIntegrable f volume 0 h ∧
-    IntervalIntegrable (fun t ↦ virtualValue f 0 h hf t * f t) volume 0 h ∧
-    IntervalIntegrable (fun t ↦ bar t * f t) volume 0 h ∧ MonotoneOn bar (Icc 0 h) ∧
-    (∀ v ∈ Icc 0 h, virtualTail f (virtualValue f 0 h hf) v h ≤ virtualTail f bar v h) ∧
-    virtualTail f bar 0 h = virtualTail f (virtualValue f 0 h hf) 0 h ∧
+relative to `[0, h]`. -/
+structure IsIronedVirtualValue (f : ℝ → ℝ) (h : ℝ) (hf : ∫ t in 0..h, f t = 1)
+    (bar : ℝ → ℝ) : Prop where
+  /-- The support is nondegenerate. -/
+  support_pos : 0 < h
+  /-- The density is positive throughout the support. -/
+  density_pos : ∀ t ∈ Icc 0 h, 0 < f t
+  /-- The ironed value is nondecreasing throughout the support. -/
+  monotoneOn : MonotoneOn bar (Icc 0 h)
+  /-- Every weighted tail integral weakly increases under ironing. -/
+  tail_le : ∀ v ∈ Icc 0 h, virtualTail f (virtualValue f 0 h hf) v h ≤ virtualTail f bar v h
+  /-- Ironing preserves the total weighted integral. -/
+  total_eq : virtualTail f bar 0 h = virtualTail f (virtualValue f 0 h hf) 0 h
+  /-- A strict tail gap forces local constancy relative to the support. -/
+  locally_constant :
     ∀ v ∈ Icc 0 h, virtualTail f (virtualValue f 0 h hf) v h < virtualTail f bar v h →
       ∃ ε > 0, ∀ t ∈ Icc 0 h, |t - v| < ε → bar t = bar v
+
+namespace IsIronedVirtualValue
+
+variable {f bar : ℝ → ℝ} {h : ℝ} {hf : ∫ t in 0..h, f t = 1}
+
+/-- Normalization implies that the density is interval integrable. -/
+theorem density_integrable (_ : IsIronedVirtualValue f h hf bar) :
+    IntervalIntegrable f volume 0 h :=
+  intervalIntegral.intervalIntegrable_of_integral_ne_zero (by rw [hf]; exact one_ne_zero)
+
+/-- The ordinary virtual value weighted by the density is interval integrable. -/
+theorem virtual_mul_density_integrable (hh : 0 ≤ h) (hpos : ∀ t ∈ Icc 0 h, 0 < f t) :
+    IntervalIntegrable (fun t ↦ virtualValue f 0 h hf t * f t) volume 0 h := by
+  have hf' : IntervalIntegrable f volume 0 h :=
+    intervalIntegral.intervalIntegrable_of_integral_ne_zero (by rw [hf]; exact one_ne_zero)
+  have hi : IntegrableOn f (uIcc 0 h) := by
+    rw [uIcc_of_le hh, ← intervalIntegrable_iff_integrableOn_Icc_of_le hh]
+    exact hf'
+  have hc := intervalIntegral.continuousOn_primitive_interval hi
+  have hg : IntervalIntegrable (fun t : ℝ ↦ f t * t) volume 0 h :=
+    hf'.mul_continuousOn continuous_id.continuousOn
+  have hp : IntervalIntegrable (fun t : ℝ ↦ 1 - ∫ s in 0..t, f s) volume 0 h :=
+    (continuousOn_const.sub hc).intervalIntegrable
+  refine (hg.sub hp).congr_uIoo ?_
+  rw [uIoo_of_le hh]
+  intro t ht
+  change f t * t - (1 - ∫ s in 0..t, f s) = virtualValue f 0 h hf t * f t
+  rw [virtualValue_mul_density hf (hpos t (Ioo_subset_Icc_self ht)).ne', mul_comm (f t)]
+
+/-- The ironed virtual value weighted by the density is interval integrable. -/
+theorem ironed_mul_density_integrable (H : IsIronedVirtualValue f h hf bar) :
+    IntervalIntegrable (fun t ↦ bar t * f t) volume 0 h := by
+  have hh := H.support_pos.le
+  have hm : IntervalIntegrable bar volume 0 h := by
+    apply MonotoneOn.intervalIntegrable
+    simpa only [uIcc_of_le hh] using H.monotoneOn
+  have hb := (intervalIntegrable_iff_integrableOn_Icc_of_le hh).mp hm
+  have hd := (intervalIntegrable_iff_integrableOn_Icc_of_le hh).mp H.density_integrable
+  refine (intervalIntegrable_iff_integrableOn_Icc_of_le hh).mpr
+    (hd.bdd_mul hb.aestronglyMeasurable (c := max |bar 0| |bar h|) ?_)
+  filter_upwards [ae_restrict_mem (μ := volume) (measurableSet_Icc (a := (0 : ℝ)) (b := h))]
+    with t ht
+  rw [Real.norm_eq_abs, abs_le]
+  exact ⟨(neg_le_neg (le_max_left _ _)).trans
+      ((neg_abs_le (bar 0)).trans (H.monotoneOn ⟨le_rfl, hh⟩ ht ht.1)),
+    (H.monotoneOn ht ⟨hh, le_rfl⟩ ht.2).trans ((le_abs_self _).trans (le_max_right _ _))⟩
+
+end IsIronedVirtualValue
 
 /-- A distribution supported on `n + 1` distinct values, in strictly increasing order.
 Each listed value has positive probability and the probabilities sum to one. -/
@@ -124,10 +179,14 @@ end FiniteValuePrior
 
 /-- The least concave majorant of `R` on `[0, 1]` is a concave upper bound that is
 pointwise below every concave upper bound on that interval. -/
-def IsLeastConcaveMajorant (R C : ℝ → ℝ) : Prop :=
-  ConcaveOn ℝ (Icc 0 1) C ∧ (∀ q ∈ Icc 0 1, R q ≤ C q) ∧
-    ∀ D : ℝ → ℝ, ConcaveOn ℝ (Icc 0 1) D → (∀ q ∈ Icc 0 1, R q ≤ D q) →
-      ∀ q ∈ Icc 0 1, C q ≤ D q
+structure IsLeastConcaveMajorant (R C : ℝ → ℝ) : Prop where
+  /-- The majorant is concave on the quantile interval. -/
+  concaveOn : ConcaveOn ℝ (Icc 0 1) C
+  /-- The majorant lies above the revenue curve. -/
+  le_majorant : ∀ q ∈ Icc 0 1, R q ≤ C q
+  /-- Every concave majorant lies above this one. -/
+  least : ∀ D : ℝ → ℝ, ConcaveOn ℝ (Icc 0 1) D → (∀ q ∈ Icc 0 1, R q ≤ D q) →
+    ∀ q ∈ Icc 0 1, C q ≤ D q
 
 /-- A concave curve is its own least concave majorant. -/
 theorem IsLeastConcaveMajorant.self {R : ℝ → ℝ} (hR : ConcaveOn ℝ (Icc 0 1) R) :
