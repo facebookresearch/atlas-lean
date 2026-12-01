@@ -12,6 +12,7 @@ There exists one such program and bounds for every rational $A,b$ and objective 
 
 - [Strongly polynomial feasibility](linear-programming-feasibility/strongly-polynomial-feasibility-on-a-scalar-address-ram.md)
 - Reduce optimization and certificate production to feasibility without losing either the instruction or scalar-size bound, and certify outputs in all three cases.
+- [Farkas certificates for linear rational arithmetic](../decision-procedures/satisfiability-modulo-theories/farkas-certificates-for-linear-rational.md)
 
 ## Expansion
 
