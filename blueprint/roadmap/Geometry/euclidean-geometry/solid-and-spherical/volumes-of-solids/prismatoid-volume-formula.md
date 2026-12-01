@@ -12,7 +12,9 @@ For the decomposition proof, choose an interior point of the midsection and join
 
 ## Depends on
 
-None. The statement uses only a convex polytope, its vertices and the areas of its sections by horizontal planes.
+- [Convex polytope](../../../discrete-geometry/part-01/platonic-solids-and-regular-polytopes/convex-polytope.md): the polytope $P$ and its vertices.
+
+The areas of its sections by horizontal planes are defined in the statement.
 
 ## Proof depends on
 

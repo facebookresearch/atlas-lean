@@ -6,7 +6,9 @@ By Alexandrov's uniqueness theorem the polytope $P$ is unique up to an isometry 
 
 ## Depends on
 
-None. Abstract polyhedral surfaces, their curvature and intrinsic convexity are defined in the statement; the definitions a formal statement needs are listed under Expansion.
+- [Convex polytope](../../../discrete-geometry/part-01/platonic-solids-and-regular-polytopes/convex-polytope.md): the polytope $P$.
+
+Abstract polyhedral surfaces, their curvature and intrinsic convexity are defined in the statement; the definitions a formal statement needs are listed under Expansion.
 
 ## Proof depends on
 

@@ -14,7 +14,9 @@ Each element $g \ne I$ of a finite group $G$ of rotations fixes exactly two unit
 
 ## Depends on
 
-None. The groups $C_n$, $D_n$, $T$, $O$ and $I$ are defined in the statement.
+- [Regular convex polytope](../../../discrete-geometry/part-01/platonic-solids-and-regular-polytopes/is-regular.md): the regular tetrahedron, octahedron and icosahedron.
+
+The groups $C_n$, $D_n$, $T$, $O$ and $I$ are defined in the statement.
 
 ## Proof depends on
 

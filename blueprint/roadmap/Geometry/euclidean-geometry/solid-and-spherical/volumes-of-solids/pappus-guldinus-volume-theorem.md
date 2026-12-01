@@ -4,10 +4,10 @@ Let $0 < a < b$ and let $f, g : [a,b] \to \mathbb{R}$ be continuous functions wi
 
 $$
 F = \{(x,z) \in \mathbb{R}^2 : a \le x \le b,\ g(x) \le z \le f(x)\},
-\qquad A = \int_a^b (f(x)-g(x))\,dx > 0.
+\qquad A = \int_a^b (f(x)-g(x))\,dx.
 $$
 
-Here $A$ is the area of $F$. The distance from its constant-density centroid to the $z$-axis is
+Here $A$ is the area of $F$; assume $A > 0$. The distance from its constant-density centroid to the $z$-axis is
 
 $$
 \bar{x} = \frac{1}{A}\int_a^b x(f(x)-g(x))\,dx.
