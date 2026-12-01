@@ -37,7 +37,8 @@ lemma rankinConvolutionCont_eq (hN : 0 < N) (hk : 1 ≤ k)
       LSeries (fun n => (qExpansion 1 f).coeff n * starRingEnd ℂ ((qExpansion 1 g).coeff n))
         (s + k - 1) := by
   have h := RankinGamma1.rankinConvolutionCont_eq hN hk
-    (CuspForm.restrict (gamma1_le_gamma0 N) f) (CuspForm.restrict (gamma1_le_gamma0 N) g)
+    (CuspForm.restrict (mapGL_Gamma1_le_mapGL_Gamma0 N) f)
+    (CuspForm.restrict (mapGL_Gamma1_le_mapGL_Gamma0 N) g)
     (by simpa only [CuspForm.coe_restrict] using rankinInvariant_restrict f g) hs
   simp only [CuspForm.coe_restrict] at h
   exact h
@@ -47,7 +48,8 @@ lemma differentiable_rankinEpsteinIntegral (hN : 0 < N)
     (f g : CuspForm (CongruenceSubgroup.Gamma0 N) k) {d : ℕ} (hd : d ∣ N) :
     Differentiable ℂ (rankinEpsteinIntegral f g d) := by
   have h := RankinGamma1.differentiable_rankinEpsteinIntegral hN
-    (CuspForm.restrict (gamma1_le_gamma0 N) f) (CuspForm.restrict (gamma1_le_gamma0 N) g)
+    (CuspForm.restrict (mapGL_Gamma1_le_mapGL_Gamma0 N) f)
+    (CuspForm.restrict (mapGL_Gamma1_le_mapGL_Gamma0 N) g)
     (by simpa only [CuspForm.coe_restrict] using rankinInvariant_restrict f g) hd
   simp only [CuspForm.coe_restrict] at h
   exact h
@@ -56,7 +58,8 @@ lemma analyticAt_rankinConvolutionCont (hN : 0 < N)
     (f g : CuspForm (CongruenceSubgroup.Gamma0 N) k) {s : ℂ} (hs : s ≠ 1) :
     AnalyticAt ℂ (rankinConvolutionCont N f g) s := by
   have h := RankinGamma1.analyticAt_rankinConvolutionCont hN
-    (CuspForm.restrict (gamma1_le_gamma0 N) f) (CuspForm.restrict (gamma1_le_gamma0 N) g)
+    (CuspForm.restrict (mapGL_Gamma1_le_mapGL_Gamma0 N) f)
+    (CuspForm.restrict (mapGL_Gamma1_le_mapGL_Gamma0 N) g)
     (by simpa only [CuspForm.coe_restrict] using rankinInvariant_restrict f g) hs
   simp only [CuspForm.coe_restrict] at h
   exact h
@@ -68,7 +71,8 @@ lemma tendsto_sub_one_mul_rankinConvolutionCont (hN : 0 < N) (hk : 1 ≤ k)
       (𝓝 (((2 * π ^ 2 * (4 * π) ^ (k - 1) * N.totient / (N ^ 2 * ((k - 1).toNat).factorial) :
         ℝ) : ℂ) * rankinPetersson f g)) := by
   have h := RankinGamma1.tendsto_sub_one_mul_rankinConvolutionCont hN hk
-    (CuspForm.restrict (gamma1_le_gamma0 N) f) (CuspForm.restrict (gamma1_le_gamma0 N) g)
+    (CuspForm.restrict (mapGL_Gamma1_le_mapGL_Gamma0 N) f)
+    (CuspForm.restrict (mapGL_Gamma1_le_mapGL_Gamma0 N) g)
     (by simpa only [CuspForm.coe_restrict] using rankinInvariant_restrict f g)
   simp only [CuspForm.coe_restrict] at h
   exact h
@@ -79,7 +83,8 @@ lemma rankinConvolutionCont_entire_iff (hN : 0 < N) (hk : 1 ≤ k)
     (∃ G : ℂ → ℂ, Differentiable ℂ G ∧ ∀ s, s ≠ 1 → G s = rankinConvolutionCont N f g s) ↔
       rankinPetersson f g = 0 := by
   have h := RankinGamma1.rankinConvolutionCont_entire_iff hN hk
-    (CuspForm.restrict (gamma1_le_gamma0 N) f) (CuspForm.restrict (gamma1_le_gamma0 N) g)
+    (CuspForm.restrict (mapGL_Gamma1_le_mapGL_Gamma0 N) f)
+    (CuspForm.restrict (mapGL_Gamma1_le_mapGL_Gamma0 N) g)
     (by simpa only [CuspForm.coe_restrict] using rankinInvariant_restrict f g)
   simp only [CuspForm.coe_restrict] at h
   exact h
@@ -115,7 +120,8 @@ theorem rankin_convolution_continuation [NeZero N] (hk : 1 ≤ k)
     (f ≠ 0 → (rankinPetersson f f).im = 0 ∧ 0 < (rankinPetersson f f).re) := by
   have hN : 0 < N := Nat.pos_of_neZero N
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := RankinGamma1.rankin_convolution_continuation hk
-    (CuspForm.restrict (gamma1_le_gamma0 N) f) (CuspForm.restrict (gamma1_le_gamma0 N) g)
+    (CuspForm.restrict (mapGL_Gamma1_le_mapGL_Gamma0 N) f)
+    (CuspForm.restrict (mapGL_Gamma1_le_mapGL_Gamma0 N) g)
     (by simpa only [CuspForm.coe_restrict] using rankinInvariant_restrict f g)
   simp only [CuspForm.coe_restrict] at h1 h2 h3 h4 h5 h6
   exact ⟨h1, h2, h3, h4, h5, h6, rankinPetersson_eq f g, fun hf => ⟨(by
