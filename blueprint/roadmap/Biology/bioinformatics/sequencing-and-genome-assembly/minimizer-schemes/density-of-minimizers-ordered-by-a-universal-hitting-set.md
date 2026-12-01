@@ -2,7 +2,7 @@
 
 Let $G_k$ be the de Bruijn graph of order $k$ over an alphabet of size $\sigma$ (vertices are $k$-mers, edges are $(k+1)$-mers). A *universal hitting set* $U_{k,w}$ is a set of $k$-mers such that every string of length $w+k-1$, equivalently every walk of $w$ vertices in $G_k$, contains an element of $U_{k,w}$. The order $<_{U}$ puts every element of $U_{k,w}$ before every $k$-mer outside it (lexicographic order inside each part), so the minimizer of any window of $w$ consecutive $k$-mers lies in $U_{k,w}$. The *sparsity* $SP(U_{k,w})$ is the proportion of windows of $w+1$ consecutive $k$-mers that contain exactly one element of $U_{k,w}$. The *density* $d$ of a minimizer scheme is the limit, as $|S| \to \infty$, of the expected fraction of $k$-mer positions selected in a uniformly random string $S$ (equivalently, the probability that a random window of $w+1$ consecutive $k$-mers is charged, Marçais et al. Section 3.4, Eq. (10)), and its *density factor* is $df = (w+1)\,d$.
 
-**Theorem.** Assume that whenever a window of $w+1$ consecutive $k$-mers contains $j \ge 1$ elements of $U_{k,w}$, each of them is equally likely to be the smallest. Then the minimizer scheme with order $<_U$ has density factor
+**Theorem.** Assume that whenever a window of $w+1$ consecutive $k$-mers contains $j \ge 1$ elements of $U_{k,w}$, each of them is equally likely to be the smallest, and that for $j \ge 2$ their positions are uniformly distributed over the $\binom{w+1}{j}$ placements, so that the first and the last $k$-mer of the window each lie in $U_{k,w}$ with probability $j/(w+1)$. Then the minimizer scheme with order $<_U$ has density factor
 
 $$df = 2\bigl(1 - SP(U_{k,w})\bigr). \tag{3}$$
 
@@ -10,7 +10,7 @@ $$df = 2\bigl(1 - SP(U_{k,w})\bigr). \tag{3}$$
 
 $$U_{k,w} = \bigl(V(G_k) \setminus C'\bigr) \cup \{c_i' : w \mid i\}$$
 
-is a universal hitting set with $SP(U_{k,w}) > 0$. Taking $C$ to be a Hamiltonian cycle of $G_{k-1}$ gives, for every $k$ and every $w \le 2(\sigma^{k-1}-1)$, a universal hitting set with positive sparsity; under the Theorem's equal-likelihood assumption, the minimizer scheme ordered by it has density factor strictly below $2$ by (3).
+is a universal hitting set with $SP(U_{k,w}) > 0$. Taking $C$ to be a Hamiltonian cycle of $G_{k-1}$ gives, for every $k$ with $\sigma^{k-1} > 3$ and every $w \le 2(\sigma^{k-1}-1)$, a universal hitting set with positive sparsity; under the Theorem's equal-likelihood assumption, the minimizer scheme ordered by it has density factor strictly below $2$ by (3).
 
 ## Depends on
 

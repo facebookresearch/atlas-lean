@@ -17,7 +17,7 @@ Then $C^* = \max_{P} \max_{Q} J(P, Q)$, and each partial maximum is explicit:
 
     $$P^*(x_i) = \frac{e^{D_i(Q)}}{\sum_{r=1}^{m} e^{D_r(Q)}}, \qquad D_i(Q) = \int_{\mathbb R^d} P(y \mid x_i) \ln Q(x_i \mid y)\, dy .$$
 
-**Algorithm and convergence.** Alternate $Q^{(k)} = Q^*(\,\cdot\,; P^{(k)})$ and $P^{(k+1)} = P^*(\,\cdot\,; Q^{(k)})$, with capacity estimate $C^{(k)} = \sum_i P^{(k)}(x_i)\bigl(D_i(Q^{(k)}) - \ln P^{(k)}(x_i)\bigr)$. Then $P^{(k)} \to P^*$ and $C^{(k)} \to C^*$. In practice $D_i$ is estimated by averaging $\ln Q(x_i \mid y)$ over cells measured at dose $x_i$, and $Q$ by a multinomial logistic regression of the dose on the response vector; when $P(X)$ changes from $P^{(k-1)}$ to $P^{(k)}$ only the intercepts change,
+**Algorithm and convergence.** Alternate $Q^{(k)} = Q^*(\,\cdot\,; P^{(k)})$ and $P^{(k+1)} = P^*(\,\cdot\,; Q^{(k)})$, with capacity estimate $C^{(k)} = \sum_i P^{(k)}(x_i)\bigl(D_i(Q^{(k)}) - \ln P^{(k)}(x_i)\bigr)$. Then, for every initial $P^{(0)}$ with $P^{(0)}(x_i) > 0$ for all $i$, $C^{(k)} \to C^*$ and $P^{(k)}$ converges to a capacity-achieving input distribution. (The source allows an arbitrary $P^{(0)}$, but from $P^{(0)} = \delta_{x_1}$ one gets $Q^{(0)}(x_1 \mid y) = 1$, hence $P^{(k)} = \delta_{x_1}$ and $C^{(k)} = 0$ for all $k$.) In practice $D_i$ is estimated by averaging $\ln Q(x_i \mid y)$ over cells measured at dose $x_i$, and $Q$ by a multinomial logistic regression of the dose on the response vector; when $P(X)$ changes from $P^{(k-1)}$ to $P^{(k)}$ only the intercepts change,
 
 $$\alpha_i^{(k)} = \alpha_i^{(k-1)} + \ln\frac{P^{(k-1)}(x_m)}{P^{(k-1)}(x_i)} - \ln\frac{P^{(k)}(x_m)}{P^{(k)}(x_i)},$$
 

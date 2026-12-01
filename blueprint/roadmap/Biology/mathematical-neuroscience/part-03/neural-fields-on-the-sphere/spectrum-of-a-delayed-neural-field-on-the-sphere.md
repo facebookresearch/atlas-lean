@@ -15,7 +15,7 @@ posed for initial histories on $[-h, 0]$, $h = \max \tau$, in a space of Lipschi
 
     $$\sigma_p = \{\lambda \in \mathbb C : E_n(\lambda) = 0 \text{ for some } n \ge 0\}, \qquad E_n(\lambda) = \lambda + 1 - \kappa\, G_n(\lambda), \tag{21}$$
 
-    each root of $E_n$ having the $2n+1$ eigenfunctions $e^{\lambda t} Y_n^m(r)$, $m = -n, \dots, n$, with equal algebraic and geometric multiplicity. The essential spectrum is $\{-1\}$.
+    each root of $E_n$ having the $2n+1$ eigenfunctions $e^{\lambda t} Y_n^m(r)$, $m = -n, \dots, n$; algebraic and geometric multiplicity agree when $\lambda$ is a simple zero of every $E_{n'}$ that vanishes at it, while a zero of order $k$ of $E_n$ contributes $k(2n+1)$ to the algebraic and only $2n+1$ to the geometric multiplicity. The essential spectrum is $\{-1\}$.
     3. **Resolvent.** For $\mu \notin \sigma_p \cup \{-1\}$ and $y \in V$, the equation $(\mu+1)q(r) - \kappa \int_\Omega w(r \cdot r') e^{-\mu \tau(r \cdot r')} q(r')\, dr' = y(r)$ has a unique solution, with spherical-harmonic coefficients
 
     $$q_{nm} = \frac{y_{nm}}{\mu + 1 - \kappa\, G_n(\mu)} .$$

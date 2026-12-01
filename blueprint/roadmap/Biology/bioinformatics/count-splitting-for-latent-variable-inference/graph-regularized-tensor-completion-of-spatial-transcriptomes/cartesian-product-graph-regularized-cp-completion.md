@@ -16,7 +16,7 @@ $$\min_{A_p, A_y, A_x \ge 0} \ \frac12 \big\| \mathcal{M} \circledast (\mathcal{
 
     $$\operatorname{vec}(\hat{\mathcal T})^\top L_{(x,y,p)} \operatorname{vec}(\hat{\mathcal T}) = \mathbf{1}^\top\big( \Theta_p \circledast \Phi_y \circledast \Phi_x + \Phi_p \circledast \Theta_y \circledast \Phi_x + \Phi_p \circledast \Phi_y \circledast \Theta_x \big)\mathbf{1},$$
 
-    so the regularizer and its gradient $\partial J_2/\partial A_p = A_p(\Phi_x \circledast \Theta_y + \Phi_y \circledast \Theta_x) + L_p A_p (\Phi_x \circledast \Phi_y)$ cost $O\big(\sum_i (r^2 n_i + r\,|E_i|)\big)$ without forming the $n_p n_y n_x$-dimensional Laplacian.
+    so, with $J_2 := \frac12 \operatorname{vec}(\hat{\mathcal T})^\top L_{(x,y,p)} \operatorname{vec}(\hat{\mathcal T})$ and the objective $J = J_1 + \lambda J_2$ ($J_1$ the data term), the regularizer and its gradient $\partial J_2/\partial A_p = A_p(\Phi_x \circledast \Theta_y + \Phi_y \circledast \Theta_x) + L_p A_p (\Phi_x \circledast \Phi_y)$ cost $O\big(\sum_i (r^2 n_i + r\,|E_i|)\big)$ without forming the $n_p n_y n_x$-dimensional Laplacian.
 
 3. *(Multiplicative updates.)* Splitting each gradient into nonnegative parts, $\nabla = [\nabla]^+ - [\nabla]^-$ (data term: $[\cdot]^+ = (\mathcal M \circledast \hat{\mathcal T})_{(1)}(A_x \odot A_y)$, $[\cdot]^- = (\mathcal M \circledast \mathcal T)_{(1)}(A_x \odot A_y)$; regularizer: $D_i$ parts positive, $W_i$ parts negative), the update $[A_p]_{ab} \leftarrow [A_p]_{ab}\, [\nabla]^-_{ab} / [\nabla]^+_{ab}$ (and likewise for $A_y$, $A_x$) keeps the factors nonnegative and has the stationarity condition $[A_p]_{ab}\,(\partial J / \partial A_p)_{ab} = 0$ as its fixed points.
 

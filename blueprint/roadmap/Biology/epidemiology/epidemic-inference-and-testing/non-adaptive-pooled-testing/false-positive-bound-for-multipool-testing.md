@@ -6,7 +6,7 @@ Let a population of $N$ samples, a pool size $n$ and a multiplicity $k$ be given
 
 $$\frac{(1-\rho)\big(1 - (1-\rho)^{n-1}\big)^{k}}{\rho + (1-\rho)\big(1 - (1-\rho)^{n-1}\big)^{k}} .$$
 
-**Theorem.** Let $\rho \le \tfrac12$ and $0 < \epsilon_{\mathrm{fp}} < 1$. If
+**Theorem.** Let $n \ge 2$, $0 < \rho \le \tfrac12$ and $0 < \epsilon_{\mathrm{fp}} < 1$. If
 
 $$k \;\ge\; \frac{\ln\frac{\epsilon_{\mathrm{fp}}}{1-\epsilon_{\mathrm{fp}}} + \ln\frac{\rho}{1-\rho}}{\ln\big(1 - (1-\rho)^{n-1}\big)},$$
 

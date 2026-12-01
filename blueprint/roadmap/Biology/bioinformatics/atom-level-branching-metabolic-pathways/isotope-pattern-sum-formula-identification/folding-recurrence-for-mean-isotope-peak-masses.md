@@ -16,7 +16,7 @@ $$\tilde m_k = \frac{1}{r_k} \sum_{i=0}^{k} p_i\, q_{k-i}\, \bigl(m_i + m'_{k-i}
 
 Consequences:
 
-- for an element with two isotopes (H, C, N) and monoisotope probability $p$, $E_l$ has the binomial pattern $p_k = \binom{l}{k} p^{l-k} (1-p)^k$, computable for $k < K$ by the ratio recurrence $p_{k+1} = p_k \cdot \frac{l-k}{k+1} \cdot \frac{1-p}{p}$ in $O(K)$;
+- for a molecule $E_l$ made of $l$ atoms of a single element $E$ with two isotopes (H, C, N) and monoisotope probability $p$, $E_l$ has the binomial pattern $p_k = \binom{l}{k} p^{l-k} (1-p)^k$, computable for $k < K$ by the ratio recurrence $p_{k+1} = p_k \cdot \frac{l-k}{k+1} \cdot \frac{1-p}{p}$ in $O(K)$;
 - for elements with more isotopes (O, S), $E_l$ is obtained by repeated folding with a square-and-multiply scheme, in $O(K^2 \log l)$ time when each distribution is truncated to its first $K$ peaks;
 - a molecule over $n$ elements is the fold of its per-element patterns, in $O(n K^2)$ time, and the mean masses come at the same cost as the distribution itself.
 

@@ -1,6 +1,6 @@
 # Fisher separability of random points in high dimension
 
-**Definitions.** Let $(\cdot, \cdot)$ be the standard inner product on $\mathbb{R}^n$ and $0 \le \alpha < 1$. A point $x$ is **Fisher-separable** from a finite set $Y$ with threshold $\alpha$ if
+**Definitions.** Let $(\cdot, \cdot)$ be the standard inner product on $\mathbb{R}^n$ and $0 < \alpha < 1$. A point $x$ is **Fisher-separable** from a finite set $Y$ with threshold $\alpha$ if
 
 $$(x, y) \le \alpha\, (x, x) \quad \text{for all } y \in Y ,$$
 

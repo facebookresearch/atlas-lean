@@ -4,7 +4,7 @@
 
 $$\dot E = d_E(E_0 - E) - \beta E v, \qquad \dot E^* = \beta E v - d_{E^*} E^*, \qquad \dot v = \pi_v E^* - d_v v,$$
 
-with regeneration toward the uninfected level $E_0 > 0$ at rate $d_E$, infection rate $\beta$, infected-cell death rate $d_{E^*}$, virion production $\pi_v$ and clearance $d_v$. The nonnegative orthant is invariant and solutions enter the bounded set $\{E + E^* \le d_E E_0/\delta,\ v \le K\}$, $\delta = \min\{d_E, d_{E^*}\}$.
+with regeneration toward the uninfected level $E_0 > 0$ at rate $d_E$, infection rate $\beta$, infected-cell death rate $d_{E^*}$, virion production $\pi_v$ and clearance $d_v$. The nonnegative orthant is invariant and solutions enter the bounded set $\{E + E^* \le d_E E_0/\delta,\ v \le K\}$, $\delta = \min\{d_E, d_{E^*}\}$, $K = \pi_v d_E E_0/(\delta d_v)$.
 
 **Reproduction number and equilibria.** By the next-generation method,
 

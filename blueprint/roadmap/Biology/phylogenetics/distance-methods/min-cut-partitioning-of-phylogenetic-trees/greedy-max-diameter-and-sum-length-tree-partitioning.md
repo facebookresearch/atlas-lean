@@ -5,7 +5,7 @@ Let $T = (V, E)$ be an unrooted binary tree with nonnegative edge weights $w$, l
 - **max-diameter:** $f_T(S) = \max_{u, v \in S} d(u, v)$;
 - **sum-length:** $f_T(S) = \sum_{e \in \mathrm{edges}(T|_S)} w(e)$, the total branch length of the subtree spanned by $S$.
 
-**Algorithm (max-diameter).** Root $T$ arbitrarily at a node $o$. Set $B(v) = 0$ for every leaf. Visit internal nodes $u$ in post-order, with children $u_l, u_r$ and child-edge weights $w_l, w_r$:
+**Algorithm (max-diameter).** Root $T$ at a new node $o$ subdividing an arbitrary edge (its weight split into two nonnegative parts), so that every internal node has exactly two children. Set $B(v) = 0$ for every leaf. Visit internal nodes $u$ in post-order, with children $u_l, u_r$ and child-edge weights $w_l, w_r$:
 
 - if $B(u_l) + w_l + B(u_r) + w_r > \alpha$, cut the child edge with the larger value of $B(\cdot) + w_\cdot$ and set $B(u)$ to the smaller of $B(u_l) + w_l$ and $B(u_r) + w_r$;
 - otherwise set $B(u) = \max(B(u_l) + w_l, B(u_r) + w_r)$.

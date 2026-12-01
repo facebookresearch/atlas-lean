@@ -8,7 +8,7 @@ $$J(u) = \varphi\bigl(m_x(T), P_x(T), T\bigr) + \int_0^T \ell\bigl(m_x(t), P_x(t
 
     $$\dot m = A m + b + C\mu, \qquad \dot P = AP + PA^{\mathsf T} + CD^{\mathsf T} + DC^{\mathsf T}, \qquad \dot D = AD + C\Sigma,$$
 
-    with $m(0) = m_0$, $P(0) = P_0$, $D(0) = 0$, where $D = \mathbb E[(x - m)(\xi - \mu)^{\mathsf T}]$. Minimizing (15) is therefore exactly a deterministic optimal control problem in the augmented state $(m, P, D)$. It depends on the law of $\xi$ only through $\mu$ and $\Sigma$. If $x_0$ is deterministic, $P(t) = D(t)\Sigma^{-1}D(t)^{\mathsf T}$, and the state reduces to $(m, D)$ of dimension $n(p+1)$.
+    with $m(0) = m_0$, $P(0) = P_0$, $D(0) = 0$, where $D = \mathbb E[(x - m)(\xi - \mu)^{\mathsf T}]$. Minimizing (15) is therefore exactly a deterministic optimal control problem in the augmented state $(m, P, D)$. It depends on the law of $\xi$ only through $\mu$ and $\Sigma$. If $x_0$ is deterministic and $\Sigma \succ 0$, $P(t) = D(t)\Sigma^{-1}D(t)^{\mathsf T}$ (for singular $\Sigma$ the same holds with the Moore–Penrose inverse $\Sigma^{+}$), and the state reduces to $(m, D)$ of dimension $n(p+1)$.
     2. **Nonlinear dynamics: statistical linearization.** For $\dot x = f(x, u, t; \xi)$, replace the exact moments by the solution of
 
     $$\dot m = f(m, u, t; \mu), \qquad \dot P = \mathcal A P + P\mathcal A^{\mathsf T} + \mathcal C D^{\mathsf T} + D \mathcal C^{\mathsf T}, \qquad \dot D = \mathcal A D + \mathcal C \Sigma,$$

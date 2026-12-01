@@ -9,7 +9,7 @@ $\dot x = \sum_k \kappa_k x^{\nu_k} (\nu_k' - \nu_k)$, and $c \in \mathbb{R}^d_{
 $\sum_{k : \nu_k = \eta} \kappa_k c^{\nu_k} = \sum_{k : \nu_k' = \eta} \kappa_k c^{\nu_k}$.
 
 **Anderson–Craciun–Kurtz form.** If $\lambda_k(x) = \kappa_k \prod_{i=1}^{d}\prod_{j=0}^{\nu_{ki} - 1}
-\theta_i(x_i - j)$ with $\theta_i(0) = 0$ (mass action is $\theta_i(z) = z$) and the mass-action
+\theta_i(x_i - j)$ with $\theta_i(0) = 0$ and $\theta_i(z) > 0$ for $z \ge 1$ (mass action is $\theta_i(z) = z$) and the mass-action
 system has a complex-balanced equilibrium $c$, then
 
 $$\pi(x) = \prod_{i=1}^{d} \frac{c_i^{x_i}}{\prod_{j=0}^{x_i - 1} \theta_i(x_i - j)}$$
@@ -26,7 +26,7 @@ $$\lambda_k(x) = \kappa_k \prod_{i=1}^{d} \prod_{j=0}^{\nu_{ki}/\alpha_i - 1} \t
 with $\theta_i(z) > 0$ for $z \ge \alpha_i$; species consumed only in multiples of $\alpha_i$ may thus
 have any rate function of their own count evaluated in steps of $\alpha_i$.
 
-**Theorem.** Under this assumption, if for some rate constants $\kappa$ the deterministic mass-action
+**Theorem.** Under this assumption, if for the rate constants $\kappa_k$ of the intensities the deterministic mass-action
 system admits a complex-balanced equilibrium $c \in \mathbb{R}^d_{>0}$ (for example, when the network
 is weakly reversible with deficiency zero), the stochastic model has the stationary measure
 

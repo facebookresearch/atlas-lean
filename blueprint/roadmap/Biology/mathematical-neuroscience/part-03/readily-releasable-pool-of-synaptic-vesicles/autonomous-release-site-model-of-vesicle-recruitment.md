@@ -4,7 +4,7 @@
 
 $$\frac{dRRP_t}{dt} = \hat\alpha_t\,(RRP_0 - RRP_t) - \hat\beta_t\, RRP_t, \qquad \hat\alpha_t = \frac{\sum_i \alpha_{i,t} E_{i,t}}{\sum_i E_{i,t}}, \quad \hat\beta_t = \frac{\sum_i \beta_{i,t} F_{i,t}}{\sum_i F_{i,t}},$$
 
-where $\hat\alpha_t$ is the mean recruitment rate over empty sites and $\hat\beta_t$ the mean release rate over full sites. Unitary rates are per site; bulk rates are $\hat\alpha_t (RRP_0 - RRP_t)$ and $\hat\beta_t RRP_t$.
+where $\hat\alpha_t$ is the mean recruitment rate over empty sites and $\hat\beta_t$ the mean release rate over full sites (when no site is empty, respectively full, that mean is set to $0$; the bulk rate it multiplies is then $0$ anyway). Unitary rates are per site; bulk rates are $\hat\alpha_t (RRP_0 - RRP_t)$ and $\hat\beta_t RRP_t$.
 
 **Proposition.**
 

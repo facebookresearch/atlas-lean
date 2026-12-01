@@ -6,7 +6,7 @@
 
     $$S(x, y) = \exp\!\big(-\gamma_{xy} \|T_x - T_y\|^2\big), \qquad \gamma_{xy} = \frac{\omega_{xy}}{\varepsilon_x^2 + \varepsilon_y^2}, \qquad \omega_{xy} = 1 + |G_x - G_y|,$$
 
-    with $\varepsilon_x$ the distance from $x$ to its $\kappa$-th nearest neighbor.
+    with $\varepsilon_x$ the distance from $x$ to its $\kappa$-th nearest neighbor, where $1 \le \kappa \le N - 1$ and every $\varepsilon_x > 0$ (for example, pairwise distinct profiles), so that each $\gamma_{xy}$ is finite.
     2. *Density normalization:* $D(x) = \sum_{y} S(x, y)$ and $H_{xy} = S(x,y)/\big(D(x)D(y)\big)$.
     3. *Symmetric transition matrix:* $E(x) = \sum_y H_{xy}$ and $P_{xy} = E(x)^{-1/2} H_{xy} E(y)^{-1/2}$.
     4. *Accumulated transitions:* with $\psi_0$ the unit eigenvector of $P$ for eigenvalue $1$ and $\tilde P = P - \psi_0\psi_0^{\mathsf T}$,

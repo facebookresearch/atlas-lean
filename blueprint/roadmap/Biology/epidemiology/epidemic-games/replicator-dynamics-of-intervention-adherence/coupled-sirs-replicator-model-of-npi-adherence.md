@@ -1,6 +1,6 @@
 # Coupled SIRS–replicator model of NPI adherence
 
-**Model.** In a population of constant size, $S, I, R = 1 - S - I$ are susceptible, infected and recovered fractions and $x \in [0,1]$ is the fraction adhering to a symmetric non-pharmaceutical intervention (NPI) that multiplies transmission by $p \in (0,1)$ whenever either party adheres. With transmission rate $\beta$, recovery $\gamma$, birth and death rate $\mu$, waning immunity $\delta$, perceived risk of infection $\xi > 0$ and adherence cost $c > 0$, the payoffs of non-adherers and adherers are
+**Model.** In a population of constant size, $S, I, R = 1 - S - I$ are susceptible, infected and recovered fractions and $x \in [0,1]$ is the fraction adhering to a symmetric non-pharmaceutical intervention (NPI) that multiplies the focal individual's transmission risk by $p \in (0,1)$ for each adhering party in an encounter (by $p^2$ when both adhere), as encoded in the payoffs below. With transmission rate $\beta$, recovery $\gamma$, birth and death rate $\mu$, waning immunity $\delta$, perceived risk of infection $\xi > 0$ and adherence cost $c > 0$, the payoffs of non-adherers and adherers are
 
 $$\pi_N = -\beta I \xi (1 - x) - p \beta I \xi x, \qquad \pi_A = p\, \pi_N - c,$$
 

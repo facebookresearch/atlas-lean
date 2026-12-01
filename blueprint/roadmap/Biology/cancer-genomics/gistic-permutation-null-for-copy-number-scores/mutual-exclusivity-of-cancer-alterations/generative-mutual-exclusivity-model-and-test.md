@@ -15,11 +15,11 @@ The likelihood of an observed row depends only on the number $k$ of observed alt
 
 $$p_0 = 1 - \gamma, \qquad p_k = \gamma\, \frac{k}{n}\, \delta^{k-1} (1-\delta)^{n-k} \quad (1 \le k \le n),$$
 
-and the maximum likelihood estimates are
+and, for $n \ge 2$ and at least one nonempty row ($\sum_{k \ge 1} c_k > 0$), the maximum likelihood estimates are
 
 $$\hat\gamma = \frac{1}{N}\sum_{k \ge 1} c_k, \qquad \hat\delta = \frac{\sum_{k \ge 1} (k-1)\, c_k}{(n-1)\sum_{k \ge 1} c_k}.$$
 
-With errors, the parameters are identifiable for patterns of $n \ge 3$ genes (Proposition 1) and are estimated by an EM algorithm initialized at the error-free estimates.
+If every nonempty row has all $n$ entries equal to $1$, the formula gives $\hat\delta = 1$, a supremum that is not attained on $\delta \in [0,1)$. With errors, the parameters are identifiable for patterns of $n \ge 3$ genes (Proposition 1) and are estimated by an EM algorithm initialized at the error-free estimates.
 
 **Independence model.** Gene $j$ is altered independently with probability $q_j$, estimated by its alteration frequency $\hat q_j = N_j/N$.
 

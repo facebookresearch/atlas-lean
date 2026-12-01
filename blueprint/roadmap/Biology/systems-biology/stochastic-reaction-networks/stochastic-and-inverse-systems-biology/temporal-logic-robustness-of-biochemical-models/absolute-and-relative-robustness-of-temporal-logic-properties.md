@@ -8,17 +8,17 @@
 
     $$R_{\phi, P} = \int_{P} sd(T_p, \phi)\, \mathrm{prob}(p)\, dp \qquad \Big(= \sum_{p \in P} sd(T_p, \phi)\, \mathrm{prob}(p) \text{ for discrete } P\Big).$$
 
-- *Relative robustness* with respect to the nominal behaviour:
+- *Relative robustness* with respect to the nominal behaviour (defined when $sd(T_{p^*}, \phi) > 0$, i.e. the nominal satisfaction domain is nonempty):
 
     $$R_{\phi, P}^{\mathrm{rel}} = \frac{R_{\phi, P}}{sd(T_{p^*}, \phi)} .$$
 
 - *Distance from robust satisfaction:* $\mathrm{dist}\big(\bigcap_{p} \mathcal D_{T_p, \phi(y)},\ y^\phi\big)$, the smallest change of the constants of $\phi$ after which it holds under every perturbation.
 
-**Properties.** $R_{\phi,P} \in (0, 1]$, with $R_{\phi,P} = 1$ iff $\phi$ holds for almost every perturbation (when the satisfaction domains are closed). Absolute robustness is the mean functionality under perturbations, while relative robustness measures how much perturbations degrade the nominal performance: two systems whose performance functions $p \mapsto sd(T_p, \phi)$ have the same mean have equal absolute robustness even if one loses much more relative to its nominal value, and multiplying a performance function by a constant leaves relative robustness unchanged. The two notions answer different questions and should not be used interchangeably. $R$ is estimated by Monte Carlo sampling of $p$, and the satisfaction-degree landscape over parameter space can be explored for design.
+**Properties.** $R_{\phi,P} \in [0, 1]$ (positive when the satisfaction domains are nonempty on a set of perturbations of positive probability), with $R_{\phi,P} = 1$ iff $\phi$ holds for almost every perturbation (when the satisfaction domains are closed). Absolute robustness is the mean functionality under perturbations, while relative robustness measures how much perturbations degrade the nominal performance: two systems whose performance functions $p \mapsto sd(T_p, \phi)$ have the same mean have equal absolute robustness even if one loses much more relative to its nominal value, and multiplying a performance function by a constant leaves relative robustness unchanged. The two notions answer different questions and should not be used interchangeably. $R$ is estimated by Monte Carlo sampling of $p$, and the satisfaction-degree landscape over parameter space can be explored for design.
 
 ## Expansion
 
-Kitano defined robustness as the probability-weighted average of a problem-specific evaluation function but left that function unspecified; using $sd$ makes the definition generic for any property expressible in LTL with numerical constraints. The bounds follow from $0 < sd \le 1$. Applied to a synthetic transcriptional cascade with 5000 log-normally distributed parameter vectors in a 16-dimensional space, the method quantified how robustly the cascade is "well-timed"; over a two-parameter grid the robustness landscape is a blurred version of the satisfaction-degree landscape, and relative robustness highlights regions where the satisfaction degree changes sharply. The method is implemented in the BIOCHAM modelling environment.
+Kitano defined robustness as the probability-weighted average of a problem-specific evaluation function but left that function unspecified; using $sd$ makes the definition generic for any property expressible in LTL with numerical constraints. The bounds follow from $0 \le sd \le 1$, with $sd = 0$ exactly when the satisfaction domain is empty. Applied to a synthetic transcriptional cascade with 5000 log-normally distributed parameter vectors in a 16-dimensional space, the method quantified how robustly the cascade is "well-timed"; over a two-parameter grid the robustness landscape is a blurred version of the satisfaction-degree landscape, and relative robustness highlights regions where the satisfaction degree changes sharply. The method is implemented in the BIOCHAM modelling environment.
 
 ## Depends on
 

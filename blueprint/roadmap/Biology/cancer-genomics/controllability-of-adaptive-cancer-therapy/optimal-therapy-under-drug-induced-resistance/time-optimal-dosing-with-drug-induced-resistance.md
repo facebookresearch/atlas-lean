@@ -4,7 +4,7 @@
 
 $$\dot x_1 = (1 - x_1 - x_2)\,x_1 - (\epsilon + \alpha u)\,x_1 - d\,u\,x_1, \qquad \dot x_2 = p_r(1 - x_1 - x_2)\,x_2 + (\epsilon + \alpha u)\,x_1,$$
 
-i.e. $\dot x = f(x) + u\,g(x)$ with $g(x) = \big(-(\alpha + d)x_1,\ \alpha x_1\big)^\top$. The simplex $\{x_1, x_2 \ge 0,\ x_1 + x_2 \le 1\}$ is forward invariant and, if $\epsilon > 0$, every solution tends to the fully resistant state $(0, 1)$ whatever the treatment. For a critical volume $V_c \in (0, 1 - \epsilon)$, the failure time is $t_c(u) = \max\{ T : x_1(t) + x_2(t) \le V_c \text{ on } [0, T]\}$, and the problem is to maximize $t_c$ over admissible doses.
+i.e. $\dot x = f(x) + u\,g(x)$ with $g(x) = \big(-(\alpha + d)x_1,\ \alpha x_1\big)^\top$. The simplex $\{x_1, x_2 \ge 0,\ x_1 + x_2 \le 1\}$ is forward invariant and, if $\epsilon > 0$ and $p_r > 0$, every solution starting outside the origin (an equilibrium) tends to the fully resistant state $(0, 1)$ whatever the treatment. For a critical volume $V_c \in (0, 1 - \epsilon)$, the failure time is $t_c(u) = \max\{ T : x_1(t) + x_2(t) \le V_c \text{ on } [0, T]\}$, and the problem is to maximize $t_c$ over admissible doses.
 
 **Theorem.**
 

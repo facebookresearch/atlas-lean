@@ -5,7 +5,7 @@ A **sequence graph** is a triple $G = (V, E, \sigma)$ with a finite node set $V 
 - **Sequence-to-graph matching (SGM):** find all paths $p$ with $\sigma(p) = s$.
 - **Unit-cost semi-global sequence-to-graph alignment (SGA):** find a path $p$ minimizing the edit distance $d(\sigma(p), s)$.
 
-For SGA let $C_{i,j}$ be the minimum of $d(\sigma(p), s[1..j])$ over paths $p$ ending at $v_i$. It satisfies the recurrence
+For SGA let $C_{i,j}$ be the unique solution of the recurrence below (the source takes the recurrence as the definition). If every node has at least one in-neighbour, $C_{i,j}$ equals the minimum of $d(\sigma(p), s[1..j])$ over paths $p$ ending at $v_i$; at a node with no in-neighbour the recurrence misses alignments that start there after inserted query letters (one node labelled $A$ and $s = CA$ give $C_{1,2} = 2$, while $d(A, CA) = 1$). The recurrence is
 
 $$C_{i,j} = \min\Big\{\ \min_{k \in \delta_i^{\mathrm{in}}} \big(C_{k,j-1} + \Delta_{i,j}\big),\ \ \min_{k \in \delta_i^{\mathrm{in}}} \big(C_{k,j} + 1\big),\ \ C_{i,j-1} + 1 \Big\}$$
 

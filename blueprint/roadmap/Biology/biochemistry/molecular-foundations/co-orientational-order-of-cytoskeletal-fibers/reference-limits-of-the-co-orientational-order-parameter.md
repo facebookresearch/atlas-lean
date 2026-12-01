@@ -6,7 +6,7 @@
 
 $$\mathrm{COOP}_u = \big\langle 2(p_{i,x} q_{i,x} + p_{i,y} q_{i,y})^2 - 1 \big\rangle = \langle 2p_{i,x}^2 - 1\rangle\,\langle 2 q_{i,x}^2 - 1\rangle = \mathrm{OOP}_P \cdot \mathrm{OOP}_Q .$$
 
-**Noisy-correlated limit.** If $Q$ is $P$ with each fiber rotated by an independent random noise angle (so $Q$ is the less ordered family), then
+**Noisy-correlated limit.** If $Q$ is $P$ with each fiber rotated by an independent random noise angle (so $Q$ is the less ordered family) and $\mathrm{OOP}_P > 0$, then
 
 $$\mathrm{COOP}_c = \frac{\min(\mathrm{OOP}_P, \mathrm{OOP}_Q)}{\max(\mathrm{OOP}_P, \mathrm{OOP}_Q)} .$$
 

@@ -10,7 +10,7 @@ Moreover, with $w^* = x_{M+1}/\|x_{M+1}\|$ and $0 < D < \min\{\tfrac12, \|x_{M+1
 
 $$\Omega_D = \big\{(w, \theta) : \|w - w^*\| < D,\ D \le \|x_{M+1}\| - \theta \le 2D\big\}$$
 
-responds to $x_{M+1}$, and the probability that all such pairs are silent on every background item is at least
+responds to $x_{M+1}$, and for each such pair, chosen as a function of $x_{M+1}$ alone, the probability that it is silent on every background item is at least
 
 $$\max_{\varepsilon \in (0, 1 - 2D)} \big(1 - (1-\varepsilon)^n\big)\Big(1 - \tfrac12\rho(\varepsilon, D)^{n/2}\Big)^{M}, \qquad \rho(\varepsilon, D) = 1 - \Big(\frac{1 - \varepsilon - 2D}{1 + D}\Big)^2 .$$
 

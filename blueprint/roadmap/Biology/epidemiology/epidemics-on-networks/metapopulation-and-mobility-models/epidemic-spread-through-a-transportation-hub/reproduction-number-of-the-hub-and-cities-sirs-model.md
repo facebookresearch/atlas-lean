@@ -28,7 +28,7 @@ for the reproduction number of an isolated city.
 
     $$R_0 \to \frac{\beta A}{\mu}\cdot \frac{1}{\mu + \gamma + \alpha\phi\,\gamma_T/(\gamma_T + p)} \le R^{*},$$
 
-    with strict inequality when $\alpha > 0$ (for $\alpha = 0$ the limit is $R^{*}$), so a transportation system with little internal transmission and some infected travellers lowers the reproduction number below its isolated-city value.
+    with strict inequality when $\alpha\phi\gamma_T > 0$ (if $\alpha\phi\gamma_T = 0$, in particular for $\alpha = 0$, the limit is $R^{*}$), so a transportation system with little internal transmission and some infected travellers lowers the reproduction number below its isolated-city value.
 
 ## Depends on
 

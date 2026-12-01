@@ -10,7 +10,7 @@ $$z_0 = \frac{K_A^{1/2} \mathbf{1}}{\|K_A^{1/2} \mathbf{1}\|} = \frac{1}{\sqrt{\
 
 and eigenmodes with larger $\mu_i$ oscillate more strongly across the end nodes of edges (higher spatial frequency).
 
-**Functional network.** For a symmetric non-negative functional connectivity matrix $W(t)$ at time $t$ (for example instantaneous amplitude correlation or a phase-locking measure) with strength matrix $K_W(t)$, define $Q_{Ws}(t) = K_W^{-1/2}(t)\,\bigl(K_W(t) - W(t)\bigr)\, K_W^{-1/2}(t)$.
+**Functional network.** For a symmetric non-negative functional connectivity matrix $W(t)$ at time $t$ (for example instantaneous amplitude correlation or a phase-locking measure) with strength matrix $K_W(t)$, whose node strengths are all positive (so that $K_W^{-1/2}(t)$ exists), define $Q_{Ws}(t) = K_W^{-1/2}(t)\,\bigl(K_W(t) - W(t)\bigr)\, K_W^{-1/2}(t)$.
 
 **Eigenmode approximation.** Assume $Q_{Ws}(t) \approx Z P(t) Z^\top$ with $P(t)$ diagonal, i.e. the functional Laplacian shares the structural eigenbasis. Then
 
