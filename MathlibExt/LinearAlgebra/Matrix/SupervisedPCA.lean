@@ -42,7 +42,7 @@ variable {n p d : ℕ}
 noncomputable abbrev centering (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.centering (Fin n)
 
-@[simp] theorem transpose_centering (n : ℕ) : (centering n)ᵀ = centering n :=
+theorem transpose_centering (n : ℕ) : (centering n)ᵀ = centering n :=
   Matrix.transpose_centering (Fin n)
 
 /-- For `2 ≤ n` and positive semidefinite Gram matrices `K` and `L`, this is the nonnegative
