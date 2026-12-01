@@ -100,8 +100,9 @@ def IsOneBendPath (P : BendPath) : Prop :=
   P.1 ≠ P.2.2 ∧
     ((P.1.2 = P.2.1.2 ∧ P.2.1.1 = P.2.2.1) ∨ (P.1.1 = P.2.1.1 ∧ P.2.1.2 = P.2.2.2))
 
-/-- The interior points of the path on the grid refined by a factor of `2`: the refined grid
-points of the doubled path other than its doubled endpoints. -/
+/-- For a triple `P = (a, c, b)` of points of `ℕ × ℕ`, with `double` doubling both coordinates:
+the points of `ℕ × ℕ` lying between `double a` and `double c` in both coordinates, or between
+`double c` and `double b` in both coordinates, other than `double a` and `double b`. -/
 def interiorPoints (P : BendPath) : Set (ℕ × ℕ) :=
   pathPoints (double P.1, double P.2.1, double P.2.2) \ {double P.1, double P.2.2}
 
