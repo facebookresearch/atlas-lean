@@ -52,8 +52,9 @@ private theorem toOuterMeasure_ne_top {Ω : Type*} (μ : PMF Ω) (s : Set Ω) :
       _ = 1 := PMF.tsum_coe μ
   exact (lt_of_le_of_lt hle ENNReal.one_lt_top).ne
 
-/-- The one-sided, `ℝ≥0∞` form of the difference lemma: if `W₀ \ Z = W₁ \ Z`, then
-`Pr[W₀] ≤ Pr[W₁] + Pr[Z]`, probabilities read under `μ.toOuterMeasure`. -/
+/-- The one-sided, `ℝ≥0∞` form of the difference lemma: for a probability mass function `μ`
+on `Ω`, if `W₀ \ Z = W₁ \ Z`, then `Pr[W₀] ≤ Pr[W₁] + Pr[Z]`, probabilities read under
+`μ.toOuterMeasure`. -/
 theorem toOuterMeasure_le_add_of_sdiff_eq {Ω : Type*} (μ : PMF Ω) {W₀ W₁ Z : Set Ω}
     (h : W₀ \ Z = W₁ \ Z) :
     μ.toOuterMeasure W₀ ≤ μ.toOuterMeasure W₁ + μ.toOuterMeasure Z := by
@@ -67,7 +68,8 @@ theorem toOuterMeasure_le_add_of_sdiff_eq {Ω : Type*} (μ : PMF Ω) {W₀ W₁ 
     _ = μ.toOuterMeasure W₁ + μ.toOuterMeasure Z := add_comm _ _
 
 /-- **The difference lemma for events** (Shoup, Lemma 1; Boneh and Shoup, Theorem 4.7). Let
-`W₀`, `W₁` and `Z` be sets of outcomes of `μ` such that `W₀ ∧ ¬Z` occurs exactly when
+`W₀`, `W₁` and `Z` be sets of outcomes of a probability mass function `μ` on `Ω` such that
+`W₀ ∧ ¬Z` occurs exactly when
 `W₁ ∧ ¬Z` does, that is `W₀ \ Z = W₁ \ Z`. Then `|Pr[W₀] - Pr[W₁]| ≤ Pr[Z]`. -/
 theorem abs_toReal_toOuterMeasure_sub_le_of_sdiff_eq {Ω : Type*} (μ : PMF Ω) {W₀ W₁ Z : Set Ω}
     (h : W₀ \ Z = W₁ \ Z) :
@@ -88,7 +90,8 @@ theorem abs_toReal_toOuterMeasure_sub_le_of_sdiff_eq {Ω : Type*} (μ : PMF Ω) 
     linarith
 
 /-- **The difference lemma for two experiments on the same random value.** The experiments `X₀`
-and `X₁` compute their outcomes from one value drawn from `μ` and agree on every value outside
+and `X₁` compute their outcomes from one value drawn from the PMF `μ` and agree on every
+value outside
 the bad event `Bad`. Then every event `E` of outcomes has
 `|Pr[X₀ ∈ E] - Pr[X₁ ∈ E]| ≤ Pr[Bad]`. -/
 theorem abs_toReal_toOuterMeasure_map_sub_le_of_eqOn_compl {Ω α : Type*} (μ : PMF Ω)
