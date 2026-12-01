@@ -23,7 +23,7 @@ for each $\delta\in(0,T)$. So the low-copy species equilibrate instantaneously t
 
 ## Depends on
 
-- [Complex-balanced concentrations](../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
+- [Complex-balanced concentrations](../../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
 
 ## Proof sketch
 

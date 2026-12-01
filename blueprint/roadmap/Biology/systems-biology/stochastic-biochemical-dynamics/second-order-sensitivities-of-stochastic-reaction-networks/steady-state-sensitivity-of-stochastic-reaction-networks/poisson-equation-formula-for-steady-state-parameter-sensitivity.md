@@ -24,7 +24,7 @@ With the formula, steady-state sensitivities need no long Monte Carlo runs. Both
 
 ## Depends on
 
-- [Stationary finite state projection for the chemical master equation](../../../stochastic-reaction-networks/slack-reactant-truncation-of-the-chemical-master-equation/stationary-finite-state-projection-for-the-chemical-master-equation.md)
+- [Stationary finite state projection for the chemical master equation](../../../stochastic-reaction-networks/mathematical-programming-bounds-for-the-cme/slack-reactant-truncation-of-the-chemical-master-equation/stationary-finite-state-projection-for-the-chemical-master-equation.md)
 
 ## Proof sketch
 
