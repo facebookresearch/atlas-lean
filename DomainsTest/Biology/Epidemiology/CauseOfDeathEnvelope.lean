@@ -131,8 +131,8 @@ example : (2 : ℝ) • ![(1 : ℝ), 2, 5] ≠ rescaleToEnvelope ![(1 : ℝ), 2,
 
 /-! ### Draws that sum to `0`
 
-With no deaths from any cause, no vector proportional to the draws sums to a positive envelope:
-the hypothesis `0 < ∑ c, d c` cannot be dropped. -/
+With no deaths from any cause, the corrected draws sum to `0`, not to the envelope `1`, and no
+vector proportional to the draws sums to `1`: the hypothesis `0 < ∑ c, d c` cannot be dropped. -/
 
 example : ∑ c, rescaleToEnvelope (0 : Fin 2 → ℝ) 1 c = 0 := by
   simp [rescaleToEnvelope]
