@@ -132,8 +132,12 @@ theorem pairLikelihood_nonneg (run : List ℕ) (r : ReadPair A) (a : A) :
       (Finset.prod_nonneg fun _ _ => emission_nonneg ..)) (by unfold insertFrequency; positivity)
   · exact pow_nonneg (div_nonneg (phredErrorProb_mem_Ioc 93).1.le (by norm_num)) _
 
-/-- Likelihood of all conditionally independent pairs from one sample, including those that
-align to other candidates only. An empty batch contributes the empty product, one. -/
+/-- Likelihood of conditionally independent read pairs from one sample. POLYSOLVER keeps
+only pairs aligned to at least one candidate, including pairs aligned to other candidates only.
+This product also accepts unfiltered lists. A pair aligned to no candidate multiplies every
+candidate's raw likelihood by the same positive `unalignedPenalty`. For nonempty paired sequence
+this factor is less than one, so it reduces positive likelihoods but cancels in `posterior`.
+An empty batch contributes one. -/
 def cohortLikelihood (run : List ℕ) (reads : List (ReadPair A)) : A → ℝ :=
   batchLikelihood (reads.map (pairLikelihood run))
 
@@ -177,6 +181,21 @@ theorem posterior_rescale (prior : A → ℝ) (run : List ℕ) (reads : List (Re
   funext a
   simp only [posterior, finitePosterior, finiteEvidence, mul_mul_mul_comm c _ d _, ← Finset.mul_sum]
   exact mul_div_mul_left _ _ (mul_pos hc hd).ne'
+
+/-- A pair normally removed by the alignment filter contributes the same strictly positive
+factor to every allele likelihood, so including it leaves the posterior unchanged. -/
+theorem posterior_cons_of_unaligned (prior : A → ℝ) (run : List ℕ) (reads : List (ReadPair A))
+    (r : ReadPair A) (h : ∀ a, r.alignment a = none) :
+    posterior prior run (r :: reads) = posterior prior run reads := by
+  have hraw : cohortLikelihood run (r :: reads) = fun a =>
+      unalignedPenalty r.left.length r.right.length * cohortLikelihood run reads a := by
+    funext a
+    simp [cohortLikelihood_eq_prod, pairLikelihood, h]
+  have hpos : 0 < unalignedPenalty r.left.length r.right.length :=
+    pow_pos (div_pos (phredErrorProb_mem_Ioc 93).1 (by norm_num)) _
+  unfold posterior
+  rw [hraw]
+  simpa only [one_mul, posterior] using posterior_rescale prior run reads zero_lt_one hpos
 
 /-- Updating candidate weights with one additional base call: increasing its quality cannot
 lower the posterior of a matching candidate. Other candidates may match too. `weight` may
@@ -290,10 +309,12 @@ theorem secondScore_nonneg {prior : A → ℝ} (hp : ∀ a, 0 ≤ prior a) (run 
   simpa using fun (r : ReadPair A) (_ : r ∈ reads) =>
     mul_nonneg (pairLikelihood_nonneg run r a) (secondWeight_mem_Icc run r w a).1
 
-/-- The ordered calls: first maximize the normalized posterior, then maximize the reweighted
-score using that particular first winner. Ties are retained, as are homozygous calls. -/
+/-- The ordered calls require positive evidence: at zero evidence even a tie is not a call.
+First maximize the normalized posterior, then maximize the reweighted score using that first
+winner. Ties on supported data and homozygous calls are allowed. -/
 def IsAlleleCall (prior : A → ℝ) (run : List ℕ) (reads : List (ReadPair A)) (w a : A) : Prop :=
-  IsMaxOn (posterior prior run reads) Set.univ w ∧
+  0 < finiteEvidence prior (cohortLikelihood run reads) ∧
+    IsMaxOn (posterior prior run reads) Set.univ w ∧
     IsMaxOn (secondScore prior run reads w) Set.univ a
 
 /-- A nonempty finite candidate panel admits a two-pass call when its evidence is positive. -/
@@ -304,7 +325,7 @@ theorem exists_alleleCall [Nonempty A] (prior : A → ℝ) (run : List ℕ) (rea
     (fun a => prior a * cohortLikelihood run reads a) Finset.univ_nonempty
   obtain ⟨a, _, ha⟩ := Finset.univ.exists_max_image (secondScore prior run reads w)
     Finset.univ_nonempty
-  exact ⟨w, a, (isMaxOn_posterior_iff prior run reads he w).2
+  exact ⟨w, a, he, (isMaxOn_posterior_iff prior run reads he w).2
     (isMaxOn_iff.mpr fun i _ => hw i (Finset.mem_univ i)),
     isMaxOn_iff.mpr fun i _ => ha i (Finset.mem_univ i)⟩
 

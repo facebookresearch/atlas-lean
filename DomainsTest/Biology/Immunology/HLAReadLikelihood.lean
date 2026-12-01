@@ -88,7 +88,9 @@ private theorem second_scores : secondScore prior run [pair] false false = 33 / 
 -- Exact strict margins in both comparisons; the second winner differs from the first.
 example : IsAlleleCall prior run [pair] false true ∧
     ¬ IsAlleleCall prior run [pair] true false := by
-  norm_num [IsAlleleCall, isMaxOn_iff, Bool.forall_bool, first_probs.1, first_probs.2,
+  have he : 0 < finiteEvidence prior (cohortLikelihood run [pair]) := by
+    norm_num [finiteEvidence, Fintype.sum_bool, prior, cohortLikelihood_eq_prod, pair_false, pair_true]
+  norm_num [IsAlleleCall, he, isMaxOn_iff, Bool.forall_bool, first_probs.1, first_probs.2,
     second_scores.1, second_scores.2]
 
 private def partialPair : ReadPair Bool where
@@ -110,6 +112,24 @@ example : secondWeight run partialPair false true = 1 := by
 example (a : Bool) : posterior prior [] [pair] a = 0 := by
   cases a <;> simp [posterior, finitePosterior, cohortLikelihood_eq_prod, pairLikelihood, pair,
     insertFrequency]
+
+private def q0Pair : ReadPair Bool where
+  left := oneBase 0 0
+  right := oneBase 1 20
+  insertSize := 150
+  alignment _ := some (fun _ => 0, fun _ => 1)
+
+-- Both alleles have prior 1/2 and both align; the insert was observed. A Q0 match is
+-- impossible under either allele, so even a tie cannot justify a call in either pass.
+example : ¬ ∃ w a : Bool, IsAlleleCall (fun _ => 1 / 2) run [q0Pair] w a := by
+  have hz (a : Bool) : pairLikelihood run q0Pair a = 0 := by
+    change (∏ _ : Fin 1, emission 0 0 0) * (∏ _ : Fin 1, emission 20 1 1) *
+      insertFrequency run 150 = 0
+    norm_num [emission_eq, phredErrorProb]
+  have he : finiteEvidence (fun _ => 1 / 2) (cohortLikelihood run [q0Pair]) = 0 := by
+    norm_num [finiteEvidence, cohortLikelihood_eq_prod, hz]
+  rintro ⟨w, a, h⟩
+  exact (not_lt_of_ge he.le) h.1
 
 -- With no reads, a normalized prior is unchanged.
 example (a : Bool) : posterior prior run [] a = prior a := by
