@@ -8,11 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFourEqualOuterSumEq
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Order.Fin.Basic
+import MathlibExt.Combinatorics.Additive.RestrictedSignedSumset
+import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFourEqualOuterSumEq
+import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetWitnessCount
 
 namespace MetaMathlibExt
 
@@ -27,7 +29,7 @@ private theorem fourFold_subset {a : Fin 5 → ℤ} (ha : Function.Injective a) 
     fourFold a ⊆ restrictedSignedSumset 4 (orderedFinset a) := by
   intro z hz
   obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hz
-  exact mem_restrictedSignedSumset_of_fin5_coefficients ha (coefficient ∘ c)
+  exact mem_restrictedSignedSumset_of_fin_coefficients (n := 5) ha (coefficient ∘ c)
     (fun i => (show ∀ j : Fin 3, coefficient j = -1 ∨ coefficient j = 0 ∨ coefficient j = 1
       from by decide) (c i)) (Finset.mem_filter.mp hc).2
 

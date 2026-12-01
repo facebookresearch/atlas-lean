@@ -8,11 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFinCoefficients
+public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumset
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.List.Chain
-import Mathlib.Data.List.Nodup
+import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetWitnessCount
 
 /-!
 # Restricted signed fourfold sumsets with equal first and third gaps
@@ -20,14 +20,16 @@ import Mathlib.Data.List.Nodup
 Let five positive integers be in strictly increasing order. Suppose the first and third gaps
 are equal, the third and fourth gaps sum to twice the least element, and no single gap equals
 twice the least element. Then there are at least 26 distinct restricted signed fourfold sums.
-We use two strictly increasing lists of thirteen positive sums, according to whether the second
-gap is less or greater than twice the least element, and count their negatives as well.
+We choose one of two strictly increasing lists of thirteen positive sums, according to whether the
+second gap is less or greater than twice the least element, and count their negatives as well.
 
 ## References
 
 * Mohan, Raj Kumar Mistri, and Ram Krishna Pandey, *Some Direct and Inverse Problems for the
   Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81,
   pp. 1–36, Lemma 8, pp. 32–34. https://math.colgate.edu/~integers/y81/y81.pdf
+* The proof uses `mem_restrictedSignedSumset_of_fin_coefficients` and
+  `card_restrictedSignedSumset_ge_twice_length` from `RestrictedSignedSumsetWitnessCount`.
 -/
 
 namespace MetaMathlibExt
@@ -65,36 +67,27 @@ public theorem card_restrictedSignedSumset_four_ge_of_equal_outer_gaps_eq
   have hcoeff : ∀ c ∈ rows, (∀ i, c i = -1 ∨ c i = 0 ∨ c i = 1) ∧ ∑ i, |c i| = 4 := by
     dsimp only [rows]
     split <;> decide +kernel
-  let signedRows := (rows.reverse.map fun c i => -c i) ++ rows
-  let values := signedRows.map fun c => ∑ i, c i * a i
-  have hsize : values.length = 26 := by
-    by_cases h : a 2 - a 1 < 2 * a 0 <;> simp [values, signedRows, rows, h]
-  -- Reversing the list before negating it gives a single increasing list of all 26 sums.
-  have hchain : values.IsChain (· < ·) := by
-    dsimp only [values, signedRows, rows]
+  let values := rows.map fun c => ∑ i, c i * a i
+  have hsize : values.length = 13 := by
+    by_cases h : a 2 - a 1 < 2 * a 0 <;> simp [values, rows, h]
+  -- Putting zero first proves positivity and strict ordering at once.
+  have hchain : (0 :: values).IsChain (· < ·) := by
+    dsimp only [values, rows]
     split <;>
-      simp only [List.reverse_cons, List.reverse_nil, List.cons_append, List.nil_append,
-        List.map_cons, List.map_nil, List.isChain_cons_cons, List.IsChain.singleton, and_true,
-        Fin.sum_univ_five, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.cons_val_three, Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons,
-        neg_neg, neg_zero, zero_mul, neg_one_mul, one_mul] <;>
+      simp only [List.map_cons, List.map_nil, List.isChain_cons_cons, List.IsChain.singleton,
+        and_true, Fin.sum_univ_five, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.head_cons,
+        Matrix.tail_cons, zero_mul, neg_one_mul, one_mul] <;>
       (repeat' constructor <;> omega)
-  have hsub : values.toFinset ⊆ restrictedSignedSumset 4 (orderedFinset a) := by
+  obtain ⟨hpositive, hordered⟩ := List.pairwise_cons.mp hchain.pairwise
+  have hmem : ∀ z ∈ values, z ∈ restrictedSignedSumset 4 (orderedFinset a) := by
     intro z hz
-    obtain ⟨c, hc, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hz)
-    rcases List.mem_append.mp hc with hc | hc
-    · obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hc
-      obtain ⟨hdcoeff, hdcard⟩ := hcoeff d (List.mem_reverse.mp hd)
-      apply mem_restrictedSignedSumset_of_fin5_coefficients ha.injective
-      · intro i
-        rcases hdcoeff i with hi | hi | hi <;> simp [hi]
-      · change (∑ i, |-d i|) = (4 : ℤ)
-        simpa only [abs_neg] using hdcard
-    · obtain ⟨hccoeff, hccard⟩ := hcoeff c hc
-      exact mem_restrictedSignedSumset_of_fin5_coefficients ha.injective c hccoeff hccard
-  have hnd : values.Nodup := hchain.pairwise.imp fun h => ne_of_lt h
-  have hcard := Finset.card_le_card hsub
-  rw [List.toFinset_card_of_nodup hnd, hsize] at hcard
+    obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hz
+    obtain ⟨hccoeff, hccard⟩ := hcoeff c hc
+    exact mem_restrictedSignedSumset_of_fin_coefficients (n := 5) ha.injective c hccoeff hccard
+  have hcard := card_restrictedSignedSumset_ge_twice_length
+    (hordered.imp fun h => ne_of_lt h) hpositive hmem
+  rw [hsize] at hcard
   exact_mod_cast hcard
 
 end MetaMathlibExt
