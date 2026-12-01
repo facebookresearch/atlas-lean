@@ -10,7 +10,6 @@ A linear calibration $y = A\theta$ determines $\theta$ exactly when the kernel o
 ## Weighted means and exact affine covariance propagation
 
 - [Weighted mean vector of $X$ on a finite sample space](mean-vec.md)
-- [Coordinates of the weighted mean vector are weighted sums](mean-vec-apply.md)
 - [For weights summing to 1, the mean vector of $AX + b$ is $A\bar X + b$](mean-vec-affine.md)
 - [For weights summing to 1, $AX + b$ has covariance matrix $A C A^\top$](cov-matrix-affine.md)
 - [Weighted variance of $a_1X_1 + a_2X_2$ with the covariance cross term](cov-matrix-two-linear.md)

@@ -111,10 +111,11 @@ sizing results would accept every diameter. Against a positive allowable
 `d ≥ (16 √(4 M ^ 2 + c T ^ 2) / (π A)) ^ (1 / 3)`, and the shaft does not
 fail exactly when `d` exceeds this minimum, which is positive for a nonzero
 load. At `d = 0` the convention `x / 0 = 0` would report zero demand, so
-`0 < d` is a hypothesis; at the nominal minimum diameter a bending
-stress-concentration factor `K > 1` pushes the demand above the allowable,
-so the nominal sizing covers a plain shaft
-only. Fasteners, preload, fatigue and transverse shear are not modeled.
+`0 < d` is a hypothesis; at the nominal minimum diameter, for a nonzero
+bending moment `M ≠ 0`, a bending stress-concentration factor `K > 1`
+pushes the demand above the allowable, so the nominal sizing covers a plain
+shaft only. Fasteners, preload, fatigue and transverse shear are not
+modeled.
 
 ## ii. Key results
 
