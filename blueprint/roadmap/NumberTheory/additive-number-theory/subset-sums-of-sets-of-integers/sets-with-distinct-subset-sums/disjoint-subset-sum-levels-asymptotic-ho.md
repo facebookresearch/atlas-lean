@@ -7,4 +7,4 @@ This resolves [Erdős Problem 874 (Erdős–Straus problem on disjoint subset su
 ## Sources
 
 - T. F. Bloom, Erdős Problems, Problem #874, https://www.erdosproblems.com/874.
-- J.-M. Deshouillers and G. A. Freiman, On an additive problem of Erdős and Straus, 2, Astérisque 258 (1999), 141–148.
+- J.-M. Deshouillers and G. A. Freiman, On an additive problem of Erdős and Straus, 2, Astérisque 258 (1999), 141–148, Theorem 1 (p. 142) and the Straus computation (p. 141).
