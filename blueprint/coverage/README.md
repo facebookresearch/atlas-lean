@@ -21,8 +21,7 @@ counts cover only the decomposed rows below; they are not repository-wide covera
 | v2 / WantedExt | DECOMPOSED | [28584 documented public non-instance declarations](../roadmap/README.md) across 27 subjects; 165 instances and 113 undocumented public non-instance declarations are not articles. |
 | v2 tests (MathlibExtTest, CSLibExtTest, PhyslibExtTest) | OUT | Tests and diagnostics rather than mathematical results. |
 | Atlas/StatisticalMechanics | MAPPED | Standalone Lean files; no roadmap articles yet. |
-| Atlas/FC | MAPPED | Standalone Lean files; no roadmap articles yet. |
-| Atlas/CPythonListsort | OUT | Maintained as its own Autoform blueprint inside Atlas/CPythonListsort. |
+| Atlas/CDISProbability | OUT | Standalone Lake project with its own course roadmap in Atlas/CDISProbability/roadmap. |
 
 ## Library navigation
 
@@ -41,12 +40,14 @@ source modules; planned destinations are listed separately when added.
 
 **Planned application models:**
 
+- [Biochemistry, biomaterials and local therapeutic delivery](../roadmap/Biology/biochemistry/README.md), from molecular foundations to source-qualified research targets.
 - [Plug-flow reactors](../roadmap/Chemistry/chemical-kinetics/plug-flow-reactor/README.md)
 - [Residence-time distributions](../roadmap/Chemistry/chemical-kinetics/residence-time-distributions/README.md)
 - [Chemostat dynamics](../roadmap/Biology/population-dynamics/chemostat/README.md)
 
 **Related mathematical topics**, whose links do not assign library membership:
 
+- [Mathematical chemistry route](../roadmap/Chemistry/README.md), from equilibrium electrochemistry and adsorption to electronic structure and molecular design
 - [Queueing theory](../roadmap/Probability/queueing-theory/README.md)
 - [Birth–death balance weights](../roadmap/Probability/markov-chains/birth-death-processes/README.md)
 - [Population genetics](../roadmap/Biology/population-genetics/README.md), including selection, inbreeding, effective size and diffusion models.
@@ -80,6 +81,10 @@ Physics developments. **Implemented examples:**
 
 - [Uniqueness of pipe-network flows and heads with one anchored head](../roadmap/Physics/fluid-mechanics/pipe-flow-networks/pipe-flow-equations-unique-of-anchor.md),
   in `PhyslibExt/FluidDynamics/Hydraulics/PipeNetworkHeads.lean`.
+
+**Planned physics for PhyslibExt:**
+
+- [Astrophysics](../roadmap/Physics/astrophysics/README.md): the structure of stars and compact remnants, radiation and galactic dynamics, and the distance and mass information available from [stellar observables](../roadmap/Physics/astrophysics/stellar-observables/README.md).
 
 **Related mathematical topics**, whose links do not assign library membership:
 

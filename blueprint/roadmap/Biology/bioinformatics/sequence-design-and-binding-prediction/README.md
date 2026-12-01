@@ -5,3 +5,6 @@ Models that score, predict or select biological sequences for experiments and va
 - [Factorizable sequence library design](factorizable-sequence-library-design/README.md)
 - [Heteroscedastic models for binding affinity prediction](heteroscedastic-models-for-binding-affinity-prediction/README.md)
 - [Peptide vaccine population coverage](peptide-vaccine-population-coverage/README.md)
+- [Similarity-aware data splitting](similarity-aware-data-splitting/README.md)
+- [Batch optimization for array dna synthesis](batch-optimization-for-array-dna-synthesis/README.md)
+- [$\ell$-gram profile vectors for DNA storage](gram-profile-vectors-for-dna-storage/README.md)
