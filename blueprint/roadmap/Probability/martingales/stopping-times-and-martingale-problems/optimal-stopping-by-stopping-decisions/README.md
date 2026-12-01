@@ -1,6 +1,6 @@
 # Optimal stopping by sequences of stopping decisions
 
-Let $X_0, \dots, X_N$ be a discrete-time Markov process in $\mathbb{R}^d$ that also satisfies Assumption (M) of the definition page
+This card is about discrete time with a finite horizon $N$. Let $X_0, \dots, X_N$ be a Markov process in $\mathbb{R}^d$ that also satisfies Assumption (M) of the definition page
 (conditioning an integrable function of the future path on the past reduces to conditioning on the present state), and let
 $g(n, X_n)$ be an integrable reward. Under (M), a stopping time built from measurable 0-1 decision functions $f_{n+1}, \dots, f_N$ of
 the current state can be extended by one more decision function $f_n$ so that the loss against the optimal value $V_n$ is no larger
@@ -22,7 +22,7 @@ to stopping times of this form loses nothing under (M).
 
 ## Background
 
-- [Optimal stopping and the Snell envelope](../optimal-stopping-and-the-snell-envelope/README.md): the classical solution of the finite-horizon problem
+- [Optimal stopping and the Snell envelope](../../optimal-stopping-and-the-snell-envelope/README.md): the classical solution of the finite-horizon problem
 
 ## Sources
 

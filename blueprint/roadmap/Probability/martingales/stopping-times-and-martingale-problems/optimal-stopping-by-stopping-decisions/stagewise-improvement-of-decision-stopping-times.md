@@ -25,9 +25,9 @@ a version of $E[g(\tau_{n+1}, X_{\tau_{n+1}}) \mid X_n]$.
 
 ## Proof depends on
 
-- [Doob–Dynkin lemma](../../../MeasureTheory/measurable-spaces/factorization-of-measurable-functions/exists-eq-measurable-comp.md)
-- [Conditional expectation](../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
-- [The conditional expectation has the integrals of the function over the conditioning σ-field](../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/set-integral-cond-exp.md)
+- [Doob–Dynkin lemma](../../../../MeasureTheory/measurable-spaces/factorization-of-measurable-functions/exists-eq-measurable-comp.md)
+- [Conditional expectation](../../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [The conditional expectation has the integrals of the function over the conditioning σ-field](../../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/set-integral-cond-exp.md)
 
 Put $G = g(\tau_{n+1}, X_{\tau_{n+1}})$. Since $\tau_{n+1}$ is determined by $X_{n+1}, \dots, X_N$, $G = \Phi(X_{n+1}, \dots, X_N)$ for a measurable $\Phi$, and $G$ is integrable because $|G| \le \sum_{m=n+1}^{N}|g(m, X_m)|$. Its conditional expectation given $\sigma(X_n)$ has a $\sigma(X_n)$-measurable real version; as $\mathbb{R}$ is a nonempty standard Borel space and $\sigma(X_n)$ is the $\sigma$-algebra pulled back along $X_n$, the Doob–Dynkin lemma gives a measurable $h_n$ with that version equal to $h_n(X_n)$, and by (M) $h_n(X_n)$ is also a version of $E[G \mid \mathcal F_n]$. Hence $E[G\mathbf 1_B] = E[h_n(X_n)\mathbf 1_B]$ for every $B \in \mathcal F_n$.
 

@@ -9,7 +9,9 @@ additional assumption on $X$, which is not derived here from the Markov property
 $E[\Phi(X_{n+1}, \dots, X_N) \mid \mathcal F_n] = E[\Phi(X_{n+1}, \dots, X_N) \mid \sigma(X_n)]$ almost surely.
 
 An *$X$-stopping time* is a random variable $\tau : \Omega \to \{0, 1, \dots, N\}$ with $\{\tau = n\} \in \mathcal F_n$ for every $n$; for
-$0 \le n \le N$ let $\mathcal T_n$ be the set of $X$-stopping times with $n \le \tau \le N$. Let
+$0 \le n \le N$ let $\mathcal T_n$ be the set of $X$-stopping times with $n \le \tau \le N$. With the index set $\{0, \dots, N\}$ and the
+filtration $(\mathcal F_n)$, these are exactly the [stopping times](../filtrations-and-stopping-times.md) that take no value $\infty$, since
+$\{\tau \le n\} = \bigcup_{m \le n}\{\tau = m\}$ and $\{\tau = n\} = \{\tau \le n\} \setminus \{\tau \le n - 1\}$ with $\mathcal F_m \subseteq \mathcal F_n$ for $m \le n$. Let
 $g : \{0, 1, \dots, N\} \times \mathbb{R}^d \to \mathbb{R}$ be measurable with $E|g(n, X_n)| < \infty$ for every $n$, and let
 
 $$
@@ -28,7 +30,7 @@ $\mathcal T_n$. For $n = N$ it is the constant $N$, the only element of $\mathca
 
 ## Depends on
 
-None. Every notion the statement uses is defined on this page.
+- [Filtrations and stopping times](../filtrations-and-stopping-times.md)
 
 ## Proof depends on
 
