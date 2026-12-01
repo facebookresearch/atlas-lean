@@ -94,4 +94,28 @@ example : companionLhs (seeded 0 1) 1 2 = 330 ∧ companionRhs (seeded 0 1) 1 2 
 example : companionLhs (seeded 1 2) 2 (-1) = companionRhs (seeded 1 2) 2 (-1) :=
   gibonacci_sum_sq_mul_sum_lucas_like (seeded 1 2) (seeded_recurrence 1 2) 2 (-1)
 
+-- For G = H = F, the shifts k = 0 and r = 2 give window sums 1 and 2 at n = 1.
+private noncomputable def mixedLhs (n : ℕ) : ℝ :=
+  6 * (∑ j ∈ Finset.range (2 * n), seeded 0 1 j ^ 2) *
+    (∑ j ∈ Finset.range (2 * n), seeded 0 1 (2 + j) * seeded 0 1 j)
+
+private noncomputable def mixedRhs (n : ℕ) : ℝ :=
+  (Nat.fib (2 * n) : ℝ) ^ 2 *
+    (seeded 0 1 (2 + n - 2) * seeded 0 1 (n - 2) ^ 3 +
+      4 * seeded 0 1 (2 + n - 1) * seeded 0 1 (n - 1) ^ 3 +
+      4 * seeded 0 1 (2 + n) * seeded 0 1 n ^ 3 +
+      seeded 0 1 (2 + n + 1) * seeded 0 1 (n + 1) ^ 3)
+
+example : mixedLhs 0 = 0 ∧ mixedRhs 0 = 0 := by
+  constructor <;> norm_num [mixedLhs, mixedRhs]
+
+example : mixedLhs 1 = 12 ∧ mixedRhs 1 = 12 := by
+  constructor <;>
+    norm_num [mixedLhs, mixedRhs, seeded, Finset.sum_range_succ, Int.fib, Int.even_iff, Int.odd_iff]
+
+example : mixedLhs 1 = mixedRhs 1 := by
+  simpa only [mixedLhs, mixedRhs, zero_add] using
+    six_mul_sum_gibonacci_sq_mul_sum_mixed (seeded 0 1) (seeded 0 1)
+      (seeded_recurrence 0 1) (seeded_recurrence 0 1) 1 0 2
+
 end MetaMathlibExt
