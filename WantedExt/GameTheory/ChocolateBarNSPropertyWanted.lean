@@ -13,6 +13,7 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Order.Lattice.Nat
 public import MathlibExt.Data.Nat.DyadicBlock
+public import MathlibExt.GameTheory.ChocolateBarFloorQuotient
 public import MathlibExt.GameTheory.ChocolateBarNSProperty
 public import MathlibExt.GameTheory.ChocolateBarNSPropertyExistsOfLtXor
 public import MathlibExt.GameTheory.ChocolateBarNSPropertyExistsOfLtFoldlXor
@@ -101,19 +102,6 @@ public theorem_wanted sections_hasNSProperty_iff_heightChocolateBarGrundy_eq_xor
     ((∀ n, HasNSProperty (F n)) ∧ ∀ n, HasNSProperty fun w ↦ F w n) ↔
       ∀ w x y, y ≤ F w x →
         heightChocolateBarGrundy (fun v ↦ F (v 0) (v 1)) ![w, x] y = w ^^^ x ^^^ y
-
-/-- **P-positions of a three-dimensional chocolate bar with floor-quotient height.** Let $k$ be a
-natural number with $k \equiv 3 \pmod 4$, and let $F(w, x) = \lfloor (w + x) / k \rfloor$. For
-all $w, x, y \in \mathbb{N}$ with $y \le F(w, x)$, the three-dimensional chocolate bar
-$\mathrm{CB}(F, w, x, y)$ has Grundy number $0$ (is a P-position) if and only if
-$w \oplus x \oplus y = 0$, where $\oplus$ denotes nim-sum (bitwise exclusive or).
-
-Source: Ryohei Miyadera, Hikaru Manabe and Aditi Singh, *Generalizations of
-Two-Dimensional and Three-Dimensional Chocolate Bar Games*, INTEGERS 25 (2025),
-Article G3, Theorem 8 (`integers-2025-G3-thm-8`). -/
-public theorem_wanted heightChocolateBarGrundy_add_div_eq_zero_iff {k : ℕ} (hk : k % 4 = 3)
-    {w x y : ℕ} (hy : y ≤ (w + x) / k) :
-    heightChocolateBarGrundy (fun v ↦ (v 0 + v 1) / k) ![w, x] y = 0 ↔ w ^^^ x ^^^ y = 0
 
 end
 

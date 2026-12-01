@@ -1,5 +1,11 @@
 # Clique, independent set and vertex cover
 
+- [CLIQUE of linear size belongs to NP for every fixed fraction `r = p / q`, `0 < r < 1`](clique-fixed-fraction-mem-np.md)
+- [SAT reduces to CLIQUE of linear size for every fixed fraction `r = p / q`, `0 < r < 1`](sat-dec-poly-many-one-red-clique-fixed-f.md)
+- [COVERING BY CLIQUES belongs to NP](covering-by-cliques-mem-np.md)
+- [SAT reduces to COVERING BY CLIQUES](sat-dec-poly-many-one-red-covering-by-cl.md)
+- [CLIQUE on Hamiltonian graphs belongs to NP to SAT reduces to CONNECTED VERTEX COVER on planar graphs of maximum degree 4](part-09/README.md)
+
 ## [Vertex pairs in encoding order to The vertex pairs are listed without repetition](part-01/README.md)
 
 - [Vertex pairs in encoding order](part-01/pairs.md)
