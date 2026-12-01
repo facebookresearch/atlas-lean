@@ -28,7 +28,8 @@ over $\overline{\mathbb{Q}}$.
 
 - [Values and derivative of the polynomial $c \, z^m (1 - z)^n$](../belyi-polynomial-spec.md), for
   $q_1(0) = q_1(1) = 0$ and $q_1(\frac{m}{m+n}) = 1$, so that $q_1$ maps $0$, $\frac{m}{m+n}$, $1$
-  and $\infty$ onto $\{0, 1, \infty\}$, and for the zeros $0$, $1$, $\frac{m}{m+n}$ of $q_1'$
+  and $\infty$ onto $\{0, 1, \infty\}$, and for the fact that every zero of $q_1'$ lies in
+  $\{0, 1, \frac{m}{m+n}\}$
 - [Branch points of a polynomial map of the projective line](branch-points-of-a-polynomial-map.md),
   for the branch points of each $q_1$ over $\overline{\mathbb{Q}}$
 - [Branch locus of a composite](../../../schemes-and-morphisms/morphism-restrict-comp.md), for the
@@ -86,4 +87,7 @@ $\operatorname{Crit}(q) = \operatorname{Crit}(q_2) \cup q_2(\operatorname{Crit}(
   q_2(\operatorname{Crit}(q_1)) = \operatorname{Crit}(q_2) \cup q_2(\{0, 1, \infty\}) \subseteq \{0,
   1, \infty\}$"; with, from his proof of Theorem 3.3, p. 262 (p. 10 of arXiv:math/0108222v2), "for
   any composition $g \circ f$ of morphisms between curves, we obviously have $\operatorname{Crit}(g
-  \circ f) = \operatorname{Crit}(g) \cup g(\operatorname{Crit}(f))$".
+  \circ f) = \operatorname{Crit}(g) \cup g(\operatorname{Crit}(f))$". As $\operatorname{Crit}(q_1)$
+  is only contained in $\{0, 1, \infty\}$, replacing it by the whole triple in the second step
+  gives an inclusion, $q_2(\operatorname{Crit}(q_1)) \subseteq q_2(\{0, 1, \infty\})$, which is all
+  the proof sketch uses.
