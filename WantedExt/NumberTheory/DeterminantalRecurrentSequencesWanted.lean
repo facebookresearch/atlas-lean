@@ -236,27 +236,6 @@ public theorem_wanted oresme_toeplitzHessenberg_det_formulas (n : ℕ) (hn : 1 �
           (((i : ℕ) + 1 - (j : ℕ) : ℕ) : ℚ) / 2 ^ ((i : ℕ) + 1 - (j : ℕ))) else 0) =
       (pellNumber (2 * n) : ℚ) / 2 ^ (3 * n - 1)
 
-/-- **Horadam sequences as composition sums.** Let $p, q, r, s$ be complex numbers with
-$(q - r)^2 = 4s(p - 1)$ and $4s(p - 1) \ne 0$, and let $(v_k)_{k \ge 0}$ be the complex sequence
-with $v_0 = p$, $v_1 = q$ and $v_{k+2} = r v_{k+1} + s v_k$ for every $k \ge 0$. Put
-$e = 2ps/(r - q)$. Then for every $n \ge 1$,
-$$v_n = \sum_c \bigl((r - q)/2\bigr)^{n - \ell(c)} \prod_{j \in c} \bigl((q + e) j - e\bigr),$$
-where $c$ runs over the compositions of $n$ (ordered tuples of positive integers with sum $n$),
-$\ell(c)$ is the number of parts of $c$ and the product runs over the parts $j$ of $c$.
-
-In the source this is identity (12), a sum over $\alpha$ with
-$\alpha_1 + 2\alpha_2 + \dots + n\alpha_n = n$ weighted by multinomial coefficients, which is the
-same number.
-
-Source: Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical
-Recurrent Sequences*, INTEGERS 25 (2025), Article A97, Theorem 1 (`integers-2025-A97-thm-1`). -/
-public theorem_wanted horadam_eq_composition_sum (p q r s : ℂ)
-    (h : (q - r) ^ 2 = 4 * s * (p - 1)) (h0 : 4 * s * (p - 1) ≠ 0) (v : ℕ → ℂ)
-    (hv0 : v 0 = p) (hv1 : v 1 = q) (hv : ∀ k, v (k + 2) = r * v (k + 1) + s * v k)
-    (n : ℕ) (hn : 1 ≤ n) :
-    v n = ∑ c : Composition n, ((r - q) / 2) ^ (n - c.length) *
-      ∏ i : Fin c.length,
-        ((q + 2 * p * s / (r - q)) * (c.blocksFun i : ℂ) - 2 * p * s / (r - q))
 
 /-- **Multiples of a shifted Gibonacci sequence that are Toeplitz–Hessenberg determinants.** Let
 $y$ and $z$ be non-negative integers, not both zero, and let $(G_k)$ be the Gibonacci sequence
