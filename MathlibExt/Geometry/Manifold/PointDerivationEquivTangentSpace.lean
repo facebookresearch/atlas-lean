@@ -24,12 +24,13 @@ import MathlibExt.Analysis.Calculus.HadamardLemma
 /-!
 # Point derivations are tangent vectors
 
-Let `M` be a manifold modelled on a finite-dimensional real normed space `E` without boundary,
-Hausdorff and smooth. This file proves that the space `PointDerivation I p` of derivations at
-`p` of the algebra `C^∞⟮I, M; ℝ⟯` of smooth real functions is linearly equivalent to the tangent
-space `TangentSpace I p`: a tangent vector `v` corresponds to the derivation
-`f ↦ mfderiv I 𝓘(ℝ) f p v` (differentiation in the direction `v`), and every point derivation
-arises in this way from exactly one tangent vector.
+Let `M` be a Hausdorff smooth manifold modelled on a finite-dimensional real normed space `E`, with
+a model with corners `I` that has no boundary (`I.Boundaryless`, so that the range of `I` is all of
+`E`); locality of point derivations is proved without this assumption. This file proves that the
+space `PointDerivation I p` of derivations at `p` of the algebra `C^∞⟮I, M; ℝ⟯` of smooth real
+functions is linearly equivalent to the tangent space `TangentSpace I p`: a tangent vector `v`
+corresponds to the derivation `f ↦ mfderiv I 𝓘(ℝ) f p v` (differentiation in the direction `v`), and
+every point derivation arises in this way from exactly one tangent vector.
 
 The proof goes through the following ingredients, which are stated separately:
 
@@ -60,7 +61,8 @@ The proof goes through the following ingredients, which are stated separately:
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Lemma 3.4(a), Proposition 3.8 and
   Proposition 3.13; the manifold statement implies Proposition 3.10.
-* Adapted from a Lean formalization by Tsutomu Okano (toskua).
+* Adapted from Lean code by co-author Tsutomu Okano (toskua), his original work, which is not
+  publicly available.
 -/
 
 @[expose] public section
@@ -223,8 +225,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I ∞ M] {p : M}
 
 omit [FiniteDimensional ℝ E] [T2Space M] [IsManifold I ∞ M] in
-/-- On a manifold without boundary, the derivative of a smooth function at `p` is the
-derivative of the function read in the extended chart at `p`. -/
+/-- On a manifold whose model with corners `I` has no boundary (`I.Boundaryless`, so that the range
+of `I` is all of `E`), the derivative of a smooth function at `p` is the derivative of the function
+read in the extended chart at `p`. -/
 private theorem mfderiv_apply_eq_fderiv_comp_extChartAt_symm (f : C^∞⟮I, M; ℝ⟯)
     (v : TangentSpace I p) :
     mfderiv I 𝓘(ℝ) f p v = fderiv ℝ (f ∘ (extChartAt I p).symm) (extChartAt I p p) v := by
@@ -239,8 +242,9 @@ private theorem contDiffOn_comp_extChartAt_symm (f : C^∞⟮I, M; ℝ⟯) :
     ContDiffOn ℝ ∞ (f ∘ (extChartAt I p).symm) (extChartAt I p).target :=
   contMDiffOn_iff_contDiffOn.mp (f.contMDiff.comp_contMDiffOn (contMDiffOn_extChartAt_symm p))
 
-/-- On a Hausdorff smooth manifold without boundary modelled on a finite-dimensional real
-space, every point derivation at `p` is the derivative in the direction of some tangent vector:
+/-- On a Hausdorff smooth manifold modelled on a finite-dimensional real space, whose model with
+corners `I` has no boundary (`I.Boundaryless`, so that the range of `I` is all of `E`), every point
+derivation at `p` is the derivative in the direction of some tangent vector:
 `PointDerivation.ofTangentSpace I p` is surjective. -/
 theorem ofTangentSpace_surjective : Surjective (ofTangentSpace I p) := by
   intro D
@@ -293,9 +297,10 @@ theorem ofTangentSpace_surjective : Surjective (ofTangentSpace I p) := by
   rw [ofTangentSpace_apply_apply, mfderiv_apply_eq_fderiv_comp_extChartAt_symm, hD]
   exact hv.trans (Finset.sum_congr rfl fun i _ ↦ by rw [hYp, mul_comm])
 
-/-- On a Hausdorff smooth manifold without boundary modelled on a finite-dimensional real
-space, a tangent vector at `p` is determined by the derivatives in its direction of the smooth
-functions: `PointDerivation.ofTangentSpace I p` is injective. -/
+/-- On a Hausdorff smooth manifold modelled on a finite-dimensional real space, whose model with
+corners `I` has no boundary (`I.Boundaryless`, so that the range of `I` is all of `E`), a tangent
+vector at `p` is determined by the derivatives in its direction of the smooth functions:
+`PointDerivation.ofTangentSpace I p` is injective. -/
 theorem ofTangentSpace_injective : Injective (ofTangentSpace I p) := by
   rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
   intro v hv
@@ -318,13 +323,13 @@ theorem ofTangentSpace_injective : Injective (ofTangentSpace I p) := by
   simpa using h0
 
 variable (I p) in
-/-- On a Hausdorff smooth manifold `M` without boundary modelled on a finite-dimensional real
-space, the point derivations at `p` of the algebra of smooth real functions form a real vector
-space linearly equivalent to the tangent space at `p`. The inverse equivalence sends a tangent
-vector `v` to the derivation `f ↦ mfderiv I 𝓘(ℝ) f p v`
-(`PointDerivation.equivTangentSpace_symm_apply_apply`), and the equivalence sends a point
-derivation `D` to the unique tangent vector `v` with `D f = mfderiv I 𝓘(ℝ) f p v` for every
-smooth `f` (`PointDerivation.mfderiv_equivTangentSpace`). -/
+/-- On a Hausdorff smooth manifold `M` modelled on a finite-dimensional real space, whose model with
+corners `I` has no boundary (`I.Boundaryless`, so that the range of `I` is all of `E`), the point
+derivations at `p` of the algebra of smooth real functions form a real vector space linearly
+equivalent to the tangent space at `p`. The inverse equivalence sends a tangent vector `v` to the
+derivation `f ↦ mfderiv I 𝓘(ℝ) f p v` (`PointDerivation.equivTangentSpace_symm_apply_apply`), and
+the equivalence sends a point derivation `D` to the unique tangent vector `v` with
+`D f = mfderiv I 𝓘(ℝ) f p v` for every smooth `f` (`PointDerivation.mfderiv_equivTangentSpace`). -/
 def equivTangentSpace : PointDerivation I p ≃ₗ[ℝ] TangentSpace I p :=
   (LinearEquiv.ofBijective (ofTangentSpace I p)
     ⟨ofTangentSpace_injective, ofTangentSpace_surjective⟩).symm
@@ -365,10 +370,11 @@ variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimens
   {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'} [I'.Boundaryless]
   {M' : Type*} [TopologicalSpace M'] [ChartedSpace H' M'] [T2Space M'] [IsManifold I' ∞ M']
 
-/-- Let `F : M → M'` be a smooth map between Hausdorff smooth manifolds without boundary
-modelled on finite-dimensional real spaces, with `F x = y`. Under the identifications
-`PointDerivation.equivTangentSpace` of point derivations with tangent vectors at `x` and at `y`,
-the differential `𝒅ₕ` of point derivations becomes the derivative `mfderiv I I' F x`. -/
+/-- Let `F : M → M'` be a smooth map between Hausdorff smooth manifolds modelled on
+finite-dimensional real spaces, both with models with corners without boundary (`I.Boundaryless` and
+`I'.Boundaryless`), with `F x = y`. Under the identifications `PointDerivation.equivTangentSpace` of
+point derivations with tangent vectors at `x` and at `y`, the differential `𝒅ₕ` of point derivations
+becomes the derivative `mfderiv I I' F x`. -/
 theorem equivTangentSpace_hfdifferential {F : C^∞⟮I, M; I', M'⟯} {x : M} {y : M'}
     (h : F x = y) (D : PointDerivation I x) :
     equivTangentSpace I' y (𝒅ₕ h D) = mfderiv I I' F x (equivTangentSpace I x D) := by
