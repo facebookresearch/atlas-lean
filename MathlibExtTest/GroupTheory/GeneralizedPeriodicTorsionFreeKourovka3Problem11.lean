@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.GroupTheory.GeneralizedTorsionFreeProductKourovka16Problem49
+import MathlibExt.GroupTheory.GeneralizedPeriodicTorsionFreeKourovka3Problem11
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.GroupTheory.SpecificGroups.Dihedral
 

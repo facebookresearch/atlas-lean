@@ -20,7 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.Finiteness
 public import Mathlib.GroupTheory.OrderOfElement
-public import MathlibExt.GroupTheory.GeneralizedTorsionFreeProductKourovka16Problem49
+public import MathlibExt.GroupTheory.GeneralizedPeriodicTorsionFreeKourovka3Problem11
 
 @[expose] public section
 
