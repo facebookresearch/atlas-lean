@@ -33,8 +33,8 @@ trios, and ask which parental ages give the ratio `R` of the two types observed 
 polymorphisms that arose in a past time window: those with `ρ₁₂(Gp, Gm) = R`. They note that
 these ages satisfy a linear constraint, and solve `ρ₁₂(Gp, Gm) = R` together with a fixed ratio
 `Gp / Gm = γ` of paternal to maternal age. The explicit linear equation and its closed-form
-solution on the line `Gp = γ * Gm` (`impliedMaternalAge`), which the source does not print, are
-derived from the model, as is the comparison of the ages that two observed ratios imply.
+solution on the line `Gp = γ * Gm` (`impliedMaternalAge`), which the source does not write out,
+are derived from the model, as is the comparison of the ages that two observed ratios imply.
 
 ## Main results
 
@@ -77,14 +77,14 @@ age at conception is `Gm` (`maternalMean`). The four parameters are arbitrary re
 the source, maximum-likelihood estimates from parent–offspring trios); an intercept extrapolates
 a mean to age zero and may be negative. -/
 structure ParentalAgeEffects where
-  /-- The paternal slope `βp`: expected paternal mutations of the type per year of the father's
-  age. -/
+  /-- The paternal slope `βp`: the increase of the expected paternal count of the type per year
+  of the father's age. -/
   paternalSlope : ℝ
   /-- The paternal intercept `αp`: the expected paternal count extrapolated to paternal age
   zero. -/
   paternalIntercept : ℝ
-  /-- The maternal slope `βm`: expected maternal mutations of the type per year of the mother's
-  age. -/
+  /-- The maternal slope `βm`: the increase of the expected maternal count of the type per year
+  of the mother's age. -/
   maternalSlope : ℝ
   /-- The maternal intercept `αm`: the expected maternal count extrapolated to maternal age
   zero. -/
