@@ -31,11 +31,17 @@ namespace CuspForm
 
 variable {D : ℕ} [NeZero D]
 
--- The translation `z ↦ z + q`, as an element of `GL(2, ℝ)` coming from `GL(2, ℚ)`.
+/-- The translation `z ↦ z + q` of the upper half-plane, as the matrix `[[1, q], [0, 1]]` of
+`GL(2, ℝ)`, the image of Mathlib's `GeneralLinearGroup.upperRightHom q` in `GL(2, ℚ)`. -/
 noncomputable def twistTranslate (q : ℚ) : GL (Fin 2) ℝ :=
   GeneralLinearGroup.map (Rat.castHom ℝ) (GeneralLinearGroup.upperRightHom q)
 
--- The function `g(χ̄)⁻¹ ∑_{u mod D} χ̄(u) f|_k [[1, u/D], [0, 1]]`, the twist of `f` by `χ`.
+/-- For a Dirichlet character `χ` modulo `D`, the function
+`g(χ̄)⁻¹ ∑_{u mod D} χ̄(u) f|_k [[1, u/D], [0, 1]]`, with `g(χ̄)` the Gauss sum of `χ̄ = χ⁻¹` for
+the standard additive character. For primitive `χ` it is the twist `f ⊗ χ` of `f` by `χ`, with
+coefficients `χ(n) a_n(f)` (`CuspForm.twistFun_properties`). For imprimitive `χ` the Gauss sum
+can vanish, and then, as `0⁻¹ = 0`, the function is `0`: for the trivial character `χ₀` modulo
+`4`, `twistFun 12 Δ χ₀ = 0`. -/
 noncomputable def twistFun {F : Type*} [FunLike F ℍ ℂ] (k : ℤ) (f : F)
     (χ : DirichletCharacter ℂ D) : ℍ → ℂ :=
   (gaussSum χ⁻¹ ZMod.stdAddChar)⁻¹ •
@@ -78,16 +84,18 @@ lemma isZeroAt_slash_twistTranslate {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.IsArith
     ((Subgroup.IsArithmetic.isCusp_iff_isCusp_SL2Z _).2 hc)
   rwa [← CuspForm.coe_translate]
 
+end CuspForm
+
 -- Vanishing at a cusp is preserved by scalar multiples.
-lemma isZeroAt_smul {c : OnePoint ℝ} {g : ℍ → ℂ} {k : ℤ} (a : ℂ) (hg : c.IsZeroAt g k) :
-    c.IsZeroAt (a • g) k := by
+theorem OnePoint.IsZeroAt.const_smul {c : OnePoint ℝ} {g : ℍ → ℂ} {k : ℤ} (a : ℂ)
+    (hg : c.IsZeroAt g k) : c.IsZeroAt (a • g) k := by
   intro h hh
   rw [ModularForm.smul_slash]
   exact (hg h hh).smul _
 
 -- Vanishing at a cusp is preserved by finite sums.
-lemma isZeroAt_sum {ι : Type*} (s : Finset ι) {c : OnePoint ℝ} {g : ι → ℍ → ℂ} {k : ℤ}
-    (hg : ∀ i ∈ s, c.IsZeroAt (g i) k) : c.IsZeroAt (∑ i ∈ s, g i) k := by
+theorem OnePoint.IsZeroAt.sum {ι : Type*} {s : Finset ι} {c : OnePoint ℝ} {g : ι → ℍ → ℂ}
+    {k : ℤ} (hg : ∀ i ∈ s, c.IsZeroAt (g i) k) : c.IsZeroAt (∑ i ∈ s, g i) k := by
   classical
   induction s using Finset.induction_on with
   | empty =>
@@ -99,12 +107,16 @@ lemma isZeroAt_sum {ι : Type*} (s : Finset ι) {c : OnePoint ℝ} {g : ι → �
     exact (hg a (Finset.mem_insert_self a s)).add
       (ih fun i hi => hg i (Finset.mem_insert_of_mem hi))
 
+namespace CuspForm
+
+variable {D : ℕ} [NeZero D]
+
 lemma twistFun_isZeroAt {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.IsArithmetic] {k : ℤ}
     {F : Type*} [FunLike F ℍ ℂ] [CuspFormClass F Γ k] (f : F) (χ : DirichletCharacter ℂ D)
     {c : OnePoint ℝ} (hc : IsCusp c (SpecialLinearGroup.mapGL (R := ℤ) ℝ).range) :
     c.IsZeroAt (twistFun k f χ) k :=
-  isZeroAt_smul _ (isZeroAt_sum _ fun _ _ =>
-    isZeroAt_smul _ (isZeroAt_slash_twistTranslate f _ hc))
+  OnePoint.IsZeroAt.const_smul _ (OnePoint.IsZeroAt.sum fun _ _ =>
+    OnePoint.IsZeroAt.const_smul _ (isZeroAt_slash_twistTranslate f _ hc))
 
 lemma twistFun_mdifferentiable {Γ : Subgroup (GL (Fin 2) ℝ)} {k : ℤ}
     {F : Type*} [FunLike F ℍ ℂ] [CuspFormClass F Γ k] (f : F) (χ : DirichletCharacter ℂ D) :
@@ -114,16 +126,10 @@ lemma twistFun_mdifferentiable {Γ : Subgroup (GL (Fin 2) ℝ)} {k : ℤ}
     fun u => by
       rw [← CuspForm.coe_translate]
       exact (CuspForm.translate f _).holo'.const_smul _
-  have hS : MDiff (∑ u : ZMod D,
-      χ⁻¹ u • SlashAction.map k (twistTranslate ((u.val : ℚ) / D)) ⇑f) := by
-    classical
-    induction (Finset.univ : Finset (ZMod D)) using Finset.induction_on with
-    | empty => rw [Finset.sum_empty]; exact mdifferentiable_const
-    | insert a s ha ih => rw [Finset.sum_insert ha]; exact (hT a).add ih
-  exact hS.const_smul _
+  exact (MDifferentiable.sum fun u _ => hT u).const_smul _
 
 -- The `q`-parameter of a translate.
-lemma qParam_vadd (x : ℝ) (z : ℍ) (m : ℕ) :
+private lemma qParam_vadd (x : ℝ) (z : ℍ) (m : ℕ) :
     Function.Periodic.qParam 1 ((x +ᵥ z : ℍ) : ℂ) ^ m =
       Complex.exp (2 * Real.pi * Complex.I * x) ^ m * Function.Periodic.qParam 1 z ^ m := by
   rw [← mul_pow, coe_vadd, Function.Periodic.qParam, Function.Periodic.qParam, ← Complex.exp_add]
@@ -132,7 +138,7 @@ lemma qParam_vadd (x : ℝ) (z : ℍ) (m : ℕ) :
   ring
 
 -- The additive character at `m u` is the `m`-th power of `e(u/D)`.
-lemma stdAddChar_natCast_mul (m : ℕ) (u : ZMod D) :
+private lemma stdAddChar_natCast_mul (m : ℕ) (u : ZMod D) :
     ZMod.stdAddChar ((m : ZMod D) * u) =
       Complex.exp (2 * Real.pi * Complex.I * (((u.val : ℚ) / D : ℚ) : ℝ)) ^ m := by
   rw [← nsmul_eq_mul, AddChar.map_nsmul_eq_pow, ZMod.stdAddChar_apply, ZMod.toCircle_apply]
@@ -199,8 +205,8 @@ an element of `GL(2, ℚ)`, again an arithmetic group. The coefficients follow f
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631 (1985), §2.2, p. 313, which states `a_n(f ⊗ χ) = a_n(f) χ(n)` for a newform `f` of
-level `N` and a quadratic `χ` of conductor `d` with `gcd(N, d²)` squarefree. The twisting operator
-and this proof are worked out here. -/
+weight `2` and level `N` on `Γ₀(N)` and a quadratic `χ` of conductor `d` with `gcd(N, d²)`
+squarefree. The twisting operator and this proof are worked out here. -/
 theorem twistFun_properties {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.IsArithmetic] {k : ℤ}
     {F : Type*} [FunLike F ℍ ℂ] [CuspFormClass F Γ k] (f : F) (hΓ : (1 : ℝ) ∈ Γ.strictPeriods)
     {χ : DirichletCharacter ℂ D} (hχ : χ.IsPrimitive) :
