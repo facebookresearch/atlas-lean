@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import PhyslibExt.Chemistry.FiniteEnsembles
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-! # Magnetization of a two-level paramagnet and Curie's law -/
@@ -24,8 +25,10 @@ open Real
 `-s * μ₀ * B`, where `B` is the component of the field along the same fixed axis. The moment
 components, `B` and the magnetization `M` are all signed along that one axis, so for `B < 0` the
 state `s = 1` has its moment against the field. At temperature `T > 0`, with
-`k > 0` Boltzmann's constant, the occupation probability of state `s` is proportional to
-`exp (-(energy s) / (k * T))`. The mean moment `⟨μ⟩` is the probability-weighted sum of the moment
+`k > 0` Boltzmann's constant, the occupation probabilities are the Boltzmann probabilities
+`Chemistry.FiniteEnsembles.boltzmannProb` of the two energies at inverse temperature `1 / (k * T)`,
+proportional to `exp (-(energy s) / (k * T))`; the two states are indexed by `Fin 2`, with signs
+`![1, -1]`. The mean moment `⟨μ⟩` is the probability-weighted sum of the moment
 components, and the magnetization is `M B = N * ⟨μ⟩`. Then for every `B`,
 `⟨μ⟩ = μ₀ * tanh (μ₀ * B / (k * T))` and `M B = N * μ₀ * tanh (μ₀ * B / (k * T))`;
 `M` is odd and strictly increasing, `|M B| < N * μ₀`, `M B → N * μ₀` as `B → ∞` and
@@ -40,9 +43,10 @@ Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Phy
 New Millennium Edition, Basic Books, 2010, Section 35-4, Eqs. (35.8)–(35.25). -/
 public theorem_wanted twoLevel_paramagnet_magnetization {N μ₀ k T : ℝ} (hN : 0 < N)
     (hμ : 0 < μ₀) (hk : 0 < k) (hT : 0 < T) :
-    let w : ℝ → ℝ → ℝ := fun B s => exp (-(-s * μ₀ * B) / (k * T))
+    let s : Fin 2 → ℝ := ![1, -1]
     let meanMoment : ℝ → ℝ := fun B =>
-      (∑ s ∈ ({1, -1} : Finset ℝ), s * μ₀ * w B s) / ∑ s ∈ ({1, -1} : Finset ℝ), w B s
+      ∑ i, Chemistry.FiniteEnsembles.boltzmannProb (fun j => -s j * μ₀ * B) (1 / (k * T)) i *
+        (s i * μ₀)
     let M : ℝ → ℝ := fun B => N * meanMoment B
     (∀ B : ℝ, meanMoment B = μ₀ * tanh (μ₀ * B / (k * T)) ∧
       M B = N * μ₀ * tanh (μ₀ * B / (k * T))) ∧
