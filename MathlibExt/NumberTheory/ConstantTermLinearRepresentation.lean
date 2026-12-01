@@ -126,6 +126,42 @@ private theorem laurentDeg_pow_le {R : Type*} [Semiring R] {r : ℕ}
 
 end laurentCartier_pow_mul_single_eq_sum
 
+/-- **Degree bound for the Rowland–Zeilberger states.** Let $p$ be a prime and let $P$ and $Q$
+be Laurent polynomials in $r$ variables with integer coefficients. Write $\deg F$ for the largest
+absolute value of an exponent of a variable occurring in $F$, and $\Lambda_p$ for the operator
+that keeps the terms whose exponents are all multiples of $p$ and substitutes $x_s^p \mapsto x_s$.
+For every finite list $k_1, \dots, k_n$ of natural numbers with each $k_t < p$, starting from $Q$
+and applying $R \mapsto \Lambda_p(P^{k_t} R)$ for $t = 1, \dots, n$ in turn gives a Laurent
+polynomial of degree at most $\max(\deg P - 1, \deg Q)$.
+
+Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
+Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
+Lemma 4 (`jis-2026-26.4.2-lem-4`). -/
+public theorem laurentDeg_foldl_laurentCartier_le {r p : ℕ} (hp : p.Prime)
+    (P Q : AddMonoidAlgebra ℤ (Fin r → ℤ)) (ks : List ℕ) (hks : ∀ k ∈ ks, k < p) :
+    laurentDeg (ks.foldl (fun R k => laurentCartier p (P ^ k * R)) Q) ≤
+      max (laurentDeg P - 1) (laurentDeg Q) := by
+  let m := max (laurentDeg P - 1) (laurentDeg Q)
+  have hP : laurentDeg P ≤ m + 1 := by dsimp [m]; omega
+  refine ks.foldlRecOn (motive := fun R => laurentDeg R ≤ m) _ (le_max_right _ _) ?_
+  intro R hR k hk
+  apply (laurentDeg_le_iff _ _).2
+  intro j hj i
+  rw [Finsupp.mem_support_iff, coeff_laurentCartier hp.ne_zero, ← Finsupp.mem_support_iff] at hj
+  obtain ⟨a, ha, b, hb, hab⟩ :=
+    Finset.mem_add.mp (AddMonoidAlgebra.support_coeff_mul_subset _ _ hj)
+  have ha' := (laurentDeg_le_iff _ _).1
+    (laurentCartier_pow_mul_single_eq_sum.laurentDeg_pow_le P k) a ha i
+  have hb' := (laurentDeg_le_iff _ _).1 hR b hb i
+  apply Nat.le_of_lt_succ
+  apply Nat.lt_of_mul_lt_mul_left
+  calc
+    p * (j i).natAbs = ((a + b) i).natAbs := by rw [hab]; simp [Int.natAbs_mul]
+    _ ≤ (a i).natAbs + (b i).natAbs := Int.natAbs_add_le _ _
+    _ ≤ k * (m + 1) + m := Nat.add_le_add (ha'.trans (Nat.mul_le_mul_left k hP)) hb'
+    _ < (k + 1) * (m + 1) := by rw [Nat.succ_mul]; omega
+    _ ≤ p * (m + 1) := Nat.mul_le_mul_right _ (hks k hk)
+
 open laurentCartier_pow_mul_single_eq_sum in
 /-- **Cartier operator applied to a power times a monomial.** Let $p$ be a prime and $P$ a
 Laurent polynomial in $r$ variables with integer coefficients. Write $\mathrm{coef}_e[F]$ for the

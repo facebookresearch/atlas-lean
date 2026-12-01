@@ -49,6 +49,8 @@ public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionTribonacciT
 public import MathlibExt.NumberTheory.PellNumberSequence
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionTetranacciPentanacci
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumEven
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionPentaTribSecond
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibMulPenta
 
 set_option autoImplicit false
 
@@ -114,38 +116,6 @@ theorem_wanted sum_fibStep_mul_add (m n : ℕ) (hm : 1 ≤ m)
           fibStep (m + 2) (n - m - j - 1)) =
       fibStep (m + 2) n - fibStep m n
 
-/-- **Double partial sums of Fibonacci step numbers.** For natural numbers $p$ and $n$ with
-$1 \le p \le n$, the Fibonacci $(p+1)$-step numbers $F^{(p+1)}_j$ satisfy
-$$F^{(p+1)}_n - 1 = \sum_{k=0}^{p-1} \sum_{j=0}^{n-2-k} F^{(p+1)}_j,$$
-where an inner sum whose upper limit is $-1$ is empty.
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Corollary 7. -/
-theorem_wanted fibStep_sub_one_eq_sum_sum (p n : ℕ)
-    (hp : 1 ≤ p) (hn : p ≤ n) :
-    fibStep (p + 1) n - 1 =
-      ∑ k ∈ Finset.range p, ∑ j ∈ Finset.range (n - 1 - k),
-        fibStep (p + 1) j
-
-/-- **Partial sums of the Fibonacci $m$-step numbers.** For natural numbers $m \ge 2$ and $n$,
-the Fibonacci $m$-step numbers $F^{(m)}_k$ satisfy
-$$(m-1) \sum_{k=0}^{n} F^{(m)}_k =
-F^{(m)}_{n+m} - \sum_{k=1}^{m-2} (m-1-k) F^{(m)}_{n+k} - 1.$$
-
-The source prints this identity divided by $m - 1$ and with coefficients $k$ in place of
-$m-1-k$; its proof gives $m-1-k$, and the printed form already fails at $m = 4$, $n = 1$, where
-it gives $2/3$ instead of $1$.
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 8. -/
-theorem_wanted mul_sum_fibStep (m n : ℕ) (hm : 2 ≤ m) :
-    ((m : ℤ) - 1) * ∑ k ∈ Finset.range (n + 1), fibStep m k =
-      fibStep m (n + m) -
-        ∑ k ∈ Finset.Icc 1 (m - 2),
-          ((m - 1 - k : ℕ) : ℤ) * fibStep m (n + k) - 1
-
 /-- **Convolution of the Fibonacci and tetranacci numbers.** Write $F_n$ and $Q_n$ for the
 Fibonacci and tetranacci numbers, that is, the Fibonacci $m$-step numbers $F^{(m)}_n$ for
 $m = 2, 4$ ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each later term is the sum of the $m$ terms
@@ -159,22 +129,6 @@ Corollaries 9 and 16. -/
 theorem_wanted sum_fib_mul_tetra (n : ℕ) :
     ∑ j ∈ Finset.range (n + 1), fibStep 2 j * fibStep 4 (n - j) =
       fibStep 4 (n + 1) + fibStep 4 (n - 1) - fibStep 2 (n + 1)
-
-/-- **Convolution of the Fibonacci and pentanacci numbers.** Write $F_n$ for the Fibonacci numbers
-and $P_n$ for the pentanacci numbers (the Fibonacci $m$-step numbers $F^{(m)}_n$ with $m = 2$ and
-$m = 5$). For every integer $n \ge 0$,
-$2 \sum_{j=0}^{n} F_j P_{n-j} = P_{n+2} + P_{n-1} - F_{n+2}$, where $P_{n-1}$ is read as
-$P_0 = 0$ when $n = 0$.
-
-The source prints this identity with a factor $1/2$; it is stated here multiplied by $2$.
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Corollary 9. -/
-theorem_wanted two_mul_sum_fib_mul_penta (n : ℕ) :
-    2 * ∑ j ∈ Finset.range (n + 1),
-        fibStep 2 j * fibStep 5 (n - j) =
-      fibStep 5 (n + 2) + fibStep 5 (n - 1) - fibStep 2 (n + 2)
 
 /-- **Convolution of the pentanacci and tribonacci numbers.** Write $P_n$ for the pentanacci
 numbers and $T_n$ for the tribonacci numbers (the Fibonacci $m$-step numbers $F^{(m)}_n$ with
@@ -283,23 +237,6 @@ theorem_wanted sum_neg_one_pow_sub_odd (m n : ℕ)
         ∑ j ∈ Finset.range (n - 2 * m + 1),
           fibStep (2 * m + 1) j * fibStep (2 * m - 1) (n - 2 * m - j)
 
-/-- **Convolution of the pentanacci and tribonacci numbers, second closed form.** Write $P_n$ for
-the pentanacci numbers and $T_n$ for the tribonacci numbers (the Fibonacci $m$-step numbers
-$F^{(m)}_n$ with $m = 5$ and $m = 3$). For every integer $n \ge 0$,
-$2 \sum_{j=0}^{n} P_j T_{n-j} = -P_{n+7} + 2P_{n+6} - P_{n+5} + 2P_{n+4} + P_{n+3} - T_{n+4} +
-T_{n+2}$.
-
-The source prints this identity with a factor $1/2$; it is stated here multiplied by $2$.
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Corollary 18. -/
-theorem_wanted two_mul_sum_penta_mul_trib' (n : ℕ) :
-    2 * ∑ j ∈ Finset.range (n + 1),
-        fibStep 5 j * fibStep 3 (n - j) =
-      -fibStep 5 (n + 7) + 2 * fibStep 5 (n + 6) -
-        fibStep 5 (n + 5) + 2 * fibStep 5 (n + 4) +
-        fibStep 5 (n + 3) - fibStep 3 (n + 4) + fibStep 3 (n + 2)
 
 /-- **Convolution of the $m$-step and $(m-2)$-step Fibonacci numbers via Jacobsthal numbers.**
 Write $F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each
@@ -416,27 +353,6 @@ theorem_wanted two_mul_compProdSum_pell_fib_trib (n : ℕ) :
           fibStep 2, fibStep 3] i k) n =
       (MetaMathlibExt.pellNumber (n + 1) : ℤ) - fibStep 3 (n + 3) -
         fibStep 3 (n + 2) + 2 * fibStep 2 (n + 2)
-
-/-- **A product identity for Fibonacci step generating functions of orders $m$, $m+p$,
-$m+p+q$.** Let $m, p, q \ge 1$ be natural numbers. For each $k$, let
-$F^{(k)} = \sum_{n \ge 0} F^{(k)}_n X^n$ in $\mathbb{Q}[[X]]$ be the ordinary generating function
-of the Fibonacci $k$-step numbers $F^{(k)}_n$. Then
-$$X^{2m+p} (1-X^p)(1-X^q) F^{(m)} F^{(m+p)} F^{(m+p+q)} =
-X^m (1-X)(1-X^p) F^{(m)} F^{(m+p+q)} - (1-X)^2 \left(F^{(m+p)} - F^{(m)}\right).$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 24. -/
-theorem_wanted fibStepGF_triple_identity (m p q : ℕ)
-    (hm : 1 ≤ m) (hp : 1 ≤ p) (hq : 1 ≤ q) :
-    PowerSeries.X ^ (2 * m + p) *
-        (1 - PowerSeries.X ^ p) * (1 - PowerSeries.X ^ q) *
-        fibStepGF m * fibStepGF (m + p) * fibStepGF (m + p + q) =
-      PowerSeries.X ^ m * (1 - PowerSeries.X) *
-          (1 - PowerSeries.X ^ p) * fibStepGF m *
-          fibStepGF (m + p + q) -
-        (1 - PowerSeries.X) ^ 2 *
-          (fibStepGF (m + p) - fibStepGF m)
 
 /-- **Generating-function form of the triple convolution with two consecutive step sequences.**
 For a natural number $s$ let $F^{(s)}(X) = \sum_{n \ge 0} F^{(s)}_n X^n$ be the ordinary
@@ -643,18 +559,5 @@ theorem_wanted compProdSum_fib_trib_tetra_eq (n : ℕ)
           (n - 2) =
         ∑ j ∈ Finset.range (n + 2),
           fibStep 2 (n + 1 - j) * (fibStep 4 j - fibStep 3 j)
-
-/-- **Sum of $2m + 2$ consecutive Fibonacci $m$-step numbers.** Write $F^{(m)}_n$ for the
-Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each later term is the sum of
-the $m$ terms before it, terms at negative indices being $0$). For every natural number $m \ge 2$
-and every natural number $n$,
-$$\sum_{k=0}^{2m+1} F^{(m)}_{n+k} = 4 F^{(m)}_{n+2m}.$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Lemma 39. -/
-theorem_wanted sum_fibStep_window (m n : ℕ) (hm : 2 ≤ m) :
-    ∑ k ∈ Finset.range (2 * m + 2), fibStep m (n + k) =
-      4 * fibStep m (n + 2 * m)
 
 end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
