@@ -23,7 +23,7 @@ and preparation theorems are run as contraction arguments.
 
 * Finiteness of `‖Φ‖_r` for some polyradius is equivalent to a Cauchy bound, so a formal power
   series is the Taylor series of a convergent germ at the origin if and only if it has a finite
-  weighted `ℓ¹` norm for some polyradius.
+  weighted `ℓ¹` norm for some polyradius with positive entries.
 * A sequence whose consecutive differences decay geometrically in `‖·‖_r` has a limit, with an
   explicit bound on the distance to its terms.
 
@@ -279,12 +279,14 @@ theorem l1Norm_finset_sum_le {ι : Type*} (s : Finset ι) {v : ι → MvPowerSer
     exact (l1Norm_add_le hr (hv a (Finset.mem_insert_self a s))
       (hasL1Bound_finset_sum s hr hs)).trans (add_le_add le_rfl (ih hs))
 
-/-- Shrinking the polyradius preserves finiteness and does not increase the norm. -/
+/-- Shrinking a polyradius with nonnegative entries keeps the weighted `ℓ¹` norm finite. -/
 theorem HasL1Bound.mono {r' : Fin n → ℝ} (hr' : ∀ i, 0 ≤ r' i) (hle : ∀ i, r' i ≤ r i)
     (hΦ : HasL1Bound r Φ) : HasL1Bound r' Φ :=
   Summable.of_nonneg_of_le (term_nonneg hr' Φ)
     (fun m => mul_le_mul_of_nonneg_left (polyradiusWeight_le_of_le hr' hle m) (norm_nonneg _)) hΦ
 
+/-- Shrinking a polyradius with nonnegative entries does not increase the weighted `ℓ¹` norm of a
+series of finite norm. -/
 theorem l1Norm_le_of_le {r' : Fin n → ℝ} (hr' : ∀ i, 0 ≤ r' i) (hle : ∀ i, r' i ≤ r i)
     (hΦ : HasL1Bound r Φ) : l1Norm r' Φ ≤ l1Norm r Φ :=
   (hΦ.mono hr' hle).tsum_le_tsum
@@ -308,23 +310,19 @@ theorem l1Norm_le_of_polyradiusWeight_le {r' : Fin n → ℝ} (hr' : ∀ i, 0 �
 
 end Basic
 
-/-- For a polyradius with positive entries, the power series with finite weighted `ℓ¹` norm form
+/-- For a polyradius with nonnegative entries, the power series with finite weighted `ℓ¹` norm form
 a subring. -/
-def l1Subring (r : Fin n → ℝ) (hr : ∀ i, 0 < r i) : Subring (MvPowerSeries (Fin n) ℂ) where
+def l1Subring (r : Fin n → ℝ) (hr : ∀ i, 0 ≤ r i) : Subring (MvPowerSeries (Fin n) ℂ) where
   carrier := {Φ | HasL1Bound r Φ}
   zero_mem' := hasL1Bound_zero r
   one_mem' := hasL1Bound_one r
-  add_mem' hΦ hΨ := HasL1Bound.add (fun i => (hr i).le) hΦ hΨ
-  mul_mem' hΦ hΨ := HasL1Bound.mul (fun i => (hr i).le) hΦ hΨ
+  add_mem' hΦ hΨ := HasL1Bound.add hr hΦ hΨ
+  mul_mem' hΦ hΨ := HasL1Bound.mul hr hΦ hΨ
   neg_mem' hΦ := HasL1Bound.neg hΦ
 
 /-! ### Sequences with geometrically decreasing differences -/
 
-/-- **Sequences with geometric differences converge.** If the consecutive differences of a
-sequence of power series with finite weighted `ℓ¹` norm satisfy `‖u (k + 1) - u k‖_r ≤ C θ ^ k`
-with `0 ≤ θ < 1`, the sequence has a limit `Φ` with finite norm and
-`‖Φ - u K‖_r ≤ C θ ^ K / (1 - θ)` for every `K`. -/
-theorem exists_l1Limit_of_geometric {r : Fin n → ℝ} (hr : ∀ i, 0 < r i)
+private theorem exists_l1Limit_of_geometric_aux {r : Fin n → ℝ} (hr : ∀ i, 0 < r i)
     (u : ℕ → MvPowerSeries (Fin n) ℂ) (hu : ∀ k, HasL1Bound r (u k)) {C θ : ℝ}
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (hC : 0 ≤ C)
     (hdiff : ∀ k, l1Norm r (u (k + 1) - u k) ≤ C * θ ^ k) :
@@ -399,6 +397,22 @@ theorem exists_l1Limit_of_geometric {r : Fin n → ℝ} (hr : ∀ i, 0 < r i)
   refine ⟨Φ, by simpa using (hK 0).add hr0 (hu 0), fun K => ⟨hK K, ?_⟩⟩
   exact (hK K).tsum_le_of_sum_le fun F => hfin F K
 
+/-- **Sequences with geometric differences converge.** If the consecutive differences of a
+sequence of power series with finite weighted `ℓ¹` norm satisfy `‖u (k + 1) - u k‖_r ≤ C θ ^ k`
+with `θ < 1`, the sequence has a limit `Φ` with finite norm and
+`‖Φ - u K‖_r ≤ C θ ^ K / (1 - θ)` for every `K`. -/
+theorem exists_l1Limit_of_geometric {r : Fin n → ℝ} (hr : ∀ i, 0 < r i)
+    (u : ℕ → MvPowerSeries (Fin n) ℂ) (hu : ∀ k, HasL1Bound r (u k)) {C θ : ℝ}
+    (hθ1 : θ < 1) (hdiff : ∀ k, l1Norm r (u (k + 1) - u k) ≤ C * θ ^ k) :
+    ∃ Φ : MvPowerSeries (Fin n) ℂ, HasL1Bound r Φ ∧
+      ∀ K : ℕ, HasL1Bound r (Φ - u K) ∧ l1Norm r (Φ - u K) ≤ C * θ ^ K / (1 - θ) := by
+  rcases sign_cases_of_C_mul_pow_nonneg
+      (fun k => (l1Norm_nonneg (fun i => (hr i).le) _).trans (hdiff k)) with rfl | ⟨hC, hθ0⟩
+  · obtain ⟨Φ, hΦ, hK⟩ := exists_l1Limit_of_geometric_aux hr u hu (C := 0) (θ := 0) le_rfl
+      zero_lt_one le_rfl (fun k => (hdiff k).trans (by simp))
+    exact ⟨Φ, hΦ, fun K => ⟨(hK K).1, (hK K).2.trans (by simp)⟩⟩
+  · exact exists_l1Limit_of_geometric_aux hr u hu hθ0 hθ1 hC.le hdiff
+
 /-! ### Comparison with Cauchy bounds -/
 
 theorem HasL1Bound.hasCauchyBound {Φ : MvPowerSeries (Fin n) ℂ} {r : Fin n → ℝ}
@@ -472,7 +486,7 @@ theorem hasCauchyBound_iff_exists_hasL1Bound {Φ : MvPowerSeries (Fin n) ℂ} :
   ⟨HasCauchyBound.exists_hasL1Bound, fun ⟨_, hr, h⟩ => h.hasCauchyBound hr⟩
 
 /-- The Taylor series of convergent germs are the power series with a finite weighted `ℓ¹` norm
-for some polyradius. -/
+for some polyradius with positive entries. -/
 theorem holomorphicGerms.mem_range_taylorMap_iff_exists_hasL1Bound
     {Φ : MvPowerSeries (Fin n) ℂ} :
     Φ ∈ (holomorphicGerms.taylorMap (n := n)).range ↔
