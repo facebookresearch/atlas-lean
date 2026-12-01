@@ -20,4 +20,5 @@ The proof has two independent parts: [MAXIMUM QUADRATIC ASSIGNMENT belongs to NP
 
 ## Sources
 
-- Crescenzi and Kann, MAXIMUM QUADRATIC ASSIGNMENT; Arkin, Hassin and Sviridenko (2001).
+- P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition, 2000), MAXIMUM QUADRATIC ASSIGNMENT.
+- E. M. Arkin, R. Hassin and M. Sviridenko, "Approximating the maximum quadratic assignment problem", Information Processing Letters 77 (2001), 13-16, doi:10.1016/S0020-0190(00)00151-4.

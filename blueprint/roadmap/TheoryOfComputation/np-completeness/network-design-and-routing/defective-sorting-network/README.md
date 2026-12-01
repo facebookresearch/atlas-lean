@@ -1,4 +1,4 @@
-# DEFECTIVE SORTING NETWORK
+# Defective sorting network
 
 - [DEFECTIVE SORTING NETWORK is NP-complete](defective-sorting-network-is-np-complete.md)
 - [Well Formed](well-formed-2.md)

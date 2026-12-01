@@ -20,4 +20,4 @@ The proof has two independent parts: [LINEAR COMPLEMENTARITY belongs to NP](line
 
 ## Sources
 
-- Chung (1989).
+- S. J. Chung, "NP-completeness of the linear complementarity problem", Journal of Optimization Theory and Applications 60 (1989), 393-399, doi:10.1007/BF00940344.

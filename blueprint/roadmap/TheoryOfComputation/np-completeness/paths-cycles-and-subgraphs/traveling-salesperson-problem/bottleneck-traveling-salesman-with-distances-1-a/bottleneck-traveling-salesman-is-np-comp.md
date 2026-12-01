@@ -1,6 +1,6 @@
 # BOTTLENECK TRAVELING SALESMAN is NP-complete with distances 1 and 2
 
-The decision problem [BOTTLENECK TRAVELING SALESMAN](bottleneck-traveling-salesman-distances.md) belongs to NP, and every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+The decision problem [BOTTLENECK TRAVELING SALESMAN](bottleneck-traveling-salesman-distances.md), with distances 1 and 2, that is, restricted to instances in which the distance between any two distinct cities is $1$ or $2$, belongs to NP, and every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
@@ -20,4 +20,5 @@ The proof has two independent parts: [BOTTLENECK TRAVELING SALESMAN belongs to N
 
 ## Sources
 
-- Garey and Johnson (1979), [ND24], comment.
+- M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [ND24] BOTTLENECK TRAVELING SALESMAN, comment.
+- R. M. Karp, "Reducibility among combinatorial problems", in *Complexity of Computer Computations*, Plenum (1972), 85-103, doi:10.1007/978-1-4684-2001-2_9 (HAMILTONIAN CIRCUIT).

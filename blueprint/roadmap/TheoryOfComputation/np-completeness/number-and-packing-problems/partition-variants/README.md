@@ -35,6 +35,3 @@
 - [WEAK PARTITION belongs to NP](weak-partition-mem-np.md)
 - [PARTITION reduces to WEAK PARTITION](partition-dec-poly-many-one-red-weak-par-2.md)
 - [WEAK PARTITION is NP-complete](weak-partition-np-complete.md)
-- [EXPECTED COMPONENT SUM](expected-component-sum/README.md)
-- [EXPECTED COMPONENT SUM, upper-bound variant with `K = 3` and 0/1 entries,](expected-component-sum-upper-bound-variant-with/README.md)
-- [EXPECTED COMPONENT SUM with 0/1 entries](expected-component-sum-with-0-1-entries/README.md)

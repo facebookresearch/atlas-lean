@@ -20,4 +20,5 @@ The proof has two independent parts: [METRIC K-CENTER belongs to NP](metric-kcen
 
 ## Sources
 
-- Crescenzi and Kann, MINIMUM K-CENTER; Kariv and Hakimi (1979).
+- P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition, 2000), problem MINIMUM K-CENTER.
+- O. Kariv and S. L. Hakimi, "An algorithmic approach to network location problems. I: The p-centers", SIAM Journal on Applied Mathematics 37 (1979), 513-538, doi:10.1137/0137040.

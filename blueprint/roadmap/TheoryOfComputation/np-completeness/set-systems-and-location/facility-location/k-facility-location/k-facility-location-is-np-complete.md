@@ -20,4 +20,5 @@ The proof has two independent parts: [K-FACILITY LOCATION belongs to NP](k-facil
 
 ## Sources
 
-- Crescenzi and Kann, MAXIMUM K-FACILITY LOCATION; Cornuéjols, Fisher, and Nemhauser (1977).
+- P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition, 2000), problem MAXIMUM K-FACILITY LOCATION.
+- G. Cornuéjols, M. L. Fisher, and G. L. Nemhauser, "Location of bank accounts to optimize float: an analytic study of exact and approximate algorithms", Management Science 23 (1977), 789-810, doi:10.1287/mnsc.23.8.789.

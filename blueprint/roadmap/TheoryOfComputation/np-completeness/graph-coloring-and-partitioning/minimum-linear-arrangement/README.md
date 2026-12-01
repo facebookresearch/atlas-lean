@@ -16,4 +16,3 @@
 - [Feasible instances of ROOTED TREE ARRANGEMENT](rooted-tree-arrangement-feasible.md)
 - [ROOTED TREE ARRANGEMENT as a decision problem](rooted-tree-arrangement-dec.md)
 - [ROOTED TREE ARRANGEMENT is NP-complete](rooted-tree-arrangement-np-complete.md)
-- [DIRECTED OPTIMAL LINEAR ARRANGEMENT](directed-optimal-linear-arrangement/README.md)

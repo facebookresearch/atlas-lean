@@ -16,7 +16,6 @@ framework", arXiv:2508.11570 (2025), Section 2.1.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -53,9 +52,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
 /-- An instance: the grid row by row, each point carrying the flags `(right, down)`: whether the
@@ -104,17 +105,11 @@ noncomputable def grandTourDec :
   | some i => decide (WellFormed i ∧ GrandTourFeasible i)
   | none => false
 
-/-- **GRAND TOUR belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
-in polynomial time. -/
-public theorem_wanted grandTour_mem_NP :
-    grandTourDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to GRAND TOUR.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: Kiatchaipipat and Ruangwises (2025), Section 2.1. -/
-public theorem_wanted satDec_polyManyOneRed_grandTour :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec grandTourDec
+/-- **GRAND TOUR is NP-complete.** Source: Kiatchaipipat and Ruangwises (2025), Section 2.1. -/
+public theorem_wanted grandTour_npComplete :
+    grandTourDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L grandTourDec
 
 end MetaMathlibExt.Complexity.NPComplete.GrandTour

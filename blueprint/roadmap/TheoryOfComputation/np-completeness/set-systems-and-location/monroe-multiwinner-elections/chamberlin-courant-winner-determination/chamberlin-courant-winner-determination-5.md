@@ -1,6 +1,6 @@
 # CHAMBERLIN-COURANT WINNER DETERMINATION is NP-complete
 
-Determining a Chamberlin–Courant winner with Borda misrepresentation is NP-complete.
+The decision problem [CHAMBERLIN-COURANT WINNER DETERMINATION](chamberlin-courant-winner-determination-3.md) belongs to NP, and every decision problem in NP reduces to it by a polynomial-time many-one reduction. An instance gives a set $C$ of candidates, a list of voters, each with a strict ranking of $C$, a committee size $k$ with $0 < k \le |C|$, and a misrepresentation bound $B$; the question is whether some committee $W \subseteq C$ of $k$ candidates has total Borda misrepresentation at most $B$, the sum over the voters of the position ($0$ for the top choice, $|C| - 1$ for the last) of their best-ranked member of $W$.
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
@@ -20,4 +20,5 @@ The proof has two independent parts: [CHAMBERLIN-COURANT WINNER DETERMINATION be
 
 ## Sources
 
-- Lu and Boutilier (2011), Theorem 8; Betzler, Slinko, and Uhlmann (2013), Theorem 2.
+- T. Lu and C. Boutilier, "Budgeted social choice: From consensus to personalized decision making", Proceedings of the 22nd International Joint Conference on Artificial Intelligence (IJCAI 2011), 280-286, https://www.ijcai.org/Proceedings/11/Papers/057.pdf, Theorem 8 (stated for the Borda score `∑ᵥ maxₐ (m - 1 - posᵥ(a)) ≥ t`, which is the bound `B = n (m - 1) - t` on the misrepresentation below).
+- N. Betzler, A. Slinko, and J. Uhlmann, "On the computation of fully proportional representation", Journal of Artificial Intelligence Research 47 (2013), 475-519, doi:10.1613/jair.3896, Theorem 2.

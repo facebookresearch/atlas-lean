@@ -20,4 +20,5 @@ The proof has two independent parts: [FEASIBLE BASIS EXTENSION belongs to NP](fe
 
 ## Sources
 
-- Garey and Johnson (1979), [MP4]; Murty (1972).
+- M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [MP4] FEASIBLE BASIS EXTENSION.
+- K. G. Murty, "A fundamental problem in linear inequalities with applications to the travelling salesman problem", Mathematical Programming 2 (1972), 296-308, doi:10.1007/BF01584550.

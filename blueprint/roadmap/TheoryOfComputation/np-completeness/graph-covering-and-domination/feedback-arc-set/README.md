@@ -18,4 +18,3 @@
 - [FEEDBACK ARC SET on edge digraphs belongs to NP](feedback-arc-set-edge-digraph-mem-np.md)
 - [SAT reduces to FEEDBACK ARC SET on edge digraphs](sat-dec-poly-many-one-red-feedback-arc-s-2.md)
 - [FEEDBACK ARC SET on edge digraphs is NP-complete](feedback-arc-set-edge-digraph-np-complete.md)
-- [MAXIMUM LIKELIHOOD RANKING](maximum-likelihood-ranking/README.md)

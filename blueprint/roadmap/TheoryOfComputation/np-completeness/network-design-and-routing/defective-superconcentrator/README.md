@@ -8,4 +8,3 @@
 - [DEFECTIVE SUPERCONCENTRATOR belongs to NP](defective-superconcentrator-mem-np.md)
 - [SAT reduces to DEFECTIVE SUPERCONCENTRATOR](sat-dec-poly-many-one-red-defective-supe.md)
 - [DEFECTIVE SUPERCONCENTRATOR is NP-complete](defective-superconcentrator-np-complete.md)
-- [DEFECTIVE SORTING NETWORK](defective-sorting-network/README.md)

@@ -20,4 +20,5 @@ The proof has two independent parts: [EUCLIDEAN p-CENTER belongs to NP](euclidea
 
 ## Sources
 
-- Megiddo and Supowit (1984); Crescenzi and Kann, MINIMUM GEOMETRIC DISK COVER.
+- N. Megiddo and K. J. Supowit, "On the complexity of some common geometric location problems", SIAM Journal on Computing 13 (1984), 182-196, doi:10.1137/0213014.
+- P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition, 2000), problem MINIMUM GEOMETRIC DISK COVER.

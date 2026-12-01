@@ -20,4 +20,5 @@ The proof has two independent parts: [METRIC FACILITY LOCATION belongs to NP](me
 
 ## Sources
 
-- Guha and Khuller (1999); Crescenzi and Kann, MINIMUM FACILITY LOCATION.
+- S. Guha and S. Khuller, "Greedy strikes back: improved facility location algorithms", J. Algorithms 31 (1999), 228-248, doi:10.1006/jagm.1998.0993 (the metric uncapacitated facility location problem, proved max SNP-hard).
+- P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition, 2000), problem MINIMUM FACILITY LOCATION (the same instance; its printed objective differs, see below).

@@ -20,4 +20,5 @@ The proof has two independent parts: [K-FACILITY DISPERSION belongs to NP](k-fac
 
 ## Sources
 
-- Crescenzi and Kann, MAXIMUM K-FACILITY DISPERSION; Ravi, Rosenkrantz, and Tayi (1994).
+- P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition, 2000), problem MAXIMUM K-FACILITY DISPERSION.
+- S. S. Ravi, D. J. Rosenkrantz, and G. K. Tayi, "Heuristic and special case algorithms for dispersion problems", Operations Research 42 (1994), 299-310, doi:10.1287/opre.42.2.299.

@@ -20,4 +20,4 @@ The proof has two independent parts: [ENSEMBLE COMPUTATION belongs to NP](ensemb
 
 ## Sources
 
-- Garey and Johnson (1979), [PO9] and Theorem 3.6 (Section 3.2.2).
+- M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [PO9] ENSEMBLE COMPUTATION; the proof is Theorem 3.6 in Section 3.2.2 of the book (local replacement, a transformation from VERTEX COVER).
