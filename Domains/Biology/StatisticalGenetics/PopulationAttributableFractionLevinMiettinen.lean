@@ -43,7 +43,8 @@ quantity under confounding.
 
 namespace Domains.Biology.StatisticalGenetics.PopulationAttributableFractionWanted
 
-open WantedExt.Biology.StatisticalGenetics.PopulationAttributableFractionWanted (exposurePrevalence levin observedRisk)
+open WantedExt.Biology.StatisticalGenetics.PopulationAttributableFractionWanted
+  (exposurePrevalence levin observedRisk)
 
 variable {𝒵 : Type*} [Fintype 𝒵]
 
@@ -98,10 +99,8 @@ theorem levin_eq_miettinen :
     rw [show 1 + Pe * (RR - 1) = Pe * RR + (1 - Pe) by ring, add_sub_assoc]
     field_simp [hden.ne', hRR.ne']
   · intro pz e r₀ r₁ hpz hsum he0 he1 _ _ _ _ hexp hunexp
-    have hstrata : (Finset.univ : Finset 𝒵).Nonempty := by
-      by_contra! hempty
-      rw [hempty, Finset.sum_empty] at hsum
-      exact zero_ne_one hsum
+    have hstrata : (Finset.univ : Finset 𝒵).Nonempty :=
+      Finset.nonempty_of_sum_ne_zero (by rw [hsum]; exact one_ne_zero)
     have hPe : 0 < exposurePrevalence pz e :=
       Finset.sum_pos (fun z _ ↦ mul_pos (hpz z) (he0 z)) hstrata
     have hPe' : 0 < 1 - exposurePrevalence pz e := by

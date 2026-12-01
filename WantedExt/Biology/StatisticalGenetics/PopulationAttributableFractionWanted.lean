@@ -35,11 +35,10 @@ textbooks: Time to revise" (2021), formulas (4) and (5).
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.StatisticalGenetics.PopulationAttributableFraction
+public import Domains.Biology.StatisticalGenetics.PopulationAttributableFractionLevinMiettinen
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fintype.Fin
-public import Domains.Biology.StatisticalGenetics.PopulationAttributableFractionLevinMiettinen
 
 @[expose] public section
 

@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.StatisticalGenetics.PopulationAttributableFractionLevinMiettinen
+import Domains.Biology.StatisticalGenetics.PopulationAttributableFractionCrudeValues
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
@@ -40,16 +40,34 @@ example :
     Pe * (RR - 1) / (1 + Pe * (RR - 1)) = 1 / 2 ∧ Pc * (RR - 1) / RR = 1 / 2 := by
   norm_num
 
+-- Check the public API against the independently calculated values above.
+private theorem api_values :
+    exposurePrevalence weights exposure = 1 / 2 ∧
+      riskExposed weights exposure exposed = 3 / 4 ∧
+      riskUnexposed weights exposure unexposed = 1 / 4 ∧
+      crudeRR weights exposure unexposed exposed = 3 ∧
+      casePrevalence weights exposure unexposed exposed = 3 / 4 ∧
+      levin (exposurePrevalence weights exposure) (crudeRR weights exposure unexposed exposed) =
+        1 / 2 ∧
+      miettinen (casePrevalence weights exposure unexposed exposed)
+        (crudeRR weights exposure unexposed exposed) = 1 / 2 := by
+  have h := crude_paf_quantities_eq weights exposure unexposed exposed
+  norm_num [Fin.sum_univ_two, weights, exposure, unexposed, exposed] at h
+  exact h
+
 -- Both parts are available to clients without unfolding any ATLAS definitions.
 example : levin (1 / 2) 3 = miettinen ((1 / 2) * 3 / ((1 / 2) * 3 + 1 - 1 / 2)) 3 :=
   (levin_eq_miettinen (𝒵 := Fin 2)).1 (1 / 2) 3 (by norm_num) (by norm_num) (by norm_num)
 
-example (hexp : 0 < riskExposed weights exposure exposed)
-    (hunexp : 0 < riskUnexposed weights exposure unexposed) :
+example :
     casePrevalence weights exposure unexposed exposed =
       exposurePrevalence weights exposure * crudeRR weights exposure unexposed exposed /
         (exposurePrevalence weights exposure * crudeRR weights exposure unexposed exposed + 1 -
           exposurePrevalence weights exposure) := by
+  have hexp : 0 < riskExposed weights exposure exposed := by rw [api_values.2.1]; norm_num
+  have hunexp : 0 < riskUnexposed weights exposure unexposed := by
+    rw [api_values.2.2.1]
+    norm_num
   refine levin_eq_miettinen.2 weights exposure unexposed exposed ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hexp hunexp
   · intro z
     fin_cases z <;> norm_num [weights]
