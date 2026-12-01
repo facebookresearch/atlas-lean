@@ -213,9 +213,15 @@ private theorem rhoRed_of_bounds {n lo hi : ℕ} (h : ChangeBounds n lo hi) :
   rw [rhoRed_thueMorse_eq_twice_ncard, ← funext (changes_eq_sum n), changes_range h]
   simp
 
-private theorem edge_double (i : ℕ) : edge (2 * i) = 1 := by
-  rw [edge, thueMorse_double, thueMorse_double_add_one]
+/-- **Changes at even Thue–Morse indices.** For every natural number $i$, the adjacent bits at
+indices $2i$ and $2i+1$ contribute one change. -/
+public theorem thueMorse_change_double (i : ℕ) :
+    (if thueMorse (2 * i) = thueMorse (2 * i + 1) then (0 : ℕ) else 1) = 1 := by
+  rw [thueMorse_double, thueMorse_double_add_one]
   cases thueMorse i <;> rfl
+
+private theorem edge_double (i : ℕ) : edge (2 * i) = 1 :=
+  thueMorse_change_double i
 
 private theorem edge_double_add_one (i : ℕ) : edge (2 * i + 1) = 1 - edge i := by
   simp only [edge, thueMorse_double_add_one, show 2 * i + 1 + 1 = 2 * (i + 1) by omega,
