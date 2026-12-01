@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import PhyslibExt.Chemistry.FiniteEnsembles
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 
@@ -23,7 +24,10 @@ open Real
 /-- Let `K` be a finite set of one-particle modes with energies `ε : K → ℝ`, let `β > 0` and
 `μ : ℝ`. A configuration is `n : K → Fin 2`, with `n k` the occupation of mode `k`, particle number
 `N n = ∑ k, n k` and energy `E n = ∑ k, n k * ε k`. Put `w n = exp (-β * (E n - μ * N n))`,
-`Ξ = ∑ n, w n` and `P n = w n / Ξ`, and let the Fermi–Dirac function be
+`Ξ = ∑ n, w n` and `P n = w n / Ξ`, that is, `Ξ` and `P` are the partition function
+`Chemistry.FiniteEnsembles.partitionFunction` and the Boltzmann probabilities
+`Chemistry.FiniteEnsembles.boltzmannProb` of the energy `E n - μ * N n` at inverse temperature `β`,
+and let the Fermi–Dirac function be
 `f ε = 1 / (exp (β * (ε - μ)) + 1)`. Then:
 
 1. `Ξ = ∏ k, (1 + exp (-β * (ε k - μ)))`;
@@ -39,16 +43,19 @@ The averages are `P`-expectations. That at most one particle occupies a mode is 
 principle. Whether a real gas behaves this way is an empirical question that the statement does not
 address.
 
-Sources: "Fermi–Dirac statistics", Wikipedia, section "Grand canonical ensemble" (revision
-1383119416); E. Fermi, *Zur Quantelung des idealen einatomigen Gases*, Zeitschrift für Physik 36
-(1926), 902–912; P. A. M. Dirac, *On the theory of quantum mechanics*, Proceedings of the Royal
-Society A 112 (1926), 661–677. -/
+Source: "Fermi–Dirac statistics", Wikipedia, section "Grand canonical ensemble" (revision
+1383119416). The originals, E. Fermi, *Zur Quantelung des idealen einatomigen Gases*, Zeitschrift
+für Physik 36 (1926), 902–912, and P. A. M. Dirac, *On the theory of quantum mechanics*, Proceedings
+of the Royal Society A 112 (1926), 661–677, are cited for attribution only and were not
+consulted. -/
 public theorem_wanted fermiDirac_occupation {K : Type*} [Fintype K] [DecidableEq K]
     (ε : K → ℝ) {β : ℝ} (hβ : 0 < β) (μ : ℝ) :
     let N : (K → Fin 2) → ℝ := fun n => ∑ k, ((n k : ℕ) : ℝ)
     let E : (K → Fin 2) → ℝ := fun n => ∑ k, ((n k : ℕ) : ℝ) * ε k
-    let Ξ : ℝ → ℝ := fun μ' => ∑ n : K → Fin 2, exp (-β * (E n - μ' * N n))
-    let P : (K → Fin 2) → ℝ := fun n => exp (-β * (E n - μ * N n)) / Ξ μ
+    let Ξ : ℝ → ℝ := fun μ' =>
+      Chemistry.FiniteEnsembles.partitionFunction (fun n => E n - μ' * N n) β
+    let P : (K → Fin 2) → ℝ :=
+      Chemistry.FiniteEnsembles.boltzmannProb (fun n => E n - μ * N n) β
     let f : ℝ → ℝ := fun x => 1 / (exp (β * (x - μ)) + 1)
     Ξ μ = ∏ k, (1 + exp (-β * (ε k - μ))) ∧
     ((∀ n, P n = ∏ k, if n k = 1 then f (ε k) else 1 - f (ε k)) ∧
