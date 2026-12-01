@@ -28,8 +28,9 @@ Contents:
   normal forms that observes completion, constructor, peer and payload, the head of a
   choice, and every label of a choice with its continuation. Read as branch-order-
   independent session-tree equality, this is for closed, guarded, label-valid terms; on raw
-  syntax the observation relation uses the first matching branch for a repeated label, and a
-  free variable has no observation edges;
+  syntax the observation relation uses the first matching branch for a repeated label, and
+  free variables and unguarded binders such as `mu t. t` have no observation edges, so such
+  stuck terms are all related to each other;
 * finite binding graphs (`resolve`), and the decision procedure `treeEqB` for the stated
   observation relation `TreeEq` on closed guarded types; `treeEqB` is not a closedness,
   guardedness, or label-validity check;
@@ -40,8 +41,9 @@ not guard it, so `mu t. t`, `mu t. mu u. t` and `p -> q : U. mu t. t` are unguar
 Equality is never decided by a fixed unfolding depth or by agreement on a bounded prefix.
 
 Project-specific, not from the source: the de Bruijn representation, the observation
-system, the graph decision procedure and the theorem statements. Projection, the global
-transition system and process typing for recursive types are in separate modules; no
+system, the graph decision procedure and the theorem statements. This module defines no
+projection, transition system or process typing for recursive types; those for the finite
+types are in `Multiparty.Projection`, `Multiparty.LTS` and `Multiparty.Typing`. No
 progress, fairness, completeness or maximality claim is made.
 -/
 
@@ -778,8 +780,13 @@ def RecGlobalType.obsLTS {P S L : Type} [DecidableEq L] :
     _root_.Cslib.LTS (RecGlobalType P S L) (RecGlobalType.Obs P S L) :=
   ⟨RecGlobalType.ObsEdge⟩
 
-/-- Regular-tree equality of recursive global types: strong bisimilarity of the observation
-system. It is not equality of presentations and not agreement on a bounded prefix. -/
+/-- Strong bisimilarity of the observation system `obsLTS` on recursive global types. On
+closed, guarded, label-valid types this is equality of the regular trees they denote, with
+choices compared as label-indexed families (`treeEq_iff_head`). On other terms it is only
+this observation relation: a repeated label is observed at its first entry, and free
+variables and unguarded binders such as `mu t. t` have no observations, so they are all
+related to each other. It is not equality of presentations and not agreement on a bounded
+prefix. -/
 def RecGlobalType.TreeEq {P S L : Type} [DecidableEq L] :
     RecGlobalType P S L → RecGlobalType P S L → Prop :=
   _root_.Cslib.LTS.HomBisimilarity RecGlobalType.obsLTS
@@ -2132,9 +2139,11 @@ def RecGlobalType.Graph.explore {P S L : Type} [DecidableEq P] [DecidableEq S]
       | some next =>
         graph.explore graph' fuel (next ++ rest) ((position.val, position'.val) :: seen)
 
-/-- Decision procedure for regular-tree equality of recursive global types: explore the pairs
-of graph nodes reachable from the two roots. The exploration bound is derived from the two
-graph sizes (each pair is checked once and pushes at most one successor pair per label). -/
+/-- Decision procedure for `TreeEq` on closed guarded recursive global types
+(`treeEqB_iff`); it checks neither closedness, guardedness nor label validity. It explores
+the pairs of graph nodes reachable from the two roots. The exploration bound is derived
+from the two graph sizes (each pair is checked once and pushes at most one successor pair
+per label). -/
 def RecGlobalType.treeEqB {P S L : Type} [DecidableEq P] [DecidableEq S] [DecidableEq L]
     (G G' : RecGlobalType P S L) : Bool :=
   let graph := G.resolve
@@ -3470,8 +3479,12 @@ def RecLocalType.obsLTS {P S L : Type} [DecidableEq L] :
     _root_.Cslib.LTS (RecLocalType P S L) (RecLocalType.Obs P S L) :=
   ⟨RecLocalType.ObsEdge⟩
 
-/-- Regular-tree equality of recursive local types: strong bisimilarity of the observation
-system. -/
+/-- Strong bisimilarity of the observation system `obsLTS` on recursive local types. On
+closed, guarded, label-valid types this is equality of the regular trees they denote, with
+choices compared as label-indexed families (`treeEq_iff_head`). On other terms it is only
+this observation relation: a repeated label is observed at its first entry, and free
+variables and unguarded binders such as `mu t. t` have no observations, so they are all
+related to each other. -/
 def RecLocalType.TreeEq {P S L : Type} [DecidableEq L] :
     RecLocalType P S L → RecLocalType P S L → Prop :=
   _root_.Cslib.LTS.HomBisimilarity RecLocalType.obsLTS
@@ -5113,7 +5126,8 @@ def RecLocalType.Graph.explore {P S L : Type} [DecidableEq P] [DecidableEq S]
       | some next =>
         graph.explore graph' fuel (next ++ rest) ((position.val, position'.val) :: seen)
 
-/-- Decision procedure for regular-tree equality of recursive local types. -/
+/-- Decision procedure for `TreeEq` on closed guarded recursive local types
+(`treeEqB_iff`); it checks neither closedness, guardedness nor label validity. -/
 def RecLocalType.treeEqB {P S L : Type} [DecidableEq P] [DecidableEq S] [DecidableEq L]
     (T T' : RecLocalType P S L) : Bool :=
   let graph := T.resolve
@@ -6216,7 +6230,8 @@ private theorem LocalType.hnf_toRec {P S L : Type} (T : LocalType P S L) :
   cases T <;> rfl
 
 mutual
-/-- F4 by structural recursion on the first type. -/
+/-- Regular-tree equality of embedded finite local types is brace equality, by structural
+recursion on the first type. -/
 private theorem LocalType.treeEq_toRec_iff_aux {P S L : Type} [DecidableEq P] [DecidableEq S]
     [DecidableEq L] :
     ∀ (T T' : LocalType P S L), T.WellFormed → T'.WellFormed →
@@ -6327,7 +6342,8 @@ private theorem LocalType.treeEq_toRec_iff_aux {P S L : Type} [DecidableEq P] [D
             (hcont label x x' hx hx')
     | _ => exact ⟨fun h => (by cases h), fun h => (by simp [LocalType.braceEq] at h)⟩
 
-/-- F4 for every continuation of a well-formed finite branch list. -/
+/-- For every continuation of a well-formed finite branch list, regular-tree equality of
+the embeddings is brace equality. -/
 private theorem LocalType.Branches.treeEq_toRec_iff_aux {P S L : Type} [DecidableEq P]
     [DecidableEq S] [DecidableEq L] :
     ∀ (branches : LocalType.Branches P S L), branches.WellFormed →
