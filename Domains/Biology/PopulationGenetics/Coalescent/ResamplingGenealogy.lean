@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.PopulationGenetics.Coalescent.CanningsKingman
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
+public import Mathlib.Probability.Process.HittingTime
 
 /-!
 # Genealogies of resampling particle systems
@@ -35,7 +36,10 @@ the source's indexing, `A r` is the parental index vector `a_{r+1}`, and its off
 * `multipleMergerBound f` is `D_N = (N (N)_2)⁻¹ ∑_i (ν_i)_2 (ν_i + N⁻¹ ∑_{j ≠ i} ν_j²)`, the
   source's bound on the probability of mergers that involve more than two lineages.
 * `timeChange A t` is the random time change `τ_N(t) = min {s ≥ 1 | ∑_{r < s} c_N(A r) ≥ t}`, an
-  element of `ℕ∞` that is `⊤` when the partial sums never reach `t`.
+  element of `ℕ∞` that is `⊤` when the partial sums never reach `t`: Mathlib's hitting time
+  `MeasureTheory.hittingAfter` of `[t, ∞)` by the partial sums, from time `1`. For random parent
+  maps it is a stopping time of every filtration to which the partial sums are adapted
+  (`isStoppingTime_timeChange`).
 * `windowSum f u v` is the sum of `f r` over the steps `u ≤ r < v`, that is, from generation `u` to
   generation `v`; in the source's indexing of generations it is `∑_{r = u + 1}^{v}`.
 * `RandomAssignment μ A` is the source's standing assumption, in the form its proof of Theorem 1
@@ -128,13 +132,17 @@ noncomputable def genealogy (n : ℕ) (A : ℕ → Fin N → Fin N) (m : ℕ) : 
 
 /-- The **random time change** `τ_N(t) = min {s ≥ 1 | ∑_{r=1}^{s} c_N(r) ≥ t}` of Koskela, Jenkins,
 Johansen and Spanò 2020 (Section 2), driven by the pair-merger probabilities of the parent maps `A`:
-in the indexing by steps, `min {s ≥ 1 | ∑_{r < s} pairMergerProb (A r) ≥ t}`. It is the number of
-generations back that the genealogy has to be traced for its pair mergers to accumulate `t`. The
-value lies in `ℕ∞` and is `⊤` when the partial sums never reach `t`. It is `1` for `t ≤ 0`
+in the indexing by steps, the least `s ≥ 1` with `t ≤ ∑_{r < s} pairMergerProb (A r)`. It is the
+number of generations back that the genealogy has to be traced for its pair mergers to accumulate
+`t`. It is Mathlib's hitting time `MeasureTheory.hittingAfter` of the set `[t, ∞)` by the partial
+sums `s ↦ ∑_{r < s} pairMergerProb (A r)`, from time `1`; its value lies in `ℕ∞ = WithTop ℕ` and is
+`⊤` when the partial sums never reach `t` (`timeChange_eq_top_iff`). It is `1` for `t ≤ 0`
 (`timeChange_of_nonpos`), at least `1` (`one_le_timeChange`) and nondecreasing in `t`
-(`timeChange_mono`). -/
+(`timeChange_mono`), and for random parent maps it is a stopping time of every filtration to which
+the partial sums are adapted (`isStoppingTime_timeChange`). -/
 noncomputable def timeChange (A : ℕ → Fin N → Fin N) (t : ℝ) : ℕ∞ :=
-  ⨅ (s : ℕ) (_ : 1 ≤ s ∧ t ≤ ∑ r ∈ range s, pairMergerProb (A r)), (s : ℕ∞)
+  hittingAfter (fun s (A : ℕ → Fin N → Fin N) => ∑ r ∈ range s, pairMergerProb (A r))
+    (Set.Ici t) 1 A
 
 /-- The **sum over a window of generations**: the sum of `f r` over the steps `u ≤ r < v`, where
 `f r` belongs to the step from generation `r` to generation `r + 1`. In the indexing of Koskela,
@@ -276,16 +284,30 @@ theorem multipleMergerBound_le_pairMergerProb (f : Fin N → Fin N) :
   exact key
 
 theorem one_le_timeChange (A : ℕ → Fin N → Fin N) (t : ℝ) : 1 ≤ timeChange A t :=
-  le_iInf₂ fun s hs => by exact_mod_cast hs.1
+  le_hittingAfter (n := 1) A
+
+theorem timeChange_le_iff (A : ℕ → Fin N → Fin N) (t : ℝ) (s : ℕ) :
+    timeChange A t ≤ s ↔ ∃ j ∈ Set.Icc 1 s, t ≤ ∑ r ∈ range j, pairMergerProb (A r) :=
+  hittingAfter_le_iff
+
+theorem timeChange_eq_top_iff (A : ℕ → Fin N → Fin N) (t : ℝ) :
+    timeChange A t = ⊤ ↔ ∀ j, 1 ≤ j → ∑ r ∈ range j, pairMergerProb (A r) < t :=
+  hittingAfter_eq_top_iff.trans (forall₂_congr fun _ _ => Set.notMem_Ici)
 
 theorem timeChange_of_nonpos (A : ℕ → Fin N → Fin N) {t : ℝ} (ht : t ≤ 0) :
-    timeChange A t = 1 := by
-  refine le_antisymm ?_ (one_le_timeChange A t)
-  refine (iInf₂_le 1 ⟨le_rfl, ?_⟩).trans_eq (by simp)
-  simpa using ht.trans (pairMergerProb_nonneg (A 0))
+    timeChange A t = 1 :=
+  le_antisymm (hittingAfter_le_of_mem le_rfl
+      (by simpa using ht.trans (pairMergerProb_nonneg (A 0))))
+    (one_le_timeChange A t)
 
 theorem timeChange_mono (A : ℕ → Fin N → Fin N) : Monotone (timeChange A) :=
-  fun _ _ hst => le_iInf₂ fun s hs => iInf₂_le s ⟨hs.1, hst.trans hs.2⟩
+  fun _ _ hst => hittingAfter_anti _ 1 (Set.Ici_subset_Ici.2 hst) A
+
+theorem isStoppingTime_timeChange {Ω : Type*} {mΩ : MeasurableSpace Ω} {f : Filtration ℕ mΩ}
+    {A : Ω → ℕ → Fin N → Fin N}
+    (hA : Adapted f fun s ω => ∑ r ∈ range s, pairMergerProb (A ω r)) (t : ℝ) :
+    IsStoppingTime f fun ω => timeChange (A ω) t :=
+  hA.isStoppingTime_hittingAfter measurableSet_Ici
 
 theorem windowSum_coe (f : ℕ → ℝ≥0∞) (u v : ℕ) :
     windowSum f u v = ∑ r ∈ Ico u v, f r := by

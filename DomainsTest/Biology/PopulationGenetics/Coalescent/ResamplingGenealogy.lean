@@ -19,7 +19,8 @@ import Mathlib.Tactic.NormNum
   parent `0`, `c_N = D_N = 1`; when every child is its own parent, `c_N = 0`.
 * The time change: when every child has parent `0`, the pair mergers accumulate one unit per
   generation, so `τ_N(5 / 2) = 3` and `τ_N(t) = 1` for `t ≤ 0`; when every child is its own parent
-  they never accumulate, and `τ_N(t) = ⊤` for `t > 0`.
+  they never accumulate, and `τ_N(t) = ⊤` for `t > 0`. For parent maps that do not depend on the
+  outcome, the time change is a stopping time of every filtration.
 * The genealogy merges two particles exactly when their ancestors meet, and stays the partition
   into singletons when every child is its own parent.
 * Window sums: `windowSum 1 2 5 = 3`, and an infinite window of ones has an infinite sum.
@@ -83,26 +84,33 @@ theorem pairMergerProb_id : pairMergerProb (id : Fin 3 → Fin 3) = 0 := by
 
 /-! ### The time change -/
 
--- One unit of pair mergers per generation: `τ_N(5 / 2) = 3`.
+-- One unit of pair mergers per generation: `τ_N(5 / 2) = 3`, the least `s ≥ 1` with `5 / 2 ≤ s`.
 example : timeChange (fun _ => allZero) (5 / 2) = 3 := by
   have hsum : ∀ s, ∑ r ∈ range s, pairMergerProb ((fun _ => allZero) r) = s := by
     simp [pairMergerProb_allZero]
-  unfold timeChange
-  simp only [hsum]
-  refine le_antisymm (iInf₂_le 3 ⟨by norm_num, by norm_num⟩) (le_iInf₂ fun s hs => ?_)
-  have h3 : 3 ≤ s := by
-    by_contra h
-    have : (s : ℝ) ≤ 2 := by exact_mod_cast (show s ≤ 2 by omega)
-    linarith [hs.2]
-  exact_mod_cast h3
+  have h3 : timeChange (fun _ => allZero) (5 / 2) ≤ (3 : ℕ) :=
+    (timeChange_le_iff _ _ 3).2 ⟨3, ⟨by norm_num, le_rfl⟩, by rw [hsum]; norm_num⟩
+  have h2 : ¬timeChange (fun _ => allZero) (5 / 2) ≤ (2 : ℕ) := by
+    rw [timeChange_le_iff]
+    rintro ⟨j, hj, hle⟩
+    rw [hsum] at hle
+    have : (j : ℝ) ≤ 2 := by exact_mod_cast hj.2
+    linarith
+  refine le_antisymm (by exact_mod_cast h3) ?_
+  have h := Order.add_one_le_of_lt (not_le.1 h2)
+  exact_mod_cast h
 
 example (A : ℕ → Fin 3 → Fin 3) : timeChange A 0 = 1 := timeChange_of_nonpos A le_rfl
 
 -- No pair mergers at all: the time change is infinite at every positive time.
-example {t : ℝ} (ht : 0 < t) : timeChange (fun _ => (id : Fin 3 → Fin 3)) t = ⊤ := by
-  refine eq_top_iff.2 (le_iInf₂ fun s hs => ?_)
-  simp [pairMergerProb_id] at hs
-  linarith [hs.2]
+example {t : ℝ} (ht : 0 < t) : timeChange (fun _ => (id : Fin 3 → Fin 3)) t = ⊤ :=
+  (timeChange_eq_top_iff _ t).2 fun _ _ => by simpa [pairMergerProb_id] using ht
+
+-- Parent maps that do not depend on the outcome: the partial sums are constant, so adapted to
+-- every filtration, and the time change is a stopping time.
+example {Ω : Type*} {mΩ : MeasurableSpace Ω} (f : Filtration ℕ mΩ) (t : ℝ) :
+    IsStoppingTime f fun _ : Ω => timeChange (fun _ => allZero) t :=
+  isStoppingTime_timeChange (A := fun _ _ => allZero) (fun _ => measurable_const) t
 
 /-! ### The genealogy -/
 
