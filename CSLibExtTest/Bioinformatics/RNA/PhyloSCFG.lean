@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.RNA.PhyloSCFG
+public import CSLibExtTest.Bioinformatics.Phylogenetics.BranchLengthTree
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum
 
@@ -16,33 +17,29 @@ import Mathlib.Tactic.NormNum
 # Phylo-SCFG and fold potential score tests
 
 * On two positions the secondary structures are the empty one and the pair `(0, 1)`.
-* A cherry with leaves `false` and `true` on branches of length `0`: each leaf carries the root
-  state, so a column whose leaves agree on `a` has likelihood `π a`. With two states, uniform
-  single-nucleotide root distribution `1/2`, di-nucleotide root distribution `2/5` on the two
-  mismatched (pairing) states and `1/10` on the two matched ones, fRNA prior `1/2` on each of the
-  two structures and background prior `1`:
-  * for the columns `false`, `true`, `P(x | φ_fRNA) = 1/2 · 1/4 + 1/2 · 2/5 = 13/40`,
-    `P(x | φ_bg) = 1/4`, the score is `log (13/10) > 0` (also through the pair ratio), its value
-    per column `log (13/10) / 2`, and the pair `(0, 1)` is the predicted structure;
+* The cherry with leaves `false` and `true` on branches of length `0`, where a column whose
+  leaves agree on `a` has likelihood `π a` (`BranchLengthTree.columnLik_cherry_zero`). With two
+  states, uniform single-nucleotide root distribution `1/2`, di-nucleotide root distribution
+  `2/5` on the two mismatched (pairing) states and `1/10` on the two matched ones, fRNA prior
+  `1/2` on each of the two structures and background prior `1`:
+  * for the columns `false`, `true`, `marginalProb` is `1/2 · 1/4 + 1/2 · 2/5 = 13/40` for the
+    fRNA model and `1/4` for the background, the score is `log (13/10) > 0` (also through the
+    pair ratio), its value per column `log (13/10) / 2`, and the pair `(0, 1)` is the predicted
+    structure;
   * for the columns `false`, `false`, the score is `log (7/10) < 0` and the predicted structure
     is empty.
+* Composition: with the di-nucleotide root distribution `q ⊗ q`, `q true = 4/5`, and the columns
+  `true`, `true`, the score is `log (89/50) > 0` for the uniform single-nucleotide root
+  distribution, from composition alone, and `0` for its averaged marginal
+  `averagedMarginalRoot (q ⊗ q) = q`, as EvoFold takes it.
 * Non-vacuity of the positivity hypotheses: with rate matrices with unit jump rates and branches
   of length `1`, all column likelihoods are positive, so the score is the log-likelihood ratio.
 -/
 
 namespace Cslib.Bioinformatics.RNA.PhyloSCFG
 
-open Finset ProbabilityTheory Cslib.Bioinformatics.RNA.Nussinov BranchLengthTree
-open Cslib.Bioinformatics.Phylogenetics.FelsensteinPruning
-
-/-- A cherry with leaves `false` and `true` on two branches of length `t`. -/
-noncomputable def cherry (t : ℝ) : BranchLengthTree Bool := .node t (.leaf false) t (.leaf true)
-
-/-- On branches of length `0` every leaf carries the root state. -/
-theorem columnLik_cherry_zero {S : Type*} [Fintype S] [DecidableEq S] (Q : Matrix S S ℝ)
-    (π : S → ℝ) (a : S) : columnLik (cherry 0) Q π (fun _ => a) = π a := by
-  rw [columnLik_eq_sum_prune]
-  simp [cherry, toTree, prune, Matrix.one_apply, Pi.single_apply]
+open Finset ProbabilityTheory Cslib.Bioinformatics.RNA.Nussinov
+open Cslib.Bioinformatics.Phylogenetics BranchLengthTree
 
 /-- The secondary structures on two positions: the empty one and the pair `(0, 1)`. -/
 theorem structures_two :
@@ -80,11 +77,16 @@ def xPair : ℕ → Bool → Bool := fun i _ => decide (i = 1)
 /-- Two columns, both `false` at both leaves. -/
 def xSame : ℕ → Bool → Bool := fun _ _ => false
 
+/-- Two columns, both `true` at both leaves. -/
+def xTrue : ℕ → Bool → Bool := fun _ _ => true
+
 private theorem xPair_zero : xPair 0 = fun _ => false := rfl
 
 private theorem xPair_one : xPair 1 = fun _ => true := rfl
 
 private theorem xSame_apply (i : ℕ) : xSame i = fun _ => false := rfl
+
+private theorem xTrue_apply (i : ℕ) : xTrue i = fun _ => true := rfl
 
 private theorem jointProb_xPair_empty :
     jointProb (cherry 0) 0 π₁ 0 π₂ prior₀ 2 xPair ∅ = 1 / 8 := by
@@ -141,7 +143,7 @@ example : normalizedFoldPotentialScore (cherry 0) 0 π₁ 0 π₂ prior₀ 1 2 x
 /-- The same value through the pair ratio `(2/5) / (1/2 · 1/2) = 8/5`:
 `log (1/2 + 1/2 · 8/5) = log (13/10)`. -/
 example : foldPotentialScore (cherry 0) 0 π₁ 0 π₂ prior₀ 1 2 xPair = Real.log (13 / 10) := by
-  rw [foldPotentialScore_eq_log_sum_pairRatio _ _ _ _ _ _ _ (fun i hi => by
+  rw [foldPotentialScore_eq_log_sum_pairRatio (fun i hi => by
       interval_cases i <;> simp [xPair_zero, xPair_one, columnLik_cherry_zero, π₁]),
     sum_structures_two]
   simp [prior₀, xPair, xPair_zero, xPair_one, columnLik_cherry_zero, π₁, π₂]
@@ -180,31 +182,60 @@ example : IsPredictedStructure (cherry 0) 0 π₁ 0 π₂ prior₀ 2 xSame ∅ :
   · rw [jointProb_xSame_empty, jointProb_xSame_pair]
     norm_num
 
+/-! ### Composition -/
+
+/-- A nucleotide distribution biased towards `true`. -/
+noncomputable def q : Bool → ℝ := fun b => if b then 4 / 5 else 1 / 5
+
+/-- The product di-nucleotide distribution `q ⊗ q`, with no pairing preference. -/
+noncomputable def qq : Bool × Bool → ℝ := fun p => q p.1 * q p.2
+
+/-- The averaged marginal of `q ⊗ q` is `q`. -/
+theorem averagedMarginalRoot_qq : averagedMarginalRoot qq = q := by
+  funext a
+  cases a <;> norm_num [averagedMarginalRoot, qq, q]
+
+/-- With the uniform single-nucleotide root distribution, the columns `true`, `true` score
+`log (89/50)` against `q ⊗ q`, from composition alone. -/
+theorem foldPotentialScore_xTrue_uniform :
+    foldPotentialScore (cherry 0) 0 π₁ 0 qq prior₀ 1 2 xTrue = Real.log (89 / 50) := by
+  rw [foldPotentialScore, marginalProb_eq_sum_structures, sum_structures_two,
+    marginalProb_background]
+  rw [jointProb, jointProb, prod_filter, prod_filter]
+  simp [prior₀, xTrue_apply, columnLik_cherry_zero, π₁, qq, q, prod_range_succ]
+  norm_num
+
+example : 0 < foldPotentialScore (cherry 0) 0 π₁ 0 qq prior₀ 1 2 xTrue := by
+  rw [foldPotentialScore_xTrue_uniform]
+  exact Real.log_pos (by norm_num)
+
+/-- With EvoFold's averaged marginal `π₁ = averagedMarginalRoot (q ⊗ q) = q`, the columns
+`true`, `true` score `0`. -/
+example :
+    foldPotentialScore (cherry 0) 0 (averagedMarginalRoot qq) 0 qq prior₀ 1 2 xTrue = 0 := by
+  rw [averagedMarginalRoot_qq, foldPotentialScore, marginalProb_eq_sum_structures,
+    sum_structures_two, marginalProb_background]
+  rw [jointProb, jointProb, prod_filter, prod_filter]
+  simp [prior₀, xTrue_apply, columnLik_cherry_zero, qq, q, prod_range_succ]
+  norm_num
+
 /-! ### Non-vacuity of the positivity hypotheses -/
 
-/-- A two-state rate matrix with unit jump rates. -/
-def Q₁ : Matrix Bool Bool ℝ := fun a b => if a = b then -1 else 1
-
 /-- A rate matrix on the four di-nucleotide states with unit jump rates. -/
-def Q₂ : Matrix (Bool × Bool) (Bool × Bool) ℝ := fun a b => if a = b then -3 else 1
+def unitRate₂ : Matrix (Bool × Bool) (Bool × Bool) ℝ := fun a b => if a = b then -3 else 1
 
-theorem isRateMatrix_Q₁ : IsRateMatrix Q₁ :=
-  ⟨fun i j h => by simp [Q₁, h], fun i => by cases i <;> norm_num [Q₁]⟩
-
-theorem isRateMatrix_Q₂ : IsRateMatrix Q₂ :=
-  ⟨fun i j h => by simp [Q₂, h], fun i => by
+theorem isRateMatrix_unitRate₂ : IsRateMatrix unitRate₂ :=
+  ⟨fun i j h => by simp [unitRate₂, h], fun i => by
     obtain ⟨a, b⟩ := i
-    cases a <;> cases b <;> norm_num [Q₂, Fintype.sum_prod_type]⟩
+    cases a <;> cases b <;> norm_num [unitRate₂, Fintype.sum_prod_type]⟩
 
-theorem lengthsPos_cherry : (cherry 1).LengthsPos := by
-  simp [cherry, LengthsPos]
-
-theorem columnLik_Q₁_pos (c : Bool → Bool) : 0 < columnLik (cherry 1) Q₁ π₁ c :=
-  columnLik_pos isRateMatrix_Q₁ (fun i j h => by simp [Q₁, h]) lengthsPos_cherry
+theorem columnLik_unitRate_pos (c : Bool → Bool) : 0 < columnLik (cherry 1) unitRate π₁ c :=
+  columnLik_pos isRateMatrix_unitRate (fun i j h => by simp [unitRate, h]) lengthsPos_cherry
     (fun _ => by norm_num [π₁]) c
 
-theorem columnLik_Q₂_pos (c : Bool → Bool × Bool) : 0 < columnLik (cherry 1) Q₂ π₂ c :=
-  columnLik_pos isRateMatrix_Q₂ (fun i j h => by simp [Q₂, h]) lengthsPos_cherry
+theorem columnLik_unitRate₂_pos (c : Bool → Bool × Bool) :
+    0 < columnLik (cherry 1) unitRate₂ π₂ c :=
+  columnLik_pos isRateMatrix_unitRate₂ (fun i j h => by simp [unitRate₂, h]) lengthsPos_cherry
     (fun p => by unfold π₂; split_ifs <;> norm_num) c
 
 theorem prior₀_nonneg (σ : Finset (ℕ × ℕ)) : 0 ≤ prior₀ σ := by
@@ -214,13 +245,14 @@ theorem prior₀_nonneg (σ : Finset (ℕ × ℕ)) : 0 ≤ prior₀ σ := by
 /-- With positive rates and branch lengths, the score of any alignment is the log-likelihood
 ratio. -/
 example (L : ℕ) (x : ℕ → Bool → Bool) :
-    foldPotentialScore (cherry 1) Q₁ π₁ Q₂ π₂ prior₀ 1 L x =
-      Real.log (marginalProb (cherry 1) Q₁ π₁ Q₂ π₂ prior₀ L x) -
-        Real.log (marginalProb (cherry 1) Q₁ π₁ Q₂ π₂ (fun σ => if σ = ∅ then 1 else 0) L x) :=
-  foldPotentialScore_eq_log_sub_log _ _ _ _ _
-    (marginalProb_pos _ _ _ _ _ prior₀_nonneg (by norm_num [prior₀]) columnLik_Q₁_pos
-      fun c => (columnLik_Q₂_pos c).le)
-    (marginalProb_pos _ _ _ _ _ (fun σ => by split_ifs <;> norm_num) (by norm_num)
-      columnLik_Q₁_pos fun c => (columnLik_Q₂_pos c).le)
+    foldPotentialScore (cherry 1) unitRate π₁ unitRate₂ π₂ prior₀ 1 L x =
+      Real.log (marginalProb (cherry 1) unitRate π₁ unitRate₂ π₂ prior₀ L x) -
+        Real.log (marginalProb (cherry 1) unitRate π₁ unitRate₂ π₂
+          (fun σ => if σ = ∅ then 1 else 0) L x) :=
+  foldPotentialScore_eq_log_sub_log
+    (marginalProb_pos prior₀_nonneg (by norm_num [prior₀]) columnLik_unitRate_pos
+      fun c => (columnLik_unitRate₂_pos c).le).ne'
+    (marginalProb_pos (fun σ => by split_ifs <;> norm_num) (by norm_num)
+      columnLik_unitRate_pos fun c => (columnLik_unitRate₂_pos c).le).ne'
 
 end Cslib.Bioinformatics.RNA.PhyloSCFG
