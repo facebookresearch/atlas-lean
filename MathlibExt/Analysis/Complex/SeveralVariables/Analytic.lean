@@ -50,13 +50,15 @@ also given, in particular on polydiscs of `Fin n → ℂ`.
   the bound `‖D^k f(x)‖ ≤ M (k / R)^k`.
 * `MathlibExt.SeveralComplexVariables.hasFPowerSeriesOnBall_of_differentiableOn`: the Taylor
   series at `x` converges to `f` on the ball of radius `R / e`.
+* `MathlibExt.SeveralComplexVariables.analyticAt_of_differentiableOn_of_mem_nhds`: complex
+  differentiability on a neighbourhood of a point gives analyticity there.
 * `MathlibExt.SeveralComplexVariables.analyticOnNhd_of_differentiableOn` and
   `MathlibExt.SeveralComplexVariables.analyticOnNhd_iff_differentiableOn_of_finiteDimensional`:
   on an open set, complex differentiability is the same as analyticity.
 * `MathlibExt.SeveralComplexVariables.contDiffOn_of_differentiableOn_of_isOpen`: such maps are
   `C^ω`.
-* `MathlibExt.SeveralComplexVariables.iteratedDeriv_comp_line`: iterated derivatives along a
-  complex line are the diagonal values of the iterated Fréchet derivatives.
+* `MathlibExt.SeveralComplexVariables.iteratedDeriv_comp_line`: for a holomorphic `f`, iterated
+  derivatives along a complex line are the diagonal values of the iterated Fréchet derivatives.
 * `MathlibExt.SeveralComplexVariables.norm_iteratedFDeriv_apply_diag_le` and
   `MathlibExt.SeveralComplexVariables.norm_iteratedFDeriv_apply_diag_le_of_polydisc`: Cauchy
   estimates along complex lines and on polydiscs.
@@ -140,9 +142,10 @@ private theorem contDiffOn_infty (hs : IsOpen s) (hf : DifferentiableOn ℂ f s)
     ext z; simp
   rwa [hfun, hset] at h
 
-/-- For `f` complex differentiable on an open set containing `x` and a continuous linear map `A`,
-the iterated derivative at `0` of `z ↦ f (x + A z)` is the iterated derivative of `f` at `x`
-composed with `A` in every argument. -/
+/-- Let `f` be a map on a finite-dimensional complex normed space `E`, with values in a complex
+Banach space, complex differentiable on an open set containing `x`. For a continuous linear map `A`
+from a complex normed space into `E`, the iterated derivative at `0` of `z ↦ f (x + A z)` is the
+iterated derivative of `f` at `x` composed with `A` in every argument. -/
 theorem iteratedFDeriv_comp_add_continuousLinearMap {G : Type*} [NormedAddCommGroup G]
     [NormedSpace ℂ G] (hs : IsOpen s) (hf : DifferentiableOn ℂ f s) {x : E} (hx : x ∈ s)
     (A : G →L[ℂ] E) (k : ℕ) :
@@ -162,8 +165,10 @@ theorem iteratedFDeriv_comp_add_continuousLinearMap {G : Type*} [NormedAddCommGr
     add_zero] at key
   exact key
 
-/-- Iterated derivatives of `f` along the complex line `t ↦ x + t • y` are the diagonal values
-`D^k f(x)(y, …, y)` of the iterated Fréchet derivatives. -/
+/-- Let `f` be a map on a finite-dimensional complex normed space, with values in a complex Banach
+space, complex differentiable on an open set containing `x`. Then the `k`-th derivative at `t = 0`
+of its restriction `t ↦ f (x + t • y)` to a complex line is the diagonal value `D^k f(x)(y, …, y)`
+of the iterated Fréchet derivative. -/
 theorem iteratedDeriv_comp_line (hs : IsOpen s) (hf : DifferentiableOn ℂ f s) {x : E}
     (hx : x ∈ s) (y : E) (k : ℕ) :
     iteratedDeriv k (fun t : ℂ => f (x + t • y)) 0 = iteratedFDeriv ℂ k f x fun _ => y := by
@@ -173,9 +178,9 @@ theorem iteratedDeriv_comp_line (hs : IsOpen s) (hf : DifferentiableOn ℂ f s) 
   rw [iteratedDeriv_eq_iteratedFDeriv, h]
   simp
 
-/-- **Cauchy estimates on a ball.** If `f` is complex differentiable on an open set containing
-the closed ball of radius `R > 0` around `x`, and `‖f‖ ≤ M` on that ball, then
-`‖D^k f(x)‖ ≤ M (k / R)^k`. -/
+/-- **Cauchy estimates on a ball.** Let `f` be a map on a finite-dimensional complex normed space,
+with values in a complex Banach space, complex differentiable on an open set containing the closed
+ball of radius `R > 0` around `x`, with `‖f‖ ≤ M` on that ball. Then `‖D^k f(x)‖ ≤ M (k / R)^k`. -/
 theorem norm_iteratedFDeriv_le_of_forall_mem_closedBall_norm_le (hs : IsOpen s)
     (hf : DifferentiableOn ℂ f s) {x : E} {R M : ℝ} (hR : 0 < R) (hsub : closedBall x R ⊆ s)
     (hM : ∀ y ∈ closedBall x R, ‖f y‖ ≤ M) (k : ℕ) :
@@ -215,8 +220,9 @@ theorem norm_iteratedFDeriv_le_of_forall_mem_closedBall_norm_le (hs : IsOpen s)
       _ = M * (((k : ℝ) + 1) / R) ^ (k + 1) := by rw [hr, pow_succ]; field_simp
       _ = M * (((k + 1 : ℕ) : ℝ) / R) ^ (k + 1) := by push_cast; rfl
 
-/-- **Cauchy estimates for Taylor coefficients.** Under the hypotheses of
-`norm_iteratedFDeriv_le_of_forall_mem_closedBall_norm_le`,
+/-- **Cauchy estimates for Taylor coefficients.** Let `f` be a map on a finite-dimensional complex
+normed space, with values in a complex Banach space, complex differentiable on an open set
+containing the closed ball of radius `R > 0` around `x`, with `‖f‖ ≤ M` on that ball. Then
 `‖D^k f(x)‖ / k! ≤ M (e / R)^k`. -/
 theorem norm_iteratedFDeriv_div_factorial_le (hs : IsOpen s) (hf : DifferentiableOn ℂ f s)
     {x : E} {R M : ℝ} (hR : 0 < R) (hsub : closedBall x R ⊆ s)
@@ -232,9 +238,11 @@ theorem norm_iteratedFDeriv_div_factorial_le (hs : IsOpen s) (hf : Differentiabl
     _ ≤ M * Real.exp 1 ^ k / R ^ k := by gcongr
     _ = M * (Real.exp 1 / R) ^ k := by rw [div_pow]; ring
 
-/-- **The Taylor series converges.** If `f` is complex differentiable on an open set containing
-the closed ball of radius `R > 0` around `x`, then the Taylor series
-`∑ₖ (k!)⁻¹ D^k f(x)` of `f` at `x` converges to `f` on the ball of radius `R / e` around `x`. -/
+/-- **The Taylor series of a holomorphic map converges to it.** Let `f` be a map on a
+finite-dimensional complex normed space, with values in a complex Banach space, complex
+differentiable on an open set containing the closed ball of radius `R > 0` around `x`. Then the
+Taylor series `∑ₖ (k!)⁻¹ D^k f(x)` of `f` at `x` converges to `f` on the ball of radius `R / e`
+around `x`. -/
 theorem hasFPowerSeriesOnBall_of_differentiableOn (hs : IsOpen s) (hf : DifferentiableOn ℂ f s)
     {x : E} {R : ℝ} (hR : 0 < R) (hsub : closedBall x R ⊆ s) :
     HasFPowerSeriesOnBall f (fun k => (k ! : ℂ)⁻¹ • iteratedFDeriv ℂ k f x) x
@@ -280,38 +288,47 @@ theorem hasFPowerSeriesOnBall_of_differentiableOn (hs : IsOpen s) (hf : Differen
   rw [← iteratedDeriv_eq_iteratedFDeriv, iteratedDeriv_comp_line hs hf hx y k]
   simp [hp]
 
-/-- A map complex differentiable on an open subset `s` of a finite-dimensional complex normed
-space is analytic at every point of `s`. -/
-theorem analyticAt_of_differentiableOn (hs : IsOpen s) (hf : DifferentiableOn ℂ f s) {x : E}
-    (hx : x ∈ s) : AnalyticAt ℂ f x := by
-  obtain ⟨R, hR, hball⟩ := Metric.isOpen_iff.1 hs x hx
-  exact ⟨_, _, hasFPowerSeriesOnBall_of_differentiableOn hs hf (half_pos hR)
-    ((closedBall_subset_ball (half_lt_self hR)).trans hball)⟩
+/-- A map on a finite-dimensional complex normed space, with values in a complex Banach space,
+complex differentiable on a neighbourhood `s` of `x`, is analytic at `x`. -/
+theorem analyticAt_of_differentiableOn_of_mem_nhds (hf : DifferentiableOn ℂ f s) {x : E}
+    (hs : s ∈ 𝓝 x) : AnalyticAt ℂ f x := by
+  obtain ⟨R, hR, hball⟩ := Metric.mem_nhds_iff.1 hs
+  exact ⟨_, _, hasFPowerSeriesOnBall_of_differentiableOn isOpen_ball (hf.mono hball)
+    (half_pos hR) (closedBall_subset_ball (half_lt_self hR))⟩
 
-/-- **Holomorphic maps of several complex variables are analytic.** A map complex
-differentiable on an open subset `s` of a finite-dimensional complex normed space is analytic
-on a neighbourhood of every point of `s`. -/
+/-- A map on a finite-dimensional complex normed space, with values in a complex Banach space,
+complex differentiable on an open set `s`, is analytic at every point of `s`; see
+`analyticAt_of_differentiableOn_of_mem_nhds` for a neighbourhood of the point instead of an open
+set. -/
+theorem analyticAt_of_differentiableOn (hs : IsOpen s) (hf : DifferentiableOn ℂ f s) {x : E}
+    (hx : x ∈ s) : AnalyticAt ℂ f x :=
+  analyticAt_of_differentiableOn_of_mem_nhds hf (hs.mem_nhds hx)
+
+/-- **Holomorphic maps of several complex variables are analytic.** A map on a finite-dimensional
+complex normed space, with values in a complex Banach space, complex differentiable on an open set
+`s`, is analytic on a neighbourhood of every point of `s`. -/
 theorem analyticOnNhd_of_differentiableOn (hs : IsOpen s) (hf : DifferentiableOn ℂ f s) :
     AnalyticOnNhd ℂ f s :=
   fun _ hx => analyticAt_of_differentiableOn hs hf hx
 
-/-- On an open subset of a finite-dimensional complex normed space, a map is analytic if and
-only if it is complex differentiable. -/
+/-- On an open subset of a finite-dimensional complex normed space, a map with values in a complex
+Banach space is analytic if and only if it is complex differentiable. -/
 theorem analyticOnNhd_iff_differentiableOn_of_finiteDimensional (hs : IsOpen s) :
     AnalyticOnNhd ℂ f s ↔ DifferentiableOn ℂ f s :=
   ⟨AnalyticOnNhd.differentiableOn, analyticOnNhd_of_differentiableOn hs⟩
 
-/-- A map complex differentiable on an open subset of a finite-dimensional complex normed space
-is `C^n` there for every `n`, including `n = ω`. -/
+/-- A map on a finite-dimensional complex normed space, with values in a complex Banach space,
+complex differentiable on an open set, is `C^n` there for every `n`, including `n = ω`. -/
 theorem contDiffOn_of_differentiableOn_of_isOpen (hs : IsOpen s) (hf : DifferentiableOn ℂ f s)
     {n : WithTop ℕ∞} : ContDiffOn ℂ n f s :=
   (analyticOnNhd_of_differentiableOn hs hf).contDiffOn hs.uniqueDiffOn
 
 /-! ### Cauchy estimates along complex lines and on polydiscs -/
 
-/-- **Cauchy estimates along a complex line.** Let `f` be complex differentiable on an open set
-`s` containing the closed disc `{x + t • y : ‖t‖ ≤ 1}`, and bounded by `M` on its boundary
-circle. Then `‖D^k f(x)(y, …, y)‖ ≤ k! M`. -/
+/-- **Cauchy estimates along a complex line.** Let `f` be a map on a finite-dimensional complex
+normed space, with values in a complex Banach space, complex differentiable on an open set `s`
+containing the closed disc `{x + t • y : ‖t‖ ≤ 1}`, and bounded by `M` on its boundary circle. Then
+`‖D^k f(x)(y, …, y)‖ ≤ k! M`. -/
 theorem norm_iteratedFDeriv_apply_diag_le (hs : IsOpen s) (hf : DifferentiableOn ℂ f s)
     {x y : E} {M : ℝ} (hsub : ∀ t : ℂ, ‖t‖ ≤ 1 → x + t • y ∈ s)
     (hM : ∀ t : ℂ, ‖t‖ = 1 → ‖f (x + t • y)‖ ≤ M) (k : ℕ) :
@@ -334,10 +351,10 @@ section Polydisc
 
 variable [CompleteSpace F] {n : ℕ} {f : (Fin n → ℂ) → F} {s : Set (Fin n → ℂ)}
 
-/-- **Cauchy estimates on a polydisc, along complex lines.** Let `f` be complex differentiable
-on an open subset of `ℂⁿ` containing the closed polydisc `P` of centre `x` and polyradius `r`,
-with `‖f‖ ≤ M` on `P`. Then `‖D^k f(x)(y, …, y)‖ ≤ k! M` for every `y` with `‖yᵢ‖ ≤ rᵢ` for
-all `i`. -/
+/-- **Cauchy estimates on a polydisc, along complex lines.** Let `f`, with values in a complex
+Banach space, be complex differentiable on an open subset of `ℂⁿ` containing the closed polydisc `P`
+of centre `x` and polyradius `r`, with `‖f‖ ≤ M` on `P`. Then `‖D^k f(x)(y, …, y)‖ ≤ k! M` for every
+`y` with `‖yᵢ‖ ≤ rᵢ` for all `i`. -/
 theorem norm_iteratedFDeriv_apply_diag_le_of_polydisc (hs : IsOpen s)
     (hf : DifferentiableOn ℂ f s) {x : Fin n → ℂ} {r : Fin n → ℝ} {M : ℝ}
     (hsub : univ.pi (fun i => closedBall (x i) (r i)) ⊆ s)
@@ -353,11 +370,11 @@ theorem norm_iteratedFDeriv_apply_diag_le_of_polydisc (hs : IsOpen s)
   exact norm_iteratedFDeriv_apply_diag_le hs hf (fun t ht => hsub (hmem t ht))
     (fun t ht => hM _ (hmem t ht.le)) k
 
-/-- **Cauchy estimates on a polydisc, for mixed derivatives.** Let `f` be complex
-differentiable on an open subset of `ℂⁿ` containing the closed polydisc `P` of centre `x` and
-polyradius `r`, with every `rᵢ > 0` and `‖f‖ ≤ M` on `P`. Then for all vectors `v₁, …, vₖ`,
-`‖D^k f(x)(v₁, …, vₖ)‖ ≤ M kᵏ ∏ⱼ ‖(vⱼ i / rᵢ)ᵢ‖`, where the norm on `ℂⁿ` is the sup norm, so
-that each factor is `maxᵢ ‖vⱼ i‖ / rᵢ`. -/
+/-- **Cauchy estimates on a polydisc, for mixed derivatives.** Let `f`, with values in a complex
+Banach space, be complex differentiable on an open subset of `ℂⁿ` containing the closed polydisc `P`
+of centre `x` and polyradius `r`, with every `rᵢ > 0` and `‖f‖ ≤ M` on `P`. Then for all vectors
+`v₁, …, vₖ`, `‖D^k f(x)(v₁, …, vₖ)‖ ≤ M kᵏ ∏ⱼ ‖(vⱼ i / rᵢ)ᵢ‖`, where the norm on `ℂⁿ` is the sup
+norm, so that each factor is `maxᵢ ‖vⱼ i‖ / rᵢ` when `n > 0` (and `0` when `n = 0`). -/
 theorem norm_iteratedFDeriv_apply_le_of_polydisc (hs : IsOpen s)
     (hf : DifferentiableOn ℂ f s) {x : Fin n → ℂ} {r : Fin n → ℝ} (hr : ∀ i, 0 < r i) {M : ℝ}
     (hsub : univ.pi (fun i => closedBall (x i) (r i)) ⊆ s)

@@ -36,6 +36,13 @@ example : AnalyticAt ℂ (fun z : Fin 2 → ℂ => (1 - z 0 * z 1)⁻¹) 0 := by
     exact (h1.inv (𝕜 := ℂ) hz).differentiableWithinAt
   exact analyticAt_of_differentiableOn hU hd (by simp [U])
 
+/-! Complex differentiability on a closed ball, a neighbourhood that is not open, is enough for
+analyticity at its centre. -/
+
+example {n : ℕ} {f : (Fin n → ℂ) → ℂ} (hf : DifferentiableOn ℂ f (closedBall 0 1)) :
+    AnalyticAt ℂ f 0 :=
+  analyticAt_of_differentiableOn_of_mem_nhds hf (closedBall_mem_nhds 0 one_pos)
+
 /-! The identity theorem in several variables: a holomorphic function on a connected open set
 that vanishes near one point vanishes everywhere. It follows from analyticity and Mathlib's
 uniqueness theorem for analytic functions. -/
@@ -108,8 +115,8 @@ example {n : ℕ} {f : (Fin n → ℂ) → ℂ} (hf : Differentiable ℂ f) {M :
     ge_of_tendsto hlim (eventually_gt_atTop 0 |>.mono hle)
   exact norm_le_zero_iff.1 h0
 
-/-! On a polydisc of polyradius `(1, 2)` in `ℂ²` on which `‖f‖ ≤ M`, the homogeneous Taylor
-polynomial of degree `k` at the centre is bounded by `k! M` at the corner `(1, 2)`. -/
+/-! If `f` is holomorphic on an open set containing the closed polydisc of polyradius `(1, 2)`
+about `x` in `ℂ²`, and `‖f‖ ≤ M` on it, then `‖D^k f(x)((1, 2), …, (1, 2))‖ ≤ k! M`. -/
 
 example {f : (Fin 2 → ℂ) → ℂ} {s : Set (Fin 2 → ℂ)} (hs : IsOpen s)
     (hf : DifferentiableOn ℂ f s) {x : Fin 2 → ℂ} {M : ℝ}
@@ -119,8 +126,8 @@ example {f : (Fin 2 → ℂ) → ℂ} {s : Set (Fin 2 → ℂ)} (hs : IsOpen s)
   norm_iteratedFDeriv_apply_diag_le_of_polydisc hs hf hsub hM
     (fun i => by fin_cases i <;> simp) k
 
-/-! Along a complex line, the iterated derivatives of the restriction are the diagonal values
-of the iterated Fréchet derivatives. -/
+/-! For a holomorphic map, the iterated derivatives at `0` of its restriction to a complex line
+are the diagonal values of the iterated Fréchet derivatives. -/
 
 example {n : ℕ} {f : (Fin n → ℂ) → ℂ} (hf : Differentiable ℂ f) (x y : Fin n → ℂ) (k : ℕ) :
     iteratedDeriv k (fun t : ℂ => f (x + t • y)) 0 = iteratedFDeriv ℂ k f x fun _ => y :=
