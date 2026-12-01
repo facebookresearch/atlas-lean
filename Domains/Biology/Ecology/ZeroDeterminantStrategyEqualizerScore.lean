@@ -19,9 +19,11 @@ public import Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDe
 /-!
 # X sets Y's score: equalizer strategies
 
-This module defines `yView`, `markovMatrix`, `IsStationary`, `payoffY`, and `IsStrategy`
-and proves `equalizer_score`: X's equalizer equations fix Y's payoff for every stationary
-distribution, including when the Markov matrix is singular.
+This module defines `payoffY` and proves `equalizer_score`: for `R ≠ P` and memory-one strategies
+`p` of X and `q` of Y (`IsStrategy`), if `p` satisfies X's equalizer equations and
+`(1 - p₁) + p₄ ≠ 0`, then Y's payoff is fixed for every stationary distribution, including when
+the Markov matrix is singular. It uses `markovMatrix`, `IsStationary` and `IsStrategy` from
+`Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet`.
 
 ## References
 
