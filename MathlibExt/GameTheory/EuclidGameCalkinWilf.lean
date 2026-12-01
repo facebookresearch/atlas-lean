@@ -259,6 +259,20 @@ public theorem calkinWilfRow_one_two :
       calkinWilfRow 2 = [(1, 3), (3, 2), (2, 3), (3, 1)] := by
   decide
 
+/-- **A Calkin–Wilf walk ends in its length's row.** Starting from $(1,1)$, each `false` step
+keeps the numerator and each `true` step keeps the denominator, adding the kept entry to the
+other one. The endpoint lies in the row indexed by the number of steps. -/
+public theorem foldl_mem_calkinWilfRow (w : List Bool) :
+    w.foldl (fun q b => if b then (q.1 + q.2, q.2) else (q.1, q.1 + q.2)) (1, 1) ∈
+      calkinWilfRow w.length := by
+  induction w using List.reverseRecOn with
+  | nil => simp [calkinWilfRow]
+  | append_singleton w b ih =>
+    simp only [List.foldl_append, List.foldl_cons, List.foldl_nil, List.length_append,
+      List.length_singleton, calkinWilfRow]
+    refine List.mem_flatMap.mpr ⟨_, ih, ?_⟩
+    cases b <;> simp
+
 namespace euclidPPosition_tops_of_arch
 
 /-- A forced move to a position with a reply to a P-position starts at a P-position. -/
