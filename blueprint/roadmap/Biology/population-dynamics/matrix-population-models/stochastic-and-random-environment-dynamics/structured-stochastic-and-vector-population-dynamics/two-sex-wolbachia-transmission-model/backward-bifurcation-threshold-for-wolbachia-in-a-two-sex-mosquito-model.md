@@ -18,7 +18,7 @@ With $\mathbb{G}_{0u} > 1$ the Wolbachia-free equilibrium has $A_u^0 = K_a(1 - 1
 
 $$ \frac{v_u}{v_w} r^2 + \Bigl( \frac{v_u}{v_w} - 1 \Bigr) r + \frac{1 - \mathcal{R}_0}{\mathcal{R}_0} = 0. $$
 
-For perfect transmission ($v_w = 1$) the unique root is $r^* = (1 - \mathcal{R}_0)/\mathcal{R}_0$ for $0 < \mathcal{R}_0 < 1$; for $1/2 < v_w < 1$ the roots are $r^\pm = \frac{1}{2 v_u}\bigl( 2 v_w - 1 \pm \sqrt{1 - 4 v_u v_w / \mathcal{R}_0} \bigr)$, giving no endemic equilibrium for $\mathcal{R}_0 < 4 v_u v_w$, two ($EE^+$, $EE^-$) for $4 v_u v_w < \mathcal{R}_0 < 1$, and only $EE^+$ for $\mathcal{R}_0 \ge 1$.
+For perfect transmission ($v_w = 1$) the unique root is $r^* = (1 - \mathcal{R}_0)/\mathcal{R}_0$ for $0 < \mathcal{R}_0 < 1$, giving the endemic equilibrium $EE^*$ when also $\mathbb{G}_{0w} > 1$; for $1/2 < v_w < 1$ the roots are $r^\pm = \frac{1}{2 v_u}\bigl( 2 v_w - 1 \pm \sqrt{1 - 4 v_u v_w / \mathcal{R}_0} \bigr)$, giving no endemic equilibrium for $\mathcal{R}_0 < 4 v_u v_w$ or $\mathbb{G}_{0w} \le 1$, and, when $\mathbb{G}_{0w} > 1$, two ($EE^+$, $EE^-$) for $4 v_u v_w < \mathcal{R}_0 < 1$ and only $EE^+$ for $\mathcal{R}_0 \ge 1$. The condition $\mathbb{G}_{0w} > 1$ is needed because every endemic equilibrium has $A_u + A_w = K_a(1 - 1/\mathbb{G}_{0w})$ (the source's formula for $A_u^*$; it also follows from $\dot A_w = \dot F_w = \dot F_{pw} = 0$ with $A_w > 0$), which is positive only if $\mathbb{G}_{0w} > 1$; the source's count for $v_w < 1$ in its Section 3 omits it, and its summary table attaches it only to $EE^*$.
 
 **Theorem (stability of the boundary equilibria).** Let
 

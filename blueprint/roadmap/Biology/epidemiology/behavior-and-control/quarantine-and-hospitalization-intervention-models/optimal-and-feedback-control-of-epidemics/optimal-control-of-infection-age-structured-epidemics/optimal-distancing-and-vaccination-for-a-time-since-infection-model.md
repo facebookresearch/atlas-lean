@@ -20,7 +20,11 @@ new infections plus the social cost $Q$ of distancing (decreasing, vanishing at 
 
 1. For every $(c,v)\in\mathcal U$ the state system has a unique solution, with $Z\in W^{1,\infty}(0,T)$, $0\le Z\le M=\|\beta_0\|_\infty\|Y_0\|e^{c_0\|\beta_0\|_\infty T}$ and $Z$ Lipschitz with an explicit constant.
 2. An optimal pair $(c^*,v^*)$ exists.
-3. *(First-order conditions.)* With $(p,q)$ the solution of the backward adjoint (dual) system, $E_1=-q\,s^*Z^*$ and $E_2=p-A_{21}$,
+3. *(First-order conditions.)* Let $(s^*,Z^*)$ be the state of an optimal pair and, with $\beta_0$ and $\Gamma$ extended by zero outside $[0,x_+]$, let $(p,q)\in C([0,T])\times C([0,T])$ be the unique solution of the backward dual system
+
+$$-p'(t)+\delta p(t)=q(t)\,c^*(t)Z^*(t),\quad p(T)=0,\qquad q(t)=\int_t^T c^*(\sigma)s^*(\sigma)\,\beta_0(\sigma-t)\Gamma(\sigma-t)\,q(\sigma)\,d\sigma+A_0,\quad t\in[0,T],$$
+
+so that $q(T)=A_0$ and $p(t)=\int_t^Te^{\delta(t-\sigma)}q(\sigma)\,c^*(\sigma)Z^*(\sigma)\,d\sigma$ (the source's dual system and its existence proposition: the $q$-equation is a backward Volterra equation solved first, then $p$ explicitly). With $E_1=-q\,s^*Z^*$ and $E_2=p-A_{21}$,
 
 $$c^*(t)=\mathcal L[f_1,c_-,c_0]\big(E_1(t)\big),\qquad v^*(t)=0\ \text{on }[0,T_1],\qquad v^*(t)=\mathcal L[f_2,0,\delta]\big(E_2(t)\big)\ \text{on }[T_1,T],$$
 
