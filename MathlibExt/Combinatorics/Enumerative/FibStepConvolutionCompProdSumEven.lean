@@ -18,6 +18,7 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Data.List.GetD
 import Mathlib.RingTheory.PowerSeries.Basic
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 
 set_option autoImplicit false
@@ -29,13 +30,20 @@ The denominator identity for the Fibonacci step generating functions writes each
 consecutive difference as a monomial times the product of the pair. Multiplying these
 identities over the pairs expresses the product of the differences as a monomial times
 the product of all `2 * l` consecutive generating functions. Comparing coefficients,
-identified with the composition sums `compProdSum`, gives the even convolution identity.
+identified with the composition sums `compProdSum`, gives the even convolution identity
+for $\ell \ge 1$, $m \ge 1$, and $n \ge \ell(m+\ell-1)$. For $m \ge 1$ and $n \ge 2m+2$,
+the fourfold case is written as a sum over the index of the second difference.
 
-Statements from Robert Frontczak and Karol Gryszka,
-"General Convolution Sums Involving Fibonacci `m`-Step
-Numbers", *Journal of Integer Sequences* 27 (2024),
-Article 24.8.8
-(<https://cs.uwaterloo.ca/journals/JIS/VOL27/Gryszka/gryszka12.tex>).
+## References
+
+* Robert Frontczak and Karol Gryszka, *General Convolution Sums Involving Fibonacci m-Step
+  Numbers*, Journal of Integer Sequences 27 (2024), Article 24.8.8, pp. 1–29,
+  Theorems 34 and 35, p. 21. https://cs.uwaterloo.ca/journals/JIS/VOL27/Gryszka/gryszka12.pdf
+  The fourfold identity uses $k_4$ for the fourth factor, as in Theorem 35, equation (38).
+  The two differences have orders $(m+3,m+2)$ and $(m+1,m)$; the last line of the printed
+  generating-function calculation repeats the latter difference.
+* The fourfold identity specializes this module's `compProdSum_even` and
+  `coeff_compProdSum_diff`, and uses `coeff_X_pow_mul_fibStepGF` from `FibStepConvolution`.
 -/
 
 @[expose] public section
@@ -311,5 +319,45 @@ theorem compProdSum_even (l m n : ℕ) (hl : 1 ≤ l)
   rw [coeff_compProdSum_fibStep, coeff_compProdSum_diff, prod_diff_eq]
   obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le' hn
   rw [Nat.add_sub_cancel, PowerSeries.coeff_X_pow_mul]
+
+/-- **Convolution of four consecutive Fibonacci step sequences.** Write $F^{(s)}_k$ for the
+Fibonacci $s$-step numbers, and write $\sum_{K(4,N)}$ for a sum over all
+$(k_1, k_2, k_3, k_4) \in \mathbb{N}^4$ with $k_1 + k_2 + k_3 + k_4 = N$. For all natural numbers
+$m \ge 1$ and $n \ge 2m + 2$,
+$$
+\sum_{K(4, n - 2m - 2)} F^{(m)}_{k_1} F^{(m+1)}_{k_2} F^{(m+2)}_{k_3} F^{(m+3)}_{k_4} =
+\sum_{j=0}^{n} \left(F^{(m+3)}_j - F^{(m+2)}_j\right) \left(F^{(m+1)}_{n-j} - F^{(m)}_{n-j}\right).
+$$
+
+The paper prints the index of the last factor on the left as $k_3$; it is corrected to $k_4$
+here.
+
+Source: Robert Frontczak and Karol Gryszka, "General
+Convolution Sums Involving Fibonacci `m`-Step Numbers",
+Theorem 34. -/
+theorem compProdSum_four_consecutive (m n : ℕ)
+    (hm : 1 ≤ m) (hn : 2 * m + 2 ≤ n) :
+    compProdSum (fun i k => ![fibStep m, fibStep (m + 1),
+        fibStep (m + 2), fibStep (m + 3)] i k) (n - 2 * m - 2) =
+      ∑ j ∈ Finset.range (n + 1),
+        (fibStep (m + 3) j - fibStep (m + 2) j) *
+          (fibStep (m + 1) (n - j) - fibStep m (n - j)) := by
+  have hshift : 2 * (m + 2 - 1) = 2 * m + 2 := by omega
+  have h := compProdSum_even 2 m n (by decide) hm (by rwa [hshift])
+  have hseq : (fun (i : Fin 4) k => fibStep (m + i.val) k) =
+      (fun i k => ![fibStep m, fibStep (m + 1), fibStep (m + 2), fibStep (m + 3)] i k) := by
+    funext i k
+    fin_cases i <;> rfl
+  rw [hseq, hshift, ← Nat.sub_sub] at h
+  rw [h]
+  have hcoeff (s t : ℕ) : coeff t (fibStepGF s) = (fibStep s t : ℚ) := by
+    simpa only [pow_zero, one_mul, Nat.sub_zero] using coeff_X_pow_mul_fibStepGF s 0 t
+  apply Int.cast_injective (α := ℚ)
+  rw [coeff_compProdSum_diff, Fin.prod_univ_two]
+  change coeff n ((fibStepGF (m + 1) - fibStepGF m) *
+    (fibStepGF (m + 3) - fibStepGF (m + 2))) = _
+  rw [mul_comm]
+  push_cast
+  simp only [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, map_sub, hcoeff]
 
 end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
