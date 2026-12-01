@@ -37,7 +37,3 @@ states more: $K(j(\mathfrak{a}))$ is a Hilbert class field of $K$.
 - Andrew V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT OpenCourseWare, Fall 2025, [Lecture 21](https://ocw.mit.edu/courses/18-783-elliptic-curves-fall-2025/mit18_783_f25_lec21.pdf), Corollary 21.2
   ($L = K(j(E))$ for every curve $E$ over $\mathbb{C}$ with complex multiplication by $\mathcal{O}$), whose
   proof counts degrees: $[K(j(E)) : K] = h(D) = [L : K]$.
-- David A. Cox, *Primes of the form* $x^2 + ny^2$*: Fermat, class field theory, and complex multiplication*, 3rd ed., AMS Chelsea Publishing, Providence, RI, 2022, Lemma 9.3 and Theorem 11.1, as cited by Guy Fowler, *Some uniform effective results on André–Oort for sums of powers in* $\mathbb{C}^n$, Math. Proc. Cambridge Philos. Soc. 180 (2026), 607–641, [§2·1, p. 613](https://doi.org/10.1017/S0305004125101825), for
-  $\mathrm{Gal}(\mathbb{Q}(\sqrt{\Delta}, x)/\mathbb{Q}(\sqrt{\Delta})) \cong \mathrm{cl}(\Delta)$, so that
-  $[\mathbb{Q}(\sqrt{\Delta}, x) : \mathbb{Q}(\sqrt{\Delta})] = h(\Delta)$, for a singular modulus $x$ of
-  discriminant $\Delta$.
