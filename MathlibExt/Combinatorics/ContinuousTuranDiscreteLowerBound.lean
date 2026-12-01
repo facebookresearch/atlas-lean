@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.ContinuousTuran
-import Mathlib.MeasureTheory.Measure.Real
+import MathlibExt.Combinatorics.ContinuousTuranAvoidance
 import Mathlib.Topology.MetricSpace.Infsep
 
 /-!
@@ -29,8 +29,8 @@ and by the containment of a singleton in every nonempty competitor, respectively
   Theorem 3.2, p. 11 (proof pp. 11–12). <https://math.colgate.edu/~integers/y1/y1.pdf>
 * The cell construction follows the same geometry as `le_opxD_of_cells` in
   `MathlibExt.Combinatorics.ContinuousTuran` and `cells_lower` in
-  `MathlibExt.Combinatorics.ContinuousTuranGrid`. It reuses `floor_lt_floor_of_add_le` from
-  `MathlibExt.Combinatorics.ContinuousTuran`.
+  `MathlibExt.Combinatorics.ContinuousTuranGrid`. It reuses `Nat.floor_div_lt_floor_div_of_add_le`
+  from `MathlibExt.Combinatorics.ContinuousTuran`.
 -/
 
 namespace MetaMathlibExt
@@ -105,6 +105,23 @@ public theorem patternEx_le_sq (n : ℕ) (P : Set (ℝ × ℝ)) : patternEx n P 
   rintro k ⟨A, hA, rfl, -⟩
   simpa [sq] using Finset.card_le_card hA
 
+/-- **A nontrivial pattern leaves at least one cell available.** If $n>0$ and $P$ has at least
+ two distinct points, then $\operatorname{ex}(n,M_P)\ge 1$: a single cell cannot contain $P$. -/
+public theorem one_le_patternEx_of_nontrivial {n : ℕ} (hn : 0 < n) {P : Set (ℝ × ℝ)}
+    (hP : P.Nontrivial) : 1 ≤ patternEx n P := by
+  refine le_csSup ⟨n ^ 2, ?_⟩ ⟨{(0, 0)}, ?_, by simp, ?_⟩
+  · rintro _ ⟨A, hA, rfl, -⟩
+    simpa [sq] using Finset.card_le_card hA
+  · simp [Finset.singleton_subset_iff, Finset.mem_product, hn]
+  · rintro ⟨f, g, hf, hg, hmem⟩
+    obtain ⟨p, hp, q, hq, hpq⟩ := hP
+    have hfp : (f p.1, g p.2) = (0, 0) := by simpa using hmem p hp
+    have hfq : (f q.1, g q.2) = (0, 0) := by simpa using hmem q hq
+    have heq := hfp.trans hfq.symm
+    exact hpq (Prod.ext
+      (hf.injOn ⟨p, hp, rfl⟩ ⟨q, hq, rfl⟩ (congrArg Prod.fst heq))
+      (hg.injOn ⟨p, hp, rfl⟩ ⟨q, hq, rfl⟩ (congrArg Prod.snd heq)))
+
 open Set MeasureTheory
 open scoped ENNReal
 
@@ -154,21 +171,19 @@ private theorem card_mul_sq_le_opx_of_avoids {P : Set (ℝ × ℝ)} {n : ℕ} {�
     refine ⟨index ∘ f, index ∘ g, ?_, ?_, ?_⟩
     · rintro _ ⟨p, hp, rfl⟩ _ ⟨q, hq, rfl⟩ hpq
       have hgap := (hx p hp q hq hpq).trans (hf q hq p hp hpq)
-      exact floor_lt_floor_of_add_le hδ
+      exact Nat.floor_div_lt_floor_div_of_add_le hδ
         (hUn (hmem p hp)).1.1 (by linarith)
     · rintro _ ⟨p, hp, rfl⟩ _ ⟨q, hq, rfl⟩ hpq
       have hgap := (hy p hp q hq hpq).trans (hg q hq p hp hpq)
-      exact floor_lt_floor_of_add_le hδ
+      exact Nat.floor_div_lt_floor_div_of_add_le hδ
         (hUn (hmem p hp)).2.1 (by linarith)
     · intro p hp
       obtain ⟨a, ha, hmem⟩ := mem_iUnion₂.mp (hmem p hp)
       change (index (f p.1), index (g p.2)) ∈ (A : Set (ℕ × ℕ))
       rwa [hindex hmem.1, hindex hmem.2]
   rw [← hvol]
-  refine le_csSup ?_ ⟨U, ⟨isOpen_biUnion fun a _ => hopen a, hUn, havoids⟩, rfl⟩
-  refine ⟨volume.real (Icc 0 (n : ℝ) ×ˢ Icc 0 (n : ℝ)), ?_⟩
-  rintro _ ⟨V, ⟨_, hV, _⟩, rfl⟩
-  exact measureReal_mono hV (isCompact_Icc.prod isCompact_Icc).measure_ne_top
+  exact ContinuousTuran.volume_real_le_opx_of_avoids
+    (isOpen_biUnion fun a _ => hopen a) hUn havoids
 
 /-- **Lower bound for continuous Turán numbers of finite patterns.** Let $P$ be a finite subset of
 $\mathbb{R}^2$. For a natural number $n$, write $\mathrm{opx}(n, P)$ for the continuous Turán
