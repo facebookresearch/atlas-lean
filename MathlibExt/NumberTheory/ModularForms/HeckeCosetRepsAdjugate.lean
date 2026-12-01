@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.NumberTheory.ModularForms.FrickeGamma0
 public import MathlibExt.NumberTheory.ModularForms.HeckeTpGamma0
 
 /-!
@@ -16,101 +17,64 @@ public import MathlibExt.NumberTheory.ModularForms.HeckeTpGamma0
 Main's representatives of the right cosets of `Γ₀(N)` in `Γ₀(N) diag(1, p) Γ₀(N)`
 (`CuspForm.heckeCosetReps`, with `CuspForm.val_heckeUpperMatrix_eq_map` and
 `CuspForm.val_heckeDiagMatrix_eq_map` as integer matrices) are `diag(p, 1)` and `!![1, j; 0, p]`.
-Their adjugates are
-`adj !![1, j; 0, p] = !![1, -j; 0, 1] * diag(p, 1)` (`CuspForm.adjugate_upper`) and
-`adj diag(p, 1) = diag(1, p)` (`CuspForm.adjugate_diag`). For a prime `p` not dividing `N`,
-`diag(p, 1) γ' = γ diag(1, p)` for some `γ, γ' ∈ Γ₀(N)` (`CuspForm.exists_diag_mul_eq_mul_diag`),
-and in weight `2` slashing by `adj A` and then by `A` is the identity for an integral `A` of
-positive determinant (`CuspForm.slash_two_adjugate_slash`), as `adj(A) A` is a positive scalar.
+Their adjugates are `adj !![1, j; 0, p] = !![1, -j; 0, 1] * diag(p, 1)`
+(`Matrix.adjugate_fin_two_of_one_zero_eq_mul`) and `adj diag(p, 1) = diag(1, p)` (Mathlib's
+`Matrix.adjugate_fin_two_of`). For a prime `p` not dividing `N`, `diag(p, 1)` lies in
+`Γ₀(N) diag(1, p) Γ₀(N)` (`CongruenceSubgroup.mem_doubleCoset_diag_iff` with
+`CongruenceSubgroup.mem_intSet_mul_iff`). In weight `2`, slashing by `adj A` and then by `A` is
+the identity for an integral `A` of positive determinant (`ModularForm.slash_two_adjugate_slash`),
+as `adj(A) A` is a positive scalar (Mathlib's `Matrix.adjugate_mul` and
+`ModularForm.slash_scalar_natCast`).
 
-These identities match the slash by `p α⁻¹ = adj α` with the slash by the representatives, which
-the self-adjointness of the Hecke operators `T_p`, `p ∤ N`, for the Petersson product on cusp forms
-for `Γ₀(N)` uses (`CuspForm.petersson_heckeTLin`).
+These identities match the slash by `p α⁻¹ = adj α` with the slash by the representatives, as in a
+proof of the self-adjointness of the Hecke operators `T_p`, `p ∤ N`, for the Petersson product on
+cusp forms for `Γ₀(N)`.
 -/
 
 @[expose] public section
 
 set_option autoImplicit false
 
-open Matrix MatrixGroups CongruenceSubgroup ModularForm
+open Matrix MatrixGroups ModularForm
 
-namespace CuspForm
+namespace Matrix
 
 -- `adj !![1, j; 0, p] = !![1, -j; 0, 1] * diag(p, 1)`.
-theorem adjugate_upper (p j : ℤ) :
+theorem adjugate_fin_two_of_one_zero_eq_mul {R : Type*} [CommRing R] (p j : R) :
     (!![1, j; 0, p]).adjugate = !![1, -j; 0, 1] * !![p, 0; 0, 1] := by
-  rw [Matrix.adjugate_fin_two]
+  rw [adjugate_fin_two_of]
   ext i k
   fin_cases i <;> fin_cases k <;> simp
 
--- `adj diag(p, 1) = diag(1, p)`.
-theorem adjugate_diag (p : ℤ) : (!![p, 0; 0, 1]).adjugate = !![1, 0; 0, p] := by
-  rw [Matrix.adjugate_fin_two]
-  ext i k
-  fin_cases i <;> fin_cases k <;> simp
+end Matrix
 
--- For a prime `p` not dividing `N`, `diag(p, 1) γ' = γ diag(1, p)` with `γ, γ' ∈ Γ₀(N)`: from
--- `m p + n N = 1`, take `γ' = !![m, -n; N, p]` and `γ = !![p m, -n; N, 1]`.
-theorem exists_diag_mul_eq_mul_diag {N p : ℕ} (hp : p.Prime) (hpN : ¬ p ∣ N) :
-    ∃ γ ∈ Gamma0 N, ∃ γ' ∈ Gamma0 N,
-      !![(p : ℤ), 0; 0, 1] * (γ' : Matrix (Fin 2) (Fin 2) ℤ) =
-        (γ : Matrix (Fin 2) (Fin 2) ℤ) * !![1, 0; 0, (p : ℤ)] := by
-  have hcop : IsCoprime (p : ℤ) N :=
-    Int.isCoprime_iff_gcd_eq_one.2 (by
-      rw [Int.gcd_natCast_natCast]
-      exact (Nat.Prime.coprime_iff_not_dvd hp).2 hpN)
-  obtain ⟨m, n, hmn⟩ := hcop
-  let γ' : SL(2, ℤ) := ⟨!![m, -n; (N : ℤ), (p : ℤ)], by
-    rw [Matrix.det_fin_two_of]; linear_combination hmn⟩
-  let γ : SL(2, ℤ) := ⟨!![(p : ℤ) * m, -n; (N : ℤ), 1], by
-    rw [Matrix.det_fin_two_of]; linear_combination hmn⟩
-  refine ⟨γ, Gamma0_mem.2 (by simp [γ]), γ', Gamma0_mem.2 (by simp [γ']), ?_⟩
-  simp only [γ, γ']
-  ext i k
-  fin_cases i <;> fin_cases k <;> simp [Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
+namespace ModularForm
 
 -- In weight `2`, slashing by `adj A` and then by `A` is the identity, for an integral `A` with
--- `det A > 0`: `adj(A) A = det(A) • 1` is a positive scalar, which acts trivially on `ℍ` with
--- automorphy factor `det(A)² · det(A)⁻² = 1`.
+-- `det A > 0`: `adj(A) A = det(A) • 1` (`Matrix.adjugate_mul`) is a positive scalar, which acts in
+-- weight `2` by `det(A) ^ 0 = 1` (`ModularForm.slash_scalar_natCast`).
 theorem slash_two_adjugate_slash (A : Matrix (Fin 2) (Fin 2) ℤ) (hA : 0 < A.det)
     (h₁ : A.adjugate.det ≠ 0) (h₂ : A.det ≠ 0) (f : UpperHalfPlane → ℂ) :
-    (f ∣[(2 : ℤ)] GeneralLinearGroup.map (Rat.castHom ℝ) (intMatrixToGL A.adjugate h₁))
-      ∣[(2 : ℤ)] GeneralLinearGroup.map (Rat.castHom ℝ) (intMatrixToGL A h₂) = f := by
-  rw [← SlashAction.slash_mul, ← map_mul]
-  set g : GL (Fin 2) ℝ := GeneralLinearGroup.map (Rat.castHom ℝ)
-    (intMatrixToGL A.adjugate h₁ * intMatrixToGL A h₂) with hg
-  have hval : (g : Matrix (Fin 2) (Fin 2) ℝ) = !![(A.det : ℝ), 0; 0, (A.det : ℝ)] := by
+    (f ∣[(2 : ℤ)] GeneralLinearGroup.map (Rat.castHom ℝ) (CuspForm.intMatrixToGL A.adjugate h₁))
+      ∣[(2 : ℤ)] GeneralLinearGroup.map (Rat.castHom ℝ) (CuspForm.intMatrixToGL A h₂) = f := by
+  have hN : ((A.det.toNat : ℕ) : ℝ) ≠ 0 := by
+    have : A.det.toNat ≠ 0 := by omega
+    exact_mod_cast this
+  have hcast : ((A.det.toNat : ℕ) : ℝ) = (A.det : ℝ) := by
+    exact_mod_cast Int.toNat_of_nonneg hA.le
+  have hm : A.adjugate.map (Int.cast : ℤ → ℚ) * A.map (Int.cast : ℤ → ℚ) =
+      (A.adjugate * A).map (Int.cast : ℤ → ℚ) :=
+    (Matrix.map_mul (f := Int.castRingHom ℚ)).symm
+  have hg : GeneralLinearGroup.map (Rat.castHom ℝ)
+      (CuspForm.intMatrixToGL A.adjugate h₁ * CuspForm.intMatrixToGL A h₂) =
+      GeneralLinearGroup.scalar (Fin 2) (Units.mk0 ((A.det.toNat : ℕ) : ℝ) hN) := by
     ext i k
-    rw [hg, GeneralLinearGroup.map_apply, Units.val_mul]
-    simp only [intMatrixToGL, GeneralLinearGroup.val_mkOfDetNeZero]
-    fin_cases i <;> fin_cases k <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.adjugate_fin_two, Matrix.det_fin_two] <;>
-      ring
-  have hd : (0 : ℝ) < A.det := by exact_mod_cast hA
-  have hdet : (GeneralLinearGroup.det g : ℝ) = (A.det : ℝ) ^ 2 := by
-    rw [GeneralLinearGroup.val_det_apply, hval, Matrix.det_fin_two_of]
-    ring
-  have hdetpos : 0 < (GeneralLinearGroup.det g : ℝ) := by
-    rw [hdet]
-    positivity
-  have hden : ∀ z : ℂ, UpperHalfPlane.denom g z = (A.det : ℂ) := by
-    intro z
-    simp [UpperHalfPlane.denom, hval]
-  have hsmul : ∀ τ : UpperHalfPlane, g • τ = τ := by
-    intro τ
-    apply UpperHalfPlane.ext
-    rw [UpperHalfPlane.coe_smul_of_det_pos hdetpos, hden]
-    have hd0 : (A.det : ℂ) ≠ 0 := by exact_mod_cast h₂
-    simp [UpperHalfPlane.num, hval]
-    field_simp
-  have hσ : UpperHalfPlane.σ g = ContinuousAlgEquiv.refl ℝ ℂ := by
-    rw [UpperHalfPlane.σ, ite_eq_left hdetpos]
-  funext τ
-  rw [ModularForm.slash_def]
-  simp only [hσ, hsmul, hden, hdet]
-  have hd0 : (A.det : ℂ) ≠ 0 := by exact_mod_cast h₂
-  rw [abs_of_pos (by positivity)]
+    rw [GeneralLinearGroup.map_apply, Units.val_mul]
+    simp only [CuspForm.intMatrixToGL, GeneralLinearGroup.val_mkOfDetNeZero]
+    rw [hm, Matrix.adjugate_mul]
+    simp only [Matrix.map_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
+    fin_cases i <;> fin_cases k <;> simp [hcast] <;> rfl
+  rw [← SlashAction.slash_mul, ← map_mul, hg, slash_scalar_natCast]
   simp
-  field_simp
 
-end CuspForm
+end ModularForm
