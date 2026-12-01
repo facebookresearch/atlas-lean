@@ -11,6 +11,7 @@ Contour integrals, Cauchy's theorem, residues, argument principle, Rouché, Laur
 - [Great Picard theorem](great-picard-theorem/README.md)
 - [Normal families](normal-families/README.md)
 - [Removable lines for holomorphic functions](removable-lines-for-holomorphic-functions/README.md)
+- [Residue theorem](residue-theorem/README.md)
 - [Rouché's theorem](rouch-s-theorem/README.md)
 - [The general Cauchy theorem and integral formula (homology form)](the-general-cauchy-theorem-and-integral-formula/README.md)
 - [Winding numbers of closed piecewise C1 paths](winding-numbers-of-closed-piecewise-c1-paths/README.md)

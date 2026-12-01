@@ -10,5 +10,6 @@ Laplace, Mellin and Radon transforms (Ramanujan's master theorem, Fourier slice 
 - [Radon transform](radon-transform/README.md)
 - [Stieltjes moment problem](stieltjes-moment-problem/README.md)
 - [The rotation group of the plane and its weight-one character](the-rotation-group-of-the-plane-and-its-weight-o/README.md)
+- [Uniqueness of Laplace and Mellin transforms](uniqueness-of-laplace-and-mellin-transforms/README.md)
 - [Ramanujan's master theorem](ramanujan-master-theorem.md)
 - [The z-transform: region of convergence, shifts and convolution](z-transform-region-of-convergence-shift-and-convolution.md)
