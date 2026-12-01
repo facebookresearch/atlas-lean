@@ -96,7 +96,7 @@ private lemma exists_uniform_remainder [FiniteDimensional ℝ E] {U C : Set E} {
       (le_trans (norm_nonneg _) hq))) hzp).le
 
 /-- A two-sided Grönwall estimate from a zero initial value: if `e` is differentiable on `(a, b)`,
-`e t₀ = 0` and `‖e'‖ ≤ K ‖e‖ + η` on `(a, b)` with `K > 0`, then
+`t₀ ∈ (a, b)`, `e t₀ = 0` and `‖e'‖ ≤ K ‖e‖ + η` on `(a, b)` with `K > 0`, then
 `‖e s‖ ≤ η / K * (exp (K |s - t₀|) - 1)` on `(a, b)`. -/
 private lemma norm_le_of_norm_deriv_le {e e' : ℝ → E} {a b t₀ K η : ℝ} (hK : 0 < K)
     (ht₀ : t₀ ∈ Ioo a b) (he : ∀ s ∈ Ioo a b, HasDerivAt e (e' s) s) (he₀ : e t₀ = 0)
