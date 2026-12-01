@@ -58,6 +58,21 @@ example : ∃ U : Set Circle, (1 : Circle) ∈ U ∧ IsGoodSet U ∧
   obtain ⟨U, h1U, -, hU⟩ := exists_isGoodSet_subset (isOpen_univ (X := Circle)) (Set.mem_univ 1)
   exact ⟨U, h1U, hU, isOpen_sheet hU h1U⟩
 
+-- For the circle the generating sheets form a basis of the topology of the universal cover.
+example : TopologicalSpace.IsTopologicalBasis (sheetFamily (x₀ := (1 : Circle))) :=
+  isTopologicalBasis_sheetFamily
+
+-- With no hypothesis on `X`, every point joined to `x₀` by a path lies under a point of the
+-- universal cover, and every sheet over a good set is open.
+example {Y : Type} [TopologicalSpace Y] (x₀ y : Y) (h : Joined x₀ y) :
+    y ∈ Set.range (proj (x₀ := x₀)) := by
+  rw [range_proj]
+  exact h
+
+example {Y : Type} [TopologicalSpace Y] {x₀ : Y} (e : UniversalCover x₀) {U : Set Y}
+    (hU : IsGoodSet U) (he : proj e ∈ U) : IsOpen (sheet e U) :=
+  isOpen_sheet hU he
+
 -- A discrete space with two points is semilocally simply connected: loops in `{x}` are constant.
 instance : SemilocallySimplyConnectedSpace Bool where
   exists_mem_nhds x := ⟨{x}, by simp, fun γ hγ ↦ by
