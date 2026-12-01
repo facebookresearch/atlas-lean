@@ -84,9 +84,10 @@ private lemma eq_of_frequently_eq_of_continuousAt [T2Space Y] {p : X} (hfc : Con
   refine tendsto_nhds_unique (hfc.mono_left hle) ((hgc.mono_left hle).congr' ?_)
   exact eventually_inf_principal.mpr (Eventually.of_forall fun x hx ↦ hx.symm)
 
-/-- **Identity theorem for holomorphic maps.** Let `X` be preconnected and `Y` Hausdorff, and let
-`f g : X → Y` be holomorphic. If `f` and `g` agree at points accumulating at some `p : X`, that is
-`∃ᶠ x in 𝓝[≠] p, f x = g x`, then `f = g`. -/
+/-- **Identity theorem for holomorphic maps between one-dimensional complex manifolds.** Let `X` and
+`Y` be one-dimensional complex manifolds (`ChartedSpace ℂ` with `IsManifold 𝓘(ℂ) 1`), `X`
+preconnected and `Y` Hausdorff, and let `f g : X → Y` be holomorphic. If `f` and `g` agree at points
+accumulating at some `p : X`, that is `∃ᶠ x in 𝓝[≠] p, f x = g x`, then `f = g`. -/
 theorem eq_of_frequently_eq [PreconnectedSpace X] [T2Space Y]
     (hf : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f) (hg : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g) {p : X}
     (h : ∃ᶠ x in 𝓝[≠] p, f x = g x) : f = g := by
@@ -111,21 +112,14 @@ omit [IsManifold 𝓘(ℂ) 1 X] in
 /-- A one-dimensional complex manifold has no isolated points. -/
 private lemma nhdsNE_neBot (p : X) : (𝓝[≠] p).NeBot := by
   have hp : p ∈ (chartAt ℂ p).source := mem_chart_source ℂ p
-  have hz : chartAt ℂ p p ∈ (chartAt ℂ p).target := (chartAt ℂ p).map_source hp
-  have hsymm : (chartAt ℂ p).symm (chartAt ℂ p p) = p := (chartAt ℂ p).left_inv hp
-  have ht : Tendsto (chartAt ℂ p).symm (𝓝[≠] (chartAt ℂ p p)) (𝓝[≠] p) := by
-    have hc := ((chartAt ℂ p).continuousAt_symm hz).mono_left
-      (nhdsWithin_le_nhds (s := {chartAt ℂ p p}ᶜ))
-    rw [hsymm] at hc
-    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hc ?_
-    filter_upwards [nhdsWithin_le_nhds ((chartAt ℂ p).open_target.mem_nhds hz),
-      self_mem_nhdsWithin] with z hzt hzp
-    intro h
-    exact hzp ((chartAt ℂ p).symm.injOn hzt hz (h.trans hsymm.symm))
+  have ht := (chartAt ℂ p).symm.tendsto_nhdsNE ((chartAt ℂ p).map_source hp)
+  rw [(chartAt ℂ p).left_inv hp] at ht
   exact ht.neBot
 
-/-- **Identity theorem on open sets.** Let `X` be preconnected and `Y` Hausdorff, and let
-`f g : X → Y` be holomorphic. If `f` and `g` agree on a nonempty open set `U`, then `f = g`. -/
+/-- **Identity theorem on open sets for one-dimensional complex manifolds.** Let `X` and `Y` be
+one-dimensional complex manifolds (`ChartedSpace ℂ` with `IsManifold 𝓘(ℂ) 1`), `X` preconnected and
+`Y` Hausdorff, and let `f g : X → Y` be holomorphic. If `f` and `g` agree on a nonempty open set
+`U`, then `f = g`. -/
 theorem eq_of_eqOn_of_isOpen [PreconnectedSpace X] [T2Space Y]
     (hf : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f) (hg : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g) {U : Set X}
     (hU : IsOpen U) (hne : U.Nonempty) (hfg : EqOn f g U) : f = g := by
