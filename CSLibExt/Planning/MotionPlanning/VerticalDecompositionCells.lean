@@ -280,6 +280,17 @@ theorem affineEdge_apply (e : plane × plane) (x : ℝ) :
   rw [edgeY_eq]
   ring
 
+private theorem continuous_affineEdge (e : plane × plane) :
+    Continuous ⇑(affineEdge e) :=
+  AffineMap.continuous_of_finiteDimensional _
+
+private theorem continuous_edgeY (e : plane × plane) :
+    Continuous fun x : ℝ => edgeY e x := by
+  have hfun : (fun x : ℝ => edgeY e x) = ⇑(affineEdge e) :=
+    funext fun x => (affineEdge_apply e x).symm
+  rw [hfun]
+  exact continuous_affineEdge e
+
 /-- Trapezoid cell over `[a, b]` between the two edge lines. For a
 non-vertical edge the boundary is its supporting line; for a vertical
 edge it totalizes to the constant height of the first endpoint, as in
@@ -432,7 +443,7 @@ private theorem eq_of_mem_segment_holes {W : Workspace} {H₁ H₂ : Poly}
 
 /-- Two workspace edges whose closed segments meet outside the vertex set
 coincide. -/
-theorem eq_of_mem_segment_of_not_mem_allVertices {W : Workspace}
+theorem eq_of_mem_segment_of_notMem_allVertices {W : Workspace}
     {e₁ e₂ : plane × plane} (h₁ : e₁ ∈ edges W) (h₂ : e₂ ∈ edges W)
     {p : plane} (hp₁ : p ∈ segment ℝ e₁.1 e₁.2)
     (hp₂ : p ∈ segment ℝ e₂.1 e₂.2) (hpv : p ∉ W.allVertices) : e₁ = e₂ := by
@@ -487,7 +498,7 @@ theorem edgeY_ne_of_mem_crossingEdges {W : Workspace} {x : ℝ}
   have hpv : (!₂[x, edgeY e₁ x] : plane) ∉ W.allVertices := by
     intro hmem
     exact hv _ hmem hp0
-  exact h₁₂ (eq_of_mem_segment_of_not_mem_allVertices he₁ he₂ hp₁ hp₂ hpv)
+  exact h₁₂ (eq_of_mem_segment_of_notMem_allVertices he₁ he₂ hp₁ hp₂ hpv)
 
 /-- Critical abscissas of a workspace: the sorted distinct vertex
 x-coordinates. -/
@@ -560,14 +571,8 @@ theorem edgeY_lt_of_slab {W : Workspace} {a b x₁ x₂ : ℝ}
     {e₁ e₂ : plane × plane} (h₁ : e₁ ∈ crossingEdges W x₁)
     (h₂ : e₂ ∈ crossingEdges W x₁) (h₁₂ : e₁ ≠ e₂)
     (hlt : edgeY e₁ x₁ < edgeY e₂ x₁) : edgeY e₁ x₂ < edgeY e₂ x₂ := by
-  have hcont : Continuous fun t : ℝ => edgeY e₂ t - edgeY e₁ t := by
-    have h2 : Continuous ⇑(affineEdge e₂) :=
-      AffineMap.continuous_of_finiteDimensional _
-    have h1 : Continuous ⇑(affineEdge e₁) :=
-      AffineMap.continuous_of_finiteDimensional _
-    have hc : Continuous fun t : ℝ => affineEdge e₂ t - affineEdge e₁ t :=
-      h2.sub h1
-    simpa only [affineEdge_apply] using hc
+  have hcont : Continuous fun t : ℝ => edgeY e₂ t - edgeY e₁ t :=
+    (continuous_edgeY e₂).sub (continuous_edgeY e₁)
   have hne : ∀ t : ℝ, a < t → t < b → edgeY e₁ t ≠ edgeY e₂ t := by
     intro t hat htb
     have heq : crossingEdges W x₁ = crossingEdges W t :=
@@ -799,14 +804,8 @@ theorem edgeY_le_edgeY_left_of_slab {W : Workspace} {a b x₀ : ℝ}
     {e₁ e₂ : plane × plane} (h₁ : e₁ ∈ crossingEdges W x₀)
     (h₂ : e₂ ∈ crossingEdges W x₀) (h₁₂ : e₁ ≠ e₂)
     (hlt : edgeY e₁ x₀ < edgeY e₂ x₀) : edgeY e₁ a ≤ edgeY e₂ a := by
-  have hcont : Continuous fun t : ℝ => edgeY e₂ t - edgeY e₁ t := by
-    have h2 : Continuous ⇑(affineEdge e₂) :=
-      AffineMap.continuous_of_finiteDimensional _
-    have h1 : Continuous ⇑(affineEdge e₁) :=
-      AffineMap.continuous_of_finiteDimensional _
-    have hc : Continuous fun t : ℝ => affineEdge e₂ t - affineEdge e₁ t :=
-      h2.sub h1
-    simpa only [affineEdge_apply] using hc
+  have hcont : Continuous fun t : ℝ => edgeY e₂ t - edgeY e₁ t :=
+    (continuous_edgeY e₂).sub (continuous_edgeY e₁)
   by_contra hcon
   have hcon' : edgeY e₂ a < edgeY e₁ a := not_le.mp hcon
   have hneg : edgeY e₂ a - edgeY e₁ a < 0 := sub_neg.mpr hcon'
@@ -837,14 +836,8 @@ theorem edgeY_le_edgeY_right_of_slab {W : Workspace} {a b x₀ : ℝ}
     {e₁ e₂ : plane × plane} (h₁ : e₁ ∈ crossingEdges W x₀)
     (h₂ : e₂ ∈ crossingEdges W x₀) (h₁₂ : e₁ ≠ e₂)
     (hlt : edgeY e₁ x₀ < edgeY e₂ x₀) : edgeY e₁ b ≤ edgeY e₂ b := by
-  have hcont : Continuous fun t : ℝ => edgeY e₂ t - edgeY e₁ t := by
-    have h2 : Continuous ⇑(affineEdge e₂) :=
-      AffineMap.continuous_of_finiteDimensional _
-    have h1 : Continuous ⇑(affineEdge e₁) :=
-      AffineMap.continuous_of_finiteDimensional _
-    have hc : Continuous fun t : ℝ => affineEdge e₂ t - affineEdge e₁ t :=
-      h2.sub h1
-    simpa only [affineEdge_apply] using hc
+  have hcont : Continuous fun t : ℝ => edgeY e₂ t - edgeY e₁ t :=
+    (continuous_edgeY e₂).sub (continuous_edgeY e₁)
   by_contra hcon
   have hcon' : edgeY e₂ b < edgeY e₁ b := not_le.mp hcon
   have hneg : edgeY e₂ b - edgeY e₁ b < 0 := sub_neg.mpr hcon'
@@ -1579,13 +1572,12 @@ theorem slabTrap_carrier_subset_of_merge {W : Workspace}
   exact ht2 (subset_closure ht1)
 
 /-- A slab strip merging across one critical abscissa `c` is disjoint
-from every vertex wall, when the workspace is in general position,
-`a < c < b`, every vertex abscissa is at most `a`, exactly `c`, or at
-least `b`, the samples satisfy `x₀ < c < x₁`, both edges cross at both
-samples, and every vertex on the line at `c` lies weakly outside the
-strip there. -/
+from every vertex wall, when `a < c < b`, every vertex abscissa is at
+most `a`, exactly `c`, or at least `b`, the samples satisfy `x₀ < c < x₁`,
+both edges cross at both samples, and every vertex on the line at `c`
+lies weakly outside the strip there. -/
 theorem slabTrap_carrier_disjoint_wallSet_of_merge {W : Workspace}
-    (hGP : W.GeneralPosition) {a c b : ℝ} (hac : a < c) (hcb : c < b)
+    {a c b : ℝ} (hac : a < c) (hcb : c < b)
     (hslab : ∀ v ∈ W.allVertices, v 0 ≤ a ∨ v 0 = c ∨ b ≤ v 0)
     {e₁ e₂ : plane × plane} {x₀ x₁ : ℝ}
     (hx₀c : x₀ < c) (hc₁ : c < x₁)
@@ -1606,8 +1598,14 @@ theorem slabTrap_carrier_disjoint_wallSet_of_merge {W : Workspace}
     straddle_c_of_mem_crossingEdges_both hx₀c hc₁ h₂ h₂'
   have he1mem : e₁ ∈ edges W := (mem_crossingEdges.mp h₁).1
   have he2mem : e₂ ∈ edges W := (mem_crossingEdges.mp h₂).1
-  have hne_e1 : e₁.1 0 ≠ e₁.2 0 := edge_x_ne_of_gp hGP he1mem
-  have hne_e2 : e₂.1 0 ≠ e₂.2 0 := edge_x_ne_of_gp hGP he2mem
+  have hne_e1 : e₁.1 0 ≠ e₁.2 0 := by
+    rcases hstrad1 with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · exact ne_of_lt (lt_trans h1 h2)
+    · exact ne_of_gt (lt_trans h1 h2)
+  have hne_e2 : e₂.1 0 ≠ e₂.2 0 := by
+    rcases hstrad2 with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · exact ne_of_lt (lt_trans h1 h2)
+    · exact ne_of_gt (lt_trans h1 h2)
   have hq1seg : (!₂[c, edgeY e₁ c] : plane) ∈
       segment ℝ e₁.1 e₁.2 := by
     rw [mem_segment_iff_edgeY hne_e1]
@@ -1851,7 +1849,7 @@ def StripCond (W : Workspace) (e₁ e₂ : plane × plane) (a b : ℝ) : Prop :=
       v 0 = c → v 1 ≤ edgeY e₁ c ∨ edgeY e₂ c ≤ v 1
 
 /-- A slab has no vertex abscissa strictly inside it. -/
-theorem hslab_of_isSlab {W : Workspace} {a b : ℝ} (h : IsSlab W a b) :
+theorem vertex_outside_of_isSlab {W : Workspace} {a b : ℝ} (h : IsSlab W a b) :
     ∀ v ∈ W.allVertices, v 0 ≤ a ∨ b ≤ v 0 := by
   obtain ⟨-, -, -, hnone⟩ := h
   intro v hv
@@ -1873,7 +1871,7 @@ theorem consecFreeAt_of_isSlab {W : Workspace} {a b : ℝ}
     ConsecFreeAt W e₁ e₂ x := by
   obtain ⟨h₁₀, h₂₀, h₁₂, hlt₀, hconsec₀, y₀, hy₀mem, hy₀lo, hy₀hi⟩ := h
   have hslab' : ∀ v ∈ W.allVertices, v 0 ≤ a ∨ b ≤ v 0 :=
-    hslab_of_isSlab hslab
+    vertex_outside_of_isSlab hslab
   have heq : crossingEdges W x₀ = crossingEdges W x :=
     crossingEdges_eq_of_slab ha₀ hx₀b hax hxb hslab'
   have h₁ : e₁ ∈ crossingEdges W x := by
@@ -2122,7 +2120,7 @@ theorem stripCond_endpoint_orders {W : Workspace}
   have hcm : ConsecFreeAt W e₁ e₂ ((a + a₁) / 2) := hinter _ ham hmb hmnc
   obtain ⟨h₁m, h₂m, h₁₂m, hltm, -, -⟩ := hcm
   have hle_a : edgeY e₁ a ≤ edgeY e₂ a :=
-    edgeY_le_edgeY_left_of_slab ham hma₁ (hslab_of_isSlab hslab_a)
+    edgeY_le_edgeY_left_of_slab ham hma₁ (vertex_outside_of_isSlab hslab_a)
       h₁m h₂m h₁₂m hltm
   obtain ⟨b₁, hslab_b, hab₁⟩ := exists_isSlab_left ha hb hab
   have hb₁b : b₁ < b := hslab_b.2.2.1
@@ -2135,7 +2133,7 @@ theorem stripCond_endpoint_orders {W : Workspace}
   have hcn : ConsecFreeAt W e₁ e₂ ((b₁ + b) / 2) := hinter _ han hnb hnnc
   obtain ⟨h₁n, h₂n, h₁₂n, hltn, -, -⟩ := hcn
   have hle_b : edgeY e₁ b ≤ edgeY e₂ b :=
-    edgeY_le_edgeY_right_of_slab hbn hnb (hslab_of_isSlab hslab_b)
+    edgeY_le_edgeY_right_of_slab hbn hnb (vertex_outside_of_isSlab hslab_b)
       h₁n h₂n h₁₂n hltn
   have hstrict : edgeY e₁ a < edgeY e₂ a ∨ edgeY e₁ b < edgeY e₂ b := by
     by_contra hcon
@@ -2280,9 +2278,9 @@ theorem exists_isSlab_around {W : Workspace} {a b x : ℝ}
     have hle : b' ≤ c := hmin c hcS
     exact (not_le_of_gt hlt2) hle
 
-/-- A strip cell over `[a, b]` lies in free space: off the critical lines use
-the surrounding slab, and on an interior critical line merge the two
-adjacent slabs at their midpoints. -/
+/-- In general position, a strip cell over `[a, b]` lies in free space:
+off the critical lines use the surrounding slab, and on an interior
+critical line merge the two adjacent slabs at their midpoints. -/
 theorem slabTrap_carrier_subset_of_stripCond {W : Workspace}
     (hGP : W.GeneralPosition) {e₁ e₂ : plane × plane} {a b : ℝ}
     (h : StripCond W e₁ e₂ a b)
@@ -2324,9 +2322,9 @@ theorem slabTrap_carrier_subset_of_stripCond {W : Workspace}
     obtain ⟨h₁', h₂', -, -, hconsec', -⟩ := hc₁
     have hslabM : ∀ v ∈ W.allVertices, v 0 ≤ d ∨ v 0 = p 0 ∨ e ≤ v 0 := by
       intro v hv
-      rcases hslab_of_isSlab hslabL v hv with hL | hL
+      rcases vertex_outside_of_isSlab hslabL v hv with hL | hL
       · exact Or.inl hL
-      · rcases hslab_of_isSlab hslabR v hv with hR | hR
+      · rcases vertex_outside_of_isSlab hslabR v hv with hR | hR
         · exact Or.inr (Or.inl (le_antisymm hR hL))
         · exact Or.inr (Or.inr hR)
     obtain ⟨h1', h2', hnd'⟩ := stripCond_endpoint_orders hscM
@@ -2368,7 +2366,7 @@ theorem slabTrap_carrier_subset_of_stripCond {W : Workspace}
         q ∈ W.freeSpace := ⟨_, hcar0, hfree0⟩
     have hsub : (slabTrap a' b' e₁ e₂ hslab.2.2.1 h1' h2' hnd').carrier ⊆
         W.freeSpace :=
-      slabTrap_carrier_subset_of_slab hslab.2.2.1 (hslab_of_isSlab hslab)
+      slabTrap_carrier_subset_of_slab hslab.2.2.1 (vertex_outside_of_isSlab hslab)
         hax' hxb' h₁ h₂ hconsec hmem
     apply hsub
     rw [mem_slabTrap_carrier]
@@ -2377,7 +2375,7 @@ theorem slabTrap_carrier_subset_of_stripCond {W : Workspace}
 /-- A strip cell over `[a, b]` meets no vertex wall: a common point lies on
 a wall vertex critical line, so merge the two adjacent slabs there. -/
 theorem slabTrap_carrier_disjoint_wallSet_of_stripCond
-    {W : Workspace} (hGP : W.GeneralPosition)
+    {W : Workspace}
     {e₁ e₂ : plane × plane} {a b : ℝ}
     (h : StripCond W e₁ e₂ a b)
     {h1 : edgeY e₁ a ≤ edgeY e₂ a} {h2 : edgeY e₁ b ≤ edgeY e₂ b}
@@ -2436,16 +2434,16 @@ theorem slabTrap_carrier_disjoint_wallSet_of_stripCond
   obtain ⟨h₁', h₂', -, -, -, -⟩ := hc₁
   have hslabM : ∀ v ∈ W.allVertices, v 0 ≤ d ∨ v 0 = p 0 ∨ e ≤ v 0 := by
     intro v hv
-    rcases hslab_of_isSlab hslabL v hv with hL | hL
+    rcases vertex_outside_of_isSlab hslabL v hv with hL | hL
     · exact Or.inl hL
-    · rcases hslab_of_isSlab hslabR v hv with hR | hR
+    · rcases vertex_outside_of_isSlab hslabR v hv with hR | hR
       · exact Or.inr (Or.inl (le_antisymm hR hL))
       · exact Or.inr (Or.inr hR)
   obtain ⟨h1', h2', hnd'⟩ := stripCond_endpoint_orders hscM
   have hdisj : ∀ s ∈ wallSet W, Disjoint
       (slabTrap d e e₁ e₂ (lt_trans hdc hce) h1' h2' hnd').carrier
       s.carrier :=
-    slabTrap_carrier_disjoint_wallSet_of_merge hGP hdc hce hslabM
+    slabTrap_carrier_disjoint_wallSet_of_merge hdc hce hslabM
       hx₀c hcx₁ h₁ h₂ h₁' h₂' (hbound (p 0) hxc hax hxb)
   have hpcar : p ∈ (slabTrap d e e₁ e₂ (lt_trans hdc hce) h1' h2' hnd').carrier := by
     rw [mem_slabTrap_carrier]
@@ -2587,7 +2585,7 @@ theorem eq_of_mem_faceTrap_carriers {W : Workspace}
         intro v hvmem heq
         exact hx₁nc (mem_critX.mpr ⟨v, hvmem, heq⟩)
       have hslab' : ∀ v ∈ W.allVertices, v 0 ≤ p 0 ∨ a₁ ≤ v 0 :=
-        hslab_of_isSlab hslab
+        vertex_outside_of_isSlab hslab
       have hL_eq : edgeY e₁ ((p 0 + a₁) / 2)
           = edgeY e₁' ((p 0 + a₁) / 2) := by
         by_contra hne
@@ -2728,6 +2726,14 @@ theorem faceTrapList_nodup {W : Workspace} :
   have hqq : qa = qb :=
     Prod.ext he1 (Prod.ext he2 (Prod.ext ha_eq hb_eq))
   exact Subtype.ext hqq
+
+/-- Every listed face cell is disjoint from every vertex wall. -/
+theorem faceTrapList_disjoint_wallSet {W : Workspace}
+    {T : VTrap} (hT : T ∈ faceTrapList W) {s : VSeg}
+    (hs : s ∈ wallSet W) : Disjoint T.carrier s.carrier := by
+  rw [mem_faceTrapList] at hT
+  obtain ⟨e₁, e₂, a, b, hface, rfl⟩ := hT
+  exact slabTrap_carrier_disjoint_wallSet_of_stripCond hface.2.1 s hs
 
 /-- A free-space point off critical lines sits strictly between two
 crossing edges that are consecutive and free at its abscissa. -/
@@ -2929,11 +2935,15 @@ theorem mem_frontier_slice_of_notMem {W : Workspace} {c h : ℝ}
 lies on a strictly straddling edge. -/
 theorem exists_straddle_of_mem_frontier {W : Workspace}
     (hGP : W.GeneralPosition) {c z : ℝ}
-    (hx : ∀ e ∈ edges W, e.1 0 ≠ c ∨ e.2 0 ≠ c)
     (hz : z ∈ frontier (slice W c)) {v : plane}
     (hv : v ∈ W.allVertices) (hvc : v 0 = c) (hzne : z ≠ v 1) :
     ∃ e ∈ edges W, edgeY e c = z ∧
       (e.1 0 < c ∧ c < e.2 0 ∨ e.2 0 < c ∧ c < e.1 0) := by
+  have hx : ∀ e ∈ edges W, e.1 0 ≠ c ∨ e.2 0 ≠ c := by
+    intro e he
+    by_cases h1c : e.1 0 = c
+    · exact Or.inr (fun h2c => edge_x_ne_of_gp hGP he (h1c.trans h2c.symm))
+    · exact Or.inl h1c
   obtain ⟨e, he, hz_eq, hbounds⟩ := frontier_slice_subset W c hx hz
   have hverts := mem_allVertices_of_mem_edges he
   have hleft : e.1 0 ≠ c := by
@@ -2984,14 +2994,7 @@ theorem exists_sample_right {W : Workspace} {p : plane}
   have hcont : ∀ e : plane × plane,
       ContinuousAt (fun x : ℝ => edgeY e x) (p 0) := by
     intro e
-    have h : Continuous ⇑(affineEdge e) :=
-      AffineMap.continuous_of_finiteDimensional _
-    have hfun : (fun x : ℝ => edgeY e x) = ⇑(affineEdge e) :=
-      funext fun x => (affineEdge_apply e x).symm
-    have h' : Continuous fun x : ℝ => edgeY e x := by
-      rw [hfun]
-      exact h
-    exact h'.continuousAt
+    exact (continuous_edgeY e).continuousAt
   have hev : ∀ e ∈ (edges W).toFinset, ∀ᶠ x in nhds (p 0),
       (edgeY e (p 0) < p 1 → edgeY e x < p 1) ∧
         (p 1 < edgeY e (p 0) → p 1 < edgeY e x) := by
@@ -3057,14 +3060,7 @@ theorem exists_sample_left {W : Workspace} {p : plane}
   have hcont : ∀ e : plane × plane,
       ContinuousAt (fun x : ℝ => edgeY e x) (p 0) := by
     intro e
-    have h : Continuous ⇑(affineEdge e) :=
-      AffineMap.continuous_of_finiteDimensional _
-    have hfun : (fun x : ℝ => edgeY e x) = ⇑(affineEdge e) :=
-      funext fun x => (affineEdge_apply e x).symm
-    have h' : Continuous fun x : ℝ => edgeY e x := by
-      rw [hfun]
-      exact h
-    exact h'.continuousAt
+    exact (continuous_edgeY e).continuousAt
   have hev : ∀ e ∈ (edges W).toFinset, ∀ᶠ x in nhds (p 0),
       (edgeY e (p 0) < p 1 → edgeY e x < p 1) ∧
         (p 1 < edgeY e (p 0) → p 1 < edgeY e x) := by
@@ -3266,7 +3262,7 @@ private theorem extremal_edge_eq {W : Workspace} (hGP : W.GeneralPosition)
     have h1eq := congrArg (fun q : plane => q 1) heqv
     rw [hr1] at h1eq
     exact hvw h1eq.symm
-  exact eq_of_mem_segment_of_not_mem_allVertices he he₀ hseg_e hseg₀ hqnotv
+  exact eq_of_mem_segment_of_notMem_allVertices he he₀ hseg_e hseg₀ hqnotv
 
 private theorem consecFreeAt_extremal_above {W : Workspace}
     (hGP : W.GeneralPosition) {p v : plane} (hv : v ∈ W.allVertices)
@@ -3329,7 +3325,7 @@ private theorem consecFreeAt_extremal_above {W : Workspace}
     · exact closed_range_of_mem_crossingEdges hslab hax hxb (Or.inl hca) he
     · exact closed_range_of_mem_crossingEdges hslab hax hxb (Or.inr hcb) he
   have hslab' : ∀ v ∈ W.allVertices, v 0 ≤ a ∨ b ≤ v 0 :=
-    hslab_of_isSlab hslab
+    vertex_outside_of_isSlab hslab
   have hne₀ : e₀ ≠ e := fun h =>
     ne_of_lt hlow (congrArg (fun e' => edgeY e' x) h)
   have hle_left : z ≤ edgeY e (p 0) := by
@@ -3424,8 +3420,9 @@ private theorem consecFreeAt_extremal_above {W : Workspace}
           rw [hee₀'] at hup
           exact lt_irrefl _ hup
 
-/-- A free-space point strictly above a vertex on its critical line lies in
-the carrier of some listed face cell or on some vertex wall. -/
+/-- In general position, a free-space point strictly above a vertex on
+its critical line lies in the carrier of some listed face cell or on
+some vertex wall. -/
 theorem mem_faceTrapList_carrier_or_wallSet_of_above {W : Workspace}
     (hGP : W.GeneralPosition) {p v : plane} (hp : p ∈ W.freeSpace)
     (hv : v ∈ W.allVertices) (hvc : v 0 = p 0) (hlt : v 1 < p 1) :
@@ -3452,9 +3449,9 @@ theorem mem_faceTrapList_carrier_or_wallSet_of_above {W : Workspace}
   · have hzne : z ≠ v 1 := ne_of_gt hvz
     have hzne' : z' ≠ v 1 := ne_of_gt (lt_trans hlt hz'p)
     obtain ⟨e₀, he₀, hz₀, hstr₀⟩ :=
-      exists_straddle_of_mem_frontier hGP hx hz_mem hv hvc hzne
+      exists_straddle_of_mem_frontier hGP hz_mem hv hvc hzne
     obtain ⟨e₀', he₀', hz₀', hstr₀'⟩ :=
-      exists_straddle_of_mem_frontier hGP hx hz'_mem hv hvc hzne'
+      exists_straddle_of_mem_frontier hGP hz'_mem hv hvc hzne'
     have hverts₀ := mem_allVertices_of_mem_edges he₀
     have hp0crit : p 0 ∈ critX W := mem_critX.mpr ⟨v, hv, hvc⟩
     obtain ⟨eR, heRcrit, hp0R⟩ : ∃ eR, eR ∈ critX W ∧ p 0 < eR := by
@@ -3621,7 +3618,7 @@ private theorem consecFreeAt_extremal_below {W : Workspace}
     · exact closed_range_of_mem_crossingEdges hslab hax hxb (Or.inl hca) he
     · exact closed_range_of_mem_crossingEdges hslab hax hxb (Or.inr hcb) he
   have hslab' : ∀ v ∈ W.allVertices, v 0 ≤ a ∨ b ≤ v 0 :=
-    hslab_of_isSlab hslab
+    vertex_outside_of_isSlab hslab
   have hne₀ : e₀ ≠ e := fun h =>
     ne_of_lt hlow (congrArg (fun e' => edgeY e' x) h)
   have hle_left : z ≤ edgeY e (p 0) := by
@@ -3716,8 +3713,9 @@ private theorem consecFreeAt_extremal_below {W : Workspace}
           rw [hee₀'] at hup
           exact lt_irrefl _ hup
 
-/-- A free-space point strictly below a vertex on its critical line lies in
-the carrier of some listed face cell or on some vertex wall. -/
+/-- In general position, a free-space point strictly below a vertex on
+its critical line lies in the carrier of some listed face cell or on
+some vertex wall. -/
 theorem mem_faceTrapList_carrier_or_wallSet_of_below {W : Workspace}
     (hGP : W.GeneralPosition) {p v : plane} (hp : p ∈ W.freeSpace)
     (hv : v ∈ W.allVertices) (hvc : v 0 = p 0) (hlt : p 1 < v 1) :
@@ -3744,9 +3742,9 @@ theorem mem_faceTrapList_carrier_or_wallSet_of_below {W : Workspace}
   · have hzne : z ≠ v 1 := ne_of_lt (lt_trans hzp (lt_trans hz'p hvz'))
     have hzne' : z' ≠ v 1 := ne_of_lt hvz'
     obtain ⟨e₀, he₀, hz₀, hstr₀⟩ :=
-      exists_straddle_of_mem_frontier hGP hx hz_mem hv hvc hzne
+      exists_straddle_of_mem_frontier hGP hz_mem hv hvc hzne
     obtain ⟨e₀', he₀', hz₀', hstr₀'⟩ :=
-      exists_straddle_of_mem_frontier hGP hx hz'_mem hv hvc hzne'
+      exists_straddle_of_mem_frontier hGP hz'_mem hv hvc hzne'
     have hverts₀ := mem_allVertices_of_mem_edges he₀
     have hp0crit : p 0 ∈ critX W := mem_critX.mpr ⟨v, hv, hvc⟩
     obtain ⟨eR, heRcrit, hp0R⟩ : ∃ eR, eR ∈ critX W ∧ p 0 < eR := by
@@ -3822,8 +3820,8 @@ theorem mem_faceTrapList_carrier_or_wallSet_of_below {W : Workspace}
     exact Or.inr
       (exists_mem_wallSet_carrier_of_below hv hvc.symm hlt hp hseg)
 
-/-- A free-space point on a critical line lies in the carrier of some listed
-face cell or on some vertex wall. -/
+/-- In general position, a free-space point on a critical line lies in
+the carrier of some listed face cell or on some vertex wall. -/
 theorem mem_faceTrapList_carrier_or_wallSet_of_mem_critX {W : Workspace}
     (hGP : W.GeneralPosition) {p : plane} (hp : p ∈ W.freeSpace)
     (hc : p 0 ∈ critX W) :
@@ -3844,5 +3842,15 @@ theorem mem_faceTrapList_carrier_or_wallSet_of_mem_critX {W : Workspace}
   · exact mem_faceTrapList_carrier_or_wallSet_of_below hGP hp hv hvc hlt
   · exact absurd heq hne
   · exact mem_faceTrapList_carrier_or_wallSet_of_above hGP hp hv hvc hgt
+
+/-- In general position, every free-space point lies in a listed face
+cell or on a vertex wall. -/
+theorem mem_faceTrapList_carrier_or_wallSet {W : Workspace}
+    (hGP : W.GeneralPosition) {p : plane} (hp : p ∈ W.freeSpace) :
+    (∃ T ∈ faceTrapList W, p ∈ T.carrier) ∨
+      ∃ s ∈ wallSet W, p ∈ s.carrier := by
+  by_cases hc : p 0 ∈ critX W
+  · exact mem_faceTrapList_carrier_or_wallSet_of_mem_critX hGP hp hc
+  · exact Or.inl (mem_faceTrapList_carrier_of_notMem_critX hp hc)
 
 end Cslib.Planning.MotionPlanning.VerticalDecomposition

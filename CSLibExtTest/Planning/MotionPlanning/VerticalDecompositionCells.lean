@@ -801,7 +801,7 @@ theorem test_slabTrap_merge_gpHole :
   · exact slabTrap_carrier_disjoint_wallSet_of_merge
       (W := gpHoleWorkspace) (a := 57 / 20) (c := 3) (b := 13 / 4)
       (x₀ := 29 / 10) (x₁ := 31 / 10) (e₁ := (h2C, h2A))
-      (e₂ := (slC, slA)) gpHole_gp (by norm_num) (by norm_num)
+      (e₂ := (slC, slA)) (by norm_num) (by norm_num)
       hslab_gpHole (by norm_num) (by norm_num) h1_gpHole_x0 h2_gpHole_x0
       h1_gpHole_x1 h2_gpHole_x1 hcrit_gpHole
 
@@ -937,12 +937,12 @@ theorem test_not_isSlab_slant_span : ¬ IsSlab slantTriWorkspace 0 4 := by
     exact Or.inr (Or.inl trivial)
   exact hnone 3 h3mem ⟨by norm_num, by norm_num⟩
 
-/-- `hslab_of_isSlab` recovers the vertex slab bound on the slant triangle. -/
+/-- `vertex_outside_of_isSlab` recovers the vertex slab bound on the slant triangle. -/
 theorem test_hslab_isSlab_slant : slC 0 ≤ 0 ∨ 3 ≤ slC 0 := by
   have hmem : slC ∈ slantTriWorkspace.allVertices := by
     rw [allVertices_slantTri]
     simp
-  exact hslab_of_isSlab test_isSlab_slant_left slC hmem
+  exact vertex_outside_of_isSlab test_isSlab_slant_left slC hmem
 
 /-- Consecutive free edges on the slant triangle at `x = 1`. -/
 theorem test_consecFreeAt_slant :
@@ -1427,7 +1427,7 @@ theorem test_stripCond_disjoint_gpHole :
           test_stripCond_extend_right_gpHole.2.2.1 h1 h2 hnd).carrier
         s.carrier := by
   intro h1 h2 hnd
-  exact slabTrap_carrier_disjoint_wallSet_of_stripCond gpHole_gp
+  exact slabTrap_carrier_disjoint_wallSet_of_stripCond
     test_stripCond_extend_right_gpHole
 
 /-- Slant strip carrier: disjoint from every vertex wall. -/
@@ -1441,7 +1441,7 @@ theorem test_stripCond_disjoint_slant :
           test_stripCond_isSlab_slant.2.2.1 h1 h2 hnd).carrier
         s.carrier := by
   intro h1 h2 hnd
-  exact slabTrap_carrier_disjoint_wallSet_of_stripCond slant_gp
+  exact slabTrap_carrier_disjoint_wallSet_of_stripCond
     test_stripCond_isSlab_slant
 
 /-- Face-trap cell membership on the slant triangle, interior
@@ -1950,7 +1950,7 @@ theorem test_straddle_of_mem_frontier_slant :
     rw [hid, slB_y]
     norm_num
   obtain ⟨e', he', hY', hstr⟩ :=
-    exists_straddle_of_mem_frontier slant_gp hx3 hzmem hvB slB_x hzne
+    exists_straddle_of_mem_frontier slant_gp hzmem hvB slB_x hzne
   rw [hedges] at he'
   simp only [List.mem_cons, List.not_mem_nil, or_false] at he'
   have heCA : (slC, slA) ∈ edges slantTriWorkspace := by
@@ -2089,12 +2089,9 @@ theorem test_closed_range_slant :
 /-- Face-trap/wall disjointness in general position: every face-trap
 carrier is disjoint from every wall carrier. -/
 theorem test_faceTrapList_disjoint_wallSet :
-    ∀ (W : Workspace), W.GeneralPosition →
-      ∀ T ∈ faceTrapList W, ∀ s ∈ wallSet W, Disjoint T.carrier s.carrier := by
-  intro W hGP T hT
-  rw [mem_faceTrapList] at hT
-  obtain ⟨e₁, e₂, a, b, hface, rfl⟩ := hT
-  exact slabTrap_carrier_disjoint_wallSet_of_stripCond hGP hface.2.1
+    ∀ (W : Workspace), ∀ T ∈ faceTrapList W, ∀ s ∈ wallSet W,
+      Disjoint T.carrier s.carrier := by
+  exact fun W T hT s hs => faceTrapList_disjoint_wallSet hT hs
 
 /-- The holed-workspace critical point `!₂[3, 2]` is free. -/
 private theorem sample_free_gpHole_crit :
@@ -2177,7 +2174,7 @@ theorem test_mem_wallSet_carrier_slant_above_crit :
   · obtain ⟨T, hT, hmemT⟩ := hface
     obtain ⟨s, hs, hmemS⟩ := test_wallSet_cover_slant_above
     have hdisj := test_faceTrapList_disjoint_wallSet slantTriWorkspace
-      slant_gp T hT s hs
+      T hT s hs
     exact absurd hmemS (Set.disjoint_left.mp hdisj hmemT)
   · exact hwall
 
@@ -2200,7 +2197,7 @@ theorem test_mem_wallSet_carrier_gpHole_below_crit :
   · obtain ⟨T, hT, hmemT⟩ := hface
     obtain ⟨s, hs, hmemS⟩ := test_wallSet_cover_gpHole_below
     have hdisj := test_faceTrapList_disjoint_wallSet gpHoleWorkspace
-      gpHole_gp T hT s hs
+      T hT s hs
     exact absurd hmemS (Set.disjoint_left.mp hdisj hmemT)
   · exact hwall
 
@@ -2239,7 +2236,26 @@ theorem test_mem_wallSet_carrier_slant_mem_critX :
   · obtain ⟨T, hT, hmemT⟩ := hface
     obtain ⟨s, hs, hmemS⟩ := test_wallSet_cover_slant_above
     have hdisj := test_faceTrapList_disjoint_wallSet slantTriWorkspace
-      slant_gp T hT s hs
+      T hT s hs
+    exact absurd hmemS (Set.disjoint_left.mp hdisj hmemT)
+  · exact hwall
+
+theorem test_mem_faceTrapList_carrier_or_wallSet_gpHole :
+    ∃ T ∈ faceTrapList gpHoleWorkspace, (!₂[3, 2] : plane) ∈ T.carrier := by
+  rcases mem_faceTrapList_carrier_or_wallSet gpHole_gp
+      sample_free_gpHole_crit with hface | hwall
+  · exact hface
+  · obtain ⟨s, hs, hmem⟩ := hwall
+    exact absurd hmem (sample_notMem_wall_gpHole_crit s hs)
+
+theorem test_mem_faceTrapList_carrier_or_wallSet_slant :
+    ∃ s ∈ wallSet slantTriWorkspace, (!₂[3, 3 / 2] : plane) ∈ s.carrier := by
+  rcases mem_faceTrapList_carrier_or_wallSet slant_gp
+      sample_free_slant_crit with hface | hwall
+  · obtain ⟨T, hT, hmemT⟩ := hface
+    obtain ⟨s, hs, hmemS⟩ := test_wallSet_cover_slant_above
+    have hdisj := test_faceTrapList_disjoint_wallSet slantTriWorkspace
+      T hT s hs
     exact absurd hmemS (Set.disjoint_left.mp hdisj hmemT)
   · exact hwall
 
@@ -2249,7 +2265,7 @@ theorem test_mem_wallSet_carrier_slant_mem_critX :
 #print axioms exists_finset_frontier_slice
 #print axioms frontier_slice_subset_crossing
 #print axioms mem_slabTrap_carrier
-#print axioms eq_of_mem_segment_of_not_mem_allVertices
+#print axioms eq_of_mem_segment_of_notMem_allVertices
 #print axioms edgeY_ne_of_mem_crossingEdges
 #print axioms crossingEdges_eq_of_slab
 #print axioms edgeY_lt_of_slab
@@ -2261,7 +2277,7 @@ theorem test_mem_wallSet_carrier_slant_mem_critX :
 #print axioms slabTrap_carrier_disjoint_wallSet_of_merge
 #print axioms exists_mem_wallSet_carrier_of_above
 #print axioms exists_mem_wallSet_carrier_of_below
-#print axioms hslab_of_isSlab
+#print axioms vertex_outside_of_isSlab
 #print axioms consecFreeAt_of_isSlab
 #print axioms stripCond_of_isSlab
 #print axioms stripCond_extend_right
@@ -2299,5 +2315,7 @@ theorem test_mem_wallSet_carrier_slant_mem_critX :
 #print axioms mem_faceTrapList_carrier_or_wallSet_of_above
 #print axioms mem_faceTrapList_carrier_or_wallSet_of_below
 #print axioms mem_faceTrapList_carrier_or_wallSet_of_mem_critX
+#print axioms faceTrapList_disjoint_wallSet
+#print axioms mem_faceTrapList_carrier_or_wallSet
 
 end Cslib.Planning.MotionPlanning.VerticalDecompositionCellsTests
