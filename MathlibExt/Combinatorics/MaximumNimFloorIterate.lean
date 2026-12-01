@@ -20,14 +20,17 @@ Let $G$ be the Grundy number for the rule $x \mapsto \lfloor x/k \rfloor$ and le
 $F(x) = \lfloor (k-1)x/k \rfloor$. If $k=nt+h$ with $t\ge 1$, $1\le h\le n$ and
 $1\le i\le n$, then $G(nk-i)=G(F^t(nk-i))=G(n(k-t)-i)$.
 
-Before step $t$, the pile $n(k-s)-i=nk-(ns+i)$ lies strictly between $(n-1)k$ and $nk$.
-Thus $F$ subtracts exactly $n$ stones from the pile size and preserves its Grundy number.
-At step $t$ the pile can be a multiple of $k$, so the induction stops there.
+For $s<t$, the pile $n(k-s)-i=nk-(ns+i)$ lies strictly between $(n-1)k$ and $nk$.
+Thus $F$ subtracts exactly $n$ stones and preserves the Grundy number at each of these steps.
+After $t$ steps the pile is $(n-1)k+h-i$. At $i=h$ it is a multiple of $k$, so the
+nonmultiple argument cannot take another step there. If $1\le i\le h-1$, the pile is still
+strictly between $(n-1)k$ and $nk$. One more step subtracts $n$ stones and preserves the Grundy
+number, giving $G(nk-i)=G(F^{t+1}(nk-i))=G((n-1)k-(n-h+i))$.
 
 ## References
 
 * Shoei Takahashi, Hikaru Manabe and Ryohei Miyadera, *Maximum Nim and the Josephus Problem*,
-  INTEGERS 24 (2024), Article G5, Lemma 5(ii.2), pp. 5–6, equations (4) and (6)–(8)
+  INTEGERS 24 (2024), Article G5, Lemma 5(ii.2) and (ii.3), pp. 5–7, equations (4)–(11)
   (<https://math.colgate.edu/~integers/yg5/yg5.pdf>).
 -/
 
