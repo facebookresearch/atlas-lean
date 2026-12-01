@@ -86,18 +86,6 @@ public theorem_wanted diagonalMaxPartition_spec (n q : ℕ) (hq : 0 < q) (s : �
       (diagonalMaxPartition q s).getD (i - 1) 0 - (diagonalMaxPartition q s).getD i 0 - 1) ∧
     s q = (diagonalMaxPartition q s).getD (q - 1) 0 - 1
 
-/-- **Counting diagonal sequences.** For every natural number $n$, including $n = 0$, the number
-of distinct diagonal sequences of partitions of $n$ equals the number of partitions of $n$ into
-distinct parts, and the number of partitions of $n$ into distinct parts equals the number of
-partitions of $n$ into odd parts.
-
-Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
-INTEGERS 25 (2025), Article A60, Corollary 2. -/
-public theorem_wanted ncard_diagonalSequences_eq_card_distincts (n : ℕ) :
-    (Set.range fun p : Nat.Partition n => diagonalSequence p.parts).ncard =
-        (Nat.Partition.distincts n).card ∧
-      (Nat.Partition.distincts n).card = (Nat.Partition.odds n).card
-
 /-- **Repeated parts and large gaps in a diagonal class.** Let $q \ge 0$ and
 $s_1, \dots, s_q \ge 0$ be natural numbers, write $v^{(m)}$ for $m$ copies of $v$, and let
 $\bar\alpha$ and $\underline\alpha$ be the partitions with parts
