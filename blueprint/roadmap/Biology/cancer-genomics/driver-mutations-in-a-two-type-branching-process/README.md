@@ -12,3 +12,4 @@ Discrete-time branching models of a tumour that acquires one additional driver m
 - [Multistage progression from homeostatic tissue](multistage-progression-from-homeostatic-tissue/README.md)
 - [Mutability landscapes of tumour subclones](mutability-landscapes-of-tumour-subclones/README.md)
 - [Subtype-specific pathway linear progression](subtype-specific-pathway-linear-progression/README.md)
+- [Stochastic models of tumour growth and mutation](stochastic-models-of-tumour-growth-and-mutation/README.md)
