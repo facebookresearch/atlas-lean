@@ -49,7 +49,8 @@ example : equalWeight.intervalProb half equalTotal 1 = 2 / 5 := by
   rw [Profile.intervalProb_eq]
   norm_num [Profile.total, Profile.columnTotal, equalWeight, pair, half, Fin.sum_univ_succ]
 
--- Averaging normalized columns using cell fractions would instead give 3/4.
+-- For these two equal cell fractions, unit interval weights and columns (2,2) and (1,0),
+-- averaging normalized columns gives 3/4 for the first interval, not its read probability.
 example : equalWeight.intervalProb half equalTotal 0 ≠ 3 / 4 := by rw [equalFirst]; norm_num
 
 example : ((equalWeight.atomLaw half equalTotal).map Sigma.fst) 0 = ENNReal.ofReal (4 / 5) := by
@@ -84,7 +85,8 @@ private theorem flatTotal (k : ℕ) : 0 < (pair k k 1 (by norm_num)).total half 
   simp [Profile.total, Profile.columnTotal, pair, half, Fin.sum_univ_succ]
   positivity
 
--- Duplicating the normal column or taking a positive scalar multiple changes neither count law.
+-- Here both columns have the same interval composition: (2,2) versus (2,2) or (4,4).
+-- With unit weights and equal cell fractions, the two profiles give the same iid count law at N.
 example (N : ℕ) : (pair 2 2 1 (by norm_num)).countLaw half (flatTotal 2) N =
     (pair 4 4 1 (by norm_num)).countLaw half (flatTotal 4) N := by
   apply Profile.countLaw_eq_of_intervalProb_eq
@@ -103,7 +105,8 @@ example : (equalWeight.countLaw half equalTotal 2).real {fun _ => 1} = 12 / 25 :
 private theorem tumorTotal : 0 < equalWeight.total tumorOnly := by
   norm_num [Profile.total, Profile.columnTotal, equalWeight, pair, tumorOnly, Fin.sum_univ_succ]
 
--- At this boundary the second interval has zero probability even though the normal genome has it.
+-- With unit interval weights, columns (2,2) and (1,0), and cell fractions (0,1), the second
+-- interval has zero read probability, even though the unoccupied normal genome contains it.
 example : (equalWeight.countLaw tumorOnly tumorTotal 1).real
     {fun j => if j = 0 then 0 else 1} = 0 := by
   rw [Profile.countLaw_mass]
