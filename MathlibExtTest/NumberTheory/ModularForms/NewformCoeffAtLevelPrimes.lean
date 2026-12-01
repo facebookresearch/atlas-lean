@@ -33,14 +33,14 @@ example (hf : f.IsGamma0Newform) {p : ℕ} (hp : p.Prime) (W : AtkinLehnerDatum 
 example (hf : f.IsGamma0Newform) :
     ∀ p, p.Prime → p ∣ N →
       starRingEnd ℂ ((qExpansion 1 f).coeff p) = (qExpansion 1 f).coeff p :=
-  hf.starRingEnd_qExpansion_coeff_of_dvd
+  hf.starRingEnd_qExpansion_coeff_of_prime_of_dvd
 
 -- Consumer (c): they have absolute value at most `1`.
 example (hf : f.IsGamma0Newform) : ∀ p, p.Prime → p ∣ N → ‖(qExpansion 1 f).coeff p‖ ≤ 1 :=
-  hf.norm_qExpansion_coeff_le_one_of_dvd
+  hf.norm_qExpansion_coeff_le_one_of_prime_of_dvd
 
 -- At `p = 2` with `4 ∣ N`, `a₂ = 0`.
 example (hf : f.IsGamma0Newform) (h : 4 ∣ N) : qCoeff ⇑f 2 = 0 :=
-  hf.qCoeff_eq_zero_of_sq_dvd Nat.prime_two (by simpa using h)
+  hf.qCoeff_eq_zero_of_prime_of_sq_dvd Nat.prime_two (by simpa using h)
 
 end MathlibExtTest.NewformCoeffAtLevelPrimes
