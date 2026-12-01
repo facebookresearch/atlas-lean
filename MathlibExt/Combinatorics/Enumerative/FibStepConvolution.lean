@@ -120,6 +120,144 @@ private lemma fibStep_eq_sum_prev (m n : ℕ) (hm : 2 ≤ m) :
     congr 1
     omega
 
+-- Subtraction truncates at zero, where the extra summand vanishes.
+private lemma prefix_sub_succ (f : ℕ → ℤ) (hf : f 0 = 0) (n k : ℕ) :
+    (∑ j ∈ Finset.range (n + 1 - k), f j) =
+      (∑ j ∈ Finset.range (n - k), f j) + f (n - k) := by
+  by_cases hk : k ≤ n
+  · rw [show n + 1 - k = (n - k) + 1 by omega, Finset.sum_range_succ]
+  · rw [show n + 1 - k = 0 by omega, show n - k = 0 by omega]
+    simp [hf]
+
+/-- **Double partial sums of Fibonacci step numbers.** For natural numbers $p$ and $n$ with
+$1 \le p \le n$, the Fibonacci $(p+1)$-step numbers $F^{(p+1)}_j$ satisfy
+$$F^{(p+1)}_n - 1 = \sum_{k=0}^{p-1} \sum_{j=0}^{n-2-k} F^{(p+1)}_j,$$
+where an inner sum whose upper limit is $-1$ is empty.
+
+Source: Robert Frontczak and Karol Gryszka, "General
+Convolution Sums Involving Fibonacci `m`-Step Numbers",
+Corollary 7. -/
+theorem fibStep_sub_one_eq_sum_sum (p n : ℕ)
+    (hp : 1 ≤ p) (hn : p ≤ n) :
+    fibStep (p + 1) n - 1 =
+      ∑ k ∈ Finset.range p, ∑ j ∈ Finset.range (n - 1 - k),
+        fibStep (p + 1) j := by
+  let f := fibStep (p + 1)
+  have h0 : f 0 = 0 := rfl
+  have h1 : f 1 = 1 := rfl
+  have hd (a : ℕ) : f (a + 2) = f (a + 1) + ∑ k ∈ Finset.range p, f (a - k) := by
+    calc
+      _ = ∑ j ∈ Finset.Icc 1 (p + 1), f (a + 2 - j) := fibStep_add_two _ _
+      _ = ∑ k ∈ Finset.range (p + 1), f (a + 2 - (k + 1)) := by
+        refine Finset.sum_bij (fun j _ ↦ j - 1) ?_ ?_ ?_ ?_
+        · intro j hj
+          have := Finset.mem_Icc.mp hj
+          exact Finset.mem_range.mpr (by omega)
+        · intro i hi j hj h
+          have := Finset.mem_Icc.mp hi
+          have := Finset.mem_Icc.mp hj
+          omega
+        · intro k hk
+          have := Finset.mem_range.mp hk
+          exact ⟨k + 1, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, by omega⟩
+        · intro j hj
+          have := Finset.mem_Icc.mp hj
+          congr 1
+          omega
+      _ = _ := by
+        rw [Finset.sum_range_succ']
+        simp only [Nat.zero_add, show a + 2 - 1 = a + 1 by omega]
+        have h : (∑ k ∈ Finset.range p, f (a + 2 - (k + 1 + 1))) =
+            ∑ k ∈ Finset.range p, f (a - k) := by
+          apply Finset.sum_congr rfl
+          intro k _
+          congr 1
+          omega
+        rw [h, add_comm]
+  have hsum (a : ℕ) : f (a + 1) - 1 =
+      ∑ k ∈ Finset.range p, ∑ j ∈ Finset.range (a - k), f j := by
+    induction a with
+    | zero => simp [h1]
+    | succ a ih =>
+      change f (a + 2) - 1 = ∑ k ∈ Finset.range p, ∑ j ∈ Finset.range (a + 1 - k), f j
+      simp only [prefix_sub_succ f h0, Finset.sum_add_distrib]
+      rw [← ih, hd]
+      ring
+  obtain ⟨a, rfl⟩ : ∃ a, n = a + 1 := ⟨n - 1, by omega⟩
+  simpa only [Nat.add_sub_cancel] using hsum a
+
+-- Each term of a prefix added after d appears once in each longer prefix.
+private lemma sum_prefixes (f : ℕ → ℤ) (d q : ℕ) :
+    (∑ k ∈ Finset.range (q + 1), ∑ j ∈ Finset.range (d + k), f j) =
+      (q + 1 : ℕ) * (∑ j ∈ Finset.range d, f j) +
+        ∑ j ∈ Finset.range q, ((q - j : ℕ) : ℤ) * f (d + j) := by
+  induction q with
+  | zero => simp
+  | succ q ih =>
+    rw [Finset.sum_range_succ, ih, Finset.sum_range_add f d (q + 1),
+      Finset.sum_range_succ (fun j ↦ f (d + j)),
+      Finset.sum_range_succ (fun j ↦ ((q + 1 - j : ℕ) : ℤ) * f (d + j))]
+    have h : (∑ j ∈ Finset.range q, ((q + 1 - j : ℕ) : ℤ) * f (d + j)) =
+        (∑ j ∈ Finset.range q, ((q - j : ℕ) : ℤ) * f (d + j)) +
+          ∑ j ∈ Finset.range q, f (d + j) := by
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun j hj ↦ ?_
+      have := Finset.mem_range.mp hj
+      rw [show q + 1 - j = q - j + 1 by omega, Nat.cast_add, Nat.cast_one]
+      ring
+    rw [h]
+    simp only [Nat.add_sub_cancel_left, Nat.cast_one, one_mul, Nat.cast_add]
+    ring
+
+/-- **Partial sums of the Fibonacci $m$-step numbers.** For natural numbers $m \ge 2$ and $n$,
+the Fibonacci $m$-step numbers $F^{(m)}_k$ satisfy
+$$(m-1) \sum_{k=0}^{n} F^{(m)}_k =
+F^{(m)}_{n+m} - \sum_{k=1}^{m-2} (m-1-k) F^{(m)}_{n+k} - 1.$$
+
+The source prints this identity divided by $m - 1$ and with coefficients $k$ in place of
+$m-1-k$; its proof gives $m-1-k$, and the printed form already fails at $m = 4$, $n = 1$, where
+it gives $2/3$ instead of $1$.
+
+Source: Robert Frontczak and Karol Gryszka, "General
+Convolution Sums Involving Fibonacci `m`-Step Numbers",
+Theorem 8. -/
+theorem mul_sum_fibStep (m n : ℕ) (hm : 2 ≤ m) :
+    ((m : ℤ) - 1) * ∑ k ∈ Finset.range (n + 1), fibStep m k =
+      fibStep m (n + m) -
+        ∑ k ∈ Finset.Icc 1 (m - 2),
+          ((m - 1 - k : ℕ) : ℤ) * fibStep m (n + k) - 1 := by
+  obtain ⟨q, rfl⟩ : ∃ q, m = q + 2 := ⟨m - 2, by omega⟩
+  let f := fibStep (q + 2)
+  have hd := fibStep_sub_one_eq_sum_sum (q + 1) (n + (q + 2)) (by omega) (by omega)
+  change f (n + (q + 2)) - 1 =
+    ∑ k ∈ Finset.range (q + 1), ∑ j ∈ Finset.range (n + (q + 2) - 1 - k), f j at hd
+  have hrev : (∑ k ∈ Finset.range (q + 1), ∑ j ∈ Finset.range (n + (q + 2) - 1 - k), f j) =
+      ∑ k ∈ Finset.range (q + 1), ∑ j ∈ Finset.range (n + 1 + k), f j := by
+    calc
+      _ = ∑ k ∈ Finset.range (q + 1), ∑ j ∈ Finset.range (n + 1 + (q - k)), f j := by
+        refine Finset.sum_congr rfl fun k hk ↦ ?_
+        have := Finset.mem_range.mp hk
+        rw [show n + (q + 2) - 1 - k = n + 1 + (q - k) by omega]
+      _ = _ := Finset.sum_flip (n := q) (fun k ↦ ∑ j ∈ Finset.range (n + 1 + k), f j)
+  have hw : (∑ j ∈ Finset.range q, ((q - j : ℕ) : ℤ) * f (n + 1 + j)) =
+      ∑ k ∈ Finset.Icc 1 ((q + 2) - 2), ((q + 2 - 1 - k : ℕ) : ℤ) * f (n + k) := by
+    refine Finset.sum_bij (fun j _ ↦ j + 1) ?_ ?_ ?_ ?_
+    · intro j hj
+      have := Finset.mem_range.mp hj
+      exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+    · intro i _ j _ h
+      omega
+    · intro k hk
+      have := Finset.mem_Icc.mp hk
+      exact ⟨k - 1, Finset.mem_range.mpr (by omega), by omega⟩
+    · intro j _
+      rw [show q + 2 - 1 - (j + 1) = q - j by omega,
+        show n + (j + 1) = n + 1 + j by omega]
+  rw [hrev, sum_prefixes, hw] at hd
+  change (((q + 2 : ℕ) : ℤ) - 1) * (∑ j ∈ Finset.range (n + 1), f j) = _
+  simp only [Nat.cast_add, Nat.cast_ofNat, Nat.cast_one] at hd ⊢
+  linear_combination -hd
+
 /-- **Sum of $2m + 2$ consecutive Fibonacci $m$-step numbers.** Write $F^{(m)}_n$ for the
 Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each later term is the sum of
 the $m$ terms before it, terms at negative indices being $0$). For every natural number $m \ge 2$
