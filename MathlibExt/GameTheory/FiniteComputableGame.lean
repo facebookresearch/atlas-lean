@@ -36,8 +36,9 @@ namespace MathlibExt.GameTheory
 
 open MathlibExt.SetTheory.Determinacy
 
-/-- A finite-length game of perfect information with natural-number moves and a computable
-winning function. The winner is player I for `true` and player II for `false`. -/
+/-- A game of perfect information with a fixed positive number of alternating natural-number
+moves, player I first. Its computable winning function on the full finite play returns `true`
+for a win by player I and `false` for a win by player II. -/
 structure FiniteComputableGame where
   /-- The total number of turns. -/
   moves : ℕ
@@ -105,8 +106,8 @@ private theorem play_agrees_before (G : FiniteComputableGame) {σ τ : List ℕ 
     · simpa [hk] using (hII n hn (by omega)).symm
 
 /-- The finite winning condition for player I agrees with the Gale–Stewart winning condition.
-To restrict an infinite winning strategy, extend a given finite play using that strategy and
-an opponent that reproduces the prescribed finite moves. -/
+To restrict an infinite winning strategy, extend a finite play that follows it by choosing an
+opponent that reproduces the prescribed finite moves. -/
 theorem firstWins_iff_iWins (G : FiniteComputableGame) : G.FirstWins ↔ IWins G.payoff := by
   constructor
   · rintro ⟨σ, hσ⟩
