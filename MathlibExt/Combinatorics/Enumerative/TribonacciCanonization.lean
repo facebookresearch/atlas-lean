@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.List.Infix
-import Mathlib.Data.List.Basic
+import Mathlib.Data.List.GetD
 
 /-!
 # Tribonacci canonization and zero padding
@@ -175,12 +175,6 @@ private theorem carry_append (w : List ℕ) (k : ℕ) :
       · simp_all only [Option.map_some, List.cons_append]
       · simp_all only [Option.map_map, Function.comp_def, List.cons_append]
 
-private theorem getD_append_lt (s t : List ℕ) (i : ℕ) (hi : i < s.length) :
-    (s ++ t).getD i 0 = s.getD i 0 := by
-  have hj : i < (s ++ t).length := by rw [List.length_append]; omega
-  simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi,
-    List.getElem?_eq_getElem hj, List.getElem_append_left hi]
-
 private theorem step_append (w v : List ℕ) (k : ℕ)
     (h : tribonacciCanonizationStep w = some v) :
     tribonacciCanonizationStep (w ++ List.replicate k 0) = some (v ++ List.replicate k 0) := by
@@ -207,10 +201,10 @@ private theorem step_append (w v : List ℕ) (k : ℕ)
       have hp₁ : p - 1 < s.length := by omega
       have hp₂ : p - 2 < s.length := by omega
       have hpadd : p + 2 < s.length := by omega
-      rw [hidx, ite_eq_left hlt, getD_append_lt s t (p - 1) hp₁]
+      rw [hidx, ite_eq_left hlt, List.getD_append s t 0 (p - 1) hp₁]
       split at h
       · rename_i hz
-        rw [ite_eq_left hz, getD_append_lt s t p hp', getD_append_lt s t (p + 3) hp]
+        rw [ite_eq_left hz, List.getD_append s t 0 p hp', List.getD_append s t 0 (p + 3) hp]
         let u := s.set (p - 1) 1
         let z := u.set p (s.getD p 0 - 2)
         have hu : p < u.length := by simpa only [u, List.length_set] using hp'
@@ -220,8 +214,8 @@ private theorem step_append (w v : List ℕ) (k : ℕ)
           List.set_append_left (s := z) (t := t) (p + 3) (s.getD (p + 3) 0 + 1) hz',
           Option.some.inj h]
       · rename_i hz
-        rw [ite_eq_right hz, getD_append_lt s t p hp', getD_append_lt s t (p + 2) hpadd,
-          getD_append_lt s t (p + 3) hp]
+        rw [ite_eq_right hz, List.getD_append s t 0 p hp', List.getD_append s t 0 (p + 2) hpadd,
+          List.getD_append s t 0 (p + 3) hp]
         let u := s.set (p - 2) 1
         let y := u.set (p - 1) 0
         let z := y.set p (s.getD p 0 - 2)

@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.Enumerative.TribonacciCanonization
-meta import Mathlib.Tactic.Linter.Style -- shake: keep
 
 /-! Tests for leftmost carrying, both boundary updates, and zero padding of canonization runs. -/
 
