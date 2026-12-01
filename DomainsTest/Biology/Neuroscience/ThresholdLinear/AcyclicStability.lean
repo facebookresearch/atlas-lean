@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Neuroscience.ThresholdLinear.AcyclicStability
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Algebra.BigOperators.Fin
@@ -52,7 +53,7 @@ private theorem signed_chain_fixed : field (signedWeights chain inh mag) bias eq
     Fin.sum_univ_succ, Matrix.cons_val_zero, Matrix.cons_val_succ]
 
 private theorem signed_chain_attracts {x : ℝ → Fin 3 → ℝ}
-    (hx : IsSolution (signedWeights chain inh mag) bias x) :
+    (hx : IsIntegralCurveOn x (fun _ => field (signedWeights chain inh mag) bias) (Ici 0)) :
     Filter.Tendsto x Filter.atTop (nhds eqRates) := by
   obtain ⟨_, e, he, uniq⟩ := signed_acyclic_network chain_dag inh mag
     (fun i j _ => by unfold mag; split <;> norm_num) bias
@@ -63,8 +64,10 @@ private noncomputable def gain : Matrix (Fin 2) (Fin 2) ℝ := fun i j =>
   if i = 1 ∧ j = 0 then 2 else 0
 private noncomputable def transient (t : ℝ) : Fin 2 → ℝ := ![exp (-t), 2 * t * exp (-t)]
 
-private theorem gain_two_path : IsSolution gain 0 transient := by
-  intro t _ i
+private theorem gain_two_path : IsIntegralCurveOn transient (fun _ => field gain 0) (Ici 0) := by
+  intro t _
+  apply hasDerivWithinAt_pi.mpr
+  intro i
   have he : HasDerivAt (fun s : ℝ => exp (-s)) (-exp (-t)) t := by
     simpa [Function.comp_def] using (Real.hasDerivAt_exp (-t)).comp t (hasDerivAt_neg t)
   fin_cases i
@@ -95,5 +98,25 @@ private theorem transient_tends_to_zero : Filter.Tendsto transient Filter.atTop 
   have hz : field gain 0 0 = 0 := by funext i; simp [field, drive]
   rw [uniq _ hz]
   exact he.2.2 _ gain_two_path
+
+private theorem forward_iff_coordinates {V : Type*} [Fintype V] (W : Matrix V V ℝ)
+    (b : V → ℝ) (x : ℝ → V → ℝ) :
+    IsIntegralCurveOn x (fun _ => field W b) (Ici 0) ↔
+      ∀ t ∈ Ici (0 : ℝ), ∀ i,
+        HasDerivWithinAt (fun s => x s i) (field W b (x t) i) (Ici 0) t :=
+  ⟨fun h t ht => hasDerivWithinAt_pi.mp (h t ht),
+    fun h t ht => hasDerivWithinAt_pi.mpr (h t ht)⟩
+
+private theorem empty_populations (G : Digraph (Fin 0)) (inh : Fin 0 → Bool)
+    (w : Matrix (Fin 0) (Fin 0) ℝ) (b a : Fin 0 → ℝ) :
+    let W := signedWeights G inh w
+    (∃ x, x 0 = a ∧ IsIntegralCurveOn x (fun _ => field W b) (Ici 0) ∧
+      ∀ y, y 0 = a → IsIntegralCurveOn y (fun _ => field W b) (Ici 0) → EqOn y x (Ici 0)) ∧
+      GloballyStableEquilibrium W b 0 := by
+  intro W
+  obtain ⟨paths, e, he, _⟩ := signed_acyclic_network (G := G) (fun i => i.elim0) inh w
+    (fun i => i.elim0) b
+  obtain ⟨x, h₀, hx, _, hu⟩ := paths a
+  exact ⟨⟨x, h₀, hx, hu⟩, Subsingleton.elim e 0 ▸ he⟩
 
 end DomainsTest.Biology.Neuroscience.ThresholdLinear

@@ -7,8 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.Combinatorics.Digraph.FiniteDAG
-public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Combinatorics.Digraph.Basic
+public import Mathlib.Analysis.ODE.Basic
 public import Mathlib.Analysis.Normed.Group.Constructions
 public import Mathlib.Data.Matrix.Basic
 
@@ -44,13 +44,6 @@ constant real bias. Weights and states may be any real numbers. -/
 noncomputable def field (W : Matrix V V ℝ) (b x : V → ℝ) (i : V) : ℝ :=
   -x i + drive W b x i
 
-/-- A trajectory satisfies `xᵢ′ = −xᵢ + max (0, ∑ⱼ Wᵢⱼ xⱼ + bᵢ)` at every nonnegative time
-for every population `i`. The sum is finite, the weights are real, and rectification follows
-addition of the constant real bias to the sum. At zero the derivative is one-sided; no
-condition is imposed at negative times. -/
-def IsSolution (W : Matrix V V ℝ) (b : V → ℝ) (x : ℝ → V → ℝ) : Prop :=
-  ∀ t ∈ Ici (0 : ℝ), ∀ i, HasDerivWithinAt (fun s => x s i) (field W b (x t) i) (Ici 0) t
-
 /-- The physical weights on a directed graph. An edge `j → i` has magnitude `w i j` and
 sign determined by its **source** `j`: negative for inhibitory and positive for excitatory.
 Nonedges carry zero. Physical edge magnitudes are strictly positive; the formula itself
@@ -65,9 +58,9 @@ it is a zero of the field, it is Lyapunov stable in the finite product's sup met
 every forward solution from every real initial state tends to it. -/
 def GloballyStableEquilibrium (W : Matrix V V ℝ) (b e : V → ℝ) : Prop :=
   field W b e = 0 ∧
-  (∀ ε > (0 : ℝ), ∃ δ > (0 : ℝ), ∀ x, IsSolution W b x → dist (x 0) e < δ →
-    ∀ t ≥ (0 : ℝ), dist (x t) e < ε) ∧
-  ∀ x, IsSolution W b x → Tendsto x atTop (𝓝 e)
+  (∀ ε > (0 : ℝ), ∃ δ > (0 : ℝ), ∀ x, IsIntegralCurveOn x (fun _ => field W b) (Ici 0) →
+    dist (x 0) e < δ → ∀ t ≥ (0 : ℝ), dist (x t) e < ε) ∧
+  ∀ x, IsIntegralCurveOn x (fun _ => field W b) (Ici 0) → Tendsto x atTop (𝓝 e)
 
 /-- Every equilibrium of a finite unit-leak threshold-linear network has nonnegative rates,
 for any real interaction matrix and constant real bias, with no acyclicity assumption. -/

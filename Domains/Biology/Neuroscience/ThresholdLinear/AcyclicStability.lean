@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Complex.Exponential
+public import MathlibExt.Combinatorics.Digraph.FiniteDAG
 public import Domains.Biology.Neuroscience.ThresholdLinear.Field
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import MathlibExt.Analysis.ODE.ScalarRelaxation
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -76,7 +78,7 @@ private noncomputable def response (W : Matrix V V ℝ) (b a : V → ℝ) (i : V
     (hasDerivAt_relaxation _ hp.intervalIntegrable hp.continuousAt).continuousAt⟩
 
 private theorem exists_path (hg : G.IsAcyclic) (hs : ∀ i j, ¬ G.Adj j i → W i j = 0)
-    (a : V → ℝ) : ∃ x, x 0 = a ∧ IsSolution W b x ∧
+    (a : V → ℝ) : ∃ x, x 0 = a ∧ IsIntegralCurveOn x (fun _ => field W b) (Ici 0) ∧
       (0 ≤ a → ∀ t ≥ (0 : ℝ), 0 ≤ x t) := by
   obtain ⟨y, hy⟩ := feedForward hg (response W b a) (by
     intro i u v h
@@ -92,7 +94,9 @@ private theorem exists_path (hg : G.IsAcyclic) (hs : ∀ i j, ¬ G.Adj j i → W
     congrArg DFunLike.coe (hy i)
   refine ⟨x, funext (fun i => ?_), ?_, ?_⟩
   · simpa [relaxation] using congrFun (hform i) 0
-  · intro t _ i
+  · intro t _
+    apply hasDerivWithinAt_pi.mpr
+    intro i
     have hp : Continuous fun s => drive W b (x s) i := by unfold drive x; fun_prop
     have hh := hasDerivAt_relaxation (α := 1) (a i) hp.intervalIntegrable (hp.continuousAt (x := t))
     rw [← hform i] at hh
@@ -178,7 +182,8 @@ private theorem abs_leak_barrier {z p : ℝ → ℝ} {c : ℝ} (hz₀ : |z 0| �
 
 private theorem coordinate_bound (hg : G.IsAcyclic) (hs : ∀ i j, ¬ G.Adj j i → W i j = 0)
     {d : V → ℝ} (hd₁ : ∀ i, 1 ≤ d i) (hd : ∀ i, d i = 1 + 2 * ∑ j, |W i j| * d j)
-    {x y : ℝ → V → ℝ} (hx : IsSolution W b x) (hy : IsSolution W b y) :
+    {x y : ℝ → V → ℝ} (hx : IsIntegralCurveOn x (fun _ => field W b) (Ici 0))
+    (hy : IsIntegralCurveOn y (fun _ => field W b) (Ici 0)) :
     ∀ i t, 0 ≤ t → |x t i - y t i| ≤ d i * dist (x 0) (y 0) * exp (-(t / 2)) := by
   let D := dist (x 0) (y 0)
   have hD : 0 ≤ D := dist_nonneg
@@ -189,7 +194,9 @@ private theorem coordinate_bound (hg : G.IsAcyclic) (hs : ∀ i j, ¬ G.Adj j i 
     · have h := (dist_pi_le_iff hD).mp (le_refl D) i
       exact h.trans (le_mul_of_one_le_left hD (hd₁ i))
     · intro t ht
-      convert (hx t ht i).sub (hy t ht i) using 1
+      have dx := hasDerivWithinAt_pi.mp (hx t ht) i
+      have dy := hasDerivWithinAt_pi.mp (hy t ht) i
+      convert dx.sub dy using 1
       unfold field; ring
     · intro t ht
       let E := exp (-(t / 2))
@@ -211,7 +218,9 @@ private theorem coordinate_bound (hg : G.IsAcyclic) (hs : ∀ i j, ¬ G.Adj j i 
 constant, all forward threshold-linear solutions obey a common exponential separation bound in
 the ordinary sup metric. The prefactor depends on the network, not on the initial rates. -/
 theorem exponential_separation (hg : G.IsAcyclic) (hs : ∀ i j, ¬ G.Adj j i → W i j = 0)
-    (b : V → ℝ) : ∃ K > (0 : ℝ), ∀ x y, IsSolution W b x → IsSolution W b y →
+    (b : V → ℝ) : ∃ K > (0 : ℝ), ∀ x y,
+      IsIntegralCurveOn x (fun _ => field W b) (Ici 0) →
+      IsIntegralCurveOn y (fun _ => field W b) (Ici 0) →
       ∀ t ≥ (0 : ℝ), dist (x t) (y t) ≤ K * dist (x 0) (y 0) * exp (-(t / 2)) := by
   obtain ⟨d, hd₁, hd⟩ := exists_envelope hg hs
   have hn j : 0 ≤ d j := zero_le_one.trans (hd₁ j)
@@ -232,8 +241,9 @@ real weights zero off its edges, the unit-leak threshold-linear ODE has a global
 solution. Every other forward solution with those initial rates agrees on `[0, ∞)`.
 Nonnegative initial rates remain nonnegative there. -/
 theorem forward_wellposed (hg : G.IsAcyclic) (hs : ∀ i j, ¬ G.Adj j i → W i j = 0)
-    (b a : V → ℝ) : ∃ x, x 0 = a ∧ IsSolution W b x ∧ (0 ≤ a → ∀ t ≥ 0, 0 ≤ x t) ∧
-      ∀ y, y 0 = a → IsSolution W b y → EqOn y x (Ici 0) := by
+    (b a : V → ℝ) : ∃ x, x 0 = a ∧ IsIntegralCurveOn x (fun _ => field W b) (Ici 0) ∧
+      (0 ≤ a → ∀ t ≥ 0, 0 ≤ x t) ∧
+      ∀ y, y 0 = a → IsIntegralCurveOn y (fun _ => field W b) (Ici 0) → EqOn y x (Ici 0) := by
   obtain ⟨x, hx₀, hx, hn⟩ := exists_path (b := b) hg hs a
   obtain ⟨_, _, bound⟩ := exponential_separation hg hs b
   refine ⟨x, hx₀, hx, hn, ?_⟩
@@ -242,10 +252,11 @@ theorem forward_wellposed (hg : G.IsAcyclic) (hs : ∀ i j, ¬ G.Adj j i → W i
   simpa [hy₀, hx₀] using h
 
 private theorem stationary {e : V → ℝ} (he : field W b e = 0) :
-    IsSolution W b (fun _ => e) := by
-  intro t _ i
-  rw [congrFun he i]
-  exact (hasDerivAt_const t (e i)).hasDerivWithinAt
+    IsIntegralCurveOn (fun _ => e) (fun _ => field W b) (Ici 0) := by
+  intro t _
+  change HasDerivWithinAt (fun _ : ℝ => e) (field W b e) (Ici 0) t
+  rw [he]
+  exact (hasDerivAt_const t e).hasDerivWithinAt
 
 /-- For a finite acyclic graph and any real interaction weights that vanish off its edges,
 with constant real bias and unit leak, there is a unique field zero. It is Lyapunov stable
@@ -257,9 +268,10 @@ theorem acyclic_stability (hg : G.IsAcyclic) (hs : ∀ i j, ¬ G.Adj j i → W i
   have hz : field W b e = 0 := funext fun i => by simp [field, ← he i]
   have hconst := stationary hz
   obtain ⟨K, hK, hbound⟩ := exponential_separation hg hs b
-  have bound {x} (hx : IsSolution W b x) {t} (ht : 0 ≤ t) :
+  have bound {x} (hx : IsIntegralCurveOn x (fun _ => field W b) (Ici 0)) {t} (ht : 0 ≤ t) :
       dist (x t) e ≤ K * dist (x 0) e * exp (-(t / 2)) := hbound x _ hx hconst t ht
-  have attracts {x} (hx : IsSolution W b x) : Tendsto x atTop (𝓝 e) := by
+  have attracts {x} (hx : IsIntegralCurveOn x (fun _ => field W b) (Ici 0)) :
+      Tendsto x atTop (𝓝 e) := by
     apply tendsto_iff_dist_tendsto_zero.mpr
     have hlim := tendsto_exp_neg_atTop_nhds_zero.comp
       (tendsto_id.atTop_div_const (show (0 : ℝ) < 2 by norm_num))
@@ -287,16 +299,17 @@ theorem signedWeights_ne_zero_iff (G : Digraph V) (inh : V → Bool) (w : Matrix
   · simp [signedWeights, h]
 
 /-- **Acyclic threshold-linear network theorem** (Zang et al., Theorem 1). On a finite
-nonempty acyclic digraph let every edge `j → i` have positive magnitude, take its sign from
+acyclic digraph let every edge `j → i` have positive magnitude, take its sign from
 the presynaptic population `j`, and set nonedge weights to zero. With any constant real bias
 and unit leak, every real initial state gives a unique solution on nonnegative time,
 the nonnegative orthant is invariant, and there is just one equilibrium. It is Lyapunov
 stable in the ordinary sup metric and attracts every forward solution. -/
-theorem signed_acyclic_network [Nonempty V] (hg : G.IsAcyclic) (inh : V → Bool)
+theorem signed_acyclic_network (hg : G.IsAcyclic) (inh : V → Bool)
     (w : Matrix V V ℝ) (hw : ∀ i j, G.Adj j i → 0 < w i j) (b : V → ℝ) :
     let W := signedWeights G inh w
-    (∀ a, ∃ x, x 0 = a ∧ IsSolution W b x ∧ (0 ≤ a → ∀ t ≥ 0, 0 ≤ x t) ∧
-      ∀ y, y 0 = a → IsSolution W b y → EqOn y x (Ici 0)) ∧
+    (∀ a, ∃ x, x 0 = a ∧ IsIntegralCurveOn x (fun _ => field W b) (Ici 0) ∧
+      (0 ≤ a → ∀ t ≥ 0, 0 ≤ x t) ∧
+      ∀ y, y 0 = a → IsIntegralCurveOn y (fun _ => field W b) (Ici 0) → EqOn y x (Ici 0)) ∧
     ∃ e, GloballyStableEquilibrium W b e ∧ ∀ z, field W b z = 0 → z = e := by
   intro W
   have hs (i j : V) (h : ¬ G.Adj j i) : W i j = 0 := by
@@ -308,7 +321,7 @@ theorem signed_acyclic_network [Nonempty V] (hg : G.IsAcyclic) (inh : V → Bool
 off its edges, repeating after a fixed positive time at *every nonnegative time*, is constant
 on the forward half-line. Convergence alone does not rule out a nonmonotone transient. -/
 theorem periodic_eq_initial (hg : G.IsAcyclic) (hs : ∀ i j, ¬ G.Adj j i → W i j = 0)
-    {x : ℝ → V → ℝ} (hx : IsSolution W b x) {T : ℝ} (hT : 0 < T)
+    {x : ℝ → V → ℝ} (hx : IsIntegralCurveOn x (fun _ => field W b) (Ici 0)) {T : ℝ} (hT : 0 < T)
     (hper : ∀ t ≥ 0, x (t + T) = x t) : EqOn x (fun _ => x 0) (Ici 0) := by
   obtain ⟨e, he, _⟩ := acyclic_stability hg hs b
   have eq (t : ℝ) (ht : 0 ≤ t) : x t = e := by
