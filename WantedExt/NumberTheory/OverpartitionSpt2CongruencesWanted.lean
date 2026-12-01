@@ -10,6 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
+public import MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientInversePsiThreeDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.Overpartition
 
 /-!
@@ -224,30 +225,6 @@ public theorem_wanted qPochhammer_three_dissection_ratio_four_one (q : ℂ) (hq 
           qPochhammerInfRaw (q ^ 36) (q ^ 36) /
         qPochhammerInfRaw (q ^ 3) (q ^ 3) ^ 3
 
-/--
-**The 3-dissection of $f_1 f_2$ for complex $q$.** Let $q$ be a complex number with $|q| < 1$,
-and for $k \ge 1$ let $f_k = (q^k; q^k)_\infty = \prod_{m \ge 1} (1 - q^{km})$ be the raw
-infinite q-Pochhammer product with $a = q^k$ and base $q^k$. Then
-
-$$
-f_1 f_2 = \frac{f_6 f_9^4}{f_3 f_{18}^2} - q f_9 f_{18} - 2 q^2 \frac{f_3 f_{18}^4}{f_6 f_9^2}.
-$$
-
-Source: Robson da Silva, *Extending Congruences for the Number of Smallest Parts in
-Overpartitions with Smallest Part Even*, INTEGERS 26 (2026), Article A62, Lemma 2.
--/
-public theorem_wanted qPochhammer_three_dissection_product_one_two (q : ℂ) (hq : ‖q‖ < 1) :
-    qPochhammerInfRaw q q * qPochhammerInfRaw (q ^ 2) (q ^ 2) =
-      qPochhammerInfRaw (q ^ 6) (q ^ 6) *
-          qPochhammerInfRaw (q ^ 9) (q ^ 9) ^ 4 /
-        (qPochhammerInfRaw (q ^ 3) (q ^ 3) *
-          qPochhammerInfRaw (q ^ 18) (q ^ 18) ^ 2) -
-      q * qPochhammerInfRaw (q ^ 9) (q ^ 9) *
-          qPochhammerInfRaw (q ^ 18) (q ^ 18) -
-      2 * q ^ 2 * qPochhammerInfRaw (q ^ 3) (q ^ 3) *
-          qPochhammerInfRaw (q ^ 18) (q ^ 18) ^ 4 /
-        (qPochhammerInfRaw (q ^ 6) (q ^ 6) *
-          qPochhammerInfRaw (q ^ 9) (q ^ 9) ^ 2)
 
 /--
 **3-dissection of the product form of Ramanujan's psi function.** Let $q$ be a complex number
