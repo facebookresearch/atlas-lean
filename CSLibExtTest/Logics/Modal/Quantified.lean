@@ -68,8 +68,47 @@ private def mentionsAmbient : Formula.PredicateSubstitution 1 := fun k p =>
 example : (Formula.all (n := 1) (.atom (arity := 1) 0 (fun _ => 0))).substPred
     mentionsAmbient id = .all (.atom (arity := 1) 0 (fun _ => 1)) := rfl
 
-example (L : Set (Cslib.Modal.Formula ℕ)) (p : Cslib.Modal.Formula ℕ) (hp : p ∈ L) :
-    Derivable.{0} L (Formula.box (Formula.ofModal (n := 0) p)) :=
-  .nec (.modalAxiom hp)
+-- The propositional K axiom enters the quantified system without any extra axiom.
+example (p q : Cslib.Modal.Formula ℕ) :
+    QK.{0} (Formula.ofModal (n := 0) (Cslib.Modal.Formula.axiomK p q)) :=
+  .modalAxiom (.distrib p q)
+
+example (Λ : Set (Cslib.Modal.Formula ℕ)) (p : Cslib.Modal.Formula ℕ) (hp : p ∈ Λ) :
+    Derivable.{0} Λ (Formula.box (Formula.ofModal (n := 0) p)) :=
+  .nec (.modalAxiom (.extra hp))
+
+-- Classical negated falsity belongs to QCl, so falsity is not syntactically satisfiable.
+private theorem notBotClassical : QCl.{0} (Formula.neg (Formula.bot (n := 0))) := by
+  refine ⟨trivial, ?_⟩
+  intro Individual _ V w g h
+  exact h
+
+example : ¬ IsSatisfiable.{0} Cslib.Modal.Axioms.K .bot :=
+  fun h => h (.classicalAxiom notBotClassical)
+
+-- Generalization binds the newest slot; modus ponens works on the defined implication.
+example (p : Formula 1) (hp : QK.{0} p) (himp : QK.{0} (p.imp p)) : QK.{0} (.all p) :=
+  .gen (.mp himp hp)
+
+example (p : Formula 1) (hp : QK.{0} p) (σ : Formula.PredicateSubstitution 1) :
+    QK.{0} (p.substPred σ id) := .subst σ hp
+
+example (p : Cslib.Modal.Formula ℕ) :
+    model.Satisfies false (Formula.ofModal (n := 0) p) Fin.elim0 ↔
+      model.propositional.Satisfies false p :=
+  model.satisfies_ofModal p false Fin.elim0
+
+-- GL has no loops, but the reflexive closure used for Grz does.
+private theorem unitGL : IsGLFrame Unit (fun _ _ => False) := by
+  refine ⟨?_, ?_, ⟨fun x => Acc.intro x (fun _ h => h.elim)⟩⟩
+  · intro _ h
+    exact h
+  · intro _ _ _ h _
+    exact h
+
+example : IsGrzFrame Unit (fun _ _ => True) := by
+  refine ⟨fun _ _ => False, unitGL, ?_⟩
+  intro x y
+  simp [Subsingleton.elim x y]
 
 end Cslib.Modal.Quantified
