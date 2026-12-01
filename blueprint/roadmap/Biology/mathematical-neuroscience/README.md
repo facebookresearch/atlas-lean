@@ -50,3 +50,4 @@ Models of excitable membranes and neurons: the Nernst potential and passive cabl
 - [Marked point process time-rescaling](part-02/marked-point-process-time-rescaling/README.md)
 - [Predicted information gain in embodied exploration](part-02/predicted-information-gain-in-embodied-exploration/README.md)
 - [Transducer-noise models of the psychometric function](part-02/transducer-noise-models-of-the-psychometric-function/README.md)
+- [Fokker–Planck population density of integrate-and-fire neurons](fokker-planck-population-density-of-integrate-and-fire-neurons/README.md)

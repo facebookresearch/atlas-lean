@@ -20,6 +20,7 @@ Compartmental, renewal and branching-process models of infectious disease transm
 - [Vector-borne disease models](vector-borne-disease-models/README.md)
 - [Epidemic games](epidemic-games/README.md)
 - [Fractional, spatial and discrete SIR-type models](fractional-spatial-and-discrete-sir-type-models/README.md)
+- [Disease burden, surveillance and intervention effects](burden-surveillance-and-intervention-effects/README.md)
 - [Hypnozoite reservoir models of Plasmodium vivax](hypnozoite-reservoir-models-of-plasmodium-vivax/README.md)
 - [Instant-release control of vector-borne outbreaks](instant-release-control-of-vector-borne-outbreaks/README.md)
 - [Malaria transmission with quarantine](malaria-transmission-with-quarantine/README.md)

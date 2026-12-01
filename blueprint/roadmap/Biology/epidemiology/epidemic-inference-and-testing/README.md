@@ -12,6 +12,7 @@ Estimation from epidemiological and diagnostic data: contact matrices stratified
 - [Monotone-risk biomarker tests](monotone-risk-biomarker-tests/README.md)
 - [Partial identification of infection rates](partial-identification-of-infection-rates/README.md)
 - [Inference from surveillance data](inference-from-surveillance-data/README.md)
+- [Early outbreak inference from simulated branching processes](early-outbreak-inference-from-simulated-branching-processes/README.md)
 - [Optimal diagnostic classification with indeterminates](optimal-diagnostic-classification-with-indeterminates/README.md)
 - [Subtype-free causal effects](subtype-free-causal-effects/README.md)
 - [Surveillance sensor selection for outbreak detection](surveillance-sensor-selection-for-outbreak-detection/README.md)
