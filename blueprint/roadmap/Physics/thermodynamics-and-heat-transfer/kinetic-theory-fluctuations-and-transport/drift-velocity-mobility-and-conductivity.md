@@ -22,4 +22,4 @@ For a stationary Poisson process the backward recurrence time (age since the las
 
 ## Sources
 
-- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I, New Millennium Edition (Basic Books, 2010), online edition by the California Institute of Technology, Secs. 43-3 and 43-4, especially Eqs. (43.13)–(43.15) for drift and mechanical mobility: [Chapter 43](https://www.feynmanlectures.caltech.edu/I_43.html).
+- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I, New Millennium Edition (Basic Books, 2010), online edition by the California Institute of Technology, Secs. 43-3 and 43-4, Eqs. (43.13)–(43.15) for drift and mechanical mobility and Eqs. (43.16)–(43.20) for current and conductance ($j=I/A$, $E=V/b$): [Chapter 43](https://www.feynmanlectures.caltech.edu/I_43.html).

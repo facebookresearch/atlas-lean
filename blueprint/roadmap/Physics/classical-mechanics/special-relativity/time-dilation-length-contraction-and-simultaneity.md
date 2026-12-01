@@ -8,7 +8,7 @@ $$x' = \gamma(x - vt),\qquad t' = \gamma\left(t - \frac{vx}{c^2}\right),\qquad y
 
 For two events write $\Delta x = x_2-x_1$ and so on. Then:
 
-1. **Time dilation.** If $\Delta x' = 0$ (both events at one place of $S'$), then $\Delta t = \gamma\,\Delta t'$; hence $|\Delta t| \ge |\Delta t'|$, with equality iff $v=0$ or $\Delta t'=0$.
+1. **Time dilation.** If $\Delta x' = 0$ (the same longitudinal coordinate in $S'$; the transverse coordinates need not agree), then $\Delta t = \gamma\,\Delta t'$; hence $|\Delta t| \ge |\Delta t'|$, with equality iff $v=0$ or $\Delta t'=0$.
 2. **Length contraction.** If a rod is at rest in $S'$ with endpoints at $x'_1$ and $x'_2$, rest length $L_0 = |x'_2-x'_1|$, then the distance between the endpoint positions read off at one common time $t$ of $S$ is $L = L_0/\gamma$.
 3. **Simultaneity.** If $\Delta t = 0$, then $\Delta t' = -\gamma v\,\Delta x/c^2$, which is nonzero iff $v\ne0$ and $\Delta x\ne0$.
 4. **Invariant interval.** $c^2\Delta t'^2 - \Delta x'^2 = c^2\Delta t^2 - \Delta x^2$.

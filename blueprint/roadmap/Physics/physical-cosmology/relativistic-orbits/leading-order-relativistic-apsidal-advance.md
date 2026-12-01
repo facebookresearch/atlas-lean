@@ -20,7 +20,7 @@ as $\mu\to0$ at fixed $e$. The same leading term arises for $e\to0$ from small r
 
 ## Expansion
 
-The first-order equation has a cubic right side $2M(u-u_1)(u_2-u)(u_3-u)$ with $u_1 = 1/r_+$, $u_2 = 1/r_-$, and the sum of roots $1/(2M)$, so $u_3 = 1/(2M)-2/p$, and $u_3>u_2$ gives $2\mu(3+e)<1$. Substituting $u = (1+e\cos\chi)/p$ turns $du/\sqrt{(u-u_1)(u_2-u)}$ into $d\chi$ and $2M(u_3-u)$ into $1-2\mu(3+e\cos\chi)$, which gives the exact integral. Expanding $(1-x)^{-1/2} = 1+x/2+3x^2/8+O(x^3)$ and averaging over $\chi$ gives the series. The circular limit uses the radial and angular frequencies of nearby orbits, $\omega_r^2 = \omega_\varphi^2(1-6M/r)$.
+The first-order equation has a cubic right side $2M(u-u_1)(u_2-u)(u_3-u)$ with $u_1 = 1/r_+$, $u_2 = 1/r_-$, and the sum of roots $1/(2M)$, so $u_3 = 1/(2M)-2/p$, and $u_3>u_2$ gives $2\mu(3+e)<1$. On the outgoing arc, $u=(1+e\cos\chi)/p$ decreases from $u_2$ to $u_1$ as $\chi$ increases from $0$ to $\pi$. For $0<\chi<\pi$, $du/\sqrt{(u-u_1)(u_2-u)}=-d\chi$. Reversing the limits gives the positive half-period integral from $0$ to $\pi$, with $2M(u_3-u)=1-2\mu(3+e\cos\chi)$. Expanding $(1-x)^{-1/2} = 1+x/2+3x^2/8+O(x^3)$ and averaging over $\chi$ gives the series. The circular limit uses the radial and angular frequencies of nearby orbits, $\omega_r^2 = \omega_\varphi^2(1-6M/r)$.
 
 ## Sources
 

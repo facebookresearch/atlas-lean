@@ -18,7 +18,7 @@ Use [the $N$-source intensity](intensity-of-n-equally-spaced-coherent-sources.md
 
 ## Expansion
 
-Item 1: $I_N = N^2$ iff $\varphi\in2\pi\mathbb Z$. Item 2: the zeros nearest $\varphi = 2\pi m$ are $2\pi m\pm2\pi/N$. Item 3 is rearrangement for $m\ge1$. The angular width of a maximum thus shrinks like $1/N$ while its position moves with $\lambda$ at rate $m/d$ in $\sin\theta$.
+Item 1: $I_N = N^2$ iff $\varphi\in2\pi\mathbb Z$. Item 2: the zeros nearest $\varphi = 2\pi m$ are $2\pi m\pm2\pi/N$. Item 3 is rearrangement for $m\ge1$. The spacing from a principal maximum to an adjacent reachable zero is $\lambda/(Nd)$ in $\sin\theta$; the maximum moves at rate $m/d$ in the same variable as $\lambda$ changes. For a fixed interior order, the angular half-width is asymptotic to $\lambda/(Nd\cos\theta_m)$ as $N\to\infty$, with $-\pi/2<\theta_m<\pi/2$. At a grazing maximum it is $\arccos(1-\lambda/(Nd))$, asymptotic to $\sqrt{2\lambda/(Nd)}$.
 
 ## Sources
 
