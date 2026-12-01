@@ -73,10 +73,7 @@ upper half-plane.
 the theta functions `Θ_{γ w}` and `Θ_w` coincide; `Λ` and `Z` are built from the theta function
 alone (`binaryThetaFEPair`), so they coincide too. On `Re s > 1` this is the reindexing of the
 Epstein series (`epsteinSeries_smul`); here it holds for all `s` without analytic continuation.
-
-Source: A. P. Ogg, *On a convolution of L-series*, Invent. Math. 7 (1969), 297–312, §2, p. 304
-(the invariance of `I(τ, s)` under `Γ`), cited, not read; the proof here is worked out from the
-theta function. -/
+The proof here is worked out from the theta function. -/
 theorem epsteinZeta_smul (γ : SL(2, ℤ)) (w : ℍ) (s : ℂ) :
     completedEpsteinZeta' ((γ • w : ℍ) : ℂ) s = completedEpsteinZeta' (w : ℂ) s ∧
     epsteinZeta' ((γ • w : ℍ) : ℂ) s = epsteinZeta' (w : ℂ) s := by
