@@ -48606,7 +48606,7 @@
 "MathlibExt.AlgebraicGeometry.SemistableModels.stratumMap_toBase": "65f1e0645a549835",
 "MathlibExt.AlgebraicGeometry.SemistableModels.stratumToBase": "787d9fbad8fbb890",
 "MathlibExt.AlgebraicGeometry.SemistableModels.trait": "9f4cdc16470993ad",
-"MathlibExt.AlgebraicGeometry.SemistableReduction.HasSemistableReduction": "688aea2a60d5f87b",
+"MathlibExt.AlgebraicGeometry.SemistableReduction.HasSemistableReduction": "83054e20a0883f76",
 "MathlibExt.AlgebraicGeometry.SemistableReduction.IsExtensionOfAbelianVarietyByTorus": "adf35e6d6856c27c",
 "MathlibExt.AlgebraicGeometry.SemistableReduction.IsIdentityComponent": "19df806d784fe64b",
 "MathlibExt.AlgebraicGeometry.SemistableReduction.IsTorus": "8d5e205905687a7d",
