@@ -12,15 +12,17 @@ public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
 public import Mathlib.Topology.MetricSpace.Lipschitz
 import Mathlib.Topology.MetricSpace.Contracting
 import Mathlib.Tactic.Abel
+import Mathlib.Tactic.NormNum
 
 /-!
 # Incremental small gain for nonlinear feedback
 
-For the feedback equations `e = r - K y` and `y = G e`, the product of the two
-Lipschitz constants is a contraction constant for the iteration on `e`. This yields
-a unique pair of solutions and quantitative bounds on their dependence on `r`.
-At an idempotent bounded projection, causality passes from the two maps to the
-solution maps by applying the projection to the fixed-point iterates.
+On a real Banach space, if the product of the two Lipschitz constants is strictly less
+than one, the iteration on `e` for the feedback equations `e = r - K y` and `y = G e`
+is a contraction. It gives a unique pair of solutions and quantitative bounds on their
+dependence on `r`. At a bounded idempotent projection, causality passes from the two
+maps to the solution maps by applying the projection to the fixed-point iterates.
+A gain bound at zero alone does not imply uniqueness, even on the real line.
 
 ## References
 
@@ -44,7 +46,8 @@ with Lipschitz constants `g` and `k` and `g * k < 1`. For each reference `r`, th
 `e = r - K y` and `y = G e` have a unique solution `(error r, output r)`. In the metric
 of the norm the maps `error` and `output` have gains at most `1 / (1 - g * k)` and
 `g / (1 - g * k)`, respectively. For every bounded idempotent prefix projection `P`,
-if both `G` and `K` are causal at `P`, so are `error` and `output`. -/
+for which `P ∘ G = P ∘ G ∘ P` and `P ∘ K = P ∘ K ∘ P`, the same identities hold
+for `error` and `output`. -/
 theorem incremental_small_gain {G K : X → X} {g k : ℝ≥0}
     (hG : LipschitzWith g G) (hK : LipschitzWith k K) (hgain : g * k < 1) :
     ∃ error output : X → X,
@@ -111,5 +114,22 @@ theorem incremental_small_gain {G K : X → X} {g k : ℝ≥0}
     refine ⟨fun r ↦ preservesPrefix r (P r) (hid r).symm, fun r ↦ ?_⟩
     change P (G (error r)) = P (G (error (P r)))
     rw [hPG (error r), hPG (error (P r)), preservesPrefix r (P r) (hid r).symm]
+
+/-- **A gain bound at zero does not imply uniqueness.** There is a feedback map `K`
+with pointwise gain at most `1/2` on `ℝ` for which two different errors solve the
+negative-feedback equations at reference `1` with the identity forward map. -/
+theorem exists_pointwise_small_gain_not_unique :
+    ∃ K : ℝ → ℝ, (∀ x, ‖K x‖ ≤ (1 / 2 : ℝ) * ‖x‖) ∧
+      ∃ e₁ e₂ : ℝ, e₁ ≠ e₂ ∧ e₁ = 1 - K e₁ ∧ e₂ = 1 - K e₂ := by
+  let K (x : ℝ) : ℝ := if x = 2 then -1 else 0
+  refine ⟨K, ?_, 1, 2, by norm_num, ?_, ?_⟩
+  · intro x
+    by_cases hx : x = 2
+    · subst x
+      norm_num [K, Real.norm_eq_abs]
+    · simpa only [K, ite_eq_right hx, norm_zero] using
+        mul_nonneg (by norm_num : 0 ≤ (1 / 2 : ℝ)) (norm_nonneg x)
+  · norm_num [K]
+  · norm_num [K]
 
 end ControlTheory
