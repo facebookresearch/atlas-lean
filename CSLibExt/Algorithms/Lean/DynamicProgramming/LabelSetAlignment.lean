@@ -21,11 +21,13 @@ repetition, nondecreasing in each list's block index. It may split a tie in eith
 The largest such subset has a prefix recurrence with weight the size of the actual block
 intersection; tracing maximizing predecessors recovers a set of original labels.
 
-This is the tie-splitting version of Karpov et al., *A multi-labeled tree dissimilarity
-measure for comparing “clonal trees” of tumor progression* (2019), “Set alignment problem”,
-Lemma 1, Observation 1 and Lemma 2, <https://doi.org/10.1186/s13015-019-0152-9>.
-Their boxed equivalence of non-strict comparisons is stronger: it requires matching ties.
-There is no tree-edit, time or space bound here.
+Karpov et al., *A multi-labeled tree dissimilarity measure for comparing “clonal trees”
+of tumor progression* (2019), [“Set alignment problem”](https://doi.org/10.1186/s13015-019-0152-9),
+give this recurrence in Lemma 1. It computes the weak optimum above, not the optimum for
+their boxed condition, which preserves all ties. For example, two labels tied in one list
+but separated in the other can both be kept under the weak rule, but not under the boxed rule.
+We use actual intersection sizes without proving the time or space bounds in Observation 1
+or Lemma 2. We do not model tree edits.
 -/
 
 @[expose] public section
@@ -58,13 +60,21 @@ def Feasible (S P : List (Finset α)) (i j : ℕ) (A : Finset α) : Prop :=
 def PreservesTies (S P : List (Finset α)) (A : Finset α) : Prop :=
   ∀ a ∈ A, ∀ b ∈ A, position S a ≤ position S b ↔ position P a ≤ position P b
 
+/-- If every retained label occurs in both prefixes and all non-strict comparisons of their
+ first block indices agree, then the retained set is weakly feasible. -/
+theorem PreservesTies.feasible {S P : List (Finset α)} {A : Finset α} {i j : ℕ}
+    (h : PreservesTies S P A)
+    (hmem : ∀ a ∈ A, position S a < min i S.length ∧ position P a < min j P.length) :
+    Feasible S P i j A :=
+  ⟨hmem, fun a ha b hb hab => (h a ha b hb).mp hab.le⟩
+
 /-- For a finite label set present in both prefixes, absence of strict inversions is
  equivalent to its occupied cells forming a chain in the coordinatewise product order.
  Coordinates use first occurrence, hence unique membership positions for disjoint blocks. -/
 theorem feasible_iff_isChain {S P : List (Finset α)} {i j : ℕ} {A : Finset α}
     (hmem : ∀ a ∈ A, position S a < min i S.length ∧ position P a < min j P.length) :
-    Feasible S P i j A ↔ IsChain (· ≤ ·) ((fun a => (position S a, position P a)) '' (A : Set α)) :=
-by
+    Feasible S P i j A ↔
+      IsChain (· ≤ ·) ((fun a => (position S a, position P a)) '' (A : Set α)) := by
   constructor
   · rintro hf _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩ _
     have hab := hf.2 a ha b hb
@@ -138,20 +148,25 @@ theorem scoreTable_zero_row (S P : List (Finset α)) (j : ℕ) :
   simp [scoreTable, List.getD_eq_getElem?_getD, List.getElem?_replicate]
   split <;> rfl
 
-/-- For arbitrary finite input blocks, every in-bounds prefix row has score zero in column zero. -/
-theorem scoreTable_zero_col (S P : List (Finset α)) {i : ℕ} (hi : i ≤ S.length) :
+/-- For arbitrary lists of finite blocks, a lookup in column zero gives zero at every row
+ index. Outside the table the default row is empty and the default score is zero. -/
+theorem scoreTable_zero_col (S P : List (Finset α)) (i : ℕ) :
     ((scoreTable S P).getD i []).getD 0 0 = 0 := by
   cases i with
   | zero => exact scoreTable_zero_row S P 0
-  | succ i => rw [scoreTable, scan_getD_succ _ _ _ _ (by omega), scan_getD_zero]
+  | succ i =>
+    by_cases hi : i < S.length
+    · rw [scoreTable, scan_getD_succ _ _ _ _ hi, scan_getD_zero]
+    · have h : (scoreTable S P).length ≤ i + 1 := by simp [scoreTable]; omega
+      simp [List.getD_eq_getElem?_getD, List.getElem?_eq_none h]
 
-/-- For arbitrary lists of finite blocks and in-bounds `i,j`, the prefix score at `(i+1,j+1)`
+/-- For arbitrary lists of finite blocks and in-bounds `i,j`, the prefix score at `(i + 1,j + 1)`
  adds `|S[i] ∩ P[j]|` to the maximum of its north and west scores. -/
 theorem scoreTable_succ (S P : List (Finset α)) {i j : ℕ} (hi : i < S.length)
     (hj : j < P.length) :
     let T := scoreTable S P
-    (T.getD (i+1) []).getD (j+1) 0 =
-      max ((T.getD i []).getD (j+1) 0) ((T.getD (i+1) []).getD j 0) + (S[i] ∩ P[j]).card := by
+    (T.getD (i + 1) []).getD (j + 1) 0 =
+      max ((T.getD i []).getD (j + 1) 0) ((T.getD (i + 1) []).getD j 0) + (S[i] ∩ P[j]).card := by
   dsimp only
   unfold scoreTable
   rw [scan_getD_succ _ _ _ _ hi, scan_getD_succ _ _ _ _ (by simpa using hj)]
@@ -167,8 +182,8 @@ where
   walk (T : List (List ℕ)) : ℕ → ℕ → Multiset α
     | 0, _ | _ + 1, 0 => 0
     | i + 1, j + 1 =>
-      let rest := if (T.getD (i+1) []).getD j 0 ≤ (T.getD i []).getD (j+1) 0 then
-        walk T i (j+1) else walk T (i+1) j
+      let rest := if (T.getD (i + 1) []).getD j 0 ≤ (T.getD i []).getD (j + 1) 0 then
+        walk T i (j + 1) else walk T (i + 1) j
       rest + ((S.getD i ∅ ∩ P.getD j ∅) : Finset α).val
   termination_by i j => i + j
 
@@ -183,7 +198,7 @@ private lemma extend_corner {S P : List (Finset α)} (hs : S.Pairwise Disjoint)
     (hp : P.Pairwise Disjoint) {i j r t : ℕ} (hi : i < S.length) (hj : j < P.length)
     (hr : r ≤ i + 1) (ht : t ≤ j + 1) (hprev : r ≤ i ∨ t ≤ j) {A : Finset α}
     (hA : Feasible S P r t A) :
-    Feasible S P (i+1) (j+1) (A ∪ (S[i] ∩ P[j])) ∧ Disjoint A (S[i] ∩ P[j]) := by
+    Feasible S P (i + 1) (j + 1) (A ∪ (S[i] ∩ P[j])) ∧ Disjoint A (S[i] ∩ P[j]) := by
   have hc := fun {a : α} => (mem_cell_iff hs hp hi hj (a := a)).mp
   refine ⟨⟨?_, ?_⟩, Finset.disjoint_left.mpr ?_⟩
   · intro a ha
@@ -203,7 +218,7 @@ private lemma strip_corner {S P : List (Finset α)} (hs : S.Pairwise Disjoint)
     (hp : P.Pairwise Disjoint) {i j : ℕ} (hi : i < S.length) (hj : j < P.length)
     {A : Finset α} (hA : Feasible S P (i + 1) (j + 1) A) :
     let B := A \ (S[i] ∩ P[j])
-    Feasible S P i (j+1) B ∨ Feasible S P (i+1) j B := by
+    Feasible S P i (j + 1) B ∨ Feasible S P (i + 1) j B := by
   dsimp only
   let B := A \ (S[i] ∩ P[j])
   have sub : B ⊆ A := Finset.sdiff_subset
@@ -241,23 +256,23 @@ theorem card_le_score {S P : List (Finset α)} (hs : S.Pairwise Disjoint)
     A.card ≤ ((scoreTable S P).getD i []).getD j 0 := by
   match i, j with
   | 0, _ => simp [empty_of_axis (Or.inl rfl) hA]
-  | _+1, 0 => simp [empty_of_axis (Or.inr rfl) hA]
-  | i+1, j+1 =>
+  | _ + 1, 0 => simp [empty_of_axis (Or.inr rfl) hA]
+  | i + 1, j + 1 =>
     have h := Finset.card_le_card_sdiff_add_card (s := A) (t := S[i] ∩ P[j])
     rw [scoreTable_succ S P (by omega) (by omega)]
     obtain hu | hl := strip_corner hs hp (by omega) (by omega) hA
-    · have := card_le_score hs hp i (j+1) (by omega) hj _ hu
+    · have := card_le_score hs hp i (j + 1) (by omega) hj _ hu
       omega
-    · have := card_le_score hs hp (i+1) j hi (by omega) _ hl
+    · have := card_le_score hs hp (i + 1) j hi (by omega) _ hl
       omega
-termination_by i+j
+termination_by i + j
 
 private lemma extend_trace {S P : List (Finset α)} (hs : S.Pairwise Disjoint)
     (hp : P.Pairwise Disjoint) {i j r t : ℕ} (hi : i < S.length) (hj : j < P.length)
     (hr : r ≤ i + 1) (ht : t ≤ j + 1) (hprev : r ≤ i ∨ t ≤ j) {w : Multiset α}
     (hw : w.Nodup) (hf : Feasible S P r t w.toFinset) :
     let v := w + (S[i] ∩ P[j]).val
-    v.Nodup ∧ Feasible S P (i+1) (j+1) v.toFinset := by
+    v.Nodup ∧ Feasible S P (i + 1) (j + 1) v.toFinset := by
   obtain ⟨h, hd⟩ := extend_corner hs hp hi hj hr ht hprev hf
   refine ⟨Multiset.nodup_add.mpr ⟨hw, (S[i] ∩ P[j]).nodup, Multiset.disjoint_left.mpr ?_⟩,
     by simpa only [Multiset.toFinset_add, Finset.val_toFinset] using h⟩
@@ -274,28 +289,40 @@ theorem traceback_correct {S P : List (Finset α)} (hs : S.Pairwise Disjoint)
   dsimp only
   match i, j with
   | 0, j => rw [scoreTable_zero_row]; simp [traceback, traceback.walk, Feasible]
-  | i+1, 0 => rw [scoreTable_zero_col S P hi]; simp [traceback, traceback.walk, Feasible]
-  | i+1, j+1 =>
+  | i + 1, 0 => rw [scoreTable_zero_col]; simp [traceback, traceback.walk, Feasible]
+  | i + 1, j + 1 =>
     have hi' : i < S.length := hi
     have hj' : j < P.length := hj
     let T := scoreTable S P
     let score (r t : ℕ) := (T.getD r []).getD t 0
-    have eqn : traceback S P (i+1) (j+1) =
-        (if score (i+1) j ≤ score i (j+1) then traceback S P i (j+1)
-        else traceback S P (i+1) j) + (S[i] ∩ P[j]).val := by
+    have eqn : traceback S P (i + 1) (j + 1) =
+        (if score (i + 1) j ≤ score i (j + 1) then traceback S P i (j + 1)
+        else traceback S P (i + 1) j) + (S[i] ∩ P[j]).val := by
       simp only [traceback, traceback.walk.eq_3, List.getD_eq_getElem?_getD,
         List.getElem?_eq_getElem hi', List.getElem?_eq_getElem hj', Option.getD_some, score, T]
     rw [eqn, scoreTable_succ S P hi' hj']
     split
     · rename_i h
-      obtain ⟨hn, hf, hc⟩ := traceback_correct hs hp i (j+1) (by omega) hj
+      obtain ⟨hn, hf, hc⟩ := traceback_correct hs hp i (j + 1) (by omega) hj
       obtain ⟨hn', hf'⟩ := extend_trace hs hp hi' hj' (by omega) (by omega) (Or.inl le_rfl) hn hf
       exact ⟨hn', hf', by rw [Multiset.card_add, Finset.card_val, hc, max_eq_left h]⟩
     · rename_i h
-      obtain ⟨hn, hf, hc⟩ := traceback_correct hs hp (i+1) j hi (by omega)
+      obtain ⟨hn, hf, hc⟩ := traceback_correct hs hp (i + 1) j hi (by omega)
       obtain ⟨hn', hf'⟩ := extend_trace hs hp hi' hj' (by omega) (by omega) (Or.inr le_rfl) hn hf
       exact ⟨hn', hf', by
         rw [Multiset.card_add, Finset.card_val, hc, max_eq_right (le_of_not_ge h)]⟩
-termination_by i+j
+termination_by i + j
+
+/-- For in-bounds prefixes of two lists of finite blocks, pairwise disjoint within each
+ list, the table entry is the greatest cardinality of a subset present in both prefixes
+ without a strict inversion. The maximum is attained by the labels returned by traceback. -/
+theorem isGreatest_feasible_card {S P : List (Finset α)} (hs : S.Pairwise Disjoint)
+    (hp : P.Pairwise Disjoint) (i j : ℕ) (hi : i ≤ S.length) (hj : j ≤ P.length) :
+    IsGreatest (Finset.card '' {A | Feasible S P i j A})
+      (((scoreTable S P).getD i []).getD j 0) := by
+  obtain ⟨hn, hf, hc⟩ := traceback_correct hs hp i j hi hj
+  refine ⟨⟨(traceback S P i j).toFinset, hf, (Multiset.toFinset_card_of_nodup hn).trans hc⟩, ?_⟩
+  rintro _ ⟨A, hA, rfl⟩
+  exact card_le_score hs hp i j hi hj A hA
 
 end Cslib.Algorithms.Lean.LabelSetAlignment
