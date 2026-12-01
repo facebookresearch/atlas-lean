@@ -39,9 +39,9 @@ The density is a mathematical model only: the Coulomb factor, forbidden shapes a
 value lie outside it.
 
 Sources: "Beta decay", Wikipedia (revision 1387075637), sections "Beta emission spectrum" and
-"Kurie plot"; E. Fermi, *Versuch einer Theorie der β-Strahlen. I*, Zeitschrift für Physik 88
-(1934), 161–177; F. N. D. Kurie, J. R. Richardson and H. C. Paxton, Physical Review 49 (1936),
-368–381. -/
+"Kurie plot". The originals, E. Fermi, *Versuch einer Theorie der β-Strahlen. I*, Zeitschrift für
+Physik 88 (1934), 161–177, and F. N. D. Kurie, J. R. Richardson and H. C. Paxton, Physical Review 49
+(1936), 368–381, are cited for attribution only and were not consulted. -/
 public theorem_wanted allowedBetaSpectrum_shape {W₀ : ℝ} (hW₀ : 1 < W₀) :
     let ρ : ℝ → ℝ := fun W => if 1 ≤ W ∧ W ≤ W₀ then √(W ^ 2 - 1) * W * (W₀ - W) ^ 2 else 0
     (Continuous ρ ∧ (∀ W, 0 ≤ ρ W) ∧ (∀ W, 0 < ρ W ↔ W ∈ Ioo 1 W₀) ∧ Integrable ρ ∧
