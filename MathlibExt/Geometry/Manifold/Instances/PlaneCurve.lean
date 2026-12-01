@@ -252,9 +252,10 @@ private theorem chart_symm_apply (p : ZeroSet f) {z : ℂ} (hz : z ∈ graphDom 
     ((chart hf hreg p).symm z : ℂ × ℂ) = param hf hreg p z := by
   simp [chart, hz]
 
-/-- The charted-space structure on the zero set of `f`: the chart at `p` is the first coordinate,
-if the partial derivative of `f` in the second variable does not vanish at `p` (the zero set is
-then locally the graph of an analytic function of the first coordinate), and the second
+/-- The charted-space structure on the zero set of `f`, for `f` complex analytic at every zero of
+`f` (`hf`) and with nonzero derivative at every zero (`hreg`): the chart at `p` is the first
+coordinate, if the partial derivative of `f` in the second variable does not vanish at `p` (the zero
+set is then locally the graph of an analytic function of the first coordinate), and the second
 coordinate otherwise. -/
 @[no_expose, instance_reducible]
 noncomputable def chartedSpace : ChartedSpace ℂ (ZeroSet f) where
@@ -263,8 +264,10 @@ noncomputable def chartedSpace : ChartedSpace ℂ (ZeroSet f) where
   mem_chart_source p := ⟨(graph_spec hf hreg p).2.2.1, (graph_spec hf hreg p).2.2.2.1⟩
   chart_mem_atlas p := mem_range_self p
 
-/-- **The chart in the first coordinate.** If the partial derivative of `f` in the second variable
-does not vanish at `p`, the chart at `p` is the first coordinate `q ↦ q.1.1`. -/
+/-- **The chart in the first coordinate.** For `f` analytic with nonzero derivative at every zero,
+use the distinguished charts of `ComplexPlaneCurve.chartedSpace hf hreg`. If the partial derivative
+of `f` in the second variable does not vanish at `p`, the chart at `p` is the first coordinate
+`q ↦ q.1.1`. -/
 theorem chartAt_eq_fst_of_fderiv_apply_snd_ne_zero {p : ZeroSet f}
     (h : fderiv ℂ f p.1 (0, 1) ≠ 0) :
     (letI := chartedSpace hf hreg; ⇑(chartAt ℂ p)) = fun q : ZeroSet f ↦ q.1.1 := by
@@ -273,8 +276,10 @@ theorem chartAt_eq_fst_of_fderiv_apply_snd_ne_zero {p : ZeroSet f}
   rw [coordChange_of_ne h]
   rfl
 
-/-- **The chart in the second coordinate.** If the partial derivative of `f` in the second variable
-vanishes at `p`, the chart at `p` is the second coordinate `q ↦ q.1.2`. -/
+/-- **The chart in the second coordinate.** For `f` analytic with nonzero derivative at every zero,
+use the distinguished charts of `ComplexPlaneCurve.chartedSpace hf hreg`. If the partial derivative
+of `f` in the second variable vanishes at `p`, the chart at `p` is the second coordinate
+`q ↦ q.1.2`. -/
 theorem chartAt_eq_snd_of_fderiv_apply_snd_eq_zero {p : ZeroSet f}
     (h : fderiv ℂ f p.1 (0, 1) = 0) :
     (letI := chartedSpace hf hreg; ⇑(chartAt ℂ p)) = fun q : ZeroSet f ↦ q.1.2 := by
@@ -283,8 +288,9 @@ theorem chartAt_eq_snd_of_fderiv_apply_snd_eq_zero {p : ZeroSet f}
   rw [coordChange_of_eq h]
   rfl
 
-/-- The charts are coordinate projections: each chart of the zero set is the restriction of the
-first or of the second coordinate of `ℂ × ℂ`. -/
+/-- For `f` analytic with nonzero derivative at every zero, use the distinguished charts of
+`ComplexPlaneCurve.chartedSpace hf hreg`. These charts are coordinate projections: each of them is
+the restriction of the first or of the second coordinate of `ℂ × ℂ`. -/
 theorem chartAt_eq_fst_or_snd (p : ZeroSet f) :
     (letI := chartedSpace hf hreg; ⇑(chartAt ℂ p)) = (fun q : ZeroSet f ↦ q.1.1) ∨
       (letI := chartedSpace hf hreg; ⇑(chartAt ℂ p)) = (fun q : ZeroSet f ↦ q.1.2) := by
@@ -292,9 +298,11 @@ theorem chartAt_eq_fst_or_snd (p : ZeroSet f) :
   · exact Or.inl (chartAt_eq_fst_of_fderiv_apply_snd_ne_zero hf hreg h)
   · exact Or.inr (chartAt_eq_snd_of_fderiv_apply_snd_eq_zero hf hreg (not_not.mp h))
 
-/-- The inverse of the chart at `p` is a parametrization of the zero set near `p` by the first
-coordinate, when the partial derivative of `f` in the second variable does not vanish at `p`: for
-`z` in the target, `(chartAt ℂ p).symm z` has first coordinate `z`. -/
+/-- For `f` analytic with nonzero derivative at every zero, use the distinguished charts of
+`ComplexPlaneCurve.chartedSpace hf hreg`. The inverse of the chart at `p` is a parametrization of
+the zero set near `p` by the first coordinate, when the partial derivative of `f` in the second
+variable does not vanish at `p`: for `z` in the target, `(chartAt ℂ p).symm z` has first coordinate
+`z`. -/
 theorem chartAt_symm_apply_fst {p : ZeroSet f} (h : fderiv ℂ f p.1 (0, 1) ≠ 0) {z : ℂ}
     (hz : z ∈ (letI := chartedSpace hf hreg; (chartAt ℂ p).target)) :
     (letI := chartedSpace hf hreg; ((chartAt ℂ p).symm z : ℂ × ℂ)).1 = z := by
@@ -303,9 +311,11 @@ theorem chartAt_symm_apply_fst {p : ZeroSet f} (h : fderiv ℂ f p.1 (0, 1) ≠ 
   rw [chartAt_eq_fst_of_fderiv_apply_snd_ne_zero hf hreg h] at h1
   exact h1
 
-/-- The inverse of the chart at `p` is a parametrization of the zero set near `p` by the second
-coordinate, when the partial derivative of `f` in the second variable vanishes at `p`: for `z` in
-the target, `(chartAt ℂ p).symm z` has second coordinate `z`. -/
+/-- For `f` analytic with nonzero derivative at every zero, use the distinguished charts of
+`ComplexPlaneCurve.chartedSpace hf hreg`. The inverse of the chart at `p` is a parametrization of
+the zero set near `p` by the second coordinate, when the partial derivative of `f` in the second
+variable vanishes at `p`: for `z` in the target, `(chartAt ℂ p).symm z` has second coordinate
+`z`. -/
 theorem chartAt_symm_apply_snd {p : ZeroSet f} (h : fderiv ℂ f p.1 (0, 1) = 0) {z : ℂ}
     (hz : z ∈ (letI := chartedSpace hf hreg; (chartAt ℂ p).target)) :
     (letI := chartedSpace hf hreg; ((chartAt ℂ p).symm z : ℂ × ℂ)).2 = z := by
