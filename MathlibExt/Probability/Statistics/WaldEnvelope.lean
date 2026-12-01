@@ -179,7 +179,10 @@ end Core
 
 section Cover
 
-/-- The strong law for the sample average of a measurable function of the observations. -/
+/-- The strong law for the sample average of a measurable function `g` (`hg`) of the
+observations: if `g (X 0)` is integrable (`hint`) and the `X i` are pairwise independent
+(`hindep`) and identically distributed (`hident`), then `n⁻¹ ∑ i < n, g (X i)` converges to
+`E g (X 0)` `P`-almost everywhere. -/
 theorem ae_tendsto_avg {X : ℕ → Ω → α} {g : α → ℝ} (hg : Measurable g)
     (hint : Integrable (fun ω => g (X 0 ω)) P) (hindep : Pairwise ((· ⟂ᵢ[P] ·) on X))
     (hident : ∀ i, IdentDistrib (X i) (X 0) P P) :
@@ -253,8 +256,8 @@ theorem exists_ball_envelope_lt {S : Set Θ} {ℓ : Θ → α → ℝ} {X : ℕ 
 /-- **Wald covers from local envelopes on a compact set.** Let `X 0` be almost everywhere
 measurable, `K` compact, and at every
 `θ ∈ K` other than `θ₀` let `ℓ θ (X 0)` be integrable with `E ℓ θ (X 0) < E ℓ θ₀ (X 0)` and let
-local envelopes exist. If one integrable envelope `uT` of `ℓ θ` for all `θ ∈ S \ K` has mean
-below `E ℓ θ₀ (X 0)`, then `S` has a Wald cover at every radius `ε > 0`. -/
+local envelopes exist. If one measurable (`huT`), integrable envelope `uT` of `ℓ θ` for all
+`θ ∈ S \ K` has mean below `E ℓ θ₀ (X 0)`, then `S` has a Wald cover at every radius `ε > 0`. -/
 theorem exists_isWaldCover {S K : Set Θ} (hK : IsCompact K) {ℓ : Θ → α → ℝ} {X : ℕ → Ω → α}
     (hX : AEMeasurable (X 0) P) {θ₀ : Θ}
     (hint : ∀ θ ∈ K, θ ≠ θ₀ → Integrable (fun ω => ℓ θ (X 0 ω)) P)
