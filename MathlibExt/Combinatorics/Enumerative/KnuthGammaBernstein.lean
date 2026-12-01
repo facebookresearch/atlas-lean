@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.SpecialFunctions.HalfAngleBetaIntegral
+import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import Mathlib.Data.Nat.Choose.Cast
@@ -17,12 +18,13 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
-/-! # Adegoke's generalized Bernstein identity
+/-! # Adegoke's generalized Bernstein and Simons identities
 
 We implement the moment transform of Corollary 3, Equation (41), on the two sides of
 Equation (51). The moments are characterized by their Gamma recurrences. On polynomials
 these recurrences express the integration-by-parts identity for the symmetric weight
-$(1-Y^2)^{(v-1)/2}$, without needing endpoint regularity.
+$(1-Y^2)^{(v-1)/2}$, without needing endpoint regularity. The same moments transfer Simons's
+polynomial identity (Equation (61)) to Proposition 7.
 -/
 
 namespace MetaMathlibExt
@@ -294,6 +296,104 @@ public theorem knuth_poly_gammaBinom_mul_pow (n : ℕ) (v : ℝ) (hv : -1 < v) (
     ac_rfl
   · refine sum_congr rfl fun k _ ↦ ?_
     rw [← evenMoment_eq t ht k]
+    ring
+
+-- Taking a coefficient after expanding `((1 + X) - 1)^m` evaluates the alternating sum.
+private lemma sum_shifted_choose (a b m : ℕ) (hm : m ≤ b) :
+    ∑ l ∈ range (m + 1), (-1 : ℂ) ^ (m - l) * (m.choose l : ℂ) * ((a + l).choose b : ℂ) =
+      (a.choose (b - m) : ℂ) := by
+  have h : ∑ l ∈ range (m + 1),
+      C ((-1 : ℂ) ^ (m - l) * (m.choose l : ℂ)) * (1 + X : ℂ[X]) ^ (a + l) =
+        (1 + X) ^ a * X ^ m := by
+    calc
+      _ = (1 + X : ℂ[X]) ^ a * ((1 + X) + (-1)) ^ m := by
+        rw [add_pow (1 + X : ℂ[X]) (-1) m, mul_sum]
+        refine sum_congr rfl fun l _ ↦ ?_
+        rw [map_mul, map_pow, map_neg, map_one, C_eq_natCast, pow_add]
+        ring
+      _ = _ := by rw [show (1 + X : ℂ[X]) + (-1) = X by ring]
+  have hc := congrArg (fun p : ℂ[X] ↦ p.coeff b) h
+  simpa only [finsetSum_coeff, coeff_C_mul, coeff_one_add_X_pow, coeff_mul_X_pow', ite_eq_left hm]
+    using hc
+
+private noncomputable def simonsCoeff (n k : ℕ) : ℂ := (n.choose k : ℂ) * ((n + k).choose k : ℂ)
+
+-- Simons's polynomial identity (Equation (61) in Adegoke).
+private lemma simons_polynomial (n : ℕ) :
+    ∑ k ∈ range (n + 1), C ((-1) ^ (n - k) * simonsCoeff n k) * (1 + X : ℂ[X]) ^ k =
+      ∑ k ∈ range (n + 1), C (simonsCoeff n k) * X ^ k := by
+  ext j
+  simp only [finsetSum_coeff, coeff_C_mul, coeff_one_add_X_pow, coeff_X_pow]
+  by_cases hj : j ≤ n
+  · have hj' : j ∈ range (n + 1) := mem_range.mpr (by omega)
+    conv_rhs =>
+      rw [sum_eq_single_of_mem j hj' (fun k _ hk ↦ by simp [Ne.symm hk]), ite_eq_left rfl, mul_one]
+    rw [show n + 1 = j + (n - j + 1) by omega, sum_range_add,
+      sum_eq_zero (fun k hk ↦ by
+        rw [Nat.choose_eq_zero_of_lt (mem_range.mp hk), Nat.cast_zero, mul_zero]), zero_add]
+    calc
+      _ = (n.choose j : ℂ) * ∑ l ∈ range (n - j + 1),
+          (-1 : ℂ) ^ (n - j - l) * ((n - j).choose l : ℂ) * ((n + j + l).choose n : ℂ) := by
+        rw [mul_sum]
+        refine sum_congr rfl fun l _ ↦ ?_
+        have hc : (n.choose (j + l) : ℂ) * ((j + l).choose j : ℂ) =
+            (n.choose j : ℂ) * ((n - j).choose l : ℂ) := by
+          exact_mod_cast (Nat.choose_mul (n := n) (show j ≤ j + l by omega)).trans
+            (by rw [Nat.add_sub_cancel_left])
+        have hs : (n + (j + l)).choose (j + l) = (n + j + l).choose n := by
+          simpa only [Nat.add_assoc] using (Nat.choose_symm_add (a := n) (b := j + l)).symm
+        simp only [simonsCoeff, hs, show n - (j + l) = n - j - l by omega]
+        calc
+          _ = (-1 : ℂ) ^ (n - j - l) * ((n + j + l).choose n : ℂ) *
+                ((n.choose (j + l) : ℂ) * ((j + l).choose j : ℂ)) := by ring
+          _ = _ := by rw [hc]; ring
+      _ = simonsCoeff n j := by
+        rw [sum_shifted_choose _ _ _ (Nat.sub_le n j),
+          show n - (n - j) = j by omega, simonsCoeff]
+  · have hk_lt (k : ℕ) (hk : k ∈ range (n + 1)) : k < j := by
+      have := mem_range.mp hk
+      omega
+    rw [sum_eq_zero (fun k hk ↦ by
+      rw [Nat.choose_eq_zero_of_lt (hk_lt k hk), Nat.cast_zero, mul_zero]),
+      sum_eq_zero (fun k hk ↦ by simp [(hk_lt k hk).ne.symm])]
+
+/-- **Simons-type identity for generalized central binomial coefficients.** Let $\binom{a}{b}$
+denote the generalized binomial coefficient $\Gamma(a+1)/(\Gamma(b+1)\Gamma(a-b+1))$. For every
+natural number $n$ and every real $v > -1$,
+$$\sum_{k=0}^{n} (-1)^{n-k} \binom{n}{k} 2^{-k} \binom{n+k}{k} \binom{2k+v}{(2k+v)/2}
+\binom{k+v}{v/2}^{-1} = \sum_{k=0}^{\lfloor n/2 \rfloor} \binom{n}{2k} 2^{-2k} \binom{n+2k}{2k}
+\binom{2k}{k} \binom{(2k+v)/2}{v/2}^{-1}.$$
+
+Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
+Sums*, INTEGERS 26 (2026), Article A19, Proposition 7 (`integers-2026-A19-prop-7`). -/
+public theorem simons_sum_gammaBinom (n : ℕ) (v : ℝ) (hv : -1 < v) :
+    ∑ k ∈ range (n + 1),
+        (-1) ^ (n - k) * (n.choose k : ℂ) / 2 ^ k * ((n + k).choose k : ℂ) *
+          gammaBinom (2 * k + v) ((2 * k + v) / 2) * (gammaBinom (k + v) (v / 2))⁻¹ =
+      ∑ k ∈ range (n / 2 + 1),
+        (n.choose (2 * k) : ℂ) / 2 ^ (2 * k) * ((n + 2 * k).choose (2 * k) : ℂ) *
+          ((2 * k).choose k : ℂ) * (gammaBinom ((2 * k + v) / 2) (v / 2))⁻¹ := by
+  let t : ℂ := (v : ℂ) / 2
+  have ht : -(1 / 2 : ℝ) < t.re := by
+    dsimp [t]
+    rw [Complex.div_ofNat_re, Complex.ofReal_re]
+    linarith
+  have hv' : (v : ℂ) = 2 * t := by dsimp [t]; ring
+  have h := congrArg (moment t) (simons_polynomial n)
+  simp only [map_sum, moment_C_mul, moment_one_add_X_pow t ht, moment_X_pow] at h
+  rw [sum_even_moments] at h
+  rw [hv']
+  refine Eq.trans ?_ (h.trans ?_)
+  · refine sum_congr rfl fun k _ ↦ ?_
+    rw [show (2 * t) / 2 = t by ring, ← shiftedMoment_eq t ht k, simonsCoeff]
+    simp only [div_eq_mul_inv, one_mul]
+    ac_rfl
+  · refine sum_congr rfl fun k _ ↦ ?_
+    rw [← evenMoment_eq t ht k, show (2 * (k : ℂ) + 2 * t) / 2 = (k : ℂ) + t by ring]
+    have hs : gammaBinom ((k : ℂ) + t) k = gammaBinom ((k : ℂ) + t) t := by
+      unfold gammaBinom
+      rw [show (k : ℂ) + t - k = t by ring, show (k : ℂ) + t - t = k by ring, mul_comm]
+    rw [hs, simonsCoeff, show (2 * t) / 2 = t by ring]
     ring
 
 end MetaMathlibExt
