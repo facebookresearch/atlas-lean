@@ -20,7 +20,8 @@ public import MathlibExt.NumberTheory.ModularForms.PeterssonSlashMove
 
 For `M ∣ N` with `M ≠ N` and a cusp form `f` of weight `2` in the new subspace of `S₂(Γ₀(N))`
 (`CuspForm.newSubmoduleGamma0`), the trace `Tr^N_M f = ∑ f ∣ γ` over `Γ₀(N) \ Γ₀(M)`
-(Mathlib's `CuspForm.trace`) is `0` (`CuspForm.trace_eq_zero_of_mem_newSubmoduleGamma0`).
+(Mathlib's `CuspForm.trace`) is `0`
+(`CuspForm.trace_eq_zero_of_dvd_of_ne_of_mem_newSubmoduleGamma0`).
 
 Write `G = Tr^N_M f` and `H = ±Γ(N)`, a normal subgroup of `SL(2, ℤ)` contained in `Γ₀(N)`. On the
 fundamental set of `H`, `⟨G, G⟩ = ∑ ⟨f ∣ γ, G ∣ γ⟩`, and each term integrates to
@@ -52,7 +53,7 @@ variable {M N : ℕ}
 
 -- For `M ∣ N`, `M ≠ N` and `f` in the new subspace of `S₂(Γ₀(N))`, the trace of `f` to
 -- `S₂(Γ₀(M))` is `0`.
-theorem trace_eq_zero_of_mem_newSubmoduleGamma0 [NeZero N] [NeZero M] (hMN : M ∣ N)
+theorem trace_eq_zero_of_dvd_of_ne_of_mem_newSubmoduleGamma0 [NeZero N] [NeZero M] (hMN : M ∣ N)
     (hM : M ≠ N) {f : CuspForm (Gamma0 N) 2} (hf : f ∈ newSubmoduleGamma0 N 2) :
     CuspForm.trace (Subgroup.map (SpecialLinearGroup.mapGL ℝ) (Gamma0 M)) f = 0 := by
   obtain ⟨G, hG⟩ : ∃ G, G = CuspForm.trace (Subgroup.map (SpecialLinearGroup.mapGL ℝ)
@@ -83,8 +84,7 @@ theorem trace_eq_zero_of_mem_newSubmoduleGamma0 [NeZero N] [NeZero M] (hMN : M �
   have hHn : H.Normal := inferInstance
   have hdet : ∀ γ : SL(2, ℤ),
       (0 : ℝ) < (GeneralLinearGroup.det (SpecialLinearGroup.mapGL ℝ γ) : ℝ) := fun γ => by
-    rw [GeneralLinearGroup.val_det_apply, SpecialLinearGroup.mapGL_coe_matrix,
-      (SpecialLinearGroup.map (algebraMap ℤ ℝ) γ).2]
+    rw [SpecialLinearGroup.det_mapGL, Units.val_one]
     exact one_pos
   have hinvN : ∀ (F : CuspForm (Gamma0 N) 2) {γ : SL(2, ℤ)}, γ ∈ Gamma0 N →
       ⇑F ∣[(2 : ℤ)] SpecialLinearGroup.mapGL ℝ γ = ⇑F := fun F _ hγ =>
