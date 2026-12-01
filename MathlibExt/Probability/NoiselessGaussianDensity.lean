@@ -9,7 +9,8 @@ LICENSE file in the root directory of this source tree.
 /-
 Portions of this file are adapted from the following files in the OpenAI math
 repository (`openai/math`), revision `3344da59991ed94f9ba711217b29c1d760badfa6`:
-`lean/ComparatorChallenges/GaussianReplacement.lean`, lines 12–41,
+`lean/ComparatorChallenges/GaussianReplacement.lean`, lines 32–41, 105–107, 114–117,
+and 220–222,
 `lean/ComparatorChallenges/MemoryPrecision.lean`, lines 163–219 and 255–278,
 `lean/ComparatorChallenges/PosteriorReplicas.lean`, lines 14–33, and
 `lean/ComparatorChallenges/ProjectionMoments.lean`, lines 324–343.
@@ -20,7 +21,7 @@ Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/
 
 module
 
-public import MathlibExt.Probability.SubsphereRegressionModel
+public import MathlibExt.Probability.ConditionalKernelInformation
 public import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
@@ -41,7 +42,8 @@ These are different pointwise definitions, including on singular label laws.
 ## References
 
 * OpenAI math benchmark, revision `3344da59991ed94f9ba711217b29c1d760badfa6`,
-  `GaussianReplacement.lean` (row/label definitions and rectangular averages, lines 12–41),
+  `GaussianReplacement.lean` (rectangular averages, lines 32–41; actual experiment,
+  observation, and aligned rows, lines 105–107, 114–117 and 220–222),
   `MemoryPrecision.lean` (reference measure, projection, and Gaussian regularization, lines
   163–219 and 255–278), `PosteriorReplicas.lean` (lines 14–33), and `ProjectionMoments.lean`
   (Euclidean-ball lower density, lines 324–343).
@@ -56,99 +58,84 @@ open scoped BigOperators ENNReal NNReal RealInnerProductSpace Topology
 
 namespace MathlibExt.Probability.NoiselessGaussianDensity
 
+open SubsphereRegression (Signal Rows rowLabels measurable_rowLabels)
+
 /-- The ambient Euclidean signal and row space in dimension `d`. -/
 abbrev Space (d : ℕ) := EuclideanSpace ℝ (Fin d)
-
-/-- A signal on the ambient Euclidean unit sphere. -/
-abbrev Signal (d : ℕ) := Metric.sphere (0 : Space d) 1
-
-/-- An ordered array of `m` rows in dimension `d`. -/
-abbrev Rows (d m : ℕ) := Fin m → Space d
 
 /-- An ordered array of `m` real labels, with product Lebesgue measure. -/
 abbrev Labels (m : ℕ) := Fin m → ℝ
 
-/-- The noiseless label of each row is its real inner product with the signal. -/
-def labels {d m : ℕ} (A : Rows d m) (s : Space d) : Labels m := fun i => ⟪A i, s⟫
-
-/-- Evaluation of all labels is jointly continuous in the rows and the signal. -/
-theorem continuous_labels (d m : ℕ) :
-    Continuous (fun p : Rows d m × Space d => labels p.1 p.2) := by
-  apply continuous_pi
-  intro i
-  exact ((continuous_apply i).comp continuous_fst).inner continuous_snd
-
-/-- The exact distribution of noiseless labels for a fixed set of rows and a signal map `s`. -/
+/-- The pushforward of `μ` by the noiseless label map for fixed rows and signal map `s`.
+It is the zero measure if the composite label map is not `μ`-almost-everywhere measurable. -/
 noncomputable def labelLaw {Ω : Type*} [MeasurableSpace Ω] {d m : ℕ}
-    (μ : Measure Ω) (A : Rows d m) (s : Ω → Space d) : Measure (Labels m) :=
-  μ.map (fun x => labels A (s x))
+    (μ : Measure Ω) (A : Rows m d) (s : Ω → Space d) : Measure (Labels m) :=
+  μ.map (fun x => rowLabels A (s x))
 
 /-- The mass of a measurable label event is the signal mass of its inverse image. -/
 theorem labelLaw_apply {Ω : Type*} [MeasurableSpace Ω] {d m : ℕ} (μ : Measure Ω)
-    (A : Rows d m) {s : Ω → Space d} (hs : Measurable s) {U : Set (Labels m)}
-    (hU : MeasurableSet U) : labelLaw μ A s U = μ ((fun x => labels A (s x)) ⁻¹' U) :=
-  Measure.map_apply ((continuous_labels d m).measurable.comp (measurable_const.prodMk hs)) hU
+    (A : Rows m d) {s : Ω → Space d} (hs : Measurable s) {U : Set (Labels m)}
+    (hU : MeasurableSet U) : labelLaw μ A s U = μ ((fun x => rowLabels A (s x)) ⁻¹' U) :=
+  Measure.map_apply (measurable_rowLabels.comp (measurable_const.prodMk hs)) hU
 
-/-- A sample of the actual experiment consists of the unit signal, message, and old rows. -/
-abbrev Experiment (d m : ℕ) (W : Type*) := Signal d × (W × Rows d m)
+/-- An actual sample has the same `((S, W), G)` coordinates as `exposedInformation`. -/
+abbrev Experiment (d m : ℕ) (W : Type*) := (Signal d × W) × Rows m d
 
-/-- Joint observation: retain the actual rows and message, and evaluate the labels at the signal. -/
-def observe {d m : ℕ} {W : Type*} (x : Experiment d m W) : Rows d m × (W × Labels m) :=
-  (x.2.2, x.2.1, labels x.2.2 x.1.val)
+/-- Joint observation `((G, W), GS)`: retain the rows and message in the first coordinate
+and evaluate the labels in the second. This is the layout for conditioning on `(G, W)`. -/
+def observe {d m : ℕ} {W : Type*} (x : Experiment d m W) : (Rows m d × W) × Labels m :=
+  ((x.2, x.1.2), rowLabels x.2 x.1.1.val)
 
 /-- The joint observation map is measurable for any measurable message space. -/
 theorem measurable_observe {d m : ℕ} {W : Type*} [MeasurableSpace W] :
-    Measurable (observe : Experiment d m W → Rows d m × (W × Labels m)) := by
-  have hA : Measurable (fun x : Experiment d m W => x.2.2) :=
-    measurable_snd.comp measurable_snd
-  have hW : Measurable (fun x : Experiment d m W => x.2.1) :=
-    measurable_fst.comp measurable_snd
-  have hS : Measurable (fun x : Experiment d m W => x.1.val) :=
-    measurable_subtype_coe.comp measurable_fst
-  exact hA.prodMk (hW.prodMk ((continuous_labels d m).measurable.comp (hA.prodMk hS)))
+    Measurable (observe : Experiment d m W → (Rows m d × W) × Labels m) := by
+  have hA : Measurable (fun x : Experiment d m W => x.2) := measurable_snd
+  have hW : Measurable (fun x : Experiment d m W => x.1.2) :=
+    measurable_snd.comp measurable_fst
+  have hS : Measurable (fun x : Experiment d m W => x.1.1.val) :=
+    measurable_subtype_coe.comp measurable_fst.fst
+  exact (hA.prodMk hW).prodMk (measurable_rowLabels.comp (hA.prodMk hS))
 
 /-- The joint row/message/label law pushes forward the entire given experiment, preserving any
 coupling of the signal, message and rows. -/
 noncomputable def observationLaw {d m : ℕ} {W : Type*} [MeasurableSpace W]
-    (μ : Measure (Experiment d m W)) : Measure (Rows d m × (W × Labels m)) := μ.map observe
+    (μ : Measure (Experiment d m W)) : Measure ((Rows m d × W) × Labels m) := μ.map observe
 
 /-- A joint observation event is computed under the actual experiment, not a new product law. -/
 theorem observationLaw_apply {d m : ℕ} {W : Type*} [MeasurableSpace W]
-    (μ : Measure (Experiment d m W)) {U : Set (Rows d m × (W × Labels m))}
+    (μ : Measure (Experiment d m W)) {U : Set ((Rows m d × W) × Labels m)}
     (hU : MeasurableSet U) : observationLaw μ U = μ (observe ⁻¹' U) :=
   Measure.map_apply measurable_observe hU
 
 /-- Draw `n` fresh Gaussian rows independently of all coordinates of the actual experiment. -/
 noncomputable def freshExtension {d m : ℕ} {W : Type*} [MeasurableSpace W]
-    (μ : Measure (Experiment d m W)) (n : ℕ) : Measure (Experiment d m W × Rows d n) :=
+    (μ : Measure (Experiment d m W)) (n : ℕ) : Measure (Experiment d m W × Rows n d) :=
   μ.prod (SubsphereRegression.FixedStream.rowsLaw (Space d) n)
 
 /-- Appending fresh Gaussian rows does not change the marginal of the original experiment. -/
 theorem freshExtension_fst {d m : ℕ} {W : Type*} [MeasurableSpace W]
-    (μ : Measure (Experiment d m W)) [SFinite μ] (n : ℕ) : (freshExtension μ n).fst = μ := by
+    (μ : Measure (Experiment d m W)) (n : ℕ) : (freshExtension μ n).fst = μ := by
   simp [freshExtension]
 
 /-- Concatenate the old and fresh rows without changing either the signal or the message. -/
-def joinRows {d m n : ℕ} {W : Type*} (p : Experiment d m W × Rows d n) :
+def joinRows {d m n : ℕ} {W : Type*} (p : Experiment d m W × Rows n d) :
     Experiment d (m + n) W :=
-  (p.1.1, p.1.2.1, Fin.addCases p.1.2.2 p.2)
+  (p.1.1, Fin.append p.1.2 p.2)
 
 /-- Row concatenation is measurable: at every coordinate it is a projection of one input. -/
 theorem measurable_joinRows {d m n : ℕ} {W : Type*} [MeasurableSpace W] :
-    Measurable (joinRows : Experiment d m W × Rows d n → Experiment d (m + n) W) := by
-  have hold : Measurable (fun p : Experiment d m W × Rows d n => p.1.2.2) :=
-    measurable_snd.comp (measurable_snd.comp measurable_fst)
-  have hW : Measurable (fun p : Experiment d m W × Rows d n => p.1.2.1) :=
-    measurable_fst.comp (measurable_snd.comp measurable_fst)
-  have hrows : Measurable (fun p : Experiment d m W × Rows d n =>
-      (Fin.addCases p.1.2.2 p.2 : Rows d (m + n))) := by
+    Measurable (joinRows : Experiment d m W × Rows n d → Experiment d (m + n) W) := by
+  have hold : Measurable (fun p : Experiment d m W × Rows n d => p.1.2) :=
+    measurable_snd.comp measurable_fst
+  have hrows : Measurable (fun p : Experiment d m W × Rows n d =>
+      (Fin.append p.1.2 p.2 : Rows (m + n) d)) := by
     refine measurable_pi_iff.mpr fun i => Fin.addCases ?_ ?_ i
     · intro j
       simpa [Function.comp_def] using (measurable_pi_apply j).comp hold
     · intro j
       simpa [Function.comp_def] using (measurable_pi_apply j).comp (measurable_snd :
-        Measurable (Prod.snd : Experiment d m W × Rows d n → Rows d n))
-  exact (measurable_fst.comp measurable_fst).prodMk (hW.prodMk hrows)
+        Measurable (Prod.snd : Experiment d m W × Rows n d → Rows n d))
+  exact (measurable_fst.comp measurable_fst).prodMk hrows
 
 /-- The extended experiment has the same signal and message, and the concatenated rows. -/
 noncomputable def appendRows {d m : ℕ} {W : Type*} [MeasurableSpace W]
@@ -157,12 +144,12 @@ noncomputable def appendRows {d m : ℕ} {W : Type*} [MeasurableSpace W]
 
 /-- The joint row/label law of a separate experiment whose rows are independent of the signal. -/
 noncomputable def independentRowLabelLaw {d : ℕ} (μ : Measure (Space d)) (m : ℕ) :
-    Measure (Rows d m × Labels m) :=
+    Measure (Rows m d × Labels m) :=
   ((SubsphereRegression.FixedStream.rowsLaw (Space d) m).prod μ).map
-    (fun p => (p.1, labels p.1 p.2))
+    (fun p => (p.1, rowLabels p.1 p.2))
 
 /-- The row/label reference measure is independent Gaussian rows times Lebesgue label volume. -/
-noncomputable def rowLabelReference (d m : ℕ) : Measure (Rows d m × Labels m) :=
+noncomputable def rowLabelReference (d m : ℕ) : Measure (Rows m d × Labels m) :=
   (SubsphereRegression.FixedStream.rowsLaw (Space d) m).prod volume
 
 /-- A closed coordinate cube of radius `δ` about `y`. Points on the boundary are included. -/
@@ -183,7 +170,7 @@ theorem measurableSet_closedLabelCube {m : ℕ} (y : Labels m) (δ : ℝ) :
 
 /-- The rectangular average is the mass of the closed label cube times `(2δ)⁻ᵐ` for `δ > 0`.
 For all real radii the expression uses totalized real inverse followed by `ENNReal.ofReal`. -/
-noncomputable def cubeAverage {d m : ℕ} (ρ : Measure (Signal d)) (A : Rows d m)
+noncomputable def cubeAverage {d m : ℕ} (ρ : Measure (Signal d)) (A : Rows m d)
     (y : Labels m) (δ : ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal ((2 * δ)⁻¹ ^ m) * labelLaw ρ A Subtype.val (closedLabelCube y δ)
 
@@ -209,34 +196,35 @@ theorem realLimitOrZero_of_not_tendsto {f : ℕ → ℝ}
 
 /-- Take the real limit of the real projections of the cube averages along `δ = 1 / j`,
 using zero if there is no real limit, and embed the result into `ℝ≥0∞`. -/
-noncomputable def exactCubeDensity {d m : ℕ} (ρ : Measure (Signal d)) (A : Rows d m)
+noncomputable def exactCubeDensity {d m : ℕ} (ρ : Measure (Signal d)) (A : Rows m d)
     (y : Labels m) : ℝ≥0∞ :=
   ENNReal.ofReal (realLimitOrZero fun j => (cubeAverage ρ A y (1 / (j : ℝ))).toReal)
 
 /-- The fixed-row continuous linear map into Euclidean label space. -/
-noncomputable def rowMap {d m : ℕ} (A : Rows d m) : Space d →L[ℝ] Space m :=
+noncomputable def rowMap {d m : ℕ} (A : Rows m d) : Space d →L[ℝ] Space m :=
   (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin m => ℝ)).symm.toContinuousLinearMap.comp
     (ContinuousLinearMap.pi (fun i => innerSL ℝ (A i)))
 
 /-- The ball average is the mass of the closed Euclidean label ball over its Lebesgue volume. -/
-noncomputable def ballAverage {d m : ℕ} (μ : Measure (Space d)) (A : Rows d m)
+noncomputable def ballAverage {d m : ℕ} (μ : Measure (Space d)) (A : Rows m d)
     (y : Space m) (δ : ℝ) : ℝ≥0∞ :=
   (μ.map (rowMap A)) (Metric.closedBall y δ) / volume (Metric.closedBall (0 : Space m) δ)
 
 /-- The ball-based lower density is the extended lower limit along `δ = 1 / (j + 1)`. -/
-noncomputable def lowerBallDensity {d m : ℕ} (μ : Measure (Space d)) (A : Rows d m)
+noncomputable def lowerBallDensity {d m : ℕ} (μ : Measure (Space d)) (A : Rows m d)
     (y : Space m) : ℝ≥0∞ :=
   liminf (fun j : ℕ => ballAverage μ A y (1 / ((j : ℝ) + 1))) atTop
 
 /-- Gaussian regularization integrates the product of centered scalar Gaussian densities at
-label residuals, with variance `δ²` in each coordinate, against the ambient signal measure. -/
-noncomputable def gaussianRegularization {d m : ℕ} (μ : Measure (Space d)) (A : Rows d m)
+label residuals, with variance `δ²` in each coordinate, against the ambient signal measure.
+The Bochner integral is zero if the integrand is not integrable. -/
+noncomputable def gaussianRegularization {d m : ℕ} (μ : Measure (Space d)) (A : Rows m d)
     (y : Labels m) (δ : ℝ) : ℝ :=
-  ∫ s, ∏ i, gaussianPDFReal 0 ⟨δ ^ 2, sq_nonneg δ⟩ (y i - labels A s i) ∂μ
+  ∫ s, ∏ i, gaussianPDFReal 0 ⟨δ ^ 2, sq_nonneg δ⟩ (y i - rowLabels A s i) ∂μ
 
 /-- The pointwise Gaussian density is the real limit of the Gaussian regularizations along
 `δ = 1 / j`, or zero when that real limit does not exist. -/
-noncomputable def pointwiseGaussianDensity {d m : ℕ} (μ : Measure (Space d)) (A : Rows d m)
+noncomputable def pointwiseGaussianDensity {d m : ℕ} (μ : Measure (Space d)) (A : Rows m d)
     (y : Labels m) : ℝ :=
   realLimitOrZero fun j => gaussianRegularization μ A y (1 / (j : ℝ))
 
