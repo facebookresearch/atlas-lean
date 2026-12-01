@@ -5,7 +5,7 @@ One hundred refereed research papers published between December 2001 and Novembe
 ## Ruin theory and fluctuation identities
 
 - Anna Frolova, Yuri Kabanov and Serguei Pergamenshchikov (2002). "In the insurance business risky investments are dangerous". *Finance and Stochastics* 6(2):227-235. <https://doi.org/10.1007/s007800100057>
-  For an insurer investing in a risky asset following geometric Brownian motion with return a and volatility sigma, proves Psi(u) ~ K u^{1-rho} with rho = 2a/sigma^2 > 1, and Psi(u) = 1 when rho < 1, contrasting with exponential decay under riskless investment.
+  Studies the ruin probability of an insurer whose reserves are invested in a risky asset following geometric Brownian motion, and how its decay in the initial capital compares with the exponential decay under riskless investment.
   Reading: abstract read; full text not consulted for this entry.
 - J. Gaier, P. Grandits and W. Schachermayer (2003). "Asymptotic ruin probabilities and optimal investment". *The Annals of Applied Probability* 13(3):1054-1076. <https://doi.org/10.1214/aoap/1060202834>
   In the Cramer-Lundberg model with finite exponential moments and investment in a geometric Brownian motion stock, proves that the minimal ruin probability satisfies Psi*(x) <= exp(-r x) where r solves lambda h(r) = c r + a^2/(2 b^2) and exceeds the Lundberg coefficient (Theorem 1).
@@ -20,7 +20,7 @@ One hundred refereed research papers published between December 2001 and Novembe
   Formulates the insurance risk process as a general Levy process drifting to -infinity and proves general theorems for the ruin probability and the asymptotic overshoot law over a high level when the positive Levy-measure or ladder-height tail is subexponential or convolution equivalent, extending random-walk and compound Poisson results.
   Reading: full text of the published version read.
 - Shuanming Li and José Garrido (2004). "On ruin for the Erlang(n) risk process". *Insurance: Mathematics and Economics* 34(3):391-408. <https://doi.org/10.1016/j.insmatheco.2004.01.002>
-  Derives a defective renewal equation for the expected discounted penalty phi_delta(u)=E[e^{-delta T} w(U(T-),|U(T)|) 1(T<inf)] in a risk model with Erlang(n) inter-arrival times by repeatedly integrating an n-th order integro-differential equation, and obtains the joint distribution of ruin time, surplus just before ruin and deficit at ruin.
+  Derives a defective renewal equation for the expected discounted penalty (Gerber-Shiu) function in a risk model with Erlang(n) inter-arrival times by repeatedly integrating an n-th order integro-differential equation, and obtains the joint distribution of ruin time, surplus just before ruin and deficit at ruin.
   Reading: abstract read; full text not consulted for this entry.
 - David C.M. Dickson and Gordon E. Willmot (2005). "The Density of the Time to Ruin in the Classical Poisson Risk Model". *ASTIN Bulletin* 35(1):45-60. <https://doi.org/10.2143/ast.35.1.583165>
   First published online 2015-4-17; issue year 2005.
