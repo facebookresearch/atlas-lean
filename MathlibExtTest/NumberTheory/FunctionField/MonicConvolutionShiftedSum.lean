@@ -99,18 +99,35 @@ private theorem divisor_set_of_small_monic {f : P} (hf : f.Monic) (hdeg : f.natD
     · exact ⟨monic_X_add_C _, hd⟩
     · exact ⟨hf, hd⟩
 
--- Positive-degree evaluation needs the summation bodies: the public evaluations only cover
--- degree zero or empty ranges. Keep the explicit unfoldings in these private calculations.
-private theorem conv_one_eq_card {f : P} (hf : f.Monic) (hdeg : f.natDegree ≤ 2) :
-    monicDirichletConv (fun _ => 1) (fun _ => 1) f = (smallDivisors f).card := by
-  rw [monicDirichletConv, divisor_set_of_small_monic hf hdeg]
-  simp [finsum_mem_finset_eq_sum]
+-- The public API evaluates the unit and empty-range cases, but not these positive-degree
+-- sums. This is the only definition-aware step: convert each range to a finite sum so the
+-- regression below can count the terms without unfolding any imported definitions.
+private theorem positive_degree_evaluations :
+    (∀ {f : P}, f.Monic → f.natDegree ≤ 2 →
+      monicDirichletConv (fun _ => 1) (fun _ => 1) f = (smallDivisors f).card) ∧
+    (∀ s : Finset P, {g : P | g.Monic ∧ (g.natDegree : ℤ) ≤ 1} = (s : Set P) →
+      monicConvPartialSum (fun _ : P => 1) (fun _ => 1) 1 =
+        ∑ g ∈ s, monicDirichletConv (fun _ => 1) (fun _ => 1) g) ∧
+    (∀ s : Finset P, {g : P | g.Monic ∧ (X : P).natDegree + g.natDegree ≤ 2} = (s : Set P) →
+      monicConvShiftedSum (fun _ : P => 1) (fun _ => 1) X 2 =
+        ∑ g ∈ s, monicDirichletConv (fun _ => 1) (fun _ => 1) (X * g)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro f hf hdeg
+    rw [monicDirichletConv, divisor_set_of_small_monic hf hdeg]
+    simp [finsum_mem_finset_eq_sum]
+  · intro s hs
+    rw [monicConvPartialSum, hs]
+    simp only [Finset.mem_coe, finsum_mem_finset_eq_sum]
+  · intro s hs
+    rw [monicConvShiftedSum, hs]
+    simp only [Finset.mem_coe, finsum_mem_finset_eq_sum]
 
 -- For the three shifts 1, X, X+1, the monic divisor counts are 2, 3, and 4.
 -- The unshifted partial sum at degree one has counts 1, 2, and 2.
 private theorem concrete_values :
     monicConvShiftedSum (fun _ : P => 1) (fun _ => 1) X 2 = 9 ∧ divisorSum X 2 = 9 := by
   classical
+  obtain ⟨conv_one_eq_card, partial_eq_sum, shifted_eq_sum⟩ := positive_degree_evaluations
   have hmY : (Y : P).Monic := monic_X_add_C _
   have hdY : (Y : P).natDegree = 1 := natDegree_X_add_C _
   have hXY : (X : P) ≠ Y := by
@@ -184,13 +201,11 @@ private theorem concrete_values :
     simp only [Finset.mem_coe, Set.mem_ofPred_eq, ← hmonics]
     exact and_congr_right fun _ => by omega
   have vS : monicConvShiftedSum (fun _ : P => 1) (fun _ => 1) X 2 = 9 := by
-    rw [monicConvShiftedSum, hshift]
-    simp only [Finset.mem_coe, finsum_mem_finset_eq_sum]
+    rw [shifted_eq_sum s hshift]
     change (∑ g ∈ s, conv (X * g)) = 9
     norm_num [s, Finset.sum_insert, h1X, h1Y, hXY, vX, vXX, vXY]
   have vD : monicConvPartialSum (fun _ : P => 1) (fun _ => 1) 1 = 5 := by
-    rw [monicConvPartialSum, hpartial]
-    simp only [Finset.mem_coe, finsum_mem_finset_eq_sum]
+    rw [partial_eq_sum s hpartial]
     change (∑ g ∈ s, conv g) = 5
     norm_num [s, Finset.sum_insert, h1X, h1Y, hXY, v1, vX, vY]
   refine ⟨vS, ?_⟩
