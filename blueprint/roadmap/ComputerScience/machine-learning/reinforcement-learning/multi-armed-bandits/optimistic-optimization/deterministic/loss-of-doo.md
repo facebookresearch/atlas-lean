@@ -84,6 +84,8 @@ $$
 ## Proof depends on
 
 - [Number of near-optimal cells at a given depth](../number-of-near-optimal-cells.md)
+- [An exploration tree is finite](../exploration-trees-are-finite.md)
+- [Number of expanded nodes of an exploration tree](../number-of-expanded-nodes.md)
 - [Counting through a map that is injective on a finite set](../../../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card-le-card-of-inj-on.md)
 - [Cardinality of a union of two finite sets](../../../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card-union-le.md)
 - [Sum over the empty range](../../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-range-zero.md)
