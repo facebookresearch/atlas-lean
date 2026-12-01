@@ -20,7 +20,7 @@ with a constant $b>0$; the pressure is normalized to have zero mean. The nutrien
 - (A2) $m,n$ are continuous on $\mathbb R$ with $m_0\le m\le m_1$ and $n_0\le n\le n_1$ for positive constants $m_0,m_1,n_0,n_1$.
 - (A3) $\Gamma_\varphi=\Lambda_\varphi(\varphi,\sigma)-\Theta_\varphi(\varphi,\sigma)\mu$ and $\mathcal S=\Lambda_S(\varphi,\sigma)-\Theta_S(\varphi,\sigma)\mu$, where $\Theta_\varphi,\Theta_S:\mathbb R^2\to\mathbb R$ are continuous and bounded with $\Theta_\varphi\ge0$, $\Lambda_\varphi,\Lambda_S$ are continuous, and $|\Theta_i|\le R_0$, $|\Lambda_i(\varphi,\sigma)|\le R_0(1+|\varphi|+|\sigma|)$ for $i\in\{\varphi,S\}$.
 - (A4) $\Gamma_{\boldsymbol v}\in L^4(0,T;L^2_0)$ is prescribed (mean zero, as $\boldsymbol v\cdot\boldsymbol n=0$ forces).
-- (A5) $\Psi\in C^2(\mathbb R)$ is non-negative with $\Psi(t)\ge R_1|t|^2-R_2$, and either (1) $\Psi(t)\le R_3(1+|t|^2)$, $\Psi'(t)\le R_4(1+|t|)$, $\Psi''(t)\le R_4$, or (2) $R_0\ge\Theta_\varphi\ge R_5>0$ and $\Psi''(t)\le R_6(1+|t|^q)$ for some $q\in[0,4)$; moreover $A>2\chi^2/(DR_1)$.
+- (A5) $\Psi\in C^2(\mathbb R)$ is non-negative with $\Psi(t)\ge R_1|t|^2-R_2$, and either (1) $\Psi(t)\le R_3(1+|t|^2)$, $|\Psi'(t)|\le R_4(1+|t|)$, $|\Psi''(t)|\le R_4$, or (2) $R_0\ge\Theta_\varphi\ge R_5>0$ and $|\Psi''(t)|\le R_6(1+|t|^q)$ for some $q\in[0,4)$; moreover $A>2\chi^2/(DR_1)$.
 - (A6) $\sigma_\infty\in L^2(0,T;L^2(\partial\Omega))$, $\sigma_0\in L^2$, $\varphi_0\in H^1$.
 
 Here $R_0,\dots,R_6$ are positive constants.
@@ -33,7 +33,7 @@ $$p \in L^{8/5}(H^1\cap L^2_0)\cap L^{8/7}(H^2), \qquad \boldsymbol v \in L^2(\b
 
 all on $(0,T)$, and it satisfies the estimate
 
-$$\begin{aligned}&\|\varphi\|_{L^\infty(H^1)\cap L^2(H^3)\cap W^{1,8/5}((H^1)^*)}+\|\sigma\|_{L^\infty(L^2)\cap W^{1,5/4}((W^{1,5})^*)\cap L^2(H^1)}+\|\mu\|_{L^2(H^1)}+b^{1/2}\|\sigma\|_{L^2(L^2(\partial\Omega))}\\&\quad+\|p\|_{L^{8/5}(H^1)\cap L^{8/7}(H^2)}+K^{-1/2}\|\boldsymbol v\|_{L^2(\boldsymbol L^2)\cap L^{8/7}(\boldsymbol H^1)}+\|\operatorname{div}(\varphi\boldsymbol v)\|_{L^{8/5}((H^1)^*)}+\|\operatorname{div}(\sigma\boldsymbol v)\|_{L^{5/4}((W^{1,5})^*)}\le C,\end{aligned}$$
+$$\begin{aligned}&\|\varphi\|_{L^\infty(H^1)\cap L^2(H^3)\cap W^{1,8/5}((H^1)^*)}+\|\sigma\|_{L^\infty(L^2)\cap W^{1,5/4}((W^{1,5})^*)\cap L^2(H^1)}+\|\mu\|_{L^2(H^1)}+b^{1/2}\|\sigma\|_{L^2(L^2(\partial\Omega))}\\&\quad+\|p\|_{L^{8/5}(H^1)\cap L^{8/7}(H^2)}+K^{-1/2}\Big(\|\boldsymbol v\|_{L^2(\boldsymbol L^2)\cap L^{8/7}(\boldsymbol H^1)}+\|\operatorname{div}(\varphi\boldsymbol v)\|_{L^{8/5}((H^1)^*)}+\|\operatorname{div}(\sigma\boldsymbol v)\|_{L^{5/4}((W^{1,5})^*)}\Big)\le C,\end{aligned}$$
 
 where $C$ does not depend on the solution, is uniformly bounded for $b,\chi\in(0,1]$, and is also uniformly bounded for $K\in(0,1]$ when $\Gamma_{\boldsymbol v}=0$.
 
