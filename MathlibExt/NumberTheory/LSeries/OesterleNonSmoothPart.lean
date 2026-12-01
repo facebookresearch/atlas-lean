@@ -31,19 +31,23 @@ open Complex PowerSeries
 noncomputable def smoothPart (N : ℕ) (F : ℕ → ℂ) (n : ℕ) : ℂ :=
   if n ∈ N.smoothNumbers then F n else 0
 
--- Cutting local data at the primes `≥ N` restricts `ofLocal` to the `N`-smooth numbers.
-lemma ofLocal_eq_smoothPart {e e' : ℕ → ℕ → ℂ} {N : ℕ} (h1 : ∀ q < N, ∀ k, e' q k = e q k)
-    (h2 : ∀ q, N ≤ q → ∀ k, 1 ≤ k → e' q k = 0) : ofLocal e' = smoothPart N (ofLocal e) := by
+-- Cutting local data at the primes `≥ N` restricts `ofPrimePowerValues` to the `N`-smooth numbers.
+lemma ofPrimePowerValues_eq_smoothPart {e e' : ℕ → ℕ → ℂ} {N : ℕ}
+    (h1 : ∀ q < N, ∀ k, e' q k = e q k) (h2 : ∀ q, N ≤ q → ∀ k, 1 ≤ k → e' q k = 0) :
+    ⇑(ArithmeticFunction.ofPrimePowerValues e') =
+      smoothPart N (ArithmeticFunction.ofPrimePowerValues e) := by
   funext n
-  simp only [ofLocal, smoothPart]
+  simp only [smoothPart]
   rcases eq_or_ne n 0 with rfl | hn
   · simp
+  rw [ArithmeticFunction.ofPrimePowerValues_apply_of_ne_zero e' hn]
   by_cases hs : n ∈ N.smoothNumbers
-  · simp only [hn, hs, ↓reduceIte]
+  · simp only [hs, ↓reduceIte]
+    rw [ArithmeticFunction.ofPrimePowerValues_apply_of_ne_zero e hn]
     refine Finsupp.prod_congr fun q hq => h1 q ?_ _
     rw [Nat.support_factorization] at hq
     exact (Nat.mem_smoothNumbers.1 hs).2 q (Nat.mem_primeFactors_iff_mem_primeFactorsList.1 hq)
-  · simp only [hn, hs, ↓reduceIte]
+  · simp only [hs, ↓reduceIte]
     rw [Nat.mem_smoothNumbers, not_and, not_forall] at hs
     obtain ⟨q, hq⟩ := hs hn
     rw [not_imp, not_lt] at hq
@@ -105,14 +109,16 @@ theorem lSeries_sub_partialEuler_eq_lSeries_nonSmooth {g α β α' β' : ℕ →
     · simpa [cut, h] using hC2 p hp
     · simp [cut, h]
   -- the convolution of the cut local data is the smooth part of the convolution
-  have hlin : ∀ a : ℕ → ℂ, ofLocal (linLocal (cut a)) = smoothPart N (ofLocal (linLocal a)) :=
-    fun a => ofLocal_eq_smoothPart (fun q hq k => by simp [linLocal, cut, hq])
+  have hlin : ∀ a : ℕ → ℂ, ⇑(ArithmeticFunction.ofPrimePowerValues (linLocal (cut a))) =
+      smoothPart N (ArithmeticFunction.ofPrimePowerValues (linLocal a)) :=
+    fun a => ofPrimePowerValues_eq_smoothPart (fun q hq k => by simp [linLocal, cut, hq])
       (fun q hq k hk => by
         simp only [linLocal, cut, not_lt.2 hq, ↓reduceIte, map_zero, zero_mul, add_zero,
           coeff_one]
         simp [show k ≠ 0 by omega])
-  have hgeom : ∀ a : ℕ → ℂ, ofLocal (geomLocal (cut a)) = smoothPart N (ofLocal (geomLocal a)) :=
-    fun a => ofLocal_eq_smoothPart (fun q hq k => by simp [geomLocal, cut, hq])
+  have hgeom : ∀ a : ℕ → ℂ, ⇑(ArithmeticFunction.ofPrimePowerValues (geomLocal (cut a))) =
+      smoothPart N (ArithmeticFunction.ofPrimePowerValues (geomLocal a)) :=
+    fun a => ofPrimePowerValues_eq_smoothPart (fun q hq k => by simp [geomLocal, cut, hq])
       (fun q hq k hk => by
         simp only [geomLocal, cut, not_lt.2 hq, ↓reduceIte, neg_zero]
         exact zero_pow (by omega))
