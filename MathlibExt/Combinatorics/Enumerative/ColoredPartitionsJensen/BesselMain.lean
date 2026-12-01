@@ -189,9 +189,7 @@ noncomputable def bN (a : ℝ) (j : ℕ) (z : ℝ) : ℝ :=
 `N_j(z) = bN a j z = ∫_0^2 s^j (s(2 − s))^a e^{−zs} ds`. -/
 noncomputable def bM (a : ℝ) (j : ℕ) (z : ℝ) : ℝ := bN a j z / bN a 0 z
 
-/-- **The Bessel-type integral** `∫_{−1}^{1} (1 − t²)^a e^{zt} dt`. For `a > −1`, `a = ν − 1/2`,
-and `z > 0`, this equals `√π Γ(ν + 1/2) (z/2)^{−ν} I_ν(z)` (with continuous limit
-`∫_{−1}^{1} (1 − t²)^a dt` at `z = 0`, e.g. `2` at `a = 0, z = 0`). -/
+/-- **The Bessel-type integral** `∫_{−1}^{1} (1 − t²)^a e^{zt} dt`. -/
 noncomputable def besselInt (a z : ℝ) : ℝ := ∫ t in (-1 : ℝ)..1, (1 - t ^ 2) ^ a * Real.exp (z * t)
 
 section Moments

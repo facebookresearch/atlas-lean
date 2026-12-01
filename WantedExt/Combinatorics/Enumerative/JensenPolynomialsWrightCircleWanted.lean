@@ -13,6 +13,7 @@ public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import MathlibExt.Analysis.SpecialFunctions.Gamma.TwistedDigamma
+public import MathlibExt.Combinatorics.Enumerative.ColoredPartitionsJensen
 public import MathlibExt.Combinatorics.Enumerative.JensenHyperbolicity
 
 /-! # Jensen polynomials of coefficients from Wright's circle method

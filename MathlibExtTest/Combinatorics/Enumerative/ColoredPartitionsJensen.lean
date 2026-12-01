@@ -174,3 +174,145 @@ example : HasLogRatioExpansion (fun n : ℕ => (n : ℝ) + 1) 2 := by
           ≤ ((j : ℝ) / u n) ^ 3 / 3 := by linarith
         _ = (j : ℝ) ^ 3 / 3 * (1 / u n ^ 3) := by field_simp
     exact hbound.trans_isLittleO ho3
+
+private lemma card_partition_two : Fintype.card (Nat.Partition 2) = 2 := by
+  let p1 : Nat.Partition 2 := ⟨{2}, by decide, by decide⟩
+  let p2 : Nat.Partition 2 := ⟨{1, 1}, by decide, by decide⟩
+  have huniv : (Finset.univ : Finset (Nat.Partition 2)) = {p1, p2} := by
+    ext q
+    simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
+    by_cases h2 : (2 : ℕ) ∈ q.parts
+    · left
+      apply Nat.Partition.ext
+      obtain ⟨s, hs⟩ := Multiset.exists_cons_of_mem h2
+      have hsum : s.sum = 0 := by
+        have := q.parts_sum
+        rw [hs, Multiset.sum_cons] at this
+        omega
+      have hs0 : s = 0 := by
+        by_contra hne
+        obtain ⟨x, hx⟩ := Multiset.exists_mem_of_ne_zero hne
+        have hxpos : 0 < x := q.parts_pos (hs ▸ Multiset.mem_cons_of_mem hx)
+        have hle : x ≤ s.sum := Multiset.le_sum_of_mem hx
+        omega
+      simp [p1, hs, hs0]
+    · right
+      apply Nat.Partition.ext
+      have hall : ∀ x ∈ q.parts, x = 1 := by
+        intro x hx
+        have hpos : 0 < x := q.parts_pos hx
+        have hle : x ≤ 2 := q.parts_sum ▸ Multiset.le_sum_of_mem hx
+        have hne2 : x ≠ 2 := fun h => h2 (h ▸ hx)
+        omega
+      have hrep := Multiset.eq_replicate_card.mpr hall
+      have hcard : q.parts.card = 2 := by
+        have := congrArg Multiset.sum hrep
+        rw [q.parts_sum, Multiset.sum_replicate, smul_eq_mul, mul_one] at this
+        exact this.symm
+      rw [hrep, hcard]
+      decide
+  rw [← Finset.card_univ, huniv, Finset.card_pair]
+  intro h
+  have := congrArg (fun p : Nat.Partition 2 => Multiset.count 2 p.parts) h
+  simp [p1, p2] at this
+
+private lemma card_partition_three : Fintype.card (Nat.Partition 3) = 3 := by
+  let p1 : Nat.Partition 3 := ⟨{3}, by decide, by decide⟩
+  let p2 : Nat.Partition 3 := ⟨{2, 1}, by decide, by decide⟩
+  let p3 : Nat.Partition 3 := ⟨{1, 1, 1}, by decide, by decide⟩
+  have huniv : (Finset.univ : Finset (Nat.Partition 3)) = {p1, p2, p3} := by
+    ext q
+    simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
+    by_cases h3 : (3 : ℕ) ∈ q.parts
+    · left
+      apply Nat.Partition.ext
+      obtain ⟨s, hs⟩ := Multiset.exists_cons_of_mem h3
+      have hsum : s.sum = 0 := by
+        have := q.parts_sum
+        rw [hs, Multiset.sum_cons] at this
+        omega
+      have hs0 : s = 0 := by
+        by_contra hne
+        obtain ⟨x, hx⟩ := Multiset.exists_mem_of_ne_zero hne
+        have hxpos : 0 < x := q.parts_pos (hs ▸ Multiset.mem_cons_of_mem hx)
+        have hle : x ≤ s.sum := Multiset.le_sum_of_mem hx
+        omega
+      simp [p1, hs, hs0]
+    · by_cases h2 : (2 : ℕ) ∈ q.parts
+      · right; left
+        apply Nat.Partition.ext
+        obtain ⟨s, hs⟩ := Multiset.exists_cons_of_mem h2
+        have hsum : s.sum = 1 := by
+          have := q.parts_sum
+          rw [hs, Multiset.sum_cons] at this
+          omega
+        have hall : ∀ x ∈ s, x = 1 := by
+          intro x hx
+          have hpos : 0 < x := q.parts_pos (hs ▸ Multiset.mem_cons_of_mem hx)
+          have hle : x ≤ s.sum := Multiset.le_sum_of_mem hx
+          omega
+        have hrep := Multiset.eq_replicate_card.mpr hall
+        have hcard : s.card = 1 := by
+          have := congrArg Multiset.sum hrep
+          rw [hsum, Multiset.sum_replicate, smul_eq_mul, mul_one] at this
+          exact this.symm
+        rw [hs, hrep, hcard]
+        decide
+      · right; right
+        apply Nat.Partition.ext
+        have hall : ∀ x ∈ q.parts, x = 1 := by
+          intro x hx
+          have hpos : 0 < x := q.parts_pos hx
+          have hle : x ≤ 3 := q.parts_sum ▸ Multiset.le_sum_of_mem hx
+          have hne3 : x ≠ 3 := fun h => h3 (h ▸ hx)
+          have hne2 : x ≠ 2 := fun h => h2 (h ▸ hx)
+          omega
+        have hrep := Multiset.eq_replicate_card.mpr hall
+        have hcard : q.parts.card = 3 := by
+          have := congrArg Multiset.sum hrep
+          rw [q.parts_sum, Multiset.sum_replicate, smul_eq_mul, mul_one] at this
+          exact this.symm
+        rw [hrep, hcard]
+        decide
+  rw [← Finset.card_univ, huniv, Finset.card_insert_of_notMem, Finset.card_pair]
+  · intro h
+    have := congrArg (fun p : Nat.Partition 3 => Multiset.count 2 p.parts) h
+    simp [p2, p3] at this
+  · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+    refine ⟨?_, ?_⟩
+    · intro h
+      have := congrArg (fun p : Nat.Partition 3 => Multiset.count 3 p.parts) h
+      simp [p1, p2] at this
+    · intro h
+      have := congrArg (fun p : Nat.Partition 3 => Multiset.count 3 p.parts) h
+      simp [p1, p3] at this
+
+-- Concrete numerical check of the `r`-colored partition count: `C_2(3) = 10`
+-- (`p(0)p(3) + p(1)p(2) + p(2)p(1) + p(3)p(0) = 1·3 + 1·2 + 2·1 + 3·1 = 10`).
+example : cnt 2 3 = 10 := by
+  have hsum : cnt 2 3 = ∑ a ∈ Finset.range 4,
+      Fintype.card (Nat.Partition a) * Fintype.card (Nat.Partition (3 - a)) := by
+    unfold cnt
+    refine Finset.sum_bij (fun x _ => x 0) ?_ ?_ ?_ ?_
+    · intro x hx
+      rw [Finset.Nat.mem_antidiagonalTuple, Fin.sum_univ_two] at hx
+      rw [Finset.mem_range]
+      omega
+    · intro x hx y hy hxy
+      rw [Finset.Nat.mem_antidiagonalTuple, Fin.sum_univ_two] at hx hy
+      ext i
+      fin_cases i
+      · exact hxy
+      · dsimp; omega
+    · intro a ha
+      rw [Finset.mem_range] at ha
+      refine ⟨![a, 3 - a], ?_, rfl⟩
+      rw [Finset.Nat.mem_antidiagonalTuple, Fin.sum_univ_two]
+      simp; omega
+    · intro x hx
+      rw [Finset.Nat.mem_antidiagonalTuple, Fin.sum_univ_two] at hx
+      rw [Fin.prod_univ_two, show x 1 = 3 - x 0 by omega]
+  rw [hsum, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
+    Finset.sum_range_one]
+  simp only [Nat.sub_zero, show 3 - 1 = 2 by decide, show 3 - 2 = 1 by decide, Nat.sub_self,
+    Fintype.card_unique, card_partition_two, card_partition_three]

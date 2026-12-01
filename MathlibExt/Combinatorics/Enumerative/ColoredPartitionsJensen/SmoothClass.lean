@@ -406,12 +406,7 @@ private theorem exists_lower_log_ratio_of_InS {α : ℕ → ℝ} {d : ℕ} (hd :
 /-- **Real-rootedness from a model in `S_β`.** Let `d ≥ 1`, `0 < β ≤ 1`, `c > 0`, `α(n) > 0`
 eventually, and `Λ ∈ S_β` to order `d` with `Λ''(x) ≤ −c x^{β−2}` for large `x`. If
 `log α(n) − Λ(n) = o(n^{(β−2)d/2})`, then eventually the degree-`d` Jensen polynomials of `α` have
-as many real roots, with multiplicity, as their degree.
-
-Note that at the endpoint `β = 1`, the hypotheses are vacuous for `d ≥ 2`: `InS 1 d Λ` bounds
-`|Λ'(x)| ≤ C` on a tail, while `Λ''(x) ≤ −c / x` forces `Λ'(x) + c log x` to be nonincreasing on a
-tail, contradicting boundedness of `Λ'`. For `d = 1`, however, `InS 1 1 Λ` only constrains `Λ` and
-`Λ'`, and linear Jensen polynomials are automatically real-rooted. -/
+as many real roots, with multiplicity, as their degree. -/
 theorem eventually_card_roots_of_InS {α : ℕ → ℝ} {d : ℕ} (hd : 1 ≤ d)
     (hα : ∀ᶠ n in atTop, 0 < α n)
     {Λ : ℝ → ℝ} {β c : ℝ} (hΛ : InS β d Λ) (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hc : 0 < c)
