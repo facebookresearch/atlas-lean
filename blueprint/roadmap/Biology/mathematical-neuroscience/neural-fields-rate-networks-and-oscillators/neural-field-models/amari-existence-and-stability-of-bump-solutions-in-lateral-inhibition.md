@@ -10,8 +10,8 @@ and the bump is then $u_a$ (Oleynik, Ponosov and Wyller, Theorem 2.3; since $u_a
 
 ## Depends on
 
-- [Necessary condition and bump profile](../amari-neural-field-bump-solutions/bump-condition-and-profile.md)
-- [Amari's stability criterion for bump widths](../amari-neural-field-bump-solutions/width-stability.md)
+- [Necessary condition and bump profile](../../amari-neural-field-bump-solutions/bump-condition-and-profile.md)
+- [Amari's stability criterion for bump widths](../../amari-neural-field-bump-solutions/width-stability.md)
 
 ## Expansion
 

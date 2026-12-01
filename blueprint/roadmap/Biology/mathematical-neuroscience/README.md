@@ -20,7 +20,6 @@ Models of excitable membranes and neurons: the Nernst potential and passive cabl
 - [Coupled biological oscillators](coupled-oscillators/README.md)
 - [Hopfield networks](hopfield-networks/README.md)
 - [Excitable membrane models](excitable-membrane-models/README.md)
-- [Neural field models](neural-field-models/README.md)
 - [Neural coding](neural-coding/README.md)
 
 - [Neural fields, rate networks and oscillators](neural-fields-rate-networks-and-oscillators/README.md)
