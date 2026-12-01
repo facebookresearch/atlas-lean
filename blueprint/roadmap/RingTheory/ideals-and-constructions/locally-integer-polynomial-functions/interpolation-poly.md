@@ -7,4 +7,4 @@ degree less than $|X|$ such that $f_X(x) = f(x)$ for every $x \in X$.
 
 ## Sources
 
-- Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025), Article A41, Section 1 and Definition 3.
+- Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025), Article A41, Section 1 and Definition 2.
