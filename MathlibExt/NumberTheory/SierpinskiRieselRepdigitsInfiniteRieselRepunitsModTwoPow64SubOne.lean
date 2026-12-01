@@ -13,6 +13,7 @@ public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Algebra.GCDMonoid.Finset
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import MathlibExt.NumberTheory.PrimitiveDivisor
+public import MathlibExt.NumberTheory.RepunitLemmas
 public import MathlibExt.NumberTheory.RieselRepdigit101
 public import MathlibExt.NumberTheory.SierpinskiRepinteger18107
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -53,23 +54,6 @@ private theorem repunit_mul_sub {b t : ℕ} (hb2 : 2 ≤ b) :
   simp only [repstring, Nat.digits_of_lt b 1 (by decide) (by omega),
     List.length_singleton, zero_add, one_mul, pow_one]
   exact Nat.div_mul_cancel (Nat.sub_one_dvd_pow_sub_one b t)
-
-/-- **Geometric sum for a repunit.** For a natural base $b \ge 2$ and any natural length $t$,
-`repstring b 1 0 t` is the sum of $b^i$ over $0 \le i < t$. -/
-public theorem _root_.MetaMathlibExt.repunit_eq_sum {b t : ℕ} (hb2 : 2 ≤ b) :
-    repstring b 1 0 t = ∑ i ∈ Finset.range t, b ^ i := by
-  simp only [repstring, Nat.digits_of_lt b 1 (by decide) (by omega),
-    List.length_singleton, zero_add, one_mul, pow_one]
-  exact (Nat.geomSum_eq hb2 t).symm
-
-/-- **A repunit is at least its length.** For a natural base $b \ge 2$ and any natural length $t$,
-we have $t \le \operatorname{repstring}(b, 1, 0, t)$. -/
-public theorem _root_.MetaMathlibExt.repunit_ge_length {b t : ℕ} (hb2 : 2 ≤ b) :
-    t ≤ repstring b 1 0 t := by
-  rw [repunit_eq_sum hb2]
-  calc t = ∑ i ∈ Finset.range t, 1 := by simp [Finset.sum_const, Finset.card_range]
-    _ ≤ ∑ i ∈ Finset.range t, b ^ i :=
-      Finset.sum_le_sum (fun i _ => Nat.one_le_pow i b (by omega))
 
 private theorem modeq_of_cover {n m r : ℕ} (hcase : n % 64 % m = r) (hdiv : m ∣ 64)
     (hrm : r < m) : n ≡ r [MOD m] := by
