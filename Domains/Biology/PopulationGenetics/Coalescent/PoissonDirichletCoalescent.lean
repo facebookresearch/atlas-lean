@@ -14,9 +14,9 @@ public import Mathlib.RingTheory.Polynomial.Pochhammer
 /-!
 # The Poisson–Dirichlet(α, 0)-coalescent
 
-For `0 < α < 1`, the **Poisson–Dirichlet(α, 0)-coalescent** (Schweinsberg 2003; Eldon 2026,
-Definition 2.6) is the discrete-time Ξ-coalescent with Ξ-measure `(x, x) F_α(dx)` and no atom at
-zero, where `F_α` is the Poisson–Dirichlet(α, 0) law of a ranked mass partition
+For `0 < α < 1`, the **Poisson–Dirichlet(α, 0)-coalescent** (Schweinsberg 2003, Theorem 4(d);
+Eldon 2026, Definition 2.6) is the discrete-time Ξ-coalescent with Ξ-measure `(x, x) F_α(dx)`
+and no atom at zero, where `F_α` is the Poisson–Dirichlet(α, 0) law of a ranked mass partition
 `x = (x_1, x_2, …)` with `∑ x_j = 1` and `(x, x) = ∑ x_j ^ 2`. In each step a mass partition `x`
 is drawn from `F_α`, each block of the current partition picks the part `j` with probability
 `x_j`, independently, and the blocks that pick the same part merge. From `b` blocks, a given
@@ -28,8 +28,9 @@ collision that merges `r` groups of `k_1, …, k_r ≥ 2` blocks and leaves the 
 where `(y)_m = y (y - 1) ⋯ (y - m + 1)` is the falling factorial (`descPochhammer`), so that
 `(k - 1 - α)_{k - 1} = (1 - α) (2 - α) ⋯ (k - 1 - α)` and `p_{2; 2; 0} = 1 - α`. It is Pitman's
 exchangeable partition probability function of PD(α, 0) at the block sizes `k_1, …, k_r` and `s`
-ones (Pitman 1995, Proposition 9; Eldon 2026, § 5.1): the probability that the `b` blocks fall
-into the parts as the collision prescribes.
+ones (Pitman 1995, Proposition 9; Schweinsberg 2003, Eq. (73), and Eq. (78) for `s = 0`; Eldon
+2026, § 5.1): the probability that the `b` blocks fall into the parts as the collision
+prescribes.
 
 On the partitions of a sample of `n` genes (`PartitionCoalescent.SamplePartition n`), a collision
 takes `π` to a coarsening `π'`: each block `B` of `π'` is the union of the `mergedCount π B`
@@ -41,9 +42,12 @@ merges, the formula gives `α ^ (b - 1)` (`transitionMatrix_self`), the probabil
 blocks pick `b` distinct parts. The entries are nonnegative for `0 ≤ α ≤ 1`
 (`transitionMatrix_nonneg`), and `0` from `π` to a partition that does not coarsen it.
 
-Eldon (2026, Remark 2.7) records the factor `(k_i - α)_{k_i}` in place of
-`(k_i - 1 - α)_{k_i - 1}` in Schweinsberg (2003, Eq. (13)), which would give `p_{2; 2; 0} =
-(2 - α) (1 - α)`; the factor here is Eldon's Eq. (12), which he derives from Pitman's formula.
+Schweinsberg (2003) identifies `p_{b; k_1, …, k_r; s}` with this function (Eqs. (73) and (78)
+and the first equality of Eq. (79)), and finds `p_{2; 2; 0} = 1 - α` (p. 137). His Eqs. (13) and
+(79) print the factor `(k_i - α)_{k_i} = (1 - α) ⋯ (k_i - α)` in place of
+`(k_i - 1 - α)_{k_i - 1}`, a misprint (Eldon 2026, Remark 2.7, records the form of Eq. (13)): it
+would give `p_{2; 2; 0} = (2 - α) (1 - α)`, which exceeds `1` for small `α`. The factor here is
+that of Schweinsberg's Eqs. (73) and (78) and of Eldon's Eq. (12).
 
 ## Main definitions
 
@@ -59,7 +63,7 @@ Eldon (2026, Remark 2.7) records the factor `(k_i - α)_{k_i}` in place of
 ## References
 
 * J. Schweinsberg, "Coalescent processes obtained from supercritical Galton–Watson processes",
-  Stochastic Process. Appl. 106 (2003), 107–139.
+  Stochastic Process. Appl. 106 (2003), 107–139, Theorem 4(d) and Eqs. (73), (78) and (79).
 * J. Pitman, "Exchangeable and partially exchangeable random partitions", Probab. Theory
   Related Fields 102 (1995), 145–158, Proposition 9.
 * B. Eldon, "Gene genealogies in haploid populations evolving according to sweepstakes
@@ -84,11 +88,11 @@ def mergedCount (π : SamplePartition n) (B : Finset (Fin n)) : ℕ :=
   #{A ∈ π.parts | A ⊆ B}
 
 open scoped Classical in
-/-- **The transition matrix of the Poisson–Dirichlet(α, 0)-coalescent** (Schweinsberg 2003;
-Eldon 2026, Definition 2.6 and Eq. (12)) on the partitions of a sample of `n` genes. From a
-partition `π` with `b = #π.parts` blocks to a coarsening `π'`, whose blocks `B` each merge the
-`k_B = mergedCount π B` blocks of `π` they contain, the probability is Pitman's PD(α, 0)
-partition probability
+/-- **The transition matrix of the Poisson–Dirichlet(α, 0)-coalescent** (Schweinsberg 2003,
+Theorem 4(d) and Eqs. (73) and (78); Eldon 2026, Definition 2.6 and Eq. (12)) on the partitions
+of a sample of `n` genes. From a partition `π` with `b = #π.parts` blocks to a coarsening `π'`,
+whose blocks `B` each merge the `k_B = mergedCount π B` blocks of `π` they contain, the
+probability is Pitman's PD(α, 0) partition probability
 
 `α ^ (#π'.parts - 1) (#π'.parts - 1)! / (b - 1)! · ∏_{B ∈ π'} (k_B - 1 - α)_{k_B - 1}`,
 
@@ -98,10 +102,11 @@ merging `r` groups of `k_1, …, k_r ≥ 2` blocks and leaving `s` blocks untouc
 `p_{b; k_1, …, k_r; s} = α ^ (r + s - 1) (r + s - 1)! / (b - 1)! · ∏_i (k_i - 1 - α)_{k_i - 1}`;
 at `π' = π` it is `α ^ (b - 1)`, the probability that nothing merges (`transitionMatrix_self`).
 The entry is `0` when `π'` does not coarsen `π`. For `0 < α < 1` the entries are nonnegative
-(`transitionMatrix_nonneg`) and each row sums to `1`, by the normalisation of Pitman's partition
-probability function (Pitman 1995, Proposition 9), over the coarsenings of `π`, which correspond
-to the partitions of its `b` blocks. The formula is evaluated for every real `α` (with
-`0 - 1 = 0` in `ℕ` for the empty sample); it is the PD(α, 0)-coalescent for `0 < α < 1`. -/
+(`transitionMatrix_nonneg`), and each row sums to `1` by the normalisation of Pitman's partition
+probability function (Pitman 1995, Proposition 9) over the coarsenings of `π`, which correspond
+to the partitions of its `b` blocks; that row sum is not proved here (the tests check the rows of
+two and of three singletons). The formula is evaluated for every real `α` (with `0 - 1 = 0` in
+`ℕ` for the empty sample); it is the PD(α, 0)-coalescent for `0 < α < 1`. -/
 noncomputable def transitionMatrix (α : ℝ) (n : ℕ) :
     Matrix (SamplePartition n) (SamplePartition n) ℝ :=
   Matrix.of fun π π' =>

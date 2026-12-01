@@ -13,13 +13,16 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-!
-# Schweinsberg's supercritical sampling model
+# The supercritical sampling model
 
 In each generation, the `N` individuals of a haploid population independently produce numbers
 `X_1, …, X_N` of *potential offspring*, i.i.d. with a law `p` on `ℕ` (`offspringLaw p N`), and
 `S_N = X_1 + ⋯ + X_N`. If `S_N ≥ N`, then `N` of the potential offspring, sampled uniformly at
-random without replacement, form the next generation and the others perish; if `S_N < N`, the
-population is unchanged over the generation (Schweinsberg 2003; Eldon 2026, Definition 2.8).
+random without replacement, form the next generation and the others perish (Schweinsberg 2003,
+Section 1.3). If `S_N < N`, the population is unchanged over the generation (Eldon 2026,
+Definition 2.8). Schweinsberg leaves the family sizes arbitrary in that case (p. 113, after
+Eq. (10)): when `E X_1 > 1`, the event `S_N ≤ N` has probability at most `A ^ N` for some
+`A < 1` (his Lemma 5), and the choice does not affect his limit theorems.
 
 As a Cannings model (`Cannings.CanningsModel`), one generation is the law of the parent map
 `f : Fin N → Fin N`, child `c` descending from parent `f c`, with the children listed in
@@ -51,7 +54,7 @@ because the potential offspring numbers are i.i.d. (`sampleWeight_perm_comp`,
 ## References
 
 * J. Schweinsberg, "Coalescent processes obtained from supercritical Galton–Watson processes",
-  Stochastic Process. Appl. 106 (2003), 107–139.
+  Stochastic Process. Appl. 106 (2003), 107–139, Section 1.3 and Lemma 5.
 * B. Eldon, "Gene genealogies in haploid populations evolving according to sweepstakes
   reproduction", Bull. Math. Biol. 88 (2026), article 166; Definition 2.8 in the preprint
   arXiv:2601.09537v2.
@@ -200,11 +203,13 @@ theorem sampleWeight_perm_comp (x : Fin N → ℕ) (f : Fin N → Fin N) (σ : E
         (by simp only [Equiv.symm_apply_apply])
   simp only [sampleWeight, hsum, hprod, Equiv.comp_injective]
 
-/-- **Schweinsberg's supercritical sampling model** (Schweinsberg 2003; Eldon 2026,
-Definition 2.8) as a Cannings model: the `N` individuals have i.i.d. numbers of potential
-offspring with law `p` (`offspringLaw p N`); if they total at least `N`, then `N` of them sampled
-uniformly at random without replacement form the next generation, and otherwise the population
-is unchanged. One generation is the law of the parent map, with the children in uniformly random
+/-- **The supercritical sampling model** as a Cannings model: the `N` individuals have i.i.d.
+numbers of potential offspring with law `p` (`offspringLaw p N`); if they total at least `N`,
+then `N` of them sampled uniformly at random without replacement form the next generation
+(Schweinsberg 2003, Section 1.3), and otherwise the population is unchanged (Eldon 2026,
+Definition 2.8). Schweinsberg leaves the family sizes arbitrary in that case (p. 113, after
+Eq. (10)), which by his Lemma 5 does not affect his limit theorems when `E X_1 > 1`. One
+generation is the law of the parent map, with the children in uniformly random
 order: given the potential offspring numbers `x` the parent map is `f` with probability
 `sampleWeight x f`, so the parent map `f` has probability
 `∑' x, (∏ i, p (x i)) * sampleWeight x f` (`supercriticalSampling_law_apply`). The law is
