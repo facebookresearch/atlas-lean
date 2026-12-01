@@ -18,9 +18,9 @@ A `ℤ`-submodule `L` of a finite-dimensional real inner product space `E` is fu
 nonzero vectors have norm at least `1` (`Submodule.IsFullScale`). This file proves bounds, depending
 only on the dimension `n` of `E`, for full-scale lattices containing unit vectors:
 
-* `Finset.card_le_of_one_le_dist`: a set of points of norm at most `R` that are pairwise at distance
-  at least `1` has at most `InnerProductSpace.packingBound n R` elements. The proof sorts the
-  points by the integer parts of their coordinates in an orthonormal basis, scaled by `n + 1`.
+* `Finset.card_le_of_one_le_dist`: a finite set of points of norm at most `R` that are pairwise at
+  distance at least `1` has at most `InnerProductSpace.packingBound n R` elements. The proof sorts
+  the points by the integer parts of their coordinates in an orthonormal basis, scaled by `n + 1`.
 * `Submodule.exists_mem_span_int_norm_sub_le`: every vector of the real span of `m` vectors of norm
   at most `1` is within distance `m / 2` of their integer span.
 * `Submodule.IsFullScale.inv_lt_norm_sub_starProjection`: a lattice vector outside the span `W` of
@@ -58,16 +58,18 @@ norm at least `1`. -/
 def Submodule.IsFullScale (L : Submodule ℤ E) : Prop :=
   ∀ v ∈ L, v ≠ 0 → 1 ≤ ‖v‖
 
-/-- The bound `(2 ⌈(n + 1) R⌉₊ + 2) ^ n` on the number of points of norm at most `R` that are
-pairwise at distance at least `1` in an inner product space of dimension `n`. -/
+/-- The bound `(2 ⌈(n + 1) R⌉₊ + 2) ^ n` on the size of a finite set of points of norm at most `R`
+that are pairwise at distance at least `1` in a real inner product space of dimension `n`. -/
 def InnerProductSpace.packingBound (n : ℕ) (R : ℝ) : ℕ :=
   (2 * ⌈((n : ℝ) + 1) * R⌉₊ + 2) ^ n
 
+/-- `packingBound n R` is monotone in the radius `R`. -/
 theorem InnerProductSpace.packingBound_mono (n : ℕ) {R R' : ℝ} (h : R ≤ R') :
     packingBound n R ≤ packingBound n R' := by
   unfold packingBound
   gcongr
 
+/-- `packingBound n R` is positive. -/
 theorem InnerProductSpace.packingBound_pos (n : ℕ) (R : ℝ) : 0 < packingBound n R :=
   pow_pos (by omega) n
 
@@ -75,8 +77,8 @@ open InnerProductSpace (packingBound packingBound_mono packingBound_pos)
 
 /-! ### Packing -/
 
-/-- In an inner product space of dimension `n`, a set of points of norm at most `R`, pairwise at
-distance at least `1`, has at most `(2 ⌈(n + 1) R⌉₊ + 2) ^ n` elements. -/
+/-- In a real inner product space of dimension `n`, a finite set of points of norm at most `R`,
+pairwise at distance at least `1`, has at most `(2 ⌈(n + 1) R⌉₊ + 2) ^ n` elements. -/
 theorem Finset.card_le_of_one_le_dist (s : Finset E) {R : ℝ} (hR : ∀ x ∈ s, ‖x‖ ≤ R)
     (hs : ∀ x ∈ s, ∀ y ∈ s, x ≠ y → 1 ≤ dist x y) :
     s.card ≤ packingBound (finrank ℝ E) R := by
@@ -164,8 +166,8 @@ namespace Submodule.IsFullScale
 
 variable {L : Submodule ℤ E}
 
-/-- A full-scale lattice has at most `packingBound n R` vectors of norm at most `R`, in the form
-of a bound on injective families. -/
+/-- A full-scale lattice has at most `packingBound n R` vectors of norm at most `R`, where
+`n = finrank ℝ E` is the dimension of `E`, in the form of a bound on injective families. -/
 theorem card_le_packingBound (hL : L.IsFullScale) {m : ℕ} (f : Fin m → E)
     (hf : Function.Injective f) (hfL : ∀ k, f k ∈ L) {R : ℝ} (hR : ∀ k, ‖f k‖ ≤ R) :
     m ≤ packingBound (finrank ℝ E) R := by
@@ -181,9 +183,10 @@ theorem card_le_packingBound (hL : L.IsFullScale) {m : ℕ} (f : Fin m → E)
       exact hL _ (L.sub_mem (hfL k) (hfL l)) (sub_ne_zero.2 hkl))
   rwa [Finset.card_image_of_injective _ hf, Finset.card_univ, Fintype.card_fin] at h
 
-/-- A lattice vector `v` outside the span `W` of a finite family of lattice vectors of norm at
-most `1` has a component orthogonal to `W` of norm more than `1 / packingBound n (m / 2 + 1)`,
-where `m` is the size of the family. Otherwise the vectors `k • v`, reduced modulo the integer span
+/-- A vector `v` of a full-scale lattice `L` outside the span `W` of a finite family of vectors of
+`L` of norm at most `1` has a component orthogonal to `W` of norm more than
+`1 / packingBound n (m / 2 + 1)`, where `m` is the size of the family and `n = finrank ℝ E` is the
+dimension of `E`. Otherwise the vectors `k • v`, reduced modulo the integer span
 of the family, would give too many short lattice vectors. -/
 theorem inv_lt_norm_sub_starProjection (hL : L.IsFullScale) {J : Type*} [Fintype J] (w : J → E)
     (hwL : ∀ j, w j ∈ L) (hw : ∀ j, ‖w j‖ ≤ 1) {v : E} (hvL : v ∈ L)
@@ -252,7 +255,7 @@ theorem inv_lt_norm_sub_starProjection (hL : L.IsFullScale) {J : Type*} [Fintype
 
 /-- If `u` is a basis of `E` made of vectors of norm at most `1` of a full-scale lattice `L`, then
 for every `v ∈ L` some multiple `m • v` with `0 < m ≤ packingBound n (n / 2)` lies in the integer
-span of `u`. -/
+span of `u`, where `n = finrank ℝ E` is the dimension of `E`. -/
 theorem exists_pos_le_smul_mem_span (hL : L.IsFullScale) {ι : Type*} [Finite ι]
     (u : Basis ι ℝ E) (huL : ∀ i, u i ∈ L) (hu : ∀ i, ‖u i‖ ≤ 1) {v : E} (hvL : v ∈ L) :
     ∃ m : ℕ, 0 < m ∧ m ≤ packingBound (finrank ℝ E) (finrank ℝ E / 2) ∧
@@ -293,7 +296,8 @@ theorem exists_pos_le_smul_mem_span (hL : L.IsFullScale) {ι : Type*} [Finite ι
   exact Submodule.sub_mem _ (hz k) (hz l)
 
 /-- If `u` is a basis of `E` made of vectors of norm at most `1` of a full-scale lattice `L`, then
-`d • v` lies in the integer span of `u` for every `v ∈ L`, where `d = (packingBound n (n / 2))!`. -/
+`d • v` lies in the integer span of `u` for every `v ∈ L`, where `d = (packingBound n (n / 2))!`
+and `n = finrank ℝ E` is the dimension of `E`. -/
 theorem factorial_smul_mem_span (hL : L.IsFullScale) {ι : Type*} [Finite ι] (u : Basis ι ℝ E)
     (huL : ∀ i, u i ∈ L) (hu : ∀ i, ‖u i‖ ≤ 1) {v : E} (hvL : v ∈ L) :
     (packingBound (finrank ℝ E) (finrank ℝ E / 2)).factorial • v ∈
@@ -304,7 +308,8 @@ theorem factorial_smul_mem_span (hL : L.IsFullScale) {ι : Type*} [Finite ι] (u
   exact nsmul_mem hmv _
 
 /-- The coordinates of a vector `x` in a basis of `E` made of vectors of norm at most `1` of a
-full-scale lattice are at most `packingBound n (n / 2 + 1) * ‖x‖` in absolute value. -/
+full-scale lattice are at most `packingBound n (n / 2 + 1) * ‖x‖` in absolute value, where
+`n = finrank ℝ E` is the dimension of `E`. -/
 theorem abs_repr_le (hL : L.IsFullScale) {ι : Type*} [Finite ι]
     (u : Basis ι ℝ E) (huL : ∀ i, u i ∈ L) (hu : ∀ i, ‖u i‖ ≤ 1) (x : E) (i : ι) :
     |u.repr x i| ≤ packingBound (finrank ℝ E) (finrank ℝ E / 2 + 1) * ‖x‖ := by
@@ -352,9 +357,10 @@ theorem abs_repr_le (hL : L.IsFullScale) {ι : Type*} [Finite ι]
     _ ≤ C * ‖x‖ := by gcongr
 
 /-- If `u` is a basis of `E` made of vectors of norm at most `1` of a full-scale lattice `L`, and
-`A` is a linear map sending `L` into itself and each `u j` to a vector of norm at most `1`, then
-the entries of the matrix of `A` in the basis `u`, multiplied by `d = (packingBound n (n / 2))!`,
-are integers of absolute value at most `d * packingBound n (n / 2 + 1)`. -/
+`A` is a linear map sending `L` into itself and each `u j` to a vector of norm at most `1`, then the
+entries of the matrix of `A` in the basis `u`, multiplied by `d = (packingBound n (n / 2))!`, are
+integers of absolute value at most `d * packingBound n (n / 2 + 1)`, where `n = finrank ℝ E` is the
+dimension of `E`. -/
 theorem exists_int_eq_mul_repr (hL : L.IsFullScale) {ι : Type*} [Finite ι]
     (u : Basis ι ℝ E) (huL : ∀ i, u i ∈ L) (hu : ∀ i, ‖u i‖ ≤ 1) (A : E →ₗ[ℝ] E)
     (hAL : ∀ v ∈ L, A v ∈ L) (hA : ∀ j, ‖A (u j)‖ ≤ 1) (i j : ι) :
