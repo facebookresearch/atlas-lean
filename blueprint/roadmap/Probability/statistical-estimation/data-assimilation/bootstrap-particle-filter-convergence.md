@@ -10,7 +10,7 @@ $$(\mathcal{P}\pi)(dv) = \int p(u, dv)\, \pi(du), \qquad p(u, \cdot) = N(\Psi(u)
 
 and the *analysis* operator reweights by the likelihood $\ell_j(v) = \exp\bigl(-\tfrac12 |\Gamma^{-1/2}(y_{j+1} - h(v))|^2\bigr)$, $(\mathcal{A}_j \pi)(dv) = \ell_j(v)\,\pi(dv) / \int \ell_j\, d\pi$.
 
-The *bootstrap particle filter* with $N$ particles sets $\pi^N_0 = \pi_0$ and, for $j = 0, \dots, J-1$: draw $v^{(n)}_j \sim \pi^N_j$ i.i.d. for $n = 1, \dots, N$; propagate $\hat v^{(n)}_{j+1} = \Psi(v^{(n)}_j) + \xi^{(n)}_j$ with fresh i.i.d. $\xi^{(n)}_j \sim N(0, \Sigma)$; and set
+For an integer $N \ge 1$, the *bootstrap particle filter* sets $\pi^N_0 = \pi_0$ and, for $j = 0, \dots, J-1$: draw $v^{(n)}_j \sim \pi^N_j$ i.i.d. for $n = 1, \dots, N$; propagate $\hat v^{(n)}_{j+1} = \Psi(v^{(n)}_j) + \xi^{(n)}_j$ with fresh i.i.d. $\xi^{(n)}_j \sim N(0, \Sigma)$; and set
 
 $$\pi^N_{j+1} = \sum_{n=1}^N w^{(n)}_{j+1}\, \delta_{\hat v^{(n)}_{j+1}}, \qquad w^{(n)}_{j+1} = \frac{\ell_j(\hat v^{(n)}_{j+1})}{\sum_{m=1}^N \ell_j(\hat v^{(m)}_{j+1})}.$$
 
@@ -37,6 +37,7 @@ The constant grows exponentially in $J$ in this argument. For linear $\Psi$ and 
 ## Depends on
 
 - [Bayesian filtering equations](../../bayesian-statistics/bayesian-filtering-equations.md)
+- [Empirical measure of a sample](../../large-deviations/sanov-s-theorem/sample-empirical-measure.md), for the sampling operator $S^N$.
 
 ## Proof depends on
 

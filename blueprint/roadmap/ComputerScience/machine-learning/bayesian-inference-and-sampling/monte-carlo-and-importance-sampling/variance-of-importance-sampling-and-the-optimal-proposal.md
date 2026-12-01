@@ -1,6 +1,6 @@
 # Variance of importance sampling and the optimal proposal
 
-Let $p$ be a probability density on $D \subseteq \mathbb{R}^d$ (with $p = 0$ off $D$), let $f$ be a real function with $f p$ integrable, and let $\mu = \int_D f(x) p(x)\,dx$. Let $q$ be a probability density on $\mathbb{R}^d$ with $q(x) > 0$ whenever $f(x)p(x) \ne 0$, and let $Q = \{x : q(x) > 0\}$. The [importance sampling estimate](is-estimate.md) from $X_1, \dots, X_n$ independent with density $q$ is
+Let $p$ be a probability density on $D \subseteq \mathbb{R}^d$ (with $p = 0$ off $D$), let $f$ be a real function with $f p$ integrable, and let $\mu = \int_D f(x) p(x)\,dx$. Let $q$ be a probability density on $\mathbb{R}^d$ with $q(x) > 0$ whenever $f(x)p(x) \ne 0$, and let $Q = \{x : q(x) > 0\}$. For an integer $n \ge 1$, the [importance sampling estimate](is-estimate.md) from $X_1, \dots, X_n$ independent with density $q$ is
 
 $$\hat\mu_q = \frac1n \sum_{i=1}^n \frac{f(X_i)\, p(X_i)}{q(X_i)}.$$
 

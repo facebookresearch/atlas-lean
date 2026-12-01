@@ -4,7 +4,7 @@ Let $P$ be a square-integrable random variable whose mean $\mathbb{E}[P]$ is wan
 
 $$Y = \sum_{\ell=0}^L Y_\ell,$$
 
-where $Y_\ell$ are independent estimators of $\mathbb{E}[P_\ell - P_{\ell-1}]$, the estimator $Y_\ell$ being built from $N_\ell$ Monte Carlo samples, for instance the average of $N_\ell$ independent copies of $P_\ell - P_{\ell-1}$ with the fine and coarse approximations in each copy computed from the same underlying randomness. By telescoping, $\mathbb{E}[Y] = \mathbb{E}[P_L]$.
+where $Y_\ell$ are independent unbiased estimators of $\mathbb{E}[P_\ell - P_{\ell-1}]$, the estimator $Y_\ell$ being built from $N_\ell$ Monte Carlo samples, for instance the average of $N_\ell$ independent copies of $P_\ell - P_{\ell-1}$ with the fine and coarse approximations in each copy computed from the same underlying randomness. By telescoping, $\mathbb{E}[Y] = \mathbb{E}[P_L]$.
 
 **Theorem.** Suppose that for every level $\ell$ and every sample size $N_\ell \ge 1$ there is such an estimator $Y_\ell$, the estimators of different levels independent, and that there are constants $\alpha \ge \tfrac12$, $\beta > 0$ and $c_1, c_2, c_3 > 0$ such that for all $\ell$:
 
