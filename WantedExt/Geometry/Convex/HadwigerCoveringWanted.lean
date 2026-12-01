@@ -13,8 +13,8 @@ public import MathlibExt.Geometry.Convex.IlluminationInteriorCovering
 public import MathlibExt.Geometry.Convex.IlluminationInteriorEquivalence
 public import MathlibExt.Geometry.Convex.IlluminationUniformInteriorCovering
 public import MathlibExt.Geometry.Convex.UniformSymmetricExternalIllumination
-import Batteries.Util.ProofWanted
 public import MathlibExt.Geometry.Convex.IlluminationHomothetEquivalence
+import Batteries.Util.ProofWanted
 
 /-!
 # Known Hadwiger covering and illumination statements with unproved Lean payloads
@@ -67,17 +67,6 @@ arXiv:2404.00547v1, introduction. -/
 theorem_wanted lassak1984SymmetricExactValue :
   IsLeast {q : ℕ | UniformSymmetricInteriorTranslateBound 3 q} 8
 
-/-- **Directional and exterior-point illumination are equivalent.** Let $n \ge 1$, let
-$K \subseteq \mathbb{R}^n$ be a convex body and let $q$ be a natural number. Then some $q$ unit
-vectors $v_1, \dots, v_q$ illuminate $K$ if and only if some $q$ points $p_1, \dots, p_q$ outside
-$K$ illuminate $K$. Here the vectors illuminate $K$ when every boundary point $x$ of $K$ has an $i$
-and a $t > 0$ with $x + t v_i$ in the interior of $K$, and the points illuminate $K$ when every
-boundary point $x$ of $K$ has an $i$ and a $t > 1$ with $p_i + t (x - p_i)$ in the interior of $K$.
-
-Source: Bezdek and Khan, arXiv:1602.06040v2, introduction. -/
-theorem_wanted directionalExternalFormulationsEquivalent :
-    ∀ n : ℕ, 0 < n → ∀ K : Set (EuclideanSpace ℝ (Fin n)), IsConvexBody K →
-      ∀ q : ℕ, IlluminatedByDirections K q ↔ IlluminatedByExternalPoints K q
 
 
 /-- **Directional and exterior-point illumination numbers are equal.** For every $n \ge 1$ and
