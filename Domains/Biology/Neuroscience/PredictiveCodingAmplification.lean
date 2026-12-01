@@ -186,8 +186,8 @@ public theorem norm_eq_one_iff {a b l θ : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h
         · exact Or.inr (Or.inl he)
   · rintro (rfl | ⟨rfl, rfl, rfl⟩ | ⟨he, h | h | h | h⟩) <;> simp_all
 
-/-- The two ends of the principal interval have the same real multiplier for `0 ≤ b < 1`.
-Its value is `-1` when `a+l=1`, and is less than `-1` above that threshold. -/
+/-- For all real `a`, `b`, and `l`, the multiplier at either `θ = -π` or `θ = π` is the real
+quotient `(1 - b - 2 * (a + l)) / (1 + b)`. At `b = -1` its value is zero by totalized division. -/
 public theorem amplification_endpoints (a b l : ℝ) :
     ∀ θ ∈ ({-π, π} : Set ℝ), amplification a b l θ =
       (((1 - b - 2 * (a + l)) / (1 + b) : ℝ) : ℂ) := by
