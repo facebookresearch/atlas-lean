@@ -362,7 +362,7 @@ private lemma fibStepGF_sub_succ (m : ℕ) :
 
 /-- **Geometric sum times $1 - X$.** For every natural number $m$, $(1 - X) \sum_{j=1}^{m} X^j =
 X - X^{m+1}$ in $\mathbb{Q}[[X]]$. -/
-lemma fibStepGF_mul_geometric (m : ℕ) :
+private lemma fibStepGF_mul_geometric (m : ℕ) :
     (1 - (X : PowerSeries ℚ)) * ∑ j ∈ Finset.Icc 1 m, X ^ j = X - X ^ (m + 1) := by
   induction m with
   | zero => simp
