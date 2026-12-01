@@ -30,7 +30,7 @@ private noncomputable def scripted (s : UnitSphere 1) (start : Action 1)
 private noncomputable def stopAtStart (s : UnitSphere 1) : FiniteKernelLearner 1 1 2 :=
   scripted s (true, 1) (fun _ _ _ ↦ (true, 0))
 
-example (s : UnitSphere 1) (obs : Fin 2 → Observation 1) :
+private theorem stopAtStart_run (s : UnitSphere 1) (obs : Fin 2 → Observation 1) :
     (stopAtStart s).run obs 2 = PMF.pure (.inr (0, 1)) := by
   let K := stopAtStart s
   have h0 : K.run obs 0 = PMF.pure (.inr (0, 1)) := by
@@ -210,5 +210,81 @@ example (s : UnitSphere 1) (rows : Rows 1 0) :
     split_joint _ _ (measurableSet_successEvent _ _ _),
     split_joint _ _ (measurableSet_successEvent _ _ _)]
   simp [alignedError, oppositeError, splitWeight, Real.pi_pos.not_ge]
+
+open scoped Classical in
+private theorem stopAtStart_mass (out s : UnitSphere 1) (rows : Rows 1 2)
+    (ε : ℝ) (tags : Set (Tag 1 2)) :
+    (stopAtStart out).conditionalSuccess ε s rows tags =
+      if (((0, 1), out) : Result 1 1 2) ∈ successEvent ε s tags then 1 else 0 := by
+  rw [conditionalSuccess_eq, jointLaw_apply_of_run_eq_pure _ _
+    (stopAtStart_run out (labelledRows s rows)) (measurableSet_successEvent _ _ _),
+    terminalTag_stopped]
+  change Measure.dirac out ((fun y ↦ (((0, 1) : Tag 1 2), y)) ⁻¹' successEvent ε s tags) = _
+  have hm : Measurable (fun y : UnitSphere 1 ↦ (((0, 1) : Tag 1 2), y)) := by fun_prop
+  rw [Measure.dirac_apply' _ (hm (measurableSet_successEvent _ _ _))]
+  simp [Set.indicator]
+
+private theorem error_le_pi (s out : UnitSphere 1) : angularError s out ≤ Real.pi := by
+  rw [angularError_eq]
+  exact Real.arccos_le_pi _
+
+private theorem startUniform (out : UnitSphere 1) (t : Fin 3) :
+    (stopAtStart out).uniformFixedSuccess Real.pi t = if 0 = t then 1 else 0 := by
+  let : IsProbabilityMeasure (sphereLaw 1) := isProbabilityMeasure_sphereLaw (by decide)
+  have h (s : UnitSphere 1) (rows : Rows 1 2) :
+      (stopAtStart out).conditionalSuccess Real.pi s rows {p | p.1 = t} =
+        if 0 = t then 1 else 0 := by
+    rw [stopAtStart_mass]
+    simp [error_le_pi]
+  simp only [uniformFixedSuccess, uniformSuccess, h, lintegral_const, measure_univ, mul_one]
+
+private noncomputable def seedMass : Measure Unit := (2 : ℝ≥0∞) • Measure.dirac ()
+
+private theorem seedMass_univ : seedMass Set.univ = 2 := by simp [seedMass, smul_apply]
+
+-- Time zero succeeds at tolerance π. The arbitrary seed measure doubles the integral.
+example (out : UnitSphere 1) :
+    seededFixedSuccess (fun _ : Unit ↦ stopAtStart out) seedMass Real.pi 0 = 2 ∧
+    seededFixedSuccess (fun _ : Unit ↦ stopAtStart out) seedMass Real.pi 1 = 0 := by
+  have h₀ : (stopAtStart out).uniformFixedSuccess Real.pi 0 = 1 := by simp [startUniform]
+  have h₁ : (stopAtStart out).uniformFixedSuccess Real.pi 1 = 0 := by simp [startUniform]
+  constructor
+  · change (∫⁻ _ : Unit, (stopAtStart out).uniformFixedSuccess Real.pi 0 ∂seedMass) = 2
+    simp only [h₀, lintegral_const, one_mul, seedMass_univ]
+  · change (∫⁻ _ : Unit, (stopAtStart out).uniformFixedSuccess Real.pi 1 ∂seedMass) = 0
+    simp only [h₁, lintegral_zero]
+
+-- With tolerance zero and a fixed signal, the antipode contributes no mass.
+example (out : UnitSphere 1) :
+    seededPointwiseSuccess (fun _ : Unit ↦ stopAtStart out) seedMass 0 out = 2 ∧
+    seededPointwiseSuccess (fun _ : Unit ↦ stopAtStart out) seedMass 0 (opposite out) = 0 := by
+  have hOpp : angularError (opposite out) out = Real.pi := by
+    rw [← oppositeError out, angularError_eq, angularError_eq, real_inner_comm]
+  have hprod :
+      (seedMass.prod (SubsphereRegression.FixedStream.rowsLaw (Row 1) 2)) Set.univ = 2 := by
+    rw [← Set.univ_prod_univ, Measure.prod_prod, seedMass_univ, measure_univ, mul_one]
+  have hGood (rows : Rows 1 2) : (stopAtStart out).conditionalSuccess 0 out rows = 1 := by
+    rw [stopAtStart_mass]
+    simp [alignedError]
+  have hBad (rows : Rows 1 2) : (stopAtStart out).conditionalSuccess 0 (opposite out) rows = 0 := by
+    rw [stopAtStart_mass]
+    simp [hOpp, Real.pi_pos.not_ge]
+  constructor
+  · simp only [seededPointwiseSuccess, hGood, lintegral_const, one_mul, hprod]
+  · simp only [seededPointwiseSuccess, hBad, lintegral_zero]
+
+example (out : UnitSphere 1) : (stopAtStart out).CompletedRules := by
+  intro i q a
+  change AEMeasurable (fun _ : Observation 1 ↦ PMF.pure ((true, 0) : Action 1) a) _
+  exact aemeasurable_const
+
+example (out : UnitSphere 1) :
+    JointSuccessMeasurable (fun _ : Unit ↦ stopAtStart out) seedMass Real.pi := by
+  have h (s : UnitSphere 1) (rows : Rows 1 2) :
+      (stopAtStart out).conditionalSuccess Real.pi s rows = 1 := by
+    rw [stopAtStart_mass]
+    simp [error_le_pi]
+  simp only [JointSuccessMeasurable, h]
+  exact aemeasurable_const
 
 end MathlibExt.Probability.FiniteKernelLearner
