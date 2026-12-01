@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Omics.ReadOrientationBias
-import Mathlib.Tactic.NormNum
 
 /-! # Tests for oxidative-damage orientation statistics
 
@@ -27,11 +26,31 @@ example : foxoG 0 0 = none ∧ foxoG 4 5 = none := by norm_num [foxoG]
 example : foxoG 4 0 = some 0 ∧ foxoG 4 3 = some (3 / 4) ∧ foxoG 4 4 = some 1 := by
   norm_num [foxoG]
 
--- Flipping the substitution flips which read end counts, without changing the denominator.
-example : foxoGOfReads .gToT [.first, .first, .first, .second] = some (3 / 4) ∧
-    foxoGOfReads .cToA [.first, .first, .first, .second] = some (1 / 4) ∧
-    foxoGOfReads .cToA [] = none ∧ foxoGOfReads .other [.first] = none := by
-  norm_num [foxoGOfReads, foxoG, List.count_cons]
+-- Each singleton tests one row of the end/strand table in both reference substitutions.
+private abbrev firstF : ReadEnd × AlignmentStrand := (.first, .forward)
+private abbrev firstR : ReadEnd × AlignmentStrand := (.first, .reverse)
+private abbrev secondF : ReadEnd × AlignmentStrand := (.second, .forward)
+private abbrev secondR : ReadEnd × AlignmentStrand := (.second, .reverse)
+
+example : foxoGOfReads .gToT [firstF] = some 1 ∧ foxoGOfReads .cToA [firstF] = some 0 ∧
+    foxoGOfReads .gToT [firstR] = some 0 ∧ foxoGOfReads .cToA [firstR] = some 1 ∧
+    foxoGOfReads .gToT [secondF] = some 0 ∧ foxoGOfReads .cToA [secondF] = some 1 ∧
+    foxoGOfReads .gToT [secondR] = some 1 ∧ foxoGOfReads .cToA [secondR] = some 0 := by
+  norm_num [foxoGOfReads, foxoG, List.countP_cons, ReadEnd.isF1R2]
+
+-- Balanced read ends need not be balanced orientations. At LOD 10 the all-F1R2 G→T call fails;
+-- a G→T call supported by two reverse-aligned first reads passes at that same LOD.
+example : foxoGOfReads .gToT [firstF, firstF, secondR, secondR] = some 1 ∧
+    ¬ PassesOxoGFilter .gToT 1 10 ∧ foxoGOfReads .gToT [firstR, firstR] = some 0 ∧
+    PassesOxoGFilter .gToT 0 10 := by
+  norm_num [foxoGOfReads, foxoG, List.countP_cons, ReadEnd.isF1R2, PassesOxoGFilter]
+
+-- Three F2R1 reads and one F1R2 read give complementary fractions on the same support.
+example : foxoGOfReads .cToA [firstR, secondF, secondF, firstF] = some (3 / 4) ∧
+    foxoGOfReads .gToT [firstR, secondF, secondF, firstF] = some (1 / 4) ∧
+    foxoGOfReads .cToA [] = none ∧ foxoGOfReads .gToT [] = none ∧
+    foxoGOfReads .other [firstF] = none := by
+  norm_num [foxoGOfReads, foxoG, List.countP_cons, ReadEnd.isF1R2]
 
 -- Same FoxoG, different evidence: at 3/4 the line is exactly 15. An untargeted call bypasses it.
 example : ¬ PassesOxoGFilter .cToA (3 / 4) 14 ∧ ¬ PassesOxoGFilter .cToA (3 / 4) 15 ∧
@@ -45,6 +64,10 @@ example : PassesOxoGFilter .gToT (1 / 2) 20 ∧ ¬ PassesOxoGFilter .gToT 1 20 :
 -- The excess is 10, not 11 or 12; all 10 000 eligible bases contribute to depth.
 example : artifactRate 11 1 10000 = 1 / 1000 ∧ artifactRate 1 11 10000 = -(1 / 1000) := by
   norm_num [artifactRate]
+
+-- The real-valued function is totalized, but the count-level score rejects nonpositive excess.
+example (r : ℝ) : artQ 0 = 0 ∧ artQ (-r) = artQ r := by
+  simp [artQ, Real.logb_neg_eq_logb]
 
 example : sampleArtQ 0 0 0 = none ∧ sampleArtQ 4 4 1000 = none ∧
     sampleArtQ 3 4 1000 = none ∧ sampleArtQ 8 3 10 = none := by

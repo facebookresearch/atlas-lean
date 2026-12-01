@@ -15,10 +15,12 @@ public import MathlibExt.Probability.Distributions.BinomialMoments
 /-!
 # Read-orientation bias in paired-end sequencing
 
-Costello et al. distinguish two statistics. At a candidate C→A or G→T site, FoxoG is the
-fraction of **alternate-supporting reads** in the artifact orientation (G→T on read 1 or C→A on
-read 2). At the sample level, ArtQ measures excess errors per **base call**, not the probability
-of a binomial tail at a site. The two denominators are not interchangeable.
+Costello et al. distinguish two statistics. At a candidate site, `foxoG` is the fraction of
+**alternate-supporting reads** in the artifact orientation. The instrument observes G→T on read 1
+or C→A on read 2. In reference coordinates this is F1R2 for a G→T call and F2R1 for a C→A call;
+`foxoGOfReads` uses both the read end and its alignment strand. `PassesOxoGFilter` combines this
+fraction with the tumor log-odds score. At the sample level, `sampleArtQ` scores excess errors per
+**eligible base call**, not a binomial tail probability. The two denominators differ.
 
 The site-level null model assumes independent, equally likely orientations for the alternate
 reads of a true mutation. The sample-level estimate assumes that other sources contribute errors
@@ -35,16 +37,18 @@ namespace Domains.Biology.Omics.ReadOrientationBias
 
 open MeasureTheory ProbabilityTheory
 
-/-- Fraction of the `a` alternate-supporting reads in the artifact orientation. There is no
-observation at zero support, and an orientation count greater than the support is invalid. -/
+/-- For `a` alternate-supporting reads of which `aOx` have the artifact orientation, return
+`some (aOx / a)` as a real fraction if `0 < a` and `aOx ≤ a`; otherwise return `none`. -/
 noncomputable def foxoG (a aOx : ℕ) : Option ℝ :=
   if 0 < a ∧ aOx ≤ a then some ((aOx : ℝ) / a) else none
 
-/-- A valid observation gives the ratio of the two counts. -/
+/-- For natural counts `a` and `k`, if `0 < a` and `k ≤ a`, then `foxoG a k = some (k / a)`
+with division in the reals. -/
 theorem foxoG_eq_some {a k : ℕ} (ha : 0 < a) (hk : k ≤ a) :
     foxoG a k = some ((k : ℝ) / a) := by simp [foxoG, ha, hk]
 
-/-- A reported FoxoG fraction is in the closed unit interval. -/
+/-- For natural counts `a` and `k` and a real number `f`, if `foxoG a k = some f`, then
+`0 ≤ f ≤ 1`. -/
 theorem foxoG_mem_Icc {a k : ℕ} {f : ℝ} (hf : foxoG a k = some f) : f ∈ Set.Icc 0 1 := by
   unfold foxoG at hf
   split at hf
@@ -54,8 +58,8 @@ theorem foxoG_mem_Icc {a k : ℕ} {f : ℝ} (hf : foxoG a k = some f) : f ∈ Se
     exact ⟨by positivity, (div_le_one (Nat.cast_pos.mpr ha)).mpr (by exact_mod_cast hk)⟩
   next => contradiction
 
-/-- At fixed positive support, moving an alternate read into the artifact orientation strictly
-increases its reported fraction. -/
+/-- For natural counts `a`, `j`, `k` and real fractions `f`, `g`, if `foxoG a j = some f`,
+`foxoG a k = some g`, and `j < k`, then `f < g`. -/
 theorem foxoG_lt_of_lt {a j k : ℕ} {f g : ℝ} (hf : foxoG a j = some f)
     (hg : foxoG a k = some g) (hjk : j < k) : f < g := by
   unfold foxoG at hf hg
@@ -66,80 +70,100 @@ theorem foxoG_lt_of_lt {a j k : ℕ} {f g : ℝ} (hf : foxoG a j = some f)
     cases hg
     exact (div_lt_div_iff_of_pos_right (Nat.cast_pos.mpr h.1)).mpr (by exact_mod_cast hjk)
 
-/-- The two substitutions targeted by the OxoG filter, and its untargeted controls. -/
+/-- Substitution expressed on the forward reference strand: G→T, C→A, or any other change. -/
 inductive Substitution where
   | gToT
   | cToA
   | other
   deriving DecidableEq
 
-/-- Position of an observation within a paired-end read, not its genomic alignment strand. -/
+/-- Which instrument read of a paired-end fragment supplied the observation: read 1 or read 2. -/
 inductive ReadEnd where
   | first
   | second
   deriving DecidableEq
 
-/-- Score the alternate-supporting read ends of a targeted substitution: count read 1 for
-G→T and read 2 for C→A. For other substitutions this targeted statistic is not reported;
-this does not model the paper's separate plotting convention for control substitutions. -/
-noncomputable def foxoGOfReads (s : Substitution) (reads : List ReadEnd) : Option ℝ :=
+/-- Genomic alignment strand of an observed read: forward or reverse relative to the reference. -/
+inductive AlignmentStrand where
+  | forward
+  | reverse
+  deriving DecidableEq
+
+/-- The F1R2 orientation is read 1 aligned forward or read 2 aligned reverse (`true`).
+Read 1 aligned reverse and read 2 aligned forward are F2R1 (`false`). -/
+def ReadEnd.isF1R2 : ReadEnd → AlignmentStrand → Bool
+  | .first, .forward | .second, .reverse => true
+  | .first, .reverse | .second, .forward => false
+
+/-- For `a > 0` alternate-supporting reads, return `some (k / a)`, where `k` counts F1R2 reads
+(read 1 forward or read 2 reverse) for a reference G→T call, and F2R1 reads (read 1 reverse or
+read 2 forward) for a reference C→A call. Return `none` for an empty list or another substitution;
+the separate plotting convention for control substitutions is not part of this statistic. -/
+noncomputable def foxoGOfReads (s : Substitution) (reads : List (ReadEnd × AlignmentStrand)) :
+    Option ℝ :=
   match s with
-  | .gToT => foxoG reads.length (reads.count .first)
-  | .cToA => foxoG reads.length (reads.count .second)
+  | .gToT => foxoG reads.length (reads.countP fun r => r.1.isF1R2 r.2)
+  | .cToA => foxoG reads.length (reads.countP fun r => !r.1.isF1R2 r.2)
   | .other => none
 
-/-- Costello et al.'s fitted pass criterion for MuTect calls. Only C→A/G→T calls are subject
-to the cut. The pass side is strictly above the line in Figure 9. -/
+/-- A reference C→A or G→T call with FoxoG fraction `f` passes exactly when
+`tumorLod > −10 + (100/3) · f` (Figure 9); all other substitutions pass for all real scores. -/
 def PassesOxoGFilter (s : Substitution) (fraction tumorLod : ℝ) : Prop :=
   s ≠ .other → -10 + (100 / 3) * fraction < tumorLod
 
-/-- A targeted call on or below the line is filtered out; other substitutions always pass. -/
+/-- For any substitution `s` and real scores `f`, `lod`, `PassesOxoGFilter s f lod` fails if
+and only if `s` is G→T or C→A and `lod ≤ −10 + (100/3) · f`. -/
 theorem not_passesOxoGFilter_iff {s : Substitution} {f lod : ℝ} :
     ¬ PassesOxoGFilter s f lod ↔ s ≠ .other ∧ lod ≤ -10 + (100 / 3) * f := by
   classical
   simp [PassesOxoGFilter]
 
-/-- Signed excess of artifact-consistent over mirror-image alternate calls per eligible C/G
-base call, including reference and other calls in the denominator. Subtraction is in `ℝ`, not
-truncated in `ℕ`. At zero depth the quotient is totalized to zero, not an estimated rate. -/
+/-- For `c` artifact-consistent and `m` mirror alternate calls among `n` eligible C/G base
+calls, the signed excess rate is `(c − m) / n` in the reals. The denominator includes reference
+and other calls. At `n = 0` the function returns `0`, not an estimated rate. -/
 noncomputable def artifactRate (consistent mirror total : ℕ) : ℝ :=
   ((consistent : ℝ) - mirror) / total
 
-/-- At fixed depth, equal background contributions to both orientations cancel. -/
+/-- For all natural counts `c`, `m`, `n`, `b`, adding `b` to both orientation counts while
+holding depth fixed gives `artifactRate (c + b) (m + b) n = artifactRate c m n`, even at `n = 0`. -/
 theorem artifactRate_add_background (consistent mirror total b : ℕ) :
     artifactRate (consistent + b) (mirror + b) total = artifactRate consistent mirror total := by
   simp [artifactRate]
 
-/-- The finite Phred score of a positive excess rate. The real logarithm is total in Lean;
-`artQ` is interpreted as a quality score only for positive rates. Use `sampleArtQ` for counts. -/
+/-- For a positive excess rate `r`, the Phred score is `−10 · log₁₀(r)`. The total real
+function has `artQ 0 = 0` and `artQ (−r) = artQ r`: at any nonzero input it computes
+`−10 · log₁₀(|r|)`. Only positive rates are interpreted as quality scores. -/
 noncomputable def artQ (rate : ℝ) : ℝ := -10 * Real.logb 10 rate
 
-/-- A smaller positive artifact rate has a strictly larger ArtQ. -/
+/-- For all real rates `x, y > 0` with `x < y`, `artQ y < artQ x`: ArtQ is strictly
+decreasing on the positive reals. -/
 theorem artQ_strictAntiOn : StrictAntiOn artQ (Set.Ioi 0) := by
   intro x hx y _ hxy
   exact (mul_lt_mul_left_of_neg (by norm_num : (-10 : ℝ) < 0)).mpr
     (Real.logb_lt_logb (by norm_num) hx hxy)
 
-/-- A rate of one in ten to the `d` has Phred score `10 d`. -/
+/-- For every natural number `d`, `artQ ((10 ^ d)⁻¹) = 10 · d` as a real score. -/
 theorem artQ_inv_pow_ten (d : ℕ) : artQ ((10 : ℝ) ^ d)⁻¹ = 10 * d := by
   rw [artQ, Real.logb_inv, Real.logb_pow, Real.logb_self_eq_one (by norm_num)]
   ring
 
-/-- The sample cutoff is strict: a positive rate of exactly one per thousand scores 30. -/
+/-- For every real rate `r > 0`, `30 < artQ r` if and only if `r < 1/1000`. The inequality
+is strict: equality at the rate cutoff does not suffice. -/
 theorem thirty_lt_artQ_iff {r : ℝ} (hr : 0 < r) : 30 < artQ r ↔ r < 1 / 1000 := by
   have h30 : artQ (1 / 1000) = 30 := by
     convert artQ_inv_pow_ten 3 using 1 <;> norm_num
   rw [← h30, artQ, artQ, mul_lt_mul_left_of_neg (by norm_num : (-10 : ℝ) < 0)]
   exact Real.logb_lt_logb_iff (by norm_num) hr (by norm_num)
 
-/-- A finite sample score requires disjoint counts that fit within the total and a positive
-excess. A zero or negative estimate has no finite Phred score here; no pseudocount is added. -/
+/-- For natural counts `c` (consistent), `m` (mirror), and `n` (total eligible base calls),
+return `some (−10 · log₁₀((c − m) / n))` if `m < c` and `c + m ≤ n`; otherwise return `none`.
+The quotient is real, and no pseudocount is added. -/
 noncomputable def sampleArtQ (consistent mirror total : ℕ) : Option ℝ :=
   if mirror < consistent ∧ consistent + mirror ≤ total then
     some (artQ (artifactRate consistent mirror total)) else none
 
-/-- For valid counts with positive excess, the published sample cutoff is equivalent to an
-integer comparison, without rounding a logarithm. -/
+/-- For natural counts `c`, `m`, `n` with `m < c` and `c + m ≤ n`, there exists a real `q`
+with `sampleArtQ c m n = some q` and `30 < q` if and only if `1000 · (c − m) < n`. -/
 theorem sampleArtQ_gt_thirty_iff {c m n : ℕ} (hmc : m < c) (hn : c + m ≤ n) :
     (∃ q, sampleArtQ c m n = some q ∧ 30 < q) ↔ 1000 * (c - m) < n := by
   have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
@@ -150,21 +174,23 @@ theorem sampleArtQ_gt_thirty_iff {c m n : ℕ} (hmc : m < c) (hn : c + m ≤ n) 
   rw [← Nat.cast_sub hmc.le, one_mul, mul_comm]
   exact_mod_cast Iff.rfl
 
-/-- The count law under independent, fair orientations at a true variant with `a` alternate
-reads. This is a probability measure on natural counts, including the no-read case. -/
+/-- For each natural support `a`, the count of artifact-oriented reads under the independent,
+fair-orientation null has law `Binomial(a, 1/2)` on the naturals, including point mass at zero
+when `a = 0`. -/
 noncomputable def nullCountLaw (a : ℕ) : Measure ℕ :=
   binomial a ⟨1 / 2, by norm_num, by norm_num⟩
 
-/-- If `E i` means that alternate read `i` is in the artifact orientation, independence and
-probability one half for each event give the stated binomial count law. -/
+/-- Let `μ` be a measure on a measurable space `Ω`, and let `Eᵢ`, indexed by `i : Fin a`,
+be measurable events, mutually independent under `μ`, each of real measure `1/2`. Then
+`ω ↦ #{i | ω ∈ Eᵢ}` has law `nullCountLaw a = Binomial(a, 1/2)` under `μ`. -/
 theorem hasLaw_nullCount {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {a : ℕ}
     {E : Fin a → Set Ω} (hmeas : ∀ i, MeasurableSet (E i)) (hind : iIndepSet E μ)
     (hfair : ∀ i, μ.real (E i) = 1 / 2) :
     HasLaw (fun ω => {i | ω ∈ E i}.ncard) (nullCountLaw a) μ :=
   hind.hasLaw_ncard_binomial hmeas hfair
 
-/-- Under the null the probability of exactly `k` artifact-oriented reads is `choose a k / 2^a`.
-The binomial coefficient makes this zero outside the support. -/
+/-- For all natural numbers `a` and `k`, `nullCountLaw a` assigns `{k}` real mass
+`choose(a, k) / 2^a`, which is zero for `k > a`. -/
 theorem nullCountLaw_mass (a k : ℕ) : (nullCountLaw a).real {k} = a.choose k / (2 : ℝ) ^ a := by
   rw [nullCountLaw, binomial_real_singleton]
   change (a.choose k : ℝ) * (1 / 2) ^ k * (1 - 1 / 2) ^ (a - k) = _
@@ -173,7 +199,8 @@ theorem nullCountLaw_mass (a k : ℕ) : (nullCountLaw a).real {k} = a.choose k /
     simp [div_eq_mul_inv]
   · simp [Nat.choose_eq_zero_of_lt (lt_of_not_ge hk)]
 
-/-- Flipping all orientations pairs the outcomes `k` and `a - k` of equal null probability. -/
+/-- For natural numbers `k ≤ a`, the real masses of `{k}` and `{a − k}` under
+`nullCountLaw a` are equal. -/
 theorem nullCountLaw_symm {a k : ℕ} (hk : k ≤ a) :
     (nullCountLaw a).real {k} = (nullCountLaw a).real {a - k} := by
   rw [nullCountLaw_mass, nullCountLaw_mass, Nat.choose_symm hk]
@@ -186,22 +213,25 @@ private theorem hasLaw_cast_count (hX : HasLaw X (nullCountLaw a) μ) :
     HasLaw (fun ω => (X ω : ℝ)) Bin(ℝ, a, ⟨1 / 2, by norm_num, by norm_num⟩) μ :=
   (hasLaw_map (X := (Nat.cast : ℕ → ℝ)) (by fun_prop)).comp hX
 
-/-- Expected artifact-oriented read count under the null, including at support zero. -/
+/-- If `X : Ω → ℕ` has law `Binomial(a, 1/2)` under a measure `μ` on a measurable space,
+then the integral of the real-valued count `X` against `μ` is `a / 2`, including when `a = 0`. -/
 theorem nullCount_mean (hX : HasLaw X (nullCountLaw a) μ) :
     (∫ ω, (X ω : ℝ) ∂μ) = a / 2 := by
   rw [integral_of_hasLaw_binomial (hasLaw_cast_count hX)]
   change 1 / 2 * (a : ℝ) = a / 2
   ring
 
-/-- Count variance under the null: each of the `a` independent orientations contributes `1/4`. -/
+/-- If `X : Ω → ℕ` has law `Binomial(a, 1/2)` under a measure `μ` on a measurable space,
+then the variance under `μ` of the real-valued count `X` is `a / 4`, including when `a = 0`. -/
 theorem nullCount_variance (hX : HasLaw X (nullCountLaw a) μ) :
     Var[fun ω => (X ω : ℝ); μ] = a / 4 := by
   rw [variance_of_hasLaw_binomial (hasLaw_cast_count hX)]
   change (a : ℝ) * (1 / 2) * (1 - 1 / 2) = a / 4
   ring
 
-/-- At positive support the optional observed fraction agrees almost surely with the real
-binomial proportion. No zero-depth value is used in the fraction moments. -/
+/-- If `0 < a` and `X : Ω → ℕ` has law `Binomial(a, 1/2)` under a measure `μ` on a
+measurable space, then `foxoG a (X ω) = some (X ω / a)` for `μ`-almost every `ω`, with real
+division. -/
 theorem foxoG_ae_eq_some (ha : 0 < a) (hX : HasLaw X (nullCountLaw a) μ) :
     ∀ᵐ ω ∂μ, foxoG a (X ω) = some ((X ω : ℝ) / a) := by
   filter_upwards [ae_le_of_hasLaw_binomial hX] with ω hk using foxoG_eq_some ha hk
@@ -210,20 +240,24 @@ private theorem foxoG_getD_ae (ha : 0 < a) (hX : HasLaw X (nullCountLaw a) μ) :
     (fun ω => (foxoG a (X ω)).getD 0) =ᵐ[μ] fun ω => (X ω : ℝ) / a := by
   filter_upwards [foxoG_ae_eq_some ha hX] with ω hf using by simp [hf]
 
-/-- Given positive support, the null FoxoG fraction is centered at one half. -/
+/-- If `0 < a` and `X : Ω → ℕ` has law `Binomial(a, 1/2)` under a measure `μ` on a
+measurable space, then the integral of `ω ↦ (foxoG a (X ω)).getD 0` against `μ` is `1/2`. -/
 theorem foxoG_mean (ha : 0 < a) (hX : HasLaw X (nullCountLaw a) μ) :
     (∫ ω, (foxoG a (X ω)).getD 0 ∂μ) = 1 / 2 := by
   rw [integral_congr_ae (foxoG_getD_ae ha hX), integral_div, nullCount_mean hX]
   field_simp [Nat.cast_ne_zero.mpr ha.ne']
 
-/-- The null variance of FoxoG is `1/(4a)`, rather than the count variance `a/4`. -/
+/-- If `0 < a` and `X : Ω → ℕ` has law `Binomial(a, 1/2)` under a measure `μ` on a
+measurable space, then the variance under `μ` of `ω ↦ (foxoG a (X ω)).getD 0` is `1 / (4a)`. -/
 theorem foxoG_variance (ha : 0 < a) (hX : HasLaw X (nullCountLaw a) μ) :
     Var[fun ω => (foxoG a (X ω)).getD 0; μ] = 1 / (4 * a) := by
   rw [variance_congr (foxoG_getD_ae ha hX)]
   simp only [div_eq_mul_inv, variance_mul_const, nullCount_variance hX]
   field_simp [Nat.cast_ne_zero.mpr ha.ne']
 
-/-- The standard deviation of FoxoG decreases as the inverse square root of support. -/
+/-- If `0 < a` and `X : Ω → ℕ` has law `Binomial(a, 1/2)` under a measure `μ` on a
+measurable space, then the square root of the variance under `μ` of `ω ↦ (foxoG a (X ω)).getD 0`
+is exactly `1 / (2√a)`. -/
 theorem foxoG_stddev (ha : 0 < a) (hX : HasLaw X (nullCountLaw a) μ) :
     √(Var[fun ω => (foxoG a (X ω)).getD 0; μ]) = 1 / (2 * √(a : ℝ)) := by
   rw [foxoG_variance ha hX, Real.sqrt_div (by positivity), Real.sqrt_mul (by positivity),
