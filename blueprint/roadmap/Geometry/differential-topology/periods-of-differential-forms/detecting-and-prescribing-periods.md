@@ -21,7 +21,7 @@ Write $i$ for inclusion of smooth simplicial chains in continuous ones and $I$ f
 ## Depends on
 
 - [Integration on parametrised cubes](integration-on-parametrised-cubes.md)
-- [Singular cohomology with coefficients](../../../Topology/algebraic-topology/singular-cohomology-coefficients.md)
+- [Singular cohomology with coefficients](../../../Topology/algebraic-topology/homology-cohomology/singular-cohomology-coefficients.md)
 - [Smooth singular chains](../../../AlgebraicGeometry/not-yet-classified/smooth-manifold-singular-models/smooth-singular-chains.md)
 - [Their dual cochains](../../../AlgebraicGeometry/not-yet-classified/smooth-manifold-singular-models/smooth-singular-cochains.md)
 - [The real de Rham complex](../../../AlgebraicGeometry/not-yet-classified/real-de-rham-singular-models/real-de-rham-complex.md)
