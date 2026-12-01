@@ -116,12 +116,15 @@ theorem polyScan {Q : Type} [Finite Q]
     omega
   · simpa [y, st, comp] using ho
 
-private theorem polyPair {f g : List Bool → List Bool} (hf : IsPolyTime f) (hg : IsPolyTime g) :
+/-- Pairing the outputs of two polynomial-time bitstring functions on a common input is computable
+in polynomial time. -/
+theorem polyPair {f g : List Bool → List Bool} (hf : IsPolyTime f) (hg : IsPolyTime g) :
     IsPolyTime (fun x => (f x, g x)) :=
   ((isPolyTime_dup.comp hg.map_fst).comp isPolyTime_swap).comp hf.map_fst
 
-/-- Transfer a raw-string computation to encoded inputs and outputs. -/
-private theorem polyEncoded {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+/-- A function between bitstring-encoded types is polynomial-time computable if a polynomial-time
+bitstring function maps each encoded input to the encoding of its output. -/
+theorem polyEncoded {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     {f : List Bool → List Bool} (hf : IsPolyTime f) {g : α → β}
     (he : ∀ a, f (bitEncode a) = bitEncode (g a)) : IsPolyTime g := by
   obtain ⟨m⟩ := Preimage.raw_computable hf
@@ -131,14 +134,14 @@ private theorem polyEncoded {α β : Type} [BitstringEncoding α] [BitstringEnco
   exact h
 
 /-- Read the first delimited field, then copy the suffix. Each output can be enabled separately. -/
-private def splitStep (left right : Bool) : Option Bool → Bool → Option Bool × List Bool
+@[expose] def splitStep (left right : Bool) : Option Bool → Bool → Option Bool × List Bool
   | none, b => (none, if right then [b] else [])
   | some false, b => (if b then some true else none, [])
   | some true, b => (some false, if left then [b] else [])
 
 /-- Extract the payload of the first frame, the suffix after it, or both, as selected by
 `left` and `right`. -/
-def field (left right : Bool) := scan (splitStep left right) (fun _ => []) (some false)
+@[expose] def field (left right : Bool) := scan (splitStep left right) (fun _ => []) (some false)
 
 /-- Extracting fields from a raw bit string takes polynomial time. -/
 theorem polyField (left right : Bool) : IsPolyTime (field left right) :=
