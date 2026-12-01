@@ -19,8 +19,9 @@ Consider one memory neuron, initially zero weights, and one distinguished stored
 with a fixed cue of `d` active coordinates. Other items may repeat the cue. Independently draw a
 Bernoulli connection mask of rate `w` per coordinate, input bits of rate `p` per other item and
 coordinate, and one effective gate of rate `q` **shared across coordinates** per item. All three
-rates lie in `[0,1]`; for the core rule `q` is half the plateau rate. Given the cue gate and the
-number of other open gates, the replay count is binomial on events of positive mass. Before that
+rates lie in `[0,1]`. In the source's core rule `q` is the plateau probability: removing the
+update coin halves the Eq. (1) plateau probability `f_q` to `q = f_q/2`. Given the cue gate and
+the number of other open gates, the replay count is binomial on events of positive mass. Before the
 count of gates is observed, firing at a strict threshold requires a mixture of tails.
 
 Wu and Maass, *A simple model for Behavioral Time Scale Synaptic Plasticity (BTSP) provides
@@ -79,7 +80,7 @@ bit `b`: the even class for `true`, odd for `false`. -/
     cases b <;> simp only [Bool.false_eq_true, ↓reduceIte, one_mul, neg_one_mul] <;>
       constructor <;> linarith⟩
 
-/-- Number of effective gates among `n` other indexed presentations at this neuron. -/
+/-- Number of open effective gates among the `n` other indexed presentations at this neuron. -/
 @[expose] noncomputable def gateCount {n : ℕ} (g : Fin n → Bool) := {j | g j = true}.ncard
 
 private lemma gate_power {n : ℕ} (g : Fin n → Bool) (r : ℝ) :
@@ -186,10 +187,12 @@ rate `w`, input bits of rate `p`). The distinguished item's gate is not drawn he
 @[expose] noncomputable def otherLaw (n d : ℕ) (p q w : I) :=
   (Measure.pi fun _ : Fin n => bernoulliMeasure true false q).prod (columns n d p w)
 
-private instance {n d : ℕ} {p w : I} : IsProbabilityMeasure (columns n d p w) := by
+instance isProbabilityMeasure_columns {n d : ℕ} {p w : I} :
+    IsProbabilityMeasure (columns n d p w) := by
   unfold columns; infer_instance
 
-private instance {n d : ℕ} {p q w : I} : IsProbabilityMeasure (otherLaw n d p q w) := by
+instance isProbabilityMeasure_otherLaw {n d : ℕ} {p q w : I} :
+    IsProbabilityMeasure (otherLaw n d p q w) := by
   unfold otherLaw; infer_instance
 
 /-- With zero initial weights, a fixed cue of `d` active coordinates, cue gate `b` fixed,
@@ -219,8 +222,9 @@ theorem replay_joint (n d : ℕ) (b : Bool) (p q w : I) (k : ℕ) (S : Set ℕ) 
 
 /-- For a zero-initialized neuron, fixed cue with `d` active coordinates and effective cue gate
 `b` fixed, independent Bernoulli masks `w`, input bits `p`, and `n` other shared gates `q`, the
-strict firing probability is the average of binomial tails over `Bin(n,q)`, not a tail at the
-average parameter. The real threshold `v` is unrestricted. -/
+strict firing probability is the average of binomial tails over `Bin(n,q)` for any real threshold
+`v`. A single tail at the marginal parameter `w * theta b (p*q) n` can differ from this mixture;
+they agree, for example, when `n = 0`. -/
 theorem firing_fixed_cue (n d : ℕ) (b : Bool) (p q w : I) (v : ℝ) :
     (otherLaw n d p q w).real {z | v < (replay b z.1 z.2 : ℝ)} =
       ∑ k ∈ Finset.Iic n, (binomial n q).real {k} *
@@ -243,6 +247,10 @@ bits and Bernoulli(`w`) masks. All rates are in `[0,1]`. -/
 @[expose] noncomputable def sampleLaw (n d : ℕ) (p q w : I) :=
   (bernoulliMeasure true false q).prod (otherLaw n d p q w)
 
+instance isProbabilityMeasure_sampleLaw {n d : ℕ} {p q w : I} :
+    IsProbabilityMeasure (sampleLaw n d p q w) := by
+  unfold sampleLaw; infer_instance
+
 private lemma conditional_of_joint {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsFiniteMeasure μ] (A E : Set Ω) (hA : MeasurableSet A) (hpos : 0 < μ.real A)
     (t : ℝ) (hjoint : μ.real (A ∩ E) = μ.real A * t) : (cond μ A).real E = t := by
@@ -258,7 +266,6 @@ theorem replay_conditional (n d : ℕ) (b : Bool) (p q w : I) (k : ℕ) (S : Set
     (hpos : 0 < (sampleLaw n d p q w).real {z | z.1 = b ∧ gateCount z.2.1 = k}) :
     (cond (sampleLaw n d p q w) {z | z.1 = b ∧ gateCount z.2.1 = k}).real
       {z | replay z.1 z.2.1 z.2.2 ∈ S} = (binomial d (w * theta b p k)).real S := by
-  have : IsProbabilityMeasure (sampleLaw n d p q w) := by unfold sampleLaw; infer_instance
   apply conditional_of_joint _ _ _ .of_discrete hpos
   let H := (Fin n → Bool) × (Fin d → Bool × (Fin n → Bool))
   have he : {z : Bool × H | z.1 = b ∧ gateCount z.2.1 = k} ∩
@@ -274,7 +281,8 @@ theorem replay_conditional (n d : ℕ) (b : Bool) (p q w : I) (k : ℕ) (S : Set
   rw [measureReal_prod_prod, measureReal_prod_prod, replay_joint, hk, mul_assoc]
 
 /-- With a deterministic cue of `d` active coordinates and initially zero weights, average the
-strict firing law over its actual gate at effective rate `q` (half the source plateau rate).
+strict firing law over its gate of rate `q`. For the source's core rule this is the plateau
+probability itself, half the Eq. (1) plateau probability `f_q`.
 The `n` other gates are shared per indexed item, and all gates, masks of rate `w`, and other
 input bits of rate `p` are independently sampled. Each fixed-gate term is a mixture. -/
 theorem firing_random_gate (n d : ℕ) (p q w : I) (v : ℝ) :
@@ -320,6 +328,28 @@ independent draws exposes the gate/mask observation and the remaining toggles. -
     ((Measure.pi fun _ : Fin n => bernoulliMeasure true false q).prod
       (Measure.pi fun _ : Fin n => bernoulliMeasure true false p))
 
+instance isProbabilityMeasure_coordinateLaw {n : ℕ} {p q w : I} :
+    IsProbabilityMeasure (coordinateLaw n p q w) := by
+  unfold coordinateLaw; infer_instance
+
+/-- For any active cue coordinate `i` of a fixed cue of size `d`, project the full sampling law
+onto its cue gate and mask, the `n` shared other gates, and its `n` other input bits. With
+independent Bernoulli masks of rate `w`, bits of rate `p`, and shared item gates of rate `q`,
+the image is exactly `coordinateLaw`, including deterministic rates and the empty history. -/
+theorem measurePreserving_coordinate {n d : ℕ} (i : Fin d) (p q w : I) :
+    MeasurePreserving (fun z => ((z.1, (z.2.2 i).1), (z.2.1, (z.2.2 i).2)))
+      (sampleLaw n d p q w) (coordinateLaw n p q w) := by
+  let G := Measure.pi fun _ : Fin n => coin q
+  let X := Measure.pi fun _ : Fin n => coin p
+  have col := measurePreserving_eval (fun _ : Fin d => (coin w).prod X) i
+  have group := (measurePreserving_prodAssoc G (coin w) X).symm _
+  have swap := (Measure.measurePreserving_swap (μ := G) (ν := coin w)).prod
+    (MeasurePreserving.id X)
+  have regroup := (measurePreserving_prodAssoc (coin w) G X).comp (swap.comp group)
+  have other := regroup.comp ((MeasurePreserving.id G).prod col)
+  exact ((measurePreserving_prodAssoc (coin q) (coin w) (G.prod X)).symm _).comp
+    ((MeasurePreserving.id (coin q)).prod other)
+
 /-- At one active coordinate in a fixed cue, start at zero, sample independent Bernoulli masks
 `w`, bits `p` and shared item gates `q`. Given presence and distinguished gate `b` on an event
 of positive mass, the `n` other indexed items give activation probability `theta b (p*q) n`.
@@ -337,7 +367,6 @@ theorem present_conditional (n : ℕ) (b : Bool) (p q w : I)
   have hbase : (coordinateLaw n p q w).real {z | z.1 = (b, true)} =
       (coin q).real {b} * (w : ℝ) := by
     rw [ha, coordinateLaw, measureReal_prod_prod, hA]; simp
-  have : IsProbabilityMeasure (coordinateLaw n p q w) := by unfold coordinateLaw; infer_instance
   apply conditional_of_joint _ _ _ .of_discrete (hbase.symm ▸ hp)
   have he : {z : (Bool × Bool) × H | z.1 = (b, true)} ∩
       {z : (Bool × Bool) × H | stored z.1.1 z.1.2 z.2.1 z.2.2 = true} =
@@ -346,9 +375,35 @@ theorem present_conditional (n : ℕ) (b : Bool) (p q w : I)
     constructor <;> rintro ⟨rfl, h⟩ <;> exact ⟨rfl, h⟩
   rw [he, hbase, coordinateLaw, measureReal_prod_prod, hA, present_fixed_cue]
 
+/-- In the full zero-initialized neuron with a fixed `d`-active cue, independent Bernoulli(`w`)
+masks and Bernoulli(`p`) inputs, and one independent shared Bernoulli(`q`) gate per item, fix an
+active coordinate `i`. Given its presence and cue gate `b` on a positive-mass event, its final
+activation probability after `n` other items is `theta b (p*q) n`, on the same sample space
+as the replay count. -/
+theorem present_conditional_sampleLaw {n d : ℕ} (i : Fin d) (b : Bool) (p q w : I)
+    (hp : 0 < (bernoulliMeasure true false q).real {b} * (w : ℝ)) :
+    (cond (sampleLaw n d p q w) {z | z.1 = b ∧ (z.2.2 i).1 = true}).real
+      {z | stored z.1 (z.2.2 i).1 z.2.1 (z.2.2 i).2 = true} = theta b (p * q) n := by
+  let π := fun z : Bool × (Fin n → Bool) × (Fin d → Bool × (Fin n → Bool)) =>
+    ((z.1, (z.2.2 i).1), (z.2.1, (z.2.2 i).2))
+  let A := {u : (Bool × Bool) × (Fin n → Bool) × (Fin n → Bool) | u.1 = (b, true)}
+  let E := {u : (Bool × Bool) × (Fin n → Bool) × (Fin n → Bool) |
+    stored u.1.1 u.1.2 u.2.1 u.2.2 = true}
+  have hπ : MeasurePreserving π (sampleLaw n d p q w) (coordinateLaw n p q w) :=
+    measurePreserving_coordinate i p q w
+  have hA : {z | z.1 = b ∧ (z.2.2 i).1 = true} = π ⁻¹' A := by
+    ext z; simp [π, A, Prod.ext_iff]
+  rw [hA]
+  change (cond (sampleLaw n d p q w) (π ⁻¹' A)).real (π ⁻¹' E) = _
+  calc _ = (cond (coordinateLaw n p q w) A).real E := by
+         simp only [Measure.real_def, cond_apply MeasurableSet.of_discrete,
+           ← Set.preimage_inter, hπ.measure_preimage MeasurableSet.of_discrete.nullMeasurableSet]
+       _ = _ := present_conditional n b p q w hp
+
 /-- For a fixed present active cue synapse initially off, `n` other independent Bernoulli(`p`)
 inputs and shared Bernoulli(`q`) gates give a fixed-gate activation gap of `(1-2pq)^n`.
-In the core rule `2q` is the plateau probability. This includes the empty history. -/
+The source's core rule uses plateau probability `q`; the plateau probability `f_q` of its Eq. (1)
+rule is `2q`. The gap formula also covers the empty history. -/
 theorem gate_gap (n : ℕ) (p q : I) :
     (theta true (p * q) n : ℝ) - theta false (p * q) n = (1 - 2 * ((p : ℝ) * q)) ^ n := by
   let t := (1 - 2 * ((p : ℝ) * q)) ^ n
@@ -374,12 +429,6 @@ the final binary weight for any initial value. Repeated item presentations are r
 theorem learn_perm (initial : Bool) {s t : List Bool} (h : s.Perm t) :
     learn initial s = learn initial t := by simp only [learn_eq_xor, h.count_eq true]
 
-/-- For a nonnegative real threshold the fixed-cue strict firing event starts at count
-`floor v + 1`; the result is pointwise for any masks, common gates and input bits. -/
-theorem fires_iff {n d : ℕ} (b : Bool) (g : Fin n → Bool) (x : Fin d → Bool × (Fin n → Bool))
-    {v : ℝ} (hv : 0 ≤ v) : v < (replay b g x : ℝ) ↔ ⌊v⌋₊ + 1 ≤ replay b g x :=
-  (Nat.floor_lt hv).symm
-
 /-- The probability of the observation used to condition replay: a specified cue gate and
 `k` open gates among `n` independent other effective gates, all of rate `q`. With independent
 input bits `p` and masks `w` those latter rates do not affect this mass. Its vanishing excludes
@@ -402,7 +451,6 @@ theorem firing_conditional (n d : ℕ) (b : Bool) (p q w : I) (v : ℝ)
       {z | v < (replay z.1 z.2.1 z.2.2 : ℝ)} =
       (otherLaw n d p q w).real {z | v < (replay b z.1 z.2 : ℝ)} := by
   let H := (Fin n → Bool) × (Fin d → Bool × (Fin n → Bool))
-  have : IsProbabilityMeasure (sampleLaw n d p q w) := by unfold sampleLaw; infer_instance
   have ha : {z : Bool × H | z.1 = b} = {b} ×ˢ Set.univ := by ext; simp
   have hm : (sampleLaw n d p q w).real {z | z.1 = b} = (coin q).real {b} := by
     rw [ha, sampleLaw, measureReal_prod_prod]; simp
