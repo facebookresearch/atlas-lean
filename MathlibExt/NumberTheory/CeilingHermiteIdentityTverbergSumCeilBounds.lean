@@ -176,8 +176,8 @@ public theorem tverbergSum_floor_bounds {ℓ : ℕ} (hℓ : 2 ≤ ℓ) :
       -2 ^ (ℓ - 2) ≤ tverbergSum Int.floor a m k ∧ tverbergSum Int.floor a m k ≤ 2 ^ (ℓ - 2)) ∧
       ∀ r : ℕ, 0 < r →
         tverbergSum Int.floor (fun _ : Fin ℓ => (r : ℤ)) (2 * r) 0 = (-1) ^ ℓ * 2 ^ (ℓ - 2) ∧
-          tverbergSum Int.floor (fun _ : Fin ℓ => (r : ℤ)) (2 * r) r =
-            (-1) ^ (ℓ + 1) * 2 ^ (ℓ - 2) := by
+          tverbergSum Int.floor (fun _ : Fin ℓ => (r : ℤ)) (2 * r) r = (-1) ^ (ℓ + 1) * 2 ^ (ℓ - 2)
+    := by
   obtain ⟨bounds, sharp⟩ := tverbergSum_ceil_bounds hℓ
   constructor
   · intro a m k
