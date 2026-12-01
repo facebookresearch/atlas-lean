@@ -70,9 +70,10 @@ private theorem sign_of_unitSquareSet (a : ZMod 25) (ha : a ∈ unitSquareSet 25
 
 /-- **Signed criterion for a unit-square-weighted zero sum modulo $25$.** On any finite set of
 indices of a sequence in $\mathbb{Z}/25\mathbb{Z}$, there is a zero sum with unit-square weights
-if and only if there is a signed zero sum modulo $5$ of the residues, or, when every indexed
-term is a multiple of $5$, of the quotients by $5$. The signs are encoded by booleans, with
-`true` denoting $-1$ and `false` denoting $1$. -/
+if and only if a choice of signs makes the following sum zero modulo $5$: if every indexed
+term is a multiple of $5$, take the signed sum of the quotients by $5$ of their representatives
+in $\{0,\ldots,24\}$; otherwise, take the signed sum of the indexed terms' residues modulo $5$.
+The signs are encoded by booleans, with `true` denoting $-1$ and `false` denoting $1$. -/
 public theorem exists_unitSquareWeightedSum_zero_twentyFive_iff {ι : Type*}
     (J : Finset ι) (S : ι → ZMod 25) :
     (∃ a : ι → ZMod 25, (∀ i ∈ J, a i ∈ unitSquareSet 25) ∧
