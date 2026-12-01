@@ -15,18 +15,21 @@ namespace MathlibExtTest.NumberTheory.GobelNonIntegralityDiagonalIsZigzagBelowGo
 
 open MetaMathlibExt
 
--- The walk started at 3 meets the diagonal at index 2 and stays there.
+-- Meeting the diagonal at 2 forces the zigzag switch before 2,
+-- so the walk started at 3 equals the diagonal at 4 and 5.
 example : gobelResidueWalk 5 3 4 = 4 ∧ gobelResidueWalk 5 3 5 = 5 := by
   have h1 := gobelResidueWalk_one 5 3
   have h2 : gobelResidueWalk 5 3 2 = 2 := by
     rw [gobelResidueWalk_succ_of_between 5 3 1 (by decide) (by rw [h1]; decide), h1]
     norm_num
-  have h4 := gobelResidueWalk_eq_index_of_eq_index 5 3 2 (by decide) ⟨2, rfl⟩
-    (by decide) (by decide) (by decide) h2
-  exact ⟨h4 4 (by decide) (by decide), h4 5 (by decide) le_rfl⟩
-
-example : IsZigzagBelow 5 (fun n => (n : ℤ)) (fun n => gobelResidueWalk 5 3 n) :=
-  diagonal_isZigzagBelow_gobelResidueWalk_of_odd 5 3 (by decide) ⟨2, rfl⟩ ⟨1, rfl⟩ (by decide)
+  have hzig :=
+    diagonal_isZigzagBelow_gobelResidueWalk_of_odd 5 3 (by decide) ⟨2, rfl⟩ ⟨1, rfl⟩ (by decide)
+  have hmeet : (2 : ℤ) = (gobelResidueWalk 5 3 2 : ℤ) := by exact_mod_cast h2.symm
+  have htail (n : ℕ) (hn : 2 ≤ n) (hn5 : n ≤ 5) : gobelResidueWalk 5 3 n = n := by
+    have heq : (n : ℤ) = (gobelResidueWalk 5 3 n : ℤ) :=
+      hzig.eq_of_eq (by decide : 1 ≤ 2) hn hn5 hmeet
+    exact_mod_cast heq.symm
+  exact ⟨htail 4 (by decide) (by decide), htail 5 (by decide) le_rfl⟩
 
 -- The quadratic residues modulo 7 are 1, 2 and 4. Compare the walk and the
 -- antidiagonal independently: the first four heights are strict, then three agree.
