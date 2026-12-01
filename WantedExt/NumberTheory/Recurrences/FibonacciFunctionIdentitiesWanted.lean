@@ -135,31 +135,6 @@ public theorem_wanted fib_cube_mul_sum_choose_lucas_pow (k n : ℕ) :
       1 / 10 * ((2 * n + 1) * (Nat.fib (2 * k) : ℝ) * (lucasNumber ((2 * n + 1) * k) : ℝ) -
         (Nat.fib ((2 * n + 1) * k) : ℝ) * (lucasNumber k : ℝ) ^ 2)
 
-/-- **Cubic gibonacci identity from Candido's identity.** Let $G : \mathbb{Z} \to \mathbb{R}$ be
-a gibonacci sequence, that is, $G_{j+2} = G_{j+1} + G_j$ for every integer $j$. Then for every
-integer $k$,
-
-$$
-G_k^2 \bigl(G_{k+1} (G_{k+2} + G_k) + G_{k+2} (G_{k+3} + G_{k+1}) -
-G_k (G_{k+1} + G_{k-1})\bigr) +
-G_{k+1}^2 \bigl(G_k (G_{k+1} + G_{k-1}) + G_{k+2} (G_{k+3} + G_{k+1}) -
-G_{k+1} (G_{k+2} + G_k)\bigr) +
-G_{k+2}^2 \bigl(G_k (G_{k+1} + G_{k-1}) + G_{k+1} (G_{k+2} + G_k) -
-G_{k+2} (G_{k+3} + G_{k+1})\bigr) = 0.
-$$
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 7
-(`jis-2024-24.6.2-prop-7`). -/
-public theorem_wanted gibonacci_candido_derivative_identity
-    (G : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j) (k : ℤ) :
-    G k ^ 2 * (G (k + 1) * (G (k + 2) + G k) + G (k + 2) * (G (k + 3) + G (k + 1)) -
-          G k * (G (k + 1) + G (k - 1))) +
-        G (k + 1) ^ 2 * (G k * (G (k + 1) + G (k - 1)) +
-          G (k + 2) * (G (k + 3) + G (k + 1)) - G (k + 1) * (G (k + 2) + G k)) +
-        G (k + 2) ^ 2 * (G k * (G (k + 1) + G (k - 1)) +
-          G (k + 1) * (G (k + 2) + G k) - G (k + 2) * (G (k + 3) + G (k + 1))) = 0
-
 
 /-- **Alternating Fibonacci and Lucas sums from the Gelin–Cesàro identity.** Let $F_m$ and $L_m$
 denote the Fibonacci and Lucas numbers. For every natural number $n$,
@@ -231,19 +206,6 @@ public theorem_wanted sum_two_pow_lucasV_div_lucasU_sq_doubling
           2 * (1 - (-1 : ℝ) ^ k) * (lucasV ⟨P, -1, by norm_num⟩ (2 * k) : ℝ) /
             (lucasU ⟨P, -1, by norm_num⟩ (2 * k) : ℝ) ^ 2)
 
-/-- **Lucas expansion of shifted gibonacci sums.** Let $F_m$ be the Fibonacci numbers, extended
-to all integers $m$ by $F_{m+2} = F_{m+1} + F_m$, and let $L_m = F_{m-1} + F_{m+1}$ be the
-Lucas numbers. Let $G : \mathbb{Z} \to \mathbb{R}$ be a gibonacci sequence, that is,
-$G_{j+2} = G_{j+1} + G_j$ for every integer $j$. Then for all integers $k$ and $r$,
-$G_{k+r+1} + G_{k+r-1} = L_k G_{r+1} + L_{k-1} G_r$.
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 28
-(`jis-2024-24.6.2-prop-28`). -/
-public theorem_wanted gibonacci_add_gibonacci_eq_lucas_combination
-    (L : ℤ → ℝ) (hL : ∀ m : ℤ, L m = Int.fib (m - 1) + Int.fib (m + 1))
-    (G : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j) (k r : ℤ) :
-    G (k + r + 1) + G (k + r - 1) = L k * G (r + 1) + L (k - 1) * G r
 
 /-- **Seed form of a Lucas-type product identity for two gibonacci sequences.** Let
 $G, H : \mathbb{Z} \to \mathbb{R}$, written $j \mapsto G_j$ and $j \mapsto H_j$, satisfy
