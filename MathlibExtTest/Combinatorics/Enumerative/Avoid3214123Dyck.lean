@@ -36,7 +36,7 @@ private theorem card_paths_via_scan (n : ℕ) :
     Nat.card {p : DyckWord // p.semilength = n ∧ IsDyckHeightAtMostThree p} =
       Fintype.card {p : {p : DyckWord // p.semilength = n} // staysInStrip p.val} := by
   rw [Nat.card_congr ((Equiv.subtypeSubtypeEquivSubtypeInter _ _).symm.trans
-    (Equiv.subtypeEquivRight fun p ↦ p.val.isDyckHeightAtMostThree_iff_prefix_balance)),
+    (Equiv.subtypeEquivRight fun p ↦ MetaMathlibExt.isDyckHeightAtMostThree_iff_prefix_balance p.val)),
     Nat.card_eq_fintype_card]
 
 -- At zero, both sets are singletons. At four, the Dyck path UUUUDDDD is the only

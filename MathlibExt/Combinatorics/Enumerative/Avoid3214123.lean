@@ -323,7 +323,7 @@ open DyckStep (U D)
 
 /-- **Prefix balances in the strip from zero to three.** A Dyck word has height at most three
 exactly when the signed balance of every prefix belongs to the integer interval $[0,3]$. -/
-public theorem _root_.DyckWord.isDyckHeightAtMostThree_iff_prefix_balance (p : DyckWord) :
+public theorem _root_.MetaMathlibExt.isDyckHeightAtMostThree_iff_prefix_balance (p : DyckWord) :
     IsDyckHeightAtMostThree p ↔ ∀ i : Fin (p.toList.length + 1),
       let b : ℤ := ((p.toList.take i).count U : ℤ) - (p.toList.take i).count D
       0 ≤ b ∧ b ≤ 3 := by
@@ -337,6 +337,8 @@ public theorem _root_.DyckWord.isDyckHeightAtMostThree_iff_prefix_balance (p : D
     have hu := (h ⟨i, by omega⟩).2
     change ((p.toList.take i).count U : ℤ) - (p.toList.take i).count D ≤ 3 at hu
     omega
+
+open MetaMathlibExt (isDyckHeightAtMostThree_iff_prefix_balance)
 
 private def stepRise : DyckStep → ℤ
   | U => 1
@@ -387,7 +389,7 @@ private def boundedDyckEquiv (n : ℕ) :
     {p : DyckWord // p.semilength = n ∧ IsDyckHeightAtMostThree p} ≃ StripWalk n 0 where
   toFun p := ⟨p.val.toList, by rw [← p.val.two_mul_semilength_eq_length, p.property.1],
     (inStrip_iff _ _).mpr ⟨by simp [heightAfter, p.val.count_U_eq_count_D], fun i hi ↦ by
-      simpa [heightAfter] using (p.val.isDyckHeightAtMostThree_iff_prefix_balance.mp p.property.2)
+      simpa [heightAfter] using (isDyckHeightAtMostThree_iff_prefix_balance p.val).mp p.property.2
         ⟨i, by omega⟩⟩⟩
   invFun w := by
     obtain ⟨he, hb⟩ := (inStrip_iff _ _).mp w.property.2
@@ -399,7 +401,7 @@ private def boundedDyckEquiv (n : ℕ) :
       · rw [List.take_of_length_le h]
         simp only [heightAfter, zero_add] at he
         omega⟩
-    refine ⟨p, ?_, p.isDyckHeightAtMostThree_iff_prefix_balance.mpr fun i ↦ ?_⟩
+    refine ⟨p, ?_, (isDyckHeightAtMostThree_iff_prefix_balance p).mpr fun i ↦ ?_⟩
     · have h := p.two_mul_semilength_eq_length.trans w.property.1
       omega
     · simpa [p, heightAfter] using hb i (Nat.lt_succ_iff.mp i.isLt)
