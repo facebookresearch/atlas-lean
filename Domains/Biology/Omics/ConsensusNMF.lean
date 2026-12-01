@@ -11,14 +11,15 @@ module
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Normed.Module.Normalize
 public import CSLibExt.Bioinformatics.MutationalSignatures.ARDNMF
+public import CSLibExt.MachineLearning.KMeans
 
 /-!
 # Consensus NMF for gene expression programs
 
 Kotliar, Veres, Nagy, Tabrizi, Hodis, Melton and Sabeti, *Identifying gene expression programs
 of cell-type identity and cellular activity with single-cell RNA-Seq*, eLife **8** (2019),
-e43803, doi:10.7554/eLife.43803, Materials and methods: “Data preprocessing” and “Consensus
-non-negative matrix factorization (cNMF)”.
+e43803, doi:10.7554/eLife.43803, Materials and methods: “Data preprocessing”, “Consensus
+non-negative matrix factorization (cNMF)” and “Choosing the number of components”.
 -/
 
 @[expose] public noncomputable section
@@ -48,8 +49,9 @@ reconstruction with a single usage row, not a different matrix product. -/
 def residual {K J : Type*} [Fintype K] [Fintype J] (G : K → J → ℝ) (x : J → ℝ)
     (u : K → ℝ) : ℝ := ∑ j, (x j - recon (fun _ : Unit => u) G () j) ^ 2
 
-/-- One seeded NMF output for the common input `X`, with a bound on its squared Frobenius
-error. Neither exact reconstruction nor a globally optimal factorization is required. -/
+/-- Supplied nonnegative factors for one replicate, with nonzero program rows and a bound on
+squared Frobenius error against the common matrix `X`. This is an input contract for
+postprocessing, not a certificate of a seeded NMF solver run or of optimality. -/
 structure Replicate {I K J : Type*} [Fintype I] [Fintype K] [Fintype J]
     (X : I → J → ℝ) (ε : ℝ) where
   /-- Cell by program usages. -/
@@ -150,8 +152,16 @@ structure Clustering {P J : Type*} [Fintype J] (X : P → EuclideanSpace ℝ J)
   center : K → EuclideanSpace ℝ J
   center_eq : ∀ k, letI := Classical.decEq K
     let members := Finset.univ.filter (fun p => label p = k)
-    center k = (members.card : ℝ)⁻¹ • ∑ p ∈ members, X p.val
+    center k = Cslib.MachineLearning.KMeans.centroid (fun p => X p.val) members
   nearest : ∀ p k, dist (X p.val) (center (label p)) ≤ dist (X p.val) (center k)
+
+/-- For labels numbered from zero, the distance comparison is the k-means library's
+nearest-center assignment predicate. -/
+theorem Clustering.kmeansNearest {P J : Type*} [Fintype J] {X : P → EuclideanSpace ℝ J}
+    {keep : Finset P} {n : ℕ} (A : Clustering X keep (Fin n)) :
+    Cslib.MachineLearning.KMeans.Nearest (fun p => X p.val) A.center A.label := by
+  intro p k
+  simpa only [dist_eq_norm] using A.nearest p k
 
 /-- Entrywise median of the retained rows assigned to each program. Indices, rather than
 vectors or coordinate values, are filtered so equal observations retain their multiplicity. -/
@@ -177,7 +187,7 @@ def fractions {K : Type*} [Fintype K] (u : K → ℝ) (k : K) : ℝ := u k / ∑
 theorem fractions_nonneg {K : Type*} [Fintype K] {u : K → ℝ} (h : ∀ k, 0 ≤ u k) (k : K) :
     0 ≤ fractions u k := div_nonneg (h k) (Finset.sum_nonneg fun l _ => h l)
 
-/-- Exactly the positive-mass usage rows yield fractions of total one. -/
+/-- Positive row mass suffices for the fractions to sum to one. -/
 theorem sum_fractions {K : Type*} [Fintype K] {u : K → ℝ} (h : 0 < ∑ k, u k) :
     ∑ k, fractions u k = 1 := by simp only [fractions, ← Finset.sum_div, div_self h.ne']
 
@@ -232,17 +242,21 @@ A median spectrum can vanish even when every input has unit norm. -/
 def programs {P J K : Type*} [Fintype J] {X : P → EuclideanSpace ℝ J} {keep : Finset P}
     (A : Clustering X keep K) (k : K) : J → ℝ := fractions (consensus A k)
 
-/-- Per-cell transcripts per million across *all* genes. -/
+/-- Per-cell transcripts per million. `M` must index all raw genes in the denominator,
+including those excluded from NMF. Restricting the TPM targets after scaling is valid;
+restricting the count matrix before computing this denominator changes the units. -/
 def tpm {I M : Type*} [Fintype M] (C : I → M → ℝ) (i : I) (m : M) : ℝ :=
   10 ^ 6 * fractions (C i) m
 
-/-- Consensus fitting after repeated NMF. All runs approximate the same scaled matrix of
-positive-SD genes selected from the original counts. Clustering uses precisely the retained
-stacked rows, with a neighbor count of at most `R` (a fraction `L/R` of the runs) and the
-strict threshold of Methods. Fixing the consensus programs gives a nonnegative least-squares
-usage for each cell. Positive-mass fitted rows yield simplex fractions. Fixing those fractions
-also gives a nonnegative least-squares program refit for every original gene in TPM units.
-No uniqueness of either fit, positive mass of every row, or numerical convergence is assumed. -/
+/-- Conditional postprocessing of supplied nonnegative factors meeting the replicate residual
+bounds; this does not certify their production by a seeded NMF solver. Each replicate uses the
+same positive-SD genes. The supplied clustering uses the retained normalized spectra, with at
+most `R` neighbors and the strict cutoff of Methods. Every cluster median must have positive
+mass: only then do all normalized programs sum to one. With these programs fixed, each cell
+has a nonnegative least-squares usage; a positive-mass usage gives simplex fractions.
+With those fractions fixed, each gene has a TPM refit. `M` indexes all raw genes for the TPM
+denominator: fit all genes and restrict afterwards, not before computing library sizes.
+Neither fit need be unique. -/
 theorem exists_consensus_fit {I J K M : Type*} [Fintype I] [Fintype J] [Fintype K] [Fintype M]
     {R : ℕ} (C : I → M → NNReal) (genes : J ↪ {m // 0 < geneSD (fun i g => (C i g : ℝ)) m})
     {ε : Fin R → ℝ} (runs : (r : Fin R) → Replicate (K := K)
@@ -250,14 +264,15 @@ theorem exists_consensus_fit {I J K M : Type*} [Fintype I] [Fintype J] [Fintype 
     (L : {n : ℕ // 0 < n ∧ n ≤ R ∧ n < Fintype.card (Fin R × K)}) (τ : ℝ)
     (A : Clustering (stacked fun r => (runs r).spectra)
       (retained (stacked fun r => (runs r).spectra) ⟨L.val, L.property.1, L.property.2.2⟩
-        (Set.Iio τ)) K) :
+        (Set.Iio τ)) K) (hmass : ∀ k, 0 < ∑ j, consensus A k j) :
     let X := fun i j => scaledCounts (fun i g => (C i g : ℝ)) i (genes j)
-    ∃ (U : I → K → ℝ) (G : M → K → ℝ),
+    (∀ k, ∑ j, programs A k j = 1) ∧ ∃ (U : I → K → ℝ) (G : M → K → ℝ),
       (∀ i, 0 ≤ U i ∧ IsMinOn (residual (programs A) (X i)) (Set.Ici 0) (U i)) ∧
       (∀ i, 0 ≤ fractions (U i) ∧ (0 < ∑ k, U i k → ∑ k, fractions (U i) k = 1)) ∧
       ∀ m, 0 ≤ G m ∧ IsMinOn (residual (fun k i => fractions (U i) k)
         (fun i => tpm (fun i g => (C i g : ℝ)) i m)) (Set.Ici 0) (G m) := by
   intro X
+  refine ⟨fun k => sum_fractions (hmass k), ?_⟩
   have hg (k j) : 0 ≤ programs A k j := fractions_nonneg
     (consensus_nonneg A (stacked_nonneg (fun r => (runs r).spectra_nonneg)) k) j
   choose U hU hm using fun i => exists_nnls (programs A) hg (X i)
@@ -265,5 +280,56 @@ theorem exists_consensus_fit {I J K M : Type*} [Fintype I] [Fintype J] [Fintype 
   choose G hG hn using fun m => exists_nnls _ hf (fun i => tpm (fun i g => (C i g : ℝ)) i m)
   exact ⟨U, G, fun i => ⟨hU i, hm i⟩, fun i => ⟨fun k => hf k i, sum_fractions⟩,
     fun m => ⟨hG m, hn m⟩⟩
+
+/-- Mean Euclidean distance from a row to the observations indexed by `s`, used for the
+within-cluster and between-cluster distances of the silhouette. -/
+def meanDistance {P J : Type*} [Fintype J] (X : P → EuclideanSpace ℝ J)
+    (p : P) (s : Finset P) : ℝ := (∑ q ∈ s, dist (X p) (X q)) / s.card
+
+/-- Silhouette of a row with assigned label `label p`. Compare its mean Euclidean distance
+`a` to *other* members of its own cluster with the least mean distance `b` to an occupied
+other cluster. A singleton scores zero; coincident clusters also score zero when `a = b = 0`.
+The score for an entire partition is defined only in the range checked by `meanSilhouette`. -/
+def rowSilhouette {P J K : Type*} [Fintype P] [Fintype J] (X : P → EuclideanSpace ℝ J)
+    (label : P → K) (p : P) : ℝ := by
+  classical
+  let own := Finset.univ.filter fun q => label q = label p ∧ q ≠ p
+  let others := (Finset.univ.image label).erase (label p)
+  exact if own.Nonempty then
+    if ho : others.Nonempty then
+      let a := meanDistance X p own
+      let b := others.inf' ho (fun k => meanDistance X p (Finset.univ.filter (label · = k)))
+      (b - a) / max a b
+    else 0
+  else 0
+
+/-- Mean silhouette over observations, not over clusters. As in the silhouette diagnostic,
+it is undefined unless there are at least two occupied labels and fewer labels than rows. -/
+def meanSilhouette {P J K : Type*} [Fintype P] [Fintype J] (X : P → EuclideanSpace ℝ J)
+    (label : P → K) : Option ℝ := by
+  classical
+  let n := (Finset.univ.image label).card
+  exact if 2 ≤ n ∧ n < Fintype.card P then
+    some ((∑ p, rowSilhouette X label p) / Fintype.card P) else none
+
+/-- Frobenius reconstruction error of an expression matrix, the square root of its total
+squared residual, not the squared residual or an average of errors from replicate runs. -/
+def frobeniusError {I J K : Type*} [Fintype I] [Fintype J] [Fintype K]
+    (X : I → J → ℝ) (U : I → K → ℝ) (G : K → J → ℝ) : ℝ :=
+  Real.sqrt (∑ i, residual G (X i) (U i))
+
+/-- Stability and reconstruction error at one candidate rank, for comparison across ranks.
+All replicate rows enter the clustering, without the local-density filter. The first value is
+mean silhouette on the L2-normalized stacked spectra. The second is the Frobenius error of
+an NNLS fit to the resulting fixed consensus programs. These diagnostics do not choose a rank. -/
+def rankDiagnostics {I J K R : Type*} [Fintype I] [Fintype J] [Fintype K] [Fintype R]
+    {X : I → J → ℝ} {ε : R → ℝ} (runs : (r : R) → Replicate (K := K) X (ε r))
+    (A : {A : Clustering (stacked fun r => (runs r).spectra) Finset.univ K //
+      ∀ k, 0 < ∑ j, consensus A k j})
+    (fit : {U : I → K → ℝ // ∀ i, 0 ≤ U i ∧
+      IsMinOn (residual (programs A.val) (X i)) (Set.Ici 0) (U i)}) : Option ℝ × ℝ :=
+  (meanSilhouette (stacked fun r => (runs r).spectra)
+      (fun p => A.val.label ⟨p, Finset.mem_univ p⟩),
+    frobeniusError X fit.val (programs A.val))
 
 end Domains.Biology.Omics.ConsensusNMF
