@@ -13,15 +13,17 @@ public import MathlibExt.Algebra.Module.Torsion.TateModule
 /-!
 # Additive maps that vanish on Tate modules
 
-For an additive commutative group `A` with the torsion counts `#A[pⁿ] = (pⁿ)^r` for every `n`,
-every point of `A[pⁿ]` is the `n`-th component of a point of the Tate module `T_p A`
-(`TateModule.exists_proj_eq_of_natCard_torsionBy_pow_eq`). So an additive map `f : A → B` induces
-the zero map `T_p A → T_p B` exactly when it kills the `p`-power torsion of `A`
-(`MathlibExt.Algebra.Module.Torsion.TateModule.map_eq_zero_iff`).
+For a prime `p` and an additive commutative group `A` with the torsion counts `#A[pⁿ] = (pⁿ)^r`
+for every `n`, every point of `A[pⁿ]` is the `n`-th component of a point of the Tate module `T_p A`
+(`TateModule.exists_proj_eq_of_natCard_torsionBy_pow_eq`). So, under these torsion counts, an
+additive map `f : A → B` induces the zero map `T_p A → T_p B` exactly when it kills the `p`-power
+torsion of `A` (`MathlibExt.Algebra.Module.Torsion.TateModule.map_eq_zero_iff`).
 
-For the group `A(k^sep)` of an abelian variety of dimension `g` over a field `k` and `p ≠ char k`,
-the counts hold with `r = 2g`; this is the step of Milne's proof of his Lemma I.10.6 that turns
-`T_p α = 0` into the vanishing of `α` on the `p`-power torsion points (Milne writes `ℓ` for `p`).
+Background, not proved here: for an abelian variety `A` of dimension `g` over a field `k`, Milne
+(p. 44) recalls that `A_m(k^sep)` has order `m^{2g}` for every `m` prime to the characteristic of
+`k`, so that for `p ≠ char k` the counts hold for `A(k^sep)` with `r = 2g`. With these counts, the
+theorem here is the step of Milne's proof of his Lemma I.10.6 (p. 45) that turns `T_p α = 0` into
+the vanishing of `α` on the `p`-power torsion points (Milne writes `ℓ` for `p`).
 
 ## References
 
@@ -36,19 +38,15 @@ namespace MathlibExt.Algebra.Module.Torsion.TateModule
 
 variable {p : ℕ} [Fact p.Prime] {A : Type*} [AddCommGroup A] {r : ℕ}
 
-/-- **An additive map that vanishes on Tate modules kills the `p`-power torsion.** Let `p` be a
-prime, `A` and `B` additive commutative groups, and suppose that `#A[pⁿ] = (pⁿ)^r` for every `n`.
-For an additive map `f : A → B`, the induced map of Tate modules `T_p f : T_p A → T_p B`
-(`MathlibExt.Algebra.Module.Torsion.TateModule.map`) is zero exactly when `f` vanishes on `A[pⁿ]`
-for every `n`.
+/-- **Under the torsion counts, an additive map that vanishes on Tate modules kills the `p`-power
+torsion.** Let `p` be a prime, `A` and `B` additive commutative groups, and suppose that
+`#A[pⁿ] = (pⁿ)^r` for every `n`. For an additive map `f : A → B`, the induced map of Tate modules
+`T_p f : T_p A → T_p B` (`MathlibExt.Algebra.Module.Torsion.TateModule.map`) is zero exactly when
+`f` vanishes on `A[pⁿ]` for every `n`. The counts are a hypothesis: for abelian varieties they are
+background from Milne (see the module documentation), not proved here.
 
-For the group `A(k^sep)` of an abelian variety of dimension `g` over a field `k` and `p` different
-from the characteristic of `k`, the counts hold with `r = 2g`, and this is the step of Milne's proof
-of his Lemma I.10.6 in which `T_p α = 0` gives `α(P) = 0` for every point `P` of `p`-power order
-(Milne writes `ℓ` for `p`).
-
-Source: J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008), Chapter I, p. 44, and
-Lemma 10.6 with its proof, p. 45. -/
+Source: J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008), Lemma 10.6 with its
+proof, p. 45, for the step this theorem formalises. -/
 theorem map_eq_zero_iff
     (hcard : ∀ n : ℕ, Nat.card (Submodule.torsionBy ℤ A ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ r)
     {B : Type*} [AddCommGroup B] (f : A →+ B) :

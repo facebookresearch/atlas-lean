@@ -345,9 +345,10 @@ open Submodule
 
 variable {p : ℕ} {M : Type*} [AddCommGroup M] {r : ℕ}
 
--- Under the torsion counts `#M[pⁿ] = (pⁿ)^r`, every point of `M[pⁿ]` is the `n`-th component
--- `proj p M n x` of a point `x` of the Tate module: lift it step by step through multiplication by
--- `p`.
+/-- **Points of `M[pⁿ]` lift to the Tate module.** Let `p` be a prime and `M` an additive
+commutative group with the torsion counts `#M[pⁿ] = (pⁿ)^r` for every `n`. Then every point `m` of
+`M[pⁿ]` is the `n`-th component `proj p M n x` of a point `x` of the Tate module `T_p M`: it is
+lifted step by step through multiplication by `p`. -/
 public theorem exists_proj_eq_of_natCard_torsionBy_pow_eq [Fact p.Prime]
     (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ r) (n : ℕ) :
     ∀ m ∈ torsionBy ℤ M ((p ^ n : ℕ) : ℤ), ∃ x : TateModule p M, proj p M n x = m := by

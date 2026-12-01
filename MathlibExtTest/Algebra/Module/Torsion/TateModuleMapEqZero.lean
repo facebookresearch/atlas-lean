@@ -25,7 +25,8 @@ example {p : ℕ} [Fact p.Prime] {A B : Type} [AddCommGroup A] [AddCommGroup B] 
     TateModule.map (p := p) (0 : A →+ B) = 0 :=
   (TateModule.map_eq_zero_iff hcard 0).2 fun _ _ _ => rfl
 
-/-- A map with zero Tate-module map kills every `p`-power torsion point. -/
+/-- Under the torsion counts `#A[pⁿ] = (pⁿ)^r`, a map with zero Tate-module map kills every
+`p`-power torsion point. -/
 example {p : ℕ} [Fact p.Prime] {A B : Type} [AddCommGroup A] [AddCommGroup B] {r : ℕ}
     (hcard : ∀ n : ℕ, Nat.card (Submodule.torsionBy ℤ A ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ r)
     (f : A →+ B) (hf : TateModule.map (p := p) f = 0) {n : ℕ} {a : A}
