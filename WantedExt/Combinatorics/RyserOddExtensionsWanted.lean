@@ -28,7 +28,10 @@ public import MathlibExt.Combinatorics.SetFamily.PartiteHypergraph
 
 namespace SetFamily
 
-/-- **Ryser counterexamples in odd extension degrees.** For every sufficiently large prime
+/-- **Ryser counterexamples in odd extension degrees.** This is a proof target from
+Theorem 1.1 of the cited preprint, not a construction proved here.
+
+The preprint claims that for every sufficiently large prime
 `p ≡ 2 (mod 3)`, there is a threshold `D ≥ 3`, depending on `p`, such that every odd `d ≥ D`
 admits a nonempty finite intersecting, `r`-partite and `r`-uniform hypergraph of rank
 `r = p ^ d + 1`. Its matching number is `1` and its vertex cover number is `r`, so its vertex
