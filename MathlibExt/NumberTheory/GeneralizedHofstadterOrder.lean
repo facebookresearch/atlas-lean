@@ -797,7 +797,8 @@ private theorem endpoint {k : ℕ} (hk : 1 ≤ k) (m : ℕ) :
 image of a prefix of length `n` for alphabet size `k + 1` is no longer than the one for `k`.
 If `n > 0` and `j ≤ k`, the `(j + 1)`-step image for `k + 1` is strictly longer than the
 `j`-step image for `k`. This is the `k ≥ 2` case of Theorem 7.2 (p. 19). -/
-theorem compare_images {k : ℕ} (hk : 2 ≤ k) (n : ℕ) :
+theorem _root_.MetaMathlibExt.hofstadter_image_length_succ_comparison {k : ℕ}
+    (hk : 2 ≤ k) (n : ℕ) :
     imageLength (k + 1) 1 n ≤ imageLength k 1 n ∧
       ∀ j ≤ k, 0 < n → imageLength k j n < imageLength (k + 1) (j + 1) n := by
   have hk₁ : 1 ≤ k := by omega
@@ -953,7 +954,7 @@ theorem hofCount_one_succ_le {k : ℕ} (hk : 1 ≤ k) (n : ℕ) :
     let c := hofCount (k + 1) (· ≠ 1) n
     have hcover : n ≤ imageLength (k + 1) 1 c :=
       count_covers _ (fun t => (nonone_boundary (by omega : 2 ≤ k + 1) t).2) _
-    have hc := count_mono k (· ≠ 1) (hcover.trans (compare_images hk₂ c).1)
+    have hc := count_mono k (· ≠ 1) (hcover.trans (hofstadter_image_length_succ_comparison hk₂ c).1)
     rw [(nonone_boundary hk₂ c).1] at hc
     have := count_partition k n
     have := count_partition (k + 1) n
@@ -982,7 +983,7 @@ theorem hofL_iterate_succ_le {k : ℕ} (hk : 1 ≤ k) (j : ℕ) :
       _ ≤ n + n := Nat.add_le_add_left (List.countP_le_length.trans_eq (prefix_length 2 n)) _
       _ = hofL 1 n := by
         simpa [imageLength, hofL, prefix_length] using (image_last (k := 1) le_rfl n).symm
-  · exact (compare_images hk' n).1
+  · exact (hofstadter_image_length_succ_comparison hk' n).1
 
 end
 
