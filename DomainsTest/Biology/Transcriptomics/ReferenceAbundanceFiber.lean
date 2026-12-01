@@ -17,7 +17,9 @@ import Mathlib.Tactic.NormNum
 Four distinct paths choose one of two incoming junctions, cross a shared arc, and choose one of
 two outgoing junctions. Equal singleton-junction totals need not give equal fragment laws for
 normalized conditional emissions supported on precisely the same compatible transcripts. The
-checks contrast shared emissions with an explicit transcript-dependent conditional probability.
+first checks use transcript sampling probabilities. The effective-length checks instead start
+from relative molecule counts, weight transcript selection by length, and normalize each
+conditional distribution by the same positive length.
 -/
 
 namespace DomainsTest.Biology.Transcriptomics.ReferenceAbundanceFiber
@@ -202,5 +204,107 @@ example : (fun w ↦ w 0) '' fiber panel diag = Icc 0 (1 / 2 : ℝ) := by
   norm_num [Matrix.mulVec, dotProduct, Fin.sum_univ_four, incidence_entry, diag,
     Finsupp.single_apply, leftArc, rightArc] at h
   exact ⟨w.weights_nonneg 0, h ▸ le_add_of_nonneg_right (w.weights_nonneg 1)⟩
+
+open scoped NNReal
+
+-- Four read outcomes on the four branch junctions, with per-copy affinities 1, 1, 1, 3.
+private def coefficients : Matrix (Fin 4) (Fin 6) ℝ≥0 := fun z i ↦
+  if i = junction z then (if z = 3 then 3 else 1) else 0
+
+private def intensities : Matrix (Fin 4) (Fin 4) ℝ :=
+  coefficients.map (fun x ↦ (x : ℝ)) * incidence panel
+
+private theorem intensities_entry (z j : Fin 4) : intensities z j =
+    (if z = 3 then (3 : ℝ) else 1) * incidence panel (junction z) j := by
+  rw [intensities, Matrix.mul_apply, Finset.sum_eq_single (junction z)]
+  · fin_cases z <;> simp [Matrix.map_apply, coefficients]
+  · intro i _ hi
+    simp [coefficients, Matrix.map_apply, hi]
+  · simp
+
+private theorem four_lengths (j : Fin 4) :
+    ∑ z, intensities z j = if j = 1 ∨ j = 3 then 4 else 2 := by
+  fin_cases j <;>
+    norm_num [Fin.sum_univ_four, intensities_entry, incidence_entry, junction, leftArc, rightArc]
+
+private noncomputable def switchAffinity : Affinity (Fin 4) (Fin 4) where
+  mass := intensities
+  nonneg z j := by
+    rw [intensities_entry, incidence_entry]
+    split_ifs <;> norm_num
+  column_pos j := by rw [four_lengths]; split_ifs <;> norm_num
+
+private theorem switch_length (j : Fin 4) :
+    switchAffinity.length j = if j = 1 ∨ j = 3 then 4 else 2 := four_lengths j
+
+private theorem mean_lengths : switchAffinity.totalMass diag = 3 ∧
+    switchAffinity.totalMass offDiag = 3 := by
+  constructor <;> norm_num [Affinity.totalMass, Fin.sum_univ_four, switch_length, diag, offDiag,
+    Finsupp.single_apply]
+
+-- With unequal effective lengths, equal junction totals in copy units do not imply equal
+-- junction totals in transcript-selection probability units.
+example : (incidence panel *ᵥ (switchAffinity.selection diag).weights) 0 = 1 / 3 ∧
+    (incidence panel *ᵥ (switchAffinity.selection offDiag).weights) 0 = 2 / 3 := by
+  constructor <;> simp only [mulVec, dotProduct, Fin.sum_univ_four, Affinity.selection_apply,
+    mean_lengths.1, mean_lengths.2] <;>
+    norm_num [incidence_entry, switch_length, diag, offDiag, Finsupp.single_apply,
+      leftArc, rightArc]
+
+private theorem copy_laws_equal : switchAffinity.copyLaw diag = switchAffinity.copyLaw offDiag :=
+  switchAffinity.copyLaw_eq_of_totals_eq panel (φ := coefficients) rfl equal_totals
+
+-- The whole PMF in copy units is (1/6, 1/6, 1/6, 1/2), including under unequal lengths.
+private theorem copy_masses (z : Fin 4) :
+    (switchAffinity.copyLaw diag z).toReal = if z = 3 then 1 / 2 else 1 / 6 := by
+  rw [Affinity.copyLaw_mass, mean_lengths.1]
+  change (intensities *ᵥ diag.weights) z / 3 = _
+  fin_cases z <;>
+    norm_num [mulVec, dotProduct, Fin.sum_univ_four, intensities_entry, incidence_entry, junction,
+      leftArc, rightArc, diag, Finsupp.single_apply]
+
+-- Mistaking the same copy fractions for sampling probabilities changes even a single read.
+private theorem unweighted_masses :
+    ((fragmentLaw switchAffinity.conditional diag) 0).toReal = 1 / 4 ∧
+    ((fragmentLaw switchAffinity.conditional offDiag) 0).toReal = 1 / 8 := by
+  constructor <;>
+    simp only [fragmentLaw_mass, mulVec, dotProduct, Fin.sum_univ_four, Affinity.conditional_apply,
+      switch_length] <;>
+    norm_num [switchAffinity, intensities_entry, incidence_entry, junction, leftArc, rightArc,
+      diag, offDiag, Finsupp.single_apply]
+
+example : ¬ FactorsThrough switchAffinity.conditional panel := by
+  intro h
+  have he := fragmentLaw_eq_of_totals_eq panel h equal_totals
+  have h0 := congrArg (fun p : PMF (Fin 4) ↦ (p 0).toReal) he
+  change ((fragmentLaw _ diag) 0).toReal = ((fragmentLaw _ offDiag) 0).toReal at h0
+  rw [unweighted_masses.1, unweighted_masses.2] at h0
+  norm_num at h0
+
+example : switchAffinity.copyLikelihood [0, 0] offDiag = (1 / 36 : ℝ) := by
+  change (([0, 0] : List (Fin 4)).map fun z ↦ (switchAffinity.copyLaw offDiag z).toReal).prod = _
+  rw [← copy_laws_equal]
+  norm_num [copy_masses]
+
+-- Normalized probabilities themselves furnish the unit-length specialization.
+example :
+    (Affinity.ofConditional (emission true)).copyLaw diag = fragmentLaw (emission true) diag :=
+  Affinity.copyLaw_ofConditional _ _
+
+-- Unequal lengths do not preclude normalized factorization for every observation panel:
+-- whole-path incidence here is the identity, and thus factors every conditional kernel.
+example : FactorsThrough switchAffinity.conditional phased := by
+  have hA : incidence phased = (1 : Matrix (Fin 4) (Fin 4) ℝ) := by
+    ext i j
+    simp [whole_entry, Matrix.one_apply]
+  let B : Matrix (Fin 4) (Fin 4) ℝ := fun z j ↦ (switchAffinity.conditional j z).toReal
+  refine ⟨B, fun _ _ ↦ ENNReal.toReal_nonneg, ?_⟩
+  change B = B * incidence phased
+  rw [hA, Matrix.mul_one]
+
+-- The empty iid objective still permits zero-copy coordinates and all copy-simplex maximizers.
+example : IsMaxOn (switchAffinity.copyLikelihood []) univ offDiag :=
+  switchAffinity.copyOptimal_on_fiber panel (φ := coefficients) rfl [] (τ := diag)
+    (isMaxOn_iff.mpr fun _ _ ↦ le_rfl) ⟨⟨offDiag, rfl⟩, equal_totals.symm⟩
 
 end DomainsTest.Biology.Transcriptomics.ReferenceAbundanceFiber
