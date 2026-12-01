@@ -6,6 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/1022.lean` (Formal Conjectures):
+https://github.com/google-deepmind/formal-conjectures/blob/c46d44096e5ae5cac330a549718bcc8c6dede93b/FormalConjectures/ErdosProblems/1022.lean
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+Adapted portions: the definition of `SparseImpliesPropertyB` and the statement of
+`pairsOptimumOne` (`erdos_1022.variants.lovasz`).
+-/
+
 module
 
 public import Mathlib.Basic.Real.Basic
@@ -18,7 +30,7 @@ import Mathlib.Combinatorics.Hall.Finite
 /-!
 # Property B of sparse set families
 
-For a finite family of finite sets of natural numbers, all of size at least two, suppose that
+For a finite family of finite sets, all of size at least two, suppose that
 fewer than `|X|` members of the family are contained in each nonempty finite set `X`. Then there
 is a two-colouring with no monochromatic member. Hall's theorem assigns a distinct head to each
 member. Sparsity lets us colour a vertex that heads no entirely uncoloured member; if it heads a
@@ -56,11 +68,15 @@ a family of pairs. -/
 def pairsOptimumOne : Prop :=
   IsGreatest {c : ℝ | SparseImpliesPropertyB 2 c} 1
 
+end MathlibExt.GraphTheory.ErdosProblem1022Wanted
+
+namespace Finset
+
 -- A nonempty subfamily has a nonempty union containing all of its members, so Hall applies.
-private theorem exists_injective_head {F : Finset (Finset ℕ)}
+private theorem exists_injective_head {α : Type*} [DecidableEq α] {F : Finset (Finset α)}
     (hsize : ∀ A ∈ F, 2 ≤ A.card)
-    (hsparse : ∀ X : Finset ℕ, X.Nonempty → (F.filter (· ⊆ X)).card < X.card) :
-    ∃ head : F → ℕ, Function.Injective head ∧ ∀ A, head A ∈ A.val := by
+    (hsparse : ∀ X : Finset α, X.Nonempty → (F.filter (· ⊆ X)).card < X.card) :
+    ∃ head : F → α, Function.Injective head ∧ ∀ A, head A ∈ A.val := by
   apply (Finset.all_card_le_biUnion_card_iff_existsInjective' (fun A : F => A.val)).mp
   intro G
   rcases G.eq_empty_or_nonempty with rfl | hG
@@ -77,16 +93,18 @@ private theorem exists_injective_head {F : Finset (Finset ℕ)}
       exact mem_filter.mpr ⟨A.property, fun _ hy => mem_biUnion.mpr ⟨A, hA, hy⟩⟩
     _ ≤ (G.biUnion Subtype.val).card := (hsparse _ hU).le
 
-private theorem sparse_implies_propertyB_one : SparseImpliesPropertyB 2 1 := by
-  intro F hsize hsparse
-  have hsparse' (U : Finset ℕ) (hU : U.Nonempty) : (F.filter (· ⊆ U)).card < U.card := by
-    exact_mod_cast (show ((F.filter (· ⊆ U)).card : ℝ) < (U.card : ℝ) by
-      simpa only [one_mul] using hsparse U hU)
-  obtain ⟨head, hhead, hmem⟩ := exists_injective_head hsize hsparse'
+/-- **Property B from strict sparsity.** A finite family of finite sets, each of size at least
+two, has a two-colouring with no monochromatic member if each nonempty finite set `X` contains
+fewer than `X.card` members of the family. -/
+theorem hasPropertyB_of_card_filter_subset_lt {α : Type*} [DecidableEq α]
+    {F : Finset (Finset α)} (hsize : ∀ A ∈ F, 2 ≤ A.card)
+    (hsparse : ∀ X : Finset α, X.Nonempty → (F.filter (· ⊆ X)).card < X.card) :
+    F.HasPropertyB := by
+  obtain ⟨head, hhead, hmem⟩ := exists_injective_head hsize hsparse
   -- Outside `U`, colours are fixed, and every head outside `U` has an opposite-colour witness.
-  let Valid (U : Finset ℕ) (colour : ℕ → Fin 2) : Prop :=
+  let Valid (U : Finset α) (colour : α → Fin 2) : Prop :=
     ∀ A : F, head A ∉ U → ∃ y ∈ A.val, y ∉ U ∧ colour (head A) ≠ colour y
-  have finish (U : Finset ℕ) (colour : ℕ → Fin 2) (h : Valid U colour) : F.HasPropertyB := by
+  have finish (U : Finset α) (colour : α → Fin 2) (h : Valid U colour) : F.HasPropertyB := by
     induction U using Finset.strongInductionOn generalizing colour with
     | _ U ih =>
       rcases U.eq_empty_or_nonempty with rfl | hU
@@ -99,7 +117,7 @@ private theorem sparse_implies_propertyB_one : SparseImpliesPropertyB 2 1 := by
         simp [inside, A.property]
       have hcount : (inside.image head).card < U.card := by
         rw [card_image_of_injective _ hhead, card_subtype]
-        exact (card_filter_le _ _).trans_lt (hsparse' U hU)
+        exact (card_filter_le _ _).trans_lt (hsparse U hU)
       obtain ⟨x, hx, hxhead⟩ := exists_mem_notMem_of_card_lt_card hcount
       -- At most one edge has head `x`, and that edge meets the already coloured vertices.
       have extend (b : Fin 2)
@@ -130,6 +148,19 @@ private theorem sparse_implies_propertyB_one : SparseImpliesPropertyB 2 1 := by
       · exact extend 0 fun A hAx => (hex ⟨A, hAx⟩).elim
   exact finish (F.biUnion id) (fun _ => 0) fun A hA =>
     (hA (mem_biUnion.mpr ⟨A.val, A.property, hmem A⟩)).elim
+
+end Finset
+
+namespace MathlibExt.GraphTheory.ErdosProblem1022Wanted
+
+open Finset
+
+private theorem sparse_implies_propertyB_one : SparseImpliesPropertyB 2 1 := by
+  intro F hsize hsparse
+  apply Finset.hasPropertyB_of_card_filter_subset_lt hsize
+  intro U hU
+  exact_mod_cast (show ((F.filter (· ⊆ U)).card : ℝ) < (U.card : ℝ) by
+    simpa only [one_mul] using hsparse U hU)
 
 private def triangle : Finset (Finset ℕ) := {{0, 1}, {1, 2}, {2, 0}}
 
@@ -183,5 +214,10 @@ theorem pairsOptimumOne_holds : pairsOptimumOne := by
         exact_mod_cast triangle_card_filter_le X
       _ = 1 * (X.card : ℝ) := (one_mul _).symm
       _ < c * (X.card : ℝ) := mul_lt_mul_of_pos_right hlt hXpos
+
+/-- **Strict sparsity is sharp for pairs.** No real constant greater than `1` forces
+property B under the sparsity criterion for families whose members have size at least two. -/
+theorem not_sparseImpliesPropertyB_two_of_one_lt {c : ℝ} (hc : 1 < c) :
+    ¬ SparseImpliesPropertyB 2 c := fun h ↦ (not_le_of_gt hc) (pairsOptimumOne_holds.2 h)
 
 end MathlibExt.GraphTheory.ErdosProblem1022Wanted

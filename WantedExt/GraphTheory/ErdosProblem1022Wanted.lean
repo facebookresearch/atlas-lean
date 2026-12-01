@@ -26,16 +26,16 @@ public import MathlibExt.Combinatorics.SetFamily.SparsePropertyB
 namespace MathlibExt.GraphTheory.ErdosProblem1022Wanted
 
 /-! Source record `FC-ErdosProblem1022`, ported from FormalConjectures
-`ErdosProblems/1022.lean` (`def SparseImpliesPropertyB`,
-`theorem erdos_1022`, `lt_two`, `lovasz`) and checked against
+`ErdosProblems/1022.lean` (`theorem erdos_1022` and `lt_two`) and checked against
 erdosproblems.com/1022. The `answer` wrappers are dropped (`False`
 elaborated to a negation). Property B is MathlibExt's
 `Finset.HasPropertyB`. Status: resolved false (Wood [Wo13b]; formalized in Lean). The
 historical positive claim (some diverging sparsity constant forces
 property B) is preserved as the registered target `mainPositive`
 (disproved); its negation is the unregistered companion `disprovedMain`.
-The `c < 2` limitation and the pairs optimum `c = 1` are separate
-established targets. -/
+The `c < 2` limitation is a separate established target. The definition
+`SparseImpliesPropertyB` and the proved pairs optimum `pairsOptimumOne_holds` are
+in `MathlibExt.Combinatorics.SetFamily.SparsePropertyB` and re-exported here. -/
 
 /-- The historical positive claim: some diverging sparsity constant forces
 property B (disproved). -/
