@@ -31,8 +31,9 @@ conversely.
 * `PeriodPair.exists_eq_mulAddMap_zero` and `PeriodPair.exists_addMonoidHom_eq`: a holomorphic map
   between complex tori sending `0` to `0` is induced by `z ↦ γ * z`, and is a group homomorphism.
 
-The criterion for such a map to be an isomorphism (`γ * L₁.lattice = L₂.lattice`) and the degree
-of such a map (the order of its kernel) are not covered.
+The criterion for such a map to be an isomorphism (`γ * L₁.lattice = L₂.lattice`) is not covered,
+nor is the equality, for a nonconstant holomorphic map fixing the origin, between its degree and
+the order of its kernel.
 
 The proof lifts `F ∘ (↑)` through the covering map `ℂ → ℂ ⧸ L₂.lattice` to an entire function
 `G` (`PeriodPair.exists_differentiable_lift`). For `w ∈ L₁.lattice`, the continuous function
@@ -74,8 +75,9 @@ theorem mulAddMap_mk (γ a : ℂ) (h : ∀ w ∈ L₁.lattice, γ * w ∈ L₂.l
   rw [Submodule.Quotient.mk_add]
   rfl
 
-/-- A map out of a complex torus into a manifold modelled on a complex normed space is `C^n` as
-soon as its composite with the quotient map is. -/
+/-- A map out of the one-dimensional complex torus `ℂ ⧸ L₁.lattice` into a manifold modelled on a
+complex normed space is `C^n` as soon as its composite with the quotient map `ℂ → ℂ ⧸ L₁.lattice`
+is. -/
 theorem contMDiff_of_comp_mk {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [TopologicalSpace H] {I : ModelWithCorners ℂ E H} [TopologicalSpace M] [ChartedSpace H M]
     {n : WithTop ℕ∞} {g : ℂ ⧸ L₁.lattice → M}
@@ -92,7 +94,8 @@ theorem contMDiff_of_comp_mk {E H M : Type*} [NormedAddCommGroup E] [NormedSpace
   change g p = g (Submodule.Quotient.mk (ψ p))
   rw [L₁.isLocalHomeomorph_mk.apply_localInverseAt_of_mem hp]
 
-/-- The map of complex tori induced by an affine map of `ℂ` is analytic. -/
+/-- The map of complex tori induced by an affine map `z ↦ γ * z + a` of `ℂ`, where
+`γ * w ∈ L₂.lattice` for every `w ∈ L₁.lattice`, is analytic. -/
 theorem contMDiff_mulAddMap (γ a : ℂ) (h : ∀ w ∈ L₁.lattice, γ * w ∈ L₂.lattice) :
     ContMDiff 𝓘(ℂ) 𝓘(ℂ) ω (mulAddMap γ a h) := by
   refine contMDiff_of_comp_mk ?_
@@ -112,8 +115,8 @@ private theorem apply_eq_of_continuous_mem_lattice (L : PeriodPair) {f : ℂ →
     L.eventually_eq_of_continuousOn_mem_lattice isOpen_univ hf.continuousOn (fun z _ ↦ hfL z)
       (mem_univ z)).apply_eq_of_preconnectedSpace z w
 
-/-- A holomorphic map `F` between complex tori lifts, through the quotient maps, to an entire
-function `G : ℂ → ℂ`. -/
+/-- A holomorphic map `F` between the one-dimensional complex tori `ℂ ⧸ L₁.lattice` and
+`ℂ ⧸ L₂.lattice` lifts, through the quotient maps, to an entire function `G : ℂ → ℂ`. -/
 theorem exists_differentiable_lift {F : ℂ ⧸ L₁.lattice → ℂ ⧸ L₂.lattice}
     (hF : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) F) :
     ∃ G : ℂ → ℂ, Differentiable ℂ G ∧
@@ -215,7 +218,8 @@ theorem exists_eq_mulAddMap_zero {F : ℂ ⧸ L₁.lattice → ℂ ⧸ L₂.latt
   rw [mulAddMap_mk, mulAddMap_mk, add_zero, Submodule.Quotient.eq]
   simpa using ha
 
-/-- A holomorphic map between complex tori sending `0` to `0` is a group homomorphism. -/
+/-- A holomorphic map between the one-dimensional complex tori `ℂ ⧸ L₁.lattice` and
+`ℂ ⧸ L₂.lattice` sending `0` to `0` is a group homomorphism. -/
 theorem exists_addMonoidHom_eq {F : ℂ ⧸ L₁.lattice → ℂ ⧸ L₂.lattice}
     (hF : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) F) (h0 : F 0 = 0) :
     ∃ φ : ℂ ⧸ L₁.lattice →+ ℂ ⧸ L₂.lattice, ⇑φ = F := by
