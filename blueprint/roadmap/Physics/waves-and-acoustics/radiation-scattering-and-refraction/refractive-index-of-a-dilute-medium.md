@@ -18,7 +18,7 @@ None.
 
 ## Expansion
 
-The model adds to the incident wave the field radiated by a thin sheet of driven oscillators, whose amplitude per unit thickness is proportional to $N$ times the oscillator response; to first order in $N$ this is a phase delay, which is the index above. Its validity condition $|n-1|\ll1$ excludes dense media, where the local field correction (Clausius–Mossotti) is needed. The imaginary part is a sum of positive terms when all $\gamma_j\ge0$.
+The model adds to the incident wave the field radiated by a thin sheet of driven oscillators, whose amplitude per unit thickness is proportional to $N$ times the oscillator response; to first order in $N$ this is a phase delay, which is the index above. Its validity condition $|n-1|\ll1$ excludes dense media, where the local field correction (Clausius–Mossotti) is needed. With this time convention, $n''=-\operatorname{Im}n$ is a sum of nonnegative terms. An undamped species contributes zero away from resonance.
 
 ## Sources
 

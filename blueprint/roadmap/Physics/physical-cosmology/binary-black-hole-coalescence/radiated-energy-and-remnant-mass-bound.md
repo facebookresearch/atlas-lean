@@ -4,7 +4,7 @@ The energy a binary black-hole merger radiates is the drop in Bondi mass between
 
 Work in units $G = c = 1$. Consider a vacuum spacetime that is asymptotically flat at future null infinity, with Bondi mass $M_B(u)$ on the cuts $u = \mathrm{const}$ of null infinity, and assume:
 
-- (H1) *Bondi mass loss*: $\dfrac{dM_B}{du} = -\dfrac{1}{4\pi} \oint_{S^2} |N(u, \cdot)|^2\, d\Omega$, where $N$ is the news function in the normalization of Bondi, van der Burg, Metzner and Sachs;
+- (H1) *Bondi mass loss*: $\dfrac{dM_B}{du} = -\dfrac{1}{4\pi} \oint_{S^2} |N(u, \cdot)|^2\, d\Omega$, where $N$ is the Bondi news and the coefficient $1/(4\pi)$ specifies the normalization assumed here;
 - (H2) *early and late states*: $M_B(u) \to M_i$ as $u \to -\infty$ and $M_B(u) \to M_f$ as $u \to +\infty$, where $M_f$ is the mass of a final Kerr black hole of dimensionless spin $\chi_f \in [0, 1]$, whose horizon area is $A_f = 8\pi M_f^2 \big(1 + \sqrt{1 - \chi_f^2}\big)$;
 - (H3) *area increase*: the horizon area of the final hole is at least the sum $A_1 + A_2$ of the horizon areas of the two initial holes.
 
@@ -45,3 +45,4 @@ This node is to be broken down. Given (H1) to (H3) the proof is short: part 1 in
 - S. W. Hawking, "Gravitational Radiation from Colliding Black Holes", *Physical Review Letters* 26 (1971), 1344–1346. [doi:10.1103/PhysRevLett.26.1344](https://doi.org/10.1103/PhysRevLett.26.1344)
 - D. Christodoulou, "Reversible and Irreversible Transformations in Black-Hole Physics", *Physical Review Letters* 25 (1970), 1596–1597. [doi:10.1103/PhysRevLett.25.1596](https://doi.org/10.1103/PhysRevLett.25.1596)
 - R. P. Kerr, "Gravitational Field of a Spinning Mass as an Example of Algebraically Special Metrics", *Physical Review Letters* 11 (1963), 237–238. [doi:10.1103/PhysRevLett.11.237](https://doi.org/10.1103/PhysRevLett.11.237)
+- N. T. Bishop and L. Rezzolla, "Extraction of gravitational waves in numerical relativity", *Living Reviews in Relativity* 19 (2016), 2; [arXiv:1606.02532v2](https://arxiv.org/abs/1606.02532v2), Eq. (117) (energy flux $\frac{1}{16\pi}\oint |\int r\psi_4\, dt'|^2 d\Omega$), and Eqs. (271)–(276) (news $N = \tfrac12 \partial_u H$ and $\psi_4^0 = 2\partial_u \bar N = \partial_u^2 \bar H$), which together give the flux $\frac{1}{4\pi}\oint |N|^2 d\Omega$ in this normalization. [doi:10.1007/s41114-016-0001-9](https://doi.org/10.1007/s41114-016-0001-9)
