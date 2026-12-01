@@ -42,6 +42,7 @@ public import MathlibExt.Combinatorics.Words.SubstitutionImageFrequency
 public import MathlibExt.Combinatorics.Words.FibonacciLetterPositions
 public import MathlibExt.Combinatorics.Words.LetterFrequencyEquivalences
 public import MathlibExt.Combinatorics.Words.FibonacciDeletion
+public import MathlibExt.Combinatorics.Words.ThueMorseRelativePosition
 
 /-!
 # Relative position in binary words (Coons–Ramsey–Strungaru)
