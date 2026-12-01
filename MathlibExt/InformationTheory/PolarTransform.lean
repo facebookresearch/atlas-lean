@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.InformationTheory.ConditionalMutualInformation
+public import MathlibExt.InformationTheory.MutualInformation
 public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
 
 /-!
@@ -35,14 +35,10 @@ open scoped ENNReal BigOperators
 
 variable {α β γ δ : Type*}
 
-/-- The product law of two independent finite observations. -/
-noncomputable def independentLaw (p : PMF α) (q : PMF β) : PMF (α × β) :=
-  p.bind fun x ↦ q.map fun y ↦ (x, y)
-
-private theorem independentLaw_apply (p : PMF α) (q : PMF β) (x : α) (y : β) :
-    independentLaw p q (x, y) = p x * q y := by
+private theorem prodJoint_mass (p : PMF α) (q : PMF β) (x : α) (y : β) :
+    prodJoint p q (x, y) = p x * q y := by
   classical
-  rw [independentLaw, PMF.bind_apply, tsum_eq_single x]
+  rw [prodJoint, PMF.bind_apply, tsum_eq_single x]
   · congr 1
     rw [PMF.map_apply, tsum_eq_single y]
     · simp
@@ -51,33 +47,33 @@ private theorem independentLaw_apply (p : PMF α) (q : PMF β) (x : α) (y : β)
   · intro x' hx
     simp [PMF.map_apply, Ne.symm hx]
 
-private theorem independentLaw_fst (p : PMF α) (q : PMF β) :
-    (independentLaw p q).map Prod.fst = p := by
-  simp only [independentLaw, PMF.map_bind, PMF.map_comp, Function.comp_def]
+private theorem prodJoint_fst (p : PMF α) (q : PMF β) :
+    (prodJoint p q).map Prod.fst = p := by
+  simp only [prodJoint, PMF.map_bind, PMF.map_comp, Function.comp_def]
   change (p.bind fun x ↦ q.map (Function.const β x)) = p
   simp only [PMF.map_const]
   exact PMF.bind_pure p
 
-private theorem independentLaw_snd (p : PMF α) (q : PMF β) :
-    (independentLaw p q).map Prod.snd = q := by
-  simp only [independentLaw, PMF.map_bind, PMF.map_comp, Function.comp_def, PMF.bind_const]
+private theorem prodJoint_snd (p : PMF α) (q : PMF β) :
+    (prodJoint p q).map Prod.snd = q := by
+  simp only [prodJoint, PMF.map_bind, PMF.map_comp, Function.comp_def, PMF.bind_const]
   exact PMF.map_id q
 
-private theorem map_independentLaw (p : PMF α) (q : PMF β) (f : α → γ) (g : β → δ) :
-    (independentLaw p q).map (Prod.map f g) = independentLaw (p.map f) (q.map g) := by
-  simp [independentLaw, PMF.map_bind, PMF.bind_map, PMF.map_comp, Function.comp_def, Prod.map]
+private theorem map_prodJoint (p : PMF α) (q : PMF β) (f : α → γ) (g : β → δ) :
+    (prodJoint p q).map (Prod.map f g) = prodJoint (p.map f) (q.map g) := by
+  simp [prodJoint, PMF.map_bind, PMF.bind_map, PMF.map_comp, Function.comp_def, Prod.map]
 
 private theorem sum_toReal_pmf [Fintype α] (p : PMF α) : ∑ a, (p a).toReal = 1 := by
   have h : ∑ a : α, p a = 1 := by simpa only [tsum_fintype] using p.tsum_coe
   rw [← ENNReal.toReal_sum (fun a _ ↦ PMF.apply_ne_top p a), h, ENNReal.toReal_one]
 
-private theorem shannonEntropy_independentLaw [Fintype α] [Fintype β]
+private theorem shannonEntropy_prodJoint [Fintype α] [Fintype β]
     (p : PMF α) (q : PMF β) :
-    shannonEntropy (independentLaw p q) = shannonEntropy p + shannonEntropy q := by
+    shannonEntropy (prodJoint p q) = shannonEntropy p + shannonEntropy q := by
   unfold shannonEntropy
   rw [← add_div]
   congr 1
-  simp only [Fintype.sum_prod_type, independentLaw_apply, ENNReal.toReal_mul, Real.negMulLog_mul]
+  simp only [Fintype.sum_prod_type, prodJoint_apply, ENNReal.toReal_mul, Real.negMulLog_mul]
   have inner (x : α) :
       (∑ y, ((q y).toReal * Real.negMulLog (p x).toReal +
         (p x).toReal * Real.negMulLog (q y).toReal)) =
@@ -124,7 +120,7 @@ def polarBits : Bool × Bool ≃ Bool × Bool where
   right_inv := fun ⟨x, y⟩ ↦ by cases x <;> cases y <;> rfl
 
 private theorem fairBits_map_polar :
-    (independentLaw fairBit fairBit).map polarBits = independentLaw fairBit fairBit := by
+    (prodJoint fairBit fairBit).map polarBits = prodJoint fairBit fairBit := by
   classical
   refine PMF.ext fun y ↦ ?_
   obtain ⟨x, rfl⟩ := polarBits.surjective y
@@ -133,15 +129,16 @@ private theorem fairBits_map_polar :
   rw [Finset.sum_eq_single x]
   · obtain ⟨x₁, x₂⟩ := x
     cases x₁ <;> cases x₂ <;>
-      simp [polarBits, independentLaw_apply]
+      simp [polarBits, prodJoint_apply]
   · intro a _ ha
     simp [Ne.symm ha]
   · simp
 
-/-- Joint law of the two transformed input bits and the two outputs of independent uses of `W`.
-The channel sees inputs `(u₁ XOR u₂, u₂)` when the transformed inputs are `(u₁, u₂)`. -/
+/-- Joint law of the two transformed bits and the outputs of two independent uses of `W` with
+independent uniform input bits. The channel sees `(u₁ XOR u₂, u₂)` at transformed input `(u₁, u₂)`.
+-/
 noncomputable def polarJoint (W : Bool → PMF α) : PMF ((Bool × Bool) × (α × α)) :=
-  (independentLaw (uniformChannelJoint W) (uniformChannelJoint W)).map
+  (prodJoint (uniformChannelJoint W) (uniformChannelJoint W)).map
     ((Equiv.prodProdProdComm Bool α Bool α).trans
       (polarBits.prodCongr (Equiv.refl (α × α))))
 
@@ -155,12 +152,12 @@ theorem polarJoint_apply (W : Bool → PMF α) (u₁ u₂ : Bool) (y₁ y₂ : �
     (Equiv.prodProdProdComm Bool α Bool α).trans (polarBits.prodCongr (Equiv.refl (α × α)))
   let x := ((Bool.xor u₁ u₂, y₁), (u₂, y₂))
   have hx : e x = ((u₁, u₂), (y₁, y₂)) := by cases u₁ <;> cases u₂ <;> rfl
-  change ((independentLaw (uniformChannelJoint W) (uniformChannelJoint W)).map e)
+  change ((prodJoint (uniformChannelJoint W) (uniformChannelJoint W)).map e)
     ((u₁, u₂), (y₁, y₂)) = _
   rw [← hx, PMF.map_apply]
   simp only [e.apply_eq_iff_eq]
   rw [tsum_eq_single x]
-  · simp only [ite_true, x, independentLaw_apply, uniformChannelJoint_apply]
+  · simp only [ite_true, x, prodJoint_mass, uniformChannelJoint_apply]
   · intro z hz
     simp [Ne.symm hz]
 
@@ -173,24 +170,25 @@ both channel outputs and the first transformed input bit `u₁`. -/
 noncomputable def polarPlusJoint (W : Bool → PMF α) : PMF (Bool × ((α × α) × Bool)) :=
   (polarJoint W).map fun x ↦ (x.1.2, x.2, x.1.1)
 
-/-- The symmetric capacity of `W`, in bits, is mutual information under a uniform input. -/
+/-- The symmetric capacity of a binary-input channel with a finite output alphabet is the
+mutual information in bits under a uniform input. -/
 noncomputable def symmetricCapacity [Fintype α] (W : Bool → PMF α) : ℝ :=
   finiteMutualInformation (uniformChannelJoint W)
 
 private theorem polarJoint_fst (W : Bool → PMF α) :
-    (polarJoint W).map Prod.fst = independentLaw fairBit fairBit := by
+    (polarJoint W).map Prod.fst = prodJoint fairBit fairBit := by
   unfold polarJoint
   rw [PMF.map_comp]
-  change (independentLaw (uniformChannelJoint W) (uniformChannelJoint W)).map
+  change (prodJoint (uniformChannelJoint W) (uniformChannelJoint W)).map
     (polarBits ∘ Prod.map Prod.fst Prod.fst) = _
-  rw [← PMF.map_comp, map_independentLaw, uniformChannelJoint_fst, fairBits_map_polar]
+  rw [← PMF.map_comp, map_prodJoint, uniformChannelJoint_fst, fairBits_map_polar]
 
 private theorem polarJoint_snd (W : Bool → PMF α) :
-    (polarJoint W).map Prod.snd = independentLaw ((uniformChannelJoint W).map Prod.snd)
+    (polarJoint W).map Prod.snd = prodJoint ((uniformChannelJoint W).map Prod.snd)
       ((uniformChannelJoint W).map Prod.snd) := by
   unfold polarJoint
   rw [PMF.map_comp]
-  exact map_independentLaw (uniformChannelJoint W) (uniformChannelJoint W) Prod.snd Prod.snd
+  exact map_prodJoint (uniformChannelJoint W) (uniformChannelJoint W) Prod.snd Prod.snd
 
 private theorem info_map_equiv [Finite α] [Finite β] [Finite γ] [Finite δ]
     (p : PMF (α × β)) (e : α ≃ γ) (f : β ≃ δ) :
@@ -208,8 +206,8 @@ private theorem info_map_equiv [Finite α] [Finite β] [Finite γ] [Finite δ]
 private theorem info_polarJoint [Fintype α] (W : Bool → PMF α) :
     finiteMutualInformation (polarJoint W) = 2 * symmetricCapacity W := by
   rw [finiteMutualInformation_eq, polarJoint_fst, polarJoint_snd]
-  simp only [shannonEntropy_independentLaw]
-  rw [polarJoint, shannonEntropy_map_equiv, shannonEntropy_independentLaw, symmetricCapacity,
+  simp only [shannonEntropy_prodJoint]
+  rw [polarJoint, shannonEntropy_map_equiv, shannonEntropy_prodJoint, symmetricCapacity,
     finiteMutualInformation_eq, uniformChannelJoint_fst]
   ring
 
@@ -231,7 +229,8 @@ private theorem split_information [Finite α] (p : PMF ((Bool × Bool) × α))
   rw [he, hc, h]
   ring
 
-/-- The two synthetic channels conserve the sum of the capacities of the two original uses. -/
+/-- For a binary-input channel with a finite output alphabet, the symmetric capacities of the
+minus and plus synthetic channels sum to twice the original symmetric capacity. -/
 theorem polar_capacity_conservation [Fintype α] (W : Bool → PMF α) :
     finiteMutualInformation (polarMinusJoint W) + finiteMutualInformation (polarPlusJoint W) =
       2 * symmetricCapacity W := by
@@ -239,14 +238,15 @@ theorem polar_capacity_conservation [Fintype α] (W : Bool → PMF α) :
   apply split_information
   have h₁ : (polarJoint W).map (fun t ↦ t.1.1) = fairBit := by
     change (polarJoint W).map (Prod.fst ∘ Prod.fst) = _
-    rw [← PMF.map_comp, polarJoint_fst, independentLaw_fst]
+    rw [← PMF.map_comp, polarJoint_fst, prodJoint_fst]
   have h₂ : (polarJoint W).map (fun t ↦ t.1.2) = fairBit := by
     change (polarJoint W).map (Prod.snd ∘ Prod.fst) = _
-    rw [← PMF.map_comp, polarJoint_fst, independentLaw_snd]
-  rw [polarJoint_fst, h₁, h₂, shannonEntropy_independentLaw]
+    rw [← PMF.map_comp, polarJoint_fst, prodJoint_snd]
+  rw [polarJoint_fst, h₁, h₂, shannonEntropy_prodJoint]
 
-/-- The plus synthetic channel has capacity at least that of the original channel. Its output
-contains `y₂`, and the marginal law of `(u₂, y₂)` is the original uniform-input joint law. -/
+/-- For a binary-input channel with a finite output alphabet, the plus synthetic channel has
+symmetric capacity at least that of the original channel. The proof projects its output to `y₂`,
+using that `(u₂, y₂)` has the original uniform-input joint law. -/
 theorem symmetricCapacity_le_polarPlus [Fintype α] (W : Bool → PMF α) :
     symmetricCapacity W ≤ finiteMutualInformation (polarPlusJoint W) := by
   let e : (α × α) × Bool ≃ (α × Bool) × α :=
@@ -257,12 +257,13 @@ theorem symmetricCapacity_le_polarPlus [Fintype α] (W : Bool → PMF α) :
     info_map_equiv (polarPlusJoint W) (Equiv.refl Bool) e
   have hm : (q.map fun t ↦ (t.1, t.2.2)) = uniformChannelJoint W := by
     simp only [q, polarPlusJoint, polarJoint, PMF.map_comp]
-    change (independentLaw (uniformChannelJoint W) (uniformChannelJoint W)).map Prod.snd = _
-    exact independentLaw_snd _ _
+    change (prodJoint (uniformChannelJoint W) (uniformChannelJoint W)).map Prod.snd = _
+    exact prodJoint_snd _ _
   rw [finiteMutualInformation_chain_rule q, hm, ← symmetricCapacity] at hI
   linarith [finiteConditionalMutualInformation_nonneg q]
 
-/-- The minus synthetic channel has capacity at most that of the original channel. -/
+/-- For a binary-input channel with a finite output alphabet, the minus synthetic channel has
+symmetric capacity at most that of the original channel. -/
 theorem polarMinus_le_symmetricCapacity [Fintype α] (W : Bool → PMF α) :
     finiteMutualInformation (polarMinusJoint W) ≤ symmetricCapacity W := by
   linarith [polar_capacity_conservation W, symmetricCapacity_le_polarPlus W]
