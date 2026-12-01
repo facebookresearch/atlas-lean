@@ -48,6 +48,15 @@ example (T : SheafTorsor M) (s : M ≅ M) :
 example (T : SheafTorsor M) : (T.twist (Iso.refl M)).torsorClass = T.torsorClass := by
   rw [SheafTorsor.torsorClass_twist, Iso.refl_inv, Abelian.Ext.comp_mk₀_id]
 
+/-- A map of torsors under two coefficient sheaves, equivariant along `α : M ⟶ M'`, pushes the
+class forward along `α`. -/
+example {M' : Sheaf J (ModuleCat.{max u v} R)} (T : SheafTorsor M) (T' : SheafTorsor M')
+    (α : M ⟶ M') (φ : T.P ⟶ T'.P)
+    (hφ : ∀ (U : Cᵒᵖ) (p : T.P.obj.obj U) (m : M.obj.obj U),
+      φ.hom.app U (T.act U p m) = T'.act U (φ.hom.app U p) ((α.hom.app U).hom m)) :
+    T.torsorClass.comp (Abelian.Ext.mk₀ α) (zero_add 1) = T'.torsorClass :=
+  SheafTorsor.torsorClass_comp_mk₀ α φ hφ
+
 end General
 
 /-- On the small étale site of a scheme, with the integer coefficients of the étale torsion
