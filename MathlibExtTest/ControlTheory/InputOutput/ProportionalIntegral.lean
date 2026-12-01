@@ -16,7 +16,7 @@ namespace ControlTheory
 
 open Polynomial
 
--- A regular loop: multiplication by the controller denominator does not change the leading term.
+-- Adding the numerator product `2` preserves the leading term of `(X + 1) * X`.
 example : let p := negativeFeedbackCharacteristic (C (2 : ℝ)) (X + 1) 1 X
     p ≠ 0 ∧ p.degree = 2 ∧ p.leadingCoeff = 1 := by
   have hp : (C (2 : ℝ)).degree < ((X : Polynomial ℝ) + 1).degree := by
