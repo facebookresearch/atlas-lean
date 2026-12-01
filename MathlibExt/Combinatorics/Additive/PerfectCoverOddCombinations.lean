@@ -9,8 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Data.Finset.Filter
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Logic.Equiv.Fin.Basic
 public import MathlibExt.Combinatorics.Additive.PerfectSubsetSumCover
 import MathlibExt.Combinatorics.Additive.PerfectSubsetSumCoverOddMultiple
 
@@ -26,10 +24,9 @@ order of the group: rescale the active entries by odd integers and use uniquenes
 
 * John Greene and Clayton Higgins, *Maximal Subset Sums in a Group of Order a Power of 2*,
   Journal of Integer Sequences 28 (2025), Article 25.7.8, pp. 1–18, Theorem 15 (a), (b)
-  (§2, p. 8). The odd-multiple replacement in its proof uses Theorem 10 (2) (§2, p. 6);
-  the indexed form used here is `isPerfectMCover_cons_oddMultiple` (Lemma 11, §2, p. 6).
-* `MathlibExt.Combinatorics.Additive.PerfectSubsetSumCover` uses `Equiv.finsetCongr` to
-  reindex cover counts (`coverCount_reindex`); here we reindex the bijective subset-sum map.
+  (§2, p. 8). The odd-multiple replacement in its proof uses Theorem 10 (2) (§2, p. 6),
+  via `isPerfectMCover_one_zsmul` in
+  `MathlibExt.Combinatorics.Additive.PerfectSubsetSumCoverOddMultiple`.
 -/
 
 namespace MetaMathlibExt
@@ -42,57 +39,6 @@ private theorem isPerfectMCover_one_iff_bijective_subsetSum {ι G : Type*} [Fint
   rw [Function.bijective_iff_existsUnique]
   simp only [IsPerfectMCover, coverCount, Finset.card_eq_one_iff_existsUnique,
     Finset.mem_filter, Finset.mem_univ, true_and]
-
-private theorem isPerfectMCover_one_comp_equiv_iff {ι κ G : Type*} [Fintype ι] [Fintype κ]
-    [AddCommGroup G] [DecidableEq G] (e : ι ≃ κ) {s : κ → G} :
-    IsPerfectMCover 1 (s ∘ e) ↔ IsPerfectMCover 1 s := by
-  rw [isPerfectMCover_one_iff_bijective_subsetSum, isPerfectMCover_one_iff_bijective_subsetSum]
-  have hsum : (fun I : Finset ι => ∑ i ∈ I, (s ∘ e) i) =
-      (fun J : Finset κ => ∑ j ∈ J, s j) ∘ e.finsetCongr := by
-    funext I
-    simp [Equiv.finsetCongr_apply, Finset.sum_map]
-  rw [hsum]
-  exact Function.Bijective.of_comp_iff _ e.finsetCongr.bijective
-
--- Reindex the family with the replaced entry first, then undo the reindexing.
-private theorem isPerfectMCover_one_update_odd {ι G : Type*} [Fintype ι] [DecidableEq ι]
-    [AddCommGroup G] [DecidableEq G] {s : ι → G} (hs : IsPerfectMCover 1 s) (i : ι)
-    {c : ℤ} (hc : Odd c) : IsPerfectMCover 1 (Function.update s i (c • s i)) := by
-  let e₁ := (Fintype.equivFin {j : ι // j ≠ i}).symm
-  let e := (finSuccEquiv _).trans ((Equiv.optionCongr e₁).trans (Equiv.optionSubtypeNe i))
-  let t (j : Fin _) := s (e₁ j)
-  have hcons : s ∘ e = Fin.cons (s i) t := by
-    funext j
-    refine Fin.cases ?_ (fun j => ?_) j <;> simp [e, t]
-  have hupdate : Function.update s i (c • s i) ∘ e = Fin.cons (c • s i) t := by
-    funext j
-    refine Fin.cases ?_ (fun j => ?_) j
-    · change Function.update s i (c • s i) i = c • s i
-      simp
-    · simp [e, t, Equiv.optionCongr_apply, (e₁ j).property]
-  have hhead : IsPerfectMCover (2 ^ 0) (Fin.cons (s i) t) := by
-    simpa only [hcons, pow_zero] using (isPerfectMCover_one_comp_equiv_iff e).mpr hs
-  have hscaled := isPerfectMCover_cons_oddMultiple hhead (b := c • s i) (by
-    obtain ⟨k, rfl⟩ := hc
-    exact ⟨k, rfl⟩)
-  apply (isPerfectMCover_one_comp_equiv_iff e).mp
-  simpa only [hupdate, pow_zero] using hscaled
-
-private theorem isPerfectMCover_one_zsmul {ι G : Type*} [Fintype ι] [AddCommGroup G]
-    [DecidableEq G] {s : ι → G} (hs : IsPerfectMCover 1 s) (c : ι → ℤ) (hc : ∀ i, Odd (c i)) :
-    IsPerfectMCover 1 (fun i => c i • s i) := by
-  classical
-  have h (I : Finset ι) : IsPerfectMCover 1 (fun i => if i ∈ I then c i • s i else s i) := by
-    induction I using Finset.induction_on with
-    | empty => simpa using hs
-    | @insert i I hi hI =>
-      have heq : Function.update (fun j => if j ∈ I then c j • s j else s j) i (c i • s i) =
-          (fun j => if j ∈ insert i I then c j • s j else s j) := by
-        funext j
-        by_cases hji : j = i <;> simp [hji]
-      rw [← heq]
-      simpa only [hi, ite_false] using isPerfectMCover_one_update_odd hI i (hc i)
-  simpa using h Finset.univ
 
 -- Drop the zero coefficients and lift the remaining support to the index type `S`.
 private theorem sum_odd_support {G : Type*} [AddCommGroup G] [DecidableEq G] {S U : Finset G}
