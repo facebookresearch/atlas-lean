@@ -4,7 +4,7 @@ The decision problem THREE-PROCESSOR UNIT-LENGTH JOB-SHOP SCHEDULING belongs to 
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-The proof has two independent parts: [JOB-SHOP SCHEDULING belongs to NP with `m = 3` processors when every task has length `1` (`J3|p_ij=1|C_max`)](three-processor-unit-job-shop-mem-np.md), and [SAT reduces to JOB-SHOP SCHEDULING with `m = 3` processors when every task has length `1` (`J3|p_ij=1|C_max`)](sat-dec-poly-many-one-red-three-processo-5.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+The proof has two independent parts: [JOB-SHOP SCHEDULING belongs to NP with `m = 3` processors when every task has length `1` (`J3|p_ij=1|C_max`)](part-01/three-processor-unit-job-shop-mem-np.md), and [SAT reduces to JOB-SHOP SCHEDULING with `m = 3` processors when every task has length `1` (`J3|p_ij=1|C_max`)](part-01/sat-dec-poly-many-one-red-three-processo-5.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Depends on
 
@@ -13,8 +13,8 @@ The proof has two independent parts: [JOB-SHOP SCHEDULING belongs to NP with `m 
 
 ## Proof depends on
 
-- [JOB-SHOP SCHEDULING belongs to NP with `m = 3` processors when every task has length `1` (`J3|p_ij=1|C_max`)](three-processor-unit-job-shop-mem-np.md)
-- [SAT reduces to JOB-SHOP SCHEDULING with `m = 3` processors when every task has length `1` (`J3|p_ij=1|C_max`)](sat-dec-poly-many-one-red-three-processo-5.md)
+- [JOB-SHOP SCHEDULING belongs to NP with `m = 3` processors when every task has length `1` (`J3|p_ij=1|C_max`)](part-01/three-processor-unit-job-shop-mem-np.md)
+- [SAT reduces to JOB-SHOP SCHEDULING with `m = 3` processors when every task has length `1` (`J3|p_ij=1|C_max`)](part-01/sat-dec-poly-many-one-red-three-processo-5.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 

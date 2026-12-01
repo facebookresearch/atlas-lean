@@ -4,7 +4,7 @@ The decision problem SEQUENCING TO MINIMIZE TARDY TASKS WITH RELEASE TIMES belon
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-The proof has two independent parts: [SEQUENCING TO MINIMIZE TARDY TASKS WITH RELEASE TIMES belongs to NP](tardy-tasks-with-release-times-mem-np.md), and [SAT reduces to SEQUENCING TO MINIMIZE TARDY TASKS WITH RELEASE TIMES](sat-dec-poly-many-one-red-tardy-tasks-wi.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+The proof has two independent parts: [SEQUENCING TO MINIMIZE TARDY TASKS WITH RELEASE TIMES belongs to NP](part-03/tardy-tasks-with-release-times-mem-np.md), and [SAT reduces to SEQUENCING TO MINIMIZE TARDY TASKS WITH RELEASE TIMES](part-03/sat-dec-poly-many-one-red-tardy-tasks-wi.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Depends on
 
@@ -13,8 +13,8 @@ The proof has two independent parts: [SEQUENCING TO MINIMIZE TARDY TASKS WITH RE
 
 ## Proof depends on
 
-- [SEQUENCING TO MINIMIZE TARDY TASKS WITH RELEASE TIMES belongs to NP](tardy-tasks-with-release-times-mem-np.md)
-- [SAT reduces to SEQUENCING TO MINIMIZE TARDY TASKS WITH RELEASE TIMES](sat-dec-poly-many-one-red-tardy-tasks-wi.md)
+- [SEQUENCING TO MINIMIZE TARDY TASKS WITH RELEASE TIMES belongs to NP](part-03/tardy-tasks-with-release-times-mem-np.md)
+- [SAT reduces to SEQUENCING TO MINIMIZE TARDY TASKS WITH RELEASE TIMES](part-03/sat-dec-poly-many-one-red-tardy-tasks-wi.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 

@@ -4,7 +4,7 @@ For every natural number $m_0 \ge 1$, the decision problem IDENTICAL PARALLEL MA
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-The proof has two independent parts: [IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Pm||Σw_iU_i`), belongs to NP for every fixed number `m ≥ 1` of machines](parallel-machines-weighted-late-jobs-mem.md), and [PARTITION reduces to IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Pm||Σw_iU_i`), for every fixed number `m ≥ 1` of machines](partition-dec-poly-many-one-red-parallel.md), a reduction in the direction from PARTITION to this problem. Since PARTITION is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+The proof has two independent parts: [IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Pm||Σw_iU_i`), belongs to NP for every fixed number `m ≥ 1` of machines](part-01/parallel-machines-weighted-late-jobs-mem.md), and [PARTITION reduces to IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Pm||Σw_iU_i`), for every fixed number `m ≥ 1` of machines](part-01/partition-dec-poly-many-one-red-parallel.md), a reduction in the direction from PARTITION to this problem. Since PARTITION is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Depends on
 
@@ -13,8 +13,8 @@ The proof has two independent parts: [IDENTICAL PARALLEL MACHINE SCHEDULING, wei
 
 ## Proof depends on
 
-- [IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Pm||Σw_iU_i`), belongs to NP for every fixed number `m ≥ 1` of machines](parallel-machines-weighted-late-jobs-mem.md)
-- [PARTITION reduces to IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Pm||Σw_iU_i`), for every fixed number `m ≥ 1` of machines](partition-dec-poly-many-one-red-parallel.md)
+- [IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Pm||Σw_iU_i`), belongs to NP for every fixed number `m ≥ 1` of machines](part-01/parallel-machines-weighted-late-jobs-mem.md)
+- [PARTITION reduces to IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Pm||Σw_iU_i`), for every fixed number `m ≥ 1` of machines](part-01/partition-dec-poly-many-one-red-parallel.md)
 - [PARTITION is NP-complete](../../number-and-packing-problems/partition-problem/partition-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 

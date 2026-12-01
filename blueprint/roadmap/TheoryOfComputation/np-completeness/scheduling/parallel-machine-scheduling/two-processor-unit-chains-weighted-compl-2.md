@@ -4,7 +4,7 @@ The decision problem TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGH
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-The proof has two independent parts: [TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME (`P2|pᵢ = 1; chains|∑wᵢCᵢ`) belongs to NP](two-processor-unit-chains-weighted-compl-2-2.md), and [SAT reduces to TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME (`P2|pᵢ = 1; chains|∑wᵢCᵢ`)](sat-dec-poly-many-one-red-two-processor-4.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+The proof has two independent parts: [TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME (`P2|pᵢ = 1; chains|∑wᵢCᵢ`) belongs to NP](part-02/two-processor-unit-chains-weighted-compl-2-2.md), and [SAT reduces to TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME (`P2|pᵢ = 1; chains|∑wᵢCᵢ`)](part-02/sat-dec-poly-many-one-red-two-processor-4.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Depends on
 
@@ -13,8 +13,8 @@ The proof has two independent parts: [TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING 
 
 ## Proof depends on
 
-- [TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME (`P2|pᵢ = 1; chains|∑wᵢCᵢ`) belongs to NP](two-processor-unit-chains-weighted-compl-2-2.md)
-- [SAT reduces to TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME (`P2|pᵢ = 1; chains|∑wᵢCᵢ`)](sat-dec-poly-many-one-red-two-processor-4.md)
+- [TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME (`P2|pᵢ = 1; chains|∑wᵢCᵢ`) belongs to NP](part-02/two-processor-unit-chains-weighted-compl-2-2.md)
+- [SAT reduces to TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME (`P2|pᵢ = 1; chains|∑wᵢCᵢ`)](part-02/sat-dec-poly-many-one-red-two-processor-4.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 

@@ -4,7 +4,7 @@ For every natural number $m_0 \ge 2$, the decision problem WEIGHTED COMPLETION T
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-The proof has two independent parts: [SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME belongs to NP for every fixed number `m ≥ 2` of processors (`Pm||Σw_iC_i`)](parallel-fixed-machines-weighted-complet-2-2.md), and [SAT reduces to SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME for every fixed number `m ≥ 2` of processors (`Pm||Σw_iC_i`)](sat-dec-poly-many-one-red-parallel-fixed-2.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+The proof has two independent parts: [SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME belongs to NP for every fixed number `m ≥ 2` of processors (`Pm||Σw_iC_i`)](part-01/parallel-fixed-machines-weighted-complet-2-2.md), and [SAT reduces to SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME for every fixed number `m ≥ 2` of processors (`Pm||Σw_iC_i`)](part-01/sat-dec-poly-many-one-red-parallel-fixed-2.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Depends on
 
@@ -13,8 +13,8 @@ The proof has two independent parts: [SCHEDULING TO MINIMIZE WEIGHTED COMPLETION
 
 ## Proof depends on
 
-- [SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME belongs to NP for every fixed number `m ≥ 2` of processors (`Pm||Σw_iC_i`)](parallel-fixed-machines-weighted-complet-2-2.md)
-- [SAT reduces to SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME for every fixed number `m ≥ 2` of processors (`Pm||Σw_iC_i`)](sat-dec-poly-many-one-red-parallel-fixed-2.md)
+- [SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME belongs to NP for every fixed number `m ≥ 2` of processors (`Pm||Σw_iC_i`)](part-01/parallel-fixed-machines-weighted-complet-2-2.md)
+- [SAT reduces to SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME for every fixed number `m ≥ 2` of processors (`Pm||Σw_iC_i`)](part-01/sat-dec-poly-many-one-red-parallel-fixed-2.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
