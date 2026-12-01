@@ -12,6 +12,8 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Order.Interval.Set.OrdConnected
 public import Mathlib.Topology.Algebra.InfiniteSum.Basic
 public import MathlibExt.Analysis.FunctionalAnalysis.IntConvolution
+public import MathlibExt.ControlTheory.Signals.DiscreteConv
+public import MathlibExt.ControlTheory.Signals.NatTime
 import Mathlib.Analysis.Normed.Group.InfiniteSum
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic.FieldSimp
@@ -24,9 +26,11 @@ import Mathlib.Topology.Algebra.InfiniteSum.Ring
 
 For a complex sequence on `ℤ`, `zTransform` sums `x n * z ^ (-n)`, with an
 integer exponent. Its region of convergence `roc` excludes zero and requires
-absolute summability. `rocRadii` is order-connected; its endpoints need not
-belong to it. The right-sided and signed left-sided geometric sequences have
-the same rational formula on different regions of convergence.
+absolute summability. `rocRadii` is order-connected: every radius between two
+admissible radii is admissible. The general result does not classify the inner and
+outer endpoints or their inclusion. For `a ≠ 0`, the right-sided and signed
+left-sided geometric sequences with parameter `a` have the same rational formula
+on disjoint regions of convergence.
 
 `zTransform_intConv` factors the transform of the native integer convolution
 on the common ROC. `zTransformOneSided_advance` records the initial value term
@@ -212,7 +216,8 @@ theorem mem_roc_geomLeft_iff {a z : ℂ} (ha : a ≠ 0) :
     0 < ‖z‖ ∧ ‖z‖ < ‖a‖
   rw [hs, ← norm_pos_iff, norm_div, div_lt_iff₀ (norm_pos_iff.mpr ha), one_mul]
 
-/-- The two sided geometric sequences have different regions of convergence. -/
+/-- For `a ≠ 0`, the right-sided and signed left-sided geometric sequences have different regions
+of convergence. -/
 theorem roc_geomRight_ne_geomLeft {a : ℂ} (ha : a ≠ 0) :
     roc (geomRight a) ≠ roc (geomLeft a) := by
   let z : ℂ := ((‖a‖ + 1 : ℝ) : ℂ)
@@ -239,7 +244,7 @@ theorem zTransform_geomRight {a z : ℂ} (h : z ∈ roc (geomRight a)) :
   have heq : 1 - a / z = (z - a) / z := by rw [sub_div, div_self h.1]
   rw [heq, inv_div]
 
-/-- On its interior ROC, the signed left-sided geometric transform is also `z / (z - a)`. -/
+/-- For `a ≠ 0`, the signed left-sided geometric transform is `z / (z - a)` on its interior ROC. -/
 theorem zTransform_geomLeft {a z : ℂ} (ha : a ≠ 0) (h : z ∈ roc (geomLeft a)) :
     zTransform (geomLeft a) z = z / (z - a) := by
   have hlt := ((mem_roc_geomLeft_iff ha).mp h).2
@@ -262,18 +267,15 @@ theorem zTransform_geomLeft {a z : ℂ} (ha : a ≠ 0) (h : z ∈ roc (geomLeft 
       field_simp [ha, sub_ne_zero.mpr hne, sub_ne_zero.mpr hne.symm]
       ring
 
-/-- Delay by `m` integer samples: `shift m x n = x (n - m)`. A negative `m` advances. -/
-def shift (m : ℤ) (x : ℤ → ℂ) (n : ℤ) : ℂ := x (n - m)
-
 private theorem zTerm_shift {z : ℂ} (hz : z ≠ 0) (m : ℤ) (x : ℤ → ℂ) (n : ℤ) :
-    zTerm (shift m x) z n = z ^ (-m) * zTerm x z (n - m) := by
-  unfold zTerm shift
+    zTerm (ControlTheory.shiftₗ ℂ ℂ m x) z n = z ^ (-m) * zTerm x z (n - m) := by
+  simp only [zTerm, ControlTheory.shiftₗ_apply]
   rw [mul_left_comm, ← zpow_add₀ hz, show -m + -(n - m) = -n by omega]
 
 /-- An integer delay or advance does not change the absolute ROC. -/
-theorem roc_shift (m : ℤ) (x : ℤ → ℂ) : roc (shift m x) = roc x := by
+theorem roc_shift (m : ℤ) (x : ℤ → ℂ) : roc (ControlTheory.shiftₗ ℂ ℂ m x) = roc x := by
   ext z
-  change (z ≠ 0 ∧ Summable fun n : ℤ => ‖zTerm (shift m x) z n‖) ↔
+  change (z ≠ 0 ∧ Summable fun n : ℤ => ‖zTerm (ControlTheory.shiftₗ ℂ ℂ m x) z n‖) ↔
     (z ≠ 0 ∧ Summable fun n : ℤ => ‖zTerm x z n‖)
   refine and_congr_right fun hz => ?_
   simp only [zTerm_shift hz, norm_mul]
@@ -283,7 +285,7 @@ theorem roc_shift (m : ℤ) (x : ℤ → ℂ) : roc (shift m x) = roc x := by
 
 /-- On the absolute ROC, delaying by `m` multiplies the transform by `z ^ (-m)`. -/
 theorem zTransform_shift {x : ℤ → ℂ} {z : ℂ} (hz : z ∈ roc x) (m : ℤ) :
-    zTransform (shift m x) z = z ^ (-m) * zTransform x z := by
+    zTransform (ControlTheory.shiftₗ ℂ ℂ m x) z = z ^ (-m) * zTransform x z := by
   simp only [zTransform, zTerm_shift hz.1, tsum_mul_left]
   exact congrArg (fun s => z ^ (-m) * s) ((Equiv.subRight m).tsum_eq (zTerm x z))
 
@@ -354,39 +356,31 @@ theorem zTransform_intConv {h x : ℤ → ℂ} {z : ℂ} (hh : z ∈ roc h) (hx 
     _ = zTransform h z * zTransform x z :=
       ((summable_zTerm hh).tsum_mul_tsum (summable_zTerm hx) hProd).symm
 
-/-- Extend a natural-indexed sequence to the integers by zero at negative indices. -/
-def rightExtend (x : ℕ → ℂ) (n : ℤ) : ℂ :=
-  if 0 ≤ n then x n.toNat else 0
+private theorem zeroExt_of_neg (x : ℕ → ℂ) {n : ℤ} (hn : n < 0) :
+    ControlTheory.zeroExt ℂ ℂ x n = 0 := by
+  rw [ControlTheory.zeroExt_apply, ite_eq_right (not_le_of_gt hn)]
 
-/-- Zero extension agrees with the original sequence at nonnegative indices. -/
-@[simp] theorem rightExtend_nat (x : ℕ → ℂ) (n : ℕ) : rightExtend x (n : ℤ) = x n := by
-  simp [rightExtend]
-
-/-- Zero extension vanishes at negative indices. -/
-theorem rightExtend_of_neg (x : ℕ → ℂ) {n : ℤ} (hn : n < 0) : rightExtend x n = 0 := by
-  rw [rightExtend, ite_eq_right (not_le_of_gt hn)]
-
-/-- The one-sided z-transform is the bilateral transform of the right extension. -/
+/-- The one-sided z-transform is the bilateral transform of the zero extension. -/
 noncomputable def zTransformOneSided (x : ℕ → ℂ) (z : ℂ) : ℂ :=
-  zTransform (rightExtend x) z
+  zTransform (ControlTheory.zeroExt ℂ ℂ x) z
 
 /-- The absolute ROC of the one-sided transform, again excluding zero. -/
-def oneSidedRoc (x : ℕ → ℂ) : Set ℂ := roc (rightExtend x)
+def oneSidedRoc (x : ℕ → ℂ) : Set ℂ := roc (ControlTheory.zeroExt ℂ ℂ x)
 
-private theorem zTerm_rightExtend_nat (x : ℕ → ℂ) (z : ℂ) (n : ℕ) :
-    zTerm (rightExtend x) z (n : ℤ) = x n * z ^ (-(n : ℤ)) := by
-  rw [zTerm, rightExtend_nat]
+private theorem zTerm_zeroExt_nat (x : ℕ → ℂ) (z : ℂ) (n : ℕ) :
+    zTerm (ControlTheory.zeroExt ℂ ℂ x) z (n : ℤ) = x n * z ^ (-(n : ℤ)) := by
+  rw [zTerm, ControlTheory.zeroExt_apply_natCast]
 
-private theorem zTerm_rightExtend_negSucc (x : ℕ → ℂ) (z : ℂ) (n : ℕ) :
-    zTerm (rightExtend x) z (Int.negSucc n) = 0 := by
-  rw [zTerm, rightExtend_of_neg x (intNegSucc_lt_zero n), zero_mul]
+private theorem zTerm_zeroExt_negSucc (x : ℕ → ℂ) (z : ℂ) (n : ℕ) :
+    zTerm (ControlTheory.zeroExt ℂ ℂ x) z (Int.negSucc n) = 0 := by
+  rw [zTerm, zeroExt_of_neg x (intNegSucc_lt_zero n), zero_mul]
 
 /-- Absolute convergence of the one-sided transform is summability of the natural-indexed
 weighted norms at a nonzero evaluation point. -/
 theorem mem_oneSidedRoc_iff {x : ℕ → ℂ} {z : ℂ} :
     z ∈ oneSidedRoc x ↔ z ≠ 0 ∧ Summable fun n : ℕ => ‖x n * z ^ (-(n : ℤ))‖ := by
-  change (z ≠ 0 ∧ Summable fun n : ℤ => ‖zTerm (rightExtend x) z n‖) ↔ _
-  simp only [summable_int_iff_parts, zTerm_rightExtend_nat, zTerm_rightExtend_negSucc, norm_zero,
+  change (z ≠ 0 ∧ Summable fun n : ℤ => ‖zTerm (ControlTheory.zeroExt ℂ ℂ x) z n‖) ↔ _
+  simp only [summable_int_iff_parts, zTerm_zeroExt_nat, zTerm_zeroExt_negSucc, norm_zero,
     summable_zero, and_true]
 
 /-- The one-sided transform on its ROC, written directly as a series over `ℕ`. -/
@@ -394,7 +388,7 @@ theorem zTransformOneSided_eq_tsum {x : ℕ → ℂ} {z : ℂ} (hz : z ∈ oneSi
     zTransformOneSided x z = ∑' n : ℕ, x n * z ^ (-(n : ℤ)) := by
   have hs := summable_int_iff_parts.mp hz.2
   rw [zTransformOneSided, zTransform, tsum_int_parts _ hs.1.of_norm hs.2.of_norm]
-  simp only [zTerm_rightExtend_nat, zTerm_rightExtend_negSucc, tsum_zero, add_zero]
+  simp only [zTerm_zeroExt_nat, zTerm_zeroExt_negSucc, tsum_zero, add_zero]
 
 private theorem zTerm_advance {z : ℂ} (hz : z ≠ 0) (x : ℕ → ℂ) (n : ℕ) :
     x (n + 1) * z ^ (-(n : ℤ)) = z * (x (n + 1) * z ^ (-((n + 1 : ℕ) : ℤ))) := by
@@ -427,18 +421,16 @@ theorem zTransformOneSided_advance {x : ℕ → ℂ} {z : ℂ} (h : z ∈ oneSid
   simp_rw [zTerm_advance hz x]
   rw [tsum_mul_left, htail]
 
-/-- The causal convolution of two natural-indexed sequences, a finite sum at each sample. -/
-noncomputable def causalConv (h x : ℕ → ℂ) (n : ℕ) : ℂ :=
-  ∑ k ∈ Finset.range (n + 1), h k * x (n - k)
-
 private def natToIntEmbedding : ℕ ↪ ℤ := ⟨Int.ofNat, fun _ _ he => Int.ofNat.inj he⟩
 
-/-- At a nonnegative index the integer convolution of the two right extensions is exactly
- the finite causal sum; no convergence hypothesis is needed for this identity. -/
-theorem intConv_rightExtend_nat (h x : ℕ → ℂ) (n : ℕ) :
-    intConv (rightExtend h) (rightExtend x) (n : ℤ) = causalConv h x n := by
+/-- At a nonnegative index the integer convolution of the two zero extensions is exactly
+the finite causal sum; no convergence hypothesis is needed for this identity. -/
+theorem intConv_zeroExt_nat (h x : ℕ → ℂ) (n : ℕ) :
+    intConv (ControlTheory.zeroExt ℂ ℂ h) (ControlTheory.zeroExt ℂ ℂ x) (n : ℤ) =
+      ControlTheory.causalConv h x n := by
   let s := (Finset.range (n + 1)).map natToIntEmbedding
-  have hs : ∀ k ∉ s, rightExtend h k * rightExtend x ((n : ℤ) - k) = 0 := by
+  have hs : ∀ k ∉ s,
+      ControlTheory.zeroExt ℂ ℂ h k * ControlTheory.zeroExt ℂ ℂ x ((n : ℤ) - k) = 0 := by
     intro k hk
     by_cases hk₀ : 0 ≤ k
     · by_cases hkn : k ≤ (n : ℤ)
@@ -446,53 +438,56 @@ theorem intConv_rightExtend_nat (h x : ℕ → ℂ) (n : ℕ) :
         have hk_eq : (k.toNat : ℤ) = k := by omega
         have hk_range : k.toNat < n + 1 := by omega
         exact hk (Finset.mem_map.mpr ⟨k.toNat, Finset.mem_range.mpr hk_range, hk_eq⟩)
-      · rw [rightExtend_of_neg x (show (n : ℤ) - k < 0 by omega), mul_zero]
-    · rw [rightExtend_of_neg h (lt_of_not_ge hk₀), zero_mul]
-  rw [intConv, causalConv, tsum_eq_sum hs]
+      · rw [zeroExt_of_neg x (show (n : ℤ) - k < 0 by omega), mul_zero]
+    · rw [zeroExt_of_neg h (lt_of_not_ge hk₀), zero_mul]
+  unfold ControlTheory.causalConv
+  rw [intConv, AdditiveCombinatorics.sumConv_apply, tsum_eq_sum hs]
   change (∑ k ∈ (Finset.range (n + 1)).map natToIntEmbedding,
-    rightExtend h k * rightExtend x ((n : ℤ) - k)) = _
+    ControlTheory.zeroExt ℂ ℂ h k * ControlTheory.zeroExt ℂ ℂ x ((n : ℤ) - k)) = _
   rw [Finset.sum_map]
   refine Finset.sum_congr rfl fun k hk => ?_
   have hk' : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-  change rightExtend h (k : ℤ) * rightExtend x ((n : ℤ) - (k : ℤ)) = _
-  rw [← Nat.cast_sub hk', rightExtend_nat, rightExtend_nat]
+  change ControlTheory.zeroExt ℂ ℂ h (k : ℤ) * ControlTheory.zeroExt ℂ ℂ x ((n : ℤ) - (k : ℤ)) = _
+  rw [← Nat.cast_sub hk', ControlTheory.zeroExt_apply_natCast, ControlTheory.zeroExt_apply_natCast]
 
-/-- Right extension of the finite causal convolution agrees with native integer convolution
-of the two right extensions, including the negative indices. -/
-theorem intConv_rightExtend (h x : ℕ → ℂ) :
-    intConv (rightExtend h) (rightExtend x) = rightExtend (causalConv h x) := by
+/-- The zero extension of the finite causal convolution agrees with native integer convolution
+of the two zero extensions, including at negative indices. -/
+theorem intConv_zeroExt (h x : ℕ → ℂ) :
+    intConv (ControlTheory.zeroExt ℂ ℂ h) (ControlTheory.zeroExt ℂ ℂ x) =
+      ControlTheory.zeroExt ℂ ℂ (ControlTheory.causalConv h x) := by
   funext n
   cases n with
   | ofNat n =>
-    change intConv (rightExtend h) (rightExtend x) (n : ℤ) =
-      rightExtend (causalConv h x) (n : ℤ)
-    rw [intConv_rightExtend_nat, rightExtend_nat]
+    change intConv (ControlTheory.zeroExt ℂ ℂ h) (ControlTheory.zeroExt ℂ ℂ x) (n : ℤ) =
+      ControlTheory.zeroExt ℂ ℂ (ControlTheory.causalConv h x) (n : ℤ)
+    rw [intConv_zeroExt_nat, ControlTheory.zeroExt_apply_natCast]
   | negSucc n =>
     have hn := intNegSucc_lt_zero n
-    rw [rightExtend_of_neg _ hn, intConv]
+    rw [zeroExt_of_neg _ hn, intConv]
     calc
       _ = ∑' _ : ℤ, (0 : ℂ) := by
         apply tsum_congr
         intro k
         by_cases hk : k < 0
-        · rw [rightExtend_of_neg h hk, zero_mul]
-        · rw [rightExtend_of_neg x (show Int.negSucc n - k < 0 by omega), mul_zero]
+        · rw [zeroExt_of_neg h hk, zero_mul]
+        · rw [zeroExt_of_neg x (show Int.negSucc n - k < 0 by omega), mul_zero]
       _ = 0 := tsum_zero
 
 /-- The one-sided ROC of a causal convolution contains the common absolute ROC of its inputs. -/
 theorem mem_oneSidedRoc_causalConv {h x : ℕ → ℂ} {z : ℂ} (hh : z ∈ oneSidedRoc h)
-    (hx : z ∈ oneSidedRoc x) : z ∈ oneSidedRoc (causalConv h x) := by
-  change z ∈ roc (rightExtend (causalConv h x))
-  rw [← intConv_rightExtend h x]
+    (hx : z ∈ oneSidedRoc x) : z ∈ oneSidedRoc (ControlTheory.causalConv h x) := by
+  change z ∈ roc (ControlTheory.zeroExt ℂ ℂ (ControlTheory.causalConv h x))
+  rw [← intConv_zeroExt h x]
   exact mem_roc_intConv hh hx
 
 /-- The one-sided transform of the finite causal convolution is the product of the one-sided
 transforms on their common absolute ROC. -/
 theorem zTransformOneSided_causalConv {h x : ℕ → ℂ} {z : ℂ} (hh : z ∈ oneSidedRoc h)
     (hx : z ∈ oneSidedRoc x) :
-    zTransformOneSided (causalConv h x) z = zTransformOneSided h z * zTransformOneSided x z := by
-  change zTransform (rightExtend (causalConv h x)) z = _
-  rw [← intConv_rightExtend h x]
+    zTransformOneSided (ControlTheory.causalConv h x) z =
+      zTransformOneSided h z * zTransformOneSided x z := by
+  change zTransform (ControlTheory.zeroExt ℂ ℂ (ControlTheory.causalConv h x)) z = _
+  rw [← intConv_zeroExt h x]
   exact zTransform_intConv hh hx
 
 end MathlibExt.Analysis.Fourier.ZTransform
