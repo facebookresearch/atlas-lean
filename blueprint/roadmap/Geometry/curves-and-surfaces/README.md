@@ -1,13 +1,17 @@
 # Differential geometry of curves and surfaces
 
-Curvature, tangents and global properties of curves and surfaces in Euclidean space, including knotted curves and inscribed figures.
+Curvature, tangents and global properties of curves and surfaces in Euclidean space, including knotted curves and inscribed figures. For the coordinate description that also applies to manifolds of higher dimension, see [smooth manifolds and smooth maps](../differential-topology/README.md).
 
 - [Curvature of hypersurfaces](curvature-of-hypersurfaces/README.md)
+- [Curvature and geodesics of surfaces of revolution](surfaces-of-revolution/README.md)
 - [Doubly ruled surfaces](doubly-ruled-surfaces/README.md)
 - [Fáry–Milnor theorem](f-ry-milnor-theorem/README.md)
+- [Geodesics and small distance circles on embedded surfaces](embedded-surface-geodesics/README.md)
 - [Hopf's Umlaufsatz](hopf-s-umlaufsatz/README.md)
 - [Inscribed rectangle problem](inscribed-rectangle-problem/README.md)
 - [Optimal paper Möbius band](optimal-paper-m-bius-band/README.md)
+- [Saddle surfaces](saddle-surfaces/README.md)
+- [Smooth embedded surface patches](smooth-embedded-surface-patches/README.md)
 - [Space curves with a tangent line at every point](space-curves-with-a-tangent-line-at-every-point/README.md)
 - [Unit-speed parametrisation of a regular space curve](regular-curve-unit-speed-parametrisation.md)
 - [Wente's shadow problem](wente-s-shadow-problem/README.md)
