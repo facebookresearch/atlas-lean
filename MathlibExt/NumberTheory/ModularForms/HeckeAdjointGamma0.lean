@@ -181,9 +181,10 @@ private lemma setIntegral_diag_eq [NeZero N] (f g : CuspForm (Gamma0 N) 2) :
   have hinv : ∀ δ ∈ H, ∀ τ : ℍ, UpperHalfPlane.petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] D) (δ • τ) =
       UpperHalfPlane.petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] D) τ := by
     intro δ hδ τ
-    have h := petersson_slash_adjugate_smul_eq hp hpN (A := diagInt' p) (by simp) (det_diagInt' p)
-      (det_adj_ne_zero hp (det_diagInt' p)) f g δ
-      (le_conjByIntMatrix (by simp) (det_diagInt' p) hp hpN hδ) τ
+    have h := petersson_slash_adjugate_smul_eq_of_le (A := diagInt' p)
+      (det_ne_zero hp (det_diagInt' p)) (det_adj_ne_zero hp (det_diagInt' p)) inf_le_left
+      (conjGL_inv_le_Gamma0 rfl (by simp) (det_diagInt' p) hp hpN) f g δ
+      (le_conjGL_inv rfl (by simp) (det_diagInt' p) hp hpN hδ) τ
     rwa [glZ_congr (adjugate_diagInt' p) _ (det_ne_zero hp (det_diagInt p))] at h
   rw [setIntegral_gammaFundamentalSet_comp_smul neg_one_mem_H neg_one_mem_H
     (SpecialLinearGroup.mapGL ℝ γ')
@@ -267,9 +268,12 @@ theorem petersson_heckeTLin [NeZero N] {p : ℕ} (hp : p.Prime) (hpN : ¬ p ∣ 
           (⇑g ∣[(2 : ℤ)] glZ (diagInt p) (det_ne_zero hp (det_diagInt p))) τ := by
     intro f g
     rw [petersson_eq_integral, ← setIntegral_gammaFundamentalSet_of_le hle neg_one_mem_Gamma0'
-      neg_one_mem_H (fun γ hγ τ => petersson_smul_eq_of_slash_eq
-        (SlashInvariantFormClass.slash_action_eq _ _ (Subgroup.mem_map_of_mem _ hγ))
-        (SlashInvariantFormClass.slash_action_eq g _ (Subgroup.mem_map_of_mem _ hγ)) τ)
+      neg_one_mem_H (fun γ hγ τ => by
+        rw [← UpperHalfPlane.petersson_slash_SL, ModularForm.SL_slash, ModularForm.SL_slash]
+        exact congrArg (fun φ => φ τ) (congrArg₂ (UpperHalfPlane.petersson 2)
+          (SlashInvariantFormClass.slash_action_eq (heckeTLin 2 hp hpN f) _
+            (Subgroup.mem_map_of_mem _ hγ))
+          (SlashInvariantFormClass.slash_action_eq g _ (Subgroup.mem_map_of_mem _ hγ))))
       (petersson_eq_integral_gammaFundamentalSet _ g).1, setIntegral_heckeTLin hp hpN]
   have hconj : starRingEnd ℂ (∫ τ in gammaFundamentalSet H, UpperHalfPlane.petersson 2 ⇑g
       (⇑f ∣[(2 : ℤ)] glZ (diagInt p) (det_ne_zero hp (det_diagInt p))) τ) =
