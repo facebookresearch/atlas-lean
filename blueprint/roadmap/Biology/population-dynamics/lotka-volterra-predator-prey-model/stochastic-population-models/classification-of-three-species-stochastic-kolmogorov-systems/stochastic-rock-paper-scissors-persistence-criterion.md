@@ -10,7 +10,7 @@ where $\mathbf E=\Gamma^\top\mathbf B$ for a standard Brownian motion $\mathbf B
 
 - $f_i,g_i$ are locally Lipschitz on $\mathbb{R}^3_+$ and $(g_ig_j\sigma_{ij})$ is positive definite everywhere.
 - A dissipativity condition at infinity holds: with $c\in(0,\infty)^3$ and $\gamma_b>0$, the $\limsup$ as $\|x\|\to\infty$ of $\frac{\sum_i c_ix_if_i}{1+\sum_i c_ix_i}-\frac12\frac{\sum_{ij}\sigma_{ij}c_ic_jx_ix_jg_ig_j}{(1+\sum_i c_ix_i)^2}+\gamma_b\bigl(1+\sum_i(|f_i|+g_i^2)\bigr)$ is negative.
-- $g_i^2$ grows slightly slower than $|f_i|$.
+- Assumption 2.2: there exists $\delta_1>0$ such that $\lim_{\|x\|\to\infty} \|x\|^{\delta_1}\sum_{i=1}^3 g_i^2(x)\big/\bigl(1+\sum_{i=1}^3(|f_i(x)|+g_i^2(x))\bigr)=0$.
 
 Then solutions exist, are unique, never leave the faces they start on, and the process is Feller.
 
