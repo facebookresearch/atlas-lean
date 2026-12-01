@@ -70,7 +70,9 @@ variable [PartialOrder Attr]
 def datum (w : Word AP Attr Data) (i : w.Position) (x : Attr) :
     Freeze.PartialValuation Attr Data := ⟨x, fun a => (w.letter i).2 a⟩
 
-/-- A class position is one at which some attribute's downset carries the stored tuple. -/
+/-- A position belongs to the stored tuple's class if some attribute's downset valuation
+matches that tuple up to `Freeze.PartialValuation.Equivalent`. The attribute need not be the
+root of the stored tuple. -/
 def InClass (w : Word AP Attr Data) (r : Freeze.PartialValuation Attr Data)
     (i : w.Position) : Prop := ∃ x : Attr, r.Equivalent (w.datum i x)
 
@@ -94,7 +96,9 @@ end Word
 
 mutual
 
-/-- Formulas evaluated at a position of the whole word. -/
+/-- Position formulas of nested data LTL. The grammar has propositional atoms, negation and
+conjunction, whole-word next, previous, until and since, and a class quantifier that stores
+an attribute's downset valuation and shifts by an integer before entering a class formula. -/
 inductive PositionFormula (AP : Type u) (Attr : Type v) where
   /-- Test a proposition at the current position. -/
   | atom (p : AP)
@@ -102,9 +106,9 @@ inductive PositionFormula (AP : Type u) (Attr : Type v) where
   | not (φ : PositionFormula AP Attr)
   /-- Conjoin two position formulas. -/
   | and (φ ψ : PositionFormula AP Attr)
-  /-- Move to the immediately following position, if it exists. -/
+  /-- Require an immediate successor that satisfies the operand. -/
   | next (φ : PositionFormula AP Attr)
-  /-- Move to the immediately preceding position, if it exists. -/
+  /-- Require an immediate predecessor that satisfies the operand. -/
   | prev (φ : PositionFormula AP Attr)
   /-- Strong until along positions of the whole word. -/
   | until (φ ψ : PositionFormula AP Attr)
@@ -113,7 +117,8 @@ inductive PositionFormula (AP : Type u) (Attr : Type v) where
   /-- Bind the current downset valuation at `x`, then shift by the signed offset. -/
   | bindClass (x : Attr) (offset : ℤ) (φ : ClassFormula AP Attr)
 
-/-- Formulas evaluated at a position and a stored downset valuation. -/
+/-- Class formulas of nested data LTL. The grammar has stored-tuple tests, negation and
+conjunction, class-restricted next, previous, until and since, and embedded position formulas. -/
 inductive ClassFormula (AP : Type u) (Attr : Type v) where
   /-- Test the stored tuple against the current downset valuation at `x`. -/
   | check (x : Attr)
@@ -121,9 +126,9 @@ inductive ClassFormula (AP : Type u) (Attr : Type v) where
   | not (φ : ClassFormula AP Attr)
   /-- Conjoin two class formulas. -/
   | and (φ ψ : ClassFormula AP Attr)
-  /-- Move to the next position in the class, if it exists. -/
+  /-- Require the nearest strictly later class position to exist and satisfy the operand. -/
   | next (φ : ClassFormula AP Attr)
-  /-- Move to the previous position in the class, if it exists. -/
+  /-- Require the nearest strictly earlier class position to exist and satisfy the operand. -/
   | prev (φ : ClassFormula AP Attr)
   /-- Strong until restricted to positions in the class. -/
   | until (φ ψ : ClassFormula AP Attr)
@@ -138,7 +143,16 @@ variable [PartialOrder Attr]
 
 mutual
 
-/-- Interpret a position formula along a nonempty finite or infinite word. -/
+/-- Truth of a position formula at the zero-based position `i`, following Decker et al.,
+§§3 and 5. Atoms read the letter's propositions; negation and conjunction are Boolean.
+Next and previous require the adjacent position to exist and satisfy the operand.
+Until requires a witness of the right operand at or after `i` and the left operand on the
+interval from `i` up to but excluding the witness. Since requires a witness at or before `i`
+and the left operand strictly after the witness through `i`.
+The class quantifier at attribute `x` stores the downset valuation at `i`, then evaluates
+the class body at `i + offset`. This destination must be nonnegative and, in a finite word,
+less than the word's length; the offset itself may be negative. The stored valuation does
+not come from the destination. -/
 def PositionFormula.SatisfiesAt (w : Word AP Attr Data) :
     PositionFormula AP Attr → w.Position → Prop
   | .atom p, i => p ∈ (w.letter i).1
@@ -156,7 +170,16 @@ def PositionFormula.SatisfiesAt (w : Word AP Attr Data) :
     ∃ j : w.Position, (j.val : ℤ) = (i.val : ℤ) + offset ∧
       ClassFormula.SatisfiesAt w φ j (w.datum i x)
 
-/-- Interpret a class formula at a position with the given valuation held fixed. -/
+/-- Truth of a class formula at position `i` with a stored downset valuation `r`, following
+Decker et al., §§3 and 5. The test `check x` compares the downset valuation at `x` at this
+position with `r` up to `Freeze.PartialValuation.Equivalent`. Negation and conjunction are Boolean;
+an embedded position formula is evaluated at `i` without using `r`.
+Class next and previous require the nearest strictly later or earlier class position to
+exist and satisfy the operand. Class until requires a class position at or after `i`
+satisfying the right operand, and tests the left operand at class positions from `i` up to
+but excluding the witness. Class since requires a class position at or before `i` satisfying
+the right operand, and tests the left operand at class positions strictly after the witness
+through `i`. The starting position need not itself belong to the class. -/
 def ClassFormula.SatisfiesAt (w : Word AP Attr Data) :
     ClassFormula AP Attr → w.Position → Freeze.PartialValuation Attr Data → Prop
   | .check x, i, r => (w.datum i x).Equivalent r

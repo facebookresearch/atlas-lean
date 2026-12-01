@@ -116,6 +116,20 @@ example : ¬ (PositionFormula.bindClass 1 (-1) (.check 1) : PF).SatisfiesAt samp
   change (j.val : ℤ) = -1 at hj
   omega
 
+-- The final position is a legal target, but shifting one position beyond it fails.
+example : (PositionFormula.bindClass 1 1 (.check 1) : PF).SatisfiesAt sample p2 := by
+  simp only [PositionFormula.SatisfiesAt]
+  exact ⟨p3, rfl, OrderIso.refl _, fun _ => rfl⟩
+
+example : ¬ (PositionFormula.bindClass 1 1 (.not (.position (.atom true))) : PF).SatisfiesAt
+    sample p3 := by
+  simp only [PositionFormula.SatisfiesAt]
+  rintro ⟨j, hj, _⟩
+  have hbound := j.property
+  change j.val < 4 at hbound
+  change (j.val : ℤ) = 3 + 1 at hj
+  omega
+
 -- A local until with an immediate witness need not satisfy its left operand at all.
 example : ClassFormula.SatisfiesAt sample (.until (.position (.atom true))
     (.position (.atom false))) p0 r := by
