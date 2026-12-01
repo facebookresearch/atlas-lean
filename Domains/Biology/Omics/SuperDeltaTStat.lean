@@ -20,9 +20,10 @@ Yuhang Liu, Jinfeng Zhang and Xing Qiu, “Super-delta: a new differential gene 
 analysis procedure with robust data normalization”, *BMC Bioinformatics* **18**, 582 (2017),
 <https://doi.org/10.1186/s12859-017-1992-2>. In equations (3), (7)–(12) a sample effect is
 shared by every gene. Subtracting another gene removes that effect without estimating it.
-The two groups are separate arrays and may have different numbers of replicates. Both tests
-use the pooled variance, not Welch's denominator. As in the underlying real-valued statistic,
-division by a zero standard error gives zero, not a usable test or p-value.
+Both tests use the pooled variance, not Welch's denominator. A valid test requires nonempty
+groups, positive residual degrees of freedom (`m + n > 2`), and positive pooled variance.
+The formulas are total outside this domain: a zero standard error gives zero, and an empty
+group can even give a nonzero value. Neither supplies a usable test or p-value.
 
 The shared-variance model yields a scale factor converging in probability to `1 / √2`.
 Supplementary file 1, equation (11), has leading denominator `√(s + v)` (target pooled
@@ -30,7 +31,8 @@ variance `s`, reference variance `v`); in oracle units the factor is `√(s / (s
 `nullReference_relative_centers` gives a relative mean/median statement with explicit
 hypotheses. It is not the additive `O(1/N)` assertion of (13)–(14): a fixed nonzero target
 effect makes the oracle grow, so replacing its random coefficient by its limit requires
-more than consistency. `conditionalMean_oracle_gap` gives a quantitative obstruction.
+more than consistency. `conditionalMean_oracle_gap` gives a finite-sample lower bound for an
+abstract pair of random variables, not a counterexample within the Gaussian model.
 -/
 
 @[expose] public section
@@ -60,11 +62,15 @@ theorem delta_model (μ : G → ℝ) (ε : G → Fin n → ℝ) (b : Fin n → �
   unfold delta
   ring
 
-/-- Equation (8): test zero difference between the group means of the within-sample deltas. -/
+/-- Equation (8): test zero difference between group means of within-sample deltas. As a test,
+this requires `0 < m`, `0 < n`, `2 < m + n` and positive pooled variance of the deltas. With an
+empty group the totalized formula can be nonzero and has no statistical interpretation. -/
 noncomputable def pairT (A : G → Fin m → ℝ) (B : G → Fin n → ℝ) (i k : G) : ℝ :=
   twoSampleTStatistic 0 (delta A i k) (delta B i k)
 
-/-- Equation (11): the pooled test on a single gene after subtracting the known sample effects. -/
+/-- Equation (11): the pooled test on one gene after subtracting the known sample effects.
+Its statistical domain is `0 < m`, `0 < n`, `2 < m + n` and positive pooled variance of the
+corrected observations. With an empty group its totalized value need not be zero. -/
 noncomputable def oracleT (A : G → Fin m → ℝ) (B : G → Fin n → ℝ)
     (a : Fin m → ℝ) (b : Fin n → ℝ) (i : G) : ℝ :=
   twoSampleTStatistic 0 (fun j => A i j - a j) (fun j => B i j - b j)
@@ -189,11 +195,17 @@ noncomputable def foldTrimMean (drop : ℕ) (scores : List ℝ) : Option ℝ :=
   let xs := retainedScores drop scores
   if xs.isEmpty then none else some (Real.sqrt 2 * (xs.sum / xs.length))
 
-/-- The signed pair scores for the distinct genes of a reference panel, excluding self-pairs.
-Deduplication precedes scoring: equal scores from different genes keep their multiplicity. -/
+/-- The signed scores for distinct reference genes in first-occurrence order, excluding the
+ target. Deduplicating genes before scoring preserves equal scores from distinct genes. -/
 noncomputable def referenceScores [DecidableEq G] (A : G → Fin m → ℝ) (B : G → Fin n → ℝ)
     (i : G) (panel : List G) : List ℝ :=
-  ((panel.filter (· != i)).dedup).map (pairT A B i)
+  (panel.reverse.dedup.reverse.filter (· != i)).map (pairT A B i)
+
+/-- Appending an already represented gene leaves the ordered scores unchanged, including ties. -/
+theorem referenceScores_append_repeat [DecidableEq G] (A : G → Fin m → ℝ) (B : G → Fin n → ℝ)
+    (i : G) {panel : List G} {k : G} (hk : k ∈ panel) :
+    referenceScores A B i (panel ++ [k]) = referenceScores A B i panel := by
+  simp [referenceScores, List.reverse_append, List.dedup_cons_of_mem (List.mem_reverse.mpr hk)]
 
 /-- Invariance of the entire score vector, hence of any deterministic summary of it. -/
 @[simp] theorem referenceScores_shift [DecidableEq G] (A : G → Fin m → ℝ) (B : G → Fin n → ℝ)
@@ -213,8 +225,8 @@ theorem exists_pairing_gene [DecidableEq G] (A : G → Fin m → ℝ) (B : G →
   unfold retainedScores at hz
   have hm := (List.mem_insertionSort _).mp (List.mem_of_mem_take ((List.mem_insertionSort _).mp hz))
   obtain ⟨k, hk, he⟩ := List.mem_map.mp hm
-  exact ⟨k, (List.mem_filter.mp (List.mem_dedup.mp hk)).1,
-    by simpa using (List.mem_filter.mp (List.mem_dedup.mp hk)).2, he⟩
+  have hk' := List.mem_filter.mp hk
+  exact ⟨k, by simpa using hk'.1, by simpa using hk'.2, he⟩
 
 /-- Every entry in the reference panel has an equal vote, except excluded self-pairs and repeats:
 the median is unchanged by arbitrary sample shifts in either group. -/
@@ -251,7 +263,7 @@ private lemma centered_moment_ae {Ω : Type*} [MeasurableSpace Ω] {P : Measure 
 /-- The oracle's pooled empirical variance converges almost surely to the common variance.
 Both group sizes may grow at different rates. Pairwise independence and identical distribution
 are needed only within each group; the groups can have different means. -/
-theorem pooledVariance_ae_tendsto {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+private theorem pooledVariance_ae_tendsto {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] (X Y : ℕ → Ω → ℝ) (hX : MemLp (X 0) 2 P) (hY : MemLp (Y 0) 2 P)
     (hiX : Pairwise fun i j => IndepFun (X i) (X j) P)
     (hiY : Pairwise fun i j => IndepFun (Y i) (Y j) P)
@@ -395,13 +407,13 @@ private lemma inv_sqrt_tangent {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
     congrArg (· * Real.sqrt x) (Real.sq_sqrt ha.le),
     congrArg (· * Real.sqrt a) (Real.sq_sqrt ha.le)]
 
-/-- A finite-sample obstruction to an additive oracle approximation. Work under the frozen
-reference law of supplement Lemma 1.7, in units where the reference variance is one. `Z` is
-the standardized numerator and `Q` the squared denominator. The conditional denominator mean
-is `1 + s` for observed target variance `s`. If `s - 1 ≥ 1/r` and the conditional numerator
-mean is at least `r/4`, the conditional mean of the test exceeds the scaled oracle by at least
-`1/64`. Thus consistency of `s` alone cannot justify replacing its coefficient by its limit
-in an additive approximation for a growing signal. -/
+/-- A finite-sample lower bound for abstract random variables `Z` and `Q`, motivated by the
+standardized numerator and squared denominator in supplement Lemma 1.7. Suppose `Z` and `Q`
+are independent and integrable, `Q > 0` almost surely, and `1 / √Q` is integrable. If `r > 0`,
+`1/r ≤ s - 1`, `s ≤ 2`, `E[Q] = 1 + s` and `E[Z] ≥ r/4`, then `E[Z/√Q]` exceeds
+`E[Z]/√(2s)` by at least `1/64`. This does not instantiate `Z, Q` with the Gaussian gene
+statistic or show that the bounds on the frozen target hold with nonvanishing probability
+as `N → ∞`. It is not an asymptotic refutation of the paper's theorem in that model. -/
 theorem conditionalMean_oracle_gap {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] (Z Q : Ω → ℝ) (hZ : Integrable Z P) (hQ : Integrable Q P)
     (hpositive : ∀ᵐ ω ∂P, 0 < Q ω) (hrec : Integrable (fun ω => 1 / Real.sqrt (Q ω)) P)
