@@ -61,7 +61,8 @@ variables to `(S, V)` need not vanish.
 * `Rc_zero_vaccination`: setting `σ = 0` gives the basic reproduction number.
 * `infected_isHurwitz_iff`, `infected_exists_re_pos_iff`: the infected-block spectral thresholds.
 * `jacobian_isHurwitz_iff`, `jacobian_exists_re_pos`: the full Jacobian spectral thresholds.
-* `globalSolution_decay`: exponential decay below threshold for solutions defined for all `t ≥ 0`.
+* `globalSolution_decay`: below threshold, exponential decay for solutions already defined for
+  all `t ≥ 0` whose initial state is sufficiently near the disease-free equilibrium.
 * `IsSolution.bounds`: both upper bounds of the feasible region propagate on nonnegative paths.
 
 ## References
