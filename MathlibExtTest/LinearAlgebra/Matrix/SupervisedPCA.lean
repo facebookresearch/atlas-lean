@@ -9,8 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.LinearAlgebra.Matrix.SupervisedPCA
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.NormNum
 
 /-! # Regression tests for supervised PCA -/
 
@@ -144,5 +142,27 @@ private theorem tie_distinct_lines : (weakerᵀ * (1 : Matrix (Fin 2) (Fin 2) �
 private theorem negative_response : hsic (1 : Matrix (Fin 2) (Fin 2) ℝ) (-1) = -1 := by
   norm_num [hsic, centering, trace, diag, Matrix.mul_apply, Fin.sum_univ_two,
     one_apply, vecMulVec_apply]
+
+-- With a PSD response Gram matrix even a nonorthogonal projection has nonnegative HSIC.
+private theorem projected_hsic_nonneg {L : Matrix (Fin 3) (Fin 3) ℝ} (hL : L.PosSemidef)
+    (U : Matrix (Fin 2) (Fin 1) ℝ) : 0 ≤ hsic (linearKernel data U) L := by
+  apply hsic_nonneg _ hL
+  simpa only [linearKernel, conjTranspose_eq_transpose_of_trivial] using
+    posSemidef_conjTranspose_mul_self (Uᵀ * data)
+
+-- With one feature [1,-1] and response -I, every feasible one-dimensional frame scores -2.
+-- This checks the maximum over all frames, not just a negative score at one frame.
+private theorem negative_maximum :
+    IsGreatest {z : ℝ | ∃ U : Matrix (Fin 1) (Fin 1) ℝ, Uᵀ * U = 1 ∧
+      hsic (linearKernel !![1, -1] U) (-1) = z} (-2) := by
+  have score (U : Matrix (Fin 1) (Fin 1) ℝ) (hU : Uᵀ * U = 1) :
+      hsic (linearKernel !![1, -1] U) (-1) = -2 := by
+    rw [hsic_linearKernel, all_components _ U hU]
+    simp only [featureMatrix, trace, diag, Matrix.mul_apply, transpose_apply,
+      Fin.sum_univ_one, Fin.sum_univ_two]
+    norm_num [centering, one_apply, vecMulVec_apply]
+  refine ⟨⟨1, by simp, score 1 (by simp)⟩, ?_⟩
+  rintro z ⟨U, hU, rfl⟩
+  exact (score U hU).le
 
 end Matrix.SupervisedPCATest

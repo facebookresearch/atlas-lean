@@ -11,6 +11,9 @@ module
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Matrix.PosDef
 
+import Mathlib.Analysis.InnerProductSpace.Positive
+import Mathlib.Analysis.Matrix.Order
+
 /-!
 # Supervised principal component analysis
 
@@ -33,6 +36,9 @@ open scoped InnerProductSpace
 
 variable {n p d : ℕ}
 
+-- This is the `Fin n` instance of the centering formula in
+-- `MathlibExt.Probability.Statistics.PanelWithin`, without the panel estimator's probability
+-- dependencies (Gaussian laws, conditional expectation, and the strong law of large numbers).
 /-- The centering matrix `I - (1/n) e eᵀ`, where every coordinate of `e` is one. -/
 noncomputable def centering (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   1 - (n : ℝ)⁻¹ • vecMulVec (fun _ ↦ 1) (fun _ ↦ 1)
@@ -40,8 +46,10 @@ noncomputable def centering (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
 @[simp] theorem transpose_centering (n : ℕ) : (centering n)ᵀ = centering n := by
   simp [centering, transpose_vecMulVec]
 
-/-- Empirical HSIC for `2 ≤ n`. Outside this statistical domain the formula is totalized:
-for `n = 1` inverse zero is zero, and for `n = 0` the trace is empty. -/
+/-- For `2 ≤ n` and positive semidefinite Gram matrices `K` and `L`, this is the nonnegative
+empirical Hilbert–Schmidt independence criterion. If `K` is a Gram matrix but `L` is only
+symmetric, the same trace defines a signed score, not necessarily a measure of dependence.
+For `n = 1` inverse zero is zero; for `n = 0` the trace is empty. -/
 noncomputable def hsic (K L : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   (1 / ((n : ℝ) - 1) ^ 2) * (K * centering n * L * centering n).trace
 
@@ -83,6 +91,17 @@ theorem featureMatrix_posSemidef (X : Matrix (Fin p) (Fin n) ℝ) {L : Matrix (F
     (hL : L.PosSemidef) : (featureMatrix X L).PosSemidef := by
   rw [featureMatrix_congruence]
   exact hL.mul_mul_conjTranspose_same _
+
+open scoped MatrixOrder in
+/-- Empirical HSIC is nonnegative when both arguments are positive semidefinite Gram matrices.
+The inequality also holds for the totalized values at zero and one observations. -/
+theorem hsic_nonneg {K L : Matrix (Fin n) (Fin n) ℝ} (hK : K.PosSemidef) (hL : L.PosSemidef) :
+    0 ≤ hsic K L := by
+  obtain ⟨A, hA⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hK.nonneg
+  have hk : K = linearKernel A (1 : Matrix (Fin n) (Fin n) ℝ) := by
+    simpa [linearKernel, star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial] using hA
+  rw [hk, hsic_linearKernel, transpose_one, Matrix.one_mul, Matrix.mul_one]
+  exact mul_nonneg (by positivity) (featureMatrix_posSemidef A hL).trace_nonneg
 
 /-- Right multiplication by `H` subtracts the mean of each feature from every observation. -/
 theorem mul_centering_apply (X : Matrix (Fin p) (Fin n) ℝ) (i : Fin p) (j : Fin n) :
@@ -298,15 +317,8 @@ theorem eq_leadingFrame_mul_of_gap (hQ : Q.IsHermitian) (hd₀ : 0 < d) (hdp : d
 /-- Every ordered feature eigenvalue is nonnegative for a positive semidefinite response kernel. -/
 theorem featureMatrix_eigenvalue_nonneg (X : Matrix (Fin p) (Fin n) ℝ)
     {L : Matrix (Fin n) (Fin n) ℝ} (hL : L.PosSemidef) (i : Fin p) :
-    0 ≤ spec (featureMatrix_isHermitian X hL.isHermitian) i := by
-  let hQ := featureMatrix_isHermitian X hL.isHermitian
-  have hm := ((isSymmetric_toEuclideanLin_iff.mpr hQ).hasEigenvalue_eigenvalues
-    finrank_euclideanSpace_fin i).mem_spectrum
-  rw [spectrum_toLpLin, hQ.spectrum_real_eq_range_eigenvalues] at hm
-  obtain ⟨j, hj⟩ := hm
-  change hQ.eigenvalues j = spec hQ i at hj
-  rw [← hj]
-  exact (featureMatrix_posSemidef X hL).eigenvalues_nonneg j
+    0 ≤ spec (featureMatrix_isHermitian X hL.isHermitian) i :=
+  (isPositive_toEuclideanLin_iff.mpr (featureMatrix_posSemidef X hL)).nonneg_eigenvalues _ i
 
 /-- At the leading eigenframe, empirical HSIC is the normalized sum of the leading eigenvalues. -/
 theorem hsic_leadingFrame (X : Matrix (Fin p) (Fin n) ℝ) {L : Matrix (Fin n) (Fin n) ℝ}
@@ -317,8 +329,10 @@ theorem hsic_leadingFrame (X : Matrix (Fin p) (Fin n) ℝ) {L : Matrix (Fin n) (
   intro hQ
   rw [hsic_linearKernel, trace_leadingFrame]
 
-/-- For symmetric response data and at least two observations, the greatest attainable HSIC
-is the sum of the leading feature eigenvalues divided by `(n - 1)²`. The witness is their frame. -/
+/-- With `2 ≤ n`, the leading eigenframe attains the sum of the leading feature eigenvalues
+divided by `(n - 1)²`. For a positive semidefinite response Gram matrix `L` this is the maximum
+of nonnegative empirical HSIC. For merely symmetric `L` it is the maximum of the signed trace
+score; even this maximum can be negative. -/
 theorem isGreatest_hsic (X : Matrix (Fin p) (Fin n) ℝ) {L : Matrix (Fin n) (Fin n) ℝ}
     (hL : L.IsHermitian) (hn : 2 ≤ n) (hd : d ≤ p) :
     IsGreatest {z : ℝ | ∃ U : Matrix (Fin p) (Fin d) ℝ, Uᵀ * U = 1 ∧ hsic (linearKernel X U) L = z}
