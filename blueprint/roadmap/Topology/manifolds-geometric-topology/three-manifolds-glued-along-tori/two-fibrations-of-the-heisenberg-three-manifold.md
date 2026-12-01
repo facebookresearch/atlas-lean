@@ -1,0 +1,31 @@
+# Two fibrations of the integral Heisenberg three-manifold
+
+One compact three-manifold can be a circle bundle without a section and a torus bundle with a section. What changes is the projection. Give $H=\mathbb R^3$ the multiplication
+
+$$(x,y,z)(x',y',z')=(x+x',y+y',z+z'+xy').$$
+
+Let $N=\Gamma\backslash H$ be the quotient on the **left** by the integer triples. Orient $N$ by $dx\wedge dy\wedge dz$ and use $\mathbb R/\mathbb Z$ for the positively oriented circle. The map $p([x,y,z])=(x,y)\bmod\mathbb Z^2$ is a principal circle bundle with no continuous section. The map $q([x,y,z])=x\bmod\mathbb Z$ is a torus bundle with a smooth section. The area form on the base of $p$ pulls back to an exact form, yet the two tori above its coordinate circles detect a basis of the ordinary real de Rham cohomology in degree two.
+
+## Expansion
+
+- **Distinguish the two fibres.** Left multiplication by $(i,j,l)\in\Gamma$ identifies $(x,y,z)$ with $(x+i,y+j,z+l+iy)$. Central translation of $z$ modulo one acts freely and transitively on each $p$-fibre; small rectangles in the base give local trivialisations. For $q$, cut at $x=0$ and order the fibre coordinates as $(y,z)$. Passing from height one back to zero identifies $(1,y,z)$ with $(0,y,z-y)$. The return fixes the fibre origin, so $t\mapsto[t,0,0]$ gives a section of $q$. The return acts nontrivially on the fibre's first homology: a section does not make this torus bundle a product.
+- **Explain the obstruction for the central circle.** The universal cover is the contractible group $H$. The unit horizontal lattice generators $X,Y$ have commutator $XYX^{-1}Y^{-1}=Z$, one positive period of the central circle. Changing lifts of the two base generators changes them only by central powers. A section of $p$ would split the projection on fundamental groups and hence give commuting lifts, which is impossible. The same central circle is killed in the first homology of $N$: the image of the return matrix minus the identity in the fibre lattice is precisely the central coordinate line over $\mathbb Z$. The section of $q$ supplies the independent time direction.
+- **Find the surviving two-forms.** The forms $\alpha=dx$, $\beta=dy$, $\gamma=dz-x\,dy$ descend through the left identifications. The first two are closed and $d\gamma=-\alpha\wedge\beta$, so the class of $p^*(dx\wedge dy)$ is zero. There is no cohomology class $[\gamma]$. The two forms $\alpha\wedge\gamma$ and $\beta\wedge\gamma$ are closed. Let $T_x=p^{-1}(\{(x,0):x\in\mathbb R/\mathbb Z\})$ and $T_y=p^{-1}(\{(0,y):y\in\mathbb R/\mathbb Z\})$. Orient them by $(x,z)$ and $(y,z)$ respectively. In fact $T_y$ is also the torus fibre $q^{-1}(0)$. On the unit parameter square of $T_x$, the two forms restrict to $dx\wedge dz$ and zero; on $T_y$, they restrict to zero and $dy\wedge dz$. Their period matrix is therefore the identity. Exact forms integrate to zero on these closed tori, so the two classes are independent.
+- **Compute the products, not just the ranks.** Put $a=[\alpha]$, $b=[\beta]$, $u=[\alpha\wedge\gamma]$, $v=[\beta\wedge\gamma]$, and $w=[\alpha\wedge\beta\wedge\gamma]$. The unit cube integrates the top form to one. The positive-degree products, up to graded commutativity and the dimension bound, are $ab=au=bv=0$, $av=w$ and $bu=-w$, with $a^2=b^2=0$. To see that these give bases and the full real ring, use the invariant-form comparison for a cocompact lattice in a simply connected nilpotent Lie group: in its three-generator exterior algebra the only nonzero generator differential is $d\gamma=-\alpha\wedge\beta$. This calculation gives dimensions $1,2,2,1$. The periods of $a,b$ on the two horizontal coordinate loops and of $u,v$ on the two vertical tori identify the bases geometrically. The additive ranks alone would not identify those cycles or these products.
+
+## Depends on
+
+- [Model space of the two-torus](../fragmentation-norms-on-surface-diffeomorphism-gr/torus-model.md)
+- [Real de Rham complex](../../../AlgebraicGeometry/not-yet-classified/real-de-rham-singular-models/real-de-rham-complex.md)
+
+## Proof depends on
+
+- [Integral homology of torus mapping tori](integral-homology-of-torus-mapping-tori.md)
+- [Stokes’ theorem for a smooth manifold with boundary](../../../Geometry/differential-topology/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
+
+## Sources
+
+- [Fernández and Muñoz, *The Geography of Non-formal Manifolds*](https://arxiv.org/pdf/math/0404527#page=4), §3, especially equation (2), author PDF pp. 3–4: the integer lattice, central circle bundle, commutator and invariant forms on the left quotient.
+- [Hannabuss, Mathai and Thiang, *T-duality trivializes bulk-boundary correspondence: the parametrised case*](https://ora.ox.ac.uk/objects/uuid:5d89cade-9276-4cf4-bb82-244f9cfa0155/files/m38b0bf2cbf9bb53a886810adb9451b30), §§3.1–3.3, (3.3) and (3.12)–(3.15), and §4.1.4, author PDF pp. 6, 8–9 and 12: the central extension, torus return and top class. Their convention is a right quotient; interchanging the two horizontal coordinates identifies it with the left quotient here.
+- [Hull and Szabo, *Noncommutative gauge theories on D-branes in non-geometric backgrounds*](https://doi.org/10.1007/JHEP09(2019)051), §§3–4, (3.7)–(3.10), (4.1)–(4.8) and the following paragraph, printed pp. 9–11 ([author PDF pp. 10–12](https://arxiv.org/pdf/1903.04947#page=10)): global forms and the two geometric cycles, with the unit shear in the convention above. [Rollenske, *Dolbeault cohomology of nilmanifolds with left-invariant complex structure*](https://arxiv.org/pdf/1006.4224#page=3), §§1.1–2, Theorem 2.1, PDF pp. 3–5: the **real** invariant-form comparison used for the basis calculation.
+- [Paulin, *Géométrie différentielle élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf#page=284), E.161 B(ii)–(iv), p. 284, and [TD4, Ex. 2](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/td4-26.pdf#page=1). These are exercises. The assertion of a global section in E.161 B(iii) does not hold for this lattice: it is the projection to the circle, not the principal projection to the two-torus, that has the section above.
