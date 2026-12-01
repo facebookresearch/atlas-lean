@@ -246,6 +246,31 @@ public theorem slowANimLegalSeq_nil {n : ℕ} (A : Finset ℕ) (p : Fin n → �
     SlowANimLegalSeq A p [] :=
   trivial
 
+/-- **Stack budgets for legal Slow A-Nim sequences.** If zero is not an allowed move size, a
+finite list of stack sets is legal from `p` exactly when each set has an allowed size and
+no stack is selected more times than its initial height. -/
+public theorem slowANimLegalSeq_iff_countP_le {n : ℕ} {A : Finset ℕ} (hA : 0 ∉ A)
+    (p : Fin n → ℕ) (ss : List (Finset (Fin n))) :
+    SlowANimLegalSeq A p ss ↔ (∀ S ∈ ss, S.card ∈ A) ∧ (∀ i : Fin n,
+      ss.countP (fun S => decide (i ∈ S)) ≤ p i) := by
+  induction ss generalizing p with
+  | nil => simp [SlowANimLegalSeq]
+  | cons S ss ih =>
+    rw [SlowANimLegalSeq, ih, List.forall_mem_cons]
+    have budget (i : Fin n) : (S :: ss).countP (fun T => decide (i ∈ T)) ≤ p i ↔
+        (i ∈ S → 1 ≤ p i) ∧ ss.countP (fun T => decide (i ∈ T)) ≤ slowANimAfter p S i := by
+      by_cases hi : i ∈ S
+      · simp [slowANimAfter, hi]
+        omega
+      · simp [slowANimAfter, hi]
+    constructor
+    · rintro ⟨_, hcard, hpos, hsizes, htail⟩
+      exact ⟨⟨hcard, hsizes⟩, fun i => (budget i).mpr ⟨hpos i, htail i⟩⟩
+    · rintro ⟨⟨hcard, hsizes⟩, hcount⟩
+      have hne := Finset.card_pos.mp (Nat.pos_of_ne_zero fun h => hA (h ▸ hcard))
+      exact ⟨hne, hcard, fun i => ((budget i).mp (hcount i)).1, hsizes,
+        fun i => ((budget i).mp (hcount i)).2⟩
+
 /-- **Set of P-positions.** Let $R$ be a move relation on a type of positions, where $R\,x\,y$
 means that $y$ is an option of $x$. A set $P$ of positions is a set of P-positions for $R$ when
 no position of $P$ has an option in $P$, and every position outside $P$ has an option in $P$.
