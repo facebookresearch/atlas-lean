@@ -20,8 +20,10 @@ import Mathlib.MeasureTheory.Measure.Haar.Unique
 # Two-scale connectivity on the line times the unit circle
 
 A positive continuous periodic footprint dilates a nonnegative Borel probability density on the
-line. Lebesgue measure in space and Haar probability on the fiber give the scaled connectivity
-and its lifted fiber mean the same mass, one. The difference of two such firing inputs is signed.
+line. At Lebesgue-almost every position its phase slice is integrable for Haar probability on the
+unit circle. The line kernel is that average where the slice is integrable and zero otherwise.
+The scaled kernel and the lift of this representative both have product-measure mass one.
+Each firing input is nonnegative, but their excitatory-minus-inhibitory difference can be negative.
 
 Source: K. Kolodina et al., *Pattern formation in a 2-population homogenized neuronal network
 model* (2021), equations (4)–(13), (15)–(16) and Appendix A, Lemma 1.
@@ -91,18 +93,24 @@ theorem Projection.kernel_mass (k : Projection) : ∫ z, k.kernel z = 1 := by
   rw [Measure.volume_eq_prod, integral_prod_symm _ k.integrable_kernel]
   simp [k.slice_mass]
 
-/-- The line kernel obtained by averaging one projection over Haar probability on its unit fiber. -/
+/-- Real-valued representative of the unit-circle Haar average at displacement `x`. The phase
+slice `y ↦ k.kernel (x,y)` is integrable for Lebesgue-almost every `x`, by product integrability.
+Where it is integrable, `mean x` is its finite average; on a nonintegrable slice it is zero by the
+Bochner integral convention. In contrast, the line slice at each fixed phase has mass one. -/
 def Projection.mean (k : Projection) (x : ℝ) : ℝ := ∫ y : UnitAddCircle, k.kernel (x, y)
 
-/-- The scaled kernel, or its line mean lifted constantly in the fiber (`averaged=true`). -/
+/-- Choose the scaled kernel or, when `averaged = true`, lift its line representative constantly
+in phase. The representative is the Haar probability average on each integrable phase slice
+(Lebesgue-almost every displacement), and zero on nonintegrable slices. -/
 def Projection.weight (k : Projection) (averaged : Bool) (z : Site) : ℝ :=
   if averaged then k.mean z.1 else k.kernel z
 
 private theorem Projection.mean_integrable (k : Projection) : Integrable k.mean :=
   k.integrable_kernel.integral_prod_left
 
-/-- The fiber mean of a scaled nonnegative unit-mass density has Lebesgue integral one on the
-line, because the circle fiber carries Haar *probability*, not an unnormalized measure. -/
+/-- The line representative of a scaled nonnegative unit-mass density has Lebesgue integral one.
+It is the unit-circle Haar probability average at Lebesgue-almost every displacement and zero on
+nonintegrable phase slices; those exceptional values do not affect its mass. -/
 theorem Projection.mean_mass (k : Projection) : ∫ x, k.mean x = 1 :=
   (integral_prod _ k.integrable_kernel).symm.trans k.kernel_mass
 
@@ -119,15 +127,18 @@ private theorem Projection.weight_nonneg (k : Projection) (a : Bool) (z : Site) 
   · exact integral_nonneg fun y => k.kernel_nonneg (z.1, y)
 
 /-- Dilate a nonnegative mass-one line density by a positive continuous unit-circle footprint.
-Both the resulting scaled kernel and its lifted fiber mean integrate to one for Lebesgue times
-Haar probability; averaging does not change the firing-input normalization. -/
+The resulting kernel and its lifted line representative both integrate to one for Lebesgue times
+Haar probability. The representative averages integrable phase slices and is zero on the null set
+of displacements with nonintegrable slices. -/
 theorem Projection.weight_mass (k : Projection) (a : Bool) : ∫ z, k.weight a z = 1 := by
   cases a
   · exact k.kernel_mass
   · rw [Measure.volume_eq_prod, integral_prod _ (k.weight_integrable true)]
     simpa [weight] using k.mean_mass
 
-/-- The product-measure L¹ error between a scaled kernel and its lifted Haar mean. -/
+/-- Product-measure L¹ distance from the scaled kernel to the lift of its line representative:
+the Haar probability average on integrable phase slices, zero on nonintegrable slices. Changing
+the representative on a Lebesgue-null set of displacements does not change this distance. -/
 def Projection.error (k : Projection) : ℝ := ∫ z : Site, |k.kernel z - k.mean z.1|
 
 /-- Firing law for one population: a continuous thresholded rate with values in `[0,1]` and a
@@ -166,8 +177,9 @@ def FiringLaw.ofDerivative (S : ℝ → ℝ) (β : ℝ≥0) (θ : ℝ) (h : ∀ 
       rw [abs_of_nonneg (hn x)]
       exact le_csSup hb (mem_range_self x)
 
-/-- One firing input is the real multiplication convolution against the original or the lifted
-mean kernel, in displacement coordinates on the line times the unit circle. -/
+/-- Convolve the firing rate with the scaled kernel or its lifted line representative, in
+displacement coordinates on the line times the unit circle. The representative is the Haar
+probability average at almost every displacement and zero on nonintegrable phase slices. -/
 def Projection.input (k : Projection) (a : Bool) (f : FiringLaw) (u : Site →ᵇ ℝ) : Site → ℝ :=
   convolution (k.weight a) (fun z => f.rate (u z)) (ContinuousLinearMap.mul ℝ ℝ) volume
 
@@ -183,8 +195,9 @@ private theorem Projection.input_integrable (k : Projection) (a : Bool) (f : Fir
   rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (f.range _).1, abs_of_nonneg (k.weight_nonneg a w)]
   exact mul_le_of_le_one_right (k.weight_nonneg a w) (f.range _).2
 
-/-- Each population input is in `[0,1]`: the firing law takes values there, and the original
-or fiber-averaged scaled nonnegative kernel has integral one. -/
+/-- A rate taking values in `[0,1]` gives an input in `[0,1]` for both nonnegative mass-one
+kernels: the scaled kernel and the lift of its Haar-mean representative. The latter uses zero on
+the Lebesgue-null set of displacements with nonintegrable phase slices. -/
 theorem Projection.input_mem (k : Projection) (a : Bool) (f : FiringLaw) (u : Site →ᵇ ℝ)
     (z : Site) : k.input a f u z ∈ Icc 0 1 := by
   change (∫ w, k.weight a w * f.rate (u (z - w))) ∈ Icc 0 1
@@ -196,8 +209,10 @@ theorem Projection.input_mem (k : Projection) (a : Bool) (f : FiringLaw) (u : Si
 /-- A line potential lifted to the two-scale space without dependence on the phase. -/
 def liftLine (v : ℝ →ᵇ ℝ) : Site →ᵇ ℝ := v.compContinuous ⟨Prod.fst, continuous_fst⟩
 
-/-- For a bounded continuous line potential lifted independently of phase, the firing input with
-lifted mean kernel is exactly the line convolution with the Haar-averaged kernel. -/
+/-- For a bounded continuous line potential lifted independently of phase, the input with the
+lifted line kernel equals the ordinary line convolution at every site. Both use the same kernel:
+the Haar probability average on integrable phase slices (almost every displacement), zero on the
+nonintegrable ones. The convolution identity is pointwise; the slice-integrability claim is not. -/
 theorem Projection.mean_input_lift (k : Projection) (f : FiringLaw) (v : ℝ →ᵇ ℝ) (z : Site) :
     k.input true f (liftLine v) z =
       convolution k.mean (fun x => f.rate (v x)) (ContinuousLinearMap.mul ℝ ℝ) volume z.1 := by
@@ -207,8 +222,9 @@ theorem Projection.mean_input_lift (k : Projection) (f : FiringLaw) (v : ℝ →
   rw [Measure.volume_eq_prod, integral_prod _ hi]
   simp [convolution_mul]
 
-/-- In source-position coordinates either the scaled kernel or its lifted fiber mean is
-evaluated at `(x − x', y − y')`, with Lebesgue times unit-circle probability Haar. -/
+/-- In source-position coordinates, evaluate the scaled kernel or its lifted line representative
+at `(x − x', y − y')` and integrate with Lebesgue times unit-circle Haar probability. The line
+representative is the Haar mean almost everywhere and zero on nonintegrable phase slices. -/
 theorem Projection.input_source_coordinates (k : Projection) (a : Bool) (f : FiringLaw)
     (u : Site →ᵇ ℝ) (z : Site) :
     k.input a f u z = ∫ w, k.weight a (z - w) * f.rate (u w) := by
@@ -217,10 +233,11 @@ theorem Projection.input_source_coordinates (k : Projection) (a : Bool) (f : Fir
     (Measure.measurePreserving_neg (volume : Measure UnitAddCircle))).map_eq⟩
   exact convolution_mul_swap (μ := μ)
 
-/-- The absolute input difference at each site is bounded by the product L¹ distance from the
-scaled kernel to its lifted Haar mean plus the rate's Lipschitz bound times the sup distance
-of the bounded continuous potentials. The rate lies in `[0,1]` and both kernels have mass one.
-This is the convolution estimate of Kolodina et al., Appendix A, Lemma 1. -/
+/-- At every site the absolute input difference is at most the product L¹ kernel error plus the
+rate's Lipschitz bound times the sup distance of the bounded continuous potentials. The rate lies
+in `[0,1]` and both nonnegative kernels have mass one. The comparison kernel lifts the Haar mean
+on integrable phase slices (almost every displacement), using zero on nonintegrable slices.
+Kolodina et al., Appendix A, Lemma 1. -/
 theorem Projection.input_difference (k : Projection) (f : FiringLaw) (u v : Site →ᵇ ℝ)
     (z : Site) : |k.input false f u z - k.input true f v z| ≤
       k.error + f.slope * dist u v := by
