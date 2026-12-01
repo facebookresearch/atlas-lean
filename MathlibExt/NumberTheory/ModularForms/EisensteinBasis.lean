@@ -69,9 +69,9 @@ an explicit hypothesis, stated on `q`-coefficients. For `N ≥ 1`, `k ≥ 1` and
 2. the sum is direct: a cusp form of type `(k, ε)` whose coefficients are such a combination is `0`.
 
 This is the decomposition `M_k(N, ε) = E_k(N, ε) ⊕ S_k(N, ε)`, with the basis of `E_k(N, ε)` of
-the series `E_k^{ψ,φ}(q^t)` (and `E₂(q) - t E₂(q^t)`). These Eisenstein series, and this
-decomposition, are not in Lean. That the cusp forms of type `(k, ε)` are stable under the Hecke
-operators is not part of the hypothesis: it is `CuspForm.hasNebentypus_heckeT_and_qCoeff`.
+the series `E_k^{ψ,φ}(q^t)` (and `E₂(q) - t E₂(q^t)`). That the cusp forms of type `(k, ε)` are
+stable under the Hecke operators is not part of the hypothesis: it is
+`CuspForm.hasNebentypus_heckeT_and_qCoeff`.
 
 Source: W. Stein, *Modular Forms, a Computational Approach*, Graduate Studies in Mathematics 79,
 AMS (2007), author's copy <https://wstein.org/books/modform/stein-modform.pdf>: §5.1, p. 83, for
