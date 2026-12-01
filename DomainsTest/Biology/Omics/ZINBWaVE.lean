@@ -31,8 +31,8 @@ private def twoDesign : Design 1 2 0 0 :=
 
 private def two : Parameters 1 2 0 0 0 := ⟨0, ⟨0, 0, 0⟩, ⟨0, 0, 0⟩, fun _ => 0⟩
 
--- One fitted parameter value and two known offset matrices: changing only the mean offset
--- doubles the first NB mean and leaves the first dropout probability unchanged.
+-- At cell 0 and gene 0, changing the known mean offset from 0 to log 2 raises the NB mean
+-- from 1 to 2. The fitted parameters and gate offset stay fixed, so dropout is unchanged.
 private theorem fixedOffsets :
     let D : Design 1 2 0 0 := { twoDesign with meanOffset := Matrix.of fun _ _ => Real.log 2 }
     two.mean D 0 0 = 2 ∧ two.mean twoDesign 0 0 = 1 ∧ two.gate D 0 0 = two.gate twoDesign 0 0 := by
