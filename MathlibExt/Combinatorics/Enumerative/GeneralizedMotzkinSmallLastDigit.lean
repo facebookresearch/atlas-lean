@@ -60,7 +60,7 @@ public theorem generalizedMotzkin_digit_below_prime_minus_two
   have hshift (i : ℕ) (hi : i ≤ 2) :
       T (q * p + n₀ + i) ≡ T q * T (n₀ + i) [ZMOD p] := by
     simpa only [T, centralTrinomial, trinomialLaurent, linearLaurent, Nat.add_assoc] using
-      LaurentPolynomial.coeff_zero_linearLaurent_pow_append_digit a b a hp q (n₀ + i) (by omega)
+      constantTerm_linearLaurent_pow_append_digit a b a hp q (n₀ + i) (by omega)
   rw [mul_assoc (2 * a ^ 2) (T q), mul_left_comm (2 * a ^ 2) (T q),
     generalizedMotzkin_centralTrinomial_relation, generalizedMotzkin_centralTrinomial_relation]
   have h := (((hshift 0 (by decide)).mul_left (4 * a ^ 2 - b ^ 2)).add
